@@ -102,6 +102,12 @@ func (st *state) stackHarmToBesides(c *protocol.CardView, removals, abilities bo
 			// most of the stack points at something else (#8623).
 			continue
 		}
+		if removals && abilities && st.modeBouncesToken(it, c) {
+			// #9690 (stack_mode_bounce.go): Hullbreaker Horror's bounce
+			// of a token.
+			h.removed, found = true, true
+			continue
+		}
 		if removals && abilities && st.activationRemoves(it, c) {
 			// #9574 (activated_removal_doom.go): Soul Snare's exile.
 			h.removed, found = true, true

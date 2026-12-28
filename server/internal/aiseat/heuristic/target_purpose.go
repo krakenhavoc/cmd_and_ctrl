@@ -376,6 +376,13 @@ func (p *Policy) pricedTargetsGross(st *state, targets []targetRef, entryOf func
 				priced = true
 				continue
 			}
+			// #9691: a flicker that returns an opposing creature
+			// tapped, by what the tap stops (team_flickers.go).
+			if c, ok := p.tappedFlickerPick(st, t, e); ok {
+				tapped = append(tapped, c)
+				priced = true
+				continue
+			}
 			// #7086: a flicker, removal only of a token
 			// (flicker_picks.go).
 			if v, ok := p.flickerValue(st, t, e); ok {

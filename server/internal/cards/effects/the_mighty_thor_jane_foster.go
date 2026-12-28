@@ -32,7 +32,7 @@ func init() {
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
 			Targeting(
-				FlickersItsTarget(WheneverThisAttacks("The Mighty Thor — exile and return a nontoken artifact or creature tapped", MightyThorFlickerTapped)),
+				FlickersItsTargetTapped(WheneverThisAttacks("The Mighty Thor — exile and return a nontoken artifact or creature tapped", MightyThorFlickerTapped)),
 				TargetPermanent("up to one target nontoken artifact or creature",
 					Or(Artifact(), Creature()), Not(IsTokenPredicate())).WithCount(0, 1),
 			),

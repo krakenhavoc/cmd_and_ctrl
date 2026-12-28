@@ -1565,6 +1565,9 @@ type TargetPurposeView struct {
 	// the battlefield, so only a token is removed (CR 400.7, CR 111.7,
 	// #7086).
 	Flickers bool `json:"flickers,omitempty"`
+	// FlickersTapped: beside flickers, the pick returns tapped (#9691,
+	// Eldrazi Displacer).
+	FlickersTapped bool `json:"flickers_tapped,omitempty"`
 	// MakesTokenCopy: the clause creates a token for the row's controller
 	// that is a plain copy of the picked permanent, legendary when it is
 	// (CR 707.2, CR 704.5j, #7575).
@@ -2506,6 +2509,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 				BiterCounters:           t.BiterCounters,                                                                   // #8308
 				PhasesOut:               t.PhasesOut,                                                                       // #6788
 				Flickers:                t.Flickers,                                                                        // #7086
+				FlickersTapped:          t.FlickersTapped,                                                                  // #9691
 				MakesTokenCopy:          t.MakesTokenCopy,                                                                  // #7575
 				Taps:                    string(t.Taps),                                                                    // #7627
 				Sacrifices:              t.Sacrifices,                                                                      // #7629

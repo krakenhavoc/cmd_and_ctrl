@@ -96,7 +96,9 @@ func (p *Policy) wastedTargetsValue(st *state, card *protocol.CardView, cp castP
 		}
 		v := st.cardTargetValue(p.cfg, t.ID)
 		// #7629 (own_spell_pick.go): or a spell of its own already takes it.
-		if seen[t.ID] || st.ownSpellTakes(p.cfg, t.ID) {
+		// #9690 (team_aura_undo.go): or a bounce would undo the team's
+		// Aura on its way to it.
+		if seen[t.ID] || st.ownSpellTakes(p.cfg, t.ID) || st.teamAuraAt(p.cfg, t.ID) && p.castBounces(card, cp, t) {
 			waste += v
 			repeats++
 			continue

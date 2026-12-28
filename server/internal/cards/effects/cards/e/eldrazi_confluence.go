@@ -46,7 +46,7 @@ func init() {
 						return nil
 					}
 					return effects.Flicker{Target: t.ID, Tapped: true}.Apply(ctx)
-				}), effects.ForTargets(effects.FlickersTarget(0))), // #7086: removes only a token
+				}), effects.ForTargets(effects.FlickersTappedTarget(0))), // #7086: removes only a token; #9691: tapped
 			effects.ModeWithPurpose(effects.ModeDoing("Create a 1/1 colorless Eldrazi Scion creature token with \"Sacrifice this token: Add {C}.\"", nil,
 				func(_ *game.StackItem, ctx *effects.Context, _ int) error {
 					return effects.CreateToken{Template: effects.B28EldraziScionToken(), N: 1}.Apply(ctx)

@@ -206,6 +206,20 @@ type StackConfig struct {
 	// nothing without a teammate. On in DefaultConfig; off in
 	// BaselineConfig and `heuristic-without:MateCombatRemoval`.
 	MateCombatRemoval bool
+	// StackModeBounceTokens extends it to a pending modal item whose chosen
+	// bullet returns a token to its owner's hand (stack_mode_bounce.go,
+	// #9690): Hullbreaker Horror's trigger. Off (the baseline and
+	// `heuristic-without:StackModeBounceTokens`), a teammate cast Putrefy at
+	// the token the trigger was bouncing. Needs PriceStackRemoval and
+	// AbilitiesOnStack.
+	StackModeBounceTokens bool
+	// TeamAuraUndone prices a bounce of an opposing permanent that a pending
+	// hostile Aura spell of the bot's or its teammate's targets as nothing
+	// (team_aura_undo.go, #9690): the bounce resolves first and the Aura then
+	// has no legal target. Off (the baseline and
+	// `heuristic-without:TeamAuraUndone`), Ephara's Dispersal went at the
+	// Oblivion Sower a teammate's Darksteel Mutation was enchanting.
+	TeamAuraUndone bool
 	// StackSelfSacrifice extends PriceStackDoom's read of the stack to a
 	// permanent's own trigger that sacrifices it because its controller
 	// can't pay (self_sacrifice_doom.go, #7963): Eldrazi Monument's
@@ -345,6 +359,9 @@ func stackDefaults(c *StackConfig) {
 	// #9574: and an activated destroy or exile, and a teammate's Labyrinth.
 	c.StackActivatedRemoval = true
 	c.MateCombatRemoval = true
+	// #9690: a modal bounce of a token, and a team Aura a bounce would undo.
+	c.StackModeBounceTokens = true
+	c.TeamAuraUndone = true
 	// #7963: a permanent its own upkeep trigger sacrifices.
 	c.StackSelfSacrifice = true
 	// #3615: undeclared removal on the stack counts.
@@ -412,6 +429,8 @@ func stackBaseline(c *StackConfig) {
 	c.StackDoomReadsEachExile = false
 	c.StackActivatedRemoval = false
 	c.MateCombatRemoval = false
+	c.StackModeBounceTokens = false
+	c.TeamAuraUndone = false
 	c.StackSelfSacrifice = false
 	c.DoomSkipsCounteredSpells = false
 	c.DoomWaitsForWard = false

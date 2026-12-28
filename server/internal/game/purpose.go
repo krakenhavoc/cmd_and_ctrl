@@ -2752,6 +2752,14 @@ type TargetPurpose struct {
 	// Declared only on a clause that can pick a permanent, and on no
 	// other change to the same pick.
 	Flickers bool
+	// FlickersTapped is set beside Flickers when the pick returns to the
+	// battlefield tapped (#9691): Eldrazi Displacer's "then return it to
+	// the battlefield tapped under its owner's control". The new object
+	// can't block until its controller's next untap step (CR 502.3), so a
+	// reader prices the tap beside the flicker: the blocker an opposing
+	// pick loses, the attack and the block a pick on its own side gives up.
+	// Declared only beside Flickers.
+	FlickersTapped bool
 	// MakesTokenCopy is set when the clause creates a token for the row's
 	// controller that is a copy of its picked permanent and nothing else
 	// (CR 707.2, #7575): Stolen Identity. The copy is legendary when the

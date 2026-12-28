@@ -338,6 +338,20 @@ type PermanentConfig struct {
 	// (the baseline and `heuristic-ownflickerflat`) such a pick keeps
 	// the flat OwnPermanentTarget.
 	OwnFlickersPriced bool
+	// TeamFlickersPriced prices a declared flicker of a teammate's
+	// permanent as one of the bot's own (team_flickers.go, #9691): a token
+	// is gone, and a nontoken permanent gains nothing. Off (the baseline and
+	// `heuristic-without:TeamFlickersPriced`) the teammate's pick kept the
+	// flat OwnPermanentTarget, and Eldrazi Displacer exiled a teammate's
+	// Storm Crow token as a mana sink.
+	TeamFlickersPriced bool
+	// TappedFlickerPicks prices a flicker that returns its pick tapped
+	// (TargetPurpose.FlickersTapped, team_flickers.go, #9691): an opposing
+	// untapped creature by the tap (tapPicksValue), and an untapped
+	// creature on the bot's side by the attack and the block it gives up.
+	// Off (the baseline and `heuristic-without:TappedFlickerPicks`) the
+	// tap is not read.
+	TappedFlickerPicks bool
 	// FlickerChargesEquipment charges a declared flicker of the bot's own
 	// creature SpellPerMana per mana of the equip cost of each of the
 	// bot's Equipment attached to it, which falls off (CR 400.7,
@@ -641,6 +655,9 @@ func permanentDefaults(c *PermanentConfig) {
 	// #9468: and with what leaves exile when it goes.
 	c.ChargeFreedExiles = true
 	c.OwnFlickersPriced = true
+	// #9691: a teammate's flicker pick as the bot's own, and a tapped return.
+	c.TeamFlickersPriced = true
+	c.TappedFlickerPicks = true
 	// #8372: a flicker of a suited-up creature costs its Equipment.
 	c.FlickerChargesEquipment = true
 	// #8223: and its counters and Auras.
@@ -768,6 +785,8 @@ func permanentBaseline(c *PermanentConfig) {
 	c.SacrificePicksReadBoard = false
 	c.ChargeFreedExiles = false
 	c.OwnFlickersPriced = false
+	c.TeamFlickersPriced = false
+	c.TappedFlickerPicks = false
 	c.FlickerChargesEquipment = false
 	c.OwnFlickerChargesLoss = false
 	c.OwnFlickerResetsLoyalty = false

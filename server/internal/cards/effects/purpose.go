@@ -2448,6 +2448,17 @@ func FlickersTarget(slot int) game.TargetPurpose {
 	return game.TargetPurpose{Slot: slot, Flickers: true}
 }
 
+// FlickersTappedTarget is FlickersTarget for a clause that returns its
+// pick tapped (#9691): Eldrazi Displacer's "then return it to the
+// battlefield tapped under its owner's control". The bot prices the tap
+// too: an opposing blocker it takes out, a pick of its own side's that
+// gives up its attack and its block.
+func FlickersTappedTarget(slot int) game.TargetPurpose {
+	t := FlickersTarget(slot)
+	t.FlickersTapped = true
+	return t
+}
+
 // TokenCopyTarget is the target entry for a clause that creates a token
 // that's a plain copy of its pick (#7575): Stolen Identity's "Create a
 // token that's a copy of target artifact or creature" is
@@ -2746,6 +2757,13 @@ func TriggerWithPurpose(t game.TriggeredAbility, p game.Purpose) game.TriggeredA
 // later step is FlickersLaterTarget's.
 func FlickersItsTarget(t game.TriggeredAbility) game.TriggeredAbility {
 	t.Purpose.Targets = game.ForTargets(FlickersTarget(0))
+	return t
+}
+
+// FlickersItsTargetTapped is FlickersItsTarget for a row that returns its
+// target tapped (#9691): The Mighty Thor, Jane Foster's attack trigger.
+func FlickersItsTargetTapped(t game.TriggeredAbility) game.TriggeredAbility {
+	t.Purpose.Targets = game.ForTargets(FlickersTappedTarget(0))
 	return t
 }
 
