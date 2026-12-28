@@ -1938,9 +1938,9 @@ type ReplacementEffect struct {
 	// applied before every other effect in the window, and when
 	// several such effects apply only they are ordered
 	// (entryControlTier). Declared by the constructor, never inferred
-	// from Replace. Every EntryController effect sets it; a later
-	// "enters under your control instead" (Gather Specimens) would set
-	// it too.
+	// from Replace. Every EntryController effect sets it, and so do
+	// "enters under your control instead" (Gather Specimens) and "created
+	// under your control instead" (Crafty Cutpurse).
 	ChangesEntryController bool
 
 	// EntersAsCopy declares CR 616.1c's tier: this effect would make the

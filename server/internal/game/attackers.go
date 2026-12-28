@@ -286,7 +286,11 @@ func (g *Game) canEnterAttackingLocked(c *Card) bool {
 // than erroring: the effect that asked for it has already resolved,
 // and the body is the part of it that can still be delivered. That is
 // CreateTokensAttackingForEffect's posture, said once for both doors.
-// The same goes for a token that is not a creature (canEnterAttackingLocked).
+// The same goes for a permanent that cannot be an attacker: a token that is
+// not a creature (canEnterAttackingLocked), and one whose controller is not
+// an attacking player. The ruling on Crafty Cutpurse: "If a token would be created tapped
+// and attacking, but the token's controller isn't an attacking player, that
+// token is created tapped but not attacking."
 //
 // That case CLEARS the field rather than leaving it, which matters on
 // the token door alone: a token is minted with its AttackingTarget
@@ -306,7 +310,7 @@ func (g *Game) stampEntryAttackerLocked(id, defender uuid.UUID) {
 		return
 	}
 	if defender == uuid.Nil || g.classifyAttackTargetLocked(defender) == AttackTargetNone ||
-		!g.canEnterAttackingLocked(c) {
+		!g.IsActiveTeamPlayerLocked(c.Controller) || !g.canEnterAttackingLocked(c) {
 		g.setAttackTargetLocked(c, uuid.Nil)
 		return
 	}
