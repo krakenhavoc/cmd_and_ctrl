@@ -1,6 +1,7 @@
 package heuristic
 
 import (
+	"maps"
 	"slices"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
@@ -100,30 +101,65 @@ func (st *state) seenRemoval(seat string) []*protocol.CardView {
 // takes, each spell the biggest attacker it can hit. attackers itself is
 // not changed.
 func (st *state) withoutSeenRemovalTargets(seat string, attackers []*protocol.CardView) []*protocol.CardView {
+	rest, _ := st.seenRemovalTakes(seat, attackers)
+	return rest
+}
+
+// seenRemovalTakes splits attackers into the ones seat's seen removal
+// leaves and the ones it takes, each spell the biggest attacker it can
+// hit. attackers itself is not changed.
+func (st *state) seenRemovalTakes(seat string, attackers []*protocol.CardView) (rest, taken []*protocol.CardView) {
 	spells := st.seenRemoval(seat)
 	if len(spells) == 0 || len(attackers) == 0 {
-		return attackers
+		return attackers, nil
 	}
-	out := slices.Clone(attackers)
+	rest = slices.Clone(attackers)
 	for _, s := range spells {
 		dmg := removalDamage(s.Purpose)
 		best := -1
-		for i, a := range out {
+		for i, a := range rest {
 			if hasKeyword(a, "hexproof") || hasKeyword(a, "shroud") {
 				continue
 			}
 			if dmg > 0 && a.Toughness-a.DamageMarked > dmg {
 				continue
 			}
-			if best < 0 || combatPower(a) > combatPower(out[best]) {
+			if best < 0 || combatPower(a) > combatPower(rest[best]) {
 				best = i
 			}
 		}
 		if best >= 0 {
-			out = slices.Delete(out, best, best+1)
+			taken = append(taken, rest[best])
+			rest = slices.Delete(rest, best, best+1)
 		}
 	}
-	return out
+	return rest, taken
+}
+
+// raceWithoutSeenRemoval is the two-turn race's board for swing at seat
+// under Config.AttackPlansReadSeenRemoval (#9967): the attackers seat's seen
+// removal takes are gone from the swing, from committed and from the
+// board the race reads for NEXT and the crack-back, as a borrowed
+// creature is (raceStays). The state is a copy when anything is taken,
+// so st's own memory is not mixed with it. ok is false when the removal
+// takes the whole swing.
+func (st *state) raceWithoutSeenRemoval(seat string, committed, swing []*protocol.CardView) (rs *state, rc, rsw []*protocol.CardView, ok bool) {
+	rest, taken := st.seenRemovalTakes(seat, swing)
+	if len(taken) == 0 {
+		return st, committed, swing, true
+	}
+	cp := *st
+	cp.borrowed = make(map[string]bool, len(st.borrowed)+len(taken))
+	maps.Copy(cp.borrowed, st.borrowed)
+	for _, c := range taken {
+		cp.borrowed[c.InstanceID] = true
+	}
+	for _, c := range committed {
+		if !cp.borrowed[c.InstanceID] || st.borrowed[c.InstanceID] {
+			rc = append(rc, c)
+		}
+	}
+	return &cp, rc, rest, len(rest) > 0
 }
 
 // seenFlashBlockers is the flash creatures seat holds that the bot has

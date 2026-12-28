@@ -541,6 +541,13 @@ type LethalConfig struct {
 	// attacker it can hit out of the kill. Off (the baseline and
 	// `heuristic-without:AttackReadsSeenRemoval`) every attacker counts.
 	AttackReadsSeenRemoval bool
+	// AttackPlansReadSeenRemoval has the two-turn race, the attrition
+	// search's first exchange and the wide swing read a seat's seen
+	// instant removal too (seen_attack.go, #9967): the attackers it takes
+	// connect for nothing and are not home for the crack-back. Off (the
+	// baseline and `heuristic-without:AttackPlansReadSeenRemoval`) every
+	// attacker counts.
+	AttackPlansReadSeenRemoval bool
 	// AttackReadsSeenFlash counts a flash creature the bot has seen in a
 	// seat's hand, with that seat's open mana paying for it, as one more
 	// blocker for the all-in kill and the two-turn race at that seat
@@ -780,6 +787,8 @@ func lethalDefaults(c *LethalConfig) {
 	// seen removal and a seen flash blocker.
 	c.RaceReadsSeenFog = true
 	c.AttackReadsSeenRemoval = true
+	// #9967: and so do the race, attrition and the wide swing.
+	c.AttackPlansReadSeenRemoval = true
 	c.AttackReadsSeenFlash = true
 	// #7186: a duel's face burn waits for reach.
 	c.DuelFaceBurnReach = true
@@ -904,6 +913,7 @@ func lethalBaseline(c *LethalConfig) {
 	c.AttackReadsSeenFog = false
 	c.RaceReadsSeenFog = false
 	c.AttackReadsSeenRemoval = false
+	c.AttackPlansReadSeenRemoval = false
 	c.AttackReadsSeenFlash = false
 	c.DuelFaceBurnReach = false
 	c.DuelOpeningDorkKill = false

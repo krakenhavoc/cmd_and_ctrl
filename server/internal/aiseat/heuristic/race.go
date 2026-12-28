@@ -277,6 +277,15 @@ func (p *Policy) raceWith(st *state, def *SeatEval, committed, joinable []*proto
 	var spare *bool
 	// try is the plan for one swing: nil when it doesn't race.
 	try := func(swing []*protocol.CardView) *racePlan {
+		// #9967 (seen_attack.go): the race is read without the attackers
+		// def's seen removal takes, and the whole swing is still sent.
+		st, committed, full := st, committed, swing
+		if p.cfg.AttackPlansReadSeenRemoval && !st.laterTurn {
+			var left bool
+			if st, committed, swing, left = st.raceWithoutSeenRemoval(def.ID, committed, swing); !left {
+				return nil
+			}
+		}
 		e, ok := p.raceIfAny(st, def, swing, blockers)
 		if !ok {
 			return nil
@@ -289,7 +298,7 @@ func (p *Policy) raceWith(st *state, def *SeatEval, committed, joinable []*proto
 			return nil
 		}
 		plan := &racePlan{
-			target: def.ID, swing: swing,
+			target: def.ID, swing: full,
 			now: e.now, next: e.next, crack: e.crack,
 			life: def.Life, myLife: st.myEval.Life,
 			sturdy: st.sturdyRace(def, e),
