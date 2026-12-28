@@ -127,8 +127,11 @@ func TestAKeywordGrantBesideAnIfAnInducedItemOrATapStillAsks(t *testing.T) {
 		"an if that reads no keyword":  {probes: []string{k8089Flying, k8089IfGained}, gained: true, why: k8089CantCompare("If Gained Probe")},
 		"the item a life gain induces": {probes: []string{k8089Flying, k8089Life, k8089BlightPriest}, why: k8089CantCompare("Marauding Blight-Priest")},
 		// Two taps of one target commute with each other (the eighty-fifth
-		// amendment), which says nothing of the grant beside them.
-		"two taps of one target": {probes: []string{k8089Flying, k8089Tap, k8089Tap}, why: k8089CantCompare("Tap Probe")},
+		// amendment), and since #9903 a tap is a step that reads no
+		// keyword: vigilance is read only as attackers are declared, and
+		// the probe's "target creature" clause declares KeywordBlind. So
+		// beside a flying grant the batch no longer asks.
+		"two taps of one target, which no longer ask (#9903)": {probes: []string{k8089Flying, k8089Tap, k8089Tap}, why: ""},
 	} {
 		t.Run(name, func(t *testing.T) {
 			b := k8089Board{probes: c.probes}
