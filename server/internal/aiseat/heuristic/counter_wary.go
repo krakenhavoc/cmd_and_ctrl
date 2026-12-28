@@ -326,6 +326,10 @@ func (p *Policy) counterWary(st *state, moves []legal.Move, d aiseat.Decision) (
 		why = fmt.Sprintf("%s may hold a counter (%.0f%% at the table)", name, 100*risk)
 	}
 	if alt >= 0 && altCost < cost && (wait || st.myMana >= altCost+cost) {
+		if wait && p.cfg.CounterBaitCountsWait {
+			// #9592 (counter_wary_bait_wait.go): the turn waits all the same.
+			p.noteCounterWait(st, card.Name)
+		}
 		return aiseat.Decision{Index: alt, Reason: fmt.Sprintf("bait before %s, %s: %s (+%.2f)", card.Name, why, moves[alt].Label, altVal)}, true
 	}
 	if !wait {

@@ -710,6 +710,13 @@ type BodyConfig struct {
 	// with CounterWaitCountsQueue. Off (the baseline and the arena's
 	// `heuristic-without:CounterWaitBaitsPair`) both wait.
 	CounterWaitBaitsPair bool
+	// CounterBaitCountsWait counts a turn WaryOfOpenCounters' wait test
+	// holds a key spell toward counterMaxWaits when the turn's cast is a
+	// bait, as a hold's pass is counted (counter_wary_bait_wait.go,
+	// #9592): Living Death waited three turns behind baits and was never
+	// cast. Off (the baseline and the arena's
+	// `heuristic-without:CounterBaitCountsWait`) only a hold is counted.
+	CounterBaitCountsWait bool
 	// CounterHoldActivatesLoyalty lets a key spell held for a later turn
 	// by WaryOfOpenCounters take the best loyalty activation priced over
 	// PassThreshold before its pass (counter_wary_activate.go, #8619): no
@@ -1187,6 +1194,8 @@ func bodyDefaults(c *BodyConfig) {
 	c.CounterHoldCastsRock = true
 	// #8650: and when next turn pays for both, the lesser goes now.
 	c.CounterWaitBaitsPair = true
+	// #9592: and a turn spent on a bait counts as a wait.
+	c.CounterBaitCountsWait = true
 	c.CounterHoldActivatesLoyalty = true
 	// #8483: and a counter war is fought only over a spell worth it.
 	c.CounterWarByStake = true
@@ -1376,6 +1385,7 @@ func bodyBaseline(c *BodyConfig) {
 	c.CounterWaitCountsQueue = false
 	c.CounterHoldCastsRock = false
 	c.CounterWaitBaitsPair = false
+	c.CounterBaitCountsWait = false
 	c.CounterHoldActivatesLoyalty = false
 	c.CounterWarByStake = false
 	c.AnimateNeedsUntapped = false
