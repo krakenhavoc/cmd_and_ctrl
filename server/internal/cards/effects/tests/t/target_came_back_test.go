@@ -1,6 +1,7 @@
 package testst
 
 import (
+	"encoding/json"
 	"testing"
 
 	"github.com/google/uuid"
@@ -71,4 +72,68 @@ func TestRemovalMissesACreatureThatDiedAndCameBack(t *testing.T) {
 			})
 		}
 	}
+}
+
+// A table saved before stack items recorded which object they target has no
+// such field. A spell aimed at a creature then still resolves on it.
+func TestASaveWithoutTheTargetRecordStillResolvesItsSpell(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me, opp := g.Seats[0], g.Seats[1]
+	bear := effectstest.PushDiesCreatureForTest(g, me.ID, "Bear", "", "Creature — Bear", 2, 2)
+	effectstest.CastCatalogSpell(t, g, "Filler", "Instant", "", nil)
+	if err := g.PassPriority(); err != nil {
+		t.Fatal(err)
+	}
+	spell := uuid.New()
+	opp.Hand.PushTop(game.Card{InstanceID: spell, Name: "Murder", TypeLine: "Instant", OracleID: "938b4e2c-88d9-4637-bc00-e228920c9a78",
+		Owner: opp.ID, Controller: opp.ID, BaseController: opp.ID})
+	if err := g.CastSpell(opp.ID, spell, game.CastSpellParams{Targets: []game.TargetRef{{Kind: game.TargetCard, ID: bear}}}); err != nil {
+		t.Fatal(err)
+	}
+
+	var saved any
+	if err := json.Unmarshal(effectstest.MustMarshal(t, g.CaptureSnapshot()), &saved); err != nil {
+		t.Fatal(err)
+	}
+	if n := dropKeys(saved, "targetObjects", "illegalTargets"); n == 0 {
+		t.Fatal("the save carried no record of the target, so this test removes nothing")
+	}
+	back, err := effectstest.DecodeRestorePoint(t, effectstest.MustMarshal(t, saved)).Restore()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i := 0; i < 40 && back.Stack.Size() > 0; i++ {
+		if err := back.PassPriority(); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if back.Stack.Size() > 0 {
+		t.Fatal("the stack never emptied")
+	}
+	if !back.Seats[0].Graveyard.Contains(bear) {
+		t.Error("Murder from the older save did not destroy the creature it targeted")
+	}
+}
+
+// dropKeys removes the named keys anywhere in decoded JSON and returns how
+// many it removed.
+func dropKeys(v any, keys ...string) int {
+	n := 0
+	switch v := v.(type) {
+	case map[string]any:
+		for _, k := range keys {
+			if _, ok := v[k]; ok {
+				delete(v, k)
+				n++
+			}
+		}
+		for _, c := range v {
+			n += dropKeys(c, keys...)
+		}
+	case []any:
+		for _, c := range v {
+			n += dropKeys(c, keys...)
+		}
+	}
+	return n
 }
