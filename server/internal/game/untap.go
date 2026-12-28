@@ -626,13 +626,22 @@ func (g *Game) CantBecomeUntappedLocked(c *Card) bool {
 // Builds a fresh slice rather than compacting in place, for the reason
 // sweepScopedStaticsLocked gives about undo snapshots.
 //
+// A phased-out permanent is swept too: a hold on it can end while it is
+// phased out, and then no longer affects it once it phases in (CR 702.26f).
+//
 // Caller must hold g.mu in write mode.
 func (g *Game) sweepUntapHoldsLocked() {
-	if g.Battlefield == nil {
-		return
+	if g.Battlefield != nil {
+		g.sweepUntapHoldsOfLocked(g.Battlefield.Cards)
 	}
-	for i := range g.Battlefield.Cards {
-		c := &g.Battlefield.Cards[i]
+	if g.PhasedOut != nil {
+		g.sweepUntapHoldsOfLocked(g.PhasedOut.Cards)
+	}
+}
+
+func (g *Game) sweepUntapHoldsOfLocked(cards []Card) {
+	for i := range cards {
+		c := &cards[i]
 		if len(c.NextUntapSkips) == 0 {
 			continue
 		}

@@ -5,6 +5,7 @@ import (
 
 	"github.com/google/uuid"
 
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects/effectstest"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -269,4 +270,27 @@ func TestAPermanentThatPhasedBackInHasNoLastKnownRecord(t *testing.T) {
 			t.Error("the record outlived the phase-out")
 		}
 	})
+}
+
+// "For as long as you control Dungeon Geists" ends for good when control
+// is lost, though the held creature was phased out at the time.
+func TestAHoldEndsWhileTheHeldCreatureIsPhasedOut(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me, opp := g.Seats[0], g.Seats[1]
+	geists := effectstest.PushCatalogPermanent(g, me.ID, "Dungeon Geists", "Creature — Spirit", "", false)
+	bear := effectstest.PushCatalogPermanent(g, opp.ID, "Bear", "Creature — Bear", "", false)
+	g.WithWriteLock(func() {
+		ctx := effects.NewContext(g, &game.StackItem{Controller: me.ID, SourceCardID: geists, Kind: game.StackItemTriggered})
+		if err := effects.TapAndHoldWhileYouControlThis(ctx, []uuid.UUID{bear}); err != nil {
+			t.Fatal(err)
+		}
+	})
+	phaseOutNow(t, g, bear)
+	phaseOutNow(t, g, geists)
+	effectstest.SettleStateBasedActions(t, g)
+	g.WithWriteLock(func() { g.PhaseInForEffect(geists) })
+	effectstest.PassTurnsTo(t, g, 1)
+	if phasedPermanent(t, g, bear).Tapped {
+		t.Fatal("the ended hold came back to life")
+	}
 }
