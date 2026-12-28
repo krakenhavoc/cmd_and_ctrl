@@ -394,6 +394,13 @@ type StackItem struct {
 	// item without such a clause.
 	TargetChoosers []TargetChooser
 
+	// TargetObjects is the object each card target was as it was chosen,
+	// so a card that left and came back is not taken for it
+	// (target_object.go). Written as the targets are announced or
+	// changed, carried by clone, snapshot and AskedItem. Nil for an item
+	// with no card target.
+	TargetObjects []ObjectRef
+
 	// ModeChooser is the opponent who chose this spell's mode, for a
 	// spell whose ModeSpec is ChosenByOpponent ("An opponent chooses one
 	// —", CR 700.2e, #5771): the "that player" of its bullets (Fatal

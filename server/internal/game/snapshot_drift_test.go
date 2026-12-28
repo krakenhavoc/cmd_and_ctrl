@@ -1220,6 +1220,8 @@ var stackItemFields = plan(
 	"KeywordDivision", carried, "",
 	// #2055: which opponent chose each "of an opponent's choice" clause.
 	"TargetChoosers", carried, "",
+	// The object each card target was as it was chosen.
+	"TargetObjects", carried, "",
 	// #5771: the opponent who chose an "An opponent chooses one" mode.
 	"ModeChooser", carried, "",
 	"HoldPriority", carried, "",

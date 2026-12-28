@@ -1118,6 +1118,7 @@ func cloneStackItem(s *StackItem) *StackItem {
 		DoubledBy:            s.DoubledBy,
 		DoubledByName:        s.DoubledByName,
 		TargetChoosers:       copyTargetChoosers(s.TargetChoosers),
+		TargetObjects:        cloneObjectRefs(s.TargetObjects),
 		ModeChooser:          s.ModeChooser,
 		XValue:               s.XValue,
 		HoldPriority:         s.HoldPriority,
