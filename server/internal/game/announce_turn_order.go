@@ -15,6 +15,12 @@ import (
 // announcing waits: the view and the enumerator leave it out, and an
 // answer to it is refused.
 //
+// Every such prompt also waits while a CR 903.9a commander_return question
+// is open (#9496, ADR 0115 decision 3), whoever controls its ability. The
+// question is a state-based action, and CR 704.3 performs those before any
+// ability goes on the stack, so the targets are chosen once the commander
+// has gone or stayed.
+//
 // Which prompts wait is read off the queue each time and stored nowhere.
 // So a restored game needs no new field, and a choice that opens another
 // announcement for an earlier player makes the later ones wait again (CR
@@ -23,6 +29,10 @@ import (
 // ErrEarlierPlayerChoosing refuses an answer to an announcement prompt
 // that waits for a player earlier in turn order.
 var ErrEarlierPlayerChoosing = errors.New("game: a player before you in turn order is still choosing for their triggered abilities")
+
+// ErrCommanderReturnOpen refuses an answer to an announcement prompt that
+// waits for a CR 903.9a question.
+var ErrCommanderReturnOpen = errors.New("game: a commander's owner is still choosing whether it goes to the command zone")
 
 // triggerAnnouncer is the controller of the triggered ability c is
 // announcing (its "you may", modes, targets or a doubler's additional
@@ -80,6 +90,11 @@ func (g *Game) TriggerAnnouncers() []uuid.UUID {
 // them. uuid.Nil when c is asked now, which is every prompt that announces
 // no trigger.
 //
+// While a commander_return question is open, every announcement waits for
+// its commander's owner, who can be c's own chooser (#9496). That question
+// announces no trigger, so it waits for nobody and its owner always has a
+// move.
+//
 // A target pick with nothing on offer yet (trigger_target_timing.go) waits
 // for whoever answers the prompt that holds the game before the boundary
 // that fills it in, who can be its own chooser. Caller must hold g.mu.
@@ -87,6 +102,9 @@ func (g *Game) ChoiceWaitsFor(c *PendingChoice) uuid.UUID {
 	mine, ok := c.triggerAnnouncer()
 	if !ok {
 		return uuid.Nil
+	}
+	if owner := g.commanderReturnChooserLocked(); owner != uuid.Nil {
+		return owner
 	}
 	if c.Kind == PendingChoicePickTarget && len(c.PickTargetPlayers) == 0 && len(c.PickTargetCards) == 0 {
 		for _, open := range g.PendingChoices {
@@ -102,11 +120,16 @@ func (g *Game) ChoiceWaitsFor(c *PendingChoice) uuid.UUID {
 	return order[0]
 }
 
-// refuseWaitingChoiceLocked is ErrEarlierPlayerChoosing when c waits.
+// refuseWaitingChoiceLocked is the refusal of an answer to c while it
+// waits: ErrCommanderReturnOpen for a CR 903.9a question, and
+// ErrEarlierPlayerChoosing for a player.
 // Caller must hold g.mu.
 func (g *Game) refuseWaitingChoiceLocked(c *PendingChoice) error {
-	if g.ChoiceWaitsFor(c) != uuid.Nil {
-		return ErrEarlierPlayerChoosing
+	if g.ChoiceWaitsFor(c) == uuid.Nil {
+		return nil
 	}
-	return nil
+	if g.commanderReturnOpenLocked() {
+		return ErrCommanderReturnOpen
+	}
+	return ErrEarlierPlayerChoosing
 }

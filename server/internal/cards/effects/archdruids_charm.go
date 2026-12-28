@@ -76,7 +76,9 @@ func init() {
 				}
 				theirs, ok := ModeClauseTarget(ctx, occ, 1)
 				if !ok {
-					return nil
+					// No longer a legal target: no damage, but the counter
+					// is still put (the 2024-02-02 ruling).
+					return AddCounter{Target: mine.ID, Kind: game.CounterPlusOne, N: 1}.Apply(ctx)
 				}
 				return CounterThenBite(ctx, mine.ID, theirs.ID)
 			case ctx.HasMode(2):

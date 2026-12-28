@@ -4,6 +4,7 @@
 **Issues:** [#2085](https://github.com/krakenhavoc/cmd_and_ctrl/issues/2085) (this change), [#2076](https://github.com/krakenhavoc/cmd_and_ctrl/issues/2076) and [ADR 0114](0114-the-ring-tempts-you.md) owner decision 4 (Sauron, Lord of the Rings, which found it).
 **Owner decision behind it (2026-10-03):** fix this faithfully, for every trigger, with this ADR first. Sauron, Lord of the Rings ships before it with a caveat, and this work lifts that caveat.
 **Numbering:** checked with the AGENTS.md §4 sweep on 2026-10-03. I ran `git fetch --all --prune` and listed `docs/decisions/` on all 38 remote heads: `origin/develop`, `origin/main`, the `feat/s58-pr3-valgavoth`, `feat/s58-pr4-mishra` and `feat/s58-pr5-jodi` branches, and the other chore, docs, feat, fix, repro and wip branches. The highest number on any of them is 0114, so this ADR takes **0115**.
+**Amendment:** 2026-12-28 · **Accepted** · [A trigger's targets and modes wait for the commander question](#amendment-2026-12-28--a-triggers-targets-and-modes-wait-for-the-commander-question-9496--accepted--s75) · [#9496](https://github.com/krakenhavoc/cmd_and_ctrl/issues/9496)
 **Builds on:** [ADR 0013](0013-replacement-effects.md) (replacement effects; §5f, §5g and §5af are the CR 903.9 amendments this one narrows), [ADR 0018](0018-triggers-on-the-stack.md) (the trigger drain), [ADR 0033](0033-ai-bot-seat.md) §1 (the legal-move enumerator), [ADR 0041](0041-game-persistence.md) (snapshots) and [ADR 0060](0060-leaving-the-game.md) (CR 800.4).
 
 This ADR was written plan-first. No engine, client or card code changed with it. The changes land in the PRs listed under [Delivery](#delivery).
@@ -221,3 +222,32 @@ The bot sends its commander home unless `playable_from_zone` is set (escape, for
 
 - Rejected: A, always yes.
 - Rejected: C, B plus reading its own waiting triggers.
+
+---
+
+## Amendment 2026-12-28 — a trigger's targets and modes wait for the commander question (#9496) · Accepted · S75
+
+Issue [#9496](https://github.com/krakenhavoc/cmd_and_ctrl/issues/9496). It completes [decision 3](#3-timing-the-check-finishes-before-anything-else) and changes none of it.
+
+### What was wrong
+
+Decision 3 says a "return target creature card from a graveyard" trigger chooses its target after the commander has gone. The hold stopped the trigger drain, but the engine asks for a trigger's targets and modes as it triggers, before the drain. So the prompt was already open beside the `commander_return` question and could be answered first. After a Wrath of God, Myr Retriever could target a commander that then went to the command zone, and its ability did nothing.
+
+[#8096](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8096) found those open prompts from the other side. They offered a permanent that had left, the engine refused it, and a bot table stalled. Its fix re-read the prompts and left them open to answers during the hold. It needed every offered answer to be a legal one; it did not need the prompts to be answerable then.
+
+### Decision
+
+1. **Every trigger announcement waits while a `commander_return` question is open**: a trigger's "you may", modes, targets, and a doubler's additional taps, whoever controls the ability. It is the wait that [ADR 0018's 2026-12-23 amendment](0018-triggers-on-the-stack.md) gives a later player's prompts (`Game.ChoiceWaitsFor`). The prompt is left out of `pending_choices` and of the legal moves, no automatic answer is given for it, and an answer is refused, here with `ErrCommanderReturnOpen`.
+2. **Targets are read again once the last question is answered**, before anything is asked. A trigger that needs a target and has none left is removed (CR 603.3d). One with "up to one target" goes on the stack with none. A trigger whose "up to" clause looks in graveyards also waits for the rest of the event before it settles for no target, as one that needs a target already did.
+3. **No table stalls.** The question announces no trigger, so it waits for nobody, and its owner can always answer yes or no. If the owner leaves the game, the question goes with them and the checks run at once.
+4. **Nothing is stored and the wire shape is unchanged.** The wait is read off the open prompts, so a game saved with both prompts open restores with the target prompt waiting. The client already tells the other players whose commander is being decided.
+
+### Not covered
+
+- A target drawn at random is still drawn as the ability triggers, before the question.
+- A mode prompt is not read again after the answer. It can still offer a mode whose only target was the commander, and choosing that mode removes the ability.
+
+### Tests
+
+- `game/commander_return_announce_test.go`: yes and no, another player's commander, other targets, no target, "up to one", three commanders at once with two players' triggers, an owner who leaves, and a mode.
+- `effects/tests/s82v/simultaneous_death_commander_targets_test.go`: Myr Retriever and Wrath of God, live and restored, with the wire and the legal moves of every seat.

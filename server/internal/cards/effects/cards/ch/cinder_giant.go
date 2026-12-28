@@ -22,10 +22,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.AtYourUpkeep("Cinder Giant — it deals 2 damage to each other creature you control",
-				func(g *game.Game, item *game.StackItem) error {
-					ctx := effects.NewContext(g, item)
-					return effects.DamageEachMatching(ctx, effects.And(effects.Creature(), effects.YouControl(), effects.OtherThan(item.SourceCardID)), 2)
-				}),
+				effects.Do(effects.DamageEachOtherCreatureYouControl{N: 2})),
 		},
 	})
 }
