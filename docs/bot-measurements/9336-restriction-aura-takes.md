@@ -73,7 +73,7 @@ and Sword of Feast and Famine.
 |---|---|
 | head to head, `heuristic` against `heuristic-without:RestrictionAuraPricesWhatItTakes+CantBlockNeedsAttacker`, two chairs each, both seatings, rotated, lockstep, `--oracle-text --block-grace 0`; tables `boros-voltron,mono-green-stompy,mono-white-weenie,simic-ramp` (seeds 26200000–015) and `mono-white-weenie,gruul-counters,boros-voltron,mono-blue-artifacts` (26200100–115) | **32 / 64, 50.0% (Wilson 38.1–61.9%)**. Pairs 2 current / 2 baseline / 28 split; 27 of 32 deals play out the same in both seatings. 0 stalls. Arrest offers 24 against 19 and casts 10 against 11: it now waits for a host whose abilities matter |
 | the same, before the purpose field (row text read, Arrest unread) | 31 / 64 (36.6–60.4%), pairs 0 / 1 / 31. The one changed deal (26200107), replayed with a decision log, had 2 differing Aura windows, neither a clear error: Arrest (then unread) on Puresteel Paladin over Bound in Silence on it, and Lyra cast before Bound in Silence on Aurelia |
-| the same, before the wording fix | 32 / 64, all 32 deals identical: the switch never fired |
+| the same, before the reader took the wire's wording | 32 / 64, all 32 deals identical: the switch never fired |
 | `boteval strength --tables curated --seeds 4` against pin `7f9090ce8b6f`, branch and `--current heuristic-without:RestrictionAuraPricesWhatItTakes+CantBlockNeedsAttacker` | 14 / 24 both (58.3%, 38.8–75.5%, Elo +58), pairs 3 / 1 / 8 split on both |
 | strength suite | 2769 / 2960, judged 2363 / 2554, 0 new misses |
 
