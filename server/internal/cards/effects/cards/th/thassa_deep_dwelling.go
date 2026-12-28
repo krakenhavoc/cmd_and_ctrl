@@ -27,7 +27,7 @@ import (
 // that re-fires its ETBs. It comes back "under YOUR control", so the
 // trigger's controller is passed as Flicker's Controller: a creature
 // you had stolen stays yours. "Up to one" is the (0, 1) count and
-// "other" is AnotherTarget (by instance, through TargetsFrom), so
+// "other" is Another (by instance), so
 // Thassa never blinks herself and a same-named copy still can be.
 //
 // THE ACTIVATED ABILITY taps "another target creature". An activated
@@ -80,10 +80,8 @@ func init() {
 // to one other target creature you control, then return that card to
 // the battlefield under your control."
 func thassaEndStepBlink() game.TriggeredAbility {
-	t := effects.AtYourEndStep("Thassa, Deep-Dwelling — blink another creature you control",
-		effects.FlickerFirstLegalTarget)
-	t.TargetsFrom = effects.AnotherTarget(func(other effects.CardPredicate) *game.TargetSpec {
-		return effects.TargetCreature("up to one other target creature you control", effects.YouControl(), other).WithCount(0, 1)
-	})
+	t := effects.FlickersItsTarget(effects.AtYourEndStep("Thassa, Deep-Dwelling — blink another creature you control",
+		effects.FlickerFirstLegalTarget))
+	t.Targets = effects.Another(effects.TargetCreature("up to one other target creature you control", effects.YouControl()).WithCount(0, 1))
 	return t
 }
