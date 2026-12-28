@@ -1164,6 +1164,23 @@ type AttackConfig struct {
 	// off (the baseline and `heuristic-without:AttackCopyEntry`) only
 	// AttackCopyKill reads the copy, and only for a kill.
 	AttackCopyEntry bool
+	// AttackTrickRisk adds to what a defender gains by blocking an
+	// attacker the pump it could cast on the blocker (attack_trick.go,
+	// #8362 look-ahead): a blocker that falls AttackTrickPump points of
+	// damage or fewer short of killing the attacker, when its controller
+	// has a card in hand and open mana that makes a pump colour, is priced
+	// again pumped, and AttackTrickShare of what that adds is charged. It
+	// reads only public information: the hand count, the untapped mana
+	// sources and the commanders' colours. On in
+	// DefaultConfig; off in BaselineConfig and
+	// `heuristic-without:AttackTrickRisk`, where blockers are read at
+	// their printed stats.
+	AttackTrickRisk bool
+	// AttackTrickShare is the chance AttackTrickRisk gives the pump,
+	// BlockTrickShare's attacking twin.
+	AttackTrickShare float64
+	// AttackTrickPump is the +N/+N AttackTrickRisk pumps a blocker by.
+	AttackTrickPump int
 }
 
 // attackDefaults sets the shipped values.
@@ -1457,6 +1474,10 @@ func attackDefaults(c *AttackConfig) {
 	c.PriceGoadRows = true
 	// #8699: Satya's copy of Pyrogoyf deals its power twice.
 	c.AttackCopyEntry = true
+	// #8362 look-ahead: a pump on the blocker a defender has mana for.
+	c.AttackTrickRisk = true
+	c.AttackTrickShare = 0.25
+	c.AttackTrickPump = 2
 }
 
 // attackBaseline turns off what BaselineConfig leaves out.
@@ -1615,4 +1636,5 @@ func attackBaseline(c *AttackConfig) {
 	c.StripAttackerShield = false
 	c.PriceGoadRows = false
 	c.AttackCopyEntry = false
+	c.AttackTrickRisk = false
 }
