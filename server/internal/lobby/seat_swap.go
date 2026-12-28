@@ -78,10 +78,9 @@ func (l *Lobby) SwapSeats(id, a, b uuid.UUID) (GameMeta, error) {
 		return GameMeta{}, err
 	}
 	ps := entry.meta.Players
+	// Each takes the other's place; an open one stays open (seat_place.go).
 	ps[ia], ps[ib] = ps[ib], ps[ia]
-	for i := range ps {
-		ps[i].Seat = i
-	}
+	ps[ia].Seat, ps[ib].Seat = ps[ib].Seat, ps[ia].Seat
 	l.persistSeatsLocked(entry)
 	l.touchLocked(entry) // ADR 0211 §1: a seat moving is lobby activity
 	return copyMeta(entry.meta), nil

@@ -82,3 +82,8 @@ On an ended table the dock's Back to lobby gains a **Rematch** button for the ho
 - `POST /games/{id}/rematch/watch` turns their spectator session at the old table into one at the new table. Only a spectator of the old table may call it, and a person either table has blocked is refused. It is not tied to the offer being open: that decides who can still take a seat.
 - The new table stays private (decision 4). It has no invite and no listing; the only new way in is to have been watching the old one, and it gives no seat.
 - The game-over banner gains **Watch the rematch** beside Back to lobby for a spectator.
+
+## Amendment 2026-12-28 (#9353): a team table's rematch keeps the teams
+
+- At a Two-Headed Giant or an Emperor table everyone, bots included, takes the place they had at the old table, whatever order they accept in. So teams, and an Emperor table's roles, come along. Elsewhere they are seated as they accept, as before.
+- A place is kept for a human who may still accept: a bot the host adds takes another one while there is one. If only awaited places are open the bot takes one, and its person gets what is left. Someone who declined, and an agent seat (§2), leave their place open.

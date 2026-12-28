@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  awayConcedeConfirmRequest,
   awayOfferFor,
   awayOfferRequest,
   canDecideAway,
@@ -127,6 +128,46 @@ describe("the offer sheet", () => {
     expect(r.row?.every((b) => b.disabled)).toBe(true);
     expect(r.hint).toBe("someone has already answered");
     expect(r.hintWarn).toBe(true);
+  });
+});
+
+describe("the question before a concession that puts a team out (#9352)", () => {
+  const ask = (out: PlayerView[], viewerID: string) => {
+    const sent: string[] = [];
+    const r = awayConcedeConfirmRequest({
+      seat: seat("cy", { name: "Cy" }),
+      out,
+      viewerID,
+      busy: false,
+      onConcede: () => sent.push("concede"),
+      onCancel: () => sent.push("cancel"),
+    });
+    return { r, sent };
+  };
+  const di = seat("di", { name: "Di" });
+
+  it("names the player and the teammate who goes out too", () => {
+    const { r, sent } = ask([di], "ana");
+    expect(r.label).toBe(L.awayConcedeConfirm);
+    expect(r.question).toBe("Concede for Cy?");
+    expect(r.detail).toBe("Di goes out too, and their team loses the game.");
+    // No button has the focus, so a repeated Enter can't concede.
+    expect(r.focus).toBe("dialog");
+    expect(r.row?.map((b) => b.label)).toEqual([L.awayConcede("Cy"), L.cancel]);
+    for (const b of r.row ?? []) b.onPress();
+    expect(sent).toEqual(["concede", "cancel"]);
+  });
+  it("says so when the viewer is one of them", () => {
+    expect(ask([di], "di").r.detail).toBe("You go out too, and your team loses the game.");
+  });
+  it("names both of an emperor's generals", () => {
+    const ed = seat("ed", { name: "Ed" });
+    expect(ask([di, ed], "ana").r.detail).toBe(
+      "Di and Ed go out too, and their team loses the game.",
+    );
+    expect(ask([di, ed], "ed").r.detail).toBe(
+      "You and Di go out too, and your team loses the game.",
+    );
   });
 });
 
