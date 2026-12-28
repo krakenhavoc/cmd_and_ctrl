@@ -25,7 +25,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{Answers: game.AnswerPump}, // the scry rides on a Rabbit, so it is not declared
 		OnResolve: effects.ResolveSteps(
-			effects.BoostUntilEOT{Match: effects.And(effects.Creature(), effects.YouControl()), Power: 2, Toughness: 1, Label: "Rabbit Response — +2/+1"},
+			effects.PumpEachCreatureYouControl{Power: 2, Toughness: 1, Label: "Rabbit Response — +2/+1"},
 			effects.Instruction(func(ctx *effects.Context) error {
 				if len(effects.MatchingBattlefield(ctx, effects.And(effects.Subtype("Rabbit"), effects.YouControl()))) == 0 {
 					return nil

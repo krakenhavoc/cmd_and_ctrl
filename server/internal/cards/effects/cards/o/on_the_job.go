@@ -23,7 +23,7 @@ func init() {
 		Purpose:      game.Purpose{Answers: game.AnswerPump}, // #4734 slice 6
 		Completeness: effects.CompletenessFull,
 		OnResolve: effects.ResolveSteps(
-			effects.BoostUntilEOT{Match: effects.And(effects.Creature(), effects.YouControl()), Power: 2, Toughness: 1, Label: "On the Job — +2/+1"},
+			effects.PumpEachCreatureYouControl{Power: 2, Toughness: 1, Label: "On the Job — +2/+1"},
 			effects.Investigate{N: 1},
 		),
 	})

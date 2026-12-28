@@ -23,7 +23,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.Landfall("Canyon Jerboa — creatures you control get +1/+1 until end of turn (landfall)",
-				effects.Do(effects.BoostUntilEOT{Match: effects.And(effects.Creature(), effects.YouControl()), Power: 1, Toughness: 1,
+				effects.Do(effects.PumpEachCreatureYouControl{Power: 1, Toughness: 1,
 					Label: "Canyon Jerboa — +1/+1"})),
 		},
 	})
