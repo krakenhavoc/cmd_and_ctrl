@@ -59,7 +59,7 @@ var lilianasScroungerCounter = effects.RegisterPermanentsPick("prompt-run/s82-ol
 			if !effects.OnBattlefield(ctx.Game, id) {
 				continue
 			}
-			return effects.AddCounter{Target: id, Kind: game.CounterLoyalty, N: 1}.Apply(ctx)
+			return effects.AddCounter{Target: id, Kind: game.CounterLoyalty, N: 1}.Apply(ctx.AsGroupMember())
 		}
 		return nil
 	},

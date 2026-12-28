@@ -49,7 +49,7 @@ func arnaModifiedCreatureYouControlAttacked(ev game.Event, source *game.Card, _ 
 func arnaDoubleAndCopy(g *game.Game, item *game.StackItem) error {
 	ctx := effects.NewContext(g, item)
 	attacker := ctx.Trigger().Event.CardID
-	if !effects.OnBattlefield(g, attacker) {
+	if !ctx.TriggerSubjectHere(attacker) {
 		return nil
 	}
 	if err := effects.B30DoubleEachCounterKindOn(ctx, attacker); err != nil {

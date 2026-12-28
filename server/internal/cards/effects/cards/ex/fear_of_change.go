@@ -55,7 +55,7 @@ var fearOfChangeChosen = effects.RegisterPermanentsPick("prompt-run/fear-of-chan
 		mv, _ := c.ParsedManaValue()
 		tail := ctx.ItemTail(fearOfChangeExiled)
 		tail.N = mv
-		return effects.ExileTarget{Target: cards[0], ThenTail: tail}.Apply(ctx)
+		return effects.ExileTarget{Target: cards[0], ThenTail: tail}.Apply(ctx.AsGroupMember())
 	},
 })
 

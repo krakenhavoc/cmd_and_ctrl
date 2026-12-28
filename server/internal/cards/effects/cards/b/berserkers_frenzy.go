@@ -101,7 +101,7 @@ var berserkersFrenzyChosen = effects.RegisterPermanentsPick("prompt-run/berserke
 				Target: id,
 				Kind:   game.BlockRequirementBlocks,
 				Label:  "Berserker's Frenzy — blocks this turn if able",
-			}).Apply(ctx); err != nil {
+			}).Apply(ctx.AsGroupMember()); err != nil {
 				return err
 			}
 		}

@@ -82,6 +82,6 @@ func zimoneLandfall(g *game.Game, item *game.StackItem) error {
 // zimoneChosen is the chosen permanent turned face up, keyed (#4290).
 var zimoneChosen = effects.RegisterPermanentsPick("prompt-run/zimone-mystery-unraveler-turn-face-up", effects.PermanentsDef{
 	Then: func(ctx *effects.Context, picked game.PromptedPicks) error {
-		return effects.TurnFaceUp{Targets: picked.Cards()}.Apply(ctx)
+		return effects.TurnFaceUp{Targets: picked.Cards()}.Apply(ctx.AsGroupMember())
 	},
 })

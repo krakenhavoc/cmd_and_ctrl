@@ -309,7 +309,8 @@ func B10ReturnAllLandCardsFromGraveyardTapped(ctx *Context, player uuid.UUID) er
 // b10Fight delegates the simultaneous fight to the engine, retaining the
 // resolving ability's source-object check before naming either fighter.
 func B10Fight(ctx *Context, a, b uuid.UUID) error {
-	if ctx.IsNewSourceObjectAsThis(a) || ctx.IsNewSourceObjectAsThis(b) {
+	if ctx.IsNewSourceObjectAsThis(a) || ctx.IsNewSourceObjectAsThis(b) ||
+		ctx.IsNewTriggerSubject(a) || ctx.IsNewTriggerSubject(b) {
 		return nil
 	}
 	ra, okA := ctx.Game.PermanentRefForEffect(a)

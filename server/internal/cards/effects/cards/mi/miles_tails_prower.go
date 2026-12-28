@@ -29,15 +29,18 @@ func init() {
 				c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
 				return ok && c.HasSubtype("Vehicle")
 			}, label, func(g *game.Game, item *game.StackItem) error {
-				if item.Trigger == nil || !effects.OnBattlefield(g, item.Trigger.Event.CardID) {
+				if item.Trigger == nil {
 					return nil
 				}
 				id := item.Trigger.Event.CardID
+				ctx := effects.NewContext(g, item)
+				if !ctx.TriggerSubjectHere(id) {
+					return nil
+				}
 				c, ok := g.LookupCardForEffect(id)
 				if !ok {
 					return nil
 				}
-				ctx := effects.NewContext(g, item)
 				if game.HasKeyword(&c, "flying") {
 					return effects.DrawCards{N: 1}.Apply(ctx)
 				}

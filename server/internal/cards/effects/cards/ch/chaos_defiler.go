@@ -30,7 +30,7 @@ var chaosDefilerPick = effects.RegisterPermanentsPick("prompt-run/chaos-defiler-
 		if len(chosen) == 0 {
 			return nil
 		}
-		return effects.DestroyTarget{Target: chosen[0]}.Apply(ctx)
+		return effects.DestroyTarget{Target: chosen[0]}.Apply(ctx.AsGroupMember())
 	},
 })
 

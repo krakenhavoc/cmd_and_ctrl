@@ -77,7 +77,7 @@ func starlightBoost(ctx *effects.Context, id uuid.UUID, k int) error {
 	if k <= 0 || !effects.OnBattlefield(ctx.Game, id) {
 		return nil
 	}
-	return effects.BoostUntilEOT{Target: id, Power: k, Toughness: k, Label: "Starlight Spectacular — +1/+1 for each creature chosen before it"}.Apply(ctx)
+	return effects.BoostUntilEOT{Target: id, Power: k, Toughness: k, Label: "Starlight Spectacular — +1/+1 for each creature chosen before it"}.Apply(ctx.AsGroupMember())
 }
 
 // starlightPick is one creature's turn in line: it gets its boost and the rest

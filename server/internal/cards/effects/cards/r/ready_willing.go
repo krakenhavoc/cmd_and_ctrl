@@ -33,7 +33,7 @@ func init() {
 				return err
 			}
 			for _, c := range effects.MatchingBattlefield(ctx, mine) {
-				if err := (effects.UntapTarget{Target: c.InstanceID}).Apply(ctx); err != nil {
+				if err := (effects.UntapTarget{Target: c.InstanceID}).Apply(ctx.AsGroupMember()); err != nil {
 					return err
 				}
 			}

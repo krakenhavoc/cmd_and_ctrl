@@ -25,7 +25,7 @@ func DestroyCreatureWithLeastPower(g *game.Game, item *game.StackItem) error {
 	case 0:
 		return nil
 	case 1:
-		return DestroyTarget{Target: tied[0], CantBeRegenerated: true}.Apply(NewContext(g, item))
+		return DestroyTarget{Target: tied[0], CantBeRegenerated: true}.Apply(NewContext(g, item).AsGroupMember())
 	}
 	g.QueueChooseCardsForEffect(game.ChooseCardsPrompt{
 		Chooser:  item.Controller,
@@ -46,7 +46,7 @@ var leastPowerDestroyPick = AskedPick("choose-cards/least-power-destroy", func(c
 	if len(r.Picked) == 0 || !OnBattlefield(ctx.Game, r.Picked[0]) {
 		return nil
 	}
-	return DestroyTarget{Target: r.Picked[0], CantBeRegenerated: true}.Apply(ctx)
+	return DestroyTarget{Target: r.Picked[0], CantBeRegenerated: true}.Apply(ctx.AsGroupMember())
 })
 
 // creaturesWithLeastPower lists the creatures on the battlefield tied

@@ -93,7 +93,7 @@ var expropriateVoted = effects.VoteResultThen("vote/expropriate", func(ctx *effe
 var expropriateChosen = effects.RegisterPermanentsPick("prompt-run/expropriate-gain-control", effects.PermanentsDef{
 	Then: func(ctx *effects.Context, picked game.PromptedPicks) error {
 		for _, id := range picked.Cards() {
-			if err := (effects.GainControl{Target: id, Duration: game.IndefiniteDuration(), Label: "Expropriate — gain control"}).Apply(ctx); err != nil {
+			if err := (effects.GainControl{Target: id, Duration: game.IndefiniteDuration(), Label: "Expropriate — gain control"}).Apply(ctx.AsGroupMember()); err != nil {
 				return err
 			}
 		}

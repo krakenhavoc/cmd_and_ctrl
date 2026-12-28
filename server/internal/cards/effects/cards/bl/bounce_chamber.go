@@ -51,7 +51,7 @@ func bounceChamberReturn(g *game.Game, item *game.StackItem) error {
 	case 0:
 		return nil
 	case 1:
-		return effects.BounceToHand{Target: lowest[0]}.Apply(ctx)
+		return effects.BounceToHand{Target: lowest[0]}.Apply(ctx.AsGroupMember())
 	}
 	g.QueueChooseCardsForEffect(game.ChooseCardsPrompt{
 		Chooser:  item.Controller,
@@ -74,5 +74,5 @@ var bounceChamberPicked = effects.AskedPickRule("choose-cards/f015-bounce-chambe
 		if len(r.Picked) == 0 {
 			return nil
 		}
-		return effects.BounceToHand{Target: r.Picked[0]}.Apply(ctx)
+		return effects.BounceToHand{Target: r.Picked[0]}.Apply(ctx.AsGroupMember())
 	})

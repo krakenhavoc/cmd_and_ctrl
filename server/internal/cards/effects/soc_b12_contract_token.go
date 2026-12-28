@@ -45,7 +45,7 @@ func contractAttackEffect(g *game.Game, item *game.StackItem) error {
 	}
 	ev := item.Trigger.Event
 	attacker, ok := g.LookupCardForEffect(ev.CardID)
-	if !ok || !OnBattlefield(g, ev.CardID) {
+	if !ok || !NewContext(g, item).TriggerSubjectHere(ev.CardID) {
 		return g.ChangePlayerLifeForEffect(item.SourceCardID, ev.Actor, -2)
 	}
 	if SocB8AttackingAnOpponentOf(g, item.Controller, attacker) {

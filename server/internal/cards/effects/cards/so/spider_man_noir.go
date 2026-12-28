@@ -33,19 +33,17 @@ func init() {
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
 					attacker := item.Trigger.Event.CardID
-					var counters map[string]int
 					if effects.OnBattlefield(g, attacker) {
 						if err := (effects.AddCounter{Target: attacker, Kind: game.CounterPlusOne, N: 1}).Apply(ctx); err != nil {
 							return err
 						}
-						if c, ok := g.LookupCardForEffect(attacker); ok {
-							counters = c.Counters
-						}
-					} else if info, ok := g.LastKnownPermanentForEffect(attacker); ok {
-						counters = info.Counters
+					}
+					info, ok := ctx.TriggerSubjectInfo()
+					if !ok {
+						return nil
 					}
 					x := 0
-					for _, n := range counters {
+					for _, n := range info.Counters {
 						if n > 0 {
 							x += n
 						}

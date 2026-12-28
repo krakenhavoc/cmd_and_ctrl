@@ -27,7 +27,7 @@ func init() {
 			if !effects.OldB441FatefulHour(ctx.Game, ctx.Controller()) {
 				return nil
 			}
-			return effects.TapAndFreeze{Targets: effects.AttackingCreatures(ctx.Game), Label: "Clinging Mists — fateful hour"}.Apply(ctx)
+			return effects.TapAndFreeze{Targets: effects.AttackingCreatures(ctx.Game), Label: "Clinging Mists — fateful hour"}.Apply(ctx.AsGroupMember())
 		},
 	})
 }

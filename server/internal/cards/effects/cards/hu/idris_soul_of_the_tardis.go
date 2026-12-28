@@ -82,6 +82,6 @@ var idrisChosen = effects.RegisterPermanentsPick("prompt-run/idris-soul-of-the-t
 			ThisLeaves: true,
 			Linked:     true,
 			Label:      "Idris, Soul of the TARDIS — the exiled card returns when Idris leaves the battlefield",
-		}.Apply(ctx)
+		}.Apply(ctx.AsGroupMember())
 	},
 })

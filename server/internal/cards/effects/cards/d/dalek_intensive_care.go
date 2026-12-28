@@ -71,7 +71,7 @@ func dalekIntensiveCareCandidates(g *game.Game, of uuid.UUID) ([]uuid.UUID, int,
 var dalekIntensiveCareExile = effects.RegisterPermanentsPick("dalek-intensive-care/exile", effects.PermanentsDef{
 	Then: func(ctx *effects.Context, picked game.PromptedPicks) error {
 		for _, id := range picked.Cards() {
-			return effects.ExileTarget{Target: id, ThenTail: ctx.ItemTail(dalekIntensiveCareCreate)}.Apply(ctx)
+			return effects.ExileTarget{Target: id, ThenTail: ctx.ItemTail(dalekIntensiveCareCreate)}.Apply(ctx.AsGroupMember())
 		}
 		return nil
 	},

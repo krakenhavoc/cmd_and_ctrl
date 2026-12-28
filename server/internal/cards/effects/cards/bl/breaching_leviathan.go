@@ -49,5 +49,5 @@ func breachingLeviathanTapNonblue(g *game.Game, item *game.StackItem) error {
 	for _, c := range effects.MatchingBattlefield(ctx, effects.And(effects.Creature(), effects.Not(effects.OfColor("U")))) {
 		ids = append(ids, c.InstanceID)
 	}
-	return effects.TapAndFreeze{Targets: ids, Label: "Breaching Leviathan — they don't untap during their controllers' next untap steps"}.Apply(ctx)
+	return effects.TapAndFreeze{Targets: ids, Label: "Breaching Leviathan — they don't untap during their controllers' next untap steps"}.Apply(ctx.AsGroupMember())
 }

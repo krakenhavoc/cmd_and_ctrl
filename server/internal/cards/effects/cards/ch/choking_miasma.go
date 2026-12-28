@@ -47,7 +47,7 @@ func init() {
 var chokingMiasmaChosen = effects.RegisterPermanentsPick("prompt-run/choking-miasma-counter", effects.PermanentsDef{
 	Then: func(ctx *effects.Context, picked game.PromptedPicks) error {
 		for _, id := range picked.Cards() {
-			if err := (effects.AddCounter{Target: id, Kind: game.CounterPlusOne, N: 1}).Apply(ctx); err != nil {
+			if err := (effects.AddCounter{Target: id, Kind: game.CounterPlusOne, N: 1}).Apply(ctx.AsGroupMember()); err != nil {
 				return err
 			}
 		}

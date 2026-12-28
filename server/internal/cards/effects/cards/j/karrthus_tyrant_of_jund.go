@@ -42,12 +42,12 @@ func karrthusTakeDragons(g *game.Game, item *game.StackItem) error {
 			Target:   c.InstanceID,
 			Duration: game.IndefiniteDuration(),
 			Label:    "Karrthus, Tyrant of Jund — gain control of all Dragons",
-		}).Apply(ctx); err != nil {
+		}).Apply(ctx.AsGroupMember()); err != nil {
 			return err
 		}
 	}
 	for _, c := range dragons {
-		if err := (effects.UntapTarget{Target: c.InstanceID}).Apply(ctx); err != nil {
+		if err := (effects.UntapTarget{Target: c.InstanceID}).Apply(ctx.AsGroupMember()); err != nil {
 			return err
 		}
 	}

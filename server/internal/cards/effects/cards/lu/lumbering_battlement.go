@@ -85,7 +85,7 @@ func lumberingBattlementExileNext(ctx *effects.Context, picked []uuid.UUID) erro
 		Linked:     true,
 		Label:      "Lumbering Battlement — returns when Lumbering Battlement leaves the battlefield",
 		ThenTail:   t,
-	}.Apply(ctx)
+	}.Apply(ctx.AsGroupMember())
 }
 
 var lumberingBattlementExiledOne game.TailRef

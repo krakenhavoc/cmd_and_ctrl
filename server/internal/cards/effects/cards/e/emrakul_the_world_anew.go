@@ -72,7 +72,7 @@ func emrakulTheWorldAnewSteal(g *game.Game, item *game.StackItem) error {
 				Target:   c.InstanceID,
 				Duration: game.IndefiniteDuration(),
 				Label:    "Emrakul, the World Anew — gain control of all creatures target player controls",
-			}).Apply(ctx); err != nil {
+			}).Apply(ctx.AsGroupMember()); err != nil {
 				return err
 			}
 		}

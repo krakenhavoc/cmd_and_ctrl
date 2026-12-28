@@ -41,7 +41,7 @@ func OldB006UntapEachEnchantedPermanentYouControl(g *game.Game, item *game.Stack
 		}
 	}
 	for _, id := range ids {
-		if err := (UntapTarget{Target: id}).Apply(ctx); err != nil {
+		if err := (UntapTarget{Target: id}).Apply(ctx.AsGroupMember()); err != nil {
 			return err
 		}
 	}

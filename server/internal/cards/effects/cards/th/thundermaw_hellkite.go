@@ -59,7 +59,7 @@ func thundermawHellkiteEnters(g *game.Game, item *game.StackItem) error {
 		if !effects.OnBattlefield(g, id) {
 			continue
 		}
-		if err := (effects.TapTarget{Target: id}).Apply(ctx); err != nil {
+		if err := (effects.TapTarget{Target: id}).Apply(ctx.AsGroupMember()); err != nil {
 			return err
 		}
 	}

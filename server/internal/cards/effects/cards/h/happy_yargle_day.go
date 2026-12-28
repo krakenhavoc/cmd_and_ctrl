@@ -74,7 +74,7 @@ var happyYargleDayChosen = effects.RegisterPermanentsPick("prompt-run/happy-yarg
 			if !effects.OnBattlefield(ctx.Game, id) {
 				continue
 			}
-			if err := (effects.AddCounter{Target: id, Kind: "bargle", N: 1}).Apply(ctx); err != nil {
+			if err := (effects.AddCounter{Target: id, Kind: "bargle", N: 1}).Apply(ctx.AsGroupMember()); err != nil {
 				return err
 			}
 			v, ok := effects.CatalogCopyValues(happyYargleDayYargle)
@@ -87,7 +87,7 @@ var happyYargleDayChosen = effects.RegisterPermanentsPick("prompt-run/happy-yarg
 				Duration: effects.CopyIndefinite,
 				Except:   func(v *game.PrintedValues) { v.RemoveSupertype("Legendary") },
 				Label:    "Happy Yargle Day! — a copy of Yargle, Glutton of Urborg, except it isn't legendary",
-			}).Apply(ctx); err != nil {
+			}).Apply(ctx.AsGroupMember()); err != nil {
 				return err
 			}
 		}

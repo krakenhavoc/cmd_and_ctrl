@@ -85,7 +85,7 @@ var s82GapB119OlorinExile = effects.RegisterPermanentsPick("prompt-run/olorins-s
 				then.N = c.CurrentPower()
 				then.Carry = []uuid.UUID{r.Carry[0]}
 			}
-			if err := (effects.ExileTarget{Target: id, ThenTail: then}).Apply(ctx); err != nil {
+			if err := (effects.ExileTarget{Target: id, ThenTail: then}).Apply(ctx.AsGroupMember()); err != nil {
 				return err
 			}
 		}
