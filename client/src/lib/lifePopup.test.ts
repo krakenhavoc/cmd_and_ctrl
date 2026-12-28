@@ -220,6 +220,15 @@ describe("lifePopupView", () => {
     expect(lifePopupView(popup([-3, +3])).label).toBe("lost 3, gained 3 — no net change, now 40");
   });
 
+  // #9269: whose life it is.
+  it("starts with the player when it is told who", () => {
+    const one = lifePopupView(popup([-1]), LIFE_POPUP_MAX_LINES, ["Raging Goblin"], "Theo");
+    expect(one.label).toBe("Theo lost 1 life from Raging Goblin, now 39");
+    expect(lifePopupView(popup([+1]), LIFE_POPUP_MAX_LINES, [], "You").label).toBe(
+      "You gained 1 life, now 41",
+    );
+  });
+
   // #3379: what caused each change.
   it("captions each line with its cause and says it", () => {
     const view = lifePopupView(popup([-1, +2]), LIFE_POPUP_MAX_LINES, ["Prismatic Vista", null]);

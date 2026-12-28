@@ -45,6 +45,7 @@
   import { answeredOnBoard, listFallback } from "../../boardAnsweredChoice";
   import ModalLayer from "../ModalLayer.svelte";
   import DockRequest from "./DockRequest.svelte";
+  import { zoomKey } from "../../touchInspect";
   import DockSheet from "./DockSheet.svelte";
   import { confirmAction, type DockAction } from "../../dock";
   import { onDestroy, untrack } from "svelte";
@@ -140,7 +141,7 @@
     payAmountResource,
     payAmountStart,
   } from "../../payEnergy";
-  import { keepListFocus } from "../../keepFocus";
+  import { keepListFocus, keepStepFocus } from "../../keepFocus";
   import { L } from "../../labels";
   import {
     searchCreatureNames,
@@ -1995,9 +1996,11 @@
     scryBottom = next;
   }
 
+  function optionCard(id: string): CardView | undefined {
+    return (active?.options ?? []).find((o) => o.instance_id === id);
+  }
   function scryCardName(id: string): string {
-    const c = (active?.options ?? []).find((o) => o.instance_id === id);
-    return c?.name || "card";
+    return optionCard(id)?.name || "card";
   }
 
   // Each member of the family answers on its own destination key.
@@ -2361,6 +2364,14 @@
     if (!active || !viewerID || !damageFrame) return;
     if (!canSubmitAssignment) return;
     answer({ ...toAnswer(damageFrame, damageShares) });
+  }
+
+  // #9286: Enter in a damage field deals the damage, as it does elsewhere
+  // in the sheet, once "Deal damage" is enabled.
+  function onDamageFieldKey(e: KeyboardEvent): void {
+    if (e.key !== "Enter" || !canSubmitAssignment) return;
+    e.preventDefault();
+    submitDamageAssignment();
   }
 
   // ADR 0108 §7 divide_shield — CR 615.7: a charged shield ("prevent
@@ -3091,7 +3102,10 @@
         class="pay-amount-step"
         aria-label={payAmountLess}
         disabled={payAmountValue <= payAmountFloor(payAmountView)}
-        onclick={() => stepPayAmount(-1)}>−</button
+        onclick={(e) => {
+          keepStepFocus(e);
+          stepPayAmount(-1);
+        }}>−</button
       >
       <input
         type="number"
@@ -3112,7 +3126,10 @@
         class="pay-amount-step"
         aria-label={payAmountMore}
         disabled={payAmountValue >= payAmountView.max}
-        onclick={() => stepPayAmount(1)}>+</button
+        onclick={(e) => {
+          keepStepFocus(e);
+          stepPayAmount(1);
+        }}>+</button
       >
       {#if payAmountUnit === "energy"}
         <span class="pay-amount-of">of {viewerEnergy} {"{E}"}</span>
@@ -3238,6 +3255,7 @@
             <button
               type="button"
               class="search-cast-button"
+              use:zoomKey={card}
               onclick={() => castWhileScrying(card.instance_id)}
             >
               {L.castWhileScrying(card.name)}
@@ -3257,7 +3275,7 @@
           {:else}
             <ol class="scry-list">
               {#each scryTop as id, i (id)}
-                <li data-row={id}>
+                <li data-row={id} use:zoomKey={optionCard(id)}>
                   <span class="prompt-num">{i + 1}</span>
                   <span class="scry-name">{scryCardName(id)}</span>
                   <button
@@ -3300,7 +3318,7 @@
           {:else}
             <ol class="scry-list">
               {#each scryBottom as id, i (id)}
-                <li data-row={id}>
+                <li data-row={id} use:zoomKey={optionCard(id)}>
                   {#if !isSurveil}
                     <span class="prompt-num">{i + 1}</span>
                   {/if}
@@ -3669,7 +3687,12 @@
             ? optionOwnerNote(active, i, viewerID, snap.seats, snap.battlefield?.cards)
             : undefined}
           <li>
-            <button type="button" class="pick-option" onclick={() => answerOptionPick(i)}>
+            <button
+              type="button"
+              class="pick-option"
+              use:zoomKey={opt.cards?.length === 1 ? opt.cards[0] : undefined}
+              onclick={() => answerOptionPick(i)}
+            >
               <span class="pick-label">{opt.label}{whose ? ` (${whose})` : ""}</span>
               {#if active && ballotNote(active, i) !== undefined}
                 <!-- ADR 0146: a ballot shows each option's votes so far. -->
@@ -3851,6 +3874,7 @@
                 <button
                   type="button"
                   class="prompt-opt"
+                  use:zoomKey={c}
                   class:on={payCardPicks.includes(c.instance_id)}
                   disabled={payCardsFull(payCards, payCardPicks) &&
                     !payCardPicks.includes(c.instance_id)}
@@ -3918,6 +3942,7 @@
                 <button
                   type="button"
                   class="prompt-opt"
+                  use:zoomKey={c}
                   class:on={payTaps.includes(c.instance_id)}
                   disabled={payTaps.length >= payTapLimit && !payTaps.includes(c.instance_id)}
                   aria-pressed={payTaps.includes(c.instance_id)}
@@ -4040,7 +4065,10 @@
                 class="step-btn"
                 aria-label={L.removeDamage(blockerName(id))}
                 disabled={amount <= 0}
-                onclick={() => stepDamage(id, -1)}>−</button
+                onclick={(e) => {
+                  keepStepFocus(e);
+                  stepDamage(id, -1);
+                }}>−</button
               >
               <label class="assign-input">
                 <span class="sr-only">damage to {blockerName(id)}</span>
@@ -4050,6 +4078,7 @@
                   max={damageFrame.attacker_power}
                   value={amount}
                   oninput={(e) => setDamageAmount(id, (e.currentTarget as HTMLInputElement).value)}
+                  onkeydown={onDamageFieldKey}
                 />
               </label>
               <button
@@ -4057,7 +4086,10 @@
                 class="step-btn"
                 aria-label={L.addDamage(blockerName(id))}
                 disabled={assignedDamage >= damageFrame.attacker_power && damageShares.trample <= 0}
-                onclick={() => stepDamage(id, 1)}>+</button
+                onclick={(e) => {
+                  keepStepFocus(e);
+                  stepDamage(id, 1);
+                }}>+</button
               >
             </span>
           </li>
@@ -4079,7 +4111,10 @@
                 class="step-btn"
                 aria-label={L.removeDamage("the defending player")}
                 disabled={damageShares.trample <= 0}
-                onclick={() => stepTrampleDamage(-1)}>−</button
+                onclick={(e) => {
+                  keepStepFocus(e);
+                  stepTrampleDamage(-1);
+                }}>−</button
               >
               <label class="assign-input">
                 <span class="sr-only">trample damage to defending player</span>
@@ -4089,6 +4124,7 @@
                   max={damageFrame.attacker_power}
                   value={damageShares.trample}
                   oninput={(e) => setTrampleAmount((e.currentTarget as HTMLInputElement).value)}
+                  onkeydown={onDamageFieldKey}
                 />
               </label>
               <button
@@ -4096,7 +4132,10 @@
                 class="step-btn"
                 aria-label={L.addDamage("the defending player")}
                 disabled={assignedDamage >= damageFrame.attacker_power}
-                onclick={() => stepTrampleDamage(1)}>+</button
+                onclick={(e) => {
+                  keepStepFocus(e);
+                  stepTrampleDamage(1);
+                }}>+</button
               >
             </span>
           </li>
@@ -4559,6 +4598,7 @@
             <button
               type="button"
               class="search-cast-button"
+              use:zoomKey={card}
               onclick={() => castWhileSearching(card.instance_id)}
             >
               {L.castWhileSearching(card.name)}
@@ -4641,6 +4681,7 @@
             <button
               type="button"
               class="card-pick"
+              use:zoomKey={group[0]}
               class:selected={picked > 0}
               disabled={picked === 0 && selected.size >= pickMax}
               onclick={() => toggleGroup(group)}
@@ -4661,6 +4702,7 @@
             <button
               type="button"
               class="card-pick"
+              use:zoomKey={c}
               class:selected={selected.has(c.instance_id)}
               disabled={!isEligible(c.instance_id) ||
                 (!selected.has(c.instance_id) && selected.size >= pickMax)}

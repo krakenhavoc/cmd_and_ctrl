@@ -52,7 +52,12 @@
   // on that item's line say it.
 
   import { onDestroy, untrack } from "svelte";
-  import type { StackLaneItem, StackLaneStyle, StackLaneStyleProps } from "../../stackLane";
+  import {
+    counterTitle,
+    type StackLaneItem,
+    type StackLaneStyle,
+    type StackLaneStyleProps,
+  } from "../../stackLane";
   import {
     TOP_ARROW_COLOR,
     curvePath,
@@ -163,10 +168,6 @@
     return by.isTop ? TOP_ARROW_COLOR : by.casterColor;
   }
 
-  function counterTitle(): string {
-    return model.priority.viewerHolds ? "counter this item" : "you don't hold priority";
-  }
-
   // ---- arrows --------------------------------------------------------
   const uid = `stack-pile-${Math.random().toString(36).slice(2, 9)}`;
   let rootEl = $state<HTMLElement | null>(null);
@@ -263,7 +264,7 @@
       class:small
       disabled={!model.priority.viewerHolds}
       aria-label={`Counter ${item.name}`}
-      title={counterTitle()}
+      title={counterTitle(model.priority.viewerHolds)}
       onclick={(e) => {
         e.stopPropagation();
         controls.counter?.(item);

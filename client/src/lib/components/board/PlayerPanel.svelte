@@ -1416,6 +1416,7 @@
           <span
             class="strip-hand-count"
             title={`${seat.hand.count} ${seat.hand.count === 1 ? "card" : "cards"} in hand`}
+            role="img"
             aria-label={`${seat.hand.count} ${seat.hand.count === 1 ? "card" : "cards"} in hand`}
             ><Icon name="hand" size={11} />{seat.hand.count}</span
           >

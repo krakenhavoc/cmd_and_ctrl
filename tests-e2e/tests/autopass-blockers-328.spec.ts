@@ -214,7 +214,7 @@ test.describe("#328 autopass skips the blocking window", () => {
         .getByRole("dialog", { name: "declare blockers" });
       await expect(
         blockRequest.getByRole("group", { name: "declare blockers" }),
-      ).toContainText("Choose blockers, or declare none");
+      ).toContainText(/attacks you with .+\. Declare blockers/);
       await expect(defender.page.getByRole("button", { name: DOCK_PRIMARY })).toHaveCount(0);
       const noBlocks = blockRequest.getByRole("button", { name: "No blocks", exact: true });
       await expect(noBlocks).toBeEnabled();

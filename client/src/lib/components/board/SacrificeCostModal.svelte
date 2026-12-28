@@ -52,6 +52,7 @@
   import type { SacrificeRange } from "../../sacrificeCost";
   import { cancelAction, confirmAction, type DockAction } from "../../dock";
   import { costPickHint } from "../../costHint";
+  import { zoomKey } from "../../touchInspect";
   import DockSheet from "./DockSheet.svelte";
 
   interface Props {
@@ -278,6 +279,7 @@
             <button
               type="button"
               class="prompt-opt"
+              use:zoomKey={c}
               class:on
               aria-pressed={on}
               disabled={all ||

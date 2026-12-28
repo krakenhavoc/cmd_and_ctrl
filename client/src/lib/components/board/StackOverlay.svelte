@@ -62,7 +62,7 @@
   import { targeting, isLegalCardTarget } from "../../targeting";
   import { hoveredCard } from "../../cardTypes";
   import { settings } from "../../settings";
-  import { buildStackLane, type StackLaneItem } from "../../stackLane";
+  import { buildStackLane, counterTitle, type StackLaneItem } from "../../stackLane";
   import { createStackHover } from "../../stackHover";
   import { L } from "../../labels";
   import StackAbilityButtons from "./StackAbilityButtons.svelte";
@@ -393,7 +393,7 @@
                 e.stopPropagation();
                 onCounter?.(item.raw);
               }}
-              title={viewerHasPriority ? "counter this item" : "you don't hold priority"}
+              title={counterTitle(viewerHasPriority)}
             >
               Counter
             </button>

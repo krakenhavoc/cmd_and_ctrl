@@ -79,6 +79,7 @@
   import StackOverlay from "./StackOverlay.svelte";
   import StackLaneHost from "./StackLaneHost.svelte";
   import StackLinger from "./StackLinger.svelte";
+  import TableNews from "./TableNews.svelte";
   import FieldMotion from "./FieldMotion.svelte";
   import CastFlight from "./CastFlight.svelte";
   import StackArrival from "./StackArrival.svelte";
@@ -2498,12 +2499,15 @@
   // #1563: a divided step with two or more picks asks for the shares
   // first (CR 601.2d — the division is announced with the targets),
   // and the walk carries on from confirmDivision.
-  function stepOrFire(state: TargetingState): void {
+  //
+  // #9286: `prev` is the step Back returns to from the next one: this
+  // step, or for a step answered for the player the one before it.
+  function stepOrFire(state: TargetingState, prev: TargetingState | null = state): void {
     if (needsDivision(state)) {
       dividePrompt = state;
       return;
     }
-    continueWalk(state);
+    continueWalk(state, prev);
   }
 
   // dividePrompt is the walk paused on a divided step's shares; the
@@ -2526,7 +2530,7 @@
     const state = dividePrompt;
     dividePrompt = null;
     if (!state) return;
-    continueWalk(withDivision(state, dist));
+    continueWalk(withDivision(state, dist), state);
   }
 
   // S82 GAP12: the walk paused on dividing a sacrificed creature's
@@ -2571,8 +2575,8 @@
     fireTargets(p.state, p.targets);
   }
 
-  function continueWalk(state: TargetingState): void {
-    const next = advance(state);
+  function continueWalk(state: TargetingState, prev: TargetingState | null): void {
+    const next = advance(state, prev);
     if (next) {
       targeting.set(next);
       return;
@@ -2612,7 +2616,7 @@
     if (!ref) return;
     autoPicked = t;
     if (t.choiceID) autoAnswered.add(t.choiceID);
-    stepOrFire({ ...t, picked: [ref] });
+    stepOrFire({ ...t, picked: [ref] }, t.prev ?? null);
   });
   // The kept target is forgotten once no prompt could use it.
   $effect(() => {
@@ -4900,11 +4904,14 @@
     floatingStackStyle !== null && stackLaneLive(view.stack_items, view.pending_triggers),
   );
 
-  // Countering a stack item, from either surface.
+  // Countering a stack item, from either surface. #9267: not while a target
+  // is being chosen, where Counter sat beside "Target <spell>" and countered
+  // it for nothing. A spectator has none (#8825).
   function counterStackItem(item: StackItemView): void {
     const verb = item.kind === "spell" ? "counter_spell" : "counter_ability";
     guardedSendAction(verb, { instance_id: item.id });
   }
+  const onCounterItem = $derived(isSpectator || $targeting ? undefined : counterStackItem);
 </script>
 
 <svelte:window onkeydown={onExpandKey} />
@@ -5193,7 +5200,7 @@
       {boardEl}
       style={floatingStackStyle}
       considering={consideringSeatID !== null && consideringSeatID === prioritySeatID}
-      onCounter={isSpectator ? undefined : counterStackItem}
+      onCounter={onCounterItem}
       onTargetStackItem={(item) => completeTargetedCast("card", item.id)}
       onActivateAbility={isSpectator ? undefined : handleActivateAbility}
       position={savedStackPosition(view, viewerID)}
@@ -5221,7 +5228,7 @@
           consideringSeatID === prioritySeatID}
         waitingFor={tableWaitShort(view, viewerID)}
         splitSecondActive={view.split_second_active === true}
-        onCounter={isSpectator ? undefined : counterStackItem}
+        onCounter={onCounterItem}
         onTargetStackItem={(item) => completeTargetedCast("card", item.id)}
         onActivateAbility={isSpectator ? undefined : handleActivateAbility}
         {boardEl}
@@ -5237,6 +5244,9 @@
        went. One overlay for every style, aria-hidden and outside the
        labelled regions above. -->
   <StackLinger {view} {viewerID} {boardEl} {beatsPrimeKey} />
+  <!-- #9270: an attack on you, your permanents leaving, a player leaving and
+       a new monarch, read out. Drawn nowhere. -->
+  <TableNews {view} {viewerID} {beatsPrimeKey} />
   <!-- A permanent leaving the battlefield flies to where it went, and
        one new on someone else's board is ringed (fieldMotion.ts). -->
   <FieldMotion {view} {viewerID} {boardEl} {beatsPrimeKey} />
@@ -5918,9 +5928,7 @@
        "you may attach it to a creature" as it turns face up. -->
   <SacrificeCostModal
     source={morphSpecialPrompt?.card ?? null}
-    label={morphSpecialPrompt?.stage === "attach"
-      ? "a creature to attach it to"
-      : "another creature"}
+    label={morphSpecialPrompt?.stage === "attach" ? "a creature" : "another creature"}
     options={morphSpecialOptions}
     count={1}
     min={morphSpecialPrompt?.stage === "attach" ? 0 : 1}
@@ -5933,9 +5941,9 @@
   <SacrificeCostModal
     source={morphCostPrompt && morphCostPrompt.stage !== "discard" ? morphCostPrompt.card : null}
     label={morphCostPrompt?.stage === "copy"
-      ? "a creature to become a copy of"
+      ? "another creature"
       : morphCostPrompt?.row.return_sacrifices
-        ? "permanents you control to sacrifice"
+        ? "permanents you control"
         : "Islands you control"}
     options={morphCostOptions}
     count={morphCostPrompt?.stage === "return" ? (morphCostPrompt.row.return_count ?? 1) : 1}

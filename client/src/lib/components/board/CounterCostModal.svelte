@@ -41,6 +41,8 @@
 
   import type { CardView } from "../../protocol";
   import { cancelAction, confirmAction } from "../../dock";
+  import { keepStepFocus } from "../../keepFocus";
+  import { zoomKey } from "../../touchInspect";
   import DockSheet from "./DockSheet.svelte";
   import {
     counterChoiceKey,
@@ -188,7 +190,7 @@
     {:else}
       <ul class="prompt-options">
         {#each choices as c (counterChoiceKey(c))}
-          <li>
+          <li use:zoomKey={board.find((b) => b.instance_id === c.cardID)}>
             {#if multi}
               <div class="prompt-opt stepper-row">
                 <span class="name">{nameOf(c.cardID)}</span>
@@ -200,7 +202,10 @@
                   class="step"
                   aria-label="Remove one fewer from {rowOf(c)}"
                   disabled={(counts[counterChoiceKey(c)] ?? 0) === 0}
-                  onclick={() => bump(c, -1)}>−</button
+                  onclick={(e) => {
+                    keepStepFocus(e);
+                    bump(c, -1);
+                  }}>−</button
                 >
                 <span class="prompt-num">{counts[counterChoiceKey(c)] ?? 0}</span>
                 <button
@@ -208,7 +213,10 @@
                   class="step"
                   aria-label="Remove one more from {rowOf(c)}"
                   disabled={(counts[counterChoiceKey(c)] ?? 0) >= ceilingFor(c)}
-                  onclick={() => bump(c, 1)}>+</button
+                  onclick={(e) => {
+                    keepStepFocus(e);
+                    bump(c, 1);
+                  }}>+</button
                 >
               </div>
             {:else}
