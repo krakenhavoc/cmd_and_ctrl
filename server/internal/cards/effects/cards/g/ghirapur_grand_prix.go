@@ -19,7 +19,9 @@ import (
 // game.StartEnginesForEffect (CR 702.179a: only a player with no speed gets
 // speed 1). "Your" end step and speed are the planar controller's (CR 901.6).
 // The planeswalk-away trigger looks back at the plane as it left; the
-// players tied for the highest speed each create the Treasures.
+// players tied for the highest speed each create the Treasures. The
+// end-step counters are a declared step that reads the speed (#8545), so
+// the trigger-order check can tell when another trigger changes it.
 func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "6515e8d6-26ff-4716-a62d-a5847d0933e7",
@@ -34,18 +36,7 @@ func init() {
 					return nil
 				}),
 			effects.Targeting(effects.AtYourEndStep("Ghirapur Grand Prix — put X +1/+1 counters on target creature you control, where X is your speed",
-				func(g *game.Game, item *game.StackItem) error {
-					ctx := effects.NewContext(g, item)
-					t, ok := effects.B16FirstLegalTargetCard(ctx)
-					if !ok {
-						return nil
-					}
-					n := effects.YourSpeed(g, item.Controller)
-					if n <= 0 {
-						return nil
-					}
-					return effects.AddCounter{Target: t, Kind: game.CounterPlusOne, N: n}.Apply(ctx)
-				}),
+				effects.Do(effects.SpeedCountersOnChosenTarget{Kind: game.CounterPlusOne})),
 				effects.TargetCreature("target creature you control", effects.YouControl())),
 			effects.WhenYouPlaneswalkAwayFromThis("Ghirapur Grand Prix — each player with the highest speed creates three Treasure tokens",
 				func(g *game.Game, item *game.StackItem) error {

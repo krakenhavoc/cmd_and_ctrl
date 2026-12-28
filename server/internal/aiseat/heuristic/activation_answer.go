@@ -96,11 +96,24 @@ func (p *Policy) activationWaits(st *state, moves []legal.Move, i int, v float64
 // is left. An activation that taps its own source spends that source's
 // mana as well.
 func (p *Policy) strandedHold(st *state, m legal.Move, holds []holdCard) (worth float64, mana int) {
+	ap := decode[activateParams](m.Params)
 	cost, ok := p.sinkCost(st, m)
-	if !ok || cost.total() == 0 {
+	if !ok {
 		return 0, 0
 	}
-	base, rest := p.manaBeside(st, decode[activateParams](m.Params))
+	// #6770 (holdup_tapped_sources.go): a cost that taps a mana source
+	// spends its mana with no mana in the cost.
+	var taps map[string]bool
+	if p.cfg.HoldUpChargesTappedSources {
+		taps = p.activationTappedSources(st, ap)
+	}
+	if cost.total() == 0 && len(taps) == 0 {
+		return 0, 0
+	}
+	base, rest := p.manaBeside(st, ap)
+	if len(taps) > 0 {
+		rest = p.manaWithout(st, taps)
+	}
 	for _, h := range holds {
 		if !canPay(base, h.cost) {
 			continue

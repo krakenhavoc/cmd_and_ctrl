@@ -1367,11 +1367,26 @@ Left out: a land face (played, not cast), a fused cast (CR 702.102, both halves 
 
 **What changes.** After `oneMoreTapLocked`, `floatOneMoreLocked` (`autotap_held_float_more.go`) solves once for each held card that can be cast before the pool empties (`heldCard.now`). It solves for the payment's cost plus that card's coloured pips, and judges the plan against the payment's own cost. It takes the plan only when it leaves strictly more held cards payable with the floating mana spent (`floatPayable`), and no fewer from the untapped sources. It is held to #7038's bound: one permanent more than the first plan, and nothing else dearer. It books only plain sources. It books no restricted source, because `floatAfter` reads what a source makes and not what its mana may be spent on: Ancient Ziggurat's mana would float toward a held Lightning Bolt. It books no dear source either (energy, life, a sacrifice, a once-a-turn ability), which stays a last resort (#6933).
 
-**Not covered.** A costed source's spare (a filter land funded by a land, a Signet chain) goes through the costed planner, and `floatAfter` doesn't read it. #8734 stays open for those rows.
+**Not covered.** A costed source's spare (a filter land funded by a land, a Signet chain) goes through the costed planner, and `floatAfter` doesn't read it. tap76's amendment below covers those rows.
 
 **Never weaker or stronger.** Ordering only: the payment still pays the cost it was asked for, from the same candidates, carried out on a clone first. With nothing held, or a held card for a later step, nothing changes.
 
 **Back-out** is in `tests/a/autotap_tap74_float_more_test.go`. Dropping the step fails `TestAutoTapFloatsABounceLandsSpareForAHeldCard` and `TestAutoTapFloatsARotFarmsGreenForAHeldCreature`. `TestAutoTapPaysWithABounceLandAloneWithNothingHeld` and the two `TestAutoTapFloatsNothing...` tests are guards and pass both ways.
+
+### Amendment 2026-12-27 (tap76): the same one more tap for a filter land or a Signet chain ([#8734](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8734))
+
+**Why.** The previous amendment's step runs only on the ordinary planner's plans, and a costed source makes two mana the same way a bounce land does. Both rows below come from tap74's probe.
+- **Trial 5442, a Boros deck.** Inspiring Vantage's `{W}` and Rugged Prairie's own `{C}` paid Selfless Spirit's `{1}{W}`, which left Mind Stone and Sol Ring and no `{W}` for a held Danitha, Sword of Hope `{2}{W}`. The Vantage can fund the Prairie for `{W}{W}`: Mind Stone pays the `{1}`, and a `{W}` floats.
+- **Trial 806, a Dragon deck.** Godless Shrine funded Simic Signet for Sylvan Library's `{1}{G}`, which left Swords to Plowshares with two unfunded Signets. The Shrine can fund Orzhov Signet, whose mana funds Simic Signet, and a white mana floats.
+
+**What changes.**
+- **The step.** `floatCostedOneMoreLocked` (`autotap_held_float_costed.go`) is the previous step for the costed planner, with the same bounds: one more tap, nothing dearer, no restricted or dear source, and no fewer held cards payable from the untapped sources. It runs after `betterCostedLocked` on #6834's Keep retry and on #2455's fallback. It also runs on a plain plan that spends nothing dear, from an empty pool, where only a funded source makes the bigger cost. For each held card that can be cast now, it asks the costed planner for the cost plus that card's pips, and it also weighs `betterCostedLocked`'s climb of that plan. So the `{1}` is paid by Mind Stone, and Sol Ring isn't tapped to float a `{C}` as well.
+- **The clone decides.** The step doesn't trust the judge's model of the float (`castableAfterLocked`). It carries each candidate out on a clone, pays the cost from the pool as the cast pays it, and counts the held cards castable in this step as the move list asks. A candidate is taken only when that count is higher than after the plan it replaces. There are two reasons. The pool's own spend can pay the generic with the mana a plan booked for the held card: Azorius Signet's `{W}` paid a `{2}{B}`'s generic and floated the `{U}`. And floating mana can fund a Signet, which the judge doesn't see: the Signet chain's floated mana funds Boros Signet for Swords' `{W}`.
+- **`floatAfter`** pays a cost's generic part in the pool's own order (`SpendPreserveColors`: colourless, then W U B R G, and mana that may still be made in more than one colour last). It used to take the first mana it met, so the judge read a floated `{C}` where the pool spends the `{C}` first.
+
+**Not covered.** The dear costed retries (#6779, #7030) aren't weighed: a payment that already spends a Treasure or life isn't made longer to float. The pool's generic spend order itself ignores held cards, so a plan with the right taps can still float the wrong colour: [#8987](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8987).
+
+**Back-out** is in `tests/a/autotap_tap76_float_costed_test.go`. Dropping the step fails `TestAutoTapFloatsAFilterLandsSpareForAHeldCard` and `TestAutoTapFloatsASignetChainsSpareForAHeldCard`. The `...NothingHeld`, `...LaterStep`, `...APlainsPays...` and `...PaysNothingHeld` tests are guards and pass both ways.
 
 ## Measurements
 

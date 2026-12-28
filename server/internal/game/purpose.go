@@ -2890,6 +2890,11 @@ type ReturnTerms struct {
 	// cast that pays the card's one kicker gains its controller that much
 	// life instead (Sheoldred's Restoration).
 	KickedGainsLife bool
+	// SpentColor is the colour letter ("B") whose mana must be spent to
+	// cast the spell for the return to happen (#8937): Torrent of
+	// Souls' "if {B} was spent to cast this spell", which a hybrid
+	// {B/R} paid with red does not meet. Empty is no such condition.
+	SpentColor string
 }
 
 // What Purpose.SizeCounts names (#6699): the permanents of a kind its

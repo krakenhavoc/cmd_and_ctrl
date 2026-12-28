@@ -1,0 +1,146 @@
+package game
+
+import "github.com/google/uuid"
+
+// autotap_held_float_costed.go — tap76, #8734's costed rows. tap74's
+// floatOneMoreLocked taps one more source so that a bounce land's spare
+// floats for a held card, but it runs only on the ordinary planner's
+// plans. A costed source makes two mana the same way: Inspiring Vantage
+// funds Rugged Prairie for {W}{W}, and Godless Shrine funds Orzhov Signet,
+// whose {B} funds Simic Signet. Each paid a two-mana cost exactly and
+// stranded a held card that one more tap keeps castable. Selfless Spirit's
+// {1}{W} took the Prairie's {W}{W} and left Danitha's {2}{W} with Mind Stone
+// and Sol Ring and no {W}. With Mind Stone paying the {1}, the spare {W}
+// floats and Sol Ring makes the rest. Sylvan Library's {1}{G} from
+// Shrine → Simic Signet left Swords to Plowshares with two unfunded
+// Signets. Shrine → Orzhov → Simic pays the {1}{G} and floats the {W}.
+//
+// floatCostedOneMoreLocked is the same step for a costed plan, after
+// betterCostedLocked. It also runs for a plain plan that floatOneMoreLocked
+// could not lengthen, because only a funded source makes the bigger cost:
+// the Prairie paid with its own {T}: Add {C} beside the Vantage's {W}. For
+// each held card the player can cast in this step (heldCard.now), it asks
+// the costed planner once for the payment's cost plus that card's coloured
+// pips, and weighs that plan and betterCostedLocked's climb of it. The
+// bounds are floatOneMoreLocked's: at most one more tap than the plan it
+// replaces (#7038), nothing else dearer (heldThrift), no restricted or dear
+// source (floatBooksPlainOnly), and no fewer held cards payable from the
+// untapped sources.
+//
+// What decides is the clone, not the judge's model of the float
+// (castableAfterLocked): the plan is carried out, the cost is paid from the
+// pool as the cast pays it (SpendPreserveColors: colourless, then W U B R
+// G), and the held cards castable in this step are asked for as the move
+// list asks. A plan is taken only when strictly more of them are payable
+// than after the plan it replaces. The pool's spend need not spend the
+// mana a plan booked for the cost: Azorius Signet's {W} paid a {2}{B}'s
+// generic and floated the {U} a held {1}{G}{W} can't use. And floating
+// mana may fund a Signet the judge reads as unfunded: the {U} the chain
+// floats funds Boros Signet, whose {W} pays for Swords.
+//
+// ORDERING ONLY: the same candidates, the caller's locks and exclusions
+// kept, and the plan still pays the cost it was asked for.
+//
+// Caller must hold g.mu.
+func (g *Game) floatCostedOneMoreLocked(p *Player, plan tapPlan, cost ParsedCost, xValue int, ctx ManaSpendContext, excluded map[uuid.UUID]bool, wish *autoTapWish) (tapPlan, bool) {
+	if p == nil || len(plan) == 0 || cost.folded.n > 0 || cost.LandDrops > 0 || g.producesManaReplacementsExistLocked() {
+		return nil, false
+	}
+	held := wish.heldCards(g, p.ID)
+	if len(held) == 0 {
+		return nil, false
+	}
+	costed := netPositiveCosted(gatherSources(g, p.ID, excluded, wish.withoutRestricted(), true))
+	if len(costed) == 0 {
+		return nil, false
+	}
+	all := append(append([]tapSource(nil), gatherWishedSources(g, p.ID, excluded, wish)...), costed...)
+	j := &heldJudge{g: g, wish: wish, controller: p.ID, held: held, lands: landDropColors(g, p.ID), base: excluded, paid: paidWithX(cost, xValue),
+		sources: heldSourceMemo(g, wish)}
+	score, first := j.judge(plan, all)
+	if score.floatPayable == len(held) {
+		return nil, false
+	}
+	var now []ParsedCost
+	for _, h := range held {
+		if h.now {
+			now = append(now, h.cost)
+		}
+	}
+	if len(now) == 0 {
+		return nil, false
+	}
+	bound := first
+	bound.taps++
+	before := -1
+	var next tapPlan
+	var nextScore heldScore
+	var nextThrift heldThrift
+	nextNow := 0
+	for _, h := range held {
+		if !h.now || len(h.cost.Required) == 0 || h.cost.folded.n > 0 {
+			continue
+		}
+		bigger := cost
+		bigger.Required = append(append([]ColorRequirement(nil), cost.Required...), h.cost.Required...)
+		alt, ok := g.autoTapCostedLocked(p, bigger, xValue, excluded, wish)
+		if !ok {
+			continue
+		}
+		alts := []tapPlan{alt}
+		// The costed planner funds the chain from whichever source its
+		// order meets first (Sol Ring for the {1}, floating a {C} too);
+		// betterCostedLocked's climb over the bigger cost may leave it.
+		if better, bok := g.betterCostedLocked(p, alt, bigger, xValue, excluded, wish); bok {
+			alts = append(alts, better)
+		}
+		for _, alt := range alts {
+			if samePlan(alt, plan) || !floatBooksPlainOnly(alt, all) {
+				continue
+			}
+			sc, th := j.judge(alt, all)
+			if sc.payable < score.payable || !th.noDearerThan(bound) {
+				continue
+			}
+			if before < 0 {
+				before = g.castableAfterLocked(p, plan, cost, xValue, ctx, now)
+			}
+			n := g.castableAfterLocked(p, alt, cost, xValue, ctx, now)
+			if n <= before {
+				continue
+			}
+			if next != nil && (n < nextNow || (n == nextNow && (th.taps > nextThrift.taps || (th.taps == nextThrift.taps && !sc.better(nextScore))))) {
+				continue
+			}
+			next, nextScore, nextThrift, nextNow = alt, sc, th, n
+		}
+	}
+	return next, next != nil
+}
+
+// castableAfterLocked is how many of the costs `now` (the held cards the
+// player can cast in this step) are still payable once `plan`, carried
+// out on a clone, has paid `cost` from the pool: from what floats and the
+// sources left untapped, as the move list asks (tap76, #8734). It is -1
+// when the plan does not pay the cost there, so such a plan never wins.
+//
+// Caller must hold g.mu.
+func (g *Game) castableAfterLocked(p *Player, plan tapPlan, cost ParsedCost, xValue int, ctx ManaSpendContext, now []ParsedCost) int {
+	trial, lent := g.cloneForTrialLocked()
+	defer g.returnTrialLog(lent)
+	tp := trial.playerByIDLocked(p.ID)
+	if tp == nil {
+		return -1
+	}
+	trial.materializePlanInLocked(tp, plan, cost, ctx)
+	if _, ok := tp.ManaPool.SpendManaFor(cost, xValue, ctx); !ok {
+		return -1
+	}
+	n := 0
+	for _, c := range now {
+		if trial.AutoTapTopUpForEffectExcluding(tp.ID, c, 0, ManaSpendContext{}, nil) {
+			n++
+		}
+	}
+	return n
+}

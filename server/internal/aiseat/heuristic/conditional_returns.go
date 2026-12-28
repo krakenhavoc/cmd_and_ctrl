@@ -459,6 +459,12 @@ func (st *state) threatUnderTerms(rt *protocol.ReturnTermsView, caster string, r
 // withoutReturnTerms is v with every reanimation that carries terms taken
 // off the cards and their rows, for Config.PriceConditionalReturns off.
 func withoutReturnTerms(v protocol.GameView) protocol.GameView {
+	return withoutReturnTermsWhere(v, func(*protocol.CardView, *protocol.ReturnTermsView) bool { return true })
+}
+
+// withoutReturnTermsWhere is v with the reanimations with terms that drop
+// names taken off the cards and their rows.
+func withoutReturnTermsWhere(v protocol.GameView, drop func(*protocol.CardView, *protocol.ReturnTermsView) bool) protocol.GameView {
 	strip := func(cards []protocol.CardView) []protocol.CardView {
 		copied := false
 		for i := range cards {
@@ -466,14 +472,15 @@ func withoutReturnTerms(v protocol.GameView) protocol.GameView {
 			if !declaresReturnTerms(&c) {
 				continue
 			}
-			c.Purpose = undeclaredReturn(c.Purpose)
+			dropped := func(rt *protocol.ReturnTermsView) bool { return drop(&cards[i], rt) }
+			c.Purpose = undeclaredReturnWhere(c.Purpose, dropped)
 			c.AbilityRows = slices.Clone(c.AbilityRows)
 			for j := range c.AbilityRows {
-				c.AbilityRows[j].Purpose = undeclaredReturn(c.AbilityRows[j].Purpose)
+				c.AbilityRows[j].Purpose = undeclaredReturnWhere(c.AbilityRows[j].Purpose, dropped)
 			}
 			c.ActivatedAbilities = slices.Clone(c.ActivatedAbilities)
 			for j := range c.ActivatedAbilities {
-				c.ActivatedAbilities[j].Purpose = undeclaredReturn(c.ActivatedAbilities[j].Purpose)
+				c.ActivatedAbilities[j].Purpose = undeclaredReturnWhere(c.ActivatedAbilities[j].Purpose, dropped)
 			}
 			if !copied {
 				cards, copied = slices.Clone(cards), true
@@ -508,15 +515,18 @@ func declaresReturnTerms(c *protocol.CardView) bool {
 		slices.ContainsFunc(c.ActivatedAbilities, func(r protocol.ActivatedAbilityView) bool { return purposeReturnTerms(r.Purpose) != nil })
 }
 
-// undeclaredReturn is ps as it read before its return was declared: without
-// the entry and the life loss declared with it, nil when nothing is left.
-func undeclaredReturn(ps *protocol.PurposeView) *protocol.PurposeView {
+// undeclaredReturnWhere is ps as it read before its return was declared:
+// without the entry whose terms drop names and the life loss declared with
+// it, nil when nothing is left; ps itself when it holds no such entry.
+func undeclaredReturnWhere(ps *protocol.PurposeView, drop func(*protocol.ReturnTermsView) bool) *protocol.PurposeView {
 	rt := purposeReturnTerms(ps)
-	if rt == nil {
+	if rt == nil || !drop(rt) {
 		return ps
 	}
 	q := *ps
-	rest := slices.DeleteFunc(slices.Clone(*ps.Targets), func(e protocol.TargetPurposeView) bool { return e.Reanimates && e.ReturnTerms != nil })
+	rest := slices.DeleteFunc(slices.Clone(*ps.Targets), func(e protocol.TargetPurposeView) bool {
+		return e.Reanimates && e.ReturnTerms != nil && drop(e.ReturnTerms)
+	})
 	q.Targets = &rest
 	if len(rest) == 0 {
 		q.Targets = nil

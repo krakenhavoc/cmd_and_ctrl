@@ -6065,6 +6065,8 @@ export interface ReturnTermsView {
   max_mana_value?: number;
   /** A kicked cast gains the life an unkicked one loses. */
   kicked_gains_life?: boolean;
+  /** The return happens only if mana of this colour ("B") was spent to cast the spell. */
+  spent_color?: string;
 }
 
 // TargetPurposeView is what a spell or an ability does to the target
@@ -8514,4 +8516,6 @@ export interface FaceUpView {
   power?: number;
   toughness?: number;
   abilities?: string[];
+  /** #8989: the printed toughness is a `*`, and `toughness` is its 0 stand-in. */
+  variable_toughness?: boolean;
 }

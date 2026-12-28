@@ -3895,6 +3895,19 @@ func (g *Game) materializePlanInLocked(p *Player, plan tapPlan, cost ParsedCost,
 				continue
 			}
 		}
+		// #8934: the exile-this component of a battlefield source
+		// (Abyssal Lotus, Mirrored Lotus, Ether: "{T}, Exile this
+		// artifact"), paid where the sacrifice is and through the one
+		// exit primitive the hand arm and ActivateManaAbility use, with
+		// MustSettleNow (CR 605.3a). The executor used to tap the
+		// source and mint its mana without exiling it, so a one-shot
+		// Lotus paid again every turn. A failed exile leaves it tapped
+		// and mints nothing, the sacrifice's answer above.
+		if ab.ExileSelf {
+			if err := g.payExileSelfCostLocked(p.ID, cardID, true, nil); err != nil {
+				continue
+			}
+		}
 		// #1184: the same two stamps the CR 602 announcement carries,
 		// so "whenever you activate an exhaust ability" sees Loot, the
 		// Pathfinder's exhaust MANA ability through the auto-tapper as

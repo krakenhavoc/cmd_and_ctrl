@@ -92,6 +92,9 @@ type Policy struct {
 	// holdUpThisTurn is the cards holdUp held earlier this turn
 	// (Config.HoldUpKeepsTurn, holdup_turn.go).
 	holdUpThisTurn *turnHolds
+	// lethalThisTurn is the spells lethalLine cast this turn
+	// (Config.CounterWarGuardsLethal, counter_war_lethal.go).
+	lethalThisTurn *turnHolds
 	// cleanupKept is the removal held in this turn's end step that the
 	// cleanup's discard keeps (Config.CleanupKeepsAnswer,
 	// cleanup_keeps_answer.go).
@@ -661,6 +664,8 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		// #8543: a return with terms reads as undeclared.
 		in.View = withoutReturnTerms(in.View)
 	}
+	// #8937: a return that needs a colour spent (spent_color_returns.go).
+	in.View = withSpentColorReturns(in.View, in.Seat.String(), p.cfg.ReturnReadsSpentColor)
 	if !p.cfg.PriceSubtypeTriggers {
 		// #8385: a trigger narrowed to a subtype reads as undeclared.
 		in.View = withoutSubtypeTriggers(in.View)
@@ -1120,6 +1125,7 @@ func (p *Policy) decideAll(ctx context.Context, in aiseat.Input) (aiseat.Decisio
 	// cast before anything the ordinary scoring prefers
 	// (lethal_search.go).
 	if d, ok := p.lethalLine(st, in.Moves); ok {
+		p.noteLethalCast(st, in.Moves, d)
 		// #6724 (develop_after_kill.go): the turn's untapped land first.
 		if d2, ok := p.landBeforeKill(st, in.Moves, d); ok {
 			return d2, nil, nil

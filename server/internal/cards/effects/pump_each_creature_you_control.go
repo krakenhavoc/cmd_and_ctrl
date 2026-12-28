@@ -10,7 +10,7 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 // does.
 //
 // Its footprint is game.FootprintPumpEachCreature (ADR 0018's
-// ninety-ninth amendment). A negative value has none: it can kill a
+// hundred and tenth amendment). A negative value has none: it can kill a
 // creature, whose death the step does not describe.
 type PumpEachCreatureYouControl struct {
 	Power, Toughness int

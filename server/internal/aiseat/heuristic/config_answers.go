@@ -195,6 +195,14 @@ type AnswerConfig struct {
 	// baseline and `heuristic-without:PriceTapEntries`) an opposing pick is
 	// priced as removal.
 	PriceTapEntries bool
+	// FreeTapNeedsBlock gives a free trigger tap's share (freeTapValue)
+	// during declare attackers only to a creature that could block one of
+	// the bot's attackers at its seat: Aetherstorm Roc's tap of a ground
+	// Regal Behemoth stops no block of the flying Roc, and took the share
+	// over the reach creature that could (tap_entries.go, #7627). Off (the
+	// baseline and `heuristic-without:FreeTapNeedsBlock`) the share goes by
+	// body.
+	FreeTapNeedsBlock bool
 	// HeadsUpGoadNeedsHold prices a goad, heads-up, at nothing on a
 	// creature none of the bot's untapped creatures holds: with nobody
 	// else to attack, its attack comes at the bot (goad_heads_up.go,
@@ -1529,6 +1537,7 @@ func answerDefaults(c *AnswerConfig) {
 	// #7627, #7629: declared taps and edicts, the attack a tap opens, and
 	// a Seal kept for a creature.
 	c.PriceTapEntries = true
+	c.FreeTapNeedsBlock = true
 	// bot132: heads-up, a goad only of an attack the bot holds.
 	c.HeadsUpGoadNeedsHold = true
 	// #7627: and a trigger's goad pick, heads-up, by the same reading.
@@ -1779,6 +1788,7 @@ func answerBaseline(c *AnswerConfig) {
 	c.PriceTriggerDamage = false
 	c.AimEdictsByLoss = false
 	c.PriceTapEntries = false
+	c.FreeTapNeedsBlock = false
 	c.HeadsUpGoadNeedsHold = false
 	c.HeadsUpGoadPicks = false
 	c.GoadSparesTeammate = false

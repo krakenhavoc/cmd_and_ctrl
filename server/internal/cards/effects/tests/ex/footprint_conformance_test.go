@@ -924,6 +924,14 @@ var footprintConformanceCases = map[string]conformanceCase{
 				t.Fatal(err)
 			}
 		}},
+	// #8545: Ghirapur Grand Prix's "X +1/+1 counters, where X is your
+	// speed", with a speed of 1.
+	"SpeedCountersOnChosenTarget": {step: effects.SpeedCountersOnChosenTarget{Kind: game.CounterPlusOne}, target: true,
+		setup: func(t *testing.T, g *game.Game, me *game.Player, _ uuid.UUID) {
+			if !g.StartEnginesForEffect(me.ID) {
+				t.Fatal("no speed to start")
+			}
+		}},
 }
 
 // footprinterTypes lists the receiver types of every footprint() method
@@ -999,9 +1007,9 @@ func hasVariantCase(name string) bool {
 
 // confPlayer is what a footprint can say about a player.
 type confPlayer struct {
-	life, energy, mana       int
-	counters                 string
-	library, hand, graveyard []uuid.UUID
+	life, energy, mana, speed int
+	counters                  string
+	library, hand, graveyard  []uuid.UUID
 }
 
 // confState is the part of the game a footprint describes: every
@@ -1054,7 +1062,7 @@ func captureConformance(g *game.Game) confState {
 			continue
 		}
 		s.players[p.ID] = confPlayer{
-			life: p.Life, energy: p.Energy, mana: p.ManaPool.Total(), counters: countersKey(p.Counters),
+			life: p.Life, energy: p.Energy, mana: p.ManaPool.Total(), speed: p.Speed, counters: countersKey(p.Counters),
 			library: zoneIDs(p.Library), hand: zoneIDs(p.Hand), graveyard: zoneIDs(p.Graveyard),
 		}
 		add(p.Library, "library", p.ID)
@@ -1695,6 +1703,9 @@ func TestFootprintStepsDoOnlyWhatTheyDeclare(t *testing.T) {
 				if a.mana != b.mana && !decl.ManaPools[id] {
 					t.Errorf("player %s's mana pool changed (%d → %d) undeclared", id, b.mana, a.mana)
 				}
+				if a.speed != b.speed && !decl.Speeds[id] {
+					t.Errorf("player %s's speed changed (%d → %d) undeclared", id, b.speed, a.speed)
+				}
 				if (a.energy != b.energy || a.counters != b.counters) && !decl.Emits[game.EventPlayerCounterPlaced] {
 					t.Errorf("player %s's counters changed (%d/%q → %d/%q) undeclared", id, b.energy, b.counters, a.energy, a.counters)
 				}
@@ -1806,6 +1817,12 @@ func footprintDeclarationOfSteps(g *game.Game, item *game.StackItem, steps []gam
 		}
 		for k := range d.Emits {
 			out.Emits[k] = true
+		}
+		for k := range d.Speeds {
+			if out.Speeds == nil {
+				out.Speeds = map[uuid.UUID]bool{}
+			}
+			out.Speeds[k] = true
 		}
 		out.Monarch = out.Monarch || d.Monarch
 		for k := range d.ManaPools {
