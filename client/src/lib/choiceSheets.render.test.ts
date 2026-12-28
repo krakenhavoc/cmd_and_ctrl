@@ -908,10 +908,10 @@ describe("the order kinds are sheets", () => {
     { id: "t2", label: "Gain 2 life" },
   ];
 
-  it("trigger_order: Resolve in this order once every trigger is placed", () => {
+  it("trigger_order: Resolve in this order is enabled once every trigger is placed", () => {
     const { sent } = mount(snap({ kind: "trigger_order", trigger_options: opts }));
     expectSheet("Order your triggers");
-    expect(nameOf(barPrimary()!)).toBe("Resolve in this order");
+    expect(nameOf(barPrimary()!)).toBe(L.resolveInThisOrder);
     expect(barPrimary()!.disabled).toBe(true);
     click(inSheet("button.prompt-opt")[1]);
     click(inSheet("button.prompt-opt")[0]);
@@ -931,7 +931,7 @@ describe("the order kinds are sheets", () => {
     // It is text only: the prompt is answered exactly as before.
     click(inSheet("button.prompt-opt")[1]);
     click(inSheet("button.prompt-opt")[0]);
-    click(barButton("Resolve in this order")!);
+    click(barButton(L.resolveInThisOrder)!);
     expect(sent[0].params).toEqual({ choice_id: "choice-1", order: ["t2", "t1"] });
   });
 
@@ -946,7 +946,7 @@ describe("the order kinds are sheets", () => {
     expect(inSheet(".prompt-why")).toHaveLength(0);
   });
 
-  it("trigger_order: Auto-order answers in the order a skipped batch stacks", () => {
+  it("trigger_order: Use suggested order answers in the order a skipped batch stacks", () => {
     const { sent } = mount(snap({ kind: "trigger_order", trigger_options: opts }));
     click(barButton(L.autoOrder)!);
     expect(sent[0].params).toEqual({ choice_id: "choice-1", order: ["t2", "t1"] });
@@ -963,11 +963,11 @@ describe("the order kinds are sheets", () => {
       }),
     );
     expect(sheetPanel()!.textContent).toContain("scry before draws");
-    click(barButton("Resolve in this order")!);
+    click(barButton(L.resolveInThisOrder)!);
     expect(sent[0].params).toEqual({ choice_id: "choice-1", order: ["t1", "t2"] });
   });
 
-  it("trigger_order: Auto-order sends the suggestion; Clear order lets the player place each", () => {
+  it("trigger_order: Use suggested order sends the suggestion; Clear order lets the player place each", () => {
     const first = mount(
       snap({ kind: "trigger_order", trigger_options: opts, trigger_order_suggested: ["t1", "t2"] }),
     );
@@ -981,13 +981,44 @@ describe("the order kinds are sheets", () => {
     expect(barButton(L.clearTriggerOrder)).toBeFalsy();
     click(inSheet("button.prompt-opt")[1]);
     click(inSheet("button.prompt-opt")[0]);
-    click(barButton("Resolve in this order")!);
+    click(barButton(L.resolveInThisOrder)!);
     expect(sent[0].params).toEqual({ choice_id: "choice-1", order: ["t2", "t1"] });
+  });
+
+  // #9925: the hint says what the number means and how to change the order.
+  const hint = () =>
+    (inSheet("p.prompt-hint:not(.prompt-why)")[0]?.textContent ?? "").replace(/\s+/g, " ").trim();
+
+  it("trigger_order: the hint says number 1 resolves first, and how to change a suggestion (#9925)", () => {
+    mount(
+      snap({
+        kind: "trigger_order",
+        trigger_options: opts,
+        trigger_order_suggested: ["t1", "t2"],
+        trigger_order_suggested_why: "scry before draws",
+      }),
+    );
+    expect(hint()).toBe(
+      "Two or more of your abilities triggered at the same time, so you choose the order they " +
+        "resolve in. Number 1 resolves first. They start in the order the game suggests " +
+        "(scry before draws). To change it, select a trigger to take its number away, then " +
+        "select it again to put it at the end.",
+    );
+  });
+
+  it("trigger_order: with no suggestion the hint says to select them in order (#9925)", () => {
+    mount(snap({ kind: "trigger_order", trigger_options: opts }));
+    expect(hint()).toBe(
+      "Two or more of your abilities triggered at the same time, so you choose the order they " +
+        "resolve in. Number 1 resolves first. Select them one at a time: the first you select " +
+        "resolves first.",
+    );
+    expect(hint()).not.toMatch(/to front|Click/);
   });
 
   it("trigger_order: a suggestion that does not name every trigger is ignored", () => {
     mount(snap({ kind: "trigger_order", trigger_options: opts, trigger_order_suggested: ["t1"] }));
-    expect(barButton("Resolve in this order")!.disabled).toBe(true);
+    expect(barButton(L.resolveInThisOrder)!.disabled).toBe(true);
   });
 
   // #8084: a wipe under four Blood Artists is one row with a count, and a
@@ -1041,6 +1072,15 @@ describe("the order kinds are sheets", () => {
       ).toBeUndefined();
     });
 
+    it("the hint names both buttons a grouped row has (#9925)", () => {
+      grouped();
+      const text = (inSheet("p.prompt-hint")[0]?.textContent ?? "").replace(/\s+/g, " ");
+      expect(text).toContain(
+        "Copies of the same trigger share a row. To front makes the whole row resolve first; " +
+          "1 to front does that for one copy.",
+      );
+    });
+
     it("To front moves a row in one click; the answer names every trigger once", () => {
       const { sent } = grouped();
       const pact = button(L.moveTriggersToFront("Grave Pact: Each other player sacrifices", 1))!;
@@ -1048,7 +1088,7 @@ describe("the order kinds are sheets", () => {
       click(pact);
       expect(rows()[0]).toBe("1 Each other player sacrifices Grave Pact");
       click(button(L.moveTriggersToFront("Zulaport Cutthroat: Drain 1", 2))!);
-      click(barButton("Resolve in this order")!);
+      click(barButton(L.resolveInThisOrder)!);
       expect(sent[0].params).toEqual({
         choice_id: "choice-1",
         order: ["z1", "z2", "gp", "a1", "a2", "a3", "a4"],
@@ -1073,7 +1113,7 @@ describe("the order kinds are sheets", () => {
 
     it("a row still toggles out and back, and with no suggestion the rows place the batch", () => {
       const { sent } = grouped({ trigger_order_suggested: undefined });
-      expect(barButton("Resolve in this order")!.disabled).toBe(true);
+      expect(barButton(L.resolveInThisOrder)!.disabled).toBe(true);
       expect(rows()).toEqual([
         "· Drain 1 ×4 Blood Artist",
         "· Each other player sacrifices Grave Pact",
@@ -1084,7 +1124,7 @@ describe("the order kinds are sheets", () => {
       click(button("select all 4 Blood Artist: Drain 1")!);
       click(button("deselect all 2 Zulaport Cutthroat: Drain 1")!);
       click(button("select all 2 Zulaport Cutthroat: Drain 1")!);
-      click(barButton("Resolve in this order")!);
+      click(barButton(L.resolveInThisOrder)!);
       expect(sent[0].params).toEqual({
         choice_id: "choice-1",
         order: ["gp", "a1", "a2", "a3", "a4", "z1", "z2"],
@@ -1139,7 +1179,7 @@ describe("the order kinds are sheets", () => {
     });
   });
 
-  it("replacement_order without a suggestion opens empty and has no Auto-order", () => {
+  it("replacement_order without a suggestion opens empty and has no Use suggested order", () => {
     mount(snap({ kind: "replacement_order", replacement_options: opts }));
     expect(barButton(L.autoOrder)).toBeFalsy();
     expect(barButton(L.clearTriggerOrder)).toBeFalsy();
@@ -1161,7 +1201,7 @@ describe("the order kinds are sheets", () => {
     expect(sent[0].params).toEqual({ choice_id: "choice-1", order: ["t2", "t1"] });
   });
 
-  it("replacement_order: Auto-order sends the suggestion; Clear order lets the player place each", () => {
+  it("replacement_order: Use suggested order sends the suggestion; Clear order lets the player place each", () => {
     const first = mount(snap(suggestedReplacements));
     click(barButton(L.autoOrder)!);
     expect(first.sent[0].params).toEqual({ choice_id: "choice-1", order: ["t2", "t1"] });
@@ -1221,7 +1261,7 @@ describe("trigger_order: Use this order again", () => {
     click(inSheet("button.prompt-opt")[1]);
     click(inSheet("button.prompt-opt")[0]);
     click(inSheet("button.prompt-opt")[2]);
-    click(barButton("Resolve in this order")!);
+    click(barButton(L.resolveInThisOrder)!);
     expect(sent[0].params).toEqual({
       choice_id: "choice-1",
       order: ["n", "p1", "p2"],
@@ -1236,7 +1276,7 @@ describe("trigger_order: Use this order again", () => {
     click(inSheet("button.prompt-opt")[0]);
     click(inSheet("button.prompt-opt")[2]);
     click(inSheet("button.prompt-opt")[1]);
-    click(barButton("Resolve in this order")!);
+    click(barButton(L.resolveInThisOrder)!);
     expect(sent[0].params).toEqual({
       choice_id: "choice-1",
       order: ["p1", "p2", "n"],
@@ -1255,7 +1295,7 @@ describe("trigger_order: Use this order again", () => {
     expect(sheetPanel()?.textContent).toContain(
       "Only an order that keeps each card's triggers together can be reused.",
     );
-    click(barButton("Resolve in this order")!);
+    click(barButton(L.resolveInThisOrder)!);
     expect(sent[0].params).toEqual({
       choice_id: "choice-1",
       order: ["p1", "n", "p2"],

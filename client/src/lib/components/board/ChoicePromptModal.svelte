@@ -1342,7 +1342,7 @@
     showRememberOrder && !keepsRowsTogether(ordered, replacementOptions),
   );
 
-  // Auto-order: the game's suggested order (#6689), or, from a server
+  // Use suggested order (was Auto-order): the game's suggested order (#6689), or, from a server
   // that sends none, the order the server uses for a batch it does not
   // ask about. A skipped batch goes on the stack in the order it was
   // collected, which is the order trigger_options lists, so the first
@@ -2755,7 +2755,7 @@
         count: `${ordered.length} / ${replacementOptions.length} ordered`,
         width: 560,
         primary: confirmAction(
-          isTriggerOrder ? "Resolve in this order" : "Apply in this order",
+          isTriggerOrder ? L.resolveInThisOrder : "Apply in this order",
           submitReplacementOrder,
           { disabled: ordered.length !== replacementOptions.length },
         ),
@@ -4229,21 +4229,21 @@
         </p>
       {/if}
       <p class="prompt-hint">
-        {#if isTriggerOrder && active.trigger_order_suggested?.length}
-          Two or more of your abilities triggered at once. They are in a suggested order, the first
-          resolves first{active.trigger_order_suggested_why
-            ? ` (${active.trigger_order_suggested_why})`
-            : ""}. Click a trigger to take it out, and again to put it last.
-          {#if groupedTriggers}
-            The same triggers share a row; To front moves a row, or one of its triggers, to resolve
-            first.
+        {#if isTriggerOrder}
+          <!-- #9925: say what the number means and how to change it, in a new player's words. -->
+          Two or more of your abilities triggered at the same time, so you choose the order they resolve
+          in. Number 1 resolves first.
+          {#if active.trigger_order_suggested?.length}
+            They start in the order the game suggests{active.trigger_order_suggested_why
+              ? ` (${active.trigger_order_suggested_why})`
+              : ""}. To change it, select a trigger to take its number away, then select it again to
+            put it at the end.
+          {:else}
+            Select them one at a time: the first you select resolves first.
           {/if}
-        {:else if isTriggerOrder}
-          Two or more of your abilities triggered at once. Click them in the order they should
-          resolve — the first you pick resolves first.
           {#if groupedTriggers}
-            The same triggers share a row; To front moves a row, or one of its triggers, to resolve
-            first.
+            Copies of the same trigger share a row. To front makes the whole row resolve first; 1 to
+            front does that for one copy.
           {/if}
         {:else if hasSuggestedReplacementOrder}
           Two or more effects change the same event. They are in a suggested order, the first
