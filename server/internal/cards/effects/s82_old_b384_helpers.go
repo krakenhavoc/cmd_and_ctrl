@@ -43,17 +43,14 @@ func OldB384DefendingPlayerControlsTheMostCreatures(g *game.Game, _ uuid.UUID, a
 
 // OldB384ReturnOwnedNontokenPermanents is "each player gains control of all
 // nontoken permanents they own" (Brooding Saurian): every nontoken permanent
-// on the battlefield that its owner doesn't control goes back to its owner,
-// with no end (CR 611.2a).
+// on the battlefield goes back to its owner, with no end (CR 611.2a).
 func OldB384ReturnOwnedNontokenPermanents(g *game.Game, item *game.StackItem) error {
-	for _, c := range g.BattlefieldCardsForEffect() {
-		if c.IsToken() || c.Owner == uuid.Nil || c.Owner == c.Controller {
-			continue
+	return GainControlOfEach(NewContext(g, item), "Brooding Saurian — its owner gains control of it", func(c game.Card) uuid.UUID {
+		if c.IsToken() {
+			return uuid.Nil
 		}
-		g.GainControlForEffect(item.SourceCardID, c.InstanceID, c.Owner, game.IndefiniteDuration(),
-			"Brooding Saurian — its owner gains control of it")
-	}
-	return nil
+		return c.Owner
+	})
 }
 
 // OldB384ExchangePowerWithTarget is "exchange its power and the power of

@@ -24,7 +24,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.CumulativeUpkeep("Juju Bubble — cumulative upkeep {1}", "{1}"),
 			effects.WheneverYouPlayACard("Juju Bubble — sacrifice this artifact", func(g *game.Game, item *game.StackItem) error {
-				if !effects.OnBattlefield(g, item.SourceCardID) || effects.SourceIsNewObject(g, item) {
+				if !effects.OnBattlefield(g, item.SourceCardID) || effects.SourceIsNewObject(g, item) || effects.NewContext(g, item).SourceControlledByAnother(item.SourceCardID) {
 					return nil
 				}
 				return g.SacrificePermanentForEffect(item.SourceCardID)

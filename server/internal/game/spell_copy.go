@@ -967,8 +967,21 @@ func (g *Game) resolvePermanentSpellCopyLocked(top Card, item *StackItem) error 
 	// #7650, CR 614.12: a token that would have no abilities has no
 	// "enters with X counters" of its own. Asked while the copy is still
 	// on the stack for the look-ahead to find.
+	wasCast := item.WasCast()
 	castCounters := spellCopyCastEntryCounters(top, item)
-	if len(castCounters) > 0 && g.entryLookAheadLocked(&ReplacementEvent{
+	castDoors := castDoorsOf(top, item)
+	if wasCast {
+		// CR 707.12: a copy that was cast is a spell like any other, so
+		// everything a cast card's entry is seeded with is counted here,
+		// by the same two functions: its own clauses, off its own payment,
+		// and the marks and promises that name a spell that was cast.
+		seed := &ReplacementEvent{
+			Kind: RepEventMove, CardID: top.InstanceID, OldZone: ZoneStack, NewZone: ZoneBattlefield, Actor: item.Controller,
+		}
+		g.applyAltCostEntryCountersLocked(seed, top, item)
+		g.applyCastEntryCountersLocked(seed, top, item)
+		castCounters = seed.EntersWithCounters
+	} else if len(castCounters) > 0 && g.entryLookAheadLocked(&ReplacementEvent{
 		Kind: RepEventMove, CardID: top.InstanceID, NewZone: ZoneBattlefield, Actor: item.Controller,
 	}).ownRemoved {
 		castCounters = nil
@@ -1018,9 +1031,11 @@ func (g *Game) resolvePermanentSpellCopyLocked(top Card, item *StackItem) error 
 	// which the entry does not see as an Aura, so it keeps the attach
 	// after.
 	var entry TokenEntryOptions
-	if host, ok := singleAuraHost(targets); ok && !bestowed && tmpl.IsAura() {
+	if host, ok := singleAuraHost(targets); ok && !bestowed && !wasCast && tmpl.IsAura() {
 		entry.AttachedTo = host
 	}
+	// "It enters tapped" from a permission or a mark on the spell.
+	entry.Tapped = item.EntersTapped
 	// #4673, CR 614.1c: the copy's own "enters with X counters" clauses,
 	// counted off the copy's announcement as the ordinary permanent
 	// branch counts them (applyCastEntryCountersLocked). A token's entry
@@ -1040,7 +1055,9 @@ func (g *Game) resolvePermanentSpellCopyLocked(top Card, item *StackItem) error 
 	if bestowed {
 		n |= spellCopyTokenBestowed
 	}
-	if entry.AttachedTo.Kind == "" {
+	if entry.AttachedTo.Kind == "" && (bestowed || !wasCast) {
+		// A cast copy's Aura is attached as a cast Aura's is, off the item
+		// its entry carries (announceEntryLocked).
 		n |= spellCopyTokenAttachResolved
 	}
 	tail := KeyedTail{
@@ -1072,10 +1089,16 @@ func (g *Game) resolvePermanentSpellCopyLocked(top Card, item *StackItem) error 
 	// a spell isn't cast (CR 707.10), so the token neither escaped nor
 	// gets the "escapes with" counters (CR 702.138c), and
 	// applyAltCostEntryCountersLocked is not run for it.
-	if altCostHasEntryRider(tmpl, item) {
+	//
+	// A copy that WAS cast (CR 707.12) has its riders run by the entry
+	// itself, off the item it carries (runEntryHooksLocked).
+	if !wasCast && altCostHasEntryRider(tmpl, item) {
 		tail.Next = &KeyedTail{Ref: spellCopyTokenAltCostRef, Player: item.Controller, Source: item.SourceCardID, Word: item.AltCost}
 	}
-	return g.putSpellCopyTokenLocked(grp, item.Controller, item.SourceCardID, tail)
+	if wasCast {
+		return g.putSpellCopyTokenLocked(grp, item.Controller, item.SourceCardID, tail, item, castDoors)
+	}
+	return g.putSpellCopyTokenLocked(grp, item.Controller, item.SourceCardID, tail, nil, castDoors)
 }
 
 // putSpellCopyTokenLocked puts the one token a resolving copy of a
@@ -1096,8 +1119,15 @@ func (g *Game) resolvePermanentSpellCopyLocked(top Card, item *StackItem) error 
 // `then` runs with the token's ID once it has landed, or with none when
 // its entry was replaced away.
 //
+// `cast` is the copy's own item when the copy was CAST (CR 707.12), and nil
+// for a copy put onto the stack (CR 707.10). It rides the entry event as a
+// resolving card's does, across a pause too, so the entry window's readers
+// ("a creature you cast from exile", "the mana spent to cast it") and the
+// permanent's cast record (CR 400.7d, "if you cast it") see a spell that was
+// cast. `doors` is the Room door its cast half unlocks (CR 709.5d).
+//
 // Caller must hold g.mu.
-func (g *Game) putSpellCopyTokenLocked(grp TokenGroup, controller, source uuid.UUID, then KeyedTail) error {
+func (g *Game) putSpellCopyTokenLocked(grp TokenGroup, controller, source uuid.UUID, then KeyedTail, cast *StackItem, doors DoorMask) error {
 	tok := g.mintTokenLocked(grp, controller)
 	// CR 508.4a, as applyResolvedTokenCreationLocked does for a created
 	// token: a sneaked copy's token enters attacking what the original's
@@ -1106,12 +1136,16 @@ func (g *Game) putSpellCopyTokenLocked(grp TokenGroup, controller, source uuid.U
 		tok.AttackingTarget = grp.Attacking
 	}
 	g.enteringTokens = append(g.enteringTokens, tok)
-	return g.enterStagedTokensLocked(&tokenEntryRun{
+	run := &tokenEntryRun{
 		Rest:       []tokenEntryStep{{ID: tok.InstanceID, Entry: snapshotTokenEntry(grp.Entry)}},
 		Source:     source,
 		Then:       snapshotKeyedTail(then),
 		NotCreated: true,
-	})
+	}
+	ev := createdTokenEntryEvent(tok, grp.Entry, source)
+	ev.stackItem = cast
+	ev.EntersUnlocked = doors
+	return g.enterStagedTokenEventLocked(run, run.Rest, ev)
 }
 
 // altCostHasEntryRider reports whether `item` was cast for (or is a copy

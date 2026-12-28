@@ -71,7 +71,7 @@ var falconAnswer = effects.MayYes("confirm/the-falcon-sacrifice", func(ctx *effe
 	item := ctx.Item
 	// "Sacrifice it": a Falcon that left and came back is a new object, not
 	// "it" (CR 400.7).
-	if effects.SourceIsNewObject(ctx.Game, item) {
+	if effects.SourceIsNewObject(ctx.Game, item) || ctx.SourceControlledByAnother(item.SourceCardID) {
 		return nil
 	}
 	return ctx.Game.SacrificeAllKeyedForEffect(item.SourceCardID, []uuid.UUID{item.SourceCardID}, ctx.ItemTail(falconSacrificed))

@@ -24,7 +24,7 @@ func GapB07SacrificeTheFormerHost(g *game.Game, item *game.StackItem) error {
 	if host == uuid.Nil {
 		return nil
 	}
-	if z := g.FindCardZoneForEffect(host); z == nil || z.Kind != game.ZoneBattlefield {
+	if !ctx.YouStillControl(host) {
 		return nil
 	}
 	return SacrificePermanent{Target: host}.Apply(ctx)

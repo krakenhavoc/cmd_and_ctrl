@@ -12,9 +12,9 @@ import (
 //	 Draw a card."
 //
 // A repeating delayed triggered ability with a stated duration (CR 603.7b),
-// controlled by the caster, fired by every damage the chosen creature deals this
+// controlled by the caster, fired each time the chosen creature deals damage this
 // turn (combat or not, to a player or a creature): it gains the amount actually
-// dealt. It follows the creature as the object it was when targeted (CR 400.7).
+// dealt, the total when several are dealt damage at once (CR 510.2, 603.2c). It follows the creature as the object it was when targeted (CR 400.7).
 // The card is drawn as the spell resolves, whether or not the creature is still
 // a legal target; with an illegal target the whole spell does nothing
 // (CR 608.2b).
@@ -32,18 +32,7 @@ func init() {
 			if !ok {
 				return nil
 			}
-			ref, ok := ctx.Game.PermanentRefForEffect(t)
-			if !ok {
-				return nil
-			}
-			if err := (effects.DelayedOnEvent{
-				Label:      "Spiritualize — you gain that much life",
-				On:         []game.EventKind{game.EventDealDamage},
-				Condition:  effects.OldD022SpiritualizeCondition,
-				CondParams: game.EffectParams{Object: ref},
-				Body:       effects.OldD022SpiritualizeGain,
-				Repeats:    true,
-			}).Apply(ctx); err != nil {
+			if err := effects.GainThatMuchWheneverItDealsDamageThisTurn(ctx, t, false, "Spiritualize — you gain that much life"); err != nil {
 				return err
 			}
 			return effects.DrawCards{Player: item.Controller, N: 1}.Apply(ctx)

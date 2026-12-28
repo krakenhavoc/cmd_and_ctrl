@@ -34,7 +34,7 @@ func init() {
 		},
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventAttack, effects.ThisAttacked, shadowfaxLabel, func(g *game.Game, item *game.StackItem) error {
-				power := effects.B29PowerAsItLastStood(g, item.SourceCardID)
+				power := effects.SourcePowerOrLastKnown(effects.NewContext(g, item))
 				shadowfaxPutter.Offer(g, item, effects.HandCardsMatching(g, item.Controller, effects.And(effects.Creature(), func(_ *game.Game, _ uuid.UUID, c game.Card) bool {
 					return g.PowerAnywhereForEffect(c) < power // a `*` too (CR 208.2a)
 				})), shadowfaxLabel)

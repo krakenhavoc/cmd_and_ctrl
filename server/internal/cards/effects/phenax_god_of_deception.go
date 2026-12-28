@@ -71,7 +71,7 @@ func phenaxMillsItsToughness(g *game.Game, item *game.StackItem) error {
 	if !ok {
 		return nil
 	}
-	return MillCards{Player: victim, N: ToughnessNowOrLastKnown(g, item.SourceCardID)}.Apply(ctx)
+	return MillCards{Player: victim, N: SourceToughnessOrLastKnown(ctx)}.Apply(ctx)
 }
 
 // toughnessNowOrLastKnown is "this creature's toughness" read as an

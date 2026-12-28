@@ -42,7 +42,7 @@ func init() {
 				if !bottom.IsCreature() {
 					return nil
 				}
-				if g.PowerAnywhereForEffect(bottom) > effects.B29PowerAsItLastStood(g, item.SourceCardID) {
+				if g.PowerAnywhereForEffect(bottom) > effects.SourcePowerOrLastKnown(effects.NewContext(g, item)) {
 					return nil
 				}
 				// A replacement that sent the card elsewhere leaves nothing here to return.

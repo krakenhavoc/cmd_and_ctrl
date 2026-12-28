@@ -55,24 +55,15 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Echo of Death's Wail — gain control of all Rat tokens",
 				func(g *game.Game, item *game.StackItem) error {
-					ctx := effects.NewContext(g, item).AsGroupMember()
+					ctx := effects.NewContext(g, item)
 					rat := ctx.TextSubtype("Rat")
-					var rats []uuid.UUID
-					for _, c := range g.BattlefieldCardsForEffect() {
-						if c.IsToken() && c.IsCreature() && c.HasSubtype(rat) && g.IsOpponent(item.Controller, c.Controller) {
-							rats = append(rats, c.InstanceID)
-						}
-					}
-					for _, id := range rats {
-						if err := (effects.GainControl{
-							Target:   id,
-							Duration: game.IndefiniteDuration(),
-							Label:    "Echo of Death's Wail — gain control of all Rat tokens",
-						}).Apply(ctx); err != nil {
-							return err
-						}
-					}
-					return nil
+					return effects.GainControlOfEach(ctx, "Echo of Death's Wail — gain control of all Rat tokens",
+						func(c game.Card) uuid.UUID {
+							if !c.IsToken() || !c.IsCreature() || !c.HasSubtype(rat) {
+								return uuid.Nil
+							}
+							return item.Controller
+						})
 				}),
 			effects.WithSacrificePayoff(effects.WheneverThisAttacks("Echo of Death's Wail — you may sacrifice another creature; if you do, draw a card",
 				func(g *game.Game, item *game.StackItem) error {

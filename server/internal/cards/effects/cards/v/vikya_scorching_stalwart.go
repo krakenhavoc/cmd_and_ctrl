@@ -34,7 +34,7 @@ func init() {
 				if len(ts) == 0 {
 					return nil
 				}
-				amount := effects.B29PowerAsItLastStood(g, item.SourceCardID)
+				amount := effects.SourcePowerNow(ctx)
 				t := ts[0]
 				if t.Kind == game.TargetCard {
 					if c, ok := g.LookupCardForEffect(t.ID); ok && c.IsCreature() {

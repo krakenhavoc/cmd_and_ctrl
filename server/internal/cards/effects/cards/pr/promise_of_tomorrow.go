@@ -71,7 +71,7 @@ func promiseOfTomorrowNoCreatures(ctx *effects.Context) bool {
 // sacrifice (both instructions are the controller's to carry out).
 func promiseOfTomorrowReturn(g *game.Game, item *game.StackItem) error {
 	ctx := effects.NewContext(g, item)
-	if effects.B09SourceStillOnBattlefield(g, item) {
+	if effects.B09SourceStillOnBattlefield(g, item) && !ctx.SourceControlledByAnother(item.SourceCardID) {
 		if err := g.SacrificePermanentForEffect(item.SourceCardID); err != nil {
 			return err
 		}

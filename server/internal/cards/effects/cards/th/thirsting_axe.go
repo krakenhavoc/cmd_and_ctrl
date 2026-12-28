@@ -59,7 +59,7 @@ func creatureIdle(g *game.Game, host *game.Card) bool {
 func sacrificeEquippedCreature(g *game.Game, item *game.StackItem) error {
 	ctx := effects.NewContext(g, item)
 	host := effects.LastAttachedHost(g, item)
-	if !creatureIdle(g, host) { // CR 603.4: checked again on resolution
+	if !creatureIdle(g, host) || !ctx.YouStillControl(host.InstanceID) { // CR 603.4: checked again on resolution
 		return nil
 	}
 	return effects.SacrificePermanent{Target: host.InstanceID}.Apply(ctx)

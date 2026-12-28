@@ -366,20 +366,17 @@ const JacesBloomburrowBiteKey = "jaces-bloomburrow/bite"
 
 // JacesBloomburrowBiteBody is the entry trigger's resolution: the creature
 // that entered (the item's source) deals damage equal to its power, read
-// now, to the target (bite's reminder text). Nothing happens if
-// the target is no longer legal (CR 608.2b) or the creature has left the
-// battlefield. An on-disk key.
+// now, to the target (bite's reminder text). A creature that has left the
+// battlefield still bites, as it last existed there (CR 113.7a, 608.2h).
+// Nothing happens if the target is no longer legal (CR 608.2b). An on-disk
+// key.
 var JacesBloomburrowBiteBody = game.SimpleDelayedBody("jaces-bloomburrow/bite", func(g *game.Game, item *game.StackItem) error {
 	ctx := NewContext(g, item)
 	victim, ok := B16FirstLegalTargetCard(ctx)
-	if !ok || !OnBattlefield(g, item.SourceCardID) {
-		return nil
-	}
-	c, ok := g.LookupCardForEffect(item.SourceCardID)
 	if !ok {
 		return nil
 	}
-	return DealDamage{Source: item.SourceCardID, Target: victim, Amount: c.CurrentPower()}.Apply(ctx)
+	return DealDamage{Source: item.SourceCardID, SourceObject: thisObject(ctx), Target: victim, Amount: SourcePowerNow(ctx)}.Apply(ctx)
 })
 
 // YourCreaturesWithPowerAtLeast is the block scope "creatures you control

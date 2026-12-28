@@ -37,7 +37,7 @@ func init() {
 						if !ok || t.Kind != game.TargetCard {
 							return nil
 						}
-						power := effects.PowerNowOrLastKnown(g, item.SourceCardID)
+						power := effects.SourcePowerOrLastKnown(ctx)
 						if err := (effects.ReturnFromGraveyard{Target: t.ID, Dest: game.ZoneBattlefield}).Apply(ctx); err != nil {
 							return err
 						}

@@ -29,17 +29,18 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventBecomesTarget, effects.OldB322CreatureAnOpponentControlsBecameYourTarget, "Willbreaker — gain control of that creature for as long as you control this creature",
 				func(g *game.Game, item *game.StackItem) error {
-					id := item.Trigger.Event.CardID
-					if !effects.OnBattlefield(g, id) {
+					// "That creature" is the object that was targeted (CR 400.7).
+					ctx := effects.NewContext(g, item)
+					creature, ok := ctx.TriggeringPermanent()
+					if !ok || creature.Left {
 						return nil
 					}
-					ctx := effects.NewContext(g, item)
 					d, ok := effects.DurationWhileYouControlSource(ctx, item.SourceCardID, item.Controller)
 					if !ok {
 						return nil
 					}
 					return effects.GainControl{
-						Target:     id,
+						Target:     item.Trigger.Event.CardID,
 						Controller: item.Controller,
 						Duration:   d,
 						Label:      "Willbreaker — control for as long as you control Willbreaker",

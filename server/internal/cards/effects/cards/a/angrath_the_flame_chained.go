@@ -94,7 +94,7 @@ func init() {
 // less". An on-disk key: never renamed, never reused.
 var angrathSacrificeBody = game.DelayedBody("angrath-the-flame-chained/sacrifice-if-mv-3", func(g *game.Game, item *game.StackItem, p game.EffectParams) error {
 	c, ok := g.LookupCardForEffect(p.Object.ID)
-	if !ok || !effects.OnBattlefield(g, p.Object.ID) || c.ObjectEpoch != p.Object.Epoch || c.ManaValue() > 3 {
+	if !ok || !effects.OnBattlefield(g, p.Object.ID) || c.ObjectEpoch != p.Object.Epoch || c.Controller != item.Controller || c.ManaValue() > 3 {
 		return nil
 	}
 	return effects.SacrificePermanent{Target: p.Object.ID}.Apply(effects.NewContext(g, item))
