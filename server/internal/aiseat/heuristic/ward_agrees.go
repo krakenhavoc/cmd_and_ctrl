@@ -118,8 +118,17 @@ func (p *Policy) castWardDeclined(st *state, m legal.Move, card *protocol.CardVi
 			return true
 		}
 		accept := 1 + p.cfg.LifePayoff*float64(n) - st.w.LifeCostValue(life, n)
+		gain := 0.0
 		if p.cfg.WardPaysForRemoval && (card.Purpose.Declares("remove") || p.cfg.WardPaysForHarm && answersHost(card)) {
-			accept += max(p.wardedPickValue(st, c.InstanceID), 0)
+			gain = p.wardedPickValue(st, c.InstanceID)
+		}
+		if gain > 0 {
+			accept += gain
+		} else {
+			// #9036: only a ward no removal pays for is charged at the
+			// life the next attack leaves (wardOwnRemovalValue is asked
+			// before confirmLifeAttack in choices.go).
+			accept += p.confirmLifeAttackAt(st, life, n)
 		}
 		if accept <= wardDecline {
 			return true
