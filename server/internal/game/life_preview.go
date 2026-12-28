@@ -42,14 +42,13 @@ func (g *Game) lifeChangePreviewLocked(player, source uuid.UUID, delta int) int 
 		LifePlayer: player,
 		LifeDelta:  delta,
 	}
-	if g.lifeChangeForbiddenLocked(ev) {
-		return 0
-	}
 	// ev.ID stays zero, so the gather reads a nil applied map and re-offers
 	// everything each pass; this is the set that stands in for it (CR 614.5).
 	applied := make(map[ReplacementEffectID]bool, 2)
 	for iter := 0; iter < maxReplacementIters; iter++ {
-		if ev.Canceled {
+		// Asked on every pass, as the real window does: the last effect may
+		// have turned the gain into a loss the player can't take.
+		if ev.Canceled || g.lifeChangeForbiddenLocked(ev) {
 			return 0
 		}
 		chosen := -1

@@ -4553,9 +4553,9 @@
           so anything listed can be chosen.
         {:else if isChooseSource}
           Pick the source whose next damage this prevents. It isn't targeted, so anything listed can
-          be chosen — a permanent, a spell on the stack, or a card that something on the stack still
-          refers to. If the card names a kind of source, that is checked again when the damage would
-          be dealt.
+          be chosen — a permanent, a spell on the stack, an emblem, or something an ability on the
+          stack still refers to, even if it has left the battlefield. If the card names a kind of
+          source, that is checked again when the damage would be dealt.
         {:else if isKeepPick}
           Pick a card from <strong>{fromName}</strong>'s hand. Only you can see it. They keep the
           card, and then they play it with you making their choices.

@@ -10499,6 +10499,7 @@ frozenEntries[].event.drawInstead.epoch	number:int
 frozenEntries[].event.drawInstead.key	string
 frozenEntries[].event.drawInstead.n	number:int
 frozenEntries[].event.drawInstead.source	custom(uuid.UUID)
+frozenEntries[].event.drawInstruction	bool
 frozenEntries[].event.drawPending	array
 frozenEntries[].event.drawPending[]	object
 frozenEntries[].event.drawPending[].after	array
@@ -38357,6 +38358,8 @@ lastKnownTriggerIdentity{}.attachedTo.Slot	number:int
 lastKnownTriggerIdentity{}.attachedTo.epoch	number:int
 lastKnownTriggerIdentity{}.attachedTo.splice	number:int
 lastKnownTriggerIdentity{}.faceDown	string
+lastKnownTriggerIdentity{}.grantedAbilities	array
+lastKnownTriggerIdentity{}.grantedAbilities[]	string
 lastKnownTriggerIdentity{}.oracleID	string
 lastKnownTriggerIdentity{}.textBox	object
 lastKnownTriggerIdentity{}.textBox.from	string
@@ -45837,6 +45840,7 @@ movesAwaitingTokens[].drawInstead.epoch	number:int
 movesAwaitingTokens[].drawInstead.key	string
 movesAwaitingTokens[].drawInstead.n	number:int
 movesAwaitingTokens[].drawInstead.source	custom(uuid.UUID)
+movesAwaitingTokens[].drawInstruction	bool
 movesAwaitingTokens[].drawPending	array
 movesAwaitingTokens[].drawPending[]	object
 movesAwaitingTokens[].drawPending[].after	array
@@ -91454,6 +91458,7 @@ pendingChoices[].replacementResume.event.drawInstead.epoch	number:int
 pendingChoices[].replacementResume.event.drawInstead.key	string
 pendingChoices[].replacementResume.event.drawInstead.n	number:int
 pendingChoices[].replacementResume.event.drawInstead.source	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.drawInstruction	bool
 pendingChoices[].replacementResume.event.drawPending	array
 pendingChoices[].replacementResume.event.drawPending[]	object
 pendingChoices[].replacementResume.event.drawPending[].after	array

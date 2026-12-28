@@ -1825,13 +1825,14 @@ func (g *Game) snapshotLKILocked(cardID uuid.UUID) {
 			g.lastKnownTriggerIdentity = make(map[uuid.UUID]triggerIdentityLKI)
 		}
 		g.lastKnownTriggerIdentity[cardID] = triggerIdentityLKI{
-			OracleID:   c.OracleID,
-			TokenKey:   c.TokenKey,
-			ActiveFace: c.ActiveFace,
-			AttachedTo: c.AttachedTo,
-			TextBox:    c.TextBox,
-			TextWords:  c.TextWords.entries(),
-			FaceDown:   leavingFaceDownKind(c),
+			OracleID:         c.OracleID,
+			TokenKey:         c.TokenKey,
+			GrantedAbilities: copyStrings(c.GrantedAbilities),
+			ActiveFace:       c.ActiveFace,
+			AttachedTo:       c.AttachedTo,
+			TextBox:          c.TextBox,
+			TextWords:        c.TextWords.entries(),
+			FaceDown:         leavingFaceDownKind(c),
 		}
 		// #1218: The Ozolith's "if it had counters on it" — snapshotted
 		// here, before MoveCard's battlefield-exit cleanup zeroes

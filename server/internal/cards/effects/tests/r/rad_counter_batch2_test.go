@@ -490,6 +490,28 @@ func TestStrongGainsLifeRatherThanLosingItFromRadiation(t *testing.T) {
 	}
 }
 
+// The gain Strong makes of it can't happen under Leyline of Punishment, so
+// no life moves, and the rad counters still go (#9711, CR 614.17).
+func TestStrongGainsNothingFromRadiationWhenPlayersCantGainLife(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	opp := g.Seats[1]
+	radCreatureOnField(g, opp.ID, "Strong, the Brutish Thespian", radStrongBrutishThespian, "Legendary Creature — Mutant Berserker", 7, 7)
+	effectstest.PushPermanentForTest(g, g.Seats[0].ID, "Leyline of Punishment", "2608df54-dfbe-417d-aef5-49afbdfb03da", "Enchantment")
+	radStack(opp, "Bear", "Land Forest", "Ogre", "Elf")
+	if err := g.AddPlayerCounter(opp.ID, game.CounterRad, 3); err != nil {
+		t.Fatal(err)
+	}
+	life := opp.Life
+	effectstest.AdvanceToMainOf(t, g, 1)
+	effectstest.PassPriorityAroundTable(t, g)
+	if opp.Life != life {
+		t.Errorf("life %d -> %d, want no change", life, opp.Life)
+	}
+	if effectstest.RadOf(opp) != 1 {
+		t.Errorf("rad %d, want 1 (two of three removed)", effectstest.RadOf(opp))
+	}
+}
+
 // --- Struggle for Project Purity ----------------------------------------
 
 const radStruggleForProjectPurity = "5958e9e3-9457-48e1-afc1-a5c89e3b0ed0"
