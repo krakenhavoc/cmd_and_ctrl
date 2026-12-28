@@ -1230,6 +1230,10 @@ type playerSnapshot struct {
 	// StartingDeckSize is Player.StartingDeckSize (Whtz, the Bibliophile).
 	// Additive within version 9 (#522): absent in older saves, read as 0.
 	StartingDeckSize int `json:"startingDeckSize,omitempty"`
+	// SeatedCommanders is Player.SeatedCommanders (#9751), plain data.
+	// Additive: a file written before it restores with none, and the seat
+	// line is read from the cards in the zones, as it was.
+	SeatedCommanders []SeatedCommander `json:"seatedCommanders,omitempty"`
 
 	// StartingLife is Player.StartingLife (S8-14, #6479). Additive within
 	// the version (#522): absent in older saves, read as 0, which
@@ -4010,6 +4014,7 @@ func snapshotPlayer(p *Player, cen *ContinuationCensus) playerSnapshot {
 		Name:                        p.Name,
 		Seat:                        p.Seat,
 		StartingDeckSize:            p.StartingDeckSize,
+		SeatedCommanders:            cloneSeatedCommanders(p.SeatedCommanders),
 		StartingLife:                p.StartingLife,
 		TypeEquivalences:            append([]TypeEquivalence(nil), p.TypeEquivalences...),
 		DeclinedTokenTreatments:     append([]string(nil), p.DeclinedTokenTreatments...),
@@ -5409,6 +5414,7 @@ func restorePlayer(p *playerSnapshot) *Player {
 		Name:                        p.Name,
 		Seat:                        p.Seat,
 		StartingDeckSize:            p.StartingDeckSize,
+		SeatedCommanders:            cloneSeatedCommanders(p.SeatedCommanders),
 		StartingLife:                p.StartingLife,
 		TypeEquivalences:            append([]TypeEquivalence(nil), p.TypeEquivalences...),
 		DeclinedTokenTreatments:     append([]string(nil), p.DeclinedTokenTreatments...),

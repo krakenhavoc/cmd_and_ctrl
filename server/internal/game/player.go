@@ -94,6 +94,13 @@ type Player struct {
 	// your starting deck" (Whtz, the Bibliophile) reads it. Set by AddPlayer
 	// and ReplaceDeck; it never changes once the game starts.
 	StartingDeckSize int
+	// SeatedCommanders is the commanders the player's deck was seated
+	// with, in the deck's order (seated_commanders.go), written once as
+	// the game begins. The lobby's seat line reads it after a restart. Nil
+	// before that, for a deck with none, at a table that keeps commanders
+	// secret, and on a player restored from a snapshot written before the
+	// field.
+	SeatedCommanders []SeatedCommander
 
 	// StartingLife is the player's own starting life total (CR 103.4), set
 	// as the game begins (beginPregameLocked): the table's (or the

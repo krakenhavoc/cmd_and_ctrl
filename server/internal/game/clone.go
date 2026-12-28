@@ -895,6 +895,7 @@ func clonePlayer(p *Player) *Player {
 		ID:                          p.ID,
 		Name:                        p.Name,
 		Seat:                        p.Seat,
+		SeatedCommanders:            cloneSeatedCommanders(p.SeatedCommanders),
 		StartingLife:                p.StartingLife,
 		TypeEquivalences:            append([]TypeEquivalence(nil), p.TypeEquivalences...),
 		DeclinedTokenTreatments:     append([]string(nil), p.DeclinedTokenTreatments...),

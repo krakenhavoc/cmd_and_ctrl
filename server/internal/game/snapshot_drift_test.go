@@ -930,6 +930,8 @@ var playerFields = plan(
 	"Name", carried, "",
 	"Seat", carried, "",
 	"StartingDeckSize", carried, "",
+	// #9751: the commanders the deck was seated with, for the lobby.
+	"SeatedCommanders", carried, "",
 	"StartingLife", carried, "",
 	// S10-02: the Convincing General's two equivalent creature types.
 	"TypeEquivalences", carried, "",

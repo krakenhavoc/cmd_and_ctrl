@@ -99,6 +99,8 @@ func TestCommandersOfFollowsTheCardAndSkipsTokens(t *testing.T) {
 		tok.TypeLine = "Token Legendary Creature — Human Cleric"
 		g.Battlefield.PushTop(tok)
 	})
+	// As in a restore point written before SeatedCommanders.
+	p.SeatedCommanders, q.SeatedCommanders = nil, nil
 	got = g.CommandersOf(p.ID)
 	if len(got) != 2 {
 		t.Fatalf("under way: %v, want both commanders and not the token", names(got))
