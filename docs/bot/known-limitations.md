@@ -189,9 +189,12 @@ against any creature, or, at any life total, when one creature's next hit
 loses to poison or to commander damage
 ([#9306](https://github.com/krakenhavoc/cmd_and_ctrl/issues/9306),
 `concede.go`). For those two it must also have nothing but lands and mana
-artifacts, no commander it could soon cast, no teammate who would lose
-with it, and have had a turn of its own since. It still plays on when two creatures together
-would finish it, or one with double strike would. It can't see "players
+artifacts, no commander it could soon cast, and have had a turn of its
+own since. At a Two-Headed Giant table it never concedes while its
+teammate is in the game
+([#9441](https://github.com/krakenhavoc/cmd_and_ctrl/issues/9441)). It still
+plays on when two creatures together would finish it, or one with double
+strike would. It can't see "players
 can't get counters" (Solemnity) on an opponent's side, so it may concede
 to poison that could not reach it.
 

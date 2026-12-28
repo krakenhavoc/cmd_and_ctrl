@@ -34,6 +34,10 @@ import (
 // at all, three turns running, while an opponent has a board, has
 // lost, and pretending otherwise wastes everybody's evening.
 //
+// And no teammate may still be in the game who would lose with it
+// (Config.ConcedeSparesTeammate, #9441): a Two-Headed Giant team leaves
+// together, so a bot with nothing left plays on for one that has a board.
+//
 // Life is not the only way to be one hit from losing. With
 // Config.ConcedeOtherClocks (#9306) the first condition also holds, at
 // any life total, for a bot whose next hit loses to poison or to
@@ -62,9 +66,7 @@ import (
 //     ability on offer;
 //   - one of its own turns since the threat came, past the draw. Three
 //     turns are three players' turns, which at a table of four can all
-//     be the opponents';
-//   - no teammate sharing its fate (Two-Headed Giant): conceding would
-//     take the teammate's game too.
+//     be the opponents'.
 //
 // What the view does not say, this can't read: "players can't get
 // counters" (Solemnity) from an opponent's side is not on the wire.
@@ -130,7 +132,27 @@ func (p *Policy) hopeless(st *state) bool {
 	if p.cfg.EmperorAware && emperorTable(st.view) && emperorConcedeTakesTeam(st.view, st.me) {
 		return false
 	}
+	if p.cfg.ConcedeSparesTeammate && concedeTakesTeammate(st.view, st.me) {
+		return false
+	}
 	return p.lostOnLife(st) || p.lostOnOtherClock(st)
+}
+
+// concedeTakesTeammate reports whether a teammate still in the game would
+// lose with the bot if it conceded: at a Two-Headed Giant table a team
+// leaves together (CR 810.8b), whatever the teammate still has. An Emperor
+// table's rule is emperorConcedeTakesTeam.
+func concedeTakesTeammate(v *protocol.GameView, me string) bool {
+	mi := seatIndex(v, me)
+	if mi < 0 || v.Seats[mi].Team == 0 || emperorTable(v) {
+		return false
+	}
+	for i := range v.Seats {
+		if s := &v.Seats[i]; i != mi && s.Team == v.Seats[mi].Team && !s.Eliminated {
+			return true
+		}
+	}
+	return false
 }
 
 // lostOnLife is the life half of hopeless: a life total at the floor and
@@ -162,7 +184,7 @@ func (p *Policy) lostOnOtherClock(st *state) bool {
 		return false
 	}
 	// The concession would be the whole team's, or its emperor's.
-	if emperorConcedeTakesTeam(st.view, st.me) || (st.seat.Team != 0 && !emperorTable(st.view)) {
+	if emperorConcedeTakesTeam(st.view, st.me) || concedeTakesTeammate(st.view, st.me) {
 		return false
 	}
 	return st.oneHitFromLosing() && st.nothingLeftToPlay()
