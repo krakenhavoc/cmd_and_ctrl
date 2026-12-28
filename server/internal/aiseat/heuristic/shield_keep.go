@@ -14,7 +14,8 @@ package heuristic
 // So a shield's save below KeepShieldThreat × threatsToCome is no reason
 // to cast it while an opponent holds a card. It is priced as a shield
 // that saves nothing (shieldIdle), so the card stays in hand. It is never
-// kept when it saves the bot's commander, nor for a lethal save
+// kept when it saves the bot's commander, against a sweep on the stack
+// (the card it would be kept for), nor for a lethal save
 // (shieldLethalSave clears any bar).
 
 // keepShieldThreat is Config.KeepShieldThreat's default: KeepCounterThreat's
@@ -32,23 +33,27 @@ func (p *Policy) keepsShield(st *state, saved float64) bool {
 	if saved >= p.cfg.KeepShieldThreat*st.threatsToCome() {
 		return false
 	}
-	return !p.shieldSavesCommander(st)
+	return !p.shieldMeetsItsMoment(st)
 }
 
-// shieldSavesCommander reports whether one of the bot's commanders on the
-// battlefield is threatened in this window: by an item on the stack
-// (state.threatsTo) or, once blockers are declared, by combat damage
-// (combatDeath).
-func (p *Policy) shieldSavesCommander(st *state) bool {
+// shieldMeetsItsMoment reports whether the window is one a team shield is
+// never kept through: one of the bot's commanders is threatened, by an
+// item on the stack (state.threatsTo) or, once blockers are declared, by
+// combat damage (combatDeath), or a sweep on the stack threatens any of
+// its creatures. The sweep is the card it would be kept for.
+func (p *Policy) shieldMeetsItsMoment(st *state) bool {
 	for i := range st.view.Battlefield.Cards {
 		c := &st.view.Battlefield.Cards[i]
-		if c.Controller != st.me || !c.IsCommander || !isCreature(c) {
+		if c.Controller != st.me || !isCreature(c) {
 			continue
 		}
 		if len(st.view.StackItems) > 0 {
-			if _, ok := st.threatsTo(c, p.cfg.RemovalConfidence); ok {
+			if t, ok := st.threatsTo(c, p.cfg.RemovalConfidence); ok && (t.sweep || c.IsCommander) {
 				return true
 			}
+			continue
+		}
+		if !c.IsCommander {
 			continue
 		}
 		if _, _, dies := combatDeath(st, c); dies {

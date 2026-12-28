@@ -90,3 +90,20 @@ func TestKeepShieldsIsOffInBaselineConfig(t *testing.T) {
 		t.Error("KeepShields: want on in DefaultConfig and off in BaselineConfig")
 	}
 }
+
+// A wrath on the stack is the card the shield is kept for: two Spider
+// tokens under it, against a 5-card hand, still get the shield.
+func TestTeamShieldIsCastUnderASweepEvenForAMinorSave(t *testing.T) {
+	w := spell(cardID(30), 1, "Wrath of God", "{2}{W}{W}")
+	w.TypeLine = "Sorcery"
+	w.Purpose = &protocol.PurposeView{Sweep: &protocol.SweepView{Matches: "creatures", How: "destroy"}, Answers: &[]string{"remove"}}
+	item := protocol.StackItemView{ID: "item-wrath", Kind: "spell", Controller: seatID(1).String(), SourceCardID: w.InstanceID}
+	s := spiders()
+	v := newView([]protocol.PlayerView{newSeat(0, withHand(heroicIntervention(cardID(20))), withLife(14)), newSeat(1, withLife(88), withHandCount(5))},
+		withBattlefield(append(openPlains(2), s[:2]...)...), withStack(w), withStackItems(item), withTurn(14, 1, "precombat_main"))
+	v.Turn.PriorityHolder = 0
+	in := input(0, v, passMove(0), castMove(t, 0, cardID(20), "Cast Heroic Intervention"))
+	if d := decide(t, heuristic.New(), in); chose(t, in, d) != "Cast Heroic Intervention" {
+		t.Errorf("under Wrath of God chose %q (%s), want the shield cast", chose(t, in, d), d.Reason)
+	}
+}
