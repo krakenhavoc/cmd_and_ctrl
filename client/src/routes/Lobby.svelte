@@ -88,6 +88,9 @@
     HISTORY_ID,
     HISTORY_STEP,
     hasBotSeat,
+    START_FOR_ALL_MS,
+    trackReady,
+    type ReadySince,
     heldSlot,
     archivedMark,
     historyRows,
@@ -737,6 +740,7 @@
       void loadCardSettings(list);
       games = list;
       listed = true;
+      noteReady(list);
       // The last seat was taken with the bot picker open: there is nothing
       // left to add to, and the card's primary is the table's again.
       const picking = list.find((g) => g.id === botPickerFor);
@@ -1034,6 +1038,20 @@
     return mySeat(g)?.seat ?? mineByID.get(g.id)?.seat ?? null;
   }
 
+  // The tables any seated player may start by now (#9527).
+  let readySince: ReadonlyMap<string, ReadySince> = new Map();
+  let openStart = $state<ReadonlySet<string>>(new Set());
+
+  function noteReady(list: GameMeta[]): void {
+    const at = Date.now();
+    readySince = trackReady(readySince, list, at);
+    const open = [...readySince].filter(([, r]) => at - r.at >= START_FOR_ALL_MS).map(([id]) => id);
+    if (open.length === openStart.size && open.every((id) => openStart.has(id))) return;
+    const newly = list.find((g) => open.includes(g.id) && mySeat(g) !== null && !mayStart(g));
+    openStart = new Set(open);
+    if (newly) void say(readyAnnouncement(newly, { startable: true, named: false }));
+  }
+
   // startsFromSeat: a seated host or creator, who may start the table.
   function startsFromSeat(g: GameMeta): boolean {
     const me = mySeat(g);
@@ -1055,7 +1073,8 @@
   }
 
   function mayStart(g: GameMeta): boolean {
-    return g.state === "lobby" && g.players.length >= 2 && (startsFromSeat(g) || isAdmin);
+    if (g.state !== "lobby" || g.players.length < 2) return false;
+    return startsFromSeat(g) || isAdmin || (mySeat(g) !== null && openStart.has(g.id));
   }
 
   // watchesHere: a spectator session of this table (owner decision 6).

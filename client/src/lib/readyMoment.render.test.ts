@@ -280,6 +280,35 @@ describe("the ready-check moment on the lobby card (ADR 0212 §2)", () => {
     expect(card(container).classList.contains("moment")).toBe(false);
   });
 
+  it("lets any seated player start once every deck has been in for a minute (#9527)", async () => {
+    let at = Date.now();
+    const clock = vi.spyOn(Date, "now").mockImplementation(() => at);
+    setSession(seated(BOB));
+    setTable([alice(), bob()]);
+    stubServer();
+    const { container } = render(Lobby as never, {} as never);
+    await settle();
+    const lines = listen(container);
+    expect(primary(container).disabled).toBe(true);
+
+    at += 59_000;
+    await reread();
+    expect(primary(container).textContent?.trim()).toBe("Waiting for Alice to start");
+    // Somebody sits down ready: the minute starts again.
+    setTable([alice(), bob(), cara()]);
+    await reread();
+    at += 59_000;
+    await reread();
+    expect(primary(container).disabled).toBe(true);
+
+    at += 1_000;
+    await reread();
+    expect(primary(container).textContent?.trim()).toMatch(/^Start game/);
+    expect(primary(container).disabled).toBe(false);
+    expect(lines).toEqual([START_LINE]);
+    clock.mockRestore();
+  });
+
   it("tells a player who may not start who the table waits for, and rings nothing", async () => {
     setSession(seated(BOB));
     setTable([alice(), bob(), cara(false)]);

@@ -139,6 +139,39 @@ export function heldSlot(g: GameMeta, slots: (SeatInfo | null)[], i: number): bo
   return openAfter < (g.held_seats ?? 0);
 }
 
+// Once every deck has been in for this long, any seated player may start:
+// the host may have gone (#9527). The server takes a start from any seat.
+export const START_FOR_ALL_MS = 60_000;
+
+/** Since when a table has had these players, every one with a deck in. */
+export interface ReadySince {
+  who: string;
+  at: number;
+}
+
+// trackReady carries each lobby table's ReadySince from one read of the
+// list to the next. A player joining, leaving or losing their deck starts
+// the wait again. A table still holding seats is the host's to start
+// (ADR 0215 §3).
+export function trackReady(
+  before: ReadonlyMap<string, ReadySince>,
+  games: readonly GameMeta[],
+  now: number,
+): Map<string, ReadySince> {
+  const out = new Map<string, ReadySince>();
+  for (const g of games) {
+    if (g.state !== "lobby" || g.players.length < 2 || (g.held_seats ?? 0) > 0) continue;
+    if (!g.players.every(seatReady)) continue;
+    const who = g.players
+      .map((p) => p.player_id)
+      .sort()
+      .join();
+    const had = before.get(g.id);
+    out.set(g.id, had?.who === who ? had : { who, at: now });
+  }
+  return out;
+}
+
 // hasBotSeat: a seat is left for a bot to take, one that is open and not held.
 export function hasBotSeat(g: GameMeta): boolean {
   const slots = lobbySlots(g);
@@ -429,7 +462,7 @@ export function lobbyPrimary(g: GameMeta, v: LobbyViewer): LobbyPrimary {
     const host = g.players.find((p) => p.is_host);
     return wait(
       host ? `${seatName(host)} to start` : "the host to start",
-      "only the table's host can start the game",
+      "the host can start the game, and so can anyone seated once every deck has been in for a minute",
     );
   }
   if (v.mayStart && choosing.length === 0 && g.players.length >= 2) return start();
