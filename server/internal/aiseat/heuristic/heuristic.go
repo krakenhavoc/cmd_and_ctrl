@@ -491,6 +491,9 @@ type state struct {
 	// crackMemory is answeredCrackKills' memory (#7962,
 	// crack_answered.go's crackMemoState).
 	crackMemory *crackMemoState
+	// cleanupPrices is the cleanup discard's price of each card in hand
+	// (#9914, cleanup_price_memo.go).
+	cleanupPrices *cleanupPriceMemo
 	// pushes is lethalPushNow's answers per seat while one price asks
 	// it for host after host (sharePushes, #7962); nil otherwise.
 	pushes *pushShare
