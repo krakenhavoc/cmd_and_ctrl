@@ -12,8 +12,9 @@ import "github.com/google/uuid"
 // and so does a controller searching an opponent's library (Bribery). Like
 // Opposition Agent's statics it sits in the one search primitive,
 // SearchLibraryThenForEffect, so every search the catalog makes is covered.
-// The search does not happen: no look, no find, no shuffle and no
-// "whenever a player searches" event.
+// The search does not happen: no look, no find and no "whenever a player
+// searches" event. The rest of the effect does, the shuffle included, as for
+// any search that can't be made (librarySearchBarredLocked, search_cant.go).
 
 // CatalogOpponentsCantCauseSearch reports whether a battlefield permanent
 // with the given CatalogAbilityKey has the printed static above. Populated

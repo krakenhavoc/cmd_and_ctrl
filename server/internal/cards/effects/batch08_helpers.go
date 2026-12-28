@@ -169,10 +169,9 @@ func DoublePlusOneCountersOnEach(g *game.Game, item *game.StackItem, match func(
 
 // b08KrosanVergeFetch is "search your library for a Forest card and a
 // Plains card, put them onto the battlefield tapped, then shuffle" —
-// two searches with two predicates, run one after the other because
-// one prompt cannot carry two clauses. The Forest search leaves the
-// library unshuffled so the Plains search sees the same order; the
-// second shuffles once, as printed. Failing to find a Forest does not
+// one search in two finds (MoreFinds, CR 701.23h), run one after the
+// other because one prompt cannot carry two clauses. The second
+// announces the search and shuffles once, as printed. Failing to find a Forest does not
 // forfeit the Plains.
 func B08KrosanVergeFetch(g *game.Game, item *game.StackItem) error {
 	controller, source := item.Controller, item.SourceCardID
@@ -184,6 +183,7 @@ func B08KrosanVergeFetch(g *game.Game, item *game.StackItem) error {
 		Reveal:        true,
 		TappedOnEntry: true,
 		Source:        source,
+		MoreFinds:     true,
 		Reason:        "Krosan Verge — a Forest card, onto the battlefield tapped",
 		// #4253 slice 4: the Plains search is a registered tail.
 		ThenTail: game.KeyedTail{Ref: krosanVergePlainsSearch, Player: controller, Source: source},
@@ -193,9 +193,7 @@ func B08KrosanVergeFetch(g *game.Game, item *game.StackItem) error {
 // krosanVergePlainsSearch is the second half of Krosan Verge's search, run
 // once the Forest search has settled. An on-disk key.
 var krosanVergePlainsSearch = game.RegisterTail("krosan-verge/plains-search", func(g *game.Game, o game.TailOutcome) error {
-	return g.SearchLibraryThenForEffect(game.SearchLibrarySpec{
-		Player:        o.Tail.Player,
-		Source:        o.Tail.Source,
+	return g.SearchLibraryThenForEffect(NextFind(o, game.SearchLibrarySpec{
 		Pred:          IsLandWithSubtype("Plains"),
 		Dest:          game.ZoneBattlefield,
 		Limit:         1,
@@ -203,7 +201,7 @@ var krosanVergePlainsSearch = game.RegisterTail("krosan-verge/plains-search", fu
 		Shuffle:       true,
 		TappedOnEntry: true,
 		Reason:        "Krosan Verge — a Plains card, onto the battlefield tapped",
-	})
+	}))
 })
 
 // --- cycle shapes ------------------------------------------------

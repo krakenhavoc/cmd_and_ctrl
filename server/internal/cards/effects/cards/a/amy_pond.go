@@ -16,7 +16,8 @@ import (
 //	 Doctor's companion (You can have two commanders if the other is the Doctor.)"
 //
 // Partner with is the engine's entry trigger (CR 702.124j). A suspended card is a
-// card in exile with a time counter on it (CR 702.62b); its owner picks among those
+// card in exile with suspend and a time counter on it (CR 702.62b), so not one
+// Alaundo the Seer exiled with time counters; its owner picks among those
 // they own, and as many time counters as the combat damage dealt come off it (never
 // more than it has: removing the last one makes it castable on its own, CR 702.62a).
 // With a single suspended card there is nothing to choose, and with none nothing
@@ -48,7 +49,7 @@ func amyPondChoose(g *game.Game, item *game.StackItem) error {
 	var ids []uuid.UUID
 	var options []game.ChoiceOption
 	for _, c := range g.Exile.Cards {
-		if c.Owner == item.Controller && game.CardIsSuspended(c) {
+		if c.Owner == item.Controller && effects.OldD085SuspendedCardOK(c, game.ZoneExile) {
 			ids = append(ids, c.InstanceID)
 			options = append(options, game.ChoiceOption{Label: c.PublicName()})
 		}
@@ -78,7 +79,7 @@ var amyPondPicked = effects.OptionPickThen("option-pick/amy-pond-suspended", fun
 // amyPondRemove takes up to n time counters off the card if it is still suspended.
 func amyPondRemove(ctx *effects.Context, id uuid.UUID, n int) error {
 	for _, c := range ctx.Game.Exile.Cards {
-		if c.InstanceID == id && game.CardIsSuspended(c) {
+		if c.InstanceID == id && effects.OldD085SuspendedCardOK(c, game.ZoneExile) {
 			return ctx.Game.AddCounterForEffect(id, game.CounterTime, -min(n, c.Counters[game.CounterTime]))
 		}
 	}

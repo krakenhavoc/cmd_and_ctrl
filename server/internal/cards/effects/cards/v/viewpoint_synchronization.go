@@ -40,6 +40,7 @@ func init() {
 				Limit:         1,
 				Reveal:        true,
 				TappedOnEntry: true,
+				MoreFinds:     true,
 				Reason:        "Viewpoint Synchronization — first basic land onto the battlefield tapped",
 				ThenTail:      game.KeyedTail{Ref: viewpointSynchronizationSecond, Player: ctx.Controller(), Source: ctx.Source()},
 			}.Apply(ctx)
@@ -50,36 +51,29 @@ func init() {
 // viewpointSynchronizationSecond is the second basic land, onto the
 // battlefield tapped, once the first was found. An on-disk key.
 var viewpointSynchronizationSecond = game.RegisterTail("then/viewpoint-synchronization-second", func(g *game.Game, o game.TailOutcome) error {
-	if len(o.IDs) == 0 {
-		return g.ShuffleLibraryForEffect(o.Tail.Player)
-	}
-	return g.SearchLibraryThenForEffect(game.SearchLibrarySpec{
-		Player:        o.Tail.Player,
-		Source:        o.Tail.Source,
+	return g.SearchLibraryThenForEffect(effects.NextFind(o, game.SearchLibrarySpec{
 		Pred:          effects.IsBasicLand,
 		Dest:          game.ZoneBattlefield,
 		Limit:         1,
 		Reveal:        true,
 		TappedOnEntry: true,
+		MoreFinds:     true,
+		FindNoMore:    len(o.IDs) == 0 && o.Amount == 0,
 		Reason:        "Viewpoint Synchronization — second basic land onto the battlefield tapped",
 		ThenTail:      game.KeyedTail{Ref: viewpointSynchronizationThird, Player: o.Tail.Player, Source: o.Tail.Source},
-	})
+	}))
 })
 
 // viewpointSynchronizationThird is the last basic land, into hand, then the
 // shuffle. An on-disk key.
 var viewpointSynchronizationThird = game.RegisterTail("then/viewpoint-synchronization-third", func(g *game.Game, o game.TailOutcome) error {
-	if len(o.IDs) == 0 {
-		return g.ShuffleLibraryForEffect(o.Tail.Player)
-	}
-	return g.SearchLibraryThenForEffect(game.SearchLibrarySpec{
-		Player:  o.Tail.Player,
-		Source:  o.Tail.Source,
-		Pred:    effects.IsBasicLand,
-		Dest:    game.ZoneHand,
-		Limit:   1,
-		Reveal:  true,
-		Shuffle: true,
-		Reason:  "Viewpoint Synchronization — basic land into your hand",
-	})
+	return g.SearchLibraryThenForEffect(effects.NextFind(o, game.SearchLibrarySpec{
+		Pred:       effects.IsBasicLand,
+		Dest:       game.ZoneHand,
+		Limit:      1,
+		Reveal:     true,
+		Shuffle:    true,
+		FindNoMore: len(o.IDs) == 0 && o.Amount < 2,
+		Reason:     "Viewpoint Synchronization — basic land into your hand",
+	}))
 })

@@ -55,8 +55,8 @@ func TestCultivateIsARestorePointAtTheFetchedLandsQuestion(t *testing.T) {
 	if !me.Hand.Contains(forest) {
 		t.Error("the second land did not reach the hand")
 	}
-	if n, shuffled := effectstest.SearchEventsSince(g, 0); n != 2 || !shuffled {
-		t.Errorf("%d search events (shuffled %v), want two and the last shuffled", n, shuffled)
+	if n, shuffled := effectstest.SearchEventsSince(g, 0); n != 1 || !shuffled {
+		t.Errorf("%d search events (shuffled %v), want one, shuffled (CR 701.23h)", n, shuffled)
 	}
 }
 

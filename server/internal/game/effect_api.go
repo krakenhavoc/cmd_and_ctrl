@@ -2707,6 +2707,28 @@ type SearchLibrarySpec struct {
 	// graveyard, so nothing in it is forced.
 	TakeAll bool
 
+	// MoreFinds marks a find that is not the last of ONE search whose cards
+	// go to different places ("put one onto the battlefield tapped and the
+	// other into your hand", Cultivate): the searcher is asked for each
+	// place in turn, but "the player searches that library only once" (CR
+	// 701.23h). It announces no EventSearchLibrary and must not set
+	// Shuffle: ThenTail goes on with the next find, which carries
+	// FoundBefore, and the last find announces and shuffles.
+	MoreFinds bool
+
+	// FoundBefore is how many cards the earlier finds of the same search
+	// found: TailOutcome.Amount of the MoreFinds find before it. The
+	// announcement counts them, and an Aven Mindcensor's "top four cards"
+	// are still the four the search began with, so a later find looks at
+	// that many fewer.
+	FoundBefore int
+
+	// FindNoMore ends a search whose earlier find ended it: nothing is
+	// asked, and the search is announced and shuffled with what
+	// FoundBefore says. "Up to two ..., put one onto the battlefield tapped
+	// and the other into your hand" with none found the first time.
+	FindNoMore bool
+
 	// graveyardFinds is set by SearchLibraryThenForEffect, on the copy it
 	// carries to the take, for a TakeAll search: the graveyard matches the
 	// rules make the searcher find. executeSearchTakeLocked takes the ones
@@ -2716,7 +2738,9 @@ type SearchLibrarySpec struct {
 	// libraryUntouched is set by executeSearchTakeLocked, on the copy it
 	// carries into the finish, when an and/or search did not search the
 	// library: the searcher chose only the graveyard (or the hand)
-	// (#4516, #4519). Never set by a card.
+	// (#4516, #4519). SearchLibraryThenForEffect sets it too, when the
+	// searcher can't search the library (search_cant.go). Never set by a
+	// card.
 	libraryUntouched bool
 
 	// exileFoundFor is set by executeSearchTakeLocked, on the copy it
@@ -2961,23 +2985,14 @@ func (g *Game) SearchLibraryThenForEffect(spec SearchLibrarySpec) error {
 	if !spec.Rule.IsZero() && !KnownSearchRule(spec.Rule.key) {
 		return fmt.Errorf("%w: search rule %q", ErrUnknownEffectKey, spec.Rule.key)
 	}
-	// "Players can't search libraries this turn" (Shadow of Doubt): the
-	// library cannot be searched, so a search of nothing else does not
-	// happen: no search event, nothing found. Whatever follows the search
-	// (the shuffle, the instruction after it) is its own instruction and
-	// still happens.
-	barred := g.TurnTally.LibrarySearchesBarred
+	// The searcher can't search this library (search_cant.go): a search of
+	// nothing else does not happen, and an and/or search has only its
+	// graveyard or hand half.
+	barred := g.librarySearchBarredLocked(spec)
 	if barred && !spec.searchesGraveyard() && !spec.searchesHand() {
-		if spec.Shuffle {
-			g.shuffleLibraryLocked(p, ShuffleByEffect)
-		}
-		return g.runSearchThenLocked(spec, nil)
+		return g.skipBlockedSearchLocked(spec, p)
 	}
-	// Ashiok, Dream Render: an opponent's spell or ability can't make its
-	// controller search their own library (search_cant_cause.go).
-	if spec.libraryOwnerID() == spec.Player && g.searchCausedByForbiddenLocked(spec.Player) {
-		return nil
-	}
+	spec.libraryUntouched = barred
 	// #4033: "all cards" has no count.
 	takeAllInGraveyard := spec.TakeAll && spec.AlsoGraveyardAndHand
 	if takeAllInGraveyard {
@@ -2989,10 +3004,8 @@ func (g *Game) SearchLibraryThenForEffect(spec SearchLibrarySpec) error {
 	if _, err := g.searchDestZoneLocked(p, spec.Dest); err != nil {
 		return err
 	}
-	// Stranglehold (search_cant.go): a searcher who can't search libraries
-	// searches nothing; an and/or search still looks at the other zones.
-	if !spec.searchesGraveyard() && !spec.searchesHand() && g.searchCantLocked(spec.Player) {
-		return g.skipBlockedSearchLocked(spec, p)
+	if spec.FindNoMore {
+		return g.finishSearchLocked(spec, p, nil)
 	}
 	// Collect every match, not just the first `limit` — the whole
 	// point of the chooser is that the searcher sees the full set.
@@ -3000,7 +3013,7 @@ func (g *Game) SearchLibraryThenForEffect(spec SearchLibrarySpec) error {
 	matched := make([]Card, 0, len(p.Library.Cards))
 	// #6090: an opponent's Aven Mindcensor narrows the look to the top
 	// cards of the library (search_top_n.go).
-	libraryCards := g.searchableLibraryCards(spec.Player, p.Library.Cards)
+	libraryCards := g.searchableLibraryCardsAfter(spec.Player, p.Library.Cards, spec.FoundBefore)
 	if barred {
 		libraryCards = nil // only the graveyard or hand half of an and/or search remains
 	}
@@ -3161,8 +3174,14 @@ func (g *Game) queueSearchChoiceLocked(spec SearchLibrarySpec, p *Player, matche
 	// shows anything, for the same reason: the library's candidates are
 	// seen, and the library is shuffled, only if it is searched.
 	// ChooseSearchZones grants the knowledge and the control then.
-	asksZones := spec.asksZones()
-	if !undecided && !asksZones {
+	frame := newSearchResumeFrame(spec, undecided)
+	if spec.libraryUntouched && spec.asksZones() {
+		// The library can't be searched, so there is no question: they
+		// search the other zone.
+		frame.zones = searchZonesOther
+	}
+	looks := !undecided && frame.zones != searchZonesAsking && !spec.libraryUntouched
+	if looks {
 		g.markSearchCandidatesKnownLocked(spec.Player, p, matches)
 	}
 	reason := spec.Reason
@@ -3193,7 +3212,7 @@ func (g *Game) queueSearchChoiceLocked(spec SearchLibrarySpec, p *Player, matche
 		// #4253 slice 5: the prompt holds the spec without its predicate,
 		// which listed the candidates above and is not read again.
 		// #4361 S4: as data, the same frame a restore point rebuilds.
-		searchResume: newSearchResumeFrame(spec, undecided),
+		searchResume: frame,
 	})
 	// S9-09: a timed search ("you have ten seconds to search") bounds
 	// the prompt with a timer on the table clock.
@@ -3205,7 +3224,7 @@ func (g *Game) queueSearchChoiceLocked(spec SearchLibrarySpec, p *Player, matche
 	// the searcher's own library is "searching their library". An
 	// undecided prompt has not begun a search, so it records no control
 	// (BeginSearchLibrary does, once the searcher says yes).
-	if !undecided && !asksZones && spec.libraryOwnerID() == spec.Player {
+	if looks && spec.libraryOwnerID() == spec.Player {
 		g.beginSearchControlsLocked(spec.Player, id)
 	}
 }
@@ -3252,6 +3271,10 @@ func (g *Game) markSearchCandidatesKnownLocked(searcher uuid.UUID, p *Player, ma
 // shuffle and the search event whatever is taken; searchZonesUnasked for a
 // search that did not ask.
 func (g *Game) executeSearchTakeLocked(spec SearchLibrarySpec, p *Player, ids []uuid.UUID, zones searchZones) error {
+	// The searcher could not search the library, though the search names it.
+	// The bar this turn is read again for a prompt saved before the spec
+	// said so (#6156).
+	barred := spec.libraryUntouched || (spec.searchesLibraryAndGraveyard() && g.TurnTally.LibrarySearchesBarred)
 	// #4033: "all cards" — the graveyard's matches are found with the
 	// searcher's picks, in one take. One that left the graveyard while
 	// the prompt was open is not there to find.
@@ -3283,7 +3306,7 @@ func (g *Game) executeSearchTakeLocked(spec SearchLibrarySpec, p *Player, ids []
 	// #4519: not when the searcher chose only the graveyard (or hand) of
 	// an and/or search: they never searched their library.
 	if spec.exileFoundFor == uuid.Nil && spec.libraryOwnerID() == spec.Player && len(ids) > 0 &&
-		zones != searchZonesOther {
+		zones != searchZonesOther && !barred {
 		if holder := g.searchExileHolderLocked(spec.Player); holder != uuid.Nil {
 			spec.exileFoundFor = holder
 			spec.Dest = ZoneExile
@@ -3317,9 +3340,7 @@ func (g *Game) executeSearchTakeLocked(spec SearchLibrarySpec, p *Player, ids []
 			}
 		}
 	}
-	if spec.searchesLibraryAndGraveyard() && g.TurnTally.LibrarySearchesBarred {
-		// #6156: "library and graveyard" while libraries can't be
-		// searched: only the graveyard was looked through.
+	if barred {
 		spec.libraryUntouched = true
 	}
 	destZone, err := g.searchDestZoneLocked(p, spec.Dest)
@@ -3587,6 +3608,7 @@ func (g *Game) finishSearchLocked(spec SearchLibrarySpec, p *Player, found []uui
 	// the effect's own continuation finds none of them (the reading
 	// every "exile it instead" gets).
 	thenFound := found
+	foundInAll := spec.FoundBefore + len(found)
 	if spec.exileFoundFor != uuid.Nil {
 		g.grantImpulseExilePermissionLocked(SearchExilePermission(), spec.exileFoundFor, found)
 		thenFound = nil
@@ -3595,8 +3617,17 @@ func (g *Game) finishSearchLocked(spec SearchLibrarySpec, p *Player, found []uui
 		// #3217: the whole take came out of the graveyard, so the
 		// library was not searched: no EventSearchLibrary (an
 		// Archivist of Oghma must not fire), no shuffle. The
-		// instruction after the search still happens.
+		// instruction after the search still happens, and so does the
+		// shuffle of a search that names the library and was kept out of
+		// it: only an and/or search says "if you search your library".
+		if spec.Shuffle && !spec.asksZones() {
+			g.shuffleLibraryLocked(p, ShuffleByEffect)
+		}
 		return g.runSearchThenLocked(spec, thenFound)
+	}
+	if spec.MoreFinds {
+		// CR 701.23h: the same search goes on in ThenTail.
+		return g.runKeyedTailLocked(spec.ThenTail, thenFound, foundInAll)
 	}
 	label := ""
 	if spec.Shuffle {
@@ -3613,7 +3644,7 @@ func (g *Game) finishSearchLocked(spec SearchLibrarySpec, p *Player, found []uui
 		// opponent searches THEIR library" (Archivist of Oghma) could
 		// not be told apart from "an opponent searches YOUR library".
 		Target: p.ID,
-		Amount: len(found),
+		Amount: foundInAll,
 	})
 	if spec.Shuffle {
 		// The shuffle is what un-knows the library again: whatever
@@ -4008,6 +4039,17 @@ func (g *Game) lookAtTopOfLibraryLocked(kind PendingChoiceKind, playerID, owner,
 	}
 	size := p.Library.Size()
 	if size == 0 {
+		// CR 701.22d, 701.25d: the player still scried or surveilled, "even
+		// if some or all of those actions were impossible". Not a fateseal
+		// or a bare "look at the top".
+		if owner == playerID {
+			switch kind {
+			case PendingChoiceScry:
+				g.EmitEvent(Event{Kind: EventScry, Actor: playerID, Source: source})
+			case PendingChoiceSurveil:
+				g.EmitEvent(Event{Kind: EventSurveil, Actor: playerID, Source: source})
+			}
+		}
 		runAfter()
 		return 0
 	}

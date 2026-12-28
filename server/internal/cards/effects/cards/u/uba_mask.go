@@ -17,8 +17,9 @@ import (
 // The first ability replaces every draw of every player (Hullbreacher's draw
 // substitute shape): the would-be card is the top of the drawer's library and
 // is exiled face up with a permission for that player to play it, land or
-// spell, until end of turn (the impulse-exile window, CR 611.2b); the rest of
-// the draw instruction then goes on. An empty library exiles nothing and the
+// spell, this turn; the rest of the draw instruction then goes on. The
+// permission is a static ability of the artifact, so it is open only while the
+// artifact is on the battlefield (CR 611.3b). An empty library exiles nothing and the
 // player does not lose for it (CR 614.11).
 func init() {
 	effects.Register(effects.Spec{
@@ -52,6 +53,7 @@ func ubaMaskExileInstead(g *game.Game, drawer, source uuid.UUID, done game.DrawD
 		Player:     drawer,
 		Source:     source,
 		SourceName: "Uba Mask",
+		Condition:  effects.WhileSourceIsOnBattlefield(g, source),
 		Label:      "You may play this card this turn (exiled with Uba Mask)",
 	}, tail)
 }

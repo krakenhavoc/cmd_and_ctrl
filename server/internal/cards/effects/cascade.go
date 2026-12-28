@@ -94,6 +94,15 @@ func GrantsCascade(label string, when func(spell game.Card, source *game.Card, g
 	}
 }
 
+// YouCastASpellWithCascade is "whenever you cast a spell with cascade"
+// (Aurora Phoenix, The First Doctor): the spell has cascade whether it prints
+// it, a permanent gives it (Maelstrom Nexus) or a resolved ability gave it to
+// the next spell cast (TARDIS). Casting Maelstrom Nexus itself is not one.
+func YouCastASpellWithCascade(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+	return ev.Kind == game.EventCast && ev.Actor == source.Controller &&
+		g.CastSpellHasKeywordTriggerForEffect(ev, KeywordCascade)
+}
+
 // cascadeItem is the stack item both shapes queue, built by their
 // fill-in Builds. `attribution` is the card ID the stack overlay and
 // the event log hang the trigger off; `lessThan` is the cascading

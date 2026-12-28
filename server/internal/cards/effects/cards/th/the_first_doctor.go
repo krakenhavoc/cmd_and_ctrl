@@ -17,7 +17,7 @@ import (
 // The search is Delivery Moogle's (SearchLibrary over the library and the
 // graveyard, revealing the card and shuffling when the library was
 // searched). The second ability is a cast trigger over a spell that has
-// cascade, read off the spell's own cascade trigger row; its target is an
+// cascade, its own or one a permanent or TARDIS gave it; its target is an
 // artifact or creature of any controller.
 //
 // No simplification.
@@ -41,7 +41,7 @@ func init() {
 					}.Apply(effects.NewContext(g, item))
 				}),
 			effects.Targeting(
-				effects.WheneverYouCast(effects.GapB218SpellWithCascade, "The First Doctor — put a +1/+1 counter on target artifact or creature",
+				effects.On(game.EventCast, effects.YouCastASpellWithCascade, "The First Doctor — put a +1/+1 counter on target artifact or creature",
 					effects.B36CounterOnChosenAnimal),
 				effects.TargetPermanent("target artifact or creature", effects.Or(effects.Artifact(), effects.Creature()))),
 		},

@@ -30,11 +30,10 @@ func init() {
 				Predicate: func(c game.Card) bool {
 					return effects.And(effects.Permanent(), effects.ManaValueLE(ctx.X()))(ctx.Game, item.Controller, c)
 				},
-				Dest:     game.ZoneBattlefield,
-				Limit:    1,
-				Shuffle:  true,
-				Optional: true,
-				Reason:   "Wargate — a permanent card with mana value X or less",
+				Dest:    game.ZoneBattlefield,
+				Limit:   1,
+				Shuffle: true,
+				Reason:  "Wargate — a permanent card with mana value X or less",
 			}.Apply(ctx)
 		},
 	})
