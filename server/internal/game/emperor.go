@@ -121,6 +121,11 @@ var (
 	// than two teams of three (ADR 0250 §12): the board draws at most
 	// five opponents, and a table of more than six seats has no ADR 0148
 	// weighing yet.
+	// ErrEmperorLayoutCasual refuses a layout other than two teams of
+	// three at a table that isn't Casual, and turning Casual off under one
+	// (the owner's decision of 2026-12-27 on #8523, ADR 0250 §12): the
+	// larger tables are offered on Casual tables only.
+	ErrEmperorLayoutCasual     = errors.New("game: emperor teams larger than three, or more than two teams, need a Casual table")
 	ErrEmperorLayoutNotOffered = errors.New("game: emperor teams larger than three, or more than two teams, are not offered on this server yet")
 	// ErrEmperorVariant refuses Emperor with Archenemy or Two-Headed
 	// Giant: each seats the table its own way.
