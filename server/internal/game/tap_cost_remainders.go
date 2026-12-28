@@ -40,6 +40,19 @@ const (
 // clause, a chain, or nothing for a creature to choose between yields
 // tapPermanentsAdjusted's one answer.
 func tapPermanentsRemainders(cost ParsedCost, c *TapPermanentsCost, payers []Card, xValue int) []ParsedCost {
+	return tapPermanentsRemaindersPaying(cost, c, payers, xValue, -1)
+}
+
+// tapPermanentsRemaindersPaying is tapPermanentsRemainders with the
+// creatures paying as few as `fewest` coloured symbols (tap88, #9534):
+// each creature not on a coloured symbol pays {1} instead (CR
+// 702.51a), so a remainder that pays n of them takes len(payers)-n off
+// the generic. Only remainders where every creature pays something
+// are kept: the settled generic must cover those left over. A
+// negative `fewest` is the matching's count, tapPermanentsRemainders'
+// answer. Remainders come most coloured first, in the matching's
+// order within a count.
+func tapPermanentsRemaindersPaying(cost ParsedCost, c *TapPermanentsCost, payers []Card, xValue, fewest int) []ParsedCost {
 	first := tapPermanentsAdjusted(cost, c, payers, xValue)
 	if c.Empty() || c.Extra != "" || !c.ColorClause || len(payers) < 1 || len(cost.Required) < 2 {
 		return []ParsedCost{first}
@@ -52,26 +65,31 @@ func tapPermanentsRemainders(cost ParsedCost, c *TapPermanentsCost, payers []Car
 			best++
 		}
 	}
+	if fewest < 0 || fewest > best {
+		fewest = best
+	}
 	if best == 0 {
 		return []ParsedCost{first}
 	}
+	settled := cost.SettleX(xValue)
 	out := []ParsedCost{first}
 	seen := map[string]bool{requirementsKey(first.Required): true}
 	used := make([]bool, len(payers))
 	paid := make([]bool, len(reqs))
 	steps := 0
+	target := best
 	var walk func(r, n int)
 	walk = func(r, n int) {
 		if len(out) >= tapRemainderCap || steps >= tapRemainderSteps {
 			return
 		}
 		steps++
-		// Not enough symbols left to reach the matching's count.
-		if n+len(reqs)-r < best {
+		// Not enough symbols left to reach the count sought.
+		if n+len(reqs)-r < target || n > target {
 			return
 		}
 		if r == len(reqs) {
-			if n != best {
+			if n != target {
 				return
 			}
 			kept := make([]ColorRequirement, 0, len(reqs)-n)
@@ -84,6 +102,11 @@ func tapPermanentsRemainders(cost ParsedCost, c *TapPermanentsCost, payers []Car
 				seen[key] = true
 				alt := first
 				alt.Required = kept
+				// Fewer coloured symbols than the matching: the rest
+				// of the creatures pay generic.
+				if n < best {
+					alt.Generic = settled.Generic - (len(payers) - n)
+				}
 				out = append(out, alt)
 			}
 			return
@@ -98,7 +121,14 @@ func tapPermanentsRemainders(cost ParsedCost, c *TapPermanentsCost, payers []Car
 		}
 		walk(r+1, n)
 	}
-	walk(0, 0)
+	for target = best; target >= fewest; target-- {
+		// Every creature off a coloured symbol pays a generic one.
+		if target < best && len(payers)-target > settled.Generic {
+			break
+		}
+		steps = 0
+		walk(0, 0)
+	}
 	return out
 }
 
@@ -137,11 +167,9 @@ func (g *Game) costAfterTapsChoosingLocked(cost ParsedCost, p *Player, card Card
 	if tapCost.Empty() || tapCost.HasChain() {
 		return rest(g.costAfterTapsLocked(cost, p, card, params))
 	}
-	options := tapPermanentsRemainders(cost, tapCost, g.tapPermanentsPayersLocked(params.TapIDs), params.XValue)
+	payers := g.tapPermanentsPayersLocked(params.TapIDs)
+	options := tapPermanentsRemainders(cost, tapCost, payers, params.XValue)
 	first := rest(options[0])
-	if len(options) == 1 {
-		return first
-	}
 	excluded := make(map[uuid.UUID]bool, len(params.TapIDs))
 	for _, id := range params.TapIDs {
 		excluded[id] = true
@@ -149,6 +177,14 @@ func (g *Game) costAfterTapsChoosingLocked(cost ParsedCost, p *Player, card Card
 	pays := func(c ParsedCost) bool {
 		_, _, ok := g.autoTapTopUpMemoLocked(p.ID, c, 0, ManaSpendContext{}, excluded, 0, true, nil, true)
 		return ok
+	}
+	if claim := params.PhyrexianLife; claim > 0 && g.lifePayableSymbolsLocked(p, first) < claim {
+		if alt, ok := g.costAfterTapsKeepingLifeLocked(cost, tapCost, payers, p, params, rest, pays); ok {
+			return alt
+		}
+	}
+	if len(options) == 1 {
+		return first
 	}
 	if pays(first) {
 		return first
@@ -159,4 +195,52 @@ func (g *Game) costAfterTapsChoosingLocked(cost ParsedCost, p *Player, card Card
 		}
 	}
 	return first
+}
+
+// lifePayableSymbolsLocked is how many of `cost`'s symbols a life claim
+// may strike: its Phyrexian symbols, and its {B} under a life-for-mana
+// grant (ADR 0131), counted as strikePhyrexianLifeLocked counts them.
+// Caller must hold g.mu.
+func (g *Game) lifePayableSymbolsLocked(p *Player, cost ParsedCost) int {
+	return g.grantLifeForManaLocked(p.ID, cost).PhyrexianSymbols()
+}
+
+// costAfterTapsKeepingLifeLocked is tap88's answer to #9534: a cast
+// that announced a life claim (CR 601.2b) the convoke matching's
+// remainder can't hold, because the creatures were put on the very
+// symbols the claim names. K'rrik, Son of Yawgmoth and one other black
+// creature convoking Lethal Scheme ({2}{B}{B}) with a claim of 2 were
+// matched to {B}{B}, which left {2} and nothing for the claim to
+// strike. CR 702.51a lets each creature pay {1} instead, so the
+// remainders where the creatures pay fewer coloured symbols are tried,
+// most coloured first, and the first that leaves as many life-payable
+// symbols as the claim and whose rest, with the claim struck, the
+// caster's mana pays is the price; failing a payable one, the first
+// that leaves enough symbols. ok is false when none does, and the
+// caller prices the cast as before, so the strike refuses the claim as
+// it always has.
+//
+// Weaker never stronger: every remainder is an assignment the rules
+// allow, and the life is still paid by the one strike-and-pay helper.
+//
+// Caller must hold g.mu.
+func (g *Game) costAfterTapsKeepingLifeLocked(cost ParsedCost, tapCost *TapPermanentsCost, payers []Card, p *Player, params CastSpellParams, rest func(ParsedCost) ParsedCost, pays func(ParsedCost) bool) (ParsedCost, bool) {
+	claim := params.PhyrexianLife
+	var fallback ParsedCost
+	found := false
+	for _, o := range tapPermanentsRemaindersPaying(cost, tapCost, payers, params.XValue, 0) {
+		alt := rest(o)
+		granted := g.grantLifeForManaLocked(p.ID, alt)
+		if granted.PhyrexianSymbols() < claim {
+			continue
+		}
+		struck, _ := PhyrexianLifePlan(granted, p.ManaPool, ManaSpendContext{}, claim)
+		if pays(struck) {
+			return alt, true
+		}
+		if !found {
+			fallback, found = alt, true
+		}
+	}
+	return fallback, found
 }

@@ -1,6 +1,7 @@
 package game
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/google/uuid"
@@ -144,5 +145,40 @@ func TestTapPermanentsRemaindersListsEachSetOnce(t *testing.T) {
 	}
 	if got[0].String() != tapPermanentsAdjusted(cost, convokeForTest(), payers, 0).String() {
 		t.Errorf("first remainder %s is not the matching's", got[0])
+	}
+}
+
+// tap88 (#9534): asked to pay fewer coloured symbols, two black
+// creatures convoking {2}{B}{B} may also leave {1}{B} (one on a {B},
+// one on a {1}) and {B}{B} (both on the {2}), most coloured first.
+func TestTapPermanentsRemaindersPayingFewerColouredSymbols(t *testing.T) {
+	cost := parseCostForTapTest(t, "{2}{B}{B}")
+	payers := []Card{{Colors: []string{"B"}}, {Colors: []string{"B"}}}
+	var got []string
+	for _, c := range tapPermanentsRemaindersPaying(cost, convokeForTest(), payers, 0, 0) {
+		got = append(got, c.String())
+	}
+	want := []string{"{2}", "{1}{B}", "{B}{B}"}
+	if strings.Join(got, " ") != strings.Join(want, " ") {
+		t.Errorf("remainders = %v, want %v", got, want)
+	}
+	// The default is the matching's count only.
+	if n := len(tapPermanentsRemainders(cost, convokeForTest(), payers, 0)); n != 1 {
+		t.Errorf("%d remainders at the matching's count, want 1", n)
+	}
+}
+
+// A creature left off a coloured symbol must have a generic one to
+// pay: {B}{B} with two black creatures has no {1}, so nothing fewer.
+func TestTapPermanentsRemaindersPayingFewerNeedsGeneric(t *testing.T) {
+	cost := parseCostForTapTest(t, "{1}{B}{B}")
+	payers := []Card{{Colors: []string{"B"}}, {Colors: []string{"B"}}}
+	var got []string
+	for _, c := range tapPermanentsRemaindersPaying(cost, convokeForTest(), payers, 0, 0) {
+		got = append(got, c.String())
+	}
+	want := []string{"{1}", "{B}"}
+	if strings.Join(got, " ") != strings.Join(want, " ") {
+		t.Errorf("remainders = %v, want %v (both creatures on {1} is one too many)", got, want)
 	}
 }
