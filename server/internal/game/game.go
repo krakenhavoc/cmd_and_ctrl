@@ -133,6 +133,12 @@ type Game struct {
 	// Nil outside that synchronous emission, so never part of a
 	// snapshot or a clone.
 	teamStepEcho *teamStepEcho
+	// leavingTogether is the players leaving the game in the departure
+	// under way (leave_game.go, staysInGameLocked): they are passed over
+	// when one of them hands on a designation, though some of them have
+	// not been marked Eliminated yet. Nil outside that synchronous
+	// departure, so never part of a snapshot or a clone.
+	leavingTogether []uuid.UUID
 	// arriving is the permanents of the entry whose AsEntersOthers
 	// clauses are running (as_enters_others.go, #3862): on the
 	// battlefield, but not there yet for "all other creatures". Nil
@@ -2027,10 +2033,10 @@ func (g *Game) End() {
 	g.mu.Lock()
 	defer g.mu.Unlock()
 	if g.State != StateEnded {
-		// CR 702.143f, #658. The same sweep endGameLocked
+		// CR 702.143f, CR 708.9, #658. The same sweep endGameLocked
 		// runs, on the other door out of an active game — an admin
 		// ending the table, and every caller that ends it outright.
-		g.revealForetoldAtGameEndLocked()
+		g.revealFaceDownAtGameEndLocked()
 		// CR 702.106e (ADR 0227): and every face-down conspiracy.
 		g.revealHiddenAgendasLocked(uuid.Nil, "hidden agenda revealed as the game ends")
 	}

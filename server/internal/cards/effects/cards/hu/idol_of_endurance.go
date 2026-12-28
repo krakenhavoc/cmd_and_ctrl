@@ -19,7 +19,9 @@ import (
 // Idol leaves (CR 610.3, UntilReturn.ToGraveyard). An Idol already gone when
 // the trigger resolves exiles nothing (CR 610.3b). The ability opens ONE
 // free cast, until end of turn, over the creature cards exiled with this very
-// object: a second Idol's exiles are not in it, and one cast spends it.
+// object: a second Idol's exiles are not in it, and one cast spends it. It
+// is a creature SPELL, judged on the face being cast: Bonecrusher Giant,
+// never Stomp (CR 715.3a).
 //
 // No simplification.
 func init() {
@@ -87,25 +89,27 @@ func idolOfEnduranceGrant(g *game.Game, item *game.StackItem) error {
 	if !ok {
 		return nil
 	}
-	var cards []game.Card
-	for _, c := range g.ExiledWithForEffect(game.PermissionCardRef(ref)) {
-		if c.IsCreature() {
-			cards = append(cards, *c)
-		}
-	}
-	if len(cards) == 0 {
-		return nil
-	}
-	g.GrantCastPermissionToCardsForEffect(game.CastPermission{
+	perm := game.CastPermission{
 		Player:     ctx.Controller(),
 		Zone:       game.ZoneExile,
 		Cost:       "{0}",
+		Filter:     game.PermissionFilter{CreatureOnly: true},
 		CastOnly:   true,
 		CastsLeft:  1,
 		Duration:   g.UntilEndOfTurnDuration(),
 		Source:     ctx.Source(),
 		SourceName: "Idol of Endurance",
 		Label:      "Cast a creature spell from among the cards exiled with Idol of Endurance without paying its mana cost",
-	}, cards)
+	}
+	var cards []game.Card
+	for _, c := range g.ExiledWithForEffect(game.PermissionCardRef(ref)) {
+		if perm.OffersASpell(*c) {
+			cards = append(cards, *c)
+		}
+	}
+	if len(cards) == 0 {
+		return nil
+	}
+	g.GrantCastPermissionToCardsForEffect(perm, cards)
 	return nil
 }

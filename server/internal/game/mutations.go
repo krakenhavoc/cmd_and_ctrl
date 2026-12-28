@@ -6546,6 +6546,11 @@ func (g *Game) stateBasedActionsLocked() (fired, left bool) {
 		closeExit = g.beginSimultaneousExitLocked(ids)
 	}
 	g.sweepDoomedPermanentsLocked(doomed)
+	leaving := make([]*Player, 0, len(losers))
+	for _, l := range losers {
+		leaving = append(leaving, l.p)
+	}
+	doneLeaving := g.beginLeavingTogetherLocked(leaving...)
 	var batch lossBatch
 	if len(losers) > 0 {
 		batch = make(lossBatch, len(losers))
@@ -6559,6 +6564,7 @@ func (g *Game) stateBasedActionsLocked() (fired, left bool) {
 			fired = true
 		}
 	}
+	doneLeaving()
 	closeExit()
 	// ADR 0057 Decision 3: an active player who lost by an effect in
 	// the middle of a resolution has already left; the game-over
@@ -7035,6 +7041,7 @@ func (g *Game) leaveGameAsLocked(p *Player, d departure) bool {
 	if p.Eliminated {
 		return false
 	}
+	defer g.beginLeavingTogetherLocked(p)()
 	p.Eliminated = true
 	p.LossCause = d.cause
 	p.AttemptedEmptyDraw = false
@@ -7059,6 +7066,14 @@ func (g *Game) leaveGameAsLocked(p *Player, d departure) bool {
 	// "that player's life total as the turn began" (Sengir, the Dark
 	// Baron) reads off the event its trigger captured.
 	asBegan, _ := g.LifeAsTurnBeganForEffect(p.ID)
+	// CR 702.143f, CR 708.9, ADR 0069 decision 5: the face-down cards
+	// they own are revealed as they leave. Before the event below, which
+	// keeps the names for the log, and before leaveGameObjectsLocked
+	// takes the cards out of the game. A departure that ends the game
+	// leaves it to the game-end reveal, which shows every player's.
+	if g.gameGoesOnWithoutLocked(p) {
+		g.revealFaceDownOwnedByLocked(p.ID)
+	}
 	// #9351: the log's poison line says ten unless told otherwise.
 	poisonAt := 0
 	if d.cause == LossPoison {
@@ -7171,6 +7186,9 @@ func (g *Game) cleanupStackForEliminatedLocked(playerID uuid.UUID) {
 			item := g.StackMeta[id]
 			delete(g.StackMeta, id)
 			if item != nil && item.Kind == StackItemSpell && g.Stack != nil && g.Stack.Contains(id) {
+				if c, ok := g.stackCardLocked(id); ok {
+					g.revealFaceDownExitLocked(*c, ZoneStack)
+				}
 				_, _ = MoveCard(g.Stack, g.Exile, id)
 			}
 		}
