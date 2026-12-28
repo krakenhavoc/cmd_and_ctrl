@@ -58,3 +58,15 @@ to the answer offered first: seed 7561006 (simic-ramp, three mulligans)
 put Sol Ring and Hour of Promise on the bottom and kept Talisman of
 Curiosity beside Strip Mine, Forest and Field of the Dead. A land search
 keeps one land drop's floor, as before.
+
+`Config.OpeningLandsWithoutCommander` (on; off in `BaselineConfig` and
+`heuristic-without:OpeningLandsWithoutCommander`, #9488) is the pick for
+a seat with no commander in its command zone: a 60-card Standard or
+Limited seat. `openingLandsWanted` wants four lands in a keep of six
+because a Commander opening wants its fourth land for the commander.
+Without one the keep wants three, and the fourth land keeps its half
+price only beside a kept spell that costs more than three. Before it,
+seed 268009 (`standard-goblin-rush`, 1v1, one mulligan) kept four
+Mountains, Searslicer Goblin and Courageous Goblin and put Boltwave on
+the bottom. It now bottoms a Mountain. A Commander seat is unchanged. The
+measurement is in [the measurement](../bot-measurements/9488-standard-keeps-three-lands-of-six.md).

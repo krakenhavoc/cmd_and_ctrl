@@ -31,13 +31,27 @@ func typed(id, name, cost, typeLine string, power, tough int) protocol.CardView 
 
 // bottomInput is a London mulligan's bottom pick of n cards over hand,
 // one move per answer (each single card when n is 1), offered in hand
-// order, with the mulligans open.
+// order, with the mulligans open. The seat has a commander in its
+// command zone: these windows are Commander seeds.
 func bottomInput(t *testing.T, hand []protocol.CardView) aiseat.Input {
+	t.Helper()
+	return bottomInputSeat(t, hand, true)
+}
+
+// bottomInputSeat is bottomInput with or without a commander: without
+// one the seat is a 60-card Standard seat (#3615 bot267).
+func bottomInputSeat(t *testing.T, hand []protocol.CardView, withCommander bool) aiseat.Input {
 	t.Helper()
 	const choiceID = "choice-london"
 	pick := handChoice(choiceID, "London mulligan — put 1 card from your hand on the bottom of your library", 1, 1, hand...)
 	pick.ChooseDestination = "library_bottom"
-	v := newView([]protocol.PlayerView{newSeat(0, withHand(hand...)), newSeat(1)}, withChoice(pick))
+	seat := newSeat(0, withHand(hand...))
+	if withCommander {
+		cmd := typed(cardID(900), "Commander", "{2}{W}{U}", "Legendary Creature — Human", 3, 3)
+		cmd.IsCommander = true
+		seat.Command.Cards = []protocol.CardView{cmd}
+	}
+	v := newView([]protocol.PlayerView{seat, newSeat(1)}, withChoice(pick))
 	v.MulligansOpen = true
 	var moves []legal.Move
 	for _, c := range hand {
