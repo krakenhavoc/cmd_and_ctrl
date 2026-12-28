@@ -25,12 +25,17 @@ func (g *Game) LoseTheGameTogetherForEffect(players []uuid.UUID, source uuid.UUI
 	}
 	active := g.activeSeatIDLocked()
 	lost, activeLost := 0, false
+	losers := make([]*Player, 0, len(players))
+	for _, id := range players {
+		losers = append(losers, g.playerByIDLocked(id))
+	}
+	batch := g.effectLossBatchLocked(losers)
 	for _, id := range players {
 		p := g.playerByIDLocked(id)
 		if p == nil {
 			return lost, ErrPlayerNotFound
 		}
-		if !g.loseGameLocked(p, LossEffect, source) {
+		if !g.loseGameInBatchLocked(p, LossEffect, source, batch) {
 			continue
 		}
 		lost++

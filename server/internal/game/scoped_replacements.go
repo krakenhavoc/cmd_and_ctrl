@@ -836,8 +836,10 @@ func scopedReplacementEffect(seq int64, mod int, kind ModKind, label string) Rep
 		// redirects and "gains no life instead" are replacements.
 		Prevention: scopedKindPrevents(kind),
 		// CR 616.1b: a change of the entering controller is applied
-		// before the window's other effects (#6260).
-		ChangesEntryController: kind == ModCreaturesEnterUnderYourControl,
+		// before the window's other effects (#6260). Crafty Cutpurse's
+		// ruling says the same of whose control a token is created under:
+		// an opponent's Anointed Procession doesn't double what you take.
+		ChangesEntryController: kind == ModCreaturesEnterUnderYourControl || kind == ModRedirectTokens,
 		// CR 616.1c: Mystic Reflection's copy comes next (#8182).
 		EntersAsCopy: kind == ModNextEntersAsCopies,
 		AppliesTo: func(ev *ReplacementEvent, g *Game, _ *Card) bool {

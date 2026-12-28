@@ -50,6 +50,7 @@
   import { DEFAULT_AWAY_AFTER, describeAwayAfter } from "../away";
   import { formatOf } from "../formats";
   import { L } from "../labels";
+  import { TWO_HEADED_GIANT_LIFE, teamOptionBlocked } from "../teams";
   import { emperorOffered, starOffered, twoHeadedGiantOffered } from "../env";
 
   interface Props {
@@ -90,6 +91,11 @@
   }: Props = $props();
 
   const format = $derived(formatOf(settings.format));
+
+  // #9355: one team option at a time, in a format that seats four.
+  const twoHeadedBlocked = $derived(teamOptionBlocked(settings, "two_headed_giant"));
+  const emperorBlocked = $derived(teamOptionBlocked(settings, "emperor"));
+  const starBlocked = $derived(teamOptionBlocked(settings, "star"));
 
   // Numbers are edited, not chosen, so they need somewhere to live
   // between keystrokes. The draft follows the authoritative settings
@@ -235,6 +241,8 @@
       {#if lifeLocked}
         Fixed — the life totals have already been dealt. Use the ± controls on a seat to change
         somebody's life now.
+      {:else if settings.two_headed_giant}
+        What each team starts on. {L.twoHeadedGiantSetting} is {TWO_HEADED_GIANT_LIFE}.
       {:else}
         What each seat starts on. {format.name} is {format.startingLife}.
       {/if}
@@ -385,7 +393,7 @@
           <input
             id="tsp-two-headed-giant"
             type="checkbox"
-            disabled={disabled || lifeLocked}
+            disabled={disabled || lifeLocked || twoHeadedBlocked !== null}
             checked={settings.two_headed_giant === true}
             onchange={(e) => apply({ two_headed_giant: e.currentTarget.checked })}
           />
@@ -394,6 +402,8 @@
       <p class="tsp-hint">
         {#if lifeLocked}
           Fixed once the game has started.
+        {:else if twoHeadedBlocked}
+          {twoHeadedBlocked}
         {:else}
           Two teams of two: the first two seats and the last two, each with a shared life total.
         {/if}
@@ -412,7 +422,7 @@
           <input
             id="tsp-emperor"
             type="checkbox"
-            disabled={disabled || lifeLocked}
+            disabled={disabled || lifeLocked || emperorBlocked !== null}
             checked={settings.emperor === true}
             onchange={(e) => apply({ emperor: e.currentTarget.checked })}
           />
@@ -421,6 +431,8 @@
       <p class="tsp-hint">
         {#if lifeLocked}
           Fixed once the game has started.
+        {:else if emperorBlocked}
+          {emperorBlocked}
         {:else}
           Six seats in two teams of three: seats 1–3 and 4–6, each with its emperor in the middle.
         {/if}
@@ -439,7 +451,7 @@
           <input
             id="tsp-star"
             type="checkbox"
-            disabled={disabled || lifeLocked}
+            disabled={disabled || lifeLocked || starBlocked !== null}
             checked={settings.star === true}
             onchange={(e) => apply({ star: e.currentTarget.checked })}
           />
@@ -448,6 +460,8 @@
       <p class="tsp-hint">
         {#if lifeLocked}
           Fixed once the game has started.
+        {:else if starBlocked}
+          {starBlocked}
         {:else}
           Five seats. Each player's enemies are the two players not beside them, and a player wins
           once both are out.

@@ -4,13 +4,16 @@ import type { GameMeta, SeatInfo } from "./api";
 import type { PlayerView } from "./protocol";
 import {
   canArrangeTeams,
+  goesOutWith,
   influenceMark,
   inRangeNames,
+  playerNames,
   starEnemyNames,
   starMark,
   swapOptions,
   teamOfSeat,
 } from "./teams";
+import { teamView } from "./test/teamView";
 
 const seat = (n: number, name: string, extra: Partial<SeatInfo> = {}): SeatInfo =>
   ({ player_id: `p${n}`, name, seat: n, ...extra }) as SeatInfo;
@@ -53,6 +56,45 @@ describe("teams (#8521, ADR 0248)", () => {
       "Seat 2 · Team 1 · Bob",
       "Seat 3 · Team 2 · Carol",
     ]);
+  });
+});
+
+// #9352: who a concession puts out besides the player it is for.
+describe("goesOutWith (#9352)", () => {
+  const names = (view: { seats: PlayerView[] }, i: number) =>
+    playerNames(goesOutWith(view.seats, view.seats[i]));
+
+  it("is the teammate at a Two-Headed Giant table (CR 810.8b)", () => {
+    const v = teamView("2hg");
+    expect([0, 1, 2, 3].map((i) => names(v, i))).toEqual(["Ben", "Ann", "Dee", "Cy"]);
+    v.seats[1].display_name = "Benny";
+    expect(names(v, 0)).toBe("Benny");
+  });
+  it("is an emperor's generals still in the game, and nobody for a general (CR 809.5b)", () => {
+    const seats = [0, 1, 2, 3, 4, 5].map(
+      (i) =>
+        ({
+          id: `p${i}`,
+          name: `P${i}`,
+          seat: i,
+          team: i < 3 ? 1 : 2,
+          ...(i % 3 === 1 ? { emperor: true, range_of_influence: 2 } : { range_of_influence: 1 }),
+        }) as PlayerView,
+    );
+    expect([0, 1, 2, 3, 4, 5].map((i) => names({ seats }, i))).toEqual([
+      "",
+      "P0 and P2",
+      "",
+      "",
+      "P3 and P5",
+      "",
+    ]);
+    seats[0].eliminated = true;
+    expect(names({ seats }, 1)).toBe("P2");
+  });
+  it("is nobody at a table without teams", () => {
+    const v = teamView("ffa");
+    expect(v.seats.flatMap((s) => goesOutWith(v.seats, s))).toEqual([]);
   });
 });
 

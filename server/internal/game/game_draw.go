@@ -98,7 +98,7 @@ func (g *Game) rangedDrawLocked(ctrl, source uuid.UUID) bool {
 // each player in `ctrls` and every player within the range of influence
 // of any of them. They leave the game (LeftInADraw), and the remaining
 // players continue. An emperor's draw is their team's (CR 809.5c), which
-// teamLeavesWithLocked carries out with the same cause. When the draw
+// teamLeavesWithLocked carries out as a draw too. When the draw
 // covers everyone still in the game, the game ends in a draw as at any
 // other table. Reports whether the game ended.
 //

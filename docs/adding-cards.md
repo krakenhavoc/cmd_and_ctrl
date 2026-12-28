@@ -5105,7 +5105,9 @@ doubler as `TokensDoubled(label)` (or `AnyPlayersTokensDoubled` for
 Primal Vigor's symmetrical one); write anything else with
 `ev.MultiplyTokens(n)`, `ev.ReplaceTokenKindsWhere(pred, templates…)`
 and `ev.TokenTemplatesMatch(pred)` — never by reading `ev.TokenGroups`
-directly.
+directly. "Those tokens plus an additional <token>" is `ev.AddTokens(token, n)`
+and "plus that many <token>s" is `ev.AddThatManyTokens(token)`: the added
+tokens are tapped, attacking, blocking and carry counters as the others do.
 
 Once that window settles, every token it makes goes through
 `enterBattlefieldThroughPipelineLocked` — **the same entry primitive a
@@ -5134,7 +5136,7 @@ ordering prompt — and so can a single token's entry, so
 `CreateTokensForEffect`'s returned IDs are EMPTY when it paused. If
 your card's sentence continues past the tokens ("create a Treasure,
 then sacrifice it"), hand that over as
-`CreateTokensThenForEffect(spec, then)` rather than reading the slice
+`CreateTokensKeyedForEffect(spec, tail)` rather than reading the slice
 on the next line.
 
 **A keyword action with a count is a replaceable event** (#976,
@@ -13516,6 +13518,15 @@ CreateTokenCopy{Controller: item.Controller, Copy: cardID, N: 1,
 included. For any other sentence register a `CardTail` and read `o.IDs`.
 "It gains haste" is `Gain`, not an exception and not a `TokenEntryOptions`
 keyword: a copy of that token has no haste (CR 707.2, #9431).
+
+Counters on the new tokens are `CountersOnTheTokens(key, count)`, a tail that
+counts once they have entered. Text about the board the tokens are on ("then
+creatures you control get +1/+1", "for each creature you control") is a step of
+its own: `ResolveSteps(CreateToken{...}, Instruction(...))` for a spell, `Do` for
+an ability. `TestNoCatalogBodyReadsItsNewTokensBack` fails a body that keeps
+`CreateTokensForEffect`'s IDs, looks for them in the event log, or reads the
+battlefield on a line after the creation; a body that is right as it is goes in
+its list with the reason.
 
 An exception that provides a colour ("except it's a 4/4 black Zombie")
 must set it with `t.SetCopyExceptionColors("B")`, never `t.Colors = ...`

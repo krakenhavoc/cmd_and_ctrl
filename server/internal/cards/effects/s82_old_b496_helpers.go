@@ -50,16 +50,9 @@ func Old496LarvaAttackPump(g *game.Game, item *game.StackItem) error {
 // (Rakdos Guildmage's token and delayed exile).
 func Old496ZektarElemental(g *game.Game, item *game.StackItem) error {
 	ctx := NewContext(g, item)
-	made, err := g.CreateTokensForEffect(ctx.Controller(), ctx.TextToken(TokenCard("7/1 red Elemental with trample and haste")), 1, game.TokenEntryOptions{})
-	if err != nil || len(made) == 0 {
-		return err
-	}
-	return ScheduleDelayedTrigger{
-		At:         game.StepEnd,
-		Controller: ctx.Controller(),
-		Label:      "Zektar Shrine Expedition — exile the Elemental token",
-		Cards:      made,
-		Body:       ExileListedCardsBody,
+	return CreateToken{
+		Template: TokenCard("7/1 red Elemental with trample and haste"), N: 1,
+		Then: WithTheTokens{Card: "Zektar Shrine Expedition", Exile: true}.Then(ctx, uuid.Nil),
 	}.Apply(ctx)
 }
 

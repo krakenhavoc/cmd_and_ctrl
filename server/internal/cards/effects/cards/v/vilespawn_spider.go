@@ -36,7 +36,7 @@ func init() {
 			Cost:         effects.Plus(effects.ManaCost("{2}{G}{U}"), effects.TapCost(), effects.SacrificeThis()),
 			SorcerySpeed: true,
 			Effect: func(g *game.Game, item *game.StackItem) error {
-				n, _ := effects.Cmdr2S30CreatureCardsIn(g, item.Controller)
+				n := effects.CreatureCardsInGraveyard(g, item.Controller)
 				if n <= 0 {
 					return nil
 				}

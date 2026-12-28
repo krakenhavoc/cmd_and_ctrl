@@ -211,7 +211,7 @@ func (g *Game) replaceLossLocked(p *Player, cause LossCause) bool {
 	// (CR 119.5), through the life window like every other.
 	total := row.Life
 	if row.StartingLife {
-		total = g.Settings.StartingLife
+		total = g.Settings.EffectiveStartingLife()
 		if p.StartingLife > 0 {
 			// S8-14: the player's own starting life total.
 			total = p.StartingLife

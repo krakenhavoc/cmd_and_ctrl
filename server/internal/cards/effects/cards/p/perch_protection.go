@@ -33,11 +33,8 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Gift:         effects.GiftAnExtraTurn(),
 		Purpose:      game.Purpose{Tokens: 4, CreatureTokens: 4, Answers: game.AnswerSurvive | game.AnswerProtect, SurvivePhasesOut: true}, // #8453: its survive is the phasing
-		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
+		OnResolve: effects.ResolveSteps(effects.CreateToken{Template: effects.TokenCard("2/2 blue Bird with flying"), N: 4}, effects.Instruction(func(ctx *effects.Context) error {
 			me := ctx.Controller()
-			if err := (effects.CreateToken{Template: effects.TokenCard("2/2 blue Bird with flying"), N: 4}).Apply(ctx); err != nil {
-				return err
-			}
 			if ctx.GiftPromised() {
 				var mine []uuid.UUID
 				for _, c := range ctx.Game.BattlefieldCardsForEffect() {
@@ -64,7 +61,7 @@ func init() {
 					return err
 				}
 			}
-			return effects.ExileTarget{Target: item.SourceCardID}.Apply(ctx)
-		},
+			return effects.ExileTarget{Target: ctx.Source()}.Apply(ctx)
+		})),
 	})
 }

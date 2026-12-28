@@ -1,6 +1,8 @@
 package cardsr
 
 import (
+	"github.com/google/uuid"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
@@ -46,15 +48,8 @@ func init() {
 
 func rakdosGuildmageGoblin(g *game.Game, item *game.StackItem) error {
 	ctx := effects.NewContext(g, item)
-	made, err := g.CreateTokensForEffect(ctx.Controller(), ctx.TextToken(effects.TokenCard("2/1 red Goblin with haste")), 1, game.TokenEntryOptions{})
-	if err != nil || len(made) == 0 {
-		return err
-	}
-	return effects.ScheduleDelayedTrigger{
-		At:         game.StepEnd,
-		Controller: ctx.Controller(),
-		Label:      "Rakdos Guildmage — exile the Goblin token",
-		Cards:      made,
-		Body:       effects.ExileListedCardsBody,
+	return effects.CreateToken{
+		Template: effects.TokenCard("2/1 red Goblin with haste"), N: 1,
+		Then: effects.WithTheTokens{Card: "Rakdos Guildmage", Exile: true}.Then(ctx, uuid.Nil),
 	}.Apply(ctx)
 }

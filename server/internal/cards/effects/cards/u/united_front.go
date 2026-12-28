@@ -1,8 +1,6 @@
 package cardsu
 
 import (
-	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -23,13 +21,13 @@ func init() {
 		OracleID:     "c23f260b-b7d3-4c25-a08a-dabdb99e1791",
 		Name:         "United Front",
 		Completeness: effects.CompletenessFull,
-		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
-			if x := ctx.X(); x > 0 {
-				if err := (effects.CreateToken{Template: effects.TokenCard("1/1 white Ally"), N: x}).Apply(ctx); err != nil {
-					return err
-				}
-			}
-			return effects.B11PutCounterOnEachCreatureYouControl(ctx.Game, item)
-		},
+		OnResolve: effects.ResolveSteps(
+			effects.Instruction(func(ctx *effects.Context) error {
+				return effects.CreateToken{Template: effects.TokenCard("1/1 white Ally"), N: ctx.X()}.Apply(ctx)
+			}),
+			effects.Instruction(func(ctx *effects.Context) error {
+				return effects.B11PutCounterOnEachCreatureYouControl(ctx.Game, ctx.Item)
+			}),
+		),
 	})
 }

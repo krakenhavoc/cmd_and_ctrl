@@ -48,7 +48,8 @@ func init() {
 		Name:         "Kuja, Genome Sorcerer",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.AtYourEndStep("Kuja — create a tapped Wizard token, then transform if you control four or more Wizards", kujaEndStep),
+			effects.AtYourEndStep("Kuja — create a tapped Wizard token, then transform if you control four or more Wizards",
+				effects.Do(effects.CreateTokenAdvanced{Spec: effects.Token(effects.NoncreatureCastWizardToken()).EntersTapped(), N: 1}, effects.Instruction(kujaTransforms))),
 		},
 	})
 	effects.Register(effects.Spec{
@@ -78,21 +79,19 @@ func init() {
 	})
 }
 
-// kujaEndStep is the front face's end-step ability.
-func kujaEndStep(g *game.Game, item *game.StackItem) error {
-	if _, err := g.CreateTokensForEffect(item.Controller, effects.NewContext(g, item).TextToken(effects.NoncreatureCastWizardToken()), 1, game.TokenEntryOptions{Tapped: true}); err != nil {
-		return err
-	}
+// kujaTransforms is the front face's "Then if you control four or more
+// Wizards, transform Kuja", the new token counted.
+func kujaTransforms(ctx *effects.Context) error {
 	wizards := 0
 	// "Wizards" is a word of the source's text (CR 612.2, #3984).
-	wizard := g.TextReaderForEffect(item).TextSubtype("Wizard")
-	for _, c := range g.BattlefieldCardsForEffect() {
-		if c.Controller == item.Controller && c.IsCreature() && c.HasSubtype(wizard) {
+	wizard := ctx.TextSubtype("Wizard")
+	for _, c := range ctx.Game.BattlefieldCardsForEffect() {
+		if c.Controller == ctx.Controller() && c.IsCreature() && c.HasSubtype(wizard) {
 			wizards++
 		}
 	}
 	if wizards < 4 {
 		return nil
 	}
-	return effects.TransformThis{}.Apply(effects.NewContext(g, item))
+	return effects.TransformThis{}.Apply(ctx)
 }

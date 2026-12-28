@@ -321,3 +321,50 @@ func TestMornsongAriaStopsLifeGain(t *testing.T) {
 		t.Fatal("Mornsong Aria's controller can gain life")
 	}
 }
+
+// A draw Notion Thief takes is its controller's draw, so a limit on that
+// player covers it (Narset's ruling: "Subsequent card draws during that
+// turn are ignored"). The first player's draw is still skipped.
+func TestDrawLimitCoversADrawNotionThiefTakes(t *testing.T) {
+	for _, limit := range []string{dlNarset, dlSpirit, dlLeovold} {
+		g := effectstest.NewCatalogGame(t)
+		thief, limiter, drawer := g.Seats[0], g.Seats[1], g.Seats[2]
+		effectstest.BfCardWithOracle(g, thief, "Notion Thief", "Creature — Human Rogue", effectstest.B10NotionThiefOracle)
+		if limit == dlNarset {
+			dlNarsetOn(g, limiter.ID)
+		} else {
+			dlPut(g, limiter.ID, "Draw limit", limit, "Creature")
+		}
+		// Seat 0 has drawn for its draw step this turn.
+		mine, theirs := thief.Hand.Size(), drawer.Hand.Size()
+		effectstest.DrawN(g, drawer, 3)
+		if got := thief.Hand.Size() - mine; got != 0 {
+			t.Errorf("%s: Notion Thief's controller, who can't draw again this turn, drew %d", limit, got)
+		}
+		if got := drawer.Hand.Size() - theirs; got != 0 {
+			t.Errorf("%s: the player whose draws were taken drew %d", limit, got)
+		}
+
+		// With no draw yet this turn, the first taken draw is allowed and
+		// the rest are not.
+		g.WithWriteLock(func() { delete(g.DrawnThisTurn, thief.ID) })
+		effectstest.DrawN(g, drawer, 3)
+		if got := thief.Hand.Size() - mine; got != 1 {
+			t.Errorf("%s: Notion Thief's controller drew %d of three taken draws, want 1", limit, got)
+		}
+	}
+}
+
+// "Replacement effects can't be used to replace draws that Narset
+// disallows": the taken draw is not one its new drawer can dredge.
+func TestDrawLimitStopsDredgeOnADrawNotionThiefTakes(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	thief, limiter, drawer := g.Seats[0], g.Seats[1], g.Seats[2]
+	effectstest.BfCardWithOracle(g, thief, "Notion Thief", "Creature — Human Rogue", effectstest.B10NotionThiefOracle)
+	dlNarsetOn(g, limiter.ID)
+	effectstest.GyCardWithOracle(thief, "Stinkweed Imp", "Creature — Imp", effectstest.StinkweedImpOracle)
+	effectstest.DrawN(g, drawer, 1)
+	if len(g.PendingChoices) != 0 {
+		t.Fatalf("a draw Narset disallows was offered to dredge: %+v", g.PendingChoices[0])
+	}
+}

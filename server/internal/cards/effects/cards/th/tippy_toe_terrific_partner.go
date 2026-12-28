@@ -36,7 +36,7 @@ func init() {
 					ev.TokenController == src.Controller
 			},
 			Replace: func(ev *game.ReplacementEvent, _ *game.Game, _ *game.Card) error {
-				ev.TokenGroups = append(ev.TokenGroups, game.TokenGroup{Template: effects.RuleDefinedToken(effects.FoodToken()), Count: 1})
+				ev.AddTokens(effects.RuleDefinedToken(effects.FoodToken()), 1)
 				return nil
 			},
 			Controller: func(_ *game.ReplacementEvent, _ *game.Game, src *game.Card) uuid.UUID {

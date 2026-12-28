@@ -1,6 +1,8 @@
 package effects
 
 import (
+	"github.com/google/uuid"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
@@ -53,17 +55,11 @@ var s82OldB554FlamekinIfPaid = PayUnlessBranches("pay-unless/old-b554-flamekin-e
 				break
 			}
 		}
-		ids, err := ctx.Game.CreateTokensForEffect(ctx.Controller(), ctx.TextToken(TokenCard("3/1 red Elemental Shaman")), 1, game.TokenEntryOptions{})
-		if err != nil || !won {
-			return err
+		shaman := CreateToken{Template: TokenCard("3/1 red Elemental Shaman"), N: 1}
+		if won {
+			shaman.Then = WithTheTokens{Card: "Rebellion of the Flamekin", Gain: []string{"haste"}, UntilEOT: true}.Then(ctx, uuid.Nil)
 		}
-		for _, id := range ids {
-			if err := (GrantKeywordUntilEOT{Target: id, Keywords: []string{"haste"},
-				Label: "Rebellion of the Flamekin — the token gains haste until end of turn"}).Apply(ctx); err != nil {
-				return err
-			}
-		}
-		return nil
+		return shaman.Apply(ctx)
 	}, nil)
 
 // S82OldB554MayPayForAFlamekinShaman is the effect of Rebellion of the

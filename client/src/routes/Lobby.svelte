@@ -38,7 +38,13 @@
   import { inviteURL, reclaimURL, spectatorInviteURL, navigate, route } from "../lib/router";
   import { emperorOffered, starOffered, twoHeadedGiantOffered } from "../lib/env";
   import { L } from "../lib/labels";
-  import { canArrangeTeams, roleOfTableSeat, swapOptions, teamOfTableSeat } from "../lib/teams";
+  import {
+    canArrangeTeams,
+    roleOfTableSeat,
+    swapOptions,
+    teamOfTableSeat,
+    formatSeatsTeams,
+  } from "../lib/teams";
   import NewTableRow from "../lib/components/NewTableRow.svelte";
   import ScheduledSection from "../lib/components/ScheduledSection.svelte";
   import { clockText, SCHEDULE_NEW_HASH } from "../lib/scheduled";
@@ -363,17 +369,18 @@
   // `casual` table setting the Settings panel changes.
   let wantCasual = $state(false);
   // #8521 (ADR 0248): a Two-Headed Giant table, drawn only where the
-  // server offers it. Any format may play it (ADR 0248 §1).
+  // server offers it, in a format that seats four or more (#9355).
   let wantTwoHeadedGiant = $state(false);
   // #8523 (ADR 0250): an Emperor table, where the server offers it.
   let wantEmperor = $state(false);
   // #8524 (ADR 0252): a Star table, five seats, where the server offers
-  // it. One variant at a time (CR 800.2).
+  // it. One variant at a time (CR 800.2), and none in a two-seat format.
   let wantStar = $state(false);
   // ADR 0222 §1: the new table's format. Commander unless the creator
   // picks another; the last setup is offered only for the format it
   // was captured at, so the two can never disagree.
   let newFormat = $state<FormatID>("commander");
+  const teamFormat = $derived(formatSeatsTeams(newFormat));
   // ADR 0222 §3: the new table's match length, where its format plays
   // matches. One game unless the host asks for three.
   let newBestOf = $state<1 | 3>(1);
@@ -856,9 +863,9 @@
         planechase: wantPlanechase && newFormat === "commander",
         vanguard: wantVanguard && newFormat === "commander",
         ranks: wantRanks && newFormat === "commander",
-        twoHeadedGiant: $twoHeadedGiantOffered && wantTwoHeadedGiant,
-        emperor: $emperorOffered && wantEmperor && !wantTwoHeadedGiant && !wantStar,
-        star: $starOffered && wantStar && !wantTwoHeadedGiant && !wantEmperor,
+        twoHeadedGiant: $twoHeadedGiantOffered && teamFormat && wantTwoHeadedGiant,
+        emperor: $emperorOffered && teamFormat && wantEmperor,
+        star: $starOffered && teamFormat && wantStar,
         casual: wantCasual,
       });
       lostCreate = null;
@@ -1946,16 +1953,20 @@
             </span>
           </label>
         {/if}
-        {#if $twoHeadedGiantOffered}
+        {#if $twoHeadedGiantOffered && teamFormat}
           <label class="use-setup">
-            <input type="checkbox" bind:checked={wantTwoHeadedGiant} />
+            <input
+              type="checkbox"
+              bind:checked={wantTwoHeadedGiant}
+              disabled={wantEmperor || wantStar}
+            />
             <span>
               {L.twoHeadedGiantSetting}
               <span class="setup-sum">two teams of two, each with a shared life total</span>
             </span>
           </label>
         {/if}
-        {#if $emperorOffered}
+        {#if $emperorOffered && teamFormat}
           <label class="use-setup">
             <input
               type="checkbox"
@@ -1969,7 +1980,7 @@
             </span>
           </label>
         {/if}
-        {#if $starOffered}
+        {#if $starOffered && teamFormat}
           <label class="use-setup">
             <input
               type="checkbox"

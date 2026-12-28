@@ -30,24 +30,23 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Chief Magistrate of Mercadia — you become the monarch", effects.Do(effects.BecomeTheMonarch{})),
 			effects.AtYourUpkeep("Chief Magistrate of Mercadia — create a 2/1 Goblin with haste; if you're the monarch, copy each creature token you control",
-				chiefMagistrateUpkeep),
+				effects.Do(effects.CreateToken{Template: effects.TokenCard("2/1 red Goblin with haste"), N: 1}, effects.Instruction(chiefMagistrateCopies))),
 		},
 	})
 }
 
-func chiefMagistrateUpkeep(g *game.Game, item *game.StackItem) error {
-	ctx := effects.NewContext(g, item)
-	if err := (effects.CreateToken{Controller: item.Controller, Template: effects.TokenCard("2/1 red Goblin with haste"), N: 1}).Apply(ctx); err != nil {
-		return err
-	}
-	if g.Monarch != item.Controller {
+// chiefMagistrateCopies is "Then if you're the monarch, for each creature token
+// you control, …", the Goblin included, so a step of its own.
+func chiefMagistrateCopies(ctx *effects.Context) error {
+	g, you := ctx.Game, ctx.Controller()
+	if g.Monarch != you {
 		return nil
 	}
 	var tokens []uuid.UUID
 	for _, c := range g.BattlefieldCardsForEffect() {
-		if c.Controller == item.Controller && effects.IsToken(c) && c.IsCreature() {
+		if c.Controller == you && effects.IsToken(c) && c.IsCreature() {
 			tokens = append(tokens, c.InstanceID)
 		}
 	}
-	return effects.CreateTokenCopiesTogether{Controller: item.Controller, Copies: tokens}.Apply(ctx)
+	return effects.CreateTokenCopiesTogether{Controller: you, Copies: tokens}.Apply(ctx)
 }

@@ -41,15 +41,11 @@ func init() {
 		}},
 		Triggered: []game.TriggeredAbility{
 			effects.TriggerWithPurpose(effects.Targeting(effects.WheneverThisAttacks("Rolling Hamsphere — create three 1/1 Hamsters, then it deals X damage to any target, where X is the number of Hamsters you control",
-				func(g *game.Game, item *game.StackItem) error {
-					ctx := effects.NewContext(g, item)
-					if err := (effects.CreateToken{Template: effects.TokenCard("1/1 red Hamster"), N: 3}).Apply(ctx); err != nil {
-						return err
-					}
+				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 red Hamster"), N: 3}, effects.Instruction(func(ctx *effects.Context) error {
 					return effects.SourceDealsComputedDamageToEachLegalTarget(func(c *effects.Context) int {
 						return effects.Cmdr2B21HamstersYouControl(c.Game, c.Controller())
-					})(g, item)
-				}), effects.TargetAny()),
+					})(ctx.Game, ctx.Item)
+				}))), effects.TargetAny()),
 				// #8240: the attack's three Hamsters, so a crew is priced by
 				// them. The X damage declares nothing.
 				game.Purpose{Fires: game.FiresSelfAttacks, Tokens: 3, CreatureTokens: 3, CreatureTokenPower: 1, CreatureTokenToughness: 1}),

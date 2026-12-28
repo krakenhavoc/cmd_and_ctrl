@@ -26,7 +26,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.TriggerWithPurpose(effects.WhenThisEnters("Moldgraf Millipede — mill three cards, then put a +1/+1 counter on it for each creature card in your graveyard",
 				effects.Do(effects.MillCards{N: 3}, effects.Instruction(func(ctx *effects.Context) error {
-					n, _ := effects.Cmdr2S30CreatureCardsIn(ctx.Game, ctx.Controller())
+					n := effects.CreatureCardsInGraveyard(ctx.Game, ctx.Controller())
 					if n == 0 {
 						return nil
 					}

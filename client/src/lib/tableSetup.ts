@@ -18,6 +18,7 @@ import { signedInUserID } from "./myGames";
 import type { TableSettingsView } from "./protocol";
 import type { Session } from "./session";
 import type { Tablemate } from "./tablemates";
+import { TWO_HEADED_GIANT_LIFE } from "./teams";
 
 /** One bot seat in a setup, mirroring tablesetups.Bot. */
 export interface SetupBot {
@@ -33,6 +34,11 @@ export interface SetupBot {
  * `format` is a Commander setup (ADR 0222 §1).
  */
 export type SetupSettings = Partial<TableSettingsView> & {
+  /**
+   * The host set starting_life at a Two-Headed Giant table, whose teams
+   * otherwise start at 30 (#9355).
+   */
+  starting_life_chosen?: boolean;
   /**
    * An Emperor table's layout (CR 809.6, ADR 0250 §12). The server saves
    * it in every setup but the lobby offers only two teams of three, so a
@@ -119,11 +125,19 @@ export const SETUP_LINES: Record<keyof Required<SetupSettings>, SettingLine> = {
   vanguard: option((s) => (s.vanguard ? L.vanguardSetting : "")),
   ranks: option((s) => (s.ranks ? L.ranksSetting : "")),
   casual: option((s) => (s.casual ? L.casualSetting : "")),
-  starting_life: rule((s) =>
-    s.starting_life !== undefined && s.starting_life !== formatOf(s.format).startingLife
-      ? `starting life ${s.starting_life}`
-      : "",
-  ),
+  starting_life: rule((s) => {
+    const life = s.starting_life;
+    const format = formatOf(s.format).startingLife;
+    if (life === undefined) return "";
+    if (s.two_headed_giant) {
+      // The format's own number was not chosen unless the setup says so.
+      if (life === TWO_HEADED_GIANT_LIFE) return "";
+      if (life === format && !s.starting_life_chosen) return "";
+    } else if (life === format) return "";
+    return `starting life ${life}`;
+  }),
+  // Said with starting_life.
+  starting_life_chosen: "quiet",
   commander_damage: rule((s) =>
     formatOf(s.format).hasCommander &&
     s.commander_damage !== undefined &&

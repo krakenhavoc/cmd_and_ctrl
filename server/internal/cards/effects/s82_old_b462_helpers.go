@@ -138,27 +138,18 @@ func CantGetPoisonCountersReplacement(label string) game.ReplacementEffect {
 }
 
 // CreaturesYouControlCantHaveMinusOneCounters is "Creatures you control can't
-// have -1/-1 counters put on them" (Darksteel Angel, Melira, Sylvok Outcast):
-// a pure cancel of every -1/-1 placement onto a creature the source's
-// controller controls.
-func CreaturesYouControlCantHaveMinusOneCounters(label string) game.ReplacementEffect {
-	return game.ReplacementEffect{
-		Watches: []game.EventKind{game.EventCounterPlaced},
-		AppliesTo: func(ev *game.ReplacementEvent, g *game.Game, src *game.Card) bool {
-			if ev.Kind != game.RepEventCounter || ev.CounterName != game.CounterMinusOne || ev.CounterDelta <= 0 {
-				return false
-			}
-			target, ok := g.LookupCardForEffect(ev.CounterTarget)
-			return ok && target.IsCreature() && target.Controller == src.Controller
+// have -1/-1 counters put on them" (Darksteel Angel, Melira, Sylvok Outcast).
+// A prohibition, not a replacement (CR 101.2): a layer 6 static sets
+// Characteristic.CantHaveMinusOneCounters, as Blightbeetle does for +1/+1
+// counters, so no placement or entry gives them one, a cost that puts one on
+// them can't be paid (Devoted Druid), and one can't be moved onto them.
+func CreaturesYouControlCantHaveMinusOneCounters() game.StaticAbility {
+	return game.StaticAbility{
+		Layer:     game.Layer6Ability,
+		Label:     "Creatures you control can't have -1/-1 counters put on them.",
+		AppliesTo: B16CreaturesYouControl,
+		Apply: func(c *game.Characteristic, _ *game.Card, _ *game.Game, _ *game.Card) {
+			c.CantHaveMinusOneCounters = true
 		},
-		Replace: func(ev *game.ReplacementEvent, _ *game.Game, _ *game.Card) error {
-			ev.Cancel()
-			return nil
-		},
-		Controller: func(_ *game.ReplacementEvent, _ *game.Game, src *game.Card) uuid.UUID {
-			return src.Controller
-		},
-		PureCancel: true,
-		Label:      label,
 	}
 }

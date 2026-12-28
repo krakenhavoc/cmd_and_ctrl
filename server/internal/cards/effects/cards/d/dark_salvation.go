@@ -30,19 +30,23 @@ func init() {
 			effects.TargetPlayer("target player"),
 			effects.TargetCreature("up to one target creature").WithCount(0, 1),
 		),
-		OnResolve: effects.ResolveSteps(effects.Instruction(darkSalvationResolve)),
+		OnResolve: effects.ResolveSteps(effects.Instruction(darkSalvationZombies), effects.Instruction(darkSalvationShrinks)),
 	})
 }
 
-func darkSalvationResolve(ctx *effects.Context) error {
+func darkSalvationZombies(ctx *effects.Context) error {
 	player, ok := effects.FirstLegalPlayerTarget(ctx)
 	if !ok {
 		return nil
 	}
-	if x := ctx.X(); x > 0 {
-		if err := (effects.CreateToken{Controller: player, Template: effects.BlackZombieToken(), N: x}).Apply(ctx); err != nil {
-			return err
-		}
+	return effects.CreateToken{Controller: player, Template: effects.BlackZombieToken(), N: ctx.X()}.Apply(ctx)
+}
+
+// darkSalvationShrinks counts the Zombies once the new ones are there.
+func darkSalvationShrinks(ctx *effects.Context) error {
+	player, ok := effects.FirstLegalPlayerTarget(ctx)
+	if !ok {
+		return nil
 	}
 	n := len(effects.S82RprB31ZombiesYouControl(ctx, player))
 	if n == 0 {

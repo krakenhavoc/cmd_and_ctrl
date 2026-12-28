@@ -30,17 +30,13 @@ func init() {
 			Label:   "{3}{B}{G}, Exile a creature card from your graveyard: Create a 1/2 green Spider creature token with reach, then each opponent loses 1 life for each Spider you control.",
 			Purpose: game.Purpose{Answers: game.AnswerValue},
 			Cost:    effects.Plus(effects.ManaCost("{3}{B}{G}"), effects.ExileFromGraveyard(1, "a creature card", effects.MatchCreature)),
-			Effect: func(g *game.Game, item *game.StackItem) error {
-				ctx := effects.NewContext(g, item)
-				if err := (effects.CreateToken{Template: effects.TokenCard("1/2 green Spider with reach"), N: 1}).Apply(ctx); err != nil {
-					return err
-				}
-				n := effects.CountControlled(g, item.Controller, func(c game.Card) bool { return c.HasSubtypeWord("Spider") })
+			Effect: effects.Do(effects.CreateToken{Template: effects.TokenCard("1/2 green Spider with reach"), N: 1}, effects.Instruction(func(ctx *effects.Context) error {
+				n := effects.CountControlled(ctx.Game, ctx.Controller(), func(c game.Card) bool { return c.HasSubtypeWord("Spider") })
 				if n <= 0 {
 					return nil
 				}
-				return effects.EachOpponentLosesLifeNow(g, item, n)
-			},
+				return effects.EachOpponentLosesLifeNow(ctx.Game, ctx.Item, n)
+			})),
 		}},
 	})
 }

@@ -101,12 +101,14 @@ func completeSettingsPatch(ts game.TableSettings) game.SettingsPatch {
 	bestOf := ts.EffectiveBestOf()
 	teamSize, teams := ts.EffectiveEmperorTeamSize(), ts.EffectiveEmperorTeams()
 	return game.SettingsPatch{
-		UndoLimit:       &ts.UndoLimit,
-		UndoScope:       &ts.UndoScope,
-		StartingLife:    &ts.StartingLife,
-		CommanderDamage: &ts.CommanderDamage,
-		BotPace:         &ts.BotPace,
-		AllowSpawn:      &ts.AllowSpawn,
+		UndoLimit:    &ts.UndoLimit,
+		UndoScope:    &ts.UndoScope,
+		StartingLife: &ts.StartingLife,
+		// #9355: whether a Two-Headed Giant table's number is the host's.
+		StartingLifeChosen: &ts.StartingLifeChosen,
+		CommanderDamage:    &ts.CommanderDamage,
+		BotPace:            &ts.BotPace,
+		AllowSpawn:         &ts.AllowSpawn,
 
 		FreeMulligans: &free,
 		AwayAfter:     &away,
@@ -392,6 +394,14 @@ func applySetupSettings(c Config, actor, id uuid.UUID, settings json.RawMessage,
 	}
 	if newTable {
 		dropOptionsOff(&patch)
+		if on, serr := c.Lobby.Settings(id); serr == nil {
+			dropOtherTeamOptions(&patch, on)
+		}
+	}
+	if patch.StartingLifeChosen == nil {
+		// #9355: a setup saved before this was recorded holds the format's
+		// own number for a Two-Headed Giant table whose teams started at 30.
+		patch.StartingLifeChosen = new(false)
 	}
 	if verr := patch.Validate(); verr != nil {
 		return false, &setupSkip{Name: "table settings", Reason: verr.Error()}
@@ -427,6 +437,9 @@ func dropOptionsOff(p *game.SettingsPatch) {
 	if p.Archenemy != nil && *p.Archenemy == 0 {
 		p.Archenemy = nil
 	}
+	if p.StartingLifeChosen != nil && !*p.StartingLifeChosen {
+		p.StartingLifeChosen = nil
+	}
 	if p.BestOf != nil && *p.BestOf <= 1 {
 		p.BestOf = nil
 	}
@@ -438,6 +451,16 @@ func dropOptionsOff(p *game.SettingsPatch) {
 	if p.EmperorTeams != nil && *p.EmperorTeams == game.EmperorTeamCount {
 		p.EmperorTeams = nil
 	}
+}
+
+// dropOtherTeamOptions leaves out of a setup's patch a team option other
+// than the one ticked in the create form: only one may be on (#9355), and
+// the setup's other settings still apply.
+func dropOtherTeamOptions(p *game.SettingsPatch, on game.TableSettings) {
+	if !on.TwoHeadedGiant && !on.Emperor && !on.Star {
+		return
+	}
+	p.TwoHeadedGiant, p.Emperor, p.Star = nil, nil, nil
 }
 
 // seatSetupBot adds one bot from a setup, through the same checks POST
