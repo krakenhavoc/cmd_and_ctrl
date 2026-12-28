@@ -37,6 +37,14 @@ import (
 //     search for a basic land?"), whose decline no longer shuffles
 //     (#4134).
 //
+// Config.ExileTopReadsKnownTop (#9816) prices Mystic Forge's "{T}, Pay 1
+// life: Exile the top card of your library." the same way. It was a flat
+// +0.73 whatever the card, so in look19's m3c seed 1190002 the bot paid 1
+// life at 13 to exile Eternal Witness, the draw Forge showed it. An
+// activation of the bot's own whose row exiles the top card of its
+// library, with no "play", "cast" or "hand" in its text, replaces the top
+// with a random card, as a shuffle does.
+//
 // Only the seat's own view is read: the top card is shown to it, and a
 // random card is priced from the cards seen out of its library.
 
@@ -62,6 +70,30 @@ func (st *state) ownKnownTop() *protocol.CardView {
 		return nil
 	}
 	return c
+}
+
+// exilesOwnTop reports whether m is an activation of the bot's own that
+// exiles the top card of its library and gives no way to play it.
+func (st *state) exilesOwnTop(m legal.Move) bool {
+	if m.Kind != legal.KindActivate {
+		return false
+	}
+	ap := decode[activateParams](m.Params)
+	src := st.bf[ap.SourceCardID]
+	row := rowAt(src, ap.AbilityIndex)
+	if src == nil || row == nil || src.Controller != st.me {
+		return false
+	}
+	label := strings.ToLower(row.Label)
+	if !strings.Contains(label, "exile the top card of your library") {
+		return false
+	}
+	for _, w := range []string{"play", "cast", "hand"} {
+		if strings.Contains(label, w) {
+			return false
+		}
+	}
+	return true
 }
 
 // shufflesOwnLibrary reports whether m searches the bot's own library and
@@ -95,32 +127,40 @@ func (st *state) shufflesOwnLibrary(m legal.Move) bool {
 	return false
 }
 
-// shuffledTopCost is what m costs by shuffling away the top card the bot
-// knows: the card's worth as its next draw less a random card's, negative
-// for a top worse than the library's average. ok is false when m does not
-// shuffle the bot's library, the bot does not know its top, or the switch
-// is off.
-func (p *Policy) shuffledTopCost(st *state, m legal.Move) (cost float64, top *protocol.CardView, ok bool) {
-	if !p.cfg.ShuffleReadsKnownTop {
-		return 0, nil, false
+// shuffledTopCost is what m costs by shuffling away or exiling the top
+// card the bot knows: the card's worth as its next draw less a random
+// card's, negative for a top worse than the library's average. verb says
+// which. ok is false when m does neither, the bot does not know its top,
+// or the switch for it is off.
+func (p *Policy) shuffledTopCost(st *state, m legal.Move) (cost float64, top *protocol.CardView, verb string, ok bool) {
+	if !p.cfg.ShuffleReadsKnownTop && !p.cfg.ExileTopReadsKnownTop {
+		return 0, nil, "", false
 	}
 	top = st.ownKnownTop()
-	if top == nil || !st.shufflesOwnLibrary(m) {
-		return 0, nil, false
+	if top == nil {
+		return 0, nil, "", false
+	}
+	switch {
+	case p.cfg.ShuffleReadsKnownTop && st.shufflesOwnLibrary(m):
+		verb = "shuffles away"
+	case p.cfg.ExileTopReadsKnownTop && st.exilesOwnTop(m):
+		verb = "exiles"
+	default:
+		return 0, nil, "", false
 	}
 	fresh := *top
 	fresh.Tapped, fresh.SummoningSick, fresh.Restrictions = false, false, nil
-	return st.topWorth(p.cfg, st.me, &fresh) - p.libraryMean(st, st.me), top, true
+	return st.topWorth(p.cfg, st.me, &fresh) - p.libraryMean(st, st.me), top, verb, true
 }
 
 // chargeShuffledTop takes shuffledTopCost off v.
 func (p *Policy) chargeShuffledTop(st *state, m legal.Move, v float64, reason string) (float64, string) {
-	cost, top, ok := p.shuffledTopCost(st, m)
+	cost, top, verb, ok := p.shuffledTopCost(st, m)
 	if !ok || cost == 0 {
 		return v, reason
 	}
 	if cost > 0 {
-		return v - cost, reason + " (shuffles away " + top.Name + " on top)"
+		return v - cost, reason + " (" + verb + " " + top.Name + " on top)"
 	}
-	return v - cost, reason + " (shuffles away " + top.Name + ", a poor draw, from the top)"
+	return v - cost, reason + " (" + verb + " " + top.Name + ", a poor draw, from the top)"
 }
