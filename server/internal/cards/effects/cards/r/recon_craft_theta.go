@@ -1,6 +1,8 @@
 package cardsr
 
 import (
+	"github.com/google/uuid"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
@@ -15,7 +17,7 @@ import (
 //	 Crew 2"
 //
 // The Alien is created and then given its counter in the same resolution,
-// to the token the creation returned (a 0/0 that is not given the counter
+// to the token once it has entered (a 0/0 that is not given the counter
 // dies as a state-based action). The counter is not put on a token a
 // replacement kept off the battlefield.
 //
@@ -29,19 +31,10 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Recon Craft Theta — create a 0/0 blue Alien creature token and put a +1/+1 counter on it",
 				effects.Do(effects.Instruction(func(ctx *effects.Context) error {
-					ids, err := ctx.Game.CreateTokensForEffect(ctx.Controller(), ctx.TextToken(effects.TokenCard("0/0 blue Alien")), 1, game.TokenEntryOptions{})
-					if err != nil {
-						return err
-					}
-					for _, id := range ids {
-						if !effects.OnBattlefield(ctx.Game, id) {
-							continue
-						}
-						if err := (effects.AddCounter{Target: id, Kind: game.CounterPlusOne, N: 1}).Apply(ctx.AsGroupMember()); err != nil {
-							return err
-						}
-					}
-					return nil
+					return effects.CreateToken{
+						Template: effects.TokenCard("0/0 blue Alien"), N: 1,
+						Then: effects.WithTheTokens{Card: "Recon Craft Theta", Counters: 1}.Then(ctx, uuid.Nil),
+					}.Apply(ctx)
 				}))),
 			effects.WheneverThisAttacks("Recon Craft Theta — proliferate", effects.Do(effects.Proliferate{})),
 		},

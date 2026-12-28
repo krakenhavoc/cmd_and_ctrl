@@ -24,7 +24,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{T}, Tap three untapped white creatures you control: Destroy target creature.",
-			Purpose: game.Purpose{Answers: game.AnswerRemove},
+			Purpose: game.Purpose{Answers: game.AnswerRemove, DestroysTarget: true},
 			Cost:    effects.Plus(effects.TapCost(), effects.S82OldB854TapNOthers(3, "three untapped white creatures you control", effects.Creature(), effects.OfColor("W"))),
 			Targets: effects.TargetCreature("target creature"),
 			Effect: func(g *game.Game, item *game.StackItem) error {

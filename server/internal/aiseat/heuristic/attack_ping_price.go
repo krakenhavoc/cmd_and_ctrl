@@ -23,7 +23,7 @@ func (p *Policy) pingPrice(st *state, def *SeatEval, attackers []*protocol.CardV
 	if !p.cfg.PriceAttackPings || def == nil || def.CantLoseLife || def.NoDamage {
 		return 0, 0
 	}
-	n := attackPings(st, attackers, nil)
+	n := attackPings(st, attackers)
 	if n <= 0 {
 		return 0, 0
 	}

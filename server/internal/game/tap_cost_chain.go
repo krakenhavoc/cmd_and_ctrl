@@ -123,9 +123,6 @@ func (c *TapPermanentsCost) ChainSpecs() []*TargetSpec {
 	return out
 }
 
-// tapCostSize is the number of mana symbols a parsed cost still owes.
-func tapCostSize(p ParsedCost) int { return p.Generic + len(p.Required) }
-
 // tapChainBudget is the most permanents a chained cast may tap: each
 // link's own ceiling, measured against `total` (the cost after the
 // modifiers and before any tap). The split decides whether the actual
@@ -200,12 +197,11 @@ func (g *Game) splitTapPayersLocked(c *TapPermanentsCost, cost ParsedCost, payer
 			}
 			return false
 		})
-		idle := tapCostSize(tapPermanentsAdjusted(cur, l, nil, x))
 		var group []Card
 		var chosen []int
 		for _, i := range cands {
 			try := append(append([]Card(nil), group...), payers[i])
-			if idle-tapCostSize(tapPermanentsAdjusted(cur, l, try, x)) > len(group) {
+			if tapsAllPay(l, cur, try, x) {
 				group = try
 				chosen = append(chosen, i)
 			}
@@ -245,6 +241,15 @@ func (g *Game) tapPermanentsAdjustedLocked(cost ParsedCost, c *TapPermanentsCost
 func (g *Game) tapChainPaysLocked(c *TapPermanentsCost, total ParsedCost, ids []uuid.UUID, x int) bool {
 	_, ok := g.splitTapPayersLocked(c, total, g.tapPermanentsPayersLocked(ids), x)
 	return ok
+}
+
+// tapCostPaysLocked is the same question for any tap cost, chained or
+// not (#9407). Caller must hold g.mu.
+func (g *Game) tapCostPaysLocked(c *TapPermanentsCost, total ParsedCost, ids []uuid.UUID, x int) bool {
+	if c.HasChain() {
+		return g.tapChainPaysLocked(c, total, ids, x)
+	}
+	return tapsAllPay(c, total, g.tapPermanentsPayersLocked(ids), x)
 }
 
 // tapConvokersForCastLocked is who tapped for convoke on this cast, for

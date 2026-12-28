@@ -378,10 +378,11 @@ func YouGainedLifeThisTurn() CostPredicate {
 // YouHaveDelirium passes when four or more card types appear among the
 // cards in the caster's graveyard (delirium is an ability word, not a keyword) — Drag to the Roots' "costs {2} less as long as there
 // are four or more card types among cards in your graveyard". Printed
-// type lines, as every graveyard read: a card there has no layers.
+// type lines, as every graveyard read: a card there has no layers. The card
+// being cast is never one of them: it is on the stack (CR 601.2a, #9405).
 func YouHaveDelirium() CostPredicate {
 	return func(q game.CostQuery) bool {
-		return q.Game != nil && B16CardTypesInGraveyard(q.Game, q.Controller) >= 4
+		return q.Game != nil && cardTypesInGraveyardExcept(q.Game, q.Controller, q.Card.InstanceID) >= 4
 	}
 }
 

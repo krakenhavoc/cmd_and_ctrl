@@ -89,14 +89,8 @@ var gapB153BandarMoved = NumberThen("number/s82-gap-b153-scrounging-bandar-move"
 			return nil
 		}
 		self, to := r.Carry[0], r.Carry[1]
-		if !OnBattlefield(ctx.Game, self) || !OnBattlefield(ctx.Game, to) {
-			return nil
-		}
-		moved, err := SocB9RemoveCounters(ctx, self, game.CounterPlusOne, r.Number)
-		if err != nil || moved <= 0 {
-			return err
-		}
-		return AddCounter{Target: to, Kind: game.CounterPlusOne, N: moved}.Apply(ctx)
+		_, err := MoveCounters(ctx, self, to, game.CounterPlusOne, r.Number)
+		return err
 	})
 
 // gapB153CreatureWithCounterTargetedBySpell is Swarm Shambler's watch:

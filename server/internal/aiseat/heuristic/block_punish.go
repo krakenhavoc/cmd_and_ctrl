@@ -56,7 +56,7 @@ func (p *Policy) attackerDeathCost(st *state, atk *protocol.CardView, drains boo
 				continue
 			}
 			if drains {
-				drain += pp.LoseLifeEachOpponent + pp.DamageEachOpponent
+				drain += st.eachLossOn(st.me, true) * (pp.LoseLifeEachOpponent + pp.DamageEachOpponent)
 			}
 		}
 	}

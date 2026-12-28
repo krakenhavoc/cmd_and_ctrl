@@ -83,13 +83,14 @@ func (p *Policy) newDeathTriggers(st *state) *deathTriggers {
 	if !p.cfg.BlockDeathTriggers || st.view == nil || (st.myEval != nil && st.myEval.CantLoseLife) {
 		return nil
 	}
+	times := st.eachLossOn(st.me, true) // #9573
 	t := &deathTriggers{p: p, st: st, gainEach: map[string]int{}, gainThatMuch: map[string]int{}}
 	for i := range st.view.Battlefield.Cards {
 		c := &st.view.Battlefield.Cards[i]
 		if st.atUs(c.AttackingTarget) {
 			t.atks = append(t.atks, c)
 		}
-		if c.Controller == st.me || c.Unimplemented {
+		if st.sameLife(c.Controller, st.me) || c.Unimplemented {
 			continue
 		}
 		for j := range c.AbilityRows {
@@ -99,7 +100,7 @@ func (p *Policy) newDeathTriggers(st *state) *deathTriggers {
 				continue
 			}
 			if pp.Fires == "life_gain" {
-				t.gainEach[c.Controller] += pp.LoseLifeEachOpponent
+				t.gainEach[c.Controller] += times * pp.LoseLifeEachOpponent
 				if pp.LoseLifeThatMuch {
 					t.gainThatMuch[c.Controller]++
 				}
@@ -107,7 +108,7 @@ func (p *Policy) newDeathTriggers(st *state) *deathTriggers {
 			if !pp.DeathPayoff && pp.Fires != "opponent_creature_dies" {
 				continue
 			}
-			row := deathTriggerRow{src: c, pp: pp, each: pp.LoseLifeEachOpponent + pp.DamageEachOpponent, gain: pp.LifeGain}
+			row := deathTriggerRow{src: c, pp: pp, each: times * (pp.LoseLifeEachOpponent + pp.DamageEachOpponent), gain: pp.LifeGain}
 			if e := entryAt(pp, 0); e != nil {
 				row.target = e.LifeLoss + e.Damage
 			}

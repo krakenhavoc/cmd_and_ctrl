@@ -37,7 +37,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:     "Reveal the player you chose: Exile target creature that's attacking you if it's controlled by the chosen player. Activate only once.",
-			Purpose:   game.Purpose{Answers: game.AnswerRemove},
+			Purpose:   game.Purpose{Answers: game.AnswerRemove, RemovesByExile: true},
 			Cost:      effects.RevealSecretChoice(),
 			Condition: effects.YouSecretlyChoseForThis,
 			OnlyOnce:  true,

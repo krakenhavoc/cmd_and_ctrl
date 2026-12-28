@@ -43,7 +43,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}, {T}, Remove two oil counters from this artifact: Exile another target nonland permanent. Its controller draws two cards.",
-			Purpose: game.Purpose{Answers: game.AnswerRemove},
+			Purpose: game.Purpose{Answers: game.AnswerRemove, RemovesByExile: true},
 			Cost:    effects.Plus(effects.ManaCost("{2}"), effects.TapCost(), effects.RemoveCountersFromThis("oil", 2)),
 			Targets: effects.Another(effects.TargetPermanent("another target nonland permanent", effects.Nonland())),
 			Effect:  argentDaisExile,

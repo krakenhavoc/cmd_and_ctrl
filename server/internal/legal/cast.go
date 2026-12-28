@@ -1002,12 +1002,8 @@ func (e *enumerator) castMovesPayingOptional(card game.Card, from string, perm *
 	// per-target surcharge, ADR 0048 addendum §14), and they all apply
 	// to the one pre-modifier total above.
 	//
-	// Priced at X=0 even though affordableX is about to search for a
-	// bigger X. The only modifier kind X can change the answer for is
-	// a CostFloor (Trinisphere), and X=0 is the branch where the
-	// floor applies — so the search starts from the most expensive
-	// reading and can only narrow the X it offers. Conservative in
-	// the direction that never advertises an unaffordable move.
+	// Priced at X=0 unless a modifier in play reads the X: then each X
+	// tried is priced as announced (#9406, x_price.go).
 	// #760, ADR 0073 §7: the one announce-time cast gate, the twin of
 	// the split-second check at the top of castMoves and beside it
 	// for the same reason — a bot offered a move the engine will
@@ -1538,6 +1534,60 @@ func (e *enumerator) castMovesPayingOptional(card game.Card, from string, perm *
 		delvePool = withoutIDs(e.cheapestFuelFirst(g.DelveOptionsForEffect(e.seat, card.InstanceID)), exileCardIDs)
 	}
 
+	// One announcement's price: the modifiers over its modes' cost, at the
+	// X, targets and sacrifices it names. `targets` and `sacs` are nil when
+	// nothing in play reads them.
+	castQuery := func(x int, targets []game.TargetRef, sacs []uuid.UUID) game.CostQuery {
+		return game.CostQuery{
+			Card:                  card,
+			Controller:            e.seat,
+			FromZone:              fromZone,
+			XValue:                x,
+			Targets:               targets,
+			Sacrificing:           len(sacs),
+			SacrificedManaCost:    g.SacrificedManaCostForEffect(addCost, optional, chosen, sacs),
+			AltSacrificeManaValue: altMV,
+			AltTappedPower:        altPower,
+			AltBlitz:              offer != nil && offer.Blitz,
+			AltFlashback:          offer != nil && offer.Key == "flashback",
+			AltDash:               offer != nil && offer.Dash,
+			GrantReduction:        grantLess,
+			GrantIncrease:         grantMore + e.g.TargetSurchargeFor(perm, e.seat, targets),
+			GrantIncreaseMana:     grantMoreMana,
+			ExilingFromHand:       len(handExile),
+			TappingToPay:          len(tapAny),
+			OptionalCosts:         chosen,
+		}
+	}
+	priceAt := func(modeCost game.ParsedCost, x int, targets []game.TargetRef, sacs []uuid.UUID) (game.ParsedCost, error) {
+		priced, err := e.g.ApplyCostModifiersForEffect(modeCost, castQuery(x, targets, sacs))
+		if err != nil {
+			return game.ParsedCost{}, err
+		}
+		// #7706: less what the cast's convoke or improvise taps pay.
+		return e.afterCastTaps(card, from, priced), nil
+	}
+	// #9406: asked only of a cast that announces an X, because it walks
+	// every modifier in play. A pitched card fixes the X (altXs).
+	readsX := (cost.XSlots > 0 || xLifeCeiling != noXCeiling || altXs != nil || sacFromX) &&
+		e.g.CastPriceReadsXForEffect(cost, castQuery(0, nil, nil))
+	fixedX := 0
+	if altXs != nil {
+		fixedX = altXs[0]
+	}
+	solve := func(modeCost game.ParsedCost, targets []game.TargetRef, sacs []uuid.UUID, floor, ceiling, reserved int) (pricedCast, bool) {
+		if readsX && altXs == nil {
+			return e.solveCastPerX(func(x int) (game.ParsedCost, error) {
+				return priceAt(modeCost, x, targets, sacs)
+			}, spend, floor, ceiling, reserved, lifeAllowed, delvePool)
+		}
+		priced, err := priceAt(modeCost, fixedX, targets, sacs)
+		if err != nil {
+			return pricedCast{}, false
+		}
+		return e.solveCastAtPrice(priced, spend, floor, ceiling, reserved, lifeAllowed, delvePool)
+	}
+
 	total := e.opts.MaxExpansionPerSource
 	emit := e.castMoveEmitter(g, card, cardSpec, from, offer, optional, chosen, giftTo, altOpponent, teamIDs, conspireIDs, blightIDs, revealIDs, beholdType, exileIDs, returnIDs, handExile, exileCardIDs, branch, addCost, spend)
 	// #1013: the first announcement the expansion makes, kept so the
@@ -1565,7 +1615,7 @@ modeLoop:
 		if err != nil {
 			continue
 		}
-		x := 0
+		x, xMin := 0, xFloor
 		// #1677: how many Phyrexian symbols this announcement pays with
 		// life — solved with X, because striking a symbol changes what
 		// X the pool can afford (the same pair affordablePayment solves
@@ -1590,32 +1640,11 @@ modeLoop:
 		// full price may well be affordable with three creatures
 		// sacrificed.
 		if !perTarget && !perSac {
-			priced, err := e.g.ApplyCostModifiersForEffect(modeCost, game.CostQuery{
-				Card:                  card,
-				Controller:            e.seat,
-				FromZone:              fromZone,
-				AltSacrificeManaValue: altMV,
-				AltTappedPower:        altPower,
-				AltBlitz:              offer != nil && offer.Blitz,
-				AltFlashback:          offer != nil && offer.Key == "flashback",
-				AltDash:               offer != nil && offer.Dash,
-				GrantReduction:        grantLess,
-				GrantIncrease:         grantMore,
-				GrantIncreaseMana:     grantMoreMana,
-				ExilingFromHand:       len(handExile),
-				TappingToPay:          len(tapAny),
-				OptionalCosts:         chosen,
-			})
-			if err != nil {
-				continue
-			}
-			// #7706: less what the cast's convoke or improvise taps pay.
-			priced = e.afterCastTaps(card, from, priced)
-			pay, ok := e.solveCast(priced, spend, xFloor, xLifeCeiling, lifeReserved, lifeAllowed, delvePool)
+			pay, ok := solve(modeCost, nil, nil, xFloor, xLifeCeiling, lifeReserved)
 			if !ok {
 				continue
 			}
-			x, phyLife, pricedAll, printedAll = pay.x, pay.phyrexianLife, pay.cost, priced
+			x, xMin, phyLife, pricedAll, printedAll = pay.x, pay.xMin, pay.phyrexianLife, pay.cost, pay.printed
 			delveIDs, delveFull = pay.delve, pay.delveFull
 		}
 		// The budget is spent MODES-outermost: every mode selection
@@ -1713,7 +1742,7 @@ modeLoop:
 					setLifeCeiling = lc
 				}
 			}
-			setX, setLife := x, phyLife
+			setX, setXMin, setLife := x, xMin, phyLife
 			setCost, setPrinted := pricedAll, printedAll
 			setDelve, setDelveFull := delveIDs, delveFull
 			if perTarget {
@@ -1721,33 +1750,11 @@ modeLoop:
 				// set is skipped before any budget is spent on it, so
 				// a Fireball the seat can pay for at one target is not
 				// crowded out by the three-target sets it cannot.
-				priced, err := e.g.ApplyCostModifiersForEffect(modeCost, game.CostQuery{
-					Card:                  card,
-					Controller:            e.seat,
-					FromZone:              fromZone,
-					Targets:               targets,
-					AltSacrificeManaValue: altMV,
-					AltTappedPower:        altPower,
-					AltBlitz:              offer != nil && offer.Blitz,
-					AltFlashback:          offer != nil && offer.Key == "flashback",
-					AltDash:               offer != nil && offer.Dash,
-					GrantReduction:        grantLess,
-					GrantIncrease:         grantMore + e.g.TargetSurchargeFor(perm, e.seat, targets),
-					GrantIncreaseMana:     grantMoreMana,
-					ExilingFromHand:       len(handExile),
-					TappingToPay:          len(tapAny),
-					OptionalCosts:         chosen,
-				})
-				if err != nil {
-					continue
-				}
-				// #7706: less what the cast's convoke or improvise taps pay.
-				priced = e.afterCastTaps(card, from, priced)
-				pay, ok := e.solveCast(priced, spend, xFloor, setLifeCeiling, setReserved, lifeAllowed, delvePool)
+				pay, ok := solve(modeCost, targets, nil, xFloor, setLifeCeiling, setReserved)
 				if !ok {
 					continue
 				}
-				setX, setLife, setCost, setPrinted = pay.x, pay.phyrexianLife, pay.cost, priced
+				setX, setXMin, setLife, setCost, setPrinted = pay.x, pay.xMin, pay.phyrexianLife, pay.cost, pay.printed
 				setDelve, setDelveFull = pay.delve, pay.delveFull
 			}
 			// The payments this target set is offered with. For
@@ -1774,6 +1781,18 @@ modeLoop:
 					sacSets = [][]uuid.UUID{sacOrdered[:k]}
 				} else if k > setX {
 					continue
+				} else if readsX && k < setX {
+					// #9406: the smaller X has a price of its own.
+					var tgts []game.TargetRef
+					if perTarget {
+						tgts = targets
+					}
+					pay, ok := solve(modeCost, tgts, nil, k, k, setReserved)
+					if !ok {
+						continue
+					}
+					setLife, setCost, setPrinted = pay.phyrexianLife, pay.cost, pay.printed
+					setDelve, setDelveFull = pay.delve, pay.delveFull
 				}
 				setX = k
 			}
@@ -1794,7 +1813,7 @@ modeLoop:
 						e.budgetSpent()
 						continue modeLoop
 					}
-					payX, payLife, payCost, payPrinted := setX, setLife, setCost, setPrinted
+					payX, payXMin, payLife, payCost, payPrinted := setX, setXMin, setLife, setCost, setPrinted
 					payDelve, payDelveFull := setDelve, setDelveFull
 					if perSac {
 						// ADR 0100 §6: priced with THIS payment's count,
@@ -1808,43 +1827,22 @@ modeLoop:
 						if perTarget {
 							tgts = targets
 						}
-						priced, err := e.g.ApplyCostModifiersForEffect(modeCost, game.CostQuery{
-							Card:                  card,
-							Controller:            e.seat,
-							FromZone:              fromZone,
-							XValue:                payX,
-							Targets:               tgts,
-							Sacrificing:           len(sacs),
-							SacrificedManaCost:    g.SacrificedManaCostForEffect(addCost, optional, chosen, sacs),
-							AltSacrificeManaValue: altMV,
-							AltTappedPower:        altPower,
-							AltBlitz:              offer != nil && offer.Blitz,
-							AltFlashback:          offer != nil && offer.Key == "flashback",
-							AltDash:               offer != nil && offer.Dash,
-							GrantReduction:        grantLess,
-							GrantIncrease:         grantMore + e.g.TargetSurchargeFor(perm, e.seat, targets),
-							GrantIncreaseMana:     grantMoreMana,
-							ExilingFromHand:       len(handExile),
-							TappingToPay:          len(tapAny),
-							OptionalCosts:         chosen,
-						})
-						if err != nil {
-							continue
+						floor, ceiling := xFloor, setLifeCeiling
+						if readsX && (sacFromX || len(xSteps) > 0) {
+							floor, ceiling = payX, payX
 						}
-						// #7706: less what the cast's convoke or improvise taps pay.
-						priced = e.afterCastTaps(card, from, priced)
-						pay, ok := e.solveCast(priced, spend, xFloor, setLifeCeiling, setReserved, lifeAllowed, delvePool)
+						pay, ok := solve(modeCost, tgts, sacs, floor, ceiling, setReserved)
 						if !ok {
 							continue
 						}
 						if !sacFromX {
 							if len(xSteps) == 0 {
-								payX = pay.x
+								payX, payXMin = pay.x, pay.xMin
 							} else if pay.x < payX {
 								continue
 							}
 						}
-						payLife, payCost, payPrinted = pay.phyrexianLife, pay.cost, priced
+						payLife, payCost, payPrinted = pay.phyrexianLife, pay.cost, pay.printed
 						payDelve, payDelveFull = pay.delve, pay.delveFull
 					}
 					if altXs != nil {
@@ -1899,7 +1897,7 @@ modeLoop:
 					exileX := addCost != nil && ((addCost.ExileCards != nil && addCost.ExileCards.CountFromX) || addCost.DiscardX)
 					if (modeCost.XSlots > 0 || (addCost != nil && (addCost.PayLifeX || addCost.BlightX || addCost.ChoosesNumber))) &&
 						len(xSteps) == 0 && !xBound && !varSac && dist == nil && len(payDelve) == 0 && !exileX {
-						xv = openX(xFloor, payX)
+						xv = openX(payXMin, payX)
 					}
 					queued[si] = append(queued[si], announcedCast{
 						modes:     modes,
@@ -2035,6 +2033,15 @@ modeLoop:
 		// ADR 0135 §4: and an emerge payment at ITS price, which is the
 		// first announcement's less this permanent's mana value.
 		payCost, ok := e.altPaymentCost(card, fromZone, first, altPaid, perTarget, varSac, g.SacrificedManaCostForEffect(addCost, optional, chosen, first.sacs))
+		if ok && readsX && altXs != nil && first.life == 0 {
+			// #9406: and one that announces another X at that X's price.
+			var tgts []game.TargetRef
+			if perTarget {
+				tgts = first.targets
+			}
+			payCost, err = priceAt(first.base, payX, tgts, first.sacs)
+			ok = err == nil
+		}
 		altOwed := castLifeOwed(lifeReserved+e.g.CastTargetTaxForEffect(e.seat, card, first.targets), first.life, payX, lifeAllowed, payCost)
 		if !ok || !e.canPayExcluding(payCost, payX, spend.WithLifeOwed(altOwed), first.autoTapExclusions(altPaid)) {
 			continue

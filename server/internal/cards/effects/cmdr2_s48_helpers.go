@@ -9,22 +9,18 @@ import (
 // cmdr2S48CourtOfEmberethUpkeep makes the Knight, then — if its controller
 // is the monarch — deals X damage to each opponent, X the creatures that
 // controller controls now (the Knight included).
-func Cmdr2S48CourtOfEmberethUpkeep(g *game.Game, item *game.StackItem) error {
-	ctx := NewContext(g, item)
-	if err := (CreateToken{Template: TokenCard("3/1 red Knight"), N: 1}).Apply(ctx); err != nil {
-		return err
-	}
-	if !YoureTheMonarch(g, item.Controller) {
+var Cmdr2S48CourtOfEmberethUpkeep = Do(CreateToken{Template: TokenCard("3/1 red Knight"), N: 1}, Instruction(func(ctx *Context) error {
+	if !YoureTheMonarch(ctx.Game, ctx.Controller()) {
 		return nil
 	}
 	x := 0
-	for _, c := range g.BattlefieldCardsForEffect() {
-		if c.Controller == item.Controller && c.IsCreature() {
+	for _, c := range ctx.Game.BattlefieldCardsForEffect() {
+		if c.Controller == ctx.Controller() && c.IsCreature() {
 			x++
 		}
 	}
 	return DamageEachOpponent{N: x}.Apply(ctx)
-}
+}))
 
 // cmdr2S48CourtOfArdenvaleUpkeep returns the chosen card to its owner's hand,
 // or to the battlefield (under its owner's control) for the monarch.

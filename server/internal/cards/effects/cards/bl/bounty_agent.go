@@ -27,7 +27,7 @@ func init() {
 		PrintedKeywords: []string{"vigilance"},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{T}, Sacrifice this creature: Destroy target legendary permanent that's an artifact, creature, or enchantment.",
-			Purpose: game.Purpose{Answers: game.AnswerRemove},
+			Purpose: game.Purpose{Answers: game.AnswerRemove, DestroysTarget: true},
 			Cost:    effects.Plus(effects.TapCost(), effects.SacrificeThis()),
 			Targets: effects.TargetPermanent("target legendary permanent that's an artifact, creature, or enchantment",
 				effects.Legendary(), effects.Or(effects.Artifact(), effects.Creature(), effects.Enchantment())),

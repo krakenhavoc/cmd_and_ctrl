@@ -26,13 +26,7 @@ func init() {
 		Replacements:    []game.ReplacementEffect{effects.SelfEntersTapped()},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(effects.WhenThisEnters("Geralf's Messenger — target opponent loses 2 life",
-				func(g *game.Game, item *game.StackItem) error {
-					ctx := effects.NewContext(g, item)
-					for _, t := range ctx.LegalTargets() {
-						return effects.GainLife{Player: t.ID, Amount: -2}.Apply(ctx)
-					}
-					return nil
-				}), effects.TargetPlayer("target opponent", effects.Opponent())),
+				effects.Do(effects.TargetPlayerLosesLife{N: 2})), effects.TargetAnOpponent()),
 		},
 	})
 }

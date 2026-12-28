@@ -16,9 +16,9 @@ import (
 //	 When The Balrog dies, destroy target artifact or creature an opponent
 //	 controls."
 //
-// The discount is Bedlam Reveler's self cost modifier over the caster's
-// per-turn sacrifice tally (the count Pyre-Sledge Arsonist reads), which
-// counts every permanent the caster sacrificed this turn, tokens included.
+// The discount is Bedlam Reveler's self cost modifier over every player's
+// sacrifice tally: the clause says "sacrificed this turn", not "you've
+// sacrificed", so an opponent's fodder and a Treasure count too (#9405).
 // The block rule is Deluxe Dragster's shape with the allowed set Legendary.
 // The dies trigger targets an artifact or creature an opponent controls and
 // destroys it as it resolves, if it is still a legal target (CR 608.2b).
@@ -39,7 +39,11 @@ func init() {
 				if q.Game == nil {
 					return 0
 				}
-				return q.Game.TurnTallyFor(q.Controller).PermanentsSacrificed
+				n := 0
+				for _, p := range q.Game.Seats {
+					n += q.Game.TurnTallyFor(p.ID).PermanentsSacrificed
+				}
+				return n
 			}, "This spell costs {1} less to cast for each permanent sacrificed this turn."),
 		},
 		BlockRules: []game.BlockRule{

@@ -82,13 +82,16 @@ var dredgeReturn = game.RegisterTail("dredge/return-then-draw", func(g *game.Gam
 	if len(o.Tail.Carry) < 2 {
 		return nil
 	}
-	card := o.Tail.Carry[0]
-	if z := g.FindCardZoneForEffect(card); z != nil && z.Kind == game.ZoneGraveyard {
-		if err := g.ReturnFromGraveyardForEffect(card, game.ZoneHand); err != nil {
-			return err
-		}
+	return ReturnToHandThen(g, o.Tail.Carry[:1], game.KeyedTail{Ref: payParkedDraw, Player: o.Tail.Player, Carry: o.Tail.Carry[1:2]})
+})
+
+// payParkedDraw is the rest of a replaced draw (the parked DrawDone,
+// Carry[0]), once the card returned instead has been placed. An on-disk key.
+var payParkedDraw = game.RegisterTail("dredge/pay-parked-draw", func(g *game.Game, o game.TailOutcome) error {
+	if len(o.Tail.Carry) == 0 {
+		return nil
 	}
-	return game.DrawDoneByID(o.Tail.Carry[1]).Run(g)
+	return game.DrawDoneByID(o.Tail.Carry[0]).Run(g)
 })
 
 // gyCardIDs lists the cards in a player's graveyard, oldest
@@ -147,11 +150,5 @@ var drawInsteadGraveyardReturn = game.RegisterChooseCardsThen("choose-cards/draw
 	if len(r.Carry) == 0 {
 		return nil
 	}
-	done := game.DrawDoneByID(r.Carry[0])
-	for _, id := range r.Picked {
-		if err := g.ReturnFromGraveyardForEffect(id, game.ZoneHand); err != nil {
-			return err
-		}
-	}
-	return done.Run(g)
+	return ReturnToHandThen(g, r.Picked, game.KeyedTail{Ref: payParkedDraw, Player: r.Chooser, Carry: r.Carry[:1]})
 })

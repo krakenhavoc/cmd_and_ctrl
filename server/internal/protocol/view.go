@@ -5243,6 +5243,14 @@ type CardView struct {
 	// cleared with it. Bot data: a creature is priced for what it will
 	// still be next turn.
 	TemporaryKeywords []string `json:"temporary_keywords,omitempty"`
+	// TemporaryPower and TemporaryToughness are how much of Power and
+	// Toughness a resolved "gets +P/+T until end of turn" effect gives this
+	// permanent until the end of the current turn (#9463,
+	// game.TemporaryPTForEffect): Finality's -4/-4 is -4 and -4. Already
+	// counted in Power and Toughness. Battlefield only, public like them,
+	// and cleared with TemporaryKeywords. Bot data, for the same reason.
+	TemporaryPower     int `json:"temporary_power,omitempty"`
+	TemporaryToughness int `json:"temporary_toughness,omitempty"`
 	// CreatureThisTurnOnly says this permanent, whose printed card is
 	// not a creature, is one only until the current turn ends (#7833,
 	// game.CreatureOnlyThisTurnForEffect): Bello, Bard of the Brambles'
@@ -16005,6 +16013,7 @@ func redactCardForViewer(c CardView, known bool) CardView {
 	// holds a field to.
 	out.GrantedAbilities = nil
 	out.TemporaryKeywords = nil
+	out.TemporaryPower, out.TemporaryToughness = 0, 0
 	out.CreatureThisTurnOnly = false
 	out.CastsFromGraveyard = false
 	out.GraveyardUses = 0

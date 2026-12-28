@@ -12,8 +12,9 @@ import (
 //	 Creatures you control can't have -1/-1 counters put on them.
 //	 Creatures your opponents control lose infect."
 //
-// The first two lines cancel the placement (CR 101.2) before any other
-// replacement can change it; the third strips infect through the layered
+// The first line cancels the placement. The second is a prohibition (CR 101.2,
+// Characteristic.CantHaveMinusOneCounters), so a cost that puts a -1/-1 counter
+// on one of your creatures can't be paid. The third strips infect through the layered
 // keyword view, so an opponent's creature deals its damage as ordinary damage.
 func init() {
 	effects.Register(effects.Spec{
@@ -22,10 +23,10 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Static: []game.StaticAbility{
 			effects.LoseKeywords(effects.B27CreaturesOpponentsControl, "infect"),
+			effects.CreaturesYouControlCantHaveMinusOneCounters(),
 		},
 		Replacements: []game.ReplacementEffect{
 			effects.CantGetPoisonCountersReplacement("Melira, Sylvok Outcast: you can't get poison counters"),
-			effects.CreaturesYouControlCantHaveMinusOneCounters("Melira, Sylvok Outcast: creatures you control can't have -1/-1 counters put on them"),
 		},
 	})
 }

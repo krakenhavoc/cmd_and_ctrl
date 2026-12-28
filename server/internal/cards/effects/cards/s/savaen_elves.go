@@ -22,7 +22,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{G}{G}, {T}: Destroy target Aura attached to a land.",
-			Purpose: game.Purpose{Answers: game.AnswerRemove},
+			Purpose: game.Purpose{Answers: game.AnswerRemove, DestroysTarget: true},
 			Cost:    effects.Plus(effects.ManaCost("{G}{G}"), effects.TapCost()),
 			Targets: effects.TargetPermanent("target Aura attached to a land",
 				effects.S82OldB862AuraAttachedTo(func(_ uuid.UUID, h game.Card) bool { return h.IsLand() })),

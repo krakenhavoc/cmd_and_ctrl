@@ -65,7 +65,8 @@ func (p *Policy) ownDeathDrainValue(st *state, dead map[string]bool) (v float64,
 	// The target drains go to one opponent, the closest to dead, as
 	// drainTargetValue aims them.
 	var low *SeatEval
-	for _, o := range st.opps {
+	opps := st.oneLifeEach(st.opps)
+	for _, o := range opps {
 		if !o.Eliminated && !o.CantLoseLife && !o.NoDamage && (low == nil || o.Life < low.Life) {
 			low = o
 		}
@@ -74,14 +75,14 @@ func (p *Policy) ownDeathDrainValue(st *state, dead map[string]bool) (v float64,
 		return 0, 0, 0
 	}
 	aimed := func(_, loser string) bool { return loser == low.ID }
-	for _, o := range st.opps {
+	for _, o := range opps {
 		if o.Eliminated || o.CantLoseLife || o.NoDamage {
 			continue
 		}
 		n := st.deathDrainsAimed(o.ID, st.me, dead, p.cfg.DrainOthersOnly, aimed)
 		most = max(most, n)
 		v += p.cfg.DamageToOpponent * float64(min(n, max(o.Life, 0)))
-		if o.Life > 0 && n >= o.Life && !st.gainsOnDeaths(o.ID) {
+		if o.Life > 0 && n >= o.Life && !st.anyOnLife(o.ID, st.gainsOnDeaths) {
 			kills++
 		}
 	}

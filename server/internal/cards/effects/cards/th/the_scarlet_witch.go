@@ -24,9 +24,9 @@ func init() {
 		Name:         "The Scarlet Witch",
 		Completeness: effects.CompletenessFull,
 		CostModifiers: []game.CostModifier{
-			effects.CostsLessEach(func(q game.CostQuery) int { return q.Source.CurrentPower() },
+			effects.ReadsSpellX(effects.CostsLessEach(func(q game.CostQuery) int { return q.Source.CurrentPower() },
 				"Instant and sorcery spells you cast with mana value 4 or greater cost {X} less to cast, where X is The Scarlet Witch's power.",
-				effects.YourSpell(), effects.InstantOrSorcerySpell(), effects.SpellManaValueAtLeast(4)),
+				effects.YourSpell(), effects.InstantOrSorcerySpell(), effects.SpellManaValueAtLeast(4))),
 		},
 	})
 }

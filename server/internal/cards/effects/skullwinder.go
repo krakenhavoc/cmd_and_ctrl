@@ -48,17 +48,16 @@ func init() {
 }
 
 // skullwinderReturn is the controller's half, then the choice.
-func skullwinderReturn(g *game.Game, item *game.StackItem) error {
-	ctx := NewContext(g, item)
-	if err := B34ReturnChosenGraveyardCardToHand(ctx); err != nil {
-		return err
-	}
-	return ChoosePlayer{
-		Among:    Opponents,
-		Question: "Skullwinder — choose an opponent to return a card from their graveyard",
-		ThenKey:  skullwinderOpponentReturn,
-	}.Apply(ctx)
-}
+var skullwinderReturn = Do(
+	Instruction(B34ReturnChosenGraveyardCardToHand),
+	Instruction(func(ctx *Context) error {
+		return ChoosePlayer{
+			Among:    Opponents,
+			Question: "Skullwinder — choose an opponent to return a card from their graveyard",
+			ThenKey:  skullwinderOpponentReturn,
+		}.Apply(ctx)
+	}),
+)
 
 // skullwinderOpponentReturn queues the chosen opponent's own pick, keyed
 // (#4253): both prompts carry the trigger as data, so a table waiting on

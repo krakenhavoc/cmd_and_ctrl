@@ -22,7 +22,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{B}: Destroy target artifact, creature, or land you control.",
-			Purpose: game.Purpose{Answers: game.AnswerRemove},
+			Purpose: game.Purpose{Answers: game.AnswerRemove, DestroysTarget: true},
 			Cost:    effects.ManaCost("{B}"),
 			Targets: effects.TargetPermanent("target artifact, creature, or land you control", effects.And(effects.Or(effects.Artifact(), effects.Creature(), effects.Land()), effects.YouControl())),
 			Effect:  effects.DestroyFirstLegalTarget,

@@ -91,7 +91,10 @@ func (p *Policy) CostFuelPrice(in aiseat.Input) legal.CostFuelOrder {
 		// proxy the rest of the policy uses. Zero for every other cost.
 		// #8143 (doomed_fuel.go): a permanent leaving anyway is offered first.
 		id := c.ID.String()
-		v := p.doomedFuel(st, id, p.fuelValue(st, id)) - p.cfg.SpellPerMana*float64(c.Saves)
+		// #9463 (lasting_fuel.go): and one shrunk only until end of turn, or
+		// the bot's commander, not before what it is worth next turn.
+		// #9468 (freed_exiles.go): nor one that holds an opponent's card.
+		v := p.doomedFuel(st, id, p.fuelValue(st, id)+p.lastingFuel(st, id)+st.freedExiles(p.cfg, st.bf[id])) - p.cfg.SpellPerMana*float64(c.Saves)
 		if c.Discard {
 			// #8544 (discard_cost_gains.go): a discard cost's card is
 			// offered by what it loses less what it does in the

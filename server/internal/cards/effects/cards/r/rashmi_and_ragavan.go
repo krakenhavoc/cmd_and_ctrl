@@ -69,13 +69,17 @@ func rashmiFirstSpellOnYourTurn(ev game.Event, source *game.Card, g *game.Game) 
 const rashmiName = "Rashmi and Ragavan"
 
 var rashmiExiled = effects.CardTail("tail/s82-mom-b21-rashmi-exiled", func(ctx *effects.Context, o game.TailOutcome) error {
-	if err := (effects.CreateToken{Controller: ctx.Controller(), Template: effects.TreasureToken(), N: 1}).Apply(ctx); err != nil {
-		return err
+	treasure := effects.CreateToken{Template: effects.TreasureToken(), N: 1}
+	if len(o.IDs) == 1 {
+		treasure.Then = effects.WithCarry(ctx.ItemTail(rashmiTreasureMade), o.IDs[0])
 	}
-	if len(o.IDs) != 1 {
-		return nil
-	}
-	g, id := ctx.Game, o.IDs[0]
+	return treasure.Apply(ctx)
+})
+
+// rashmiTreasureMade is the rest once the Treasure has entered, since it is an
+// artifact you control: Carry is the exiled card. An on-disk key.
+var rashmiTreasureMade = effects.CardTail("then/rashmi-and-ragavan-treasure-made", func(ctx *effects.Context, o game.TailOutcome) error {
+	g, id := ctx.Game, effects.TailCarry0(o)
 	card, ok := g.LookupCardForEffect(id)
 	if !ok {
 		return nil

@@ -37,19 +37,16 @@ func init() {
 		Static:           []game.StaticAbility{deathtouch},
 		Triggered: []game.TriggeredAbility{
 			effects.WheneverThisDealsCombatDamageToAPlayer("Dark Leo & Shredder — create a 1/1 black Ninja; then with five or more Ninjas, that player loses half their life",
-				darkLeoAndShredderNinja),
+				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 black Ninja"), N: 1}, effects.Instruction(darkLeoAndShredderNinjas))),
 		},
 	})
 }
 
-// darkLeoAndShredderNinja is the combat-damage trigger's body.
-func darkLeoAndShredderNinja(g *game.Game, item *game.StackItem) error {
-	ctx := effects.NewContext(g, item)
-	if err := (effects.CreateToken{Template: effects.TokenCard("1/1 black Ninja"), N: 1}).Apply(ctx); err != nil {
-		return err
-	}
-	if effects.TmtB11NinjasYouControl(ctx, item.Controller) < 5 {
+// darkLeoAndShredderNinjas is "Then if you control five or more Ninjas, …",
+// the new one counted.
+func darkLeoAndShredderNinjas(ctx *effects.Context) error {
+	if effects.TmtB11NinjasYouControl(ctx, ctx.Controller()) < 5 {
 		return nil
 	}
-	return effects.TriggeringTargetLosesHalfTheirLife(g, item)
+	return effects.TriggeringTargetLosesHalfTheirLife(ctx.Game, ctx.Item)
 }

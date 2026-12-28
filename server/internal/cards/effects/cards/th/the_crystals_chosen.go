@@ -23,11 +23,11 @@ func init() {
 		Name:         "The Crystal's Chosen",
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{Tokens: 4},
-		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
-			if err := (effects.CreateToken{Template: effects.TokenCard(effects.JobSelectHeroToken), N: 4}).Apply(ctx); err != nil {
-				return err
-			}
-			return effects.PutACounterOnEachCreatureYouControl(game.CounterPlusOne)(ctx.Game, item)
-		},
+		OnResolve: effects.ResolveSteps(
+			effects.CreateToken{Template: effects.TokenCard(effects.JobSelectHeroToken), N: 4},
+			effects.Instruction(func(ctx *effects.Context) error {
+				return effects.PutACounterOnEachCreatureYouControl(game.CounterPlusOne)(ctx.Game, ctx.Item)
+			}),
+		),
 	})
 }

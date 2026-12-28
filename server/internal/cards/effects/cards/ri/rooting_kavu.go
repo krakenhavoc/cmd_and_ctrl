@@ -1,8 +1,6 @@
 package cardsri
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -45,18 +43,6 @@ var rootingKavuExiled = effects.CardTail("rooting-kavu/exiled", func(ctx *effect
 		return nil
 	}
 	player := ctx.Controller()
-	if p := ctx.Game.PlayerByIDForEffect(player); p != nil && p.Graveyard != nil {
-		var ids []uuid.UUID
-		for _, c := range p.Graveyard.Cards {
-			if c.IsCreature() {
-				ids = append(ids, c.InstanceID)
-			}
-		}
-		for _, id := range ids {
-			if err := (effects.ReturnFromGraveyard{Target: id, Dest: game.ZoneLibrary}).Apply(ctx); err != nil {
-				return err
-			}
-		}
-	}
-	return effects.ShuffleLibrary{Player: player}.Apply(ctx)
+	creatures := effects.GraveyardIDs(ctx.Game, player, func(c game.Card) bool { return c.IsCreature() })
+	return effects.ShuffleGraveyardCardsIn(ctx.Game, creatures, player)
 })

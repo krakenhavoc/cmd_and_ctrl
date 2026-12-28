@@ -38,8 +38,8 @@ import (
 // The order is observable: the Fish clause counts creatures BEFORE
 // the two Fish exist, so Beza never fails her own creature check by
 // having already made the tokens; and the draw clause counts your
-// hand before the draw. The Treasure and the life gain cannot affect
-// any later count.
+// hand before the draw. Each clause is a step, so a Treasure that
+// Esix, Fractal Bloom made a creature is counted by the Fish clause.
 //
 // An eliminated seat is not an opponent (CR 800.4a) and is skipped by
 // every one of the four.
@@ -51,35 +51,38 @@ func init() {
 		Name:         "Beza, the Bounding Spring",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisEnters("Beza, the Bounding Spring — the four catch-up clauses", b39BezaEntry),
+			effects.WhenThisEnters("Beza, the Bounding Spring — the four catch-up clauses", effects.Do(
+				effects.Instruction(b39BezaLands), effects.Instruction(b39BezaLife), effects.Instruction(b39BezaCreatures), effects.Instruction(b39BezaHand))),
 		},
 	})
 }
 
-// b39BezaEntry is Beza's entry body: the four printed clauses, each
-// with its own independent "an opponent beats me" test, carried out
-// in printed order.
-func b39BezaEntry(g *game.Game, item *game.StackItem) error {
-	ctx := effects.NewContext(g, item)
-	you := item.Controller
+// b39BezaLands, b39BezaLife, b39BezaCreatures and b39BezaHand are the four
+// printed clauses, each with its own independent "an opponent beats me" test.
+func b39BezaLands(ctx *effects.Context) error {
+	if !effects.B39AnOpponentControlsMoreLands(ctx.Game, ctx.Controller()) {
+		return nil
+	}
+	return effects.CreateToken{Template: effects.TreasureToken(), N: 1}.Apply(ctx)
+}
 
-	if effects.B39AnOpponentControlsMoreLands(g, you) {
-		if err := (effects.CreateToken{Controller: you, Template: effects.TreasureToken(), N: 1}).Apply(ctx); err != nil {
-			return err
-		}
+func b39BezaLife(ctx *effects.Context) error {
+	if !effects.B39AnOpponentHasMoreLife(ctx.Game, ctx.Controller()) {
+		return nil
 	}
-	if effects.B39AnOpponentHasMoreLife(g, you) {
-		if err := (effects.GainLife{Player: you, Amount: 4}).Apply(ctx); err != nil {
-			return err
-		}
+	return effects.GainLife{Amount: 4}.Apply(ctx)
+}
+
+func b39BezaCreatures(ctx *effects.Context) error {
+	if !effects.B39AnOpponentControlsMoreCreatures(ctx.Game, ctx.Controller()) {
+		return nil
 	}
-	if effects.B39AnOpponentControlsMoreCreatures(g, you) {
-		if err := (effects.CreateToken{Controller: you, Template: effects.TokenCard("1/1 blue Fish"), N: 2}).Apply(ctx); err != nil {
-			return err
-		}
+	return effects.CreateToken{Template: effects.TokenCard("1/1 blue Fish"), N: 2}.Apply(ctx)
+}
+
+func b39BezaHand(ctx *effects.Context) error {
+	if !effects.B39AnOpponentHasMoreCardsInHand(ctx.Game, ctx.Controller()) {
+		return nil
 	}
-	if effects.B39AnOpponentHasMoreCardsInHand(g, you) {
-		return effects.DrawCards{Player: you, N: 1}.Apply(ctx)
-	}
-	return nil
+	return effects.DrawCards{N: 1}.Apply(ctx)
 }

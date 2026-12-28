@@ -277,7 +277,7 @@ func (g *Game) payActionPayableLocked(chooser uuid.UUID, a *PayAction) bool {
 		// #6189, CR 118.3: only while the permanent is there and can
 		// have counters put on it (#4692).
 		c := findBattlefieldCard(g, a.OnSource)
-		return a.Count > 0 && c != nil && !g.cantHaveCountersLocked(c)
+		return a.Count > 0 && c != nil && !g.cantHaveCounterKindLocked(c, a.CounterKind)
 	case PayActionExileLibraryTop:
 		// #6189, CR 118.3: the library must hold that many cards.
 		return a.Count > 0 && g.LibraryExileCostPayableForEffect(chooser, a.Count)
@@ -724,7 +724,7 @@ func (g *Game) payActionOptionsLocked(chooser uuid.UUID, a *PayAction) []uuid.UU
 		}
 		for i := range g.Battlefield.Cards {
 			c := &g.Battlefield.Cards[i]
-			if c.Controller == chooser && a.Of.matchesForLocked(g, chooser, c) && !g.cantHaveCountersLocked(c) {
+			if c.Controller == chooser && a.Of.matchesForLocked(g, chooser, c) && !g.cantHaveCounterKindLocked(c, CounterMinusOne) {
 				out = append(out, c.InstanceID)
 			}
 		}
@@ -737,7 +737,7 @@ func (g *Game) payActionOptionsLocked(chooser uuid.UUID, a *PayAction) []uuid.UU
 		}
 		for i := range g.Battlefield.Cards {
 			c := &g.Battlefield.Cards[i]
-			if payActionOpponentLocked(g, chooser, c.Controller) && a.Of.matchesForLocked(g, chooser, c) && !g.cantHaveCountersLocked(c) {
+			if payActionOpponentLocked(g, chooser, c.Controller) && a.Of.matchesForLocked(g, chooser, c) && !g.cantHaveCounterKindLocked(c, a.CounterKind) {
 				out = append(out, c.InstanceID)
 			}
 		}

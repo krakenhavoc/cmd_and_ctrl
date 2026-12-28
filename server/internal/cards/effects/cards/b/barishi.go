@@ -41,10 +41,6 @@ var barishiExiled = effects.CardTail("s82-old-b775/barishi-after-exile", func(ct
 
 func barishiShuffle(ctx *effects.Context) error {
 	you := ctx.Controller()
-	for _, id := range effects.GraveyardIDs(ctx.Game, you, func(c game.Card) bool { return c.IsCreature() }) {
-		if err := (effects.ReturnFromGraveyard{Target: id, Dest: game.ZoneLibrary}).Apply(ctx); err != nil {
-			return err
-		}
-	}
-	return effects.ShuffleLibrary{Player: you}.Apply(ctx)
+	creatures := effects.GraveyardIDs(ctx.Game, you, func(c game.Card) bool { return c.IsCreature() })
+	return effects.ShuffleGraveyardCardsIn(ctx.Game, creatures, you)
 }

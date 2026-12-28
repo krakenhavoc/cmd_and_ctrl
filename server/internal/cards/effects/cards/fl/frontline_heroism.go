@@ -46,10 +46,20 @@ func frontlineHeroismCopy(g *game.Game, item *game.StackItem) error {
 	ctx := effects.NewContext(g, item)
 	spell := item.Trigger.Event.CardID
 	target, haveTarget := g.SpellSoleTargetForEffect(spell)
-	ids, err := g.CreateTokensForEffect(item.Controller, ctx.TextToken(effects.TokenCard("1/1 red Soldier with haste")), 1, game.TokenEntryOptions{})
-	if err != nil || len(ids) == 0 || !haveTarget || target.Kind != game.TargetCard {
-		return err
+	soldier := effects.CreateToken{Controller: item.Controller, Template: effects.TokenCard("1/1 red Soldier with haste"), N: 1}
+	if haveTarget && target.Kind == game.TargetCard {
+		soldier.Then = effects.WithCarry(ctx.ItemTail(frontlineHeroismCopyIt), spell, target.ID)
 	}
-	g.CopySpellRetargetedForEffect(spell, item.Controller, target.ID, ids[0])
-	return nil
+	return soldier.Apply(ctx)
 }
+
+// frontlineHeroismCopyIt is "then copy that spell. The copy targets that
+// token", once the token has entered: Carry is the spell and its target. The
+// copy has one target, the first token made. An on-disk key.
+var frontlineHeroismCopyIt = effects.CardTail("then/frontline-heroism-copy", func(ctx *effects.Context, o game.TailOutcome) error {
+	if len(o.IDs) == 0 || len(o.Tail.Carry) < 2 {
+		return nil
+	}
+	ctx.Game.CopySpellRetargetedForEffect(o.Tail.Carry[0], ctx.Controller(), o.Tail.Carry[1], o.IDs[0])
+	return nil
+})

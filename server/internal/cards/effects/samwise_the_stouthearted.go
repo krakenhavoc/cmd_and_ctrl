@@ -42,10 +42,4 @@ func PutThereFromTheBattlefieldThisTurn(g *game.Game, _ uuid.UUID, c game.Card) 
 }
 
 // samwiseReturn is the enters ability's body.
-func samwiseReturn(g *game.Game, item *game.StackItem) error {
-	ctx := NewContext(g, item)
-	if err := ReturnLegalGraveyardTargetsToHand(ctx); err != nil {
-		return err
-	}
-	return TheRingTemptsYou{}.Apply(ctx)
-}
+var samwiseReturn = Do(Instruction(ReturnLegalGraveyardTargetsToHand), TheRingTemptsYou{})

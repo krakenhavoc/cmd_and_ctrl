@@ -73,12 +73,12 @@ func OldF093BoonCreatureEntersWithPlusOne(cardName string) game.TriggeredAbility
 // card that has since left the graveyard is not found and nothing happens;
 // otherwise the returned creature deals the damage.
 func OldF093ReturnTappedAndPing(g *game.Game, item *game.StackItem) error {
-	z := g.FindCardZoneForEffect(item.SourceCardID)
-	if z == nil || z.Kind != game.ZoneGraveyard || !SameGraveyardObject(z, item) {
+	id, ok := DiedCard(g, item)
+	if !ok {
 		return nil
 	}
 	ctx := NewContext(g, item)
-	if err := (ReturnFromGraveyard{Target: item.SourceCardID, Dest: game.ZoneBattlefield, Tapped: true}).Apply(ctx); err != nil {
+	if err := (ReturnFromGraveyard{Target: id, Dest: game.ZoneBattlefield, Tapped: true}).Apply(ctx); err != nil {
 		return err
 	}
 	return DamageToEachOpponent(g, item, 1)

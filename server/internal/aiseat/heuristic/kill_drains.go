@@ -38,10 +38,11 @@ func (st *state) killDrainLoss(victim *protocol.CardView, othersOnly bool) int {
 			extra[bf[i].Controller] += deathExtraTriggers(&bf[i])
 		}
 	}
+	times := st.eachLossOn(st.me, true) // #9573
 	loss := 0
 	for i := range bf {
 		c := &bf[i]
-		if c.Controller == st.me {
+		if st.sameLife(c.Controller, st.me) {
 			continue
 		}
 		for _, r := range deathDrainRows(c) {
@@ -52,14 +53,17 @@ func (st *state) killDrainLoss(victim *protocol.CardView, othersOnly bool) int {
 				// #6918: "whenever another creature dies" (Syr Konrad).
 				continue
 			}
-			per := r.each
+			per := r.each * times
 			if r.target > 0 && st.closestToDeadFor(c.Controller, st.me) {
 				per += r.target
 			}
 			loss += per * (1 + extra[c.Controller])
 		}
 	}
-	return loss + st.selfDiesDrain(victim, st.closestToDeadFor(victim.Controller, st.me))*(1+extra[victim.Controller])
+	if st.sameLife(victim.Controller, st.me) {
+		return loss // the teammate's own Kokusho
+	}
+	return loss + st.selfDiesDrain(victim, times, st.closestToDeadFor(victim.Controller, st.me))*(1+extra[victim.Controller])
 }
 
 // killDrainCost is what the death drains of the opposing creatures

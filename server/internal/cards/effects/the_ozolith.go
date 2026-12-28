@@ -40,7 +40,7 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 // # Both abilities double correctly under Doubling Season
 //
 // The COLLECTION (creature → Ozolith) and the DISTRIBUTION (Ozolith →
-// target) each go through AddCounterForEffect, the one counter-writer
+// target, MoveCounters) each go through AddCounterForEffect, the one counter-writer
 // that rides the CR 614 replacement pipeline (doubling_season.go) —
 // each is a "put", so each doubles independently, which is the
 // printed ruling. The MATCHING removal from whichever permanent just
@@ -141,28 +141,10 @@ func ozolithMoveCounters(g *game.Game, item *game.StackItem) error {
 	if _, ok := g.LookupCardForEffect(target); !ok || SourceIsNewObject(g, item) { // #1432
 		return nil
 	}
-	// CR 122.5: a counter that can't be put on isn't taken off either.
-	if g.CantHaveCountersForEffect(target) {
-		return nil
-	}
 	source, ok := g.LookupCardForEffect(item.SourceCardID)
 	if !ok {
 		return nil
 	}
-	counts := make(map[string]int, len(source.Counters))
-	for kind, n := range source.Counters {
-		counts[kind] = n
-	}
-	for kind, n := range counts {
-		if n <= 0 {
-			continue
-		}
-		if err := g.AddCounterForEffect(target, kind, n); err != nil {
-			return err
-		}
-		if err := g.AddCounterForEffect(item.SourceCardID, kind, -n); err != nil {
-			return err
-		}
-	}
-	return nil
+	_, err := MoveCountersOfEachKind(NewContext(g, item), item.SourceCardID, target, SocB9CounterCounts(source))
+	return err
 }

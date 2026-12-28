@@ -1,8 +1,6 @@
 package cardsso
 
 import (
-	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -24,15 +22,15 @@ func init() {
 		OracleID:     "5f4d0c87-7d59-41d5-9910-86765a0c144b",
 		Name:         "Song of Totentanz",
 		Completeness: effects.CompletenessFull,
-		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
-			if err := (effects.CreateToken{Controller: ctx.Controller(), Template: effects.CantBlockRatToken(), N: ctx.X()}).Apply(ctx); err != nil {
-				return err
-			}
-			return effects.GrantKeywordUntilEOT{
+		OnResolve: effects.ResolveSteps(
+			effects.Instruction(func(ctx *effects.Context) error {
+				return effects.CreateToken{Template: effects.CantBlockRatToken(), N: ctx.X()}.Apply(ctx)
+			}),
+			effects.GrantKeywordUntilEOT{
 				Match:    effects.And(effects.Creature(), effects.YouControl()),
 				Keywords: []string{"haste"},
 				Label:    "Song of Totentanz — haste",
-			}.Apply(ctx)
-		},
+			},
+		),
 	})
 }

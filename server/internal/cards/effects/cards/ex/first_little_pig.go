@@ -21,7 +21,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:    "{1}{G/W}: Exile target artifact or enchantment. Activate only once.",
-			Purpose:  game.Purpose{Answers: game.AnswerRemove},
+			Purpose:  game.Purpose{Answers: game.AnswerRemove, RemovesByExile: true},
 			Cost:     effects.ManaCost("{1}{G/W}"),
 			OnlyOnce: true,
 			Targets:  effects.TargetPermanent("target artifact or enchantment", effects.Or(effects.Artifact(), effects.Enchantment())),

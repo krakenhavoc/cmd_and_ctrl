@@ -40,11 +40,11 @@ func init() {
 		Name:         "Deploy",
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{Tokens: 2, Answers: game.AnswerMakesBlocker},
-		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
-			if err := (effects.CreateToken{Template: effects.TokenCard("1/1 colorless Thopter artifact with flying"), N: 2}).Apply(ctx); err != nil {
-				return err
-			}
-			return effects.GainLife{Amount: effects.B14CreaturesControlled(ctx.Game, item.Controller)}.Apply(ctx)
-		},
+		OnResolve: effects.ResolveSteps(
+			effects.CreateToken{Template: effects.TokenCard("1/1 colorless Thopter artifact with flying"), N: 2},
+			effects.Instruction(func(ctx *effects.Context) error {
+				return effects.GainLife{Amount: effects.B14CreaturesControlled(ctx.Game, ctx.Controller())}.Apply(ctx)
+			}),
+		),
 	})
 }

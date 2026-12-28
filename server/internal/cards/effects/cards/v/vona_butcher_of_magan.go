@@ -27,7 +27,7 @@ func init() {
 		PrintedKeywords: []string{"vigilance", "lifelink"},
 		Activated: []effects.ActivatedAbility{{
 			Label:     "{T}, Pay 7 life: Destroy target nonland permanent. Activate only during your turn.",
-			Purpose:   game.Purpose{Answers: game.AnswerRemove},
+			Purpose:   game.Purpose{Answers: game.AnswerRemove, DestroysTarget: true},
 			Cost:      effects.Plus(effects.TapCost(), effects.PayLife(7)),
 			Condition: effects.DuringYourTurn(),
 			Targets:   effects.TargetPermanent("target nonland permanent", effects.Nonland()),

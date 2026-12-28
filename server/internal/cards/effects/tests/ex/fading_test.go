@@ -87,6 +87,37 @@ func TestEveryFadingCardHasBothHalves(t *testing.T) {
 	}
 }
 
+// The bot reads vanishing and fading off a permanent's current rows, by
+// name (heuristic/lifespan_target.go, #9465). Every card with either lists
+// its row on the battlefield, and none lists it once it has lost its
+// abilities (game's TestAbilityRowsFollowTheLayersAndTheGates).
+func TestVanishingAndFadingAreListedAsRows(t *testing.T) {
+	const (
+		fading    = "Fading — remove a fade counter from it; if you can't, sacrifice it"
+		vanishing = "Vanishing — sacrifice it (last time counter removed)"
+	)
+	seen := map[string]int{}
+	for _, s := range effects.All() {
+		for _, tr := range s.Triggered {
+			want := map[string]string{effects.KeywordFading: fading, "vanishing": vanishing}[tr.Keyword]
+			if want == "" {
+				continue
+			}
+			seen[want]++
+			found := false
+			for _, r := range game.AbilityRowsOnBattlefield(game.Card{Name: s.Name, OracleID: s.OracleID}) {
+				found = found || (r.Kind == game.AbilityRowTriggered && r.Label == want)
+			}
+			if !found {
+				t.Errorf("%s doesn't list %q", s.Name, want)
+			}
+		}
+	}
+	if seen[fading] == 0 || seen[vanishing] == 0 {
+		t.Errorf("cards read: %v, want some of each", seen)
+	}
+}
+
 func fadingNoChoiceFor(t *testing.T, g *game.Game, who uuid.UUID, when string) {
 	t.Helper()
 	for _, c := range g.PendingChoices {

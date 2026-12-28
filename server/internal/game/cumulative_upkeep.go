@@ -25,6 +25,9 @@ package game
 // upkeep trigger carries in TriggeredAbility.Keyword.
 const KeywordCumulativeUpkeep = "cumulative upkeep"
 
+// KeywordFading is the Keyword of a fading upkeep trigger (CR 702.32a).
+const KeywordFading = "fading"
+
 // HasCumulativeUpkeep reports whether `c` has at least one instance of
 // cumulative upkeep right now: printed, or granted by another effect.
 // Balduvian Shaman's "that doesn't have cumulative upkeep" is its

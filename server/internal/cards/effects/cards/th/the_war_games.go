@@ -45,19 +45,30 @@ func init() {
 
 func theWarGamesTokens(g *game.Game, item *game.StackItem) error {
 	ctx := effects.NewContext(g, item)
-	dur, ok := effects.DurationWhileSourceRemains(ctx, ctx.Source())
-	var made []uuid.UUID
 	for _, p := range effects.SeatsFromActive(g) {
-		ids, err := g.CreateTokensForEffect(p, ctx.TextToken(effects.TokenCard("1/1 white Warrior")), 3, game.TokenEntryOptions{Tapped: true})
-		if err != nil {
+		if err := g.CreateTokensKeyedForEffect(game.TokenCreation{
+			Controller: p,
+			Source:     ctx.Source(),
+			Groups: []game.TokenGroup{{
+				Template: ctx.TextToken(effects.TokenCard("1/1 white Warrior")), Count: 3,
+				Entry: game.TokenEntryOptions{Tapped: true},
+			}},
+		}, ctx.ItemTail(theWarGamesGoad)); err != nil {
 			return err
 		}
-		made = append(made, ids...)
 	}
+	return nil
+}
+
+// theWarGamesGoad is "the tokens are goaded for as long as this Saga remains
+// on the battlefield", over one player's tokens once they have entered. An
+// on-disk key: never renamed, never reused.
+var theWarGamesGoad = effects.CardTail("then/the-war-games-goad", func(ctx *effects.Context, o game.TailOutcome) error {
+	dur, ok := effects.DurationWhileSourceRemains(ctx, ctx.Source())
 	if !ok {
 		return nil
 	}
-	for _, id := range made {
+	for _, id := range o.IDs {
 		if err := (effects.ScopedEffectFor{
 			Target:   id,
 			Mods:     []game.Mod{game.GoadMod(ctx.Controller())},
@@ -68,7 +79,7 @@ func theWarGamesTokens(g *game.Game, item *game.StackItem) error {
 		}
 	}
 	return nil
-}
+})
 
 func theWarGamesCounters(g *game.Game, item *game.StackItem) error {
 	ctx := effects.NewContext(g, item)

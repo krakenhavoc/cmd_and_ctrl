@@ -1,6 +1,8 @@
 package cardsmi
 
 import (
+	"github.com/google/uuid"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
@@ -41,17 +43,17 @@ func init() {
 				return nil
 			}
 			power := ctx.Game.PowerAnywhereForEffect(c)
-			if err := (effects.ReturnFromGraveyard{Target: card.ID, Dest: game.ZoneHand}).Apply(ctx); err != nil {
-				return err
-			}
-			if z := ctx.Game.FindCardZoneForEffect(card.ID); z == nil || z.Kind != game.ZoneHand || power <= 0 {
-				return nil
-			}
-			dmg, ok := ctx.ClauseTarget(1)
-			if !ok {
-				return nil
-			}
-			return effects.DealDamage{Source: ctx.Source(), Target: dmg.ID, Amount: power}.Apply(ctx)
+			return effects.ReturnToHandThen(ctx.Game, []uuid.UUID{card.ID}, effects.WithN(ctx.ItemTail(morgueBurstReturned), power))
 		},
 	})
 }
+
+// morgueBurstReturned is the damage, dealt once the card has reached a hand.
+// An on-disk key: never renamed, never reused.
+var morgueBurstReturned = effects.CardTail("morgue-burst/returned", func(ctx *effects.Context, o game.TailOutcome) error {
+	dmg, ok := ctx.ClauseTarget(1)
+	if !ok || len(o.IDs) == 0 || o.Tail.N <= 0 {
+		return nil
+	}
+	return effects.DealDamage{Source: ctx.Source(), Target: dmg.ID, Amount: o.Tail.N}.Apply(ctx)
+})

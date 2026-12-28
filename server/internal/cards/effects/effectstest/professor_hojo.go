@@ -22,6 +22,7 @@ const (
 	ProfessorHojoOracle = "4ca66b33-28c2-4d0d-8a44-9d891ab13e18"
 	HojoProbeOracle     = "test-professor-hojo-probe"
 	HojoPairProbeOracle = "test-professor-hojo-pair-probe"
+	HojoGraveProbe      = "test-professor-hojo-grave-probe"
 	HojoTypeLine        = "Legendary Creature — Human Scientist"
 )
 
@@ -36,6 +37,17 @@ func init() {
 			Label:   "{3}: Target creature does nothing.",
 			Cost:    effects.ManaCost("{3}"),
 			Targets: effects.TargetCreature("target creature"),
+			Effect:  noop,
+		}},
+	})
+	// {3}: target creature card in your graveyard, which is not a creature.
+	effects.Register(effects.Spec{
+		OracleID: HojoGraveProbe,
+		Name:     "Hojo Grave Probe",
+		Activated: []effects.ActivatedAbility{{
+			Label:   "{3}: Target creature card in your graveyard does nothing.",
+			Cost:    effects.ManaCost("{3}"),
+			Targets: effects.TargetCreatureInYourGraveyard(),
 			Effect:  noop,
 		}},
 	})

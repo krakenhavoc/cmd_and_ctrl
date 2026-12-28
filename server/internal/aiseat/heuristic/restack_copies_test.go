@@ -52,17 +52,20 @@ func endbringerBoard(t *testing.T, shrink bool) aiseat.Input {
 }
 
 // The second Endbringer's lock at the Idol the first already locks is
-// priced below a pass; the lock at the other blocker is not.
+// priced below a pass; the lock at the other blocker is not. #9466's
+// RestrictRowStopsCombat is off on both sides: with it a lock is worth the
+// attack it opens, and this one opens none, seats 2 and 3 having no blocker.
 func TestASecondCopysRestrictionIsNotRestacked(t *testing.T) {
 	in := endbringerBoard(t, false)
 	idol, clav := in.Moves[1].Label, in.Moves[2].Label
-	if v := rankValue(t, heuristic.New(), in, idol); v >= 0 {
+	now := withConfig(func(c *heuristic.Config) { c.RestrictRowStopsCombat = false })
+	if v := rankValue(t, now, in, idol); v >= 0 {
 		t.Errorf("the Idol again: priced %+.2f, want below a pass", v)
 	}
-	if v := rankValue(t, heuristic.New(), in, clav); v < 0 {
+	if v := rankValue(t, now, in, clav); v < 0 {
 		t.Errorf("Clavileño: priced %+.2f, want it left alone", v)
 	}
-	old := withConfig(func(c *heuristic.Config) { c.RestacksAcrossCopies = false })
+	old := withConfig(func(c *heuristic.Config) { c.RestacksAcrossCopies, c.RestrictRowStopsCombat = false, false })
 	if v := rankValue(t, old, in, idol); v < 0 {
 		t.Errorf("switch off: the Idol again priced %+.2f; the test no longer shows the difference", v)
 	}

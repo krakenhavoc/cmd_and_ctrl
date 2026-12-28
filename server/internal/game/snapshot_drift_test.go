@@ -775,6 +775,7 @@ var cardFields = plan(
 	"MergedFrom", carried, "",
 	"Underneath", carried, "",
 	"MeldSplitFrom", carried, "",
+	"SplitSiblings", carried, "",
 	// ADR 0071 (#757): the CR 716.2 level and CR 719.3 solved
 	// designations. Carried, and the reason is sharper than for the
 	// two above — both zero values are LEGAL states ("level 1",

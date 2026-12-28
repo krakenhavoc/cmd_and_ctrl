@@ -99,6 +99,15 @@ func CostsLessEach(amount func(q game.CostQuery) int, label string, when ...Cost
 	}
 }
 
+// ReadsSpellX marks a modifier whose predicate or amount reads the X
+// announced for the spell (CostModifier.ReadsX, #9406): Reidane's "with
+// mana value 4 or greater", which an {X} spell can meet through its X (CR
+// 202.3e).
+func ReadsSpellX(m game.CostModifier) game.CostModifier {
+	m.ReadsX = true
+	return m
+}
+
 // DeclaresDiscount puts d beside a reduction of its controller's spells,
 // for a bot that plans its turn around it (#7614, game.SpellDiscount):
 //
@@ -688,7 +697,8 @@ func ColoredSpell(color string) CostPredicate {
 // never the mana cost, so a Goblin Electromancer can't drop a spell
 // below n. {X} counts as the announced value (CR 202.3e). By the time the
 // total cost is locked in, the spell is on the stack with X chosen
-// (CR 601.2b, 601.2f).
+// (CR 601.2b, 601.2f). Wrap the modifier that uses it in ReadsSpellX, or
+// the engine hides the X and an {X} spell reads as X = 0.
 func SpellManaValueAtLeast(n int) CostPredicate {
 	return func(q game.CostQuery) bool { return q.Card.ManaValueWithX(q.XValue) >= n }
 }

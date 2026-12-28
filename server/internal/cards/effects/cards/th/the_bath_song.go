@@ -34,12 +34,12 @@ func init() {
 			effects.ChapterTrigger(2, effects.SagaChapterLabel(name, 2, "draw two cards, then discard a card"), loot),
 			effects.ChapterTriggerTargeting(3, effects.SagaChapterLabel(name, 3, "shuffle any number of target cards from your graveyard into your library; add {U}{U}"),
 				effects.TargetCardInGraveyard("any number of target cards from your graveyard", effects.YouOwn()).WithCount(0, 0),
-				func(g *game.Game, item *game.StackItem) error {
-					if err := effects.R38ShuffleTargetGraveyardCardsIntoLibrary(g, item); err != nil {
-						return err
-					}
-					return effects.AddMana{Produced: "{U}{U}"}.Apply(effects.NewContext(g, item))
-				}),
+				effects.Do(
+					effects.Instruction(func(ctx *effects.Context) error {
+						return effects.R38ShuffleTargetGraveyardCardsIntoLibrary(ctx.Game, ctx.Item)
+					}),
+					effects.AddMana{Produced: "{U}{U}"},
+				)),
 		},
 	})
 }

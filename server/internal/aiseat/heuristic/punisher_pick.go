@@ -68,7 +68,7 @@ func (p *Policy) notePunisherPicks(st *state, moves []legal.Move) {
 // atPunisherBest moves decision d to the card's best pick when d is an
 // upkeep cast at a draw punisher (removesDrawPunisher) and that pick is
 // priced more than HeldPickMargin above d's plus the life the draw step's
-// trigger would cost the bot. A plan member at d's move is moved with it.
+// triggers would cost the bot. A plan member at d's move is moved with it.
 func (p *Policy) atPunisherBest(st *state, moves []legal.Move, d aiseat.Decision, plan []aiseat.PlanMember) (aiseat.Decision, []aiseat.PlanMember) {
 	if len(st.punisherCardBest) == 0 || d.Index < 0 || d.Index >= len(moves) || st.myEval == nil {
 		return d, plan
@@ -88,6 +88,7 @@ func (p *Policy) atPunisherBest(st *state, moves []legal.Move, d aiseat.Decision
 			loss += drawPunisherLoss(bc)
 		}
 	}
+	loss *= st.stepDraws(p.cfg) // #9577 (draw_step_loss.go)
 	life := st.myEval.Life
 	if loss >= life && !st.myEval.CantLoseLife {
 		// The draw step's draw kills the bot: answer it now.

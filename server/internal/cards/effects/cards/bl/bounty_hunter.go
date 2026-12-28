@@ -33,7 +33,7 @@ func init() {
 			},
 			{
 				Label:   "{T}: Destroy target creature with a bounty counter on it.",
-				Purpose: game.Purpose{Answers: game.AnswerRemove},
+				Purpose: game.Purpose{Answers: game.AnswerRemove, DestroysTarget: true},
 				Cost:    effects.TapCost(),
 				Targets: effects.TargetCreature("target creature with a bounty counter on it",
 					func(_ *game.Game, _ uuid.UUID, c game.Card) bool { return effects.HasCounterOfKind(c, "bounty") }),

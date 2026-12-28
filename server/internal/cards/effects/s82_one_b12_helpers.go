@@ -71,21 +71,6 @@ func S82OneB12SourceOil(ctx *Context) int {
 	return 0
 }
 
-// s82OneB12SacrificeAtEnd schedules "Sacrifice it at the beginning of the
-// next end step" for the tokens just made.
-func S82OneB12SacrificeAtEnd(ctx *Context, label string, made []uuid.UUID) error {
-	if len(made) == 0 {
-		return nil
-	}
-	return ScheduleDelayedTrigger{
-		At:         game.StepEnd,
-		Controller: ctx.Controller(),
-		Label:      label,
-		Cards:      made,
-		Body:       SacrificeListedCardsBody,
-	}.Apply(ctx)
-}
-
 // s82OneB12OilEventsThisTurn is the Churning Reservoir gate (it needs a
 // per-turn fact the engine keeps only as the event log): "an oil counter was
 // removed from a permanent you controlled this turn or a permanent with an

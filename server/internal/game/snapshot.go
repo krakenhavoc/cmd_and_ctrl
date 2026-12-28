@@ -1721,6 +1721,10 @@ type cardSnapshot struct {
 	// melded permanent out of play to the other card it became, carried
 	// because a delayed "return it" can outlive a restore. ADR 0145.
 	MeldSplitFrom *ObjectRef `json:"meldSplitFrom,omitempty"`
+	// SplitSiblings is Card.SplitSiblings: the other cards a melded or
+	// merged permanent became, on each of them (#9409). Additive within
+	// the schema; a file without it has only the carrier's link above.
+	SplitSiblings []ObjectRef `json:"splitSiblings,omitempty"`
 	// ClassLevel is the CR 716.2 level designation and Solved the
 	// CR 719.3 solved designation (ADR 0071 decision 6). Both carried,
 	// for NamedTribe's reason and one more: they are legal zero
@@ -3859,6 +3863,7 @@ func snapshotCard(c Card, cen *ContinuationCensus) cardSnapshot {
 		DealtDamageThisGameEpoch:   c.DealtDamageThisGameEpoch,
 		Meld:                       c.Meld.clone(),
 		MeldSplitFrom:              objectRefPtr(c.MeldSplitFrom),
+		SplitSiblings:              cloneObjectRefs(c.SplitSiblings),
 		ChosenColor:                c.ChosenColor,
 		ChosenPlayer:               c.ChosenPlayer,
 		ChosenSecondPlayer:         c.ChosenSecondPlayer,
@@ -5215,6 +5220,7 @@ func restoreCard(c *cardSnapshot) Card {
 		DealtDamageThisGameEpoch:   c.DealtDamageThisGameEpoch,
 		Meld:                       c.Meld.clone(),
 		MeldSplitFrom:              objectRefValue(c.MeldSplitFrom),
+		SplitSiblings:              cloneObjectRefs(c.SplitSiblings),
 		ChosenColor:                c.ChosenColor,
 		ChosenPlayer:               c.ChosenPlayer,
 		ChosenSecondPlayer:         c.ChosenSecondPlayer,

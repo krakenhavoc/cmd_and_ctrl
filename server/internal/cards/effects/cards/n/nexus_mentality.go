@@ -70,20 +70,8 @@ func nexusMentalityMove(_ *game.StackItem, ctx *effects.Context, occ int) error 
 	if !ok {
 		return nil
 	}
-	have := effects.SocB9CounterCounts(src)
-	for _, kind := range effects.SocB9CounterKinds(src) {
-		removed, err := effects.SocB9RemoveCounters(ctx, from, kind, have[kind])
-		if err != nil {
-			return err
-		}
-		if removed <= 0 {
-			continue
-		}
-		if err := (effects.AddCounter{Target: to, Kind: kind, N: removed}).Apply(ctx); err != nil {
-			return err
-		}
-	}
-	return nil
+	_, err := effects.MoveCountersOfEachKind(ctx, from, to, effects.SocB9CounterCounts(src))
+	return err
 }
 
 // nexusMentalityRemoveAndDraw is the second bullet.

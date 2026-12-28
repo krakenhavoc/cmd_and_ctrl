@@ -26,17 +26,21 @@ func init() {
 		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		Targets:      effects.TargetPlayer("target player"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
-			n := 0
-			if p := ctx.Game.PlayerByIDForEffect(ctx.Controller()); p != nil && p.Graveyard != nil {
-				n = len(p.Graveyard.Cards)
-			}
-			if err := effects.FinaleShuffleGraveyardIntoLibrary(ctx, ctx.Controller()); err != nil {
-				return err
-			}
-			if t, ok := ctx.ClauseTarget(0); ok && t.Kind == game.TargetPlayer && ctx.IsTargetLegal(t) {
-				return effects.MillCards{Player: t.ID, N: n}.Apply(ctx)
-			}
-			return nil
+			return ctx.Game.TuckCardsToLibraryKeyedForEffect(effects.GraveyardCardsOfPlayer(ctx.Game, ctx.Controller()),
+				game.TuckOptions{}, ctx.ItemTail(psychicSpiralShuffled))
 		},
 	})
 }
+
+// psychicSpiralShuffled is the shuffle and the mill, once every card has
+// moved: "that many" is the cards that reached the library. An on-disk key:
+// never renamed, never reused.
+var psychicSpiralShuffled = effects.CardTail("psychic-spiral/shuffle-then-mill", func(ctx *effects.Context, o game.TailOutcome) error {
+	if err := (effects.ShuffleLibrary{}).Apply(ctx); err != nil {
+		return err
+	}
+	if t, ok := ctx.ClauseTarget(0); ok && t.Kind == game.TargetPlayer && ctx.IsTargetLegal(t) {
+		return effects.MillCards{Player: t.ID, N: len(o.IDs)}.Apply(ctx)
+	}
+	return nil
+})

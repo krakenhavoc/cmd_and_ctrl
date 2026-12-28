@@ -25,9 +25,10 @@ import (
 // No simplification.
 func init() {
 	const label = "The Misty Mountains Cold — create a Treasure; with four or more Treasures, sacrifice this Saga and create a 6/6 red Dragon with flying"
+	chapter := effects.Do(effects.CreateToken{Template: effects.TreasureToken(), N: 1}, effects.Instruction(mistyMountainsColdCount))
 	chapters := make([]game.TriggeredAbility, 0, 4)
 	for n := 1; n <= 4; n++ {
-		chapters = append(chapters, effects.ChapterTrigger(n, label, mistyMountainsColdChapter))
+		chapters = append(chapters, effects.ChapterTrigger(n, label, chapter))
 	}
 	effects.Register(effects.Spec{
 		OracleID:     "c50282bd-4b57-4c7b-9598-ea67ba49248b",
@@ -43,13 +44,11 @@ var mistyMountainsColdSacrifice = effects.SacrificeThisThen("then/the-misty-moun
 	return effects.CreateToken{Template: effects.B14RedDragonToken(6), N: 1}.Apply(ctx)
 })
 
-// mistyMountainsColdChapter is every chapter: a Treasure, then the count.
-func mistyMountainsColdChapter(g *game.Game, item *game.StackItem) error {
-	if err := (effects.CreateToken{Template: effects.TreasureToken(), N: 1}).Apply(effects.NewContext(g, item)); err != nil {
-		return err
-	}
-	if len(effects.PermanentsControlledByMatching(g, item.Controller, effects.Subtype("Treasure"))) < 4 {
+// mistyMountainsColdCount is every chapter's second sentence, the Treasure it
+// just made counted.
+func mistyMountainsColdCount(ctx *effects.Context) error {
+	if len(effects.PermanentsControlledByMatching(ctx.Game, ctx.Controller(), effects.Subtype("Treasure"))) < 4 {
 		return nil
 	}
-	return mistyMountainsColdSacrifice(g, item)
+	return mistyMountainsColdSacrifice(ctx.Game, ctx.Item)
 }

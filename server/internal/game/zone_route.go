@@ -1080,7 +1080,7 @@ func (g *Game) executeZoneRouteLocked(ev *ReplacementEvent) (err error) {
 	if isMultiCardPtr(&moved) {
 		landed := dstZone
 		if redirected && dstZone.Kind == ZoneCommand {
-			g.sendMeldPassengersOnLocked(moved, dstZone, r.Dst, actor, leave)
+			g.sendMeldPassengersOnAtLocked(moved, dstZone, r.Dst, actor, r.ToBottom, r.Depth, leave)
 		} else {
 			g.landMeldPassengersLocked(moved, src.Kind, landed, actor,
 				r.ToBottom && !redirected, depthIf(!redirected, r.Depth),

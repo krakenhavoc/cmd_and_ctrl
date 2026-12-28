@@ -256,11 +256,14 @@ func (p *Policy) outlookValue(st *state, o outlook) float64 {
 	if o.drain > 0 {
 		lifeDown = make(map[string]int, len(st.opps))
 		for _, op := range st.opps {
+			lifeDown[op.ID] = o.drain * st.eachLossOn(op.ID, true)
+		}
+		for _, op := range st.oneLifeEach(st.opps) {
 			if op.Eliminated || op.Life <= 0 {
+				delete(lifeDown, op.ID)
 				continue
 			}
-			lifeDown[op.ID] = o.drain
-			extra += float64(min(o.drain, op.Life)) * p.cfg.DamageToOpponent * st.threatDamageScale(op.ID)
+			extra += float64(min(lifeDown[op.ID], op.Life)) * p.cfg.DamageToOpponent * st.threatDamageScale(op.ID)
 		}
 	}
 	if o.mana > 0 {

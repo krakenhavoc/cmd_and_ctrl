@@ -184,19 +184,10 @@ func moveCounterAskingItsNewKind(ctx *Context, name string, becomes game.OptionP
 
 // moveCounterAs is CR 122.5's move: a `kind` counter comes off `from` and a
 // `as` counter goes onto `to`, or nothing happens when either is impossible
-// (the same object, the counter gone, either permanent gone).
+// (game.CanMoveCounterForEffect).
 func moveCounterAs(ctx *Context, from, to uuid.UUID, kind, as string) error {
-	if from == to || !OnBattlefield(ctx.Game, from) || !OnBattlefield(ctx.Game, to) {
-		return nil
-	}
-	src, ok := ctx.Game.LookupCardForEffect(from)
-	if !ok || !slices.Contains(counterKindsOn(src), kind) {
-		return nil
-	}
-	if err := (AddCounter{Target: from, Kind: kind, N: -1}).Apply(ctx); err != nil {
-		return err
-	}
-	return AddCounter{Target: to, Kind: as, N: 1}.Apply(ctx)
+	_, err := moveCountersAs(ctx, from, to, kind, as, 1)
+	return err
 }
 
 // ByGnomeMeansKindPicked puts one counter of the chosen kind on the permanent

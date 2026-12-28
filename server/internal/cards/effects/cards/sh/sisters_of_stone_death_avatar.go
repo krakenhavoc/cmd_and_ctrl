@@ -31,7 +31,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{4}: Exile target creature that's blocking a creature you control.",
 			Zones:   effects.VanguardZone,
-			Purpose: game.Purpose{Answers: game.AnswerRemove},
+			Purpose: game.Purpose{Answers: game.AnswerRemove, RemovesByExile: true},
 			Cost:    effects.ManaCost("{4}"),
 			Targets: effects.TargetCreature("target creature that's blocking a creature you control", sistersAvatarBlockingMine),
 			Effect:  effects.ExileFirstTarget,

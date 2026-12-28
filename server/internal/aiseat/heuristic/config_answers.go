@@ -29,6 +29,26 @@ type AnswerConfig struct {
 	// in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-without:UpToRemovalNeedsPick`.
 	UpToRemovalNeedsPick bool
+	// RestrictRowStopsCombat prices an opposing pick of a "can't attack or
+	// block this turn" row by the block or the attack it stops
+	// (restrict_rows.go, #9466: Endbringer), not as removal. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:RestrictRowStopsCombat`.
+	RestrictRowStopsCombat bool
+	// TargetsPriceLifespan prices an opposing permanent with vanishing or
+	// fading, as a target, by the turns its counters leave it
+	// (lifespan_target.go, #9465: Ugin, the Ineffable's -3 at a Deep Forest
+	// Hermit about to go). On in DefaultConfig; off in BaselineConfig and
+	// the arena's `heuristic-without:TargetsPriceLifespan`.
+	TargetsPriceLifespan bool
+	// OwnPickKeepsHold holds a removal instant that also names a permanent
+	// of the bot's own it could have left out as long as the same cast
+	// without it, and counts the face-down 2/2 a removal gives back for the
+	// bot's own creature (own_pick_hold.go, #9467: Unexplained Absence at
+	// its own Swiftfoot Boots and Esix, while Esix alone was held). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:OwnPickKeepsHold`.
+	OwnPickKeepsHold bool
 	// WeakPickKeepsCard keeps a removal card in hand in the bot's own turn
 	// when the only pick free to go now is a noncreature permanent worth no
 	// more than holdRemovalShare of the card's best held pick (held_pick.go,
@@ -368,6 +388,13 @@ type AnswerConfig struct {
 	// Off (the baseline and `heuristic-without:FuelOrderSeesDoom`) it is
 	// ordered by its whole board value and can fall past the cap.
 	FuelOrderSeesDoom bool
+	// FuelReadsLastingBody prices a permanent the bot gives up (the
+	// enumerator's order of payments, an own_permanents pick, a cost's
+	// sacrifice) without a shrink that ends this turn, and its commander
+	// with the recast (lasting_fuel.go, #9463, data137). Off (the baseline
+	// and `heuristic-without:FuelReadsLastingBody`) every pair Annihilator
+	// offered held a commander Finality had shrunk.
+	FuelReadsLastingBody bool
 	// DestroySeesKeptPicks prices a cast's destroy pick at an opposing
 	// creature at no more than its controller pays to keep it: its
 	// cheapest free save (Yahenni's sacrifice, Selfless Spirit), a share
@@ -1444,6 +1471,9 @@ func answerDefaults(c *AnswerConfig) {
 	c.OpenedAttackMeetsReturn = true
 	c.UpToRemovalNeedsPick = true
 	c.WeakPickKeepsCard = true
+	c.OwnPickKeepsHold = true
+	c.TargetsPriceLifespan = true
+	c.RestrictRowStopsCombat = true
 	// #6696: leftover mana does not spend a removal card.
 	c.LeftoverKeepsAnswers = true
 	// #8612: and a bare modal bullet reads the card's "remove".
@@ -1537,6 +1567,8 @@ func answerDefaults(c *AnswerConfig) {
 	c.DoomedCounterBar = -1.00
 	// #8143: and the outlet offers that payment on a wide board.
 	c.FuelOrderSeesDoom = true
+	// #9463: nor is a creature shrunk this turn the cheapest to give up.
+	c.FuelReadsLastingBody = true
 	// #8222: and a destroy sees what its pick's controller keeps.
 	c.DestroySeesKeptPicks = true
 	// #8665: and the undying and persist creatures that come back.
@@ -1602,6 +1634,7 @@ func answerBaseline(c *AnswerConfig) {
 	c.DoomedAtFirstSight = false
 	c.DoomedCounters = false
 	c.FuelOrderSeesDoom = false
+	c.FuelReadsLastingBody = false
 	c.DestroySeesKeptPicks = false
 	c.RemovalSeesDeathReturns = false
 	c.RemovalSeesShields = false
@@ -1710,6 +1743,9 @@ func answerBaseline(c *AnswerConfig) {
 	c.OpenedAttackMeetsReturn = false
 	c.UpToRemovalNeedsPick = false
 	c.WeakPickKeepsCard = false
+	c.OwnPickKeepsHold = false
+	c.TargetsPriceLifespan = false
+	c.RestrictRowStopsCombat = false
 	c.LeftoverKeepsAnswers = false
 	c.LeftoverReadsBareModes = false
 	c.KeepAnswers = false

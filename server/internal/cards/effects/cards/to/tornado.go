@@ -25,7 +25,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:     label,
-			Purpose:   game.Purpose{Answers: game.AnswerRemove},
+			Purpose:   game.Purpose{Answers: game.AnswerRemove, DestroysTarget: true},
 			Cost:      effects.Plus(effects.ManaCost("{2}{G}"), effects.PayLifeCount(effects.OldB818ThreeLifePerVelocityCounter)),
 			Condition: effects.OncePerTurnActivation(label),
 			Targets:   effects.TargetPermanent("target permanent"),

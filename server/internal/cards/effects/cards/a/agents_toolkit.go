@@ -97,12 +97,6 @@ var agentsToolkitMoved = effects.OptionPickThen("option-pick/agents-toolkit-move
 		return nil
 	}
 	toolkit, creature, kind := r.Carry[0], r.Carry[1], r.Words[r.Index-1]
-	c, ok := ctx.Game.LookupCardForEffect(toolkit)
-	if !ok || !effects.OnBattlefield(ctx.Game, toolkit) || !effects.OnBattlefield(ctx.Game, creature) || c.Counters[kind] <= 0 {
-		return nil
-	}
-	if err := (effects.AddCounter{Target: toolkit, Kind: kind, N: -1}).Apply(ctx); err != nil {
-		return err
-	}
-	return ctx.Game.AddCounterByForEffect(ctx.Controller(), creature, kind, 1)
+	_, err := effects.MoveCounters(ctx, toolkit, creature, kind, 1)
+	return err
 })

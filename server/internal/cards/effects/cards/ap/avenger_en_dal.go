@@ -26,7 +26,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}{W}, {T}, Discard a card: Exile target attacking creature. Its controller gains life equal to its toughness.",
-			Purpose: game.Purpose{Answers: game.AnswerRemove},
+			Purpose: game.Purpose{Answers: game.AnswerRemove, RemovesByExile: true},
 			Cost:    effects.Plus(effects.ManaCost("{2}{W}"), effects.TapCost(), effects.DiscardACard()),
 			Targets: effects.TargetCreature("target attacking creature", effects.IsAttackingCreature()),
 			Effect: func(g *game.Game, item *game.StackItem) error {

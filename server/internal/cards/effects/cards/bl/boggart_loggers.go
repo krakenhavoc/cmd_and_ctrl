@@ -24,7 +24,7 @@ func init() {
 		PrintedKeywords: []string{"forestwalk"},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}{B}, Sacrifice this creature: Destroy target Treefolk or Forest.",
-			Purpose: game.Purpose{Answers: game.AnswerRemove},
+			Purpose: game.Purpose{Answers: game.AnswerRemove, DestroysTarget: true},
 			Cost:    effects.Plus(effects.ManaCost("{2}{B}"), effects.SacrificeThis()),
 			Targets: effects.TargetPermanent("target Treefolk or Forest", effects.Or(effects.HasSubtype("Treefolk"), effects.HasSubtype("Forest"))),
 			Effect:  effects.DestroyFirstLegalTarget,

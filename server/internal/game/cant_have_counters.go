@@ -74,14 +74,24 @@ func (e Characteristic) refusesCounters() bool {
 }
 
 // cantHaveCounterKindLocked is cantHaveCountersLocked for one kind of counter:
-// the whole prohibition, or the +1/+1-only one (Blightbeetle's "creatures your
-// opponents control can't have +1/+1 counters put on them").
+// the whole prohibition, the +1/+1-only one (Blightbeetle's "creatures your
+// opponents control can't have +1/+1 counters put on them") or the -1/-1-only
+// one (Melira, Sylvok Outcast's "creatures you control can't have -1/-1
+// counters put on them").
 func (g *Game) cantHaveCounterKindLocked(c *Card, kind string) bool {
 	if g.cantHaveCountersLocked(c) {
 		return true
 	}
-	return kind == CounterPlusOne && c != nil && g.Battlefield != nil &&
-		g.landingEntryCounters != c.InstanceID && g.Battlefield.Contains(c.InstanceID) && c.Effective().CantHavePlusOneCounters
+	if kind != CounterPlusOne && kind != CounterMinusOne {
+		return false
+	}
+	if c == nil || g.Battlefield == nil || g.landingEntryCounters == c.InstanceID || !g.Battlefield.Contains(c.InstanceID) {
+		return false
+	}
+	if kind == CounterMinusOne {
+		return c.Effective().CantHaveMinusOneCounters
+	}
+	return c.Effective().CantHavePlusOneCounters
 }
 
 // counterPlacementRefusedLocked reports whether `ev` is a counter
@@ -100,6 +110,9 @@ func (g *Game) counterPlacementRefusedLocked(ev *ReplacementEvent) bool {
 		}
 		return g.playerCantGetCountersLocked(ev.CounterPlayer)
 	}
+	// An earlier step of this resolution may have made the permanent, or the
+	// source of the prohibition, what it is now.
+	g.freshForEffectLocked()
 	return g.cantHaveCounterKindLocked(findBattlefieldCard(g, ev.CounterTarget), ev.CounterName)
 }
 
@@ -132,7 +145,7 @@ func (g *Game) entryRefusesCounterLocked(ev *ReplacementEvent, entered uuid.UUID
 	default:
 		return g.cantHaveCounterKindLocked(findBattlefieldCard(g, entered), kind)
 	}
-	return la.noCounters || (kind == CounterPlusOne && la.noPlusOne)
+	return la.noCounters || (kind == CounterPlusOne && la.noPlusOne) || (kind == CounterMinusOne && la.noMinusOne)
 }
 
 // EntryCantHaveCounterForEffect is entryRefusesCounterLocked for an entry
@@ -145,4 +158,23 @@ func (g *Game) EntryCantHaveCounterForEffect(ev *ReplacementEvent, kind string) 
 // the view and the catalog. Caller must hold g.mu (read is enough).
 func (g *Game) CantHaveCountersForEffect(cardID uuid.UUID) bool {
 	return g.cantHaveCountersLocked(findBattlefieldCard(g, cardID))
+}
+
+// CanMoveCounterForEffect reports whether a `kind` counter can be moved from
+// one permanent onto another as an `as` counter (the same kind but for a card
+// that says the moved counter becomes another). CR 122.5: moving a counter is
+// removing it from the first and putting it on the second, and if either isn't
+// possible no counter is removed from or put onto anything. So it is false
+// when `from` holds none or the counter can't be removed (Fear of Sleep
+// Paralysis), when `to` can't have that kind put on it (Solemnity,
+// Blightbeetle, Melira, Sylvok Outcast), and when either has left the
+// battlefield or the two are one permanent. A replacement that changes how
+// many counters are put (Hardened Scales, Vizier of Remedies) doesn't make the
+// move impossible. Caller must hold g.mu (write).
+func (g *Game) CanMoveCounterForEffect(from, to uuid.UUID, kind, as string) bool {
+	g.freshForEffectLocked()
+	src, dst := findBattlefieldCard(g, from), findBattlefieldCard(g, to)
+	return from != to && src != nil && dst != nil && src.Counters[kind] > 0 &&
+		g.effectReachesLocked(from) && g.effectReachesLocked(to) &&
+		!g.counterRemovalLockedLocked(src, kind) && !g.cantHaveCounterKindLocked(dst, as)
 }

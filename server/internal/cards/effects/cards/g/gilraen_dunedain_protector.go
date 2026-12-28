@@ -90,4 +90,4 @@ var s82GapB118GilraenReturnBody = game.SimpleDelayedBody("gilraen-dunedain-prote
 				{CardType: "creature", Counter: game.CounterLifelink, N: 1},
 			},
 		}.Apply(effects.NewContext(g, item))
-	})
+	}).PinsCards(game.ZoneExile)

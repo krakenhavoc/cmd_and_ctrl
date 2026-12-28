@@ -119,13 +119,13 @@ func (p *Policy) forcedAttackAhead(st *state) float64 {
 			}
 		}
 	}
-	next := nextTurnSeat(st.view)
+	next := st.turnAfter()
 	if next < 0 {
 		return 0
 	}
 	for k := range n {
 		id := seats[(next+k)%n].ID
-		if id == st.me {
+		if st.oursIsTurnOf(id) { // #9576 (shared_turn_next.go)
 			return 0
 		}
 		if seats[(next+k)%n].Eliminated {
