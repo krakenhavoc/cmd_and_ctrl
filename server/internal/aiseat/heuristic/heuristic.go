@@ -279,6 +279,13 @@ type state struct {
 	// ownLib is the bot's library as its own decklist reads it, or nil
 	// (Config.DrawsReadOwnLibrary, own_library.go, ADR 0247 §2).
 	ownLib *ownLibrary
+	// miracles is the printed miracle cost of each card of the bot's
+	// own decklist that has one, by name, and miracleBy what the deck's
+	// own granters would make each cost (aiseat.DeckCard.Miracle and
+	// MiracleBy, #9590); nil when the policy was not told this seat's
+	// deck.
+	miracles  map[string]string
+	miracleBy map[string]map[string]string
 	// drawsPerTurn is nextTurnCards, the cards the bot draws a turn
 	// (#7633, draw_punisher_lethal.go).
 	drawsPerTurn float64
@@ -890,6 +897,9 @@ func (p *Policy) newState(in aiseat.Input) *state {
 	st.pastTriggers = pastTriggers(v, st.myTurn, st.step, p.cfg.WaitPastGoadEnds)
 	p.noteLibrary(st)
 	st.ownLib = p.ownLibraryFor(st)
+	if p.ownNames != nil && p.ownDeckSeat == st.me {
+		st.miracles, st.miracleBy = p.ownNames.miracles, p.ownNames.miracleBy
+	}
 	st.drawsPerTurn = p.nextTurnCards(st)
 	p.noteEnterPayoffs(st)
 	p.noteSecondCasts(st)

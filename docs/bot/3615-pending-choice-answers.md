@@ -249,6 +249,20 @@ together.
   surveil binned it. An instant the bot can cast is now worth at least a
   card (`Weights.Hand`), as a look that puts it into hand already had it
   (`libraryPickValue`). `heuristic-without:DrawKeepsInstants`.
+- **A miracle as the next draw** (`TopReadsMiracle`, `miracle_top.go`,
+  #9590). The first card a player draws in a turn may be cast for its
+  miracle cost (CR 702.94a), and `drawValue` priced every card at its mana
+  cost. So Aminatou, Veil Piercer's upkeep surveil kept a Plains on top of
+  Athreos, Shroud-Veiled at six lands. A card on top is now priced at the
+  better of its two costs. Both miracle costs come from the bot's own
+  decklist, read off its cards' catalog rows: the printed one
+  (`aiseat.DeckCard.Miracle`), and the one a card of the deck that grants
+  miracle would give it (`DeckCard.MiracleBy`). The granted one counts
+  while the bot controls the granter: Aminatou's enchantments at their
+  cost less {4}, Lorehold's instants and sorceries, and every card under
+  Terminus, End of the Line or Molecule Man. An opponent's grant is never
+  read.
+  `heuristic-without:TopReadsMiracle`.
 - **A binned creature a free return brings back** (`BinnedCardsReturn`,
   `binned_returns.go`, #7331). A surveil and an explore priced the
   graveyard as the bottom of the library. A creature card they put there

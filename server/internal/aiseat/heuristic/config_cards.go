@@ -534,6 +534,14 @@ type CardFlowConfig struct {
 	// won. On in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-lookattopflat`.
 	PriceLookAtTop bool
+	// TopReadsMiracle prices a card the bot leaves on top of its own
+	// library at its miracle cost when that is cheaper (miracle_top.go,
+	// #9590): the printed cost on its decklist, or one a permanent it
+	// controls grants (Aminatou, Veil Piercer's enchantments). Off, a
+	// miracle card is priced at its mana cost, so Aminatou's surveil kept
+	// a Plains on top of Athreos. On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-without:TopReadsMiracle`.
+	TopReadsMiracle bool
 	// PutSeesZeroBody prices a creature card put from hand onto the
 	// battlefield whose body is all X counters (Walking Ballista) as the
 	// card lost, since it enters as a 0/0 and dies (puts.go, judged32:
@@ -734,6 +742,7 @@ func cardFlowDefaults(c *CardFlowConfig) {
 	c.KeepOrderedTop = true
 	// #3615 data52: a look_at_top order puts the best draw on top.
 	c.PriceLookAtTop = true
+	c.TopReadsMiracle = true
 	// judged32: a Ballista put from hand dies as a 0/0 (puts.go).
 	c.PutSeesZeroBody = true
 	// judged44: a row that exiles its own source pays for it.
@@ -832,6 +841,7 @@ func cardFlowBaseline(c *CardFlowConfig) {
 	c.OpponentTopWorst = false
 	c.KeepOrderedTop = false
 	c.PriceLookAtTop = false
+	c.TopReadsMiracle = false
 	c.PutSeesZeroBody = false
 	c.ChargeExileSelf = false
 	c.SurveilGrowsBoard = false
