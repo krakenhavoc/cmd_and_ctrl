@@ -317,6 +317,13 @@ type ManaConfig struct {
 	// the plan's Wayta, Trainer Prodigy was never cast. On in
 	// DefaultConfig; off in BaselineConfig.
 	PlanCastKeepsNext bool
+	// KeepReserveNoSpill makes a mana keep's reserve (keep_mana.go) give
+	// back a source its generic picks did not need: two Plains and Sol
+	// Ring reserved for {3} left the turn plan's first cast one mana
+	// short, so the plan's next member reserved nothing and was stranded
+	// (#9907, seed 14711702). On in DefaultConfig; off in BaselineConfig
+	// and `heuristic-without:KeepReserveNoSpill`.
+	KeepReserveNoSpill bool
 	// DropOpaqueRiderMana reads a mana row of the bot's own that the
 	// auto-tapper never plans (`auto_tap_skips`) as one that adds no mana
 	// (opaque_rider_mana.go, #8121). Off, the arena's
@@ -669,6 +676,8 @@ func manaDefaults(c *ManaConfig) {
 	// #8120: and a rock's payment keeps the card it ramps into.
 	c.RockKeepsRampTarget = true
 	c.PlanCastKeepsNext = true
+	// #9907: a reserve takes no mana its cost does not need.
+	c.KeepReserveNoSpill = true
 	// #8121: a row auto-pay never plans is no mana.
 	c.DropOpaqueRiderMana = true
 	// #8513: the worthier held instant of one cost is kept first.
@@ -790,6 +799,7 @@ func manaBaseline(c *ManaConfig) {
 	c.KeepManaSources = false
 	c.RockKeepsRampTarget = false
 	c.PlanCastKeepsNext = false
+	c.KeepReserveNoSpill = false
 	c.DropOpaqueRiderMana = false
 	c.KeepHeldByWorth = false
 	c.RockTieColours = false
