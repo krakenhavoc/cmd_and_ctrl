@@ -65,6 +65,9 @@ func init() {
 						}
 					}
 					for _, c := range ctx.ClauseTargets(1) {
+						if !ctx.IsTargetLegal(c) {
+							continue
+						}
 						if err := (effects.DealDamage{Source: item.SourceCardID, Target: c.ID, Amount: n}).Apply(ctx); err != nil {
 							return err
 						}

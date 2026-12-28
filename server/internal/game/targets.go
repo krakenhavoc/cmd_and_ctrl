@@ -2222,6 +2222,9 @@ func (g *Game) TargetStillLegalForEffect(item *StackItem, ref TargetRef) bool {
 	case TargetSelf, TargetNone:
 		return true
 	case TargetPlayer, TargetCard:
+		if g.targetIsNewObjectLocked(item, ref) || item.targetWasIllegal(ref) {
+			return false
+		}
 		// #764: the clause the ref was announced under, not the
 		// item's first clause — a two-slot spell's second pick is
 		// re-checked against its OWN predicate here.
