@@ -4103,6 +4103,7 @@
           {isAdmin}
           {sendAction}
           disabled={actionsDisabled($status)}
+          onNotSent={() => client.notSent()}
           {combatMode}
           {selectedCombatCardID}
           stagedAttackers={stagedAttackerIDs}

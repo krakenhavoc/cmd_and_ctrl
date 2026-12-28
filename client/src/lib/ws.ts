@@ -1135,6 +1135,12 @@ export class GameClient {
     this.raiseError(OFFLINE_ERROR_CODE, offlineSendMessage(what));
   }
 
+  // notSent says "your last action was not sent" for one the board stopped
+  // before it reached sendAction, because the table is not live (#9498).
+  notSent(): void {
+    this.failSend("last action");
+  }
+
   // raiseError publishes to the toast store and (re)starts the
   // auto-clear timer. Shared by the server `error` frame handler and
   // the client-side offline path above so both age out identically —

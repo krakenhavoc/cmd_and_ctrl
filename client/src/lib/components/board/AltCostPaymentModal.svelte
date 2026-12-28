@@ -55,6 +55,7 @@
   import { cancelAction, confirmAction } from "../../dock";
   import { zoomKey } from "../../touchInspect";
   import DockSheet from "./DockSheet.svelte";
+  import PickDropNote from "./PickDropNote.svelte";
 
   interface Props {
     // The spell being cast; null closes the modal.
@@ -187,6 +188,7 @@
         You also pay {offer.life} life.
       {/if}
     </p>
+    <PickDropNote bind:chosen {options} />
     {#if eachOf && eachOf.length > 0}
       <p class="prompt-hint">
         One card for each part: {eachOf.map((g) => g.label).join(", ")}.

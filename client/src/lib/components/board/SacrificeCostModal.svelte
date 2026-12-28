@@ -43,7 +43,6 @@
     fillsEachOf,
     fitsDifferent,
     fitsShares,
-    keepAvailablePicks,
     sacrificeAllWarning,
     sacrificeCeiling,
     sharesAllows,
@@ -54,6 +53,7 @@
   import { costPickHint } from "../../costHint";
   import { zoomKey } from "../../touchInspect";
   import DockSheet from "./DockSheet.svelte";
+  import PickDropNote from "./PickDropNote.svelte";
 
   interface Props {
     // The ability's source, for the heading.
@@ -153,17 +153,6 @@
     }
   });
 
-  // A picked permanent that leaves the battlefield while the picker is
-  // open (a chosen Treasure destroyed in response) drops out of the
-  // selection, so its slot frees up and a confirm never sends it.
-  $effect(() => {
-    const kept = keepAvailablePicks(
-      chosen,
-      options.map((c) => c.instance_id),
-    );
-    if (kept !== chosen) chosen = kept;
-  });
-
   const ready = $derived(
     all ||
       (canConfirmSacrificeRange(chosen, range, options.length) &&
@@ -233,6 +222,7 @@
     {secondary}
   >
     <p class="prompt-hint">{hint}</p>
+    <PickDropNote bind:chosen {options} />
     {#if all}
       <p class="prompt-hint error">{sacrificeAllWarning(options.length)}</p>
     {/if}
