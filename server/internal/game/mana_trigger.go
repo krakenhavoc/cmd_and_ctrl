@@ -95,6 +95,39 @@ type ManaProduced struct {
 // SourceID is the tapped permanent's instance ID.
 func (p ManaProduced) SourceID() uuid.UUID { return p.Source.InstanceID }
 
+// permanentTappedForManaLocked is the permanent tapped for mana, as it was
+// when it was tapped: the live one while it is on the battlefield, and
+// otherwise as it last existed there (CR 608.2h), because the ability's
+// cost may have sacrificed it. A Treasure sacrificed for mana is in no
+// zone by the time its colour is named, and a land in the graveyard is
+// neither tapped nor any land type an effect gave it. A source that was
+// never a permanent this turn is read where it is.
+//
+// Caller must hold g.mu.
+func (g *Game) permanentTappedForManaLocked(id uuid.UUID) (Card, bool) {
+	if c := findBattlefieldCard(g, id); c != nil {
+		return *c, true
+	}
+	var card Card
+	found := g.findCardByIDLocked(id)
+	if found != nil {
+		card = *found
+	}
+	info, ok := g.LastKnownPermanentForEffect(id)
+	if !ok {
+		return card, found != nil
+	}
+	card.InstanceID = id
+	if info.Copiable != nil {
+		card.setPrintedValues(*info.Copiable)
+	}
+	card.Controller = info.Controller
+	card.Tapped = info.Tapped
+	card.Counters = copyStringIntMap(info.Counters)
+	card.effective = &info.Characteristic
+	return card, true
+}
+
 // ProducedColorPipe renders p.Colors as a produced-mana string
 // offering one mana of any type produced — "{U}" for a single type,
 // "{U|G}" for two. The whole of "add one mana of any type that land

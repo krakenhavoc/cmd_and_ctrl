@@ -2359,9 +2359,10 @@ func (g *Game) ResolveManaChoice(choiceID, chooserID uuid.UUID, color string) er
 	// one in the queue. Fires only for a pick that came from TAPPING a
 	// permanent for mana: see PendingChoice.ManaTapped.
 	if tapped {
-		if card := g.findCardByIDLocked(source); card != nil {
+		// As it was when tapped: a Treasure has ceased to exist by now.
+		if card, ok := g.permanentTappedForManaLocked(source); ok {
 			g.fireManaTriggersLocked(ManaProduced{
-				Source:     *card,
+				Source:     card,
 				Controller: actor,
 				Colors:     colors,
 			}, nil, nil)
