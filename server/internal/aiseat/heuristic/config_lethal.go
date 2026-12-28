@@ -536,6 +536,14 @@ type LethalConfig struct {
 	// off (the baseline and `heuristic-without:WideGangBeforeBlocks`) the
 	// one-to-one blocks always go first.
 	WideGangBeforeBlocks bool
+	// GangWithoutSurvivor lets WideFindsGangKill's model of the defender
+	// block an attacker with a gang in which every blocker dies to it
+	// alone: three 2/2 tokens on a 2/4 commander, one of them lost
+	// (gang_without_survivor.go, #9786). The race's model is unchanged.
+	// On in DefaultConfig; off (the baseline and
+	// `heuristic-without:GangWithoutSurvivor`) a gang needs a blocker that
+	// lives through the attacker's damage.
+	GangWithoutSurvivor bool
 	// AssignSeparateKills declares the attackers no blocker can stop as
 	// the assignment that kills the most seats this turn, when that is two
 	// or more (lethal_assign.go, #3615 judged99): three flying Demons of 29,
@@ -744,6 +752,8 @@ func lethalDefaults(c *LethalConfig) {
 	c.WideFindsGangKill = true
 	// #8497: and makes them before a cheap one-to-one block.
 	c.WideGangBeforeBlocks = true
+	// data143: and gangs whose every member dies to the attacker alone.
+	c.GangWithoutSurvivor = true
 	c.AssignSeparateKills = true
 	// #7381: an attack trigger's token copy whose entry kills a seat.
 	c.AttackCopyKill = true
@@ -772,6 +782,7 @@ func lethalBaseline(c *LethalConfig) {
 	c.OwedJoinsKill = false
 	c.WideFindsGangKill = false
 	c.WideGangBeforeBlocks = false
+	c.GangWithoutSurvivor = false
 	c.AssignSeparateKills = false
 	c.AttackCopyKill = false
 	c.SwingAtLethalBurn = false
