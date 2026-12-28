@@ -286,6 +286,14 @@ type BlockConfig struct {
 	// Outlaw's Treasure counters, Purphoros's {2}{R}. On in DefaultConfig;
 	// off in BaselineConfig.
 	CrackBackTeamGrowth bool
+	// CrackBackEquips reads each opponent's attackers in the crack-back
+	// with the Equipment it leaves unattached, or on a creature that is
+	// not attacking, equipped onto its best attacker as its mana pays
+	// on its next turn (crack_back_equips.go, #9811, the #8362 look-ahead
+	// series): a Loxodon Warhammer lying beside Aurelia. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:CrackBackEquips`.
+	CrackBackEquips bool
 	// CrackBackCombatCounters reads those attackers with the +1/+1
 	// counters their controller's own beginning-of-combat rows (Fires
 	// your_combat) put on them first, through the counter doublers beside
@@ -932,6 +940,8 @@ func blockDefaults(c *BlockConfig) {
 	c.CrackBackReadsGoad = true
 	// #7546 (crack_back_growth.go).
 	c.CrackBackTeamGrowth = true
+	// #9811 (crack_back_equips.go).
+	c.CrackBackEquips = true
 	// #7692 (crack_back_combat.go).
 	c.CrackBackCombatCounters = true
 	// #6611: a token trades up, an engine is worth killing.
@@ -1094,6 +1104,7 @@ func blockBaseline(c *BlockConfig) {
 	c.CrackBackFocus = false
 	c.CrackBackReadsGoad = false
 	c.CrackBackTeamGrowth = false
+	c.CrackBackEquips = false
 	c.CrackBackCombatCounters = false
 	c.BlockTradesByCard = false
 	c.BlockLifeCurve = false

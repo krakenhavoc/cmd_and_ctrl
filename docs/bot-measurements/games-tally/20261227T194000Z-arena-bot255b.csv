@@ -1,0 +1,3 @@
+date,tool,rev,table,seats,games,estimate,note
+2026-12-27T19:15:00Z,arena,feat/bot-r11-bot255-2@ce2fa09181b5,commander,4,72,0,heuristic-without:GraveyardPickMassReturn heuristic (both seatings)
+2026-12-27T19:50:00Z,strength,feat/bot-r11-bot255-2@ce2fa09181b5,curated,4,24,0,heuristic vs heuristic-pinned

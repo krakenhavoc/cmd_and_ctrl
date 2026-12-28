@@ -37,10 +37,11 @@ import (
 // the crack-back never counted as an attacker.
 
 // grownTeam is theirs, seat's attackers on its next turn, as its own
-// beginning-of-combat counters (combatGrown, #7692) and then its best
-// activated growth row (activatedGrown) leave them.
+// beginning-of-combat counters (combatGrown, #7692), its loose Equipment
+// (equippedGrown, crack_back_equips.go) and then its best activated growth
+// row (activatedGrown) leave them.
 func (st *state) grownTeam(seat string, theirs []*protocol.CardView, gone ...map[string]bool) []*protocol.CardView {
-	return st.activatedGrown(seat, st.combatGrown(seat, theirs, gone...), gone...)
+	return st.activatedGrown(seat, st.equippedGrown(seat, st.combatGrown(seat, theirs, gone...), gone...), gone...)
 }
 
 // activatedGrown is theirs, seat's attackers on its next turn, as its best
@@ -78,6 +79,18 @@ func (st *state) activatedGrown(seat string, theirs []*protocol.CardView, gone .
 				best, bestTimes, bestAdded = ab.Purpose, times, added
 			}
 		}
+	}
+	// #9101: or one creature's own pump (self_pumps.go).
+	if i, pw, tg, kw := st.selfPumpGrowth(seat, theirs, gone); i >= 0 && pw > bestAdded {
+		out := slices.Clone(theirs)
+		cp := *theirs[i]
+		cp.Power += pw
+		cp.Toughness += tg
+		if len(kw) > 0 {
+			cp.Abilities = append(slices.Clone(theirs[i].Abilities), kw...)
+		}
+		out[i] = &cp
+		return out
 	}
 	if best == nil {
 		return theirs

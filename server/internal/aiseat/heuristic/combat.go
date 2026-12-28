@@ -1033,22 +1033,35 @@ func (p *Policy) lethalPushAs(st *state, def *SeatEval, as *protocol.CardView) b
 		}
 		attackers = append(attackers, st.mateSwing()...)
 	}
+	// #9101: and with each attacker's own pump the mana pays for
+	// (self_pumps.go): the swing kills when any one of them does.
+	swings := st.selfPumpSwings(attackers)
 	// #6728: commander damage and poison kill a seat this turn too
 	// (kill_tracks.go), whatever its life.
-	if p.trackKill(st, def, attackers) {
-		return true
+	for _, sw := range swings {
+		if p.trackKill(st, def, sw) {
+			return true
+		}
 	}
 	// ADR 0057 Decision 6: damage can't finish a seat whose life
 	// can't make it lose, so an all-in swing at it is never lethal.
 	if def.CantLoseLife {
 		return false
 	}
-	attackers = append(attackers, elsewhere...)
-	if p.cfg.SearchLethal {
-		// #6610: double strike and protection count (lethal_search.go).
-		return lethalCombat(st, def.ID, attackers, blockers) >= def.Life
+	for _, sw := range swings {
+		sw = slices.Concat(sw, elsewhere)
+		if p.cfg.SearchLethal {
+			// #6610: double strike and protection count (lethal_search.go).
+			if lethalCombat(st, def.ID, sw, blockers) >= def.Life {
+				return true
+			}
+			continue
+		}
+		if unblockedPower(st, def.ID, sw, blockers) >= def.Life {
+			return true
+		}
 	}
-	return unblockedPower(st, def.ID, attackers, blockers) >= def.Life
+	return false
 }
 
 // unblockedPower is the damage that connects when the defender blocks

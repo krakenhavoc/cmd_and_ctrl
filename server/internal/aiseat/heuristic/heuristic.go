@@ -99,6 +99,10 @@ type Policy struct {
 	// cleanup's discard keeps (Config.CleanupKeepsAnswer,
 	// cleanup_keeps_answer.go).
 	cleanupKept *keptAnswer
+	// discardHolds is the cards held this turn for a later window, with
+	// what each hold was worth (Config.DiscardKeepsHeldUp,
+	// discard_held_up.go).
+	discardHolds *turnPrices
 	// freeThisTurn is the free activations the policy chose this turn
 	// (#2777, free_repeat.go).
 	freeThisTurn *turnFreeActivations
@@ -204,6 +208,7 @@ func (p *Policy) Reset() {
 	p.tail = nil
 	p.heldThisTurn = nil
 	p.cleanupKept = nil
+	p.discardHolds = nil
 	p.freeThisTurn = nil
 	p.grantsThisTurn = nil
 	p.benefitsThisTurn = nil
@@ -303,6 +308,10 @@ type state struct {
 	// cleanupKept is the card this turn's cleanup discard keeps, or ""
 	// (cleanup_keeps_answer.go, #7608).
 	cleanupKept string
+	// heldUp is the cards this turn's holdUp kept mana open for, with
+	// what each hold was worth (Config.DiscardKeepsHeldUp,
+	// discard_held_up.go); nil when there are none.
+	heldUp map[string]float64
 	// wardReadsAttached is Config.WardReadsAttached (#7829).
 	wardReadsAttached bool
 	// wardReadsLostGrant is Config.WardReadsLostGrant (#9608).
@@ -594,8 +603,12 @@ type state struct {
 	sharedNext bool
 	// crackGrowth is Config.CrackBackTeamGrowth (crack_back_growth.go, #7546).
 	crackGrowth bool
+	// selfPumps is Config.ActivatedSelfPumps (self_pumps.go, #9101).
+	selfPumps bool
 	// crackCombat is Config.CrackBackCombatCounters (crack_back_combat.go, #7692).
 	crackCombat bool
+	// crackEquips is Config.CrackBackEquips (crack_back_equips.go, #9811).
+	crackEquips bool
 	// borrowed is the bot's creatures that go back to their owner at end
 	// of turn (home_worth.go, #7640). Nil with
 	// Config.BorrowedCreaturesAttack off.
@@ -771,6 +784,9 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		sharedNext:           p.cfg.SharedTurnNext,
 		crackGrowth:          p.cfg.CrackBackTeamGrowth,
 		crackCombat:          p.cfg.CrackBackCombatCounters,
+		crackEquips:          p.cfg.CrackBackEquips,
+		// #9101 (self_pumps.go).
+		selfPumps: p.cfg.ActivatedSelfPumps,
 		// #6724 (attack_pings.go).
 		attackPings: p.cfg.AttackPings,
 		// #6610 (attack_pings.go).
@@ -803,6 +819,7 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		faceCastPurpose: p.cfg.FaceCastReadsPurpose,
 	}
 	st.cleanupKept = p.keptAtCleanup(st)
+	st.heldUp = p.heldThisTurnPrices(st)
 	p.scaleLifeToStart(st)
 	st.evals = st.w.Evaluate(*v)
 	p.markLockedSeats(st)

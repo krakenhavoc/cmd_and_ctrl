@@ -42,8 +42,12 @@ const blitzRidersLabel = "Blitz — haste, and draws a card when it dies"
 var blitzSacrificeBody BodyRef
 
 func init() {
-	blitzSacrificeBody = DelayedBody("blitz/sacrifice", blitzSacrifice).removesAtAmountEpoch(RemovedBySacrifice)
+	blitzSacrificeBody = DelayedBody("blitz/sacrifice", blitzSacrifice).removesAtAmountEpoch(RemovedBySacrifice).
+		Footprint(FootprintStep{Kind: FootprintSacrificeTargets}) // #9098
 }
+
+// BlitzSacrificeBody is the delayed sacrifice's body, for tests.
+func BlitzSacrificeBody() BodyRef { return blitzSacrificeBody }
 
 // ApplyBlitzRidersForEffect gives the permanent `cardID` haste and "When
 // this creature dies, draw a card." for as long as it remains on the

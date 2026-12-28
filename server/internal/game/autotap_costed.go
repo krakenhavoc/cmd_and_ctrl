@@ -253,9 +253,12 @@ type costedSolver struct {
 	consumed [][]bool
 	owner    [][]int
 	color    [][]string
-	taken    map[uuid.UUID]bool
-	reqs     []ownedReq
-	m        int
+	// gen marks a slot booked for a generic mana (generic()), which any
+	// colour pays (tap80, keepFunding).
+	gen   [][]bool
+	taken map[uuid.UUID]bool
+	reqs  []ownedReq
+	m     int
 	// spellGeneric is the cost's own generic, X included.
 	spellGeneric int
 	// costGeneric[j] is chain member j's generic.
@@ -446,7 +449,7 @@ func keepSources(sources []tapSource, keep func(tapSource) bool) []tapSource {
 // of search budget rather than of candidates. `pool` is the floating
 // mana it may spend (autoTapCostedPooledLocked).
 func (g *Game) searchCostedLocked(p *Player, pool ManaPool, costed, ordinary []tapSource, cost ParsedCost, xValue int, wish *autoTapWish) (tapPlan, bool, bool) {
-	plan, ok, exhausted, _ := searchCostedChains(costed, ordinary, floatingSources(pool), cost, xValue, autoTapSpendBudget(g, p.ID, wish), AutoTapBudget)
+	plan, ok, exhausted, _ := searchCostedChains(costed, ordinary, floatingSources(pool), cost, xValue, autoTapSpendBudget(g, p.ID, wish), AutoTapBudget, wish.keepColors())
 	return plan, ok, exhausted
 }
 
@@ -454,7 +457,11 @@ func (g *Game) searchCostedLocked(p *Player, pool ManaPool, costed, ordinary []t
 // costed sources, shortest first, with `budget` nodes. It also returns
 // the budget left, which the twin skip must leave as it was
 // (autotap_costed_twins.go).
-func searchCostedChains(costed, ordinary, floating []tapSource, cost ParsedCost, xValue int, painBudget spendBudget, budget int) (tapPlan, bool, bool, int) {
+//
+// tap80 (#9051): `keep` is the colours the payer's held cards need
+// (spendWish.keep); the solved chain's generic funding avoids them
+// (keepFunding). Zero for every payment but an auto-paid cast.
+func searchCostedChains(costed, ordinary, floating []tapSource, cost ParsedCost, xValue int, painBudget spendBudget, budget int, keep [5]int) (tapPlan, bool, bool, int) {
 	keys := make([]string, len(costed))
 	for i := range costed {
 		keys[i] = costedShapeKey(costed[i])
@@ -469,7 +476,7 @@ func searchCostedChains(costed, ordinary, floating []tapSource, cost ParsedCost,
 			return nil, false
 		}
 		if len(seq) == size {
-			return solveCostedChain(costed, seq, ordinary, floating, cost, xValue, painBudget, &budget, twins)
+			return solveCostedChain(costed, seq, ordinary, floating, cost, xValue, painBudget, &budget, twins, keep)
 		}
 		for i := range costed {
 			if chosen[i] || chainHasCard(costed, seq, costed[i].CardID) {
@@ -622,6 +629,7 @@ func solveCostedChain(
 	xValue int, painBudget spendBudget,
 	budget *int,
 	twins *costedTwins,
+	keep [5]int,
 ) (tapPlan, bool) {
 	m := len(seq)
 	s := &costedSolver{
@@ -662,6 +670,7 @@ func solveCostedChain(
 	if !s.colored(0) {
 		return nil, false
 	}
+	s.keepFunding(keep)
 	return s.plan(), true
 }
 
@@ -678,6 +687,7 @@ func (s *costedSolver) add(src costedSrc, used bool) {
 	}
 	s.owner = append(s.owner, owners)
 	s.color = append(s.color, make([]string, n))
+	s.gen = append(s.gen, make([]bool, n))
 }
 
 func (s *costedSolver) use(i int) {
@@ -702,6 +712,7 @@ func (s *costedSolver) unbook(i, k int) {
 	s.consumed[i][k] = false
 	s.owner[i][k] = -1
 	s.color[i][k] = ""
+	s.gen[i][k] = false
 }
 
 // usable reports whether an unused ordinary source may join the plan:
@@ -850,6 +861,7 @@ func (s *costedSolver) generic() bool {
 				continue
 			}
 			s.book(i, k, owner, genericColorFor(s.srcs[i].Slots[k]))
+			s.gen[i][k] = true
 			booked = append(booked, slotRef{i, k})
 			units--
 		}

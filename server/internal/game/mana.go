@@ -370,6 +370,18 @@ func (p ManaPool) allocate(cost ParsedCost, xValue int, ctx ManaSpendContext, st
 // (#3855, paper_payment.go). The unpaid requirements come back as runs
 // (#3904), so a long one is one entry.
 func (p ManaPool) allocateRest(cost ParsedCost, xValue int, ctx ManaSpendContext, strategy ManaSpendStrategy) (used, xUsed []int, unpaid []reqRun, need int) {
+	used, xUsed, unpaid, need = p.allocateRestAsPrinted(cost, xValue, ctx, strategy)
+	// tap80 (#9052): an auto-paid cast may pay a twobrid pip as two
+	// generic to keep its colour for a held card (autotap_twobrid_keep.go).
+	if len(unpaid) == 0 && need == 0 {
+		used, xUsed = p.twobridKept(cost, xValue, ctx, strategy, used, xUsed)
+	}
+	return used, xUsed, unpaid, need
+}
+
+// allocateRestAsPrinted is allocateRest with each twobrid pip paid in its
+// colour whenever that colour is there.
+func (p ManaPool) allocateRestAsPrinted(cost ParsedCost, xValue int, ctx ManaSpendContext, strategy ManaSpendStrategy) (used, xUsed []int, unpaid []reqRun, need int) {
 	used = make([]int, len(p))
 	// One pass decides which runs are legal here and in what order
 	// the solver should prefer them. Every pass below walks `order`

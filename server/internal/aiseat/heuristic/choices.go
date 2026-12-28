@@ -1861,6 +1861,8 @@ func (st *state) valueKeptInHand(cfg Config, ch *protocol.PendingChoiceView, nam
 			// Named is discarded: what the bot's own discard payoffs
 			// pay for it (discard_payoff.go) is kept too.
 			kept += st.discardPayoff(cfg, c) + st.forcedDiscardCredit(cfg, c, forced) - st.answerDiscardCost(cfg, c) + st.discardBackCredit(cfg, c)
+			// #9120 (discard_held_up.go): the card this turn's hold-up is for.
+			kept -= st.heldUpCost(id)
 			continue
 		}
 		if !manifest && strings.Contains(strings.ToLower(ch.Reason), "discard") {

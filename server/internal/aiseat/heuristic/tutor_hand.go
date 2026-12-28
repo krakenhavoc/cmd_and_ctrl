@@ -100,7 +100,11 @@ func (st *state) tutorPickBase(cfg Config, c *protocol.CardView) float64 {
 		return 0
 	}
 	sources := st.manaSources()
-	if isLand(c) || isPureRock(c) && st.rampSpare(cfg, sources) {
+	if isLand(c) {
+		// #9126 (tutor_land_unlock.go): and what it unlocks in hand.
+		return max(st.libraryPickValue(cfg, c), st.tutoredLandUnlock(cfg, c, sources))
+	}
+	if isPureRock(c) && st.rampSpare(cfg, sources) {
 		return st.libraryPickValue(cfg, c)
 	}
 	v := st.nonlandKeepValue(cfg, c)

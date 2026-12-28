@@ -1,0 +1,2 @@
+date,tool,rev,table,seats,games,estimate,note
+2026-12-27T18:59:04Z,arena,c0f503768946,standard,2,64,0,heuristic-without:ActivatedSelfPumps heuristic

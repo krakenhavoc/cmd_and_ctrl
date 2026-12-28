@@ -68,6 +68,9 @@ type graveyardPlan struct {
 	// with terms (Victimize), nil when it holds none.
 	// withConditionalReturns (conditional_returns.go) sets it.
 	conditional func(*protocol.CardView) float64
+	// mass is set when the bot holds a mass return it can cast
+	// (graveyard_pick_mass.go).
+	mass bool
 }
 
 // worthOf is c on the battlefield, by pl's worth.
@@ -110,6 +113,8 @@ func (st *state) graveyardPlanFor(cfg Config, ch *protocol.PendingChoiceView) gr
 			soon = soon || returnsCreatures(&ch.Options[i])
 		}
 	}
+	// #9138 (graveyard_pick_mass.go): a mass return brings them all.
+	pl.mass = st.massReturnReady(cfg)
 	switch {
 	case ready:
 		pl.share = graveyardSearchReady
@@ -139,6 +144,9 @@ func (st *state) graveyardPickValue(cfg Config, pl graveyardPlan, c *protocol.Ca
 	if isCreature(c) {
 		cv := pl.worthOf(st, c)
 		back = pl.share * (max(cv-pl.best, 0) + graveyardPickBackup*min(cv, pl.best))
+		if pl.mass {
+			back = max(back, cv)
+		}
 		if pl.conditional != nil {
 			back = max(back, pl.conditional(c))
 		}

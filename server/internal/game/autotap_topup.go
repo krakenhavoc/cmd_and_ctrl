@@ -235,6 +235,14 @@ func poolShortfalls(pool ManaPool, cost ParsedCost, xValue int, ctx ManaSpendCon
 		}
 		if k == len(flexible) {
 			out = append(out, shortfallCost(cost, unpaid, need-total))
+			// tap80 (#9149): a twobrid pip no floating mana of its colour
+			// paid is also two of anything (CR 107.4e), so the mana left
+			// floating may pay that generic, as the pool pays it
+			// (foldUnpaidTwobrid). Offered after the printed shortfall, so
+			// a board that funds that one keeps its plan.
+			if alt, extra, ok := twobridUnpaidAsGeneric(cost, unpaid); ok {
+				out = append(out, shortfallCost(cost, alt, need+extra-total))
+			}
 			return
 		}
 		i := flexible[k]
@@ -264,6 +272,25 @@ func poolShortfalls(pool ManaPool, cost ParsedCost, xValue int, ctx ManaSpendCon
 	}
 	credit(0)
 	return undominatedShortfalls(out)
+}
+
+// twobridUnpaidAsGeneric is `unpaid` with every unpaid twobrid pip
+// (CR 107.4e) marked paid, and the generic those pips owe instead, when
+// there is one (#9149).
+func twobridUnpaidAsGeneric(cost ParsedCost, unpaid []bool) ([]bool, int, bool) {
+	var alt []bool
+	extra := 0
+	for i, req := range cost.Required {
+		if !unpaid[i] || !req.isTwobrid() || req.AnyMana {
+			continue
+		}
+		if alt == nil {
+			alt = slices.Clone(unpaid)
+		}
+		alt[i] = false
+		extra = satAddMana(extra, req.NumericAlt)
+	}
+	return alt, extra, alt != nil
 }
 
 // poolCreditColors is the colours of token that may be credited to one

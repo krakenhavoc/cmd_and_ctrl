@@ -1,0 +1,2 @@
+date,tool,rev,table,seats,games,estimate,note
+2026-12-28T07:50:01Z,arena-pressure,feat/bot-r11-strength35-1@8a659e1f4cdc,commander,4,4,0,random heuristic heuristic heuristic
