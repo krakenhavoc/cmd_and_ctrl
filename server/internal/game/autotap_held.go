@@ -757,7 +757,7 @@ func (j *heldJudge) judge(plan tapPlan, sources []tapSource) (heldScore, heldThr
 	t.reads = j.wish.readsUsed(j.g, j.controller, read)
 	j.float = nil
 	if j.paid != nil {
-		j.float = floatAfter(plan, sources, *j.paid)
+		j.float = floatAfter(plan, sources, *j.paid, j.castKeep())
 	}
 	// #6933: mana left counts only for a plan that spends nothing dear.
 	// A dear source (a Treasure, a costless once-each-turn ability) is a

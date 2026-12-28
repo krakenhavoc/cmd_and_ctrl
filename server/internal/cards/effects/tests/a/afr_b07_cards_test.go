@@ -148,6 +148,27 @@ func TestAfrB07ShessraEndStepPaysTwoLifeForACard(t *testing.T) {
 	}
 }
 
+// TestAfrB07ShessraAtOneLifeDoesNotAsk is #9025: at 1 life its controller
+// can't pay 2 (CR 119.4), so the end step asks nothing and draws nothing.
+func TestAfrB07ShessraAtOneLifeDoesNotAsk(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me, opp := g.Seats[0], g.Seats[1]
+	effectstest.B12Push(g, me.ID, "Shessra, Death's Whisper", "Legendary Creature — Human Elf Warlock", afrB07Shessra, 1, 3)
+	bear := effectstest.B12Creature(g, opp.ID, "Their Bear", "Creature — Bear", 2, 2)
+	effectstest.AdvanceToMain(t, g)
+	effectstest.KillCreature(t, g, opp.ID, bear)
+	me.Life = 1
+	hand := me.Hand.Size()
+	effectstest.AdvanceTo(t, g, game.StepEnd)
+	effectstest.PassPriorityAroundTable(t, g)
+	if c := effectstest.LatestConfirmFor(g, me.ID); c != nil {
+		t.Fatalf("Shessra asked a payment its controller can't make: %q", c.Reason)
+	}
+	if me.Life != 1 || me.Hand.Size() != hand {
+		t.Errorf("life %d, hand %d→%d; want 1 life and no card", me.Life, hand, me.Hand.Size())
+	}
+}
+
 func TestAfrB07ShessraEntersMakesATargetCreatureBlock(t *testing.T) {
 	g := effectstest.NewCatalogGame(t)
 	me := g.Seats[g.Turn.ActiveSeat]

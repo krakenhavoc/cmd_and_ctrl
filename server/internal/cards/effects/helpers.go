@@ -1616,20 +1616,15 @@ func TargetPlayerMillsEffect(n int) Effect {
 	}
 }
 
-// plusOneCounterOnChosenTargets is "put a +1/+1 counter on target
+// PlusOneCounterOnChosenTargets is "put a +1/+1 counter on target
 // creature": a triggered ability's Effect that reads the creature(s) the
 // controller chose from the item and puts one counter on each that is
 // still a legal target as it resolves (CR 608.2b). Ivy Lane Denizen and
 // Sunrise Cavalier are the same body behind different conditions.
-func PlusOneCounterOnChosenTargets(g *game.Game, item *game.StackItem) error {
-	ctx := NewContext(g, item)
-	for _, t := range ctx.LegalTargets() {
-		if err := (AddCounter{Target: t.ID, Kind: "+1/+1", N: 1}).Apply(ctx); err != nil {
-			return err
-		}
-	}
-	return nil
-}
+//
+// A Do of CountersOnEachChosenTarget, so the row declares its footprint
+// (#9069).
+var PlusOneCounterOnChosenTargets = Do(CountersOnEachChosenTarget{Kind: game.CounterPlusOne, N: 1})
 
 // searchForACardThenLoseLife is "Search your library for a card, put
 // that card into your hand, then shuffle. You lose N life." as an
@@ -1684,16 +1679,10 @@ func DamageEachMatchingAndEachOpponent(ctx *Context, match CardPredicate, n int)
 // first target that is still legal at resolution (CR 608.2b) and does
 // nothing when none is. The target clause itself is declared on the
 // ability (Idyllic Grange, Luminarch Aspirant).
-func PlusOneCounterOnChosenTarget(g *game.Game, item *game.StackItem) error {
-	ctx := NewContext(g, item)
-	for _, t := range ctx.LegalTargets() {
-		if t.Kind != game.TargetCard {
-			continue
-		}
-		return AddCounter{Target: t.ID, Kind: game.CounterPlusOne, N: 1}.Apply(ctx)
-	}
-	return nil
-}
+//
+// A Do of CounterOnChosenTarget, so the row declares its footprint
+// (#9069).
+var PlusOneCounterOnChosenTarget = Do(CounterOnChosenTarget{Kind: game.CounterPlusOne, N: 1})
 
 // bounceEachLegalTarget is "return [up to N] target <things> to their
 // owners' hands" as a trigger or ability body: every target still legal at
@@ -1722,15 +1711,10 @@ func replacementSourceController(_ *game.ReplacementEvent, _ *game.Game, src *ga
 // target still legal as it resolves (CR 608.2b), nothing when none is
 // (Shortcut to Mushrooms, Bifur, Melodic Rider, The Mountain-king's
 // Return).
-func PlusOneCounterOnTheTarget(g *game.Game, item *game.StackItem) error {
-	ctx := NewContext(g, item)
-	for _, t := range ctx.LegalTargets() {
-		if t.Kind == game.TargetCard {
-			return AddCounter{Target: t.ID, Kind: game.CounterPlusOne, N: 1}.Apply(ctx)
-		}
-	}
-	return nil
-}
+//
+// A Do of CounterOnChosenTarget, so the row declares its footprint
+// (#9069).
+var PlusOneCounterOnTheTarget = Do(CounterOnChosenTarget{Kind: game.CounterPlusOne, N: 1})
 
 // eachOpponentSacrificesACreature is "each opponent sacrifices a creature
 // of their choice": every other player chooses and sacrifices their own

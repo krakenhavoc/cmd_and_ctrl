@@ -337,6 +337,23 @@ type StackConfig struct {
 	// the commander's board price alone, and the bot held Swan Song while
 	// Infernal Grasp took its attacking Veyran (−0.10).
 	CounterSavesCommander bool
+	// PayUnlessReadsOpenMana declines a pay-unless counter
+	// (Purpose.CounterUnlessPays) whose every pick is an opponent's
+	// spell whose controller has the tax in open or floating mana
+	// (payable_tax.go, #9114, judged113). Off (the baseline and
+	// `heuristic-without:PayUnlessReadsOpenMana`) such a pick is priced
+	// as a hard counter, and the bot cast Spell Pierce at a Treasure
+	// Cruise whose caster had 16 mana open.
+	PayUnlessReadsOpenMana bool
+	// CounterNetsRemovalGift credits a counter at an opponent's removal
+	// aimed at a permanent of the bot's with the save less what the
+	// removal's declared `returns` would give the bot: Pongify's 3/3 Ape,
+	// Stroke of Midnight's 1/1, Path to Exile's land
+	// (counter_forgone_gift.go, #9102, bot253). Off (the baseline and
+	// `heuristic-without:CounterNetsRemovalGift`) the save is the
+	// permanent's whole price, and Force of Negation kept Baleful Strix
+	// from Pongify (+1.03).
+	CounterNetsRemovalGift bool
 }
 
 // stackDefaults sets the shipped values.
@@ -421,6 +438,10 @@ func stackDefaults(c *StackConfig) {
 	c.StackExileIgnoresIndestructible = true
 	// #8568: a counter saves the commander's tax, not its body alone.
 	c.CounterSavesCommander = true
+	// #9114: no pay-unless counter at a caster who can pay.
+	c.PayUnlessReadsOpenMana = true
+	// #9102: less the token the removal would give the bot.
+	c.CounterNetsRemovalGift = true
 }
 
 // stackBaseline turns off what BaselineConfig leaves out.
@@ -468,4 +489,6 @@ func stackBaseline(c *StackConfig) {
 	c.StackTriggerSweeps = false
 	c.StackExileIgnoresIndestructible = false
 	c.CounterSavesCommander = false
+	c.PayUnlessReadsOpenMana = false
+	c.CounterNetsRemovalGift = false
 }

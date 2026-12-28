@@ -36,7 +36,11 @@ import (
 // missing from `sources`, a source that makes several of one pick, a
 // costed plan whose slots are not all booked): such a plan counts no
 // floating mana, as before.
-func floatAfter(plan tapPlan, sources []tapSource, cost ParsedCost) [][]string {
+//
+// tap78 (#8987): for a cast, `keep` is the colours its held cards need
+// (heldKeepColors), which the pool's spend pays the generic part with
+// last, as spendGenericKeeping does.
+func floatAfter(plan tapPlan, sources []tapSource, cost ParsedCost, keep [5]int) [][]string {
 	costed := false
 	for _, e := range plan {
 		costed = costed || e.Costed
@@ -100,16 +104,27 @@ func floatAfter(plan tapPlan, sources []tapSource, cost ParsedCost) [][]string {
 	// mana the executor may still make in more than one colour last. The
 	// first mana met used to pay it, so the judge read Thran Dynamo's {C}
 	// as floating where the pool spends it first and floats the colour.
+	var left [5]int
 	rank := func(opts []string) int {
 		if len(opts) != 1 {
-			return 10
+			return 20
 		}
 		if opts[0] == "C" {
 			return 0
 		}
-		return 1 + strings.Index("WUBRG", opts[0])
+		k := strings.Index("WUBRG", opts[0])
+		if k >= 0 && left[k] <= keep[k] {
+			return 11 + k
+		}
+		return 1 + k
 	}
 	for n := cost.Generic; n > 0; n-- {
+		left = [5]int{}
+		for i, opts := range made {
+			if k := strings.Index("WUBRG", opts[0]); !taken[i] && len(opts) == 1 && k >= 0 && len(opts[0]) == 1 {
+				left[k]++
+			}
+		}
 		pick := -1
 		for i, opts := range made {
 			if taken[i] {

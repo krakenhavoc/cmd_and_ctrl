@@ -578,6 +578,8 @@ type state struct {
 	raceNeedsPower bool
 	// crackCmdr is Config.CrackBackCommanderDamage for raceAfter (#7055).
 	crackCmdr bool
+	// crackDouble is Config.CrackBackDoubleStrike (crack_double_strike.go).
+	crackDouble bool
 	// crackAnswered is Config.CrackBackAnswered for raceAfter (#6791).
 	crackAnswered bool
 	// crackSpare is Config.CrackBackSpare for raceAfter (#8700).
@@ -758,6 +760,7 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		activatedPumpsInKill: p.cfg.ActivatedPumpsInKill,
 		raceNeedsPower:       p.cfg.RaceNeedsPower,
 		crackCmdr:            p.cfg.CrackBackCommanderDamage,
+		crackDouble:          p.cfg.CrackBackDoubleStrike,
 		crackAnswered:        p.cfg.CrackBackAnswered,
 		crackSpare:           p.cfg.CrackBackSpare,
 		readGoad:             p.cfg.CrackBackReadsGoad,

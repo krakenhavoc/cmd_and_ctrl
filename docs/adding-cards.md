@@ -9645,6 +9645,11 @@ spell; Pyrostatic Pillar, Soot Imp, #8833),
 source: Illusory Demon, Jackalope Herd, Ogre Recluse, #8833),
 `Loot` ("draw N cards, then discard a card"; Gale, Temporal Conduit),
 `MayPutALandFromHandOrDraw` (Hakbal, #8838),
+`CounterOnChosenTarget` and `CountersOnEachChosenTarget` ("put a +1/+1
+counter on [each of up to two] target creature[s]"; the bodies
+`PlusOneCounterOnTheTarget`, `PlusOneCounterOnChosenTarget`,
+`PlusOneCounterOnChosenTargets` and `B36CounterOnChosenAnimal` are `Do`s
+of them, #9069),
 `ReturnChosenGraveyardCardsToHand` (Spawnbed Protector, #8741) and
 `Manifest` for the item's own controller (Primordial Mist, #8741),
 `CreateTokensForEachDefenderYouControl` ("create a <token> for each

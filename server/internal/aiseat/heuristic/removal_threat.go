@@ -102,7 +102,7 @@ func (st *state) commanderLethalNext(cfg Config, c *protocol.CardView) bool {
 	if !cfg.RemovalByThreat || c == nil || !c.IsCommander || c.Controller == st.me || st.seat == nil || !isCreature(c) {
 		return false
 	}
-	p := combatPower(c)
+	p := st.threatHit(c)
 	if p <= 0 || st.enterDoomed(cfg) {
 		return false
 	}

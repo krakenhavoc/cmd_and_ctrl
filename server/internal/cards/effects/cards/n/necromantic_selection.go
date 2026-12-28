@@ -65,6 +65,9 @@ var necromanticSelectionReturn = effects.MassTail("mass/necromantic-selection-re
 		Cards:    candidates,
 		Min:      1,
 		Max:      1,
+		// #9046: the named card goes onto the battlefield, so the bot
+		// prices it as a body, not as the flat "choose cards".
+		Destination: game.ChooseOntoBattlefield,
 		// No LiveZone: the candidates sit in several players' graveyards,
 		// and the live re-check reads one owner's. Nothing can move them
 		// before the answer, as it is part of this resolution.

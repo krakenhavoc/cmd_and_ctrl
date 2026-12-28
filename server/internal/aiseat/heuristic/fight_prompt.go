@@ -55,6 +55,11 @@ func (p *Policy) fightPromptAnswer(st *state, ch *protocol.PendingChoiceView) (d
 	if foe == nil {
 		return false, false
 	}
+	// #9124 (fight_keeps_kill.go): not an attacker the fight kills out of
+	// a swing that kills the player it attacks.
+	if p.fightBreaksKill(st, src, foe) {
+		return true, true
+	}
 	v, priced := p.fightValue(st, src, []targetRef{{Kind: "card", ID: foe.InstanceID}})
 	if !priced {
 		return false, false

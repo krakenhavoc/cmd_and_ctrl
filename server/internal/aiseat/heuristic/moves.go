@@ -1859,6 +1859,10 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 	if p.uncounterableDeclined(st, targets, castEntry) {
 		return tapsNoneDeclined, "cast declined: its target can't be countered"
 	}
+	// #9114: a pay-unless counter at a caster who can pay (payable_tax.go).
+	if p.payableTaxDeclined(st, card, targets) {
+		return tapsNoneDeclined, "cast declined: its target's controller can pay the tax (#9114)"
+	}
 	st.moveDraws = castPurpose(card, cp).draws // own_draw_triggers.go
 	// #7976 (alt_cost_sacrifice.go): a counter saves nothing its own cost
 	// sacrifices.
