@@ -35,8 +35,12 @@ const dashHasteLabel = "Dash — haste"
 var dashReturnBody BodyRef
 
 func init() {
-	dashReturnBody = DelayedBody("dash/return", dashReturn).removesAtAmountEpoch(RemovedToHand)
+	dashReturnBody = DelayedBody("dash/return", dashReturn).removesAtAmountEpoch(RemovedToHand).
+		Footprint(FootprintStep{Kind: FootprintReturnToHandTargets}) // #9098
 }
+
+// DashReturnBody is the delayed return's body, for tests.
+func DashReturnBody() BodyRef { return dashReturnBody }
 
 // applyDashHasteLocked gives a dashed creature its haste. Caller must hold
 // g.mu.

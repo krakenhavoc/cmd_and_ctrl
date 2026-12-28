@@ -101,7 +101,7 @@ func (p *Policy) bufferBulletCost(st *state, dmg int) float64 {
 	if dmg <= 0 {
 		return 0
 	}
-	for seat := range p.goadBuffers(st) {
+	for seat := range p.keepAlive(st) {
 		def := st.evals[seat]
 		if def != nil && !def.NoDamage && dmg+st.bufferCombat(def) >= def.Life {
 			return p.cfg.LethalBonus
@@ -116,11 +116,17 @@ func (p *Policy) bufferBulletCost(st *state, dmg int) float64 {
 // and the index in moves of each one kept; back is nil when nothing is
 // left out.
 func (p *Policy) bufferSafeMoves(st *state, moves []legal.Move) (kept []legal.Move, back []int) {
-	buffers := p.goadBuffers(st)
-	if len(buffers) == 0 {
+	buffers := p.keepAlive(st)
+	// star_kingmaker.go: no attack at all at a Star kingmaker, whose damage
+	// only brings the bot's loss nearer.
+	kings := p.starKingmakers(st)
+	if len(buffers) == 0 && len(kings) == 0 {
 		return moves, nil
 	}
 	for i := range moves {
+		if moves[i].Kind == legal.KindAttack && kings[decode[attackParams](moves[i].Params).Target] {
+			continue
+		}
 		if plainAttack(moves[i]) {
 			ap := decode[attackParams](moves[i].Params)
 			if def := st.evals[ap.Target]; buffers[ap.Target] && def != nil && st.bf[ap.Attacker] != nil &&

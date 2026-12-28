@@ -10511,3 +10511,48 @@ No snapshot, wire or closure-field change.
   creature of mine without defender, and an opponent's defender.
 
 **Back-out.** Restoring the Chaplain's closure and dropping its `EntryWatch` brings the prompts back.
+
+## Amendment 2026-12-27 (hundred and twenty-seventh) — blitz's and dash's end-step triggers and Mishra's Bauble's upkeep draw, with footprints (#9098) · Accepted · S75
+
+**Context.** Blitz's "sacrifice it at the beginning of the next end step" (CR 702.152a) and dash's "return it to its
+owner's hand at the beginning of the next end step" (CR 702.109a) are delayed triggers (CR 603.7) whose bodies
+declared no footprint. Both also record the creature's `ObjectEpoch` in `Params.Amount`, which the delayed-item check
+(#8038) refused. So every end step where a dashed or blitzed creature shared a batch with another trigger asked, with
+"can't yet compare". Dash's haste, a record pinned to the creature for as long as it remains on the battlefield, would
+then have been read as a ripple, since its duration names the creature.
+
+**Decision.**
+
+1. `blitz/sacrifice` declares `FootprintSacrificeTargets` and `dash/return` declares `FootprintReturnToHandTargets`.
+   `delayedTriggerAccessLocked` reads a body that `removesAtAmountEpoch` declares only while `Params` is exactly
+   `{Amount: n}`. The body acts only while the listed card is still that object, so the steps describe at most what it
+   does.
+2. `selfPinnedWhileOnBattlefieldRecord`: a record with no live set, every member of whose affected set is its duration's
+   source pinned at that source's entry, and whose duration is only "while the source remains on the battlefield", is
+   no ripple. It changes only that permanent, the same way in either order, and ends when it leaves (CR 400.7, 611.2b).
+   What it grants (a keyword, a triggered ability) is read off the board like a printed ability, so a reactor it
+   grants still asks.
+3. `portent/draw`, the "draw a card at the beginning of the next turn's upkeep" of Mishra's Bauble, Portent and Ritual
+   of Steel, is the same body as `draw/one-card` under its own key and now declares the same `FootprintDraw` 1. A
+   Bauble cracked before your turn no longer makes your upkeep ask beside Bitterblossom.
+
+No snapshot, wire or closure-field change; the two test accessors are functions.
+
+### What still asks, on purpose
+
+- A blitzed creature's own granted "when this creature dies, draw a card" reacts to the sacrifice, so a blitz batch
+  still asks, now as a reactor ("Bear watches permanents leaving the battlefield") rather than as undescribed.
+- A watcher of the sacrifice (Zulaport Cutthroat), and an intervening "if" that counts the creature (Platoon Dispenser).
+- `warp/exile`, which also grants a cast permission and emits `EventWarpExiled`, is not declared.
+
+### Tests
+
+- `effects/tests/to/trigger_order_delayed_epoch_trig117_test.go`: a dashed Treetop Ambusher beside God-Pharaoh's
+  Statue doesn't ask and goes back to hand; a blitzed Bear asks for its own draw; Zulaport and Platoon Dispenser still ask.
+- `effects/tests/to/trigger_order_upkeep_draw_trig117_test.go`: the Bauble's draw beside Bitterblossom, and beside a
+  second delayed draw, doesn't ask; at 1 life or with an empty library it still asks (a player can leave the game).
+- `effects/tests/ex/footprint_conformance_delayed_test.go` has an epoch-keyed case for blitz and dash, and a case for
+  `portent/draw`.
+- `game/self_pinned_record_9098_test.go`: the record's guards one at a time.
+
+**Back-out.** Dropping the three `Footprint` calls and the `epochIsAmount` branch brings the prompts back.

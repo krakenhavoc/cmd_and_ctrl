@@ -399,6 +399,11 @@ func TestMulliganAudit(t *testing.T) {
 				tables = append(tables, DefaultStrengthTables...)
 			case "wide":
 				tables = append(tables, WideStrengthTables...)
+			case "standard":
+				// 1v1 Standard (bot267): 60 cards, 20 life, no free
+				// mulligan. Both mirrors and the cross pairing.
+				const gr, og = "standard-goblin-rush", "standard-overgrowth"
+				tables = append(tables, []string{gr, og}, []string{gr, gr}, []string{og, og})
 			}
 		}
 	}
@@ -411,14 +416,18 @@ func TestMulliganAudit(t *testing.T) {
 	enc := json.NewEncoder(out)
 
 	play := func(j mullJob) ([]mullSeat, error) {
-		seats := make([]SeatSpec, 4)
+		n := len(tables[j.table])
+		seats := make([]SeatSpec, n)
 		for i, d := range tables[j.table] {
 			seats[i] = SeatSpec{Tier: tiers.Heuristic, Deck: d, Variant: variant}
 		}
 		cfg := Config{Seats: seats, Games: 1, Seed: j.seed, Lockstep: true, Rotate: true, Index: idx,
 			TurnBudget: 60, Wall: 20 * time.Minute}
+		if n == 2 {
+			cfg.StartingLife = 20
+		}
 		cfg.Runner.BlockGrace = -1
-		order := Order(4, j.game, true)
+		order := Order(n, j.game, true)
 		w := &mullWatch{seats: map[string]*mullSeatWatch{}}
 		if j.pos >= 0 {
 			cfg.wrapSeat = func(pos int, p aiseat.Policy) aiseat.Policy {
@@ -437,7 +446,7 @@ func TestMulliganAudit(t *testing.T) {
 			return nil, err
 		}
 		var outSeats []mullSeat
-		for pos := 0; pos < 4; pos++ {
+		for pos := 0; pos < n; pos++ {
 			if j.pos >= 0 && pos != j.pos {
 				continue
 			}

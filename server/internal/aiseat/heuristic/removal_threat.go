@@ -41,10 +41,15 @@ const lethalClockFloor = 10.0
 
 // removalBoost is LeaderBoost for a removal pick of permanent c, or 1.
 func (st *state) removalBoost(cfg Config, c *protocol.CardView) float64 {
+	return st.removalSeatBoost(cfg, c.Controller)
+}
+
+// removalSeatBoost is removalBoost for a pick controlled by seat.
+func (st *state) removalSeatBoost(cfg Config, seat string) float64 {
 	if !cfg.RemovalByThreat {
-		return st.leaderBoost(cfg, c.Controller)
+		return st.leaderBoost(cfg, seat)
 	}
-	if l := st.table().Leader(); l != nil && l.ID == c.Controller && c.Controller != st.me {
+	if l := st.table().Leader(); l != nil && l.ID == seat && seat != st.me {
 		if cfg.GradeLeaderBoost {
 			return st.gradedLeaderBoost(cfg)
 		}
@@ -102,14 +107,16 @@ func (st *state) commanderLethalNext(cfg Config, c *protocol.CardView) bool {
 	if !cfg.RemovalByThreat || c == nil || !c.IsCommander || c.Controller == st.me || st.seat == nil || !isCreature(c) {
 		return false
 	}
-	p := st.threatHit(c)
-	if p <= 0 || st.enterDoomed(cfg) {
+	if st.threatHit(c) <= 0 || st.enterDoomed(cfg) {
 		return false
 	}
+	grow := 0
 	if cfg.CommanderReadsTeamGrowth {
 		// team_growth_lethal.go: Olivia's Treasure counters.
-		p += st.teamGrowthFor(c)
+		grow = st.teamGrowthFor(c)
 	}
+	// cmdr_damage_amps.go: Angrath's Marauders doubles the hit.
+	p := st.cmdrHit(c, grow)
 	if st.seat.CommanderDamage[c.InstanceID]+p >= st.commanderDamageLimit() {
 		return true
 	}

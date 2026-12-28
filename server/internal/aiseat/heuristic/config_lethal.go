@@ -291,6 +291,14 @@ type LethalConfig struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-noactivatedpumps`.
 	ActivatedPumpsInKill bool
+	// ActivatedSelfPumps counts a creature's own repeatable activated
+	// pump paid with mana alone (Shivan Dragon's {R}: +1/+0) in the
+	// all-in kill check and the declared attackers' kill, in
+	// ActivatedPumpsInKill's window, and in the crack-back as an
+	// opponent's growth row (self_pumps.go, #9101). On in DefaultConfig;
+	// off in BaselineConfig and the arena's
+	// `heuristic-without:ActivatedSelfPumps`.
+	ActivatedSelfPumps bool
 	// KillTracksNow counts a kill this turn by commander damage or
 	// poison in the all-in push, the trim and the winning swing
 	// (kill_tracks.go, #6728). On in DefaultConfig; off in
@@ -564,6 +572,17 @@ type LethalConfig struct {
 	AttackTowardKill bool
 	// NextKillBonus is what setting up next turn's kill is worth.
 	NextKillBonus float64
+	// CastSetsUpKill adds SetUpKillBonus to a creature cast in the bot's
+	// own main phase that turns its next swing (nextSwing, killTracks:
+	// life, poison or commander damage, past the seat's best blocks) from
+	// short of a live opponent to lethal (set_up_kill_cast.go, #9879: a
+	// 5/5 was cast over the 2/2 flier that killed a seat on 4 past its
+	// three ground blockers). A board that already kills that seat, or a
+	// body that kills nobody more, gets nothing. On in DefaultConfig; off
+	// in BaselineConfig and the arena's `heuristic-without:CastSetsUpKill`.
+	CastSetsUpKill bool
+	// SetUpKillBonus is what such a cast adds.
+	SetUpKillBonus float64
 	// CommanderTrackFocus keeps the bot's commander hitting the open seat
 	// that already carries its damage: the attacker's focus bonus goes to
 	// the open seat needing the fewest of its hits, and a hit at a seat
@@ -675,6 +694,8 @@ func lethalDefaults(c *LethalConfig) {
 	c.LandBeforeKill = true
 	// #7058: and its activated team pumps its open mana pays for.
 	c.ActivatedPumpsInKill = true
+	// #9101: and a creature's own pump, both sides of the race.
+	c.ActivatedSelfPumps = true
 	// #6728, #6726: the all-in push.
 	c.KillTracksNow = true
 	// #6723: Adeline's Humans count toward an all-in kill.
@@ -759,6 +780,9 @@ func lethalDefaults(c *LethalConfig) {
 	// #6609: damage that sets up next turn's kill.
 	c.AttackTowardKill = true
 	c.NextKillBonus = 3.0
+	// #9879: and the creature cast that completes it.
+	c.CastSetsUpKill = true
+	c.SetUpKillBonus = 6.0
 	// #8551: the commander keeps hitting the seat with its damage.
 	c.CommanderTrackFocus = true
 	c.CommanderTrackHits = 6
@@ -784,6 +808,7 @@ func lethalBaseline(c *LethalConfig) {
 	c.AttackCopyKill = false
 	c.SwingAtLethalBurn = false
 	c.AttackTowardKill = false
+	c.CastSetsUpKill = false
 	c.CommanderTrackFocus = false
 	c.PunisherKill = false
 	c.PriceFinishers = false
@@ -818,6 +843,7 @@ func lethalBaseline(c *LethalConfig) {
 	c.HoldTaxedSwingMana = false
 	c.LandBeforeKill = false
 	c.ActivatedPumpsInKill = false
+	c.ActivatedSelfPumps = false
 	c.KillTracksNow = false
 	c.AttackTokensInKill = false
 	c.SelfAttackTokensInKill = false

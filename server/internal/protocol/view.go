@@ -8016,7 +8016,11 @@ func enumerateLegalMoves(g *game.Game) (map[string][]LegalMoveView, map[string]*
 		if p == nil {
 			continue
 		}
-		rep := legal.EnumerateReportDefaultLocked(g, p.ID)
+		// #9310: a trigger_order prompt over the cap is enumerated with
+		// its first order only, which is the one move of it the cap
+		// keeps, and capFoldedLegalMoves caps that seat's list as if
+		// the rest were there.
+		rep := legal.EnumerateReportViewLocked(g, p.ID, legalMovesWireCap)
 		all := rep.Moves
 		if len(all) == 0 {
 			continue
@@ -8052,7 +8056,7 @@ func enumerateLegalMoves(g *game.Game) (map[string][]LegalMoveView, map[string]*
 		if out == nil {
 			out = make(map[string][]LegalMoveView, len(g.Seats))
 		}
-		capped, cut := capLegalMoves(all)
+		capped, cut := capFoldedLegalMoves(all, rep.Folded)
 		out[p.ID.String()] = capped
 		if cut {
 			if truncated == nil {
@@ -8171,11 +8175,56 @@ func capLegalMoves(moves []LegalMoveView) ([]LegalMoveView, bool) {
 	return out, cut
 }
 
+// capFoldedLegalMoves is capLegalMoves over a view enumeration whose
+// trigger_order prompts over the cap offered only their first order
+// (legal.EnumerateReportViewLocked, #9310). folded names the players
+// that happened for. Each of their lists had more than
+// legalMovesWireCap moves before the fold, so the cap ran on it and
+// kept, of the prompt's orders, only the first with its key: the first
+// order, or an earlier move with the same key. Folding that player's
+// list now keeps exactly those moves, and says it cut.
+func capFoldedLegalMoves(moves []LegalMoveView, folded []uuid.UUID) ([]LegalMoveView, bool) {
+	if len(folded) == 0 || len(moves) == 0 {
+		return capLegalMoves(moves)
+	}
+	lead, others := splitMovesByPlayer(moves, moves[0].Player)
+	out := make([]LegalMoveView, 0, min(len(moves), 2*legalMovesWireCap))
+	cut := false
+	for _, grp := range append([][]LegalMoveView{lead}, others...) {
+		var capped []LegalMoveView
+		c := true
+		if movesOfAny(grp, folded) {
+			capped, _ = foldMoves(grp)
+		} else {
+			capped, c = capOnePlayersMoves(grp)
+		}
+		out = append(out, capped...)
+		cut = cut || c
+	}
+	return out, cut
+}
+
+// movesOfAny reports whether a move of moves is one of players'.
+func movesOfAny(moves []LegalMoveView, players []uuid.UUID) bool {
+	for _, m := range moves {
+		if slices.Contains(players, m.Player) {
+			return true
+		}
+	}
+	return false
+}
+
 // capOnePlayersMoves is capLegalMoves over one player's moves.
 func capOnePlayersMoves(moves []LegalMoveView) ([]LegalMoveView, bool) {
 	if len(moves) <= legalMovesWireCap {
 		return moves, false
 	}
+	return foldMoves(moves)
+}
+
+// foldMoves is the cap itself: one move per key, the first, and every
+// forced play's way.
+func foldMoves(moves []LegalMoveView) ([]LegalMoveView, bool) {
 	type key struct {
 		source       uuid.UUID
 		kind         legal.Kind
@@ -13987,10 +14036,11 @@ func viewOfStackItemsInStackOrder(g *game.Game) []StackItemView {
 		abilities = append(abilities, item)
 	}
 	sort.SliceStable(abilities, func(i, j int) bool { return abilities[i].Seq < abilities[j].Seq })
+	cantBeCountered := g.AbilityCantBeCounteredReaderForEffect() // one battlefield read for the stack (trig119)
 	for _, item := range abilities {
 		v := viewOfStackItem(item)
 		v.AbilityText = abilityTextOf(g, item)
-		v.CantBeCountered = g.AbilityCantBeCounteredForEffect(item.ID) // #2014
+		v.CantBeCountered = cantBeCountered(item.ID) // #2014
 		if id, ok := g.CounteredSpellForEffect(item); ok {
 			v.CountersSpell = id.String() // #7855
 		} else if id, ok := g.CounteredItemForEffect(item); ok {

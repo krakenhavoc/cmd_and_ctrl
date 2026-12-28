@@ -41,6 +41,20 @@ import (
 // (heldKeepColors), which the pool's spend pays the generic part with
 // last, as spendGenericKeeping does.
 func floatAfter(plan tapPlan, sources []tapSource, cost ParsedCost, keep [5]int) [][]string {
+	out := floatAfterAsPrinted(plan, sources, cost, keep)
+	// tap80 (#9052): the pool may pay a twobrid pip as two generic to
+	// keep its colour for a held card; the judge reads the same choice.
+	if alt, ok := twobridKeptAsGeneric(cost, keep); ok {
+		if f := floatAfterAsPrinted(plan, sources, alt, keep); f != nil && floatKeepCoverage(f, keep) > floatKeepCoverage(out, keep) {
+			return f
+		}
+	}
+	return out
+}
+
+// floatAfterAsPrinted is floatAfter with each twobrid pip paid in its
+// colour.
+func floatAfterAsPrinted(plan tapPlan, sources []tapSource, cost ParsedCost, keep [5]int) [][]string {
 	costed := false
 	for _, e := range plan {
 		costed = costed || e.Costed
@@ -84,15 +98,34 @@ func floatAfter(plan tapPlan, sources []tapSource, cost ParsedCost, keep [5]int)
 	taken := make([]bool, len(made))
 	reqs := append([]ColorRequirement(nil), cost.Required...)
 	sort.SliceStable(reqs, func(a, b int) bool { return len(reqs[a].Options) < len(reqs[b].Options) })
+	// tap80 (#9052): a twobrid pip takes its colour after every plain
+	// pip, and is paid as its two generic when no mana of its colour is
+	// left, as the pool pays it (#4177, foldUnpaidTwobrid). It used to
+	// count no floating mana at all.
+	sort.SliceStable(reqs, func(a, b int) bool { return !reqs[a].isTwobrid() && reqs[b].isTwobrid() })
+	generic := cost.Generic
+	// tap84 (#9303): a hybrid pip takes, of the mana with the fewest
+	// options, a colour no held card needs first, as the pool's
+	// hybridKept pays it.
+	keeps := func(opts []string) bool {
+		k := strings.Index("WUBRG", opts[0])
+		return len(opts) == 1 && len(opts[0]) == 1 && k >= 0 && keep[k] > 0
+	}
 	for _, r := range reqs {
+		hybrid := !r.AnyMana && len(r.Options) > 1
 		pick := -1
 		for i, opts := range made {
 			if taken[i] || !optionsMeet(opts, r.Options) {
 				continue
 			}
-			if pick < 0 || len(opts) < len(made[pick]) {
+			if pick < 0 || len(opts) < len(made[pick]) ||
+				(hybrid && len(opts) == len(made[pick]) && keeps(made[pick]) && !keeps(opts)) {
 				pick = i
 			}
+		}
+		if pick < 0 && r.isTwobrid() && !r.AnyMana {
+			generic += r.NumericAlt
+			continue
 		}
 		if pick < 0 {
 			return nil
@@ -118,7 +151,7 @@ func floatAfter(plan tapPlan, sources []tapSource, cost ParsedCost, keep [5]int)
 		}
 		return 1 + k
 	}
-	for n := cost.Generic; n > 0; n-- {
+	for n := generic; n > 0; n-- {
 		left = [5]int{}
 		for i, opts := range made {
 			if k := strings.Index("WUBRG", opts[0]); !taken[i] && len(opts) == 1 && k >= 0 && len(opts[0]) == 1 {

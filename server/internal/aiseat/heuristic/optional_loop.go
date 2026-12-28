@@ -87,7 +87,9 @@ func (p *Policy) optionalLoopSpent(st *state, ch *protocol.PendingChoiceView) bo
 	if h == nil || h.seat != st.me || h.turn != st.turn {
 		return false
 	}
-	return h.counts[mayKey(ch)] >= optionalLoopCap
+	key := mayKey(ch)
+	n := h.counts[key]
+	return n >= optionalLoopCap && !p.loopRunsOn(h, key, n, p.loopMarkOf(st.view, st.me))
 }
 
 // noteMayYes counts the decision when it says yes to a trigger prompt.
@@ -108,4 +110,5 @@ func (p *Policy) noteMayYes(st *state, moves []legal.Move, d aiseat.Decision) {
 		p.mayYesThisTurn = &turnPickCounts{seat: st.me, turn: st.turn, counts: map[string]int{}}
 	}
 	p.mayYesThisTurn.counts[mayKey(ch)]++
+	p.mayYesThisTurn.noteLoopMark(mayKey(ch), p.loopMarkOf(st.view, st.me))
 }

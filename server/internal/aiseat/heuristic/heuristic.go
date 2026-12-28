@@ -77,6 +77,9 @@ type Policy struct {
 	// hopelessOwnTurn: one of those turns was the bot's own, past its
 	// draw (Config.ConcedeOtherClocks).
 	hopelessOwnTurn bool
+	// judgedTurn is the turn ShouldConcede last judged, under
+	// Config.ConcedeReadsTurnStart.
+	judgedTurn int
 	// tail is the turn plan the last sorcery-speed window chose, kept
 	// for an opponent's tax prompt before the plan's next cast
 	// (Config.PlanWeighTaxes, tax.go).
@@ -99,6 +102,10 @@ type Policy struct {
 	// cleanup's discard keeps (Config.CleanupKeepsAnswer,
 	// cleanup_keeps_answer.go).
 	cleanupKept *keptAnswer
+	// discardHolds is the cards held this turn for a later window, with
+	// what each hold was worth (Config.DiscardKeepsHeldUp,
+	// discard_held_up.go).
+	discardHolds *turnPrices
 	// freeThisTurn is the free activations the policy chose this turn
 	// (#2777, free_repeat.go).
 	freeThisTurn *turnFreeActivations
@@ -204,6 +211,7 @@ func (p *Policy) Reset() {
 	p.tail = nil
 	p.heldThisTurn = nil
 	p.cleanupKept = nil
+	p.discardHolds = nil
 	p.freeThisTurn = nil
 	p.grantsThisTurn = nil
 	p.benefitsThisTurn = nil
@@ -228,6 +236,10 @@ type state struct {
 	// priced for: not yet an answer to what is under it
 	// (own_flicker_prompt.go, #8223).
 	asked string
+	// triggerTraits memoizes pendingTriggerTraits by trigger ID for this
+	// decision: a trigger_order prompt offers about two orders per
+	// trigger, each priced over every trigger (trig119).
+	triggerTraits *triggerTraitsMemo
 	// handRowPricing is set while handDiscardRowValue asks payoffOf for
 	// a hand row's price before its own (hand_discard_row.go, #8649).
 	handRowPricing bool
@@ -303,6 +315,10 @@ type state struct {
 	// cleanupKept is the card this turn's cleanup discard keeps, or ""
 	// (cleanup_keeps_answer.go, #7608).
 	cleanupKept string
+	// heldUp is the cards this turn's holdUp kept mana open for, with
+	// what each hold was worth (Config.DiscardKeepsHeldUp,
+	// discard_held_up.go); nil when there are none.
+	heldUp map[string]float64
 	// wardReadsAttached is Config.WardReadsAttached (#7829).
 	wardReadsAttached bool
 	// wardReadsLostGrant is Config.WardReadsLostGrant (#9608).
@@ -580,6 +596,8 @@ type state struct {
 	crackCmdr bool
 	// crackDouble is Config.CrackBackDoubleStrike (crack_double_strike.go).
 	crackDouble bool
+	// cmdrAmps is Config.CommanderDamageAmps (cmdr_damage_amps.go).
+	cmdrAmps bool
 	// crackAnswered is Config.CrackBackAnswered for raceAfter (#6791).
 	crackAnswered bool
 	// crackSpare is Config.CrackBackSpare for raceAfter (#8700).
@@ -594,8 +612,12 @@ type state struct {
 	sharedNext bool
 	// crackGrowth is Config.CrackBackTeamGrowth (crack_back_growth.go, #7546).
 	crackGrowth bool
+	// selfPumps is Config.ActivatedSelfPumps (self_pumps.go, #9101).
+	selfPumps bool
 	// crackCombat is Config.CrackBackCombatCounters (crack_back_combat.go, #7692).
 	crackCombat bool
+	// crackEquips is Config.CrackBackEquips (crack_back_equips.go, #9811).
+	crackEquips bool
 	// borrowed is the bot's creatures that go back to their owner at end
 	// of turn (home_worth.go, #7640). Nil with
 	// Config.BorrowedCreaturesAttack off.
@@ -761,6 +783,7 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		raceNeedsPower:       p.cfg.RaceNeedsPower,
 		crackCmdr:            p.cfg.CrackBackCommanderDamage,
 		crackDouble:          p.cfg.CrackBackDoubleStrike,
+		cmdrAmps:             p.cfg.CommanderDamageAmps,
 		crackAnswered:        p.cfg.CrackBackAnswered,
 		crackSpare:           p.cfg.CrackBackSpare,
 		readGoad:             p.cfg.CrackBackReadsGoad,
@@ -771,6 +794,9 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		sharedNext:           p.cfg.SharedTurnNext,
 		crackGrowth:          p.cfg.CrackBackTeamGrowth,
 		crackCombat:          p.cfg.CrackBackCombatCounters,
+		crackEquips:          p.cfg.CrackBackEquips,
+		// #9101 (self_pumps.go).
+		selfPumps: p.cfg.ActivatedSelfPumps,
 		// #6724 (attack_pings.go).
 		attackPings: p.cfg.AttackPings,
 		// #6610 (attack_pings.go).
@@ -803,6 +829,7 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		faceCastPurpose: p.cfg.FaceCastReadsPurpose,
 	}
 	st.cleanupKept = p.keptAtCleanup(st)
+	st.heldUp = p.heldThisTurnPrices(st)
 	p.scaleLifeToStart(st)
 	st.evals = st.w.Evaluate(*v)
 	p.markLockedSeats(st)
@@ -1800,6 +1827,11 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 		// judged81 (expiring_cast.go): the take's card waits a turn; the
 		// expiring cast's would be lost.
 		take, takeVal, takeReason = e, eVal, why
+	}
+	if h, ok := p.heldRemovalBeforeSacrifice(moves, take, takeVal, heldRemAll, heldRemAllVals); ok {
+		// #9292 (held_removal_sacrifice.go): the take sacrifices to remove
+		// what a held card worth more is kept for; the card goes now.
+		take, takeVal, takeReason = h, vals[h], "cast held removal over a sacrifice for the same target"
 	}
 	// #7084: held removal only. A held draw or flash creature is priced
 	// at its whole cast, which the next window still makes.

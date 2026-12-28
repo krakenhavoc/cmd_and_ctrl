@@ -478,3 +478,28 @@ func TestCmdr2S18ArthurNeedsAnotherAttacker(t *testing.T) {
 		t.Error("Arthur attacking alone looked at the library")
 	}
 }
+
+// TestCmdr2S18KillerServiceDeclaresItsRhinoForTheBot is #9460: the end-step
+// row declares one 4/4 creature token at its controller's end step, the
+// shape end_step_tokens.go prices (#8070). Undeclared, the card was a flat
+// +1.50 enchantment and was never cast in 36 offers (judged116).
+func TestCmdr2S18KillerServiceDeclaresItsRhinoForTheBot(t *testing.T) {
+	spec, ok := effects.Lookup(cmdr2S18KillerServiceOracle)
+	if !ok {
+		t.Fatal("Killer Service is not registered")
+	}
+	var found bool
+	for _, tr := range spec.Triggered {
+		p := tr.Purpose
+		if p.Fires != game.FiresYourEndStep {
+			continue
+		}
+		found = true
+		if p.CreatureTokens != 1 || p.CreatureTokenPower != 4 || p.CreatureTokenToughness != 4 {
+			t.Errorf("the end-step row declares %+v, want one 4/4 creature token", p)
+		}
+	}
+	if !found {
+		t.Error("no row of Killer Service declares fires: your_end_step")
+	}
+}

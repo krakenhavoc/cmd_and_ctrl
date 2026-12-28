@@ -946,6 +946,43 @@ describe("the order kinds are sheets", () => {
     expect(inSheet(".prompt-why")).toHaveLength(0);
   });
 
+  // #9447: a Two-Headed Giant team orders both teammates' triggers in one
+  // prompt (CR 805.7). The teammate's say whose they are.
+  it("trigger_order: a team batch names the teammate's triggers and says the abilities are the team's", () => {
+    const view = snap({ kind: "trigger_order", trigger_options: opts });
+    view.pending_triggers = [
+      { id: "t1", kind: "triggered", controller: "me", owner: "me", source_card_id: "c1" },
+      { id: "t2", kind: "triggered", controller: "them", owner: "them", source_card_id: "c2" },
+    ] as GameView["pending_triggers"];
+    const { sent } = mount(view);
+    expectSheet("Order your triggers");
+    const rows = inSheet("button.prompt-opt");
+    expect(rows[0].querySelector(".order-owner")).toBeNull();
+    expect(rows[1].querySelector(".order-owner")?.textContent?.trim()).toBe("controlled by Them");
+    expect(rows[1].getAttribute("aria-label")).toBe("select Gain 2 life, controlled by Them");
+    expect(
+      inSheet(".prompt-hint").some((h) => h.textContent?.includes("your team's abilities")),
+    ).toBe(true);
+    // Text only: the answer is as before.
+    click(rows[1]);
+    click(rows[0]);
+    click(barButton("Resolve in this order")!);
+    expect(sent[0].params).toEqual({ choice_id: "choice-1", order: ["t2", "t1"] });
+  });
+
+  it("trigger_order: a batch of the chooser's own triggers reads as before", () => {
+    const view = snap({ kind: "trigger_order", trigger_options: opts });
+    view.pending_triggers = [
+      { id: "t1", kind: "triggered", controller: "me", owner: "me", source_card_id: "c1" },
+      { id: "t2", kind: "triggered", controller: "me", owner: "me", source_card_id: "c2" },
+    ] as GameView["pending_triggers"];
+    mount(view);
+    expect(inSheet(".order-owner")).toHaveLength(0);
+    expect(inSheet(".prompt-hint").some((h) => h.textContent?.includes("your abilities"))).toBe(
+      true,
+    );
+  });
+
   it("trigger_order: Auto-order answers in the order a skipped batch stacks", () => {
     const { sent } = mount(snap({ kind: "trigger_order", trigger_options: opts }));
     click(barButton(L.autoOrder)!);

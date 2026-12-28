@@ -1,0 +1,2 @@
+date,tool,rev,table,seats,games,estimate,note
+2026-12-28T01:17:49Z,arena-pressure,work-bot263@a08e31ccb4ce,star,5,20,0,heuristic-without:StarKingmakerSeat+StarSparesAllies heuristic heuristic-without:StarKingmakerSeat+StarSparesAllies heuristic heuristic

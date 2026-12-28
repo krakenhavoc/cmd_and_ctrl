@@ -77,43 +77,84 @@ func (g *Game) floatCostedOneMoreLocked(p *Player, plan tapPlan, cost ParsedCost
 	var nextScore heldScore
 	var nextThrift heldThrift
 	nextNow := 0
+	consider := func(alt tapPlan) {
+		if samePlan(alt, plan) || !floatBooksPlainOnly(alt, all) {
+			return
+		}
+		sc, th := j.judge(alt, all)
+		if sc.payable < score.payable || !th.noDearerThan(bound) {
+			return
+		}
+		if before < 0 {
+			before = g.castableAfterLocked(p, plan, cost, xValue, ctx, now)
+		}
+		n := g.castableAfterLocked(p, alt, cost, xValue, ctx, now)
+		if n <= before {
+			return
+		}
+		if next != nil && (n < nextNow || (n == nextNow && (th.taps > nextThrift.taps || (th.taps == nextThrift.taps && !sc.better(nextScore))))) {
+			return
+		}
+		next, nextScore, nextThrift, nextNow = alt, sc, th, n
+	}
+	// weigh is the costed planner's plan for `want` with `ex` left out, and
+	// betterCostedLocked's climb of it.
+	weigh := func(want ParsedCost, ex map[uuid.UUID]bool) {
+		alt, ok := g.autoTapCostedLocked(p, want, xValue, ex, wish)
+		if !ok {
+			return
+		}
+		consider(alt)
+		// The costed planner funds the chain from whichever source its
+		// order meets first (Sol Ring for the {1}, floating a {C} too);
+		// betterCostedLocked's climb over the bigger cost may leave it.
+		if better, bok := g.betterCostedLocked(p, alt, want, xValue, ex, wish); bok {
+			consider(better)
+		}
+	}
 	for _, h := range held {
 		if !h.now || len(h.cost.Required) == 0 || h.cost.folded.n > 0 {
 			continue
 		}
 		bigger := cost
 		bigger.Required = append(append([]ColorRequirement(nil), cost.Required...), h.cost.Required...)
-		alt, ok := g.autoTapCostedLocked(p, bigger, xValue, excluded, wish)
-		if !ok {
+		weigh(bigger, excluded)
+		// tap83 (#9189): and the cost plus the held card's whole cost,
+		// generic too. Sol Ring funds Simic Signet for {1}{G} and floats
+		// the {U}, which a held {1}{U} needs one more mana beside: the
+		// cost plus its {U} is {1}{G}{U}, which that one Signet already
+		// pays, so the second Signet was never asked for. Sol Ring's two
+		// {C} funding both Signets pay the {1}{G} and float two. The
+		// bounds above still decide: one more tap at most.
+		if h.cost.Generic > 0 {
+			whole := bigger
+			whole.Generic += h.cost.Generic
+			weigh(whole, excluded)
+		}
+	}
+	// tap82: the float may pay a held card's generic, not its pips. Dimir
+	// Signet, an Opulent Palace, an Island and a Swamp paid a partner's
+	// {B}{B} with the Palace and the Swamp, and left the other partner's
+	// {1}{G} with the Signet and the Island and no {G}. The Swamp and the
+	// Island funding the Signet pay the {B}{B} with one more tap and float
+	// the {U}, which with the Palace's {G} pays the {1}{G}. Asked for the
+	// cost plus the held card's {G}, the planner books the Palace too, two
+	// taps more. So the cost alone is planned again with each permanent of
+	// the plan left out in turn, under the same bounds.
+	tried := map[uuid.UUID]bool{}
+	for _, e := range plan {
+		// A permanent the cast sacrifices (ADR 0135 §4) taps for mana
+		// first, so it is never the one left out.
+		if full, named := excluded[e.CardID]; tried[e.CardID] || (named && !full) {
 			continue
 		}
-		alts := []tapPlan{alt}
-		// The costed planner funds the chain from whichever source its
-		// order meets first (Sol Ring for the {1}, floating a {C} too);
-		// betterCostedLocked's climb over the bigger cost may leave it.
-		if better, bok := g.betterCostedLocked(p, alt, bigger, xValue, excluded, wish); bok {
-			alts = append(alts, better)
+		tried[e.CardID] = true
+		ex := make(map[uuid.UUID]bool, len(excluded)+1)
+		for k, v := range excluded {
+			ex[k] = v
 		}
-		for _, alt := range alts {
-			if samePlan(alt, plan) || !floatBooksPlainOnly(alt, all) {
-				continue
-			}
-			sc, th := j.judge(alt, all)
-			if sc.payable < score.payable || !th.noDearerThan(bound) {
-				continue
-			}
-			if before < 0 {
-				before = g.castableAfterLocked(p, plan, cost, xValue, ctx, now)
-			}
-			n := g.castableAfterLocked(p, alt, cost, xValue, ctx, now)
-			if n <= before {
-				continue
-			}
-			if next != nil && (n < nextNow || (n == nextNow && (th.taps > nextThrift.taps || (th.taps == nextThrift.taps && !sc.better(nextScore))))) {
-				continue
-			}
-			next, nextScore, nextThrift, nextNow = alt, sc, th, n
-		}
+		ex[e.CardID] = true
+		weigh(cost, ex)
 	}
 	return next, next != nil
 }

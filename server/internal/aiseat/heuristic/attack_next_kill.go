@@ -103,7 +103,13 @@ func (st *state) seatByID(id string) *protocol.PlayerView {
 // killTracks is the ways seat def can die, each with what the bot can
 // deal it there on its next turn.
 func (st *state) killTracks(def *SeatEval, seat *protocol.PlayerView) []killTrack {
-	next := st.nextSwing()
+	return st.killTracksWith(def, seat, nil)
+}
+
+// killTracksWith is killTracks with extra, when set, in the bot's next
+// swing beside its creatures (set_up_kill_cast.go, #9879).
+func (st *state) killTracksWith(def *SeatEval, seat *protocol.PlayerView, extra *protocol.CardView) []killTrack {
+	next := st.nextSwingWith(extra)
 	var blockers []*protocol.CardView
 	for i := range st.view.Battlefield.Cards {
 		c := &st.view.Battlefield.Cards[i]
@@ -170,12 +176,14 @@ func (st *state) killTracks(def *SeatEval, seat *protocol.PlayerView) []killTrac
 	return out
 }
 
-// nextSwing is the bot's creatures as they can attack on its next turn:
-// untapped and no longer summoning sick, pumped by the team pumps of its
-// own it can pay for with every mana source it has (Purphoros, God of
-// the Forge's {2}{R}: +1/+0). The pumps are a guess at the turn, not a
-// plan: the cheapest row's activations, its whole mana spent on them.
-func (st *state) nextSwing() []*protocol.CardView {
+// nextSwingWith is the bot's creatures as they can attack on its next
+// turn (nextSwing, with extra, a creature not yet on the battlefield,
+// among them; nil for the board as it is): untapped and no longer
+// summoning sick, pumped by the team pumps of its own it can pay for
+// with every mana source it has (Purphoros, God of the Forge's {2}{R}:
+// +1/+0). The pumps are a guess at the turn, not a plan: the cheapest
+// row's activations, its whole mana spent on them.
+func (st *state) nextSwingWith(extra *protocol.CardView) []*protocol.CardView {
 	var out []*protocol.CardView
 	for i := range st.view.Battlefield.Cards {
 		c := &st.view.Battlefield.Cards[i]
@@ -184,6 +192,11 @@ func (st *state) nextSwing() []*protocol.CardView {
 		}
 		cp := *c
 		cp.Tapped, cp.SummoningSick, cp.AttackingTarget = false, false, ""
+		out = append(out, &cp)
+	}
+	if extra != nil && !hasKeyword(extra, "defender") && combatPower(extra) > 0 {
+		cp := *extra
+		cp.Controller, cp.Tapped, cp.SummoningSick, cp.AttackingTarget = st.me, false, false, ""
 		out = append(out, &cp)
 	}
 	if len(out) == 0 {

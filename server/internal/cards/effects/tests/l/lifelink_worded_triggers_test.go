@@ -68,6 +68,14 @@ func TestDealsDamageGainThatMuchIsOneTriggerForATrampler(t *testing.T) {
 			effectstest.Pr7aBlockedCombat(t, g, opp.ID, id, blk)
 			effectstest.AdvanceTo(t, g, game.StepCombatDamage)
 			effectstest.PassPriorityAroundTable(t, g)
+			// Spirit Loop falls off the dead attacker in the next
+			// state-based pass, and its "return to its owner's hand"
+			// waits with the damage trigger (CR 704.3): one batch,
+			// asked because that return declares no footprint.
+			if effectstest.TriggerOrderPrompt(g) != nil {
+				effectstest.AnswerTriggerOrderInOfferedOrder(t, g)
+				effectstest.PassPriorityAroundTable(t, g)
+			}
 			if got := theirs - opp.Life; got != 2+tc.plus {
 				t.Fatalf("trample dealt %d to the player, want %d", got, 2+tc.plus)
 			}

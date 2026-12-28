@@ -114,6 +114,12 @@ func DelayedBodyIsControllerKeyed(key string) bool {
 	return delayedBodyIsControllerKeyed(key)
 }
 
+// DelayedBodyIsEpochKeyed reports whether a body checks its listed cards
+// against the epoch in Params.Amount (blitz, dash; #9098), for tests.
+func DelayedBodyIsEpochKeyed(key string) bool {
+	return delayedRemovalOf(key).epochIsAmount
+}
+
 // delayedBodyFootprintOf is the declaration for a body key, through its
 // alias.
 func delayedBodyFootprintOf(key string) ([]FootprintStep, bool) {
@@ -168,6 +174,15 @@ func (g *Game) delayedTriggerAccessLocked(t *StackItem, steps []FootprintStep) (
 			return triggerAccess{}, false
 		}
 		object = o.ID
+	} else if delayedRemovalOf(t.Body).epochIsAmount {
+		// Blitz's sacrifice and dash's return (#9098): Params.Amount is the
+		// ObjectEpoch of the listed card, and Params carries nothing else.
+		// The body acts only while the card is still that object, so the
+		// steps describe at most what it does.
+		if !reflect.DeepEqual(t.Params, EffectParams{Amount: t.Params.Amount}) {
+			return triggerAccess{}, false
+		}
+		paramsChecked = true
 	} else if delayedBodyIsControllerKeyed(t.Body) {
 		// The player the body acts on is the controller, and Params
 		// carries nothing else (#8461).

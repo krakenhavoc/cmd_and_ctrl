@@ -102,9 +102,10 @@ var (
 	// creatures you control" (ADR 0188 Decision 5).
 	UntapAllYouControlAtThatCombatBody = game.SimpleDelayedBody("extra-combat/untap-all-you-control", untapAllCreaturesYouControlAtThatCombat)
 
-	// Draw a card (Urza's Bauble, Portent).
+	// Draw a card (Urza's Bauble; Portent, Mishra's Bauble and Ritual of
+	// Steel under their own key, the same draw).
 	DrawOneBody     = game.SimpleDelayedBody("draw/one-card", B27DrawOne).Footprint(game.FootprintStep{Kind: game.FootprintDraw, N: 1})
-	PortentDrawBody = game.SimpleDelayedBody("portent/draw", portentDraw)
+	PortentDrawBody = game.SimpleDelayedBody("portent/draw", portentDraw).Footprint(game.FootprintStep{Kind: game.FootprintDraw, N: 1}) // Mishra's Bauble, #9098
 
 	necropotenceDeliverBody = game.SimpleDelayedBody("necropotence/deliver-exiled", NecropotenceDeliverExiled).PinsCards(game.ZoneExile)
 	pheliaReturnBody        = game.SimpleDelayedBody("phelia/return", pheliaReturn).PinsCards(game.ZoneExile)

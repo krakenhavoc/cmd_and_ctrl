@@ -162,11 +162,11 @@ func TestCostedTwinsSearchAsBefore(t *testing.T) {
 			after = 0
 		}
 		costedTwinsOn = false
-		wantPlan, wantOK, wantEx, wantLeft := searchCostedChains(costed, ordinary, floating, cost, 0, pain, budget)
+		wantPlan, wantOK, wantEx, wantLeft := searchCostedChains(costed, ordinary, floating, cost, 0, pain, budget, [5]int{})
 		costedTwinsOn = true
 		was := costedTwinsAfter
 		costedTwinsAfter = after
-		gotPlan, gotOK, gotEx, gotLeft := searchCostedChains(costed, ordinary, floating, cost, 0, pain, budget)
+		gotPlan, gotOK, gotEx, gotLeft := searchCostedChains(costed, ordinary, floating, cost, 0, pain, budget, [5]int{})
 		costedTwinsAfter = was
 		if gotOK != wantOK || gotEx != wantEx || gotLeft != wantLeft || !reflect.DeepEqual(gotPlan, wantPlan) {
 			t.Fatalf("trial %d (cost %s, %d ordinary, %d costed, %d floating, life %d, budget %d): twins give ok=%v exhausted=%v left=%d, without ok=%v exhausted=%v left=%d\n got  %+v\n want %+v",

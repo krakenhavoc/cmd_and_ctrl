@@ -54,6 +54,10 @@ const (
 	// listsControllerWithSpeed is listsController for a player who has
 	// speed 1 (the speed trigger's increase, #8545).
 	listsControllerWithSpeed
+	// listsEpoch: one of the controller's nontoken creatures, with its
+	// ObjectEpoch in Params.Amount (blitz's sacrifice and dash's return,
+	// #9098).
+	listsEpoch
 	// listsWarped: the body reads a turn floor in Params.Amount
 	// (BodyRef.FootprintWithTurnFloor: warp's exile, #9122) beside its pins: the
 	// controller's creature, an opponent's creature they control and a
@@ -67,6 +71,7 @@ var delayedConformanceCases = map[string]delayedLists{
 	effects.SacrificeListedCardsBody.Key():               listsPermanents,
 	effects.ExileListedCardsBody.Key():                   listsPermanents,
 	effects.DrawOneBody.Key():                            listsNothing,
+	effects.PortentDrawBody.Key():                        listsNothing, // #9098
 	effects.ReturnExiledToOwnersBody.Key():               listsExiled,
 	effects.ReturnExiledToOwnersTappedBody.Key():         listsExiled,
 	effects.ReturnExiledWithAdditionalCountersBody.Key(): listsExiled,
@@ -81,6 +86,8 @@ var delayedConformanceCases = map[string]delayedLists{
 	game.MonarchDrawBody.Key():                           listsController,
 	game.DecayedSacrificeBody.Key():                      listsObject, // #8656
 	game.SpeedIncreaseBody.Key():                         listsControllerWithSpeed,
+	game.BlitzSacrificeBody().Key():                      listsEpoch,  // #9098
+	game.DashReturnBody().Key():                          listsEpoch,  // #9098
 	game.WarpExileBody.Key():                             listsWarped, // #9122
 }
 
@@ -114,6 +121,11 @@ func TestDelayedBodyFootprintsDoOnlyWhatTheyDeclare(t *testing.T) {
 			case listsControllerWithSpeed:
 				params.Player = me.ID
 				g.SetSpeedForTest(me.ID, 1)
+			case listsEpoch:
+				id := effectstest.PushBattlefieldCreature(g, me.ID)
+				c, _ := g.LookupCardForEffect(id)
+				cards = []uuid.UUID{id}
+				params.Amount = c.ObjectEpoch
 			case listsObject:
 				id := effectstest.PushBattlefieldCreature(g, me.ID)
 				c, _ := g.LookupCardForEffect(id)
@@ -182,6 +194,9 @@ func TestDelayedBodyFootprintsDoOnlyWhatTheyDeclare(t *testing.T) {
 			objectKeyed := lists == listsObject || lists == listsGraveyardObject
 			if objectKeyed != game.DelayedBodyIsObjectKeyed(key) {
 				t.Fatalf("the case lists an object: %v; the body is object-keyed: %v", objectKeyed, game.DelayedBodyIsObjectKeyed(key))
+			}
+			if (lists == listsEpoch) != game.DelayedBodyIsEpochKeyed(key) {
+				t.Fatalf("the case is epoch-keyed: %v; the body is: %v", lists == listsEpoch, game.DelayedBodyIsEpochKeyed(key))
 			}
 			controller := lists == listsController || lists == listsControllerWithSpeed
 			if controller != game.DelayedBodyIsControllerKeyed(key) {
@@ -282,13 +297,14 @@ func resolveWithinDeclaration(t *testing.T, g *game.Game, item *game.StackItem, 
 // bodyRefOf is the registered body for a key.
 func bodyRefOf(t *testing.T, key string) game.BodyRef {
 	for _, b := range []game.BodyRef{
-		effects.SacrificeListedCardsBody, effects.ExileListedCardsBody, effects.DrawOneBody,
+		effects.SacrificeListedCardsBody, effects.ExileListedCardsBody, effects.DrawOneBody, effects.PortentDrawBody,
 		effects.ReturnExiledToOwnersBody, effects.ReturnExiledToOwnersTappedBody,
 		effects.ReturnExiledWithAdditionalCountersBody, effects.ReturnExiledLandsTappedBody,
 		effects.StdB66MeekAttackSacrifice, effects.Cmdr2S12SoulstokeSacrifice,
 		effects.ZaraReturnToHandBody, effects.ReturnListedGraveyardToHandBody, effects.ReturnExiledWithAPlusOneCounterBody,
 		cardsa.AgyremReturnToBattlefieldBody, cardsa.AgyremReturnToHandBody,
 		game.MonarchDrawBody, game.DecayedSacrificeBody, game.SpeedIncreaseBody, game.WarpExileBody,
+		game.BlitzSacrificeBody(), game.DashReturnBody(),
 	} {
 		if b.Key() == key {
 			return b

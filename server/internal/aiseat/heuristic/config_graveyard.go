@@ -90,6 +90,14 @@ type GraveyardConfig struct {
 	// engine and drain, not its body alone (graveyard_pick_worth.go). On in
 	// DefaultConfig; off in BaselineConfig.
 	GraveyardPickReturnedWorth bool
+	// GraveyardPickMassReturn prices each creature card GraveyardPickByUse
+	// puts into the graveyard at its whole worth while the bot holds a
+	// mass return it can cast (Living Death, from hand or from its
+	// graveyard): that spell brings every creature card back, so a card no
+	// better than one already there is one more creature returned, not a
+	// backup target (graveyard_pick_mass.go, #9138). On in DefaultConfig;
+	// off in BaselineConfig and `heuristic-without:GraveyardPickMassReturn`.
+	GraveyardPickMassReturn bool
 	// GraveyardLeaversWorthless gives a card that leaves the graveyard as
 	// soon as it is put there (CardView.LeavesGraveyard: Worldspine Wurm,
 	// Kozilek) no reanimation or graveyard-use price in a search or look
@@ -102,6 +110,13 @@ type GraveyardConfig struct {
 	// exiles a spent sorcery before a reanimation target. On in
 	// DefaultConfig; off in BaselineConfig.
 	FuelKeepsReanimationTargets bool
+	// FuelKeepsGraveyardAbilities prices a nonland card in the bot's own
+	// graveyard with an ability that works from there (unearth, scavenge,
+	// Bridge from Below's triggers, a granted one), spent to escape, delve
+	// or another exile cost, as a card it can still cast from there
+	// (graveyard_ability_fuel.go, #9054). On in DefaultConfig; off in
+	// BaselineConfig.
+	FuelKeepsGraveyardAbilities bool
 	// PriceReturnedCards prices a graveyard card that one of the bot's spells
 	// or abilities returns, or lets it cast, by what the card does when it
 	// comes back: its body, enters effect and engine on the battlefield, its
@@ -240,6 +255,13 @@ type GraveyardConfig struct {
 	// the bot's own card as one it could use, an opponent's at
 	// OwnPermanentTarget.
 	PriceGraveyardExile bool
+	// ExileAnswersStackPick adds to PriceGraveyardExile's price of an
+	// opposing graveyard card what exiling it answers on the stack: an
+	// opposing stack item aimed at it (a reanimation spell, a return's
+	// pick) is worth stackGraveyardPick plus the card's mana value, as a
+	// whole-graveyard exile already counts it (graveyard_exile_stack.go,
+	// #9671). Off in BaselineConfig.
+	ExileAnswersStackPick bool
 	// GraveyardExilePaysPayoffs charges a graveyard exile of the bot's own
 	// (HoldGraveyardExileRows' and PriceGraveyardExile's) the life the
 	// graveyard's owner takes from it for the cards leaving
@@ -576,6 +598,8 @@ func graveyardDefaults(c *GraveyardConfig) {
 	c.GraveyardTargetOrder = true
 	// bot222: an exiling source is offered the opponents' graveyard cards first.
 	c.GraveyardExileOrdersOwnLast = true
+	// #9671: a single-card exile takes the card a reanimation aims at.
+	c.ExileAnswersStackPick = true
 	// #7737: Reveillark's returns drain too.
 	c.DrainCountsReturns = true
 	// #7316: a commander killed by the damage division.
@@ -622,10 +646,14 @@ func graveyardDefaults(c *GraveyardConfig) {
 	c.GraveyardPickByUse = true
 	// bot108: and a creature is priced as its reanimation will price it.
 	c.GraveyardPickReturnedWorth = true
+	// #9138: and every creature card counts with a mass return in hand.
+	c.GraveyardPickMassReturn = true
 	// #7643's audit: Worldspine Wurm doesn't stay there.
 	c.GraveyardLeaversWorthless = true
 	// #7899: and an escape keeps the creature cards it can bring back.
 	c.FuelKeepsReanimationTargets = true
+	// #9054: and the cards whose own abilities work from there.
+	c.FuelKeepsGraveyardAbilities = true
 	// #6699: a graveyard return is priced by what the card does.
 	c.PriceReturnedCards = true
 	// #7579: Exhume by the creatures it returns, and no mana paid to
@@ -714,6 +742,7 @@ func graveyardBaseline(c *GraveyardConfig) {
 	c.PriceGraveyardReturns = false
 	c.GraveyardTargetOrder = false
 	c.GraveyardExileOrdersOwnLast = false
+	c.ExileAnswersStackPick = false
 	c.DrainCountsReturns = false
 	c.CommanderKillByRecast = false
 	c.MillNeedsPlan = false
@@ -736,8 +765,10 @@ func graveyardBaseline(c *GraveyardConfig) {
 	c.PriceGraveyardSearch = false
 	c.GraveyardPickByUse = false
 	c.GraveyardPickReturnedWorth = false
+	c.GraveyardPickMassReturn = false
 	c.GraveyardLeaversWorthless = false
 	c.FuelKeepsReanimationTargets = false
+	c.FuelKeepsGraveyardAbilities = false
 	c.PriceReturnedCards = false
 	c.PriceEachPlayerReanimation = false
 	c.ReturnRowSkipsCastable = false

@@ -84,6 +84,36 @@ func (p *Policy) triggerOrderValue(st *state, order []string) (float64, string, 
 // row with the same label (declared purpose), and its label and printed
 // effect text. ok is false when the trigger is not in the view.
 func (st *state) pendingTriggerTraits(id string) (protocol.TriggerTraits, bool) {
+	m := st.triggerTraits
+	if m == nil || m.view != st.view || m.seat != st.seat {
+		m = &triggerTraitsMemo{view: st.view, seat: st.seat, byID: map[string]pendingTraits{}}
+		st.triggerTraits = m
+	}
+	if got, ok := m.byID[id]; ok {
+		return got.traits, got.ok
+	}
+	t, ok := st.readPendingTriggerTraits(id)
+	m.byID[id] = pendingTraits{t, ok}
+	return t, ok
+}
+
+// triggerTraitsMemo is pendingTriggerTraits' answers for one view and
+// seat: a state priced over a changed view or seat reads afresh.
+type triggerTraitsMemo struct {
+	view *protocol.GameView
+	seat *protocol.PlayerView
+	byID map[string]pendingTraits
+}
+
+// pendingTraits is one pendingTriggerTraits answer, memoized.
+type pendingTraits struct {
+	traits protocol.TriggerTraits
+	ok     bool
+}
+
+// readPendingTriggerTraits is pendingTriggerTraits unmemoized. Nothing it
+// reads changes during a decision.
+func (st *state) readPendingTriggerTraits(id string) (protocol.TriggerTraits, bool) {
 	for i := range st.view.PendingTriggers {
 		if item := &st.view.PendingTriggers[i]; item.ID == id {
 			t := protocol.TriggerTraitsOf(item, st.pendingTriggerPurpose(item))

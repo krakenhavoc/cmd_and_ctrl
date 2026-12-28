@@ -72,7 +72,9 @@ func TestLandChoiceSwitchesFixTheirWindows(t *testing.T) {
 		{"LandDropXSinks", func(c *heuristic.Config) { c.LandDropXSinks = false }, "judged-a4ef6f71-1585-s0", ""},
 		// #8436's two-turn tie-break also plays the Island that casts
 		// Stonybrook Banneret now, so it goes off with this switch.
-		{"LandDropUnlockFirst", func(c *heuristic.Config) { c.LandDropUnlockFirst, c.LandDropNextTurnCasts = false, false }, "judged-e4d27b79-262-s2", "judged-085b122c-46-s2"},
+		// judged-085b122c-46-s2 was kept here until #9462 made it a known
+		// miss (its shockland's prompt paid the life the label saves).
+		{"LandDropUnlockFirst", func(c *heuristic.Config) { c.LandDropUnlockFirst, c.LandDropNextTurnCasts = false, false }, "judged-e4d27b79-262-s2", ""},
 		{"LandDropSubtypePays", func(c *heuristic.Config) { c.LandDropSubtypePays = false }, "judged-e9cdc226-1088-s3", ""},
 		{"IdleBounceLand", func(c *heuristic.Config) { c.IdleBounceLand = false }, "judged-7b511970-457-s3", ""},
 		{"LandDropSpareAbility", func(c *heuristic.Config) { c.LandDropSpareAbility = false }, "judged-e42a20b2-1755-s3", "judged-91ede471-944-s0"},

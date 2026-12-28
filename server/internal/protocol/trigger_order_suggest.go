@@ -3612,17 +3612,9 @@ var triggerOrderRules = []triggerOrderRule{
 // intransitive batch cannot spin.
 func moveToImprove(traits []TriggerTraits, order []int, life int) []int {
 	n := len(order)
-	// w[a][b] is what the price gains when trigger a resolves before
+	// w(a, b) is what the price gains when trigger a resolves before
 	// trigger b rather than after it.
-	w := make([][]float64, n)
-	for a := range w {
-		w[a] = make([]float64, n)
-		for b := range w[a] {
-			if a != b {
-				w[a][b] = TriggerPrecedence(traits[a], traits[b], life) - TriggerPrecedence(traits[b], traits[a], life)
-			}
-		}
-	}
+	w := newPrecedenceTable(traits, life).gain
 	for pass := 0; pass < n*n; pass++ {
 		improved := false
 		for i := 0; i < n; i++ {
@@ -3631,7 +3623,7 @@ func moveToImprove(traits []TriggerTraits, order []int, life int) []int {
 			// Earlier: x passes order[j..i-1].
 			gain := 0.0
 			for j := i - 1; j >= 0; j-- {
-				gain += w[x][order[j]]
+				gain += w(x, order[j])
 				if gain > bestGain {
 					bestJ, bestGain = j, gain
 				}
@@ -3639,7 +3631,7 @@ func moveToImprove(traits []TriggerTraits, order []int, life int) []int {
 			// Later: order[i+1..j] pass x.
 			gain = 0
 			for j := i + 1; j < n; j++ {
-				gain += w[order[j]][x]
+				gain += w(order[j], x)
 				if gain > bestGain {
 					bestJ, bestGain = j, gain
 				}
@@ -3666,7 +3658,7 @@ func moveToImprove(traits []TriggerTraits, order []int, life int) []int {
 	for swapped := true; swapped; {
 		swapped = false
 		for i := 0; i+1 < n; i++ {
-			if a, b := order[i], order[i+1]; a > b && w[a][b] == 0 {
+			if a, b := order[i], order[i+1]; a > b && w(a, b) == 0 {
 				order[i], order[i+1] = b, a
 				swapped = true
 			}
@@ -3692,13 +3684,56 @@ func b2f(b bool) float64 {
 // how much the earlier should resolve before the later, less the
 // reverse. traits is in resolution order.
 func TriggerOrderScore(traits []TriggerTraits, life int) float64 {
+	t := newPrecedenceTable(traits, life)
 	var score float64
 	for i := range traits {
 		for j := i + 1; j < len(traits); j++ {
-			score += TriggerPrecedence(traits[i], traits[j], life) - TriggerPrecedence(traits[j], traits[i], life)
+			score += t.gain(i, j)
 		}
 	}
 	return score
+}
+
+// precedenceTable prices TriggerPrecedence once for each pair of distinct
+// traits in a batch (trig119). A batch of many triggers is mostly copies:
+// forty tokens entering beside Soul Warden, Impact Tremors, Cathars'
+// Crusade and Marauding Raptor are 160 triggers of four kinds, and
+// pricing every pair of them was 51,000 pairs, each through every rule,
+// on every view of the prompt.
+type precedenceTable struct {
+	class []int       // class[i] is trigger i's index in the distinct traits
+	w     [][]float64 // w[a][b]: precedence of class a over b, less the reverse
+}
+
+func newPrecedenceTable(traits []TriggerTraits, life int) precedenceTable {
+	ids := make(map[TriggerTraits]int, len(traits))
+	var distinct []TriggerTraits
+	t := precedenceTable{class: make([]int, len(traits))}
+	for i, tr := range traits {
+		c, ok := ids[tr]
+		if !ok {
+			c = len(distinct)
+			ids[tr] = c
+			distinct = append(distinct, tr)
+		}
+		t.class[i] = c
+	}
+	t.w = make([][]float64, len(distinct))
+	for a := range distinct {
+		t.w[a] = make([]float64, len(distinct))
+		for b := range distinct {
+			if a != b {
+				t.w[a][b] = TriggerPrecedence(distinct[a], distinct[b], life) - TriggerPrecedence(distinct[b], distinct[a], life)
+			}
+		}
+	}
+	return t
+}
+
+// gain is what the price gains when trigger i resolves before trigger j
+// rather than after it: 0 for two triggers with the same traits.
+func (t precedenceTable) gain(i, j int) float64 {
+	return t.w[t.class[i]][t.class[j]]
 }
 
 // maxExhaustiveTriggerOrder is the largest batch whose every ordering is
@@ -3719,15 +3754,15 @@ func SuggestTriggerOrder(traits []TriggerTraits, life int) (order []int, sorted 
 	if n < 2 {
 		return order, false
 	}
-	price := func(p []int) float64 {
-		ts := make([]TriggerTraits, len(p))
-		for i, x := range p {
-			ts[i] = traits[x]
-		}
-		return TriggerOrderScore(ts, life)
-	}
-	best := price(order)
 	if n <= maxExhaustiveTriggerOrder {
+		price := func(p []int) float64 {
+			ts := make([]TriggerTraits, len(p))
+			for i, x := range p {
+				ts[i] = traits[x]
+			}
+			return TriggerOrderScore(ts, life)
+		}
+		best := price(order)
 		cur := append([]int(nil), order...)
 		bestPerm := append([]int(nil), order...)
 		bestInv := 0
@@ -3783,12 +3818,33 @@ func permute(p []int, k int, f func([]int)) {
 // order) follows, "scry before draws; life gain before life loss", or ""
 // when it follows none.
 func TriggerOrderSuggestedWhy(traits []TriggerTraits, life int) string {
+	// A pair of distinct traits a, b has a before b somewhere in the order
+	// exactly when a's first place is before b's last (trig119). Two
+	// triggers with the same traits weigh the same both ways round, so no
+	// rule is used between them.
+	var distinct []TriggerTraits
+	var first, last []int
+	ids := make(map[TriggerTraits]int, len(traits))
+	for i, tr := range traits {
+		c, ok := ids[tr]
+		if !ok {
+			c = len(distinct)
+			ids[tr] = c
+			distinct = append(distinct, tr)
+			first = append(first, i)
+			last = append(last, i)
+		}
+		last[c] = i
+	}
 	var whys []string
 	for _, r := range triggerOrderRules {
 		used := false
-		for i := range traits {
-			for j := i + 1; j < len(traits) && !used; j++ {
-				used = r.weight(traits[i], traits[j], life) > r.weight(traits[j], traits[i], life)
+		for a := range distinct {
+			for b := range distinct {
+				if used {
+					break
+				}
+				used = a != b && first[a] < last[b] && r.weight(distinct[a], distinct[b], life) > r.weight(distinct[b], distinct[a], life)
 			}
 		}
 		if used {
@@ -3936,6 +3992,8 @@ func atoiSafe(s string) int {
 // exile, command zones) for its declared row purpose; a hidden source is
 // read from its label alone.
 func stampTriggerOrderSuggestions(v *GameView) {
+	var pending map[string]*StackItemView
+	var read triggerTraitsReads
 	for ci := range v.PendingChoices {
 		c := &v.PendingChoices[ci]
 		if c.Kind != "trigger_order" || len(c.TriggerOptions) < 2 {
@@ -3957,17 +4015,22 @@ func stampTriggerOrderSuggestions(v *GameView) {
 		base := make([]string, n)
 		traits := make([]TriggerTraits, n)
 		items := make([]*StackItemView, n)
+		if pending == nil {
+			pending = make(map[string]*StackItemView, len(v.PendingTriggers))
+			for i := range v.PendingTriggers {
+				if _, ok := pending[v.PendingTriggers[i].ID]; !ok {
+					pending[v.PendingTriggers[i].ID] = &v.PendingTriggers[i]
+				}
+			}
+		}
 		for i := range base {
 			base[i] = c.TriggerOptions[n-1-i].ID
-			item := pendingTriggerView(v, base[i])
+			item := pending[base[i]]
 			if item == nil {
 				item = &StackItemView{ID: base[i], Label: c.TriggerOptions[n-1-i].Label}
 			}
-			traits[i] = TriggerTraitsOf(item, triggerRowPurpose(v, item))
+			traits[i] = read.of(v, item)
 			traits[i].Graveyard, traits[i].HandEmpty = yard, handEmpty
-			if sourceLeftBattlefield(v, item) {
-				withoutDepartedSourcePower(&traits[i])
-			}
 			items[i] = item
 		}
 		withinFirstResolutions(items, traits)
@@ -4019,6 +4082,45 @@ func withinFirstResolutions(items []*StackItemView, traits []TriggerTraits) {
 			traits[i].PaysMana = false
 		}
 	}
+}
+
+// triggerTraitsReads is one view's reads of its pending triggers'
+// traits (#9310). A token flood's 320 triggers are four kinds, and
+// TriggerTraitsOf, triggerRowPurpose and sourceLeftBattlefield read
+// only a trigger's label, ability text and source, so each distinct
+// triple is read once per view. The answer is the one a fresh read
+// gives (TestTriggerTraitsReadsMatchAFreshRead).
+type triggerTraitsReads struct {
+	byKey map[triggerTraitsKey]TriggerTraits
+}
+
+type triggerTraitsKey struct {
+	label, text, source string
+}
+
+// of is item's traits as stampTriggerOrderSuggestions reads them, before
+// the seat's graveyard and hand are filled in.
+func (r *triggerTraitsReads) of(v *GameView, item *StackItemView) TriggerTraits {
+	k := triggerTraitsKey{item.Label, item.AbilityText, item.SourceCardID}
+	if t, ok := r.byKey[k]; ok {
+		return t
+	}
+	t := readTriggerTraits(v, item)
+	if r.byKey == nil {
+		r.byKey = make(map[triggerTraitsKey]TriggerTraits)
+	}
+	r.byKey[k] = t
+	return t
+}
+
+// readTriggerTraits is one pending trigger's traits read afresh: its
+// row purpose and text, and its departed source's power taken out.
+func readTriggerTraits(v *GameView, item *StackItemView) TriggerTraits {
+	t := TriggerTraitsOf(item, triggerRowPurpose(v, item))
+	if sourceLeftBattlefield(v, item) {
+		withoutDepartedSourcePower(&t)
+	}
+	return t
 }
 
 // sourceLeftBattlefield reports whether a pending trigger's source is

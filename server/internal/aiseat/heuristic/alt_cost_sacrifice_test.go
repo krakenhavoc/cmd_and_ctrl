@@ -93,7 +93,8 @@ func TestFlareKeepsOffSacrificingTheCommander(t *testing.T) {
 	saur := creature(cardID(30), 1, "Imperiosaur", 5, 5)
 	saur.ManaCost = "{2}{G}{G}"
 	saur.TypeLine = "Creature — Dinosaur"
-	in := flareTable(t, saur, nil, ojutai)
+	// #9287: seat 1 leads the table, so the counter takes LeaderBoost.
+	in := flareTable(t, saur, nil, ojutai, creature(cardID(31), 1, "Craw Wurm", 6, 4))
 	if got := chose(t, in, decide(t, heuristic.New(), in)); got != "Pass priority" {
 		t.Errorf("the heuristic chose %q, want to keep its commander", got)
 	}

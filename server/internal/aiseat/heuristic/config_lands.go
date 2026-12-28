@@ -80,6 +80,15 @@ type LandConfig struct {
 	// mana (land_shock_life.go, #6765). Off (the baseline) the two tie and
 	// the shockland's second colour decides.
 	PainlessLandBeforeShock bool
+	// ShockTappedOnlyIfPromptTaps keeps PainlessLandBeforeShock's
+	// exception, a shockland played over an untapped land that adds one
+	// mana value this turn because tapped it costs one mana and no life,
+	// only while the pay-life prompt would then enter it tapped
+	// (land_shock_life.go, #9462). Off (the baseline) the prompt paid
+	// 2 life for that one mana: Hallowed Fountain over an Island that
+	// made the same mana, and Overgrown Tomb over a Forest for a turn-1
+	// one-drop.
+	ShockTappedOnlyIfPromptTaps bool
 	// LandSpendRocks counts, in the land drop's spend search
 	// (land_spend.go, land_two_turns.go), a mana permanent cast this turn
 	// as a source for the spells after it (castAddsMana: a Signet, a
@@ -624,6 +633,23 @@ type LandConfig struct {
 	// and the arena's `heuristic-without:KnownLibraryCards`) a land put on
 	// the bottom is as likely a draw as any other.
 	KnownLibraryCards bool
+	// ShuffleReadsKnownTop charges a move that searches the bot's own
+	// library and shuffles it (a fetch, Sakura-Tribe Elder, Cultivate,
+	// Solemn Simulacrum's search) the top card the bot knows (Oracle of
+	// Mul Daya, Courser of Kruphix, a scry's keep), as that card's worth as
+	// the next draw less a random card's, at most a card in hand and never
+	// a credit (shuffle_known_top.go, #9776, ADR 0247 §2). Off (the baseline and
+	// the arena's `heuristic-without:ShuffleReadsKnownTop`) a shuffle is
+	// priced as if the top were unknown.
+	ShuffleReadsKnownTop bool
+	// ExileTopReadsKnownTop charges an activation of the bot's own that
+	// exiles the top card of its library with no way to play it (Mystic
+	// Forge's "{T}, Pay 1 life: Exile the top card of your library.") the
+	// top card the bot knows, as ShuffleReadsKnownTop charges a shuffle
+	// (shuffle_known_top.go, #9816). Off (the baseline and the arena's
+	// `heuristic-without:ExileTopReadsKnownTop`) the row is priced
+	// whatever the card on top.
+	ExileTopReadsKnownTop bool
 	// LandsWantedReadsLibrary raises the mana sources a land is wanted up
 	// to (LandsWanted, landWantedValue and drawFit) to the highest mana
 	// value, at most landsWantedCap, at which the bot's own library is
@@ -741,6 +767,14 @@ type LandConfig struct {
 	// baseline) only the open mana counts, and with every source tapped the
 	// pick is the first card listed.
 	CastPickCountsLandDrop bool
+	// TaplandCountsDropsLeft makes a tapland idle, with two or more land
+	// drops left this turn, only when no two untapped lands on offer,
+	// played together, let more mana value be cast this turn than the
+	// best one alone (land_two_drops.go, #9461). Off (the baseline) each
+	// untapped land was judged alone: with Uro's extra drop, Temple of
+	// Mystery went down while Island and Command Tower together cast
+	// Oracle of Mul Daya.
+	TaplandCountsDropsLeft bool
 	// PriceLandfallTokenBodies prices a landfall row's token with a
 	// declared body (LandfallPayoffView.TokenPower and TokenToughness) at
 	// tokenBodyValue (token_body.go, #7684: Omnath, Locus of Rage's 5/5).
@@ -772,6 +806,7 @@ func landDefaults(c *LandConfig) {
 	c.LandTwoTurnsOneMana = true
 	// #6765: the same turn without paying 2 life.
 	c.PainlessLandBeforeShock = true
+	c.ShockTappedOnlyIfPromptTaps = true
 	// #7050: a rock cast this turn pays for the spells after it.
 	c.LandSpendRocks = true
 	// #6765: a battle land's entry read off the bot's basics.
@@ -902,6 +937,10 @@ func landDefaults(c *LandConfig) {
 	// in hand.
 	c.WipeOutsCountHand = true
 	c.KnownLibraryCards = true
+	// #9776: a shuffle gives up the known top card.
+	c.ShuffleReadsKnownTop = true
+	// #9816: so does exiling it (Mystic Forge).
+	c.ExileTopReadsKnownTop = true
 	// #8666: a land stays wanted while the library holds the top end.
 	c.LandsWantedReadsLibrary = true
 	// #8803: off. Pricing a draw by the lands the library still holds
@@ -926,6 +965,7 @@ func landDefaults(c *LandConfig) {
 	c.LibraryTopLandFirst = true
 	c.LapsingLandFirst = true
 	c.LandTwoTurnsMore = true
+	c.TaplandCountsDropsLeft = true
 	// #8476: and when it spends two more, commander or not.
 	c.LandTwoTurnsSpendsMore = true
 	c.ReturnBounceLand = true
@@ -957,6 +997,7 @@ func landBaseline(c *LandConfig) {
 	c.LandDropTwoTurns = false
 	c.LandTwoTurnsOneMana = false
 	c.PainlessLandBeforeShock = false
+	c.ShockTappedOnlyIfPromptTaps = false
 	c.LandSpendRocks = false
 	c.BattleLandEntry = false
 	c.BondLandEntry = false
@@ -1036,6 +1077,8 @@ func landBaseline(c *LandConfig) {
 	c.WipeReserveCountsOuts = false
 	c.WipeOutsCountHand = false
 	c.KnownLibraryCards = false
+	c.ShuffleReadsKnownTop = false
+	c.ExileTopReadsKnownTop = false
 	c.LandsWantedReadsLibrary = false
 	c.DrawnCardsReadLibrary = false
 	c.ShockPayNeedsTarget = false
@@ -1049,6 +1092,7 @@ func landBaseline(c *LandConfig) {
 	c.LibraryTopLandFirst = false
 	c.LapsingLandFirst = false
 	c.LandTwoTurnsMore = false
+	c.TaplandCountsDropsLeft = false
 	c.LandTwoTurnsSpendsMore = false
 	c.ReturnBounceLand = false
 	c.CreditLandLoot = false

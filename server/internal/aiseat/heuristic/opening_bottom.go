@@ -74,6 +74,27 @@ func openingLandsWanted(n int) int {
 	return 2
 }
 
+// openingLandsNoCommander is the most lands a keep wants at full price
+// when the seat has no commander (Config.OpeningLandsWithoutCommander,
+// #3615 bot267): a 60-card deck's six-card keep wants three lands, as
+// a five-card one does. openingLandsWanted's fourth is the commander's.
+const openingLandsNoCommander = 3
+
+// hasCommander reports whether the seat's command zone holds a
+// commander. While the mulligans are open a Commander seat's commander
+// is always there; a Standard or Limited seat has none.
+func (st *state) hasCommander() bool {
+	if st.seat == nil {
+		return false
+	}
+	for i := range st.seat.Command.Cards {
+		if st.seat.Command.Cards[i].IsCommander {
+			return true
+		}
+	}
+	return false
+}
+
 // openingRampCoverFrom is the smallest wanted land count kept ramp
 // covers one of (Config.OpeningRampCoversLand): a six-card or larger
 // keep. A smaller keep's lands are all it has.
@@ -158,6 +179,16 @@ func (p *Policy) openingKeepValue(st *state, lands, spells []*protocol.CardView)
 		}
 	}
 	want := openingLandsWanted(len(lands) + len(spells))
+	// bot267 (Config.OpeningLandsWithoutCommander): with no commander
+	// the keep wants three, and the land after them keeps its half
+	// price only for a kept spell that costs more than three.
+	halfSlot := true
+	if cfg.OpeningLandsWithoutCommander && want > openingLandsNoCommander && !st.hasCommander() {
+		want = openingLandsNoCommander
+		halfSlot = slices.ContainsFunc(spells, func(c *protocol.CardView) bool {
+			return manaValue(c.ManaCost, 0) > openingLandsNoCommander
+		})
+	}
 	// A late land's price, whatever the library holds: what an opening
 	// hand bottoms is read by openingLandsWanted, not by the top end the
 	// library keeps (LandsWantedReadsLibrary, #8666).
@@ -181,7 +212,7 @@ func (p *Policy) openingKeepValue(st *state, lands, spells []*protocol.CardView)
 			v += surplus
 		case i < want:
 			v += cfg.DiscardLandFloor
-		case i == want:
+		case i == want && halfSlot:
 			v += cfg.DiscardLandFloor / 2
 		default:
 			v += surplus

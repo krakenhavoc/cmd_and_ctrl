@@ -144,6 +144,9 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 	v, reason := p.choiceValue(st, m)
 	// #7627 (pick_adjust.go): what the pick really does.
 	v, reason = p.adjustPick(st, m, v, reason)
+	// #9776 (shuffle_known_top.go): an optional search's shuffle gives up
+	// the known top card.
+	v, reason = p.chargeShuffledTop(st, m, v, reason)
 	// #7500 (low_life_picks.go): what the pick does to a low life.
 	if adj, why := p.lowLifePickValue(st, m); adj != 0 {
 		return v + adj, why
@@ -693,6 +696,9 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 				v -= p.engineLoss(st, lookup(id), gone)
 			}
 		}
+		// #9261: the last free outlet, the deaths it would still feed
+		// (last_outlet.go).
+		v -= p.edictOutletKeep(st, cp.CardIDs)
 		// #7241: the death payoffs it keeps fire (sacrifice_pick.go).
 		v += p.sacrificePickPayoffs(st, cp.CardIDs)
 		// #7804: and what the asking trigger pays for this one
@@ -982,6 +988,9 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 		if ch != nil && ch.ChooseDestination == chooseSacrifice && p.cfg.PriceEdictPicks {
 			// #7615: read off the battlefield (sacrifice_board.go).
 			v := -p.edictPickLoss(st, cp.CardIDs, lookup)
+			// #9261: the last free outlet, the deaths it would still
+			// feed (last_outlet.go).
+			v -= p.edictOutletKeep(st, cp.CardIDs)
 			// #7241: the death payoffs it keeps fire (sacrifice_pick.go).
 			v += p.sacrificePickPayoffs(st, cp.CardIDs)
 			return v, "sacrifice the least"
@@ -1861,6 +1870,8 @@ func (st *state) valueKeptInHand(cfg Config, ch *protocol.PendingChoiceView, nam
 			// Named is discarded: what the bot's own discard payoffs
 			// pay for it (discard_payoff.go) is kept too.
 			kept += st.discardPayoff(cfg, c) + st.forcedDiscardCredit(cfg, c, forced) - st.answerDiscardCost(cfg, c) + st.discardBackCredit(cfg, c)
+			// #9120 (discard_held_up.go): the card this turn's hold-up is for.
+			kept -= st.heldUpCost(id)
 			continue
 		}
 		if !manifest && strings.Contains(strings.ToLower(ch.Reason), "discard") {

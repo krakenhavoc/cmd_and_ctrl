@@ -434,3 +434,34 @@ func TestUndoAcrossAPhyrexianLifePayment(t *testing.T) {
 		t.Errorf("life after the replay = %d, want %d — the payment doubled", seat().Life, life-PhyrexianLifePerSymbol)
 	}
 }
+
+// #9258: inside a pass the narrowest life-payable symbol is struck first,
+// then printed order. A {B} (K'rrik's grant) goes before a {B/G}; a twobrid
+// {2/B} is wider than a {B}; two incomparable symbols keep printed order.
+func TestPhyrexianLifePlanStrikesTheNarrowestFirst(t *testing.T) {
+	granted := func(c ParsedCost) ParsedCost {
+		for i := range c.Required {
+			for _, o := range c.Required[i].Options {
+				if o == "B" && !c.Required[i].Phyrexian {
+					c.Required[i].LifeGranted = true
+				}
+			}
+		}
+		return c
+	}
+	for _, tc := range []struct{ cost, want string }{
+		{"{B/G}{B}", "{B/G}"},
+		{"{W}{W/B}{B}", "{W}{W/B}"},
+		{"{2/B}{B}", "{2/B}"},
+		{"{B/R}{W/B}", "{W/B}"},
+	} {
+		c, err := ParseCost(tc.cost)
+		if err != nil {
+			t.Fatalf("%s: %v", tc.cost, err)
+		}
+		out, life := PhyrexianLifePlan(granted(c), ManaPool{}, ManaSpendContext{}, 1)
+		if life != PhyrexianLifePerSymbol || out.String() != tc.want {
+			t.Errorf("%s claiming one: %s and %d life, want %s and %d", tc.cost, out.String(), life, tc.want, PhyrexianLifePerSymbol)
+		}
+	}
+}

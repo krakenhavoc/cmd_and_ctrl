@@ -67,7 +67,8 @@ func TestArcaneDenialKeptOffAnEquipmentForAnEmptyHand(t *testing.T) {
 	denial := paying(spell(cardID(1), 0, "Arcane Denial", "{1}{U}"), protocol.TargetReturnView{Draws: 2})
 	blade := spell(cardID(30), 1, "Hero's Blade", "{2}")
 	blade.TypeLine = "Artifact — Equipment"
-	in := paybackTable(t, denial, blade, nil, 32, 0)
+	// #9287: seat 1 leads the table, so the counter takes LeaderBoost.
+	in := paybackTable(t, denial, blade, nil, 32, 0, creature(cardID(31), 1, "Craw Wurm", 6, 4))
 	if got := chose(t, in, decide(t, heuristic.New(), in)); got != "Pass priority" {
 		t.Errorf("the heuristic chose %q, want to keep Arcane Denial", got)
 	}

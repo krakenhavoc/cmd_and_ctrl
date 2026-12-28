@@ -162,6 +162,12 @@ PR 2 ([#2531](https://github.com/krakenhavoc/cmd_and_ctrl/issues/2531)) delivers
 - **The client.** The mana-ability popover gains one "Pay life for {B}…" row per count, under the ability's row (§4's always-available entry). The pay-unless prompt gains one "Pay with N life" answer per count. Neither opens a stepper, and neither asks when mana is short: auto-tap never claims life, and the entry is the player's click. The drag-to-cast preview (`previewDecidesMana`) stays as PR 1 left it, with granted symbols counted in `phyrexian_symbols`, because the owner did not answer PR 1's question about it.
 - **The coverage probe.** The `paying 2 life instead of black mana` mechanic in `cards/coverage/caveats.go` fails the build when a card that declares `LifeForMana` carries a caveat naming it.
 
+## Amendment 2026-12-27: which symbols a claim strikes (#9258)
+
+A claim names how many symbols are paid with life, and `PhyrexianLifePlan` picks which. It took the ones the floating pool can't pay, then printed order. With K'rrik, a cost can hold two different life-payable symbols, such as a {B} and a {B/G}. Under the auto-tapper the pool is empty, so the order was the printed one. Shadewing Laureate ({W}{W/B}{B}) claiming one symbol beside two Plains struck the {W/B} and was refused, and the move list offered it only at 4 life.
+
+Within each of the two groups, the narrowest symbol now goes first (`lifeStrikeWidth`: its colours, plus one for a twobrid's {2}), then printed order. A symbol whose colours are a subset of another's is paid by fewer sources, so striking it never leaves a harder cost. The planner, the move list and the auto-tap preview all call the one function, so they agree. Printed costs are unchanged: none has two different Phyrexian symbols. Two incomparable symbols, such as {B/R} and {W/B}, still go in printed order. Choosing between them needs the lands, and that is #9283.
+
 ## Consequences
 
 - K'rrik plays as printed, and a black spell or ability its controller can't pay with mana stays castable.

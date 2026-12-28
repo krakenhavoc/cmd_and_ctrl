@@ -23,14 +23,11 @@ func init() {
 		Completeness:     effects.CompletenessFull,
 		AlternativeCosts: []game.AlternativeCost{effects.Morph("{7}{G}{G}")},
 		Triggered: []game.TriggeredAbility{
-			effects.AtYourUpkeep("Krosan Cloudscraper — sacrifice unless you pay {G}{G}", func(g *game.Game, item *game.StackItem) error {
-				return effects.UpkeepPayUnless{
-					Chooser:  item.Controller,
-					Cost:     "{G}{G}",
-					Question: "Krosan Cloudscraper — pay {G}{G} or sacrifice Krosan Cloudscraper?",
-					Else:     effects.UpkeepSacrificeSource,
-				}.Apply(effects.NewContext(g, item))
-			}),
+			effects.AtYourUpkeep("Krosan Cloudscraper — sacrifice unless you pay {G}{G}", effects.Do(effects.UpkeepPayUnless{
+				Cost:     "{G}{G}",
+				Question: "Krosan Cloudscraper — pay {G}{G} or sacrifice Krosan Cloudscraper?",
+				Else:     effects.UpkeepSacrificeSource,
+			})),
 		},
 	})
 }

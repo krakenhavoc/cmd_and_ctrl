@@ -86,6 +86,16 @@ type CardFlowConfig struct {
 	// Dread Return with Elesh Norn in the graveyard. On in DefaultConfig;
 	// off in BaselineConfig and `heuristic-without:TutorPricesReanimation`.
 	TutorPricesReanimation bool
+	// TutorLandUnlocksHand prices a land a tutor to hand or top offers at
+	// least at what it adds to the hand the bot holds: each held spell's
+	// keep value with the land as one more drop, less its value without
+	// (landKeepValue, the price a held land already keeps against a
+	// discard; tutor_land_unlock.go, #9126). Off, a land was a flat 1.5
+	// mana sources whatever it unlocked, so Demonic Tutor on two lands,
+	// none in hand, took a castable 2/2 over the Swamp that casts the
+	// three-drop next turn. Needs TutorPicksByHand. On in DefaultConfig;
+	// off in BaselineConfig and `heuristic-without:TutorLandUnlocksHand`.
+	TutorLandUnlocksHand bool
 	// TutorPicksSkipTutors caps an instant or sorcery tutor offered by a
 	// tutor's pick to hand or top below the best other card the same
 	// search could take (tutor_chain.go, #8471): #8456's keep floor priced
@@ -740,6 +750,8 @@ func cardFlowDefaults(c *CardFlowConfig) {
 	c.TutorPicksReadSearchDest = true
 	// #8528: and a reanimation spell by the creature it would return.
 	c.TutorPricesReanimation = true
+	// #9126: and a land by what it unlocks in the hand.
+	c.TutorLandUnlocksHand = true
 	// #8471: and a tutor it finds is worth less than what that would find.
 	c.TutorPicksSkipTutors = true
 	// #7623: removal picked into hand is worth what it removes.
@@ -861,6 +873,7 @@ func cardFlowBaseline(c *CardFlowConfig) {
 	c.TutorPicksByHand = false
 	c.TutorPicksReadSearchDest = false
 	c.TutorPricesReanimation = false
+	c.TutorLandUnlocksHand = false
 	c.TutorPicksSkipTutors = false
 	c.LookPicksPriceAnswers = false
 	c.LookWantsAnswer = false

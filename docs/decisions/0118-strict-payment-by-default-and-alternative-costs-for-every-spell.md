@@ -368,3 +368,14 @@ the card, CR 903.3) from any zone they may be cast from, the command zone with t
 and casts the card face down as `FaceDownDisguisedGranted` (ADR 0082's amendment of the same date). CastSpell already
 stamps the face-down state from the claimed offer's `FaceDown`, granted or printed, so nothing else in the cast path
 changes.
+
+## Amendment 2026-12-27 — a twobrid pip the pool's colour can't pay is two of anything (tap80, #9149)
+
+§1's top-up (`poolShortfalls`) credits floating mana to a single-colour symbol only in that symbol's colour. A twobrid
+pip (`{2/R}`, CR 107.4e) with no mana of its colour floating stayed in the shortfall as printed, and the floating mana
+was never credited toward the two generic it can pay. With `{B}` floating and one untapped Plains, a `{2/R}` spell was
+refused and not offered, although the `{B}` and the Plains pay it. Each shortfall now has a second form when a twobrid
+pip is left unpaid: that pip as its generic, less the floating mana left over (`twobridUnpaidAsGeneric`). It is offered
+after the printed form, so a board that funds the printed one (a Mountain for the `{R}`) keeps its plan. The pool
+already pays an unpaid twobrid pip as generic (`foldUnpaidTwobrid`), so the payment that follows is the one planned.
+This only stops a payable cost being refused. Tests: `tests/a/autotap_tap80_twobrid_pool_test.go`.

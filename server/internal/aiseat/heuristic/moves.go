@@ -58,6 +58,11 @@ func (p *Policy) valueOf(st *state, m legal.Move) (float64, string) {
 	// #9045 (target_punish.go): and what its targets' own "becomes the
 	// target" triggers take from the bot.
 	v, reason = p.chargeTargetPunish(st, m, v, reason)
+	// #9776 (shuffle_known_top.go): and the known top card its shuffle
+	// gives up (valueOfChoice charges a choice's).
+	if m.Kind != legal.KindChoice {
+		v, reason = p.chargeShuffledTop(st, m, v, reason)
+	}
 	// #9415 (entry_punisher.go): and a creature whose entering is the bot's
 	// last life under an opponent's Blood Seeker.
 	return p.refuseFatalEntry(st, m, v, reason)
@@ -2012,6 +2017,11 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 			// target it spares.
 			ps.sweeps, ps.sweepSpares = st.countedSweeps(ps.sweeps, cp.Targets)
 		}
+		if len(ps.sweeps) > 0 {
+			// #9123: a sweep that spares the type the bot names, at the
+			// type it would name (chosen_type_sweep.go).
+			ps.sweeps, ps.sweepSpares = p.chosenTypeSweeps(st, ps.sweeps, ps.sweepSpares)
+		}
 		// #2469: a land swap is priced by what it nets. The lands that
 		// replace the sacrificed ones are untapped lands, ManaSource
 		// each, outside the purpose; the rest are the ramp, with the
@@ -2523,6 +2533,12 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		// is the forward-looking half.
 		v -= st.w.CommanderTax * 0.5
 	}
+	// #9894 (ready_sweep_cast.go): a permanent cast into a wipe ready on
+	// an opponent's battlefield.
+	if lost := p.readySweepCastCost(st, card); lost > 0 {
+		v -= lost
+		reason += " (into a wipe ready on an opponent's battlefield)"
+	}
 	// #7643 (cast_lockout.go): Conduit of Worlds' cast is the bot's last
 	// this turn, so it costs the best one it bars.
 	if lost := p.castLockoutCost(st, m); lost > 0 {
@@ -2534,6 +2550,12 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 	if lost := p.seenWipeCastCost(st, card); lost > 0 {
 		v -= lost
 		reason += " (into a wipe seen in an opponent's hand)"
+	}
+	// #9879 (set_up_kill_cast.go): a creature that completes next turn's
+	// kill.
+	if bonus, why := p.setUpKillValue(st, card); bonus > 0 {
+		v += bonus
+		reason += why
 	}
 	// #3521: a cast the holder's next pass closes (discover, cascade,
 	// rebound, Chandra's paid cast) is taken before the mana goes

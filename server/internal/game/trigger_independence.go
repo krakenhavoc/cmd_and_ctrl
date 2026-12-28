@@ -2649,16 +2649,20 @@ func (g *Game) accessesConflictLocked(a, b *triggerAccess, eliminable map[uuid.U
 	// printed damage from it (ptAddBesideFixedDamageLocked, #8722), or
 	// only untap (untapsOnly), or one of them only gives it keywords and
 	// the steps of both commute with that on one creature (#8089).
-	for _, id := range sortedIDs(a.writes) {
+	// The first tie in ID order, found without sorting a.writes: a team
+	// counter or pump writes every creature, and this runs for each pair
+	// of the batch (trig119).
+	if id, tie := firstIDWhere(a.writes, func(id uuid.UUID) bool {
 		if (a.keyworded[id] || b.keyworded[id]) && keywordTieSteps(a.steps) && keywordTieSteps(b.steps) {
-			continue
+			return false
 		}
-		if b.writes[id] || b.reads[id] {
-			if pumpsCommuteOn(a, b, id) || countersAndGrantsCommuteOn(a, b, id) || ptAddsCommuteOn(a, b, id) || g.ptAddBesideFixedDamageLocked(a, b, id) || (untapsOnly(a) && untapsOnly(b)) || damageSourceSpared(a, b, id) || g.comparisonCommutesOnLocked(a, b, id) {
-				continue
-			}
-			return triggerOrderWhy{reason: TriggerOrderReasonObjectTie, card: g.whyCardNameLocked(id), both: b.writes[id]}
+		if !b.writes[id] && !b.reads[id] {
+			return false
 		}
+		return !pumpsCommuteOn(a, b, id) && !countersAndGrantsCommuteOn(a, b, id) && !ptAddsCommuteOn(a, b, id) && !g.ptAddBesideFixedDamageLocked(a, b, id) &&
+			!(untapsOnly(a) && untapsOnly(b)) && !damageSourceSpared(a, b, id) && !g.comparisonCommutesOnLocked(a, b, id)
+	}); tie {
+		return triggerOrderWhy{reason: TriggerOrderReasonObjectTie, card: g.whyCardNameLocked(id), both: b.writes[id]}
 	}
 	for p, dir := range a.life {
 		// At a team table the life total is the team's (CR 810.9a), so
@@ -3274,10 +3278,8 @@ func (g *Game) identicalBatchOrderShowsLocked(items []*StackItem, mode TriggerOr
 			// be two counters, the larger first one. Items with the same
 			// Params give one game in either order (#7455).
 			if !reflect.DeepEqual(items[i].Params, items[j].Params) {
-				for _, id := range sortedIDs(accs[i].writes) {
-					if accs[j].reads[id] {
-						return triggerOrderWhy{reason: TriggerOrderReasonObjectTie, card: g.whyCardNameLocked(id), both: accs[j].writes[id]}, true
-					}
+				if id, tie := firstIDWhere(accs[i].writes, func(id uuid.UUID) bool { return accs[j].reads[id] }); tie {
+					return triggerOrderWhy{reason: TriggerOrderReasonObjectTie, card: g.whyCardNameLocked(id), both: accs[j].writes[id]}, true
 				}
 			}
 			if card, conflict := characteristicReadConflict(&accs[i], &accs[j], g.staticsReadByLocked(&accs[j], statics)); conflict {
@@ -6197,6 +6199,38 @@ func pinnedExileInsteadRecord(se *ScopedEffect) bool {
 	return true
 }
 
+// selfPinnedWhileOnBattlefieldRecord reports a record that changes only
+// one permanent and lasts for as long as that permanent remains on the
+// battlefield (#9098): dash's and blitz's haste (and blitz's granted
+// draw), pinned to the creature as it entered. Its duration names the
+// creature, but the record follows nothing else: whatever a step does to
+// the creature, the record goes on changing only it until it leaves, and
+// then it ends with it (CR 400.7, 611.2b), when there is nothing left for
+// it to change. So in either order it changes the same object the same
+// way, and its duration's mention is no ripple. What the record grants
+// the creature (a keyword, a triggered ability) is read off the board like
+// any printed ability, so a reactor it grants still asks. A record whose
+// affected set names anything else, uses a live set, or whose duration
+// carries anything but its source and that source's entry is not this.
+func selfPinnedWhileOnBattlefieldRecord(se *ScopedEffect) bool {
+	d := se.Duration
+	if d.Kind != ForAsLongAs || d.Condition != WhileSourceOnBattlefield || d.Source == uuid.Nil {
+		return false
+	}
+	if !reflect.DeepEqual(d, Duration{Kind: ForAsLongAs, Condition: WhileSourceOnBattlefield, Source: d.Source, SourceEnteredAt: d.SourceEnteredAt}) {
+		return false
+	}
+	if se.Scope != ScopeNone || len(se.Affected) == 0 {
+		return false
+	}
+	for _, a := range se.Affected {
+		if a != PinObject(d.Source, d.SourceEnteredAt) {
+			return false
+		}
+	}
+	return true
+}
+
 // plainPreventionRecord reports a damage-prevention record that only
 // prevents all damage to fixed recipients (#8094): "prevent all damage
 // that would be dealt to you" (Morningtide's Light, ModPreventFromSource
@@ -7129,7 +7163,7 @@ func (g *Game) writtenObjectsRippleLocked(written map[uuid.UUID]bool) bool {
 		}
 	}
 	for i := range g.ScopedEffects {
-		if pinnedExileInsteadRecord(&g.ScopedEffects[i]) {
+		if pinnedExileInsteadRecord(&g.ScopedEffects[i]) || selfPinnedWhileOnBattlefieldRecord(&g.ScopedEffects[i]) {
 			continue
 		}
 		if mentionsAnyID(reflect.ValueOf(g.ScopedEffects[i].Duration), written, seen) {

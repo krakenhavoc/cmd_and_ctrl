@@ -286,6 +286,14 @@ type BlockConfig struct {
 	// Outlaw's Treasure counters, Purphoros's {2}{R}. On in DefaultConfig;
 	// off in BaselineConfig.
 	CrackBackTeamGrowth bool
+	// CrackBackEquips reads each opponent's attackers in the crack-back
+	// with the Equipment it leaves unattached, or on a creature that is
+	// not attacking, equipped onto its best attacker as its mana pays
+	// on its next turn (crack_back_equips.go, #9811, the #8362 look-ahead
+	// series): a Loxodon Warhammer lying beside Aurelia. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:CrackBackEquips`.
+	CrackBackEquips bool
 	// CrackBackCombatCounters reads those attackers with the +1/+1
 	// counters their controller's own beginning-of-combat rows (Fires
 	// your_combat) put on them first, through the counter doublers beside
@@ -474,6 +482,15 @@ type BlockConfig struct {
 	// On in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-without:CrackBackDoubleStrike`, where it counts once.
 	CrackBackDoubleStrike bool
+	// CommanderDamageAmps applies damage amplifiers to the commander-damage
+	// track (CR 903.10a): an opposing commander's next hit at the bot, in
+	// cmdrKills, commanderLethalNext and commanderClock, carries its
+	// controller's amplifiers and a third seat's AnySource ones (Angrath's
+	// Marauders, Gisela, Fiery Emancipation, Torbran); and the bot's own
+	// commander's hit in the kill-this-turn track (trackKillPast) carries
+	// the bot's (cmdr_damage_amps.go). On in DefaultConfig; off in
+	// BaselineConfig and `heuristic-without:CommanderDamageAmps`.
+	CommanderDamageAmps bool
 	// CrackBackAnswered counts an opponent whose swing kills the bot once
 	// an activated ability on its own board takes one blocker away as an
 	// opponent who could kill it: in the needed-at-home price, and in the
@@ -932,6 +949,8 @@ func blockDefaults(c *BlockConfig) {
 	c.CrackBackReadsGoad = true
 	// #7546 (crack_back_growth.go).
 	c.CrackBackTeamGrowth = true
+	// #9811 (crack_back_equips.go).
+	c.CrackBackEquips = true
 	// #7692 (crack_back_combat.go).
 	c.CrackBackCombatCounters = true
 	// #6611: a token trades up, an engine is worth killing.
@@ -975,6 +994,8 @@ func blockDefaults(c *BlockConfig) {
 	c.CrackBackCommanderDamage = true
 	// crack_double_strike.go: a double striker hits twice.
 	c.CrackBackDoubleStrike = true
+	// cmdr_damage_amps.go: a doubled commander hit.
+	c.CommanderDamageAmps = true
 	// #6791: a lone blocker their board can answer.
 	c.CrackBackAnswered = true
 	// #8700: one spare blocker against several lethal attackers.
@@ -1094,6 +1115,7 @@ func blockBaseline(c *BlockConfig) {
 	c.CrackBackFocus = false
 	c.CrackBackReadsGoad = false
 	c.CrackBackTeamGrowth = false
+	c.CrackBackEquips = false
 	c.CrackBackCombatCounters = false
 	c.BlockTradesByCard = false
 	c.BlockLifeCurve = false
@@ -1122,6 +1144,7 @@ func blockBaseline(c *BlockConfig) {
 	c.CommanderChumpWaits = false
 	c.CrackBackCommanderDamage = false
 	c.CrackBackDoubleStrike = false
+	c.CommanderDamageAmps = false
 	c.CrackBackAnswered = false
 	c.CrackBackSpare = false
 	c.BlockNextAttack = false
