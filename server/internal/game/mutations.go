@@ -6931,11 +6931,11 @@ func (g *Game) stateChecksLocked(drain bool) (sbaFired bool) {
 			if departuresPending && g.State == StateActive {
 				g.ActiveSeatLeftPending = true
 			}
-			// #8096: the open pick_target prompts stay answerable while
-			// the question is asked. This pass can have taken one of
-			// their candidates (a creature that died, an Aura that fell
-			// off), and the players answer them before the boundary
-			// runs again; the dispatcher reads the board as it is now.
+			// #8096: this pass can have taken a candidate of an open
+			// pick_target prompt (a creature that died, an Aura that fell
+			// off). A trigger's prompt waits for the question (#9496) and
+			// is read again after it; no prompt is left offering what the
+			// dispatcher would refuse.
 			g.refreshTargetChoicesLocked()
 			return sbaFired
 		}
@@ -13033,6 +13033,8 @@ func (g *Game) concedeLocked(p *Player) {
 	heldForAnnouncement := g.triggerAnnouncementOpenLocked()
 	// #7572: and whether the boundary is waiting on paused damage.
 	heldForDamage := g.holdForPausedDamageLocked()
+	// #9496: and whether it is waiting on a CR 903.9a question.
+	heldForCommander := g.holdForCommanderReturnLocked()
 	// S13.1: delegate to the unified elimination path so concede
 	// fires the same stack cleanup + cursor advance + game-end
 	// check as an SBA-driven loss. eliminatePlayerLocked leaves with
@@ -13054,6 +13056,11 @@ func (g *Game) concedeLocked(p *Player) {
 	}
 	// #7572: the same for damage whose CR 616 prompt went with its chooser.
 	if heldForDamage && g.State == StateActive && !g.holdForPausedDamageLocked() {
+		g.runStateChecksLocked()
+	}
+	// #9496: and for the last CR 903.9a question. A trigger's target was
+	// waiting for it, and the commander has left the game with its owner.
+	if heldForCommander && g.State == StateActive && !g.holdForCommanderReturnLocked() {
 		g.runStateChecksLocked()
 	}
 	// #1501: and for a block declaration. A defender who leaves while

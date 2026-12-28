@@ -25,19 +25,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.AtYourUpkeep("Hag of Scoured Thoughts — each opponent mills five cards, then exile each opponent's graveyard",
-				effects.Do(
-					effects.Instruction(func(ctx *effects.Context) error {
-						return effects.MillEachPlayerInTurn(ctx, ctx.Opponents(), effects.ConstantMill(5), game.KeyedTail{})
-					}),
-					effects.Instruction(func(ctx *effects.Context) error {
-						for _, id := range effects.ApnapOrder(ctx.Game, ctx.Opponents()) {
-							if err := effects.ExileGraveyardForEffect(ctx.Game, ctx.Item, id); err != nil {
-								return err
-							}
-						}
-						return nil
-					}),
-				)),
+				effects.Do(effects.MillEachOpponent{N: 5}, effects.ExileEachOpponentsGraveyard{})),
 		},
 	})
 }
