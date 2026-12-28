@@ -239,25 +239,47 @@ func Run(ctx context.Context, positions []Position, policy aiseat.Policy, opt Ru
 		wg   sync.WaitGroup
 		work = make(chan int)
 	)
+	ask := func(i int) {
+		results[i] = decide(ctx, positions[i], policy, tracer, opt)
+		if opt.Log != nil {
+			opt.Log.Info("suite position",
+				"id", positions[i].ID, "outcome", results[i].Outcome,
+				"label", results[i].Label, "latency", results[i].Latency)
+		}
+	}
 	for w := 0; w < opt.Parallel; w++ {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
 			for i := range work {
-				results[i] = decide(ctx, positions[i], policy, tracer, opt)
-				if opt.Log != nil {
-					opt.Log.Info("suite position",
-						"id", positions[i].ID, "outcome", results[i].Outcome,
-						"label", results[i].Label, "latency", results[i].Latency)
-				}
+				ask(i)
 			}
 		}()
 	}
+	var told []int
 	for i := range positions {
+		if len(positions[i].OwnDeck) > 0 {
+			told = append(told, i)
+			continue
+		}
 		work <- i
 	}
 	close(work)
 	wg.Wait()
+	// A position that carries its seat's decklist is asked alone, after
+	// the rest: telling the policy a deck changes what it knows for
+	// every decision after, so nothing else may run meanwhile, and the
+	// policy is told no deck again before the next one (#8457).
+	reader, _ := aiseat.Capability[aiseat.OwnDeckReader](policy)
+	for _, i := range told {
+		if reader != nil {
+			reader.SetOwnDeck(positions[i].Input.Seat, positions[i].OwnDeck)
+		}
+		ask(i)
+		if reader != nil {
+			reader.SetOwnDeck(uuid.Nil, nil)
+		}
+	}
 
 	rep := summarise(policy.Name(), positions, results)
 	rep.MaxThink = opt.MaxThink
