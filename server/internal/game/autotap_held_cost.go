@@ -65,7 +65,7 @@ func (w *autoTapWish) handNeeds(g *Game, controller uuid.UUID) []handNeed {
 			w.needs = newHandNeedMemo(g, controller)
 		}
 	}
-	return withoutShutSignatures(g, controller, w.paidCard(), withoutPaid(w.needs.needs, w.paidCard()))
+	return withoutShutSignatures(g, controller, w.paidCard(), w.withoutSpentNeeds(withoutPaid(w.needs.needs, w.paidCard())))
 }
 
 // withoutShutSignatures is `needs` less each signature spell `controller`

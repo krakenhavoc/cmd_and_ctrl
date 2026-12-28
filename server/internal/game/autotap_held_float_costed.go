@@ -55,7 +55,7 @@ func (g *Game) floatCostedOneMoreLocked(p *Player, plan tapPlan, cost ParsedCost
 		return nil, false
 	}
 	all := append(append([]tapSource(nil), gatherWishedSources(g, p.ID, excluded, wish)...), costed...)
-	j := &heldJudge{g: g, wish: wish, controller: p.ID, held: held, lands: landDropColors(g, p.ID), base: excluded, paid: paidWithX(cost, xValue),
+	j := &heldJudge{g: g, wish: wish, controller: p.ID, held: held, lands: wish.landDropColors(g, p.ID), base: excluded, paid: paidWithX(cost, xValue),
 		sources: heldSourceMemo(g, wish)}
 	score, first := j.judge(plan, all)
 	if score.floatPayable == len(held) {

@@ -36,7 +36,7 @@ func (g *Game) freeHeldCostedLocked(p *Player, plan tapPlan, cost ParsedCost, xV
 		return nil, false
 	}
 	all := append(append([]tapSource(nil), gatherWishedSources(g, p.ID, excluded, wish)...), costed...)
-	j := &heldJudge{g: g, wish: wish, controller: p.ID, held: held, lands: landDropColors(g, p.ID), base: excluded,
+	j := &heldJudge{g: g, wish: wish, controller: p.ID, held: held, lands: wish.landDropColors(g, p.ID), base: excluded,
 		sources: heldSourceMemo(g, wish)}
 	before, beforeThrift := j.judge(plan, all)
 	if before.free >= before.payable {

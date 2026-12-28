@@ -70,7 +70,7 @@ func (g *Game) lessBurnPlanLocked(p *Player, plan tapPlan, short, cost ParsedCos
 	if !overshoots(plan, sources, short) {
 		return plan
 	}
-	j := &heldJudge{g: g, wish: wish, controller: p.ID, held: wish.heldCards(g, p.ID), lands: landDropColors(g, p.ID), base: excluded,
+	j := &heldJudge{g: g, wish: wish, controller: p.ID, held: wish.heldCards(g, p.ID), lands: wish.landDropColors(g, p.ID), base: excluded,
 		sources: heldSourceMemo(g, wish), paid: &short}
 	if alt := g.lessBurnLocked(j, p.ID, short, excluded, wish, sources, plan); !samePlan(alt, plan) && g.planFundsLocked(p, alt, short, cost, xValue, ctx) {
 		return alt

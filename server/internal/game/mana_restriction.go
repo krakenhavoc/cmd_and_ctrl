@@ -834,6 +834,16 @@ type ManaSpendContext struct {
 	// spellName: read while the payment is planned and never stored.
 	targets []uuid.UUID
 
+	// spentCards is the cards the cast's own costs move out of the zone
+	// they are in (tap98, #9867): the cards an alternative cost discards
+	// or exiles (jump-start, retrace, escape), an additional cost's
+	// discards and exiles, and delve's exiled cards. They are gone once
+	// the cast is paid (CR 601.2h), so the held-card judge and the
+	// generic recruit keep no colour for them. ORDERING ONLY, like
+	// targets; unexported, read while the payment is planned and never
+	// stored. Nil for an activation and for a cast that spends no card.
+	spentCards []uuid.UUID
+
 	// spellWatermark is the watermark of the printing of the card being cast,
 	// for ManaRestrictSpellWatermarkIs (Secret Base, S82 gap7 f169). Unexported
 	// like spellName: read while the cast is being paid for and never stored, so
@@ -985,6 +995,7 @@ func ManaSpendForCastParams(c Card, params CastSpellParams) ManaSpendContext {
 	// for it (CR 202.3e). Only an {X} in its MANA cost counts, so an
 	// alternative cost's X changes nothing here.
 	ctx.KickedSpell = KickedTimesPaid(c, params.OptionalCosts) > 0
+	ctx.spentCards = castSpentCards(params)
 	return ctx.withTargets(params.Targets).WithX(params.XValue)
 }
 

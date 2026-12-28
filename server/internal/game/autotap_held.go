@@ -195,6 +195,13 @@ func heldCardsFor(g *Game, controller, paid uuid.UUID) []heldCard {
 // read against the board (landEntersTappedNowLocked); a shockland's life
 // still counts as paid.
 func landDropColors(g *Game, controller uuid.UUID) [][]string {
+	return landDropColorsExcept(g, controller, nil)
+}
+
+// landDropColorsExcept is landDropColors less each land in hand that
+// `skip` names (nil skips none): tap98, a land a retrace cost discards
+// is no land drop.
+func landDropColorsExcept(g *Game, controller uuid.UUID, skip func(uuid.UUID) bool) [][]string {
 	p := g.playerByIDLocked(controller)
 	// tap67 (#8599): at a shared-team-turns table the teammate is active
 	// too, with a land drop of their own (CR 805.4a, 805.4c).
@@ -203,7 +210,7 @@ func landDropColors(g *Game, controller uuid.UUID) [][]string {
 	}
 	var out [][]string
 	for _, c := range p.Hand.Cards {
-		if c.IsLand() && landTapsTheTurnItIsPlayedLocked(g, c, controller) {
+		if c.IsLand() && (skip == nil || !skip(c.InstanceID)) && landTapsTheTurnItIsPlayedLocked(g, c, controller) {
 			if made := landDropMadeLocked(g, c); len(made) > 0 {
 				out = append(out, made)
 			}
@@ -936,7 +943,7 @@ func (g *Game) keepHeldCardsLocked(controller uuid.UUID, plan tapPlan, short Par
 	if len(held) == 0 && !keeps && !over {
 		return plan
 	}
-	j := &heldJudge{g: g, wish: wish, controller: controller, held: held, lands: landDropColors(g, controller), base: excluded,
+	j := &heldJudge{g: g, wish: wish, controller: controller, held: held, lands: wish.landDropColors(g, controller), base: excluded,
 		sources: heldSourceMemo(g, wish), paid: &short}
 	best := plan
 	bestScore, bestThrift := j.judge(plan, sources)
@@ -1254,7 +1261,7 @@ func heldSourceMemo(g *Game, wish *autoTapWish) *ManaSourceMemo {
 // Caller must hold g.mu.
 func (g *Game) swapHeldLocked(controller uuid.UUID, short ParsedCost, excluded map[uuid.UUID]bool, wish *autoTapWish,
 	held []heldCard, sources []tapSource, best tapPlan, first heldThrift) tapPlan {
-	j := &heldJudge{g: g, wish: wish, controller: controller, held: held, lands: landDropColors(g, controller), base: excluded, paid: &short,
+	j := &heldJudge{g: g, wish: wish, controller: controller, held: held, lands: wish.landDropColors(g, controller), base: excluded, paid: &short,
 		sources: heldSourceMemo(g, wish)}
 	bestScore, _ := j.judge(best, sources)
 	// A held card the whole board could not pay for, nothing tapped, no
