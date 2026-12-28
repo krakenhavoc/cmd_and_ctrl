@@ -170,6 +170,11 @@ describe("what the dock says a pass does", () => {
     }
   });
 
+  it("names no teammate when the turn order is reversed", () => {
+    const v = teamView("2hg", { step: "precombat_main", turn_order_reversed: true });
+    expect(passHint(v, true)).toBe("passing moves to Begin Combat");
+  });
+
   it("does not say the first player's No attacks skips combat", () => {
     const v = teamView("2hg", { step: "declare_attackers" });
     expect(primaryTitle("noAttacks", v)).toBe("attack with nothing — Ben may attack next");
