@@ -130,7 +130,7 @@ func TestSurveilKeepsAStrongDrawThatReturnsItself(t *testing.T) {
 	st := surveilTable(cfg, "{B}", "{B}")
 	r := &protocol.SelfReturnView{To: "battlefield", Mana: "{1}{B}"}
 	bins := func(c *protocol.CardView) float64 {
-		return st.surveilValue(cfg, []string{c.InstanceID}, func(string) *protocol.CardView { return withoutRows(c) }) + p.binnedCardsValue(st, "", []*protocol.CardView{c})
+		return st.surveilValue(cfg, []string{c.InstanceID}, func(string) *protocol.CardView { return withoutRows(c) }, false) + p.binnedCardsValue(st, "", []*protocol.CardView{c})
 	}
 	if v := bins(selfReturner("skeleton", 1, r)); v <= 0 {
 		t.Errorf("a 1/1 that returns itself is worth %v in the graveyard, want it binned", v)

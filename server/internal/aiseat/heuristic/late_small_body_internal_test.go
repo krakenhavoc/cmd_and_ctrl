@@ -67,7 +67,7 @@ func TestASurveilBinsALateSmallBody(t *testing.T) {
 					st.bf[id] = &protocol.CardView{InstanceID: id, Name: "Forest", Owner: "me", Controller: "me", TypeLine: "Basic Land — Forest"}
 				}
 				late := p.lateSmallBodies(st, []*protocol.CardView{&tc.card})
-				return late, late + st.surveilValue(cfg, []string{tc.card.InstanceID}, func(string) *protocol.CardView { return withoutRows(&tc.card) })
+				return late, late + st.surveilValue(cfg, []string{tc.card.InstanceID}, func(string) *protocol.CardView { return withoutRows(&tc.card) }, false)
 			}
 			cfg := DefaultConfig()
 			late, v := gain(cfg)

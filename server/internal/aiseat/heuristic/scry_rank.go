@@ -54,6 +54,8 @@ func (p *Policy) scryKeepScores(st *state, ch *protocol.PendingChoiceView) map[s
 		v, _ := p.choiceValue(st, legal.Move{Type: legal.TypeResolveChoice, Params: raw})
 		out[id] = -v
 	}
+	// #9814 (look_lands_fill.go): the lands the hand needs over the rest.
+	p.lookRankLands(st, ch, out)
 	return out
 }
 
