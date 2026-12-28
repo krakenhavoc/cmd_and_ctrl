@@ -1118,6 +1118,21 @@ describe("the order kinds are sheets", () => {
       );
     });
 
+    // #9927 (WCAG 2.5.3): a voice-control user says the words they see,
+    // so each button's accessible name starts with its visible text.
+    it("each To front and 1 to front button's name contains its visible text (#9927)", () => {
+      grouped();
+      const moves = inSheet("button.run-move");
+      expect(moves.length).toBeGreaterThan(0);
+      for (const b of moves) {
+        const visible = (b.textContent ?? "").replace(/\s+/g, " ").trim();
+        expect(visible).toMatch(/^(To front|1 to front)$/);
+        expect(nameOf(b).startsWith(`${visible}: `)).toBe(true);
+      }
+      expect(moves.map(nameOf)).toContain("To front: Blood Artist: Drain 1 ×4");
+      expect(moves.map(nameOf)).toContain("1 to front: Zulaport Cutthroat: Drain 1");
+    });
+
     it("To front moves a row in one click; the answer names every trigger once", () => {
       const { sent } = grouped();
       const pact = button(L.moveTriggersToFront("Grave Pact: Each other player sacrifices", 1))!;
@@ -1220,7 +1235,7 @@ describe("the order kinds are sheets", () => {
     mount(snap({ kind: "replacement_order", replacement_options: opts }));
     expect(barButton(L.autoOrder)).toBeFalsy();
     expect(barButton(L.clearTriggerOrder)).toBeFalsy();
-    expect(barButton("Apply in this order")!.disabled).toBe(true);
+    expect(barButton(L.applyInThisOrder)!.disabled).toBe(true);
   });
 
   // #7556: the game's suggested order, as on a trigger_order.
@@ -1234,7 +1249,7 @@ describe("the order kinds are sheets", () => {
   it("replacement_order: opens on the suggested order with its reason, one click accepts it", () => {
     const { sent } = mount(snap(suggestedReplacements));
     expect(sheetPanel()!.textContent).toContain("least damage: 4 instead of 5");
-    click(barButton("Apply in this order")!);
+    click(barButton(L.applyInThisOrder)!);
     expect(sent[0].params).toEqual({ choice_id: "choice-1", order: ["t2", "t1"] });
   });
 
@@ -1247,14 +1262,35 @@ describe("the order kinds are sheets", () => {
     click(barButton(L.clearTriggerOrder)!);
     click(inSheet("button.prompt-opt")[0]);
     click(inSheet("button.prompt-opt")[1]);
-    click(barButton("Apply in this order")!);
+    click(barButton(L.applyInThisOrder)!);
     expect(sent[0].params).toEqual({ choice_id: "choice-1", order: ["t1", "t2"] });
+  });
+
+  // #9928: the replacement-order hint in the trigger prompt's words (#9925).
+  it("replacement_order: the hint says number 1 applies first, and how to change a suggestion (#9928)", () => {
+    mount(snap(suggestedReplacements));
+    expect(hint()).toBe(
+      "Two or more effects change the same event, so you choose the order they apply in. " +
+        "Number 1 applies first. They start in the order the game suggests " +
+        "(least damage: 4 instead of 5). To change it, select an effect to take its number " +
+        "away, then select it again to put it at the end.",
+    );
+  });
+
+  it("replacement_order: with no suggestion the hint says to select them in order (#9928)", () => {
+    mount(snap({ kind: "replacement_order", replacement_options: opts }));
+    expect(hint()).toBe(
+      "Two or more effects change the same event, so you choose the order they apply in. " +
+        "Number 1 applies first. Select them one at a time: the first you select applies " +
+        "first. Different orders can give different results.",
+    );
+    expect(hint()).not.toMatch(/Click|affected player/);
   });
 
   it("replacement_order: a suggestion that does not name every effect is ignored", () => {
     mount(snap({ ...suggestedReplacements, replacement_order_suggested: ["t1"] }));
     expect(barButton(L.autoOrder)).toBeFalsy();
-    expect(barButton("Apply in this order")!.disabled).toBe(true);
+    expect(barButton(L.applyInThisOrder)!.disabled).toBe(true);
   });
 
   it("replacement_order: Apply in this order", () => {
@@ -1262,7 +1298,7 @@ describe("the order kinds are sheets", () => {
     expectSheet("Order replacement effects");
     click(inSheet("button.prompt-opt")[0]);
     click(inSheet("button.prompt-opt")[1]);
-    click(barButton("Apply in this order")!);
+    click(barButton(L.applyInThisOrder)!);
     expect(sent[0].params).toEqual({ choice_id: "choice-1", order: ["t1", "t2"] });
   });
 });

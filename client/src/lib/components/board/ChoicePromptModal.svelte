@@ -2770,7 +2770,7 @@
         count: `${ordered.length} / ${replacementOptions.length} ordered`,
         width: 560,
         primary: confirmAction(
-          isTriggerOrder ? L.resolveInThisOrder : "Apply in this order",
+          isTriggerOrder ? L.resolveInThisOrder : L.applyInThisOrder,
           submitReplacementOrder,
           { disabled: ordered.length !== replacementOptions.length },
         ),
@@ -4246,8 +4246,8 @@
       <p class="prompt-hint">
         {#if isTriggerOrder}
           <!-- #9925: say what the number means and how to change it, in a new player's words. -->
-          Two or more of {teamTriggerBatch ? "your team's" : "your"} abilities triggered at the same time, so you choose the order they resolve
-          in. Number 1 resolves first.
+          Two or more of {teamTriggerBatch ? "your team's" : "your"} abilities triggered at the same time,
+          so you choose the order they resolve in. Number 1 resolves first.
           {#if active.trigger_order_suggested?.length}
             They start in the order the game suggests{active.trigger_order_suggested_why
               ? ` (${active.trigger_order_suggested_why})`
@@ -4260,14 +4260,19 @@
             Copies of the same trigger share a row. To front makes the whole row resolve first; 1 to
             front does that for one copy.
           {/if}
-        {:else if hasSuggestedReplacementOrder}
-          Two or more effects change the same event. They are in a suggested order, the first
-          applies first{active.replacement_order_suggested_why
-            ? ` (${active.replacement_order_suggested_why})`
-            : ""}. Click an effect to take it out, and again to put it last.
         {:else}
-          Click each effect in the order it should apply. Different orders can produce different
-          results — you choose as the affected player.
+          <!-- #9928: the replacement order (CR 616.1) in the trigger prompt's words (#9925). -->
+          Two or more effects change the same event, so you choose the order they apply in. Number 1 applies
+          first.
+          {#if hasSuggestedReplacementOrder}
+            They start in the order the game suggests{active.replacement_order_suggested_why
+              ? ` (${active.replacement_order_suggested_why})`
+              : ""}. To change it, select an effect to take its number away, then select it again to
+            put it at the end.
+          {:else}
+            Select them one at a time: the first you select applies first. Different orders can give
+            different results.
+          {/if}
         {/if}
       </p>
       {#if groupedTriggers}
