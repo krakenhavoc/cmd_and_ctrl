@@ -165,6 +165,9 @@ type Policy struct {
 	// turns a key spell waited on them (Config.WaryOfOpenCounters,
 	// counter_wary.go).
 	counterSeen *counterMemo
+	// trickSeen is the combat tricks each seat has shown this game
+	// (Config.AttackTrickSeen, attack_trick_seen.go, #9545).
+	trickSeen *trickMemo
 	// secondCasts is the casts of second-cast win cards each seat has
 	// made this game (Config.PriceAltWins, alt_win.go, #8277).
 	secondCasts *secondCastMemo
@@ -212,6 +215,7 @@ func (p *Policy) Reset() {
 	p.enterSeen, p.enterGame = nil, ""
 	p.doomWitness = nil
 	p.counterSeen = nil
+	p.trickSeen = nil
 	p.secondCasts = nil
 }
 
@@ -1042,6 +1046,7 @@ func (p *Policy) decideAll(ctx context.Context, in aiseat.Input) (aiseat.Decisio
 	p.shareHasteRuns(st, in.Seat)
 	p.noteDoomWitness(st)
 	p.noteCounters(st)
+	p.noteTricks(st)
 
 	// Windows where the enumerator offers one family of moves and
 	// nothing else. Each is answered on its own terms.
