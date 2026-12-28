@@ -356,3 +356,30 @@ func TestOldB560GreaterStoneSpiritCantBeBlockedByFliers(t *testing.T) {
 		t.Errorf("a creature without flying could not block: %v", err)
 	}
 }
+
+// #9713, CR 616.1, 607.2a: each Maw can spend only the cards it exiled, so the
+// dying creature's controller chooses which of two applies.
+func TestTwoVoidMawsAskWhichExilesTheCreature(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me, opp := g.Seats[0], g.Seats[1]
+	first := effectstest.B12Push(g, me.ID, "Void Maw", "Creature — Horror", oldB560VoidMaw, 4, 5)
+	second := effectstest.B12Push(g, me.ID, "Void Maw", "Creature — Horror", oldB560VoidMaw, 4, 5)
+	bear := effectstest.B12Creature(g, opp.ID, "Their Bear", "Creature — Bear", 2, 2)
+	effectstest.AdvanceToMain(t, g)
+	effectstest.AvB18Destroy(t, g, bear)
+	order := effectstest.B06ReplacementOrderFor(g, opp.ID)
+	if order == nil || len(order.ReplacementEffectIDs) != 2 {
+		t.Fatalf("the creature's controller was not asked which Void Maw applies: %+v", order)
+	}
+	ids := order.ReplacementEffectIDs
+	if err := g.ResolveReplacementOrder(order.ID, opp.ID, []game.ReplacementEffectID{ids[1], ids[0]}); err != nil {
+		t.Fatal(err)
+	}
+	if !g.Exile.Contains(bear) {
+		t.Fatal("the creature was not exiled")
+	}
+	c, _ := g.LookupCardForEffect(bear)
+	if c.ExiledWith.ID != second {
+		t.Errorf("exiled with %v, want the Maw put first (%v, not %v)", c.ExiledWith.ID, second, first)
+	}
+}

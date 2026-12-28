@@ -2091,7 +2091,8 @@ type ReplacementEffect struct {
 	// something to its own SOURCE object, so two copies of one printed
 	// effect are not interchangeable: umbra armor (CR 702.89a, "destroy
 	// this Aura") destroys a different Aura depending on which copy is
-	// applied. Like RedirectsDamage it takes the effect out of the
+	// applied, and so does "exile it instead" where the card is then
+	// "exiled with" one source (Void Maw, CR 607.2a). Like RedirectsDamage it takes the effect out of the
 	// shared identity (catalogReplacementIdentity), so two Bear Umbras on
 	// one creature are ordered by its controller (CR 616.1) rather than
 	// collapsed by #792's sameModification.
