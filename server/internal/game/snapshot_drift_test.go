@@ -1222,6 +1222,8 @@ var stackItemFields = plan(
 	"TargetChoosers", carried, "",
 	// The object each card target was as it was chosen.
 	"TargetObjects", carried, "",
+	// The targets that were illegal as the ability began to resolve.
+	"IllegalTargets", carried, "",
 	// #5771: the opponent who chose an "An opponent chooses one" mode.
 	"ModeChooser", carried, "",
 	"HoldPriority", carried, "",

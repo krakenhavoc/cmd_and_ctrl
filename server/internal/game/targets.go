@@ -2222,7 +2222,7 @@ func (g *Game) TargetStillLegalForEffect(item *StackItem, ref TargetRef) bool {
 	case TargetSelf, TargetNone:
 		return true
 	case TargetPlayer, TargetCard:
-		if g.targetIsNewObjectLocked(item, ref) {
+		if g.targetIsNewObjectLocked(item, ref) || item.targetWasIllegal(ref) {
 			return false
 		}
 		// #764: the clause the ref was announced under, not the

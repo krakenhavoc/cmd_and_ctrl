@@ -74,3 +74,30 @@ func targetsNameCard(targets []TargetRef, id uuid.UUID) bool {
 	}
 	return false
 }
+
+// noteIllegalTargetsLocked records which of an ability's targets are
+// illegal as it begins to resolve (CR 608.2b), for the steps that run after
+// a prompt or a replaced move. Caller must hold g.mu.
+func (g *Game) noteIllegalTargetsLocked(item *StackItem) {
+	var out []TargetRef
+	for _, t := range item.Targets {
+		if !g.TargetStillLegalForEffect(item, t) {
+			out = append(out, t)
+		}
+	}
+	item.IllegalTargets = out
+}
+
+// targetWasIllegal reports whether the ref was already illegal as the item
+// began to resolve. One that was does not become legal again part-way.
+func (item *StackItem) targetWasIllegal(ref TargetRef) bool {
+	if item == nil {
+		return false
+	}
+	for _, t := range item.IllegalTargets {
+		if t == ref {
+			return true
+		}
+	}
+	return false
+}

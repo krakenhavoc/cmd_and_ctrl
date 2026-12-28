@@ -401,6 +401,12 @@ type StackItem struct {
 	// with no card target.
 	TargetObjects []ObjectRef
 
+	// IllegalTargets are the targets that were illegal as this ability
+	// began to resolve. A step that runs after a prompt or a replaced
+	// move gets the item back as an AskedItem, which has no target
+	// clauses to judge them by again. Nil when every target was legal.
+	IllegalTargets []TargetRef
+
 	// ModeChooser is the opponent who chose this spell's mode, for a
 	// spell whose ModeSpec is ChosenByOpponent ("An opponent chooses one
 	// —", CR 700.2e, #5771): the "that player" of its bullets (Fatal

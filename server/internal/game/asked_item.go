@@ -58,6 +58,10 @@ type AskedItem struct {
 	// TargetObjects is the object each card target was as it was chosen,
 	// which a target re-check reads.
 	TargetObjects []ObjectRef `json:"targetObjects,omitempty"`
+	// IllegalTargets are the targets that were illegal as the item began
+	// to resolve. The target clauses are not carried, so without this a
+	// re-check here would only ask whether the card still exists.
+	IllegalTargets []TargetRef `json:"illegalTargets,omitempty"`
 	// Distribution is the split a "divided as you choose" clause announced
 	// (target ID → share): a keyed branch that runs the damage after an
 	// "if you do" (Kuldotha Flamefiend) reads it back.
@@ -86,6 +90,7 @@ func NewAskedItem(item *StackItem) *AskedItem {
 		Modes:           copyInts(item.Modes),
 		Payload:         copyTargetRefs(item.Payload),
 		TargetObjects:   cloneObjectRefs(item.TargetObjects),
+		IllegalTargets:  copyTargetRefs(item.IllegalTargets),
 		Distribution:    copyDistribution(item.Distribution),
 	}
 }
@@ -125,6 +130,7 @@ func (a *AskedItem) StackItem() *StackItem {
 		Modes:           copyInts(a.Modes),
 		Payload:         copyTargetRefs(a.Payload),
 		TargetObjects:   cloneObjectRefs(a.TargetObjects),
+		IllegalTargets:  copyTargetRefs(a.IllegalTargets),
 		Distribution:    copyDistribution(a.Distribution),
 	}
 }
@@ -145,5 +151,6 @@ func copyAskedItem(a *AskedItem) *AskedItem {
 	out.Modes = copyInts(a.Modes)
 	out.Payload = copyTargetRefs(a.Payload)
 	out.TargetObjects = cloneObjectRefs(a.TargetObjects)
+	out.IllegalTargets = copyTargetRefs(a.IllegalTargets)
 	return &out
 }

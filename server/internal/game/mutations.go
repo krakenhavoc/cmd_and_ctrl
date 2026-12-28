@@ -5598,6 +5598,7 @@ func (g *Game) resolveAbilityItemLocked(top *StackItem) {
 		})
 		return
 	}
+	g.noteIllegalTargetsLocked(top)
 	// CR 603.4 before CR 603.5 (#3907): an optional trigger whose
 	// intervening "if" no longer holds is removed and does nothing, so
 	// its "you may" is never asked.
