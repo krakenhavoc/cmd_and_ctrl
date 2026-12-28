@@ -1189,6 +1189,19 @@ type AttackConfig struct {
 	AttackTrickShare float64
 	// AttackTrickPump is the +N/+N AttackTrickRisk pumps a blocker by.
 	AttackTrickPump int
+	// AttackTrickSeen, with AttackTrickRisk, reads the pump's chance from
+	// the defender's hand and the combat tricks it has shown this game in
+	// a graveyard (attack_trick_seen.go, #9545): each card in hand is one
+	// with AttackTrickCardShare, plus AttackTrickSeenShare per trick seen
+	// (to AttackTrickSeenMax), in place of the flat AttackTrickShare.
+	AttackTrickSeen bool
+	// AttackTrickCardShare is the chance one card in hand is a trick
+	// before any is seen.
+	AttackTrickCardShare float64
+	// AttackTrickSeenShare is what each trick seen adds to it.
+	AttackTrickSeenShare float64
+	// AttackTrickSeenMax caps the tricks counted.
+	AttackTrickSeenMax int
 }
 
 // attackDefaults sets the shipped values.
@@ -1491,6 +1504,11 @@ func attackDefaults(c *AttackConfig) {
 	// set so heuristic-with:AttackTrickRisk runs as measured.
 	c.AttackTrickShare = 0.25
 	c.AttackTrickPump = 2
+	// #9545: the chance read from the tricks a seat has shown.
+	c.AttackTrickSeen = true
+	c.AttackTrickCardShare = 0.01
+	c.AttackTrickSeenShare = 0.08
+	c.AttackTrickSeenMax = 3
 }
 
 // attackBaseline turns off what BaselineConfig leaves out.
@@ -1651,4 +1669,5 @@ func attackBaseline(c *AttackConfig) {
 	c.AttackCopyEntry = false
 	c.AttackChargesCommanderRecast = false
 	c.AttackTrickRisk = false
+	c.AttackTrickSeen = false
 }

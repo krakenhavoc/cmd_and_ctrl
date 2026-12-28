@@ -1327,7 +1327,7 @@ func (p *Policy) attackValueOf(st *state, atk *protocol.CardView, def *SeatEval,
 		pumped = max(pumped, gain)
 	}
 	if pumped > worst {
-		worst += p.cfg.AttackTrickShare * (pumped - worst)
+		worst += p.attackTrickShare(def) * (pumped - worst)
 	}
 	reason := "blocked at a loss"
 	if p.cfg.GangAwareAttacks && free >= 2 {
