@@ -140,6 +140,12 @@ func (p *Policy) planAttritionWith(st *state, moves []legal.Move, focus string, 
 		if step == nil {
 			continue
 		}
+		// #9813: no new line at a seat another opponent finishes before
+		// the bot's next turn whatever the bot deals it now
+		// (attack_next_kill_first.go).
+		if p.cfg.NextKillFirst && len(committed) == 0 && st.lifeTakenFirst(def, def.Life) {
+			continue
+		}
 		back := ""
 		if step.x.back > 0 {
 			back = fmt.Sprintf(" (%d cast again)", step.x.back)

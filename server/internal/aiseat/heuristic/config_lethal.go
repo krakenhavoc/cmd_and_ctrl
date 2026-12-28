@@ -583,6 +583,12 @@ type LethalConfig struct {
 	CastSetsUpKill bool
 	// SetUpKillBonus is what such a cast adds.
 	SetUpKillBonus float64
+	// NextKillFirst keeps NextKillBonus off a seat that an opponent taking
+	// a turn before the bot's next can already finish once this attack
+	// lands: that kill is the other seat's, not the bot's
+	// (attack_next_kill_first.go, #9813). On in DefaultConfig; off in
+	// BaselineConfig and `heuristic-without:NextKillFirst`.
+	NextKillFirst bool
 	// CommanderTrackFocus keeps the bot's commander hitting the open seat
 	// that already carries its damage: the attacker's focus bonus goes to
 	// the open seat needing the fewest of its hits, and a hit at a seat
@@ -783,6 +789,8 @@ func lethalDefaults(c *LethalConfig) {
 	// #9879: and the creature cast that completes it.
 	c.CastSetsUpKill = true
 	c.SetUpKillBonus = 6.0
+	// #9813: and not a kill another seat takes first.
+	c.NextKillFirst = true
 	// #8551: the commander keeps hitting the seat with its damage.
 	c.CommanderTrackFocus = true
 	c.CommanderTrackHits = 6
@@ -809,6 +817,7 @@ func lethalBaseline(c *LethalConfig) {
 	c.SwingAtLethalBurn = false
 	c.AttackTowardKill = false
 	c.CastSetsUpKill = false
+	c.NextKillFirst = false
 	c.CommanderTrackFocus = false
 	c.PunisherKill = false
 	c.PriceFinishers = false

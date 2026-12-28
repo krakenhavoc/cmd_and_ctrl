@@ -59,6 +59,11 @@ func (p *Policy) nextKillValue(st *state, atk *protocol.CardView, def *SeatEval,
 	if seat == nil {
 		return 0, ""
 	}
+	// #9813 (attack_next_kill_first.go): a kill another seat takes
+	// first sets nothing up for the bot.
+	if p.cfg.NextKillFirst && st.killTakenFirst(def, atk) {
+		return 0, ""
+	}
 	best, why := 0.0, ""
 	for _, tr := range st.killTracks(def, seat) {
 		c := tr.counts(atk)
