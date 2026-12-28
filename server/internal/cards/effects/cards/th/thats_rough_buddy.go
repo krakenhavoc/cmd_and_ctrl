@@ -25,7 +25,7 @@ func init() {
 		Name:         "That's Rough Buddy",
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{Draws: 1, Answers: game.AnswerPump},
-		Targets:      effects.TargetCreature("target creature"),
+		Targets:      effects.Beneficial(effects.TargetCreature("target creature")),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			if id, ok := effects.B16FirstLegalTargetCard(ctx); ok {
 				n := 1

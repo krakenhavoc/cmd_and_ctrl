@@ -24,7 +24,7 @@ func init() {
 		Name:         "Battlefield Promotion",
 		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerCombatGrant}, // #4734 slice 6
 		Completeness: effects.CompletenessFull,
-		Targets:      effects.TargetCreature("target creature"),
+		Targets:      effects.Beneficial(effects.TargetCreature("target creature")),
 		OnResolve:    effects.ResolveSteps(steps...),
 	})
 }

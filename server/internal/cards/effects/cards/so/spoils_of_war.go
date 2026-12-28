@@ -28,7 +28,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		XMatters:     true,
 		DefinedX:     effects.XIsAnOpponentsGraveyardCount("artifact and/or creature cards", "Artifact", "Creature"),
-		Targets:      effects.TargetCreature("any number of target creatures").WithCount(0, 0).Dividing(effects.DivideX()),
+		Targets:      effects.Beneficial(effects.TargetCreature("any number of target creatures")).WithCount(0, 0).Dividing(effects.DivideX()),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.PutDividedCounters(ctx, game.CounterPlusOne)
 		},

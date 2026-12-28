@@ -18,7 +18,7 @@ func init() {
 		Name:         "Dragonscale Boon",
 		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerCombatGrant},
 		Completeness: effects.CompletenessFull,
-		Targets:      effects.TargetCreature("target creature"),
+		Targets:      effects.Beneficial(effects.TargetCreature("target creature")),
 		OnResolve:    effects.OldB346TwoCountersAndUntapTheTarget,
 	})
 }

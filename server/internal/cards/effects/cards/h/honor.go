@@ -22,7 +22,7 @@ func init() {
 		Name:         "Honor",
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{Draws: 1},
-		Targets:      effects.TargetCreature("target creature"),
+		Targets:      effects.Beneficial(effects.TargetCreature("target creature")),
 		OnResolve:    effects.ResolveSteps(effects.Instruction(effects.CounterOnFirstCreatureTarget), effects.DrawCards{N: 1}),
 	})
 }

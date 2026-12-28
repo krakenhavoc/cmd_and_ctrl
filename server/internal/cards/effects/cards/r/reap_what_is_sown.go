@@ -21,7 +21,7 @@ func init() {
 		Name:         "Reap What Is Sown",
 		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets, Answers: game.AnswerPump},
 		Completeness: effects.CompletenessFull,
-		Targets:      effects.TargetCreature("up to three target creatures").WithCount(0, 3),
+		Targets:      effects.Beneficial(effects.TargetCreature("up to three target creatures")).WithCount(0, 3),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.PutPlusOneCounterOnEachLegalTarget(ctx.Game, item)
 		},

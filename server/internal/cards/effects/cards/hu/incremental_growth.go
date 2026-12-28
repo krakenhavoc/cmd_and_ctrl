@@ -18,9 +18,9 @@ func init() {
 		OracleID:     "802ff367-e52e-4f79-aa0f-96c45fe477a0",
 		Name:         "Incremental Growth",
 		Completeness: effects.CompletenessFull,
-		Targets: effects.TargetCreature("target creature").Then(
-			effects.Distinct(effects.TargetCreature("another target creature")),
-			effects.Distinct(effects.TargetCreature("a third target creature"))),
+		Targets: effects.Beneficial(effects.TargetCreature("target creature")).Then(
+			effects.Distinct(effects.Beneficial(effects.TargetCreature("another target creature"))),
+			effects.Distinct(effects.Beneficial(effects.TargetCreature("a third target creature")))),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			for i, t := range item.Targets {
 				if i > 2 || !ctx.IsTargetLegal(t) {

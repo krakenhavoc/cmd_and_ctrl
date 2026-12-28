@@ -21,7 +21,7 @@ func init() {
 		OracleID:     "6bc5dfbb-98ec-4ff1-8ba2-e2594c53e6d9",
 		Name:         "Expanded Anatomy",
 		Completeness: effects.CompletenessFull,
-		Targets:      effects.TargetCreature("target creature"),
+		Targets:      effects.Beneficial(effects.TargetCreature("target creature")),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			id, ok := effects.B16FirstLegalTargetCard(ctx)
 			if !ok {

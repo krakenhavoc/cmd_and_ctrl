@@ -22,7 +22,7 @@ func init() {
 		Name:         "Fleeting Flight",
 		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerPrevent | game.AnswerCombatGrant}, // #4734 slice 6
 		Completeness: effects.CompletenessFull,
-		Targets:      effects.TargetCreature("target creature"),
+		Targets:      effects.Beneficial(effects.TargetCreature("target creature")),
 		// Each sentence is a step: the keyword and the shield wait for a prompt
 		// the counter asks (a CR 616 order; CR 608.2c, #4155).
 		OnResolve: effects.ResolveSteps(

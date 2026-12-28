@@ -17,7 +17,7 @@ func init() {
 		Name:         "Thrive",
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{Answers: game.AnswerPump},
-		Targets:      effects.TargetsCountedByX(effects.TargetCreature("X target creatures")),
+		Targets:      effects.TargetsCountedByX(effects.Beneficial(effects.TargetCreature("X target creatures"))),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			for _, t := range ctx.LegalTargets() {
 				if t.Kind != game.TargetCard {
