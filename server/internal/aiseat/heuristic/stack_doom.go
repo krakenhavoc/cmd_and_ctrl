@@ -98,8 +98,10 @@ func (st *state) stackHarmToBesides(c *protocol.CardView, removals, abilities bo
 		}
 		if removals && abilities && st.itemExilesEach(it, c) {
 			// #9182 (doomed_twice.go): an enters exile of each opponent's
-			// permanent.
-			h.removed, found = true, true
+			// permanent. #9971: not while a ward above it may counter it.
+			if !st.eachExileWaitsForWard || i >= len(items) || !st.doomWaits(i) {
+				h.removed, found = true, true
+			}
 			continue
 		}
 		if !slices.ContainsFunc(it.Targets, func(ref protocol.TargetRefView) bool { return ref.ID == c.InstanceID }) {

@@ -194,6 +194,14 @@ type StackConfig struct {
 	// `heuristic-without:StackDoomReadsEachExile`), the bot aimed Path to
 	// Exile at a creature its own Foragers trigger was exiling.
 	StackDoomReadsEachExile bool
+	// EachExileWaitsForWard has that read wait, as DoomWaitsForWard does
+	// for the rest (doom_ward.go), while a ward trigger above the item may
+	// counter it (doomed_twice.go, #9971): Bronzebeak Foragers' trigger at
+	// the bot's Felix Five-Boots, with Felix's ward {2} above it, no longer
+	// reads Felix as lost, so the bot does not exile Felix itself with
+	// Reality Shift for a face-down 2/2. On in DefaultConfig; off in
+	// BaselineConfig.
+	EachExileWaitsForWard bool
 	// StackActivatedRemoval extends it to an activated ability that
 	// declares it removes its target by exile or by destroying it
 	// (activated_removal_doom.go, #9574): Soul Snare, Stalking Leonin. Off
@@ -386,6 +394,8 @@ func stackDefaults(c *StackConfig) {
 	c.StackDestroyRows = true
 	// #9182: and an enters exile of each opponent's permanent.
 	c.StackDoomReadsEachExile = true
+	// #9971: and waits for a ward above it.
+	c.EachExileWaitsForWard = true
 	// #9574: and an activated destroy or exile, and a teammate's Labyrinth.
 	c.StackActivatedRemoval = true
 	c.CreditUndoneExiles = true
@@ -462,6 +472,7 @@ func stackBaseline(c *StackConfig) {
 	c.RestacksAcrossCopies = false
 	c.StackDestroyRows = false
 	c.StackDoomReadsEachExile = false
+	c.EachExileWaitsForWard = false
 	c.StackActivatedRemoval = false
 	c.CreditUndoneExiles = false
 	c.ReadsPendingAnswers = false
