@@ -70,14 +70,5 @@ func init() {
 // controller's graveyard goes into their library, then it is shuffled. An
 // on-disk key: never renamed, never reused.
 var catharticPartingShuffle = effects.MayYes("confirm/cathartic-parting-shuffle", func(ctx *effects.Context, r game.ConfirmAnswer) error {
-	for _, id := range r.Carry {
-		z := ctx.Game.FindCardZoneForEffect(id)
-		if z == nil || z.Kind != game.ZoneGraveyard {
-			continue
-		}
-		if err := (effects.ReturnFromGraveyard{Target: id, Dest: game.ZoneLibrary}).Apply(ctx); err != nil {
-			return err
-		}
-	}
-	return effects.ShuffleLibrary{Player: ctx.Controller()}.Apply(ctx)
+	return effects.ShuffleGraveyardCardsIn(ctx.Game, r.Carry, ctx.Controller())
 })

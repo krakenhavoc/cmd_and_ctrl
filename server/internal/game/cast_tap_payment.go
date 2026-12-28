@@ -55,7 +55,7 @@ func (g *Game) CastCostAfterTapsForEffect(caster uuid.UUID, card Card, cost Pars
 	if len(params.TapIDs) == 0 {
 		return cost
 	}
-	return g.costAfterTapsChoosingLocked(cost, g.playerByIDLocked(caster), card, params, func(c ParsedCost) ParsedCost { return c })
+	return g.costAfterTapsChoosingLocked(cost, g.playerByIDLocked(caster), card, params, func(c ParsedCost) []ParsedCost { return []ParsedCost{c} })
 }
 
 // CastTapBudgetForEffect is how many permanents a cast announced with
@@ -77,4 +77,44 @@ func (g *Game) CastTapBudgetForEffect(caster uuid.UUID, card Card, params CastSp
 	}
 	budget, _, _ = g.castTapBudgetLocked(p, card, params, tc)
 	return budget, true
+}
+
+// CastTapShape is what the taps of a convoke or improvise cast may pay,
+// for the client's picker (#9407): at most Max permanents, of which
+// Generic may pay generic mana whatever they are, and each other pays one
+// of Symbols, the coloured symbols beyond it, by its colour (convoke
+// alone). A {2/B} counts in Generic as {2}.
+type CastTapShape struct {
+	Max     int        `json:"max"`
+	Generic int        `json:"generic"`
+	Symbols [][]string `json:"symbols,omitempty"`
+}
+
+// CastTapShapeFor is the CastTapShape of the cast `params` announces of
+// `card`, already on the face it is cast as (CastPrice.Card), measured
+// against the cost castTapBudgetLocked measures. ok is false for a card
+// with neither keyword, for a waterbend and for a chain. Read-only; takes
+// the read lock.
+func (g *Game) CastTapShapeFor(caster uuid.UUID, card Card, params CastSpellParams) (shape CastTapShape, ok bool) {
+	g.ReadSnapshot(func() {
+		p := g.playerByIDLocked(caster)
+		tc := g.tapCostForCastParamsLocked(caster, card, params)
+		if p == nil || tc.Empty() || tc.HasChain() || tc.Extra != "" || tc.InCost {
+			return
+		}
+		budget, total, checked := g.castTapBudgetLocked(p, card, params, tc)
+		if !checked {
+			return
+		}
+		shape = CastTapShape{Max: budget, Generic: genericPayable(total, params.XValue)}
+		if tc.ColorClause {
+			for _, r := range total.settledForPayment(params.XValue).Required {
+				if !r.isTwobrid() && !r.SourceOnly() {
+					shape.Symbols = append(shape.Symbols, append([]string(nil), r.Options...))
+				}
+			}
+		}
+		ok = true
+	})
+	return shape, ok
 }

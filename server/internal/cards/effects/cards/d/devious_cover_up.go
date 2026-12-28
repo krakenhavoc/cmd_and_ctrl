@@ -1,6 +1,8 @@
 package cardsd
 
 import (
+	"github.com/google/uuid"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
@@ -44,20 +46,16 @@ func init() {
 					return err
 				}
 			}
-			var moved bool
+			var ids []uuid.UUID
 			for _, t := range ctx.ClauseTargets(1) {
-				if !ctx.IsTargetLegal(t) {
-					continue
+				if ctx.IsTargetLegal(t) {
+					ids = append(ids, t.ID)
 				}
-				if err := (effects.ReturnFromGraveyard{Target: t.ID, Dest: game.ZoneLibrary}).Apply(ctx); err != nil {
-					return err
-				}
-				moved = true
 			}
-			if moved {
-				return effects.ShuffleLibrary{Player: ctx.Controller()}.Apply(ctx)
+			if len(ids) == 0 {
+				return nil
 			}
-			return nil
+			return effects.ShuffleGraveyardCardsIn(ctx.Game, ids, ctx.Controller())
 		},
 	})
 }

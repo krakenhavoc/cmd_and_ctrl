@@ -43,16 +43,13 @@ func init() {
 }
 
 func longRestReturn(ctx *effects.Context) error {
-	returned := 0
-	for _, id := range effects.LegalTargetCardIDs(ctx) {
-		if err := (effects.ReturnFromGraveyard{Target: id, Dest: game.ZoneHand}).Apply(ctx); err != nil {
-			return err
-		}
-		if z := ctx.Game.FindCardZoneForEffect(id); z != nil && z.Kind == game.ZoneHand {
-			returned++
-		}
-	}
-	if returned < 8 {
+	return effects.ReturnToHandThen(ctx.Game, effects.LegalTargetCardIDs(ctx), ctx.ItemTail(longRestReturned))
+}
+
+// longRestReturned counts the cards that reached the hand. An on-disk key:
+// never renamed, never reused.
+var longRestReturned = effects.CardTail("long-rest/returned", func(ctx *effects.Context, o game.TailOutcome) error {
+	if len(o.IDs) < 8 {
 		return nil
 	}
 	p := ctx.PlayerByID(ctx.Controller())
@@ -64,4 +61,4 @@ func longRestReturn(ctx *effects.Context) error {
 		return nil
 	}
 	return ctx.Game.ChangePlayerLifeForEffect(ctx.Source(), ctx.Controller(), delta)
-}
+})

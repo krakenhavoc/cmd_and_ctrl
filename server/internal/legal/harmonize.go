@@ -39,7 +39,7 @@ func (e *enumerator) harmonizePayments(
 	xFloor int,
 ) [][]uuid.UUID {
 	query := func(power int) game.CostQuery {
-		return game.CostQuery{Card: card, Controller: e.seat, FromZone: fromZone, AltTappedPower: power}
+		return game.CostQuery{Card: card, Controller: e.seat, FromZone: fromZone, XValue: xFloor, AltTappedPower: power}
 	}
 	full, err := e.g.ApplyCostModifiersForEffect(base, query(0))
 	if err != nil {

@@ -96,6 +96,22 @@ func TestProfessorHojoOpposingTargetIsNotDiscountedAndDoesNotSpendIt(t *testing.
 	}
 }
 
+// CR 109.2: "a creature you control" is a permanent, so an ability that
+// targets a creature card in my graveyard pays the printed {3} (#9405).
+func TestProfessorHojoDoesNotDiscountACreatureCardInAGraveyard(t *testing.T) {
+	h := newHojoTable(t)
+	g, me := h.g, h.me
+	probe := effectstest.PushCatalogPermanent(g, me.ID, "Hojo Grave Probe", "Artifact", effectstest.HojoGraveProbe, false)
+	dead := game.Card{InstanceID: uuid.New(), Name: "Dead Bear", TypeLine: "Creature — Bear", Owner: me.ID, Controller: me.ID}
+	me.Graveyard.PushTop(dead)
+	if err := effectstest.StrictProbe(t, g, me.ID, probe, "{C}", dead.InstanceID); !errors.Is(err, game.ErrInsufficientMana) {
+		t.Fatalf("activating at a creature card in my graveyard with {1}: err = %v, want insufficient mana", err)
+	}
+	if err := effectstest.StrictProbe(t, g, me.ID, probe, "{C}{C}", dead.InstanceID); err != nil {
+		t.Fatalf("activating at a creature card in my graveyard with the full {3}: %v", err)
+	}
+}
+
 // A refused activation is not an activation: it leaves the discount for
 // the next one (the record is written at the announce).
 func TestProfessorHojoRefusedActivationKeepsTheDiscount(t *testing.T) {

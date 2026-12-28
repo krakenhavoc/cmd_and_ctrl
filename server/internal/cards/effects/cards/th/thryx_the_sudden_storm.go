@@ -33,7 +33,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "flying"},
 		CostModifiers: []game.CostModifier{
-			effects.CostsLess(1, clause, effects.YourSpell(), effects.SpellManaValueAtLeast(5)),
+			effects.ReadsSpellX(effects.CostsLess(1, clause, effects.YourSpell(), effects.SpellManaValueAtLeast(5))),
 		},
 		SpellsCantBeCountered: []game.CounterShieldStatic{
 			effects.SpellsYouCastCantBeCountered(clause, effects.ManaValueGE(5)),

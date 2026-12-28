@@ -39,16 +39,7 @@ func init() {
 						ids = append(ids, tr.ID)
 					}
 				}
-				for _, id := range ids {
-					z := ctx.Game.FindCardZoneForEffect(id)
-					if z == nil || z.Kind != game.ZoneGraveyard {
-						continue
-					}
-					if err := (effects.ReturnFromGraveyard{Target: id, Dest: game.ZoneLibrary}).Apply(ctx); err != nil {
-						return err
-					}
-				}
-				return effects.ShuffleLibrary{Player: ctx.Controller()}.Apply(ctx)
+				return effects.ShuffleGraveyardCardsIn(ctx.Game, ids, ctx.Controller())
 			}),
 	)
 	effects.Register(effects.Spec{

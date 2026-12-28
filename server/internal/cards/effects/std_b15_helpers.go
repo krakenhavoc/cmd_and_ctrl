@@ -102,8 +102,8 @@ var stdB15ExilePlayGrant = game.RegisterChooseCardsThen("choose-cards/std-b15-st
 // return. The counters are entry counters (CR 614.1c), and `tail` runs
 // with the new object once it has landed.
 func StdB15ReturnDiedWithCounters(g *game.Game, item *game.StackItem, counters map[string]int, tail game.TailRef) error {
-	id := item.Trigger.Event.CardID
-	if z := g.FindCardZoneForEffect(id); z == nil || z.Kind != game.ZoneGraveyard {
+	id, ok := DiedEventCard(g, item)
+	if !ok {
 		return nil
 	}
 	dead, ok := g.LookupCardForEffect(id)

@@ -1,6 +1,8 @@
 package cardsj
 
 import (
+	"github.com/google/uuid"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
@@ -75,22 +77,24 @@ func init() {
 					if !ok {
 						return nil
 					}
-					all := effects.IsAllColors(c)
-					if err := (effects.ReturnFromGraveyard{Target: id, Dest: game.ZoneHand}).Apply(ctx); err != nil {
-						return err
+					if effects.IsAllColors(c) {
+						return effects.ReturnToHandThen(g, []uuid.UUID{id}, ctx.ItemTail(jaredCarthalionReturned))
 					}
-					if !all {
-						return nil
-					}
-					if err := (effects.DrawCards{N: 1}).Apply(ctx); err != nil {
-						return err
-					}
-					return effects.CreateToken{Template: effects.TreasureToken(), N: 2}.Apply(ctx)
+					return effects.ReturnFromGraveyard{Target: id, Dest: game.ZoneHand}.Apply(ctx)
 				},
 			},
 		},
 	})
 }
+
+// jaredCarthalionReturned is the draw and the Treasures of an all-colors card,
+// once it has moved. An on-disk key: never renamed, never reused.
+var jaredCarthalionReturned = effects.CardTail("jared-carthalion/returned", func(ctx *effects.Context, _ game.TailOutcome) error {
+	if err := (effects.DrawCards{N: 1}).Apply(ctx); err != nil {
+		return err
+	}
+	return effects.CreateToken{Template: effects.TreasureToken(), N: 2}.Apply(ctx)
+})
 
 // jaredCarthalionKavu is the printed 3/3 all-colors Kavu with trample.
 const jaredCarthalionKavu = "3/3 white and blue and black and red and green Kavu with trample"

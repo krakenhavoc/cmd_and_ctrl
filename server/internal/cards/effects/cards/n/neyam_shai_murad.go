@@ -55,11 +55,22 @@ func neyamShaiMuradResolve(g *game.Game, item *game.StackItem) error {
 	if !ok {
 		return nil
 	}
-	if err := (effects.ReturnFromGraveyard{Target: id, Dest: game.ZoneHand}).Apply(ctx); err != nil {
-		return err
-	}
-	// "If you do": the card is now in a hand.
-	if z := g.FindCardZoneForEffect(id); z == nil || z.Kind != game.ZoneHand {
+	tail := ctx.ItemTail(neyamShaiMuradReturned)
+	tail.Player = item.Params.Player // the damaged player, which an item copy does not keep
+	return effects.ReturnToHandThen(g, []uuid.UUID{id}, tail)
+}
+
+// neyamShaiMuradReturned is "if you do": the card reached a hand, so that
+// player chooses. An on-disk key: never renamed, never reused.
+var neyamShaiMuradReturned game.TailRef
+
+func init() {
+	neyamShaiMuradReturned = effects.CardTail("neyam-shai-murad/returned", neyamShaiMuradAsk)
+}
+
+func neyamShaiMuradAsk(ctx *effects.Context, o game.TailOutcome) error {
+	g, item := ctx.Game, ctx.Item
+	if len(o.IDs) == 0 {
 		return nil
 	}
 	var candidates []uuid.UUID
@@ -74,7 +85,7 @@ func neyamShaiMuradResolve(g *game.Game, item *game.StackItem) error {
 		return nil
 	}
 	g.QueueChooseCardsForEffect(game.ChooseCardsPrompt{
-		Chooser:    item.Params.Player,
+		Chooser:    o.Tail.Player,
 		FromPlayer: item.Controller,
 		Source:     ctx.Source(),
 		Question:   "Neyam Shai Murad — choose a permanent card in their graveyard",

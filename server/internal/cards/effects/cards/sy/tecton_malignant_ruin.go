@@ -13,6 +13,7 @@ import (
 //	 Menace, deathtouch
 //	 Whenever you sacrifice another permanent, draw a card."
 //
+// This card never counts itself: it is on the stack by then (CR 601.2a, #9405).
 // The reduction is Bedlam Reveler's self cost modifier counting descend's
 // permanent cards (CR 110.4) in the caster's graveyard; it only lowers the
 // generic part. The trigger is one draw per permanent sacrificed (an
@@ -27,12 +28,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"menace", "deathtouch"},
 		SelfCostModifiers: []game.CostModifier{
-			effects.CostsLessEach(func(q game.CostQuery) int {
-				if q.Game == nil {
-					return 0
-				}
-				return effects.PermanentCardsInGraveyard(q.Game, q.Controller)
-			}, "Fathomless descent — This spell costs {1} less to cast for each permanent card in your graveyard."),
+			effects.CostsLessEach(effects.CountCardsInYourGraveyard(effects.CmdrB9PermanentCard()), "Fathomless descent — This spell costs {1} less to cast for each permanent card in your graveyard."),
 		},
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventSacrifice, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {

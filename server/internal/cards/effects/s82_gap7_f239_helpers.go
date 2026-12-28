@@ -14,10 +14,7 @@ func ShuffleTargetsGraveyardThenDraw(item *game.StackItem, ctx *Context) error {
 	if len(item.Targets) == 0 || item.Targets[0].Kind != game.TargetPlayer || !ctx.IsTargetLegal(item.Targets[0]) {
 		return nil
 	}
-	if err := FinaleShuffleGraveyardIntoLibrary(ctx, item.Targets[0].ID); err != nil {
-		return err
-	}
-	return DrawCards{N: 1}.Apply(ctx)
+	return ShuffleGraveyardInThenDraw(ctx, item.Targets[0].ID, 1)
 }
 
 // TwoHumansOrFiveAtFatefulHour is Gather the Townsfolk's body: "Create two

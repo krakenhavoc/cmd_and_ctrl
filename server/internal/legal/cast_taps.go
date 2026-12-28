@@ -54,7 +54,8 @@ func (e *enumerator) castMovesTapping(card game.Card, from string, perm *game.Ca
 	if err != nil || price.Base.XSlots > 0 {
 		return
 	}
-	taps, ok := e.castTapPayment(card, announce, options)
+	reserved := optionalLife(e.g.OptionalCostsForCastLocked(e.seat, card), chosen) + e.g.CommanderTaxLifeForEffect(e.seat, card, from)
+	taps, ok := e.castTapPayment(card, announce, options, reserved)
 	if !ok {
 		return
 	}
@@ -70,7 +71,13 @@ func (e *enumerator) castMovesTapping(card game.Card, from string, perm *game.Ca
 // that would pay nothing (a green creature once only {R} is left, under
 // convoke's colour clause) is passed over, so the payment never taps a
 // creature for nothing. False when no payment within the budget pays.
-func (e *enumerator) castTapPayment(card game.Card, announce game.CastSpellParams, options []uuid.UUID) ([]uuid.UUID, bool) {
+//
+// Mana and taps first. When no payment is enough that way, the fewest
+// taps with which 2 life for each of some Phyrexian symbols (CR 107.4f)
+// pays the rest (#9407): Dismember off one artifact and 4 life.
+// castPayment, which the move's own price search runs, picks how many.
+// `reserved` is the life the cast owes besides.
+func (e *enumerator) castTapPayment(card game.Card, announce game.CastSpellParams, options []uuid.UUID, reserved int) ([]uuid.UUID, bool) {
 	budget, ok := e.g.CastTapBudgetForEffect(e.seat, card, announce)
 	if !ok || budget <= 0 {
 		return nil, false
@@ -83,6 +90,7 @@ func (e *enumerator) castTapPayment(card game.Card, announce game.CastSpellParam
 	}
 	owed := price.Total.ManaValue()
 	var taps []uuid.UUID
+	var costs []game.ParsedCost // costs[i] is what the first i+1 taps leave
 	for _, id := range ordered {
 		if len(taps) >= budget || owed == 0 {
 			break
@@ -95,9 +103,17 @@ func (e *enumerator) castTapPayment(card game.Card, announce game.CastSpellParam
 		}
 		if left := price.Total.ManaValue(); left < owed {
 			taps, owed = with.TapIDs, left
+			costs = append(costs, price.Total)
 			if e.canPayExcluding(price.Total, 0, spend, game.WithAutoTapExclusions(nil, taps)) {
 				return taps, true
 			}
+		}
+	}
+	defer func() { e.castTaps = nil }()
+	for i, cost := range costs {
+		e.castTaps = taps[:i+1]
+		if _, ok := e.castPayment(cost, spend, 0, noXCeiling, reserved, true); ok {
+			return taps[:i+1], true
 		}
 	}
 	return nil, false

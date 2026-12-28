@@ -848,6 +848,7 @@ func deepenCard(out *Card) {
 	out.Provenance = out.Provenance.Clone()
 	// ADR 0137: the craft link is a slice, aliased by a value copy.
 	out.CraftedWith = cloneObjectRefs(out.CraftedWith)
+	out.SplitSiblings = cloneObjectRefs(out.SplitSiblings)
 	// S82: the game-long damage record is a slice too.
 	out.DealtDamageThisGame = cloneObjectRefs(out.DealtDamageThisGame)
 	// ADR 0145: the meld print is a pointer and a melded permanent's

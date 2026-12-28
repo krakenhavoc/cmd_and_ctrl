@@ -52,11 +52,8 @@ func innistradCharmRecruit(_ *game.StackItem, ctx *effects.Context, occ int) err
 		return nil
 	}
 	zombie := c.HasSubtype(ctx.TextSubtype("Zombie"))
-	if err := (effects.ReturnFromGraveyard{Target: t.ID, Dest: game.ZoneHand}).Apply(ctx); err != nil {
-		return err
+	if zombie {
+		return effects.ReturnToHandThenDraw(ctx, t.ID, 1)
 	}
-	if !zombie {
-		return nil
-	}
-	return effects.DrawCards{Player: ctx.Controller(), N: 1}.Apply(ctx)
+	return effects.ReturnFromGraveyard{Target: t.ID, Dest: game.ZoneHand}.Apply(ctx)
 }

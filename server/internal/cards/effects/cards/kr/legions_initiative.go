@@ -74,7 +74,7 @@ var legionsInitiativeReturn = game.SimpleDelayedBody("legions-initiative/return-
 		}
 	}
 	return effects.ReturnFromExileTogether{Targets: ids, ThenTail: legionsInitiativeHaste}.Apply(effects.NewContext(g, item))
-})
+}).PinsCards(game.ZoneExile)
 
 var legionsInitiativeHaste = effects.CardTail("legions-initiative/haste-for-the-returned", func(ctx *effects.Context, o game.TailOutcome) error {
 	for _, id := range o.IDs {

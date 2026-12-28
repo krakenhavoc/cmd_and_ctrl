@@ -102,6 +102,19 @@ func PutMilledIntoHand(ctx *Context, picked []uuid.UUID) error {
 	return nil
 }
 
+// PutMilledIntoHandThen is PutMilledIntoHand for an effect that goes on to read
+// what was taken: ReturnToHandThen for cards an effect milled, from exile too
+// when that is where one was put (CR 701.17c).
+func PutMilledIntoHandThen(g *game.Game, picked []uuid.UUID, then game.KeyedTail) error {
+	var ids []uuid.UUID
+	for _, id := range picked {
+		if StillFindableMilled(g, id) {
+			ids = append(ids, id)
+		}
+	}
+	return g.BounceCardsToHandKeyedForEffect(ids, then)
+}
+
 // mayTakeOneFromAmongThem is "you may put a <match> card from among
 // them into your hand", asked of the resolving effect's controller.
 //

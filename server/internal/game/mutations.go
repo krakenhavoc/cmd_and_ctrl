@@ -2038,7 +2038,7 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 	// can't tap five creatures at a three-mana spell.
 	tapCost := g.tapCostForCastParamsLocked(playerID, card, params)
 	if !tapCost.Empty() || len(params.TapIDs) > 0 {
-		budget, chainTotal, chainChecked := g.castTapBudgetLocked(p, card, params, tapCost)
+		budget, total, checked := g.castTapBudgetLocked(p, card, params, tapCost)
 		if err := g.validateTapPermanentsCostLocked(playerID, tapCost, params.TapIDs, budget); err != nil {
 			slog.Warn("cast_spell rejected: bad tap-permanents cost payment",
 				"card_name", card.Name,
@@ -2049,13 +2049,15 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 			)
 			return err
 		}
-		if chainChecked && !g.tapChainPaysLocked(tapCost, chainTotal, params.TapIDs, params.XValue) {
-			slog.Warn("cast_spell rejected: a tapped permanent pays for nothing under the chained tap costs",
+		// #9407: the budget counts the coloured symbols, whatever colours
+		// the creatures are.
+		if checked && !g.tapCostPaysLocked(tapCost, total, params.TapIDs, params.XValue) {
+			slog.Warn("cast_spell rejected: a tapped permanent pays for nothing",
 				"card_name", card.Name,
 				"oracle_id", card.OracleID,
 				"taps_received", len(params.TapIDs),
 			)
-			return ErrInvalidParam
+			return fmt.Errorf("%w: a permanent tapped for %s would pay for nothing (CR 702.51a)", ErrInvalidParam, card.Name)
 		}
 	}
 	// ADR 0100 §1, CR 702.66a: the graveyard cards named to delve.
@@ -4514,19 +4516,23 @@ func (g *Game) costAfterModifiersLocked(cost ParsedCost, p *Player, card Card, p
 	// tap42 (#8099): when the creatures could pay another set of
 	// coloured symbols with as many of them, the set whose remainder the
 	// caster's mana pays (tap_cost_remainders.go).
-	cost = g.costAfterTapsChoosingLocked(cost, p, card, params, func(cost ParsedCost) ParsedCost {
+	cost = g.costAfterTapsChoosingLocked(cost, p, card, params, func(cost ParsedCost) []ParsedCost {
 		// ADR 0100 §1, CR 702.66b: delve applies "only after the total
 		// cost of the spell with delve is determined", and after the taps,
 		// because convoke may pay a coloured symbol and delve only a
 		// generic one. A cast that names no graveyard cards gets the cost
 		// back unchanged.
+		options := []ParsedCost{cost}
 		if len(params.DelveIDs) > 0 && g.DelveForLocked(p.ID, card) {
-			cost = delveAdjusted(cost, len(params.DelveIDs), params.XValue)
+			options = delveRemainders(cost, len(params.DelveIDs), params.XValue, tapRemainderCap)
 		}
 		// S82 GAP12: loyalty spent as mana of any colour pays what the taps
 		// and delve left (loyalty_as_mana.go). Last, because it is the one
 		// payment that may pay any symbol, so it is measured against the rest.
-		return g.costAfterLoyaltyLocked(cost, p, card, params)
+		for i := range options {
+			options[i] = g.costAfterLoyaltyLocked(options[i], p, card, params)
+		}
+		return options
 	})
 	return cost, nil
 }
@@ -14117,14 +14123,14 @@ func (g *Game) tallyCastSpellLocked(tally CastTally, sc *Card, src ZoneKind) (_ 
 // TapIDs to, measured against the cost the cast owes BEFORE any tapping,
 // so a caster can't tap five creatures at a three-mana spell. Convoke
 // and improvise are measured on the total after the board's cost
-// modifiers (#7734); a waterbend added on top keeps its own {N}. For a
-// chain of tap costs (#4177) it also returns the total the split is
-// checked against, and true. The legal enumerator reads the same number
+// modifiers (#7734); a waterbend added on top keeps its own {N}. For
+// convoke, improvise and a chain of tap costs (#4177) it also returns the
+// total tapCostPaysLocked checks the taps against, and true. The legal enumerator reads the same number
 // (CastTapBudgetForEffect, #7706). Caller must hold g.mu.
 func (g *Game) castTapBudgetLocked(p *Player, card Card, params CastSpellParams, tapCost *TapPermanentsCost) (int, ParsedCost, bool) {
 	budget := 0
-	var chainTotal ParsedCost
-	chainChecked := false
+	var checkTotal ParsedCost
+	checked := false
 	if base, _, berr := g.printedCostLocked(p, card, params); berr == nil {
 		budget = tapPermanentsBudget(tapCost, base, params.XValue)
 		if !tapCost.Empty() && !tapCost.HasChain() && !tapCost.InCost && tapCost.Extra == "" {
@@ -14138,6 +14144,7 @@ func (g *Game) castTapBudgetLocked(p *Player, card Card, params CastSpellParams,
 			untapped.TapIDs, untapped.DelveIDs, untapped.LoyaltyPayments = nil, nil, nil
 			if total, terr := g.costAfterModifiersLocked(base, p, card, untapped); terr == nil {
 				budget = tapPermanentsBudget(tapCost, total, params.XValue)
+				checkTotal, checked = total, true
 			}
 		} else if tapCost.HasChain() {
 			// #4177: a cast that owes more than one tap cost (Hama's
@@ -14147,7 +14154,7 @@ func (g *Game) castTapBudgetLocked(p *Player, card Card, params CastSpellParams,
 			untapped.TapIDs, untapped.DelveIDs, untapped.LoyaltyPayments = nil, nil, nil
 			if total, terr := g.costAfterModifiersLocked(base, p, card, untapped); terr == nil {
 				budget = tapChainBudget(tapCost, total, params.XValue)
-				chainTotal, chainChecked = total, true
+				checkTotal, checked = total, true
 			}
 		} else if !tapCost.Empty() && tapCost.InCost {
 			// #3989: a waterbend that IS the cost (Hama's grant)
@@ -14162,5 +14169,5 @@ func (g *Game) castTapBudgetLocked(p *Player, card Card, params CastSpellParams,
 			}
 		}
 	}
-	return budget, chainTotal, chainChecked
+	return budget, checkTotal, checked
 }

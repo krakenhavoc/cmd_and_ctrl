@@ -109,9 +109,12 @@ func smugglersSurpriseTakeMilled(g *game.Game, item *game.StackItem, milled []uu
 // smugglersSurpriseTaken is the milled cards put into the hand and then the
 // second bullet, keyed (#4253 sweep): the asking item rides the prompt as data.
 var smugglersSurpriseTaken = effects.AskedPick("choose-cards/smugglers-surprise-take-milled", func(ctx *effects.Context, r game.CardsChosen) error {
-	if err := effects.PutMilledIntoHand(ctx, r.Picked); err != nil {
-		return err
-	}
+	return effects.PutMilledIntoHandThen(ctx.Game, r.Picked, ctx.ItemTail(smugglersSurpriseInHand))
+})
+
+// smugglersSurpriseInHand is the second bullet once the taken cards have
+// moved, since it offers them. An on-disk key.
+var smugglersSurpriseInHand = effects.CardTail("smugglers-surprise/taken", func(ctx *effects.Context, _ game.TailOutcome) error {
 	return smugglersSurprisePut(ctx.Game, ctx.Item)
 })
 
