@@ -522,6 +522,15 @@ type PermanentConfig struct {
 	// for its counter beside three Spirit tokens (keep_payoff.go,
 	// #9118).
 	KeepDeathPayoff bool
+	// EdictKeepsDeathPayoff charges an edict's pick of a permanent with
+	// death_payoff rows the deaths it would still turn into drains, as
+	// KeepDeathPayoff charges a sacrifice cost (edict_payoff_keep.go,
+	// #9296): each row, times each death's triggers, for each creature that
+	// stays but one (the tokens only when no sacrifice outlet stays). Off (the
+	// baseline and `heuristic-without:EdictKeepsDeathPayoff`) Teysa
+	// Karlov's Nadier's Nightblade went to an edict over the two Spirit
+	// tokens it drains for (seed 2600301, round 5).
+	EdictKeepsDeathPayoff bool
 	// OwnFlickerRepeatsEnters prices a declared flicker of the bot's own
 	// nontoken permanent with an enters trigger by what that trigger
 	// does again (entersValue of its declared purpose), so Ghostly
@@ -675,6 +684,7 @@ func permanentDefaults(c *PermanentConfig) {
 	c.EdictKeepsLastOutlet = true
 	// #9118: a death payoff is not an outlet's fodder.
 	c.KeepDeathPayoff = true
+	c.EdictKeepsDeathPayoff = true
 	// #8028: a flicker that hands its pick's enters trigger back is no
 	// removal.
 	c.FlickerSparesEntersPicks = true
@@ -763,6 +773,7 @@ func permanentBaseline(c *PermanentConfig) {
 	c.KeepLastOutlet = false
 	c.EdictKeepsLastOutlet = false
 	c.KeepDeathPayoff = false
+	c.EdictKeepsDeathPayoff = false
 	c.FlickerSparesEntersPicks = false
 	c.PriceDelayedFlickers = false
 	c.OwnFlickerRepeatsEnters = false
