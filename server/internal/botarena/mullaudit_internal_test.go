@@ -404,6 +404,14 @@ func TestMulliganAudit(t *testing.T) {
 				// mulligan. Both mirrors and the cross pairing.
 				const gr, og = "standard-goblin-rush", "standard-overgrowth"
 				tables = append(tables, []string{gr, og}, []string{gr, gr}, []string{og, og})
+				// The two-colour arena deck (#9506), so the keep
+				// rule's colour checks have a hand to fire on: its
+				// mirror and both crosses.
+				const br = "arena-standard-boros"
+				tables = append(tables, []string{br, br}, []string{br, gr}, []string{br, og})
+			case "standard-boros":
+				const br = "arena-standard-boros"
+				tables = append(tables, []string{br, br}, []string{br, "standard-goblin-rush"}, []string{br, "standard-overgrowth"})
 			}
 		}
 	}
