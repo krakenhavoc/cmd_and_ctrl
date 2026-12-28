@@ -168,6 +168,16 @@ A claim names how many symbols are paid with life, and `PhyrexianLifePlan` picks
 
 Within each of the two groups, the narrowest symbol now goes first (`lifeStrikeWidth`: its colours, plus one for a twobrid's {2}), then printed order. A symbol whose colours are a subset of another's is paid by fewer sources, so striking it never leaves a harder cost. The planner, the move list and the auto-tap preview all call the one function, so they agree. Printed costs are unchanged: none has two different Phyrexian symbols. Two incomparable symbols, such as {B/R} and {W/B}, still go in printed order. Choosing between them needs the lands, and that is #9283.
 
+## Amendment 2026-12-28: a tie between symbols neither narrower is the board's (#9283)
+
+#9258 strikes the narrowest symbol first. Two symbols with the same width where neither's colours are inside the other's, such as `{B/R}` and `{W/B}`, still went in printed order. `PhyrexianLifePlan` reads only the floating pool, and the pool is empty under the auto-tapper. Evil Boros Charm claiming one symbol beside an Island, Tropical Island and Karplusan Forest struck the `{B/R}` and was refused. Striking the `{W/B}` lets Karplusan's `{R}` pay.
+
+`PhyrexianLifeStrikes` now lists every strike a claim allows where its cut falls inside such a tie, with `PhyrexianLifePlan`'s strike first. Each one costs the same life. For an auto-paid cast, `phyrexianLifePlanOnBoardLocked` takes the first strike that the pool and the untapped sources fund together. When two fund, it takes a later one only if its plan leaves the held cards strictly better placed (`heldAboveKeep`). The cast's auto-tap and the auto-tap preview both call it. The move list offers a claim when any strike is affordable. The payment after the auto-tap takes the first strike unless the pool can't pay it and pays another (`phyrexianLifePlanPaid`). The printed-order strike is still taken whenever it funds and nothing held does better, so this is never weaker. The life is unchanged, so it's never stronger. No printed cost has two different Phyrexian symbols, so nothing changes without a grant.
+
+Measured with tap86's probe (uncommitted): K'rrik, 2–5 random basics and original duals, a `{B}`-hybrid cost at a claim below its symbol count, and a held card, against an exact joint matching. Over 6 seeds × 4,000 boards (4,482 jointly payable), `feat/bot-r11-tap84-1` refused 138 casts and stranded 387 held cards. This branch refuses 0 and strands 0. Tests: `tests/a/autotap_tap86_krrik_incomparable_test.go` and `TestPhyrexianLifeStrikesAtAnIncomparableCut`.
+
+Rebuilt by tap125 (2026-12-30) on #9403's `castPayment`: each strike gets the same "pay X life" ceiling and pain check, which depend only on the claim's life. `tests/a/autotap_tap125_krrik_strike_random_test.go` deals seeded K'rrik boards for this amendment's costs and checks, against a brute-force match, that every claim the lands can pay is offered and cast. At 3 seeds × 2,000 boards (4,252 payable), develop `615cb5c9d` refused 442 and this change 0.
+
 ## Consequences
 
 - K'rrik plays as printed, and a black spell or ability its controller can't pay with mana stays castable.
