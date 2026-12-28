@@ -97,6 +97,10 @@ func TestEnumeratorOffersASacrificeFlashbackAndNamesTheCreatures(t *testing.T) {
 	if !hasLabel(moves, "Cast Dread Return from graveyard (Flashback—Sacrifice three creatures") {
 		t.Errorf("the flashback label does not name the price: %v", labels(moves))
 	}
+	// #9598: the three creatures are sacrificed, not exiled.
+	if !hasLabel(moves, "Cast Dread Return from graveyard (Flashback—Sacrifice three creatures, sacrificing ") {
+		t.Errorf("the flashback label does not say it sacrifices: %v", labels(moves))
+	}
 	dispatchAll(t, g, seat.ID, moves)
 }
 
