@@ -184,6 +184,13 @@ type HandConfig struct {
 	// `heuristic-without:DiscardKeepsWantedRocks`) a rock keeps its board
 	// price.
 	DiscardKeepsWantedRocks bool
+	// DiscardRockReach raises that floor to rockReachShare of what the
+	// rock's mana adds to the other nonland cards in hand, read the way
+	// landKeepValue reads a land (discard_rock_reach.go, #9952, judged127:
+	// at two lands the cleanup threw away Mind Stone and kept Mycoloth and
+	// Grothama, three mana away). Off (the baseline and
+	// `heuristic-without:DiscardRockReach`) the floor is flat.
+	DiscardRockReach bool
 	// ShortPaysPipsOnce counts how far a hand card is from its coloured
 	// pips with each source paying at most the mana it makes, so one {R/W}
 	// land does not cover {R}{W} (color_short.go, #7615). Off (the
@@ -572,6 +579,8 @@ func handDefaults(c *HandConfig) {
 	c.DiscardKeepsCountedBodies = true
 	// #8224: and a rock it still wants.
 	c.DiscardKeepsWantedRocks = true
+	// #9952: and what that rock's mana brings the rest of the hand.
+	c.DiscardRockReach = true
 	// #7615: one source, one pip; and the last land in hand.
 	c.ShortPaysPipsOnce = true
 	c.DiscardColorGapWeighs = true
@@ -688,6 +697,7 @@ func handBaseline(c *HandConfig) {
 	c.DiscardKeepsTutors = false
 	c.DiscardKeepsCountedBodies = false
 	c.DiscardKeepsWantedRocks = false
+	c.DiscardRockReach = false
 	c.ShortPaysPipsOnce = false
 	c.DiscardColorGapWeighs = false
 	c.DiscardKeepsLastLand = false
