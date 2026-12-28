@@ -805,6 +805,10 @@ func (g *Game) createSpellCopyLocked(src Card, item *StackItem, controller uuid.
 	if len(item.Paid.Exiled) > 0 {
 		meta.Paid.Exiled = append([]uuid.UUID(nil), item.Paid.Exiled...)
 	}
+	// #9535: and the power each exiled card had in the graveyard.
+	if len(item.Paid.ExiledPowers) > 0 {
+		meta.Paid.ExiledPowers = append([]PaidExile(nil), item.Paid.ExiledPowers...)
+	}
 	if len(item.Paid.ExiledObjects) > 0 {
 		meta.Paid.ExiledObjects = append([]ObjectRef(nil), item.Paid.ExiledObjects...)
 	}

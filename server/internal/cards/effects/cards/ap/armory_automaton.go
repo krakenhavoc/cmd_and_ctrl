@@ -33,7 +33,7 @@ func init() {
 								if t.Kind != game.TargetCard {
 									continue
 								}
-								if err := g.AttachForEffect(t.ID, game.TargetRef{Kind: game.TargetCard, ID: item.SourceCardID}); err != nil {
+								if err := effects.AttachToThis(g, item, t.ID); err != nil {
 									return err
 								}
 							}

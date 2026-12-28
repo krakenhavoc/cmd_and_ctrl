@@ -17,7 +17,8 @@ import (
 // #3531: the trigger is the Aura's own (CR 603.2), on the completed block
 // declaration of the player the enchanted creature attacks. On yes the
 // enchanted creature is marked by the CR 510.1a gate and the defending
-// player discards at random (CR 701.9b).
+// player discards at random (CR 701.9b). "It" is the creature that attacked,
+// wherever the Aura is by then.
 //
 // No simplifications.
 func init() {
@@ -30,23 +31,26 @@ func init() {
 			{
 				Watches:   []game.EventKind{game.EventBlockersDeclared},
 				AppliesTo: effects.EnchantedCreatureAttacksAndIsNotBlocked,
-				Key:       "Cloak of Confusion — you may have it assign no combat damage; if you do, defending player discards a card at random",
+				Key:       cloakOfConfusionLabel,
+				Build:     effects.NamingTheEnchantedCreature(cloakOfConfusionLabel),
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
-					host, defender := effects.EnchantedCreatureOf(ctx), effects.TriggeringActor(item)
-					if host == uuid.Nil {
+					host, ok := effects.NamedEnchantedCreature(ctx)
+					if !ok {
 						return nil
 					}
 					return effects.MayChoice{
 						Question: "Cloak of Confusion — have the enchanted creature assign no combat damage this turn? (if you do, defending player discards a card at random)",
 						Then:     cloakOfConfusionAnswer,
-						Carry:    []uuid.UUID{host, defender},
+						Carry:    []uuid.UUID{host.ID, effects.TriggeringActor(item)},
 					}.Apply(ctx)
 				},
 			},
 		},
 	})
 }
+
+const cloakOfConfusionLabel = "Cloak of Confusion — you may have it assign no combat damage; if you do, defending player discards a card at random"
 
 // cloakOfConfusionAnswer is the "yes": the enchanted creature (the first
 // carried ID) assigns no combat damage, and the defending player (the

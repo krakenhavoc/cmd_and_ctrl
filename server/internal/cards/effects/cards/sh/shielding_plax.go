@@ -33,15 +33,6 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Shielding Plax — draw a card", effects.Do(effects.DrawCards{N: 1})),
 		},
-		TargetingRestrictions: []game.TargetingRestriction{{
-			Label: "Enchanted creature can't be the target of spells or abilities your opponents control.",
-			Zones: []game.ZoneKind{game.ZoneBattlefield},
-			Forbids: func(q game.TargetingQuery) bool {
-				if q.Source.AttachedTo.ID != q.Card.InstanceID {
-					return false
-				}
-				return q.Game.IsOpponent(q.Source.Controller, q.Controller)
-			},
-		}},
+		TargetingRestrictions: []game.TargetingRestriction{effects.EnchantedCreatureCantBeTargetedByYourOpponents()},
 	})
 }
