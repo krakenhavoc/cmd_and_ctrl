@@ -142,6 +142,13 @@ func restrictedLabel(prefix string, r game.Restriction, x game.ExtraRestriction)
 	if clause == "" {
 		return ""
 	}
+	// An activation-only set opens on "its activated abilities": the
+	// subject takes the possessive ("Attached creature's activated
+	// abilities can't be activated.", Viper's Kiss).
+	if rest, ok := strings.CutPrefix(clause, "its "); ok && prefix != "" {
+		l := strings.TrimSuffix(prefix, " ") + "'s " + rest + "."
+		return strings.ToUpper(l[:1]) + l[1:]
+	}
 	l := prefix + clause + "."
 	return strings.ToUpper(l[:1]) + l[1:]
 }
