@@ -66,6 +66,7 @@
     isStaged,
     keptBesidePick,
     pruneStage,
+    stillAttackable,
     soleTarget,
     stageAt,
     stageMany,
@@ -2604,14 +2605,19 @@
     if (live.length !== more.length) attackPickMore = live;
   });
   // The stage lives for one declaration: it empties when the step ends,
-  // and a creature that can no longer attack drops out of it.
+  // and a creature that can no longer attack, or whose target can no longer
+  // be attacked (#9499), drops out of it.
   $effect(() => {
     if (attackCommit) return;
     if (!canDeclareAttackers) {
       if (attackStage.length > 0) attackStage = [];
       return;
     }
-    const pruned = pruneStage(attackStage, (id) => legalActions.canAttack(id));
+    const pruned = pruneStage(
+      attackStage,
+      (id) => legalActions.canAttack(id),
+      (target) => stillAttackable(view, target),
+    );
     if (pruned !== attackStage) attackStage = pruned;
   });
   // pressPrimary is the dock's primary and its key: Attack with N with
