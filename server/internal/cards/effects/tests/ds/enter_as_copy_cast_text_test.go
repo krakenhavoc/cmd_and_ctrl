@@ -130,3 +130,34 @@ func TestACloneCountsItsOwnManaAndEscapeForTheCardItCopies(t *testing.T) {
 		}
 	}
 }
+
+// "Return the permanent this spell becomes to its owner's hand" (dash, CR
+// 702.109a), blitz's sacrifice (CR 702.152a) and warp's exile (CR 702.185a) are
+// abilities of the spell, so they hold for the copy it entered as. Haste and
+// evoke's sacrifice are the permanent's own (CR 702.74a), and are gone.
+func TestADashedBlitzedOrWarpedCreatureStillLeavesAfterEnteringAsACopy(t *testing.T) {
+	for _, tc := range []struct {
+		entry copyTextEntry
+		in    func(g *game.Game, p *game.Player, id uuid.UUID) bool
+	}{
+		{copyTextEntry{name: "Zurgo Bellstriker", typeLine: "Legendary Creature — Orc Warrior", cost: "{R}", oracle: "46808926-d95b-4313-89d1-6bdfe13fcb77", altCost: "dash"},
+			func(_ *game.Game, p *game.Player, id uuid.UUID) bool { return p.Hand.Contains(id) }},
+		{copyTextEntry{name: "Riveteers Decoy", typeLine: "Creature — Human Warrior", cost: "{4}{G}", oracle: "1c4918e6-3810-458e-a11b-949bbc43e7cc", altCost: "blitz"},
+			func(_ *game.Game, p *game.Player, id uuid.UUID) bool { return p.Graveyard.Contains(id) }},
+		{copyTextEntry{name: "Quantum Riddler", typeLine: "Creature — Sphinx", cost: "{3}{U}{U}", oracle: "58582fac-4c42-4a1c-9ab1-4a892b500da4", altCost: "warp"},
+			func(g *game.Game, _ *game.Player, id uuid.UUID) bool { return g.Exile.Contains(id) }},
+		{copyTextEntry{name: "Mulldrifter", typeLine: "Creature — Elemental", cost: "{4}{U}", oracle: "24d0f5e7-0d9e-4b76-900e-a7274e80312d", altCost: "evoke"},
+			func(g *game.Game, _ *game.Player, id uuid.UUID) bool { return g.Battlefield.Contains(id) }},
+	} {
+		g, id := tc.entry.castOnto(t)
+		me := g.Seats[g.Turn.ActiveSeat]
+		if effectstest.HasKeywordOf(g, id, "haste") {
+			t.Errorf("%s has haste as a copy of a creature without it", tc.entry.name)
+		}
+		effectstest.AdvanceToEndStep(t, g)
+		effectstest.PassPriorityAroundTable(t, g)
+		if !tc.in(g, me, id) {
+			t.Errorf("%s (%s) is not where its spell's text leaves it after the end step", tc.entry.name, tc.entry.altCost)
+		}
+	}
+}
