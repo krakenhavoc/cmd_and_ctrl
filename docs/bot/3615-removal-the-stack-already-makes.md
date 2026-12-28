@@ -99,3 +99,22 @@ Foragers exiling her
 ([measurement](../bot-measurements/9449-removal-undoes-a-pending-exile.md)).
 `heuristic-without:CreditUndoneExiles` turns it off, and `BaselineConfig`
 leaves it off.
+
+Two more pending answers are read with `Config.ReadsPendingAnswers`
+(`pending_answers.go`, #9690). A **token** that a pending item returns to
+its owner's hand ceases to exist, so it counts as removed, whether a mode, a
+trigger or a spell does it. A chosen mode of a trigger carries its purpose as
+`mode_purposes` on the stack item. A nontoken permanent comes back and is not
+counted. And a bounce or a flicker at the permanent a **teammate's** Aura
+spell targets resolves first and leaves the Aura with nothing to enchant, so
+it is worth its own price less the price of the permanent removed, which is
+what the bot pays for the Aura. It keeps its price at an attacker of a combat
+that kills the team. An Aura that declares nothing is read as harmful. The
+wire gives an Aura's harm no size, so a teammate's Weakness counts as much as
+its Pacifism. At Two-Headed Giant tables the bot had cast Putrefy at a token
+Hullbreaker Horror was returning (seed 12012400, round 8) and Ephara's
+Dispersal at the Oblivion Sower a Darksteel Mutation was about to turn into a
+0/1 (seed 12012206, round 11)
+([measurement](../bot-measurements/9690-reads-pending-answers.md)).
+`heuristic-without:ReadsPendingAnswers` turns it off, and `BaselineConfig`
+leaves it off.

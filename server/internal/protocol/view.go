@@ -3223,6 +3223,14 @@ type StackItemView struct {
 	// time the spell is on the stack, so the labels have to travel
 	// with the item. Added by #764 (ADR 0065 §7).
 	ModeLabels []string `json:"mode_labels,omitempty"`
+	// ModePurposes is, on a triggered item, the declared purpose of each
+	// chosen mode (#9690): one entry per entry of Modes, null for a mode
+	// that declares none, so a target's Mode indexes it. A triggered
+	// ability's row does not list its modes, so without this a policy
+	// cannot tell Hullbreaker Horror's permanent bounce from its spell
+	// one. Absent when no chosen mode declares a purpose, and on a spell or
+	// an activation, whose card and row list their modes.
+	ModePurposes []*PurposeView `json:"mode_purposes,omitempty"`
 	// Spliced names the cards whose text was spliced onto this spell
 	// (ADR 0202, CR 702.47a), in the order that text happens. They were
 	// revealed as it was cast, so this is public. Their targets are in
@@ -14080,6 +14088,9 @@ func viewOfStackItem(it *game.StackItem) StackItemView {
 		ColorsSpent:      it.Paid.ColorsSpent(),
 		ManaSpentUnknown: !it.Paid.Known(),
 	}
+	if it.Kind == game.StackItemTriggered {
+		view.ModePurposes = modePurposesOf(it)
+	}
 	if it.BaseController != uuid.Nil && it.BaseController != it.Controller {
 		view.DefaultController = it.BaseController.String()
 	}
@@ -14113,6 +14124,22 @@ func viewOfStackItem(it *game.StackItem) StackItemView {
 		view.KeywordDivision = append(view.KeywordDivision, KeywordShareView{ID: d.ID, Label: d.Label, Target: d.Target.String()})
 	}
 	return view
+}
+
+// modePurposesOf is StackItemView.ModePurposes; nil when no chosen mode of
+// it declares a purpose.
+func modePurposesOf(it *game.StackItem) []*PurposeView {
+	purposes := it.ModePurposes()
+	out := make([]*PurposeView, len(purposes))
+	declared := false
+	for i, p := range purposes {
+		out[i] = viewOfPurpose(p)
+		declared = declared || out[i] != nil
+	}
+	if !declared {
+		return nil
+	}
+	return out
 }
 
 // KeywordAbilityView is one keyword ability a creature has, as a keyword

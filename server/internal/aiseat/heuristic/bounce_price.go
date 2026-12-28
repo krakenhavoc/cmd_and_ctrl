@@ -192,6 +192,12 @@ func (st *state) bouncedTargetValue(cfg Config, id string) float64 {
 	st.bounced = nil
 	defer func() { st.bounced = was }()
 
+	// #9690 (pending_answers.go): a teammate's Aura spell loses its host.
+	return st.bouncePrice(cfg, id) - st.mateAuraWorth(cfg, st.bf[id])
+}
+
+// bouncePrice is bouncedTargetValue's price, read with no pick marked.
+func (st *state) bouncePrice(cfg Config, id string) float64 {
 	removal := st.cardTargetValue(cfg, id)
 	c := st.bf[id]
 	if removal <= 0 || c == nil || c.Controller == st.me || st.mateCard(c) || st.countsAsMine(c) || c.IsToken || c.Owner != c.Controller || isLand(c) {

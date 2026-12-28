@@ -107,6 +107,11 @@ func (st *state) stackHarmToBesides(c *protocol.CardView, removals, abilities bo
 			h.removed, found = true, true
 			continue
 		}
+		if removals && abilities && st.bouncesToken(it, c) {
+			// #9690 (pending_answers.go): a token returned to hand.
+			h.removed, found = true, true
+			continue
+		}
 		var card *protocol.CardView
 		var row *protocol.ActivatedAbilityView
 		var trig *protocol.PurposeView

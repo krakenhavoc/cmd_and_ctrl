@@ -46,14 +46,16 @@ func (p *Policy) delayedFlickerValue(st *state, t targetRef, e *protocol.TargetP
 		return p.ownFlickerValue(st, c)
 	}
 	removal := st.cardTargetValue(p.cfg, c.InstanceID)
+	// #9690 (pending_answers.go): a teammate's Aura spell loses its host.
+	undone := st.mateAuraWorth(p.cfg, c)
 	if c.IsToken {
-		return removal, true
+		return removal - undone, true
 	}
 	// #8028 (flicker_enters_pick.go): it comes back to enter again.
 	if p.flickerRefires(st, c) {
-		return p.refiredFlickerValue(st, c), true
+		return p.refiredFlickerValue(st, c) - undone, true
 	}
-	v := phaseOutShare * removal
+	v := phaseOutShare*removal - undone
 	if inCombatNow(st, c) {
 		v += p.cfg.CombatGrant
 	}

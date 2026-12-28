@@ -209,6 +209,15 @@ type StackConfig struct {
 	// Omo its trigger exiles. On in DefaultConfig; off in BaselineConfig
 	// and the arena's `heuristic-without:CreditUndoneExiles`.
 	CreditUndoneExiles bool
+	// ReadsPendingAnswers counts a token that a pending item returns to its
+	// owner's hand as removed, whichever mode or trigger does it, and prices
+	// a bounce or a flicker at the permanent a teammate's pending Aura
+	// targets less what the Aura does (pending_answers.go, #9690): Putrefy
+	// at a Hullbreaker Horror's pick, Ephara's Dispersal under a teammate's
+	// Darksteel Mutation. The first needs PriceStackRemoval and
+	// AbilitiesOnStack. On in DefaultConfig; off in BaselineConfig and the
+	// arena's `heuristic-without:ReadsPendingAnswers`.
+	ReadsPendingAnswers bool
 	// MateCombatRemoval has PendingCombatRemoval read a teammate's pending
 	// Labyrinth of Skophos too (combat_removal_pending.go, #9574). Changes
 	// nothing without a teammate. On in DefaultConfig; off in
@@ -353,6 +362,8 @@ func stackDefaults(c *StackConfig) {
 	// #9574: and an activated destroy or exile, and a teammate's Labyrinth.
 	c.StackActivatedRemoval = true
 	c.CreditUndoneExiles = true
+	// #9690: a bounced token is gone, and a teammate's Aura needs its host.
+	c.ReadsPendingAnswers = true
 	c.MateCombatRemoval = true
 	// #7963: a permanent its own upkeep trigger sacrifices.
 	c.StackSelfSacrifice = true
@@ -421,6 +432,7 @@ func stackBaseline(c *StackConfig) {
 	c.StackDoomReadsEachExile = false
 	c.StackActivatedRemoval = false
 	c.CreditUndoneExiles = false
+	c.ReadsPendingAnswers = false
 	c.MateCombatRemoval = false
 	c.StackSelfSacrifice = false
 	c.DoomSkipsCounteredSpells = false
