@@ -33,8 +33,30 @@ func IsWhenThisEntersRow(t game.TriggeredAbility) bool {
 	return pc == selfPC || pc == b06SelfETBPC
 }
 
+// IsWhenThisEntersOrRow reports a row that watches EventETB beside other
+// kinds, and whose condition is Self or B06SelfETB: "Whenever ~ enters or
+// attacks", "When ~ enters or dies", "When this enters and at the
+// beginning of your upkeep" spelled as a literal (Skysovereign, Consul
+// Flagship; Archon of Cruelty; Stitcher's Supplier). Its entry half is its
+// own object's entry alone, which is what OwnEntry declares (#8498).
+// WhenThisEntersOrAttacks, WhenThisEntersOrDies and WhenThisEntersOrLeaves
+// set the flag themselves; 23 rows spell the same trigger out, so
+// the trigger-order check read each one, once its permanent was in play,
+// as watching every token a batch makes (data151, #9969).
+func IsWhenThisEntersOrRow(t game.TriggeredAbility) bool {
+	if t.OwnEntry {
+		return true
+	}
+	if t.Enters || t.AppliesTo == nil || len(t.Watches) < 2 || !slices.Contains(t.Watches, game.EventETB) {
+		return false
+	}
+	pc := reflect.ValueOf(t.AppliesTo).Pointer()
+	return pc == selfPC || pc == b06SelfETBPC
+}
+
 // classifyEnters sets Enters on every triggered row of a definition that
-// IsWhenThisEntersRow finds.
+// IsWhenThisEntersRow finds, and OwnEntry on every one that
+// IsWhenThisEntersOrRow finds.
 func classifyEnters(d *game.CardDef) {
 	if d == nil {
 		return
@@ -42,6 +64,9 @@ func classifyEnters(d *game.CardDef) {
 	for i := range d.Triggered {
 		if IsWhenThisEntersRow(d.Triggered[i]) {
 			d.Triggered[i].Enters = true
+		}
+		if IsWhenThisEntersOrRow(d.Triggered[i]) {
+			d.Triggered[i].OwnEntry = true
 		}
 	}
 }
