@@ -3452,6 +3452,15 @@ type CastPayoff struct {
 	// cast a copy of it without paying its mana cost (#7895): Arcane
 	// Bombardment, which copies each card exiled with it so far.
 	GraveyardCopy bool
+	// Copies is how many copies of the cast spell one firing makes
+	// (#9665): Swarm Intelligence 1, Double Vision 1 (with
+	// FirstEachTurn). A copy is created, not cast (CR 707.10), so it pays
+	// no other cast payoff.
+	Copies int
+	// CopiesEarlierCasts: one firing copies the spell once for each other
+	// spell of its kind its controller cast before it this turn (#9665):
+	// Thousand-Year Storm, the way storm copies (CR 702.40a).
+	CopiesEarlierCasts bool
 }
 
 // The kinds of spell a CastPayoff pays on.

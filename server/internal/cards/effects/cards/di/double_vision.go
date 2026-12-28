@@ -25,10 +25,12 @@ func init() {
 		Name:         "Double Vision",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventCast,
+			// #9665: the copy, for the heuristic's price of the cast.
+			effects.CastPaying(effects.On(game.EventCast,
 				effects.AllOf(effects.YouCast(effects.Or(effects.Instant(), effects.Sorcery())), effects.YouCastYourFirstInstantOrSorceryEachTurn),
 				"Double Vision — copy that spell; you may choose new targets for the copy",
 				effects.CopyTheTriggeringSpellWithNewTargets),
+				game.CastPayoff{Spells: game.CastPayoffInstantOrSorcery, FirstEachTurn: true, Copies: 1}),
 		},
 	})
 }

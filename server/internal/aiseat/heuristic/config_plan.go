@@ -96,6 +96,14 @@ type PlanConfig struct {
 	// StormCopyCap bounds the copies priced, so a long chain does not
 	// price one cantrip's copies above the game.
 	StormCopyCap int
+	// PriceCastCopyEngines prices an instant or sorcery cast beside the
+	// bot's own copy-on-cast engine with the copies it makes (#9665:
+	// Swarm Intelligence, Double Vision, Chandra, Hope's Beacon,
+	// Thousand-Year Storm; CastPayoff.Copies), at StormCopyWeight each
+	// and within StormCopyCap with storm's. Off (BaselineConfig and
+	// `heuristic-without:PriceCastCopyEngines`) such a cast is priced as
+	// one spell.
+	PriceCastCopyEngines bool
 	// FlashBeforeSearch casts a flash permanent that pays out whenever an
 	// opponent searches their library (Archivist of Oghma) in response to
 	// an opponent's search on the stack, priced with what it gives, rather
@@ -399,6 +407,8 @@ func planDefaults(c *PlanConfig) {
 	c.PriceStormCopies = true
 	c.StormCopyWeight = 0.75
 	c.StormCopyCap = 10
+	// #9665: and the copies its own copy engines make.
+	c.PriceCastCopyEngines = true
 	// #6696: Archivist of Oghma in response to a search.
 	c.FlashBeforeSearch = true
 	c.DeckingMillBeforeMain = true
@@ -466,6 +476,7 @@ func planBaseline(c *PlanConfig) {
 	c.PlanHandDiscardsLast = false
 	c.PlanStormLast = false
 	c.PriceStormCopies = false
+	c.PriceCastCopyEngines = false
 	c.FlashBeforeSearch = false
 	c.DeckingMillBeforeMain = false
 	c.RampCreatureWaits = false
