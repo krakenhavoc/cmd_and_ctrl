@@ -477,8 +477,9 @@ const (
 	// the cards have been put back, with Amount = how many went to
 	// the bottom, so a "whenever you scry" payoff sees a completed
 	// scry rather than an in-flight one. Source is the card that
-	// scried. Not emitted when the scry looked at nothing (an empty
-	// library), because no scry happened.
+	// scried. A scry of an empty library is emitted too, with both
+	// counts zero (CR 701.22d: "even if some or all of those actions
+	// were impossible"); a scry 0 is not (CR 701.22b).
 	//
 	// LookedAt is the SIZE of the scry — the "2" in "scry 2" — and
 	// Amount is what moved. They are two different numbers and the
@@ -490,8 +491,9 @@ const (
 	// back, with Amount = how many went to the GRAVEYARD (not the
 	// bottom — surveil has no bottom leg), so a "whenever you
 	// surveil" payoff sees a completed surveil, and LookedAt = the
-	// size of the surveil. Source is the card that surveilled. Not
-	// emitted when the surveil looked at nothing (an empty library).
+	// size of the surveil. Source is the card that surveilled. An
+	// empty library and a surveil 0 are read as for EventScry (CR
+	// 701.25c, 701.25d).
 	//
 	// Deliberately a distinct kind from EventScry rather than a
 	// flag on it: the two are different keywords with different

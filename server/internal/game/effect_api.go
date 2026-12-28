@@ -4019,6 +4019,17 @@ func (g *Game) lookAtTopOfLibraryLocked(kind PendingChoiceKind, playerID, owner,
 	}
 	size := p.Library.Size()
 	if size == 0 {
+		// CR 701.22d, 701.25d: the player still scried or surveilled, "even
+		// if some or all of those actions were impossible". Not a fateseal
+		// or a bare "look at the top".
+		if owner == playerID {
+			switch kind {
+			case PendingChoiceScry:
+				g.EmitEvent(Event{Kind: EventScry, Actor: playerID, Source: source})
+			case PendingChoiceSurveil:
+				g.EmitEvent(Event{Kind: EventSurveil, Actor: playerID, Source: source})
+			}
+		}
 		runAfter()
 		return 0
 	}

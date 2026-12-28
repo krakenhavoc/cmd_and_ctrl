@@ -19,8 +19,8 @@ import (
 // CR 603.3d). The "instead" is a clause of the effect, read as the
 // trigger RESOLVES: a scry or surveil done in response upgrades the
 // pump to a counter. "Scried or surveilled" reads this turn's
-// EventScry / EventSurveil by the controller; neither is emitted for a
-// scry that looked at an empty library, because none happened.
+// EventScry / EventSurveil by the controller; one of an empty library
+// counts (CR 701.22d).
 //
 // No simplification.
 func init() {

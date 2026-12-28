@@ -74,8 +74,8 @@ func RfCreatureBYouCastNoSpellThisTurn(_ game.Event, source *game.Card, _ game.C
 
 // rfCreatureBScriedOrSurveilledThisTurn is "you've scried or surveilled
 // this turn" (Desperate Futurescribe): this turn's EventScry or
-// EventSurveil with `player` as the actor. Neither event is emitted for
-// a scry or surveil that looked at nothing, because none happened.
+// EventSurveil with `player` as the actor. One of an empty library counts
+// (CR 701.22d); a scry 0 or surveil 0 does not.
 // Caller holds g.mu.
 func RfCreatureBScriedOrSurveilledThisTurn(g *game.Game, player uuid.UUID) bool {
 	for _, ev := range g.EventsThisTurn() {
