@@ -3450,9 +3450,9 @@ func previewTargetsParam(raw string) ([]game.TargetRef, error) {
 // second result is the life those symbols cost, which the plan's pain
 // budget leaves out (#8676).
 //
-// game.PhyrexianLifePlan is the SAME strike the engine makes, reading
-// the same pool, so the preview and the payment pick the same
-// symbols. It clamps rather than rejects: the preview is advisory,
+// game.PhyrexianLifePlanOnBoardForEffect is the SAME strike the cast's
+// auto-tap makes, reading the same pool and board (tap86, #9283), so the
+// preview and the payment pick the same symbols. It clamps rather than rejects: the preview is advisory,
 // and an over-claim is the announce gate's refusal to make
 // (strikePhyrexianLifeLocked, CR 601.2b / CR 119.4), not a reason to
 // answer a read-only question with a 400.
@@ -3478,7 +3478,8 @@ func costAsPaidForPreview(
 	if seat == nil {
 		return cost, 0
 	}
-	return game.PhyrexianLifePlan(cost, seat.ManaPool, spend, claimed)
+	// tap86 (#9283): the strike the cast's auto-tap makes.
+	return g.PhyrexianLifePlanOnBoardForEffect(playerID, cost, xValue, spend, claimed, excluded)
 }
 
 // writeAutoTapPreview renders the auto-tap preview body for an

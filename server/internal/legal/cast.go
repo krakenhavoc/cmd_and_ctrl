@@ -2787,14 +2787,19 @@ func (e *enumerator) castPayment(
 	// payable with life, marked by the function the payment uses.
 	priced = e.g.LifeGrantedCostForEffect(e.seat, priced)
 	for n := 1; n <= priced.PhyrexianSymbols(); n++ {
-		reduced, life := game.PhyrexianLifePlan(priced, e.p.ManaPool, spend, n)
+		_, life := game.PhyrexianLifePlan(priced, e.p.ManaPool, spend, n)
 		// #5660: the cast's form, which refuses every life payment under
 		// "players can't pay life to cast spells".
 		if !e.g.CanPayLifeToCastOrActivateWith(e.p, reserved+life, e.worldBars()) {
 			break
 		}
-		if x, ok := e.announcedX(reduced, spend.WithLifeOwed(reserved+life), floor, lifeCeiling); ok {
-			return castPaymentSolve{x: x, phyrexianLife: n, cost: reduced}, true
+		// tap86 (#9283): every strike the claim allows, the first
+		// PhyrexianLifePlan's; the cast's auto-tap picks one the board
+		// funds, so a claim is offered when any of them is affordable.
+		for _, reduced := range game.PhyrexianLifeStrikes(priced, e.p.ManaPool, spend, n) {
+			if x, ok := e.announcedX(reduced, spend.WithLifeOwed(reserved+life), floor, lifeCeiling); ok {
+				return castPaymentSolve{x: x, phyrexianLife: n, cost: reduced}, true
+			}
 		}
 	}
 	return castPaymentSolve{}, false

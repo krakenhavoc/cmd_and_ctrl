@@ -3315,7 +3315,12 @@ func (g *Game) applyCastCostLocked(p *Player, card Card, params CastSpellParams,
 	// rejected cast never costs a point. Validated in every mode,
 	// because an over-claim is a malformed announce rather than a
 	// mana-gate failure.
-	cost, phyrexianLife, err := g.strikePhyrexianLifeLocked(p, card.Name, cost, g.WithSpellNumberForEffect(ManaSpendForCastParams(card, params).PaidBy(p.ID)), params.PhyrexianLife, &paid)
+	// tap86 (#9283): of two strikes neither narrower, the one the pool
+	// the auto-tap filled pays (phyrexian_strike_board.go).
+	strikeCtx := g.WithSpellNumberForEffect(ManaSpendForCastParams(card, params).PaidBy(p.ID))
+	cost, phyrexianLife, err := g.strikePhyrexianLifeWithLocked(p, card.Name, cost, strikeCtx, params.PhyrexianLife, &paid, func(c ParsedCost, n int) (ParsedCost, int) {
+		return phyrexianLifePlanPaid(c, p.ManaPool, params.XValue, strikeCtx, n)
+	})
 	if err != nil {
 		return paid, note, err
 	}
@@ -3489,7 +3494,20 @@ func (g *Game) applyAutoTapLocked(p *Player, card Card, params CastSpellParams) 
 	// can reach it today. Once the plan exists the two agree: it funds
 	// every symbol it did not strike, so the payment's own pass ranks
 	// the struck one unpayable and strikes it again.
-	cost, phyrexianLife, err := g.strikePhyrexianLifeLocked(p, card.Name, cost, g.WithSpellNumberForEffect(ManaSpendForCastParams(card, params).PaidBy(p.ID)), params.PhyrexianLife, nil)
+	//
+	// tap86 (#9283): of two strikes neither narrower ({B/R} and {W/B}
+	// under K'rrik), the one the board funds, then the one that keeps
+	// the held cards (phyrexian_strike_board.go).
+	strikeCtx := g.WithSpellNumberForEffect(ManaSpendForCastParams(card, params).PaidBy(p.ID))
+	cost, phyrexianLife, err := g.strikePhyrexianLifeWithLocked(p, card.Name, cost, strikeCtx, params.PhyrexianLife, nil, func(c ParsedCost, n int) (ParsedCost, int) {
+		if len(PhyrexianLifeStrikes(c, p.ManaPool, strikeCtx, n)) < 2 {
+			return PhyrexianLifePlan(c, p.ManaPool, strikeCtx, n)
+		}
+		if excluded == nil {
+			excluded = g.castAutoTapExclusionsLocked(p.ID, card, params)
+		}
+		return g.phyrexianLifePlanOnBoardLocked(p.ID, c, params.XValue, strikeCtx.WithLifeOwed(params.lifeOwed), n, excluded)
+	})
 	if err != nil {
 		return nil
 	}
