@@ -145,6 +145,19 @@
   const seated = $derived(preview ? [...preview.game.players].sort((a, b) => a.seat - b.seat) : []);
   const maxSeats = $derived(preview?.max_seats ?? 4);
   const openSeats = $derived(Math.max(0, maxSeats - seated.length));
+  // The open places, first to fill first. At a team table one can come
+  // before a taken seat: the others keep theirs when a player is removed.
+  const openPlaces = $derived(
+    Array.from({ length: maxSeats }, (_, i) => i)
+      .filter((i) => !seated.some((p) => p.seat === i))
+      .slice(0, openSeats),
+  );
+  const places = $derived(
+    [
+      ...seated.map((p) => ({ seat: p.seat, p })),
+      ...openPlaces.map((seat) => ({ seat, p: null })),
+    ].sort((a, b) => a.seat - b.seat),
+  );
   const tableFull = $derived(preview !== null && !spectator && openSeats === 0);
   const tableStarted = $derived(preview !== null && !spectator && preview.game.state !== "lobby");
   // An archived table refuses every way in (#5082).
@@ -158,7 +171,7 @@
       !seatedHere,
   );
   // #9355: an option that seats the table its own way, and the team each
-  // seat is on. Joining takes the first open seat, after the taken ones.
+  // seat is on. Joining takes the first open seat.
   const option = $derived(preview ? exactPlayers(preview.game) : null);
   const teamLine = (seat: number): string => {
     const team = preview ? teamOfTableSeat(preview.game, seat) : undefined;
@@ -167,7 +180,7 @@
   };
   const joinTeam = $derived.by(() => {
     if (!preview || !offersSeat || openSeats === 0) return "";
-    const team = teamOfTableSeat(preview.game, seated.length);
+    const team = teamOfTableSeat(preview.game, openPlaces[0]);
     if (team === undefined) return "";
     const game = preview.game;
     const mates = seated.filter((p) => teamOfTableSeat(game, p.seat) === team).map(seatName);
@@ -289,35 +302,36 @@
   <div class="stack">
     {#if preview}
       <ul class="seats" aria-label="seats at this table">
-        {#each seated as p (p.seat)}
-          <li class="seat">
-            <span class="sav" style:border-color={seatColor(p.seat)}>
-              <i style:background={seatColor(p.seat)}>{initials(p)}</i>
-            </span>
-            <div class="sinfo">
-              <div class="sname">{seatName(p)}</div>
-              {#if teamLine(p.seat)}<div class="steam">{teamLine(p.seat)}</div>{/if}
-              {#if p.is_agent}<div class="sagent"><AgentChip seat={p} /></div>{/if}
-              <div class="sstat">
-                {#if p.deck_uploaded}<DeckPowerBadge power={p.deck_power ?? 0} />
-                  {p.deck_name || "deck ready"}{:else}deck pending{/if}
+        {#each places as { seat, p } (seat)}
+          {#if p}
+            <li class="seat">
+              <span class="sav" style:border-color={seatColor(p.seat)}>
+                <i style:background={seatColor(p.seat)}>{initials(p)}</i>
+              </span>
+              <div class="sinfo">
+                <div class="sname">{seatName(p)}</div>
+                {#if teamLine(p.seat)}<div class="steam">{teamLine(p.seat)}</div>{/if}
+                {#if p.is_agent}<div class="sagent"><AgentChip seat={p} /></div>{/if}
+                <div class="sstat">
+                  {#if p.deck_uploaded}<DeckPowerBadge power={p.deck_power ?? 0} />
+                    {p.deck_name || "deck ready"}{:else}deck pending{/if}
+                </div>
               </div>
-            </div>
-          </li>
-        {/each}
-        {#each Array.from({ length: openSeats }, (_, i) => i) as i (i)}
-          <li class="seat open" class:yours={offersSeat && i === 0}>
-            <span class="sav open"></span>
-            <div class="sinfo">
-              <div class="sname dim">Open seat</div>
-              {#if teamLine(seated.length + i)}<div class="steam">
-                  {teamLine(seated.length + i)}
-                </div>{/if}
-              <div class="sstat you">
-                {offersSeat && i === 0 ? "This one's yours" : "—"}
+            </li>
+          {:else}
+            <li class="seat open" class:yours={offersSeat && seat === openPlaces[0]}>
+              <span class="sav open"></span>
+              <div class="sinfo">
+                <div class="sname dim">Open seat</div>
+                {#if teamLine(seat)}<div class="steam">
+                    {teamLine(seat)}
+                  </div>{/if}
+                <div class="sstat you">
+                  {offersSeat && seat === openPlaces[0] ? "This one's yours" : "—"}
+                </div>
               </div>
-            </div>
-          </li>
+            </li>
+          {/if}
         {/each}
       </ul>
       {#if joinTeam}<p class="help">{joinTeam}</p>{/if}

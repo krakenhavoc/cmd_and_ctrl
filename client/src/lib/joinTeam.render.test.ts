@@ -64,6 +64,16 @@ describe("the join page of a team table", () => {
     expect(text).toContain("The host can swap seats until the game starts.");
   });
 
+  it("fills the place a removed player left, on their team", async () => {
+    const players = seats(4).filter((p) => p.seat !== 1 && p.seat !== 3);
+    const text = await open({ two_headed_giant: true, players });
+    expect(text).toContain("Joining now puts you on Team 1 with Alice.");
+    // In seat order, and only the first open one is theirs.
+    expect(text).toMatch(
+      /Alice Team 1 .*Open seat Team 1 This one's yours.*Carol Team 2 .*Open seat Team 2 —/,
+    );
+  });
+
   it("names the role at an Emperor table", async () => {
     const text = await open({ emperor: true, players: seats(1) }, { max: 6 });
     expect(text).toContain(L.emperorSetting);

@@ -163,6 +163,13 @@ export const LABEL_SPECS = {
     owners: [`${BOARD}Tombstone.svelte`],
     doc: "#4879: the epitaph on the stone of a player who lost by drawing from an empty library (CR 704.5b), in place of the R. I. P.",
   }),
+  tombstoneTeam: label({
+    name: "Out with team",
+    kind: "text",
+    role: "generic",
+    owners: [`${BOARD}Tombstone.svelte`],
+    doc: "#9351: the epitaph on the stone of a player who went out only because their teammate lost or conceded (CR 810.8a), in place of the R. I. P.",
+  }),
   tombstoneOf: dynamicLabel({
     stem: " is out of the game",
     match: "suffix",

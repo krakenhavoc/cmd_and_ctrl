@@ -888,8 +888,8 @@ export interface OutcomeView {
   // The winner of a win.
   winner?: string;
   winner_seat?: number;
-  // S8-16: every winner of a game several players won at once
-  // (Princess Twilight Sparkle, Team-Up!), in seat order; `winner` and
+  // S8-16: every winner of a game several players won at once: a team
+  // (#9350), Princess Twilight Sparkle, Team-Up!; in seat order; `winner` and
   // `winner_seat` are then absent.
   winners?: string[];
   winner_seats?: number[];
@@ -1363,11 +1363,12 @@ export type LogKind =
   // Server-rendered `text`.
   | "loop"
   // A player left the game. `cause` says why ("life", "empty_draw",
-  // "poison", "commander_damage", "effect", "concede"); `card_id` is
-  // the source of an effect loss. One line per departure (ADR 0057).
+  // "poison", "commander_damage", "effect", "concede", "draw", "team");
+  // `card_id` is the source of an effect loss, and `target_seat` the
+  // teammate whose loss it was for "team" (#9351). One line per departure (ADR 0057).
   | "eliminated"
   // The game ended with a result: `seat` is the winner (-1 for a
-  // draw), `cause` the outcome cause, `card_id` the winning source of
+  // draw, and for a team, whose seats are `seats`), `cause` the outcome cause, `card_id` the winning source of
   // an effect win (ADR 0057).
   | "game_over"
   // An effect would have made `seat` win and a "can't win the game"
@@ -3499,7 +3500,7 @@ export interface PlayerView {
   eliminated?: boolean;
   // Why the player left (#4879), once eliminated: the log line's
   // `cause` vocabulary ("life", "empty_draw", "poison",
-  // "commander_damage", "effect", "concede"). Absent while they play,
+  // "commander_damage", "effect", "concede", "draw", "team"). Absent while they play,
   // and on a seat restored from a snapshot that predates it.
   loss_cause?: string;
   // #4912: what the player had at the moment they left the game,
