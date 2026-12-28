@@ -184,6 +184,27 @@ func TestAPhasedOutJailStillHoldsItsPrisoner(t *testing.T) {
 	}
 }
 
+// "Tap that creature as it phases in this way": not its Equipment.
+func TestOublietteTapsOnlyTheCreature(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	opp := g.Seats[1]
+	jail := effectstest.PushCatalogPermanent(g, g.Seats[0].ID, "Oubliette", "Enchantment", "", false)
+	prisoner := effectstest.PushCatalogPermanent(g, opp.ID, "Bear", "Creature — Bear", "", false)
+	sword := effectstest.PushCatalogPermanent(g, opp.ID, "Sword", "Artifact — Equipment", "", false)
+	g.WithWriteLock(func() {
+		_ = g.AttachForEffect(sword, game.TargetRef{Kind: game.TargetCard, ID: prisoner})
+		_ = g.PhaseOutUntilLeavesForEffect(jail, jail, true, prisoner)
+		g.DestroyPermanentsForEffect([]uuid.UUID{jail})
+	})
+	effectstest.SettleStateBasedActions(t, g)
+	if !phasedPermanent(t, g, prisoner).Tapped {
+		t.Fatal("the creature phases in tapped")
+	}
+	if phasedPermanent(t, g, sword).Tapped {
+		t.Fatal("the Equipment phased in tapped too")
+	}
+}
+
 // The War Doctor phases out with its attack trigger on the stack: the
 // damage is read off it as it last existed (CR 113.7a, 608.2h).
 func TestTheWarDoctorsAttackTriggerReadsItAsItPhasedOut(t *testing.T) {

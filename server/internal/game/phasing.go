@@ -283,7 +283,9 @@ func (g *Game) phaseOutLocked(source uuid.UUID, ids []uuid.UUID, opts phaseOutOp
 		c.PhaseInLockedBy = opts.LockedBy
 		c.PhaseInOnPlaneswalk = opts.UntilPlaneswalk
 		c.PhaseInOnVisitRollBy, c.PhaseInOnVisitRollAtMost = opts.UntilVisitRollBy, opts.UntilVisitRollAtMost
-		c.TapOnPhaseIn = opts.TapOnPhaseIn
+		// "Tap that CREATURE as it phases in": not the Auras and Equipment
+		// that went with it (CR 702.26g).
+		c.TapOnPhaseIn = opts.TapOnPhaseIn && !indirect[id]
 		// The layer cache is a battlefield-only cache and this object
 		// is leaving the battlefield SLICE. Nilled here rather than in
 		// the listener for the reason the transform arm of
