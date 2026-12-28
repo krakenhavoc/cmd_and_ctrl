@@ -83,7 +83,7 @@ func (p *Policy) graveyardExileHold(st *state, cp activateParams) (float64, stri
 		if s == nil {
 			continue
 		}
-		if a := st.stackAimsAtGraveyard(s); a > 0 {
+		if a := st.stackAimsAtGraveyard(p.cfg, s); a > 0 {
 			v += a
 			worth = true
 		}
@@ -136,9 +136,10 @@ func (st *state) livingOpponentIDs() []string {
 
 // stackAimsAtGraveyard is what exiling seat s's graveyard answers on the
 // stack: for each opposing stack item aimed at a card in it (a
-// reanimation spell, an escape's or a return's pick), stackGraveyardPick
-// plus the card's mana value. Zero when none is.
-func (st *state) stackAimsAtGraveyard(s *protocol.PlayerView) float64 {
+// reanimation spell, an escape's or a return's pick, and with
+// StackExileIsNoReanimation not an exile of the card),
+// stackGraveyardPick plus the card's mana value. Zero when none is.
+func (st *state) stackAimsAtGraveyard(cfg Config, s *protocol.PlayerView) float64 {
 	gy := map[string]*protocol.CardView{}
 	for j := range s.Graveyard.Cards {
 		gy[s.Graveyard.Cards[j].InstanceID] = &s.Graveyard.Cards[j]
@@ -147,6 +148,11 @@ func (st *state) stackAimsAtGraveyard(s *protocol.PlayerView) float64 {
 	for i := range st.view.StackItems {
 		it := &st.view.StackItems[i]
 		if it.Controller == st.me {
+			continue
+		}
+		// #9677 (graveyard_exile_stack.go): an item that is itself a
+		// graveyard exile is no reanimation to answer.
+		if cfg.StackExileIsNoReanimation && st.itemExilesItsPick(it) {
 			continue
 		}
 		for _, t := range it.Targets {
