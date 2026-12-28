@@ -47,7 +47,7 @@ func init() {
 					}
 					fighter := item.Trigger.Event.CardID
 					c, ok := g.LookupCardForEffect(fighter)
-					if !ok || !effects.OnBattlefield(g, fighter) {
+					if !ok || !effects.NewContext(g, item).TriggerSubjectHere(fighter) {
 						return nil
 					}
 					return effects.ScheduleDelayedTrigger{

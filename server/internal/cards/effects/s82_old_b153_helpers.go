@@ -1,6 +1,10 @@
 package effects
 
-import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+import (
+	"github.com/google/uuid"
+
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+)
 
 // s82_old_b153_helpers.go — shared bodies for the Commander 2019 cards of
 // S82 set OLD, batch 153 (#5517).
@@ -87,24 +91,35 @@ func PrintedOldB153Assassin() TokenTemplate {
 
 // oldB153VraskaCombatDamageCondition is "a creature deals combat damage to
 // Vraska": a positive combat damage event from a creature whose target is
-// the planeswalker that scheduled the trigger.
-var oldB153VraskaCombatDamageCondition = game.DelayedCondition("damage/a-creature-deals-combat-damage-to-this-planeswalker",
-	func(ev game.Event, dt *game.DelayedTrigger, g *game.Game, _ game.EffectParams) bool {
-		if ev.Kind != game.EventDealDamage || !ev.Combat || ev.Amount <= 0 || ev.Target != dt.SourceCardID {
-			return false
+// the planeswalker that scheduled the trigger. The trigger fires about that
+// creature, as the object it is then.
+var oldB153VraskaCombatDamageCondition = game.DelayedEachCondition("damage/each-creature-that-deals-combat-damage-to-this-planeswalker",
+	func(ev game.Event, dt *game.DelayedTrigger, g *game.Game, _ game.EffectParams) []uuid.UUID {
+		if !oldB153CreatureHitThisPlaneswalker(ev, dt, g) {
+			return nil
 		}
-		src, ok := g.LookupCardForEffect(ev.Source)
-		return ok && src.IsCreature()
+		return []uuid.UUID{ev.Source}
 	})
+
+// The condition as it was before it named the creature. Kept for the games
+// saved with it: the key is on disk.
+var _ = game.DelayedCondition("damage/a-creature-deals-combat-damage-to-this-planeswalker",
+	func(ev game.Event, dt *game.DelayedTrigger, g *game.Game, _ game.EffectParams) bool {
+		return oldB153CreatureHitThisPlaneswalker(ev, dt, g)
+	})
+
+func oldB153CreatureHitThisPlaneswalker(ev game.Event, dt *game.DelayedTrigger, g *game.Game) bool {
+	if ev.Kind != game.EventDealDamage || !ev.Combat || ev.Amount <= 0 || ev.Target != dt.SourceCardID {
+		return false
+	}
+	src, ok := g.LookupCardForEffect(ev.Source)
+	return ok && src.IsCreature()
+}
 
 // oldB153VraskaDestroyBody destroys the creature that dealt the combat damage.
 var oldB153VraskaDestroyBody = game.SimpleDelayedBody("vraska-the-unseen/destroy-the-damaging-creature", func(g *game.Game, item *game.StackItem) error {
 	ctx := NewContext(g, item)
-	id := ctx.Trigger().Event.Source
-	if _, ok := g.PermanentRefForEffect(id); !ok {
-		return nil
-	}
-	return DestroyTarget{Target: id}.Apply(ctx)
+	return destroyTheOneItFiredFor(ctx, ctx.Trigger().Event.Source)
 })
 
 // OldB153VraskaPlusOne is Vraska the Unseen's +1: "Until your next turn,

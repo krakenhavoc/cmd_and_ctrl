@@ -28,8 +28,8 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.Ward(effects.WardMana("{2}"), "Ghyrson Starn, Kelermorph — ward {2}"),
-			effects.On(game.EventDealDamage, effects.GapB194AnotherSourceYouControlDealtExactlyOne,
-				"Ghyrson Starn, Kelermorph — he deals 2 damage to that permanent or player", effects.GapB194DealTwoToTheDamaged),
+			effects.AboutEventTarget(effects.On(game.EventDealDamage, effects.GapB194AnotherSourceYouControlDealtExactlyOne,
+				"Ghyrson Starn, Kelermorph — he deals 2 damage to that permanent or player", effects.GapB194DealTwoToTheDamaged)),
 		},
 	})
 }

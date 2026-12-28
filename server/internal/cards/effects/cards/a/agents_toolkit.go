@@ -71,7 +71,7 @@ func agentsToolkitMove(g *game.Game, item *game.StackItem) error {
 	}
 	creature := item.Trigger.Event.CardID
 	self, ok := g.LookupCardForEffect(item.SourceCardID)
-	if !ok || !effects.OnBattlefield(g, creature) {
+	if !ok || !effects.NewContext(g, item).TriggerSubjectHere(creature) {
 		return nil
 	}
 	kinds := effects.SncB07Kinds([]game.Card{self})

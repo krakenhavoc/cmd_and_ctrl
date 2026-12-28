@@ -45,9 +45,12 @@ import (
 // "It" and "that creature" in a triggered ability are asked the same way
 // (IsNewTriggerSubject, ADR 0018 amendment 2026-12-28): the permanent the
 // triggering event's CardID names, compared with the object the trigger
-// recorded as it triggered. The event's Source and Target are not recorded,
-// and DealDamage and calls made on the game directly do not ask; those
-// bodies ask TriggeringPermanentHere or TriggerSubjectHere.
+// recorded as it triggered. DealDamage and calls made on the game directly do
+// not ask; those bodies ask TriggeringPermanentHere or TriggerSubjectHere.
+// "The creature that dealt the damage" is the event's Source: its row is
+// wrapped in AboutEventSource and its body asks EventSourceHere. "The creature
+// dealt damage" is its Target: AboutEventTarget and EventTargetHere. A later
+// ability is handed the object with PinnedToSubject and asks PinnedHere.
 //
 // Keying on the ID alone cannot tell "this" from "each creature you
 // control" when the set happens to reach the source: the source's new
@@ -113,9 +116,11 @@ func (c *Context) IsNewTriggerSubject(target uuid.UUID) bool {
 // check for a body whose first half happens elsewhere: "move a counter from
 // this creature onto it" removes nothing when there is no "it" to move the
 // counter onto. A trigger saved before subjects were kept has no object to
-// compare, and is judged by the battlefield alone.
+// compare, and is judged by the battlefield alone. When the event was about
+// the ability's own source ("this or another creature you control enters"),
+// the source is asked.
 func (c *Context) TriggerSubjectHere(id uuid.UUID) bool {
-	return OnBattlefield(c.Game, id) && !c.IsNewTriggerSubject(id)
+	return OnBattlefield(c.Game, id) && !c.IsNewTriggerSubject(id) && !c.IsNewSourceObjectAsThis(id)
 }
 
 // TriggerSubjectInfo is TriggeringPermanent for a body that reads the
@@ -132,6 +137,105 @@ func (c *Context) TriggerSubjectInfo() (game.PermanentInfo, bool) {
 		return game.PermanentInfo{}, false
 	}
 	return c.Game.PermanentForEffect(ref)
+}
+
+// AboutEventSource makes a trigger's "it" the object its event's Source names:
+// the creature that dealt the damage (TriggeredAbility.SubjectIsEventSource).
+// The trigger then records that object as it triggers, and the body can ask
+// EventSourceHere and EventSourceInfo.
+func AboutEventSource(t game.TriggeredAbility) game.TriggeredAbility {
+	t.SubjectIsEventSource = true
+	return t
+}
+
+// EventSourceHere is the permanent the trigger's event names as its Source,
+// to act on: false once that object has left the battlefield, whether or not
+// its card is back (CR 400.7). The row is AboutEventSource. A trigger saved
+// before its row was has no object to compare, and is judged by the
+// battlefield alone.
+func (c *Context) EventSourceHere() (uuid.UUID, bool) {
+	id := c.Trigger().Event.Source
+	return id, c.TriggerSubjectHere(id)
+}
+
+// EventSourceInfo is that permanent to read: as it is now, or as it last
+// existed once it has gone (CR 608.2h).
+func (c *Context) EventSourceInfo() (game.PermanentInfo, bool) {
+	tc := c.Trigger()
+	if tc.Object != nil && tc.Object.ID == tc.Event.Source {
+		return c.TriggeringPermanent()
+	}
+	ref, ok := c.Game.PermanentRefForEffect(tc.Event.Source)
+	if !ok {
+		return game.PermanentInfo{}, false
+	}
+	return c.Game.PermanentForEffect(ref)
+}
+
+// AboutEventTarget makes a trigger record the permanent its event's Target
+// names (the creature dealt damage, the player or planeswalker attacked, the
+// creature an Equipment became attached to), for EventTargetHere. The event's
+// own object stays the trigger's subject.
+func AboutEventTarget(t game.TriggeredAbility) game.TriggeredAbility {
+	t.Build = BuildPinnedToEventTarget(t.Key)
+	return t
+}
+
+// EventTargetHere is what the trigger's event names as its Target, to act on:
+// a player, or a permanent while it is still that object on the battlefield
+// (CR 400.7). The row is AboutEventTarget. A trigger saved before its row was
+// has no object to compare, and is judged by the battlefield alone.
+//
+// An item asked a question loses its Params (game.NewAskedItem), so a body
+// that acts after a prompt carries the answer: CarryEventTarget.
+func (c *Context) EventTargetHere() (uuid.UUID, bool) {
+	id := c.Trigger().Event.Target
+	if id != uuid.Nil && c.Game.PlayerByIDForEffect(id) != nil {
+		return id, true
+	}
+	if !OnBattlefield(c.Game, id) {
+		return id, false
+	}
+	ref := c.Item.Params.Object
+	return id, ref.ID != id || ref.Epoch == c.Game.ObjectEpochForEffect(id)
+}
+
+// CarryEventTarget is EventTargetHere as the Carry of a prompt asked before
+// the act: uuid.Nil when there is nothing to act on.
+func (c *Context) CarryEventTarget() []uuid.UUID {
+	id, here := c.EventTargetHere()
+	if !here {
+		id = uuid.Nil
+	}
+	return []uuid.UUID{id}
+}
+
+// CarriedEventTarget reads CarryEventTarget back in the prompt's answer. A
+// prompt saved before it carried one reads the event.
+func (c *Context) CarriedEventTarget(carry []uuid.UUID) uuid.UUID {
+	if len(carry) == 0 {
+		return c.Trigger().Event.Target
+	}
+	return carry[0]
+}
+
+// PinnedToSubject is p naming the trigger's subject as the object it was, for
+// an ability that resolves later ("when you do", "at the beginning of the next
+// end step") and acts on it with PinnedHere. A card ID on its payload does not
+// say which object it meant.
+func (c *Context) PinnedToSubject(p game.EffectParams) game.EffectParams {
+	if o := c.Trigger().Object; o != nil {
+		p.Object = o.Ref()
+	}
+	return p
+}
+
+// PinnedHere is whether id, a card on this ability's payload, is still on the
+// battlefield as the object the ability was pinned to. One created before it
+// was pinned is judged by the battlefield alone.
+func (c *Context) PinnedHere(id uuid.UUID) bool {
+	ref := c.Item.Params.Object
+	return OnBattlefield(c.Game, id) && (ref.ID != id || ref.Epoch == c.Game.ObjectEpochForEffect(id))
 }
 
 // isNewSourceObjectAsThis is isNewSourceObject for a site that names

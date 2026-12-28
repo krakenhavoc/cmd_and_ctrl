@@ -53,9 +53,10 @@ func OldB175HitWhatItAttacks(n int) Effect {
 // the attack event's target.
 func OldB175HitTheAttackedPlayerOrPlaneswalker(n int) Effect {
 	return func(g *game.Game, item *game.StackItem) error {
-		if item.Trigger == nil {
+		attacked, here := NewContext(g, item).EventTargetHere()
+		if !here {
 			return nil
 		}
-		return OldB175DamageToPlayerOrPlaneswalker(g, item, item.Trigger.Event.Target, n)
+		return OldB175DamageToPlayerOrPlaneswalker(g, item, attacked, n)
 	}
 }

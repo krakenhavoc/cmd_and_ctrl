@@ -41,7 +41,7 @@ func init() {
 			},
 		}},
 		Triggered: []game.TriggeredAbility{
-			effects.WithAtBatchEnd(effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.AboutEventTarget(effects.WithAtBatchEnd(effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				if ev.Kind != game.EventDealDamage || ev.Amount <= 0 {
 					return false
 				}
@@ -51,7 +51,7 @@ func init() {
 				}
 				return c.IsCreature() || c.IsPlaneswalker()
 			}, "Termination Facilitator — destroy it",
-				effects.S82OldB091DestroyTheDamagedPermanent), effects.ThatMuchDamage()),
+				effects.S82OldB091DestroyTheDamagedPermanent), effects.ThatMuchDamage())),
 		},
 	})
 }

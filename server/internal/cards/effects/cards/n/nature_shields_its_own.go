@@ -43,11 +43,12 @@ func init() {
 					if item.Trigger == nil {
 						return nil
 					}
-					attacker := item.Trigger.Event.CardID
-					if !effects.OnBattlefield(g, attacker) {
-						return nil
-					}
 					ctx := effects.NewContext(g, item)
+					attacker := item.Trigger.Event.CardID
+					if !ctx.TriggerSubjectHere(attacker) {
+						// The token enters blocking nothing (CR 506.3e).
+						attacker = uuid.Nil
+					}
 					return g.CreateTokensBlockingForEffect(item.Controller, ctx.TextToken(effects.TokenCard("0/1 green Plant")), 1, attacker)
 				}),
 			effects.OncePerBatch(effects.On(game.EventAttack, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
@@ -69,5 +70,3 @@ var natureShieldsAbandon = game.SimpleDelayedBody("nature-shields-its-own/abando
 	g.AbandonSchemeForEffect(item.SourceCardID)
 	return nil
 })
-
-var _ = uuid.Nil

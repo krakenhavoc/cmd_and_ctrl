@@ -29,14 +29,18 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Static:       []game.StaticAbility{effects.GrantToAttached("double strike")},
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverEquippedCreatureDealsCombatDamage(
+			effects.AboutEventSource(effects.WheneverEquippedCreatureDealsCombatDamage(
 				"Holy Avenger — you may put an Aura card from your hand onto the battlefield attached to the creature",
 				func(g *game.Game, item *game.StackItem) error {
 					if item.Trigger == nil {
 						return nil
 					}
-					return effects.S82AfrB08OfferAuraFromHand(g, item.Controller, item.SourceCardID, item.Trigger.Event.Source)
-				}),
+					creature, here := effects.NewContext(g, item).EventSourceHere()
+					if !here {
+						return nil
+					}
+					return effects.S82AfrB08OfferAuraFromHand(g, item.Controller, item.SourceCardID, creature)
+				})),
 		},
 		Activated: []effects.ActivatedAbility{effects.EquipAbility("{2}{W}")},
 	})

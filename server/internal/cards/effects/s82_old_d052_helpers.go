@@ -82,10 +82,12 @@ func DamageBackToTheCreatureThatDealtIt(g *game.Game, item *game.StackItem) erro
 		return nil
 	}
 	ev := item.Trigger.Event
-	if ev.Source == uuid.Nil || ev.Amount <= 0 || !OnBattlefield(g, ev.Source) {
+	ctx := NewContext(g, item)
+	creature, here := ctx.EventSourceHere()
+	if ev.Amount <= 0 || !here {
 		return nil
 	}
-	return DealDamage{Source: item.SourceCardID, Target: ev.Source, Amount: ev.Amount}.Apply(NewContext(g, item))
+	return DealDamage{Source: item.SourceCardID, Target: creature, Amount: ev.Amount}.Apply(ctx)
 }
 
 // DamageBackToTheSpellsController is "this creature deals that much damage to

@@ -26,15 +26,15 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		StartingLoyalty: 5,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, vraskaSwarmsEminenceDeathtouchHit,
+			effects.AboutEventSource(effects.On(game.EventDealDamage, vraskaSwarmsEminenceDeathtouchHit,
 				"Vraska, Swarm's Eminence — put a +1/+1 counter on that creature",
 				effects.Do(effects.Instruction(func(ctx *effects.Context) error {
-					id := ctx.Trigger().Event.Source
-					if !effects.OnBattlefield(ctx.Game, id) {
+					id, here := ctx.EventSourceHere()
+					if !here {
 						return nil
 					}
 					return effects.AddCounter{Target: id, Kind: game.CounterPlusOne, N: 1}.Apply(ctx)
-				}))),
+				})))),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "−2: Create a 1/1 black Assassin creature token with deathtouch and \"Whenever this token deals damage to a planeswalker, destroy that planeswalker.\"",

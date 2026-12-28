@@ -35,14 +35,14 @@ func init() {
 		Name:         "Rikku, Resourceful Guardian",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverYouPutOneOrMoreCountersOnACreature(nil,
+			effects.AboutEventTarget(effects.WheneverYouPutOneOrMoreCountersOnACreature(nil,
 				"Rikku, Resourceful Guardian — that creature can't be blocked by creatures your opponents control this turn",
 				func(g *game.Game, item *game.StackItem) error {
-					id := item.Trigger.Event.Target
-					if !effects.OnBattlefield(g, id) {
+					ctx := effects.NewContext(g, item)
+					id, here := ctx.EventTargetHere()
+					if !here {
 						return nil
 					}
-					ctx := effects.NewContext(g, item)
 					for _, opp := range ctx.Opponents() {
 						if err := (effects.CantBeBlockedThisTurnByPlayer{Target: id, Player: opp,
 							Label: "Rikku, Resourceful Guardian"}).Apply(ctx); err != nil {
@@ -50,7 +50,7 @@ func init() {
 						}
 					}
 					return nil
-				}),
+				})),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label: "Steal — {1}, {T}: Move a counter from target creature an opponent controls onto target creature you control. Activate only as a sorcery.",
