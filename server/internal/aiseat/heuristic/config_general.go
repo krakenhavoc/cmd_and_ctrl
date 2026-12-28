@@ -125,6 +125,17 @@ type GeneralConfig struct {
 	// table it changes nothing. On in DefaultConfig; off in BaselineConfig
 	// and the arena's `heuristic-without:TeamMassGoad`.
 	TeamMassGoad bool
+	// TeamEachLoss, with TeamCoordination, counts the bot's own "each
+	// opponent loses N" (and N damage) once for each player of a team that
+	// shares its life, and the team as one kill (team_each_loss.go, #9573).
+	// Where life isn't shared it changes nothing. On in DefaultConfig; off
+	// in BaselineConfig and the arena's `heuristic-without:TeamEachLoss`.
+	TeamEachLoss bool
+	// TeamEachLossAtUs is the same for what the opponents' each-opponent
+	// and target drains take from the bot's team (team_each_loss.go,
+	// #9573). On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:TeamEachLossAtUs`.
+	TeamEachLossAtUs bool
 	// XSearchWaits holds, in the bot's own turn, an X spell that searches
 	// the library for a card of mana value X or less (Green Sun's Zenith,
 	// Finale of Devastation) while next turn's X is at least twice this
@@ -692,6 +703,9 @@ func generalDefaults(c *GeneralConfig) {
 	c.TeamTriggerLosses = true
 	// #8814: and a mass goad sends the attacks at the bot's team.
 	c.TeamMassGoad = true
+	// #9573: and "each opponent loses N" takes 2N from a shared life.
+	c.TeamEachLoss = true
+	c.TeamEachLossAtUs = true
 	// #8142: and a key spell is no bait the wait rule would hold.
 	c.BaitPassesWaitTest = true
 	// #8720: and no other variant of a card it holds.
@@ -815,6 +829,8 @@ func generalBaseline(c *GeneralConfig) {
 	c.TeamLosses = false
 	c.TeamTriggerLosses = false
 	c.TeamMassGoad = false
+	c.TeamEachLoss = false
+	c.TeamEachLossAtUs = false
 	c.BaitPassesWaitTest = false
 	c.BaitHoldsWholeCard = false
 	c.FreeHandCastFirst = false

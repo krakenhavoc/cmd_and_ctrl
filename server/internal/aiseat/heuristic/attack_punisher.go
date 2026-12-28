@@ -73,7 +73,7 @@ func (st *state) attackPunishGifts(n int) (map[string]*giftAmounts, []string) {
 			g.lifeGain += pp.LifeGain
 			if pp.DamageEachOpponent > 0 {
 				for seat, e := range st.evals {
-					if seat != c.Controller && e != nil && !e.Eliminated {
+					if !st.sameLife(seat, c.Controller) && e != nil && !e.Eliminated {
 						add(seat).damage += pp.DamageEachOpponent
 					}
 				}
@@ -123,7 +123,7 @@ func (p *Policy) attackPunisherGate(st *state, moves []legal.Move, d aiseat.Deci
 	stop := func(why string) (aiseat.Decision, bool) {
 		return aiseat.Decision{Index: pass, Reason: fmt.Sprintf("attack: a %s attacker sets off %v, %s", ordinal(n), names, why)}, true
 	}
-	if g := gifts[st.me]; g != nil && g.damage > 0 && !st.myEval.CantLoseLife && g.damage-g.lifeGain >= st.myEval.Life {
+	if g := gifts[st.me]; g != nil && g.damage > 0 && !st.myEval.CantLoseLife && st.giftsKill(gifts, st.myEval) {
 		return stop("whose damage kills me")
 	}
 	cost := -p.giftsValue(st, gifts, nil)

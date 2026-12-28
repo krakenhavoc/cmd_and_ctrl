@@ -47,7 +47,7 @@ func (p *Policy) widePunishCost(st *state, extra int) float64 {
 		if len(gifts) == 0 {
 			continue
 		}
-		if g := gifts[st.me]; g != nil && g.damage > 0 && !st.myEval.CantLoseLife && g.damage-g.lifeGain >= st.myEval.Life {
+		if g := gifts[st.me]; g != nil && g.damage > 0 && !st.myEval.CantLoseLife && st.giftsKill(gifts, st.myEval) {
 			return punisherRuledOut
 		}
 		if c := -p.giftsValue(st, gifts, nil); c > 0 {

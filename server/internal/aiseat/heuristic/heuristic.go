@@ -581,6 +581,9 @@ type state struct {
 	// deathDrainSwing is Config.AttackDeathDrainKills for the same
 	// (attack_death_drains.go, judged106).
 	deathDrainSwing bool
+	// teamEachLoss and teamEachLossAtUs are Config.TeamEachLoss and
+	// Config.TeamEachLossAtUs (team_each_loss.go, #9573).
+	teamEachLoss, teamEachLossAtUs bool
 	// counterAnthems is Config.CounterAnthems for lethalCombatWith
 	// (counter_anthem.go, #6724).
 	counterAnthems bool
@@ -711,6 +714,8 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		readGoad:             p.cfg.CrackBackReadsGoad,
 		coordinate:           p.cfg.TeamCoordination,
 		teamRace:             p.cfg.TeamRace,
+		teamEachLoss:         p.cfg.TeamEachLoss,
+		teamEachLossAtUs:     p.cfg.TeamEachLossAtUs,
 		crackGrowth:          p.cfg.CrackBackTeamGrowth,
 		crackCombat:          p.cfg.CrackBackCombatCounters,
 		// #6724 (attack_pings.go).

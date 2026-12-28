@@ -154,6 +154,8 @@ type winSeat struct {
 	// perDeath is the life it gains per sacrifice and creature death,
 	// perEntry per creature the bot's deaths make.
 	perDeath, perEntry int
+	// each is how many times an each-opponent drain comes off life (#9573).
+	each int
 	// shielded: the bot's targeted drains can't be aimed at it.
 	shielded bool
 }
@@ -285,7 +287,7 @@ func (st *state) winSeats() (seats []winSeat, hurts int, ok bool) {
 		if o.CantLoseLife || o.NoDamage {
 			return nil, 0, false
 		}
-		s := winSeat{id: o.ID, life: o.Life, perDeath: gains[o.ID], shielded: st.seatShielded(o.ID)}
+		s := winSeat{id: o.ID, life: o.Life, each: st.eachLossOn(o.ID, true), perDeath: gains[o.ID], shielded: st.seatShielded(o.ID)}
 		mult := 1 + st.seatDeathExtraTriggers(o.ID)
 		for i := range st.view.Battlefield.Cards {
 			c := &st.view.Battlefield.Cards[i]
@@ -295,7 +297,7 @@ func (st *state) winSeats() (seats []winSeat, hurts int, ok bool) {
 			for _, r := range deathDrainRows(c) {
 				if r.any {
 					s.perDeath += mult * r.gain
-					hurts += mult * (r.each + r.target)
+					hurts += mult * (r.each*st.eachLossOn(st.me, true) + r.target)
 				}
 			}
 			for j := range c.AbilityRows {
@@ -303,6 +305,13 @@ func (st *state) winSeats() (seats []winSeat, hurts int, ok bool) {
 					s.perEntry += pay.LifeGain
 				}
 			}
+		}
+		// #9573: teammates on one life total are one seat to drain out.
+		if at := slices.IndexFunc(seats, func(x winSeat) bool { return st.sameLife(x.id, s.id) }); at >= 0 {
+			seats[at].perDeath += s.perDeath
+			seats[at].perEntry += s.perEntry
+			seats[at].shielded = seats[at].shielded && s.shielded
+			continue
 		}
 		seats = append(seats, s)
 	}
@@ -380,7 +389,7 @@ func (st *state) playDrain(bodies []winBody, lifeCost int) (first *winBody, deat
 			if s.life <= 0 {
 				continue
 			}
-			s.life += s.perDeath + tokens*s.perEntry - each
+			s.life += s.perDeath + tokens*s.perEntry - each*s.each
 			if s.life > 0 && !s.shielded && (low == nil || s.life < low.life) {
 				low = s
 			}

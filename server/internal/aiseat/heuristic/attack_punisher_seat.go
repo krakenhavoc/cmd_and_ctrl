@@ -39,9 +39,9 @@ func (st *state) punisherSeats(n int) map[string]bool {
 	}
 	dies := func(e *SeatEval) bool {
 		g := gifts[e.ID]
-		return g != nil && !e.CantLoseLife && !e.NoDamage && e.Life > 0 && g.damage-g.lifeGain >= e.Life
+		return g != nil && !e.CantLoseLife && !e.NoDamage && e.Life > 0 && st.giftsKill(gifts, e)
 	}
-	if g := gifts[st.me]; g != nil && !st.myEval.CantLoseLife && g.damage-g.lifeGain >= st.myEval.Life {
+	if g := gifts[st.me]; g != nil && !st.myEval.CantLoseLife && st.giftsKill(gifts, st.myEval) {
 		return nil
 	}
 	var out map[string]bool
