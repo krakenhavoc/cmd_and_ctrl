@@ -33,11 +33,8 @@ func init() {
 				},
 				name+" — it gets +0/+3 until end of turn and you gain 1 life",
 				func(g *game.Game, item *game.StackItem) error {
-					if item.Trigger == nil {
-						return nil
-					}
 					ctx := effects.NewContext(g, item)
-					if id := item.Trigger.Event.CardID; effects.OnBattlefield(g, id) {
+					if id, ok := effects.TriggeringPermanentHere(g, item); ok {
 						if err := (effects.BoostUntilEOT{Target: id, Toughness: 3, Label: name + " — +0/+3"}).Apply(ctx); err != nil {
 							return err
 						}

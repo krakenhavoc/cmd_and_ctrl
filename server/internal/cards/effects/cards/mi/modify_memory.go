@@ -16,9 +16,9 @@ import (
 // whose controllers differ (a set rule on the one clause, Molten Primordial's).
 // "If you control neither" is read from the targeted creatures' controllers after
 // the exchange: a creature the caster controlled before is theirs or the other's
-// either way, so the answer is the same on both readings of the clause, and a
-// failed exchange (a target gone) still pays out the three cards when the
-// caster controls neither.
+// either way, so the answer is the same on both readings of the clause. With one
+// target gone or illegal nothing happens at all: who controls it can't be
+// determined, and the part that asks doesn't happen (CR 608.2b).
 func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "2c37d4e1-6b76-4feb-933b-1752ecc6d3e8",
@@ -28,12 +28,13 @@ func init() {
 			WithCount(2, 2).EachDifferent(effects.EachDifferentController()),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			legal := ctx.LegalTargets()
-			if len(legal) == 2 {
-				if _, err := (effects.ExchangeControl{A: legal[0].ID, B: legal[1].ID, Label: "Modify Memory — exchange control"}).ApplyAndReport(ctx); err != nil {
-					return err
-				}
+			if len(legal) != 2 {
+				return nil
 			}
-			for _, t := range item.Targets {
+			if _, err := (effects.ExchangeControl{A: legal[0].ID, B: legal[1].ID, Label: "Modify Memory — exchange control"}).ApplyAndReport(ctx); err != nil {
+				return err
+			}
+			for _, t := range legal {
 				if c, ok := ctx.Game.LookupCardForEffect(t.ID); ok && c.Controller == item.Controller {
 					return nil
 				}

@@ -30,11 +30,8 @@ func init() {
 			effects.On(game.EventBlock, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return ev.Kind == game.EventBlock && ev.Target == source.InstanceID
 			}, label, func(g *game.Game, item *game.StackItem) error {
-				if item.Trigger == nil {
-					return nil
-				}
-				blocker := item.Trigger.Event.CardID
-				if !effects.OnBattlefield(g, blocker) || !effects.OnBattlefield(g, item.SourceCardID) {
+				blocker, ok := effects.TriggeringPermanentHere(g, item)
+				if !ok || !effects.OnBattlefield(g, item.SourceCardID) {
 					return nil
 				}
 				return effects.ExileUntil{Target: blocker, ThisLeaves: true, Label: "Grasping Giant — the exiled creature returns when Grasping Giant leaves the battlefield"}.Apply(effects.NewContext(g, item))

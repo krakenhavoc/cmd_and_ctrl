@@ -25,24 +25,22 @@ func init() {
 		Name:         "Engulfing Slagwurm",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventBlock, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
+			effects.PinBlockFoe(effects.On(game.EventBlock, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return effects.SkewerSlingerFoe(ev, source.InstanceID) != uuid.Nil
 			}, "Engulfing Slagwurm — destroy that creature and gain life equal to its toughness",
 				func(g *game.Game, item *game.StackItem) error {
-					if item.Trigger == nil {
-						return nil
-					}
-					foe := effects.SkewerSlingerFoe(item.Trigger.Event, item.SourceCardID)
-					if foe == uuid.Nil || !effects.OnBattlefield(g, foe) {
+					creature, ok := effects.BlockFoeInfo(g, item)
+					if !ok {
 						return nil
 					}
 					ctx := effects.NewContext(g, item)
-					gain := effects.DepartedCreatureToughness(g, foe)
-					if err := (effects.DestroyTarget{Target: foe}).Apply(ctx); err != nil {
-						return err
+					if foe, here := effects.BlockFoeHere(g, item); here {
+						if err := (effects.DestroyTarget{Target: foe}).Apply(ctx); err != nil {
+							return err
+						}
 					}
-					return effects.GainLife{Player: item.Controller, Amount: gain}.Apply(ctx)
-				}),
+					return effects.GainLife{Player: item.Controller, Amount: max(creature.Toughness, 0)}.Apply(ctx)
+				})),
 		},
 	})
 }

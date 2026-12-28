@@ -24,9 +24,9 @@ func init() {
 		Name:         "Aisling Leprechaun",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventBlock, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.PinBlockFoe(effects.On(game.EventBlock, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.S82OldB810BlockPairFoe(ev, source, g, func(game.Card) bool { return true })
-			}, label, effects.OldB878BlockPairBecomesGreen(label)),
+			}, label, effects.OldB878BlockPairBecomesGreen(label))),
 		},
 	})
 }

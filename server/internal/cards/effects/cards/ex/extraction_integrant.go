@@ -42,8 +42,8 @@ func init() {
 					return ev.Target == source.InstanceID && ev.CardID != uuid.Nil
 				}, "Extraction Integrant grant — the creature that blocked it gets -1/-1 until end of turn",
 					func(g *game.Game, item *game.StackItem) error {
-						blocker := item.Trigger.Event.CardID
-						if !effects.OnBattlefield(g, blocker) {
+						blocker, ok := effects.TriggeringPermanentHere(g, item)
+						if !ok {
 							return nil
 						}
 						return effects.BoostUntilEOT{Target: blocker, Power: -1, Toughness: -1, Label: "Extraction Integrant — -1/-1"}.Apply(effects.NewContext(g, item))

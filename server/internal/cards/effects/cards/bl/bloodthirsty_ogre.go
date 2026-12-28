@@ -55,10 +55,7 @@ func init() {
 					if !ok {
 						return nil
 					}
-					x := g.LastKnownCountersForEffect(item.SourceCardID)["devotion"]
-					if c, ok := g.LookupCardForEffect(item.SourceCardID); ok && effects.OnBattlefield(g, item.SourceCardID) {
-						x = c.Counters["devotion"]
-					}
+					x := effects.SourceCounters(ctx, "devotion")
 					if x <= 0 {
 						return nil
 					}

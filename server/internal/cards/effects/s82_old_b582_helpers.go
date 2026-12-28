@@ -10,18 +10,24 @@ import (
 // counters as the Quill is then, or as it last existed if it has left
 // (CR 608.2h).
 func S82OldB582BloodletterQuillDraw(g *game.Game, item *game.StackItem) error {
-	return g.DrawNThenForEffect(item.Controller, 1, game.DrawThen{Ref: s82OldB582QuillLoseLife, Player: item.Controller, Source: item.SourceCardID})
+	then := game.DrawThen{Ref: s82OldB582QuillLoseLife, Player: item.Controller, Source: item.SourceCardID}
+	if ref, ok := NewContext(g, item).SourceRef(); ok {
+		then.N = ref.Epoch + 1
+	}
+	return g.DrawNThenForEffect(item.Controller, 1, then)
 }
 
-// s82OldB582QuillLoseLife is "then you lose 1 life for each blood counter". An
-// on-disk key: never renamed, never reused.
+// s82OldB582QuillLoseLife is "then you lose 1 life for each blood counter". N is
+// one more than the Quill's epoch, so a Quill that came back as a new object
+// isn't the one counted (CR 400.7); 0, from an older restore point, is the card
+// as it is. An on-disk key: never renamed, never reused.
 var s82OldB582QuillLoseLife = game.RegisterDrawThen("s82-old-b582/bloodletter-quill-lose-life", func(g *game.Game, d game.DrawThen) error {
-	n := 0
-	if c, ok := g.LookupCardForEffect(d.Source); ok && g.Battlefield.Contains(d.Source) {
-		n = c.Counters["blood"]
-	} else {
-		n = g.LastKnownCountersForEffect(d.Source)["blood"]
+	quill := game.ObjectRef{ID: d.Source, Epoch: d.N - 1}
+	if d.N == 0 {
+		quill.Epoch = g.ObjectEpochForEffect(d.Source)
 	}
+	info, _ := g.PermanentForEffect(quill)
+	n := info.Counters["blood"]
 	if n <= 0 {
 		return nil
 	}

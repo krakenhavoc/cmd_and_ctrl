@@ -97,3 +97,29 @@ func TestDackFaydenEmblemDoesNotTakeAPermanentThatDiedAndCameBack(t *testing.T) 
 		t.Error("the emblem took a permanent the spell never targeted")
 	}
 }
+
+// "Those permanents" are the ones the spell targeted as it was cast. Giving the
+// spell a new target afterwards changes nothing about the emblem's trigger.
+func TestDackFaydenEmblemTakesWhatTheSpellTargetedAsItWasCast(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me, opp := g.Seats[0], g.Seats[1]
+	first := effectstest.B12Creature(g, opp.ID, "First Bear", "Creature — Bear", 2, 9)
+	second := effectstest.B12Creature(g, opp.ID, "Second Bear", "Creature — Bear", 2, 9)
+	dack := effectstest.PushWalkerForTest(g, me.ID, "Dack Fayden", "9d4b1e44-3c66-4b1b-8a1d-308aa4f841f8", 6)
+	effectstest.AdvanceToMain(t, g)
+	if err := g.ActivateCatalogAbility(me.ID, dack, 2, game.ActivateAbilityParams{}); err != nil {
+		t.Fatalf("-6: %v", err)
+	}
+	effectstest.PassPriorityAroundTable(t, g)
+	bolt := effectstest.CastCatalogSpell(t, g, "Lightning Bolt", "Instant", effectstest.LightningBoltOracle, effectstest.CardRefs(first))
+	effectstest.CastCatalogSpell(t, g, "Deflecting Swat", "Instant", effectstest.DeflectingSwatOracle, effectstest.CardRefs(bolt))
+	effectstest.PassPriorityAroundTable(t, g)
+	effectstest.AnswerRetargetWith(t, g, me.ID, effectstest.CardRefs(second))
+	effectstest.PassPriorityAroundTable(t, g)
+	if got := effectstest.ControllerOf(t, g, first); got != me.ID {
+		t.Error("the emblem did not take the permanent the spell targeted as it was cast")
+	}
+	if got := effectstest.ControllerOf(t, g, second); got != opp.ID {
+		t.Error("the emblem took a permanent the spell was only redirected to")
+	}
+}

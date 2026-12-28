@@ -24,9 +24,9 @@ func init() {
 		Name:         "Lim-Dûl's Cohort",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventBlock, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
+			effects.PinBlockFoe(effects.On(game.EventBlock, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return source.InstanceID == ev.CardID || source.InstanceID == ev.Target
-			}, "Lim-Dûl's Cohort — that creature can't be regenerated this turn", limDulsCohortMark),
+			}, "Lim-Dûl's Cohort — that creature can't be regenerated this turn", limDulsCohortMark)),
 		},
 	})
 }
@@ -34,13 +34,9 @@ func init() {
 // limDulsCohortMark marks the creature on the other side of the block
 // the trigger saw.
 func limDulsCohortMark(g *game.Game, item *game.StackItem) error {
-	if item.Trigger == nil {
+	other, ok := effects.BlockFoeHere(g, item)
+	if !ok {
 		return nil
-	}
-	ev := item.Trigger.Event
-	other := ev.CardID
-	if ev.CardID == item.SourceCardID {
-		other = ev.Target
 	}
 	return effects.CantBeRegeneratedThisTurn{Target: other}.Apply(effects.NewContext(g, item))
 }

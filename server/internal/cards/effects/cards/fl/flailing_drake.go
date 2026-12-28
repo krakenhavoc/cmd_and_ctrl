@@ -26,19 +26,16 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventBlock, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
+			effects.PinBlockFoe(effects.On(game.EventBlock, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return effects.SkewerSlingerFoe(ev, source.InstanceID) != uuid.Nil
 			}, "Flailing Drake — that creature gets +1/+1 until end of turn",
 				func(g *game.Game, item *game.StackItem) error {
-					if item.Trigger == nil {
-						return nil
-					}
-					foe := effects.SkewerSlingerFoe(item.Trigger.Event, item.SourceCardID)
-					if foe == uuid.Nil || !effects.OnBattlefield(g, foe) {
+					foe, ok := effects.BlockFoeHere(g, item)
+					if !ok {
 						return nil
 					}
 					return effects.BoostUntilEOT{Target: foe, Power: 1, Toughness: 1, Label: "Flailing Drake — +1/+1"}.Apply(effects.NewContext(g, item))
-				}),
+				})),
 		},
 	})
 }

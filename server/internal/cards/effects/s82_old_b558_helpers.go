@@ -17,7 +17,7 @@ func AgeCountersAsItLeft(g *game.Game, item *game.StackItem) int {
 	if item.Trigger != nil && item.Trigger.Event.Kind == game.EventLTB && item.Trigger.Object != nil && item.Trigger.Object.ID == item.SourceCardID {
 		return item.Trigger.Object.Counters[game.CounterAge]
 	}
-	return TrekB5CountersOnThis(g, item.SourceCardID, game.CounterAge)
+	return SourceCounters(NewContext(g, item), game.CounterAge)
 }
 
 // DivideAgeCountersOnSource is "X damage divided as you choose among any

@@ -28,7 +28,7 @@ func init() {
 		Name:         "Corrosive Ooze",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventBlock, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.PinBlockFoe(effects.On(game.EventBlock, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				foe := effects.SkewerSlingerFoe(ev, source.InstanceID)
 				if foe == uuid.Nil {
 					return false
@@ -36,11 +36,8 @@ func init() {
 				c, ok := g.LookupCardForEffect(foe)
 				return ok && effects.IsEquippedCreature(g, c)
 			}, label, func(g *game.Game, item *game.StackItem) error {
-				if item.Trigger == nil {
-					return nil
-				}
-				foe := effects.SkewerSlingerFoe(item.Trigger.Event, item.SourceCardID)
-				if foe == uuid.Nil {
+				foe, ok := effects.BlockFoeHere(g, item)
+				if !ok {
 					return nil
 				}
 				return effects.ScheduleDelayedTrigger{
@@ -49,7 +46,7 @@ func init() {
 					Cards: []uuid.UUID{foe},
 					Body:  effects.OldB214DestroyAttachedEquipmentBody,
 				}.Apply(effects.NewContext(g, item))
-			}),
+			})),
 		},
 	})
 }

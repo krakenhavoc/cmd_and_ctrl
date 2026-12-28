@@ -88,11 +88,8 @@ func OldB664BlockedByAGreenCreature(ev game.Event, source *game.Card, _ game.Cha
 // OldB664DestroyTheBlockerNoRegen destroys the creature named by the block
 // event, which can't be regenerated, as long as it is still on the battlefield.
 func OldB664DestroyTheBlockerNoRegen(g *game.Game, item *game.StackItem) error {
-	if item.Trigger == nil {
-		return nil
-	}
-	id := item.Trigger.Event.CardID
-	if !OnBattlefield(g, id) {
+	id, ok := TriggeringPermanentHere(g, item)
+	if !ok {
 		return nil
 	}
 	return DestroyTarget{Target: id, CantBeRegenerated: true}.Apply(NewContext(g, item))
