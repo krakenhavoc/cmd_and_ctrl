@@ -1,4 +1,4 @@
-package testsex
+package testsso
 
 import (
 	"slices"
@@ -16,13 +16,33 @@ import (
 // command zone.
 
 const (
-	cloudshiftOracle    = "6879f5ce-7a1b-4606-bad1-885779b0d456"
-	staminaOracle       = "65756e6d-9825-4ed6-91c4-79f1e3bd4ae5"
-	hallowedOracle      = "dcaaddee-00b1-495c-9161-40c91c900aac"
-	otrimiSplitOracle   = "c5054364-2a19-4b70-869b-94d48b7b12c0"
-	stoneName           = "The Mightstone and Weakstone"
-	splitHost, splitTop = "Host", "Otrimi, the Ever-Playful"
+	cloudshiftOracle        = "6879f5ce-7a1b-4606-bad1-885779b0d456"
+	staminaOracle           = "65756e6d-9825-4ed6-91c4-79f1e3bd4ae5"
+	hallowedOracle          = "dcaaddee-00b1-495c-9161-40c91c900aac"
+	otrimiSplitOracle       = "c5054364-2a19-4b70-869b-94d48b7b12c0"
+	flickerwispReturnOracle = "b23a3d30-6b8e-4aad-890f-db0c3af43ace"
+	journeyReturnOracle     = "4a080242-412d-4968-ad57-2667dab977f5"
+	returnMurderOracle      = "938b4e2c-88d9-4637-bc00-e228920c9a78"
+	stoneName               = "The Mightstone and Weakstone"
+	splitHost, splitTop     = "Host", "Otrimi, the Ever-Playful"
 )
+
+func returnTestCreature(g *game.Game, me *game.Player, commander bool) uuid.UUID {
+	return effectstest.PushBattlefieldCardWithTimestamp(g, game.Card{
+		InstanceID: uuid.New(), Name: "Test Hero", TypeLine: "Legendary Creature — Elf", ManaCost: "{2}{G}",
+		Power: 3, Toughness: 3, Owner: me.ID, Controller: me.ID, IsCommander: commander,
+	})
+}
+
+func castAt(t *testing.T, g *game.Game, name, typeLine, oracle string, target uuid.UUID) {
+	t.Helper()
+	var targets []game.TargetRef
+	if target != uuid.Nil {
+		targets = []game.TargetRef{{Kind: game.TargetCard, ID: target}}
+	}
+	effectstest.CastCatalogSpell(t, g, name, typeLine, oracle, targets)
+	effectstest.PassPriorityAroundTable(t, g)
+}
 
 // mutateOnto resolves a mutating creature spell over `host`.
 func mutateOnto(t *testing.T, g *game.Game, me *game.Player, name string, commander bool, host uuid.UUID) uuid.UUID {
@@ -131,6 +151,41 @@ func TestFlickerwispReturnsEveryCardOfAMutatedPermanent(t *testing.T) {
 		effectstest.AdvanceTo(t, g, game.StepEnd)
 		effectstest.PassPriorityAroundTable(t, g)
 		wantBack(t, g, c.what, c.want)
+	}
+}
+
+// CR 903.3c: a permanent with a commander merged into it is a commander, so
+// Tevesh Szat's +1 draws the third card for sacrificing it, wherever the
+// commander is put.
+func TestTeveshSzatDrawsThreeForAMergedCommander(t *testing.T) {
+	for _, c := range []struct {
+		commander, home bool
+		want            int
+	}{{false, false, 2}, {true, false, 3}, {true, true, 3}} {
+		g := effectstest.NewCatalogGame(t)
+		me := g.Seats[0]
+		effectstest.AdvanceToMain(t, g)
+		tevesh := effectstest.PushBattlefieldCardWithTimestamp(g, game.Card{
+			InstanceID: uuid.New(), Name: "Tevesh Szat, Doom of Fools", TypeLine: "Legendary Planeswalker — Szat",
+			OracleID: "79a1783f-ea7e-4cdf-95f5-53b383d38c66", Owner: me.ID, Controller: me.ID,
+			Counters: map[string]int{game.CounterLoyalty: 4},
+		})
+		host := effectstest.PushVanillaCreature(g, me.ID, splitHost, 2, 2)
+		mutateOnto(t, g, me, splitTop, c.commander, host)
+		effectstest.AuraSeedLibrary(me, 6)
+		hand := me.Hand.Size()
+		if err := g.ActivateCatalogAbility(me.ID, tevesh, 1, game.ActivateAbilityParams{Strict: true}); err != nil {
+			t.Fatal(err)
+		}
+		effectstest.PassPriorityAroundTable(t, g)
+		effectstest.AnswerOwnPermanents(t, g, me.ID, host)
+		if c.commander {
+			effectstest.AnswerCommanderReturn(t, g, me.ID, c.home)
+		}
+		effectstest.PassPriorityAroundTable(t, g)
+		if got := me.Hand.Size() - hand; got != c.want {
+			t.Errorf("commander %v, sent home %v: drew %d, want %d", c.commander, c.home, got, c.want)
+		}
 	}
 }
 

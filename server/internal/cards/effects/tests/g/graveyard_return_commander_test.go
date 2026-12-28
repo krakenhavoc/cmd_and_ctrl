@@ -1,4 +1,4 @@
-package testsex
+package testsg
 
 import (
 	"testing"
@@ -15,7 +15,6 @@ import (
 
 const (
 	regrowthOracle         = "e6e4a8bd-5c40-4654-8de1-0da9afed90fd"
-	praetorsCounselOracle  = "83d8eda7-b8d2-479a-b1ec-de56833a3182"
 	learnFromThePastOracle = "f325fd7a-dcae-4892-adf5-de9893a23ac5"
 	vengefulRebirthOracle  = "522297b1-493a-4c62-a82a-3017c44183e8"
 )
@@ -49,7 +48,9 @@ func TestRegrowthOnACommanderOffersTheCommandZone(t *testing.T) {
 		g := effectstest.NewCatalogGame(t)
 		me := g.Seats[0]
 		cmdr := graveyardCard(me, "Boss", true)
-		castAt(t, g, "Regrowth", "Sorcery", regrowthOracle, cmdr)
+		effectstest.CastCatalogSpell(t, g, "Regrowth", "Sorcery", regrowthOracle,
+			[]game.TargetRef{{Kind: game.TargetCard, ID: cmdr}})
+		effectstest.PassPriorityAroundTable(t, g)
 		effectstest.AnswerOptional(t, g, me, home)
 		wantCommanderAt(t, g, cmdr, home, game.ZoneHand)
 	}

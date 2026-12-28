@@ -155,3 +155,20 @@ func (g *Game) StillThereOrSiblingForEffect(ref ObjectRef, zone ZoneKind) (uuid.
 	}
 	return uuid.Nil, false
 }
+
+// WasCommanderForEffect is "if the sacrificed permanent was a commander" for a
+// permanent that has just left the battlefield: true when `cardID` is a
+// commander, or when a card that was merged or melded into that permanent is
+// (CR 903.3b, 903.3c), wherever that card is by now.
+//
+// Caller must hold g.mu.
+func (g *Game) WasCommanderForEffect(cardID uuid.UUID) bool {
+	c, ok := g.LookupCardForEffect(cardID)
+	if !ok {
+		return false
+	}
+	return c.CommanderForEffect() || slices.ContainsFunc(c.SplitSiblings, func(r ObjectRef) bool {
+		o, ok := g.LookupCardForEffect(r.ID)
+		return ok && o.CommanderForEffect()
+	})
+}

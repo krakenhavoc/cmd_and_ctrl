@@ -185,10 +185,12 @@ func delveAdjusted(cost ParsedCost, n, xValue int) ParsedCost {
 // leave of `cost`, delveAdjusted's first: more than one only when which
 // {2/B} the cards pay half of is a choice (#9404).
 func delveRemainders(cost ParsedCost, n, xValue, limit int) []ParsedCost {
-	n = min(n, delveBudget(cost, xValue))
 	if n <= 0 {
 		return []ParsedCost{cost}
 	}
+	// Cards named beyond the budget still settle the X: the largest-X scan
+	// reads a cost with no {X} left as one to price again at each X (#8888).
+	n = min(n, delveBudget(cost, xValue))
 	var out []ParsedCost
 	twobridSplits(cost.settledForPayment(xValue), func(split ParsedCost) (bool, bool) {
 		if split.Generic < n {
