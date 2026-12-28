@@ -159,3 +159,25 @@ func EnumerateReportDefaultLocked(g *game.Game, seat uuid.UUID) Report {
 	}
 	return enumerateDefaultLocked(g, seat, true)
 }
+
+// EnumerateReportViewLocked is EnumerateReportDefaultLocked for the
+// view, which keeps at most foldOver moves of one kind from one source
+// (#9310): a trigger_order prompt offering more orders than foldOver is
+// offered only its first, and Report.Folded names the players it did
+// that for. A kept default report answers it, since the view caps that
+// as it caps its own. A folded report is never kept: the bot's and the
+// other readers' default enumeration still offers every order. Caller
+// holds g's read lock.
+func EnumerateReportViewLocked(g *game.Game, seat uuid.UUID, foldOver int) Report {
+	if g == nil || seat == uuid.Nil {
+		return Report{}
+	}
+	if rep, ok := sharedLookup(g, seat, true); ok {
+		return rep
+	}
+	rep := enumerateReportLocked(g, seat, Options{foldTriggerOrdersOver: foldOver}.withDefaults())
+	if len(rep.Folded) == 0 {
+		sharedKeep(g, seat, rep, true)
+	}
+	return rep
+}
