@@ -56,4 +56,14 @@ exile Gonti there only because a pick of its own Clue let the card go. It now ca
 Pendant of Prosperity with 3 of its 11 mana and holds the Absence. The label's note
 calls holding fine but its list doesn't have that cast, so it is a known miss.
 
-**The head-to-head is pending.** It will be run for #9467, #9465 and #9466 together.
+**Head to head**, the six switches of #9463, #9465, #9466, #9467, #9468 and #9470 on
+against all six off, partial card dump, seeds 9463000–9463023, 0 stalls:
+
+| table | games | switches on | 95% CI |
+|---|---:|---:|---|
+| `blc-peace-offering`, `m3c-tricky-terrain`, `m3c-eldrazi-incursion`, `otc-quick-draw` | 48 | 25 (52.1%) | 38.3%–65.5% |
+| `mkc-deadly-disguise`, `mkc-blame-game`, `lcc-blood-rites`, `lcc-veloci-ramp-tor` | 48 | 24 (50.0%) | 36.4%–63.6% |
+| both | 96 | 49 (51.0%) | 41.2%–60.8% |
+
+No difference detected. In 45 of the 48 deals the same chair won both seatings, so the
+switches rarely decided a game, and how often each one fired was not counted.

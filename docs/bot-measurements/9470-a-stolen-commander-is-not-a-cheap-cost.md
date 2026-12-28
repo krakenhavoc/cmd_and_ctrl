@@ -47,8 +47,17 @@ creature that is no commander and makes nothing.
 The three were not run one by one. **The suite shows no difference**: it has no
 position that turns on this.
 
-The head-to-head is pending: it will be run once for #9463, #9468 and #9470
-together.
+**Head to head**, the six switches of #9463, #9465, #9466, #9467, #9468 and #9470 on
+against all six off, partial card dump, seeds 9463000–9463023, 0 stalls:
+
+| table | games | switches on | 95% CI |
+|---|---:|---:|---|
+| `blc-peace-offering`, `m3c-tricky-terrain`, `m3c-eldrazi-incursion`, `otc-quick-draw` | 48 | 25 (52.1%) | 38.3%–65.5% |
+| `mkc-deadly-disguise`, `mkc-blame-game`, `lcc-blood-rites`, `lcc-veloci-ramp-tor` | 48 | 24 (50.0%) | 36.4%–63.6% |
+| both | 96 | 49 (51.0%) | 41.2%–60.8% |
+
+No difference detected. In 45 of the 48 deals the same chair won both seatings, so the
+switches rarely decided a game, and how often each one fired was not counted.
 
 ## Not covered
 

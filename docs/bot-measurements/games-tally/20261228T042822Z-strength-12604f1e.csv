@@ -1,0 +1,2 @@
+date,tool,rev,table,seats,games,estimate,note
+2026-12-28T04:28:22Z,strength,local/mis@3c139993814e,"blc-peace-offering,m3c-tricky-terrain,m3c-eldrazi-incursion,otc-quick-draw",4,48,0,heuristic vs heuristic-without:FuelReadsLastingBody+ChargeFreedExiles+SacrificeCostKeepsEngines+OwnPickKeepsHold+TargetsPriceLifespan+RestrictRowStopsCombat

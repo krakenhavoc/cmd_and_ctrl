@@ -50,4 +50,14 @@ new one: the recorded windows' old picks are defensible, so they can't be labell
 
 With all three switches (#9467, #9465, #9466) on 2778, off 2776.
 
-**The head-to-head is pending.** It will be run for the three together.
+**Head to head**, the six switches of #9463, #9465, #9466, #9467, #9468 and #9470 on
+against all six off, partial card dump, seeds 9463000–9463023, 0 stalls:
+
+| table | games | switches on | 95% CI |
+|---|---:|---:|---|
+| `blc-peace-offering`, `m3c-tricky-terrain`, `m3c-eldrazi-incursion`, `otc-quick-draw` | 48 | 25 (52.1%) | 38.3%–65.5% |
+| `mkc-deadly-disguise`, `mkc-blame-game`, `lcc-blood-rites`, `lcc-veloci-ramp-tor` | 48 | 24 (50.0%) | 36.4%–63.6% |
+| both | 96 | 49 (51.0%) | 41.2%–60.8% |
+
+No difference detected. In 45 of the 48 deals the same chair won both seatings, so the
+switches rarely decided a game, and how often each one fired was not counted.
