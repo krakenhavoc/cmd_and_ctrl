@@ -148,7 +148,7 @@ func keywordTieSteps(steps []FootprintStep) bool {
 			// "You may pay {E}{E}. When you do, ..." (Aetherstorm Roc,
 			// #9903): the payment touches no creature, so it ties as
 			// what it pays for does.
-			if !keywordTieSteps(s.Paid) {
+			if len(s.Paid) == 0 || !keywordTieSteps(s.Paid) {
 				return false
 			}
 		default:
@@ -175,7 +175,9 @@ func keywordBlindSteps(steps []FootprintStep) bool {
 			// Tapping reads no keyword; its targets are held to
 			// targetsKeywordBlind (Aetherstorm Roc, #9903).
 		case FootprintPayEnergy:
-			if !keywordBlindSteps(s.Paid) && len(s.Paid) > 0 {
+			// What the payment buys must be listed too; a payment that
+			// declares nothing bought is not described.
+			if len(s.Paid) == 0 || !keywordBlindSteps(s.Paid) {
 				return false
 			}
 		case FootprintGainLife:

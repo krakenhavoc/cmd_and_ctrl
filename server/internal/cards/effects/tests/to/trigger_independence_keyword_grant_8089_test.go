@@ -317,9 +317,12 @@ func TestAKeywordGrantStillAsksWhereTheOrderCouldShow(t *testing.T) {
 
 // Only the listed keywords are described. Each of these is read between
 // two resolutions: by damage, destruction, targeting or state-based
-// actions, or because it is a triggered ability.
+// actions, or because it is a triggered ability. Indestructible is
+// described since #9903, but only beside items that destroy nothing and
+// deal no damage (Salvation Colossus beside Hellrider still asks:
+// trigger_independence_salvation_colossus_9903_test.go).
 func TestAGrantOfAnotherKeywordStillAsks(t *testing.T) {
-	for _, kw := range []string{"hexproof", "shroud", "indestructible", "lifelink", "deathtouch", "infect", "wither", "protection from red",
+	for _, kw := range []string{"hexproof", "shroud", "lifelink", "deathtouch", "infect", "wither", "protection from red",
 		"undying", "persist", "prowess", "changeling", "defender", "islandwalk", "Flying"} {
 		t.Run(kw, func(t *testing.T) {
 			g := effectstest.NewCatalogGame(t)
