@@ -10307,3 +10307,27 @@ four-seat table unchanged) and `effects/tests/to/trigger_order_star_trig127_test
 asks with an enemy and an ally at 1 life and an enemy out; doesn't with nobody out, or with nobody at 1 life).
 
 **Back-out.** Removing the two `starDepartureOrderLocked` calls brings the old answer back.
+
+## Amendment 2026-12-28 (hundred and twenty-fifth) — at a Star table, the suggested order resolves the winning hit first (#9686) · Accepted · S75
+
+The hundred and twenty-fourth amendment makes a Star batch ask when its order picks the winner. Nothing recommended the
+winning order: `trigger_order_suggested`, a "never" seat's automatic answer (#6721) and the bot's `triggerOrderValue`
+read only the controller's own life, so the pings kept the order the attacks were declared in.
+
+The game now puts on each option of a Star table's trigger-order prompt `takes_out`: the players that item can by
+itself take out while the batch resolves (`TriggerOrderTakesOutLocked`, from the same footprint, `batchEliminableLocked`
+and `accessCanEliminateLocked` the check reads). It is public, like the stack items, and absent at every other table.
+`protocol.StarDepartureTraits` reads it with each seat's `star_enemies` and who has left: a departure that gives the
+chooser both enemies out is `StarWins`, one that gives another player still in the game both enemies out is
+`StarHandsWin`. Two pairwise rules weighed above every other one resolve the first before the rest and the second after
+them: "the hit that wins you the Star game first" and "a hit that hands another player the Star game last". The bot
+reads the same traits behind `Config.StarTriggerOrder` (on in DefaultConfig, off in BaselineConfig).
+
+Display and policy only: the answer is validated as any other order, manual ordering stays available, and the rules
+do not change what any trigger does (CR 603.3b). Nothing rides the snapshot; `takes_out` is built with the view.
+
+### Tests
+
+`effects/tests/to/trigger_order_star_suggest_9686_test.go` (Hellrider at a Star table declared both ways: the suggestion
+resolves the last enemy's ping first, and answering with it wins the game), `aiseat/heuristic/trigger_order_star_test.go`
+(the bot's order, the switch off, and the traits read from the seats' pairs).

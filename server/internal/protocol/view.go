@@ -3167,6 +3167,15 @@ type ReplacementOptionView struct {
 	// kind (#9103).
 	DoubledBy     string `json:"doubled_by,omitempty"`
 	DoubledByName string `json:"doubled_by_name,omitempty"`
+	// TakesOut is, at a Star table, on a "trigger_order" prompt's option,
+	// the players this trigger can by itself take out of the game while
+	// the batch resolves: it makes them lose life or draw, and the batch
+	// can leave them at 0 life or drawing from an empty library (#9686).
+	// The suggestion reads it with each seat's star_enemies, since the
+	// first departure that completes a pair ends the game (ADR 0252 §3).
+	// Public, like the stack items it is read from. Absent at every other
+	// table and on every other kind.
+	TakesOut []string `json:"takes_out,omitempty"`
 
 	// hidden marks a row that names a card in a hidden zone (#7555);
 	// filterPendingChoices takes its words and card from everyone but the
@@ -13806,10 +13815,16 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 		if c.Kind == game.PendingChoiceTriggerOrder && len(c.TriggerOrderIDs) > 0 {
 			v.TriggerOptions = make([]ReplacementOptionView, 0, len(c.TriggerOrderIDs))
 			rows := g.TriggerOrderRowsLocked(c)
+			takesOut := g.TriggerOrderTakesOutLocked(c)
 			for i, id := range c.TriggerOrderIDs {
 				opt := ReplacementOptionView{ID: id.String()}
 				if i < len(rows) {
 					opt.Row = rows[i]
+				}
+				if i < len(takesOut) {
+					for _, p := range takesOut[i] {
+						opt.TakesOut = append(opt.TakesOut, p.String())
+					}
 				}
 				for _, t := range g.PendingTriggers {
 					if t != nil && t.ID == id {

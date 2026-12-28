@@ -3009,6 +3009,10 @@ export interface ReplacementOptionView {
   // additional trigger (CR 603.2d), as on StackItemView.
   doubled_by?: string;
   doubled_by_name?: string;
+  // #9686: at a Star table, on a trigger_order prompt, the players this
+  // trigger can take out of the game while the batch resolves. The
+  // server's suggested order already reads it.
+  takes_out?: string[];
 }
 
 // DamageAssignmentView mirrors protocol.DamageAssignmentView — the

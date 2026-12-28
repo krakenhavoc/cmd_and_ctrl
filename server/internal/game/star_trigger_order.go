@@ -121,3 +121,58 @@ func sameLifeLoweredCopies(x, y *StackItem, a, b *triggerAccess) bool {
 	}
 	return true
 }
+
+// TriggerOrderTakesOutLocked is, at a Star table, for each item of the
+// trigger-order prompt c (in TriggerOrderIDs order), the players that
+// item can by itself take out of the game while the batch resolves: it
+// makes them lose life or draw, and the batch's losses or draws together
+// can leave them at 0 life or drawing from an empty library (CR 704.5a,
+// 704.5b). The view reads it with the table's Star enemies to suggest the
+// order that wins (#9686): the departure that completes the chooser's own
+// pair first, one that completes another player's pair last. nil at any
+// other table, or when an item's footprint is not described.
+//
+// Caller must hold g.mu (the protocol projection runs under it).
+func (g *Game) TriggerOrderTakesOutLocked(c *PendingChoice) [][]uuid.UUID {
+	if c == nil || c.Kind != PendingChoiceTriggerOrder || !g.starInPlayLocked() || len(c.TriggerOrderIDs) < 2 {
+		return nil
+	}
+	items, ok := g.pendingTriggersByIDLocked(c.TriggerOrderIDs)
+	if !ok {
+		return nil
+	}
+	accs := make([]triggerAccess, len(items))
+	loss := map[uuid.UUID]int{}
+	draws := map[uuid.UUID]int{}
+	for i, t := range items {
+		a, ok := g.triggerAccessLocked(t)
+		if !ok {
+			return nil
+		}
+		accs[i] = a
+		for p, n := range a.lifeLoss {
+			loss[p] += n
+		}
+		for p, n := range a.draws {
+			draws[p] += n
+		}
+	}
+	eliminable := sortedIDs(g.batchEliminableLocked(loss, draws))
+	if len(eliminable) == 0 {
+		return nil
+	}
+	out := make([][]uuid.UUID, len(items))
+	found := false
+	for i := range accs {
+		for _, p := range eliminable {
+			if g.accessCanEliminateLocked(&accs[i], p) {
+				out[i] = append(out[i], p)
+				found = true
+			}
+		}
+	}
+	if !found {
+		return nil
+	}
+	return out
+}

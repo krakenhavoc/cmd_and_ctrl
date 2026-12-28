@@ -64,6 +64,11 @@ func (p *Policy) triggerOrderValue(st *state, order []string) (float64, string, 
 	known := false
 	for i, id := range order {
 		t, ok := st.pendingTriggerTraits(id)
+		if ok && p.cfg.StarTriggerOrder && st.seat != nil {
+			// #9686: at a Star table, the hit that wins the game first
+			// and the one that hands it to another seat last.
+			protocol.StarDepartureTraits(st.view, st.seat.ID, protocol.TriggerOptionTakesOut(st.view, id), &t)
+		}
 		traits[i] = t
 		known = known || ok
 	}
