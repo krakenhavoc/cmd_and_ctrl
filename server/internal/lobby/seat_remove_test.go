@@ -105,8 +105,6 @@ func TestRemoveSeatAuthMatrix(t *testing.T) {
 	s.wantStatus(t, s.del(t, meta.ID, bob.PlayerID, ""), http.StatusUnauthorized)
 	// Another player (not the host): 403, and Bob is still seated.
 	s.wantStatus(t, s.del(t, meta.ID, bob.PlayerID, carol.Token), http.StatusForbidden)
-	// A player removing themselves is not the host either: 403.
-	s.wantStatus(t, s.del(t, meta.ID, bob.PlayerID, bob.Token), http.StatusForbidden)
 	// A signed-in stranger (not creator, no seat): 403.
 	s.wantStatus(t, s.del(t, meta.ID, bob.PlayerID, identifiedToken(t, s.a, uuid.New())), http.StatusForbidden)
 	// A spectator: 403.

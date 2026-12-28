@@ -2161,7 +2161,9 @@ this route.
 ### `POST /games/{id}/start`
 
 Transition the game from `lobby` → `active`. Only admins and players
-seated in the game may call this. The game opens with the **opening roll**
+seated in the game may call this. The client offers it to the host and the
+creator, and to every seat once every deck has been in for a minute (#9527). The
+game opens with the **opening roll**
 ([ADR 0121](decisions/0121-animated-dice.md) §1, since S61): `GameView.opening_roll`
 is present, nothing is shuffled or dealt, and each seat rolls its own d20
 (`roll_opening`; a bot rolls on its own clock, and the host may `host_roll_remaining`).
@@ -3086,18 +3088,16 @@ bot's id sent here is refused rather than handled under this gate.
 | Status | Reason |
 |---|---|
 | 401 | no session, or an expired / revoked one |
-| 403 | caller is not the host, the creator or an admin; or `player_id` is not a seat here |
+| 403 | caller is not the host, the creator or an admin, and the seat is not their own; or `player_id` is not a seat here |
 | 404 | game not found |
 | 409 | the game has started and the caller is not an admin; or the game has ended |
 | 422 | the seat is the host's and someone else asked (transfer the host first, `POST /games/{id}/host`), or a bot's (use the bot route) |
 
-**Leaving your own seat** (#3494). On an unstarted table a caller who may
-use this route may also remove their **own** seat, the host's included:
-a host who sat down by default and meant only to run the table. It never
-blocks. The seat goes as above, and the answer adds `session`: for a
+**Leaving your own seat** (#3494, #9528). On an unstarted table any seat may
+remove **itself**, the host's included. It never blocks. The seat goes as above, and the answer adds `session`: for a
 signed-in person, an identity-only session (the shape a Discord sign-in
 gives, expiring with the seat session it replaces), with the cookie set
-to it, since the seat session stops validating. A guest gets no `session`.
+to it, since the seat session stops validating. A guest gets no `session`, and the cookie is cleared.
 
 Hosting afterwards: when the leaving host is the table's **creator**, the
 table is held for them. No seat hosts, their Discord identity becomes the
@@ -6139,7 +6139,8 @@ with the same answer, `This table can't take your reservation` (**403**).
 **Doors-open** (§1). The table is created as the host's (its creator, and
 its named host until they sit down), with the plan's name and create
 options: Planechase, Vanguard, Rank cards, Casual, the last setup's settings (not its bots: the
-seats are held), the voice room, #lfg and results. Nobody is seated, the host
+seats are held; the setup is read now, and one of a format other than Commander is
+skipped, since a scheduled table is a Commander table), the voice room, #lfg and results. Nobody is seated, the host
 included. Opening skips the open-table cap and the create rate limit but
 not the load cap: a full server is tried every minute until the grace
 ends, and then the plan is `missed`. After a restart, a plan more than an

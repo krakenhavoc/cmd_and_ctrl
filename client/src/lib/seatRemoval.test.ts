@@ -70,8 +70,8 @@ describe("canRemoveSeat", () => {
     expect(canRemoveSeat(game(), carol, { isAdmin: true, mySeat: carol })).toBe(true);
   });
 
-  it("is not on your own seat for a plain seat, or once the game starts", () => {
-    expect(canRemoveSeat(game(), carol, { isAdmin: false, mySeat: carol })).toBe(false);
+  it("is on a plain seat of your own too (#9528), until the game starts", () => {
+    expect(canRemoveSeat(game(), carol, { isAdmin: false, mySeat: carol })).toBe(true);
     const started = game({ state: "active", is_creator: true });
     expect(canRemoveSeat(started, host, { isAdmin: true, mySeat: host })).toBe(false);
   });

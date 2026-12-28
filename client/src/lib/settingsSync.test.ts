@@ -639,3 +639,22 @@ describe("the hints a person has seen merge by union", () => {
     });
   });
 });
+
+describe("a change made in another tab", () => {
+  it("is left for that tab to upload, and goes up with this tab's next change", async () => {
+    const m = await load({ session: SIGNED_IN });
+    await settle();
+    await vi.advanceTimersByTimeAsync(10_000);
+    m.put.mockClear();
+    const blob = JSON.parse(localStorage.getItem(SETTINGS_KEY)!);
+    blob.display.theme = "light";
+    const newValue = JSON.stringify(blob);
+    window.dispatchEvent(new StorageEvent("storage", { key: SETTINGS_KEY, newValue }));
+    expect(get(m.settings).display.theme).toBe("light");
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(m.put).not.toHaveBeenCalled();
+    m.updateSettings("gameplay", "bluffInstant", !blob.gameplay.bluffInstant);
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(lastPut(m.put).body.display.theme).toBe("light");
+  });
+});

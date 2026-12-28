@@ -890,12 +890,12 @@ export function applySyncedCopy(base: Settings, copy: unknown, version: number):
 // migrate normalises a stored settings blob into the current schema.
 // Accepts anything that parses as JSON and does a shallow field-by-
 // field merge against defaults, dropping unknown fields and filling
-// in missing ones. Also absorbs legacy per-feature localStorage
+// in missing ones. loadSettings then absorbs legacy per-feature localStorage
 // keys (currently just cmdctrl.muted) so pre-S11.5 preferences
 // don't get silently discarded on first load after upgrade.
 function migrate(raw: unknown): Settings {
   const d = defaultSettings();
-  if (!raw || typeof raw !== "object") return absorbLegacy(d);
+  if (!raw || typeof raw !== "object") return d;
 
   const s = raw as Partial<Settings>;
   const merged: Settings = {
@@ -1350,6 +1350,7 @@ function migrate(raw: unknown): Settings {
   // `effectsVolume` itself stays, as the effects bus. A blob at v29 or
   // later keeps what it stored. Anything that is not 0..100 is the default.
   const storedAudio = (s.audio ?? {}) as Record<string, unknown>;
+  merged.audio.masterVolume = volumeOr(merged.audio.masterVolume, d.audio.masterVolume);
   const legacyVolume = volumeOr(storedAudio.effectsVolume, d.audio.effectsVolume);
   const volumes = merged.audio as unknown as Record<string, number>;
   for (const key of CATEGORY_VOLUME_KEYS) {
@@ -1435,7 +1436,7 @@ function migrate(raw: unknown): Settings {
   if (typeof merged.display.keywordFlourishes !== "boolean") {
     merged.display.keywordFlourishes = true;
   }
-  return absorbLegacy(merged);
+  return merged;
 }
 
 // The audio volumes that are one per sound category (ADR 0209 §2).
@@ -1596,7 +1597,7 @@ function loadSettings(): Settings {
   }
   if (!raw) return absorbLegacy(defaultSettings());
   try {
-    return migrate(JSON.parse(raw));
+    return absorbLegacy(migrate(JSON.parse(raw)));
   } catch {
     // Corrupted blob — fall back to defaults. We don't want to
     // strand a user in an un-openable settings panel because of a
@@ -1617,8 +1618,16 @@ function saveSettings(s: Settings): void {
 
 export const settings: Writable<Settings> = guardedWritable(loadSettings(), "settings");
 
-// True while this tab takes up another tab's audio settings, below.
+// True while this tab takes up another tab's settings, below.
 let following = false;
+
+/**
+ * followingStored is true while a change to `settings` is one that another
+ * tab made and stored. That tab also uploads it (settingsSync.ts).
+ */
+export function followingStored(): boolean {
+  return following;
+}
 
 // Persist on every mutation. Subscribe rather than wrapping every
 // setter because .update() / .set() fire here too.
@@ -1626,12 +1635,18 @@ settings.subscribe((s) => {
   if (!following) saveSettings(s);
 });
 
-// Another tab of this browser changed the mute or a volume: take it up, so
-// a mute silences every open tab, and this tab's next save does not put the
-// old values back. Nothing is written here: the rest of this tab's copy may
-// be older than what is stored. Only the audio group follows. The practice
-// table forces some of the other groups for its own tab (practiceTable.ts).
-function followStoredAudio(raw: string | null): void {
+type FollowFilter = (mine: Settings, stored: Settings) => Settings;
+let followFilter: FollowFilter = (_mine, stored) => stored;
+
+/** The practice table keeps its forced values to its own tab (practiceTable.ts). */
+export function setFollowFilter(filter: FollowFilter): void {
+  followFilter = filter;
+}
+
+// Another tab of this browser changed a setting: take it up, so every open
+// tab shows what is stored, and this tab's next save, which writes its whole
+// copy, does not put old values back. Nothing is written here.
+function followStored(raw: string | null): void {
   if (!raw) return;
   let stored: Partial<Settings> | null;
   try {
@@ -1640,25 +1655,20 @@ function followStoredAudio(raw: string | null): void {
     return;
   }
   // A tab running another version of the site stores another shape.
-  if (stored?.__version !== SETTINGS_VERSION || !stored.audio) return;
+  if (stored?.__version !== SETTINGS_VERSION) return;
   const cur = get(settings);
-  const from = stored.audio;
-  const audio = { ...cur.audio };
-  if (typeof from.muted === "boolean") audio.muted = from.muted;
-  for (const key of ["masterVolume", ...CATEGORY_VOLUME_KEYS, "musicVolume"] as const) {
-    audio[key] = volumeOr(from[key], audio[key]);
-  }
-  if (JSON.stringify(audio) === JSON.stringify(cur.audio)) return;
+  const next = followFilter(cur, migrate(stored));
+  if (JSON.stringify(next) === JSON.stringify(cur)) return;
   following = true;
   try {
-    settings.set({ ...cur, audio });
+    settings.set(next);
   } finally {
     following = false;
   }
 }
 if (typeof window !== "undefined") {
   window.addEventListener?.("storage", (e) => {
-    if (e.key === STORAGE_KEY) followStoredAudio(e.newValue);
+    if (e.key === STORAGE_KEY) followStored(e.newValue);
   });
 }
 
