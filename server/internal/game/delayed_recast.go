@@ -196,6 +196,7 @@ func (g *Game) putExiledCardOnStackLocked(cardID uuid.UUID, rec *EpicSpell, cont
 	if spell == nil {
 		return nil
 	}
+	respellClauses(spell, &rec.Item, CatalogKey(restoreCard(&rec.Card))) // #9635
 	face := rec.Card.ActiveFace
 	if _, err := MoveCard(g.Exile, g.Stack, cardID); err != nil {
 		return err

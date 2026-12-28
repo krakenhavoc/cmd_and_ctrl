@@ -4954,6 +4954,8 @@ func (s *GameSnapshot) restoreGame() *Game {
 	g.lastKnownStack = restoreLastKnownStack(s.LastKnownStack)
 	g.lastKnownAbilities = restoreLastKnownAbilities(s.LastKnownAbilities)
 	g.resolving = restoreResolving(s.Resolving)
+	// #9635: a spell's clauses are those of the face it was cast as.
+	g.respellRestoredItemsLocked(s)
 
 	restoreRNG(g, s.RNG)
 	g.sourceOrdinals = cloneSourceOrdinals(s.SourceOrdinals)
