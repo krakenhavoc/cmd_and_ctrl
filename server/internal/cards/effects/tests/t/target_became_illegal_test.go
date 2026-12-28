@@ -121,3 +121,31 @@ func TestDragonsparkReactorLeavesACreatureThatGainedHexproof(t *testing.T) {
 		t.Errorf("the creature with hexproof was dealt damage: %+v", c)
 	}
 }
+
+// The creature to be damaged gains hexproof in response: no damage is dealt,
+// and the +1/+1 counter is still put on your creature.
+func TestCounterIsStillPutWhenTheCreatureToDamageIsIllegal(t *testing.T) {
+	for _, tc := range []struct {
+		name, typeLine, oracle string
+		modes                  []int
+	}{
+		{"Archdruid's Charm", "Instant", "3c1ef404-e2c6-486d-a5a2-d5779c71d498", []int{1}},
+		{"Colossal Collision", "Sorcery", "c2f7f39b-0569-4c32-bdbf-7fb0a0efd5cf", nil},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			g, me, opp := effectstest.FlipMain(t)
+			mine := effectstest.B12Creature(g, me.ID, "Mine", illegalTargetBear, 2, 2)
+			theirs := effectstest.B12Creature(g, opp.ID, "Theirs", illegalTargetBear, 2, 9)
+			effectstest.CastFromHandForTest(t, g, me, tc.name, tc.typeLine, "{0}", tc.oracle,
+				game.CastSpellParams{Modes: tc.modes, Targets: []game.TargetRef{cardTarget(mine, 0, 0), cardTarget(theirs, 0, 1)}})
+			effectstest.HexproofInReply(t, g, opp, theirs)
+			effectstest.PassPriorityAroundTable(t, g)
+			if c := effectstest.TwCard(g, mine); c == nil || c.Counters[game.CounterPlusOne] != 1 {
+				t.Errorf("your creature has no +1/+1 counter: %+v", c)
+			}
+			if c := effectstest.TwCard(g, theirs); c == nil || c.DamageMarked != 0 {
+				t.Errorf("the creature with hexproof was dealt damage: %+v", c)
+			}
+		})
+	}
+}

@@ -37,7 +37,9 @@ func init() {
 			}
 			theirs, ok := ctx.ClauseTarget(1)
 			if !ok || theirs.Kind != game.TargetCard {
-				return nil
+				// No longer a legal target: no damage, but the counter is
+				// still put.
+				return effects.AddCounter{Target: mine.ID, Kind: game.CounterPlusOne, N: 1}.Apply(ctx)
 			}
 			return effects.CounterThenBite(ctx, mine.ID, theirs.ID)
 		},
