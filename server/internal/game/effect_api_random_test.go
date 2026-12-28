@@ -321,7 +321,10 @@ func TestBlinkPreservesRandomSourceStream(t *testing.T) {
 	g := newActiveGame(t)
 	p := g.Seats[0]
 	g.SetRNGKeyForTest(testRNGKey())
-	ids, err := g.SpawnCards(uuid.Nil, p.ID, ZoneBattlefield, devTemplate(), 1)
+	// A permanent: an instant stays in exile (CR 304.4).
+	template := devTemplate()
+	template.TypeLine = "Artifact"
+	ids, err := g.SpawnCards(uuid.Nil, p.ID, ZoneBattlefield, template, 1)
 	if err != nil {
 		t.Fatal(err)
 	}
