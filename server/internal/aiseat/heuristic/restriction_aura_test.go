@@ -50,7 +50,11 @@ func TestASecondPacifismGoesElsewhere(t *testing.T) {
 	if got := chose(t, in, decide(t, heuristic.New(), in)); got != "Pacifism on Llanowar Elves" {
 		t.Errorf("chose %q; the Giant already can't attack or block", got)
 	}
-	off := withConfig(func(c *heuristic.Config) { c.RestrictionAuraSkipsRestricted = false })
+	// #9336's switch prices the Giant at what Pacifism takes, nothing, too.
+	off := withConfig(func(c *heuristic.Config) {
+		c.RestrictionAuraSkipsRestricted = false
+		c.RestrictionAuraPricesWhatItTakes = false
+	})
 	if got := chose(t, in, decide(t, off, in)); got != "Pacifism on Pacified Giant" {
 		t.Errorf("switch off: chose %q; the test shows nothing", got)
 	}
@@ -61,9 +65,11 @@ func TestPacifismIsHeldWithOnlyAPacifiedCreature(t *testing.T) {
 	if got := decide(t, heuristic.New(), in); got.Index != 0 {
 		t.Errorf("chose %d (%s); want the Pacifism kept", got.Index, got.Reason)
 	}
-	// A defender can't attack, but Pacifism still stops its blocks.
+	// A defender can't attack, but Pacifism still stops its blocks: of
+	// the bot's attacker, since #9336.
 	wall := creature(cardID(21), 1, "Wall of Omens", 0, 4, keywords("defender"))
-	if got := decide(t, heuristic.New(), pacifismWindow(t, wall)); got.Index != 1 {
+	wurm := []protocol.CardView{creature(cardID(40), 0, "Craw Wurm", 6, 4)}
+	if got := decide(t, heuristic.New(), restrictionWindow(t, pacifismCard(), wurm, wall)); got.Index != 1 {
 		t.Errorf("held the Pacifism from a wall it stops blocking: %s", got.Reason)
 	}
 	// A fresh creature still takes it.
