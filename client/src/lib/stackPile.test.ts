@@ -19,6 +19,7 @@ import {
   cascadeStep,
   columnBottom,
   fixtureTopFrom,
+  PILE_PENDING_ROWS_MAX,
   pendingHeight,
   pileBounds,
   pileColumn,
@@ -126,6 +127,14 @@ describe("the top card's width", () => {
     expect(b.cardWidth).toBeLessThan(a.cardWidth);
     expect(pendingHeight(0)).toBe(0);
     expect(pendingHeight(3)).toBeGreaterThan(pendingHeight(1));
+  });
+
+  it("stops making room once the waiting list scrolls, so the top card keeps its size", () => {
+    expect(pendingHeight(150)).toBe(pendingHeight(PILE_PENDING_ROWS_MAX));
+    const at = (pendingCount: number) =>
+      pileFit({ boardW: 1600, boardH: 900, room: 760, lower: 0, pendingCount }).cardWidth;
+    expect(at(150)).toBe(at(PILE_PENDING_ROWS_MAX));
+    expect(at(150)).toBeGreaterThan(PILE_SHRUNK_W);
   });
 });
 

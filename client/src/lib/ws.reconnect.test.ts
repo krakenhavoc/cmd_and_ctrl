@@ -334,6 +334,45 @@ describe("#3047 — dead server heartbeat", () => {
     expect(get(client.status)).toBe("connected");
   });
 
+  it("never drops a quiet socket it has not pinged, however the timer lands", () => {
+    const { socket } = connected();
+    const pong = () => socket.emit("message", { data: JSON.stringify({ kind: "activity" }) });
+
+    // A frame just after the connection opens: the first beat is a hair
+    // under the interval, so it sends nothing.
+    vi.advanceTimersByTime(2);
+    pong();
+    vi.advanceTimersByTime(4_998);
+    expect(pings(socket)).toHaveLength(0);
+    // The second runs a few milliseconds late, ten seconds after the frame.
+    vi.setSystemTime(Date.now() + 5);
+    vi.advanceTimersByTime(5_000);
+    expect(socket.closeCode).toBeNull();
+    expect(pings(socket)).toHaveLength(1);
+
+    // The server is gone: the unanswered ping still ends it a beat later.
+    vi.advanceTimersByTime(5_000);
+    expect(socket.closeCode).toBe(4002);
+  });
+
+  it("gives the pong another beat when a busy page held the heartbeat up", () => {
+    const { socket } = connected();
+    vi.advanceTimersByTime(5_000);
+    expect(pings(socket)).toHaveLength(1);
+
+    // The page was blocked for three seconds, and the pong is still in the queue.
+    vi.setSystemTime(Date.now() + 3_000);
+    vi.advanceTimersByTime(5_000);
+    expect(socket.closeCode).toBeNull();
+    socket.emit("message", { data: JSON.stringify({ kind: "activity" }) });
+    vi.advanceTimersByTime(5_000);
+    expect(socket.closeCode).toBeNull();
+
+    // With no pong at all it is dropped on the next beat that is on time.
+    vi.advanceTimersByTime(10_000);
+    expect(socket.closeCode).toBe(4002);
+  });
+
   it("keeps heartbeat ping and pong traffic out of the protocol log", () => {
     const { client, socket } = connected();
 

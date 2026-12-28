@@ -10,6 +10,14 @@
 const STILL_PX = 2;
 /** Frames in a row without a move before the overlay stops measuring. */
 const STILL_FRAMES = 15;
+/**
+ * The same wait on the clock, for a page too busy to draw 60 frames a
+ * second: fifteen slow frames of measuring a wide combat are over a
+ * second of work, and the next update starts the wait again. A refit still
+ * gets STILL_MIN_FRAMES to begin.
+ */
+const STILL_MS = 250;
+const STILL_MIN_FRAMES = 5;
 /** The most frames one follow measures, whatever keeps moving. */
 const MAX_FRAMES = 240;
 
@@ -28,14 +36,18 @@ export function followUntilStill(measure: () => readonly number[]): () => void {
   let at: readonly number[] | null = null;
   let still = 0;
   let frames = 0;
+  let since = 0;
   const step = () => {
     const now = measure();
     if (at !== null && same(now, at)) still++;
     else {
       at = now;
       still = 0;
+      since = performance.now();
     }
-    if (now.length === 0 || still >= STILL_FRAMES || ++frames >= MAX_FRAMES) return;
+    const settled =
+      still >= STILL_FRAMES || (still >= STILL_MIN_FRAMES && performance.now() - since >= STILL_MS);
+    if (now.length === 0 || settled || ++frames >= MAX_FRAMES) return;
     raf = requestAnimationFrame(step);
   };
   raf = requestAnimationFrame(step);
