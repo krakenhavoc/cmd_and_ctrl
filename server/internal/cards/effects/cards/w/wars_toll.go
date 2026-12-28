@@ -14,7 +14,7 @@ import (
 //	 If a creature an opponent controls attacks, all creatures that opponent
 //	 controls attack if able."
 //
-// The first line is Manabarbs' watch (EventManaAbilityActivated) narrowed to a
+// The first line is Manabarbs' watch (EventManaAbilityResolved) narrowed to a
 // land an opponent tapped, one sacrificed by the same cost included; it is not a mana ability, so it uses the stack
 // (CR 605.5a), and it taps every land that player controls as it resolves, the
 // land just tapped included. The second line is a static attack requirement on
@@ -28,7 +28,7 @@ func init() {
 		Name:         "War's Toll",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{{
-			Watches: []game.EventKind{game.EventManaAbilityActivated},
+			Watches: []game.EventKind{game.EventManaAbilityResolved},
 			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				// tap73 (#8696): CR 102.3, a teammate is no opponent.
 				return source != nil && effects.B20LandTappedForMana(ev, g) && g.IsOpponent(source.Controller, ev.Actor)

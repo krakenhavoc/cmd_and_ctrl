@@ -18,7 +18,7 @@ func init() {
 		Name:         "Scald",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{{
-			Watches:   []game.EventKind{game.EventManaAbilityActivated},
+			Watches:   []game.EventKind{game.EventManaAbilityResolved},
 			AppliesTo: effects.S82OldB723TappedAnIsland,
 			Key:       "Scald — deal 1 damage to that player",
 			// tap55 (#8386): the auto-tapper ranks this tap as pain.

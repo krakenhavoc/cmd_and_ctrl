@@ -12,10 +12,9 @@ import (
 //	 damage to that player."
 //
 // Manabarbs' trigger narrowed to a land without the basic supertype (CR
-// 205.4c, read from the land as it now stands): it watches
-// EventManaAbilityActivated, which a manual activation and the auto-tapper both
-// emit, and fires for a land that is now tapped, so a mana ability with no {T}
-// in its cost is not "tapping for mana". Every player, the controller included;
+// 205.4c, read from the land as it was when tapped): it watches
+// EventManaAbilityResolved, which a manual activation and the auto-tapper both
+// emit, so a mana ability with no {T} in its cost, or one that made no mana, is not "tapping for mana". Every player, the controller included;
 // the damage is dealt by the enchantment to the player who tapped, read off the
 // carried trigger context.
 //
@@ -26,7 +25,7 @@ func init() {
 		Name:         "Burning Earth",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{{
-			Watches: []game.EventKind{game.EventManaAbilityActivated},
+			Watches: []game.EventKind{game.EventManaAbilityResolved},
 			AppliesTo: func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.S82OldB400NonbasicLandTappedForMana(ev, g)
 			},

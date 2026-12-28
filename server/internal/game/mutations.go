@@ -4069,7 +4069,7 @@ func (g *Game) materializePlanInLocked(p *Player, plan tapPlan, cost ParsedCost,
 		g.tagLifeLossManaLocked(p, lifeLostBefore, poolMark, "")
 		// #5644: the ability has resolved, rider and all; the triggered
 		// mana abilities below resolve after it and announce their own.
-		g.emitManaAbilityResolvedLocked(p.ID, cardID, ab.Label, len(addedColors))
+		g.emitManaAbilityResolvedLocked(p.ID, cardID, ab.Label, len(addedColors), tapped)
 		if tapped && len(addedColors) > 0 {
 			g.fireManaTriggersLocked(ManaProduced{
 				Source:     tappedForMana,
@@ -4285,7 +4285,7 @@ func (g *Game) materializeExiledManaSourceLocked(
 		))
 	}
 	// #5644: the ability has resolved.
-	g.emitManaAbilityResolvedLocked(p.ID, cardID, ab.Label, produced)
+	g.emitManaAbilityResolvedLocked(p.ID, cardID, ab.Label, produced, false)
 }
 
 // pickColorForSlot consumes one entry from `pending` if any of
@@ -8292,6 +8292,15 @@ func (g *Game) battlefieldWatchesLocked(kind EventKind) bool {
 			}
 		}
 	}
+	// A face-up plane's abilities function from the command zone (CR 901.7):
+	// Tember City watches lands being tapped for mana.
+	for _, plane := range g.planarManaTriggerSourcesLocked() {
+		for _, t := range triggersOf(plane) {
+			if triggerWatches(t.Watches, kind) && TriggerWatchesFromZone(t, ZoneBattlefield) {
+				return true
+			}
+		}
+	}
 	return false
 }
 
@@ -10435,7 +10444,7 @@ func (g *Game) activateManaAbilityLocked(playerID, cardID uuid.UUID, abilityIdx 
 	// what it produced is known. One that queued a pick announces this
 	// from ResolveManaChoice instead (PendingChoice.ManaAbilityRun).
 	if len(picks) == 0 && !forChosen {
-		g.emitManaAbilityResolvedLocked(playerID, cardID, ab.Label, len(addedColors))
+		g.emitManaAbilityResolvedLocked(playerID, cardID, ab.Label, len(addedColors), ab.TapCost)
 	}
 	// --- triggered mana abilities (#763, CR 605.1b) ---------------
 	//

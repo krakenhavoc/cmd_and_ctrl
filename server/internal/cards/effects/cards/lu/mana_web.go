@@ -26,7 +26,7 @@ func init() {
 		Name:         "Mana Web",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{{
-			Watches: []game.EventKind{game.EventManaAbilityActivated},
+			Watches: []game.EventKind{game.EventManaAbilityResolved},
 			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				land, ok := effects.LandTappedForMana(ev, g)
 				// tap73 (#8696): CR 102.3's opponent, so a teammate's land is not one.
