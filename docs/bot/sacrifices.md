@@ -437,3 +437,13 @@ return to a graveyard add nothing. Before, The Eldest Reborn took Bronzebeak
 Foragers, and Florian went home, over a Charismatic Conqueror under Darksteel
 Mutation. `heuristic-without:ChargeFreedExiles`
 ([the measurement](../bot-measurements/9468-an-edict-spares-the-exile-holder.md)).
+
+**A creature paid as a cost costs what it makes**
+(`Config.SacrificeCostKeepsEngines`, `sacrificed_engine_cost.go`, #9470). Beside
+its board value, an activation's or a spell's sacrificed creature is charged
+`engineLoss`, as an edict's pick is, and a commander the bot stole for good is
+charged `CommanderBonus` and one tax, as the bot's own is
+(`OutletChargesCommander`). A creature the bot loses this turn anyway (Act of
+Treason, a Sneak Attack) is charged neither. Before, the bot gave up a stolen
+Chatterfang to kill a 2/1. `heuristic-without:SacrificeCostKeepsEngines`
+([the measurement](../bot-measurements/9470-a-stolen-commander-is-not-a-cheap-cost.md)).

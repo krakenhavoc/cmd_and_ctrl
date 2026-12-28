@@ -1451,6 +1451,9 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 		v -= p.sacrificeCost(st, cp.SacrificeIDs) + p.costLandColors(st, cp.SacrificeIDs)
 		// #8554: and the bot's commander its recast (outlet_commander.go).
 		v -= p.outletCommanderCharge(st, cp.SacrificeIDs)
+		// #9470: and what a creature makes, or a stolen commander
+		// (sacrificed_engine_cost.go).
+		v -= p.sacrificedEngineCharge(st, cp.SacrificeIDs)
 		v += p.clampSacrificeCredit(st, cp.SacrificeIDs)
 		// #4799: an Equipment unattached to pay the cost stays on the
 		// board and can be attached again, so it costs part of itself,
@@ -2379,6 +2382,9 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 	v -= p.sacrificeCost(st, cp.SacrificeIDs) + p.costLandColors(st, cp.SacrificeIDs)
 	// #8554: and the bot's commander its recast (outlet_commander.go).
 	v -= p.outletCommanderCharge(st, cp.SacrificeIDs)
+	// #9470: and what a creature makes, or a stolen commander
+	// (sacrificed_engine_cost.go).
+	v -= p.sacrificedEngineCharge(st, cp.SacrificeIDs)
 	v += p.clampSacrificeCredit(st, cp.SacrificeIDs)
 	// #7634: and what those deaths drain, at the life it is drained from
 	// (cast_death_drain.go).

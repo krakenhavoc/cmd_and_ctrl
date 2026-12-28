@@ -414,6 +414,13 @@ type PermanentConfig struct {
 	// Karlov to Yawgmoth for a card and a -1/-1 counter the turn it
 	// recast her.
 	OutletChargesCommander bool
+	// SacrificeCostKeepsEngines charges a creature sacrificed to pay an
+	// activated ability's or a spell's cost what it makes (engineLoss, as an
+	// edict does), and a stolen commander what the bot's own costs
+	// (sacrificed_engine_cost.go, #9470, data137). Off (the baseline and
+	// `heuristic-without:SacrificeCostKeepsEngines`) the bot gave up a
+	// stolen Chatterfang to kill a 2/1.
+	SacrificeCostKeepsEngines bool
 	// PricePlaneswalkerLoyalty prices a planeswalker's cast with its
 	// printed loyalty as counters, as the board prices it once it
 	// resolves (engine_value.go, #6595). Off, the card in hand had no
@@ -640,6 +647,8 @@ func permanentDefaults(c *PermanentConfig) {
 	c.AltCostSacrificeLoss = true
 	// #8554: an outlet's or a cost's sacrifice of the commander costs its recast.
 	c.OutletChargesCommander = true
+	// #9470: and of an engine, or a stolen commander, what goes with it.
+	c.SacrificeCostKeepsEngines = true
 	// #6595: a planeswalker's loyalty and an Altar's outlet.
 	c.PricePlaneswalkerLoyalty = true
 	c.PriceSacOutlets = true
@@ -756,6 +765,7 @@ func permanentBaseline(c *PermanentConfig) {
 	c.PriceSacrificeLoss = false
 	c.AltCostSacrificeLoss = false
 	c.OutletChargesCommander = false
+	c.SacrificeCostKeepsEngines = false
 	c.PricePlaneswalkerLoyalty = false
 	c.PriceExposedLoyalty = false
 	c.SignatureBeforeOathbreakerExit = false
