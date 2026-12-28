@@ -61,25 +61,8 @@ func init() {
 				AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					return effects.B18OpponentsCreatureDied(ev, source, g)
 				},
-				Key: "Mari, the Killing Quill — exile it with a hit counter on it",
-				Effect: func(g *game.Game, item *game.StackItem) error {
-					dead := item.Trigger.Event.CardID
-					if z := g.FindCardZoneForEffect(dead); z == nil || z.Kind != game.ZoneGraveyard {
-						return nil
-					}
-					// #870: "with a hit counter on it" is a
-					// clause on the exile, not the next line —
-					// a graveyard is a CR 903.9 zone, so an
-					// opponent's commander stops to be asked
-					// about the command zone and the counter
-					// must wait for the answer. A commander
-					// that takes the offer is not exiled and
-					// gets nothing.
-					return effects.ExileTarget{
-						Target:   dead,
-						ThenTail: effects.WithCarry(effects.NewContext(g, item).ItemTail(mariTheKillingQuillExiled), dead),
-					}.Apply(effects.NewContext(g, item))
-				},
+				Key:    "Mari, the Killing Quill — exile it with a hit counter on it",
+				Effect: effects.Do(effects.ExileTheDeadCardWithACounter{Counter: "hit", Then: mariTheKillingQuillExiled}),
 			},
 			{
 				Watches:     []game.EventKind{game.EventDealDamage},

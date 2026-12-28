@@ -37,7 +37,8 @@ func init() {
 			}, grothamaFightGrant),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisLeaves("Grothama — each player draws cards equal to the damage dealt to it this turn by sources they controlled", effects.Cmdr2S52GrothamaDraw),
+			effects.WhenThisLeaves("Grothama — each player draws cards equal to the damage dealt to it this turn by sources they controlled",
+				effects.Do(effects.EachPlayerDrawsDamageDealtToThis{})),
 		},
 	})
 }

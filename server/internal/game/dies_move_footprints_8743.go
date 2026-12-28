@@ -30,12 +30,15 @@ const (
 	FootprintReturnDeadCardFaceDown FootprintKind = "return_dead_card_face_down"
 )
 
-// diesMoveKind reports this file's step kinds. footprintReveals and
-// footprintDecides count none of them: each card moves from a graveyard,
-// which everyone sees, and nothing is picked as the item resolves.
+// diesMoveKind reports #8743's step kinds, this file's and
+// dies_reward_footprints_8743.go's. footprintReveals and footprintDecides
+// count none of them: each card moves from a graveyard, which everyone sees,
+// or is drawn as FootprintDraw draws it, and nothing is picked as the item
+// resolves.
 func diesMoveKind(k FootprintKind) bool {
 	switch k {
-	case FootprintPutSourceOnLibraryBottom, FootprintReturnSourceAs, FootprintReturnDeadCardFaceDown:
+	case FootprintPutSourceOnLibraryBottom, FootprintReturnSourceAs, FootprintReturnDeadCardFaceDown,
+		FootprintDrawPerSourceCounter, FootprintDrawDamageDealtToSource, FootprintExileDeadCardWithCounter:
 		return true
 	}
 	return false
@@ -49,7 +52,7 @@ type diesMoveAccess struct {
 	tucks map[uuid.UUID]bool
 }
 
-// addDiesMoveStepLocked adds one of this file's steps.
+// addDiesMoveStepLocked adds one of the steps diesMoveKind lists.
 //
 // Caller must hold g.mu.
 func (g *Game) addDiesMoveStepLocked(a *triggerAccess, t *StackItem, s FootprintStep) bool {
@@ -60,6 +63,12 @@ func (g *Game) addDiesMoveStepLocked(a *triggerAccess, t *StackItem, s Footprint
 		return g.addReturnSourceAsLocked(a, t, s)
 	case FootprintReturnDeadCardFaceDown:
 		return g.addReturnDeadCardFaceDownLocked(a, t)
+	case FootprintDrawPerSourceCounter:
+		return g.addDrawPerSourceCounterLocked(a, t, s.Counter)
+	case FootprintDrawDamageDealtToSource:
+		return g.addDrawDamageDealtToSourceLocked(a, t)
+	case FootprintExileDeadCardWithCounter:
+		return g.addExileDeadCardWithCounterLocked(a, t, s)
 	}
 	return false
 }
