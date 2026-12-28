@@ -849,6 +849,17 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 				tapV += v
 			}
 		}
+		// #9466: a row that stops its pick attacking or blocking this turn
+		// (restrict_rows.go).
+		if !across && src != nil {
+			if v, ok := p.restrictRowValue(st, src, rowAt(src, cp.AbilityIndex), rowTargets); ok {
+				if v <= 0 {
+					return valueInResponse, "restrict: it stops nothing"
+				}
+				rowTargets = nil
+				tapV += v
+			}
+		}
 		// #7627: a goad is worth what it stops (goad_rows.go).
 		goadRow := false
 		if !across && src != nil {

@@ -29,6 +29,12 @@ type AnswerConfig struct {
 	// in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-without:UpToRemovalNeedsPick`.
 	UpToRemovalNeedsPick bool
+	// RestrictRowStopsCombat prices an opposing pick of a "can't attack or
+	// block this turn" row by the block or the attack it stops
+	// (restrict_rows.go, #9466: Endbringer), not as removal. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:RestrictRowStopsCombat`.
+	RestrictRowStopsCombat bool
 	// TargetsPriceLifespan prices an opposing permanent with vanishing or
 	// fading, as a target, by the turns its counters leave it
 	// (lifespan_target.go, #9465: Ugin, the Ineffable's -3 at a Deep Forest
@@ -1467,6 +1473,7 @@ func answerDefaults(c *AnswerConfig) {
 	c.WeakPickKeepsCard = true
 	c.OwnPickKeepsHold = true
 	c.TargetsPriceLifespan = true
+	c.RestrictRowStopsCombat = true
 	// #6696: leftover mana does not spend a removal card.
 	c.LeftoverKeepsAnswers = true
 	// #8612: and a bare modal bullet reads the card's "remove".
@@ -1738,6 +1745,7 @@ func answerBaseline(c *AnswerConfig) {
 	c.WeakPickKeepsCard = false
 	c.OwnPickKeepsHold = false
 	c.TargetsPriceLifespan = false
+	c.RestrictRowStopsCombat = false
 	c.LeftoverKeepsAnswers = false
 	c.LeftoverReadsBareModes = false
 	c.KeepAnswers = false
