@@ -1687,6 +1687,9 @@ func gatherSourcesRaw(g *Game, controller uuid.UUID, excluded map[uuid.UUID]bool
 	// every board.
 	tolls := g.tapTollsLocked(controller)
 	ownTurn := g.IsActiveTeamPlayerLocked(controller)
+	// #9681: one artifact source at most is free by a first-activation
+	// discount in one ordinary gather (autotap_first_artifact.go).
+	firstArt := g.newFirstArtifactGateLocked(controller)
 	for _, c := range g.Battlefield.Cards {
 		foreign := c.Controller != controller
 		if foreign && (!piracy || !c.IsLand()) {
@@ -1914,6 +1917,11 @@ func gatherSourcesRaw(g *Game, controller uuid.UUID, excluded map[uuid.UUID]bool
 				Keep: keepOf(),
 				// tap23: the body a tap keeps out of combat.
 				Fight: autoTapFightRank(&c),
+			}
+			// #9681: asked last, so the source that takes the discount is
+			// one the plan can use.
+			if firstArt.refuses(g, controller, c, picked, &imposed, costed) {
+				continue
 			}
 			// ADR 0074 amendment (#4716): CR 106.12 — only an ability
 			// whose cost includes {T} taps the permanent for mana, so only

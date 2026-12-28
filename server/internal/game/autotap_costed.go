@@ -137,7 +137,11 @@ func (g *Game) autoTapCostedPrice(asker uuid.UUID, source Card, a ManaAbilitySha
 		a.PreRider != nil || len(a.SpendRiders) > 0 || a.Random != nil {
 		return ParsedCost{}, false
 	}
-	priced, err := g.ManaAbilityManaCostForEffect(asker, source, a)
+	// #9681: priced as if another artifact's ability went first in the
+	// plan (costedPriceBefore), so a first-activation discount is never
+	// counted here. The executor re-finds the entry by this same price and
+	// pays the price it really owes, which can only be lower.
+	priced, err := g.manaAbilityManaCostAfterLocked(asker, source, a, costedPriceBefore)
 	if err != nil || priced.Empty() {
 		// Priced to nothing is the ordinary planner's source (#1191).
 		return ParsedCost{}, false

@@ -3628,7 +3628,11 @@ func (g *Game) materializePlanInLocked(p *Player, plan tapPlan, cost ParsedCost,
 	keep := spend.keepColors()
 	identity := commanderIdentityFor(g, p)
 	plan = g.sacrificesLastLocked(p.ID, plan, spend)
-	for _, planned := range plan {
+	// #9681: the entry a first-activation discount pays for counts as the
+	// turn's first artifact activation (autotap_first_artifact.go).
+	artNotes := g.firstArtifactDeferralLocked(p, plan, spend)
+	defer artNotes.flush(g, p.ID)
+	for planIdx, planned := range plan {
 		cardID := planned.CardID
 		var card *Card
 		for i := range g.Battlefield.Cards {
@@ -3836,7 +3840,7 @@ func (g *Game) materializePlanInLocked(p *Player, plan tapPlan, cost ParsedCost,
 		// activation. autoTapAbilityFor has already refused a spent
 		// ability, so this only ever writes a first use.
 		g.noteAbilityActivationLocked(g.activationTallyKeyLocked(cardID, ab.Label))
-		g.noteArtifactActivationLocked(p.ID, g.isArtifactOnBattlefieldLocked(cardID))
+		artNotes.note(g, p.ID, planIdx, g.isArtifactOnBattlefieldLocked(cardID))
 		// #1242: the tap is a COMPONENT of the cost, paid only when the
 		// ability prints one — the same `if ab.TapCost` ActivateManaAbility
 		// has always had. A Gold token or an Eldrazi Spawn is cracked, not
