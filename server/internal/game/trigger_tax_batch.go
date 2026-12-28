@@ -43,6 +43,11 @@ type ManaTax struct {
 	// Counters: a decline counters the spell or ability the event names
 	// (ward, CR 702.21a).
 	Counters bool
+	// Treasures is how many Treasure tokens the row's controller creates
+	// on a decline (Smothering Tithe, #8736). The registry stamps their
+	// step on TriggeredAbility.ManaTaxDecline. Such a row is read item by
+	// item (declinedTaxAccessLocked), never as part of a tax batch.
+	Treasures int
 }
 
 // declared reports a row that declares a tax.
@@ -93,6 +98,11 @@ func (g *Game) taxBatchWhyLocked(items []*StackItem) (why triggerOrderWhy, isTax
 	for i, t := range items {
 		tax, who, ok := manaTaxOf(t)
 		if !ok || who == uuid.Nil || (i > 0 && who != payer) {
+			return triggerOrderWhy{}, false
+		}
+		if tax.Treasures > 0 {
+			// The Treasure enters under the tax's controller, which the
+			// pairwise check reads (declinedTaxAccessLocked).
 			return triggerOrderWhy{}, false
 		}
 		payer = who

@@ -10109,3 +10109,38 @@ No snapshot, wire or closure-field change.
   Swiftfoot Boots on Drana, or Quicksmith Genius out, the batch asks.
 
 **Back-out.** Restoring the closure and the two checks brings the prompt back.
+
+## Amendment 2026-12-27 (hundred and nineteenth) — Smothering Tithe's {2}, paid or declined by the drawer, beside items that aren't taxes (#8736) · Accepted · S75
+
+**Owner decision (2026-12-27, on #8736):** yes, with the limits the issue lists. A fixed mana payment another player
+decides is a declared step. It still asks when another item changes the payer's mana or costs, reads the Treasure a
+decline makes, or could take the payer out of the game.
+
+1. **The declaration.** Smothering Tithe's row declares `ManaTax{Mana: "{2}", Treasures: 1}`. The registry stamps the
+   Treasure as the step `CreateToken` declares for it, on `TriggeredAbility.ManaTaxDecline`; a card file never sets
+   that field. The closure is unchanged.
+2. **How it is read** (`declinedTaxAccessLocked`, step `FootprintPayerMayPayTax`, "payer_may_pay_tax"). The payer is
+   the player the triggering draw names, and must be another player than the item's controller and still in the game.
+   The item spends the payer's mana (`manaOf`), as ward's does. Its decline is the Treasure step, the most it can do, so
+   an item that reads the Treasure, or a permanent that reacts to a token or an artifact entering, asks as beside any
+   token maker. The payment's tap and mana events go to the reactor rule. The payer decides, so the item is optional
+   with the payer as its chooser: an item that shows them a hidden card first asks (`optionalOrderShows`).
+3. **What still asks.** The item is left undescribed when the payer has a mana ability that costs more than a tap, a
+   "pay life for mana" grant, or when any permanent has a triggered mana ability. Beside it, another item asks when it
+   spends the payer's mana, adds mana to their pool, puts a permanent under them or writes one they own or control, or
+   when the batch's life loss or draws could eliminate the payer (CR 104.3b, 104.3c). The last two checks now cover
+   ward's payer too: a ward's payer who leaves the game takes the spell it guards with them (CR 800.4a).
+4. **Not a tax batch.** A batch made only of Tithes is not read by #7755's tax-batch rule, which doesn't place the
+   Treasure. Two Tithe items of one draw of two cards are interchangeable and skip as before.
+
+No snapshot, wire or closure-field change.
+
+### Tests
+
+- `effects/tests/to/trigger_tax_tithe_8736_test.go`: the row's declaration; `TestSmotheringTitheBesideSheoldredDoesNotAsk`
+  (one card and two, paid and declined); the drawer at 2 beside Sheoldred, and Reckless Fireweaver beside the
+  Treasure, still ask.
+- `effects/tests/to/trigger_tax_batch_7755_test.go`: `TestDeclaredManaTaxesDoOnlyWhatTheyDeclare` resolves Tithe paid
+  and declined and checks the Treasure goes to its controller and nothing else happens.
+
+**Back-out.** Dropping the row's `ManaTax` brings the prompt back.

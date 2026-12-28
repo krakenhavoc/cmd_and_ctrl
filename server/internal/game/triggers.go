@@ -492,6 +492,12 @@ type TriggeredAbility struct {
 	// never sets it, and the registry overwrites whatever a row carried.
 	Footprint []FootprintStep
 
+	// ManaTaxDecline is what a declined ManaTax does beyond its draws and
+	// its counter, as footprint steps: the Treasure a declined Smothering
+	// Tithe makes (ManaTax.Treasures, #8736). Like Footprint, the registry
+	// sets it from the declaration and a card file never does.
+	ManaTaxDecline []FootprintStep
+
 	// row is the catalog identity the registry stamped on this row
 	// (IdentifyCatalogRows): the key whose Triggered list holds it and
 	// its index there. Zero for a row the catalog did not register — an
