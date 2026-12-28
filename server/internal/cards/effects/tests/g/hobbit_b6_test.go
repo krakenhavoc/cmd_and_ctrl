@@ -203,7 +203,7 @@ func TestHobThroughTheForestGateMayPutNoLand(t *testing.T) {
 func TestHobThranduilGivesOtherElvesATapAbilityForGOrU(t *testing.T) {
 	g := effectstest.NewCatalogGame(t)
 	me, opp := g.Seats[0], g.Seats[1]
-	thranduil := effectstest.HobPush(t, g, me.ID, "Thranduil, the Strategist", "Legendary Creature — Elf Noble", 4, 4)
+	thranduil := effectstest.HobPush(t, g, me.ID, "Thranduil the Strategist", "Legendary Creature — Elf Noble", 4, 4)
 	elf := effectstest.B12Push(g, me.ID, "Llanowar Elves", "Creature — Elf Druid", "", 1, 1)
 	bear := effectstest.B12Push(g, me.ID, "Bear", "Creature — Bear", "", 2, 2)
 	theirs := effectstest.B12Push(g, opp.ID, "Their Elf", "Creature — Elf Druid", "", 1, 1)
@@ -238,7 +238,7 @@ func TestHobThranduilGivesOtherElvesATapAbilityForGOrU(t *testing.T) {
 func TestHobThranduilLandfallMakesAnElfThatAlsoTapsForMana(t *testing.T) {
 	g := effectstest.NewCatalogGame(t)
 	me, opp := g.Seats[0], g.Seats[1]
-	effectstest.HobPush(t, g, me.ID, "Thranduil, the Strategist", "Legendary Creature — Elf Noble", 4, 4)
+	effectstest.HobPush(t, g, me.ID, "Thranduil the Strategist", "Legendary Creature — Elf Noble", 4, 4)
 	effectstest.B12PlayFromHand(t, g, "Forest", "Basic Land — Forest", "", game.CastSpellParams{})
 	effectstest.PassPriorityAroundTable(t, g)
 	if got := effectstest.HobB6BattlefieldCount(g, me.ID, "Elf"); got != 1 {
@@ -372,7 +372,7 @@ func TestHobAragornAMulticolouredSpellTriggersEachColourOnceAndColourlessNone(t 
 func TestHobGollumCantBlock(t *testing.T) {
 	g := effectstest.NewCatalogGame(t)
 	me, opp := g.Seats[0], g.Seats[1]
-	gollum := effectstest.HobPush(t, g, opp.ID, "Gollum, the Abandoned", "Legendary Creature — Halfling Horror", 2, 2)
+	gollum := effectstest.HobPush(t, g, opp.ID, "Gollum the Abandoned", "Legendary Creature — Halfling Horror", 2, 2)
 	other := effectstest.PushVanillaCreature(g, opp.ID, "Blocker", 2, 2)
 	attacker := effectstest.PushVanillaCreature(g, me.ID, "Attacker", 1, 1)
 	effectstest.AdvanceTo(t, g, game.StepDeclareAttackers)
@@ -397,7 +397,7 @@ func TestHobGollumExilesAnOpponentsGraveyardCardAndEachOpponentLoses2(t *testing
 	for _, p := range g.Seats {
 		lives[p.ID] = effectstest.HobB6Life(g, p)
 	}
-	hobCast(t, g, "Gollum, the Abandoned", "Legendary Creature — Halfling Horror", 2, 2)
+	hobCast(t, g, "Gollum the Abandoned", "Legendary Creature — Halfling Horror", 2, 2)
 	if effectstest.LatestPickTarget(g, me.ID) != nil {
 		effectstest.AnswerPickTarget(t, g, theirs)
 	}
@@ -424,7 +424,7 @@ func TestHobGollumStillDrainsWithNothingToExile(t *testing.T) {
 	me, opp := g.Seats[0], g.Seats[1]
 	mine := effectstest.PushCatalogGraveyardCard(me, "My Card", "Creature — Bear", "", 2, 2)
 	life := effectstest.HobB6Life(g, opp)
-	hobCast(t, g, "Gollum, the Abandoned", "Legendary Creature — Halfling Horror", 2, 2)
+	hobCast(t, g, "Gollum the Abandoned", "Legendary Creature — Halfling Horror", 2, 2)
 	if p := effectstest.LatestPickTarget(g, me.ID); p != nil {
 		t.Errorf("a target prompt opened with no card in an opponent's graveyard")
 	}
@@ -441,7 +441,7 @@ func TestHobGollumReturnsFromTheGraveyardForTwoAndASacrificeAtSorcerySpeed(t *te
 	g := effectstest.NewCatalogGame(t)
 	me := g.Seats[0]
 	effectstest.AdvanceTo(t, g, game.StepPrecombatMain)
-	gollum := effectstest.PushCatalogGraveyardCard(me, "Gollum, the Abandoned", "Legendary Creature — Halfling Horror", effectstest.HobOracle(t, "Gollum, the Abandoned"), 2, 2)
+	gollum := effectstest.PushCatalogGraveyardCard(me, "Gollum the Abandoned", "Legendary Creature — Halfling Horror", effectstest.HobOracle(t, "Gollum the Abandoned"), 2, 2)
 	bear := effectstest.PushVanillaCreature(g, me.ID, "Bear", 2, 2)
 	rock := effectstest.PushArtifactForTest(g, me.ID, "Mind Stone")
 	land := hobB3Perm(g, me.ID, game.Card{Name: "Forest", TypeLine: "Basic Land — Forest"})
@@ -469,7 +469,7 @@ func TestHobGollumReturnsFromTheGraveyardForTwoAndASacrificeAtSorcerySpeed(t *te
 	}
 
 	// A creature pays too, and not at instant speed.
-	second := effectstest.PushCatalogGraveyardCard(me, "Gollum, the Abandoned", "Legendary Creature — Halfling Horror", effectstest.HobOracle(t, "Gollum, the Abandoned"), 2, 2)
+	second := effectstest.PushCatalogGraveyardCard(me, "Gollum the Abandoned", "Legendary Creature — Halfling Horror", effectstest.HobOracle(t, "Gollum the Abandoned"), 2, 2)
 	gollum = second
 	effectstest.AdvanceTo(t, g, game.StepBeginCombat)
 	if err := activate(bear); err == nil {

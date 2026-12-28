@@ -2593,7 +2593,7 @@
 7df82bf8-b232-48e1-858b-1571c48b6f46	fAlternativeCosts | t0	Necropanther
 7e0cdba8-45e0-4fe5-b440-2d8fcf4d6b2b	fAsEnters | fCastRestrictions	Sanctum Prelate
 7e124d4d-ca0c-4c26-b3b4-8b3665dd0a5b	t0 | t1	Shadowheart, Cleric of War
-7e162cc1-9482-4812-8897-209ec2927ec0	x	Lesser Gargadon	hand
+7e162cc1-9482-4812-8897-209ec2927ec0	t0	Lesser Gargadon
 7e165b4e-4c8f-4a0f-bd6e-7b0a15b12d1d	t0 | t1	Bloodcrazed Socialite
 7e2a654e-ac0a-4ab6-9916-b0a7fde379ad	fCostModifiers | t0	Rinta, Cousin of Sitka
 7e2cacae-2934-4ff5-81c6-dfce7a2820ef	a0 | fAlternativeCosts	Voidmage Prodigy
@@ -2631,7 +2631,7 @@
 7fc9e800-da66-4dda-a56d-79daec9e943e	fCastTimings~0 | fCastTimings~1 | t0	Kianne, Corrupted Memory
 7fd0fe87-81d6-48b8-8d04-a233ed446d0f	fSelfCostModifiers | s0	Mothrider Cavalry
 7fd6fe21-8fb8-499b-9dd4-806d0d660265	fSpecialActions | t0	Circling Vultures
-7fe21ade-01f1-45ff-9b70-bc6302c3d284	t0	Swarm of Rats
+7fe21ade-01f1-45ff-9b70-bc6302c3d284	s0	Swarm of Rats
 7fe39c74-cb7c-4eee-a657-8a99a4ab383a	fOptionalCosts | t0	Territorial Allosaurus
 7ff8940f-d798-41eb-b82e-a1eba2163fe7	x | t0	Steel Seraph
 7fffbe7f-ad78-4bb6-a611-c37e495c6ee0	fTapCost | t0 | t1	Kappa Cannoneer

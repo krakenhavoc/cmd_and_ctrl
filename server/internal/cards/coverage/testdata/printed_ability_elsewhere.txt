@@ -11,7 +11,6 @@ f2c9957e-d673-4b32-a201-811849c5de31	1	the opponents' sorcery-speed restriction 
 c6498ec5-fbbc-472a-9b40-5481e49efe79	0	the name alias is read by Flame Burst's count (GraveyardCountsAsNamed)
 818bf2bb-7fb0-4270-ba6c-b32bce4528d1	0	the widened bargain is G2Bargain's sacrifice predicate (Seam831CasterMayBargainAnyPermanent)
 d4b9e533-a46a-4d07-acf0-b018153e2d12	0	the partner copy is made before the game (deck.seatPartnerCopy)
-7e162cc1-9482-4812-8897-209ec2927ec0	0	the oracle fixture holds another card's text; Balduvian Barbarians prints no rules text
 9a422c31-817d-4a86-b54b-720de3a4c50d	0	Legacy is a deck-building choice
 9a422c31-817d-4a86-b54b-720de3a4c50d	1	a Legacy choice made during deck building
 9a422c31-817d-4a86-b54b-720de3a4c50d	2	a Legacy choice made during deck building

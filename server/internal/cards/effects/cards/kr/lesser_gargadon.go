@@ -18,7 +18,7 @@ import (
 func init() {
 	const label = "Lesser Gargadon — sacrifice a land"
 	effects.Register(effects.Spec{
-		OracleID:     "7fe21ade-01f1-45ff-9b70-bc6302c3d284",
+		OracleID:     "7e162cc1-9482-4812-8897-209ec2927ec0",
 		Name:         "Lesser Gargadon",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{

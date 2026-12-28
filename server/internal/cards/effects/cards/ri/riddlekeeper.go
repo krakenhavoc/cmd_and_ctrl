@@ -21,7 +21,7 @@ import (
 // No simplification.
 func init() {
 	effects.Register(effects.Spec{
-		OracleID:     "a5e37c6e-ae42-4c98-ba20-840ea3c4a6ab",
+		OracleID:     "df23a4a5-eddd-4b0e-9f7e-a3733ce49c0d",
 		Name:         "Riddlekeeper",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{

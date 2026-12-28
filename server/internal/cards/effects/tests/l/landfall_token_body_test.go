@@ -24,7 +24,7 @@ func TestLandfallTokenBodies(t *testing.T) {
 		{"46c3a69a-4984-40b0-905f-4b0762c7ad72", "Titania, Nature's Force", 5, 3, ""},
 		{"a842cc2b-52eb-4dc5-86c6-6575c2ed913d", "Zendikar's Roil", 2, 2, ""},
 		{"f6771d32-395e-4832-b33d-cbc12dff1516", "Thranduil, Sindarin Liege", 1, 1, ""},
-		{"7bef91cd-df65-4135-86a6-d17b71470452", "Thranduil, the Strategist", 1, 1, ""},
+		{"7bef91cd-df65-4135-86a6-d17b71470452", "Thranduil the Strategist", 1, 1, ""},
 		{"2f3f5a1c-8b88-4080-bd80-14db4d6c8c50", "Eusocial Engineering", 2, 2, ""},
 		{"f6abdf34-cfdc-465c-b067-cdebb659406e", "Elfsworn Giant", 1, 1, ""},
 		{"b80879d3-5abd-47e5-8b8c-61db120854e4", "Cleveland Booker, Empath", 2, 2, ""},

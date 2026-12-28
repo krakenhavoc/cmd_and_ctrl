@@ -95,10 +95,6 @@ var keywordRowExceptions = map[string]string{
 	// "Max speed — You may cast this card from your graveyard.": its only
 	// max speed ability works from the graveyard (CR 113.6).
 	"17fae94e-558f-449a-b30c-e3c37a068b79": "Lightwheel Enhancements",
-	// Registered as "Slumbering Waterways" under Omenpath to Naya's oracle
-	// ID: the entry is another card's text, which a keyword mark cannot
-	// fix. Its own vanishing is not in the catalog at all.
-	"271264fb-965c-4fe3-baec-2217de20f8b5": "Omenpath to Naya",
 }
 
 // TestEveryPrintedKeywordAbilityIsATokenOrAMarkedRow holds the catalog to

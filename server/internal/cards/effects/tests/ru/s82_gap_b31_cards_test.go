@@ -13,8 +13,8 @@ const (
 	gap31Tower        = "ac08fae8-208c-4602-8d39-9bfd29b53a5e"
 	gap31Lazotep      = "ecc8e782-90a0-4a4d-b4cb-1d7383938c14"
 	gap31Elevator     = "cc36ec3e-ef7e-4d3c-84f2-80ee13cbad26"
-	gap31Waterways    = "271264fb-965c-4fe3-baec-2217de20f8b5"
-	gap31Omenpath     = "7a82c183-1561-4276-9a75-6bbb9c2bee2e"
+	gap31Waterways    = "7a82c183-1561-4276-9a75-6bbb9c2bee2e"
+	gap31Omenpath     = "271264fb-965c-4fe3-baec-2217de20f8b5"
 )
 
 func TestGapB31CardsAreRegisteredFullWithNoCaveats(t *testing.T) {

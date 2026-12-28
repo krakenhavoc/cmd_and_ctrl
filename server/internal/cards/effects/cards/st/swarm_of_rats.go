@@ -16,7 +16,7 @@ import (
 // No simplification.
 func init() {
 	effects.Register(effects.Spec{
-		OracleID:     "23720758-f572-45e3-9bec-f6d3b974d7f5",
+		OracleID:     "7fe21ade-01f1-45ff-9b70-bc6302c3d284",
 		Name:         "Swarm of Rats",
 		Completeness: effects.CompletenessFull,
 		Static: []game.StaticAbility{{

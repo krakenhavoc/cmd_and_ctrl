@@ -17,7 +17,7 @@ import (
 // No simplification.
 func init() {
 	effects.Register(effects.Spec{
-		OracleID:     "7e529372-cec7-40d7-a1ac-1dce1764f8b2",
+		OracleID:     "bfde73b2-46bd-4fdb-9468-35819af609f7",
 		Name:         "Implode",
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{Answers: game.AnswerRemove, Draws: 1},

@@ -19,7 +19,7 @@ import (
 // No simplification.
 func init() {
 	effects.Register(effects.Spec{
-		OracleID:      "7a82c183-1561-4276-9a75-6bbb9c2bee2e",
+		OracleID:      "271264fb-965c-4fe3-baec-2217de20f8b5",
 		Name:          "Omenpath to Naya",
 		Completeness:  effects.CompletenessFull,
 		Replacements:  []game.ReplacementEffect{effects.Cmdr2B17VanishingEntry(4)},

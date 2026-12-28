@@ -14,10 +14,10 @@ import (
 const (
 	o614Deathgazer = "0f772f35-6d98-4ac8-88e5-02539737078b"
 	o614Kraken     = "104a8f76-d178-4a33-bb59-e8767da3d982"
-	o614Barbarians = "7e162cc1-9482-4812-8897-209ec2927ec0"
+	o614Barbarians = "23720758-f572-45e3-9bec-f6d3b974d7f5"
 	o614Armodon    = "4c9f5359-249e-488b-9a7e-db1a43c2b1f4"
-	o614Gargadon   = "7fe21ade-01f1-45ff-9b70-bc6302c3d284"
-	o614Rats       = "23720758-f572-45e3-9bec-f6d3b974d7f5"
+	o614Gargadon   = "7e162cc1-9482-4812-8897-209ec2927ec0"
+	o614Rats       = "7fe21ade-01f1-45ff-9b70-bc6302c3d284"
 	o614Cockroach  = "c8b49b28-d364-4cf0-a2a5-56f6f7dc1b22"
 	o614LoneWolf   = "f77dfcb6-72b0-4d50-8177-6f6c57a034b9"
 	o614Okk        = "f835a8d3-e117-4669-9952-6e9ce13b35fa"

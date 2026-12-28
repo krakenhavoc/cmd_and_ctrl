@@ -25,7 +25,7 @@ import (
 func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "8d88facd-cf7e-498e-ab6b-6bd021316162",
-		Name:         "Gollum, the Abandoned",
+		Name:         "Gollum the Abandoned",
 		Completeness: effects.CompletenessFull,
 		Static:       []game.StaticAbility{effects.RestrictSelf(game.CantBlock)},
 		Triggered: []game.TriggeredAbility{{

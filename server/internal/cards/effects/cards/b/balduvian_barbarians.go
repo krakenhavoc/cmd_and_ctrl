@@ -7,7 +7,7 @@ import (
 // Balduvian Barbarians — Creature — Human Barbarian {1}{R}{R}, 3/2 (Eighth Edition, #5607). No rules text.
 func init() {
 	effects.Register(effects.Spec{
-		OracleID:     "7e162cc1-9482-4812-8897-209ec2927ec0",
+		OracleID:     "23720758-f572-45e3-9bec-f6d3b974d7f5",
 		Name:         "Balduvian Barbarians",
 		Completeness: effects.CompletenessFull,
 	})

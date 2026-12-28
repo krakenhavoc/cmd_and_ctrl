@@ -20,7 +20,7 @@ func init() {
 	const grant = "thranduil-the-strategist/tap-for-g-or-u"
 	Register(Spec{
 		OracleID:     "7bef91cd-df65-4135-86a6-d17b71470452",
-		Name:         "Thranduil, the Strategist",
+		Name:         "Thranduil the Strategist",
 		Completeness: CompletenessFull,
 		Grants:       []AbilityGrant{TapForManaGrant(grant, "{G|U}", "Add {G} or {U}", "{T}: Add {G} or {U}.")},
 		Static: []game.StaticAbility{
