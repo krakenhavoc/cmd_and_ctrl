@@ -193,32 +193,44 @@ func (g *Game) becomeCopyAsTurnedFaceUpLocked(cardID, chosen uuid.UUID, grant st
 		return
 	}
 	label := EffectiveOf(self).Name + " — a copy until it is turned face down"
-	g.BecomeCopyForEffect(cardID, chosen, []uuid.UUID{cardID}, v, Duration{Kind: UntilTurnedFaceDown}, label)
+	if g.BecomeCopyForEffect(cardID, chosen, []uuid.UUID{cardID}, v, Duration{Kind: UntilTurnedFaceDown}, label) {
+		// CR 708.11, and Aquamorph Entity's ruling: a Shapeshifter turned
+		// face up as a copy of one makes the Entity's own choice.
+		g.asTurnedFaceUpChoiceLocked(cardID)
+	}
 }
 
 // faceUpCopyPick makes the permanent a copy of the creature picked, if any,
 // then emits the EventTurnedFaceUp the turn-up was holding (Carry is the
 // effect's actor and source). An on-disk key: never renamed, never reused.
-var faceUpCopyPick = RegisterChooseCardsThen("choose-cards/engine-copy-as-turned-face-up",
-	func(g *Game, r CardsChosen) error {
-		c := findBattlefieldCard(g, r.Source)
-		if c == nil || c.FaceDownIsPermanent() {
-			return nil
-		}
-		if len(r.Picked) > 0 {
-			if alt := FaceDownCastFor(faceUpCatalogKey(*c)); alt != nil && alt.FaceDown != nil && alt.FaceDown.AsTurnedFaceUpMayCopy != nil {
-				g.becomeCopyAsTurnedFaceUpLocked(r.Source, r.Picked[0], alt.FaceDown.AsTurnedFaceUpMayCopy.Grant)
-			}
-		}
-		var actor, source uuid.UUID
-		if len(r.Carry) == 2 {
-			actor, source = r.Carry[0], r.Carry[1]
-		}
-		g.EmitEvent(Event{
-			Kind:   EventTurnedFaceUp,
-			Actor:  actor,
-			Source: source,
-			CardID: r.Source,
-		})
+//
+// Registered from init: the copy can ask the copied card's own "as this is
+// turned face up" choice, which reaches code that names this key.
+var faceUpCopyPick ChooseCardsThen
+
+func init() {
+	faceUpCopyPick = RegisterChooseCardsThen("choose-cards/engine-copy-as-turned-face-up", faceUpCopyPicked)
+}
+
+func faceUpCopyPicked(g *Game, r CardsChosen) error {
+	c := findBattlefieldCard(g, r.Source)
+	if c == nil || c.FaceDownIsPermanent() {
 		return nil
+	}
+	if len(r.Picked) > 0 {
+		if alt := FaceDownCastFor(faceUpCatalogKey(*c)); alt != nil && alt.FaceDown != nil && alt.FaceDown.AsTurnedFaceUpMayCopy != nil {
+			g.becomeCopyAsTurnedFaceUpLocked(r.Source, r.Picked[0], alt.FaceDown.AsTurnedFaceUpMayCopy.Grant)
+		}
+	}
+	var actor, source uuid.UUID
+	if len(r.Carry) == 2 {
+		actor, source = r.Carry[0], r.Carry[1]
+	}
+	g.EmitEvent(Event{
+		Kind:   EventTurnedFaceUp,
+		Actor:  actor,
+		Source: source,
+		CardID: r.Source,
 	})
+	return nil
+}

@@ -71,8 +71,7 @@ func saheeliRadiantCreatorCopy(g *game.Game, item *game.StackItem) error {
 	if copyOf == uuid.Nil {
 		return nil
 	}
-	cursor := effects.B25LastEventSeq(g)
-	if err := (effects.CreateTokenCopy{
+	return effects.CreateTokenCopy{
 		Controller: item.Controller,
 		Copy:       copyOf,
 		N:          1,
@@ -81,16 +80,6 @@ func saheeliRadiantCreatorCopy(g *game.Game, item *game.StackItem) error {
 			tok.SetCopyExceptionPT(5, 5)
 			effects.TokenCopyGainsHaste(tok)
 		},
-	}).Apply(ctx); err != nil {
-		return err
-	}
-	tokens := effects.B27TokensCreatedByAfter(g, item.Controller, cursor)
-	if len(tokens) == 0 {
-		return nil
-	}
-	return effects.ScheduleDelayedTrigger{
-		Label: "Saheeli, Radiant Creator — sacrifice the token",
-		Cards: tokens,
-		Body:  effects.SacrificeListedCardsBody,
+		Then: effects.WithTheTokens{Card: "Saheeli, Radiant Creator", Sacrifice: true}.Then(ctx, item.Controller),
 	}.Apply(ctx)
 }

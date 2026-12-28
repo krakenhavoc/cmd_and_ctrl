@@ -1123,9 +1123,11 @@ card tests are `server/internal/cards/effects/duration_copy_test.go`.
   a copy (a Clone) is copied as the card rather than as what it was
   copying. Declared as the card's caveat. Lazav and Dimir Doppelganger
   copy a CARD, whose last-known values are its own, so they are exact.
-- A duration copy on a **face-down** permanent, and a permanent that
-  **transforms** while a duration copy is on it, have no printed card
-  in the catalog that reaches them and are not specifically handled.
+  *(Covered since: the 2026-12-28 amendment for #9424 and #9425.)*
+- A duration copy on a **face-down** permanent has no printed card in the
+  catalog that reaches it and is not specifically handled. *(A permanent
+  that **transforms** under a copy was on this line too; the same
+  amendment covers it.)*
 
 ## Amendment (2026-09-28, #1723): a third duration — CR 611.2b's "until your next turn"
 
@@ -1404,3 +1406,83 @@ now expect one token, not four. In `double_major_test.go`,
 Bats and the tally, and the X-creature case expects one token with doubled
 counters. In the engine, `game/spell_copy_not_created_test.go` pins the window,
 the events, the tally and a strict restore in the middle of the entry.
+
+## Amendment (2026-12-28, #9424, #9425): "becomes a copy" of a permanent that left, of one face, and on a double-faced card
+
+**A permanent that has left.** `effects.BecomeCopy.OfObject` names the copied
+permanent as an object. Its copiable values are read live, or as it last existed
+(`PermanentInfo.Copiable`, CR 608.2h), so "this creature" that was itself a copy
+gives what it was copying, and a token that has ceased to exist still has values.
+`Of` alone still means a card where it is now, which is what "that card" says.
+
+**One face.** `BecomeCopyForEffect` and the "enters as a copy of the chosen
+creature" record cut the values they are given to the face that is up (CR 707.8).
+The callers that pass last-known values or a card's own values have both faces in
+hand, because a token copy needs them (CR 707.8a), and the copy used to transform.
+
+**A double-faced card under a copy.** CR 712.9 asks what the permanent is
+*represented by*, and its example transforms a Kruin Outlaw that is a copy of Elite
+Vanguard. `game.OwnFaces` (`own_face.go`) reads the card's own layout, faces and
+face up out of the values stashed under the copy. `CanTransform`, "can't be turned
+face down" (CR 712.16), "double-faced", "transformed permanent" (CR 701.27g) and the
+day/night rules ask it. Turning over changes the stash and leaves the shown values
+alone, so the copy ends on the new face and an entry copy between the two stays.
+`SingleFacedCopiableValuesOf` still asks about the values on show, so a Clone of a
+werewolf can't transform. No new field: the stashes are already in the snapshot.
+
+`EventTransform.Amount` is the face of the text the permanent shows. A copy of
+Huntmaster of the Fells that transforms has transformed into Huntmaster of the Fells
+(CR 701.27e).
+
+Not covered: a token copy of a double-faced permanent that is itself a copy of
+something else has one face, where CR 707.8a gives it two alike.
+
+## Amendment (2026-12-28, #9429, #9430): an ability that was countered is copied from last-known information, and what a copy on the stack keeps
+
+**Decision 17 for abilities.** "Copy that ability" (Rings of Brighthearth,
+Illusionist's Bracers, Agrus Kos) names the ability without targeting it, so one
+countered in response is copied as it last existed on the stack (CR 608.2h). The
+Rings' 2020-11-10 ruling says the copy resolves "even if that ability is
+countered". `CopyLastKnownAbilityForEffect` and
+`CopyLastKnownAbilityRetargetedEachForEffect` are the second entry points, and the
+card chooses with `CopyAbility.FromLastKnown`. `CopyAbilityForEffect` stays strict,
+for a card that targets the ability (Lithoform Engine, Strionic Resonator) and for
+Ulalek, which gathers what is on the stack.
+
+The record is `Game.lastKnownAbilities` (`roll_cause.go`), which Clone and the
+snapshot already carried. `counterAbilityLocked` now writes every ability to it,
+not only an Attraction's visit. An ability with no catalog row is still not
+recorded, because it can't be rebuilt from data. One that leaves because its
+controller left the game is not recorded either, as a spell isn't.
+
+**What a copy keeps (CR 707.10).** A spell copy also keeps the object an additional
+cost chose or revealed and the creature type it named; an ability copy keeps the
+cards its cost processed and the dice it rolled; and a division moves with its
+target slots when the copies' targets are set for the player (CR 115.7f).
+
+**The token of a copied permanent spell keeps its alternative cost** and the objects
+that paid it (`CastProvenance.AltCost`, `AltCostObjects`), so "if its spectacle cost
+was paid" is true of the token. The token was still not cast: "if they were cast
+using web-slinging" and "was cast for its warp cost" also ask
+`CastProvenance.WasCast`, and escape is not carried, because "escaped" means cast
+from a graveyard (CR 702.138b).
+
+## Amendment (2026-12-28, #9427): an "as this enters" ability that sets power and toughness is layer 1
+
+CR 613.2a puts these abilities in layer 1a, and CR 208.2b and 707.2 make what they
+determine copiable, the other characteristics included. The engine had the chosen
+form of Primal Clay as gated layer 7b and 6 statics, and Molten Sentry's and
+Dracoplasm's as layer 7b records, so a permanent that became a copy of one was a
+0/0.
+
+Decision 1 applies to them: `BecomeEntryFormForEffect` (`game/entry_form.go`) writes
+the form onto the permanent's flat printed fields, with its own values in
+`PrintedSelf`. A chosen form is catalog data (`effects.Spec.EntryForms`, by the
+prompt's word); a coin, a roll and a sacrifice hand their numbers over. On a copy
+with an end (Cursed Mirror, Vesuvan Shapeshifter) the form is a later copy record
+with the same end. A Clone that enters as a copy of one has the copied form and then
+makes its own choice (CR 707.5, 707.6), as the cards' rulings say.
+
+An anchor word that sets no power and toughness stays as ADR 0071 has it: a
+designation, not copiable. So does a word on a permanent saved before this change:
+the cards keep their gated rows for it, and no snapshot shape changes.

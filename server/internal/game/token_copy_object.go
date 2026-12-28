@@ -13,11 +13,19 @@ func (g *Game) TokenCopyTemplateForObjectForEffect(ref ObjectRef) (Card, bool) {
 	if !ok || info.Copiable == nil {
 		return Card{}, false
 	}
-	values := info.Copiable.Clone()
-	values.MakeToken()
+	return TokenOfCopiableValues(*info.Copiable), true
+}
+
+// TokenOfCopiableValues is a token whose copiable values are v (CR 707.2):
+// every one of them, the second set of characteristics a flip card or a
+// preparation card has included (CR 710.2, 722.2b), so a new copiable field
+// reaches token copies with no list to extend. Every face is marked a token
+// (a token that flips or transforms stays one). The card-carried ability
+// slices are the caller's.
+func TokenOfCopiableValues(v PrintedValues) Card {
 	var token Card
-	token.setPrintedValues(values)
-	return token, true
+	token.setPrintedValues(v.withTokenStatus(true))
+	return token
 }
 
 // TokenCopySourceForEffect is the card `cardID` as a token copy of it

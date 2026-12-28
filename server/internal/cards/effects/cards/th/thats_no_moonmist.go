@@ -32,7 +32,7 @@ func init() {
 			phyrexian := ctx.TextSubtype("Phyrexian")
 			var ids []uuid.UUID
 			for _, c := range ctx.Game.BattlefieldCardsForEffect() {
-				if len(c.Faces) < 2 || c.ActiveFace != 0 {
+				if _, faces, active := game.OwnFaces(c); len(faces) < 2 || active != 0 {
 					continue
 				}
 				if c.IsArtifact() || (c.IsCreature() && c.HasSubtype(phyrexian)) {

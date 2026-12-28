@@ -348,6 +348,15 @@ func (p CastProvenance) Clone() CastProvenance {
 	return p
 }
 
+// WasCast reports whether the permanent came from a spell that was cast.
+// The token a copy of a spell becomes knows which costs that spell paid
+// (CR 707.10) and was not cast, so "if it was cast for its warp cost" and
+// "if they were cast using web-slinging" ask this beside AltCost, and "if
+// its spectacle cost was paid" does not (#9430).
+func (p CastProvenance) WasCast() bool {
+	return p.FromZone != "" || p.Caster != uuid.Nil
+}
+
 // Escaped reports CR 702.138b for this permanent: "escaped" means it
 // was cast for its escape cost and is still the permanent that spell
 // became.

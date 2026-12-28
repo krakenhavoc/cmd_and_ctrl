@@ -356,7 +356,8 @@ var gameFields = plan(
 	// carried (GameSnapshot.LastKnownStack). Clone copies it for undo.
 	"lastKnownStack", carried, "GameSnapshot.LastKnownStack",
 	// S82 gap11 k016: CR 608.2h LKI for the abilities Goblin Blastronauts
-	// may copy (an ability that made a player roll, a visit ability).
+	// may copy (an ability that made a player roll, a visit ability), and
+	// for one that was countered ("copy that ability", #9429).
 	"lastKnownAbilities", carried, "GameSnapshot.LastKnownAbilities",
 	// ADR 0054: the key and the per-turn stream counters ARE the
 	// randomness. Clone copies them (undo rewinds) and rngSnapshot

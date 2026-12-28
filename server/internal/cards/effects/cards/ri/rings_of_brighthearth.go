@@ -34,9 +34,12 @@ import (
 // the copy path does not emit, not a flag this card reads.
 //
 // The {2} is a resolution-time optional payment (MayPay), so the copy
-// is made inside OnPay — by which time the copied ability is still on
-// the stack underneath, because an open prompt stops priority from
-// passing and nothing can resolve in the meantime.
+// is made inside OnPay. The open prompt stops priority from passing, so
+// the copied ability is still on the stack underneath, unless it was
+// countered before the Rings' trigger resolved. The trigger doesn't target
+// it, so it is then copied as it last existed on the stack (CR 608.2h, and
+// the 2020-11-10 ruling: the copy resolves "even if that ability is
+// countered").
 func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "bbf9494c-c4bb-4d36-98fe-8387846b342e",
@@ -83,5 +86,6 @@ var ringsOfBrighthearthPaid = effects.PayUnlessBranches("pay-unless/rings-of-bri
 			ItemID:           ctx.Trigger().Event.StackItemID,
 			Controller:       ctx.Controller(),
 			ChooseNewTargets: true,
+			FromLastKnown:    true,
 		}.Apply(ctx)
 	}, nil)

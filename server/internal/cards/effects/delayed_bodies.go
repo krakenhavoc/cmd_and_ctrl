@@ -127,7 +127,7 @@ var (
 	// new-targets offer: the triggering EventActivateAbility names its
 	// stack item (Jaya's Phoenix's "copy the next loyalty ability you
 	// activate this turn", Leori, Sparktouched Hunter's "copy that
-	// ability"). An ability gone from the stack is not copied.
+	// ability"), from last-known information if it was countered.
 	CopyTheAbilityBody = game.SimpleDelayedBody("copy/the-ability-you-just-activated", CopyTheTriggeringAbility)
 
 	// "When you next activate a loyalty ability this turn": an

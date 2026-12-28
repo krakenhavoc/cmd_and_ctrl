@@ -19,8 +19,8 @@ import (
 // rather than activated, so it can't loop) narrowed to abilities whose source
 // is an artifact and with {R} to pay. The artifact is judged by its effective
 // types, or as it last existed if it was sacrificed as a cost. The copy is the
-// activation's own stack item, read off the triggering event, still on the
-// stack under an open prompt.
+// activation's own stack item, read off the triggering event, as it last
+// existed on the stack if it was countered in response (CR 608.2h).
 //
 // No simplification.
 func init() {
@@ -58,5 +58,6 @@ var kurkeshPaid = effects.PayUnlessBranches("pay-unless/kurkesh-copy-ability",
 			ItemID:           ctx.Trigger().Event.StackItemID,
 			Controller:       ctx.Controller(),
 			ChooseNewTargets: true,
+			FromLastKnown:    true,
 		}.Apply(ctx)
 	}, nil)

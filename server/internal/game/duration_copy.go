@@ -158,10 +158,15 @@ func (g *Game) CopiableValuesOfSpellForEffect(spellID uuid.UUID) (PrintedValues,
 // keeping it would only grow the snapshot by one PrintedValues per
 // creature an Unstable Shapeshifter ever saw enter.
 //
+// Values with two faces are cut to the face that is up (CR 707.8, #9425):
+// a caller may hand over a permanent's last-known values or a card's own,
+// and a copy never gains a face to turn over to (CR 712.9).
+//
 // Reports false, having done nothing, when no target is on the
 // battlefield. Caller must hold g.mu (write); effects call it from the
 // resolution frame, which does.
 func (g *Game) BecomeCopyForEffect(sourceID, copied uuid.UUID, targets []uuid.UUID, v PrintedValues, d Duration, label string) bool {
+	v = v.singleFaced()
 	affected := g.PinnedObjectsLocked(targets...)
 	if len(affected) == 0 {
 		return false

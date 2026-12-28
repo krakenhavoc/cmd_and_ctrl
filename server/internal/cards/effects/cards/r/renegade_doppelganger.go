@@ -16,7 +16,8 @@ import (
 //	 become a copy of that creature until end of turn. (If it does, it loses
 //	 this ability for the rest of the turn.)"
 //
-// The copy lasts until end of turn (CR 707.2, 611.2). "Loses this ability for
+// The copy lasts until end of turn (CR 707.2, 611.2), and is of the creature
+// as it last existed if it has left by then (CR 608.2h). "Loses this ability for
 // the rest of the turn" is a note on the Doppelganger naming this turn: once
 // it really became a copy this turn the trigger no longer applies, even if
 // the creature it copied has this very ability. A "no" spends nothing, and a
@@ -34,9 +35,10 @@ func init() {
 			return nil
 		}
 		copied, err := effects.BecomeCopy{
-			Targets: []uuid.UUID{item.SourceCardID},
-			Of:      item.Trigger.Event.CardID,
-			Label:   label,
+			Targets:  []uuid.UUID{item.SourceCardID},
+			Of:       item.Trigger.Event.CardID,
+			OfObject: item.Trigger.Object.Ref(),
+			Label:    label,
 		}.ApplyReports(ctx)
 		if err != nil || !copied {
 			return err

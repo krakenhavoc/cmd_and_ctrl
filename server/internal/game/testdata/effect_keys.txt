@@ -6314,6 +6314,7 @@ tail jacob-frye/copy-and-cast
 tail jailbreak/entered
 tail janice-rand-essential-aide/reveal-until-land
 tail jarads-orders/choose
+tail jaxis-the-troublemaker/blitz-the-copy
 tail jaya-fiery-negotiator/choose-exiled
 tail jessie-zane/viper-draws-on-enter
 tail jesters-mask/search-for-that-many
@@ -6564,6 +6565,7 @@ tail noxious-vapors/discard-next
 tail nurturing-pixie/counter-if-returned
 tail nyla-shirshu-sleuth/lose-x-make-x-clues
 tail nyx/devotion-mana
+tail offsprings-revenge/haste-until-your-next-turn
 tail okiba-salvage/counters
 tail oko-shadowmoor-scion/after-mill
 tail oko-shadowmoor-scion/emblem-type
@@ -8032,6 +8034,7 @@ tail then/whirlpool-whelm-clashed
 tail then/whispering-specter-discard
 tail then/winds-of-change-shuffled
 tail then/witchs-vengeance-type-chosen
+tail then/with-the-created-tokens
 tail then/woodland-guidance-clashed
 tail then/worldpurge-after-the-bounce
 tail then/worldpurge-shuffle

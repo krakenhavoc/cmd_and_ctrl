@@ -55,9 +55,12 @@ func floodOfMarsAttack(g *game.Game, item *game.StackItem) error {
 		return nil
 	}
 	if c.IsCreature() {
+		// "This creature" as it last existed, if it has left (CR 608.2h).
+		this, _ := ctx.SourceRef()
 		if err := (effects.BecomeCopy{
 			Targets:  []uuid.UUID{id},
 			Of:       item.SourceCardID,
+			OfObject: this,
 			Duration: effects.CopyIndefinite,
 			Label:    "The Flood of Mars — becomes a copy of this creature",
 		}).Apply(ctx); err != nil {
