@@ -4750,6 +4750,12 @@ type CardView struct {
 	// Not redacted: attachment is public battlefield state exactly
 	// like attacking_target. Added in S24 (ADR 0036 decision 13).
 	AttachedTo *TargetRefView `json:"attached_to,omitempty"`
+	// HostLostGrants is set on an attachment whose host lost all
+	// abilities after it became attached (CR 613.1f, 613.7): the host
+	// doesn't have the abilities this card grants it, a ward among them
+	// (#9608, Turn to Frog on a creature wearing Lavaspur Boots). Its
+	// power and toughness bonus still applies.
+	HostLostGrants bool `json:"host_lost_grants,omitempty"`
 	// Auto signals that this card is in the S14 effect catalog —
 	// when it resolves (or ETBs), a registered effect fires
 	// automatically rather than relying on manual sandbox clicks.
@@ -7872,6 +7878,7 @@ func viewOfGameLocked(g *game.Game) GameView {
 		stampCombatTargets(g, &view)
 		stampNoUntap(g, &view.Battlefield)
 		stampDeathMarks(g, &view.Battlefield)
+		stampHostLostGrants(g, &view.Battlefield)
 		stampCombatDamageLimits(g, &view.Battlefield)
 		stampLandTypeEffects(g, &view.Battlefield)
 		stampAnthems(g, &view.Battlefield)
@@ -12537,6 +12544,35 @@ func stampDeathMarks(g *game.Game, view *ZoneView) {
 	}
 }
 
+// stampHostLostGrants is CardView.HostLostGrants on each attachment whose
+// host has lost what it grants (#9608).
+func stampHostLostGrants(g *game.Game, view *ZoneView) {
+	if g == nil || g.Battlefield == nil || view == nil {
+		return
+	}
+	cards := g.Battlefield.Cards
+	var lost map[uuid.UUID]*game.Card
+	for i := range cards {
+		if cards[i].HasLostAllAbilities() {
+			if lost == nil {
+				lost = map[uuid.UUID]*game.Card{}
+			}
+			lost[cards[i].InstanceID] = &cards[i]
+		}
+	}
+	if lost == nil {
+		return
+	}
+	for i := range view.Cards {
+		if i >= len(cards) {
+			break
+		}
+		if c := &cards[i]; c.AttachedTo.Kind == game.TargetCard {
+			view.Cards[i].HostLostGrants = g.GrantLostToAbilityRemovalForEffect(lost[c.AttachedTo.ID], c)
+		}
+	}
+}
+
 // stampCombatDamageLimits is CardView.CombatDamageLimit on each creature a
 // standing prevention covers (#7610).
 func stampCombatDamageLimits(g *game.Game, view *ZoneView) {
@@ -15925,6 +15961,8 @@ func redactCardForViewer(c CardView, known bool) CardView {
 	// S82 GAP12: and so does a loyalty-as-mana grant.
 	out.LoyaltyPay = nil
 	out.LandingAbilities = nil
+	// #9608: a face-down permanent grants nothing to lose (CR 708.2).
+	out.HostLostGrants = false
 	// ADR 0150: and so does "assist".
 	out.Assist = nil
 	// ADR 0202: an offer to splice onto it says it is an Arcane spell.

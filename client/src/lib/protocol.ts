@@ -7215,6 +7215,9 @@ export interface CardView extends CastSurfaceView {
   // derived by partitioning the battlefield on this field, so the
   // two directions cannot disagree.
   attached_to?: TargetRefView;
+  // #9608: on an attachment, its host lost all abilities after it was
+  // attached (CR 613.7), so the host has none of the abilities it grants.
+  host_lost_grants?: boolean;
   // S14: card is in the server's effect catalog — when it resolves
   // (or ETBs), a registered effect fires automatically rather than
   // requiring manual sandbox clicks. Omitted when false so
