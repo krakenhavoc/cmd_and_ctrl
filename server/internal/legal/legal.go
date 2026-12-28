@@ -902,8 +902,8 @@ type DiscardOrder func(c TargetCandidate) float64
 type ManaKeepOrder func(cast ManaKeepCast, c TargetCandidate) float64
 
 // XOffer names the X values worth announcing for `card`, a cast whose X is
-// paid in life or in mana, or a hand card cycled for X (#8753), inside the open range lo..hi (Options.OfferX,
-// #6711, #8259).
+// paid in life or in mana, or a hand card cycled for X (#8753), inside the
+// open range lo..hi (Options.OfferX, #6711, #8259).
 // Values outside the range, and the one already announced, are ignored.
 type XOffer func(card uuid.UUID, lo, hi int) []int
 
