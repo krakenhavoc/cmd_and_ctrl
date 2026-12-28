@@ -44,14 +44,10 @@ func init() {
 					return effects.ByYou(ev, source, lki, g)
 				},
 				"Kharis & The Beholder — create a 1/1 white Human creature token and make a charisma check",
-				func(g *game.Game, item *game.StackItem) error {
-					ctx := effects.NewContext(g, item)
-					if err := (effects.CreateToken{Template: effects.TokenCard("1/1 white Human"), N: 1}).Apply(ctx); err != nil {
-						return err
-					}
+				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 white Human"), N: 1}, effects.Instruction(func(ctx *effects.Context) error {
 					n := effects.CountYouControl(ctx, effects.Creature())
 					return effects.RollDice{Sides: 20, N: 1, Modifier: n, Then: kharisCharismaCheck}.Apply(ctx)
-				}),
+				}))),
 		},
 	})
 }

@@ -29,17 +29,11 @@ func init() {
 		PrintedKeywords: []string{"first strike", "haste"},
 		Triggered: []game.TriggeredAbility{
 			effects.Gap7KarlachReturn("Karlach, Tiefling Zealot"),
-			effects.Gap7KarlachFromAnyZone(effects.WhenThisSpecializes("Karlach, Tiefling Zealot — create a 2/2 white Knight creature token; creatures you control get +1/+1 and gain haste until end of turn", func(g *game.Game, item *game.StackItem) error {
-				ctx := effects.NewContext(g, item)
-				if err := (effects.CreateToken{Controller: ctx.Controller(), Template: effects.TokenCard("2/2 white Knight"), N: 1}).Apply(ctx); err != nil {
-					return err
-				}
-				yours := effects.And(effects.Creature(), effects.YouControl())
-				if err := (effects.BoostUntilEOT{Match: yours, Power: 1, Toughness: 1, Label: "Karlach, Tiefling Zealot — +1/+1"}).Apply(ctx); err != nil {
-					return err
-				}
-				return effects.GrantKeywordUntilEOT{Match: yours, Keywords: []string{"haste"}, Label: "Karlach, Tiefling Zealot — haste"}.Apply(ctx)
-			})),
+			effects.Gap7KarlachFromAnyZone(effects.WhenThisSpecializes("Karlach, Tiefling Zealot — create a 2/2 white Knight creature token; creatures you control get +1/+1 and gain haste until end of turn", effects.Do(
+				effects.CreateToken{Template: effects.TokenCard("2/2 white Knight"), N: 1},
+				effects.BoostUntilEOT{Match: effects.And(effects.Creature(), effects.YouControl()), Power: 1, Toughness: 1, Label: "Karlach, Tiefling Zealot — +1/+1"},
+				effects.GrantKeywordUntilEOT{Match: effects.And(effects.Creature(), effects.YouControl()), Keywords: []string{"haste"}, Label: "Karlach, Tiefling Zealot — haste"},
+			))),
 		},
 	})
 }

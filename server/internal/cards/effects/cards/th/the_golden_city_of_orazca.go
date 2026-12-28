@@ -33,16 +33,12 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.WheneverOneOrMoreCreaturesYouControlDealCombatDamageToAPlayer(nil,
 				"The Golden City of Orazca — create a Treasure token, then draw a card if you have the city's blessing",
-				func(g *game.Game, item *game.StackItem) error {
-					ctx := effects.NewContext(g, item)
-					if err := (effects.CreateToken{Template: effects.TreasureToken(), N: 1}).Apply(ctx); err != nil {
-						return err
-					}
-					if !effects.YouHaveTheCitysBlessing(g, ctx.Controller()) {
+				effects.Do(effects.CreateToken{Template: effects.TreasureToken(), N: 1}, effects.Instruction(func(ctx *effects.Context) error {
+					if !effects.YouHaveTheCitysBlessing(ctx.Game, ctx.Controller()) {
 						return nil
 					}
 					return effects.DrawCards{N: 1}.Apply(ctx)
-				}),
+				}))),
 			effects.WheneverChaosEnsues("The Golden City of Orazca — you may put a permanent card from your hand onto the battlefield tapped",
 				effects.Do(effects.PutFromHandOntoBattlefield{Optional: true, Tapped: true,
 					Label: "The Golden City of Orazca — you may put a permanent card from your hand onto the battlefield tapped"})),

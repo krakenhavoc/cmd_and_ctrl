@@ -22,14 +22,11 @@ func init() {
 		Name:         "Pulse of the Tangle",
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{Tokens: 1, CreatureTokens: 1, Answers: game.AnswerMakesBlocker},
-		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
-			if err := (effects.CreateToken{Controller: ctx.Controller(), Template: effects.TokenCard("3/3 green Beast"), N: 1}).Apply(ctx); err != nil {
-				return err
-			}
+		OnResolve: effects.ResolveSteps(effects.CreateToken{Template: effects.TokenCard("3/3 green Beast"), N: 1}, effects.Instruction(func(ctx *effects.Context) error {
 			if effects.OldD066AnOpponentControlsMoreCreatures(ctx.Game, ctx.Controller()) {
 				effects.OldD066ReturnSpellToHand(ctx.Game, ctx.Source())
 			}
 			return nil
-		},
+		})),
 	})
 }

@@ -45,18 +45,14 @@ func init() {
 				Label:   "+1: Create a 3/1 red Elemental creature token, then Elementals you control gain haste until end of turn.",
 				Cost:    effects.LoyaltyCost(1),
 				Purpose: game.Purpose{Tokens: 1, CreatureTokens: 1},
-				Effect: func(g *game.Game, item *game.StackItem) error {
-					ctx := effects.NewContext(g, item)
-					if err := (effects.CreateToken{Template: effects.TokenCard("3/1 red Elemental"), N: 1}).Apply(ctx); err != nil {
-						return err
-					}
-					for _, c := range effects.SubtypePermanentsYouControl(g, item.Controller, ctx.TextSubtype("Elemental")) {
+				Effect: effects.Do(effects.CreateToken{Template: effects.TokenCard("3/1 red Elemental"), N: 1}, effects.Instruction(func(ctx *effects.Context) error {
+					for _, c := range effects.SubtypePermanentsYouControl(ctx.Game, ctx.Controller(), ctx.TextSubtype("Elemental")) {
 						if err := (effects.GrantKeywordUntilEOT{Target: c.InstanceID, Keywords: []string{"haste"}, Label: "Chandra, Pride of Avishkar — haste"}).Apply(ctx); err != nil {
 							return err
 						}
 					}
 					return nil
-				},
+				})),
 			},
 			{
 				Label:   "−2: Chandra deals 3 damage to target creature or planeswalker.",

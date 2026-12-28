@@ -28,10 +28,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{Tokens: 1, CreatureTokens: 1, Answers: game.AnswerRemove},
 		Targets:      effects.TargetPlayer("target opponent", effects.Opponent()),
-		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
-			if err := (effects.CreateToken{Template: effects.TokenCard("5/5 black and red Elemental"), N: 1}).Apply(ctx); err != nil {
-				return err
-			}
+		OnResolve: effects.ResolveSteps(effects.CreateToken{Template: effects.TokenCard("5/5 black and red Elemental"), N: 1}, effects.Instruction(func(ctx *effects.Context) error {
 			victim := effects.TargetedPlayerOf(ctx)
 			if victim == uuid.Nil {
 				return nil
@@ -39,14 +36,14 @@ func init() {
 			black := effects.CountYouControl(ctx, effects.And(effects.Creature(), effects.OfColor("B")))
 			red := effects.CountYouControl(ctx, effects.And(effects.Creature(), effects.OfColor("R")))
 			if black > 0 {
-				ctx.Game.PlayerSacrificesNForEffect(item.SourceCardID, victim,
+				ctx.Game.PlayerSacrificesNForEffect(ctx.Source(), victim,
 					effects.SacrificeSpec("a creature", effects.Creature()), "Din of the Fireherd — sacrifice a creature", black)
 			}
 			if red > 0 {
-				ctx.Game.PlayerSacrificesNForEffect(item.SourceCardID, victim,
+				ctx.Game.PlayerSacrificesNForEffect(ctx.Source(), victim,
 					effects.SacrificeSpec("a land", effects.Land()), "Din of the Fireherd — sacrifice a land", red)
 			}
 			return nil
-		},
+		})),
 	})
 }

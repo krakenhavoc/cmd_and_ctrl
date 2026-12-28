@@ -1,6 +1,8 @@
 package cardsw
 
 import (
+	"github.com/google/uuid"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
@@ -105,17 +107,10 @@ func welcomeToWallUp(g *game.Game, item *game.StackItem) error {
 
 func welcomeToDinosaur(g *game.Game, item *game.StackItem) error {
 	ctx := effects.NewContext(g, item)
-	ids, err := g.CreateTokensForEffect(ctx.Controller(), ctx.TextToken(effects.TokenCard("3/3 green Dinosaur with trample")), 1, game.TokenEntryOptions{})
-	if err != nil {
-		return err
-	}
-	for _, id := range ids {
-		if err := (effects.GrantKeywordUntilEOT{Target: id, Keywords: []string{"haste"},
-			Label: "Welcome to . . . — the Dinosaur gains haste until end of turn"}).Apply(ctx); err != nil {
-			return err
-		}
-	}
-	return nil
+	return effects.CreateToken{
+		Template: effects.TokenCard("3/3 green Dinosaur with trample"), N: 1,
+		Then: effects.WithTheTokens{Card: "Welcome to . . .", Gain: []string{"haste"}, UntilEOT: true}.Then(ctx, uuid.Nil),
+	}.Apply(ctx)
 }
 
 func welcomeToDestroyWallsThenTransform(g *game.Game, item *game.StackItem) error {

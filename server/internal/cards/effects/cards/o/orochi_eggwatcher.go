@@ -30,12 +30,9 @@ func init() {
 			Label:   "{2}{G}, {T}: Create a 1/1 green Snake creature token. If you control ten or more creatures, flip this creature.",
 			Cost:    effects.Plus(effects.ManaCost("{2}{G}"), effects.TapCost()),
 			Purpose: game.Purpose{Answers: game.AnswerMakesBlocker},
-			Effect: func(g *game.Game, item *game.StackItem) error {
-				if err := (effects.CreateToken{Template: effects.TokenCard("1/1 green Snake"), N: 1}).Apply(effects.NewContext(g, item)); err != nil {
-					return err
-				}
-				return effects.FlipThisWhen(g, item, effects.YouControlAtLeast(10, game.Card.IsCreature))
-			},
+			Effect: effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 green Snake"), N: 1}, effects.Instruction(func(ctx *effects.Context) error {
+				return effects.FlipThisWhen(ctx.Game, ctx.Item, effects.YouControlAtLeast(10, game.Card.IsCreature))
+			})),
 		}},
 	})
 	effects.Register(effects.Spec{

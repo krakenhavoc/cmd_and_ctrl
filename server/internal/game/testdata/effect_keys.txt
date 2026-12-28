@@ -6099,6 +6099,7 @@ tail extraction-specialist/cant-attack-or-block
 tail eye-of-jace/graveyard-check
 tail f158/decisions-taken
 tail f195/orchard-land-then-next-player
+tail f195/orchard-worm-counters
 tail fabled-passage/untap-that-land
 tail faerie-artisans/exile-other-tokens
 tail faerie-impostor/after-bounce
@@ -7418,6 +7419,7 @@ tail then/chain-lightning-offer-red-payment
 tail then/chain-of-acid-offer-copy
 tail then/chain-of-vapor-offer-chain
 tail then/chain-sacrificed-offer-copy
+tail then/chainers-torment-horror-damage
 tail then/chancellor-of-the-mulligan-shuffle-draw
 tail then/chandra-acolyte-of-flame-elementals
 tail then/chandra-pyromaster-exiled
@@ -7501,6 +7503,7 @@ tail then/epiphany-at-the-drownyard-take
 tail then/expose-the-culprit-cloak
 tail then/expressive-iteration-exile
 tail then/extinction-type-chosen
+tail then/ezuris-predation-fights
 tail then/f155-combine-found-augment
 tail then/f269-shuffle-hand-next
 tail then/face-down-piles-to-hand
@@ -7520,8 +7523,10 @@ tail then/flaxen-intruder-sacrificed
 tail then/for-the-ancestors-type-chosen
 tail then/forbidden-ritual-punisher-sacrificed
 tail then/forbidden-ritual-sacrificed
+tail then/form-of-the-squirrel-link
 tail then/framed-artist-chosen
 tail then/frodo-adventurous-hobbit-draw
+tail then/frontline-heroism-copy
 tail then/full-flowering-populate-again
 tail then/furnace-scamp-damage
 tail then/gain-life-equal-to-damage-dealt
@@ -7586,6 +7591,7 @@ tail then/illusionary-presence-landwalk
 tail then/indomitable-creativity-shuffle
 tail then/industrial-advancement-sacrificed
 tail then/intrude-on-the-mind-take
+tail then/iroh-tea-master-counters
 tail then/iron-man-titan-of-innovation-sacrificed
 tail then/izoni-center-of-the-web-draw-two-gain-two
 tail then/jaces-mindseeker-cast
@@ -7614,6 +7620,7 @@ tail then/largepox-mill
 tail then/lash-out-clashed
 tail then/last-light-of-durins-day-search
 tail then/lavabrink-floodgates-sacrificed
+tail then/liberated-livestock-offers
 tail then/lich-knights-conquest-return
 tail then/liliana-of-the-veil-sacrifice-pile
 tail then/lim-duls-vault-bottomed
@@ -7639,6 +7646,7 @@ tail then/many-deeds-of-belzenlok-copy-chapter-3
 tail then/map-to-lorthoss-temple-lorthos
 tail then/march-from-velis-vel-type-chosen
 tail then/marit-lages-slumber-marit-lage
+tail then/match-the-odds-counters
 tail then/mazemind-tome-gain-life
 tail then/megatron-when-you-do
 tail then/memories-returning-bottomed
@@ -7729,8 +7737,10 @@ tail then/perforating-artist-punisher-sacrificed
 tail then/perish-the-thought-shuffled
 tail then/persecute-artist-chosen
 tail then/persecute-color-chosen
+tail then/phabine-bosss-confidant-pump
 tail then/phenomenon-investigators-draw
 tail then/photon-mighty-marvel-color-chosen
+tail then/pirk-heroic-captain-name
 tail then/pitchstone-wall-return
 tail then/plague-boiler-destroy
 tail then/planetary-annihilation-damage
@@ -7754,12 +7764,14 @@ tail then/provoke-the-trolls-pump
 tail then/pucas-eye-color-chosen
 tail then/pulling-teeth-clashed
 tail then/pure-reflection-create-token
+tail then/push-your-luck-after-the-bear
 tail then/put-found-artifacts-with-mana-value-2-or-less-onto-battlefield
 tail then/put-found-lands-onto-battlefield-tapped
 tail then/pygmy-hippo-schedule-lost-mana
 tail then/radiance-protection-from-chosen-color-until-eot
 tail then/radiant-lotus-color-chosen
 tail then/raise-the-palisade-type-chosen
+tail then/rashmi-and-ragavan-treasure-made
 tail then/reality-scramble-reveal
 tail then/reckless-endeavor-treasures
 tail then/redeem-the-lost-color-chosen
@@ -7942,6 +7954,7 @@ tail then/stay-hidden-shuffle-manifest
 tail then/std-b15-strongbox-raider-choose
 tail then/steam-augury-take
 tail then/stone-idol-trap-exile
+tail then/stonehewer-giant-avatar-attach
 tail then/string-of-disappearances-offer-payment
 tail then/stronghold-arena-lose-life
 tail then/strutting-turkey-exiled
@@ -7981,11 +7994,13 @@ tail then/the-stone-brain-draw
 tail then/the-stone-brain-named
 tail then/the-tale-of-tamiyo-copy-and-cast
 tail then/the-tale-of-tamiyo-milled
+tail then/the-war-games-goad
 tail then/thief-of-existence-exiled
 tail then/third-stage-of-magic-design-word-chosen
 tail then/this-is-how-it-ends-shuffle-choice
 tail then/thornplate-intimidator-punisher-sacrificed
 tail then/thought-hemorrhage-named
+tail then/throw-shade-at-your-end-step
 tail then/tibalts-trickery-exile-until
 tail then/tinybones-joins-up-lose-life
 tail then/tokenator-colors

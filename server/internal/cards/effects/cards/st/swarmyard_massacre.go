@@ -31,14 +31,11 @@ func init() {
 			Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepMinus, Amount: 2,
 				AmountCounted: game.SweepCountSubtypeYouControl, CountSubtype: "Insect,Rat,Spider,Squirrel", SparesSubtype: "Insect,Rat,Spider,Squirrel"},
 		},
-		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
-			if err := (effects.CreateToken{Template: effects.TokenCard("1/1 green Squirrel"), N: 2}).Apply(ctx); err != nil {
-				return err
-			}
+		OnResolve: effects.ResolveSteps(effects.CreateToken{Template: effects.TokenCard("1/1 green Squirrel"), N: 2}, effects.Instruction(func(ctx *effects.Context) error {
 			types := []string{ctx.TextSubtype("Insect"), ctx.TextSubtype("Rat"), ctx.TextSubtype("Spider"), ctx.TextSubtype("Squirrel")}
 			n := 0
 			for _, c := range ctx.Game.BattlefieldCardsForEffect() {
-				if c.Controller == item.Controller && effects.Cmdr2B17HasAnySubtype(c, types) {
+				if c.Controller == ctx.Controller() && effects.Cmdr2B17HasAnySubtype(c, types) {
 					n++
 				}
 			}
@@ -52,6 +49,6 @@ func init() {
 				Power: -n, Toughness: -n,
 				Label: "Swarmyard Massacre — -1/-1 for each Insect, Rat, Spider or Squirrel you control",
 			}.Apply(ctx)
-		},
+		})),
 	})
 }

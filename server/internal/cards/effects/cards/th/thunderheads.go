@@ -1,6 +1,8 @@
 package cardsth
 
 import (
+	"github.com/google/uuid"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
@@ -28,17 +30,9 @@ func init() {
 		OptionalCosts: []game.AdditionalCost{effects.ReplicateMana("{2}{U}", 20)},
 		Triggered:     []game.TriggeredAbility{effects.Replicate()},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
-			made, err := ctx.Game.CreateTokensForEffect(ctx.Controller(),
-				ctx.TextToken(effects.TokenCard("3/3 blue Weird with defender and flying")), 1, game.TokenEntryOptions{})
-			if err != nil || len(made) == 0 {
-				return err
-			}
-			return effects.ScheduleDelayedTrigger{
-				At:         game.StepEnd,
-				Controller: ctx.Controller(),
-				Label:      "Thunderheads — exile the Weird token",
-				Cards:      made,
-				Body:       effects.ExileListedCardsBody,
+			return effects.CreateToken{
+				Template: effects.TokenCard("3/3 blue Weird with defender and flying"), N: 1,
+				Then: effects.WithTheTokens{Card: "Thunderheads", Exile: true}.Then(ctx, uuid.Nil),
 			}.Apply(ctx)
 		},
 	})
