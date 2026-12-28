@@ -15,8 +15,8 @@ import (
 // EventManaAbilityActivated — emitted for a manual activation and
 // for the auto-tapper alike, and narrower than "becomes tapped",
 // which is the difference between this card and Citadel of Pain —
-// and fires when the source is a land that is now tapped
-// (b20LandTappedForMana). Every player, the controller included; the
+// and fires when a land was tapped for it, one sacrificed by the
+// same cost included (B20LandTappedForMana). Every player, the controller included; the
 // damage is dealt by the enchantment, so it is noncombat damage from
 // a noncreature source, and the victim is the event's Actor, read at
 // resolution off the item's carried trigger context

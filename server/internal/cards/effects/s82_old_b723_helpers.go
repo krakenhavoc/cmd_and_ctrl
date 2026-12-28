@@ -20,10 +20,7 @@ var S82OldB723WildfireDamage = RunThen("prompt-run/s82-old-b723-wildfire-damage"
 // ability of an Island that tapped it, whoever controls it. The tapper is the
 // event's actor.
 func S82OldB723TappedAnIsland(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
-	if !B20LandTappedForMana(ev, g) {
-		return false
-	}
-	c, ok := g.LookupCardForEffect(ev.Source)
+	c, ok := LandTappedForMana(ev, g)
 	return ok && IsLandWithSubtype("island")(c)
 }
 
