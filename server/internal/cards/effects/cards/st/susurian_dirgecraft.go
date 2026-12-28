@@ -28,9 +28,9 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.TriggerEdictOf(game.EdictOpponents, effects.WhenThisEnters("Susurian Dirgecraft — each opponent sacrifices a nontoken creature", effects.Do(effects.EachPlayerSacrifices{
-				ExceptController: true,
-				Match:            effects.And(effects.Creature(), effects.Not(effects.IsTokenPredicate())),
-				Label:            "a nontoken creature",
+				OpponentsOnly: true,
+				Match:         effects.And(effects.Creature(), effects.Not(effects.IsTokenPredicate())),
+				Label:         "a nontoken creature",
 			}))),
 		},
 		Activated: []effects.ActivatedAbility{effects.Station()},

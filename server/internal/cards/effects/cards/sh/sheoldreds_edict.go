@@ -34,13 +34,13 @@ func init() {
 		),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			if ctx.HasMode(0) {
-				return effects.EachPlayerSacrifices{ExceptController: true, Match: effects.B04NontokenCreature, Label: "a nontoken creature"}.Apply(ctx)
+				return effects.EachPlayerSacrifices{OpponentsOnly: true, Match: effects.B04NontokenCreature, Label: "a nontoken creature"}.Apply(ctx)
 			}
 			if ctx.HasMode(1) {
-				return effects.EachPlayerSacrifices{ExceptController: true, Match: effects.And(effects.Creature(), effects.IsTokenPredicate()), Label: "a creature token"}.Apply(ctx)
+				return effects.EachPlayerSacrifices{OpponentsOnly: true, Match: effects.And(effects.Creature(), effects.IsTokenPredicate()), Label: "a creature token"}.Apply(ctx)
 			}
 			if ctx.HasMode(2) {
-				return effects.EachPlayerSacrifices{ExceptController: true, Match: effects.Planeswalker(), Label: "a planeswalker"}.Apply(ctx)
+				return effects.EachPlayerSacrifices{OpponentsOnly: true, Match: effects.Planeswalker(), Label: "a planeswalker"}.Apply(ctx)
 			}
 			return nil
 		},

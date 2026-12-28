@@ -30,10 +30,10 @@ func init() {
 			effects.TriggerEdictOf(game.EdictOpponents, effects.WhenYouSetThisSchemeInMotion("Only Blood Ends Your Nightmares — each opponent sacrifices a creature; each who didn't discards two cards",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.EachPlayerSacrifices{
-						ExceptController: true,
-						Match:            effects.Creature(),
-						Label:            "a creature",
-						Keyed:            onlyBloodEndsYourNightmaresEdicted,
+						OpponentsOnly: true,
+						Match:         effects.Creature(),
+						Label:         "a creature",
+						Keyed:         onlyBloodEndsYourNightmaresEdicted,
 					}.Apply(effects.NewContext(g, item))
 				})),
 		},

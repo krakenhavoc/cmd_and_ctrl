@@ -34,7 +34,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.TriggerEdictOf(game.EdictOpponents, effects.WhenThisEnters("Tithing Blade — each opponent sacrifices a creature",
-				effects.Do(effects.EachPlayerSacrifices{ExceptController: true, Match: effects.Creature(), Label: "a creature"}))),
+				effects.Do(effects.EachPlayerSacrifices{OpponentsOnly: true, Match: effects.Creature(), Label: "a creature"}))),
 		},
 		Activated: []effects.ActivatedAbility{
 			effects.Craft("Craft with creature {4}{B}", "{4}{B}", effects.CraftWith("creature")),

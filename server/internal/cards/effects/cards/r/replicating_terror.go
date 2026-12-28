@@ -27,10 +27,10 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.EachPlayerSacrifices{
-				ExceptController: true,
-				Match:            effects.And(effects.Creature(), effects.Not(effects.IsTokenPredicate())),
-				Label:            "a nontoken creature",
-				Keyed:            replicatingTerrorSacrificed,
+				OpponentsOnly: true,
+				Match:         effects.And(effects.Creature(), effects.Not(effects.IsTokenPredicate())),
+				Label:         "a nontoken creature",
+				Keyed:         replicatingTerrorSacrificed,
 			}.Apply(ctx)
 		},
 	})

@@ -31,10 +31,10 @@ func init() {
 		SelfCostModifiers: []game.CostModifier{effects.VisionsFlashbackDiscount()},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.EachPlayerSacrifices{
-				ExceptController: true,
-				Match:            effects.Artifact(),
-				Label:            "an artifact",
-				Keyed:            visionsOfRuinEdicted,
+				OpponentsOnly: true,
+				Match:         effects.Artifact(),
+				Label:         "an artifact",
+				Keyed:         visionsOfRuinEdicted,
 			}.Apply(ctx)
 		},
 	})

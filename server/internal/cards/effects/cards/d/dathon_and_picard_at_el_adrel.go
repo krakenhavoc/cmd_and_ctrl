@@ -41,9 +41,9 @@ func init() {
 			effects.ModeDoing("Shaka, When the Walls Fell — Each opponent sacrifices a nontoken artifact or enchantment of their choice.", nil,
 				func(_ *game.StackItem, ctx *effects.Context, _ int) error {
 					return effects.EachPlayerSacrifices{
-						ExceptController: true,
-						Match:            effects.And(effects.Or(effects.Artifact(), effects.Enchantment()), effects.Not(effects.IsTokenPredicate())),
-						Label:            "a nontoken artifact or enchantment",
+						OpponentsOnly: true,
+						Match:         effects.And(effects.Or(effects.Artifact(), effects.Enchantment()), effects.Not(effects.IsTokenPredicate())),
+						Label:         "a nontoken artifact or enchantment",
 					}.Apply(ctx)
 				}),
 		),

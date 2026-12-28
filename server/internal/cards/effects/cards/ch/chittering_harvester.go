@@ -30,7 +30,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.TriggerEdictOf(game.EdictOpponents, effects.On(game.EventMutate, effects.ThisCreatureMutates, "Chittering Harvester — each opponent sacrifices a creature of their choice",
 				func(g *game.Game, item *game.StackItem) error {
-					return effects.EachPlayerSacrifices{ExceptController: true, Match: effects.Creature(), Label: "a creature"}.Apply(effects.NewContext(g, item))
+					return effects.EachPlayerSacrifices{OpponentsOnly: true, Match: effects.Creature(), Label: "a creature"}.Apply(effects.NewContext(g, item))
 				})),
 		},
 	})

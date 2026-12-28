@@ -33,9 +33,9 @@ func init() {
 			// already resolved the card post-move so its
 			// controller is still readable.
 			effects.TriggerWithPurpose(effects.WheneverACreatureYouControlDies("Butcher of Malakir — each opponent sacrifices a creature", effects.Do(effects.EachPlayerSacrifices{
-				ExceptController: true,
-				Match:            effects.Creature(),
-				Label:            "a creature",
+				OpponentsOnly: true,
+				Match:         effects.Creature(),
+				Label:         "a creature",
 			})), game.Purpose{DeathPayoff: true, Answers: game.AnswerRemove, EdictPlayer: game.EdictOpponents}),
 		},
 	})

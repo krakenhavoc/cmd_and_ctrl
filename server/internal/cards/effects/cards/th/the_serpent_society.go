@@ -40,9 +40,9 @@ func init() {
 			effects.TriggerEdictOf(game.EdictOpponents, effects.On(game.EventLTB, anotherDeathtouchCreatureYouControlDied,
 				"The Serpent Society — each opponent sacrifices a nontoken creature",
 				effects.Do(effects.EachPlayerSacrifices{
-					ExceptController: true,
-					Match:            effects.And(effects.Creature(), effects.Not(effects.IsTokenPredicate())),
-					Label:            "a nontoken creature",
+					OpponentsOnly: true,
+					Match:         effects.And(effects.Creature(), effects.Not(effects.IsTokenPredicate())),
+					Label:         "a nontoken creature",
 				}))),
 		},
 	})

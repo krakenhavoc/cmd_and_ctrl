@@ -58,9 +58,9 @@ func init() {
 				game.Purpose{Answers: game.AnswerValue}),
 			effects.ModeWithPurpose(effects.ModeSteps("Each opponent sacrifices a creature with the greatest power among creatures they control.", nil,
 				effects.EachPlayerSacrifices{
-					ExceptController: true,
-					Match:            effects.GreatestPowerYouControl(),
-					Label:            "a creature with the greatest power among creatures you control",
+					OpponentsOnly: true,
+					Match:         effects.GreatestPowerYouControl(),
+					Label:         "a creature with the greatest power among creatures you control",
 				}),
 				game.Purpose{Answers: game.AnswerRemove}),
 		),

@@ -1721,9 +1721,9 @@ var PlusOneCounterOnTheTarget = Do(CounterOnChosenTarget{Kind: game.CounterPlusO
 // (Ultimo, Civilization's End; Origin of Black Widow's chapter I).
 func EachOpponentSacrificesACreature(g *game.Game, item *game.StackItem) error {
 	return EachPlayerSacrifices{
-		ExceptController: true,
-		Match:            Creature(),
-		Label:            "a creature",
+		OpponentsOnly: true,
+		Match:         Creature(),
+		Label:         "a creature",
 	}.Apply(NewContext(g, item))
 }
 

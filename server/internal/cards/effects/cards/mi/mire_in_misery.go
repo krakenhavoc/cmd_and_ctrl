@@ -23,9 +23,9 @@ func init() {
 		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.EachPlayerSacrifices{
-				ExceptController: true,
-				Match:            effects.Or(effects.Creature(), effects.Enchantment()),
-				Label:            "a creature or enchantment",
+				OpponentsOnly: true,
+				Match:         effects.Or(effects.Creature(), effects.Enchantment()),
+				Label:         "a creature or enchantment",
 			}.Apply(ctx)
 		},
 	})

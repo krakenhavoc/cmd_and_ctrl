@@ -68,10 +68,10 @@ func init() {
 // optional put.
 func grimCaptainAttacks(g *game.Game, item *game.StackItem) error {
 	return effects.EachPlayerSacrifices{
-		ExceptController: true,
-		Match:            effects.Nonland(),
-		Label:            "a nonland permanent",
-		Keyed:            grimCaptainEdicted,
+		OpponentsOnly: true,
+		Match:         effects.Nonland(),
+		Label:         "a nonland permanent",
+		Keyed:         grimCaptainEdicted,
 	}.Apply(effects.NewContext(g, item))
 }
 

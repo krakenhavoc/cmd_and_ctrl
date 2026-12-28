@@ -50,9 +50,9 @@ func init() {
 				theWrathOfKhanChapterTwo),
 			TriggerEdictOf(game.EdictOpponents, ChapterTrigger(3, SagaChapterLabel(name, 3, "each opponent sacrifices a nontoken permanent"),
 				Do(EachPlayerSacrifices{
-					ExceptController: true,
-					Match:            Not(IsTokenPredicate()),
-					Label:            "a nontoken permanent",
+					OpponentsOnly: true,
+					Match:         Not(IsTokenPredicate()),
+					Label:         "a nontoken permanent",
 				}))),
 		},
 	})

@@ -23,7 +23,7 @@ func init() {
 		Name:         "Song of Point Prime",
 		Completeness: effects.CompletenessFull,
 		OnResolve: effects.ResolveSteps(
-			effects.EachPlayerSacrifices{ExceptController: true, Match: effects.Creature(), Label: "a creature"},
+			effects.EachPlayerSacrifices{OpponentsOnly: true, Match: effects.Creature(), Label: "a creature"},
 			effects.CheckConjure("Song of Point Prime", effects.Conjure{Names: []string{"Cantor of the Refrain"}, Zone: game.ZoneGraveyard}),
 		),
 	})
