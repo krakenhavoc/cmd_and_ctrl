@@ -1498,6 +1498,23 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 				}
 				return 1, why
 			}
+			// #9579: the bot's own "pay {1} to draw?" between two of its
+			// plan's casts, or with a held card's mana on an opponent's
+			// turn (may_pay_draw.go).
+			if decline, why, ok := p.ownDrawAgainstPlan(st, ch); ok {
+				yes := cp.Apply != nil && *cp.Apply
+				if yes == decline {
+					return 0.25, why
+				}
+				return 1, why
+			}
+			if decline, why, ok := p.ownDrawAgainstHeld(st, ch); ok {
+				yes := cp.Apply != nil && *cp.Apply
+				if yes == decline {
+					return 0.25, why
+				}
+				return 1, why
+			}
 			// #3615: Smothering Tithe in the bot's own draw step, before
 			// any plan (tax_before_main.go).
 			// #8300: Hellkite Charger's added combat
