@@ -326,6 +326,11 @@ func (k FaceDownKind) HasWard() bool {
 // faceDownWardLocked rather than calling this.
 var CatalogFaceDownWard func() []TriggeredAbility
 
+// FaceDownWardGrantKey names the ability bundle that is the same ward on a
+// COPY of a disguised or cloaked permanent (faceDownCopiableValues). The
+// effects package files it. An on-disk key.
+const FaceDownWardGrantKey = "rules/face-down-ward"
+
 // faceDownWardLocked is the ward a face-down object has right now: the
 // disguise and cloak rows of the kind table, and nothing for the other
 // four kinds or for any face-up card in the game.
