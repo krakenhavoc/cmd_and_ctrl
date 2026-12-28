@@ -2724,7 +2724,7 @@ func (g *Game) castPermissionForClaimMatchingLocked(playerID uuid.UUID, card Car
 			// exile) accepts no claim but its own (permissionClaimOK), so
 			// handing it this one refused a cast Muldrotha or Yawgmoth's
 			// Will beside it allows, whenever it happened to come first.
-			if perm := g.castPermissionLocked(playerID, card, zone, func(perm *CastPermission) bool {
+			if perm := g.usablePermissionLocked(playerID, card, zone, func(perm *CastPermission) bool {
 				return perm.atPrintedCost() && acceptsPermission(accept, perm)
 			}); perm != nil {
 				return perm
@@ -2743,7 +2743,7 @@ func (g *Game) castPermissionForClaimMatchingLocked(playerID uuid.UUID, card Car
 		// Only those are skipped: a flat-priced permission keeps its place,
 		// so its free cast is never traded for the printed cost. A land is
 		// played, not cast, and is answered below.
-		if perm := g.castPermissionLocked(playerID, card, zone, func(perm *CastPermission) bool {
+		if perm := g.usablePermissionLocked(playerID, card, zone, func(perm *CastPermission) bool {
 			return permissionClaimOK(card, nil, perm) && acceptsPermission(accept, perm)
 		}); perm != nil {
 			return perm
@@ -2756,13 +2756,41 @@ func (g *Game) castPermissionForClaimMatchingLocked(playerID uuid.UUID, card Car
 		// Future Sight or Oracle of Mul Daya beside it lets be played. The
 		// first one that opens a land play is the one it uses; with none,
 		// the answer is the first permission as before.
-		if perm := g.castPermissionLocked(playerID, card, zone, func(perm *CastPermission) bool {
+		if perm := g.usablePermissionLocked(playerID, card, zone, func(perm *CastPermission) bool {
 			return !perm.CastOnly && acceptsPermission(accept, perm)
 		}); perm != nil {
 			return perm
 		}
 	}
 	return g.castPermissionLocked(playerID, card, zone, accept)
+}
+
+// usablePermissionLocked is castPermissionLocked for a card two permissions
+// open. A player who holds both names the one they use as they begin to play
+// the card (Muldrotha, the Gravetide's ruling), and the engine has no question
+// for it, so it takes the one a player would. It is the first `accept` takes,
+// unless that one is at the printed cost with its window shut and another at
+// the printed cost has its window open: Mystic Forge beside Elsha of the
+// Infinite, whose permission is the one that says "as though it had flash"
+// (CR 601.3).
+//
+// A permission that names a price keeps its place on both sides, so a free
+// cast is never traded for the printed cost.
+//
+// Caller must hold g.mu.
+func (g *Game) usablePermissionLocked(playerID uuid.UUID, card Card, zone ZoneKind, accept func(*CastPermission) bool) *CastPermission {
+	first := g.castPermissionLocked(playerID, card, zone, accept)
+	if first == nil || !first.atPrintedCost() {
+		return first
+	}
+	if !card.IsLand() && !g.CastTimingOpenLocked(playerID, card, zone, first) {
+		if open := g.castPermissionLocked(playerID, card, zone, func(perm *CastPermission) bool {
+			return perm.atPrintedCost() && acceptsPermission(accept, perm) && g.CastTimingOpenLocked(playerID, card, zone, perm)
+		}); open != nil {
+			first = open
+		}
+	}
+	return first
 }
 
 // printedCostPermissionForOffersLocked is the first live permission at
