@@ -83,13 +83,14 @@ func TestUpkeepRowStepsRefuseWhatTheyDontDescribe(t *testing.T) {
 		board   func(g *game.Game, me *game.Player, src uuid.UUID)
 		refuses bool
 	}{
-		"damage to a plain creature":         {step: giant, board: mine(func(*game.Card) {})},
-		"a regeneration shield":              {step: giant, refuses: true, board: mine(func(c *game.Card) { c.RegenerationShields = 1 })},
-		"a creature that is a planeswalker":  {step: giant, refuses: true, board: mine(func(c *game.Card) { c.TypeLine = "Planeswalker Creature — Troll" })},
-		"damage from a source with lifelink": {step: giant, refuses: true, board: source(func(c *game.Card) { c.Keywords = []string{"lifelink"} })},
+		"damage to a plain creature":        {step: giant, board: mine(func(*game.Card) {})},
+		"a regeneration shield":             {step: giant, refuses: true, board: mine(func(c *game.Card) { c.RegenerationShields = 1 })},
+		"a creature that is a planeswalker": {step: giant, refuses: true, board: mine(func(c *game.Card) { c.TypeLine = "Planeswalker Creature — Troll" })},
+		// Lifelink's gain is declared beside the damage (#8726).
+		"damage from a source with lifelink": {step: giant, board: source(func(c *game.Card) { c.Keywords = []string{"lifelink"} })},
 		"damage from a source with wither":   {step: giant, refuses: true, board: source(func(c *game.Card) { c.Keywords = []string{"wither"} })},
 		"descent counters":                   {step: descent, board: source(func(c *game.Card) { c.Counters = map[string]int{"descent": 2} })},
-		"descent damage with lifelink": {step: descent, refuses: true, board: source(func(c *game.Card) {
+		"descent damage with lifelink": {step: descent, board: source(func(c *game.Card) {
 			c.Counters, c.Keywords = map[string]int{"descent": 2}, []string{"lifelink"}
 		})},
 		"an opponent's commander in their library": {step: effects.ExileEachOpponentsGraveyard{}, refuses: true, board: func(g *game.Game, _ *game.Player, _ uuid.UUID) {

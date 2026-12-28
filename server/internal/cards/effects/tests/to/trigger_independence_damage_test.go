@@ -132,22 +132,27 @@ func TestVindictiveVampireDoesNotSeeItsOwnDeath(t *testing.T) {
 }
 
 // The record is what the damage reads: a Konrad that had lifelink as he
-// died deals lifelink damage from the graveyard, which the footprint does
-// not describe, so the batch keeps its prompt.
-func TestADepartedLifelinkSourceStillAsks(t *testing.T) {
-	g := effectstest.NewCatalogGame(t)
-	me := g.Seats[0]
-	konrad := pushLifelinkKonrad(g, me.ID)
-	reaper := effectstest.PushCatalogPermanent(g, me.ID, "Midnight Reaper", "Creature — Zombie Knight", effectstest.MidnightReaperOracle, false)
-	bear := effectstest.PushCatalogPermanent(g, me.ID, "Bear", "Creature — Bear", "", false)
-	before := promptsByReason(t, game.TriggerOrderReasonUndescribed)
-
-	wipe(g, konrad, reaper, bear)
-	if ch := effectstest.SettleUntilOrderPrompt(t, g); ch == nil {
-		t.Fatal("damage from a source that died with lifelink must keep the prompt")
-	}
-	if got := promptsByReason(t, game.TriggerOrderReasonUndescribed) - before; got != 1 {
-		t.Errorf("counted %v under undescribed, want 1", got)
+// died deals lifelink damage from the graveyard. Its gain is declared
+// (#8726), so with nothing that watches gains the batch doesn't ask, and
+// with Ajani's Pridemate on the board, which sees that gain, it does.
+func TestADepartedLifelinkSourceAsksOnlyBesideAGainWatcher(t *testing.T) {
+	for _, watcher := range []bool{false, true} {
+		g := effectstest.NewCatalogGame(t)
+		me := g.Seats[0]
+		konrad := pushLifelinkKonrad(g, me.ID)
+		reaper := effectstest.PushCatalogPermanent(g, me.ID, "Midnight Reaper", "Creature — Zombie Knight", effectstest.MidnightReaperOracle, false)
+		bear := effectstest.PushCatalogPermanent(g, me.ID, "Bear", "Creature — Bear", "", false)
+		if watcher {
+			effectstest.PushCatalogPermanent(g, me.ID, "Ajani's Pridemate", "Creature — Cat Soldier", effectstest.B24AjanisPridemateOracle, false)
+		}
+		wipe(g, konrad, reaper, bear)
+		ch := effectstest.SettleUntilOrderPrompt(t, g)
+		if watcher && ch == nil {
+			t.Error("a gain watcher beside damage from a source that died with lifelink must keep the prompt")
+		}
+		if !watcher && ch != nil {
+			t.Errorf("asked: %q", ch.TriggerOrderWhy)
+		}
 	}
 }
 

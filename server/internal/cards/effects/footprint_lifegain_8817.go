@@ -59,11 +59,15 @@ func (s CounterOnEachOfTypesYouControl) Footprint() (game.FootprintStep, bool) {
 // the item resolves (CR 608.2b). One step, not two, because the target's
 // legality is read once.
 //
-// Its footprints are game.FootprintCounterOnTargets and
-// game.FootprintGrantTargets with its Keywords.
+// ThatMany is "put that many <kind> counters" instead (Cat Café, after a
+// life gain): the triggering event's Amount, and N is unused.
+//
+// Its footprints are game.FootprintCounterOnTargets (AmountFromEvent for
+// ThatMany) and game.FootprintGrantTargets with its Keywords.
 type CounterThenKeywordsOnChosenTarget struct {
 	Kind     string
 	N        int
+	ThatMany bool
 	Keywords []string
 	Label    string
 }
@@ -73,17 +77,25 @@ func (s CounterThenKeywordsOnChosenTarget) Apply(ctx *Context) error {
 	if target == uuid.Nil {
 		return nil
 	}
-	if err := (AddCounter{Target: target, Kind: s.Kind, N: s.N}).Apply(ctx); err != nil {
+	n := s.N
+	if s.ThatMany {
+		n = ctx.Trigger().Event.Amount
+	}
+	if err := (AddCounter{Target: target, Kind: s.Kind, N: n}).Apply(ctx); err != nil {
 		return err
 	}
 	return GrantKeywordUntilEOT{Target: target, Keywords: s.Keywords, Label: s.Label}.Apply(ctx)
 }
 
 func (s CounterThenKeywordsOnChosenTarget) footprints() ([]game.FootprintStep, bool) {
+	counter := game.FootprintStep{Kind: game.FootprintCounterOnTargets, N: s.N, Counter: s.Kind}
+	if s.ThatMany {
+		counter = game.FootprintStep{Kind: game.FootprintCounterOnTargets, AmountFromEvent: true, Counter: s.Kind}
+	}
 	return []game.FootprintStep{
-		{Kind: game.FootprintCounterOnTargets, N: s.N, Counter: s.Kind},
+		counter,
 		{Kind: game.FootprintGrantTargets, Keywords: s.Keywords},
-	}, s.N > 0 && s.Kind != "" && len(s.Keywords) > 0
+	}, (s.N > 0 || s.ThatMany) && s.Kind != "" && len(s.Keywords) > 0
 }
 
 // CounterOnEachChosenTarget is "put N <kind> counters on each of them" for
