@@ -581,7 +581,7 @@ func (g *Game) payBlockTaxLocked(seat uuid.UUID, params DeclareBlockersParams) e
 	// #6191, CR 119.4: the life is checked before anything is paid, with
 	// the life the defender said they would pay for Phyrexian symbols.
 	if price.Life > 0 {
-		need := price.Life + max(params.PhyrexianLife, 0)*PhyrexianLifePerSymbol
+		need := WithPhyrexianLife(price.Life, params.PhyrexianLife)
 		if !g.CanPayLifeLocked(p, need) {
 			return &BlockTaxUnpaidError{Cost: price.Describe(), Err: fmt.Errorf("%w: paying %d life needs a life total of at least %d (CR 119.4)", ErrInvalidParam, need, need)}
 		}

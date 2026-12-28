@@ -1737,6 +1737,9 @@ export interface AutoTapPreview {
   // S82 GAP12: the most loyalty the announcement may spend as mana of
   // any colour (Ashiok, Genderfear). Absent for every other cast.
   loyalty_budget?: number;
+  // #9403: the life the announcement pays besides its mana and its
+  // Phyrexian symbols. Absent at zero.
+  life_owed?: number;
   // #2581: the spell's printed X ceiling, read now for the caster —
   // the largest X the cast may announce. Absent for a card with no
   // ceiling and on the ability branch.
