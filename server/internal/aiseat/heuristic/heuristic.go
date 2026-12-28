@@ -304,6 +304,9 @@ type state struct {
 	// drawsPerTurn is nextTurnCards, the cards the bot draws a turn
 	// (#7633, draw_punisher_lethal.go).
 	drawsPerTurn float64
+	// keySkipsUncounterable is Config.CounterWarySkipsUncounterable
+	// (#9589, counter_wary_uncounterable.go).
+	keySkipsUncounterable bool
 	// castsTheirCards is Config.CastSeesOpponentCards (#7270).
 	castsTheirCards bool
 	// splitHalfCasts is Config.SplitHalfCasts (#7879, split_half.go).
@@ -773,6 +776,8 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		goadEndsNoThreat: p.cfg.GoadEndsNoThreat,
 		// #7855 (doom_countered.go).
 		doomSkipsCountered: p.cfg.DoomSkipsCounteredSpells,
+		// #9589 (counter_wary_uncounterable.go).
+		keySkipsUncounterable: p.cfg.CounterWarySkipsUncounterable,
 		// #9176 (doom_ward.go).
 		doomWaitsForWard:  p.cfg.DoomWaitsForWard,
 		doomReadsCounters: p.cfg.DoomReadsTargetedCounters,

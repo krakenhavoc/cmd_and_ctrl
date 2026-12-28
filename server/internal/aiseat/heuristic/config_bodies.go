@@ -710,6 +710,14 @@ type BodyConfig struct {
 	// with CounterWaitCountsQueue. Off (the baseline and the arena's
 	// `heuristic-without:CounterWaitBaitsPair`) both wait.
 	CounterWaitBaitsPair bool
+	// CounterWarySkipsUncounterable keeps a cast the view marks as unable
+	// to be countered (CardView.CantBeCountered, #9047) out of
+	// WaryOfOpenCounters' key spells (counter_wary_uncounterable.go,
+	// #9589): no hold, no bait before it, and no place in #8459's queue.
+	// Dragonlord Dromoka waited a turn into 65% risk. Off (the baseline and
+	// the arena's `heuristic-without:CounterWarySkipsUncounterable`) it is
+	// played around like any other key spell.
+	CounterWarySkipsUncounterable bool
 	// CounterHoldActivatesLoyalty lets a key spell held for a later turn
 	// by WaryOfOpenCounters take the best loyalty activation priced over
 	// PassThreshold before its pass (counter_wary_activate.go, #8619): no
@@ -1195,6 +1203,8 @@ func bodyDefaults(c *BodyConfig) {
 	c.CounterHoldCastsRock = true
 	// #8650: and when next turn pays for both, the lesser goes now.
 	c.CounterWaitBaitsPair = true
+	// #9589: and a spell that can't be countered never waits on one.
+	c.CounterWarySkipsUncounterable = true
 	c.CounterHoldActivatesLoyalty = true
 	// #8483: and a counter war is fought only over a spell worth it.
 	c.CounterWarByStake = true
@@ -1385,6 +1395,7 @@ func bodyBaseline(c *BodyConfig) {
 	c.CounterWaitCountsQueue = false
 	c.CounterHoldCastsRock = false
 	c.CounterWaitBaitsPair = false
+	c.CounterWarySkipsUncounterable = false
 	c.CounterHoldActivatesLoyalty = false
 	c.CounterWarByStake = false
 	c.CounterWarGuardsLethal = false

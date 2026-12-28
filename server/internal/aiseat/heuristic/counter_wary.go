@@ -252,6 +252,10 @@ func (st *state) counterKeySpell(m legal.Move, v float64) (*protocol.CardView, c
 	if card == nil || isLand(card) {
 		return nil, cp, 0, false
 	}
+	if st.keyUncounterable(card, cp) {
+		// #9589 (counter_wary_uncounterable.go): no counter can touch it.
+		return nil, cp, 0, false
+	}
 	cost, ok := st.planCastCost(m, card, cp)
 	if !ok {
 		return nil, cp, 0, false
