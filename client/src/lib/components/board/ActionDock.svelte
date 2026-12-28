@@ -1010,6 +1010,9 @@
           <div class="dock-row" class:stack={req.rowLayout === "stack"}>
             {#if req.rowLead}<span class="row-lead">{req.rowLead}</span>{/if}
             {#each rowPairs(req.row) as pair (pair[0].id)}
+              {#if pair[0].groupLead}<span class="row-lead group-lead" data-group-lead
+                  >{pair[0].groupLead}</span
+                >{/if}
               {#if pair.length > 1}
                 <span class="row-pair">
                   {#each pair as a (a.id)}{@render actionButton(a, "dock-btn row-btn")}{/each}
@@ -1509,6 +1512,13 @@
   .row-lead {
     font-size: 0.75rem;
     color: var(--fg-muted);
+  }
+  /* #9950: a team's lead opens its players' group; it reads as a label,
+     not a button, so it carries no border. */
+  .row-lead.group-lead {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
   }
   .dock-btn.row-btn {
     min-height: 28px;

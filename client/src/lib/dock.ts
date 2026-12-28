@@ -87,6 +87,10 @@ export interface DockAction {
   // A row button pushed to the row's far end, apart from the options
   // (a vote's "end vote").
   alignEnd?: boolean;
+  // A lead the dock draws before this button, opening a group of the
+  // row's buttons: a team's players in an attack or target row (#9950),
+  // "Team 2 · 24 life", so the two read as one team with one life total.
+  groupLead?: string;
 }
 
 // The server refused something the request sent, and the request has

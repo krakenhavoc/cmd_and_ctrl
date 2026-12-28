@@ -52,7 +52,7 @@
   import { presenceChip, standInSinceText } from "../../away";
   import { voiceSeatBadge, voiceSeats } from "../../voiceRoom";
   import { L } from "../../labels";
-  import type { InfluenceMark, StarMark } from "../../teams";
+  import { teamColor, type InfluenceMark, type StarMark } from "../../teams";
   import { freeStickerCount, sheetsTitle, ticketCostText } from "../../stickers";
 
   type ActionSender = (type: ActionType, params?: ActionPayload["params"], player?: string) => void;
@@ -113,6 +113,13 @@
     // names of this seat's own two enemies.
     star?: StarMark | null;
     starEnemies?: readonly string[];
+    // #9950: at a team table, whether this seat is on the viewer's team
+    // (their own or a teammate's): its tag reads "Your team".
+    myTeam?: boolean;
+    // #9950: the seat's life and poison are its team's and the board says
+    // them once, on the team's plate (CR 810.4, 810.10), so the seat does
+    // not show them again. Your own steppers stay on the plate.
+    sharedLife?: boolean;
   }
 
   const {
@@ -137,6 +144,8 @@
     damageMark = [],
     star = null,
     starEnemies = [],
+    myTeam = false,
+    sharedLife = false,
   }: Props = $props();
 
   // The steppers and marker toggles are for a seat still in the game
@@ -430,7 +439,11 @@
           ? `reaches ${seat.range_of_influence} seats each way; the team loses if this player loses`
           : `reaches ${seat.range_of_influence} seat each way; guards the team's emperor`) +
           (rangeNames.length > 0 ? `. In range: ${rangeNames.join(", ")}` : "")}
-        >{L.teamName(seat.team)} · {seat.emperor ? L.emperorRole : L.generalRole}</span
+        style:--team-color={teamColor(seat.team)}
+        data-team={seat.team}
+        >{myTeam ? L.yourTeam : L.teamName(seat.team)} · {seat.emperor
+          ? L.emperorRole
+          : L.generalRole}</span
       >
       {#if influence}
         <!-- #8605: whether your spells and attacks reach this opponent
@@ -457,8 +470,10 @@
       <span
         class="tag team"
         data-dice-avoid
-        title="shares its life total and poison counters with its teammate"
-        >{L.teamName(seat.team)}</span
+        data-team={seat.team}
+        style:--team-color={teamColor(seat.team)}
+        title={`${L.teamName(seat.team)}: shares its life total and poison counters with its teammate`}
+        >{myTeam ? L.yourTeam : L.teamName(seat.team)}</span
       >
     {/if}
     <!-- ADR 0075 §2.1: the table's host, visible to everyone. It is a
@@ -578,7 +593,9 @@
            beside it in the same row, rather than overlaying the
            avatar a second time. -->
       <div class="life-row">
-        {#if canAdjust}
+        {#if sharedLife}
+          <!-- #9950: the team's plate says the shared life once. -->
+        {:else if canAdjust}
           <span class="life-chip">
             <button
               type="button"
@@ -639,7 +656,8 @@
            hidden from the a11y tree — the live region below announces
            the whole group as one sentence, and it is always mounted so
            the announcement is reliable (the CombatArrows pattern). -->
-      {#if popup}
+      <!-- #9950: a shared life change shows once, on the team's plate. -->
+      {#if popup && !sharedLife}
         {#key popup.key}
           <span
             class="dmg-popup"
@@ -834,7 +852,7 @@
             aria-label="initiative"><Icon name="sword" size={12} /></span
           >
         {/if}
-        {#if (seat.poison ?? 0) > 0}
+        {#if (seat.poison ?? 0) > 0 && !sharedLife}
           <span
             class="marker poison"
             title={`${seat.poison} poison`}
@@ -1697,6 +1715,12 @@
   .tag.team {
     margin-top: 0;
     margin-bottom: 2px;
+  }
+  /* #9950: the team's colour, the same as its band and plate. */
+  .tag.team[data-team] {
+    color: var(--team-color);
+    border-color: color-mix(in srgb, var(--team-color) 55%, transparent);
+    background: color-mix(in srgb, var(--team-color) 12%, transparent);
   }
   .tag.range {
     margin-top: 0;

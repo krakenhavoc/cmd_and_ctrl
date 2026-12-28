@@ -716,6 +716,43 @@ describe("the dock's requests", () => {
     expect(chosen).toEqual(["o2"]);
   });
 
+  it("groups a Two-Headed Giant team's players under the team and its shared life (#9950)", () => {
+    const teamed = (id: string, name: string, n: number, team: number): PlayerView => ({
+      ...seat(id, name, n),
+      team,
+      life: team === 2 ? 24 : 30,
+    });
+    const view = gameView({
+      seats: [
+        teamed(ME, "Me", 0, 1),
+        teamed("mate", "Mate", 1, 1),
+        teamed(OPP, "Opp", 2, 2),
+        teamed("o2", "Two", 3, 2),
+      ],
+      teams: [
+        { team: 1, players: [ME, "mate"], life: 30 },
+        { team: 2, players: [OPP, "o2"], life: 24 },
+      ],
+      turn: turn({ step: "declare_attackers" } as Partial<TurnView>),
+    });
+    pushDockRequest(
+      attackRowRequest(
+        attackInput({
+          view,
+          plan: attackPlan({ defenders: [teamed("o2", "Two", 3, 2), teamed(OPP, "Opp", 2, 2)] }),
+        }),
+      ),
+    );
+    const d = mountDock();
+    const group = d.q('[role="group"][aria-label="declare attackers"]')!;
+    const leads = [...group.querySelectorAll("[data-group-lead]")].map((e) => e.textContent);
+    expect(leads).toEqual(["Team 2 · 24 life"]);
+    // Either player stays a separate choice (CR 805.10b), in seat order.
+    const names = [...group.querySelectorAll("button")].map((b) => b.textContent?.trim());
+    expect(names.indexOf("Opp")).toBeGreaterThanOrEqual(0);
+    expect(names.indexOf("Opp")).toBeLessThan(names.indexOf("Two"));
+  });
+
   it("answers an attack-tax refusal in the row, with Choose attackers… and dismiss", () => {
     let picked = 0;
     let dismissed = 0;
