@@ -619,6 +619,14 @@ type GeneralConfig struct {
 	// still counted. Off (the baseline and
 	// `heuristic-without:StopActivationLoops`) only casts are capped.
 	StopActivationLoops bool
+	// WinningLoopsRunOn lets a loop StopCastLoops, StopActivationLoops or
+	// StopOptionalLoops would stop run on past the cap while each time
+	// round lowers the opponents' remaining life and not the bot's
+	// (winning_loop.go, #9289): a drain loop is a win, not a stall. It
+	// still ends, at winningLoopCeiling or when the life stops falling.
+	// On in DefaultConfig; off in BaselineConfig and
+	// `heuristic-without:WinningLoopsRunOn`.
+	WinningLoopsRunOn bool
 	// CountLastOpponentOnce counts the last opponent's Strength once in
 	// ScoreEval when two seats are left (#8116, ADR 0126 §4 amendment of
 	// 2026-12-26). With one opponent the mean and the max are the same
@@ -781,6 +789,8 @@ func generalDefaults(c *GeneralConfig) {
 	c.StopCastLoops = true
 	// #8241: and so does a loop of its own activations.
 	c.StopActivationLoops = true
+	// #9289: but a loop draining the table runs on to the win.
+	c.WinningLoopsRunOn = true
 	// #8116: heads-up, the last opponent counts once.
 	c.CountLastOpponentOnce = true
 }
@@ -879,6 +889,7 @@ func generalBaseline(c *GeneralConfig) {
 	c.CommanderSkipsLeavesReturns = false
 	c.StopCastLoops = false
 	c.StopActivationLoops = false
+	c.WinningLoopsRunOn = false
 	c.CountLastOpponentOnce = false
 	// #9306
 	c.ConcedeOtherClocks = false
