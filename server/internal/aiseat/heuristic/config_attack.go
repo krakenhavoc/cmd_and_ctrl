@@ -894,6 +894,14 @@ type AttackConfig struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-walkersolo`.
 	AttackWalkerGangs bool
+	// AttackOwnBattles prices an attack at a battle the bot controls,
+	// which its protector defends (CR 310.9a), by the share of its
+	// defense the attacker removes of what defeating it is worth: the
+	// transformed face, cast for free (attack_battle.go, #9673). Off,
+	// every attack at a battle is skipped, so a Siege was never defeated:
+	// 61 cast and 0 attacked in judged119's 24 games. On in
+	// DefaultConfig; off in BaselineConfig.
+	AttackOwnBattles bool
 	// AttackPricesHitTriggers adds, to an attack at a player that
 	// connects (no blocker can profit from it), what the attacker's own
 	// "deals combat damage to a player" triggers are worth: a row that
@@ -1404,6 +1412,7 @@ func attackDefaults(c *AttackConfig) {
 	c.AttackPricesHitTriggers = true
 	// #7332: attackers at a planeswalker past its blockers.
 	c.AttackWalkerGangs = true
+	c.AttackOwnBattles = true
 	// #6640: a swing wider than the defender's blockers.
 	c.AttackWide = true
 	// #6795: free damage at a seat that cannot block is not passed.
@@ -1532,6 +1541,7 @@ func attackBaseline(c *AttackConfig) {
 	c.AttackKeepsHomeJobs = false
 	c.AttackPlaneswalkers = false
 	c.AttackWalkerGangs = false
+	c.AttackOwnBattles = false
 	c.AttackPricesHitTriggers = false
 	c.AttackWide = false
 	c.AttackOpenFree = false
