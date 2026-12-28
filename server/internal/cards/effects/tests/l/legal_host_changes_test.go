@@ -37,6 +37,32 @@ func TestAnAnimatedFortificationLetsGoOfItsLand(t *testing.T) {
 	}
 }
 
+// CR 702.16d: a land with protection from artifacts can't be fortified, and
+// lets go of a Fortification it already has.
+func TestAProtectedLandRefusesAFortification(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me := g.Seats[g.Turn.ActiveSeat]
+	effectstest.AdvanceToMain(t, g)
+	plain := attchkPush(g, me.ID, game.Card{Name: "Forest", TypeLine: "Basic Land — Forest"})
+	protected := attchkPush(g, me.ID, game.Card{
+		Name: "Protected Forest", TypeLine: "Land", Keywords: []string{"protection from artifacts"},
+	})
+	garrison := attchkPush(g, me.ID, game.Card{
+		Name: "Darksteel Garrison", TypeLine: "Artifact — Fortification", ManaCost: "{2}", OracleID: "48bf020e-45b9-4c27-82e0-80d942656a67",
+	})
+
+	attchkAttach(t, g, garrison, protected)
+	if effectstest.AttachedTo(t, g, garrison, protected) {
+		t.Error("the Garrison fortified a land with protection from artifacts")
+	}
+	attchkAttach(t, g, garrison, plain)
+	attchkAttach(t, g, garrison, protected)
+	attchkSettle(t, g)
+	if effectstest.AttachedTo(t, g, garrison, protected) {
+		t.Error("the Garrison moved to a land with protection from artifacts and stayed")
+	}
+}
+
 // A crewed Vehicle stops being a creature in the cleanup step: its Aura goes
 // to the graveyard, its Equipment lets go, and Grafted Wargear's trigger is
 // put on the stack in that same cleanup step (CR 514.3a).
