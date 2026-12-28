@@ -3411,7 +3411,7 @@ a698c9f5-325a-49f6-8902-eef09f4260c5	fCostModifiers	Lodestone Golem
 a6a257bd-ee19-4246-b997-5288e6fa41e1	fAdditionalCost | a0	Lesser Masticore
 a6a26261-1915-4699-a2e9-cca43b39a3eb	fBlockRules	Fleet-Footed Monk
 a6e7cbfc-6d5a-4a67-9dad-d512d3c97bda	t0 | t1	Brimaz, Blight of Oreskos
-a6f72f15-d103-49fb-a808-054b278d00a8	r0 | r1 | s0	Melira, Sylvok Outcast
+a6f72f15-d103-49fb-a808-054b278d00a8	r0 | s1 | s0	Melira, Sylvok Outcast
 a6fa840a-817c-4e84-9dd3-d28a011f2214	fSelfCostModifiers | t0	Molderhulk
 a70d9645-7c25-4fcb-9d16-fb73ce8b55e2	t0 | t1	Sanguine Evangelist
 a71448ce-8d57-418e-b862-bd526726074d	fOptionalCosts | t0.t1 | r0.fEntersWithCountersFromCast	Ravaging Riftwurm
@@ -4247,7 +4247,7 @@ cfc5dc9c-6f26-460b-a624-3681b8584eb3	s0.s1.s2 | a0	Zur, Eternal Schemer
 cffb9b7f-d52c-43e0-a4a6-b06dea83eb53	fTriggerDoublers	Naban, Dean of Iteration
 cffec16f-373b-43e7-a04c-4452987d7e02	t0 | t1	Ezuri, Stalker of Spheres
 d00607b1-77ce-4b89-ad04-763d0d390c5c	t0 | t1.r0	Revolutionist
-d0259f7d-9bd7-4722-8fb9-439768308516	fGameEndGates | r0	Darksteel Angel
+d0259f7d-9bd7-4722-8fb9-439768308516	fGameEndGates | s0	Darksteel Angel
 d04bce9a-822b-4a52-8826-b503ef5f5b2e	r0.fEntersWithCountersFromCast	Slumbering Trudge
 d04d2434-121e-4420-abfc-fa21ad5577c3	t0 | t1	Shard of the Void Dragon
 d058d075-9b5e-4ff5-b95f-cc8ab315d90d	t0 | t1	Battle Myrsphere

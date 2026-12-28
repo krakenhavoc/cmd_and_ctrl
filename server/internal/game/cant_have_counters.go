@@ -74,14 +74,24 @@ func (e Characteristic) refusesCounters() bool {
 }
 
 // cantHaveCounterKindLocked is cantHaveCountersLocked for one kind of counter:
-// the whole prohibition, or the +1/+1-only one (Blightbeetle's "creatures your
-// opponents control can't have +1/+1 counters put on them").
+// the whole prohibition, the +1/+1-only one (Blightbeetle's "creatures your
+// opponents control can't have +1/+1 counters put on them") or the -1/-1-only
+// one (Melira, Sylvok Outcast's "creatures you control can't have -1/-1
+// counters put on them").
 func (g *Game) cantHaveCounterKindLocked(c *Card, kind string) bool {
 	if g.cantHaveCountersLocked(c) {
 		return true
 	}
-	return kind == CounterPlusOne && c != nil && g.Battlefield != nil &&
-		g.landingEntryCounters != c.InstanceID && g.Battlefield.Contains(c.InstanceID) && c.Effective().CantHavePlusOneCounters
+	if kind != CounterPlusOne && kind != CounterMinusOne {
+		return false
+	}
+	if c == nil || g.Battlefield == nil || g.landingEntryCounters == c.InstanceID || !g.Battlefield.Contains(c.InstanceID) {
+		return false
+	}
+	if kind == CounterMinusOne {
+		return c.Effective().CantHaveMinusOneCounters
+	}
+	return c.Effective().CantHavePlusOneCounters
 }
 
 // counterPlacementRefusedLocked reports whether `ev` is a counter
@@ -132,7 +142,7 @@ func (g *Game) entryRefusesCounterLocked(ev *ReplacementEvent, entered uuid.UUID
 	default:
 		return g.cantHaveCounterKindLocked(findBattlefieldCard(g, entered), kind)
 	}
-	return la.noCounters || (kind == CounterPlusOne && la.noPlusOne)
+	return la.noCounters || (kind == CounterPlusOne && la.noPlusOne) || (kind == CounterMinusOne && la.noMinusOne)
 }
 
 // EntryCantHaveCounterForEffect is entryRefusesCounterLocked for an entry

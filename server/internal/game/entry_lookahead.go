@@ -77,9 +77,11 @@ type entryLookAhead struct {
 	keptGrants  []GrantedAbility
 	// noCounters: the permanent couldn't have counters put on it
 	// (Solemnity, Tatterkite; #7884), and noPlusOne: only +1/+1 counters
-	// (Blightbeetle). cant_have_counters.go reads them.
+	// (Blightbeetle), noMinusOne only -1/-1 counters (Melira, Sylvok
+	// Outcast). cant_have_counters.go reads them.
 	noCounters bool
 	noPlusOne  bool
+	noMinusOne bool
 }
 
 // losesReplacementRow reports whether the permanent would lack the single
@@ -150,6 +152,7 @@ func (g *Game) entryLookAheadLocked(ev *ReplacementEvent) entryLookAhead {
 		result.keptGrants = perm.effective.GrantedAbilities
 		result.noCounters = perm.effective.refusesCounters()
 		result.noPlusOne = perm.effective.CantHavePlusOneCounters
+		result.noMinusOne = perm.effective.CantHaveMinusOneCounters
 		if result.readAhead && IsSaga(perm) {
 			result.finalChapter = SagaFinalChapter(perm)
 		}
