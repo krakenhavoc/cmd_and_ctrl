@@ -112,9 +112,14 @@ func holdsReserve(c *heuristic.Config) { c.RaceSpendsSpareReserve = false }
 // reserve is spare, since every opponent's creature together (14) is
 // short of the bot's 33. All three go, Bolg's free death to Vorinclex
 // included: it is what keeps Vorinclex off Rendmaw.
+//
+// That reading needs Config.RaceMenaceGangJoins off: the race's defender
+// then can't gang Rendmaw, since Vorinclex alone kills it and menace
+// wants a second blocker. TestRaceSeesAMenaceGangOnRendmaw is this board
+// with it on.
 func TestRaceSpendsASpareReserveOnAKillOneRemovalCannotStop(t *testing.T) {
 	v, moves := rendmawBoard(t, 6)
-	got, why := declareRace(t, v, moves, nil)
+	got, why := declareRace(t, v, moves, noRaceMenaceGang)
 	if len(got) != 3 || !strings.Contains(why, "two-turn race") {
 		t.Fatalf("declared %v (%s); want the Bird, Rendmaw and Bolg in the race", got, why)
 	}
@@ -123,6 +128,28 @@ func TestRaceSpendsASpareReserveOnAKillOneRemovalCannotStop(t *testing.T) {
 	got, why = declareRace(t, v, moves, holdsReserve)
 	if len(got) != 1 || got[0] != cardID(1) || !strings.Contains(why, "2 now + 2 next turn") {
 		t.Fatalf("switch off: declared %v (%s); want the Bird's race alone, as before #7413", got, why)
+	}
+}
+
+func noRaceMenaceGang(c *heuristic.Config) { c.RaceMenaceGangJoins = false }
+
+// TestRaceSeesAMenaceGangOnRendmaw is #8490's second half, on the board
+// above. Vorinclex (6/6) kills Rendmaw (5/5 menace) alone, and with
+// Config.RaceMenaceGangJoins the race's defender adds its cheapest
+// other blocker (CR 702.111b): Vorinclex and the Faerie kill Rendmaw,
+// Dockside chumps Bolg, and the seat on 3 takes the Bird's 2. Next turn
+// Vorinclex holds Bolg, so the all-in's kill rests on the Bird as much
+// as the Bird's own race does, and it costs Rendmaw: the Bird races
+// alone. Off, the race saw no gang and sent all three into it.
+func TestRaceSeesAMenaceGangOnRendmaw(t *testing.T) {
+	v, moves := rendmawBoard(t, 6)
+	got, why := declareRace(t, v, moves, nil)
+	if len(got) != 1 || got[0] != cardID(1) || !strings.Contains(why, "2 now + 2 next turn") {
+		t.Fatalf("declared %v (%s); want the Bird's race alone, Rendmaw kept from the gang", got, why)
+	}
+	v, moves = rendmawBoard(t, 6)
+	if got, why = declareRace(t, v, moves, noRaceMenaceGang); len(got) != 3 {
+		t.Fatalf("switch off: declared %v (%s); want all three, the gang unseen", got, why)
 	}
 }
 

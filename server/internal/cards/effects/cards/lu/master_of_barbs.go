@@ -28,7 +28,7 @@ func init() {
 				return !ev.Combat && ev.Amount > 0 && g.IsOpponent(source.Controller, ev.Target) &&
 					g.PlayerByIDForEffect(ev.Target) != nil
 			}, "Master of Barbs — creatures you control get +1/+0 until end of turn",
-				effects.Do(effects.BoostUntilEOT{Match: effects.And(effects.Creature(), effects.YouControl()), Power: 1, Label: "Master of Barbs — +1/+0"}))),
+				effects.Do(effects.PumpEachCreatureYouControl{Power: 1, Label: "Master of Barbs — +1/+0"}))),
 		},
 	})
 }

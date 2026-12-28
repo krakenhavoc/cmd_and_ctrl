@@ -1,0 +1,2 @@
+date,tool,rev,table,seats,games,estimate,note
+2026-12-27T15:13:34Z,strength,feat/bot-r11-bot239-1@1b8f2e81f42f,"m3c-tricky-terrain,m3c-graveyard-overdrive,m3c-eldrazi-incursion,m3c-creative-energy;lcc-blood-rites,blc-family-matters,dsc-endless-punishment,mkc-deadly-disguise",4,48,0,heuristic vs heuristic-without:RaceMenaceGangJoins

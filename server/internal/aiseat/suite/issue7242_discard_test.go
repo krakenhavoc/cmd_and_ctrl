@@ -210,33 +210,17 @@ func TestDiscardSeesUncastableOnItsWindows(t *testing.T) {
 
 // TestDiscardSeesDeadCardsOnItsWindows: the four windows
 // Config.DiscardSeesDeadCards was written for pass with it on and miss
-// with it off. Two frozen views predate what the price reads (Kaervek's
-// damage_is_cast_mv, Brightstone Ritual's mana_counted) and stay known
-// misses, so they are asked with the field a live view now carries.
+// with it off. Two frozen views predated what the price reads (Kaervek's
+// damage_is_cast_mv, Brightstone Ritual's mana_counted); bot240 stamped
+// the live declaration onto the frozen files, so all four pass in the
+// suite.
 func TestDiscardSeesDeadCardsOnItsWindows(t *testing.T) {
 	asIs := func(p Position) Position { return p }
 	windows := map[string]func(Position) Position{
 		"judged-7833f2c6-658-s2":  asIs,
 		"judged-d32a21ac-1795-s0": asIs,
-		"judged-3f43e1c9-1821-s0": func(p Position) Position {
-			return stampHand(t, p, "Brightstone Ritual", func(c *protocol.CardView) {
-				ps := *c.Purpose
-				ps.ManaCounted, ps.ManaCountSubtype = "creatures_of_subtype", "Goblin"
-				c.Purpose = &ps
-			})
-		},
-		"judged-da80e21d-2070-s3": func(p Position) Position {
-			cards := append([]protocol.CardView(nil), p.Input.View.Battlefield.Cards...)
-			for i := range cards {
-				if cards[i].Name == "Kaervek the Merciless" {
-					rows := append([]protocol.AbilityRowView(nil), cards[i].AbilityRows...)
-					rows[0].Purpose = &protocol.PurposeView{Targets: &[]protocol.TargetPurposeView{{DamageIsCastMV: true}}}
-					cards[i].AbilityRows = rows
-				}
-			}
-			p.Input.View.Battlefield.Cards = cards
-			return p
-		},
+		"judged-3f43e1c9-1821-s0": asIs,
+		"judged-da80e21d-2070-s3": asIs,
 	}
 	off := heuristic.DefaultConfig()
 	off.DiscardSeesDeadCards = false

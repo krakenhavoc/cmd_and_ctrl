@@ -37,7 +37,7 @@ func init() {
 				}))),
 			effects.IfYouHaveAFullParty(effects.AtBeginningOfYourCombat("Squad Commander — creatures you control get +1/+0 and gain indestructible until end of turn",
 				effects.Do(
-					effects.BoostUntilEOT{Match: effects.And(effects.Creature(), effects.YouControl()), Power: 1, Label: "Squad Commander — +1/+0"},
+					effects.PumpEachCreatureYouControl{Power: 1, Label: "Squad Commander — +1/+0"},
 					effects.GrantKeywordUntilEOT{Match: effects.And(effects.Creature(), effects.YouControl()), Keywords: []string{"indestructible"}, Label: "Squad Commander — indestructible"},
 				))),
 		},

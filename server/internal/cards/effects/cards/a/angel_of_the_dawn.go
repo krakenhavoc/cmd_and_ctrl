@@ -24,7 +24,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Angel of the Dawn — creatures you control get +1/+1 and gain vigilance until end of turn",
 				effects.Do(
-					effects.BoostUntilEOT{Match: effects.And(effects.Creature(), effects.YouControl()), Power: 1, Toughness: 1, Label: "Angel of the Dawn — +1/+1"},
+					effects.PumpEachCreatureYouControl{Power: 1, Toughness: 1, Label: "Angel of the Dawn — +1/+1"},
 					effects.GrantKeywordUntilEOT{Match: effects.And(effects.Creature(), effects.YouControl()), Keywords: []string{"vigilance"}, Label: "Angel of the Dawn — vigilance"},
 				)),
 		},

@@ -28,7 +28,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{Answers: game.AnswerPump},
 		OnResolve: effects.ResolveSteps(
-			effects.BoostUntilEOT{Match: effects.And(effects.Creature(), effects.YouControl()), Power: 2, Label: "Gnawing Crescendo — +2/+0"},
+			effects.PumpEachCreatureYouControl{Power: 2, Label: "Gnawing Crescendo — +2/+0"},
 			effects.Instruction(func(ctx *effects.Context) error {
 				return effects.DelayedOnEvent{
 					Label:     "Gnawing Crescendo — create a 1/1 black Rat that can't block",

@@ -22,7 +22,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.WheneverYouCast(effects.Noncreature(), "Strongarm Monk — creatures you control get +1/+1 until end of turn",
-				effects.Do(effects.BoostUntilEOT{Match: effects.And(effects.Creature(), effects.YouControl()), Power: 1, Toughness: 1, Label: "Strongarm Monk — creatures you control get +1/+1"})),
+				effects.Do(effects.PumpEachCreatureYouControl{Power: 1, Toughness: 1, Label: "Strongarm Monk — creatures you control get +1/+1"})),
 		},
 	})
 }
