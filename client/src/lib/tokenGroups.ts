@@ -379,7 +379,8 @@ export interface GroupListContext {
 // they pick it. For an attack it is exactly the members that can
 // attack now — untapped, not summoning sick, not already attacking or
 // staged to (#9651) — so "attack with 5" never spends a slot on a token
-// the server would skip, and a second batch never re-aims the first. A block reaches for the untapped members; a target prompt for
+// the server would skip, and a second batch never re-aims the first. A
+// block reaches for the untapped members; a target prompt for
 // the legal ones. Tapping takes untapped first, so "select 3, tap"
 // taps three that were untapped.
 export function bulkCandidates(
