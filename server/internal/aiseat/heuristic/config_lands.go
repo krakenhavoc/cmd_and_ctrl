@@ -619,6 +619,15 @@ type LandConfig struct {
 	// and the arena's `heuristic-without:KnownLibraryCards`) a land put on
 	// the bottom is as likely a draw as any other.
 	KnownLibraryCards bool
+	// ShuffleReadsKnownTop charges a move that searches the bot's own
+	// library and shuffles it (a fetch, Sakura-Tribe Elder, Cultivate,
+	// Solemn Simulacrum's search) the top card the bot knows (Oracle of
+	// Mul Daya, Courser of Kruphix, a scry's keep), as that card's worth as
+	// the next draw less a random card's: a credit when the top is worse
+	// (shuffle_known_top.go, #9776, ADR 0247 §2). Off (the baseline and
+	// the arena's `heuristic-without:ShuffleReadsKnownTop`) a shuffle is
+	// priced as if the top were unknown.
+	ShuffleReadsKnownTop bool
 	// LandsWantedReadsLibrary raises the mana sources a land is wanted up
 	// to (LandsWanted, landWantedValue and drawFit) to the highest mana
 	// value, at most landsWantedCap, at which the bot's own library is
@@ -895,6 +904,8 @@ func landDefaults(c *LandConfig) {
 	// in hand.
 	c.WipeOutsCountHand = true
 	c.KnownLibraryCards = true
+	// #9776: a shuffle gives up the known top card.
+	c.ShuffleReadsKnownTop = true
 	// #8666: a land stays wanted while the library holds the top end.
 	c.LandsWantedReadsLibrary = true
 	// #8803: off. Pricing a draw by the lands the library still holds
@@ -1028,6 +1039,7 @@ func landBaseline(c *LandConfig) {
 	c.WipeReserveCountsOuts = false
 	c.WipeOutsCountHand = false
 	c.KnownLibraryCards = false
+	c.ShuffleReadsKnownTop = false
 	c.LandsWantedReadsLibrary = false
 	c.DrawnCardsReadLibrary = false
 	c.ShockPayNeedsTarget = false
