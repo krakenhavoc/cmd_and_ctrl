@@ -2742,9 +2742,22 @@ func (g *Game) castPermissionForClaimMatchingLocked(playerID uuid.UUID, card Car
 		// Muldrotha beside it allows, whenever it happened to come first.
 		// Only those are skipped: a flat-priced permission keeps its place,
 		// so its free cast is never traded for the printed cost. A land is
-		// played, not cast, and keeps the first permission.
+		// played, not cast, and is answered below.
 		if perm := g.castPermissionLocked(playerID, card, zone, func(perm *CastPermission) bool {
 			return permissionClaimOK(card, nil, perm) && acceptsPermission(accept, perm)
+		}); perm != nil {
+			return perm
+		}
+	}
+	if card.IsLand() {
+		// A land is played, never cast (CR 305.1), so a permission that
+		// only lets spells be cast (Elsha of the Infinite's "noncreature
+		// spells", Falco Spara's "spells") is no reason to refuse the land
+		// Future Sight or Oracle of Mul Daya beside it lets be played. The
+		// first one that opens a land play is the one it uses; with none,
+		// the answer is the first permission as before.
+		if perm := g.castPermissionLocked(playerID, card, zone, func(perm *CastPermission) bool {
+			return !perm.CastOnly && acceptsPermission(accept, perm)
 		}); perm != nil {
 			return perm
 		}
