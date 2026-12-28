@@ -230,6 +230,9 @@ func (p *Policy) keepsCounter(st *state, m legal.Move) bool {
 			}
 		}
 	}
+	// #9481 (signature_tax_reach.go): a signature cast that prices the
+	// next one off the bot's mana is a card spent too.
+	cards += p.signatureReachCards(st, card, cp.FromZone)
 	// #7976 (alt_cost_sacrifice.go): Flare of Denial's sacrificed creature
 	// is a card spent too, and a save it pays for is no save.
 	paid := p.altSacrificed(st, card, cp)

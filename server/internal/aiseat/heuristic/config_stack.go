@@ -108,6 +108,13 @@ type StackConfig struct {
 	// KeepCounterThreat is the price a spell needs for the bot's only
 	// counter (counter_threat.go).
 	KeepCounterThreat float64
+	// SignatureTaxPricesOut counts a cast of the bot's own signature
+	// spell from the command zone as one more card spent, in the counter
+	// and answer keep rules, when the {2} it adds puts the next cast
+	// above the mana the bot's sources make plus a land drop
+	// (signature_tax_reach.go, #9481). On in DefaultConfig; off in
+	// BaselineConfig and `heuristic-without:SignatureTaxPricesOut`.
+	SignatureTaxPricesOut bool
 	// PriceCounterSaves prices a counter by what it saves (#6717,
 	// counter_saves.go): a target of the bot's that another opponent's
 	// pending removal takes anyway is saved by nothing; a mana rock for a
@@ -307,6 +314,8 @@ func stackDefaults(c *StackConfig) {
 	c.PriceCounterRelevance = true
 	c.PriceCounterThreat = true
 	c.KeepCounterThreat = keepCounterThreat
+	// #9481: a signature cast that prices the next one out is kept.
+	c.SignatureTaxPricesOut = true
 	// #6717: a counter by what it saves.
 	c.PriceCounterSaves = true
 	// #7027: no counter at a spell that can't be countered.
@@ -382,6 +391,7 @@ func stackBaseline(c *StackConfig) {
 	c.PriceStackDoom = false
 	c.PriceCounterRelevance = false
 	c.PriceCounterThreat = false
+	c.SignatureTaxPricesOut = false
 	c.PriceCounterSaves = false
 	c.PriceUncounterable = false
 	c.CounterBarAtMe = false

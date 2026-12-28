@@ -92,7 +92,10 @@ func (p *Policy) keepsAnswer(st *state, m legal.Move, fights func(id string) boo
 		// #8438 (keep_overload.go): no answer beside it is its sweep.
 		n = 1
 	}
-	return threat < p.cfg.KeepAnswerThreat/float64(max(n, 1))
+	// #9481 (signature_tax_reach.go): and a signature cast that prices
+	// the next one off the bot's mana spends a card more.
+	bar := p.cfg.KeepAnswerThreat * float64(1+p.signatureReachCards(st, card, cp.FromZone))
+	return threat < bar/float64(max(n, 1))
 }
 
 // instantAnswers counts the instants in the bot's hand that remove a
