@@ -152,10 +152,16 @@ func (g *Game) teamStepEchoDropsLocked(ev Event, source Card, t TriggeredAbility
 // It reads the paragraphs (CR 113.2c), not the whole text, so a "that
 // player" in another ability does not count; a card with two such step
 // abilities, only one of which names the player, is read as naming it
-// for both. An object with no text (a test stub, an engine trigger)
-// names nobody, so it triggers once.
+// for both. An emblem's text is its catalog entry's: it has no card for
+// the database to know (CR 114.1). An object with no text (a test stub, an
+// engine trigger) names nobody, so it triggers once.
 func stepTriggerNamesThatPlayer(source Card) bool {
 	text := RulesTextOf(&source)
+	if source.IsEmblem() {
+		if def := catalogDef(CatalogKey(source)); def != nil && def.Emblem != nil {
+			text = def.Emblem.Text
+		}
+	}
 	if text == "" {
 		return false
 	}
