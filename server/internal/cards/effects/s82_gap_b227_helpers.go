@@ -35,22 +35,6 @@ func interveningIfYou(cond Condition, test func(g *game.Game, you uuid.UUID) boo
 	return InterveningIf(cond, t)
 }
 
-// CreatureCardWasPutIntoYourGraveyardThisTurn is "a creature card was put
-// into your graveyard from anywhere this turn" (Cloakwood Hermit): a zone
-// move into a graveyard of a creature card its owner is `you`, read off the
-// turn's event log. A token is not a card.
-func CreatureCardWasPutIntoYourGraveyardThisTurn(g *game.Game, you uuid.UUID) bool {
-	for _, ev := range g.EventsThisTurn() {
-		if ev.Kind != game.EventZoneMove || ev.NewZone != game.ZoneGraveyard || ev.OldZone == game.ZoneGraveyard || ev.CardID == uuid.Nil {
-			continue
-		}
-		if c, ok := g.LookupCardForEffect(ev.CardID); ok && !c.IsToken() && c.Owner == you && c.HasCardType("creature") {
-			return true
-		}
-	}
-	return false
-}
-
 // damageSourceIsControlledBy reads who controlled the source of a damage
 // event as it dealt it: the event's actor when it names one, else the
 // controller the source card carries (a creature that has since died keeps

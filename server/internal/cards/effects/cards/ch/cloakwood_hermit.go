@@ -16,8 +16,8 @@ import (
 // A granted trigger (ADR 0093, Guild Artisan's recipient set), the commander
 // creature's own: "your" is whoever controls it. The intervening "if" (CR
 // 603.4) is read as the end step begins and again as the trigger resolves,
-// off the turn's zone moves into a graveyard (a token is not a card; a card
-// goes by its owner). Two tokens enter tapped. Choose a Background is deck
+// off the turn's tally of creature cards put into that player's graveyard (a
+// token is not a card). Two tokens enter tapped. Choose a Background is deck
 // construction (ADR 0144).
 //
 // No simplification.
@@ -32,7 +32,7 @@ func init() {
 			Key: cloakwoodHermitGrant,
 			Triggered: []game.TriggeredAbility{
 				effects.InterveningIfYou("a creature card was put into your graveyard from anywhere this turn",
-					effects.CreatureCardWasPutIntoYourGraveyardThisTurn,
+					effects.CreatureCardPutIntoYourGraveyardThisTurn,
 					effects.AtYourEndStep("Cloakwood Hermit — create two tapped 1/1 green Squirrel creature tokens",
 						effects.Do(effects.CreateTokenAdvanced{Spec: effects.Token(effects.TokenCard("1/1 green Squirrel")).EntersTapped(), N: 2}))),
 			},

@@ -93,6 +93,30 @@ func TestGapB227CloakwoodHermitMakesTwoTappedSquirrelsWhenACreatureCardWentToYou
 	}
 }
 
+func TestCloakwoodHermitCountsAMilledCreatureCard(t *testing.T) {
+	for _, typeLine := range []string{"Creature — Bear", "Land"} {
+		g := effectstest.NewCatalogGame(t)
+		me := g.Seats[g.Turn.ActiveSeat]
+		gap227Background(g, me.ID, "Cloakwood Hermit", gap227HermitOracle)
+		effectstest.B21Commander(g, me.ID, "My Commander", "Legendary Creature — Human", 3, 3)
+		me.Library.PushTop(game.Card{InstanceID: uuid.New(), Name: "Top", TypeLine: typeLine, Owner: me.ID, Controller: me.ID})
+		g.WithWriteLock(func() {
+			if err := g.MillNForEffect(me.ID, 1); err != nil {
+				t.Fatalf("mill: %v", err)
+			}
+		})
+		effectstest.AdvanceTo(t, g, game.StepEnd)
+		effectstest.PassPriorityAroundTable(t, g)
+		want := 0
+		if typeLine != "Land" {
+			want = 2
+		}
+		if n := effectstest.CountOnBattlefield(g, "Squirrel", me.ID); n != want {
+			t.Errorf("milled %s: %d Squirrels, want %d", typeLine, n, want)
+		}
+	}
+}
+
 // --- Dragon Cultist ---
 
 func TestGapB227DragonCultistMakesADragonAfterFiveDamageFromOneSource(t *testing.T) {

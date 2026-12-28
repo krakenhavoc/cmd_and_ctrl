@@ -147042,6 +147042,7 @@ turnTally.players{}.cardsToGraveyardFromHandOrLibrary	number:int
 turnTally.players{}.combatDamageTaken	number:int
 turnTally.players{}.combatDamageToPlayers	number:int
 turnTally.players{}.commandersAttacked	number:int
+turnTally.players{}.creatureCardsToGraveyard	number:int
 turnTally.players{}.creaturesDied	number:int
 turnTally.players{}.creaturesExiled	number:int
 turnTally.players{}.creaturesLeft	number:int
