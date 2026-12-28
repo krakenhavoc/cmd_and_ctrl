@@ -1341,4 +1341,18 @@ own source.
 The characteristics come from the same record, as Decision 12 says, so a blue
 creature whose red card is in the command zone deals blue damage.
 
-No snapshot change.
+No snapshot change for this decision.
+
+### Decision 16. A spell's own "when you do" is dealt by the spell (#9754)
+
+Soulfire Grand Master gives Foray of Orcs lifelink, and its reflexive trigger
+deals the damage after the spell has left the stack. CR 702.15c and 702.15d
+ask what the spell last was there. When a resolving spell creates a reflexive
+trigger, the engine keeps the spell in `lastKnownStack`, where a countered
+spell already goes, and the trigger's `SourceObject` is the spell. The damage
+tail reads that record for the trigger, wherever the card has gone. An ability
+of the same card that did not come from the spell still reads nothing from it.
+
+The record now carries the keywords the spell was given
+(`lastKnownStack[].granted`, additive), because a restore can't work them out
+again for a spell that is no longer on the stack.

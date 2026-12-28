@@ -517,21 +517,25 @@ func (g *Game) departedDamageSourceLocked(sourceID uuid.UUID, obj *ObjectRef) (P
 }
 
 // departedSpellSourceLocked is the last-known record of the SPELL a damage
-// source names once that spell has left the stack without resolving (CR
-// 608.2h): Sorcerer Class's "that spell deals damage to each opponent" after
-// the spell was countered still gains its lifelink. Like
-// departedDamageSourceLocked it answers only while the card has not moved
-// since. An ability of that very card, wherever the card is now, is not the
-// spell's damage and reads nothing here.
+// source names once that spell has left the stack (CR 608.2h): Sorcerer
+// Class's "that spell deals damage to each opponent" after the spell was
+// countered still gains its lifelink. Like departedDamageSourceLocked it
+// answers only while the card has not moved since. An ability of that very
+// card reads it only when the spell is what the ability came from, its own
+// "when you do" (#9754), and then wherever the card is; any other ability of
+// the card is not the spell's damage.
 //
 // Caller must hold g.mu.
 func (g *Game) departedSpellSourceLocked(sourceID uuid.UUID) (Card, *StackItem, bool) {
-	if r := g.resolving; r != nil && r.item != nil && r.item.SourceCardID == sourceID {
-		return Card{}, nil, false
-	}
 	card, item, ok := g.lastKnownSpellLocked(sourceID)
 	if !ok {
 		return Card{}, nil, false
+	}
+	if r := g.resolving; r != nil && r.item != nil && r.item.SourceCardID == sourceID {
+		if r.item.SourceObject != (ObjectRef{ID: sourceID, Epoch: card.ObjectEpoch}) {
+			return Card{}, nil, false
+		}
+		return card, item, true
 	}
 	if now := g.cardObjectEpochLocked(sourceID); now != -1 && now != card.ObjectEpoch+1 {
 		return Card{}, nil, false

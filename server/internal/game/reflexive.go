@@ -159,6 +159,13 @@ func (g *Game) QueueReflexiveTriggerForEffect(parent *StackItem, rt ReflexiveTri
 	// followedSourceObjectLocked): "return this to the battlefield.
 	// When you do, …" is about the permanent it returned.
 	sourceObject := g.followedSourceObjectLocked(parent)
+	// A spell's own "when you do" (#9754): its source is the spell, which
+	// leaves the stack before the trigger resolves. It is kept as it is now,
+	// so the damage it deals then has the lifelink it was given (CR 702.15c).
+	if card, spell, ok := g.resolvingSpellLocked(parent.SourceCardID); ok {
+		g.rememberSpellLocked(card, spell)
+		sourceObject = ObjectRef{ID: card.InstanceID, Epoch: card.ObjectEpoch}
+	}
 	// The event the dispatch carries into the resume frames and back
 	// into Build. A reflexive trigger has no triggering event — it
 	// was created by a resolution — so this describes that
