@@ -38,6 +38,11 @@ func (st *state) ownSpellAt(id string) bool {
 		if it.Controller != st.me || it.Kind != "spell" {
 			continue
 		}
+		if st.targetCountered(i) {
+			// bot241 (doom_targeted_counter.go): a counter above it
+			// takes it off the stack first.
+			continue
+		}
 		if card := st.stack[it.SourceCardID]; card == nil || isPermanentSpell(card) {
 			continue
 		}
