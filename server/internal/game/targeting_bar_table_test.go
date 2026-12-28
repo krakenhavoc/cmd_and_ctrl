@@ -54,7 +54,21 @@ func TestThisTurnAndNextTurnLastsExactlyTwoTurns(t *testing.T) {
 	if thisAndNextLive(g) != 1 {
 		t.Fatal("the effect ended before the next turn's cleanup")
 	}
+	// Seat 1 owes a hand-size discard, which comes first (CR 514.1); the
+	// effect ends once it is made (CR 514.2).
 	advanceToStepOfSeat(t, g, 1, StepCleanup)
+	p := g.Seats[1]
+	owed := g.DiscardPending[p.ID]
+	if owed == 0 || thisAndNextLive(g) != 1 {
+		t.Fatalf("%d discards owed, %d effects; want the effect to last through the discard", owed, thisAndNextLive(g))
+	}
+	var ids []uuid.UUID
+	for _, c := range p.Hand.Cards[:owed] {
+		ids = append(ids, c.InstanceID)
+	}
+	if err := g.DiscardSelection(p.ID, ids); err != nil {
+		t.Fatalf("DiscardSelection: %v", err)
+	}
 	if thisAndNextLive(g) != 0 {
 		t.Fatal("the effect outlived the next turn's cleanup step")
 	}

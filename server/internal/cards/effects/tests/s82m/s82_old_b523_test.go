@@ -52,6 +52,7 @@ func TestOldB523IndigoFaerieAddsBlueUntilEndOfTurn(t *testing.T) {
 		t.Errorf("colors = %q, want red and blue (in addition)", got)
 	}
 	effectstest.RunCleanup(t, g)
+	effectstest.DiscardIfOwed(t, g)
 	if got := effectstest.TmtB9Colors(t, g, ogre); got != "R" {
 		t.Errorf("after the turn colors = %q, want red again", got)
 	}
@@ -111,6 +112,7 @@ func TestOldB523SwirlingSprigganRecolorsYourCreatureToTheChosenColors(t *testing
 		t.Errorf("colors = %q, want blue and black only", got)
 	}
 	effectstest.RunCleanup(t, g)
+	effectstest.DiscardIfOwed(t, g)
 	if got := effectstest.TmtB9Colors(t, g, spriggan); got != "G" {
 		t.Errorf("after the turn colors = %q, want green again", got)
 	}

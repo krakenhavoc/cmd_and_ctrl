@@ -50,6 +50,7 @@ func TestD072MightOfTheNephilimPumpsTwoPerColor(t *testing.T) {
 				t.Errorf("toughness %d, want %d", got, 2+tc.bonus)
 			}
 			effectstest.RunCleanup(t, g)
+			effectstest.DiscardIfOwed(t, g)
 			if got := effectstest.EffectivePower(t, g, host); got != 2 {
 				t.Errorf("after the turn power %d, want 2", got)
 			}

@@ -174,6 +174,7 @@ func TestBelligerentRegisaurGainsIndestructibleWhenYouCastASpell(t *testing.T) {
 	}
 	// Until end of turn.
 	effectstest.RunCleanup(t, g)
+	effectstest.DiscardIfOwed(t, g)
 	if b22HasKeyword(g, reg, "indestructible") {
 		t.Error("indestructible outlasted the turn")
 	}
@@ -473,6 +474,7 @@ func TestTheGreatWorkChapterThreeCastsFromAnyGraveyardAndExiles(t *testing.T) {
 	effectstest.PassPriorityAroundTable(t, g)
 	// Only until end of turn.
 	effectstest.RunCleanup(t, g)
+	effectstest.DiscardIfOwed(t, g)
 	later := effectstest.PushGraveyardTyped(opp, "Shock", "Instant")
 	if err := g.CastSpell(me.ID, later, game.CastSpellParams{FromZone: "graveyard", Strict: true, AlternativeCost: game.AltCostKeyGrantedCost}); err == nil {
 		t.Error("the permission outlasted the turn")

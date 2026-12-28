@@ -366,6 +366,7 @@ func TestB280NauseaGivesEveryCreatureMinusOneMinusOneUntilEndOfTurn(t *testing.T
 		t.Errorf("a creature that arrived later has power %d, want 3 (the effect fixes its set)", p)
 	}
 	effectstest.AdvanceTo(t, g, game.StepCleanup)
+	effectstest.DiscardIfOwed(t, g)
 	if p, _ := effectstest.PtOf(t, g, mine); p != 3 {
 		t.Errorf("power %d after end of turn, want 3", p)
 	}

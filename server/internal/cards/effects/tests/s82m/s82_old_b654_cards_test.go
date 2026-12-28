@@ -185,6 +185,7 @@ func TestOldB654SwayOfIllusionRecoloursEveryTargetAndDraws(t *testing.T) {
 		t.Errorf("hand %d, want %d", got, hand+1)
 	}
 	effectstest.AdvanceTo(t, g, game.StepCleanup)
+	effectstest.DiscardIfOwed(t, g)
 	if got := effectstest.EffectiveColors(t, g, a); len(got) != 1 || got[0] != "G" {
 		t.Errorf("colour %v after cleanup, want green again", got)
 	}

@@ -102,6 +102,7 @@ func TestOldB588MoonwingMothPumpsItsToughnessForWhiteMana(t *testing.T) {
 		t.Errorf("after two activations Moonwing Moth is %d/%d, want 2/3", p, tough)
 	}
 	effectstest.AdvanceTo(t, g, game.StepCleanup)
+	effectstest.DiscardIfOwed(t, g)
 	if _, tough := effectstest.EffectivePTOf(t, g, moth); tough != 1 {
 		t.Errorf("toughness after cleanup = %d, want 1", tough)
 	}
