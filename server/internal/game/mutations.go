@@ -11702,7 +11702,7 @@ func (g *Game) DeclareAttackerDeclWith(one AttackDeclaration, params DeclareAtta
 			if err := g.attackHandoffRefusalLocked(card, one.Exert); err != nil {
 				return err
 			}
-			if one.Enlist != uuid.Nil && g.attackTaxDeferredLocked() {
+			if one.Enlist != uuid.Nil && g.attackTaxDeferredLocked() && !g.choosesOwnAttackersLocked(card.Controller) {
 				return ErrDeclarerCantEnlist
 			}
 			// ADR 0106 §2 (#1794): the creature's own CR 508.1c target
@@ -11959,7 +11959,7 @@ func (g *Game) DeclareAttackersWith(decls []AttackDeclaration, params DeclareAtt
 		return nil, ErrAttackersChosen
 	}
 	deferTax := g.attackTaxDeferredLocked()
-	if deferTax {
+	if deferTax && !g.choosesOwnAttackersLocked(g.attackDeclaringPlayerLocked()) {
 		for _, d := range decls {
 			if d.Exert {
 				return nil, ErrDeclarerCantExert
@@ -12006,6 +12006,9 @@ func (g *Game) DeclareAttackersWith(decls []AttackDeclaration, params DeclareAtt
 		// teammate is done declaring.
 		if g.attackHalfDoneLocked(card.Controller) {
 			return nil, ErrAttackersAlreadyDeclared
+		}
+		if g.attackPartNotOpenLocked(card.Controller) {
+			return nil, ErrAttackersChosen
 		}
 		// #4154: a creature whose cost to attack was declined this
 		// combat can't be chosen again.

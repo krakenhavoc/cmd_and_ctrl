@@ -172,6 +172,8 @@ function teammateToFollow(view: GameView): string {
   if (turn?.active_team === undefined || turn.priority_holder !== turn.active_seat) return "";
   // #9438: the teammate has declared too, so their attack is over.
   if (turn.team_attack_declared) return "";
+  // #9440: another player chose the attackers, for both of them.
+  if (view.attack_handoff?.stage === "chosen") return "";
   // Reversed, the next seat is an opponent (#6223).
   if (turn.turn_order_reversed) return "";
   const mate = activePlayers(view).find((p) => p.seat !== turn.active_seat && !p.eliminated);

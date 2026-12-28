@@ -18,6 +18,7 @@
 import type { DockRequest } from "./dock";
 import { attackPriceText } from "./attackAll";
 import type { GameView } from "./protocol";
+import { attackDeclaringSeatID } from "./turnSeats";
 
 /** One chosen attacker and what it attacks right now. */
 export interface ChosenAttack {
@@ -27,7 +28,7 @@ export interface ChosenAttack {
 
 /**
  * attackTargetsOwed says whether `seatID` is the active player owing the
- * targets half of a chosen attack declaration.
+ * targets half of a chosen attack declaration now.
  */
 export function attackTargetsOwed(
   view: GameView | null | undefined,
@@ -36,9 +37,9 @@ export function attackTargetsOwed(
   if (!view || !seatID) return false;
   if (view.attack_handoff?.stage !== "targets" || view.turn?.step !== "declare_attackers")
     return false;
-  // The active seat alone, at a team table too: the engine hands the
-  // targets half to that seat (declaration_control.go).
-  return view.seats[view.turn.active_seat]?.id === seatID;
+  // Each player on a team answers for their own creatures, one at a time
+  // (team_chosen_attack.go).
+  return attackDeclaringSeatID(view) === seatID;
 }
 
 /** chosenAttacks lists `seatID`'s attacking creatures, battlefield order. */
