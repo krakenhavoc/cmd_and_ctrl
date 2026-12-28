@@ -35,8 +35,13 @@ import (
 type MayPay struct {
 	// Chooser is who may pay. Zero is the effect's controller, the only
 	// form with a footprint (footprints, below).
-	Chooser  uuid.UUID
-	Cost     string
+	Chooser uuid.UUID
+	Cost    string
+	// LifeCost is life paid with Cost as one payment, "you may pay {1} and
+	// 3 life" (#9749): both or neither (CR 118.3). A chooser who can't pay
+	// it (CR 119.4, 119.8) is not asked. Register Then with
+	// MayPayLifeBranches or PayUnlessBranches; the engine takes the life.
+	LifeCost int
 	Question string
 	// InThisStep holds the table in the current step until the chooser
 	// answers. Set it when the paid branch is about the step or phase in
@@ -75,6 +80,12 @@ func (p MayPay) Apply(ctx *Context) error {
 	if p.Chooser == uuid.Nil {
 		p.Chooser = ctx.Controller()
 	}
+	if p.LifeCost != 0 && p.Pay.Action != nil {
+		return fmt.Errorf("%w: MayPay's LifeCost goes with a mana Cost", game.ErrInvalidParam)
+	}
+	if !ctx.Game.CanPayLifeLocked(ctx.Game.PlayerByIDForEffect(p.Chooser), p.LifeCost) {
+		return nil
+	}
 	cost, action := p.Cost, p.Pay.Action
 	if action != nil {
 		cost = p.Pay.Words
@@ -94,11 +105,26 @@ func (p MayPay) Apply(ctx *Context) error {
 	}
 	return ctx.Game.QueuePayUnlessPromptKeyedForEffect(game.PayUnlessKeyedPrompt{
 		AcceptDraws: draws,
-		Chooser:     p.Chooser, Source: ctx.Source(), Cost: cost, Question: p.Question, Action: action,
+		Chooser:     p.Chooser, Source: ctx.Source(), Cost: cost, LifeCost: p.LifeCost, Question: p.Question, Action: action,
 		Then: p.Then, Carry: append([]uuid.UUID{ctx.Controller()}, p.Carry...),
 		InThisStep: p.InThisStep, MayPay: true, Asked: game.NewAskedItem(ctx.Item),
 		Objects: p.CarryObjects,
 	})
+}
+
+// MayPayLifeBranches registers the paid branch of a MayPay with a LifeCost.
+// oldKey is the branch's key from before the life was part of the payment: a
+// restore point written then holds an offer of the mana alone, so that key's
+// branch takes the life itself. A new key, and not the old one with a new
+// meaning, because an older binary would charge a new offer's life twice.
+func MayPayLifeBranches(key, oldKey string, life int, paid func(ctx *Context, r game.PayUnlessAnswer) error) game.PayUnlessElse {
+	PayUnlessBranches(oldKey, func(ctx *Context, r game.PayUnlessAnswer) error {
+		if err := ctx.Game.PayLifeForEffect(ctx.Source(), ctx.Controller(), life); err != nil {
+			return err
+		}
+		return paid(ctx, r)
+	}, nil)
+	return PayUnlessBranches(key, paid, nil)
 }
 
 // mayPayDrawACard is "If you do, draw a card" for every may-pay whose paid
@@ -131,7 +157,7 @@ func MayPayStep(key string, step Applier) game.PayUnlessElse {
 // what the check reads.
 func (p MayPay) footprints() ([]game.FootprintStep, bool) {
 	step := mayPaySteps[p.Then.Key()]
-	if step == nil || p.Chooser != uuid.Nil || p.Cost == "" || p.Pay.Action != nil || p.InThisStep || len(p.Carry) > 0 || len(p.CarryObjects) > 0 {
+	if step == nil || p.Chooser != uuid.Nil || p.Cost == "" || p.Pay.Action != nil || p.LifeCost != 0 || p.InThisStep || len(p.Carry) > 0 || len(p.CarryObjects) > 0 {
 		return nil, false
 	}
 	paid, ok := StepFootprints(step)

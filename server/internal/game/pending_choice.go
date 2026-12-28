@@ -5444,7 +5444,9 @@ func (g *Game) payCostWithLifeSpendLocked(p *Player, cost ParsedCost, source uui
 		// ADR 0118 §1: plan only what the floating pool is missing.
 		// #2461: a plan that would not fund the cost taps nothing.
 		var ok bool
-		plan, short, ok = g.autoTapFundedLocked(p, cost, 0, spend, excluded, 0)
+		// #9749: the life paid here comes off the plan's pain budget, so
+		// Mana Confluence never takes life the payment still needs.
+		plan, short, ok = g.autoTapFundedLocked(p, cost, 0, spend.WithLifeOwed(lifeOwed), excluded, 0)
 		if !ok {
 			return false, nil
 		}

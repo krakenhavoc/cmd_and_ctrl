@@ -4334,6 +4334,7 @@ payunless pay-unless/meathook-massacre-ii-you-paid
 payunless pay-unless/mendicant-core-guidelight-copy-spell
 payunless pay-unless/merry-bards-young-hero
 payunless pay-unless/miara-draw
+payunless pay-unless/miara-paid-draw
 payunless pay-unless/minds-aglow-paid
 payunless pay-unless/minion-of-tevesh-szat-damage
 payunless pay-unless/mirrorworks-copy
@@ -4430,6 +4431,7 @@ payunless pay-unless/power-taint-lose-2
 payunless pay-unless/primal-adversary-times
 payunless pay-unless/proft-consulting-detective-counter-and-draw
 payunless pay-unless/puppet-master-return-aura
+payunless pay-unless/purgatory-paid-return
 payunless pay-unless/purgatory-return
 payunless pay-unless/pyre-zombie-return
 payunless pay-unless/pyrewild-shaman-return
@@ -4448,6 +4450,7 @@ payunless pay-unless/rhystic-syphon-drain
 payunless pay-unless/riddle-gate-gargoyle-lifelink
 payunless pay-unless/rings-of-brighthearth-copy-ability
 payunless pay-unless/riparian-tiger-pump
+payunless pay-unless/ripples-of-undeath-paid-take-one
 payunless pay-unless/ripples-of-undeath-take-one
 payunless pay-unless/rise-of-the-hobgoblins-goblins
 payunless pay-unless/rith-the-awakener-avatar-dragon
@@ -4644,6 +4647,7 @@ payunless pay-unless/wolf-of-devils-breach-discard
 payunless pay-unless/wolfbat-return
 payunless pay-unless/yasova-dragonclaw-steal
 payunless pay-unless/zhentarim-bandit-treasure
+payunless pay-unless/zoraline-cosmos-caller-paid-return
 payunless pay-unless/zoraline-cosmos-caller-return
 payunless pay-unless/zoyowa-lava-tongue-damage
 payunless pheres-band-raiders/paid
