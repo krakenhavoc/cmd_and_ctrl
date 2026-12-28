@@ -45,7 +45,7 @@ func (st *state) cursedSeatValue(cfg Config, seat string) float64 {
 	if seat == st.me {
 		return tapsNoneDeclined
 	}
-	return cfg.DamageToPlayer * st.leaderBoost(cfg, seat) * st.lastingShare(seat)
+	return cfg.DamageToPlayer*st.leaderBoost(cfg, seat)*st.lastingShare(seat) + st.playerPickRank(cfg, seat)
 }
 
 // lastingShare is how much of a lasting life total seat has: 1 from

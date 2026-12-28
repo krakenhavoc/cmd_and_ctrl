@@ -2793,6 +2793,8 @@ func (st *state) targetsValue(cfg Config, targets []targetRef) float64 {
 			// Damage at a player is worth more the closer they are
 			// to dead and the more of a problem they are.
 			v += cfg.DamageToPlayer * st.leaderBoost(cfg, t.ID)
+			// player_pick_rank.go: the rest by threat, not by seat.
+			v += st.playerPickRank(cfg, t.ID)
 			switch {
 			case e == nil:
 			case e.CantLoseLife:
