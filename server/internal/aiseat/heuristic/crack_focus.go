@@ -124,7 +124,18 @@ func (st *state) hittingSeat(seat string) bool {
 // answer (#6791) adds one more lethal opponent, at the chance of one with
 // no signal of its own.
 func (p *Policy) crackFocusCost(st *state, home []*protocol.CardView) float64 {
+	return p.crackFocusCostSkip(st, home, nil)
+}
+
+// crackFocusCostSkip is crackFocusCost with the creatures in skip left
+// out of the expected damage, not out of the death chance
+// (crack_sure_killer.go, #9937).
+func (p *Policy) crackFocusCostSkip(st *state, home []*protocol.CardView, skip map[string]bool) float64 {
 	r := p.crackBackRead(st, home, nil)
+	eq := r.eq
+	if len(skip) > 0 {
+		eq = p.crackBackRead(st, home, skip).eq
+	}
 	lowest := st.botIsLowest()
 	chance := make([]float64, len(r.swings))
 	for i := range r.swings {
@@ -141,7 +152,7 @@ func (p *Policy) crackFocusCost(st *state, home []*protocol.CardView) float64 {
 			dead = 1 - (1-dead)*(1-c)
 		}
 	}
-	return st.w.lifeLossCost(r.life, r.eq) + p.cfg.CrackBackDeath*dead
+	return st.w.lifeLossCost(r.life, eq) + p.cfg.CrackBackDeath*dead
 }
 
 // crackDeathChance is the chance the opponents that swing at the bot kill
