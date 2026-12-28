@@ -45,10 +45,9 @@ func init() {
 					}
 					return nil
 				}),
-			effects.TriggerWithPurpose(effects.Optional(
+			effects.Optional(
 				effects.AtYourUpkeep("Veiled Ascension — you may cloak the top card of your library", effects.Do(effects.CloakTopOfLibrary{})),
 				"Veiled Ascension — cloak the top card of your library?"),
-				game.Purpose{Fires: game.FiresYourUpkeep, FaceDown: 1}),
 		},
 	})
 }
