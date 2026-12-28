@@ -191,6 +191,7 @@ func TestLilianaMinusNineBattleEndToEnd(t *testing.T) {
 	liliana := effectstest.PushWalkerForTest(g, me.ID, "Liliana, Dreadhorde General", effectstest.WrLilianaDGOracle, 9)
 	siege := effectstest.PushCatalogPermanent(g, opp.ID, "Siege", "Battle — Siege", "", false)
 	effectstest.AddCountersForTest(g, siege, game.CounterDefense, 4)
+	effectstest.SetProtectorForTest(g, siege, me.ID)
 	keepBear := effectstest.PushCatalogPermanent(g, opp.ID, "Keep Bear", "Creature — Bear", "", false)
 	loseBear := effectstest.PushCatalogPermanent(g, opp.ID, "Lose Bear", "Creature — Bear", "", false)
 

@@ -321,6 +321,9 @@ func (g *Game) materialiseDurationCopyOnLocked(c *Card, records []*ScopedEffect)
 	}
 	// #4296: the copier's own token status, not the copied object's.
 	want = want.withTokenStatus(IsTokenPtr(c))
+	// CR 709.5: a copied Room shows the halves the copier's own doors
+	// unlock, not the whole card.
+	want = want.withDoorsOf(c)
 	// ADR 0151: a flipped copier shows a copied flip card's
 	// flipped half, so compare against what the write would leave.
 	if reflect.DeepEqual(printedValuesOf(*c), want.withFlipStatus(c.Flipped)) {
@@ -337,7 +340,9 @@ func (g *Game) materialiseDurationCopyOnLocked(c *Card, records []*ScopedEffect)
 // at all, so PrintedSelf goes too.
 func (c *Card) revertDurationCopy() {
 	base := *c.DurationCopyBase
-	c.setPrintedValues(base)
+	// A Room whose doors changed while it was a copy of another Room comes
+	// back as its doors now leave it (CR 709.5).
+	c.setPrintedValues(base.withDoorsOf(c))
 	c.clearCarriedAbilitySlices()
 	if c.PrintedSelf != nil && reflect.DeepEqual(*c.PrintedSelf, base) {
 		c.PrintedSelf = nil
