@@ -1529,8 +1529,6 @@ func attackDefaults(c *AttackConfig) {
 	c.AttackCopyEntry = true
 	// #8815: a commander that dies attacking costs each {2} its recast adds.
 	c.AttackChargesCommanderRecast = true
-	// #8362 look-ahead: a pump on the blocker a defender has mana for.
-	c.AttackTrickRisk = true
 	// #8362 look-ahead (#9451): the pump on the blocker a defender has
 	// mana for. Off: no difference in games; the share and pump size are
 	// set so heuristic-with:AttackTrickRisk runs as measured.
