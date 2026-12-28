@@ -157,9 +157,14 @@ func poolOffersColourChoice(p ManaPool) bool {
 // restriction tier. {U}{W} floating beside an Island and a held {W}{U}
 // pays a {1} with the {U}: the Island makes it again, and nothing makes
 // the {W}. Equal counts keep `order`.
-func spendGenericKeeping(pool ManaPool, used []int, order []int, need int, keep, remake [5]int) int {
+//
+// `kept` is the colours the payer's pool rules keep (#9877): each pass
+// spends them after the mana that empties (spendGenericLasting), and
+// among the held-back runs that beats `remake` (tap118): mana lost at
+// the step's end is a sure loss, a source's next tap only a likely one.
+func spendGenericKeeping(pool ManaPool, used []int, order []int, need int, keep, remake [5]int, kept poolKeepBits) int {
 	if need <= 0 || keep == ([5]int{}) {
-		return spendGeneric(pool, used, order, need)
+		return spendGenericLasting(pool, used, order, need, kept)
 	}
 	held := make([]int, len(pool))
 	for k, n := range keep {
@@ -179,24 +184,28 @@ func spendGenericKeeping(pool ManaPool, used []int, order []int, need int, keep,
 	for i := range used {
 		used[i] += held[i]
 	}
-	need = spendGeneric(pool, used, order, need)
+	need = spendGenericLasting(pool, used, order, need, kept)
 	for i := range used {
 		used[i] -= held[i]
 	}
-	need = spendHeldByRemake(pool, used, order, need, held, remake)
-	return spendGeneric(pool, used, order, need)
+	need = spendHeldByRemake(pool, used, order, need, held, remake, kept)
+	return spendGenericLasting(pool, used, order, need, kept)
 }
 
 // spendHeldByRemake spends the runs `held` held back, in `order`'s
 // restriction tiers and, inside each, the colour more untapped sources can
 // make again first (`remake`), ties in spendGeneric's colour order. What
 // it leaves of `need` is returned for spendGeneric to finish, so how much
-// is paid does not change.
-func spendHeldByRemake(pool ManaPool, used []int, order []int, need int, held []int, remake [5]int) int {
-	if need <= 0 || remake == ([5]int{}) {
+// is paid does not change. Inside a tier, a colour `kept` keeps goes
+// after one that empties, before `remake` is read.
+func spendHeldByRemake(pool ManaPool, used []int, order []int, need int, held []int, remake [5]int, kept poolKeepBits) int {
+	if need <= 0 || (remake == ([5]int{}) && !kept.splits()) {
 		return need
 	}
-	type run struct{ i, tier, count, colour int }
+	type run struct {
+		i, tier, count, colour int
+		lasts                  bool
+	}
 	var runs []run
 	tier := 0
 	for j, i := range order {
@@ -207,11 +216,14 @@ func spendHeldByRemake(pool ManaPool, used []int, order []int, need int, held []
 		if held[i] == 0 || len(pool[i].Color) != 1 || k < 0 {
 			continue
 		}
-		runs = append(runs, run{i: i, tier: tier, count: remake[k], colour: slices.Index(genericColorOrder[:], pool[i].Color)})
+		runs = append(runs, run{i: i, tier: tier, count: remake[k], colour: slices.Index(genericColorOrder[:], pool[i].Color), lasts: kept.splits() && kept.has(pool[i].Color)})
 	}
 	sort.SliceStable(runs, func(a, b int) bool {
 		if runs[a].tier != runs[b].tier {
 			return runs[a].tier < runs[b].tier
+		}
+		if runs[a].lasts != runs[b].lasts {
+			return runs[b].lasts
 		}
 		if runs[a].count != runs[b].count {
 			return runs[a].count > runs[b].count

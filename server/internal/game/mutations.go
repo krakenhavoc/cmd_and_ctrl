@@ -3345,6 +3345,9 @@ func (g *Game) applyCastCostLocked(p *Player, card Card, params CastSpellParams,
 	// #3853: stamped so the pool spend can tell mana whose rider fires on
 	// this spell from mana it would be wasted on (an ORDER, never a test).
 	spendCtx := g.stampRiderVerdictsLocked(g.WithSpellNumberForEffect(ManaSpendForCastParams(card, params).PaidBy(p.ID)), p.ID)
+	// #9877: the generic part spends mana that empties before mana the
+	// caster's statics keep. An order only (mana_keep_spend.go).
+	spendCtx = g.withPoolKeepsLocked(spendCtx, p.ID)
 	// tap78 (#8987): an auto-paid cast pays the generic part from colours
 	// the held cards don't need first. Ordering only (autotap_held_keep_colours.go).
 	if params.AutoTap && poolOffersColourChoice(p.ManaPool) {
@@ -3521,7 +3524,7 @@ func (g *Game) applyAutoTapLocked(p *Player, card Card, params CastSpellParams) 
 	// restricted mana this cast cannot legally spend. The top-up below
 	// takes the same shortcut; this one keeps the exclusion list from
 	// being built for a cast that needs no plan.
-	spendCtx := g.WithSpellNumberForEffect(ManaSpendForCastParams(card, params).PaidBy(p.ID))
+	spendCtx := g.withPoolKeepsLocked(g.WithSpellNumberForEffect(ManaSpendForCastParams(card, params).PaidBy(p.ID)), p.ID)
 	if p.ManaPool.CanPayFor(cost, params.XValue, spendCtx) {
 		return nil
 	}
@@ -9709,7 +9712,7 @@ func (g *Game) activateManaAbilityLocked(playerID, cardID uuid.UUID, abilityIdx 
 		// #6125: a mana ability's own {X} (Wizard's Rockets) is a cost
 		// that contains {X} (ManaRestrictXCost).
 		spendCtx.CostHasX = spendCtx.CostHasX || priced.XSlots > 0
-		manaSpend = spendCtx
+		manaSpend = g.withPoolKeepsLocked(spendCtx, p.ID) // #9877
 		// #1600: an Orrery's controller may pay a filter land's {W/U}
 		// with colourless — the same widening the pay step below
 		// spends under, because it spends this manaCost.

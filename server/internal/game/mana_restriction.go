@@ -628,6 +628,12 @@ type ManaSpendContext struct {
 	// (#8166). Unexported, so a stored context reads it as false.
 	sourceLeaves bool
 
+	// poolKeeps is the colours the payer's statics and grants keep as this
+	// step ends (Leyline Tyrant's red), stamped by withPoolKeepsLocked: the
+	// generic pass spends them after the mana that empties (#9877). An
+	// ORDER only. Unexported, so a stored context reads it as none.
+	poolKeeps poolKeepBits
+
 	// PowerUp is set when the ability being paid for is a power-up
 	// ability (CR 702.193): what ManaRestrictPowerUp reads. Set by the
 	// activation sites from ActivatedAbilityShape.PowerUp; false for a
