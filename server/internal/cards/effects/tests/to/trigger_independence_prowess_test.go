@@ -167,13 +167,12 @@ func TestTyLeeBesideSokkaDoesNotAsk(t *testing.T) {
 // The batch still asks when its order can show.
 func TestAProwessBoardStillAsksWhenTheOrderCanShow(t *testing.T) {
 	t.Run("something watches the token enter", func(t *testing.T) {
-		// Soul's Attendant may gain a life for the Monk. Where its trigger
-		// lands among the rest depends on where the Monk's trigger is.
-		// (Soul Warden's fixed gain commutes with the batch, #9791.)
+		// Soul Warden gains a life for the Monk. Where its trigger lands
+		// among the rest depends on where the Monk's trigger is.
 		g := effectstest.NewCatalogGame(t)
 		me := g.Seats[g.Turn.ActiveSeat]
 		pushMentor(g, me.ID)
-		effectstest.PushCatalogPermanent(g, me.ID, "Soul's Attendant", "Creature — Human Cleric", effectstest.OracleByName("Soul's Attendant"), false)
+		effectstest.PushCatalogPermanent(g, me.ID, "Soul Warden", "Creature — Human Cleric", effectstest.B04SoulWardenOracle, false)
 		before := promptsByReason(t, game.TriggerOrderReasonReactor)
 		effectstest.CastNoncreature(t, g)
 		if ch := effectstest.SettleUntilOrderPrompt(t, g); ch == nil {

@@ -34,13 +34,11 @@ func TestATokenEnteringBesideOmoDoesNotAsk(t *testing.T) {
 }
 
 // The token still matters to a "whenever a creature enters" watcher
-// beside Omo: Soul's Attendant sees the Warrior, and its "you may" keeps
-// the order showing. (Soul Warden's fixed gain for it commutes with the
-// batch and is read as one of its items, #9791.)
+// beside Omo: Soul Warden sees the Warrior, so the order still shows.
 func TestATokenEnteringBesideOmoAndSoulWardenStillAsks(t *testing.T) {
-	g := t75ShieldmateDies(t, t75Omo, [3]string{"Soul's Attendant", "Creature — Human Cleric", effectstest.OracleByName("Soul's Attendant")})
+	g := t75ShieldmateDies(t, t75Omo, [3]string{"Soul Warden", "Creature — Human Cleric", effectstest.B04SoulWardenOracle})
 	if ch := t61Settle(t, g); ch == nil {
-		t.Fatal("Beskir Shieldmate's Warrior beside Soul's Attendant and Omo did not ask")
+		t.Fatal("Beskir Shieldmate's Warrior beside Soul Warden and Omo did not ask")
 	}
 }
 

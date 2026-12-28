@@ -174,9 +174,7 @@ func TestCopyCatchersStillAsks(t *testing.T) {
 		why    string
 	}{
 		{"two of them, mana for one", []t8508Setup{t8508Perms(t8508Catchers, t8508Catchers), islands}, "decided as it resolves"},
-		// Soul's Attendant's "you may" keeps it; Impact Tremors' fixed
-		// damage commutes with the batch (#9791).
-		{"with a watcher of creatures entering", []t8508Setup{t8508Perms(t8508Catchers, t8508Mirko, "Soul's Attendant|Creature — Human Cleric"), islands}, "Soul's Attendant watches"},
+		{"with a watcher of creatures entering", []t8508Setup{t8508Perms(t8508Catchers, t8508Mirko, "Impact Tremors|Enchantment"), islands}, "Impact Tremors watches"},
 		// Whispering Snitch's damage reads what the layers make of it. A
 		// static that grants an ability could follow what is tapped, and
 		// the check can't tell.

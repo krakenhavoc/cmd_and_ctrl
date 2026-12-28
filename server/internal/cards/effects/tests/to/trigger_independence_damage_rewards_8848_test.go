@@ -144,8 +144,7 @@ func TestDamageRewardRowsStillAskWhereTheOrderShows8848(t *testing.T) {
 		{name: "Ramirez with an exile watcher", row: t8848Ramirez, with: "Slith Strider", theirs: []string{"Laelia, the Blade Reforged"}},
 		// One trigger for every opponent hit (#9065), which no step says yet.
 		{name: "Breeches is not described", row: "Breeches, Brazen Plunderer", with: "Slith Strider"},
-		// Soul's Attendant's "you may": Soul Warden's fixed gain commutes (#9791).
-		{name: "Crasher with an entry watcher", row: t8848Crasher, with: "Slith Strider", mine: []string{"Soul's Attendant"}},
+		{name: "Crasher with an entry watcher", row: t8848Crasher, with: "Slith Strider", mine: []string{"Soul Warden"}},
 		{name: "Crasher's token can die on entry beside a death watcher", row: t8848Crasher, with: "Slith Strider", theirs: []string{"Night of Souls' Betrayal", "Blood Artist"}, more: func(g *game.Game, _, _ *game.Player) {
 			// Big enough to live under the enchantment (CR 704.5f).
 			for i := range g.Battlefield.Cards {

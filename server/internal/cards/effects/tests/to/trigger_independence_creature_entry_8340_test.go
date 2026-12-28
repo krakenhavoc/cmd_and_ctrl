@@ -47,12 +47,6 @@ func t61Settle(t *testing.T, g *game.Game) *game.PendingChoice {
 					t.Fatalf("target: %v", err)
 				}
 				answered = true
-			case game.PendingChoiceTriggerPrompt:
-				// A "you may" (Soul's Attendant, #9791): yes.
-				if err := g.ResolveTriggerPrompt(c.ID, c.Chooser, true); err != nil {
-					t.Fatalf("may: %v", err)
-				}
-				answered = true
 			}
 			if answered {
 				break
@@ -133,31 +127,22 @@ func TestLivingEndWithAPlundererTreasureDoesNotAsk(t *testing.T) {
 	}
 }
 
-// t61AttendantAndTremors is Soul's Attendant, whose "you may" keeps the
-// order showing, beside Impact Tremors. Soul Warden's fixed gain is read
-// as one more item of the batch and commutes with it (#9791), so it no
-// longer shows where a creature enters.
-func t61AttendantAndTremors(g *game.Game, me *game.Player) {
-	effectstest.PushCatalogPermanent(g, me.ID, "Soul's Attendant", "Creature — Human Cleric", effectstest.OracleByName("Soul's Attendant"), false)
-	effectstest.PushCatalogPermanent(g, me.ID, "Impact Tremors", "Enchantment", effectstest.ImpactTremorsOracle, false)
-}
-
 // The order still shows where it can.
 func TestCreatureEntryWatchersStillAskWhenACreatureMayEnter(t *testing.T) {
 	t.Run("Hornet Queen's Insects are creatures", func(t *testing.T) {
 		g := effectstest.NewCatalogGame(t)
 		me := g.Seats[0]
-		t61AttendantAndTremors(g, me)
+		t61WardenAndTremors(g, me)
 		effectstest.ToMain(t, g)
 		t61CastCreature(t, g, "Hornet Queen", "Creature — Insect", effectstest.B15HornetQueenOracle)
 		if ch := t61Settle(t, g); ch == nil {
-			t.Fatal("Hornet Queen's four Insects beside Soul's Attendant and Impact Tremors did not ask")
+			t.Fatal("Hornet Queen's four Insects beside Soul Warden and Impact Tremors did not ask")
 		}
 	})
 	t.Run("March of the Machines can make the Treasure a creature", func(t *testing.T) {
 		g := effectstest.NewCatalogGame(t)
 		me := g.Seats[0]
-		t61AttendantAndTremors(g, me)
+		t61WardenAndTremors(g, me)
 		effectstest.PushCatalogPermanent(g, me.ID, "March of the Machines", "Enchantment", t61MarchOracle, false)
 		effectstest.ToMain(t, g)
 		t61CastCreature(t, g, "Prosperous Innkeeper", "Creature — Halfling Citizen", effectstest.B13ProsperousInnkeeperOracle)

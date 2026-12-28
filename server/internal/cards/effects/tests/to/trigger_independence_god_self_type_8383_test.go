@@ -41,7 +41,7 @@ func TestAGodBesideATypeChangerStillAsks(t *testing.T) {
 	me := g.Seats[0]
 	effectstest.PushCatalogPermanent(g, me.ID, "Purphoros, God of the Forge", "Legendary Enchantment Creature — God", t65PurphorosOracle, false)
 	effectstest.PushCatalogPermanent(g, me.ID, "March of the Machines", "Enchantment", t61MarchOracle, false)
-	t61AttendantAndTremors(g, me)
+	t61WardenAndTremors(g, me)
 	effectstest.ToMain(t, g)
 	t61CastCreature(t, g, "Prosperous Innkeeper", "Creature — Halfling Citizen", effectstest.B13ProsperousInnkeeperOracle)
 	if ch := t61Settle(t, g); ch == nil {

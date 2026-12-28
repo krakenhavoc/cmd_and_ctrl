@@ -65,16 +65,15 @@ func TestATokenMakerAndADrainOnOneDeathDoNotAsk(t *testing.T) {
 	}
 }
 
-// The same board with a watcher of entering creatures whose trigger is a
-// "you may" (Soul's Attendant) asks: where its trigger for the Zombie
-// lands among the others depends on the order. Impact Tremors' fixed
-// damage for it commutes with the batch and no longer asks (#9791).
+// The same board with a watcher of entering creatures (Impact Tremors)
+// asks: the order decides whether the Zombie's entry sees the drain's
+// life change first.
 func TestATokenMakerAndADrainStillAskBesideAnEntryWatcher(t *testing.T) {
 	g := effectstest.NewCatalogGame(t)
 	me := g.Seats[0]
 	effectstest.PushCatalogPermanent(g, me.ID, "Open the Graves", "Enchantment", openTheGravesOracle, false)
 	effectstest.PushCatalogPermanent(g, me.ID, "Zulaport Cutthroat", "Creature — Human Rogue Ally", effectstest.ZulaportOracle, false)
-	effectstest.PushCatalogPermanent(g, me.ID, "Soul's Attendant", "Creature — Human Cleric", effectstest.OracleByName("Soul's Attendant"), false)
+	effectstest.PushCatalogPermanent(g, me.ID, "Impact Tremors", "Enchantment", effectstest.ImpactTremorsOracle, false)
 	bear := effectstest.B21Push(g, me.ID, "Grizzly Bears", "Creature — Bear", "", 2, 2)
 	effectstest.ToMain(t, g)
 

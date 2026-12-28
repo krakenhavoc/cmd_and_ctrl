@@ -111,15 +111,8 @@ func TestRecklessFireweaverWatchesOnlyArtifacts(t *testing.T) {
 	if got := t83Count(g, me.ID, "Elemental"); got != 1 {
 		t.Errorf("%d Elementals, want 1", got)
 	}
-	// Fireweaver's fixed ping for the Treasure commutes with the batch
-	// (#9791). Beside it no prompt, and beside Quicksmith Genius's "you
-	// may" loot for the Treasure, the prompt stays.
 	g, me = board8833(t, nil, "Storm-Kiln Artist", "Guttersnipe", "Reckless Fireweaver")
-	if ch := cast8833(t, g, me, "Instant"); ch != nil {
-		t.Errorf("a Treasure beside Guttersnipe and Reckless Fireweaver asked: %q", ch.TriggerOrderWhy)
-	}
-	g, me = board8833(t, nil, "Storm-Kiln Artist", "Guttersnipe", "Quicksmith Genius")
 	if ch := cast8833(t, g, me, "Instant"); ch == nil {
-		t.Error("a Treasure beside Guttersnipe did not ask with Quicksmith Genius out")
+		t.Error("a Treasure beside Guttersnipe did not ask with Reckless Fireweaver out")
 	}
 }
