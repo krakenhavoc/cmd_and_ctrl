@@ -701,6 +701,14 @@ type LandConfig struct {
 	// baseline) only the open mana counts, and with every source tapped the
 	// pick is the first card listed.
 	CastPickCountsLandDrop bool
+	// TaplandCountsDropsLeft makes a tapland idle, with two or more land
+	// drops left this turn, only when no two untapped lands on offer,
+	// played together, let more mana value be cast this turn than the
+	// best one alone (land_two_drops.go, #9461). Off (the baseline) each
+	// untapped land was judged alone: with Uro's extra drop, Temple of
+	// Mystery went down while Island and Command Tower together cast
+	// Oracle of Mul Daya.
+	TaplandCountsDropsLeft bool
 	// PriceLandfallTokenBodies prices a landfall row's token with a
 	// declared body (LandfallPayoffView.TokenPower and TokenToughness) at
 	// tokenBodyValue (token_body.go, #7684: Omnath, Locus of Rage's 5/5).
@@ -874,6 +882,7 @@ func landDefaults(c *LandConfig) {
 	c.LibraryTopLandFirst = true
 	c.LapsingLandFirst = true
 	c.LandTwoTurnsMore = true
+	c.TaplandCountsDropsLeft = true
 	// #8476: and when it spends two more, commander or not.
 	c.LandTwoTurnsSpendsMore = true
 	c.ReturnBounceLand = true
@@ -992,6 +1001,7 @@ func landBaseline(c *LandConfig) {
 	c.LibraryTopLandFirst = false
 	c.LapsingLandFirst = false
 	c.LandTwoTurnsMore = false
+	c.TaplandCountsDropsLeft = false
 	c.LandTwoTurnsSpendsMore = false
 	c.ReturnBounceLand = false
 	c.CreditLandLoot = false

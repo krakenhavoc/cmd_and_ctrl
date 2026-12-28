@@ -66,6 +66,10 @@ func (p *Policy) idleTapland(st *state, m legal.Move, c *protocol.CardView) bool
 	if !p.landGivesNoManaNow(st, c) {
 		return false
 	}
+	// #9461 (land_two_drops.go): two untapped drops buy what one can't.
+	if p.untappedPairBuysMore(st, m) {
+		return false
+	}
 	idle := false
 	for _, other := range st.landChoices {
 		if other.Kind != legal.KindLand || other.Source == m.Source {
