@@ -10,11 +10,10 @@ import "github.com/google/uuid"
 // so the copy shares nothing with the game it came from, and the new game
 // does not reuse the old game's card identities.
 //
-// At a table of a format that plays matches (ADR 0222 §3) the copy also
-// holds the deck's companion and sideboard, stamped as they were
-// seated, after the library: the registered list a rematch starts from
-// is the whole seventy-five, not the sixty a match's last game happened
-// to be played with. A Commander table's copy is what it always was.
+// The copy is the whole deck in every format (#9778): the cards that
+// start outside the library (the companion, the sideboard, the Attraction
+// and Contraption decks, the sticker sheets) follow it, stamped as they
+// were seated, so seating the copy puts each back where it was.
 //
 // Nil once the game has left the lobby: a started game's zones hold the
 // shuffled, dealt and played cards, not the deck.
@@ -29,10 +28,7 @@ func (g *Game) LobbyDecks() map[uuid.UUID][]Card {
 		if p == nil {
 			continue
 		}
-		zones := []*Zone{p.Command, p.Library}
-		if g.Settings.FormatSpec().Matches {
-			zones = append(zones, p.Companion, p.Sideboard)
-		}
+		zones := []*Zone{p.Command, p.Library, p.Companion, p.Sideboard, p.AttractionDeck, p.ContraptionDeck}
 		deck := make([]Card, 0, len(p.Command.Cards))
 		for _, zone := range zones {
 			if zone == nil {
@@ -43,6 +39,13 @@ func (g *Game) LobbyDecks() map[uuid.UUID][]Card {
 				cp.InstanceID = uuid.New()
 				deck = append(deck, cp)
 			}
+		}
+		// A sheet is no card and lies in no zone: its pseudo-card brings
+		// it to the table again (seatDeckCard).
+		for _, sheet := range cloneStickerSheets(p.StickerSheetPool) {
+			c := NewCard(sheet.Name, p.ID)
+			c.StickerSheet = &sheet
+			deck = append(deck, c)
 		}
 		out[p.ID] = deck
 	}
