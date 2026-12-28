@@ -9,6 +9,7 @@ import (
 
 	"github.com/google/uuid"
 
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/oracletext"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
@@ -152,6 +153,10 @@ import (
 // cry's "each other attacking creature gets +1/+0", which pumps the
 // attackers there as it resolves, and battle cry and exalted go before
 // Krenko, Tin Street Kingpin's "tokens equal to Krenko's power" (trig60).
+//
+// A draw goes before a cumulative upkeep whose decline exiles its
+// controller's library (#9312: Phyrexian Arena before Thought Lash), so
+// the draw doesn't find the library already gone (CR 704.5b).
 //
 // None of it changes what a trigger does, only which resolves first, and
 // a suggestion is display: the answer is validated as any other order.
@@ -574,6 +579,12 @@ type TriggerTraits struct {
 	// the count goes after the check (#7707).
 	ChecksOpponentMore string
 	PutsOwnLand        bool
+	// DeclineEmptiesLibrary is a cumulative upkeep whose source has a
+	// "when a player doesn't pay this permanent's cumulative upkeep,
+	// that player exiles all cards from their library" row (#9312,
+	// Thought Lash). Declining puts that trigger on the stack above the
+	// rest of the batch. Set by the view from the source's other rows.
+	DeclineEmptiesLibrary bool
 }
 
 // TriggerTraitsOf reads a pending trigger from its declared row purpose
@@ -3283,6 +3294,19 @@ var triggerOrderRules = []triggerOrderRule{
 		}
 		return b2f(!(a.MakerLosesLife && b.PaysLife))
 	}},
+	{"a draw before a cumulative upkeep whose decline empties the library", func(a, b TriggerTraits, _ int) float64 {
+		// #9312: Phyrexian Arena's draw before Thought Lash's cumulative
+		// upkeep. Declined, Lash's "that player exiles all cards from
+		// their library" triggers and goes on the stack above the draw,
+		// so the draw then finds an empty library and its controller
+		// loses (CR 704.5b). Paid, either order exiles one card and
+		// draws one, and neither is better. So the draw first is never
+		// worse, and by far when the player declines.
+		if !a.Draws || a.DeclineEmptiesLibrary || !b.DeclineEmptiesLibrary {
+			return 0
+		}
+		return 10.5
+	}},
 	{"a draw before a payment", func(a, b TriggerTraits, _ int) float64 {
 		// #7793: Phyrexian Arena's draw before Mystic Remora's cumulative
 		// upkeep {1}, Dark Confidant's card before Lifecrafter's
@@ -3919,6 +3943,7 @@ func stampTriggerOrderSuggestions(v *GameView) {
 				item = &StackItemView{ID: base[i], Label: c.TriggerOptions[n-1-i].Label}
 			}
 			traits[i] = TriggerTraitsOf(item, triggerRowPurpose(v, item))
+			traits[i].DeclineEmptiesLibrary = DeclineEmptiesLibrary(item.Label+" "+item.AbilityText, sourceTriggeredRowTexts(v, item))
 			traits[i].Graveyard, traits[i].HandEmpty = yard, handEmpty
 			if sourceLeftBattlefield(v, item) {
 				withoutDepartedSourcePower(&traits[i])
@@ -4030,6 +4055,21 @@ func pendingTriggerView(v *GameView, id string) *StackItemView {
 // item's source whose label is the item's, read from the public zones,
 // or nil.
 func triggerRowPurpose(v *GameView, item *StackItemView) *PurposeView {
+	c := publicSourceCard(v, item)
+	if c == nil {
+		return nil
+	}
+	for ri := range c.AbilityRows {
+		r := &c.AbilityRows[ri]
+		if r.Kind == "triggered" && r.Label == item.Label {
+			return r.Purpose
+		}
+	}
+	return nil
+}
+
+// publicSourceCard is the item's source in a public zone, or nil.
+func publicSourceCard(v *GameView, item *StackItemView) *CardView {
 	if item.SourceCardID == "" {
 		return nil
 	}
@@ -4039,20 +4079,70 @@ func triggerRowPurpose(v *GameView, item *StackItemView) *PurposeView {
 	}
 	for _, z := range zones {
 		for ci := range z.Cards {
-			c := &z.Cards[ci]
-			if c.InstanceID != item.SourceCardID {
-				continue
+			if c := &z.Cards[ci]; c.InstanceID == item.SourceCardID {
+				return c
 			}
-			for ri := range c.AbilityRows {
-				r := &c.AbilityRows[ri]
-				if r.Kind == "triggered" && r.Label == item.Label {
-					return r.Purpose
-				}
-			}
-			return nil
 		}
 	}
 	return nil
+}
+
+// sourceTriggeredRowTexts is the printed text of each of the item's
+// source's other triggered rows, read from the public zones, or the
+// row's label where the catalog has no text for it.
+func sourceTriggeredRowTexts(v *GameView, item *StackItemView) []string {
+	c := publicSourceCard(v, item)
+	if c == nil {
+		return nil
+	}
+	var out []string
+	for ri := range c.AbilityRows {
+		r := &c.AbilityRows[ri]
+		if r.Kind != "triggered" || r.Label == item.Label {
+			continue
+		}
+		text := ""
+		// oracletext finds a row by its label; the ref's index is
+		// not read.
+		if c.oracleID != "" {
+			text = oracletext.AbilityText(game.AbilityRef{
+				Key:  game.CatalogKeyForLayoutFace(c.oracleID, c.Layout, c.ActiveFace),
+				Slot: game.AbilitySlotTriggered, Ref: game.OwnAbilityRef(ri), Name: r.Label,
+			})
+		}
+		if text == "" {
+			text = r.Label
+		}
+		out = append(out, text)
+	}
+	return out
+}
+
+// emptiesOwnLibrary is a clause that moves every card of a player's
+// library: "that player exiles all cards from their library" (Thought
+// Lash), "mills their library".
+var emptiesOwnLibrary = regexp.MustCompile(`\b(exiles?|puts?) all cards from (their|your) library|\bmills? (their|your) library`)
+
+// DeclineEmptiesLibrary reports a cumulative upkeep (CR 702.24a) whose
+// source also has a row that, when its upkeep isn't paid, empties that
+// player's library (#9312). text is the item's label and printed text,
+// rows the source's other triggered rows (printed text, or label).
+func DeclineEmptiesLibrary(text string, rows []string) bool {
+	if !strings.Contains(strings.ToLower(text), "cumulative upkeep") {
+		return false
+	}
+	for _, r := range rows {
+		r = strings.ToLower(r)
+		if !emptiesOwnLibrary.MatchString(r) {
+			continue
+		}
+		// The printed text names the event; a label carries none.
+		if strings.Contains(r, "doesn't pay") || strings.Contains(r, "does not pay") ||
+			!(strings.HasPrefix(r, "when") || strings.HasPrefix(r, "at ")) {
+			return true
+		}
+	}
+	return false
 }
 
 // SuggestedTriggerOrder is the order the view suggests for the
