@@ -21,7 +21,7 @@ func init() {
 		OracleID:     "563a8e37-b90e-4ea1-9366-8502b403e13e",
 		Name:         "Might Beyond Reason",
 		Completeness: effects.CompletenessFull,
-		Targets:      effects.TargetCreature("target creature"),
+		Targets:      effects.Beneficial(effects.TargetCreature("target creature")),
 		Purpose:      game.Purpose{Answers: game.AnswerPump},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			t, ok := effects.B16FirstLegalTargetCard(ctx)

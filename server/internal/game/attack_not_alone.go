@@ -179,7 +179,8 @@ func (g *Game) notAloneDeadEndLocked(l attackLimitSource, before, after map[uuid
 	r := companionRule{need: l.limit.companionsNeeded(), greater: l.limit.OthersPowerGreater, colors: l.limit.OthersColors}
 	// CR 805.10b: a teammate still to declare can supply the company.
 	from := []uuid.UUID{l.source.Controller}
-	if g.teamAttackOpenLocked() && g.teammateDeclaringAttackersLocked() == uuid.Nil && g.IsActiveTeamPlayerLocked(l.source.Controller) {
+	if (g.teamAttackOpenLocked() || (g.sharedTeamLocked() && g.attackDeclarerPhaseLiveLocked())) &&
+		g.teammateDeclaringAttackersLocked() == uuid.Nil && g.IsActiveTeamPlayerLocked(l.source.Controller) {
 		from = g.attackCheckpointPlayersLocked()
 	}
 	return !g.companionsReachableLocked(l.source, r, after, false, from...)
@@ -307,7 +308,7 @@ func (g *Game) attackAloneUnmetLocked() (*AttackLimitError, uuid.UUID) {
 //
 // Caller must hold g.mu with fresh layers. Reads only.
 func (g *Game) AttackAloneUnmetForEffect() *AttackLimitError {
-	if g.attackDeclarationHandsToTeammateLocked() {
+	if g.attackDeclarationHandsToTeammateLocked() || g.nextAttackersToChooseLocked() != uuid.Nil {
 		// The pass isn't refused for it: a teammate may still join.
 		return nil
 	}

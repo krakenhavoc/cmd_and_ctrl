@@ -1,6 +1,9 @@
 <script lang="ts">
-  // PlayingAsBanner — the attention strip's line for a turn one player
-  // plays for another (ADR 0167 §9, Emrakul, the Promised End).
+  // PlayingAsBanner — the line for a turn one player plays for another
+  // (ADR 0167 §9, Emrakul, the Promised End). A seated player has it in
+  // the action dock (`docked`): over the table it covered an opponent,
+  // who then couldn't be clicked to attack (#9633). Someone watching has
+  // no dock and reads it in the attention strip.
   //
   //   - The controller: "Playing as Bob" with View my board, or
   //     "Viewing your board, Bob's turn is yours" with Play as Bob. The
@@ -27,8 +30,10 @@
     seats: PlayerView[];
     // The toggle. Absent: no button.
     onToggle?: () => void;
+    // A row of the action dock: no card shell and no tag.
+    docked?: boolean;
   }
-  const { line, seats, onToggle }: Props = $props();
+  const { line, seats, onToggle, docked = false }: Props = $props();
 
   const seat = $derived(seats.find((s) => s.id === line.seatID) ?? null);
   const color = $derived(seat ? seatColor(seat.seat) : "var(--accent-strong)");
@@ -49,6 +54,7 @@
 
 <div
   class="playing-as"
+  class:docked
   class:playing={line.kind === "playing"}
   class:controlled={line.kind === "controlled"}
   role="status"
@@ -57,7 +63,7 @@
   style="--seat-color: {color}"
   data-kind={line.kind}
 >
-  <span class="tag"><Icon name="crown" size={11} /> {tag}</span>
+  {#if !docked}<span class="tag"><Icon name="crown" size={11} /> {tag}</span>{/if}
   <span class="text">
     {#if seat}<span class="seat-dot" style="background:{color}"></span>{/if}
     <strong>{line.text}</strong>
@@ -89,6 +95,27 @@
     font-size: 13px;
     line-height: 1.35;
     box-sizing: border-box;
+  }
+  /* One quiet row of the dock, which already has the shell. */
+  .playing-as.docked {
+    flex-wrap: nowrap;
+    padding: 4px 6px 4px 8px;
+    background: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    border-width: 0 0 0 3px;
+    border-radius: 0;
+    box-shadow: none;
+    font-size: 12px;
+  }
+  .docked .text {
+    display: block;
+  }
+  .docked .note {
+    display: block;
+  }
+  .docked .seat-dot {
+    margin-right: 4px;
   }
   .tag {
     display: inline-flex;
@@ -132,5 +159,10 @@
     font-size: 12px;
     padding: 4px 10px;
     white-space: nowrap;
+  }
+  .docked .btn {
+    flex: none;
+    height: 28px;
+    padding: 0 8px;
   }
 </style>

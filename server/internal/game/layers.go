@@ -244,6 +244,17 @@ type StaticAbility struct {
 	// declaration to it.
 	GrowsWithGraveyards bool
 
+	// GrowsWithPermanents declares a layer-7 static that applies to no
+	// object but its own source, reads nothing but the permanents on the
+	// battlefield (never taps, counters, hands, libraries, graveyards, life
+	// totals or the turn), and never lowers power or toughness when one
+	// enters: Karn, Legacy Reforged's "greatest mana value among artifacts
+	// you control" (#9494). A token entering then can't shrink its source
+	// (staticsMayMoveCountLocked). Leaving it unset is always safe and costs
+	// a prompt. TestGrowsWithPermanentsStaticsOnlyGrow (cards/effects) holds
+	// every declaration to it.
+	GrowsWithPermanents bool
+
 	// WhileOwnCounter declares that the static applies to no object but
 	// its own source, and that what it does depends on nothing but
 	// whether that source has a counter of this kind on it: Arixmethes,

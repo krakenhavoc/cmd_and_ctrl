@@ -1061,6 +1061,11 @@ type Game struct {
 	// snapshot is ever taken mid-sweep. Added in S23.
 	simultaneousExit []Card
 
+	// payingAttackCost is set while a cost to attack is paid, when a
+	// staged attacker that leaves never attacked (#9439). False between
+	// actions, like simultaneousExit.
+	payingAttackCost bool
+
 	// phasingOut holds the battlefield characteristics of the
 	// permanents phaseOutLocked is announcing as having phased out
 	// (#6201), for the look-back harvest of their own "whenever this

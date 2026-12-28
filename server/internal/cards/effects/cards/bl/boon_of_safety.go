@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "34f0beae-a8e2-4474-9f7f-4735d3f26863",
 		Name:         "Boon of Safety",
 		Completeness: effects.CompletenessFull,
-		Targets:      effects.TargetCreature("target creature"),
+		Targets:      effects.Beneficial(effects.TargetCreature("target creature")),
 		Purpose:      game.Purpose{Scry: 1, Answers: game.AnswerSurvive},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			if err := effects.ShieldCounterOnFirstTarget(ctx); err != nil {

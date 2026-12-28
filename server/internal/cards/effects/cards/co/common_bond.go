@@ -23,8 +23,8 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{Answers: game.AnswerPump},
 		Targets: effects.Clauses(
-			effects.TargetCreature("target creature"),
-			effects.TargetCreature("target creature"),
+			effects.Beneficial(effects.TargetCreature("target creature")),
+			effects.Beneficial(effects.TargetCreature("target creature")),
 		),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			for slot := 0; slot < 2; slot++ {

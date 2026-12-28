@@ -26,7 +26,7 @@ func init() {
 		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets},
 		Completeness: effects.CompletenessFull,
 		Targets: effects.Clauses(
-			effects.SupportTargets(2, false),
+			effects.Beneficial(effects.SupportTargets(2, false)),
 			effects.TargetCreature("up to one target creature an opponent controls", effects.OpponentControls()).WithCount(0, 1),
 		),
 		OnResolve: effects.ResolveSteps(

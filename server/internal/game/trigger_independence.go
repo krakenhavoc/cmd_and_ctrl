@@ -1068,6 +1068,10 @@ type FootprintStep struct {
 	// entering tapped (EntryWatch.Tapped) does not react to such a token
 	// (#8538).
 	TokenUntapped bool
+	// TokenNoManaCost marks a FootprintCreateToken step whose template has
+	// no mana cost, so its tokens add nothing to a devotion (CR 700.5,
+	// #9494). False is the conservative value.
+	TokenNoManaCost bool
 	// TokenAttacking marks a FootprintCreateToken step whose tokens enter
 	// tapped and attacking the player the item's triggering attack is at
 	// (CR 506.3c: Soaring Lightbringer's Glimmer, #8537). The check reads
@@ -1200,7 +1204,7 @@ func FootprintTokenStep(kind FootprintKind, n int, tmpl Card) FootprintStep {
 		TokenNonland:  footprintTemplateNonland(tmpl),
 		TokenTypeLine: tmpl.TypeLine, TokenChangeling: templateHasChangeling(tmpl),
 		TokenPower: tmpl.Power, TokenPowerKnown: templatePowerKnown(tmpl),
-		TokenUntapped: !tmpl.Tapped,
+		TokenUntapped: !tmpl.Tapped, TokenNoManaCost: tmpl.ManaCost == "",
 	}
 }
 
@@ -1451,6 +1455,11 @@ type triggerAccess struct {
 	// static on the board reads can change whether the item does
 	// anything (#3033).
 	boardReads bool
+	// devotionReads and artifactReads are set when the item reads its
+	// controller's devotion, or counts their artifacts, as it resolves, and
+	// ownedSetReads when it acts on each other creature they control
+	// (upkeep_row_footprints_9494.go).
+	devotionReads, artifactReads, ownedSetReads bool
 	// monarchRead is set when the item's intervening "if" asks whether
 	// its controller is the monarch (#3033).
 	monarchRead bool
@@ -1607,6 +1616,8 @@ type footprintEntry struct {
 	untapped bool
 	// attacking marks a token that enters attacking (#8537).
 	attacking bool
+	// noManaCost marks a token known to have no mana cost (#9494).
+	noManaCost bool
 }
 
 // withoutUntapped is b without the entries known to enter untapped, for
@@ -2529,7 +2540,7 @@ func (g *Game) accessesConflictLocked(a, b *triggerAccess, eliminable map[uuid.U
 	if a.monarch && b.monarchRead {
 		return triggerOrderWhy{reason: TriggerOrderReasonCondition, card: g.whyCardNameLocked(b.source)}
 	}
-	if b.boardReads && boardConditionSees(a, statics) {
+	if (b.boardReads && boardConditionSees(a, statics)) || g.upkeepRowConflictLocked(a, b, statics) {
 		return triggerOrderWhy{reason: TriggerOrderReasonCondition, card: g.whyCardNameLocked(b.source)}
 	}
 	if g.powerComparisonSeesLocked(a, b) {
@@ -2596,7 +2607,7 @@ func (g *Game) accessesConflictLocked(a, b *triggerAccess, eliminable map[uuid.U
 		// A player who leaves takes their permanents with them (CR
 		// 800.4a), which a board condition sees, and is no longer one
 		// of the players a life or hand condition compares.
-		if b.life[p]&lifeUp != 0 || b.cards[p] || b.playerReads[p] || b.boardReads || b.graveyardReads || b.graveyardGrowOnly || b.counterSetReads ||
+		if b.life[p]&lifeUp != 0 || b.cards[p] || b.playerReads[p] || b.boardReads || b.readsOwnedSet() || b.graveyardReads || b.graveyardGrowOnly || b.counterSetReads ||
 			b.landReads || b.attackPick || b.lifeReads[p] != 0 || b.handReads[p] != 0 {
 			return triggerOrderWhy{reason: TriggerOrderReasonElimination, player: p}
 		}
@@ -2862,6 +2873,8 @@ func (g *Game) enteringToughnessStaticLocked() (card string, ok bool) {
 //   - The board: boardReads, which boardConditionSees conflicts with.
 //   - The lands the controller controls: landReads, which
 //     changesLandsOfLocked and entryJoinsReadSetLocked conflict with.
+//   - The controller's devotion: devotionReads, which
+//     upkeepRowConflictLocked conflicts with (#9494).
 //   - The controller's graveyard: graveyardReads, which
 //     graveyardConditionSees conflicts with.
 //   - How many opponents there are: playerReads of each other player, which
@@ -2964,6 +2977,8 @@ func (g *Game) addConditionReadLocked(a *triggerAccess, t *StackItem, s Footprin
 		return g.addPowerComparisonLocked(a, t)
 	case FootprintCondLands:
 		a.landReads = true
+	case FootprintCondDevotion:
+		a.devotionReads = true
 	case FootprintCondGraveyard:
 		a.graveyardReads = true
 	case FootprintCondOpponents:
@@ -3443,6 +3458,9 @@ func (a *triggerAccess) reveals() bool {
 // optional item's batch asking until it is classified here.
 func footprintReveals(steps []FootprintStep) bool {
 	for _, s := range steps {
+		if upkeepRowKind(s.Kind) {
+			continue // #9494
+		}
 		switch s.Kind {
 		case FootprintDamageDrawer, FootprintDrawerLosesLife:
 			// A fixed loss to the player who drew (#8616).
@@ -3509,6 +3527,9 @@ func footprintPaysEnergy(steps []FootprintStep) bool {
 // counts.
 func footprintDecides(steps []FootprintStep) bool {
 	for _, s := range steps {
+		if upkeepRowKind(s.Kind) {
+			continue // #9494
+		}
 		switch s.Kind {
 		case FootprintDamageDrawer, FootprintDrawerLosesLife:
 			// A fixed loss to the player who drew (#8616).
@@ -3903,6 +3924,9 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		if s.N, ok = g.boardAmountLocked(a, t, s); !ok {
 			return false
 		}
+	}
+	if upkeepRowKind(s.Kind) {
+		return g.addUpkeepRowStepLocked(a, t, s)
 	}
 	switch s.Kind {
 	case FootprintGainLife:
@@ -4826,7 +4850,7 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 			}
 		}
 		a.entries = append(a.entries, footprintEntry{controller: creator, nonland: s.TokenNonland, typeLine: s.TokenTypeLine, changeling: s.TokenChangeling,
-			token: true, power: s.TokenPower, powerKnown: s.TokenPowerKnown, untapped: s.TokenUntapped, attacking: s.TokenAttacking})
+			token: true, power: s.TokenPower, powerKnown: s.TokenPowerKnown, untapped: s.TokenUntapped, attacking: s.TokenAttacking, noManaCost: s.TokenNoManaCost})
 		a.tokenStep = true
 		a.emit(EventTokenCreated, EventETB, EventZoneMove)
 		a.tokenStep = false
@@ -5155,9 +5179,17 @@ func (g *Game) footprintDestroyableLocked(id uuid.UUID) bool {
 // while one applies (#8463). Mana Reflection, Damping Sphere and the
 // like apply only to tapping for mana and stay out of it.
 func (g *Game) effectManaReplacedLocked(player, source uuid.UUID) bool {
+	return g.effectManaOfReplacedLocked(player, source, "G")
+}
+
+// effectManaOfReplacedLocked is effectManaReplacedLocked for one mana of the
+// given colour, or "C" for colorless.
+//
+// Caller must hold g.mu.
+func (g *Game) effectManaOfReplacedLocked(player, source uuid.UUID, color string) bool {
 	ev := &ReplacementEvent{
 		Kind: RepEventProduceMana, Actor: player, Source: source,
-		ManaPlayer: player, ManaSource: source, ManaColors: []string{"G"},
+		ManaPlayer: player, ManaSource: source, ManaColors: []string{color},
 		// Only gathered, never applied; set as the real window sets it.
 		mustSettleNow: true,
 	}

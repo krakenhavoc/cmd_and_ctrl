@@ -5160,6 +5160,7 @@ func (g *Game) resolveTopOfStackLocked() error {
 		Source: top.InstanceID,
 		CardID: top.InstanceID,
 	})
+	g.settleSpellTargetsLocked(item)
 	resolveSeq := g.eventSeq
 	// S14: run the catalog's OnResolve hook between target re-check
 	// and zone routing. Non-catalog cards return nil (no-op); catalog
@@ -5598,6 +5599,7 @@ func (g *Game) resolveAbilityItemLocked(top *StackItem) {
 		})
 		return
 	}
+	g.settleAbilityTargetsLocked(top)
 	// CR 603.4 before CR 603.5 (#3907): an optional trigger whose
 	// intervening "if" no longer holds is removed and does nothing, so
 	// its "you may" is never asked.
@@ -6929,11 +6931,11 @@ func (g *Game) stateChecksLocked(drain bool) (sbaFired bool) {
 			if departuresPending && g.State == StateActive {
 				g.ActiveSeatLeftPending = true
 			}
-			// #8096: the open pick_target prompts stay answerable while
-			// the question is asked. This pass can have taken one of
-			// their candidates (a creature that died, an Aura that fell
-			// off), and the players answer them before the boundary
-			// runs again; the dispatcher reads the board as it is now.
+			// #8096: this pass can have taken a candidate of an open
+			// pick_target prompt (a creature that died, an Aura that fell
+			// off). A trigger's prompt waits for the question (#9496) and
+			// is read again after it; no prompt is left offering what the
+			// dispatcher would refuse.
 			g.refreshTargetChoicesLocked()
 			return sbaFired
 		}
@@ -11732,7 +11734,7 @@ func (g *Game) DeclareAttackerDeclWith(one AttackDeclaration, params DeclareAtta
 			if err := g.attackHandoffRefusalLocked(card, one.Exert); err != nil {
 				return err
 			}
-			if one.Enlist != uuid.Nil && g.attackTaxDeferredLocked() {
+			if one.Enlist != uuid.Nil && g.attackTaxDeferredLocked() && !g.choosesOwnAttackersLocked(card.Controller) {
 				return ErrDeclarerCantEnlist
 			}
 			// ADR 0106 §2 (#1794): the creature's own CR 508.1c target
@@ -11813,6 +11815,12 @@ func (g *Game) DeclareAttackerDeclWith(one AttackDeclaration, params DeclareAtta
 				price := g.priceAttackDeclarationLocked(decl)
 				if err := g.payAttackTaxLocked(card.Controller, price, params); err != nil {
 					return err
+				}
+				// A sacrifice moves the battlefield up under `card`, and
+				// may take the attacker itself: then nothing attacks
+				// (CR 508.1k).
+				if card = findBattlefieldCard(g, attackerID); card == nil {
+					return nil
 				}
 			}
 			// Staged, paid at the lock-in. A re-point keeps a choice
@@ -11989,7 +11997,7 @@ func (g *Game) DeclareAttackersWith(decls []AttackDeclaration, params DeclareAtt
 		return nil, ErrAttackersChosen
 	}
 	deferTax := g.attackTaxDeferredLocked()
-	if deferTax {
+	if deferTax && !g.choosesOwnAttackersLocked(g.attackDeclaringPlayerLocked()) {
 		for _, d := range decls {
 			if d.Exert {
 				return nil, ErrDeclarerCantExert
@@ -12036,6 +12044,9 @@ func (g *Game) DeclareAttackersWith(decls []AttackDeclaration, params DeclareAtt
 		// teammate is done declaring.
 		if g.attackHalfDoneLocked(card.Controller) {
 			return nil, ErrAttackersAlreadyDeclared
+		}
+		if g.attackPartNotOpenLocked(card.Controller) {
+			return nil, ErrAttackersChosen
 		}
 		// #4154: a creature whose cost to attack was declined this
 		// combat can't be chosen again.
@@ -13022,6 +13033,8 @@ func (g *Game) concedeLocked(p *Player) {
 	heldForAnnouncement := g.triggerAnnouncementOpenLocked()
 	// #7572: and whether the boundary is waiting on paused damage.
 	heldForDamage := g.holdForPausedDamageLocked()
+	// #9496: and whether it is waiting on a CR 903.9a question.
+	heldForCommander := g.holdForCommanderReturnLocked()
 	// S13.1: delegate to the unified elimination path so concede
 	// fires the same stack cleanup + cursor advance + game-end
 	// check as an SBA-driven loss. eliminatePlayerLocked leaves with
@@ -13043,6 +13056,11 @@ func (g *Game) concedeLocked(p *Player) {
 	}
 	// #7572: the same for damage whose CR 616 prompt went with its chooser.
 	if heldForDamage && g.State == StateActive && !g.holdForPausedDamageLocked() {
+		g.runStateChecksLocked()
+	}
+	// #9496: and for the last CR 903.9a question. A trigger's target was
+	// waiting for it, and the commander has left the game with its owner.
+	if heldForCommander && g.State == StateActive && !g.holdForCommanderReturnLocked() {
 		g.runStateChecksLocked()
 	}
 	// #1501: and for a block declaration. A defender who leaves while

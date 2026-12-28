@@ -2250,11 +2250,19 @@ type stackItemSnapshot struct {
 	// schema version and omitted when empty, which is every item that
 	// has no such clause.
 	TargetChoosers []TargetChooser `json:"targetChoosers,omitempty"`
-	HoldPriority   bool            `json:"holdPriority"`
-	CastFromZone   ZoneKind        `json:"castFromZone,omitempty"`
-	CastOrdinal    int             `json:"castOrdinal,omitempty"`
-	AltCost        string          `json:"altCost,omitempty"`
-	Foretold       bool            `json:"foretold,omitempty"`
+	// TargetObjects is StackItem.TargetObjects: the object each card
+	// target was as it was chosen. Additive within the schema version and
+	// omitted when empty; without it a target is known by its card alone.
+	TargetObjects []ObjectRef `json:"targetObjects,omitempty"`
+	// IllegalTargets is StackItem.IllegalTargets: the targets that were
+	// illegal as the item began to resolve. Additive within the schema
+	// version and omitted when empty.
+	IllegalTargets []TargetRef `json:"illegalTargets,omitempty"`
+	HoldPriority   bool        `json:"holdPriority"`
+	CastFromZone   ZoneKind    `json:"castFromZone,omitempty"`
+	CastOrdinal    int         `json:"castOrdinal,omitempty"`
+	AltCost        string      `json:"altCost,omitempty"`
+	Foretold       bool        `json:"foretold,omitempty"`
 	// ForetoldOnTurnsBegun is StackItem.ForetoldOnTurnsBegun (S9-15,
 	// #6479). Additive within the version; old snapshots read zero.
 	ForetoldOnTurnsBegun int `json:"foretoldOnTurnsBegun,omitempty"`
@@ -4157,6 +4165,8 @@ func snapshotStackItemAs(s *StackItem, oracleID string, cen *ContinuationCensus)
 		Distribution:         copyIntMap(s.Distribution),
 		KeywordDivision:      cloneKeywordDivision(s.KeywordDivision),
 		TargetChoosers:       copyTargetChoosers(s.TargetChoosers),
+		TargetObjects:        cloneObjectRefs(s.TargetObjects),
+		IllegalTargets:       copyTargetRefs(s.IllegalTargets),
 		ModeChooser:          uuidPtrOrNil(s.ModeChooser),
 		HoldPriority:         s.HoldPriority,
 		CastFromZone:         s.CastFromZone,
@@ -5567,6 +5577,8 @@ func restoreStackItem(s *stackItemSnapshot) (*StackItem, bool) {
 		Distribution:         copyIntMap(s.Distribution),
 		KeywordDivision:      cloneKeywordDivision(s.KeywordDivision),
 		TargetChoosers:       copyTargetChoosers(s.TargetChoosers),
+		TargetObjects:        cloneObjectRefs(s.TargetObjects),
+		IllegalTargets:       copyTargetRefs(s.IllegalTargets),
 		ModeChooser:          uuidOrNil(s.ModeChooser),
 		HoldPriority:         s.HoldPriority,
 		CastFromZone:         s.CastFromZone,

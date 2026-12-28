@@ -22,7 +22,7 @@ func init() {
 		OracleID:         "d06a5642-861b-4b0d-9ea5-07046b7e1d37",
 		Name:             "Predictive Preparations",
 		Completeness:     effects.CompletenessFull,
-		Targets:          effects.TargetCreature("one or two target creatures").WithCount(1, 2),
+		Targets:          effects.Beneficial(effects.TargetCreature("one or two target creatures")).WithCount(1, 2),
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Flashback("{3}{W}")},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

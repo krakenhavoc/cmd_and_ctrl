@@ -37,6 +37,8 @@ import (
 // blocking"), and the caster may choose no attackers or no blocks
 // ("You can decide that a creature won't block"). The effect takes
 // precedence over a player-control effect (ADR 0167's ruling).
+// In Two-Headed Giant the active player is both teammates (CR 805.10b,
+// #9440).
 //
 // No simplification.
 func init() {

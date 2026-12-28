@@ -22,7 +22,7 @@ func init() {
 		Name:         "Lightfoot Technique",
 		Purpose:      game.Purpose{Answers: game.AnswerSurvive | game.AnswerPump | game.AnswerCombatGrant}, // #4734 slice 6
 		Completeness: effects.CompletenessFull,
-		Targets:      effects.TargetCreature("target creature"),
+		Targets:      effects.Beneficial(effects.TargetCreature("target creature")),
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error { return effects.PlusOneCounterOnTheTarget(ctx.Game, ctx.Item) }),
 			effects.Instruction(func(ctx *effects.Context) error {
