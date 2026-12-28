@@ -3047,25 +3047,55 @@ export function legalTargetCount(t: TargetingState): number {
 // choice. `card` is the trigger's source (for the banner); the
 // legal set comes from the choice itself.
 export function beginChoice(choice: PendingChoiceView, card: CardView): void {
-  if (isBoardPickedCardSetKind(choice.kind)) {
-    targeting.set(cardSetPickState(choice, card));
-    return;
-  }
+  targeting.set(choiceState(choice, card));
+}
+
+function choiceState(choice: PendingChoiceView, card: CardView): TargetingState {
+  if (isBoardPickedCardSetKind(choice.kind)) return cardSetPickState(choice, card);
   const pt = choice.pick_target ?? {};
   // A pick_target prompt is always ONE clause: the server walks a
   // multi-clause trigger one prompt at a time (#764), so the client
   // answers each prompt on its own and never holds a walk here.
-  targeting.set(
-    openWalk(card, stepsFor("any", pt, undefined, 0), {
-      choiceID: choice.id,
-      choiceKind: choice.kind,
-      label: choice.reason,
-      doubledBy: choice.doubled_by,
-      doubledByName: choice.doubled_by_name,
-      sharedKey: sharedKeyOf(choice) || undefined,
-      undone: choice.asked_by_hand === "undone" || undefined,
-    }),
-  );
+  return openWalk(card, stepsFor("any", pt, undefined, 0), {
+    choiceID: choice.id,
+    choiceKind: choice.kind,
+    label: choice.reason,
+    doubledBy: choice.doubled_by,
+    doubledByName: choice.doubled_by_name,
+    sharedKey: sharedKeyOf(choice) || undefined,
+    undone: choice.asked_by_hand === "undone" || undefined,
+  });
+}
+
+/**
+ * followChoice brings an open prompt up to the pending choice it answers
+ * (#9500). The server trims a choice when a player leaves with what it
+ * offered, and its bounds come down with it: a prompt still asking for two of
+ * one card left could never be confirmed. Picks that are still offered stay.
+ * Null when the prompt already asks what the choice asks.
+ */
+export function followChoice(t: TargetingState, choice: PendingChoiceView): TargetingState | null {
+  const now = choiceState(choice, t.card);
+  const [was, is] = [t.steps[0], now.steps[0]];
+  if (t.steps.length !== 1 || now.steps.length !== 1) return null;
+  const same = (a: ReadonlySet<string>, b: ReadonlySet<string>): boolean =>
+    a.size === b.size && [...a].every((id) => b.has(id));
+  const sameLegal =
+    was.legal && is.legal
+      ? same(was.legal.players, is.legal.players) && same(was.legal.cards, is.legal.cards)
+      : !was.legal === !is.legal;
+  if (sameLegal && was.min === is.min && was.max === is.max) return null;
+  const offered = (p: TargetRef): boolean =>
+    !now.legal || (p.kind === "player" ? now.legal.players : now.legal.cards).has(p.id);
+  const picked = t.picked.filter(offered);
+  return {
+    ...t,
+    steps: now.steps,
+    legal: now.legal,
+    min: now.min,
+    max: now.max,
+    picked: now.max > 0 ? picked.slice(0, now.max) : picked,
+  };
 }
 
 // cardSetPickState is #2394's board pick for a card-set choice over

@@ -167,6 +167,7 @@
     begin as beginTargeting,
     cancel as cancelTargeting,
     beginChoice as beginTargetingChoice,
+    followChoice,
     beginForAbility as beginTargetingForAbility,
     beginForModes as beginTargetingForModes,
     beginSpliceOnly,
@@ -4745,6 +4746,17 @@
         closePrompts();
         sayClosed(L.pendingPickGone(verdict.name, open.name));
     }
+  });
+  // A choice the server trimmed asks for less than when it opened. After the
+  // effect above, which says what has gone.
+  $effect(() => {
+    const t = $targeting;
+    if (!t?.choiceID || dividePrompt) return;
+    const choice = (view.pending_choices ?? []).find((c) => c.id === t.choiceID);
+    const next = choice && followChoice(t, choice);
+    if (!next) return;
+    autoPicked = next;
+    targeting.set(next);
   });
   function sayClosed(text: string): void {
     closedNotice = text.charAt(0).toUpperCase() + text.slice(1);

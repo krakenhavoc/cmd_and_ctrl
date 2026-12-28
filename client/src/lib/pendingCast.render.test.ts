@@ -66,6 +66,7 @@ interface Table {
   battlefield?: CardView[];
   graveyard?: CardView[];
   oppLeft?: boolean;
+  choices?: object[];
 }
 function viewOf(t: Table): GameView {
   const zone = (kind: string, cards: CardView[] = []) => ({ kind, count: cards.length, cards });
@@ -80,7 +81,7 @@ function viewOf(t: Table): GameView {
       graveyard: { ...s.graveyard, ...zone("graveyard", t.graveyard) },
     };
   });
-  return { ...v, seats };
+  return { ...v, seats, pending_choices: (t.choices ?? []) as never };
 }
 
 function mount(start: Table) {
@@ -277,6 +278,31 @@ describe("a pick that is gone (#9500)", () => {
     expect(document.body.textContent).toContain(L.picksGone("Ox"));
     click(barPrimary()!);
     expect(t.sent).toMatchObject([{ params: { targets: [{ id: "elk" }] } }]);
+  });
+
+  it("asks a trimmed choice for no more than the server does", () => {
+    const pick = (cards: CardView[], n: number) => ({
+      id: "choice",
+      kind: "choose_cards",
+      chooser: "me",
+      reason: "Choose two",
+      options: cards,
+      choose_min: n,
+      choose_max: n,
+    });
+    const t = mount({ battlefield: [ox, elk], choices: [pick([ox, elk], 2)] });
+    expect(get(targeting)).toMatchObject({ choiceID: "choice", min: 2 });
+    targeting.update((s) => ({ ...s!, picked: [cardRef("ox"), cardRef("elk")] as never }));
+    flushSync();
+    t.frame({ battlefield: [elk], choices: [pick([elk], 1)] });
+    expect(get(targeting)).toMatchObject({ min: 1, max: 1, picked: [cardRef("elk")] });
+    expect(t.sent).toEqual([]);
+    t.targets();
+    expect(document.body.textContent).toContain(L.picksGone("Ox"));
+    click(barPrimary()!);
+    expect(t.sent).toMatchObject([
+      { type: "resolve_choice", params: { choice_id: "choice", card_ids: ["elk"] } },
+    ]);
   });
 
   it("does not pick the one target left for the player", () => {
