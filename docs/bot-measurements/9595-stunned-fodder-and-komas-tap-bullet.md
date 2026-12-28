@@ -39,7 +39,7 @@ Two other Koma sacrifices of The Noble Serpent were right, so they are not posit
 ## Measured
 
 - **Replays of the 16 games with both switches:** 9 are identical (same winner on the same turn). The preview deck won **3 of 16**, against 2. Seed 11800201 is the Koma game, and it turns into a preview-deck win.
-- **Head to head** against `heuristic-without:SacrificeReadsStun+TapPicksReadChosenMode`. Two seats each played the four Nauctis tables, rotated, 8 games a table (seeds 11810100–107, 11810200–207, 11810300–307 and 11810400–407), and then again with the seats mirrored on the same seeds. The result is **32 / 64 decided, 50.0% (38.1–61.9%)**. Pairs: 0 won by the new policy in both seatings, 0 won by the old, 32 split. Every deal went to the same chair both ways, so it was the deal and not the switch that decided it.
+- **Head to head** against `heuristic-without:SacrificeReadsStun+TapPicksReadChosenMode`. Two seats each played the four Nauctis tables, rotated, 8 games a table (seeds 11810100–107, 11810200–207, 11810300–307 and 11810400–407), and then again with the seats mirrored on the same seeds. The result is **32 / 64 decided, 50.0% (38.1–61.9%)**. Pairs: 0 won by the new policy in both seatings, 0 won by the old, 32 split. Every deal went to the same chair both ways, so it was the deal and not the switch that decided it. The numbers are from the final code, and an earlier build that read the bullet's text gave the same 32 / 64.
 - **`boteval strength --seeds 4` against the pin `7f9090ce8b6f`:** the **same 24 games as develop** (14 / 24, 58.3%, Elo +58).
 - **Suite:** 2779 / 2968, against develop's 2776 / 2968 on the same positions. The difference is the three positions above. There are 0 new misses.
 
@@ -47,3 +47,14 @@ Two other Koma sacrifices of The Noble Serpent were right, so they are not posit
 
 - #9597 (tier 3): Xeketh's "draw two, then discard" declares no purpose. No emerge cast is credited with it, and nothing charges for losing it when Xeketh is the fodder: 4 of the 10 emerge casts sacrificed Xeketh. A declaration needs an "if it emerged" condition that every `creature_enters` reader respects.
 - #9598 (tier 1): a sacrifice alternative cost's move label says "exiling" (emerge, Dread Return's flashback). Fixing it rewrites the label inside `judged-6b9dcbda-646-s1`.
+
+## Games tally
+
+judged118's 35 `games-tally/` CSVs cover **248 games**:
+
+- the 16 judged games;
+- 3 × 16 replays, one for each build;
+- 2 × 64 head-to-head games, the first build and the final one;
+- 2 × 24 strength games.
+
+Another 35 games add no line. Develop's 24-game strength baseline and a 1-game smoke run were `--no-tally`. Three arena runs were killed for memory after 10 games between them, and a killed run writes no line; they were re-run in full.
