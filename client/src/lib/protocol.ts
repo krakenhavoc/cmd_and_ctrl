@@ -700,6 +700,9 @@ export interface GameView {
   // The host's rematch offer on an ended table (#3285, ADR 0164), reduced
   // by the server to this viewer's own part. Absent until one is offered.
   rematch?: RematchView;
+  // The server no longer keeps the decks a rematch needs (it restarted, or
+  // the game ended long ago), so an offer would only be refused (#9637).
+  rematch_unavailable?: boolean;
   // When the server will close this started game for having had no move
   // by a person (ADR 0211 §6), RFC 3339 UTC. Absent until the game is
   // warned; the next person's move clears it. lib/idleClose.ts words it.

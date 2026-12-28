@@ -579,6 +579,12 @@ func (l *Lobby) registerRestored(entry *gameEntry) (startBots, startStandIns fun
 	// be stale if the process died between the two writes.
 	l.syncStateLocked(entry)
 	l.syncHostLocked(entry)
+	// #9637: a started table's decks were only in memory (ADR 0164 §4), so
+	// OfferRematch would refuse it. A table still in the lobby keeps them
+	// when it starts.
+	if entry.room.Game.CurrentState() != game.StateLobby {
+		entry.room.SetRematchUnavailable(true)
+	}
 	// Bot seats do not come back on their own. The seat itself is
 	// carried — Player.IsBot / BotTier ride the engine snapshot
 	// and seats.bot_tier rides the row — but the runner was a

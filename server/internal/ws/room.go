@@ -175,6 +175,9 @@ type Room struct {
 	// host. See rematch.go.
 	rematchMu sync.Mutex
 	rematch   *protocol.RematchView
+	// rematchUnavailable is set once the lobby no longer keeps the
+	// table's decks (#9637). Same guard.
+	rematchUnavailable bool
 
 	// awayMu guards the away state of ADR 0177 (away.go): which seats
 	// a bot is standing in for, and which the table may move on
