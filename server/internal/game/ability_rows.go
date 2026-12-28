@@ -188,7 +188,10 @@ func abilityRowsOf(c *Card, onBattlefield bool) []AbilityRow {
 		// So does backup (#5651), for the same reason, and because the
 		// row is where the tile says how many counters and which
 		// abilities.
-		if t.Keyword != "" && t.Keyword != KeywordCumulativeUpkeep && t.Keyword != KeywordBackup {
+		// So does fading (#9465): its one trigger is all there is to say
+		// that the permanent leaves. Vanishing's upkeep row stays off, since
+		// its sacrifice row carries no Keyword and is listed.
+		if t.Keyword != "" && t.Keyword != KeywordCumulativeUpkeep && t.Keyword != KeywordBackup && t.Keyword != KeywordFading {
 			continue
 		}
 		label, generic := abilityRowText(t.Key, names, "Triggered ability")

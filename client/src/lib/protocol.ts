@@ -7499,6 +7499,10 @@ export interface CardView extends CastSurfaceView {
   // #7243 (bot data) — the entries of `abilities` a resolved effect gave this
   // permanent until the end of the current turn. Never a keyword it prints.
   temporary_keywords?: string[];
+  // #9463 (bot data) — how much of `power` and `toughness` a resolved effect
+  // gave this permanent until the end of the current turn (Finality's -4/-4).
+  temporary_power?: number;
+  temporary_toughness?: number;
   // #7833 (bot data) — a permanent whose printed card is not a creature and
   // that is one only until the current turn ends (Bello's "during your turn"
   // 4/4s, a manland animated until end of turn).

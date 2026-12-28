@@ -75,7 +75,9 @@ func (st *state) sacrificeLoss(cfg Config, c *protocol.CardView) float64 {
 		v += st.clampWorth(c, nil)
 	}
 	// #8144: a permanent that returns itself (sacrifice_self_return.go).
-	return v * st.sacrificeReturnKeep(cfg, c)
+	// #9468: and what it holds in exile goes back either way
+	// (freed_exiles.go).
+	return v*st.sacrificeReturnKeep(cfg, c) + st.freedExiles(cfg, c)
 }
 
 // commanderCasts is how many times the bot has cast commander `id` from

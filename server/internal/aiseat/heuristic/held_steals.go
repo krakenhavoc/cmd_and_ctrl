@@ -144,13 +144,17 @@ func (st *state) heldOwnLoss(cfg Config, c *protocol.CardView) float64 {
 // attacker that holds a card is exposed to a free blocker that kills it,
 // whatever the other attackers draw. Zero with the switch off, for a
 // permanent of an opponent's, and for one that holds nothing.
+//
+// #9468: and what c holds in exile "until it leaves", with that change's own
+// switch (freed_exiles.go).
 func (st *state) ownHeldValue(cfg Config, c *protocol.CardView) float64 {
+	freed := st.freedExiles(cfg, c)
 	if !cfg.PriceOwnHolders || c == nil || c.Controller != st.me || st.view == nil || st.heldPricing {
-		return 0
+		return freed
 	}
 	kind := heldKind(c)
 	if kind == "" {
-		return 0
+		return freed
 	}
 	best := 0.0
 	for i := range st.view.Battlefield.Cards {
@@ -161,7 +165,7 @@ func (st *state) ownHeldValue(cfg Config, c *protocol.CardView) float64 {
 		}
 		best = max(best, st.permanentValue(h))
 	}
-	return best
+	return freed + best
 }
 
 // holderExposed reports whether atk, a holder of the bot's that holds a

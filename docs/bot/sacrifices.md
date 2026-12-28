@@ -412,3 +412,38 @@ read by its source's row (`stackItemTrigger`), so Oblivion Ring's exile
 and Agent of Treachery's steal count as a spell's exile does; before, a
 trigger was read as any removal. `heuristic-noexiledtriggers` turns that
 part off.
+
+**A shrink that ends this turn is not a price** (`Config.FuelReadsLastingBody`,
+`lasting_fuel.go`, #9463). `CardView.temporary_power` and `temporary_toughness`
+are the part of a creature's size that resolved "gets +P/+T until end of turn"
+effects give it this turn. A shrink among them is taken back out of the
+enumerator's order (`CostFuelPrice`), of an `own_permanents` pick and of a
+creature sacrificed as a cost; a temporary growth keeps its price. The order,
+and a pick that sacrifices, also charge the bot's own commander
+`CommanderBonus` and its tax. Before, Finality's -4/-4 made Ulalek the cheapest
+permanent of the bot's, so all 12 pairs offered to Annihilator 2 held it. The
+charges are scaled by the chance the bot keeps the permanent, so a shrunk
+creature that is dying anyway still goes first.
+`heuristic-without:FuelReadsLastingBody`
+([the measurement](../bot-measurements/9463-a-shrunk-commander-is-not-cheap-fuel.md)).
+
+**What it holds in exile goes back** (`Config.ChargeFreedExiles`,
+`freed_exiles.go`, #9468). A permanent of the bot's with an open "until this
+leaves the battlefield" return in `delayed_triggers` costs, wherever the bot
+gives it up or risks it in combat, the opponents' cards that return would give
+back: each at its board value on its owner's side, or one card in hand for a
+return to hand. The bot's own card, a teammate's, a token (gone for good) and a
+return to a graveyard add nothing. Before, The Eldest Reborn took Bronzebeak
+Foragers, and Florian went home, over a Charismatic Conqueror under Darksteel
+Mutation. `heuristic-without:ChargeFreedExiles`
+([the measurement](../bot-measurements/9468-an-edict-spares-the-exile-holder.md)).
+
+**A creature paid as a cost costs what it makes**
+(`Config.SacrificeCostKeepsEngines`, `sacrificed_engine_cost.go`, #9470). Beside
+its board value, an activation's or a spell's sacrificed creature is charged
+`engineLoss`, as an edict's pick is, and a commander the bot stole for good is
+charged `CommanderBonus` and one tax, as the bot's own is
+(`OutletChargesCommander`). A creature the bot loses this turn anyway (Act of
+Treason, a Sneak Attack) is charged neither. Before, the bot gave up a stolen
+Chatterfang to kill a 2/1. `heuristic-without:SacrificeCostKeepsEngines`
+([the measurement](../bot-measurements/9470-a-stolen-commander-is-not-a-cheap-cost.md)).
