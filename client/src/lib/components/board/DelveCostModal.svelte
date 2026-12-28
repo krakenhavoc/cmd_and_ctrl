@@ -12,7 +12,7 @@
   // Optional in both directions, like TapCostModal: exiling nothing is
   // always a legal cast, and Confirm is always enabled. "Choose for me"
   // fills the budget from the front of the server's payment order
-  // (lands first, then cards with no graveyard cast surface) and never
+  // (lands first, then cards with no graveyard use) and never
   // confirms for the player — ADR 0100 owner decision 2.
   //
   // ADR 0111 PR 6: a sheet in the action dock; the confirm and Cancel
