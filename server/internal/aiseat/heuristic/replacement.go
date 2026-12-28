@@ -121,15 +121,21 @@ func (p *Policy) entryPayLifeValue(st *state, m legal.Move, apply *bool) (float6
 	if m.Cost == nil || m.Cost.Life <= 0 {
 		return -1, "pay life: no price on the move"
 	}
+	return p.entryPayLifeAt(st, m.Cost.Life)
+}
+
+// entryPayLifeAt is entryPayLifeValue's pay answer at a price of cost life
+// (land_shock_life.go reads it before the shockland is played).
+func (p *Policy) entryPayLifeAt(st *state, cost int) (float64, string) {
 	life := st.myLife()
-	if life-m.Cost.Life < p.cfg.LifeFloor {
+	if life-cost < p.cfg.LifeFloor {
 		return suicideValue, "pay life: would pay its last life"
 	}
 	if !st.untappedManaBuysSomething(p.cfg.ShockPayNeedsTarget) {
-		return -st.w.LifeCostValue(life, m.Cost.Life), "pay life: the mana would go unused, enter tapped"
+		return -st.w.LifeCostValue(life, cost), "pay life: the mana would go unused, enter tapped"
 	}
 	gain := st.w.ManaSource - st.w.TappedManaSource + p.cfg.SpellPerMana
-	return gain - st.w.LifeCostValue(life, m.Cost.Life), "pay life: the mana is spent this turn"
+	return gain - st.w.LifeCostValue(life, cost), "pay life: the mana is spent this turn"
 }
 
 // untappedManaBuysSomething reports whether one more untapped mana

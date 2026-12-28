@@ -80,6 +80,15 @@ type LandConfig struct {
 	// mana (land_shock_life.go, #6765). Off (the baseline) the two tie and
 	// the shockland's second colour decides.
 	PainlessLandBeforeShock bool
+	// ShockTappedOnlyIfPromptTaps keeps PainlessLandBeforeShock's
+	// exception, a shockland played over an untapped land that adds one
+	// mana value this turn because tapped it costs one mana and no life,
+	// only while the pay-life prompt would then enter it tapped
+	// (land_shock_life.go, #9462). Off (the baseline) the prompt paid
+	// 2 life for that one mana: Hallowed Fountain over an Island that
+	// made the same mana, and Overgrown Tomb over a Forest for a turn-1
+	// one-drop.
+	ShockTappedOnlyIfPromptTaps bool
 	// LandSpendRocks counts, in the land drop's spend search
 	// (land_spend.go, land_two_turns.go), a mana permanent cast this turn
 	// as a source for the spells after it (castAddsMana: a Signet, a
@@ -797,6 +806,7 @@ func landDefaults(c *LandConfig) {
 	c.LandTwoTurnsOneMana = true
 	// #6765: the same turn without paying 2 life.
 	c.PainlessLandBeforeShock = true
+	c.ShockTappedOnlyIfPromptTaps = true
 	// #7050: a rock cast this turn pays for the spells after it.
 	c.LandSpendRocks = true
 	// #6765: a battle land's entry read off the bot's basics.
@@ -987,6 +997,7 @@ func landBaseline(c *LandConfig) {
 	c.LandDropTwoTurns = false
 	c.LandTwoTurnsOneMana = false
 	c.PainlessLandBeforeShock = false
+	c.ShockTappedOnlyIfPromptTaps = false
 	c.LandSpendRocks = false
 	c.BattleLandEntry = false
 	c.BondLandEntry = false
