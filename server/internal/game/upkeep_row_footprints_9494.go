@@ -103,11 +103,7 @@ func (g *Game) addExileOpponentsGraveyardsLocked(a *triggerAccess, t *StackItem)
 		}
 	}
 	a.emit(EventZoneMove)
-	// One that reads only permanents sees no graveyard.
-	if st := g.layerStaticsSkippingLocked(func(s *StaticAbility, _ *Card) bool { return s.GrowsWithPermanents }); st.ptTaxOpen {
-		a.shrinks, a.shrinkCard = true, st.ptOpenCard
-		a.emit(EventLTB)
-	}
+	g.graveyardLeaveMayShrinkLocked(a)
 	return true
 }
 

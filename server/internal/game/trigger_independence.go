@@ -1406,7 +1406,8 @@ type triggerAccess struct {
 	// landWatches are the event kinds the triggers of a land the item may
 	// put onto the battlefield watch. Like tokenWatches, but the land
 	// enters after everything its own item does, so only the events of
-	// the other items count (#8572).
+	// the other items count (#8572). A creature a dies-return puts back
+	// adds its own the same way (addReturningWatchRowLocked, #8743).
 	landWatches map[EventKind]bool
 	// entryLife is the most life a land the item may put onto the
 	// battlefield asks for as it enters (a shockland's 2).
@@ -1571,6 +1572,9 @@ type triggerAccess struct {
 	// comes into the game (#8403). tokenStep is set while a token step
 	// emits.
 	nonTokenZoneMove, tokenStep bool
+	// diesMoves is what a card's move out of the graveyard it died into
+	// touches (dies_move_footprints_8743.go).
+	diesMoves diesMoveAccess
 	// phases are the FootprintAddPhases steps' Phases (#8721): the
 	// additional phases the item adds after this one, and what is bound
 	// to them.
@@ -2492,6 +2496,9 @@ func (g *Game) accessesConflictLocked(a, b *triggerAccess, eliminable map[uuid.U
 		return w
 	}
 	if w := g.countedTypesConflictLocked(a, b, eliminable, statics); w.reason != "" {
+		return w
+	}
+	if w := g.diesMoveConflictLocked(a, b); w.reason != "" {
 		return w
 	}
 	if w := g.shrinkConflictLocked(a, b); w.reason != "" {
@@ -3465,9 +3472,9 @@ func (a *triggerAccess) reveals() bool {
 // optional item's batch asking until it is classified here.
 func footprintReveals(steps []FootprintStep) bool {
 	for _, s := range steps {
-		if upkeepRowKind(s.Kind) || s.Kind == FootprintWarpExile {
-			// #9494; and a face-up permanent's exile, which shows nothing
-			// hidden and leaves nothing to a player (#9122).
+		if upkeepRowKind(s.Kind) || diesMoveKind(s.Kind) || s.Kind == FootprintWarpExile {
+			// #9494, #8743; and a face-up permanent's exile, which shows
+			// nothing hidden and leaves nothing to a player (#9122).
 			continue
 		}
 		switch s.Kind {
@@ -3536,9 +3543,9 @@ func footprintPaysEnergy(steps []FootprintStep) bool {
 // counts.
 func footprintDecides(steps []FootprintStep) bool {
 	for _, s := range steps {
-		if upkeepRowKind(s.Kind) || s.Kind == FootprintWarpExile {
-			// #9494; and a face-up permanent's exile, which shows nothing
-			// hidden and leaves nothing to a player (#9122).
+		if upkeepRowKind(s.Kind) || diesMoveKind(s.Kind) || s.Kind == FootprintWarpExile {
+			// #9494, #8743; and a face-up permanent's exile, which shows
+			// nothing hidden and leaves nothing to a player (#9122).
 			continue
 		}
 		switch s.Kind {
@@ -3938,6 +3945,9 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 	}
 	if upkeepRowKind(s.Kind) {
 		return g.addUpkeepRowStepLocked(a, t, s)
+	}
+	if diesMoveKind(s.Kind) {
+		return g.addDiesMoveStepLocked(a, t, s)
 	}
 	switch s.Kind {
 	case FootprintGainLife:
