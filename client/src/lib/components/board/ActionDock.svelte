@@ -69,7 +69,8 @@
     undoBacksOut,
     isTypingTarget,
     sheetKey,
-    sheetMaxHeight,
+    SHEET_BESIDE_GAP,
+    sheetPlacement,
     sheetWidth,
     takesBar,
     type DockAction,
@@ -452,6 +453,8 @@
   // desktop, 70% on a phone, and never past the room above the dock).
   let playH = $state(0);
   let dockH = $state(0);
+  // #9796: the dock's left edge in the play area, for a sheet beside it.
+  let dockLeft = $state(0);
   let phone = $state(false);
   $effect(() => {
     const el = root;
@@ -461,6 +464,7 @@
     const read = (): void => {
       playH = parent?.clientHeight ?? 0;
       dockH = el.offsetHeight;
+      dockLeft = el.offsetLeft;
       phone = mq?.matches ?? false;
     };
     read();
@@ -476,7 +480,12 @@
       mq?.removeEventListener?.("change", read);
     };
   });
-  const sheetMaxH = $derived(sheetMaxHeight(playH, dockH, phone));
+  const placement = $derived(sheetPlacement(playH, dockH, dockLeft, phone));
+  const sheetMaxH = $derived(placement.maxH);
+  // #9796: a sheet beside the dock is not over it, so the hover zoom
+  // must clear the dock as well as the sheet: report how far left of
+  // the dock's right edge the sheet reaches.
+  const sheetBeside = $derived(placement.beside && !req?.sheet?.stage);
 
   // The open sheet's width, for the hover zoom (§4: it moves left of
   // an open sheet, so hovering a card in a scry shows it beside it).
@@ -488,7 +497,13 @@
       untrack(() => onSheet(0));
       return;
     }
-    const report = (): void => untrack(() => onSheet(el.offsetWidth));
+    const beside = sheetBeside;
+    const report = (): void =>
+      untrack(() =>
+        onSheet(
+          beside ? el.offsetWidth + SHEET_BESIDE_GAP + (root?.offsetWidth ?? 0) : el.offsetWidth,
+        ),
+      );
     report();
     if (typeof ResizeObserver === "undefined") return () => onSheet(0);
     const ro = new ResizeObserver(report);
@@ -921,11 +936,13 @@
           class="dock-sheet"
           class:minimised
           class:stage={!!req.sheet?.stage}
+          class:beside={sheetBeside}
           hidden={minimised}
           tabindex="-1"
           bind:this={sheetEl}
           style:--sheet-want="{sheetWidth(req)}px"
           style:max-height={sheetMaxH > 0 && !req.sheet?.stage ? `${sheetMaxH}px` : undefined}
+          style:--sheet-beside-w={sheetBeside ? `${placement.maxW}px` : undefined}
         >
           <header class="sheet-head">
             <h2 class="sheet-title">
@@ -1676,6 +1693,16 @@
   }
   .dock-sheet[hidden] {
     display: none;
+  }
+  /* #9796 (ADR 0111 §3 amendment): too little room above the dock (a
+     short screen held landscape), so the sheet opens to its left,
+     bottom-aligned with it, as tall as the play area allows (inline
+     max-height) and no wider than the room left of the dock. */
+  .dock-sheet.beside {
+    right: calc(100% + 8px);
+    bottom: -1px;
+    width: min(var(--sheet-want, 560px), var(--sheet-beside-w, calc(100vw - 24px)));
+    min-width: 0;
   }
   .dock-sheet:focus {
     outline: none;

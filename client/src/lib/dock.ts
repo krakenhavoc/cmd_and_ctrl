@@ -275,6 +275,50 @@ export function sheetMaxHeight(playH: number, dockH: number, phone: boolean): nu
   return Math.max(120, Math.floor(Math.min(share, room)));
 }
 
+// #9796 (ADR 0111 §3 amendment): a screen too short for a sheet above
+// the dock. A tablet or a phone held landscape (1024x600, 844x390)
+// leaves 270px or less over the dock, and the 120px floor above left a
+// trigger-order list showing no rows at all. There the sheet opens
+// beside the dock instead, to its left, bottom-aligned with it, as tall
+// as the play area: as long as the dock's left leaves it room.
+export const SHEET_BESIDE_BELOW_ROOM = 300;
+export const SHEET_BESIDE_MIN_WIDTH = 320;
+// The gap between a sheet beside the dock and the dock.
+export const SHEET_BESIDE_GAP = 8;
+
+export interface SheetPlacement {
+  // Open to the left of the dock rather than above it.
+  beside: boolean;
+  // The tallest the sheet may be, in px (0: not measured).
+  maxH: number;
+  // Beside the dock, the widest the sheet may be, in px (0: no cap).
+  maxW: number;
+}
+
+// sheetPlacement is where a sheet opens over a play area `playH` tall,
+// with a dock `dockH` tall whose left edge is `dockLeft` px in from the
+// play area's. A phone's sheet is the full-width bar (§8) and stays
+// above. Elsewhere it goes beside the dock only when the room above is
+// under SHEET_BESIDE_BELOW_ROOM and the room to the left is at least
+// SHEET_BESIDE_MIN_WIDTH.
+export function sheetPlacement(
+  playH: number,
+  dockH: number,
+  dockLeft: number,
+  phone: boolean,
+): SheetPlacement {
+  const above: SheetPlacement = {
+    beside: false,
+    maxH: sheetMaxHeight(playH, dockH, phone),
+    maxW: 0,
+  };
+  if (phone || !(playH > 0)) return above;
+  if (playH - dockH - 24 >= SHEET_BESIDE_BELOW_ROOM) return above;
+  const maxW = Math.floor(dockLeft - SHEET_BESIDE_GAP - 12);
+  if (maxW < SHEET_BESIDE_MIN_WIDTH) return above;
+  return { beside: true, maxH: Math.floor(playH - 24), maxW };
+}
+
 export interface DockHandle {
   update(request: DockRequest): void;
   close(): void;
