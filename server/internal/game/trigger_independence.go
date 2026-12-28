@@ -2414,6 +2414,11 @@ func (g *Game) triggerOrderConflictLocked(items []*StackItem) triggerOrderWhy {
 			}
 		}
 	}
+	// At a Star table the first departure that completes a pair ends the
+	// game mid-batch (star_trigger_order.go, trig127).
+	if w, shows := g.starDepartureOrderLocked(items, accs); shows {
+		return w
+	}
 	if w := g.keywordGrantConflictLocked(items, accs, printed, eliminable); w.reason != "" {
 		return w
 	}
@@ -3256,6 +3261,10 @@ func (g *Game) identicalBatchOrderShowsLocked(items []*StackItem, mode TriggerOr
 	}
 	if id, differ := thresholdAmountsDiffer(items, accs); differ {
 		return triggerOrderWhy{reason: TriggerOrderReasonObjectTie, card: g.whyCardNameLocked(id), both: true}, true
+	}
+	// Star (trig127): copies of one trigger aimed at different players.
+	if w, shows := g.starDepartureOrderLocked(items, accs); shows {
+		return w, true
 	}
 	if !reads {
 		return triggerOrderWhy{}, false
