@@ -21,7 +21,7 @@ import (
 // the counter's window asks). Ogre-Head Helm's shape: the exile hangs off
 // the sacrifice actually happening, and X is the skewer counters the
 // creature had as it last existed on the battlefield (CR 608.2h,
-// trekB5CountersOnThis), so a creature that left or came back as a new
+// SourceCounters), so a creature that left or came back as a new
 // object exiles nothing. The exile is Memorial Vault's impulse exile with
 // the "play" permission (not cast-only), lapsing at end of turn, so a land
 // can be played, subject to the usual land-drop and timing rules.
@@ -63,6 +63,6 @@ var rotisserieElementalAnswer = effects.MayYes("confirm/rotisserie-elemental-sac
 	if !effects.OnBattlefield(ctx.Game, ctx.Source()) {
 		return nil
 	}
-	x := effects.TrekB5CountersOnThis(ctx.Game, ctx.Source(), "skewer")
+	x := effects.SourceCounters(ctx, "skewer")
 	return effects.SacrificePermanent{Target: ctx.Source(), ThenTail: effects.WithN(ctx.ItemTail(rotisserieElementalExile), x)}.Apply(ctx)
 })

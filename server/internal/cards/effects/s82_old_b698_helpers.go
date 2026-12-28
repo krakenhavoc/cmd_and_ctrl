@@ -16,14 +16,11 @@ import (
 // counter goes on that blocker only if it is still the same object on the
 // battlefield as the ability resolves.
 func S82OldB698MinusCounterOnBlocker(g *game.Game, item *game.StackItem) error {
-	if item.Trigger == nil || item.Trigger.Object == nil {
+	id, ok := TriggeringPermanentHere(g, item)
+	if !ok {
 		return nil
 	}
-	o := item.Trigger.Object
-	if _, ok := g.PermanentForEffect(game.ObjectRef{ID: o.ID, Epoch: o.Epoch}); !ok {
-		return nil
-	}
-	return AddCounter{Target: o.ID, Kind: game.CounterMinusOne, N: 1}.Apply(NewContext(g, item))
+	return AddCounter{Target: id, Kind: game.CounterMinusOne, N: 1}.Apply(NewContext(g, item))
 }
 
 // S82OldB698PutCreatureOfManaValueXFromHand is "You may put a creature card

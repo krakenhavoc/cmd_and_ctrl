@@ -12,7 +12,7 @@ import (
 //	 Draw a card at the beginning of the next turn's upkeep."
 //
 // ADR 0109 §4 (#1895). Turf Wound's ban (CantPlayLandsThisTurn), then a
-// CR 603.7 delayed trigger for the very next upkeep at the table,
+// CR 603.7 delayed trigger for the next turn's upkeep,
 // whoever's it is ("the next turn's upkeep", Urza's Bauble's wording and
 // code). The draw goes on the stack when that upkeep begins and is the
 // caster's (CR 603.7d). The delayed trigger is scheduled even if the
@@ -31,9 +31,10 @@ func init() {
 				return err
 			}
 			return effects.ScheduleDelayedTrigger{
-				At:    game.StepUpkeep,
-				Label: "Solfatara — draw a card",
-				Body:  effects.DrawOneBody,
+				At:            game.StepUpkeep,
+				AfterThisTurn: true,
+				Label:         "Solfatara — draw a card",
+				Body:          effects.DrawOneBody,
 			}.Apply(ctx)
 		},
 	})

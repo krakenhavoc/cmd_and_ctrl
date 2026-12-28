@@ -72,10 +72,12 @@
     sheetWidth,
     takesBar,
     type DockAction,
+    flowOpen,
   } from "../../dock";
   import { foreignModalOpen } from "../../modalLayers";
   import { tick, untrack } from "svelte";
   import { formatUndoCount, isUnlimitedUndo } from "../../tableSettings";
+  import { keyboardFocus } from "../../keepFocus";
   import { holdPriority, setHoldPriority, toggleHoldPriority } from "../../holdPriority";
   import { bluffStatus, bluffStatusText } from "../../bluff";
   import { stackHoldStatus, stackHoldStatusText } from "../../stackHold";
@@ -128,6 +130,8 @@
     // #2374: whether a stage sheet (the opening hand) is up and not
     // folded away, so the log drawer, opened over it, draws above it.
     onStage?: (up: boolean) => void;
+    // #9509: what a toggle key just did, read out ("Hold on").
+    toggleNews?: { n: number; text: string };
     // #2959 / #3095: the open sheet lies over something the player can
     // act on, on the board (Game.svelte measures it; lib/sheetCover.ts).
     // The sheet folds to its question line, once per sheet.
@@ -177,6 +181,7 @@
     onSize,
     onSheet,
     onStage,
+    toggleNews = { n: 0, text: "" },
     sheetCoversBoard = false,
     menu,
     loop,
@@ -383,6 +388,30 @@
     target.focus();
   }
   let sheetFocusedFor: string | null = null;
+  // #9511: a flow the player opened from the table (X, a cost, targets) gives
+  // the focus back to what it was opened from, the card in hand, when it is
+  // over. The card can't be played while the flow is open, so by the time the
+  // flow is here the browser has already dropped its focus: the last one the
+  // player could see (keepFocus.ts) is noted as it moves, until a click.
+  let seenFocus: HTMLElement | null = null;
+  let openedFrom: HTMLElement | null = null;
+  function noteFocus(): void {
+    if (!root?.contains(document.activeElement)) seenFocus = keyboardFocus();
+  }
+  $effect(() => {
+    if ($flowOpen) {
+      openedFrom = seenFocus;
+      return;
+    }
+    const to = openedFrom;
+    openedFrom = null;
+    // A new question of the game's has the focus §1 gives it.
+    if (!to || untrack(() => asking)) return;
+    void tick().then(() => {
+      const at = document.activeElement;
+      if (to.isConnected && (!at || at === document.body)) to.focus();
+    });
+  });
   $effect(() => {
     const key = currentSheetKey;
     const el = sheetEl;
@@ -609,9 +638,12 @@
   onkeydown={onWindowKey}
   onkeydowncapture={onWindowKeyCapture}
   onclickcapture={onWindowClick}
+  onfocusincapture={noteFocus}
+  onpointerdowncapture={() => (seenFocus = null)}
 />
 
-<section class="action-dock" class:staged aria-label={L.actions} bind:this={root}>
+<section class="action-dock" class:staged aria-label={L.actions} data-area bind:this={root}>
+  <h2 class="visually-hidden">{L.actions}</h2>
   <div class="dock-head">
     <PhaseDisplay
       turn={view.turn}
@@ -826,6 +858,9 @@
        so the same words asked again are read again. -->
   <span class="visually-hidden" role="status" aria-live="polite" data-ask-announcer
     >{#key ask.n}<span>{ask.text}</span>{/key}</span
+  >
+  <span class="visually-hidden" role="status" aria-live="polite" data-toggle-announcer
+    >{#key toggleNews.n}<span>{toggleNews.text}</span>{/key}</span
   >
 
   <!-- The open request (lib/dock.ts): one non-modal dialog holding its

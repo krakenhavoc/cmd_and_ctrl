@@ -5812,7 +5812,18 @@ func (g *Game) pruneCardSetChoicesLocked() {
 		// choose_cards itself (#1214): a their_permanents prompt over
 		// a board that empties under it is exactly the prompt this
 		// sweep exists for.
-		if c == nil || !isCardSetPickKind(c.Kind) {
+		if c == nil {
+			continue
+		}
+		if isListedCardPickKind(c.Kind) {
+			// #9497: the picks that keep their candidates in a field of
+			// their own.
+			if !g.pruneListedCardPickLocked(c) {
+				emptied = append(emptied, c)
+			}
+			continue
+		}
+		if !isCardSetPickKind(c.Kind) {
 			continue
 		}
 		// #1263: untap_choice and entry_reveal_from_hand are excluded
@@ -5859,6 +5870,88 @@ func (g *Game) pruneCardSetChoicesLocked() {
 		})
 		g.dropChoiceLocked(idx)
 	}
+}
+
+// isListedCardPickKind reports the picks that name cards but do not carry
+// the choose-cards payload, so isCardSetPickKind does not see them: the two
+// revealed-hand picks list theirs in DiscardOptions (ADR 0116) and the
+// legend rule in PickTargetCards. Each has a floor of one or more, so one
+// whose cards have all gone has no legal answer and holds the table (#9497).
+func isListedCardPickKind(kind PendingChoiceKind) bool {
+	switch kind {
+	case PendingChoiceDiscardFromHand, PendingChoiceRevealedHandPick, PendingChoiceLegendRule:
+		return true
+	}
+	return false
+}
+
+// pruneListedCardPickLocked is pruneCardSetChoicesLocked's trim for one
+// isListedCardPickKind prompt: only cards its resolver would still accept
+// stay on it, and its count comes down to what is left. It reports false
+// when nothing is left to ask, and the caller drops the prompt.
+//
+// Caller must hold g.mu.
+func (g *Game) pruneListedCardPickLocked(c *PendingChoice) bool {
+	switch c.Kind {
+	case PendingChoiceLegendRule:
+		live := make([]uuid.UUID, 0, len(c.PickTargetCards))
+		for _, id := range c.PickTargetCards {
+			if findBattlefieldCard(g, id) != nil {
+				live = append(live, id)
+			}
+		}
+		c.PickTargetCards = live
+		// With one left the legend rule has nothing to say (CR 704.5j).
+		// If two still share a name, the next state check asks again.
+		return len(live) > 1
+	case PendingChoiceDiscardFromHand:
+		from := g.playerByIDLocked(c.FromPlayer)
+		if from == nil || from.Hand == nil {
+			return false
+		}
+		if c.DiscardOptions == nil {
+			// A restore point from before ADR 0116 offers the whole hand.
+			c.Count = min(c.Count, from.Hand.Size())
+			return c.Count > 0
+		}
+		live := make([]uuid.UUID, 0, len(c.DiscardOptions))
+		for _, id := range c.DiscardOptions {
+			if from.Hand.Contains(id) {
+				live = append(live, id)
+			}
+		}
+		c.DiscardOptions = live
+		c.Count = min(c.Count, len(live))
+		return c.Count > 0
+	case PendingChoiceRevealedHandPick:
+		// PickMeasures and PickSlots are read by a candidate's place in
+		// DiscardOptions, so the three lists are trimmed together.
+		var live []uuid.UUID
+		var measures, slots []int
+		for i, id := range c.DiscardOptions {
+			if _, ok := g.RevealedPickCandidateLocked(c, id); !ok {
+				continue
+			}
+			live = append(live, id)
+			if i < len(c.PickMeasures) {
+				measures = append(measures, c.PickMeasures[i])
+			}
+			if i < len(c.PickSlots) {
+				slots = append(slots, c.PickSlots[i])
+			}
+		}
+		if len(live) == len(c.DiscardOptions) {
+			return true
+		}
+		c.DiscardOptions, c.PickMeasures, c.PickSlots = live, measures, slots
+		c.Count = min(c.Count, len(live))
+		if len(slots) > 0 {
+			// #6271: one card per filter, as many as can still be filled.
+			c.Count = min(c.Count, maxSlotMatching(slots, 8))
+		}
+		return c.Count > 0
+	}
+	return true
 }
 
 // liveZone is the zone a card-set pick's candidates are re-checked against:

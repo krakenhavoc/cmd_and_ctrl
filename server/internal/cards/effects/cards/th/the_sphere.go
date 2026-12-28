@@ -39,13 +39,13 @@ func init() {
 				},
 				"The Sphere — round its power and toughness up to the nearest 5",
 				func(g *game.Game, item *game.StackItem) error {
-					if item.Trigger == nil {
+					id, ok := effects.TriggeringPermanentHere(g, item)
+					if !ok {
 						return nil
 					}
-					id := item.Trigger.Event.CardID
 					g.RecomputeLayersIfStaleLocked()
 					c, ok := g.LookupCardForEffect(id)
-					if !ok || !effects.OnBattlefield(g, id) {
+					if !ok {
 						return nil
 					}
 					dp := theSphereRoundUp5(c.CurrentPower()) - c.CurrentPower()

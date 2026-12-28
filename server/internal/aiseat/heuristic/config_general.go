@@ -481,6 +481,16 @@ type GeneralConfig struct {
 	ConcedeLife int
 
 	ConcedeTurns int
+	// ConcedeOtherClocks lets the concede heuristic count a bot whose next
+	// hit loses to poison or commander damage, whatever its life
+	// (concede.go, #9306). On in DefaultConfig; off in BaselineConfig and
+	// the arena's `heuristic-without:ConcedeOtherClocks`.
+	ConcedeOtherClocks bool
+	// ConcedeSparesTeammate keeps a bot at a Two-Headed Giant table from
+	// conceding while its teammate is in the game, since the team leaves
+	// together (concede.go). On in DefaultConfig; off in BaselineConfig and
+	// the arena's `heuristic-without:ConcedeSparesTeammate`.
+	ConcedeSparesTeammate bool
 	// PriceLastingMarks prices a pick whose clause declares a lasting
 	// change (TargetPurpose.Lasting) as one that removes nothing: a harm
 	// (Bounty Board's bounty counter) at an opponent's permanent is worth
@@ -690,6 +700,10 @@ func generalDefaults(c *GeneralConfig) {
 	c.Concede = true
 	c.ConcedeLife = 3
 	c.ConcedeTurns = 3
+	// #9306: poison and commander damage lose the game too.
+	c.ConcedeOtherClocks = true
+	// A Two-Headed Giant concession is the teammate's loss too.
+	c.ConcedeSparesTeammate = true
 	// #7270: a free cast of an opponent's card is priced as the card.
 	c.CastSeesOpponentCards = true
 	// #7711: a spent enters row does not make an engine.
@@ -805,4 +819,7 @@ func generalBaseline(c *GeneralConfig) {
 	c.StopCastLoops = false
 	c.StopActivationLoops = false
 	c.CountLastOpponentOnce = false
+	// #9306
+	c.ConcedeOtherClocks = false
+	c.ConcedeSparesTeammate = false
 }

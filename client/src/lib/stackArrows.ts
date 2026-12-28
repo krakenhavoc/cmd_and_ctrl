@@ -22,7 +22,7 @@
 // and draws what comes back.
 
 import type { StackLaneItem, StackLaneTargetKind } from "./stackLane";
-import { findAnchor, hasSize } from "./boardAnchor";
+import { cardAnchors, findAnchor, hasSize } from "./boardAnchor";
 
 export interface Point {
   x: number;
@@ -498,10 +498,16 @@ export function findTargetMarks(
 function findMarks(board: ParentNode, plans: readonly TargetMarkPlan[]): MarkedTarget[] {
   const out: MarkedTarget[] = [];
   const seen = new Set<HTMLElement>();
+  const accept = (e: HTMLElement) => hasSize(e) && e.closest(STACK_SURFACES) === null;
+  // The permanents in one walk: this runs on every update, and a stack of
+  // fifty triggers from fifty creatures walked a late board a hundred times.
+  const cards = plans.filter((p) => p.kind === "permanent").map((p) => p.id);
+  const tiles = cards.length > 0 ? cardAnchors(board, { accept, only: new Set(cards) }) : null;
   for (const plan of plans) {
-    const el = findAnchor(board, targetSelector(plan.kind, plan.id), {
-      accept: (e) => hasSize(e) && e.closest(STACK_SURFACES) === null,
-    });
+    const el =
+      plan.kind === "permanent"
+        ? tiles?.get(plan.id)
+        : findAnchor(board, targetSelector(plan.kind, plan.id), { accept });
     if (!el || seen.has(el)) continue;
     seen.add(el);
     out.push({ el, color: plan.color, fromTop: plan.fromTop });

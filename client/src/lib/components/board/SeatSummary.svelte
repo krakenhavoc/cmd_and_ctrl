@@ -345,8 +345,10 @@
     class:seat-turn={isActive}
     role="region"
     aria-label={L.seatBoard(seat.name)}
+    data-area
     data-seat-stand-in={seat.id}
   >
+    <h2 class="sr-only">{L.seatBoard(seat.name)}</h2>
     <div class="card-head">
       {#if turnChip && !summary.eliminated}
         <span class="turn-chip" class:next={turnChip === L.reflowNextUp} title={turnChip}
@@ -443,7 +445,9 @@
     class:seat-turn={isActive}
     role="region"
     aria-label={L.seatBoard(seat.name)}
+    data-area
   >
+    <h2 class="sr-only">{L.seatBoard(seat.name)}</h2>
     <div class="top">
       {@render identity()}
       <!-- #2349: the seat's commander, face up with its tax, as it sits

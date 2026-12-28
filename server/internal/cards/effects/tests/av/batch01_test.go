@@ -620,9 +620,7 @@ func TestArcaneDenialVictimMayDrawFewer(t *testing.T) {
 // TestManaDrainRefundsOnYourOwnPostcombatMainWhenCastDuringYourPrecombatMain
 // pins the fix for the closed caveat (#1565): a Drain cast during your
 // own precombat main pays out THIS turn's postcombat main, not the
-// next turn's precombat main — the "your next main phase" reading a
-// delayed trigger naming one step could not express before
-// manaDrainNextMainPhaseStep picked between the two at resolution.
+// next turn's precombat main (AtYourNextMainPhase).
 func TestManaDrainRefundsOnYourOwnPostcombatMainWhenCastDuringYourPrecombatMain(t *testing.T) {
 	g := effectstest.NewCatalogGame(t)
 	me, opp := g.Seats[0], g.Seats[1]
@@ -638,11 +636,8 @@ func TestManaDrainRefundsOnYourOwnPostcombatMainWhenCastDuringYourPrecombatMain(
 	if !opp.Graveyard.Contains(spell) {
 		t.Fatal("the spell was not countered")
 	}
-	if n := len(g.DelayedTriggers); n != 1 || !g.DelayedTriggers[0].ControllerTurnOnly {
-		t.Fatalf("want one delayed trigger gated to the controller's turn, got %d", n)
-	}
-	if got := g.DelayedTriggers[0].At; got != game.StepPostcombatMain {
-		t.Fatalf("At = %s, want postcombat main (this turn's, not next turn's precombat)", got)
+	if n := len(g.DelayedTriggers); n != 1 {
+		t.Fatalf("want one delayed trigger, got %d", n)
 	}
 
 	// This turn's postcombat main, same active seat: the refund fires.
@@ -680,11 +675,8 @@ func TestManaDrainRefundsOnYourOwnNextPrecombatMainWhenCastOnAnOpponentsTurn(t *
 	if !opp.Graveyard.Contains(spell) {
 		t.Fatal("the spell was not countered")
 	}
-	if n := len(g.DelayedTriggers); n != 1 || !g.DelayedTriggers[0].ControllerTurnOnly {
-		t.Fatalf("want one delayed trigger gated to the controller's turn, got %d", n)
-	}
-	if got := g.DelayedTriggers[0].At; got != game.StepPrecombatMain {
-		t.Fatalf("At = %s, want precombat main (the caster's own next one)", got)
+	if n := len(g.DelayedTriggers); n != 1 {
+		t.Fatalf("want one delayed trigger, got %d", n)
 	}
 
 	// The opponent's postcombat main this same turn is NOT "my next

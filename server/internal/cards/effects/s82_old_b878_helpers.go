@@ -1,8 +1,6 @@
 package effects
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
@@ -68,14 +66,8 @@ func OldB878GainControlOfBlockers(label string) Effect {
 // layer 5 colour change with no end (CR 613.1e, 611.2a).
 func OldB878BlockPairBecomesGreen(label string) Effect {
 	return func(g *game.Game, item *game.StackItem) error {
-		if item.Trigger == nil {
-			return nil
-		}
-		foe := SkewerSlingerFoe(item.Trigger.Event, item.SourceCardID)
-		if foe == uuid.Nil {
-			return nil
-		}
-		if _, ok := g.LookupCardForEffect(foe); !ok {
+		foe, ok := BlockFoeHere(g, item)
+		if !ok {
 			return nil
 		}
 		ctx := NewContext(g, item)

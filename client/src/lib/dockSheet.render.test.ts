@@ -9,6 +9,7 @@
 // dock's one handler, focus into the sheet, minimise and restore, and
 // that no backdrop is left.
 
+import { tick } from "svelte";
 import { describe, it, expect, afterEach, beforeEach, vi } from "vitest";
 import { get } from "svelte/store";
 
@@ -120,6 +121,51 @@ describe("a dock sheet (the X picker)", () => {
     const sheet = sheetPanel()!;
     // The X field is the sheet's marked focus.
     expect(document.activeElement).toBe(sheet.querySelector('input[aria-label="X value"]'));
+  });
+
+  // #9511: the card in hand the sheet was opened from.
+  describe("gives the focus back when it closes", () => {
+    function opened(byMouse = false) {
+      const card = document.createElement("button");
+      document.body.append(card);
+      if (byMouse) {
+        const matches = card.matches.bind(card);
+        card.matches = (s: string) => (s === ":focus-visible" ? false : matches(s));
+      }
+      const r = mount(null);
+      card.focus();
+      // The hand stops it being a control as the sheet opens.
+      card.blur();
+      r.setProps({ props: { gameID: "g1", card: blaze } } as never);
+      flushSync();
+      expect(document.activeElement).not.toBe(card);
+      return { card, r };
+    }
+    const settle = async () => {
+      flushSync();
+      await tick();
+      await tick();
+    };
+
+    it("to what it was opened from", async () => {
+      const { card, r } = opened();
+      r.setProps({ props: { gameID: "g1", card: null } } as never);
+      await settle();
+      expect(document.activeElement).toBe(card);
+      card.remove();
+    });
+
+    it("not to a control the mouse left focused, or one that is gone", async () => {
+      for (const mouse of [true, false]) {
+        const { card, r } = opened(mouse);
+        if (!mouse) card.remove();
+        r.setProps({ props: { gameID: "g1", card: null } } as never);
+        await settle();
+        expect(document.activeElement).toBe(document.body);
+        card.remove();
+        cleanup();
+      }
+    });
   });
 
   it("answers Enter and Escape through the dock's one handler", () => {

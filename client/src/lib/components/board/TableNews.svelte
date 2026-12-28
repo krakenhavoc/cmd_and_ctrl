@@ -1,5 +1,5 @@
 <script lang="ts">
-  // TableNews: reads out an attack on you, your permanents leaving, a
+  // TableNews: reads out attackers coming at you, your permanents leaving, a
   // player leaving and a new monarch (#9270). What is said, and when, is
   // lib/tableNews.ts; this holds the tracker and the live region.
 

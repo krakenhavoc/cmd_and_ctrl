@@ -38,11 +38,11 @@ func init() {
 				"Malignant Growth — that player draws an additional card for each growth counter, then this enchantment deals that much damage to them",
 				func(g *game.Game, item *game.StackItem) error {
 					player := effects.TriggeringActor(item)
-					n := effects.TrekB5CountersOnThis(g, item.SourceCardID, "growth")
+					ctx := effects.NewContext(g, item)
+					n := effects.SourceCounters(ctx, "growth")
 					if player == uuid.Nil || n <= 0 {
 						return nil
 					}
-					ctx := effects.NewContext(g, item)
 					before := g.TurnTallyFor(player).CardsDrawn
 					if err := (effects.DrawCards{Player: player, N: n}).Apply(ctx); err != nil {
 						return err

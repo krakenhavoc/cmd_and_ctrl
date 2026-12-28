@@ -48,8 +48,8 @@ func init() {
 						return ev.Kind == game.EventBlock && ev.Target == source.InstanceID && ev.CardID != uuid.Nil
 					}, "Werewolf Lightning Mage sticker — the creature that blocked it gets -4/-4 until end of turn",
 						func(g *game.Game, item *game.StackItem) error {
-							blocker := item.Trigger.Event.CardID
-							if !effects.OnBattlefield(g, blocker) {
+							blocker, ok := effects.TriggeringPermanentHere(g, item)
+							if !ok {
 								return nil
 							}
 							return effects.BoostUntilEOT{Target: blocker, Power: -4, Toughness: -4, Label: "Werewolf Lightning Mage sticker"}.Apply(effects.NewContext(g, item))

@@ -54,8 +54,8 @@ func init() {
 				OptionalPrompt: &game.TriggerOptionalPrompt{Question: "Grazilaxx — return the blocked creature to its owner's hand?"},
 				Key:            "Grazilaxx, Illithid Scholar — return the blocked creature to hand",
 				Effect: func(g *game.Game, item *game.StackItem) error {
-					attacker := item.Trigger.Event.Target
-					if z := g.FindCardZoneForEffect(attacker); z == nil || z.Kind != game.ZoneBattlefield {
+					attacker, ok := effects.TriggeringPermanentHere(g, item)
+					if !ok {
 						return nil
 					}
 					return effects.BounceToHand{Target: attacker}.Apply(effects.NewContext(g, item))

@@ -133,7 +133,14 @@ type RevealedPick struct {
 // the exiled-with object's ID and then the chosen cards; N is that
 // object's epoch and Word the destination. An on-disk key: never renamed,
 // never reused.
-var revealedPickDoneTail = RegisterTail("engine/revealed-pick-done", func(g *Game, o TailOutcome) error {
+//
+// Registered in init rather than here: a card that moves can close a pick
+// (#9497), whose drop reads this tail, which Go refuses as a cycle.
+var revealedPickDoneTail TailRef
+
+func init() { revealedPickDoneTail = RegisterTail("engine/revealed-pick-done", revealedPickDone) }
+
+func revealedPickDone(g *Game, o TailOutcome) error {
 	t := o.Tail
 	if len(t.Carry) < 2 {
 		return nil
@@ -144,7 +151,7 @@ var revealedPickDoneTail = RegisterTail("engine/revealed-pick-done", func(g *Gam
 		exiledWith:  PermissionCardRef{ID: t.Carry[1], Epoch: t.N},
 	}
 	return g.moveRevealedPickLocked(s, copyUUIDs(t.Carry[2:]), KeyedTail{})
-})
+}
 
 // doneTail is the keyed move of a settled pick's cards.
 func (s revealedPickSettle) doneTail(ids []uuid.UUID) KeyedTail {
@@ -628,7 +635,14 @@ func (g *Game) settleRevealedPickLocked(s revealedPickSettle, chosen []Card, mea
 // zone is told by its ID alone): a pick's candidates are cards in a hand
 // or a graveyard, whose characteristics a move to a graveyard or exile
 // does not change. An on-disk key: never renamed, never reused.
-var revealedPickThenTail = RegisterTail("engine/revealed-pick-then", func(g *Game, o TailOutcome) error {
+//
+// Registered in init rather than here: a card that moves can close a pick
+// (#9497), whose drop reads this tail, which Go refuses as a cycle.
+var revealedPickThenTail TailRef
+
+func init() { revealedPickThenTail = RegisterTail("engine/revealed-pick-then", revealedPickAfterMove) }
+
+func revealedPickAfterMove(g *Game, o TailOutcome) error {
 	t := o.Tail
 	if len(t.Carry) < 1 {
 		return nil
@@ -650,7 +664,7 @@ var revealedPickThenTail = RegisterTail("engine/revealed-pick-then", func(g *Gam
 		Chooser: t.Player, FromPlayer: t.Carry[0], Source: t.Source,
 		Chosen: chosen, Measures: copyInts(t.Nums),
 	})
-})
+}
 
 func init() {
 	// The continuation's key is the tail's Word: a binary that does not

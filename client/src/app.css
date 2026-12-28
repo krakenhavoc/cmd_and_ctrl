@@ -1298,3 +1298,10 @@ textarea::placeholder {
   inherits: false;
   initial-value: 0px;
 }
+
+/* #9510: an area of the table the G key just went to (lib/tableAreas.ts).
+   Inside the edge, so the neighbour's panel doesn't cover it. */
+[data-area]:focus-visible {
+  outline: 2px solid var(--accent-strong);
+  outline-offset: -2px;
+}

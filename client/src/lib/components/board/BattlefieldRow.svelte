@@ -449,7 +449,14 @@
     class="row-cards"
     role="list"
     aria-label={label}
-    use:fitRow={{ strip, spread, budget, hold: held, onDemand: (d) => (demand = d) }}
+    use:fitRow={{
+      strip,
+      spread,
+      budget,
+      hold: held,
+      tapped: strip ? "" : piles.map((p) => (p.tapped ? "1" : "0")).join(""),
+      onDemand: (d) => (demand = d),
+    }}
   >
     {#each piles as p, pi (p.key)}
       {@const depths = pileDepths(p.cards.length)}

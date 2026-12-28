@@ -52,7 +52,7 @@ func init() {
 // on-disk key: never renamed, never reused.
 var ironMastiffRolled = effects.DiceTail("dice/iron-mastiff-rolled", func(ctx *effects.Context, rolls []int) error {
 	g, mastiff := ctx.Game, ctx.Source()
-	power := effects.B43PowerNowOrLastKnown(g, mastiff)
+	power := effects.SourcePowerNow(ctx)
 	if power <= 0 {
 		return nil
 	}
@@ -61,7 +61,7 @@ var ironMastiffRolled = effects.DiceTail("dice/iron-mastiff-rolled", func(ctx *e
 	case result >= 20:
 		victims = ctx.Opponents()
 	case result >= 10:
-		if p := g.DefendingPlayerForAttackerForEffect(mastiff); p != uuid.Nil {
+		if p := effects.DefendingPlayerOfThis(g, ctx.Item); p != uuid.Nil {
 			victims = []uuid.UUID{p}
 		}
 	default:

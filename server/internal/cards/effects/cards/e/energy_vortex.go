@@ -45,7 +45,7 @@ func init() {
 						return nil
 					}
 					ctx := effects.NewContext(g, item)
-					n := effects.TrekB5CountersOnThis(g, item.SourceCardID, "vortex")
+					n := effects.SourceCounters(ctx, "vortex")
 					if n <= 0 {
 						return effects.DealDamage{Source: item.SourceCardID, Target: player, Amount: 3}.Apply(ctx)
 					}

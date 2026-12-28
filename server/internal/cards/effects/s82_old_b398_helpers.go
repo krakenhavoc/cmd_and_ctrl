@@ -8,14 +8,11 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 // ability resolves.
 func S82OldB398PingTheBlocker(n int) func(g *game.Game, item *game.StackItem) error {
 	return func(g *game.Game, item *game.StackItem) error {
-		if item.Trigger == nil || item.Trigger.Object == nil {
+		id, ok := TriggeringPermanentHere(g, item)
+		if !ok {
 			return nil
 		}
-		o := item.Trigger.Object
-		if _, ok := g.PermanentForEffect(game.ObjectRef{ID: o.ID, Epoch: o.Epoch}); !ok {
-			return nil
-		}
-		return DealDamage{Source: item.SourceCardID, Target: o.ID, Amount: n}.Apply(NewContext(g, item))
+		return DealDamage{Source: item.SourceCardID, Target: id, Amount: n}.Apply(NewContext(g, item))
 	}
 }
 

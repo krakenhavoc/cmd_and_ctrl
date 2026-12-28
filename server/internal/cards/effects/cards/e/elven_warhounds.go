@@ -26,14 +26,11 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventBlock, effects.ViciousBattleragerBlocked, name+" — put that creature on top of its owner's library",
 				func(g *game.Game, item *game.StackItem) error {
-					if item.Trigger == nil || item.Trigger.Object == nil {
+					id, ok := effects.TriggeringPermanentHere(g, item)
+					if !ok {
 						return nil
 					}
-					o := item.Trigger.Object
-					if _, ok := g.PermanentForEffect(game.ObjectRef{ID: o.ID, Epoch: o.Epoch}); !ok {
-						return nil
-					}
-					return g.TuckToLibraryForEffect(o.ID, false)
+					return g.TuckToLibraryForEffect(id, false)
 				}),
 		},
 	})

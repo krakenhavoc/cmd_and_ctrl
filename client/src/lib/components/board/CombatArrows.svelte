@@ -280,8 +280,39 @@
     pending: boolean;
   }
 
-  let arrows = $state<ArrowGeo[]>([]);
-  let nodes = $state<NodeGeo[]>([]);
+  // Raw: both are replaced whole, and an entry that did not move keeps its
+  // object (keepStill), so only the lines that did are drawn again.
+  let arrows = $state.raw<ArrowGeo[]>([]);
+  let nodes = $state.raw<NodeGeo[]>([]);
+
+  // How far a line's end may drift from where it is drawn before it is
+  // drawn again. A flyer sways by about a pixel for as long as it stands,
+  // and with a few of them in a wide attack every frame of every follow
+  // rewrote every line, which paints and composites the board again.
+  const REDRAW_PX = 0.5;
+  const REDRAW_CUT = 0.001;
+
+  function isStill(a: Record<string, unknown>, b: Record<string, unknown>): boolean {
+    const keys = Object.keys(a);
+    if (keys.length !== Object.keys(b).length) return false;
+    return keys.every((k) => {
+      const [x, y] = [a[k], b[k]];
+      if (typeof x !== "number" || typeof y !== "number") return x === y;
+      if (k === "count") return x === y;
+      return Math.abs(x - y) <= (k === "cut" ? REDRAW_CUT : REDRAW_PX);
+    });
+  }
+
+  // `next` with each entry that is still where it is drawn swapped for the
+  // drawn one, or `drawn` itself when that is all of them.
+  function keepStill<T extends object>(drawn: T[], next: T[], idOf: (t: T) => string): T[] {
+    const was = new Map(drawn.map((t) => [idOf(t), t]));
+    const out = next.map((t) => {
+      const old = was.get(idOf(t));
+      return old && isStill(old as Record<string, unknown>, t as Record<string, unknown>) ? old : t;
+    });
+    return out.length === drawn.length && out.every((t, i) => t === drawn[i]) ? drawn : out;
+  }
 
   function isAttack(kind: ArrowKind): boolean {
     return kind === "attack" || kind === "attack-pending";
@@ -479,8 +510,8 @@
         cy: ctrl.cy,
       });
     }
-    arrows = next;
-    nodes = nextNodes;
+    arrows = keepStill(arrows, next, (a) => a.id);
+    nodes = keepStill(nodes, nextNodes, (n) => n.attacker);
     measureTiles(boardRect, tiles);
   }
 
