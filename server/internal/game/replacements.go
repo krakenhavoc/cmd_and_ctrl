@@ -458,6 +458,10 @@ type ReplacementEvent struct {
 	// ev.Cancel(): no mana is produced.
 	ManaColors []string
 
+	// manaAsked is ManaColors as the production began, for
+	// bestManaReplacementLocked. Nothing writes it afterwards.
+	manaAsked []string
+
 	// ManaFromTap says this production is part of TAPPING A PERMANENT
 	// FOR MANA (CR 106.12a) — a mana ability with a {T} in its cost —
 	// as opposed to a spell's "Add {B}{B}{B}", a mana ability with no
@@ -2716,7 +2720,16 @@ func (g *Game) applyReplacementsLocked(ev *ReplacementEvent) (*ReplacementEvent,
 			// reason it does above: a prompt nobody can answer here is
 			// a spell stuck on the stack with a half-paid cost.
 			if ev.mustSettleNow {
-				g.applyFirstGatheredLocked(ev, g.skipQuestionsLocked(ev, applicable))
+				applicable = g.skipQuestionsLocked(ev, applicable)
+				if ev.Kind == RepEventProduceMana {
+					// The order that makes the most mana (CR 616.1's
+					// choice, made for the player).
+					none := func(activeReplacement) bool { return false }
+					if i := g.bestManaReplacementLocked(ev, applicable, none); i > 0 {
+						applicable = applicable[i:]
+					}
+				}
+				g.applyFirstGatheredLocked(ev, applicable)
 				continue
 			}
 			// #2066: redirections of one damage instance are

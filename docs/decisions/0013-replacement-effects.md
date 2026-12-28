@@ -3190,7 +3190,9 @@ replacements share a window; the apply-loop applies the gathered order
 inline instead, one effect per pass. It is unobservable for both printed
 cards — ×2 then ×3 is ×6 in either order — and it is stated here rather
 than discovered later, because a future production replacement that is
-NOT a multiplication would make it observable.
+NOT a multiplication would make it observable. (It has been since Damping
+Sphere and Contamination. The engine now picks the order that makes the most
+mana: [ADR 0040](0040-mana-pipeline.md), amendment of 2026-12-28.)
 
 **What that buys is no tail.** A mill, a token creation and a keyword
 action each carry one because their window can pause and the resume has
@@ -4889,8 +4891,9 @@ instead of any other type and amount" can only be answered against it.
   priced as the whole preview (Ancient Tomb under a Sphere is one `{C}`
   slot). A source with a pick is declined, the #2558 posture, and the player
   taps it by hand.
-- **Order** stays §5ab Decision 2's: a production cannot pause, so the
-  gathered order applies. "Two or more" is read off the event as it stands,
+- **Order** stays §5ab Decision 2's: a production cannot pause, so nobody is
+  asked. (The order that makes the most mana applies since ADR 0040's
+  amendment of 2026-12-28.) "Two or more" is read off the event as it stands,
   so Mana Reflection doubling a Forest's `{G}` makes the Sphere apply to the
   `{G}{G}`. This is the CR 616.1e re-check after each replacement.
 

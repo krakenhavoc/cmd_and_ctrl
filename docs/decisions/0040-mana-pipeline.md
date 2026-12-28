@@ -1852,3 +1852,25 @@ Section 4 has the pool spend restricted mana first. Two orders were missing.
 What a spell reads from its payment (#3853) still goes first. Which costs can be paid doesn't change. The auto-tapper's own
 guess at the mana a plan leaves floating (`floatAfter`) isn't changed: it orders plans and never decides whether a cost can
 be paid.
+
+## Amendment 2026-12-28 — the order of mana replacements is chosen for the player (#9762)
+
+CR 616.1 has the affected player choose the order when two or more replacement effects apply to one event. For mana the
+order can matter: a Forest under Contamination and Mana Reflection makes {B}{B} if Contamination applies first and {B} if it
+applies last. A production can't pause for a question (CR 605.3b, ADR 0013 §5ab), and one on every land tap would be worse
+than the problem. The engine used the order the cards entered in.
+
+**The decision, a deliberate shortcut.** The engine plays the orders out and applies the one that makes the most mana for
+the player who taps, whoever controls the effects. Between orders that make as much, it takes the one that keeps the most
+mana of a colour the production asked for, a colour of the player's choice included. Between those, the order the effects
+were gathered in stands. A player who would rather have less mana can't choose that.
+
+**One answer.** `bestManaReplacementLocked` (`game/produce_mana_order.go`) is asked by the real window and by the preview the
+auto-tapper and the payability checks price with, so a cast that is offered can be paid for.
+
+**Bounds.** With no replacement declared `ManaNeverMore` in play nothing is searched, since multipliers commute. A search
+stops after 256 steps and keeps the best order it has found, which both readers do alike.
+
+**Snapshot and wire impact.** None.
+
+Tests: `cards/effects/tests/m/mana_replacement_order_test.go`.
