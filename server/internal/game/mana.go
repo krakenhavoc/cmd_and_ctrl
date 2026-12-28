@@ -624,7 +624,8 @@ func pickDistinctColor(pool ManaPool, used []int, order []int, spentColors map[s
 }
 
 // spendOrder returns the indices of the runs in `pool` that `ctx`
-// permits, most-restricted first and pool order within a tier.
+// permits, most-restricted first, then the mana that empties soonest
+// (ManaToken.lasting), and pool order within a tier.
 // Runs the context does not permit are omitted entirely — the
 // solver never sees them, so they can neither pay nor be consumed.
 // The mana of one run are identical, so ordering runs orders their
@@ -637,14 +638,18 @@ func spendOrder(pool ManaPool, ctx ManaSpendContext) []int {
 		}
 		order = append(order, i)
 	}
-	// Stable insertion sort by descending restriction count. The
+	// Stable insertion sort by descending restriction count, then by
+	// how long the mana lasts: of a Mountain's {R} and Birgi's, the
+	// Mountain's is gone at the next step, so it is spent first. The
 	// pool is a handful of entries in every real game, and an
 	// insertion sort keeps the equal-count ordering identical to
 	// pool insertion order without pulling in sort.SliceStable's
 	// reflection.
 	for i := 1; i < len(order); i++ {
 		for j := i; j > 0; j-- {
-			if len(pool[order[j]].Restrictions) <= len(pool[order[j-1]].Restrictions) {
+			a, b := pool[order[j]], pool[order[j-1]]
+			ra, rb := len(a.Restrictions), len(b.Restrictions)
+			if ra < rb || ra == rb && a.lasting() >= b.lasting() {
 				break
 			}
 			order[j], order[j-1] = order[j-1], order[j]

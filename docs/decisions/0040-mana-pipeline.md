@@ -1836,3 +1836,19 @@ keeps a restricted X coloured.
 
 Tests: `game/tap_cost_remainders_test.go` checks the list against every assignment on small costs;
 `legal/cast_taps_twobrid_test.go` has the casts.
+
+## Amendment 2026-12-28 — which floating mana a payment spends first (#9742)
+
+Section 4 has the pool spend restricted mana first. Two orders were missing.
+
+- **Generic costs.** The generic pass went by colour only, colourless first, so Sol Ring's {C}{C} was spent before
+  Ancient Ziggurat's {G}{G} and what was left could pay only for creature spells. It now takes the restricted mana the cost
+  admits first, and colourless first within each group.
+- **Mana that lasts.** Of two mana of one colour with as many restrictions, the one that empties at the end of the step is
+  spent before one marked "until end of combat", and that before one marked "until end of turn" (Birgi, God of
+  Storytelling). `spendOrder` sorts by `ManaToken.lasting`. Only marks on the mana count: a static that keeps mana keeps a
+  whole colour.
+
+What a spell reads from its payment (#3853) still goes first. Which costs can be paid doesn't change. The auto-tapper's own
+guess at the mana a plan leaves floating (`floatAfter`) isn't changed: it orders plans and never decides whether a cost can
+be paid.
