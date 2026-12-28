@@ -168,6 +168,9 @@ type Policy struct {
 	// trickSeen is the combat tricks each seat has shown this game
 	// (Config.AttackTrickSeen, attack_trick_seen.go, #9545).
 	trickSeen *trickMemo
+	// removalSeen is the instant removal each seat has shown this game
+	// (Config.AuraRemovalRisk, aura_removal_risk.go, #9626).
+	removalSeen *trickMemo
 	// secondCasts is the casts of second-cast win cards each seat has
 	// made this game (Config.PriceAltWins, alt_win.go, #8277).
 	secondCasts *secondCastMemo
@@ -1047,6 +1050,7 @@ func (p *Policy) decideAll(ctx context.Context, in aiseat.Input) (aiseat.Decisio
 	p.noteDoomWitness(st)
 	p.noteCounters(st)
 	p.noteTricks(st)
+	p.noteRemovals(st)
 
 	// Windows where the enumerator offers one family of moves and
 	// nothing else. Each is answered on its own terms.

@@ -153,6 +153,12 @@ func (p *Policy) trickRisk(st *state, atk *protocol.CardView, gang, adding []*pr
 	if hand == 0 || st.openManaOf(atk.Controller) == 0 {
 		return 0
 	}
+	// #9626 (Config.BlockTrickSeen, block_trick_seen.go): the chance
+	// read from the tricks the attacker's controller has shown.
+	share := p.blockTrickShare(st, atk, hand)
+	if share <= 0 {
+		return 0
+	}
 	lost := p.blockLosses(st, atk, gang)
 	dmg := p.grantDamage(atk) // #8564: both of a double striker's hits
 	v := 0.0
@@ -161,7 +167,7 @@ func (p *Policy) trickRisk(st *state, atk *protocol.CardView, gang, adding []*pr
 			continue
 		}
 		if k := lethalFrom(atk, b); k > 0 && dmg > 0 && k-dmg <= 1 {
-			v += p.cfg.BlockTrickShare * p.blockerLoss(st, b)
+			v += share * p.blockerLoss(st, b)
 		}
 	}
 	return v
