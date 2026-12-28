@@ -29,7 +29,8 @@ import (
 //
 // The gang always has a blocker that lives through its block alone. Those
 // are the ones the matching spends elsewhere; two that each die to the
-// attacker are not looked for, as before.
+// attacker are not looked for here. The wide swing's caller asks for them
+// with dying (Config.GangWithoutSurvivor, gang_without_survivor.go).
 
 // gangTheBest is d, or a better answer built round one gang block.
 func (p *Policy) gangTheBest(st *state, def *SeatEval, swing, blockers []*protocol.CardView, d defence) defence {
@@ -43,7 +44,7 @@ func (p *Policy) gangTheBest(st *state, def *SeatEval, swing, blockers []*protoc
 		if d.blockedMine[a.InstanceID] && !d.survives(st, def.ID, a) {
 			continue
 		}
-		gang := p.anchoredGang(st, def, a, blockers, p.cfg.RaceMenaceGangJoins)
+		gang := p.anchoredGang(st, def, a, blockers, p.cfg.RaceMenaceGangJoins, false)
 		if gang == nil {
 			continue
 		}
@@ -64,8 +65,9 @@ func (p *Policy) gangTheBest(st *state, def *SeatEval, swing, blockers []*protoc
 
 // anchoredGang is the cheapest group of blockers, by index, that kills a
 // for less than it is worth with one of them living through a's damage
-// alone. Nil when there is none.
-func (p *Policy) anchoredGang(st *state, def *SeatEval, a *protocol.CardView, blockers []*protocol.CardView, menaceJoins bool) []int {
+// alone, or with dying, also one in which none does
+// (gang_without_survivor.go). Nil when there is none.
+func (p *Policy) anchoredGang(st *state, def *SeatEval, a *protocol.CardView, blockers []*protocol.CardView, menaceJoins, dying bool) []int {
 	var could []int
 	for bi, b := range blockers {
 		if couldBlock(st, def.ID, a, b) {
@@ -110,6 +112,13 @@ func (p *Policy) anchoredGang(st *state, def *SeatEval, a *protocol.CardView, bl
 			continue
 		}
 		if cost := st.lossValue(a, have); best == nil || cost < bestCost || (cost == bestCost && len(gang) < len(best)) {
+			best, bestCost = gang, cost
+		}
+	}
+	// GangWithoutSurvivor (gang_without_survivor.go): a gang every
+	// member of which dies to a alone.
+	if dying {
+		if gang, cost := st.gangWithoutSurvivor(a, blockers, could, worth); gang != nil && (best == nil || cost < bestCost) {
 			best, bestCost = gang, cost
 		}
 	}
