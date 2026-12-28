@@ -9,7 +9,8 @@ import "github.com/google/uuid"
 // player who can't search a library does not look and finds nothing, and the
 // instructions around the search still happen (CR 608.2c): a "then shuffle"
 // shuffles, and what a search's tail does with "the cards found" does it
-// with none. No EventSearchLibrary is emitted, because no library was
+// with none. A "you may search ... If you do, shuffle" can't be chosen, so it
+// doesn't shuffle (the rulings on Ashiok, Stranglehold and Leonin Arbiter). No EventSearchLibrary is emitted, because no library was
 // searched (the "libraryUntouched" reading of an and/or search).
 //
 // Like Aven Mindcensor's top-N narrowing (search_top_n.go) it lives in the
@@ -56,13 +57,25 @@ func (g *Game) searchCantLocked(searcher uuid.UUID) bool {
 	return false
 }
 
+// librarySearchBarredLocked reports whether the search's library can't be
+// searched by its searcher: "players can't search libraries this turn"
+// (Shadow of Doubt), Stranglehold and Leonin Arbiter (searchCantLocked), or
+// Ashiok, Dream Render over a spell or ability that would have its own
+// controller search their own library (search_cant_cause.go).
+//
+// Caller must hold g.mu.
+func (g *Game) librarySearchBarredLocked(spec SearchLibrarySpec) bool {
+	return g.TurnTally.LibrarySearchesBarred || g.searchCantLocked(spec.Player) ||
+		(spec.libraryOwnerID() == spec.Player && g.searchCausedByForbiddenLocked(spec.Player))
+}
+
 // skipBlockedSearchLocked is a library search its searcher can't make: the
-// shuffle the card prints still happens, and the card's tail runs with
-// nothing found.
+// shuffle the card prints still happens, unless it hangs on a "you may
+// search" they can't choose, and the card's tail runs with nothing found.
 //
 // Caller must hold g.mu.
 func (g *Game) skipBlockedSearchLocked(spec SearchLibrarySpec, p *Player) error {
-	if spec.Shuffle {
+	if spec.Shuffle && !spec.Optional {
 		g.shuffleLibraryLocked(p, ShuffleByEffect)
 	}
 	return g.runSearchThenLocked(spec, nil)
