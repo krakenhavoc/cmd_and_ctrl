@@ -74,6 +74,14 @@ type GeneralConfig struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-without:TeamRace`.
 	TeamRace bool
+	// SharedTurnNext reads the next turn as the bot's when it is its
+	// team's (CR 805.4), wherever a rule asks who plays next or walks the
+	// seats until the bot (#9576, shared_turn_next.go): a chump before the
+	// bot untaps, a block before its own sweep, a free tap, a forced
+	// attack held for, and an extra turn. It does nothing without shared
+	// turns. On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:SharedTurnNext`.
+	SharedTurnNext bool
 	// EmperorAware plays an Emperor table (ADR 0250, #8523, emperor.go):
 	// an emperor's strength and threat count EmperorWeight times, since
 	// a team wins and loses with its emperor (CR 809.5a–b); and an
@@ -693,6 +701,7 @@ func generalDefaults(c *GeneralConfig) {
 	c.TeamCoordination = true
 	c.ArchenemyTeam = true
 	c.TeamRace = true
+	c.SharedTurnNext = true
 	c.EmperorAware = true
 	c.StarAware = true
 	// #8523: and a wipe is priced by what its range reaches.
@@ -823,6 +832,7 @@ func generalBaseline(c *GeneralConfig) {
 	c.TeamCoordination = false
 	c.ArchenemyTeam = false
 	c.TeamRace = false
+	c.SharedTurnNext = false
 	c.EmperorAware = false
 	c.StarAware = false
 	c.EmperorSweepRange = false

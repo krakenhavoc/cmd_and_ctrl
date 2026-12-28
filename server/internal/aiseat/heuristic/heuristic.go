@@ -555,6 +555,8 @@ type state struct {
 	coordinate bool
 	// teamRace is Config.TeamRace (team_race.go, #8521).
 	teamRace bool
+	// sharedNext is Config.SharedTurnNext (shared_turn_next.go, #9576).
+	sharedNext bool
 	// crackGrowth is Config.CrackBackTeamGrowth (crack_back_growth.go, #7546).
 	crackGrowth bool
 	// crackCombat is Config.CrackBackCombatCounters (crack_back_combat.go, #7692).
@@ -716,6 +718,7 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		teamRace:             p.cfg.TeamRace,
 		teamEachLoss:         p.cfg.TeamEachLoss,
 		teamEachLossAtUs:     p.cfg.TeamEachLossAtUs,
+		sharedNext:           p.cfg.SharedTurnNext,
 		crackGrowth:          p.cfg.CrackBackTeamGrowth,
 		crackCombat:          p.cfg.CrackBackCombatCounters,
 		// #6724 (attack_pings.go).

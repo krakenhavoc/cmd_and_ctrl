@@ -24,6 +24,5 @@ func (p *Policy) ownTurnNext(st *state) bool {
 	if !p.cfg.ExtraTurnSkipsCrackBack || !st.myTurn || st.view == nil {
 		return false
 	}
-	i := nextTurnSeat(st.view)
-	return i >= 0 && st.view.Seats[i].ID == st.me
+	return st.ourTurnNext()
 }
