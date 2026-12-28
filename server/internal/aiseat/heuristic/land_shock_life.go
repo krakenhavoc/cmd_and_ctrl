@@ -22,6 +22,15 @@ import (
 // a tapped land costs: on turn 1 with a Fog and a Spore Frog in hand,
 // Temple Garden tapped now saves the 2 life later
 // (judged-085b122c-46-s2).
+//
+// With Config.ShockTappedOnlyIfPromptTaps (#9462) that exception holds only
+// while the pay-life prompt would then enter the shockland tapped
+// (shockPromptPays, the prompt's own rule). It paid instead: the frog's one
+// mana is spent this turn, so the Tomb cost 2 life for the Forest's mana.
+// In seed 8710005 (seat 3, turn 7) Hallowed Fountain went down
+// over an Island with six lands untapped and a hand of instants, the
+// Island's one mana value was the exception, and the prompt paid 2 life
+// for the mana the Island makes for free.
 
 // shockBuysNoMore reports that a shockland is on offer beside land c, m's,
 // that none on offer, entering untapped, lets this turn cast more mana
@@ -43,7 +52,8 @@ func (p *Policy) shockBuysNoMore(st *state, m legal.Move, c *protocol.CardView) 
 		}
 		if mine < 0 {
 			mine, _ = maxSpendSet(st.withUntappedLand(c).manaAvailable(mm), cards, 0, true)
-			if none, _ := maxSpendSet(st.manaAvailable(mm), cards, 0, true); mine-none <= 1 {
+			if none, _ := maxSpendSet(st.manaAvailable(mm), cards, 0, true); mine-none <= 1 &&
+				!(p.cfg.ShockTappedOnlyIfPromptTaps && p.shockPromptPays(st, shockLife)) {
 				return false
 			}
 		}
@@ -53,4 +63,16 @@ func (p *Policy) shockBuysNoMore(st *state, m legal.Move, c *protocol.CardView) 
 		found = true
 	}
 	return found
+}
+
+// shockLife is a shockland's entry price, the life the land drop reads
+// the prompt at before the prompt names it.
+const shockLife = 2
+
+// shockPromptPays reports that entryPayLifeValue would pay life now, for
+// a shockland played this decision: the same rule, read before the land
+// is down.
+func (p *Policy) shockPromptPays(st *state, life int) bool {
+	v, _ := p.entryPayLifeAt(st, life)
+	return v > 0
 }
