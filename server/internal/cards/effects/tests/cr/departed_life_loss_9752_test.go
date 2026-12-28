@@ -1,4 +1,4 @@
-package testso
+package testscr
 
 import (
 	"math/rand/v2"
