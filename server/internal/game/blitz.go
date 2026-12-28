@@ -42,8 +42,12 @@ const blitzRidersLabel = "Blitz — haste, and draws a card when it dies"
 var blitzSacrificeBody BodyRef
 
 func init() {
-	blitzSacrificeBody = DelayedBody("blitz/sacrifice", blitzSacrifice).removesAtAmountEpoch(RemovedBySacrifice)
+	blitzSacrificeBody = DelayedBody("blitz/sacrifice", blitzSacrifice).removesAtAmountEpoch(RemovedBySacrifice).
+		Footprint(FootprintStep{Kind: FootprintSacrificeTargets}) // #9098
 }
+
+// BlitzSacrificeBody is the delayed sacrifice's body, for tests.
+func BlitzSacrificeBody() BodyRef { return blitzSacrificeBody }
 
 // applyBlitzLocked is the alternative cost's entry clause. Caller must
 // hold g.mu.
