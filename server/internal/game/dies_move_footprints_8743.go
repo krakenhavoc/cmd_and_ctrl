@@ -30,15 +30,17 @@ const (
 	FootprintReturnDeadCardFaceDown FootprintKind = "return_dead_card_face_down"
 )
 
-// diesMoveKind reports #8743's step kinds, this file's and
-// dies_reward_footprints_8743.go's. footprintReveals and footprintDecides
+// diesMoveKind reports #8743's step kinds: this file's,
+// dies_reward_footprints_8743.go's and graveyard_set_footprints_8743.go's.
+// footprintReveals and footprintDecides
 // count none of them: each card moves from a graveyard, which everyone sees,
 // or is drawn as FootprintDraw draws it, and nothing is picked as the item
 // resolves.
 func diesMoveKind(k FootprintKind) bool {
 	switch k {
 	case FootprintPutSourceOnLibraryBottom, FootprintReturnSourceAs, FootprintReturnDeadCardFaceDown,
-		FootprintDrawPerSourceCounter, FootprintDrawDamageDealtToSource, FootprintExileDeadCardWithCounter:
+		FootprintDrawPerSourceCounter, FootprintDrawDamageDealtToSource, FootprintExileDeadCardWithCounter,
+		FootprintReturnLandsFromGraveyardTapped, FootprintGainPerGraveyardCreatureExileSource, FootprintReturnDeadCard:
 		return true
 	}
 	return false
@@ -50,6 +52,12 @@ type diesMoveAccess struct {
 	// card. Their cards are touched as by a draw, not beyond one:
 	// diesMoveConflictLocked asks what else could see the bottom.
 	tucks map[uuid.UUID]bool
+	// graveyardSets are the players whose graveyard the item reads as a set
+	// (graveyard_set_footprints_8743.go).
+	graveyardSets map[uuid.UUID]bool
+	// returned are the cards the item puts onto the battlefield whose own
+	// rules are spent on that entry, triggerAccess.returned for more than one.
+	returned map[uuid.UUID]bool
 }
 
 // addDiesMoveStepLocked adds one of the steps diesMoveKind lists.
@@ -69,6 +77,12 @@ func (g *Game) addDiesMoveStepLocked(a *triggerAccess, t *StackItem, s Footprint
 		return g.addDrawDamageDealtToSourceLocked(a, t)
 	case FootprintExileDeadCardWithCounter:
 		return g.addExileDeadCardWithCounterLocked(a, t, s)
+	case FootprintReturnLandsFromGraveyardTapped:
+		return g.addReturnLandsFromGraveyardTappedLocked(a, t)
+	case FootprintGainPerGraveyardCreatureExileSource:
+		return g.addGainPerGraveyardCreatureLocked(a, t)
+	case FootprintReturnDeadCard:
+		return g.addReturnDeadCardLocked(a, t, s.Counter)
 	}
 	return false
 }
@@ -287,12 +301,17 @@ func movesOnlyNamedCards(a *triggerAccess) bool {
 // the elimination rule's. A second card put on the bottom, and anything else
 // b does to that library, can show the order.
 //
+// b reads which cards are in a graveyard, and a could add one.
+//
 // Caller must hold g.mu.
 func (g *Game) diesMoveConflictLocked(a, b *triggerAccess) triggerOrderWhy {
 	for p := range a.diesMoves.tucks {
 		if b.cards[p] && (b.diesMoves.tucks[p] || !movesOnlyNamedCards(b)) {
 			return triggerOrderWhy{reason: TriggerOrderReasonLibrary}
 		}
+	}
+	if len(b.diesMoves.graveyardSets) > 0 && mayAddToGraveyard(a) {
+		return triggerOrderWhy{reason: TriggerOrderReasonLibrary}
 	}
 	return triggerOrderWhy{}
 }

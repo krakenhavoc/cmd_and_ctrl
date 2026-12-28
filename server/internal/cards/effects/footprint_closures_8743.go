@@ -129,3 +129,66 @@ func (s ExileTheDeadCardWithACounter) Apply(ctx *Context) error {
 func (s ExileTheDeadCardWithACounter) Footprint() (game.FootprintStep, bool) {
 	return game.FootprintStep{Kind: game.FootprintExileDeadCardWithCounter, Counter: s.Counter, N: 1}, s.Counter != ""
 }
+
+// ReturnGraveyardTargets is "return up to N target cards from your graveyard
+// to the battlefield", the targets still legal, together (Reveillark). N is
+// the target clause's own limit.
+type ReturnGraveyardTargets struct{ N int }
+
+func (s ReturnGraveyardTargets) Apply(ctx *Context) error {
+	return B24ReturnGraveyardTargetsToBattlefield(ctx, s.N)
+}
+
+func (s ReturnGraveyardTargets) Footprint() (game.FootprintStep, bool) {
+	return game.FootprintStep{Kind: game.FootprintReturnFromGraveyard}, s.N > 0
+}
+
+// ReturnYourGraveyardLandsTapped is "return all land cards from your
+// graveyard to the battlefield tapped" (World Shaper).
+type ReturnYourGraveyardLandsTapped struct{}
+
+func (ReturnYourGraveyardLandsTapped) Apply(ctx *Context) error {
+	return B10ReturnAllLandCardsFromGraveyardTapped(ctx, ctx.Controller())
+}
+
+func (ReturnYourGraveyardLandsTapped) Footprint() (game.FootprintStep, bool) {
+	return game.FootprintStep{Kind: game.FootprintReturnLandsFromGraveyardTapped}, true
+}
+
+// GainPerCreatureInGraveyardExileThis is "gain 1 life for each creature card
+// in your graveyard. If you do, exile this card" on a "when this creature
+// dies, you may" row (Skyfisher Spider), once the player has said yes. The
+// card counts itself, since it is exiled after the gain.
+type GainPerCreatureInGraveyardExileThis struct{}
+
+func (GainPerCreatureInGraveyardExileThis) Apply(ctx *Context) error {
+	if err := (GainLife{Amount: B11CreatureCardsInGraveyard(ctx.Game, ctx.Controller())}).Apply(ctx); err != nil {
+		return err
+	}
+	if z := ctx.Game.FindCardZoneForEffect(ctx.Item.SourceCardID); z == nil || z.Kind != game.ZoneGraveyard {
+		return nil
+	}
+	return ExileTarget{Target: ctx.Item.SourceCardID}.Apply(ctx)
+}
+
+func (GainPerCreatureInGraveyardExileThis) Footprint() (game.FootprintStep, bool) {
+	return game.FootprintStep{Kind: game.FootprintGainPerGraveyardCreatureExileSource}, true
+}
+
+// ReturnTheDeadCardWithCounter is "return it to the battlefield under its
+// owner's control with a <Counter> counter on it" on a row that watches
+// creatures die (Luminous Broodmoth): the card the triggering death names.
+type ReturnTheDeadCardWithCounter struct{ Counter string }
+
+func (s ReturnTheDeadCardWithCounter) Apply(ctx *Context) error {
+	id, ok := DiedEventCard(ctx.Game, ctx.Item)
+	if !ok {
+		return nil
+	}
+	_, err := ctx.Game.ReturnFromGraveyardWithCountersForEffect(id, uuid.Nil, false, map[string]int{s.Counter: 1})
+	return NothingIfGone(err)
+}
+
+func (s ReturnTheDeadCardWithCounter) Footprint() (game.FootprintStep, bool) {
+	return game.FootprintStep{Kind: game.FootprintReturnDeadCard, Counter: s.Counter}, s.Counter != ""
+}

@@ -3877,7 +3877,7 @@ func stepsNameObject(steps []FootprintStep) bool {
 // then counts every pumped object as written.
 func (g *Game) markRulesLocked(a *triggerAccess) {
 	for id := range a.writes {
-		if id != a.returned && !g.objectInertLocked(id) {
+		if id != a.returned && !a.diesMoves.returned[id] && !g.objectInertLocked(id) {
 			a.rules = true
 		}
 	}

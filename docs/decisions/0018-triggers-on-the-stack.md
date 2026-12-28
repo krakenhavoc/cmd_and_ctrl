@@ -10163,7 +10163,7 @@ No snapshot, wire or closure-field change, and what each card does is the same.
 **Back-out.** Having `addUpkeepRowStepLocked` return false, and March's "if" declare `FootprintCondBoard`, brings the
 prompts back.
 
-## Amendment for #9122 — warp's end-step exile declares what it does · Accepted · S75
+## Amendment 2026-12-28 (hundred and twentieth) — warp's end-step exile declares what it does (#9122) · Accepted · S75
 
 Warp's "exile it at the beginning of the next end step" (`warp/exile`, CR 702.185a) had no footprint, so every end step
 with a warped permanent and another trigger asked. It now declares a step of its own, `FootprintWarpExile`. The code is
@@ -10230,3 +10230,60 @@ No snapshot-shape, wire or closure-field change. The body's key is the same.
   `footprint_conformance_warp_exile_9122_test.go` holds the boards the step refuses.
 
 **Back-out.** Removing `FootprintWithTurnFloor` from the `warp/exile` registration brings the prompts back.
+
+## Amendment 2026-12-28 (hundred and twenty-first) — the rest of the audit's dies and leaves triggers (#8743) · Accepted · S75
+
+The trig105 audit found twenty dies and leaves-the-battlefield triggers with no footprint, so the check asked about
+every sweeper batch they were in. Four were done first (tokens counted off the item). Fourteen of the other sixteen now
+declare what they do, and two keep asking. The steps are in `effects/footprint_closures_8743.go`.
+
+**1. A creature's own move out of the graveyard** (`game/dies_move_footprints_8743.go`).
+
+- **Murderous Rider** goes to the bottom of its owner's library. A draw takes the same cards from the top either way, so
+  it doesn't ask beside one. A second card put on the bottom asks, and so does a mill, a scry or an exile from that library.
+- **Enduring Curiosity** and the rest of its cycle, and **Otherworldly Escort**, come back changed: with a new type line,
+  and for the Escort with four charge counters. They are read as undying's return is (#8284, #8297). Enduring Vitality's
+  static and the entry watches of Enduring Innocence and Enduring Courage come back too, so those three keep the prompt.
+- **Persistent Constrictor** needed no new step. A returning card's trigger that can't see its own entry is now read for
+  what it watches afterwards, as a land's is (#8572). This holds for every dies-return.
+- **Ashcloud Phoenix** comes back face down, a 2/2 with no text (CR 708.2a).
+
+**2. A payout fixed before the batch exists** (`game/dies_reward_footprints_8743.go`).
+
+- **Boss's Chauffeur** makes tokens as Hangarback Walker does. An item saved without a count reads the last counters.
+- **Bloodtracker** draws for the counters it last had. **Grothama** draws for the damage dealt to it. It ties with an
+  item that puts Grothama back, since that is a new object (CR 400.7).
+- **Atsushi**'s two bullets are the impulse exile and token steps that were already there.
+- **Mari** exiles the dead card with a hit counter.
+
+**3. A graveyard read or emptied** (`game/graveyard_set_footprints_8743.go`).
+
+- **Reveillark** uses the graveyard-return step over its targets.
+- **World Shaper** returns each land card there now. **Skyfisher Spider** counts each creature card there now. Both ask
+  beside an item that moves one of those cards or could put another card into a graveyard.
+- **Luminous Broodmoth** returns the dead card as undying does, with a flying counter.
+
+**Refused**, so the batch asks: a commander that would leave the graveyard for exile or the library (CR 903.9), a melded
+or merged permanent's card, an item that doesn't name its object, and a returning card with a static, a choice as it
+enters, or an entry trigger the check can't read. The shared graveyard-return step now also refuses two legendary cards
+of one name, and counts a creature a static could kill as it lands.
+
+### What still asks, on purpose
+
+- **Dinosaur Egg.** Discover exiles cards nobody has seen and may cast one while the item resolves.
+- **Moldgraf Monstrosity.** It returns two creature cards at random. Any change to the creature cards there changes the
+  pick, and the cards that come back aren't known when the check runs.
+- **Atsushi's exile beside a card that only leaves a graveyard.** The order doesn't matter, but the check doesn't yet
+  tell the top of a library from the rest of it.
+
+No snapshot, wire or closure-field change, and what each card does is the same.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_dies_moves_8743_test.go`, `…_dies_rewards_8743_test.go` and
+  `…_graveyard_sets_8743_test.go`: one Wrath of God over each row. The batches that don't ask end in the same state in
+  both orders. The ones that ask are shown to end differently.
+- `effects/tests/ex/footprint_conformance_…_8743_test.go`: a conformance case for each step, and what each refuses.
+
+**Back-out.** Having `addDiesMoveStepLocked` return false brings back every prompt but those of Boss's Chauffeur,
+Atsushi, Reveillark and Persistent Constrictor, whose rows go back to closures or to the old refusal.
