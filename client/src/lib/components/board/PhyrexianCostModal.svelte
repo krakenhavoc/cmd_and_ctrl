@@ -131,6 +131,10 @@
   });
 
   const lifeCost = $derived(phyrexianLifeCost(n));
+  // #9660: the life the rest of the cost takes (Toxic Deluge's X), so the
+  // cap has its reason beside it and the button names the whole payment.
+  const owed = $derived(preview?.life_owed ?? 0);
+  const lifeTotal = $derived(owed + lifeCost);
 
   // Re-fetch the mana-half preview on every change; latest wins.
   let fetchSeq = 0;
@@ -201,7 +205,10 @@
     src={costLabel ?? card.mana_cost ?? ""}
     width={440}
     sheetKey={`phyrexian:${card.instance_id}:${abilityIndex ?? "cast"}`}
-    primary={confirmAction(`${confirmVerb}${lifeCost > 0 ? ` for ${lifeCost} life` : ""}`, confirm)}
+    primary={confirmAction(
+      `${confirmVerb}${lifeTotal > 0 ? ` for ${lifeTotal} life` : ""}`,
+      confirm,
+    )}
     secondary={[cancelAction(onCancel)]}
   >
     <p class="prompt-hint">
@@ -210,13 +217,13 @@
           ? "One {B} in this cost can be paid with life"
           : `${symbols} {B} symbols in this cost can be paid with life`}
         — each can be paid with its mana, or with {PhyrexianLifePerSymbol} life. You have {life}
-        life, so you can buy at most {max}.
+        life{owed > 0 ? ` and the rest of the cost takes ${owed}` : ""}, so you can buy at most {max}.
       {:else}
         {symbols === 1
           ? "This cost prints one Phyrexian symbol"
           : `This cost prints ${symbols} Phyrexian symbols`}
         — each can be paid with its colour of mana, or with {PhyrexianLifePerSymbol} life. You have {life}
-        life, so you can buy at most {max}.
+        life{owed > 0 ? ` and the rest of the cost takes ${owed}` : ""}, so you can buy at most {max}.
       {/if}
     </p>
     <div class="pay-row">
