@@ -1,4 +1,4 @@
-package testscr
+package testsso
 
 import (
 	"testing"
