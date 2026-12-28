@@ -304,6 +304,11 @@ type TimingConfig struct {
 	// DefaultConfig; off in BaselineConfig and
 	// `heuristic-without:FetchForEndStepDraw`.
 	FetchForEndStepDraw bool
+	// FetchBeforeOwnScry cracks a fetch land in response to the bot's own
+	// scry or surveil on the stack, so the search's shuffle comes before
+	// the look (fetch_before_scry.go, trig134). On in DefaultConfig; off in
+	// BaselineConfig and `heuristic-without:FetchBeforeOwnScry`.
+	FetchBeforeOwnScry bool
 	// CastWaitsForOwnStack holds a cast while the stack holds only the
 	// bot's own items (cast_own_stack.go, #6696): priority comes back
 	// once they resolve, with what they add. On in DefaultConfig; off in
@@ -610,6 +615,8 @@ func timingDefaults(c *TimingConfig) {
 	// #7115: a special action does not spend a held answer's mana.
 	c.HoldUpChargesSpecials = true
 	c.FetchForEndStepDraw = true
+	// trig134: a fetch resolves before the bot's own scry.
+	c.FetchBeforeOwnScry = true
 	// #6696: a cast waits for the bot's own stack items.
 	c.CastWaitsForOwnStack = true
 	// #8035: and for its own mana rock or dork spell.
@@ -715,6 +722,7 @@ func timingBaseline(c *TimingConfig) {
 	c.InstantKeepsHeldX = false
 	c.HoldUpChargesSpecials = false
 	c.FetchForEndStepDraw = false
+	c.FetchBeforeOwnScry = false
 	c.CastWaitsForOwnStack = false
 	c.CastWaitsForOwnManaSpell = false
 	c.CastWaitsForOwnRamp = false
