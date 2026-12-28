@@ -26,9 +26,7 @@ func init() {
 		Name:         "Pelt Collector",
 		Completeness: effects.CompletenessFull,
 		Static: []game.StaticAbility{
-			effects.Labelled(effects.KeywordGrant(func(target *game.Card, _ *game.Game, source *game.Card) bool {
-				return target.InstanceID == source.InstanceID && target.Counters[game.CounterPlusOne] >= 3
-			}, "trample"), "As long as this creature has three or more +1/+1 counters on it, it has trample."),
+			peltCollectorTrample(),
 		},
 		Triggered: []game.TriggeredAbility{
 			effects.InterveningIf(peltCollectorOutpowers{}, effects.OnAny([]game.EventKind{game.EventETB, game.EventLTB},
@@ -59,4 +57,19 @@ func (peltCollectorOutpowers) Holds(ctx *effects.Context) bool {
 
 func (peltCollectorOutpowers) Condition() (game.FootprintStep, bool) {
 	return effects.CondStep(game.FootprintCondBoard, 0), true
+}
+
+// peltCollectorTrample is "as long as this creature has three or more
+// +1/+1 counters on it, it has trample". It reaches only Pelt Collector,
+// and only by its count of +1/+1 counters (#8723), so the trigger-order
+// check doesn't read a counter on it as a change to the rules every other
+// trigger resolves under while the batch can't take it to three.
+func peltCollectorTrample() game.StaticAbility {
+	st := effects.Labelled(effects.KeywordGrant(func(target *game.Card, _ *game.Game, source *game.Card) bool {
+		return target.InstanceID == source.InstanceID && target.Counters[game.CounterPlusOne] >= 3
+	}, "trample"), "As long as this creature has three or more +1/+1 counters on it, it has trample.")
+	st.SelfOnly = true
+	st.WhileOwnCounter = game.CounterPlusOne
+	st.WhileOwnCounterAtLeast = 3
+	return st
 }

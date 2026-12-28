@@ -1,6 +1,8 @@
 package cardsdi
 
 import (
+	"github.com/google/uuid"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
@@ -48,22 +50,25 @@ func dreamsOfTheDeadReturn(g *game.Game, item *game.StackItem) error {
 		return nil
 	}
 	ctx := effects.NewContext(g, item)
-	id := item.Targets[0].ID
-	if err := (effects.ReturnFromGraveyard{Target: id, Dest: game.ZoneBattlefield}).Apply(ctx); err != nil {
-		return err
-	}
-	if !effects.OnBattlefield(g, id) {
+	return effects.ReturnFromGraveyard{Target: item.Targets[0].ID, Dest: game.ZoneBattlefield,
+		ThenTail: ctx.ItemTail(dreamsOfTheDeadEntered)}.Apply(ctx)
+}
+
+// dreamsOfTheDeadEntered gives the returned creature its cumulative upkeep and
+// the exile-instead clause. An on-disk key.
+var dreamsOfTheDeadEntered = effects.EnteredTail("dreams-of-the-dead/entered", func(ctx *effects.Context, entered uuid.UUID, _ game.TailOutcome) error {
+	if !effects.OnBattlefield(ctx.Game, entered) {
 		return nil
 	}
 	if err := (effects.GrantAbilitiesFor{
-		Target:   id,
+		Target:   entered,
 		Keys:     []string{dreamsOfTheDeadGrant},
-		Duration: g.PinnedTo(game.IndefiniteDuration(), id),
+		Duration: ctx.Game.PinnedTo(game.IndefiniteDuration(), entered),
 		Label:    "Dreams of the Dead — the returned creature has cumulative upkeep {2}",
 	}).Apply(ctx); err != nil {
 		return err
 	}
-	effects.ExileInsteadOfLeavingBattlefield(g, id, item.Controller,
+	effects.ExileInsteadOfLeavingBattlefield(ctx.Game, entered, ctx.Controller(),
 		"Dreams of the Dead: if it would leave the battlefield, exile it instead")
 	return nil
-}
+})

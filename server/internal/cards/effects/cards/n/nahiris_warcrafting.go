@@ -17,7 +17,7 @@ import (
 //
 // Excess damage is CR 120.10's: beyond lethal damage for a creature,
 // beyond loyalty for a planeswalker, beyond defense for a battle, read
-// after the damage lands (s82MomB12DealDamageWithExcess). The exile is a
+// after the damage lands (DealDamageWithExcess). The exile is a
 // choice (up to one); the rest go to the bottom at random whether or not a
 // card was exiled. With no excess nothing is looked at.
 //
@@ -34,7 +34,7 @@ func init() {
 				if t.Kind != game.TargetCard {
 					continue
 				}
-				excess, err := effects.S82MomB12DealDamageWithExcess(ctx, t.ID, 5)
+				excess, err := effects.DealDamageWithExcess(ctx, t.ID, 5)
 				if err != nil || excess <= 0 {
 					return err
 				}

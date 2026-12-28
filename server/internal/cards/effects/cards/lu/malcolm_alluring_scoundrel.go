@@ -30,33 +30,17 @@ import (
 // "four or more" reads the counter this trigger just placed. The
 // draw is above the discard (a loot, not a rummage), so the card
 // pitched may be the one just drawn. And the check is read after the
-// discard prompt is answered, from the live board, because the
-// discard splits the resolution: an open prompt holds priority, so
-// nothing can move the counters underneath it.
+// discard prompt is answered. If Malcolm has left by then, the count is
+// the one he left with (CR 608.2h).
 //
-// # The free cast is a grant
+// # The free cast is made as the trigger resolves
 //
-// Declared simplification, shared with cascade, madness and suspend:
-// taking the offer stamps a per-instance game.CastPermission on the
-// ONE discarded card object (ADR 0066) priced at {0}, flash-timed
-// (CR 608.2g — the trigger resolves in the combat damage step), and
-// expiring at end of turn, rather than casting the card inside the
-// trigger's resolution. The consequences, in full:
-//
-//   - There is a CR 117.3b response window paper does not have, and
-//     the cast can be held until later in the same turn.
-//   - The permission names ONE card object at its current epoch
-//     (CR 400.7), so a discarded card that leaves the graveyard and
-//     comes back is a new object with nothing granted, and the
-//     permission is spent the moment the card reaches the stack.
-//   - It expires at end of turn either way. Nothing here can leave a
-//     card permanently castable, which is the shape the grant-instead-
-//     of-inline-cast approach has to avoid (see game/cascade.go).
-//
-// An inline cast is not available to any card: the announce path has
-// no frame for a half-validated cast made from inside a resolution,
-// which is the whole reason the engine's four other "cast it for
-// free" keywords are grants. See game/cascade.go for the argument.
+// "You may cast the discarded card" names no duration, so the cast is
+// made while the trigger resolves, or not at all (CR 608.2g, #9256): one
+// resolution_cast prompt over the discarded card in the graveyard, priced
+// at {0} and whatever the card's own timing. Declined, the card stays in
+// the graveyard and can't be cast later. A discarded land is no spell and
+// asks nothing.
 //
 // Chorus counters are an ordinary named counter — Card.Counters is
 // string-keyed and needs no registry entry, the same way "muster" and
@@ -120,33 +104,51 @@ func malcolmOfferFreeCast(g *game.Game, controller, source uuid.UUID, discarded 
 	if len(discarded) == 0 {
 		return nil
 	}
-	self, ok := g.LookupCardForEffect(source)
-	if !ok || self.Counters[MalcolmChorusCounter] < malcolmChorusThreshold {
+	// A Malcolm that has left by now still has the count he left with
+	// (CR 608.2h).
+	if malcolmChorusCounters(g, source) < malcolmChorusThreshold {
 		return nil
 	}
-	card := discarded[0]
-	name := "the discarded card"
-	if c, found := g.LookupCardForEffect(card); found {
-		name = c.Name
-	}
-	return g.QueueMayCastKeyedForEffect(game.MayCastPrompt{
-		Chooser:  controller,
-		Source:   source,
-		Card:     card,
-		Question: "Malcolm, Alluring Scoundrel — cast " + name + " without paying its mana cost?",
-	}, malcolmFreeCast, nil)
+	malcolmOffer(g, controller, source, discarded[0])
+	return nil
 }
 
-// malcolmFreeCast is the offer's answer (#4361): accepting grants the free
-// cast over the discarded card, and declining does nothing. The controller
-// and the card are the prompt's chooser and card. An on-disk key: never
-// renamed, never reused.
-var malcolmFreeCast = game.RegisterMayCastThen("may-cast/malcolm-free-cast", func(g *game.Game, r game.MayCastAnswer) error {
-	if !r.Accepted {
-		return nil
+// malcolmChorusCounters is Malcolm's count: his own while he is on the
+// battlefield, and the one he left with once he is not.
+func malcolmChorusCounters(g *game.Game, source uuid.UUID) int {
+	if c, ok := effects.BattlefieldCardForEffect(g, source); ok {
+		return c.Counters[MalcolmChorusCounter]
 	}
-	g.GrantCastPermissionOverCardForEffect(r.Card, game.CastPermission{
-		Player: r.Chooser,
+	info, _ := g.LastKnownPermanentForEffect(source)
+	return info.Counters[MalcolmChorusCounter]
+}
+
+// malcolmOffer asks for the cast over the discarded card, during the
+// resolution (CR 608.2g). It reports false when no resolution is open.
+func malcolmOffer(g *game.Game, controller, source, card uuid.UUID) bool {
+	perm := malcolmPermission(controller, source)
+	c, ok := g.LookupCardForEffect(card)
+	if !ok || !perm.OffersASpell(c) {
+		return true
+	}
+	return g.OfferResolutionCastForEffect(game.ResolutionCastOffer{
+		Chooser:      controller,
+		Source:       source,
+		Reason:       malcolmName,
+		Cards:        []uuid.UUID{card},
+		Permission:   &perm,
+		Keyword:      game.MayCastKeywordFreeCast,
+		AcceptLabel:  "Cast it free",
+		DeclineLabel: effects.DeclineLeaveInGraveyard,
+	})
+}
+
+const malcolmName = "Malcolm, Alluring Scoundrel"
+
+// malcolmPermission is the free cast of the discarded card.
+func malcolmPermission(controller, source uuid.UUID) game.CastPermission {
+	return game.CastPermission{
+		Player: controller,
 		// Named explicitly rather than filled in from wherever the card
 		// landed: a card a replacement sent somewhere else is not "the
 		// discarded card" in the graveyard, and the grant should be
@@ -154,11 +156,23 @@ var malcolmFreeCast = game.RegisterMayCastThen("may-cast/malcolm-free-cast", fun
 		Zone: game.ZoneGraveyard,
 		// "{0}", not empty: an empty Cost means "pay the printed cost",
 		// which is the opposite of what this clause grants.
-		Cost:     "{0}",
-		CastOnly: true,
-		Timing:   game.TimingFlash,
-		Label:    "Malcolm, Alluring Scoundrel — cast it without paying its mana cost",
-	})
+		Cost:        "{0}",
+		CastOnly:    true,
+		Timing:      game.TimingFlash,
+		LapseOnPass: game.LapseStaysInHand,
+		Source:      source,
+		SourceName:  malcolmName,
+		Label:       malcolmName + " — cast it without paying its mana cost",
+	}
+}
+
+// MalcolmFreeCast is the answer to the yes/no the card asked before #9256
+// (#4361). Nothing asks it now: it is kept for a game saved with one open.
+// A yes makes today's offer. An on-disk key: never renamed, never reused.
+var MalcolmFreeCast = game.RegisterMayCastThen("may-cast/malcolm-free-cast", func(g *game.Game, r game.MayCastAnswer) error {
+	if r.Accepted && !malcolmOffer(g, r.Chooser, r.Source, r.Card) {
+		g.GrantCastPermissionOverCardForEffect(r.Card, malcolmPermission(r.Chooser, r.Source))
+	}
 	return nil
 })
 

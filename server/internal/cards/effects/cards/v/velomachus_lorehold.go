@@ -30,7 +30,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.WheneverThisAttacks("Velomachus Lorehold — look at the top seven cards, you may cast an instant or sorcery with mana value at most its power free, the rest on the bottom in a random order",
 				func(g *game.Game, item *game.StackItem) error {
-					power := effects.SourcePowerNow(effects.NewContext(g, item))
+					power := effects.SourcePowerOrLastKnown(effects.NewContext(g, item))
 					return effects.LookAtTopAndOfferFreeCast(g, item.Controller, item.SourceCardID, velomachusLoreholdCast, 7,
 						effects.FreeInstantOrSorcery().WithManaValueAtMost(power))
 				}),

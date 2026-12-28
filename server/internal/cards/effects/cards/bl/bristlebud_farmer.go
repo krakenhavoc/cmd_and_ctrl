@@ -19,9 +19,9 @@ import (
 // The enters trigger is two Foods made as one creation (CR 111.2). The
 // attack trigger is Cornered Crook's "you may sacrifice" (maySacrificeOne;
 // any Food artifact, token or not, per the ruling), then Scout the City's
-// mill-then-take: only the cards this mill put into the graveyard are
-// offered, filtered to permanent cards (artifact, battle, creature,
-// enchantment, land or planeswalker), and the pick is optional.
+// mill-then-take: only the cards this mill moved are offered, filtered to
+// permanent cards (artifact, battle, creature, enchantment, land or
+// planeswalker), and the pick is optional.
 //
 // No simplification.
 func init() {

@@ -36,12 +36,10 @@ import (
 // stack item and rebuilds its Context from the game it is handed, so
 // an undo across a prompt resolves against the restored game.
 //
-// "From among the milled cards" is MillToZone.ThenTail's list — the cards
-// that actually reached the graveyard — re-checked against the
-// graveyard when the prompt is built (mill_then_take.go's reasoning).
-// The two creature cards from hand enter as ONE simultaneous event
-// (PutOntoBattlefieldTogetherKeyedForEffect), so each sees the other
-// arrive (CR 603.6a).
+// "From among the milled cards" is MillToZone.ThenTail's list
+// (mill_then_take.go). The two creature cards from hand enter as ONE
+// simultaneous event (PutOntoBattlefieldTogetherKeyedForEffect), so each
+// sees the other arrive (CR 603.6a).
 //
 // No simplification.
 func init() {
@@ -85,7 +83,7 @@ func smugglersSurpriseTakeMilled(g *game.Game, item *game.StackItem, milled []uu
 		if !ok || !(c.IsCreature() || c.IsLand()) {
 			continue
 		}
-		if z := g.FindCardZoneForEffect(id); z == nil || z.Kind != game.ZoneGraveyard {
+		if !effects.StillFindableMilled(g, id) {
 			continue
 		}
 		candidates = append(candidates, id)
@@ -101,7 +99,7 @@ func smugglersSurpriseTakeMilled(g *game.Game, item *game.StackItem, milled []uu
 		Cards:      candidates,
 		Min:        0,
 		Max:        2,
-		LiveZone:   game.ZoneGraveyard,
+		LiveZone:   effects.MilledPickZone(g, candidates),
 		ThenKey:    smugglersSurpriseTaken,
 		Asked:      game.NewAskedItem(item),
 	})
@@ -111,7 +109,7 @@ func smugglersSurpriseTakeMilled(g *game.Game, item *game.StackItem, milled []uu
 // smugglersSurpriseTaken is the milled cards put into the hand and then the
 // second bullet, keyed (#4253 sweep): the asking item rides the prompt as data.
 var smugglersSurpriseTaken = effects.AskedPick("choose-cards/smugglers-surprise-take-milled", func(ctx *effects.Context, r game.CardsChosen) error {
-	if err := effects.ReturnPickedToHandNow(ctx, r.Picked); err != nil {
+	if err := effects.PutMilledIntoHand(ctx, r.Picked); err != nil {
 		return err
 	}
 	return smugglersSurprisePut(ctx.Game, ctx.Item)

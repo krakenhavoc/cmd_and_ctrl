@@ -11,11 +11,11 @@ import (
 //	 When this creature enters, mill four cards. If at least one Angel card is
 //	 milled this way, you gain 4 life."
 //
-// Trystan's keyed mill: the life follows the mill once it has settled and is told
-// the cards that actually reached the graveyard (CR 701.17a), so a card a
-// replacement kept out of it is not counted. An Angel card is read off the card
-// as it sits in the graveyard (its printed types, CR 205.3d), a changeling too.
-// A library with fewer than four cards mills what it has.
+// Trystan's keyed mill: the life follows the mill once it has settled and is
+// told the milled cards, one a replacement exiled instead included (CR
+// 701.17c). An Angel card is read off the card where it is now (its printed
+// types, CR 205.3d), a changeling too. A library with fewer than four cards
+// mills what it has.
 //
 // No simplification.
 func init() {
@@ -29,7 +29,7 @@ func init() {
 			effects.WhenThisEnters("Renegade Reaper — mill four cards; if at least one Angel card is milled this way, you gain 4 life",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
-					return g.MillToZoneKeyedForEffect(item.Controller, 4, game.ZoneGraveyard, game.MillUntil{}, ctx.ItemTail(renegadeReaperMilled))
+					return g.MillToZoneKeyedMovedForEffect(item.Controller, 4, game.ZoneGraveyard, ctx.ItemTail(renegadeReaperMilled))
 				}),
 		},
 	})

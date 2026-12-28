@@ -333,6 +333,43 @@ describe("the Spectators panel", () => {
     expect(text(panel)).toMatch(/isn't watching any more/);
     expect(loads).toBe(2);
   });
+
+  it("keeps the list, and never says nobody is watching, when the server can't be reached", async () => {
+    let down = false;
+    const m = mountMenu({
+      loadSpectators: async () => {
+        if (down) throw new TypeError("Failed to fetch");
+        return WATCHERS;
+      },
+      onRemoveSpectator: async () => {
+        throw new TypeError("Failed to fetch");
+      },
+    });
+    const panel = await openPanel(m);
+    down = true;
+    click(panel.querySelector<HTMLButtonElement>('button[aria-label="Remove Eve"]')!);
+    await settle();
+    expect(text(panel)).toContain("Couldn't remove the spectator. Try again.");
+    expect(panel.querySelectorAll("li")).toHaveLength(2);
+    expect(text(panel)).not.toContain("Nobody is watching");
+  });
+
+  it("says the list didn't load, not that a removal failed, when it opens with no connection", async () => {
+    const m = mountMenu({
+      loadSpectators: async () => {
+        throw new TypeError("Failed to fetch");
+      },
+    });
+    const panel = await openPanel(m);
+    expect(text(panel)).toContain("Couldn't load who's watching. Try again.");
+    expect(text(panel)).not.toContain("Couldn't remove");
+    expect(text(panel)).not.toContain("Nobody is watching");
+  });
+
+  it("says nobody is watching once the server has said so", async () => {
+    const panel = await openPanel(mountMenu({ loadSpectators: async () => [] }));
+    expect(text(panel)).toContain("Nobody is watching right now.");
+  });
 });
 
 // ---- the admin seat list --------------------------------------------------

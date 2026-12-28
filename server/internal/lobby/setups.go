@@ -132,6 +132,8 @@ func completeSettingsPatch(ts game.TableSettings) game.SettingsPatch {
 		Archenemy:      &ts.Archenemy,
 		TwoHeadedGiant: &ts.TwoHeadedGiant,
 		Emperor:        &ts.Emperor,
+		// ADR 0252: and the Star variant (#8524).
+		Star: &ts.Star,
 	}
 }
 
@@ -400,7 +402,7 @@ func applySetupSettings(c Config, actor, id uuid.UUID, settings json.RawMessage,
 // undo a tick (#8796). A single game is the match length's "off", so it
 // must not undo a best of three either (#8971).
 func dropOptionsOff(p *game.SettingsPatch) {
-	for _, opt := range []**bool{&p.Planechase, &p.Vanguard, &p.Ranks, &p.TwoHeadedGiant, &p.Emperor, &p.Casual} {
+	for _, opt := range []**bool{&p.Planechase, &p.Vanguard, &p.Ranks, &p.TwoHeadedGiant, &p.Emperor, &p.Star, &p.Casual} {
 		if *opt != nil && !**opt {
 			*opt = nil
 		}

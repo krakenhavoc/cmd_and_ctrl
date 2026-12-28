@@ -354,6 +354,11 @@ func (tw TableWeights) assess(v *protocol.GameView, evals map[string]*SeatEval, 
 			tw.Evasive*float64(s.EvasivePower) +
 			tw.CommanderDamage*float64(s.CommanderDamage) +
 			tw.Life*float64(max(s.Life, 0))
+		// star.go (ADR 0252 §6): at a Star table an enemy's threat counts
+		// StarEnemyWeight times for the bot, an ally's less.
+		if e := evals[s.ID]; e != nil && e.StarWeight > 0 {
+			s.Score *= e.StarWeight
+		}
 	}
 	for _, s := range t.sorted() {
 		if s.ID != me && !mates(s.ID, me) {

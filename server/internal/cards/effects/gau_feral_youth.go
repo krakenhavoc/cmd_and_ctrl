@@ -45,7 +45,7 @@ func init() {
 					if !CardLeftYourGraveyardThisTurn(g, item.Controller) {
 						return nil
 					}
-					power := SourcePowerNow(NewContext(g, item))
+					power := SourcePowerOrLastKnown(NewContext(g, item))
 					if power <= 0 {
 						return nil
 					}

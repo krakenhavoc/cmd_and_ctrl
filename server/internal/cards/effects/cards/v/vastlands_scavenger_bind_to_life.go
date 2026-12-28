@@ -20,11 +20,10 @@ import (
 // Deathtouch is a printed keyword and "enters prepared" is SelfEntersPrepared.
 // Bind to Life mills seven (the caster's library), then, with the mill done
 // (it can pause on a replacement prompt, so the pick is the mill's keyed
-// tail), the caster puts a creature card from among the cards that mill put
-// into the graveyard onto the battlefield. The pick is not optional: with a
-// creature card among them one comes back (a lone one outright), and with none
-// nothing does. A card the mill sent elsewhere (a replacement) was not milled
-// into the graveyard and is not offered.
+// tail), the caster puts a creature card from among the milled cards onto the
+// battlefield. The pick is not optional: with a creature card among them one
+// comes back (a lone one outright), and with none nothing does. A card a
+// replacement exiled instead is offered too (CR 701.17c).
 //
 // No simplification.
 func init() {

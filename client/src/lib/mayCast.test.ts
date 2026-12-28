@@ -104,6 +104,17 @@ describe("keywordCastWords (#4243, #4250)", () => {
     expect(keywordCastWords("free_or_hand")?.verb).toBeUndefined();
   });
 
+  // #9256: Brilliant Ultimatum's pile, lands and spells together.
+  it("says play or cast, for several cards, for the offer of a pile", () => {
+    expect(keywordCastWords("play_or_free", "Leave it in exile")).toEqual({
+      src: "CR 608.2g",
+      verb: "play or cast",
+      how: "for free",
+      ifNot: "it stays in exile",
+      many: "cards from among them",
+    });
+  });
+
   it("is null for a copy's offer, which names no keyword", () => {
     expect(keywordCastWords(undefined)).toBeNull();
     expect(keywordCastWords("")).toBeNull();

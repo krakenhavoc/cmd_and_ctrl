@@ -39,11 +39,11 @@ func init() {
 	})
 }
 
-// fromHandOnly narrows a cast trigger to a spell cast from its owner's hand.
+// fromHandOnly narrows a cast trigger to a spell cast from its caster's hand.
 func fromHandOnly(t game.TriggeredAbility) game.TriggeredAbility {
 	inner := t.AppliesTo
 	t.AppliesTo = func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
-		return ev.OldZone == game.ZoneHand && inner(ev, source, lki, g)
+		return g.PlayedFromOwnHandForEffect(ev) && inner(ev, source, lki, g)
 	}
 	return t
 }

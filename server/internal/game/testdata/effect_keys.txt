@@ -2591,6 +2591,7 @@ choose resolution-cast/kefka-life-loss
 choose resolution-cast/lieutenant-nyota-uhura-rest-to-bottom
 choose resolution-cast/looked-at-rest-to-bottom
 choose resolution-cast/muse-vortex-rest
+choose resolution-cast/play-it-land-after-cast
 choose resolution-cast/portent-of-calamity-rest-to-hand
 choose resolution-cast/ryan-sinclair-rest
 choose resolution-cast/s82-gap-b200-ripple-bottom
@@ -3413,6 +3414,8 @@ maycast may-cast/hideaway-play-land
 maycast may-cast/hideaway-play-other-land
 maycast may-cast/madness-land-play
 maycast may-cast/malcolm-free-cast
+maycast may-cast/play-it-land
+maycast may-cast/play-it-other-land
 maycast may-cast/s82-gap7-f185-chitinous-crawler-play-land
 maycast may-cast/s82-old-b518-brilliant-ultimatum-play-land
 milluntil until/creature-card-or-count
@@ -5025,6 +5028,7 @@ run prompt-run/phenomenon-investigators-return
 run prompt-run/pippins-bravery-sacrifice
 run prompt-run/pitiless-carnage-sacrifice
 run prompt-run/pizza-parlor-sacrifice
+run prompt-run/plaguecrafter-discard
 run prompt-run/planar-engineering-search
 run prompt-run/planar-overlay-return
 run prompt-run/planetary-annihilation-keep-lands
@@ -5364,6 +5368,7 @@ tail animists-awakening/rest-then-untap
 tail another-round/after-return
 tail anowon-the-ruin-thief/after-mill
 tail apocalypse/saprolings-per-mana-value
+tail apprentice-necromancer/entered
 tail approach-of-the-second-sun/gain-seven
 tail arcane-artisan/copy-exiled-creature
 tail arcane-bombardment/copy-exiled
@@ -5538,6 +5543,7 @@ tail card/deepfathom-echo-then
 tail card/gloomlance-discard
 tail card/poison-the-well-damage
 tail card/the-good-gamers/unique-names
+tail carnage-crimson-chaos/entered
 tail carnival-of-souls/add-mana
 tail carrion-cruiser/after-mill
 tail carrion-locust/lose-life
@@ -5545,6 +5551,7 @@ tail cartographers-hawk/search-for-a-plains
 tail cast-as/chosen
 tail cast-as/free-cast
 tail cauldron-dance/entered
+tail cauldron-dance/returned
 tail cease/gain-and-draw
 tail cemetery-desecrator/exiled
 tail cemetery-tampering/offer-the-exiled-card
@@ -5920,6 +5927,7 @@ tail dread-slaver/black-zombie
 tail dread-summons/zombie-per-creature-milled
 tail dream-harvest/after-exile
 tail dream-harvest/exile-step
+tail dreams-of-the-dead/entered
 tail dredge/return-then-draw
 tail dredgers-insight/after-mill
 tail druid-emerald-grove/rest-to-hand
@@ -6040,6 +6048,7 @@ tail espers-to-magicite/copy-a-creature-exiled
 tail essence-flux/after-exile
 tail essence-flux/counter-if-spirit
 tail etali-primal-conqueror/after-mill
+tail etali-primal-storm/offer-casts
 tail etrata-the-silencer/after-exile
 tail evelyn-the-covetous/collect
 tail evelyn-the-covetous/exile-step
@@ -6148,6 +6157,7 @@ tail gallifrey-stands/win-at-thirteen-doctors
 tail gamekeeper/exiled
 tail gandalf-shadows-foe/return-lands-tapped
 tail gap-b111/wake-the-dead-sacrifice
+tail gap-b213/sivriss-milled
 tail gap-b49/emperor-of-bones-entered
 tail gap-b53-party-thrasher/choose-exiled
 tail gap-b55-birthing-ritual/rest
@@ -6165,10 +6175,12 @@ tail georgiou-terran-emperor/draw-then-officers
 tail gerrard-weatherlight-hero/after-exile
 tail ghostly-flicker/return-under-your-control
 tail ghouls-night-out/black-zombies
+tail gift-of-immortality/returned
 tail gifts-ungiven/choose
 tail gilgamesh-master-at-arms/rest-then-attach-trigger
 tail gilraen-dunedain-protector/exiled
 tail gisa/decayed
+tail gix-yawgmoth-praetor/offer-plays
 tail glamdring-foe-hammer/gleam-of-death-after-mill
 tail glimmer-of-genius/then
 tail glimpse-the-impossible/spawn-per-card
@@ -6182,6 +6194,7 @@ tail gollum-scheming-guide/looked
 tail gorging-vulture/after-mill
 tail grand-ossuary/saprolings-made
 tail grasping-tentacles/choose-artifact
+tail grave-betrayal/entered
 tail grave-researcher/become-prepared
 tail grave-upheaval/haste
 tail graveyard-auras/attach-and-schedule-sacrifice
@@ -6219,6 +6232,7 @@ tail heirloom-auntie/remove-counter
 tail heirloom-mirror/check-ritual
 tail heirloom-mirror/transform
 tail hellcat/loses-abilities-gains-haste
+tail hellkite-courser/entered
 tail helm-of-kaldra/attach-the-three
 tail helm-of-obedience/after-mill
 tail herald-of-amity/after-exile
@@ -6292,6 +6306,7 @@ tail jace-the-mind-sculptor/tuck-hand-then-shuffle
 tail jaces-thuuuuunder-junction/additional-counters
 tail jaces-thuuuuunder-junction/record-returns
 tail jacob-frye/copy-and-cast
+tail jailbreak/entered
 tail janice-rand-essential-aide/reveal-until-land
 tail jarads-orders/choose
 tail jaya-fiery-negotiator/choose-exiled
@@ -6316,7 +6331,9 @@ tail kaya-intangible-slayer/ask-next
 tail kaya-orzhov-usurper/gain-2-if-creature
 tail ketria/after-exile
 tail kharasha-foothills/exile-copies-at-next-end-step
+tail kheru-lich-lord/entered
 tail kiki-jiki-mirror-breaker/sacrifice-the-token
+tail killer-instinct/entered
 tail kindred-charge/haste-and-exile-copies
 tail kinscaer-sentry/entered
 tail kinzu-of-the-bleak-coven/copy
@@ -6329,6 +6346,7 @@ tail kotose/grant-play-permission
 tail krang-and-shredder/after-exile
 tail krenko-tin-street-kingpin/goblins
 tail krosan-verge/plains-search
+tail krovikan-vampire/returned
 tail lady-loki/damage-then-cast
 tail lady-loki/spell-exiled
 tail lammastide-weave/milled
@@ -6501,6 +6519,7 @@ tail msh-a9/ultron-robot-villain
 tail multiple-choice/scry-then-draw
 tail muse-vortex/exiled
 tail mutinous-massacre/steal-everything
+tail my-undead-horde-awakens/entered
 tail myr-custodian/ask-opponents
 tail myriad/exile-tokens-at-end-of-combat
 tail myrkul-lord-of-bones/copy
@@ -6522,6 +6541,7 @@ tail nemesis-trap/copy
 tail neo-b15/discover-the-impossible-cast
 tail neo-invoke-the-ancients/counters
 tail nesting-grounds/remove
+tail next-of-kin/entered
 tail nezumi-graverobber/after-exile
 tail nick-fury-spymaster/indestructible
 tail nicol-bolas-god-pharaoh/after-mill
@@ -6533,6 +6553,7 @@ tail nissas-pilgrimage/forests-to-hand
 tail nissas-revelation/reveal
 tail nita-forum-conciliator/after-exile
 tail noctis/entered-unblockable
+tail not-dead-after-all/entered
 tail now-for-wrath/vigilance-and-temptation
 tail noxious-vapors/discard-next
 tail nurturing-pixie/counter-if-returned
@@ -6556,6 +6577,7 @@ tail old-b044/aether-helix-return
 tail old-b044/lorehold-excavation-milled
 tail old-b044/radiant-scrollwielder-exiled
 tail old-b051/kasmina-cast
+tail old-b051/lukka-entered
 tail old-b330/sunbringers-touch-trample
 tail old-b331/return-face-down
 tail old-b332/mirror-mockery-exile
@@ -6570,6 +6592,7 @@ tail old-b607/lightning-coils-exile-the-elementals
 tail old-b621/grave-consequences-then
 tail old-b623/scalpelexis-repeat
 tail old-b639/planeswalkers-mischief-exiled
+tail old-b846/seraph-returned
 tail old-b883/stangg-twin-created
 tail old-b898/natural-selection-ask-shuffle
 tail old-d021/shifty-doppelganger-entered
@@ -6640,6 +6663,7 @@ tail predict/named
 tail preeminent-captain/entered
 tail primal-amulet/ask
 tail primal-amulet/transform
+tail primal-surge/entered
 tail prishes-wanderings/searched
 tail prismwake-merrow/colors-chosen
 tail profane-transfusion/token
@@ -6717,6 +6741,9 @@ tail reno-and-rude/exiled
 tail replicating-ring/check
 tail resplendent-marshal/exiled
 tail returned-for-the-turn/haste-and-exile
+tail returned/exile-instead
+tail returned/haste-and-exile-your-end-step
+tail returned/linked-permanent
 tail rex-cyber-hound/after-exile
 tail rhino-terrible-trampler/counters-and-trample
 tail rhystic-mana/color
@@ -7014,6 +7041,7 @@ tail scout-the-city/after-mill
 tail scroll-rack/put-back
 tail scroll-rack/take
 tail scuttlemutt/colors-chosen
+tail scythe-of-the-wretched/attach
 tail search-for-azcanta/after-surveil
 tail search-then/tend-the-sprigs
 tail search/old-b493-archmage-then-rest-of-draw
@@ -7109,6 +7137,7 @@ tail ss-botany-bay/then-you
 tail stangg-echo-warrior/copies-created
 tail stangg-echo-warrior/twin-created
 tail starrix/after-exile
+tail std-b26/come-back-wrong-entered
 tail std-b26/come-back-wrong-return
 tail std-b26/nashi-after-mill
 tail std-b26/niko-after-exile
@@ -7296,6 +7325,7 @@ tail tetzin-gnome-champion/after-mill
 tail thada-adel/play-the-exiled-card
 tail the-binding-of-the-titans/gain-per-creature-exiled
 tail the-day-of-the-doctor/after-mill
+tail the-dead-shall-serve/attack-their-owners
 tail the-deck-of-many-things/curse
 tail the-disciple-of-vess/if-you-dont
 tail the-dragon-kami-reborn/after-exile
@@ -7311,6 +7341,7 @@ tail the-karst-enchanted/shuffle
 tail the-karst-enchanted/to-hand
 tail the-kenriths-royal-funeral/draw-and-lose
 tail the-master-transcendent/green-mutant
+tail the-night-of-the-doctor/entered
 tail the-parting-of-the-ways/time-counters
 tail the-ring/tempts-you-next
 tail the-rise-of-sozin/named
@@ -8080,6 +8111,7 @@ tail vanish-into-memory/entered
 tail vault-101/entered
 tail vault-112/grant-one-free-cast
 tail vengeance-mission/loss
+tail vengeful-regrowth/tokens
 tail verdant-mastery/after-opponent
 tail verdant-mastery/found
 tail verdant-mastery/to-hand

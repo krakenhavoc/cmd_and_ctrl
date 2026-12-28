@@ -203,24 +203,6 @@ func FrLoyaltyAbilityRemovedAtLeast(ev game.Event, g *game.Game, n int) bool {
 	return false
 }
 
-// frLethalDamage is the damage that would be lethal to a creature or
-// planeswalker as it stands: the toughness less damage already marked for a
-// creature, the loyalty for a planeswalker, and the larger of the two for
-// something that is both (CR 120.4a).
-func FrLethalDamage(c game.Card) int {
-	lethal := 0
-	if c.IsCreature() {
-		lethal = c.CurrentToughness() - c.DamageMarked
-	}
-	if c.IsPlaneswalker() && c.Counters[game.CounterLoyalty] > lethal {
-		lethal = c.Counters[game.CounterLoyalty]
-	}
-	if lethal < 0 {
-		lethal = 0
-	}
-	return lethal
-}
-
 // --- fra-planeswalker-a ---------------------------------------------
 
 // youControlAPlaneswalker is the Reality Fracture land condition —

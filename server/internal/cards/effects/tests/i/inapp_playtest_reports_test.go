@@ -198,7 +198,7 @@ func seedCapstoneTargets(me *game.Player) []uuid.UUID {
 
 // pitchCapstoneToMalcolm plays the reported line: Malcolm connects at
 // four chorus counters, the Capstone is the card pitched to the loot,
-// and the offer is taken. Returns the Capstone's instance ID.
+// and it is cast free as the trigger resolves (#9256). Returns the Capstone's instance ID.
 func pitchCapstoneToMalcolm(t *testing.T, g *game.Game, me, opp *game.Player) uuid.UUID {
 	t.Helper()
 	mal := effectstest.PushMalcolm(t, g, me.ID, 3)
@@ -211,16 +211,12 @@ func pitchCapstoneToMalcolm(t *testing.T, g *game.Game, me, opp *game.Player) uu
 	effectstest.DealCombatDamageToPlayer(g, mal, opp.ID, 2)
 	effectstest.PassPriorityAroundTable(t, g)
 	effectstest.AnswerDiscard(t, g, me.ID, capstone)
-	effectstest.PassPriorityAroundTable(t, g)
 	if !me.Graveyard.Contains(capstone) {
 		t.Fatal("the Capstone is not in the graveyard")
 	}
-	offer := effectstest.LatestChoiceOfKind(g, game.PendingChoiceMayCast)
-	if offer == nil {
-		t.Fatalf("no free cast offered at four chorus counters: %+v", g.PendingChoices)
-	}
-	if err := g.ResolveMayCast(offer.ID, me.ID, true); err != nil {
-		t.Fatalf("ResolveMayCast: %v", err)
+	effectstest.MustResolutionCastOffer(t, g, me.ID, game.MayCastKeywordFreeCast, capstone)
+	if err := effectstest.CastThroughResolutionCast(t, g, me.ID, capstone, game.CastSpellParams{Strict: true}); err != nil {
+		t.Fatalf("the free cast: %v", err)
 	}
 	return capstone
 }
@@ -229,20 +225,14 @@ func pitchCapstoneToMalcolm(t *testing.T, g *game.Game, me, opp *game.Player) uu
 // line end to end, and it PASSES on develop — the report's "having
 // issues resolving off of malcolm" half does not reproduce. Left in
 // place as the pin: the Capstone cast out of the graveyard for {0}
-// exiles off the top until the running total reaches four and grants
-// one cast per card that really arrived.
+// exiles off the top until the running total reaches four and offers
+// the cards that really arrived.
 func TestIssue1158CapstoneResolvesOffMalcolmsFreeCast(t *testing.T) {
 	g := effectstest.NewCatalogGame(t)
 	me, opp := g.Seats[0], g.Seats[1]
 	effectstest.AdvanceToMain(t, g)
 	ids := seedCapstoneTargets(me)
 	capstone := pitchCapstoneToMalcolm(t, g, me, opp)
-
-	if err := g.CastSpell(me.ID, capstone, game.CastSpellParams{
-		Strict: true, FromZone: "graveyard",
-	}); err != nil {
-		t.Fatalf("the granted free cast: %v", err)
-	}
 	if len(me.ManaPool) != 0 {
 		t.Errorf("mana pool after a free cast: %d tokens, want 0", len(me.ManaPool))
 	}
@@ -264,10 +254,8 @@ func TestIssue1158CapstoneResolvesOffMalcolmsFreeCast(t *testing.T) {
 	if g.Exile.Contains(ids[2]) {
 		t.Error("the run did not stop on the card that carried the total over four")
 	}
-	perm := effectstest.ExiledPermission(g, ids[1])
-	if perm == nil || perm.Cost != "{0}" || !perm.CastOnly {
-		t.Errorf("the exiled card carries no free-cast grant: %+v", perm)
-	}
+	effectstest.MustResolutionCastOffer(t, g, me.ID, game.MayCastKeywordFreeCast, ids[1])
+	effectstest.DeclineResolutionCast(t, g, me.ID)
 	if !g.Exile.Contains(capstone) {
 		t.Error("the Capstone was not exiled by its own paradigm (CR 702.192a)")
 	}
@@ -281,9 +269,8 @@ func TestIssue1158CapstoneResolvesOffMalcolmsFreeCast(t *testing.T) {
 }
 
 // The same line where the table actually plays it. Malcolm's trigger
-// resolves in the combat damage step and its grant is flash-timed
-// (CR 608.2g, the card's declared simplification), so the Capstone —
-// a sorcery — is cast right there rather than in a main phase.
+// resolves in the combat damage step and the cast is made as it does
+// (CR 608.2g), so the Capstone — a sorcery — is cast right there rather than in a main phase.
 func TestIssue1158CapstoneResolvesOffMalcolmAtFlashSpeed(t *testing.T) {
 	g := effectstest.NewCatalogGame(t)
 	me, opp := g.Seats[0], g.Seats[1]
@@ -301,11 +288,8 @@ func TestIssue1158CapstoneResolvesOffMalcolmAtFlashSpeed(t *testing.T) {
 	}
 	seedCapstoneTargets(me)
 	capstone := pitchCapstoneToMalcolm(t, g, me, opp)
-
-	if err := g.CastSpell(me.ID, capstone, game.CastSpellParams{
-		Strict: true, FromZone: "graveyard",
-	}); err != nil {
-		t.Errorf("Malcolm's flash grant did not pay for the sorcery: %v", err)
+	if !g.Stack.Contains(capstone) || g.Turn.Step == game.StepPrecombatMain || g.Turn.Step == game.StepPostcombatMain {
+		t.Errorf("on the stack %v in %v, want the sorcery cast in combat", g.Stack.Contains(capstone), g.Turn.Step)
 	}
 }
 
@@ -316,9 +300,9 @@ func TestIssue1158CapstoneResolvesOffMalcolmAtFlashSpeed(t *testing.T) {
 //
 // ADR 0115 removed that board. A commander is exiled like any other
 // card, so it IS one of the cards exiled, its mana value 4 meets the
-// printed total on its own, and the run stops there with one grant.
-// CR 903.9a then asks its owner about the command zone; declined, the
-// commander stays in exile, castable through the grant.
+// printed total on its own, and the run stops there. It is offered as
+// the spell resolves; CR 903.9a then asks its owner about the command
+// zone, and declined, the commander stays in exile.
 func TestIssue1158CapstoneStopsOnAnExiledCommander(t *testing.T) {
 	g := effectstest.NewCatalogGame(t)
 	me := g.Seats[0]
@@ -337,11 +321,8 @@ func TestIssue1158CapstoneStopsOnAnExiledCommander(t *testing.T) {
 	if g.Exile.Contains(ids[1]) {
 		t.Error("the run carried on past a commander whose mana value already reached 4")
 	}
-	g.ReadSnapshot(func() {
-		if len(me.CastPermissions) != 1 {
-			t.Errorf("grants held: %d, want 1 — the commander in exile", len(me.CastPermissions))
-		}
-	})
+	effectstest.MustResolutionCastOffer(t, g, me.ID, game.MayCastKeywordFreeCast, ids[0])
+	effectstest.DeclineResolutionCast(t, g, me.ID)
 	effectstest.AnswerCommanderReturn(t, g, me.ID, false)
 	if !g.Exile.Contains(ids[0]) {
 		t.Error("a declined commander stays in exile")

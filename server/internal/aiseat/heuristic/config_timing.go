@@ -457,6 +457,11 @@ type TimingConfig struct {
 	// cards in its own graveyard, or makes creature tokens while an
 	// item adds mana or cards (activation_own_stack.go, #7671).
 	ActivationWaitsForOwnStack bool
+	// TokenWaitsForSweep holds an activation that only makes creature
+	// tokens while a sweep on the stack will take them (doomed_twice.go,
+	// #9182). Off (the baseline and `heuristic-without:TokenWaitsForSweep`),
+	// the bot paid for a 1/1 under its own Fumigate.
+	TokenWaitsForSweep bool
 	// ActivationWaitsForOwnPermanent holds, on the bot's own turn with only
 	// its own items on the stack and one of them a permanent spell, an
 	// activation costing mana: the spell's casts after it are sorcery-speed
@@ -584,6 +589,7 @@ func timingDefaults(c *TimingConfig) {
 	c.SinkWaitsOnOwnStack = true
 	// #7671: weak activations made too early or at too high a price.
 	c.ActivationWaitsForOwnStack = true
+	c.TokenWaitsForSweep = true // #9182
 	// #8350: and one that spends a planned cast's mana under its own spell.
 	c.ActivationWaitsForOwnPermanent = true
 }
@@ -656,5 +662,6 @@ func timingBaseline(c *TimingConfig) {
 	c.HoldOnLastingMana = false
 	c.SinkWaitsOnOwnStack = false
 	c.ActivationWaitsForOwnStack = false
+	c.TokenWaitsForSweep = false
 	c.ActivationWaitsForOwnPermanent = false
 }

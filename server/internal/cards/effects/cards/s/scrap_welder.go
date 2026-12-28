@@ -39,17 +39,8 @@ func init() {
 					if t.Kind != game.TargetCard {
 						continue
 					}
-					if err := (effects.ReturnFromGraveyard{Target: t.ID, Dest: game.ZoneBattlefield}).Apply(ctx); err != nil {
-						return err
-					}
-					if !effects.OnBattlefield(g, t.ID) {
-						return nil
-					}
-					return effects.GrantKeywordUntilEOT{
-						Target:   t.ID,
-						Keywords: []string{"haste"},
-						Label:    "Scrap Welder — it gains haste until end of turn",
-					}.Apply(ctx)
+					return effects.ReturnFromGraveyard{Target: t.ID, Dest: game.ZoneBattlefield,
+						ThenTail: effects.WithWord(ctx.ItemTail(effects.ThenCreatedGainKeywordUntilEOT), "haste")}.Apply(ctx)
 				}
 				return nil
 			},

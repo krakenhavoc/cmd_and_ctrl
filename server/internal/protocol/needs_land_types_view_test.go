@@ -31,6 +31,10 @@ func TestNeedsLandTypesCrossesToTheHolderAlone(t *testing.T) {
 			t.Errorf("needs_land_types names %q, which is no nonbasic land type", lt)
 		}
 	}
+	// #9174: and that its lands become copies of the target.
+	if !v.Purpose.LandsBecomeCopies {
+		t.Error("March from Velis Vel crosses without lands_become_copies")
+	}
 	if v.Purpose.Priced() {
 		t.Error("a purpose that only names a need reads as priced")
 	}

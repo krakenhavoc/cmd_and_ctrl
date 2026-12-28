@@ -34,7 +34,7 @@ func init() {
 			if !ok || t.Kind != game.TargetCard {
 				return nil
 			}
-			power := effects.SourcePowerNow(ctx)
+			power := effects.SourcePowerOrLastKnown(ctx)
 			if power <= 0 {
 				return nil
 			}

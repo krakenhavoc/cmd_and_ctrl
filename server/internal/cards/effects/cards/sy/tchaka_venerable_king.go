@@ -16,12 +16,11 @@ import (
 //	 Activate only if you control your commander."
 //
 // The enter trigger is Scout the City's mill-then-take (MillToZone with a
-// tail that offers one matching card from among the milled cards, still in
-// the graveyard). The graveyard ability exiles its own card as the cost
-// (CR 113.6). "Your commander" is a commander its owner controls
-// (b18ControlsYourCommander), read at activation (CR 602.1b) and never
-// again at resolution: a commander an opponent has stolen, or one in the
-// command zone, does not count.
+// tail that offers one matching card from among the milled cards). The
+// graveyard ability exiles its own card as the cost (CR 113.6). "Your
+// commander" is a commander its owner controls (b18ControlsYourCommander),
+// read at activation (CR 602.1b) and never again at resolution: a commander
+// an opponent has stolen, or one in the command zone, does not count.
 //
 // No simplification.
 func init() {

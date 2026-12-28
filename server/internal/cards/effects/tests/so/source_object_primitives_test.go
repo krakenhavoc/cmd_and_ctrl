@@ -465,6 +465,7 @@ func TestEveryPrimitiveThatActsOnACardAsksAboutItsSource(t *testing.T) {
 	exempt := map[string]string{
 		"DealDamage":                          "damage FROM the source reads last-known information (CR 608.2h); damage TO it is dealt by a mass-effect loop as often as by \"this\", and is not an act the source's text names as \"this\"",
 		"ReturnFromGraveyard":                 "follows the card: the card is in a graveyard, never a permanent that left and came back",
+		"PutMilled":                           "follows the card: it was milled, so it is in a graveyard or exile, never a permanent that left and came back",
 		"ReturnFromGraveyardTogether":         "follows the cards: each is in a graveyard, never a permanent that left and came back",
 		"ReturnFromExile":                     "follows the card: the card is in exile",
 		"ReturnFromExileTogether":             "follows the cards: each is in exile, never a permanent that left and came back",

@@ -11,9 +11,8 @@ import (
 //	"Mill two cards. You may put a permanent card from among the milled
 //	 cards into your hand. You gain 2 life."
 //
-// Only cards that actually reached the graveyard count as milled (CR 701.17a,
-// 400.7): a card a replacement sent elsewhere is not offered. The life is
-// gained after the choice, and also when nothing was milled.
+// A card a replacement exiled instead is offered too (CR 701.17c). The life
+// is gained after the choice, and also when nothing was milled.
 //
 // No simplification.
 func init() {

@@ -18,12 +18,11 @@ import (
 //
 // The Giant Badger is a catalog token (gapB06GiantBadgerToken) with Giant
 // Badger's block trigger. The −3 mills three, then puts into the hand every
-// permanent card among the cards that actually reached the graveyard (a mill a
-// replacement sent elsewhere is not "among them"), still there when the tail runs.
-// The −8 is one layer-7 effect over the creatures its controller controls as it
-// resolves (CR 611.2c): base 8/8 and trample until end of turn; a creature that
-// arrives later is not in it. "Can be your commander" is deck-building, read from
-// the oracle text by the deck validator.
+// permanent card among the milled cards. The −8 is one layer-7 effect over the
+// creatures its controller controls as it resolves (CR 611.2c): base 8/8 and
+// trample until end of turn; a creature that arrives later is not in it. "Can
+// be your commander" is deck-building, read from the oracle text by the deck
+// validator.
 //
 // No simplification.
 func init() {
@@ -68,16 +67,16 @@ func init() {
 }
 
 // greensleevesTakePermanents is "put all permanent cards from among them into
-// your hand": each permanent card among the milled cards that is still in the
-// graveyard it landed in goes to its owner's hand. An on-disk key.
+// your hand": each permanent card among the milled cards goes to its owner's
+// hand. An on-disk key.
 var greensleevesTakePermanents = effects.CardTail("then/gap-b06-greensleeves-take-permanents", func(ctx *effects.Context, o game.TailOutcome) error {
 	g := ctx.Game
 	for _, id := range o.IDs {
 		c, ok := g.LookupCardForEffect(id)
-		if z := g.FindCardZoneForEffect(id); !ok || z == nil || z.Kind != game.ZoneGraveyard || !effects.IsPermanentCard(c) {
+		if !ok || !effects.StillFindableMilled(g, id) || !effects.IsPermanentCard(c) {
 			continue
 		}
-		if err := (effects.ReturnFromGraveyard{Target: id, Dest: game.ZoneHand}).Apply(ctx); err != nil {
+		if err := (effects.PutMilled{Target: id, Dest: game.ZoneHand}).Apply(ctx); err != nil {
 			return err
 		}
 	}

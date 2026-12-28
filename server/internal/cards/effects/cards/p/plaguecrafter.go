@@ -1,6 +1,8 @@
 package cardsp
 
 import (
+	"github.com/google/uuid"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
@@ -18,11 +20,10 @@ import (
 // match widened to "a creature or planeswalker" — each player choosing
 // from their own permanents, one at a time in APNAP order, and every
 // choice sacrificed together after the last (#3664), the Plaguecrafter
-// itself a legal answer to its own trigger. The "who can't" half is
-// decided at resolution from the board: a player with neither a
-// creature nor a planeswalker gets the ordinary discard-a-card prompt
-// instead (Mind Rot's), and a player with nothing in hand simply
-// does nothing.
+// itself a legal answer to its own trigger. The
+// "who can't" half is read from who sacrificed: a player who was asked for
+// nothing, whether for want of a permanent or because an effect protects
+// theirs, discards a card after the sacrifices.
 //
 // No simplification.
 func init() {
@@ -32,23 +33,33 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.TriggerEdict(effects.WhenThisEnters("Plaguecrafter — each player sacrifices a creature or planeswalker", func(g *game.Game, item *game.StackItem) error {
-				for _, p := range g.Seats {
-					if p == nil || p.Eliminated || effects.B05ControlsCreatureOrPlaneswalker(g, p.ID) {
-						continue
-					}
-					if p.Hand.Size() > 0 {
-						g.QueueDiscardChoiceForEffect(game.DiscardPrompt{
-							Player: p.ID,
-							Source: item.SourceCardID,
-							N:      1,
-						})
-					}
-				}
 				return effects.EachPlayerSacrifices{
 					Match: effects.Or(effects.Creature(), effects.Planeswalker()),
 					Label: "a creature or planeswalker",
+					Keyed: plaguecrafterEdicted,
 				}.Apply(effects.NewContext(g, item))
 			})),
 		},
 	})
 }
+
+// plaguecrafterEdicted is the discard for each player who sacrificed
+// nothing because they couldn't: no creature or planeswalker, or one an
+// effect kept them from sacrificing (Sigarda, Host of Herons).
+var plaguecrafterEdicted = effects.RegisterEdictThen("prompt-run/plaguecrafter-discard", func(ctx *effects.Context, sacrificed game.PromptedSacrifices) error {
+	var couldNot []uuid.UUID
+	for _, p := range effects.ApnapPlayers(ctx.Game) {
+		if !sacrificed.Sacrificed(p) {
+			couldNot = append(couldNot, p)
+		}
+	}
+	if len(couldNot) == 0 {
+		return nil
+	}
+	ctx.Game.PlayersDiscardForEffect(couldNot, game.DiscardPrompt{
+		Source:   ctx.Source(),
+		N:        1,
+		Question: "Plaguecrafter — discard a card",
+	})
+	return nil
+})

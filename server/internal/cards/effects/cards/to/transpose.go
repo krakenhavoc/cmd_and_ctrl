@@ -44,11 +44,11 @@ func init() {
 // life loss asks (a CR 616 order of two life-loss replacements).
 func transposeDiscard(ctx *effects.Context) error {
 	item := ctx.Item
-	// Whether the spell was cast from the hand rides the prompt as data: the
+	// Whether the spell was cast from your hand rides the prompt as data: the
 	// source card is the carry when it was, and nothing is when it was not
 	// (cast from exile by rebound).
 	var fromHand []uuid.UUID
-	if item.CastFromZone == game.ZoneHand {
+	if ctx.Game.SpellCastFromYourHandForEffect(item) {
 		fromHand = []uuid.UUID{item.SourceCardID}
 	}
 	return ctx.Game.PlayerDiscardsThenKeyedForEffect(game.DiscardPrompt{
@@ -77,7 +77,7 @@ var transposeAfterDiscard = effects.RegisterThenSteps("then-steps/transpose-afte
 		return ctx.Game.ChangePlayerLifeForEffect(ctx.Source(), ctx.Controller(), -1)
 	}),
 	effects.Instruction(func(ctx *effects.Context) error {
-		if ctx.Item.CastFromZone != game.ZoneHand {
+		if !ctx.Game.SpellCastFromYourHandForEffect(ctx.Item) {
 			return nil
 		}
 		return effects.CreateToken{Controller: ctx.Controller(), Template: effects.NoncreatureCastWizardToken(), N: 1}.Apply(ctx)

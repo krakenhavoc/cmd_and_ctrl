@@ -45,6 +45,7 @@ func init() {
 		},
 	})
 	doubler.Label = "The Command Zone"
+	doubler.NotOnlyPermanents = true // an eminence ability, from the command zone
 	doubler.RowLabel = "If an ability of your commander would trigger during your turn, that ability triggers an additional time."
 	effects.Register(effects.Spec{
 		OracleID:        "eaa5979c-86d3-4647-9a45-fd80ba4bf192",

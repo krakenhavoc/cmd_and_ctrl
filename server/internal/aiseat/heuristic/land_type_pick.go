@@ -78,5 +78,9 @@ func (st *state) ownLandTypePickValue(cfg Config, ch *protocol.PendingChoiceView
 			n++
 		}
 	}
+	// #9174 (land_copies.go): copies of a legend go to the legend rule.
+	if v, why, ok := st.landCopyPickValue(cfg, ch, n); ok {
+		return v, why, true
+	}
 	return float64(n), fmt.Sprintf("land type: %d of our lands", n), true
 }

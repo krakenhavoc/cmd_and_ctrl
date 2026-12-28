@@ -78,7 +78,7 @@ func bolgOfTheNorthDamage(g *game.Game, item *game.StackItem) error {
 	if len(targets) == 0 {
 		return nil
 	}
-	excess, err := effects.B27DealDamageWithExcess(ctx, targets[0].ID, effects.B29PowerAsItLastStood(g, sacrificed[0]))
+	excess, err := effects.DealDamageWithExcess(ctx, targets[0].ID, effects.B29PowerAsItLastStood(g, sacrificed[0]))
 	if err != nil || excess <= 0 {
 		return err
 	}

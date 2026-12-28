@@ -3065,7 +3065,7 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 	// #5235: "if you haven't cast a spell from your hand this turn".
 	// src is the zone the card was found in before CR 601.2a moved it to
 	// the stack, the zone CastFromZone records on the item.
-	if src.Kind != ZoneHand {
+	if !FromOwnHand(playerID, card.Owner, src.Kind) {
 		tally.NotFromHand++
 	}
 	if src.Kind == ZoneExile {

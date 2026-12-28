@@ -110,10 +110,11 @@ var feralEncounterExiled = game.RegisterTail("then/feral-encounter-bottom-then-p
 	}
 	if len(o.IDs) == 1 {
 		g.GrantCastPermissionOverCardForEffect(o.IDs[0], game.CastPermission{
-			Player: o.Tail.Player,
-			Zone:   game.ZoneExile,
-			Source: o.Tail.Source,
-			Label:  "Feral Encounter — you may cast the exiled card this turn",
+			Player:   o.Tail.Player,
+			Zone:     game.ZoneExile,
+			Source:   o.Tail.Source,
+			CastOnly: true,
+			Label:    "Feral Encounter — you may cast the exiled card this turn",
 		})
 	}
 	return nil

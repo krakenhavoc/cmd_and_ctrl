@@ -14,10 +14,9 @@ import (
 //	 gets +1/+1. You may put an Elf or land card from among the milled cards
 //	 into your hand."
 //
-// The milled cards are in the graveyard as the rest happens, so they get the
-// +1/+1 as well when they are creature cards (S7-04); the pick is among the
-// milled cards that are still in the graveyard, an Elf (a creature or a
-// Kindred card) or a land.
+// The milled cards in the graveyard as the rest happens get the +1/+1 as
+// well when they are creature cards (S7-04); the pick is among all the
+// milled cards, an Elf (a creature or a Kindred card) or a land.
 //
 // No simplification.
 var elvishElegyMilled = effects.CardTail("tail/gap7-f121-elvish-elegy-milled", func(ctx *effects.Context, o game.TailOutcome) error {
@@ -43,7 +42,7 @@ var elvishElegyMilled = effects.CardTail("tail/gap7-f121-elvish-elegy-milled", f
 		if !ok || !(c.IsLand() || c.HasSubtype(ctx.TextSubtype("Elf"))) {
 			continue
 		}
-		if z := g.FindCardZoneForEffect(id); z == nil || z.Kind != game.ZoneGraveyard {
+		if !effects.StillFindableMilled(g, id) {
 			continue
 		}
 		offer = append(offer, id)
@@ -58,7 +57,7 @@ var elvishElegyMilled = effects.CardTail("tail/gap7-f121-elvish-elegy-milled", f
 		Cards:    offer,
 		Min:      0,
 		Max:      1,
-		LiveZone: game.ZoneGraveyard,
+		LiveZone: effects.MilledPickZone(g, offer),
 		ThenKey:  elvishElegyPick,
 		Asked:    game.NewAskedItem(ctx.Item),
 	})
@@ -69,7 +68,7 @@ var elvishElegyPick = effects.AskedPick("choose-cards/gap7-f121-elvish-elegy-tak
 	if len(r.Picked) == 0 {
 		return nil
 	}
-	return effects.ReturnFromGraveyard{Target: r.Picked[0], Dest: game.ZoneHand}.Apply(ctx)
+	return effects.PutMilled{Target: r.Picked[0], Dest: game.ZoneHand}.Apply(ctx)
 })
 
 func init() {

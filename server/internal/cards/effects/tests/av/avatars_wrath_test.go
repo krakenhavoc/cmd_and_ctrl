@@ -74,6 +74,8 @@ func TestAvatarsWrathLocksEveryOpponentToHandUntilTheCastersNextTurn(t *testing.
 
 	spell := effectstest.InstantCardFor(t, g)
 	for _, opp := range []*game.Player{g.Seats[1], g.Seats[2], g.Seats[3]} {
+		spell := spell
+		spell.Owner = opp.ID // a hand holds only its owner's cards (CR 400.3)
 		if err := effectstest.CastGateFor(g, opp.ID, spell, game.ZoneHand); err != nil {
 			t.Errorf("seat %s cast from hand should be allowed: %v", opp.ID, err)
 		}

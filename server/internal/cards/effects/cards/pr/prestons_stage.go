@@ -88,5 +88,5 @@ func prestonsStageMagicTrick(ev game.Event, _ *game.Card, _ game.Characteristic,
 	if spell.IsInstant() || game.HasKeyword(&spell, "flash") {
 		return true
 	}
-	return spell.IsCreature() && ev.OldZone == game.ZoneHand && g.PlayerHasLiveStaticForEffect(ev.Actor, prestonsStageFlash)
+	return spell.IsCreature() && g.PlayedFromOwnHandForEffect(ev) && g.PlayerHasLiveStaticForEffect(ev.Actor, prestonsStageFlash)
 }

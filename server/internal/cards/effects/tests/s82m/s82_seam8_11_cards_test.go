@@ -7,6 +7,7 @@ import (
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects/effectstest"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 )
 
 // s82_seam8_11_cards_test.go — S82 seam S8-11 (outside the game II), the
@@ -314,20 +315,32 @@ func TestTheCharitableKidsGiftsACardAndRewardsTheGiver(t *testing.T) {
 	if c := findSide(opp, bear); c.Owner != opp.ID {
 		t.Errorf("owner %v, want the recipient", c.Owner)
 	}
-	// The recipient may cast the {9} card free from their own container
-	// when the giver passes priority to them.
+	// The recipient casts the {9} card free from their own container while the
+	// ability resolves (#9256); the gift trigger waits.
 	life, hand := me.Life, len(me.Hand.Cards)
-	if err := g.PassPriority(); err != nil {
-		t.Fatal(err)
+	offer := effectstest.MustResolutionCastOffer(t, g, opp.ID, game.MayCastKeywordFreeCast, bear)
+	if offer.DeclineLabel != "Leave it outside the game" {
+		t.Errorf("decline label %q", offer.DeclineLabel)
 	}
-	if err := g.CastSpell(opp.ID, bear, game.CastSpellParams{FromZone: "outside", Strict: true}); err != nil {
+	for _, s := range g.Seats {
+		pc := protocol.ViewOfGameFor(g, s.ID.String()).PendingChoices[0]
+		if got := len(pc.Options) > 0 && pc.Options[0].Name == "Big Bear"; !got && s.ID == opp.ID {
+			t.Errorf("the recipient's prompt does not name the card: %+v", pc.Options)
+		} else if got && s.ID != opp.ID && s.ID != me.ID {
+			t.Error("a bystander's prompt names a card outside the game")
+		}
+	}
+	g = effectstest.RestoreRoundTrip(t, g, true)
+	me, opp = g.PlayerByIDForEffect(me.ID), g.PlayerByIDForEffect(opp.ID)
+	if err := effectstest.CastThroughResolutionCast(t, g, opp.ID, bear, game.CastSpellParams{FromZone: "outside", Strict: true}); err != nil {
 		t.Fatalf("the recipient's free cast: %v", err)
 	}
+	effectstest.CastInsideTheResolution(t, g, bear)
 	if c, ok := g.LookupCardForEffect(bear); !ok || c.Owner != opp.ID || c.Controller != opp.ID {
 		t.Errorf("the gifted spell is %+v", c)
 	}
-	effectstest.PassPriorityAroundTable(t, g) // the gifted spell
 	effectstest.PassPriorityAroundTable(t, g) // the gift trigger
+	effectstest.PassPriorityAroundTable(t, g) // the gifted spell
 	if me.Life != life+2 || len(me.Hand.Cards) != hand+1 {
 		t.Errorf("life %d (want %d), hand %d (want %d)", me.Life, life+2, len(me.Hand.Cards), hand+1)
 	}
@@ -335,5 +348,39 @@ func TestTheCharitableKidsGiftsACardAndRewardsTheGiver(t *testing.T) {
 		if bc.InstanceID == kids && bc.Counters[game.CounterPlusOne] != 2 {
 			t.Errorf("the Kids have %d +1/+1 counters, want 2", bc.Counters[game.CounterPlusOne])
 		}
+	}
+}
+
+// Declined, the gifted card stays the recipient's, outside the game, and can't
+// be cast later. The gift was given, so its trigger still resolves (#9256).
+func TestTheCharitableKidsDeclinedGiftCannotBeCastLater(t *testing.T) {
+	g := effectstest.NewSideboardCatalogGame(t, 2, s8x11Plain("Big Bear", "Creature — Bear", "{9}"))
+	me, opp := g.Seats[0], g.Seats[1]
+	g.Battlefield.PushTop(game.Card{InstanceID: uuid.New(), Name: "The Charitable Kids", TypeLine: "Legendary Creature — Human Advisor",
+		OracleID: s8x11Kids, Power: 2, Toughness: 6, Owner: me.ID, Controller: me.ID})
+	s8x11ToMain(t, g)
+	effectstest.PassPriorityAroundTable(t, g)
+	bear := effectstest.SideCardID(me, "Big Bear")
+	if err := g.ResolveChooseCards(effectstest.LatestChooseCardsFor(g, me.ID).ID, me.ID, []uuid.UUID{bear}); err != nil {
+		t.Fatal(err)
+	}
+	effectstest.AnswerOptionPick(t, g, me.ID, 0)
+	life := me.Life
+	effectstest.DeclineResolutionCast(t, g, opp.ID)
+	if len(opp.CastPermissions) != 0 {
+		t.Errorf("a permission lingers: %+v", opp.CastPermissions)
+	}
+	if err := g.PassPriority(); err != nil {
+		t.Fatal(err)
+	}
+	if err := g.CastSpell(opp.ID, bear, game.CastSpellParams{FromZone: "outside", Strict: true}); err == nil {
+		t.Error("the declined card was cast later")
+	}
+	if !opp.Sideboard.Contains(bear) {
+		t.Error("the gifted card is not the recipient's")
+	}
+	effectstest.PassPriorityAroundTable(t, g)
+	if me.Life != life+2 {
+		t.Errorf("life %d, want %d from the gift trigger", me.Life, life+2)
 	}
 }

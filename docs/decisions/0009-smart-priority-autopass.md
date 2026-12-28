@@ -5518,3 +5518,31 @@ engine from every seat. `TestActivatedCountersDeclareCounters`
 (internal/decks) fails on a row that declares it and does more, and on a
 plain one that doesn't declare it. Server-side only: no wire or snapshot
 change, and the smart-pass agreement fixture is unchanged.
+
+### Amendment of 2026-12-27 (#9315, #9318, #9319): a pick stops the countdown, and hold and pins end when they should
+
+**A pick in progress (#9315).** The countdown ran on while the player chose a
+target, passed, and the server refused the cast. Now no mode passes while the
+viewer is choosing something for a move they have not sent, Skip to my turn
+included (`picking`, among rule 1's holds). It counts every request the player
+opened in the dock (targets, X, modes, costs, mana, a combat selection), a
+card's ability popover, mana source picker and right-click menu, and attackers
+staged for **Attack with N** (`pickOpen.ts`).
+
+When the pick is cancelled, the pass waits a whole two seconds at any table
+pace, with the usual countdown and **wait**. When it is sent, that frame is
+never passed; the next one is decided as usual.
+
+There is no limit on how long a pick may stay open. In a response window the
+others see "Considering…", as for any hold; on the viewer's own turn with an
+empty stack they see only whose turn it is.
+
+**Hold (#9318, narrows #2853).** Hold switched on over a live stack is on for
+that stack, even when the next frame is empty. An undo that empties the stack,
+anyone's, does not end it: the log's highest `seq` falls only on an undo.
+
+**Pins, hold and Skip to my turn (#9319)** end with their game: a rematch, or
+the next game of a match, starts with none of them. A reconnect to the same game keeps them.
+
+**Tests.** `pickOpen.test.ts`, `holdPriority.test.ts`, `priorityStops.test.ts`
+and `targetingDock.render.test.ts`.

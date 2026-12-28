@@ -225,6 +225,12 @@ func (g *Game) checkGameOverLocked() bool {
 	if g.neighboursOutWinLocked() {
 		return true
 	}
+	// ADR 0252 §3: at a Star table a player whose two enemies have
+	// both left wins. Read before the last-standing count, which a Star
+	// win always comes first to; CR 104.2a's still holds below it.
+	if g.starEnemiesOutWinLocked() {
+		return true
+	}
 	// CR 810.8a (ADR 0248 §4): the last team standing wins as a team.
 	if g.lastTeamStandingLocked() {
 		return true

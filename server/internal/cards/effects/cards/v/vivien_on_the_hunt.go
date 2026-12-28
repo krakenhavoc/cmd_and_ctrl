@@ -22,8 +22,8 @@ import (
 // The +2 asks as it resolves (CR 608.2c) and the search runs only for a
 // sacrifice that happened ("if you do"), against the sacrificed creature's
 // last-known mana value (CR 608.2h; a token's is zero, a copy's is the
-// copied card's). The +1 picks over the cards that really reached the
-// graveyard (CR 400.7), any number of them, none included.
+// copied card's). The +1 picks over the milled cards, any number of them,
+// none included.
 //
 // No simplification.
 func init() {
@@ -48,7 +48,7 @@ func init() {
 				Cost:  effects.LoyaltyCost(1),
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
-					return g.MillToZoneKeyedForEffect(ctx.Controller(), 5, game.ZoneGraveyard, game.MillUntil{},
+					return g.MillToZoneKeyedMovedForEffect(ctx.Controller(), 5, game.ZoneGraveyard,
 						effects.WithWord(ctx.ItemTail(vivienOnTheHuntMilled), name+" — put any number of creature cards milled this way into your hand"))
 				},
 			},
@@ -79,20 +79,19 @@ var vivienOnTheHuntSacrificed = effects.RegisterSacrificedOne("prompt-run/vivien
 // vivienOnTheHuntPick puts the chosen milled creature cards into your hand.
 var vivienOnTheHuntPick = effects.AskedPick("choose-cards/"+strings.ReplaceAll("mill-then-take/vivien-on-the-hunt", "/", "-")+"-pick", func(ctx *effects.Context, r game.CardsChosen) error {
 	for _, id := range r.Picked {
-		if err := (effects.ReturnFromGraveyard{Target: id, Dest: game.ZoneHand}).Apply(ctx); err != nil {
+		if err := (effects.PutMilled{Target: id, Dest: game.ZoneHand}).Apply(ctx); err != nil {
 			return err
 		}
 	}
 	return nil
 })
 
-// vivienOnTheHuntMilled is the mill's keyed "then": the pick over the
-// creature cards that reached the graveyard. An on-disk key: never renamed,
-// never reused.
+// vivienOnTheHuntMilled is the mill's keyed "then": the pick over the milled
+// creature cards. An on-disk key: never renamed, never reused.
 var vivienOnTheHuntMilled = effects.CardTail("mill-then-take/vivien-on-the-hunt", func(ctx *effects.Context, o game.TailOutcome) error {
 	var eligible []uuid.UUID
 	for _, id := range o.IDs {
-		if z := ctx.Game.FindCardZoneForEffect(id); z == nil || z.Kind != game.ZoneGraveyard {
+		if !effects.StillFindableMilled(ctx.Game, id) {
 			continue
 		}
 		if c, ok := ctx.Game.LookupCardForEffect(id); ok && c.IsCreature() && !effects.IsToken(c) {
@@ -110,7 +109,7 @@ var vivienOnTheHuntMilled = effects.CardTail("mill-then-take/vivien-on-the-hunt"
 		Cards:    eligible,
 		Min:      0,
 		Max:      len(eligible),
-		LiveZone: game.ZoneGraveyard,
+		LiveZone: effects.MilledPickZone(ctx.Game, eligible),
 		ThenKey:  vivienOnTheHuntPick,
 		Asked:    game.NewAskedItem(item),
 	})

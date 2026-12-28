@@ -514,6 +514,8 @@ type state struct {
 	// doomSkipsCountered is Config.DoomSkipsCounteredSpells
 	// (doom_countered.go, #7855).
 	doomSkipsCountered bool
+	// doomWaitsForWard is Config.DoomWaitsForWard (doom_ward.go, #9176).
+	doomWaitsForWard bool
 	// passingControl is Config.PricePassingControl (passing_control.go,
 	// #6924).
 	passingControl bool
@@ -575,6 +577,9 @@ type state struct {
 	// firstStrikeHitCounters is Config.FirstStrikeHitCounters for
 	// lethalCombatWith (first_strike_counters.go, #6724).
 	firstStrikeHitCounters bool
+	// lifeSaves is lifeRowSaves' answer, once asked (#9177,
+	// life_save_rows.go).
+	lifeSaves map[string]bool
 	// startLife is the table's starting life when Config.ScaleLifeToStart
 	// is on and the view names one; 0 leaves the life bars as configured
 	// (start_life.go, #7192).
@@ -586,9 +591,18 @@ type state struct {
 	// stackDestroyRows is Config.StackDestroyRows for stackHarmTo
 	// (stack_destroy_rows.go, #7831).
 	stackDestroyRows bool
+	// stackEachExile is Config.StackDoomReadsEachExile for stackHarmTo, and
+	// sweptBefore what the original of the sweep being copied does, set
+	// only while the copy is priced (doomed_twice.go, #9182).
+	stackEachExile bool
+	sweptBefore    map[string]sweptBefore
 	// damageDoublers is Config.CountsDamageDoublers for damageToMeFactor
 	// (#8217).
 	damageDoublers bool
+	// sweepDoublers and pickDoublers are Config.SweepReadsDamageDoublers
+	// and Config.PickReadsDamageDoublers with a doubler on the battlefield
+	// (doubled_pick.go, #9175).
+	sweepDoublers, pickDoublers bool
 	// stackSelfSacrifice is Config.StackSelfSacrifice for stackHarmTo
 	// (self_sacrifice_doom.go, #7963).
 	stackSelfSacrifice bool
@@ -674,6 +688,8 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		goadEndsNoThreat: p.cfg.GoadEndsNoThreat,
 		// #7855 (doom_countered.go).
 		doomSkipsCountered: p.cfg.DoomSkipsCounteredSpells,
+		// #9176 (doom_ward.go).
+		doomWaitsForWard: p.cfg.DoomWaitsForWard,
 		// #6724 (own_attack_pumps.go).
 		ownAttackPumps: p.cfg.OwnAttackPumps,
 		// #7058 (activated_pumps_kill.go).
@@ -791,6 +807,10 @@ func (p *Policy) newState(in aiseat.Input) *state {
 	if p.cfg.EmperorAware {
 		st.evals = withEmperors(st.evals, v)
 	}
+	if p.cfg.StarAware {
+		// star.go (ADR 0252 §6): enemies first, allies of convenience.
+		st.evals = withStarWeights(st.evals, v, st.me)
+	}
 	st.opps = st.w.rankOpponents(st.evals, st.me, st.order, st.mates)
 	if len(st.opps) > 0 {
 		st.leader = st.opps[0].ID
@@ -809,7 +829,12 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		(st.step == "precombat_main" || st.step == "postcombat_main")
 	stackEmpty := len(v.Stack.Cards) == 0 && len(v.StackItems) == 0
 	st.stackDestroyRows = p.cfg.StackDestroyRows
+	st.stackEachExile = p.cfg.StackDoomReadsEachExile
 	st.damageDoublers = p.cfg.CountsDamageDoublers
+	if anyDoubler(v) {
+		st.sweepDoublers = p.cfg.SweepReadsDamageDoublers
+		st.pickDoublers = p.cfg.PickReadsDamageDoublers
+	}
 	st.stackSelfSacrifice = p.cfg.StackSelfSacrifice
 	// #8521: under shared team turns the next turn may be the team's.
 	ns := nextTurnSeat(v)
@@ -1368,14 +1393,17 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 			reason += fmt.Sprintf(" (lookahead %+.2f)", d)
 		}
 		vals[i] = v
-		isSink := p.cfg.SinkManaLast && (p.manaSink(st, moves[i]) || p.oneShotCrack(st, moves[i]))
+		isSink := p.cfg.SinkManaLast && (p.manaSink(st, moves[i]) || p.oneShotCrack(st, moves[i])) &&
+			// #9177 (life_save_rows.go): a life gain it dies without is not taken last.
+			!p.lifeRowSave(st, moves[i])
 		// #7269 (once_offered.go): a cast offered once has no later
 		// window, so no hold below sets it aside.
 		// #6767 (stack_graveyard_kill.go): nor has an answer to what kills
 		// the bot as the stack resolves.
 		// #8506 (cast_punisher_hold.go): nor at a cast payoff hurting the
 		// bot in its controller's turn.
-		once := p.castOfferedOnce(st, moves[i]) || p.answersGraveyardKill(st, moves[i]) || p.answersFiringPunisher(st, moves[i])
+		once := p.castOfferedOnce(st, moves[i]) || p.answersGraveyardKill(st, moves[i]) || p.answersFiringPunisher(st, moves[i]) ||
+			p.lifeRowSave(st, moves[i]) // #9177
 		if !once && (p.holdsRemoval(st, moves[i]) || p.holdsThroughChip(st, moves[i], v) || p.weakPickWaits(st, moves[i], v)) {
 			// #6596 (hold_removal.go): instant removal that clears no
 			// blocker now waits for an opponent's turn. It is not this
@@ -1418,7 +1446,7 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 		}
 		if p.waitsOffTurn(st, moves, moves[i]) || p.manaSourceWaits(st, moves, moves[i]) ||
 			p.activationWaitsForOwnStack(st, moves[i]) || p.activationWaitsForOwnPermanent(st, moves[i]) ||
-			p.faceUpTapWaits(st, moves[i]) {
+			p.tokenWaitsForSweep(st, moves[i]) || p.faceUpTapWaits(st, moves[i]) {
 			// #7217 (activation_wait.go): a free instant-speed activation
 			// that gives nothing usable this turn waits. #7624
 			// (mana_source_wait.go): so does one that spends a mana source.
@@ -1426,7 +1454,9 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 			// on the stack can only make better. #8350
 			// (activation_own_permanent.go): and one whose mana a planned
 			// cast after the bot's own permanent spell wants. #7644 (face_up_tapper.go):
-			// a face-down attacker is turned up after blocks.
+			// a face-down attacker is turned up after blocks. #9182
+			// (doomed_twice.go): and a token is made after a sweep on the
+			// stack that would take it.
 			if v > threshold && (heldAct < 0 || v > heldActVal) {
 				heldAct, heldActVal = i, v
 			}

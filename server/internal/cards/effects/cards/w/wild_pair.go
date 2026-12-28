@@ -32,7 +32,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.Optional(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				c, ok := g.LookupCardForEffect(ev.CardID)
-				return ok && c.IsCreature() && c.Provenance.Caster == source.Controller && c.Provenance.FromZone == game.ZoneHand
+				return ok && c.IsCreature() && c.CastFromHandBy(source.Controller)
 			}, "Wild Pair — search for a creature card with the same total power and toughness and put it onto the battlefield",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)

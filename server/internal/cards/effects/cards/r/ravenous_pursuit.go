@@ -19,8 +19,7 @@ import (
 //
 // Windswift Slice's one-sided bite (slot 0 deals, slot 1 takes; nothing is
 // dealt unless both picks are still legal, CR 608.2b) with the excess read
-// as it reads it (CR 120.10): the damage that landed minus the damage the
-// creature still needed to die, floored at zero, read after the damage.
+// as it reads it (CR 120.10).
 // The creature card is chosen as the spell resolves, from the creature
 // cards then in hand, and gets +X/+X perpetually (S7-04) only when X is
 // above zero.
@@ -49,18 +48,9 @@ func init() {
 			if !ok {
 				return nil
 			}
-			v, ok := ctx.Game.LookupCardForEffect(victim.ID)
-			if !ok {
-				return nil
-			}
-			excess := 0
-			if amount := b.CurrentPower(); amount > 0 {
-				lethal := max(v.CurrentToughness()-v.DamageMarked, 0)
-				cursor := effects.B25LastEventSeq(ctx.Game)
-				if err := (effects.DealDamage{Source: biter.ID, Target: victim.ID, Amount: amount}).Apply(ctx); err != nil {
-					return err
-				}
-				excess = max(effects.B27DamageDealtToAfter(ctx.Game, biter.ID, victim.ID, cursor)-lethal, 0)
+			excess, err := effects.DamageWithExcessFrom(ctx, biter.ID, victim.ID, b.CurrentPower())
+			if err != nil {
+				return err
 			}
 			return ravenousPursuitChoose(ctx.Game, item, excess)
 		},

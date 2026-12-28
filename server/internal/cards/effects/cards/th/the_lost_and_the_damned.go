@@ -33,7 +33,7 @@ func init() {
 				func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					switch ev.Kind {
 					case game.EventCast:
-						return effects.B25CastFromNotHand(ev, source.Controller)
+						return effects.B25CastFromNotHand(ev, source.Controller, g)
 					case game.EventETB:
 						c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
 						if !ok || !c.IsLand() || ev.EnteredFrom == "" {

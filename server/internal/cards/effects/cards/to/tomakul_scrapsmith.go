@@ -12,8 +12,8 @@ import (
 //	 among the cards milled this way into your hand. If you don't, put a
 //	 +1/+1 counter on this creature."
 //
-// Ainok Wayfarer's mill-then-take shape (bro6MillThreeTakeOne), offering
-// an artifact card from the cards this mill put into the graveyard.
+// Ainok Wayfarer's mill-then-take shape (bro6MillThreeTakeOne), offering an
+// artifact card from the cards this mill moved.
 //
 // No simplification.
 func init() {

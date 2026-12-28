@@ -1,8 +1,6 @@
 package cardshu
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -49,38 +47,17 @@ import (
 // list of IDs the batch body can proceed around (#529), because the
 // plan no longer carries the verdict.
 //
-// # The permission is per-object, and exactly what is printed
+// # The spells are cast as it resolves
 //
-// Each exiled card gets its own ADR 0066 grant, stamped against that
-// card OBJECT at its current epoch. That is what "any number of
-// spells from among them" means: the grants are independent, casting
-// one does not touch the others, and a card that leaves exile and
-// comes back is a new object with nothing granted.
+// "You may cast any number of spells from among them" names no duration, so
+// the casts are made while Improvisation Capstone resolves, or not at all
+// (CR 608.2g, #9256). Each spell is offered through one prompt, whatever its
+// own timing, until the caster stops. A card not cast then stays exiled and
+// can't be cast later. A land among them is stranded: playing a land is not
+// casting (CR 305.1, 116.2a).
 //
-// Three fields carry the printed clause and no more than it:
-//
-//	Cost "{0}"   "without paying their mana costs". Empty would mean
-//	             "pay the printed cost", which is the opposite.
-//	CastOnly     "cast any number of SPELLS" — a land among them is
-//	             stranded, because playing a land is not casting
-//	             (CR 305.1, 116.2a).
-//	Indefinite   the card states no window, and CR 611.2a is that an
-//	             effect with no stated duration lasts indefinitely. It
-//	             would be an invention to stamp an end-of-turn expiry
-//	             the card does not print. The grant is still swept the
-//	             moment its object is no longer in exile wearing the
-//	             epoch it was granted at, so nothing here can leave a
-//	             card castable forever.
-//
-// No Timing is granted, so ordinary timing rules still apply on top:
-// the card says you MAY cast, not when, and a sorcery among them
-// waits for a main phase.
-//
-// There is no "grant instead of an inline cast" deviation to declare
-// here, the one Malcolm, Alluring Scoundrel and the madness cards
-// carry. Those cards print "cast it" and the engine offers a grant
-// instead; this card prints the permission itself, so a grant IS the
-// printed effect.
+// This card first shipped with a permission that lasted while the cards stayed
+// exiled, which is stronger than printed. A game saved with one keeps it.
 //
 // # Paradigm
 //
@@ -110,34 +87,10 @@ func init() {
 // or greater".
 const improvisationCapstoneThreshold = 4
 
-// improvisationCapstoneGrantCasts is the second sentence: one grant
-// per card that actually reached exile, each naming that one object.
-//
-// Captures nothing but IDs, so an undo replays it against the
-// restored game.
-func improvisationCapstoneGrantCasts(g *game.Game, controller, source uuid.UUID, exiled []uuid.UUID) {
-	for _, id := range exiled {
-		g.GrantCastPermissionOverCardForEffect(id, game.CastPermission{
-			Player: controller,
-			// Named rather than filled in from wherever the card
-			// landed: a card that is not in exile is not one of
-			// "them", and the grant should be refused rather than
-			// follow it.
-			Zone:     game.ZoneExile,
-			Cost:     "{0}",
-			CastOnly: true,
-			Duration: game.IndefiniteDuration(),
-			Source:   source,
-			Label:    "Improvisation Capstone — cast it without paying its mana cost",
-		})
-	}
-}
-
-// improvisationCapstoneMilled is the clause after the mill (#4253 slice 9).
+// improvisationCapstoneMilled is the clause after the mill (#4253 slice 9):
+// the casts, over the cards that actually reached exile.
 var improvisationCapstoneMilled = effects.CardTail("improvisation-capstone/after-mill", func(ctx *effects.Context, o game.TailOutcome) error {
-	controller, source := ctx.Controller(), ctx.Source()
-	exiled := o.IDs
-
-	improvisationCapstoneGrantCasts(ctx.Game, controller, source, exiled)
+	effects.GrantFreeCasts(ctx.Game, ctx.Controller(), ctx.Source(), "Improvisation Capstone",
+		game.TimingFlash, game.LapseStaysInExile, o.IDs)
 	return nil
 })

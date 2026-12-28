@@ -11,7 +11,7 @@ import (
 //	"Orbital Plunge deals 6 damage to target creature. If excess damage
 //	 was dealt this way, create a Lander token."
 //
-// Hell to Pay's damage (b27DealDamageWithExcess): the creature's lethal
+// Hell to Pay's damage (DealDamageWithExcess): the creature's lethal
 // requirement, toughness less damage already marked, is read before the
 // damage lands and what landed after, so a prevention shield lowers the
 // excess along with the damage. Any excess at all (not a count of it)
@@ -30,7 +30,7 @@ func init() {
 				if t.Kind != game.TargetCard {
 					continue
 				}
-				excess, err := effects.B27DealDamageWithExcess(ctx, t.ID, 6)
+				excess, err := effects.DealDamageWithExcess(ctx, t.ID, 6)
 				if err != nil || excess <= 0 {
 					return err
 				}

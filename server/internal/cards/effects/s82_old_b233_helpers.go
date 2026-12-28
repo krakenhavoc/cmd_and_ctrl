@@ -48,23 +48,21 @@ func DragonAttackTrigger(label string, apply func(ctx *Context, defender uuid.UU
 	}
 }
 
-// S82OldB233ReturnWithHaste is "Return target creature card from your
-// graveyard to the battlefield. That creature gains haste." (Apprentice
-// Necromancer, Cauldron Dance). It reports the returned object (zero when it never arrived, CR 608.2b),
-// and gives it haste with no duration, as printed (Nahiri, the Harbinger).
-func S82OldB233ReturnWithHaste(ctx *Context, card uuid.UUID) (game.ObjectRef, bool, error) {
-	if err := (ReturnFromGraveyard{Target: card, Dest: game.ZoneBattlefield}).Apply(ctx); err != nil {
-		return game.ObjectRef{}, false, err
-	}
-	c, ok := BattlefieldCardForEffect(ctx.Game, card)
+// S82OldB233ReturnedGainsHaste is "That creature gains haste" of a creature
+// card returned to the battlefield (Apprentice Necromancer, Cauldron Dance),
+// for the return's ThenTail. It reports the returned object (zero when it
+// never arrived, CR 608.2b), and gives it haste with no duration, as printed
+// (Nahiri, the Harbinger).
+func S82OldB233ReturnedGainsHaste(ctx *Context, entered uuid.UUID) (game.ObjectRef, bool, error) {
+	c, ok := BattlefieldCardForEffect(ctx.Game, entered)
 	if !ok {
 		return game.ObjectRef{}, false, nil
 	}
 	err := (ScopedEffectFor{
-		Target:   card,
+		Target:   entered,
 		Mods:     []game.Mod{game.AddKeywordsMod("haste")},
 		Duration: game.IndefiniteDuration(),
 		Label:    "gains haste",
 	}).Apply(ctx)
-	return game.ObjectRef{ID: card, Epoch: c.ObjectEpoch}, true, err
+	return game.ObjectRef{ID: entered, Epoch: c.ObjectEpoch}, true, err
 }

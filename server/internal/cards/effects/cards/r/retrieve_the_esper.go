@@ -30,7 +30,7 @@ func init() {
 		AlternativeCosts: []game.AlternativeCost{effects.Flashback("{5}{U}")},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			spec := effects.Token(effects.TokenCard("3/3 blue Robot Warrior artifact"))
-			if from := item.CastFromZone; from != "" && from != game.ZoneHand {
+			if item.CastFromZone == game.ZoneGraveyard {
 				spec = spec.WithCounters(game.CounterPlusOne, 2)
 			}
 			return effects.CreateTokenAdvanced{Spec: spec, N: 1}.Apply(ctx)

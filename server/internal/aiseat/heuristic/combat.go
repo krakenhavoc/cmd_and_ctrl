@@ -390,7 +390,12 @@ func plainAttack(m legal.Move) bool {
 // decideAttack picks one attacker to declare, or reports that the bot
 // is done attacking this turn.
 func (p *Policy) decideAttack(st *state, moves []legal.Move) (aiseat.Decision, bool) {
-	d, ok := p.decideAttackAny(st, moves)
+	// #8697 (goad_buffer.go): no attack that finishes the goad's buffer.
+	safe, back := p.bufferSafeMoves(st, moves)
+	d, ok := p.decideAttackAny(st, safe)
+	if ok && back != nil {
+		d.Index = back[d.Index]
+	}
 	// #8521 (teams_play.go): a commander's attack stays on the opponent
 	// its commander damage is on.
 	if ok {
@@ -464,6 +469,12 @@ func (p *Policy) decideAttackAny(st *state, moves []legal.Move) (aiseat.Decision
 	// #3615: one kill at a time, and nothing more at a seat that is
 	// already dead (lethal_push.go).
 	secured := p.trimLethalPush(st, push)
+	// #8697: the seat that keeps a goaded army off the bot is no kill
+	// (goad_buffer.go).
+	for seat := range p.goadBuffers(st) {
+		delete(push, seat)
+		delete(secured, seat)
+	}
 	// #7450: a creature alone, with Squall's double strike or exalted,
 	// kills a seat no all-in swing does (lone_attack.go).
 	if len(push) == 0 && len(secured) == 0 {
@@ -595,6 +606,8 @@ func (p *Policy) decideAttackAny(st *state, moves []legal.Move) (aiseat.Decision
 	// #6795: the best attack at a seat that cannot block it
 	// (attack_open_free.go).
 	free, freeVal, freeReason := -1, 0.0, ""
+	// #8733: the creatures each pushed seat's kill doesn't need.
+	spares := map[string]map[string]bool{}
 	for i := range moves {
 		if !plainAttack(moves[i]) {
 			continue
@@ -633,7 +646,9 @@ func (p *Policy) decideAttackAny(st *state, moves []legal.Move) (aiseat.Decision
 			}
 			pressed = true
 		}
-		if keepHome > 0 && bodies <= keepHome && !hasKeyword(atk, "vigilance") && !push[ap.Target] {
+		// #8699: an attack trigger whose copy deals damage as it enters is
+		// priced against its keepValue instead (attack_copy_entry.go).
+		if keepHome > 0 && bodies <= keepHome && !hasKeyword(atk, "vigilance") && !push[ap.Target] && p.copyEntryValue(st, atk) <= 0 {
 			continue
 		}
 		declared, declaredPower := declaredAgainst(st, ap.Target, p.cfg.FocusNeedsValue)
@@ -671,6 +686,11 @@ func (p *Policy) decideAttackAny(st *state, moves []legal.Move) (aiseat.Decision
 			// #6726: priced by what it adds to the kill (push_value.go).
 			v = p.pushAttackValue(st, atk, ap.Target) - float64(attackTaxValue(moves[i]))*p.cfg.AttackTaxPenalty
 			reason = "all-in for the kill"
+			// #8733: one the kill doesn't need, less the bonus and with
+			// its home charges (push_spares.go).
+			if p.pushSpare(st, def, atk, spares) {
+				v, reason = p.pushSpareValue(st, home, atk, v)
+			}
 		} else if push[ap.Target] {
 			v += p.cfg.LethalBonus
 			reason = "all-in for the kill"

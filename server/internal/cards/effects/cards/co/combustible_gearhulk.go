@@ -94,12 +94,11 @@ func combustibleGearhulkDrawThree(ctx *effects.Context) error {
 //
 // Caller holds g.mu.
 func combustibleGearhulkMillThenBurn(ctx *effects.Context) error {
-	return ctx.Game.MillToZoneKeyedForEffect(ctx.Controller(), 3, game.ZoneGraveyard, game.MillUntil{}, ctx.ItemTail(combustibleGearhulkMilled))
+	return ctx.Game.MillToZoneKeyedMovedForEffect(ctx.Controller(), 3, game.ZoneGraveyard, ctx.ItemTail(combustibleGearhulkMilled))
 }
 
-// combustibleGearhulkBurn is the second half, run with the cards that
-// really reached the graveyard (CR 400.7): a commander whose owner took
-// the command zone was not milled and contributes nothing.
+// combustibleGearhulkBurn is the second half, run with the milled cards,
+// wherever each one went (CR 701.17c).
 //
 // Caller holds g.mu.
 func combustibleGearhulkBurn(ctx *effects.Context, milled []uuid.UUID) error {

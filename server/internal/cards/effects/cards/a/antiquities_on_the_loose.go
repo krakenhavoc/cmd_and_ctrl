@@ -41,8 +41,7 @@ func init() {
 // antiquitiesCounters is the "then if cast from anywhere other than your
 // hand" half.
 func antiquitiesCounters(ctx *effects.Context) error {
-	from := ctx.Item.CastFromZone
-	if from == "" || from == game.ZoneHand {
+	if ctx.Item.CastFromZone == "" || ctx.Game.SpellCastFromYourHandForEffect(ctx.Item) {
 		return nil
 	}
 	self, ok := ctx.Game.LookupCardForEffect(ctx.Source())

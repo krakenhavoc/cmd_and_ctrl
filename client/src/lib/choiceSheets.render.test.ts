@@ -1091,6 +1091,38 @@ describe("the order kinds are sheets", () => {
       });
     });
 
+    // #9103: a row says which doubler made its additional triggers.
+    it("names the doublers of a grouped row, and of a row of one", () => {
+      const doubled = batch.map((o) =>
+        o.id === "a2" || o.id === "z2"
+          ? { ...o, doubled_by: "p", doubled_by_name: "Teysa Karlov" }
+          : o.id === "a3"
+            ? { ...o, doubled_by: "d", doubled_by_name: "Drivnod" }
+            : o,
+      );
+      grouped({ trigger_options: doubled });
+      const chips = () => inSheet(".order-doubled").map((c) => c.textContent);
+      expect(chips()).toEqual([
+        "2 additional: Teysa Karlov; Drivnod",
+        "1 additional: Teysa Karlov",
+      ]);
+      expect(
+        button("deselect all 4 Blood Artist: Drain 1, 2 additional: Teysa Karlov; Drivnod"),
+      ).toBeTruthy();
+      cleanup();
+      mount(
+        snap(
+          { kind: "trigger_order", trigger_options: doubled.slice(0, 2) },
+          { battlefield: board },
+        ),
+      );
+      expect(chips()).toEqual(["additional (Teysa Karlov)"]);
+      expect(inSheet("button.prompt-opt").map(nameOf)).toEqual([
+        "select Drain 1",
+        "select Drain 1, additional (Teysa Karlov)",
+      ]);
+    });
+
     it("a short batch keeps one row per trigger", () => {
       mount(
         snap(

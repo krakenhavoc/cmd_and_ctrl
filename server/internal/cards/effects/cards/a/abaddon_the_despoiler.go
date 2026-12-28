@@ -26,7 +26,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.S82AfrB16GrantsCascadeWhen("Abaddon the Despoiler — cascade",
 				func(ev game.Event, source *game.Card, g *game.Game) bool {
-					if !effects.IsYourTurn(g, source.Controller) || ev.OldZone != game.ZoneHand {
+					if !effects.IsYourTurn(g, source.Controller) || !g.PlayedFromOwnHandForEffect(ev) {
 						return false
 					}
 					spell, ok := g.LookupCardForEffect(ev.CardID)

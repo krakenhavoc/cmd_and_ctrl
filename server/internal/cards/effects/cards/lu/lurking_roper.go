@@ -23,7 +23,7 @@ func init() {
 		Completeness:          effects.CompletenessFull,
 		UntapStepRestrictions: []game.UntapStepRestriction{effects.DoesntUntapDuringYourUntapStep()},
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverYouGainLife("Lurking Roper — untap it", effects.B31UntapSelf),
+			effects.WheneverYouGainLife("Lurking Roper — untap it", effects.Do(effects.UntapThis{})),
 		},
 	})
 }

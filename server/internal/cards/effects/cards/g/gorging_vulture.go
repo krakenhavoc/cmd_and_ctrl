@@ -13,9 +13,8 @@ import (
 //	 When this creature enters, mill four cards. You gain 1 life for each
 //	 creature card milled this way."
 //
-// Dawnhand Eulogist's mill with a continuation: the tail is told the
-// cards that actually reached the graveyard (CR 400.7), so a replacement
-// that sent one elsewhere is not counted.
+// Dawnhand Eulogist's mill with a continuation: the tail is told the milled
+// cards, one a replacement exiled instead included (CR 701.17c).
 //
 // No simplification.
 func init() {

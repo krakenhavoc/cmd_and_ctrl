@@ -9,9 +9,8 @@ import (
 // gapB89YouCastNotFromHand is "whenever you cast a spell from anywhere
 // other than your hand": a cast event by the source's controller whose
 // origin zone is known and is not the hand (Osgood's Paradox).
-func GapB89YouCastNotFromHand(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-	return ev.Kind == game.EventCast && ev.Actor == source.Controller &&
-		ev.OldZone != "" && ev.OldZone != game.ZoneHand
+func GapB89YouCastNotFromHand(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+	return B25CastFromNotHand(ev, source.Controller, g)
 }
 
 // gapB89FirstCastNotFromHandThisTurn is the same cast, and the first such

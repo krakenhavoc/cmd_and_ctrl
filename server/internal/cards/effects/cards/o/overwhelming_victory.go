@@ -16,7 +16,7 @@ import (
 // The excess is CR 120.4a's: the damage that landed beyond what the
 // creature still needed to die, damage already marked included, and with
 // a deathtouch source only the first point is needed
-// (socB20DealDamageWithExcess). A prevented blow leaves less excess. The
+// (DealDamageWithExcess). A prevented blow leaves less excess. The
 // creatures you control are read once after the damage (CR 611.2c); they
 // gain trample even when there is no excess.
 //
@@ -33,7 +33,7 @@ func init() {
 			if !ok {
 				return nil
 			}
-			excess, err := effects.SocB20DealDamageWithExcess(ctx, id, 5)
+			excess, err := effects.DealDamageWithExcess(ctx, id, 5)
 			if err != nil {
 				return err
 			}

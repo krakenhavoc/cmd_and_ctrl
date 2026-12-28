@@ -95,7 +95,7 @@ func hasCastASpellThisTurn(g *game.Game, controller, _ uuid.UUID) bool {
 // CR 601.2 makes it part of the announcement — so this is a read
 // rather than provenance the permanent has to remember.
 func CastFromOutsideYourHand() CostPredicate {
-	return func(q game.CostQuery) bool { return q.FromZone != game.ZoneHand }
+	return func(q game.CostQuery) bool { return !q.FromOwnHand() }
 }
 
 // gatedCostModifier stamps a designation gate onto a modifier built

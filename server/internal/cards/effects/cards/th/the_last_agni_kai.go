@@ -13,8 +13,7 @@ import (
 //	 Until end of turn, you don't lose unspent red mana as steps and
 //	 phases end."
 //
-// Excess is CR 120.4a's: what landed, less the damage the creature still
-// needed to die, read after the fight. The last line is a granted
+// Excess is the engine's (CR 120.10), read after the fight. The last line is a granted
 // player-level statement with an until-end-of-turn duration
 // (game.GrantKeepManaForEffect, #2166), so it covers red mana from any
 // source for the rest of the turn, not only the mana this spell adds.
@@ -39,16 +38,11 @@ func init() {
 			if !ok || theirs.Kind != game.TargetCard {
 				return nil
 			}
-			victim, ok := ctx.Game.LookupCardForEffect(theirs.ID)
-			if !ok {
-				return nil
-			}
-			lethal := max(victim.CurrentToughness()-victim.DamageMarked, 0)
 			cursor := effects.B25LastEventSeq(ctx.Game)
 			if err := effects.B10Fight(ctx, mine.ID, theirs.ID); err != nil {
 				return err
 			}
-			excess := effects.B27DamageDealtToAfter(ctx.Game, mine.ID, theirs.ID, cursor) - lethal
+			excess := effects.ExcessDamageDealtToAfter(ctx.Game, mine.ID, theirs.ID, cursor)
 			if excess <= 0 {
 				return nil
 			}

@@ -37,7 +37,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{WinsGame: &game.WinCondition{Kind: game.WinSecondCast}},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
-			if item.CastFromZone == game.ZoneHand &&
+			if ctx.Game.SpellCastFromYourHandForEffect(item) &&
 				approachCastsThisGame(ctx.Game, ctx.Controller(), ctx.Source()) >= 1 {
 				return effects.WinTheGame{}.Apply(ctx)
 			}

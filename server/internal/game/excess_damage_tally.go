@@ -106,6 +106,32 @@ func (g *Game) recordExcessDamageLocked(c *Card, amount int, deathtouch bool) in
 	return max(creatureExcess, walkerExcess)
 }
 
+// ExcessOfDamageForEffect is how much of `amount` damage from `source`
+// would be excess for the permanent `target` as it stands (CR 120.4a):
+// what an effect that says "excess damage is dealt to that creature's
+// controller instead" sends on before any damage is dealt. The damage
+// already marked counts, any damage past the first is excess from a
+// source with deathtouch (read as the damage itself reads it, from last
+// known information or off the stack too), and the greatest amount wins
+// for a permanent of several types. Caller must hold g.mu (write).
+func (g *Game) ExcessOfDamageForEffect(source, target uuid.UUID, amount int) int {
+	c, ok := g.LookupCardForEffect(target)
+	if !ok || amount <= 0 {
+		return 0
+	}
+	excess := 0
+	if c.IsCreature() {
+		excess = creatureExcessDamage(&c, amount, g.effectDamageTailLocked(damageTailManualMark, source, nil).deathtouch)
+	}
+	if c.IsPlaneswalker() {
+		excess = max(excess, planeswalkerExcessDamage(&c, amount))
+	}
+	if c.IsBattle() {
+		excess = max(excess, amount-max(c.Counters[CounterDefense], 0))
+	}
+	return excess
+}
+
 // OpponentPermanentDealtExcessDamageThisTurn reports whether a creature
 // or planeswalker that an opponent of `you` controlled was dealt excess
 // damage this turn, one who has since left the game included. Caller must hold g.mu.

@@ -18,8 +18,8 @@ import (
 //
 // The first ability is one trigger over three events: a sacrifice by you
 // (the card is already in the graveyard as the trigger resolves), a discard
-// from your hand and a mill from your library (each path into a graveyard
-// emits exactly one of them). The card is named as the trigger resolves
+// from your hand, and a mill or any other move from your library, such as
+// a surveil (each path into a graveyard emits exactly one of them). The card is named as the trigger resolves
 // and a delayed trigger returns it at the beginning of YOUR next end step
 // if it is still in that graveyard (CR 603.7c); a token Desert is not a
 // card and is not returned. The second is checked as combat begins and
@@ -33,7 +33,7 @@ func init() {
 		Name:         "Desert Warfare",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.OnAny([]game.EventKind{game.EventSacrifice, game.EventDiscardCard, game.EventMill},
+			effects.OnAny([]game.EventKind{game.EventSacrifice, game.EventDiscardCard, game.EventMill, game.EventZoneMove},
 				desertWarfareWhen,
 				"Desert Warfare — put that card onto the battlefield at the beginning of your next end step",
 				desertWarfareSchedule),
@@ -57,8 +57,8 @@ func desertWarfareWhen(ev game.Event, source *game.Card, _ game.Characteristic, 
 	switch ev.Kind {
 	case game.EventSacrifice:
 		return ev.Actor == source.Controller
-	case game.EventDiscardCard, game.EventMill:
-		return ev.NewZone == game.ZoneGraveyard && ev.OldZone != game.ZoneBattlefield && c.Owner == source.Controller
+	case game.EventDiscardCard, game.EventMill, game.EventZoneMove:
+		return ev.NewZone == game.ZoneGraveyard && (ev.OldZone == game.ZoneHand || ev.OldZone == game.ZoneLibrary) && c.Owner == source.Controller
 	}
 	return false
 }

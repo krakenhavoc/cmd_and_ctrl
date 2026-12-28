@@ -5,8 +5,10 @@ import {
   entrySeats,
   filterBySeat,
   groupLog,
+  logCountText,
   logIcon,
   logTone,
+  PUBLIC_LOG_MAX,
   seatName,
 } from "./gameLog";
 import { ICONS } from "./icons";
@@ -176,5 +178,27 @@ describe("seatName", () => {
     expect(seatName(view, -1)).toBeNull();
     expect(seatName(view, 9)).toBeNull();
     expect(seatName(null, 0)).toBeNull();
+  });
+});
+
+describe("logCountText", () => {
+  const step = entry("step", "Turn 1");
+  const mine = entry("cast", "Aang cast Opt");
+  const theirs = entry("cast", "Katara cast Opt", { seat: 1 });
+
+  it("counts the lines, not the turn headers", () => {
+    expect(logCountText([], null)).toBe("0 entries");
+    expect(logCountText([step, mine], null)).toBe("1 entry");
+    expect(logCountText([step, mine, theirs], null)).toBe("2 entries");
+  });
+
+  it("says how many of them the filter shows", () => {
+    expect(logCountText([step, mine, theirs, theirs], 0)).toBe("1 of 3");
+  });
+
+  it("says when older ones have gone", () => {
+    const full = [step, mine, ...Array.from({ length: PUBLIC_LOG_MAX - 2 }, () => theirs)];
+    expect(logCountText(full, null)).toBe("last 200");
+    expect(logCountText(full, 0)).toBe("1 of last 200");
   });
 });
