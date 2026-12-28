@@ -61,12 +61,14 @@ func gapB45DemonstrateSpell(g *game.Game, item *game.StackItem, spell uuid.UUID)
 }
 
 // GapB45ExcessDealtTo is the total excess damage (CR 120.10) dealt to the
-// permanent `id` so far this turn, summed over the turn's damage events.
+// permanent the damage event `hit` names so far this turn, summed over the
+// turn's damage events. An earlier or later object of the same card has its own
+// (CR 400.7).
 // Caller holds the game lock (a trigger's condition or effect).
-func GapB45ExcessDealtTo(g *game.Game, id uuid.UUID) int {
+func GapB45ExcessDealtTo(g *game.Game, hit game.Event) int {
 	total := 0
-	for _, ev := range g.EventsThisTurn() {
-		if ev.Kind == game.EventDealDamage && ev.Target == id {
+	for _, ev := range EventsOfPermanentAt(g, hit.Target, hit) {
+		if ev.Kind == game.EventDealDamage && ev.Target == hit.Target {
 			total += ev.ExcessDamage
 		}
 	}

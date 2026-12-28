@@ -47,15 +47,5 @@ func init() {
 // minasTirithAttackedWithTwo is Minas Tirith's condition: at least two
 // distinct creatures `controller` declared as attackers this turn.
 func MinasTirithAttackedWithTwo(g *game.Game, controller, _ uuid.UUID) bool {
-	seen := map[uuid.UUID]bool{}
-	for _, ev := range g.EventsThisTurn() {
-		if !AttackDeclaredByYou(ev, controller) || ev.CardID == uuid.Nil {
-			continue
-		}
-		seen[ev.CardID] = true
-		if len(seen) >= 2 {
-			return true
-		}
-	}
-	return false
+	return CreaturesAttackedWithThisTurn(g, controller) >= 2
 }

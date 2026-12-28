@@ -5,6 +5,7 @@ import (
 
 	"github.com/google/uuid"
 
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects/effectstest"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -646,4 +647,118 @@ func TestDunbarrowRevivalistBoonSkipsACreatureThatReturned(t *testing.T) {
 			t.Error("the Role was attached to a creature that is not one of those that entered")
 		}
 	}
+}
+
+// --- counting the objects of one card -----------------------------------------
+
+// A creature that attacks, returns as a new object and attacks again in an
+// additional combat is two creatures that attacked (CR 400.7). One that stays
+// and attacks in both combats is one.
+func TestACreatureThatReturnedAndAttackedAgainCountsAsAnother(t *testing.T) {
+	for _, returned := range []bool{true, false} {
+		g, me, opp := tlTable(t)
+		g.WithWriteLock(func() {
+			g.AddPhasesForEffect(uuid.Nil, game.PhaseAnchor{Kind: game.AnchorThisMainPhase}, game.PhaseKindCombat)
+		})
+		bear := effectstest.PushVanillaCreature(g, me.ID, "Bear", 2, 2)
+		effectstest.DeclareAttack(t, g, opp.ID, bear)
+		effectstest.AdvanceTo(t, g, game.StepEndCombat)
+		if returned {
+			tlBounceAndReturn(t, g, bear)
+			// Haste, so that it may attack.
+			g.WithWriteLock(func() {
+				ctx := effects.NewContext(g, &game.StackItem{ID: uuid.New(), Controller: me.ID, SourceCardID: uuid.New()})
+				if err := (effects.GrantKeywordUntilEOT{Target: bear, Keywords: []string{"haste"}, Label: "haste"}).Apply(ctx); err != nil {
+					t.Fatal(err)
+				}
+			})
+		} else {
+			effectstest.UntapForTest(g, bear)
+		}
+		effectstest.AdvanceTo(t, g, game.StepDeclareAttackers)
+		effectstest.DeclareAttack(t, g, opp.ID, bear)
+		effectstest.AdvanceTo(t, g, game.StepEndCombat)
+		if got := effects.MinasTirithAttackedWithTwo(g, me.ID, uuid.Nil); got != returned {
+			t.Errorf("returned %v: attacked with two = %v (Minas Tirith)", returned, got)
+		}
+		if got := effects.AttackedWithAtLeastThisTurn(2)(g, me.ID); got != returned {
+			t.Errorf("returned %v: attacked with two = %v (Windbrisk Heights)", returned, got)
+		}
+		want := 1
+		if returned {
+			want = 2
+		}
+		if got := effects.SncCreaturesYouControlledThatDealtCombatDamageToAPlayer(g, me.ID); got != want {
+			t.Errorf("returned %v: %d creatures dealt combat damage, want %d (Excess)", returned, got, want)
+		}
+	}
+}
+
+// A Chicken that left and came back while its ability waited is not "this
+// creature": the roll neither pumps nor sacrifices it (CR 400.7).
+func TestFreeRangeChickenThatReturnedIsNotTheOneThatRolled(t *testing.T) {
+	for i := 0; i < 60; i++ { // a double comes up about ten times
+		g, me, _ := tlTable(t)
+		chicken := effectstest.B12Push(g, me.ID, "Free-Range Chicken", "Creature — Bird", tlChicken, 3, 3)
+		if err := g.ActivateCatalogAbility(me.ID, chicken, 0, game.ActivateAbilityParams{}); err != nil {
+			t.Fatal(err)
+		}
+		tlBounceAndReturn(t, g, chicken)
+		effectstest.PassPriorityAroundTable(t, g)
+		c := effectstest.B12Card(t, g, chicken)
+		if p := c.CurrentPower(); p != 3 {
+			t.Fatalf("roll %d: the new Chicken has power %d, want 3", i+1, p)
+		}
+	}
+}
+
+// "If that creature was dealt excess damage this turn" is about the creature
+// the Electromancer damaged, not an earlier object of the same card
+// (CR 400.7), and still about it when it has died and come back.
+func TestOverclockedElectromancerReadsTheExcessOfTheCreatureItDamaged(t *testing.T) {
+	setup := func(t *testing.T, toughness int) (g *game.Game, me *game.Player, wall uuid.UUID, fight func()) {
+		g, me, opp := tlTable(t)
+		mancer := effectstest.M3cb1Push(g, me.ID, game.Card{Name: "Overclocked Electromancer", TypeLine: "Creature — Lizard Wizard",
+			OracleID: gapB45Electromancer, ManaCost: "{2}{R}", Power: 2, Toughness: 2})
+		wall = effectstest.M3cb1Push(g, opp.ID, game.Card{Name: "Wall", TypeLine: "Creature — Wall", Power: 0, Toughness: toughness})
+		return g, me, wall, func() {
+			gapB45AdvanceToAttackers(t, g, me, false)
+			effectstest.DeclareAttack(t, g, opp.ID, mancer)
+			effectstest.PassPriorityAroundTable(t, g)
+			effectstest.AdvanceTo(t, g, game.StepDeclareBlockers)
+			if err := g.DeclareBlocker(wall, mancer); err != nil {
+				t.Fatalf("DeclareBlocker: %v", err)
+			}
+			effectstest.LockInBlocks(t, g)
+			effectstest.PassPriorityAroundTable(t, g)
+			effectstest.AdvanceTo(t, g, game.StepCombatDamage)
+		}
+	}
+	t.Run("the earlier object's excess does not count", func(t *testing.T) {
+		g, me, wall, fight := setup(t, 6)
+		g.WithWriteLock(func() {
+			ctx := effects.NewContext(g, &game.StackItem{ID: uuid.New(), Controller: me.ID, SourceCardID: uuid.New()})
+			if err := (effects.DealDamage{Source: uuid.New(), Target: wall, Amount: 9}).Apply(ctx); err != nil {
+				t.Fatal(err)
+			}
+		})
+		tlBounceAndReturn(t, g, wall)
+		fight() // 4 damage to an undamaged 0/6
+		effectstest.PassPriorityAroundTable(t, g)
+		if got := me.Counters["energy"]; got != 0 {
+			t.Errorf("energy %d, want 0: the new object was dealt no excess damage", got)
+		}
+	})
+	t.Run("the damaged creature comes back while the trigger waits", func(t *testing.T) {
+		g, me, wall, fight := setup(t, 1)
+		fight()
+		if err := g.MoveCardByID(game.ZoneRef{Kind: game.ZoneGraveyard, Owner: effectstest.B12Card(t, g, wall).Owner},
+			game.ZoneRef{Kind: game.ZoneBattlefield}, wall); err != nil {
+			t.Fatal(err)
+		}
+		effectstest.PassPriorityAroundTable(t, g)
+		if got := me.Counters["energy"]; got != 3 {
+			t.Errorf("energy %d, want 3 for the excess dealt to the creature that died", got)
+		}
+	})
 }

@@ -119,17 +119,7 @@ func CreaturesYouControlTotalPowerAtLeast(n int) func(*game.Game, uuid.UUID) boo
 // Tirith's reading of the same words.
 func AttackedWithAtLeastThisTurn(n int) func(*game.Game, uuid.UUID) bool {
 	return func(g *game.Game, controller uuid.UUID) bool {
-		seen := map[uuid.UUID]bool{}
-		for _, ev := range g.EventsThisTurn() {
-			if !AttackDeclaredByYou(ev, controller) || ev.CardID == uuid.Nil {
-				continue
-			}
-			seen[ev.CardID] = true
-			if len(seen) >= n {
-				return true
-			}
-		}
-		return false
+		return CreaturesAttackedWithThisTurn(g, controller) >= n
 	}
 }
 
