@@ -1,6 +1,8 @@
 package cardskr
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -17,6 +19,7 @@ func init() {
 		OracleID:     "360039a5-1cbd-4ee3-8f94-21b5348e106a",
 		Name:         "Last Chance",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{LosesAtExtraTurnEnd: true},
 		OnResolve:    effects.ExtraTurnThenLoseAtItsEndStep("Last Chance — you lose the game"),
 	})
 }

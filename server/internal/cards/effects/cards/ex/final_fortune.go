@@ -33,7 +33,7 @@ func init() {
 		OracleID:     "8d0adc5c-3fdd-4e22-b783-5651f8e57b65",
 		Name:         "Final Fortune",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerValue},
+		Purpose:      game.Purpose{Answers: game.AnswerValue, LosesAtExtraTurnEnd: true},
 		OnResolve:    effects.ExtraTurnThenLoseAtItsEndStep("Final Fortune — you lose the game"),
 	})
 }

@@ -1336,6 +1336,13 @@ type Purpose struct {
 	// any-player activated row, where the activator is not the
 	// controller. ADR 0188 Decision 10, #3566.
 	ExtraTurns int
+	// LosesAtExtraTurnEnd is set on a card that gives its controller an
+	// extra turn and makes it lose the game at the beginning of that
+	// turn's end step (Final Fortune, Last Chance, Warrior's Oath, Chance
+	// for Glory). ExtraTurns stays off those cards;
+	// this declares their price, so a bot declines the cast unless the
+	// extra turn can win it the game (#9676).
+	LosesAtExtraTurnEnd bool
 	// SkipsTurns is the next turns its controller skips (CR 614.10):
 	// Magosi's third ability 1, Eater of Days 2. The caster's own turns,
 	// like ExtraTurns. Priced negatively (Weights.Turn). Refused on an
@@ -4235,6 +4242,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		ExtraCombatAttackers:        cmp.Or(p.ExtraCombatAttackers, o.ExtraCombatAttackers),
 		ExtraTurns:                  p.ExtraTurns + o.ExtraTurns,
 		SkipsTurns:                  p.SkipsTurns + o.SkipsTurns,
+		LosesAtExtraTurnEnd:         p.LosesAtExtraTurnEnd || o.LosesAtExtraTurnEnd,
 		PreventCombatDamageToSelf:   p.PreventCombatDamageToSelf || o.PreventCombatDamageToSelf,
 		ShieldsAttacker:             p.ShieldsAttacker || o.ShieldsAttacker,
 		DamageToCreature:            p.DamageToCreature + o.DamageToCreature,
