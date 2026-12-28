@@ -479,6 +479,14 @@ type CardFlowConfig struct {
 	// before its main phase against the casts the mana makes, the commander
 	// included (may_pay_draw.go, #7617). Off, it is read as an upkeep cost.
 	PriceUpkeepDraws bool
+	// OwnDrawKeepsMana declines the bot's own "pay {1} to draw a card?"
+	// (Mentor of the Meek, Mind's Eye) when paying would leave the turn
+	// plan's next member unpayable (needs PlanWeighTaxes, which remembers
+	// the plan), or on an opponent's turn a held card uncastable (needs
+	// InstantKeepsHeldMana), and that card is worth more than the draw
+	// (may_pay_draw.go, #9579). On in DefaultConfig; off in BaselineConfig
+	// and the arena's `heuristic-without:OwnDrawKeepsMana`.
+	OwnDrawKeepsMana bool
 	// GiftDrawPayoffs charges a card given to an opponent what that
 	// opponent's own draw triggers and hand-sized creatures make of it
 	// (gift_draw_payoffs.go, #7617).
@@ -718,6 +726,7 @@ func cardFlowDefaults(c *CardFlowConfig) {
 	// #7124: a draw past the hand under the library horizon.
 	c.DrawsKeepHorizon = true
 	c.PriceUpkeepDraws = true
+	c.OwnDrawKeepsMana = true
 	c.GiftDrawPayoffs = true
 	c.PriceExileTokenCounter = true
 	// #7588: what an exiled card lends the bot's permanents.
@@ -856,6 +865,7 @@ func cardFlowBaseline(c *CardFlowConfig) {
 	c.PriceDrawRoom = false
 	c.DrawsKeepHorizon = false
 	c.PriceUpkeepDraws = false
+	c.OwnDrawKeepsMana = false
 	c.GiftDrawPayoffs = false
 	c.PriceExileTokenCounter = false
 	c.PriceExileLends = false
