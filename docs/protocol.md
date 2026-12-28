@@ -2959,7 +2959,12 @@ bump unless they turn out to be wire-breaking:
 `GET /games/{id}/auto-tap-preview?card=<uuid>&from_zone=<zone>&alternative_cost=<key>&optional_costs=<i>,<i>&modes=<i>,<i>&tap_ids=<uuid>,<uuid>&face=<int>&fuse=1&x=<int>&phyrexian=<int>&ability=<int>&targets=<kind>:<uuid>,...&exile_ids=<uuid>,...&waterbend_ids=<uuid>,...&exclude=<uuid>,<uuid>...`
 returns a read-only projection of what the auto-tapper would do for
 a given cast — the client uses it to render the `AutoTapPreviewModal`
-before committing a `cast_spell` with `auto_tap: true`. No game state
+before committing a `cast_spell` with `auto_tap: true`, and to ring the
+planned sources on the board while a castable card is dragged (#1508)
+or hovered or focused in the hand or the command and exile strip
+(#9765, `client/src/lib/hoverTapPreview.ts`), since a click casts with
+`auto_tap` at once. The plan names exactly what the auto-tapped cast
+spends (`auto_tap_preview_matches_cast_test.go`). No game state
 mutates. Authorization: any seated player at the named game; spectators
 and non-seated callers receive 403.
 

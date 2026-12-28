@@ -73,6 +73,9 @@
     type DragOutcome,
     type DragState,
   } from "../../dragCast";
+  import { createHoverTapController, hoverTapWanted } from "../../hoverTapPreview";
+  import { isLand } from "../../cardTypes";
+  import { untrack } from "svelte";
   import {
     castStripBadge,
     castStripCastAnywayBlocked,
@@ -393,7 +396,52 @@
     onWindowCancel();
   }
 
+  // #9765: hovering or focusing a castable entry rings the sources a
+  // click would auto-tap, priced for the zone it is cast from (a
+  // commander's tax), as the drag's preview is. hoverTapPreview.ts owns
+  // the debounce, the stale answers and whose ring is on the board.
+  const hoverTap = createHoverTapController({
+    fetchPreview: (cardID) => {
+      const e = entries.find((x) => x.card.instance_id === cardID);
+      return fetchAutoTapPreview(view.id, cardID, {
+        cast: { fromZone: e?.zone, face: e?.face },
+      });
+    },
+    setHighlight: (ids) => autoTapHighlight.set(ids),
+    clearHighlight: clearAutoTapHighlight,
+  });
+
+  function hoverTapOn(e: CastStripEntry): void {
+    if (!view.id || !onCastCard) return;
+    const wanted = hoverTapWanted({
+      isSelf: true,
+      strictMana: $settings.gameplay.strictMana,
+      playsHeld: $playsHeld,
+      legal: legalityFor(e).legal,
+      isLand: isLand(e.card),
+      dragging: drag.phase !== "idle",
+    });
+    if (!wanted) {
+      hoverTap.cancel();
+      return;
+    }
+    hoverTap.enter(e.card.instance_id, view);
+  }
+
+  // A new board: a ring drawn for the old one may be wrong now. Ask
+  // again for an entry still under the pointer and still on the strip.
+  $effect(() => {
+    const v = view;
+    untrack(() => {
+      const was = hoverTap.snapshot(v);
+      if (was === null) return;
+      const e = entries.find((x) => x.card.instance_id === was);
+      if (e) hoverTapOn(e);
+    });
+  });
+
   function startDrag(): void {
+    hoverTap.cancel();
     if (dragSlot && dragPointerID !== null) {
       try {
         dragSlot.setPointerCapture?.(dragPointerID);
@@ -505,6 +553,7 @@
   $effect(() => {
     return () => {
       unlisten();
+      hoverTap.cancel();
       clearAutoTapHighlight();
       if (snapTimer !== null) clearTimeout(snapTimer);
       if (snapReasonTimer !== null) clearTimeout(snapReasonTimer);
@@ -573,6 +622,10 @@
     class:drag-source={dragging && dragCardID === e.card.instance_id}
     onpointerdown={dragEnabled ? (ev) => onSlotPointerDown(ev, e) : undefined}
     onclickcapture={dragEnabled ? onSlotClickCapture : undefined}
+    onpointerenter={() => hoverTapOn(e)}
+    onpointerleave={() => hoverTap.leave(e.card.instance_id)}
+    onfocusin={() => hoverTapOn(e)}
+    onfocusout={() => hoverTap.leave(e.card.instance_id)}
     class:blocked={!leg.legal && !acts}
     class:later={e.state === "later"}
     class:castable={leg.legal}

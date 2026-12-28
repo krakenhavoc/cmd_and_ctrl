@@ -74,6 +74,8 @@
     type DragOutcome,
     type DragState,
   } from "../../dragCast";
+  import { createHoverTapController, hoverTapWanted } from "../../hoverTapPreview";
+  import { isLand } from "../../cardTypes";
 
   interface Props {
     hand: ZoneView;
@@ -612,9 +614,50 @@
     return res.outcome;
   }
 
+  // #9765: hovering or focusing a castable card rings the sources a
+  // click would auto-tap, as a drag does. hoverTapPreview.ts owns the
+  // debounce, the stale answers and whose ring is on the board; this
+  // block only reports the pointer and the focus.
+  const hoverTap = createHoverTapController({
+    fetchPreview: (cardID) => fetchAutoTapPreview(snap?.id ?? "", cardID),
+    setHighlight: (ids) => autoTapHighlight.set(ids),
+    clearHighlight: clearAutoTapHighlight,
+  });
+
+  function hoverTapOn(c: CardView): void {
+    if (!snap?.id) return;
+    const wanted = hoverTapWanted({
+      isSelf,
+      strictMana: $settings.gameplay.strictMana,
+      playsHeld: $playsHeld,
+      legal: legalityFor(c).legal,
+      isLand: isLand(c),
+      dragging: drag.phase !== "idle",
+    });
+    if (!wanted) {
+      hoverTap.cancel();
+      return;
+    }
+    hoverTap.enter(c.instance_id, snap);
+  }
+
+  // A new board: a ring drawn for the old one may be wrong now.
+  // Still under the pointer and still in the hand: ask again about the
+  // new board. A card the click just cast has left the hand.
+  $effect(() => {
+    const s = snap;
+    untrack(() => {
+      const was = hoverTap.snapshot(s);
+      if (was === null) return;
+      const c = cards.find((x) => x.instance_id === was);
+      if (c) hoverTapOn(c);
+    });
+  });
+
   // startDrag runs once, as a press becomes a drag: capture the pointer
   // so the gesture keeps its events wherever it goes.
   function startDrag(): void {
+    hoverTap.cancel();
     if (dragSlot && dragPointerID !== null) {
       try {
         dragSlot.setPointerCapture?.(dragPointerID);
@@ -733,6 +776,7 @@
   $effect(() => {
     return () => {
       unlisten();
+      hoverTap.cancel();
       clearAutoTapHighlight();
       if (snapTimer !== null) clearTimeout(snapTimer);
       if (snapReasonTimer !== null) clearTimeout(snapReasonTimer);
@@ -783,6 +827,10 @@
       title={isSelf && !leg.legal ? slotTitle(c, leg.reason ?? "") : undefined}
       onpointerdown={dragEnabled ? (ev) => onSlotPointerDown(ev, c, i) : undefined}
       onclickcapture={dragEnabled ? onSlotClickCapture : undefined}
+      onpointerenter={isSelf ? () => hoverTapOn(c) : undefined}
+      onpointerleave={isSelf ? () => hoverTap.leave(c.instance_id) : undefined}
+      onfocusin={isSelf ? () => hoverTapOn(c) : undefined}
+      onfocusout={isSelf ? () => hoverTap.leave(c.instance_id) : undefined}
       style:--dip={dips[i] ? `${dips[i]}px` : undefined}
       style:transform={layout === "stacked"
         ? dips[i] || gapX
