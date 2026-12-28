@@ -150,6 +150,47 @@ func (g *Game) AbilitySourceIsNewObjectForEffect(item *StackItem) bool {
 	return true
 }
 
+// TriggerSubjectIsNewObjectForEffect is AbilitySourceIsNewObjectForEffect
+// for the object `item`'s triggering event was about: "it" in "whenever a
+// creature you control attacks, it gets +1/+1". True when `cardID` is that
+// object's card, the card is on the battlefield as a different object
+// (CR 400.7), and this resolution did not put it there.
+//
+// The exceptions are the source's: a card in any other zone reads false, so
+// "return it" and "exile it from the graveyard" follow the card (CR 400.7e,
+// 603.6), and a move this resolution made is followed (CR 400.7j), so "return
+// it to the battlefield. It gains haste" finds what it returned. A permanent
+// the item TARGETS reads false too: a target that left and came back is
+// already illegal (CR 608.2b), so a legal one is meant as it is now.
+//
+// False for an item with no snapshot of the object, and for a resolution
+// that a restore point brought back half done, which has no record of where
+// the card was when it began.
+//
+// Caller must hold g.mu (read or write).
+func (g *Game) TriggerSubjectIsNewObjectForEffect(item *StackItem, cardID uuid.UUID) bool {
+	if item == nil || item.Trigger == nil || item.Trigger.Object == nil || cardID == uuid.Nil {
+		return false
+	}
+	ref := item.Trigger.Object.Ref()
+	if ref.ID != cardID {
+		return false
+	}
+	c := findBattlefieldCard(g, cardID)
+	if c == nil || c.ObjectEpoch == ref.Epoch {
+		return false
+	}
+	for _, t := range item.Targets {
+		if t.Kind == TargetCard && t.ID == cardID {
+			return false
+		}
+	}
+	if r := g.resolving; r != nil && r.item != nil && (r.item == item || r.item.ID == item.ID) {
+		return r.subjectKnown && r.subjectEpoch == c.ObjectEpoch
+	}
+	return true
+}
+
 // AbilitySourceLeftBattlefieldForEffect reports whether the card `item`'s
 // ability came from has left the battlefield while the ability waited
 // (#3667, CR 400.7): it was sacrificed or killed in response and is now
