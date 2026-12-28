@@ -3268,8 +3268,13 @@ func (g *Game) activateCatalogAbilityLocked(playerID, cardID uuid.UUID, index in
 			return err
 		}
 		exiles = nil
-	} else if err := g.payExileCardsCostLinkedLocked(playerID, cardID, exiles, params.commanderAnswers, ab.Cost.ExileCards != nil && ab.Cost.ExileCards.LinkToSource); err != nil {
-		return err
+	} else {
+		// #9535: "the exiled card's power" is its power in the graveyard,
+		// read before the payment moves it.
+		paid.ExiledPowers = g.graveyardPowersLocked(exiles)
+		if err := g.payExileCardsCostLinkedLocked(playerID, cardID, exiles, params.commanderAnswers, ab.Cost.ExileCards != nil && ab.Cost.ExileCards.LinkToSource); err != nil {
+			return err
+		}
 	}
 	paid.Exiled = exiles
 	// #1600: and the permanents the exile-a-permanent component exiled,
@@ -3288,6 +3293,11 @@ func (g *Game) activateCatalogAbilityLocked(playerID, cardID uuid.UUID, index in
 	// dies — and it lands before the stack item is built, so the
 	// leaves-triggers it queues sit ABOVE the ability (CR 603.3b),
 	// the sacrifice cost's order. See exile_cost.go.
+	// #9535: and "this card's power" (scavenge) is its power in the
+	// graveyard, read before the payment moves it.
+	if ab.Cost.ExileSelf {
+		paid.ExiledPowers = append(paid.ExiledPowers, g.graveyardPowersLocked([]uuid.UUID{cardID})...)
+	}
 	if err := g.payAbilityExileSelfLocked(playerID, cardID, ab, params.commanderAnswers); err != nil {
 		return err
 	}

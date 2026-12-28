@@ -2651,6 +2651,10 @@ X separately:
 The flashback forms need `XMatters: true` and `CastableZones:
 []game.ZoneKind{game.ZoneGraveyard}`, and the spell reads `ctx.X()`. The
 exile form's effect reads the card with `ctx.Exiled()`.
+"The exiled card's power" is `ctx.ExiledCardPower()`, the power it last had in
+the graveyard, recorded as the cost was paid (Corpse Explosion, #9535); "this
+card's power" on a cost that exiles the card itself is `ctx.ExiledSourcePower()`
+(scavenge). Don't read it off the card in exile.
 
 ### A static whose effect outlives its source, and one set across layers (ADR 0067 amendment 2026-12-01, #5640)
 
