@@ -43,7 +43,7 @@ func init() {
 			},
 			{
 				Label:   "{U/R}{U/R}, {Q}, Untap two tapped blue creatures you control: Return target creature to its owner's hand.",
-				Purpose: game.Purpose{Answers: game.AnswerRemove},
+				Purpose: game.Purpose{Answers: game.AnswerRemove, RemovesByBounce: true},
 				Cost: game.AbilityCost{UntapSelf: true, Mana: "{U/R}{U/R}",
 					TapOthers: effects.UntapTapped(2, "two tapped blue creatures you control", effects.Creature(), effects.OfColor("U"))},
 				Targets: effects.TargetCreature("target creature"),

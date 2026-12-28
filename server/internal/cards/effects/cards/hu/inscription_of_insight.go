@@ -30,7 +30,7 @@ func init() {
 		Completeness:  effects.CompletenessFull,
 		OptionalCosts: []game.AdditionalCost{effects.Kicker("{2}{U}{U}")},
 		Modes: effects.ChooseOne(
-			effects.ModeDoing("Return up to two target creatures to their owners' hands.",
+			effects.ModeWithPurpose(effects.ModeDoing("Return up to two target creatures to their owners' hands.",
 				effects.TargetCreature("up to two target creatures").WithCount(0, 2),
 				func(_ *game.StackItem, ctx *effects.Context, occ int) error {
 					var ids []uuid.UUID
@@ -42,7 +42,7 @@ func init() {
 					}
 					ctx.Game.BounceCardsToHandForEffect(ids)
 					return nil
-				}),
+				}), game.Purpose{RemovesByBounce: true}),
 			effects.ModeWithPurpose(effects.ModeDoing("Scry 2, then draw two cards.", nil,
 				func(_ *game.StackItem, ctx *effects.Context, _ int) error {
 					return effects.Scry{Player: ctx.Controller(), N: 2, ThenTail: ctx.TailN(effects.ThenDrawCards, 2)}.Apply(ctx)

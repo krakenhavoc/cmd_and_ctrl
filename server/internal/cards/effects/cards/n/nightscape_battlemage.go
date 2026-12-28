@@ -29,9 +29,9 @@ func init() {
 		Completeness:  effects.CompletenessFull,
 		OptionalCosts: effects.Kickers("{2}{U}", "{2}{R}"),
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.WhenThisEntersIf(effects.AllOf(effects.ThisKickedWith("{2}{U}")),
+			effects.TriggerWithPurpose(effects.Targeting(effects.WhenThisEntersIf(effects.AllOf(effects.ThisKickedWith("{2}{U}")),
 				"Nightscape Battlemage — kicked with {2}{U}, return up to two target nonblack creatures to their owners' hands",
-				effects.BounceEachLegalTarget), effects.TargetCreature("up to two target nonblack creatures", effects.NonBlack()).WithCount(0, 2)),
+				effects.BounceEachLegalTarget), effects.TargetCreature("up to two target nonblack creatures", effects.NonBlack()).WithCount(0, 2)), game.Purpose{RemovesByBounce: true}),
 			effects.Targeting(effects.WhenThisEntersIf(effects.AllOf(effects.ThisKickedWith("{2}{R}")),
 				"Nightscape Battlemage — kicked with {2}{R}, destroy target land",
 				effects.DestroyChosenPermanent), effects.TargetPermanent("target land", effects.Land())),

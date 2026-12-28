@@ -28,7 +28,8 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Activated: []effects.ActivatedAbility{{
-			Label: "{T}, Tap two untapped creatures you control: Return target permanent to its owner's hand.",
+			Label:   "{T}, Tap two untapped creatures you control: Return target permanent to its owner's hand.",
+			Purpose: game.Purpose{RemovesByBounce: true},
 			Cost: effects.Plus(effects.TapCost(), game.AbilityCost{TapOthers: &game.TapOthersCost{
 				Count:  2,
 				Filter: effects.TargetPermanent(tapTwo, effects.Creature()),

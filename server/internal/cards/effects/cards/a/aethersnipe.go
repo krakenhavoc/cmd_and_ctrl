@@ -28,8 +28,8 @@ func init() {
 			effects.Evoke("{1}{U}{U}"),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.WhenThisEnters("Aethersnipe — return target nonland permanent to its owner's hand",
-				effects.BounceTheTargetToHand), effects.TargetPermanent("target nonland permanent", effects.Nonland())),
+			effects.TriggerWithPurpose(effects.Targeting(effects.WhenThisEnters("Aethersnipe — return target nonland permanent to its owner's hand",
+				effects.BounceTheTargetToHand), effects.TargetPermanent("target nonland permanent", effects.Nonland())), game.Purpose{RemovesByBounce: true}),
 		},
 	})
 }

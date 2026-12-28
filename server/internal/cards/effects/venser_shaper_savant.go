@@ -32,6 +32,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{{
 			Watches:   []game.EventKind{game.EventETB},
 			AppliesTo: B06SelfETB,
+			Purpose:   game.Purpose{RemovesByBounce: true},
 			Key:       "Venser, Shaper Savant — return target spell or permanent to its owner's hand",
 			Targets:   TargetSpellOrPermanent("target spell or permanent", nil, nil),
 			Effect:    ReturnTargetSpellOrPermanentToHand,

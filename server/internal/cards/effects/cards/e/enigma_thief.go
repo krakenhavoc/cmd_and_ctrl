@@ -39,7 +39,7 @@ func init() {
 		Completeness:     effects.CompletenessFull,
 		PrintedKeywords:  []string{"flying"},
 		AlternativeCosts: []game.AlternativeCost{effects.Prowl("{3}{U}")},
-		Triggered:        []game.TriggeredAbility{enters},
+		Triggered:        []game.TriggeredAbility{effects.TriggerWithPurpose(enters, game.Purpose{RemovesByBounce: true})},
 	})
 }
 

@@ -41,7 +41,7 @@ func init() {
 			Text:              "This spell costs {2} more to cast.",
 		}},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.WhenThisEnters("Nightclub Bouncer — return target nonland permanent an opponent controls to its owner's hand; it perpetually gains \"This spell costs {2} more to cast.\"",
+			effects.TriggerWithPurpose(effects.Targeting(effects.WhenThisEnters("Nightclub Bouncer — return target nonland permanent an opponent controls to its owner's hand; it perpetually gains \"This spell costs {2} more to cast.\"",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
 					t, ok := effects.FirstLegalTarget(ctx)
@@ -50,7 +50,7 @@ func init() {
 					}
 					return effects.BounceToHand{Target: t.ID, ThenTail: ctx.ItemTail(tail)}.Apply(ctx)
 				}),
-				effects.TargetPermanent("target nonland permanent an opponent controls", effects.Nonland(), effects.OpponentControls())),
+				effects.TargetPermanent("target nonland permanent an opponent controls", effects.Nonland(), effects.OpponentControls())), game.Purpose{RemovesByBounce: true}),
 		},
 	})
 }

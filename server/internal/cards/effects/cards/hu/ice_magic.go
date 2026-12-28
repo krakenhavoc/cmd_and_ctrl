@@ -38,8 +38,8 @@ func init() {
 		Name:         "Ice Magic",
 		Completeness: effects.CompletenessFull,
 		Modes: effects.Tiered(
-			bullet("Blizzard — Return target creature to its owner's hand.", "{0}",
-				func(ctx *effects.Context, id uuid.UUID) error { return effects.BounceToHand{Target: id}.Apply(ctx) }),
+			effects.ModeWithPurpose(bullet("Blizzard — Return target creature to its owner's hand.", "{0}",
+				func(ctx *effects.Context, id uuid.UUID) error { return effects.BounceToHand{Target: id}.Apply(ctx) }), game.Purpose{RemovesByBounce: true}),
 			bullet("Blizzara — Target creature's owner puts it on their choice of the top or bottom of their library.", "{2}",
 				func(ctx *effects.Context, id uuid.UUID) error {
 					return effects.PutIntoLibraryAtDepthOrBottom{Card: id, Depth: 1, Label: "Ice Magic — Blizzara: put it on your choice of the top or bottom of your library"}.Apply(ctx)

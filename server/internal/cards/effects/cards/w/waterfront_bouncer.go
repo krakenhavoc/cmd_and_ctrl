@@ -2,6 +2,7 @@ package cardsw
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Waterfront Bouncer — Creature — Merfolk Spellshaper {1}{U}, 1/1
@@ -25,6 +26,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{U}, {T}, Discard a card: Return target creature to its owner's hand.",
+			Purpose: game.Purpose{RemovesByBounce: true},
 			Cost:    effects.Plus(effects.ManaCost("{U}"), effects.TapCost(), effects.DiscardACard()),
 			Targets: effects.TargetCreature("target creature"),
 			Effect:  effects.BounceChosenTarget,

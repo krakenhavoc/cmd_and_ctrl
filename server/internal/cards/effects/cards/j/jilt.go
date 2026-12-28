@@ -26,7 +26,7 @@ func init() {
 		OptionalCosts: []game.AdditionalCost{effects.WhenPaid(effects.Kicker("{1}{R}"),
 			effects.Clauses(first(), effects.Distinct(effects.TargetCreature("another target creature"))))},
 		Targets: first(),
-		Purpose: game.Purpose{Answers: game.AnswerRemove},
+		Purpose: game.Purpose{Answers: game.AnswerRemove, RemovesByBounce: true},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			if t, ok := ctx.ClauseTarget(0); ok && t.Kind == game.TargetCard {
 				if err := (effects.BounceToHand{Target: t.ID}).Apply(ctx); err != nil {

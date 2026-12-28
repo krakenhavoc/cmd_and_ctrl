@@ -23,11 +23,11 @@ func init() {
 		Name:         "Spider-Byte, Web Warden",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.WhenThisEnters("Spider-Byte — return up to one target nonland permanent to its owner's hand",
+			effects.TriggerWithPurpose(effects.Targeting(effects.WhenThisEnters("Spider-Byte — return up to one target nonland permanent to its owner's hand",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.B35BounceChosenPermanents(effects.NewContext(g, item))
 				}),
-				effects.TargetPermanent("up to one target nonland permanent", effects.Nonland()).WithCount(0, 1)),
+				effects.TargetPermanent("up to one target nonland permanent", effects.Nonland()).WithCount(0, 1)), game.Purpose{RemovesByBounce: true}),
 		},
 	})
 }

@@ -34,12 +34,12 @@ func init() {
 		Name:         "Specimen Freighter",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.WhenThisEnters("Specimen Freighter — return up to two target non-Spacecraft creatures to their owners' hands",
+			effects.TriggerWithPurpose(effects.Targeting(effects.WhenThisEnters("Specimen Freighter — return up to two target non-Spacecraft creatures to their owners' hands",
 				func(g *game.Game, item *game.StackItem) error {
 					g.BounceCardsToHandForEffect(effects.LegalTargetCardIDs(effects.NewContext(g, item)))
 					return nil
 				}),
-				effects.TargetCreature("up to two target non-Spacecraft creatures", effects.Not(effects.Subtype("Spacecraft"))).WithCount(0, 2)),
+				effects.TargetCreature("up to two target non-Spacecraft creatures", effects.Not(effects.Subtype("Spacecraft"))).WithCount(0, 2)), game.Purpose{RemovesByBounce: true}),
 			{
 				Watches: []game.EventKind{game.EventAttack},
 				AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {

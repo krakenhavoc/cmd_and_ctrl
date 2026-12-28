@@ -27,8 +27,8 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.WheneverYouCast(nil, "Tidespout Tyrant — return target permanent to its owner's hand", effects.Do(effects.ReturnChosenTargetToHand{})),
-				effects.TargetPermanent("target permanent")),
+			effects.TriggerWithPurpose(effects.Targeting(effects.WheneverYouCast(nil, "Tidespout Tyrant — return target permanent to its owner's hand", effects.Do(effects.ReturnChosenTargetToHand{})),
+				effects.TargetPermanent("target permanent")), game.Purpose{RemovesByBounce: true}),
 		},
 	})
 }

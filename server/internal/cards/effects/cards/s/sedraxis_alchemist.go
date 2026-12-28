@@ -24,10 +24,10 @@ func init() {
 		Name:         "Sedraxis Alchemist",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.ConB2WhenThisEntersIfYouControlA("U", "blue",
+			effects.TriggerWithPurpose(effects.ConB2WhenThisEntersIfYouControlA("U", "blue",
 				"Sedraxis Alchemist — return target nonland permanent to its owner's hand",
 				effects.TargetPermanent("target nonland permanent", effects.Nonland()),
-				effects.BounceTheTargetToHand),
+				effects.BounceTheTargetToHand), game.Purpose{RemovesByBounce: true}),
 		},
 	})
 }

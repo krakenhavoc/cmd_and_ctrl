@@ -35,7 +35,7 @@ func init() {
 				},
 				"Brinelin, the Moon Kraken — you may return target nonland permanent to its owner's hand",
 				effects.BounceTheTargetToHand), "Brinelin, the Moon Kraken — return the target to its owner's hand?"),
-				effects.TargetPermanent("target nonland permanent", effects.Nonland())), game.Purpose{Answers: game.AnswerRemove}),
+				effects.TargetPermanent("target nonland permanent", effects.Nonland())), game.Purpose{Answers: game.AnswerRemove, RemovesByBounce: true}),
 		},
 	})
 }

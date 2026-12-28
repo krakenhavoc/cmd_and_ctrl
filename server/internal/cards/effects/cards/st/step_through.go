@@ -21,6 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "c4fa89c7-f00d-42ef-bd67-407a288cd054",
 		Name:         "Step Through",
+		Purpose:      game.Purpose{RemovesByBounce: true},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("two target creatures").WithCount(2, 2),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

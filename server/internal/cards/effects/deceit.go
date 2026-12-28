@@ -39,13 +39,13 @@ func init() {
 			Evoke("{U/B}{U/B}"),
 		},
 		Triggered: []game.TriggeredAbility{
-			Targeting(
+			TriggerWithPurpose(Targeting(
 				WhenThisEntersIf(AllOf(DeceitSpent("U")),
 					"Deceit — return up to one other nonland permanent to its owner's hand",
 					func(g *game.Game, item *game.StackItem) error {
 						return BounceTheTarget(item, NewContext(g, item))
 					}),
-				Another(TargetPermanent("up to one other target nonland permanent", Nonland()).WithCount(0, 1))),
+				Another(TargetPermanent("up to one other target nonland permanent", Nonland()).WithCount(0, 1))), game.Purpose{RemovesByBounce: true}),
 			Targeting(
 				WhenThisEntersIf(AllOf(DeceitSpent("B")),
 					"Deceit — target opponent reveals their hand, you choose a nonland card",

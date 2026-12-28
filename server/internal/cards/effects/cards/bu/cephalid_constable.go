@@ -23,9 +23,9 @@ func init() {
 		Name:         "Cephalid Constable",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WithTargetsFrom(
+			effects.TriggerWithPurpose(effects.WithTargetsFrom(
 				effects.WheneverThisDealsCombatDamageToAPlayer("Cephalid Constable — return up to that many target permanents that player controls to their owner's hand", effects.BounceEachLegalTarget),
-				effects.OldB623TargetUpToThatManyPermanentsThatPlayerControls),
+				effects.OldB623TargetUpToThatManyPermanentsThatPlayerControls), game.Purpose{RemovesByBounce: true}),
 		},
 	})
 }

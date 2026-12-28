@@ -56,6 +56,7 @@ func init() {
 			},
 			{
 				Label:   "−3: Return another target nonland permanent to its owner's hand.",
+				Purpose: game.Purpose{RemovesByBounce: true},
 				Cost:    effects.LoyaltyCost(-3),
 				Targets: effects.Another(effects.TargetPermanent("another target nonland permanent", effects.Not(effects.Land()))),
 				Effect: func(g *game.Game, item *game.StackItem) error {

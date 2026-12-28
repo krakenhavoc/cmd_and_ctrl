@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "f0adab66-c3fe-4989-b7c8-ab7bdc7f0fd1",
 		Name:         "Temporal Machinations",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, RemovesByBounce: true},
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error {

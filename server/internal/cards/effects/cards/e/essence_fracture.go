@@ -18,6 +18,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "31a49fb9-1081-46c3-a352-0444869afdc9",
 		Name:         "Essence Fracture",
+		Purpose:      game.Purpose{RemovesByBounce: true},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("two target creatures").WithCount(2, 2),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

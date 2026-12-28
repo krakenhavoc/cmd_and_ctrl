@@ -26,7 +26,7 @@ func init() {
 		Completeness:   effects.CompletenessFull,
 		AdditionalCost: effects.DiscardXCost(),
 		Targets:        targets,
-		Purpose:        game.Purpose{Answers: game.AnswerRemove},
+		Purpose:        game.Purpose{Answers: game.AnswerRemove, RemovesByBounce: true},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.NeoB20BounceTargetedPermanents(ctx)
 		},

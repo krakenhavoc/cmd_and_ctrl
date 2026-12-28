@@ -19,7 +19,7 @@ func init() {
 			Label:   "{1}{U}, {T}: Return target creature with a counter on it to its owner's hand.",
 			Cost:    effects.Plus(effects.ManaCost("{1}{U}"), effects.TapCost()),
 			Targets: effects.TargetCreature("target creature with a counter on it", effects.B64HasAnyCounter()),
-			Purpose: game.Purpose{Answers: game.AnswerRemove},
+			Purpose: game.Purpose{Answers: game.AnswerRemove, RemovesByBounce: true},
 			Effect:  effects.BounceTheTargetToHand,
 		}},
 	})

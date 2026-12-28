@@ -22,10 +22,10 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.Optional(effects.Targeting(
+			effects.TriggerWithPurpose(effects.Optional(effects.Targeting(
 				effects.WhenThisEnters("Double Header — return target permanent with a two-word name to its owner's hand", effects.BounceTheTargetToHand),
 				effects.TargetPermanent("target permanent with a two-word name", effects.PermanentNameHasWords(2))),
-				"Double Header — return that permanent to its owner's hand?"),
+				"Double Header — return that permanent to its owner's hand?"), game.Purpose{RemovesByBounce: true}),
 		},
 	})
 }

@@ -28,10 +28,10 @@ func init() {
 		PrintedKeywords:  []string{"flying"},
 		AlternativeCosts: []game.AlternativeCost{effects.Morph("{1}{G}{U}")},
 		Triggered: []game.TriggeredAbility{
-			effects.Optional(effects.Targeting(
+			effects.TriggerWithPurpose(effects.Optional(effects.Targeting(
 				effects.WhenThisIsTurnedFaceUp("Icefeather Aven — you may return another target creature to its owner's hand", effects.BounceChosenTarget),
 				effects.Another(effects.TargetCreature("another target creature"))),
-				"Icefeather Aven — return the creature to its owner's hand?"),
+				"Icefeather Aven — return the creature to its owner's hand?"), game.Purpose{RemovesByBounce: true}),
 		},
 	})
 }

@@ -27,7 +27,7 @@ func init() {
 			Label:   "{T}, Tap two untapped Birds you control: Return target permanent to its owner's hand.",
 			Cost:    effects.Plus(effects.TapCost(), effects.OldD034TapTwoOtherBirds()),
 			Targets: effects.TargetPermanent("target permanent"),
-			Purpose: game.Purpose{Answers: game.AnswerRemove},
+			Purpose: game.Purpose{Answers: game.AnswerRemove, RemovesByBounce: true},
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				return effects.BounceEachLegalTarget(g, item)
 			},

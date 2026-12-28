@@ -732,8 +732,13 @@ type Purpose struct {
 	// names only destroy and lethal damage), but the card is not lost,
 	// so it is kept apart from RemovesByExile: a reader that sacrifices
 	// its own target in response to an exile must not do so against a
-	// bounce. Declared on the card, or on a modal spell's bounce mode
-	// (Cryptic Command's "Return target permanent", #7088).
+	// bounce. Declared on the statement that prints the return: the
+	// card's spell, a modal spell's bounce mode (Cryptic Command's
+	// "Return target permanent", #7088), or the activated or triggered
+	// row (Jace, the Mind Sculptor's −1, Man-o'-War, #9477). It says how a
+	// pick leaves and nothing about how much the statement is worth.
+	// TestBouncesDeclareRemovesByBounce (cards/coverage) holds the
+	// catalog to it.
 	RemovesByBounce bool
 	// Discards is how many cards its controller discards on
 	// resolution: a loot's 1, Faithless Looting's 2. A discard that is

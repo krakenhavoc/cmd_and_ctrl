@@ -22,8 +22,8 @@ func init() {
 		Name:         "Man-o'-War",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.WhenThisEnters("Man-o'-War — return target creature to its owner's hand",
-				effects.BounceTheTargetToHand), effects.TargetCreature("target creature")),
+			effects.TriggerWithPurpose(effects.Targeting(effects.WhenThisEnters("Man-o'-War — return target creature to its owner's hand",
+				effects.BounceTheTargetToHand), effects.TargetCreature("target creature")), game.Purpose{RemovesByBounce: true}),
 		},
 	})
 }

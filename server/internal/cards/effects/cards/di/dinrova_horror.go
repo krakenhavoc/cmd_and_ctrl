@@ -23,7 +23,7 @@ func init() {
 		Name:         "Dinrova Horror",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.WhenThisEnters("Dinrova Horror — return target permanent to its owner's hand, then that player discards a card",
+			effects.TriggerWithPurpose(effects.Targeting(effects.WhenThisEnters("Dinrova Horror — return target permanent to its owner's hand, then that player discards a card",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
 					id, ok := effects.B16FirstLegalTargetCard(ctx)
@@ -39,7 +39,7 @@ func init() {
 						return err
 					}
 					return discardOneForDinrova(g, item, owner)
-				}), effects.TargetPermanent("target permanent")),
+				}), effects.TargetPermanent("target permanent")), game.Purpose{RemovesByBounce: true}),
 		},
 	})
 }
