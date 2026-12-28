@@ -50,6 +50,10 @@ const held = guardedWritable(false, "holdPriority");
 // sawStack: the hold has been on while the stack was live, so the next
 // empty stack is the end of what it was armed for.
 let sawStack = false;
+// The last frame noteStackForHold saw: whether its stack was live, and its
+// log's highest seq.
+let live = false;
+let lastLogTop = 0;
 
 // holdPriority is the read-only view for reactive consumers
 // (PhaseDisplay's button, StackOverlay's header, the auto-pass
@@ -69,14 +73,14 @@ export function toggleHoldPriority(): boolean {
     next = !v;
     return next;
   });
-  sawStack = false;
+  sawStack = live;
   return next;
 }
 
 // setHoldPriority pins the hatch to an explicit value.
 export function setHoldPriority(on: boolean): void {
   held.set(on);
-  sawStack = false;
+  sawStack = live;
 }
 
 // noteStackForHold is called with every frame (#2853). `stackLive` is
@@ -84,7 +88,16 @@ export function setHoldPriority(on: boolean): void {
 // a live stack is remembered; the first frame after it with nothing on
 // the stack and nothing queuing turns the hold off. Returns whether it
 // cleared the hold.
-export function noteStackForHold(stackLive: boolean): boolean {
+//
+// #9318: a hold switched on over a live stack is on for that stack, even
+// when the very next frame is empty. And a stack an undo emptied did not
+// resolve, so the hold stays for the next one. `logTop` is the highest seq
+// in the frame's log: it only falls when the server puts back an earlier
+// state, whoever's undo that was (the reading stackArrival.ts uses).
+export function noteStackForHold(stackLive: boolean, logTop = 0): boolean {
+  const undone = logTop < lastLogTop;
+  live = stackLive;
+  lastLogTop = logTop;
   if (!get(held)) {
     sawStack = false;
     return false;
@@ -95,6 +108,7 @@ export function noteStackForHold(stackLive: boolean): boolean {
   }
   if (!sawStack) return false;
   sawStack = false;
+  if (undone) return false;
   held.set(false);
   return true;
 }
@@ -175,4 +189,6 @@ export function topIsOwnTrigger(
 export function _resetForTests(): void {
   held.set(false);
   sawStack = false;
+  live = false;
+  lastLogTop = 0;
 }
