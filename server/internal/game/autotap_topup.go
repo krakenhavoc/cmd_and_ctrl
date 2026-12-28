@@ -695,6 +695,12 @@ func (g *Game) autoTapTopUpPlanFirstLocked(
 			// mana is kept when the payment would fund the cost with it.
 			if !probe {
 				if cplan, cok := g.unstrandCostedLocked(p, plan, firstTaps, short, cost, xValue, excluded, wish); cok && g.planFundsLocked(p, cplan, cost, cost, xValue, ctx) {
+					// tap86 (#9305): and one more tap that floats the
+					// funded source's spare for a held card, as the Keep
+					// retry's costed plan gets above.
+					if more, mok := g.floatCostedOneMoreLocked(p, cplan, cost, xValue, ctx, excluded, wish); mok {
+						cplan = more
+					}
 					return cplan, cost, true
 				}
 			}
