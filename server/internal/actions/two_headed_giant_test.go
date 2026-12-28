@@ -118,6 +118,10 @@ func TestBothTeammatesAttackWithDeclareAttackers(t *testing.T) {
 				if err := attack(1, 3); err != nil {
 					t.Fatalf("the teammate's declare_attackers: %v", err)
 				}
+				// CR 508.2 (#9438): the first player has priority over it.
+				if err := send(0, TypePassPriority, map[string]any{}); err != nil {
+					t.Fatal(err)
+				}
 			}
 			if err := send(1, TypePassPriority, map[string]any{}); err != nil {
 				t.Fatal(err)

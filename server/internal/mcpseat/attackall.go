@@ -65,7 +65,8 @@ type attackAllPayload struct {
 // declaringAttackers reports whether the view is the seat's own
 // declare-attackers step: its pass there ends the declaration.
 func declaringAttackers(v *protocol.GameView, me string) bool {
-	if v == nil || v.Turn.Step != stepDeclareAttackers {
+	// #9438: a team's attack that is declared is only waiting for passes.
+	if v == nil || v.Turn.Step != stepDeclareAttackers || v.Turn.TeamAttackDeclared {
 		return false
 	}
 	self := mySeat(v, me)

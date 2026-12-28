@@ -7499,6 +7499,11 @@ type TurnView struct {
 	// board is already visible — so it survives the per-viewer filter
 	// unredacted. Added in S27.
 	AttackTargets []AttackTargetView `json:"attack_targets,omitempty"`
+	// TeamAttackDeclared is set in declare_attackers at a table with shared
+	// team turns once the active team's combined attack is declared (CR
+	// 805.10b, #9438): neither teammate may change it, and the active seat
+	// has priority over it next. Absent at any other table. Public.
+	TeamAttackDeclared bool `json:"team_attack_declared,omitempty"`
 }
 
 // BlockTaxView is one pending defender's CR 509.1d block tax (ADR
@@ -12309,6 +12314,7 @@ func stampCombatTargets(g *game.Game, view *GameView) {
 	if g.Turn.Step != game.StepDeclareAttackers {
 		return
 	}
+	view.Turn.TeamAttackDeclared = g.TeamAttackDeclaredForEffect()
 	// #1571: the creatures the active player owes an attack with.
 	if owed := g.MustAttackForEffect(); len(owed) > 0 {
 		for i := range view.Battlefield.Cards {

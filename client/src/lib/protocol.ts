@@ -8183,6 +8183,10 @@ export interface TurnView {
   // teammate who holds priority. Server-computed: the client must not
   // re-derive "who protects which battle".
   attack_targets?: AttackTargetView[];
+  // #9438: set in declare_attackers at a table with shared team turns once
+  // the team's combined attack is declared, so neither teammate can change
+  // it. Absent at any other table.
+  team_attack_declared?: boolean;
 }
 
 // BlockTaxView is one declaring defender's block tax (ADR 0221).

@@ -11346,10 +11346,12 @@ func (g *Game) passPriorityLocked() error {
 		// ahead of the attack it answered). If the lock-in put
 		// something on the stack, the active player receives priority
 		// with it (CR 508.2) and this pass is spent, exactly as at the
-		// wrap below.
+		// wrap below. A teammate's pass that ends a team's attack is spent
+		// either way: the active seat hasn't had priority over it (#9438).
 		if g.attackDeclarationPendingLocked() {
+			teams := g.teammateDeclaringAttackersLocked() != uuid.Nil
 			g.runStateChecksLocked()
-			if g.stackHasItemsLocked() || g.blockingChoiceLocked() != nil {
+			if teams || g.stackHasItemsLocked() || g.blockingChoiceLocked() != nil {
 				g.grantPriorityLocked(g.Turn.ActiveSeat)
 				return nil
 			}
@@ -11407,6 +11409,12 @@ func (g *Game) passPriorityLocked() error {
 		next := g.Turn.PriorityHolder
 		for i := 0; i < numSeats; i++ {
 			next = g.SeatInTurnOrderForEffect(next, 1)
+			// #9438: a team's attack is handed on by team, so with the
+			// order reversed the walk comes back to the active seat, which
+			// has passed. Nobody passes twice in one succession.
+			if g.sharedTeamLocked() && g.Turn.PassedInSuccession.Has(next) {
+				continue
+			}
 			if s := g.Seats[next]; s != nil && !s.Eliminated {
 				g.Turn.PriorityHolder = next
 				return nil
@@ -12059,10 +12067,10 @@ func (g *Game) DeclareAttackersWith(decls []AttackDeclaration, params DeclareAtt
 	// act is commitAttackDeclarationLocked, which announces every
 	// creature staged above in one event batch.
 	g.runStateChecksLocked()
-	// CR 508.2 (#9339): the active player gets priority over the triggers
-	// of a team's attack, whichever of its players finished declaring it.
-	if g.teammateDeclaringAttackersLocked() != uuid.Nil && g.attackDeclarationOverLocked() &&
-		(g.stackHasItemsLocked() || g.blockingChoiceLocked() != nil) {
+	// CR 508.2 (#9339, #9438): the active player gets priority once a team's
+	// attack is declared, whichever of its players finished declaring it,
+	// with or without triggers.
+	if g.teammateDeclaringAttackersLocked() != uuid.Nil && g.attackDeclarationOverLocked() {
 		g.grantPriorityLocked(g.Turn.ActiveSeat)
 	}
 	return declared, nil

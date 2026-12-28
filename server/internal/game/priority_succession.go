@@ -44,6 +44,9 @@ import "github.com/google/uuid"
 //     117.3c, noteActionTakenLocked): a land play (CR 116.2a), another
 //     special action (PerformSpecialAction), a mana ability, a manual
 //     loyalty activation, and the sandbox's counter verbs.
+//   - A team's combined attack announced (commitAttackDeclarationLocked,
+//     #9438): the active seat passed to hand the declaration on, before
+//     there was an attack to pass over (CR 508.2).
 //   - A player leaving the game (CR 800.4a takes their objects off the
 //     stack, so what the others passed over is not what is there now).
 //

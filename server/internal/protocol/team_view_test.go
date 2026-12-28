@@ -177,3 +177,40 @@ func TestPassHintIsBothTeammates(t *testing.T) {
 		}
 	}
 }
+
+// #9438: the frame says when the team's one attack can't change any more.
+func TestTeamAttackDeclaredIsOnTheWire(t *testing.T) {
+	g := keptTwoHeadedGiant(t)
+	ready := func(seat int) uuid.UUID {
+		id := uuid.New()
+		g.WithWriteLock(func() {
+			g.Battlefield.PushTop(game.Card{InstanceID: id, Name: "Bear", TypeLine: "Creature — Bear", Power: 2, Toughness: 2,
+				Owner: g.Seats[seat].ID, Controller: g.Seats[seat].ID})
+		})
+		return id
+	}
+	mine, mates := ready(0), ready(1)
+	for g.Turn.Step != game.StepDeclareAttackers {
+		if _, err := g.AdvanceStep(); err != nil {
+			t.Fatal(err)
+		}
+	}
+	attack := func(id uuid.UUID) {
+		if _, err := g.DeclareAttackers([]game.AttackDeclaration{{Attacker: id, Target: g.Seats[2].ID}}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	want := func(when string, declared bool, holder int) {
+		if v := ViewOfGame(g).Turn; v.TeamAttackDeclared != declared || v.PriorityHolder != holder {
+			t.Errorf("%s: declared %v with seat %d, want %v with seat %d", when, v.TeamAttackDeclared, v.PriorityHolder, declared, holder)
+		}
+	}
+	attack(mine)
+	want("the first player attacks", false, 0)
+	if err := g.PassPriority(); err != nil {
+		t.Fatal(err)
+	}
+	want("and passes", false, 1)
+	attack(mates)
+	want("the teammate attacks", true, 0)
+}

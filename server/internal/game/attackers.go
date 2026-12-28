@@ -105,6 +105,9 @@ func (g *Game) commitAttackDeclarationLocked() {
 		if g.attackDeclarationHeldLocked() {
 			return
 		}
+		// #9438: the pass that handed the declaration on was not a pass
+		// over the declared attack (CR 508.2).
+		g.restartPassSuccessionLocked()
 	}
 	// Collect by value first: EmitEvent harvests triggers, whose
 	// Build functions can reallocate the battlefield slice out from
