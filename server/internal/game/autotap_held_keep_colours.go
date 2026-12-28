@@ -115,9 +115,12 @@ func poolOffersColourChoice(p ManaPool) bool {
 // last (#8987): up to keep[k] mana of colour k are held back while any
 // other mana in `order` can pay, then spent like the rest. Every run is
 // walked either way, so how much is paid does not change.
-func spendGenericKeeping(pool ManaPool, used []int, order []int, need int, keep [5]int) int {
+//
+// `kept` is the colours the payer's pool rules keep (#9877): each pass
+// spends them after the mana that empties (spendGenericLasting).
+func spendGenericKeeping(pool ManaPool, used []int, order []int, need int, keep [5]int, kept poolKeepBits) int {
 	if need <= 0 || keep == ([5]int{}) {
-		return spendGeneric(pool, used, order, need)
+		return spendGenericLasting(pool, used, order, need, kept)
 	}
 	held := make([]int, len(pool))
 	for k, n := range keep {
@@ -137,11 +140,11 @@ func spendGenericKeeping(pool ManaPool, used []int, order []int, need int, keep 
 	for i := range used {
 		used[i] += held[i]
 	}
-	need = spendGeneric(pool, used, order, need)
+	need = spendGenericLasting(pool, used, order, need, kept)
 	for i := range used {
 		used[i] -= held[i]
 	}
-	return spendGeneric(pool, used, order, need)
+	return spendGenericLasting(pool, used, order, need, kept)
 }
 
 // keepPick is the colour the executor makes for mana that pays nothing

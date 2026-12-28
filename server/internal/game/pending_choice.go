@@ -5441,6 +5441,7 @@ func (g *Game) payCostWithLifeSpendLocked(p *Player, cost ParsedCost, source uui
 		spend = EffectCostSpend(SpendPurposeUnknown)
 	}
 	cost = g.costAsPaidByLocked(p.ID, spend, cost, 0)
+	spend = g.withPoolKeepsLocked(spend, p.ID) // #9877: an order only
 	cost, lifeOwed, err := g.strikePhyrexianLifeLocked(p, g.cardNameLocked(source), cost, spend, phyrexianLife, nil)
 	if err != nil {
 		return false, nil
