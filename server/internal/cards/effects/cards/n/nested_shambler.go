@@ -57,16 +57,8 @@ func init() {
 				item.Params.Amount = effects.B13LastKnownPower(g, source.InstanceID, lki)
 				return item
 			},
-			Effect: func(g *game.Game, item *game.StackItem) error {
-				if item.Params.Amount <= 0 {
-					return nil
-				}
-				return effects.CreateTokenAdvanced{
-					Controller: item.Controller,
-					Spec:       effects.Token(effects.TokenCard("1/1 green Squirrel")).EntersTapped(),
-					N:          item.Params.Amount,
-				}.Apply(effects.NewContext(g, item))
-			},
+			// A declared step (#8743): the count is frozen on the item.
+			Effect: effects.Do(effects.CreateTokensForItemAmount{Template: effects.TokenCard("1/1 green Squirrel"), Tapped: true}),
 		}},
 	})
 }

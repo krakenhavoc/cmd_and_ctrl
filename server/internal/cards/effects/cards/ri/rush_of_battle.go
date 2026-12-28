@@ -16,7 +16,7 @@ func init() {
 		Name:         "Rush of Battle",
 		Completeness: effects.CompletenessFull,
 		OnResolve: effects.ResolveSteps(
-			effects.BoostUntilEOT{Match: effects.And(effects.Creature(), effects.YouControl()), Power: 2, Toughness: 1, Label: "Rush of Battle — +2/+1"},
+			effects.PumpEachCreatureYouControl{Power: 2, Toughness: 1, Label: "Rush of Battle — +2/+1"},
 			effects.GrantKeywordUntilEOT{Match: effects.And(effects.Creature(), effects.YouControl(), effects.HasSubtype("Warrior")), Keywords: []string{"lifelink"},
 				Label: "Rush of Battle — Warriors gain lifelink"},
 		),

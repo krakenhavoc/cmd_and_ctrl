@@ -24,7 +24,7 @@ func init() {
 			Label:   "{1}{W}: Creatures you control get +1/+1 until end of turn.",
 			Purpose: game.Purpose{TeamPump: &game.Pump{Power: 1, Toughness: 1}, Answers: game.AnswerPump},
 			Cost:    effects.ManaCost("{1}{W}"),
-			Effect: effects.Do(effects.BoostUntilEOT{Match: effects.And(effects.Creature(), effects.YouControl()), Power: 1, Toughness: 1,
+			Effect: effects.Do(effects.PumpEachCreatureYouControl{Power: 1, Toughness: 1,
 				Label: "Leonin Sun Standard — creatures you control get +1/+1"}),
 		}},
 	})

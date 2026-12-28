@@ -26,6 +26,7 @@
   import { cancelAction, confirmAction } from "../../dock";
   import { zoomKey } from "../../touchInspect";
   import DockSheet from "./DockSheet.svelte";
+  import PickDropNote from "./PickDropNote.svelte";
 
   interface Props {
     gameID: string;
@@ -120,6 +121,7 @@
     <p class="prompt-hint sub">
       Each card you exile from your graveyard pays for {"{1}"} of the generic mana.
     </p>
+    <PickDropNote bind:chosen {options} />
     {#if limit === 0}
       <p class="prompt-hint error">
         There is no generic mana left to delve — exile nothing and continue.

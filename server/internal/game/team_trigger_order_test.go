@@ -152,3 +152,32 @@ func TestFreeForAllEachPlayerOrdersTheirOwnTriggers(t *testing.T) {
 		}
 	}
 }
+
+// #8931: a team batch whose triggers are all one player's is asked of
+// that player, not the primary player, and read with their preference.
+// A batch with both players' triggers still goes to the primary player.
+func TestTwoHeadedGiantTeammatesOwnBatchIsAskedOfThem(t *testing.T) {
+	g := newTwoHeadedGiantGame(t)
+	a := g.Turn.ActiveSeat
+	if a != 0 && a != 2 {
+		t.Fatalf("setup: active seat %d is not a primary seat", a)
+	}
+	primary, mate := g.Seats[a], g.Seats[a+1]
+	g.WithWriteLock(func() {
+		primary.TriggerOrder = TriggerOrderNever
+		mate.TriggerOrder = TriggerOrderAlways
+		for k := range 2 {
+			g.PendingTriggers = append(g.PendingTriggers, &StackItem{
+				ID: uuid.New(), Kind: StackItemTriggered, Controller: mate.ID, Owner: mate.ID,
+				SourceCardID: uuid.New(), Label: mate.Name + " trigger " + string(rune('A'+k)),
+			})
+		}
+		if g.drainPendingTriggersAPNAPLocked() {
+			t.Fatal("the drain placed the teammate's triggers without asking them, though they ask every time")
+		}
+	})
+	prompts := triggerOrderPrompts(g)
+	if len(prompts) != 1 || prompts[mate.ID] == nil {
+		t.Fatalf("prompts %v, want one, asked of the teammate %s", prompts, mate.ID)
+	}
+}

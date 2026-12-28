@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { setupS19Game } from "./s19-helpers";
 
 // One seat open on two devices.
@@ -7,6 +7,7 @@ import { setupS19Game } from "./s19-helpers";
 // whatever window its seat held next, and a whole turn went by.
 // #8775: with different trigger-order settings, each kept answering the
 // other's change without end.
+// #9317: each passed through the other's pins.
 //
 // The second device is the same session in its own context, with a delay
 // on every game frame it sends and receives.
@@ -73,6 +74,61 @@ test("a slower second device neither skips the turn nor fights over settings", a
       "precombat_main",
       nextSeat,
     ]);
+  } finally {
+    await context.close();
+    await s.shutdown();
+  }
+});
+
+test("a step pinned on the device in use is not passed by the other", async ({
+  browser,
+  request,
+}) => {
+  test.slow();
+  const s = await setupS19Game(browser, request);
+  const now = s.admin.snapshot();
+  const active = now.seats.find((p) => p.seat === now.turn?.active_seat)!;
+  const mine = [s.caster, s.opponent].find((p) => p.playerID === active.id)!;
+  const dock = (page: Page) =>
+    page.getByRole("region", { name: "actions", exact: true });
+  const elsewhere = "auto-pass runs in your other tab or device";
+  const heldAtCombat = async () => {
+    const turn = s.admin.snapshot().turn;
+    expect([turn?.active_seat, turn?.step, turn?.priority_holder]).toEqual([
+      active.seat,
+      "begin_combat",
+      active.seat,
+    ]);
+  };
+
+  const context = await browser.newContext({
+    storageState: await mine.page.context().storageState(),
+  });
+  try {
+    const page = await context.newPage();
+    await page.goto(mine.page.url());
+    await expect(dock(page)).toContainText(elsewhere, { timeout: 20_000 });
+
+    await dock(mine.page)
+      .locator('[data-phase] button[data-step="begin_combat"]')
+      .click();
+    await dock(mine.page).locator("button.next").click();
+    await s.admin.waitFor(
+      (v) =>
+        v.turn?.step === "begin_combat" &&
+        v.turn?.priority_holder === active.seat,
+      "the pinned step",
+      20_000,
+    );
+    await page.waitForTimeout(2_000);
+    await heldAtCombat();
+
+    // Used, the other device takes over, and leaves this window alone.
+    await page.keyboard.press("Shift");
+    await expect(dock(mine.page)).toContainText(elsewhere);
+    await expect(dock(page)).not.toContainText(elsewhere);
+    await page.waitForTimeout(1_000);
+    await heldAtCombat();
   } finally {
     await context.close();
     await s.shutdown();
