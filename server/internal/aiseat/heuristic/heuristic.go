@@ -74,6 +74,9 @@ type Policy struct {
 	// counted on, so one turn cannot count twice.
 	hopelessTurns int
 	hopelessTurn  int
+	// hopelessOwnTurn: one of those turns was the bot's own, past its
+	// draw (Config.ConcedeOtherClocks).
+	hopelessOwnTurn bool
 	// tail is the turn plan the last sorcery-speed window chose, kept
 	// for an opponent's tax prompt before the plan's next cast
 	// (Config.PlanWeighTaxes, tax.go).
@@ -188,7 +191,7 @@ func (p *Policy) Reset() {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	p.agg.reset()
-	p.hopelessTurns, p.hopelessTurn = 0, 0
+	p.hopelessTurns, p.hopelessTurn, p.hopelessOwnTurn = 0, 0, false
 	p.tail = nil
 	p.heldThisTurn = nil
 	p.cleanupKept = nil

@@ -1,6 +1,12 @@
 package heuristic
 
-import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat"
+import (
+	"strings"
+
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
+)
 
 // concede.go implements aiseat.Conceder.
 //
@@ -27,6 +33,41 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat"
 // at 2 life with a 5/5 does not concede. A bot at 2 life with nothing
 // at all, three turns running, while an opponent has a board, has
 // lost, and pretending otherwise wastes everybody's evening.
+//
+// Life is not the only way to be one hit from losing. With
+// Config.ConcedeOtherClocks (#9306) the first condition also holds, at
+// any life total, for a bot whose next hit loses to poison or to
+// commander damage. "Can finish it" is then about that kind of damage,
+// one creature an opponent controls and one unblocked hit of it
+// (finishesByPoison, finishesByCommander):
+//
+//   - poison: infect or toxic that takes the bot to the poison limit;
+//   - commander damage: a commander that has already hit the bot, and
+//     whose next hit takes its own total to the table's setting. Whose
+//     commander it is doesn't matter, only who controls it now.
+//
+// It has to be able to attack the bot (canComeAt). A creature that is only
+// tapped or summoning sick attacks next turn, so it counts; a defender,
+// one that can't attack or won't untap, and one kept off the bot by a tax,
+// a goad or a direction rule don't. Double strike is one hit here, and two
+// creatures that need each other are not counted: both play on.
+//
+// A bot at 40 life is otherwise healthy, so these two ask for more than
+// the life rule does (nothingLeftToPlay, and a turn of its own):
+//
+//   - nothing on its battlefield but lands and artifacts that only make
+//     mana. A planeswalker, a Vehicle, a creature land or a Propaganda
+//     may still hold off the one creature that matters;
+//   - no commander it could cast with one more mana, and no spell or
+//     ability on offer;
+//   - one of its own turns since the threat came, past the draw. Three
+//     turns are three players' turns, which at a table of four can all
+//     be the opponents';
+//   - no teammate sharing its fate (Two-Headed Giant): conceding would
+//     take the teammate's game too.
+//
+// What the view does not say, this can't read: "players can't get
+// counters" (Solemnity) from an opponent's side is not on the wire.
 
 // ShouldConcede reports whether the position has been hopeless for
 // long enough to scoop. It satisfies aiseat.Conceder; a runner that
@@ -40,15 +81,24 @@ func (p *Policy) ShouldConcede(in aiseat.Input) bool {
 	defer p.mu.Unlock()
 	st := p.newState(in)
 	if !p.hopeless(st) {
-		p.hopelessTurns, p.hopelessTurn = 0, 0
+		p.hopelessTurns, p.hopelessTurn, p.hopelessOwnTurn = 0, 0, false
 		return false
+	}
+	if st.myTurn && pastDraw(st.step) {
+		p.hopelessOwnTurn = true
 	}
 	// One turn counts once, however many decisions it contains.
 	if st.turn != p.hopelessTurn {
 		p.hopelessTurns++
 		p.hopelessTurn = st.turn
 	}
-	return p.hopelessTurns >= p.cfg.ConcedeTurns
+	// At a healthy life total the bot has first had a turn of its own.
+	return p.hopelessTurns >= p.cfg.ConcedeTurns && (p.hopelessOwnTurn || p.lostOnLife(st))
+}
+
+// pastDraw reports whether step comes after the draw step.
+func pastDraw(step string) bool {
+	return step != "" && step != "untap" && step != "upkeep" && step != "draw"
 }
 
 // HopelessTurns is the number of consecutive turns the position has
@@ -70,16 +120,6 @@ func (p *Policy) hopeless(st *state) bool {
 		// Last seat standing is not a position to concede from.
 		return false
 	}
-	if me.Life > p.cfg.ConcedeLife {
-		return false
-	}
-	// ADR 0057 Decision 6: hopeless is judged on life, and a seat
-	// behind a "can't lose the game" gate can't be finished on life.
-	// Conceding is the one loss its gate can't stop, so a bot at −10
-	// behind a Platinum Angel must never be the one to take it.
-	if me.CantLoseLife {
-		return false
-	}
 	if me.Hand > 0 || me.CreatureCount > 0 {
 		return false
 	}
@@ -87,10 +127,24 @@ func (p *Policy) hopeless(st *state) bool {
 	// while its team is still in (CR 809.5b would take its teammates out
 	// with it), and only an opponent seated next to the bot can attack
 	// it (CR 809.3c).
-	emperor := p.cfg.EmperorAware && emperorTable(st.view)
-	if emperor && emperorConcedeTakesTeam(st.view, st.me) {
+	if p.cfg.EmperorAware && emperorTable(st.view) && emperorConcedeTakesTeam(st.view, st.me) {
 		return false
 	}
+	return p.lostOnLife(st) || p.lostOnOtherClock(st)
+}
+
+// lostOnLife is the life half of hopeless: a life total at the floor and
+// an opponent with creatures to finish it.
+func (p *Policy) lostOnLife(st *state) bool {
+	me := st.myEval
+	// ADR 0057 Decision 6: hopeless is judged on life, and a seat
+	// behind a "can't lose the game" gate can't be finished on life.
+	// Conceding is the one loss its gate can't stop, so a bot at −10
+	// behind a Platinum Angel must never be the one to take it.
+	if me.Life > p.cfg.ConcedeLife || me.CantLoseLife {
+		return false
+	}
+	emperor := p.cfg.EmperorAware && emperorTable(st.view)
 	// Somebody has to be able to finish it.
 	for _, o := range st.opps {
 		if o.CreatureCount > 0 && (!emperor || seatedNextTo(st.view, st.me, o.ID)) {
@@ -98,4 +152,159 @@ func (p *Policy) hopeless(st *state) bool {
 		}
 	}
 	return false
+}
+
+// lostOnOtherClock is hopeless by poison or by commander damage
+// (Config.ConcedeOtherClocks): one creature's next hit loses the game, and
+// the bot has nothing left that could change it.
+func (p *Policy) lostOnOtherClock(st *state) bool {
+	if !p.cfg.ConcedeOtherClocks || st.seat == nil {
+		return false
+	}
+	// The concession would be the whole team's, or its emperor's.
+	if emperorConcedeTakesTeam(st.view, st.me) || (st.seat.Team != 0 && !emperorTable(st.view)) {
+		return false
+	}
+	return st.oneHitFromLosing() && st.nothingLeftToPlay()
+}
+
+// oneHitFromLosing reports whether some creature loses the bot the game by
+// poison or commander damage with one unblocked hit, and can attack it.
+func (st *state) oneHitFromLosing() bool {
+	if st.combatDamagePrevented() {
+		return false
+	}
+	for i := range st.view.Battlefield.Cards {
+		c := &st.view.Battlefield.Cards[i]
+		if (st.finishesByPoison(c) || st.finishesByCommander(c)) && st.canComeAt(c) {
+			return true
+		}
+	}
+	return false
+}
+
+// finishesByPoison reports whether an unblocked hit of c takes the bot to
+// the poison that loses.
+func (st *state) finishesByPoison(c *protocol.CardView) bool {
+	return !cantLoseTo(st.seat, "poison") && combatPower(c) > 0 && poisonOf(c) > 0 &&
+		st.seat.Poison+poisonOf(c) >= st.poisonLimit()
+}
+
+// finishesByCommander reports whether c is a commander whose next hit takes
+// its total on the bot to the table's limit. It must have hit the bot
+// before: a format without commander damage (Oathbreaker) keeps no
+// totals. A view without the table's settings names no limit.
+func (st *state) finishesByCommander(c *protocol.CardView) bool {
+	return st.view.Settings != nil && !cantLoseTo(st.seat, "commander_damage") &&
+		st.seat.CommanderDamage[c.InstanceID] > 0 && st.cmdrKills(c)
+}
+
+// canComeAt reports whether c is an opponent's creature that can attack the
+// bot on its controller's next turn. Anything that might stop it does.
+func (st *state) canComeAt(c *protocol.CardView) bool {
+	if !isCreature(c) || hasKeyword(c, "defender") || hasRestriction(c, "cant_attack") || st.goadedAway(c) {
+		return false
+	}
+	if c.Tapped && (c.NoUntap != nil || c.Counters["stun"] > 0) {
+		return false
+	}
+	if len(c.AttackCost) > 0 {
+		return false
+	}
+	for _, r := range c.AttackTargetRestrictions {
+		if r.Player == st.me {
+			return false
+		}
+	}
+	opponent := false
+	for _, o := range st.opps {
+		opponent = opponent || o.ID == c.Controller
+	}
+	if !opponent || (emperorTable(st.view) && !seatedNextTo(st.view, st.me, c.Controller)) {
+		return false
+	}
+	for _, d := range st.view.AttackDirections {
+		if d.Nearest[c.Controller] != st.me {
+			return false
+		}
+	}
+	for _, t := range st.view.Turn.AttackTargets {
+		if t.ID == st.me && t.TaxLife > 0 {
+			return false
+		}
+	}
+	tax, known := st.seatAttackTax(st.me)
+	return known && tax == 0
+}
+
+// combatDamagePrevented reports whether something in force may keep combat
+// damage off the bot: protection the bot has, or a shield or a redirection
+// at the table.
+func (st *state) combatDamagePrevented() bool {
+	if st.myEval.NoDamage || len(st.view.DamageShields) > 0 || len(st.view.DamageRedirections) > 0 {
+		return true
+	}
+	for _, s := range st.view.PlayerShields {
+		if s.Player == "" || s.Player == st.me {
+			return true
+		}
+	}
+	for _, k := range st.seat.Keywords {
+		if strings.HasPrefix(strings.ToLower(k), "protection from") {
+			return true
+		}
+	}
+	return false
+}
+
+// nothingLeftToPlay reports whether a bot with no hand and no creatures has
+// nothing else either: only lands and mana artifacts on the battlefield, no
+// commander within one mana of a cast, nothing on the way back, and no
+// spell or ability on offer.
+func (st *state) nothingLeftToPlay() bool {
+	if len(st.seat.Emblems) > 0 || st.seat.Vanguard != nil {
+		return false
+	}
+	for i := range st.view.Battlefield.Cards {
+		if c := &st.view.Battlefield.Cards[i]; c.Controller == st.me && !onlyMakesMana(c) {
+			return false
+		}
+	}
+	for i := range st.view.PhasedOut.Cards {
+		if st.view.PhasedOut.Cards[i].Controller == st.me {
+			return false
+		}
+	}
+	for i := range st.view.DelayedTriggers {
+		if st.view.DelayedTriggers[i].Controller == st.me {
+			return false
+		}
+	}
+	for i := range st.seat.Command.Cards {
+		c := &st.seat.Command.Cards[i]
+		if c.IsCommander && manaValue(c.ManaCost, 0)+2*st.seat.CommanderCasts[c.InstanceID] <= st.manaSourcesTotal()+1 {
+			return false
+		}
+	}
+	for _, m := range st.landChoices {
+		if m.Kind == legal.KindCast || m.Kind == legal.KindActivate || m.Kind == legal.KindSpecialAction {
+			return false
+		}
+	}
+	return true
+}
+
+// onlyMakesMana reports whether c is a land or an artifact with no ability
+// left but its mana: no planeswalker, Vehicle, creature land, tax or
+// trigger. A land's "enters tapped" is spent, and is no row of its own.
+func onlyMakesMana(c *protocol.CardView) bool {
+	if len(c.ActivatedAbilities) > 0 {
+		return false
+	}
+	for i := range c.AbilityRows {
+		if !c.AbilityRows[i].Spent {
+			return false
+		}
+	}
+	return isLand(c) || (isType(c, "artifact") && len(c.ManaAbilities) > 0)
 }
