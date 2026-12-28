@@ -46,6 +46,9 @@ func init() {
 				}
 				for i := range g.Battlefield.Cards {
 					att := &g.Battlefield.Cards[i]
+					if !g.SeesForEffect(source.Controller, att) {
+						continue
+					}
 					if att.IsAttachedTo(source.InstanceID) && (att.HasSubtype("Aura") || att.HasSubtype("Equipment")) {
 						c.Power++
 					}

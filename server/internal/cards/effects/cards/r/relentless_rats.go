@@ -33,6 +33,9 @@ func init() {
 			Apply: func(c *game.Characteristic, _ *game.Card, g *game.Game, source *game.Card) {
 				n := 0
 				for _, o := range g.BattlefieldCardsForEffect() {
+					if !g.SeesForEffect(source.Controller, &o) {
+						continue
+					}
 					if o.InstanceID != source.InstanceID && o.IsCreature() && game.HasName(o, "Relentless Rats") {
 						n++
 					}

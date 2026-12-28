@@ -21,11 +21,11 @@ func init() {
 		Name:         "Rivalry",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventBeginUpkeep, func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
-				return ev.Actor != uuid.Nil && effects.OldB718ControlsMoreLandsThanEachOtherPlayer(g, ev.Actor)
+			effects.On(game.EventBeginUpkeep, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+				return ev.Actor != uuid.Nil && effects.OldB718ControlsMoreLandsThanEachOtherPlayer(g, source.Controller, ev.Actor)
 			}, "Rivalry — 2 damage to that player", func(g *game.Game, item *game.StackItem) error {
 				p := effects.TriggeringActor(item)
-				if p == uuid.Nil || !effects.OldB718ControlsMoreLandsThanEachOtherPlayer(g, p) {
+				if p == uuid.Nil || !effects.OldB718ControlsMoreLandsThanEachOtherPlayer(g, item.Controller, p) {
 					return nil
 				}
 				return effects.DealDamage{Source: item.SourceCardID, Target: p, Amount: 2}.Apply(effects.NewContext(g, item))

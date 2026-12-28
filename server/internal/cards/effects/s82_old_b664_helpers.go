@@ -5,6 +5,8 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/google/uuid"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
@@ -37,9 +39,12 @@ func OldB664CostsMoreMana(unit, label string, when ...CostPredicate) game.CostMo
 // OldB664CreaturesOfColorOnTheBattlefield counts the creatures on the
 // battlefield, whoever controls them, that are `color` ("R", "G"), after the
 // layers. A creature of two colors counts once.
-func OldB664CreaturesOfColorOnTheBattlefield(g *game.Game, color string) int {
+func OldB664CreaturesOfColorOnTheBattlefield(g *game.Game, viewer uuid.UUID, color string) int {
 	n := 0
 	for _, c := range g.Battlefield.Cards {
+		if !g.SeesForEffect(viewer, &c) {
+			continue
+		}
 		if !c.IsCreature() {
 			continue
 		}

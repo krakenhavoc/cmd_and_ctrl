@@ -26,6 +26,9 @@ func OldB817EachPlayerSacrificesForEachWhitePermanent(g *game.Game, item *game.S
 	spec := SacrificeSpec("a Plains or a white permanent", OldB817PlainsOrWhitePermanent())
 	white := map[uuid.UUID]int{}
 	for _, c := range g.BattlefieldCardsForEffect() {
+		if !g.SeesForEffect(item.Controller, &c) {
+			continue
+		}
 		if c.HasColorWord("W") {
 			white[c.Controller]++
 		}

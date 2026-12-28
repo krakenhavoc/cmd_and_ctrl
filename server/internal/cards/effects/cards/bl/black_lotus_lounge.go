@@ -27,6 +27,9 @@ func init() {
 				func(g *game.Game, item *game.StackItem) error {
 					counts := map[string]int{}
 					for _, c := range g.BattlefieldCardsForEffect() {
+						if !g.SeesForEffect(item.Controller, &c) {
+							continue
+						}
 						if c.IsToken() && c.IsArtifact() {
 							counts[c.Controller.String()]++
 						}

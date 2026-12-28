@@ -15,7 +15,8 @@ import (
 )
 
 // rangeCountAllowlist names the functions that still count permanents of
-// any controller without asking CR 801.11's question. It may only shrink.
+// any controller without asking CR 801.11's question. It may only shrink;
+// since #9609 it is empty.
 const rangeCountAllowlist = "testdata/range_information_counts.txt"
 
 // TestEmperorBoardCountsAskWhatTheyCanSee is CR 801.11's census (#9490,

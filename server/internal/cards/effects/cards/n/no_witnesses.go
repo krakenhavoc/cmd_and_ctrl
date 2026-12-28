@@ -29,6 +29,9 @@ func init() {
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			creatures := map[uuid.UUID]int{}
 			for _, c := range ctx.Game.BattlefieldCardsForEffect() {
+				if !ctx.Game.SeesForEffect(ctx.Controller(), &c) {
+					continue
+				}
 				if c.IsCreature() {
 					creatures[c.Controller]++
 				}

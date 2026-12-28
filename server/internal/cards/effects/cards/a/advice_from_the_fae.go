@@ -55,6 +55,9 @@ func adviceFromTheFaeControlsMoreCreatures(g *game.Game, player uuid.UUID) bool 
 		}
 	}
 	for _, c := range g.BattlefieldCardsForEffect() {
+		if !g.SeesForEffect(player, &c) {
+			continue
+		}
 		if _, in := counts[c.Controller]; in && c.IsCreature() {
 			counts[c.Controller]++
 		}

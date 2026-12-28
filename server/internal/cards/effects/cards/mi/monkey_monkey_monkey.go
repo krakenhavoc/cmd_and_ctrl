@@ -32,7 +32,7 @@ func init() {
 				return target.InstanceID == source.InstanceID && source.ChosenOption != ""
 			},
 			Apply: func(c *game.Characteristic, _ *game.Card, g *game.Game, source *game.Card) {
-				n := effects.NonlandPermanentsNamedWithLetter(g, source.ChosenOption)
+				n := effects.NonlandPermanentsNamedWithLetter(g, source.Controller, source.ChosenOption)
 				c.Power += n
 				c.Toughness += n
 			},

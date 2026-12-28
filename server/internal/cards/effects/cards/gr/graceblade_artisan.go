@@ -27,7 +27,7 @@ func init() {
 				return target.InstanceID == source.InstanceID
 			},
 			Apply: func(c *game.Characteristic, target *game.Card, g *game.Game, _ *game.Card) {
-				n := effects.B18AurasAttachedTo(g, target.InstanceID)
+				n := effects.B18AurasAttachedTo(g, target.Controller, target.InstanceID)
 				c.Power += 2 * n
 				c.Toughness += 2 * n
 			},

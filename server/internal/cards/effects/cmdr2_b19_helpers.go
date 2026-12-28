@@ -106,13 +106,16 @@ const Cmdr2B19DaybreakCoronetOracle = "0f5ac364-447b-4c43-9aed-6098dc0bab82"
 // and a lone Coronet on an otherwise bare creature is exactly the state
 // the rule removes. Auras are read as they are now (effective types).
 func Cmdr2B19HasAnotherAuraAttached() CardPredicate {
-	return func(g *game.Game, _ uuid.UUID, c game.Card) bool {
+	return func(g *game.Game, controller uuid.UUID, c game.Card) bool {
 		if g == nil || g.Battlefield == nil {
 			return false
 		}
 		coronets := 0
 		for i := range g.Battlefield.Cards {
 			a := &g.Battlefield.Cards[i]
+			if !g.SeesForEffect(controller, a) {
+				continue
+			}
 			if !a.IsAura() || !a.IsAttachedTo(c.InstanceID) {
 				continue
 			}
@@ -129,13 +132,16 @@ func Cmdr2B19HasAnotherAuraAttached() CardPredicate {
 // It runs inside a layer pass that may hold only the read lock, so it
 // walks the battlefield directly (see PumpAttachedPer). Auras are read as
 // the layers have them, so an enchantment that became an Aura counts.
-func Cmdr2B19AurasAttachedTo(g *game.Game, id uuid.UUID) int {
+func Cmdr2B19AurasAttachedTo(g *game.Game, viewer, id uuid.UUID) int {
 	if g == nil || g.Battlefield == nil {
 		return 0
 	}
 	n := 0
 	for i := range g.Battlefield.Cards {
 		a := &g.Battlefield.Cards[i]
+		if !g.SeesForEffect(viewer, a) {
+			continue
+		}
 		if a.IsAura() && a.IsAttachedTo(id) {
 			n++
 		}
@@ -145,12 +151,15 @@ func Cmdr2B19AurasAttachedTo(g *game.Game, id uuid.UUID) int {
 
 // cmdr2B19AurasOnTheBattlefield counts every Aura on the battlefield, any
 // controller's (Aura Gnarlid), by the same walk.
-func Cmdr2B19AurasOnTheBattlefield(g *game.Game) int {
+func Cmdr2B19AurasOnTheBattlefield(g *game.Game, viewer uuid.UUID) int {
 	if g == nil || g.Battlefield == nil {
 		return 0
 	}
 	n := 0
 	for i := range g.Battlefield.Cards {
+		if !g.SeesForEffect(viewer, &g.Battlefield.Cards[i]) {
+			continue
+		}
 		if g.Battlefield.Cards[i].IsAura() {
 			n++
 		}

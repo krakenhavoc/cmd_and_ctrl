@@ -29,6 +29,9 @@ func OldB384DefendingPlayerControlsTheMostCreatures(g *game.Game, _ uuid.UUID, a
 		return false
 	}
 	for _, c := range g.BattlefieldCardsForEffect() {
+		if !g.SeesForEffect(attacker.Controller, &c) {
+			continue
+		}
 		if _, in := counts[c.Controller]; in && c.IsCreature() {
 			counts[c.Controller]++
 		}

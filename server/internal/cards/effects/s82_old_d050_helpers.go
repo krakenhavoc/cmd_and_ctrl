@@ -48,6 +48,9 @@ func PumpPerOtherAttackingOfType(subtype string, power int, label string) Effect
 		word := g.TextReaderForEffect(item).TextSubtype(subtype)
 		for i := range g.Battlefield.Cards {
 			c := &g.Battlefield.Cards[i]
+			if !g.SeesForEffect(item.Controller, c) {
+				continue
+			}
 			if c.InstanceID != item.SourceCardID && c.IsCreature() && c.HasSubtype(word) && c.AttackingTarget != uuid.Nil {
 				n++
 			}
@@ -67,6 +70,9 @@ func EachPlayerLosesLifePerPermanentOfType(subtype string) Effect {
 		n := 0
 		word := g.TextReaderForEffect(item).TextSubtype(subtype)
 		for _, c := range g.BattlefieldCardsForEffect() {
+			if !g.SeesForEffect(item.Controller, &c) {
+				continue
+			}
 			if c.HasSubtype(word) {
 				n++
 			}

@@ -93,6 +93,9 @@ func waffleHovelMostFood(g *game.Game, asker uuid.UUID) []uuid.UUID {
 		}
 	}
 	for _, c := range g.BattlefieldCardsForEffect() {
+		if !g.SeesForEffect(asker, &c) {
+			continue
+		}
 		if _, in := counts[c.Controller]; in && c.IsToken() && effects.FoodFor(g, asker, c) {
 			counts[c.Controller]++
 		}

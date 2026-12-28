@@ -34,7 +34,7 @@ func init() {
 			Key: "Curse of Thirst — this Aura deals damage to that player equal to the number of Curses attached to them",
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				player := item.Trigger.Event.Actor
-				n := effects.S82OldB440CursesAttachedToPlayer(g, player)
+				n := effects.S82OldB440CursesAttachedToPlayer(g, item.Controller, player)
 				if n <= 0 {
 					return nil
 				}

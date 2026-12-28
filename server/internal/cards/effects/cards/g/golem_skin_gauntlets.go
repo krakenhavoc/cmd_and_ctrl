@@ -43,6 +43,9 @@ func equipmentOnTheHost(g *game.Game, source *game.Card) int {
 	n := 0
 	for i := range g.Battlefield.Cards {
 		a := &g.Battlefield.Cards[i]
+		if !g.SeesForEffect(source.Controller, a) {
+			continue
+		}
 		if a.IsAttachedTo(host.InstanceID) && a.HasSubtype("Equipment") {
 			n++
 		}

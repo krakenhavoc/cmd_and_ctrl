@@ -29,6 +29,9 @@ func init() {
 				func(g *game.Game, item *game.StackItem, _ uuid.UUID) error {
 					x := 0
 					for _, c := range g.BattlefieldCardsForEffect() {
+						if !g.SeesForEffect(item.Controller, &c) {
+							continue
+						}
 						if c.IsCreature() && c.IsArtifact() && c.AttackingTarget != uuid.Nil {
 							x++
 						}

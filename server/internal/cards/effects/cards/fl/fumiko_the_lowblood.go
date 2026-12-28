@@ -30,7 +30,7 @@ func init() {
 			effects.OnAny([]game.EventKind{game.EventBlock, game.EventBecomesBlocked}, effects.ThisBlocksOrBecomesBlocked,
 				"Fumiko the Lowblood — bushido X, where X is the number of attacking creatures",
 				func(g *game.Game, item *game.StackItem) error {
-					x := effects.S82BroB20AttackingCreatures(g)
+					x := effects.S82BroB20AttackingCreatures(g, item.Controller)
 					return effects.ThisGetsUntilEndOfTurn(x, x, "Fumiko the Lowblood — bushido X")(g, item)
 				}),
 		},

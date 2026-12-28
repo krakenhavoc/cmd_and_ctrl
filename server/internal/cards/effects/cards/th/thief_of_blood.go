@@ -35,9 +35,12 @@ func init() {
 			AppliesTo: func(ev *game.ReplacementEvent, _ *game.Game, src *game.Card) bool {
 				return ev.Kind == game.RepEventMove && ev.NewZone == game.ZoneBattlefield && src != nil && ev.CardID == src.InstanceID
 			},
-			Replace: func(ev *game.ReplacementEvent, g *game.Game, _ *game.Card) error {
+			Replace: func(ev *game.ReplacementEvent, g *game.Game, src *game.Card) error {
 				removed := 0
 				for _, c := range g.BattlefieldCardsForEffect() {
+					if !g.SeesForEffect(src.Controller, &c) {
+						continue
+					}
 					kinds := make([]string, 0, len(c.Counters))
 					for kind, n := range c.Counters {
 						if n > 0 {

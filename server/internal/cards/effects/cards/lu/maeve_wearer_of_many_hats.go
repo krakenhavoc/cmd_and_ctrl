@@ -44,6 +44,9 @@ func init() {
 				Apply: func(c *game.Characteristic, _ *game.Card, g *game.Game, source *game.Card) {
 					n := 0
 					for _, r := range g.BattlefieldCardsForEffect() {
+						if !g.SeesForEffect(source.Controller, &r) {
+							continue
+						}
 						if r.IsRole() && r.IsAttachedTo(source.InstanceID) {
 							n++
 						}

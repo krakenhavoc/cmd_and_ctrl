@@ -9,6 +9,9 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 func GapB105AurasAndEquipmentAttached(g *game.Game, host *game.Card) int {
 	n := 0
 	for _, a := range g.BattlefieldCardsForEffect() {
+		if !g.SeesForEffect(host.Controller, &a) {
+			continue
+		}
 		if a.IsAttachedTo(host.InstanceID) && (a.IsAura() || a.HasSubtype("Equipment")) {
 			n++
 		}
