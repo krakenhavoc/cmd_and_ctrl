@@ -7718,6 +7718,9 @@ export interface AbilityRowView {
   // #6696: true on the static row "your opponents can't cast spells
   // during your turn" (Dragonlord Dromoka). Bot data.
   locks_opponents_on_your_turn?: true;
+  // #9054: true on a row that works while its card is in a graveyard
+  // (Bridge from Below, Bloodghast). Bot data.
+  in_graveyard?: true;
   // ADR 0241 (amendment of 2026-12-23): on a static row that exiles
   // creatures instead of letting them die, or keeps their deaths from
   // triggering anything (Rest in Peace, Hushbringer). Bot data.

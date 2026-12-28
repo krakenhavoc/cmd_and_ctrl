@@ -781,6 +781,14 @@ type TriggeredAbility struct {
 	// grants. Plain data.
 	LeavesGraveyardLookBack bool
 
+	// OwnArrival marks a graveyard row that triggers only on its own card
+	// being put into the graveyard (#9054): "When this is put into a
+	// graveyard from anywhere" (Bone Rattler, the Eldrazi titans) and
+	// "from your library" (Narcomoeba). It has fired by the time the card
+	// is there, so AbilityRow.InGraveyard leaves it out. Plain data, set
+	// by the effects helpers that build those rows.
+	OwnArrival bool
+
 	// SubjectIsEventSource makes the trigger's subject
 	// (TriggerContext.Object) the event's SOURCE rather than its
 	// object: "whenever a creature you control deals combat damage to

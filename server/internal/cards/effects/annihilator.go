@@ -107,9 +107,12 @@ func ThisWasPutIntoAGraveyardFromAnywhere(ev game.Event, source *game.Card, _ ga
 // controller is the card's owner (CR 108.4: a card in a graveyard has
 // no controller, and the harvest hands the owner the trigger).
 func WhenThisIsPutIntoAGraveyardFromAnywhere(label string, effect Effect) game.TriggeredAbility {
-	return InGraveyard(OnAny(
+	t := InGraveyard(OnAny(
 		[]game.EventKind{game.EventZoneMove, game.EventMill, game.EventDiscardCard, game.EventCounterSpell},
 		ThisWasPutIntoAGraveyardFromAnywhere, label, effect))
+	// #9054: it fires on the card's own arrival, not while it is there.
+	t.OwnArrival = true
+	return t
 }
 
 // WhenThisIsPutIntoAGraveyardFromAnywhereShuffleTheGraveyardIn is the

@@ -102,6 +102,13 @@ type GraveyardConfig struct {
 	// exiles a spent sorcery before a reanimation target. On in
 	// DefaultConfig; off in BaselineConfig.
 	FuelKeepsReanimationTargets bool
+	// FuelKeepsGraveyardAbilities prices a nonland card in the bot's own
+	// graveyard with an ability that works from there (unearth, scavenge,
+	// Bridge from Below's triggers, a granted one), spent to escape, delve
+	// or another exile cost, as a card it can still cast from there
+	// (graveyard_ability_fuel.go, #9054). On in DefaultConfig; off in
+	// BaselineConfig.
+	FuelKeepsGraveyardAbilities bool
 	// PriceReturnedCards prices a graveyard card that one of the bot's spells
 	// or abilities returns, or lets it cast, by what the card does when it
 	// comes back: its body, enters effect and engine on the battlefield, its
@@ -635,6 +642,8 @@ func graveyardDefaults(c *GraveyardConfig) {
 	c.GraveyardLeaversWorthless = true
 	// #7899: and an escape keeps the creature cards it can bring back.
 	c.FuelKeepsReanimationTargets = true
+	// #9054: and the cards whose own abilities work from there.
+	c.FuelKeepsGraveyardAbilities = true
 	// #6699: a graveyard return is priced by what the card does.
 	c.PriceReturnedCards = true
 	// #7579: Exhume by the creatures it returns, and no mana paid to
@@ -748,6 +757,7 @@ func graveyardBaseline(c *GraveyardConfig) {
 	c.GraveyardPickReturnedWorth = false
 	c.GraveyardLeaversWorthless = false
 	c.FuelKeepsReanimationTargets = false
+	c.FuelKeepsGraveyardAbilities = false
 	c.PriceReturnedCards = false
 	c.PriceEachPlayerReanimation = false
 	c.ReturnRowSkipsCastable = false
