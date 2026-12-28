@@ -1317,6 +1317,10 @@ type triggerAccess struct {
 	// granting them (trigger_keyword_grant.go).
 	keyworded                 map[uuid.UUID]bool
 	keywordSet, keywordStatic bool
+	// keywordOne is set for a grant of combat-only keywords to the one
+	// attacker its triggering event names (Rafiq of the Many's double
+	// strike, #8693).
+	keywordOne bool
 	// countersOn are the objects the item puts counters on (#8208).
 	countersOn map[uuid.UUID]bool
 	// gains lists, by player, the amount of each life gain the item's
@@ -5111,7 +5115,18 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 			a.reads[id] = true
 			a.ownReads = true
 			if z := g.findCardZoneLocked(id); z != nil && z.Kind == ZoneBattlefield {
-				a.writes[id] = true
+				// Combat-only keywords alone (#8693): a keyword grant of
+				// the one attacker, read as #8089's team grants are, so a
+				// pump or a +1/+1 counter of it commutes with it.
+				if combatOnlyKeywords(s.Keywords) {
+					if a.keyworded == nil {
+						a.keyworded = map[uuid.UUID]bool{}
+					}
+					a.keyworded[id] = true
+					a.keywordOne = true
+				} else {
+					a.writes[id] = true
+				}
 			}
 			break
 		}

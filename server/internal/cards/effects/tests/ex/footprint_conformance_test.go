@@ -463,6 +463,8 @@ var footprintConformanceCases = map[string]conformanceCase{
 	// #8579: Frontier Warmonger's menace, on the attacker its event names
 	// (with attacked, grants checks the attacking source).
 	"TheAttackerGainsUntilEOT": {step: effects.TheAttackerGainsUntilEOT{Keywords: []string{"haste"}, Label: "probe haste"}, attacked: true, grants: true},
+	// #8693: an "attacks alone" row names its keywords.
+	"TheAttackerGainsUntilEOT:lone": {step: effects.TheAttackerGainsUntilEOT{Keywords: []string{"haste"}, Label: "probe lone haste", Lone: true}, attacked: true, grants: true},
 	// #8581: Meren of Clan Nel Toth's end step, both ways, and
 	// Mycosynthwave's chaos.
 	"ReturnChosenCardByExperience:hand":        {step: effects.ReturnChosenCardByExperience{}, graveyardTarget: "{2}{G}"},

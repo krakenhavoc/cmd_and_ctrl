@@ -71,7 +71,7 @@ func arrivingKeywordStatics(sts []StaticAbility) bool {
 }
 
 // givesKeywords reports an item of the keyword write class.
-func (a *triggerAccess) givesKeywords() bool { return a.keywordSet || a.keywordStatic }
+func (a *triggerAccess) givesKeywords() bool { return a.keywordSet || a.keywordStatic || a.keywordOne }
 
 // foldKeyworded counts the creatures a keyword grant writes as written. It
 // runs after markRulesLocked on purpose: what a keyword changes about the
@@ -104,6 +104,12 @@ func keywordTieSteps(steps []FootprintStep) bool {
 				return false
 			}
 		case FootprintKeywordsOnYourCreatures:
+		case FootprintKeywordOnSubject:
+			// Only as a grant of combat-only keywords to one attacker
+			// (keywordOne, #8693); keyworded says it was read that way.
+			if !combatOnlyKeywords(s.Keywords) {
+				return false
+			}
 		default:
 			return false
 		}
