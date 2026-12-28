@@ -5284,6 +5284,12 @@ INSTRUCTION named, not what the library can supply — CR 701.17b's
 graveyard leg is NOT a mill (CR 701.14a) and no mill replacement
 touches it.
 
+A card without the word "mill" is not a mill either: "reveals cards until
+…, then puts those cards into their graveyard" (Consuming Aberration), or
+"look at the top N, put the rest into your graveyard". Move those cards with
+`g.PutCardsIntoGraveyardKeyedForEffect`, or with
+`effects.RevealUntilLandsIntoGraveyard` for "until they reveal N land cards".
+
 It can PAUSE, before any card is chosen, so `MillToZoneForEffect`'s
 slice is empty when it did. If your card reads what was milled, use
 `MillToZone{…, ThenTail: …}` / `g.MillToZoneKeyedForEffect` — which you
