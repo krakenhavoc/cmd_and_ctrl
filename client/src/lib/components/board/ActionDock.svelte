@@ -59,6 +59,7 @@
   import BluffChip from "./BluffChip.svelte";
   import GameMenu from "./GameMenu.svelte";
   import type { GameMenuOptions } from "../../gameMenu";
+  import { concessionUndoable } from "../../concession";
   import Icon from "../Icon.svelte";
   import {
     activeDockRequest,
@@ -839,7 +840,11 @@
       <!-- ADR 0111 PR 7 (owner decision 3): the ⋯ menu, out of the command
          bar. Last on the row, opening upward. -->
       {#if menu}
-        <GameMenu {...menu} placement="up" />
+        <GameMenu
+          {...menu}
+          placement="up"
+          concessionUndoable={concessionUndoable(view, viewerID)}
+        />
       {/if}
     </div>
   </div>

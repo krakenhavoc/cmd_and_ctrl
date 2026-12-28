@@ -22,6 +22,7 @@
 import type { AttackerSelection } from "./exert";
 import { exertUnanswered } from "./exert";
 import { enlistUnanswered } from "./enlist";
+import type { GameView } from "./protocol";
 
 export interface StagedAttack {
   attacker: string;
@@ -155,15 +156,27 @@ export function soleTarget(targets: readonly string[]): string | null {
 
 /**
  * pruneStage drops staged creatures that can no longer attack (one that
- * died, was tapped or was declared some other way), keeping the rest in
- * order. Returns the same array when nothing changed.
+ * died, was tapped or was declared some other way), and attacks aimed at
+ * something that can't be attacked any more (#9499: a player who left, a
+ * planeswalker or battle that is gone), keeping the rest in order. Returns
+ * the same array when nothing changed.
  */
 export function pruneStage(
   stage: StagedAttack[],
   canAttack: (cardID: string) => boolean,
+  attackable: (target: string) => boolean = () => true,
 ): StagedAttack[] {
-  const kept = stage.filter((s) => canAttack(s.attacker));
+  const kept = stage.filter((s) => canAttack(s.attacker) && attackable(s.target));
   return kept.length === stage.length ? stage : kept;
+}
+
+/**
+ * stillAttackable reads the server's own list of what the active player may
+ * attack. A frame without the list says nothing, so every target stays.
+ */
+export function stillAttackable(view: GameView | null | undefined, target: string): boolean {
+  const targets = view?.turn?.attack_targets;
+  return !targets || targets.some((t) => t.id === target);
 }
 
 export interface StagedAttackParams {

@@ -461,6 +461,12 @@ until the budget allows it, in order, and refuses nothing; only a seat sending
 over several sockets at once can get `rate_limited`. The server admin is not
 limited.
 
+**A seat that is out** of a game still being played only watches (#9501):
+every action from it is refused with `bad_request`, except its own
+preferences (`set_trigger_order_preference`, `set_auto_answers`,
+`forget_trigger_order`), a host's table settings, and `concede_match`. It can
+still `undo` its own concession.
+
 #### Action types (v0)
 
 All are accepted at face value — there is no rules enforcement at S03.
@@ -530,7 +536,7 @@ sites for verbs the server already accepts.
 | `set_goaded` | no | `{ "instance_id": "<uuid>", "by": "<uuid>" }` | Marks a battlefield creature as goaded by the named player. Empty `by` clears the goad. Added in S10. Since #1571 the goad is enforced: the creature attacks each combat if able and attacks a player other than the goader if able (CR 701.15b), refused as `illegal_attack` / `attack_requirement`. Since #1598 goads stack, one per player (CR 701.15c): a second player's goad is added beside the first, a player who has already goaded the creature refreshes their goad, and each ends as its goader's next turn begins (CR 701.15a). Empty `by` clears every goad on the creature. Since #4131 the creature's controller may set or clear any goad on it; any other seat only goads as itself (`by` is the caller), and clearing is the controller's alone (`you do not control that card`). |
 | `set_poison` | yes | `{ "amount": <int> }` | Sets `player`'s poison counter total. Set semantics (not increment) so two stale tabs don't double-count. Clamped at 0 from below. Added in S10. |
 | `set_energy` | yes | `{ "amount": <int> }` | Sets `player`'s energy counter total. Same shape and clamp posture as `set_poison`. Added in S10. |
-| `set_promise` | no | `{ "from": "<uuid>", "to": "<uuid>", "count": <int> }` | Sets the per-pair "I owe you" promise-token count from `from` → `to`. Set semantics; clamped at 0. Politics scaffold — visual reminder only. Since #4131 only either end of the pair (`from` or `to`) may change it (`bad_request` otherwise). Added in S10. |
+| `set_promise` | no | `{ "from": "<uuid>", "to": "<uuid>", "count": <int> }` | Sets the per-pair "I owe you" promise-token count from `from` → `to`. Set semantics; clamped at 0. Politics scaffold — visual reminder only. Since #4131 only either end of the pair (`from` or `to`) may change it (`bad_request` otherwise). Refused once either player is out of the game (#9501). Added in S10. |
 | `start_vote` | yes | `{ "topic": "<string>", "options": ["<string>", …] }` | Opens a vote with `player` as initiator; since #4131 `player` must be the caller. 2 to 10 options of up to 40 characters, and a `topic` of up to 120, or it is refused. A word on the filter's list is masked in both, as in chat (#8841). Rejects with `bad_request` if a vote is already open (clients must `end_vote` first). Added in S10. |
 | `cast_vote` | yes | `{ "option": <int> }` | Records / overwrites `player`'s ballot at the given option index. Re-voting overwrites. Added in S10. |
 | `end_vote` | no | — | Closes the currently open vote and logs its count (`table_vote`, #8842). A seat handed to a bot closes the vote it had called (#8843). Since #4131 only the player who called the vote may end it, or any seat once that player has been eliminated or left (`bad_request`, "only the player who called the vote can end it"). Added in S10. |

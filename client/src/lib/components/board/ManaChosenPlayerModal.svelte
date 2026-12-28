@@ -27,13 +27,23 @@
 
   const { card, players, onConfirm, onCancel }: Props = $props();
 
-  let chosen = $state(0);
+  // The player picked, by id: the row numbers shift when one leaves (#9500).
+  let chosenID = $state<string | null>(null);
+  const chosen = $derived(
+    Math.max(
+      0,
+      players.findIndex((p) => p.id === chosenID),
+    ),
+  );
+  const choose = (i: number): void => {
+    chosenID = players[i]?.id ?? null;
+  };
   let lastCardID: string | null = null;
   $effect(() => {
     const id = card?.instance_id ?? null;
     if (id !== lastCardID) {
       lastCardID = id;
-      chosen = 0;
+      chosenID = null;
     }
   });
 
@@ -52,15 +62,15 @@
     if (!card) return;
     if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
       e.preventDefault();
-      chosen = Math.max(0, chosen - 1);
+      choose(Math.max(0, chosen - 1));
     } else if (e.key === "ArrowRight" || e.key === "ArrowDown") {
       e.preventDefault();
-      chosen = Math.min(players.length - 1, chosen + 1);
+      choose(Math.min(players.length - 1, chosen + 1));
     } else if (e.key >= "1" && e.key <= "9") {
       const n = Number(e.key) - 1;
       if (n < players.length) {
         e.preventDefault();
-        chosen = n;
+        choose(n);
       }
     }
   }
@@ -94,9 +104,9 @@
             class="player-opt"
             class:on={chosen === i}
             aria-pressed={chosen === i}
-            onclick={() => (chosen = i)}
+            onclick={() => choose(i)}
             ondblclick={() => {
-              chosen = i;
+              choose(i);
               confirm();
             }}
           >
