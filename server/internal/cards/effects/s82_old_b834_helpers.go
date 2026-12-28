@@ -61,6 +61,9 @@ func OldB834OtherCombatantsGetPerOther(side CardPredicate, label string) Effect 
 		others := And(side, OtherThan(item.SourceCardID))
 		n := 0
 		for _, c := range g.BattlefieldCardsForEffect() {
+			if !g.SeesForEffect(item.Controller, &c) {
+				continue
+			}
 			if others(g, item.Controller, c) {
 				n++
 			}

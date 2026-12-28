@@ -55,9 +55,12 @@ func OldB717AnOpponentCastIfEnchantment(spell CardPredicate) When {
 // resolves the destruction happens whether or not the enchantment could be
 // sacrificed: the two are one instruction each, not "if you do".
 func OldB717UpkeepWipe(label string, atLeast int, match CardPredicate, cantBeRegenerated bool) game.TriggeredAbility {
-	count := func(g *game.Game, _ uuid.UUID) bool {
+	count := func(g *game.Game, controller uuid.UUID) bool {
 		n := 0
 		for _, c := range g.BattlefieldCardsForEffect() {
+			if !g.SeesForEffect(controller, &c) {
+				continue
+			}
 			if match(g, uuid.Nil, c) {
 				n++
 			}

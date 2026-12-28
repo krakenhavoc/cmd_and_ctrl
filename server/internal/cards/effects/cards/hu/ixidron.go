@@ -57,7 +57,7 @@ func init() {
 			return effects.TurnFaceDown{
 				Source:  self.InstanceID,
 				Targets: effects.OtherNontokenCreaturesOnBattlefield(ctx.Game, self.InstanceID),
-			}.Apply(ctx)
+			}.Apply(ctx.AsGroupMember())
 		},
 		Static: []game.StaticAbility{{
 			Label:    "Power and toughness are each equal to the number of face-down creatures on the battlefield.",
@@ -66,8 +66,8 @@ func init() {
 			AppliesTo: func(target *game.Card, _ *game.Game, source *game.Card) bool {
 				return target.InstanceID == source.InstanceID
 			},
-			Apply: func(ch *game.Characteristic, _ *game.Card, g *game.Game, _ *game.Card) {
-				n := effects.FaceDownCreaturesOnBattlefield(g)
+			Apply: func(ch *game.Characteristic, _ *game.Card, g *game.Game, source *game.Card) {
+				n := effects.FaceDownCreaturesOnBattlefield(g, source.Controller)
 				ch.Power = n
 				ch.Toughness = n
 			},

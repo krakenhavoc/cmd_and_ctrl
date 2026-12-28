@@ -2156,6 +2156,12 @@ func (g *Game) registerScopedEffectLocked(sourceID uuid.UUID, affected []Affecte
 	if g.controlChangeBarredLocked(affected, mods) {
 		return false
 	}
+	// CR 801.10 (#9146): "all creatures get -X/-X" affects only what the
+	// resolving spell or ability's controller can reach. The set is
+	// locked now (CR 611.2c), so the range is applied to it once, here.
+	if affected = g.affectedWithinInfluenceLocked(affected); len(affected) == 0 {
+		return false
+	}
 	return g.appendScopedEffectLocked(sourceID, affected, ScopeNone, uuid.Nil, mods, d, label, ts)
 }
 
@@ -2646,6 +2652,7 @@ func adaptScopedEffects(records []ScopedEffect) []ContinuousEffect {
 				},
 				source:    src,
 				timestamp: e.Timestamp,
+				lockedSet: e.Scope == ScopeNone,
 			})
 		}
 	}

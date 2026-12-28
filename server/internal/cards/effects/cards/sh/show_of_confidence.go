@@ -25,7 +25,7 @@ func init() {
 		OracleID:     "6f7c29ff-955c-496b-9300-2efb9e99ba2d",
 		Name:         "Show of Confidence",
 		Completeness: effects.CompletenessFull,
-		Targets:      effects.TargetCreature("target creature"),
+		Targets:      effects.Beneficial(effects.TargetCreature("target creature")),
 		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "vigilance")), game.AnswerPump|game.AnswerCombatGrant),
 		Triggered:    []game.TriggeredAbility{effects.S82OldB40CopyPerOtherInstantOrSorcery()},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

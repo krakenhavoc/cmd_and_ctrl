@@ -1,0 +1,2 @@
+date,tool,rev,table,seats,games,estimate,note
+2026-12-27T22:15:22Z,strength,feat/bot-r11-look12-1@c9a802504e32,curated,4,288,0,heuristic vs heuristic-without:BlockTrickReadsSeenHand

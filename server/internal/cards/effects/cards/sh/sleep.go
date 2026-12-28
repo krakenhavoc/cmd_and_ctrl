@@ -22,7 +22,7 @@ func init() {
 				return nil
 			}
 			ids := effects.B751CreatureIDs(ctx.Game, ts[0].ID)
-			return (effects.TapAndFreeze{Targets: ids, Player: ts[0].ID, Label: "Sleep"}).Apply(ctx)
+			return (effects.TapAndFreeze{Targets: ids, Player: ts[0].ID, Label: "Sleep"}).Apply(ctx.AsGroupMember())
 		},
 	})
 }

@@ -20,8 +20,19 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 // in hand (manaShort), and is otherwise worth what a late land is.
 
 // drawValue is cardValue for the card the bot draws next. With
-// ScryBySources off it is cardValue, as before.
+// ScryBySources off it is cardValue, as before. With TopReadsMiracle a
+// miracle card is priced at the better of its mana cost and its miracle
+// cost (miracle_top.go, #9590).
 func (st *state) drawValue(cfg Config, c *protocol.CardView) float64 {
+	v := st.drawValueAt(cfg, c)
+	if m, ok := st.miracleDrawValue(cfg, c); ok && m > v {
+		return m
+	}
+	return v
+}
+
+// drawValueAt is drawValue at the card's own mana cost.
+func (st *state) drawValueAt(cfg Config, c *protocol.CardView) float64 {
 	if !cfg.ScryBySources || c == nil {
 		return st.cardValue(cfg, c)
 	}

@@ -31,7 +31,7 @@ func init() {
 					Target: c.InstanceID,
 					Kind:   game.BlockRequirementBlocks,
 					Label:  "Predatory Rampage — blocks this turn if able",
-				}).Apply(ctx); err != nil {
+				}).Apply(ctx.AsGroupMember()); err != nil {
 					return err
 				}
 			}

@@ -43,7 +43,7 @@ func init() {
 				Targets: others,
 				Of:      model,
 				Label:   "Mirrorweave — becomes a copy until end of turn",
-			}.Apply(ctx)
+			}.Apply(ctx.AsGroupMember())
 		},
 	})
 }

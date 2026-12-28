@@ -2187,10 +2187,7 @@ func (g *Game) AdvanceStep() (Turn, error) {
 	switch g.driveStepToEndLocked() {
 	case driveStepEnded:
 		// The last pass wrapped with an empty stack and ended the
-		// step itself. That path runs the same entry hooks this one
-		// does; finish with the state checks below so AdvanceStep's
-		// postcondition is the same however the step ended.
-		g.runStateChecksLocked()
+		// step itself, and began the next one exactly as below.
 		return g.Turn, nil
 	case driveHalted:
 		// A prompt, a loop notice or the game ending stopped the
@@ -2200,14 +2197,13 @@ func (g *Game) AdvanceStep() (Turn, error) {
 		return g.Turn, nil
 	}
 	g.advanceCursorLocked()
-	g.runStepEntryHooksLocked()
 	// CR 117.5 / 704.3: SBAs fire whenever a player would get
 	// priority. AdvanceStep lands on a priority-granting step (Untap
 	// and Cleanup auto-advance through their hooks), so this is such
 	// a boundary — run the SBA + APNAP-trigger-drain loop to catch
 	// 0-life losses, lethal damage, 0-loyalty planeswalkers, etc.
 	// that accumulated during the prior step without a priority pass.
-	g.runStateChecksLocked()
+	g.beginStepLocked()
 	return g.Turn, nil
 }
 
@@ -3554,21 +3550,28 @@ func (g *Game) PlayerByID(id uuid.UUID) *Player {
 func (g *Game) ControllerOfCard(instanceID uuid.UUID) (uuid.UUID, bool) {
 	g.mu.RLock()
 	defer g.mu.RUnlock()
-	z, pos := g.locateCardLocked(instanceID)
-	if z == nil {
-		return uuid.Nil, false
-	}
-	return z.Cards[pos].Controller, true
+	return g.ControllerOfCardForEffect(instanceID)
 }
 
 // ControllerOfCardForEffect is ControllerOfCard for a caller that
 // already holds g.mu (the legal enumerator, #6716).
+//
+// Only a permanent and a spell have a controller; of any other card the
+// answer is its owner (CR 108.4, CR 108.4a). Card.Controller off the
+// battlefield still names whoever controlled the permanent it was.
 func (g *Game) ControllerOfCardForEffect(instanceID uuid.UUID) (uuid.UUID, bool) {
 	z, pos := g.locateCardLocked(instanceID)
 	if z == nil {
 		return uuid.Nil, false
 	}
-	return z.Cards[pos].Controller, true
+	c := &z.Cards[pos]
+	switch z.Kind {
+	case ZoneHand, ZoneLibrary, ZoneGraveyard, ZoneExile, ZoneCommand:
+		if c.Owner != uuid.Nil {
+			return c.Owner, true
+		}
+	}
+	return c.Controller, true
 }
 
 // playerByIDLocked is the unlocked variant of PlayerByID. The caller

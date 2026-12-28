@@ -52,7 +52,7 @@ var b52SutinaLandReturned = effects.RegisterPermanentsPick("prompt-run/bns-b52-s
 			if !effects.OnBattlefield(ctx.Game, id) {
 				continue
 			}
-			if err := (effects.BounceToHand{Target: id}).Apply(ctx); err != nil {
+			if err := (effects.BounceToHand{Target: id}).Apply(ctx.AsGroupMember()); err != nil {
 				return err
 			}
 			return effects.ReflexiveTrigger{

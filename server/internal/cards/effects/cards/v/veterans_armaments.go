@@ -32,7 +32,7 @@ func init() {
 				effects.OnAny([]game.EventKind{game.EventAttack, game.EventBlock}, effects.ThisAttacksOrBlocks,
 					"Veteran's Armaments — it gets +1/+1 until end of turn for each attacking creature",
 					func(g *game.Game, item *game.StackItem) error {
-						n := effects.AttackingCreatureCount(g)
+						n := effects.AttackingCreatureCount(g, item.Controller)
 						if n == 0 || !effects.OnBattlefield(g, item.SourceCardID) {
 							return nil
 						}

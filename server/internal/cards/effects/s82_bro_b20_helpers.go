@@ -25,10 +25,13 @@ var S82BroB20DragonEngineDiscard = MayYes("confirm/phyrexian-dragon-engine-disca
 
 // s82BroB20AttackingCreatures counts the creatures attacking right now,
 // whoever controls them: "X is the number of attacking creatures".
-func S82BroB20AttackingCreatures(g *game.Game) int {
+func S82BroB20AttackingCreatures(g *game.Game, viewer uuid.UUID) int {
 	n := 0
 	for i := range g.Battlefield.Cards {
 		c := &g.Battlefield.Cards[i]
+		if !g.SeesForEffect(viewer, c) {
+			continue
+		}
 		if c.AttackingTarget != uuid.Nil && c.IsCreature() {
 			n++
 		}
@@ -138,7 +141,7 @@ var s82BroB20SaheeliTapArtifact = AskedPick("choose-cards/saheeli-filigree-maste
 	if !ok || !OnBattlefield(ctx.Game, c.InstanceID) || c.Tapped || c.Controller != ctx.Controller() || !c.IsArtifact() {
 		return nil
 	}
-	if err := (TapTarget{Target: c.InstanceID}).Apply(ctx); err != nil {
+	if err := (TapTarget{Target: c.InstanceID}).Apply(ctx.AsGroupMember()); err != nil {
 		return err
 	}
 	return DrawCards{N: 1}.Apply(ctx)

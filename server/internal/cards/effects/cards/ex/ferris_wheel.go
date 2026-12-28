@@ -35,7 +35,8 @@ func init() {
 				if len(ts) == 0 || ts[0].Kind != game.TargetCard {
 					return nil
 				}
-				g.PhaseOutUntilVisitRollForEffect(game.ObjectRef{ID: item.SourceCardID, Epoch: item.SourceEpoch}, item.Controller, 3, ts[0].ID)
+				wheel, _ := g.SourceObjectForEffect(item)
+				g.PhaseOutUntilVisitRollForEffect(wheel, item.Controller, 3, ts[0].ID)
 				return nil
 			}), target),
 		},

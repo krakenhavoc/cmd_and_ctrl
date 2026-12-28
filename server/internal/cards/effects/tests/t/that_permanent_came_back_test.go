@@ -18,23 +18,29 @@ import (
 // to what was there before: the creature is back under its owner's control.
 func diesAndReturnsInResponse(t *testing.T, g *game.Game, owner *game.Player, id uuid.UUID) {
 	t.Helper()
+	diesAndReturnsTo(t, g, owner, owner, id)
+}
+
+// diesAndReturnsTo is diesAndReturnsInResponse with the spells cast by `caster`.
+func diesAndReturnsTo(t *testing.T, g *game.Game, caster, owner *game.Player, id uuid.UUID) {
+	t.Helper()
 	before := effectstest.ObjectOf(t, g, id)
 	pass := func() {
 		if err := g.PassPriority(); err != nil {
 			t.Fatalf("pass: %v", err)
 		}
 	}
-	for i := 0; i < 4 && g.Seats[g.Turn.PriorityHolder].ID != owner.ID; i++ {
+	for i := 0; i < 4 && g.Seats[g.Turn.PriorityHolder].ID != caster.ID; i++ {
 		pass()
 	}
 	for _, s := range []struct{ name, oracle string }{
 		{"Undying Evil", "3ceaeb1b-8b25-453d-ac09-e466cfdd9c77"},
 		{"Murder", "938b4e2c-88d9-4637-bc00-e228920c9a78"},
 	} {
-		for i := 0; i < 4 && g.Seats[g.Turn.PriorityHolder].ID != owner.ID; i++ {
+		for i := 0; i < 4 && g.Seats[g.Turn.PriorityHolder].ID != caster.ID; i++ {
 			pass()
 		}
-		spell := effectstest.CastFromHandForTest(t, g, owner, s.name, "Instant", "", s.oracle,
+		spell := effectstest.CastFromHandForTest(t, g, caster, s.name, "Instant", "", s.oracle,
 			game.CastSpellParams{Targets: []game.TargetRef{{Kind: game.TargetCard, ID: id}}})
 		for i := 0; i < 8 && g.Stack.Contains(spell); i++ {
 			pass()

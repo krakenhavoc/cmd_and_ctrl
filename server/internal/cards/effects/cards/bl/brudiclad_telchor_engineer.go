@@ -83,6 +83,6 @@ var brudicladChosen = effects.RegisterPermanentsPick("prompt-run/brudiclad-token
 			Of:       chosen[0],
 			Duration: effects.CopyIndefinite,
 			Label:    "Brudiclad, Telchor Engineer — becomes a copy of the chosen token",
-		}.Apply(ctx)
+		}.Apply(ctx.AsGroupMember())
 	},
 })

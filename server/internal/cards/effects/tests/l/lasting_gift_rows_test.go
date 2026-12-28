@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects/effectstest"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
@@ -36,3 +37,56 @@ func TestCounterRowsOffTheBattlefieldAreBeneficial(t *testing.T) {
 		t.Errorf("only %d rows matched; has the labels' wording changed?", scoped)
 	}
 }
+
+// spellGivesCounters is a sentence of a spell that puts +1/+1, shield or
+// keyword counters on any creature it targets, whoever controls it.
+var spellGivesCounters = regexp.MustCompile(`(?i)\b(?:put|distribute) [^.]*(?:\+1/\+1|shield|flying|lifelink) counters? (?:on|among|and) [^.]*\btarget creatures?\b(?: or Vehicle)?(?:[.,]| and\b)`)
+
+// helpsEitherSide are the spells whose counter comes with something worth
+// doing to an opponent's creature, so their clause says nothing.
+var helpsEitherSide = map[string]string{
+	"Slip Out the Back":    "phases the creature out",
+	"Spectacular Showdown": "goads it",
+	"Bioshift":             "takes the counters from another creature of its controller",
+}
+
+// TestCounterSpellsAreBeneficial is #9675: the same on an instant or a
+// sorcery. The bot cast Travel Preparations at two opposing creatures,
+// priced as removing both.
+func TestCounterSpellsAreBeneficial(t *testing.T) {
+	scoped := 0
+	for spec := range effects.Each() {
+		var specs []*game.TargetSpec
+		if spec.Targets != nil {
+			specs = append(specs, spec.Targets)
+		}
+		if spec.Modes != nil {
+			for _, o := range spec.Modes.Options {
+				if o.Targets != nil {
+					specs = append(specs, o.Targets)
+				}
+			}
+		}
+		if len(specs) == 0 || helpsEitherSide[spec.Name] != "" {
+			continue
+		}
+		// A reminder text's "Sacrifice this token: Put a +1/+1 counter on
+		// target creature" and reinforce are abilities, not the spell's.
+		text := abilityText.ReplaceAllString(effectstest.SpellText(t, spec.OracleID), "")
+		if !spellGivesCounters.MatchString(text) {
+			continue
+		}
+		scoped++
+		if !slices.ContainsFunc(specs, func(s *game.TargetSpec) bool {
+			return slices.ContainsFunc(s.Clauses(), func(c game.TargetClause) bool { return c.Beneficial })
+		}) {
+			t.Errorf("%s puts counters on any creature, and no target clause of it is effects.Beneficial", spec.Name)
+		}
+	}
+	if scoped < 60 {
+		t.Errorf("only %d spells matched; has the fixtures' wording changed?", scoped)
+	}
+}
+
+// abilityText is an activated or triggered ability's effect in a card's text.
+var abilityText = regexp.MustCompile(`(?m)(?:: |\bWhen(?:ever)? [^.\n]*, )[^\n]*`)

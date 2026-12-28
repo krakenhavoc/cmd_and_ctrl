@@ -47,6 +47,18 @@ type DeckCard struct {
 	// (game.Purpose.TutorsAnyCard, #8588): Demonic Tutor. Read off the
 	// card's own catalog row, as Wipe is.
 	TutorsAnyCard bool
+	// Miracle is the card's printed miracle cost (CR 702.94a), "" for a
+	// card without one (#9590): Terminus's {W}. A player knows what their
+	// own deck's miracles cost, and orders the top of their library to
+	// draw one first. Read off the card's own catalog row, as Wipe is. A
+	// miracle another card of the deck grants is in MiracleBy.
+	Miracle string
+	// MiracleBy is the miracle cost each card of the seat's own deck that
+	// grants miracle to the cards in its controller's hand would give this
+	// one, by the granting card's name (#9590): Aminatou, Veil Piercer's
+	// "{U}{U}" for Archetype of Imagination. Read off the granting card's
+	// catalog row (game.GrantedMiraclePriceForEffect); nil when none does.
+	MiracleBy map[string]string
 	// Creature is set for a creature card one of the deck's own spells
 	// could return from its owner's graveyard (#8549), with its printed
 	// body: what a player who built a reanimator deck knows its targets
@@ -92,7 +104,7 @@ func OwnDeckOf(g *game.Game, seat uuid.UUID) []DeckCard {
 			owned = append(owned, c)
 			d := byName[c.Name]
 			if d == nil {
-				d = &DeckCard{Name: c.Name, Land: c.IsLand(), ManaValue: c.ManaValue(), Wipe: deckCardWipes(c), TutorsAnyCard: game.CardPurposeOfPtr(c).TutorsAnyCard > 0}
+				d = &DeckCard{Name: c.Name, Land: c.IsLand(), ManaValue: c.ManaValue(), Wipe: deckCardWipes(c), TutorsAnyCard: game.CardPurposeOfPtr(c).TutorsAnyCard > 0, Miracle: printedMiracle(c)}
 				byName[c.Name] = d
 			}
 			d.Count++
@@ -112,6 +124,7 @@ func OwnDeckOf(g *game.Game, seat uuid.UUID) []DeckCard {
 		add(g.Stack)
 		add(g.Exile)
 		add(g.PhasedOut)
+		grantedMiracles(g, seat, owned, byName)
 		returned := g.ReanimationsAmongForEffect(seat, owned)
 		for _, c := range owned {
 			d := byName[c.Name]
@@ -148,6 +161,48 @@ func deckCardWipes(c *game.Card) bool {
 		}
 	}
 	return false
+}
+
+// grantedMiracles fills each card's MiracleBy from the cards of the same
+// deck that grant miracle (#9590). Caller holds the game's read lock.
+func grantedMiracles(g *game.Game, seat uuid.UUID, owned []*game.Card, byName map[string]*DeckCard) {
+	var granters []*game.Card
+	seen := map[string]bool{}
+	for _, c := range owned {
+		if seen[c.Name] {
+			continue
+		}
+		seen[c.Name] = true
+		if game.CardGrantsMiracle(c) {
+			granters = append(granters, c)
+		}
+	}
+	for _, src := range granters {
+		done := map[string]bool{}
+		for _, c := range owned {
+			if done[c.Name] || c == src {
+				continue
+			}
+			done[c.Name] = true
+			if cost := g.GrantedMiraclePriceForEffect(src, seat, *c); cost != "" {
+				d := byName[c.Name]
+				if d.MiracleBy == nil {
+					d.MiracleBy = map[string]string{}
+				}
+				d.MiracleBy[src.Name] = cost
+			}
+		}
+	}
+}
+
+// printedMiracle is c's printed miracle cost, or "" (#9590).
+func printedMiracle(c *game.Card) string {
+	for _, ac := range game.AlternativeCostsFor(game.CatalogKeyOf(c)) {
+		if ac.Key == game.AltCostKeyMiracle {
+			return ac.ManaCost
+		}
+	}
+	return ""
 }
 
 // giveOwnDeck hands the policy its seat's decklist at the first

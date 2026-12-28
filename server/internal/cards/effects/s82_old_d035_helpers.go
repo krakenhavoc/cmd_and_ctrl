@@ -76,9 +76,12 @@ func OldD035GetsPerFaceDownCreature(n int) game.StaticAbility {
 		AppliesTo: func(target *game.Card, _ *game.Game, source *game.Card) bool {
 			return target.InstanceID == source.InstanceID
 		},
-		Apply: func(c *game.Characteristic, _ *game.Card, g *game.Game, _ *game.Card) {
+		Apply: func(c *game.Characteristic, _ *game.Card, g *game.Game, source *game.Card) {
 			down := 0
 			for i := range g.Battlefield.Cards {
+				if !g.SeesForEffect(source.Controller, &g.Battlefield.Cards[i]) {
+					continue
+				}
 				if g.Battlefield.Cards[i].FaceDown && g.Battlefield.Cards[i].IsCreature() {
 					down++
 				}

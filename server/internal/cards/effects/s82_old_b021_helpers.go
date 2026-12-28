@@ -138,7 +138,7 @@ func S82OldB021UntapALand(g *game.Game, item *game.StackItem) error {
 	case 0:
 		return nil
 	case 1:
-		return UntapTarget{Target: tapped[0]}.Apply(NewContext(g, item))
+		return UntapTarget{Target: tapped[0]}.Apply(NewContext(g, item).AsGroupMember())
 	}
 	g.QueueChooseCardsForEffect(game.ChooseCardsPrompt{
 		Chooser:  player,
@@ -159,7 +159,7 @@ func S82OldB021UntapALand(g *game.Game, item *game.StackItem) error {
 var s82OldB021UntapPick = AskedPick("choose-cards/s82-old-b021-hokori-untap-a-land",
 	func(ctx *Context, r game.CardsChosen) error {
 		for _, id := range r.Picked {
-			if err := (UntapTarget{Target: id}).Apply(ctx); err != nil {
+			if err := (UntapTarget{Target: id}).Apply(ctx.AsGroupMember()); err != nil {
 				return err
 			}
 		}

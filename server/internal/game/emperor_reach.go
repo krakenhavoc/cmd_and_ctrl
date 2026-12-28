@@ -139,14 +139,99 @@ func (g *Game) effectReachesAllLocked(ids []uuid.UUID) []uuid.UUID {
 	return out
 }
 
+// affectedWithinInfluenceLocked is CR 801.10 for the locked set of a
+// continuous effect a spell or ability makes as it resolves ("all
+// creatures get -X/-X until end of turn", Toxic Deluge): the members the
+// resolving effect may affect (#9146). The set is locked at resolution
+// (CR 611.2c), so this is asked once, as the record is registered. The
+// input is returned as it is when nothing is filtered.
+//
+// Caller must hold g.mu.
+func (g *Game) affectedWithinInfluenceLocked(set []AffectedObject) []AffectedObject {
+	if !g.emperorInPlayLocked() || g.resolvingControllerLocked() == uuid.Nil {
+		return set
+	}
+	out := set[:0:0]
+	for _, a := range set {
+		if g.effectReachesLocked(a.ID) {
+			out = append(out, a)
+		}
+	}
+	return out
+}
+
+// continuousEffectReachesLocked is CR 801.10 for a continuous effect
+// that picks its objects as each layer pass runs: a static ability ("Creatures
+// your opponents control get -2/-2", Elesh Norn, Grand Cenobite) or a
+// live-rule record. It affects `target` only when the target is within
+// the range of influence of the effect's controller: the source's
+// controller, or its owner when it has none. The target is placed with
+// its controller, or its owner when it has none, and a battle with its
+// protector too (CR 801.2d). Always true at a table without a limited
+// range, for a source or target the gate can't place, and for a plane or
+// phenomenon (CR 801.18) (#9146).
+//
+// Caller must hold g.mu (the layer pass does).
+func (g *Game) continuousEffectReachesLocked(source, target *Card) bool {
+	if g == nil || source == nil || target == nil || !g.emperorInPlayLocked() {
+		return true
+	}
+	ctrl := source.Controller
+	if ctrl == uuid.Nil {
+		ctrl = source.Owner
+	}
+	if g.cardWithinInfluenceLocked(ctrl, target) {
+		return true
+	}
+	return g.planarCardLocked(source.InstanceID) != nil
+}
+
+// cardWithinInfluenceLocked reports whether the card c is within the
+// range of influence of player `of`, placed with its controller, or its
+// owner when it has none, and a battle with its protector too (CR
+// 801.2d). True at a table without a limited range, and for a player or
+// card the gate can't place.
+//
+// Caller must hold g.mu.
+func (g *Game) cardWithinInfluenceLocked(of uuid.UUID, c *Card) bool {
+	if c == nil || of == uuid.Nil || !g.emperorInPlayLocked() {
+		return true
+	}
+	holder := c.Controller
+	if holder == uuid.Nil {
+		holder = c.Owner
+	}
+	if holder == uuid.Nil || g.WithinInfluenceLocked(of, holder) {
+		return true
+	}
+	return c.ProtectorPlayerID != uuid.Nil && g.WithinInfluenceLocked(of, c.ProtectorPlayerID)
+}
+
+// SeesForEffect is CR 801.11 for one object: "If a spell or ability
+// requires information from the game, it gets only information from
+// within its controller's range of influence. It doesn't see objects or
+// events outside its controller's range of influence." It reports
+// whether a spell or ability `viewer` controls sees the card c, placed
+// as cardWithinInfluenceLocked places it (#9148). A count over the board
+// ("for each other creature on the battlefield", Coat of Arms) asks it
+// of each card it counts, through effects.CountSeenOnBattlefield. Always
+// true at a table without a limited range.
+//
+// Caller must hold g.mu (a resolution or a layer pass does).
+func (g *Game) SeesForEffect(viewer uuid.UUID, c *Card) bool {
+	return g.cardWithinInfluenceLocked(viewer, c)
+}
+
 // triggerEventInInfluenceLocked reports whether a trigger event happened
 // entirely within the range of influence of the source's controller (CR
 // 801.7). The event is placed by what it names: its actor, its target
-// (a player or an object) and its card. An object that has left the
-// battlefield is placed with its owner, the zone it is in now; CR 801.7a
-// looks at the game state before or after the event as appropriate, and
-// a card is in its owner's graveyard, hand or library afterwards, so for
-// a permanent that changed control the reading is the after-state.
+// (a player or an object) and its card. CR 801.7a looks at the game
+// state before or after the event as appropriate (603.6, 603.10): a
+// permanent that has left the battlefield (EventLTB, which looks back,
+// 603.10a) is placed with the player who controlled it as it last existed
+// there, so a creature Carissa controls but Alex owns dies within
+// Carissa's range, not Alex's (the rule's Extractor Demon example). Any
+// other card is placed where it is now, the after-state.
 //
 // The beginning of a step or phase names no object and is not gated: it
 // is an event of the turn, which every player shares.
@@ -163,9 +248,34 @@ func (g *Game) triggerEventInInfluenceLocked(ev Event, source Card) bool {
 	if ctrl == uuid.Nil || g.planarCardLocked(source.InstanceID) != nil {
 		return true
 	}
+	// CR 801.7a (#8523): a permanent changing controller moves out of one
+	// player's range of influence and into another's. Its own "when you
+	// gain control of ~" or "when you lose control of ~" is about that
+	// move: the after-state places it with the player who gained it and
+	// the before-state with the player who lost it, and the trigger's
+	// controller is that player, so the event is within their range. The
+	// other player is where the permanent came from or went to, which
+	// the rule's Extractor Demon example leaves out, as it leaves out the
+	// graveyard. A control change another permanent watches still names
+	// both players and the permanent, so all three must be in range.
+	if ev.Kind == EventControlChanged && ev.CardID == source.InstanceID {
+		return true
+	}
 	for _, id := range [...]uuid.UUID{ev.Actor, ev.Target, ev.CardID} {
 		if id == source.InstanceID {
 			continue
+		}
+		if id == ev.CardID {
+			// CR 801.7a, 603.10a (#9148): a leaves-the-battlefield event
+			// looks back in time, so the permanent is placed with the
+			// player who controlled it on the battlefield, not with the
+			// owner whose graveyard it went to.
+			if was, known := ev.LeftUnderControlOf(); known {
+				if !g.WithinInfluenceLocked(ctrl, was) {
+					return false
+				}
+				continue
+			}
 		}
 		if !g.reachesLocked(ctrl, id) {
 			return false
@@ -328,4 +438,107 @@ func (g *Game) PreventionReachesForEffect(controller, effectSource uuid.UUID, ev
 		return source() && recipient()
 	}
 	return (!namesSource || source()) && (!namesRecipient || recipient())
+}
+
+// PreventionNames is what a prevention static's text names, for CR
+// 801.13b: "If a spell or ability creates an effect that prevents damage
+// that would be dealt by a source, it can affect only sources within the
+// spell or ability's controller's range of influence. If [it] prevents
+// damage that would be dealt to a permanent or player, it can affect only
+// permanents and players within [that] range. If [it] prevents damage,
+// but neither the source nor the would-be recipient of the damage is
+// specified, it prevents damage only if both the source and recipient of
+// that damage are within [that] range."
+type PreventionNames uint8
+
+const (
+	// PreventionNamesUndeclared is the zero value: no range is applied.
+	// No catalog row is left at it.
+	PreventionNamesUndeclared PreventionNames = iota
+	// PreventionNamesRecipient is "damage that would be dealt to X":
+	// "prevent all damage that would be dealt to this creature", "if a
+	// source would deal damage to you".
+	PreventionNamesRecipient
+	// PreventionNamesSource is "damage that would be dealt by X":
+	// "prevent all damage that would be dealt by enchanted creature",
+	// "by instant and sorcery spells".
+	PreventionNamesSource
+	// PreventionNamesBoth is "damage X would deal to Y": "if a creature
+	// would deal damage to you", "dealt to this creature by Walls".
+	PreventionNamesBoth
+	// PreventionNamesNeither is damage with neither named: "prevent all
+	// combat damage", which needs both in range.
+	PreventionNamesNeither
+	// PreventionNamesSourceOrRecipient is "dealt to and dealt by X" (Fog
+	// Bank, Gaseous Form): two preventions in one row, one naming the
+	// recipient and one the source, so it applies when either the
+	// recipient or the source is within range.
+	PreventionNamesSourceOrRecipient
+	// PreventionNamesGated marks a row whose own AppliesTo already asks
+	// PreventionReachesForEffect (the effects.PreventionStatic builder).
+	PreventionNamesGated
+)
+
+// WithPreventionReach returns the rows with CR 801.13b applied to every
+// prevention static that declares what it names (#9147): its AppliesTo
+// then also asks whether its controller's range reaches what it names.
+// The catalog calls it once, as a card's, a token's or an emblem's rows
+// are registered, so every reader of the rows sees the same answer. A
+// row with nothing to apply is returned as it is, and so is a slice with
+// no such row.
+func WithPreventionReach(rows []ReplacementEffect) []ReplacementEffect {
+	var out []ReplacementEffect
+	for i, r := range rows {
+		if !r.Prevention || r.PreventionNames == PreventionNamesUndeclared || r.PreventionNames == PreventionNamesGated {
+			continue
+		}
+		if out == nil {
+			out = slices.Clone(rows)
+		}
+		out[i] = r.withPreventionReach()
+	}
+	if out == nil {
+		return rows
+	}
+	return out
+}
+
+func (r ReplacementEffect) withPreventionReach() ReplacementEffect {
+	inner, names := r.AppliesTo, r.PreventionNames
+	r.AppliesTo = func(ev *ReplacementEvent, g *Game, src *Card) bool {
+		if inner != nil && !inner(ev, g, src) {
+			return false
+		}
+		return g.staticPreventionReachesLocked(names, src, ev)
+	}
+	return r
+}
+
+// staticPreventionReachesLocked is CR 801.13b for a prevention static on
+// `src` that names what `names` says. Its controller is the card's
+// controller, or its owner when it has none (an emblem, CR 114.2).
+//
+// Caller must hold g.mu (the AppliesTo of a replacement effect does).
+func (g *Game) staticPreventionReachesLocked(names PreventionNames, src *Card, ev *ReplacementEvent) bool {
+	if g == nil || src == nil || !g.emperorInPlayLocked() {
+		return true
+	}
+	ctrl := src.Controller
+	if ctrl == uuid.Nil {
+		ctrl = src.Owner
+	}
+	switch names {
+	case PreventionNamesRecipient:
+		return g.PreventionReachesForEffect(ctrl, src.InstanceID, ev, false, true)
+	case PreventionNamesSource:
+		return g.PreventionReachesForEffect(ctrl, src.InstanceID, ev, true, false)
+	case PreventionNamesBoth:
+		return g.PreventionReachesForEffect(ctrl, src.InstanceID, ev, true, true)
+	case PreventionNamesNeither:
+		return g.PreventionReachesForEffect(ctrl, src.InstanceID, ev, false, false)
+	case PreventionNamesSourceOrRecipient:
+		return g.PreventionReachesForEffect(ctrl, src.InstanceID, ev, true, false) ||
+			g.PreventionReachesForEffect(ctrl, src.InstanceID, ev, false, true)
+	}
+	return true
 }

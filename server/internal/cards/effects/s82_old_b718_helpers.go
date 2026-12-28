@@ -13,9 +13,12 @@ import (
 // lands than each other player" (Rivalry): strictly more than every other
 // player still in the game. A player alone at the table has no other player
 // to beat and passes.
-func OldB718ControlsMoreLandsThanEachOtherPlayer(g *game.Game, player uuid.UUID) bool {
+func OldB718ControlsMoreLandsThanEachOtherPlayer(g *game.Game, viewer, player uuid.UUID) bool {
 	lands := map[uuid.UUID]int{}
 	for _, c := range g.BattlefieldCardsForEffect() {
+		if !g.SeesForEffect(viewer, &c) {
+			continue
+		}
 		if c.IsLand() {
 			lands[c.Controller]++
 		}

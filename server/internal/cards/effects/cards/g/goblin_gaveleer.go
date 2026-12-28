@@ -29,7 +29,7 @@ func init() {
 			SubLayer:  game.SubLayer7C_Modify,
 			AppliesTo: effects.SelfOnly,
 			Apply: func(c *game.Characteristic, target *game.Card, g *game.Game, _ *game.Card) {
-				c.Power += 2 * effects.S82AfrB08EquipmentAttachedTo(g, target.InstanceID)
+				c.Power += 2 * effects.S82AfrB08EquipmentAttachedTo(g, target.Controller, target.InstanceID)
 			},
 		}},
 	})

@@ -42,6 +42,13 @@ import (
 // self-flicker's "return it with a +1/+1 counter" — is not caught,
 // because the move happened during this resolution.
 //
+// "It" and "that creature" in a triggered ability are asked the same way
+// (IsNewTriggerSubject, ADR 0018 amendment 2026-12-28): the permanent the
+// triggering event's CardID names, compared with the object the trigger
+// recorded as it triggered. The event's Source and Target are not recorded,
+// and DealDamage and calls made on the game directly do not ask; those
+// bodies ask TriggeringPermanentHere or TriggerSubjectHere.
+//
 // Keying on the ID alone cannot tell "this" from "each creature you
 // control" when the set happens to reach the source: the source's new
 // object is a legitimate member of that set (CR 400.7, CR 611.2c). So
@@ -87,7 +94,44 @@ func (c *Context) IsNewSourceObject(target uuid.UUID) bool {
 	if c == nil || c.groupMember {
 		return false
 	}
-	return c.IsNewSourceObjectAsThis(target)
+	return c.IsNewSourceObjectAsThis(target) || c.IsNewTriggerSubject(target)
+}
+
+// IsNewTriggerSubject is the same question about "it" / "that creature": the
+// permanent the trigger's event named, back on the battlefield as a new
+// object (game.TriggerSubjectIsNewObjectForEffect). The source is asked by
+// IsNewSourceObjectAsThis. Honours AsGroupMember.
+func (c *Context) IsNewTriggerSubject(target uuid.UUID) bool {
+	if c == nil || c.groupMember || c.Item == nil || c.Game == nil || target == c.Item.SourceCardID {
+		return false
+	}
+	return c.Game.TriggerSubjectIsNewObjectForEffect(c.Item, target)
+}
+
+// TriggerSubjectHere reports whether `id`, the permanent the trigger's event
+// named, is still on the battlefield as the object the event was about. The
+// check for a body whose first half happens elsewhere: "move a counter from
+// this creature onto it" removes nothing when there is no "it" to move the
+// counter onto. A trigger saved before subjects were kept has no object to
+// compare, and is judged by the battlefield alone.
+func (c *Context) TriggerSubjectHere(id uuid.UUID) bool {
+	return OnBattlefield(c.Game, id) && !c.IsNewTriggerSubject(id)
+}
+
+// TriggerSubjectInfo is TriggeringPermanent for a body that reads the
+// permanent after acting on it: as it is now, or as it last existed once it
+// has gone, including when its card is back as a new object (CR 608.2h). A
+// trigger saved before subjects were kept reads the permanent there now.
+func (c *Context) TriggerSubjectInfo() (game.PermanentInfo, bool) {
+	tc := c.Trigger()
+	if tc.Object != nil || !tc.Fired() {
+		return c.TriggeringPermanent()
+	}
+	ref, ok := c.Game.PermanentRefForEffect(tc.Event.CardID)
+	if !ok {
+		return game.PermanentInfo{}, false
+	}
+	return c.Game.PermanentForEffect(ref)
 }
 
 // isNewSourceObjectAsThis is isNewSourceObject for a site that names

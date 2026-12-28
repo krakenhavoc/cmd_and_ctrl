@@ -59,7 +59,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.AtYourUpkeep("Hauken's Insight — exile the top card of your library face down; you may look at it", func(g *game.Game, item *game.StackItem) error {
 				return effects.ExileTopFaceDownLinked{
-					Source:   effects.HiddenRefOfActivation(item),
+					Source:   effects.HiddenRefOfTrigger(g, item),
 					Name:     "Hauken's Insight",
 					Required: true,
 				}.Apply(effects.NewContext(g, item))

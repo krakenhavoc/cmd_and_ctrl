@@ -29,7 +29,7 @@ func init() {
 					if !effects.OnBattlefield(g, item.SourceCardID) || g.AbilitySourceIsNewObjectForEffect(item) {
 						return nil
 					}
-					n := effects.S82OldB545OtherAttackingOfSubtype(g, item.SourceCardID, "Kithkin")
+					n := effects.S82OldB545OtherAttackingOfSubtype(g, item.Controller, item.SourceCardID, "Kithkin")
 					if n <= 0 {
 						return nil
 					}

@@ -40,7 +40,7 @@ func init() {
 							Keywords: []string{"haste"},
 							Text:     "creatures with haste",
 							Label:    "Samut's Training Grounds — can't be blocked except by creatures with haste",
-						}).Apply(ctx); err != nil {
+						}).Apply(ctx.AsGroupMember()); err != nil {
 							return err
 						}
 					}

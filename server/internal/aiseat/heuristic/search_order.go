@@ -41,7 +41,7 @@ import (
 // own open library search, by the price of taking it alone. Nil with the
 // switch off or no such search open, which keeps the library's order.
 func (p *Policy) SearchOrder(in aiseat.Input) legal.SearchOrder {
-	if !p.cfg.SearchOrderByPick && !p.cfg.LookOrderByPick {
+	if !p.cfg.SearchOrderByPick && !p.cfg.LookOrderByPick && !p.cfg.ScryKeepsByRank {
 		return nil
 	}
 	p.mu.Lock()
@@ -56,6 +56,13 @@ func (p *Policy) SearchOrder(in aiseat.Input) legal.SearchOrder {
 		switch {
 		case ch.Kind == choiceSearchLibrary && p.cfg.SearchOrderByPick:
 		case ch.Kind == choiceChooseCards && p.cfg.LookOrderByPick && ch.ChooseMax > 1 && st.ownLibraryLook(ch):
+		case (ch.Kind == choiceScry || ch.Kind == choiceSurveil) && p.cfg.ScryKeepsByRank && st.ownLibraryLook(ch):
+			// #9141: a scry's cards by the price of keeping each
+			// (scry_rank.go).
+			for id, v := range p.scryKeepScores(st, ch) {
+				score[id] = v
+			}
+			continue
 		default:
 			continue
 		}

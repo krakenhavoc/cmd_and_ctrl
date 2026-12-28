@@ -316,7 +316,19 @@ func (pw *pressureWatch) report(g *game.Game) *PressureReport {
 		// control changed (a deploy at an Emperor table, CR 804.2; a
 		// Mind Control), from the change until it leaves the
 		// battlefield: its removal hit that position, not its owner.
+		// #9048: so is a permanent's controller from its entry, which
+		// the entering zone move names as its actor: Rise of the Dark
+		// Realms puts other players' creatures onto the battlefield
+		// under its caster's control.
 		held := map[uuid.UUID]int{}
+		// controllerOf is the position a permanent's harm lands on: its
+		// controller while held says so, else its seat or owner.
+		controllerOf := func(id uuid.UUID) (int, bool) {
+			if p, ok := held[id]; ok {
+				return p, true
+			}
+			return seatOf(id)
+		}
 		for _, ev := range g.Events {
 			if ev.Kind == game.EventTurnBegan {
 				seq = ev.Amount
@@ -366,6 +378,11 @@ func (pw *pressureWatch) report(g *game.Game) *PressureReport {
 				if ev.OldZone == game.ZoneBattlefield {
 					delete(held, ev.CardID)
 				}
+				if ev.NewZone == game.ZoneBattlefield && ev.OldZone != game.ZoneBattlefield {
+					if p, ok := pw.pos[ev.Actor.String()]; ok && ev.CardID != uuid.Nil {
+						held[ev.CardID] = p
+					}
+				}
 				if ev.OldZone != game.ZoneBattlefield || ev.LeaveController == uuid.Nil {
 					continue
 				}
@@ -387,7 +404,7 @@ func (pw *pressureWatch) report(g *game.Game) *PressureReport {
 				}
 			case game.EventBecomesTarget:
 				src, ok1 = seatOf(ev.Actor)
-				dst, ok2 = seatOf(ev.Target)
+				dst, ok2 = controllerOf(ev.Target)
 				if ok1 && ok2 && src != dst {
 					pw.turn(seq).Targeted[src][dst]++
 				}

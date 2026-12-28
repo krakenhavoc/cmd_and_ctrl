@@ -91,7 +91,7 @@ var opponentTakesControlPicked = RegisterPermanentsPick("prompt-run/opponent-tak
 			if !OnBattlefield(ctx.Game, id) {
 				continue
 			}
-			if err := (GainControl{Target: id, Controller: r.Carry[0], Duration: d, Label: "gains control while the source remains on the battlefield"}).Apply(ctx); err != nil {
+			if err := (GainControl{Target: id, Controller: r.Carry[0], Duration: d, Label: "gains control while the source remains on the battlefield"}).Apply(ctx.AsGroupMember()); err != nil {
 				return err
 			}
 		}

@@ -50,7 +50,7 @@ var overburdenReturned = effects.RegisterPermanentsPick("prompt-run/s82-old-b674
 			if !effects.OnBattlefield(ctx.Game, id) {
 				continue
 			}
-			if err := (effects.BounceToHand{Target: id}).Apply(ctx); err != nil {
+			if err := (effects.BounceToHand{Target: id}).Apply(ctx.AsGroupMember()); err != nil {
 				return err
 			}
 		}

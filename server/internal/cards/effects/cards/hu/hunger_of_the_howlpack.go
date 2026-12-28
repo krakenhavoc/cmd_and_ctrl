@@ -22,7 +22,7 @@ func init() {
 		Name:         "Hunger of the Howlpack",
 		Purpose:      game.Purpose{Answers: game.AnswerPump},
 		Completeness: effects.CompletenessFull,
-		Targets:      effects.TargetCreature("target creature"),
+		Targets:      effects.Beneficial(effects.TargetCreature("target creature")),
 		OnResolve:    effects.GapB170HungerCounters,
 	})
 }

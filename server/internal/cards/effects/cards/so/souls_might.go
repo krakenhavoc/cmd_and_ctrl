@@ -19,7 +19,7 @@ func init() {
 		OracleID:     "a3538a5e-3d08-4c61-bcb4-ef1f5e5b659d",
 		Name:         "Soul's Might",
 		Completeness: effects.CompletenessFull,
-		Targets:      effects.TargetCreature("target creature"),
+		Targets:      effects.Beneficial(effects.TargetCreature("target creature")),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			t, ok := ctx.ClauseTarget(0)
 			if !ok || t.Kind != game.TargetCard || !ctx.IsTargetLegal(t) {

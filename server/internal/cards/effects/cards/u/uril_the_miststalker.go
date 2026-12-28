@@ -66,6 +66,9 @@ func init() {
 				}
 				auras := 0
 				for _, att := range g.BattlefieldCardsForEffect() {
+					if !g.SeesForEffect(source.Controller, &att) {
+						continue
+					}
 					if att.IsAttachedTo(source.InstanceID) && att.IsAura() {
 						auras++
 					}

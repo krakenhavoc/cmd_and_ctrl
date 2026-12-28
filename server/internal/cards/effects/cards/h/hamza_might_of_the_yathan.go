@@ -37,12 +37,11 @@ func init() {
 					if ctx.Item.Trigger == nil {
 						return nil
 					}
-					id := ctx.Item.Trigger.Event.CardID
-					c, ok := ctx.Game.LookupCardForEffect(id)
+					info, ok := ctx.TriggerSubjectInfo()
 					if !ok {
 						return nil
 					}
-					return effects.EndureN(ctx, id, c.CurrentToughness(), "Hamza, Might of the Yathan")
+					return effects.EndureN(ctx, ctx.Item.Trigger.Event.CardID, info.Toughness, "Hamza, Might of the Yathan")
 				}))),
 			effects.Landfall("Hamza, Might of the Yathan — seek a creature card and manifest it",
 				effects.Do(effects.Instruction(func(ctx *effects.Context) error {

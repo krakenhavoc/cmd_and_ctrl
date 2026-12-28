@@ -23,7 +23,7 @@ const freewindEquenautGrant = "freewind-equenaut/ping-a-combatant"
 func init() {
 	const text = "{T}: This creature deals 2 damage to target attacking or blocking creature."
 	enchanted := func(target *game.Card, g *game.Game, source *game.Card) bool {
-		return effects.SelfOnly(target, g, source) && effects.Cmdr2B19AurasAttachedTo(g, source.InstanceID) > 0
+		return effects.SelfOnly(target, g, source) && effects.Cmdr2B19AurasAttachedTo(g, source.Controller, source.InstanceID) > 0
 	}
 	effects.Register(effects.Spec{
 		OracleID:        "028335db-58f6-47fe-8c6a-f336d0d91fb1",

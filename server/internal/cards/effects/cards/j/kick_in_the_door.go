@@ -23,7 +23,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		// #8338: it ventures into the dungeon once.
 		Purpose: game.Purpose{Ventures: 1},
-		Targets: effects.TargetCreature("target creature"),
+		Targets: effects.Beneficial(effects.TargetCreature("target creature")),
 		// Each sentence waits for the prompt the one before asks (a CR 616 order
 		// on the counter; CR 608.2c, #4155).
 		OnResolve: effects.ResolveSteps(

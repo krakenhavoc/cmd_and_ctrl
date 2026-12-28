@@ -37,6 +37,9 @@ func init() {
 					for _, opp := range ctx.Opponents() {
 						n := 0
 						for _, c := range g.BattlefieldCardsForEffect() {
+							if !g.SeesForEffect(item.Controller, &c) {
+								continue
+							}
 							if c.IsCreature() && c.AttackingTarget == opp {
 								n++
 							}

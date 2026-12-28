@@ -3547,6 +3547,9 @@ func corpusTokenTrigger(t *testing.T) *game.Game {
 	pest.InstanceID, pest.Owner, pest.Controller = uuid.New(), me, me
 	id := effectstest.PushBattlefieldCardWithTimestamp(g, pest)
 	g.WithWriteLock(func() { _ = g.DestroyPermanentForEffect(id) })
+	// The board as an engine from before #9356 left it: the token still in
+	// the graveyard with its trigger placed (CR 704.5d would take it first).
+	g.EndStepWithoutChecksForTest()
 	it := effectstest.CorpusSettleTrigger(t, g, id)
 	effectstest.CorpusRequireTriggeredStamp(t, it, "own:")
 	if it.Params.Ability.Key != game.TokenKey("pest") {

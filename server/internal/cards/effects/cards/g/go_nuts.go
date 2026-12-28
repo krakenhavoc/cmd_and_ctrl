@@ -32,7 +32,7 @@ func init() {
 		OptionalCosts: []game.AdditionalCost{effects.Teamwork(3)},
 		Modes: effects.ChooseOne(
 			effects.Mode("Put a +1/+1 counter on target creature.",
-				effects.TargetCreature("target creature")),
+				effects.Beneficial(effects.TargetCreature("target creature"))),
 			effects.Mode("Target creature you control fights target creature an opponent controls.",
 				effects.Clauses(
 					effects.TargetCreature("target creature you control", effects.YouControl()),

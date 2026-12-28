@@ -163,7 +163,7 @@ func TrekB23CityChapterOne(g *game.Game, item *game.StackItem) error {
 		}
 	}
 	if len(ids) > 0 {
-		if err := (PhaseOut{Targets: ids}).Apply(ctx); err != nil {
+		if err := (PhaseOut{Targets: ids}).Apply(ctx.AsGroupMember()); err != nil {
 			return err
 		}
 	}

@@ -57,7 +57,7 @@ var oldB243TakeChosen = RunThen("prompt-run/s82-old-b243-riches-take", func(ctx 
 		if !OnBattlefield(ctx.Game, id) {
 			continue
 		}
-		if err := (GainControl{Target: id, Controller: ctx.Controller(), Duration: game.IndefiniteDuration(), Label: "Riches — gain control"}).Apply(ctx); err != nil {
+		if err := (GainControl{Target: id, Controller: ctx.Controller(), Duration: game.IndefiniteDuration(), Label: "Riches — gain control"}).Apply(ctx.AsGroupMember()); err != nil {
 			return err
 		}
 	}

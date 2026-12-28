@@ -51,7 +51,7 @@ func init() {
 func curseOfSurveillanceDraw(g *game.Game, item *game.StackItem) error {
 	ctx := effects.NewContext(g, item)
 	enchanted := item.Trigger.Event.Actor
-	n := cursesAttachedToPlayer(g, enchanted)
+	n := cursesAttachedToPlayer(g, item.Controller, enchanted)
 	if n <= 0 {
 		return nil
 	}
@@ -68,9 +68,12 @@ func curseOfSurveillanceDraw(g *game.Game, item *game.StackItem) error {
 
 // cursesAttachedToPlayer counts the Curses on the battlefield attached to a
 // player. Caller holds g.mu.
-func cursesAttachedToPlayer(g *game.Game, player uuid.UUID) int {
+func cursesAttachedToPlayer(g *game.Game, viewer, player uuid.UUID) int {
 	n := 0
 	for _, c := range g.Battlefield.Cards {
+		if !g.SeesForEffect(viewer, &c) {
+			continue
+		}
 		if c.AttachedTo.Kind == game.TargetPlayer && c.AttachedTo.ID == player && c.HasSubtype("Curse") {
 			n++
 		}

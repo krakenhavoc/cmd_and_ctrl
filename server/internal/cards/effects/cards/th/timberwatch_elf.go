@@ -46,7 +46,7 @@ func init() {
 				if len(item.Targets) == 0 || item.Targets[0].Kind != game.TargetCard {
 					return nil
 				}
-				x := effects.B42CountCreaturesWithSubtype(g, g.TextReaderForEffect(item).TextSubtype("Elf"))
+				x := effects.B42CountCreaturesWithSubtype(g, item.Controller, g.TextReaderForEffect(item).TextSubtype("Elf"))
 				return effects.BoostUntilEOT{
 					Target: item.Targets[0].ID,
 					Power:  x, Toughness: x,

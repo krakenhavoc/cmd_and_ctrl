@@ -38,6 +38,9 @@ func init() {
 				}
 				n := 0
 				for _, att := range g.BattlefieldCardsForEffect() {
+					if !g.SeesForEffect(source.Controller, &att) {
+						continue
+					}
 					if att.IsAttachedTo(source.InstanceID) && att.HasSubtype("Equipment") {
 						n++
 					}

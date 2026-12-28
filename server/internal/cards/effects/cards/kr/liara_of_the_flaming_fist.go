@@ -59,14 +59,17 @@ func init() {
 			Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "first strike", game.KeywordDoubleTeam)),
 			SorcerySpeed: true,
 			OnlyOnce:     true,
-			Effect: func(g *game.Game, item *game.StackItem) error {
-				ctx := effects.NewContext(g, item)
-				id := effects.FirstLegalBattlefieldTarget(ctx)
-				if id == uuid.Nil {
-					return nil
-				}
-				return effects.GrantKeywordUntilEOT{Target: id, Keywords: []string{"first strike", game.KeywordDoubleTeam}, Label: name + " — first strike and double team"}.Apply(ctx)
-			},
+			Effect:       liaraGrant,
 		}},
 	})
+}
+
+// liaraGrant gives the target first strike and double team until end of turn.
+func liaraGrant(g *game.Game, item *game.StackItem) error {
+	ctx := effects.NewContext(g, item)
+	id := effects.FirstLegalBattlefieldTarget(ctx)
+	if id == uuid.Nil {
+		return nil
+	}
+	return effects.GrantKeywordUntilEOT{Target: id, Keywords: []string{"first strike", game.KeywordDoubleTeam}, Label: "Liara of the Flaming Fist — first strike and double team"}.Apply(ctx)
 }

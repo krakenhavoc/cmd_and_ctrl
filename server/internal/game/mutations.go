@@ -8824,6 +8824,21 @@ func (g *Game) moveCardByRefLocked(src, dst ZoneRef, cardID uuid.UUID, asCommand
 		return nil
 	}
 
+	if srcZone.Kind != ZoneBattlefield && srcZone.Kind != ZoneStack {
+		// CR 108.4: the card has no controller here, whatever
+		// Card.Controller remembers of a permanent it once was (CR
+		// 400.7), and nothing says who puts it onto the battlefield, so
+		// it enters under its owner's control (CR 110.2, CR 108.4a). Set
+		// before the replacements below ask whose permanent is entering.
+		// A spell moved off the stack keeps the player who cast it.
+		for i := range srcZone.Cards {
+			if c := &srcZone.Cards[i]; c.InstanceID == cardID && c.Owner != uuid.Nil {
+				c.Controller = c.Owner
+				break
+			}
+		}
+	}
+
 	// S17 sub-PR 2: route through the replacement pipeline. The
 	// commander-zone built-in (commanderZoneReplacement) gates on
 	// card.IsCommander && an eligible destination — NOT on
@@ -11604,12 +11619,10 @@ func (g *Game) passPriorityLocked() error {
 		g.repeatCleanupStepLocked()
 		return nil
 	}
+	// CR 117.5 / 704.3 (#9356): the state-based actions and then the
+	// waiting triggers go before anyone receives priority in the new step.
 	g.advanceCursorLocked()
-	g.runStepEntryHooksLocked()
-	// #9634: the step's turn-based actions are over (a Saga's lore
-	// counter), so what counts them goes on the stack in this drain.
-	g.settleBatchEndTriggersLocked()
-	g.drainPendingTriggersAPNAPLocked()
+	g.beginStepLocked()
 	return nil
 }
 
@@ -13129,10 +13142,9 @@ func (g *Game) PassTurn() error {
 	// the new active seat — same hook AdvanceStep / PassPriority's
 	// wrap branch run when stepping into untap. The hook also auto-
 	// untaps and advances past Untap (no priority) so the cursor
-	// lands at Upkeep.
-	g.runStepEntryHooksLocked()
-	// CR 117.5 / 704.3: new priority grant → run SBAs.
-	g.runStateChecksLocked()
+	// lands at Upkeep. Then CR 117.5 / 704.3: new priority grant → run
+	// SBAs.
+	g.beginStepLocked()
 	return nil
 }
 

@@ -47,7 +47,7 @@ func init() {
 					ids = append(ids, c.InstanceID)
 				}
 				for _, id := range ids {
-					if err := (effects.ExileTarget{Target: id}).Apply(ctx); err != nil {
+					if err := (effects.ExileTarget{Target: id}).Apply(ctx.AsGroupMember()); err != nil {
 						return err
 					}
 				}

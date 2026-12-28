@@ -379,6 +379,11 @@ func (g *Game) AttachSourceForEffect(item *StackItem, host TargetRef) error {
 			"the ability's source is no longer the permanent it was activated from")
 		return nil
 	}
+	if host.Kind == TargetCard && g.TriggerSubjectIsNewObjectForEffect(item, host.ID) {
+		g.emitAttachSkippedLocked(item.SourceCardID, host,
+			"the permanent the ability triggered for is a new object")
+		return nil
+	}
 	return g.AttachForEffect(item.SourceCardID, host)
 }
 

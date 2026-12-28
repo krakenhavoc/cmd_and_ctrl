@@ -13,9 +13,12 @@ import (
 
 // s82SncEquipmentAttachedTo counts the Equipment attached to the permanent
 // `host`, read through the layered view of each attachment.
-func S82SncEquipmentAttachedTo(g *game.Game, host uuid.UUID) int {
+func S82SncEquipmentAttachedTo(g *game.Game, viewer, host uuid.UUID) int {
 	n := 0
 	for _, a := range g.BattlefieldCardsForEffect() {
+		if !g.SeesForEffect(viewer, &a) {
+			continue
+		}
 		if a.IsAttachedTo(host) && a.HasSubtype("Equipment") {
 			n++
 		}

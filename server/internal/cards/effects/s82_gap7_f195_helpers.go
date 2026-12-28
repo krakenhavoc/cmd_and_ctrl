@@ -42,14 +42,11 @@ func EachOpponentCreatesAFood(ctx *Context) error {
 // FoodsOnTheBattlefield is the number of Food permanents on the battlefield
 // (any controller): Forbidden Peach Orchard's X, as `asker` (the
 // ability's controller) reads a Food (S82 GAP12, Bin Chicken).
+//
+// `asker` also places the count: at an Emperor table it sees only the
+// Foods within its range of influence (CR 801.11, #9490).
 func FoodsOnTheBattlefield(g *game.Game, asker uuid.UUID) int {
-	n := 0
-	for _, c := range g.BattlefieldCardsForEffect() {
-		if FoodFor(g, asker, c) {
-			n++
-		}
-	}
-	return n
+	return CountSeenOnBattlefield(g, asker, func(c game.Card) bool { return FoodFor(g, asker, c) })
 }
 
 // F195WormToken is Forbidden Peach Orchard's "0/0 green Worm creature token with
@@ -91,10 +88,16 @@ const FloodCounter = "flood"
 // CountersOfKindAmongPermanents is the number of counters of `kind` on every
 // permanent on the battlefield, any controller ("a flood counter among
 // permanents on the battlefield").
-func CountersOfKindAmongPermanents(g *game.Game, kind string) int {
+//
+// `viewer` is the controller of the counting ability: at an Emperor table
+// it sees only the permanents within its range of influence (CR 801.11,
+// #9490).
+func CountersOfKindAmongPermanents(g *game.Game, viewer uuid.UUID, kind string) int {
 	n := 0
 	for _, c := range g.BattlefieldCardsForEffect() {
-		n += c.Counters[kind]
+		if g.SeesForEffect(viewer, &c) {
+			n += c.Counters[kind]
+		}
 	}
 	return n
 }

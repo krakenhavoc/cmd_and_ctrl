@@ -29,10 +29,13 @@ func init() {
 		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 2, Partial: true}},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenState("Bloodletter — sacrifice this creature; if you do, it deals 2 damage to each creature and each player",
-				func(g *game.Game, _ *game.Card, _ uuid.UUID) bool {
+				func(g *game.Game, _ *game.Card, controller uuid.UUID) bool {
 					first := map[rune]int{}
 					for i := range g.Battlefield.Cards {
 						c := &g.Battlefield.Cards[i]
+						if !g.SeesForEffect(controller, c) {
+							continue
+						}
 						if c.IsLand() {
 							continue
 						}

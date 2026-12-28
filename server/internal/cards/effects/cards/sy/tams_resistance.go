@@ -19,7 +19,7 @@ func init() {
 		OracleID:     "7500b7dc-588d-46bd-acc5-885dcd464668",
 		Name:         "Tam's Resistance",
 		Completeness: effects.CompletenessFull,
-		Targets:      effects.TargetCreature("up to one target creature").WithCount(0, 1),
+		Targets:      effects.Beneficial(effects.TargetCreature("up to one target creature")).WithCount(0, 1),
 		// Vigilance and Empower Jace wait for a prompt the counter asks (a CR 616 order;
 		// CR 608.2c, #4155).
 		OnResolve: effects.ResolveSteps(

@@ -37,7 +37,7 @@ func GapAradeshResolve(g *game.Game, item *game.StackItem) error {
 	}).Apply(ctx); err != nil {
 		return err
 	}
-	if c, ok := g.LookupCardForEffect(attacker); ok && c.CurrentPower() >= 4 {
+	if info, ok := ctx.TriggerSubjectInfo(); ok && info.Power >= 4 {
 		return DrawCards{N: 1}.Apply(ctx)
 	}
 	return nil
