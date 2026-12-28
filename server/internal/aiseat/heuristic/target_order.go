@@ -65,12 +65,18 @@ func (p *Policy) TargetOrder(in aiseat.Input) legal.TargetOrder {
 	return func(c legal.TargetCandidate) float64 {
 		id := c.ID.String()
 		own := p.cfg.BeneficialOrdersOwnFirst && c.Beneficial
+		// bot281: a modal bullet that only gives its player something.
+		own = own || p.cfg.HelpfulModesOrderOwnFirst && c.Helps
 		if c.Player {
 			if own && id == st.me {
 				return ownSeatFirstOrder
 			}
 			if p.cfg.OwnSeatLast && id == st.me {
 				return ownSeatOrder
+			}
+			// bot281 (mode_damage_order.go): a face the damage kills.
+			if v, ok := p.modeDamageSeatOrder(st, c); ok {
+				return v
 			}
 			// data119 (team_losses.go): and the teammate's just before
 			// it, so Arc Trail's "creature and …" pairs end at the other
@@ -87,6 +93,10 @@ func (p *Policy) TargetOrder(in aiseat.Input) legal.TargetOrder {
 				return st.untapLandOrder(card)
 			}
 			v := st.w.boardValue(card, st.attach)
+			// bot281 (mode_damage_order.go): a creature the damage kills.
+			if p.modeDamageKills(st, c, card) {
+				return v + modeKillOrder
+			}
 			if own && card.Controller == st.me {
 				return v + ownBeneficialOrder
 			}
