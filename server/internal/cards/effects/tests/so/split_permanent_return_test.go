@@ -180,6 +180,9 @@ func TestTeveshSzatDrawsThreeForAMergedCommander(t *testing.T) {
 		}
 		effectstest.PassPriorityAroundTable(t, g)
 		effectstest.AnswerOwnPermanents(t, g, me.ID, host)
+		if effectstest.LatestChoiceOfKindFor(g, game.PendingChoiceOptionPick, me.ID) != nil {
+			effectstest.AnswerOptionPick(t, g, me.ID, 0) // the two cards' order in the graveyard
+		}
 		if c.commander {
 			effectstest.AnswerCommanderReturn(t, g, me.ID, c.home)
 		}
