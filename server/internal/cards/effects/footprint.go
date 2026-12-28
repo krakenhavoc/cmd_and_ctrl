@@ -213,7 +213,8 @@ func stepActsOnTarget(step game.FootprintStep) bool {
 		game.FootprintDamageTargetPlayer, game.FootprintTapTargets, game.FootprintCreateTokenCopyOfTarget,
 		game.FootprintSubjectDamagesTarget, game.FootprintSwitchTargetsPT, game.FootprintBasePTTargets,
 		game.FootprintReturnToHandTargets, game.FootprintReturnFromGraveyard,
-		game.FootprintPumpTargets, game.FootprintUntapTargets, game.FootprintTapOrUntapTargets, game.FootprintAlterTargets:
+		game.FootprintPumpTargets, game.FootprintUntapTargets, game.FootprintTapOrUntapTargets, game.FootprintAlterTargets,
+		game.FootprintGainControlTargets:
 		return true
 	}
 	return game.FootprintTargetsAGraveyardCard(step.Kind) || slices.ContainsFunc(step.Paid, stepActsOnTarget)

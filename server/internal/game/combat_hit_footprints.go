@@ -198,6 +198,59 @@ func (g *Game) addGainControlOfArtifactsLocked(a *triggerAccess, you uuid.UUID, 
 	return true
 }
 
+// addGainControlTargetsLocked adds the control change of each of the
+// item's targets still on the battlefield to you (FootprintGainControlTargets,
+// #9958), read as addGainControlOfArtifactsLocked reads an artifact: each
+// is read and written, it enters the count of what you control as an
+// untyped entry, and a static that sets power or toughness makes the item
+// one that may take a permanent off the battlefield.
+//
+// It refuses what addGainControlOfArtifactsLocked refuses: a board with a
+// static that sets card types, copiable values or control, and a target
+// that is face down, the Ring-bearer, legendary, a planeswalker or a
+// battle, or that has a triggered ability or a definition slot outside
+// controlInertDefFields. It also refuses a target in combat, which a
+// control change takes out of it (CR 506.4).
+//
+// Caller must hold g.mu.
+func (g *Game) addGainControlTargetsLocked(a *triggerAccess, you uuid.UUID, targets []uuid.UUID) bool {
+	if g.boardChangesCreatureOrControlLocked() {
+		return false
+	}
+	for _, id := range targets {
+		a.reads[id] = true
+		if z := g.findCardZoneLocked(id); z == nil || z.Kind != ZoneBattlefield {
+			continue
+		}
+		card, ok := g.LookupCardForEffect(id)
+		if !ok {
+			return false
+		}
+		c := &card
+		if c.Controller == you {
+			continue
+		}
+		if c.FaceDown || c.RingBearer || c.IsLegendary() || c.IsPlaneswalker() || c.IsBattle() ||
+			c.AttackingTarget != uuid.Nil || c.BlockingTarget != uuid.Nil || len(c.AlsoBlocking) > 0 ||
+			len(triggersOf(c)) > 0 || !defControlInert(catalogDef(catalogAbilityKeyOf(c))) {
+			return false
+		}
+		a.playerReads[c.Controller] = true
+		a.writes[id] = true
+		entry := footprintEntry{controller: you, nonland: !c.IsLand()}
+		if !c.IsCreature() {
+			entry.typeLine = c.TypeLine
+		}
+		a.entries = append(a.entries, entry)
+		a.emit(EventControlChanged)
+	}
+	if a.emits[EventControlChanged] && g.layerStaticsLocked().pt {
+		a.graveyardFeed = true
+		a.emit(EventLTB, EventZoneMove)
+	}
+	return true
+}
+
 // controlInertDefFields are the slots of a definition that an artifact
 // addGainControlOfArtifactsLocked describes may have. Its mana and
 // activated abilities are used only by a player with priority, or to pay
