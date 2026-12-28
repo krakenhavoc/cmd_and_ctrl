@@ -986,3 +986,24 @@ the table waited for an answer nobody could give.
 A `revealed_hand_pick` whose chooser leaves, and which nobody inherits, now
 runs the same continuation, behind the same gate as every other
 `dropDefault`.
+
+## Amendment — 2026-12-28: a combat damage prompt follows what is left (#9502)
+
+**Status:** Accepted · 2026-12-28 · S70 — Public beta: a table strangers can find
+**Issue:** [#9502](https://github.com/krakenhavoc/cmd_and_ctrl/issues/9502)
+
+An open `damage_assignment` prompt can name a blocker, an attacker or an
+attacked player who has just gone. After a departure, a prompt that does is
+withdrawn, and the creature assigns its damage again on the board as it is
+now, by the same rules the step used (CR 510.1), with the power and the step
+the prompt had. So:
+
+- nobody left to divide among: the prompt closes (a lone blocker takes the
+  damage, a blocked creature with no blocker assigns none);
+- two or more left: it asks again, listing only those;
+- the attacked player or permanent has gone but blockers remain: trample has
+  nowhere to go and is not offered;
+- the dividing creature itself has gone: it assigns nothing.
+
+A prompt that names nothing of the leaver's is untouched. The step's other
+damage stays held and is dealt once no prompt is open.

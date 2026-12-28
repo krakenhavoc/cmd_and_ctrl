@@ -113,6 +113,11 @@ func (g *Game) leaveGameObjectsLocked(playerID uuid.UUID) {
 	// ADR 0227: a deal that waited on this seat's hidden agenda goes on
 	// without it.
 	g.dealIfAgendasChosenLocked()
+	// #9502: a combat damage prompt can name a blocker, an attacker or an
+	// attacked player that has just gone. Ahead of the guard too: a player
+	// who owned nothing can still be the one attacked, or have controlled
+	// a creature step 4 exiled.
+	g.settleDepartedDamageChoicesLocked()
 
 	if removed == 0 {
 		return

@@ -12439,44 +12439,7 @@ func (g *Game) assignAndDealCombatDamageLocked(step string) {
 	// walk. With no prompt the marks are dealt at once, in this order;
 	// with one they are held until the last prompt is answered
 	// (combat_damage_hold.go).
-	var marks []heldCombatMark
-	var prompts []func()
-	mark := func(target, source uuid.UUID, amount int) {
-		if amount > 0 {
-			marks = append(marks, heldCombatMark{source: source, target: target, amount: amount})
-		}
-	}
-	assignedTo := func(id uuid.UUID) int {
-		n := 0
-		for _, m := range marks {
-			if m.target == id && !m.toAttackTarget {
-				n += m.amount
-			}
-		}
-		return n
-	}
-	markAttackTarget := func(target, source uuid.UUID, amount int) {
-		if amount > 0 {
-			marks = append(marks, heldCombatMark{source: source, target: target, amount: amount, toAttackTarget: true})
-		}
-	}
-	// overWalker assigns an attacker's damage to what it attacks, and,
-	// for trample over planeswalkers (#5501, CR 702.19c), what the
-	// planeswalker's loyalty doesn't need to its controller. "Take into
-	// account damage from other creatures that's being assigned during
-	// the same combat damage step": every mark on the walker so far.
-	overWalker := func(atk *Card, amount int) {
-		walker := atk.AttackingTarget
-		onWalker := 0
-		for _, m := range marks {
-			if m.target == walker {
-				onWalker += m.amount
-			}
-		}
-		toTarget, toPlayer, player := g.trampleOverPlaneswalkersLocked(atk.InstanceID, HasKeyword(atk, KeywordTrampleOverPlaneswalkers), walker, amount, onWalker)
-		markAttackTarget(walker, atk.InstanceID, toTarget)
-		markAttackTarget(player, atk.InstanceID, toPlayer)
-	}
+	a := &combatAssignment{g: g, step: step}
 
 	for _, atkID := range attackerIDs {
 		atk := findBattlefieldCard(g, atkID)
@@ -12506,135 +12469,7 @@ func (g *Game) assignAndDealCombatDamageLocked(step string) {
 		// the first-strike step), skip the whole attacker-side
 		// branch but fall through to blocker damage below.
 		if atkParticipates {
-			// #6192: Defensive Formation hands this attacker's division
-			// to the player it attacks, as banding would.
-			assigner, assignerBy := g.defenderAssignsByLocked(atk)
-			if atkPower > 0 && atk.mustAssignAsThoughUnblocked() && g.attackerBlockedLocked(atkID) {
-				// CR 510.1c, Outmaneuver: told to assign its combat damage
-				// as though it weren't blocked, a blocked attacker assigns
-				// all of it to the player, planeswalker or battle it is
-				// attacking. Nothing is asked and no blocker is owed lethal
-				// damage; it needs no trample and wins over the optional
-				// "you may" and the banding division.
-				markAttackTarget(atk.AttackingTarget, atkID, atkPower)
-			} else if len(liveBlockers) > 0 && (assigner != uuid.Nil || g.anyHasBandingLocked(liveBlockers)) {
-				// ADR 0224, CR 702.22j: blocked by a creature with banding,
-				// the attacker's damage is divided by the DEFENDING player
-				// among the creatures blocking it — among them only, so
-				// trample puts nothing on the player and "as though it
-				// weren't blocked" is not offered. With one blocker there
-				// is nothing to divide.
-				if atkPower > 0 && len(liveBlockers) == 1 {
-					mark(liveBlockers[0], atkID, atkPower)
-				} else if atkPower > 0 {
-					atk, blockers, p, by := atk, liveBlockers, atkPower, assignerBy
-					chooser := assigner
-					if chooser == uuid.Nil {
-						chooser = g.bandingDefenderLocked(atk, blockers)
-					}
-					prompts = append(prompts, func() {
-						g.queueBandingAssignmentPromptLocked(atk, blockers, p, step, chooser, by)
-					})
-				}
-			} else if frame := g.amongDefenderFrameLocked(atk, liveBlockers, atkPower, step); frame != nil {
-				// S10-19, Butcher Orgg: its controller may divide its
-				// damage among the defending player and their creatures,
-				// blocked or not; the damage it would assign anyway is one
-				// of the answers (divide_among_defender.go).
-				atk, frame := atk, frame
-				prompts = append(prompts, func() {
-					g.queueAmongDefenderPromptLocked(atk, frame)
-				})
-			} else if len(liveBlockers) == 0 {
-				// Nothing is blocking it now — but that is not the
-				// same question as whether it is BLOCKED (CR 509.1h).
-				// A blocked attacker with no blockers left assigns no
-				// combat damage at all (CR 510.1c); a TRAMPLING one
-				// assigns all of it to the player or planeswalker it
-				// is attacking (CR 702.19d/e). An attacker that was
-				// never blocked deals its damage to what it attacked,
-				// as it always did.
-				blocked := g.attackerBlockedLocked(atkID)
-				if atkPower > 0 && blocked && !tramples(atk) && atk.assignsAsThoughUnblocked() {
-					// Wolverine, Claws Out: "you may have [it] assign its
-					// combat damage as though it weren't blocked" is a
-					// choice even with no blocker left, so it is asked
-					// (nothing else could be assigned, so the answer is
-					// all of it or none).
-					atk, p := atk, atkPower
-					prompts = append(prompts, func() {
-						g.queueDamageAssignmentPromptLocked(atk, nil, p, step)
-					})
-				} else if creatures := g.unblockedCreatureTargetsLocked(atk); atkPower > 0 && !blocked && len(creatures) > 0 {
-					// #6192, Cunning Giant: "If this creature is unblocked,
-					// you may have it assign its combat damage to a creature
-					// defending player controls" — asked, with what it
-					// attacks as the other answer.
-					atk, p := atk, atkPower
-					prompts = append(prompts, func() {
-						g.queueOneCreatureAssignmentPromptLocked(atk, creatures, p, step)
-					})
-				} else if atkPower > 0 && (!blocked || tramples(atk)) {
-					// #5501, CR 702.19c/e: trample over planeswalkers
-					// sends what the planeswalker's loyalty doesn't need
-					// to its controller.
-					overWalker(atk, atkPower)
-				}
-			} else if atkPower > 0 && atk.assignsAsThoughUnblocked() {
-				// CR 510.1c: the choice between dividing the damage among
-				// the blockers and assigning it as though unblocked. It is
-				// the controller's, so it is a prompt even for one blocker.
-				atk, blockers, p := atk, liveBlockers, atkPower
-				prompts = append(prompts, func() {
-					g.queueDamageAssignmentPromptLocked(atk, blockers, p, step)
-				})
-			} else if len(liveBlockers) == 1 {
-				// Single blocker: attacker assigns all power. Trample
-				// overflows to the defending player if the blocker
-				// gets at-least-lethal (CR 702.19b).
-				blkID := liveBlockers[0]
-				blk := findBattlefieldCard(g, blkID)
-				if blk != nil && atkPower > 0 {
-					// CR 702.19b: lethal counts the damage other
-					// attackers have already been assigned to it in
-					// this step, which is not marked yet (#3665).
-					lethalThreshold := blk.LethalDamageThreshold() - blk.DamageMarked - assignedTo(blkID)
-					if HasKeyword(atk, "deathtouch") && lethalThreshold > 1 {
-						lethalThreshold = 1
-					}
-					if lethalThreshold < 0 {
-						lethalThreshold = 0
-					}
-					toBlocker := atkPower
-					toPlayer := 0
-					if tramples(atk) && atkPower > lethalThreshold {
-						toBlocker = lethalThreshold
-						toPlayer = atkPower - lethalThreshold
-					}
-					if toBlocker > 0 {
-						mark(blkID, atkID, toBlocker)
-					}
-					if toPlayer > 0 {
-						overWalker(atk, toPlayer)
-					}
-				}
-			} else if atkPower > 0 {
-				// A multi-blocked attacker that assigns 0 has nothing to
-				// divide (CR 510.1a), so it queues no prompt.
-				// Multi-blocker → a damage-assignment prompt. The
-				// prompt blocks the table (choice_gate.go), so the
-				// cursor cannot leave this damage step until it is
-				// answered — which is what stops a first-strike
-				// assignment being overtaken by the regular step
-				// (#702). The blockers' damage back is assigned below
-				// as usual, but held with the rest of the step's until
-				// the answer (#3665): nothing is dealt, and nothing
-				// dies, while an assignment is still open.
-				atk, blockers, p := atk, liveBlockers, atkPower
-				prompts = append(prompts, func() {
-					g.queueDamageAssignmentPromptLocked(atk, blockers, p, step)
-				})
-			}
+			a.assignAttacker(atk, liveBlockers, atkPower, false)
 		}
 
 		// Blockers assign damage to the attacker simultaneously
@@ -12656,12 +12491,12 @@ func (g *Game) assignAndDealCombatDamageLocked(step string) {
 				continue
 			}
 			// S82 #6479: tantrum is trample for a blocker (tantrum.go).
-			if split, over, player, ok := g.tantrumSplitLocked(blk, []uuid.UUID{atkID}, blkPower, assignedTo); ok {
-				mark(atkID, blkID, split[atkID])
-				markAttackTarget(player, blkID, over)
+			if split, over, player, ok := g.tantrumSplitLocked(blk, []uuid.UUID{atkID}, blkPower, a.assignedTo); ok {
+				a.mark(atkID, blkID, split[atkID])
+				a.markAttackTarget(player, blkID, over)
 				continue
 			}
-			mark(atkID, blkID, blkPower)
+			a.mark(atkID, blkID, blkPower)
 		}
 	}
 
@@ -12675,29 +12510,7 @@ func (g *Game) assignAndDealCombatDamageLocked(step string) {
 		if blk == nil || !g.participatesInStepLocked(blk, step) || power[blkID] <= 0 {
 			continue
 		}
-		if live := g.liveBlockedAttackersLocked(blk); len(live) >= 2 {
-			p := power[blkID]
-			// S82 #6479: a tantrum blocker that can assign lethal
-			// damage to every creature it blocks sends the rest to the
-			// attacking player (tantrum.go).
-			if split, over, player, ok := g.tantrumSplitLocked(blk, live, p, assignedTo); ok {
-				for _, a := range live {
-					mark(a, blkID, split[a])
-				}
-				markAttackTarget(player, blkID, over)
-				continue
-			}
-			prompts = append(prompts, func() {
-				g.queueBlockerDamageDivisionLocked(blk, live, p, step)
-			})
-		} else if len(live) == 1 {
-			if split, over, player, ok := g.tantrumSplitLocked(blk, live, power[blkID], assignedTo); ok {
-				mark(live[0], blkID, split[live[0]])
-				markAttackTarget(player, blkID, over)
-				continue
-			}
-			mark(live[0], blkID, power[blkID])
-		}
+		a.assignDividingBlocker(blk, power[blkID])
 	}
 
 	// S82 #6479, the CR 702.19d analogue: a blocker with tantrum that
@@ -12709,11 +12522,11 @@ func (g *Game) assignAndDealCombatDamageLocked(step string) {
 			!g.participatesInStepLocked(blk, step) || len(g.liveBlockedAttackersLocked(blk)) > 0 {
 			continue
 		}
-		markAttackTarget(g.activePlayerIDLocked(), blk.InstanceID, power[blk.InstanceID])
+		a.markAttackTarget(g.activePlayerIDLocked(), blk.InstanceID, power[blk.InstanceID])
 	}
 
-	if len(prompts) == 0 {
-		for _, m := range marks {
+	if len(a.prompts) == 0 {
+		for _, m := range a.marks {
 			g.dealCombatMarkLocked(m, step)
 		}
 		return
@@ -12721,8 +12534,8 @@ func (g *Game) assignAndDealCombatDamageLocked(step string) {
 	// #3665: hold the step's damage before the prompts open, so the
 	// state checks the step runs next find nothing dealt and nothing
 	// to settle. The last answer deals it all (combat_damage_hold.go).
-	g.heldCombatDamage = &heldCombatDamage{step: step, marks: marks}
-	for _, q := range prompts {
+	g.heldCombatDamage = &heldCombatDamage{step: step, marks: a.marks}
+	for _, q := range a.prompts {
 		q()
 	}
 }
@@ -12791,6 +12604,7 @@ func attackerDamageFrame(atk *Card, blockerIDs []uuid.UUID, atkPower int, step s
 	frame := &DamageAssignmentFrame{
 		AttackerID:    atk.InstanceID,
 		BlockerIDs:    append([]uuid.UUID(nil), blockerIDs...),
+		AttackTarget:  atk.AttackingTarget,
 		AttackerPower: atkPower,
 		AllowTrample:  tramples(atk),
 		// #5501: the excess of a trample over planeswalkers past the
