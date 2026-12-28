@@ -21,7 +21,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{G}, {T}, Sacrifice this creature: Destroy target artifact.",
-			Purpose: game.Purpose{Answers: game.AnswerRemove},
+			Purpose: game.Purpose{Answers: game.AnswerRemove, DestroysTarget: true},
 			Cost:    effects.Plus(effects.Plus(effects.ManaCost("{G}"), effects.TapCost()), effects.SacrificeThis()),
 			Targets: effects.TargetPermanent("target artifact", effects.Artifact()),
 			Effect:  effects.DestroyFirstLegalTarget,

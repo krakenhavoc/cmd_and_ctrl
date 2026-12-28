@@ -360,8 +360,8 @@ func PhoenixFlamesOfRebirth(g *game.Game, item *game.StackItem) error {
 // once per creation instruction (CR 701.7b), not a multiply or a rewrite of
 // what the instruction makes. It composes with the other creation
 // replacements on the same event as the rules want. The extra token is made
-// as the original ones are: what the instruction says about them (tapped, a
-// sacrifice later) is not applied to it.
+// as the original ones are, but for the abilities they are created with
+// (ReplacementEvent.AddTokens has the ruling).
 func PlusAnAdditionalTokenReplacement(label string, token func() game.Card) game.ReplacementEffect {
 	return game.ReplacementEffect{
 		Watches: []game.EventKind{game.EventTokenCreated},
@@ -369,7 +369,7 @@ func PlusAnAdditionalTokenReplacement(label string, token func() game.Card) game
 			return ev.Kind == game.RepEventCreateTokens && ev.TokenCount() > 0 && ev.TokenController == src.Controller
 		},
 		Replace: func(ev *game.ReplacementEvent, _ *game.Game, _ *game.Card) error {
-			ev.TokenGroups = append(ev.TokenGroups, game.TokenGroup{Template: RuleDefinedToken(token()), Count: 1})
+			ev.AddTokens(RuleDefinedToken(token()), 1)
 			return nil
 		},
 		Controller: func(_ *game.ReplacementEvent, _ *game.Game, src *game.Card) uuid.UUID {

@@ -23,7 +23,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{B}{B}: Destroy target creature blocking this creature.",
-			Purpose: game.Purpose{Answers: game.AnswerRemove},
+			Purpose: game.Purpose{Answers: game.AnswerRemove, DestroysTarget: true},
 			Cost:    effects.ManaCost("{B}{B}"),
 			Targets: effects.BlockingSource(effects.TargetCreature("target creature blocking this creature")),
 			Effect:  effects.DestroyFirstLegalTarget,

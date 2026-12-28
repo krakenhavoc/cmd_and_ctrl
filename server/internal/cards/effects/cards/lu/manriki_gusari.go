@@ -27,7 +27,7 @@ func init() {
 			Key: manrikiGusariGrant,
 			Activated: []effects.ActivatedAbility{{
 				Label:   "{T}: Destroy target Equipment",
-				Purpose: game.Purpose{Answers: game.AnswerRemove},
+				Purpose: game.Purpose{Answers: game.AnswerRemove, DestroysTarget: true},
 				Cost:    effects.TapCost(),
 				Targets: effects.TargetPermanent("target Equipment", effects.HasSubtype("Equipment")),
 				Effect:  effects.DestroyFirstLegalCardTarget,

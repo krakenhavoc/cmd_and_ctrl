@@ -39,14 +39,10 @@ func init() {
 		}},
 		Triggered: []game.TriggeredAbility{
 			effects.WheneverThisDealsCombatDamageToAPlayer("The Ice Dancer — create a Gold token, then draw X cards, gain X life and deal X damage to each opponent",
-				func(g *game.Game, item *game.StackItem) error {
-					ctx := effects.NewContext(g, item)
-					if err := (effects.CreateToken{Template: effects.GoldToken(), N: 1}).Apply(ctx); err != nil {
-						return err
-					}
+				effects.Do(effects.CreateToken{Template: effects.GoldToken(), N: 1}, effects.Instruction(func(ctx *effects.Context) error {
 					x := 0
-					for _, c := range g.BattlefieldCardsForEffect() {
-						if c.Controller == item.Controller && c.IsToken() && c.HasCardType("artifact") {
+					for _, c := range ctx.Game.BattlefieldCardsForEffect() {
+						if c.Controller == ctx.Controller() && c.IsToken() && c.HasCardType("artifact") {
 							x++
 						}
 					}
@@ -56,11 +52,11 @@ func init() {
 					if err := (effects.DrawCards{N: x}).Apply(ctx); err != nil {
 						return err
 					}
-					if err := (effects.GainLife{Player: item.Controller, Amount: x}).Apply(ctx); err != nil {
+					if err := (effects.GainLife{Amount: x}).Apply(ctx); err != nil {
 						return err
 					}
 					return effects.DamageEachOpponent{N: x}.Apply(ctx)
-				}),
+				}))),
 		},
 	})
 }

@@ -33,7 +33,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{T}: Exile target creature and put a +1/+1 counter on Shauku.",
-			Purpose: game.Purpose{Answers: game.AnswerRemove},
+			Purpose: game.Purpose{Answers: game.AnswerRemove, RemovesByExile: true},
 			Cost:    effects.TapCost(),
 			Targets: effects.TargetCreature("target creature"),
 			Effect: func(g *game.Game, item *game.StackItem) error {

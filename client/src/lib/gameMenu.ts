@@ -132,6 +132,10 @@ export interface GameMenuOptions {
     spectatorID: string,
     block: boolean,
   ) => Promise<{ blocked: boolean; spectators: SpectatorLine[] }>;
+  // The teammates who go out with the viewer (teams.ts goesOutWith), as
+  // the confirm names them: "Bo", "Bo and Di". Empty or absent when the
+  // viewer leaves alone, as at every table without teams.
+  goesOutToo?: string;
   // #9505: the concede confirmation says the player can take it back until
   // somebody else acts (concession.ts). Absent or false: it can't be undone.
   concessionUndoable?: boolean;

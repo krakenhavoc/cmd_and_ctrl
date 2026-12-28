@@ -298,8 +298,9 @@ type PurposeView struct {
 	// RemovesByExile: its removal of its target permanent exiles it
 	// (#6789, Deadly Rollick), which indestructible does not answer.
 	RemovesByExile bool `json:"removes_by_exile,omitempty"`
-	// DestroysTarget: a loyalty ability that destroys its single target
-	// (#6715, Ob Nixilis Reignited).
+	// DestroysTarget: an activated row that destroys its targets, beside
+	// `remove` on any but a loyalty row (#6715, Ob Nixilis Reignited;
+	// #9574, Seal of Doom).
 	DestroysTarget bool `json:"destroys_target,omitempty"`
 	// StunsTarget: an activated row that only taps its single target and
 	// puts that many stun counters on it (#7620, Kaito, Bane of

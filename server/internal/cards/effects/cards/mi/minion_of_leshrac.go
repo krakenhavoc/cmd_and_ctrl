@@ -29,7 +29,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{T}: Destroy target creature or land.",
-			Purpose: game.Purpose{Answers: game.AnswerRemove},
+			Purpose: game.Purpose{Answers: game.AnswerRemove, DestroysTarget: true},
 			Cost:    effects.TapCost(),
 			Targets: effects.TargetPermanent("target creature or land", effects.Or(effects.Creature(), effects.Land())),
 			Effect:  effects.DestroyChosenPermanent,

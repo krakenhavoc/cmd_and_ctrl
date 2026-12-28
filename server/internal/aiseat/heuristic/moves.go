@@ -849,6 +849,17 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 				tapV += v
 			}
 		}
+		// #9466: a row that stops its pick attacking or blocking this turn
+		// (restrict_rows.go).
+		if !across && src != nil {
+			if v, ok := p.restrictRowValue(st, src, rowAt(src, cp.AbilityIndex), rowTargets); ok {
+				if v <= 0 {
+					return valueInResponse, "restrict: it stops nothing"
+				}
+				rowTargets = nil
+				tapV += v
+			}
+		}
 		// #7627: a goad is worth what it stops (goad_rows.go).
 		goadRow := false
 		if !across && src != nil {
@@ -1451,6 +1462,9 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 		v -= p.sacrificeCost(st, cp.SacrificeIDs) + p.costLandColors(st, cp.SacrificeIDs)
 		// #8554: and the bot's commander its recast (outlet_commander.go).
 		v -= p.outletCommanderCharge(st, cp.SacrificeIDs)
+		// #9470: and what a creature makes, or a stolen commander
+		// (sacrificed_engine_cost.go).
+		v -= p.sacrificedEngineCharge(st, cp.SacrificeIDs)
 		v += p.clampSacrificeCredit(st, cp.SacrificeIDs)
 		// #4799: an Equipment unattached to pay the cost stays on the
 		// board and can be attached again, so it costs part of itself,
@@ -1877,6 +1891,8 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 	targetV += p.fightBulletDelta(st, card, cp, targets, castEntry)
 	// #6568: one-for-one removal at a token (token_removal.go).
 	targetV -= p.tokenRemovalWaste(st, card, cp, targets, castEntry)
+	// #9467: what its own creature's exile gives back (own_pick_hold.go).
+	targetV += p.ridingReturns(st, card, cp, targets)
 	// #7719: casualty's copy at the best other pick (casualty_copy.go).
 	targetV += p.casualtyCopyValue(st, card, cp, targets, func(t targetRef) bool {
 		return castHarmful(card, cp, t) || p.castRemovesOwn(st, card, cp, t)
@@ -2379,6 +2395,9 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 	v -= p.sacrificeCost(st, cp.SacrificeIDs) + p.costLandColors(st, cp.SacrificeIDs)
 	// #8554: and the bot's commander its recast (outlet_commander.go).
 	v -= p.outletCommanderCharge(st, cp.SacrificeIDs)
+	// #9470: and what a creature makes, or a stolen commander
+	// (sacrificed_engine_cost.go).
+	v -= p.sacrificedEngineCharge(st, cp.SacrificeIDs)
 	v += p.clampSacrificeCredit(st, cp.SacrificeIDs)
 	// #7634: and what those deaths drain, at the life it is drained from
 	// (cast_death_drain.go).
@@ -2899,6 +2918,8 @@ func (st *state) cardTargetValue(cfg Config, id string) float64 {
 			// #6719 (saga_chapters.go): the chapters a Saga has left.
 			base *= sagaShareLeft(c)
 		}
+		// #9465 (lifespan_target.go): the turns vanishing or fading leaves.
+		base *= st.lifespanShare(cfg, c)
 		// #2679: a commander comes back from the command zone, unless
 		// its next hit kills the bot (removal_threat.go, #6660). #8307
 		// (held_steals.go): and the bot's own card a Sower holds comes back,

@@ -41,7 +41,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}{W}, {T}, Remove a charge counter from this creature: Destroy target creature that dealt damage to you this turn.",
-			Purpose: game.Purpose{Answers: game.AnswerRemove},
+			Purpose: game.Purpose{Answers: game.AnswerRemove, DestroysTarget: true},
 			Cost:    effects.Plus(effects.ManaCost("{1}{W}"), effects.TapCost(), effects.RemoveCountersFromThis("charge", 1)),
 			Targets: effects.TargetCreature("target creature that dealt damage to you this turn", effects.DealtDamageToYouThisTurn()),
 			Effect:  effects.DestroyFirstLegalTarget,

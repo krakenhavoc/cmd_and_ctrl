@@ -413,13 +413,8 @@ func (p *Policy) drainSacrifice(st *state, moves []legal.Move, b lethalBoard) (a
 	}
 	// #6724: less what each seat gains back per sacrifice
 	// (sacrifice_gain.go).
-	dp := drainKills(b.opps, drainHit(noHit, b.sacGains, b.drainBodies), each, target)
-	alone := 0
-	for _, o := range b.opps {
-		if b.precomb && b.baseHits[o.ID] >= o.Life {
-			alone++
-		}
-	}
+	dp := st.drainKills(b.opps, st.drainHit(noHit, b.sacGains, b.drainBodies), each, target)
+	alone := b.attackKillCount(st)
 	if p.cfg.SacrificeKills {
 		// #6610: only the seats the drains reach, and only when the
 		// deaths trigger and leave the bot alive (sac_kill.go).
@@ -524,7 +519,7 @@ func (p *Policy) fodderDrainKill(st *state, moves []legal.Move, b lethalBoard, a
 	if each+target <= 0 {
 		return lethalPlan{}, false
 	}
-	dp := drainKills(b.opps, drainHit(noHit, b.sacGains, fodder), each, target)
+	dp := st.drainKills(b.opps, st.drainHit(noHit, b.sacGains, fodder), each, target)
 	if dp.kills == 0 || dp.kills < alone {
 		return lethalPlan{}, false
 	}
@@ -573,15 +568,17 @@ func noHit(*SeatEval) int { return 0 }
 // drainKills is the seats a drain kills: each opponent loses hit(o) and
 // each, and the target drains finish the seats closest to dead first.
 // The plan's target is the first seat it kills, its margin the target
-// drain left over.
-func drainKills(opps []*SeatEval, hit func(*SeatEval) int, each, target int) lethalPlan {
+// drain left over. A team on one life total is one seat here, and loses
+// each once for each player (#9573); hit is what its whole total takes.
+func (st *state) drainKills(opps []*SeatEval, hit func(*SeatEval) int, each, target int) lethalPlan {
 	type need struct {
 		id string
 		n  int
 	}
+	opps = st.oneLifeEach(opps)
 	needs := make([]need, 0, len(opps))
 	for _, o := range opps {
-		needs = append(needs, need{o.ID, o.Life - hit(o) - each})
+		needs = append(needs, need{o.ID, o.Life - hit(o) - each*st.eachLossOn(o.ID, true)})
 	}
 	sort.SliceStable(needs, func(i, j int) bool { return needs[i].n < needs[j].n })
 	var plan lethalPlan

@@ -42,8 +42,8 @@ func (st *state) tutoredWipeKills(cfg Config, c *protocol.CardView) int {
 	}
 	dead := st.sweepDeaths(sweeps, 0, st.freelySaved(cfg, sweeps))
 	kills := 0
-	for _, o := range st.opps {
-		if o.Eliminated || o.CantLoseLife || o.NoDamage || o.Life <= 0 || st.gainsOnDeaths(o.ID) {
+	for _, o := range st.oneLifeEach(st.opps) {
+		if o.Eliminated || o.CantLoseLife || o.NoDamage || o.Life <= 0 || st.anyOnLife(o.ID, st.gainsOnDeaths) {
 			continue
 		}
 		if st.deathDrainsOn(o.ID, st.me, dead, cfg.DrainOthersOnly) >= o.Life {

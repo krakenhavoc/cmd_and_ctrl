@@ -36,11 +36,8 @@ func (p *Policy) outletDeathDrain(st *state, moves []legal.Move, b lethalBoard) 
 		return aiseat.Decision{}, false
 	}
 	opps := make([]*SeatEval, 0, len(b.opps))
-	alone := 0
+	alone := b.attackKillCount(st)
 	for _, o := range b.opps {
-		if b.precomb && b.baseHits[o.ID] >= o.Life {
-			alone++
-		}
 		// The whole board is spent on this, so a seat that a damage
 		// drain may not reach is left out.
 		if !o.NoDamage {
@@ -94,8 +91,8 @@ func (p *Policy) outletDeathDrain(st *state, moves []legal.Move, b lethalBoard) 
 			if each+target <= 0 {
 				continue
 			}
-			hit := func(o *SeatEval) int { return -len(deaths) * b.sacGains[o.ID] }
-			if plan := drainKills(opps, hit, each, target); plan.kills > best.kills {
+			hit := func(o *SeatEval) int { return -len(deaths) * st.sumOnLife(b.sacGains, o.ID) }
+			if plan := st.drainKills(opps, hit, each, target); plan.kills > best.kills {
 				best, bestN = plan, n
 			}
 		}

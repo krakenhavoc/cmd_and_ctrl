@@ -49,7 +49,7 @@ func init() {
 				return ev.Kind == game.RepEventCreateTokens && ev.TokenCount() > 0 && ev.TokenController == src.Controller
 			},
 			Replace: func(ev *game.ReplacementEvent, _ *game.Game, _ *game.Card) error {
-				ev.TokenGroups = append(ev.TokenGroups, game.TokenGroup{Template: effects.RuleDefinedToken(effects.ClueToken()), Count: 1})
+				ev.AddTokens(effects.RuleDefinedToken(effects.ClueToken()), 1)
 				return nil
 			},
 			Controller: func(_ *game.ReplacementEvent, _ *game.Game, src *game.Card) uuid.UUID {

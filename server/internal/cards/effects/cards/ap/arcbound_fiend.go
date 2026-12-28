@@ -43,7 +43,7 @@ func init() {
 // its source, or nothing at all (CR 122.5).
 func arcboundFiendMove(g *game.Game, item *game.StackItem) error {
 	self := item.SourceCardID
-	if effects.SourceIsNewObject(g, item) || !effects.OnBattlefield(g, self) || g.CantHaveCountersForEffect(self) {
+	if effects.SourceIsNewObject(g, item) || !effects.OnBattlefield(g, self) {
 		return nil
 	}
 	ctx := effects.NewContext(g, item)
@@ -51,14 +51,8 @@ func arcboundFiendMove(g *game.Game, item *game.StackItem) error {
 		if t.Kind != game.TargetCard || t.ID == self {
 			continue
 		}
-		from, ok := g.LookupCardForEffect(t.ID)
-		if !ok || from.Counters[game.CounterPlusOne] <= 0 {
-			return nil
-		}
-		if err := (effects.AddCounter{Target: t.ID, Kind: game.CounterPlusOne, N: -1}).Apply(ctx); err != nil {
-			return err
-		}
-		return effects.AddCounter{Target: self, Kind: game.CounterPlusOne, N: 1}.Apply(ctx)
+		_, err := effects.MoveCounters(ctx, t.ID, self, game.CounterPlusOne, 1)
+		return err
 	}
 	return nil
 }

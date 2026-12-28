@@ -95,5 +95,6 @@ func (p *Policy) sacrificedValue(st *state, c *protocol.CardView) float64 {
 	if p.cfg.OneShotManaAsToken && oneShotManaToken(c) {
 		return p.cfg.TokenWeight
 	}
-	return st.permanentValue(c)
+	// #9463: not as small as this turn's shrink makes it (lasting_fuel.go).
+	return st.permanentValue(c) + st.shrinkBack(p.cfg, c)
 }

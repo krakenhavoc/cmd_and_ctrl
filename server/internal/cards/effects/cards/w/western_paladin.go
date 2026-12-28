@@ -19,7 +19,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{B}{B}, {T}: Destroy target white creature.",
-			Purpose: game.Purpose{Answers: game.AnswerRemove},
+			Purpose: game.Purpose{Answers: game.AnswerRemove, DestroysTarget: true},
 			Cost:    effects.Plus(effects.ManaCost("{B}{B}"), effects.TapCost()),
 			Targets: effects.TargetCreature("target white creature", effects.OfColor("W")),
 			Effect:  effects.DestroyFirstLegalTarget,

@@ -26,7 +26,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{T}: Destroy target land.",
-			Purpose: game.Purpose{Answers: game.AnswerRemove, Lands: 1},
+			Purpose: game.Purpose{Answers: game.AnswerRemove, DestroysTarget: true, Lands: 1},
 			Cost:    effects.TapCost(),
 			Targets: effects.TargetPermanent("target land", effects.Land()),
 			Effect: func(g *game.Game, item *game.StackItem) error {

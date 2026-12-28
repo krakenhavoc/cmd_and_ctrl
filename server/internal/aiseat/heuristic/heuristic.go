@@ -558,6 +558,8 @@ type state struct {
 	coordinate bool
 	// teamRace is Config.TeamRace (team_race.go, #8521).
 	teamRace bool
+	// sharedNext is Config.SharedTurnNext (shared_turn_next.go, #9576).
+	sharedNext bool
 	// crackGrowth is Config.CrackBackTeamGrowth (crack_back_growth.go, #7546).
 	crackGrowth bool
 	// crackCombat is Config.CrackBackCombatCounters (crack_back_combat.go, #7692).
@@ -584,6 +586,9 @@ type state struct {
 	// deathDrainSwing is Config.AttackDeathDrainKills for the same
 	// (attack_death_drains.go, judged106).
 	deathDrainSwing bool
+	// teamEachLoss and teamEachLossAtUs are Config.TeamEachLoss and
+	// Config.TeamEachLossAtUs (team_each_loss.go, #9573).
+	teamEachLoss, teamEachLossAtUs bool
 	// counterAnthems is Config.CounterAnthems for lethalCombatWith
 	// (counter_anthem.go, #6724).
 	counterAnthems bool
@@ -604,6 +609,10 @@ type state struct {
 	// stackDestroyRows is Config.StackDestroyRows for stackHarmTo
 	// (stack_destroy_rows.go, #7831).
 	stackDestroyRows bool
+	// stackActivatedRemoval and mateCombatRemoval are the Config switches
+	// of the same names (activated_removal_doom.go, #9574).
+	stackActivatedRemoval bool
+	mateCombatRemoval     bool
 	// stackEachExile is Config.StackDoomReadsEachExile for stackHarmTo, and
 	// sweptBefore what the original of the sweep being copied does, set
 	// only while the copy is priced (doomed_twice.go, #9182).
@@ -716,6 +725,9 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		readGoad:             p.cfg.CrackBackReadsGoad,
 		coordinate:           p.cfg.TeamCoordination,
 		teamRace:             p.cfg.TeamRace,
+		teamEachLoss:         p.cfg.TeamEachLoss,
+		teamEachLossAtUs:     p.cfg.TeamEachLossAtUs,
+		sharedNext:           p.cfg.SharedTurnNext,
 		crackGrowth:          p.cfg.CrackBackTeamGrowth,
 		crackCombat:          p.cfg.CrackBackCombatCounters,
 		// #6724 (attack_pings.go).
@@ -845,6 +857,8 @@ func (p *Policy) newState(in aiseat.Input) *state {
 	stackEmpty := len(v.Stack.Cards) == 0 && len(v.StackItems) == 0
 	st.stackDestroyRows = p.cfg.StackDestroyRows
 	st.stackEachExile = p.cfg.StackDoomReadsEachExile
+	st.stackActivatedRemoval = p.cfg.StackActivatedRemoval
+	st.mateCombatRemoval = p.cfg.MateCombatRemoval
 	st.damageDoublers = p.cfg.CountsDamageDoublers
 	if anyDoubler(v) {
 		st.sweepDoublers = p.cfg.SweepReadsDamageDoublers

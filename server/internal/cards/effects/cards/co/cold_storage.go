@@ -28,7 +28,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{
 			{
 				Label:   "{3}: Exile target creature you control.",
-				Purpose: game.Purpose{Answers: game.AnswerRemove},
+				Purpose: game.Purpose{Answers: game.AnswerRemove, RemovesByExile: true},
 				Cost:    effects.ManaCost("{3}"),
 				Targets: effects.TargetCreature("target creature you control", effects.YouControl()),
 				Effect: func(g *game.Game, item *game.StackItem) error {

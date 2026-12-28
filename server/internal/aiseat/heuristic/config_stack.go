@@ -194,6 +194,18 @@ type StackConfig struct {
 	// `heuristic-without:StackDoomReadsEachExile`), the bot aimed Path to
 	// Exile at a creature its own Foragers trigger was exiling.
 	StackDoomReadsEachExile bool
+	// StackActivatedRemoval extends it to an activated ability that
+	// declares it removes its target by exile or by destroying it
+	// (activated_removal_doom.go, #9574): Soul Snare, Stalking Leonin. Off
+	// (the baseline and `heuristic-without:StackActivatedRemoval`), Path
+	// to Exile went at the creature the Leonin was already exiling. Needs
+	// PriceStackRemoval and AbilitiesOnStack.
+	StackActivatedRemoval bool
+	// MateCombatRemoval has PendingCombatRemoval read a teammate's pending
+	// Labyrinth of Skophos too (combat_removal_pending.go, #9574). Changes
+	// nothing without a teammate. On in DefaultConfig; off in
+	// BaselineConfig and `heuristic-without:MateCombatRemoval`.
+	MateCombatRemoval bool
 	// StackSelfSacrifice extends PriceStackDoom's read of the stack to a
 	// permanent's own trigger that sacrifices it because its controller
 	// can't pay (self_sacrifice_doom.go, #7963): Eldrazi Monument's
@@ -330,6 +342,9 @@ func stackDefaults(c *StackConfig) {
 	c.StackDestroyRows = true
 	// #9182: and an enters exile of each opponent's permanent.
 	c.StackDoomReadsEachExile = true
+	// #9574: and an activated destroy or exile, and a teammate's Labyrinth.
+	c.StackActivatedRemoval = true
+	c.MateCombatRemoval = true
 	// #7963: a permanent its own upkeep trigger sacrifices.
 	c.StackSelfSacrifice = true
 	// #3615: undeclared removal on the stack counts.
@@ -395,6 +410,8 @@ func stackBaseline(c *StackConfig) {
 	c.RestacksAcrossCopies = false
 	c.StackDestroyRows = false
 	c.StackDoomReadsEachExile = false
+	c.StackActivatedRemoval = false
+	c.MateCombatRemoval = false
 	c.StackSelfSacrifice = false
 	c.DoomSkipsCounteredSpells = false
 	c.DoomWaitsForWard = false

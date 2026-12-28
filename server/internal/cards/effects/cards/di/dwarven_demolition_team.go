@@ -19,7 +19,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{T}: Destroy target Wall.",
-			Purpose: game.Purpose{Answers: game.AnswerRemove},
+			Purpose: game.Purpose{Answers: game.AnswerRemove, DestroysTarget: true},
 			Cost:    effects.TapCost(),
 			Targets: effects.OnlyTargets("Wall", effects.TargetPermanent("target Wall", effects.Subtype("Wall"))),
 			Effect:  effects.DestroyFirstLegalTarget,

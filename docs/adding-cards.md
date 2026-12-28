@@ -4017,6 +4017,12 @@ ModeWithPurpose(ModeDoing("Draw a card.", nil, draw), game.Purpose{Draws: 1, Ans
   way (`TestActivatedCountersDeclareCounters`); its costs are read for you. A
   removal spell that returns something to
   the controller (Swords to Plowshares, Generous Gift) is still `remove`.
+  An activated row that exiles its targets for good declares
+  `RemovesByExile: true` beside it, and one that destroys them
+  `DestroysTarget: true` (Soul Snare, Seal of Doom;
+  `TestActivatedRemovalDeclaresHow`), so a bot spends no second removal on a
+  pick such a row on the stack already takes. Leave both off a bounce,
+  damage, a flicker, and removal that only may happen ("unless").
 - Protection for your own permanents is `survive` (indestructible, phase
   out), `protect` (hexproof, protection from a colour) or both, and a
   keyword for combat is `combat_grant`; a modal spell declares each mode
@@ -5105,7 +5111,9 @@ doubler as `TokensDoubled(label)` (or `AnyPlayersTokensDoubled` for
 Primal Vigor's symmetrical one); write anything else with
 `ev.MultiplyTokens(n)`, `ev.ReplaceTokenKindsWhere(pred, templates…)`
 and `ev.TokenTemplatesMatch(pred)` — never by reading `ev.TokenGroups`
-directly.
+directly. "Those tokens plus an additional <token>" is `ev.AddTokens(token, n)`
+and "plus that many <token>s" is `ev.AddThatManyTokens(token)`: the added
+tokens are tapped, attacking, blocking and carry counters as the others do.
 
 Once that window settles, every token it makes goes through
 `enterBattlefieldThroughPipelineLocked` — **the same entry primitive a
@@ -5134,7 +5142,7 @@ ordering prompt — and so can a single token's entry, so
 `CreateTokensForEffect`'s returned IDs are EMPTY when it paused. If
 your card's sentence continues past the tokens ("create a Treasure,
 then sacrifice it"), hand that over as
-`CreateTokensThenForEffect(spec, then)` rather than reading the slice
+`CreateTokensKeyedForEffect(spec, tail)` rather than reading the slice
 on the next line.
 
 **A keyword action with a count is a replaceable event** (#976,
@@ -13516,6 +13524,15 @@ CreateTokenCopy{Controller: item.Controller, Copy: cardID, N: 1,
 included. For any other sentence register a `CardTail` and read `o.IDs`.
 "It gains haste" is `Gain`, not an exception and not a `TokenEntryOptions`
 keyword: a copy of that token has no haste (CR 707.2, #9431).
+
+Counters on the new tokens are `CountersOnTheTokens(key, count)`, a tail that
+counts once they have entered. Text about the board the tokens are on ("then
+creatures you control get +1/+1", "for each creature you control") is a step of
+its own: `ResolveSteps(CreateToken{...}, Instruction(...))` for a spell, `Do` for
+an ability. `TestNoCatalogBodyReadsItsNewTokensBack` fails a body that keeps
+`CreateTokensForEffect`'s IDs, looks for them in the event log, or reads the
+battlefield on a line after the creation; a body that is right as it is goes in
+its list with the reason.
 
 An exception that provides a colour ("except it's a 4/4 black Zombie")
 must set it with `t.SetCopyExceptionColors("B")`, never `t.Colors = ...`

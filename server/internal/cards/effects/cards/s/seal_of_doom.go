@@ -25,7 +25,7 @@ func init() {
 			Label:   "Sacrifice this enchantment: Destroy target nonblack creature. It can't be regenerated.",
 			Cost:    effects.SacrificeThis(),
 			Targets: effects.TargetCreature("target nonblack creature", effects.NonBlack()),
-			Purpose: game.Purpose{Answers: game.AnswerRemove},
+			Purpose: game.Purpose{Answers: game.AnswerRemove, DestroysTarget: true},
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				return effects.DestroyTheTargetPermanentNoRegen(item, effects.NewContext(g, item))
 			},

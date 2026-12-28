@@ -26,7 +26,7 @@ func init() {
 		PrintedKeywords: []string{"defender", "reach"},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Channel — {4}{G}, Discard this card: Destroy target creature with flying.",
-			Purpose: game.Purpose{Answers: game.AnswerRemove},
+			Purpose: game.Purpose{Answers: game.AnswerRemove, DestroysTarget: true},
 			Cost:    effects.Plus(effects.ManaCost("{4}{G}"), effects.DiscardThis()),
 			Zones:   []game.ZoneKind{game.ZoneHand},
 			Targets: effects.TargetCreature("target creature with flying", effects.HasKeyword("flying")),

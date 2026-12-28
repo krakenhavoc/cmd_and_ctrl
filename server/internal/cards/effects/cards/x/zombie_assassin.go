@@ -24,7 +24,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{T}, Exile two cards from your graveyard and this creature: Destroy target nonblack creature. It can't be regenerated.",
-			Purpose: game.Purpose{Answers: game.AnswerRemove | game.AnswerSacOutlet},
+			Purpose: game.Purpose{Answers: game.AnswerRemove | game.AnswerSacOutlet, DestroysTarget: true},
 			Cost:    effects.Plus(effects.TapCost(), effects.ExileFromGraveyard(2, "two cards", nil), effects.ExileThis()),
 			Targets: effects.TargetCreature("target nonblack creature", effects.NonBlack()),
 			Effect:  effects.DestroyFirstLegalTargetNoRegen,

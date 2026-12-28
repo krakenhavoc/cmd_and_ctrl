@@ -39,7 +39,7 @@ func init() {
 			Activated: []effects.ActivatedAbility{{
 				Label:   "{T}: Destroy target creature with power less than this creature's power.",
 				Cost:    game.AbilityCost{Tap: true},
-				Purpose: game.Purpose{Answers: game.AnswerRemove},
+				Purpose: game.Purpose{Answers: game.AnswerRemove, DestroysTarget: true},
 				Targets: effects.RelativeToSource(
 					effects.TargetCreature("target creature with power less than this creature's power"), effects.LesserPower()),
 				Effect: effects.DestroyFirstLegalCardTarget,

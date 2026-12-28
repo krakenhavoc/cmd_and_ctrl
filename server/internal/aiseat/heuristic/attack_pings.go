@@ -77,10 +77,16 @@ func (st *state) attackPingRows() []attackPingRow {
 }
 
 // attackPings is the damage the bot's creature_attacks rows deal the
-// defender of a swing by attackers, with extra amplifiers on top of the
-// bot's own (a line's Torbran). Zero unless it is the bot's turn and its
-// attack is still to come.
-func attackPings(st *state, attackers []*protocol.CardView, extra []*protocol.DamageBonusView) int {
+// defender of a swing by attackers. Zero unless it is the bot's turn and
+// its attack is still to come.
+func attackPings(st *state, attackers []*protocol.CardView) int {
+	return attackPingsAt(st, "", attackers, nil)
+}
+
+// attackPingsAt is attackPings off the life total defender is on: a row's
+// each-opponent loss comes off a team's once for each player (#9573).
+// extra is amplifiers on top of the bot's own (a line's Torbran).
+func attackPingsAt(st *state, defender string, attackers []*protocol.CardView, extra []*protocol.DamageBonusView) int {
 	if st == nil || !st.attackPings || !st.myTurn || len(attackers) == 0 || !st.attackToCome() {
 		return 0
 	}
@@ -109,7 +115,7 @@ func attackPings(st *state, attackers []*protocol.CardView, extra []*protocol.Da
 			total += declared * ampDamage(r.dmg, r.cols, amps)
 		}
 		if r.sub != "" {
-			total += declared * r.loss
+			total += declared * r.loss * st.eachLossOn(defender, false)
 		}
 	}
 	return total

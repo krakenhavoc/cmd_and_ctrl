@@ -71,7 +71,8 @@ var _ = func() bool {
 // OldB207NightmareHorror is Chainer's Torment's chapter III: create an X/X black
 // Nightmare Horror token, X being half the controller's life total rounded up
 // (read as the chapter resolves), then the token deals X damage to its
-// controller. A 0/0 template (the printed token is */*) sized as it is created.
+// controller, once it has entered (oldB207HorrorDamage). A 0/0 template (the
+// printed token is */*) sized as it is created.
 func OldB207NightmareHorror(g *game.Game, item *game.StackItem) error {
 	ctx := NewContext(g, item)
 	p := g.PlayerByIDForEffect(item.Controller)
@@ -84,12 +85,28 @@ func OldB207NightmareHorror(g *game.Game, item *game.StackItem) error {
 	}
 	tok := ctx.TextToken(TokenCard("0/0 black Nightmare Horror"))
 	tok.Power, tok.Toughness = x, x
-	ids, err := g.CreateTokensForEffect(item.Controller, tok, 1, game.TokenEntryOptions{})
-	if err != nil || len(ids) == 0 || x == 0 {
-		return err
-	}
-	return DealDamage{Source: ids[0], Target: item.Controller, Amount: x}.Apply(ctx)
+	return g.CreateTokensKeyedForEffect(game.TokenCreation{
+		Controller: item.Controller,
+		Source:     ctx.Source(),
+		Groups:     []game.TokenGroup{{Template: tok, Count: 1}},
+	}, WithN(ctx.ItemTail(oldB207HorrorDamage), x))
 }
+
+// oldB207HorrorDamage is "it deals X damage to you" (N is X), each token that
+// entered being "it". An on-disk key: never renamed, never reused.
+var oldB207HorrorDamage = CardTail("then/chainers-torment-horror-damage", func(ctx *Context, o game.TailOutcome) error {
+	if o.Tail.N <= 0 {
+		return nil
+	}
+	return ctx.Game.DamageInstanceForEffect(func() error {
+		for _, id := range o.IDs {
+			if err := (DealDamage{Source: id, Target: ctx.Controller(), Amount: o.Tail.N}).Apply(ctx); err != nil {
+				return err
+			}
+		}
+		return nil
+	})
+})
 
 // OldB207BelzenlokDemonToken is Rite of Belzenlok's Demon: a 6/6 black Demon with
 // flying, trample and "At the beginning of your upkeep, sacrifice another

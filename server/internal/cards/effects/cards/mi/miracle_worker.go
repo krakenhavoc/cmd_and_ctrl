@@ -25,7 +25,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{T}: Destroy target Aura attached to a creature you control.",
-			Purpose: game.Purpose{Answers: game.AnswerRemove},
+			Purpose: game.Purpose{Answers: game.AnswerRemove, DestroysTarget: true},
 			Cost:    effects.TapCost(),
 			Targets: effects.TargetPermanent("target Aura attached to a creature you control",
 				effects.S82OldB862AuraAttachedTo(func(caster uuid.UUID, h game.Card) bool { return h.IsCreature() && h.Controller == caster })),

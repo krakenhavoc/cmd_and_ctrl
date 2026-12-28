@@ -1,6 +1,8 @@
 package cardsu
 
 import (
+	"github.com/google/uuid"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
@@ -36,11 +38,10 @@ func init() {
 					x := effects.S82OneB12SourceOil(ctx)
 					tmpl := effects.S82OneB12Token("Phyrexian Horror", "Token Creature — Phyrexian Horror", x, 1,
 						[]string{"R"}, []string{"trample", "haste"})
-					made, err := g.CreateTokensForEffect(item.Controller, ctx.TextToken(tmpl), 1, game.TokenEntryOptions{})
-					if err != nil {
-						return err
-					}
-					return effects.S82OneB12SacrificeAtEnd(ctx, "Urabrask's Forge — sacrifice the Horror", made)
+					return effects.CreateToken{
+						Controller: item.Controller, Template: tmpl, N: 1,
+						Then: effects.WithTheTokens{Card: "Urabrask's Forge", Sacrifice: true}.Then(ctx, uuid.Nil),
+					}.Apply(ctx)
 				}),
 		},
 	})

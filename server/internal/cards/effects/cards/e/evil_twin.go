@@ -32,7 +32,7 @@ func init() {
 			Activated: []effects.ActivatedAbility{{
 				Label:   "{U}{B}, {T}: Destroy target creature with the same name as this creature.",
 				Cost:    effects.Plus(effects.ManaCost("{U}{B}"), effects.TapCost()),
-				Purpose: game.Purpose{Answers: game.AnswerRemove},
+				Purpose: game.Purpose{Answers: game.AnswerRemove, DestroysTarget: true},
 				Targets: effects.RelativeToSource(
 					effects.TargetCreature("target creature with the same name as this creature"),
 					effects.SameNameAsSource()),

@@ -26,7 +26,7 @@ func init() {
 		PrintedKeywords: []string{"flying"},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{3}{R}: Destroy target artifact. This creature gets +X/+0 until end of turn, where X is that artifact's mana value.",
-			Purpose: game.Purpose{Answers: game.AnswerRemove | game.AnswerPump},
+			Purpose: game.Purpose{Answers: game.AnswerRemove | game.AnswerPump, DestroysTarget: true},
 			Cost:    effects.ManaCost("{3}{R}"),
 			Targets: effects.TargetPermanent("target artifact", effects.Artifact()),
 			Effect:  hoardSmelterDragonSmelt,

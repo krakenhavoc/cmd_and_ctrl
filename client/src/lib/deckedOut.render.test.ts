@@ -352,6 +352,14 @@ describe("the decked stone", () => {
     expect(el.querySelector(".drain")).toBeTruthy();
   });
 
+  it("says a player went out with their team, not that they were decked (#9351)", () => {
+    mount(view([], { 1: "team" }), 1);
+    const el = stone()!;
+    expect(el.dataset.decked).toBeUndefined();
+    expect(el.querySelector(".rip")?.textContent).toBe(L.tombstoneTeam);
+    expect(el.querySelector(".drain")).toBeNull();
+  });
+
   it("keeps R. I. P. and no drain for every other cause", () => {
     mount(view([], { 1: "life" }), 1);
     const el = stone()!;

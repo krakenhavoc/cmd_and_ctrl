@@ -140,7 +140,7 @@ func (p *Policy) weakPickWaits(st *state, m legal.Move, v float64) bool {
 	if !p.cfg.WeakPickKeepsCard || !p.cfg.KeepBestPick || !st.myTurn || m.Kind != legal.KindCast || st.opponentOnStack() {
 		return false
 	}
-	cp := decode[castParams](m.Params)
+	cp := decode[castParams](p.withoutOwnLosses(st, m).Params) // #9467
 	best, ok := st.heldPickBest[cp.InstanceID]
 	if !ok || best.value >= p.cfg.KeepAnswerThreat || v > holdRemovalShare*best.value || len(cp.Targets) == 0 {
 		return false

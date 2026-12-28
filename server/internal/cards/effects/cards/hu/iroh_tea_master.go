@@ -83,15 +83,13 @@ var irohTeaMasterGiveAnswer = effects.MayYes("confirm/iroh-tea-master-give", fun
 
 var irohTeaMasterAllyBody = game.SimpleDelayedBody("iroh-tea-master/ally", func(g *game.Game, item *game.StackItem) error {
 	ctx := effects.NewContext(g, item)
-	made, err := g.CreateTokensForEffect(ctx.Controller(), ctx.TextToken(effects.TokenCard("1/1 white Ally")), 1, game.TokenEntryOptions{})
-	if err != nil || len(made) == 0 {
-		return err
-	}
-	n := irohTeaMasterOwnedButOpponentsControl(g, ctx.Controller())
-	if n == 0 {
-		return nil
-	}
-	return effects.AddCounter{Target: made[0], Kind: game.CounterPlusOne, N: n}.Apply(ctx)
+	return effects.CreateToken{Template: effects.TokenCard("1/1 white Ally"), N: 1, Then: ctx.ItemTail(irohTeaMasterCounters)}.Apply(ctx)
+})
+
+// irohTeaMasterCounters is "put a +1/+1 counter on that token for each
+// permanent you own that your opponents control". An on-disk key.
+var irohTeaMasterCounters = effects.CountersOnTheTokens("then/iroh-tea-master-counters", func(ctx *effects.Context) int {
+	return irohTeaMasterOwnedButOpponentsControl(ctx.Game, ctx.Controller())
 })
 
 // irohTeaMasterOwnedButOpponentsControl is "each permanent you own that

@@ -27,7 +27,7 @@ func init() {
 			Label:   "{R}, {T}: Destroy target artifact. That artifact deals damage equal to its mana value to this creature.",
 			Cost:    effects.Plus(effects.ManaCost("{R}"), effects.TapCost()),
 			Targets: effects.TargetPermanent("target artifact", effects.Artifact()),
-			Purpose: game.Purpose{Answers: game.AnswerRemove},
+			Purpose: game.Purpose{Answers: game.AnswerRemove, DestroysTarget: true},
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
 				t, ok := ctx.ClauseTarget(0)

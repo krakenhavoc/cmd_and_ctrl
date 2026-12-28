@@ -397,6 +397,7 @@ func TestDarksteelAngelStopsMinusCountersOnYourCreaturesOnly(t *testing.T) {
 	mine := effectstest.RfCrAPush(g, me.ID, "My Bear", "Creature — Bear", "", 3, 3)
 	theirs := effectstest.RfCrAPush(g, opp.ID, "Their Bear", "Creature — Bear", "", 3, 3)
 	g.WithWriteLock(func() {
+		g.RecomputeLayersIfStaleLocked()
 		_ = g.AddCounterForEffect(mine, game.CounterMinusOne, 2)
 		_ = g.AddCounterForEffect(theirs, game.CounterMinusOne, 2)
 		_ = g.AddCounterForEffect(mine, game.CounterPlusOne, 1)

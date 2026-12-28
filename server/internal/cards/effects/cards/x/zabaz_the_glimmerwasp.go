@@ -49,7 +49,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{
 			{
 				Label:   "{R}: Destroy target artifact you control.",
-				Purpose: game.Purpose{Answers: game.AnswerRemove},
+				Purpose: game.Purpose{Answers: game.AnswerRemove, DestroysTarget: true},
 				Cost:    effects.ManaCost("{R}"),
 				Targets: effects.TargetPermanent("target artifact you control", effects.Artifact(), effects.YouControl()),
 				Effect: func(g *game.Game, item *game.StackItem) error {

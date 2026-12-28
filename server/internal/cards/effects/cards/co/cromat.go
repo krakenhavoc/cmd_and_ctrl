@@ -29,7 +29,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{
 			{
 				Label:   "{W}{B}: Destroy target creature blocking or blocked by Cromat.",
-				Purpose: game.Purpose{Answers: game.AnswerRemove},
+				Purpose: game.Purpose{Answers: game.AnswerRemove, DestroysTarget: true},
 				Cost:    effects.ManaCost("{W}{B}"),
 				Targets: effects.BlockingOrBlockedBySource(effects.TargetCreature("target creature blocking or blocked by Cromat")),
 				Effect:  effects.S82OldB635DestroyTarget,

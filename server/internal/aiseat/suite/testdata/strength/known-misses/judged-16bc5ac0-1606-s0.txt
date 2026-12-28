@@ -1,0 +1,1 @@
+judged: casts Pendant of Prosperity ({3} of 11 mana) and holds Unexplained Absence for an opponent's turn, which the note calls fine; the label lists only the Clue, the Dig Site and Gonti now. It passed before #9467 because a pick of the bot's own Clue let the held card go.

@@ -27,7 +27,7 @@ import (
 func init() {
 	const oracle = "788897f5-d49d-4294-8006-0009a3124ad0"
 	fourCreatures := func(g *game.Game, you uuid.UUID) bool {
-		n, _ := effects.Cmdr2S30CreatureCardsIn(g, you)
+		n := effects.CreatureCardsInGraveyard(g, you)
 		return n >= 4
 	}
 	grant := func(keyword string) game.StaticAbility {

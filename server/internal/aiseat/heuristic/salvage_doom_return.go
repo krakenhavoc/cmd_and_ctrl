@@ -35,7 +35,7 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 // permanent c's controller controls, and that targets c, gives that
 // controller back through its declared return (Generous Gift's Elephant).
 // Zero when no such spell declares a return.
-func (st *state) doomReturnValue(c *protocol.CardView) float64 {
+func (p *Policy) doomReturnValue(st *state, c *protocol.CardView) float64 {
 	if c == nil {
 		return 0
 	}
@@ -58,7 +58,7 @@ func (st *state) doomReturnValue(c *protocol.CardView) float64 {
 			if e == nil || e.Returns == nil {
 				continue
 			}
-			best = max(best, st.returnValue(c, e.Returns))
+			best = max(best, st.returnValue(c, e.Returns)+p.ownFaceDownReturn(st, c, e.Returns))
 		}
 	}
 	return best

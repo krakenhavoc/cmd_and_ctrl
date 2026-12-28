@@ -381,6 +381,9 @@ describe("the lethal hit (ADR 0134 PR 2)", () => {
     expect(strikesFor(beat(hitOnly), hitOnly).impacts[0].lethal).toBe(false);
     const conceded = [...hitOnly, eliminated(122, DEF, "concede")];
     expect(strikesFor(beat(conceded), conceded).impacts[0].lethal).toBe(false);
+    // #9351: hit, but out only because their teammate lost.
+    const withTeam = [...hitOnly, eliminated(122, DEF, "team")];
+    expect(strikesFor(beat(withTeam), withTeam).impacts[0].lethal).toBe(false);
   });
 
   it("is not a player someone else's hit eliminated", () => {

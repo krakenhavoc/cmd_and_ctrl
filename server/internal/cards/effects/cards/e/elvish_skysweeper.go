@@ -22,7 +22,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{4}{G}, Sacrifice a creature: Destroy target creature with flying.",
-			Purpose: game.Purpose{Answers: game.AnswerRemove | game.AnswerSacOutlet},
+			Purpose: game.Purpose{Answers: game.AnswerRemove | game.AnswerSacOutlet, DestroysTarget: true},
 			Cost:    effects.Plus(effects.ManaCost("{4}{G}"), effects.SacrificeACreature()),
 			Targets: effects.TargetCreature("target creature with flying", effects.HasKeyword("flying")),
 			Effect:  effects.DestroyFirstLegalTarget,

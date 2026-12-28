@@ -128,30 +128,17 @@ func cmdr2B23MarauderFinal(ctx *Context, from uuid.UUID, extra []uuid.UUID, pick
 		return nil
 	}
 	marauder, rest := extra[0], extra[1:]
-	// CR 122.5: a counter that can't be put on isn't taken off either.
-	if n := picked[game.CounterPlusOne]; n > 0 && OnBattlefield(ctx.Game, marauder) && OnBattlefield(ctx.Game, from) &&
-		!ctx.Game.CantHaveCountersForEffect(marauder) {
-		if src, ok := ctx.Game.LookupCardForEffect(from); ok {
-			n = min(n, src.Counters[game.CounterPlusOne])
-			if n > 0 {
-				if err := (AddCounter{Target: from, Kind: game.CounterPlusOne, N: -n}).Apply(ctx); err != nil {
-					return err
-				}
-				if err := (AddCounter{Target: marauder, Kind: game.CounterPlusOne, N: n}).Apply(ctx); err != nil {
-					return err
-				}
-			}
-		}
+	if _, err := MoveCounters(ctx, from, marauder, game.CounterPlusOne, picked[game.CounterPlusOne]); err != nil {
+		return err
 	}
 	return cmdr2B23MarauderAsk(ctx, marauder, rest)
 }
 
 // cmdr2B23MarauderAsk asks about the first of `sources` that still has +1/+1
 // counters and is still a permanent its controller controls, then carries the
-// rest on to the next question. Nothing is asked for a Marauder that can't
-// have counters: none could move (CR 122.5).
+// rest on to the next question.
 func cmdr2B23MarauderAsk(ctx *Context, marauder uuid.UUID, sources []uuid.UUID) error {
-	if !OnBattlefield(ctx.Game, marauder) || ctx.Game.CantHaveCountersForEffect(marauder) {
+	if !OnBattlefield(ctx.Game, marauder) {
 		return nil
 	}
 	for i, id := range sources {
@@ -211,15 +198,8 @@ func Cmdr2B23Graft(name string) game.TriggeredAbility {
 		if item.Trigger == nil || SourceIsNewObject(g, item) || !Cmdr2B23HasPlusOneCounter(g, item.SourceCardID) {
 			return nil
 		}
-		to := item.Trigger.Event.CardID
-		if !OnBattlefield(g, to) {
-			return nil
-		}
-		ctx := NewContext(g, item)
-		if err := (AddCounter{Target: item.SourceCardID, Kind: game.CounterPlusOne, N: -1}).Apply(ctx); err != nil {
-			return err
-		}
-		return AddCounter{Target: to, Kind: game.CounterPlusOne, N: 1}.Apply(ctx)
+		_, err := MoveCounters(NewContext(g, item), item.SourceCardID, item.Trigger.Event.CardID, game.CounterPlusOne, 1)
+		return err
 	}), name+" — move a +1/+1 counter onto the creature that entered?"))
 }
 

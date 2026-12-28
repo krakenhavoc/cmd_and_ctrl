@@ -23,7 +23,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{X}{X}{B}: Destroy target nonblack creature with mana value X.",
-			Purpose: game.Purpose{Answers: game.AnswerRemove},
+			Purpose: game.Purpose{Answers: game.AnswerRemove, DestroysTarget: true},
 			Cost:    effects.ManaCost("{X}{X}{B}"),
 			Targets: effects.TargetCreature("target nonblack creature with mana value X", effects.NonBlack()).WithManaValueEqualsX(),
 			Effect:  effects.S82OldB744DestroyTheTargetCreature,

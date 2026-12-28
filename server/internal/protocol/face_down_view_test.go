@@ -403,6 +403,9 @@ func everyFieldCardView(owner string, knowers map[string]bool) CardView {
 		// ability rows it describes.
 		// #7243: a keyword that ends this turn.
 		TemporaryKeywords: []string{"trample"},
+		// #9463: a shrink that ends this turn.
+		TemporaryPower:     -4,
+		TemporaryToughness: -4,
 		// #7833: a creature only until this turn ends.
 		CreatureThisTurnOnly: true,
 		// #7147: a search option castable from the graveyard.

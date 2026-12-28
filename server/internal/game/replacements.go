@@ -1937,9 +1937,9 @@ type ReplacementEffect struct {
 	// applied before every other effect in the window, and when
 	// several such effects apply only they are ordered
 	// (entryControlTier). Declared by the constructor, never inferred
-	// from Replace. Every EntryController effect sets it; a later
-	// "enters under your control instead" (Gather Specimens) would set
-	// it too.
+	// from Replace. Every EntryController effect sets it, and so do
+	// "enters under your control instead" (Gather Specimens) and "created
+	// under your control instead" (Crafty Cutpurse).
 	ChangesEntryController bool
 
 	// EntersAsCopy declares CR 616.1c's tier: this effect would make the
@@ -2529,6 +2529,16 @@ func (g *Game) applyReplacementsLocked(ev *ReplacementEvent) (*ReplacementEvent,
 		}
 		g.splitExpandedDrawLocked(ev)
 		if ev.Canceled {
+			return nil, nil
+		}
+		// CR 614.17: a draw its player can't make is not replaced and not
+		// performed. drawEventLocked asked that for the player who was
+		// going to draw; an effect applied since may have given the draw
+		// to another player (Notion Thief), whose own limit (Narset,
+		// Spirit of the Labyrinth) is asked here, on every pass, before
+		// anything of theirs is gathered.
+		if g.drawForbiddenLocked(ev) {
+			ev.Cancel()
 			return nil, nil
 		}
 		// #1985: "can't enter the battlefield" (CR 101.2) is asked

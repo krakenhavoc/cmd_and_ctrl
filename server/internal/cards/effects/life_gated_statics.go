@@ -113,7 +113,7 @@ func StartingLifeOf(g *game.Game) int {
 	if g == nil || g.Settings.StartingLife <= 0 {
 		return game.StartingLife
 	}
-	return g.Settings.StartingLife
+	return g.Settings.EffectiveStartingLife()
 }
 
 // StartingLifeFor is the player's own starting life total (CR 103.4,

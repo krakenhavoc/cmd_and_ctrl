@@ -39,9 +39,7 @@ func init() {
 					ev.TokenController == src.Controller && ev.TokenCount() > 0
 			},
 			Replace: func(ev *game.ReplacementEvent, _ *game.Game, src *game.Card) error {
-				ev.TokenGroups = append(ev.TokenGroups, game.TokenGroup{
-					Template: src.TokenThroughText(effects.TokenCard("1/1 green Squirrel")), Count: ev.TokenCount(),
-				})
+				ev.AddThatManyTokens(src.TokenThroughText(effects.TokenCard("1/1 green Squirrel")))
 				return nil
 			},
 			Controller: func(_ *game.ReplacementEvent, _ *game.Game, src *game.Card) uuid.UUID {

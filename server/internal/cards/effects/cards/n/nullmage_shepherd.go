@@ -26,7 +26,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Tap four untapped creatures you control: Destroy target artifact or enchantment.",
-			Purpose: game.Purpose{Answers: game.AnswerRemove},
+			Purpose: game.Purpose{Answers: game.AnswerRemove, DestroysTarget: true},
 			Cost: game.AbilityCost{TapOthers: &game.TapOthersCost{
 				Count:  4,
 				Filter: effects.TargetPermanent(label, effects.Creature()),

@@ -23,11 +23,13 @@ package heuristic
 // lethal attack saves nothing it needed to). Its body is still priced as before: what
 // is left of a second answer is removing a creature that is no longer
 // attacking. An opponent's Labyrinth is not read: it may be aimed to
-// let the attacker's other blockers die. Like the bot's other stack
+// let the attacker's other blockers die. A teammate's is, with
+// Config.MateCombatRemoval (#9574). Like the bot's other stack
 // reads, this bets on the item resolving.
 
 // leavesCombat reports whether the attacker id is the target of a
-// pending RemovesAttacker activation of the bot's own.
+// pending RemovesAttacker activation of the bot's own, or of its
+// teammate's.
 func (st *state) leavesCombat(id string) bool {
 	if !st.pendingCombatRemoval || len(st.view.StackItems) == 0 {
 		return false
@@ -36,7 +38,7 @@ func (st *state) leavesCombat(id string) bool {
 		st.leaving = map[string]bool{}
 		for i := range st.view.StackItems {
 			it := &st.view.StackItems[i]
-			if it.Controller != st.me || it.Kind != "activated" {
+			if !(it.Controller == st.me || st.mateCombatRemoval && st.mate(it.Controller)) || it.Kind != "activated" {
 				continue
 			}
 			if _, row := st.stackItemRow(it); !combatRemovalRow(row) {

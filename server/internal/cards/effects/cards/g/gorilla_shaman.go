@@ -23,7 +23,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{X}{X}{1}: Destroy target noncreature artifact with mana value X.",
-			Purpose: game.Purpose{Answers: game.AnswerRemove},
+			Purpose: game.Purpose{Answers: game.AnswerRemove, DestroysTarget: true},
 			Cost:    effects.ManaCost("{X}{X}{1}"),
 			Targets: effects.TargetPermanent("target noncreature artifact with mana value X", effects.Artifact(), effects.Not(effects.Creature())).WithManaValueEqualsX(),
 			Effect: func(g *game.Game, item *game.StackItem) error {

@@ -184,13 +184,34 @@ export function seatReady(p: SeatInfo): boolean {
   return p.is_bot === true || p.deck_uploaded;
 }
 
-// allDecksIn: a lobby table with two or more seated, every one of them
+// exactPlayers is the player count a table option fixes (#9355), as the
+// server's Start check does: four at Two-Headed Giant (CR 810.1), six at
+// Emperor (CR 809.1), five at Star (ADR 0252 §1). null at any other table.
+export function exactPlayers(g: GameMeta): { players: number; option: string } | null {
+  if (g.two_headed_giant) return { players: 4, option: L.twoHeadedGiantSetting };
+  if (g.emperor) return { players: 6, option: L.emperorSetting };
+  if (g.star) return { players: 5, option: L.starSetting };
+  return null;
+}
+
+// enoughPlayers: as many seated as the table starts with, two or more
+// unless an option fixes the number.
+function enoughPlayers(g: GameMeta): boolean {
+  const exact = exactPlayers(g);
+  return exact ? g.players.length === exact.players : g.players.length >= 2;
+}
+
+function exactReason(e: { players: number; option: string }): string {
+  return `${e.option} needs exactly ${e.players} players`;
+}
+
+// allDecksIn: a lobby table with enough players to start, every one of them
 // ready. It is the state the readiness line calls "Every deck is in" and
 // the one where the primary stops waiting on a deck (§2), and the one the
 // ready-check moment fires on entering (readyMoment.ts). Fewer than two
-// seated is not it: a game needs two.
+// seated is not it: a game needs two, or the number its option fixes.
 export function allDecksIn(g: GameMeta): boolean {
-  return g.state === "lobby" && g.players.length >= 2 && g.players.every(seatReady);
+  return g.state === "lobby" && enoughPlayers(g) && g.players.every(seatReady);
 }
 
 // SeatTileText is what a taken seat's tile says under its name (§1):
@@ -329,11 +350,14 @@ export function readiness(g: GameMeta, me: SeatInfo | null, opts: { bots: boolea
   const held = g.held_seats ?? 0;
   const open = Math.max(0, tableSeats(g) - seated - held);
   const choosing = g.players.filter((p) => !seatReady(p));
+  const exact = exactPlayers(g);
   let status: string;
   if (me && !seatReady(me)) status = "waiting on your deck";
   else if (choosing.length === 1) status = `waiting on ${seatName(choosing[0])}'s deck`;
   else if (choosing.length > 1) status = `waiting on ${choosing.length} decks`;
-  else if (seated < 2 && open === 0 && held > 0) status = "waiting for the people who reserved";
+  else if (!enoughPlayers(g) && open === 0 && held > 0)
+    status = "waiting for the people who reserved";
+  else if (exact && !enoughPlayers(g)) status = exactReason(exact);
   else if (seated < 2) status = opts.bots ? "invite someone or add a bot" : "invite someone";
   else status = "every deck is in";
   const lead = [
@@ -450,6 +474,11 @@ export function lobbyPrimary(g: GameMeta, v: LobbyViewer): LobbyPrimary {
           : `waiting on ${choosing.length} decks`,
       );
     }
+    const exact = exactPlayers(g);
+    if (exact && !enoughPlayers(g)) {
+      const missing = exact.players - g.players.length;
+      return wait(missing > 0 ? plural(missing, "more player") : "players", exactReason(exact));
+    }
     if (g.players.length < 2) {
       return wait(
         "players",
@@ -465,7 +494,7 @@ export function lobbyPrimary(g: GameMeta, v: LobbyViewer): LobbyPrimary {
       "the host can start the game, and so can anyone seated once every deck has been in for a minute",
     );
   }
-  if (v.mayStart && choosing.length === 0 && g.players.length >= 2) return start();
+  if (v.mayStart && choosing.length === 0 && enoughPlayers(g)) return start();
   if (v.spectator) {
     return { kind: "watch", label: "Watch", disabled: false, title: "watch this table" };
   }

@@ -16,6 +16,20 @@ import (
 // Giant win are in GET /me/games' winner_seats, read from the table while
 // it is live and from the statistics record once it is not.
 func TestASharedWinNamesItsWinners(t *testing.T) {
+	testSharedWin(t, func(g *game.Game, seats []uuid.UUID) error { return g.Concede(seats[2]) })
+}
+
+// #9350: a win by a card is both teammates' too, in the history and in
+// each one's own statistics.
+func TestATeamsCardWinNamesItsWinners(t *testing.T) {
+	testSharedWin(t, func(g *game.Game, seats []uuid.UUID) (err error) {
+		g.WithWriteLock(func() { _, err = g.WinTheGameForEffect(seats[1], uuid.New()) })
+		return err
+	})
+}
+
+func testSharedWin(t *testing.T, end func(*game.Game, []uuid.UUID) error) {
+	t.Helper()
 	s := newMyGamesStack(t)
 	stats := gamestats.NewSQLStore(s.db)
 	s.lobby.SetGameStats(stats)
@@ -49,8 +63,7 @@ func TestASharedWinNamesItsWinners(t *testing.T) {
 		t.Fatal(err)
 	}
 	room := s.lobby.RoomOf(meta.ID)
-	loser := seats[2]
-	if _, _, err := room.Apply(loser, func() error { return g.Concede(loser) }); err != nil {
+	if _, _, err := room.Apply(seats[2], func() error { return end(g, seats) }); err != nil {
 		t.Fatal(err)
 	}
 	waitFor(t, func() bool {
@@ -74,6 +87,19 @@ func TestASharedWinNamesItsWinners(t *testing.T) {
 				t.Errorf("%s: winner_seat %v, outcome %q, winner_seats %v; want none, win, %v",
 					when, got.WinnerSeat, got.Outcome, got.WinnerSeats, want)
 			}
+		}
+	}
+	rec, err := stats.Get(context.Background(), meta.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, seat := range rec.Seats {
+		wantResult := gamestats.ResultLoss
+		if slices.Contains(want, seat.Seat) {
+			wantResult = gamestats.ResultWin
+		}
+		if seat.Result != wantResult {
+			t.Errorf("seat %d's record: result %q, want %q", seat.Seat, seat.Result, wantResult)
 		}
 	}
 	check("live")

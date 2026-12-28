@@ -288,7 +288,7 @@ func (ev *ReplacementEvent) ReplaceTokenKindsWhere(pred func(Card) bool, templat
 			continue
 		}
 		for _, tmpl := range templates {
-			out = append(out, TokenGroup{Template: tmpl, Count: grp.Count, Entry: grp.Entry, Attacking: grp.Attacking, AttackOpponent: grp.AttackOpponent, Blocking: grp.Blocking, Tag: grp.Tag})
+			out = append(out, TokenGroup{Template: tmpl, Count: grp.Count, Entry: grp.Entry, Attacking: grp.Attacking, AttackOpponent: grp.AttackOpponent, CreatedWith: grp.CreatedWith, Blocking: grp.Blocking, Tag: grp.Tag})
 		}
 	}
 	ev.TokenGroups = out

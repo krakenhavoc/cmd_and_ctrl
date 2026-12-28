@@ -34,6 +34,8 @@ func TestResultWinners(t *testing.T) {
 		{"one effect winner", ps, &game.GameOutcome{Kind: game.OutcomeWin, Winner: ps[1].ID, Cause: game.OutcomeCauseEffect}, 1, nil},
 		// data97's 9797201: Team-Up! with seats 0 and 2 out.
 		{"two winners", fourPlayers(0, 2), &game.GameOutcome{Kind: game.OutcomeWin, WinnerSeats: 1<<1 | 1<<3, Cause: game.OutcomeCauseEffect}, -1, []int{1, 3}},
+		// An Emperor team wins with a player who was already out (#9350).
+		{"one left, the team's win", fourPlayers(0, 2, 3), &game.GameOutcome{Kind: game.OutcomeWin, WinnerSeats: 1<<0 | 1<<1, Cause: game.OutcomeCauseLastStanding}, -1, []int{0, 1}},
 		{"draw", fourPlayers(0, 1), &game.GameOutcome{Kind: game.OutcomeDraw, Cause: game.OutcomeCauseAllLost}, -1, nil},
 		{"no result (turn budget)", fourPlayers(3), nil, -1, nil},
 	} {

@@ -34,7 +34,7 @@ func OldD006Possessed(oracle, name, keyword, targetColor, targetWord string) Spe
 				Label:   "{2}{B}, {T}: Destroy target " + targetWord + " creature.",
 				Cost:    Plus(ManaCost("{2}{B}"), TapCost()),
 				Targets: TargetCreature("target "+targetWord+" creature", OfColor(targetColor)),
-				Purpose: game.Purpose{Answers: game.AnswerRemove},
+				Purpose: game.Purpose{Answers: game.AnswerRemove, DestroysTarget: true},
 				Effect:  DestroyFirstLegalTarget,
 			}},
 		}},

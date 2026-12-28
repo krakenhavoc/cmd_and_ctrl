@@ -25,7 +25,7 @@ func init() {
 			Label:   "{3}{G}, Sacrifice this creature: Destroy target artifact.",
 			Cost:    effects.Plus(effects.ManaCost("{3}{G}"), effects.SacrificeThis()),
 			Targets: effects.TargetPermanent("target artifact", effects.Artifact()),
-			Purpose: game.Purpose{Answers: game.AnswerRemove},
+			Purpose: game.Purpose{Answers: game.AnswerRemove, DestroysTarget: true},
 			Effect:  effects.DestroyChosenPermanent,
 		}},
 	})

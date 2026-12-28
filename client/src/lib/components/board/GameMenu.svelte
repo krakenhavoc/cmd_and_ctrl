@@ -726,6 +726,11 @@
           Conceding the game gives your opponent this game, and the match goes on to the next one.
           Conceding the match ends it now. Neither can be undone.
         </p>
+      {:else if props.goesOutToo}
+        <!-- #9352: CR 810.8b, and an emperor's CR 809.5b. -->
+        <p class="confirm-body">
+          {props.goesOutToo} will go out with you, and your team loses the game. This can't be undone.
+        </p>
       {:else}
         <p class="confirm-body">
           You'll be eliminated and keep watching as a spectator.

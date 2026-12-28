@@ -23,7 +23,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{X}{X}{R}, {T}, Sacrifice this creature: Destroy X target lands.",
-			Purpose: game.Purpose{Answers: game.AnswerRemove},
+			Purpose: game.Purpose{Answers: game.AnswerRemove, DestroysTarget: true},
 			Cost:    effects.Plus(effects.ManaCost("{X}{X}{R}"), effects.TapCost(), effects.SacrificeThis()),
 			Targets: targets,
 			Effect: func(g *game.Game, item *game.StackItem) error {

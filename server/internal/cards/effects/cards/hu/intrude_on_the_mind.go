@@ -99,14 +99,8 @@ var intrudeRest = effects.CardTail("tail/intrude-on-the-mind-rest", func(ctx *ef
 })
 
 func intrudeThopter(ctx *effects.Context, counters int) error {
-	ids, err := ctx.Game.CreateTokensForEffect(ctx.Controller(), ctx.TextToken(effects.TokenCard("0/0 colorless Thopter artifact with flying")), 1, game.TokenEntryOptions{})
-	if err != nil || counters <= 0 {
-		return err
-	}
-	for _, id := range ids {
-		if err := ctx.Game.AddCounterForEffect(id, game.CounterPlusOne, counters); err != nil {
-			return err
-		}
-	}
-	return nil
+	return effects.CreateToken{
+		Template: effects.TokenCard("0/0 colorless Thopter artifact with flying"), N: 1,
+		Then: effects.WithTheTokens{Card: "Intrude on the Mind", Counters: counters}.Then(ctx, uuid.Nil),
+	}.Apply(ctx)
 }

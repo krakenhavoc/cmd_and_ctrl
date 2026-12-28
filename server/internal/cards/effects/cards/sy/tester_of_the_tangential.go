@@ -106,10 +106,6 @@ func testerOfTheTangentialMove(g *game.Game, item *game.StackItem, p game.Effect
 	if !effects.OnBattlefield(g, item.SourceCardID) || effects.SourceIsNewObject(g, item) {
 		return nil
 	}
-	ctx := effects.NewContext(g, item)
-	moved, err := effects.SocB9RemoveCounters(ctx, item.SourceCardID, game.CounterPlusOne, p.Amount)
-	if err != nil || moved <= 0 {
-		return err
-	}
-	return effects.AddCounter{Target: target, Kind: game.CounterPlusOne, N: moved}.Apply(ctx)
+	_, err := effects.MoveCounters(effects.NewContext(g, item), item.SourceCardID, target, game.CounterPlusOne, p.Amount)
+	return err
 }

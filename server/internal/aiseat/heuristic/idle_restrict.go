@@ -28,25 +28,13 @@ import (
 // idleRestrictRow reports whether row declares only a "can't attack or
 // block this turn" restriction and this turn's blocks are declared.
 func (st *state) idleRestrictRow(row *protocol.ActivatedAbilityView) bool {
-	if row == nil || !(blocksDeclaredStep(st.step) || combatOverStep(st.step)) {
-		return false
-	}
-	pv := row.Purpose
-	if pv == nil || pv.Answers == nil || len(*pv.Answers) != 1 || (*pv.Answers)[0] != "restrict" || pv.Targets == nil || len(*pv.Targets) == 0 {
-		return false
-	}
-	rest := *pv
-	rest.Targets, rest.Answers = nil, nil
-	if rest.Priced() {
-		return false
-	}
+	return (blocksDeclaredStep(st.step) || combatOverStep(st.step)) && restrictOnlyRow(row)
+}
+
+// bareHarmEntry reports whether entry e declares a harm until end of turn
+// and nothing else.
+func bareHarmEntry(e protocol.TargetPurposeView) bool {
 	bare, _ := json.Marshal(protocol.TargetPurposeView{UntilEndOfTurn: targetHarm})
-	for _, e := range *pv.Targets {
-		e.Slot = 0
-		got, err := json.Marshal(e)
-		if err != nil || string(got) != string(bare) {
-			return false
-		}
-	}
-	return true
+	got, err := json.Marshal(e)
+	return err == nil && string(got) == string(bare)
 }
