@@ -42,6 +42,33 @@ func B18LifeLostThisTurn(g *game.Game, player uuid.UUID) int {
 	return g.TurnTallyFor(player).LifeLost
 }
 
+// PlayersWhoLostLifeThisTurn counts the players who each lost n or more life
+// this turn. One who has since left the game counts: an effect can still find
+// what they did (CR 800.4i). Caller must hold g.mu.
+func PlayersWhoLostLifeThisTurn(g *game.Game, n int) int {
+	count := 0
+	for _, p := range g.Seats {
+		if p != nil && B18LifeLostThisTurn(g, p.ID) >= n {
+			count++
+		}
+	}
+	return count
+}
+
+// OpponentsWhoLostLifeThisTurn is PlayersWhoLostLifeThisTurn over the
+// opponents of `you`, those who have left the game included. It is a count:
+// an effect that acts on those opponents reads Context.Opponents instead.
+// Caller must hold g.mu.
+func OpponentsWhoLostLifeThisTurn(g *game.Game, you uuid.UUID, n int) int {
+	count := 0
+	for _, p := range g.Seats {
+		if p != nil && g.IsOpponent(you, p.ID) && B18LifeLostThisTurn(g, p.ID) >= n {
+			count++
+		}
+	}
+	return count
+}
+
 // --- board reads -------------------------------------------------
 
 // b18ControlsYourCommander is the lieutenant condition: `player`

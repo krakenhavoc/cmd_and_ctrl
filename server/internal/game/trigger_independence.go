@@ -2915,7 +2915,7 @@ func (g *Game) addConditionReadLocked(a *triggerAccess, t *StackItem, s Footprin
 		}
 		return false
 	case FootprintCondAnyPlayerLostLife:
-		return g.addAnyPlayerLostLifeLocked(a, you, atLeast)
+		return g.anyPlayerLostLifeLocked(atLeast)
 	case FootprintCondCardsDrawn:
 		return tally.CardsDrawn >= atLeast
 	case FootprintCondCreatureDied:

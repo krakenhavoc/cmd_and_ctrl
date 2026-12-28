@@ -303,3 +303,15 @@ func TestMarchesasSurprisePartyOnlyYourEndStep(t *testing.T) {
 		}
 	}
 }
+
+// The opponent who lost six counts after leaving the game (#9752, CR 800.4i).
+func TestMarchesasSurprisePartyCountsAnOpponentWhoLeft(t *testing.T) {
+	for _, concedes := range []bool{false, true} {
+		g, me := marchesaTable(t)
+		marchesaChoose(t, g, me, 1)
+		departAfterLosing(t, g, g.Seats[1], 6, concedes)
+		if marchesaEndStep(t, g, me) == nil {
+			t.Errorf("no reveal prompt with a departed opponent at six lost (concedes %v)", concedes)
+		}
+	}
+}

@@ -241,6 +241,9 @@ var t9070Independent = []t9070{
 	{"Stormfist Crusader and Scrawling Crawler", []string{"Stormfist Crusader", "Scrawling Crawler"}, t9070Upkeep},
 	{"Y'shtola after my 4 and God-Pharaoh's Statue", []string{"Y'shtola, Night's Blessed", "God-Pharaoh's Statue"}, t9070EndStep(0, 4, 20)},
 	{"Y'shtola after an opponent's 4 and God-Pharaoh's Statue", []string{"Y'shtola, Night's Blessed", "God-Pharaoh's Statue"}, t9070EndStep(1, 4, 20)},
+	// The Statue takes the only player who lost 4 out of the game, and they
+	// still count (#9752).
+	{"Y'shtola and the Statue's last point", []string{"Y'shtola, Night's Blessed", "God-Pharaoh's Statue"}, t9070EndStep(1, 4, 1)},
 	{"Lamentation and Soul Warden", []string{"Soul Warden"}, t9070Cast("Lamentation", "Creature — Elemental Incarnation")},
 }
 
@@ -286,9 +289,6 @@ func TestThe9070RowsStillAskWhereTheOrderCanShow(t *testing.T) {
 				me.Library.Cards = nil
 				t9070Cast("Dusk Legion Zealot", "Creature — Vampire Soldier")(t, g, me)
 			}},
-		// The Statue takes the only player who lost 4 out of the game, and
-		// with them the reason to draw.
-		{"Y'shtola and the Statue's last point", []string{"Y'shtola, Night's Blessed", "God-Pharaoh's Statue"}, t9070EndStep(1, 4, 1)},
 		// Its own draw watches the counter.
 		{"Exemplar of Light and Marauding Blight-Priest", []string{"Exemplar of Light", "Marauding Blight-Priest"},
 			func(t *testing.T, g *game.Game, me *game.Player) {

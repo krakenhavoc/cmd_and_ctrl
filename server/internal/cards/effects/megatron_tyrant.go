@@ -30,7 +30,7 @@ import (
 // of combat step on any player's turn, first-strike damage included. The
 // {C} is counted when the "you may" is answered "yes" and Megatron
 // really converted (CR 701.28e), over every opponent's life lost this
-// turn together. The back face is Ziatora's shape: the sacrifice is made
+// turn together, an opponent who has left the game included. The back face is Ziatora's shape: the sacrifice is made
 // as the trigger resolves, and "when you do" is a reflexive trigger that
 // chooses its target afterwards. The artifact's mana value is read
 // before it is sacrificed and carried as the trigger's amount. Excess is
@@ -169,7 +169,7 @@ var megatronConvertAnswer = MayYes("confirm/megatron-tyrant-convert", func(ctx *
 		return err
 	}
 	lost := 0
-	for _, opp := range ctx.Opponents() {
+	for _, opp := range ctx.OpponentsAndDeparted() {
 		lost += B18LifeLostThisTurn(ctx.Game, opp)
 	}
 	if lost <= 0 {
