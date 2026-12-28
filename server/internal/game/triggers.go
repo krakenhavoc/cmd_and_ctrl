@@ -1314,6 +1314,8 @@ func (g *Game) harvestCastFromStack(pass *harvestPass) {
 		g.harvestCasualtyLocked(pass, card, lki)
 		// #4690: and conspire's, the same way.
 		g.harvestConspireLocked(pass, card, lki)
+		// And the replicate a permanent gave the spell (CR 702.56a).
+		g.harvestGrantedReplicateLocked(pass, card, lki)
 		return
 	}
 }
