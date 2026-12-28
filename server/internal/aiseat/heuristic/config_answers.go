@@ -375,6 +375,16 @@ type AnswerConfig struct {
 	// the arena's `heuristic-without:SweepSparesCounter`, the wipe reads
 	// as Partial alone. On in DefaultConfig; off in BaselineConfig.
 	SweepSparesCounter bool
+	// ChosenTypeSweepPricesPick prices the bot's own cast of a sweep that
+	// spares the creature type its caster names (Kindred Dominance,
+	// game.Sweep.SparesChosenType) at the type it would name, as
+	// ChosenTypeKeepsMost names it on resolution: that type's creatures
+	// are spared and every other one is taken whole (chosen_type_sweep.go,
+	// #9123, bot254: Fallen Shinobi at +5.46 over a Dominance that kept
+	// Yuriko and took three commanders, +3.59). Off, the arena's
+	// `heuristic-without:ChosenTypeSweepPricesPick`, the cast reads as
+	// Partial alone. On in DefaultConfig; off in BaselineConfig.
+	ChosenTypeSweepPricesPick bool
 	// DoomedLifeOutlets lets a sacrifice whose only other cost is a
 	// little life (Warren Soultrader's "Pay 1 life, Sacrifice another
 	// creature") take SacrificeDyingAnyway's bar, as a free outlet's
@@ -1638,6 +1648,8 @@ func answerDefaults(c *AnswerConfig) {
 	c.SweepSparesKeyword = true
 	// #8368: and SparesCounter.
 	c.SweepSparesCounter = true
+	// #9123: and the type the bot names for Kindred Dominance.
+	c.ChosenTypeSweepPricesPick = true
 	// The mixed-table study (#3615): Warren Soultrader's 1 life.
 	c.DoomedLifeOutlets = true
 	// #7372: no dying-anyway bar for a token made in response.
@@ -1711,6 +1723,7 @@ func answerBaseline(c *AnswerConfig) {
 	c.SweepOnlyKeyword = false
 	c.SweepSparesKeyword = false
 	c.SweepSparesCounter = false
+	c.ChosenTypeSweepPricesPick = false
 	c.DoomedLifeOutlets = false
 	c.DoomedAtFirstSight = false
 	c.DoomedCounters = false

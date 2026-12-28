@@ -19,6 +19,11 @@ func TestNinjaHoldKeepsTheHeldCastsMana(t *testing.T) {
 		t.Helper()
 		cfg := DefaultConfig()
 		cfg.NinjaHoldKeepsCasts = on
+		// #9123 (chosen_type_sweep.go) reads the Dominance whole, and then
+		// Cauldron of Essence's drains on the fourteen deaths kill the bot
+		// at 14 life, so the cast is refused (chosen_type_sweep_internal_test.go).
+		// The hold is pinned at the Partial price it was logged at.
+		cfg.ChosenTypeSweepPricesPick = false
 		in := in
 		v := in.View
 		v.Turn.Step = step
