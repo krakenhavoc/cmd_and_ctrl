@@ -21,7 +21,7 @@ func init() {
 		Name:         "Gird for Battle",
 		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets},
 		Completeness: effects.CompletenessFull,
-		Targets:      effects.TargetCreature("up to two target creatures").WithCount(0, 2),
+		Targets:      effects.Beneficial(effects.TargetCreature("up to two target creatures")).WithCount(0, 2),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.PutPlusOneCounterOnEachLegalTarget(ctx.Game, item)
 		},

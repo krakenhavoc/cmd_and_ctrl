@@ -30,7 +30,7 @@ func init() {
 					Colors: []string{"B"},
 					Text:   "black creatures",
 					Label:  "Dread Charge — can't be blocked except by black creatures",
-				}).Apply(ctx); err != nil {
+				}).Apply(ctx.AsGroupMember()); err != nil {
 					return err
 				}
 			}

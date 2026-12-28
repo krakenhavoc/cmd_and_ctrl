@@ -456,6 +456,7 @@ func TestTurnInsideOutDoesNothingIfTheCreatureSurvives(t *testing.T) {
 		[]game.TargetRef{{Kind: game.TargetCard, ID: bear}})
 	effectstest.PassPriorityAroundTable(t, g)
 	effectstest.AdvanceTo(t, g, game.StepCleanup)
+	effectstest.DiscardIfOwed(t, g)
 	g.WithWriteLock(func() { _ = g.DestroyPermanentForEffect(bear) })
 	effectstest.PassPriorityAroundTable(t, g)
 	if effectstest.ChooseCardsChoiceFor(g, me.ID) != nil {

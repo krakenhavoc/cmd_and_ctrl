@@ -39,7 +39,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
-				return ok && c.IsCreature() && c.HasSubtype(source.TextSubtype("Villain"))
+				return ok && c.HasSubtype(source.TextSubtype("Villain"))
 			}, "Doom Reigns Supreme — each opponent loses 1 life and you gain 1 life; put a plan counter on this enchantment",
 				effects.Do(effects.EachOpponentLosesLife{N: 1}, effects.GainLife{Amount: 1}, effects.CounterOnThis{Kind: effects.MshA3PlanCounter, N: 1})),
 			effects.On(game.EventCounterPlaced, effects.MshA3PlanCounterReaches(5),

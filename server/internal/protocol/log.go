@@ -853,7 +853,9 @@ type LogEvent struct {
 	// changed. NoSeat when the event has no single actor.
 	Seat int `json:"seat"`
 	// TargetSeat is the seat index of the player the entry acts on —
-	// who was attacked, who took the damage. Nil when the entry
+	// who was attacked, who took the damage, and, on a trigger, resolve
+	// or fizzle line, the player a team step's trigger is for (CR
+	// 805.4d, #9448). Nil when the entry
 	// targets a card (see Target) or nothing.
 	TargetSeat *int `json:"target_seat,omitempty"`
 	// LibrarySeat is the seat whose library was searched (CR 701.23a),
@@ -912,7 +914,8 @@ type LogEvent struct {
 	// Amount is the signed or counting payload: life delta, damage
 	// dealt, cards drawn. On a LogEliminated entry it is 1 when the
 	// player conceded and 0 when they lost — kept beside Cause for
-	// clients that predate it.
+	// clients that predate it. For a loss to poison it is the count that
+	// applied when that was not ten (#9351).
 	Amount int `json:"amount,omitempty"`
 	// Delta is, on a LogCounters entry, the SIGNED change the entry
 	// records (#4442, ADR 0209 §3): +2 for two counters put on, -1 for
@@ -926,8 +929,9 @@ type LogEvent struct {
 	// the same reason.
 	Delta int `json:"delta,omitempty"`
 	// Cause is why a LogEliminated player left ("life", "empty_draw",
-	// "poison", "commander_damage", "effect", "concede" — the engine's
-	// game.LossCause) or how a LogGameOver game ended
+	// "poison", "commander_damage", "effect", "concede", "draw", "team" — the
+	// engine's game.LossCause; for "team", TargetSeat is the teammate
+	// whose loss it was) or how a LogGameOver game ended
 	// ("last_standing", "effect", "all_lost"). ADR 0057 Decision 7.
 	// On a LogZone entry for a permanent leaving the battlefield it is
 	// why it left (game.LeaveCause, #4395, ADR 0209 §3): "destroy" (an
@@ -1142,6 +1146,22 @@ func projectAbilityItem(base *LogEvent, ev game.Event) {
 	base.ability = true
 	base.CardID = uuidStringOrEmpty(ev.Source)
 	base.Label = ev.Label
+}
+
+// setAboutPlayer puts the player a team step's trigger is for in
+// TargetSeat (game.Event.AboutPlayer, #9448).
+func (e *LogEvent) setAboutPlayer(ev game.Event, seatOf func(uuid.UUID) int) {
+	if ev.AboutPlayer == nil {
+		return
+	}
+	if seat := seatOf(*ev.AboutPlayer); seat != NoSeat {
+		e.TargetSeat = &seat
+	}
+}
+
+// sameSeat reports whether two optional seats are the same.
+func sameSeat(a, b *int) bool {
+	return a == b || a != nil && b != nil && *a == *b
 }
 
 // stackItemOf is the stack item a resolve or fizzle event is about: the
@@ -1523,7 +1543,8 @@ func (f *logFold) feed(events []game.Event) int {
 		// as a run of draws is. Adjacent in the ring means the same
 		// step: a new step always pushes its own line.
 		if prev := ring.last(); prev != nil && e.Kind == LogTrigger && prev.Kind == LogTrigger &&
-			prev.Seat == e.Seat && prev.Turn == e.Turn && prev.CardID == e.CardID && prev.Label == e.Label {
+			prev.Seat == e.Seat && prev.Turn == e.Turn && prev.CardID == e.CardID && prev.Label == e.Label &&
+			sameSeat(prev.TargetSeat, e.TargetSeat) {
 			prev.Amount = max(prev.Amount, 1) + 1
 			continue
 		}
@@ -1837,6 +1858,7 @@ func projectEvent(ev game.Event, seatOf func(uuid.UUID) int, turn *int, step *st
 		base.CardID = uuidStringOrEmpty(ev.CardID)
 		base.StackItemID = stackItemOf(ev)
 		projectAbilityItem(&base, ev)
+		base.setAboutPlayer(ev, seatOf)
 		return base, true
 
 	case game.EventFizzle:
@@ -1847,6 +1869,7 @@ func projectEvent(ev game.Event, seatOf func(uuid.UUID) int, turn *int, step *st
 		base.CardID = uuidStringOrEmpty(ev.CardID)
 		base.StackItemID = stackItemOf(ev)
 		projectAbilityItem(&base, ev)
+		base.setAboutPlayer(ev, seatOf)
 		return base, true
 
 	case game.EventCounterSpell:
@@ -2054,6 +2077,10 @@ func projectEvent(ev game.Event, seatOf func(uuid.UUID) int, turn *int, step *st
 		if ev.Label == string(game.LossConcede) {
 			base.Amount = 1 // conceded, rather than lost
 		}
+		if ev.PoisonLethal != 0 {
+			base.Amount = ev.PoisonLethal
+		}
+		base.setTarget(ev.Target, seatOf)
 		base.CardID = uuidStringOrEmpty(ev.CardID)
 		return base, true
 
@@ -2527,6 +2554,7 @@ func projectEvent(ev game.Event, seatOf func(uuid.UUID) int, turn *int, step *st
 		base.ability = true
 		base.CardID = uuidStringOrEmpty(ev.Source)
 		base.Label = ev.Label
+		base.setAboutPlayer(ev, seatOf)
 		return base, true
 
 	case game.EventLoopRecording, game.EventLoopReplayed:
@@ -3294,6 +3322,9 @@ func renderEliminatedText(e LogEvent, actor, cardName string) string {
 	if e.Cause == string(game.LeftInADraw) {
 		return fmt.Sprintf("%s left the game in a draw (%s)", actor, nameOr(cardName, "an effect"))
 	}
+	if e.Cause == string(game.LossTeam) {
+		return fmt.Sprintf("%s lost the game with their team", actor)
+	}
 	why := ""
 	switch game.LossCause(e.Cause) {
 	case game.LossLife:
@@ -3301,7 +3332,8 @@ func renderEliminatedText(e LogEvent, actor, cardName string) string {
 	case game.LossEmptyDraw:
 		why = "drew from an empty library"
 	case game.LossPoison:
-		why = "10 poison counters"
+		// #9351: Amount is the count that applied when it was not ten.
+		why = fmt.Sprintf("%d poison counters", cmp.Or(e.Amount, game.PoisonLethal))
 	case game.LossCommanderDamage:
 		why = "commander damage"
 	case game.LossEffect:
@@ -3466,6 +3498,16 @@ func abilityName(label, cardName string) string {
 	return cardName + " — " + label
 }
 
+// abilityNameFor is abilityName and, for a trigger a team's step made
+// once for each of its players, which player this one is for (#9448).
+func abilityNameFor(e *LogEvent, cardName string) string {
+	name := abilityName(e.Label, cardName)
+	if e.TargetSeat != nil && e.targetSeatName != "" {
+		name += " (for " + e.targetSeatName + ")"
+	}
+	return name
+}
+
 // shortCardName is a legendary name's short form, the part before its
 // first comma ("Tatyova" of "Tatyova, Benthic Druid"), or the whole
 // name when it has no comma.
@@ -3573,19 +3615,19 @@ func renderLogTextOf(e *LogEvent, cardName, targetName string) string {
 		return fmt.Sprintf("%s cast %s%s", actor, card, unpaid)
 	case LogResolve:
 		if e.ability {
-			return fmt.Sprintf("%s resolved", abilityName(e.Label, cardName))
+			return fmt.Sprintf("%s resolved", abilityNameFor(e, cardName))
 		}
 		return fmt.Sprintf("%s resolved", card)
 	case LogFizzle:
 		if e.Call == game.FizzleCallCondition {
 			name := card
 			if e.ability {
-				name = abilityName(e.Label, cardName)
+				name = abilityNameFor(e, cardName)
 			}
 			return fmt.Sprintf("%s did nothing: its condition no longer held (CR 603.4)", name)
 		}
 		if e.ability {
-			return fmt.Sprintf("%s was countered by game rules (no legal targets)", abilityName(e.Label, cardName))
+			return fmt.Sprintf("%s was countered by game rules (no legal targets)", abilityNameFor(e, cardName))
 		}
 		return fmt.Sprintf("%s was countered by game rules (no legal targets)", card)
 	case LogCounter:
@@ -3696,6 +3738,10 @@ func renderLogTextOf(e *LogEvent, cardName, targetName string) string {
 				return fmt.Sprintf("%s won the game: both of their enemies are out", naturalList(e.seatNames))
 			}
 			return fmt.Sprintf("%s won the game: both of their enemies are out", actor)
+		}
+		// #9351: the last team standing wins together (CR 104.2c).
+		if len(e.seatNames) > 1 {
+			return fmt.Sprintf("%s won the game: last team standing", naturalList(e.seatNames))
 		}
 		return fmt.Sprintf("%s won the game: last player standing", actor)
 	case LogWinPrevented:
@@ -3865,7 +3911,7 @@ func renderLogTextOf(e *LogEvent, cardName, targetName string) string {
 	case LogTriggersOrdered:
 		return renderTriggersOrderedText(*e, actor)
 	case LogTrigger:
-		line := fmt.Sprintf("%s's trigger: %s", actor, abilityName(e.Label, cardName))
+		line := fmt.Sprintf("%s's trigger: %s", actor, abilityNameFor(e, cardName))
 		if e.Label == "" && cardName == "" {
 			// Redacted: the source and the label went together.
 			line = fmt.Sprintf("%s's ability triggered", actor)
@@ -4168,6 +4214,27 @@ func renderSettingsText(e LogEvent) string {
 			return fmt.Sprintf("%s turned on Planechase", who)
 		}
 		return fmt.Sprintf("%s turned off Planechase", who)
+	case game.SettingTwoHeadedGiant:
+		// ADR 0248 §1.
+		if e.Choice == "true" {
+			return fmt.Sprintf("%s turned on Two-Headed Giant", who)
+		}
+		return fmt.Sprintf("%s turned off Two-Headed Giant", who)
+	case game.SettingEmperor:
+		// ADR 0250 §1.
+		if e.Choice == "true" {
+			return fmt.Sprintf("%s turned on Emperor", who)
+		}
+		return fmt.Sprintf("%s turned off Emperor", who)
+	case game.SettingArchenemy:
+		// ADR 0231 §1.
+		switch e.Choice {
+		case "0":
+			return fmt.Sprintf("%s turned off Archenemy", who)
+		case strconv.Itoa(game.ArchenemyRandom):
+			return fmt.Sprintf("%s turned on Archenemy, with the archenemy chosen at random", who)
+		}
+		return fmt.Sprintf("%s turned on Archenemy, with seat %s as the archenemy", who, e.Choice)
 	case game.SettingStar:
 		// ADR 0252 §1.
 		if e.Choice == "true" {

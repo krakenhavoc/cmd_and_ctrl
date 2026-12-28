@@ -1,8 +1,6 @@
 package cardsu
 
 import (
-	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -22,14 +20,9 @@ func init() {
 		Name:         "Unnatural Restoration",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCardInGraveyard("target permanent card in your graveyard", effects.YouOwn(), effects.Permanent()),
-		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
-			if len(item.Targets) == 0 || item.Targets[0].Kind != game.TargetCard || !ctx.IsTargetLegal(item.Targets[0]) {
-				return nil
-			}
-			if err := effects.ReturnTargetFromGraveyardToHand(item, ctx); err != nil {
-				return err
-			}
-			return effects.Proliferate{}.Apply(ctx)
-		},
+		OnResolve: effects.ResolveSteps(
+			effects.Instruction(effects.ReturnLegalGraveyardTargetsToHand),
+			effects.Proliferate{},
+		),
 	})
 }

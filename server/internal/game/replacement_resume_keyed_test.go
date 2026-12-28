@@ -43,7 +43,7 @@ func keyedFrameSample() *ReplacementEvent {
 	id := func(s string) uuid.UUID { return uuid.NewSHA1(uuid.Nil, []byte(s)) }
 	return &ReplacementEvent{
 		ID: 41, Kind: RepEventMove, Canceled: true, Actor: id("actor"), Source: id("source"), mustSettleNow: true,
-		DrawPlayer: id("drawer"), DrawCount: 2, DrawCycled: id("cycled"), DrawFrom: id("from"),
+		DrawPlayer: id("drawer"), DrawCount: 2, DrawInstruction: true, DrawCycled: id("cycled"), DrawFrom: id("from"),
 		drawPending:    []pendingDraw{{player: id("p"), count: 3, applied: []ReplacementEffectID{7, 9}, after: []drawAfterRun{{ref: DrawAfterRef{key: "pa"}, source: id("pa-src")}}}},
 		drawInstead:    drawInsteadRun{ref: DrawInsteadRef{key: "di"}, source: id("di-src"), applied: []ReplacementEffectID{4}, epoch: 2},
 		drawAfter:      []drawAfterRun{{ref: DrawAfterRef{key: "da"}, source: id("da-src")}},
@@ -70,7 +70,7 @@ func keyedFrameSample() *ReplacementEvent {
 		TributeOpponent: id("tribute"), EntersTributePaid: true,
 		entryRefused: true, EntersUnlocked: DoorMask(3), EntersAttacking: id("defender"), EntersBlocking: id("blocked attacker"),
 		FaceDown: FaceDownKind("morph"), FaceDownListed: &FaceDownListing{Types: []string{"Creature"}, Subtypes: []string{"Elf"}, Power: 2, Toughness: 3},
-		EntersAsCopyOf: &PrintedValues{Name: "Copied"}, copySourceID: id("copy"), copySourcesChosen: []uuid.UUID{id("copy"), id("copy2")}, copyUntilEndOfTurn: true, copyUntilTurnedFaceDown: true,
+		EntersAsCopyOf: &PrintedValues{Name: "Copied"}, copySourceID: id("copy"), copySourcesChosen: []uuid.UUID{id("copy"), id("copy2")}, copyExceptCounters: map[string]int{CounterLoyalty: 1}, copyUntilEndOfTurn: true, copyUntilTurnedFaceDown: true,
 		auraHost: TargetRef{Kind: TargetCard, ID: id("host")}, auraHostFixed: true, auraHostSettled: true, auraHostCreaturesOnly: true, auraHostYouControlOnly: true,
 		entersAsAura: true, exchangeTextWith: id("xt"),
 		entersAs: &EntersAs{Types: []string{"Artifact"}, Subtypes: []string{"Food"}, Grants: []string{"test/food"}, Label: "test",

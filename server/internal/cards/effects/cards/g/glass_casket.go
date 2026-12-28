@@ -25,9 +25,9 @@ func init() {
 		Name:         "Glass Casket",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.WhenThisEnters("Glass Casket — exile target creature an opponent controls with mana value 3 or less until this artifact leaves the battlefield",
+			effects.TriggerWithPurpose(effects.Targeting(effects.WhenThisEnters("Glass Casket — exile target creature an opponent controls with mana value 3 or less until this artifact leaves the battlefield",
 				effects.ExileChosenTargetUntilThisLeaves("Glass Casket — the exiled card returns when Glass Casket leaves the battlefield")),
-				effects.TargetCreature("target creature an opponent controls with mana value 3 or less", effects.OpponentControls(), effects.ManaValueLE(3))),
+				effects.TargetCreature("target creature an opponent controls with mana value 3 or less", effects.OpponentControls(), effects.ManaValueLE(3))), game.Purpose{ExilesUntilLeaves: true}),
 		},
 	})
 }

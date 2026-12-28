@@ -102,7 +102,7 @@ func (st *state) orphanRowLossAtMe() int {
 				continue
 			}
 			for _, ref := range it.Targets {
-				if ref.Kind != "player" || ref.ID != st.me {
+				if ref.Kind != "player" || !st.sameLife(ref.ID, st.me) {
 					continue
 				}
 				if e := entryAtX(entryAt(r.Purpose, ref.Slot), it.XValue, false); e != nil {

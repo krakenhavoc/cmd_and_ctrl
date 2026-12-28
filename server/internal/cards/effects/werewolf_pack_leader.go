@@ -13,13 +13,9 @@ import (
 //	 {3}{G}: Until end of turn, this creature has base power and
 //	 toughness 5/3, gains trample, and is a Werewolf."
 //
-// Pack tactics is an ability word. Its trigger is an intervening "if"
-// (CR 603.4): the total power of the creatures declared as attackers is
-// read when the attack is declared (the attacking creatures then) and
-// again as the trigger resolves (the creatures in the declaration's own
-// event batch, so a creature put onto the battlefield attacking is not
-// "attacked with"). A creature that has left counts at the power it last
-// had (CR 608.2h).
+// Pack tactics is an ability word (S82AfrB09PackTactics): the total power
+// of the creatures declared as attackers is read as the attack is declared,
+// and nothing that happens to them afterwards matters.
 //
 // The activated ability is one record until end of turn (CR 611.2c, 613.1):
 // "is a Werewolf" sets its creature types (game.SetCreatureTypesMod,
@@ -39,16 +35,7 @@ func init() {
 		Name:         "Werewolf Pack Leader",
 		Completeness: CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			On(game.EventAttack, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				return ev.CardID == source.InstanceID && ev.Actor == source.Controller &&
-					PackTacticsAttackingPower(g, source.Controller) >= 6
-			}, label, func(g *game.Game, item *game.StackItem) error {
-				ctx := NewContext(g, item)
-				if PackTacticsTotalPower(g, item.Controller, ctx.Trigger().Event.Batch) < 6 {
-					return nil
-				}
-				return DrawCards{N: 1}.Apply(ctx)
-			}),
+			S82AfrB09PackTactics(label, Do(DrawCards{N: 1})),
 		},
 		Activated: []ActivatedAbility{{
 			Label:   "{3}{G}: Until end of turn, this creature has base power and toughness 5/3, gains trample, and is a Werewolf.",

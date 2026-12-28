@@ -38,15 +38,20 @@ func printedContractToken() TokenTemplate {
 // resolves. Otherwise (it attacks a planeswalker or battle, or the
 // Contract's controller themself, or it has been removed from combat) its
 // controller loses 2 life; a creature that has left the battlefield is
-// not attacking anyone, and the player who declared it loses the life.
+// not attacking anyone, and the player who last controlled it loses the life
+// (CR 608.2h).
 func contractAttackEffect(g *game.Game, item *game.StackItem) error {
 	if item.Trigger == nil {
 		return nil
 	}
 	ev := item.Trigger.Event
 	attacker, ok := g.LookupCardForEffect(ev.CardID)
-	if !ok || !OnBattlefield(g, ev.CardID) {
-		return g.ChangePlayerLifeForEffect(item.SourceCardID, ev.Actor, -2)
+	if ctx := NewContext(g, item); !ok || !ctx.TriggerSubjectHere(ev.CardID) {
+		controller := ev.Actor
+		if it, ok := ctx.TriggerSubjectInfo(); ok {
+			controller = it.Controller
+		}
+		return g.ChangePlayerLifeForEffect(item.SourceCardID, controller, -2)
 	}
 	if SocB8AttackingAnOpponentOf(g, item.Controller, attacker) {
 		return BoostUntilEOT{

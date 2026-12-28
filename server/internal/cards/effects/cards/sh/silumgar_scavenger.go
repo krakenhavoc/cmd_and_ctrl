@@ -49,17 +49,21 @@ func silumgarScavengerDies(g *game.Game, item *game.StackItem) error {
 	if err := (effects.AddCounter{Target: item.SourceCardID, Kind: game.CounterPlusOne, N: 1}).Apply(ctx); err != nil {
 		return err
 	}
-	if !silumgarScavengerExploited(g, item.SourceCardID, ctx.Trigger().Event.CardID) {
+	if !silumgarScavengerExploited(g, item.SourceCardID, ctx.Trigger().Event) {
 		return nil
 	}
 	return effects.GrantKeywordUntilEOT{Target: item.SourceCardID, Keywords: []string{"haste"},
 		Label: "Silumgar Scavenger — haste until end of turn"}.Apply(ctx)
 }
 
-// silumgarScavengerExploited is whether `exploiter` exploited `dead` this turn.
-func silumgarScavengerExploited(g *game.Game, exploiter, dead uuid.UUID) bool {
+// silumgarScavengerExploited is whether `exploiter`, as the permanent it is
+// now, exploited the creature whose death is `died`. The exploited event follows
+// the sacrifice it is about, so an exploit logged before this death was of an
+// earlier object of the same card (CR 400.7).
+func silumgarScavengerExploited(g *game.Game, exploiter uuid.UUID, died game.Event) bool {
 	for _, ev := range g.EventsThisTurn() {
-		if ev.Kind == game.EventExploited && ev.CardID == exploiter && ev.Target == dead {
+		if ev.Kind == game.EventExploited && ev.CardID == exploiter && ev.Target == died.CardID &&
+			ev.Seq > died.Seq && !effects.MovedSince(g, exploiter, ev.Seq) {
 			return true
 		}
 	}

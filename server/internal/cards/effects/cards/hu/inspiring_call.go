@@ -68,6 +68,9 @@ func inspiringCallHasCounteredCreature(_ *game.Game, controller uuid.UUID, c gam
 func inspiringCallCount(ctx *effects.Context) int {
 	n := 0
 	for _, c := range ctx.Game.BattlefieldCardsForEffect() {
+		if !ctx.Game.SeesForEffect(ctx.Controller(), &c) {
+			continue
+		}
 		if inspiringCallHasCounteredCreature(ctx.Game, ctx.Controller(), c) {
 			n++
 		}

@@ -224,11 +224,11 @@ func resolveDiesReturn(g *Game, item *StackItem, counter string) error {
 	if ref.ID != item.SourceCardID || ref.ID == uuid.Nil {
 		return nil
 	}
-	z := g.findCardZoneLocked(ref.ID)
-	if z == nil || z.Kind != ZoneGraveyard || g.cardObjectEpochLocked(ref.ID) != ref.Epoch {
+	id, ok := g.StillThereOrSiblingForEffect(ref, ZoneGraveyard)
+	if !ok {
 		return nil
 	}
-	_, err := g.ReturnFromGraveyardWithCountersForEffect(ref.ID, uuid.Nil, false, map[string]int{counter: 1})
+	_, err := g.ReturnFromGraveyardWithCountersForEffect(id, uuid.Nil, false, map[string]int{counter: 1})
 	if errors.Is(err, ErrCardNotFound) {
 		return nil
 	}

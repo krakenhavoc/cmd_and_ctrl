@@ -40,6 +40,9 @@ func init() {
 func lashwhipCreaturesYourOpponentsControl(g *game.Game, you uuid.UUID) int {
 	n := 0
 	for _, c := range g.BattlefieldCardsForEffect() {
+		if !g.SeesForEffect(you, &c) {
+			continue
+		}
 		if g.IsOpponent(you, c.Controller) && c.IsCreature() {
 			n++
 		}

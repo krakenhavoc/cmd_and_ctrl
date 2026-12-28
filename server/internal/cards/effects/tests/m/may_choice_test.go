@@ -177,3 +177,56 @@ func TestMayChoiceUndoesAcrossThePrompt(t *testing.T) {
 var mayChoiceTestLoseThree = effects.MayYes("test/4253-may-choice-lose-three", func(ctx *effects.Context, _ game.ConfirmAnswer) error {
 	return ctx.Game.ChangePlayerLifeForEffect(ctx.Source(), ctx.Controller(), -3)
 })
+
+// TestMayChoiceDoesNotAskALifePaymentItsChooserCannotMake is #9025: a
+// "you may pay N life" whose chooser can't pay N (CR 119.4: a life total
+// below the payment; CR 119.8: a player who can't lose life) has one
+// answer, so nothing is asked and the no branch runs at once, as for a
+// draw limit (#4016). A chooser who can pay, down to exactly 0, is asked.
+func TestMayChoiceDoesNotAskALifePaymentItsChooserCannotMake(t *testing.T) {
+	for _, tc := range []struct {
+		name      string
+		life      int
+		locked    bool
+		wantAsked bool
+	}{
+		{"life below the payment", 1, false, false},
+		{"life exactly the payment", 2, false, true},
+		{"plenty of life", 40, false, true},
+		{"life total can't change", 40, true, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			g := effectstest.NewCatalogGame(t)
+			me := g.Seats[0]
+			if tc.locked {
+				effectstest.PushPermanentForTest(g, me.ID, "Platinum Emperion", effectstest.PlatinumEmperionOracle,
+					"Artifact Creature — Golem")
+			}
+			me.Life = tc.life
+			resetMayProbe()
+			g.WithWriteLock(func() {
+				ctx := effects.NewContext(g, &game.StackItem{Controller: me.ID})
+				if err := (effects.MayChoice{
+					Question: "test — pay 2 life to do the thing?",
+					LifeCost: 2,
+					Then:     testMayProbe,
+				}).Apply(ctx); err != nil {
+					t.Fatalf("Apply: %v", err)
+				}
+			})
+			asked := effectstest.LatestConfirmFor(g, me.ID) != nil
+			if asked != tc.wantAsked {
+				t.Fatalf("asked = %v, want %v (%+v)", asked, tc.wantAsked, g.PendingChoices)
+			}
+			if asked {
+				if testMayYes != 0 || testMayNo != 0 {
+					t.Fatal("no branch runs until the prompt is answered")
+				}
+				return
+			}
+			if testMayYes != 0 || testMayNo != 1 {
+				t.Errorf("yes ran %d, no ran %d; want the no branch once", testMayYes, testMayNo)
+			}
+		})
+	}
+}

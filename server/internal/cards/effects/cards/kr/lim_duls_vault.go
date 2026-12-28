@@ -76,7 +76,7 @@ func limDulsVaultAsk(g *game.Game, o game.TailOutcome) error {
 	you, source := o.Tail.Player, o.Tail.Source
 	top := g.LookAtTopOfLibraryForEffect(you, 5)
 	p := g.PlayerByIDForEffect(you)
-	if len(top) == 0 || p == nil || p.Eliminated || p.Life < 1 {
+	if len(top) == 0 || p == nil || p.Eliminated || !g.CanPayLifeLocked(p, 1) {
 		return g.ShuffleLibraryKeepingOnTopForEffect(you, top)
 	}
 	_, err := g.QueueConfirmKeyedForEffect(game.ConfirmPrompt{

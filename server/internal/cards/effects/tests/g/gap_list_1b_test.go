@@ -452,6 +452,34 @@ func TestHellkiteTyrantStealsEveryArtifactTheDamagedPlayerControls(t *testing.T)
 	}
 }
 
+// #9007: Broodstar counts the artifacts its controller controls, so the
+// theft shrinks it at once. With one artifact taken it is 0/0 and goes
+// to the graveyard before anyone gets priority again (CR 613, CR 704.3,
+// CR 704.5f); it used to stay a 1/1 until some later change.
+func TestHellkiteTyrantsTheftShrinksBroodstarAtOnce(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me, opp := g.Seats[0], g.Seats[1]
+	tyrant := effectstest.PushBattlefieldCardWithTimestamp(g, game.Card{
+		InstanceID: uuid.New(), Name: "Hellkite Tyrant", TypeLine: "Creature — Dragon",
+		OracleID: effectstest.Gl1bHellkiteTyrantOracle, Power: 6, Toughness: 5, Owner: me.ID, Controller: me.ID,
+	})
+	star := effectstest.PushBattlefieldCardWithTimestamp(g, game.Card{
+		InstanceID: uuid.New(), Name: "Broodstar", TypeLine: "Creature — Beast",
+		OracleID: "428cc1cb-a491-4cc4-9436-28ee8acc37d6", Owner: opp.ID, Controller: opp.ID, VariableToughness: true,
+	})
+	effectstest.S58Rock(g, opp.ID, "Rock", "Artifact", "{2}")
+	if p := effectstest.EffectiveToughness(t, g, star); p != 1 {
+		t.Fatalf("Broodstar toughness %d before the theft, want 1", p)
+	}
+
+	effectstest.AttackWith(t, g, opp.ID, tyrant)
+	effectstest.PassPriorityAroundTable(t, g)
+
+	if _, ok := effectstest.BattlefieldCard(g, star); ok {
+		t.Fatal("Broodstar is still on the battlefield after the Tyrant took its last artifact")
+	}
+}
+
 func gl1bTyrantWithArtifacts(t *testing.T, n int) *game.Game {
 	t.Helper()
 	g := effectstest.NewCatalogGame(t)

@@ -37,7 +37,7 @@ func init() {
 				rat := ctx.TextSubtype("Rat")
 				n := 0
 				for _, c := range g.BattlefieldCardsForEffect() {
-					if c.Controller == item.Controller && c.IsCreature() && c.HasSubtype(rat) {
+					if c.Controller == item.Controller && c.HasSubtype(rat) {
 						n++
 					}
 				}

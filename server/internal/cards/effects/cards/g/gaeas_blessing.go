@@ -34,12 +34,12 @@ func init() {
 			effects.FromTargetPlayersGraveyard(
 				effects.TargetCardInGraveyard("up to three target cards from their graveyard").WithCount(0, 3), 0),
 		),
-		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
-			if err := effects.TargetPlayerShufflesTheirCards(ctx, item.Targets, 0, 1); err != nil {
-				return err
-			}
-			return effects.DrawCards{Player: item.Controller, N: 1}.Apply(ctx)
-		},
+		OnResolve: effects.ResolveSteps(
+			effects.Instruction(func(ctx *effects.Context) error {
+				return effects.TargetPlayerShufflesTheirCards(ctx, ctx.Item.Targets, 0, 1)
+			}),
+			effects.DrawCards{N: 1},
+		),
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisIsPutIntoYourGraveyardFromYourLibrary(
 				"Gaea's Blessing — shuffle your graveyard into your library",

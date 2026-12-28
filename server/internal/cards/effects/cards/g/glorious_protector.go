@@ -35,7 +35,7 @@ func init() {
 				continue
 			}
 			if err := (effects.ExileUntil{Target: id, ThisLeaves: true,
-				Label: "Glorious Protector — the exiled creature returns when Glorious Protector leaves the battlefield"}).Apply(ctx); err != nil {
+				Label: "Glorious Protector — the exiled creature returns when Glorious Protector leaves the battlefield"}).Apply(ctx.AsGroupMember()); err != nil {
 				return err
 			}
 		}

@@ -83,6 +83,23 @@ func (g *Game) planarDieTakenThisTurnLocked() int {
 	return g.Planechase.DieRolls
 }
 
+// planarDieTakenByLocked is CR 901.9's N for `player`: the times they have
+// taken the action this turn. Two teammates share a turn and each counts
+// their own (CR 901.12d); at any other table every one this turn is the
+// active player's.
+func (g *Game) planarDieTakenByLocked(player uuid.UUID) int {
+	n := g.planarDieTakenThisTurnLocked()
+	if n == 0 || len(g.Planechase.DieRollsBy) == 0 {
+		return n
+	}
+	for _, r := range g.Planechase.DieRollsBy {
+		if r.Player == player {
+			return r.N
+		}
+	}
+	return 0
+}
+
 // PlanarDieRollsThisTurnLocked is the wire's die_rolls: the planar die
 // special actions taken this turn.
 //
@@ -91,26 +108,40 @@ func (g *Game) PlanarDieRollsThisTurnLocked() int { return g.planarDieTakenThisT
 
 // PlanarDieCostLocked is the planar die's printed cost this turn, "{N}"
 // (CR 901.9), or "" when the table is not playing Planechase. The cost
-// modifier pass (SpecialActionManaCostForEffect) prices it from here.
+// modifier pass (SpecialActionManaCostForEffect) prices it from here. It
+// is the active seat's; a teammate's own is planarDieCostOfLocked's.
 //
 // Caller must hold g.mu.
 func (g *Game) PlanarDieCostLocked() string {
+	return g.planarDieCostOfLocked(g.activeSeatIDLocked())
+}
+
+// planarDieCostOfLocked is PlanarDieCostLocked for `player`.
+func (g *Game) planarDieCostOfLocked(player uuid.UUID) string {
 	if g.Planechase == nil || g.Planechase.NoPlanarDie {
 		return ""
 	}
-	return "{" + strconv.Itoa(g.planarDieTakenThisTurnLocked()) + "}"
+	return "{" + strconv.Itoa(g.planarDieTakenByLocked(player)) + "}"
 }
 
 // PlanarDieOfferLocked is the planar die special action as an offer,
 // for the engine, the enumerator and the wire alike, or nil when the
-// table is not playing Planechase.
+// table is not playing Planechase. It is the active seat's offer; a
+// teammate's own is PlanarDieOfferForLocked's.
 //
 // Caller must hold g.mu.
 func (g *Game) PlanarDieOfferLocked() *SpecialAction {
+	return g.PlanarDieOfferForLocked(g.activeSeatIDLocked())
+}
+
+// PlanarDieOfferForLocked is PlanarDieOfferLocked for `player`.
+//
+// Caller must hold g.mu.
+func (g *Game) PlanarDieOfferForLocked(player uuid.UUID) *SpecialAction {
 	if g.Planechase == nil || g.Planechase.NoPlanarDie {
 		return nil
 	}
-	cost := g.PlanarDieCostLocked()
+	cost := g.planarDieCostOfLocked(player)
 	return &SpecialAction{Kind: SpecialActionPlanarDie, Cost: cost, Label: "Roll the planar die " + cost}
 }
 
@@ -120,7 +151,7 @@ func (g *Game) PlanarDieOfferLocked() *SpecialAction {
 //
 // Caller must hold g.mu.
 func (g *Game) PlanarDieCostForEffect(player uuid.UUID) (ParsedCost, bool) {
-	sa := g.PlanarDieOfferLocked()
+	sa := g.PlanarDieOfferForLocked(player)
 	if sa == nil {
 		return ParsedCost{}, false
 	}
@@ -142,7 +173,7 @@ func (g *Game) performPlanarDieLocked(p *Player, cardID uuid.UUID, params Specia
 	if cardID != uuid.Nil || params.SacrificeID != uuid.Nil || params.Door != DoorNone || params.Cost != "" {
 		return ErrInvalidParam
 	}
-	sa := g.PlanarDieOfferLocked()
+	sa := g.PlanarDieOfferForLocked(p.ID)
 	if sa == nil {
 		return ErrSpecialActionNotOffered
 	}
@@ -164,9 +195,12 @@ func (g *Game) performPlanarDieLocked(p *Player, cardID uuid.UUID, params Specia
 	// a replacement pauses has still been paid for (ADR 0216 §4).
 	ps := g.Planechase
 	if ps.DieTurnSeq != g.Turn.Seq {
-		ps.DieTurnSeq, ps.DieRolls = g.Turn.Seq, 0
+		ps.DieTurnSeq, ps.DieRolls, ps.DieRollsBy = g.Turn.Seq, 0, nil
 	}
 	ps.DieRolls++
+	if g.sharedTeamLocked() {
+		ps.DieRollsBy = countPlanarRoll(ps.DieRollsBy, p.ID)
+	}
 	g.EmitEvent(Event{Kind: EventSpecialAction, Actor: p.ID, Label: sa.Label})
 	if err := g.rollPlanarDieLocked(p.ID, uuid.Nil); err != nil {
 		return err

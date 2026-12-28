@@ -16,10 +16,9 @@ import (
 //
 // The first ability exiles the card linked to this object (ExileTarget.Linked,
 // CR 607.2a), only while it is still the card that died (CR 400.7). The
-// second pays {4} through the prompt and the 2 life inside the paid branch
-// (Ripples of Undeath's split, CR 119.4 checked before the offer), then has
-// its controller choose one linked card, which returns under their control.
-// No linked card, or under 2 life, is no offer.
+// second's {4} and 2 life are one payment (CR 118.3); then its controller
+// chooses one linked card, which returns under their control. No linked card,
+// or 2 life that can't be paid (CR 119.4, 119.8), is no offer.
 //
 // No simplification.
 func init() {
@@ -44,13 +43,10 @@ func purgatoryExiledWith(ctx *effects.Context) []uuid.UUID {
 	return effects.CardsExiledWithSource(ctx)
 }
 
-// purgatoryPaid pays the 2 life, then has its controller choose the card. An
-// on-disk key: never renamed, never reused.
-var purgatoryPaid = effects.PayUnlessBranches("pay-unless/purgatory-return",
+// purgatoryPaid has its controller choose the card. On-disk keys: never
+// renamed, never reused.
+var purgatoryPaid = effects.MayPayLifeBranches("pay-unless/purgatory-paid-return", "pay-unless/purgatory-return", 2,
 	func(ctx *effects.Context, _ game.PayUnlessAnswer) error {
-		if err := ctx.Game.PayLifeForEffect(ctx.Source(), ctx.Controller(), 2); err != nil {
-			return err
-		}
 		ids := purgatoryExiledWith(ctx)
 		switch len(ids) {
 		case 0:
@@ -70,7 +66,7 @@ var purgatoryPaid = effects.PayUnlessBranches("pay-unless/purgatory-return",
 			Asked:    game.NewAskedItem(ctx.Item),
 		})
 		return nil
-	}, nil)
+	})
 
 // purgatoryReturned puts the chosen card onto the battlefield. An on-disk key:
 // never renamed, never reused.
@@ -81,17 +77,16 @@ var purgatoryReturned = effects.AskedPick("choose-cards/s82-old-b809-purgatory-r
 	return effects.ReturnFromExile{Target: r.Picked[0], Controller: ctx.Controller()}.Apply(ctx)
 })
 
-// purgatoryUpkeepOffer is the upkeep offer: made only with 2 life to pay
-// (CR 119.4) and a card to return.
+// purgatoryUpkeepOffer is the upkeep offer: made only with a card to return.
 func purgatoryUpkeepOffer(g *game.Game, item *game.StackItem) error {
 	ctx := effects.NewContext(g, item)
-	p := g.PlayerByIDForEffect(item.Controller)
-	if p == nil || p.Life < 2 || len(purgatoryExiledWith(ctx)) == 0 {
+	if len(purgatoryExiledWith(ctx)) == 0 {
 		return nil
 	}
 	return effects.MayPay{
 		Chooser:  item.Controller,
 		Cost:     "{4}",
+		LifeCost: 2,
 		Question: "Purgatory — pay {4} and 2 life to return a card exiled with it to the battlefield?",
 		Then:     purgatoryPaid,
 	}.Apply(ctx)

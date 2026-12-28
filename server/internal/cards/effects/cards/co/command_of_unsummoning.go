@@ -24,7 +24,7 @@ func init() {
 		Completeness:       effects.CompletenessFull,
 		CastCondition:      effects.YouWereAttackedThisStep,
 		CastConditionLabel: effects.AttackedThisStepLabel,
-		Purpose:            game.Purpose{Answers: game.AnswerRemove},
+		Purpose:            game.Purpose{Answers: game.AnswerRemove, RemovesByBounce: true},
 		Targets:            effects.TargetCreature("one or two target attacking creatures", effects.AttackingCreature()).WithCount(1, 2),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.NeoB20BounceTargetedPermanents(ctx)

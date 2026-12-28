@@ -26,10 +26,10 @@ func init() {
 		Name:         "Liminal Hold",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.WhenThisEnters("Liminal Hold — exile up to one target nonland permanent an opponent controls until this enchantment leaves the battlefield; you gain 2 life",
+			effects.TriggerWithPurpose(effects.Targeting(effects.WhenThisEnters("Liminal Hold — exile up to one target nonland permanent an opponent controls until this enchantment leaves the battlefield; you gain 2 life",
 				effects.ExileChosenTargetUntilThisLeavesThenGainLife(
 					"Liminal Hold — the exiled permanent returns when Liminal Hold leaves the battlefield", 2)),
-				effects.TargetPermanent("up to one target nonland permanent an opponent controls", effects.And(effects.Nonland(), effects.OpponentControls())).WithCount(0, 1)),
+				effects.TargetPermanent("up to one target nonland permanent an opponent controls", effects.And(effects.Nonland(), effects.OpponentControls())).WithCount(0, 1)), game.Purpose{ExilesUntilLeaves: true}),
 		},
 	})
 }

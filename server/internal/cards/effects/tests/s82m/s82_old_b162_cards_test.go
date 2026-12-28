@@ -39,6 +39,7 @@ func TestOldB162ScaleUpMakesOneCreatureAGreenWurm(t *testing.T) {
 		t.Errorf("the other creature has power %d, want 2", p)
 	}
 	effectstest.AdvanceTo(t, g, game.StepCleanup)
+	effectstest.DiscardIfOwed(t, g)
 	effectstest.PassPriorityAroundTable(t, g)
 	if p := effectstest.EffectivePower(t, g, a); p != 2 {
 		t.Errorf("the effect outlived the turn: power %d", p)

@@ -33,17 +33,17 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 // is one of the punishers: 1 is within the next turn. 0 is not one, or more
 // than commanderClockHits turns.
 func (st *state) drawPunisherClock(cfg Config, c *protocol.CardView) int {
-	if !cfg.PriceLethalDrawPunisher || c == nil || c.Controller == st.me || drawerLoses(c) <= 0 ||
+	if !cfg.PriceLethalDrawPunisher || c == nil || c.Controller == st.me || drawerLoses(c) <= 0 || st.sparesOurDraws(cfg, c) ||
 		st.myEval == nil || st.myEval.Life <= 0 || st.myEval.CantLoseLife {
 		return 0
 	}
 	per := 0
 	for i := range st.view.Battlefield.Cards {
-		if x := &st.view.Battlefield.Cards[i]; x.Controller != st.me {
+		if x := &st.view.Battlefield.Cards[i]; x.Controller != st.me && !st.sparesOurDraws(cfg, x) {
 			per += drawerLoses(x)
 		}
 	}
-	lost := float64(per) * max(st.drawsPerTurn, 1)
+	lost := float64(per) * st.turnDraws(cfg) // #9577 (draw_step_loss.go)
 	for n := 1; n <= commanderClockHits; n++ {
 		if lost*float64(n) >= float64(st.myEval.Life) {
 			return n

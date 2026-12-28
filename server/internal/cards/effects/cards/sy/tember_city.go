@@ -24,7 +24,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			{
-				Watches: []game.EventKind{game.EventManaAbilityActivated},
+				Watches: []game.EventKind{game.EventManaAbilityResolved},
 				AppliesTo: func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
 					return effects.B20LandTappedForMana(ev, g)
 				},

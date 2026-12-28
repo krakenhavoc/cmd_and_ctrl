@@ -21,6 +21,7 @@ var printedTapTrigger = regexp.MustCompile(`^(?:(?:• )?[a-z' ]+ — )?(?:when|
 // pattern doesn't read: an ability the card notes as it is made, and one
 // after a payment ("If you do, you may tap or untap target permanent").
 var tapTriggersPrintedOtherwise = map[string]game.TapEffect{
+	"Aetherstorm Roc":   game.TapEffectTap, // after a payment, beside a counter on itself (#7627)
 	"Catch of the Day":  game.TapEffectTap,
 	"Telekinetic Bonds": game.TapEffectTapOrUntap,
 }

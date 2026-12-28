@@ -21,6 +21,8 @@
     type SeatLookup,
   } from "../lib/heldSeat";
   import { L } from "../lib/labels";
+  import { exactPlayers } from "../lib/tablesPage";
+  import { roleOfTableSeat, teamOfTableSeat } from "../lib/teams";
   import { loadGuestName, NAME_TAKEN_MESSAGE, rememberGuestName } from "../lib/guestName";
   import { seatColor } from "../lib/colors";
   import DeckPowerBadge from "../lib/components/DeckPowerBadge.svelte";
@@ -150,6 +152,19 @@
   const seated = $derived(preview ? [...preview.game.players].sort((a, b) => a.seat - b.seat) : []);
   const maxSeats = $derived(preview?.max_seats ?? 4);
   const openSeats = $derived(Math.max(0, maxSeats - seated.length));
+  // The open places, first to fill first. At a team table one can come
+  // before a taken seat: the others keep theirs when a player is removed.
+  const openPlaces = $derived(
+    Array.from({ length: maxSeats }, (_, i) => i)
+      .filter((i) => !seated.some((p) => p.seat === i))
+      .slice(0, openSeats),
+  );
+  const places = $derived(
+    [
+      ...seated.map((p) => ({ seat: p.seat, p })),
+      ...openPlaces.map((seat) => ({ seat, p: null })),
+    ].sort((a, b) => a.seat - b.seat),
+  );
   const tableFull = $derived(preview !== null && !spectator && openSeats === 0);
   const tableStarted = $derived(preview !== null && !spectator && preview.game.state !== "lobby");
   // An archived table refuses every way in (#5082).
@@ -162,6 +177,23 @@
       (situation.kind === "none" || givenUp) &&
       !seatedHere,
   );
+  // #9355: an option that seats the table its own way, and the team each
+  // seat is on. Joining takes the first open seat.
+  const option = $derived(preview ? exactPlayers(preview.game) : null);
+  const teamLine = (seat: number): string => {
+    const team = preview ? teamOfTableSeat(preview.game, seat) : undefined;
+    if (team === undefined || !preview) return "";
+    return [L.teamName(team), roleOfTableSeat(preview.game, seat)].filter(Boolean).join(" · ");
+  };
+  const joinTeam = $derived.by(() => {
+    if (!preview || !offersSeat || openSeats === 0) return "";
+    const team = teamOfTableSeat(preview.game, openPlaces[0]);
+    if (team === undefined) return "";
+    const game = preview.game;
+    const mates = seated.filter((p) => teamOfTableSeat(game, p.seat) === team).map(seatName);
+    const withMates = mates.length > 0 ? ` with ${mates.join(" and ")}` : "";
+    return `Joining now puts you on ${L.teamName(team)}${withMates}. The host can swap seats until the game starts.`;
+  });
   const seatName = (p: SeatInfo): string => p.display_name || p.name;
   const initials = (p: SeatInfo): string => seatName(p).trim().slice(0, 1).toUpperCase() || "?";
 
@@ -255,13 +287,18 @@
       {:else if !deadLink && !tableClosed}
         <span class="chip">lobby</span>
       {/if}
+      {#if option}
+        <span class="chip">{option.option}</span>
+      {/if}
       {#if spectator}
         <span class="chip ro"><Icon name="exile" size={11} /> read-only</span>
       {/if}
       {#if preview}
         <span class="meta">
           {seated.length} of {maxSeats} seats{preview.game.state === "lobby" && !tableClosed
-            ? " · starts when everyone's deck is in"
+            ? option
+              ? ` · starts with ${option.players} players, when everyone's deck is in`
+              : " · starts when everyone's deck is in"
             : ""}
         </span>
       {:else}
@@ -272,33 +309,39 @@
   <div class="stack">
     {#if preview}
       <ul class="seats" aria-label="seats at this table">
-        {#each seated as p (p.seat)}
-          <li class="seat">
-            <span class="sav" style:border-color={seatColor(p.seat)}>
-              <i style:background={seatColor(p.seat)}>{initials(p)}</i>
-            </span>
-            <div class="sinfo">
-              <div class="sname">{seatName(p)}</div>
-              {#if p.is_agent}<div class="sagent"><AgentChip seat={p} /></div>{/if}
-              <div class="sstat">
-                {#if p.deck_uploaded}<DeckPowerBadge power={p.deck_power ?? 0} />
-                  {p.deck_name || "deck ready"}{:else}deck pending{/if}
+        {#each places as { seat, p } (seat)}
+          {#if p}
+            <li class="seat">
+              <span class="sav" style:border-color={seatColor(p.seat)}>
+                <i style:background={seatColor(p.seat)}>{initials(p)}</i>
+              </span>
+              <div class="sinfo">
+                <div class="sname">{seatName(p)}</div>
+                {#if teamLine(p.seat)}<div class="steam">{teamLine(p.seat)}</div>{/if}
+                {#if p.is_agent}<div class="sagent"><AgentChip seat={p} /></div>{/if}
+                <div class="sstat">
+                  {#if p.deck_uploaded}<DeckPowerBadge power={p.deck_power ?? 0} />
+                    {p.deck_name || "deck ready"}{:else}deck pending{/if}
+                </div>
               </div>
-            </div>
-          </li>
-        {/each}
-        {#each Array.from({ length: openSeats }, (_, i) => i) as i (i)}
-          <li class="seat open" class:yours={offersSeat && i === 0}>
-            <span class="sav open"></span>
-            <div class="sinfo">
-              <div class="sname dim">Open seat</div>
-              <div class="sstat you">
-                {offersSeat && i === 0 ? "This one's yours" : "—"}
+            </li>
+          {:else}
+            <li class="seat open" class:yours={offersSeat && seat === openPlaces[0]}>
+              <span class="sav open"></span>
+              <div class="sinfo">
+                <div class="sname dim">Open seat</div>
+                {#if teamLine(seat)}<div class="steam">
+                    {teamLine(seat)}
+                  </div>{/if}
+                <div class="sstat you">
+                  {offersSeat && seat === openPlaces[0] ? "This one's yours" : "—"}
+                </div>
               </div>
-            </div>
-          </li>
+            </li>
+          {/if}
         {/each}
       </ul>
+      {#if joinTeam}<p class="help">{joinTeam}</p>{/if}
     {/if}
 
     <div class="card">
@@ -561,6 +604,10 @@
   .seat.open.yours .sname.dim {
     color: var(--accent-strong);
     font-weight: 700;
+  }
+  .steam {
+    font-size: 11px;
+    color: var(--fg-muted);
   }
   .sstat {
     font-size: 10.5px;

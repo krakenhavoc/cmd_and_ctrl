@@ -71,7 +71,6 @@ var huntsmanSacrificed = effects.RegisterSacrificedOne("prompt-run/the-huntsmans
 		Predicate: func(c game.Card) bool { return c.IsCreature() || effects.IsBasicLand(c) },
 		Dest:      game.ZoneHand,
 		Limit:     1,
-		Optional:  true,
 		Reveal:    true,
 		Shuffle:   true,
 		Reason:    "The Huntsman's Redemption — a creature or basic land card",

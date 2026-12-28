@@ -26,7 +26,7 @@ func init() {
 		PrintedKeywords: []string{"first strike", game.ProtectionFromLegendaryCreatures},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{B}{B}, {T}: Destroy target legendary creature. It can't be regenerated.",
-			Purpose: game.Purpose{Answers: game.AnswerRemove},
+			Purpose: game.Purpose{Answers: game.AnswerRemove, DestroysTarget: true},
 			Cost:    effects.Plus(effects.ManaCost("{B}{B}"), effects.TapCost()),
 			Targets: effects.TargetCreature("target legendary creature", effects.Legendary()),
 			Effect: func(g *game.Game, item *game.StackItem) error {

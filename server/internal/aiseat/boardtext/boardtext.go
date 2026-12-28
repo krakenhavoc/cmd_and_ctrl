@@ -118,8 +118,11 @@ func Render(v *protocol.GameView, seat string, opts Options) string {
 	if v.Turn.Extra {
 		b.WriteString(" (extra turn)")
 	}
-	if as := seatAt(v, v.Turn.ActiveSeat); as != nil {
-		fmt.Fprintf(&b, " — active player: %s", SeatLabel(as, me))
+	// Under shared team turns both teammates are active (CR 805.4a).
+	if active := v.TurnTakers(v.Turn.ActiveSeat); len(active) == 1 {
+		fmt.Fprintf(&b, " — active player: %s", seatLabels(active, me))
+	} else if len(active) > 1 {
+		fmt.Fprintf(&b, " — active players: %s", seatLabels(active, me))
 	}
 	if ph := seatAt(v, v.Turn.PriorityHolder); ph != nil {
 		fmt.Fprintf(&b, " — priority: %s", SeatLabel(ph, me))
@@ -128,8 +131,8 @@ func Render(v *protocol.GameView, seat string, opts Options) string {
 	// decides it (an extra turn, a skip charge, a departed seat), so a
 	// model never reads the answer off the seat order.
 	if v.Turn.NextSeat != nil {
-		if ns := seatAt(v, *v.Turn.NextSeat); ns != nil {
-			fmt.Fprintf(&b, " — next turn: %s", SeatLabel(ns, me))
+		if next := v.TurnTakers(*v.Turn.NextSeat); len(next) > 0 {
+			fmt.Fprintf(&b, " — next turn: %s", seatLabels(next, me))
 		}
 	}
 	// #3826: the engine's answer to "what does my pass hand over", so a
@@ -166,11 +169,11 @@ func Render(v *protocol.GameView, seat string, opts Options) string {
 	for _, s := range order {
 		b.WriteByte('\n')
 		if s.Eliminated {
-			fmt.Fprintf(&b, "%s — ELIMINATED\n", SeatLabel(s, me))
+			fmt.Fprintf(&b, "%s%s — ELIMINATED\n", SeatLabel(s, me), TeamNote(v, s, me))
 			continue
 		}
-		fmt.Fprintf(&b, "%s — %d life, %d cards in hand, %d in library",
-			SeatLabel(s, me), s.Life, s.Hand.Count, s.Library.Count)
+		fmt.Fprintf(&b, "%s%s — %d life, %d cards in hand, %d in library",
+			SeatLabel(s, me), TeamNote(v, s, me), s.Life, s.Hand.Count, s.Library.Count)
 		if len(s.ManaPool) > 0 {
 			fmt.Fprintf(&b, ", mana pool %s", manaPoolText(s.ManaPool))
 		}
@@ -293,7 +296,7 @@ func writeStack(b *strings.Builder, v *protocol.GameView, me string, opts Option
 				fmt.Fprintf(b, " — targets: %s", targetList(v, it.Targets, me))
 			}
 			if opts.Detail {
-				b.WriteString(stackDetail(it))
+				b.WriteString(stackDetail(v, it))
 			}
 			b.WriteByte('\n')
 		}
@@ -808,6 +811,32 @@ func SeatLabel(s *protocol.PlayerView, me string) string {
 		return name + " (YOU)"
 	}
 	return name
+}
+
+// TeamNote is what a seat's line adds at a table with teams (#9630): " [team
+// 1, your teammate, emperor]". It is empty at every other table, Star's
+// included, whose allies are opponents (ADR 0252 §2).
+func TeamNote(v *protocol.GameView, s *protocol.PlayerView, me string) string {
+	if s.Team == 0 {
+		return ""
+	}
+	note := " [team " + strconv.Itoa(s.Team)
+	if v.IsTeammate(me, s) {
+		note += ", your teammate"
+	}
+	if s.Emperor {
+		note += ", emperor"
+	}
+	return note + "]"
+}
+
+// seatLabels is SeatLabel for several seats, "Ann, Bo (YOU)".
+func seatLabels(seats []*protocol.PlayerView, me string) string {
+	names := make([]string, len(seats))
+	for i, s := range seats {
+		names[i] = SeatLabel(s, me)
+	}
+	return strings.Join(names, ", ")
 }
 
 func SeatLabelByID(v *protocol.GameView, id, me string) string {

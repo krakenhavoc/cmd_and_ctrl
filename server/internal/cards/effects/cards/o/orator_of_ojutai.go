@@ -28,7 +28,7 @@ import (
 func init() {
 	const dragonKey = "controlled_a_dragon"
 	revealedOrControlled := func(c game.Card) bool {
-		return game.OptionalCostTimesPaid(c, c.Provenance.OptionalCosts, game.BeholdKey) > 0 || c.Provenance.CastValues[dragonKey] > 0
+		return game.OptionalCostTimesPaid(c, c.PaidOptionalCosts(), game.BeholdKey) > 0 || c.Provenance.CastValues[dragonKey] > 0
 	}
 	effects.Register(effects.Spec{
 		OracleID:        "fbed6f1a-e224-413c-b13e-3555caaef02a",

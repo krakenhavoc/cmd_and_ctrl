@@ -36,7 +36,7 @@ func init() {
 		}},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisLeaves("Bloodtracker — draw a card for each +1/+1 counter on it",
-				effects.Cmdr2B09DrawForEachCounterOnIt),
+				effects.Do(effects.DrawForEachCounterItHad{})),
 		},
 	})
 }

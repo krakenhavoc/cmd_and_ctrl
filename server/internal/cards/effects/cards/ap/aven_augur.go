@@ -26,7 +26,7 @@ func init() {
 		PrintedKeywords: []string{"flying"},
 		Activated: []effects.ActivatedAbility{{
 			Label:     "Sacrifice this creature: Return up to two target creatures to their owners' hands. Activate only during your upkeep.",
-			Purpose:   game.Purpose{Answers: game.AnswerRemove | game.AnswerSurvive},
+			Purpose:   game.Purpose{Answers: game.AnswerRemove | game.AnswerSurvive, RemovesByBounce: true},
 			Cost:      effects.SacrificeThis(),
 			Condition: effects.DuringYourUpkeep(),
 			Targets:   effects.TargetCreature("up to two target creatures").WithCount(0, 2),

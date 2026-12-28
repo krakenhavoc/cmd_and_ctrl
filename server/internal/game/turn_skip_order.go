@@ -296,7 +296,7 @@ func (g *Game) answerTurnSkipOrderLocked(idx int, c *PendingChoice, useSkip, aut
 	}
 	// CR 117.5 / 704.3: the new turn's first priority grant, as after
 	// PassTurn.
-	g.runStateChecksLocked()
+	g.stepEntryBoundaryLocked()
 }
 
 // settleTurnSkipOrderLocked takes the questioned extra turn off the top

@@ -54,7 +54,7 @@ func S82OldB626ExileALandPair(cardName, pickKey string) []game.TriggeredAbility 
 		if len(r.Picked) != 1 || !OnBattlefield(ctx.Game, r.Picked[0]) {
 			return nil
 		}
-		return ExileTarget{Target: r.Picked[0], Linked: true}.Apply(ctx)
+		return ExileTarget{Target: r.Picked[0], Linked: true}.Apply(ctx.AsGroupMember())
 	})
 	return []game.TriggeredAbility{
 		WhenThisEnters(cardName+" — exile a land you control", func(g *game.Game, item *game.StackItem) error {

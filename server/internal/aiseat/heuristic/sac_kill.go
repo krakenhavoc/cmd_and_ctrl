@@ -198,7 +198,7 @@ func (p *Policy) sacLineOf(st *state, moves []legal.Move, b lethalBoard, bodies 
 	var opps []*SeatEval
 	shielded := map[string]bool{}
 	for _, o := range b.opps {
-		if o.NoDamage || st.gainsOnAnyDeath(o.ID) {
+		if o.NoDamage || st.anyOnLife(o.ID, st.gainsOnAnyDeath) {
 			continue
 		}
 		opps = append(opps, o)
@@ -206,15 +206,15 @@ func (p *Policy) sacLineOf(st *state, moves []legal.Move, b lethalBoard, bodies 
 	}
 	var best sacLine
 	look := func(each, target, deaths int) {
-		hit := func(o *SeatEval) int { return -deaths * b.sacGains[o.ID] }
+		hit := func(o *SeatEval) int { return -deaths * st.sumOnLife(b.sacGains, o.ID) }
 		reach := make([]*SeatEval, 0, len(opps))
 		for _, o := range opps {
-			if shielded[o.ID] && o.Life-hit(o)-each > 0 {
+			if shielded[o.ID] && o.Life-hit(o)-each*st.eachLossOn(o.ID, true) > 0 {
 				continue
 			}
 			reach = append(reach, o)
 		}
-		if plan := drainKills(reach, hit, each, target); plan.kills > best.plan.kills {
+		if plan := st.drainKills(reach, hit, each, target); plan.kills > best.plan.kills {
 			best = sacLine{plan: plan, each: each, target: target, deaths: deaths}
 		}
 	}
@@ -249,9 +249,12 @@ func (st *state) survivesDeaths(moves []legal.Move, n int) bool {
 	}
 	for _, c := range st.bf {
 		if c.Controller != st.me {
+			if st.sameLife(c.Controller, st.me) {
+				continue // #9573: the teammate's drains
+			}
 			for _, r := range deathDrainRows(c) {
 				if r.any {
-					per += (r.each + r.target) * (1 + extra[c.Controller])
+					per += (r.each*st.eachLossOn(st.me, true) + r.target) * (1 + extra[c.Controller])
 				}
 			}
 			continue

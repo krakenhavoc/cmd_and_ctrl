@@ -224,13 +224,25 @@ func (g *Game) LandsControlledForEffect(player uuid.UUID) []uuid.UUID {
 // and what was lost is returned so the effect can count it (Pygmy Hippo)
 // or add it to another pool (Drain Power). No "you don't lose this mana"
 // effect applies: those keep mana as steps and phases end (CR 106.4,
-// mana_keep.go), and this is an instruction to lose it.
+// mana_keep.go), and this is an instruction to lose it. "If you would lose
+// unspent mana, that mana becomes colorless instead" (Kruphix, God of
+// Horizons; Horizon Stone; Ozai's red and Omnath, Locus of All's black) has
+// no such limit: it replaces this loss too, so the mana changes colour and
+// stays, keeping its restrictions and riders, and nothing is lost.
 //
 // Emits EventManaPoolEmptied for a pool that held anything. Caller must
 // hold g.mu.
 func (g *Game) LoseAllUnspentManaForEffect(player uuid.UUID) []ManaToken {
 	p := g.playerByIDLocked(player)
 	if p == nil || len(p.ManaPool) == 0 {
+		return nil
+	}
+	if to := g.manaPoolRulesLocked(p, false).convertTo; to != "" {
+		for i := range p.ManaPool {
+			p.ManaPool[i].Color = to
+		}
+		// The colour counts a pool-reading static sees have changed.
+		invalidateLayersForManaPoolLocked(g)
 		return nil
 	}
 	lost := append([]ManaToken(nil), p.ManaPool...)

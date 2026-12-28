@@ -41,13 +41,13 @@ func init() {
 				return nil
 			}
 			pick := chosen[0]
-			if err := (effects.GainControl{Target: pick, Label: "The Nipton Lottery — gain control until end of turn"}).Apply(ctx); err != nil {
+			if err := (effects.GainControl{Target: pick, Label: "The Nipton Lottery — gain control until end of turn"}).Apply(ctx.AsGroupMember()); err != nil {
 				return err
 			}
-			if err := (effects.UntapTarget{Target: pick}).Apply(ctx); err != nil {
+			if err := (effects.UntapTarget{Target: pick}).Apply(ctx.AsGroupMember()); err != nil {
 				return err
 			}
-			if err := (effects.GrantKeywordUntilEOT{Target: pick, Keywords: []string{"haste"}, Label: "The Nipton Lottery — haste"}).Apply(ctx); err != nil {
+			if err := (effects.GrantKeywordUntilEOT{Target: pick, Keywords: []string{"haste"}, Label: "The Nipton Lottery — haste"}).Apply(ctx.AsGroupMember()); err != nil {
 				return err
 			}
 			return effects.DestroyAllMatching{Match: func(_ *game.Game, _ uuid.UUID, c game.Card) bool {

@@ -291,6 +291,7 @@ func TestB719SpawningPoolBecomesARegeneratingSkeletonUntilEndOfTurn(t *testing.T
 	if _, err := g.AdvanceStep(); err != nil {
 		t.Fatal(err)
 	}
+	effectstest.DiscardIfOwed(t, g)
 	if c := effectstest.ApaLive(g, pool); c == nil || c.IsCreature() || !c.IsLand() {
 		t.Errorf("after the turn it is %+v, want a plain land", c)
 	}

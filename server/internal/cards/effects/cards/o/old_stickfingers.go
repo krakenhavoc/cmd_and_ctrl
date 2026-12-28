@@ -26,7 +26,9 @@ import (
 // battlefield and the trigger with X = 0 reveals nothing. The size is a
 // characteristic-defining ability (CR 604.3, 613.4a) over the creature cards
 // in your graveyard, which is counted as it is now, so the Stickfingers'
-// own cards milled by its trigger count as soon as they arrive.
+// own cards milled by its trigger count as soon as they arrive. The count
+// reads no card's power: the ability works in the graveyard too, where
+// reading its own power again overflowed the stack (#9603).
 //
 // No simplification.
 func init() {
@@ -43,7 +45,7 @@ func init() {
 			Label:     "Power and toughness are each equal to the number of creature cards in your graveyard.",
 			AppliesTo: effects.SelfOnly,
 			Apply: func(c *game.Characteristic, _ *game.Card, g *game.Game, source *game.Card) {
-				n, _ := effects.Cmdr2S30CreatureCardsIn(g, source.Controller)
+				n := effects.CreatureCardsInGraveyard(g, source.Controller)
 				c.Power, c.Toughness = n, n
 			},
 		}},

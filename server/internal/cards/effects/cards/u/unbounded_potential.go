@@ -31,7 +31,7 @@ func init() {
 		OptionalCosts: []game.AdditionalCost{effects.Entwine("{3}{W}")},
 		Modes: effects.Entwining(effects.ChooseOne(
 			effects.ModeDoing("Put a +1/+1 counter on each of up to two target creatures.",
-				effects.TargetCreature("up to two target creatures").WithCount(0, 2),
+				effects.Beneficial(effects.TargetCreature("up to two target creatures")).WithCount(0, 2),
 				func(_ *game.StackItem, ctx *effects.Context, occ int) error {
 					for _, t := range ctx.ModeTargets(occ) {
 						if t.Kind != game.TargetCard || !ctx.IsTargetLegal(t) {

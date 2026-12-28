@@ -28,6 +28,12 @@ const (
 // MaxPlayers. A per-seat array is sized by this.
 const MaxTableSeats = EmperorMaxSeats
 
+// MaxOpponents is the most opponents a player has at any table: six at an
+// Emperor table of three teams of three (CR 809.6), four at a Star table
+// (ADR 0252), three elsewhere. A card's static "for each opponent" clause
+// list has this many clauses (#9687).
+const MaxOpponents = 6
+
 // State is the lifecycle state of a game.
 type State string
 
@@ -133,6 +139,12 @@ type Game struct {
 	// Nil outside that synchronous emission, so never part of a
 	// snapshot or a clone.
 	teamStepEcho *teamStepEcho
+	// leavingTogether is the players leaving the game in the departure
+	// under way (leave_game.go, staysInGameLocked): they are passed over
+	// when one of them hands on a designation, though some of them have
+	// not been marked Eliminated yet. Nil outside that synchronous
+	// departure, so never part of a snapshot or a clone.
+	leavingTogether []uuid.UUID
 	// arriving is the permanents of the entry whose AsEntersOthers
 	// clauses are running (as_enters_others.go, #3862): on the
 	// battlefield, but not there yet for "all other creatures". Nil
@@ -1049,6 +1061,11 @@ type Game struct {
 	// snapshot is ever taken mid-sweep. Added in S23.
 	simultaneousExit []Card
 
+	// payingAttackCost is set while a cost to attack is paid, when a
+	// staged attacker that leaves never attacked (#9439). False between
+	// actions, like simultaneousExit.
+	payingAttackCost bool
+
 	// phasingOut holds the battlefield characteristics of the
 	// permanents phaseOutLocked is announcing as having phased out
 	// (#6201), for the look-back harvest of their own "whenever this
@@ -1665,7 +1682,7 @@ func (g *Game) AddPlayer(name string, deck []Card) (*Player, error) {
 
 	seat := len(g.Seats)
 	p := newPlayer(name, seat)
-	p.Life = g.Settings.StartingLife
+	p.Life = g.Settings.EffectiveStartingLife()
 
 	if countCompanions(deck) > 1 {
 		return nil, ErrTooManyCompanions
@@ -1970,7 +1987,7 @@ func (g *Game) beginPregameLocked() {
 		// CR 103.4b / 902.4 (ADR 0232): plus a vanguard's life modifier,
 		// on top of the archenemy's 60 (CR 904.13b, ADR 0231, owner answer
 		// Q4(c)) for the archenemy.
-		base := g.Settings.StartingLife
+		base := g.Settings.EffectiveStartingLife()
 		if p.Archenemy {
 			base = ArchenemyStartingLife
 		}
@@ -1989,6 +2006,9 @@ func (g *Game) beginPregameLocked() {
 		p.StartingLife = p.Life
 		// ADR 0249: an Oathbreaker table's signature spells.
 		g.stampSignatureSpellsLocked(p)
+		if !secret {
+			p.recordSeatedCommanders()
+		}
 		// S10-02: a new game asks its start-of-game choices afresh.
 		p.TypeEquivalences = nil
 		p.DeclinedTokenTreatments = nil
@@ -2027,10 +2047,10 @@ func (g *Game) End() {
 	g.mu.Lock()
 	defer g.mu.Unlock()
 	if g.State != StateEnded {
-		// CR 702.143f, #658. The same sweep endGameLocked
+		// CR 702.143f, CR 708.9, #658. The same sweep endGameLocked
 		// runs, on the other door out of an active game — an admin
 		// ending the table, and every caller that ends it outright.
-		g.revealForetoldAtGameEndLocked()
+		g.revealFaceDownAtGameEndLocked()
 		// CR 702.106e (ADR 0227): and every face-down conspiracy.
 		g.revealHiddenAgendasLocked(uuid.Nil, "hidden agenda revealed as the game ends")
 	}
@@ -2176,10 +2196,7 @@ func (g *Game) AdvanceStep() (Turn, error) {
 	switch g.driveStepToEndLocked() {
 	case driveStepEnded:
 		// The last pass wrapped with an empty stack and ended the
-		// step itself. That path runs the same entry hooks this one
-		// does; finish with the state checks below so AdvanceStep's
-		// postcondition is the same however the step ended.
-		g.runStateChecksLocked()
+		// step itself, and began the next one exactly as below.
 		return g.Turn, nil
 	case driveHalted:
 		// A prompt, a loop notice or the game ending stopped the
@@ -2189,14 +2206,13 @@ func (g *Game) AdvanceStep() (Turn, error) {
 		return g.Turn, nil
 	}
 	g.advanceCursorLocked()
-	g.runStepEntryHooksLocked()
 	// CR 117.5 / 704.3: SBAs fire whenever a player would get
 	// priority. AdvanceStep lands on a priority-granting step (Untap
 	// and Cleanup auto-advance through their hooks), so this is such
 	// a boundary — run the SBA + APNAP-trigger-drain loop to catch
 	// 0-life losses, lethal damage, 0-loyalty planeswalkers, etc.
 	// that accumulated during the prior step without a priority pass.
-	g.runStateChecksLocked()
+	g.beginStepLocked()
 	return g.Turn, nil
 }
 
@@ -2352,6 +2368,11 @@ func (g *Game) advanceCursorLocked() {
 			g.clearEndOfCombatDelayedTriggersLocked()
 		}
 		return
+	}
+	// The sandbox's advance_step can walk past a hand-size discard nobody
+	// answered. The turn ends all the same, so its effects end (CR 514.2).
+	if len(g.DiscardPending) > 0 {
+		g.sweepTurnEndLocked()
 	}
 	g.beginNextTurnLocked()
 }
@@ -2944,8 +2965,8 @@ func (g *Game) combatHasAttackersLocked() bool {
 //     (CR 511.1), and the removal from combat happens as it ENDS
 //     (CR 511.3), from advanceCursorLocked — not here (#785).
 //   - StepCleanup (S13): the CR 514.1 hand-size discard pauses the
-//     cursor here (S13.4); the CR 514.2 sweep runs; then cleanup.go's
-//     one exit either ends the turn (CR 514.3) or gives the active
+//     cursor here (S13.4); then cleanup.go's one exit runs the
+//     CR 514.2 sweep and either ends the turn (CR 514.3) or gives the active
 //     player priority in this step and comes back for a second
 //     cleanup step (CR 514.3a, #661).
 //
@@ -3339,11 +3360,12 @@ func (g *Game) finishStepEntryLocked(canceled bool) {
 		// (S13.4 — the interactive discard pathway).
 		g.populateDiscardPendingLocked()
 		// CR 514.2: marked damage is removed and "until end of turn"
-		// and "this turn" effects end. The sweep is its own function
-		// (rotation.go) because a turn that ends early — its active
-		// player left the game, or the sandbox pass_turn verb — ends
-		// through the same code (ADR 0059 Decision 6, #766).
-		g.sweepTurnEndLocked()
+		// and "this turn" effects end, second: once nobody owes a
+		// discard, so the exit below runs the sweep. The sweep is its
+		// own function (rotation.go) because a turn that ends early —
+		// its active player left the game, or the sandbox pass_turn
+		// verb — ends through the same code (ADR 0059 Decision 6, #766).
+		//
 		// CR 514.3 / 514.3a: the turn ends here — unless a state-based
 		// action fired or a trigger is waiting, in which case the
 		// active player gets priority in this step and another cleanup
@@ -3393,26 +3415,13 @@ func (g *Game) populateDiscardPendingLocked() {
 	if p == nil || p.Eliminated {
 		return
 	}
-	// #338: the cap is DERIVED, not read straight off the player.
-	// A Thought Vessel on the battlefield lifts it without ever
-	// writing to Player.MaxHandSize, so nothing has to be restored
-	// when the permanent leaves.
-	max := g.EffectiveMaxHandSizeLocked(p)
-	over := 0
-	if max != NoMaxHandSize {
-		over = p.Hand.Size() - max
-	}
-	if over > 0 {
+	if over := g.cleanupDiscardOwedLocked(p); over > 0 {
 		g.DiscardPending = map[uuid.UUID]int{p.ID: over}
 	}
 	// CR 805.4 (ADR 0248 §7): each player on the active team is an
 	// active player, and discards to their own maximum (CR 514.1).
 	for _, q := range g.activeTeammatesLocked() {
-		qmax := g.EffectiveMaxHandSizeLocked(q)
-		if qmax == NoMaxHandSize {
-			continue
-		}
-		if qover := q.Hand.Size() - qmax; qover > 0 {
+		if qover := g.cleanupDiscardOwedLocked(q); qover > 0 {
 			if g.DiscardPending == nil {
 				g.DiscardPending = map[uuid.UUID]int{}
 			}
@@ -3550,21 +3559,28 @@ func (g *Game) PlayerByID(id uuid.UUID) *Player {
 func (g *Game) ControllerOfCard(instanceID uuid.UUID) (uuid.UUID, bool) {
 	g.mu.RLock()
 	defer g.mu.RUnlock()
-	z, pos := g.locateCardLocked(instanceID)
-	if z == nil {
-		return uuid.Nil, false
-	}
-	return z.Cards[pos].Controller, true
+	return g.ControllerOfCardForEffect(instanceID)
 }
 
 // ControllerOfCardForEffect is ControllerOfCard for a caller that
 // already holds g.mu (the legal enumerator, #6716).
+//
+// Only a permanent and a spell have a controller; of any other card the
+// answer is its owner (CR 108.4, CR 108.4a). Card.Controller off the
+// battlefield still names whoever controlled the permanent it was.
 func (g *Game) ControllerOfCardForEffect(instanceID uuid.UUID) (uuid.UUID, bool) {
 	z, pos := g.locateCardLocked(instanceID)
 	if z == nil {
 		return uuid.Nil, false
 	}
-	return z.Cards[pos].Controller, true
+	c := &z.Cards[pos]
+	switch z.Kind {
+	case ZoneHand, ZoneLibrary, ZoneGraveyard, ZoneExile, ZoneCommand:
+		if c.Owner != uuid.Nil {
+			return c.Owner, true
+		}
+	}
+	return c.Controller, true
 }
 
 // playerByIDLocked is the unlocked variant of PlayerByID. The caller

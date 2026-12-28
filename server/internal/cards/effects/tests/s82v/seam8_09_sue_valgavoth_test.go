@@ -252,6 +252,43 @@ func TestS809FalkoSpectacleNeedsTheReducedCost(t *testing.T) {
 	}
 }
 
+// A spell Falko gave spectacle has that spectacle cost, so "if its spectacle
+// cost was paid" holds for the granted cost as for the printed one (CR
+// 702.137a; Herigast's emerge is read the same way).
+func TestS809FalkosSpectacleCountsForCardsThatReadSpectacle(t *testing.T) {
+	for _, tc := range []struct {
+		name, typeLine, cost, oracle, pool string
+		paid                               func(g *game.Game, me, opp *game.Player) bool
+	}{
+		{"Rafter Demon", "Creature — Demon", "{2}{B}{R}", "2e7a03ac-44bb-45f1-b209-85fc3b6e90d3", "{B}{R}",
+			func(g *game.Game, _, opp *game.Player) bool { return effectstest.DiscardChoiceFor(g, opp.ID) != nil }},
+		{"Rix Maadi Reveler", "Creature — Human Shaman", "{1}{R}", "bad5b8d4-9089-4ebd-8eaa-07552737c527", "{R}",
+			func(g *game.Game, me, _ *game.Player) bool {
+				return effectstest.DiscardChoiceFor(g, me.ID) == nil && me.Hand.Size() == 3
+			}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			g := effectstest.NewCatalogGame(t)
+			effectstest.AdvanceToMain(t, g)
+			me := g.Seats[g.Turn.ActiveSeat]
+			opp := g.Seats[(g.Turn.ActiveSeat+1)%len(g.Seats)]
+			effectstest.PushCatalogPermanent(g, me.ID, "Falko, Showoff Pilot", "Legendary Creature — Bird Pilot", s809FalkoOracle, false)
+			vehicle := effectstest.B12Creature(g, me.ID, "Skiff", "Artifact Creature — Vehicle", 3, 3)
+			spell := effectstest.TrekB39Hand(g, me, tc.name, tc.typeLine, tc.cost, tc.oracle, 2, 2)
+			s809CombatDamage(g, me.ID, vehicle, opp.ID, 3)
+			g.WithWriteLock(func() { _ = g.ChangePlayerLifeForEffect(vehicle, opp.ID, -3) })
+			effectstest.FloatMana(t, g, me, tc.pool)
+			if err := g.CastSpell(me.ID, spell, game.CastSpellParams{Strict: true, AlternativeCost: game.GrantedAltCostSpectacle}); err != nil {
+				t.Fatalf("cast for Falko's spectacle: %v", err)
+			}
+			effectstest.PassPriorityAroundTable(t, g)
+			if !tc.paid(g, me, opp) {
+				t.Error("the granted spectacle cost was not read as its spectacle cost")
+			}
+		})
+	}
+}
+
 // s809CombatDamage is the combat damage step's event for one creature
 // `controller` controls dealing combat damage to `victim`, which is what the
 // turn's combat-damage tally records. Driving a full combat would test the

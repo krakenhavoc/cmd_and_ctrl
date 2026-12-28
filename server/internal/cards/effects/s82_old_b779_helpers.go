@@ -236,7 +236,7 @@ func s82OldB779TariffPay(ctx *Context, player, creature uuid.UUID) error {
 	}
 	cost := strings.ReplaceAll(c.ManaCost, "{X}", "")
 	if strings.TrimSpace(cost) == "" {
-		return SacrificePermanent{Target: creature}.Apply(ctx)
+		return SacrificePermanent{Target: creature}.Apply(ctx.AsGroupMember())
 	}
 	return PayUnless{
 		Chooser:  player,
@@ -275,18 +275,7 @@ func S82OldB779ParadigmShift(ctx *Context) error {
 // library", once the library has been exiled. An on-disk key.
 var s82OldB779ShuffleGraveyardIn = CardTail("s82-old-b779/shuffle-graveyard-into-library", func(ctx *Context, _ game.TailOutcome) error {
 	player := ctx.Controller()
-	if p := ctx.Game.PlayerByIDForEffect(player); p != nil && p.Graveyard != nil {
-		var ids []uuid.UUID
-		for _, c := range p.Graveyard.Cards {
-			ids = append(ids, c.InstanceID)
-		}
-		for _, id := range ids {
-			if err := (ReturnFromGraveyard{Target: id, Dest: game.ZoneLibrary}).Apply(ctx); err != nil {
-				return err
-			}
-		}
-	}
-	return ShuffleLibrary{Player: player}.Apply(ctx)
+	return FinaleShuffleGraveyardIntoLibrary(ctx, player)
 })
 
 // S82OldB779DestroyTargetsTail is Goblin Grenadiers' "if you do, destroy target

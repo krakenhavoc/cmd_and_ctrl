@@ -78,3 +78,56 @@ func TestBotsUnderADeclarationControl(t *testing.T) {
 		t.Error("the declarer's bot attacked with a creature nothing required")
 	}
 }
+
+// #9440: the same at a Two-Headed Giant table, whoever chooses: both
+// teammates' goaded creatures attack, nothing else does, and the turn ends
+// with nothing refused.
+func TestBotsUnderADeclarationControlOnATeam(t *testing.T) {
+	for declarer := range 4 {
+		room := newTwoHeadedRoom(t, 9440)
+		g := room.Game
+		for _, p := range g.Seats {
+			if err := g.KeepHand(p.ID); err != nil {
+				t.Fatal(err)
+			}
+		}
+		var goaded, free []uuid.UUID
+		g.WithWriteLock(func() {
+			for i, p := range g.Seats {
+				if i > 1 {
+					limitPush(g, p, "Wall", "Creature — Wall", "", 0, 4)
+					continue
+				}
+				goaded = append(goaded, limitPush(g, p, "Goaded Bear", "Creature — Bear", "", 2, 2))
+				free = append(free, limitPush(g, p, "Bear", "Creature — Bear", "", 2, 2))
+			}
+			g.BeginDeclarationControlForEffect(game.DeclarationControl{
+				Declarer: g.Seats[declarer].ID, SourceName: "Master Warcraft", Attackers: true, Blockers: true,
+			})
+		})
+		for _, id := range goaded {
+			if err := g.SetGoaded(id, g.Seats[2].ID); err != nil {
+				t.Fatal(err)
+			}
+		}
+		seq := turnSeq(g)
+		var runners []*aiseat.Runner
+		for _, p := range g.Seats {
+			runners = append(runners, aiseat.NewSteppedRunner(room, p.ID, &watching{}, aiseat.Config{}, testLogger()))
+		}
+		stepUntilTurnEnds(t, g, seq, runners...)
+		for i, r := range runners {
+			if st := r.Stats(); st.Rejected != 0 {
+				t.Errorf("declarer %d: seat %d's runner: %+v, want nothing rejected", declarer, i, st)
+			}
+		}
+		for i, id := range goaded {
+			if !attackedThisTurn(g, id) {
+				t.Errorf("declarer %d: seat %d's goaded creature did not attack", declarer, i)
+			}
+			if attackedThisTurn(g, free[i]) && i != declarer {
+				t.Errorf("declarer %d: seat %d attacked with a creature nobody chose", declarer, i)
+			}
+		}
+	}
+}

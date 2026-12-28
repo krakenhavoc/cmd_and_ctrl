@@ -48,7 +48,7 @@ func moonlightBargainAsk(ctx *effects.Context, player uuid.UUID, pending, kept [
 		return nil
 	}
 	options := []game.ChoiceOption{{Label: "Put it into your graveyard", Harm: effects.HarmCard}}
-	if p := ctx.Game.PlayerByIDForEffect(player); p != nil && p.Life >= 2 {
+	if ctx.Game.CanPayLifeLocked(ctx.Game.PlayerByIDForEffect(player), 2) {
 		options = append(options, game.ChoiceOption{Label: moonlightBargainPay, LifeCost: 2})
 	}
 	carry := append(append(append([]uuid.UUID{}, pending...), uuid.Nil), kept...)

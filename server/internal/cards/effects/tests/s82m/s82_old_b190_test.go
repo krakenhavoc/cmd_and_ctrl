@@ -425,7 +425,8 @@ func TestOldB190AttendantOfVraskaGainsLifeOnlyWithAVraskaPlaneswalker(t *testing
 	}{
 		{"no planeswalker", func(*game.Game, *game.Player, *game.Player) {}, 0},
 		{"a Vraska you control", func(g *game.Game, me, _ *game.Player) {
-			effectstest.B12Permanent(g, me.ID, "Vraska, Test", "Legendary Planeswalker — Vraska")
+			id := effectstest.B12Permanent(g, me.ID, "Vraska, Test", "Legendary Planeswalker — Vraska")
+			g.WithWriteLock(func() { _ = g.AddCounterForEffect(id, "loyalty", 3) })
 		}, 3},
 		{"a different planeswalker", func(g *game.Game, me, _ *game.Player) {
 			effectstest.B12Permanent(g, me.ID, "Jace, Test", "Legendary Planeswalker — Jace")

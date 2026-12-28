@@ -18,7 +18,7 @@ import (
 // of the second's cost (CR 119.4, Mana Confluence): the restricted mana
 // pays only a cast of a spell with the Vampire subtype (CR 106.6). The
 // Blood ability's discount is its own cost clause (Diary of Dreams'
-// shape), counting the Vampire creatures you control as it is activated,
+// shape), counting the Vampires you control as it is activated,
 // through the layers; the reduction never goes below the coloured and
 // {T} parts, and generic mana can't drop below zero (CR 601.2f).
 //
@@ -42,7 +42,7 @@ func init() {
 			Purpose: game.Purpose{Answers: game.AnswerValue, Tokens: 1},
 			Cost:    effects.Plus(effects.ManaCost("{5}"), effects.TapCost()),
 			CostModifiers: []game.CostModifier{
-				effects.CostsLessEach(effects.PermanentsYouControl(effects.And(effects.Creature(), effects.HasSubtype("Vampire"))),
+				effects.CostsLessEach(effects.PermanentsYouControl(effects.HasSubtype("Vampire")),
 					"This ability costs {1} less to activate for each Vampire you control."),
 			},
 			Effect: effects.Do(effects.CreateToken{Template: effects.BloodToken(), N: 1}),

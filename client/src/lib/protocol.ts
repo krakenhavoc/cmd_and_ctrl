@@ -516,6 +516,8 @@ export interface PlanechaseView {
   face_up: CardView[];
   // How many times the planar die special action was taken this turn,
   // and what the active player would pay to take it now ("{0}", "{1}").
+  // Two teammates each count their own rolls (CR 901.12d), so on a team's
+  // turn each one's frame carries their own cost.
   die_rolls: number;
   die_cost: string;
   // S82 seam S10-05: set when the table is not playing Planechase and an
@@ -700,6 +702,9 @@ export interface GameView {
   // The host's rematch offer on an ended table (#3285, ADR 0164), reduced
   // by the server to this viewer's own part. Absent until one is offered.
   rematch?: RematchView;
+  // The server no longer keeps the decks a rematch needs (it restarted, or
+  // the game ended long ago), so an offer would only be refused (#9637).
+  rematch_unavailable?: boolean;
   // When the server will close this started game for having had no move
   // by a person (ADR 0211 §6), RFC 3339 UTC. Absent until the game is
   // warned; the next person's move clears it. lib/idleClose.ts words it.
@@ -905,8 +910,8 @@ export interface OutcomeView {
   // The winner of a win.
   winner?: string;
   winner_seat?: number;
-  // S8-16: every winner of a game several players won at once
-  // (Princess Twilight Sparkle, Team-Up!), in seat order; `winner` and
+  // S8-16: every winner of a game several players won at once: a team
+  // (#9350), Princess Twilight Sparkle, Team-Up!; in seat order; `winner` and
   // `winner_seat` are then absent.
   winners?: string[];
   winner_seats?: number[];
@@ -1380,11 +1385,12 @@ export type LogKind =
   // Server-rendered `text`.
   | "loop"
   // A player left the game. `cause` says why ("life", "empty_draw",
-  // "poison", "commander_damage", "effect", "concede"); `card_id` is
-  // the source of an effect loss. One line per departure (ADR 0057).
+  // "poison", "commander_damage", "effect", "concede", "draw", "team");
+  // `card_id` is the source of an effect loss, and `target_seat` the
+  // teammate whose loss it was for "team" (#9351). One line per departure (ADR 0057).
   | "eliminated"
   // The game ended with a result: `seat` is the winner (-1 for a
-  // draw), `cause` the outcome cause, `card_id` the winning source of
+  // draw, and for a team, whose seats are `seats`), `cause` the outcome cause, `card_id` the winning source of
   // an effect win (ADR 0057).
   | "game_over"
   // An effect would have made `seat` win and a "can't win the game"
@@ -1959,7 +1965,8 @@ export interface PendingChoiceView {
     // play_or_free_or_hand (#4697) a land face of the top card may be
     // played instead: a cast_spell naming the prompt and that `face`.
     // play_or_free (#9256) is the same over several cards, and stays
-    // open after each one.
+    // open after each one; play_or_paid (#9348) is that with each spell's
+    // own cost paid.
     // Answered by one of
     // the legal moves naming it
     // (`resolution_cast`), a cast_spell sent with `resolution_cast` set to
@@ -2836,6 +2843,9 @@ export interface PendingChoiceView {
   // server omits both fields for ordinary choices.
   doubled_by?: string;
   doubled_by_name?: string;
+  // CR 805.4d (#9448): the player this trigger is for, where the ability
+  // triggered once for each player of the active team. Absent otherwise.
+  about_player?: string;
   // #3817: on a trigger's pick_target, the trigger as card and ability.
   // Every copy of one card shares it, two abilities do not, so it groups
   // "same target for all of this card's triggers". Opaque, the
@@ -3003,6 +3013,9 @@ export interface ReplacementOptionView {
   // additional trigger (CR 603.2d), as on StackItemView.
   doubled_by?: string;
   doubled_by_name?: string;
+  // CR 805.4d (#9448): the player this trigger is for, where the ability
+  // triggered once for each player of the active team. Absent otherwise.
+  about_player?: string;
 }
 
 // DamageAssignmentView mirrors protocol.DamageAssignmentView — the
@@ -3168,6 +3181,10 @@ export interface StackItemView {
   // spell is on the stack, so the overlay reads the labels off the
   // item rather than printing raw indexes.
   mode_labels?: string[];
+  // #9690: on a triggered item, the declared purpose of each chosen
+  // mode, in the order of `modes`; null for a mode that declares none.
+  // Bot data.
+  mode_purposes?: (PurposeView | null)[];
   // ADR 0202 (CR 702.47a): the cards whose text was spliced onto this
   // spell, in the order that text happens. Their targets are in
   // `targets`, each with `splice` naming its text.
@@ -3215,6 +3232,9 @@ export interface StackItemView {
   // ability created by a trigger-doubling permanent.
   doubled_by?: string;
   doubled_by_name?: string;
+  // CR 805.4d (#9448): the player this trigger is for, where the ability
+  // triggered once for each player of the active team. Absent otherwise.
+  about_player?: string;
   // #761: what paid for this spell — how many mana, and the distinct
   // COLOURS among them in WUBRG order (colourless is not a colour, so
   // it never appears here even though it counts in mana_spent). Mana
@@ -3526,7 +3546,7 @@ export interface PlayerView {
   eliminated?: boolean;
   // Why the player left (#4879), once eliminated: the log line's
   // `cause` vocabulary ("life", "empty_draw", "poison",
-  // "commander_damage", "effect", "concede"). Absent while they play,
+  // "commander_damage", "effect", "concede", "draw", "team"). Absent while they play,
   // and on a seat restored from a snapshot that predates it.
   loss_cause?: string;
   // #4912: what the player had at the moment they left the game,
@@ -4618,8 +4638,9 @@ export interface AlternativeCostView {
 // cards the caster may exile, each paying for {1} of the generic mana.
 export interface DelveView {
   // The caster's own graveyard, in the server's payment order: lands
-  // first, then cards with no graveyard cast surface, then the rest,
-  // oldest first. "Choose for me" fills the budget from the front.
+  // first, then cards with no graveyard use, then cards that can be cast
+  // or have an ability that works from there, oldest first. "Choose for
+  // me" fills the budget from the front.
   options?: LegalTargetsView;
   // The budget for the default announcement (this zone, X = 0, nothing
   // tapped). A hint only — the preview's `delve_budget` is the cap.
@@ -6059,6 +6080,8 @@ export interface ReturnTermsView {
   max_mana_value?: number;
   /** A kicked cast gains the life an unkicked one loses. */
   kicked_gains_life?: boolean;
+  /** The return happens only if mana of this colour ("B") was spent to cast the spell. */
+  spent_color?: string;
 }
 
 // TargetPurposeView is what a spell or an ability does to the target
@@ -6987,6 +7010,10 @@ export interface CardView extends CastSurfaceView {
   // is tapped, all damage is removed from it and it leaves combat.
   // Public state, like damage_marked; omitted when zero.
   regeneration_shields?: number;
+  // #9010: how many Auras attached to this permanent would each replace
+  // its destruction with umbra armor (CR 702.89a). Public; battlefield
+  // only; omitted when zero.
+  umbra_armor?: number;
   // ADR 0108 §1: the effects that would exile this permanent instead if
   // it died now (Lava Coil's "if that creature would die this turn,
   // exile it instead"), by source name. Public; battlefield only.
@@ -7214,6 +7241,9 @@ export interface CardView extends CastSurfaceView {
   // derived by partitioning the battlefield on this field, so the
   // two directions cannot disagree.
   attached_to?: TargetRefView;
+  // #9608: on an attachment, its host lost all abilities after it was
+  // attached (CR 613.7), so the host has none of the abilities it grants.
+  host_lost_grants?: boolean;
   // S14: card is in the server's effect catalog — when it resolves
   // (or ETBs), a registered effect fires automatically rather than
   // requiring manual sandbox clicks. Omitted when false so
@@ -7498,6 +7528,10 @@ export interface CardView extends CastSurfaceView {
   // #7243 (bot data) — the entries of `abilities` a resolved effect gave this
   // permanent until the end of the current turn. Never a keyword it prints.
   temporary_keywords?: string[];
+  // #9463 (bot data) — how much of `power` and `toughness` a resolved effect
+  // gave this permanent until the end of the current turn (Finality's -4/-4).
+  temporary_power?: number;
+  temporary_toughness?: number;
   // #7833 (bot data) — a permanent whose printed card is not a creature and
   // that is one only until the current turn ends (Bello's "during your turn"
   // 4/4s, a manland animated until end of turn).
@@ -8182,6 +8216,10 @@ export interface TurnView {
   // teammate who holds priority. Server-computed: the client must not
   // re-derive "who protects which battle".
   attack_targets?: AttackTargetView[];
+  // #9438: set in declare_attackers at a table with shared team turns once
+  // the team's combined attack is declared, so neither teammate can change
+  // it. Absent at any other table.
+  team_attack_declared?: boolean;
 }
 
 // BlockTaxView is one declaring defender's block tax (ADR 0221).
@@ -8497,4 +8535,6 @@ export interface FaceUpView {
   power?: number;
   toughness?: number;
   abilities?: string[];
+  /** #8989: the printed toughness is a `*`, and `toughness` is its 0 stand-in. */
+  variable_toughness?: boolean;
 }

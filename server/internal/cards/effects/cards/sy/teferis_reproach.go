@@ -100,7 +100,7 @@ func init() {
 					theirs = append(theirs, c.InstanceID)
 				}
 			}
-			if err := (effects.PhaseOut{Targets: theirs}).Apply(ctx); err != nil {
+			if err := (effects.PhaseOut{Targets: theirs}).Apply(ctx.AsGroupMember()); err != nil {
 				return err
 			}
 			// "Exile Teferi's Reproach." The spell moves ITSELF, so

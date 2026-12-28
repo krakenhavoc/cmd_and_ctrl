@@ -24,22 +24,24 @@ func init() {
 		Name:         "Match the Odds",
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
-			g := ctx.Game
-			made, err := g.CreateTokensForEffect(ctx.Controller(), ctx.TextToken(effects.TokenCard("1/1 white Ally")), 1, game.TokenEntryOptions{})
-			if err != nil || len(made) == 0 {
-				return err
-			}
-			g.RecomputeLayersIfStaleLocked()
-			n := 0
-			for _, c := range g.BattlefieldCardsForEffect() {
-				if c.IsCreature() && g.IsOpponent(ctx.Controller(), c.Controller) {
-					n++
-				}
-			}
-			if n == 0 {
-				return nil
-			}
-			return effects.AddCounter{Target: made[0], Kind: game.CounterPlusOne, N: n}.Apply(ctx)
+			return effects.CreateToken{Template: effects.TokenCard("1/1 white Ally"), N: 1, Then: ctx.ItemTail(matchTheOddsCounters)}.Apply(ctx)
 		},
 	})
 }
+
+// matchTheOddsCounters is "put a +1/+1 counter on it for each creature your
+// opponents control", counted once the Ally is there. An on-disk key.
+var matchTheOddsCounters = effects.CountersOnTheTokens("then/match-the-odds-counters", func(ctx *effects.Context) int {
+	g := ctx.Game
+	g.RecomputeLayersIfStaleLocked()
+	n := 0
+	for _, c := range g.BattlefieldCardsForEffect() {
+		if !g.SeesForEffect(ctx.Controller(), &c) {
+			continue
+		}
+		if c.IsCreature() && g.IsOpponent(ctx.Controller(), c.Controller) {
+			n++
+		}
+	}
+	return n
+})

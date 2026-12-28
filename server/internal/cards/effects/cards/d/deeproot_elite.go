@@ -20,11 +20,13 @@ func init() {
 		Name:         "Deeproot Elite",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
+			// trig113: the filter as data, so a Map or a Clue entering
+			// doesn't make a batch ask for an order.
 			effects.Targeting(
-				effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+				effects.WithEntrySubtypes(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					return effects.B10AnotherPermanentWithSubtypeEnteredUnderYourControl(ev, source, g, source.TextSubtype("Merfolk"))
 				}, "Deeproot Elite — put a +1/+1 counter on target Merfolk you control",
-					effects.B36CounterOnChosenAnimal),
+					effects.B36CounterOnChosenAnimal), true, "Merfolk"),
 				effects.TargetCreature("target Merfolk you control", effects.YouControl(), effects.HasSubtype("Merfolk")),
 			),
 		},

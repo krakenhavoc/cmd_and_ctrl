@@ -124,6 +124,8 @@ func (st *state) damageSourceThreat(id string, c *protocol.CardView) float64 {
 func (p *Policy) decideChoice(ctx context.Context, st *state, moves []legal.Move) aiseat.Decision {
 	// #8103 (rock_removal_turns.go): the answer is a pick, not a hold.
 	st.choiceWindow = true
+	// #9703 (counter_host_memo.go): the answers share these reads.
+	defer st.keepCounterHosts()()
 	best, bestVal, bestReason := 0, 0.0, "first offered answer"
 	for i := range moves {
 		if i%16 == 0 && ctx.Err() != nil {
@@ -439,6 +441,8 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 		if cp.Target != nil {
 			targets = append(append([]targetRef(nil), targets...), *cp.Target)
 		}
+		// #9464, #9477 (bounce_price.go): the picks it returns to hand.
+		defer p.markTriggerBounces(st, ch, targets)()
 		// #7651: "up to one target" answered with none (decline_up_to.go).
 		if v, why, ok := p.noTargetValue(ch, targets); ok {
 			return v, why
@@ -842,6 +846,8 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 				// #9162: nor is a late 1/1 (late_small_body.go).
 				v += p.lateSmallBodies(st, binned)
 			}
+			// #9141: and the card the kept order draws next (scry_rank.go).
+			v += p.scryTopValue(st, cp.TopOrder, lookup)
 			return v, "surveil"
 		}
 
@@ -853,6 +859,8 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 			// #3615: priced as the next draw (scry_value.go).
 			v += p.cfg.ScryKeep - st.drawValue(p.cfg, lookup(id))
 		}
+		// #9141: and the card the kept order draws next (scry_rank.go).
+		v += p.scryTopValue(st, cp.TopOrder, lookup)
 		return v, "scry"
 
 	case choicePutInLibrary:
@@ -1073,6 +1081,11 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 			// #7625: a land by the hand it joins (graveyard_land_take.go), less
 			// what the card gives by staying (#7947).
 			return v + p.graveyardLandTake(st, ch, cp.CardIDs) - p.recursionLeavesValue(st, cp.CardIDs), "take the best from the graveyard"
+		}
+		// #9046: a return from every player's graveyard onto the
+		// battlefield (Necromantic Selection, graveyard_put_any.go).
+		if v, ok := p.valuePutFromAnyGraveyard(st, ch, cp.CardIDs); ok {
+			return v, "put the best body onto the battlefield"
 		}
 		return 0.5, "choose cards"
 
@@ -1377,6 +1390,14 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 				return 0.25, "may: yes would lose our own permanent"
 			}
 			return 1, "may: decline, it is aimed at our own permanent"
+		}
+		// #8753: a cycle trigger's "may" aimed at the bot's own
+		// (cycled_targets.go).
+		if kind == choiceTriggerPrompt && p.declinesCycleTrigger(st, ch) {
+			if cp.Apply != nil && *cp.Apply {
+				return 0.25, "may: yes would cost more than it gives"
+			}
+			return 1, "may: decline, its target is better left alone"
 		}
 		// #8223: a "may flicker" that loses counters, an Aura or a token
 		// for nothing (own_flicker_prompt.go).

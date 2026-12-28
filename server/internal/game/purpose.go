@@ -142,7 +142,9 @@ type Purpose struct {
 	// DrawsIsX is set when its controller draws the spell's X ("draw X
 	// cards": Pull from Tomorrow) (#6593). Draws is then zero, and a
 	// reader takes the X the move names, as Sweep.AmountIsX does.
-	// Declared on the card or a spell's mode only.
+	// Declared on the card, a spell's mode or an activated row whose X
+	// is announced with the activation (#8946: Sphinx of the
+	// Revelation's "Pay X {E}: Draw X cards.").
 	DrawsIsX bool
 	// DrawsCounted is set when the cards its controller draws are a
 	// count taken at resolution, and names what is counted (#6593):
@@ -637,6 +639,11 @@ type Purpose struct {
 	// declares no Answers (ADR 0142), so this is how a reader pricing the
 	// walker's cast knows what it could remove on landing. One that exiles
 	// declares RemovesByExile, one that deals damage its target's Damage.
+	// Since #9574 any other activated row that destroys its targets declares
+	// it beside AnswerRemove (Seal of Doom), as one that exiles them declares
+	// RemovesByExile (Soul Snare): `remove` alone also covers damage, a
+	// bounce, a tap and a removal from combat. Not one that only may ("unless
+	// its controller pays") or that waits for end of combat.
 	// Declared on an activated row only.
 	DestroysTarget bool
 	// StunsTarget is set on an activated row whose whole effect taps its
@@ -732,9 +739,24 @@ type Purpose struct {
 	// names only destroy and lethal damage), but the card is not lost,
 	// so it is kept apart from RemovesByExile: a reader that sacrifices
 	// its own target in response to an exile must not do so against a
-	// bounce. Declared on the card, or on a modal spell's bounce mode
-	// (Cryptic Command's "Return target permanent", #7088).
+	// bounce. Declared on the statement that prints the return: the
+	// card's spell, a modal spell's bounce mode (Cryptic Command's
+	// "Return target permanent", #7088), or the activated or triggered
+	// row (Jace, the Mind Sculptor's −1, Man-o'-War, #9477). It says how a
+	// pick leaves and nothing about how much the statement is worth.
+	// TestBouncesDeclareRemovesByBounce (cards/coverage) holds the
+	// catalog to it.
 	RemovesByBounce bool
+	// ExilesUntilLeaves is set on a triggered or activated row that exiles
+	// its targets "until this <permanent> leaves the battlefield" (#9449):
+	// Banisher Priest, Grasp of Fate. Once its source has left, the row
+	// exiles nothing, so removing the source in response saves its
+	// targets. Not for a card printed with two triggers, whose exile
+	// happens anyway (Oblivion Ring), nor for an "until" about another
+	// object (Calix, Destiny's Hand). It says nothing about how much the
+	// row is worth. TestUntilExilesDeclareIt (cards/coverage) holds the
+	// catalog to it.
+	ExilesUntilLeaves bool
 	// Discards is how many cards its controller discards on
 	// resolution: a loot's 1, Faithless Looting's 2. A discard that is
 	// a COST is not here; it is the additional cost's own field.
@@ -2369,12 +2391,16 @@ const (
 	// Canonized's enters "create X 1/1 white Vampire creature tokens with
 	// lifelink". Only on the card itself.
 	TokenCountX TokenCount = "x"
+	// TokenCountPaidX is the X its controller pays as it resolves, "you may
+	// pay {X}. If you do, create X tokens" (#8753): Decree of Justice's
+	// cycle trigger. Only on a CycledPayoff row.
+	TokenCountPaidX TokenCount = "paid_x"
 )
 
 // Known reports whether c is one of the declared token counts.
 func (c TokenCount) Known() bool {
 	switch c {
-	case TokenCountSourcePlusOneCounters, TokenCountSourceCounters, TokenCountSourcePower, TokenCountLandsYouControl, TokenCountX:
+	case TokenCountSourcePlusOneCounters, TokenCountSourceCounters, TokenCountSourcePower, TokenCountLandsYouControl, TokenCountX, TokenCountPaidX:
 		return true
 	}
 	return false
@@ -2876,6 +2902,11 @@ type ReturnTerms struct {
 	// cast that pays the card's one kicker gains its controller that much
 	// life instead (Sheoldred's Restoration).
 	KickedGainsLife bool
+	// SpentColor is the colour letter ("B") whose mana must be spent to
+	// cast the spell for the return to happen (#8937): Torrent of
+	// Souls' "if {B} was spent to cast this spell", which a hybrid
+	// {B/R} paid with red does not meet. Empty is no such condition.
+	SpentColor string
 }
 
 // What Purpose.SizeCounts names (#6699): the permanents of a kind its
@@ -4153,6 +4184,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		SurviveBlinksSelf:           p.SurviveBlinksSelf || o.SurviveBlinksSelf,
 		SurvivePhasesOut:            p.SurvivePhasesOut || o.SurvivePhasesOut,
 		RemovesByBounce:             p.RemovesByBounce || o.RemovesByBounce,
+		ExilesUntilLeaves:           p.ExilesUntilLeaves || o.ExilesUntilLeaves,
 		Discards:                    p.Discards + o.Discards,
 		DiscardsUnlessNonbasic:      p.DiscardsUnlessNonbasic + o.DiscardsUnlessNonbasic,
 		DiscardsHand:                p.DiscardsHand || o.DiscardsHand,

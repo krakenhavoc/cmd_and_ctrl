@@ -26,7 +26,7 @@ import (
 // stack item is gone by the time the entry pipeline runs. The reason
 // was not true. resolveTopOfStackLocked builds the entry
 // ReplacementEvent with `stackItem: item` and hands that same item to
-// applyAltCostEntryCountersLocked on the next line, which is how
+// applyCastEntryCountersLocked on the next line, which is how
 // escape's "this creature escapes with a +1/+1 counter on it" has
 // ridden the pipeline since S29. X is readable at exactly that line,
 // and this file is its sibling for the card's own printed clause.
@@ -349,14 +349,31 @@ func (g *Game) castCountsLocked(card Card, item *StackItem) CastCounts {
 // and a Mockingbird put onto the battlefield can copy only a creature
 // with mana value 0. The same zero for a nil event.
 //
+// The token a copy of a permanent spell becomes is the exception: the
+// copy has the original's X and is kicked as it was (CR 707.10), though
+// no mana was spent on it. Its entry carries no stack item, so both are
+// read off the Provenance resolvePermanentSpellCopyLocked put on it
+// (Myriad Construct, Altered Ego). Any other token has none.
+//
 // The card is read off the stack, where a resolving permanent spell
 // still is while its entry is open (and while it is paused on a
 // prompt); only the kicker count needs it.
 //
 // Caller must hold g.mu (read or write).
 func (g *Game) EntryCastCountsForEffect(ev *ReplacementEvent) CastCounts {
-	if ev == nil || ev.stackItem == nil {
+	if ev == nil {
 		return CastCounts{}
+	}
+	if ev.stackItem == nil {
+		token, ok := g.enteringTokenLocked(ev.CardID)
+		if !ok {
+			return CastCounts{}
+		}
+		return CastCounts{
+			X:           token.Provenance.X,
+			Kicked:      CardKickedTimes(token),
+			KickersPaid: kickersPaidFor(CatalogKey(token), token.Provenance.OptionalCosts),
+		}
 	}
 	card, ok := g.cardInZoneLocked(g.Stack, ev.CardID)
 	if !ok {
@@ -423,52 +440,33 @@ func (g *Game) EntryAltCostForEffect(ev *ReplacementEvent) (string, []ObjectRef)
 // KeywordSunburst is CR 702.44's token in canonicalKeywords.
 const KeywordSunburst = "sunburst"
 
-// applySunburstLocked seeds CR 702.44a's counters onto the entry event:
-// for each instance of sunburst, one counter per colour of mana spent
-// to cast the spell — a +1/+1 counter if the object is entering as a
-// creature "ignoring any type-changing effects that would affect it",
-// a charge counter otherwise. So the creature test reads the PRINTED
-// type line, not the layered one.
+// sunburstCounterFor is the kind of counter CR 702.44a puts on `card` for each
+// colour of mana spent to cast it: a +1/+1 counter if it is entering as a
+// creature "ignoring any type-changing effects that would affect it", so by its
+// printed type line, and a charge counter otherwise.
 //
-// The instances are the permanent's as it would exist on the
-// battlefield (CR 614.12, ADR 0109 owner decision 1), from the entry
-// look-ahead (entry_lookahead.go): its printed and deck-imported
-// sunburst, the ones an effect gave the SPELL (Lux Artillery, Solar
-// Array — CR 400.7a carries them onto the permanent), each counted
-// separately (CR 702.44d), and none at all when it would enter under
-// an ability-removing effect such as Dress Down.
-//
-// CR 702.44b: only for an object entering from the stack as a resolving
-// spell, and only if coloured mana was spent. The caller passes the
-// resolving item; a payment the engine waived (strict mana off) claims
-// no colours and adds nothing (ADR 0068 §3).
-func (g *Game) applySunburstLocked(ev *ReplacementEvent, card Card, item *StackItem) {
-	instances := g.entryLookAheadLocked(ev).sunburst
-	if instances == 0 {
-		return
-	}
-	colors := item.Paid.ColorsSpentCount()
-	if colors <= 0 {
-		return
-	}
-	kind := CounterCharge
+// The number of instances is the entry look-ahead's (CR 614.12, ADR 0109 owner
+// decision 1): printed sunburst, the ones an effect gave the SPELL (Lux
+// Artillery, Solar Array — CR 400.7a carries them onto the permanent), each
+// counted separately (CR 702.44d), and none when it would enter under an
+// ability-removing effect such as Dress Down. A payment the engine waived
+// (strict mana off) claims no colours (ADR 0068 §3).
+func sunburstCounterFor(card Card) string {
 	if _, types, _ := ParseTypeLine(card.TypeLine); containsKeyword(types, "Creature") {
-		kind = CounterPlusOne
+		return CounterPlusOne
 	}
-	ev.AddCounterAtETB(kind, instances*colors)
+	return CounterCharge
 }
 
 // applyCastEntryCountersLocked folds a permanent spell's printed
 // "this permanent enters with N counters on it" (CR 614.1c) into its
 // ENTRY event, before the CR 614 pipeline runs.
 //
-// The sibling of applyAltCostEntryCountersLocked, and deliberately the
-// line next to it: one of them is the clause an ALTERNATIVE COST
-// attaches to the entry ("this creature escapes with a +1/+1 counter
-// on it") and the other is the clause the CARD prints. Both are read
-// off the resolving StackItem, both are seeded before
-// applyReplacementsLocked, and both therefore compose — a card that
-// printed both would get both counts in one entry event.
+// The clause an ALTERNATIVE COST attaches to the entry ("this creature
+// escapes with a +1/+1 counter on it", CR 702.138c; impending's time
+// counters), sunburst, and the clause the CARD prints are all counted
+// here, off the resolving StackItem, before applyReplacementsLocked, so
+// a card that printed several gets every count in one entry event.
 //
 // Seeding BEFORE the pipeline is the whole point:
 //
@@ -506,26 +504,11 @@ func (g *Game) applyCastEntryCountersLocked(ev *ReplacementEvent, card Card, ite
 	// counters on it" from a granted optional cost paid as the spell was
 	// cast (Chorus of the Conclave).
 	g.grantedEntryCountersLocked(ev, item)
-	// ADR 0109 §11 decision 2 and owner decision 1: sunburst is a
-	// keyword, counted on the permanent the entry look-ahead says this
-	// would be, so a granted instance counts like a printed one, each
-	// separately (CR 702.44d), and an ability-removing effect leaves none.
-	g.applySunburstLocked(ev, card, item)
-	// #7650, CR 614.12: the card's own clause is not there to apply when
-	// the permanent would have no abilities. The seeds above are other
-	// objects' effects, and stay.
-	clauses := EntersWithCountersFromCastFor(CatalogKey(card))
-	if len(clauses) == 0 || g.entryLookAheadLocked(ev).ownRemoved {
-		return
-	}
-	cast := g.castCountsLocked(card, item)
-	for _, clause := range clauses {
-		if clause.Count == nil {
-			continue
-		}
-		if n := clause.Count(cast); n > 0 {
-			ev.AddCounterAtETB(clause.Kind, n)
-		}
+	// #7650, CR 614.12: the permanent's own clauses are not there to apply
+	// when it would have no abilities. The seeds above are other objects'
+	// effects, and stay.
+	for name, n := range g.ownEntryCountersLocked(ev, card, item.AltCost, g.castCountsLocked(card, item)) {
+		ev.AddCounterAtETB(name, n)
 	}
 }
 

@@ -2587,6 +2587,12 @@ func init() {
 - Has subtype X — read `target.Effective().Subtypes` (so type-add effects compose)
 - Self-only (CDA) — `target.InstanceID == source.InstanceID`
 
+A size ability (`SubLayer7A_CDA`) works in every zone, so it must not read
+another card's power or toughness off the battlefield, nor call a helper that
+does: one that reaches its own card never ends and takes the process down
+(#9603). Count with a helper that only counts, such as
+`CreatureCardsInGraveyard`. `TestSizeAbilitiesDoNotReadOtherCardsSizes` checks it.
+
 **`Apply` patterns:**
 - Anthem +1/+1 — `c.Power++; c.Toughness++`
 - Type-add — append to `c.Types` after checking idempotency
@@ -3606,6 +3612,12 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   to grow it ([#9522](https://github.com/krakenhavoc/cmd_and_ctrl/issues/9522)).
   `TestCounterRowsOffTheBattlefieldAreBeneficial` holds the graveyard and hand
   rows to it.
+- **A spell that puts counters on any creature** marks its clause `Beneficial`
+  too, in a mode or a second clause as well: Travel Preparations is
+  `Beneficial(TargetCreature("up to two target creatures")).WithCount(0, 2)`
+  ([#9675](https://github.com/krakenhavoc/cmd_and_ctrl/issues/9675)). Leave it
+  off when the spell also does something worth aiming at an opponent's creature
+  (Slip Out the Back). `TestCounterSpellsAreBeneficial` holds spells to it.
 - **-1/-1 counters put on one target** are `LastingShrink(slot, n)`, a
   lasting harm whose Pump is −n/−n: Yawgmoth, Thran Physician's "put a
   -1/-1 counter on up to one target creature" is
@@ -4017,6 +4029,12 @@ ModeWithPurpose(ModeDoing("Draw a card.", nil, draw), game.Purpose{Draws: 1, Ans
   way (`TestActivatedCountersDeclareCounters`); its costs are read for you. A
   removal spell that returns something to
   the controller (Swords to Plowshares, Generous Gift) is still `remove`.
+  An activated row that exiles its targets for good declares
+  `RemovesByExile: true` beside it, and one that destroys them
+  `DestroysTarget: true` (Soul Snare, Seal of Doom;
+  `TestActivatedRemovalDeclaresHow`), so a bot spends no second removal on a
+  pick such a row on the stack already takes. Leave both off a bounce,
+  damage, a flicker, and removal that only may happen ("unless").
 - Protection for your own permanents is `survive` (indestructible, phase
   out), `protect` (hexproof, protection from a colour) or both, and a
   keyword for combat is `combat_grant`; a modal spell declares each mode
@@ -5043,8 +5061,8 @@ why thirteen X-creatures and sunburst used to put their counters on in
 `OnResolve` a beat before the permanent existed and each declared a
 caveat saying so. The engine now seeds the clause onto the entry event
 from the `StackItem` that is right there
-([game/entry_counters.go](../server/internal/game/entry_counters.go)), one
-line after escape's `applyAltCostEntryCountersLocked`, so a card file
+([game/entry_counters.go](../server/internal/game/entry_counters.go)), together
+with escape's and sunburst's counters (`ownEntryCountersLocked`), so a card file
 declares arithmetic over `game.CastCounts` — `X`, `Kicked`,
 `ColorsSpent`, `ManaSpent` (CR 601.2h's "the amount of mana spent to cast
 it", #1735), `Delved` — and nothing else. Constructors:
@@ -5105,7 +5123,9 @@ doubler as `TokensDoubled(label)` (or `AnyPlayersTokensDoubled` for
 Primal Vigor's symmetrical one); write anything else with
 `ev.MultiplyTokens(n)`, `ev.ReplaceTokenKindsWhere(pred, templates…)`
 and `ev.TokenTemplatesMatch(pred)` — never by reading `ev.TokenGroups`
-directly.
+directly. "Those tokens plus an additional <token>" is `ev.AddTokens(token, n)`
+and "plus that many <token>s" is `ev.AddThatManyTokens(token)`: the added
+tokens are tapped, attacking, blocking and carry counters as the others do.
 
 Once that window settles, every token it makes goes through
 `enterBattlefieldThroughPipelineLocked` — **the same entry primitive a
@@ -5134,7 +5154,7 @@ ordering prompt — and so can a single token's entry, so
 `CreateTokensForEffect`'s returned IDs are EMPTY when it paused. If
 your card's sentence continues past the tokens ("create a Treasure,
 then sacrifice it"), hand that over as
-`CreateTokensThenForEffect(spec, then)` rather than reading the slice
+`CreateTokensKeyedForEffect(spec, tail)` rather than reading the slice
 on the next line.
 
 **A keyword action with a count is a replaceable event** (#976,
@@ -5269,6 +5289,12 @@ INSTRUCTION named, not what the library can supply — CR 701.17b's
 "mill as many as possible" clamp happens afterwards. A surveil's
 graveyard leg is NOT a mill (CR 701.14a) and no mill replacement
 touches it.
+
+A card without the word "mill" is not a mill either: "reveals cards until
+…, then puts those cards into their graveyard" (Consuming Aberration), or
+"look at the top N, put the rest into your graveyard". Move those cards with
+`g.PutCardsIntoGraveyardKeyedForEffect`, or with
+`effects.RevealUntilLandsIntoGraveyard` for "until they reveal N land cards".
 
 It can PAUSE, before any card is chosen, so `MillToZoneForEffect`'s
 slice is empty when it did. If your card reads what was milled, use
@@ -9619,8 +9645,15 @@ spell; Pyrostatic Pillar, Soot Imp, #8833),
 source: Illusory Demon, Jackalope Herd, Ogre Recluse, #8833),
 `Loot` ("draw N cards, then discard a card"; Gale, Temporal Conduit),
 `MayPutALandFromHandOrDraw` (Hakbal, #8838),
+`CounterOnChosenTarget` and `CountersOnEachChosenTarget` ("put a +1/+1
+counter on [each of up to two] target creature[s]"; the bodies
+`PlusOneCounterOnTheTarget`, `PlusOneCounterOnChosenTarget`,
+`PlusOneCounterOnChosenTargets` and `B36CounterOnChosenAnimal` are `Do`s
+of them, #9069),
 `ReturnChosenGraveyardCardsToHand` (Spawnbed Protector, #8741) and
 `Manifest` for the item's own controller (Primordial Mist, #8741),
+`CreateTokensForEachDefenderYouControl` ("create a <token> for each
+creature with defender you control"; Wingmantle Chaplain, #8990),
 `MillEachOpponent` ("each opponent mills N cards", each in turn through
 the keyed mill; Ruin Crab, #8159),
 `EachOpponentLosesLife` (a drain is
@@ -9736,7 +9769,15 @@ template has none of them. `TestEntryWatchSubtypeRowsMatchOnlyTheirFilter`
 (Soul Warden, Impact Tremors) gets `EntryWatch.Creature` from the
 registry, so write the condition as one of those rather than a closure
 around it (#8340). The check then sets it aside beside a Treasure, Food
-or Clue.
+or Clue. `ArtifactEnteredUnderYourControl` and
+`AnotherArtifactEnteredUnderYourControl` (Reckless Fireweaver) get
+`EntryWatch.Artifact` the same way, and `MinManaValue` is "with mana
+value N or greater" (Simulacrum Synthesizer, #8531). A row that sees only creatures with a keyword entering
+("whenever another creature you control with defender enters", Wingmantle
+Chaplain) declares `EntryWatch.Keyword` beside `Creature` (#8990): the
+check sets it aside beside tokens whose template lacks the keyword while
+no static could grant it. `TestEntryWatchKeywordRowsMatchOnlyTheirKeyword`
+probes every such row.
 
 A row that sees only creatures leave the battlefield ("whenever a creature
 with a coin counter on it dies or is put into exile", Athreos,
@@ -10791,8 +10832,11 @@ ExileTopWithPermission{From: c, GrantTo: c, N: 1, WhileExiled: true,
 The keys are `CondAttackedWithToken`, `CondAttackedWithCommander`,
 `CondAttackedWithSubtype` (`Subtype`), `CondAttackedWithAtLeast` (`N`,
 different creatures), `CondAttackedWithObject` (`attackedWithObject(item)`
-for "this creature"), `CondAttackedThisTurn`, `CondControlSubtype` and
-`CondLoreCounterOnObject`; a new one is a `game.RegisterPermissionCondition`
+for "this creature"), `CondAttackedThisTurn`, `CondControlSubtype`,
+`CondLoreCounterOnObject` and `CondSourceOnBattlefield`
+(`effects.WhileSourceIsOnBattlefield(g, source)`, for a permission that is a
+static ability of the permanent that exiled the card: Uba Mask, Shared Fate);
+a new one is a `game.RegisterPermissionCondition`
 in `game/cast_permission_condition.go` (a pure predicate over the game and
 the holder, plus the printed clause for the client). Two things are NOT
 conditions: a spell-type gate ("if it's a creature spell", "an instant or
@@ -11203,6 +11247,12 @@ exactly when the oracle text has "may search"; a card that just says
 the Earth) sets nothing. Today the two behave the same at the prompt,
 and a card that says "may" keeps the flag so that stays true if "you
 may search" ever stops shuffling on a decline.
+
+**Two cards to two places is one search (CR 701.23h).** "Put one onto the
+battlefield tapped and the other into your hand" (Cultivate, Final Parting)
+asks once per place: the first find sets `MoreFinds: true` and no `Shuffle`,
+and its `ThenTail` makes the next with `effects.NextFind(o, …)`. The search is
+announced and shuffled once, by the last find.
 
 **"Search your library and/or graveyard" (#3217):** set
 `AlsoGraveyard: true` on `SearchLibrary` and write `Shuffle: true` as the
@@ -13517,6 +13567,15 @@ included. For any other sentence register a `CardTail` and read `o.IDs`.
 "It gains haste" is `Gain`, not an exception and not a `TokenEntryOptions`
 keyword: a copy of that token has no haste (CR 707.2, #9431).
 
+Counters on the new tokens are `CountersOnTheTokens(key, count)`, a tail that
+counts once they have entered. Text about the board the tokens are on ("then
+creatures you control get +1/+1", "for each creature you control") is a step of
+its own: `ResolveSteps(CreateToken{...}, Instruction(...))` for a spell, `Do` for
+an ability. `TestNoCatalogBodyReadsItsNewTokensBack` fails a body that keeps
+`CreateTokensForEffect`'s IDs, looks for them in the event log, or reads the
+battlefield on a line after the creation; a body that is right as it is goes in
+its list with the reason.
+
 An exception that provides a colour ("except it's a 4/4 black Zombie")
 must set it with `t.SetCopyExceptionColors("B")`, never `t.Colors = ...`
 (#2322, CR 707.9d): the copied object's colour-defining ability is not
@@ -13643,9 +13702,16 @@ The ability goes on the stack like any other (its target picked first,
 if it is targeted) and the yes/no `PendingChoice` is asked as it
 resolves (CR 603.5, [ADR 0197](decisions/0197-optional-triggers-ask-as-they-resolve.md)):
 "Yes" runs the `Effect`, "No" resolves it doing nothing. "Do this only
-once each turn" limits the doing, not the trigger: note it with
-`b28NoteDoneThisTurn` on a "yes" and read `b28DoneThisTurn`, never the
-stack label's trigger or resolution tally, which a declined trigger
+once each turn" limits the doing, not the trigger (CR 603.2h): on a
+"yes", as the action is taken, note it with
+`B28NoteDoneThisTurn(g, item, done)`. Read `B28DoneThisTurn(g, source, done)`
+in the trigger's condition and `B28ItemDoneThisTurn(g, item, done)` as it
+resolves. The record is of the object the ability came from and of its
+controller, so pass the item, never a card ID: an instance whose source left
+and came back is still the old object's, and a new controller has a use. A
+keyed continuation takes the item from its prompt (`Asked`), or from
+`Game.ResolvingAbilityOfForEffect` after a cast made in the resolution. Never
+read the stack label's trigger or resolution tally, which a declined trigger
 also counts. An intervening "if" (CR 603.4) on a "you may" trigger is
 declared, not written inside the Effect: `Do(If{Cond: …, Then: …})`,
 or `InterveningIf(cond, row)` around a hand-written Effect (Valakut,
@@ -13728,7 +13794,8 @@ both branches: `UpkeepPayUnless{Else}` ("sacrifice it unless you pay", which
 still holds its step; Stasis, Haazda Shield Mate, Koskun Falls, Pact of
 Negation, every cumulative upkeep that is not a coin flip),
 `MayPay{Then}` ("you may pay. If you do", `InThisStep` too; Extort, Hellkite
-Charger, Banon), `GuardedPayUnless{Else}` (Divert; the guarded spell is
+Charger, Banon; "pay {1} and 3 life" is its `LifeCost`, one payment that the
+engine takes, never life paid in the branch: Ripples of Undeath), `GuardedPayUnless{Else}` (Divert; the guarded spell is
 `r.Guards`) and `CounterUnlessPaid{Then}` for a consequence on the paid half.
 A plain `CounterUnlessPaid` (Daze, Mana Leak, ward's mana half) is keyed by the
 engine and needs nothing from the card. "If that spell is countered this way,
@@ -14540,10 +14607,13 @@ only sometimes (Return to Dust's second target in your own main phase)
 is an "up to one" clause whose predicate is false the rest of the time.
 
 **"For each opponent, up to one target … that player controls"** on a
-spell or reflexive trigger is `perOpponentClauses` in
+spell or reflexive trigger is `PerOpponentClauses(game.MaxOpponents, …)` in
 [opponent_clauses.go](../server/internal/cards/effects/opponent_clauses.go):
 one clause per opponent in turn order, each bound to its opponent
-(Windgrace's Judgment, Lich's Relic). A permanent that changes hands in
+(Windgrace's Judgment, Lich's Relic). The list is static, so it has a clause
+for every opponent the largest table has; one with no such seat offers nothing.
+Never write `MaxPlayers` or a literal three here: a Star seat has four
+opponents (#9687). A per-slot purpose is `PerOpponentPurposes`. A permanent that changes hands in
 response is an illegal target for the clause it was chosen under.
 Molten Primordial's `TargetsFrom` is the same idea for a trigger that can
 name seats directly.
@@ -14553,11 +14623,14 @@ every pick is required, `ForNthPlayer(n, spec)`: those keep the teammate's
 (#8732).
 
 **"For each opponent, … target … that player controls", every pick
-required** (Blatant Thievery) is `perOpponentRequiredClauses` in
+required** (Blatant Thievery) is `PerOpponentRequiredClauses` in
 [opponent_clauses_required.go](../server/internal/cards/effects/opponent_clauses_required.go):
 `ForNthOpponent(n, spec)` sets `TargetSpec.OpponentSlot`, and the engine
 reads the table, so the clause is required only while that seat holds a
 live opponent (two-player tables and eliminated players need no pick).
+A live opponent with nothing legal stops the spell, or takes the trigger off
+the stack. Where a trigger's ruling says such an opponent is skipped instead
+(Sylvan Primordial), use `PerOpponentClausesWhereLegal` (#9738).
 Do not reuse the "up to one" form for a required target: it lets the caster
 skip an opponent (ADR 0019, 2026-10-19 amendment, #4128).
 
@@ -17370,8 +17443,9 @@ Effect: createRoleOnThis(RoleRoyal),                      // "…attached to thi
 The shared bodies are in
 [role_effects.go](../server/internal/cards/effects/role_effects.go).
 `CreateRoleToken` creates nothing for a host that is no longer a
-creature on the battlefield, so a target that left in response needs no
-special case (CR 608.2b).
+creature on the battlefield, or that the Role can't enchant (protection
+from its color, "can't be enchanted"), so a target that left in response
+needs no special case (CR 608.2b, 303.4i).
 
 Two rules the engine already enforces, so a card file never repeats
 them:
@@ -17574,7 +17648,7 @@ On(game.EventMill, ANonlandCardWasMilled, label, fn)  // "whenever a player mill
   is "that many" / X. A battlefield ability only. "This ability triggers
   only once each turn" is `TriggersOnlyOnceEachTurn(t)` ("triggers only
   once", with no "each turn", is `TriggersOnlyOnce(t)`); "do this only once
-  each turn" is the `b28DoneThisTurn` record (Screeching Scorchbeast).
+  each turn" is the `B28DoneThisTurn` record (Screeching Scorchbeast).
 - **"A card in a graveyard that was milled this turn"** (Tato Farmer, The
   Master, Transcendent) is the target predicate `MilledThisTurn()`: the
   card's latest graveyard arrival this turn was an `EventMill`, read off

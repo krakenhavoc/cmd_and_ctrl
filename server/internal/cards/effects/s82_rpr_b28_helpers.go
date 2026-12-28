@@ -17,12 +17,12 @@ func RprB28StealAllMatching(ctx *Context, label string, match CardPredicate) err
 			Target:   c.InstanceID,
 			Duration: DurationUntilEndOfTurn(ctx),
 			Label:    label + " — gain control until end of turn",
-		}).Apply(ctx); err != nil {
+		}).Apply(ctx.AsGroupMember()); err != nil {
 			return err
 		}
 	}
 	for _, c := range creatures {
-		if err := (UntapTarget{Target: c.InstanceID}).Apply(ctx); err != nil {
+		if err := (UntapTarget{Target: c.InstanceID}).Apply(ctx.AsGroupMember()); err != nil {
 			return err
 		}
 	}
@@ -31,7 +31,7 @@ func RprB28StealAllMatching(ctx *Context, label string, match CardPredicate) err
 			Target:   c.InstanceID,
 			Keywords: []string{"haste"},
 			Label:    label + " — haste until end of turn",
-		}).Apply(ctx); err != nil {
+		}).Apply(ctx.AsGroupMember()); err != nil {
 			return err
 		}
 	}

@@ -181,8 +181,8 @@ const (
 
 // OldB586BloodClock is the upkeep trigger: the player whose upkeep it is
 // returns a permanent they control to its owner's hand unless they pay 2 life.
-// With no permanent to return there is nothing to ask; with under 2 life they
-// cannot pay (CR 119.4) and so return one.
+// With no permanent to return there is nothing to ask; a player who can't
+// pay 2 life (CR 119.4, 119.8) returns one.
 func OldB586BloodClock(g *game.Game, item *game.StackItem) error {
 	player := item.Trigger.Event.Actor
 	p := g.PlayerByIDForEffect(player)
@@ -190,7 +190,7 @@ func OldB586BloodClock(g *game.Game, item *game.StackItem) error {
 		return nil
 	}
 	ctx := NewContext(g, item)
-	if p.Life < 2 {
+	if !g.CanPayLifeLocked(p, 2) {
 		return oldB586ClockReturnAPermanent(ctx, player)
 	}
 	return PickOption{
@@ -206,7 +206,9 @@ func OldB586BloodClock(g *game.Game, item *game.StackItem) error {
 
 var oldB586ClockAnswer = OptionPickThen("option-pick/old-b586-blood-clock", func(ctx *Context, r game.OptionPicked) error {
 	if r.Option != nil && r.Option.Label == oldB586ClockPay {
-		return ctx.Game.ChangePlayerLifeForEffect(ctx.Source(), r.Chooser, -2)
+		if err := ctx.Game.PayLifeForEffect(ctx.Source(), r.Chooser, 2); err == nil {
+			return nil
+		}
 	}
 	return oldB586ClockReturnAPermanent(ctx, r.Chooser)
 })
@@ -229,7 +231,7 @@ var oldB586ClockBounced = RegisterPermanentsPick("prompt-run/old-b586-blood-cloc
 			if !OnBattlefield(ctx.Game, id) {
 				continue
 			}
-			if err := (BounceToHand{Target: id}).Apply(ctx); err != nil {
+			if err := (BounceToHand{Target: id}).Apply(ctx.AsGroupMember()); err != nil {
 				return err
 			}
 		}

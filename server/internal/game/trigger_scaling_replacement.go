@@ -124,7 +124,7 @@ func (g *Game) entryCountersEmitLocked(emits map[EventKind]bool, entries batchEn
 				v := g.boardTypeChangesLocked()
 				typesChange = &v
 			}
-			if entries.mayMatch(c.Controller, EntryWatch{Creature: true, YourControl: true}, *typesChange, false) {
+			if entries.mayMatch(c.Controller, EntryWatch{Creature: true, YourControl: true}, *typesChange, false, false) {
 				return true
 			}
 		}
@@ -175,8 +175,9 @@ func (g *Game) tokenAdderEntriesLocked(emits map[EventKind]bool) []footprintEntr
 			if !adds || !scalingReplacementSetAside(&r) {
 				continue
 			}
+			mv, mvKnown := templateManaValue(tok)
 			out = append(out, footprintEntry{controller: c.Controller, nonland: footprintTemplateNonland(tok), typeLine: tok.TypeLine, changeling: templateHasChangeling(tok),
-				token: true, power: tok.Power, powerKnown: templatePowerKnown(tok), untapped: !tok.Tapped})
+				token: true, power: tok.Power, powerKnown: templatePowerKnown(tok), untapped: !tok.Tapped, noManaCost: tok.ManaCost == "", manaValue: mv, manaValueKnown: mvKnown})
 		}
 	}
 	return out

@@ -55,6 +55,7 @@ func TestScuttlemuttMakesACreatureTheChosenColors(t *testing.T) {
 		t.Error("the creature is still red for protection from red")
 	}
 	effectstest.RunCleanup(t, g)
+	effectstest.DiscardIfOwed(t, g)
 	if got := effectstest.TmtB9Colors(t, g, ogre); got != "R" {
 		t.Errorf("colors after cleanup = %q, want red again", got)
 	}

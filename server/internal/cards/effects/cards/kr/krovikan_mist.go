@@ -32,6 +32,9 @@ func init() {
 				illusion := source.TextSubtype("Illusion")
 				n := 0
 				for _, p := range g.BattlefieldCardsForEffect() {
+					if !g.SeesForEffect(source.Controller, &p) {
+						continue
+					}
 					if p.HasSubtype(illusion) {
 						n++
 					}

@@ -43,15 +43,12 @@ func init() {
 		Name:         "Grenzo's Rebuttal",
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{Answers: game.AnswerRemove},
-		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
-			if err := (effects.CreateToken{Controller: ctx.Controller(), Template: effects.TokenCard("4/4 red Ogre"), N: 1}).Apply(ctx); err != nil {
-				return err
-			}
+		OnResolve: effects.ResolveSteps(effects.CreateToken{Template: effects.TokenCard("4/4 red Ogre"), N: 1}, effects.Instruction(func(ctx *effects.Context) error {
 			g := ctx.Game
 			var legs []game.ChooseCardsPrompt
-			for _, seat := range effects.LivingSeatsStartingWith(g, item.Controller) {
+			for _, seat := range effects.LivingSeatsStartingWith(g, ctx.Controller()) {
 				left := effects.PlayerToTheLeftOf(g, seat)
-				leg, ok := effects.SlotLeg(seat, left, item.SourceCardID,
+				leg, ok := effects.SlotLeg(seat, left, ctx.Source(),
 					"Grenzo's Rebuttal — choose an artifact, a creature, and a land (a different permanent for each) from among the permanents of the player to your left; they are destroyed",
 					effects.LayeredPermanentsControlledBy(g, left), grenzosRebuttalSlots, grenzosRebuttalLeg, "")
 				if ok {
@@ -61,7 +58,7 @@ func init() {
 			if len(legs) == 0 {
 				return nil
 			}
-			return g.ChoosePermanentsInOrderKeyedForEffect(legs, grenzosRebuttalDestroy, item.SourceCardID, game.RunData{Carry: []uuid.UUID{item.Controller}})
-		},
+			return g.ChoosePermanentsInOrderKeyedForEffect(legs, grenzosRebuttalDestroy, ctx.Source(), game.RunData{Carry: []uuid.UUID{ctx.Controller()}})
+		})),
 	})
 }

@@ -31,7 +31,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.WheneverThisAttacks("Grizzlegom, Hurloon Hero — Soldiers for each Plains, cards for each Island, drain for each Swamp, counters for each Mountain, life for each Forest",
-				grizzlegomAttack),
+				grizzlegomAttack()),
 		},
 	})
 }
@@ -48,35 +48,42 @@ func landsOfTypeYouControl(g *game.Game, reader *game.Card, item *game.StackItem
 	return n
 }
 
-func grizzlegomAttack(g *game.Game, item *game.StackItem) error {
-	ctx := effects.NewContext(g, item)
-	card, ok := g.LookupCardForEffect(item.SourceCardID)
-	if !ok {
-		return nil
-	}
-	reader := &card
-	if n := landsOfTypeYouControl(g, reader, item, "Plains"); n > 0 {
-		if err := (effects.CreateToken{Template: effects.TokenCard("1/1 white Soldier"), N: n}).Apply(ctx); err != nil {
-			return err
+// grizzlegomForEach is one sentence of the attack trigger: `then` with the
+// number of lands of the type `word` you control, when there are any. Each is a
+// step, so a sentence counts what the ones before it did (CR 608.2c).
+func grizzlegomForEach(word string, then func(ctx *effects.Context, n int) error) effects.Applier {
+	return effects.Instruction(func(ctx *effects.Context) error {
+		card, ok := ctx.Game.LookupCardForEffect(ctx.Source())
+		if !ok {
+			return nil
 		}
-	}
-	if n := landsOfTypeYouControl(g, reader, item, "Island"); n > 0 {
-		if err := (effects.DrawCards{N: n}).Apply(ctx); err != nil {
-			return err
+		n := landsOfTypeYouControl(ctx.Game, &card, ctx.Item, word)
+		if n == 0 {
+			return nil
 		}
-	}
-	if n := landsOfTypeYouControl(g, reader, item, "Swamp"); n > 0 {
-		if err := (effects.EachOpponentLosesLife{N: n}).Apply(ctx); err != nil {
-			return err
-		}
-	}
-	if n := landsOfTypeYouControl(g, reader, item, "Mountain"); n > 0 && effects.OnBattlefield(g, item.SourceCardID) && !effects.SourceIsNewObject(g, item) {
-		if err := (effects.AddCounter{Target: item.SourceCardID, Kind: game.CounterPlusOne, N: n}).Apply(ctx); err != nil {
-			return err
-		}
-	}
-	if n := landsOfTypeYouControl(g, reader, item, "Forest"); n > 0 {
-		return effects.GainLife{Amount: n}.Apply(ctx)
-	}
-	return nil
+		return then(ctx, n)
+	})
+}
+
+func grizzlegomAttack() effects.Effect {
+	return effects.Do(
+		grizzlegomForEach("Plains", func(ctx *effects.Context, n int) error {
+			return effects.CreateToken{Template: effects.TokenCard("1/1 white Soldier"), N: n}.Apply(ctx)
+		}),
+		grizzlegomForEach("Island", func(ctx *effects.Context, n int) error {
+			return effects.DrawCards{N: n}.Apply(ctx)
+		}),
+		grizzlegomForEach("Swamp", func(ctx *effects.Context, n int) error {
+			return effects.EachOpponentLosesLife{N: n}.Apply(ctx)
+		}),
+		grizzlegomForEach("Mountain", func(ctx *effects.Context, n int) error {
+			if !effects.OnBattlefield(ctx.Game, ctx.Source()) || effects.SourceIsNewObject(ctx.Game, ctx.Item) {
+				return nil
+			}
+			return effects.AddCounter{Target: ctx.Source(), Kind: game.CounterPlusOne, N: n}.Apply(ctx)
+		}),
+		grizzlegomForEach("Forest", func(ctx *effects.Context, n int) error {
+			return effects.GainLife{Amount: n}.Apply(ctx)
+		}),
+	)
 }

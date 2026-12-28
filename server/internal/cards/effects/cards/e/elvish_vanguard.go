@@ -26,7 +26,7 @@ func init() {
 					return false
 				}
 				c, ok := g.LookupCardForEffect(ev.CardID)
-				return ok && c.IsCreature() && c.HasSubtype(source.TextSubtype("Elf"))
+				return ok && c.HasSubtype(source.TextSubtype("Elf"))
 			}, "Elvish Vanguard — put a +1/+1 counter on this creature",
 				effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1})),
 		},

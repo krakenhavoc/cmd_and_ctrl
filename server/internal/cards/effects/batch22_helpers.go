@@ -86,14 +86,14 @@ func B22SelfEnteredOrDied(ev game.Event, source *game.Card) bool {
 
 // --- board reads -------------------------------------------------
 
-// b22OtherCreaturesOfSubtypeControlled counts the creatures
+// b22OtherCreaturesOfSubtypeControlled counts the permanents
 // `controller` controls with the given subtype, the source excluded
 // — Earthshaker Dreadmaw's "each other Dinosaur you control". Post-
 // layer subtype, so a changeling counts.
 func B22OtherCreaturesOfSubtypeControlled(g *game.Game, controller, except uuid.UUID, subtype string) int {
 	n := 0
 	for _, c := range g.BattlefieldCardsForEffect() {
-		if c.InstanceID != except && c.Controller == controller && c.IsCreature() && c.HasSubtype(subtype) {
+		if c.InstanceID != except && c.Controller == controller && c.HasSubtype(subtype) {
 			n++
 		}
 	}

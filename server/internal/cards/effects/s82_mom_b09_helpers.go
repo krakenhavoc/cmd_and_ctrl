@@ -21,7 +21,7 @@ func s82Mom09OtherKnightsControlled(g *game.Game, source game.Card) int {
 	n := 0
 	for _, c := range g.BattlefieldCardsForEffect() {
 		if c.InstanceID != source.InstanceID && c.Controller == source.Controller &&
-			c.IsCreature() && c.HasSubtype(source.TextSubtype("Knight")) {
+			c.HasSubtype(source.TextSubtype("Knight")) {
 			n++
 		}
 	}
@@ -75,11 +75,12 @@ func S82Mom09KnightDealtCombatDamage(ev game.Event, source *game.Card, _ game.Ch
 // s82Mom09CounterOnThatCreature puts a +1/+1 counter on the creature that
 // dealt the combat damage; one that has left does nothing (CR 608.2b).
 func S82Mom09CounterOnThatCreature(g *game.Game, item *game.StackItem) error {
-	id := item.Trigger.Event.Source
-	if z := g.FindCardZoneForEffect(id); z == nil || z.Kind != game.ZoneBattlefield {
+	ctx := NewContext(g, item)
+	id, here := ctx.EventSourceHere()
+	if !here {
 		return nil
 	}
-	return (AddCounter{Target: id, Kind: game.CounterPlusOne, N: 1}).Apply(NewContext(g, item))
+	return (AddCounter{Target: id, Kind: game.CounterPlusOne, N: 1}).Apply(ctx)
 }
 
 // s82Mom09NontokenKnightYouControlDied is "a nontoken Knight you control

@@ -24,10 +24,10 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.Optional(effects.WithTargetsFrom(
+			effects.TriggerWithPurpose(effects.Optional(effects.WithTargetsFrom(
 				effects.WheneverThisAttacks("Skymark Roc — you may return target creature defending player controls with toughness 2 or less to its owner's hand", effects.BounceTheTargetToHand),
 				effects.OldB424TargetSmallCreatureDefendingPlayerControls),
-				"Skymark Roc — return target creature to its owner's hand?"),
+				"Skymark Roc — return target creature to its owner's hand?"), game.Purpose{RemovesByBounce: true}),
 		},
 	})
 }

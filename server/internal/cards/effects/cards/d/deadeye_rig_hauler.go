@@ -24,14 +24,14 @@ func init() {
 		Name:         "Deadeye Rig-Hauler",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.Optional(
+			effects.TriggerWithPurpose(effects.Targeting(effects.Optional(
 				effects.WhenThisEntersIf(effects.AllOf(effects.TmcB6YouAttackedThisTurn),
 					"Deadeye Rig-Hauler — Raid: return target creature to its owner's hand",
 					effects.Do(effects.If{Cond: effects.TmcB6CondYouAttacked{}, Then: []effects.Applier{
 						effects.Instruction(func(ctx *effects.Context) error { return effects.BounceChosenTarget(ctx.Game, ctx.Item) }),
 					}})),
 				"Deadeye Rig-Hauler — return target creature to its owner's hand?"),
-				effects.TargetCreature("target creature")),
+				effects.TargetCreature("target creature")), game.Purpose{RemovesByBounce: true}),
 		},
 	})
 }

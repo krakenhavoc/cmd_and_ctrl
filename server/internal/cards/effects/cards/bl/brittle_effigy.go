@@ -23,7 +23,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{4}, {T}, Exile this artifact: Exile target creature.",
-			Purpose: game.Purpose{Answers: game.AnswerRemove},
+			Purpose: game.Purpose{Answers: game.AnswerRemove, RemovesByExile: true},
 			Cost:    effects.Plus(effects.ManaCost("{4}"), effects.TapCost(), effects.ExileThis()),
 			Targets: effects.TargetCreature("target creature"),
 			Effect:  effects.ExileFirstLegalCardTarget,

@@ -27,11 +27,11 @@ func init() {
 		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerRemove | game.AnswerCombatGrant},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
-			effects.ModeDoing("Fight the Current — Return target nonland permanent to its owner's hand.",
+			effects.ModeWithPurpose(effects.ModeDoing("Fight the Current — Return target nonland permanent to its owner's hand.",
 				effects.TargetPermanent("target nonland permanent", effects.Nonland()),
 				effects.RfCreatureBModeTargetDoes(func(ctx *effects.Context, id uuid.UUID) error {
 					return effects.BounceToHand{Target: id}.Apply(ctx)
-				})),
+				})), game.Purpose{RemovesByBounce: true}),
 			effects.ModeWithPurpose(effects.ModeDoing("Find a Crossing — Target creature gets +1/+0 until end of turn and can't be blocked this turn.",
 				effects.TargetCreature("target creature"),
 				effects.RfCreatureBModeTargetDoes(func(ctx *effects.Context, id uuid.UUID) error {

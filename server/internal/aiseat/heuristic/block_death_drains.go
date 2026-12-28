@@ -38,11 +38,12 @@ func (st *state) standingDeathDrain() int {
 			}
 		}
 	}
+	times := st.eachLossOn(st.me, true) // #9573
 	for _, c := range st.bf {
 		// A drain needs a creature to die: an "another creature" row does
 		// not see its own source's death.
 		others := creatures[c.Controller]
-		if c.Controller == st.me || others == 0 {
+		if st.sameLife(c.Controller, st.me) || others == 0 {
 			continue
 		}
 		if isCreature(c) {
@@ -52,7 +53,7 @@ func (st *state) standingDeathDrain() int {
 			if r.othersOnly && others == 0 {
 				continue
 			}
-			per[c.Controller] += r.each
+			per[c.Controller] += r.each * times
 			if r.target > 0 && st.closestToDeadFor(c.Controller, st.me) {
 				per[c.Controller] += r.target
 			}

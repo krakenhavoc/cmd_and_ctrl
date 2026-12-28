@@ -23,10 +23,10 @@ func init() {
 		OnResolve:    effects.DamageToFirstTargetStep(3),
 		Activated:    []effects.ActivatedAbility{effects.Cycling("{5}{B}{R}{G}")},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(
+			effects.TriggerWithPurpose(effects.Targeting(
 				effects.InGraveyard(effects.On(game.EventCycle, effects.Self, "Resounding Thunder — cycled: 6 damage to any target",
 					effects.DamageToFirstTarget(6))),
-				effects.TargetAny()),
+				effects.TargetAny()), effects.ForTargets(effects.DamageToTarget(0, 6))),
 		},
 	})
 }

@@ -64,5 +64,5 @@ func nagaFleshcrafterRenew(g *game.Game, item *game.StackItem) error {
 	if len(others) == 0 {
 		return nil
 	}
-	return effects.BecomeCopy{Targets: others, Of: target}.Apply(ctx)
+	return effects.BecomeCopy{Targets: others, Of: target}.Apply(ctx.AsGroupMember())
 }

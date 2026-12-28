@@ -848,6 +848,7 @@ func deepenCard(out *Card) {
 	out.Provenance = out.Provenance.Clone()
 	// ADR 0137: the craft link is a slice, aliased by a value copy.
 	out.CraftedWith = cloneObjectRefs(out.CraftedWith)
+	out.SplitSiblings = cloneObjectRefs(out.SplitSiblings)
 	// S82: the game-long damage record is a slice too.
 	out.DealtDamageThisGame = cloneObjectRefs(out.DealtDamageThisGame)
 	// ADR 0145: the meld print is a pointer and a melded permanent's
@@ -894,6 +895,9 @@ func clonePlayer(p *Player) *Player {
 		ID:                          p.ID,
 		Name:                        p.Name,
 		Seat:                        p.Seat,
+		StartingDeckSize:            p.StartingDeckSize,
+		AttemptedEmptyDraw:          p.AttemptedEmptyDraw,
+		SeatedCommanders:            cloneSeatedCommanders(p.SeatedCommanders),
 		StartingLife:                p.StartingLife,
 		TypeEquivalences:            append([]TypeEquivalence(nil), p.TypeEquivalences...),
 		DeclinedTokenTreatments:     append([]string(nil), p.DeclinedTokenTreatments...),
@@ -1117,6 +1121,8 @@ func cloneStackItem(s *StackItem) *StackItem {
 		DoubledBy:            s.DoubledBy,
 		DoubledByName:        s.DoubledByName,
 		TargetChoosers:       copyTargetChoosers(s.TargetChoosers),
+		TargetObjects:        cloneObjectRefs(s.TargetObjects),
+		IllegalTargets:       copyTargetRefs(s.IllegalTargets),
 		ModeChooser:          s.ModeChooser,
 		XValue:               s.XValue,
 		HoldPriority:         s.HoldPriority,

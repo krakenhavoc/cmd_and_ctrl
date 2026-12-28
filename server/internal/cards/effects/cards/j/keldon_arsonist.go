@@ -23,7 +23,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}, Sacrifice two lands: Destroy target land.",
-			Purpose: game.Purpose{Answers: game.AnswerRemove},
+			Purpose: game.Purpose{Answers: game.AnswerRemove, DestroysTarget: true},
 			Cost:    effects.Plus(effects.ManaCost("{1}"), effects.SacrificeN(2, "two lands", effects.Land())),
 			Targets: effects.TargetPermanent("target land", effects.Land()),
 			Effect:  effects.DestroyChosenPermanent,

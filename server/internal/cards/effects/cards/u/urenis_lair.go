@@ -55,12 +55,13 @@ func ureniEntered(g *game.Game, item *game.StackItem) error {
 	if item.Trigger == nil {
 		return nil
 	}
+	ctx := effects.NewContext(g, item)
 	var ids []uuid.UUID
 	for _, ev := range g.EventsThisTurn() {
-		if ev.Kind != game.EventETB || ev.Batch != item.Trigger.Event.Batch || ev.CardID == uuid.Nil {
+		if ev.Kind != game.EventETB || ev.Batch != item.Trigger.Event.Batch || ev.CardID == uuid.Nil || effects.MovedSince(g, ev.CardID, ev.Seq) {
 			continue
 		}
-		if c, ok := g.LookupCardForEffect(ev.CardID); ok && c.IsCreature() && c.Controller == item.Controller && effects.OnBattlefield(g, ev.CardID) {
+		if c, ok := g.LookupCardForEffect(ev.CardID); ok && c.IsCreature() && c.Controller == item.Controller && effects.OnBattlefield(g, ev.CardID) && !ctx.IsNewTriggerSubject(ev.CardID) {
 			ids = append(ids, ev.CardID)
 		}
 	}
@@ -68,7 +69,7 @@ func ureniEntered(g *game.Game, item *game.StackItem) error {
 	case 0:
 		return nil
 	case 1:
-		return ureniDragon(effects.NewContext(g, item), ids[0])
+		return ureniDragon(ctx, ids[0])
 	}
 	g.QueueChooseCardsForEffect(game.ChooseCardsPrompt{
 		Chooser:  item.Controller,

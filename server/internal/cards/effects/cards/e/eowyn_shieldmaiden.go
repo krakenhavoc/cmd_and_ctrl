@@ -55,31 +55,31 @@ func init() {
 				},
 			),
 			Key:    "Éowyn, Shieldmaiden — two 2/2 Human Knights, then draw on six Humans",
-			Effect: eowynShieldmaidenKnights,
+			Effect: effects.Do(effects.Instruction(eowynShieldmaidenKnights), effects.Instruction(eowynShieldmaidenDraws)),
 		}},
 	})
 }
 
-// eowynShieldmaidenKnights is the combat trigger's resolution: the
-// intervening if again, two Knights, then the draw on six Humans.
-func eowynShieldmaidenKnights(g *game.Game, item *game.StackItem) error {
-	ctx := effects.NewContext(g, item)
-	src, ok := g.LookupCardForEffect(item.SourceCardID)
-	if !ok || !effects.B43AnotherHumanEnteredThisTurn(g, &src) {
-		// CR 603.4: the intervening if is re-checked as the ability
-		// resolves, and a false answer removes it from the stack doing
-		// nothing.
+// eowynAnotherHumanEntered is the intervening if, re-checked as the ability
+// resolves (CR 603.4): a false answer does nothing.
+func eowynAnotherHumanEntered(ctx *effects.Context) bool {
+	src, ok := ctx.Game.LookupCardForEffect(ctx.Source())
+	return ok && effects.B43AnotherHumanEnteredThisTurn(ctx.Game, &src)
+}
+
+// eowynShieldmaidenKnights is the two Knights.
+func eowynShieldmaidenKnights(ctx *effects.Context) error {
+	if !eowynAnotherHumanEntered(ctx) {
 		return nil
 	}
-	if err := (effects.CreateToken{
-		Controller: item.Controller,
-		Template:   effects.TokenCard("2/2 red Human Knight with trample and haste"),
-		N:          2,
-	}).Apply(ctx); err != nil {
-		return err
-	}
-	if effects.B43CreaturesOfSubtypeControlled(g, item.Controller, ctx.TextSubtype("Human")) < 6 {
+	return effects.CreateToken{Template: effects.TokenCard("2/2 red Human Knight with trample and haste"), N: 2}.Apply(ctx)
+}
+
+// eowynShieldmaidenDraws is "Then if you control six or more Humans, draw a
+// card", the new Knights counted.
+func eowynShieldmaidenDraws(ctx *effects.Context) error {
+	if !eowynAnotherHumanEntered(ctx) || effects.B43CreaturesOfSubtypeControlled(ctx.Game, ctx.Controller(), ctx.TextSubtype("Human")) < 6 {
 		return nil
 	}
-	return effects.DrawCards{Player: item.Controller, N: 1}.Apply(ctx)
+	return effects.DrawCards{N: 1}.Apply(ctx)
 }

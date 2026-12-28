@@ -33,28 +33,29 @@ func init() {
 			if len(victims) == 0 {
 				return nil
 			}
-			before := map[uuid.UUID]bool{}
-			for _, c := range ctx.Game.BattlefieldCardsForEffect() {
-				before[c.InstanceID] = true
-			}
-			if err := (effects.CreateToken{Controller: item.Controller, Template: effects.TokenCard("4/4 green Phyrexian Beast"), N: len(victims)}).Apply(ctx); err != nil {
-				return err
-			}
-			var beasts []uuid.UUID
-			for _, c := range ctx.Game.BattlefieldCardsForEffect() {
-				if !before[c.InstanceID] && c.Controller == item.Controller && c.Name == "Phyrexian Beast" && effects.IsToken(c) {
-					beasts = append(beasts, c.InstanceID)
-				}
-			}
+			ids := make([]uuid.UUID, len(victims))
 			for i, v := range victims {
-				if i >= len(beasts) {
-					break
-				}
-				if err := effects.B10Fight(ctx, beasts[i], v.InstanceID); err != nil {
-					return err
-				}
+				ids[i] = v.InstanceID
 			}
-			return nil
+			return effects.CreateToken{
+				Controller: item.Controller, Template: effects.TokenCard("4/4 green Phyrexian Beast"), N: len(victims),
+				Then: effects.WithCarry(ctx.ItemTail(ezurisPredationFights), ids...),
+			}.Apply(ctx)
 		},
 	})
 }
+
+// ezurisPredationFights is "each of those Beasts fights a different one of
+// those creatures" (Carry), once the tokens have entered: a doubler's extra
+// ones find no creature left. An on-disk key: never renamed, never reused.
+var ezurisPredationFights = effects.CardTail("then/ezuris-predation-fights", func(ctx *effects.Context, o game.TailOutcome) error {
+	for i, victim := range o.Tail.Carry {
+		if i >= len(o.IDs) {
+			break
+		}
+		if err := effects.B10Fight(ctx, o.IDs[i], victim); err != nil {
+			return err
+		}
+	}
+	return nil
+})

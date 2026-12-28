@@ -74,7 +74,7 @@ func rinoaFliersPump(g *game.Game, item *game.StackItem) error {
 // was attacking under Rinoa's controller as it died, while the turn's
 // one return is unspent.
 func rinoaAttackerYouControlDied(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-	if g.ResolvedThisTurn(source.InstanceID, rinoaDoneLabel) > 0 {
+	if effects.B28DoneThisTurn(g, source, rinoaDoneLabel) {
 		return false
 	}
 	dead, ok := effects.DiedWhileAttacking(ev, g)
@@ -84,7 +84,7 @@ func rinoaAttackerYouControlDied(ev game.Event, source *game.Card, _ game.Charac
 // rinoaReturnOne offers the batch's attackers still in a graveyard and
 // returns the one picked.
 func rinoaReturnOne(g *game.Game, item *game.StackItem) error {
-	if item.Trigger == nil || g.ResolvedThisTurn(item.SourceCardID, rinoaDoneLabel) > 0 {
+	if item.Trigger == nil || effects.B28ItemDoneThisTurn(g, item, rinoaDoneLabel) {
 		return nil
 	}
 	batch := item.Trigger.Event.Batch
@@ -104,7 +104,7 @@ func rinoaReturnOne(g *game.Game, item *game.StackItem) error {
 		}
 		seen[ev.CardID] = true
 		z := g.FindCardZoneForEffect(ev.CardID)
-		if z == nil || z.Kind != game.ZoneGraveyard {
+		if z == nil || z.Kind != game.ZoneGraveyard || effects.MovedSince(g, ev.CardID, ev.Seq) {
 			continue
 		}
 		candidates = append(candidates, ev.CardID)
@@ -122,6 +122,7 @@ func rinoaReturnOne(g *game.Game, item *game.StackItem) error {
 		Min:      0,
 		Max:      1,
 		ThenKey:  rinoaReturnPick,
+		Asked:    game.NewAskedItem(item),
 	}
 	// The live re-check on submit reads one owner's graveyard. Every
 	// candidate is almost always in yours; when they span graveyards
@@ -137,11 +138,14 @@ func rinoaReturnOne(g *game.Game, item *game.StackItem) error {
 }
 
 // rinoaReturnPick is the card chosen returning tapped with a flying counter,
-// keyed (#4253): Rinoa is the prompt's source, and the once-a-turn latch is
+// keyed (#4253): the prompt carries the ability, whose once-a-turn record is
 // read off the game.
 var rinoaReturnPick = game.RegisterChooseCardsThen("choose-cards/rinoa-angel-wing-return", func(g *game.Game, r game.CardsChosen) error {
-	rinoa, picked := r.Source, r.Picked
-	if len(picked) != 1 || g.ResolvedThisTurn(rinoa, rinoaDoneLabel) > 0 {
+	item, picked := r.Asked, r.Picked
+	if item == nil { // a prompt saved before it carried its ability
+		item = g.ResolvingAbilityOfForEffect(r.Source, r.Chooser)
+	}
+	if len(picked) != 1 || effects.B28ItemDoneThisTurn(g, item, rinoaDoneLabel) {
 		return nil
 	}
 	_, err := g.ReturnFromGraveyardWithCountersForEffect(picked[0], uuid.Nil, true,
@@ -155,7 +159,7 @@ var rinoaReturnPick = game.RegisterChooseCardsThen("choose-cards/rinoa-angel-win
 	// The return happened when the card left the graveyard (an
 	// entry that paused on a replacement prompt has left it too).
 	if z := g.FindCardZoneForEffect(picked[0]); z == nil || z.Kind != game.ZoneGraveyard {
-		g.NoteDoneThisTurn(rinoa, rinoaDoneLabel)
+		effects.B28NoteDoneThisTurn(g, item, rinoaDoneLabel)
 	}
 	return nil
 })

@@ -112,15 +112,17 @@ func (st *state) counterThreatOf(cfg Config, c *protocol.CardView) (v float64, w
 					// cost sacrifices it.
 					continue
 				}
-				v += st.permanentValue(bc)
+				saved := st.permanentValue(bc)
 				// #8568 (counter_commander.go): and, for its own
 				// commander, the command zone's price.
-				v += st.counterCommanderSave(cfg, c, item, bc, ref.Slot)
+				saved += st.counterCommanderSave(cfg, c, item, bc, ref.Slot)
 				if cfg.CounterReadsYield {
 					// #7204: Doom Blade at the bot's Consecrated Sphinx
 					// takes the cards it would draw, not only a 4/6.
-					v += st.yieldFor(cfg, bc, st.me)
+					saved += st.yieldFor(cfg, bc, st.me)
 				}
+				// #9102 (counter_forgone_gift.go): less Pongify's Ape.
+				v += saved - st.counterForgoneGift(cfg, c, item, bc, ref.Slot, saved)
 			}
 			continue
 		}
@@ -246,6 +248,11 @@ func (p *Policy) keepsCounter(st *state, m legal.Move) bool {
 		}
 		v, war, ok := st.counterThreatOf(p.cfg, sc)
 		bar := p.cfg.KeepCounterThreat * reserve * float64(cards) / float64(max(st.countersAt[t.ID], 1))
+		if ok && war && p.warGuardsLethal(st, sc) {
+			// #8964 (counter_war_lethal.go): it would save this
+			// turn's kill.
+			return false
+		}
 		if ok && war && st.warStakeKept(p.cfg, sc, bar) {
 			// #8483 (counter_war_stake.go): the bot's spell it would
 			// save is worth less than the counter kept.

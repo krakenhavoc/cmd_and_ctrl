@@ -28,7 +28,7 @@ func CmdrB3ZombiesYouControl(ctx *Context) int {
 	you := ctx.Controller()
 	n := 0
 	for _, c := range ctx.Game.BattlefieldCardsForEffect() {
-		if c.Controller == you && c.IsCreature() && c.HasSubtype(word) {
+		if c.Controller == you && c.HasSubtype(word) {
 			n++
 		}
 	}
@@ -75,6 +75,9 @@ func CmdrB3AnOpponentControlsNonbasicLands(n int) CostPredicate {
 		}
 		count := map[uuid.UUID]int{}
 		for _, c := range q.Game.Battlefield.Cards {
+			if !q.Game.SeesForEffect(q.Controller, &c) {
+				continue
+			}
 			if q.Game.IsOpponent(q.Controller, c.Controller) && c.IsLand() && !c.HasSupertype("basic") {
 				count[c.Controller]++
 			}

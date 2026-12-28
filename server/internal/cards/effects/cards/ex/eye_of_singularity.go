@@ -23,8 +23,8 @@ import (
 // permanent has none (CR 708.2a), so it shares a name with nothing and
 // its entry destroys nothing. The second trigger fires for the Eye's
 // own entry too — it is a permanent other than a basic land — and
-// reads the entering permanent's name as it resolves, from wherever
-// the permanent is by then.
+// reads the entering permanent's name as it resolves, or as it last
+// existed once it has gone (CR 608.2h).
 //
 // No simplification.
 func init() {
@@ -61,14 +61,16 @@ func eyeSharesANameWithAnother(g *game.Game, _ uuid.UUID, c game.Card) bool {
 func eyeOfSingularityOnEntry(g *game.Game, item *game.StackItem) error {
 	ctx := effects.NewContext(g, item)
 	entered := ctx.Trigger().Event.CardID
-	c, ok := g.LookupCardForEffect(entered)
-	if !ok || c.FaceDownIsPermanent() || c.FaceDown {
+	it, ok := ctx.TriggerSubjectInfo()
+	if !ok || it.Characteristic.Name == "" {
 		return nil
 	}
-	name := c.Name
+	// The one that entered, come back as a new object, is another permanent
+	// with that name.
+	here := ctx.TriggerSubjectHere(entered)
 	return effects.DestroyAllMatching{
 		Match: func(_ *game.Game, _ uuid.UUID, other game.Card) bool {
-			return other.InstanceID != entered && !other.FaceDownIsPermanent() && effects.SameFaceUpName(other, name)
+			return (!here || other.InstanceID != entered) && !other.FaceDownIsPermanent() && effects.SameFaceUpName(other, it.Characteristic.Name)
 		},
 		CantBeRegenerated: true,
 	}.Apply(ctx)

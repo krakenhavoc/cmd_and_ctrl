@@ -67,6 +67,9 @@ func cartographersHawkTrigger() game.TriggeredAbility {
 func gapB108ControlsMoreLands(g *game.Game, player, than uuid.UUID) bool {
 	theirs, mine := 0, 0
 	for _, c := range g.BattlefieldCardsForEffect() {
+		if !g.SeesForEffect(than, &c) {
+			continue
+		}
 		if !c.IsLand() {
 			continue
 		}

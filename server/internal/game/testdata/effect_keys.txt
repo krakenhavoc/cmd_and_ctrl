@@ -648,6 +648,7 @@ body regenerations-restored/extra-turn
 body remnant-of-the-rising-star/counters
 body renown/grow
 body repeated-reverberation/copy-twice
+body replicate/copy
 body repository-skaab/return
 body resplendent-marshal/counters
 body return/kari-zev-ragavan-to-hand
@@ -2744,8 +2745,10 @@ condition combat/your-creature-hit-the-player
 condition condition/im-going-on-an-adventure-enters
 condition damage/a-creature-combat-to-you
 condition damage/a-creature-deals-combat-damage-to-this-planeswalker
+condition damage/acidic-dagger-each-non-wall
 condition damage/acidic-dagger-non-wall
 condition damage/each-creature-dealt-damage
+condition damage/each-creature-that-deals-combat-damage-to-this-planeswalker
 condition damage/each-opponent-creature-dealt-damage
 condition damage/either-of-those-creatures-deals-combat-damage
 condition damage/gorgons-or-snakes-combat-to-player
@@ -4334,6 +4337,7 @@ payunless pay-unless/meathook-massacre-ii-you-paid
 payunless pay-unless/mendicant-core-guidelight-copy-spell
 payunless pay-unless/merry-bards-young-hero
 payunless pay-unless/miara-draw
+payunless pay-unless/miara-paid-draw
 payunless pay-unless/minds-aglow-paid
 payunless pay-unless/minion-of-tevesh-szat-damage
 payunless pay-unless/mirrorworks-copy
@@ -4430,6 +4434,7 @@ payunless pay-unless/power-taint-lose-2
 payunless pay-unless/primal-adversary-times
 payunless pay-unless/proft-consulting-detective-counter-and-draw
 payunless pay-unless/puppet-master-return-aura
+payunless pay-unless/purgatory-paid-return
 payunless pay-unless/purgatory-return
 payunless pay-unless/pyre-zombie-return
 payunless pay-unless/pyrewild-shaman-return
@@ -4448,6 +4453,7 @@ payunless pay-unless/rhystic-syphon-drain
 payunless pay-unless/riddle-gate-gargoyle-lifelink
 payunless pay-unless/rings-of-brighthearth-copy-ability
 payunless pay-unless/riparian-tiger-pump
+payunless pay-unless/ripples-of-undeath-paid-take-one
 payunless pay-unless/ripples-of-undeath-take-one
 payunless pay-unless/rise-of-the-hobgoblins-goblins
 payunless pay-unless/rith-the-awakener-avatar-dragon
@@ -4644,6 +4650,7 @@ payunless pay-unless/wolf-of-devils-breach-discard
 payunless pay-unless/wolfbat-return
 payunless pay-unless/yasova-dragonclaw-steal
 payunless pay-unless/zhentarim-bandit-treasure
+payunless pay-unless/zoraline-cosmos-caller-paid-return
 payunless pay-unless/zoraline-cosmos-caller-return
 payunless pay-unless/zoyowa-lava-tongue-damage
 payunless pheres-band-raiders/paid
@@ -5268,6 +5275,7 @@ searchrule search/total-mana-value-at-most
 searchrule search/yasharn-forest-and-plains
 steps steps/ad-nauseam-pass
 steps steps/rare-b-gone
+steps steps/shuffle-graveyard-in-then-draw
 steps steps/wylls-reversal-retarget-then-copy
 steps steps/zimones-hypothesis-rest
 steps then-steps/agent-of-the-shadow-thieves-grant
@@ -5934,11 +5942,13 @@ tail dread-summons/zombie-per-creature-milled
 tail dream-harvest/after-exile
 tail dream-harvest/exile-step
 tail dreams-of-the-dead/entered
+tail dredge/pay-parked-draw
 tail dredge/return-then-draw
 tail dredgers-insight/after-mill
 tail druid-emerald-grove/rest-to-hand
 tail druid-emerald-grove/shuffle
 tail dune-chanter/after-mill
+tail dungeon-of-the-mad-mage/runestone-caverns-plays
 tail each-player/exile-top-step
 tail each-player/mill-step
 tail each-player/mill-until-land-step
@@ -5958,6 +5968,7 @@ tail eivor-wolf-kissed/after-mill
 tail elemental-mastery/exile-the-elementals
 tail elemental-my-dear/counters
 tail elemental-teachings/choose
+tail elixir/shuffle-then-gain
 tail elkin-lair/may-play-exiled
 tail elspeth-conquers-death/counter-on-it
 tail elven-passage/behold-an-elf
@@ -6099,6 +6110,7 @@ tail extraction-specialist/cant-attack-or-block
 tail eye-of-jace/graveyard-check
 tail f158/decisions-taken
 tail f195/orchard-land-then-next-player
+tail f195/orchard-worm-counters
 tail fabled-passage/untap-that-land
 tail faerie-artisans/exile-other-tokens
 tail faerie-impostor/after-bounce
@@ -6149,6 +6161,7 @@ tail fork-in-the-road/choose
 tail fortune-loyal-steed/return-exiled-together
 tail forum-filibuster/inkling-created
 tail fossilize/artifact-not-creature
+tail foul-renewal/returned
 tail founding-the-third-path/copy-exiled
 tail fractal-harness/attach
 tail fractal-harness/fractal-created
@@ -6181,6 +6194,7 @@ tail georgiou-terran-emperor/draw-then-officers
 tail gerrard-weatherlight-hero/after-exile
 tail ghostly-flicker/return-under-your-control
 tail ghouls-night-out/black-zombies
+tail giant-regrowth/returned
 tail gift-of-immortality/returned
 tail gifts-ungiven/choose
 tail gilgamesh-master-at-arms/rest-then-attach-trigger
@@ -6215,6 +6229,7 @@ tail greasefang-okiba-boss/haste-and-return
 tail green-suns-zenith/shuffle-into-library
 tail greenhouse-rickety-gazebo/after-mill
 tail grey-host-reinforcements/counters-per-creature
+tail grim-captains-call/returned
 tail grime-gorger/counter-per-exiled-card
 tail grimoire-of-the-dead/black-zombies
 tail grip-of-phyresis/attach
@@ -6232,6 +6247,7 @@ tail hama/grant-waterbend-cast
 tail hans-eriksson/entered
 tail harald-unites-the-elves/after-mill
 tail harried-dronesmith/haste-then-sacrifice
+tail harvest-wurm/returned
 tail hate-mirage/haste-and-exile-copies
 tail heartless-conscription/play-exiled-then-exile-this
 tail heirloom-auntie/remove-counter
@@ -6315,6 +6331,7 @@ tail jacob-frye/copy-and-cast
 tail jailbreak/entered
 tail janice-rand-essential-aide/reveal-until-land
 tail jarads-orders/choose
+tail jared-carthalion/returned
 tail jaxis-the-troublemaker/blitz-the-copy
 tail jaya-fiery-negotiator/choose-exiled
 tail jessie-zane/viper-draws-on-enter
@@ -6381,6 +6398,7 @@ tail living-death/sacrifice-creatures
 tail livio-oathsworn-sentinel/aegis-counter
 tail loafing-giant/after-mill
 tail london-mulligan/cards-down
+tail long-rest/returned
 tail lrell-fierce-visionary/sacrifice-at-end
 tail lucius-the-eternal/exiled
 tail lucy-maclean/draw-if-an-opponent-created
@@ -6480,14 +6498,21 @@ tail metamorphose/after-tuck
 tail mgb/bull-elephant-after-return
 tail mgb/ovinomancer-after-return
 tail mill-then-take/cache-grab
+tail mill-then-take/cache-grab/taken
 tail mill-then-take/first-contact
 tail mill-then-take/first-contact-first-spell
+tail mill-then-take/first-contact-first-spell/taken
+tail mill-then-take/first-contact/taken
 tail mill-then-take/gap7-f058-hey-has-anyone-seen-garruk
 tail mill-then-take/midnight-tilling
+tail mill-then-take/midnight-tilling/taken
 tail mill-then-take/something-worth-saving
+tail mill-then-take/something-worth-saving/taken
 tail mill-then-take/temporal-anomaly
+tail mill-then-take/temporal-anomaly/taken
 tail mill-then-take/vivien-on-the-hunt
 tail mill-then-take/wasteful-harvest
+tail mill-then-take/wasteful-harvest/taken
 tail mill-then/coerced-confession-draw
 tail mill-then/lluwen-imperfect-naturalist
 tail mill-then/renegade-reaper-angel
@@ -6514,6 +6539,7 @@ tail moldgraf-monstrosity/after-exile
 tail mole-module/after-mill
 tail molten-duplication/haste-and-sacrifice-copy
 tail mordor-on-the-march/copy
+tail morgue-burst/returned
 tail morningtides-light/schedule-return-prevent-exile-self
 tail msc6/daredevil-fearless-fighter-exiled
 tail msh-a3/black-widow-after-exile
@@ -6549,6 +6575,7 @@ tail neo-b15/discover-the-impossible-cast
 tail neo-invoke-the-ancients/counters
 tail nesting-grounds/remove
 tail next-of-kin/entered
+tail neyam-shai-murad/returned
 tail nezumi-graverobber/after-exile
 tail nick-fury-spymaster/indestructible
 tail nicol-bolas-god-pharaoh/after-mill
@@ -6677,6 +6704,7 @@ tail prismwake-merrow/colors-chosen
 tail profane-transfusion/token
 tail promising-stairs/win-the-game
 tail proteus-staff/rest-on-bottom-in-any-order
+tail psychic-spiral/shuffle-then-mill
 tail purphoros-bronze-blooded/entered
 tail pursued-by-something/after-exile
 tail push-pull/haste-then-sacrifice
@@ -6752,6 +6780,7 @@ tail returned-for-the-turn/haste-and-exile
 tail returned/exile-instead
 tail returned/haste-and-exile-your-end-step
 tail returned/linked-permanent
+tail revive-the-fallen/returned
 tail rex-cyber-hound/after-exile
 tail rhino-terrible-trampler/counters-and-trample
 tail rhystic-mana/color
@@ -6822,6 +6851,7 @@ tail s82-old-b161/shuffle-up-to-four-from-graveyard
 tail s82-old-b162/collected-conjuring-exiled
 tail s82-old-b162/force-of-rage-sacrifice-the-elementals
 tail s82-old-b170/bond-of-insight-return
+tail s82-old-b338/reclaim-creature-returned
 tail s82-old-b370/deicide-after-exile
 tail s82-old-b408/obzedat-haste
 tail s82-old-b408/obzedat-schedule-return
@@ -6858,6 +6888,7 @@ tail s82-old-b808/grinning-totem-grant
 tail s82-old-b843/shyft-colors
 tail s82-old-b854/necrite-destroy
 tail s82-old-b855/mindstab-thrull-discard
+tail s82-old-b869/puppet-master-returned
 tail s82-old-b874/scream-counters
 tail s82-old-b886/bronze-tablet-ask
 tail s82-old-b887/transmute-artifact-found
@@ -7091,6 +7122,7 @@ tail smoldering-egg/check-ember
 tail smoldering-egg/transform
 tail smugglers-surprise/after-mill
 tail smugglers-surprise/protect
+tail smugglers-surprise/taken
 tail snc-b04/obscura-interceptor-connive
 tail snc-b04/psychic-pickpocket-connive
 tail sneak-attack/entered
@@ -7148,6 +7180,7 @@ tail starrix/after-exile
 tail std-b26/come-back-wrong-entered
 tail std-b26/come-back-wrong-return
 tail std-b26/nashi-after-mill
+tail std-b26/nashi-taken
 tail std-b26/niko-after-exile
 tail stillness-in-motion/after-exile
 tail stillness-in-motion/after-mill
@@ -7418,6 +7451,7 @@ tail then/chain-lightning-offer-red-payment
 tail then/chain-of-acid-offer-copy
 tail then/chain-of-vapor-offer-chain
 tail then/chain-sacrificed-offer-copy
+tail then/chainers-torment-horror-damage
 tail then/chancellor-of-the-mulligan-shuffle-draw
 tail then/chandra-acolyte-of-flame-elementals
 tail then/chandra-pyromaster-exiled
@@ -7501,6 +7535,7 @@ tail then/epiphany-at-the-drownyard-take
 tail then/expose-the-culprit-cloak
 tail then/expressive-iteration-exile
 tail then/extinction-type-chosen
+tail then/ezuris-predation-fights
 tail then/f155-combine-found-augment
 tail then/f269-shuffle-hand-next
 tail then/face-down-piles-to-hand
@@ -7520,8 +7555,10 @@ tail then/flaxen-intruder-sacrificed
 tail then/for-the-ancestors-type-chosen
 tail then/forbidden-ritual-punisher-sacrificed
 tail then/forbidden-ritual-sacrificed
+tail then/form-of-the-squirrel-link
 tail then/framed-artist-chosen
 tail then/frodo-adventurous-hobbit-draw
+tail then/frontline-heroism-copy
 tail then/full-flowering-populate-again
 tail then/furnace-scamp-damage
 tail then/gain-life-equal-to-damage-dealt
@@ -7586,6 +7623,7 @@ tail then/illusionary-presence-landwalk
 tail then/indomitable-creativity-shuffle
 tail then/industrial-advancement-sacrificed
 tail then/intrude-on-the-mind-take
+tail then/iroh-tea-master-counters
 tail then/iron-man-titan-of-innovation-sacrificed
 tail then/izoni-center-of-the-web-draw-two-gain-two
 tail then/jaces-mindseeker-cast
@@ -7614,6 +7652,7 @@ tail then/largepox-mill
 tail then/lash-out-clashed
 tail then/last-light-of-durins-day-search
 tail then/lavabrink-floodgates-sacrificed
+tail then/liberated-livestock-offers
 tail then/lich-knights-conquest-return
 tail then/liliana-of-the-veil-sacrifice-pile
 tail then/lim-duls-vault-bottomed
@@ -7639,6 +7678,7 @@ tail then/many-deeds-of-belzenlok-copy-chapter-3
 tail then/map-to-lorthoss-temple-lorthos
 tail then/march-from-velis-vel-type-chosen
 tail then/marit-lages-slumber-marit-lage
+tail then/match-the-odds-counters
 tail then/mazemind-tome-gain-life
 tail then/megatron-when-you-do
 tail then/memories-returning-bottomed
@@ -7729,8 +7769,10 @@ tail then/perforating-artist-punisher-sacrificed
 tail then/perish-the-thought-shuffled
 tail then/persecute-artist-chosen
 tail then/persecute-color-chosen
+tail then/phabine-bosss-confidant-pump
 tail then/phenomenon-investigators-draw
 tail then/photon-mighty-marvel-color-chosen
+tail then/pirk-heroic-captain-name
 tail then/pitchstone-wall-return
 tail then/plague-boiler-destroy
 tail then/planetary-annihilation-damage
@@ -7754,12 +7796,15 @@ tail then/provoke-the-trolls-pump
 tail then/pucas-eye-color-chosen
 tail then/pulling-teeth-clashed
 tail then/pure-reflection-create-token
+tail then/push-your-luck-after-the-bear
 tail then/put-found-artifacts-with-mana-value-2-or-less-onto-battlefield
 tail then/put-found-lands-onto-battlefield-tapped
+tail then/put-the-deads-counters-on-the-tokens
 tail then/pygmy-hippo-schedule-lost-mana
 tail then/radiance-protection-from-chosen-color-until-eot
 tail then/radiant-lotus-color-chosen
 tail then/raise-the-palisade-type-chosen
+tail then/rashmi-and-ragavan-treasure-made
 tail then/reality-scramble-reveal
 tail then/reckless-endeavor-treasures
 tail then/redeem-the-lost-color-chosen
@@ -7942,6 +7987,7 @@ tail then/stay-hidden-shuffle-manifest
 tail then/std-b15-strongbox-raider-choose
 tail then/steam-augury-take
 tail then/stone-idol-trap-exile
+tail then/stonehewer-giant-avatar-attach
 tail then/string-of-disappearances-offer-payment
 tail then/stronghold-arena-lose-life
 tail then/strutting-turkey-exiled
@@ -7981,11 +8027,13 @@ tail then/the-stone-brain-draw
 tail then/the-stone-brain-named
 tail then/the-tale-of-tamiyo-copy-and-cast
 tail then/the-tale-of-tamiyo-milled
+tail then/the-war-games-goad
 tail then/thief-of-existence-exiled
 tail then/third-stage-of-magic-design-word-chosen
 tail then/this-is-how-it-ends-shuffle-choice
 tail then/thornplate-intimidator-punisher-sacrificed
 tail then/thought-hemorrhage-named
+tail then/throw-shade-at-your-end-step
 tail then/tibalts-trickery-exile-until
 tail then/tinybones-joins-up-lose-life
 tail then/tokenator-colors
@@ -8037,6 +8085,7 @@ tail then/winds-of-change-shuffled
 tail then/witchs-vengeance-type-chosen
 tail then/with-the-created-tokens
 tail then/woodland-guidance-clashed
+tail then/woodland-guidance-returned
 tail then/worldpurge-after-the-bounce
 tail then/worldpurge-shuffle
 tail then/xantcha-name-chosen
@@ -8068,6 +8117,7 @@ tail too-greedily-too-deep/damage
 tail toph-hardheaded-teacher/lesson-counter
 tail tormented-hero/gain-life-lost
 tail town-greeter/after-mill
+tail town-greeter/taken
 tail transwarp-hub/after-mill
 tail treacherous-urge/entered
 tail treasure-map/check-landmarks
@@ -8119,7 +8169,9 @@ tail vanille-cheerful-lcie/after-mill
 tail vanish-into-memory/entered
 tail vault-101/entered
 tail vault-112/grant-one-free-cast
+tail veko-deaths-doorkeeper/returned
 tail vengeance-mission/loss
+tail vengeful-rebirth/returned
 tail vengeful-regrowth/tokens
 tail verdant-mastery/after-opponent
 tail verdant-mastery/found

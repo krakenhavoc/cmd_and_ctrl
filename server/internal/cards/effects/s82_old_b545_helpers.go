@@ -14,9 +14,12 @@ import (
 // given creature type, other than the source, read as the ability resolves
 // through the layered view, so a changeling counts (CR 702.73a). No
 // controller clause: "each other attacking Kithkin" is every player's.
-func S82OldB545OtherAttackingOfSubtype(g *game.Game, source uuid.UUID, subtype string) int {
+func S82OldB545OtherAttackingOfSubtype(g *game.Game, viewer, source uuid.UUID, subtype string) int {
 	n := 0
 	for _, c := range g.BattlefieldCardsForEffect() {
+		if !g.SeesForEffect(viewer, &c) {
+			continue
+		}
 		if c.InstanceID != source && c.IsCreature() && c.AttackingTarget != uuid.Nil && c.HasSubtypeWord(subtype) {
 			n++
 		}
@@ -44,13 +47,13 @@ func S82OldB545ActivatedAbilityOfSubtype(ev game.Event, source *game.Card, g *ga
 // S82OldB545SelfWhileYouControlSubtype is "As long as you control a
 // <subtype>, this creature gets +P/+T and has <keyword>": a layer 7c pump and
 // a layer 6 grant on the source alone, both gated on its controller
-// controlling a creature of the type (the source itself counts when it is
+// controlling a permanent of the type (the source itself counts when it is
 // one), read through the layered view so a changeling counts.
 func S82OldB545SelfWhileYouControlSubtype(subtype string, power, toughness int, keyword, label string) []game.StaticAbility {
 	cond := func(target *game.Card, g *game.Game, source *game.Card) bool {
 		return SelfCreature(target, g, source) &&
 			CountPermanentsYouControl(g, source, func(o *game.Card) bool {
-				return o.IsCreature() && o.HasSubtypeWord(subtype)
+				return o.HasSubtypeWord(subtype)
 			}) > 0
 	}
 	pump := game.StaticAbility{

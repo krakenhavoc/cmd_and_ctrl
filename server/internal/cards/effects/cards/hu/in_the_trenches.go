@@ -32,6 +32,7 @@ func init() {
 			SorcerySpeed: true,
 			OnlyOnce:     true,
 			Targets:      effects.TargetPermanent("target nonland permanent you don't control", effects.And(effects.Nonland(), effects.Not(effects.YouControl()))),
+			Purpose:      game.Purpose{ExilesUntilLeaves: true},
 			Effect:       effects.ExileChosenTargetUntilThisLeaves("In the Trenches — returns when In the Trenches leaves the battlefield"),
 		}},
 	})

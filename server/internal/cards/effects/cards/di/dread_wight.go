@@ -99,7 +99,7 @@ func dreadWightParalyze(g *game.Game, item *game.StackItem) error {
 			Keys:     []string{dreadWightGrant},
 			Duration: g.PinnedTo(game.IndefiniteDuration(), id),
 			Label:    "Dread Wight — {4}: remove a paralyzation counter",
-		}).Apply(ctx); err != nil {
+		}).Apply(ctx.AsGroupMember()); err != nil {
 			return err
 		}
 	}

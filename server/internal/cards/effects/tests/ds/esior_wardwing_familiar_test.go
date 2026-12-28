@@ -76,3 +76,15 @@ func TestEsiorMurderAtYourCommanderCostsThreeMore(t *testing.T) {
 		}
 	}
 }
+
+// CR 903.3d: "controlling a commander" means a permanent, so a counterspell
+// aimed at a commander spell isn't taxed.
+func TestEsiorDoesNotTaxASpellThatTargetsACommanderSpell(t *testing.T) {
+	g, me, opp, _, _, _ := esiorBoard(t)
+	spell := game.Card{InstanceID: uuid.New(), Name: "My Other Commander", TypeLine: "Legendary Creature — Human",
+		Owner: me.ID, Controller: me.ID, IsCommander: true}
+	g.WithWriteLock(func() { g.Stack.PushTop(spell) })
+	if got := effectstest.PriceOpponentsBoltAgainst(t, g, opp, esiorAt(spell.InstanceID)); got != 1 {
+		t.Errorf("an opponent's spell at my commander spell costs %d, want 1", got)
+	}
+}

@@ -120,10 +120,11 @@ func holdBurn(in aiseat.Input) bool {
 
 // quietWindow reports whether v is a window of another player's turn
 // with an empty stack, outside the combat steps, and not the end step
-// before the seat's own turn, when an instant's mana is free to spend.
+// before the seat's own turn, when an instant's mana is free to spend. A
+// team's shared turn is each teammate's own (CR 805.4a, ADR 0248 §7).
 func quietWindow(v *protocol.GameView, me string) bool {
 	as := v.Turn.ActiveSeat
-	if as < 0 || as >= len(v.Seats) || v.Seats[as].ID == me {
+	if as < 0 || as >= len(v.Seats) || takesTurnOf(v, me, as) {
 		return false
 	}
 	if len(v.StackItems) > 0 || len(v.Stack.Cards) > 0 || len(v.PendingChoices) > 0 {
@@ -138,7 +139,18 @@ func quietWindow(v *protocol.GameView, me string) bool {
 		return true
 	case "end":
 		next := v.Turn.NextSeat
-		return next != nil && *next >= 0 && *next < len(v.Seats) && v.Seats[*next].ID != me
+		return next != nil && *next >= 0 && *next < len(v.Seats) && !takesTurnOf(v, me, *next)
+	}
+	return false
+}
+
+// takesTurnOf reports whether the turn of the seat at index turnSeat is
+// also me's: its own, or its team's shared one.
+func takesTurnOf(v *protocol.GameView, me string, turnSeat int) bool {
+	for i := range v.Seats {
+		if v.Seats[i].ID == me {
+			return v.TakesTurnOf(i, turnSeat)
+		}
 	}
 	return false
 }

@@ -71,9 +71,14 @@ func TestStarStartRefusals(t *testing.T) {
 		t.Errorf("Emperor beside Star = %v, want ErrStarVariant", err)
 	}
 	tw := NewGame()
-	if err := tw.UpdateSettings(uuid.Nil, SettingsPatch{Star: &on, TwoHeadedGiant: &on}); err != nil {
+	if err := tw.UpdateSettings(uuid.Nil, SettingsPatch{Star: &on, TwoHeadedGiant: &on}); !errors.Is(err, ErrStarVariant) {
+		t.Errorf("Star with Two-Headed Giant = %v, want ErrStarVariant", err)
+	}
+	// A table saved with both on (#9355) is refused at Start.
+	if err := tw.UpdateSettings(uuid.Nil, SettingsPatch{Star: &on}); err != nil {
 		t.Fatal(err)
 	}
+	tw.Settings.TwoHeadedGiant = true
 	for i := range StarSeats {
 		if _, err := tw.AddPlayer(fmt.Sprintf("Q%d", i), buildTestDeck("C")); err != nil {
 			t.Fatal(err)

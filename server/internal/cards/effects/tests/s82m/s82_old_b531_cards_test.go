@@ -128,6 +128,7 @@ func TestOldB531ScrapbasketBecomesAllColors(t *testing.T) {
 	if _, err := g.AdvanceStep(); err != nil {
 		t.Fatalf("advance: %v", err)
 	}
+	effectstest.DiscardIfOwed(t, g)
 	if cs := effectstest.EffectiveColors(t, g, basket); len(cs) != 0 {
 		t.Errorf("colors after cleanup: %v, want none", cs)
 	}

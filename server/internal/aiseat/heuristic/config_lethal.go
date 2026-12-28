@@ -193,6 +193,12 @@ type LethalConfig struct {
 	// BaselineConfig and as the arena's
 	// `heuristic-without:SweepAfterKillTokens`.
 	SweepAfterKillTokens bool
+	// SweepAfterKillActivated has SweepAfterKill wait for a sweep an
+	// activated row of the bot's own permanent declares, too (Nevinyrral's
+	// Disk; sweep_after_kill.go, #9042). On in DefaultConfig; off in
+	// BaselineConfig and as the arena's
+	// `heuristic-without:SweepAfterKillActivated`.
+	SweepAfterKillActivated bool
 	// OpensCommanderTrack has a removal or can't-block pick that leaves
 	// the bot's commander with no blocker at a seat open the hit a chump
 	// would have stopped, priced on the commander-damage track
@@ -506,6 +512,13 @@ type LethalConfig struct {
 	// they are priced on their own and may go at another seat. On in
 	// DefaultConfig; off in BaselineConfig.
 	MarginAtAnswerableKill bool
+	// AttackReadsSeenFog reads no all-in swing at a seat as a kill when
+	// the bot's seat has been shown a fog in that seat's hand (Holy Day,
+	// Moment's Peace, Teferi's Protection: a spell that prevents combat
+	// damage) that its open mana pays for at instant speed (seen_fog.go,
+	// #9262). Off (the baseline and `heuristic-without:AttackReadsSeenFog`)
+	// a seen fog is one more unseen card.
+	AttackReadsSeenFog bool
 	// OwedJoinsKill sends an attacker a requirement forces into combat
 	// (Goblin Rabblemaster's Goblins) at a seat the bot has already
 	// declared a killing swing at, before the seat its ordinary price
@@ -632,6 +645,8 @@ func lethalDefaults(c *LethalConfig) {
 	c.SwingBeforeSweep = true
 	// #7738: a Hangarback's Thopters block the swing the sweep left.
 	c.SweepAfterKillTokens = true
+	// #9042: Nevinyrral's Disk waits for the swing that kills, too.
+	c.SweepAfterKillActivated = true
 	// #7715: removing Aurelia opens Valgavoth's commander hit.
 	c.OpensCommanderTrack = true
 	// #6610: a kill line's own wipe goes last.
@@ -717,6 +732,8 @@ func lethalDefaults(c *LethalConfig) {
 	c.KillPricesManaCreatures = true
 	// #6970: an answerable kill keeps its spare attackers.
 	c.MarginAtAnswerableKill = true
+	// #9262: no kill swings into a fog the bot has seen.
+	c.AttackReadsSeenFog = true
 	// #7186: a duel's face burn waits for reach.
 	c.DuelFaceBurnReach = true
 	// #8055: and its opening removal takes the mana creature.
@@ -786,6 +803,7 @@ func lethalBaseline(c *LethalConfig) {
 	c.SweepAfterKill = false
 	c.SwingBeforeSweep = false
 	c.SweepAfterKillTokens = false
+	c.SweepAfterKillActivated = false
 	c.OpensCommanderTrack = false
 	c.KillWipeLast = false
 	c.ForcedDrawKills = false
@@ -831,6 +849,7 @@ func lethalBaseline(c *LethalConfig) {
 	c.ReserveYieldsToWalkerKill = false
 	c.KillPricesManaCreatures = false
 	c.MarginAtAnswerableKill = false
+	c.AttackReadsSeenFog = false
 	c.DuelFaceBurnReach = false
 	c.DuelOpeningDorkKill = false
 	c.EquipSplitsKill = false

@@ -93,4 +93,4 @@ var s82OldB673PsychicTheftReturn = game.SimpleDelayedBody("exile/s82-old-b673-ps
 		return nil
 	}
 	return g.BounceCardsToHandKeyedForEffect(left, game.KeyedTail{})
-})
+}).PinsCards(game.ZoneExile)

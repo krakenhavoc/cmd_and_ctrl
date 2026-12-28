@@ -21,6 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "2c6658c3-8c0e-46c9-8127-bc5b77eb0dab",
 		Name:         "Clutch of Currents",
+		Purpose:      game.Purpose{RemovesByBounce: true},
 		Completeness: effects.CompletenessFull,
 		Targets:      t,
 		AlternativeCosts: []game.AlternativeCost{

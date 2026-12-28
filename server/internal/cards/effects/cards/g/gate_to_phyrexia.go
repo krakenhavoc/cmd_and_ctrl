@@ -23,7 +23,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:     label,
-			Purpose:   game.Purpose{Answers: game.AnswerRemove | game.AnswerSacOutlet},
+			Purpose:   game.Purpose{Answers: game.AnswerRemove | game.AnswerSacOutlet, DestroysTarget: true},
 			Cost:      effects.SacrificeACreature(),
 			Targets:   effects.TargetPermanent("target artifact", effects.Artifact()),
 			Condition: effects.OldB888DuringYourUpkeepAndOncePerTurn(label),

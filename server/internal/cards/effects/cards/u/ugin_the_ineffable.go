@@ -90,7 +90,7 @@ var (
 
 	// "Put the exiled card into your hand." The card rides the trigger's Cards.
 	// An on-disk key.
-	uginTheIneffableToHandBody = game.SimpleDelayedBody("ugin-the-ineffable/exiled-card-to-hand", effects.NecropotenceDeliverExiled)
+	uginTheIneffableToHandBody = game.SimpleDelayedBody("ugin-the-ineffable/exiled-card-to-hand", effects.NecropotenceDeliverExiled).PinsCards(game.ZoneExile)
 )
 
 // uginTheIneffableSpiritMade schedules the leave trigger for the Spirit just

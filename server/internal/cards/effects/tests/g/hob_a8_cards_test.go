@@ -129,7 +129,7 @@ func TestHobA8ThorinTriggersOnCombatDamageToABattle(t *testing.T) {
 	dwarf := effectstest.B12Creature(g, me.ID, "Dwarf", hobA8DwarfTypeLine, 2, 2)
 	battle := effectstest.PushBattlefieldCardWithTimestamp(g, game.Card{
 		InstanceID: uuid.New(), Name: "Test Siege", TypeLine: "Battle — Siege",
-		Owner: opp.ID, Controller: opp.ID, ProtectorPlayerID: opp.ID,
+		Owner: opp.ID, Controller: opp.ID, ProtectorPlayerID: g.Seats[2].ID,
 		Counters: map[string]int{game.CounterDefense: 5},
 	})
 

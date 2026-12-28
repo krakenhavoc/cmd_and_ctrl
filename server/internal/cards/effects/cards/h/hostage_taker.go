@@ -60,8 +60,9 @@ func init() {
 					return effects.TargetPermanent("another target creature or artifact",
 						effects.Or(effects.Creature(), effects.Artifact()), effects.OtherThan(source.InstanceID))
 				},
-				Key:    HostageTakerExileLabel,
-				Effect: hostageTakerExile,
+				Key:     HostageTakerExileLabel,
+				Purpose: game.Purpose{ExilesUntilLeaves: true},
+				Effect:  hostageTakerExile,
 			},
 			effects.UntilThisLeavesLegacyReturn("Hostage Taker — return the exiled card", HostageTakerExileLabel),
 		},

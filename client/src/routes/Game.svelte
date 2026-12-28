@@ -45,7 +45,14 @@
     takeBackSeat,
     rejoinTable,
   } from "../lib/api";
-  import { awayOfferFor, awayOfferRequest, standInSelf, type AwayAction } from "../lib/away";
+  import {
+    awayConcedeConfirmRequest,
+    awayOfferFor,
+    awayOfferRequest,
+    standInSelf,
+    type AwayAction,
+  } from "../lib/away";
+  import { goesOutWith, playerNames } from "../lib/teams";
   import StandInBanner from "../lib/components/board/StandInBanner.svelte";
   import { notStartedText, rematchHash, rematchPlan } from "../lib/rematch";
   import { reportTargets } from "../lib/moderation";
@@ -2519,6 +2526,7 @@
             view?.battlefield.cards.find((c) => c.instance_id === id),
             id,
             target,
+            view,
           ),
       );
       if (!r) return;
@@ -3571,6 +3579,14 @@
         ),
   );
 
+  // The "Playing as" line for the dock. Left out while the dock's request
+  // already says it: a controlled player's, and "Cat chose 2 attackers".
+  const dockPlayingAs = $derived(
+    playingAsLine && !controlledDockRequest && !attackHandoffDockRequest
+      ? { line: playingAsLine, onToggle: togglePlayingAsBoard }
+      : null,
+  );
+
   // ---- Targeting and payment in the action dock (ADR 0111 PR 4) ----
   // The targeting walk's prompt (Done / Cancel), and the insufficient-
   // mana prompt (Auto-tap & cast / Cast anyway). lib/targetingDock.ts
@@ -3673,10 +3689,15 @@
     const t = setInterval(() => (awayNow = Date.now()), 15000);
     return () => clearInterval(t);
   });
+  // #9352: "Concede for" a player whose team goes out with them asks first.
+  let awayConfirming = $state(false);
   // A new seat, or the same seat gone again, starts with no error.
+  // By id: the seat itself is a new object in every frame.
+  const awaySeatID = $derived(awaySeat?.id ?? null);
   $effect(() => {
-    void awaySeat?.id;
+    void awaySeatID;
     awayError = null;
+    awayConfirming = false;
   });
   async function answerAway(seatID: string, action: AwayAction): Promise<void> {
     awayBusy = true;
@@ -3687,17 +3708,32 @@
       awayError = e instanceof Error ? e.message : String(e);
     } finally {
       awayBusy = false;
+      awayConfirming = false;
     }
   }
   const awayDockRequest = $derived.by(() => {
     const s = awaySeat;
     if (!s || gameEnded) return null;
+    const out = goesOutWith(view?.seats ?? [], s);
+    if (awayConfirming && out.length > 0) {
+      return awayConcedeConfirmRequest({
+        seat: s,
+        out,
+        viewerID,
+        busy: awayBusy,
+        onConcede: () => void answerAway(s.id, "concede"),
+        onCancel: () => (awayConfirming = false),
+      });
+    }
     return awayOfferRequest({
       seat: s,
       now: awayNow,
       busy: awayBusy,
       error: awayError,
-      onAnswer: (action) => void answerAway(s.id, action),
+      onAnswer: (action) => {
+        if (action === "concede" && out.length > 0) awayConfirming = true;
+        else void answerAway(s.id, action);
+      },
     });
   });
   // ADR 0177 §6: the viewer's own seat, while a bot plays it.
@@ -3898,6 +3934,7 @@
     onMyGames: () => navigate(HISTORY_HASH),
     backLabel: matchDraft ? L.draftBackToDraft : undefined,
     onBack: back,
+    goesOutToo: viewerSeat && view ? playerNames(goesOutWith(view.seats, viewerSeat)) : "",
     onConcede: concede,
     onConcedeMatch: match && !match.over ? concedeMatch : undefined,
     onStartVote: (topic, options) =>
@@ -3943,7 +3980,12 @@
   style:--playing-as-color={actingAsOther && actingSeat ? seatColor(actingSeat.seat) : undefined}
   bind:this={sectionEl}
 >
-  <header class="bar" class:menu-in-bar={barMenuShown} class:spectating={isSpectator}>
+  <header
+    class="bar"
+    class:menu-in-bar={barMenuShown}
+    class:spectating={isSpectator}
+    class:with-teams={!!view?.teams?.length}
+  >
     <button class="ghost bar-nav" onclick={back}
       ><Icon name="chevronLeft" size={14} />
       {matchDraft ? L.draftBackToDraft : "Lobby"}</button
@@ -4251,10 +4293,11 @@
                  reasoning" setting on. S31 sub-PR 8 / ADR 0033 §8. -->
             <BotFeed chat={$chat} {seats} covered={dockShown && stageUp} />
 
-            <!-- ADR 0167 §9: "Playing as Bob", its toggle, and what the
-                 controlled player and everyone else are told. -->
-            {#if playingAsLine}
-              <PlayingAsBanner line={playingAsLine} {seats} onToggle={togglePlayingAsBoard} />
+            <!-- ADR 0167 §9: who controls or chooses for whom, for someone
+                 watching. A seated player reads it in the dock, which
+                 covers no opponent (#9633). -->
+            {#if playingAsLine && !dockShown}
+              <PlayingAsBanner line={playingAsLine} {seats} />
             {/if}
 
             <!-- S22 broadcast reveals (CR 701.20). The strip rather than
@@ -4621,6 +4664,7 @@
           outside={outsideDockProps}
           {viewerID}
           handoff={handoffOffer}
+          playingAs={dockPlayingAs}
           {planarDie}
         />
         {#if coachMounted}
@@ -5247,6 +5291,21 @@
     }
     .bar.spectating .tag-spectator {
       order: 2;
+    }
+    /* #9354: the team life readout leaves no room for the voice link and
+       the rest at 820px. The game id gives way first; what still does not
+       fit takes a second row, its icons at the right end as ever. */
+    .bar.with-teams {
+      flex-wrap: wrap;
+      height: auto;
+      min-height: 44px;
+      row-gap: 4px;
+    }
+    .bar.with-teams :global(h1.crumb) {
+      display: none;
+    }
+    .bar.with-teams .bar-icons {
+      margin-left: auto;
     }
   }
   .ibtn {

@@ -1,0 +1,2 @@
+date,tool,rev,table,seats,games,estimate,note
+2026-12-27T16:22:01Z,strength,feat/bot-r11-bot241-3@3cf4d808de69,curated,4,48,0,heuristic vs heuristic-without:DoomReadsTargetedCounters

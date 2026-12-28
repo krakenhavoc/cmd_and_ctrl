@@ -27,10 +27,10 @@ func init() {
 		Name:         "Earth Kingdom Jailer",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.WhenThisEnters("Earth Kingdom Jailer — exile up to one target artifact, creature, or enchantment an opponent controls with mana value 3 or greater until this creature leaves the battlefield",
+			effects.TriggerWithPurpose(effects.Targeting(effects.WhenThisEnters("Earth Kingdom Jailer — exile up to one target artifact, creature, or enchantment an opponent controls with mana value 3 or greater until this creature leaves the battlefield",
 				effects.ExileChosenTargetUntilThisLeaves("Earth Kingdom Jailer — the exiled card returns when Earth Kingdom Jailer leaves the battlefield")),
 				effects.TargetPermanent("up to one target artifact, creature, or enchantment an opponent controls with mana value 3 or greater",
-					effects.Or(effects.Artifact(), effects.Creature(), effects.Enchantment()), effects.OpponentControls(), effects.ManaValueGE(3)).WithCount(0, 1)),
+					effects.Or(effects.Artifact(), effects.Creature(), effects.Enchantment()), effects.OpponentControls(), effects.ManaValueGE(3)).WithCount(0, 1)), game.Purpose{ExilesUntilLeaves: true}),
 		},
 	})
 }

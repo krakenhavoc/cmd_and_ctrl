@@ -46,10 +46,11 @@ func init() {
 
 // scarletSpiderCounterIfDiscarded is "If you do, put a +1/+1 counter on
 // him": a registered keyed continuation (#4264), so the discard prompt is
-// a restore point. Nothing happens if Kaine has left the battlefield.
+// a restore point. Nothing happens if Kaine has left the battlefield,
+// or has left it and come back (CR 400.7).
 var scarletSpiderCounterIfDiscarded = game.RegisterDiscardThen("choose-cards/discard-then-scarlet-spider-counter",
 	func(g *game.Game, r game.DiscardsDone) error {
-		if r.Discarded.Count() == 0 {
+		if r.Discarded.Count() == 0 || effects.KeyedContext(g, r.Player, r.Source).IsNewSourceObject(r.Source) {
 			return nil
 		}
 		return effects.NothingIfGone(g.AddCounterByForEffect(r.Player, r.Source, game.CounterPlusOne, 1))

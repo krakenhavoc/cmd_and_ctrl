@@ -22,7 +22,7 @@ func S82OldE006RevelersNow(g *game.Game, source *game.Card) []game.Card {
 	word := source.TextSubtype("Reveler")
 	var out []game.Card
 	for _, c := range g.BattlefieldCardsForEffect() {
-		if c.IsCreature() && c.HasSubtype(word) {
+		if c.HasSubtype(word) {
 			out = append(out, c)
 		}
 	}

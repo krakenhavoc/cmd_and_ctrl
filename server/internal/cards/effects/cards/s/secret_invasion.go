@@ -46,7 +46,8 @@ func init() {
 					return effects.TargetCreature("up to one target creature other than enchanted creature",
 						effects.NotSelf(source.AttachedTo.ID)).WithCount(0, 1)
 				},
-				Effect: secretInvasionResolve,
+				Purpose: game.Purpose{ExilesUntilLeaves: true},
+				Effect:  secretInvasionResolve,
 			},
 			effects.WardAttached(effects.WardMana("{2}"), "Secret Invasion — enchanted creature has ward {2}"),
 		},

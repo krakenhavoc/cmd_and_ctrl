@@ -41,7 +41,7 @@ func init() {
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
 					for _, c := range effects.MatchingBattlefield(ctx, effects.And(effects.OpponentControls(), effects.Creature())) {
-						if err := (effects.AddCounter{Target: c.InstanceID, Kind: game.CounterMinusOne, N: 1}).Apply(ctx); err != nil {
+						if err := (effects.AddCounter{Target: c.InstanceID, Kind: game.CounterMinusOne, N: 1}).Apply(ctx.AsGroupMember()); err != nil {
 							return err
 						}
 					}

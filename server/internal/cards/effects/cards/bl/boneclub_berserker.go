@@ -30,7 +30,7 @@ func init() {
 			Apply: func(c *game.Characteristic, _ *game.Card, g *game.Game, source *game.Card) {
 				goblin := source.TextSubtype("Goblin")
 				c.Power += 2 * effects.CountPermanentsYouControl(g, source, func(other *game.Card) bool {
-					return other.InstanceID != source.InstanceID && other.IsCreature() && other.HasSubtype(goblin)
+					return other.InstanceID != source.InstanceID && other.HasSubtype(goblin)
 				})
 			},
 		}},

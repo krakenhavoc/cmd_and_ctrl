@@ -59,7 +59,7 @@ func guffRewritesHistoryClauses() *game.TargetSpec {
 	mine := effects.TargetPermanent("target nonenchantment, nonland permanent you control",
 		effects.Not(effects.Enchantment()), effects.Nonland(), effects.YouControl())
 	var rest []*game.TargetSpec
-	for n := 1; n <= game.MaxPlayers-1; n++ {
+	for n := 1; n < game.MaxTableSeats; n++ {
 		rest = append(rest, effects.ForNthPlayer(n, effects.TargetPermanent(
 			"target nonenchantment, nonland permanent controlled by the "+effects.NthOpponentWords[n]+" player after you in turn order",
 			effects.Not(effects.Enchantment()), effects.Nonland())))

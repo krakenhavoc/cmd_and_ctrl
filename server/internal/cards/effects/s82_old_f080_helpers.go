@@ -101,16 +101,7 @@ func F080CreateAnimatedRole(ctx *Context, host uuid.UUID) error {
 	if host == uuid.Nil || z == nil || z.Kind != game.ZoneBattlefield {
 		return nil
 	}
-	tail := ctx.Tail(roleAttachToHost)
-	tail.Carry = []uuid.UUID{host}
-	return ctx.Game.CreateTokensKeyedForEffect(game.TokenCreation{
-		Controller: ctx.Controller(),
-		Source:     ctx.Source(),
-		Groups: []game.TokenGroup{{
-			Template: RuleDefinedToken(F080AnimatedRoleToken()),
-			Count:    1,
-		}},
-	}, tail)
+	return createRoleAttachedTo(ctx, ctx.Controller(), F080AnimatedRoleToken(), host)
 }
 
 // AddArtifactCreatureTypes adds the artifact and creature card types to a

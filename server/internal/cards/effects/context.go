@@ -525,10 +525,21 @@ func (c *Context) ManaSpentKnown() bool {
 // effect can't affect them (CR 801.10) or read them (CR 801.11). At a
 // free-for-all table it is every other player, as before.
 func (c *Context) Opponents() []uuid.UUID {
+	return c.opponents(false)
+}
+
+// OpponentsAndDeparted is Opponents with those who have left the game: who
+// "your opponents" are when an effect asks what they did (CR 800.4i). An
+// effect that acts on opponents uses Opponents.
+func (c *Context) OpponentsAndDeparted() []uuid.UUID {
+	return c.opponents(true)
+}
+
+func (c *Context) opponents(departed bool) []uuid.UUID {
 	me := c.Controller()
 	var out []uuid.UUID
 	for _, p := range c.Game.Seats {
-		if p == nil || p.Eliminated || p.ID == me || !c.Game.IsOpponent(me, p.ID) || !c.Game.WithinInfluenceLocked(me, p.ID) {
+		if p == nil || (p.Eliminated && !departed) || p.ID == me || !c.Game.IsOpponent(me, p.ID) || !c.Game.WithinInfluenceLocked(me, p.ID) {
 			continue
 		}
 		out = append(out, p.ID)

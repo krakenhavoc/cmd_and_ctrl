@@ -12,7 +12,7 @@ import (
 func S82VowB02ControlsAnother(g *game.Game, controller, self uuid.UUID, subtype string) bool {
 	g.RecomputeLayersIfStaleLocked()
 	for _, c := range g.BattlefieldCardsForEffect() {
-		if c.Controller == controller && c.InstanceID != self && c.IsCreature() && c.HasSubtype(subtype) {
+		if c.Controller == controller && c.InstanceID != self && c.HasSubtype(subtype) {
 			return true
 		}
 	}

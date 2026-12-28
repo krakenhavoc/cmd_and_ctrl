@@ -1,6 +1,8 @@
 package cardsw
 
 import (
+	"github.com/google/uuid"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
@@ -32,13 +34,16 @@ func init() {
 			if len(item.Targets) == 0 || !ctx.IsTargetLegal(item.Targets[0]) {
 				return nil
 			}
-			if err := (effects.ReturnFromGraveyard{Target: item.Targets[0].ID, Dest: game.ZoneHand}).Apply(ctx); err != nil {
-				return err
-			}
-			return effects.ClashWithAnOpponent{Then: ctx.ItemTail(woodlandGuidanceClashed)}.Apply(ctx)
+			return effects.ReturnToHandThen(ctx.Game, []uuid.UUID{item.Targets[0].ID}, ctx.ItemTail(woodlandGuidanceReturned))
 		},
 	})
 }
+
+// woodlandGuidanceReturned is the clash, once the card has moved. An on-disk
+// key.
+var woodlandGuidanceReturned = effects.CardTail("then/woodland-guidance-returned", func(ctx *effects.Context, _ game.TailOutcome) error {
+	return effects.ClashWithAnOpponent{Then: ctx.ItemTail(woodlandGuidanceClashed)}.Apply(ctx)
+})
 
 // woodlandGuidanceClashed is "If you win, untap all Forests you control.
 // Exile Woodland Guidance." An on-disk key.

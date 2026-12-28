@@ -60,6 +60,8 @@ func (p *Policy) holdsRemoval(st *state, m legal.Move) bool {
 // holdsRemovalUnless is holdsRemoval with fights saying which picks are in
 // a combat with the bot that lets the removal go (hold_chip_attack.go).
 func (p *Policy) holdsRemovalUnless(st *state, m legal.Move, fights func(id string) bool) bool {
+	// #9467 (own_pick_hold.go): a pick of the bot's own lets nothing go.
+	m = p.withoutOwnLosses(st, m)
 	if p.turnGrantEnds(st, m) {
 		// #8253 (turn_grant_hold.go): its grant ends before the turn the
 		// hold waits for.
@@ -77,6 +79,10 @@ func (p *Policy) holdsRemovalUnless(st *state, m legal.Move, fights func(id stri
 	if p.savesFromLockedTurn(st, m) {
 		// #6696 (locked_turn.go): it can't be cast in the turn it is
 		// held for, and that turn's swing kills the bot.
+		return false
+	}
+	if p.undoesExile(st, m) {
+		// #9449 (undone_exiles.go): the exile it undoes is on the stack now.
 		return false
 	}
 	if p.answersGraveyardKill(st, m) {

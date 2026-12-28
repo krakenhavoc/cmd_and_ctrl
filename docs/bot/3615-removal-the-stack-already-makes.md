@@ -27,6 +27,16 @@ Pongify at the picks of an Ugin −3 (seed 600044). It needs
 `heuristic-without:StackDestroyRows` turns it off, and `BaselineConfig`
 leaves it off.
 
+So is an activated ability that declares `remove` and how it removes
+(#9574, `Config.StackActivatedRemoval`, `activated_removal_doom.go`):
+`removes_by_exile` (Soul Snare, Stalking Leonin), or `destroys_target`,
+which an indestructible pick survives. `remove` alone dooms nothing, since a
+row declares it for a bounce, a tap or a removal from combat too. The row is
+found in the graveyard when its source was sacrificed as the cost. It needs
+`PriceStackRemoval` and `AbilitiesOnStack`;
+`heuristic-without:StackActivatedRemoval` turns it off, and `BaselineConfig`
+leaves it off.
+
 So is a permanent's own trigger that sacrifices it because its controller
 can't pay (#7963, `Config.StackSelfSacrifice`, `self_sacrifice_doom.go`).
 The trigger targets nothing and declares nothing, so only its text is
@@ -68,3 +78,43 @@ yielded for every permanent took Swan Song over Rapid Hybridization at
 its own Prosperous Thief and lost that deal in both seatings.
 `heuristic-salvageoveranswer` turns it off in the arena;
 `BaselineConfig` leaves it off.
+
+So is a pending exile that ends when its source leaves
+(`Config.CreditUndoneExiles`, `undone_exiles.go`, #9449). Bronzebeak
+Foragers' trigger exiles "until this creature leaves the battlefield" and
+exiles nothing once the Foragers has left, so removal at the Foragers saves
+what the trigger targets. A cast or an activation that takes the source off
+the battlefield adds the loss of each permanent it saves, the bot's and its
+teammate's, priced as a salvage prices one, and held removal goes for it.
+The bot's commander is not read as lost while such a move on offer clears
+`InstantThreshold`; an ordinary creature's salvage competes with it on
+price. The row declares `ExilesUntilLeaves`, which
+`TestUntilExilesDeclareIt` (`cards/coverage`) holds the catalog to. Oblivion
+Ring's two triggers don't declare it: its exile happens anyway, and for
+good. Nothing is credited when the source would survive (indestructible, a
+shield, a free save, too little damage), when the item is countered or its
+source already doomed, or for a permanent something else takes too. In seed
+13690302, round 4, the bot cast Pongify at its own Omo instead of at the
+Foragers exiling her
+([measurement](../bot-measurements/9449-removal-undoes-a-pending-exile.md)).
+`heuristic-without:CreditUndoneExiles` turns it off, and `BaselineConfig`
+leaves it off.
+
+Two more pending answers are read with `Config.ReadsPendingAnswers`
+(`pending_answers.go`, #9690). A **token** that a pending item returns to
+its owner's hand ceases to exist, so it counts as removed, whether a mode, a
+trigger or a spell does it. A chosen mode of a trigger carries its purpose as
+`mode_purposes` on the stack item. A nontoken permanent comes back and is not
+counted. And a bounce or a flicker at the permanent a **teammate's** Aura
+spell targets resolves first and leaves the Aura with nothing to enchant, so
+it is worth its own price less the price of the permanent removed, which is
+what the bot pays for the Aura. It keeps its price at an attacker of a combat
+that kills the team. An Aura that declares nothing is read as harmful. The
+wire gives an Aura's harm no size, so a teammate's Weakness counts as much as
+its Pacifism. At Two-Headed Giant tables the bot had cast Putrefy at a token
+Hullbreaker Horror was returning (seed 12012400, round 8) and Ephara's
+Dispersal at the Oblivion Sower a Darksteel Mutation was about to turn into a
+0/1 (seed 12012206, round 11)
+([measurement](../bot-measurements/9690-reads-pending-answers.md)).
+`heuristic-without:ReadsPendingAnswers` turns it off, and `BaselineConfig`
+leaves it off.

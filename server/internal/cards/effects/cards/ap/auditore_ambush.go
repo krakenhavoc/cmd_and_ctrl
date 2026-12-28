@@ -28,7 +28,7 @@ func init() {
 		Name:         "Auditore Ambush",
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOneOrMore(
-			effects.ModeDoing("Return target creature to its owner's hand.",
+			effects.ModeWithPurpose(effects.ModeDoing("Return target creature to its owner's hand.",
 				effects.TargetCreature("target creature"),
 				func(_ *game.StackItem, ctx *effects.Context, occ int) error {
 					for _, t := range ctx.ModeTargets(occ) {
@@ -37,7 +37,7 @@ func init() {
 						}
 					}
 					return nil
-				}),
+				}), game.Purpose{RemovesByBounce: true}),
 			effects.ModeDoing("Target player searches their library and/or graveyard for a card named Ezio, Blade of Vengeance, reveals it, and puts it into their hand. If they search their library this way, they shuffle.",
 				effects.TargetPlayer("target player"),
 				func(item *game.StackItem, ctx *effects.Context, occ int) error {

@@ -1,6 +1,10 @@
 package game
 
-import "github.com/google/uuid"
+import (
+	"slices"
+
+	"github.com/google/uuid"
+)
 
 // enter_as_copy_static.go — #6262: a permanent's static "creatures you
 // control enter as a copy of <a permanent>" (Essence of the Wild's "of
@@ -36,11 +40,7 @@ func (ev *ReplacementEvent) EnterAsCopyOfPermanentForEffect(g *Game, id uuid.UUI
 	if !ok {
 		return false
 	}
-	values := SingleFacedCopiableValuesOf(*src)
-	ev.EntersAsCopyOf = &values
-	ev.copySourceID = id
-	ev.copyUntilEndOfTurn = false
-	ev.copyUntilTurnedFaceDown = false
+	g.enterAsCopyLocked(ev, SingleFacedCopiableValuesOf(*src), id)
 	return true
 }
 
@@ -56,12 +56,131 @@ func (ev *ReplacementEvent) EnterAsCopyOfValuesForEffect(g *Game, values Printed
 	if ev == nil || g == nil || ev.Kind != RepEventMove || ev.NewZone != ZoneBattlefield {
 		return false
 	}
-	v := values.Clone()
-	ev.EntersAsCopyOf = &v
-	ev.copySourceID = uuid.Nil
+	g.enterAsCopyLocked(ev, values.Clone(), uuid.Nil)
+	return true
+}
+
+// enterAsCopyLocked gives an entry the copy another object's effect says it
+// enters as (the statics above, and Mystic Reflection's one-shot). When the
+// card's own choice already had it enter as a copy, this one is applied after it:
+// what that choice's exception did besides copying doesn't happen (CR 707.9e),
+// and neither does its "when you do" (CR 707.9g), which the entering card
+// declared on the event.
+//
+// Caller must hold g.mu (write).
+func (g *Game) enterAsCopyLocked(ev *ReplacementEvent, values PrintedValues, from uuid.UUID) {
+	ev.takeEntryCounters(ev.copyExceptCounters)
+	ev.copyExceptCounters = nil
+	ev.reflexiveAfterMove = slices.DeleteFunc(slices.Clone(ev.reflexiveAfterMove), func(r reflexiveMoveInstruction) bool {
+		return r.Source == ev.CardID
+	})
+	g.wearEntryCopyLocked(ev, values, true)
+	ev.copySourceID = from
 	ev.copyUntilEndOfTurn = false
 	ev.copyUntilTurnedFaceDown = false
-	return true
+}
+
+// wearEntryCopyLocked settles what the entry enters as a copy of. The card's
+// own "enters with counters" text was already counted onto the event, off the
+// way its spell was cast (applyCastEntryCountersLocked). It is text the
+// permanent will not have (CR 614.12, 616.1f), so its counters come off again
+// and the copied card's are counted instead (CR 707.5).
+//
+// readsX is whether a copied clause reads this spell's X. A card's own "you
+// may have this enter as a copy" says no: the rulings on Clone, Altered Ego
+// and Mockingbird make the copied card's X 0.
+//
+// Caller must hold g.mu (write).
+func (g *Game) wearEntryCopyLocked(ev *ReplacementEvent, values PrintedValues, readsX bool) {
+	ev.takeEntryCounters(g.ownCastCountersLocked(ev, true))
+	ev.EntersAsCopyOf = &values
+	for name, n := range g.ownCastCountersLocked(ev, readsX) {
+		ev.AddCounterAtETB(name, n)
+	}
+}
+
+// takeEntryCounters takes `counters` off what the permanent enters with.
+func (ev *ReplacementEvent) takeEntryCounters(counters map[string]int) {
+	for name, n := range counters {
+		if left := ev.EntersWithCounters[name] - n; left > 0 {
+			ev.EntersWithCounters[name] = left
+		} else {
+			delete(ev.EntersWithCounters, name)
+		}
+	}
+}
+
+// ownCastCountersLocked is what the entering permanent's own "enters with
+// counters" text gives it for how its spell was cast: the card's, or the
+// copied card's once the entry has a copy to wear. Nil for an entry that is no
+// spell.
+//
+// A copied clause reads the mana spent on this spell (the rulings on Chamber
+// Sentry and Springmantle Cleric), whether it escaped (CR 702.138b, a fact about
+// the spell), and its X (CR 107.3m; see copyReadsX). It doesn't read an additional
+// cost or any other alternative cost: "if its impending cost was paid" is linked
+// to the cost printed beside it (CR 607.5, 707.7).
+//
+// Caller must hold g.mu.
+func (g *Game) ownCastCountersLocked(ev *ReplacementEvent, copyReadsX bool) map[string]int {
+	var card Card
+	if ev.stackItem != nil {
+		card, _ = g.cardInZoneLocked(g.Stack, ev.CardID)
+	}
+	if card.InstanceID == uuid.Nil {
+		token, ok := g.enteringTokenLocked(ev.CardID)
+		if !ok || (ev.stackItem == nil && !token.Provenance.Any()) {
+			return nil
+		}
+		card = token
+	}
+	cast := g.EntryCastCountsForEffect(ev)
+	// The token of a copied spell has no stack item left, and carries the cost.
+	altCost := card.Provenance.AltCost
+	if ev.stackItem != nil {
+		altCost = ev.stackItem.AltCost
+	}
+	if ev.EntersAsCopyOf != nil {
+		card.applyCopy(*ev.EntersAsCopyOf, Card{})
+		cast.Kicked, cast.KickersPaid, cast.Beheld = 0, nil, 0
+		if altCost != AltCostKeyEscape {
+			altCost = ""
+		}
+		if !copyReadsX {
+			cast.X = 0
+		}
+	}
+	return g.ownEntryCountersLocked(ev, card, altCost, cast)
+}
+
+// ownEntryCountersLocked counts every "enters with counters" ability of the
+// entering permanent that reads how its spell was cast: sunburst, the
+// EntersWithCountersFromCast clauses, and the counters of the alternative cost
+// `altCost` (escape, impending). `card` is the permanent as it would enter.
+// Nil when it would have none of its own abilities (CR 614.12).
+//
+// Caller must hold g.mu (write).
+func (g *Game) ownEntryCountersLocked(ev *ReplacementEvent, card Card, altCost string, cast CastCounts) map[string]int {
+	out := map[string]int{}
+	add := func(kind string, n int) {
+		if kind != "" && n > 0 {
+			out[kind] += n
+		}
+	}
+	look := g.entryLookAheadLocked(ev)
+	add(sunburstCounterFor(card), look.sunburst*cast.ColorsSpent)
+	if look.ownRemoved {
+		return out
+	}
+	if alt := AlternativeCostByKey(CatalogKey(card), altCost); alt != nil {
+		add(alt.EntersWithCounterName, alt.EntersWithCounterCount)
+	}
+	for _, clause := range EntersWithCountersFromCastFor(CatalogKey(card)) {
+		if clause.Count != nil {
+			add(clause.Kind, clause.Count(cast))
+		}
+	}
+	return out
 }
 
 // EnteringAsCreatureForEffect reports whether the permanent this entry is

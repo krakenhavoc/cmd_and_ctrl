@@ -503,6 +503,11 @@ type LandConfig struct {
 	// Ballista for X=1 was cast over Mind Stone. On in DefaultConfig;
 	// off in BaselineConfig.
 	RampFirstRoundOne bool
+	// RampFirstBeforeDraws widens RampFirstEarly to a card-draw instant or
+	// sorcery that makes no body (ramp_first_draws.go, #9040: Harmonize
+	// cast over Harrow and Simic Signet on turn 3). On in DefaultConfig;
+	// off in BaselineConfig.
+	RampFirstBeforeDraws bool
 	// LandfallPayoffFirst casts a permanent with a declared landfall row
 	// before the turn's land drop, when it is on offer above the bar and
 	// its mana does not crowd out the turn's biggest other cast, so the
@@ -538,6 +543,23 @@ type LandConfig struct {
 	// in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-landbeforebestpayoff`.
 	LandfallPayoffBestCast bool
+	// LandfallBestCastPricesUnlocked lets LandfallPayoffBestCast cast the
+	// payoff first when the land does make a hand card payable, so long as
+	// the payoff outprices every card the land unlocks, each priced as a
+	// cast of it (landfall_unlocked.go): the bot then casts the payoff
+	// after the land anyway, and the land paid it nothing. Druid Class
+	// went down after the Forest that unlocked Earthbender Ascension, and
+	// Earthbender stayed in hand. On in DefaultConfig; off in
+	// BaselineConfig and `heuristic-without:LandfallBestCastPricesUnlocked`.
+	LandfallBestCastPricesUnlocked bool
+	// LandfallPayoffKeepsBestCast keeps LandfallPayoffFirst from casting
+	// the payoff first when that leaves the best-priced cast on offer
+	// unpayable this turn, where the land first pays for it
+	// (landfall_keeps_best.go): Druid Class went before a Mountain for its
+	// one life and Lord Windgrace stayed in the command zone. On in
+	// DefaultConfig; off in BaselineConfig and
+	// `heuristic-without:LandfallPayoffKeepsBestCast`.
+	LandfallPayoffKeepsBestCast bool
 	// LandfallPayoffMostSpend lets LandfallPayoffFirst cast, of the
 	// payoffs that may go before the land drop, the one whose first cast
 	// spends the most this turn, its own landfall mana counted, over the
@@ -852,6 +874,8 @@ func landDefaults(c *LandConfig) {
 	c.RampFirstMinor = true
 	// #8049: and on turn 1, beside a turn-1 Sol Ring.
 	c.RampFirstRoundOne = true
+	// #9040: and before a draw spell that makes no body.
+	c.RampFirstBeforeDraws = true
 	// #6765: a landfall payoff before the land drop.
 	c.LandfallPayoffFirst = true
 	c.LandfallPayoffBeforeRamp = true
@@ -860,6 +884,10 @@ func landDefaults(c *LandConfig) {
 	c.LandfallPayoffBySpend = true
 	// #7379: the best-priced cast goes before the land it pays on.
 	c.LandfallPayoffBestCast = true
+	// #9041: and when the land unlocks only cheaper-priced casts.
+	c.LandfallBestCastPricesUnlocked = true
+	// #9041: and never at the cost of the best-priced cast.
+	c.LandfallPayoffKeepsBestCast = true
 	// #7995: the payoff whose landfall mana spends the most goes first.
 	c.LandfallPayoffMostSpend = true
 	// #7995: and a kicked cast is part of that spend.
@@ -991,11 +1019,14 @@ func landBaseline(c *LandConfig) {
 	c.RampFirstEarly = false
 	c.RampFirstMinor = false
 	c.RampFirstRoundOne = false
+	c.RampFirstBeforeDraws = false
 	c.LandfallPayoffFirst = false
 	c.LandfallPayoffBeforeRamp = false
 	c.DrawForLandFirst = false
 	c.LandfallPayoffBySpend = false
 	c.LandfallPayoffBestCast = false
+	c.LandfallBestCastPricesUnlocked = false
+	c.LandfallPayoffKeepsBestCast = false
 	c.LandfallPayoffMostSpend = false
 	c.LandfallSpendCountsKicks = false
 	c.CashSpareDrawLands = false

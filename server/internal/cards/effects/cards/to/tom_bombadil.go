@@ -85,21 +85,6 @@ func tomFinalChapterResolved(ev game.Event, source *game.Card, _ game.Characteri
 	if ev.CardID != uuid.Nil {
 		return false // a spell resolving
 	}
-	tc, ok := g.ResolvingAbilityTriggerForEffect(ev.ResolvedStackItemID)
-	if !ok || tc.Event.Kind != game.EventSagaChapter {
-		return false
-	}
-	saga, ok := g.LookupCardForEffect(tc.Event.CardID)
-	if !ok || !game.IsSaga(saga) {
-		return false
-	}
-	final := game.SagaFinalChapter(saga)
-	if final <= 0 || tc.Event.Amount != final {
-		return false
-	}
-	controller := tc.Event.Actor
-	if z := g.FindCardZoneForEffect(saga.InstanceID); z != nil && z.Kind == game.ZoneBattlefield {
-		controller = saga.Controller
-	}
-	return controller == source.Controller && !effects.B11TriggeredThisTurn(g, source.InstanceID, TomBombadilLabel)
+	saga, ok := g.ResolvingFinalChapterForEffect(ev.ResolvedStackItemID)
+	return ok && saga.Controller == source.Controller && !effects.B11TriggeredThisTurn(g, source.InstanceID, TomBombadilLabel)
 }

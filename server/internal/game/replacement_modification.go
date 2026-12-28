@@ -218,7 +218,7 @@ func (m ReplacementModification) Apply(ev *ReplacementEvent) bool {
 		if ev.Kind != RepEventCreateTokens || m.token == nil {
 			return false
 		}
-		ev.TokenGroups = append(ev.TokenGroups, TokenGroup{Template: *m.token, Count: m.n})
+		ev.AddTokens(*m.token, m.n)
 		return true
 	}
 	if m.changesAmount() {

@@ -86,6 +86,11 @@ func (st *state) stackHarmToBesides(c *protocol.CardView, removals, abilities bo
 		if it.Controller == c.Controller || (except != "" && it.SourceCardID == except) {
 			continue
 		}
+		if st.doomReadsCounters && i < len(items) && st.targetCountered(i) {
+			// bot241 (doom_targeted_counter.go): a spell a counter
+			// above it takes off the stack does nothing to c.
+			continue
+		}
 		if removals && abilities && st.itemDestroys(it, c) {
 			// #7831 (stack_destroy_rows.go): a loyalty or enters destroy.
 			h.removed, found = true, true
@@ -100,6 +105,16 @@ func (st *state) stackHarmToBesides(c *protocol.CardView, removals, abilities bo
 		if !slices.ContainsFunc(it.Targets, func(ref protocol.TargetRefView) bool { return ref.ID == c.InstanceID }) {
 			// Before the item's own row is looked up: on a wide board
 			// most of the stack points at something else (#8623).
+			continue
+		}
+		if removals && abilities && st.activationRemoves(it, c) {
+			// #9574 (activated_removal_doom.go): Soul Snare's exile.
+			h.removed, found = true, true
+			continue
+		}
+		if removals && abilities && st.bouncesToken(it, c) {
+			// #9690 (pending_answers.go): a token returned to hand.
+			h.removed, found = true, true
 			continue
 		}
 		var card *protocol.CardView

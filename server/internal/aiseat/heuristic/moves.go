@@ -440,6 +440,8 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 
 	case legal.KindActivate:
 		cp := decode[activateParams](m.Params)
+		// #9464, #9477 (bounce_price.go): the picks it returns to hand.
+		defer p.markRowBounces(st, cp)()
 		// #8649: a hand row pays for the card it discards
 		// (hand_discard_row.go).
 		if v, why, ok := p.handDiscardRowValue(st, m, cp); ok {
@@ -839,11 +841,33 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 				return emptyActivation, "activate: that attacker is not attacking me"
 			}
 		}
+		// #9469: nor at a blocker in a fight between two other seats
+		// (combat_removal_blocker.go).
+		if !across && src != nil && combatRemovalRow(rowAt(src, cp.AbilityIndex)) {
+			if v, ok := p.theirBlockerRemoval(st, cp.Targets); ok {
+				if v <= 0 {
+					return emptyActivation, "activate: that fight is between two other players"
+				}
+				rowTargets = nil
+				tapV += v
+			}
+		}
 		// #7627: a row that declares it only taps (tap_entries.go).
 		if !across && src != nil {
 			if v, ok := p.tapRowValue(st, rowAt(src, cp.AbilityIndex), rowTargets); ok {
 				if v <= 0 {
 					return valueInResponse, "tap: it stops nothing"
+				}
+				rowTargets = nil
+				tapV += v
+			}
+		}
+		// #9466: a row that stops its pick attacking or blocking this turn
+		// (restrict_rows.go).
+		if !across && src != nil {
+			if v, ok := p.restrictRowValue(st, src, rowAt(src, cp.AbilityIndex), rowTargets); ok {
+				if v <= 0 {
+					return valueInResponse, "restrict: it stops nothing"
 				}
 				rowTargets = nil
 				tapV += v
@@ -943,6 +967,7 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			if pv := rowPurpose(src, cp.AbilityIndex); pv != nil {
 				st.moveDraws = pv.Draws
 			}
+			st.flickerTaps = flickersTapped(rowAt(src, cp.AbilityIndex)) // #9691 (tapped_flicker.go)
 		}
 		targetV, targetsPriced := p.pricedTargetsHarm(st, rowTargets, func(t targetRef) bool {
 			// #7274 (own_removal_row.go): an undeclared destroy or
@@ -951,8 +976,12 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 		}, func(t targetRef) *protocol.TargetPurposeView {
 			return p.countedLossEntry(st, entryAtDrawsX(entryAtX(p.giftEntry(st, rowEntryFor(src, cp.AbilityIndex, t), cp.XValue), cp.XValue, p.cfg.PriceXPumps), cp.XValue, p.cfg.PriceTargetDrawsX))
 		}, nil, src)
-		st.grantPay, st.moveDraws = nil, 0
+		st.grantPay, st.moveDraws, st.flickerTaps = nil, 0, false
 		targetV += benefitV + tapV + pmV + animV + fightV + dblV - keptWaste
+		// #9449: what removing an exile's source keeps (undone_exiles.go).
+		if !across {
+			targetV += p.rowUndoneExiles(st, src, cp)
+		}
 		if pmPriced {
 			targetsPriced = true
 		}
@@ -1061,6 +1090,8 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 				// #9043 (activated_sweep_net.go): a partial wipe at half of
 				// the whole wipe's price.
 				v -= p.activatedSweepExcess(st, ps, cp.XValue)
+				// #8946 (energy_x_draw.go): an energy X draw past the hand's room.
+				v -= p.energyXDrawWaste(st, row, cp.XValue)
 				// #7632 (searched_land_drop.go): a landcycling's land is
 				// this turn's drop. Only a declared one: Knight of the
 				// Reliquary's row declares `lands` and `tutors` for one land.
@@ -1451,6 +1482,9 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 		v -= p.sacrificeCost(st, cp.SacrificeIDs) + p.costLandColors(st, cp.SacrificeIDs)
 		// #8554: and the bot's commander its recast (outlet_commander.go).
 		v -= p.outletCommanderCharge(st, cp.SacrificeIDs)
+		// #9470: and what a creature makes, or a stolen commander
+		// (sacrificed_engine_cost.go).
+		v -= p.sacrificedEngineCharge(st, cp.SacrificeIDs)
 		v += p.clampSacrificeCredit(st, cp.SacrificeIDs)
 		// #4799: an Equipment unattached to pay the cost stays on the
 		// board and can be attached again, so it costs part of itself,
@@ -1709,6 +1743,10 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 	// #6659: a God below its devotion enters as an enchantment
 	// (god_devotion.go).
 	card = p.castAsGod(st, card)
+	// #9464, #9477 (bounce_price.go): the picks it returns to hand.
+	defer st.markBounces(p.cfg, cp.Targets, func(t targetRef) *protocol.PurposeView {
+		return castStatementPurpose(card, cp, t)
+	})()
 	// #7119: a discover's free cast at X=0 (replaced_value.go).
 	if p.freeXForHand(st, m, cp) {
 		return zeroXActivation, "cast declined: X would be 0, so the card goes to hand"
@@ -1795,7 +1833,7 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 	castEntry := func(t targetRef) *protocol.TargetPurposeView {
 		// #7575 (copy_held_legend.go): a declared token copy is read only
 		// where the legend rule takes it.
-		return p.copyEntry(st, t, entryAtTapped(entryAtEvenSplit(entryAtDrawsX(entryAtX(entryAtKicker(p.giftEntry(st, castEntryFor(card, cp, t), cp.XValue), cp, p.cfg.PriceKickedDamage), cp.XValue, p.cfg.PriceXPumps), cp.XValue, p.cfg.PriceTargetDrawsX), picksFor(targets, t), p.cfg.PriceEvenSplitDamage), len(cp.TeamworkIDs)))
+		return p.copyEntry(st, t, entryAtTapped(entryAtEvenSplit(entryAtDrawsX(entryAtX(entryAtKicker(p.giftEntry(st, p.spellTapEntry(castEntryFor(card, cp, t)), cp.XValue), cp, p.cfg.PriceKickedDamage), cp.XValue, p.cfg.PriceXPumps), cp.XValue, p.cfg.PriceTargetDrawsX), picksFor(targets, t), p.cfg.PriceEvenSplitDamage), len(cp.TeamworkIDs)))
 	}
 	// #9157: a gift that gives the bot nothing is kept for later, not
 	// aimed at somebody else (gift_to_player.go).
@@ -1821,6 +1859,10 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 	if p.uncounterableDeclined(st, targets, castEntry) {
 		return tapsNoneDeclined, "cast declined: its target can't be countered"
 	}
+	// #9114: a pay-unless counter at a caster who can pay (payable_tax.go).
+	if p.payableTaxDeclined(st, card, targets) {
+		return tapsNoneDeclined, "cast declined: its target's controller can pay the tax (#9114)"
+	}
 	st.moveDraws = castPurpose(card, cp).draws // own_draw_triggers.go
 	// #7976 (alt_cost_sacrifice.go): a counter saves nothing its own cost
 	// sacrifices.
@@ -1830,6 +1872,8 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		return castHarmful(card, cp, t) || p.castRemovesOwn(st, card, cp, t)
 	}, castEntry, card, card)
 	st.moveDraws, st.altPaid = 0, nil
+	// #9479 (tap_spells.go): a spell that only taps, by what the tap stops.
+	targetV += p.tapSpellDelta(st, targets, castEntry)
 	// #8571 (player_harm_cast.go): a cast that only makes a player discard
 	// or lose life is still a spell aimed at a player.
 	harmV, harmShare, onlyHarm := p.playerHarmCast(st, card, targets, castEntry)
@@ -1877,6 +1921,10 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 	targetV += p.fightBulletDelta(st, card, cp, targets, castEntry)
 	// #6568: one-for-one removal at a token (token_removal.go).
 	targetV -= p.tokenRemovalWaste(st, card, cp, targets, castEntry)
+	// #9467: what its own creature's exile gives back (own_pick_hold.go).
+	targetV += p.ridingReturns(st, card, cp, targets)
+	// #9449: what removing an exile's source keeps (undone_exiles.go).
+	targetV += p.castUndoneExiles(st, card, cp, targets)
 	// #7719: casualty's copy at the best other pick (casualty_copy.go).
 	targetV += p.casualtyCopyValue(st, card, cp, targets, func(t targetRef) bool {
 		return castHarmful(card, cp, t) || p.castRemovesOwn(st, card, cp, t)
@@ -2055,6 +2103,8 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		// enters (doomed_cast_body.go).
 		if !ps.doomedBody {
 			v += p.landfallCastValue(st, card)
+			// #9555 (filter_rows.go): a mana permanent that makes no extra mana.
+			v += p.filterRowsCastValue(card)
 			// #6595: an engine is also worth what its declared rows and
 			// counter statics yield over the next turns (engine_yield.go).
 			v += p.engineYieldValue(st, card)
@@ -2093,6 +2143,12 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		// would take.
 		if hv, why := p.heldSweepBodyCost(st, m, card, cp); hv > 0 {
 			v -= hv
+			finisherWhy += why
+		}
+		// #9035 (standing_sweep_commander.go): and a commander cast the
+		// share of its death an opponent's ready sweep would take.
+		if sv, why := p.standingSweepCommanderCost(st, card, cp); sv > 0 {
+			v -= sv
 			finisherWhy += why
 		}
 		// #7150: and what a draw that untaps its lands does (refunded_draw.go).
@@ -2379,6 +2435,9 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 	v -= p.sacrificeCost(st, cp.SacrificeIDs) + p.costLandColors(st, cp.SacrificeIDs)
 	// #8554: and the bot's commander its recast (outlet_commander.go).
 	v -= p.outletCommanderCharge(st, cp.SacrificeIDs)
+	// #9470: and what a creature makes, or a stolen commander
+	// (sacrificed_engine_cost.go).
+	v -= p.sacrificedEngineCharge(st, cp.SacrificeIDs)
 	v += p.clampSacrificeCredit(st, cp.SacrificeIDs)
 	// #7634: and what those deaths drain, at the life it is drained from
 	// (cast_death_drain.go).
@@ -2469,6 +2528,12 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 	if lost := p.castLockoutCost(st, m); lost > 0 {
 		v -= lost
 		reason += " (bars the bot's other spells this turn)"
+	}
+	// #9262 (seen_wipe.go): a permanent cast into a wipe the bot has
+	// seen in an opponent's hand.
+	if lost := p.seenWipeCastCost(st, card); lost > 0 {
+		v -= lost
+		reason += " (into a wipe seen in an opponent's hand)"
 	}
 	// #3521: a cast the holder's next pass closes (discover, cascade,
 	// rebound, Chandra's paid cast) is taken before the mana goes
@@ -2823,6 +2888,10 @@ func (st *state) opponentsChoiceValue(cfg Config, controller string, targets []t
 }
 
 func (st *state) cardTargetValue(cfg Config, id string) float64 {
+	if st.bounced[id] {
+		// #9464, #9477 (bounce_price.go): only returned to hand.
+		return st.bouncedTargetValue(cfg, id)
+	}
 	if c := st.bf[id]; c != nil {
 		// #6793 (symmetric_damage.go): a Descent into Avernus that kills
 		// the bot first, its own or an opponent's.
@@ -2899,6 +2968,8 @@ func (st *state) cardTargetValue(cfg Config, id string) float64 {
 			// #6719 (saga_chapters.go): the chapters a Saga has left.
 			base *= sagaShareLeft(c)
 		}
+		// #9465 (lifespan_target.go): the turns vanishing or fading leaves.
+		base *= st.lifespanShare(cfg, c)
 		// #2679: a commander comes back from the command zone, unless
 		// its next hit kills the bot (removal_threat.go, #6660). #8307
 		// (held_steals.go): and the bot's own card a Sower holds comes back,
@@ -3197,7 +3268,13 @@ func (p *Policy) valueOfTurnFaceUp(st *state, m legal.Move, sp specialActionPara
 	for _, id := range sp.ReturnIDs {
 		v -= st.selfReturnCost(st.bf[id])
 	}
-	if sp.Route == "morph" && strings.Contains(m.Label, "megamorph") {
+	megamorph := sp.Route == "morph" && strings.Contains(m.Label, "megamorph")
+	// #8989 (Config.FaceUpDeathIsLoss): a flip that leaves a 0/0 loses
+	// the creature (face_up_dies.go).
+	if c := st.bf[sp.CardID]; p.faceUpDies(c, megamorph) {
+		return v - p.cfg.SpecialActionValue - st.w.CreatureValue(c), "special action: turn_face_up" + xNote + ", but " + c.FaceUp.Name + " dies as a 0/0 (CR 704.5f)"
+	}
+	if megamorph {
 		return v * 1.1, "turn face up (megamorph, +1/+1 counter)" + bodyNote
 	}
 	return v, "special action: turn_face_up" + xNote + bodyNote + pumpNote

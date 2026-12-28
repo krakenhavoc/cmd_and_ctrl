@@ -30,6 +30,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Sacrifice this enchantment: Return target creature to its owner's hand.",
+			Purpose: game.Purpose{RemovesByBounce: true},
 			Cost:    effects.SacrificeThis(),
 			Targets: effects.TargetCreature("target creature"),
 			Effect:  effects.BounceTheTargetToHand,

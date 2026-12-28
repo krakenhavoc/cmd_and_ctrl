@@ -26,3 +26,15 @@ without it):
 
 A held card is still cast in the end step before the bot's turn, or at an
 attacker. [Measurement](../bot-measurements/7631-instants-spent-for-nothing.md).
+
+`Config.OwnPickKeepsHold` (#9467, `own_pick_hold.go`) closes a fifth way out.
+Unexplained Absence may also name one of the bot's own permanents, and no hold
+covers a cast that does, so "Swiftfoot Boots and Esix" went into the turn plan
+while "Esix" alone was held. The hold rules now read a cast without the picks of
+the bot's own that it removes and could have left out. A permanent the stack
+already takes still lets the cast go, since the face-down 2/2 must come first.
+Such a pick also no longer hides that the rest is one removal at one token
+(`TokenRemovalShare`), and the return for the bot's own creature is counted
+when the cast also takes something else. As with a token, a 2/2 replaces no mana
+rock, Equipment or commander.
+[Measurement](../bot-measurements/9467-its-own-permanent-frees-no-held-exile.md).

@@ -31,7 +31,7 @@ import (
 
 // --- counting ------------------------------------------------------
 
-// b43CreaturesOfSubtypeControlled counts every creature `controller`
+// b43CreaturesOfSubtypeControlled counts every permanent `controller`
 // controls with the given subtype, the source INCLUDED — Shaman of
 // the Pack's "the number of Elves you control", which counts the
 // Shaman itself because the Shaman is an Elf.
@@ -43,13 +43,7 @@ import (
 // `subtype` is judged as given: a caller reads its printed word through
 // its own text first (TextSubtype, CR 612.2, #3984).
 func B43CreaturesOfSubtypeControlled(g *game.Game, controller uuid.UUID, subtype string) int {
-	n := 0
-	for _, c := range g.BattlefieldCardsForEffect() {
-		if c.Controller == controller && c.IsCreature() && c.HasSubtype(subtype) {
-			n++
-		}
-	}
-	return n
+	return B26PermanentsOfSubtypeControlled(g, controller, subtype)
 }
 
 // b43TotalPowerControlled sums the current power of every creature

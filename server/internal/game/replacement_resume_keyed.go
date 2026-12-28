@@ -475,15 +475,12 @@ var replacementEventFields = map[string]replacementEventField{
 	"mustSettleNow": repFieldCarried,
 
 	// A draw.
-	"DrawPlayer":  repFieldCarried,
-	"DrawCount":   repFieldCarried,
-	"DrawCycled":  repFieldCarried,
-	"DrawFrom":    repFieldCarried,
-	"drawPending": repFieldCarried,
-	// The synthetic whole-instruction event (draw_instruction.go) is asked
-	// read-only and never pauses, so no frame holds it: if one ever did,
-	// it would not be keyed.
-	"DrawInstruction": repFieldGate,
+	"DrawPlayer":      repFieldCarried,
+	"DrawCount":       repFieldCarried,
+	"DrawCycled":      repFieldCarried,
+	"DrawFrom":        repFieldCarried,
+	"drawPending":     repFieldCarried,
+	"DrawInstruction": repFieldCarried,
 	"drawInstead":     repFieldCarried,
 	"drawAfter":       repFieldCarried,
 	"drawTail":        repFieldCarried,
@@ -537,6 +534,7 @@ var replacementEventFields = map[string]replacementEventField{
 	"EntersAsCopyOf":            repFieldCarried,
 	"copySourceID":              repFieldCarried,
 	"copySourcesChosen":         repFieldCarried,
+	"copyExceptCounters":        repFieldCarried,
 	"copyUntilEndOfTurn":        repFieldCarried,
 	"copyUntilTurnedFaceDown":   repFieldCarried,
 	"auraHost":                  repFieldCarried,
@@ -634,6 +632,7 @@ var replacementEventFields = map[string]replacementEventField{
 	"ManaSource":         repFieldGate,
 	"ManaColors":         repFieldGate,
 	"ManaFromTap":        repFieldGate,
+	"manaAsked":          repFieldGate,
 	"StepTransitionStep": repFieldGate,
 	"StepTransitionSeat": repFieldGate,
 	"ExtraTurnSeat":      repFieldGate,
@@ -847,16 +846,17 @@ type replacementEventSnapshot struct {
 	Source        *uuid.UUID           `json:"source,omitempty"`
 	MustSettleNow bool                 `json:"mustSettleNow,omitempty"`
 
-	DrawPlayer     *uuid.UUID            `json:"drawPlayer,omitempty"`
-	DrawCount      int                   `json:"drawCount,omitempty"`
-	DrawCycled     *uuid.UUID            `json:"drawCycled,omitempty"`
-	DrawFrom       *uuid.UUID            `json:"drawFrom,omitempty"`
-	DrawPending    []pendingDrawSnapshot `json:"drawPending,omitempty"`
-	DrawInstead    *insteadRunSnapshot   `json:"drawInstead,omitempty"`
-	DrawAfter      []insteadRunSnapshot  `json:"drawAfter,omitempty"`
-	DrawTail       int                   `json:"drawTail,omitempty"`
-	DrawThen       *drawThenSnapshot     `json:"drawThen,omitempty"`
-	KeywordInstead *insteadRunSnapshot   `json:"keywordInstead,omitempty"`
+	DrawPlayer      *uuid.UUID            `json:"drawPlayer,omitempty"`
+	DrawCount       int                   `json:"drawCount,omitempty"`
+	DrawInstruction bool                  `json:"drawInstruction,omitempty"`
+	DrawCycled      *uuid.UUID            `json:"drawCycled,omitempty"`
+	DrawFrom        *uuid.UUID            `json:"drawFrom,omitempty"`
+	DrawPending     []pendingDrawSnapshot `json:"drawPending,omitempty"`
+	DrawInstead     *insteadRunSnapshot   `json:"drawInstead,omitempty"`
+	DrawAfter       []insteadRunSnapshot  `json:"drawAfter,omitempty"`
+	DrawTail        int                   `json:"drawTail,omitempty"`
+	DrawThen        *drawThenSnapshot     `json:"drawThen,omitempty"`
+	KeywordInstead  *insteadRunSnapshot   `json:"keywordInstead,omitempty"`
 
 	KeywordAction      KeywordAction `json:"keywordAction,omitempty"`
 	KeywordActionCount int           `json:"keywordActionCount,omitempty"`
@@ -940,7 +940,8 @@ type replacementEventSnapshot struct {
 	SacrificeAfterEntry []moveTurnSnapshot `json:"sacrificeAfterEntry,omitempty"`
 	// S8-18: CopySelector.CopyOfX's picks so far (It Came from Planet
 	// Glurg).
-	CopySourcesChosen []uuid.UUID `json:"copySourcesChosen,omitempty"`
+	CopySourcesChosen  []uuid.UUID    `json:"copySourcesChosen,omitempty"`
+	CopyExceptCounters map[string]int `json:"copyExceptCounters,omitempty"`
 
 	// #4253 slice 2: a keyword action's tail (its data half), a counter
 	// placement and a life change.
@@ -1391,6 +1392,7 @@ func (g *Game) snapshotReplacementEvent(ev *ReplacementEvent, cen *ContinuationC
 		MustSettleNow:             ev.mustSettleNow,
 		DrawPlayer:                uuidPtrOrNil(ev.DrawPlayer),
 		DrawCount:                 ev.DrawCount,
+		DrawInstruction:           ev.DrawInstruction,
 		DrawCycled:                uuidPtrOrNil(ev.DrawCycled),
 		DrawFrom:                  uuidPtrOrNil(ev.DrawFrom),
 		DrawInstead:               drawInsteadSnapshotOrNil(ev.drawInstead),
@@ -1434,6 +1436,7 @@ func (g *Game) snapshotReplacementEvent(ev *ReplacementEvent, cen *ContinuationC
 		EntersAsCopyOf:            copyPrintedValues(ev.EntersAsCopyOf),
 		CopySource:                uuidPtrOrNil(ev.copySourceID),
 		CopySourcesChosen:         append([]uuid.UUID(nil), ev.copySourcesChosen...),
+		CopyExceptCounters:        copyStringIntMap(ev.copyExceptCounters),
 		CopyUntilEndOfTurn:        ev.copyUntilEndOfTurn,
 		CopyUntilTurnedFaceDown:   ev.copyUntilTurnedFaceDown,
 		AuraHostFixed:             ev.auraHostFixed,
@@ -1598,6 +1601,7 @@ func restoreReplacementEvent(s *replacementEventSnapshot) *ReplacementEvent {
 		mustSettleNow:             s.MustSettleNow,
 		DrawPlayer:                uuidOrNil(s.DrawPlayer),
 		DrawCount:                 s.DrawCount,
+		DrawInstruction:           s.DrawInstruction,
 		DrawCycled:                uuidOrNil(s.DrawCycled),
 		DrawFrom:                  uuidOrNil(s.DrawFrom),
 		drawTail:                  s.DrawTail,
@@ -1638,6 +1642,7 @@ func restoreReplacementEvent(s *replacementEventSnapshot) *ReplacementEvent {
 		EntersAsCopyOf:            copyPrintedValues(s.EntersAsCopyOf),
 		copySourceID:              uuidOrNil(s.CopySource),
 		copySourcesChosen:         append([]uuid.UUID(nil), s.CopySourcesChosen...),
+		copyExceptCounters:        copyStringIntMap(s.CopyExceptCounters),
 		copyUntilEndOfTurn:        s.CopyUntilEndOfTurn,
 		copyUntilTurnedFaceDown:   s.CopyUntilTurnedFaceDown,
 		auraHostFixed:             s.AuraHostFixed,
@@ -1929,6 +1934,7 @@ func (g *Game) snapshotReplacementSerials() ([]replacementSerialSnapshot, int) {
 // serials.
 func (g *Game) rebuildReplacementResumeLocked(s *replacementResumeSnapshot) *replacementResumeFrame {
 	ev := restoreReplacementEvent(&s.Event)
+	respellClauses(ev.stackItem, s.Event.StackItem, g.restoredSpellKeyLocked(ev.stackItem)) // #9635
 	if g.replacementsAppliedThisEvent == nil {
 		g.replacementsAppliedThisEvent = make(map[ReplacementEventID]map[ReplacementEffectID]bool)
 	}

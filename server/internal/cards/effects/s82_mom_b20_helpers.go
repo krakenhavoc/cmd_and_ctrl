@@ -57,7 +57,8 @@ func S82CombatDamageToPlayerOrBattleBy(ev game.Event, controller uuid.UUID, g *g
 // creatures of controller that pass pred and dealt the combat damage to first's
 // recipient in first's event batch: the "those Dragons" of a "whenever one or
 // more … deal combat damage" ability (CR 603.2c). They are read off the event
-// log, so one that has since left the battlefield is still named.
+// log; one that has since left the battlefield is not listed, since a card that
+// came back is a new object (CR 400.7).
 func S82BatchDamageDealers(g *game.Game, first game.Event, controller uuid.UUID, pred func(game.Card) bool) []uuid.UUID {
 	var out []uuid.UUID
 	seen := map[uuid.UUID]bool{}
@@ -65,7 +66,7 @@ func S82BatchDamageDealers(g *game.Game, first game.Event, controller uuid.UUID,
 		if ev.Batch != first.Batch || ev.Target != first.Target || seen[ev.Source] {
 			continue
 		}
-		if S82CombatDamageToPlayerOrBattleBy(ev, controller, g, pred) {
+		if S82CombatDamageToPlayerOrBattleBy(ev, controller, g, pred) && !MovedSince(g, ev.Source, ev.Seq) {
 			seen[ev.Source] = true
 			out = append(out, ev.Source)
 		}

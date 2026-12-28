@@ -29,10 +29,7 @@ func init() {
 				if !ok {
 					return nil
 				}
-				if err := effects.FinaleShuffleGraveyardIntoLibrary(ctx, who); err != nil {
-					return err
-				}
-				return effects.DrawCards{Player: item.Controller, N: 1}.Apply(ctx)
+				return effects.ShuffleGraveyardInThenDraw(ctx, who, 1)
 			},
 		}},
 	})

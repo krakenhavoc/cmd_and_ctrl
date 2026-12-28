@@ -311,17 +311,22 @@ func CountCardsInYourGraveyard(match CardPredicate) func(q game.CostQuery) int {
 	}
 }
 
-// countBattlefield is the shared walk under the two permanent counts.
+// CountBattlefield is the shared walk under the two permanent counts.
 // Reads the battlefield in place — the cast path holds the lock and
 // this runs once per modifier per cast — and skips the card being
-// cast, which is never a permanent while it is being cast.
+// cast, which is never a permanent while it is being cast. At an
+// Emperor table the caster sees only the permanents within their range
+// of influence (CR 801.11, #9490): Blasphemous Act costs {1} less for
+// each creature it can see, not each creature at the table. The
+// caster's own permanents are always in range (CR 801.2b).
 func CountBattlefield(q game.CostQuery, keep func(game.Card) bool) int {
 	if q.Game == nil || q.Game.Battlefield == nil {
 		return 0
 	}
 	n := 0
-	for _, c := range q.Game.Battlefield.Cards {
-		if c.InstanceID != q.Card.InstanceID && keep(c) {
+	for i := range q.Game.Battlefield.Cards {
+		c := &q.Game.Battlefield.Cards[i]
+		if c.InstanceID != q.Card.InstanceID && keep(*c) && q.Game.SeesForEffect(q.Controller, c) {
 			n++
 		}
 	}
@@ -378,10 +383,11 @@ func YouGainedLifeThisTurn() CostPredicate {
 // YouHaveDelirium passes when four or more card types appear among the
 // cards in the caster's graveyard (delirium is an ability word, not a keyword) — Drag to the Roots' "costs {2} less as long as there
 // are four or more card types among cards in your graveyard". Printed
-// type lines, as every graveyard read: a card there has no layers.
+// type lines, as every graveyard read: a card there has no layers. The card
+// being cast is never one of them: it is on the stack (CR 601.2a, #9405).
 func YouHaveDelirium() CostPredicate {
 	return func(q game.CostQuery) bool {
-		return q.Game != nil && B16CardTypesInGraveyard(q.Game, q.Controller) >= 4
+		return q.Game != nil && cardTypesInGraveyardExcept(q.Game, q.Controller, q.Card.InstanceID) >= 4
 	}
 }
 

@@ -23,7 +23,7 @@ func init() {
 		OracleID:     "f0e85b74-12fb-4d63-853e-7a3f41f731b4",
 		Name:         "Maximum Overdrive",
 		Completeness: effects.CompletenessFull,
-		Targets:      effects.TargetCreature("target creature"),
+		Targets:      effects.Beneficial(effects.TargetCreature("target creature")),
 		Purpose: game.Purpose{
 			Answers: game.AnswerSurvive | game.AnswerCombatGrant,
 			Targets: game.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "deathtouch", "indestructible")),

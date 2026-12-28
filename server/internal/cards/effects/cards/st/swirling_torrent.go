@@ -27,9 +27,9 @@ func init() {
 			effects.ModeDoing("Put target creature on top of its owner's library.",
 				effects.TargetCreature("target creature"),
 				effects.TuckTheModesTargetOnTopOfItsOwnersLibrary),
-			effects.ModeDoing("Return target creature to its owner's hand.",
+			effects.ModeWithPurpose(effects.ModeDoing("Return target creature to its owner's hand.",
 				effects.TargetCreature("target creature"),
-				effects.TyrantsScornBounce),
+				effects.TyrantsScornBounce), game.Purpose{RemovesByBounce: true}),
 		),
 	})
 }

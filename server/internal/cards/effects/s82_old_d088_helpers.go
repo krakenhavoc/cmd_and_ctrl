@@ -137,7 +137,8 @@ func OldD088LinessaStage(g *game.Game, source, player uuid.UUID, stage int, pick
 }
 
 // OldD088LinessaPicked returns the chosen permanent and hands on to `next`
-// (the tail that asks the following stage) once it has gone.
+// (the tail that asks the following stage) once it has gone. The pick may be
+// Linessa herself, back as a new object (AsGroupMember).
 func OldD088LinessaPicked(g *game.Game, r game.CardsChosen, next game.TailRef) error {
 	stage := 0
 	if len(r.Nums) > 0 {
@@ -151,7 +152,7 @@ func OldD088LinessaPicked(g *game.Game, r game.CardsChosen, next game.TailRef) e
 	if len(r.Picked) == 0 || !OnBattlefield(g, r.Picked[0]) {
 		return tail.Run(g, nil)
 	}
-	return BounceToHand{Target: r.Picked[0], ThenTail: tail}.Apply(KeyedContext(g, r.Chooser, source))
+	return BounceToHand{Target: r.Picked[0], ThenTail: tail}.Apply(KeyedContext(g, r.Chooser, source).AsGroupMember())
 }
 
 // --- Imperial Mask ---

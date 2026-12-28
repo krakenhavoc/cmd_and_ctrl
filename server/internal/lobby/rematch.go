@@ -30,6 +30,13 @@ package lobby
 // Closing keeps the new table and whoever it already holds; it only stops
 // anyone else being carried over.
 //
+// # Teams
+//
+// At a team table everyone sits where they sat, whatever order they
+// accept in, so the teams and an Emperor table's roles come along
+// (#9353, seat_place.go). Elsewhere they sit in the order they accept,
+// after the host and the bots.
+//
 // # Private
 //
 // The new table has no invite and no listing: its two invites are revoked
@@ -158,6 +165,9 @@ type rematchSeatSpec struct {
 	deckPower float64
 	cards     []game.Card
 	host      bool
+	// place is their seat at the old table, which at a team table they
+	// take again (seat_place.go).
+	place int
 }
 
 // humanAsked reports whether the offer asks seat s: a human other than
@@ -206,13 +216,34 @@ func (l *Lobby) armRematchReleaseLocked(entry *gameEntry) {
 	if entry.rematchDecks == nil || entry.rematchTimer != nil {
 		return
 	}
-	entry.rematchTimer = time.AfterFunc(rematchKeep, func() {
-		l.mu.Lock()
-		defer l.mu.Unlock()
-		if entry.rematch == nil {
-			entry.rematchDecks = nil
+	entry.rematchTimer = time.AfterFunc(rematchKeep, func() { l.releaseRematchDecks(entry) })
+}
+
+// releaseRematchDecks drops the kept decks of a table nobody offered a
+// rematch at, and tells whoever still looks at the results screen that
+// there is none to offer (#9637).
+func (l *Lobby) releaseRematchDecks(entry *gameEntry) {
+	l.mu.Lock()
+	if entry.rematch != nil {
+		l.mu.Unlock()
+		return
+	}
+	entry.rematchDecks = nil
+	var broadcast func()
+	if l.games[entry.meta.ID] == entry {
+		var err error
+		broadcast, err = l.applyLocked(entry.meta.ID, entry, func() error {
+			entry.room.SetRematchUnavailable(true)
+			return nil
+		})
+		if err != nil {
+			slog.Default().Warn("rematch: pushing that none is left failed", "game_id", entry.meta.ID, "err", err)
 		}
-	})
+	}
+	l.mu.Unlock()
+	if broadcast != nil {
+		broadcast()
+	}
 }
 
 // rematchViewLocked is the offer as the room stamps it, nil for none.
@@ -346,6 +377,9 @@ func (l *Lobby) OfferRematch(oldID, hostPlayer uuid.UUID) (RematchResult, error)
 	var broadcast func()
 	l.mu.Lock()
 	offer.newID = res.Game.ID
+	if e, ok := l.games[res.Game.ID]; ok {
+		e.rematchOf = oldID
+	}
 	offer.open = len(offer.undecidedLocked(entry)) > 0
 	if !offer.open {
 		l.closeRematchLocked(entry)
@@ -415,12 +449,12 @@ func (l *Lobby) makeRematchTable(name string, seats []SeatInfo, decks map[uuid.U
 			if s.BotKeyOwner != parseUUIDOrNil(hostSeat.UserID) {
 				continue
 			}
-			if _, _, err := l.AddBotOnKey(newID, s.Name, s.BotTier, s.BotDeck, s.DeckName, cards, s.BotKeyOwner, s.BotKeyModel); err != nil {
+			if _, _, err := l.addBot(newID, s.Name, s.BotTier, s.BotDeck, s.DeckName, cards, s.BotKeyOwner, s.BotKeyModel, s.Seat); err != nil {
 				slog.Default().Warn("rematch: seating a bot failed", "game_id", newID, "bot", s.Name, "err", err)
 			}
 			continue
 		}
-		if _, _, err := l.AddBot(newID, s.Name, s.BotTier, s.BotDeck, s.DeckName, cards); err != nil {
+		if _, _, err := l.addBot(newID, s.Name, s.BotTier, s.BotDeck, s.DeckName, cards, uuid.Nil, "", s.Seat); err != nil {
 			slog.Default().Warn("rematch: seating a bot failed", "game_id", newID, "bot", s.Name, "err", err)
 		}
 	}
@@ -478,6 +512,7 @@ func seatSpecOf(s SeatInfo, cards []game.Card, host bool) rematchSeatSpec {
 		deckPower: s.DeckPower,
 		cards:     cards,
 		host:      host,
+		place:     s.Seat,
 	}
 	if s.DiscordID != "" {
 		spec.identity = DiscordIdentity{ID: s.DiscordID, GlobalName: s.DisplayName, AvatarHash: s.DiscordAvatarHash}
@@ -513,6 +548,7 @@ func (l *Lobby) seatRematch(id uuid.UUID, spec rematchSeatSpec) (uuid.UUID, erro
 		}
 	}
 	var p *game.Player
+	var place int
 	var err error
 	broadcast, err = l.applyLocked(id, entry, func() error {
 		added, addErr := entry.room.Game.AddPlayer(spec.name, spec.cards)
@@ -520,6 +556,9 @@ func (l *Lobby) seatRematch(id uuid.UUID, spec rematchSeatSpec) (uuid.UUID, erro
 			return addErr
 		}
 		p = added
+		if place, addErr = l.takePlaceLocked(entry, p, spec.place); addErr != nil {
+			return addErr
+		}
 		// AddPlayer installs the deck; ReplaceDeck marks it a real one.
 		if err := entry.room.Game.ReplaceDeck(p.ID, spec.cards); err != nil {
 			return err
@@ -545,7 +584,7 @@ func (l *Lobby) seatRematch(id uuid.UUID, spec rematchSeatSpec) (uuid.UUID, erro
 	seat := SeatInfo{
 		PlayerID:     p.ID,
 		Name:         p.Name,
-		Seat:         p.Seat,
+		Seat:         place,
 		DeckName:     spec.deckName,
 		deckLabel:    spec.deckLabel,
 		DeckUploaded: true,
@@ -561,7 +600,7 @@ func (l *Lobby) seatRematch(id uuid.UUID, spec rematchSeatSpec) (uuid.UUID, erro
 	if spec.userID != uuid.Nil {
 		seat.UserID = spec.userID.String()
 	}
-	entry.meta.Players = append(entry.meta.Players, seat)
+	seatPlayerLocked(entry, seat)
 	l.persistSeatsLocked(entry)
 	l.syncHostLocked(entry)
 	l.touchLocked(entry) // ADR 0211 §1: seated by a rematch accept

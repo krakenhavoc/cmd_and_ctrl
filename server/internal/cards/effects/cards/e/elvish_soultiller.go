@@ -51,10 +51,5 @@ var elvishSoultillerTypeChosen = effects.CreatureTypeChosen("then/s82-old-d032-e
 			}
 		}
 	}
-	for _, id := range ids {
-		if err := (effects.ReturnFromGraveyard{Target: id, Dest: game.ZoneLibrary}).Apply(ctx); err != nil {
-			return err
-		}
-	}
-	return effects.ShuffleLibrary{Player: o.Tail.Player}.Apply(ctx)
+	return effects.ShuffleGraveyardCardsIn(ctx.Game, ids, o.Tail.Player)
 })

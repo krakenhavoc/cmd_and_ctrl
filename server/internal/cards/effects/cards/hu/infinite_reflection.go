@@ -70,5 +70,5 @@ func infiniteReflectionEntered(g *game.Game, item *game.StackItem) error {
 		OfObject: that,
 		Duration: effects.CopyIndefinite,
 		Label:    "Infinite Reflection — becomes a copy of the enchanted creature",
-	}.Apply(ctx)
+	}.Apply(ctx.AsGroupMember())
 }

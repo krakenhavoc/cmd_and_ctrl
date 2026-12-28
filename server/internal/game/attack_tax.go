@@ -701,6 +701,8 @@ func (g *Game) payAttackTaxLocked(payer uuid.UUID, price AttackTaxPrice, params 
 	if err := g.combatCostRefusalLocked(payer, price.NonMana, params.Pay); err != nil {
 		return err
 	}
+	g.payingAttackCost = true
+	defer func() { g.payingAttackCost = false }()
 	source, label := uuid.Nil, "attack tax"
 	if len(price.Lines) > 0 {
 		source, label = price.Lines[0].Source, price.Lines[0].Label

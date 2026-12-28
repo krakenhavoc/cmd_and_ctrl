@@ -129,18 +129,15 @@ func B17OpponentHasMoreLifeThanAnother(g *game.Game, controller, opp uuid.UUID) 
 	return false
 }
 
-// b17AttackersAllAvoid reports whether every creature `attacker`
-// controls that is attacking right now is attacking someone other
-// than `player` — Firemane Commando's "if none of those creatures
-// attacked you". Read at resolution against the combat state, which
-// AttackingTarget carries until combat ends.
+// B17AttackersAllAvoid reports whether none of the creatures `attacker`
+// attacked with this combat attacked `player` — Firemane Commando's "if none
+// of those creatures attacked you". It reads the declaration, so what happens
+// to the creatures afterwards changes nothing, and one that attacked a
+// planeswalker or a battle didn't attack its controller or protector (CR
+// 508.6). Both are the card's rulings.
 func B17AttackersAllAvoid(g *game.Game, attacker, player uuid.UUID) bool {
-	for _, id := range B13AttackingCreaturesYouControl(g, attacker) {
-		c, ok := g.LookupCardForEffect(id)
-		if !ok {
-			continue
-		}
-		if g.DefendingPlayerForAttackForEffect(c.AttackingTarget) == player {
+	for _, a := range g.TurnTally.Attacks {
+		if a.PhaseID == g.Turn.PhaseID && a.Defender == player && g.AttackIsPlayersForEffect(a, attacker) {
 			return false
 		}
 	}
@@ -388,7 +385,7 @@ func B17PutCounterOnEachVampireYouControl(g *game.Game, item *game.StackItem) er
 	vampire := g.TextReaderForEffect(item).TextSubtype("Vampire")
 	var ids []uuid.UUID
 	for _, c := range g.BattlefieldCardsForEffect() {
-		if c.Controller == item.Controller && c.IsCreature() && c.HasSubtype(vampire) {
+		if c.Controller == item.Controller && c.HasSubtype(vampire) {
 			ids = append(ids, c.InstanceID)
 		}
 	}

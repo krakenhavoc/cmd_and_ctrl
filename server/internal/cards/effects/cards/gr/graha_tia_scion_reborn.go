@@ -24,7 +24,7 @@ import (
 // as Pantlaza, Sun-Favored's does its discover: a trigger whose "may"
 // is declined, or whose life cannot be paid, does nothing and leaves
 // the turn's one use for a later spell. The use is therefore recorded
-// (Game.NoteDoneThisTurn) only when the life is paid and the Hero made,
+// (B28NoteDoneThisTurn) only when the life is paid and the Hero made,
 // and it is read when the ability triggers (so no trigger is put on the
 // stack once it is spent) and again as it resolves (so the second of
 // two triggers stacked before either resolved does nothing).
@@ -59,13 +59,13 @@ const (
 // grahaTiaNotYetDone keeps the trigger off the stack once the turn's
 // one use has been spent.
 func grahaTiaNotYetDone(_ game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-	return source != nil && g.ResolvedThisTurn(source.InstanceID, grahaTiaDoneLabel) == 0
+	return source != nil && !effects.B28DoneThisTurn(g, source, grahaTiaDoneLabel)
 }
 
 // grahaTiaThrowWideTheGates asks, as the ability resolves, whether to
 // pay X life, and makes the Hero only if that was paid.
 func grahaTiaThrowWideTheGates(g *game.Game, item *game.StackItem) error {
-	if g.ResolvedThisTurn(item.SourceCardID, grahaTiaDoneLabel) > 0 {
+	if effects.B28ItemDoneThisTurn(g, item, grahaTiaDoneLabel) {
 		return nil
 	}
 	x := effects.TriggeringSpellManaValue(g, item)
@@ -90,7 +90,7 @@ func grahaTiaCanPay(g *game.Game, item *game.StackItem, x int) bool {
 // up the turn.
 func grahaTiaPayAndCreate(ctx *effects.Context, x int) error {
 	g, item := ctx.Game, ctx.Item
-	if g.ResolvedThisTurn(item.SourceCardID, grahaTiaDoneLabel) > 0 || !grahaTiaCanPay(g, item, x) {
+	if effects.B28ItemDoneThisTurn(g, item, grahaTiaDoneLabel) || !grahaTiaCanPay(g, item, x) {
 		return nil
 	}
 	if err := g.PayLifeForEffect(item.SourceCardID, item.Controller, x); err != nil {
@@ -99,7 +99,7 @@ func grahaTiaPayAndCreate(ctx *effects.Context, x int) error {
 		}
 		return err
 	}
-	g.NoteDoneThisTurn(item.SourceCardID, grahaTiaDoneLabel)
+	effects.B28NoteDoneThisTurn(g, item, grahaTiaDoneLabel)
 	opts := game.TokenEntryOptions{}
 	if x > 0 {
 		opts.Counters = map[string]int{game.CounterPlusOne: x}

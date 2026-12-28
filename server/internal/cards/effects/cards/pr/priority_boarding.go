@@ -50,11 +50,11 @@ func priorityBoardingRef(source *game.Card) game.ObjectRef {
 	return game.ObjectRef{ID: source.InstanceID, Epoch: source.ObjectEpoch}
 }
 
-// priorityBoardingRevealedThisTurn reports whether this object revealed this
-// turn.
-func priorityBoardingRevealedThisTurn(g *game.Game, ref game.ObjectRef) bool {
+// priorityBoardingRevealedThisTurn reports whether `by` revealed with this
+// object's ability this turn (CR 603.2h: "its source's controller").
+func priorityBoardingRevealedThisTurn(g *game.Game, ref game.ObjectRef, by uuid.UUID) bool {
 	for _, ev := range g.EventsThisTurn() {
-		if ev.Kind == game.EventRevealCards && ev.CauseSource != nil && *ev.CauseSource == ref {
+		if ev.Kind == game.EventRevealCards && ev.Actor == by && ev.CauseSource != nil && *ev.CauseSource == ref {
 			return true
 		}
 	}
@@ -65,7 +65,7 @@ func priorityBoardingRevealedThisTurn(g *game.Game, ref game.ObjectRef) bool {
 // not been made this turn.
 func priorityBoardingRolled(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 	return ev.Kind == game.EventRollDie && ev.Actor == source.Controller &&
-		!priorityBoardingRevealedThisTurn(g, priorityBoardingRef(source))
+		!priorityBoardingRevealedThisTurn(g, priorityBoardingRef(source), source.Controller)
 }
 
 // priorityBoardingReveal reveals the top card, carrying the die's result.
@@ -73,8 +73,11 @@ func priorityBoardingReveal(g *game.Game, item *game.StackItem) error {
 	if item.Trigger == nil {
 		return nil
 	}
-	ref := game.ObjectRef{ID: item.SourceCardID, Epoch: item.SourceEpoch}
-	if priorityBoardingRevealedThisTurn(g, ref) {
+	ref, ok := g.SourceObjectForEffect(item)
+	if !ok {
+		ref = game.ObjectRef{ID: item.SourceCardID}
+	}
+	if priorityBoardingRevealedThisTurn(g, ref, item.Controller) {
 		return nil
 	}
 	p := g.PlayerByIDForEffect(item.Controller)

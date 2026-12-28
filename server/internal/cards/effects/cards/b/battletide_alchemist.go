@@ -27,9 +27,10 @@ func init() {
 		Name:         "Battletide Alchemist",
 		Completeness: effects.CompletenessFull,
 		Replacements: []game.ReplacementEffect{{
-			Watches:    []game.EventKind{game.EventDealDamage},
-			Prevention: true, // CR 615.1a
-			Optional:   true,
+			Watches:         []game.EventKind{game.EventDealDamage},
+			Prevention:      true,                          // CR 615.1a
+			PreventionNames: game.PreventionNamesRecipient, // CR 801.13b
+			Optional:        true,
 			AppliesTo: func(ev *game.ReplacementEvent, g *game.Game, src *game.Card) bool {
 				return src != nil && ev.Kind == game.RepEventDamage && ev.DamageAmount > 0 &&
 					g.PlayerByIDForEffect(ev.DamageTarget) != nil && oldD056Clerics(g, src) > 0

@@ -316,6 +316,35 @@ func TestOcelotPrideWithoutTheBlessingMakesOneCat(t *testing.T) {
 // With the blessing the Cat is made first and then every token that
 // entered this turn is copied: the earlier token and the new Cat, each
 // once, and the copies are not copied in turn.
+// CR 702.131b: "any time you control ten or more permanents". The Cat is the
+// tenth, so the rest of the same ability already has the blessing.
+func TestOcelotPrideCatAsTheTenthPermanentGivesTheBlessingAtOnce(t *testing.T) {
+	for _, relics := range []int{6, 7} { // with Ocelot Pride and the earlier token: eight or nine
+		g, me := ocelotSetup(t, false)
+		for i := 0; i < relics; i++ {
+			effectstest.PushPermanentForTest(g, me.ID, "Relic", "", "Artifact")
+		}
+		g.WithWriteLock(func() {
+			if err := g.ChangePlayerLifeForEffect(uuid.Nil, me.ID, 1); err != nil {
+				t.Fatal(err)
+			}
+		})
+		if me.CitysBlessing {
+			t.Fatal("setup: the blessing came before the Cat")
+		}
+		before := ocelotTokens(g, me)
+		effectstest.AdvanceToEndStepOf(t, g, 0)
+		effectstest.PassPriorityAroundTable(t, g)
+		want := before + 1
+		if relics == 7 {
+			want = 2 * (before + 1)
+		}
+		if got := ocelotTokens(g, me); got != want {
+			t.Errorf("%d permanents before the Cat: %d tokens, want %d", relics+2, got, want)
+		}
+	}
+}
+
 func TestOcelotPrideWithTheBlessingCopiesEveryTokenThatEnteredThisTurn(t *testing.T) {
 	g, me := ocelotSetup(t, true)
 	g.WithWriteLock(func() {

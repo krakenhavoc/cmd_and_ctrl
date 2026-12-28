@@ -231,3 +231,53 @@ func TestLumberingLaundryFaceDownHasNoLook(t *testing.T) {
 		t.Errorf("turned up: %q face down %v", c.Name, c.FaceDown)
 	}
 }
+
+// CR 708.5: the look goes with control. The player who takes a face-down
+// creature sees what it is and is offered its turn-face-up action; the
+// player it was taken from may not look until they have it back.
+func TestAStolenFaceDownCreatureIsSeenByItsNewController(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	effectstest.AdvanceToMain(t, g)
+	me, opp := g.Seats[g.Turn.ActiveSeat], g.Seats[(g.Turn.ActiveSeat+1)%len(g.Seats)]
+	id := effectstest.ManifestTop(t, g, opp, effectstest.BearCard())
+	looks := func(when string, wantMe, wantOpp bool) {
+		t.Helper()
+		if got := fdLookView(t, g, me.ID.String(), id); got.FaceVisible != wantMe || (len(got.SpecialActions) > 0) != wantMe {
+			t.Errorf("%s: the thief may look %v with %d actions, want %v", when, got.FaceVisible, len(got.SpecialActions), wantMe)
+		}
+		if got := fdLookView(t, g, opp.ID.String(), id); got.FaceVisible != wantOpp {
+			t.Errorf("%s: the owner may look %v, want %v", when, got.FaceVisible, wantOpp)
+		}
+		if fdLookView(t, g, protocol.SpectatorViewerID, id).FaceVisible {
+			t.Errorf("%s: a spectator may look", when)
+		}
+	}
+	looks("before", false, true)
+	effectstest.CastCatalogSpell(t, g, "Act of Treason", "Sorcery", entryFilterOracle(t, "Act of Treason"),
+		[]game.TargetRef{{Kind: game.TargetCard, ID: id}})
+	effectstest.PassPriorityAroundTable(t, g)
+	looks("stolen", true, false)
+	for g.Turn.ActiveSeat == me.Seat {
+		if _, err := g.AdvanceStep(); err != nil {
+			t.Fatal(err)
+		}
+	}
+	looks("given back", false, true)
+}
+
+// What the whole table was shown stays shown when control changes.
+func TestARevealedFaceDownCreatureStaysKnownWhenStolen(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	effectstest.AdvanceToMain(t, g)
+	opp := g.Seats[(g.Turn.ActiveSeat+1)%len(g.Seats)]
+	id := effectstest.ManifestTop(t, g, opp, effectstest.BearCard())
+	g.WithWriteLock(func() { g.RevealForEffect(game.RevealSpec{Player: opp.ID, Cards: []uuid.UUID{id}}) })
+	effectstest.CastCatalogSpell(t, g, "Act of Treason", "Sorcery", entryFilterOracle(t, "Act of Treason"),
+		[]game.TargetRef{{Kind: game.TargetCard, ID: id}})
+	effectstest.PassPriorityAroundTable(t, g)
+	for _, p := range g.Seats {
+		if !fdLookView(t, g, p.ID.String(), id).FaceVisible {
+			t.Errorf("%s forgot a card the table was shown", p.Name)
+		}
+	}
+}

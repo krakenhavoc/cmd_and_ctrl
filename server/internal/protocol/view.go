@@ -101,6 +101,10 @@ type GameView struct {
 	// 0164), stamped by the room and reduced per viewer by FilterViewFor.
 	// Nil until a rematch is offered.
 	Rematch *RematchView `json:"rematch,omitempty"`
+	// RematchUnavailable is true when the server no longer keeps the
+	// decks a rematch needs (a table restored after a restart, or one that
+	// ended long ago), so an offer would only be refused (#9637).
+	RematchUnavailable bool `json:"rematch_unavailable,omitempty"`
 	// IdleCloseAt is when the server will close this started game for
 	// having had no human move (ADR 0211 §6), RFC 3339 UTC, stamped by
 	// the room from the lobby's warning. Omitted until the game is
@@ -1276,6 +1280,10 @@ type PendingChoiceView struct {
 	// present only on trigger_prompt and pick_target choices.
 	DoubledBy     string `json:"doubled_by,omitempty"`
 	DoubledByName string `json:"doubled_by_name,omitempty"`
+	// AboutPlayer is the player this trigger is for, where the ability
+	// triggered once for each player of the active team (CR 805.4d,
+	// #9448): the instances have one label. Absent otherwise.
+	AboutPlayer string `json:"about_player,omitempty"`
 	// SharedTargetKey is, on a trigger's pick_target, the trigger's
 	// identity as card and ability (game.PendingChoice.SharedTargetKey,
 	// #3817): every copy of one card shares it, two abilities do not.
@@ -2983,7 +2991,8 @@ type AssistPromptView struct {
 type DelveView struct {
 	// Options are the cards in the caster's own graveyard that may be
 	// exiled, in the server's payment order (lands first, then cards
-	// with no graveyard cast surface, then the rest, oldest first) —
+	// with no graveyard use, then cards that can be cast or have an
+	// ability that works from there, oldest first) —
 	// the order a bot with no fuel policy pays from, which is what the
 	// picker's "Choose for me" button fills from (ADR 0100 owner
 	// decision 2). The spell itself is never among them.
@@ -3163,6 +3172,10 @@ type ReplacementOptionView struct {
 	// kind (#9103).
 	DoubledBy     string `json:"doubled_by,omitempty"`
 	DoubledByName string `json:"doubled_by_name,omitempty"`
+	// AboutPlayer is the player this trigger is for, where the ability
+	// triggered once for each player of the active team (CR 805.4d,
+	// #9448): the instances have one label. Absent otherwise.
+	AboutPlayer string `json:"about_player,omitempty"`
 
 	// hidden marks a row that names a card in a hidden zone (#7555);
 	// filterPendingChoices takes its words and card from everyone but the
@@ -3219,6 +3232,14 @@ type StackItemView struct {
 	// time the spell is on the stack, so the labels have to travel
 	// with the item. Added by #764 (ADR 0065 §7).
 	ModeLabels []string `json:"mode_labels,omitempty"`
+	// ModePurposes is, on a triggered item, the declared purpose of each
+	// chosen mode (#9690): one entry per entry of Modes, null for a mode
+	// that declares none, so a target's Mode indexes it. A triggered
+	// ability's row does not list its modes, so without this a policy
+	// cannot tell Hullbreaker Horror's permanent bounce from its spell
+	// one. Absent when no chosen mode declares a purpose, and on a spell or
+	// an activation, whose card and row list their modes.
+	ModePurposes []*PurposeView `json:"mode_purposes,omitempty"`
 	// Spliced names the cards whose text was spliced onto this spell
 	// (ADR 0202, CR 702.47a), in the order that text happens. They were
 	// revealed as it was cast, so this is public. Their targets are in
@@ -3289,6 +3310,10 @@ type StackItemView struct {
 	// effect caused this additional trigger (CR 603.2d).
 	DoubledBy     string `json:"doubled_by,omitempty"`
 	DoubledByName string `json:"doubled_by_name,omitempty"`
+	// AboutPlayer is the player this trigger is for, where the ability
+	// triggered once for each player of the active team (CR 805.4d,
+	// #9448): the instances have one label. Absent otherwise.
+	AboutPlayer string `json:"about_player,omitempty"`
 
 	// ManaSpent / ColorsSpent are what paid for this spell (#761):
 	// how many mana, and the distinct COLOURS among them in WUBRG
@@ -3497,7 +3522,7 @@ type PlayerView struct {
 	// LossCause is why an eliminated player left (#4879): the engine's
 	// game.LossCause, the same vocabulary as a LogEliminated entry's
 	// cause ("life", "empty_draw", "poison", "commander_damage",
-	// "effect", "concede"). Public, like the log line. Empty while the
+	// "effect", "concede", "draw", "team"). Public, like the log line. Empty while the
 	// player plays, and for a player restored from a snapshot that
 	// predates it. The client draws the decked-out cue and its "Decked"
 	// stone for "empty_draw" (CR 704.5b).
@@ -4105,8 +4130,8 @@ type OutcomeView struct {
 	Winner     string `json:"winner,omitempty"`
 	WinnerSeat *int   `json:"winner_seat,omitempty"`
 	// Winners and WinnerSeats name every winner of a game several
-	// players won at once (S8-16: Princess Twilight Sparkle, Team-Up!),
-	// in seat order; Winner and WinnerSeat are then absent. Omitted for
+	// players won at once (S8-16: a team's win, Princess Twilight
+	// Sparkle, Team-Up!), in seat order; Winner and WinnerSeat are then absent. Omitted for
 	// a game with one winner and for a draw.
 	Winners     []string `json:"winners,omitempty"`
 	WinnerSeats []int    `json:"winner_seats,omitempty"`
@@ -4318,6 +4343,13 @@ type CardView struct {
 	// it to decide whether removal is worth casting. Cleared at the
 	// cleanup step and on zone exit; omitted when zero. Added in #667.
 	RegenerationShields int `json:"regeneration_shields,omitempty"`
+	// UmbraArmor is how many Auras attached to this permanent would each
+	// replace its destruction with umbra armor (CR 702.89a: "If enchanted
+	// permanent would be destroyed, instead remove all damage marked on
+	// it and destroy this Aura"), their own or granted (Umbra Mystic).
+	// Public, like the Auras. Battlefield only; omitted when zero
+	// (#9010).
+	UmbraArmor int `json:"umbra_armor,omitempty"`
 	// ExiledIfItDies names the effects that would exile this permanent
 	// instead if it died now (ADR 0108 §1 decision 6): Lava Coil's "if
 	// that creature would die this turn, exile it instead", by source
@@ -4750,6 +4782,12 @@ type CardView struct {
 	// Not redacted: attachment is public battlefield state exactly
 	// like attacking_target. Added in S24 (ADR 0036 decision 13).
 	AttachedTo *TargetRefView `json:"attached_to,omitempty"`
+	// HostLostGrants is set on an attachment whose host lost all
+	// abilities after it became attached (CR 613.1f, 613.7): the host
+	// doesn't have the abilities this card grants it, a ward among them
+	// (#9608, Turn to Frog on a creature wearing Lavaspur Boots). Its
+	// power and toughness bonus still applies.
+	HostLostGrants bool `json:"host_lost_grants,omitempty"`
 	// Auto signals that this card is in the S14 effect catalog —
 	// when it resolves (or ETBs), a registered effect fires
 	// automatically rather than relying on manual sandbox clicks.
@@ -5243,6 +5281,14 @@ type CardView struct {
 	// cleared with it. Bot data: a creature is priced for what it will
 	// still be next turn.
 	TemporaryKeywords []string `json:"temporary_keywords,omitempty"`
+	// TemporaryPower and TemporaryToughness are how much of Power and
+	// Toughness a resolved "gets +P/+T until end of turn" effect gives this
+	// permanent until the end of the current turn (#9463,
+	// game.TemporaryPTForEffect): Finality's -4/-4 is -4 and -4. Already
+	// counted in Power and Toughness. Battlefield only, public like them,
+	// and cleared with TemporaryKeywords. Bot data, for the same reason.
+	TemporaryPower     int `json:"temporary_power,omitempty"`
+	TemporaryToughness int `json:"temporary_toughness,omitempty"`
 	// CreatureThisTurnOnly says this permanent, whose printed card is
 	// not a creature, is one only until the current turn ends (#7833,
 	// game.CreatureOnlyThisTurnForEffect): Bello, Bard of the Brambles'
@@ -6900,6 +6946,9 @@ type ActivatedAbilityView struct {
 	// client's X picker offers these values only. Absent on every other
 	// row.
 	XValues []int `json:"x_values,omitempty"`
+	// CycleTrigger is the card's own "when you cycle this card" trigger,
+	// on the cycling row that sets it off (CR 702.29c, #8753). Bot data.
+	CycleTrigger *CycleTriggerView `json:"cycle_trigger,omitempty"`
 	// Equip marks a CR 702.6 equip ability (game.ActivatedAbility.Equip,
 	// set by effects.EquipAbility and nothing else, #1208). Absent on
 	// every other row. Bot data (#2449): an equip that moves an
@@ -7499,6 +7548,11 @@ type TurnView struct {
 	// board is already visible — so it survives the per-viewer filter
 	// unredacted. Added in S27.
 	AttackTargets []AttackTargetView `json:"attack_targets,omitempty"`
+	// TeamAttackDeclared is set in declare_attackers at a table with shared
+	// team turns once the active team's combined attack is declared (CR
+	// 805.10b, #9438): neither teammate may change it, and the active seat
+	// has priority over it next. Absent at any other table. Public.
+	TeamAttackDeclared bool `json:"team_attack_declared,omitempty"`
 }
 
 // BlockTaxView is one pending defender's CR 509.1d block tax (ADR
@@ -7864,6 +7918,8 @@ func viewOfGameLocked(g *game.Game) GameView {
 		stampCombatTargets(g, &view)
 		stampNoUntap(g, &view.Battlefield)
 		stampDeathMarks(g, &view.Battlefield)
+		stampHostLostGrants(g, &view.Battlefield)
+		stampUmbraArmor(g, &view.Battlefield)
 		stampCombatDamageLimits(g, &view.Battlefield)
 		stampLandTypeEffects(g, &view.Battlefield)
 		stampAnthems(g, &view.Battlefield)
@@ -12309,6 +12365,7 @@ func stampCombatTargets(g *game.Game, view *GameView) {
 	if g.Turn.Step != game.StepDeclareAttackers {
 		return
 	}
+	view.Turn.TeamAttackDeclared = g.TeamAttackDeclaredForEffect()
 	// #1571: the creatures the active player owes an attack with.
 	if owed := g.MustAttackForEffect(); len(owed) > 0 {
 		for i := range view.Battlefield.Cards {
@@ -12526,6 +12583,60 @@ func stampDeathMarks(g *game.Game, view *ZoneView) {
 		view.Cards[i].DetainedBy = g.DetainedByForEffect(id)
 		view.Cards[i].AssignsNoCombatDamage = g.PermanentAssignsNoCombatDamageForEffect(id)
 		view.Cards[i].RiotHaste = g.RiotHasteForEffect(id)
+	}
+}
+
+// stampHostLostGrants is CardView.HostLostGrants on each attachment whose
+// host has lost what it grants (#9608).
+func stampHostLostGrants(g *game.Game, view *ZoneView) {
+	if g == nil || g.Battlefield == nil || view == nil {
+		return
+	}
+	cards := g.Battlefield.Cards
+	var lost map[uuid.UUID]*game.Card
+	for i := range cards {
+		if cards[i].HasLostAllAbilities() {
+			if lost == nil {
+				lost = map[uuid.UUID]*game.Card{}
+			}
+			lost[cards[i].InstanceID] = &cards[i]
+		}
+	}
+	if lost == nil {
+		return
+	}
+	for i := range view.Cards {
+		if i >= len(cards) {
+			break
+		}
+		if c := &cards[i]; c.AttachedTo.Kind == game.TargetCard {
+			view.Cards[i].HostLostGrants = g.GrantLostToAbilityRemovalForEffect(lost[c.AttachedTo.ID], c)
+		}
+	}
+}
+
+// stampUmbraArmor is CardView.UmbraArmor on each battlefield permanent an
+// Aura with umbra armor is attached to (#9010).
+func stampUmbraArmor(g *game.Game, view *ZoneView) {
+	if g == nil || g.Battlefield == nil || view == nil {
+		return
+	}
+	enchanted := map[uuid.UUID]bool{}
+	for i := range g.Battlefield.Cards {
+		if a := &g.Battlefield.Cards[i]; a.AttachedTo.Kind == game.TargetCard && a.HasSubtype("Aura") {
+			enchanted[a.AttachedTo.ID] = true
+		}
+	}
+	if len(enchanted) == 0 {
+		return
+	}
+	for i := range view.Cards {
+		if i >= len(g.Battlefield.Cards) {
+			break
+		}
+		if id := g.Battlefield.Cards[i].InstanceID; enchanted[id] {
+			view.Cards[i].UmbraArmor = g.UmbraArmorAurasForEffect(id)
+		}
 	}
 }
 
@@ -12969,6 +13080,7 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 				v.DoubledBy = doubledBy.String()
 				v.DoubledByName = doubledByName
 			}
+			v.AboutPlayer = aboutPlayerView(c.TriggerAboutPlayer())
 			if subject := c.TradeSubject(); subject != uuid.Nil {
 				v.TradeFor = subject.String()
 			}
@@ -13351,6 +13463,10 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 					// are in no zone, and are shown only through the
 					// same knower filter every Options list passes.
 					card, ok = g.LookupOutsideCardForEffect(id)
+				}
+				if !ok && c.Kind == game.PendingChoiceChooseSource {
+					// #9707: an emblem, or a token that has ceased to exist.
+					card, ok = g.DamageSourceObjectLocked(id)
 				}
 				if ok {
 					cv := viewOfCard(card)
@@ -13758,6 +13874,7 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 							opt.DoubledBy = t.DoubledBy.String()
 							opt.DoubledByName = t.DoubledByName
 						}
+						opt.AboutPlayer = aboutPlayerView(t.AboutPlayer())
 						break
 					}
 				}
@@ -13897,6 +14014,14 @@ func viewOfStackItemsInStackOrder(g *game.Game) []StackItemView {
 	return out
 }
 
+// aboutPlayerView is the wire form of a trigger's AboutPlayer.
+func aboutPlayerView(id *uuid.UUID) string {
+	if id == nil {
+		return ""
+	}
+	return id.String()
+}
+
 // viewOfStackItemSlice projects a slice of *StackItem (the pending-
 // triggers queue) to the wire shape, preserving order. Returns nil
 // for an empty input.
@@ -14023,6 +14148,9 @@ func viewOfStackItem(it *game.StackItem) StackItemView {
 		ColorsSpent:      it.Paid.ColorsSpent(),
 		ManaSpentUnknown: !it.Paid.Known(),
 	}
+	if it.Kind == game.StackItemTriggered {
+		view.ModePurposes = modePurposesOf(it)
+	}
 	if it.BaseController != uuid.Nil && it.BaseController != it.Controller {
 		view.DefaultController = it.BaseController.String()
 	}
@@ -14033,6 +14161,7 @@ func viewOfStackItem(it *game.StackItem) StackItemView {
 		view.DoubledBy = it.DoubledBy.String()
 		view.DoubledByName = it.DoubledByName
 	}
+	view.AboutPlayer = aboutPlayerView(it.AboutPlayer())
 	// ADR 0202: the spell's whole target list, a spliced text's included.
 	if all := it.AllTargets(); len(all) > 0 {
 		view.Targets = make([]TargetRefView, len(all))
@@ -14056,6 +14185,22 @@ func viewOfStackItem(it *game.StackItem) StackItemView {
 		view.KeywordDivision = append(view.KeywordDivision, KeywordShareView{ID: d.ID, Label: d.Label, Target: d.Target.String()})
 	}
 	return view
+}
+
+// modePurposesOf is StackItemView.ModePurposes; nil when no chosen mode of
+// it declares a purpose.
+func modePurposesOf(it *game.StackItem) []*PurposeView {
+	purposes := it.ModePurposes()
+	out := make([]*PurposeView, len(purposes))
+	declared := false
+	for i, p := range purposes {
+		out[i] = viewOfPurpose(p)
+		declared = declared || out[i] != nil
+	}
+	if !declared {
+		return nil
+	}
+	return out
 }
 
 // KeywordAbilityView is one keyword ability a creature has, as a keyword
@@ -15037,6 +15182,8 @@ func FilterViewFor(v GameView, viewerID string) GameView {
 		// they may use it.
 		Voice:   filterVoiceFor(v.Voice, viewerID),
 		Rematch: filterRematchFor(v.Rematch, viewerID),
+		// #9637: the same for every seat; the client asks who hosts.
+		RematchUnavailable: v.RematchUnavailable,
 		// ADR 0211 §6: the closing time is the whole table's.
 		IdleCloseAt: v.IdleCloseAt,
 		// #3429: only the viewer's own placement of the stack panel.
@@ -15917,6 +16064,8 @@ func redactCardForViewer(c CardView, known bool) CardView {
 	// S82 GAP12: and so does a loyalty-as-mana grant.
 	out.LoyaltyPay = nil
 	out.LandingAbilities = nil
+	// #9608: a face-down permanent grants nothing to lose (CR 708.2).
+	out.HostLostGrants = false
 	// ADR 0150: and so does "assist".
 	out.Assist = nil
 	// ADR 0202: an offer to splice onto it says it is an Arcane spell.
@@ -15999,6 +16148,7 @@ func redactCardForViewer(c CardView, known bool) CardView {
 	// holds a field to.
 	out.GrantedAbilities = nil
 	out.TemporaryKeywords = nil
+	out.TemporaryPower, out.TemporaryToughness = 0, 0
 	out.CreatureThisTurnOnly = false
 	out.CastsFromGraveyard = false
 	out.GraveyardUses = 0
@@ -17367,6 +17517,8 @@ func viewOfActivatedAbilityRows(g *game.Game, c game.Card, raw []game.ActivatedA
 		// ADR 0106 §1 decision 8 and ADR 0126 §6: what the row does,
 		// and the bot's reason to reach across.
 		v.Purpose = viewOfPurpose(a.Purpose)
+		// #8753: the card's own cycle trigger (cycle_trigger_view.go).
+		v.CycleTrigger = cycleTriggerView(g, caster, c, a)
 		// #7080: what a Class's level-up turns on (level_adds).
 		if a.ClassLevelTo > 1 {
 			for _, lp := range game.ClassLevelPurposesPtr(&c, a.ClassLevelTo) {
@@ -18453,7 +18605,9 @@ type TableSettingsView struct {
 	UndoLimit int `json:"undo_limit"`
 	// UndoScope is "own" or "host_any".
 	UndoScope string `json:"undo_scope"`
-	// StartingLife is fixed once the game is active.
+	// StartingLife is what each player starts at, or at a Two-Headed
+	// Giant table each team: 30 there until the host sets a number (CR
+	// 103.4a, #9355). Fixed once the game is active.
 	StartingLife int `json:"starting_life"`
 	// CommanderDamage is the damage from one commander that loses.
 	CommanderDamage int `json:"commander_damage"`
@@ -18521,9 +18675,15 @@ type PlanechaseView struct {
 	// DieRolls is how many times the planar die special action has been
 	// taken this turn (CR 901.9), and DieCost what the active player
 	// would pay to take it now, priced by the CR 601.2f pass: "{0}",
-	// "{1}" and so on.
+	// "{1}" and so on. Under shared team turns each teammate counts their
+	// own rolls (CR 901.12d), so an active player's own frame carries
+	// their own cost and any other the active seat's.
 	DieRolls int    `json:"die_rolls"`
 	DieCost  string `json:"die_cost"`
+	// dieCosts is each active player's DieCost by player ID, and under ""
+	// what everyone else is shown. Set under shared team turns alone, for
+	// filterPlanechaseFor, and never sent.
+	dieCosts map[string]string
 	// NoPlanarDie is set when the table is not playing Planechase and an
 	// effect put a plane face up anyway (S82 seam S10-05: Seek Bolas's
 	// Counsel's Pools of Becoming): there is no planar deck and no planar
@@ -18551,14 +18711,35 @@ func viewOfPlanechase(g *game.Game, ids *idStrings) *PlanechaseView {
 		NoPlanarDie:      g.PlanarDieAbsentForEffect(),
 	}
 	if seat := g.Turn.ActiveSeat; !out.NoPlanarDie && seat >= 0 && seat < len(g.Seats) && g.Seats[seat] != nil {
-		if cost, ok := g.PlanarDieCostForEffect(g.Seats[seat].ID); ok {
-			out.DieCost = cost.String()
-			if out.DieCost == "" {
-				out.DieCost = "{0}"
+		if cost, ok := planarDieCostFor(g, g.Seats[seat].ID); ok {
+			out.DieCost = cost
+		}
+		if g.SharesTeamTurns() {
+			out.dieCosts = map[string]string{"": out.DieCost}
+			for _, p := range g.Seats {
+				if p == nil || !g.IsActiveTeamPlayerLocked(p.ID) {
+					continue
+				}
+				if cost, ok := planarDieCostFor(g, p.ID); ok {
+					out.dieCosts[p.ID.String()] = cost
+				}
 			}
 		}
 	}
 	return out
+}
+
+// planarDieCostFor is what `player` would pay for the planar die now, as
+// die_cost writes it.
+func planarDieCostFor(g *game.Game, player uuid.UUID) (string, bool) {
+	cost, ok := g.PlanarDieCostForEffect(player)
+	if !ok {
+		return "", false
+	}
+	if s := cost.String(); s != "" {
+		return s, true
+	}
+	return "{0}", true
 }
 
 // stampPlanarAbilities files each face-up plane's CR 602 activation rows
@@ -18603,6 +18784,13 @@ func filterPlanechaseFor(v *PlanechaseView, isKnower func(CardView) bool, viewer
 		return nil
 	}
 	out := *v
+	if v.dieCosts != nil {
+		cost, ok := v.dieCosts[viewerID]
+		if !ok {
+			cost = v.dieCosts[""]
+		}
+		out.DieCost = cost
+	}
 	out.FaceUp = applyCastStampsFor(redactZone(ZoneView{Cards: v.FaceUp}, isKnower), viewerID, playingFor...).Cards
 	return &out
 }
@@ -18621,7 +18809,7 @@ func viewOfTableSettings(s game.TableSettings) *TableSettingsView {
 	return &TableSettingsView{
 		UndoLimit:       s.UndoLimit,
 		UndoScope:       string(s.UndoScope),
-		StartingLife:    s.StartingLife,
+		StartingLife:    s.EffectiveStartingLife(),
 		CommanderDamage: s.CommanderDamage,
 		BotPace:         string(s.BotPace),
 		AllowSpawn:      s.AllowSpawn,

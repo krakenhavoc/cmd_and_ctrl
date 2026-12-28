@@ -22,5 +22,5 @@ func S82OldB379ScourgeGrow(g *game.Game, item *game.StackItem) error {
 // S82OldB379IsEnchanted is "as long as this creature is enchanted": an Aura
 // (a bestowed card included) is attached to it, read through the layers.
 func S82OldB379IsEnchanted(g *game.Game, source *game.Card) bool {
-	return B18AurasAttachedTo(g, source.InstanceID) > 0
+	return B18AurasAttachedTo(g, source.Controller, source.InstanceID) > 0
 }

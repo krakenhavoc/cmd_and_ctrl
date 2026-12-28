@@ -151,7 +151,8 @@ import (
 //     of the controller's own or a self_dies, self_attacks or
 //     your_upkeep trigger (#6917, #7381, #7618), beside a printed
 //     Tokens, or without the token's size (#6917), the count x
-//     anywhere but the card (#8015), and lands_you_control anywhere but
+//     anywhere but the card (#8015), paid_x anywhere but a CycledPayoff
+//     row (#8753), and lands_you_control anywhere but
 //     an activated row of the controller's own or the card itself, a
 //     permanent's enters effect (#7912, #8079);
 //   - TeamCounters below zero or anywhere but an activated row of the
@@ -287,8 +288,13 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 		fail("has a negative amount")
 	}
 	drawSlot := slot == PurposeOnCard || slot == PurposeOnSpellMode
-	if (p.DrawsIsX || p.PileSplit != 0) && !drawSlot {
-		fail("sets DrawsIsX or PileSplit off the card or a spell's mode — they are what a spell draws (#6593)")
+	if p.PileSplit != 0 && !drawSlot {
+		fail("sets PileSplit off the card or a spell's mode — it is what a spell draws (#6593)")
+	}
+	// #8946: an activated row's announced X draws too (Sphinx of the
+	// Revelation's "Pay X {E}: Draw X cards.").
+	if p.DrawsIsX && !drawSlot && slot != PurposeOnActivated {
+		fail("sets DrawsIsX off the card, a spell's mode or an activated row (#6593, #8946)")
 	}
 	if p.DrawsCounted != "" && !drawSlot && slot != PurposeOnActivated {
 		fail("sets DrawsCounted off the card, a spell's mode or an activated row (#6593, #6790)")
@@ -619,13 +625,16 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	}
 	if c := p.TokensCounted; c != "" {
 		if !c.Known() {
-			fail(fmt.Sprintf("names a TokensCounted %q other than source_plus_one_counters, source_counters, source_power, lands_you_control or x (#6917, #7912, #8015)", c))
+			fail(fmt.Sprintf("names a TokensCounted %q other than source_plus_one_counters, source_counters, source_power, lands_you_control, x or paid_x (#6917, #7912, #8015, #8753)", c))
 		}
 		if c == game.TokenCountLandsYouControl && slot != PurposeOnActivated && slot != PurposeOnCard {
 			fail("sets TokensCounted lands_you_control off an activated row of its controller's own or the card itself (#7912, #8079)")
 		}
 		if c == game.TokenCountX && slot != PurposeOnCard && !(slot == PurposeOnActivated && p.CycledPayoff) {
 			fail("sets TokensCounted x off the card or a CycledPayoff row — only a spell has a cast X, and a cycle trigger its cycling's (#8015, #8705)")
+		}
+		if c == game.TokenCountPaidX && !(slot == PurposeOnActivated && p.CycledPayoff) {
+			fail("sets TokensCounted paid_x off a CycledPayoff row — only a cycle trigger's payment is priced by the mana left (#8753)")
 		}
 		if slot == PurposeOnCard && c != game.TokenCountX && c != game.TokenCountLandsYouControl {
 			fail("sets the card's TokensCounted to anything but x or lands_you_control — the card counts only its cast X or its controller's lands (#8015, #8079)")
@@ -1891,8 +1900,9 @@ func checkTriggeredPurpose(name, where string, t game.TriggeredAbility) {
 // nothing can read: one that says nothing or a negative amount, one
 // without Reanimates or beside another return's own flag, a Cards that is
 // not the clause's exact count, SacrificesCreature or an OffMainBlight on
-// a statement with a second clause (whose effect would hang on it too), and a
-// KickedGainsLife off the card or without the loss it replaces.
+// a statement with a second clause (whose effect would hang on it too), a
+// KickedGainsLife off the card or without the loss it replaces, and a
+// SpentColor that is not one colour letter on the card (#8937).
 func checkReturnTerms(e game.TargetPurpose, clause *game.TargetSpec, clauses int, losesLife bool, where string, fail func(string)) {
 	rt := e.ReturnTerms
 	if rt == nil {
@@ -1913,6 +1923,8 @@ func checkReturnTerms(e game.TargetPurpose, clause *game.TargetSpec, clauses int
 		fail(fmt.Sprintf("sets a ReturnTerms condition on slot %d of a statement with another clause (#8543)", e.Slot))
 	case rt.KickedGainsLife && (where != "card" || !losesLife):
 		fail(fmt.Sprintf("sets ReturnTerms.KickedGainsLife on slot %d off the card or without LosesLifeTargetManaValue (#8543)", e.Slot))
+	case rt.SpentColor != "" && (where != "card" || len(rt.SpentColor) != 1 || !strings.Contains("WUBRG", rt.SpentColor)):
+		fail(fmt.Sprintf("sets ReturnTerms.SpentColor %q on slot %d: want one colour letter on the card's own statement (#8937)", rt.SpentColor, e.Slot))
 	}
 }
 
@@ -1966,10 +1978,14 @@ func checkTargetPurposes(name, where string, p game.Purpose, stmt *game.TargetSp
 		// hand is read off the pick the prompt offers, and a slot the built
 		// statement lacks is never asked about (Nantuko Slicer's kicker).
 		if !slices.ContainsFunc(entries, func(e game.TargetPurpose) bool {
-			// #6699: and one that is cast (Diluvian Primordial).
+			// #6699: and one that is cast (Diluvian Primordial). #7627: and
+			// one that is only tapped, as classifyTapTriggers already
+			// declares on such rows by their label (Aetherstorm Roc's, whose
+			// label names its payment instead).
 			return e != game.TargetPurpose{Slot: e.Slot, ToHand: true} && e != game.TargetPurpose{Slot: e.Slot, CastsFree: true} &&
 				// #9417: and one held until end of turn (Hideous Taskmaster).
-				e != ThreatensTarget(e.Slot)
+				e != ThreatensTarget(e.Slot) &&
+				(e.Taps == "" || e != game.TargetPurpose{Slot: e.Slot, Taps: e.Taps})
 		}) {
 			return
 		}

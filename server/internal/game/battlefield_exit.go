@@ -43,6 +43,7 @@ import (
 //
 // Caller must hold g.mu.
 func (g *Game) battlefieldExitLocked(cardID uuid.UUID) exitLKI {
+	g.announceAttackBeforeExitLocked(cardID)
 	// #1661: FIRST, before forgetPerObjectTurnStateLocked drops the
 	// blocked record and before MoveCard clears the attack and block.
 	lki := g.exitLKILocked(cardID)

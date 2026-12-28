@@ -32,7 +32,8 @@ func timeToReflectCreature(g *game.Game, _ uuid.UUID, c game.Card) bool {
 		return ok && other.IsCreature() && other.HasSubtypeWord("Zombie")
 	}
 	for _, ev := range g.EventsThisTurn() {
-		if ev.Kind != game.EventBlock {
+		// A creature that left since is a new object that never blocked (CR 400.7).
+		if ev.Kind != game.EventBlock || effects.MovedSince(g, c.InstanceID, ev.Seq) {
 			continue
 		}
 		if (ev.CardID == c.InstanceID && zombie(ev.Target)) || (ev.Target == c.InstanceID && zombie(ev.CardID)) {

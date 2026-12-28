@@ -34,6 +34,7 @@ func init() {
 			OptionalPrompt: &game.TriggerOptionalPrompt{Question: "Angel of Sanctions — exile target nonland permanent an opponent controls?"},
 			Targets:        effects.TargetPermanent("target nonland permanent an opponent controls", effects.Nonland(), effects.OpponentControls()),
 			Key:            label,
+			Purpose:        game.Purpose{ExilesUntilLeaves: true},
 			Effect:         effects.ExileChosenTargetUntilThisLeaves("Angel of Sanctions — the exiled permanent returns when Angel of Sanctions leaves the battlefield"),
 		}},
 		Activated: []effects.ActivatedAbility{effects.Embalm("{5}{W}")},

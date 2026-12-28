@@ -19,6 +19,12 @@ type AttackConfig struct {
 	// removal whoever the attacker attacks. On in DefaultConfig; off in
 	// BaselineConfig.
 	CombatRemovalAimsAtMe bool
+	// CombatRemovalSparesTheirBlocker prices such a row's pick of an
+	// opponent's creature blocking another opponent's attacker by the
+	// trample damage it lets through (combat_removal_blocker.go, #9469). On
+	// in DefaultConfig; off in BaselineConfig and
+	// `heuristic-without:CombatRemovalSparesTheirBlocker`.
+	CombatRemovalSparesTheirBlocker bool
 	// PendingCombatRemoval reads an attacker that the bot's own pending
 	// activation of a RemovesAttacker row (Labyrinth of Skophos) targets
 	// as out of combat (combat_removal_pending.go, #8380): its combat
@@ -249,6 +255,15 @@ type AttackConfig struct {
 	// a blocker is always answered. On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-blockerpick`.
 	BestPickBlockers bool
+	// BestPickIdleBlocker drops InCombatPickRatio for a blocker whose
+	// removal saves nothing this combat (blockerSaved is 0: no attacker
+	// it blocks lives without it, no trampler's damage goes through):
+	// the card goes at its best held pick whenever that is worth
+	// HeldPickMargin more, as at a pick out of combat (held_pick.go,
+	// #8935). Off, the arena's `heuristic-without:BestPickIdleBlocker`,
+	// such a blocker keeps the ratio. On in DefaultConfig; off in
+	// BaselineConfig.
+	BestPickIdleBlocker bool
 	// BestPickAtWalkers extends BestPickInCombat to a pick released because
 	// it attacks the bot's planeswalker: the attacker is priced with what
 	// the planeswalker loses to it (held_pick.go, #6767). Off, such an
@@ -1189,6 +1204,37 @@ type AttackConfig struct {
 	// baseline and `heuristic-without:AttackChargesCommanderRecast`) a
 	// commander cast four times dies attacking for the price of one cast.
 	AttackChargesCommanderRecast bool
+	// AttackTrickRisk adds to what a defender gains by blocking an
+	// attacker the pump it could cast on the blocker (attack_trick.go,
+	// #8362 look-ahead): a blocker that falls AttackTrickPump points of
+	// damage or fewer short of killing the attacker, when its controller
+	// has a card in hand and open mana that makes a pump colour, is priced
+	// again pumped, and AttackTrickShare of what that adds is charged. It
+	// reads only public information: the hand count, the untapped mana
+	// sources and the commanders' colours. Off in DefaultConfig and
+	// BaselineConfig, where blockers are read at their printed stats:
+	// 288 curated games against it found no difference (#9451,
+	// docs/bot-measurements/9451-an-attack-weighs-the-defenders-pump.md).
+	// `heuristic-with:AttackTrickRisk` seats it.
+	AttackTrickRisk bool
+	// AttackTrickShare is the chance AttackTrickRisk gives the pump,
+	// BlockTrickShare's attacking twin.
+	AttackTrickShare float64
+	// AttackTrickPump is the +N/+N AttackTrickRisk pumps a blocker by.
+	AttackTrickPump int
+	// AttackTrickSeen, with AttackTrickRisk, reads the pump's chance from
+	// the defender's hand and the combat tricks it has shown this game in
+	// a graveyard (attack_trick_seen.go, #9545): each card in hand is one
+	// with AttackTrickCardShare, plus AttackTrickSeenShare per trick seen
+	// (to AttackTrickSeenMax), in place of the flat AttackTrickShare.
+	AttackTrickSeen bool
+	// AttackTrickCardShare is the chance one card in hand is a trick
+	// before any is seen.
+	AttackTrickCardShare float64
+	// AttackTrickSeenShare is what each trick seen adds to it.
+	AttackTrickSeenShare float64
+	// AttackTrickSeenMax caps the tricks counted.
+	AttackTrickSeenMax int
 }
 
 // attackDefaults sets the shipped values.
@@ -1197,6 +1243,7 @@ func attackDefaults(c *AttackConfig) {
 	c.CantBlockNeedsBlocker = true
 	// #8302: Labyrinth of Skophos only at an attacker aimed at the bot.
 	c.CombatRemovalAimsAtMe = true
+	c.CombatRemovalSparesTheirBlocker = true
 	// #8380: an attacker the bot's own Labyrinth already takes.
 	c.PendingCombatRemoval = true
 	// #8370: a Sawhorn Nemesis's chosen seat takes double.
@@ -1230,6 +1277,8 @@ func attackDefaults(c *AttackConfig) {
 	c.HoldThroughChip = true
 	// #6767: so is a blocker's.
 	c.BestPickBlockers = true
+	// #8935: and a blocker whose removal saves nothing needs no ratio.
+	c.BestPickIdleBlocker = true
 	// #6767: and an attacker's at the bot's planeswalker.
 	c.BestPickAtWalkers = true
 	// #7213: the leader's boost grows with its lead.
@@ -1487,11 +1536,22 @@ func attackDefaults(c *AttackConfig) {
 	c.AttackCopyEntry = true
 	// #8815: a commander that dies attacking costs each {2} its recast adds.
 	c.AttackChargesCommanderRecast = true
+	// #8362 look-ahead (#9451): the pump on the blocker a defender has
+	// mana for. Off: no difference in games; the share and pump size are
+	// set so heuristic-with:AttackTrickRisk runs as measured.
+	c.AttackTrickShare = 0.25
+	c.AttackTrickPump = 2
+	// #9545: the chance read from the tricks a seat has shown.
+	c.AttackTrickSeen = true
+	c.AttackTrickCardShare = 0.01
+	c.AttackTrickSeenShare = 0.08
+	c.AttackTrickSeenMax = 3
 }
 
 // attackBaseline turns off what BaselineConfig leaves out.
 func attackBaseline(c *AttackConfig) {
 	c.CombatRemovalAimsAtMe = false
+	c.CombatRemovalSparesTheirBlocker = false
 	c.PendingCombatRemoval = false
 	c.AttackReadsDamageDoublers = false
 	// #4977: "can't block" was removal.
@@ -1568,6 +1628,7 @@ func attackBaseline(c *AttackConfig) {
 	c.BestPickInCombat = false
 	c.HoldThroughChip = false
 	c.BestPickBlockers = false
+	c.BestPickIdleBlocker = false
 	c.BestPickAtWalkers = false
 	c.GradeLeaderBoost = false
 	c.PriceAttackDoubling = false
@@ -1648,4 +1709,6 @@ func attackBaseline(c *AttackConfig) {
 	c.PriceGoadRows = false
 	c.AttackCopyEntry = false
 	c.AttackChargesCommanderRecast = false
+	c.AttackTrickRisk = false
+	c.AttackTrickSeen = false
 }

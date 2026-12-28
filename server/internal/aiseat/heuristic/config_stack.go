@@ -194,6 +194,35 @@ type StackConfig struct {
 	// `heuristic-without:StackDoomReadsEachExile`), the bot aimed Path to
 	// Exile at a creature its own Foragers trigger was exiling.
 	StackDoomReadsEachExile bool
+	// StackActivatedRemoval extends it to an activated ability that
+	// declares it removes its target by exile or by destroying it
+	// (activated_removal_doom.go, #9574): Soul Snare, Stalking Leonin. Off
+	// (the baseline and `heuristic-without:StackActivatedRemoval`), Path
+	// to Exile went at the creature the Leonin was already exiling. Needs
+	// PriceStackRemoval and AbilitiesOnStack.
+	StackActivatedRemoval bool
+	// CreditUndoneExiles adds, to removal at the source of an opponent's
+	// pending "exile … until this leaves the battlefield", what that keeps
+	// of the bot's side, lets held removal go for it, and reads the bot's
+	// commander as not lost while such a move is on offer
+	// (undone_exiles.go, #9449): Pongify at Bronzebeak Foragers, not at the
+	// Omo its trigger exiles. On in DefaultConfig; off in BaselineConfig
+	// and the arena's `heuristic-without:CreditUndoneExiles`.
+	CreditUndoneExiles bool
+	// ReadsPendingAnswers counts a token that a pending item returns to its
+	// owner's hand as removed, whichever mode or trigger does it, and prices
+	// a bounce or a flicker at the permanent a teammate's pending Aura
+	// targets less what the Aura does (pending_answers.go, #9690): Putrefy
+	// at a Hullbreaker Horror's pick, Ephara's Dispersal under a teammate's
+	// Darksteel Mutation. The first needs PriceStackRemoval and
+	// AbilitiesOnStack. On in DefaultConfig; off in BaselineConfig and the
+	// arena's `heuristic-without:ReadsPendingAnswers`.
+	ReadsPendingAnswers bool
+	// MateCombatRemoval has PendingCombatRemoval read a teammate's pending
+	// Labyrinth of Skophos too (combat_removal_pending.go, #9574). Changes
+	// nothing without a teammate. On in DefaultConfig; off in
+	// BaselineConfig and `heuristic-without:MateCombatRemoval`.
+	MateCombatRemoval bool
 	// StackSelfSacrifice extends PriceStackDoom's read of the stack to a
 	// permanent's own trigger that sacrifices it because its controller
 	// can't pay (self_sacrifice_doom.go, #7963): Eldrazi Monument's
@@ -217,6 +246,16 @@ type StackConfig struct {
 	// On in DefaultConfig; off in BaselineConfig and as the arena's
 	// `heuristic-without:DoomWaitsForWard`.
 	DoomWaitsForWard bool
+	// DoomReadsTargetedCounters extends DoomSkipsCounteredSpells to a
+	// targeted counterspell already on the stack (doom_targeted_counter.go,
+	// bot241): a spell that an opponent's counterspell above it targets,
+	// and that no counter in turn targets, takes nothing in stackHarmTo
+	// and OwnSpellTakesPick. Access Denied at the bot's Baleful Mastery
+	// left Beast Within off Ms. Bumbleflower, the pick the Mastery was
+	// "already" exiling. Off (the baseline and
+	// `heuristic-without:DoomReadsTargetedCounters`) a countered spell
+	// still takes its pick.
+	DoomReadsTargetedCounters bool
 	// RemovalPastCounter casts held removal while its pick's controller
 	// can't pay for a counter ability it has on the battlefield.
 	RemovalPastCounter bool
@@ -298,6 +337,23 @@ type StackConfig struct {
 	// the commander's board price alone, and the bot held Swan Song while
 	// Infernal Grasp took its attacking Veyran (−0.10).
 	CounterSavesCommander bool
+	// PayUnlessReadsOpenMana declines a pay-unless counter
+	// (Purpose.CounterUnlessPays) whose every pick is an opponent's
+	// spell whose controller has the tax in open or floating mana
+	// (payable_tax.go, #9114, judged113). Off (the baseline and
+	// `heuristic-without:PayUnlessReadsOpenMana`) such a pick is priced
+	// as a hard counter, and the bot cast Spell Pierce at a Treasure
+	// Cruise whose caster had 16 mana open.
+	PayUnlessReadsOpenMana bool
+	// CounterNetsRemovalGift credits a counter at an opponent's removal
+	// aimed at a permanent of the bot's with the save less what the
+	// removal's declared `returns` would give the bot: Pongify's 3/3 Ape,
+	// Stroke of Midnight's 1/1, Path to Exile's land
+	// (counter_forgone_gift.go, #9102, bot253). Off (the baseline and
+	// `heuristic-without:CounterNetsRemovalGift`) the save is the
+	// permanent's whole price, and Force of Negation kept Baleful Strix
+	// from Pongify (+1.03).
+	CounterNetsRemovalGift bool
 }
 
 // stackDefaults sets the shipped values.
@@ -330,6 +386,12 @@ func stackDefaults(c *StackConfig) {
 	c.StackDestroyRows = true
 	// #9182: and an enters exile of each opponent's permanent.
 	c.StackDoomReadsEachExile = true
+	// #9574: and an activated destroy or exile, and a teammate's Labyrinth.
+	c.StackActivatedRemoval = true
+	c.CreditUndoneExiles = true
+	// #9690: a bounced token is gone, and a teammate's Aura needs its host.
+	c.ReadsPendingAnswers = true
+	c.MateCombatRemoval = true
 	// #7963: a permanent its own upkeep trigger sacrifices.
 	c.StackSelfSacrifice = true
 	// #3615: undeclared removal on the stack counts.
@@ -338,6 +400,7 @@ func stackDefaults(c *StackConfig) {
 	c.DoomSkipsCounteredSpells = true
 	// #9176: nor, for now, one a ward trigger may counter.
 	c.DoomWaitsForWard = true
+	c.DoomReadsTargetedCounters = true
 	// #6691: an opponent's stack item releases it only when the item
 	// targets its pick.
 	c.HoldRemovalThroughStack = true
@@ -375,6 +438,10 @@ func stackDefaults(c *StackConfig) {
 	c.StackExileIgnoresIndestructible = true
 	// #8568: a counter saves the commander's tax, not its body alone.
 	c.CounterSavesCommander = true
+	// #9114: no pay-unless counter at a caster who can pay.
+	c.PayUnlessReadsOpenMana = true
+	// #9102: less the token the removal would give the bot.
+	c.CounterNetsRemovalGift = true
 }
 
 // stackBaseline turns off what BaselineConfig leaves out.
@@ -395,9 +462,14 @@ func stackBaseline(c *StackConfig) {
 	c.RestacksAcrossCopies = false
 	c.StackDestroyRows = false
 	c.StackDoomReadsEachExile = false
+	c.StackActivatedRemoval = false
+	c.CreditUndoneExiles = false
+	c.ReadsPendingAnswers = false
+	c.MateCombatRemoval = false
 	c.StackSelfSacrifice = false
 	c.DoomSkipsCounteredSpells = false
 	c.DoomWaitsForWard = false
+	c.DoomReadsTargetedCounters = false
 	c.HoldRemovalThroughStack = false
 	c.CastPunisherReleasesHold = false
 	c.ReadsManaValueCounters = false
@@ -417,4 +489,6 @@ func stackBaseline(c *StackConfig) {
 	c.StackTriggerSweeps = false
 	c.StackExileIgnoresIndestructible = false
 	c.CounterSavesCommander = false
+	c.PayUnlessReadsOpenMana = false
+	c.CounterNetsRemovalGift = false
 }

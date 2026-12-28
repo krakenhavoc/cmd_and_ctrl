@@ -177,48 +177,6 @@ func TrekB39AnotherKlingonOrWarriorYouControlDied(ev game.Event, source *game.Ca
 	return LeftAsSubtype(ev, dead, source.TextSubtype("Klingon")) || LeftAsSubtype(ev, dead, source.TextSubtype("Warrior"))
 }
 
-// --- Hugh, First of Many -------------------------------------------------
-
-// trekB39HughPaid is how many times the replicate cost a permanent granted
-// was paid for the spell `spell` (CR 702.56a).
-func trekB39HughPaid(g *game.Game, spell uuid.UUID) int {
-	return game.GrantedOptionalTimesPaid(g.StackItemPaidForEffect(spell), game.ReplicateKey)
-}
-
-// trekB39HughIsTheGrantor reports whether `source` is the permanent whose
-// replicate grant the cast took: the engine files one granted cost per key,
-// from the first permanent the caster controls that grants it
-// (game.OptionalCostsForCastLocked's battlefield order), so with two Hughs
-// only that one copies the spell.
-func trekB39HughIsTheGrantor(g *game.Game, source *game.Card, caster uuid.UUID, spell game.Card) bool {
-	for _, c := range g.BattlefieldCardsForEffect() {
-		if c.Controller != caster {
-			continue
-		}
-		for _, gr := range game.CatalogGrantedOptionalCosts(game.CatalogAbilityKey(c)) {
-			if gr.Cost.Key == game.ReplicateKey && (gr.Spells == nil || gr.Spells(g, caster, spell)) {
-				return c.InstanceID == source.InstanceID
-			}
-		}
-	}
-	return false
-}
-
-// trekB39HughReplicate is the replicate trigger of an artifact spell Hugh
-// gave the keyword to: "When you cast this spell, if a replicate cost was
-// paid for it, copy it for each time its replicate cost was paid." The
-// spell had the ability as it was cast, so the trigger is Hugh's, watching
-// the cast (Prismari's storm shape). The count is read as the trigger is
-// built and carried on the item (an intervening if, CR 603.4), and the
-// spell is named, not targeted, so one countered in response is still
-// copied from last-known information (CR 608.2h). A copy of an artifact
-// spell becomes a token as it resolves (CR 111.13, CR 608.3f).
-func TrekB39HughReplicate(label string) game.TriggeredAbility {
-	return S82SncReplicateTrigger(label, func(_ *game.Game, _ uuid.UUID, spell game.Card) bool {
-		return spell.IsArtifact()
-	})
-}
-
 // --- Jurati, Cordial Queen -----------------------------------------------
 
 // trekB39ArtifactCreaturesHitAPlayer is "an artifact creature you control

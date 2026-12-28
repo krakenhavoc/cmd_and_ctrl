@@ -22,7 +22,7 @@ func init() {
 			Label:   "{T}, Sacrifice two lands and this artifact: Destroy target attacking creature.",
 			Cost:    effects.Plus(effects.TapCost(), effects.SacrificeN(2, "two lands", effects.Land()), effects.SacrificeThis()),
 			Targets: effects.TargetCreature("target attacking creature", effects.AttackingCreature()),
-			Purpose: game.Purpose{Answers: game.AnswerRemove | game.AnswerSacOutlet},
+			Purpose: game.Purpose{Answers: game.AnswerRemove | game.AnswerSacOutlet, DestroysTarget: true},
 			Effect:  effects.DestroyFirstLegalCardTarget,
 		}},
 	})

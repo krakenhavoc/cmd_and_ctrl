@@ -80,10 +80,10 @@ func TestSanctumSeekerDrainsInTheSwing(t *testing.T) {
 	v := &protocol.GameView{Battlefield: protocol.ZoneView{Cards: []protocol.CardView{seeker, *vamp, *gob, torbran}}}
 	st := &state{me: "me", myTurn: true, attackPings: true, damageAmps: true, step: "precombat_main", view: v,
 		bf: map[string]*protocol.CardView{}, stack: map[string]*protocol.CardView{}}
-	if got := attackPings(st, []*protocol.CardView{&v.Battlefield.Cards[0], vamp, gob}, nil); got != 2 {
+	if got := attackPings(st, []*protocol.CardView{&v.Battlefield.Cards[0], vamp, gob}); got != 2 {
 		t.Errorf("the Seeker, a Vampire and a Goblin attack: %d, want 2 (one per Vampire, unamplified)", got)
 	}
-	if got := attackPings(st, []*protocol.CardView{gob}, nil); got != 0 {
+	if got := attackPings(st, []*protocol.CardView{gob}); got != 0 {
 		t.Errorf("a Goblin alone: %d, want 0", got)
 	}
 }

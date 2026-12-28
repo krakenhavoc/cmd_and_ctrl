@@ -81,9 +81,15 @@ func std54NontokenCreatureYouControlDied(ev game.Event, dt *game.DelayedTrigger,
 	return ok && LeftUnderControlOf(ev, dead) == dt.Controller && !IsToken(dead)
 }
 
+// Std54InstantSorceryOrAdventure is "an instant card, a sorcery card, and/or
+// has an Adventure".
+func Std54InstantSorceryOrAdventure(c game.Card) bool {
+	return c.IsInstant() || c.IsSorcery() || std54HasAdventure(c)
+}
+
 // std54InstantSorceryOrAdventureInGraveyard counts the cards in a player's
 // graveyard that are instant cards, sorcery cards, and/or have an Adventure
-// (Frantic Firebolt, Hearth Elemental): each card is counted once.
+// (Frantic Firebolt): each card is counted once.
 func Std54InstantSorceryOrAdventureInGraveyard(g *game.Game, player uuid.UUID) int {
 	p := g.PlayerByIDForEffect(player)
 	if p == nil || p.Graveyard == nil {
@@ -91,7 +97,7 @@ func Std54InstantSorceryOrAdventureInGraveyard(g *game.Game, player uuid.UUID) i
 	}
 	n := 0
 	for _, c := range p.Graveyard.Cards {
-		if c.IsInstant() || c.IsSorcery() || std54HasAdventure(c) {
+		if Std54InstantSorceryOrAdventure(c) {
 			n++
 		}
 	}

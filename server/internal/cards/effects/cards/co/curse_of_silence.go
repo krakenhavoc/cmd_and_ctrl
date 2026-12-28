@@ -40,7 +40,7 @@ func init() {
 					named := strings.TrimSpace(q.Source.ChosenName)
 					return named != "" && q.Ability == nil && q.SpecialAction == nil &&
 						q.Source.AttachedTo.Kind == game.TargetPlayer && q.Controller == q.Source.AttachedTo.ID &&
-						game.CardNameMatches(q.Card, named)
+						game.SpellOrLandHasName(q.Card, named)
 				}),
 		},
 		Triggered: []game.TriggeredAbility{
@@ -51,7 +51,7 @@ func init() {
 						return false
 					}
 					c, ok := g.LookupCardForEffect(ev.CardID)
-					return ok && game.CardNameMatches(c, named)
+					return ok && game.SpellOrLandHasName(c, named)
 				}, "Curse of Silence — you may sacrifice it; if you do, draw a card", curseOfSilenceDraw),
 				"Sacrifice Curse of Silence to draw a card?"),
 		},

@@ -21,12 +21,12 @@ func init() {
 		Name:         "Triton Cavalry",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(
+			effects.TriggerWithPurpose(effects.Targeting(
 				effects.Optional(
 					effects.Heroic("Triton Cavalry — you may return target enchantment to its owner's hand (heroic)", effects.BounceChosenTarget),
 					"Triton Cavalry — return target enchantment to its owner's hand?"),
 				effects.TargetPermanent("target enchantment", effects.Enchantment()),
-			),
+			), game.Purpose{RemovesByBounce: true}),
 		},
 	})
 }

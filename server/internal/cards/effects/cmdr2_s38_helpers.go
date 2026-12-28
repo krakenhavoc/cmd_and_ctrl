@@ -2,6 +2,7 @@ package effects
 
 import (
 	"sort"
+	"strconv"
 
 	"github.com/google/uuid"
 
@@ -71,10 +72,11 @@ func Cmdr2S38OozeFromFaceUp(g *game.Game, item *game.StackItem) error {
 }
 
 // cmdr2S38TurnedFaceUpThisTurn is "this creature was turned face up this
-// turn": an EventTurnedFaceUp this turn names it (Kaust).
+// turn": an EventTurnedFaceUp this turn names it, as the permanent it is now
+// (Kaust, CR 400.7).
 func cmdr2S38TurnedFaceUpThisTurn(g *game.Game, id uuid.UUID) bool {
 	for _, ev := range g.EventsThisTurn() {
-		if ev.Kind == game.EventTurnedFaceUp && ev.CardID == id {
+		if ev.Kind == game.EventTurnedFaceUp && ev.CardID == id && !MovedSince(g, id, ev.Seq) {
 			return true
 		}
 	}
@@ -90,13 +92,13 @@ func Cmdr2S38FaceUpCreatureDealtCombatDamageToAPlayer(ev game.Event, source *gam
 
 // cmdr2S38SeatClauses are Unexplained Absence's "for each player, up to one
 // target nonland permanent that player controls": one clause per seat,
-// counted from the caster in turn order, so a table of any size up to four
+// counted from the caster in turn order, so a table of any size
 // is covered and a seat that is not there has nothing to pick.
 func Cmdr2S38SeatClauses() *game.TargetSpec {
 	var clauses []*game.TargetSpec
-	for k := 0; k < game.MaxPlayers; k++ {
+	for k := 0; k < game.MaxTableSeats; k++ {
 		k := k
-		clauses = append(clauses, TargetPermanent("up to one target nonland permanent (player "+string(rune('1'+k))+" from you)",
+		clauses = append(clauses, TargetPermanent("up to one target nonland permanent (player "+strconv.Itoa(k+1)+" from you)",
 			Nonland(), func(g *game.Game, caster uuid.UUID, c game.Card) bool {
 				return cmdr2S38SeatFrom(g, caster, k) == c.Controller
 			}).WithCount(0, 1))

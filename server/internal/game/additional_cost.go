@@ -828,7 +828,22 @@ func KickedTimesPaid(card Card, paid []int) int {
 // by resolving a kicked spell — including one reanimated out of a
 // graveyard, whose record was cleared on the way out.
 func CardKickedTimes(c Card) int {
-	return KickedTimesPaid(c, c.Provenance.OptionalCosts)
+	return KickedTimesPaid(c, c.PaidOptionalCosts())
+}
+
+// PaidOptionalCosts is Provenance.OptionalCosts as the permanent's present
+// text may read it: the optional costs its spell was cast with, or none while
+// it has another object's text. "If it was kicked" is linked to the kicker
+// printed beside it (CR 607.2i), and one acquired with a copy or an exchanged
+// text box can't be linked to a cost of the card this was (CR 607.5). The record
+// names a cost by its position on that card, so against another card's list it
+// would name a different one. The record itself stays, and is read again when
+// the copy ends.
+func (c *Card) PaidOptionalCosts() []int {
+	if c.DurationCopyBase != nil || c.FullTextBase != nil || c.TextBox != nil {
+		return nil
+	}
+	return c.Provenance.OptionalCosts
 }
 
 // KickerIndices are the positions of a card's kicker costs in its
@@ -902,7 +917,7 @@ func kickersPaidFor(oracleID string, paid []int) []string {
 // {R} kicker". A token copy of the spell (CR 707.10b) carries the same
 // record, so it answers the same.
 func CardKickedWith(c Card, cost string) bool {
-	return KickedWithPaid(c, c.Provenance.OptionalCosts, cost)
+	return KickedWithPaid(c, c.PaidOptionalCosts(), cost)
 }
 
 // costPayment is one component of a cast's CR 601.2f cost: the card's

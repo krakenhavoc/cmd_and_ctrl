@@ -63,7 +63,7 @@ var oldB322AlhammarretNamed = game.RegisterOptionPickThen("option-pick/s82-old-b
 // OldB322OpponentsCantCastTheChosenName is "Your opponents can't cast spells
 // with the chosen name (as long as this creature is on the battlefield)": a
 // cast restriction of the permanent, so it lifts the moment it leaves, matched
-// on any face (CR 201.2b) against the name stored on it.
+// on the face being cast (game.SpellOrLandHasName) against the name stored on it.
 func OldB322OpponentsCantCastTheChosenName() game.CastRestriction {
 	return game.CastRestriction{
 		Label: "Your opponents can't cast spells with the chosen name.",
@@ -72,7 +72,7 @@ func OldB322OpponentsCantCastTheChosenName() game.CastRestriction {
 				return false
 			}
 			named := strings.TrimSpace(q.Source.ChosenName)
-			return named != "" && game.CardNameMatches(q.Card, named)
+			return named != "" && game.SpellOrLandHasName(q.Card, named)
 		},
 	}
 }

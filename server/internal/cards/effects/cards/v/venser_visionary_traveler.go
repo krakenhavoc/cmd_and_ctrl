@@ -35,6 +35,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "f4a64308-5f24-47c0-83f9-ee16a3b4f143",
 		Name:         "Venser, Visionary Traveler",
+		Purpose:      game.Purpose{RemovesByBounce: true},
 		Completeness: effects.CompletenessFull,
 		Replacements: []game.ReplacementEffect{gapB06NotCastFromHandEnterWithCounters()},
 		Activated: []effects.ActivatedAbility{
@@ -50,7 +51,7 @@ func init() {
 			{
 				Label:   "−2: For each opponent, return up to one target nonland permanent that player controls to its owner's hand.",
 				Cost:    effects.LoyaltyCost(-2),
-				Targets: effects.PerOpponentClauses(game.MaxPlayers-1, "nonland permanent", effects.Nonland()),
+				Targets: effects.PerOpponentClauses(game.MaxOpponents, "nonland permanent", effects.Nonland()),
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
 					seen := map[uuid.UUID]bool{}

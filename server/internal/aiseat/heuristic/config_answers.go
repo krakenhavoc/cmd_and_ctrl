@@ -29,6 +29,33 @@ type AnswerConfig struct {
 	// in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-without:UpToRemovalNeedsPick`.
 	UpToRemovalNeedsPick bool
+	// RestrictRowStopsCombat prices an opposing pick of a "can't attack or
+	// block this turn" row by the block or the attack it stops
+	// (restrict_rows.go, #9466: Endbringer), not as removal. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:RestrictRowStopsCombat`.
+	RestrictRowStopsCombat bool
+	// PriceTapSpells prices the picks of a spell that only taps its targets
+	// by the block or the attack the tap stops (tap_spells.go, #9479:
+	// Pressure Point), not as removal. Off in DefaultConfig and
+	// BaselineConfig: measured head to head it lost, 37 of 96 games
+	// (docs/bot-measurements/9479-a-tap-spell-is-worth-the-attack-it-stops.md).
+	// `heuristic-with:PriceTapSpells` plays it.
+	PriceTapSpells bool
+	// TargetsPriceLifespan prices an opposing permanent with vanishing or
+	// fading, as a target, by the turns its counters leave it
+	// (lifespan_target.go, #9465: Ugin, the Ineffable's -3 at a Deep Forest
+	// Hermit about to go). On in DefaultConfig; off in BaselineConfig and
+	// the arena's `heuristic-without:TargetsPriceLifespan`.
+	TargetsPriceLifespan bool
+	// OwnPickKeepsHold holds a removal instant that also names a permanent
+	// of the bot's own it could have left out as long as the same cast
+	// without it, and counts the face-down 2/2 a removal gives back for the
+	// bot's own creature (own_pick_hold.go, #9467: Unexplained Absence at
+	// its own Swiftfoot Boots and Esix, while Esix alone was held). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:OwnPickKeepsHold`.
+	OwnPickKeepsHold bool
 	// WeakPickKeepsCard keeps a removal card in hand in the bot's own turn
 	// when the only pick free to go now is a noncreature permanent worth no
 	// more than holdRemovalShare of the card's best held pick (held_pick.go,
@@ -175,6 +202,14 @@ type AnswerConfig struct {
 	// baseline and `heuristic-without:PriceTapEntries`) an opposing pick is
 	// priced as removal.
 	PriceTapEntries bool
+	// FreeTapNeedsBlock gives a free trigger tap's share (freeTapValue)
+	// during declare attackers only to a creature that could block one of
+	// the bot's attackers at its seat: Aetherstorm Roc's tap of a ground
+	// Regal Behemoth stops no block of the flying Roc, and took the share
+	// over the reach creature that could (tap_entries.go, #7627). Off (the
+	// baseline and `heuristic-without:FreeTapNeedsBlock`) the share goes by
+	// body.
+	FreeTapNeedsBlock bool
 	// HeadsUpGoadNeedsHold prices a goad, heads-up, at nothing on a
 	// creature none of the bot's untapped creatures holds: with nobody
 	// else to attack, its attack comes at the bot (goad_heads_up.go,
@@ -260,6 +295,15 @@ type AnswerConfig struct {
 	// on the stack (wasted_targets.go, #7088). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-bounceasdestroy`.
 	BounceIgnoresIndestructible bool
+	// PriceBounceTempo prices a pick a declared bounce (RemovesByBounce)
+	// returns to its owner's hand by what its controller loses: the share
+	// of its next turn the recast takes, a turn of attacks, and the
+	// counters, Auras and Equipment that don't come back with it, less an
+	// enters trigger it gets again (bounce_price.go, #9464, #9477). A
+	// token, a land and a clock at the bot keep the removal price. Off (the
+	// baseline and the arena's `heuristic-without:PriceBounceTempo`) a
+	// bounce is priced as destroying its pick.
+	PriceBounceTempo bool
 	// ThreatReadsItemRemoval marks a targeted threat on the stack as
 	// beyond destroy when its declarations exile or bounce, from a
 	// trigger, an activation or a chosen mode as well as a spell's card
@@ -368,6 +412,13 @@ type AnswerConfig struct {
 	// Off (the baseline and `heuristic-without:FuelOrderSeesDoom`) it is
 	// ordered by its whole board value and can fall past the cap.
 	FuelOrderSeesDoom bool
+	// FuelReadsLastingBody prices a permanent the bot gives up (the
+	// enumerator's order of payments, an own_permanents pick, a cost's
+	// sacrifice) without a shrink that ends this turn, and its commander
+	// with the recast (lasting_fuel.go, #9463, data137). Off (the baseline
+	// and `heuristic-without:FuelReadsLastingBody`) every pair Annihilator
+	// offered held a commander Finality had shrunk.
+	FuelReadsLastingBody bool
 	// DestroySeesKeptPicks prices a cast's destroy pick at an opposing
 	// creature at no more than its controller pays to keep it: its
 	// cheapest free save (Yahenni's sacrifice, Selfless Spirit), a share
@@ -400,6 +451,16 @@ type AnswerConfig struct {
 	// baseline and `heuristic-without:CombatSeesShields`) the bot attacks
 	// into a shielded blocker expecting a trade.
 	CombatSeesShields bool
+	// ShieldsSeeUmbraArmor reads CardView.UmbraArmor as a third shield
+	// beside the shield counter and the regeneration shield: an Aura with
+	// umbra armor (CR 702.89a) replaces the creature's destruction by an
+	// effect, by lethal damage or by deathtouch, so RemovalSeesShields and
+	// CombatSeesShields treat the creature as shielded (umbra_armor.go,
+	// #9010). Off (the baseline and
+	// `heuristic-without:ShieldsSeeUmbraArmor`) the view's count is
+	// dropped, and Captivating Crew blocks a Snake Umbra'd commander for a
+	// kill that only destroys the Aura.
+	ShieldsSeeUmbraArmor bool
 	// PriceAnswers reads the answers an activated row declares (ADR
 	// 0142 decision 6, answers.go). In a window with something on the
 	// stack, an untargeted protect, pump or prevent row on a creature
@@ -560,6 +621,22 @@ type AnswerConfig struct {
 	// `heuristic-without:WipeReserveThinsOnBoards`) the reserve is the
 	// same for one creature as for ten.
 	WipeReserveThinsOnBoards bool
+	// ShieldHoldReadsSeenWipe reads the cards the bot's seat has been
+	// shown in an opponent's hand (KnownByYou) for the shield hold's wipe
+	// chance (seen_wipe.go, #9262): a wipe seen there that the seat's
+	// mana pays for on its turn makes the chance seenWipeShare, and a
+	// seen card that is no wipe no longer counts toward holdWipeHand. Off
+	// (the baseline and `heuristic-without:ShieldHoldReadsSeenWipe`) the
+	// hand count alone sets it.
+	ShieldHoldReadsSeenWipe bool
+	// CastReadsSeenWipe charges a permanent spell's cast what an
+	// opponent's wipe the bot's seat has seen in that hand, and that the
+	// seat's mana pays for on its turn, would take of it: seenWipeShare
+	// of its board value times the share the sweep removes
+	// (seen_wipe.go, #9262). Off (the baseline and
+	// `heuristic-without:CastReadsSeenWipe`) only the bot's own wipes
+	// (KeepWipeReserve) are read.
+	CastReadsSeenWipe bool
 	// VotePlayersByThreat breaks a tie between the options of a ballot
 	// over players (Mob Verdict) towards the opponent the threat model
 	// reads as closest to winning, below any difference the card's hints
@@ -713,6 +790,15 @@ type AnswerConfig struct {
 	// `heuristic-without:RemovalStopsReadySweep`) such a permanent is
 	// priced by its body alone.
 	RemovalStopsReadySweep bool
+	// CommanderWaitsOutStandingSweep charges a cast of the bot's own
+	// commander from the command zone for an opponent's activated sweep
+	// that would take it and that its controller can activate before the
+	// bot's next turn: Nevinyrral's Disk, Oblivion Stone, a walker with the
+	// loyalty for its minus (standing_sweep_commander.go, #9035, bot247).
+	// Off (the baseline and
+	// `heuristic-without:CommanderWaitsOutStandingSweep`) the cast does not
+	// read opposing sweeps.
+	CommanderWaitsOutStandingSweep bool
 	// PriceWastedTargets prices an instant's or a sorcery's pick of an
 	// indestructible opposing permanent at a quarter of its removal
 	// price, and a second pick of the same opposing permanent or spell
@@ -1130,6 +1216,13 @@ type AnswerConfig struct {
 	// prompt is taken as free value. On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-freefights`.
 	PriceFightPrompts bool
+	// FightPromptKeepsKill declines such a fight for an attacker the fight
+	// kills when the attack at the player it attacks kills that player with
+	// it and not without it, against that player's untapped creatures. Off
+	// (the baseline and `heuristic-without:FightPromptKeepsKill`) Patron of
+	// the Vein, swinging with Cruel Celebrant for exactly a seat's 15,
+	// fought Grothama and the seat lived on 4 (fight_keeps_kill.go, #9124).
+	FightPromptKeepsKill bool
 	// PriceUpkeepEdicts charges a creature cast what an opponent's upkeep
 	// edict takes from the bot because of it (doomed_creatures.go, #7617).
 	PriceUpkeepEdicts bool
@@ -1294,6 +1387,9 @@ func answerDefaults(c *AnswerConfig) {
 	// board keeps less in reserve.
 	c.SweepCommanderRecast = true
 	c.WipeReserveThinsOnBoards = true
+	// #9262: the shield hold and a permanent's cast read a seen wipe.
+	c.ShieldHoldReadsSeenWipe = true
+	c.CastReadsSeenWipe = true
 	// #7774: a tied player ballot at the opponent closest to winning.
 	c.VotePlayersByThreat = true
 	// #6712: a wipe into Syr Konrad or Cruel Celebrant pays the drains.
@@ -1336,6 +1432,8 @@ func answerDefaults(c *AnswerConfig) {
 	c.ActivatedSweepNetsBoard = true
 	// #9055: removal at an opponent's ready Disk saves the bot's board.
 	c.RemovalStopsReadySweep = true
+	// #9035: a commander cast pays for an opponent's standing sweep.
+	c.CommanderWaitsOutStandingSweep = true
 	// #3615: no removal at what it cannot remove.
 	c.PriceWastedTargets = true
 	// data35: no edict at a player with nothing to sacrifice.
@@ -1344,6 +1442,8 @@ func answerDefaults(c *AnswerConfig) {
 	c.ExileIgnoresIndestructible = true
 	// #7088: so does a bounce.
 	c.BounceIgnoresIndestructible = true
+	// #9464, #9477: what a bounce takes is a turn, not the permanent.
+	c.PriceBounceTempo = true
 	// #7088: and a modal spell's bounce mode.
 	c.BounceModesIgnoreIndestructible = true
 	// #8196: so does a trigger's, an activation's or a mode's.
@@ -1437,6 +1537,8 @@ func answerDefaults(c *AnswerConfig) {
 	c.PriceBiterCounters = true
 	// #6763: a fight prompt and Summoner's Sending's counter.
 	c.PriceFightPrompts = true
+	// #9124: an attacker in a lethal swing does not fight Grothama.
+	c.FightPromptKeepsKill = true
 	c.PriceUpkeepEdicts = true
 	// #6596: instant removal waits for an opponent's turn.
 	c.HoldInstantRemoval = true
@@ -1444,6 +1546,12 @@ func answerDefaults(c *AnswerConfig) {
 	c.OpenedAttackMeetsReturn = true
 	c.UpToRemovalNeedsPick = true
 	c.WeakPickKeepsCard = true
+	c.OwnPickKeepsHold = true
+	c.TargetsPriceLifespan = true
+	c.RestrictRowStopsCombat = true
+	// #9479: off, the bot won 37 of 96 games with it on
+	// (docs/bot-measurements/9479-a-tap-spell-is-worth-the-attack-it-stops.md).
+	c.PriceTapSpells = false
 	// #6696: leftover mana does not spend a removal card.
 	c.LeftoverKeepsAnswers = true
 	// #8612: and a bare modal bullet reads the card's "remove".
@@ -1488,6 +1596,7 @@ func answerDefaults(c *AnswerConfig) {
 	// #7627, #7629: declared taps and edicts, the attack a tap opens, and
 	// a Seal kept for a creature.
 	c.PriceTapEntries = true
+	c.FreeTapNeedsBlock = true
 	// bot132: heads-up, a goad only of an attack the bot holds.
 	c.HeadsUpGoadNeedsHold = true
 	// #7627: and a trigger's goad pick, heads-up, by the same reading.
@@ -1537,6 +1646,8 @@ func answerDefaults(c *AnswerConfig) {
 	c.DoomedCounterBar = -1.00
 	// #8143: and the outlet offers that payment on a wide board.
 	c.FuelOrderSeesDoom = true
+	// #9463: nor is a creature shrunk this turn the cheapest to give up.
+	c.FuelReadsLastingBody = true
 	// #8222: and a destroy sees what its pick's controller keeps.
 	c.DestroySeesKeptPicks = true
 	// #8665: and the undying and persist creatures that come back.
@@ -1545,6 +1656,8 @@ func answerDefaults(c *AnswerConfig) {
 	c.RemovalSeesShields = true
 	// #8670: and combat sees the same shields.
 	c.CombatSeesShields = true
+	// #9010: and an Aura's umbra armor.
+	c.ShieldsSeeUmbraArmor = true
 	c.PriceAnswers = true
 	c.PriceAnswerOnlyRows = true
 	// #7620: a stun is not removal, a life-loss draw waits for combat,
@@ -1602,10 +1715,12 @@ func answerBaseline(c *AnswerConfig) {
 	c.DoomedAtFirstSight = false
 	c.DoomedCounters = false
 	c.FuelOrderSeesDoom = false
+	c.FuelReadsLastingBody = false
 	c.DestroySeesKeptPicks = false
 	c.RemovalSeesDeathReturns = false
 	c.RemovalSeesShields = false
 	c.CombatSeesShields = false
+	c.ShieldsSeeUmbraArmor = false
 	// ADR 0142 decision 6: declared answers.
 	c.PriceAnswers = false
 	c.PriceAnswerOnlyRows = false
@@ -1627,6 +1742,8 @@ func answerBaseline(c *AnswerConfig) {
 	c.WipeReserveUnderPressure = false
 	c.SweepCommanderRecast = false
 	c.WipeReserveThinsOnBoards = false
+	c.ShieldHoldReadsSeenWipe = false
+	c.CastReadsSeenWipe = false
 	c.VotePlayersByThreat = false
 	c.PriceSweepDrains = false
 	c.FullestTargetSets = false
@@ -1649,10 +1766,12 @@ func answerBaseline(c *AnswerConfig) {
 	c.HeldSweepChargesBody = false
 	c.ActivatedSweepNetsBoard = false
 	c.RemovalStopsReadySweep = false
+	c.CommanderWaitsOutStandingSweep = false
 	c.PriceWastedTargets = false
 	c.EmptyEdictBullets = false
 	c.ExileIgnoresIndestructible = false
 	c.BounceIgnoresIndestructible = false
+	c.PriceBounceTempo = false
 	c.BounceModesIgnoreIndestructible = false
 	c.ThreatReadsItemRemoval = false
 	c.ShrinksAreDeaths = false
@@ -1704,12 +1823,17 @@ func answerBaseline(c *AnswerConfig) {
 	c.PriceBites = false
 	c.PriceBiterCounters = false
 	c.PriceFightPrompts = false
+	c.FightPromptKeepsKill = false
 	c.PriceUpkeepEdicts = false
 	c.HoldInstantRemoval = false
 	c.OwnRemovalKeepsNoProxy = false
 	c.OpenedAttackMeetsReturn = false
 	c.UpToRemovalNeedsPick = false
 	c.WeakPickKeepsCard = false
+	c.OwnPickKeepsHold = false
+	c.TargetsPriceLifespan = false
+	c.RestrictRowStopsCombat = false
+	c.PriceTapSpells = false
 	c.LeftoverKeepsAnswers = false
 	c.LeftoverReadsBareModes = false
 	c.KeepAnswers = false
@@ -1731,6 +1855,7 @@ func answerBaseline(c *AnswerConfig) {
 	c.PriceTriggerDamage = false
 	c.AimEdictsByLoss = false
 	c.PriceTapEntries = false
+	c.FreeTapNeedsBlock = false
 	c.HeadsUpGoadNeedsHold = false
 	c.HeadsUpGoadPicks = false
 	c.GoadSparesTeammate = false

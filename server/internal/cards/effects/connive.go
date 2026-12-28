@@ -50,6 +50,17 @@ func (c ConniveEach) Apply(ctx *Context) error {
 	return conniveChain(ctx.Game, ctx.Item, c.Controller, append([]uuid.UUID(nil), c.Creatures...))
 }
 
+// ConnivingSubject is the permanent the trigger's event named, to connive:
+// uuid.Nil once it is back as a new object. "It" still connives, so its
+// controller draws and discards, and the new object gets no counter
+// (CR 400.7, 701.50b).
+func ConnivingSubject(ctx *Context, id uuid.UUID) uuid.UUID {
+	if ctx.IsNewTriggerSubject(id) {
+		return uuid.Nil
+	}
+	return id
+}
+
 func conniveChain(g *game.Game, _ *game.StackItem, controller uuid.UUID, ids []uuid.UUID) error {
 	return ConniveNext(g, controller, ids)
 }
@@ -128,7 +139,7 @@ func init() {
 	ConniveDiscarded = game.RegisterDiscardThen("choose-cards/connive-discarded", func(g *game.Game, r game.DiscardsDone) error {
 		creature := r.Source
 		if discarded := r.Discarded.By(r.Player); len(discarded) > 0 {
-			if card, ok := g.LookupCardForEffect(discarded[0]); ok && !card.IsLand() && OnBattlefield(g, creature) {
+			if card, ok := g.LookupCardForEffect(discarded[0]); ok && !card.IsLand() && conniveCounterLands(g, creature) {
 				if err := g.AddCounterForEffect(creature, game.CounterPlusOne, 1); err != nil {
 					return err
 				}
@@ -140,6 +151,13 @@ func init() {
 		g.ConnivedForEffect(creature, r.Player)
 		return ConniveNext(g, r.Player, r.Carry)
 	})
+}
+
+// conniveCounterLands reports whether the creature that connived is there to
+// take its counters. An ability's own source that left and came back is a new
+// object and takes none (CR 400.7); it connived all the same.
+func conniveCounterLands(g *game.Game, creature uuid.UUID) bool {
+	return OnBattlefield(g, creature) && !KeyedContext(g, uuid.Nil, creature).IsNewSourceObject(creature)
 }
 
 // ConniveX makes ONE creature connive X (CR 701.50): draw X cards, then
@@ -195,7 +213,7 @@ var ConniveXDiscarded = game.RegisterDiscardThen("choose-cards/connive-x-discard
 			nonland++
 		}
 	}
-	if nonland > 0 && OnBattlefield(g, creature) {
+	if nonland > 0 && conniveCounterLands(g, creature) {
 		if err := g.AddCounterForEffect(creature, game.CounterPlusOne, nonland); err != nil {
 			return err
 		}

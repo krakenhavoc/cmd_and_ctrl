@@ -22,13 +22,9 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Discovers:    true,
 		Targets:      effects.TargetCardInGraveyard("up to one target permanent card from your graveyard", effects.YouOwn(), effects.Permanent()).WithCount(0, 1),
-		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
-			if id, ok := effects.B16FirstLegalTargetCard(ctx); ok {
-				if err := (effects.ReturnFromGraveyard{Target: id, Dest: game.ZoneHand}).Apply(ctx); err != nil {
-					return err
-				}
-			}
-			return effects.Discover{N: 4}.Apply(ctx)
-		},
+		OnResolve: effects.ResolveSteps(
+			effects.Instruction(effects.ReturnLegalGraveyardTargetsToHand),
+			effects.Discover{N: 4},
+		),
 	})
 }

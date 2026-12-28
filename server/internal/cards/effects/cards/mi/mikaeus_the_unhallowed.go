@@ -46,7 +46,7 @@ func init() {
 			effects.Labelled(effects.KeywordGrant(nonHumans, game.KeywordUndying), "Other non-Human creatures you control have undying."),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.AboutEventSource(effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				if ev.Amount <= 0 || ev.Target != source.Controller {
 					return false
 				}
@@ -55,7 +55,7 @@ func init() {
 				}
 				c, ok := g.LookupCardForEffect(ev.Source)
 				return ok && c.HasSubtype(source.TextSubtype("Human"))
-			}, "Mikaeus, the Unhallowed — destroy the Human that damaged you", effects.DestroyTheCreatureThatDealtTheDamage),
+			}, "Mikaeus, the Unhallowed — destroy the Human that damaged you", effects.DestroyTheCreatureThatDealtTheDamage)),
 		},
 	})
 }

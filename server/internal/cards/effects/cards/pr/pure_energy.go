@@ -25,7 +25,7 @@ func init() {
 		Completeness:     effects.CompletenessFull,
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.TrekB4BeamMeUp("{2}{W}")},
-		Targets:          effects.TargetCreature("one or two target creatures").WithCount(1, 2).Dividing(effects.Divide(2)),
+		Targets:          effects.Beneficial(effects.TargetCreature("one or two target creatures")).WithCount(1, 2).Dividing(effects.Divide(2)),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.PutDividedCounters(ctx, game.CounterPlusOne)
 		},

@@ -49,7 +49,7 @@ func (p *Policy) combatLifeGainDrains(st *state) (sure, picked int) {
 	thatMuch := map[string]int{}
 	for i := range st.view.Battlefield.Cards {
 		c := &st.view.Battlefield.Cards[i]
-		if c.Controller == st.me || c.Unimplemented {
+		if st.sameLife(c.Controller, st.me) || c.Unimplemented {
 			continue
 		}
 		for _, r := range c.AbilityRows {
@@ -57,7 +57,7 @@ func (p *Policy) combatLifeGainDrains(st *state) (sure, picked int) {
 				continue
 			}
 			if r.Purpose.LoseLifeEachOpponent > 0 {
-				perEvent[c.Controller] += r.Purpose.LoseLifeEachOpponent
+				perEvent[c.Controller] += r.Purpose.LoseLifeEachOpponent * st.eachLossOn(st.me, false)
 			}
 			if r.Purpose.LoseLifeThatMuch && p.cfg.BlockTargetDrains {
 				thatMuch[c.Controller]++
@@ -94,7 +94,12 @@ func (p *Policy) combatLifeGainDrains(st *state) (sure, picked int) {
 // opponent.
 func onlyOpponentIsMe(st *state, seat string) bool {
 	for id, e := range st.evals {
-		if id != seat && id != st.me && e != nil && !e.Eliminated {
+		// #9573: a drain at the teammate is off the bot's life, and seat's
+		// teammate is no opponent.
+		if st.sameLife(id, st.me) || (st.readsTeamLife(st.me) && st.sameTeam(id, seat)) {
+			continue
+		}
+		if id != seat && e != nil && !e.Eliminated {
 			return false
 		}
 	}

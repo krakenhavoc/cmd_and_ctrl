@@ -32,7 +32,7 @@ func init() {
 				return target.IsCreature() && target.Controller == source.Controller
 			},
 			Apply: func(c *game.Characteristic, target *game.Card, g *game.Game, _ *game.Card) {
-				c.Power += 2 * effects.S82AfrB08EquipmentAttachedTo(g, target.InstanceID)
+				c.Power += 2 * effects.S82AfrB08EquipmentAttachedTo(g, target.Controller, target.InstanceID)
 			},
 		}},
 		EquipCostAlternatives: []game.EquipCostAlternative{{

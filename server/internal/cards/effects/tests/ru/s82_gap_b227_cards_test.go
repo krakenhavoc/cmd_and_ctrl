@@ -93,6 +93,30 @@ func TestGapB227CloakwoodHermitMakesTwoTappedSquirrelsWhenACreatureCardWentToYou
 	}
 }
 
+func TestCloakwoodHermitCountsAMilledCreatureCard(t *testing.T) {
+	for _, typeLine := range []string{"Creature — Bear", "Land"} {
+		g := effectstest.NewCatalogGame(t)
+		me := g.Seats[g.Turn.ActiveSeat]
+		gap227Background(g, me.ID, "Cloakwood Hermit", gap227HermitOracle)
+		effectstest.B21Commander(g, me.ID, "My Commander", "Legendary Creature — Human", 3, 3)
+		me.Library.PushTop(game.Card{InstanceID: uuid.New(), Name: "Top", TypeLine: typeLine, Owner: me.ID, Controller: me.ID})
+		g.WithWriteLock(func() {
+			if err := g.MillNForEffect(me.ID, 1); err != nil {
+				t.Fatalf("mill: %v", err)
+			}
+		})
+		effectstest.AdvanceTo(t, g, game.StepEnd)
+		effectstest.PassPriorityAroundTable(t, g)
+		want := 0
+		if typeLine != "Land" {
+			want = 2
+		}
+		if n := effectstest.CountOnBattlefield(g, "Squirrel", me.ID); n != want {
+			t.Errorf("milled %s: %d Squirrels, want %d", typeLine, n, want)
+		}
+	}
+}
+
 // --- Dragon Cultist ---
 
 func TestGapB227DragonCultistMakesADragonAfterFiveDamageFromOneSource(t *testing.T) {
@@ -117,6 +141,75 @@ func TestGapB227DragonCultistMakesADragonAfterFiveDamageFromOneSource(t *testing
 		if n != want {
 			t.Errorf("%d damage: %d Dragons, want %d", dmg, n, want)
 		}
+	}
+}
+
+// "A source you controlled dealt 5 or more damage this turn": you controlled
+// it as it dealt the damage (CR 608.2h), and all 5 came from one object (CR
+// 400.7), its own dies trigger's damage included (CR 113.7a).
+func TestDragonCultistReadsTheSourceAsItDealtTheDamage(t *testing.T) {
+	const torchrunner = "045b2b84-96bd-46fb-8aae-a33968e741c7"
+	control := func(t *testing.T, g *game.Game, id uuid.UUID, p *game.Player) {
+		t.Helper()
+		g.WithWriteLock(func() {
+			if !g.GainControlForEffect(uuid.Nil, id, p.ID, game.IndefiniteDuration(), "control") {
+				t.Fatal("control did not change")
+			}
+		})
+		g.RunStateChecksForTest()
+	}
+	for _, c := range []struct {
+		name    string
+		play    func(t *testing.T, g *game.Game, me, opp *game.Player, src, victim uuid.UUID)
+		theirs  bool
+		dragons int
+		sources int
+	}{
+		{"stolen, then back with its owner", func(t *testing.T, g *game.Game, me, opp *game.Player, src, victim uuid.UUID) {
+			control(t, g, src, me)
+			effectstest.Pr6Damage(t, g, src, victim, 5)
+			control(t, g, src, opp)
+		}, true, 1, 1},
+		{"dealt by its owner, then stolen", func(t *testing.T, g *game.Game, me, _ *game.Player, src, victim uuid.UUID) {
+			effectstest.Pr6Damage(t, g, src, victim, 5)
+			control(t, g, src, me)
+		}, true, 0, 0},
+		{"2 damage and 3 more as it dies", func(t *testing.T, g *game.Game, me, _ *game.Player, src, victim uuid.UUID) {
+			effectstest.Pr6Damage(t, g, src, victim, 2)
+			effectstest.KillCreature(t, g, me.ID, src)
+			effectstest.PickCard(t, g, me.ID, victim)
+			effectstest.PassPriorityAroundTable(t, g)
+		}, false, 1, 1},
+		{"3 damage, then 3 as a new object", func(t *testing.T, g *game.Game, me, _ *game.Player, src, victim uuid.UUID) {
+			effectstest.Pr6Damage(t, g, src, victim, 3)
+			effectstest.BounceAndReturnForTest(t, g, src, me.ID)
+			effectstest.Pr6Damage(t, g, src, victim, 3)
+		}, false, 0, 2},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			g := effectstest.NewCatalogGame(t)
+			me := g.Seats[g.Turn.ActiveSeat]
+			opp := g.Seats[(g.Turn.ActiveSeat+1)%len(g.Seats)]
+			gap227Background(g, me.ID, "Dragon Cultist", gap227DragonCultOracle)
+			effectstest.B21Commander(g, me.ID, "My Commander", "Legendary Creature — Human", 3, 3)
+			owner := me
+			if c.theirs {
+				owner = opp
+			}
+			src := effectstest.B12Push(g, owner.ID, "Mudbutton Torchrunner", "Creature — Goblin Warrior", torchrunner, 1, 1)
+			victim := effectstest.PushVanillaCreature(g, opp.ID, "Victim", 1, 9)
+			c.play(t, g, me, opp, src, victim)
+			n := 0
+			g.ReadSnapshot(func() { n = g.DamageSourcesDealtThisTurnForEffect(me.ID) })
+			if n != c.sources {
+				t.Errorf("%d sources of yours dealt damage, want %d", n, c.sources)
+			}
+			effectstest.AdvanceTo(t, g, game.StepEnd)
+			effectstest.PassPriorityAroundTable(t, g)
+			if n := effectstest.CountOnBattlefield(g, "Dragon", me.ID); n != c.dragons {
+				t.Errorf("%d Dragons, want %d", n, c.dragons)
+			}
+		})
 	}
 }
 

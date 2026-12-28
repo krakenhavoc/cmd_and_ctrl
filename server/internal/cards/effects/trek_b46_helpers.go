@@ -26,25 +26,25 @@ const TrekB46FaerieToken = "1/1 blue Faerie with flying"
 // "Do this only once each turn" limits the draw, not the trigger:
 // every placement triggers it and asks its "you may" as it resolves; the
 // first "yes" draws and uses up the turn, and a "no" does not. The record
-// is per object (NoteDoneThisTurn) under doneLabel, and the gate is also
+// is B28NoteDoneThisTurn's under doneLabel, and the gate is also
 // read as the ability triggers, so no trigger is made once the turn's
 // draw is done.
 func OnceEachTurnMayDrawThatMany(match func(g *game.Game, source *game.Card, c game.Card) bool, label, doneLabel, question string) game.TriggeredAbility {
 	t := WheneverYouPutCountersOfKindOnACreature(game.CounterPlusOne, match, label,
 		func(g *game.Game, item *game.StackItem) error {
-			if B28DoneThisTurn(g, item.SourceCardID, doneLabel) {
+			if B28ItemDoneThisTurn(g, item, doneLabel) {
 				return nil
 			}
 			n := PlusOneCountersPutInTheTriggeringBatch(g, item)
 			if n <= 0 {
 				return nil
 			}
-			B28NoteDoneThisTurn(g, item.SourceCardID, doneLabel)
+			B28NoteDoneThisTurn(g, item, doneLabel)
 			return DrawCards{N: n}.Apply(NewContext(g, item))
 		})
 	when := t.AppliesTo
 	t.AppliesTo = func(ev game.Event, source *game.Card, ch game.Characteristic, g *game.Game) bool {
-		return when(ev, source, ch, g) && !B28DoneThisTurn(g, source.InstanceID, doneLabel)
+		return when(ev, source, ch, g) && !B28DoneThisTurn(g, source, doneLabel)
 	}
 	return OptionalDrawThatMany(t, question, PlusOneCountersPutInTheTriggeringBatch)
 }
@@ -110,6 +110,9 @@ func TrekB46AttackingNonFaerieCreatures(g *game.Game, source *game.Card) int {
 	faerie := source.TextSubtype("Faerie")
 	n := 0
 	for _, c := range g.BattlefieldCardsForEffect() {
+		if !g.SeesForEffect(source.Controller, &c) {
+			continue
+		}
 		if c.IsCreature() && c.AttackingTarget != uuid.Nil && !c.HasSubtype(faerie) {
 			n++
 		}

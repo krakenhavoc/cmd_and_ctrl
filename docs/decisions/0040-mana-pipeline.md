@@ -1306,7 +1306,9 @@ chosen color" read an ability source's state that a spell does not have, and
 pays it. The one reachable overlap — a spell given delve by a Teval — is
 handled rather than refused: `delveBudget` leaves the restricted X out of the
 generic it can eat, and `delveAdjusted` folds X into coloured requirements
-before it subtracts.
+before it subtracts. A second one, a spell given improvise by an Inspiring
+Statuary, was missed until #9407 and is handled the same way (amendment of
+2026-12-28).
 
 ### Decision 2 — a SOURCE restriction rides the spend context, not the cost
 
@@ -1812,3 +1814,63 @@ cumulative upkeep could not find the row its plan booked.
 Tests: `cards/effects/tests/r/restricted_purpose_autopay_test.go` has the four boards (the move is offered and
 auto-pay taps the source), which fail on develop, and the Zealot's face-up mana refused for a creature spell.
 Back-out: drop the four purposes from `plansRestricted` and those boards fail.
+
+## Amendment 2026-12-28 — a tap or a delved card pays half of a two-mana hybrid (#9404, #9407)
+
+**The gap.** A `{2/B}` may be announced as {2} (CR 601.2b, 107.4e), and those two are generic mana, which convoke (CR
+702.51a), improvise (CR 702.126a) and delve (CR 702.66a) may pay. All three read the parsed cost, where the hybrid is one
+coloured symbol, so Beseech the Queen could not be improvised or delved and Reaper King took no colourless creature. The
+same step also folded a "spend only black mana on X" into plain generic, so any mana paid Consume Spirit's X once an
+artifact improvised its {1}.
+
+**The decision.** Which hybrids are announced as {2} is not asked and not on the wire. It is chosen where the taps' other
+choice already is (#8374): `tapPermanentsRemainders` and `delveRemainders` list the costs the taps or cards can leave, and
+the caller takes the first the pool and the lands can pay. `twobridSplits` adds the announcements to that list, those with
+the fewest hybrids at {2} first, so a cost without a hybrid gives the list it gave before. Only announcements in which every
+tap and every card pays something are listed. The budgets count a hybrid as two (`genericPayable`), and `settledForPayment`
+keeps a restricted X coloured.
+
+**Bound.** A chain of two tap costs (ADR 0073, 2026-10-19) takes the first announcement without asking the lands.
+
+**Snapshot and wire impact.** No snapshot change. The auto-tap preview gains `taps`, the shape of what the taps may pay.
+
+Tests: `game/tap_cost_remainders_test.go` checks the list against every assignment on small costs;
+`legal/cast_taps_twobrid_test.go` has the casts.
+
+## Amendment 2026-12-28 — which floating mana a payment spends first (#9742)
+
+Section 4 has the pool spend restricted mana first. Two orders were missing.
+
+- **Generic costs.** The generic pass went by colour only, colourless first, so Sol Ring's {C}{C} was spent before
+  Ancient Ziggurat's {G}{G} and what was left could pay only for creature spells. It now takes the restricted mana the cost
+  admits first, and colourless first within each group.
+- **Mana that lasts.** Of two mana of one colour with as many restrictions, the one that empties at the end of the step is
+  spent before one marked "until end of combat", and that before one marked "until end of turn" (Birgi, God of
+  Storytelling). `spendOrder` sorts by `ManaToken.lasting`. Only marks on the mana count: a static that keeps mana keeps a
+  whole colour.
+
+What a spell reads from its payment (#3853) still goes first. Which costs can be paid doesn't change. The auto-tapper's own
+guess at the mana a plan leaves floating (`floatAfter`) isn't changed: it orders plans and never decides whether a cost can
+be paid.
+
+## Amendment 2026-12-28 — the order of mana replacements is chosen for the player (#9762)
+
+CR 616.1 has the affected player choose the order when two or more replacement effects apply to one event. For mana the
+order can matter: a Forest under Contamination and Mana Reflection makes {B}{B} if Contamination applies first and {B} if it
+applies last. A production can't pause for a question (CR 605.3b, ADR 0013 §5ab), and one on every land tap would be worse
+than the problem. The engine used the order the cards entered in.
+
+**The decision, a deliberate shortcut.** The engine plays the orders out and applies the one that makes the most mana for
+the player who taps, whoever controls the effects. Between orders that make as much, it takes the one that keeps the most
+mana of a colour the production asked for, a colour of the player's choice included. Between those, the order the effects
+were gathered in stands. A player who would rather have less mana can't choose that.
+
+**One answer.** `bestManaReplacementLocked` (`game/produce_mana_order.go`) is asked by the real window and by the preview the
+auto-tapper and the payability checks price with, so a cast that is offered can be paid for.
+
+**Bounds.** With no replacement declared `ManaNeverMore` in play nothing is searched, since multipliers commute. A search
+stops after 256 steps and keeps the best order it has found, which both readers do alike.
+
+**Snapshot and wire impact.** None.
+
+Tests: `cards/effects/tests/m/mana_replacement_order_test.go`.

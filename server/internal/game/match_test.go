@@ -952,7 +952,7 @@ func TestCompanionOnlyWithTheRegisteredDeck(t *testing.T) {
 // The list the lobby keeps for a rematch is the registered one, whole:
 // at a table that plays matches it carries the sideboard, so the match
 // after this one starts from the same seventy-five. A Commander table's
-// kept list is the library and the command zone, as it always was.
+// kept list is the whole deck too, wherever its cards start.
 func TestLobbyDecksKeepTheSideboardForARematch(t *testing.T) {
 	g := NewGame()
 	setFormat(t, g, FormatStandard)
@@ -985,15 +985,35 @@ func TestLobbyDecksKeepTheSideboardForARematch(t *testing.T) {
 		}
 	}
 
+	// #9778: a Commander table's kept list is the whole deck too.
 	c := NewGame()
-	deck := buildTestDeck("C")
-	wish := NewCard("Wish Target", uuid.Nil)
-	wish.IsSideboard = true
-	p, err := c.AddPlayer("Carol", append(deck, wish))
+	companion, wish := NewCard("Companion", uuid.Nil), NewCard("Wish Target", uuid.Nil)
+	companion.IsCompanion, wish.IsSideboard = true, true
+	attraction, contraption := NewCard("Attraction", uuid.Nil), NewCard("Contraption", uuid.Nil)
+	attraction.AstrotoriumBack, contraption.ContraptionBack = true, true
+	sheet := NewCard("Sheet", uuid.Nil)
+	sheet.StickerSheet = &StickerSheet{OracleID: "sheet", Name: "Sheet"}
+	first, err := c.AddPlayer("Carol", append(buildTestDeck("C"), companion, wish, attraction, contraption, sheet))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got, want := len(c.LobbyDecks()[p.ID]), len(deck); got != want {
-		t.Errorf("a Commander table's kept list has %d cards, want %d: the library and the command zone", got, want)
+	again := NewGame()
+	p, err := again.AddPlayer("Carol", c.LobbyDecks()[first.ID])
+	if err != nil {
+		t.Fatalf("seating the kept list: %v", err)
+	}
+	if p.Library.Size() != first.Library.Size() || p.Command.Size() != first.Command.Size() || p.StartingDeckSize != first.StartingDeckSize {
+		t.Errorf("seated again: %d in the library, %d in the command zone, size %d; want %d, %d, %d",
+			p.Library.Size(), p.Command.Size(), p.StartingDeckSize, first.Library.Size(), first.Command.Size(), first.StartingDeckSize)
+	}
+	if got, ok := p.CompanionCard(); !ok || got.Name != "Companion" {
+		t.Errorf("companion %q, %v", got.Name, ok)
+	}
+	if got := p.SideboardCards(); !p.HasSideboard || len(got) != 1 || got[0].Name != "Wish Target" {
+		t.Errorf("sideboard %v (has one: %v), want the wish target", got, p.HasSideboard)
+	}
+	if p.AttractionDeck == nil || p.ContraptionDeck == nil || len(p.StickerSheetPool) != 1 {
+		t.Errorf("Attraction deck %v, Contraption deck %v, %d sheets, want one of each",
+			p.AttractionDeck, p.ContraptionDeck, len(p.StickerSheetPool))
 	}
 }

@@ -1,8 +1,6 @@
 package effects
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
@@ -57,24 +55,20 @@ func WhenThisDiesReturnItAsAnEnchantment(name string) game.TriggeredAbility {
 // move, and the returned permanent keeps that instance ID: CR 400.7's
 // "new object" is tracked by the (InstanceID, EnteredBattlefieldAt)
 // pair the duration model reads (sameObjectOnBattlefieldLocked in
-// game/duration.go).
+// game/duration.go). A card something moved out of the graveyard in
+// response stays where it is (CR 608.2b), and one that came back since is
+// a new object the trigger does not name (CR 400.7).
+//
+// The step declares what it does (ReturnThisAs, #8743). The rest of the
+// card comes back with it, so the check describes the return only for a
+// card whose own abilities it can read: Enduring Vitality's static and the
+// entry watches of Enduring Innocence and Enduring Courage keep the prompt.
 func returnItAsAnEnchantment(name string) Effect {
-	return func(g *game.Game, item *game.StackItem) error {
-		z := g.FindCardZoneForEffect(item.SourceCardID)
-		if z == nil || z.Kind != game.ZoneGraveyard || !SameGraveyardObject(z, item) {
-			// CR 608.2b: something moved the card out of the graveyard
-			// in response, and the trigger has nothing left to bring
-			// back. Anything that came back since is a new object the
-			// trigger does not name (CR 400.7).
-			return nil
-		}
-		// Controller zero: under its owner's control.
-		return ReturnFromGraveyardTogether{
-			Targets: []uuid.UUID{item.SourceCardID},
-			EntersAs: &game.EntersAs{
-				Types: []string{"Enchantment"},
-				Label: name + " — it's an enchantment (it's not a creature)",
-			},
-		}.Apply(NewContext(g, item))
-	}
+	return Do(ReturnThisAs{
+		As: game.EntersAs{
+			Types: []string{"Enchantment"},
+			Label: name + " — it's an enchantment (it's not a creature)",
+		},
+		TypeLine: "Enchantment",
+	})
 }

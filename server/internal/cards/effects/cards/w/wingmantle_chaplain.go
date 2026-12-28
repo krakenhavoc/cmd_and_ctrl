@@ -22,6 +22,18 @@ import (
 // No simplification.
 func init() {
 	bird := effects.TokenCard("1/1 white Bird with flying")
+	another := effects.On(game.EventETB, func(ev game.Event, source *game.Card, ch game.Characteristic, g *game.Game) bool {
+		if !effects.AnotherCreatureEnteredUnderYourControl(ev, source, ch, g) {
+			return false
+		}
+		c, ok := g.LookupCardForEffect(ev.CardID)
+		return ok && game.HasKeyword(&c, "defender")
+	}, "Wingmantle Chaplain — create a 1/1 white Bird creature token with flying",
+		effects.Do(effects.CreateToken{Template: bird, N: 1}))
+	// It sees only creatures with defender entering under its controller,
+	// so the trigger-order check doesn't read it as reacting to a Bird or
+	// a Thopter (#8990).
+	another.EntryWatch = game.EntryWatch{Creature: true, YourControl: true, Keyword: "defender"}
 	effects.Register(effects.Spec{
 		OracleID:        "99e24041-910e-4ae2-a55b-b938d752eeff",
 		Name:            "Wingmantle Chaplain",
@@ -29,17 +41,8 @@ func init() {
 		PrintedKeywords: []string{"defender"},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Wingmantle Chaplain — create a Bird for each creature with defender you control",
-				func(g *game.Game, item *game.StackItem) error {
-					return effects.CreateToken{Template: bird, N: effects.CmdrB17DefendersControlled(g, item.Controller)}.Apply(effects.NewContext(g, item))
-				}),
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, ch game.Characteristic, g *game.Game) bool {
-				if !effects.AnotherCreatureEnteredUnderYourControl(ev, source, ch, g) {
-					return false
-				}
-				c, ok := g.LookupCardForEffect(ev.CardID)
-				return ok && game.HasKeyword(&c, "defender")
-			}, "Wingmantle Chaplain — create a 1/1 white Bird creature token with flying",
-				effects.Do(effects.CreateToken{Template: bird, N: 1})),
+				effects.Do(effects.CreateTokensForEachDefenderYouControl{Template: bird})),
+			another,
 		},
 	})
 }

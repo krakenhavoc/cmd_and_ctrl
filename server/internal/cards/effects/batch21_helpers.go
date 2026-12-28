@@ -74,7 +74,7 @@ func B21CreatureOfSubtypeYouControlAttacked(ev game.Event, source *game.Card, g 
 // and can never match, so no "another" guard is needed.
 func B21AngelYouControlEntered(ev game.Event, source *game.Card, g *game.Game) bool {
 	c, ok := EnteredUnderYourControl(ev, source, g, false)
-	return ok && c.IsCreature() && c.HasSubtype(source.TextSubtype("Angel"))
+	return ok && c.HasSubtype(source.TextSubtype("Angel"))
 }
 
 // b21DragonYouControlDealtDamage is Wrathful Red Dragon's condition:
@@ -239,13 +239,13 @@ func B21DamageEachOpponentAndTheirCreaturesAndWalkers(ctx *Context, n int) error
 // the graveyard.
 //
 // The library is walked read-only first to find the first basic land
-// from the top, then the cards above it are milled (one EventMill
-// each, so a mill payoff sees them) and the land moves from the
-// library straight to hand through the bounce-to-hand path, which
-// finds a card in any zone and emits one ordinary zone move. The land
-// never touches the graveyard and is never searched for or drawn —
-// no mill, search or draw trigger sees it, which is what "reveal …
-// put that card into your hand" means.
+// from the top, then the cards above it are put into the graveyard and
+// the land moves from the library straight to hand through the
+// bounce-to-hand path, which finds a card in any zone and emits one
+// ordinary zone move. The land never touches the graveyard and is never
+// searched for or drawn. The card has no "mill", so the cards above the
+// land are not milled either (ADR 0013, amendment 2026-12-28): Bruvac
+// doesn't double them and "whenever a player mills" doesn't see them.
 //
 // S22: "reveal" is now the shared primitive and covers the WHOLE run,
 // not just the land. It used to mark every seat a knower of the basic
@@ -256,29 +256,25 @@ func B21DamageEachOpponentAndTheirCreaturesAndWalkers(ctx *Context, n int) error
 // card whose entire purpose is emptying a library in one activation,
 // is the one thing worth announcing.
 //
-// With no basic land in the library every card is milled and the
-// library is left empty — which is the combo the card is famous for.
-// Nobody loses for the mill (CR 701.17b); the loss comes at the
-// player's next draw (CR 704.5b), unless the combo wins first. That
-// case reveals the whole library, as printed.
+// With no basic land in the library every card goes to the graveyard and
+// the library is left empty, which is the combo the card is famous for.
+// Nobody loses for that; the loss comes at the player's next draw
+// (CR 704.5b), unless the combo wins first. That case reveals the whole
+// library, as printed.
 //
-// #993: the land reaches hand from the MILL's continuation, not on the
-// line after it. A milled commander lands in the graveyard and is offered
-// the command zone afterwards (CR 903.9a, ADR 0115), and a prompt from
-// any other replacement makes the rest of the mill wait for the
-// answer — so a bounce written on the next line put the basic land in
-// its owner's hand with cards above it still sitting in the library and
-// a question open about one of them. "Put that card into your hand and
-// all other cards revealed this way into your graveyard" is one
-// instruction about a settled run. The mill's answer is ignored: which
-// of the cards above reached a graveyard has no bearing on the land,
-// which was never one of them.
+// #993: the land reaches hand from the move's continuation, not on the
+// line after it. A prompt from a replacement makes the rest of the cards
+// wait for the answer, so a bounce written on the next line put the basic
+// land in its owner's hand with cards above it still in the library.
+// "Put that card into your hand and all other cards revealed this way
+// into your graveyard" is one instruction about a settled run. Which of
+// the cards above reached a graveyard has no bearing on the land.
 func B21RevealUntilBasicLandToHand(ctx *Context, player uuid.UUID) error {
 	p := ctx.PlayerByID(player)
 	if p == nil || p.Library == nil {
 		return nil
 	}
-	above := 0
+	var above []uuid.UUID
 	land := uuid.Nil
 	run := make([]uuid.UUID, 0, 8)
 	for i := len(p.Library.Cards) - 1; i >= 0; i-- {
@@ -287,7 +283,7 @@ func B21RevealUntilBasicLandToHand(ctx *Context, player uuid.UUID) error {
 			land = p.Library.Cards[i].InstanceID
 			break
 		}
-		above++
+		above = append(above, p.Library.Cards[i].InstanceID)
 	}
 	if err := (RevealCards{
 		Player: player,
@@ -296,14 +292,7 @@ func B21RevealUntilBasicLandToHand(ctx *Context, player uuid.UUID) error {
 	}).Apply(ctx); err != nil {
 		return err
 	}
-	// N: 0 with no Until is a mill of nothing, and MillToZone still
-	// runs the continuation for it — the basic land on top of the
-	// library is the whole of that case.
-	return MillToZone{
-		Player:   player,
-		N:        above,
-		ThenTail: WithCarry(ctx.ItemTail(batch21HelpersMilled), land),
-	}.Apply(ctx)
+	return ctx.Game.PutCardsIntoGraveyardKeyedForEffect(above, WithCarry(ctx.ItemTail(batch21HelpersMilled), land))
 }
 
 // b21ExileTopFourThenTakeTheirLands is Oblivion Sower's cast-trigger

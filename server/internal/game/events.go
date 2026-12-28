@@ -432,9 +432,10 @@ const (
 	// EventPlayerEliminated — Actor left the game. The single
 	// terminating event for a player's participation in the game.
 	// Label is the game.LossCause ("life", "empty_draw", "poison",
-	// "commander_damage", "effect", "concede"); Source and CardID name
-	// the object whose effect made them lose, for an "effect" loss
-	// (ADR 0057 Decisions 1 and 7). Amount is their life total as the
+	// "commander_damage", "effect", "concede", "draw", "team"); Source
+	// and CardID name the object whose effect made them lose, for an
+	// "effect" loss (ADR 0057 Decisions 1 and 7). Target is, for "team",
+	// the teammate whose loss took them out (#9351). Amount is their life total as the
 	// turn began (#6164, LifeAsTurnBeganForEffect).
 	EventPlayerEliminated EventKind = "player_eliminated"
 
@@ -477,8 +478,9 @@ const (
 	// the cards have been put back, with Amount = how many went to
 	// the bottom, so a "whenever you scry" payoff sees a completed
 	// scry rather than an in-flight one. Source is the card that
-	// scried. Not emitted when the scry looked at nothing (an empty
-	// library), because no scry happened.
+	// scried. A scry of an empty library is emitted too, with both
+	// counts zero (CR 701.22d: "even if some or all of those actions
+	// were impossible"); a scry 0 is not (CR 701.22b).
 	//
 	// LookedAt is the SIZE of the scry — the "2" in "scry 2" — and
 	// Amount is what moved. They are two different numbers and the
@@ -490,8 +492,9 @@ const (
 	// back, with Amount = how many went to the GRAVEYARD (not the
 	// bottom — surveil has no bottom leg), so a "whenever you
 	// surveil" payoff sees a completed surveil, and LookedAt = the
-	// size of the surveil. Source is the card that surveilled. Not
-	// emitted when the surveil looked at nothing (an empty library).
+	// size of the surveil. Source is the card that surveilled. An
+	// empty library and a surveil 0 are read as for EventScry (CR
+	// 701.25c, 701.25d).
 	//
 	// Deliberately a distinct kind from EventScry rather than a
 	// flag on it: the two are different keywords with different
@@ -1094,8 +1097,10 @@ const (
 	// route: the hand click, the answered colour pick, the auto-tapper
 	// and a triggered mana ability (mana_ability_resolved.go). What
 	// "whenever a mana ability of this creature resolves" watches
-	// (Tyvar the Bellicose), and written only while a permanent on the
-	// battlefield has an ability watching it.
+	// (Tyvar the Bellicose), and, with TapSymbol set and an Amount, what
+	// "whenever a player taps a land for mana" watches (Manabarbs).
+	// Written only while a permanent on the battlefield, a face-up scheme
+	// or a face-up plane has an ability watching it.
 	EventManaAbilityResolved EventKind = "mana_ability_resolved"
 
 	// EventManaAdded — one mana token landed in a player's pool.
@@ -1998,6 +2003,12 @@ type Event struct {
 	// CardID is its item ID.
 	ResolvedStackItemID uuid.UUID `json:"resolved_stack_item_id,omitempty"`
 
+	// AboutPlayer is, on an ability's EventTrigger, EventResolve,
+	// EventResolutionFinished and EventFizzle, the player this instance
+	// is for (TriggerContext.AboutPlayer), so the public log can tell the
+	// team's instances apart (#9448). Nil otherwise.
+	AboutPlayer *uuid.UUID `json:"about_player,omitempty"`
+
 	// LogDeferred marks an EventResolve whose resolution paused on one
 	// of its own prompts (#3613). The public log writes no line for it;
 	// the item's EventResolutionFinished, after the answer, carries the
@@ -2417,6 +2428,14 @@ type Event struct {
 	// or face-down card. Additive within the snapshot version.
 	NamesThen map[uuid.UUID]string `json:"names_then,omitempty"`
 
+	// PoisonLethal is, on an EventPlayerEliminated labelled "poison", the
+	// number of poison counters that lost the player the game when it was
+	// not CR 704.5c's ten: a Two-Headed Giant team's fifteen (CR 704.6b,
+	// #9351), or ten plus a Poison Tolerance. Zero for ten, on every other
+	// event and on one written before it. Additive within the snapshot
+	// version.
+	PoisonLethal int `json:"poison_lethal,omitempty"`
+
 	// ErrorMsg carries the failure reason on EventEffectError.
 	ErrorMsg string `json:"error_msg,omitempty"`
 
@@ -2496,7 +2515,9 @@ type Event struct {
 	// whose cost includes the {T} symbol (CR 107.5): Haunting Wind's,
 	// Powerleech's and Artifact Possession's "activates an [artifact's]
 	// ability without {T} in its activation cost" read its absence. Stamped at
-	// the announcement for Exhaust's reason. False on every other event.
+	// the announcement for Exhaust's reason. An EventManaAbilityResolved
+	// carries it too, for "whenever a player taps a land for mana"
+	// (Manabarbs). False on every other event.
 	// Additive within schema v9 (S82 OLD b885, b886, b887).
 	TapSymbol bool `json:"tap_symbol,omitempty"`
 
@@ -2842,6 +2863,7 @@ const (
 // event lands on PendingTriggers above the thing that targeted.
 // Caller must hold g.mu.
 func (g *Game) emitBecameTargetLocked(actor, source, itemID uuid.UUID, targets []TargetRef, announcedCrimeSlot ...int) {
+	g.recordTargetObjectsLocked(itemID, targets)
 	crimeSlot := -1
 	if len(announcedCrimeSlot) > 0 {
 		crimeSlot = announcedCrimeSlot[0]

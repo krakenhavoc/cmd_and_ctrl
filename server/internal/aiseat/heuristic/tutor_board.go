@@ -214,8 +214,8 @@ func (st *state) tutoredDrainKills(c *protocol.CardView) int {
 		}
 	}
 	kills := 0
-	for _, o := range st.opps {
-		if !o.Eliminated && !o.CantLoseLife && o.Life > 0 && each >= o.Life {
+	for _, o := range st.oneLifeEach(st.opps) {
+		if !o.Eliminated && !o.CantLoseLife && o.Life > 0 && each*st.eachLossOn(o.ID, true) >= o.Life {
 			kills++
 		}
 	}

@@ -34,7 +34,7 @@ func init() {
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			creatures := effects.MatchingBattlefield(ctx, effects.Creature())
 			for _, c := range creatures {
-				if err := (effects.UntapTarget{Target: c.InstanceID}).Apply(ctx); err != nil {
+				if err := (effects.UntapTarget{Target: c.InstanceID}).Apply(ctx.AsGroupMember()); err != nil {
 					return err
 				}
 			}
@@ -43,7 +43,7 @@ func init() {
 					Target:   c.InstanceID,
 					Duration: effects.DurationUntilEndOfTurn(ctx),
 					Label:    "Insurrection — gain control until end of turn",
-				}).Apply(ctx); err != nil {
+				}).Apply(ctx.AsGroupMember()); err != nil {
 					return err
 				}
 			}
@@ -52,7 +52,7 @@ func init() {
 					Target:   c.InstanceID,
 					Keywords: []string{"haste"},
 					Label:    "Insurrection — haste until end of turn",
-				}).Apply(ctx); err != nil {
+				}).Apply(ctx.AsGroupMember()); err != nil {
 					return err
 				}
 			}

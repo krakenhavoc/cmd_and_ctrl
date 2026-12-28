@@ -1,6 +1,8 @@
 package effects
 
 import (
+	"github.com/google/uuid"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
@@ -8,13 +10,9 @@ import (
 
 // OldD053CountOnBattlefield is "the number of <subtype>s on the battlefield":
 // every permanent of any player with the creature type, read through the
-// layered view (a changeling counts, CR 702.73a).
-func OldD053CountOnBattlefield(g *game.Game, subtype string) int {
-	n := 0
-	for _, c := range g.BattlefieldCardsForEffect() {
-		if c.HasSubtype(subtype) {
-			n++
-		}
-	}
-	return n
+// layered view (a changeling counts, CR 702.73a). `viewer` is the
+// controller of the counting spell: at an Emperor table it sees only the
+// permanents within its range of influence (CR 801.11, #9490).
+func OldD053CountOnBattlefield(g *game.Game, viewer uuid.UUID, subtype string) int {
+	return CountSeenOnBattlefield(g, viewer, func(c game.Card) bool { return c.HasSubtype(subtype) })
 }

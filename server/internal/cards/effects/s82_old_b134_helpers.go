@@ -59,9 +59,14 @@ func WheneverYouCastFirstSpellOnAnOpponentsTurn(label string, effect Effect) gam
 // PurphorossInterventionElemental is the X/1 red Elemental token with trample and
 // haste of Purphoros's Intervention, sized X as it is created. The printed token
 // card is */1; the template is 0/1 and the power is set here (the Horror of Profane
-// Transfusion, S82OldB083HorrorToken, is the same shape). It returns the made ids.
-func PurphorossInterventionElemental(ctx *Context, x int) ([]uuid.UUID, error) {
+// Transfusion, S82OldB083HorrorToken, is the same shape). "Sacrifice it at the
+// beginning of the next end step" waits for the token to enter.
+func PurphorossInterventionElemental(ctx *Context, x int) error {
 	tok := ctx.TextToken(TokenCard("0/1 red Elemental with trample and haste"))
 	tok.Power = max(x, 0)
-	return ctx.Game.CreateTokensForEffect(ctx.Controller(), tok, 1, game.TokenEntryOptions{})
+	return ctx.Game.CreateTokensKeyedForEffect(game.TokenCreation{
+		Controller: ctx.Controller(),
+		Source:     ctx.Source(),
+		Groups:     []game.TokenGroup{{Template: tok, Count: 1}},
+	}, WithTheTokens{Card: "Purphoros's Intervention", Sacrifice: true}.Then(ctx, uuid.Nil))
 }

@@ -110,8 +110,15 @@ type TableSettings struct {
 	// UndoScope says whose entries a seat may undo.
 	UndoScope UndoScope `json:"undoScope"`
 	// StartingLife is each seat's life total at Start (40 in
-	// Commander). Fixed once the game is active.
+	// Commander). Fixed once the game is active. Read it through
+	// EffectiveStartingLife: a Two-Headed Giant table's teams start at 30
+	// until the host sets a number.
 	StartingLife int `json:"startingLife"`
+	// StartingLifeChosen says the host of a Two-Headed Giant table set
+	// StartingLife to the format's own number (#9355), which otherwise
+	// reads as not set. Never true at any other table. omitempty, so a
+	// snapshot from before the field reads as it always did.
+	StartingLifeChosen bool `json:"startingLifeChosen,omitempty"`
 	// CommanderDamage is the combat damage from one commander that
 	// loses the game (21 in Commander, CommanderDamageLethal). Read at
 	// every state-based action check.
@@ -238,12 +245,17 @@ func DefaultTableSettings() TableSettings {
 
 // SettingsPatch is a partial update: nil fields are left alone.
 type SettingsPatch struct {
-	UndoLimit       *int       `json:"undo_limit,omitempty"`
-	UndoScope       *UndoScope `json:"undo_scope,omitempty"`
-	StartingLife    *int       `json:"starting_life,omitempty"`
-	CommanderDamage *int       `json:"commander_damage,omitempty"`
-	BotPace         *BotPace   `json:"bot_pace,omitempty"`
-	AllowSpawn      *bool      `json:"allow_spawn,omitempty"`
+	UndoLimit    *int       `json:"undo_limit,omitempty"`
+	UndoScope    *UndoScope `json:"undo_scope,omitempty"`
+	StartingLife *int       `json:"starting_life,omitempty"`
+	// StartingLifeChosen false says StartingLife is only the table's
+	// stored number, not one its host set (TableSettings.
+	// StartingLifeChosen): what a saved setup and a rematch carry. Left
+	// out, a StartingLife in the patch is the host's.
+	StartingLifeChosen *bool    `json:"starting_life_chosen,omitempty"`
+	CommanderDamage    *int     `json:"commander_damage,omitempty"`
+	BotPace            *BotPace `json:"bot_pace,omitempty"`
+	AllowSpawn         *bool    `json:"allow_spawn,omitempty"`
 	// FreeMulligans is refused after Start (ErrFreeMulliganLocked).
 	FreeMulligans *int `json:"free_mulligans,omitempty"`
 	// AwayAfter is the away time in minutes, 0 for never (ADR 0177
@@ -257,7 +269,9 @@ type SettingsPatch struct {
 	Ranks *bool `json:"ranks,omitempty"`
 	// Archenemy is refused after Start (ErrArchenemyLocked).
 	Archenemy *int `json:"archenemy,omitempty"`
-	// TwoHeadedGiant is refused after Start (ErrTwoHeadedGiantLocked).
+	// TwoHeadedGiant is refused after Start (ErrTwoHeadedGiantLocked), in
+	// a format that seats two (ErrTwoHeadedGiantFormat), and beside
+	// Emperor or Star (ErrEmperorVariant, ErrStarVariant).
 	TwoHeadedGiant *bool `json:"two_headed_giant,omitempty"`
 	// Emperor is refused after Start (ErrEmperorLocked), and on a table
 	// whose format seats two (ErrEmperorFormat).
@@ -382,7 +396,7 @@ func (g *Game) UpdateSettings(actor uuid.UUID, patch SettingsPatch) error {
 }
 
 func (g *Game) updateSettingsLocked(actor uuid.UUID, patch SettingsPatch) error {
-	if patch.StartingLife != nil && *patch.StartingLife != g.Settings.StartingLife && g.State != StateLobby {
+	if patch.StartingLife != nil && *patch.StartingLife != g.Settings.EffectiveStartingLife() && g.State != StateLobby {
 		return ErrStartingLifeLocked
 	}
 	if patch.FreeMulligans != nil && *patch.FreeMulligans != g.Settings.EffectiveFreeMulligans() && g.State != StateLobby {
@@ -435,7 +449,7 @@ func (g *Game) updateSettingsLocked(actor uuid.UUID, patch SettingsPatch) error 
 			next.Format = storedFormat(spec.Format)
 			// The format's own starting life, unless the patch names
 			// one (a saved setup's complete patch does).
-			next.StartingLife = spec.StartingLife
+			next.StartingLife, next.StartingLifeChosen = spec.StartingLife, false
 		}
 	}
 	if patch.BestOf != nil && *patch.BestOf != next.EffectiveBestOf() {
@@ -456,9 +470,6 @@ func (g *Game) updateSettingsLocked(actor uuid.UUID, patch SettingsPatch) error 
 	}
 	if patch.UndoScope != nil {
 		next.UndoScope = *patch.UndoScope
-	}
-	if patch.StartingLife != nil {
-		next.StartingLife = *patch.StartingLife
 	}
 	if patch.CommanderDamage != nil {
 		next.CommanderDamage = *patch.CommanderDamage
@@ -514,6 +525,24 @@ func (g *Game) updateSettingsLocked(actor uuid.UUID, patch SettingsPatch) error 
 	if !validEmperorLayout(next.EffectiveEmperorTeamSize(), next.EffectiveEmperorTeams()) {
 		return fmt.Errorf("%w: %d teams of %d", ErrEmperorLayout, next.EffectiveEmperorTeams(), next.EffectiveEmperorTeamSize())
 	}
+	// ADR 0250 §12 (the owner's decision on #8523): a larger layout is a
+	// Casual table's only. Two teams of three is stored as zero, so this
+	// reads whether any other layout is kept.
+	if (next.EmperorTeamSize != 0 || next.EmperorTeams != 0) && !next.Casual {
+		return ErrEmperorLayoutCasual
+	}
+	if err := checkSeatingOptions(old, next); err != nil {
+		return err
+	}
+	// After the format and Two-Headed Giant, which say what the number
+	// means. Once the game is active the patch can only name the current
+	// one (checked above), and there is nothing to set.
+	if !next.TwoHeadedGiant {
+		next.StartingLifeChosen = false
+	}
+	if patch.StartingLife != nil && g.State == StateLobby {
+		next = next.withStartingLife(*patch.StartingLife, patch.StartingLifeChosen == nil || *patch.StartingLifeChosen)
+	}
 	// ADR 0250 §1: six seats need a multiplayer format, and turning the
 	// option off must not leave more seats than the format has.
 	if next.Emperor && next.FormatSpec().MaxSeats < MaxPlayers {
@@ -547,9 +576,9 @@ func (g *Game) updateSettingsLocked(actor uuid.UUID, patch SettingsPatch) error 
 			p.UndosRemaining = next.UndoLimit
 		}
 	}
-	if g.State == StateLobby && next.StartingLife != old.StartingLife {
+	if life := next.EffectiveStartingLife(); g.State == StateLobby && life != old.EffectiveStartingLife() {
 		for _, p := range g.Seats {
-			p.Life = next.StartingLife
+			p.Life = life
 		}
 	}
 
@@ -565,13 +594,14 @@ func (g *Game) updateSettingsLocked(actor uuid.UUID, patch SettingsPatch) error 
 			SettingNew: to,
 		})
 	}
-	// The format first: its line explains the starting life line that
-	// a format change brings with it.
+	// The format and Two-Headed Giant first: their lines explain the
+	// starting life line that a change to one brings with it.
 	emit(SettingFormat, string(old.EffectiveFormat()), string(next.EffectiveFormat()))
 	emit(SettingBestOf, strconv.Itoa(old.EffectiveBestOf()), strconv.Itoa(next.EffectiveBestOf()))
+	emit(SettingTwoHeadedGiant, strconv.FormatBool(old.TwoHeadedGiant), strconv.FormatBool(next.TwoHeadedGiant))
 	emit(SettingUndoLimit, strconv.Itoa(old.UndoLimit), strconv.Itoa(next.UndoLimit))
 	emit(SettingUndoScope, string(old.UndoScope), string(next.UndoScope))
-	emit(SettingStartingLife, strconv.Itoa(old.StartingLife), strconv.Itoa(next.StartingLife))
+	emit(SettingStartingLife, strconv.Itoa(old.EffectiveStartingLife()), strconv.Itoa(next.EffectiveStartingLife()))
 	emit(SettingCommanderDamage, strconv.Itoa(old.CommanderDamage), strconv.Itoa(next.CommanderDamage))
 	emit(SettingBotPace, string(old.BotPace), string(next.BotPace))
 	emit(SettingAllowSpawn, strconv.FormatBool(old.AllowSpawn), strconv.FormatBool(next.AllowSpawn))
@@ -582,7 +612,6 @@ func (g *Game) updateSettingsLocked(actor uuid.UUID, patch SettingsPatch) error 
 	emit(SettingRanks, strconv.FormatBool(old.Ranks), strconv.FormatBool(next.Ranks))
 	emit(SettingCasual, strconv.FormatBool(old.Casual), strconv.FormatBool(next.Casual))
 	emit(SettingArchenemy, strconv.Itoa(old.Archenemy), strconv.Itoa(next.Archenemy))
-	emit(SettingTwoHeadedGiant, strconv.FormatBool(old.TwoHeadedGiant), strconv.FormatBool(next.TwoHeadedGiant))
 	emit(SettingEmperor, strconv.FormatBool(old.Emperor), strconv.FormatBool(next.Emperor))
 	emit(SettingStar, strconv.FormatBool(old.Star), strconv.FormatBool(next.Star))
 	emit(SettingEmperorTeamSize, strconv.Itoa(old.EffectiveEmperorTeamSize()), strconv.Itoa(next.EffectiveEmperorTeamSize()))

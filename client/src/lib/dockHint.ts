@@ -17,13 +17,14 @@
 //   - declare attackers goes to end of combat when nothing attacked
 //     (CR 508.8), and to declare blockers otherwise.
 
+import { attackTargetsOwed, chosenAttacks, chosenAttacksCost } from "./attackHandoff";
 import { anyPlayerWaiting, assistWaiting } from "./choiceDock";
 import { commanderReturnWaiting, findCardView } from "./commanderReturn";
 import { openingRollStatus } from "./openingRoll";
 import type { GameView } from "./protocol";
 import { buildStackLane, stackSubject } from "./stackLane";
 import { tableWaitLine } from "./tableWait";
-import { activePlayers } from "./turnSeats";
+import { activePlayers, attackDeclaringSeatID } from "./turnSeats";
 import { STEP_LABELS, type StepID } from "./turn";
 
 // The step an all-pass on an empty stack moves to, for every step that
@@ -101,6 +102,8 @@ export function passHint(
 
   const step = view.turn?.step as StepID | undefined;
   if (!step) return "";
+  const part = chosenAttackPart(view);
+  if (part) return `${attackersStaged > 0 ? "attacking" : "passing"} ${part}`;
   const mate = teammateToFollow(view);
   if (mate) {
     const doing = step === "declare_attackers" && attackersStaged > 0 ? "attacking" : "passing";
@@ -162,6 +165,34 @@ export function primaryKind(
   return "next";
 }
 
+// chosenAttackPart is what finishing the open part of a chosen attack does
+// (Master Warcraft, #9633), or "" when none is open. No pass moves the step
+// then. The declarer finishes one player's attackers, and that player
+// confirms what they attack or, when it costs something, declines the
+// costs. Call it with the viewer holding priority on an empty stack.
+function chosenAttackPart(view: GameView): string {
+  if (view.turn?.step !== "declare_attackers") return "";
+  const stage = view.attack_handoff?.stage;
+  const seatID = attackDeclaringSeatID(view);
+  if (stage === "chosen" || !seatID) return "";
+  if (stage === "targets") {
+    if (!attackTargetsOwed(view, seatID)) return "";
+    return chosenAttacksCost(view, chosenAttacks(view, seatID))
+      ? "declines the costs"
+      : "confirms these attacks";
+  }
+  const chosenFor = view.player_controls?.some(
+    (c) => c.until === "declarations" && c.controlled === seatID,
+  );
+  // On a team the declarer may be choosing their own too, one part of two.
+  const own =
+    view.turn.active_team !== undefined &&
+    view.declaration_controls?.filter((c) => c.attackers).at(-1)?.declarer === seatID;
+  if (!chosenFor && !own) return "";
+  const name = view.seats.find((s) => s.id === seatID)?.name || "another player";
+  return `finishes choosing ${own ? "your" : `${name}'s`} attackers`;
+}
+
 // teammateToFollow names the teammate the viewer's pass hands priority to on
 // their shared turn, or "". The active seat gets priority first in every
 // step and after every resolution, so only its pass is the hand-over; the
@@ -170,6 +201,10 @@ export function primaryKind(
 function teammateToFollow(view: GameView): string {
   const turn = view.turn;
   if (turn?.active_team === undefined || turn.priority_holder !== turn.active_seat) return "";
+  // #9438: the teammate has declared too, so their attack is over.
+  if (turn.team_attack_declared) return "";
+  // #9440: another player chose the attackers, for both of them.
+  if (view.attack_handoff?.stage === "chosen") return "";
   // Reversed, the next seat is an opponent (#6223).
   if (turn.turn_order_reversed) return "";
   const mate = activePlayers(view).find((p) => p.seat !== turn.active_seat && !p.eliminated);
@@ -182,6 +217,8 @@ function teammateToFollow(view: GameView): string {
  * offered the attack next (CR 805.10b).
  */
 export function primaryTitle(kind: PrimaryKind, view: GameView | null | undefined): string {
+  const part = view && kind !== "pass" && kind !== "attack" ? chosenAttackPart(view) : "";
+  if (part) return `pass priority — this ${part}`;
   const mate = kind === "noAttacks" && view ? teammateToFollow(view) : "";
   return mate ? `attack with nothing — ${mate} may attack next` : primaryTitles[kind];
 }

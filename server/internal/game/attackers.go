@@ -1,6 +1,10 @@
 package game
 
-import "github.com/google/uuid"
+import (
+	"slices"
+
+	"github.com/google/uuid"
+)
 
 // attackers.go — the attack declaration's lock-in (#859).
 //
@@ -26,6 +30,11 @@ import "github.com/google/uuid"
 //
 // Under shared team turns the first of these waits until both players on
 // the active team have declared (team_attack_declaration.go, #9339).
+//
+// A staged attacker that leaves the battlefield locks the declaration in
+// just before it goes (#9439, announceAttackBeforeExitLocked), so it is
+// still there for everything that reads an attacker. Not under shared team
+// turns, where that would end the attack before the teammate declares.
 //
 // commitAttackDeclarationLocked is the one place attack-declaration
 // triggers are harvested from: it emits the events, and the ordinary
@@ -105,6 +114,9 @@ func (g *Game) commitAttackDeclarationLocked() {
 		if g.attackDeclarationHeldLocked() {
 			return
 		}
+		// #9438: the pass that handed the declaration on was not a pass
+		// over the declared attack (CR 508.2).
+		g.restartPassSuccessionLocked()
 	}
 	// Collect by value first: EmitEvent harvests triggers, whose
 	// Build functions can reallocate the battlefield slice out from
@@ -185,6 +197,31 @@ func (g *Game) commitAttackDeclarationLocked() {
 	_ = g.attackCheckpointLocked()
 }
 
+// announceAttackBeforeExitLocked locks the staged attack in as `cardID`, or
+// a permanent leaving with it, is about to leave the battlefield while
+// staged as an attacker (#9439). It was declared, so it attacked
+// (CR 508.3a), though nothing else has reached the lock-in yet.
+//
+// Not while a cost to attack is being paid: a creature sacrificed for that
+// is gone before the chosen creatures become attacking creatures
+// (CR 508.1j-k), and the declaration isn't finished. A chosen attack's open
+// halves are held back by the lock-in itself (#4154).
+//
+// Caller must hold g.mu in write mode.
+func (g *Game) announceAttackBeforeExitLocked(cardID uuid.UUID) {
+	if g.Turn.Step != StepDeclareAttackers || g.payingAttackCost || g.sharedTeamLocked() ||
+		!g.playerInGameLocked(g.activeSeatIDLocked()) {
+		return
+	}
+	staged := func(id uuid.UUID) bool {
+		c := findBattlefieldCard(g, id)
+		return c != nil && c.AttackingTarget != uuid.Nil && !g.announcedAttacks[id]
+	}
+	if staged(cardID) || slices.ContainsFunc(g.simultaneousExit, func(c Card) bool { return staged(c.InstanceID) }) {
+		g.commitAttackDeclarationLocked()
+	}
+}
+
 // noteAttackAnnouncedLocked records that `id` has had its one
 // EventAttack for this combat, so no later lock-in announces it
 // again.
@@ -238,6 +275,24 @@ func (g *Game) clearAttackAnnouncementsLocked() {
 	g.hadToAttack = nil
 }
 
+// canEnterAttackingLocked reports whether a permanent that has just landed
+// is one that can be put into combat attacking. A token that is not a creature
+// cannot (CR 506.3a): the Food made beside two attacking Humans. One that is
+// not a creature by its own type line is asked again once the layers have seen
+// it: a Food under March of the Machines is a creature as it enters.
+//
+// A card is not asked. Kaito, Bane of Nightmares is a creature while he has
+// loyalty counters, and those are put on after this point.
+//
+// Caller must hold g.mu.
+func (g *Game) canEnterAttackingLocked(c *Card) bool {
+	if !c.IsToken() || c.IsCreature() {
+		return true
+	}
+	g.RecomputeLayersIfStaleLocked()
+	return c.IsCreature()
+}
+
 // stampEntryAttackerLocked makes a permanent that has just landed on
 // the battlefield an ATTACKER without declaring it one (CR 506.3c) —
 // "put onto the battlefield tapped and attacking". `defender` is the
@@ -268,10 +323,13 @@ func (g *Game) clearAttackAnnouncementsLocked() {
 // than erroring: the effect that asked for it has already resolved,
 // and the body is the part of it that can still be delivered. That is
 // CreateTokensAttackingForEffect's posture, said once for both doors.
+// The same goes for a token that is not a creature
+// (canEnterAttackingLocked).
 //
 // A permanent whose controller is not an attacking player is the same
 // (CR 506.3b): Andúril on an opponent's legendary creature makes its
-// controller two Spirits that aren't attacking.
+// controller two Spirits that aren't attacking, and attacking tokens
+// Crafty Cutpurse takes arrive tapped but not attacking.
 //
 // That case CLEARS the field rather than leaving it, which matters on
 // the token door alone: a token is minted with its AttackingTarget
@@ -290,8 +348,8 @@ func (g *Game) stampEntryAttackerLocked(id, defender uuid.UUID) {
 	if c == nil {
 		return
 	}
-	if defender == uuid.Nil || !g.IsActiveTeamPlayerLocked(c.Controller) ||
-		g.classifyAttackTargetLocked(defender) == AttackTargetNone {
+	if defender == uuid.Nil || g.classifyAttackTargetLocked(defender) == AttackTargetNone ||
+		!g.IsActiveTeamPlayerLocked(c.Controller) || !g.canEnterAttackingLocked(c) {
 		g.setAttackTargetLocked(c, uuid.Nil)
 		return
 	}

@@ -40,10 +40,10 @@ func init() {
 				)})),
 		}},
 		Right: effects.Door{Triggered: []game.TriggeredAbility{
-			effects.OnCombatDamage(func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.AboutEventSource(effects.OnCombatDamage(func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.CombatDamageToPlayerBy(ev, source.Controller, g)
 			}, "Staff Room — turn that creature face up or put a +1/+1 counter on it",
-				staffRoomTurnUpOrCounter),
+				staffRoomTurnUpOrCounter)),
 		}},
 	}))
 }
@@ -54,11 +54,11 @@ func staffRoomTurnUpOrCounter(g *game.Game, item *game.StackItem) error {
 	if item.Trigger == nil {
 		return nil
 	}
-	id := item.Trigger.Event.Source
-	if !effects.B15OnBattlefield(g, id) {
+	ctx := effects.NewContext(g, item)
+	id, here := ctx.EventSourceHere()
+	if !here {
 		return nil
 	}
-	ctx := effects.NewContext(g, item)
 	if !effects.CanTurnFaceUpByEffect(g, id) {
 		return effects.AddCounter{Target: id, Kind: game.CounterPlusOne, N: 1}.Apply(ctx)
 	}

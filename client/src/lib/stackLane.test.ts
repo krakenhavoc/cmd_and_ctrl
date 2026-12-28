@@ -122,6 +122,29 @@ describe("stack lane ordering", () => {
   });
 });
 
+describe("stack lane: a team step's trigger names the player it is for (#9448)", () => {
+  it("on the stack and while it waits, and not on another trigger", () => {
+    const orrery = trigger("t1", ME, "vivi", "Ghirapur Orrery — that player draws three cards");
+    const m = buildStackLane(
+      input({
+        stack: zone("stack"),
+        stackItems: [
+          { ...orrery, about_player: ME },
+          { ...orrery, id: "t2" },
+        ],
+        pendingTriggers: [{ ...orrery, id: "t3", about_player: ME }],
+      }),
+    );
+    const names = Object.fromEntries(
+      [...m.stackItems, ...m.pendingTriggers].map((i) => [i.id, i.name]),
+    );
+    const mine = input().seats.find((s) => s.id === ME)!.name;
+    expect(names.t1).toBe(`${orrery.label} (for ${mine})`);
+    expect(names.t3).toBe(`${orrery.label} (for ${mine})`);
+    expect(names.t2).toBe(orrery.label);
+  });
+});
+
 describe("stack lane printed text (#3830)", () => {
   const purphoros =
     "Whenever another creature you control enters, Purphoros deals 2 damage to each opponent.";

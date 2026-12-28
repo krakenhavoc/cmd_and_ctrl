@@ -33,7 +33,7 @@ func conniveThenReflexive(key, label string, body game.BodyRef) func(g *game.Gam
 				nonland++
 			}
 		}
-		if nonland > 0 && OnBattlefield(g, creature) {
+		if nonland > 0 && conniveCounterLands(g, creature) {
 			if err := g.AddCounterForEffect(creature, game.CounterPlusOne, nonland); err != nil {
 				return err
 			}
@@ -115,11 +115,11 @@ func obscuraInterceptorReturn(g *game.Game, item *game.StackItem) error {
 func TheEquippedCreatureConnivesForDamage(g *game.Game, item *game.StackItem) error {
 	ctx := NewContext(g, item)
 	ev := ctx.Trigger().Event
-	creature, ok := g.LookupCardForEffect(ev.Source)
+	creature, ok := ctx.EventSourceInfo()
 	if !ok || ev.Amount <= 0 {
 		return nil
 	}
-	return ConniveX{Controller: creature.Controller, Creature: ev.Source, X: ev.Amount}.Apply(ctx)
+	return ConniveX{Controller: creature.Controller, Creature: ConnivingSubject(ctx, ev.Source), X: ev.Amount}.Apply(ctx)
 }
 
 // conniveGrantedCreature is "it connives" for a trigger granted to a

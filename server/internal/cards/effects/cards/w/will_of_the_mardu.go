@@ -37,17 +37,24 @@ func init() {
 			effects.Mode("Create a number of 1/1 red Warrior creature tokens equal to the number of creatures target player controls.", effects.TargetPlayer("target player")),
 			effects.Mode("Will of the Mardu deals damage to target creature equal to the number of creatures you control.", effects.TargetCreature("target creature")),
 		).OrUpToIf(2, effects.YouControlACommander),
-		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
-			if ctx.HasMode(0) {
+		OnResolve: effects.ResolveSteps(
+			effects.Instruction(func(ctx *effects.Context) error {
+				if !ctx.HasMode(0) {
+					return nil
+				}
 				for _, t := range effects.OptionTargets(ctx, 0) {
 					n := effects.B14CreaturesControlled(ctx.Game, t.ID)
-					if err := (effects.CreateToken{Controller: ctx.Controller(), Template: effects.TokenCard("1/1 red Warrior"), N: n}).Apply(ctx); err != nil {
+					if err := (effects.CreateToken{Template: effects.TokenCard("1/1 red Warrior"), N: n}).Apply(ctx); err != nil {
 						return err
 					}
 				}
-			}
-			if ctx.HasMode(1) {
-				if err := ctx.Game.DamageInstanceForEffect(func() error {
+				return nil
+			}),
+			effects.Instruction(func(ctx *effects.Context) error {
+				if !ctx.HasMode(1) {
+					return nil
+				}
+				return ctx.Game.DamageInstanceForEffect(func() error {
 					for _, t := range effects.OptionTargets(ctx, 1) {
 						n := effects.B14CreaturesControlled(ctx.Game, ctx.Controller())
 						if err := (effects.DealDamage{Source: ctx.Source(), Target: t.ID, Amount: n}).Apply(ctx); err != nil {
@@ -55,11 +62,8 @@ func init() {
 						}
 					}
 					return nil
-				}); err != nil {
-					return err
-				}
-			}
-			return nil
-		},
+				})
+			}),
+		),
 	})
 }

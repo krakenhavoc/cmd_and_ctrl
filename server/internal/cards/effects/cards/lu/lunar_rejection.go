@@ -21,7 +21,7 @@ func init() {
 		OracleID:     "d2f693d9-f338-41d6-b7e2-ddaa5f4bcc3b",
 		Name:         "Lunar Rejection",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 1, Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Draws: 1, Answers: game.AnswerRemove, RemovesByBounce: true},
 		Targets:      effects.TargetCreature("target Wolf or Werewolf creature", effects.AnySubtype("Wolf", "Werewolf")),
 		AlternativeCosts: []game.AlternativeCost{
 			effects.Cleave("{3}{U}", effects.TargetCreature("target creature")),

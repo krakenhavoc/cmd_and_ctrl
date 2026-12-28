@@ -24,9 +24,9 @@ func init() {
 		Purpose:      game.Purpose{Aura: game.AuraBenefit},
 		Static:       []game.StaticAbility{effects.PumpAttached(2, 2)},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.WhenThisEnters("Faith Unbroken — exile target creature an opponent controls until this Aura leaves the battlefield",
+			effects.TriggerWithPurpose(effects.Targeting(effects.WhenThisEnters("Faith Unbroken — exile target creature an opponent controls until this Aura leaves the battlefield",
 				effects.ExileChosenTargetUntilThisLeaves("Faith Unbroken — the exiled creature returns when Faith Unbroken leaves the battlefield")),
-				effects.TargetCreature("target creature an opponent controls", effects.OpponentControls())),
+				effects.TargetCreature("target creature an opponent controls", effects.OpponentControls())), game.Purpose{ExilesUntilLeaves: true}),
 		},
 	})
 }

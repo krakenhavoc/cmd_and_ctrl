@@ -30,9 +30,10 @@ func init() {
 		Purpose:      game.Purpose{Aura: game.AuraBenefit},
 		Static:       []game.StaticAbility{effects.GrantToAttached("flying")},
 		Replacements: []game.ReplacementEffect{{
-			Watches:     []game.EventKind{game.EventDealDamage},
-			Prevention:  true, // CR 615.1a
-			PreventsAll: true,
+			Watches:         []game.EventKind{game.EventDealDamage},
+			Prevention:      true,                                  // CR 615.1a
+			PreventionNames: game.PreventionNamesSourceOrRecipient, // CR 801.13b
+			PreventsAll:     true,
 			AppliesTo: func(ev *game.ReplacementEvent, g *game.Game, src *game.Card) bool {
 				if ev.Kind != game.RepEventDamage || !ev.IsCombatDamage {
 					return false

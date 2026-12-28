@@ -17,7 +17,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "be738992-77fe-498d-b219-e5da4ce5bf07",
 		Name:         "Tidal Surge",
-		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets},
+		Purpose:      game.Purpose{Targets: game.ForTargets(effects.TapsTarget(0)), EmptyWhen: game.EmptyWithoutTargets},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("up to three target creatures without flying", effects.Not(effects.HasKeyword("flying"))).WithCount(0, 3),
 		OnResolve:    effects.S82OldB735TapEachTarget,

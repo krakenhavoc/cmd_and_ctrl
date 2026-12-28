@@ -55,7 +55,7 @@ var invasiveSpeciesReturn = effects.RegisterPermanentsPick("prompt-run/invasive-
 			if !effects.OnBattlefield(ctx.Game, id) {
 				continue
 			}
-			return effects.BounceToHand{Target: id}.Apply(ctx)
+			return effects.BounceToHand{Target: id}.Apply(ctx.AsGroupMember())
 		}
 		return nil
 	},

@@ -93,7 +93,10 @@ func (t KeyedTail) IsZero() bool { return t.Ref.key == "" }
 // TailOutcome is what a keyed continuation is told when the event it
 // follows has settled: the tail it was recorded with, and the outcome.
 // IDs is the permanents that entered or the tokens that were created
-// (in order), Amount the counters placed or the life that moved.
+// (in order), Amount the counters placed or the life that moved. After a
+// find of a search that goes on (SearchLibrarySpec.MoreFinds) Amount is how
+// many cards the search has found so far, those an Opposition Agent exiled
+// included.
 type TailOutcome struct {
 	Tail   KeyedTail
 	IDs    []uuid.UUID

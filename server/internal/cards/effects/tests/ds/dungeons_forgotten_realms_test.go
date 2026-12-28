@@ -144,19 +144,21 @@ func TestDungeonOfTheMadMageWalk(t *testing.T) {
 		t.Fatalf("room = %q", room)
 	}
 
-	// Runestone Caverns: the top two cards go to exile, playable by me
-	// for as long as they stay there.
+	// Runestone Caverns: the top two cards go to exile and are offered then;
+	// left there, they can't be played later (#9348).
 	a := effectstest.FrPushTop(me, "Exiled Land", "Land — Forest", "")
 	b := effectstest.FrPushTop(me, "Exiled Spell", "Sorcery", "{1}{R}")
 	effectstest.FrVenture(t, g, me.ID, "runestone-caverns")
+	effectstest.MustResolutionCastOffer(t, g, me.ID, game.MayCastKeywordPlayOrPaid, a, b)
+	effectstest.DeclineResolutionCast(t, g, me.ID)
+	effectstest.FrSettle(t, g)
 	for _, id := range []uuid.UUID{a, b} {
 		if z := effectstest.InitZone(g, id); z != game.ZoneExile {
 			t.Fatalf("Runestone Caverns left %v in %v, want exile", id, z)
 		}
 		g.ReadSnapshot(func() {
-			p := g.CastPermissionOnCardByIDForEffect(id)
-			if p == nil || p.Player != me.ID || p.CastOnly {
-				t.Errorf("Runestone Caverns: %v has no play permission for me: %+v", id, p)
+			if p := g.CastPermissionOnCardByIDForEffect(id); p != nil {
+				t.Errorf("Runestone Caverns: %v can still be played: %+v", id, p)
 			}
 		})
 	}
@@ -204,6 +206,65 @@ func TestDungeonOfTheMadMageWalk(t *testing.T) {
 	if got := effectstest.InitCompleted(g, me.ID); len(got) != 1 || got[0] != effects.DungeonOfTheMadMageKey {
 		t.Fatalf("completed = %v", got)
 	}
+}
+
+// TestRunestoneCavernsPlaysAsItResolves: "Exile the top two cards of your
+// library. You may play them." Both are on one prompt as the room resolves
+// (CR 608.2g): the land as the turn's land drop, then the sorcery at its own
+// cost. The table is saved and restored at the question.
+func TestRunestoneCavernsPlaysAsItResolves(t *testing.T) {
+	toCaverns := func(t *testing.T, landDrop bool) (*game.Game, *game.Player) {
+		g := effectstest.NewCatalogGame(t)
+		me := g.Seats[0]
+		effectstest.AdvanceToMain(t, g)
+		if landDrop {
+			first := effectstest.PushCatalogHandCard(me, "Forest", "Land — Forest", "")
+			if err := g.CastSpell(me.ID, first, game.CastSpellParams{Strict: true}); err != nil {
+				t.Fatalf("the turn's land drop: %v", err)
+			}
+		}
+		theirs := effectstest.PushVanillaCreature(g, g.Seats[1].ID, "Their Bear", 2, 2)
+		effectstest.FrVenture(t, g, me.ID, effects.DungeonOfTheMadMageKey)
+		effectstest.FrVenture(t, g, me.ID)
+		effectstest.FrVenture(t, g, me.ID, "twisted-caverns", effectstest.FrCard(theirs))
+		effectstest.FrVenture(t, g, me.ID)
+		return g, me
+	}
+
+	t.Run("a land, then a spell at its cost", func(t *testing.T) {
+		g, me := toCaverns(t, false)
+		land := effectstest.FrPushTop(me, "Exiled Land", "Land — Forest", "")
+		spell := effectstest.FrPushTop(me, "Exiled Spell", "Sorcery", "{1}{R}")
+		effectstest.FrVenture(t, g, me.ID, "runestone-caverns")
+		g = effectstest.RestoreRoundTrip(t, g, true)
+		me = g.Seats[0]
+		effectstest.MustResolutionCastOffer(t, g, me.ID, game.MayCastKeywordPlayOrPaid, land, spell)
+		if err := effectstest.CastThroughResolutionCast(t, g, me.ID, spell, game.CastSpellParams{Strict: true}); err == nil {
+			t.Fatal("the sorcery was cast for nothing")
+		}
+		if err := effectstest.CastThroughResolutionCast(t, g, me.ID, land, game.CastSpellParams{Strict: true}); err != nil {
+			t.Fatalf("play the land: %v", err)
+		}
+		if !g.Battlefield.Contains(land) {
+			t.Fatal("the land is not on the battlefield")
+		}
+		effectstest.MustResolutionCastOffer(t, g, me.ID, game.MayCastKeywordPlayOrPaid, spell)
+		effectstest.FloatForTest(g, me, "RR")
+		if err := effectstest.CastThroughResolutionCast(t, g, me.ID, spell, game.CastSpellParams{Strict: true}); err != nil {
+			t.Fatalf("cast the sorcery for its cost: %v", err)
+		}
+		if !g.Stack.Contains(spell) || effectstest.ResolutionCastOfferFor(g, me.ID) != nil {
+			t.Fatal("the sorcery is not on the stack, or the offer is still open")
+		}
+	})
+
+	t.Run("no land drop left", func(t *testing.T) {
+		g, me := toCaverns(t, true)
+		effectstest.FrPushTop(me, "Exiled Land", "Land — Forest", "")
+		spell := effectstest.FrPushTop(me, "Exiled Spell", "Sorcery", "{1}{R}")
+		effectstest.FrVenture(t, g, me.ID, "runestone-caverns")
+		effectstest.MustResolutionCastOffer(t, g, me.ID, game.MayCastKeywordPlayOrPaid, spell)
+	})
 }
 
 // TestDungeonOfTheMadMageBazaarAndGraveyard: Goblin Bazaar makes a

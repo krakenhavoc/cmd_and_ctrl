@@ -35,7 +35,7 @@ func MshB2AnotherVillainEntered(ev game.Event, source *game.Card, g *game.Game) 
 // Aerialist): any placement in this turn's event log that names them as the
 // placer and the source as the recipient.
 func MshB2YouPutPlusOneOnThisTurn(g *game.Game, source *game.Card) bool {
-	for _, ev := range g.EventsThisTurn() {
+	for _, ev := range EventsOfPermanentThisTurn(g, ObjectRefOf(source)) {
 		if ev.Kind != game.EventCounterPlaced || ev.Target != source.InstanceID || ev.Label != game.CounterPlusOne {
 			continue
 		}

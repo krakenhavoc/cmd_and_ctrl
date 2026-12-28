@@ -781,29 +781,14 @@ func (g *Game) scopedReplacementLabelLocked(id ReplacementEffectID) string {
 	return g.ScopedEffects[i].Label
 }
 
-// scopedReplacementsWatchLocked reports whether any live scoped
-// replacement watches `kind` — producesManaReplacementsExistLocked's
-// cheap gate. Caller must hold g.mu.
-func (g *Game) scopedReplacementsWatchLocked(kind ReplacementEventKind) bool {
-	for i := range g.ScopedEffects {
-		for _, m := range g.ScopedEffects[i].Mods {
-			if modKinds[m.Kind].reader == readerReplacement && eventKindMatches(scopedReplacementWatches(m.Kind), kind) {
-				return true
-			}
-		}
-	}
-	return false
-}
-
-// scopedManaRaisingReplacementsLocked is scopedReplacementsWatchLocked
-// for RepEventProduceMana asked about the amount alone (#7794): a mod
-// that only recolours a production or makes less of it is skipped, and
-// any other mod that watches one counts. Caller must hold g.mu.
-func (g *Game) scopedManaRaisingReplacementsLocked() bool {
+// scopedManaReplacementsLocked reports whether any live scoped replacement
+// of `class` watches a mana production: manaReplacementsExistLocked's cheap
+// gate (#7794, scopedManaModNeverMore). Caller must hold g.mu.
+func (g *Game) scopedManaReplacementsLocked(class manaReplacementClass) bool {
 	for i := range g.ScopedEffects {
 		for _, m := range g.ScopedEffects[i].Mods {
 			if modKinds[m.Kind].reader == readerReplacement && eventKindMatches(scopedReplacementWatches(m.Kind), RepEventProduceMana) &&
-				!scopedManaModNeverMore(m.Kind) {
+				class.admits(scopedManaModNeverMore(m.Kind)) {
 				return true
 			}
 		}
@@ -836,8 +821,10 @@ func scopedReplacementEffect(seq int64, mod int, kind ModKind, label string) Rep
 		// redirects and "gains no life instead" are replacements.
 		Prevention: scopedKindPrevents(kind),
 		// CR 616.1b: a change of the entering controller is applied
-		// before the window's other effects (#6260).
-		ChangesEntryController: kind == ModCreaturesEnterUnderYourControl,
+		// before the window's other effects (#6260). Crafty Cutpurse's
+		// ruling says the same of whose control a token is created under:
+		// an opponent's Anointed Procession doesn't double what you take.
+		ChangesEntryController: kind == ModCreaturesEnterUnderYourControl || kind == ModRedirectTokens,
 		// CR 616.1c: Mystic Reflection's copy comes next (#8182).
 		EntersAsCopy: kind == ModNextEntersAsCopies,
 		AppliesTo: func(ev *ReplacementEvent, g *Game, _ *Card) bool {
@@ -1275,6 +1262,7 @@ func (g *Game) applyScopedReplacementLocked(e ScopedEffect, mod int, m Mod, ev *
 			At:           StepEnd,
 			Cards:        []uuid.UUID{ev.CardID},
 			Body:         BodyRef{key: m.Then},
+			Params:       EffectParams{Objects: g.pinExiledNextLocked(m.Then, ev.CardID)},
 		})
 	}
 	return nil

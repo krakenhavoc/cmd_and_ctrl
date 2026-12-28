@@ -99,7 +99,7 @@ func OffspringToken(cardName string) game.TriggeredAbility {
 // reanimated copy, and false for one put onto the battlefield without
 // being cast at all.
 func offspringWasPaid(_ game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-	return game.OptionalCostTimesPaid(*source, source.Provenance.OptionalCosts, OffspringKey) > 0
+	return game.OptionalCostTimesPaid(*source, source.PaidOptionalCosts(), OffspringKey) > 0
 }
 
 // offspringOneOne is the keyword's "except it's 1/1" clause. It sets

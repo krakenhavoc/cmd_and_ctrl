@@ -24,10 +24,10 @@ func init() {
 		Name:         "Rimekin Recluse",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(
+			effects.TriggerWithPurpose(effects.Targeting(
 				effects.WhenThisEnters("Rimekin Recluse — return up to one other target creature to its owner's hand", effects.BounceChosenTarget),
 				effects.Another(effects.UpToOneTargetCreature("up to one other target creature")),
-			),
+			), game.Purpose{RemovesByBounce: true}),
 		},
 	})
 }

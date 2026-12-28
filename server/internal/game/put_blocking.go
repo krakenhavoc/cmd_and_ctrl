@@ -33,7 +33,10 @@ import "github.com/google/uuid"
 // on the battlefield not blocking, and a creature that is not a creature
 // does not block at all: the effect that asked for it has already
 // resolved and the body is the part of it that can still be delivered
-// (stampEntryAttackerLocked's posture).
+// (stampEntryAttackerLocked's posture). So does a creature whose controller
+// is not the player that attack is aimed at (Crafty Cutpurse's ruling: "If a
+// token would be created blocking a creature, but the token's controller
+// isn't a defending player, that token is created but isn't blocking").
 //
 // Caller must hold g.mu.
 func (g *Game) stampEntryBlockerLocked(id, attacker uuid.UUID) {
@@ -45,7 +48,7 @@ func (g *Game) stampEntryBlockerLocked(id, attacker uuid.UUID) {
 		return
 	}
 	a := findBattlefieldCard(g, attacker)
-	if a == nil || a.AttackingTarget == uuid.Nil || !c.IsCreature() {
+	if a == nil || a.AttackingTarget == uuid.Nil || !c.IsCreature() || !g.defendsAgainstLocked(a, c.Controller) {
 		c.clearBlocking()
 		return
 	}

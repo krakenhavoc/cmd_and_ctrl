@@ -90,6 +90,18 @@ func TestSummarizePressureCountsPremiumOnlyLeaders(t *testing.T) {
 	}
 }
 
+// #9048: a six-seat game (an Emperor table) is skipped and counted, not
+// read through the four-seat roles, which panicked.
+func TestSummarizePressureSkipsOtherSizes(t *testing.T) {
+	six := PressureTurn{Attacks: square(6), Damage: square(6), LifeLoss: square(6), Removed: square(6), Targeted: square(6),
+		Threat: make([]float64, 6), ThreatLife: make([]float64, 6), ThreatLeader: make([]int, 6), TableScore: make([]float64, 6), Life: make([]int, 6)}
+	g := GameResult{Order: []int{4, 5, 3, 1, 2, 0}, Winner: 4, Pressure: &PressureReport{Turns: []PressureTurn{six}}}
+	s := SummarizePressure([]GameResult{g}, 0, "w")
+	if s.Games != 0 || s.OtherSizes != 1 {
+		t.Errorf("games %d, other sizes %d; want 0 and 1", s.Games, s.OtherSizes)
+	}
+}
+
 // A short real game with the switch on records each turn with both
 // threat reads and some harm.
 func TestPlayRecordsPressure(t *testing.T) {

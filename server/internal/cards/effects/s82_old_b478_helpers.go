@@ -30,8 +30,9 @@ func OldB478CantBeBlockedExceptByAtLevel(level int, allowed CardPredicate, label
 // replacement; the bands never overlap, so one event is prevented once.
 func OldB478PreventDamageToYouAndYourCreatures(name string, n, from, to int) game.ReplacementEffect {
 	return game.ReplacementEffect{
-		Watches:    []game.EventKind{game.EventDealDamage},
-		Prevention: true,
+		Watches:         []game.EventKind{game.EventDealDamage},
+		Prevention:      true,
+		PreventionNames: game.PreventionNamesRecipient, // CR 801.13b
 		AppliesTo: func(ev *game.ReplacementEvent, g *game.Game, src *game.Card) bool {
 			if src == nil || ev.Kind != game.RepEventDamage || ev.DamageAmount <= 0 {
 				return false

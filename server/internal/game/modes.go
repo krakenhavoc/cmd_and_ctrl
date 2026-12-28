@@ -665,7 +665,7 @@ func (g *Game) modeQueryForSourceLocked(source Card, chooser uuid.UUID) ModeCoun
 		q.OptionalCosts = item.Paid.OptionalCosts
 		return q
 	}
-	q.OptionalCosts = source.Provenance.OptionalCosts
+	q.OptionalCosts = source.PaidOptionalCosts()
 	return q
 }
 
@@ -881,6 +881,23 @@ func (s *StackItem) ModeLabels() []string {
 			continue
 		}
 		out = append(out, s.modeSpec.Options[m].Label)
+	}
+	return out
+}
+
+// ModePurposes is the declared purpose of each chosen mode of this item,
+// one per entry of Modes and in its order, which is the order a target's
+// Mode counts in (ModeLabels is in printed order). The zero Purpose where a
+// mode declares none. Nil where ModeLabels is.
+func (s *StackItem) ModePurposes() []Purpose {
+	if s == nil || s.modeSpec == nil || len(s.Modes) == 0 {
+		return nil
+	}
+	out := make([]Purpose, len(s.Modes))
+	for i, m := range s.Modes {
+		if m >= 0 && m < len(s.modeSpec.Options) {
+			out[i] = s.modeSpec.Options[m].Purpose
+		}
 	}
 	return out
 }

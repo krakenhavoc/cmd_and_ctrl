@@ -69,14 +69,17 @@ func TestTheDelugeIsCastAtTheSmallestXThatDoesTheJob(t *testing.T) {
 
 	off := heuristic.DefaultConfig()
 	off.OfferXLifeSteps = false
-	off.PriceCastEdictX = false // and #8951's, the hook's third
+	off.PriceCastEdictX = false    // and #8951's, the hook's third
+	off.PriceCycledPayoffs = false // and #8753's, its fourth
 	// #8259: the hook also serves StealAtCheapestX, so with this switch
 	// alone off it is there and names nothing for the Deluge.
 	if offer := heuristic.NewWithConfig(off).XOffer(input(0, v)); offer == nil || offer(uuid.MustParse(cardID(1)), 1, 33) != nil {
 		t.Error("XOffer names X values for the Deluge with the switch off")
 	}
 	off.StealAtCheapestX = false
+	// #8946: and EnergyXDrawsToRoom.
+	off.EnergyXDrawsToRoom = false
 	if heuristic.NewWithConfig(off).XOffer(input(0, v)) != nil {
-		t.Error("XOffer is not nil with both its switches off")
+		t.Error("XOffer is not nil with all its switches off")
 	}
 }

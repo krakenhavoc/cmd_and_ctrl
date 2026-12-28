@@ -74,6 +74,31 @@ type GeneralConfig struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-without:TeamRace`.
 	TeamRace bool
+	// SharedTurnNext reads the next turn as the bot's when it is its
+	// team's (CR 805.4), wherever a rule asks who plays next or walks the
+	// seats until the bot (#9576, shared_turn_next.go): a chump before the
+	// bot untaps, a block before its own sweep, a free tap, a forced
+	// attack held for, and an extra turn. It does nothing without shared
+	// turns. On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:SharedTurnNext`.
+	SharedTurnNext bool
+	// DrawPunishersCountTheStep reads an opposing draw punisher (Spiteful
+	// Visions, Scrawling Crawler) by every card the coming draw step
+	// brings, the extra ones shared-draw permanents give among them, to
+	// the bot and to a teammate on the same life total (#9577,
+	// draw_step_loss.go). It decides when an upkeep answer has to go at
+	// the punisher, and how near the punisher is to killing the bot. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:DrawPunishersCountTheStep`.
+	DrawPunishersCountTheStep bool
+	// TeamLastChance reads an opposing Two-Headed Giant team as the one
+	// opponent left in DeadAnywayAttacks and DoomedKeepsNothing (#9575,
+	// team_last_chance.go): one attack at the team's shared life (CR
+	// 805.10a, 810.9), and one swing back that adds the teammate's
+	// declared attackers. It needs TeamCoordination and does nothing
+	// without a teammate. On in DefaultConfig; off in BaselineConfig and
+	// the arena's `heuristic-without:TeamLastChance`.
+	TeamLastChance bool
 	// EmperorAware plays an Emperor table (ADR 0250, #8523, emperor.go):
 	// an emperor's strength and threat count EmperorWeight times, since
 	// a team wins and loses with its emperor (CR 809.5a–b); and an
@@ -125,6 +150,17 @@ type GeneralConfig struct {
 	// table it changes nothing. On in DefaultConfig; off in BaselineConfig
 	// and the arena's `heuristic-without:TeamMassGoad`.
 	TeamMassGoad bool
+	// TeamEachLoss, with TeamCoordination, counts the bot's own "each
+	// opponent loses N" (and N damage) once for each player of a team that
+	// shares its life, and the team as one kill (team_each_loss.go, #9573).
+	// Where life isn't shared it changes nothing. On in DefaultConfig; off
+	// in BaselineConfig and the arena's `heuristic-without:TeamEachLoss`.
+	TeamEachLoss bool
+	// TeamEachLossAtUs is the same for what the opponents' each-opponent
+	// and target drains take from the bot's team (team_each_loss.go,
+	// #9573). On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:TeamEachLossAtUs`.
+	TeamEachLossAtUs bool
 	// XSearchWaits holds, in the bot's own turn, an X spell that searches
 	// the library for a card of mana value X or less (Green Sun's Zenith,
 	// Finale of Devastation) while next turn's X is at least twice this
@@ -682,6 +718,9 @@ func generalDefaults(c *GeneralConfig) {
 	c.TeamCoordination = true
 	c.ArchenemyTeam = true
 	c.TeamRace = true
+	c.SharedTurnNext = true
+	c.DrawPunishersCountTheStep = true
+	c.TeamLastChance = true
 	c.EmperorAware = true
 	c.StarAware = true
 	// #8523: and a wipe is priced by what its range reaches.
@@ -692,6 +731,9 @@ func generalDefaults(c *GeneralConfig) {
 	c.TeamTriggerLosses = true
 	// #8814: and a mass goad sends the attacks at the bot's team.
 	c.TeamMassGoad = true
+	// #9573: and "each opponent loses N" takes 2N from a shared life.
+	c.TeamEachLoss = true
+	c.TeamEachLossAtUs = true
 	// #8142: and a key spell is no bait the wait rule would hold.
 	c.BaitPassesWaitTest = true
 	// #8720: and no other variant of a card it holds.
@@ -809,12 +851,17 @@ func generalBaseline(c *GeneralConfig) {
 	c.TeamCoordination = false
 	c.ArchenemyTeam = false
 	c.TeamRace = false
+	c.SharedTurnNext = false
+	c.DrawPunishersCountTheStep = false
+	c.TeamLastChance = false
 	c.EmperorAware = false
 	c.StarAware = false
 	c.EmperorSweepRange = false
 	c.TeamLosses = false
 	c.TeamTriggerLosses = false
 	c.TeamMassGoad = false
+	c.TeamEachLoss = false
+	c.TeamEachLossAtUs = false
 	c.BaitPassesWaitTest = false
 	c.BaitHoldsWholeCard = false
 	c.FreeHandCastFirst = false

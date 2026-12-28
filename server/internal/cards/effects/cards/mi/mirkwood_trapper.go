@@ -93,7 +93,7 @@ func s82GapB117TrapperChoose(ctx *effects.Context) error {
 var s82GapB117TrapperPump = effects.RegisterPermanentsPick("prompt-run/mirkwood-trapper-pump", effects.PermanentsDef{
 	Then: func(ctx *effects.Context, picked game.PromptedPicks) error {
 		for _, id := range picked.Cards() {
-			if err := (effects.BoostUntilEOT{Target: id, Power: 2, Label: "Mirkwood Trapper — +2/+0"}).Apply(ctx); err != nil {
+			if err := (effects.BoostUntilEOT{Target: id, Power: 2, Label: "Mirkwood Trapper — +2/+0"}).Apply(ctx.AsGroupMember()); err != nil {
 				return err
 			}
 		}

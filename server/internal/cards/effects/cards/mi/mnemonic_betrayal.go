@@ -71,4 +71,4 @@ var mnemonicBetrayalReturn = game.SimpleDelayedBody("exile/mnemonic-betrayal-ret
 		return nil
 	}
 	return g.PutCardsIntoGraveyardKeyedForEffect(left, game.KeyedTail{})
-})
+}).PinsCards(game.ZoneExile)

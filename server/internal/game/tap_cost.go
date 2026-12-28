@@ -181,7 +181,8 @@ func TapPermanentsCostFor(oracleID string) *TapPermanentsCost {
 }
 
 // tapPermanentsBudget is how many permanents the cost will accept —
-// the number of mana symbols the tapping is allowed to pay for. You
+// the number of mana symbols the tapping is allowed to pay for, a {2/B}
+// counting two (CR 107.4e, genericPayable). You
 // may not tap more creatures for convoke than the spell costs
 // (CR 702.51a: each tapped creature pays for one mana, and you can't
 // pay more than the cost), and you may not tap more than the
@@ -202,11 +203,21 @@ func tapPermanentsBudget(c *TapPermanentsCost, cost ParsedCost, xValue int) int 
 		// Only the generic half is payable by tapping.
 		return extra.Generic + extra.XSlots*xValue
 	}
+	n := genericPayable(cost, xValue)
 	if !c.ColorClause {
 		// Improvise: a tapped artifact pays generic mana only (CR 702.126a).
-		return cost.GenericWithX(xValue)
+		return n
 	}
-	return cost.GenericWithX(xValue) + len(cost.Required)
+	for _, r := range cost.Required {
+		if !r.isTwobrid() {
+			n++
+		}
+	}
+	if cost.SpendOnly != nil && cost.SpendOnly.XOnly {
+		// "Spend only black mana on X": a black creature may pay it.
+		n = satAddMana(n, cost.XMana(xValue))
+	}
+	return n
 }
 
 // TapPermanentsBudgetFor is the view layer's read of the same
@@ -240,66 +251,42 @@ func TapPermanentsBudgetFor(c *TapPermanentsCost, manaCost string, xValue int) i
 // {X} in the incoming cost is folded into Generic here (using the
 // announced xValue) so the subtraction has a single concrete number
 // to work against. That is exactly equivalent for the solver, which
-// computes Generic + XSlots*xValue anyway.
+// computes Generic + XSlots*xValue anyway. An X only some colours may
+// pay stays coloured (settledForPayment).
 func tapPermanentsAdjusted(cost ParsedCost, c *TapPermanentsCost, payers []Card, xValue int) ParsedCost {
 	if c.Empty() {
 		return cost
 	}
-	out := cost.SettleX(xValue)
-	out.Required = append([]ColorRequirement(nil), cost.Required...)
+	if c.Extra == "" {
+		return tapRemainders(cost.settledForPayment(xValue), c.ColorClause, payers, 1)[0]
+	}
+	out := cost.settledForPayment(xValue)
 
-	if c.Extra != "" {
-		// Waterbend: the keyword adds a cost of its own, and the
-		// tapped permanents pay that cost and nothing else. The
-		// spell's printed {U}{U} is untouched no matter how many
-		// permanents are tapped.
-		extra, err := ParseCost(c.Extra)
-		if err != nil {
-			return out
-		}
-		owed := extra.Generic + extra.XSlots*xValue
-		paid := len(payers)
-		if paid > owed {
-			paid = owed
-		}
-		if c.InCost {
-			// #3989: the waterbend {N} is the cost being paid, already
-			// in `cost`, so the taps come off it rather than leaving
-			// an added {N} unpaid. Never below {0} (CR 601.2f).
-			if paid > out.Generic {
-				paid = out.Generic
-			}
-			out.Generic -= paid
-			return out
-		}
-		out.Generic += owed - paid
-		out.Required = append(out.Required, extra.Required...)
+	// Waterbend: the keyword adds a cost of its own, and the
+	// tapped permanents pay that cost and nothing else. The
+	// spell's printed {U}{U} is untouched no matter how many
+	// permanents are tapped.
+	extra, err := ParseCost(c.Extra)
+	if err != nil {
 		return out
 	}
-
-	// Convoke: the tapped creatures help pay the whole cost. Assign
-	// each to a colored symbol it can pay when the colour clause
-	// allows it, then let the leftovers pay generic.
-	spent := 0
-	if c.ColorClause && len(out.Required) > 0 {
-		assigned := matchPayersToRequirements(out.Required, payers)
-		kept := out.Required[:0:0]
-		for i, req := range out.Required {
-			if assigned[i] >= 0 {
-				spent++
-				continue
-			}
-			kept = append(kept, req)
+	owed := extra.Generic + extra.XSlots*xValue
+	paid := len(payers)
+	if paid > owed {
+		paid = owed
+	}
+	if c.InCost {
+		// #3989: the waterbend {N} is the cost being paid, already
+		// in `cost`, so the taps come off it rather than leaving
+		// an added {N} unpaid. Never below {0} (CR 601.2f).
+		if paid > out.Generic {
+			paid = out.Generic
 		}
-		out.Required = kept
+		out.Generic -= paid
+		return out
 	}
-	generic := len(payers) - spent
-	if generic > out.Generic {
-		generic = out.Generic
-	}
-	if generic > 0 {
-		out.Generic -= generic
-	}
+	out.Generic += owed - paid
+	out.Required = append(out.Required, extra.Required...)
 	return out
 }
 

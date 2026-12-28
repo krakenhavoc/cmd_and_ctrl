@@ -25,8 +25,8 @@ func init() {
 		ReadsManaSpent: game.ReadsOwnPayment,
 		WantsColors:    []string{"U"},
 		Triggered: []game.TriggeredAbility{
-			effects.GptWhenEntersIfSpent("U", "Ogre Savant — return target creature to its owner's hand",
-				effects.TargetCreature("target creature"), effects.BounceTheTargetToHand),
+			effects.TriggerWithPurpose(effects.GptWhenEntersIfSpent("U", "Ogre Savant — return target creature to its owner's hand",
+				effects.TargetCreature("target creature"), effects.BounceTheTargetToHand), game.Purpose{RemovesByBounce: true}),
 		},
 	})
 }

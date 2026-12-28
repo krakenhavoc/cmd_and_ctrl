@@ -384,3 +384,75 @@ func TestMaskwoodNexusThenDuplicantSetsOnlyTheExiledTypes(t *testing.T) {
 		t.Error("Duplicant is still every creature type: a layer-4 subtype SET must overwrite the Nexus' grant")
 	}
 }
+
+// --- a removal takes the other effect's own source ------------------
+
+// Blood Moon makes the nonbasic Urborg and Yavimaya plain Mountains (CR
+// 305.7), so neither has an ability to add a land type with, whichever
+// entered first (CR 613.8a; Urborg's 2021-03-19 ruling on Magus of the
+// Moon: "no matter in what order those effects started to apply").
+func TestBloodMoonStopsLandsThatAddALandTypeInEitherOrder(t *testing.T) {
+	for _, name := range []string{"Urborg, Tomb of Yawgmoth", "Yavimaya, Cradle of Growth"} {
+		for _, moonFirst := range []bool{false, true} {
+			label := name + " first"
+			if moonFirst {
+				label = "Blood Moon before " + name
+			}
+			t.Run(label, func(t *testing.T) {
+				g := effectstest.NewCatalogGame(t)
+				me := g.Seats[0]
+				push := func(card, line string) uuid.UUID {
+					return effectstest.PushBattlefieldCardWithTimestamp(g, game.Card{
+						InstanceID: uuid.New(), Name: card, TypeLine: line,
+						OracleID: effectstest.OracleByName(card), Owner: me.ID, Controller: me.ID,
+					})
+				}
+				plains := effectstest.SeedLand(g, me.ID, "Plains", "Basic Land — Plains", "")
+				var land uuid.UUID
+				if moonFirst {
+					push("Blood Moon", "Enchantment")
+					land = push(name, "Legendary Land")
+				} else {
+					land = push(name, "Legendary Land")
+					push("Blood Moon", "Enchantment")
+				}
+				effectstest.Settle(t, g)
+
+				if got := effectstest.ManaAbilityProduced(t, g, plains); !slices.Equal(got, []string{"{W}"}) {
+					t.Errorf("a basic Plains produces %v, want only {W}", got)
+				}
+				if got := effectstest.ManaAbilityProduced(t, g, land); !slices.Equal(got, []string{"{R}"}) {
+					t.Errorf("%s produces %v, want only {R}", name, got)
+				}
+			})
+		}
+	}
+}
+
+// CR 613.8a's "existence", for an Aura that sets a basic land type: the older
+// effect of the permanent it enchants stops, a nonland source's included.
+func TestAnAuraThatSetsALandTypeStopsAnOlderEffectOfItsHost(t *testing.T) {
+	const spreadingSeas = "af32757c-9d3c-4f6c-a6fa-d5729a440382"
+	for _, tc := range []struct{ aura, auraOracle, host, typeLine, oracle string }{
+		{"Spreading Seas", spreadingSeas, "Urborg, Tomb of Yawgmoth", "Legendary Land", "db6174d7-211d-4817-b8e4-8384594c83f9"},
+		{"Song of the Dryads", effectstest.SongOfTheDryadsOracle, "Yavimaya, Cradle of Growth", "Legendary Land", "8dd5f5af-d2d8-4356-8617-8381081b930c"},
+		{"Song of the Dryads", effectstest.SongOfTheDryadsOracle, "Maskwood Nexus", "Artifact", "9b2cdbed-c733-409b-b0e4-2c8960c25111"},
+	} {
+		g := effectstest.NewCatalogGame(t)
+		me := g.Seats[0]
+		host := effectstest.PushCatalogPermanent(g, me.ID, tc.host, tc.typeLine, tc.oracle, false)
+		plains := effectstest.PushCatalogPermanent(g, me.ID, "Plains", "Basic Land — Plains", "", false)
+		bear := effectstest.B12Creature(g, me.ID, "Bear", "Creature — Bear", 2, 2)
+		changed := func() bool {
+			b := effectstest.LayeredCard(t, g, bear)
+			return len(effectstest.EffectiveSubtypes(t, g, plains)) > 1 || b.HasSubtype("Goblin")
+		}
+		if !changed() {
+			t.Fatalf("%s did nothing before the Aura", tc.host)
+		}
+		effectstest.Enchant(t, g, tc.aura, tc.auraOracle, host)
+		if changed() {
+			t.Errorf("%s still works under %s", tc.host, tc.aura)
+		}
+	}
+}

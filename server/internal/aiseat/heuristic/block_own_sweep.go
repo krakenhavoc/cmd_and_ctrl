@@ -32,7 +32,7 @@ func (p *Policy) ownNextSweep(st *state) []protocol.SweepView {
 	if !p.cfg.BlockBeforeOwnSweep || st.seat == nil || st.myTurn {
 		return nil
 	}
-	if i := nextTurnSeat(st.view); i < 0 || st.view.Seats[i].ID != st.me {
+	if !st.ourTurnNext() {
 		return nil
 	}
 	var best []protocol.SweepView

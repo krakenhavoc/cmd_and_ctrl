@@ -964,6 +964,10 @@ func (p *Policy) lethalPushAs(st *state, def *SeatEval, as *protocol.CardView) b
 	if def.Life <= 0 || def.NoDamage {
 		return false
 	}
+	// #9262 (seen_fog.go): a fog the bot has seen in def's hand.
+	if p.cfg.AttackReadsSeenFog && st.seenFog(def.ID) {
+		return false
+	}
 	blockers := defenderBlockers(st, def.ID)
 	// The swing is what is already committed to this seat plus
 	// everything still able to join it. elsewhere is the team's attackers
@@ -1299,7 +1303,7 @@ func (p *Policy) attackValueOf(st *state, atk *protocol.CardView, def *SeatEval,
 
 	// The defender blocks with whichever creature profits them most.
 	worst := 0.0
-	for _, b := range blockers {
+	blockGain := func(b *protocol.CardView) float64 {
 		gain := 0.0
 		blockerKills, attackerKills := st.soloExchange(atk, b, p.cfg.AttackStrikeOrder)
 		if blockerKills {
@@ -1311,10 +1315,23 @@ func (p *Policy) attackValueOf(st *state, atk *protocol.CardView, def *SeatEval,
 		// …and the damage the block saves them: all of it, with
 		// Config.AttackFreeBlocks, when the blocker lives
 		// (attack_blocks.go).
-		gain += p.freeBlockSaves(damage, float64(power)*st.w.MarginalLife(def.Life), attackerKills)
+		return gain + p.freeBlockSaves(damage, float64(power)*st.w.MarginalLife(def.Life), attackerKills)
+	}
+	// #8362 look-ahead (attack_trick.go): the best block with a pump on
+	// the blocker, for a defender that holds one.
+	pumped := 0.0
+	for _, b := range blockers {
+		gain := blockGain(b)
 		if gain > worst {
 			worst = gain
 		}
+		if pb := p.trickPumped(st, atk, b, def); pb != nil {
+			gain = max(gain, blockGain(pb))
+		}
+		pumped = max(pumped, gain)
+	}
+	if pumped > worst {
+		worst += p.attackTrickShare(def) * (pumped - worst)
 	}
 	reason := "blocked at a loss"
 	if p.cfg.GangAwareAttacks && free >= 2 {

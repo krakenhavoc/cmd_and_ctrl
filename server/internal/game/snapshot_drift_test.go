@@ -224,6 +224,7 @@ var gameFields = plan(
 	"passTurn", dropped, "restores empty: the active player's standing end_turn (#2881, pass_turn.go); after a restore they hold priority as if they had not pressed it, and press it again. Nothing is passed that they did not pass",
 	"harvestDepth", rebuilt, "a pass-local counter: zero between trigger-harvest passes, which is the only time a snapshot is taken; a restored game starts at zero",
 	"teamStepEcho", rebuilt, "nil outside the synchronous emission of one step's per-player events under shared team turns (team_step_events.go, CR 805.4d); no snapshot can be taken inside it",
+	"leavingTogether", rebuilt, "nil outside one synchronous departure (leave_game.go); no snapshot can be taken inside it",
 	"mixedEntry", rebuilt, "zero outside the synchronous announcement of a simultaneous sacrifice and entry; no snapshot can be taken inside that announcement",
 	"arriving", rebuilt, "nil outside the synchronous AsEntersOthers clauses of one entry (#3862, as_enters_others.go); no snapshot can be taken inside them",
 	"zoneLayersStamped", rebuilt, "says the zone layer step has stamps to clear (#3862); a restored game has no stamps, and a restore in place sets it",
@@ -240,9 +241,10 @@ var gameFields = plan(
 	// trigger or swallow it.
 	"eventBatch", carried, "",
 	"oncePerBatchFired", carried, "",
-	// #2183 life_batch.go: exist only while a resolution is paused on its own prompt.
-	"batchLifeLost", dropped, "restores empty: the life lost in the live batch; a restore opens a fresh batch (EventBatch restores as zero from older files), so the totals restart with it",
-	"stagedBatchTriggers", dropped, "restores empty: AtBatchEnd triggers waiting for their batch to settle, which happens at the next priority boundary; a restore inside that window loses the trigger (weaker than printed, never stronger)",
+	// #2183 life_batch.go. Not empty while the priority boundary is held by
+	// a prompt; carried since #9634 (life_batch_snapshot.go).
+	"batchLifeLost", carried, "",
+	"stagedBatchTriggers", carried, "",
 	// ADR 0107 §6: owed CR 615.5 follow-ups, plain data.
 	"preventionFollowUps", carried, "",
 	// ADR 0108 PR 0: the damage instance (damage_instance.go).
@@ -412,6 +414,7 @@ var gameFields = plan(
 	"trialLogLent", dropped, "not game state: set while a throwaway trial clone borrows the event log's spare capacity, returned before the read or write that lent it ends (#7282)",
 	"simulating", dropped, "not game state: set only on the throwaway copy land_destruction.go resolves a spell on (#6225), never on a live game",
 	"simultaneousExit", dropped, "per-sweep scope, defer-cleared; a snapshot is never taken mid-wipe, so it is always empty between mutations",
+	"payingAttackCost", rebuilt, "false outside the synchronous payment of a cost to attack (#9439); no snapshot can be taken inside it",
 	"phasingOut", dropped, "written and cleared inside one phaseOutLocked call (#6201); always empty between mutations",
 	// ADR 0107 §1: the state-trigger check's hold count and re-entrancy
 	// guard. Both are defer-cleared inside one mutation.
@@ -775,6 +778,7 @@ var cardFields = plan(
 	"MergedFrom", carried, "",
 	"Underneath", carried, "",
 	"MeldSplitFrom", carried, "",
+	"SplitSiblings", carried, "",
 	// ADR 0071 (#757): the CR 716.2 level and CR 719.3 solved
 	// designations. Carried, and the reason is sharper than for the
 	// two above — both zero values are LEGAL states ("level 1",
@@ -926,6 +930,8 @@ var playerFields = plan(
 	"Name", carried, "",
 	"Seat", carried, "",
 	"StartingDeckSize", carried, "",
+	// #9751: the commanders the deck was seated with, for the lobby.
+	"SeatedCommanders", carried, "",
 	"StartingLife", carried, "",
 	// S10-02: the Convincing General's two equivalent creature types.
 	"TypeEquivalences", carried, "",
@@ -1217,6 +1223,10 @@ var stackItemFields = plan(
 	"KeywordDivision", carried, "",
 	// #2055: which opponent chose each "of an opponent's choice" clause.
 	"TargetChoosers", carried, "",
+	// The object each card target was as it was chosen.
+	"TargetObjects", carried, "",
+	// The targets that were illegal as the ability began to resolve.
+	"IllegalTargets", carried, "",
 	// #5771: the opponent who chose an "An opponent chooses one" mode.
 	"ModeChooser", carried, "",
 	"HoldPriority", carried, "",

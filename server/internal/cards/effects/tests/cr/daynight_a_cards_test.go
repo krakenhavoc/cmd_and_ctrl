@@ -767,8 +767,12 @@ func TestArlinnTheMoonsFuryAnimatesAndAddsMana(t *testing.T) {
 			t.Errorf("missing %s: %v", k, abilities)
 		}
 	}
-	if types := effectstest.EffectiveTypes(t, g, arlinn); !slices.Contains(types, "Creature") || !slices.Contains(types, "Planeswalker") {
-		t.Errorf("types = %v, want a planeswalker creature", types)
+	if types := effectstest.EffectiveTypes(t, g, arlinn); !slices.Equal(types, []string{"Creature"}) {
+		t.Errorf("types = %v, want a creature that is no longer a planeswalker (CR 205.1a)", types)
+	}
+	g.WithWriteLock(func() { _ = g.DealDamageToCreatureForEffect(uuid.Nil, arlinn, 2) })
+	if got := effectstest.LoyaltyOf(g, arlinn); got != 4 {
+		t.Errorf("loyalty after 2 damage = %d, want 4", got)
 	}
 }
 

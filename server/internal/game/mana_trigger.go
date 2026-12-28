@@ -95,6 +95,64 @@ type ManaProduced struct {
 // SourceID is the tapped permanent's instance ID.
 func (p ManaProduced) SourceID() uuid.UUID { return p.Source.InstanceID }
 
+// permanentTappedForManaLocked is the permanent tapped for mana, as it was
+// when it was tapped: the live one while it is on the battlefield, and
+// otherwise as it last existed there (CR 608.2h), because the ability's
+// cost may have sacrificed it. A Treasure sacrificed for mana is in no
+// zone by the time its colour is named, and a land in the graveyard is
+// neither tapped nor any land type an effect gave it. A source that was
+// never a permanent this turn is read where it is.
+//
+// Caller must hold g.mu.
+func (g *Game) permanentTappedForManaLocked(id uuid.UUID) (Card, bool) {
+	if c := findBattlefieldCard(g, id); c != nil {
+		return *c, true
+	}
+	var card Card
+	found := g.findCardByIDLocked(id)
+	if found != nil {
+		card = *found
+	}
+	info, ok := g.LastKnownPermanentForEffect(id)
+	if !ok {
+		return card, found != nil
+	}
+	card.InstanceID = id
+	if info.Copiable != nil {
+		card.setPrintedValues(*info.Copiable)
+	}
+	card.Controller = info.Controller
+	card.Tapped = info.Tapped
+	card.Counters = copyStringIntMap(info.Counters)
+	card.effective = &info.Characteristic
+	return card, true
+}
+
+// PermanentTappedForManaForEffect is the permanent a mana ability with {T}
+// in its cost tapped and made mana with (EventManaAbilityResolved), as it
+// was when it was tapped: a land sacrificed by the same cost is still the
+// land that was tapped for mana (permanentTappedForManaLocked). False for
+// any other event, a mana ability with no {T} or one that made no mana
+// among them. A trigger already on the stack in an older saved game carries
+// the EventManaAbilityActivated it used to watch, and still reads it here.
+//
+// Caller must hold g.mu.
+func (g *Game) PermanentTappedForManaForEffect(ev Event) (Card, bool) {
+	if !ev.TapSymbol || ev.Source == uuid.Nil {
+		return Card{}, false
+	}
+	switch ev.Kind {
+	case EventManaAbilityResolved:
+		if ev.Amount <= 0 {
+			return Card{}, false
+		}
+	case EventManaAbilityActivated:
+	default:
+		return Card{}, false
+	}
+	return g.permanentTappedForManaLocked(ev.Source)
+}
+
 // ProducedColorPipe renders p.Colors as a produced-mana string
 // offering one mana of any type produced — "{U}" for a single type,
 // "{U|G}" for two. The whole of "add one mana of any type that land

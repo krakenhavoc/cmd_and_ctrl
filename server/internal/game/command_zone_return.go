@@ -30,3 +30,22 @@ func (g *Game) ReturnToCommandZoneForEffect(cardID uuid.UUID) error {
 	_, err := g.routeCardToZoneLocked(zoneRoute{CardID: cardID, Dst: ZoneCommand})
 	return err
 }
+
+// ReturnAllToCommandZoneKeyedForEffect puts every permanent in `ids` into
+// its owner's command zone as one simultaneous exit ("returns each commander
+// they control", Leadership Vacuum), so each one's leaves-the-battlefield
+// abilities see the others leave, and then runs `then` (a registered tail),
+// told the ones that reached a command zone. A card that is not on the
+// battlefield is skipped, as in the single form above; the tail runs even
+// when nothing moved.
+//
+// Caller must hold g.mu in write mode (resolution frame).
+func (g *Game) ReturnAllToCommandZoneKeyedForEffect(ids []uuid.UUID, then KeyedTail) error {
+	var onBattlefield []uuid.UUID
+	for _, id := range ids {
+		if z := g.findCardZoneLocked(id); z != nil && z.Kind == ZoneBattlefield {
+			onBattlefield = append(onBattlefield, id)
+		}
+	}
+	return g.routeAllKeyedLocked(zoneRoute{Dst: ZoneCommand}, onBattlefield, then)
+}

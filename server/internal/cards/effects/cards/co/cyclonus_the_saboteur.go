@@ -122,7 +122,7 @@ const cyclonusConniveRecord = "cyclonus/connive-discarded"
 var cyclonusConniveRest = effects.RegisterThenSteps("then-steps/cyclonus-connive-rest",
 	effects.Instruction(func(ctx *effects.Context) error {
 		g, source := ctx.Game, ctx.Item.SourceCardID
-		if effects.OnBattlefield(g, source) {
+		if effects.OnBattlefield(g, source) && !ctx.IsNewSourceObject(source) {
 			if discarded := ctx.StepRecord(cyclonusConniveRecord).IDs; len(discarded) > 0 {
 				if card, ok := g.LookupCardForEffect(discarded[0]); ok && !card.IsLand() {
 					if err := g.AddCounterForEffect(source, game.CounterPlusOne, 1); err != nil {

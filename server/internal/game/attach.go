@@ -217,8 +217,9 @@ func (g *Game) AttachForEffect(attachmentID uuid.UUID, host TargetRef) error {
 	// is not attached yet from moving at all. An animated Skullclamp never
 	// gives the creature -1 toughness, and an animated Grafted Wargear never
 	// becomes unattached from it.
-	if moved && isEquipmentAttachment(c) && host.Kind == TargetCard && !g.unattachedEquipmentMayEquipLocked(c, host.ID) {
-		g.emitAttachSkippedLocked(attachmentID, host, "this Equipment can't equip that permanent")
+	// CR 301.6 asks the same of a Fortification.
+	if moved && (isEquipmentAttachment(c) || isFortificationAttachment(c)) && host.Kind == TargetCard && !g.unattachedEquipmentMayEquipLocked(c, host.ID) {
+		g.emitAttachSkippedLocked(attachmentID, host, "this permanent can't be attached to that host")
 		return nil
 	}
 	// CR 701.3d: moving an attachment off one permanent or player onto
@@ -379,6 +380,11 @@ func (g *Game) AttachSourceForEffect(item *StackItem, host TargetRef) error {
 			"the ability's source is no longer the permanent it was activated from")
 		return nil
 	}
+	if host.Kind == TargetCard && g.TriggerSubjectIsNewObjectForEffect(item, host.ID) {
+		g.emitAttachSkippedLocked(item.SourceCardID, host,
+			"the permanent the ability triggered for is a new object")
+		return nil
+	}
 	return g.AttachForEffect(item.SourceCardID, host)
 }
 
@@ -529,9 +535,8 @@ func (g *Game) attachmentLegalLocked(c *Card) bool {
 		// A catalogued Aura always acquires its host at resolution,
 		// so reaching here means an effect put it onto the
 		// battlefield without one.
-		// A Role token has no enchant clause in the catalog (a token
-		// has no TargetSpec) but is created attached and is as
-		// illegal unattached as any other Aura (CR 704.5m, CR 303.7).
+		// A Role token is as illegal unattached as any other Aura
+		// (CR 704.5m, CR 303.7), with a catalogued clause or without.
 		//
 		// One exception: an Aura whose controller is being asked where
 		// it goes. "As this permanent transforms into Curse of Leeches,
@@ -731,9 +736,11 @@ func (g *Game) attachmentLegalLocked(c *Card) bool {
 		// creature. Effective, not printed: a creature that stopped
 		// being a creature drops its sword.
 		// CR 301.6: a Fortification attaches to a land instead, and
-		// falls off a permanent that stops being one (CR 704.5n).
+		// falls off a permanent that stops being one (CR 704.5n). One that
+		// is also a creature can't fortify a land, and reconfigure is no
+		// exception here: that is an Equipment's (CR 301.5c).
 		if isFortificationAttachment(c) {
-			return g.Battlefield.Cards[idx].IsLand()
+			return g.Battlefield.Cards[idx].IsLand() && !c.IsCreature()
 		}
 		if !g.Battlefield.Cards[idx].IsCreature() {
 			return false
@@ -802,6 +809,9 @@ func (g *Game) attachmentSBALocked() bool {
 		// bestowed is CR 702.103f's exception to 704.5m: a bestowed
 		// Aura becomes unattached and stays (ADR 0141).
 		bestowed bool
+		// creature is CR 303.4d's Aura that's also a creature, which
+		// becomes unattached before it is put into the graveyard.
+		creature bool
 	}
 	var doomed []doomedAttachment
 	// S9-04: a Commander enchantment's link follows its commander to the
@@ -816,7 +826,15 @@ func (g *Game) attachmentSBALocked() bool {
 		if g.attachmentLegalLocked(c) {
 			continue
 		}
-		doomed = append(doomed, doomedAttachment{id: c.InstanceID, aura: c.IsAura(), bestowed: c.Bestowed})
+		// An Aura whose move to the graveyard is waiting on an answer
+		// (its owner ordering Rest in Peace and Dauthi Voidwalker) is
+		// still here and still illegal. The move is already asked, as for
+		// a doomed creature (#605): asking again would put the same
+		// question once per pass of the loop.
+		if g.zoneChangePausedLocked(c.InstanceID) {
+			continue
+		}
+		doomed = append(doomed, doomedAttachment{id: c.InstanceID, aura: c.IsAura(), bestowed: c.Bestowed, creature: c.IsCreature()})
 	}
 	// CR 704.5z: a permanent with two or more Roles controlled by the
 	// same player keeps only the newest of that player's Roles on it;
@@ -843,7 +861,7 @@ func (g *Game) attachmentSBALocked() bool {
 		if doomedSet[c.InstanceID] || !c.IsRole() || c.AttachedTo.Kind != TargetCard || g.hostTakesAnyNumberOfRolesLocked(c.AttachedTo.ID) {
 			continue
 		}
-		if newest[roleKey{c.AttachedTo.ID, c.Controller}] != i {
+		if newest[roleKey{c.AttachedTo.ID, c.Controller}] != i && !g.zoneChangePausedLocked(c.InstanceID) {
 			doomed = append(doomed, doomedAttachment{id: c.InstanceID, aura: true})
 		}
 	}
@@ -874,10 +892,17 @@ func (g *Game) attachmentSBALocked() bool {
 		if c.IsAttached() {
 			host := c.AttachedTo
 			controller := c.Controller
-			c.AttachedTo = TargetRef{}
-			c.AttachedAt = 0
-			c.AttachedEpoch = 0
-			c.AttachedPinned = false
+			// CR 704.8: an Aura this check puts into a graveyard is last
+			// known as it was before the check, still attached, so "when
+			// this Aura leaves the battlefield, enchanted permanent's
+			// controller sacrifices it" (Reality Acid) finds its host. The
+			// move clears the link, as it does for a destroyed Aura.
+			if !d.aura || d.bestowed || d.creature {
+				c.AttachedTo = TargetRef{}
+				c.AttachedAt = 0
+				c.AttachedEpoch = 0
+				c.AttachedPinned = false
+			}
 			g.EmitEvent(Event{
 				Kind:   EventUnattach,
 				Actor:  controller,
@@ -1008,11 +1033,17 @@ func (g *Game) equipmentAttachOnlyAdmitsLocked(c *Card, host TargetRef) bool {
 // creature can't equip unless it has reconfigure (CR 301.5c), and a permanent
 // with protection from the Equipment can't be equipped by it (CR 702.16d).
 // The rest of the test ("is the host a creature?") is not asked, because
-// "equip planeswalker" attaches to a noncreature (CR 702.6e).
+// "equip planeswalker" attaches to a noncreature (CR 702.6e). A
+// Fortification answers the same two: one that is also a creature can't
+// fortify (CR 301.6), and protection stops it (CR 702.16d).
 //
 // Caller must hold g.mu with fresh layers.
 func (g *Game) unattachedEquipmentMayEquipLocked(c *Card, host uuid.UUID) bool {
-	if !equipmentCreatureMayEquipLocked(c) {
+	if isFortificationAttachment(c) {
+		if c.IsCreature() {
+			return false
+		}
+	} else if !equipmentCreatureMayEquipLocked(c) {
 		return false
 	}
 	h := findBattlefieldCard(g, host)

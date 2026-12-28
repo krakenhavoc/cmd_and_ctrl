@@ -45,6 +45,9 @@ var redactedCardKeys = map[string]bool{
 	// creature with a shield on it is something the table has to be
 	// able to see before deciding whether removal is worth casting.
 	"regeneration_shields": true,
+	// #9010: so is the umbra armor of the Auras attached to it: the
+	// Auras are public, and the count says nothing about the card.
+	"umbra_armor": true,
 	// ADR 0108: "exiled if it dies this turn" names the effect's
 	// source (Lava Coil), and "can't be regenerated this turn" is a
 	// bit — both facts about what killing the permanent does, like a
@@ -279,6 +282,7 @@ func everyFieldCardView(owner string, knowers map[string]bool) CardView {
 		Stickers:              []StickerView{{Kind: "ability", Text: "Menace", TicketCost: 2, Sheet: "Night Brushwagg Ringmaster"}},
 		DamageMarked:          1,
 		RegenerationShields:   2,
+		UmbraArmor:            1,
 		ExiledWith:            "00000000-0000-4000-8000-0000000000e1",
 		ExiledIfItDies:        []string{"Lava Coil"},
 		CantBeRegenerated:     true,
@@ -341,6 +345,7 @@ func everyFieldCardView(owner string, knowers map[string]bool) CardView {
 		BlockRefusals:          []BlockRefusalView{{Attacker: "attacker", Reason: "flying", Message: "Serra Angel has flying."}},
 		MinBlockers:            2,
 		AttachedTo:             &TargetRefView{Kind: "card", ID: "host"},
+		HostLostGrants:         true,
 		NoUntap:                &NoUntapView{Static: true, Next: []string{"next-player"}},
 		UntapsOnOthersTurns:    true,
 		Auto:                   true,
@@ -403,6 +408,9 @@ func everyFieldCardView(owner string, knowers map[string]bool) CardView {
 		// ability rows it describes.
 		// #7243: a keyword that ends this turn.
 		TemporaryKeywords: []string{"trample"},
+		// #9463: a shrink that ends this turn.
+		TemporaryPower:     -4,
+		TemporaryToughness: -4,
 		// #7833: a creature only until this turn ends.
 		CreatureThisTurnOnly: true,
 		// #7147: a search option castable from the graveyard.

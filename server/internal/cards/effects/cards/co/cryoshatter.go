@@ -30,7 +30,7 @@ func init() {
 		Purpose:      game.Purpose{Aura: game.AuraHarm},
 		Static:       []game.StaticAbility{effects.PumpEnchantedCreature(-5, 0)},
 		Triggered: []game.TriggeredAbility{
-			effects.OncePerBatch(effects.OnAny([]game.EventKind{game.EventTapCard, game.EventAttack, game.EventDealDamage},
+			effects.OncePerBatch(effects.AboutEventTarget(effects.OnAny([]game.EventKind{game.EventTapCard, game.EventAttack, game.EventDealDamage},
 				func(ev game.Event, source *game.Card, ch game.Characteristic, g *game.Game) bool {
 					if ev.Kind == game.EventDealDamage {
 						return ev.Amount > 0 && source.AttachedTo.Kind == game.TargetCard && source.AttachedTo.ID == ev.Target
@@ -42,16 +42,17 @@ func init() {
 					if item.Trigger == nil {
 						return nil
 					}
-					ev := item.Trigger.Event
-					id := ev.CardID
-					if ev.Kind == game.EventDealDamage {
-						id = ev.Target
+					ctx := effects.NewContext(g, item)
+					id := item.Trigger.Event.CardID
+					here := ctx.TriggerSubjectHere(id)
+					if item.Trigger.Event.Kind == game.EventDealDamage {
+						id, here = ctx.EventTargetHere()
 					}
-					if z := g.FindCardZoneForEffect(id); z == nil || z.Kind != game.ZoneBattlefield {
+					if !here {
 						return nil
 					}
-					return effects.DestroyTarget{Target: id}.Apply(effects.NewContext(g, item))
-				})),
+					return effects.DestroyTarget{Target: id}.Apply(ctx)
+				}))),
 		},
 	})
 }

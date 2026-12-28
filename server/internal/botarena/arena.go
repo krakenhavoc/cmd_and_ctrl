@@ -7300,7 +7300,8 @@ type SeatResult struct {
 	Eliminated bool   `json:"eliminated"`
 	// LossCause is why an eliminated seat left the game (#6790):
 	// "life", "empty_draw", "poison", "commander_damage", "effect" or
-	// "concede". A self-inflicted loss (a deck drawn out) shows here.
+	// "concede", or "team" for a seat that went out only because its
+	// teammate did (#9351). A self-inflicted loss (a deck drawn out) shows here.
 	LossCause string           `json:"loss_cause,omitempty"`
 	Runner    aiseat.Stats     `json:"runner"`
 	Funnel    *model.Stats     `json:"funnel,omitempty"`
@@ -10225,6 +10226,10 @@ func seatDeck(cfg Config, spec SeatSpec) ([]game.Card, error) {
 		return HasteBattleDeck(uuid.Nil), nil
 	case CountersDeckID:
 		return CountersBattleDeck(uuid.Nil), nil
+	case CyclingDeckID:
+		return CyclingBattleDeck(uuid.Nil), nil
+	case TapsDeckID:
+		return TapsBattleDeck(uuid.Nil), nil
 	}
 	return CuratedDeck(cfg.Index, spec.Deck)
 }

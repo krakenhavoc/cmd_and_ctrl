@@ -24,7 +24,7 @@ import (
 //
 // No simplification.
 func init() {
-	back := effects.WheneverYouCast(effects.GapB218SpellWithCascade,
+	back := effects.On(game.EventCast, effects.YouCastASpellWithCascade,
 		"Aurora Phoenix — return this card from your graveyard to your hand",
 		effects.ReturnThisCardFromYourGraveyardToHand)
 	back.Zones = []game.ZoneKind{game.ZoneGraveyard}

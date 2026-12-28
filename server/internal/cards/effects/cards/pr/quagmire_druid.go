@@ -24,7 +24,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{G}, {T}, Sacrifice a creature: Destroy target enchantment.",
-			Purpose: game.Purpose{Answers: game.AnswerRemove | game.AnswerSacOutlet},
+			Purpose: game.Purpose{Answers: game.AnswerRemove | game.AnswerSacOutlet, DestroysTarget: true},
 			Cost:    effects.Plus(effects.ManaCost("{G}"), effects.TapCost(), effects.SacrificeN(1, "a creature", effects.Creature())),
 			Targets: effects.TargetPermanent("target enchantment", effects.Enchantment()),
 			Effect:  effects.DestroyFirstLegalCardTarget,

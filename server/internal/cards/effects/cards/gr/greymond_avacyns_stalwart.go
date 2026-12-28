@@ -57,6 +57,9 @@ func init() {
 			}
 			n := 0
 			for _, c := range g.BattlefieldCardsForEffect() {
+				if !g.SeesForEffect(source.Controller, &c) {
+					continue
+				}
 				if humans(&c, g, source) {
 					n++
 				}

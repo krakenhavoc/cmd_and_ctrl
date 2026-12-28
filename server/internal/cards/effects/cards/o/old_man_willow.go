@@ -82,7 +82,7 @@ var oldManWillowPick = effects.AskedPick("choose-cards/old-man-willow-sacrifice"
 	if !ok || c.Controller != r.Chooser || !effects.OnBattlefield(ctx.Game, r.Picked[0]) || !oldManWillowMaySacrifice(c, ctx.Source()) {
 		return nil
 	}
-	return effects.SacrificePermanent{Target: r.Picked[0], ThenTail: ctx.Tail(oldManWillowSacrificed)}.Apply(ctx)
+	return effects.SacrificePermanent{Target: r.Picked[0], ThenTail: ctx.Tail(oldManWillowSacrificed)}.Apply(ctx.AsGroupMember())
 })
 
 var oldManWillowSacrificed = effects.CardTail("then/old-man-willow-sacrificed", func(ctx *effects.Context, o game.TailOutcome) error {

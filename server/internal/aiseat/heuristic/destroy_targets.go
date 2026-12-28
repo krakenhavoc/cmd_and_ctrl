@@ -28,13 +28,16 @@ import (
 // Config.DestroyAnotherOnly (#3615 judged23) "destroy another target"
 // counts too: Noxious Gearhulk's life is gained only "if a creature is
 // destroyed this way", so an indestructible pick gives nothing at all.
+// With Config.PriceCycledPayoffs (#8753) "destroy up to X target" does:
+// Rampaging War Mammoth's cycle trigger took the bot's own artifacts too.
 func destroyOnlyLabel(cfg Config, label string) bool {
 	l := strings.ToLower(label)
 	if cfg.DestroyLabelSkipsCost {
 		l = destroyEffectText(l)
 	}
 	if !strings.Contains(l, "destroy target") && !strings.Contains(l, "destroy up to one target") &&
-		!(cfg.DestroyAnotherOnly && strings.Contains(l, "destroy another target")) {
+		!(cfg.DestroyAnotherOnly && strings.Contains(l, "destroy another target")) &&
+		!(cfg.PriceCycledPayoffs && strings.Contains(l, destroysUpToX)) {
 		return false
 	}
 	for _, other := range []string{"exile", "return", "damage", "sacrifice", "counter", "tap ", "owner's hand", "library", "-x/-x", "gets -", "get -"} {

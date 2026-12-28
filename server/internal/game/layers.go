@@ -244,6 +244,19 @@ type StaticAbility struct {
 	// declaration to it.
 	GrowsWithGraveyards bool
 
+	// GrowsWithPermanents declares a layer-7 static that applies to no
+	// object but its own source, reads nothing but the permanents on the
+	// battlefield (never taps, counters, hands, libraries, graveyards, life
+	// totals or the turn), and never lowers power or toughness when one
+	// enters: Karn, Legacy Reforged's "greatest mana value among artifacts
+	// you control" (#9494). A token entering then can't shrink its source
+	// (staticsMayMoveCountLocked), and an exile can't raise it
+	// (exileNeverRaisesLocked, #9122): Scion of the Wild's "the number of
+	// creatures you control". Leaving it unset is always safe and costs
+	// a prompt. TestGrowsWithPermanentsStaticsOnlyGrow (cards/effects) holds
+	// every declaration to it.
+	GrowsWithPermanents bool
+
 	// WhileOwnCounter declares that the static applies to no object but
 	// its own source, and that what it does depends on nothing but
 	// whether that source has a counter of this kind on it: Arixmethes,
@@ -830,6 +843,15 @@ type staticContinuousEffect struct {
 	// set by bindSameSetRows on a row that declares SameSetAs and on the
 	// row it names; nil everywhere else.
 	sameSet *sameSetRows
+
+	// lockedSet marks a scoped record whose affected set was locked when
+	// its spell or ability resolved (CR 611.2c). CR 801.10's range was
+	// applied to that set once, as it was registered
+	// (registerScopedEffectLocked), so AppliesTo does not ask it again.
+	// Every other effect (a static ability, a live-rule record) picks
+	// its objects as the pass runs, and AppliesTo holds it to its
+	// controller's range of influence there (#9146).
+	lockedSet bool
 }
 
 func (e staticContinuousEffect) Layer() (Layer, SubLayer) {
@@ -845,6 +867,12 @@ func (e staticContinuousEffect) Timestamp() int64 {
 }
 
 func (e staticContinuousEffect) AppliesTo(target *Card, g *Game) bool {
+	// CR 801.10 (#9146): an effect over every matching permanent
+	// affects only those within its controller's range of influence.
+	// Always true at a table without a limited range.
+	if !e.lockedSet && !g.continuousEffectReachesLocked(e.source, target) {
+		return false
+	}
 	if e.ability.SameSetAs != "" {
 		// CR 613.6: the set the named earlier row began with.
 		return e.inSameSet(target)
@@ -1416,6 +1444,10 @@ func (g *Game) freshForEffectLocked() bool {
 	return g.recomputeCount.Load() != before
 }
 
+// maxControlResettlePasses bounds the extra layer walks one recompute
+// makes after a control change (#9007).
+const maxControlResettlePasses = 3
+
 // recomputeLayersLocked is the unconditional recompute. Always runs
 // end-to-end; advances lastResolvedVersion on completion.
 //
@@ -1469,6 +1501,26 @@ func (g *Game) recomputeLayersLocked() {
 	g.materialiseTextWordsLocked()
 	g.layerPassLocked()
 	changed := g.materialiseControlLocked()
+	// #9007, CR 613.1: a static in a later layer that counts what its
+	// controller controls (Broodstar's artifacts, "creatures you
+	// control") read Card.Controller during the walk above, before
+	// layer 2's answer was written back. When control moved, walk again
+	// over the settled controllers, so the state-based check that runs
+	// on this pass's output sees the new sizes (CR 704.3). The scoped
+	// sweep goes again too: a "for as long as you control" duration
+	// reads the same field. A control change that itself depends on
+	// control could flip back and forth, so the walk is bounded; the
+	// EventControlChanged bump after the store still covers anything
+	// left over.
+	for again := 0; len(changed) > 0 && again < maxControlResettlePasses; again++ {
+		g.ClearExpiredScopedStaticsLocked()
+		g.layerPassLocked()
+		more := g.materialiseControlLocked()
+		if len(more) == 0 {
+			break
+		}
+		changed = append(changed, more...)
+	}
 	// ADR 0104: layer 2 for the SPELLS on the stack — the same
 	// setController records, pinned to stack objects, materialised onto
 	// StackItem.Controller. After the battlefield so an exchange of a
@@ -1749,6 +1801,7 @@ func (g *Game) materialiseControlLocked() []controlChange {
 			effectController: c.effective.ControlEffectController,
 		})
 		c.Controller = c.effective.Controller
+		g.passFaceDownLookLocked(c, changed[len(changed)-1].from)
 		c.SummonedThisTurn = true
 		// ADR 0108 §5: a control change is "came under your control"
 		// (CR 702.30a), stamped with the new controller's upkeep count.

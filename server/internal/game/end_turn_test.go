@@ -290,6 +290,14 @@ func TestEndTheTurnCleanupDiscardsClearsDamageAndEndsUntilEndOfTurn(t *testing.T
 	if g.Turn.PriorityHolder != NoPriority {
 		t.Errorf("seat %d holds priority in a cleanup step waiting on a discard", g.Turn.PriorityHolder)
 	}
+	// CR 514.1 comes first: the damage and the pump last until the
+	// discard is made.
+	if c := findCard(g, bear); c.DamageMarked != 1 || c.CurrentPower() != 5 {
+		t.Errorf("with the discard owed: %d damage, power %d; want 1 and 5", c.DamageMarked, c.CurrentPower())
+	}
+	if err := g.DiscardSelection(active.ID, []uuid.UUID{active.Hand.Cards[0].InstanceID, active.Hand.Cards[1].InstanceID}); err != nil {
+		t.Fatalf("DiscardSelection: %v", err)
+	}
 	g.WithWriteLock(func() { g.RecomputeLayersIfStaleLocked() })
 	c := findCard(g, bear)
 	if c.DamageMarked != 0 {
@@ -299,9 +307,6 @@ func TestEndTheTurnCleanupDiscardsClearsDamageAndEndsUntilEndOfTurn(t *testing.T
 		t.Errorf("power %d, want 2: the until-end-of-turn pump should have ended (CR 514.2)", p)
 	}
 
-	if err := g.DiscardSelection(active.ID, []uuid.UUID{active.Hand.Cards[0].InstanceID, active.Hand.Cards[1].InstanceID}); err != nil {
-		t.Fatalf("DiscardSelection: %v", err)
-	}
 	if g.Turn.Seq != turn+1 {
 		t.Errorf("the discard did not finish the turn: turn %d step %s", g.Turn.Seq, g.Turn.Step)
 	}

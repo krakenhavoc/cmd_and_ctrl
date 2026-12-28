@@ -12,7 +12,7 @@ import (
 //	"Whenever a player taps a land for mana, if it's not that player's turn, destroy
 //	 that land."
 //
-// Manabarbs' watch on EventManaAbilityActivated (a land now tapped for mana, by hand or
+// Manabarbs' watch on EventManaAbilityResolved (a land now tapped for mana, by hand or
 // the auto-tapper), with an intervening "if" (CR 603.4): the trigger exists only when
 // the turn is not the tapping player's, and the condition is read again as it
 // resolves. The land is the one tapped, named by the event as the object it was (a
@@ -26,7 +26,7 @@ func init() {
 		Name:         "Price of Glory",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{{
-			Watches: []game.EventKind{game.EventManaAbilityActivated},
+			Watches: []game.EventKind{game.EventManaAbilityResolved},
 			AppliesTo: func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B20LandTappedForMana(ev, g) && priceOfGloryNotTheirTurn(g, ev.Actor)
 			},

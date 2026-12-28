@@ -176,6 +176,13 @@ type CardFlowConfig struct {
 	// land is put while lands are wanted (and still put after). Off
 	// (the zero value) prices the prompt as a discard of the named card.
 	PricePutsFromHand bool
+	// PricePutsFromAnyGraveyard prices a choose_cards pick that puts a
+	// card from any player's graveyard onto the battlefield under the bot's
+	// control by the body it puts (graveyard_put_any.go, #9046:
+	// Necromantic Selection's return, which was a flat 0.50 for every
+	// card). On in DefaultConfig; off in BaselineConfig and as the
+	// arena's `heuristic-without:PricePutsFromAnyGraveyard`.
+	PricePutsFromAnyGraveyard bool
 	// PricePutsFromCommandZone reads the bot's own commanders in the
 	// command zone as candidates of such a put (#8324,
 	// put_command_zone.go): The Command Zone's "other players may put
@@ -269,6 +276,15 @@ type CardFlowConfig struct {
 	// reads the entry and the target is priced as an undeclared one. On
 	// in DefaultConfig; off in BaselineConfig.
 	PriceTargetDrawsX bool
+	// EnergyXDrawsToRoom asks the enumerator for the X that fills the hand
+	// to its room for an activation that pays X energy to draw X cards
+	// (Sphinx of the Revelation), beside the largest X it announces, and
+	// charges each card past the room a little, so of two X values the
+	// draw prices the same the smaller keeps the energy
+	// (energy_x_draw.go, aiseat.XOfferer, #8946). Off,
+	// `heuristic-without:EnergyXDrawsToRoom`, the one largest X is offered,
+	// as before. On in DefaultConfig; off in BaselineConfig.
+	EnergyXDrawsToRoom bool
 	// SearchPricesEnters adds to a search pick that puts a permanent onto
 	// the battlefield, or into a hand that casts it by its next main, the
 	// card's declared enters purposes, priced as the cast prices them
@@ -379,6 +395,13 @@ type CardFlowConfig struct {
 	// `heuristic-without:XCardsByMana`) it is priced at X = 0: Walking
 	// Ballista is a free 0/0.
 	XCardsByMana bool
+	// FilterRowsPriced has a cast of an artifact or enchantment whose mana
+	// abilities make no extra mana a turn (Barrels of Blasting Jelly's
+	// filter, Dragonbroods' Relic's creature tap) priced by its other
+	// abilities rather than as a mana source (filter_rows.go, #9555). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:FilterRowsPriced`.
+	FilterRowsPriced bool
 	// DrawKeepsInstants has that price give an instant the bot can cast at
 	// least a card (Weights.Hand), as a card picked into hand has
 	// (libraryPickValue, #7331): a one-mana Swords to Plowshares was worth
@@ -483,6 +506,13 @@ type CardFlowConfig struct {
 	// (search_order.go, #8264). Off (the baseline) they are the first
 	// twelve in reveal order.
 	LookOrderByPick bool
+	// ScryKeepsByRank ranks the cards a scry or a surveil shows by the
+	// price of keeping each, so the enumerator also offers "keep the k
+	// best, best first, the rest away" for each k, and prices the kept
+	// order by the card drawn next (scry_rank.go, #9141). Off (the
+	// baseline) a scry keeps its cards in the order seen and sends at
+	// most one of three or more away.
+	ScryKeepsByRank bool
 	// LookPickDrawPunish charges a draw spell taken from a look into the
 	// bot's hand for the life its draws cost while an opponent's
 	// permanent punishes each draw (library_pick.go, #8264).
@@ -527,6 +557,14 @@ type CardFlowConfig struct {
 	// won. On in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-lookattopflat`.
 	PriceLookAtTop bool
+	// TopReadsMiracle prices a card the bot leaves on top of its own
+	// library at its miracle cost when that is cheaper (miracle_top.go,
+	// #9590): the printed cost on its decklist, or one a permanent it
+	// controls grants (Aminatou, Veil Piercer's enchantments). Off, a
+	// miracle card is priced at its mana cost, so Aminatou's surveil kept
+	// a Plains on top of Athreos. On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-without:TopReadsMiracle`.
+	TopReadsMiracle bool
 	// PutSeesZeroBody prices a creature card put from hand onto the
 	// battlefield whose body is all X counters (Walking Ballista) as the
 	// card lost, since it enters as a 0/0 and dies (puts.go, judged32:
@@ -588,10 +626,14 @@ func cardFlowDefaults(c *CardFlowConfig) {
 	c.SearchOrderByPick = true
 	// #8264: and a look that takes two, with its draws' life charged.
 	c.LookOrderByPick = true
+	// #9141: and a scry keeps its best card on top.
+	c.ScryKeepsByRank = true
 	c.LookPickDrawPunish = true
 	// #8393: Mystic Forge's top-of-library casts.
 	c.PriceTopOfLibraryPlay = true
 	c.PricePutsFromHand = true
+	// #9046: Necromantic Selection returns the best body.
+	c.PricePutsFromAnyGraveyard = true
 	// #8324: and a put of the bot's own commander from the command zone.
 	c.PricePutsFromCommandZone = true
 	c.SearchEnterPayoffs = true
@@ -613,6 +655,8 @@ func cardFlowDefaults(c *CardFlowConfig) {
 	c.LibraryFloorGatesLands = true
 	// #7959: Blue Sun's Zenith draws the bot its X.
 	c.PriceTargetDrawsX = true
+	// #8946: an energy X draw for the cards the hand holds.
+	c.EnergyXDrawsToRoom = true
 	// #8111: and a search pick its found card's enters purposes.
 	c.SearchPricesEnters = true
 	// #6764: counters, explore and Brainstorm's top card.
@@ -644,6 +688,8 @@ func cardFlowDefaults(c *CardFlowConfig) {
 	c.LateSmallBodies = true
 	// #9420: Walking Ballista is no 0/0 for nothing.
 	c.XCardsByMana = true
+	// #9555: a card a filter artifact draws is worth the cast.
+	c.FilterRowsPriced = true
 	// #7331: an instant it can cast is worth a card.
 	c.DrawKeepsInstants = true
 	// #6593: a draw of X, of a count or of a pile is priced by its
@@ -725,6 +771,7 @@ func cardFlowDefaults(c *CardFlowConfig) {
 	c.KeepOrderedTop = true
 	// #3615 data52: a look_at_top order puts the best draw on top.
 	c.PriceLookAtTop = true
+	c.TopReadsMiracle = true
 	// judged32: a Ballista put from hand dies as a 0/0 (puts.go).
 	c.PutSeesZeroBody = true
 	// judged44: a row that exiles its own source pays for it.
@@ -749,11 +796,13 @@ func cardFlowBaseline(c *CardFlowConfig) {
 	c.PriceLibraryExileCost = false
 	c.SearchOrderByPick = false
 	c.LookOrderByPick = false
+	c.ScryKeepsByRank = false
 	c.LookPickDrawPunish = false
 	c.PriceTopOfLibraryPlay = false
 	// #2680 and #2678: puts from hand, own-permanent picks and extra
 	// land drops.
 	c.PricePutsFromHand = false
+	c.PricePutsFromAnyGraveyard = false
 	c.PricePutsFromCommandZone = false
 	c.SearchEnterPayoffs = false
 	c.PriceExiledCopyTokens = false
@@ -767,6 +816,7 @@ func cardFlowBaseline(c *CardFlowConfig) {
 	c.DrawsKeepNextTurn = false
 	c.LibraryFloorGatesLands = false
 	c.PriceTargetDrawsX = false
+	c.EnergyXDrawsToRoom = false
 	c.SearchPricesEnters = false
 	c.PriceFreeChoiceValue = false
 	c.PriceFreeFaceUp = false
@@ -783,6 +833,7 @@ func cardFlowBaseline(c *CardFlowConfig) {
 	c.DrawFitsMana = false
 	c.LateSmallBodies = false
 	c.XCardsByMana = false
+	c.FilterRowsPriced = false
 	c.DrawKeepsInstants = false
 	c.PriceCountedDraws = false
 	c.PriceSubtypeCountedDraws = false
@@ -822,6 +873,7 @@ func cardFlowBaseline(c *CardFlowConfig) {
 	c.OpponentTopWorst = false
 	c.KeepOrderedTop = false
 	c.PriceLookAtTop = false
+	c.TopReadsMiracle = false
 	c.PutSeesZeroBody = false
 	c.ChargeExileSelf = false
 	c.SurveilGrowsBoard = false

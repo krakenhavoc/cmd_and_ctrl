@@ -466,6 +466,14 @@ type BlockConfig struct {
 	// exchanges (cmdr_crack.go, #7055). On in DefaultConfig; off in
 	// BaselineConfig.
 	CrackBackCommanderDamage bool
+	// CrackBackDoubleStrike reads an opposing double striker's unblocked
+	// hit as twice its power (CR 702.4b): in the crack-back's life and
+	// poison tally and its weights, in cmdrKills (the commander-damage
+	// track, CR 903.10a) and in the removal side's commander reads,
+	// commanderLethalNext and commanderClock (crack_double_strike.go).
+	// On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:CrackBackDoubleStrike`, where it counts once.
+	CrackBackDoubleStrike bool
 	// CrackBackAnswered counts an opponent whose swing kills the bot once
 	// an activated ability on its own board takes one blocker away as an
 	// opponent who could kill it: in the needed-at-home price, and in the
@@ -621,6 +629,14 @@ type BlockConfig struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-blockexactkills`.
 	BlockSpareKill bool
+	// SpareKillSparesCommander gives BlockSpareKill's credit nothing
+	// when the attacker's damage, with the new blocker in the gang, now
+	// takes the bot's own commander: the gang already kills, so the
+	// commander buys only insurance against a pump, and pays for it with
+	// a trip home and its recast (block_spare_kill_commander.go). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:SpareKillSparesCommander`.
+	SpareKillSparesCommander bool
 	// BlockSpendsCheapest has the attacker's damage kill the blockers
 	// that cost the bot most (blockerLoss, the price a block is charged)
 	// and charges a chump the damage its creatures would stop elsewhere
@@ -823,6 +839,15 @@ type BlockConfig struct {
 	// baseline and `heuristic-without:BlockNextAttackTrampleWaits`) four
 	// Warrior 1/1s chump a 12/12 trampler for 1 life each at 26.
 	BlockNextAttackTrampleWaits bool
+	// BlockTrickReadsSeenHand has a block's trick risk read the cards of
+	// the attacker's controller's hand the bot has seen
+	// (block_seen_trick.go, #9257, #8362 look-ahead, ADR 0247 §3): a known
+	// instant pump its open mana pays for widens the risk to the pump's
+	// power at counterKnownShare, and a hand the bot knows whole with no
+	// instant-speed card castable carries no risk. Off (the baseline and
+	// `heuristic-without:BlockTrickReadsSeenHand`) the risk reads the
+	// board and the hand count only.
+	BlockTrickReadsSeenHand bool
 }
 
 // blockDefaults sets the shipped values.
@@ -948,6 +973,8 @@ func blockDefaults(c *BlockConfig) {
 	c.BlockCommanderDamage = true
 	c.CommanderChumpWaits = true
 	c.CrackBackCommanderDamage = true
+	// crack_double_strike.go: a double striker hits twice.
+	c.CrackBackDoubleStrike = true
 	// #6791: a lone blocker their board can answer.
 	c.CrackBackAnswered = true
 	// #8700: one spare blocker against several lethal attackers.
@@ -990,6 +1017,8 @@ func blockDefaults(c *BlockConfig) {
 	// #7142: toxic poison, and a kill with damage to spare.
 	c.BlockToxicPoison = true
 	c.BlockSpareKill = true
+	// block_spare_kill_commander.go: not with the commander.
+	c.SpareKillSparesCommander = true
 	// #7140: the cheaper creature spent.
 	c.BlockSpendsCheapest = true
 	// #7226: a block that keeps the monarch.
@@ -1050,6 +1079,8 @@ func blockDefaults(c *BlockConfig) {
 	// #8840: a token keeps for later the trampler's chump it makes as well
 	// then.
 	c.BlockNextAttackTrampleWaits = true
+	// #9257: the trick risk reads a hand the bot has seen.
+	c.BlockTrickReadsSeenHand = true
 }
 
 // blockBaseline turns off what BaselineConfig leaves out.
@@ -1090,6 +1121,7 @@ func blockBaseline(c *BlockConfig) {
 	c.BlockCommanderDamage = false
 	c.CommanderChumpWaits = false
 	c.CrackBackCommanderDamage = false
+	c.CrackBackDoubleStrike = false
 	c.CrackBackAnswered = false
 	c.CrackBackSpare = false
 	c.BlockNextAttack = false
@@ -1110,6 +1142,7 @@ func blockBaseline(c *BlockConfig) {
 	c.BlockToxicPoison = false
 	c.BlockForCrown = false
 	c.BlockSpareKill = false
+	c.SpareKillSparesCommander = false
 	c.BlockSpendsCheapest = false
 	c.BlockFreeSurvivors = false
 	c.BlockSpendsSaves = false
@@ -1175,4 +1208,5 @@ func blockBaseline(c *BlockConfig) {
 	c.PumpKillsAfterBlocks = false
 	c.BlockChargesCommanderRecast = false
 	c.BlockNextAttackTrampleWaits = false
+	c.BlockTrickReadsSeenHand = false
 }

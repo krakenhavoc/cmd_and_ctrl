@@ -1,0 +1,2 @@
+date,tool,rev,table,seats,games,estimate,note
+2026-12-28T09:00:02Z,arena,e49fbb7fffdb,two-headed-giant,4,12,0,heuristic-without:TappedFlickers heuristic-without:TappedFlickers heuristic heuristic

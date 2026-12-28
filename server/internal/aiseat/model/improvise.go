@@ -12,6 +12,7 @@ import (
 	"github.com/google/uuid"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat/boardtext"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 )
 
@@ -469,11 +470,11 @@ func (p *Policy) buildImprovPrompt(in aiseat.Input, sp resolvedSpell, card DeckC
 	for i := range v.Seats {
 		s := &v.Seats[i]
 		if s.Eliminated {
-			fmt.Fprintf(&b, "  %s — player=%s — ELIMINATED\n", seatLabel(s, me), s.ID)
+			fmt.Fprintf(&b, "  %s%s — player=%s — ELIMINATED\n", seatLabel(s, me), boardtext.TeamNote(v, s, me), s.ID)
 			continue
 		}
-		fmt.Fprintf(&b, "  %s — player=%s — %d life, %d cards in hand, %d in library\n",
-			seatLabel(s, me), s.ID, s.Life, s.Hand.Count, s.Library.Count)
+		fmt.Fprintf(&b, "  %s%s — player=%s — %d life, %d cards in hand, %d in library\n",
+			seatLabel(s, me), boardtext.TeamNote(v, s, me), s.ID, s.Life, s.Hand.Count, s.Library.Count)
 	}
 
 	b.WriteString("\nBATTLEFIELD\n")

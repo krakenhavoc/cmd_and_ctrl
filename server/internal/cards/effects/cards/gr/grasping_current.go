@@ -24,7 +24,7 @@ func init() {
 		OracleID:     "a10a4bb2-c6fa-482b-9c8b-e64cbb8424ba",
 		Name:         "Grasping Current",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Tutors: 1},
+		Purpose:      game.Purpose{Tutors: 1, RemovesByBounce: true},
 		Targets:      effects.TargetCreature("up to two target creatures").WithCount(0, 2),
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error {

@@ -23,15 +23,12 @@ func init() {
 		Name:         "Borg Incursion",
 		Purpose:      game.Purpose{Answers: game.AnswerProtect | game.AnswerMakesBlocker}, // #4734 slice 6
 		Completeness: effects.CompletenessFull,
-		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
-			if err := (effects.CreateToken{Template: effects.TokenCard("1/1 colorless Borg artifact"), N: 2}).Apply(ctx); err != nil {
-				return err
-			}
+		OnResolve: effects.ResolveSteps(effects.CreateToken{Template: effects.TokenCard("1/1 colorless Borg artifact"), N: 2}, effects.Instruction(func(ctx *effects.Context) error {
 			then := ctx.ItemTail(effects.TrekB31ArtifactCreaturesProtectionFromChosenColor)
 			then.Words = []string{"Borg Incursion"}
-			effects.ChooseColorTail(game.ColorForProtection, ctx.Game, item.Controller, ctx.Source(),
+			effects.ChooseColorTail(game.ColorForProtection, ctx.Game, ctx.Controller(), ctx.Source(),
 				"Borg Incursion — choose a color", then)
 			return nil
-		},
+		})),
 	})
 }

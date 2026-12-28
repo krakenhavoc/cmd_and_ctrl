@@ -32,10 +32,11 @@ func init() {
 		Name:         "Queen Allenal of Ruadach",
 		Completeness: effects.CompletenessFull,
 		Static: []game.StaticAbility{{
-			Label:     "Queen Allenal of Ruadach's power and toughness are each equal to the number of creatures you control.",
-			Layer:     game.Layer7PT,
-			SubLayer:  game.SubLayer7A_CDA,
-			AppliesTo: effects.SelfOnly,
+			Label:               "Queen Allenal of Ruadach's power and toughness are each equal to the number of creatures you control.",
+			Layer:               game.Layer7PT,
+			SubLayer:            game.SubLayer7A_CDA,
+			GrowsWithPermanents: true,
+			AppliesTo:           effects.SelfOnly,
 			Apply: func(c *game.Characteristic, _ *game.Card, g *game.Game, source *game.Card) {
 				n := effects.B04CreaturesControlled(g, source.Controller)
 				c.Power, c.Toughness = n, n
@@ -49,9 +50,7 @@ func init() {
 					ev.TokenTemplatesMatch(isCreatureToken)
 			},
 			Replace: func(ev *game.ReplacementEvent, _ *game.Game, src *game.Card) error {
-				ev.TokenGroups = append(ev.TokenGroups, game.TokenGroup{
-					Template: src.TokenThroughText(effects.TokenCard("1/1 white Soldier")), Count: 1,
-				})
+				ev.AddTokens(src.TokenThroughText(effects.TokenCard("1/1 white Soldier")), 1)
 				return nil
 			},
 			Controller: func(_ *game.ReplacementEvent, _ *game.Game, src *game.Card) uuid.UUID {

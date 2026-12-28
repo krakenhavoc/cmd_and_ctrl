@@ -332,6 +332,34 @@ func TestGapBanesContingencyCountersAndOnlyScriesForYourCommander(t *testing.T) 
 	}
 }
 
+// CR 903.3d: "a commander you control" is a permanent, so a spell that
+// targets your commander spell is only countered.
+func TestGapBanesContingencyOnlyCountersASpellAimedAtYourCommanderSpell(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	effectstest.AdvanceToMain(t, g)
+	me := g.Seats[g.Turn.ActiveSeat]
+	leader := game.Card{InstanceID: uuid.New(), Name: "Leader", TypeLine: "Legendary Creature — Bear", ManaCost: "{0}",
+		Power: 2, Toughness: 2, Owner: me.ID, Controller: me.ID, IsCommander: true}
+	me.Command.PushTop(leader)
+	if err := g.CastSpell(me.ID, leader.InstanceID, game.CastSpellParams{FromZone: "command", HoldPriority: true}); err != nil {
+		t.Fatalf("cast the commander: %v", err)
+	}
+	counter := uuid.New()
+	if err := gapCast(t, g, counter, "Counterspell", "Instant", "cc187110-1148-4090-bbb8-e205694a39f5", game.CastSpellParams{Targets: effectstest.CardTarget(leader.InstanceID), HoldPriority: true}); err != nil {
+		t.Fatalf("cast Counterspell: %v", err)
+	}
+	if err := gapCast(t, g, uuid.New(), "Bane's Contingency", "Instant", gapBanesContingencyOracle, game.CastSpellParams{Targets: effectstest.CardTarget(counter)}); err != nil {
+		t.Fatalf("cast Bane's Contingency: %v", err)
+	}
+	effectstest.PassPriorityAroundTable(t, g)
+	if scry := effectstest.LatestChoiceOfKind(g, game.PendingChoiceScry); scry != nil {
+		t.Errorf("a commander spell is not a commander you control: scry prompt %+v", scry)
+	}
+	if !g.Battlefield.Contains(leader.InstanceID) {
+		t.Error("the commander did not resolve: Counterspell was not countered")
+	}
+}
+
 func TestGapDomineeringWillStealsUntapsAndForcesBlocks(t *testing.T) {
 	g := effectstest.NewCatalogGame(t)
 	effectstest.AdvanceToMain(t, g)

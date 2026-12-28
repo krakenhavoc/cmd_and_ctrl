@@ -28,9 +28,10 @@ func S82OldB565BlocksAFlyer(ev game.Event, source *game.Card, _ game.Characteris
 // as the damage would be dealt; `combatOnly` limits it to combat damage.
 func S82OldB565PreventDamageDealtBy(label string, combatOnly bool, only func(ev *game.ReplacementEvent, g *game.Game, src *game.Card) bool) game.ReplacementEffect {
 	return game.ReplacementEffect{
-		Watches:     []game.EventKind{game.EventDealDamage},
-		Prevention:  true, // CR 615.1a
-		PreventsAll: true,
+		Watches:         []game.EventKind{game.EventDealDamage},
+		Prevention:      true,                       // CR 615.1a
+		PreventionNames: game.PreventionNamesSource, // CR 801.13b
+		PreventsAll:     true,
 		AppliesTo: func(ev *game.ReplacementEvent, g *game.Game, src *game.Card) bool {
 			if src == nil || ev.Kind != game.RepEventDamage || ev.DamageAmount <= 0 || ev.DamageSource != src.InstanceID {
 				return false
@@ -81,9 +82,12 @@ func S82OldB565IceCounterOnTheTarget(g *game.Game, item *game.StackItem) error {
 // S82OldB565SnowPermanentsOnTheBattlefield counts every snow permanent,
 // whoever controls it, read through the layers so far (an ice-counter
 // permanent has been made snow by layer 4 before layer 7 asks).
-func S82OldB565SnowPermanentsOnTheBattlefield(g *game.Game) int {
+func S82OldB565SnowPermanentsOnTheBattlefield(g *game.Game, viewer uuid.UUID) int {
 	n := 0
 	for i := range g.Battlefield.Cards {
+		if !g.SeesForEffect(viewer, &g.Battlefield.Cards[i]) {
+			continue
+		}
 		if g.Battlefield.Cards[i].HasSupertype("snow") {
 			n++
 		}

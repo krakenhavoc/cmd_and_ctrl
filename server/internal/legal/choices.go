@@ -521,7 +521,8 @@ func (e *enumerator) choiceMoves() bool {
 					// Powerstone); a cumulative upkeep's has the
 					// purpose Snowfall's mana names (#6189).
 					spend := game.EffectCostSpend(c.PaySpendPurpose)
-					canPay = e.canPay(cost, 0, spend)
+					// #9749: with the life beside it, as the engine plans.
+					canPay = e.canPay(cost, 0, spend.WithLifeOwed(c.LifeCost))
 					if !canPay {
 						// ADR 0131 §2: a printed {B/P}, or a {B} under
 						// K'rrik, may be paid with 2 life. Mana first;
@@ -536,7 +537,7 @@ func (e *enumerator) choiceMoves() bool {
 							if !g.CanPayLifeLocked(e.p, life+c.LifeCost) {
 								break
 							}
-							if e.canPay(reduced, 0, spend) {
+							if e.canPay(reduced, 0, spend.WithLifeOwed(life+c.LifeCost)) {
 								canPay, payLife = true, n
 								break
 							}
@@ -1262,10 +1263,11 @@ func (e *enumerator) choiceMoves() bool {
 					// as often cards in a hand as cards on the
 					// battlefield, and only a seat the effect made a
 					// knower may read them (ADR 0033 §3).
-					label += " " + cardNameFor(g, id, e.seat)
 					if c.Kind == game.PendingChoiceChooseSource {
-						label += sourceControllerSuffix(g, id)
+						label += " " + damageSourceName(g, id, e.seat) + sourceControllerSuffix(g, id)
+						continue
 					}
+					label += " " + cardNameFor(g, id, e.seat)
 				}
 				e.addChoice(c, label, p)
 			}
@@ -1426,6 +1428,8 @@ func (e *enumerator) choiceMoves() bool {
 					e.addChoice(c, reason+": bottom "+cardName(g, id), p)
 				}
 			}
+			// #9141: the seat's ranked answers (scry_order.go).
+			e.rankedScryAnswers(c, reason, cards, base)
 
 		case game.PendingChoiceSurveil:
 			// Same permutation shape as scry, with "bottom" replaced
@@ -1456,6 +1460,8 @@ func (e *enumerator) choiceMoves() bool {
 					e.addChoice(c, reason+": "+cardName(g, id)+" to graveyard", p)
 				}
 			}
+			// #9141: the seat's ranked answers (scry_order.go).
+			e.rankedScryAnswers(c, reason, cards, base)
 
 		case game.PendingChoiceRedistributeLife:
 			// #5537: "redistribute any number of players' life totals".
@@ -3686,9 +3692,25 @@ func (e *enumerator) collectionAnswers(g *game.Game, c *game.PendingChoice) [][]
 func sourceControllerSuffix(g *game.Game, id uuid.UUID) string {
 	c := findCardAnywhere(g, id)
 	if c == nil {
-		return ""
+		obj, ok := g.DamageSourceObjectLocked(id)
+		if !ok {
+			return ""
+		}
+		c = &obj
 	}
 	return " (" + choiceSeatName(g, c.Controller) + "'s)"
+}
+
+// damageSourceName is a choose_source candidate's name for the seat: an
+// emblem or a token that has ceased to exist is in no zone cardNameFor
+// reads (#9707).
+func damageSourceName(g *game.Game, id, seat uuid.UUID) string {
+	if findCardAnywhere(g, id) == nil {
+		if obj, ok := g.DamageSourceObjectLocked(id); ok {
+			return obj.Name
+		}
+	}
+	return cardNameFor(g, id, seat)
 }
 
 // choiceSeatName names a seat for a prompt label, falling back to

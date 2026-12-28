@@ -56,4 +56,4 @@ var OldB167ReturnExiledCreatureWithCounterBody = game.SimpleDelayedBody(
 			Targets:        ids,
 			CountersIfType: []game.EntryCountersIfType{{CardType: "creature", Counter: game.CounterPlusOne, N: 1}},
 		}.Apply(NewContext(g, item))
-	})
+	}).PinsCards(game.ZoneExile)

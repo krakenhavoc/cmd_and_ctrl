@@ -89,18 +89,30 @@ func B20ArtifactEntered(ev game.Event, g *game.Game) bool {
 	return ok && c.IsArtifact()
 }
 
-// b20LandTappedForMana is Manabarbs' "whenever a player taps a land
-// for mana": a mana ability fired (EventManaAbilityActivated — the
-// manual activation and the auto-tapper both emit it) whose source
-// is a land that is now tapped. The tapped check is what "taps ...
-// for mana" adds over "activates a mana ability of" — a land whose
-// mana ability has no tap cost is not one.
+// B20LandTappedForMana is Manabarbs' "whenever a player taps a land for
+// mana": a mana ability of a land with {T} in its cost resolved and made
+// mana (EventManaAbilityResolved, which the manual activation, the answered
+// colour pick and the auto-tapper all announce). A mana ability with no {T}
+// does not tap the land for mana, nor does one that made none: "To tap a
+// land for mana is to activate one of that land's mana abilities that has
+// {T} in its activation cost and produces mana as it resolves" (Burning
+// Earth's 2013-07-01 ruling). A Gaea's Cradle with no creatures is not. A
+// land the same cost sacrificed (Crystal Vein) was still tapped for
+// mana, so it is read as it was on the battlefield.
 func B20LandTappedForMana(ev game.Event, g *game.Game) bool {
-	if ev.Kind != game.EventManaAbilityActivated || ev.Source == uuid.Nil || ev.Actor == uuid.Nil {
-		return false
+	_, ok := LandTappedForMana(ev, g)
+	return ok
+}
+
+// LandTappedForMana is B20LandTappedForMana with the land, as it was when
+// it was tapped, for a trigger that reads more about it (Burning Earth's
+// "nonbasic", Scald's "Island").
+func LandTappedForMana(ev game.Event, g *game.Game) (game.Card, bool) {
+	if ev.Actor == uuid.Nil {
+		return game.Card{}, false
 	}
-	c, ok := g.LookupCardForEffect(ev.Source)
-	return ok && c.IsLand() && c.Tapped
+	c, ok := g.PermanentTappedForManaForEffect(ev)
+	return c, ok && c.IsLand()
 }
 
 // --- statics -----------------------------------------------------

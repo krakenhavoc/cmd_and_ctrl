@@ -174,6 +174,11 @@ func (p *Policy) ownPermanentsValue(st *state, ch *protocol.PendingChoiceView, n
 	for _, id := range named {
 		// #7258: a land by the colours it makes too (land_give_up.go).
 		v -= st.ownPermanentKeep(st.bf[id]) + p.landGiveUpColors(st, st.bf[id])
+		// #9463: a shrink that ends this turn, a commander's recast
+		// (lasting_fuel.go).
+		v -= p.lastingGiveUp(st, ch, st.bf[id])
+		// #9468: and what it holds in exile goes back (freed_exiles.go).
+		v -= st.freedExiles(p.cfg, st.bf[id])
 	}
 	return v, true
 }

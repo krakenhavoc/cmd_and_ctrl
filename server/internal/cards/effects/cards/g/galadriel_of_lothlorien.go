@@ -17,8 +17,8 @@ import (
 //
 // The second ability watches EventScry, which is emitted once a scry
 // is complete: "You finish scrying before revealing the top card of
-// your library" (2023-06-16 ruling). A scry that looked at nothing (an
-// empty library) is no scry and does not trigger it. It triggers on
+// your library" (2023-06-16 ruling). A scry of an empty library
+// triggers it too (CR 701.22d) and reveals nothing. It triggers on
 // every scry you perform, the first ability's included. The "you may"
 // is asked as it resolves (CR 608.2d).
 //

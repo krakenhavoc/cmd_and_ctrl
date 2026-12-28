@@ -17,11 +17,14 @@ import "github.com/google/uuid"
 // control with one counter. So what another item can see is the card
 // itself (another return of the same card, an exile from the graveyard,
 // a graveyard count), its owner's graveyard, and the entry, which is
-// read exactly as a flicker's return is (returningCardInertLocked,
-// delayed_footprint_return.go): a card that brings a triggered ability,
-// a static, a replacement beyond its own "enters tapped" or "enters with
-// counters", text left to the table, or a legend rule choice leaves the
-// item undescribed, and the batch asks as before.
+// read as a flicker's return is (returningCardRestInertLocked,
+// delayed_footprint_return.go): a card that brings a static, a
+// replacement beyond its own "enters tapped" or "enters with counters",
+// text left to the table, or a legend rule choice leaves the item
+// undescribed, and the batch asks as before. Its own "When this enters"
+// triggers are read as part of the return where they can be
+// (dies_return_entry_footprint.go, #8297); any other triggered ability
+// leaves the item undescribed too.
 //
 // Two instances on one card (a printed undying and Mikaeus's grant,
 // undying and persist on Murderous Redcap) both read and write that card,
@@ -57,17 +60,10 @@ func (g *Game) addReturnSourceFromGraveyardStepLocked(a *triggerAccess, t *Stack
 	if !ok || c.IsToken() || !c.IsPermanent() {
 		return false
 	}
-	if _, ok := g.returningCardInertLocked(c); !ok {
-		return false
-	}
 	// A creature its own -1/-1 counter kills at once (CR 704.5f) dies
 	// again, and its death is an event the step does not describe.
 	if s.Counter == CounterMinusOne && c.IsCreature() && c.Toughness <= 1 {
 		return false
 	}
-	a.writes[ref.ID] = true
-	a.cards[c.Owner] = true
-	a.entries = append(a.entries, footprintEntry{controller: c.Owner, nonland: footprintTemplateNonland(c)})
-	a.emit(EventETB, EventZoneMove, EventCounterPlaced)
-	return true
+	return g.diesReturnStepLocked(a, t, c, s.Counter)
 }

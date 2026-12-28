@@ -85,6 +85,9 @@ func (s S82OldB083FewestCreaturesEachMakes) Apply(ctx *Context) error {
 		return nil
 	}
 	for _, c := range ctx.Game.BattlefieldCardsForEffect() {
+		if !ctx.Game.SeesForEffect(ctx.Controller(), &c) {
+			continue
+		}
 		if _, ok := counts[c.Controller]; ok && c.IsCreature() {
 			counts[c.Controller]++
 		}

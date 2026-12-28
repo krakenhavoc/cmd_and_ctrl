@@ -11,12 +11,12 @@ package lobby
 // bot, a rematch seat, the practice table) from the cards the engine is
 // given, and read again from the restored game after a restart.
 //
-// KEPT ACROSS A RESTART BY DERIVING, NOT BY A COLUMN. The commanders are
-// the engine's own commander cards, which the restore point already
-// holds with the rest of the deck, so loadEntry reads them back from the
-// restored game (game.CommandersOf) the way it reads DeckUploaded, the
-// Discord avatar and the agent badge, rather than keeping a second copy
-// in seats that could disagree with the cards the seat plays. A table
+// KEPT ACROSS A RESTART IN THE RESTORE POINT, NOT BY A COLUMN. The game
+// writes down the commanders each deck was seated with as it begins (#9751,
+// game/seated_commanders.go), so a player who has left keeps theirs, and
+// loadEntry reads them back from the restored game (game.CommandersOf) the
+// way it reads DeckUploaded, the Discord avatar and the agent badge, rather
+// than keeping a second copy in seats that could disagree with it. A table
 // only comes back when its restore point does, so there is always a game
 // to read. No migration means nothing new is stored about anyone and a
 // rollback to the previous binary stays a plain swap (db.ErrSchemaTooNew

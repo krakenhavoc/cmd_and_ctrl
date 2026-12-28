@@ -36,7 +36,7 @@ func init() {
 			Watches: []game.EventKind{game.EventETB},
 			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
-				return ok && c.IsCreature() && c.HasSubtype(source.TextSubtype("Dragon"))
+				return ok && c.HasSubtype(source.TextSubtype("Dragon"))
 			},
 			OptionalPrompt: &game.TriggerOptionalPrompt{Question: "Sarkhan, Soul Aflame — become a copy of that Dragon until end of turn?", ShowSubject: true},
 			Key:            "Sarkhan, Soul Aflame — becomes a copy of the Dragon until end of turn",

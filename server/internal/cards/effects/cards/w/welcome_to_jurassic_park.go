@@ -1,6 +1,8 @@
 package cardsw
 
 import (
+	"github.com/google/uuid"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
@@ -36,7 +38,7 @@ func init() {
 	const name = "Welcome to . . ."
 	chapterOne := effects.ChapterTriggerTargeting(1, effects.SagaChapterLabel(name, 1,
 		"for each opponent, up to one target noncreature artifact they control becomes a 0/4 Wall artifact creature with defender for as long as you control this Saga"),
-		effects.PerOpponentClauses(game.MaxPlayers-1, "noncreature artifact", effects.Artifact(), effects.Noncreature()),
+		effects.PerOpponentClauses(game.MaxOpponents, "noncreature artifact", effects.Artifact(), effects.Noncreature()),
 		welcomeToWallUp)
 	effects.Register(effects.Spec{
 		OracleID:     WelcomeToJurassicParkOracleID,
@@ -105,17 +107,10 @@ func welcomeToWallUp(g *game.Game, item *game.StackItem) error {
 
 func welcomeToDinosaur(g *game.Game, item *game.StackItem) error {
 	ctx := effects.NewContext(g, item)
-	ids, err := g.CreateTokensForEffect(ctx.Controller(), ctx.TextToken(effects.TokenCard("3/3 green Dinosaur with trample")), 1, game.TokenEntryOptions{})
-	if err != nil {
-		return err
-	}
-	for _, id := range ids {
-		if err := (effects.GrantKeywordUntilEOT{Target: id, Keywords: []string{"haste"},
-			Label: "Welcome to . . . — the Dinosaur gains haste until end of turn"}).Apply(ctx); err != nil {
-			return err
-		}
-	}
-	return nil
+	return effects.CreateToken{
+		Template: effects.TokenCard("3/3 green Dinosaur with trample"), N: 1,
+		Then: effects.WithTheTokens{Card: "Welcome to . . .", Gain: []string{"haste"}, UntilEOT: true}.Then(ctx, uuid.Nil),
+	}.Apply(ctx)
 }
 
 func welcomeToDestroyWallsThenTransform(g *game.Game, item *game.StackItem) error {

@@ -34,7 +34,7 @@ func init() {
 			AppliesTo: effects.SelfOnly,
 			Apply: func(c *game.Characteristic, _ *game.Card, g *game.Game, source *game.Card) {
 				c.Toughness = effects.CountPermanentsYouControl(g, source, func(o *game.Card) bool {
-					return o.IsCreature() && o.HasSubtypeWord("Knight")
+					return o.HasSubtypeWord("Knight")
 				})
 			},
 		}},

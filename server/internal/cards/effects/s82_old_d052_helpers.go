@@ -26,9 +26,12 @@ func PreventNextDamageToFirstTarget(ctx *Context, n int, label string) error {
 // the most, or nobody controls any): Thoughtbound Primoc's "a player controls
 // more Wizards than each other player". Read through the layered subtypes, so
 // a changeling counts; players who have left the game are not counted.
-func PlayerWithMostPermanentsOfType(g *game.Game, subtype string) uuid.UUID {
+func PlayerWithMostPermanentsOfType(g *game.Game, viewer uuid.UUID, subtype string) uuid.UUID {
 	counts := map[uuid.UUID]int{}
 	for _, c := range g.BattlefieldCardsForEffect() {
+		if !g.SeesForEffect(viewer, &c) {
+			continue
+		}
 		if c.HasSubtype(subtype) {
 			counts[c.Controller]++
 		}
@@ -79,10 +82,12 @@ func DamageBackToTheCreatureThatDealtIt(g *game.Game, item *game.StackItem) erro
 		return nil
 	}
 	ev := item.Trigger.Event
-	if ev.Source == uuid.Nil || ev.Amount <= 0 || !OnBattlefield(g, ev.Source) {
+	ctx := NewContext(g, item)
+	creature, here := ctx.EventSourceHere()
+	if ev.Amount <= 0 || !here {
 		return nil
 	}
-	return DealDamage{Source: item.SourceCardID, Target: ev.Source, Amount: ev.Amount}.Apply(NewContext(g, item))
+	return DealDamage{Source: item.SourceCardID, Target: creature, Amount: ev.Amount}.Apply(ctx)
 }
 
 // DamageBackToTheSpellsController is "this creature deals that much damage to

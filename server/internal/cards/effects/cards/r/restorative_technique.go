@@ -27,7 +27,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Targets: effects.Clauses(
 			effects.TargetPlayer("target player"),
-			effects.TargetCreature("up to one target creature").WithCount(0, 1),
+			effects.Beneficial(effects.TargetCreature("up to one target creature")).WithCount(0, 1),
 		),
 		Purpose: effects.ForTargets(game.TargetPurpose{Slot: 0, LifeGain: 2}),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

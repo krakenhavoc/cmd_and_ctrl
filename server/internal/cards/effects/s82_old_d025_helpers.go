@@ -9,13 +9,16 @@ import (
 // OldD025SharedCreatureTypeCount counts the OTHER creatures on the battlefield
 // that share a creature type with host (Alpha Status). It walks
 // g.Battlefield.Cards directly because it runs inside a layer pass.
-func OldD025SharedCreatureTypeCount(g *game.Game, host *game.Card) int {
+func OldD025SharedCreatureTypeCount(g *game.Game, viewer uuid.UUID, host *game.Card) int {
 	if g == nil || g.Battlefield == nil || host == nil {
 		return 0
 	}
 	n := 0
 	for i := range g.Battlefield.Cards {
 		other := &g.Battlefield.Cards[i]
+		if !g.SeesForEffect(viewer, other) {
+			continue
+		}
 		if other.InstanceID == host.InstanceID || !other.IsCreature() {
 			continue
 		}
@@ -52,14 +55,14 @@ func OldD025APermanentWasTurnedFaceUp(ev game.Event, _ *game.Card, _ game.Charac
 	return ok
 }
 
-// OldD025ADragonEnters is "when a Dragon enters": a Dragon creature that has
+// OldD025ADragonEnters is "when a Dragon enters": a Dragon that has
 // entered the battlefield under any player's control.
 func OldD025ADragonEnters(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 	if ev.Kind != game.EventETB {
 		return false
 	}
 	c, ok := g.LookupCardForEffect(ev.CardID)
-	return ok && c.IsCreature() && c.HasSubtype(source.TextSubtype("Dragon")) && OnBattlefield(g, ev.CardID)
+	return ok && c.HasSubtype(source.TextSubtype("Dragon")) && OnBattlefield(g, ev.CardID)
 }
 
 // OldD025ReturnThisFromGraveyardToBattlefield returns the trigger's source

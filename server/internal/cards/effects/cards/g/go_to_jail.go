@@ -53,6 +53,7 @@ func init() {
 				AppliesTo: effects.Self,
 				Targets:   effects.TargetCreature("target creature an opponent controls", effects.OpponentControls()),
 				Key:       exileLabel,
+				Purpose:   game.Purpose{ExilesUntilLeaves: true},
 				Effect:    effects.ExileChosenTargetUntilThisLeaves("GO TO JAIL — the exiled card returns when GO TO JAIL leaves the battlefield"),
 			},
 			effects.UntilThisLeavesLegacyReturn("GO TO JAIL — return the exiled card", exileLabel),

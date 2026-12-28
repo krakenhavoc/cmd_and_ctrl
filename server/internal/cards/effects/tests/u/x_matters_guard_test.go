@@ -101,6 +101,7 @@ var xMattersAllowlist = map[string]string{
 	"monastery_raid.go Monastery Raid":                            "X is read only when the freerunning cost was paid: cast for its mana cost it exiles the top two cards whatever X is, a real play at X=0, and the freerunning cast at X=0 exiles nothing",
 	"molder.go Molder":                                            "at X=0 it still destroys an artifact or enchantment with mana value 0 (a Treasure or Food token): the X picks the target, it is not a quantity that can be zero (#5596)",
 	"reidane_god_of_the_worthy.go Reidane, God of the Worthy":     "not an X card: its cost tax reads the spell's mana value with {X} counted at the chosen value (SpellManaValueAtLeast), which is a property of the opposing spell, never of Reidane",
+	"it_that_heralds_the_end.go It That Heralds the End":          "not an X card: its discount reads the mana value of the spell being cast with {X} at the chosen value (SpellManaValueAtLeast), which is a property of that spell, never of this creature (#9406)",
 	"kianne_dean_of_substance.go Imbraham, Dean of Theory":        "at X=0 nothing is exiled but the ability still offers the pick of a card you own in exile with a study counter on it, a real play (Soothsaying-style X reads only the exile count)",
 
 	"festival_of_the_guildpact.go Festival of the Guildpact": "at X=0 it prevents nothing but still draws a card, a real play: the draw happens whatever X is",

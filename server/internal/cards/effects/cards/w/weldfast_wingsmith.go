@@ -22,9 +22,7 @@ func init() {
 		Name:         "Weldfast Wingsmith",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				return effects.IsArtifactEnteredUnderYourControl(ev, source, g)
-			}, "Weldfast Wingsmith — this creature gains flying until end of turn",
+			effects.On(game.EventETB, effects.AnotherArtifactEnteredUnderYourControl, "Weldfast Wingsmith — this creature gains flying until end of turn",
 				effects.ThisGainsKeywordUntilEndOfTurn("flying", "Weldfast Wingsmith — flying until end of turn")),
 		},
 	})

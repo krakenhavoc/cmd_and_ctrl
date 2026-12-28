@@ -61,7 +61,7 @@ func scarletWitchExileAndCast(g *game.Game, item *game.StackItem) error {
 	if you == uuid.Nil {
 		return nil
 	}
-	source := effects.HiddenRefOfActivation(item)
+	source := effects.HiddenRefOfTrigger(g, item)
 	var firstErr error
 	for _, id := range g.LookAtTopOfLibraryForEffect(you, 2) {
 		if _, err := g.ExileHiddenLinkedForEffect(source, you, id); err != nil && firstErr == nil {

@@ -112,15 +112,22 @@ const urSphinxRecord = "ur-sphinx/mill"
 // restore taken there still runs the rest. The cards a player milled this way
 // are read back off the event log after the cursor, not held in a slice. A seat
 // the table does not have makes its steps nothing.
+//
+// A restore point holds the position of the step to go on from, so a table of
+// up to four seats keeps its first offer at step 5, where it was before larger
+// tables were counted (#9687); a larger one's offers start after its last seat.
 var urSphinxSteps = urSphinxBuildSteps()
 
 func urSphinxBuildSteps() Effect {
 	steps := []Applier{Instruction(urSphinxCount)}
-	for i := 0; i < game.MaxPlayers; i++ {
-		steps = append(steps, Instruction(urSphinxMill(i)))
-	}
-	for i := 0; i < game.MaxPlayers; i++ {
-		steps = append(steps, Instruction(urSphinxOffer(i)))
+	for i := range 2 * game.MaxTableSeats {
+		steps = append(steps, Instruction(func(ctx *Context) error {
+			seats := max(len(ctx.Game.Seats), game.MaxPlayers)
+			if i < seats {
+				return urSphinxMill(i)(ctx)
+			}
+			return urSphinxOffer(i - seats)(ctx)
+		}))
 	}
 	return Do(steps...)
 }

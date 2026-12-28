@@ -166,6 +166,7 @@ func TestNeoB06NezumiProwlerGivesDeathtouchAndLifelinkUntilEndOfTurn(t *testing.
 	effectstest.AdvanceTo(t, g, game.StepEnd)
 	effectstest.PassPriorityAroundTable(t, g)
 	effectstest.AdvanceTo(t, g, game.StepCleanup)
+	effectstest.DiscardIfOwed(t, g)
 	if effectstest.HasEffectiveKeyword(t, g, ally, "deathtouch") {
 		t.Error("deathtouch lasted past end of turn")
 	}

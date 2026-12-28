@@ -117,11 +117,28 @@ type EntryWatch struct {
 	// the batch is known to create untapped is not seen, unless a
 	// replacement on the board could make it enter tapped.
 	Tapped bool
+	// Keyword: only a permanent with this keyword as it enters (Wingmantle
+	// Chaplain's "whenever another creature you control with defender
+	// enters", #8990), a canonical lowercase token. Empty: no keyword
+	// filter. A token's template keywords are read only while no static on
+	// the board could give it the keyword (keywordStaticInPlayLocked); a
+	// card entering might have any keyword.
+	Keyword string
+	// Artifact: only an artifact entering ("whenever another artifact
+	// you control enters", #8531): Simulacrum Synthesizer.
+	Artifact bool
+	// MinManaValue: only a permanent whose mana value is at least this
+	// as it enters ("an artifact you control with mana value 3 or
+	// greater", Simulacrum Synthesizer, #8531). Zero: no mana-value
+	// filter. A token's mana value is its template's mana cost's, zero
+	// for one with none (CR 202.3a), unless a copy effect could give it
+	// another (CR 707.2).
+	MinManaValue int
 }
 
 // Declared reports whether the row declares any entry filter.
 func (w EntryWatch) Declared() bool {
-	return w.Land || w.YourControl || len(w.Subtypes) > 0 || w.Creature || w.Nontoken || w.MinPower > 0 || w.Tapped
+	return w.Land || w.YourControl || len(w.Subtypes) > 0 || w.Creature || w.Nontoken || w.MinPower > 0 || w.Tapped || w.Keyword != "" || w.Artifact || w.MinManaValue > 0
 }
 
 // LifeWatch declares what a row that watches life totals changing sees,
@@ -491,6 +508,12 @@ type TriggeredAbility struct {
 	// that item carries nothing the footprint does not read. A card file
 	// never sets it, and the registry overwrites whatever a row carried.
 	Footprint []FootprintStep
+
+	// ManaTaxDecline is what a declined ManaTax does beyond its draws and
+	// its counter, as footprint steps: the Treasure a declined Smothering
+	// Tithe makes (ManaTax.Treasures, #8736). Like Footprint, the registry
+	// sets it from the declaration and a card file never does.
+	ManaTaxDecline []FootprintStep
 
 	// row is the catalog identity the registry stamped on this row
 	// (IdentifyCatalogRows): the key whose Triggered list holds it and
@@ -904,12 +927,16 @@ type TriggeredAbility struct {
 
 	// Dies marks a row that triggers when its own object dies ("When
 	// this creature dies, …": Doomed Traveler, Solemn Simulacrum). Set
-	// by effects.WhenThisDies and effects.WhenThisEntersOrDies and
-	// nowhere else; projected onto the row's `ability_rows` entry for
-	// the bot, which prices a creature whose death pays something as
-	// costing less to lose (#6611). The engine reads it in one place:
-	// the trigger-order check allows such a row on a token template
-	// (tokenTemplateInert, #8409).
+	// by effects.WhenThisDies and effects.WhenThisEntersOrDies, and on
+	// the few rows written by hand around effects.CardDied; projected
+	// onto the row's `ability_rows` entry for the bot, which prices a
+	// creature whose death pays something as costing less to lose
+	// (#6611). The engine reads it in two places, both in the
+	// trigger-order check: it allows such a row on a token template
+	// (tokenTemplateInert, #8409), and it sets one aside on a permanent
+	// the batch can't take off the battlefield (ownDeathSetAsideLocked,
+	// #8572). TestOwnDeathRowsWatchOnlyTheirOwnObject holds every such
+	// row to firing only on its own object's death.
 	Dies bool
 
 	// DamagedPayoff marks a row that pays its controller whenever its own
@@ -932,6 +959,15 @@ type TriggeredAbility struct {
 	// entry, which TestEntersRowsMatchOnlyTheirOwnEntry probes for every
 	// catalog row that sets it.
 	Enters bool
+
+	// OwnEntryRow says how an Enters row may be read before its object has
+	// entered, by the trigger-order check for a dies-return that brings the
+	// row's card back (dies_return_entry_footprint.go, #8297). Empty means
+	// it may not: its condition is narrower than its own entry, or it asks
+	// for something the check can't read. ENGINE-OWNED, like SourceBlind:
+	// the catalog registry sets it (effects.classifyOwnEntryRows) and
+	// overwrites whatever a card file set.
+	OwnEntryRow OwnEntryRowKind
 
 	// OwnEntry marks a row that watches EventETB beside other kinds and
 	// whose entry condition matches only its own object entering
@@ -1142,6 +1178,15 @@ func (triggerHarvester) OnEvent(g *Game, ev Event) {
 	// card whose death is being reported, so a wipe needs its own
 	// pass. No-op unless a simultaneous batch is open.
 	g.harvestSimultaneousExitLocked(&pass)
+	// The last-known snapshot goes only now: a watcher that left earlier in
+	// the same event is asked by the pass above, and its trigger has to name
+	// the permanent that left, not the card it became (Reyhan, Last of the
+	// Abzan wiped with the creature whose counters she reads).
+	if ev.Kind == EventLTB && ev.CardID != uuid.Nil {
+		delete(g.lastKnownBattlefield, ev.CardID)
+		delete(g.lastKnownTriggerIdentity, ev.CardID)
+		delete(g.lastKnownCounters, ev.CardID)
+	}
 	// #6201, CR 603.10b: a permanent's own "whenever this phases out",
 	// which the battlefield walk cannot find once it has phased out.
 	g.harvestPhasedOutSelfLocked(&pass)
@@ -1292,6 +1337,8 @@ func (g *Game) harvestCastFromStack(pass *harvestPass) {
 		g.harvestCasualtyLocked(pass, card, lki)
 		// #4690: and conspire's, the same way.
 		g.harvestConspireLocked(pass, card, lki)
+		// And the replicate a permanent gave the spell (CR 702.56a).
+		g.harvestGrantedReplicateLocked(pass, card, lki)
 		return
 	}
 }
@@ -1449,6 +1496,7 @@ func (g *Game) harvestMatchLocked(pass *harvestPass, source Card, lki Characteri
 		g.dispatchTriggerInstanceLocked(pass.ev, source, lki, t, doublerRef{})
 		return
 	}
+	g.noteHarvestedLocked(&source, t.Key)
 	extra := g.triggerDoublersLocked(pass, source, lki, t, origin)
 	asks := g.triggerTapAsksLocked(pass, source, lki, t, origin)
 	for n := 0; n < occurrences; n++ {
@@ -1474,9 +1522,9 @@ func (g *Game) dispatchTriggerInstanceLocked(ev Event, source Card, lki Characte
 // #1223: the triggering event, read into a value HERE and carried from
 // here on. This is the last moment the CR 603.10 last-known-information
 // snapshot of the object the event was about is still in
-// lastKnownBattlefield — harvestLTB deletes it as its walk ends — so a
-// context built any later would be missing exactly the half a
-// dies-trigger needs.
+// lastKnownBattlefield — OnEvent deletes it once the watchers have been
+// asked — so a context built any later would be missing exactly the half
+// a dies-trigger needs.
 //
 // Caller must hold g.mu.
 func (g *Game) instanceTriggerContextLocked(ev Event, source Card, t TriggeredAbility) TriggerContext {
@@ -1490,6 +1538,7 @@ func (g *Game) instanceTriggerContextLocked(ev Event, source Card, t TriggeredAb
 		// same reason the event's own object is.
 		tc.Object = g.objectSnapshotLocked(ev.Source)
 	}
+	tc.AboutPlayer = g.stepTriggerAboutPlayerLocked(ev, source)
 	return tc
 }
 
@@ -1656,13 +1705,11 @@ func stampTriggerSource(item *StackItem, source Card, tc TriggerContext) {
 // harvestLTB walks LTB triggers for a card whose battlefield exit
 // just emitted EventLTB. The card now lives in its destination zone;
 // look it up by ID and pull its battlefield characteristics from the
-// LKI map. After the harvest, clear the LKI entry — keeping it would
-// leak across future events and re-fire stale triggers.
+// LKI map. The caller clears the LKI entry once the watchers that left in
+// the same event have been asked too — keeping it would leak across
+// future events and re-fire stale triggers.
 func (g *Game) harvestLTB(pass *harvestPass) {
 	ev := pass.ev
-	defer delete(g.lastKnownBattlefield, ev.CardID)
-	defer delete(g.lastKnownTriggerIdentity, ev.CardID)
-	defer delete(g.lastKnownCounters, ev.CardID)
 	card := g.findCardByIDLocked(ev.CardID)
 	if card == nil {
 		return
@@ -1776,6 +1823,8 @@ func (g *Game) queueHarvestedTriggerLocked(item *StackItem) {
 		Actor:  item.Controller,
 		Source: item.SourceCardID,
 		Label:  item.Label,
+
+		AboutPlayer: item.AboutPlayer(),
 	})
 }
 
@@ -1804,13 +1853,14 @@ func (g *Game) snapshotLKILocked(cardID uuid.UUID) {
 			g.lastKnownTriggerIdentity = make(map[uuid.UUID]triggerIdentityLKI)
 		}
 		g.lastKnownTriggerIdentity[cardID] = triggerIdentityLKI{
-			OracleID:   c.OracleID,
-			TokenKey:   c.TokenKey,
-			ActiveFace: c.ActiveFace,
-			AttachedTo: c.AttachedTo,
-			TextBox:    c.TextBox,
-			TextWords:  c.TextWords.entries(),
-			FaceDown:   leavingFaceDownKind(c),
+			OracleID:         c.OracleID,
+			TokenKey:         c.TokenKey,
+			GrantedAbilities: copyStrings(c.GrantedAbilities),
+			ActiveFace:       c.ActiveFace,
+			AttachedTo:       c.AttachedTo,
+			TextBox:          c.TextBox,
+			TextWords:        c.TextWords.entries(),
+			FaceDown:         leavingFaceDownKind(c),
 		}
 		// #1218: The Ozolith's "if it had counters on it" — snapshotted
 		// here, before MoveCard's battlefield-exit cleanup zeroes

@@ -2012,6 +2012,48 @@ func TestStdB46CaseOfTheGorgonsKissSolvesAndBecomesAFourFourGorgon(t *testing.T)
 	}
 }
 
+// Each creature card counts however it got to the graveyard, and wherever it
+// has gone since: a mill, a discard, and three Enduring Curiosities that died
+// as creatures and came back as enchantments.
+func TestCaseOfTheGorgonsKissCountsEveryCreatureCardPutIntoAGraveyard(t *testing.T) {
+	for _, how := range []string{"milled", "discarded", "came back as an enchantment", "milled land"} {
+		t.Run(how, func(t *testing.T) {
+			g := effectstest.NewCatalogGame(t)
+			me, opp := g.Seats[g.Turn.ActiveSeat], g.Seats[(g.Turn.ActiveSeat+1)%len(g.Seats)]
+			effectstest.AdvanceToMain(t, g)
+			caseID := effectstest.PushClass(g, me.ID, "Case of the Gorgon's Kiss", "Enchantment — Case", stdGorgonCaseOracle)
+			for i := 0; i < 3; i++ {
+				switch how {
+				case "milled", "milled land":
+					typeLine := "Creature — Bear"
+					if how == "milled land" {
+						typeLine = "Land"
+					}
+					opp.Library.PushTop(game.Card{InstanceID: uuid.New(), Name: "Top", TypeLine: typeLine, Owner: opp.ID, Controller: opp.ID})
+					g.WithWriteLock(func() {
+						if err := g.MillNForEffect(opp.ID, 1); err != nil {
+							t.Fatalf("mill: %v", err)
+						}
+					})
+				case "discarded":
+					opp.Hand.Cards = nil
+					effectstest.HandCard(opp, "Hand Bear", "Creature — Bear")
+					effectstest.B30DiscardOne(t, g, opp.ID)
+				default:
+					cat := effectstest.PushCatalogPermanent(g, me.ID, "Enduring Curiosity", "Enchantment Creature — Cat Glimmer", effectstest.EnduringCuriosityOracle, false)
+					effectstest.DestroyNow(t, g, cat)
+					effectstest.PassPriorityAroundTable(t, g)
+				}
+			}
+			effectstest.AdvanceTo(t, g, game.StepEnd)
+			effectstest.PassPriorityAroundTable(t, g)
+			if got, want := effectstest.IsSolved(g, caseID), how != "milled land"; got != want {
+				t.Errorf("solved %v, want %v", got, want)
+			}
+		})
+	}
+}
+
 const stdBatColonyOracle = "c2022f95-2c26-4a2a-b83b-60efa937cdde"
 
 func TestStdB46BatColonyMakesABatForEachManaFromACave(t *testing.T) {

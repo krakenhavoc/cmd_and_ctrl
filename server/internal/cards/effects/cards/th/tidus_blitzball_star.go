@@ -28,9 +28,7 @@ func init() {
 		Name:         "Tidus, Blitzball Star",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				return effects.IsArtifactEnteredUnderYourControl(ev, source, g)
-			}, "Tidus, Blitzball Star — put a +1/+1 counter on Tidus",
+			effects.On(game.EventETB, effects.AnotherArtifactEnteredUnderYourControl, "Tidus, Blitzball Star — put a +1/+1 counter on Tidus",
 				effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1})),
 			effects.Targeting(
 				effects.WheneverThisAttacks("Tidus, Blitzball Star — tap target creature an opponent controls",

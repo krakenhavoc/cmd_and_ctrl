@@ -70,17 +70,19 @@ func TestLogKeepsTheNamesOfADepartedPlayersCards(t *testing.T) {
 	}
 }
 
-// The names are captured only for cards every seat could identify: a
-// face-down permanent and an unseen hand are not among them.
+// The names are captured only for cards every seat could identify: an
+// unseen hand is not among them. A face-down permanent is, because it is
+// revealed as its owner leaves (CR 708.9), and another player's is not.
 func TestDepartureNamesOnlyPublicCards(t *testing.T) {
 	g := threeSeatActiveGame(t)
 	leaver := g.Seats[1]
 	open := battlefieldCard(t, g, "Grizzly Bears", "Creature — Bear", leaver.ID)
-	secret := battlefieldCard(t, g, "Secret Card", "Creature — Bear", leaver.ID)
+	revealed := battlefieldCard(t, g, "Revealed Card", "Creature — Bear", leaver.ID)
+	secret := battlefieldCard(t, g, "Secret Card", "Creature — Bear", g.Seats[2].ID)
 	g.WithWriteLock(func() {
 		for i := range g.Battlefield.Cards {
-			if g.Battlefield.Cards[i].InstanceID == secret {
-				g.Battlefield.Cards[i].FaceDown = true
+			if c := &g.Battlefield.Cards[i]; c.InstanceID == revealed || c.InstanceID == secret {
+				c.SetFaceDown(game.FaceDownManifested)
 			}
 		}
 	})
@@ -93,7 +95,7 @@ func TestDepartureNamesOnlyPublicCards(t *testing.T) {
 			names = e.PublicNames
 		}
 	}
-	if len(names) != 1 || names[open] != "Grizzly Bears" {
-		t.Errorf("the departure names %v, want only the face-up Grizzly Bears", names)
+	if len(names) != 2 || names[open] != "Grizzly Bears" || names[revealed] != "Revealed Card" {
+		t.Errorf("the departure names %v, want the leaver's Grizzly Bears and Revealed Card", names)
 	}
 }

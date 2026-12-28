@@ -38,6 +38,12 @@ func (st *state) itemLossAtMe(it *protocol.StackItemView) int {
 	if it.Controller == st.me {
 		return 0
 	}
+	// #9573: each-opponent loss comes off the team's life for each of its
+	// players, and a teammate's spell takes none.
+	times := st.eachLossOn(st.me, true)
+	if st.sameLife(it.Controller, st.me) {
+		times = 0
+	}
 	loss := 0
 	var entry func(ref protocol.TargetRefView) *protocol.TargetPurposeView
 	switch it.Kind {
@@ -51,9 +57,9 @@ func (st *state) itemLossAtMe(it *protocol.StackItemView) int {
 			return castEntryFor(card, cp, targetRef{Slot: ref.Slot, Mode: ref.Mode})
 		}
 		for _, p := range stackItemPurposes(card, it) {
-			loss += p.DamageEachOpponent + p.LoseLifeEachOpponent
+			loss += times * (p.DamageEachOpponent + p.LoseLifeEachOpponent)
 			if p.LoseLifeEachOpponentX {
-				loss += max(it.XValue, 0)
+				loss += times * max(it.XValue, 0)
 			}
 		}
 	case "activated":
@@ -72,7 +78,7 @@ func (st *state) itemLossAtMe(it *protocol.StackItemView) int {
 		return 0
 	}
 	for _, ref := range it.Targets {
-		if ref.Kind != "player" || ref.ID != st.me {
+		if ref.Kind != "player" || !st.sameLife(ref.ID, st.me) {
 			continue
 		}
 		if e := entryAtX(entry(ref), it.XValue, false); e != nil {

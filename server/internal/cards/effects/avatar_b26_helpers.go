@@ -15,14 +15,13 @@ import (
 // battlefield" (Swampbenders): every land with the subtype under any
 // controller, read through the layered type line. The caller reads the
 // subtype through its own text (source.TextSubtype).
-func AvB27SwampsOnTheBattlefield(g *game.Game, swamp string) int {
-	n := 0
-	for _, c := range g.BattlefieldCardsForEffect() {
-		if c.IsLand() && c.HasSubtype(swamp) {
-			n++
-		}
-	}
-	return n
+//
+// `viewer` is the controller of the counting ability: at an Emperor table
+// it sees only the Swamps within its range of influence (CR 801.11, #9490).
+func AvB27SwampsOnTheBattlefield(g *game.Game, viewer uuid.UUID, swamp string) int {
+	return CountSeenOnBattlefield(g, viewer, func(c game.Card) bool {
+		return c.IsLand() && c.HasSubtype(swamp)
+	})
 }
 
 // avB27LandsYouControlAreAlso is "Lands you control are <subtype>s in

@@ -37,9 +37,9 @@ func init() {
 					}
 					return effects.PutIntoLibraryAtDepthOrBottom{Card: t.ID, Depth: 1, Label: "Run Ashore — put it on your choice of the top or bottom of your library"}.Apply(ctx)
 				}),
-			effects.ModeDoing("Return target nonland permanent to its owner's hand.",
+			effects.ModeWithPurpose(effects.ModeDoing("Return target nonland permanent to its owner's hand.",
 				effects.TargetPermanent("target nonland permanent", effects.Nonland()),
-				effects.TyrantsScornBounce),
+				effects.TyrantsScornBounce), game.Purpose{RemovesByBounce: true}),
 		),
 	})
 }

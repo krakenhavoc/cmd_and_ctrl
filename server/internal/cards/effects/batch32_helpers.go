@@ -37,7 +37,7 @@ import (
 func b32ElvesControlled(g *game.Game, controller uuid.UUID, elf string) int {
 	n := 0
 	for _, c := range g.BattlefieldCardsForEffect() {
-		if c.Controller == controller && c.IsCreature() && c.HasSubtype(elf) {
+		if c.Controller == controller && c.HasSubtype(elf) {
 			n++
 		}
 	}
@@ -262,6 +262,7 @@ func B32SearchAuraThenEquipmentToHand(g *game.Game, item *game.StackItem) error 
 		Dest:      game.ZoneHand,
 		Limit:     1,
 		Reveal:    true,
+		MoreFinds: true,
 		Reason:    "Axgard Armory — choose up to one Aura card to put into your hand",
 		ThenTail:  game.KeyedTail{Ref: axgardArmoryEquipmentSearch, Player: controller, Source: source},
 	}.Apply(NewContext(g, item))
@@ -270,14 +271,12 @@ func B32SearchAuraThenEquipmentToHand(g *game.Game, item *game.StackItem) error 
 // axgardArmoryEquipmentSearch is the Equipment half of Axgard Armory's
 // search, run once the Aura search has settled. An on-disk key.
 var axgardArmoryEquipmentSearch = game.RegisterTail("axgard-armory/equipment-search", func(g *game.Game, o game.TailOutcome) error {
-	return g.SearchLibraryThenForEffect(game.SearchLibrarySpec{
-		Player:  o.Tail.Player,
-		Source:  o.Tail.Source,
+	return g.SearchLibraryThenForEffect(NextFind(o, game.SearchLibrarySpec{
 		Pred:    func(c game.Card) bool { return c.HasSubtype("Equipment") },
 		Dest:    game.ZoneHand,
 		Limit:   1,
 		Reveal:  true,
 		Shuffle: true,
 		Reason:  "Axgard Armory — choose up to one Equipment card to put into your hand",
-	})
+	}))
 })

@@ -30,7 +30,7 @@ func init() {
 			Label:   "Remove a fade counter from this enchantment: Exile target land.",
 			Cost:    effects.RemoveCountersFromThis(game.CounterFade, 1),
 			Targets: effects.TargetPermanent("target land", effects.Land()),
-			Purpose: game.Purpose{Answers: game.AnswerRemove},
+			Purpose: game.Purpose{Answers: game.AnswerRemove, RemovesByExile: true},
 			Effect:  effects.AvB7ExileTargetLinked,
 		}},
 	})

@@ -85,6 +85,13 @@ describe("rematchPlan", () => {
     expect(rematchPlan(null, "a").kind).toBe("none");
   });
 
+  it("offers no rematch the server can only refuse (#9637)", () => {
+    expect(rematchPlan(view(seats, { rematch_unavailable: true }), "a")).toEqual({ kind: "none" });
+    // An offer already made still leads to its table.
+    const made = view(seats, { rematch_unavailable: true, rematch: offer({ you: "host" }) });
+    expect(rematchPlan(made, "a").kind).toBe("open-table");
+  });
+
   it("lets a spectator go and watch, once there is a rematch (#8963)", () => {
     const watching = offer({ you: "spectator" });
     expect(rematchPlan(view(seats, { rematch: watching }), null)).toEqual({ kind: "watch" });

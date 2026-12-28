@@ -33,13 +33,15 @@ import (
 // to win. A seat that can't lose life or take damage is left alone,
 // and so is a swing that could not kill even unblocked.
 func (p *Policy) deadAnywayAttack(st *state, moves []legal.Move) (aiseat.Decision, bool) {
-	if !p.cfg.DeadAnywayAttacks || len(st.opps) != 1 || st.myEval == nil || st.myEval.CantLoseLife {
+	if !p.cfg.DeadAnywayAttacks || st.myEval == nil || st.myEval.CantLoseLife {
 		return aiseat.Decision{}, false
 	}
-	def := st.opps[0]
-	if def.Life <= 0 || def.CantLoseLife || def.NoDamage {
+	// #9575 (team_last_chance.go): or both players of the last team.
+	defs := hittable(p.lastOpponents(st))
+	if len(defs) == 0 || defs[0].Life <= 0 {
 		return aiseat.Decision{}, false
 	}
+	life := defs[0].Life
 	if p.crackBackKillers(st, homeBlockers(st)) == 0 {
 		return aiseat.Decision{}, false
 	}
@@ -49,12 +51,13 @@ func (p *Policy) deadAnywayAttack(st *state, moves []legal.Move) (aiseat.Decisio
 	}
 	var cands []cand
 	// power is the swing's damage if nothing blocks: the attackers
-	// already declared at the seat and every one still to declare.
-	power := 0
+	// already declared at the seat and every one still to declare, the
+	// teammate's with them.
+	power := st.mateSwingPower(defs)
 	seen := map[string]bool{}
 	for i := range st.view.Battlefield.Cards {
 		c := &st.view.Battlefield.Cards[i]
-		if c.Controller == st.me && isCreature(c) && c.AttackingTarget == def.ID {
+		if c.Controller == st.me && isCreature(c) && isSeat(defs, c.AttackingTarget) {
 			seen[c.InstanceID] = true
 			power += max(combatPower(c), 0)
 		}
@@ -65,7 +68,7 @@ func (p *Policy) deadAnywayAttack(st *state, moves []legal.Move) (aiseat.Decisio
 		}
 		ap := decode[attackParams](moves[i].Params)
 		atk := st.bf[ap.Attacker]
-		if atk == nil || ap.Target != def.ID || combatPower(atk) <= 0 {
+		if atk == nil || !isSeat(defs, ap.Target) || combatPower(atk) <= 0 {
 			continue
 		}
 		if !seen[atk.InstanceID] {
@@ -74,12 +77,12 @@ func (p *Policy) deadAnywayAttack(st *state, moves []legal.Move) (aiseat.Decisio
 		}
 		cands = append(cands, cand{i, atk})
 	}
-	if len(cands) == 0 || power < def.Life {
+	if len(cands) == 0 || power < life {
 		return aiseat.Decision{}, false
 	}
 	sort.SliceStable(cands, func(a, b int) bool { return combatPower(cands[a].atk) > combatPower(cands[b].atk) })
 	return aiseat.Decision{
 		Index:  cands[0].i,
-		Reason: fmt.Sprintf("attack: dead to the crack-back anyway, the swing is the only out (%d power at %d life)", power, def.Life),
+		Reason: fmt.Sprintf("attack: dead to the crack-back anyway, the swing is the only out (%d power at %d life)", power, life),
 	}, true
 }

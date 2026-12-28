@@ -353,7 +353,7 @@ func TestDeclaredManaTaxesDoOnlyWhatTheyDeclare(t *testing.T) {
 		t.Fatal("TestMain did not capture the production catalog keys")
 	}
 	paidKinds := []game.EventKind{game.EventTapCard, game.EventManaAbilityActivated, game.EventManaAbilityResolved, game.EventManaAdded, game.EventManaSpent}
-	seen, wards, drawers := 0, 0, 0
+	seen, wards, drawers, treasurers := 0, 0, 0, 0
 	for _, key := range effectstest.ProductionDefKeys {
 		d := effects.Defs[key]
 		if d == nil {
@@ -370,6 +370,9 @@ func TestDeclaredManaTaxesDoOnlyWhatTheyDeclare(t *testing.T) {
 			}
 			if tax.Draws > 0 {
 				drawers++
+			}
+			if tax.Treasures > 0 {
+				treasurers++
 			}
 			if r.Effect == nil || r.OptionalPrompt != nil || r.Targets != nil || r.Modes != nil || (tax.Mana == "") != tax.SourcePower {
 				t.Errorf("%s row %d (%s): the declaration %+v doesn't fit the row", key, i, r.Key, tax)
@@ -422,6 +425,10 @@ func TestDeclaredManaTaxesDoOnlyWhatTheyDeclare(t *testing.T) {
 					if tax.Draws > 0 {
 						allowed = append(allowed, game.EventDrawCard)
 					}
+					if tax.Treasures > 0 {
+						// The Treasure a declined Smothering Tithe makes (#8736).
+						allowed = append(allowed, game.EventTokenCreated, game.EventETB, game.EventZoneMove)
+					}
 					if tax.MayDraw {
 						if len(g.PendingChoices) != 1 || g.PendingChoices[0].Kind != game.PendingChoiceConfirm || g.PendingChoices[0].Chooser != owner.ID {
 							t.Errorf("%s: no \"draw a card?\" for the tax's controller", where)
@@ -435,6 +442,16 @@ func TestDeclaredManaTaxesDoOnlyWhatTheyDeclare(t *testing.T) {
 				}
 				if len(g.PendingChoices) != 0 {
 					t.Errorf("%s: a prompt is still open: %+v", where, g.PendingChoices[0])
+				}
+				treasures := 0
+				if !pays {
+					treasures = tax.Treasures
+				}
+				if got := treasuresOf(g, owner.ID); got != treasures {
+					t.Errorf("%s: %d Treasures for the tax's controller, want %d", where, got, treasures)
+				}
+				if got := treasuresOf(g, payer.ID); got != 0 {
+					t.Errorf("%s: %d Treasures for the payer", where, got)
 				}
 				if got := owner.Hand.Size() - hand; got != draws {
 					t.Errorf("%s: drew %d, want %d", where, got, draws)
@@ -450,8 +467,8 @@ func TestDeclaredManaTaxesDoOnlyWhatTheyDeclare(t *testing.T) {
 			}
 		}
 	}
-	if wards < 50 || drawers != 3 {
-		t.Fatalf("%d declared taxes, %d wards and %d draws: the probe reads the wrong registry", seen, wards, drawers)
+	if wards < 50 || drawers != 3 || treasurers != 1 {
+		t.Fatalf("%d declared taxes, %d wards, %d draws and %d Treasures: the probe reads the wrong registry", seen, wards, drawers, treasurers)
 	}
 	t.Logf("%d declared taxes: %d wards, %d that draw", seen, wards, drawers)
 }

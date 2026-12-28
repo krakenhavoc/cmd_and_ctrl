@@ -34,7 +34,7 @@ func init() {
 		Name:            "The Balrog of Moria",
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"trample", "haste"},
-		Activated:       []effects.ActivatedAbility{effects.Cycling("{3}{R}")},
+		Activated:       []effects.ActivatedAbility{effects.CycledPayoff(effects.Cycling("{3}{R}"), game.Purpose{Tokens: 2})},
 		Triggered: []game.TriggeredAbility{
 			effects.Optional(
 				effects.WhenThisDies("The Balrog of Moria — exile it",
@@ -63,5 +63,5 @@ var balrogOfMoriaExileBody = game.ReflexiveBody("the-balrog-of-moria/exile",
 		return nil
 	}),
 	func(_ uuid.UUID, _ game.EffectParams) *game.TargetSpec {
-		return effects.PerOpponentClauses(game.MaxPlayers-1, "creature", effects.Creature())
+		return effects.PerOpponentClauses(game.MaxOpponents, "creature", effects.Creature())
 	})

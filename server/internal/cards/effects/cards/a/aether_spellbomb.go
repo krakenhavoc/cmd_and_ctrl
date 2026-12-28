@@ -29,6 +29,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{
 			{
 				Label:   "{U}, Sacrifice this artifact: Return target creature to its owner's hand.",
+				Purpose: game.Purpose{RemovesByBounce: true},
 				Cost:    effects.Plus(effects.ManaCost("{U}"), effects.SacrificeThis()),
 				Targets: effects.TargetCreature("target creature"),
 				Effect: func(g *game.Game, item *game.StackItem) error {

@@ -1990,7 +1990,6 @@ marked **(chosen)**, and the recommendation text is kept for the record.
    **Decision: (a).** One yes/no prompt per doubled optional instance.
    Grouping is considered only if play demands it.
 
-
 ### Implementation checkpoint (2026-09-17)
 
 The #752 implementation combines the engine, reference-card, and wire/client
@@ -9857,6 +9856,171 @@ beside Crusade, since the dead creature gets no counter and Pelt does.
 **Back-out.** Pelt's "if" declaring `FootprintCondBoard` again, and dropping the kind and its two rules, brings the
 prompt back.
 
+## Amendment 2026-12-27 (hundred and thirteenth) — a "when this dies" row, and a finality counter, on a permanent the batch can't take away (#8572, #8508) · Accepted · S75
+
+In 60 replayed games, 3 of Uro's 30 pairs still asked because Wurmcoil Engine was in play. The reactor rule read its
+"When this dies" row as watching Uro's sacrifice, though the row fires only when its own object dies (CR 700.4). In the
+same way, a finality counter on any permanent made every batch that moved a card say "Something in play watches cards
+changing zones", though CR 122.1h's replacement applies only to a permanent with the counter.
+
+1. **One question for both: does the permanent stay?** `staysOnBattlefieldLocked` (`stays_on_battlefield.go`) reports a
+   permanent that nothing in the batch can take off the battlefield. A row marked `TriggeredAbility.Dies` on such a
+   permanent is set aside (`ownDeathSetAsideLocked`), and so is the finality replacement when every permanent with the
+   counter is one (`finalityCountersUntouchedLocked`). An "enters or dies" row also needs its own-entry mark and a batch
+   whose entries are known.
+2. **No item may write it.** Every step that destroys, sacrifices, exiles or returns a permanent writes it. Every item
+   must be read step by step.
+3. **That is not enough**, since state-based actions take permanents no step names. Each case is refused:
+   - A static on the board that sets power, toughness or card types. What it counts may be destroyed, stolen or created,
+     or it may leave with a creature that dies the same way. Two kinds are read past, if they are on another permanent and
+     not on a host that is this one: a static that reaches only its own source, and one that gives a fixed amount to what
+     it is attached to. An effect that lasts "for as long as" something holds counts too, unless it gives only control or
+     keywords.
+   - A permanent that lethal damage has been dealt to, kept alive by indestructible, or with toughness 0 or less.
+   - Anything attached, any Aura, a Saga, a battle, a planeswalker with no loyalty and a world permanent.
+   - A legendary permanent while something enters, or beside another permanent of its name, whoever controls it (CR
+     704.5j).
+   - A batch that could make any player lose the game: what they own leaves with them (CR 800.4a), such as the Aura
+     keeping a creature alive.
+   - A batch with an item that changes the rules, removes what a static counts (`shrinks`), or has a player pay mana.
+
+These refusals are blunt. An anthem that has nothing to do with the batch keeps the prompt. That costs a prompt; the
+other mistake would take a choice away.
+
+A row that sees any creature die (Blood Artist) is unchanged. No footprint, key, snapshot, wire or closure-field change.
+
+### Tests
+
+- `game/trigger_independence_own_death_8572_test.go`: each refusal, asked of both set-asides.
+- `effects/tests/to/trigger_independence_stays_put_8572_test.go`: batches that leave the permanent alone don't ask, and
+  both orders give one state. An anthem destroyed, a counted permanent destroyed or stolen, a token entering under a
+  lowering static, an Aura's owner losing and a namesake still ask.
+- `effects/tests/to/trigger_independence_own_death_8572_test.go`: Uro's pair beside Wurmcoil Engine doesn't ask. Every
+  `Dies` row in the catalog matches its own death only.
+- `effects/tests/to/trigger_independence_finality_8508_test.go`: Uro's pair beside a finality counter doesn't ask, and
+  beside one on a legend it does, since the land enters.
+
+**Back-out.** Removing the two set-asides brings the prompts back.
+
+## Amendment 2026-12-27 (hundred and fourteenth) — "players can't gain life" and a player's hexproof, read past while they hold (#8440) · Accepted · S75
+
+**The owner's decision.** Rampaging Ferocidon's "Players can't gain life." made the whole board opaque, so every batch
+beside it asked: Soul Warden and Impact Tremors on Raise the Alarm, for one. The owner decided that such a static does
+not ask by itself, unless something in the batch could remove its source or change who controls it.
+
+**Why that is sound.** A rule that holds from the first item to the last does the same to each item wherever it sits. A
+gain that can't happen happens in no order. The check still counts the gain as one that may happen, which can only add
+a conflict. So the order shows only if the rule starts or stops partway through.
+
+`triggerOrderBoardOpaqueLocked` now reads a permanent's definition without `CantGainLife` (`readsPastRuleStatics`).
+Every other rule on the card still makes the board opaque: Leyline of Punishment's "Damage can't be prevented" and
+Mornsong Aria's "can't draw cards" ask as before. `ruleStaticConflictLocked` then asks in these cases.
+
+- **An item changes the source**: destroys, exiles, returns, pumps or puts a counter on it. This asks whatever else is
+  in the batch.
+- **An item gains life, and the rule could start or stop with no item naming its source:**
+  - Its owner, its controller or the player it enchants could lose the game (CR 800.4a).
+  - A static that sets control, copies, text or types, or that takes abilities away, is in play and the batch changes
+    something it may read. A source that has lost its abilities counts too, since it could get them back.
+  - The source is a creature, and a static that sets power or toughness is in play and the batch changes something it
+    may read (CR 704.5f, 704.5g). An anthem that only adds is set aside if the source would live without every anthem.
+  - The source has lethal damage marked, something attached to it, or is attached to a permanent, and the batch changes
+    the board.
+  - An effect on it lasts "for as long as" something (CR 611.2b), and the batch changes the board.
+  - It is a world permanent and a permanent enters (CR 704.5k), or an item puts a permanent the check can't name onto
+    the battlefield.
+
+Nothing a described step puts onto the battlefield can bring a new such rule. Tokens, token copies, returned cards and
+lands from a hand are refused if their definition bears a rule, and a manifested card is face down. The legend rule
+(CR 704.5j) needs a second card of the same name, so it is covered by the same refusals.
+
+**A player's hexproof** passes the same test, so it is read past too (CR 702.11c). It decides only whether a player is
+a legal target, so it matters only beside an item that targets a player. It is also read off an ongoing scheme, which
+stays until it is abandoned or its player leaves; no described step abandons one.
+
+### What still asks, on purpose
+
+- A stored "can't gain life this turn" (Skullcrack). It is a record, not a permanent's static, and the decision was
+  about the static.
+- A player's shroud or protection, a hexproof with a condition, and a scheme that isn't ongoing.
+- Which permanents a static reaches is not asked, since an item could change that. So a type-setting static anywhere
+  asks beside a token, even if it doesn't reach the source.
+
+No snapshot, wire or closure-field change, and what each card does is the same.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_rule_statics_8440_test.go`: the issue's batch and one for each shape of source
+  give no prompt, and asked in both orders they end in the same state. So does a drain beside a hexproof player.
+  Batches that must still ask, and a guard that every declared anthem only adds.
+- `game/rule_statics_footprint_test.go`: each way the rule could change, one by one.
+
+**Back-out.** Passing the whole definition to `defBearsRules` in `triggerOrderBoardOpaqueLocked` brings the prompts
+back.
+
+## Amendment 2026-12-27 (hundred and fifteenth) — a dies-return read with the returning card's own "When this enters" triggers (#8297) · Accepted · S75
+
+The thirty-sixth amendment (#8284) described undying's and persist's return, but refused a card with a triggered
+ability of its own. So a wipe over Kitchen Finks or Geralf's Messenger still asked. **Owner decision (Luke,
+2026-12-27):** a dies-return's footprint may include the returning card's own footprinted enters triggers.
+
+The card's own trigger is put on the stack above the items still waiting (CR 603.3) and resolves before the next of
+them, unless a player responds. So in every order it comes straight after the return, and the check reads the two as one
+item. The code is `game/dies_return_entry_footprint.go`.
+
+1. **Which rows.** Only a row that triggers on every entry of its own object, with no "you may", mode or built item.
+   `Enters` alone doesn't say that: a "When this enters, if …" row sets it too, and its "if" may read what another item
+   changes. The registry now marks the plain rows (`TriggeredAbility.OwnEntryRow`), from the row's own condition.
+2. **Which steps.** Steps about the row's controller or each of their opponents, with a printed number: life gained or
+   lost, cards drawn or milled, scry, surveil, tokens, energy, player counters and the monarch. No trigger exists yet, so
+   a step that reads its triggering event, its source or an amount of its own is refused. Damage is refused too: its
+   source is the creature as it is by then.
+3. **One target clause.** "Target opponent" with nothing narrower (`effects.TargetAnOpponent`). Each opponent is read
+   as the one it could be, as #8553 reads one. The target is picked partway through the batch, so an item that shows a
+   hidden card, or one another player decides, makes the batch ask. A watcher of targeting does too. Geralf's Messenger
+   uses the clause, and its closure is now `Do(TargetPlayerLosesLife{N: 2})`. It does the same thing, in the same slot.
+   An opponent whose hexproof holds for the whole batch (#8440) only narrows the pick, so it adds no prompt.
+4. **What a dies-return refuses with its triggers.** A card that returns to a player who doesn't control the batch. Any
+   permanent that doubles or stops triggers (Panharmonicon, Torpor Orb). Any other triggered ability on the card.
+5. **Near-lethal life.** Finks beside Midnight Reaper at 3 life still asks, as the owner said. The two Reaper triggers
+   leave 1 life there, so no order kills. The check asks while the batch's losses would leave the player no more life
+   than their folded triggers gain, since a player can respond before the gain (`entryGainNearLethalLocked`).
+6. **The card's own "enters tapped"** no longer counts as a rule the other items resolve under. "Enters with counters"
+   still does.
+
+A return is a card everyone sees leave a graveyard, so it no longer counts as showing or deciding anything beside a "you
+may" (`footprintReveals`, `footprintDecides`).
+
+### Any dies-return that could die again
+
+Three boards were read as safe for every persist or undying creature, with or without a trigger. They ask now:
+
+- persist beside a replacement that adds counters (Doubling Season): two -1/-1 counters can kill the creature;
+- a static that could lower toughness (Night of Souls' Betrayal): the return counts as taking a creature off the
+  battlefield, so a death watcher makes the batch ask. Beside an entry-counter replacement it is refused, because the
+  creature could return again (CR 704.5q);
+- a static that grants an ability with a trigger in it: the returning creature could get one.
+
+### What still asks, on purpose
+
+- **Murderous Redcap.** "Any target" can be a creature the batch puts onto or takes off the battlefield, and the damage
+  can kill one.
+- A returning card with an optional, modal, conditional or searching entry trigger, or one whose effect is a closure.
+- The other returns that use `returningCardInertLocked` (a flicker's, Agyrem's and Ink-Eyes'). They still refuse any
+  triggered ability: the decision is about dies-returns.
+
+No snapshot, wire or closure-field change.
+
+### Tests
+
+- `effects/tests/to/trigger_order_dies_return_entry_8297_test.go`: Wrath of God over each described board gives no
+  prompt, and asked in four orders it ends in the same state. Without the fold each asks. The boards that must ask are
+  pinned.
+- `effects/tests/ex/footprint_conformance_dies_return_entry_8297_test.go`: a real return and its entry trigger do no
+  more than the return declares, and the registry marks only the plain rows.
+
+**Back-out.** Having `addReturningEntryRowsLocked` refuse every row brings the prompts back.
+
 ## Amendment 2026-12-27 (hundred and sixteenth) — a finished Saga's sacrifice, and a draw equal to the source's power (#9264, #9265) · Accepted · S75
 
 Two batches were not asked about although their order showed.
@@ -9879,3 +10043,471 @@ Tests: `effects/tests/to/trigger_independence_final_chapter_test.go`, and the `D
 
 **Back-out.** Dropping `addSagaSacrificeLocked`'s call brings the first gap back; Gregor's row can go back to a closure,
 which asks.
+
+## Amendment 2026-12-27 (hundred and seventeenth) — a player's speed, with a write and a read (#8545) · Accepted · S75
+
+The data114 round (#8545) left two batches asking that the order can't change: Old Gnawbone's Treasures beside the speed
+trigger's increase (11400903 t6–t8), and Ghirapur Grand Prix's "put X +1/+1 counters on target creature you control,
+where X is your speed" beside the monarch's end-step draw (t6–t7). Neither the inherent speed trigger's body
+(`speed/increase`) nor the plane's end-step row declared a footprint.
+
+1. **The write.** `speed/increase` declares `FootprintIncreaseSpeed` for its controller (`BodyRef.FootprintOfController`,
+   as the monarch's draw does): that player's speed goes up by 1 below the cap (CR 702.179d), emitting
+   `EventSpeedChanged` when it moves. Two increases of one speed commute, since each adds 1 up to the cap.
+2. **The read.** Grand Prix's row is `SpeedCountersOnChosenTarget`, a `FootprintCounterOnTargets` step whose number is its
+   controller's speed as it resolves (`AmountFromSpeed`). It reads that speed even at 0, so an increase of the same
+   player's speed beside it asks, with the `condition` reason ("…counts a player's speed as it resolves").
+3. **What else reads a speed is refused, not described.** Speed is a layer input, and a static or a "Max speed —"
+   ability (CR 702.178a) reads it: Samut's +X/+0, Need for Speed's grants, a max speed pump or replacement. So the
+   increase is undescribed while any permanent on the battlefield has "Start your engines!" or a max speed ability.
+   Every catalog card that reads a speed has one of the two, except planes, which are never on the battlefield
+   (`TestSpeedReadersStartEnginesOrHaveMaxSpeed` scans the card files).
+
+No snapshot, wire or closure-field change, and what each card does is the same. The body's key is unchanged; only its Go
+name is exported, for the conformance test.
+
+### Tests
+
+- `game/speed_footprint_test.go`: the increase beside a draw, a gain, the monarch and a second increase doesn't tie;
+  the speed read ties with an increase of the same speed and not with another player's; a "Start your engines!"
+  permanent refuses the increase.
+- `effects/tests/to/trigger_independence_speed_8545_test.go`: Old Gnawbone beside the increase and Grand Prix beside the
+  monarch's draw give no prompt (both asked on the base); with Samut out, the increase's batch asks.
+- `effects/tests/ex/footprint_conformance_test.go` and `footprint_conformance_delayed_test.go`: a case for each step,
+  and a player's speed is now part of what the conformance tests compare.
+
+**Back-out.** Dropping the declarations brings the prompts back.
+
+## Amendment 2026-12-27 (hundred and eighteenth) — Bloodforged Battle-Axe's token copy, and an Equipment that only pumps its host (#8498) · Accepted · S75
+
+data108's 10810200 r8–r10 asked at first-strike damage for Drana, Liberator of Malakir's counters beside Bloodforged
+Battle-Axe's "create a token that's a copy of this Equipment" (#8461, then #8498). The Axe's row was a closure, and two
+rules would have kept the batch asking once it wasn't.
+
+1. **The row.** The Axe is `effects.CreateTokenCopyOfThis`, whose step is the existing `FootprintCreateTokenCopyOfSource`
+   (#8488). The card does the same thing.
+2. **An Equipment's token copy enters attached to nothing.** `addTokenCopyLocked` sets aside the copy's fixed pumps of
+   the creature it equips (`FixedPT`, `effects.PumpAttached`), only for an Equipment that isn't an Aura: nothing in the
+   copy effect attaches it, and only an equip ability, which no batch item activates, can. An Aura's copy may enter
+   attached, so its statics still count. Any other static of the copy still refuses it.
+3. **A fixed pump of its host is no rule of the host's.** An attachment whose only statics are fixed pumps of its host,
+   with no granted or borrowed ability, is `fixedPumpAttachmentLocked`. Writing its host no longer counts as changing an
+   object that bears rules (`objectInertLocked`, `pumpInertLocked`), and its `AttachedTo` is no ripple
+   (`writtenObjectsRippleLocked`). A counter, a pump or a tap of the host doesn't change what such a pump gives. Its
+   triggers watch events, which the reactor rule reads as before.
+
+Swiftfoot Boots or any other Equipment that grants an ability, beside the Axe on the same creature, still asks, and so
+does the Axe's copy beside a watcher of artifacts entering (Quicksmith Genius).
+
+No snapshot, wire or closure-field change.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_battle_axe_8498_test.go`: the Axe's footprint; Drana carrying the Axe at
+  first-strike damage gives no prompt (it asked on the base), with Drana's counters and the Axe's copy both made; with
+  Swiftfoot Boots on Drana, or Quicksmith Genius out, the batch asks.
+
+**Back-out.** Restoring the closure and the two checks brings the prompt back.
+
+## Amendment 2026-12-28 (hundred and nineteenth) — five upkeep triggers of the audit declare what they do (#9494) · Accepted · S75
+
+The #9311 audit found ten upkeep triggers with no usable footprint, so the check asked about every batch they were in.
+Five now declare one. The code is `game/upkeep_row_footprints_9494.go` and `effects/footprint_closures_9494.go`.
+
+1. **March of the Canonized.** Its token was described, but its "if" was a read of the whole board. It is now a
+   devotion read (`CondDevotion`). Devotion counts the mana costs of permanents you control (CR 700.5), so a token with
+   no mana cost leaves it alone. A token with a cost, or any change to a permanent, still asks.
+2. **Karn, Legacy Reforged.** Mana for each artifact you control. An item asks beside it when it changes a permanent,
+   puts something onto the battlefield under you that could be an artifact, or may pay mana.
+3. **Hag of Scoured Thoughts.** The mill step that was already there, then the exile of each opponent's graveyard. It
+   asks beside anything that touches an opponent's library, hand or graveyard. It also asks while a card in one of those
+   graveyards has text that could shape the rules, or while an opponent's commander is in their library or graveyard
+   (CR 903.9).
+4. **Cinder Giant.** Damage to each creature you control but the source, read one creature at a time as
+   `FootprintDamageSubject` reads its one. A creature token of yours, or a counter on one of the creatures, asks.
+5. **Descent into Avernus.** X is the descent counters there now plus the two the item puts there. Each player is read as
+   making Treasures and losing X life. It asks beside a mana payment, a count of artifacts, or a loss or gain near a
+   lethal X. It is refused while a replacement could change how many counters are put.
+
+**Counts and statics.** A token can reach a counted permanent through a static ability, for example by lowering its
+toughness. So the two counts still ask on a board with a copy, control, text or ability-removing static, or a power and
+toughness static that declares nothing. Karn's own static declares `StaticAbility.GrowsWithPermanents`: a permanent
+entering never lowers it. A guard test holds every declaration to that.
+
+**A player who leaves** takes their permanents along and gives back what they controlled (CR 800.4a). So an item that
+could take a player out of the game asks beside March, Karn and Cinder Giant.
+
+### What still asks, on purpose
+
+- **Eldrazi Monument.** Its controller picks a creature to sacrifice as it resolves, so the choice can follow what the
+  other items did. The Monument is also a static the others resolve under.
+- **Alexios, Deimos of Kosmos.** Another player gains control of a creature whose own abilities shape the rules.
+- **Bottled Cloister and Moonring Mirror.** They move a whole hand face down, or swap it. Anything that draws, discards
+  or counts a hand shows the order, and the check has no step for cards that go and come back.
+- **Descent beside March, and other pairs where a permanent only changes.** The order doesn't matter there, but the
+  check doesn't yet tell a counter that does nothing from any other change.
+
+**Awakening Zone** needed no change. Its token was already described, and it asked only because of its neighbours.
+
+No snapshot, wire or closure-field change, and what each card does is the same.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_upkeep_rows_9494_test.go`: each row beside each neighbour, in one upkeep at a
+  four-seat table. The batches that no longer ask end in the same state in both orders. The ones that must ask are
+  pinned, and most of those are shown to end differently.
+- `effects/tests/ex/footprint_conformance_upkeep_rows_9494_test.go`: a conformance case for each step, the boards each
+  refuses, and the `GrowsWithPermanents` guard.
+
+**Back-out.** Having `addUpkeepRowStepLocked` return false, and March's "if" declare `FootprintCondBoard`, brings the
+prompts back.
+
+## Amendment 2026-12-28 (hundred and twentieth) — the primitives ask about "it" and "that creature" too (CR 400.7) · Accepted · S70
+
+### What was missing
+
+The 2026-09-24 amendment (Decisions 17 to 20) taught the primitives to leave the ability's own source alone once it is a
+new object. They asked nothing about the permanent a trigger's event names. "Whenever a creature you control attacks,
+**it** gets +2/+2" passes `item.Trigger.Event.CardID` to `BoostUntilEOT`, and a creature that died and came back while
+the trigger waited has the same card ID, so it got the bonus. CR 400.7 makes it a new object the trigger knows nothing
+about. That is stronger than printed. On the code before this change, all eight cards tried did it.
+
+About 187 card bodies act on that ID without asking. 141 of them go through a primitive or helper that can ask.
+
+### The rule
+
+1. **`Context.IsNewSourceObject` also asks about the trigger's subject** (`IsNewTriggerSubject`,
+   `game.TriggerSubjectIsNewObjectForEffect`). The subject is the permanent `Event.CardID` names. It is compared with the
+   epoch in `TriggerContext.Object`, which every trigger already records as it triggers, so no snapshot field is new.
+   Fight and `AttachSourceForEffect` ask as well. No card file changes for a body that acts once, through a primitive.
+2. **Decision 18's exceptions apply unchanged.** A card that is off the battlefield is followed ("return it", "that
+   card"). So is one this resolution moved, which `beginResolvingLocked` now records for the subject as it does for the
+   source. Phasing, a new controller, becoming a copy and being attached change no epoch, so the trigger still finds
+   the permanent. A chosen target is left to CR 608.2b.
+3. **Decision 20's mark covers the subject.** "Each creature you control" may reach the trigger's own subject back as a
+   new object, and that is a member of the set like any other. The marks this needs were added, about 180, to loops, to
+   list primitives and to picks made as the ability resolves. Two scans now find a missing one, including picks and sets
+   built in a helper, which Decision 20 left uncovered.
+4. **A body in two parts asks once, for both.** Graft took its counter off and then placed none. The Ordeals counted
+   the counters of the new object. Such a body asks `ctx.TriggerSubjectHere(id)` before the first part, or reads
+   `ctx.TriggerSubjectInfo()`, which is the permanent as it last existed (CR 608.2h). Ten more cards needed one of
+   these.
+5. **`DealDamage` still doesn't ask.** The 2026-09-24 amendment exempts it by name, since a loop deals damage to a
+   permanent as often as "it" does. A card that deals damage to "it" asks for itself: no damage to a creature that has
+   left, or is new.
+6. **A delayed or reflexive trigger is not asked by the primitives.** Neither records a subject. One that acts on the
+   first trigger's "it" is pinned with `ctx.PinnedToSubject` and asks `ctx.PinnedHere`. A delayed trigger about an
+   object its own event names registers a `DelayedEachCondition`, which hands it over as one.
+7. **The event's `Source` or `Target` is recorded when the row says so.** `AboutEventSource` ("the creature that dealt
+   the damage") sets `SubjectIsEventSource`, and the body asks `ctx.EventSourceHere`. `AboutEventTarget` ("the creature
+   dealt damage", "the planeswalker it's attacking") pins the target in the item's `Params`, and the body asks
+   `ctx.EventTargetHere`. Neither changes when the trigger triggers, and neither needs a new snapshot field.
+8. **An answer given while the ability resolves still knows its source.** `KeyedContext` now carries the object of the
+   ability that is resolving, so "sacrifice this" after a question leaves a new object alone (Eldrazi Monument). It
+   reads the resolving item the snapshot already keeps, so no field is new. A pick needs `AsGroupMember`, as in rule 3.
+
+### What it costs
+
+An "each" loop or a pick that forgets `AsGroupMember` skips the subject's new object. That is weaker than printed, never
+stronger, and is the cost Decision 17 already took for "this". A trigger saved with no object to compare, or saved in
+the middle of its resolution, resolves as it did before.
+
+### Bodies that act on the ID by another route
+
+99 bodies got round the guard: a call made on the game directly, `DealDamage`, an ID carried to a later ability, and a
+permanent named by the event's `Source` or `Target`. They now ask by rules 4 to 7, or act on something that has not
+moved. `subjectChecked`, in `source_trigger_subject_test.go`, lists the acts that need no question, each with its
+reason. Any other fails `TestEveryActOnTheTriggersSubjectKnowsItsObject`, and
+`TestATriggerThatAsksAboutItsEventsObjectRecordsIt` fails a body that asks by rule 7 when its row records nothing.
+
+An item asked a question keeps no `Params`, so a body that acts on the event's target after a prompt carries the answer
+on the prompt (`CarryEventTarget`).
+
+### Still not covered
+
+- **What the scan can't follow.** It takes a body that asks anywhere as one that asks everywhere, and it doesn't follow
+  an ID through a loop or a list built elsewhere.
+- **A card that left the graveyard and came back to it** is still found by text that follows the card, wherever that
+  text doesn't compare the epoch itself.
+
+### Tests
+
+- `effects/tests/t/that_permanent_came_back_triggers_test.go`: eight cards, with the creature still there, back as a
+  new object, and back with a save and restore in between.
+- `that_permanent_two_part_triggers_test.go`: graft, the Ordeals and the other two-part bodies.
+- `that_permanent_object_changes_test.go`: a phased, stolen, copied, token and equipped permanent; a trigger made by a
+  trigger; a copied trigger; a delayed sacrifice; a v7 fixture whose trigger has no object; and a pick of the new object.
+- `that_permanent_unguarded_acts_test.go`: the direct calls, the event's source and target, the later abilities (with a
+  save and restore) and a Contract whose creature changed controller and left.
+- `effects/tests/ms/new_object_trigger_test.go`: rule 8, each with the permanent left alone, back as a new
+  object, and back with a save and restore before the ability resolves and at each question.
+- `effects/tests/so/source_group_member_picks_test.go` and `source_trigger_subject_test.go`: the scans.
+
+**Back-out.** Dropping `IsNewTriggerSubject` from `IsNewSourceObject`, `B10Fight` and `AttachSourceForEffect` brings the
+old behaviour back. The marks and the two-part fixes can stay.
+
+## Amendment 2026-12-28 (hundred and twenty-first) — warp's end-step exile declares what it does (#9122) · Accepted · S75
+
+Warp's "exile it at the beginning of the next end step" (`warp/exile`, CR 702.185a) had no footprint, so every end step
+with a warped permanent and another trigger asked. It now declares a step of its own, `FootprintWarpExile`. The code is
+`game/warp_exile_footprint_9122.go`.
+
+- **What the step says.** Each listed card on the battlefield is read and written, and the exile emits its move, its
+  departure and `EventWarpExiled`. The plain exile step doesn't declare that last event, which Frie, Displaced in Time
+  watches. The cast permission names only the exiled card, so nothing but the card carries it. It belongs to the card's
+  owner, and an item that could take that owner out of the game asks.
+- **The turn floor.** The card can be cast "after the current turn has ended", and that is the turn of the exile
+  (CR 702.185a). The body now sets the floor as it resolves. It used to be fixed as the trigger was created, so a
+  creature warped in an end step (Vedalken Orrery) could be cast on the turn it was exiled. A new trigger has no
+  `Params.Amount`. One from an older restore point does, and the later of the two floors counts.
+  `BodyRef.FootprintWithTurnFloor` lets a declaration carry that one param, beside the body's pins. An item whose
+  params hold anything else is still not described.
+- **The object, not the card.** Warp exiles "the permanent this spell becomes", so the body now pins it (`PinsCards`,
+  CR 400.7). A warped creature that left and came back stays, also when it kept its instance ID (Undying Malice, or a
+  bounce and a second cast). A listed card that is a new object isn't described at all, for every pinned body: an epoch
+  only climbs, so no other item can bring the exile back to it.
+- **A card that has left.** The body skips it, so the step writes and emits nothing, and even Frie doesn't make the
+  batch ask.
+- **An older restore point.** Its warp trigger has no pin. It resolves as it did, by the card's ID, and its card is
+  still read, so an item that could put the card back first asks.
+
+### The plain exile step
+
+`FootprintExileTargets` is what unearth, myriad and the token copies' "exile it at the beginning of the next end step"
+use, and a trigger that exiles a chosen target. It missed two things, and now shares its reading of a permanent with
+warp's step (`addExiledPermanentLocked`).
+
+- **A commander asks.** For a chosen target that holds in any zone. A delayed trigger's card counts only while it is on
+  the battlefield.
+- **A static that counts permanents asks** when another item could save the creature it shrinks: an unearthed creature's
+  exile beside Breeding Pit's Thrull, with a hurt Scion of the Wild.
+- **What stays quiet.** A plain drain or draw beside such a static. A declared anthem (`StaticAbility.Anthem`), while no
+  creature on the battlefield needs it to live. Two delayed exiles, when every static that counts permanents declares
+  `GrowsWithPermanents`: neither can save what the other shrinks. Eleven "number of creatures you control" cards now
+  declare it.
+
+### What still asks, on purpose
+
+- A watcher of the exile, of a zone move or of a permanent leaving; a count of permanents; a static the exile takes
+  away; a static that counts permanents, when another item could save the creature it shrinks.
+- A commander. Its owner chooses after the exile whether it goes to the command zone (CR 903.9a), and that choice can
+  follow what the earlier items showed.
+- A face-down permanent, a melded or merged one, and a card with an ability that triggers from outside the battlefield.
+- For a trigger with no pin, a card back in its owner's hand or library, beside an item that touches that player's
+  cards.
+
+No snapshot-shape, wire or closure-field change. The body's key is the same.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_warp_exile_9122_test.go`: warp's trigger beside each neighbour at a four-seat
+  table. The quiet batches end in the same state in both orders, and the ones that must ask are pinned. One test casts a
+  creature for its warp cost beside God-Pharaoh's Statue and casts it again from exile on a later turn.
+- `effects/tests/to/trigger_delayed_warp_object_9122_test.go`: with real cards, a warped creature that left and came
+  back stays, and a trigger with no pin still exiles by ID. A card warped in an end step waits for the turn after its
+  exile, also from an older restore point.
+- `effects/tests/to/trigger_independence_exile_targets_9122_test.go` and
+  `effects/tests/ex/footprint_conformance_exile_targets_9122_test.go`: the plain exile step, with real cards and case by
+  case.
+- `effects/tests/ex/footprint_conformance_delayed_test.go` resolves the real body against its declaration, and
+  `footprint_conformance_warp_exile_9122_test.go` holds the boards the step refuses.
+
+**Back-out.** Removing `FootprintWithTurnFloor` from the `warp/exile` registration brings the prompts back.
+
+## Amendment 2026-12-28 (hundred and twenty-second) — the rest of the audit's dies and leaves triggers (#8743) · Accepted · S75
+
+The trig105 audit found twenty dies and leaves-the-battlefield triggers with no footprint, so the check asked about
+every sweeper batch they were in. Four were done first (tokens counted off the item). Fourteen of the other sixteen now
+declare what they do, and two keep asking. The steps are in `effects/footprint_closures_8743.go`.
+
+**1. A creature's own move out of the graveyard** (`game/dies_move_footprints_8743.go`).
+
+- **Murderous Rider** goes to the bottom of its owner's library. A draw takes the same cards from the top either way, so
+  it doesn't ask beside one. A second card put on the bottom asks, and so does a mill, a scry or an exile from that library.
+- **Enduring Curiosity** and the rest of its cycle, and **Otherworldly Escort**, come back changed: with a new type line,
+  and for the Escort with four charge counters. They are read as undying's return is (#8284, #8297). Enduring Vitality's
+  static and the entry watches of Enduring Innocence and Enduring Courage come back too, so those three keep the prompt.
+- **Persistent Constrictor** needed no new step. A returning card's trigger that can't see its own entry is now read for
+  what it watches afterwards, as a land's is (#8572). This holds for every dies-return.
+- **Ashcloud Phoenix** comes back face down, a 2/2 with no text (CR 708.2a).
+
+**2. A payout fixed before the batch exists** (`game/dies_reward_footprints_8743.go`).
+
+- **Boss's Chauffeur** makes tokens as Hangarback Walker does. An item saved without a count reads the last counters.
+- **Bloodtracker** draws for the counters it last had. **Grothama** draws for the damage dealt to it. It ties with an
+  item that puts Grothama back, since that is a new object (CR 400.7).
+- **Atsushi**'s two bullets are the impulse exile and token steps that were already there.
+- **Mari** exiles the dead card with a hit counter.
+
+**3. A graveyard read or emptied** (`game/graveyard_set_footprints_8743.go`).
+
+- **Reveillark** uses the graveyard-return step over its targets.
+- **World Shaper** returns each land card there now. **Skyfisher Spider** counts each creature card there now. Both ask
+  beside an item that moves one of those cards or could put another card into a graveyard.
+- **Luminous Broodmoth** returns the dead card as undying does, with a flying counter.
+
+**Refused**, so the batch asks: a commander that would leave the graveyard for exile or the library (CR 903.9), a melded
+or merged permanent's card, an item that doesn't name its object, and a returning card with a static, a choice as it
+enters, or an entry trigger the check can't read. The shared graveyard-return step now also refuses two legendary cards
+of one name, and counts a creature a static could kill as it lands.
+
+### What still asks, on purpose
+
+- **Dinosaur Egg.** Discover exiles cards nobody has seen and may cast one while the item resolves.
+- **Moldgraf Monstrosity.** It returns two creature cards at random. Any change to the creature cards there changes the
+  pick, and the cards that come back aren't known when the check runs.
+- **Atsushi's exile beside a card that only leaves a graveyard.** The order doesn't matter, but the check doesn't yet
+  tell the top of a library from the rest of it.
+
+No snapshot, wire or closure-field change, and what each card does is the same.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_dies_moves_8743_test.go`, `…_dies_rewards_8743_test.go` and
+  `…_graveyard_sets_8743_test.go`: one Wrath of God over each row. The batches that don't ask end in the same state in
+  both orders. The ones that ask are shown to end differently.
+- `effects/tests/ex/footprint_conformance_…_8743_test.go`: a conformance case for each step, and what each refuses.
+
+**Back-out.** Having `addDiesMoveStepLocked` return false brings back every prompt but those of Boss's Chauffeur,
+Atsushi, Reveillark and Persistent Constrictor, whose rows go back to closures or to the old refusal.
+
+## Amendment 2026-12-27 (hundred and twenty-third) — "an artifact" and "mana value N or greater" entry filters (#8531, #8601) · Accepted · S75
+
+data115's round (#8531) found Simulacrum Synthesizer's "whenever another artifact you control with mana value 3 or
+greater enters" in a closure the check couldn't read, so Sai, Master Thopterist's Thopter beside Vedalken Archmage's
+draw asked "Simulacrum Synthesizer watches permanents entering the battlefield" five times in seed 11510803. Reckless
+Fireweaver's "whenever another artifact you control enters" did the same beside Young Pyromancer's Elemental (#8601).
+
+1. **Two more filters on `EntryWatch`.** `Artifact`: only an artifact entering. A typed token template that doesn't
+   name artifact is not one, unless a static could change card types (`boardTypeChange.cardTypes`). `MinManaValue`:
+   only a permanent whose mana value is at least N as it enters. A token step now records its template's mana value
+   (`FootprintStep.TokenManaValue`) and whether it is known (`TokenManaValueKnown`: a typed template whose mana cost
+   reads, zero for one with none, CR 202.3a). Entries from a returned card, and token copies, stay unknown.
+2. **What can change the mana value.** Only a copy effect (CR 707.2). The template's value is not read when the board
+   has a Layer 1 or Layer 4 static (`cardTypes`), or a permanent with an undeclared replacement
+   (`boardHasUndeclaredReplacementLocked`): no declared `ReplacementModification` makes a permanent enter as a copy.
+3. **The cards.** `AnotherArtifactEnteredUnderYourControl` names the condition fifteen cards had each wrapped in a
+   function of their own (Reckless Fireweaver, Ingenious Artillerist, Lumengrid Sentinel and the rest), and the registry
+   declares `{Artifact, YourControl}` for it. Mechan Assembler, which adds "once each turn", declares it on its row.
+   Simulacrum Synthesizer's Construct row declares `{Artifact, YourControl, MinManaValue: 3}`. The
+   registry declares `{Artifact, YourControl}` for every row whose condition is `ArtifactEnteredUnderYourControl` or
+   `NeoB04ArtifactYouControlEntered` (Quicksmith Genius, Thopter Architect, Steelfin Whale and the other rows built on
+   them), as it does the creature predicates (#8340). What each row does is unchanged.
+
+### Tests
+
+- `game/trigger_independence_entry_artifact_mv_8531_test.go`: the filters and `templateManaValue`.
+- `effects/tests/to/trigger_independence_entry_artifact_mv_8531_test.go`: Sai's Thopter beside Vedalken Archmage's
+  draw gives no prompt with Simulacrum Synthesizer out (on the base it asked with data115's reason), and makes no
+  Construct.
+- `TestRecklessFireweaverWatchesOnlyArtifacts`, in the same file: an Elemental beside Guttersnipe doesn't ask, and a
+  Treasure does.
+- `TestEntryWatchRowsMatchOnlyTheirFilter` probes every `Artifact` row with a nonartifact creature, a land and an
+  opponent's artifact, and every `MinManaValue` row with artifacts of mana value N-1 and N.
+
+**Back-out.** Dropping the two fields brings the prompts back.
+
+## Amendment 2026-12-27 (hundred and twenty-fourth) — Smothering Tithe's {2}, paid or declined by the drawer, beside items that aren't taxes (#8736) · Accepted · S75
+
+**Owner decision (2026-12-27, on #8736):** yes, with the limits the issue lists. A fixed mana payment another player
+decides is a declared step. It still asks when another item changes the payer's mana or costs, reads the Treasure a
+decline makes, or could take the payer out of the game.
+
+1. **The declaration.** Smothering Tithe's row declares `ManaTax{Mana: "{2}", Treasures: 1}`. The registry stamps the
+   Treasure as the step `CreateToken` declares for it, on `TriggeredAbility.ManaTaxDecline`; a card file never sets
+   that field. The closure is unchanged.
+2. **How it is read** (`declinedTaxAccessLocked`, step `FootprintPayerMayPayTax`, "payer_may_pay_tax"). The payer is
+   the player the triggering draw names, and must be another player than the item's controller and still in the game.
+   The item spends the payer's mana (`manaOf`), as ward's does. Its decline is the Treasure step, the most it can do, so
+   an item that reads the Treasure, or a permanent that reacts to a token or an artifact entering, asks as beside any
+   token maker. The payment's tap and mana events go to the reactor rule. The payer decides, so the item is optional
+   with the payer as its chooser: an item that shows them a hidden card first asks (`optionalOrderShows`).
+3. **What still asks.** The item is left undescribed when the payer has a mana ability that costs more than a tap, a
+   "pay life for mana" grant, or when any permanent has a triggered mana ability. Beside it, another item asks when it
+   spends the payer's mana, adds mana to their pool, puts a permanent under them or writes one they own or control, or
+   when the batch's life loss or draws could eliminate the payer (CR 104.3b, 104.3c). The last two checks now cover
+   ward's payer too: a ward's payer who leaves the game takes the spell it guards with them (CR 800.4a).
+4. **Not a tax batch.** A batch made only of Tithes is not read by #7755's tax-batch rule, which doesn't place the
+   Treasure. Two Tithe items of one draw of two cards are interchangeable and skip as before.
+
+No snapshot, wire or closure-field change.
+
+### Tests
+
+- `effects/tests/to/trigger_tax_tithe_8736_test.go`: the row's declaration; `TestSmotheringTitheBesideSheoldredDoesNotAsk`
+  (one card and two, paid and declined); the drawer at 2 beside Sheoldred, and Reckless Fireweaver beside the
+  Treasure, still ask.
+- `effects/tests/to/trigger_tax_batch_7755_test.go`: `TestDeclaredManaTaxesDoOnlyWhatTheyDeclare` resolves Tithe paid
+  and declined and checks the Treasure goes to its controller and nothing else happens.
+
+**Back-out.** Dropping the row's `ManaTax` brings the prompt back.
+
+## Amendment 2026-12-27 (hundred and twenty-fifth) — "a +1/+1 counter on target …" rows built on B36CounterOnChosenAnimal declare their step (trig113 audit) · Accepted · S75
+
+The trig113 audit (24 precon-table games, seeds 11300000–11300503) found Deeproot Elite's "put a +1/+1 counter on target
+Merfolk you control" asking beside Topography Tracker's Map (seed 11300101, turn 5): *"The game can't yet compare
+Deeproot Elite's trigger with the others"*. Its body, `effects.B36CounterOnChosenAnimal`, shared by 29 card files, was
+a closure that does exactly what `CounterOnChosenTarget{+1/+1, 1}` does: the first card target still legal gets the
+counter (CR 608.2b).
+
+1. **The helper is a Do.** `B36CounterOnChosenAnimal` is now `Do(CounterOnChosenTarget{Kind: +1/+1, N: 1})`, so every
+   triggered row built on it declares `FootprintCounterOnTargets` and is read like Strixhaven Rivalry's (#8089).
+   Activated abilities and spells that use it resolve the same way.
+2. **Deeproot Elite's filter as data.** Its row declares `EntryWatch{Subtypes: Merfolk, YourControl}`, so a Map or a
+   Clue entering doesn't make it a reactor. `TestEntryWatchRowsMatchOnlyTheirFilter` holds it to that.
+
+No snapshot, wire or closure-field change.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_counter_on_chosen_trig113_test.go`: the helper is a Do of one step; five rows
+  declare the step; Topography Tracker entering beside Deeproot Elite gives no prompt, one Map and one counter.
+
+**Back-out.** Restoring the closure brings the prompts back.
+
+## Amendment 2026-12-27 (hundred and twenty-sixth) — a token count of creatures with defender, and an entry filter by keyword (#8990) · Accepted · S75
+
+The trig113 audit (24 games on the six precon tables, develop `a028c5ea1`) saw Wingmantle Chaplain's batches ask "The
+game can't yet compare Wingmantle Chaplain's trigger with the others" twice, on seed 11300003 turns 8 and 9. Its enter
+row, "create a 1/1 white Bird creature token with flying for each creature with defender you control", was a closure,
+so it declared nothing. Its other row, "whenever another creature you control with defender enters, create a Bird",
+watched every entry, so it was read as reacting to the Birds and to Thopter Engineer's Thopter.
+
+1. **`FootprintStep.AmountFromDefendersYouControl`** marks a token step whose count is the item's controller's
+   creatures with defender, read through the layers as it resolves (`effects.CreateTokensForEachDefenderYouControl`).
+   The step reads every permanent of that player with defender (a noncreature one too, since a type change could make
+   it count), so a write to one is an object tie. `defenderSetMayChangeLocked` also asks beside an item that:
+   - puts a card onto the battlefield under that player, whose keywords the footprint doesn't know;
+   - makes a token there whose template has defender, or an entry it doesn't record;
+   - takes a permanent off the battlefield or changes control of one;
+   - grants keywords, subtypes or abilities (`FootprintKeywordOnSubject`, `FootprintGrantTargets`);
+   - changes anything at all while a static on the board could grant or remove defender, or change what is a creature
+     (`keywordStaticInPlayLocked`). That covers every static except a layer-7 P/T change that removes no abilities, an
+     attack permission for its own source, and a keyword grant that declares `GrantsKeywords` without the keyword.
+     Thopter Engineer's haste is one of the skipped kinds.
+2. **`EntryWatch.Keyword`** narrows an entry watcher to permanents entering with that keyword. A token entry now
+   carries its template's keywords. The filter is read off them only while `keywordStaticInPlayLocked` finds no
+   static. A card entering might have any keyword, so it always matches. The Chaplain's second row declares
+   `{Creature, YourControl, Keyword: "defender"}`.
+3. **Not folded.** A copy's or a land's own enter row with this step is not folded into the item that put it there
+   (`foldableTokenEntryStep`, `foldableLandEntryStep`), because the count would read a board the copy isn't on yet.
+
+**Still asks:** the Chaplain's offspring copy (#8488), Tataru Taru's enter row (a closure in which an opponent decides
+whether to draw), and every case in point 1.
+
+No snapshot, wire or closure-field change.
+
+### Tests
+
+- `trigger_defender_count_8990_test.go` (game): what the count reads, and the reason given beside a Thopter, a draw, a
+  gain, a counter on another creature, a Plant with defender, a destroy, a counter on the defender and a manifest.
+  Statics: a haste grant and an anthem don't ask; a defender grant, an undeclared layer-6 static and a type change do.
+  The keyword entry filter: a Bird doesn't match, but a Plant with defender, a token with unknown keywords, and a card
+  do.
+- `trigger_independence_defender_count_8990_test.go` (`effects/tests/to`): the Chaplain and Thopter Engineer entering
+  together don't ask, with 1 Bird made. With a second Chaplain already in play they make 3 Birds. Both asked before
+  this change. Every row with a keyword entry filter is probed against its `AppliesTo`.
+- `footprint_conformance_test.go`: the step does only what it declares, on a board with two defenders of mine, one
+  creature of mine without defender, and an opponent's defender.
+
+**Back-out.** Restoring the Chaplain's closure and dropping its `EntryWatch` brings the prompts back.

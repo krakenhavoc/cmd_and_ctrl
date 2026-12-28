@@ -20,7 +20,7 @@ func init() {
 		OracleID:     "d2497a5e-ff2b-4024-9b14-634304d583fe",
 		Name:         "Sea God's Scorn",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets, Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets, Answers: game.AnswerRemove, RemovesByBounce: true},
 		Targets:      effects.TargetPermanent("up to three target creatures and/or enchantments", effects.Or(effects.Creature(), effects.Enchantment())).WithCount(0, 3),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.BounceEachLegalTarget(ctx.Game, item)

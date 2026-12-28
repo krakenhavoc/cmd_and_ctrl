@@ -34,9 +34,10 @@ func init() {
 					if item.Trigger == nil {
 						return nil
 					}
+					ctx := effects.NewContext(g, item)
 					for _, id := range []uuid.UUID{item.Trigger.Event.CardID, item.SourceCardID} {
 						if effects.OnBattlefield(g, id) {
-							if err := g.AddCounterForEffect(id, "+1/+1", 1); err != nil {
+							if err := (effects.AddCounter{Target: id, Kind: game.CounterPlusOne, N: 1}).Apply(ctx); err != nil {
 								return err
 							}
 						}

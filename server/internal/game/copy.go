@@ -317,15 +317,22 @@ func (v PrintedValues) singleFaced() PrintedValues {
 // faceDownCopiableValues is CR 708.2's copiable values for a CR 708.2
 // object: its body — listed or CR 708.2a's default — and nothing else.
 // No name, no mana cost, no colour, no oracle ID (so no catalog
-// entry, which is "no text"), no art.
+// entry, which is "no text"), no art. A disguised or cloaked body lists
+// ward {2} as well (CR 702.168a, 701.58a), which the copy has as an
+// ability of its own: it is not face down, so faceDownWardLocked never
+// answers for it.
 func faceDownCopiableValues(src Card) PrintedValues {
 	body := faceDownCharacteristic(src)
-	return PrintedValues{
+	v := PrintedValues{
 		TypeLine:       composeTypeLine(body.Supertypes, body.Types, body.Subtypes),
 		Power:          body.Power,
 		Toughness:      body.Toughness,
 		PrintedPTKnown: typeListHas(body.Types, "creature"),
 	}
+	if src.FaceDownKind.HasWard() {
+		v.GrantAbility(FaceDownWardGrantKey)
+	}
+	return v
 }
 
 // printedValuesOf is the card's flat printed fields as PrintedValues,

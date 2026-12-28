@@ -375,6 +375,7 @@ func TestBNS42ZealousConscriptsStealsAnyPermanent(t *testing.T) {
 			t.Fatalf("AdvanceStep: %v", err)
 		}
 	}
+	effectstest.DiscardIfOwed(t, g)
 	effectstest.PassPriorityAroundTable(t, g)
 	if effectstest.ControllerOf(t, g, land) != opp.ID {
 		t.Error("the land did not return at end of turn")

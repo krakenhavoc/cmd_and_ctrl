@@ -394,6 +394,20 @@ type StackItem struct {
 	// item without such a clause.
 	TargetChoosers []TargetChooser
 
+	// TargetObjects is the object each card target was as it was chosen,
+	// so a card that left and came back is not taken for it
+	// (target_object.go). Written as the targets are announced or
+	// changed, carried by clone and snapshot, and dropped as the item
+	// begins to resolve. Nil for an item with no card target.
+	TargetObjects []ObjectRef
+
+	// IllegalTargets are the targets that were illegal as this item began
+	// to resolve; for a spell, only the ones that had become new objects
+	// (settleSpellTargetsLocked). A step that runs after a prompt or a replaced
+	// move gets the item back as an AskedItem, which has no target
+	// clauses to judge them by again. Nil when every target was legal.
+	IllegalTargets []TargetRef
+
 	// ModeChooser is the opponent who chose this spell's mode, for a
 	// spell whose ModeSpec is ChosenByOpponent ("An opponent chooses one
 	// —", CR 700.2e, #5771): the "that player" of its bullets (Fatal

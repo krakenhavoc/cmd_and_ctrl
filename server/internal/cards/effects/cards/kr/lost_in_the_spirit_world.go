@@ -23,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "a37adc18-ea11-4972-8d04-936cf3fe2613",
 		Name:         "Lost in the Spirit World",
+		Purpose:      game.Purpose{RemovesByBounce: true},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("up to one target creature").WithCount(0, 1),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

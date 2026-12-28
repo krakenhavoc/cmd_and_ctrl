@@ -26,9 +26,12 @@ func init() {
 		Name:         "No Witnesses",
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDestroy}},
-		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
+		OnResolve: effects.ResolveSteps(effects.Instruction(func(ctx *effects.Context) error {
 			creatures := map[uuid.UUID]int{}
 			for _, c := range ctx.Game.BattlefieldCardsForEffect() {
+				if !ctx.Game.SeesForEffect(ctx.Controller(), &c) {
+					continue
+				}
 				if c.IsCreature() {
 					creatures[c.Controller]++
 				}
@@ -52,7 +55,9 @@ func init() {
 					return err
 				}
 			}
-			return effects.WrathDestroyAllCreatures(item, ctx)
-		},
+			return nil
+		}), effects.Instruction(func(ctx *effects.Context) error {
+			return effects.WrathDestroyAllCreatures(ctx.Item, ctx)
+		})),
 	})
 }

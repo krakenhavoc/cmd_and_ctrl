@@ -26,7 +26,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{T}, Sacrifice a creature: Destroy target nonblack creature.",
-			Purpose: game.Purpose{Answers: game.AnswerRemove | game.AnswerSacOutlet},
+			Purpose: game.Purpose{Answers: game.AnswerRemove | game.AnswerSacOutlet, DestroysTarget: true},
 			Cost:    effects.Plus(effects.TapCost(), effects.SacrificeACreature()),
 			Targets: effects.TargetCreature("target nonblack creature", effects.NonBlack()),
 			Effect:  effects.DestroyFirstLegalCardTarget,

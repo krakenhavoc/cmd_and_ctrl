@@ -22,10 +22,8 @@ import (
 // amount to it on resolution. The SOURCE is the Nemesis, as printed,
 // so its colour is what a prevention check sees; a Nemesis that
 // died to the damage still deals it, because the damage path does
-// not need the source on the battlefield. "Any OTHER target" is
-// enforced at resolution (Aang, Swift Savior's posture — a target
-// clause cannot name the instance it hangs off): a Nemesis chosen as
-// its own target is skipped rather than damaged.
+// not need the source on the battlefield. "Any OTHER target"
+// leaves the Nemesis out of its own legal targets (Another).
 //
 // "They can't gain life for the rest of the game" is ADR 0107 §5's
 // rest-of-the-game grant (CR 119.7, CR 611.2a, #1880), written only

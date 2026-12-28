@@ -27,7 +27,7 @@ func init() {
 		Name:         "Warzone Duplicator",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(
+			effects.TriggerWithPurpose(effects.Targeting(
 				effects.WhenThisEnters("Warzone Duplicator — return target creature an opponent controls with lesser power to its owner's hand",
 					func(g *game.Game, item *game.StackItem) error {
 						ctx := effects.NewContext(g, item)
@@ -39,7 +39,7 @@ func init() {
 					}),
 				effects.RelativeToSource(effects.TargetCreature("target creature an opponent controls with power less than this creature's power",
 					effects.OpponentControls()), effects.LesserPower()),
-			),
+			), game.Purpose{RemovesByBounce: true}),
 		},
 	})
 }

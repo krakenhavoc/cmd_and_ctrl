@@ -29,11 +29,14 @@ func init() {
 		ManaAbilities: []effects.ManaAbility{{
 			Cost:  effects.ManaAbilityCost{Tap: true},
 			Label: "Add {G} for each Elf on the battlefield",
-			ProducedAmount: func(g *game.Game, _, source uuid.UUID) game.ManaAmount {
+			ProducedAmount: func(g *game.Game, controller, source uuid.UUID) game.ManaAmount {
 				// "Elf" is a word of the source's text (CR 612.2, #3984).
 				elf := g.TextReaderOfForEffect(source).TextSubtype("Elf")
 				n := 0
 				for _, c := range g.BattlefieldCardsForEffect() {
+					if !g.SeesForEffect(controller, &c) {
+						continue
+					}
 					if c.HasSubtype(elf) {
 						n++
 					}

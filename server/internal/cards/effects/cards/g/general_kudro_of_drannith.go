@@ -27,7 +27,7 @@ import (
 func init() {
 	trigger := effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 		c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
-		return ok && c.IsCreature() && c.HasSubtype(source.TextSubtype("Human"))
+		return ok && c.HasSubtype(source.TextSubtype("Human"))
 	}, "General Kudro of Drannith — exile target card from an opponent's graveyard", effects.ExileTheFirstLegalTarget)
 	trigger.Targets = effects.TargetCardInGraveyard("target card from an opponent's graveyard", effects.Not(effects.YouOwn()))
 	effects.Register(effects.Spec{
@@ -47,7 +47,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{trigger},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}, Sacrifice two Humans: Destroy target creature with power 4 or greater.",
-			Purpose: game.Purpose{Answers: game.AnswerRemove | game.AnswerSacOutlet},
+			Purpose: game.Purpose{Answers: game.AnswerRemove | game.AnswerSacOutlet, DestroysTarget: true},
 			Cost:    effects.Plus(effects.ManaCost("{2}"), effects.SacrificeN(2, "two Humans", effects.HasSubtype("Human"))),
 			Targets: effects.TargetCreature("target creature with power 4 or greater", effects.PowerGE(4)),
 			Effect: func(g *game.Game, item *game.StackItem) error {

@@ -22,7 +22,10 @@ func Cmdr2B17SquirrelMobPT() game.StaticAbility {
 		Apply: func(c *game.Characteristic, _ *game.Card, g *game.Game, source *game.Card) {
 			n := 0
 			for _, o := range g.Battlefield.Cards {
-				if o.InstanceID != source.InstanceID && o.IsCreature() && o.HasSubtype(source.TextSubtype("Squirrel")) {
+				if !g.SeesForEffect(source.Controller, &o) {
+					continue
+				}
+				if o.InstanceID != source.InstanceID && o.HasSubtype(source.TextSubtype("Squirrel")) {
 					n++
 				}
 			}

@@ -38,6 +38,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}{U}{U}, {T}: Return target permanent that isn't enchanted to its owner's hand.",
+			Purpose: game.Purpose{RemovesByBounce: true},
 			Cost:    effects.Plus(effects.ManaCost("{2}{U}{U}"), effects.TapCost()),
 			Targets: effects.TargetPermanent("target permanent that isn't enchanted", effects.B15NotEnchanted()),
 			Effect:  effects.BounceTheTargetToHand,

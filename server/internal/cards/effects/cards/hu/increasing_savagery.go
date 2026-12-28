@@ -16,7 +16,7 @@ func init() {
 		OracleID:         "616c7f45-5295-4b8c-a828-ff3a5ba4d917",
 		Name:             "Increasing Savagery",
 		Completeness:     effects.CompletenessFull,
-		Targets:          effects.TargetCreature("target creature"),
+		Targets:          effects.Beneficial(effects.TargetCreature("target creature")),
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Flashback("{5}{G}{G}")},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

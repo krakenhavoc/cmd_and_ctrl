@@ -33,7 +33,7 @@ func init() {
 			{
 				Key: stickyKavuDaredevilBounce,
 				Triggered: []game.TriggeredAbility{
-					effects.Optional(effects.Targeting(
+					effects.TriggerWithPurpose(effects.Optional(effects.Targeting(
 						effects.WhenThisDies("Sticky Kavu Daredevil sticker — you may return target creature to its owner's hand",
 							func(g *game.Game, item *game.StackItem) error {
 								ctx := effects.NewContext(g, item)
@@ -44,7 +44,7 @@ func init() {
 								return effects.BounceToHand{Target: id}.Apply(ctx)
 							}),
 						effects.TargetCreature("target creature")),
-						"Return target creature to its owner's hand?"),
+						"Return target creature to its owner's hand?"), game.Purpose{RemovesByBounce: true}),
 				},
 				Text: "Whenever this permanent dies, you may return target creature to its owner's hand.",
 			},

@@ -761,6 +761,10 @@ var playerScopedActions = map[Type]struct{}{
 // declaration whose priority is parked with nobody left declaring — a
 // sandbox verb that took the last attacker out of combat, say.
 //
+// SettleHandSizeDiscard keeps the number a cleanup discard asks for in
+// step with the hand and the maximum, which an action can change while
+// the discard is owed (CR 514.1).
+//
 // #2881: SettlePassTurn last, so an active player who passed the turn
 // passes again whenever this action handed them priority — an
 // opponent's pass, an answered prompt, a resolution.
@@ -773,6 +777,7 @@ func Dispatch(g *game.Game, a Action) error {
 	err := dispatch(g, a)
 	g.SettleResolution()
 	g.SettleBlockDeclaration()
+	g.SettleHandSizeDiscard()
 	g.SettlePassTurn()
 	if err == nil {
 		commitLoopStep(g, draft, a)

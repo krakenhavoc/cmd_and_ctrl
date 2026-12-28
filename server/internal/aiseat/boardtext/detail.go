@@ -2,6 +2,7 @@ package boardtext
 
 import (
 	"fmt"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -40,7 +41,8 @@ func gameNotes(v *protocol.GameView, me string) string {
 func writeSeatDetail(b *strings.Builder, v *protocol.GameView, s *protocol.PlayerView, me string, max int, opts Options) {
 	var facts []string
 	// The land drop is only worth a word on the turn it can be used.
-	if as := seatAt(v, v.Turn.ActiveSeat); as != nil && as.ID == s.ID && s.LandDropsPerTurn > 0 {
+	active := func(p *protocol.PlayerView) bool { return p.ID == s.ID }
+	if s.LandDropsPerTurn > 0 && slices.ContainsFunc(v.TurnTakers(v.Turn.ActiveSeat), active) {
 		facts = append(facts, fmt.Sprintf("land drops used %d of %d", s.LandsPlayedThisTurn, s.LandDropsPerTurn))
 	}
 	if ready, all := manaSources(v, s.ID); all > 0 {
@@ -394,8 +396,11 @@ func seatByID(v *protocol.GameView, id string) *protocol.PlayerView {
 // stackDetail is what a responder needs of a stack item beyond its name
 // and targets: X, modes, how it was cast, whether it can be answered, and
 // an ability's printed text (a spell's is one `card` call away).
-func stackDetail(it *protocol.StackItemView) string {
+func stackDetail(v *protocol.GameView, it *protocol.StackItemView) string {
 	var notes []string
+	if p := seatByID(v, it.AboutPlayer); p != nil {
+		notes = append(notes, "for "+p.Name)
+	}
 	if it.XValue > 0 {
 		notes = append(notes, "X = "+strconv.Itoa(it.XValue))
 	}

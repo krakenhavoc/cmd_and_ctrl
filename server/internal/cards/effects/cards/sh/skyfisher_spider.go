@@ -47,16 +47,7 @@ func init() {
 				},
 				OptionalPrompt: &game.TriggerOptionalPrompt{Question: "Skyfisher Spider — gain 1 life for each creature card in your graveyard and exile it?"},
 				Key:            "Skyfisher Spider — you may gain 1 life for each creature card in your graveyard; if you do, exile this card",
-				Effect: func(g *game.Game, item *game.StackItem) error {
-					ctx := effects.NewContext(g, item)
-					if err := (effects.GainLife{Amount: effects.B11CreatureCardsInGraveyard(g, item.Controller)}).Apply(ctx); err != nil {
-						return err
-					}
-					if z := g.FindCardZoneForEffect(item.SourceCardID); z == nil || z.Kind != game.ZoneGraveyard {
-						return nil
-					}
-					return effects.ExileTarget{Target: item.SourceCardID}.Apply(ctx)
-				},
+				Effect:         effects.Do(effects.GainPerCreatureInGraveyardExileThis{}),
 			},
 		},
 	})

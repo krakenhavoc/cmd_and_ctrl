@@ -94,11 +94,19 @@ func (st *state) hostWorth(cfg Config, c *protocol.CardView) float64 {
 
 // auraTargetsValue prices the targets of an Aura spell that declares
 // purpose; a target auraHostPrice does not decide keeps targetsValue's.
+// A player is a Curse's pick (#9050): with Config.CursePicksLastingSeat
+// and DeclaredCursePicksLastingSeat it is priced by the seat that keeps
+// it, as an undeclared Curse's is, not as damage at that player
+// (curse_player.go).
 func (st *state) auraTargetsValue(cfg Config, purpose string, targets []targetRef) float64 {
 	var v float64
 	for _, t := range targets {
 		if hv, ok := st.auraHostPrice(cfg, purpose, t); ok {
 			v += hv
+			continue
+		}
+		if cfg.CursePicksLastingSeat && cfg.DeclaredCursePicksLastingSeat && t.Kind == "player" {
+			v += st.cursedSeatValue(cfg, t.ID)
 			continue
 		}
 		v += st.targetsValue(cfg, []targetRef{t})

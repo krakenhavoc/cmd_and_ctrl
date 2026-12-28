@@ -70,7 +70,7 @@ func teferiTimelessVoyagerPhaseOut(ctx *effects.Context) error {
 	if len(ids) == 0 {
 		return nil
 	}
-	if err := (effects.PhaseOut{Targets: ids}).Apply(ctx); err != nil {
+	if err := (effects.PhaseOut{Targets: ids}).Apply(ctx.AsGroupMember()); err != nil {
 		return err
 	}
 	ctx.Game.CantPhaseInThroughYourNextTurnForEffect(ctx.Controller(), ids...)

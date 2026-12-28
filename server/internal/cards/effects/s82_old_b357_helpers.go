@@ -39,8 +39,9 @@ func S82OldB357OpponentOwnsExiledCard(g *game.Game, you uuid.UUID) bool {
 // damage would be dealt, for the Equipment's controller.
 func S82OldB357PreventXDamageToEquipped(label string) game.ReplacementEffect {
 	return game.ReplacementEffect{
-		Watches:    []game.EventKind{game.EventDealDamage},
-		Prevention: true, // CR 615.1a
+		Watches:         []game.EventKind{game.EventDealDamage},
+		Prevention:      true,                          // CR 615.1a
+		PreventionNames: game.PreventionNamesRecipient, // CR 801.13b
 		AppliesTo: func(ev *game.ReplacementEvent, _ *game.Game, src *game.Card) bool {
 			return src != nil && ev.Kind == game.RepEventDamage && ev.DamageAmount > 0 && src.IsAttachedTo(ev.DamageTarget)
 		},

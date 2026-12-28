@@ -12,12 +12,15 @@ import "github.com/google/uuid"
 //	  don't have the city's blessing, you get the city's blessing for
 //	  the rest of the game."
 //	702.131b Ascend on a permanent represents a static ability. It means
-//	  "Any time you control ten or more permanents, you get the city's
-//	  blessing for the rest of the game."
-//	702.131c The city's blessing is a player designation. It stays with
-//	  the player for the rest of the game, even if the permanent that
-//	  caused them to get it leaves the battlefield or they no longer
-//	  control ten or more permanents.
+//	  "Any time you control ten or more permanents and you don't have
+//	  the city's blessing, you get the city's blessing for the rest of
+//	  the game."
+//	702.131c The city's blessing is a designation that has no rules
+//	  meaning other than to act as a marker that other rules and effects
+//	  can identify.
+//	702.131d After a player gets the city's blessing, continuous effects
+//	  are reapplied before the game checks to see if the game state or
+//	  preceding events have matched any trigger conditions.
 //
 // (ADR 0096's 2026-10-08 amendment, #2696.)
 //
@@ -31,18 +34,12 @@ import "github.com/google/uuid"
 //
 // TWO WAYS TO GET IT, one per half of the rule:
 //
-//   - A PERMANENT with ascend (702.131b) is a static ability that has
-//     been true "any time" the controller has ten permanents. The
-//     engine settles it in earnedDesignationsSweepLocked
-//     (earned_designations.go, shared with storied's enduring story,
-//     CR 702.195), run from the same
-//     pass as the state-based actions: it is not one (704 does not list
-//     it), but that pass is the one place that runs after every action
-//     with the board settled and before any player receives priority,
-//     which is exactly when an "any time" static is observable. A
-//     permanent that enters as the tenth, a token that arrives, a
-//     control change, or a keyword granted to a permanent already
-//     there all reach it the same way.
+//   - A PERMANENT with ascend (702.131b) is a static ability, true "any
+//     time" the controller has ten permanents. The engine settles it in
+//     earned_designations.go, shared with storied's enduring story (CR
+//     702.195): as a permanent enters, before anything triggers on it,
+//     and in the same pass as the state-based actions for everything
+//     else.
 //   - An INSTANT or SORCERY with ascend (702.131a) checks as it
 //     resolves (ascendSpellLocked), before the rest of the spell, so
 //     "if you have the city's blessing, instead …" reads the answer the

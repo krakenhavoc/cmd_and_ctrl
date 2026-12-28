@@ -26,7 +26,7 @@ func init() {
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: effects.ResolveSteps(
 			effects.OnTheTargetCard(func(ctx *effects.Context, id uuid.UUID) error {
-				return effects.BoostUntilEOT{Target: id, Power: 2, Toughness: 2, Label: "Take Heart — +2/+2"}.Apply(ctx)
+				return effects.BoostUntilEOT{Target: id, Power: 2, Toughness: 2, Label: "Take Heart — +2/+2"}.Apply(ctx.AsGroupMember())
 			}),
 			effects.Instruction(func(ctx *effects.Context) error {
 				n := 0

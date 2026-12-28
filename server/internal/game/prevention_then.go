@@ -95,6 +95,10 @@ func (g *Game) runReplaceLocked(ev *ReplacementEvent, a activeReplacement) {
 		}
 		return
 	}
+	if a.effect.DrawInstructionEachDrawOne {
+		g.applyDrawRewriteLocked(ev, a)
+		return
+	}
 	if a.effect.KeywordInstead.key != "" {
 		g.recordKeywordInsteadLocked(ev, a)
 		return

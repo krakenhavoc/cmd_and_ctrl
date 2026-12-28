@@ -221,6 +221,7 @@ func splitMeldedForMove(m Card, dst ZoneKind) []Card {
 	if len(out) == 2 {
 		out[0].MeldSplitFrom = ObjectRef{ID: out[1].InstanceID, Epoch: out[1].ObjectEpoch}
 	}
+	linkSplitParts(out)
 	return out
 }
 
@@ -357,6 +358,15 @@ func (g *Game) ownersZoneForPassengerLocked(dst *Zone, id uuid.UUID) *Zone {
 //
 // Caller must hold g.mu.
 func (g *Game) sendMeldPassengersOnLocked(moved Card, command *Zone, dst ZoneKind, actor uuid.UUID, mark leaveMark) {
+	g.sendMeldPassengersOnAtLocked(moved, command, dst, actor, false, 0, mark)
+}
+
+// sendMeldPassengersOnAtLocked is sendMeldPassengersOnLocked for a move to a
+// library that named a place in it: the bottom, or a depth from the top
+// (#9409).
+//
+// Caller must hold g.mu.
+func (g *Game) sendMeldPassengersOnAtLocked(moved Card, command *Zone, dst ZoneKind, actor uuid.UUID, toBottom bool, depth int, mark leaveMark) {
 	if command == nil || command.Kind != ZoneCommand {
 		return
 	}
@@ -390,7 +400,7 @@ func (g *Game) sendMeldPassengersOnLocked(moved Card, command *Zone, dst ZoneKin
 			continue
 		}
 		passenger := Card{MeldedFrom: []Card{{}, card}}
-		g.landMeldPassengersLocked(passenger, ZoneBattlefield, to, actor, false, 0, false, mark)
+		g.landMeldPassengersLocked(passenger, ZoneBattlefield, to, actor, toBottom, depth, false, mark)
 	}
 }
 
@@ -535,27 +545,6 @@ func depthIf(ok bool, depth int) int {
 		return 0
 	}
 	return depth
-}
-
-// meldSplitPartnerInExileLocked is CR 712.21c for the exile returns: the
-// other card a melded permanent became as it was exiled, when `cardID`
-// is the card that carried it and that other card is still the object
-// the split put into exile. uuid.Nil otherwise.
-//
-// Caller must hold g.mu.
-func (g *Game) meldSplitPartnerInExileLocked(cardID uuid.UUID) uuid.UUID {
-	if g.Exile == nil {
-		return uuid.Nil
-	}
-	c, ok := g.cardInZoneLocked(g.Exile, cardID)
-	if !ok || c.MeldSplitFrom.ID == uuid.Nil {
-		return uuid.Nil
-	}
-	p, ok := g.cardInZoneLocked(g.Exile, c.MeldSplitFrom.ID)
-	if !ok || p.ObjectEpoch != c.MeldSplitFrom.Epoch {
-		return uuid.Nil
-	}
-	return p.InstanceID
 }
 
 // objectRefPtr and objectRefValue carry Card.MeldSplitFrom through the

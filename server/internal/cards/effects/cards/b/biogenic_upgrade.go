@@ -26,7 +26,7 @@ func init() {
 		OracleID:     "30812870-87c0-469c-95a5-811d5a181e72",
 		Name:         "Biogenic Upgrade",
 		Completeness: effects.CompletenessFull,
-		Targets: effects.TargetCreature("one, two, or three target creatures").
+		Targets: effects.Beneficial(effects.TargetCreature("one, two, or three target creatures")).
 			WithCount(1, 3).Dividing(effects.Divide(3)),
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error { return effects.PutDividedCounters(ctx, game.CounterPlusOne) }),

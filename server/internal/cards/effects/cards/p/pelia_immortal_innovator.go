@@ -22,8 +22,8 @@ func init() {
 		Name:         "Pelia, Immortal Innovator",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.WhenThisEnters("Pelia, Immortal Innovator — return target creature an opponent controls to its owner's hand",
-				effects.BounceTheTargetToHand), effects.TargetCreature("target creature an opponent controls", effects.OpponentControls())),
+			effects.TriggerWithPurpose(effects.Targeting(effects.WhenThisEnters("Pelia, Immortal Innovator — return target creature an opponent controls to its owner's hand",
+				effects.BounceTheTargetToHand), effects.TargetCreature("target creature an opponent controls", effects.OpponentControls())), game.Purpose{RemovesByBounce: true}),
 		},
 	})
 }

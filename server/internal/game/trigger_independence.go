@@ -3,6 +3,7 @@ package game
 import (
 	"reflect"
 	"sort"
+	"strings"
 
 	"github.com/google/uuid"
 )
@@ -147,6 +148,15 @@ const (
 	// The item writes the spell or ability its triggering event names and
 	// spends the mana of the player who controls it.
 	FootprintWardTax FootprintKind = "ward_tax"
+	// FootprintPayerMayPayTax: the player the item's triggering event
+	// names may pay the fixed generic mana in ManaCost as the item
+	// resolves, and the steps after it are what happens if they don't
+	// (Smothering Tithe's "that player may pay {2}. If the player doesn't,
+	// you create a Treasure token", #8736, ADR 0018's amendment of
+	// 2026-12-27). Read off the row's declared ManaTax
+	// (declinedTaxAccessLocked). The payer decides, so the item is
+	// optional with the payer as its chooser.
+	FootprintPayerMayPayTax FootprintKind = "payer_may_pay_tax"
 	// FootprintDoubleCountersOnSource: as many counters of kind Counter
 	// on the item's source as it has as the item resolves, if it is still
 	// on the battlefield ("double the number of +1/+1 counters on this
@@ -191,7 +201,9 @@ const (
 	// the item does nothing. The counters are placed as any counter is,
 	// through the replacements that scale them.
 	FootprintCounterOnTargets FootprintKind = "counter_on_targets"
-	// FootprintExileTargets: exile the card the item targets.
+	// FootprintExileTargets: exile the card the item targets, or each card
+	// a delayed trigger lists that is on the battlefield. A commander is
+	// refused (addExileTargetsLocked, #9122).
 	FootprintExileTargets FootprintKind = "exile_targets"
 	// FootprintDestroyTargets: destroy the permanent the item targets
 	// (Bladegriff Prototype's "destroy target nonland permanent of that
@@ -249,7 +261,9 @@ const (
 	// battlefield under its owner's control with one counter of kind
 	// Counter (undying, persist and oildying, CR 702.93a, CR 702.79a,
 	// #8284). The intervening "if" reads the departed permanent's
-	// last-known counters, which nothing can change.
+	// last-known counters, which nothing can change. The card's own "When
+	// this enters" triggers are read as part of the return
+	// (dies_return_entry_footprint.go, #8297).
 	FootprintReturnSourceFromGraveyard FootprintKind = "return_source_from_graveyard"
 	// FootprintReturnFromGraveyard: each card the item lists that is
 	// still in a graveyard returns to the battlefield under its owner's
@@ -1065,6 +1079,10 @@ type FootprintStep struct {
 	// entering tapped (EntryWatch.Tapped) does not react to such a token
 	// (#8538).
 	TokenUntapped bool
+	// TokenNoManaCost marks a FootprintCreateToken step whose template has
+	// no mana cost, so its tokens add nothing to a devotion (CR 700.5,
+	// #9494). False is the conservative value.
+	TokenNoManaCost bool
 	// TokenAttacking marks a FootprintCreateToken step whose tokens enter
 	// tapped and attacking the player the item's triggering attack is at
 	// (CR 506.3c: Soaring Lightbringer's Glimmer, #8537). The check reads
@@ -1151,6 +1169,19 @@ type FootprintStep struct {
 	// does, so any item that could change the count conflicts with it
 	// (boardAmountLocked).
 	AmountFromBoard bool
+	// AmountFromSpeed marks a FootprintCounterOnTargets step whose count
+	// is the item's controller's speed, read as it resolves ("where X is
+	// your speed": Ghirapur Grand Prix, #8545). N is unused. An item that
+	// increases that player's speed changes it (speedReads).
+	AmountFromSpeed bool
+	// AmountFromDefendersYouControl marks a FootprintCreateToken step
+	// whose count is the number of creatures with defender the item's
+	// controller controls, read through the layers as it resolves
+	// (Wingmantle Chaplain, #8990). N is unused. Each permanent of theirs
+	// with defender is read, and another item that can add one to the
+	// set, take one away or change what has defender changes it
+	// (triggerAccess.defenderCountReads, defenderSetMayChangeLocked).
+	AmountFromDefendersYouControl bool
 	// ManaCost is the cost of a FootprintMayPayMana step ("{1}{U}",
 	// #8508).
 	ManaCost string
@@ -1174,6 +1205,14 @@ type FootprintStep struct {
 	// it the reflexive trigger is undescribed and the step is accepted
 	// only while it can't be made.
 	ReflexiveGrowsChosen bool
+	// TokenManaValue is a FootprintCreateToken step's template mana
+	// value, and TokenManaValueKnown whether that is the mana value the
+	// token enters with: a typed template whose mana cost reads (zero
+	// for none, CR 202.3a). False is the conservative value. A watcher
+	// that declares a minimum mana value (EntryWatch.MinManaValue) does
+	// not react to a token known to be cheaper (#8531).
+	TokenManaValue      int
+	TokenManaValueKnown bool
 }
 
 // FootprintTokenOf describes a token template for a FootprintStep.
@@ -1187,13 +1226,26 @@ func FootprintTokenOf(tmpl Card) (key string, manual bool, keywords []string) {
 // whether it is known not to be a land.
 func FootprintTokenStep(kind FootprintKind, n int, tmpl Card) FootprintStep {
 	key, manual, keywords := FootprintTokenOf(tmpl)
+	mv, mvKnown := templateManaValue(tmpl)
 	return FootprintStep{
 		Kind: kind, N: n, TokenKey: key, TokenManual: manual, TokenKeywords: keywords,
 		TokenNonland:  footprintTemplateNonland(tmpl),
 		TokenTypeLine: tmpl.TypeLine, TokenChangeling: templateHasChangeling(tmpl),
 		TokenPower: tmpl.Power, TokenPowerKnown: templatePowerKnown(tmpl),
-		TokenUntapped: !tmpl.Tapped,
+		TokenUntapped: !tmpl.Tapped, TokenNoManaCost: tmpl.ManaCost == "",
+		TokenManaValue: mv, TokenManaValueKnown: mvKnown,
 	}
+}
+
+// templateManaValue is a token template's mana value and whether it is
+// known (#8531): a typed template whose mana cost reads, zero when it
+// has none (CR 202.3a). A token that is a copy takes its copied object's
+// mana cost (CR 707.2), but a template the footprint names is not one.
+func templateManaValue(tmpl Card) (int, bool) {
+	if tmpl.TypeLine == "" {
+		return 0, false
+	}
+	return tmpl.ParsedManaValue()
 }
 
 // templatePowerKnown reports whether a token template's Power is the
@@ -1280,6 +1332,14 @@ type triggerAccess struct {
 	// (#8616): with steps, what
 	// optionalOrderShows reads.
 	folded []FootprintStep
+	// returned is the card a dies-return puts back, when all it brings
+	// with it is its own "enters tapped" and its described entry triggers;
+	// entryGain is the most life one of those gains its controller, and
+	// entryPick is set when one of them picks a target
+	// (dies_return_entry_footprint.go, #8297).
+	returned  uuid.UUID
+	entryGain int
+	entryPick bool
 	// Players.
 	life     map[uuid.UUID]lifeDirection
 	lifeLoss map[uuid.UUID]int
@@ -1363,6 +1423,10 @@ type triggerAccess struct {
 	// that died this turn as it resolves (AmountFromNontokenDeaths,
 	// #8741).
 	deathCountReads bool
+	// defenderCountReads is set when a step counts the creatures with
+	// defender under the item's controller as it resolves
+	// (AmountFromDefendersYouControl, #8990).
+	defenderCountReads bool
 	// handMoves are the hands the item moves a card out of or into by a
 	// land it puts onto the battlefield or returns (#8572), by direction.
 	// A draw is draws'.
@@ -1384,7 +1448,8 @@ type triggerAccess struct {
 	// landWatches are the event kinds the triggers of a land the item may
 	// put onto the battlefield watch. Like tokenWatches, but the land
 	// enters after everything its own item does, so only the events of
-	// the other items count (#8572).
+	// the other items count (#8572). A creature a dies-return puts back
+	// adds its own the same way (addReturningWatchRowLocked, #8743).
 	landWatches map[EventKind]bool
 	// entryLife is the most life a land the item may put onto the
 	// battlefield asks for as it enters (a shockland's 2).
@@ -1435,6 +1500,11 @@ type triggerAccess struct {
 	// static on the board reads can change whether the item does
 	// anything (#3033).
 	boardReads bool
+	// devotionReads and artifactReads are set when the item reads its
+	// controller's devotion, or counts their artifacts, as it resolves, and
+	// ownedSetReads when it acts on each other creature they control
+	// (upkeep_row_footprints_9494.go).
+	devotionReads, artifactReads, ownedSetReads bool
 	// monarchRead is set when the item's intervening "if" asks whether
 	// its controller is the monarch (#3033).
 	monarchRead bool
@@ -1454,6 +1524,10 @@ type triggerAccess struct {
 	// size the item's intervening "if" reads, with the directions a
 	// change could break it in (trigger_player_reads.go, #7660).
 	lifeReads, handReads map[uuid.UUID]lifeDirection
+	// speedReads are the players whose speed a step reads as it resolves,
+	// and speedWrites those whose speed it increases (speed_footprint.go,
+	// #8545).
+	speedReads, speedWrites map[uuid.UUID]bool
 	// halvesLifeOf is the player who loses half their life as the item
 	// resolves, and takesArtifactsOf the one whose artifacts it takes
 	// (combatHitConflictLocked, #8742).
@@ -1477,6 +1551,11 @@ type triggerAccess struct {
 	// such static's card (shrinkConflictLocked, #8848).
 	shrinks    bool
 	shrinkCard string
+	// exileOnly is set for a delayed trigger that does nothing but exile
+	// permanents it lists: it can raise a creature's toughness only
+	// through a static that grows as a permanent leaves
+	// (shrinkConflictLocked, #9122).
+	exileOnly bool
 	// creatureMayLeave is set when the item emits EventLTB from any step
 	// but one that says the permanent leaving isn't a creature, which
 	// sets leaverNotCreature while it emits (#8617).
@@ -1535,6 +1614,9 @@ type triggerAccess struct {
 	// comes into the game (#8403). tokenStep is set while a token step
 	// emits.
 	nonTokenZoneMove, tokenStep bool
+	// diesMoves is what a card's move out of the graveyard it died into
+	// touches (dies_move_footprints_8743.go).
+	diesMoves diesMoveAccess
 	// phases are the FootprintAddPhases steps' Phases (#8721): the
 	// additional phases the item adds after this one, and what is bound
 	// to them.
@@ -1587,6 +1669,19 @@ type footprintEntry struct {
 	untapped bool
 	// attacking marks a token that enters attacking (#8537).
 	attacking bool
+	// keywordsKnown marks a token whose printed keywords are keywords,
+	// the token step's template's (#8990). False is the conservative
+	// value: the permanent might have any keyword.
+	keywordsKnown bool
+	keywords      []string
+	// noManaCost marks a token known to have no mana cost (#9494).
+	noManaCost bool
+	// manaValue is the entering token's template mana value, and
+	// manaValueKnown whether that is the mana value the token enters
+	// with: a typed template that is not a copy of another object
+	// (#8531). False for a card or a token copy.
+	manaValue      int
+	manaValueKnown bool
 }
 
 // withoutUntapped is b without the entries known to enter untapped, for
@@ -1661,6 +1756,13 @@ type batchEntries struct {
 	// battlefield (triggerAccess.creatureMayLeave, #8617), or when the
 	// batch is not read step by step.
 	creatureLeaves bool
+	// written is every object an item of the batch writes, and
+	// sparesUntouched is batchSparesUntouched's answer. props is the board
+	// staysOnBattlefieldLocked reads, filled in the first time it asks
+	// (#8572).
+	written         map[uuid.UUID]bool
+	sparesUntouched bool
+	props           *boardProps
 }
 
 // mayLetALandEnter reports whether the batch could put a land onto the
@@ -1668,18 +1770,20 @@ type batchEntries struct {
 // whether a static on the board could give an entering token a type it
 // was not printed with: then every entry might be a land.
 func (b batchEntries) mayLetALandEnter(controller uuid.UUID, underOnly, typesChange bool) bool {
-	return b.mayMatch(controller, EntryWatch{Land: true, YourControl: underOnly}, boardTypeChange{cardTypes: typesChange}, false)
+	return b.mayMatch(controller, EntryWatch{Land: true, YourControl: underOnly}, boardTypeChange{cardTypes: typesChange}, false, false)
 }
 
 // mayMatch reports whether the batch could put onto the battlefield a
 // permanent that the entry filter w of a row controlled by controller
 // sees: under controller when w.YourControl is set, a land when w.Land
 // is, and one with a subtype of w.Subtypes when it lists any (#8203), a
-// nontoken one when w.Nontoken is, and one with power w.MinPower or
-// more when it is set (#8494). powerChanges is whether a static or an
-// entry replacement on the board could change an entering token's
-// power: then its printed power is not read.
-func (b batchEntries) mayMatch(controller uuid.UUID, w EntryWatch, tc boardTypeChange, powerChanges bool) bool {
+// nontoken one when w.Nontoken is, one with power w.MinPower or more
+// when it is set (#8494), an artifact when w.Artifact is, and one with
+// mana value w.MinManaValue or more when it is set (#8531). powerChanges
+// is whether a static or an entry replacement on the board could change
+// an entering token's power: then its printed power is not read.
+// manaValueChanges is the same for its mana value.
+func (b batchEntries) mayMatch(controller uuid.UUID, w EntryWatch, tc boardTypeChange, powerChanges, manaValueChanges bool) bool {
 	if b.unknown {
 		return true
 	}
@@ -1700,6 +1804,15 @@ func (b batchEntries) mayMatch(controller uuid.UUID, w EntryWatch, tc boardTypeC
 			continue
 		}
 		if w.Creature && !e.mayBeCreature(tc.cardTypes) {
+			continue
+		}
+		if w.Keyword != "" && e.keywordsKnown && !keywordsInclude(e.keywords, w.Keyword) {
+			continue
+		}
+		if w.Artifact && !e.mayBeArtifact(tc.cardTypes) {
+			continue
+		}
+		if w.MinManaValue > 0 && e.manaValueKnown && !manaValueChanges && e.manaValue < w.MinManaValue {
 			continue
 		}
 		return true
@@ -2224,6 +2337,12 @@ func (g *Game) triggerOrderConflictLocked(items []*StackItem) triggerOrderWhy {
 		entries.cardMoves = entries.cardMoves || a.nonTokenZoneMove
 		entries.creatureLeaves = entries.creatureLeaves || a.creatureMayLeave
 	}
+	// Who might leave the game while the batch resolves (CR 104.3b and
+	// 104.3c, state-based losses checked between the resolutions): a player
+	// the batch's life loss could bring to 0, or one it could make draw
+	// from an empty library.
+	eliminable := g.batchEliminableLocked(loss, draws)
+	entries.written, entries.sparesUntouched, entries.props = written, batchSparesUntouched(accs, eliminable), &boardProps{}
 	// The extra token a token adder makes beside each creation (#8382).
 	entries.entries = append(entries.entries, g.tokenAdderEntriesLocked(emits)...)
 	// The counters an entry-counter replacement read past as a reactor
@@ -2276,20 +2395,30 @@ func (g *Game) triggerOrderConflictLocked(items []*StackItem) triggerOrderWhy {
 		}
 		return w
 	}
-	// Who might leave the game while the batch resolves (CR 104.3b and
-	// 104.3c, state-based losses checked between the resolutions): a player
-	// the batch's life loss could bring to 0, or one it could make draw
-	// from an empty library.
-	eliminable := g.batchEliminableLocked(loss, draws)
+	// A "can't gain life" or a player's hexproof the board check read past
+	// (#8440) still makes the batch ask when it could start or stop partway.
+	if card, may := g.ruleStaticConflictLocked(accs, eliminable); may {
+		return triggerOrderWhy{reason: TriggerOrderReasonBoardOpaque, card: card}
+	}
 	// A controller who can leave the game takes the rest of the batch
 	// with them (CR 800.4a), so where they leave in it shows.
 	for _, a := range accs {
 		if eliminable[a.controller] {
 			return triggerOrderWhy{reason: TriggerOrderReasonElimination, player: a.controller}
 		}
+		// A player who has left can't pay a tax (#8736): whether they are
+		// still there when it resolves shows.
+		for _, p := range sortedIDs(a.manaOf) {
+			if eliminable[p] {
+				return triggerOrderWhy{reason: TriggerOrderReasonElimination, player: p}
+			}
+		}
 	}
 	if w := g.keywordGrantConflictLocked(items, accs, printed, eliminable); w.reason != "" {
 		return w
+	}
+	if p, low := g.entryGainNearLethalLocked(accs, loss); low {
+		return triggerOrderWhy{reason: TriggerOrderReasonElimination, player: p}
 	}
 	// The board's layer statics, read once and only for a batch with a
 	// characteristic read in it.
@@ -2431,6 +2560,11 @@ func (g *Game) accessesConflictLocked(a, b *triggerAccess, eliminable map[uuid.U
 	if b.deathCountReads && (a.emits[EventLTB] || a.mayPutCreatureCard() && statics().pt) {
 		return triggerOrderWhy{reason: TriggerOrderReasonReactor, card: g.whyCardNameLocked(b.source), event: EventLTB}
 	}
+	// b counts its controller's creatures with defender (#8990), and a
+	// can change which those are.
+	if b.defenderCountReads && g.defenderSetMayChangeLocked(a, b.controller) {
+		return triggerOrderWhy{reason: TriggerOrderReasonReactor, card: g.whyCardNameLocked(b.source), event: EventETB}
+	}
 	if b.allAttackersRead && a.attackersMayGrow() {
 		return triggerOrderWhy{reason: TriggerOrderReasonReactor, card: g.whyCardNameLocked(b.source), event: EventETB}
 	}
@@ -2440,7 +2574,13 @@ func (g *Game) accessesConflictLocked(a, b *triggerAccess, eliminable map[uuid.U
 	if w := g.countedTypesConflictLocked(a, b, eliminable, statics); w.reason != "" {
 		return w
 	}
+	if w := g.diesMoveConflictLocked(a, b); w.reason != "" {
+		return w
+	}
 	if w := g.shrinkConflictLocked(a, b); w.reason != "" {
+		return w
+	}
+	if w := g.speedConflictLocked(a, b); w.reason != "" {
 		return w
 	}
 	if a.pumpRules && (b.charReads || b.traitReads || b.boardReads) {
@@ -2472,7 +2612,7 @@ func (g *Game) accessesConflictLocked(a, b *triggerAccess, eliminable map[uuid.U
 		if a.manaOf[p] {
 			return triggerOrderWhy{reason: TriggerOrderReasonMana, player: p, both: true}
 		}
-		if a.entersUnder(p) || (a.landSetReads && a.controller == p) || g.writesObjectsOfLocked(a, p) {
+		if a.entersUnder(p) || a.manaPools[p] || (a.landSetReads && a.controller == p) || g.writesObjectsOfLocked(a, p) {
 			return triggerOrderWhy{reason: TriggerOrderReasonMana, player: p}
 		}
 	}
@@ -2490,7 +2630,7 @@ func (g *Game) accessesConflictLocked(a, b *triggerAccess, eliminable map[uuid.U
 	if a.monarch && b.monarchRead {
 		return triggerOrderWhy{reason: TriggerOrderReasonCondition, card: g.whyCardNameLocked(b.source)}
 	}
-	if b.boardReads && boardConditionSees(a, statics) {
+	if (b.boardReads && boardConditionSees(a, statics)) || g.upkeepRowConflictLocked(a, b, statics) {
 		return triggerOrderWhy{reason: TriggerOrderReasonCondition, card: g.whyCardNameLocked(b.source)}
 	}
 	if g.powerComparisonSeesLocked(a, b) {
@@ -2557,7 +2697,7 @@ func (g *Game) accessesConflictLocked(a, b *triggerAccess, eliminable map[uuid.U
 		// A player who leaves takes their permanents with them (CR
 		// 800.4a), which a board condition sees, and is no longer one
 		// of the players a life or hand condition compares.
-		if b.life[p]&lifeUp != 0 || b.cards[p] || b.playerReads[p] || b.boardReads || b.graveyardReads || b.graveyardGrowOnly || b.counterSetReads ||
+		if b.life[p]&lifeUp != 0 || b.cards[p] || b.playerReads[p] || b.boardReads || b.readsOwnedSet() || b.graveyardReads || b.graveyardGrowOnly || b.counterSetReads ||
 			b.landReads || b.attackPick || b.lifeReads[p] != 0 || b.handReads[p] != 0 {
 			return triggerOrderWhy{reason: TriggerOrderReasonElimination, player: p}
 		}
@@ -2823,6 +2963,8 @@ func (g *Game) enteringToughnessStaticLocked() (card string, ok bool) {
 //   - The board: boardReads, which boardConditionSees conflicts with.
 //   - The lands the controller controls: landReads, which
 //     changesLandsOfLocked and entryJoinsReadSetLocked conflict with.
+//   - The controller's devotion: devotionReads, which
+//     upkeepRowConflictLocked conflicts with (#9494).
 //   - The controller's graveyard: graveyardReads, which
 //     graveyardConditionSees conflicts with.
 //   - How many opponents there are: playerReads of each other player, which
@@ -2863,7 +3005,7 @@ func (g *Game) addConditionReadLocked(a *triggerAccess, t *StackItem, s Footprin
 		}
 		return false
 	case FootprintCondAnyPlayerLostLife:
-		return g.addAnyPlayerLostLifeLocked(a, you, atLeast)
+		return g.anyPlayerLostLifeLocked(atLeast)
 	case FootprintCondCardsDrawn:
 		return tally.CardsDrawn >= atLeast
 	case FootprintCondCreatureDied:
@@ -2925,6 +3067,8 @@ func (g *Game) addConditionReadLocked(a *triggerAccess, t *StackItem, s Footprin
 		return g.addPowerComparisonLocked(a, t)
 	case FootprintCondLands:
 		a.landReads = true
+	case FootprintCondDevotion:
+		a.devotionReads = true
 	case FootprintCondGraveyard:
 		a.graveyardReads = true
 	case FootprintCondOpponents:
@@ -3222,8 +3366,12 @@ func (g *Game) triggerAccessLocked(t *StackItem) (triggerAccess, bool) {
 		}
 	}
 	if len(footprint) == 0 {
-		// Ward {N}: described by its declared tax (#8342).
+		// Ward {N}: described by its declared tax (#8342). Smothering
+		// Tithe: by its tax and the Treasure a decline makes (#8736).
 		if row.Modes == nil {
+			if row.ManaTax.Treasures > 0 {
+				return g.declinedTaxAccessLocked(t, row)
+			}
 			return g.wardTaxAccessLocked(t)
 		}
 		return triggerAccess{}, false
@@ -3359,7 +3507,7 @@ func optionalOrderShows(accs []triggerAccess) (int, bool) {
 			if i == j || sameOptionalDraw(&accs[i], &accs[j]) {
 				continue
 			}
-			if accs[j].reveals() || (accs[i].reveals() && (accs[j].optional || footprintDecides(accs[j].steps))) {
+			if picksAfterAnotherDecides(&accs[i], &accs[j]) || accs[j].reveals() || (accs[i].reveals() && (accs[j].optional || footprintDecides(accs[j].steps))) {
 				return i, true
 			}
 		}
@@ -3404,9 +3552,17 @@ func (a *triggerAccess) reveals() bool {
 // optional item's batch asking until it is classified here.
 func footprintReveals(steps []FootprintStep) bool {
 	for _, s := range steps {
+		if upkeepRowKind(s.Kind) || diesMoveKind(s.Kind) || s.Kind == FootprintWarpExile {
+			// #9494, #8743; and a face-up permanent's exile, which shows
+			// nothing hidden and leaves nothing to a player (#9122).
+			continue
+		}
 		switch s.Kind {
 		case FootprintDamageDrawer, FootprintDrawerLosesLife:
 			// A fixed loss to the player who drew (#8616).
+		case FootprintReturnSourceFromGraveyard:
+			// A card from a graveyard, which everyone sees (#8297). What
+			// its entry triggers do is in the steps as folded.
 		case FootprintCounterOnDamager, FootprintDamageOtherOpponents, FootprintDamagedPlayerLosesHalfLife,
 			FootprintGainControlOfDamagedPlayersArtifacts, FootprintRemoveCounterFromDamagedPlayersExile:
 			// Life totals, permanents and a face-up exiled card (#8742).
@@ -3431,9 +3587,10 @@ func footprintReveals(steps []FootprintStep) bool {
 			FootprintUntapLandsYouControl, FootprintUntapCounteredYouControl, FootprintUntapNonlandYouControl, FootprintDamageTargetPlayer, FootprintDamageCaster, FootprintCasterLosesLife,
 			FootprintPumpTargets, FootprintUntapTargets, FootprintTapOrUntapTargets, FootprintAlterTargets, FootprintReturnSourceToHand, FootprintTapSource, FootprintExileDeadCardWithSource, FootprintExileDiscardedCard, FootprintExileEventAttacker,
 			FootprintWardTax, FootprintAddMana, FootprintEventAttackerDamagesController, FootprintProliferate,
+			FootprintPayerMayPayTax,
 			FootprintPumpOtherAttackers, FootprintPumpEachCreature, FootprintSubjectDamagesTarget,
 			FootprintSwitchTargetsPT, FootprintBasePTTargets, FootprintExileDeadCard,
-			FootprintRemoveCounterFromSource, FootprintCopyTriggeringSpell, FootprintCreateTokenCopyOfSource, FootprintAddPhases:
+			FootprintRemoveCounterFromSource, FootprintCopyTriggeringSpell, FootprintCreateTokenCopyOfSource, FootprintAddPhases, FootprintIncreaseSpeed:
 			// A copied spell or creature is public; what its token's entry
 			// does is in the steps as folded.
 		case FootprintCreateTokenCopyOfTarget:
@@ -3467,9 +3624,17 @@ func footprintPaysEnergy(steps []FootprintStep) bool {
 // counts.
 func footprintDecides(steps []FootprintStep) bool {
 	for _, s := range steps {
+		if upkeepRowKind(s.Kind) || diesMoveKind(s.Kind) || s.Kind == FootprintWarpExile {
+			// #9494, #8743; and a face-up permanent's exile, which shows
+			// nothing hidden and leaves nothing to a player (#9122).
+			continue
+		}
 		switch s.Kind {
 		case FootprintDamageDrawer, FootprintDrawerLosesLife:
 			// A fixed loss to the player who drew (#8616).
+		case FootprintReturnSourceFromGraveyard:
+			// Nothing is picked (#8297): an entry trigger's target is
+			// triggerAccess.entryPick's.
 		case FootprintCounterOnDamager, FootprintDamageOtherOpponents, FootprintDamagedPlayerLosesHalfLife,
 			FootprintGainControlOfDamagedPlayersArtifacts, FootprintRemoveCounterFromDamagedPlayersExile:
 			// The triggering damage says who and how much (#8742).
@@ -3496,7 +3661,8 @@ func footprintDecides(steps []FootprintStep) bool {
 			FootprintExileEventAttacker, FootprintEventAttackerDamagesController, FootprintExileBottomEachOpponent,
 			FootprintPumpOtherAttackers, FootprintPumpEachCreature, FootprintSubjectDamagesTarget,
 			FootprintSwitchTargetsPT, FootprintBasePTTargets, FootprintExileDeadCard,
-			FootprintDrawEachPlayer, FootprintDamagedPlayerExilesTop, FootprintExileTopEachPlayer, FootprintRemoveCounterFromSource, FootprintCopyTriggeringSpell, FootprintCreateTokenCopyOfSource, FootprintAddPhases:
+			FootprintDrawEachPlayer, FootprintDamagedPlayerExilesTop, FootprintExileTopEachPlayer, FootprintRemoveCounterFromSource, FootprintCopyTriggeringSpell, FootprintCreateTokenCopyOfSource, FootprintAddPhases,
+			FootprintIncreaseSpeed:
 		case FootprintNextSpellPromise:
 			// Nothing is picked as it resolves (#8746).
 		case FootprintAddMana:
@@ -3792,7 +3958,7 @@ func stepsNameObject(steps []FootprintStep) bool {
 // then counts every pumped object as written.
 func (g *Game) markRulesLocked(a *triggerAccess) {
 	for id := range a.writes {
-		if !g.objectInertLocked(id) {
+		if id != a.returned && !a.diesMoves.returned[id] && !g.objectInertLocked(id) {
 			a.rules = true
 		}
 	}
@@ -3857,6 +4023,12 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		if s.N, ok = g.boardAmountLocked(a, t, s); !ok {
 			return false
 		}
+	}
+	if upkeepRowKind(s.Kind) {
+		return g.addUpkeepRowStepLocked(a, t, s)
+	}
+	if diesMoveKind(s.Kind) {
+		return g.addDiesMoveStepLocked(a, t, s)
 	}
 	switch s.Kind {
 	case FootprintGainLife:
@@ -4358,7 +4530,17 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		// AddCounter on the chosen target: nothing for a card that has
 		// left the battlefield (CR 608.2b), so only one still there is
 		// written. Each target is read already (its legality).
-		if s.AmountFromLifeGained {
+		if s.AmountFromSpeed {
+			// No speed puts none, and nothing in a batch the check
+			// describes gives a player speed from none.
+			if s.Counter == "" {
+				return false
+			}
+			a.addSpeedRead(you)
+			if g.SpeedOf(you) <= 0 {
+				break
+			}
+		} else if s.AmountFromLifeGained {
 			// Only a +1/+1 counter: the count can't be known to spare a
 			// creature. No life gained puts none, and an item that gains
 			// some first ties on the read.
@@ -4393,10 +4575,9 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		}
 		a.emit(EventCounterPlaced)
 	case FootprintExileTargets:
-		for _, id := range targets {
-			a.writes[id] = true
-		}
-		a.emit(EventZoneMove, EventLTB, EventUnattach)
+		return g.addExileTargetsLocked(a, t, targets)
+	case FootprintWarpExile:
+		return g.addWarpExileLocked(a, targets)
 	case FootprintDestroyTargets:
 		// The destroy route skips a target that has left (#8487).
 		for _, id := range targets {
@@ -4729,6 +4910,23 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 			}
 		}
 	case FootprintCreateToken, FootprintInvestigate:
+		if s.AmountFromDefendersYouControl {
+			// CmdrB17DefendersControlled's read: every permanent the
+			// controller controls with defender, through the layers. A
+			// noncreature one is read too, since a type change could
+			// make it count. The set itself is read.
+			if s.Kind != FootprintCreateToken {
+				return false
+			}
+			for i := range g.Battlefield.Cards {
+				c := &g.Battlefield.Cards[i]
+				if c.Controller == you && HasKeyword(c, "defender") {
+					a.reads[c.InstanceID] = true
+				}
+			}
+			a.traitReads = true
+			a.defenderCountReads = true
+		}
 		if s.AmountFromNontokenDeaths {
 			a.deathCountReads = true
 			if g.TurnTally.NontokenCreaturesDied <= 0 {
@@ -4770,7 +4968,8 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 			}
 		}
 		a.entries = append(a.entries, footprintEntry{controller: creator, nonland: s.TokenNonland, typeLine: s.TokenTypeLine, changeling: s.TokenChangeling,
-			token: true, power: s.TokenPower, powerKnown: s.TokenPowerKnown, untapped: s.TokenUntapped, attacking: s.TokenAttacking})
+			token: true, power: s.TokenPower, powerKnown: s.TokenPowerKnown, untapped: s.TokenUntapped, attacking: s.TokenAttacking, noManaCost: s.TokenNoManaCost,
+			keywordsKnown: !s.TokenManual, keywords: s.TokenKeywords, manaValue: s.TokenManaValue, manaValueKnown: s.TokenManaValueKnown})
 		a.tokenStep = true
 		a.emit(EventTokenCreated, EventETB, EventZoneMove)
 		a.tokenStep = false
@@ -4985,6 +5184,8 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		return g.addCountersOnSourceThenUntapLocked(a, t, s)
 	case FootprintTokenSizedByDamage, FootprintManifestThatPlayersTop, FootprintExileGraveyardCardByType, FootprintMayPutGraveyardTargetUnderYou:
 		return g.addDamageRewardStepLocked(a, t, s, targets)
+	case FootprintIncreaseSpeed:
+		return g.addIncreaseSpeedLocked(a, you)
 	case FootprintSwitchTargetsPT, FootprintBasePTTargets:
 		return g.addTargetPTLocked(a, s, targets)
 	case FootprintExileDeadCard:
@@ -5097,9 +5298,17 @@ func (g *Game) footprintDestroyableLocked(id uuid.UUID) bool {
 // while one applies (#8463). Mana Reflection, Damping Sphere and the
 // like apply only to tapping for mana and stay out of it.
 func (g *Game) effectManaReplacedLocked(player, source uuid.UUID) bool {
+	return g.effectManaOfReplacedLocked(player, source, "G")
+}
+
+// effectManaOfReplacedLocked is effectManaReplacedLocked for one mana of the
+// given colour, or "C" for colorless.
+//
+// Caller must hold g.mu.
+func (g *Game) effectManaOfReplacedLocked(player, source uuid.UUID, color string) bool {
 	ev := &ReplacementEvent{
 		Kind: RepEventProduceMana, Actor: player, Source: source,
-		ManaPlayer: player, ManaSource: source, ManaColors: []string{"G"},
+		ManaPlayer: player, ManaSource: source, ManaColors: []string{color},
 		// Only gathered, never applied; set as the real window sets it.
 		mustSettleNow: true,
 	}
@@ -5126,6 +5335,8 @@ type FootprintDeclaration struct {
 	Entries []FootprintEntryDeclaration
 	// ManaPools are the players whose mana pool the step adds to (#8463).
 	ManaPools map[uuid.UUID]bool
+	// Speeds are the players whose speed the step increases (#8545).
+	Speeds map[uuid.UUID]bool
 }
 
 // FootprintEntryDeclaration is one footprintEntry, for the conformance
@@ -5163,6 +5374,7 @@ func (g *Game) FootprintDeclarationForTest(item *StackItem, s FootprintStep) (Fo
 	d := FootprintDeclaration{
 		Reads: a.reads, Writes: a.writes, Cards: a.cards, Monarch: a.monarch, Emits: a.emits,
 		LifeUp: map[uuid.UUID]bool{}, LifeDown: map[uuid.UUID]bool{}, ManaPools: a.manaPools,
+		Speeds: a.speedWrites,
 	}
 	for _, e := range a.entries {
 		d.Entries = append(d.Entries, FootprintEntryDeclaration{Controller: e.controller, Nonland: e.nonland})
@@ -5286,7 +5498,8 @@ func tokenRowOnlyOwnDeath(r *TriggeredAbility) bool {
 // objectInertLocked reports whether changing the object (its zone or
 // its counters) changes nothing but the object itself: its text is the
 // engine's, it has no static, replacement or rules-bearing slot, it is
-// attached to nothing and nothing is attached to it. A replacement that
+// attached to nothing and nothing that bears rules is attached to it (a
+// fixed pump of it, rulesAttachedToLocked, doesn't). A replacement that
 // applies only to its own object's entry (EntryOnly, "enters with N
 // +1/+1 counters") doesn't count on a permanent in play, for the reason
 // reactorLocked sets it aside: the object has made that entry, and no
@@ -5296,12 +5509,8 @@ func (g *Game) objectInertLocked(id uuid.UUID) bool {
 	if !ok || Unimplemented(c) || c.AttachedTo.ID != uuid.Nil {
 		return false
 	}
-	if g.Battlefield != nil {
-		for i := range g.Battlefield.Cards {
-			if g.Battlefield.Cards[i].AttachedTo.ID == id {
-				return false
-			}
-		}
+	if g.rulesAttachedToLocked(id) {
+		return false
 	}
 	d := catalogDef(catalogAbilityKeyOf(&c))
 	if d == nil {
@@ -5339,12 +5548,8 @@ func (g *Game) pumpInertLocked(id uuid.UUID) bool {
 	if !ok || Unimplemented(c) || c.AttachedTo.ID != uuid.Nil || len(c.GrantedAbilities) > 0 {
 		return false
 	}
-	if g.Battlefield != nil {
-		for i := range g.Battlefield.Cards {
-			if g.Battlefield.Cards[i].AttachedTo.ID == id {
-				return false
-			}
-		}
+	if g.rulesAttachedToLocked(id) {
+		return false
 	}
 	d := catalogDef(catalogAbilityKeyOf(&c))
 	if d == nil || len(d.TriggerDoublers) == 0 {
@@ -5393,8 +5598,9 @@ func allEntryOnly(rs []ReplacementEffect) bool {
 }
 
 // triggerOrderBoardOpaqueLocked reports a board the check cannot read
-// at all: a permanent or emblem with a rules-bearing slot (a "can't
-// gain life", a "damage can't be prevented", a player's hexproof), a
+// at all: a permanent or emblem with a rules-bearing slot (a "damage
+// can't be prevented", a player's shroud; "can't gain life" and a player's
+// hexproof are ruleStaticConflictLocked's, #8440), a
 // permanent whose text the engine leaves to the table, a state trigger
 // (CR 603.8: it reads the game state itself), a player static other
 // than a cast-timing, activation-timing or can't-attack statement
@@ -5431,7 +5637,7 @@ func (g *Game) triggerOrderBoardOpaqueLocked(watches *[]stateWatchRef) (card str
 				return whyCardName(*c), true
 			}
 			if d := catalogDef(catalogAbilityKeyOf(c)); d != nil {
-				if global, _ := defBearsRules(d); global {
+				if global, _ := defBearsRules(readsPastRuleStatics(d, c, z)); global {
 					return whyCardName(*c), true
 				}
 			}
@@ -5504,6 +5710,61 @@ func (g *Game) wardTaxAccessLocked(t *StackItem) (triggerAccess, bool) {
 	a.graveyardFeed = true
 	g.markRulesLocked(&a)
 	a.steps = []FootprintStep{{Kind: FootprintWardTax}}
+	return a, true
+}
+
+// declinedTaxAccessLocked describes an item of a row with no footprint
+// whose declared ManaTax is "that player may pay {N}; if they don't, you
+// create a Treasure" (Smothering Tithe, #8736, ADR 0018's amendment of
+// 2026-12-27). The payer is the player the triggering event names, and
+// another player than the item's controller. The item spends the payer's
+// mana (manaOf), so another item that spends it, adds to it, untaps or
+// otherwise changes the payer's permanents, or puts one under them, asks
+// (accessesConflictLocked); a payer the batch could take out of the game
+// asks too. The Treasure is read as the registry's declared step
+// (ManaTaxDecline), the most a decline does, so an item that reads it, or a
+// permanent that reacts to it being made, asks as for any token maker. The
+// payer's decision is the item's "you may", with the payer as its chooser:
+// an item that shows them something hidden first asks (optionalOrderShows).
+// TestDeclaredManaTaxesDoOnlyWhatTheyDeclare holds every such row to
+// doing only that, paid and declined.
+//
+// Caller must hold g.mu.
+func (g *Game) declinedTaxAccessLocked(t *StackItem, row TriggeredAbility) (triggerAccess, bool) {
+	tax, payer, ok := manaTaxOf(t)
+	if !ok || tax.Treasures <= 0 || tax.Mana == "" || tax.SourcePower || tax.Draws > 0 || tax.MayDraw || tax.Counters || len(row.ManaTaxDecline) == 0 {
+		return triggerAccess{}, false
+	}
+	if cost, err := ParseCost(tax.Mana); err != nil || !fixedManaOnly(cost) {
+		return triggerAccess{}, false
+	}
+	if p := g.playerByIDLocked(payer); p == nil || p.Eliminated || payer == t.Controller {
+		return triggerAccess{}, false
+	}
+	if len(g.paysLifeForColorsLocked(payer)) > 0 || g.payerManaCostsMoreThanTappingLocked(payer) {
+		return triggerAccess{}, false
+	}
+	if g.Battlefield != nil {
+		for i := range g.Battlefield.Cards {
+			// A triggered mana ability (CR 605.1b) does what the check
+			// doesn't read.
+			if len(manaTriggersOf(&g.Battlefield.Cards[i])) > 0 {
+				return triggerAccess{}, false
+			}
+		}
+	}
+	a := newTriggerAccess(t.Controller)
+	a.manaOf = map[uuid.UUID]bool{payer: true}
+	a.emit(manaPaymentEvents...)
+	for _, s := range row.ManaTaxDecline {
+		if !g.addFootprintStepLocked(&a, t, s, nil) {
+			return triggerAccess{}, false
+		}
+	}
+	g.markRulesLocked(&a)
+	a.steps = append([]FootprintStep{{Kind: FootprintPayerMayPayTax, ManaCost: tax.Mana}}, row.ManaTaxDecline...)
+	a.steps = append(a.steps, a.folded...)
+	a.optional, a.chooser = true, payer
 	return a, true
 }
 
@@ -6187,6 +6448,11 @@ func (g *Game) reactorLocked(emits map[EventKind]bool, entries batchEntries, liv
 					if z == g.Battlefield && ownEntrySetAside(t, emits, entries) {
 						continue
 					}
+					// A "When this dies" row of a permanent that nothing
+					// in the batch can take off the battlefield (#8572).
+					if z == g.Battlefield && g.ownDeathSetAsideLocked(t, c, emits, entries) {
+						continue
+					}
 					if lifeWatchSetAside(t, c.Controller, emits, lives) {
 						continue
 					}
@@ -6286,8 +6552,9 @@ func (g *Game) reactorLocked(emits map[EventKind]bool, entries batchEntries, liv
 		if r.Label == finalityCounterLabel {
 			// CR 122.1h's effect applies only to a permanent with a
 			// finality counter on it (#4575): set aside on a board
-			// with none.
-			if ok && g.anyFinalityCounterLocked() {
+			// with none, and for a batch that can move none of them
+			// (#8508).
+			if ok && g.anyFinalityCounterLocked() && !g.finalityCountersUntouchedLocked(entries) {
 				return "", k, true
 			}
 			continue
@@ -6416,7 +6683,8 @@ func suspendLastCounterSetAside(t TriggeredAbility, c Card, counters batchCounte
 //
 // Caller must hold g.mu.
 func (g *Game) entryWatchSetAsideLocked(t TriggeredAbility, c *Card, emits map[EventKind]bool, entries batchEntries, typesChange **boardTypeChange) bool {
-	if !t.EntryWatch.Land && len(t.EntryWatch.Subtypes) == 0 && !t.EntryWatch.Creature && !t.EntryWatch.Nontoken && t.EntryWatch.MinPower == 0 && !t.EntryWatch.Tapped {
+	if !t.EntryWatch.Land && len(t.EntryWatch.Subtypes) == 0 && !t.EntryWatch.Creature && !t.EntryWatch.Nontoken && t.EntryWatch.MinPower == 0 &&
+		!t.EntryWatch.Tapped && t.EntryWatch.Keyword == "" && !t.EntryWatch.Artifact && t.EntryWatch.MinManaValue == 0 {
 		return false
 	}
 	// A subtype filter reads the row's words, which a text change can
@@ -6440,7 +6708,41 @@ func (g *Game) entryWatchSetAsideLocked(t TriggeredAbility, c *Card, emits map[E
 	if t.EntryWatch.Tapped && !g.boardMayTapEntriesLocked() {
 		entries = entries.withoutUntapped()
 	}
-	return !entries.mayMatch(c.Controller, t.EntryWatch, **typesChange, powerChanges)
+	manaValueChanges := false
+	if t.EntryWatch.MinManaValue > 0 {
+		manaValueChanges = (**typesChange).cardTypes || g.boardHasUndeclaredReplacementLocked()
+	}
+	w := t.EntryWatch
+	// A keyword filter is read off a token's template only while no
+	// static on the board could give it that keyword (#8990).
+	if w.Keyword != "" {
+		if g.keywordStaticInPlayLocked(w.Keyword) {
+			w.Keyword = ""
+		}
+	}
+	return !entries.mayMatch(c.Controller, w, **typesChange, powerChanges, manaValueChanges)
+}
+
+// boardHasUndeclaredReplacementLocked reports whether a permanent on the
+// battlefield has a replacement effect that declares no
+// ReplacementModification (#8531). Only such an effect could make a token
+// enter as a copy of something else (Essence of the Wild, CR 707.2): no
+// declared modification copies. A static copy effect is a Layer1Copy
+// static, which boardTypeChangesLocked already answers (cardTypes).
+//
+// Caller must hold g.mu.
+func (g *Game) boardHasUndeclaredReplacementLocked() bool {
+	if g.Battlefield == nil || CatalogReplacements == nil {
+		return false
+	}
+	for i := range g.Battlefield.Cards {
+		for _, r := range CatalogReplacements(catalogAbilityKeyOf(&g.Battlefield.Cards[i])) {
+			if !r.Modification.Declared() {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // boardMayTapEntriesLocked reports whether a replacement on the
@@ -6849,7 +7151,7 @@ func (g *Game) writtenObjectsRippleLocked(written map[uuid.UUID]bool) bool {
 			if written[c.InstanceID] {
 				continue
 			}
-			if cardMentionsAnyID(c, written, seen) {
+			if cardMentionsAnyID(c, written, seen, fixedPumpAttachmentLocked(c)) {
 				return true
 			}
 		}
@@ -6878,16 +7180,66 @@ var recordOnlyCardFields = map[string]bool{"DealtDamageThisGame": true, "MarkedB
 	"BlockingTarget": true, "AlsoBlocking": true}
 
 // cardMentionsAnyID is mentionsAnyID over a card's fields, less
-// recordOnlyCardFields.
-func cardMentionsAnyID(c *Card, ids map[uuid.UUID]bool, seen map[uintptr]bool) bool {
+// recordOnlyCardFields, and less AttachedTo when skipAttached is set.
+func cardMentionsAnyID(c *Card, ids map[uuid.UUID]bool, seen map[uintptr]bool, skipAttached bool) bool {
 	v := reflect.ValueOf(c).Elem()
 	ty := v.Type()
 	for i := 0; i < v.NumField(); i++ {
-		if !recordOnlyCardFields[ty.Field(i).Name] && mentionsAnyID(v.Field(i), ids, seen) {
+		name := ty.Field(i).Name
+		if recordOnlyCardFields[name] || skipAttached && name == "AttachedTo" {
+			continue
+		}
+		if mentionsAnyID(v.Field(i), ids, seen) {
 			return true
 		}
 	}
 	return false
+}
+
+// rulesAttachedToLocked reports whether something attached to the object
+// bears rules: any attachment but a fixedPumpAttachmentLocked one, whose
+// fixed pump of its host is all it does to it (#8498).
+//
+// Caller must hold g.mu.
+func (g *Game) rulesAttachedToLocked(id uuid.UUID) bool {
+	if g.Battlefield == nil {
+		return false
+	}
+	for i := range g.Battlefield.Cards {
+		if c := &g.Battlefield.Cards[i]; c.AttachedTo.ID == id && !fixedPumpAttachmentLocked(c) {
+			return true
+		}
+	}
+	return false
+}
+
+// fixedPumpAttachmentLocked reports an attachment whose link to its host
+// is no ripple (#8498): every static of its own is a fixed pump of that
+// host (FixedPT: Bloodforged Battle-Axe's "equipped creature gets +2/+0",
+// whose output a counter, a pump or a tap of the host doesn't change),
+// and nothing else of its definition bears rules. Its triggers watch
+// events, which the reactor rule reads, and its activated abilities are
+// no item's. A granted or borrowed ability, or text the engine leaves to
+// the table, keeps the link a ripple.
+//
+// Caller must hold g.mu.
+func fixedPumpAttachmentLocked(c *Card) bool {
+	if c.AttachedTo.ID == uuid.Nil || len(c.GrantedAbilities) > 0 || len(layeredGrants(c)) > 0 || len(layeredBorrows(c)) > 0 || Unimplemented(*c) {
+		return false
+	}
+	d := catalogDef(catalogAbilityKeyOf(c))
+	if d == nil {
+		return false
+	}
+	for i := range d.Static {
+		if st := &d.Static[i]; !st.FixedPT || st.RemovesAbilities || st.Layer != Layer7PT {
+			return false
+		}
+	}
+	rest := *d
+	rest.Static, rest.Triggered = nil, nil
+	global, own := defBearsRules(&rest)
+	return !global && !own
 }
 
 var independenceUUIDType = reflect.TypeOf(uuid.UUID{})
@@ -7200,6 +7552,7 @@ func (g *Game) addTokenCopyLocked(a *triggerAccess, t *StackItem, src Card, entr
 			// applies to that entry alone, as objectInertLocked reads it.
 			rest.Replacements = nil
 		}
+		rest.Static = staticsBesidesUnattachedPumps(src, rest.Static)
 		if tokenOfSource && arrivingKeywordStatics(rest.Static) {
 			rest.Static = nil
 			a.keywordStatic = true
@@ -7315,6 +7668,28 @@ func battlefieldRow(r *TriggeredAbility) bool {
 	return true
 }
 
+// staticsBesidesUnattachedPumps is statics without the fixed pumps of the
+// creature an Equipment is attached to (FixedPT, effects.PumpAttached),
+// when src, the copied object, is an Equipment and not an Aura: its token
+// copy enters attached to nothing, since nothing in the copy effect
+// attaches it, so such a pump gives nothing until an equip ability, which
+// no batch item activates, moves it (Bloodforged Battle-Axe, #8498). Any
+// other static stays, and an Aura's copy may enter attached.
+func staticsBesidesUnattachedPumps(src Card, statics []StaticAbility) []StaticAbility {
+	tl := strings.ToLower(src.TypeLine)
+	if !strings.Contains(tl, "equipment") || strings.Contains(tl, "aura") {
+		return statics
+	}
+	var out []StaticAbility
+	for _, st := range statics {
+		if st.FixedPT && !st.RemovesAbilities && st.Layer == Layer7PT {
+			continue
+		}
+		out = append(out, st)
+	}
+	return out
+}
+
 // foldableTokenEntryStep reports a step of a token copy's "When this
 // enters" row that FootprintCreateTokenCopyOfSource folds into the item
 // that makes the token (#8488). The row's own item has the token for its
@@ -7323,7 +7698,7 @@ func battlefieldRow(r *TriggeredAbility) bool {
 // same thing resolved against the maker's item: one about its controller
 // alone.
 func foldableTokenEntryStep(s FootprintStep) bool {
-	if s.AmountFromItem || s.AmountFromSubject || s.AmountFromBoard || s.AmountFromSourcePower || s.AmountFromCast != "" || s.TokenSizeFromCast != "" || len(s.Options) > 0 {
+	if s.AmountFromItem || s.AmountFromSubject || s.AmountFromDefendersYouControl || s.AmountFromBoard || s.AmountFromSourcePower || s.AmountFromCast != "" || s.TokenSizeFromCast != "" || len(s.Options) > 0 {
 		return false
 	}
 	switch s.Kind {

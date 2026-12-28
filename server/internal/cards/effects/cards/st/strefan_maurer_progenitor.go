@@ -17,8 +17,8 @@ import (
 //	 do, you may put a Vampire card from your hand onto the battlefield
 //	 tapped and attacking. It gains indestructible until end of turn."
 //
-// The end-step trigger counts the players (you included) who lost life
-// this turn, as it resolves; with none, nothing is made. The attack
+// The end-step trigger counts the players (you and any who have left the
+// game included) who lost life this turn, as it resolves; with none, nothing is made. The attack
 // trigger asks "you may sacrifice two Blood tokens" first (Optional), then,
 // as it resolves, which two (a controller with fewer than two is not
 // asked, so "if you do" does not happen). The put is Nick Fury's
@@ -36,12 +36,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.AtYourEndStep("Strefan, Maurer Progenitor — create a Blood token for each player who lost life this turn",
 				func(g *game.Game, item *game.StackItem) error {
-					n := 0
-					for _, p := range g.Seats {
-						if p != nil && !p.Eliminated && effects.B18LifeLostThisTurn(g, p.ID) > 0 {
-							n++
-						}
-					}
+					n := effects.PlayersWhoLostLifeThisTurn(g, 1)
 					if n == 0 {
 						return nil
 					}

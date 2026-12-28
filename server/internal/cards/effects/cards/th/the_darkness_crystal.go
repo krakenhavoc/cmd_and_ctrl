@@ -54,9 +54,10 @@ func init() {
 				effects.YourSpell(), effects.ColoredSpell("B")),
 		},
 		Replacements: []game.ReplacementEffect{{
-			Watches:     []game.EventKind{game.EventZoneMove},
-			AppliesTo:   effects.OpponentNontokenCreatureWouldDie,
-			StopsDeaths: game.DeathStop{Whose: game.DeathStopOpponents, NontokenOnly: true},
+			Watches:         []game.EventKind{game.EventZoneMove},
+			AppliesTo:       effects.OpponentNontokenCreatureWouldDie,
+			StopsDeaths:     game.DeathStop{Whose: game.DeathStopOpponents, NontokenOnly: true},
+			ActsOnItsSource: true, // each Crystal has its own exiled cards
 			Replace: func(ev *game.ReplacementEvent, g *game.Game, src *game.Card) error {
 				ev.NewZone = game.ZoneExile
 				ev.NewZoneOwner = uuid.Nil

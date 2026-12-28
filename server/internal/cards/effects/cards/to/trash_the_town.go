@@ -42,7 +42,7 @@ func init() {
 		}},
 		Modes: effects.Spree(
 			effects.SpreeModeDoing("Put two +1/+1 counters on target creature.", "{2}",
-				effects.TargetCreature("target creature"),
+				effects.Beneficial(effects.TargetCreature("target creature")),
 				effects.TwoPlusOneCountersOnModeTarget),
 			effects.ModeWithPurpose(effects.SpreeModeDoing("Target creature gains trample until end of turn.", "{1}",
 				effects.TargetCreature("target creature"),

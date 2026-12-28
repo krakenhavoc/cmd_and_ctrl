@@ -851,6 +851,13 @@ type Options struct {
 	// the mana that X charges, out of the budget the target walk left, as
 	// the all-life and full delve payments are (#1013).
 	//
+	// #8753: it is asked the same way about an activation from the hand
+	// that discards its own card and has {X} in its mana cost ("Cycling
+	// {X}{G}{G}"), with that card's ID (offer_hand_x.go).
+	// #8946: and the same for an activation whose X is paid in energy alone
+	// (Sphinx of the Revelation's "Pay X {E}: Draw X cards."), asked about
+	// the activation's source (activation_x_offer.go).
+	//
 	// Nil, the default and what every non-bot caller passes, offers the
 	// one announcement as before. A sixth hook rather than OrderTargets
 	// because it asks for moves the enumerator would not make, not an
@@ -898,8 +905,9 @@ type DiscardOrder func(c TargetCandidate) float64
 type ManaKeepOrder func(cast ManaKeepCast, c TargetCandidate) float64
 
 // XOffer names the X values worth announcing for `card`, a cast whose X is
-// paid in life or in mana, inside the open range lo..hi (Options.OfferX,
-// #6711, #8259).
+// paid in life or in mana, a hand card cycled for X (#8753), or the source
+// of an activation whose X is paid in energy (#8946), inside the open range
+// lo..hi (Options.OfferX, #6711, #8259).
 // Values outside the range, and the one already announced, are ignored.
 type XOffer func(card uuid.UUID, lo, hi int) []int
 

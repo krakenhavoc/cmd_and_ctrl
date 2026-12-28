@@ -809,6 +809,7 @@ func TestS82BroB20SaheeliThopterHasteEndsWithTheTurn(t *testing.T) {
 			t.Fatalf("AdvanceStep: %v", err)
 		}
 	}
+	effectstest.DiscardIfOwed(t, g)
 	for _, kw := range effectstest.EffectiveAbilities(t, g, thopter) {
 		if kw == "haste" {
 			t.Error("the Thopter still has haste in the cleanup step")

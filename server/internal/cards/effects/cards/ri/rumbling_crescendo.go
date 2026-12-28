@@ -21,7 +21,7 @@ func init() {
 		Triggered:    []game.TriggeredAbility{effects.S82OldB724VerseUpkeep("Rumbling Crescendo")},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{R}, Sacrifice this enchantment: Destroy up to X target lands, where X is the number of verse counters on this enchantment.",
-			Purpose: game.Purpose{Answers: game.AnswerRemove},
+			Purpose: game.Purpose{Answers: game.AnswerRemove, DestroysTarget: true},
 			Cost:    effects.S82OldB724SacrificeCost("{R}"),
 			Targets: effects.S82OldB724UpToXTargets(effects.TargetPermanent("up to X target lands, where X is the number of verse counters on this enchantment", effects.Land())),
 			Effect: effects.S82OldB724ForEachLegalTarget(func(ctx *effects.Context, t game.TargetRef) error {

@@ -81,7 +81,7 @@ func scarabGodUpkeep(g *game.Game, item *game.StackItem) error {
 func scarabGodZombieCount(g *game.Game, controller uuid.UUID, zombie string) int {
 	n := 0
 	for _, c := range g.BattlefieldCardsForEffect() {
-		if c.Controller == controller && c.IsCreature() && c.HasSubtype(zombie) {
+		if c.Controller == controller && c.HasSubtype(zombie) {
 			n++
 		}
 	}

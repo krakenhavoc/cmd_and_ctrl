@@ -64,11 +64,10 @@ import (
 // the middle of a cast.
 //
 // What that costs is the CR 616.1 ordering choice when two production
-// replacements share a window. It is unobservable for both printed
-// cards — Mana Reflection doubles and Nyxbloom Ancient triples, and
-// x2 then x3 is x6 in either order — and the gathered order still
-// composes through the apply-loop, one effect per pass, so the totals
-// are right. See ADR 0013 §5ab.
+// replacements share a window. The engine makes it for the player: the
+// order that makes the most mana (produce_mana_order.go). Multipliers
+// alone commute, so there the gathered order stands. See ADR 0013 §5ab
+// and ADR 0040, amendment of 2026-12-28.
 //
 // # And what that buys
 //
@@ -253,6 +252,7 @@ func (g *Game) replaceProducedManaLocked(playerID, source uuid.UUID, colors []st
 		// catalog's or a loop variable's, and a doubler rewrites this
 		// field in place.
 		ManaColors: append([]string(nil), colors...),
+		manaAsked:  colors,
 		// CR 605.3b: no prompt can be raised inside a mana ability's
 		// resolution, and the auto-tapper may not raise one at all.
 		// See the file comment.
@@ -314,6 +314,7 @@ func (g *Game) producedManaPreviewLocked(playerID, source uuid.UUID, colors []st
 		// a Mana-Reflected Spirit Guide at two {R}.
 		ManaFromTap:   fromTap,
 		ManaColors:    append([]string(nil), colors...),
+		manaAsked:     colors,
 		mustSettleNow: true,
 	}
 	// ev.ID stays zero, so gatherActiveReplacementsLocked reads a nil
@@ -324,21 +325,16 @@ func (g *Game) producedManaPreviewLocked(playerID, source uuid.UUID, colors []st
 		if ev.Canceled {
 			return nil
 		}
-		chosen := -1
 		gathered := g.gatherActiveReplacementsReadOnlyLocked(ev)
-		for i := range gathered {
-			if applied[gathered[i].id] || asksItsOwnQuestion(gathered[i].effect) {
-				continue
-			}
-			chosen = i
-			break
-		}
+		chosen := g.bestManaReplacementLocked(ev, gathered, func(a activeReplacement) bool {
+			return applied[a.id] || asksItsOwnQuestion(a.effect)
+		})
 		if chosen < 0 {
 			break
 		}
 		// CR 616.1f: one effect, then re-gather — the same loop shape
 		// applyFirstGatheredLocked gives the un-prompted paths, and the
-		// same order (the gathered one) mustSettleNow settles on.
+		// same order (bestManaReplacementLocked) mustSettleNow settles on.
 		applied[gathered[chosen].id] = true
 		if gathered[chosen].effect.Replace != nil {
 			// The error is dropped rather than logged: emitting would
@@ -367,7 +363,7 @@ func (g *Game) producedManaPreviewLocked(playerID, source uuid.UUID, colors []st
 //
 // Caller must hold g.mu (a read lock is enough).
 func (g *Game) producesManaReplacementsExistLocked() bool {
-	return g.manaReplacementsExistLocked(false)
+	return g.manaReplacementsExistLocked(manaReplacementAny)
 }
 
 // manaRaisingReplacementsExistLocked is producesManaReplacementsExistLocked
@@ -380,25 +376,43 @@ func (g *Game) producesManaReplacementsExistLocked() bool {
 //
 // Caller must hold g.mu (a read lock is enough).
 func (g *Game) manaRaisingReplacementsExistLocked() bool {
-	return g.manaReplacementsExistLocked(true)
+	return g.manaReplacementsExistLocked(manaReplacementRaising)
 }
 
-// manaReplacementsExistLocked is the body of both: with raisingOnly set
-// it skips the replacements that never raise an event's amount.
-func (g *Game) manaReplacementsExistLocked(raisingOnly bool) bool {
+// manaLoweringReplacementsExistLocked asks for the others, the ones
+// declared ManaNeverMore: beside none of them, the order production
+// replacements apply in never matters (bestManaReplacementLocked).
+//
+// Caller must hold g.mu (a read lock is enough).
+func (g *Game) manaLoweringReplacementsExistLocked() bool {
+	return g.manaReplacementsExistLocked(manaReplacementLowering)
+}
+
+// manaReplacementClass narrows manaReplacementsExistLocked by
+// ReplacementEffect.ManaNeverMore.
+type manaReplacementClass uint8
+
+const (
+	manaReplacementAny manaReplacementClass = iota
+	manaReplacementRaising
+	manaReplacementLowering
+)
+
+func (c manaReplacementClass) admits(neverMore bool) bool {
+	return c == manaReplacementAny || neverMore == (c == manaReplacementLowering)
+}
+
+// manaReplacementsExistLocked is the body of all three.
+func (g *Game) manaReplacementsExistLocked(class manaReplacementClass) bool {
 	counts := func(r *ReplacementEffect) bool {
-		return eventKindMatches(r.Watches, RepEventProduceMana) && !(raisingOnly && r.ManaNeverMore)
+		return eventKindMatches(r.Watches, RepEventProduceMana) && class.admits(r.ManaNeverMore)
 	}
 	for i := range g.BuiltinReplacements {
 		if counts(&g.BuiltinReplacements[i]) {
 			return true
 		}
 	}
-	if raisingOnly {
-		if g.scopedManaRaisingReplacementsLocked() {
-			return true
-		}
-	} else if g.scopedReplacementsWatchLocked(RepEventProduceMana) {
+	if g.scopedManaReplacementsLocked(class) {
 		return true
 	}
 	for i := range g.testReplacements {

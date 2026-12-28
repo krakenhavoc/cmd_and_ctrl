@@ -18,8 +18,8 @@ import (
 //	 mana value 3 or less to its owner's hand. Surveil 1."
 //
 // One ability watching two events (EventScry, EventSurveil), each emitted
-// once a scry or surveil is complete, so a scry that looked at nothing
-// does not trigger it. The surveil in Unwind History is the bounce's
+// once a scry or surveil is complete, one of an empty library included
+// (CR 701.22d). The surveil in Unwind History is the bounce's
 // continuation, since returning a commander can pause for the command-
 // zone question.
 //
@@ -47,6 +47,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     id + "#1",
 		Name:         "Unwind History",
+		Purpose:      game.Purpose{RemovesByBounce: true},
 		Completeness: effects.CompletenessFull,
 		Targets: effects.TargetCreature("target creature an opponent controls with mana value 3 or less",
 			effects.OpponentControls(), effects.ManaValueLE(3)),

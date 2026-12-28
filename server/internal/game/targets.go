@@ -965,6 +965,15 @@ type TargetSpec struct {
 	// effects.ForNthPlayer.
 	SlotEachPlayer bool
 
+	// SlotSkipsEmpty makes an OpponentSlot clause of a TRIGGERED ability
+	// ask nothing of a player who controls no legal target, instead of
+	// CR 603.3d removing the whole ability; a player who does control one
+	// must still be targeted. Sylvan Primordial's ruling (#9738). Vaevictis
+	// Asmadi, the Dire's ruling is the opposite, so it is a card's own
+	// answer and not a slot's. A spell can't use it: its announce check
+	// has only clauseMinLocked, and would let the caster skip anyone.
+	SlotSkipsEmpty bool
+
 	// AsCastOpponentSlot and AsCastMinPoison are "for each opponent who
 	// has N or more poison counters as you cast this spell, … target …
 	// from that player's graveyard" (Geth's Summons, #5860): the clause
@@ -2222,6 +2231,9 @@ func (g *Game) TargetStillLegalForEffect(item *StackItem, ref TargetRef) bool {
 	case TargetSelf, TargetNone:
 		return true
 	case TargetPlayer, TargetCard:
+		if g.targetIsNewObjectLocked(item, ref) || item.targetWasIllegal(ref) {
+			return false
+		}
 		// #764: the clause the ref was announced under, not the
 		// item's first clause — a two-slot spell's second pick is
 		// re-checked against its OWN predicate here.

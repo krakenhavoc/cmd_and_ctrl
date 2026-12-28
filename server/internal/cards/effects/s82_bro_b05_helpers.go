@@ -46,7 +46,7 @@ func BroB05EntersTappedUnlessRevealOrControl(name, subtype string) game.Replacem
 		}
 		g.RecomputeLayersIfStaleLocked()
 		for _, c := range g.BattlefieldCardsForEffect() {
-			if c.Controller == controller && c.IsCreature() && c.HasSubtype(word) {
+			if c.Controller == controller && c.HasSubtype(word) {
 				return false
 			}
 		}
@@ -62,9 +62,10 @@ func BroB05EntersTappedUnlessRevealOrControl(name, subtype string) game.Replacem
 // not the source.
 func BroB05PreventDamageToOtherAttackingSoldiers(label string) game.ReplacementEffect {
 	return game.ReplacementEffect{
-		Watches:     []game.EventKind{game.EventDealDamage},
-		Prevention:  true, // CR 615.1a
-		PreventsAll: true,
+		Watches:         []game.EventKind{game.EventDealDamage},
+		Prevention:      true,                          // CR 615.1a
+		PreventionNames: game.PreventionNamesRecipient, // CR 801.13b
+		PreventsAll:     true,
 		AppliesTo: func(ev *game.ReplacementEvent, g *game.Game, src *game.Card) bool {
 			if ev.Kind != game.RepEventDamage || ev.DamageAmount <= 0 || ev.DamageTarget == src.InstanceID {
 				return false

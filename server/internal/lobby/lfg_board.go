@@ -189,8 +189,8 @@ func lfgSettings(s game.TableSettings) []discord.LFGField {
 	if spec.Format != game.FormatCommander {
 		out = append(out, discord.LFGField{Name: "Format", Value: spec.Name})
 	}
-	if s.StartingLife != spec.StartingLife {
-		out = append(out, discord.LFGField{Name: "Starting life", Value: strconv.Itoa(s.StartingLife)})
+	if life := s.EffectiveStartingLife(); life != spec.StartingLife {
+		out = append(out, discord.LFGField{Name: "Starting life", Value: strconv.Itoa(life)})
 	}
 	if spec.CommanderExpected && s.CommanderDamage != def.CommanderDamage {
 		out = append(out, discord.LFGField{Name: "Commander damage", Value: strconv.Itoa(s.CommanderDamage)})

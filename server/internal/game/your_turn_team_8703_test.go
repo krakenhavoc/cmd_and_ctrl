@@ -124,7 +124,7 @@ func TestBothTeammatesSpeedRisesOnTheTeamsTurn(t *testing.T) {
 	loseLife(t, g, g.Seats[2].ID, 1)
 	got := map[uuid.UUID]int{}
 	for _, it := range g.PendingTriggers {
-		if it != nil && it.Body == speedIncreaseBody.Key() {
+		if it != nil && it.Body == SpeedIncreaseBody.Key() {
 			got[it.Controller]++
 		}
 	}

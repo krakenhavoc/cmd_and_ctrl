@@ -35,26 +35,27 @@ func init() {
 }
 
 func foulRenewalResolve(_ *game.StackItem, ctx *effects.Context) error {
-	x := 0
+	toughness := 0
+	var ids []uuid.UUID
 	if t, ok := ctx.ClauseTarget(0); ok && t.Kind == game.TargetCard {
 		if card, found := ctx.Game.LookupCardForEffect(t.ID); found {
-			toughness := ctx.Game.ToughnessAnywhereForEffect(card)
-			if err := (effects.ReturnFromGraveyard{Target: t.ID, Dest: game.ZoneHand}).Apply(ctx); err != nil {
-				return err
-			}
-			if foulRenewalInHand(ctx.Game, ctx.Controller(), t.ID) {
-				x = max(toughness, 0)
-			}
+			toughness = max(ctx.Game.ToughnessAnywhereForEffect(card), 0)
+			ids = append(ids, t.ID)
 		}
+	}
+	return effects.ReturnToHandThen(ctx.Game, ids, effects.WithN(ctx.ItemTail(foulRenewalReturned), toughness))
+}
+
+// foulRenewalReturned is the -X/-X, X the toughness of a card that reached a
+// hand. An on-disk key: never renamed, never reused.
+var foulRenewalReturned = effects.CardTail("foul-renewal/returned", func(ctx *effects.Context, o game.TailOutcome) error {
+	x := 0
+	if len(o.IDs) > 0 {
+		x = o.Tail.N
 	}
 	t, ok := ctx.ClauseTarget(1)
 	if !ok || t.Kind != game.TargetCard {
 		return nil
 	}
 	return effects.BoostUntilEOT{Target: t.ID, Power: -x, Toughness: -x, Label: "Foul Renewal — -X/-X until end of turn"}.Apply(ctx)
-}
-
-func foulRenewalInHand(g *game.Game, player, card uuid.UUID) bool {
-	p := g.PlayerByIDForEffect(player)
-	return p != nil && p.Hand.Contains(card)
-}
+})

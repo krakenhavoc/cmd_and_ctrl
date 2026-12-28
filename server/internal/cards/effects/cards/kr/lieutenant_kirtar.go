@@ -25,7 +25,7 @@ func init() {
 		PrintedKeywords: []string{"flying"},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}{W}, Sacrifice Lieutenant Kirtar: Exile target attacking creature.",
-			Purpose: game.Purpose{Answers: game.AnswerRemove},
+			Purpose: game.Purpose{Answers: game.AnswerRemove, RemovesByExile: true},
 			Cost:    effects.Plus(effects.ManaCost("{1}{W}"), effects.SacrificeThis()),
 			Targets: effects.TargetCreature("target attacking creature", effects.IsAttackingCreature()),
 			Effect:  effects.ExileFirstLegalCardTarget,

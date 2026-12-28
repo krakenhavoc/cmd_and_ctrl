@@ -1,8 +1,6 @@
 package cardsdi
 
 import (
-	"errors"
-
 	"github.com/google/uuid"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
@@ -58,17 +56,21 @@ var dimensionalBreachExiled = effects.CardTail("tail/dimensional-breach-exiled",
 	return dimensionalBreachSchedule(ctx, o.IDs, uuid.Nil)
 })
 
+// dimensionalBreachReturnOne returns the one card and not the others of a
+// melded or merged permanent, which an exile return would bring with it: each
+// is one of "the exiled cards" by itself.
+func dimensionalBreachReturnOne(g *game.Game, id, player uuid.UUID) error {
+	return g.PutOntoBattlefieldTogetherKeyedForEffect([]game.BatchEntry{{CardID: id, From: game.ZoneExile}},
+		game.ZoneEntryOptions{Controller: player}, game.KeyedTail{})
+}
+
 // dimensionalBreachPick is the upkeep player's choice among several of their own
 // exiled cards.
 var dimensionalBreachPick = effects.AskedPick("choose-cards/dimensional-breach-pick", func(ctx *effects.Context, r game.CardsChosen) error {
 	if len(r.Picked) == 0 {
 		return nil
 	}
-	err := ctx.Game.ReturnFromExileToBattlefieldKeyedForEffect(r.Picked[0], r.Chooser, false, game.KeyedTail{})
-	if errors.Is(err, game.ErrCardNotFound) {
-		return nil
-	}
-	return err
+	return dimensionalBreachReturnOne(ctx.Game, r.Picked[0], r.Chooser)
 })
 
 // dimensionalBreachBody runs at an upkeep. An on-disk key: never renamed, never
@@ -109,11 +111,7 @@ func init() {
 		case 0:
 			return nil
 		case 1:
-			err := g.ReturnFromExileToBattlefieldKeyedForEffect(mine[0], player.ID, false, game.KeyedTail{})
-			if errors.Is(err, game.ErrCardNotFound) {
-				return nil
-			}
-			return err
+			return dimensionalBreachReturnOne(g, mine[0], player.ID)
 		}
 		g.QueueChooseCardsForEffect(game.ChooseCardsPrompt{
 			Chooser:  player.ID,
@@ -127,7 +125,7 @@ func init() {
 			Asked:    game.NewAskedItem(ctx.Item),
 		})
 		return nil
-	})
+	}).PinsCards(game.ZoneExile)
 }
 
 // dimensionalBreachSchedule schedules the trigger for the next upkeep of

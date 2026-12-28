@@ -988,12 +988,11 @@ func (g *Game) resolvePermanentSpellCopyLocked(top Card, item *StackItem) error 
 	if wasCast {
 		// CR 707.12: a copy that was cast is a spell like any other, so
 		// everything a cast card's entry is seeded with is counted here,
-		// by the same two functions: its own clauses, off its own payment,
+		// by the same function: its own clauses, off its own payment,
 		// and the marks and promises that name a spell that was cast.
 		seed := &ReplacementEvent{
 			Kind: RepEventMove, CardID: top.InstanceID, OldZone: ZoneStack, NewZone: ZoneBattlefield, Actor: item.Controller,
 		}
-		g.applyAltCostEntryCountersLocked(seed, top, item)
 		g.applyCastEntryCountersLocked(seed, top, item)
 		castCounters = seed.EntersWithCounters
 	} else if len(castCounters) > 0 && g.entryLookAheadLocked(&ReplacementEvent{
@@ -1112,8 +1111,7 @@ func (g *Game) resolvePermanentSpellCopyLocked(top Card, item *StackItem) error 
 	// Escape is deliberately absent. "Escaped" means the spell was CAST
 	// from a graveyard with an escape ability (CR 702.138b), and a copy of
 	// a spell isn't cast (CR 707.10), so the token neither escaped nor
-	// gets the "escapes with" counters (CR 702.138c), and
-	// applyAltCostEntryCountersLocked is not run for it.
+	// gets the "escapes with" counters (CR 702.138c).
 	//
 	// A copy that WAS cast (CR 707.12) has its riders run by the entry
 	// itself, off the item it carries (runEntryHooksLocked).
@@ -1219,29 +1217,39 @@ func runSpellCopyTokenAltCostTail(g *Game, o TailOutcome) error {
 }
 
 // spellCopyCastEntryCounters is the counters a copy of a permanent spell's
-// own EntryCountersFromCast clauses give the token it becomes (#4673), or
-// nil. The count reads the copy's item through castCountsFor, the one
-// reader of a resolving announcement: the X and the optional costs the
-// copy copied (CR 707.10), and no mana, since none was spent to cast a
-// copy. The mana-based seeds applyCastEntryCountersLocked also runs
+// own cast-read "enters with counters" text gives the token it becomes, or nil.
+// Its EntryCountersFromCast clauses (#4673) read the copy's item through
+// castCountsFor, the one reader of a resolving announcement: the X and the
+// optional costs the copy copied (CR 707.10), and no mana, since none was spent
+// to cast a copy. The mana-based seeds applyCastEntryCountersLocked also runs
 // (spend riders, sunburst, a promise) are zero for a copy for that reason.
+//
+// An alternative cost is copied as well, so a copy of a spell cast for its
+// impending cost enters with the time counters (CR 702.176a). Not escape: a copy
+// that wasn't cast didn't escape (CR 702.138b).
 func spellCopyCastEntryCounters(card Card, item *StackItem) map[string]int {
-	clauses := EntersWithCountersFromCastFor(CatalogKey(card))
-	if len(clauses) == 0 || item == nil {
+	if item == nil {
 		return nil
 	}
-	cast := castCountsFor(card, item)
-	var counters map[string]int
-	for _, clause := range clauses {
-		if clause.Count == nil {
-			continue
-		}
-		if n := clause.Count(cast); n > 0 {
-			if counters == nil {
-				counters = make(map[string]int, len(clauses))
+	counters := map[string]int{}
+	if clauses := EntersWithCountersFromCastFor(CatalogKey(card)); len(clauses) > 0 {
+		cast := castCountsFor(card, item)
+		for _, clause := range clauses {
+			if clause.Count == nil {
+				continue
 			}
-			counters[clause.Kind] += n
+			if n := clause.Count(cast); n > 0 {
+				counters[clause.Kind] += n
+			}
 		}
+	}
+	if item.AltCost != AltCostKeyEscape {
+		if alt := AlternativeCostByKey(CatalogKey(card), item.AltCost); alt != nil && alt.EntersWithCounterName != "" && alt.EntersWithCounterCount > 0 {
+			counters[alt.EntersWithCounterName] += alt.EntersWithCounterCount
+		}
+	}
+	if len(counters) == 0 {
+		return nil
 	}
 	return counters
 }

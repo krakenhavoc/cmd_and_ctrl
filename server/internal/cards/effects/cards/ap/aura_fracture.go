@@ -22,7 +22,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Sacrifice a land: Destroy target enchantment.",
-			Purpose: game.Purpose{Answers: game.AnswerRemove},
+			Purpose: game.Purpose{Answers: game.AnswerRemove, DestroysTarget: true},
 			Cost:    effects.B08SacrificeALand(),
 			Targets: effects.TargetPermanent("target enchantment", effects.Enchantment()),
 			Effect:  effects.DestroyChosenPermanent,

@@ -1777,6 +1777,19 @@ func (c *PendingChoice) TriggerDoubler() (uuid.UUID, string) {
 	return uuid.Nil, ""
 }
 
+// TriggerAboutPlayer is the player the trigger a trigger_prompt or
+// pick_target asks about is for (TriggerContext.AboutPlayer), or nil.
+func (c *PendingChoice) TriggerAboutPlayer() *uuid.UUID {
+	switch {
+	case c == nil:
+	case c.triggerResume != nil:
+		return c.triggerResume.tc.AboutPlayer
+	case c.pickTargetResume != nil:
+		return c.pickTargetResume.tc.AboutPlayer
+	}
+	return nil
+}
+
 // SharedTargetKey is the identity of the trigger a pick_target prompt
 // asks about, as card and ability rather than as source object (#3817,
 // ADR 0127's 2026-10-15 amendment): the source's catalog key, the
@@ -2347,7 +2360,7 @@ func (g *Game) ResolveManaChoice(choiceID, chooserID uuid.UUID, color string) er
 	// #5644: this pick was the output of a mana ability, which has now
 	// finished resolving unless it still has a pick open. Before the
 	// triggered mana abilities below, which resolve after it.
-	g.manaAbilityPickAnsweredLocked(run, actor, source, runLabel, runBase, len(colors))
+	g.manaAbilityPickAnsweredLocked(run, actor, source, runLabel, runBase, len(colors), tapped)
 	// #763, CR 605.1b / 605.4a: the second of the three production
 	// sites, and the ONLY one that knows the colour a
 	// Birds-of-Paradise-style source produced — which is what "one
@@ -2359,9 +2372,10 @@ func (g *Game) ResolveManaChoice(choiceID, chooserID uuid.UUID, color string) er
 	// one in the queue. Fires only for a pick that came from TAPPING a
 	// permanent for mana: see PendingChoice.ManaTapped.
 	if tapped {
-		if card := g.findCardByIDLocked(source); card != nil {
+		// As it was when tapped: a Treasure has ceased to exist by now.
+		if card, ok := g.permanentTappedForManaLocked(source); ok {
 			g.fireManaTriggersLocked(ManaProduced{
-				Source:     *card,
+				Source:     card,
 				Controller: actor,
 				Colors:     colors,
 			}, nil, nil)
@@ -2886,7 +2900,10 @@ func (g *Game) finishReplacementResumeLocked(ev, out *ReplacementEvent) error {
 		defer g.clearReplacementEventLocked(ev.ID)
 		return g.finishSettledReplacementLocked(ev, out)
 	}()
-	if err != nil {
+	// A draw from an empty library is an attempt, not an error of the
+	// answer: the prompt is gone, and this boundary is where the player
+	// loses for it (CR 704.5b, #9356).
+	if err != nil && (ev.Kind != RepEventDraw || !errors.Is(err, ErrZoneEmpty)) {
 		return err
 	}
 	if ev.oathbreakerDeclined {
@@ -3159,7 +3176,8 @@ func (g *Game) resolveReplacementOrderLocked(choiceID, chooserID uuid.UUID, orde
 	// loop to re-queue a prompt for the remaining effects — that
 	// mis-read 616.1 and forced the user to submit the same order
 	// N times for N replacements. The right behavior is "one prompt
-	// = one ordering decision, apply them all in sequence."
+	// = one ordering decision, apply them all in sequence." It holds
+	// while the event is still the same player's: see drawer below.
 	applicableByID := make(map[ReplacementEffectID]activeReplacement, len(frame.applicable))
 	for _, a := range frame.applicable {
 		applicableByID[a.id] = a
@@ -3172,7 +3190,15 @@ func (g *Game) resolveReplacementOrderLocked(choiceID, chooserID uuid.UUID, orde
 	if _, ok := g.replacementsAppliedThisEvent[ev.ID]; !ok {
 		g.replacementsAppliedThisEvent[ev.ID] = make(map[ReplacementEffectID]bool)
 	}
+	// drawer is whose draw the order was given for.
+	drawer := ev.DrawPlayer
 	for _, id := range ordered {
+		// One of these effects made it a draw of two or more that a
+		// rewrite now applies to: the apply-loop below settles that before
+		// the draw is split, then gathers the rest of the order again.
+		if !ev.DrawInstruction && len(g.drawRewritesLocked(ev)) > 0 {
+			break
+		}
 		// Expanded draws are individual replacement descendants. Settle
 		// the first before another ordered effect examines its siblings.
 		g.splitExpandedDrawLocked(ev)
@@ -3182,6 +3208,16 @@ func (g *Game) resolveReplacementOrderLocked(choiceID, chooserID uuid.UUID, orde
 		}
 		if ev.Canceled {
 			// A prior Cancel short-circuits the remaining chain.
+			break
+		}
+		if ev.Kind == RepEventDraw && ev.DrawPlayer != drawer {
+			// An effect in the order gave the draw to another player
+			// (Notion Thief), so what applies next is that player's to
+			// choose (CR 616.1, 616.1f), not the rest of this order. The
+			// apply-loop below gathers for them and asks them. The
+			// ruling on several Notion Thieves: "Then the player whose
+			// Notion Thief's effect was chosen repeats this process
+			// among the remaining Notion Thief effects".
 			break
 		}
 		// #3482: the source as it is now, found by the object it was
@@ -3307,7 +3343,16 @@ func (g *Game) applyResolvedReplacementEventLocked(ev *ReplacementEvent) error {
 		//
 		// Then the rest of the instruction (CR 121.6b): a "draw three"
 		// paused on its first card still owes two (draw_instead.go).
-		return g.settleResumedDrawLocked(ev, false)
+		//
+		// An empty library is not a failed answer: the draw was tried, the
+		// CR 704.5b mark is set, and the state checks that follow this
+		// make the player lose. Returned, it refused the answer at the
+		// socket after the prompt had left the queue, so no seat was sent
+		// the table and the loss waited for somebody's next action.
+		if err := g.settleResumedDrawLocked(ev, false); err != nil && !errors.Is(err, ErrZoneEmpty) {
+			return err
+		}
+		return nil
 	case RepEventCounterSpell:
 		// #4056: the window has settled on what happens to the spell
 		// (countered as asked, or exiled instead). Finishing it is the
@@ -4437,19 +4482,26 @@ func (g *Game) queuePickTargetStepLocked(f *pickTargetFrame) {
 			return
 		}
 		if len(lt.Players) == 0 && len(lt.Cards) == 0 {
-			// A required clause whose cards may still be on their way to a
+			// A clause whose cards may still be on their way to a
 			// graveyard is asked with nothing on offer yet: the refresh at
-			// the priority-grant boundary fills the list in or withdraws
+			// the priority-grant boundary fills the list in, or withdraws
 			// the prompt (trigger_target_timing.go).
-			if clause.Min > 0 && !g.clauseMayStillFillLocked(clause) {
+			//
+			// A clause bound to a seat nobody live sits at is not required
+			// (clauseMinLocked): "for each opponent, … target …" asks for
+			// the opponents there are (#9687).
+			need := g.clauseMinLocked(f.source.Controller, clause)
+			mayFill := g.clauseMayStillFillLocked(clause)
+			if need > 0 && !mayFill {
 				// The whole ability is removed (CR 603.3d), together
 				// with the picks already made for earlier clauses —
 				// nothing was put on the stack, so nothing is undone.
 				return
 			}
-			if clause.Min == 0 {
+			if need == 0 && (!mayFill || f.tc.InPlace) {
 				// "Up to one target" with nothing to point at: the step is
-				// answered by choosing nothing.
+				// answered by choosing nothing. An ability announced in
+				// place (chaos_in_place.go) has no boundary to wait for.
 				f.step++
 				continue
 			}
@@ -5406,7 +5458,9 @@ func (g *Game) payCostWithLifeSpendLocked(p *Player, cost ParsedCost, source uui
 		// ADR 0118 §1: plan only what the floating pool is missing.
 		// #2461: a plan that would not fund the cost taps nothing.
 		var ok bool
-		plan, short, ok = g.autoTapFundedLocked(p, cost, 0, spend, excluded, 0)
+		// #9749: the life paid here comes off the plan's pain budget, so
+		// Mana Confluence never takes life the payment still needs.
+		plan, short, ok = g.autoTapFundedLocked(p, cost, 0, spend.WithLifeOwed(lifeOwed), excluded, 0)
 		if !ok {
 			return false, nil
 		}

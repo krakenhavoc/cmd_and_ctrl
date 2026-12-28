@@ -89,7 +89,7 @@ func abdelExileNext(ctx *effects.Context, picked []uuid.UUID, exiled int) error 
 		ThisLeaves: true,
 		Label:      "Abdel Adrian — returns when Abdel Adrian leaves the battlefield",
 		ThenTail:   t,
-	}.Apply(ctx)
+	}.Apply(ctx.AsGroupMember())
 }
 
 // abdelExiledOne is one exile settled: counted when the card reached exile,

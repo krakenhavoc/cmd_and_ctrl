@@ -1,8 +1,6 @@
 package cardso
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -37,30 +35,22 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventLTB, func(ev game.Event, source *game.Card, lki game.Characteristic, _ *game.Game) bool {
 				return effects.CardDied(ev, source) && !effects.KeywordSliceContains(lki.Subtypes, "Spirit")
-			}, "Otherworldly Escort — return it to the battlefield with four charge counters; it's a Spirit Detective", otherworldlyEscortReturn),
+			}, "Otherworldly Escort — return it to the battlefield with four charge counters; it's a Spirit Detective", effects.Do(effects.ReturnThisAs{
+				As: game.EntersAs{
+					AddTypes:      []string{"Creature"},
+					CreatureTypes: []string{"Spirit", "Detective"},
+					Label:         "Otherworldly Escort — it's a Spirit Detective",
+				},
+				TypeLine: "Creature — Spirit Detective",
+				Counter:  game.CounterCharge, N: 4,
+			})),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}{W}, {T}, Remove a charge counter from this creature: Destroy target creature that dealt damage to you this turn.",
-			Purpose: game.Purpose{Answers: game.AnswerRemove},
+			Purpose: game.Purpose{Answers: game.AnswerRemove, DestroysTarget: true},
 			Cost:    effects.Plus(effects.ManaCost("{1}{W}"), effects.TapCost(), effects.RemoveCountersFromThis("charge", 1)),
 			Targets: effects.TargetCreature("target creature that dealt damage to you this turn", effects.DealtDamageToYouThisTurn()),
 			Effect:  effects.DestroyFirstLegalTarget,
 		}},
 	})
-}
-
-func otherworldlyEscortReturn(g *game.Game, item *game.StackItem) error {
-	z := g.FindCardZoneForEffect(item.SourceCardID)
-	if z == nil || z.Kind != game.ZoneGraveyard || !effects.SameGraveyardObject(z, item) {
-		return nil
-	}
-	return effects.PutCardsFromZoneTogetherWith(effects.NewContext(g, item), game.ZoneGraveyard, []uuid.UUID{item.SourceCardID},
-		game.ZoneEntryOptions{
-			EntersWithCounters: map[string]int{"charge": 4},
-			EntersAs: &game.EntersAs{
-				AddTypes:      []string{"Creature"},
-				CreatureTypes: []string{"Spirit", "Detective"},
-				Label:         "Otherworldly Escort — it's a Spirit Detective",
-			},
-		}, game.TailRef{}, 0)
 }

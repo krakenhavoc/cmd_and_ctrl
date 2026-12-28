@@ -37,16 +37,14 @@ func RfSpellBTakeFromMilledTail(key string, then func(ctx *Context) error) game.
 
 // rfSpellBTakeFromMilledTailPicked is rfSpellBTakeFromMilledTail for a
 // `then` that reads what was taken (Cache Grab's "returned a Squirrel card
-// to your hand this way"): the card picked, empty when none was (nothing
-// eligible, or the pick declined). The keys are the same shape.
+// to your hand this way"): the card that reached the hand, empty when none did
+// (nothing eligible, the pick declined, or a commander put into the command
+// zone). The keys are the same shape, and `then` runs from the return's own
+// tail, "<key>/taken".
 func RfSpellBTakeFromMilledTailPicked(key string, then func(ctx *Context, picked []uuid.UUID) error) game.TailRef {
+	taken := CardTail(key+"/taken", func(ctx *Context, o game.TailOutcome) error { return then(ctx, o.IDs) })
 	pick := AskedPick("choose-cards/"+strings.ReplaceAll(key, "/", "-")+"-pick", func(ctx *Context, r game.CardsChosen) error {
-		if len(r.Picked) > 0 {
-			if err := (PutMilled{Target: r.Picked[0], Dest: game.ZoneHand}).Apply(ctx); err != nil {
-				return err
-			}
-		}
-		return then(ctx, r.Picked)
+		return PutMilledIntoHandThen(ctx.Game, r.Picked, ctx.ItemTail(taken))
 	})
 	return CardTail(key, func(ctx *Context, o game.TailOutcome) error {
 		return rfSpellBMayTakeFromMilled(ctx, pick, o.Tail.Word, func(c *Context) error { return then(c, nil) }, o.IDs)
@@ -68,16 +66,10 @@ func RfSpellBGreatestPowerYouControl(ctx *Context, player uuid.UUID) int {
 // rfSpellBCadetWithHaste is "Create a 2/2 colorless Wizard Soldier
 // creature token named Cadet. It gains haste until end of turn."
 func RfSpellBCadetWithHaste(_ *game.StackItem, ctx *Context, _ int) error {
-	made, err := ctx.Game.CreateTokensForEffect(ctx.Controller(), ctx.TextToken(TokenCard("2/2 colorless Wizard Soldier named Cadet")), 1, game.TokenEntryOptions{})
-	if err != nil {
-		return err
-	}
-	for _, id := range made {
-		if err := (GrantKeywordUntilEOT{Target: id, Keywords: []string{"haste"}, Label: "Cadet gains haste until end of turn"}).Apply(ctx); err != nil {
-			return err
-		}
-	}
-	return nil
+	return CreateToken{
+		Template: TokenCard("2/2 colorless Wizard Soldier named Cadet"), N: 1,
+		Then: WithTheTokens{Card: "Cadet", Gain: []string{"haste"}, UntilEOT: true}.Then(ctx, uuid.Nil),
+	}.Apply(ctx)
 }
 
 // rfSpellBCounterNoncreatureUnlessPays is Theorix Charm's first bullet.

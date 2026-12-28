@@ -24,9 +24,9 @@ func init() {
 		Name:         "Silkwrap",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.WhenThisEnters("Silkwrap — exile target creature with mana value 3 or less an opponent controls until this enchantment leaves the battlefield",
+			effects.TriggerWithPurpose(effects.Targeting(effects.WhenThisEnters("Silkwrap — exile target creature with mana value 3 or less an opponent controls until this enchantment leaves the battlefield",
 				effects.ExileChosenTargetUntilThisLeaves("Silkwrap — the exiled creature returns when Silkwrap leaves the battlefield")),
-				effects.TargetCreature("target creature with mana value 3 or less an opponent controls", effects.And(effects.OpponentControls(), effects.ManaValueLE(3)))),
+				effects.TargetCreature("target creature with mana value 3 or less an opponent controls", effects.And(effects.OpponentControls(), effects.ManaValueLE(3)))), game.Purpose{ExilesUntilLeaves: true}),
 		},
 	})
 }

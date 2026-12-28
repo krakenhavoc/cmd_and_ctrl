@@ -97,14 +97,7 @@ func deathDrainBound(st *state, defender string, attackers, blockers []*protocol
 // for at all. mult is one plus the bot's death_extra_triggers, and outlet
 // is a free sacrifice outlet of the bot's on the battlefield.
 func (st *state) swingDrainRows(defender string) (each, othersOnly, mult int, outlet bool) {
-	onLife := 1
-	if st.teamPlay() {
-		for _, o := range st.opps {
-			if o != nil && !o.Eliminated && o.ID != defender && st.sameTeam(o.ID, defender) {
-				onLife++
-			}
-		}
-	}
+	onLife := st.playersOnLife(defender, true)
 	aimed := st.closestToDeadFor(st.me, defender) && !st.untargetable(defender)
 	mult = 1
 	for i := range st.view.Battlefield.Cards {

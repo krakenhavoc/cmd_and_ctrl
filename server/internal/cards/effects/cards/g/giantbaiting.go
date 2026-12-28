@@ -1,6 +1,8 @@
 package cardsg
 
 import (
+	"github.com/google/uuid"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -25,16 +27,9 @@ func init() {
 		Purpose:       game.Purpose{Tokens: 1, CreatureTokens: 1, Answers: game.AnswerValue},
 		OptionalCosts: []game.AdditionalCost{effects.Conspire()},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
-			made, err := ctx.Game.CreateTokensForEffect(ctx.Controller(), ctx.TextToken(effects.TokenCard("4/4 red and green Giant Warrior with haste")), 1, game.TokenEntryOptions{})
-			if err != nil || len(made) == 0 {
-				return err
-			}
-			return effects.ScheduleDelayedTrigger{
-				At:         game.StepEnd,
-				Controller: ctx.Controller(),
-				Label:      "Giantbaiting — exile the Giant Warrior token",
-				Cards:      made,
-				Body:       effects.ExileListedCardsBody,
+			return effects.CreateToken{
+				Template: effects.TokenCard("4/4 red and green Giant Warrior with haste"), N: 1,
+				Then: effects.WithTheTokens{Card: "Giantbaiting", Exile: true}.Then(ctx, uuid.Nil),
 			}.Apply(ctx)
 		},
 	})

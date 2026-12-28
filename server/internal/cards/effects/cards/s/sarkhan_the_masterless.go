@@ -25,11 +25,12 @@ import (
 // battlefield is skipped.
 //
 // +1 locks the planeswalkers it changes as it resolves (CR 611.2c): a
-// walker that arrives later stays a walker. Each becomes a creature in
-// addition to its types (CR 205.1b), adds the Dragon subtype, is red
-// (replacing its colours, layer 5) and has base 4/4 with flying. It is
-// still a planeswalker, so damage dealt to it removes loyalty as well
-// as being marked (CR 120.3c, 120.3d). A Sarkhan animated on its own
+// walker that arrives later stays a walker. Each becomes a creature
+// instead of its other types (CR 205.1a; the card doesn't say "still a
+// planeswalker"), is red (replacing its colours, layer 5) and has base 4/4
+// with flying. It is no longer a planeswalker, so damage dealt to it
+// removes no loyalty, and it keeps its counters and its loyalty abilities
+// (the 2019-05-03 rulings). A Sarkhan animated on its own
 // turn is a Dragon too, so its trigger counts it.
 //
 // No simplification. Guffster's Party deck request (#4184).
@@ -105,8 +106,7 @@ func sarkhanAnimateWalkers(g *game.Game, item *game.StackItem) error {
 	return effects.ScopedEffectFor{
 		Match: effects.And(effects.Planeswalker(), effects.YouControl()),
 		Mods: []game.Mod{
-			game.AddTypesMod("Creature"),
-			game.AddSubtypesMod(ctx.TextSubtypes("Dragon")...),
+			game.SetTypesMod([]string{"Creature"}, ctx.TextSubtypes("Dragon")),
 			game.SetColorsMod(ctx.TextColors("R")...),
 			game.SetBasePowerMod(4),
 			game.SetBaseToughnessMod(4),

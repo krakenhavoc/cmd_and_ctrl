@@ -48,6 +48,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     ScaldingViperOracleID + "#1",
 		Name:         "Steam Clean",
+		Purpose:      game.Purpose{RemovesByBounce: true},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPermanent("target nonland permanent", effects.Nonland()),
 		OnResolve:    effects.BounceTheTarget,

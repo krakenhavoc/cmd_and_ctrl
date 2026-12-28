@@ -31,16 +31,16 @@ const dashHasteLabel = "Dash — haste"
 // dashReturnBody is the delayed trigger's body, a registered key (ADR
 // 0041 phase 3). Assigned in init: a var initialiser would be an
 // initialisation cycle through the exit primitives, the shape
-// warpExileBody's comment explains.
+// WarpExileBody's comment explains.
 var dashReturnBody BodyRef
 
 func init() {
 	dashReturnBody = DelayedBody("dash/return", dashReturn).removesAtAmountEpoch(RemovedToHand)
 }
 
-// applyDashLocked gives a dashed creature its haste and schedules its
-// return. Caller must hold g.mu.
-func (g *Game) applyDashLocked(card Card, item *StackItem, alt *AlternativeCost) {
+// applyDashHasteLocked gives a dashed creature its haste. Caller must hold
+// g.mu.
+func (g *Game) applyDashHasteLocked(card Card) {
 	live, ok := g.battlefieldCardLocked(card.InstanceID)
 	if !ok {
 		return
@@ -49,6 +49,15 @@ func (g *Game) applyDashLocked(card Card, item *StackItem, alt *AlternativeCost)
 		g.RegisterScopedEffectForEffect(live.InstanceID,
 			[]AffectedObject{PinObject(live.InstanceID, live.EnteredBattlefieldAt)},
 			[]Mod{AddKeywordsMod("haste")}, d, dashHasteLabel)
+	}
+}
+
+// scheduleDashReturnLocked schedules a dashed creature's return. Caller must
+// hold g.mu.
+func (g *Game) scheduleDashReturnLocked(card Card, item *StackItem, alt *AlternativeCost) {
+	live, ok := g.battlefieldCardLocked(card.InstanceID)
+	if !ok {
+		return
 	}
 	g.ScheduleDelayedTriggerForEffect(DelayedTrigger{
 		Controller:   item.Controller,

@@ -14,10 +14,10 @@ import (
 //	 graveyard."
 //
 // The top card is revealed to everyone, then it goes to your hand if it is
-// an artifact card, and into your graveyard (a one-card mill, CR 701.17a)
-// if it is anything else. A revealed token is neither: it is not a card
-// (CR 108.2) and stays where it is (CR 111.8). An empty library reveals
-// nothing.
+// an artifact card, and into your graveyard if it is anything else (not a
+// mill: the card doesn't say so). A revealed token is neither: it is not a
+// card (CR 108.2) and stays where it is (CR 111.8). An empty library
+// reveals nothing.
 //
 // No simplification.
 func init() {
@@ -41,7 +41,7 @@ func init() {
 					if c.IsArtifact() {
 						return g.BounceToHandForEffect(revealed[0])
 					}
-					return effects.MillCards{Player: item.Controller, N: 1}.Apply(effects.NewContext(g, item))
+					return g.PutCardsIntoGraveyardKeyedForEffect(revealed, game.KeyedTail{})
 				}),
 		},
 	})

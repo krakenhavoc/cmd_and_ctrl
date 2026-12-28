@@ -26,7 +26,7 @@ import (
 // Both take the pool in the seat's fuel order (cheapestFuelFirst), so
 // the cards a payment eats first are the ones the policy misses least.
 // The arithmetic is the engine's own — game.DelveBudgetFor and
-// game.DelveAdjusted over the cost the target set was priced at — so a
+// game.CastCostAfterDelveForEffect over the cost the target set was priced at — so a
 // payment offered here is one CastSpell's validator accepts (#544).
 
 // delvePayment is one delve payment: the X it is announced with, the
@@ -80,7 +80,7 @@ func (e *enumerator) delvePlan(
 		if n > len(pool) {
 			n = len(pool)
 		}
-		return n, game.DelveAdjusted(priced, n, x)
+		return n, e.g.CastCostAfterDelveForEffect(e.seat, priced, n, x, e.castTaps)
 	}
 	lo, hi := 0, 0
 	if priced.XSlots > 0 {
@@ -114,7 +114,7 @@ func (e *enumerator) delvePlan(
 	}
 	fewest, fewestCost := fullN, fullCost
 	for n := 0; n < fullN; n++ {
-		c := game.DelveAdjusted(priced, n, best)
+		c := e.g.CastCostAfterDelveForEffect(e.seat, priced, n, best, e.castTaps)
 		if e.canPay(c, best, spend) {
 			fewest, fewestCost = n, c
 			break

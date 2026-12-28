@@ -97,15 +97,8 @@ func sncIndulgeCitizen(g *game.Game, item *game.StackItem) error {
 // counts for the player who controlled it then, and one creature that dealt
 // damage to two players, or in two combat damage steps, counts once.
 func SncCreaturesYouControlledThatDealtCombatDamageToAPlayer(g *game.Game, controller uuid.UUID) int {
-	seen := map[uuid.UUID]bool{}
-	for _, ev := range g.EventsThisTurn() {
-		if ev.Kind != game.EventDealDamage || !ev.Combat || ev.Amount <= 0 || ev.Actor != controller {
-			continue
-		}
-		if g.PlayerByIDForEffect(ev.Target) == nil {
-			continue
-		}
-		seen[ev.Source] = true
-	}
-	return len(seen)
+	return DistinctPermanentsThisTurn(g, func(ev game.Event) (uuid.UUID, bool) {
+		return ev.Source, ev.Kind == game.EventDealDamage && ev.Combat && ev.Amount > 0 && ev.Actor == controller &&
+			g.PlayerByIDForEffect(ev.Target) != nil
+	})
 }

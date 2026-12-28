@@ -31,7 +31,7 @@ func init() {
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
 			effects.Optional(effects.On(game.EventCast, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				if ev.Actor != source.Controller || effects.B28DoneThisTurn(g, source.InstanceID, ironManBleedingEdgeDone) {
+				if ev.Actor != source.Controller || effects.B28DoneThisTurn(g, source, ironManBleedingEdgeDone) {
 					return false
 				}
 				spell, ok := g.LookupCardForEffect(ev.CardID)
@@ -48,11 +48,11 @@ const (
 )
 
 func ironManBleedingEdgeCopy(g *game.Game, item *game.StackItem) error {
-	if effects.B28DoneThisTurn(g, item.SourceCardID, ironManBleedingEdgeDone) {
+	if effects.B28ItemDoneThisTurn(g, item, ironManBleedingEdgeDone) {
 		return nil
 	}
 	ctx := effects.NewContext(g, item)
-	effects.B28NoteDoneThisTurn(g, item.SourceCardID, ironManBleedingEdgeDone)
+	effects.B28NoteDoneThisTurn(g, item, ironManBleedingEdgeDone)
 	return effects.CopySpell{
 		StackID:       ctx.Trigger().Event.CardID,
 		FromLastKnown: true,

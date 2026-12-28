@@ -184,6 +184,7 @@ func (g *Game) SpawnCards(actor, controller uuid.UUID, zone ZoneKind, template C
 func (g *Game) announceSpawnedPermanentsLocked(controller uuid.UUID, ids []uuid.UUID) {
 	for _, id := range ids {
 		g.EmitEvent(Event{Kind: EventZoneMove, Actor: controller, CardID: id, NewZone: ZoneBattlefield})
+		g.settleEarnedDesignationsLocked()
 		g.EmitEvent(Event{Kind: EventETB, Actor: controller, CardID: id})
 		if c := findBattlefieldCard(g, id); c != nil {
 			g.fireETBHookLocked(id, catalogKeyOf(c), nil)

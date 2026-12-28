@@ -42,8 +42,8 @@ func (p *Policy) surveilKillReturn(st *state, c *protocol.CardView) float64 {
 		return 0
 	}
 	kills := 0
-	for _, o := range st.opps {
-		if !o.Eliminated && !o.CantLoseLife && o.Life > 0 && each >= o.Life {
+	for _, o := range st.oneLifeEach(st.opps) {
+		if !o.Eliminated && !o.CantLoseLife && o.Life > 0 && each*st.eachLossOn(o.ID, true) >= o.Life {
 			kills++
 		}
 	}

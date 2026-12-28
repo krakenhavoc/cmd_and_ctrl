@@ -1,6 +1,8 @@
 package effects
 
 import (
+	"strconv"
+
 	"github.com/google/uuid"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
@@ -15,8 +17,9 @@ import (
 // as the damage event snapshotted it (CR 608.2h).
 func F221PreventOneDamageToYou(label string) game.ReplacementEffect {
 	return game.ReplacementEffect{
-		Watches:    []game.EventKind{game.EventDealDamage},
-		Prevention: true,
+		Watches:         []game.EventKind{game.EventDealDamage},
+		Prevention:      true,
+		PreventionNames: game.PreventionNamesBoth, // CR 801.13b
 		AppliesTo: func(ev *game.ReplacementEvent, g *game.Game, src *game.Card) bool {
 			if src == nil || ev.Kind != game.RepEventDamage || ev.DamageAmount <= 0 || ev.DamageTarget != src.Controller {
 				return false
@@ -124,9 +127,9 @@ func F221OtherOpponents(ctx *Context, chosen uuid.UUID) []uuid.UUID {
 // controller or has left the game has no legal card.
 func F221OpponentGraveyardCreatureClauses() *game.TargetSpec {
 	var clauses []*game.TargetSpec
-	for k := 1; k < game.MaxPlayers; k++ {
+	for k := 1; k < game.MaxTableSeats; k++ {
 		k := k
-		spec := TargetCardInGraveyard("up to one target creature card from the graveyard of opponent "+string(rune('0'+k))+" from you", Creature())
+		spec := TargetCardInGraveyard("up to one target creature card from the graveyard of opponent "+strconv.Itoa(k)+" from you", Creature())
 		inner := spec.CardOK
 		spec.CardOK = func(g *game.Game, caster uuid.UUID, c game.Card, z game.ZoneKind) bool {
 			seat := cmdr2S38SeatFrom(g, caster, k)

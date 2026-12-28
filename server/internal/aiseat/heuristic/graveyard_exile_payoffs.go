@@ -51,6 +51,7 @@ func (p *Policy) graveyardLeaveCost(st *state, leaving map[string][]*protocol.Ca
 	if loss <= 0 {
 		return 0, false
 	}
+	loss *= st.eachLossOn(st.me, true) // #9573
 	life := st.myLife()
 	if life-loss < p.cfg.LifeFloor {
 		return 0, true

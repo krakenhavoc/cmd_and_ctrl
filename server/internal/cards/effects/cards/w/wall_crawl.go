@@ -43,7 +43,7 @@ type wallCrawlGainLife struct{}
 
 func (wallCrawlGainLife) Apply(ctx *effects.Context) error {
 	n := effects.CountControlled(ctx.Game, ctx.Controller(), func(c game.Card) bool {
-		return c.IsCreature() && c.HasSubtypeWord("Spider")
+		return c.HasSubtypeWord("Spider")
 	})
 	return effects.GainLife{Amount: n}.Apply(ctx)
 }

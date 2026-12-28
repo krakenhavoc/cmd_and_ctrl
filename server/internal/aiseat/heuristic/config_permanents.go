@@ -322,6 +322,20 @@ type PermanentConfig struct {
 	// copy is priced, which carries no ability rows, anthems or grants, so
 	// an engine costs its body alone.
 	SacrificePicksReadBoard bool
+	// ChargeFreedExiles charges a permanent of the bot's that holds an
+	// opponent's card in exile "until this leaves the battlefield" with
+	// that card, wherever the bot gives the holder up or loses it in combat
+	// (freed_exiles.go, #9468, data137). Off (the baseline and
+	// `heuristic-without:ChargeFreedExiles`) an edict took Bronzebeak
+	// Foragers over a neutered Charismatic Conqueror and gave an opponent
+	// Florian back.
+	ChargeFreedExiles bool
+	// TappedFlickers prices a flicker of the teammate's permanent as one of
+	// the bot's own, and a row that returns its pick tapped (Eldrazi
+	// Displacer) by that tap too (tapped_flicker.go, #9691). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:TappedFlickers`.
+	TappedFlickers bool
 	// OwnFlickersPriced prices a declared flicker of the bot's own
 	// permanent (TargetPurpose.Flickers, Eldrazi Confluence's second
 	// mode) by what it does to it: a token is gone, and a nontoken
@@ -406,6 +420,13 @@ type PermanentConfig struct {
 	// Karlov to Yawgmoth for a card and a -1/-1 counter the turn it
 	// recast her.
 	OutletChargesCommander bool
+	// SacrificeCostKeepsEngines charges a creature sacrificed to pay an
+	// activated ability's or a spell's cost what it makes (engineLoss, as an
+	// edict does), and a stolen commander what the bot's own costs
+	// (sacrificed_engine_cost.go, #9470, data137). Off (the baseline and
+	// `heuristic-without:SacrificeCostKeepsEngines`) the bot gave up a
+	// stolen Chatterfang to kill a 2/1.
+	SacrificeCostKeepsEngines bool
 	// PricePlaneswalkerLoyalty prices a planeswalker's cast with its
 	// printed loyalty as counters, as the board prices it once it
 	// resolves (engine_value.go, #6595). Off, the card in hand had no
@@ -530,6 +551,16 @@ type PermanentConfig struct {
 	// Off (the baseline and `heuristic-without:OwnFlickerRepeatsEnters`)
 	// such a pick keeps the flat own-permanent price.
 	OwnFlickerRepeatsEnters bool
+	// OwnDelayedFlickersPriced prices a declared delayed flicker of the
+	// bot's own permanent (TargetPurpose.FlickersLater: Venser, the
+	// Sojourner's +2, Roon of the Hidden Realm) as ownFlickerValue prices
+	// one at once: a token costs what it is worth, a pick with an enters
+	// trigger gains what that trigger does again, and one with nothing to
+	// repeat gains nothing (flicker_later.go, #8029, bot238). Off (the
+	// baseline and `heuristic-without:OwnDelayedFlickersPriced`) the
+	// bot's own pick kept the flat own-permanent price, so Venser's +2
+	// tied Peregrine Drake with its own Clue token.
+	OwnDelayedFlickersPriced bool
 	// PriceSpareUtilityTokens prices a utility token (Blood, Clue, Food,
 	// Map) sacrificed to pay a cost at spareUtilityTokenCost (0.30) when
 	// the bot keeps at least SpareUtilityTokenKeep others of its name
@@ -613,7 +644,10 @@ func permanentDefaults(c *PermanentConfig) {
 	c.SacrificeKeepsEngines = true
 	// #7615: an edict's pick reads the battlefield.
 	c.SacrificePicksReadBoard = true
+	// #9468: and with what leaves exile when it goes.
+	c.ChargeFreedExiles = true
 	c.OwnFlickersPriced = true
+	c.TappedFlickers = true
 	// #8372: a flicker of a suited-up creature costs its Equipment.
 	c.FlickerChargesEquipment = true
 	// #8223: and its counters and Auras.
@@ -630,6 +664,8 @@ func permanentDefaults(c *PermanentConfig) {
 	c.AltCostSacrificeLoss = true
 	// #8554: an outlet's or a cost's sacrifice of the commander costs its recast.
 	c.OutletChargesCommander = true
+	// #9470: and of an engine, or a stolen commander, what goes with it.
+	c.SacrificeCostKeepsEngines = true
 	// #6595: a planeswalker's loyalty and an Altar's outlet.
 	c.PricePlaneswalkerLoyalty = true
 	c.PriceSacOutlets = true
@@ -684,6 +720,8 @@ func permanentDefaults(c *PermanentConfig) {
 	c.PriceDelayedFlickers = true
 	// #8029: and repeats its enters trigger.
 	c.OwnFlickerRepeatsEnters = true
+	// #8029: a delayed flicker of its own permanent, by what it repeats.
+	c.OwnDelayedFlickersPriced = true
 	// #8354: the fourth Blood is paid before the last rock.
 	c.PriceSpareUtilityTokens = true
 	c.SpareUtilityTokenKeep = 3
@@ -735,7 +773,9 @@ func permanentBaseline(c *PermanentConfig) {
 	c.SacrificePickPayoffs = false
 	c.SacrificeKeepsEngines = false
 	c.SacrificePicksReadBoard = false
+	c.ChargeFreedExiles = false
 	c.OwnFlickersPriced = false
+	c.TappedFlickers = false
 	c.FlickerChargesEquipment = false
 	c.OwnFlickerChargesLoss = false
 	c.OwnFlickerResetsLoyalty = false
@@ -745,6 +785,7 @@ func permanentBaseline(c *PermanentConfig) {
 	c.PriceSacrificeLoss = false
 	c.AltCostSacrificeLoss = false
 	c.OutletChargesCommander = false
+	c.SacrificeCostKeepsEngines = false
 	c.PricePlaneswalkerLoyalty = false
 	c.PriceExposedLoyalty = false
 	c.SignatureBeforeOathbreakerExit = false
@@ -768,6 +809,7 @@ func permanentBaseline(c *PermanentConfig) {
 	c.FlickerSparesEntersPicks = false
 	c.PriceDelayedFlickers = false
 	c.OwnFlickerRepeatsEnters = false
+	c.OwnDelayedFlickersPriced = false
 	c.PriceSpareUtilityTokens = false
 	c.SpareUtilityTokenKeep = 0
 	c.ExposedLoyaltyBestLine = false

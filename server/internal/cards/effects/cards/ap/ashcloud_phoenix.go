@@ -1,8 +1,6 @@
 package cardsap
 
 import (
-	"errors"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -38,13 +36,7 @@ func init() {
 		AlternativeCosts: []game.AlternativeCost{effects.Morph("{4}{R}{R}")},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisDies("Ashcloud Phoenix — return it to the battlefield face down under your control",
-				func(g *game.Game, item *game.StackItem) error {
-					_, err := g.ReturnFromGraveyardFaceDownForEffect(item.Trigger.Event.CardID, item.Controller, false, nil)
-					if errors.Is(err, game.ErrCardNotFound) {
-						return nil
-					}
-					return err
-				}),
+				effects.Do(effects.ReturnTheDeadCardFaceDown{})),
 			effects.WhenThisIsTurnedFaceUp("Ashcloud Phoenix — it deals 2 damage to each player",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.B38DamageEachPlayer(effects.NewContext(g, item), 2)

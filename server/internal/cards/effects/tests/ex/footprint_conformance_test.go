@@ -57,6 +57,9 @@ type conformanceCase struct {
 	// diedSource is departed for a dies trigger: the item's triggering event
 	// is the source's own death, its object the source as it was (#8684).
 	diedSource bool
+	// diedPlusOneCounters is the number of +1/+1 counters the source had as
+	// it died (DrawForEachCounterItHad, #8743).
+	diedPlusOneCounters int
 	// movedOn then exiles it from the graveyard, so no last-known record
 	// matches the card any more (a commander gone to the command zone).
 	movedOn bool
@@ -682,6 +685,21 @@ var footprintConformanceCases = map[string]conformanceCase{
 		setup: func(_ *testing.T, g *game.Game, _ *game.Player, _ uuid.UUID) { g.TurnTally.NontokenCreaturesDied = 2 }},
 	// #8741: Spawnbed Protector's return to hand, Primordial Mist's
 	// manifest and Betor's two sentences.
+	// #8990: Wingmantle Chaplain's Birds, for two creatures with defender
+	// of mine, one without, and an opponent's with defender.
+	"CreateTokensForEachDefenderYouControl": {step: effects.CreateTokensForEachDefenderYouControl{Template: effects.TokenCard("1/1 white Bird with flying")},
+		board: func(g *game.Game, me *game.Player) {
+			for _, c := range []struct {
+				owner    uuid.UUID
+				defender bool
+			}{{me.ID, true}, {me.ID, true}, {me.ID, false}, {g.Seats[1].ID, true}} {
+				card := game.Card{InstanceID: uuid.New(), Name: "Wall", TypeLine: "Creature — Wall", Power: 0, Toughness: 4, Owner: c.owner, Controller: c.owner}
+				if c.defender {
+					card.Keywords = []string{"defender"}
+				}
+				g.Battlefield.PushTop(card)
+			}
+		}},
 	"ReturnChosenGraveyardCardsToHand": {step: effects.ReturnChosenGraveyardCardsToHand{}, graveyardTarget: "{2}{G}"},
 	"Manifest":                         {step: effects.Manifest{N: 2}},
 	"CountersForLifeGainedOnClause": {step: effects.CountersForLifeGainedOnClause{}, target: true,
@@ -880,6 +898,8 @@ var footprintConformanceCases = map[string]conformanceCase{
 		}},
 	"AttackingCopyOfTargetAndEnergy": {step: effects.AttackingCopyOfTargetAndEnergy{N: 2, Name: "Footprint conformance",
 		Then: conformanceCopyThenEnergy}, target: true, attacked: true},
+	// #9069: the counter on each chosen target (Vineshaper Mystic).
+	"CountersOnEachChosenTarget": {step: effects.CountersOnEachChosenTarget{Kind: game.CounterPlusOne, N: 1}, target: true},
 	// #8617: Demonic Covenant's token, mill and self-sacrifice, with a
 	// tail that always sacrifices.
 	"CreateTokenThenMillMaySacrificeThis": {step: effects.CreateTokenThenMillMaySacrificeThis{
@@ -922,6 +942,14 @@ var footprintConformanceCases = map[string]conformanceCase{
 			}
 			if err := g.TapTargetForEffect(src); err != nil {
 				t.Fatal(err)
+			}
+		}},
+	// #8545: Ghirapur Grand Prix's "X +1/+1 counters, where X is your
+	// speed", with a speed of 1.
+	"SpeedCountersOnChosenTarget": {step: effects.SpeedCountersOnChosenTarget{Kind: game.CounterPlusOne}, target: true,
+		setup: func(t *testing.T, g *game.Game, me *game.Player, _ uuid.UUID) {
+			if !g.StartEnginesForEffect(me.ID) {
+				t.Fatal("no speed to start")
 			}
 		}},
 }
@@ -999,9 +1027,9 @@ func hasVariantCase(name string) bool {
 
 // confPlayer is what a footprint can say about a player.
 type confPlayer struct {
-	life, energy, mana       int
-	counters                 string
-	library, hand, graveyard []uuid.UUID
+	life, energy, mana, speed int
+	counters                  string
+	library, hand, graveyard  []uuid.UUID
 }
 
 // confState is the part of the game a footprint describes: every
@@ -1054,7 +1082,7 @@ func captureConformance(g *game.Game) confState {
 			continue
 		}
 		s.players[p.ID] = confPlayer{
-			life: p.Life, energy: p.Energy, mana: p.ManaPool.Total(), counters: countersKey(p.Counters),
+			life: p.Life, energy: p.Energy, mana: p.ManaPool.Total(), speed: p.Speed, counters: countersKey(p.Counters),
 			library: zoneIDs(p.Library), hand: zoneIDs(p.Hand), graveyard: zoneIDs(p.Graveyard),
 		}
 		add(p.Library, "library", p.ID)
@@ -1210,6 +1238,11 @@ func TestFootprintStepsDoOnlyWhatTheyDeclare(t *testing.T) {
 			}
 			if c.diedSource {
 				g.WithWriteLock(func() {
+					if c.diedPlusOneCounters > 0 {
+						if err := g.AddCounterForEffect(src, game.CounterPlusOne, c.diedPlusOneCounters); err != nil {
+							t.Fatalf("counters on the source: %v", err)
+						}
+					}
 					if err := g.DestroyPermanentForEffect(src); err != nil {
 						t.Fatalf("destroying the source: %v", err)
 					}
@@ -1695,6 +1728,9 @@ func TestFootprintStepsDoOnlyWhatTheyDeclare(t *testing.T) {
 				if a.mana != b.mana && !decl.ManaPools[id] {
 					t.Errorf("player %s's mana pool changed (%d → %d) undeclared", id, b.mana, a.mana)
 				}
+				if a.speed != b.speed && !decl.Speeds[id] {
+					t.Errorf("player %s's speed changed (%d → %d) undeclared", id, b.speed, a.speed)
+				}
 				if (a.energy != b.energy || a.counters != b.counters) && !decl.Emits[game.EventPlayerCounterPlaced] {
 					t.Errorf("player %s's counters changed (%d/%q → %d/%q) undeclared", id, b.energy, b.counters, a.energy, a.counters)
 				}
@@ -1806,6 +1842,12 @@ func footprintDeclarationOfSteps(g *game.Game, item *game.StackItem, steps []gam
 		}
 		for k := range d.Emits {
 			out.Emits[k] = true
+		}
+		for k := range d.Speeds {
+			if out.Speeds == nil {
+				out.Speeds = map[uuid.UUID]bool{}
+			}
+			out.Speeds[k] = true
 		}
 		out.Monarch = out.Monarch || d.Monarch
 		for k := range d.ManaPools {

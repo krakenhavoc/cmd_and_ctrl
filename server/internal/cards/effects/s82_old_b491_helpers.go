@@ -20,3 +20,18 @@ func S82OldB491WhenThisEntersCapturingKicked(label string, effect Effect) game.T
 	}
 	return t
 }
+
+// KickedTimesAsItEntered is how many times the permanent behind an enters
+// trigger of S82OldB491WhenThisEntersCapturingKicked was kicked. The live read
+// is for a trigger saved before it recorded the count: the permanent answers
+// for itself while it is still there.
+func KickedTimesAsItEntered(g *game.Game, item *game.StackItem) int {
+	if item.Params.Amount > 0 {
+		return item.Params.Amount
+	}
+	src, ok := g.LookupCardForEffect(item.SourceCardID)
+	if !ok {
+		return 0
+	}
+	return game.CardKickedTimes(src)
+}

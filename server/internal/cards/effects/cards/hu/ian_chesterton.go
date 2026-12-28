@@ -1,8 +1,6 @@
 package cardshu
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -19,8 +17,9 @@ import (
 //
 // Hatchery Sliver's grant over Sagas: a granted optional cost on every Saga
 // spell its controller casts, priced at the spell's own mana cost
-// (AdditionalCost.ManaCostIsSpellCost), with the replicate trigger that
-// copies the spell once per payment (CR 702.56a). A copy of a permanent
+// (AdditionalCost.ManaCostIsSpellCost). The trigger that copies the spell
+// once per payment is the spell's own (CR 702.56a,
+// game/granted_replicate.go). A copy of a permanent
 // spell becomes a token as it resolves (CR 707.10, CR 111.13), so each copy
 // enters as a Saga token with its lore counter (CR 714.3a). Doctor's
 // companion is a deck-construction rule (CR 702.124m) the deck validator
@@ -39,8 +38,7 @@ func init() {
 		GrantedOptionalCosts: []game.GrantedOptionalCost{effects.SpellsYouCastHave(
 			"Each Saga spell you cast has replicate. The replicate cost is equal to its mana cost.", isSaga, spellCost)},
 		Triggered: []game.TriggeredAbility{
-			effects.S82SncReplicateTrigger("Ian Chesterton — replicate: copy the Saga spell",
-				func(g *game.Game, caster uuid.UUID, spell game.Card) bool { return isSaga(g, caster, spell) }),
+			effects.RetiredGrantedReplicateRow("Ian Chesterton — replicate: copy the Saga spell"),
 		},
 	})
 }

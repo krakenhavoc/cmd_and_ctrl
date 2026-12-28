@@ -63,6 +63,7 @@ func TestAkromaVisionCountsPartnerAmongTheListedAbilities(t *testing.T) {
 	}
 	// The bonus lasts until end of turn.
 	effectstest.RunCleanup(t, g)
+	effectstest.DiscardIfOwed(t, g)
 	if p, _ := effectstest.PtOf(t, g, partner); p != 2 {
 		t.Errorf("after cleanup the partner commander has power %d, want 2", p)
 	}

@@ -154,6 +154,7 @@ func TestTmpB2SoltariEmissaryGainsShadowUntilEndOfTurn(t *testing.T) {
 		t.Error("the ability was activated with an empty mana pool")
 	}
 	effectstest.AdvanceTo(t, g, game.StepCleanup)
+	effectstest.DiscardIfOwed(t, g)
 	if effectstest.HasEffectiveKeyword(t, g, emissary, "shadow") {
 		t.Error("Soltari Emissary still has shadow after the cleanup step")
 	}

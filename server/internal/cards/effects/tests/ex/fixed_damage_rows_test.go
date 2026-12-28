@@ -51,7 +51,7 @@ var fixedDamageExempt = map[string]string{
 // A few are conditional or multiply it, and cannot declare one. It may only
 // fall: a new row declares its damage, and declaring an old one lowers
 // this number.
-const undeclaredFixedDamageTriggers = 151
+const undeclaredFixedDamageTriggers = 149
 
 // fixedDamage is the printed amount text deals to a target; 0 when none.
 func fixedDamage(text string) int {

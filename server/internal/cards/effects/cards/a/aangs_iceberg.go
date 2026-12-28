@@ -34,9 +34,9 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.WhenThisEnters("Aang's Iceberg — exile up to one other target nonland permanent until this enchantment leaves the battlefield",
+			effects.TriggerWithPurpose(effects.Targeting(effects.WhenThisEnters("Aang's Iceberg — exile up to one other target nonland permanent until this enchantment leaves the battlefield",
 				effects.ExileChosenTargetUntilThisLeaves("Aang's Iceberg — the exiled card returns when Aang's Iceberg leaves the battlefield")),
-				effects.Another(effects.TargetPermanent("up to one other target nonland permanent", effects.Nonland()).WithCount(0, 1))),
+				effects.Another(effects.TargetPermanent("up to one other target nonland permanent", effects.Nonland()).WithCount(0, 1))), game.Purpose{ExilesUntilLeaves: true}),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Waterbend {3}: Sacrifice this enchantment. If you do, scry 2.",

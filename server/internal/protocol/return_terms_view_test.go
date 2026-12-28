@@ -11,7 +11,7 @@ import (
 // return says nothing about terms.
 func TestReturnTermsReachTheWire(t *testing.T) {
 	terms := game.ReturnTerms{Cards: 2, SacrificesCreature: true, Tapped: true, SacrificedAtEndStep: true,
-		OffMainBlight: 3, MaxManaValue: 4, KickedGainsLife: true}
+		OffMainBlight: 3, MaxManaValue: 4, KickedGainsLife: true, SpentColor: "B"}
 	if v := reflect.ValueOf(terms); true {
 		for i := range v.NumField() {
 			if v.Field(i).IsZero() {
@@ -25,7 +25,7 @@ func TestReturnTermsReachTheWire(t *testing.T) {
 		t.Fatalf("view %+v, want two entries", got)
 	}
 	want := &ReturnTermsView{Cards: 2, SacrificesCreature: true, Tapped: true, SacrificedAtEndStep: true,
-		OffMainBlight: 3, MaxManaValue: 4, KickedGainsLife: true}
+		OffMainBlight: 3, MaxManaValue: 4, KickedGainsLife: true, SpentColor: "B"}
 	if rt := (*got.Targets)[0].ReturnTerms; !reflect.DeepEqual(rt, want) {
 		t.Errorf("terms %+v, want %+v", rt, want)
 	}

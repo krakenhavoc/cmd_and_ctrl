@@ -49,6 +49,18 @@ type TimingConfig struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-upkeepactivations`.
 	ActivationsWaitForMain bool
+	// FaceUpWaitsForMain extends WaitForMain to the turn-face-up special
+	// action (CR 702.37e, 708.6) when it costs only mana (face_up_timing.go,
+	// #9111): Titania and Yedora turned up in the bot's own upkeep spent
+	// the main phase's mana before the draw. Off in BaselineConfig and
+	// `heuristic-without:FaceUpWaitsForMain`.
+	FaceUpWaitsForMain bool
+	// LeftoverFaceUp lets that turn-face-up clear LeftoverThreshold at the
+	// end step before the bot's turn (ADR 0126 §5, face_up_timing.go,
+	// #9111), as a cast or an activation costing only mana does: the
+	// mana untaps before the bot needs it. Off in BaselineConfig and
+	// `heuristic-without:LeftoverFaceUp`.
+	LeftoverFaceUp bool
 	// TapRowKeepsHeldTapRow (#8428, tap_row_wait.go) drops a take that is
 	// a {T} row while a {T} row of the same permanent worth more waits for
 	// a later window (the main phase, or a held activation's window), so
@@ -236,6 +248,13 @@ type TimingConfig struct {
 	// only #6770's held cards. On in DefaultConfig; off in BaselineConfig
 	// and the arena's `heuristic-freerowsinks`.
 	HoldUpChargesRows bool
+	// HoldUpChargesTappedSources charges an activation whose cost taps
+	// a mana creature (station, crew, waterbend) for that creature's
+	// mana, when holdUp and ActivationsKeepAnswer ask whether it leaves
+	// a held counterspell or shield castable (holdup_tapped_sources.go,
+	// #6770, judged-3017aefc-1425-s2). Off (the baseline), a cost with
+	// no mana in it spends none.
+	HoldUpChargesTappedSources bool
 	// HoldUpKeepsTurn charges HoldUpMana's PassThreshold once a turn: a
 	// card holdUp held in an earlier window of this turn stays held while
 	// the hold is worth more than the development at all (holdup_turn.go,
@@ -577,6 +596,7 @@ func timingDefaults(c *TimingConfig) {
 	c.SinkKeepsHeldMana = true
 	// #7083: holdUp charges a row's cost; the sink keeps a shield's.
 	c.HoldUpChargesRows = true
+	c.HoldUpChargesTappedSources = true
 	// #6770: and a hold chosen earlier this turn pays its margin once.
 	c.HoldUpKeepsTurn = true
 	// #8517: off; in neither direction did it change a game.
@@ -598,6 +618,10 @@ func timingDefaults(c *TimingConfig) {
 	c.CastWaitsForOwnRamp = true
 	// #6700: an activation that costs mana waits for the main phase.
 	c.ActivationsWaitForMain = true
+	// #9111: and so does a turn-face-up paid in mana, which takes the
+	// leftover mana at the end step before the bot's turn.
+	c.FaceUpWaitsForMain = true
+	c.LeftoverFaceUp = true
 	c.TapRowKeepsHeldTapRow = true
 	// #6700: so do cycling and a cast another permanent gives flash.
 	c.WaitForMainFromHand = true
@@ -683,6 +707,7 @@ func timingBaseline(c *TimingConfig) {
 	c.SinkWaitsForStack = false
 	c.SinkKeepsHeldMana = false
 	c.HoldUpChargesRows = false
+	c.HoldUpChargesTappedSources = false
 	c.HoldUpKeepsTurn = false
 	c.HoldCounterReadsGas = false
 	c.InstantKeepsHeldMana = false
@@ -694,6 +719,8 @@ func timingBaseline(c *TimingConfig) {
 	c.CastWaitsForOwnManaSpell = false
 	c.CastWaitsForOwnRamp = false
 	c.ActivationsWaitForMain = false
+	c.FaceUpWaitsForMain = false
+	c.LeftoverFaceUp = false
 	c.TapRowKeepsHeldTapRow = false
 	c.WaitForMainFromHand = false
 	c.WaitForMainFromGraveyard = false

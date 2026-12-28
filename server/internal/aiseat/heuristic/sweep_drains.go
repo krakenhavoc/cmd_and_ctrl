@@ -60,7 +60,7 @@ func (st *state) deathDrainsAimed(loser, source string, dead map[string]bool, ot
 		return 0
 	}
 	counts := func(c *protocol.CardView) bool {
-		return c.Controller != loser && (source == "" || c.Controller == source)
+		return !st.sameLife(c.Controller, loser) && (source == "" || c.Controller == source)
 	}
 	dies, extra := map[string]int{}, map[string]int{}
 	for _, c := range st.bf {
@@ -71,6 +71,7 @@ func (st *state) deathDrainsAimed(loser, source string, dead map[string]bool, ot
 			extra[c.Controller] += deathExtraTriggers(c)
 		}
 	}
+	times := st.eachLossOn(loser, true) // #9573
 	loss := 0
 	for _, c := range st.bf {
 		if !counts(c) {
@@ -87,14 +88,14 @@ func (st *state) deathDrainsAimed(loser, source string, dead map[string]bool, ot
 			if othersOnly && r.othersOnly && killed {
 				n--
 			}
-			per := r.each
+			per := r.each * times
 			if r.target > 0 && aimed(c.Controller, loser) {
 				per += r.target
 			}
 			loss += per * n * (1 + extra[c.Controller])
 		}
 		if killed {
-			loss += st.selfDiesDrain(c, aimed(c.Controller, loser)) * (1 + extra[c.Controller])
+			loss += st.selfDiesDrain(c, times, aimed(c.Controller, loser)) * (1 + extra[c.Controller])
 		}
 	}
 	return loss
@@ -102,8 +103,9 @@ func (st *state) deathDrainsAimed(loser, source string, dead map[string]bool, ot
 
 // selfDiesDrain is what c's own "when this dies" rows (Fires self_dies,
 // #6712: Kokusho, the Evening Star) drain from an opponent when c dies:
-// the each-opponent loss and damage, and a target's when it is aimed at.
-func (st *state) selfDiesDrain(c *protocol.CardView, aimed bool) int {
+// the each-opponent loss and damage, times over (eachLossOn), and a
+// target's when it is aimed at.
+func (st *state) selfDiesDrain(c *protocol.CardView, times int, aimed bool) int {
 	if c.Unimplemented {
 		return 0
 	}
@@ -114,9 +116,9 @@ func (st *state) selfDiesDrain(c *protocol.CardView, aimed bool) int {
 		if r.Kind != "triggered" || pp == nil || pp.Fires != "self_dies" {
 			continue
 		}
-		n += pp.LoseLifeEachOpponent + pp.DamageEachOpponent
+		n += times * (pp.LoseLifeEachOpponent + pp.DamageEachOpponent)
 		if pp.DamageEachOpponentPower {
-			n += max(c.Power, 0) // #7141: Flaming Tyrannosaurus
+			n += times * max(c.Power, 0) // #7141: Flaming Tyrannosaurus
 		}
 		if e := entryAt(pp, 0); e != nil && aimed {
 			n += e.LifeLoss + e.Damage
@@ -126,14 +128,18 @@ func (st *state) selfDiesDrain(c *protocol.CardView, aimed bool) int {
 }
 
 // closestToDeadFor reports whether seat loser is the lowest-life opponent
-// of seat id, the seat a drain trigger of id's aims at.
+// of seat id, the seat a drain trigger of id's aims at. Id's teammate is no
+// opponent of it (#9573).
 func (st *state) closestToDeadFor(id, loser string) bool {
 	l := st.evals[loser]
 	if l == nil {
 		return false
 	}
 	for _, e := range st.evals {
-		if e != nil && !e.Eliminated && e.ID != id && e.ID != loser && e.Life < l.Life {
+		if e == nil || e.Eliminated || e.ID == id || e.ID == loser || (st.readsTeamLife(loser) && st.sameTeam(e.ID, id)) {
+			continue
+		}
+		if e.Life < l.Life {
 			return false
 		}
 	}

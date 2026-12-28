@@ -51,7 +51,7 @@ var housemeldBody = game.SimpleDelayedBody("delayed/gap7-f120-housemeld-return",
 		}
 	}
 	return nil
-})
+}).PinsCards(game.ZoneExile)
 
 func init() {
 	effects.Register(effects.Spec{

@@ -20,10 +20,12 @@ import (
 // whose library has a card (asked only when there are two or more), and
 // the top card goes to exile face down with a play permission for the
 // drawer alone, which is also what lets only them look at it. The
-// permission carries no duration beyond staying exiled and does not end if
-// Shared Fate leaves the battlefield, because the printed text has no such
-// limit, and it is "play lands and cast spells": the cards are paid for
-// normally, a land is a land drop, and nothing is made free or any-colour.
+// permission is a static ability of the enchantment, so it is open only
+// while this Shared Fate is on the battlefield (CR 611.3b, and its ruling:
+// another Shared Fate does not open the card again); the drawer may go on
+// looking at the card (CR 406.3). It is "play lands and cast spells": the
+// cards are paid for normally, a land is a land drop, and nothing is made
+// free or any-colour.
 // A draw from a library that is empty is still replaced (CR 614.11), so
 // nobody loses to it; with no opponent card to exile, nothing is exiled.
 // The rest of the draw instruction waits behind the choice (a parked
@@ -93,10 +95,12 @@ var sharedFateChosen = game.RegisterOptionPickThen("option-pick/s82-old-b602-sha
 })
 
 // sharedFateExile exiles the top card of `from`'s library face down, and
-// lets `drawer` play it for as long as it stays exiled.
+// lets `drawer` play it while it stays exiled and this Shared Fate is on the
+// battlefield.
 func sharedFateExile(g *game.Game, drawer, source, from uuid.UUID) error {
 	return g.ExileTopFaceDownWithPermissionForEffect(from, drawer, 1, game.CastPermission{
 		Duration:   game.WhileInZoneDuration(),
+		Condition:  effects.WhileSourceIsOnBattlefield(g, source),
 		Source:     source,
 		SourceName: "Shared Fate",
 		Label:      "You may play lands and cast spells from among the cards you exiled with Shared Fate",

@@ -144,6 +144,9 @@ func (p *Policy) teamLethal(st *state, def *SeatEval, pump *protocol.PumpView, e
 // each one it kills. Exsanguinate at X=4 into three opponents was the
 // mana-value proxy, 2.40, and was cast once in 16 windows.
 //
+// #9573: a team on one life total loses X for each player, and is one
+// kill (team_each_loss.go).
+//
 // #6724: a permanent whose enters drain counts the bot's devotion
 // (Purpose.DevotionDrain, Gray Merchant) is priced the
 // same way at that count (devotionDrain).
@@ -160,12 +163,14 @@ func (p *Policy) xDrainCastValue(st *state, card *protocol.CardView, x int) (flo
 	if x <= 0 {
 		return 0, ""
 	}
-	for _, o := range st.opps {
+	for _, o := range st.oneLifeEach(st.opps) {
 		if o.Eliminated || o.CantLoseLife {
 			continue
 		}
-		v += p.cfg.DamageToOpponent * float64(min(x, max(o.Life, 0)))
-		if o.Life > 0 && x >= o.Life {
+		// #9573: X from each player of a team's one life.
+		n := x * st.eachLossOn(o.ID, false)
+		v += p.cfg.DamageToOpponent * float64(min(n, max(o.Life, 0)))
+		if o.Life > 0 && n >= o.Life {
 			kills++
 		}
 	}

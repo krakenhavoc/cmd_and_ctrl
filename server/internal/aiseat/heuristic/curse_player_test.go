@@ -1,6 +1,7 @@
 package heuristic_test
 
 import (
+	"math"
 	"testing"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat"
@@ -16,8 +17,16 @@ import (
 // seat on offer (the bot's own included).
 func curseBoard(t *testing.T, lives ...int) aiseat.Input {
 	t.Helper()
+	return curseBoardWith(t, nil, lives...)
+}
+
+// curseBoardWith is curseBoard with the Curse declaring purpose (nil for
+// none).
+func curseBoardWith(t *testing.T, purpose *protocol.PurposeView, lives ...int) aiseat.Input {
+	t.Helper()
 	c := spell(cardID(1), 0, "Curse of Opulence", "{R}")
 	c.TypeLine = "Enchantment — Aura Curse"
+	c.Purpose = purpose
 	seats := []protocol.PlayerView{newSeat(0, withHand(c))}
 	for i, l := range lives {
 		seats = append(seats, newSeat(i+1, withLife(l)))
@@ -44,6 +53,31 @@ func TestACurseGoesOnASeatThatKeepsIt(t *testing.T) {
 	}
 	if got := in.Moves[decide(t, withConfig(noCursePick), in).Index].Label; got != "Cast Curse of Opulence targeting heuristic2" {
 		t.Errorf("switch off: chose %q, want the seat on 3 as before (the test no longer shows the difference)", got)
+	}
+}
+
+// #9050: a Curse that declares its Aura purpose (Purpose.Aura harm: Curse
+// of the Pierced Heart, Tenuous Truce) is priced the same way. The
+// PriceAuraPurpose branch priced its player pick as damage again, after
+// the lasting-seat price, so it went back on the seat on 3.
+func TestACurseThatDeclaresHarmGoesOnASeatThatKeepsIt(t *testing.T) {
+	in := curseBoardWith(t, &protocol.PurposeView{Aura: "harm"}, 40, 3, 25)
+	const dying = "Cast Curse of Opulence targeting heuristic2"
+	if got := in.Moves[decide(t, heuristic.New(), in).Index].Label; got == dying {
+		t.Errorf("cursed the seat on 3: %q", got)
+	}
+	noDeclared := func(c *heuristic.Config) { c.DeclaredCursePicksLastingSeat = false }
+	for name, off := range map[string]func(*heuristic.Config){"CursePicksLastingSeat": noCursePick, "DeclaredCursePicksLastingSeat": noDeclared} {
+		if got := in.Moves[decide(t, withConfig(off), in).Index].Label; got != dying {
+			t.Errorf("%s off: chose %q, want the seat on 3 as before (the test no longer shows the difference)", name, got)
+		}
+	}
+	// And it is priced as the undeclared Curse is, seat for seat.
+	plain := curseBoard(t, 40, 3, 25)
+	for _, l := range []string{"Cast Curse of Opulence targeting heuristic1", dying, "Cast Curse of Opulence targeting heuristic3"} {
+		if got, want := rankValue(t, heuristic.New(), in, l), rankValue(t, heuristic.New(), plain, l); math.Abs(got-want) > 1e-9 {
+			t.Errorf("%s: %.2f declared, %.2f undeclared; want the same", l, got, want)
+		}
 	}
 }
 

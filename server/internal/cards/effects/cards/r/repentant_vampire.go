@@ -42,7 +42,7 @@ func init() {
 				Label:   text,
 				Cost:    effects.TapCost(),
 				Targets: effects.TargetCreature("target black creature", effects.OfColor("B")),
-				Purpose: game.Purpose{Answers: game.AnswerRemove},
+				Purpose: game.Purpose{Answers: game.AnswerRemove, DestroysTarget: true},
 				Effect:  effects.DestroyFirstLegalCardTarget,
 			}},
 			Text: text,

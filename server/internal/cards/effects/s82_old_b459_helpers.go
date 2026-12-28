@@ -151,6 +151,9 @@ var apostlesBlessingPick = OptionPickThen("option-pick/s82-old-b459-apostles-ble
 func WarReportGain(_ *game.StackItem, ctx *Context) error {
 	n := 0
 	for _, c := range ctx.Game.BattlefieldCardsForEffect() {
+		if !ctx.Game.SeesForEffect(ctx.Controller(), &c) {
+			continue
+		}
 		if c.IsCreature() {
 			n++
 		}

@@ -28,7 +28,7 @@ func init() {
 		Name:         "Circle of Confinement",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(
+			effects.TriggerWithPurpose(effects.Targeting(
 				effects.WhenThisEnters(circleOfConfinementExileLabel, func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
 					for _, t := range ctx.LegalTargets() {
@@ -40,7 +40,7 @@ func init() {
 					}
 					return nil
 				}),
-				effects.TargetCreature("target creature an opponent controls with mana value 3 or less", effects.OpponentControls(), effects.ManaValueLE(3))),
+				effects.TargetCreature("target creature an opponent controls with mana value 3 or less", effects.OpponentControls(), effects.ManaValueLE(3))), game.Purpose{ExilesUntilLeaves: true}),
 			effects.On(game.EventCast, circleOfConfinementCastsTheSameName,
 				"Circle of Confinement — you gain 2 life", effects.Do(effects.GainLife{Amount: 2})),
 		},

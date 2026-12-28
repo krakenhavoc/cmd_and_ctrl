@@ -1,6 +1,8 @@
 package effects
 
 import (
+	"github.com/google/uuid"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
@@ -47,16 +49,9 @@ func PrintedGap7F146FaerieSpy() TokenTemplate {
 // 603.7, over both).
 func FaerieAerieTokens(g *game.Game, item *game.StackItem) error {
 	ctx := NewContext(g, item)
-	made, err := g.CreateTokensForEffect(ctx.Controller(), ctx.TextToken(TokenFromCatalog(PrintedGap7F146FaerieSpy)), 2, game.TokenEntryOptions{})
-	if err != nil || len(made) == 0 {
-		return err
-	}
-	return ScheduleDelayedTrigger{
-		At:         game.StepEnd,
-		Controller: ctx.Controller(),
-		Label:      "Faerie Aerie — exile the Faerie Spy tokens",
-		Cards:      made,
-		Body:       ExileListedCardsBody,
+	return CreateToken{
+		Template: TokenFromCatalog(PrintedGap7F146FaerieSpy), N: 2,
+		Then: WithTheTokens{Card: "Faerie Aerie", Exile: true}.Then(ctx, uuid.Nil),
 	}.Apply(ctx)
 }
 

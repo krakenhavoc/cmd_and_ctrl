@@ -150,25 +150,16 @@ func (g *Game) DelvedCardsForEffect(refs []ObjectRef) []Card {
 // any colour" grant widens those symbols (ColorRequirement.AnyMana)
 // and leaves them out of Generic, and CR 702.66a lets delve pay only
 // generic mana — a Breeches-granted Murktide must not delve away its
-// {U}{U}. Never negative.
+// {U}{U}. A {2/B} is the exception (#9404): announced as {2} (CR 601.2b)
+// it is two generic mana. Never negative.
 //
 // Pure. `cost` is the cost AFTER the modifiers and the taps, because
 // the budget is measured against what the cast still owes.
 func delveBudget(cost ParsedCost, xValue int) int {
-	if xValue < 0 {
-		xValue = 0
-	}
-	n := cost.GenericWithX(xValue)
-	if cost.SpendOnly != nil && cost.SpendOnly.XOnly {
-		// #2556: "Spend only black mana on X" — the X mana is coloured
-		// mana, not generic, so there is nothing in it to delve away
-		// (a Teval-granted delve on Drain Life).
-		n = cost.Generic
-	}
-	if n < 0 {
-		return 0
-	}
-	return n
+	// #2556: "Spend only black mana on X" — the X mana is coloured mana,
+	// not generic, so there is nothing in it to delve away (a
+	// Teval-granted delve on Drain Life).
+	return genericPayable(cost, max(xValue, 0))
 }
 
 // DelveBudgetFor is delveBudget for a reader outside the package that
@@ -187,32 +178,40 @@ func DelveBudgetFor(cost ParsedCost, xValue int) int {
 // n == 0 returns the cost unchanged, {X} slot and all, so a cast that
 // delves nothing prices exactly as it did before delve existed.
 func delveAdjusted(cost ParsedCost, n, xValue int) ParsedCost {
+	return delveRemainders(cost, n, xValue, 1)[0]
+}
+
+// delveRemainders is up to `limit` distinct costs `n` exiled cards can
+// leave of `cost`, delveAdjusted's first: more than one only when which
+// {2/B} the cards pay half of is a choice (#9404).
+func delveRemainders(cost ParsedCost, n, xValue, limit int) []ParsedCost {
 	if n <= 0 {
-		return cost
+		return []ParsedCost{cost}
 	}
-	if b := delveBudget(cost, xValue); n > b {
-		n = b
-	}
-	if cost.SpendOnly != nil && cost.SpendOnly.XOnly {
-		// #2556: settle the restricted X into coloured requirements
-		// before the generic subtraction, or folding it into Generic
-		// below would hand the restriction away. Written out one
-		// requirement at a time (#3909): a delved cost is read by every
-		// reader of a priced cast cost, not only by the payment.
-		cost = cost.foldSpendOnly(xValue).unfolded()
-	}
-	out := cost
-	out.Required = append([]ColorRequirement(nil), cost.Required...)
-	out = out.SettleX(xValue)
-	out.Generic -= n
+	// Cards named beyond the budget still settle the X: the largest-X scan
+	// reads a cost with no {X} left as one to price again at each X (#8888).
+	n = min(n, delveBudget(cost, xValue))
+	var out []ParsedCost
+	twobridSplits(cost.settledForPayment(xValue), func(split ParsedCost) (bool, bool) {
+		if split.Generic < n {
+			return false, false
+		}
+		split.Generic -= n
+		out = append(out, split)
+		return true, len(out) >= limit
+	})
 	return out
 }
 
-// DelveAdjusted is delveAdjusted for the bot enumerator, which prices
-// a candidate payment against a cost it has already put through the
-// modifiers.
-func DelveAdjusted(cost ParsedCost, n, xValue int) ParsedCost {
-	return delveAdjusted(cost, n, xValue)
+// CastCostAfterDelveForEffect is delveAdjusted for the bot enumerator,
+// which prices a candidate payment against a cost it has already put
+// through the modifiers and the taps: the remainder of `n` delved cards
+// CastSpell would charge `caster`, whose permanents in `tapped` are
+// already spent on the taps.
+//
+// The *ForEffect surface: caller must hold g.mu.
+func (g *Game) CastCostAfterDelveForEffect(caster uuid.UUID, cost ParsedCost, n, xValue int, tapped []uuid.UUID) ParsedCost {
+	return g.firstPayableLocked(g.playerByIDLocked(caster), delveRemainders(cost, n, xValue, tapRemainderCap), tapped)
 }
 
 // DelveOptionsForEffect lists the cards `caster` may exile to delve
@@ -257,9 +256,12 @@ func (g *Game) DelveOptionsForEffect(caster, castID uuid.UUID) []uuid.UUID {
 // may not import a policy (#687).
 //
 //  1. lands first — a land does nothing from a graveyard;
-//  2. then cards the owner cannot cast from the graveyard before
-//     cards they can (flashback, escape, a granted permission), which
-//     are the ones worth keeping;
+//  2. then cards the owner cannot use from the graveyard before cards
+//     they can, which are the ones worth keeping: a card they can cast
+//     from there (flashback, escape, a granted permission), and a card
+//     with an ability that works from there (CR 113.6): unearth,
+//     scavenge, embalm, a graveyard return such as Bloodghast's or
+//     Prized Amalgam's (tap79);
 //  3. then the order the graveyard holds them in, oldest first, so the
 //     result is stable.
 //
@@ -279,7 +281,7 @@ func (g *Game) delvePaymentOrderLocked(p *Player, ids []uuid.UUID) []uuid.UUID {
 				continue
 			}
 			k.land = c.IsLand()
-			k.castable = castableFromOwnGraveyardLocked(g, p, c)
+			k.castable = castableFromOwnGraveyardLocked(g, p, c) || worksFromGraveyardLocked(g, c)
 			break
 		}
 		keys = append(keys, k)
@@ -310,6 +312,40 @@ func castableFromOwnGraveyardLocked(g *Game, p *Player, c Card) bool {
 		return true
 	}
 	return g.CastPermissionForLocked(p.ID, c, ZoneGraveyard) != nil
+}
+
+// worksFromGraveyardLocked reports whether the graveyard card has an
+// activated ability that may be activated from there (unearth,
+// scavenge, embalm, encore: AbilityFunctionsFromZone) or a triggered
+// ability that watches from there (Bloodghast, Prized Amalgam,
+// Vengevine: TriggerWatchesFromZone), its own or granted by a zone
+// grant. A card whose graveyard abilities a static has removed (Yixlid
+// Jailer, CR 613.1f) has none. Used only to ORDER delve candidates.
+//
+// Caller must hold g.mu.
+func worksFromGraveyardLocked(g *Game, c Card) bool {
+	found := false
+	for _, ab := range activatedAbilitiesOf(&c) {
+		if AbilityFunctionsFromZone(ab, ZoneGraveyard) {
+			found = true
+			break
+		}
+	}
+	if !found && CatalogTriggers != nil {
+		for _, t := range append(TriggersForCard(c), zoneGrantedTriggersOf(&c)...) {
+			if TriggerWatchesFromZone(t, ZoneGraveyard) {
+				found = true
+				break
+			}
+		}
+	}
+	if !found {
+		return false
+	}
+	if anyZoneRemovalDeclared() && g.zoneAbilitiesRemovedLocked(&c, ZoneGraveyard) {
+		return false
+	}
+	return true
 }
 
 // validateDelveLocked checks the cards a cast names to delve, without

@@ -30,8 +30,10 @@ func OrdealAttackCounterThenSacrifice(g *game.Game, item *game.StackItem) error 
 	if err := (AddCounter{Target: host, Kind: game.CounterPlusOne, N: 1}).Apply(ctx); err != nil {
 		return err
 	}
-	c, ok := g.LookupCardForEffect(host)
-	if !ok || c.Counters[game.CounterPlusOne] < 3 {
+	// "It" is the creature that attacked: counted as it last existed once it
+	// has left, never on the new object its card came back as (CR 608.2h).
+	info, ok := ctx.TriggerSubjectInfo()
+	if !ok || info.Counters[game.CounterPlusOne] < 3 {
 		return nil
 	}
 	return SacrificePermanent{Target: item.SourceCardID}.Apply(ctx)

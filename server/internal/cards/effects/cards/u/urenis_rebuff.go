@@ -18,6 +18,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:         "c0b7e989-8194-484c-93aa-a44df0764a77",
 		Name:             "Ureni's Rebuff",
+		Purpose:          game.Purpose{RemovesByBounce: true},
 		Completeness:     effects.CompletenessFull,
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Harmonize("{5}{U}")},

@@ -117,12 +117,18 @@ func (g *Game) commanderReturnSBALocked() bool {
 // commanderReturnOpenLocked reports whether any commander_return prompt
 // is waiting. Caller must hold g.mu.
 func (g *Game) commanderReturnOpenLocked() bool {
+	return g.commanderReturnChooserLocked() != uuid.Nil
+}
+
+// commanderReturnChooserLocked is who the first open commander_return
+// prompt asks, or uuid.Nil when none is open. Caller must hold g.mu.
+func (g *Game) commanderReturnChooserLocked() uuid.UUID {
 	for _, c := range g.PendingChoices {
 		if c != nil && c.Kind == PendingChoiceCommanderReturn {
-			return true
+			return c.Chooser
 		}
 	}
-	return false
+	return uuid.Nil
 }
 
 // holdForCommanderReturnLocked reports whether runStateChecksLocked
@@ -136,6 +142,10 @@ func (g *Game) commanderReturnOpenLocked() bool {
 // trigger drain and no further pass; ResolveCommanderReturn runs the
 // checks again once the last one is answered. The holdForOpenResolution
 // shape (#1289).
+//
+// A trigger's targets and modes are asked for as it triggers, so those
+// prompts can already be open. They wait too (ChoiceWaitsFor, #9496), and
+// the checks that the answer runs re-read their targets first.
 //
 // Caller must hold g.mu.
 func (g *Game) holdForCommanderReturnLocked() bool {
@@ -319,6 +329,12 @@ func (g *Game) returnCommanderPreAnsweredLocked(cardID uuid.UUID) bool {
 // Caller must hold g.mu.
 func (g *Game) cleanupAfterCommanderReturnLocked(moved bool) {
 	if g.State != StateActive || g.Turn.Step != StepCleanup || g.Turn.PriorityHolder != NoPriority {
+		return
+	}
+	// A turn an effect ended (CR 724.1c) can ask this and then owe a
+	// hand-size discard. The discard comes before anyone gets priority
+	// (CR 514.1, 514.3a), and answering it finishes the step.
+	if len(g.DiscardPending) > 0 {
 		return
 	}
 	if moved {

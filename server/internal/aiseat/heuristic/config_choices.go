@@ -189,6 +189,14 @@ type ChoiceConfig struct {
 	// baseline and `heuristic-without:GiftsPickWhoGains`), the first kind
 	// goes on the table leader and the second to the first such seat.
 	GiftsPickWhoGains bool
+	// DeclaredCursePicksLastingSeat extends CursePicksLastingSeat to a
+	// Curse that declares its Aura purpose (Purpose.Aura harm: Curse of
+	// the Pierced Heart, Tenuous Truce), whose player pick the
+	// PriceAuraPurpose branch priced as damage again (aura_host.go,
+	// #9050). Off (the baseline and
+	// `heuristic-without:DeclaredCursePicksLastingSeat`), such a Curse
+	// goes back to the seat closest to dying.
+	DeclaredCursePicksLastingSeat bool
 	// OrderDamageReplacements answers a CR 616.1 replacement-order prompt
 	// whose options all modify damage (double, triple, prevent half,
 	// prevent N, prevent all) with the order that leaves the least damage
@@ -279,6 +287,13 @@ type ChoiceConfig struct {
 	// `heuristic-without:HelpfulCastSparesOpponents`) Presumed Dead is
 	// priced as removal at its pick.
 	HelpfulCastSparesOpponents bool
+	// CastReadsBeneficialClause extends it to a cast's pick in a clause
+	// the card declares Beneficial (helpful_cast_pick.go, #9675): Travel
+	// Preparations put its counters on two opposing creatures, priced as
+	// removing both. Needs HelpfulCastSparesOpponents. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:CastReadsBeneficialClause`.
+	CastReadsBeneficialClause bool
 	// ChosenTypeKeepsMost answers the creature-type prompt of the bot's
 	// own sweep that spares the chosen type (Kindred Dominance,
 	// game.Sweep.SparesChosenType) with the type that keeps the most:
@@ -367,6 +382,8 @@ func choiceDefaults(c *ChoiceConfig) {
 	c.PactPicksWeakestSeat = true
 	// #9157: a gift any player may take goes to the bot.
 	c.GiftsPickWhoGains = true
+	// #9050: and one that declares its Aura purpose.
+	c.DeclaredCursePicksLastingSeat = true
 	// #7460: damage replacements in the order that leaves the least.
 	c.OrderDamageReplacements = true
 	// judged37: a keep-one-of-each sweep takes all but the kept set.
@@ -392,6 +409,8 @@ func choiceDefaults(c *ChoiceConfig) {
 	// judged52: a pump or a buff Aura is not cast at an opponent's
 	// creature.
 	c.HelpfulCastSparesOpponents = true
+	// #9675: nor is a spell whose clause says it helps what it picks.
+	c.CastReadsBeneficialClause = true
 	// judged54: Kindred Dominance names the type that keeps the most.
 	c.ChosenTypeKeepsMost = true
 	// #7651: "up to one target" is declined when every pick hurts.
@@ -432,6 +451,7 @@ func choiceBaseline(c *ChoiceConfig) {
 	c.CursePicksLastingSeat = false
 	c.PactPicksWeakestSeat = false
 	c.GiftsPickWhoGains = false
+	c.DeclaredCursePicksLastingSeat = false
 	c.OrderDamageReplacements = false
 	c.PriceKeepOneOfEach = false
 	c.PickCountsTargetsPermanents = false
@@ -444,6 +464,7 @@ func choiceBaseline(c *ChoiceConfig) {
 	c.PickSkipsLeavingOwner = false
 	c.DeclinePutForSpareDrop = false
 	c.HelpfulCastSparesOpponents = false
+	c.CastReadsBeneficialClause = false
 	c.ChosenTypeKeepsMost = false
 	c.DeclineUpToPicks = false
 	c.RiotPricesHaste = false

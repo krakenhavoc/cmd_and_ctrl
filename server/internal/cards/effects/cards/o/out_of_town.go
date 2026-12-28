@@ -28,7 +28,7 @@ func init() {
 		Name:         "Out of Town",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.WhenThisEnters(exileLabel, func(g *game.Game, item *game.StackItem) error {
+			effects.TriggerWithPurpose(effects.Targeting(effects.WhenThisEnters(exileLabel, func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
 				for _, t := range ctx.LegalTargets() {
 					if t.Kind != game.TargetCard {
@@ -37,7 +37,7 @@ func init() {
 					return effects.ExileUntil{Target: t.ID, ThisLeaves: true, Linked: true, Label: exileLabel}.Apply(ctx)
 				}
 				return nil
-			}), effects.TargetCreature("target creature an opponent controls", effects.OpponentControls())),
+			}), effects.TargetCreature("target creature an opponent controls", effects.OpponentControls())), game.Purpose{ExilesUntilLeaves: true}),
 			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				if ev.CardID == source.InstanceID {
 					return false

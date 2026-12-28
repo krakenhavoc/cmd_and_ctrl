@@ -42,30 +42,33 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventBeginEndStep, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B24YourEndStepAndYouGainedLifeThisTurn(ev, source, g)
-			}, ocelotPrideLabel, ocelotPrideEndStep),
+			}, ocelotPrideLabel, effects.Do(effects.Instruction(ocelotPrideCat), effects.Instruction(ocelotPrideCopies))),
 		},
 	})
 }
 
 const ocelotPrideLabel = "Ocelot Pride — create a 1/1 Cat; with the city's blessing, copy each token that entered this turn"
 
-func ocelotPrideEndStep(g *game.Game, item *game.StackItem) error {
-	if effects.B15LifeGainedThisTurn(g, item.Controller) == 0 {
+func ocelotPrideCat(ctx *effects.Context) error {
+	if effects.B15LifeGainedThisTurn(ctx.Game, ctx.Controller()) == 0 {
 		return nil // CR 603.4: the intervening "if" is checked again
 	}
-	ctx := effects.NewContext(g, item)
-	if err := (effects.CreateToken{Controller: item.Controller, Template: effects.TokenCard("1/1 white Cat"), N: 1}).Apply(ctx); err != nil {
-		return err
-	}
-	if !effects.YouHaveTheCitysBlessing(g, item.Controller) {
+	return effects.CreateToken{Template: effects.TokenCard("1/1 white Cat"), N: 1}.Apply(ctx)
+}
+
+// ocelotPrideCopies is "Then if you have the city's blessing, …" once the Cat
+// has entered, since it is a token that entered this turn too.
+func ocelotPrideCopies(ctx *effects.Context) error {
+	g, you := ctx.Game, ctx.Controller()
+	if effects.B15LifeGainedThisTurn(g, you) == 0 || !effects.YouHaveTheCitysBlessing(g, you) {
 		return nil
 	}
 	var tokens []uuid.UUID
 	for _, c := range g.BattlefieldCardsForEffect() {
-		if c.Controller == item.Controller && effects.IsToken(c) && g.EnteredThisTurn(c.InstanceID) {
+		if c.Controller == you && effects.IsToken(c) && g.EnteredThisTurn(c.InstanceID) {
 			tokens = append(tokens, c.InstanceID)
 		}
 	}
 	// One creation (#4594): the copies are created, and enter, together.
-	return effects.CreateTokenCopiesTogether{Controller: item.Controller, Copies: tokens}.Apply(ctx)
+	return effects.CreateTokenCopiesTogether{Controller: you, Copies: tokens}.Apply(ctx)
 }

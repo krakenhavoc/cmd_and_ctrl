@@ -1,8 +1,6 @@
 package cardsap
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -13,11 +11,11 @@ import (
 //	"This spell costs {1} less to cast for each opponent you're attacking.
 //	 Exile target creature."
 //
-// An opponent is being attacked when one of the caster's attacking creatures
-// is attacking them, or a planeswalker or battle they control (CR 506.2; the
-// defending player the engine names for the attacker), counted once however
-// many creatures attack them. Read as the spell is cast, so before attackers
-// nothing is reduced. The exile is Swords to Plowshares' without the life.
+// The caster is attacking an opponent when one of the caster's creatures is
+// attacking that opponent, not a planeswalker they control or a battle they
+// protect (CR 508.6), counted once however many creatures attack them. Read
+// as the spell is cast, so before attackers nothing is reduced. The exile is
+// Swords to Plowshares' without the life.
 func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "80788ac7-19d6-42d2-9f6e-676d7b5c912e",
@@ -37,20 +35,11 @@ func init() {
 	})
 }
 
-// opponentsYouAreAttacking counts the distinct opponents of the caster that
-// one of the caster's attackers is attacking.
+// opponentsYouAreAttacking counts the opponents of the caster that one of the
+// caster's creatures is attacking.
 func opponentsYouAreAttacking(q game.CostQuery) int {
 	if q.Game == nil || q.Game.Battlefield == nil {
 		return 0
 	}
-	seen := map[uuid.UUID]bool{}
-	for _, c := range q.Game.Battlefield.Cards {
-		if c.Controller != q.Controller || !c.IsCreature() || c.AttackingTarget == uuid.Nil {
-			continue
-		}
-		if p := q.Game.DefendingPlayerForAttackForEffect(c.AttackingTarget); p != uuid.Nil && q.Game.IsOpponent(q.Controller, p) {
-			seen[p] = true
-		}
-	}
-	return len(seen)
+	return effects.OpponentsYoureAttacking(q.Game, q.Controller)
 }

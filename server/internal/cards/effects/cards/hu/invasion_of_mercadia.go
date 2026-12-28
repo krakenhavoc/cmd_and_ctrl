@@ -51,17 +51,11 @@ func init() {
 			Label:   "{2}{R}, {T}, Discard a card: Create two 1/1 blue and red Elemental creature tokens. Creatures you control get +1/+0 and gain haste until end of turn.",
 			Purpose: game.Purpose{Answers: game.AnswerMakesBlocker | game.AnswerCombatGrant},
 			Cost:    effects.Plus(effects.ManaCost("{2}{R}"), effects.TapCost(), effects.DiscardACard()),
-			Effect: func(g *game.Game, item *game.StackItem) error {
-				ctx := effects.NewContext(g, item)
-				if err := (effects.CreateToken{Template: ctx.TextToken(effects.TokenCard("1/1 blue and red Elemental")), N: 2}).Apply(ctx); err != nil {
-					return err
-				}
-				mine := effects.And(effects.Creature(), effects.YouControl())
-				if err := (effects.BoostUntilEOT{Match: mine, Power: 1, Label: "Kyren Flamewright — +1/+0"}).Apply(ctx); err != nil {
-					return err
-				}
-				return effects.GrantKeywordUntilEOT{Match: mine, Keywords: []string{"haste"}, Label: "Kyren Flamewright — haste"}.Apply(ctx)
-			},
+			Effect: effects.Do(
+				effects.CreateToken{Template: effects.TokenCard("1/1 blue and red Elemental"), N: 2},
+				effects.BoostUntilEOT{Match: effects.And(effects.Creature(), effects.YouControl()), Power: 1, Label: "Kyren Flamewright — +1/+0"},
+				effects.GrantKeywordUntilEOT{Match: effects.And(effects.Creature(), effects.YouControl()), Keywords: []string{"haste"}, Label: "Kyren Flamewright — haste"},
+			),
 		}},
 	})
 }

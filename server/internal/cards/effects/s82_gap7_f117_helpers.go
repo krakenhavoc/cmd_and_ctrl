@@ -39,10 +39,12 @@ func Gap7F117LibraryCreaturesGrow(g *game.Game, item *game.StackItem) error {
 // that entered perpetually get +1/+1.
 func Gap7F117LeafLeapGrow(g *game.Game, item *game.StackItem) error {
 	ctx := NewContext(g, item)
-	if err := PerpetuallyModifyCard(ctx, ctx.Source(), game.ModifyPTMod(1, 1)); err != nil {
-		return err
+	if !ctx.IsNewSourceObject(ctx.Source()) {
+		if err := PerpetuallyModifyCard(ctx, ctx.Source(), game.ModifyPTMod(1, 1)); err != nil {
+			return err
+		}
 	}
-	if item.Trigger == nil || item.Trigger.Event.CardID == uuid.Nil {
+	if item.Trigger == nil || item.Trigger.Event.CardID == uuid.Nil || ctx.IsNewTriggerSubject(item.Trigger.Event.CardID) {
 		return nil
 	}
 	return PerpetuallyModifyCard(ctx, item.Trigger.Event.CardID, game.ModifyPTMod(1, 1))

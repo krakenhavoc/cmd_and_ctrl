@@ -63,7 +63,7 @@ func init() {
 				Label: "−2: Exile target creature you control. For each other player, exile up to one target creature that player controls.",
 				Cost:  effects.LoyaltyCost(-2),
 				Targets: effects.Clauses(effects.TargetCreature("target creature you control", effects.YouControl()),
-					effects.PerOpponentClauses(game.MaxPlayers-1, "creature", effects.Creature())),
+					effects.PerOpponentClauses(game.MaxOpponents, "creature", effects.Creature())),
 				Effect: kayaSpiritsJusticeExileTargets,
 			},
 		},
@@ -150,7 +150,7 @@ func kayaExiledCreatureCards(g *game.Game, you uuid.UUID, batch uint64) []uuid.U
 		if ev.Batch != batch || !kayaExiledYourCreature(ev, you, g) || slices.Contains(out, ev.CardID) {
 			continue
 		}
-		if g.Exile == nil || !g.Exile.Contains(ev.CardID) {
+		if g.Exile == nil || !g.Exile.Contains(ev.CardID) || effects.MovedSince(g, ev.CardID, ev.Seq) {
 			continue
 		}
 		if c, ok := g.LookupCardForEffect(ev.CardID); ok && c.IsCreature() && !c.IsToken() {

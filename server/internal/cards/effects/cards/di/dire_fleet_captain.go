@@ -34,6 +34,9 @@ func init() {
 					n := 0
 					pirate := self.TextSubtype("Pirate")
 					for _, c := range g.BattlefieldCardsForEffect() {
+						if !g.SeesForEffect(item.Controller, &c) {
+							continue
+						}
 						if c.InstanceID != self.InstanceID && c.AttackingTarget != uuid.Nil && c.HasSubtypeWord(pirate) {
 							n++
 						}

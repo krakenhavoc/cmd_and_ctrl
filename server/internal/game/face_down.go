@@ -326,14 +326,19 @@ func (k FaceDownKind) HasWard() bool {
 // faceDownWardLocked rather than calling this.
 var CatalogFaceDownWard func() []TriggeredAbility
 
+// FaceDownWardGrantKey names the ability bundle that is the same ward on a
+// COPY of a disguised or cloaked permanent (faceDownCopiableValues). The
+// effects package files it. An on-disk key.
+const FaceDownWardGrantKey = "rules/face-down-ward"
+
 // faceDownWardLocked is the ward a face-down object has right now: the
 // disguise and cloak rows of the kind table, and nothing for the other
 // four kinds or for any face-up card in the game.
 //
-// It is the FIRST thing TriggersForCard answers, before the catalog
-// read, because the catalog read is precisely what CR 708.2a silences:
-// this ability belongs to the face-down STATE and not to the card
-// underneath, so a disguised Sheoldred has ward {2} and nothing else.
+// It does not come from the catalog read, which is precisely what CR
+// 708.2a silences: this ability belongs to the face-down STATE and not
+// to the card underneath, so a disguised Sheoldred has ward {2} and none
+// of its own abilities.
 func faceDownWardLocked(c Card) []TriggeredAbility {
 	if !c.FaceDown || !c.FaceDownKind.HasWard() || CatalogFaceDownWard == nil {
 		return nil
@@ -844,8 +849,10 @@ func TurnFaceUpOffers(c Card) []SpecialAction {
 		// CR 701.40b / CR 701.58b: a manifested or cloaked CREATURE
 		// CARD may be turned face up for its mana cost. Anything else
 		// stays face down for as long as it is on the battlefield
-		// (unless the card also prints a way up, below).
-		if c.PrintedIsCreature() {
+		// (unless the card also prints a way up, below), and so does a
+		// creature card with no mana cost (Dryad Arbor), whose cost is
+		// unpayable and not free (CR 118.6). A printed {0} is a cost.
+		if c.PrintedIsCreature() && c.ManaCost != "" {
 			offers = append(offers, SpecialAction{
 				Kind:  SpecialActionTurnFaceUp,
 				Cost:  c.ManaCost,
@@ -1639,6 +1646,33 @@ func (g *Game) applyFaceDownLandingLocked(zone *Zone, cardID uuid.UUID, kind Fac
 	}
 }
 
+// passFaceDownLookLocked moves the CR 708.5 look with a face-down
+// permanent whose control has just changed: its new controller may look at
+// it, and the player it was taken from may not any more. What the whole
+// table was shown (Hauntwoods Shrieker's reveal, ADR 0082 D5) stays shown.
+// stackControlPassLocked does the same for a face-down spell.
+//
+// Caller must hold g.mu (write).
+func (g *Game) passFaceDownLookLocked(c *Card, from uuid.UUID) {
+	if !c.faceDownPermanent() || g.knownToEverySeatLocked(c) {
+		return
+	}
+	delete(c.KnownBy, from)
+	c.AddKnowersAll(g.faceDownViewersLocked(*c))
+}
+
+// knownToEverySeatLocked reports whether every seat may see what c is.
+//
+// Caller must hold g.mu.
+func (g *Game) knownToEverySeatLocked(c *Card) bool {
+	for _, s := range g.Seats {
+		if !c.IsKnownTo(s.ID) {
+			return false
+		}
+	}
+	return true
+}
+
 // revealFaceDownExitLocked is CR 708.9: a face-down object leaving the
 // zone it is a CR 708.2 object in is revealed by its owner.
 //
@@ -1703,41 +1737,62 @@ func faceDownExitReason(from ZoneKind) string {
 	return "turned face up on leaving the " + string(from)
 }
 
-// revealFaceDownOwnedByLocked is CR 702.143f's half that can be built
-// today: when a player leaves the game, all cards they own that are
-// face down in exile are revealed.
+// revealFaceDownOwnedByLocked is the leaving half of CR 702.143f and CR
+// 708.9: when a player leaves the game, all cards they own that are face
+// down in exile, on the battlefield or on the stack are revealed.
 //
-// It is called from leaveGameObjectsLocked BEFORE the leaver's objects
+// It is called from leaveGameLocked BEFORE the leaver's objects
 // are swept out of the game — after the sweep there is nothing left to
-// reveal. Nothing is foretold until #658, so today this reveals a
-// Necropotence exile, which is the same instruction read literally
-// (CR 406.3 stops players examining it while the game is running; it
-// stops nothing once the owner is gone) and is the behaviour the hook
-// exists to already have when #658 arrives.
+// reveal. A Necropotence exile is revealed with the foretold cards, the
+// same instruction read literally (CR 406.3 stops players examining it
+// while the game is running; it stops nothing once the owner is gone).
 //
-// The game-end half of CR 702.143f has no game-end sweep to hang on
-// yet and is left to #658.
+// The game-end half is revealFaceDownAtGameEndLocked.
 //
 // Caller must hold g.mu.
 func (g *Game) revealFaceDownOwnedByLocked(playerID uuid.UUID) {
-	if g.Exile == nil || playerID == uuid.Nil {
+	if playerID == uuid.Nil {
 		return
 	}
 	var ids []uuid.UUID
-	for i := range g.Exile.Cards {
-		c := &g.Exile.Cards[i]
-		if c.FaceDown && c.Owner == playerID {
+	g.forEachFaceDownToRevealLocked(func(c *Card) {
+		if c.Owner == playerID {
 			ids = append(ids, c.InstanceID)
 		}
-	}
-	if len(ids) == 0 {
-		return
-	}
+	})
 	g.RevealForEffect(RevealSpec{
 		Player: playerID,
 		Reason: "face-down cards revealed as their owner leaves",
 		Cards:  ids,
 	})
+}
+
+// forEachFaceDownToRevealLocked calls fn with every card that is revealed
+// when its owner leaves or the game ends: the face-down permanents and
+// spells of CR 708.9 and the face-down cards in exile of CR 702.143f. A
+// phased-out permanent is not among them (CR 702.26b: it is treated as
+// though it does not exist). fn must not move cards.
+//
+// Caller must hold g.mu.
+func (g *Game) forEachFaceDownToRevealLocked(fn func(*Card)) {
+	for _, z := range []*Zone{g.Battlefield, g.Stack} {
+		if z == nil {
+			continue
+		}
+		for i := range z.Cards {
+			if z.Cards[i].faceDownPermanent() {
+				fn(&z.Cards[i])
+			}
+		}
+	}
+	if g.Exile == nil {
+		return
+	}
+	for i := range g.Exile.Cards {
+		if g.Exile.Cards[i].FaceDown {
+			fn(&g.Exile.Cards[i])
+		}
+	}
 }
 
 // faceDownCantTurnUp reports whether the listing that made `c` face down

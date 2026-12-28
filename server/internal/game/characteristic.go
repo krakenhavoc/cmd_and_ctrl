@@ -500,6 +500,11 @@ type Characteristic struct {
 	// permanent; the placement doors ask cantHaveCounterKindLocked.
 	CantHavePlusOneCounters bool `json:",omitempty"`
 
+	// CantHaveMinusOneCounters is "can't have -1/-1 counters put on it"
+	// (the creatures you control beside Melira, Sylvok Outcast or Darksteel
+	// Angel): the same prohibition for the -1/-1 kind.
+	CantHaveMinusOneCounters bool `json:",omitempty"`
+
 	// CantBeBeamedUp is "can't be beamed up" (Marooned's enchanted
 	// permanent): it can't be returned to pay a beam me up cost. Written
 	// by an ordinary layer-6 static of the restricting permanent, so this

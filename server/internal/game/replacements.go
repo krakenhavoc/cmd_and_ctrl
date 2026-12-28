@@ -372,9 +372,11 @@ type ReplacementEvent struct {
 	// uuid.Nil, the zero value, is the drawer's own library. Descendants of
 	// an amount replacement inherit it.
 	DrawFrom uuid.UUID
-	// DrawInstruction marks the synthetic event Quantum Riddler's kind of
-	// effect is asked about: the WHOLE "draw N cards" instruction, before
-	// any single draw opens its window (draw_instruction.go, CR 121.2).
+	// DrawInstruction marks the event Quantum Riddler's kind of effect is
+	// asked about: the WHOLE "draw N cards" instruction, before any single
+	// draw opens its window (draw_instruction.go, CR 121.2). A draw waiting
+	// on which of several rewrites applies keeps it set until the answer
+	// (draw_instruction_rewrite.go).
 	// An effect with DrawInstructionExtra > 0 applies only to such an
 	// event, and the ordinary replacements never see it.
 	DrawInstruction bool
@@ -455,6 +457,10 @@ type ReplacementEvent struct {
 	// An empty list after a replacement is the same outcome as
 	// ev.Cancel(): no mana is produced.
 	ManaColors []string
+
+	// manaAsked is ManaColors as the production began, for
+	// bestManaReplacementLocked. Nothing writes it afterwards.
+	manaAsked []string
 
 	// ManaFromTap says this production is part of TAPPING A PERMANENT
 	// FOR MANA (CR 106.12a) — a mana ability with a {T} in its cost —
@@ -817,6 +823,11 @@ type ReplacementEvent struct {
 	// and so the copy event names what was copied. The catalog reads it
 	// only through CopySourceForEffect, from an except clause.
 	copySourceID uuid.UUID
+
+	// copyExceptCounters is the part of EntersWithCounters the copy's own
+	// except clause added, taken off again if another copy effect applies
+	// (CR 707.9e, applyCopyExceptLocked).
+	copyExceptCounters map[string]int
 
 	// copySourcesChosen is CopySelector.CopyOfX's picks so far, while
 	// its X questions are open (S8-18). Empty otherwise.
@@ -1937,9 +1948,9 @@ type ReplacementEffect struct {
 	// applied before every other effect in the window, and when
 	// several such effects apply only they are ordered
 	// (entryControlTier). Declared by the constructor, never inferred
-	// from Replace. Every EntryController effect sets it; a later
-	// "enters under your control instead" (Gather Specimens) would set
-	// it too.
+	// from Replace. Every EntryController effect sets it, and so do
+	// "enters under your control instead" (Gather Specimens) and "created
+	// under your control instead" (Crafty Cutpurse).
 	ChangesEntryController bool
 
 	// EntersAsCopy declares CR 616.1c's tier: this effect would make the
@@ -2068,6 +2079,16 @@ type ReplacementEffect struct {
 	// or reduces the damage without declaring this or RedirectsDamage.
 	Prevention bool
 
+	// PreventionNames declares, for a Prevention static on a card, what
+	// its text names: the source of the damage, who is dealt it, both,
+	// neither, or either (CR 801.13b, #9147). At an Emperor table the
+	// catalog's rows are held to their controller's range of influence
+	// by it (WithPreventionReach). Every catalog row with Prevention set
+	// declares one (TestPreventionStaticsDeclareWhatTheyName,
+	// cards/effects); PreventionNamesGated marks a row whose AppliesTo
+	// asks PreventionReachesForEffect itself (effects.PreventionStatic).
+	PreventionNames PreventionNames
+
 	// RedirectsDamage declares a REDIRECTION: a replacement that has
 	// damage "dealt instead" to another permanent or player (CR
 	// 614.1a). It is not a prevention effect (CR 615.12 does not stop
@@ -2091,7 +2112,8 @@ type ReplacementEffect struct {
 	// something to its own SOURCE object, so two copies of one printed
 	// effect are not interchangeable: umbra armor (CR 702.89a, "destroy
 	// this Aura") destroys a different Aura depending on which copy is
-	// applied. Like RedirectsDamage it takes the effect out of the
+	// applied, and so does "exile it instead" where the card is then
+	// "exiled with" one source (Void Maw, CR 607.2a). Like RedirectsDamage it takes the effect out of the
 	// shared identity (catalogReplacementIdentity), so two Bear Umbras on
 	// one creature are ordered by its controller (CR 616.1) rather than
 	// collapsed by #792's sameModification.
@@ -2260,8 +2282,8 @@ type ReplacementEffect struct {
 	// player each draw a card" (Alms Collector, #6089): it rewrites a
 	// whole draw instruction to one draw for the drawing player and one
 	// for this effect's controller (draw_instruction_rewrite.go).
-	// AppliesTo sees the synthetic event (ReplacementEvent.DrawInstruction)
-	// and must refuse every other.
+	// AppliesTo sees an event marked ReplacementEvent.DrawInstruction, and
+	// must refuse every other.
 	DrawInstructionEachDrawOne bool
 
 	// KeywordInstead, on a RepEventKeywordAction replacement, replaces
@@ -2527,9 +2549,32 @@ func (g *Game) applyReplacementsLocked(ev *ReplacementEvent) (*ReplacementEvent,
 		if ev.Kind == RepEventCounter && ev.CounterDelta > MaxCount {
 			ev.CounterDelta = MaxCount
 		}
+		if g.settleDrawInstructionLocked(ev) {
+			return ev, errReplacementPending
+		}
 		g.splitExpandedDrawLocked(ev)
 		if ev.Canceled {
 			return nil, nil
+		}
+		// CR 614.17: a draw its player can't make is not replaced and not
+		// performed. drawEventLocked asked that for the player who was
+		// going to draw; an effect applied since may have given the draw
+		// to another player (Notion Thief), whose own limit (Narset,
+		// Spirit of the Labyrinth) is asked here, on every pass, before
+		// anything of theirs is gathered.
+		if g.drawForbiddenLocked(ev) {
+			ev.Cancel()
+			return nil, nil
+		}
+		// CR 614.17: the same for a life change. An effect applied since may
+		// have turned a gain into a loss (Tainted Remedy) or a loss into a
+		// gain, and the player may be unable to do that. Zero, not
+		// cancelled: the impossible instruction is ignored (CR 614.6), so a
+		// payment replaced this way is still paid and a "Then ... you lose
+		// the game" on the event still happens.
+		if g.lifeChangeForbiddenLocked(ev) {
+			ev.LifeDelta = 0
+			return ev, nil
 		}
 		// #1985: "can't enter the battlefield" (CR 101.2) is asked
 		// before anything is gathered, on every pass — so nothing asks
@@ -2680,7 +2725,16 @@ func (g *Game) applyReplacementsLocked(ev *ReplacementEvent) (*ReplacementEvent,
 			// reason it does above: a prompt nobody can answer here is
 			// a spell stuck on the stack with a half-paid cost.
 			if ev.mustSettleNow {
-				g.applyFirstGatheredLocked(ev, g.skipQuestionsLocked(ev, applicable))
+				applicable = g.skipQuestionsLocked(ev, applicable)
+				if ev.Kind == RepEventProduceMana {
+					// The order that makes the most mana (CR 616.1's
+					// choice, made for the player).
+					none := func(activeReplacement) bool { return false }
+					if i := g.bestManaReplacementLocked(ev, applicable, none); i > 0 {
+						applicable = applicable[i:]
+					}
+				}
+				g.applyFirstGatheredLocked(ev, applicable)
 				continue
 			}
 			// #2066: redirections of one damage instance are

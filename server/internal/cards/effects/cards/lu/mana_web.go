@@ -26,12 +26,9 @@ func init() {
 		Name:         "Mana Web",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{{
-			Watches: []game.EventKind{game.EventManaAbilityActivated},
+			Watches: []game.EventKind{game.EventManaAbilityResolved},
 			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				if !effects.B20LandTappedForMana(ev, g) {
-					return false
-				}
-				land, ok := g.LookupCardForEffect(ev.Source)
+				land, ok := effects.LandTappedForMana(ev, g)
 				// tap73 (#8696): CR 102.3's opponent, so a teammate's land is not one.
 				return ok && g.IsOpponent(source.Controller, land.Controller)
 			},
@@ -40,7 +37,7 @@ func init() {
 			TapToll: game.TapToll{Loss: true, OpponentsOnly: true},
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
-				tapped, ok := g.LookupCardForEffect(item.Trigger.Event.Source)
+				tapped, ok := effects.LandTappedForMana(item.Trigger.Event, g)
 				if !ok {
 					return nil
 				}

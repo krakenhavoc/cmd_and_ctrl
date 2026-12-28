@@ -32,6 +32,7 @@ func init() {
 			AppliesTo: effects.B06SelfETB,
 			Targets:   effects.TargetCreature("target creature an opponent controls", effects.OpponentControls()),
 			Key:       "Dimensional Exile — exile target creature an opponent controls until this Aura leaves the battlefield",
+			Purpose:   game.Purpose{ExilesUntilLeaves: true},
 			Effect: effects.ExileChosenTargetUntilThisLeaves(
 				"Dimensional Exile — the exiled card returns when Dimensional Exile leaves the battlefield"),
 		}},

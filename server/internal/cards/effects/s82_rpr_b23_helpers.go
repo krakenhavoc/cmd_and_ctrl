@@ -1,8 +1,6 @@
 package effects
 
 import (
-	"sort"
-
 	"github.com/google/uuid"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
@@ -42,7 +40,7 @@ var RprB23SabertoothReturn = RegisterPermanentsPick("prompt-run/temur-sabertooth
 			if !OnBattlefield(ctx.Game, id) {
 				continue
 			}
-			return BounceToHand{Target: id, ThenTail: ctx.ItemTail(rprB23SabertoothGrant)}.Apply(ctx)
+			return BounceToHand{Target: id, ThenTail: ctx.ItemTail(rprB23SabertoothGrant)}.Apply(ctx.AsGroupMember())
 		}
 		return nil
 	},
@@ -72,28 +70,8 @@ func init() {
 				return nil
 			}
 			to := extra[0]
-			if OnBattlefield(ctx.Game, to) {
-				kinds := make([]string, 0, len(picked))
-				for kind := range picked {
-					kinds = append(kinds, kind)
-				}
-				sort.Strings(kinds)
-				for _, kind := range kinds {
-					src, ok := ctx.Game.LookupCardForEffect(from)
-					if !ok || !OnBattlefield(ctx.Game, from) {
-						break
-					}
-					n := min(picked[kind], src.Counters[kind])
-					if n <= 0 {
-						continue
-					}
-					if err := (AddCounter{Target: from, Kind: kind, N: -n}).Apply(ctx); err != nil {
-						return err
-					}
-					if err := (AddCounter{Target: to, Kind: kind, N: n}).Apply(ctx); err != nil {
-						return err
-					}
-				}
+			if _, err := MoveCountersOfEachKind(ctx, from, to, picked); err != nil {
+				return err
 			}
 			return rprB23BogbonderNext(ctx, to, extra[1:])
 		})

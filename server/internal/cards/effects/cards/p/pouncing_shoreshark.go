@@ -30,10 +30,10 @@ func init() {
 		PrintedKeywords:  []string{"flash"},
 		AlternativeCosts: []game.AlternativeCost{effects.Mutate("{3}{U}")},
 		Triggered: []game.TriggeredAbility{
-			effects.Optional(effects.Targeting(effects.On(game.EventMutate, effects.ThisCreatureMutates,
+			effects.TriggerWithPurpose(effects.Optional(effects.Targeting(effects.On(game.EventMutate, effects.ThisCreatureMutates,
 				"Pouncing Shoreshark — return target creature an opponent controls to its owner's hand", effects.BounceChosenTarget),
 				effects.Harmful(effects.TargetCreature("target creature an opponent controls", effects.OpponentControls()))),
-				"Return target creature an opponent controls to its owner's hand?"),
+				"Return target creature an opponent controls to its owner's hand?"), game.Purpose{RemovesByBounce: true}),
 		},
 	})
 }

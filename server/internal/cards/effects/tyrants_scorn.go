@@ -24,8 +24,8 @@ func init() {
 			ModeWithPurpose(ModeDoing("Destroy target creature with mana value 3 or less.",
 				TargetCreature("target creature with mana value 3 or less", ManaValueLE(3)),
 				TitanOfIndustryDestroy), game.Purpose{Answers: game.AnswerRemove}),
-			ModeDoing("Return target creature to its owner's hand.",
-				TargetCreature("target creature"), TyrantsScornBounce),
+			ModeWithPurpose(ModeDoing("Return target creature to its owner's hand.",
+				TargetCreature("target creature"), TyrantsScornBounce), game.Purpose{RemovesByBounce: true}),
 		),
 	})
 }

@@ -92,6 +92,9 @@ type Policy struct {
 	// holdUpThisTurn is the cards holdUp held earlier this turn
 	// (Config.HoldUpKeepsTurn, holdup_turn.go).
 	holdUpThisTurn *turnHolds
+	// lethalThisTurn is the spells lethalLine cast this turn
+	// (Config.CounterWarGuardsLethal, counter_war_lethal.go).
+	lethalThisTurn *turnHolds
 	// cleanupKept is the removal held in this turn's end step that the
 	// cleanup's discard keeps (Config.CleanupKeepsAnswer,
 	// cleanup_keeps_answer.go).
@@ -162,6 +165,9 @@ type Policy struct {
 	// turns a key spell waited on them (Config.WaryOfOpenCounters,
 	// counter_wary.go).
 	counterSeen *counterMemo
+	// trickSeen is the combat tricks each seat has shown this game
+	// (Config.AttackTrickSeen, attack_trick_seen.go, #9545).
+	trickSeen *trickMemo
 	// secondCasts is the casts of second-cast win cards each seat has
 	// made this game (Config.PriceAltWins, alt_win.go, #8277).
 	secondCasts *secondCastMemo
@@ -209,6 +215,7 @@ func (p *Policy) Reset() {
 	p.enterSeen, p.enterGame = nil, ""
 	p.doomWitness = nil
 	p.counterSeen = nil
+	p.trickSeen = nil
 	p.secondCasts = nil
 }
 
@@ -246,6 +253,9 @@ type state struct {
 	// pending choice, whose every answer is a pick: no hold is on offer
 	// (rock_removal_turns.go, #8103).
 	choiceWindow bool
+	// counterHosts is the +1/+1 counter gains decideChoice's answers share
+	// (counter_host_memo.go, #9703). Nil outside it.
+	counterHosts *counterHostMemo
 	// enterSeen is Policy.enterSeen as this decision began: the
 	// creature_enters damage a card name's rows declared when last seen
 	// this game (#6923, mass_return.go). Read only.
@@ -272,6 +282,13 @@ type state struct {
 	// ownLib is the bot's library as its own decklist reads it, or nil
 	// (Config.DrawsReadOwnLibrary, own_library.go, ADR 0247 §2).
 	ownLib *ownLibrary
+	// miracles is the printed miracle cost of each card of the bot's
+	// own decklist that has one, by name, and miracleBy what the deck's
+	// own granters would make each cost (aiseat.DeckCard.Miracle and
+	// MiracleBy, #9590); nil when the policy was not told this seat's
+	// deck.
+	miracles  map[string]string
+	miracleBy map[string]map[string]string
 	// drawsPerTurn is nextTurnCards, the cards the bot draws a turn
 	// (#7633, draw_punisher_lethal.go).
 	drawsPerTurn float64
@@ -288,6 +305,8 @@ type state struct {
 	cleanupKept string
 	// wardReadsAttached is Config.WardReadsAttached (#7829).
 	wardReadsAttached bool
+	// wardReadsLostGrant is Config.WardReadsLostGrant (#9608).
+	wardReadsLostGrant bool
 	// landChoices are the legal drops whose sequencing can differ (#4317).
 	landChoices []legal.Move
 	// heldSweepCasts memoizes heldSweepCast: a held sweep's best cast on
@@ -338,10 +357,17 @@ type state struct {
 	// moveDraws is the cards the cast or activation whose picks are being
 	// priced draws the bot (own_draw_triggers.go). Zero outside that pricing.
 	moveDraws int
+	// flickerTaps is set while the picks of a row that returns what it
+	// exiles tapped are being priced (tapped_flicker.go).
+	flickerTaps bool
 	// altPaid is the bot's permanents that the cast whose picks are being
 	// priced sacrifices for its alternative cost (alt_cost_sacrifice.go,
 	// #7976). Nil outside that pricing.
 	altPaid map[string]bool
+	// bounced is the picks of the move being priced that it only returns
+	// to their owners' hands (bounce_price.go, #9477). Nil outside that
+	// pricing.
+	bounced map[string]bool
 	// secondCasts is Policy.secondCasts' counts as this decision began:
 	// the casts each seat has made of a card declaring a second_cast win,
 	// by "seat|name" (alt_win.go, #8277). Read only.
@@ -442,6 +468,10 @@ type state struct {
 	// while cantBlockValue prices a "can't block this turn" (#4977,
 	// cant_block.go). Nil everywhere else.
 	noBlock map[string]bool
+	// noTrick, while an opened attack is priced (cantBlockGain), leaves
+	// Config.AttackTrickRisk's guessed pump out of the swing
+	// (attack_trick.go): taking a blocker away does not answer a trick.
+	noTrick bool
 	// crackMemory is answeredCrackKills' memory (#7962,
 	// crack_answered.go's crackMemoState).
 	crackMemory *crackMemoState
@@ -526,6 +556,9 @@ type state struct {
 	doomSkipsCountered bool
 	// doomWaitsForWard is Config.DoomWaitsForWard (doom_ward.go, #9176).
 	doomWaitsForWard bool
+	// doomReadsCounters is Config.DoomReadsTargetedCounters
+	// (doom_targeted_counter.go).
+	doomReadsCounters bool
 	// passingControl is Config.PricePassingControl (passing_control.go,
 	// #6924).
 	passingControl bool
@@ -545,6 +578,8 @@ type state struct {
 	raceNeedsPower bool
 	// crackCmdr is Config.CrackBackCommanderDamage for raceAfter (#7055).
 	crackCmdr bool
+	// crackDouble is Config.CrackBackDoubleStrike (crack_double_strike.go).
+	crackDouble bool
 	// crackAnswered is Config.CrackBackAnswered for raceAfter (#6791).
 	crackAnswered bool
 	// crackSpare is Config.CrackBackSpare for raceAfter (#8700).
@@ -555,6 +590,8 @@ type state struct {
 	coordinate bool
 	// teamRace is Config.TeamRace (team_race.go, #8521).
 	teamRace bool
+	// sharedNext is Config.SharedTurnNext (shared_turn_next.go, #9576).
+	sharedNext bool
 	// crackGrowth is Config.CrackBackTeamGrowth (crack_back_growth.go, #7546).
 	crackGrowth bool
 	// crackCombat is Config.CrackBackCombatCounters (crack_back_combat.go, #7692).
@@ -581,6 +618,9 @@ type state struct {
 	// deathDrainSwing is Config.AttackDeathDrainKills for the same
 	// (attack_death_drains.go, judged106).
 	deathDrainSwing bool
+	// teamEachLoss and teamEachLossAtUs are Config.TeamEachLoss and
+	// Config.TeamEachLossAtUs (team_each_loss.go, #9573).
+	teamEachLoss, teamEachLossAtUs bool
 	// counterAnthems is Config.CounterAnthems for lethalCombatWith
 	// (counter_anthem.go, #6724).
 	counterAnthems bool
@@ -601,6 +641,13 @@ type state struct {
 	// stackDestroyRows is Config.StackDestroyRows for stackHarmTo
 	// (stack_destroy_rows.go, #7831).
 	stackDestroyRows bool
+	// stackActivatedRemoval and mateCombatRemoval are the Config switches
+	// of the same names (activated_removal_doom.go, #9574).
+	stackActivatedRemoval bool
+	mateCombatRemoval     bool
+	// readsPendingAnswers is Config.ReadsPendingAnswers for stackHarmTo
+	// (pending_answers.go, #9690).
+	readsPendingAnswers bool
 	// stackEachExile is Config.StackDoomReadsEachExile for stackHarmTo, and
 	// sweptBefore what the original of the sweep being copied does, set
 	// only while the copy is priced (doomed_twice.go, #9182).
@@ -634,6 +681,10 @@ func (p *Policy) newState(in aiseat.Input) *state {
 	if !p.cfg.CombatReadsPrevention {
 		in.View = withoutDamageLimits(in.View)
 	}
+	if !p.cfg.ShieldsSeeUmbraArmor {
+		// #9010: an Aura's umbra armor reads as no shield.
+		in.View = withoutUmbraArmor(in.View)
+	}
 	if p.cfg.CombatSeesShields {
 		// #8670: a shielded creature doesn't die in combat.
 		in.View = withCombatShields(in.View)
@@ -646,6 +697,8 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		// #8543: a return with terms reads as undeclared.
 		in.View = withoutReturnTerms(in.View)
 	}
+	// #8937: a return that needs a colour spent (spent_color_returns.go).
+	in.View = withSpentColorReturns(in.View, in.Seat.String(), p.cfg.ReturnReadsSpentColor)
 	if !p.cfg.PriceSubtypeTriggers {
 		// #8385: a trigger narrowed to a subtype reads as undeclared.
 		in.View = withoutSubtypeTriggers(in.View)
@@ -699,18 +752,23 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		// #7855 (doom_countered.go).
 		doomSkipsCountered: p.cfg.DoomSkipsCounteredSpells,
 		// #9176 (doom_ward.go).
-		doomWaitsForWard: p.cfg.DoomWaitsForWard,
+		doomWaitsForWard:  p.cfg.DoomWaitsForWard,
+		doomReadsCounters: p.cfg.DoomReadsTargetedCounters,
 		// #6724 (own_attack_pumps.go).
 		ownAttackPumps: p.cfg.OwnAttackPumps,
 		// #7058 (activated_pumps_kill.go).
 		activatedPumpsInKill: p.cfg.ActivatedPumpsInKill,
 		raceNeedsPower:       p.cfg.RaceNeedsPower,
 		crackCmdr:            p.cfg.CrackBackCommanderDamage,
+		crackDouble:          p.cfg.CrackBackDoubleStrike,
 		crackAnswered:        p.cfg.CrackBackAnswered,
 		crackSpare:           p.cfg.CrackBackSpare,
 		readGoad:             p.cfg.CrackBackReadsGoad,
 		coordinate:           p.cfg.TeamCoordination,
 		teamRace:             p.cfg.TeamRace,
+		teamEachLoss:         p.cfg.TeamEachLoss,
+		teamEachLossAtUs:     p.cfg.TeamEachLossAtUs,
+		sharedNext:           p.cfg.SharedTurnNext,
 		crackGrowth:          p.cfg.CrackBackTeamGrowth,
 		crackCombat:          p.cfg.CrackBackCombatCounters,
 		// #6724 (attack_pings.go).
@@ -736,9 +794,10 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		blockerBars:  p.cfg.ReadBlockerBars,
 		attackerBars: p.cfg.ReadAttackerBars,
 		// #7270 (opponent_cards.go).
-		castsTheirCards:   p.cfg.CastSeesOpponentCards,
-		wardReadsRow:      p.cfg.WardCostReadsRow,
-		wardReadsAttached: p.cfg.WardReadsAttached,
+		castsTheirCards:    p.cfg.CastSeesOpponentCards,
+		wardReadsRow:       p.cfg.WardCostReadsRow,
+		wardReadsAttached:  p.cfg.WardReadsAttached,
+		wardReadsLostGrant: p.cfg.WardReadsLostGrant,
 		// #7879 (split_half.go).
 		splitHalfCasts:  p.cfg.SplitHalfCasts,
 		faceCastPurpose: p.cfg.FaceCastReadsPurpose,
@@ -840,6 +899,9 @@ func (p *Policy) newState(in aiseat.Input) *state {
 	stackEmpty := len(v.Stack.Cards) == 0 && len(v.StackItems) == 0
 	st.stackDestroyRows = p.cfg.StackDestroyRows
 	st.stackEachExile = p.cfg.StackDoomReadsEachExile
+	st.stackActivatedRemoval = p.cfg.StackActivatedRemoval
+	st.mateCombatRemoval = p.cfg.MateCombatRemoval
+	st.readsPendingAnswers = p.cfg.ReadsPendingAnswers
 	st.damageDoublers = p.cfg.CountsDamageDoublers
 	if anyDoubler(v) {
 		st.sweepDoublers = p.cfg.SweepReadsDamageDoublers
@@ -863,6 +925,9 @@ func (p *Policy) newState(in aiseat.Input) *state {
 	st.pastTriggers = pastTriggers(v, st.myTurn, st.step, p.cfg.WaitPastGoadEnds)
 	p.noteLibrary(st)
 	st.ownLib = p.ownLibraryFor(st)
+	if p.ownNames != nil && p.ownDeckSeat == st.me {
+		st.miracles, st.miracleBy = p.ownNames.miracles, p.ownNames.miracleBy
+	}
 	st.drawsPerTurn = p.nextTurnCards(st)
 	p.noteEnterPayoffs(st)
 	p.noteSecondCasts(st)
@@ -1012,6 +1077,7 @@ func (p *Policy) decideAll(ctx context.Context, in aiseat.Input) (aiseat.Decisio
 	p.shareHasteRuns(st, in.Seat)
 	p.noteDoomWitness(st)
 	p.noteCounters(st)
+	p.noteTricks(st)
 
 	// Windows where the enumerator offers one family of moves and
 	// nothing else. Each is answered on its own terms.
@@ -1099,6 +1165,7 @@ func (p *Policy) decideAll(ctx context.Context, in aiseat.Input) (aiseat.Decisio
 	// cast before anything the ordinary scoring prefers
 	// (lethal_search.go).
 	if d, ok := p.lethalLine(st, in.Moves); ok {
+		p.noteLethalCast(st, in.Moves, d)
 		// #6724 (develop_after_kill.go): the turn's untapped land first.
 		if d2, ok := p.landBeforeKill(st, in.Moves, d); ok {
 			return d2, nil, nil

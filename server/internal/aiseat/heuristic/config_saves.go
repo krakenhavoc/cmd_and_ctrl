@@ -316,6 +316,12 @@ type SaveConfig struct {
 	ActivateReadsWard bool
 
 	WardReadsAttached bool
+	// WardReadsLostGrant leaves out a ward WardReadsAttached would read when
+	// the creature lost all abilities after the attachment granted it
+	// (ward_targets.go, #9608): Turn to Frog on a creature wearing Lavaspur
+	// Boots. On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:WardReadsLostGrant`.
+	WardReadsLostGrant bool
 	// ShieldsStand stops a "survive" answer (a regeneration shield) from
 	// being made again while one made after the threats arrived still
 	// stands (answers.go shieldsStand, #6757): Mortivore regenerated 25
@@ -410,6 +416,8 @@ func saveDefaults(c *SaveConfig) {
 	// #7829 (ward_activate.go, ward_targets.go).
 	c.ActivateReadsWard = true
 	c.WardReadsAttached = true
+	// #9608: and none of a grant the creature has lost.
+	c.WardReadsLostGrant = true
 	// #6757.
 	c.ShieldsStand = true
 	// #6596: a shield is priced by its save, and the main phase keeps
@@ -489,6 +497,7 @@ func saveBaseline(c *SaveConfig) {
 	c.CastReadsWard = false
 	c.ActivateReadsWard = false
 	c.WardReadsAttached = false
+	c.WardReadsLostGrant = false
 	c.ShieldsStand = false
 	c.PriceShieldSaves = false
 	c.ShieldSavesCombatDeaths = false

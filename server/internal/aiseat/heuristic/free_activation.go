@@ -34,8 +34,7 @@ func (st *state) tapIsFree() bool {
 	if st.myTurn || (st.step != "postcombat_main" && st.step != "end") {
 		return false
 	}
-	n := nextTurnSeat(st.view)
-	if n < 0 || st.view.Seats[n].ID != st.me {
+	if !st.ourTurnNext() {
 		return false
 	}
 	for _, u := range st.view.Turn.Upcoming {

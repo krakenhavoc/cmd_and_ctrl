@@ -22,10 +22,10 @@ func init() {
 		Name:         "Surrakar Banisher",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Optional(effects.Targeting(
+			effects.TriggerWithPurpose(effects.Optional(effects.Targeting(
 				effects.WhenThisEnters("Surrakar Banisher — return target tapped creature to its owner's hand", effects.BounceTheTargetToHand),
 				effects.TargetCreature("target tapped creature", effects.HobB3TappedCreature())),
-				"Surrakar Banisher — return target tapped creature to its owner's hand?"),
+				"Surrakar Banisher — return target tapped creature to its owner's hand?"), game.Purpose{RemovesByBounce: true}),
 		},
 	})
 }

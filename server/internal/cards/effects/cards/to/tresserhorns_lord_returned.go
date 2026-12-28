@@ -20,9 +20,9 @@ import (
 // removed if that opponent is gone (CR 608.2b) and the Lord stays. As it
 // resolves, the controller chooses between sacrificing the Lord and the
 // whole payment; the payment is offered only when they control three
-// creatures they can sacrifice (the Lord may be one of them) and have 3
-// life to pay (CR 119.4), and is made together (sacrifice three, pay 3
-// life, the opponent draws three). The Lord's own sacrifice and the three
+// creatures they can sacrifice (the Lord may be one of them) and can pay 3
+// life (CR 119.4, 119.8), and is made together (pay 3 life, sacrifice
+// three, the opponent draws three). The Lord's own sacrifice and the three
 // sacrifices each trigger its draw ability. A Lord that has already left,
 // or come back as a new object, is not sacrificed (CR 400.7).
 //
@@ -63,8 +63,7 @@ func tresserhornETB(g *game.Game, item *game.StackItem) error {
 	if !effects.OnBattlefield(g, item.SourceCardID) || effects.SourceIsNewObject(g, item) {
 		return nil
 	}
-	p := g.PlayerByIDForEffect(item.Controller)
-	if p == nil || p.Life < 3 || len(tresserhornSacrificeable(g, item.Controller)) < 3 || len(ctx.LegalTargets()) == 0 {
+	if !effects.CanPayLifeNow(ctx, 3) || len(tresserhornSacrificeable(g, item.Controller)) < 3 || len(ctx.LegalTargets()) == 0 {
 		return tresserhornSacrificeSelf(ctx)
 	}
 	return effects.PickOption{
@@ -92,8 +91,7 @@ var tresserhornChose = effects.OptionPickThen("option-pick/tresserhorns-lord-ret
 		}
 	}
 	cands := tresserhornSacrificeable(ctx.Game, ctx.Controller())
-	p := ctx.Game.PlayerByIDForEffect(ctx.Controller())
-	if opp == uuid.Nil || p == nil || p.Life < 3 || len(cands) < 3 {
+	if opp == uuid.Nil || !effects.CanPayLifeNow(ctx, 3) || len(cands) < 3 {
 		return tresserhornSacrificeSelf(ctx)
 	}
 	ctx.Game.QueueChooseCardsForEffect(game.ChooseCardsPrompt{
@@ -111,9 +109,10 @@ var tresserhornChose = effects.OptionPickThen("option-pick/tresserhorns-lord-ret
 	return nil
 })
 
-// tresserhornSacrificed pays the rest of the cost: the three creatures,
-// 3 life, and the opponent's three cards. An on-disk key: never renamed,
-// never reused.
+// tresserhornSacrificed pays the whole cost: 3 life, the three creatures and
+// the opponent's three cards. The life goes first, because it is the part that
+// can fail, and then no creature is taken for it (CR 118.3). An on-disk key:
+// never renamed, never reused.
 var tresserhornSacrificed = game.RegisterChooseCardsThen("choose-cards/tresserhorns-lord-returned-sacrifice", func(g *game.Game, r game.CardsChosen) error {
 	if len(r.Picked) == 0 || len(r.Carry) == 0 {
 		return nil
@@ -124,9 +123,9 @@ var tresserhornSacrificed = game.RegisterChooseCardsThen("choose-cards/tresserho
 		Owner:        r.Chooser,
 		SourceCardID: r.Source,
 	})
-	g.SacrificeAllForEffect(r.Source, r.Picked)
 	if err := g.PayLifeForEffect(r.Source, r.Chooser, 3); err != nil {
-		return err
+		return tresserhornSacrificeSelf(ctx)
 	}
+	g.SacrificeAllForEffect(r.Source, r.Picked)
 	return effects.DrawCards{Player: r.Carry[0], N: 3}.Apply(ctx)
 })

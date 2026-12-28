@@ -26,7 +26,7 @@ func init() {
 		Name:         "Disorienting Choice",
 		Completeness: CompletenessFull,
 		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets, Tutors: 1, Lands: 1, Answers: game.AnswerRemove},
-		Targets:      PerOpponentClauses(game.MaxPlayers-1, "artifact or enchantment", Or(Artifact(), Enchantment())),
+		Targets:      PerOpponentClauses(game.MaxOpponents, "artifact or enchantment", Or(Artifact(), Enchantment())),
 		OnResolve: func(_ *game.StackItem, ctx *Context) error {
 			var picks []uuid.UUID
 			for _, t := range ctx.LegalTargets() {

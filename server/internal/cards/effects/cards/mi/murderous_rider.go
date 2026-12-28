@@ -33,7 +33,7 @@ func init() {
 		PrintedKeywords: []string{"lifelink"},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisDies("Murderous Rider — put it on the bottom of its owner's library",
-				effects.PutDiedThisOnBottomOfLibrary),
+				effects.Do(effects.PutThisOnBottomOfLibrary{})),
 		},
 	})
 	effects.Register(effects.Spec{

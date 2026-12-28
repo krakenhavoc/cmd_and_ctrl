@@ -222,6 +222,10 @@ func (g *Game) UndeclareAttacker(playerID, attackerID uuid.UUID) error {
 	if g.attackDeclarationOverLocked() || g.attackRequirementsJudgedLocked() || g.announcedAttacks[attackerID] || g.attackHalfDoneLocked(playerID) {
 		return ErrAttackersAlreadyDeclared
 	}
+	// #9440: nor a chosen attacker, in the targets half of a team's attack.
+	if g.attackPartNotOpenLocked(playerID) || (g.sharedTeamLocked() && g.attackTargetsPhaseLocked()) {
+		return ErrAttackersChosen
+	}
 	g.RecomputeLayersIfStaleLocked()
 	if !g.attackTaxDeferredLocked() && !g.priceAttackDeclarationLocked([]AttackDeclaration{{Attacker: attackerID, Target: c.AttackingTarget}}).IsFree() {
 		return ErrAttackTaxPaidCantUndeclare

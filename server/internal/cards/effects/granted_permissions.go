@@ -156,6 +156,17 @@ func PlayFromTopOfYourLibrary(filter game.PermissionFilter, label string) game.C
 	}
 }
 
+// CastFromTopOfYourLibrary is PlayFromTopOfYourLibrary for a card that says
+// "cast" and not "play": "you may cast creature spells from the top of your
+// library" (Realmwalker, Vizier of the Menagerie). A card that is a land as
+// well as a creature (Dryad Arbor) can be played only as a land and is never
+// cast (CR 305.9), so such a permission opens nothing for it.
+func CastFromTopOfYourLibrary(filter game.PermissionFilter, label string) game.CastPermission {
+	perm := PlayFromTopOfYourLibrary(filter, label)
+	perm.CastOnly = true
+	return perm
+}
+
 // OfferGraveyardCast is "you may cast target <card> from your graveyard.
 // If that spell would be put into your graveyard, exile it instead"
 // (Emet-Selch of the Third Seat, #3785): a cast made as the ability

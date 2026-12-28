@@ -298,8 +298,9 @@ type PurposeView struct {
 	// RemovesByExile: its removal of its target permanent exiles it
 	// (#6789, Deadly Rollick), which indestructible does not answer.
 	RemovesByExile bool `json:"removes_by_exile,omitempty"`
-	// DestroysTarget: a loyalty ability that destroys its single target
-	// (#6715, Ob Nixilis Reignited).
+	// DestroysTarget: an activated row that destroys its targets, beside
+	// `remove` on any but a loyalty row (#6715, Ob Nixilis Reignited;
+	// #9574, Seal of Doom).
 	DestroysTarget bool `json:"destroys_target,omitempty"`
 	// StunsTarget: an activated row that only taps its single target and
 	// puts that many stun counters on it (#7620, Kaito, Bane of
@@ -355,8 +356,13 @@ type PurposeView struct {
 	SurvivePhasesOut bool `json:"survive_phases_out,omitempty"`
 	// RemovesByBounce: its removal of its target permanent returns it to
 	// its owner's hand (#7088, Into the Roil), which indestructible does
-	// not answer.
+	// not answer. On a card, a mode, or an activated or triggered row.
 	RemovesByBounce bool `json:"removes_by_bounce,omitempty"`
+	// ExilesUntilLeaves: a triggered or activated row exiles its targets
+	// until its source leaves the battlefield, so it exiles nothing once
+	// the source has left (#9449, Banisher Priest). Not on Oblivion Ring's
+	// row, whose exile happens anyway.
+	ExilesUntilLeaves bool `json:"exiles_until_leaves,omitempty"`
 	// Discards is the cards its controller discards on resolution.
 	Discards int `json:"discards,omitempty"`
 	// DiscardsHand: its controller always discards their whole hand as
@@ -436,7 +442,8 @@ type PurposeView struct {
 	// "lands_you_control" (Garruk, Primal Hunter's −6, #7912; Avenger of
 	// Zendikar's enters Plants, on the card itself, #8079), "x" (the
 	// X its spell was cast with, on the card itself: Secure the Wastes,
-	// #8015).
+	// #8015), "paid_x" (the {X} its cycle trigger's controller pays as it
+	// resolves, on a cycling row: Decree of Justice, #8753).
 	TokensCounted string `json:"tokens_counted,omitempty"`
 	// Energy is the energy counters it gives its controller (ADR 0129
 	// §7).
@@ -1295,6 +1302,8 @@ func (p *PurposeView) Priced() bool {
 	// How a removal removes and when a survive holds qualify Answers
 	// (#6789).
 	q.RemovesByExile, q.SurviveNeedsGift, q.RemovesByBounce = false, false, false
+	// And when an exile ends (#9449, undone_exiles.go).
+	q.ExilesUntilLeaves = false
 	q.SurviveBlinksSelf, q.SurvivePhasesOut = false, false
 	// Nor does a loyalty ability's destroy, read by the walker's cast
 	// (#6715, landing_ability.go).
@@ -1474,6 +1483,9 @@ type ReturnTermsView struct {
 	// KickedGainsLife: a kicked cast gains the life that
 	// loses_life_target_mana_value takes on an unkicked one.
 	KickedGainsLife bool `json:"kicked_gains_life,omitempty"`
+	// SpentColor: the return happens only if mana of this colour ("B")
+	// was spent to cast the spell.
+	SpentColor string `json:"spent_color,omitempty"`
 }
 
 // TargetPurposeView is game.TargetPurpose on the wire: what the spell
@@ -2219,6 +2231,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		SurviveBlinksSelf:           p.SurviveBlinksSelf,
 		SurvivePhasesOut:            p.SurvivePhasesOut,
 		RemovesByBounce:             p.RemovesByBounce,
+		ExilesUntilLeaves:           p.ExilesUntilLeaves,
 		Discards:                    p.Discards,
 		DiscardsHand:                p.DiscardsHand,
 		DrawsIfDiscards:             p.DrawsIfDiscards,

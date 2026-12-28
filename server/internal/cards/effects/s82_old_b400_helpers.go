@@ -7,13 +7,10 @@ import (
 )
 
 // S82OldB400NonbasicLandTappedForMana is Manabarbs' "a player taps a land for
-// mana" (a mana ability whose source is a land that is now tapped) narrowed to
-// a land without the basic supertype (CR 205.4c), read as it now stands.
+// mana" narrowed to a land without the basic supertype (CR 205.4c), read as it
+// was when it was tapped.
 func S82OldB400NonbasicLandTappedForMana(ev game.Event, g *game.Game) bool {
-	if !B20LandTappedForMana(ev, g) {
-		return false
-	}
-	c, ok := g.LookupCardForEffect(ev.Source)
+	c, ok := LandTappedForMana(ev, g)
 	return ok && !c.HasSupertype("basic")
 }
 

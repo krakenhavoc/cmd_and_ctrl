@@ -29,7 +29,7 @@ func init() {
 			AppliesTo: effects.SelfOnly,
 			Apply: func(c *game.Characteristic, _ *game.Card, g *game.Game, source *game.Card) {
 				cleric := source.TextSubtype("Cleric")
-				n := effects.CmdrB5CountBattlefield(g, func(x game.Card) bool { return x.HasSubtype(cleric) })
+				n := effects.CmdrB5CountBattlefield(g, source.Controller, func(x game.Card) bool { return x.HasSubtype(cleric) })
 				c.Power, c.Toughness = n, n
 			},
 		}},

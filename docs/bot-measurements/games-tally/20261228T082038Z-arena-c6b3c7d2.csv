@@ -1,0 +1,2 @@
+date,tool,rev,table,seats,games,estimate,note
+2026-12-28T08:20:38Z,arena,45d8df2d16d3,commander,4,48,0,heuristic heuristic-without:CombatRemovalSparesTheirBlocker heuristic heuristic-without:CombatRemovalSparesTheirBlocker

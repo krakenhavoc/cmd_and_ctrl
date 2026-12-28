@@ -145,6 +145,38 @@ func (g *Game) teamStepEchoDropsLocked(ev Event, source Card, t TriggeredAbility
 	return !stepTriggerNamesThatPlayer(source)
 }
 
+// stepTriggerAboutPlayerLocked is the player an instance of the source's
+// step ability is for, when it triggers once for each active player
+// (CR 805.4d): the event's Actor. Nil when there is one active
+// player, for any other event, and for an ability that does not refer to
+// that player. Read by the view and the log only (#9448).
+//
+// Caller must hold g.mu.
+func (g *Game) stepTriggerAboutPlayerLocked(ev Event, source Card) *uuid.UUID {
+	switch ev.Kind {
+	case EventBeginUpkeep, EventBeginDrawStep, EventBeginPrecombatMain, EventBeginEndStep, EventTeammateBeginCombat:
+	case EventStepBegan:
+		if ev.Step != StepBeginCombat {
+			return nil
+		}
+	default:
+		return nil
+	}
+	if len(g.activeTeamPlayersLocked()) < 2 || !stepTriggerNamesThatPlayer(source) {
+		return nil
+	}
+	return &ev.Actor
+}
+
+// AboutPlayer is the player this triggered ability's instance is for
+// (TriggerContext.AboutPlayer), or nil.
+func (s *StackItem) AboutPlayer() *uuid.UUID {
+	if s == nil || s.Trigger == nil {
+		return nil
+	}
+	return s.Trigger.AboutPlayer
+}
+
 // stepTriggerNamesThatPlayer reports whether the object's rules
 // text has an "at the beginning of each player's / each opponent's"
 // ability that refers to "that player" or "that opponent" (CR 805.4d).
@@ -152,10 +184,16 @@ func (g *Game) teamStepEchoDropsLocked(ev Event, source Card, t TriggeredAbility
 // It reads the paragraphs (CR 113.2c), not the whole text, so a "that
 // player" in another ability does not count; a card with two such step
 // abilities, only one of which names the player, is read as naming it
-// for both. An object with no text (a test stub, an engine trigger)
-// names nobody, so it triggers once.
+// for both. An emblem's text is its catalog entry's: it has no card for
+// the database to know (CR 114.1). An object with no text (a test stub, an
+// engine trigger) names nobody, so it triggers once.
 func stepTriggerNamesThatPlayer(source Card) bool {
 	text := RulesTextOf(&source)
+	if source.IsEmblem() {
+		if def := catalogDef(CatalogKey(source)); def != nil && def.Emblem != nil {
+			text = def.Emblem.Text
+		}
+	}
 	if text == "" {
 		return false
 	}

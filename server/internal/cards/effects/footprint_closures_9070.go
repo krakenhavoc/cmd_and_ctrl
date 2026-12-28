@@ -87,8 +87,8 @@ func (EachPlayerDrawsACardAndLosesALife) footprints() ([]game.FootprintStep, boo
 }
 
 // CondAnyPlayerLostLife is "if a player lost AtLeast or more life this
-// turn" (Y'shtola, Night's Blessed): any player still in the game, the
-// item's controller included.
+// turn" (Y'shtola, Night's Blessed): any player, the item's controller and
+// one who has left the game included.
 type CondAnyPlayerLostLife struct{ AtLeast int }
 
 func (c CondAnyPlayerLostLife) Holds(ctx *Context) bool {

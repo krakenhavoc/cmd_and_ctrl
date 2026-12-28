@@ -1740,6 +1740,9 @@ export interface AutoTapPreview {
   // #9403: the life the announcement pays besides its mana and its
   // Phyrexian symbols. Absent at zero.
   life_owed?: number;
+  // #9407: what the permanents tapped for convoke or improvise may pay
+  // of this announcement. Absent for every other cast.
+  taps?: CastTapShape;
   // #2581: the spell's printed X ceiling, read now for the caster —
   // the largest X the cast may announce. Absent for a card with no
   // ceiling and on the ability branch.
@@ -1755,6 +1758,16 @@ export interface AutoTapPreview {
   // (`optionalBest`); a cost is left out when the cast can't be funded
   // even without it.
   optional_best?: { index: number; best: number }[];
+}
+
+// CastTapShape is what a convoke or improvise cast's taps may pay: at
+// most `max` permanents, of which `generic` may pay generic mana whatever
+// they are (a {2/B} counts two), and each other pays one of `symbols`, a
+// coloured symbol given as the colours that pay it (convoke alone).
+export interface CastTapShape {
+  max: number;
+  generic: number;
+  symbols?: string[][];
 }
 
 // AutoTapPreviewSource is one planned source: where it is and what

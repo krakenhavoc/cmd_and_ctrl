@@ -227,6 +227,13 @@ describe("a trigger's target prompt among a batch of the same trigger (#3817)", 
     expect(r.detail).toMatch(/^trigger 3 of 5 · 2 legal/);
   });
 
+  it("says which player of the team a step's trigger is for (#9448)", () => {
+    const choices = [{ ...prompt("p1", "a1"), about_player: "bot" }];
+    beginChoice(choices[0], artist("a1"));
+    const r = targetingRequest(get(targeting)!, view(choices), handlers());
+    expect(r.question).toBe("Blood Artist triggered — for Bot 1, click target player");
+  });
+
   it("says nothing extra for a lone trigger", () => {
     const choices = [prompt("p1", "a1")];
     beginChoice(choices[0], artist("a1"));
@@ -370,5 +377,24 @@ describe("the dock's targeting prompt for a mode's step", () => {
 
   it("asks for a click on a plain target", () => {
     expect(step("target land")).toBe("Casualties of War — click target land");
+  });
+});
+
+// #9687: "for each opponent" has a clause for every opponent the largest
+// table has. The ones nobody sits at are passed over, and not counted.
+describe("the dock's step count leaves out clauses with nothing to pick (#9687)", () => {
+  const clause = (...cards: string[]) => ({ cards, min: 0, max: 1, label: "target creature" });
+  const open = (...clauses: ReturnType<typeof clause>[]) => {
+    begin(card("Shellshock", { legal_targets: clauses[0], clauses }), "creature");
+    return lineOf(current());
+  };
+
+  it("counts the opponents who have a target", () => {
+    expect(open(clause("a"), clause(), clause("b"), clause(), clause())).toContain("step 1 of 2");
+    expect(open(clause(), clause("a"), clause("b"), clause())).toContain("step 1 of 2");
+  });
+
+  it("says nothing about steps when only one is asked", () => {
+    expect(open(clause("a"), clause(), clause())).not.toContain("step ");
   });
 });

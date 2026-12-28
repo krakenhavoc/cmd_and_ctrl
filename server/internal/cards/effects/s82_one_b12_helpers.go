@@ -71,21 +71,6 @@ func S82OneB12SourceOil(ctx *Context) int {
 	return 0
 }
 
-// s82OneB12SacrificeAtEnd schedules "Sacrifice it at the beginning of the
-// next end step" for the tokens just made.
-func S82OneB12SacrificeAtEnd(ctx *Context, label string, made []uuid.UUID) error {
-	if len(made) == 0 {
-		return nil
-	}
-	return ScheduleDelayedTrigger{
-		At:         game.StepEnd,
-		Controller: ctx.Controller(),
-		Label:      label,
-		Cards:      made,
-		Body:       SacrificeListedCardsBody,
-	}.Apply(ctx)
-}
-
 // s82OneB12OilEventsThisTurn is the Churning Reservoir gate (it needs a
 // per-turn fact the engine keeps only as the event log): "an oil counter was
 // removed from a permanent you controlled this turn or a permanent with an
@@ -104,7 +89,7 @@ func S82OneB12OilEventsThisTurn(g *game.Game, controller uuid.UUID) bool {
 			if ev.Label != S82OneB12Oil || g.CounterCountBeforeForEffect(ev) <= ev.Amount {
 				continue
 			}
-			if s82OneB12ControllerOf(g, ev.Target) == controller {
+			if s82OneB12ControllerAt(g, ev) == controller {
 				return true
 			}
 		case game.EventLTB:
@@ -135,18 +120,22 @@ func s82OneB12DepartureSeq(g *game.Game, ltb game.Event) uint64 {
 	return ltb.Seq
 }
 
-// s82OneB12ControllerOf is who controls the permanent now, or controlled it
-// as it left (a permanent whose oil was removed and that then died).
-func s82OneB12ControllerOf(g *game.Game, id uuid.UUID) uuid.UUID {
-	c, ok := g.LookupCardForEffect(id)
+// s82OneB12ControllerAt is who controlled the permanent `placed` is about at
+// that event: the player the next change of its control took it from, or who
+// controlled it as it next left, or its controller now when neither happened.
+func s82OneB12ControllerAt(g *game.Game, placed game.Event) uuid.UUID {
+	c, ok := g.LookupCardForEffect(placed.Target)
 	if !ok {
 		return uuid.Nil
 	}
-	if OnBattlefield(g, id) {
-		return c.Controller
-	}
 	for _, ev := range g.EventsThisTurn() {
-		if ev.Kind == game.EventLTB && ev.CardID == id {
+		if ev.Seq <= placed.Seq || ev.CardID != placed.Target {
+			continue
+		}
+		switch ev.Kind {
+		case game.EventControlChanged:
+			return ev.Target
+		case game.EventLTB:
 			return LeftUnderControlOf(ev, c)
 		}
 	}

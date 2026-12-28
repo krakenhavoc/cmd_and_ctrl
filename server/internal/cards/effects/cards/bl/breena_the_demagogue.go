@@ -109,7 +109,7 @@ func breenaEffect(g *game.Game, item *game.StackItem) error {
 var breenaCounters = effects.RegisterPermanentsPick("prompt-run/breena-the-demagogue-counters", effects.PermanentsDef{
 	Then: func(ctx *effects.Context, picked game.PromptedPicks) error {
 		for _, id := range picked.Cards() {
-			if err := (effects.AddCounter{Target: id, Kind: game.CounterPlusOne, N: 2}).Apply(ctx); err != nil {
+			if err := (effects.AddCounter{Target: id, Kind: game.CounterPlusOne, N: 2}).Apply(ctx.AsGroupMember()); err != nil {
 				return err
 			}
 		}

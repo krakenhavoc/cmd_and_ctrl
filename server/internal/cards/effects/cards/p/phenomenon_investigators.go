@@ -79,7 +79,7 @@ var phenomenonInvestigatorsReturned = effects.RegisterPermanentsPick("prompt-run
 			if !effects.OnBattlefield(ctx.Game, id) {
 				continue
 			}
-			return effects.BounceToHand{Target: id, ThenTail: ctx.Tail(phenomenonInvestigatorsDraw)}.Apply(ctx)
+			return effects.BounceToHand{Target: id, ThenTail: ctx.Tail(phenomenonInvestigatorsDraw)}.Apply(ctx.AsGroupMember())
 		}
 		return nil
 	},

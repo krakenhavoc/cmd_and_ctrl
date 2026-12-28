@@ -22,10 +22,7 @@ var argentumMasticoreDestroyBody = game.ReflexiveBody("argentum-masticore/destro
 
 // capriciousHellraiserNineInGraveyard is the cost gate "if you have nine or
 // more cards in your graveyard", read at CR 601.2f off the graveyard as it
-// stands.
+// stands, without the card being cast (CR 601.2a, #9405).
 func CapriciousHellraiserNineInGraveyard(q game.CostQuery) bool {
-	if q.Game == nil {
-		return false
-	}
-	return len(GraveyardIDs(q.Game, q.Controller, nil)) >= 9
+	return CountCardsInYourGraveyard(nil)(q) >= 9
 }

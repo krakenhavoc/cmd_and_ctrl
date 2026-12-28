@@ -38,5 +38,5 @@ func init() {
 // castWithSpectacle is "if its spectacle cost was paid" on a permanent: its cast
 // provenance names the spectacle cost (CR 400.7d, CR 702.137a).
 func castWithSpectacle(_ game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-	return source != nil && source.Provenance.AltCost == "spectacle"
+	return source != nil && effects.PaidSpectacle(source.Provenance.AltCost)
 }

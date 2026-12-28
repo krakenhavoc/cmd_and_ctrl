@@ -339,6 +339,7 @@ func TestOldD066TransmuterMakesCreaturesArtifactsAndBlueNonartifacts(t *testing.
 		t.Errorf("the Golem's colours are %v, want blue", colors)
 	}
 	effectstest.AdvanceTo(t, g, game.StepCleanup)
+	effectstest.DiscardIfOwed(t, g)
 	effectstest.PassPriorityAroundTable(t, g)
 	if types := effectstest.EffectiveTypes(t, g, golem); !effectstest.ContainsString(types, "Artifact") {
 		t.Errorf("the Golem did not go back to an artifact at end of turn: %v", types)

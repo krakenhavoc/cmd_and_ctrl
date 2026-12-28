@@ -66,7 +66,7 @@ func (p *Policy) withDrawPayoffs(st *state, gifts map[string]*giftAmounts) map[s
 			}
 			if pp.LoseLifeEachOpponent > 0 || pp.DamageEachOpponent > 0 {
 				for seat, e := range st.evals {
-					if seat != c.Controller && e != nil && !e.Eliminated {
+					if !st.sameLife(seat, c.Controller) && e != nil && !e.Eliminated {
 						at(seat).lifeLoss += n * pp.LoseLifeEachOpponent
 						at(seat).damage += n * pp.DamageEachOpponent
 					}

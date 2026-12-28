@@ -31,7 +31,8 @@ import (
 //     the same way);
 //  4. each player chooses a card in their graveyard, and those cards are
 //     exiled together;
-//  5. each player mills a card;
+//  5. each player's top card is put into their graveyard, together (not a
+//     mill: the card doesn't say so);
 //  6. each player chooses a permanent they control with a counter on it,
 //     and then, if it has counters of more than one kind, which kind; one
 //     of those counters is removed;
@@ -137,10 +138,17 @@ var largepoxExiled = effects.RunThen("prompt-run/largepox-exiled", func(ctx *eff
 	return ctx.Game.ExileCardsKeyedForEffect(all, then)
 })
 
-// largepoxMill is step 5: each player mills a card, then step 6.
+// largepoxMill is step 5: the top card of each library is put into its
+// owner's graveyard, then step 6. The key is on disk and keeps its name.
 var largepoxMill = effects.CardTail("then/largepox-mill", func(ctx *effects.Context, _ game.TailOutcome) error {
 	players := effects.ApnapOrder(ctx.Game, effects.TablePlayers(ctx))
-	return effects.MillEachPlayerInTurn(ctx, players, func(uuid.UUID) int { return 1 }, ctx.ItemTail(largepoxChooseCounters))
+	var tops []uuid.UUID
+	for _, id := range players {
+		if top, err := ctx.PlayerByID(id).Library.Top(); err == nil {
+			tops = append(tops, top.InstanceID)
+		}
+	}
+	return ctx.Game.PutCardsIntoGraveyardKeyedForEffect(tops, ctx.ItemTail(largepoxChooseCounters))
 })
 
 // largepoxChooseCounters is step 6's first half: each player with a

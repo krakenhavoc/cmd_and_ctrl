@@ -27,7 +27,7 @@ func init() {
 		Name:            "The Crowd Goes Wild",
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{game.KeywordAssist},
-		Targets:         effects.MarchOfSwirlingMistTargets(),
+		Targets:         effects.Beneficial(effects.MarchOfSwirlingMistTargets()),
 		// The trample waits for a prompt the counters ask (a CR 616 order; CR 608.2c, #4155).
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error {

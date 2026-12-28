@@ -22,12 +22,9 @@ import (
 //
 // No simplification.
 func init() {
-	sevenDevotion := effects.CondBoard{
-		Name: "your devotion to white and black is seven or greater",
-		Test: func(ctx *effects.Context) bool {
-			return effects.DevotionToColors(ctx.Game, ctx.Controller(), "W", "B") >= 7
-		},
-	}
+	// #9494: a devotion read, narrower than CondBoard's: a plain token
+	// changes no devotion.
+	sevenDevotion := effects.CondDevotion{Colors: []string{"W", "B"}, AtLeast: 7}
 	effects.Register(effects.Spec{
 		OracleID:     "9eb427ab-1483-4c40-8cb2-fd463e1e5fe0",
 		Name:         "March of the Canonized",

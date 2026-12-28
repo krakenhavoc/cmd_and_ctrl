@@ -22,7 +22,7 @@ func init() {
 		Name:         "Sanctimony",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Optional(effects.On(game.EventManaAbilityActivated, effects.OldB608AnOpponentTappedAMountain,
+			effects.Optional(effects.On(game.EventManaAbilityResolved, effects.OldB608AnOpponentTappedAMountain,
 				"Sanctimony — you may gain 1 life", effects.Do(effects.GainLife{Amount: 1})),
 				"Sanctimony — gain 1 life?"),
 		},

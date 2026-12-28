@@ -43,9 +43,9 @@ func init() {
 		}},
 		Static: []game.StaticAbility{effects.GrantAbilitiesToAttached(lilianasTalentGrant)},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, effects.ACreatureDealtDamageToEnchanted,
+			effects.AboutEventSource(effects.On(game.EventDealDamage, effects.ACreatureDealtDamageToEnchanted,
 				"Liliana's Talent — destroy the creature that damaged enchanted planeswalker",
-				effects.DestroyTheCreatureThatDealtTheDamage),
+				effects.DestroyTheCreatureThatDealtTheDamage)),
 		},
 	})
 }

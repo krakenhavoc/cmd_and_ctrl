@@ -69,6 +69,6 @@ var theElderspellPicked = effects.RegisterPermanentsPick("prompt-run/s82-old-b16
 		if len(cards) == 0 || len(r.Nums) == 0 {
 			return nil
 		}
-		return effects.AddCounter{Target: cards[0], Kind: game.CounterLoyalty, N: 2 * r.Nums[0]}.Apply(ctx)
+		return effects.AddCounter{Target: cards[0], Kind: game.CounterLoyalty, N: 2 * r.Nums[0]}.Apply(ctx.AsGroupMember())
 	},
 })

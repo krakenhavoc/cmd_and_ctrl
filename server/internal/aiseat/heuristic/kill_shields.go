@@ -17,6 +17,9 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 //     creature's destruction, by an effect or by lethal damage, unless it
 //     can't be regenerated: CardView.RegenerationShields and
 //     CantBeRegenerated.
+//   - An Aura with umbra armor (CR 702.89a), under
+//     Config.ShieldsSeeUmbraArmor: CardView.UmbraArmor (umbra_armor.go,
+//     #9010).
 //
 // damageKills and keptPickPrice read only indestructible, so Murder or
 // Lightning Bolt at a creature with a shield counter was priced as the
@@ -32,5 +35,7 @@ func killShielded(c *protocol.CardView) bool {
 	if c == nil {
 		return false
 	}
-	return c.Counters["shield"] > 0 || c.RegenerationShields > 0 && !c.CantBeRegenerated
+	// #9010 (umbra_armor.go): umbra armor is not a regeneration, so
+	// "can't be regenerated" does not stop it.
+	return c.Counters["shield"] > 0 || c.RegenerationShields > 0 && !c.CantBeRegenerated || c.UmbraArmor > 0
 }

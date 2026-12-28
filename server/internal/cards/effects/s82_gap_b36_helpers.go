@@ -22,25 +22,6 @@ func GapB36ExileAnyNumberWithTotalManaValue(label string, atLeast int, match fun
 	}}
 }
 
-// gapB36HistoricCardsInYourGraveyard counts the historic cards (CR 700.6) in
-// the casting player's graveyard, as a cost reduction reads them.
-func GapB36HistoricCardsInYourGraveyard(q game.CostQuery) int {
-	if q.Game == nil || q.Controller == uuid.Nil {
-		return 0
-	}
-	p := q.Game.PlayerByIDForEffect(q.Controller)
-	if p == nil || p.Graveyard == nil {
-		return 0
-	}
-	n := 0
-	for _, c := range p.Graveyard.Cards {
-		if B09IsHistoric(c) {
-			n++
-		}
-	}
-	return n
-}
-
 // gapB36HasFreerunning is "card with freerunning" (CR 702.173a): a card whose
 // catalog row prints the freerunning alternative cost.
 func GapB36HasFreerunning(_ *game.Game, _ uuid.UUID, c game.Card) bool {

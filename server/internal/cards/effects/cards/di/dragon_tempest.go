@@ -13,8 +13,10 @@ import (
 //	 Whenever a Dragon you control enters, it deals X damage to any
 //	 target, where X is the number of Dragons you control."
 //
-// Two independent triggers, both off a creature of yours entering (the
-// source is an enchantment, so "another" never matters). A creature
+// Two independent triggers, both off a permanent of yours entering (the
+// source is an enchantment, so "another" never matters). "A Dragon" is any
+// permanent with that subtype, a creature or not (CR 109.2), both for the
+// trigger and for the count. A creature
 // with flying is judged as it entered, so a Dragon with flying fires
 // both. The damage is dealt by the Dragon that entered, not by the
 // enchantment, and X is counted as the trigger resolves; if that Dragon
@@ -42,11 +44,11 @@ func init() {
 			}), true),
 			{
 				Watches:    []game.EventKind{game.EventETB},
-				EntryWatch: game.EntryWatch{Creature: true, YourControl: true},
+				EntryWatch: game.EntryWatch{YourControl: true, Subtypes: []string{"Dragon"}},
 				AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
 					// "Dragon" is a word of the source's text (CR 612.2, #3984).
-					return ok && c.IsCreature() && effects.CardHasSubtype(c, source.TextSubtype("Dragon"))
+					return ok && effects.CardHasSubtype(c, source.TextSubtype("Dragon"))
 				},
 				Targets: effects.TargetAny(),
 				Key:     damageLabel,
@@ -59,7 +61,7 @@ func init() {
 					x := 0
 					dragon := ctx.TextSubtype("Dragon")
 					for _, c := range g.BattlefieldCardsForEffect() {
-						if c.Controller == item.Controller && c.IsCreature() && effects.CardHasSubtype(c, dragon) {
+						if c.Controller == item.Controller && effects.CardHasSubtype(c, dragon) {
 							x++
 						}
 					}

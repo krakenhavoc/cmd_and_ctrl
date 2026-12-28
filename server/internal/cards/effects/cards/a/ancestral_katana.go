@@ -58,9 +58,10 @@ var ancestralKatanaPaid = effects.PayUnlessBranches("pay-unless/ancestral-katana
 			return nil
 		}
 		return effects.ReflexiveTrigger{
-			Label: "Ancestral Katana — attach this Equipment to it",
-			Cards: []uuid.UUID{r.Carry[0]},
-			Body:  ancestralKatanaAttachBody,
+			Label:  "Ancestral Katana — attach this Equipment to it",
+			Cards:  []uuid.UUID{r.Carry[0]},
+			Body:   ancestralKatanaAttachBody,
+			Params: ctx.PinnedToSubject(game.EffectParams{}),
 		}.Apply(ctx)
 	}, nil)
 
@@ -70,7 +71,7 @@ var ancestralKatanaAttachBody = game.ReflexiveBody("ancestral-katana/attach",
 	effects.SimpleBody(func(g *game.Game, item *game.StackItem) error {
 		ctx := effects.NewContext(g, item)
 		ids := ctx.PayloadCards()
-		if len(ids) == 0 || !effects.OnBattlefield(g, ids[0]) {
+		if len(ids) == 0 || !ctx.PinnedHere(ids[0]) {
 			return nil
 		}
 		return g.AttachSourceForEffect(item, game.TargetRef{Kind: game.TargetCard, ID: ids[0]})

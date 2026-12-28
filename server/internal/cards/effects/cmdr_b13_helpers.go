@@ -76,7 +76,7 @@ func CmdrB13PerPlayerGraveyardClauses(noun string, what ...CardPredicate) *game.
 	own := TargetCardInGraveyard("up to one target "+noun+" card in your graveyard",
 		append([]CardPredicate{YouOwn()}, what...)...).WithCount(0, 1)
 	var rest []*game.TargetSpec
-	for n := 1; n <= game.MaxPlayers-1; n++ {
+	for n := 1; n < game.MaxTableSeats; n++ {
 		rest = append(rest, TargetCardInGraveyard("up to one target "+noun+" card in the graveyard of the "+NthOpponentWords[n]+" player after you in turn order",
 			append([]CardPredicate{OwnedByNthPlayer(n)}, what...)...).WithCount(0, 1))
 	}
@@ -150,7 +150,7 @@ func CmdrB13EntersTappedUnlessRevealOrControlDragon(name string) game.Replacemen
 		}
 		g.RecomputeLayersIfStaleLocked()
 		for _, c := range g.BattlefieldCardsForEffect() {
-			if c.Controller == controller && c.IsCreature() && c.HasSubtype(dragon) {
+			if c.Controller == controller && c.HasSubtype(dragon) {
 				return false
 			}
 		}

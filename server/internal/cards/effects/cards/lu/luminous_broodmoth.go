@@ -1,10 +1,7 @@
 package cardslu
 
 import (
-	"errors"
 	"slices"
-
-	"github.com/google/uuid"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
@@ -42,14 +39,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.TriggerWithPurpose(effects.On(game.EventLTB, aCreatureYouControlWithoutFlyingDied,
 				"Luminous Broodmoth — return it to the battlefield with a flying counter",
-				func(g *game.Game, item *game.StackItem) error {
-					_, err := g.ReturnFromGraveyardWithCountersForEffect(item.Trigger.Event.CardID, uuid.Nil, false,
-						map[string]int{game.CounterFlying: 1})
-					if errors.Is(err, game.ErrCardNotFound) {
-						return nil
-					}
-					return err
-				}), game.Purpose{ReturnsDying: game.ReturnsDyingNonflying}),
+				effects.Do(effects.ReturnTheDeadCardWithCounter{Counter: game.CounterFlying})), game.Purpose{ReturnsDying: game.ReturnsDyingNonflying}),
 		},
 	})
 }
