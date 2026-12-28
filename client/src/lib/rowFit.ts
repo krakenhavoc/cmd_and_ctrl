@@ -147,6 +147,24 @@ export function tappedRoom(cardW: number, cardH: number): number {
 }
 
 /**
+ * restingWidth is the width a pile comes to rest at. A tapped pile's
+ * room (tappedRoom) is padding that eases over the turn, and over a
+ * change of card size too, so a width read in that time holds some
+ * other size's padding: `width` is as measured, `padding` the two sides'
+ * padding in that same reading, and `cardW` by `cardH` the card the
+ * pile was drawn with.
+ */
+export function restingWidth(
+  width: number,
+  padding: number,
+  tapped: boolean,
+  cardW: number,
+  cardH: number,
+): number {
+  return width - padding + (tapped ? 2 * tappedRoom(cardW, cardH) : 0);
+}
+
+/**
  * overrideStale is whether a shrunk row's px card size was worked out
  * for a different row size than `baseH`, the one it has now (#3028): a
  * resize moved it. `appliedH` is the size the override was applied to,
@@ -429,6 +447,11 @@ export interface FitRowOptions {
   budget?: number;
   /** #3893: an empty row keeps one card's line (lineHeight). */
   hold?: boolean;
+  /**
+   * Which piles are tapped, as one string. Tapping a card changes only
+   * its pile's padding, which no observer here reports.
+   */
+  tapped?: string;
   /** #3044: called with the row's demand whenever it moves. */
   onDemand?: (d: RowReport) => void;
 }
@@ -535,7 +558,20 @@ export function fitRow(
       return;
     }
     // What the row's cards measure now, at `scale`, and at full size.
-    const widths = piles.map((p) => p.getBoundingClientRect().width);
+    // Outside the strip a tapped pile's padding eases (BattlefieldRow),
+    // and nothing measures the row again when it lands: a resize observer
+    // watches the content box, which padding is not part of. So the
+    // padding is counted at rest, not as read.
+    const widths = piles.map((p) => {
+      const w = p.getBoundingClientRect().width;
+      if (strip || baseW <= 0 || baseH <= 0) return w;
+      const s = getComputedStyle(p);
+      const padding = (parseFloat(s.paddingLeft) || 0) + (parseFloat(s.paddingRight) || 0);
+      return restingWidth(w, padding, p.classList.contains("tapped"), baseW * scale, baseH * scale);
+    });
+    // Fractional heights too: a rounded 56.5px pile, read back at its
+    // small scale, moved a row's full height by 2px and could tip a row
+    // that wraps on a fresh page onto one line after a resize.
     const lineH = lineHeight(
       piles.map((p) => p.getBoundingClientRect().height),
       scale,
@@ -666,10 +702,11 @@ export function fitRow(
   return {
     update(o: FitRowOptions) {
       // A new options object comes with every render of the row; only a
-      // new strip or hold flag or budget needs the row measured again.
+      // new strip or hold flag, tapped pile or budget needs the row measured again.
       const moved =
         !!o.strip !== !!opts.strip ||
         !!o.hold !== !!opts.hold ||
+        (o.tapped ?? "") !== (opts.tapped ?? "") ||
         Math.abs((o.budget ?? 0) - (opts.budget ?? 0)) > 0.5;
       opts = o;
       if (moved) schedule();

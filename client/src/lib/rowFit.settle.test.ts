@@ -42,7 +42,14 @@ afterEach(() => {
 // A row's card list with a stubbed layout: each pile is one card wide at
 // the list's --card-w (fractional, as the browser draws it), and
 // offsetWidth rounds it, as the browser does.
-function stubRow(fullW = CARD_W, fullH = CARD_H, room = ROOM): HTMLElement {
+// `padding` is each side's padding on a tapped pile as the browser reads
+// it now, which eases and so is not yet the padding at rest.
+function stubRow(
+  fullW = CARD_W,
+  fullH = CARD_H,
+  room = ROOM,
+  padding = (): number => 0,
+): HTMLElement {
   const row = document.createElement("div");
   row.className = "row";
   row.dataset.zone = "artifacts";
@@ -62,7 +69,10 @@ function stubRow(fullW = CARD_W, fullH = CARD_H, room = ROOM): HTMLElement {
     const pile = document.createElement("div");
     Object.defineProperty(pile, "offsetWidth", { get: () => Math.round(cardW()) });
     Object.defineProperty(pile, "offsetHeight", { get: () => Math.round(cardH()) });
-    pile.getBoundingClientRect = () => new DOMRect(0, 0, cardW(), cardH());
+    pile.getBoundingClientRect = () => {
+      const pads = pile.classList.contains("tapped") ? 2 * padding() : 0;
+      return new DOMRect(0, 0, cardW() + pads, cardH());
+    };
     list.append(pile);
   }
   Object.defineProperty(probe, "offsetWidth", { get: () => Math.round(fullW) });
@@ -73,6 +83,12 @@ function stubRow(fullW = CARD_W, fullH = CARD_H, room = ROOM): HTMLElement {
   vi.spyOn(window, "getComputedStyle").mockImplementation((el: Element) => {
     if (el === probe) {
       return { width: `${fullW}px`, height: `${fullH}px` } as unknown as CSSStyleDeclaration;
+    }
+    if (el.classList.contains("tapped")) {
+      return {
+        paddingLeft: `${padding()}px`,
+        paddingRight: `${padding()}px`,
+      } as unknown as CSSStyleDeclaration;
     }
     if (el !== list && el !== row) return real(el);
     return {
@@ -183,5 +199,56 @@ describe("fitRow (#4111)", () => {
       }
     }
     expect(restless).toEqual([]);
+  });
+});
+
+// A tapped pile's side padding eases over 180ms, and a ResizeObserver
+// does not report it: neither the tap nor the padding coming to rest
+// measured the row again.
+describe("fitRow with tapped piles", () => {
+  const run = (): void => {
+    for (let i = 0; i < 12 && frames.length > 0; i++) {
+      const now = frames;
+      frames = [];
+      now.forEach((cb) => cb(0));
+    }
+  };
+
+  it("fits the row again when cards tap, though no pile's content box changed", () => {
+    // 154px of cards and gaps in 160px: they fit until they turn.
+    const list = stubRow(CARD_W, CARD_H, 160);
+    const fit = fitRow(list, { tapped: "000" });
+    run();
+    expect(list.style.getPropertyValue("--card-w")).toBe("");
+
+    for (const p of list.children) p.classList.add("tapped");
+    fit.update({ tapped: "111" });
+    run();
+    fit.destroy();
+    // Three turned cards are 64px wide each, plus the two gaps.
+    const scale = (160 - 2 * GAP) / (3 * CARD_H);
+    const minScale = 56 / CARD_H;
+    expect(parseFloat(list.style.getPropertyValue("--card-w"))).toBeCloseTo(
+      CARD_W * Math.max(scale, minScale),
+      2,
+    );
+  });
+
+  it("does not size a row by padding still easing down from a larger card", () => {
+    const settled = stubRow(CARD_W, CARD_H, 190, () => (CARD_H - CARD_W) / 2);
+    for (const p of settled.children) p.classList.add("tapped");
+    const a = fitRow(settled, { tapped: "111" });
+    run();
+    a.destroy();
+    vi.restoreAllMocks();
+
+    const easing = stubRow(CARD_W, CARD_H, 190, () => 40);
+    for (const p of easing.children) p.classList.add("tapped");
+    const b = fitRow(easing, { tapped: "111" });
+    run();
+    b.destroy();
+    for (const prop of ["--card-w", "--fit-overlap"]) {
+      expect(easing.style.getPropertyValue(prop)).toBe(settled.style.getPropertyValue(prop));
+    }
   });
 });
