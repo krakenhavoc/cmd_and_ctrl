@@ -128,7 +128,12 @@ func (p *Policy) planRace(st *state, moves []legal.Move, focus string) *racePlan
 	// is finished, not split.
 	best := (*racePlan)(nil)
 	across := p.cfg.RaceBestSeat && p.cfg.RaceEndsSoonest
+	// star_kingmaker.go: no race at a Star player the bot spares.
+	spared := p.starSpared(st)
 	for _, def := range focusFirst(st.opps, focus) {
+		if spared[def.ID] {
+			continue
+		}
 		if def.Life <= 0 || (p.cfg.ReadLockedLife && (def.CantLoseLife || def.NoDamage)) {
 			// locked_life.go: no race ends at a seat life can't finish.
 			continue

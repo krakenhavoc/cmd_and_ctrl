@@ -390,7 +390,8 @@ func plainAttack(m legal.Move) bool {
 // decideAttack picks one attacker to declare, or reports that the bot
 // is done attacking this turn.
 func (p *Policy) decideAttack(st *state, moves []legal.Move) (aiseat.Decision, bool) {
-	// #8697 (goad_buffer.go): no attack that finishes the goad's buffer.
+	// #8697 (goad_buffer.go): no attack that finishes the goad's buffer,
+	// nor a Star kingmaker (star_kingmaker.go).
 	safe, back := p.bufferSafeMoves(st, moves)
 	d, ok := p.decideAttackAny(st, safe)
 	if ok && back != nil {
@@ -470,8 +471,9 @@ func (p *Policy) decideAttackAny(st *state, moves []legal.Move) (aiseat.Decision
 	// already dead (lethal_push.go).
 	secured := p.trimLethalPush(st, push)
 	// #8697: the seat that keeps a goaded army off the bot is no kill
-	// (goad_buffer.go).
-	for seat := range p.goadBuffers(st) {
+	// (goad_buffer.go). Nor a Star player whose departure wins somebody
+	// else the game (star_kingmaker.go).
+	for seat := range p.keepAlive(st) {
 		delete(push, seat)
 		delete(secured, seat)
 	}

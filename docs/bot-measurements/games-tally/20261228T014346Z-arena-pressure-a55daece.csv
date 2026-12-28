@@ -1,0 +1,2 @@
+date,tool,rev,table,seats,games,estimate,note
+2026-12-28T01:43:46Z,arena-pressure,feat/bot-r11-bot263-1@64c0b37a86ad,star,5,20,0,heuristic heuristic-without:StarRacingEnemy heuristic heuristic-without:StarRacingEnemy heuristic-without:StarRacingEnemy
