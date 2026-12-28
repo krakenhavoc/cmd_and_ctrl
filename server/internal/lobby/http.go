@@ -1420,8 +1420,8 @@ type createGameRequest struct {
 	// TwoHeadedGiant makes the table a Two-Headed Giant table (#8521,
 	// ADR 0248), applied through the engine's UpdateSettings exactly as
 	// PATCH /games/{id}/settings with {"two_headed_giant": true} would.
-	// A refusal (the option not offered yet) deletes the table, as a
-	// refused casual does.
+	// A refusal (a format that seats two, or Emperor or Star beside it)
+	// deletes the table, as a refused casual does.
 	TwoHeadedGiant bool `json:"two_headed_giant,omitempty"`
 	// Emperor makes the table an Emperor table (#8523, ADR 0250),
 	// applied through the engine's UpdateSettings exactly as PATCH
@@ -5640,7 +5640,7 @@ func writeLobbyError(w http.ResponseWriter, err error) {
 	// disabling the control.
 	case errors.Is(err, game.ErrInvalidSetting),
 		errors.Is(err, game.ErrArchenemyNotOffered), errors.Is(err, game.ErrBestOfFormat),
-		errors.Is(err, game.ErrTwoHeadedGiantNotOffered),
+		errors.Is(err, game.ErrTwoHeadedGiantNotOffered), errors.Is(err, game.ErrTwoHeadedGiantFormat),
 		errors.Is(err, game.ErrEmperorNotOffered), errors.Is(err, game.ErrEmperorFormat),
 		errors.Is(err, game.ErrStarNotOffered), errors.Is(err, game.ErrStarFormat),
 		errors.Is(err, game.ErrEmperorLayoutNotOffered), errors.Is(err, game.ErrEmperorLayout):

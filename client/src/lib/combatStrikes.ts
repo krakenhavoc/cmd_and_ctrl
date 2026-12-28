@@ -134,11 +134,14 @@ export function strikesFor(
   // A player the beat eliminated: the state-based actions that follow
   // the damage (CR 704.3) are in the beat too, so a player who lost to
   // it (life, commander damage, poison) has an `eliminated` entry here.
-  // A concession is not a hit.
+  // A concession is not a hit, and nor is going out because a teammate
+  // did (cause "team", #9351).
   const eliminated = new Set<number>();
   for (const e of cue.entries) {
     if (e.kind === "zone" && e.old_zone === "battlefield" && e.card_id) died.add(e.card_id);
-    if (e.kind === "eliminated" && e.cause !== "concede" && e.seat >= 0) eliminated.add(e.seat);
+    if (e.kind === "eliminated" && e.cause !== "concede" && e.cause !== "team" && e.seat >= 0) {
+      eliminated.add(e.seat);
+    }
   }
 
   // Who blocked whom, from the same combat's block entries (later wins).

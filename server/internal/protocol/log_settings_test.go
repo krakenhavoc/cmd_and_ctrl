@@ -6,6 +6,7 @@ package protocol
 // TEMPORARY row in silentEventKinds.
 
 import (
+	"slices"
 	"strings"
 	"testing"
 
@@ -210,4 +211,36 @@ func texts(entries []LogEvent) []string {
 		out = append(out, e.Text)
 	}
 	return out
+}
+
+// #9355: every table option's line names the option, not its key.
+func TestTableOptionSentences(t *testing.T) {
+	on, off, random, seat := true, false, game.ArchenemyRandom, 2
+	none := 0
+	for want, patch := range map[string][]game.SettingsPatch{
+		"The admin turned on Two-Headed Giant":                               {{TwoHeadedGiant: &on}},
+		"The admin turned off Two-Headed Giant":                              {{TwoHeadedGiant: &on}, {TwoHeadedGiant: &off}},
+		"The admin turned on Emperor":                                        {{Emperor: &on}},
+		"The admin turned off Emperor":                                       {{Emperor: &on}, {Emperor: &off}},
+		"The admin turned on Archenemy, with the archenemy chosen at random": {{Archenemy: &random}},
+		"The admin turned on Archenemy, with seat 2 as the archenemy":        {{Archenemy: &seat}},
+		"The admin turned off Archenemy":                                     {{Archenemy: &seat}, {Archenemy: &none}},
+	} {
+		g := game.NewGame()
+		for _, p := range patch {
+			if err := g.UpdateSettings(uuid.Nil, p); err != nil {
+				t.Fatalf("%s: %v", want, err)
+			}
+		}
+		var said []string
+		for _, l := range settingsLines(t, g, "") {
+			said = append(said, l.Text)
+			if strings.Contains(l.Text, "_") {
+				t.Errorf("%q shows a raw key", l.Text)
+			}
+		}
+		if !slices.Contains(said, want) {
+			t.Errorf("%q, want a line %q", said, want)
+		}
+	}
 }

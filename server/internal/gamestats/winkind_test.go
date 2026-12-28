@@ -254,3 +254,39 @@ func TestWinKindOfASharedWin(t *testing.T) {
 		t.Errorf("win kind %q by %q, want a combo by repeats", g.WinKind, g.ComboRule)
 	}
 }
+
+// #9351: a seat that went out only because its teammate did is recorded
+// as the team's loss: its teammate's kind and killer. Only the player who
+// conceded has conceded.
+func TestATeammatesExitIsTheTeams(t *testing.T) {
+	withTeam := func(turn, seat, mate int, batch uint64) protocol.LogEvent {
+		e := out(turn, seat, "team", batch)
+		e.TargetSeat = seatPtr(mate)
+		return e
+	}
+	end := func(log []protocol.LogEvent) Game {
+		v := table()
+		v.Seats[1].Eliminated = false
+		v.Outcome = &protocol.OutcomeView{Kind: "win", WinnerSeats: []int{0, 1}}
+		return Compute(Input{View: v, Log: log, Outcome: "win"})
+	}
+	g := end([]protocol.LogEvent{step(4, "upkeep"), out(4, 3, "concede", 1), withTeam(4, 2, 3, 1)})
+	if g.WinKind != KindConcession || g.Seats[2].OutKind != KindConcession || g.Seats[3].OutKind != KindConcession {
+		t.Errorf("a concession: win kind %q, out kinds %q and %q", g.WinKind, g.Seats[2].OutKind, g.Seats[3].OutKind)
+	}
+	if g.Seats[2].Conceded || !g.Seats[3].Conceded {
+		t.Errorf("conceded: %v and %v, want only seat 3", g.Seats[2].Conceded, g.Seats[3].Conceded)
+	}
+	g = end(cat([]protocol.LogEvent{step(5, "combat_damage")}, hit(5, 1, "bo-cmdr", 2, 21, true, 1),
+		[]protocol.LogEvent{out(5, 2, "commander_damage", 2), withTeam(5, 3, 2, 2)}))
+	if g.WinKind != KindCommanderDamage {
+		t.Errorf("win kind %q, want commander damage", g.WinKind)
+	}
+	if s := g.Seats[3]; s.OutKind != KindCommanderDamage || s.OutBySeat == nil || *s.OutBySeat != 1 {
+		t.Errorf("the teammate: out kind %q by %v, want commander damage by seat 1", s.OutKind, s.OutBySeat)
+	}
+	g = end([]protocol.LogEvent{step(6, "draw"), out(6, 2, "empty_draw", 1), withTeam(6, 3, 2, 1)})
+	if g.WinKind != KindDecking || g.Seats[3].OutKind != KindDecking {
+		t.Errorf("decking: win kind %q, teammate's %q", g.WinKind, g.Seats[3].OutKind)
+	}
+}

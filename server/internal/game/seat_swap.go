@@ -7,10 +7,9 @@ import "github.com/google/uuid"
 // A Two-Headed Giant table's teams come from the seat: the first two
 // seats are one team and the last two the other, so a team is chosen
 // by where a player sits (CR 810.3: "Each team decides the order in
-// which its players sit"). Seats compact when one is freed, so with
-// three seated the first team is always the full one, and a swap is
-// the one move that is always possible. A swap inside a team changes
-// which of the two is listed first.
+// which its players sit"). These seats compact when one is freed; the
+// lobby keeps the open place of a team table (lobby/seat_place.go). A
+// swap inside a team changes which of the two is listed first.
 //
 // It is a lobby move only: once the game has started a seat is
 // permanent, as it is for RemovePlayer.

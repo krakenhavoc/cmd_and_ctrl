@@ -20,9 +20,11 @@ import (
 // g.Seats, in position order, and `out` g.Outcome; the caller holds the
 // game's read lock.
 //
-// One seat left is the winner, as before. Otherwise a win the outcome
-// names for one player is that player's. Several winners keep winner -1,
-// since no one contestant won, and are listed in shared.
+// One seat left is the winner, unless the outcome names several: an
+// Emperor team wins with its generals who were already out (CR 104.2c).
+// Otherwise a win the outcome names for one player is that player's.
+// Several winners keep winner -1, since no one contestant won, and are
+// listed in shared.
 func resultWinners(seats []*game.Player, out *game.GameOutcome) (winner int, shared []int) {
 	live, alive := -1, 0
 	for i, p := range seats {
@@ -30,7 +32,7 @@ func resultWinners(seats []*game.Player, out *game.GameOutcome) (winner int, sha
 			live, alive = i, alive+1
 		}
 	}
-	if alive == 1 {
+	if alive == 1 && (out == nil || out.WinnerSeats == 0) {
 		return live, nil
 	}
 	if out == nil || out.Kind != game.OutcomeWin {

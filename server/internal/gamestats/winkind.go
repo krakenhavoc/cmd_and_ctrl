@@ -196,6 +196,19 @@ func readLogFacts(log []protocol.LogEvent, seatFor func(protocol.LogEvent) (*Sea
 					x.by = ptr(n)
 				}
 			}
+			if e.Cause == "team" && e.TargetSeat != nil {
+				// #9351: they went out because their teammate did, so how
+				// the team lost is that exit's: its kind, and who dealt it.
+				for _, mate := range f.exits {
+					if mate.seat != *e.TargetSeat {
+						continue
+					}
+					x.cause, x.combat, x.by = mate.cause, mate.combat, mate.by
+					if x.by != nil && *x.by == x.seat {
+						x.by = nil
+					}
+				}
+			}
 			f.exits = append(f.exits, x)
 		case protocol.LogGameOver:
 			g := e
