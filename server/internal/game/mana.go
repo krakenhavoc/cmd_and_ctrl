@@ -514,26 +514,32 @@ func (p *ManaPool) SpendWhatPaysForWith(cost ParsedCost, xValue int, ctx ManaSpe
 
 // genericColorOrder is the default strategy's generic pass:
 // colourless first, then W U B R G, so the coloured mana survives for
-// the next spell.
+// the next spell. spendGeneric walks it for restricted mana first, then for
+// the rest.
 var genericColorOrder = [...]string{"C", "W", "U", "B", "R", "G"}
 
 // spendGeneric pays up to `need` generic mana from the runs in `order`,
-// colour bucket by colour bucket (genericColorOrder), booking it in
-// `used`, and returns how much is still owed. Mana that can't pay
-// generic costs (#2170) is skipped. Shared by the pool solver and
-// MissingFor so the two cannot disagree.
+// restricted mana before the rest (ADR 0040 §4) and, within each, colour
+// bucket by colour bucket (genericColorOrder), booking it in `used`, and
+// returns how much is still owed. Restricted mana goes first whatever its
+// colour: a commander's generic cost is paid with Jeweled Lotus's mana
+// before Sol Ring's, since only Sol Ring's can pay for something else
+// afterwards. Mana that can't pay generic costs (#2170) is skipped. Shared
+// by the pool solver and MissingFor so the two cannot disagree.
 func spendGeneric(pool ManaPool, used []int, order []int, need int) int {
-	for _, color := range genericColorOrder {
-		for _, i := range order {
-			if need == 0 {
-				return 0
+	for _, restricted := range [...]bool{true, false} {
+		for _, color := range genericColorOrder {
+			for _, i := range order {
+				if need == 0 {
+					return 0
+				}
+				if pool[i].Color != color || pool[i].noGeneric() || (len(pool[i].Restrictions) > 0) != restricted {
+					continue
+				}
+				take := min(need, pool[i].N()-used[i])
+				used[i] += take
+				need -= take
 			}
-			if pool[i].Color != color || pool[i].noGeneric() {
-				continue
-			}
-			take := min(need, pool[i].N()-used[i])
-			used[i] += take
-			need -= take
 		}
 	}
 	return need
