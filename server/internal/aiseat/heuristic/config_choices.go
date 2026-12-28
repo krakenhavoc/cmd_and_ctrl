@@ -83,6 +83,15 @@ type ChoiceConfig struct {
 	// face. On in DefaultConfig; off in BaselineConfig and
 	// `heuristic-without:ModeDamageOrdersKills`.
 	ModeDamageOrdersKills bool
+	// ModeProxyByManaPaid prices a modal instant's or sorcery's extra
+	// bullets bought with mana (entwine, escalate, spree) at the mana they
+	// cost, when the bullets declare nothing the policy prices
+	// (mode_paid_proxy.go, bot281): Promise of Power entwined for {4} more
+	// kept the proxy of its printed {2}{B}{B}{B}, tied with each bullet
+	// alone, and the tie cast "draw five" with nine lands up. Off (the
+	// baseline and `heuristic-without:ModeProxyByManaPaid`) the printed
+	// cost's proxy.
+	ModeProxyByManaPaid bool
 	// BeneficialClauseKeeps leaves a pick of the bot's own permanent in a
 	// cast's clause the card declares Beneficial out of PriceOwnRemoval's
 	// removal reading (beneficial_clause.go, #7818): Ruinous Intrusion's
@@ -351,6 +360,8 @@ func choiceDefaults(c *ChoiceConfig) {
 	c.HelpfulModesOrderOwnFirst = true
 	// bot281: and a modal damage bullet offers the creatures it kills.
 	c.ModeDamageOrdersKills = true
+	// bot281: and extra bullets bought with mana are worth that mana.
+	c.ModeProxyByManaPaid = true
 	// #7818: a Beneficial clause's own pick is not removal.
 	c.BeneficialClauseKeeps = true
 	// #6572: a +1/+1 counter trigger goes on its own creature.
@@ -441,6 +452,7 @@ func choiceBaseline(c *ChoiceConfig) {
 	c.BeneficialOrdersOwnFirst = false
 	c.HelpfulModesOrderOwnFirst = false
 	c.ModeDamageOrdersKills = false
+	c.ModeProxyByManaPaid = false
 	c.BeneficialClauseKeeps = false
 	c.PriceBeneficialPicks = false
 	c.BeneficialLandsSkipCreatures = false

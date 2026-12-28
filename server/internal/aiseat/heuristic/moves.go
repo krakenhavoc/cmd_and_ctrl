@@ -2039,6 +2039,9 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 			// #8613 (counter_paid_proxy.go): a counter's proxy is the
 			// mana it pays.
 			effectV -= p.counterUnpaidProxy(st, card, cp, ps)
+			// bot281 (mode_paid_proxy.go): and a modal cast's proxy the
+			// mana its extra bullets pay.
+			effectV += p.extraModesProxy(card, cp, m, ps)
 			v += effectV
 		}
 		// #6594: a team pump on the card is worth the attack it makes
