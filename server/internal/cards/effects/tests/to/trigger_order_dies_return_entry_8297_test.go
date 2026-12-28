@@ -84,10 +84,10 @@ func t8297Split(returnsFirst bool) t8297Order {
 		})
 		out := slices.Clone(ids)
 		slices.SortStableFunc(out, func(a, b uuid.UUID) int {
-			switch {
-			case returns[a] == returns[b]:
+			switch returns[a] {
+			case returns[b]:
 				return 0
-			case returns[a] == returnsFirst:
+			case returnsFirst:
 				return -1
 			}
 			return 1
@@ -247,11 +247,6 @@ func TestADiesReturnWithItsOwnEntryTriggerDoesNotAsk8297(t *testing.T) {
 			}
 		})
 	}
-}
-
-func (c t8297Card) only(keyword string) t8297Card {
-	c.keywords = []string{keyword}
-	return c
 }
 
 func TestADiesReturnWhoseEntryTriggerCanShowStillAsks8297(t *testing.T) {
