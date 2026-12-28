@@ -13,10 +13,11 @@ import (
 //
 // The first static is the derived game-end gate Platinum Angel and
 // Herald of Eternal Dawn use (ADR 0057 Decision 4). The second is a
-// pure-cancel counter replacement over the controller's creatures: a
-// -1/-1 counter placement on one of them simply does not happen, so
-// wither and infect damage deal their damage without the counters
-// (CR 614.17). Removing counters, and +1/+1 counters, are untouched.
+// prohibition over the controller's creatures (CR 101.2,
+// Characteristic.CantHaveMinusOneCounters): a -1/-1 counter placement on
+// one of them does not happen, a cost that puts one there can't be paid,
+// and wither and infect damage deal their damage without the counters.
+// Removing counters, and +1/+1 counters, are untouched.
 //
 // No simplification.
 func init() {
@@ -26,8 +27,6 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying", "indestructible"},
 		GameEndGates:    effects.YouCantLoseOpponentsCantWin(),
-		Replacements: []game.ReplacementEffect{
-			effects.CreaturesYouControlCantHaveMinusOneCounters("Darksteel Angel: creatures you control can't have -1/-1 counters put on them"),
-		},
+		Static:          []game.StaticAbility{effects.CreaturesYouControlCantHaveMinusOneCounters()},
 	})
 }

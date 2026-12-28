@@ -33,7 +33,7 @@ func init() {
 					ev.TokenTemplatesMatch(func(t game.Card) bool { return t.HasSubtype("Treasure") })
 			},
 			Replace: func(ev *game.ReplacementEvent, _ *game.Game, _ *game.Card) error {
-				ev.TokenGroups = append(ev.TokenGroups, game.TokenGroup{Template: effects.RuleDefinedToken(effects.TreasureToken()), Count: 1})
+				ev.AddTokens(effects.RuleDefinedToken(effects.TreasureToken()), 1)
 				return nil
 			},
 			Controller: func(_ *game.ReplacementEvent, _ *game.Game, src *game.Card) uuid.UUID {

@@ -90,17 +90,9 @@ func blasterMoveCounters(g *game.Game, item *game.StackItem) error {
 		if t.Kind != game.TargetCard || t.ID == uuid.Nil {
 			continue
 		}
-		if effects.OnBattlefield(g, item.SourceCardID) && !effects.SourceIsNewObject(g, item) && x > 0 &&
-			!g.CantHaveCountersForEffect(t.ID) { // CR 122.5
-			blaster, _ := g.LookupCardForEffect(item.SourceCardID)
-			n := min(x, blaster.Counters[game.CounterPlusOne])
-			if n > 0 {
-				if err := (effects.AddCounter{Target: item.SourceCardID, Kind: game.CounterPlusOne, N: -n}).Apply(ctx); err != nil {
-					return err
-				}
-				if err := (effects.AddCounter{Target: t.ID, Kind: game.CounterPlusOne, N: n}).Apply(ctx); err != nil {
-					return err
-				}
+		if !effects.SourceIsNewObject(g, item) && x > 0 {
+			if _, err := effects.MoveCounters(ctx, item.SourceCardID, t.ID, game.CounterPlusOne, x); err != nil {
+				return err
 			}
 		}
 		if err := (effects.GrantKeywordUntilEOT{Target: t.ID, Keywords: []string{"haste"},

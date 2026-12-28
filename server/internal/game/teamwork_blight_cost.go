@@ -362,7 +362,7 @@ func (g *Game) BlightOptionsForEffect(playerID uuid.UUID) []uuid.UUID {
 		c := &g.Battlefield.Cards[i]
 		// #4692: one that can't have counters put on it can't be
 		// blighted (CR 701.68b).
-		if c.Controller != playerID || !c.IsCreature() || g.cantHaveCountersLocked(c) {
+		if c.Controller != playerID || !c.IsCreature() || g.cantHaveCounterKindLocked(c, CounterMinusOne) {
 			continue
 		}
 		out = append(out, c.InstanceID)
@@ -420,7 +420,7 @@ func (g *Game) validateBlightCreatureLocked(playerID, id uuid.UUID) error {
 	if !c.IsCreature() {
 		return ErrNotACreature
 	}
-	if g.cantHaveCountersLocked(c) {
+	if g.cantHaveCounterKindLocked(c, CounterMinusOne) {
 		return ErrIllegalTarget // #4692, CR 701.68b
 	}
 	return nil

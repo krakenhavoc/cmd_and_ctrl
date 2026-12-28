@@ -238,6 +238,24 @@ func (g *Game) clearAttackAnnouncementsLocked() {
 	g.hadToAttack = nil
 }
 
+// canEnterAttackingLocked reports whether a permanent that has just landed
+// is one that can be put into combat attacking. A token that is not a creature
+// cannot (CR 506.3a): the Food made beside two attacking Humans. One that is
+// not a creature by its own type line is asked again once the layers have seen
+// it: a Food under March of the Machines is a creature as it enters.
+//
+// A card is not asked. Kaito, Bane of Nightmares is a creature while he has
+// loyalty counters, and those are put on after this point.
+//
+// Caller must hold g.mu.
+func (g *Game) canEnterAttackingLocked(c *Card) bool {
+	if !c.IsToken() || c.IsCreature() {
+		return true
+	}
+	g.RecomputeLayersIfStaleLocked()
+	return c.IsCreature()
+}
+
 // stampEntryAttackerLocked makes a permanent that has just landed on
 // the battlefield an ATTACKER without declaring it one (CR 506.3c) —
 // "put onto the battlefield tapped and attacking". `defender` is the
@@ -268,10 +286,13 @@ func (g *Game) clearAttackAnnouncementsLocked() {
 // than erroring: the effect that asked for it has already resolved,
 // and the body is the part of it that can still be delivered. That is
 // CreateTokensAttackingForEffect's posture, said once for both doors.
+// The same goes for a token that is not a creature
+// (canEnterAttackingLocked).
 //
 // A permanent whose controller is not an attacking player is the same
 // (CR 506.3b): Andúril on an opponent's legendary creature makes its
-// controller two Spirits that aren't attacking.
+// controller two Spirits that aren't attacking, and attacking tokens
+// Crafty Cutpurse takes arrive tapped but not attacking.
 //
 // That case CLEARS the field rather than leaving it, which matters on
 // the token door alone: a token is minted with its AttackingTarget
@@ -290,8 +311,8 @@ func (g *Game) stampEntryAttackerLocked(id, defender uuid.UUID) {
 	if c == nil {
 		return
 	}
-	if defender == uuid.Nil || !g.IsActiveTeamPlayerLocked(c.Controller) ||
-		g.classifyAttackTargetLocked(defender) == AttackTargetNone {
+	if defender == uuid.Nil || g.classifyAttackTargetLocked(defender) == AttackTargetNone ||
+		!g.IsActiveTeamPlayerLocked(c.Controller) || !g.canEnterAttackingLocked(c) {
 		g.setAttackTargetLocked(c, uuid.Nil)
 		return
 	}

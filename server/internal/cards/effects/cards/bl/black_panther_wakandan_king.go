@@ -62,14 +62,8 @@ func init() {
 					if !found {
 						return nil
 					}
-					n := card.Counters[game.CounterPlusOne]
-					if n <= 0 {
-						return nil
-					}
-					if err := (effects.AddCounter{Target: land.ID, Kind: game.CounterPlusOne, N: -n}).Apply(ctx); err != nil {
-						return err
-					}
-					if err := (effects.AddCounter{Target: creature.ID, Kind: game.CounterPlusOne, N: n}).Apply(ctx); err != nil {
+					n, err := effects.MoveCounters(ctx, land.ID, creature.ID, game.CounterPlusOne, card.Counters[game.CounterPlusOne])
+					if err != nil || n <= 0 {
 						return err
 					}
 					ctx.RecordStep(blackPantherMoved, nil, n)

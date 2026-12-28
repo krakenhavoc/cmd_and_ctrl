@@ -110,7 +110,8 @@ func nestingGroundsKinds(src game.Card) []string {
 // takes it off the first once it has landed.
 func nestingGroundsMoveKind(ctx *Context, fromID, toID uuid.UUID, kind string) error {
 	g := ctx.Game
-	if _, ok := g.LookupCardForEffect(toID); !ok {
+	// CR 122.5: a counter that can't be removed isn't put anywhere either.
+	if !g.CanMoveCounterForEffect(fromID, toID, kind, kind) {
 		return nil
 	}
 	then := ctx.Tail(nestingGroundsRemove)

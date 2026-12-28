@@ -69,10 +69,7 @@ func goldberryGather(g *game.Game, item *game.StackItem) error {
 	}
 	sort.Strings(kinds)
 	for _, kind := range kinds {
-		if err := (effects.AddCounter{Target: from, Kind: kind, N: -1}).Apply(ctx); err != nil {
-			return err
-		}
-		if err := (effects.AddCounter{Target: item.SourceCardID, Kind: kind, N: 1}).Apply(ctx); err != nil {
+		if _, err := effects.MoveCounters(ctx, from, item.SourceCardID, kind, 1); err != nil {
 			return err
 		}
 	}
@@ -96,34 +93,9 @@ var goldberryMoves = effects.RegisterCounterChoice("number/goldberry-river-daugh
 			return nil
 		}
 		to := extra[0]
-		kinds := make([]string, 0, len(picked))
-		for kind := range picked {
-			kinds = append(kinds, kind)
-		}
-		sort.Strings(kinds)
-		moved := 0
-		for _, kind := range kinds {
-			n := picked[kind]
-			src, ok := ctx.Game.LookupCardForEffect(from)
-			if !ok {
-				return nil
-			}
-			if have := src.Counters[kind]; have < n {
-				n = have
-			}
-			if n <= 0 {
-				continue
-			}
-			if err := (effects.AddCounter{Target: from, Kind: kind, N: -n}).Apply(ctx); err != nil {
-				return err
-			}
-			if err := (effects.AddCounter{Target: to, Kind: kind, N: n}).Apply(ctx); err != nil {
-				return err
-			}
-			moved += n
-		}
-		if moved == 0 {
-			return nil
+		moved, err := effects.MoveCountersOfEachKind(ctx, from, to, picked)
+		if err != nil || moved == 0 {
+			return err
 		}
 		return effects.DrawCards{Player: ctx.Controller(), N: 1}.Apply(ctx)
 	})

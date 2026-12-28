@@ -21,7 +21,10 @@ import (
 // instruction that is impossible is ignored.
 //
 // A RESTRICTION, NOT A REPLACEMENT. It is asked for each individual draw
-// BEFORE that draw's CR 614 window opens (drawEventLocked). A draw the
+// BEFORE that draw's CR 614 window opens (drawEventLocked), and again
+// each time an effect has applied inside it (applyReplacementsLocked): a
+// draw Notion Thief takes is its controller's draw, under the limits on
+// that player. A draw the
 // player can't make is not performed: no replacement sees it (the
 // rulings: dredge, Laboratory Maniac and Underrealm Lich can't replace a
 // draw Narset disallows), no card moves, no EventDrawCard is emitted, so
@@ -155,7 +158,9 @@ func (g *Game) DrawsLeftThisTurnForEffect(player uuid.UUID) (left int, limited b
 }
 
 // drawForbiddenLocked is the gate drawEventLocked asks before the CR 614
-// window: is this a draw its player can't make? Caller must hold g.mu.
+// window, and applyReplacementsLocked on each pass through it, because a
+// replacement can hand the draw to another player (Notion Thief): is this
+// a draw its player can't make? Caller must hold g.mu.
 func (g *Game) drawForbiddenLocked(ev *ReplacementEvent) bool {
 	if ev == nil || ev.Kind != RepEventDraw {
 		return false
