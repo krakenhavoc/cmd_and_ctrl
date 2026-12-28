@@ -1,0 +1,2 @@
+date,tool,rev,table,seats,games,estimate,note
+2026-12-28T07:06:10Z,strength,feat/bot-r11-bot275-1@8a659e1f4cdc,"izzet-spellslinger,mono-red-aggro,otc-quick-draw,otc-desert-bloom;dimir-ninjas,m3c-graveyard-overdrive,dsc-endless-punishment,mono-red-aggro",4,96,0,heuristic vs heuristic-without:DiscardKeepsCheaperTwin
