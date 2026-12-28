@@ -753,8 +753,12 @@ async function joinAsPlayer(
   name: string,
   gameplay: Record<string, unknown> = S19_GAMEPLAY,
   viewport?: { width: number; height: number },
+  touch = false,
 ): Promise<JoinedPlayer> {
-  const context = await browser.newContext(viewport ? { viewport } : {});
+  const context = await browser.newContext({
+    ...(viewport ? { viewport } : {}),
+    ...(touch ? { hasTouch: true } : {}),
+  });
   // Written only when absent so a later navigation does not undo what
   // the app saved.
   await context.addInitScript((seed) => {
@@ -966,6 +970,9 @@ export interface S19Options {
   opponentDeck?: string;
   // Both browsers' viewport, in place of Playwright's default.
   viewport?: { width: number; height: number };
+  // Both browsers emulate a touch screen (hasTouch), so `tap()` works and
+  // the page's `(pointer: coarse)` rules apply (#9797).
+  touch?: boolean;
 }
 
 export async function setupS19Game(
@@ -984,6 +991,7 @@ export async function setupS19Game(
     "Caster",
     opts.casterGameplay,
     opts.viewport,
+    opts.touch,
   );
   const opponent = await joinAsPlayer(
     browser,
@@ -992,6 +1000,7 @@ export async function setupS19Game(
     "Opponent",
     opts.opponentGameplay,
     opts.viewport,
+    opts.touch,
   );
 
   const up1 = await uploadDeckAs(
