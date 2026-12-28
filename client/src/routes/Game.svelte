@@ -232,6 +232,8 @@
   import BotFeed from "../lib/components/BotFeed.svelte";
   import Icon from "../lib/components/Icon.svelte";
   import { zoomKey } from "../lib/touchInspect";
+  import { goToArea } from "../lib/tableAreas";
+  import { divideText, fetchDivideTexts } from "../lib/divideUnit";
   import {
     back as backTargeting,
     cancel as cancelTargeting,
@@ -1031,7 +1033,7 @@
     if ($snapshot && noteGameForStops(`${gameID}/${$snapshot.match?.game ?? 1}`)) {
       autopassEnabled = false;
     }
-    noteStackForHold(stackIsLive(view), highestSeq(view?.log));
+    if (noteStackForHold(stackIsLive(view), highestSeq(view?.log))) sayToggle("Hold off");
   });
 
   $effect(() => {
@@ -1403,6 +1405,8 @@
       : (sess?.playerID ?? null),
   );
   const viewerSeat = $derived(seats.find((s) => s.id === viewerID) ?? null);
+  // #9288: fetched before the cast, so its prompt is read out once, whole.
+  $effect(() => fetchDivideTexts(viewerSeat?.hand.cards ?? []));
 
   // #3342: in a background tab, a table waiting on the viewer shows in the
   // tab title and the favicon; both are put back when it stops holding.
@@ -3149,6 +3153,13 @@
     client.sendAction("sideboard_ready", viewerID, { ready });
   }
 
+  // #9509: what a toggle key just did, for a screen reader. The count makes
+  // the same words said twice two announcements.
+  let toggleNews = $state.raw({ n: 0, text: "" });
+  function sayToggle(text: string): void {
+    toggleNews = { n: untrack(() => toggleNews.n) + 1, text };
+  }
+
   // ---- Keyboard shortcuts (ADR 0047) ----
   //
   // The single global listener lives at the app shell; this route
@@ -3172,13 +3183,20 @@
         const only = attackPlan.defenders[0];
         if (only) attackAllAt(only.id);
       },
+      // #9509: a key says what it did. The dock's buttons say it themselves
+      // (aria-pressed), so only the keys and the hold's own end speak here.
       holdPriority: () => {
-        toggleHoldPriority();
+        sayToggle(toggleHoldPriority() ? "Hold on" : "Hold off");
       },
       toggleAutopass,
       toggleBluff: () => {
-        pressBluff();
+        const on = pressBluff();
+        if ($settings.gameplay.passMode !== "smart") {
+          sayToggle("Bluffing needs Smart auto-pass");
+        } else sayToggle(on ? "Bluff on" : "Bluff off");
       },
+      nextArea: () => goToArea(1),
+      previousArea: () => goToArea(-1),
       toggleGameLog,
       drawCard: draw,
       sortHand: () => {
@@ -3436,6 +3454,7 @@
   const targetingDockRequest = $derived(
     $targeting
       ? targetingRequest($targeting, view, {
+          divideText: $divideText,
           onDone: confirmTargeting,
           onCancel: cancelTargeting,
           onBack: () => {
@@ -4455,6 +4474,7 @@
           viewerIsActive={canEndTurn}
           {autopassEnabled}
           {loopNotice}
+          {toggleNews}
           {readyActions}
           attackersReady={attackAllReady ? attackPlan.eligible.length : 0}
           attackersStaged={canDeclareAttackers ? attackStage.length : 0}
