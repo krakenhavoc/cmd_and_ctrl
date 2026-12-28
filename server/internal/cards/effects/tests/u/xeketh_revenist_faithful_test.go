@@ -76,7 +76,11 @@ func TestXekethDeclaresItsGrantAndTrigger(t *testing.T) {
 		}
 	}
 	if len(spec.Triggered) != 1 {
-		t.Errorf("%d triggered abilities, want 1", len(spec.Triggered))
+		t.Fatalf("%d triggered abilities, want 1", len(spec.Triggered))
+	}
+	// #9597: the loot of an emerged creature, at a frequency of its own.
+	if got, want := spec.Triggered[0].Purpose, (game.Purpose{Fires: game.FiresCreatureEmerges, Draws: 2, Discards: 1}); got != want {
+		t.Errorf("trigger purpose %+v, want %+v", got, want)
 	}
 }
 
