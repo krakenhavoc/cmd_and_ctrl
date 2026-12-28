@@ -28,9 +28,7 @@ func init() {
 		Completeness:  effects.CompletenessFull,
 		ExertOnAttack: effects.ExertAsItAttacks(),
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverYouExert(label, func(g *game.Game, item *game.StackItem) error {
-				return effects.BoostUntilEOT{Match: effects.And(effects.Creature(), effects.YouControl()), Power: 1, Label: label}.Apply(effects.NewContext(g, item))
-			}),
+			effects.WheneverYouExert(label, effects.Do(effects.PumpEachCreatureYouControl{Power: 1, Label: label})),
 		},
 	})
 }

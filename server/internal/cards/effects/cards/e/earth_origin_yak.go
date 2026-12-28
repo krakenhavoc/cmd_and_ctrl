@@ -20,13 +20,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Earth-Origin Yak — creatures you control get +1/+1 until end of turn",
-				func(g *game.Game, item *game.StackItem) error {
-					return effects.BoostUntilEOT{
-						Match: effects.And(effects.Creature(), effects.YouControl()),
-						Power: 1, Toughness: 1,
-						Label: "Earth-Origin Yak — +1/+1",
-					}.Apply(effects.NewContext(g, item))
-				}),
+				effects.Do(effects.PumpEachCreatureYouControl{Power: 1, Toughness: 1, Label: "Earth-Origin Yak — +1/+1"})),
 		},
 	})
 }

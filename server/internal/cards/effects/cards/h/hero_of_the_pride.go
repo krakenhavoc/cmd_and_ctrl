@@ -22,9 +22,7 @@ func init() {
 		Name:         "Hero of the Pride",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Heroic(label, func(g *game.Game, item *game.StackItem) error {
-				return effects.BoostUntilEOT{Match: effects.And(effects.Creature(), effects.YouControl()), Power: 1, Label: label}.Apply(effects.NewContext(g, item))
-			}),
+			effects.Heroic(label, effects.Do(effects.PumpEachCreatureYouControl{Power: 1, Label: label})),
 		},
 	})
 }

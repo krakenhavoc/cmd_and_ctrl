@@ -23,9 +23,7 @@ func init() {
 		Completeness:     effects.CompletenessFull,
 		AlternativeCosts: []game.AlternativeCost{effects.Morph("{3}{W}{W}")},
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisIsTurnedFaceUp(label, func(g *game.Game, item *game.StackItem) error {
-				return effects.BoostUntilEOT{Match: effects.And(effects.Creature(), effects.YouControl()), Power: 2, Toughness: 2, Label: label}.Apply(effects.NewContext(g, item))
-			}),
+			effects.WhenThisIsTurnedFaceUp(label, effects.Do(effects.PumpEachCreatureYouControl{Power: 2, Toughness: 2, Label: label})),
 		},
 	})
 }
