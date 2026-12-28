@@ -156,7 +156,14 @@ func (p *Policy) trickRisk(st *state, atk *protocol.CardView, gang, adding []*pr
 	// #9257 (Config.BlockTrickReadsSeenHand): the cards of
 	// that hand the bot has seen (block_seen_trick.go).
 	window, share, ok := p.seenTrickWindow(st, atk.Controller)
-	if !ok {
+	if ok && !p.seenPumpReady(st, atk.Controller) {
+		// #9626 (Config.BlockTrickSeen, block_trick_seen.go): a hand with
+		// no pump the bot has seen is read from the tricks the attacker's
+		// controller has shown. A seen pump is knowledge, and keeps #9257's
+		// window and share.
+		share = p.blockTrickShare(st, atk, hand)
+	}
+	if !ok || share <= 0 {
 		return 0
 	}
 	lost := p.blockLosses(st, atk, gang)

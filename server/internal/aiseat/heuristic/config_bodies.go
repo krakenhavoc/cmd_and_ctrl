@@ -155,6 +155,13 @@ type BodyConfig struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-fullaurahost`.
 	ShareAuraBenefit bool
+	// AuraRemovalRisk charges a buff Aura cast from hand at the bot's own
+	// creature, in its own main phase, its worth times the chance an
+	// opponent answers the host in response (aura_removal_risk.go,
+	// #9626): per seat with a card in hand and mana open, each card one
+	// with a small base share, more for each instant removal the seat has
+	// shown. A warded host and an Aura that saves itself are exempt.
+	AuraRemovalRisk bool
 	// PriceTemporaryBodies prices a creature cast for evoke, warp, dash
 	// or blitz as the body that leaves this turn (#3802,
 	// temporary_body.go): no lasting board value, its enters effect and
@@ -1292,6 +1299,9 @@ func bodyDefaults(c *BodyConfig) {
 	c.CounterWarGuardsLethal = true
 	// #6612: a buff Aura is worth a share of its host.
 	c.ShareAuraBenefit = true
+	// #9626: a buff Aura into open removal. Off until measured;
+	// heuristic-with:AuraRemovalRisk seats it.
+	c.AuraRemovalRisk = false
 	c.AnimateNeedsUntapped = true
 	// #8351, #8352: a creature land animates to attack or to block lethal.
 	c.PriceLandAnimation = true
@@ -1375,6 +1385,7 @@ func bodyBaseline(c *BodyConfig) {
 	c.RestrictionAuraSkipsRestricted = false
 	c.AuraSkipsDoomedHosts = false
 	c.ShareAuraBenefit = false
+	c.AuraRemovalRisk = false
 	c.PriceTemporaryBodies = false
 	c.PriceFaceUpPump = false
 	// #4302: a change until end of turn priced as an ordinary target.
