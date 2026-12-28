@@ -99,6 +99,12 @@ func (g *Game) optionalCostsWithGrantorsLocked(caster uuid.UUID, card Card) ([]A
 		seen[oc.Key] = true
 	}
 	add := func(c AdditionalCost, grantor uuid.UUID) {
+		// CR 118.6: a cost equal to the mana cost of a spell that has none
+		// is unpayable, so there is nothing to offer (a suspend card under
+		// Djinn Illuminatus). An empty price would read as free.
+		if c.ManaCostIsSpellCost && HasNoManaCost(card) {
+			return
+		}
 		seen[c.Key] = true
 		if out == nil {
 			out = append([]AdditionalCost(nil), own...)
