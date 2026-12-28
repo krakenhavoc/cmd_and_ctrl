@@ -1639,6 +1639,33 @@ func (g *Game) applyFaceDownLandingLocked(zone *Zone, cardID uuid.UUID, kind Fac
 	}
 }
 
+// passFaceDownLookLocked moves the CR 708.5 look with a face-down
+// permanent whose control has just changed: its new controller may look at
+// it, and the player it was taken from may not any more. What the whole
+// table was shown (Hauntwoods Shrieker's reveal, ADR 0082 D5) stays shown.
+// stackControlPassLocked does the same for a face-down spell.
+//
+// Caller must hold g.mu (write).
+func (g *Game) passFaceDownLookLocked(c *Card, from uuid.UUID) {
+	if !c.faceDownPermanent() || g.knownToEverySeatLocked(c) {
+		return
+	}
+	delete(c.KnownBy, from)
+	c.AddKnowersAll(g.faceDownViewersLocked(*c))
+}
+
+// knownToEverySeatLocked reports whether every seat may see what c is.
+//
+// Caller must hold g.mu.
+func (g *Game) knownToEverySeatLocked(c *Card) bool {
+	for _, s := range g.Seats {
+		if !c.IsKnownTo(s.ID) {
+			return false
+		}
+	}
+	return true
+}
+
 // revealFaceDownExitLocked is CR 708.9: a face-down object leaving the
 // zone it is a CR 708.2 object in is revealed by its owner.
 //
