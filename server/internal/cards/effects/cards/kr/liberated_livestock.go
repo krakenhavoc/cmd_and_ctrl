@@ -1,8 +1,6 @@
 package cardskr
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -37,21 +35,28 @@ func init() {
 			effects.TriggerWithPurpose(effects.WhenThisDies("Liberated Livestock — create a Cat, a Bird and an Ox; for each, you may put an Aura card from your hand and/or graveyard onto the battlefield attached to it",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
-					var tokens []uuid.UUID
+					var groups []game.TokenGroup
 					for _, tmpl := range []game.Card{
 						effects.TokenCard("1/1 white Cat with lifelink"),
 						effects.TokenCard("1/1 white Bird with flying"),
 						effects.TokenCard("2/4 white Ox"),
 					} {
-						ids, err := g.CreateTokensForEffect(ctx.Controller(), ctx.TextToken(tmpl), 1, game.TokenEntryOptions{})
-						if err != nil {
-							return err
-						}
-						tokens = append(tokens, ids...)
+						groups = append(groups, game.TokenGroup{Template: ctx.TextToken(tmpl), Count: 1})
 					}
-					return effects.Cmdr2B19OfferAuraForNextToken(g, item.Controller, item.SourceCardID, tokens)
+					// One creation: the three enter together, and the offers
+					// wait for them.
+					return g.CreateTokensKeyedForEffect(game.TokenCreation{
+						Controller: ctx.Controller(), Source: ctx.Source(), Groups: groups,
+					}, ctx.ItemTail(liberatedLivestockOffers))
 				}),
 				game.Purpose{Fires: game.FiresSelfDies, Tokens: 3, CreatureTokens: 3}),
 		},
 	})
 }
+
+// liberatedLivestockOffers is "for each of those tokens, you may put an Aura
+// card …", over the tokens that entered. An on-disk key: never renamed, never
+// reused.
+var liberatedLivestockOffers = effects.CardTail("then/liberated-livestock-offers", func(ctx *effects.Context, o game.TailOutcome) error {
+	return effects.Cmdr2B19OfferAuraForNextToken(ctx.Game, ctx.Controller(), ctx.Source(), o.IDs)
+})

@@ -45,14 +45,11 @@ func init() {
 						}
 						ctx := effects.NewContext(g, item)
 						target := effects.FirstLegalBattlefieldTarget(ctx)
-						src, ok := g.LookupCardForEffect(item.SourceCardID)
-						if target == uuid.Nil || !ok || src.Counters[game.CounterPlusOne] < 1 {
+						if target == uuid.Nil {
 							return nil
 						}
-						if err := (effects.AddCounter{Target: item.SourceCardID, Kind: game.CounterPlusOne, N: -1}).Apply(ctx); err != nil {
-							return err
-						}
-						return effects.AddCounter{Target: target, Kind: game.CounterPlusOne, N: 1}.Apply(ctx)
+						_, err := effects.MoveCounters(ctx, item.SourceCardID, target, game.CounterPlusOne, 1)
+						return err
 					}),
 				effects.TargetCreature("target creature")),
 				"Steel Dromedary — move a +1/+1 counter onto the target creature?"),

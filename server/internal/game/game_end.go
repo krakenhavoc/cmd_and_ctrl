@@ -2,6 +2,7 @@ package game
 
 import (
 	"errors"
+	"slices"
 
 	"github.com/google/uuid"
 )
@@ -55,10 +56,18 @@ const (
 	// range (CR 801.15, 801.16), and an emperor's draw is their team's
 	// (CR 809.5c). Not a loss, so never gated and never replaced.
 	LeftInADraw LossCause = "draw"
+	// LossTeam — the player's team lost, and nothing of their own did it:
+	// their teammate at a Two-Headed Giant table (CR 810.8a, 810.8b) or
+	// their emperor (CR 809.5b) lost or conceded (#9351). The event's
+	// Target is that player. A teammate whose own loss applies in the same
+	// batch keeps their own cause. Never gated: the gates were read for
+	// the player who lost.
+	LossTeam LossCause = "team"
 )
 
 // GatableLossCauses are the five causes a "can't lose the game" gate
-// can stop, in CR 704.5 order. Everything except LossConcede.
+// can stop, in CR 704.5 order. Everything except LossConcede, LossTeam
+// and LeftInADraw.
 var GatableLossCauses = []LossCause{LossLife, LossEmptyDraw, LossPoison, LossCommanderDamage, LossEffect}
 
 // Outcome kinds and causes. Strings, because they are the wire's
@@ -97,7 +106,8 @@ type GameOutcome struct {
 	Winner uuid.UUID `json:"winner,omitempty"`
 	// WinnerSeats is every winning seat, one bit per seat (bit i is
 	// seat i), when more than one player won the game at once (S8-16,
-	// #6479): an effect that says several players win (Princess Twilight
+	// #6479): a team's win, by a card or as the last team standing (CR
+	// 810.8a, 104.2c), an effect that says several players win (Princess Twilight
 	// Sparkle's "everypony wins the game") or Team-Up!'s "each player
 	// wins the game if the players to their left and right are
 	// eliminated". Zero for a game with one winner (Winner) and for a
@@ -180,6 +190,35 @@ func IsStopResolution(err error) bool { return errors.Is(err, ErrStopResolution)
 //
 //nolint:unparam // the gate is read per cause; every caller today is an effect's loss
 func (g *Game) loseGameLocked(p *Player, cause LossCause, source uuid.UUID) bool {
+	return g.loseGameInBatchLocked(p, cause, source, nil)
+}
+
+// lossBatch is the players who lose of their own accord in one batch and
+// why, so that one of them who goes out with their team before their turn
+// in the batch keeps their own cause (teamLeavesWithLocked, #9351).
+type lossBatch map[uuid.UUID]LossCause
+
+// effectLossBatchLocked is the lossBatch of an effect that says each of
+// `players` loses the game: those who can. Caller must hold g.mu.
+func (g *Game) effectLossBatchLocked(players []*Player) lossBatch {
+	if !g.teamsInPlayLocked() {
+		return nil
+	}
+	batch := lossBatch{}
+	for _, p := range players {
+		if p != nil && !p.Eliminated && g.canLoseLocked(p, LossEffect) {
+			batch[p.ID] = LossEffect
+		}
+	}
+	return batch
+}
+
+// loseGameInBatchLocked is loseGameLocked for one loss of a batch.
+//
+// Caller must hold g.mu.
+//
+//nolint:unparam // as loseGameLocked
+func (g *Game) loseGameInBatchLocked(p *Player, cause LossCause, source uuid.UUID, batch lossBatch) bool {
 	if p == nil || p.Eliminated {
 		return false
 	}
@@ -190,7 +229,7 @@ func (g *Game) loseGameLocked(p *Player, cause LossCause, source uuid.UUID) bool
 	if g.replaceLossLocked(p, cause) {
 		return false
 	}
-	return g.leaveGameLocked(p, cause, source)
+	return g.leaveGameAsLocked(p, departure{cause: cause, source: source, batch: batch})
 }
 
 // checkGameOverLocked runs after every batch of departures — an SBA
@@ -303,7 +342,8 @@ func (g *Game) endGameLocked(o GameOutcome) {
 // of Mysteries ruling: the −8 wins "before state-based actions would
 // cause you to lose the game for trying to draw from an empty
 // library"). Reports whether the game ended with this player as the
-// winner.
+// winner. At a Two-Headed Giant table their teammate wins with them (CR
+// 810.8a, #9350).
 //
 // A player who can't win (an opponent's Platinum Angel) doesn't, and
 // nothing is remembered for later (CR 614.17a): EventWinPrevented is
@@ -340,30 +380,32 @@ func (g *Game) WinTheGameForEffect(playerID, source uuid.UUID) (bool, error) {
 	// of influence, "wins the game" makes that player's opponents within
 	// their range lose instead.
 	if g.RangeOfInfluenceLocked(p) > 0 {
-		return g.rangedWinLocked(p, source), nil
+		return g.rangedWinLocked([]*Player{p}, source), nil
 	}
-	g.endGameLocked(GameOutcome{Kind: OutcomeWin, Winner: p.ID, Cause: OutcomeCauseEffect, Source: source})
-	return true, nil
+	return g.endGameWithWinnersLocked([]*Player{p}, source), nil
 }
 
-// rangedWinLocked is CR 801.14: an effect states that `p` wins the game,
-// so each of p's opponents within p's range of influence loses the game
-// instead, one batch (CR 104.3f). Each loss reads its own "can't lose"
-// gate. A lost emperor takes their team with them (CR 809.5b,
-// teamLeavesWithLocked), and the last team standing wins as usual.
-// Reports whether the game ended.
+// rangedWinLocked is CR 801.14: an effect states that each of `winners`
+// wins the game, so each of their opponents within their own range of
+// influence loses the game instead, one batch (CR 104.3f). Each loss
+// reads its own "can't lose" gate. A lost emperor takes their team with
+// them (CR 809.5b, teamLeavesWithLocked), and the last team standing wins
+// as usual. Reports whether the game ended.
 //
 // Caller must hold g.mu (write).
-func (g *Game) rangedWinLocked(p *Player, source uuid.UUID) bool {
+func (g *Game) rangedWinLocked(winners []*Player, source uuid.UUID) bool {
 	var losers []*Player
 	for _, o := range g.Seats {
-		if o != nil && !o.Eliminated && o.ID != p.ID && g.IsOpponent(p.ID, o.ID) && g.WithinInfluenceLocked(p.ID, o.ID) {
+		if o != nil && !o.Eliminated && slices.ContainsFunc(winners, func(p *Player) bool {
+			return g.IsOpponent(p.ID, o.ID) && g.WithinInfluenceLocked(p.ID, o.ID)
+		}) {
 			losers = append(losers, o)
 		}
 	}
 	left := false
+	batch := g.effectLossBatchLocked(losers)
 	for _, o := range losers {
-		if g.loseGameLocked(o, LossEffect, source) {
+		if g.loseGameInBatchLocked(o, LossEffect, source, batch) {
 			left = true
 		}
 	}

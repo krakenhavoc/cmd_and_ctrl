@@ -12,6 +12,7 @@
 
 import type { Readable } from "svelte/store";
 import { formatOf } from "./formats";
+import { L } from "./labels";
 import { guardedWritable } from "./guardedStore";
 import type { GameView, PlayerView, TableSettingsView } from "./protocol";
 
@@ -208,6 +209,10 @@ export function settingsSummary(s: TableSettingsView): string {
   else if (free > 0) rest.push(`${free} free mulligan${free === 1 ? "" : "s"}`);
   if (s.bot_pace !== d.bot_pace) rest.push(`${s.bot_pace} pace`);
   if (s.allow_spawn) rest.push("spawning on");
+  // ADR 0248, 0250, 0252: how the table is seated.
+  if (s.two_headed_giant) rest.push(L.twoHeadedGiantSetting);
+  if (s.emperor) rest.push(L.emperorSetting);
+  if (s.star) rest.push(L.starSetting);
   if (s.planechase) rest.push("Planechase");
   // ADR 0232 and its Rank cards amendment.
   if (s.vanguard) rest.push("Vanguard");

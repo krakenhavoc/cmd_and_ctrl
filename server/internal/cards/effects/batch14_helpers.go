@@ -393,38 +393,8 @@ var resourcefulDefenseMoves = RegisterCounterChoice("number/resourceful-defense-
 			return nil
 		}
 		to := extra[0]
-		if z := ctx.Game.FindCardZoneForEffect(to); z == nil || z.Kind != game.ZoneBattlefield {
-			return nil
-		}
-		// CR 122.5: a counter that can't be put on isn't taken off either.
-		if ctx.Game.CantHaveCountersForEffect(to) {
-			return nil
-		}
-		kinds := make([]string, 0, len(picked))
-		for kind := range picked {
-			kinds = append(kinds, kind)
-		}
-		sort.Strings(kinds)
-		for _, kind := range kinds {
-			n := picked[kind]
-			src, ok := ctx.Game.LookupCardForEffect(from)
-			if !ok {
-				return nil
-			}
-			if have := src.Counters[kind]; have < n {
-				n = have
-			}
-			if n <= 0 {
-				continue
-			}
-			if err := (AddCounter{Target: from, Kind: kind, N: -n}).Apply(ctx); err != nil {
-				return err
-			}
-			if err := (AddCounter{Target: to, Kind: kind, N: n}).Apply(ctx); err != nil {
-				return err
-			}
-		}
-		return nil
+		_, err := MoveCountersOfEachKind(ctx, from, to, picked)
+		return err
 	})
 
 // b14PutCounters puts a set of counters, keyed by kind, on a

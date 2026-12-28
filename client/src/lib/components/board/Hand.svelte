@@ -78,6 +78,9 @@
   interface Props {
     hand: ZoneView;
     isSelf: boolean;
+    // #9354: a teammate's hand, which the viewer may look at (CR 809.7,
+    // 810.5). Only its label differs from an opponent's.
+    isTeammate?: boolean;
     // #5922: on an opponent's hand, called only for a card the server
     // marks `castable_here` for this viewer (a rule over that hand).
     onPlayCard?: (card: CardView) => void;
@@ -142,6 +145,7 @@
   const {
     hand,
     isSelf,
+    isTeammate = false,
     onPlayCard,
     onDragCast,
     onActivateAbility,
@@ -746,7 +750,7 @@
   class:scroll={fit.scroll}
   style:--hand-overlap={overlap}
   role={isSelf ? "region" : undefined}
-  aria-label={isSelf ? L.yourHand : "opponent hand"}
+  aria-label={isSelf ? L.yourHand : isTeammate ? L.teammateHand : "opponent hand"}
   data-area={isSelf ? "" : undefined}
   onpointerenter={isSelf ? () => tutorialEmit("hand-hovered") : undefined}
 >

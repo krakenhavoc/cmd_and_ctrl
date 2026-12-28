@@ -6545,8 +6545,15 @@ func (g *Game) stateBasedActionsLocked() (fired, left bool) {
 		leaving = append(leaving, l.p)
 	}
 	doneLeaving := g.beginLeavingTogetherLocked(leaving...)
+	var batch lossBatch
+	if len(losers) > 0 {
+		batch = make(lossBatch, len(losers))
+	}
 	for _, l := range losers {
-		if g.leaveGameLocked(l.p, l.cause, uuid.Nil) {
+		batch[l.p.ID] = l.cause
+	}
+	for _, l := range losers {
+		if g.leaveGameAsLocked(l.p, departure{cause: l.cause, batch: batch}) {
 			left = true
 			fired = true
 		}
@@ -6960,7 +6967,7 @@ func (g *Game) sbaLossCauseLocked(p *Player, drew bool) (LossCause, bool) {
 	if poison < p.Poison {
 		poison = p.Poison
 	}
-	if poison >= g.poisonLethalLocked(p)+g.poisonToleranceLocked(p) && g.canLoseLocked(p, LossPoison) {
+	if poison >= g.poisonLossAtLocked(p) && g.canLoseLocked(p, LossPoison) {
 		return LossPoison, true
 	}
 	if g.commanderDamageCountsLocked() && p.IsDeadByCommanderDamage(g.Settings.CommanderDamage) && g.canLoseLocked(p, LossCommanderDamage) {
@@ -7006,12 +7013,31 @@ func (g *Game) eliminatePlayerLocked(p *Player) {
 // The elimination event is emitted BEFORE the objects go, so anything
 // watching a player lose the game sees the board they lost with.
 func (g *Game) leaveGameLocked(p *Player, cause LossCause, source uuid.UUID) bool {
+	return g.leaveGameAsLocked(p, departure{cause: cause, source: source})
+}
+
+// departure is how one player leaves the game.
+type departure struct {
+	cause LossCause
+	// source is the object whose effect made them lose, if any.
+	source uuid.UUID
+	// with is, for LossTeam, the player whose loss took them out.
+	with uuid.UUID
+	// batch is the losses applied together with this one, if any.
+	batch lossBatch
+}
+
+// leaveGameAsLocked is leaveGameLocked for a departure that is one of a
+// batch, or a teammate's.
+//
+// Caller must hold g.mu.
+func (g *Game) leaveGameAsLocked(p *Player, d departure) bool {
 	if p.Eliminated {
 		return false
 	}
 	defer g.beginLeavingTogetherLocked(p)()
 	p.Eliminated = true
-	p.LossCause = cause
+	p.LossCause = d.cause
 	p.AttemptedEmptyDraw = false
 	// #4912: what they had, before anything below takes it away. Their
 	// face-down exiled cards are revealed on the way out only when the
@@ -7042,13 +7068,22 @@ func (g *Game) leaveGameLocked(p *Player, cause LossCause, source uuid.UUID) boo
 	if g.gameGoesOnWithoutLocked(p) {
 		g.revealFaceDownOwnedByLocked(p.ID)
 	}
+	// #9351: the log's poison line says ten unless told otherwise.
+	poisonAt := 0
+	if d.cause == LossPoison {
+		if n := g.poisonLossAtLocked(p); n != PoisonLethal {
+			poisonAt = n
+		}
+	}
 	g.EmitEvent(Event{
-		Kind:   EventPlayerEliminated,
-		Actor:  p.ID,
-		Source: source,
-		CardID: source,
-		Label:  string(cause),
-		Amount: asBegan,
+		Kind:         EventPlayerEliminated,
+		Actor:        p.ID,
+		Source:       d.source,
+		CardID:       d.source,
+		Target:       d.with,
+		Label:        string(d.cause),
+		Amount:       asBegan,
+		PoisonLethal: poisonAt,
 		// The names the log keeps for what is about to go.
 		PublicNames: g.departingPublicNamesLocked(p),
 	})
@@ -7068,7 +7103,7 @@ func (g *Game) leaveGameLocked(p *Player, cause LossCause, source uuid.UUID) boo
 		g.leaveGameObjectsLocked(p.ID)
 	}
 	// CR 810.8a, 810.8b (ADR 0248 §4): the team leaves with them.
-	g.teamLeavesWithLocked(p, cause, source)
+	g.teamLeavesWithLocked(p, d)
 	return true
 }
 

@@ -60,10 +60,7 @@ func init() {
 				},
 				Replace: func(ev *game.ReplacementEvent, _ *game.Game, src *game.Card) error {
 					// "Thopter" is a word of the Automaton's text (#4005).
-					ev.TokenGroups = append(ev.TokenGroups, game.TokenGroup{
-						Template: src.TokenThroughText(effects.TokenCard("1/1 colorless Thopter artifact with flying")),
-						Count:    1,
-					})
+					ev.AddTokens(src.TokenThroughText(effects.TokenCard("1/1 colorless Thopter artifact with flying")), 1)
 					return nil
 				},
 				Controller: func(_ *game.ReplacementEvent, _ *game.Game, src *game.Card) uuid.UUID {

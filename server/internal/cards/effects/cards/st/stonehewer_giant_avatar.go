@@ -54,17 +54,25 @@ func stonehewerGiantAvatarEquip(g *game.Game, item *game.StackItem) error {
 	if !ok {
 		return nil
 	}
-	made, err := g.CreateTokensForEffect(ctx.Controller(), effects.CopiedToken(effects.TokenCopyTemplateFromCard(card)), 1, game.TokenEntryOptions{})
-	if err != nil {
-		return err
-	}
-	for _, id := range made {
-		if err := attachTokenTo(g, id, creature); err != nil {
+	return effects.CreateTokenCopiesThen(ctx, ctx.Controller(), effects.TokenCopyTemplateFromCard(card), 1,
+		effects.WithCarry(ctx.ItemTail(stonehewerGiantAvatarAttach), creature))
+}
+
+// stonehewerGiantAvatarAttach is "attach that Equipment to that creature"
+// (Carry), once the token has entered. A token that isn't an Equipment (another
+// effect changed what was created) isn't attached. An on-disk key: never
+// renamed, never reused.
+var stonehewerGiantAvatarAttach = effects.CardTail("then/stonehewer-giant-avatar-attach", func(ctx *effects.Context, o game.TailOutcome) error {
+	for _, id := range o.IDs {
+		if c, ok := ctx.Game.LookupCardForEffect(id); !ok || !c.HasSubtype("Equipment") {
+			continue
+		}
+		if err := attachTokenTo(ctx.Game, id, effects.TailCarry0(o)); err != nil {
 			return err
 		}
 	}
 	return nil
-}
+})
 
 func attachTokenTo(g *game.Game, equipment, creature uuid.UUID) error {
 	return g.AttachForEffect(equipment, game.TargetRef{Kind: game.TargetCard, ID: creature})

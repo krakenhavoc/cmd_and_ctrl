@@ -210,6 +210,9 @@ func (l *Lobby) syncStateLocked(entry *gameEntry) {
 	// from the snapshot; the meta's copy is refreshed wherever the
 	// state is (ADR 0222 §1).
 	syncFormatLocked(entry)
+	if closeGapsLocked(entry) {
+		l.persistSeatsLocked(entry)
+	}
 	// The count is read before the state: an undo between the two is
 	// seen by the next sync, which its commit wakes watchEnd for.
 	reopens := entry.room.Reopens()

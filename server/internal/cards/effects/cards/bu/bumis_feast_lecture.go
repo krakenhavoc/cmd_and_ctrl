@@ -26,16 +26,21 @@ func init() {
 		Name:         "Bumi's Feast Lecture",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EarthbendTargets(),
-		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
-			land := effects.FirstLegalBattlefieldTarget(ctx)
-			if land == uuid.Nil {
-				return nil
-			}
-			if err := (effects.CreateToken{Template: effects.FoodToken(), N: 1}).Apply(ctx); err != nil {
-				return err
-			}
-			foods := effects.CountControlled(ctx.Game, ctx.Controller(), func(c game.Card) bool { return effects.FoodFor(ctx.Game, ctx.Controller(), c) })
-			return effects.Earthbend{Target: land, N: 2 * foods}.Apply(ctx)
-		},
+		OnResolve: effects.ResolveSteps(
+			effects.Instruction(func(ctx *effects.Context) error {
+				if effects.FirstLegalBattlefieldTarget(ctx) == uuid.Nil {
+					return nil
+				}
+				return effects.CreateToken{Template: effects.FoodToken(), N: 1}.Apply(ctx)
+			}),
+			effects.Instruction(func(ctx *effects.Context) error {
+				land := effects.FirstLegalBattlefieldTarget(ctx)
+				if land == uuid.Nil {
+					return nil
+				}
+				foods := effects.CountControlled(ctx.Game, ctx.Controller(), func(c game.Card) bool { return effects.FoodFor(ctx.Game, ctx.Controller(), c) })
+				return effects.Earthbend{Target: land, N: 2 * foods}.Apply(ctx)
+			}),
+		),
 	})
 }

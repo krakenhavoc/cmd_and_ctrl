@@ -11,6 +11,7 @@
 import type { DockRequest } from "./dock";
 import { L } from "./labels";
 import type { GameView, PlayerView } from "./protocol";
+import { playerNames } from "./teams";
 
 /** ADR 0162's away time: a hidden tab shows "away" once it has lasted this long. */
 export const HIDDEN_CHIP_AFTER_MS = 2 * 60 * 1000;
@@ -150,6 +151,47 @@ export function awayOfferRequest(o: AwayOfferOptions): DockRequest {
         disabled: o.busy,
         onPress: () => o.onAnswer("wait"),
       },
+    ],
+    rowLayout: "wrap",
+    primary: null,
+    secondary: [],
+  };
+}
+
+export interface AwayConcedeConfirmOptions {
+  seat: PlayerView;
+  // The teammates who go out with them (teams.ts goesOutWith); never empty.
+  out: PlayerView[];
+  viewerID: string | null | undefined;
+  busy: boolean;
+  onConcede: () => void;
+  onCancel: () => void;
+}
+
+/**
+ * The question before "Concede for <name>" when it puts out more players
+ * than the one who is gone (#9352): it names each of them. A player who
+ * leaves alone is conceded in one press, as at any table without teams.
+ */
+export function awayConcedeConfirmRequest(o: AwayConcedeConfirmOptions): DockRequest {
+  const name = seatName(o.seat);
+  const others = o.out.filter((s) => s.id !== o.viewerID);
+  const mine = others.length < o.out.length;
+  const who = [...(mine ? ["You"] : []), ...(others.length ? [playerNames(others)] : [])];
+  const goes = mine || o.out.length > 1 ? "go" : "goes";
+  return {
+    rank: "choice",
+    label: L.awayConcedeConfirm,
+    tag: "away",
+    tone: "danger",
+    question: `Concede for ${name}?`,
+    detail: `${who.join(" and ")} ${goes} out too, and ${mine ? "your" : "their"} team loses the game.`,
+    hint: "This can't be undone.",
+    // The dialog, not a button: a second Enter must not concede.
+    focus: "dialog",
+    row: [
+      { id: "confirm-concede", label: L.awayConcede(name), disabled: o.busy, onPress: o.onConcede },
+      { id: "cancel-concede", label: L.cancel, disabled: o.busy, onPress: o.onCancel },
     ],
     rowLayout: "wrap",
     primary: null,

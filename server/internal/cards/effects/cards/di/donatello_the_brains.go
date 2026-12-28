@@ -41,7 +41,7 @@ func init() {
 				return ev.Kind == game.RepEventCreateTokens && ev.TokenCount() > 0 && ev.TokenController == src.Controller
 			},
 			Replace: func(ev *game.ReplacementEvent, _ *game.Game, _ *game.Card) error {
-				ev.TokenGroups = append(ev.TokenGroups, donatelloMutagenGroup(ev.TokenGroups))
+				ev.AddTokens(effects.RuleDefinedToken(effects.MutagenToken()), 1)
 				return nil
 			},
 			Controller: func(_ *game.ReplacementEvent, _ *game.Game, src *game.Card) uuid.UUID {
@@ -50,29 +50,4 @@ func init() {
 			Label: "Donatello, the Brains: plus a Mutagen token",
 		}},
 	})
-}
-
-// donatelloMutagenGroup is the one Mutagen the replacement adds, carrying
-// the creation's own clauses from the first group that makes anything.
-// Granted keywords are abilities and stay behind (the card's ruling); an
-// Aura host and a "blocking" clause are about the token that names them.
-func donatelloMutagenGroup(groups []game.TokenGroup) game.TokenGroup {
-	g := game.TokenGroup{Template: effects.RuleDefinedToken(effects.MutagenToken()), Count: 1}
-	for _, from := range groups {
-		if from.Count <= 0 {
-			continue
-		}
-		g.Entry.Tapped = from.Entry.Tapped
-		if len(from.Entry.Counters) > 0 {
-			g.Entry.Counters = make(map[string]int, len(from.Entry.Counters))
-			for k, n := range from.Entry.Counters {
-				g.Entry.Counters[k] = n
-			}
-		}
-		g.Attacking = from.Attacking
-		g.AttackOpponent = from.AttackOpponent
-		g.CreatedWith = from.CreatedWith
-		break
-	}
-	return g
 }

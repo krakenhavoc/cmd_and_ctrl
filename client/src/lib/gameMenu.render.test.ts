@@ -374,6 +374,25 @@ describe("GameMenu", () => {
     expect(m.container.querySelector('[role="dialog"]')).toBeNull();
   });
 
+  it("names the teammate who goes out too, at a team table only (#9352)", async () => {
+    const textOf = async (over: Partial<GameMenuOptions>) => {
+      const m = mountMenu(over);
+      await open(m.trigger);
+      click(item(m.container, "Concede…")!);
+      await settle();
+      return m.container
+        .querySelector('[aria-label="concede the game?"] .confirm-body')!
+        .textContent!.replace(/\s+/g, " ")
+        .trim();
+    };
+    expect(await textOf({ goesOutToo: "Bo" })).toBe(
+      "Bo will go out with you, and your team loses the game. This can't be undone.",
+    );
+    expect(await textOf({ goesOutToo: "" })).toBe(
+      "You'll be eliminated and keep watching as a spectator. This can't be undone.",
+    );
+  });
+
   it("says a concession can be undone only when it can (#9505)", async () => {
     const said = async (over: Partial<GameMenuOptions>) => {
       const m = mountMenu(over);

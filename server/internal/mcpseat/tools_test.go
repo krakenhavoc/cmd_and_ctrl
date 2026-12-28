@@ -467,6 +467,33 @@ func TestGameOverSaysYouWon(t *testing.T) {
 	}
 }
 
+// #9350: a game several players won, a team above all, says so too.
+func TestGameOverNamesSeveralWinners(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		won  bool
+		want string
+	}{
+		{"won", true, "outcome: you won, with «Bob» (effect)"},
+		{"lost", false, "outcome: you lost — «Bob» win (effect)"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			f := newFakeServer(t)
+			s := newTestSeat(t, nil)
+			joinFake(t, f, s)
+			v := f.baseView("ended")
+			v.Outcome = &protocol.OutcomeView{Kind: "win", Winners: []string{f.oppID.String()}, Cause: "effect"}
+			if tc.won {
+				v.Outcome.Winners = append(v.Outcome.Winners, f.playerID.String())
+			}
+			f.setState(v, nil, false)
+			if r, _ := s.WaitForDecision(context.Background(), WaitInput{TimeoutS: 5}); !strings.Contains(r.Text, tc.want) {
+				t.Fatalf("want %q in:\n%s", tc.want, r.Text)
+			}
+		})
+	}
+}
+
 func TestGameOverReportsAndDeletesTheSession(t *testing.T) {
 	f := newFakeServer(t)
 	s := newTestSeat(t, nil)

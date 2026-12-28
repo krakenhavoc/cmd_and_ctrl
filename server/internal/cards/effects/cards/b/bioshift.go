@@ -61,12 +61,6 @@ var bioshiftMoved = effects.NumberThen("number/s82-old-b411-bioshift-move",
 			return nil
 		}
 		from, to := r.Carry[0], r.Carry[1]
-		if !effects.OnBattlefield(ctx.Game, from) || !effects.OnBattlefield(ctx.Game, to) {
-			return nil
-		}
-		moved, err := effects.SocB9RemoveCounters(ctx, from, game.CounterPlusOne, r.Number)
-		if err != nil || moved <= 0 {
-			return err
-		}
-		return effects.AddCounter{Target: to, Kind: game.CounterPlusOne, N: moved}.Apply(ctx)
+		_, err := effects.MoveCounters(ctx, from, to, game.CounterPlusOne, r.Number)
+		return err
 	})

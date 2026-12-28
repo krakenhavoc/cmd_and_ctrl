@@ -1,6 +1,10 @@
 package effects
 
-import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+import (
+	"github.com/google/uuid"
+
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+)
 
 // UntappedCreatureYouControl is "untapped creatures you control" as a static's
 // subject (Builder's Blessing): a creature the source's controller controls
@@ -48,18 +52,14 @@ func PumpTargetAndItsSoulbondPartner(item *game.StackItem, ctx *Context) error {
 // creature tokens with haste, sacrificed at the beginning of the next end step.
 func ThatcherRevoltTokens(g *game.Game, item *game.StackItem) error {
 	ctx := NewContext(g, item)
-	ids, err := g.CreateTokensForEffect(item.Controller, ctx.TextToken(TokenCard("1/1 red Human")), 3,
-		game.TokenEntryOptions{Keywords: []string{"haste"}})
-	if err != nil || len(ids) == 0 {
-		return err
-	}
-	return ScheduleDelayedTrigger{
-		At:         game.StepEnd,
+	return g.CreateTokensKeyedForEffect(game.TokenCreation{
 		Controller: item.Controller,
-		Label:      "Thatcher Revolt — sacrifice the tokens",
-		Cards:      ids,
-		Body:       SacrificeListedCardsBody,
-	}.Apply(ctx)
+		Source:     ctx.Source(),
+		Groups: []game.TokenGroup{{
+			Template: ctx.TextToken(TokenCard("1/1 red Human")), Count: 3,
+			Entry: game.TokenEntryOptions{Keywords: []string{"haste"}},
+		}},
+	}, WithTheTokens{Card: "Thatcher Revolt", Sacrifice: true}.Then(ctx, uuid.Nil))
 }
 
 // LairDelveBody is Lair Delve: reveal the top two cards of your library, put

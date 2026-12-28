@@ -47,11 +47,15 @@ The variant works in any format. The CR 903 commander rules apply as usual, exce
 
 **Not offered yet.** Both the lobby's settings route and `set_table_settings` refuse to turn the option on (`ErrTwoHeadedGiantNotOffered`, 400) until shared team turns (§7, slice 2) and the client (slice 3) land. This is the same approach ADR 0231 took with Archenemy.
 
+*(Amendment, 2026-12-28, #9355.)* Turning the option on is refused where the table could never start: in a format that seats two (`ErrTwoHeadedGiantFormat`, as Emperor's `ErrEmperorFormat`), and beside Emperor or Star (CR 800.2), which until now only `Start` refused. A table saved with such a pair keeps it until the host changes one of the two, so its other settings still work.
+
 ### 2. Teams and seats
 
 `Player.Team` is plain data: 1 or 2, and 0 at a table without teams. The team comes from the seat: seats 0 and 1 are team 1, and seats 2 and 3 are team 2. That way teammates always sit next to each other (CR 805.1, 810.3), and a host moves a player to the other team by moving their seat in the lobby. A team's first seat is its primary player (CR 805.2, `PrimaryPlayerLocked`).
 
 Bots can fill any seat, so a bot can be a teammate.
+
+*(Amendment, 2026-12-28, #9353.)* Before the start a seat keeps its number when another one is freed, here and at an Emperor table, so a removal no longer moves the players after it to the other team. The next to sit down takes the first open place. The gap is the lobby's alone (`SeatInfo.Seat` and the `seats` row, `seat_place.go`): the engine's seats stay a list without gaps in the same order, and Start needs a full table, where the two agree. Every other table closes up as before.
 
 ### 3. Shared life and poison: one number, written on both seats
 
@@ -65,13 +69,19 @@ The engine keeps writing a change to the one player it happened to, which is wha
 
 A team's starting life is CR 103.4a's 30. The exception is a host who has moved the table's `starting_life` away from its format's default; the team then starts at that number. That covers the 60-life Commander Two-Headed Giant house rule without a second setting. The CR has no Commander-specific starting life for Two-Headed Giant (CR 903 doesn't mention it), so 30 is the default because that is what the rules say. `setUpTeamLifeLocked` runs at the end of `beginPregameLocked`, so a restart (CR 727) and a new game of a match start the same way.
 
+*(Amendment, 2026-12-28, #9355.)* That reading could not tell a host's 40 from the Commander default, so a chosen 40 started the teams at 30, and the lobby and settings said 40 while they did. `TableSettings.startingLifeChosen` (additive in v9) now records that the host set the format's own number at a Two-Headed Giant table. `EffectiveStartingLife` is the one reading of the starting life, and what the seats, the settings on the wire, the log and `Start` all use. A saved table without the field reads as before.
+
 ### 4. Winning and losing as a team
 
-- **The team leaves together.** `leaveGameLocked`, the one door that both a loss and a concession go through, takes the player's teammates out with the same cause (CR 810.8a, 810.8b; `teamLeavesWithLocked`).
+- **The team leaves together.** `leaveGameLocked`, the one door that both a loss and a concession go through, takes the player's teammates out too (CR 810.8a, 810.8b; `teamLeavesWithLocked`). *(Amendment, 2026-12-27, [#9351](https://github.com/krakenhavoc/cmd_and_ctrl/issues/9351).)* They leave with a cause of their own, `LossTeam` (`"team"`), and the event's `Target` is the player whose loss it was. This ADR first gave them the same cause, so the log said a player had conceded, or been decked, when only their teammate had.
+  - A teammate whose own loss applies in the same batch keeps it. A team at 0 life or 15 poison is two such losses, and so are two empty libraries.
+  - The cause is a new value of `Player.LossCause`, `loss_cause` and the event's label, so it is additive in the snapshot. An old snapshot or log keeps the causes it was written with.
+  - The statistics count the teammate's exit as the team's: the kind and the killer are the other player's. `conceded` is only the player who did.
 - **Can't lose, can't win.** `canLoseLocked` reads every teammate's gates, so one player's "can't lose" covers the whole team. `winGateLocked` does the same for "can't win" (CR 810.8a, including the Platinum Angel example).
 - **"Your opponents".** A `GateOpponents` gate reads CR 102.3's opponents (`gateAppliesTo`), so a player's Platinum Angel doesn't stop their own teammate winning.
-- **Poison.** `poisonLethalLocked` makes the loss threshold 15 at a team table (CR 704.6b, 810.8d) instead of 704.5c's 10. CR 810.11's larger teams don't exist here, because the seat count is fixed at four.
-- **Last team standing.** `checkGameOverLocked` ends the game when every player left is on one team, and that team wins as a team: `GameOutcome.WinnerSeats` names both seats (CR 104.2a read with 102.3). `gameGoesOnWithoutLocked` replaces `survivingSeatsLocked() > 1` on the departure path. A team's departure therefore ends the game *before* its objects are stripped, and the final board stays as it was (ADR 0060 Decision 5).
+- **Poison.** `poisonLethalLocked` makes the loss threshold 15 at a team table (CR 704.6b, 810.8d) instead of 704.5c's 10. The log's line gives the count that applied (`Event.PoisonLethal`, set only when it is not ten; #9351). CR 810.11's larger teams don't exist here, because the seat count is fixed at four.
+- **Last team standing.** `checkGameOverLocked` ends the game when every player left is on one team, and that team wins as a team: `GameOutcome.WinnerSeats` names both seats (CR 104.2c). `gameGoesOnWithoutLocked` replaces `survivingSeatsLocked() > 1` on the departure path. A team's departure therefore ends the game *before* its objects are stripped, and the final board stays as it was (ADR 0060 Decision 5).
+- **A win by a card** *(amendment, 2026-12-27, [#9350](https://github.com/krakenhavoc/cmd_and_ctrl/issues/9350))*. An effect that says a player wins names their teammate too (CR 810.8a): `endGameWithWinnersLocked`, the one door for a win by effect, adds the team (`withWinningTeamsLocked`), so `GameOutcome.WinnerSeats` names both seats and `Winner` is empty, as for the last team standing. The gate is read first, for the whole team: a "can't win" on either teammate is one prevented win, and nobody wins. When an effect makes every player win, both teams do.
 - **"If you would lose, instead…" (CR 614.6).** This is read only for the player whose loss it is. The teammate who leaves with them is not asked again: CR 810.8a makes the team's loss one event.
 
 ### 5. Commander damage is per player

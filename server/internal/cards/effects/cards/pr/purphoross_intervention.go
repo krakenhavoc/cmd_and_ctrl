@@ -30,11 +30,7 @@ func init() {
 			effects.ModeDoing("Create an X/1 red Elemental creature token with trample and haste. Sacrifice it at the beginning of the next end step.",
 				nil,
 				func(_ *game.StackItem, ctx *effects.Context, _ int) error {
-					made, err := effects.PurphorossInterventionElemental(ctx, ctx.X())
-					if err != nil {
-						return err
-					}
-					return effects.S82OneB12SacrificeAtEnd(ctx, "Purphoros's Intervention — sacrifice the Elemental", made)
+					return effects.PurphorossInterventionElemental(ctx, ctx.X())
 				}),
 			effects.ModeDoing("Purphoros's Intervention deals twice X damage to target creature or planeswalker.",
 				effects.TargetPermanent("target creature or planeswalker", effects.Or(effects.Creature(), effects.Planeswalker())),

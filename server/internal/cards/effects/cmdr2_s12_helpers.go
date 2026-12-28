@@ -11,15 +11,15 @@ import (
 // cmdr2S12ElementalSpectacle is Elemental Spectacle's resolution: one 5/5
 // red and green Elemental per colour among the controller's permanents,
 // then life equal to the creatures the controller now controls.
-func Cmdr2S12ElementalSpectacle(item *game.StackItem, ctx *Context) error {
-	n := len(ColorsAmongPermanentsYouControl(ctx.Game, item.Controller))
-	if n > 0 {
-		if err := (CreateToken{Template: TokenCard("5/5 red and green Elemental"), N: n}).Apply(ctx); err != nil {
-			return err
-		}
-	}
-	return GainLife{Amount: CreaturesControlledBy(ctx.Game, item.Controller)}.Apply(ctx)
-}
+var Cmdr2S12ElementalSpectacle = ResolveSteps(
+	Instruction(func(ctx *Context) error {
+		n := len(ColorsAmongPermanentsYouControl(ctx.Game, ctx.Controller()))
+		return CreateToken{Template: TokenCard("5/5 red and green Elemental"), N: n}.Apply(ctx)
+	}),
+	Instruction(func(ctx *Context) error {
+		return GainLife{Amount: CreaturesControlledBy(ctx.Game, ctx.Controller())}.Apply(ctx)
+	}),
+)
 
 // cmdr2S12CreatureCountElementalToken is the green and white Elemental of
 // Vernal Sovereign (Lorwyn Eclipsed Commander): "This token's power and

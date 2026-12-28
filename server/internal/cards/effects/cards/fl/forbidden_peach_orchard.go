@@ -60,16 +60,7 @@ func init() {
 	chaos := effects.WheneverChaosEnsues("Forbidden Peach Orchard — create an 0/0 green Worm creature token with trample and put X +1/+1 counters on it, where X is the number of Foods on the battlefield",
 		func(g *game.Game, item *game.StackItem) error {
 			ctx := effects.NewContext(g, item)
-			ids, err := g.CreateTokensForEffect(item.Controller, ctx.TextToken(effects.F195WormToken()), 1, game.TokenEntryOptions{})
-			if err != nil {
-				return err
-			}
-			for _, id := range ids {
-				if err := (effects.AddCounter{Target: id, Kind: game.CounterPlusOne, N: effects.FoodsOnTheBattlefield(g, item.Controller)}).Apply(ctx); err != nil {
-					return err
-				}
-			}
-			return nil
+			return effects.CreateToken{Controller: item.Controller, Template: effects.F195WormToken(), N: 1, Then: ctx.ItemTail(orchardWormCounters)}.Apply(ctx)
 		})
 	effects.Register(effects.Spec{
 		OracleID:     "2c8f3a32-6dc7-42e4-9a14-2ff376e157d0",
@@ -78,6 +69,12 @@ func init() {
 		Triggered:    []game.TriggeredAbility{walk, tap, chaos},
 	})
 }
+
+// orchardWormCounters is "put X +1/+1 counters on it, where X is the number of
+// Foods on the battlefield". An on-disk key, never renamed, never reused.
+var orchardWormCounters = effects.CountersOnTheTokens("f195/orchard-worm-counters", func(ctx *effects.Context) int {
+	return effects.FoodsOnTheBattlefield(ctx.Game, ctx.Controller())
+})
 
 // orchardNext asks the next player in turn order about the land clause once
 // one has answered. A keyed tail; an on-disk key, never renamed, never reused.

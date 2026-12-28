@@ -85,8 +85,6 @@ func gatewatchBeaconMove(g *game.Game, item *game.StackItem) error {
 	if !(gatewatchBeaconHasLoyalty{}).Holds(ctx) {
 		return nil
 	}
-	if err := (effects.AddCounter{Target: item.SourceCardID, Kind: game.CounterLoyalty, N: -1}).Apply(ctx); err != nil {
-		return err
-	}
-	return effects.AddCounter{Target: walker, Kind: game.CounterLoyalty, N: 1}.Apply(ctx)
+	_, err := effects.MoveCounters(ctx, item.SourceCardID, walker, game.CounterLoyalty, 1)
+	return err
 }

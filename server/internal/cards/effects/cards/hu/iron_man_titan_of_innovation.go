@@ -39,16 +39,15 @@ func init() {
 		PrintedKeywords: []string{"flying", "haste"},
 		Triggered: []game.TriggeredAbility{
 			effects.WheneverThisAttacks("Genius Industrialist — create a Treasure token, then you may sacrifice a noncreature artifact",
-				ironManGeniusIndustrialist),
+				effects.Do(effects.CreateToken{Template: effects.TreasureToken(), N: 1}, effects.Instruction(ironManGeniusIndustrialist))),
 		},
 	})
 }
 
-func ironManGeniusIndustrialist(g *game.Game, item *game.StackItem) error {
-	ctx := effects.NewContext(g, item)
-	if err := (effects.CreateToken{Template: effects.TreasureToken(), N: 1}).Apply(ctx); err != nil {
-		return err
-	}
+// ironManGeniusIndustrialist is "then you may sacrifice a noncreature
+// artifact", which the new Treasure is.
+func ironManGeniusIndustrialist(ctx *effects.Context) error {
+	g, item := ctx.Game, ctx.Item
 	var candidates []uuid.UUID
 	for _, c := range g.BattlefieldCardsForEffect() {
 		if c.Controller == item.Controller && c.IsArtifact() && !c.IsCreature() && !g.CantBeSacrificedForEffect(c.InstanceID) {

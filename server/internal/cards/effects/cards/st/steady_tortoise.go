@@ -1,6 +1,8 @@
 package cardsst
 
 import (
+	"github.com/google/uuid"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
@@ -47,17 +49,10 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{Tokens: 1, CreatureTokens: 1},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
-			ids, err := ctx.Game.CreateTokensForEffect(ctx.Controller(), ctx.TextToken(effects.TokenCard("1/1 white Rabbit")), 1, game.TokenEntryOptions{})
-			if err != nil {
-				return err
-			}
-			for _, id := range ids {
-				if err := (effects.GrantKeywordUntilEOT{Target: id, Keywords: []string{"haste"},
-					Label: "Harried Dash — the Rabbit gains haste until end of turn"}).Apply(ctx); err != nil {
-					return err
-				}
-			}
-			return nil
+			return effects.CreateToken{
+				Template: effects.TokenCard("1/1 white Rabbit"), N: 1,
+				Then: effects.WithTheTokens{Card: "Harried Dash", Gain: []string{"haste"}, UntilEOT: true}.Then(ctx, uuid.Nil),
+			}.Apply(ctx)
 		},
 	})
 }

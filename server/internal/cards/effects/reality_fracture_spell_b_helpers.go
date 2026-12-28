@@ -68,16 +68,10 @@ func RfSpellBGreatestPowerYouControl(ctx *Context, player uuid.UUID) int {
 // rfSpellBCadetWithHaste is "Create a 2/2 colorless Wizard Soldier
 // creature token named Cadet. It gains haste until end of turn."
 func RfSpellBCadetWithHaste(_ *game.StackItem, ctx *Context, _ int) error {
-	made, err := ctx.Game.CreateTokensForEffect(ctx.Controller(), ctx.TextToken(TokenCard("2/2 colorless Wizard Soldier named Cadet")), 1, game.TokenEntryOptions{})
-	if err != nil {
-		return err
-	}
-	for _, id := range made {
-		if err := (GrantKeywordUntilEOT{Target: id, Keywords: []string{"haste"}, Label: "Cadet gains haste until end of turn"}).Apply(ctx); err != nil {
-			return err
-		}
-	}
-	return nil
+	return CreateToken{
+		Template: TokenCard("2/2 colorless Wizard Soldier named Cadet"), N: 1,
+		Then: WithTheTokens{Card: "Cadet", Gain: []string{"haste"}, UntilEOT: true}.Then(ctx, uuid.Nil),
+	}.Apply(ctx)
 }
 
 // rfSpellBCounterNoncreatureUnlessPays is Theorix Charm's first bullet.

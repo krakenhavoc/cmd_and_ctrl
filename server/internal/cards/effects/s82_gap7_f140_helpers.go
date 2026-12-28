@@ -122,14 +122,10 @@ var karlachSoughtSpell = CardTail("then/s82-gap7-f140-karlach-sought-spell", fun
 // KarlachZealotTokenAndTeam is "create a 2/2 white Knight creature token.
 // Creatures you control get +1/+1 and gain haste until end of turn." The
 // creatures are read after the token exists, so it is pumped too (CR 611.2c).
-func KarlachZealotTokenAndTeam(g *game.Game, item *game.StackItem) error {
-	ctx := NewContext(g, item)
-	if err := (CreateToken{Template: TokenCard("2/2 white Knight"), N: 1}).Apply(ctx); err != nil {
-		return err
-	}
+var KarlachZealotTokenAndTeam = Do(CreateToken{Template: TokenCard("2/2 white Knight"), N: 1}, Instruction(func(ctx *Context) error {
 	return UntilEndOfTurn(ctx, uuid.Nil, And(Creature(), YouControl()),
 		"Karlach, Tiefling Zealot — +1/+1 and haste", game.ModifyPTMod(1, 1), game.AddKeywordsMod("haste"))
-}
+}))
 
 // PerpetuallyPumpHandCreatures is "creature cards in your hand perpetually
 // get +p/+t" (S7-04), over the cards in the hand as the ability resolves.

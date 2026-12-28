@@ -46,19 +46,26 @@ func init() {
 			effects.WhenThisEnters("Pirk, Heroic Captain — create a legendary Spacecraft token and name it",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
-					ids, err := g.CreateTokensForEffect(item.Controller, ctx.TextToken(spacecraft), 1, game.TokenEntryOptions{})
-					if err != nil || len(ids) == 0 {
-						return err
-					}
-					names := effects.NamesOfYourPermanents(g, item.Controller, ids[0], func(c *game.Card) bool { return effects.IsLegendary(c) })
-					return effects.NameTheToken(g, item.Controller, item.SourceCardID, ids[0],
-						"Pirk, Heroic Captain — name the Spacecraft", effects.NewNameSpacecraft, names)
+					return effects.CreateToken{Controller: item.Controller, Template: spacecraft, N: 1, Then: ctx.ItemTail(pirkNameIt)}.Apply(ctx)
 				}),
 			effects.On(game.EventFullyStationed, pirkYouFullyStation,
 				"Pirk, Heroic Captain — whenever you fully station a Spacecraft, draw a card", effects.Do(effects.DrawCards{N: 1})),
 		},
 	})
 }
+
+// pirkNameIt is "name it", once the token has entered. An on-disk key: never
+// renamed, never reused.
+var pirkNameIt = effects.CardTail("then/pirk-heroic-captain-name", func(ctx *effects.Context, o game.TailOutcome) error {
+	for _, id := range o.IDs {
+		names := effects.NamesOfYourPermanents(ctx.Game, ctx.Controller(), id, func(c *game.Card) bool { return effects.IsLegendary(c) })
+		if err := effects.NameTheToken(ctx.Game, ctx.Controller(), ctx.Source(), id,
+			"Pirk, Heroic Captain — name the Spacecraft", effects.NewNameSpacecraft, names); err != nil {
+			return err
+		}
+	}
+	return nil
+})
 
 // pirkYouFullyStation is "you fully station a Spacecraft": the counters
 // that reached its highest station number were put by Pirk's controller.
