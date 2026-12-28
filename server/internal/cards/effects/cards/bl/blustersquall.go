@@ -21,7 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "2dfad8c3-1973-4fc8-971d-f66cacd88070",
 		Name:         "Blustersquall",
-		Purpose:      game.Purpose{Answers: game.AnswerRestrict},
+		Purpose:      game.Purpose{Targets: game.ForTargets(effects.TapsTarget(0)), Answers: game.AnswerRestrict},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature you don't control", effects.YouDontControl()),
 		AlternativeCosts: []game.AlternativeCost{

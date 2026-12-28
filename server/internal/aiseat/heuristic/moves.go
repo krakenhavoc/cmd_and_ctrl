@@ -1815,7 +1815,7 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 	castEntry := func(t targetRef) *protocol.TargetPurposeView {
 		// #7575 (copy_held_legend.go): a declared token copy is read only
 		// where the legend rule takes it.
-		return p.copyEntry(st, t, entryAtTapped(entryAtEvenSplit(entryAtDrawsX(entryAtX(entryAtKicker(p.giftEntry(st, castEntryFor(card, cp, t), cp.XValue), cp, p.cfg.PriceKickedDamage), cp.XValue, p.cfg.PriceXPumps), cp.XValue, p.cfg.PriceTargetDrawsX), picksFor(targets, t), p.cfg.PriceEvenSplitDamage), len(cp.TeamworkIDs)))
+		return p.copyEntry(st, t, entryAtTapped(entryAtEvenSplit(entryAtDrawsX(entryAtX(entryAtKicker(p.giftEntry(st, p.spellTapEntry(castEntryFor(card, cp, t)), cp.XValue), cp, p.cfg.PriceKickedDamage), cp.XValue, p.cfg.PriceXPumps), cp.XValue, p.cfg.PriceTargetDrawsX), picksFor(targets, t), p.cfg.PriceEvenSplitDamage), len(cp.TeamworkIDs)))
 	}
 	// #9157: a gift that gives the bot nothing is kept for later, not
 	// aimed at somebody else (gift_to_player.go).
@@ -1850,6 +1850,8 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		return castHarmful(card, cp, t) || p.castRemovesOwn(st, card, cp, t)
 	}, castEntry, card, card)
 	st.moveDraws, st.altPaid = 0, nil
+	// #9479 (tap_spells.go): a spell that only taps, by what the tap stops.
+	targetV += p.tapSpellDelta(st, targets, castEntry)
 	// #8571 (player_harm_cast.go): a cast that only makes a player discard
 	// or lose life is still a spell aimed at a player.
 	harmV, harmShare, onlyHarm := p.playerHarmCast(st, card, targets, castEntry)
