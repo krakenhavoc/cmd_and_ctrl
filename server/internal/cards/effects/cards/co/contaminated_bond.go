@@ -37,12 +37,9 @@ func init() {
 				return false
 			}, "Contaminated Bond — the enchanted creature's controller loses 3 life",
 				func(g *game.Game, item *game.StackItem) error {
-					ev := item.Trigger.Event
-					loser := ev.Actor
-					if c, ok := g.LookupCardForEffect(ev.CardID); ok && effects.OnBattlefield(g, ev.CardID) {
-						loser = c.Controller
-					} else if info, ok := g.LastKnownPermanentForEffect(ev.CardID); ok {
-						loser = info.Controller
+					loser, ok := effects.TriggeringPermanentsController(g, item)
+					if !ok {
+						return nil
 					}
 					return g.ChangePlayerLifeForEffect(item.SourceCardID, loser, -3)
 				}),

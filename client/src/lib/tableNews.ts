@@ -5,7 +5,12 @@
 // aria-hidden. So one quiet announcer (TableNews.svelte) reads out the few
 // things a player has to know at once, and nothing else:
 //
-//   - who attacks you, or a planeswalker you control, and with what;
+//   - who attacks you, a planeswalker you control or a battle you
+//     protect, and with what;
+//   - creatures that enter already attacking one of those (#9508). They
+//     were never declared, so nothing says they attacked (CR 508.4), and
+//     the server logs no attack for them: they are the attackers the
+//     previous frame's battlefield did not have;
 //   - your own permanents leaving the battlefield;
 //   - a player going out of the game, and why;
 //   - a new monarch.
@@ -64,6 +69,7 @@ export function trackNews(
       ? [
           ...lossLines(logged.fresh, prev.field, field, you),
           ...attackLines(logged.fresh, prev.field, view, you),
+          ...entryLines(logged.fresh, prev.field, view, you),
         ]
       : []),
     ...outLines(logged.fresh, view, you),
@@ -95,6 +101,15 @@ function counted(names: readonly string[]): string {
   );
 }
 
+/** What an attack aimed at `target` is on, when it is yours to defend; else "". */
+function yours(target: CardView | undefined, you: PlayerView): string {
+  if (!target) return "";
+  if (target.protector_player === you.id) return `${target.name}, which you protect,`;
+  return target.controller === you.id && isType(target, "Planeswalker")
+    ? `your ${target.name}`
+    : "";
+}
+
 function attackLines(
   fresh: readonly LogEvent[],
   before: readonly CardView[],
@@ -109,10 +124,7 @@ function attackLines(
     if (e.kind !== "attack" || e.seat === you.seat) continue;
     let whom = "";
     if (e.target_seat === you.seat) whom = "you";
-    else {
-      const at = card(e.target);
-      if (at?.controller === you.id && isType(at, "Planeswalker")) whom = `your ${at.name}`;
-    }
+    else whom = yours(card(e.target), you);
     if (!whom) continue;
     const key = `${e.seat}:${e.target ?? ""}`;
     const g = groups.get(key) ?? { seat: e.seat, whom, names: [] };
@@ -122,6 +134,41 @@ function attackLines(
   return [...groups.values()].map(
     (g) => `${seatName(view, g.seat)} attacks ${g.whom} with ${counted(g.names)}`,
   );
+}
+
+function entryLines(
+  fresh: readonly LogEvent[],
+  before: readonly CardView[],
+  view: GameView,
+  you: PlayerView,
+): string[] {
+  const cards = view.battlefield?.cards ?? [];
+  const known = new Set(before.map((c) => c.instance_id));
+  // One that entered and was declared in one frame has its attack line.
+  const declared = new Set(fresh.filter((e) => e.kind === "attack").map((e) => e.card_id));
+  const groups = new Map<string, { by: string; whom: string; names: string[] }>();
+  for (const c of cards) {
+    if (!c.attacking_target || c.controller === you.id) continue;
+    if (known.has(c.instance_id) || declared.has(c.instance_id)) continue;
+    const whom =
+      c.attacking_target === you.id
+        ? "you"
+        : yours(
+            cards.find((x) => x.instance_id === c.attacking_target),
+            you,
+          );
+    if (!whom) continue;
+    const key = `${c.controller}:${c.attacking_target}`;
+    const g = groups.get(key) ?? { by: c.controller, whom, names: [] };
+    groups.set(key, g);
+    g.names.push(c.name || FACE_DOWN);
+  }
+  return [...groups.values()].map(({ by, whom, names }) => {
+    const seat = view.seats.find((s) => s.id === by);
+    const who = seat ? seatName(view, seat.seat) : "another player";
+    const enter = names.length === 1 ? "enters" : "enter";
+    return `${counted(names)} ${enter} attacking ${whom.replace(/,$/, "")}, controlled by ${who}`;
+  });
 }
 
 // ---- your permanents leaving ----

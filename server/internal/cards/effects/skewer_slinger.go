@@ -27,9 +27,9 @@ func init() {
 		Completeness:    CompletenessFull,
 		PrintedKeywords: []string{"reach"},
 		Triggered: []game.TriggeredAbility{
-			On(game.EventBlock, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
+			PinBlockFoe(On(game.EventBlock, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return SkewerSlingerFoe(ev, source.InstanceID) != uuid.Nil
-			}, "Skewer Slinger — 1 damage to that creature", SkewerSlingerPokes),
+			}, "Skewer Slinger — 1 damage to that creature", SkewerSlingerPokes)),
 		},
 	})
 }
@@ -47,13 +47,10 @@ func SkewerSlingerFoe(ev game.Event, self uuid.UUID) uuid.UUID {
 }
 
 func SkewerSlingerPokes(g *game.Game, item *game.StackItem) error {
-	if item.Trigger == nil {
-		return nil
-	}
 	ctx := NewContext(g, item)
 	ref, ok := ctx.SourceRef()
-	foe := SkewerSlingerFoe(item.Trigger.Event, item.SourceCardID)
-	if !ok || foe == uuid.Nil {
+	foe, here := BlockFoeHere(g, item)
+	if !ok || !here {
 		return nil
 	}
 	return DealDamage{SourceObject: &ref, Target: foe, Amount: 1}.Apply(ctx)

@@ -130,6 +130,10 @@ func (g *Game) leaveGameObjectsLocked(playerID uuid.UUID) {
 	// have been naming them (Thoughtseize's pick at the hand that has
 	// just left). reassignChoiceLocked prunes the prompts that CHANGE
 	// HANDS; this is the rest of them.
+	//
+	// #9497: a revealed-hand pick keeps its candidates in a list of its
+	// own, and so does the legend rule's prompt over permanents the
+	// departed player owned. The same sweep covers them.
 	g.pruneCardSetChoicesLocked()
 	g.pruneStaleZoneChangeChoicesLocked()
 }
@@ -582,12 +586,10 @@ var choiceDepartureDecisions = map[PendingChoiceKind]choiceDepartureRule{
 	// over its own frame so a leg is never settled twice.
 	PendingChoiceChooseCards:     {reassign: true, onDrop: dropDefault},
 	PendingChoiceDiscardFromHand: {reassign: true},
-	// #2115: the same pick with a variant, and the same answer. A
-	// dropped one takes its continuation with it, as the plain pick
-	// takes its discard: the departure drops it only when its chooser
-	// was picking from their own hand, and CR 800.4a takes that hand
-	// out of the game with them.
-	PendingChoiceRevealedHandPick: {reassign: true},
+	// #2115: the same pick with a variant. Its continuation is the rest
+	// of the card ("if you don't, ..."), so a dropped one runs it with
+	// nothing chosen (#9497), as an empty hand does when it is asked.
+	PendingChoiceRevealedHandPick: {reassign: true, onDrop: dropDefault},
 	// ADR 0166 §6: CR 800.4a ends the control when its controller
 	// leaves, and the card leaves with a controlled player who does.
 	// Either way the forced play is over.

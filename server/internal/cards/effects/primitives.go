@@ -591,7 +591,7 @@ type ScheduleDelayedTrigger struct {
 	Controller uuid.UUID
 
 	// ControllerTurnOnly is "at the beginning of YOUR next <step>"
-	// (Mana Drain's main phase) as opposed to "the next turn's
+	// (Plasm Capture's first main phase) as opposed to "the next turn's
 	// <step>" (Arcane Denial's upkeep, which the very next player's
 	// upkeep satisfies). Leave it false unless the printed text says
 	// "your".

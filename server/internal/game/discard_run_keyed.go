@@ -175,7 +175,8 @@ var discardLegThen = RegisterChooseCardsThen("choose-cards/discard-leg", func(g 
 // The prompt's Then and Validate must be nil: they are closures. A
 // per-seat tail ("…then mills a card") is registered with the run
 // (RegisterPromptRunThenLeg). When nobody is asked the continuation runs
-// at once with nothing discarded, as the closure form's does.
+// at once with nothing discarded, as the closure form's does. The prompt's
+// Asked reaches the continuation as RunDone.Item.
 //
 // Caller must hold g.mu in write mode (resolution frame).
 func (g *Game) EachPlayerDiscardsThenKeyedForEffect(except uuid.UUID, p DiscardPrompt, then PromptRunThen, carry []uuid.UUID) error {
@@ -205,7 +206,7 @@ func (g *Game) discardRunKeyedLocked(asks []uuid.UUID, p DiscardPrompt, then Pro
 	p.runThen = then.key
 	p.carry = copyUUIDs(carry)
 	// CR 801.10: a player out of the effect's range of influence is not asked.
-	_, err := g.runPromptsKeyedLocked(g.effectReachesAllLocked(asks), then, p.Source, RunData{Carry: carry}, func(seat, run uuid.UUID) bool {
+	_, err := g.runPromptsKeyedLocked(g.effectReachesAllLocked(asks), then, p.Source, RunData{Carry: carry, Asked: p.Asked}, func(seat, run uuid.UUID) bool {
 		leg := p
 		leg.Player = seat
 		return g.queueDiscardPromptLocked(leg, run) != uuid.Nil

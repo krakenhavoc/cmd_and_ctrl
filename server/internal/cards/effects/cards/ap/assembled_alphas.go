@@ -26,40 +26,29 @@ func init() {
 		Name:         "Assembled Alphas",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventBlock, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
+			effects.PinBlockFoe(effects.On(game.EventBlock, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return effects.SkewerSlingerFoe(ev, source.InstanceID) != uuid.Nil
 			}, "Assembled Alphas — 3 damage to that creature and 3 damage to that creature's controller",
 				func(g *game.Game, item *game.StackItem) error {
-					if item.Trigger == nil {
-						return nil
-					}
 					ctx := effects.NewContext(g, item)
 					ref, ok := ctx.SourceRef()
-					foe := effects.SkewerSlingerFoe(item.Trigger.Event, item.SourceCardID)
-					if !ok || foe == uuid.Nil {
+					creature, known := effects.BlockFoeInfo(g, item)
+					if !ok || !known {
 						return nil
 					}
-					var controller uuid.UUID
-					if c, ok := g.LookupCardForEffect(foe); ok {
-						if z := g.FindCardZoneForEffect(foe); z != nil && z.Kind == game.ZoneBattlefield {
-							controller = c.Controller
-						}
-					}
-					if controller == uuid.Nil {
-						if info, ok := g.LastKnownPermanentForEffect(foe); ok {
-							controller = info.Controller
-						}
-					}
+					foe, here := effects.BlockFoeHere(g, item)
 					return g.DamageInstanceForEffect(func() error {
-						if err := (effects.DealDamage{SourceObject: &ref, Target: foe, Amount: 3}).Apply(ctx); err != nil {
-							return err
+						if here {
+							if err := (effects.DealDamage{SourceObject: &ref, Target: foe, Amount: 3}).Apply(ctx); err != nil {
+								return err
+							}
 						}
-						if controller == uuid.Nil {
+						if creature.Controller == uuid.Nil {
 							return nil
 						}
-						return effects.DealDamage{SourceObject: &ref, Target: controller, Amount: 3}.Apply(ctx)
+						return effects.DealDamage{SourceObject: &ref, Target: creature.Controller, Amount: 3}.Apply(ctx)
 					})
-				}),
+				})),
 		},
 	})
 }

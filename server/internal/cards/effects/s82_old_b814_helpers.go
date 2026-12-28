@@ -23,16 +23,17 @@ var oldB814DrawAtNextUpkeepBody = game.DelayedBody("old-b814/draw-n-at-next-upke
 	})
 
 // OldB814DrawAtTheNextUpkeep is "<player> draws <n> card(s) at the beginning
-// of the next turn's upkeep": a CR 603.7a delayed trigger for the very next
-// upkeep at the table, controlled by whoever scheduled it. uuid.Nil is the
+// of the next turn's upkeep": a CR 603.7a delayed trigger for that
+// upkeep, whoever's turn it is, controlled by whoever scheduled it. uuid.Nil is the
 // controller. DrawACardAtTheNextUpkeep is the one-card form for the
 // controller.
 func OldB814DrawAtTheNextUpkeep(label string, player uuid.UUID, n int) ScheduleDelayedTrigger {
 	return ScheduleDelayedTrigger{
-		At:     game.StepUpkeep,
-		Label:  label,
-		Body:   oldB814DrawAtNextUpkeepBody,
-		Params: game.EffectParams{Player: player, Amount: n},
+		At:            game.StepUpkeep,
+		AfterThisTurn: true,
+		Label:         label,
+		Body:          oldB814DrawAtNextUpkeepBody,
+		Params:        game.EffectParams{Player: player, Amount: n},
 	}
 }
 

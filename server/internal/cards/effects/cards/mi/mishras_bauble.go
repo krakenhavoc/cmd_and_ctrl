@@ -14,7 +14,7 @@ import (
 //	 upkeep."
 //
 // Portent's two halves with a one-card look: the delayed draw is
-// scheduled for the next upkeep of any turn and is the ability
+// scheduled for the next turn's upkeep, whoever's, and is the ability
 // controller's (CR 603.7); the look is the controller's, and the card
 // goes back on top. If the target is illegal on resolution the whole
 // ability does nothing, delayed draw included (CR 608.2b).
@@ -50,9 +50,10 @@ func init() {
 					return err
 				}
 				return effects.ScheduleDelayedTrigger{
-					At:    game.StepUpkeep,
-					Label: "Mishra's Bauble — draw a card",
-					Body:  effects.PortentDrawBody,
+					At:            game.StepUpkeep,
+					AfterThisTurn: true,
+					Label:         "Mishra's Bauble — draw a card",
+					Body:          effects.PortentDrawBody,
 				}.Apply(ctx)
 			},
 		}},

@@ -20,6 +20,7 @@
   // picks, never past them to cancel the whole cast.
 
   import { divisionProblem, evenSplit } from "../../targeting";
+  import { divideAmount } from "../../divideUnit";
   import { cancelAction, confirmAction } from "../../dock";
   import { keepStepFocus } from "../../keepFocus";
   import DockSheet from "./DockSheet.svelte";
@@ -33,6 +34,8 @@
     // #1657: "up to that many" — the shares may add up to less.
     upTo?: boolean;
     total: number;
+    // The source's text, which says what is divided (divideUnit.ts, #9288).
+    text?: string;
     // #8885: a trigger's targets are a `choice` in the dock, which outranks
     // a `flow`. The sheet that follows them has to rank with them, or it
     // opens and is never drawn.
@@ -45,6 +48,7 @@
     sourceName,
     targets,
     total,
+    text = undefined,
     upTo = false,
     rank = "flow",
     onConfirm,
@@ -86,7 +90,7 @@
 {#if sourceName !== null}
   <DockSheet
     {rank}
-    label={`Divide ${upTo ? "up to " : ""}${total} — ${sourceName}`}
+    label={`Divide ${upTo ? "up to " : ""}${divideAmount(total, text)} — ${sourceName}`}
     width={440}
     sheetKey={`divide:${total}:${ids.join(",")}`}
     primary={confirmAction("Confirm", confirm, { disabled: problem !== null })}

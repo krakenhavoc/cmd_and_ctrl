@@ -216,13 +216,14 @@ func OldD010AvenShrineGain(g *game.Game, item *game.StackItem) error {
 }
 
 // OldD010BattleStrainPing is "this enchantment deals 1 damage to that
-// creature's controller" for the creature that blocked.
+// creature's controller" for the creature that blocked: whoever controls it as
+// this resolves, or last controlled it (CR 608.2h).
 func OldD010BattleStrainPing(g *game.Game, item *game.StackItem) error {
-	blocker, ok := g.LookupCardForEffect(item.Trigger.Event.CardID)
+	player, ok := TriggeringPermanentsController(g, item)
 	if !ok {
 		return nil
 	}
-	return DealDamage{Source: item.SourceCardID, Target: blocker.Controller, Amount: 1}.Apply(NewContext(g, item))
+	return DealDamage{Source: item.SourceCardID, Target: player, Amount: 1}.Apply(NewContext(g, item))
 }
 
 // OldD010AuraAttachedToAPermanent is "Aura that's attached to a permanent": an

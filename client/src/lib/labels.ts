@@ -231,7 +231,7 @@ export const LABEL_SPECS = {
   yourHand: label({
     name: "your hand",
     kind: "aria",
-    role: "generic",
+    role: "region",
     owners: [`${BOARD}Hand.svelte`],
     doc: "the viewer's hand; the tutorial's read-hand, play-land and cast-creature steps anchor here",
   }),

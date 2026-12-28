@@ -440,6 +440,9 @@ func (g *Game) noteTurnBegunLocked(seat int) {
 		return
 	}
 	g.Seats[seat].TurnsBegun++
+	if g.Seats[seat].Eliminated {
+		g.releasePhasedOutOfDepartedLocked(g.Seats[seat].ID)
+	}
 	// CR 805.4 (ADR 0248 §7): the team's turn is each of its players'
 	// turn, so "until your next turn" ends for both.
 	for _, q := range g.sharedTeammatesLocked(g.Seats[seat]) {

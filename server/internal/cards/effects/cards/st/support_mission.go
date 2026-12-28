@@ -47,7 +47,7 @@ func supportMissionResolve(g *game.Game, item *game.StackItem) error {
 		return nil
 	}
 	n := 1
-	if effects.TrekB5CountersOnThis(g, item.SourceCardID, "quest") >= 5 {
+	if effects.SourceCounters(ctx, "quest") >= 5 {
 		n = 2
 	}
 	return effects.AddCounter{Target: entered, Kind: game.CounterPlusOne, N: n}.Apply(ctx)

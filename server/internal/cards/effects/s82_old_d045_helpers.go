@@ -1,8 +1,6 @@
 package effects
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
@@ -27,17 +25,8 @@ func MayUntapAndRemoveFromCombat(name string, when When) game.TriggeredAbility {
 	return Optional(On(game.EventBecomesBlocked, when,
 		name+" — you may untap it and remove it from combat",
 		func(g *game.Game, item *game.StackItem) error {
-			if item == nil || item.Trigger == nil {
-				return nil
-			}
-			id := item.Trigger.Event.Target
-			if id == uuid.Nil {
-				id = item.Trigger.Event.CardID
-			}
-			if !OnBattlefield(g, id) {
-				return nil
-			}
-			if id == item.SourceCardID && !SourceIsStillThisPermanent(g, item) {
+			id, ok := TriggeringPermanentHere(g, item)
+			if !ok {
 				return nil
 			}
 			if err := g.UntapTargetForEffect(id); err != nil {

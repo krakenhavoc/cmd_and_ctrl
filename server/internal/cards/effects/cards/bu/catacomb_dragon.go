@@ -36,11 +36,8 @@ func init() {
 				return ok && effects.OldB807NonartifactNonDragon(g, blocker)
 			}, "Catacomb Dragon — that creature gets -X/-0 until end of turn, X half its power rounded down",
 				func(g *game.Game, item *game.StackItem) error {
-					if item.Trigger == nil {
-						return nil
-					}
-					blocker := item.Trigger.Event.CardID
-					if !effects.OnBattlefield(g, blocker) {
+					blocker, ok := effects.TriggeringPermanentHere(g, item)
+					if !ok {
 						return nil
 					}
 					x := effects.OldB807HalfRoundedDown(effects.B31CurrentPowerOf(g, blocker))
