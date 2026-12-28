@@ -1715,6 +1715,15 @@ modeLoop:
 			game.BindStepsXForEffect(steps, x)
 		}
 		targetSets := e.legalStepSets(castSrc, steps, budget)
+		// #9974: "up to X" whose X does more than count the targets
+		// (TargetSpec.XBeyondTargets: Pest Infestation's Pests) is also
+		// offered with no targets at the largest X the seat can pay. It
+		// is walked last, so it displaces no target set the budget took
+		// before, and it is the one cast left when nothing is targetable.
+		noTargetX := !sacFromX && xStepsBeyondTargets(steps, xSteps)
+		if noTargetX {
+			targetSets = append(targetSets, nil)
+		}
 		if len(targetSets) == 0 {
 			continue
 		}
@@ -1771,6 +1780,9 @@ modeLoop:
 				// check. For a sacrifice-X card the bound is the
 				// permanents it can sacrifice instead.
 				k, ok := announcedXCount(steps, xSteps, targets)
+				if ok && k == 0 && noTargetX && len(targets) == 0 {
+					k = setX
+				}
 				if !ok || k < 1 {
 					continue
 				}
@@ -3140,6 +3152,24 @@ func openXCountedSteps(steps []game.AnnouncedClause, bound int) []game.Announced
 		out[i].Clause.CountFromX = false
 	}
 	return out
+}
+
+// xStepsBeyondTargets reports whether every announced clause is an
+// X-counted "up to X" one whose X does more than count its targets
+// (TargetSpec.XBeyondTargets, #9974), so a cast with none of them is
+// worth offering. A card with any other clause is left as it was: its
+// no-target set would need the other clauses' picks walked without the
+// X-counted ones, and no catalog card wants that yet.
+func xStepsBeyondTargets(steps []game.AnnouncedClause, xSteps []int) bool {
+	if len(xSteps) == 0 || len(xSteps) != len(steps) {
+		return false
+	}
+	for _, i := range xSteps {
+		if !steps[i].Clause.UpToX || !steps[i].Clause.XBeyondTargets {
+			return false
+		}
+	}
+	return true
 }
 
 // announcedXCount reads the X a target set is announcing: how many
