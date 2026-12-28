@@ -19,7 +19,7 @@ func init() {
 		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets: effects.TargetSpell("target creature spell", effects.Creature()).Then(
-			effects.UpToOneTargetCreature("up to one target creature")),
+			effects.Beneficial(effects.UpToOneTargetCreature("up to one target creature"))),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if len(item.Targets) > 0 && ctx.IsTargetLegal(item.Targets[0]) {
 				if err := effects.CounterTheTargetSpell(item, ctx); err != nil {

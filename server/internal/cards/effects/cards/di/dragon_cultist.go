@@ -18,9 +18,9 @@ import (
 // A granted trigger (ADR 0093), the commander creature's own, with an
 // intervening "if" (CR 603.4) read as the end step begins and again as it
 // resolves. "A source" is one source: its damage this turn, to players and
-// permanents alike, is added up from the turn's damage events, attributed to
-// the player who controlled the source as it dealt it, so a creature that has
-// since died still counts. Choose a Background is deck construction (ADR 0144).
+// permanents alike, is added up as it is dealt, for the player who controlled
+// the source then, so a creature that has since died or changed controller
+// still counts. Choose a Background is deck construction (ADR 0144).
 //
 // No simplification.
 const dragonCultistGrant = "dragon-cultist/dragon"

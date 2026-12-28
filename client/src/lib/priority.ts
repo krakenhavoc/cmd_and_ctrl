@@ -13,7 +13,7 @@
 
 import { freeCastOffer } from "./freeCastRequest";
 import type { GameView } from "./protocol";
-import { isActivePlayer } from "./turnSeats";
+import { attackDeclaringSeatID, isActivePlayer } from "./turnSeats";
 
 // owesBlockDecision reports whether the viewer is facing a
 // declare-blockers decision they have not been given the chance to
@@ -195,9 +195,8 @@ export function owesChosenDeclaration(
     return true;
   }
   if (step !== "declare_attackers" || snap.attack_handoff?.stage !== "targets") return false;
-  // The active seat alone: the engine asks a team's targets half of it.
-  const active = snap.turn?.active_seat ?? -1;
-  return active >= 0 && snap.seats?.[active]?.id === seatID;
+  // One player at a time, on a team too.
+  return attackDeclaringSeatID(snap) === seatID;
 }
 
 // owesFreeCast reports whether the viewer holds a pass-closed free cast

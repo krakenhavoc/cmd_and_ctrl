@@ -60,7 +60,7 @@ func init() {
 				}
 			case ctx.HasMode(2):
 				for _, t := range ctx.ModeTargets(0) {
-					if t.Kind != game.TargetCard {
+					if t.Kind != game.TargetCard || !ctx.IsTargetLegal(t) {
 						continue
 					}
 					if err := (effects.RestrictUntilEOT{

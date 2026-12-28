@@ -24,7 +24,7 @@ func init() {
 		Purpose:        game.Purpose{Answers: game.AnswerPump | game.AnswerSacOutlet},
 		Completeness:   effects.CompletenessFull,
 		AdditionalCost: effects.SacrificeCost("an artifact", effects.Artifact()),
-		Targets:        effects.TargetCreature("target creature"),
+		Targets:        effects.Beneficial(effects.TargetCreature("target creature")),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			x := effects.SacrificedManaValue(ctx)
 			legal := ctx.LegalTargets()

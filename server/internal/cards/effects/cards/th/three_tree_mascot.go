@@ -24,9 +24,9 @@ import (
 // creature type from there.
 //
 // "Activate only once each turn" is a CR 602.1b condition, not a cost
-// and not sorcery speed, and the engine keeps no per-ability
-// activation tally — so the tally is the event log
-// (b40NotActivatedForManaThisTurn). Checked BEFORE any cost is
+// and not sorcery speed, read off the per-object activation tally as
+// Wall of Roots' is (OncePerTurnActivation), so a Mascot that left and
+// came back may be used again (CR 400.7). Checked BEFORE any cost is
 // validated, so a second activation in a turn spends nothing.
 //
 // One consequence: the condition drops a used-up Mascot out of the
@@ -47,8 +47,10 @@ func init() {
 		ManaAbilities: []effects.ManaAbility{{
 			Cost:      effects.ManaAbilityCost{Mana: "{1}"},
 			Produced:  "{W|U|B|R|G}",
-			Label:     "{1}: Add one mana of any color. Activate only once each turn",
-			Condition: effects.B40NotActivatedForManaThisTurn(),
+			Label:     threeTreeMascotLabel,
+			Condition: effects.OncePerTurnActivation(threeTreeMascotLabel),
 		}},
 	})
 }
+
+const threeTreeMascotLabel = "{1}: Add one mana of any color. Activate only once each turn"

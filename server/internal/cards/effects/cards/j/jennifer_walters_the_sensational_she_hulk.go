@@ -57,7 +57,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.Optional(effects.WithAtBatchEnd(effects.Targeting(effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				c, ok := effects.B28CreatureWasDealtDamage(ev, g)
-				return ok && c.Controller == source.Controller && !effects.B28DoneThisTurn(g, source.InstanceID, sheHulkDone)
+				return ok && c.Controller == source.Controller && !effects.B28DoneThisTurn(g, source, sheHulkDone)
 			}, sheHulkLabel, sheHulkReflect), effects.TargetAny()), effects.ThatMuchDamage()),
 				"The Sensational She-Hulk — deal that much damage to any target?"),
 		},
@@ -73,7 +73,7 @@ const (
 // sheHulkReflect deals the damage the creature was dealt to the chosen
 // target, once each turn.
 func sheHulkReflect(g *game.Game, item *game.StackItem) error {
-	if effects.B28DoneThisTurn(g, item.SourceCardID, sheHulkDone) {
+	if effects.B28ItemDoneThisTurn(g, item, sheHulkDone) {
 		return nil
 	}
 	ctx := effects.NewContext(g, item)
@@ -81,6 +81,6 @@ func sheHulkReflect(g *game.Game, item *game.StackItem) error {
 	if len(ts) == 0 {
 		return nil
 	}
-	effects.B28NoteDoneThisTurn(g, item.SourceCardID, sheHulkDone)
+	effects.B28NoteDoneThisTurn(g, item, sheHulkDone)
 	return effects.DealDamage{Source: item.SourceCardID, Target: ts[0].ID, Amount: effects.SettledEventAmount(item)}.Apply(ctx)
 }

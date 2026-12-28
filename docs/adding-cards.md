@@ -3612,6 +3612,12 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   to grow it ([#9522](https://github.com/krakenhavoc/cmd_and_ctrl/issues/9522)).
   `TestCounterRowsOffTheBattlefieldAreBeneficial` holds the graveyard and hand
   rows to it.
+- **A spell that puts counters on any creature** marks its clause `Beneficial`
+  too, in a mode or a second clause as well: Travel Preparations is
+  `Beneficial(TargetCreature("up to two target creatures")).WithCount(0, 2)`
+  ([#9675](https://github.com/krakenhavoc/cmd_and_ctrl/issues/9675)). Leave it
+  off when the spell also does something worth aiming at an opponent's creature
+  (Slip Out the Back). `TestCounterSpellsAreBeneficial` holds spells to it.
 - **-1/-1 counters put on one target** are `LastingShrink(slot, n)`, a
   lasting harm whose Pump is −n/−n: Yawgmoth, Thran Physician's "put a
   -1/-1 counter on up to one target creature" is
@@ -13688,9 +13694,16 @@ The ability goes on the stack like any other (its target picked first,
 if it is targeted) and the yes/no `PendingChoice` is asked as it
 resolves (CR 603.5, [ADR 0197](decisions/0197-optional-triggers-ask-as-they-resolve.md)):
 "Yes" runs the `Effect`, "No" resolves it doing nothing. "Do this only
-once each turn" limits the doing, not the trigger: note it with
-`b28NoteDoneThisTurn` on a "yes" and read `b28DoneThisTurn`, never the
-stack label's trigger or resolution tally, which a declined trigger
+once each turn" limits the doing, not the trigger (CR 603.2h): on a
+"yes", as the action is taken, note it with
+`B28NoteDoneThisTurn(g, item, done)`. Read `B28DoneThisTurn(g, source, done)`
+in the trigger's condition and `B28ItemDoneThisTurn(g, item, done)` as it
+resolves. The record is of the object the ability came from and of its
+controller, so pass the item, never a card ID: an instance whose source left
+and came back is still the old object's, and a new controller has a use. A
+keyed continuation takes the item from its prompt (`Asked`), or from
+`Game.ResolvingAbilityOfForEffect` after a cast made in the resolution. Never
+read the stack label's trigger or resolution tally, which a declined trigger
 also counts. An intervening "if" (CR 603.4) on a "you may" trigger is
 declared, not written inside the Effect: `Do(If{Cond: …, Then: …})`,
 or `InterveningIf(cond, row)` around a hand-written Effect (Valakut,
@@ -17619,7 +17632,7 @@ On(game.EventMill, ANonlandCardWasMilled, label, fn)  // "whenever a player mill
   is "that many" / X. A battlefield ability only. "This ability triggers
   only once each turn" is `TriggersOnlyOnceEachTurn(t)` ("triggers only
   once", with no "each turn", is `TriggersOnlyOnce(t)`); "do this only once
-  each turn" is the `b28DoneThisTurn` record (Screeching Scorchbeast).
+  each turn" is the `B28DoneThisTurn` record (Screeching Scorchbeast).
 - **"A card in a graveyard that was milled this turn"** (Tato Farmer, The
   Master, Transcendent) is the target predicate `MilledThisTurn()`: the
   card's latest graveyard arrival this turn was an `EventMill`, read off

@@ -43,7 +43,7 @@ func init() {
 				effects.TargetCreature("target creature with power 3 or greater", effects.PowerGE(3))),
 			effects.Mode("You draw two cards and you lose 2 life."),
 			effects.Mode("Distribute two +1/+1 counters among one or two target creatures.",
-				effects.TargetCreature("one or two target creatures").WithCount(1, 2).Dividing(effects.Divide(2))),
+				effects.Beneficial(effects.TargetCreature("one or two target creatures")).WithCount(1, 2).Dividing(effects.Divide(2))),
 		),
 		// Each step is guarded by its mode; the life loss waits for a prompt the
 		// draw asks (CR 608.2c, #4155).

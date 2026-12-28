@@ -21,7 +21,10 @@ import (
 // as the cast is priced, so the cast that is being announced is not yet
 // counted. The draw is a trigger on any card of yours that is a commander
 // arriving in the command zone (CR 903.9), from the battlefield, a graveyard,
-// exile, a hand or a library; "you draw" is Myth Unbound's controller.
+// exile, a hand or a library, or from the stack: a commander spell countered
+// to a hand or library (Remand, Memory Lapse) that its owner puts into the
+// command zone instead arrives on EventCounterSpell alone, with no zone move.
+// "You draw" is Myth Unbound's controller.
 //
 // No simplification.
 func init() {
@@ -41,8 +44,22 @@ func init() {
 		Completeness:  effects.CompletenessFull,
 		CostModifiers: []game.CostModifier{reduction},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventZoneMove, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				if ev.NewZone != game.ZoneCommand {
+			effects.OnAny([]game.EventKind{game.EventZoneMove, game.EventCounterSpell}, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+				switch ev.Kind {
+				case game.EventZoneMove:
+					if ev.NewZone != game.ZoneCommand {
+						return false
+					}
+				case game.EventCounterSpell:
+					// A countered spell's own event names no destination, and
+					// a countered ability's names its source as CardID.
+					if ev.CardID != ev.Target {
+						return false
+					}
+					if z := g.FindCardZoneForEffect(ev.CardID); z == nil || z.Kind != game.ZoneCommand {
+						return false
+					}
+				default:
 					return false
 				}
 				c, ok := g.LookupCardForEffect(ev.CardID)

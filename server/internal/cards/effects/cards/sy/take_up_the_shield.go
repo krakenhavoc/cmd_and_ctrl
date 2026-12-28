@@ -21,7 +21,7 @@ func init() {
 		OracleID:     "e8d0eafe-540a-4b2e-a989-e98ff3c31105",
 		Name:         "Take Up the Shield",
 		Completeness: effects.CompletenessFull,
-		Targets:      effects.TargetCreature("target creature"),
+		Targets:      effects.Beneficial(effects.TargetCreature("target creature")),
 		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "lifelink", "indestructible")), game.AnswerSurvive|game.AnswerPump|game.AnswerCombatGrant),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			for _, t := range ctx.LegalTargets() {

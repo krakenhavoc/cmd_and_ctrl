@@ -26,10 +26,10 @@ func init() {
 		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerRemove},
 		Modes: effects.ChooseN("Choose one or both", 1, 2,
 			effects.ModeDoing("Put a base power 4 counter on target creature.",
-				effects.TargetCreature("target creature"),
+				effects.Beneficial(effects.TargetCreature("target creature")),
 				effects.CounterOnTheModesTarget(game.BasePowerCounter(4))),
 			effects.ModeDoing("Put a base toughness 4 counter on target creature.",
-				effects.TargetCreature("target creature"),
+				effects.Beneficial(effects.TargetCreature("target creature")),
 				effects.CounterOnTheModesTarget(game.BaseToughnessCounter(4))),
 		),
 	})

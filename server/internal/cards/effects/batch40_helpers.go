@@ -64,30 +64,6 @@ func B40Outlaw() CardPredicate {
 	return AnySubtype("Assassin", "Mercenary", "Pirate", "Rogue", "Warlock")
 }
 
-// --- mana-ability conditions ---------------------------------------
-
-// b40NotActivatedForManaThisTurn is "Activate only once each turn" on
-// a MANA ability (Three Tree Mascot). The engine keeps no per-ability
-// activation tally, so the tally is the event log: the activation
-// path emits EventManaAbilityActivated with Source set to the
-// permanent, and g.EventsThisTurn() is already bounded to the current
-// turn.
-//
-// Keyed on the SOURCE only, which is exact for a permanent whose sole
-// mana ability this is, and would be too strict for one with two —
-// the safe direction, and no card in the catalog has the second
-// shape.
-func B40NotActivatedForManaThisTurn() func(g *game.Game, controller, source uuid.UUID) bool {
-	return func(g *game.Game, _ uuid.UUID, source uuid.UUID) bool {
-		for _, ev := range g.EventsThisTurn() {
-			if ev.Kind == game.EventManaAbilityActivated && ev.Source == source {
-				return false
-			}
-		}
-		return true
-	}
-}
-
 // --- damage replacement reads --------------------------------------
 
 // b40RedOrArtifactSourceControlledBy is the first half of Mechanized

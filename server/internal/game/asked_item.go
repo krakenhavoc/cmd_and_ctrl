@@ -55,6 +55,10 @@ type AskedItem struct {
 	// the answers before it, as Gluntch, the Bestower's "a second player"
 	// does.
 	Payload []TargetRef `json:"payload,omitempty"`
+	// IllegalTargets are the targets that were illegal as the item began
+	// to resolve. The target clauses are not carried, so without this a
+	// re-check here would only ask whether the card still exists.
+	IllegalTargets []TargetRef `json:"illegalTargets,omitempty"`
 	// Distribution is the split a "divided as you choose" clause announced
 	// (target ID → share): a keyed branch that runs the damage after an
 	// "if you do" (Kuldotha Flamefiend) reads it back.
@@ -82,6 +86,7 @@ func NewAskedItem(item *StackItem) *AskedItem {
 		XValue:          item.XValue,
 		Modes:           copyInts(item.Modes),
 		Payload:         copyTargetRefs(item.Payload),
+		IllegalTargets:  copyTargetRefs(item.IllegalTargets),
 		Distribution:    copyDistribution(item.Distribution),
 	}
 }
@@ -120,6 +125,7 @@ func (a *AskedItem) StackItem() *StackItem {
 		XValue:          a.XValue,
 		Modes:           copyInts(a.Modes),
 		Payload:         copyTargetRefs(a.Payload),
+		IllegalTargets:  copyTargetRefs(a.IllegalTargets),
 		Distribution:    copyDistribution(a.Distribution),
 	}
 }
@@ -139,5 +145,6 @@ func copyAskedItem(a *AskedItem) *AskedItem {
 	out.Trigger = cloneTriggerContext(a.Trigger)
 	out.Modes = copyInts(a.Modes)
 	out.Payload = copyTargetRefs(a.Payload)
+	out.IllegalTargets = copyTargetRefs(a.IllegalTargets)
 	return &out
 }

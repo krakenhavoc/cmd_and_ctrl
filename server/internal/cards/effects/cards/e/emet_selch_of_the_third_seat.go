@@ -43,7 +43,7 @@ import (
 // when the ability triggers (no trigger goes on the stack once the use is
 // spent) and again as it resolves (the second of two triggers stacked
 // before either resolved does nothing). The tally is per Emet-Selch
-// object (Game.NoteDoneThisTurn), so a second Emet-Selch has a use of its
+// object and controller (B28NoteDoneThisTurn), so a second Emet-Selch has a use of its
 // own, which is what "this ability" means for each.
 //
 // "If that spell would be put into your graveyard, exile it instead" is
@@ -63,7 +63,7 @@ const (
 // cast was made, so the turn's use is spent.
 var emetSelchCastTally = game.RegisterCastFollowUp("emet-selch-of-the-third-seat-once-each-turn",
 	func(g *game.Game, f game.CastFollowUp) error {
-		g.NoteDoneThisTurn(f.Source, emetSelchDoneLabel)
+		effects.B28NoteDoneThisTurn(g, g.ResolvingAbilityOfForEffect(f.Source, f.Player), emetSelchDoneLabel)
 		return nil
 	})
 
@@ -89,7 +89,7 @@ func init() {
 // emetSelchOpponentLostLife: an opponent lost life, and the turn's one
 // use is not spent.
 func emetSelchOpponentLostLife(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-	if g.ResolvedThisTurn(source.InstanceID, emetSelchDoneLabel) > 0 {
+	if effects.B28DoneThisTurn(g, source, emetSelchDoneLabel) {
 		return false
 	}
 	_, ok := effects.B04OpponentLostLife(ev, source.Controller, g)
@@ -99,7 +99,7 @@ func emetSelchOpponentLostLife(ev game.Event, source *game.Card, _ game.Characte
 // emetSelchOffer opens the cast on the still-legal target, unless the
 // turn's use was spent while the trigger waited.
 func emetSelchOffer(g *game.Game, item *game.StackItem) error {
-	if g.ResolvedThisTurn(item.SourceCardID, emetSelchDoneLabel) > 0 {
+	if effects.B28ItemDoneThisTurn(g, item, emetSelchDoneLabel) {
 		return nil
 	}
 	ctx := effects.NewContext(g, item)

@@ -26,6 +26,14 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 // a cast whose every pick is another player's permanent, through such a
 // statement or a buff Aura, keeps none of the card's own resolved value:
 // what the spell does goes to that player.
+//
+// Config.CastReadsBeneficialClause (#9675) reads a clause the card declares
+// Beneficial (game.TargetSpec.Beneficial) the same way, whatever else the
+// spell does: Travel Preparations' "+1/+1 counter on each of up to two
+// target creatures" declares no answer, and was priced as removing two
+// opposing creatures (+46.56). A teammate's creature is worth what
+// beneficialPickValue gives it, half the bot's own. A spell that also does
+// something priced (Honor draws a card) keeps that.
 
 // helpsItsPick reports whether statement purpose pv declares only answers
 // that help what it picks, at least one of them a pump or a survive.
@@ -66,6 +74,14 @@ func (p *Policy) helpfulCastDelta(st *state, card *protocol.CardView, cp castPar
 		}
 		if buffAura {
 			// aura_host.go already charges the host.
+			continue
+		}
+		if p.cfg.CastReadsBeneficialClause && castBeneficial(card, cp, t) && !p.isCounterBullet(card, cp, t, entryOf(t)) {
+			gross, _ := p.pricedTargetsGross(st, []targetRef{t}, entryOf, card, card)
+			delta += st.beneficialPickValue(p.cfg, []targetRef{t}, nil) - gross
+			if st.helpsTheTeammate(t) || p.purposePriced(castPurpose(card, cp)) {
+				giftOnly = false
+			}
 			continue
 		}
 		if !helpsItsPick(castStatementPurpose(card, cp, t)) || !isCreature(c) {

@@ -306,3 +306,106 @@ func TestDoomsTimePlatformCardCountsDownAndIsOfferedAFreeCast(t *testing.T) {
 		t.Fatal("the creature was not cast from exile")
 	}
 }
+
+// gsModal is Valakut Awakening // Valakut Stoneforge: an instant with a land
+// on its back.
+func gsModal() game.Card {
+	return game.Card{Name: "Valakut Awakening", TypeLine: "Instant", ManaCost: "{2}{R}", Layout: "modal_dfc",
+		Faces: []game.Face{
+			{Name: "Valakut Awakening", TypeLine: "Instant", ManaCost: "{2}{R}"},
+			{Name: "Valakut Stoneforge", TypeLine: "Land"},
+		}}
+}
+
+// #9719, CR 702.62a: "you may PLAY it". A modal double-faced card given
+// suspend may be played as its land face with a land drop left (CR 305.2a,
+// 712.12), or cast as its front face, or left in exile.
+func TestASuspendedModalCardMayBePlayedAsItsLand(t *testing.T) {
+	for _, answer := range []string{"land", "spell", "decline"} {
+		g := effectstest.NewCatalogGame(t)
+		me := g.Seats[0]
+		id := effectstest.GsSetLibrary(me, gsModal(), effectstest.GsForest(), effectstest.GsForest(), effectstest.GsForest())[0]
+		effectstest.Msc17Play(t, g, me, gsKangCard())
+		effectstest.GsNextUpkeep(t, g, 1)
+		effectstest.GsNextUpkeep(t, g, 0)
+		effectstest.GsNextUpkeep(t, g, 0)
+		offer := effectstest.MustResolutionCastOffer(t, g, me.ID, game.MayCastKeywordPlayOrFree, id)
+		drops := g.LandsPlayedThisTurn[me.ID]
+		switch answer {
+		case "decline":
+			effectstest.AnswerKeywordCast(t, g, offer, false)
+			if effectstest.GsExiled(g, id) == nil {
+				t.Error("declining didn't leave the card in exile")
+			}
+			if len(me.CastPermissions) != 0 {
+				t.Errorf("declining left permissions: %+v", me.CastPermissions)
+			}
+			continue
+		case "land":
+			if err := g.CastForResolutionChoice(me.ID, offer.ID, id, game.CastSpellParams{FromZone: string(game.ZoneExile), Face: 1}); err != nil {
+				t.Fatalf("playing the land face: %v", err)
+			}
+			c, ok := effectstest.BattlefieldCard(g, id)
+			if !ok || c.Name != "Valakut Stoneforge" || !c.IsLand() {
+				t.Errorf("the land face is not on the battlefield: %v %q", ok, c.Name)
+			}
+			if g.LandsPlayedThisTurn[me.ID] != drops+1 {
+				t.Errorf("lands played this turn: %d, want %d", g.LandsPlayedThisTurn[me.ID], drops+1)
+			}
+		case "spell":
+			if err := g.CastForResolutionChoice(me.ID, offer.ID, id, game.CastSpellParams{FromZone: string(game.ZoneExile)}); err != nil {
+				t.Fatalf("casting the front face: %v", err)
+			}
+			if !g.Stack.Contains(id) {
+				t.Error("the front face is not on the stack")
+			}
+		}
+		if effectstest.LatestChoiceOfKind(g, game.PendingChoiceResolutionCast) != nil {
+			t.Errorf("%s: the prompt is still open", answer)
+		}
+	}
+}
+
+// #9719: a land creature card that was given suspend is played, not cast.
+// On another player's turn it can't be (CR 305.3), so nothing is asked.
+func TestASuspendedLandCreatureCardIsPlayed(t *testing.T) {
+	for _, mine := range []bool{true, false} {
+		g := effectstest.NewCatalogGame(t)
+		me := g.Seats[0]
+		seat := 0
+		if !mine {
+			seat = 1
+		}
+		effectstest.AdvanceToStepOf(t, g, seat, game.StepPrecombatMain)
+		id := effectstest.GsSetLibrary(me, game.Card{Name: "Dryad Arbor", TypeLine: "Land Creature — Forest Dryad", Power: 1, Toughness: 1},
+			effectstest.GsForest())[0]
+		g.WithWriteLock(func() {
+			if err := g.ExileCardForEffect(id); err != nil {
+				t.Fatal(err)
+			}
+			if err := g.GainSuspendForEffect(me.ID, id, 1); err != nil {
+				t.Fatal(err)
+			}
+			if err := g.AddCounterForEffect(id, game.CounterTime, -1); err != nil {
+				t.Fatal(err)
+			}
+		})
+		effectstest.PassPriorityAroundTable(t, g)
+		offer := effectstest.LatestChoiceOfKind(g, game.PendingChoiceResolutionCast)
+		if !mine {
+			if offer != nil {
+				t.Error("a land was offered on another player's turn")
+			}
+			continue
+		}
+		if offer == nil {
+			t.Fatal("the land creature was not offered")
+		}
+		if err := g.CastForResolutionChoice(me.ID, offer.ID, id, game.CastSpellParams{FromZone: string(game.ZoneExile)}); err != nil {
+			t.Fatalf("playing it: %v", err)
+		}
+		if !g.Battlefield.Contains(id) {
+			t.Error("the land creature is not on the battlefield")
+		}
+	}
+}

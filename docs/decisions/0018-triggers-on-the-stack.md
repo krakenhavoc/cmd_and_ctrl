@@ -10110,7 +10110,60 @@ No snapshot, wire or closure-field change.
 
 **Back-out.** Restoring the closure and the two checks brings the prompt back.
 
-## Amendment 2026-12-27 (hundred and nineteenth) — Smothering Tithe's {2}, paid or declined by the drawer, beside items that aren't taxes (#8736) · Accepted · S75
+## Amendment 2026-12-28 (hundred and nineteenth) — five upkeep triggers of the audit declare what they do (#9494) · Accepted · S75
+
+The #9311 audit found ten upkeep triggers with no usable footprint, so the check asked about every batch they were in.
+Five now declare one. The code is `game/upkeep_row_footprints_9494.go` and `effects/footprint_closures_9494.go`.
+
+1. **March of the Canonized.** Its token was described, but its "if" was a read of the whole board. It is now a
+   devotion read (`CondDevotion`). Devotion counts the mana costs of permanents you control (CR 700.5), so a token with
+   no mana cost leaves it alone. A token with a cost, or any change to a permanent, still asks.
+2. **Karn, Legacy Reforged.** Mana for each artifact you control. An item asks beside it when it changes a permanent,
+   puts something onto the battlefield under you that could be an artifact, or may pay mana.
+3. **Hag of Scoured Thoughts.** The mill step that was already there, then the exile of each opponent's graveyard. It
+   asks beside anything that touches an opponent's library, hand or graveyard. It also asks while a card in one of those
+   graveyards has text that could shape the rules, or while an opponent's commander is in their library or graveyard
+   (CR 903.9).
+4. **Cinder Giant.** Damage to each creature you control but the source, read one creature at a time as
+   `FootprintDamageSubject` reads its one. A creature token of yours, or a counter on one of the creatures, asks.
+5. **Descent into Avernus.** X is the descent counters there now plus the two the item puts there. Each player is read as
+   making Treasures and losing X life. It asks beside a mana payment, a count of artifacts, or a loss or gain near a
+   lethal X. It is refused while a replacement could change how many counters are put.
+
+**Counts and statics.** A token can reach a counted permanent through a static ability, for example by lowering its
+toughness. So the two counts still ask on a board with a copy, control, text or ability-removing static, or a power and
+toughness static that declares nothing. Karn's own static declares `StaticAbility.GrowsWithPermanents`: a permanent
+entering never lowers it. A guard test holds every declaration to that.
+
+**A player who leaves** takes their permanents along and gives back what they controlled (CR 800.4a). So an item that
+could take a player out of the game asks beside March, Karn and Cinder Giant.
+
+### What still asks, on purpose
+
+- **Eldrazi Monument.** Its controller picks a creature to sacrifice as it resolves, so the choice can follow what the
+  other items did. The Monument is also a static the others resolve under.
+- **Alexios, Deimos of Kosmos.** Another player gains control of a creature whose own abilities shape the rules.
+- **Bottled Cloister and Moonring Mirror.** They move a whole hand face down, or swap it. Anything that draws, discards
+  or counts a hand shows the order, and the check has no step for cards that go and come back.
+- **Descent beside March, and other pairs where a permanent only changes.** The order doesn't matter there, but the
+  check doesn't yet tell a counter that does nothing from any other change.
+
+**Awakening Zone** needed no change. Its token was already described, and it asked only because of its neighbours.
+
+No snapshot, wire or closure-field change, and what each card does is the same.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_upkeep_rows_9494_test.go`: each row beside each neighbour, in one upkeep at a
+  four-seat table. The batches that no longer ask end in the same state in both orders. The ones that must ask are
+  pinned, and most of those are shown to end differently.
+- `effects/tests/ex/footprint_conformance_upkeep_rows_9494_test.go`: a conformance case for each step, the boards each
+  refuses, and the `GrowsWithPermanents` guard.
+
+**Back-out.** Having `addUpkeepRowStepLocked` return false, and March's "if" declare `FootprintCondBoard`, brings the
+prompts back.
+
+## Amendment 2026-12-27 (hundred and twentieth) — Smothering Tithe's {2}, paid or declined by the drawer, beside items that aren't taxes (#8736) · Accepted · S75
 
 **Owner decision (2026-12-27, on #8736):** yes, with the limits the issue lists. A fixed mana payment another player
 decides is a declared step. It still asks when another item changes the payer's mana or costs, reads the Treasure a
@@ -10145,7 +10198,7 @@ No snapshot, wire or closure-field change.
 
 **Back-out.** Dropping the row's `ManaTax` brings the prompt back.
 
-## Amendment 2026-12-27 (hundred and twentieth) — "a +1/+1 counter on target …" rows built on B36CounterOnChosenAnimal declare their step (trig113 audit) · Accepted · S75
+## Amendment 2026-12-27 (hundred and twenty-first) — "a +1/+1 counter on target …" rows built on B36CounterOnChosenAnimal declare their step (trig113 audit) · Accepted · S75
 
 The trig113 audit (24 precon-table games, seeds 11300000–11300503) found Deeproot Elite's "put a +1/+1 counter on target
 Merfolk you control" asking beside Topography Tracker's Map (seed 11300101, turn 5): *"The game can't yet compare
@@ -10168,7 +10221,7 @@ No snapshot, wire or closure-field change.
 
 **Back-out.** Restoring the closure brings the prompts back.
 
-## Amendment 2026-12-27 (hundred and twenty-first) — a token count of creatures with defender, and an entry filter by keyword (#8990) · Accepted · S75
+## Amendment 2026-12-27 (hundred and twenty-second) — a token count of creatures with defender, and an entry filter by keyword (#8990) · Accepted · S75
 
 The trig113 audit (24 games on the six precon tables, develop `a028c5ea1`) saw Wingmantle Chaplain's batches ask "The
 game can't yet compare Wingmantle Chaplain's trigger with the others" twice, on seed 11300003 turns 8 and 9. Its enter

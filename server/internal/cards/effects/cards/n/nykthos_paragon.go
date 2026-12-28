@@ -38,15 +38,15 @@ func init() {
 			LifeWatch: game.LifeWatch{YouGain: true},
 			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B10YouGainedLife(ev, source) &&
-					!effects.B28DoneThisTurn(g, source.InstanceID, b28NykthosParagonDone)
+					!effects.B28DoneThisTurn(g, source, b28NykthosParagonDone)
 			},
 			OptionalPrompt: &game.TriggerOptionalPrompt{Question: "Nykthos Paragon — put that many +1/+1 counters on each creature you control?"},
 			Key:            b28NykthosParagonLabel,
 			Effect: func(g *game.Game, item *game.StackItem) error {
-				if effects.B28DoneThisTurn(g, item.SourceCardID, b28NykthosParagonDone) {
+				if effects.B28ItemDoneThisTurn(g, item, b28NykthosParagonDone) {
 					return nil
 				}
-				effects.B28NoteDoneThisTurn(g, item.SourceCardID, b28NykthosParagonDone)
+				effects.B28NoteDoneThisTurn(g, item, b28NykthosParagonDone)
 				return effects.B28PutCountersOnEachCreatureYouControl(g, item, item.Trigger.Event.Amount)
 			},
 		}},

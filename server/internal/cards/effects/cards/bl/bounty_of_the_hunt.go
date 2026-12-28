@@ -30,7 +30,7 @@ func init() {
 				effects.CardInYourHand("a green card from your hand", effects.OfColor("G")),
 				"a green card from your hand"),
 		},
-		Targets: effects.TargetCreature("one, two, or three target creatures").WithCount(1, 3).Dividing(effects.Divide(3)),
+		Targets: effects.Beneficial(effects.TargetCreature("one, two, or three target creatures")).WithCount(1, 3).Dividing(effects.Divide(3)),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			shares := item.Distribution
 			for _, t := range ctx.LegalTargets() {

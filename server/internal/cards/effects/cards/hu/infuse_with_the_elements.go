@@ -20,7 +20,7 @@ func init() {
 		Completeness:        effects.CompletenessFull,
 		ReadsManaSpent:      game.ReadsOwnPayment,
 		WantsDistinctColors: true,
-		Targets:             effects.TargetCreature("target creature"),
+		Targets:             effects.Beneficial(effects.TargetCreature("target creature")),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			for _, t := range ctx.LegalTargets() {
 				if t.Kind != game.TargetCard {
