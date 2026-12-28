@@ -340,8 +340,11 @@ func TestACubeDraftWithBotsThroughDeckbuilding(t *testing.T) {
 	if err := room.SubmitDeck(seat, deckOf(t, room, seat)); err != nil {
 		t.Fatalf("SubmitDeck: %v", err)
 	}
+	// The bot seats build and play their rounds on their own goroutines, so
+	// under load the whole match can finish before this read (#9946). The
+	// phase only moves forward, so wait on "at or past the rounds" (#634).
 	after, _ := room.View(seat)
-	if after.Phase != draft.PhaseRounds || after.Deck == nil || len(after.Deck.Main) != 23 {
+	if (after.Phase != draft.PhaseRounds && after.Phase != draft.PhaseFinished) || after.Deck == nil || len(after.Deck.Main) != 23 {
 		t.Fatalf("after the build: phase %q, deck %+v", after.Phase, after.Deck)
 	}
 
