@@ -989,6 +989,15 @@ func (a *AlternativeCost) Clears() bool {
 	return a != nil && a.ClearsTargets
 }
 
+// labelOrEmpty is the offer's printed clause, or "" for no offer
+// (StackItem.AltCostLabel, tap99).
+func (a *AlternativeCost) labelOrEmpty() string {
+	if a == nil {
+		return ""
+	}
+	return a.Label
+}
+
 // CatalogAlternativeCosts is the catalog hook the effects package
 // wires at init, mirroring CatalogAdditionalCost and CatalogModeSpec.
 // Nil, or a nil return, means the card offers no alternative cost —

@@ -3290,6 +3290,12 @@ type StackItemView struct {
 	// one-sided board wipe and a hard-cast one bounces a single
 	// permanent, so a responder needs to see which is on the stack.
 	AltCost string `json:"alt_cost,omitempty"`
+	// AltCostLabel is that cost's clause as the caster was shown it in
+	// the cost picker ("Overload {6}{U}", "Evoke {2}{U}"), so the stack
+	// says which cost was paid in the card's words rather than by its
+	// wire key (tap99). Absent when AltCost is, and for an item restored
+	// from before the field existed: the client shows the key then.
+	AltCostLabel string `json:"alt_cost_label,omitempty"`
 
 	// GiftTo is the player a gift was promised to (CR 702.174a/k, ADR
 	// 0089) — absent when the spell promised none. Public: the promise
@@ -14141,6 +14147,7 @@ func viewOfStackItem(it *game.StackItem) StackItemView {
 		HoldPriority: it.HoldPriority,
 		SplitSecond:  it.SplitSecond,
 		AltCost:      it.AltCost,
+		AltCostLabel: it.AltCostLabel,
 		IsCopy:       it.IsCopy,
 		// #761: what paid for it. Mana is spent face up, so this is
 		// public, and a responder to a converge spell needs it.

@@ -720,6 +720,7 @@ func (g *Game) createSpellCopyLocked(src Card, item *StackItem, controller uuid.
 		XValue:       item.XValue,
 		Distribution: cloneDistributionLocked(item.Distribution),
 		AltCost:      item.AltCost,
+		AltCostLabel: item.AltCostLabel,
 		// #2055, CR 707.10: the opponents named are a choice made as
 		// the original was announced, and the copy keeps them.
 		TargetChoosers: copyTargetChoosers(item.TargetChoosers),

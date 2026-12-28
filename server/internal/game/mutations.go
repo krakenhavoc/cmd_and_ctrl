@@ -2618,6 +2618,8 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 		// flashback is flashback (CR 702.34a), so "if the flashback cost
 		// was paid" reads the same whichever instance paid it.
 		AltCost: AltCostKeyword(params.AlternativeCost),
+		// tap99: the clause the caster claimed, for the stack chip.
+		AltCostLabel: alt.labelOrEmpty(),
 		// CR 702.143c, #658: a spell cast from a foretold card is a
 		// foretold spell, whatever cost paid for it. Read off the
 		// value copy taken out of the source zone above, which is the

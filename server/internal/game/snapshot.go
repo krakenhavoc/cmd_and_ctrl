@@ -2266,6 +2266,7 @@ type stackItemSnapshot struct {
 	CastFromZone   ZoneKind    `json:"castFromZone,omitempty"`
 	CastOrdinal    int         `json:"castOrdinal,omitempty"`
 	AltCost        string      `json:"altCost,omitempty"`
+	AltCostLabel   string      `json:"altCostLabel,omitempty"`
 	Foretold       bool        `json:"foretold,omitempty"`
 	// ForetoldOnTurnsBegun is StackItem.ForetoldOnTurnsBegun (S9-15,
 	// #6479). Additive within the version; old snapshots read zero.
@@ -4177,6 +4178,7 @@ func snapshotStackItemAs(s *StackItem, oracleID string, cen *ContinuationCensus)
 		CastFromZone:         s.CastFromZone,
 		CastOrdinal:          s.CastOrdinal,
 		AltCost:              s.AltCost,
+		AltCostLabel:         s.AltCostLabel,
 		MutateUnder:          s.MutateUnder,
 		Foretold:             s.Foretold,
 		ForetoldOnTurnsBegun: s.ForetoldOnTurnsBegun,
@@ -5591,6 +5593,7 @@ func restoreStackItem(s *stackItemSnapshot) (*StackItem, bool) {
 		CastFromZone:         s.CastFromZone,
 		CastOrdinal:          s.CastOrdinal,
 		AltCost:              s.AltCost,
+		AltCostLabel:         s.AltCostLabel,
 		MutateUnder:          s.MutateUnder,
 		Foretold:             s.Foretold,
 		ForetoldOnTurnsBegun: s.ForetoldOnTurnsBegun,

@@ -2419,6 +2419,7 @@ delayedTriggers[].copiesSpell.card.warpText	number:uint8
 delayedTriggers[].copiesSpell.item	object
 delayedTriggers[].copiesSpell.item.altCost	string
 delayedTriggers[].copiesSpell.item.altCostExiles	bool
+delayedTriggers[].copiesSpell.item.altCostLabel	string
 delayedTriggers[].copiesSpell.item.baseController	custom(uuid.UUID)
 delayedTriggers[].copiesSpell.item.body	string
 delayedTriggers[].copiesSpell.item.bottomInsteadOfGraveyard	bool
@@ -23363,6 +23364,7 @@ frozenEntries[].event.sourceLki.Types[]	string
 frozenEntries[].event.stackItem	object
 frozenEntries[].event.stackItem.altCost	string
 frozenEntries[].event.stackItem.altCostExiles	bool
+frozenEntries[].event.stackItem.altCostLabel	string
 frozenEntries[].event.stackItem.baseController	custom(uuid.UUID)
 frozenEntries[].event.stackItem.body	string
 frozenEntries[].event.stackItem.bottomInsteadOfGraveyard	bool
@@ -35384,6 +35386,7 @@ lastKnownAbilities[]	object
 lastKnownAbilities[].item	object
 lastKnownAbilities[].item.altCost	string
 lastKnownAbilities[].item.altCostExiles	bool
+lastKnownAbilities[].item.altCostLabel	string
 lastKnownAbilities[].item.baseController	custom(uuid.UUID)
 lastKnownAbilities[].item.body	string
 lastKnownAbilities[].item.bottomInsteadOfGraveyard	bool
@@ -37950,6 +37953,7 @@ lastKnownStack[].card.warpText	number:uint8
 lastKnownStack[].item	object
 lastKnownStack[].item.altCost	string
 lastKnownStack[].item.altCostExiles	bool
+lastKnownStack[].item.altCostLabel	string
 lastKnownStack[].item.baseController	custom(uuid.UUID)
 lastKnownStack[].item.body	string
 lastKnownStack[].item.bottomInsteadOfGraveyard	bool
@@ -58750,6 +58754,7 @@ movesAwaitingTokens[].sourceLki.Types[]	string
 movesAwaitingTokens[].stackItem	object
 movesAwaitingTokens[].stackItem.altCost	string
 movesAwaitingTokens[].stackItem.altCostExiles	bool
+movesAwaitingTokens[].stackItem.altCostLabel	string
 movesAwaitingTokens[].stackItem.baseController	custom(uuid.UUID)
 movesAwaitingTokens[].stackItem.body	string
 movesAwaitingTokens[].stackItem.bottomInsteadOfGraveyard	bool
@@ -70399,6 +70404,7 @@ pausedModeWalk.inner[]	number:int
 pausedModeWalk.item	object
 pausedModeWalk.item.altCost	string
 pausedModeWalk.item.altCostExiles	bool
+pausedModeWalk.item.altCostLabel	string
 pausedModeWalk.item.baseController	custom(uuid.UUID)
 pausedModeWalk.item.body	string
 pausedModeWalk.item.bottomInsteadOfGraveyard	bool
@@ -70858,6 +70864,7 @@ pausedResolutionTail.cipherAsked	bool
 pausedResolutionTail.item	object
 pausedResolutionTail.item.altCost	string
 pausedResolutionTail.item.altCostExiles	bool
+pausedResolutionTail.item.altCostLabel	string
 pausedResolutionTail.item.baseController	custom(uuid.UUID)
 pausedResolutionTail.item.body	string
 pausedResolutionTail.item.bottomInsteadOfGraveyard	bool
@@ -71310,6 +71317,7 @@ pausedStepWalk	object
 pausedStepWalk.item	object
 pausedStepWalk.item.altCost	string
 pausedStepWalk.item.altCostExiles	bool
+pausedStepWalk.item.altCostLabel	string
 pausedStepWalk.item.baseController	custom(uuid.UUID)
 pausedStepWalk.item.body	string
 pausedStepWalk.item.bottomInsteadOfGraveyard	bool
@@ -76598,6 +76606,7 @@ pendingChoices[].copyWalk.gains.source	custom(uuid.UUID)
 pendingChoices[].copyWalk.item	object
 pendingChoices[].copyWalk.item.altCost	string
 pendingChoices[].copyWalk.item.altCostExiles	bool
+pendingChoices[].copyWalk.item.altCostLabel	string
 pendingChoices[].copyWalk.item.baseController	custom(uuid.UUID)
 pendingChoices[].copyWalk.item.body	string
 pendingChoices[].copyWalk.item.bottomInsteadOfGraveyard	bool
@@ -104444,6 +104453,7 @@ pendingChoices[].replacementResume.event.sourceLki.Types[]	string
 pendingChoices[].replacementResume.event.stackItem	object
 pendingChoices[].replacementResume.event.stackItem.altCost	string
 pendingChoices[].replacementResume.event.stackItem.altCostExiles	bool
+pendingChoices[].replacementResume.event.stackItem.altCostLabel	string
 pendingChoices[].replacementResume.event.stackItem.baseController	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.stackItem.body	string
 pendingChoices[].replacementResume.event.stackItem.bottomInsteadOfGraveyard	bool
@@ -123555,6 +123565,7 @@ pendingTriggers	array
 pendingTriggers[]	object
 pendingTriggers[].altCost	string
 pendingTriggers[].altCostExiles	bool
+pendingTriggers[].altCostLabel	string
 pendingTriggers[].baseController	custom(uuid.UUID)
 pendingTriggers[].body	string
 pendingTriggers[].bottomInsteadOfGraveyard	bool
@@ -129250,6 +129261,7 @@ resolving.card.warpText	number:uint8
 resolving.item	object
 resolving.item.altCost	string
 resolving.item.altCostExiles	bool
+resolving.item.altCostLabel	string
 resolving.item.baseController	custom(uuid.UUID)
 resolving.item.body	string
 resolving.item.bottomInsteadOfGraveyard	bool
@@ -147151,6 +147163,7 @@ stackMeta	array
 stackMeta[]	object
 stackMeta[].altCost	string
 stackMeta[].altCostExiles	bool
+stackMeta[].altCostLabel	string
 stackMeta[].baseController	custom(uuid.UUID)
 stackMeta[].body	string
 stackMeta[].bottomInsteadOfGraveyard	bool
