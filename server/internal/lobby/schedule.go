@@ -573,8 +573,9 @@ func commandZonePatch(vanguard, ranks bool) game.SettingsPatch {
 // applyPlanOptions applies a plan's create options to its new table, as
 // POST /games applies them (§1): Planechase, Vanguard, Rank cards, Casual, the last setup's settings,
 // the voice room, #lfg and results. The last setup's bots are not
-// seated: the seats are held. A server without a feature ignores the
-// ask, as the create form's does.
+// seated: the seats are held. A scheduled table is a Commander table, so a
+// last setup of another format is skipped. A server without a feature
+// ignores the ask, as the create form's does.
 func applyPlanOptions(ctx context.Context, c Config, p schedule.Plan, id uuid.UUID) {
 	log := c.logger()
 	o := p.Options
@@ -598,7 +599,13 @@ func applyPlanOptions(ctx context.Context, c Config, p schedule.Plan, id uuid.UU
 	if o.Setup == schedule.SetupLast {
 		if host, err := uuid.Parse(p.HostUserID); err == nil {
 			if rec, gerr := c.tableSetups().Get(ctx, host); gerr == nil {
-				if _, skip := applySetupSettings(c, uuid.Nil, id, rec.Setup.Settings, true); skip != nil {
+				if f := setupFormat(rec.Setup.Settings); f != game.FormatCommander {
+					// The setup is read now, not when the plan was made, so
+					// the host may have played another format since. People
+					// reserved a Commander seat, and a two-seat format
+					// would leave some of them none.
+					log.Warn("a scheduled table's last setup was skipped", "game_id", id.String(), "reason", "it is for another format", "format", string(f))
+				} else if _, skip := applySetupSettings(c, uuid.Nil, id, rec.Setup.Settings, true); skip != nil {
 					log.Warn("a scheduled table's last setup was skipped", "game_id", id.String(), "reason", skip.Reason)
 				}
 			}

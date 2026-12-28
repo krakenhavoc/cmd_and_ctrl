@@ -402,6 +402,17 @@ func applySetupSettings(c Config, actor, id uuid.UUID, settings json.RawMessage,
 	return true, nil
 }
 
+// setupFormat is the format a setup's saved settings are for. One saved
+// before formats existed (ADR 0222 §1), or that cannot be read, is
+// Commander.
+func setupFormat(settings json.RawMessage) game.Format {
+	var patch game.SettingsPatch
+	if err := json.Unmarshal(settings, &patch); err != nil || patch.Format == nil {
+		return game.FormatCommander
+	}
+	return patch.Format.Spec().Format
+}
+
 // dropOptionsOff takes the table options a setup has off out of its
 // patch. A table that has just been made has every option off except the
 // ones its creator ticked in the same form, and a setup's "off" must not

@@ -37,7 +37,7 @@ Three tables, all keyed by the game and deleted with it (`ON DELETE CASCADE` on 
 - **`game_stats`** (one row per game): `stats_version`, `source` (`live` | `replay`), `log_complete` (0 when a replay merge found a gap in event `Seq`s), `turns` (the last turn number in the log), `rounds`, `starting_seat`, `computed_at`.
 - **`seat_stats`** (one row per seat):
   - `result`: `win`, `loss` or `draw`, or `none` for a table that ended without an outcome (closed).
-  - `place`: 1 for the winner, then by reverse elimination order. Surviving seats in a draw share 1. NULL when unknown.
+  - `place`: 1 for the winner, then by reverse elimination order. Surviving seats in a draw share 1, and so do the players who went out together at the end of a drawn game (`gamestats.Version` 4, #9373). NULL when unknown.
   - `eliminated_turn`, and `conceded` (0/1).
   - `final_life`, `life_gained` and `life_lost` (sums of positive and negative life changes).
   - `damage_to_players` and `combat_damage_to_players`: damage this seat's sources dealt to *other* players.

@@ -35,6 +35,8 @@ func init() {
 			// You draw one, and so does the opponent you aim it at.
 			Purpose: game.Purpose{Draws: 1, Targets: game.ForTargets(game.TargetPurpose{Slot: 0, Draws: 1})},
 			Key:     "Flumph — you and target opponent each draw a card",
+			// One trigger however many sources dealt it damage at once (its ruling).
+			AtBatchEnd: effects.ThatMuchDamage(),
 			// The opponent's draw waits for a prompt your draw asks (CR 608.2c, #4155).
 			Effect: effects.YouAndTargetOpponentEachDraw(),
 		}},

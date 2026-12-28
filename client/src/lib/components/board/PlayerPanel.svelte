@@ -44,7 +44,7 @@
     PlayerView,
     ZoneView,
   } from "../../protocol";
-  import { defendingPlayerOf } from "../../attackTargets";
+  import { defendsAgainst } from "../../attackTargets";
   import { takenFromByCard } from "../../takenFrom";
   import { ringBearerNames } from "../../ringEmblem";
   import { cantAttackByCard } from "../../cantAttack";
@@ -949,8 +949,9 @@
     }
     // Block-mode click on an incoming attacker commits the block.
     // "Incoming" is CR 802.4a's: attacking the viewer, a planeswalker
-    // they control or a battle they protect (#1339).
-    if (combatMode === "block" && defendingPlayerOf(card) === viewerID) {
+    // they control or a battle they protect (#1339), or their
+    // teammate's where teams share turns (CR 805.10d, #9340).
+    if (combatMode === "block" && viewerID && defendsAgainst(view, card, viewerID)) {
       onDeclareBlock(card.instance_id);
       return;
     }
@@ -1012,7 +1013,7 @@
     ) {
       return false;
     }
-    if (combatMode === "block" && defendingPlayerOf(card) === viewerID) return false;
+    if (combatMode === "block" && viewerID && defendsAgainst(view, card, viewerID)) return false;
     return clickPlan(card, false).intent === "none";
   }
 

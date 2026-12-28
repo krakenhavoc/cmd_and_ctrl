@@ -30,6 +30,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{{
 			Watches: []game.EventKind{game.EventBeginEndStep},
+			Purpose: effects.ForTargets(effects.FlickersTarget(0)),
 			Key:     "Y'shtola Rhul — blink a creature you control",
 			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				// "your end step" — not every end step.

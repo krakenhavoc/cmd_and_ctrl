@@ -50,7 +50,7 @@ func (p *Policy) copyPickValue(st *state, t targetRef, e *protocol.TargetPurpose
 				ps.add(pv)
 			}
 		} else if c.Purpose.Priced() {
-			ps.add(c.Purpose)
+			ps.addCard(c.Purpose)
 		}
 		// #9182 (doomed_twice.go): a copied sweep takes what the original
 		// leaves.

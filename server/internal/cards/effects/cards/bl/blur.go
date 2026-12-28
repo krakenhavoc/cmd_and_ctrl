@@ -24,7 +24,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "00b36996-43c6-42a5-892c-c7c8864cf973",
 		Name:         "Blur",
-		Purpose:      game.Purpose{Draws: 1, Answers: game.AnswerSurvive},
+		Purpose:      game.Purpose{Draws: 1, Answers: game.AnswerSurvive, Targets: game.ForTargets(effects.FlickersTarget(0))},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature you control", effects.YouControl()),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

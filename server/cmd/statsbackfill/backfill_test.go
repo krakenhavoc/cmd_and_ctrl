@@ -294,6 +294,59 @@ func TestBackfillRecomputesOlderVersion(t *testing.T) {
 	}
 }
 
+// #9373: a drawn game's old record had a loss for everyone who was out.
+// The backfill gives the draw to the two who left in the last commit,
+// though this old log has no event batches.
+func TestBackfillCorrectsAnOldDraw(t *testing.T) {
+	e := newEnv(t)
+	e.addGame(t, gameID, "ended")
+	if _, err := e.d.Exec(`UPDATE games SET outcome = 'draw', winner_seat = NULL`); err != nil {
+		t.Fatal(err)
+	}
+	at := func(seq uint64, state string, out []int, log ...protocol.LogEvent) protocol.SnapshotPayload {
+		f := frame(seq, log...)
+		f.Game.State = state
+		f.Game.Seats = nil
+		for i, id := range []string{"p-ana", "p-bo", "p-cy"} {
+			f.Game.Seats = append(f.Game.Seats, protocol.PlayerView{ID: id, Seat: i, CommanderDamage: map[string]int{}})
+		}
+		for _, i := range out {
+			f.Game.Seats[i].Eliminated = true
+		}
+		return f
+	}
+	step := ev(1, protocol.LogStep, 6, 0)
+	cy, ana, bo := ev(3, protocol.LogEliminated, 6, 2), ev(6, protocol.LogEliminated, 6, 0), ev(7, protocol.LogEliminated, 6, 1)
+	e.writeReplay(t, gameID, jsonl(t,
+		at(1, "active", nil, step),
+		at(2, "active", []int{2}, step, cy),
+		at(3, "ended", []int{0, 1, 2}, step, cy, ana, bo),
+	))
+	store := gamestats.NewSQLStore(e.d)
+	old := gamestats.Game{GameID: gameID, Version: 3, Source: gamestats.SourceReplay}
+	for i := 0; i < 3; i++ {
+		old.Seats = append(old.Seats, gamestats.Seat{Seat: i, Result: gamestats.ResultLoss})
+	}
+	if err := store.Put(context.Background(), old); err != nil {
+		t.Fatal(err)
+	}
+	if sum, out := e.run(t, false); sum.Computed != 1 {
+		t.Fatalf("%v\n%s", sum, out)
+	}
+	rec, err := store.Get(context.Background(), gameID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i, want := range []struct {
+		result gamestats.Result
+		place  int
+	}{{gamestats.ResultDraw, 1}, {gamestats.ResultDraw, 1}, {gamestats.ResultLoss, 3}} {
+		if s := rec.Seats[i]; s.Result != want.result || s.Place == nil || *s.Place != want.place {
+			t.Errorf("seat %d: %s, place %v; want %s, %d", i, s.Result, s.Place, want.result, want.place)
+		}
+	}
+}
+
 // A replay has no line for a loop the engine stopped, so a combo the
 // live record found that way must survive the recompute.
 func TestBackfillKeepsTheLiveRecordsLoopCombo(t *testing.T) {

@@ -3412,6 +3412,17 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   permanent's enters effect (Mulldrifter's `{Draws: 2}`, Wood Elves'
   `{Lands: 1}`). A modal spell declares per bullet, an overload on its
   offer, a split card on each half's Spec.
+- **A manifest or a cloak under your own control declares `FaceDown`**
+  (#7916), how many 2/2s it puts down: on the Spec for a spell or an enters
+  trigger (Ethereal Ambush 2, Temur War Shaman 1), on the row for an
+  activated ability, and with `Fires` for an upkeep or end-step row (Veiled
+  Ascension, Whisperwood Elemental). Add `FaceDownFromHand` when the cards
+  come from the hand (Scroll of Fate), and give that prompt
+  `Destination: game.ChooseManifest`, so the bot's pick and its price agree.
+  A `you_cast` row declares `Manifests` instead. Leave it out when another
+  player gets the creature, when it is conditional, or when the body gets
+  counters. `TestFaceDownBodiesMatchTheOracleText` fails a card that prints
+  either word and is in neither of its lists.
 - **A search for nothing but lands into the hand also declares
   `TutorsLandToHand`** (#7632), equal to its `Tutors`: Sylvan Scrying,
   Borderland Ranger, Cultivate's second land. "A creature or land card",

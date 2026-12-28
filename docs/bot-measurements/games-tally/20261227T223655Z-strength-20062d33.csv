@@ -1,0 +1,2 @@
+date,tool,rev,table,seats,games,estimate,note
+2026-12-27T22:36:55Z,strength,71d1c70e8cbb,"dsc-jump-scare,mkc-deadly-disguise,mkc-blame-game,dsc-death-toll;dsc-jump-scare,mkc-blame-game,dsc-miracle-worker,mkc-deadly-disguise",4,96,0,heuristic vs heuristic-without:PriceFaceDownEntries

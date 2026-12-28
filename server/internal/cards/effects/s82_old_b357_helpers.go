@@ -79,8 +79,9 @@ func DestroyItWhenAttachedCreatureIsDealtDamage(label string) game.TriggeredAbil
 		AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 			return ev.Amount > 0 && source.IsAttachedTo(ev.Target)
 		},
-		Key:   label,
-		Build: BuildNamingTheEventTarget(label),
+		Key:        label,
+		AtBatchEnd: ThatMuchDamage(),
+		Build:      BuildNamingTheEventTarget(label),
 		Effect: func(g *game.Game, item *game.StackItem) error {
 			c, ok := g.LookupCardForEffect(item.Params.Object.ID)
 			if !ok || c.ObjectEpoch != item.Params.Object.Epoch || !OnBattlefield(g, c.InstanceID) {

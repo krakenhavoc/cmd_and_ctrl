@@ -9738,3 +9738,26 @@ its Bird has "Whenever this creature attacks, target attacking creature gains fl
   its controller has, it still asks.
 
 **Back-out.** Dropping the `tokenRowOnlyAttacks` check in `tokenTemplateInert` brings the prompts back.
+
+## Amendment 2026-12-27 (hundred and sixteenth) — a finished Saga's sacrifice, and a draw equal to the source's power (#9264, #9265) · Accepted · S75
+
+Two batches were not asked about although their order showed.
+
+1. **A finished Saga is sacrificed partway through the batch (CR 714.4, 704.5s).** Once no chapter of it is left on the
+   stack, it goes before the next item resolves. Maximum Carnage's chapter III beside a trigger that counts enchantments
+   gave a different count in each order. An item whose source is a Saga with its last lore counter on it now also
+   declares `FootprintSacrificeSource` (`addSagaSacrificeLocked`). So what counts the Saga, or watches it leave, asks,
+   and a life gain beside it doesn't. With two chapters of one Saga in the batch, the sacrifice is read after each,
+   which only asks more.
+2. **"Draw cards equal to its power" (Gregor, Shrewd Magistrate)** declared a draw of one. `AmountFromSourcePower` now
+   marks a `FootprintDraw` too, so the elimination rule counts the whole draw, and an item that changes the source's
+   power conflicts. `AmountFromItem` marks one whose amount is fixed on the item: Bladecoil Serpent's pairs of {U}. Its
+   draw asked in every batch, since the check refused the amount, and now asks only when it matters. `DrawForEach` with
+   no known limit declares nothing.
+
+The final chapters of Summon: Yojimbo and other Sagas written as closures still declare nothing.
+
+Tests: `effects/tests/to/trigger_independence_final_chapter_test.go`, and the `DrawForEach` conformance case.
+
+**Back-out.** Dropping `addSagaSacrificeLocked`'s call brings the first gap back; Gregor's row can go back to a closure,
+which asks.

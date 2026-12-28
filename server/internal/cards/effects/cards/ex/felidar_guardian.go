@@ -26,8 +26,8 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.Optional(
 				effects.Targeting(
-					effects.WhenThisEnters("Felidar Guardian — exile another target permanent you control, then return that card to the battlefield under its owner's control",
-						effects.FlickerFirstLegalTargetUnderOwner),
+					effects.FlickersItsTarget(effects.WhenThisEnters("Felidar Guardian — exile another target permanent you control, then return that card to the battlefield under its owner's control",
+						effects.FlickerFirstLegalTargetUnderOwner)),
 					effects.Another(effects.TargetPermanent("another target permanent you control", effects.YouControl()))),
 				"Felidar Guardian — exile another target permanent you control, then return it to the battlefield?"),
 		},

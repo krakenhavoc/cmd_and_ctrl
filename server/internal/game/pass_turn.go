@@ -1,6 +1,10 @@
 package game
 
-import "github.com/google/uuid"
+import (
+	"slices"
+
+	"github.com/google/uuid"
+)
 
 // pass_turn.go — the two ways the active player gives up the rest of
 // their turn (#2881).
@@ -25,7 +29,10 @@ import "github.com/google/uuid"
 // 603.3), and everything on the stack resolves only after every player
 // has passed in succession (CR 117.4).
 //
-// Only the active player is passed for. Every other player still
+// Only the player who asked is passed for: the active player or, under
+// shared team turns, either active teammate, each for themselves (CR
+// 805.4a, #9322), so ending your turn leaves your teammate theirs. Every
+// other player still
 // receives priority in each step (CR 117.3d) and passes or acts as they
 // would without it: their own client's automatic passing, or their bot
 // runner, decides, so ending your turn never makes them miss a window.
@@ -52,10 +59,11 @@ import "github.com/google/uuid"
 // is what Sundial of the Infinite does, and it skips the steps on
 // purpose. This one is a player passing.
 
-// passTurnOrder is the standing pass: who asked, and in which turn.
+// passTurnOrder is the standing pass: who asked, and in which turn. More
+// than one player only under shared team turns.
 type passTurnOrder struct {
-	Player uuid.UUID
-	Seq    int
+	Players []uuid.UUID
+	Seq     int
 }
 
 // clonePassTurnOrder copies the order, so a clone never shares it.
@@ -64,6 +72,7 @@ func clonePassTurnOrder(o *passTurnOrder) *passTurnOrder {
 		return nil
 	}
 	c := *o
+	c.Players = slices.Clone(o.Players)
 	return &c
 }
 
@@ -73,13 +82,20 @@ func clonePassTurnOrder(o *passTurnOrder) *passTurnOrder {
 // next action settles again.
 const maxPassTurnPasses = 512
 
-// EndTurnByPassing is the active player's end_turn: pass priority for
+// EndTurnByPassing is the active seat's end_turn: see
+// EndTurnByPassingFor.
+func (g *Game) EndTurnByPassing() error { return g.EndTurnByPassingFor(uuid.Nil) }
+
+// EndTurnByPassingFor is an active player's end_turn: pass priority for
 // them whenever they hold it until the turn ends, walking every
 // remaining step (CR 500.1). See the file comment.
 //
 // Refused while a prompt the table waits for is open (#730,
 // choice_gate.go): it is answered first, as for pass_turn.
-func (g *Game) EndTurnByPassing() error {
+//
+// A player who is not an active player (uuid.Nil, the admin) stands for
+// the active seat.
+func (g *Game) EndTurnByPassingFor(player uuid.UUID) error {
 	g.mu.Lock()
 	defer g.mu.Unlock()
 	if g.State != StateActive {
@@ -95,7 +111,15 @@ func (g *Game) EndTurnByPassing() error {
 	if active < 0 || active >= len(g.Seats) || g.Seats[active] == nil {
 		return ErrPlayerNotFound
 	}
-	g.passTurn = &passTurnOrder{Player: g.Seats[active].ID, Seq: g.Turn.Seq}
+	if !g.IsActiveTeamPlayerLocked(player) {
+		player = g.Seats[active].ID
+	}
+	// A teammate's standing pass from earlier this turn stays.
+	order := &passTurnOrder{Players: []uuid.UUID{player}, Seq: g.Turn.Seq}
+	if g.passTurnLiveLocked() {
+		order.Players = appendNewIDs(slices.Clone(g.passTurn.Players), order.Players)
+	}
+	g.passTurn = order
 	g.settlePassTurnLocked()
 	return nil
 }
@@ -131,8 +155,22 @@ func (g *Game) passTurnLiveLocked() bool {
 	if g.State != StateActive || g.Turn.Seq != o.Seq {
 		return false
 	}
-	a := g.Turn.ActiveSeat
-	return a >= 0 && a < len(g.Seats) && g.Seats[a] != nil && g.Seats[a].ID == o.Player && !g.Seats[a].Eliminated
+	return slices.ContainsFunc(o.Players, func(id uuid.UUID) bool {
+		return g.IsActiveTeamPlayerLocked(id) && g.playerInGameLocked(id)
+	})
+}
+
+// passTurnHolderLocked is the player holding priority, when the standing
+// pass is theirs.
+//
+// Caller must hold g.mu.
+func (g *Game) passTurnHolderLocked() (uuid.UUID, bool) {
+	h := g.Turn.PriorityHolder
+	if g.passTurn == nil || h < 0 || h >= len(g.Seats) || g.Seats[h] == nil {
+		return uuid.Nil, false
+	}
+	id := g.Seats[h].ID
+	return id, g.IsActiveTeamPlayerLocked(id) && slices.Contains(g.passTurn.Players, id)
 }
 
 // settlePassTurnLocked is SettlePassTurn under the caller's lock.
@@ -144,10 +182,11 @@ func (g *Game) settlePassTurnLocked() {
 			g.passTurn = nil
 			return
 		}
-		if g.Turn.PriorityHolder != g.Turn.ActiveSeat {
+		holder, theirs := g.passTurnHolderLocked()
+		if !theirs {
 			return
 		}
-		if g.blockingChoiceLocked() != nil || g.LoopNotice != nil || g.choiceOwedByLocked(g.passTurn.Player) {
+		if g.blockingChoiceLocked() != nil || g.LoopNotice != nil || g.choiceOwedByLocked(holder) {
 			return
 		}
 		// #4154: another player is choosing the attackers. The active

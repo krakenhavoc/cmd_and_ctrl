@@ -9,9 +9,10 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { get } from "svelte/store";
 import Lobby from "../routes/Lobby.svelte";
 import { DEFAULT_TABLE_SETTINGS } from "./tableSettings";
-import { currentSession, setSession, type Session } from "./session";
+import { currentSession, removedNotice, setSession, type Session } from "./session";
 import { cleanup, click, flushSync, render } from "./test/render.svelte";
 
 const USER = "6f9619ff-8b86-d011-b42d-00c04fc964ff";
@@ -433,6 +434,48 @@ describe("the lobby card (ADR 0212)", () => {
     expect(document.activeElement).toBe(opener);
   });
 
+  it("copies the link the host made elsewhere since, not the one it first read", async () => {
+    setSession(seated(HOST));
+    hostRoutes();
+    stubServer();
+    const { container } = render(Lobby as never, {} as never);
+    await settle();
+    routes[`GET /games/${GAME}`] = () => ({
+      ...meta(),
+      invite_token: "inv-player-new",
+      spectator_invite: "inv-spec-new",
+    });
+    window.dispatchEvent(new Event("focus"));
+    await settle();
+
+    for (const item of ["Copy invite", "Copy spectator link"]) {
+      await openInvite(card(container));
+      click(inviteItem(item));
+      // The menu's button ignores a press just after it closed.
+      await new Promise((r) => setTimeout(r, 450));
+    }
+    expect(clipboard).toHaveLength(2);
+    expect(clipboard[0]).toContain("inv-player-new");
+    expect(clipboard[1]).toContain("inv-spec-new");
+  });
+
+  it("keeps a held link the server can no longer show", async () => {
+    setSession(seated(HOST));
+    hostRoutes();
+    stubServer();
+    const { container } = render(Lobby as never, {} as never);
+    await settle();
+    routes[`GET /games/${GAME}`] = () => meta();
+    window.dispatchEvent(new Event("focus"));
+    await settle();
+
+    await openInvite(card(container));
+    click(inviteItem("Copy invite"));
+    await settle();
+    expect(clipboard).toEqual([`${location.origin}/#/games/${GAME}/join?t=inv-player`]);
+    expect(posted.some((p) => p.url.endsWith("/invites/rotate"))).toBe(false);
+  });
+
   it("asks before a new link, then mints and copies it", async () => {
     setSession(seated(HOST));
     hostRoutes();
@@ -502,6 +545,39 @@ describe("the lobby card (ADR 0212)", () => {
     // They read the rules; the panel says only the host changes them.
     const rules = c.querySelector<HTMLButtonElement>('button[aria-label^="table settings: "]')!;
     expect(rules.title).toMatch(/only the host can change them/);
+  });
+});
+
+describe("the open settings panel", () => {
+  it("follows a change made elsewhere, and keeps a number half typed when nothing changed", async () => {
+    setSession(seated(HOST));
+    hostRoutes();
+    let settings = { ...DEFAULT_TABLE_SETTINGS, starting_life: 30, planechase: true };
+    routes[`GET /games/${GAME}/settings`] = () => ({ settings: { ...settings } });
+    stubServer();
+    const { container } = render(Lobby as never, {} as never);
+    await settle();
+    const rules = card(container).querySelector<HTMLButtonElement>(
+      'button[aria-label^="table settings: "]',
+    )!;
+    click(rules);
+    await settle();
+    const life = container.querySelector<HTMLInputElement>("#tsp-life")!;
+    const planechase = container.querySelector<HTMLInputElement>("#tsp-planechase")!;
+    expect(life.value).toBe("30");
+
+    life.value = "4";
+    life.dispatchEvent(new Event("input", { bubbles: true }));
+    window.dispatchEvent(new Event("focus"));
+    await settle();
+    expect(life.value).toBe("4");
+
+    settings = { ...settings, starting_life: 25, planechase: false };
+    window.dispatchEvent(new Event("focus"));
+    await settle();
+    expect(rules.getAttribute("aria-label")).toMatch(/25 life/);
+    expect(life.value).toBe("25");
+    expect(planechase.checked).toBe(false);
   });
 });
 
@@ -700,6 +776,35 @@ describe("the bot picker", () => {
     expect(c.querySelector("section[aria-labelledby]")).toBeNull();
   });
 
+  it("closes once the last seat is taken, and gives the primary back", async () => {
+    setSession(seated(HOST));
+    const people = (n: number) => ({
+      players: [HOST, BOB, "c", "d"].slice(0, n).map((player_id, seat) => ({
+        player_id,
+        name: `P${seat}`,
+        seat,
+        deck_uploaded: true,
+        is_host: seat === 0,
+      })),
+    });
+    hostRoutes(people(3));
+    routes["GET /bot/options"] = () => options;
+    stubServer();
+    const { container } = render(Lobby as never, {} as never);
+    await settle();
+    const c = card(container);
+    click(button(c.querySelector('li[aria-label="seat 4: open"]')!, /Add bot/)!);
+    await settle();
+    expect(primary(c).textContent?.trim()).toBe("Add bot");
+
+    // Somebody else sits down in it.
+    routes["GET /games"] = () => ({ games: [meta(people(4))] });
+    window.dispatchEvent(new Event("focus"));
+    await settle();
+    expect(c.textContent).not.toContain("Add a bot to seat");
+    expect(primary(c).textContent?.trim()).toBe("Start game");
+  });
+
   it("closes the deck picker to open, and Cancel gives the region back", async () => {
     setSession(seated(HOST));
     hostRoutes();
@@ -783,6 +888,26 @@ describe("removing a seat", () => {
     const now = currentSession();
     expect(now?.token).toBe("identity-tok");
     expect(now?.playerID).toBeUndefined();
+  });
+
+  it("lets a guest leave, and does not say they were removed (#9528)", async () => {
+    const guest = seated(BOB);
+    delete guest.principal.user_id;
+    setSession(guest);
+    hostRoutes({ is_creator: false });
+    routes[`DELETE /games/${GAME}/seats/${BOB}`] = () => meta({ is_creator: false });
+    stubServer();
+    const { container } = render(Lobby as never, {} as never);
+    await settle();
+
+    click(button(card(container), /^leave your seat$/)!);
+    flushSync();
+    expect(card(container).textContent).toMatch(/You can sit down again with the invite link/);
+    click(button(card(container), /leave my seat/)!);
+    await settle();
+    expect(posted).toContainEqual({ url: `/games/${GAME}/seats/${BOB}`, body: undefined });
+    expect(currentSession()).toBeNull();
+    expect(get(removedNotice)).toBe("");
   });
 });
 

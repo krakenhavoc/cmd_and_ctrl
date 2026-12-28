@@ -48,6 +48,7 @@
 // is down and until the pointer has been still for a moment.
 
 import type { CardView, GameView } from "./protocol";
+import { isActivePlayer } from "./turnSeats";
 import type { TableLayout } from "./tableLayout";
 import { isLegalCardTarget, isLegalPlayerTarget, type TargetingState } from "./targeting";
 import { L } from "./labels";
@@ -79,6 +80,7 @@ export interface SeatDecision {
 export interface SeatSignals {
   /** The viewer's own seat. Never a summary — you need your own cards. */
   isSelf: boolean;
+  /** Taking the turn, and it is not also the viewer's (a shared team turn). */
   isActiveSeat: boolean;
   /** A targeting prompt is live and this seat holds a legal target. */
   controlsLegalTarget: boolean;
@@ -231,7 +233,8 @@ export interface Reflow {
   /** The opponents drawn as avatar cards. */
   avatarSeatIDs: ReadonlySet<string>;
   /**
-   * A targeted seat is a full board beside the focus, so the focus
+   * A targeted seat, or the focus's teammate on their shared turn, is
+   * a full board beside the focus, so the focus
    * gives up its second share and the boards split the row evenly
    * (#4115). Absent means false.
    */
@@ -254,7 +257,8 @@ export function decideReflow(opponents: readonly ReflowSeat[], ctx: ReflowContex
   let evenSplit = false;
   for (const o of opponents) {
     if (o.id === focus.id) continue;
-    if (o.targeted) evenSplit = true;
+    // #9322: a teammate sharing the focus's turn is playing too.
+    if (o.targeted || o.isActiveSeat) evenSplit = true;
     else if (!o.needsBoard) avatars.add(o.id);
   }
   return { focusSeatID: focus.id, avatarSeatIDs: avatars, evenSplit };
@@ -478,8 +482,7 @@ export function seatHasAttackersOn(
 export function legalDefenderIDs(view: GameView, viewerID: string | null): Set<string> {
   const out = new Set<string>();
   if (!viewerID) return out;
-  const active = view.seats[view.turn.active_seat];
-  if (!active || active.id !== viewerID) return out;
+  if (!isActivePlayer(view, viewerID)) return out;
   for (const t of view.turn.attack_targets ?? []) {
     if (t.kind === "player") out.add(t.id);
   }

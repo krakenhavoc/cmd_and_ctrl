@@ -32,8 +32,8 @@ func init() {
 		Grants: []effects.AbilityGrant{{
 			Key: farTravelerGrant,
 			Triggered: []game.TriggeredAbility{
-				effects.Targeting(effects.AtYourEndStep("Far Traveler — exile up to one target tapped creature you control, then return it to the battlefield under its owner's control",
-					effects.FlickerFirstLegalTargetUnderOwner),
+				effects.Targeting(effects.FlickersItsTarget(effects.AtYourEndStep("Far Traveler — exile up to one target tapped creature you control, then return it to the battlefield under its owner's control",
+					effects.FlickerFirstLegalTargetUnderOwner)),
 					effects.TargetCreature("up to one target tapped creature you control", effects.YouControl(), effects.TappedPermanent()).WithCount(0, 1)),
 			},
 			Text: "At the beginning of your end step, exile up to one target tapped creature you control, then return it to the battlefield under its owner's control.",
