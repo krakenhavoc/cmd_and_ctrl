@@ -30,7 +30,7 @@ const proliferateQuestion = "Proliferate: choose any number of permanents and pl
 
 // harmfulCardCounters are the counter kinds a permanent's controller
 // does not want more of. Everything else — +1/+1, loyalty, charge,
-// shield, lore, defense on a battle you are not fighting — is either
+// shield, lore, defense on a Control Point (harmfulBattleCounter) — is either
 // wanted or harmless, and proliferate gives one of EACH kind a
 // permanent has, so a single unwanted kind rules the permanent out
 // entirely rather than being skipped.
@@ -60,6 +60,16 @@ func harmfulCardCounter(name string) bool {
 // Cataclysm's suggested answer (ADR 0170) reads it to know which of its
 // controller's own counters are worth stripping.
 func HarmfulCardCounter(name string) bool { return harmfulCardCounter(name) }
+
+// harmfulBattleCounter is harmfulCardCounter on a battle whose controller
+// attacks it (#9674): its defense counters are what that player must get
+// through before it is defeated, so each one more is harm to
+// them and help to everyone else. A Control Point is the exception: its
+// opponents attack it (CR 310.9b), so its controller wants its defense,
+// and it keeps harmfulCardCounter.
+func harmfulBattleCounter(name string) bool {
+	return name == CounterDefense || harmfulCardCounter(name)
+}
 
 // harmfulPlayerCounters are the player-level counters you do not want
 // on yourself and do want on an opponent.
@@ -115,7 +125,11 @@ func (g *Game) ProliferateSuggestionForEffect(controller uuid.UUID) (cards []uui
 		if len(c.Counters) == 0 || g.CantHaveCountersForEffect(c.InstanceID) {
 			continue
 		}
-		if wantsMoreCounters(c.Counters, harmfulCardCounter, c.Controller == controller) {
+		harmful := harmfulCardCounter
+		if c.IsBattle() && !IsControlPoint(&c) {
+			harmful = harmfulBattleCounter
+		}
+		if wantsMoreCounters(c.Counters, harmful, c.Controller == controller) {
 			cards = append(cards, c.InstanceID)
 		}
 	}
