@@ -558,6 +558,12 @@ type LethalConfig struct {
 	AttackTowardKill bool
 	// NextKillBonus is what setting up next turn's kill is worth.
 	NextKillBonus float64
+	// NextKillFirst keeps NextKillBonus off a seat that an opponent taking
+	// a turn before the bot's next can already finish once this attack
+	// lands: that kill is the other seat's, not the bot's
+	// (attack_next_kill_first.go, #9813). On in DefaultConfig; off in
+	// BaselineConfig and `heuristic-without:NextKillFirst`.
+	NextKillFirst bool
 	// CommanderTrackFocus keeps the bot's commander hitting the open seat
 	// that already carries its damage: the attacker's focus bonus goes to
 	// the open seat needing the fewest of its hits, and a hit at a seat
@@ -751,6 +757,8 @@ func lethalDefaults(c *LethalConfig) {
 	// #6609: damage that sets up next turn's kill.
 	c.AttackTowardKill = true
 	c.NextKillBonus = 3.0
+	// #9813: and not a kill another seat takes first.
+	c.NextKillFirst = true
 	// #8551: the commander keeps hitting the seat with its damage.
 	c.CommanderTrackFocus = true
 	c.CommanderTrackHits = 6
@@ -776,6 +784,7 @@ func lethalBaseline(c *LethalConfig) {
 	c.AttackCopyKill = false
 	c.SwingAtLethalBurn = false
 	c.AttackTowardKill = false
+	c.NextKillFirst = false
 	c.CommanderTrackFocus = false
 	c.PunisherKill = false
 	c.PriceFinishers = false
