@@ -210,6 +210,20 @@ func (st *state) splitBeneficialOpposing(cfg Config, src *protocol.CardView, ind
 	return rest, opposing
 }
 
+// onlyGifts reports whether every one of an activation's targets is an
+// opponent's permanent among opposing, the picks that help an opponent.
+func (st *state) onlyGifts(targets, opposing []targetRef) bool {
+	if len(targets) == 0 || len(opposing) != len(targets) {
+		return false
+	}
+	for _, t := range opposing {
+		if t.Kind != "card" || !st.helpsAnOpponent(t) {
+			return false
+		}
+	}
+	return true
+}
+
 // helpsAnOpponent reports whether t is an opponent or an opponent's
 // permanent.
 func (st *state) helpsAnOpponent(t targetRef) bool {

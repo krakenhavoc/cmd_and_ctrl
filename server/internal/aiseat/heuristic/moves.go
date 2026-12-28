@@ -877,9 +877,24 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			if bsrc == nil {
 				bsrc = st.graveyard[cp.SourceCardID]
 			}
+			if bsrc == nil {
+				// #9522: reinforce, activated from the hand.
+				bsrc = st.handCard(cp.SourceCardID)
+			}
 			var opposing []targetRef
 			rowTargets, opposing = st.splitBeneficialOpposing(p.cfg, bsrc, cp.AbilityIndex, rowTargets)
 			benefitV = st.beneficialPickValue(p.cfg, opposing, nil)
+			// #9522: a row whose every pick is an opponent's permanent it
+			// helps, and that does nothing else priced. The flat gift
+			// charge is less than ActivateBase for a small creature, so
+			// leftover mana still bought it.
+			if st.onlyGifts(cp.Targets, opposing) {
+				var ps purposeSet
+				ps.add(rowPurpose(bsrc, cp.AbilityIndex))
+				if !p.purposePriced(ps) {
+					return emptyActivation, "activate: it only helps an opponent's permanent"
+				}
+			}
 		}
 		// #7448: a prevention shield's pick of an opponent's permanent, or
 		// of an opponent, helps that opponent (prevent_shield_pick.go).

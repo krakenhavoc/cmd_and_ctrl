@@ -37,7 +37,7 @@ func Scavenge(cost string) ActivatedAbility {
 		Cost:         Plus(ManaCost(cost), ExileThis()),
 		Zones:        []game.ZoneKind{game.ZoneGraveyard},
 		SorcerySpeed: true,
-		Targets:      TargetCreature("target creature"),
+		Targets:      Beneficial(TargetCreature("target creature")),
 		Effect:       scavengeCounters,
 	}
 }

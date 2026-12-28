@@ -30,7 +30,7 @@ func init() {
 		Activated: []ActivatedAbility{{
 			Label:   "{1}{U}, {T}: Move a +1/+1 counter from this creature onto target creature.",
 			Cost:    Plus(ManaCost("{1}{U}"), TapCost()),
-			Targets: TargetCreature("target creature"),
+			Targets: Beneficial(TargetCreature("target creature")),
 			Effect:  SimicFluxmageMove,
 		}},
 	})

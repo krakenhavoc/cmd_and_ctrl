@@ -37,7 +37,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{
 			effects.Renew("{1}{G}", "Put X +1/+1 counters on target creature, where X is the number of land cards in your graveyard.",
-				effects.TargetCreature("target creature"), lasydProwlerRenew),
+				effects.Beneficial(effects.TargetCreature("target creature")), lasydProwlerRenew),
 		},
 	})
 }
