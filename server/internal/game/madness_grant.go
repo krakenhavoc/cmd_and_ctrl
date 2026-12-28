@@ -59,3 +59,25 @@ func GrantedMadnessTrigger(grants func(card, source *Card) bool) TriggeredAbilit
 		},
 	}
 }
+
+// DiscardedWithGrantedMadnessForEffect reports whether the card the discard
+// `ev` names has madness given to it by a permanent, while it is still in the
+// exile that madness put it in: "if it has madness" (Anje Falkenrath) of a
+// Vampire under Falkenrath Gorger. The granting permanent's own trigger says
+// so. A card's own madness is not asked here.
+//
+// Caller must hold g.mu.
+func (g *Game) DiscardedWithGrantedMadnessForEffect(ev Event) bool {
+	if g.Battlefield == nil || ev.Kind != EventDiscardCard {
+		return false
+	}
+	for i := range g.Battlefield.Cards {
+		src := &g.Battlefield.Cards[i]
+		for _, t := range triggersOf(src) {
+			if t.Key == MadnessTriggerLabel && t.AppliesTo != nil && t.AppliesTo(ev, src, src.Effective(), g) {
+				return true
+			}
+		}
+	}
+	return false
+}
