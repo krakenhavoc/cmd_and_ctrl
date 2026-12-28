@@ -19,7 +19,7 @@ import (
 // four kinds. These tests pin the two shortcuts to the work they skip.
 
 // refStampTriggerOrderSuggestions is stampTriggerOrderSuggestions as it
-// was before #9310: every trigger read afresh.
+// was before #9310: every trigger read afresh (with #9309's grouping).
 func refStampTriggerOrderSuggestions(v *GameView) {
 	for ci := range v.PendingChoices {
 		c := &v.PendingChoices[ci]
@@ -64,6 +64,12 @@ func refStampTriggerOrderSuggestions(v *GameView) {
 			}
 		}
 		order, sorted := SuggestTriggerOrder(traits, life)
+		keys := make([]triggerCopyKey, n)
+		for i := range keys {
+			o := &c.TriggerOptions[n-1-i]
+			keys[i] = triggerCopyKey{o.Row, o.SourceCardID, o.Label}
+		}
+		order = withCopiesTogether(order, keys, traits, life)
 		c.TriggerOrderSuggested = make([]string, n)
 		ordered := make([]TriggerTraits, n)
 		for i, x := range order {
@@ -210,5 +216,63 @@ func TestCapFoldedLegalMovesMatchesTheCapOverEveryOrder(t *testing.T) {
 	b, bc := capFoldedLegalMoves(full, nil)
 	if ac != bc || !reflect.DeepEqual(labelsOf(a), labelsOf(b)) {
 		t.Fatalf("with nothing folded: %v %v, want %v %v", labelsOf(b), bc, labelsOf(a), ac)
+	}
+}
+
+// #9309: a token flood's suggestion keeps each kind's copies together,
+// in the order the kinds first appear, so the grouped list shows one row
+// per kind. The price is the suggestion's.
+func TestSuggestionKeepsATokenFloodsCopiesTogether(t *testing.T) {
+	v := &GameView{Seats: []PlayerView{{ID: "me", Life: 40}}}
+	c := PendingChoiceView{ID: "prompt", Kind: "trigger_order", Chooser: "me"}
+	for tok := range 40 {
+		for _, tr := range trig119Pool[:4] {
+			id := fmt.Sprintf("%s-%d", tr[2], tok)
+			v.PendingTriggers = append(v.PendingTriggers, StackItemView{ID: id, Label: tr[0], AbilityText: tr[1], SourceCardID: tr[2]})
+			c.TriggerOptions = append(c.TriggerOptions, ReplacementOptionView{ID: id, Label: tr[0], SourceCardID: tr[2]})
+		}
+	}
+	v.PendingChoices = []PendingChoiceView{c}
+	stampTriggerOrderSuggestions(v)
+	got := v.PendingChoices[0].TriggerOrderSuggested
+	if len(got) != 160 {
+		t.Fatalf("%d places, want 160", len(got))
+	}
+	src := map[string]string{}
+	for _, it := range v.PendingTriggers {
+		src[it.ID] = it.SourceCardID
+	}
+	runs, seen := 0, map[string]bool{}
+	for i, id := range got {
+		if seen[id] {
+			t.Fatalf("%s placed twice", id)
+		}
+		seen[id] = true
+		if i == 0 || src[got[i-1]] != src[id] {
+			runs++
+		}
+	}
+	if runs != 4 {
+		t.Fatalf("the suggestion is %d runs of one kind, want 4: %v", runs, got[:12])
+	}
+}
+
+// Grouping that would change the price keeps the suggestion: a draw, a
+// discard and a second copy of the draw.
+func TestCopiesTogetherKeepsAPricedOrder(t *testing.T) {
+	draw := TriggerTraits{Draws: true}
+	discard := TriggerTraits{Discards: true}
+	traits := []TriggerTraits{draw, discard, draw}
+	keys := []triggerCopyKey{{0, "a", "draw"}, {0, "b", "discard"}, {0, "a", "draw"}}
+	order := []int{0, 1, 2}
+	if TriggerOrderScore([]TriggerTraits{draw, draw, discard}, 40) == TriggerOrderScore(traits, 40) {
+		t.Skip("no rule prices a draw before a discard; pick another pair")
+	}
+	if got := withCopiesTogether(order, keys, traits, 40); !reflect.DeepEqual(got, order) {
+		t.Fatalf("regrouped a priced order: %v", got)
+	}
+	// A batch of distinct triggers is left alone.
+	if got := withCopiesTogether([]int{2, 0, 1}, []triggerCopyKey{{0, "a", "x"}, {0, "b", "y"}, {0, "c", "z"}}, traits, 40); !reflect.DeepEqual(got, []int{2, 0, 1}) {
+		t.Fatalf("moved a batch with no copies: %v", got)
 	}
 }

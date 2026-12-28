@@ -1137,6 +1137,50 @@ describe("the order kinds are sheets", () => {
       expect(inSheet("li.trigger-run")).toHaveLength(0);
       expect(inSheet("button.prompt-opt")).toHaveLength(4);
     });
+
+    // #9309: a token flood mixes kinds (Soul Warden, Impact Tremors,
+    // Cathars' Crusade for each token). The server's suggestion keeps
+    // each kind's copies together, so the list opens one row per kind;
+    // the harvest order it used to send showed one row per trigger.
+    it("a mixed batch of three kinds, suggested kind by kind, opens as three rows", () => {
+      const kinds = [
+        { name: "Soul Warden", label: "Gain 1 life" },
+        { name: "Impact Tremors", label: "1 damage to each opponent" },
+        { name: "Cathars' Crusade", label: "A +1/+1 counter on each creature you control" },
+      ];
+      const tokens = 4;
+      const flood = kinds.flatMap((k, i) =>
+        Array.from({ length: tokens }, (_, n) => ({
+          id: `k${i}-${n}`,
+          label: k.label,
+          source_card_id: `c-k${i}`,
+        })),
+      );
+      // Listed in harvest order (one token at a time), suggested grouped.
+      const harvest = Array.from({ length: tokens }, (_, n) =>
+        kinds.map((_, i) => flood[i * tokens + n]),
+      ).flat();
+      const { sent } = mount(
+        snap(
+          {
+            kind: "trigger_order",
+            trigger_options: harvest,
+            trigger_order_suggested: flood.map((o) => o.id),
+          },
+          { battlefield: kinds.map((k, i) => card(`c-k${i}`, k.name)) },
+        ),
+      );
+      expect(rows()).toEqual([
+        "1–4 Gain 1 life ×4 Soul Warden",
+        "5–8 1 damage to each opponent ×4 Impact Tremors",
+        "9–12 A +1/+1 counter on each creature you control ×4 Cathars' Crusade",
+      ]);
+      // Accepting the default names every trigger once.
+      click(barButton("Resolve in this order")!);
+      const order = sent[0].params.order as string[];
+      expect(order).toEqual(flood.map((o) => o.id));
+      expect(new Set(order).size).toBe(flood.length);
+    });
   });
 
   it("replacement_order without a suggestion opens empty and has no Auto-order", () => {

@@ -4000,6 +4000,12 @@ func stampTriggerOrderSuggestions(v *GameView) {
 			}
 		}
 		order, sorted := SuggestTriggerOrder(traits, life)
+		keys := make([]triggerCopyKey, n)
+		for i := range keys {
+			o := &c.TriggerOptions[n-1-i]
+			keys[i] = triggerCopyKey{o.Row, o.SourceCardID, o.Label}
+		}
+		order = withCopiesTogether(order, keys, traits, life)
 		c.TriggerOrderSuggested = make([]string, n)
 		ordered := make([]TriggerTraits, n)
 		for i, x := range order {
@@ -4037,6 +4043,59 @@ func withinFirstResolutions(items []*StackItemView, traits []TriggerTraits) {
 			traits[i].PaysMana = false
 		}
 	}
+}
+
+// triggerCopyKey is what the order list cannot tell two triggers apart
+// by (client/src/lib/triggerOrderGroups.ts, triggerGroupKey): its
+// remembered-order row, its source and its label.
+type triggerCopyKey struct {
+	row           int
+	source, label string
+}
+
+// withCopiesTogether moves each trigger of the suggested order up beside
+// the first copy of it, keeping the kinds in the order their first
+// copies take (#9309). Forty tokens beside Soul Warden, Impact Tremors,
+// Cathars' Crusade and Marauding Raptor are harvested one token at a
+// time, so the 160 places alternated the four kinds and the grouped list
+// (#8084) showed 160 rows; grouped, it shows four. Each trigger still
+// resolves once (CR 603.3b), and the grouped order is kept only when its
+// price is the suggestion's, so no trigger moves past one a rule orders
+// against it. Otherwise the suggestion stands as it was.
+func withCopiesTogether(order []int, keys []triggerCopyKey, traits []TriggerTraits, life int) []int {
+	at := make(map[triggerCopyKey]int, len(order))
+	var groups [][]int
+	for _, x := range order {
+		g, ok := at[keys[x]]
+		if !ok {
+			g = len(groups)
+			at[keys[x]] = g
+			groups = append(groups, nil)
+		}
+		groups[g] = append(groups[g], x)
+	}
+	if len(groups) == len(order) || len(groups) == 1 {
+		return order
+	}
+	grouped := make([]int, 0, len(order))
+	for _, g := range groups {
+		grouped = append(grouped, g...)
+	}
+	if slices.Equal(grouped, order) {
+		return order
+	}
+	inOrder := func(o []int) []TriggerTraits {
+		out := make([]TriggerTraits, len(o))
+		for i, x := range o {
+			out[i] = traits[x]
+		}
+		return out
+	}
+	was, now := TriggerOrderScore(inOrder(order), life), TriggerOrderScore(inOrder(grouped), life)
+	if math.Abs(now-was) > 1e-9*max(1, math.Abs(was)) {
+		return order
+	}
+	return grouped
 }
 
 // triggerTraitsReads is one view's reads of its pending triggers'
