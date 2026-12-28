@@ -54,7 +54,7 @@ func (p *Policy) certainWalkerKill(st *state, atk, w *protocol.CardView, blocker
 // w's removal value, less the attacker where a block kills it (net of
 // the one blocker it takes along) or all the blockers together do.
 func (p *Policy) certainWalkerKillValue(st *state, atk, up *protocol.CardView, blockers []*protocol.CardView, kill float64) float64 {
-	killed := max(st.w.CombatValue(up), st.permanentValue(atk)) + p.commanderDeath(atk) + st.ownHeldValue(p.cfg, atk)
+	killed := max(st.w.CombatValue(up), st.permanentValue(atk)) + p.commanderDeath(st, atk) + st.ownHeldValue(p.cfg, atk)
 	worst := 0.0
 	for _, b := range blockers {
 		if blockerKills, attackerKills := st.soloExchange(up, b, p.cfg.AttackStrikeOrder); blockerKills {

@@ -56,7 +56,12 @@ func (c *Client) handleVisibility(frame protocol.Frame) {
 		c.sendError(frame.ID, protocol.CodeBadRequest, "visibility needs \"visible\": true or false")
 		return
 	}
+	if len(in.Tab) > maxTabLen {
+		c.sendError(frame.ID, protocol.CodeBadRequest, "visibility \"tab\" is too long")
+		return
+	}
 	c.hub.setHidden(c, !*in.Visible)
+	c.hub.noteSeatUse(c, in)
 }
 
 // setHidden records c's latest visibility, under h.mu so SeatAway

@@ -30,25 +30,25 @@ func init() {
 		Name:         "Shape Stealer",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventBlock, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
+			effects.PinBlockFoe(effects.On(game.EventBlock, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				_, ok := effects.OldB592PairOtherCreature(ev, source.InstanceID)
 				return ok
 			}, label, func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
-				other, ok := effects.OldB592PairOtherCreature(ctx.Trigger().Event, item.SourceCardID)
+				other, ok := effects.BlockFoeInfo(g, item)
 				if !ok || !effects.OnBattlefield(g, item.SourceCardID) {
 					return nil
 				}
 				return effects.ScopedEffectFor{
 					Target: item.SourceCardID,
 					Mods: []game.Mod{
-						game.SetBasePowerMod(effects.PowerNowOrLastKnown(g, other)),
-						game.SetBaseToughnessMod(effects.ToughnessNowOrLastKnown(g, other)),
+						game.SetBasePowerMod(other.Power),
+						game.SetBaseToughnessMod(other.Toughness),
 					},
 					Duration: effects.DurationUntilEndOfTurn(ctx),
 					Label:    label,
 				}.Apply(ctx)
-			}),
+			})),
 		},
 	})
 }

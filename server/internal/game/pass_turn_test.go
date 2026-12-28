@@ -2,6 +2,7 @@ package game
 
 import (
 	"errors"
+	"slices"
 	"testing"
 
 	"github.com/google/uuid"
@@ -243,5 +244,65 @@ func TestUndoTakesEndTurnBack(t *testing.T) {
 	}
 	if c := g.Clone(); !c.PassingTurn() {
 		t.Fatalf("a clone dropped the standing pass")
+	}
+}
+
+// #9322, CR 805.4a: under shared team turns each teammate ends the turn
+// for themselves. Ann's end_turn leaves Ben his priority in the main phase
+// and Ben's own passes for him from there; both together end the turn once
+// the other team passes.
+func TestEndTurnIsEachTeammatesOwn(t *testing.T) {
+	g := newTwoHeadedGiantGame(t)
+	advanceToStepOfSeat(t, g, 0, StepPrecombatMain)
+	ann, ben, cy := g.Seats[0].ID, g.Seats[1].ID, g.Seats[2].ID
+	seq := g.Turn.Seq
+	if err := g.EndTurnByPassingFor(ann); err != nil {
+		t.Fatalf("Ann's end turn: %v", err)
+	}
+	if g.Turn.PriorityHolder != 1 || g.Turn.Step != StepPrecombatMain {
+		t.Fatalf("after Ann's end turn: %s, priority %d, want Ben's main phase", g.Turn.Step, g.Turn.PriorityHolder)
+	}
+	c := g.Clone()
+	if err := g.EndTurnByPassingFor(ben); err != nil {
+		t.Fatalf("Ben's end turn: %v", err)
+	}
+	if want := []uuid.UUID{ann}; !slices.Equal(c.passTurn.Players, want) {
+		t.Errorf("the clone's standing pass changed with the game's: %v, want %v", c.passTurn.Players, want)
+	}
+	for i := 0; i < 200 && g.Turn.Seq == seq; i++ {
+		if h := g.Turn.PriorityHolder; h != 2 && h != 3 {
+			t.Fatalf("at %s priority is %d, want team 2", g.Turn.Step, h)
+		}
+		if err := g.PassPriority(); err != nil {
+			t.Fatal(err)
+		}
+		g.SettlePassTurn()
+	}
+	if g.Turn.Seq == seq {
+		t.Fatal("the turn did not end")
+	}
+	if g.PassingTurn() {
+		t.Error("the standing passes outlived the turn")
+	}
+
+	// Ben alone: it waits while Ann plays, and passes only for him. A
+	// player who is not active, or nobody, stands for the active seat.
+	advanceToStepOfSeat(t, g, 0, StepPrecombatMain)
+	if err := g.EndTurnByPassingFor(ben); err != nil {
+		t.Fatal(err)
+	}
+	if g.Turn.PriorityHolder != 0 {
+		t.Fatalf("Ben's end turn moved priority to %d, want it left with Ann", g.Turn.PriorityHolder)
+	}
+	if err := g.PassPriority(); err != nil {
+		t.Fatal(err)
+	}
+	g.SettlePassTurn()
+	if g.Turn.PriorityHolder != 2 {
+		t.Errorf("after Ann passes priority is %d, want 2: Ben's is passed", g.Turn.PriorityHolder)
+	}
+	advanceToStepOfSeat(t, g, 2, StepPrecombatMain)
+	if err := g.EndTurnByPassingFor(cy); err != nil || g.Turn.PriorityHolder != 3 {
+		t.Errorf("Cy's end turn: %v, priority %d, want 3", err, g.Turn.PriorityHolder)
 	}
 }

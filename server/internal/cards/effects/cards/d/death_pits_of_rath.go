@@ -11,9 +11,10 @@ import (
 //	"Whenever a creature is dealt damage, destroy it. It can't be
 //	 regenerated."
 //
-// One trigger per damage event (CR 120.3), whichever creature is hurt and
-// whoever controls it; it names the creature as it was (CR 400.7), so a
-// creature that already died of the damage is not destroyed twice.
+// One trigger for each creature dealt damage, however many sources deal it at
+// once (ThatMuchDamage, ADR 0108), whoever controls it; it names the creature
+// as it was (CR 400.7), so a creature that already died of the damage is not
+// destroyed twice.
 //
 // No simplification.
 func init() {
@@ -28,9 +29,10 @@ func init() {
 				_, ok := effects.B28CreatureWasDealtDamage(ev, g)
 				return ok
 			},
-			Key:    label,
-			Build:  effects.BuildNamingTheEventTarget(label),
-			Effect: effects.S82OldB615DestroyTheNamedCreatureNoRegen,
+			Key:        label,
+			AtBatchEnd: effects.ThatMuchDamage(),
+			Build:      effects.BuildNamingTheEventTarget(label),
+			Effect:     effects.S82OldB615DestroyTheNamedCreatureNoRegen,
 		}},
 	})
 }

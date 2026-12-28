@@ -294,6 +294,12 @@ func (g *Game) priceCastLocked(playerID uuid.UUID, card Card, params CastSpellPa
 	if params.Fuse {
 		card.materialiseFused()
 	}
+	// ADR 0141, CR 702.103b and 702.103d: a spell cast bestowed is priced
+	// as the Aura spell it is, as CastSpell prices it, so "Aura spells you
+	// cast cost {1} less" applies and a creature discount does not.
+	if alt := g.claimedAltCostLocked(playerID, card, params); alt != nil && alt.Bestow {
+		card.Bestowed = true
+	}
 	base, chosen, err := g.printedCostLocked(p, card, params)
 	if err != nil {
 		return CastPrice{}, err

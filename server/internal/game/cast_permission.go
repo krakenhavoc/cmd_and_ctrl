@@ -1915,11 +1915,26 @@ func (p *CastPermission) spellFaces(c Card, faces []int) []int {
 		}
 		spell := c
 		spell.SetFace(i)
-		if p.Filter.Matches(spell) {
+		if p.Filter.Matches(spell) || p.opensBestowed(spell) {
 			out = append(out, i)
 		}
 	}
 	return out
+}
+
+// opensBestowed reports whether this permission's filter admits `spell`
+// cast for its bestow cost, which makes it an Aura enchantment spell and
+// not a creature (CR 702.103b, 702.103d): "cast an Aura spell from your
+// graveyard" opens a card with bestow for that cast alone. Only a
+// permission at the printed cost lets another cost be claimed (CR 118.9a).
+// Which of the two casts is legal is ForSpell's, asked of the spell as
+// each would be, at announce and in validateCastPathLocked.
+func (p *CastPermission) opensBestowed(spell Card) bool {
+	if !p.atPrintedCost() || !hasBestowOffer(spell) {
+		return false
+	}
+	spell.Bestowed = true
+	return p.Filter.Matches(spell)
 }
 
 // ForSpell narrows a permission to one cast: `spell` is the card with

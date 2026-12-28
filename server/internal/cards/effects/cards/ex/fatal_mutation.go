@@ -13,7 +13,8 @@ import (
 //	 regenerated."
 //
 // A trigger on the turned-face-up event of the permanent the Aura is attached to;
-// the destruction ignores regeneration (CR 701.19c).
+// the destruction ignores regeneration (CR 701.19c). "It" is the creature that was
+// turned face up, wherever the Aura is by then.
 //
 // No simplification.
 func init() {
@@ -27,11 +28,11 @@ func init() {
 			effects.On(game.EventTurnedFaceUp, effects.OldD028EnchantedCreatureIsTurnedFaceUp,
 				"Fatal Mutation — destroy it; it can't be regenerated",
 				func(g *game.Game, item *game.StackItem) error {
-					host, ok := effects.EnchantedCreatureAsItResolves(effects.NewContext(g, item))
-					if !ok || !effects.OnBattlefield(g, host) {
+					turned, ok := effects.TriggeringObjectStillHere(g, item)
+					if !ok {
 						return nil
 					}
-					return effects.DestroyTarget{Target: host, CantBeRegenerated: true}.Apply(effects.NewContext(g, item))
+					return effects.DestroyTarget{Target: turned, CantBeRegenerated: true}.Apply(effects.NewContext(g, item))
 				}),
 		},
 	})

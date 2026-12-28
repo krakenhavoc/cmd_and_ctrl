@@ -409,10 +409,21 @@ type PurposeView struct {
 	// comma separated and lowercase ("flying"), when declared (#7011).
 	// Not an amount.
 	CreatureTokenKeywords string `json:"creature_token_keywords,omitempty"`
+	// CreatureTokenSizeX: the row's one creature token is X/X, X the
+	// activation's announced X (#8705, Shark Typhoon's cycled Shark).
+	// Tokens and CreatureTokens stay absent.
+	CreatureTokenSizeX bool `json:"creature_token_size_x,omitempty"`
+	// CycledPayoff: on a cycling row, the purpose beside its draw is
+	// what the card's own "when you cycle this card" trigger does (#8705:
+	// Shark Typhoon, Decree of Pain, Valor's Flagship).
+	CycledPayoff bool `json:"cycled_payoff,omitempty"`
 	// FaceDown is the face-down 2/2 creatures it puts onto the
 	// battlefield under its controller's control: a manifest or a cloak
 	// (#7916). Not tokens.
 	FaceDown int `json:"face_down,omitempty"`
+	// FaceDownFromHand: those face-down cards are picked from its
+	// controller's own hand (#7916, Scroll of Fate).
+	FaceDownFromHand bool `json:"face_down_from_hand,omitempty"`
 	// TokensPerControlled is the lowercase creature subtype whose count
 	// under its controller's control is the number of creature tokens it
 	// creates, counted at resolution (#3165).
@@ -606,6 +617,13 @@ type PurposeView struct {
 	// DrawerAnyPlayer: the opponent_draw row fires on every player's draw,
 	// its controller's too (#6610). Not an amount.
 	DrawerAnyPlayer bool `json:"drawer_any_player,omitempty"`
+	// EntererLosesLife: an opponent_creature_enters row makes the opponent
+	// whose creature entered lose this much life, damage included (#9415).
+	// Priced ignores it.
+	EntererLosesLife int `json:"enterer_loses_life,omitempty"`
+	// EntererAnyPlayer: that row fires on every other creature, its
+	// controller's too (#9415). Not an amount.
+	EntererAnyPlayer bool `json:"enterer_any_player,omitempty"`
 	// ReflectsDamageOf: each creature of this subtype the row's controller
 	// controls deals the damage it is dealt to any target that isn't one
 	// (#6610): Wrathful Raptors "dinosaur". Priced ignores it.
@@ -645,7 +663,8 @@ type PurposeView struct {
 	// FiresSubtype narrows a "you_cast" row to spells of a subtype (a
 	// creature type, or an Aura) and a "creature_attacks" row to attacking
 	// creatures of it (#8385): Deeproot Waters "Merfolk", Sanctum Seeker
-	// "Vampire". Not an amount: Priced ignores it.
+	// "Vampire". On a death_payoff row, the creatures whose death fires it
+	// (#9281). Not an amount: Priced ignores it.
 	FiresSubtype string `json:"fires_subtype,omitempty"`
 	// Manifests is the cards one firing manifests from the top of the
 	// controller's library, each a face-down 2/2 (#7331, CR 701.40a).
@@ -699,7 +718,8 @@ type PurposeView struct {
 	// or "untapped" (every creature its controller controls, untapped by
 	// it: #8300, Aggravated Assault) or "each_combat" (the creatures that
 	// attacked this turn, untapped at each combat this turn: #8300, Full
-	// Throttle).
+	// Throttle) or "one_target" (the one creature it untaps and the
+	// untapped ones: #8300, Seize the Day).
 	ExtraCombatAttackers string `json:"extra_combat_attackers,omitempty"`
 	// ExtraTurns is the extra turns its controller takes after this one
 	// (CR 500.7, ADR 0188 Decision 10).
@@ -1103,6 +1123,9 @@ func (p *PurposeView) Priced() bool {
 	// Nor who a draw punisher fires on, nor the damage a team reflects,
 	// which the swing reads (#6610, reflected_damage.go).
 	q.DrawerAnyPlayer, q.ReflectsDamageOf = false, ""
+	// Nor the life an opponent's entering creature costs it, which that
+	// opponent's own cast reads (#9415, entry_punisher.go).
+	q.EntererLosesLife, q.EntererAnyPlayer = 0, false
 	// Nor who an upkeep edict takes from, nor what a permanent needs to
 	// stay, which a creature's cast reads (#7617).
 	q.PlayerSacrifices, q.SacrificedWithout = "", ""
@@ -1173,6 +1196,9 @@ func (p *PurposeView) Priced() bool {
 	q.DeathPayoffAnyCreature, q.DeathPayoffOthersOnly, q.DeathPayoffCreatureCards = false, false, false
 	// A creature token's size qualifies CreatureTokens (#6851).
 	q.CreatureTokenPower, q.CreatureTokenToughness, q.CreatureTokenKeywords = 0, 0, ""
+	// So does an X/X token's size, and that a cycling row's payoff is its
+	// cycle trigger's (#8705, cycled_payoff.go).
+	q.CreatureTokenSizeX, q.CycledPayoff = false, false
 	// Tokens its source counts are read by their own price (#6917,
 	// victim_dies.go).
 	q.TokensCounted = ""
@@ -1504,6 +1530,11 @@ type TargetPurposeView struct {
 	// entering triggered the ability (#6719, Pyrogoyf); Damage is then
 	// absent.
 	DamageIsEnteredPower bool `json:"damage_is_entered_power,omitempty"`
+	// DamageIsEventAmount: the damage is the amount of the event that
+	// triggered the ability (#9418, Boros Reckoner's "that much damage");
+	// Damage is then absent, and the prompt for the target carries it as
+	// PendingChoiceView.TriggerDamage.
+	DamageIsEventAmount bool `json:"damage_is_event_amount,omitempty"`
 	// Returns is what the target's controller is given when the target
 	// is removed (#2679). Absent when nothing comes back.
 	Returns *TargetReturnView `json:"returns,omitempty"`
@@ -2205,7 +2236,10 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		CreatureTokenPower:          p.CreatureTokenPower,
 		CreatureTokenToughness:      p.CreatureTokenToughness,
 		CreatureTokenKeywords:       p.CreatureTokenKeywords,
+		CreatureTokenSizeX:          p.CreatureTokenSizeX,
+		CycledPayoff:                p.CycledPayoff,
 		FaceDown:                    p.FaceDown,
+		FaceDownFromHand:            p.FaceDownFromHand,
 		TokensPerControlled:         p.TokensPerControlled,
 		TokensCounted:               string(p.TokensCounted),
 		Energy:                      p.Energy,
@@ -2303,6 +2337,8 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		DrawsAtPower:                p.DrawsAtPower,
 		UnlocksAtPower:              p.UnlocksAtPower,
 		DrawerAnyPlayer:             p.DrawerAnyPlayer,
+		EntererLosesLife:            p.EntererLosesLife,
+		EntererAnyPlayer:            p.EntererAnyPlayer,
 		ReflectsDamageOf:            p.ReflectsDamageOf,
 		LoseLifeThatMuch:            p.LoseLifeThatMuch,
 		GainLifeThatMuch:            p.GainLifeThatMuch,
@@ -2483,6 +2519,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 				DamageKicked:          t.DamageKicked,          // #7780
 				// #6719
 				DamageIsEnteredPower: t.DamageIsEnteredPower,
+				DamageIsEventAmount:  t.DamageIsEventAmount, // #9418
 			}
 			if rt := t.ReturnTerms; rt != nil {
 				// #8543

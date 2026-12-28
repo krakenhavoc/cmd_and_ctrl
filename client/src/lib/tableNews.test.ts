@@ -81,6 +81,45 @@ describe("what is said", () => {
     expect(said(view([attack("g1", { target_seat: 2 })]))).toBe("");
   });
 
+  it("says when a battle you protect is attacked, and not another player's", () => {
+    const siege = { ...card("siege", "Invasion of Belenon", "mara", "Battle — Siege") };
+    const hit = (protector_player: string) =>
+      said(view([attack("ogre", { target: "siege" })], [...FIELD, { ...siege, protector_player }]));
+    expect(hit(ME)).toBe("Mara attacks Invasion of Belenon, which you protect, with Gray Ogre.");
+    expect(hit("theo")).toBe("");
+  });
+
+  // #9508, CR 508.4: they enter attacking and never attacked, so the server
+  // logs no attack for them.
+  it("says when creatures enter attacking you, and never that they attacked", () => {
+    const token = (id: string, attacking_target: string) => ({
+      ...card(id, "Soldier", "mara"),
+      attacking_target,
+    });
+    const made = [entry("token", { card_id: "s1" }), entry("token", { card_id: "s2" })];
+    const now = (...cards: CardView[]) => said(view(made, [...FIELD, ...cards]));
+    expect(now(token("s1", ME), token("s2", ME))).toBe(
+      "2 Soldiers enter attacking you, controlled by Mara.",
+    );
+    expect(now(token("s1", "jace"))).toBe(
+      "Soldier enters attacking your Jace Beleren, controlled by Mara.",
+    );
+    expect(now(token("s1", "theo"))).toBe("");
+    const siege = { ...card("siege", "Siege", "mara", "Battle — Siege"), protector_player: ME };
+    expect(now(siege, token("s1", "siege"))).toBe(
+      "Soldier enters attacking Siege, which you protect, controlled by Mara.",
+    );
+  });
+
+  it("does not repeat a declared attacker as one that entered", () => {
+    const late = { ...card("late", "Goblin Guide", "mara"), attacking_target: ME };
+    expect(said(view([attack("late")], [...FIELD, late]))).toBe(
+      "Mara attacks you with Goblin Guide.",
+    );
+    const there = FIELD.map((c) => (c.instance_id === "ogre" ? { ...c, attacking_target: ME } : c));
+    expect(said(view([entry("token", { card_id: "x" })], there))).toBe("");
+  });
+
   it("says what became of your permanents", () => {
     expect(said(view([leaves("bears")], without("bears")))).toBe("Your Grizzly Bears died.");
     expect(said(view([leaves("ring", "graveyard", { cause: "destroy" })], without("ring")))).toBe(

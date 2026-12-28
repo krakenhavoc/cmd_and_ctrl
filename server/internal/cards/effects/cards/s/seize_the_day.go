@@ -18,6 +18,11 @@ import (
 // With its one target gone at resolution the spell does not resolve
 // (CR 608.2b), so no phases are added either.
 //
+// #8300: the spell declares its added combat and that the creature it
+// untaps, with its controller's untapped creatures, can attack there,
+// so the bot prices the cast by those attacks. The declaration only says
+// so.
+//
 // No simplification.
 func init() {
 	effects.Register(effects.Spec{
@@ -25,6 +30,7 @@ func init() {
 		Name:             "Seize the Day",
 		Completeness:     effects.CompletenessFull,
 		Targets:          effects.TargetCreature("target creature"),
+		Purpose:          game.Purpose{ExtraCombat: 1, ExtraCombatAttackers: game.ExtraCombatOneTarget},
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Flashback("{2}{R}")},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

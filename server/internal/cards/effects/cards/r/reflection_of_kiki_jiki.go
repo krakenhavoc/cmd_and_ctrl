@@ -27,10 +27,9 @@ import (
 // by sharing a package-level Effect with the snapshot.
 //
 // "Sacrifice IT" is the TOKEN, not this creature — a misreading that
-// would make the card sacrifice itself every activation. The token's
-// ID is read back off EventTokenCreated after the copy is made, which
-// is the only place it exists: CreateTokenCopy mints the instance
-// inside the engine and returns nothing.
+// would make the card sacrifice itself every activation. The
+// creation's tail is told which token entered (WithTheTokens), so a copy
+// that stops to ask a question on its way in is sacrificed too (#9428).
 //
 // No simplification.
 func init() {
@@ -66,22 +65,11 @@ func reflectionOfKikiJikiCopyWithHaste(g *game.Game, item *game.StackItem) error
 	if copyOf == uuid.Nil {
 		return nil
 	}
-	cursor := effects.B25LastEventSeq(g)
-	if err := (effects.CreateTokenCopy{
+	return effects.CreateTokenCopy{
 		Controller: item.Controller,
 		Copy:       copyOf,
 		N:          1,
 		Except:     effects.TokenCopyGainsHaste,
-	}).Apply(ctx); err != nil {
-		return err
-	}
-	tokens := effects.B27TokensCreatedByAfter(g, item.Controller, cursor)
-	if len(tokens) == 0 {
-		return nil
-	}
-	return effects.ScheduleDelayedTrigger{
-		Label: "Reflection of Kiki-Jiki — sacrifice the token",
-		Cards: tokens,
-		Body:  effects.SacrificeListedCardsBody,
+		Then:       effects.WithTheTokens{Card: "Reflection of Kiki-Jiki", Sacrifice: true}.Then(ctx, item.Controller),
 	}.Apply(ctx)
 }

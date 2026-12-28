@@ -59,6 +59,7 @@
   import BluffChip from "./BluffChip.svelte";
   import GameMenu from "./GameMenu.svelte";
   import type { GameMenuOptions } from "../../gameMenu";
+  import { concessionUndoable } from "../../concession";
   import Icon from "../Icon.svelte";
   import {
     activeDockRequest,
@@ -72,16 +73,19 @@
     sheetWidth,
     takesBar,
     type DockAction,
+    flowOpen,
   } from "../../dock";
   import { foreignModalOpen } from "../../modalLayers";
   import { tick, untrack } from "svelte";
   import { formatUndoCount, isUnlimitedUndo } from "../../tableSettings";
+  import { keyboardFocus } from "../../keepFocus";
   import { holdPriority, setHoldPriority, toggleHoldPriority } from "../../holdPriority";
   import { bluffStatus, bluffStatusText } from "../../bluff";
   import { stackHoldStatus, stackHoldStatusText } from "../../stackHold";
+  import { PASSES_ELSEWHERE_TEXT, PASSES_ELSEWHERE_TITLE } from "../../seatUse";
   import { settings } from "../../settings";
   import { ariaKeyshortcuts, effectiveBindings, formatChord, isMacLike } from "../../shortcuts";
-  import { passHint, primaryKind, primaryTitles, type PrimaryKind } from "../../dockHint";
+  import { passHint, primaryKind, primaryTitle, type PrimaryKind } from "../../dockHint";
   import { tableHeld, tableWaitLine } from "../../tableWait";
   import { L } from "../../labels";
   import LoopControl from "./LoopControl.svelte";
@@ -97,6 +101,10 @@
     viewerHasPriority: boolean;
     viewerIsActive: boolean;
     autopassEnabled: boolean;
+    // #9316: End turn is running; pressing it again stops it.
+    endingTurn?: boolean;
+    // #9317: another tab or device of this seat is the one auto-passing.
+    passesElsewhere?: boolean;
     // #628 (CR 732): the loop-breaker line, or "" when the table is
     // quiet. While it is non-empty NOTHING passes automatically — the
     // autopass toggle is suspended rather than switched off.
@@ -128,6 +136,8 @@
     // #2374: whether a stage sheet (the opening hand) is up and not
     // folded away, so the log drawer, opened over it, draws above it.
     onStage?: (up: boolean) => void;
+    // #9509: what a toggle key just did, read out ("Hold on").
+    toggleNews?: { n: number; text: string };
     // #2959 / #3095: the open sheet lies over something the player can
     // act on, on the board (Game.svelte measures it; lib/sheetCover.ts).
     // The sheet folds to its question line, once per sheet.
@@ -163,6 +173,8 @@
     viewerHasPriority,
     viewerIsActive,
     autopassEnabled,
+    endingTurn = false,
+    passesElsewhere = false,
     loopNotice = "",
     readyActions = 0,
     attackersReady = 0,
@@ -177,6 +189,7 @@
     onSize,
     onSheet,
     onStage,
+    toggleNews = { n: 0, text: "" },
     sheetCoversBoard = false,
     menu,
     loop,
@@ -202,7 +215,8 @@
   // every pass until it is answered, and End turn with it.
   const held = $derived(tableHeld(view));
   const canPass = $derived(viewerHasPriority && !noTurn && !held);
-  const canPassTurn = $derived(viewerIsActive && !noTurn && !held);
+  // #9316: a running End turn can be stopped whatever the table waits for.
+  const canPassTurn = $derived(viewerIsActive && !noTurn && (!held || endingTurn));
 
   // #3267: the primary says what pressing it does — Pass with something
   // on the stack, No attacks when creatures could attack and none has,
@@ -383,6 +397,30 @@
     target.focus();
   }
   let sheetFocusedFor: string | null = null;
+  // #9511: a flow the player opened from the table (X, a cost, targets) gives
+  // the focus back to what it was opened from, the card in hand, when it is
+  // over. The card can't be played while the flow is open, so by the time the
+  // flow is here the browser has already dropped its focus: the last one the
+  // player could see (keepFocus.ts) is noted as it moves, until a click.
+  let seenFocus: HTMLElement | null = null;
+  let openedFrom: HTMLElement | null = null;
+  function noteFocus(): void {
+    if (!root?.contains(document.activeElement)) seenFocus = keyboardFocus();
+  }
+  $effect(() => {
+    if ($flowOpen) {
+      openedFrom = seenFocus;
+      return;
+    }
+    const to = openedFrom;
+    openedFrom = null;
+    // A new question of the game's has the focus §1 gives it.
+    if (!to || untrack(() => asking)) return;
+    void tick().then(() => {
+      const at = document.activeElement;
+      if (to.isConnected && (!at || at === document.body)) to.focus();
+    });
+  });
   $effect(() => {
     const key = currentSheetKey;
     const el = sheetEl;
@@ -609,9 +647,12 @@
   onkeydown={onWindowKey}
   onkeydowncapture={onWindowKeyCapture}
   onclickcapture={onWindowClick}
+  onfocusincapture={noteFocus}
+  onpointerdowncapture={() => (seenFocus = null)}
 />
 
-<section class="action-dock" class:staged aria-label={L.actions} bind:this={root}>
+<section class="action-dock" class:staged aria-label={L.actions} data-area bind:this={root}>
+  <h2 class="visually-hidden">{L.actions}</h2>
   <div class="dock-head">
     <PhaseDisplay
       turn={view.turn}
@@ -675,6 +716,11 @@
           onclick={() => setHoldPriority(true)}>wait</button
         >
       </span>
+    {:else if passesElsewhere && !waiting}
+      <!-- #9317: this seat's auto-pass runs in another tab or device. -->
+      <span class="pass-hint" role="status" title={PASSES_ELSEWHERE_TITLE}
+        >{PASSES_ELSEWHERE_TEXT}</span
+      >
     {:else if hint && !reqTakesBar}
       <!-- What `next` will do — not while a request has taken the bar
            and `next` is not on it. -->
@@ -794,7 +840,11 @@
       <!-- ADR 0111 PR 7 (owner decision 3): the ⋯ menu, out of the command
          bar. Last on the row, opening upward. -->
       {#if menu}
-        <GameMenu {...menu} placement="up" />
+        <GameMenu
+          {...menu}
+          placement="up"
+          concessionUndoable={concessionUndoable(view, viewerID)}
+        />
       {/if}
     </div>
   </div>
@@ -826,6 +876,9 @@
        so the same words asked again are read again. -->
   <span class="visually-hidden" role="status" aria-live="polite" data-ask-announcer
     >{#key ask.n}<span>{ask.text}</span>{/key}</span
+  >
+  <span class="visually-hidden" role="status" aria-live="polite" data-toggle-announcer
+    >{#key toggleNews.n}<span>{toggleNews.text}</span>{/key}</span
   >
 
   <!-- The open request (lib/dock.ts): one non-modal dialog holding its
@@ -1018,13 +1071,18 @@
         <button
           type="button"
           class="dock-btn secondary end-turn"
+          class:on={endingTurn}
+          aria-pressed={endingTurn}
           disabled={!canPassTurn}
           aria-keyshortcuts={ariaKeys(keys.passTurn)}
           onclick={onPassTurn}
           onkeydown={(e) => enterPresses(e, canPassTurn, onPassTurn)}
-          title={`pass for you through every step of the rest of your turn; triggers still happen, and it stops for anything you must decide${keyHint(keys.passTurn)}`}
+          title={(endingTurn
+            ? "End turn ON — passes for you until your turn ends, stopping when you can answer an opponent's spell or ability; click to stop it"
+            : "pass for you through every step of the rest of your turn; triggers still happen, and it stops for anything you must decide, a pinned phase icon, or an opponent's spell or ability you can answer") +
+            keyHint(keys.passTurn)}
         >
-          {L.endTurn}
+          {L.endTurn}{#if endingTurn}<span aria-hidden="true">✓</span>{/if}
         </button>
       {/if}
       <button
@@ -1039,7 +1097,7 @@
         onclick={onPassPriority}
         onkeydown={(e) => enterPresses(e, canPass, onPassPriority)}
         title={canPass
-          ? `${primaryTitles[primary]}${keyHint(keys.passPriority)}`
+          ? `${primaryTitle(primary, view)}${keyHint(keys.passPriority)}`
           : held
             ? tableWaitLine(view)
             : "you don't hold priority"}
@@ -1249,13 +1307,15 @@
     background: color-mix(in srgb, var(--magenta) 28%, transparent);
     border-color: var(--magenta);
   }
-  .action.skip-to-my-turn.on {
+  .action.skip-to-my-turn.on,
+  .dock-btn.end-turn.on {
     background: var(--accent-soft);
     color: var(--accent-strong);
     font-weight: 700;
     border-color: color-mix(in srgb, var(--accent) 55%, transparent);
   }
-  .action.skip-to-my-turn.on:hover:not(:disabled) {
+  .action.skip-to-my-turn.on:hover:not(:disabled),
+  .dock-btn.end-turn.on:hover:not(:disabled) {
     background: color-mix(in srgb, var(--accent) 24%, transparent);
     border-color: var(--accent);
   }

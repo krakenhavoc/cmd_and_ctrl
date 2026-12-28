@@ -546,6 +546,14 @@ type LandConfig struct {
 	// mana pays for the third. Off (BaselineConfig and
 	// `heuristic-without:LandfallPayoffMostSpend`) the price decides.
 	LandfallPayoffMostSpend bool
+	// LandfallSpendCountsKicks lets LandfallPayoffBySpend's search pay a
+	// card's kicker or multikicker as often as the bot would (#7995,
+	// landfall_kicks.go): Lotus Cobra before the Forest pays for Marshal's
+	// Anthem kicked once and Llanowar Elves, where the printed cost read the
+	// Forest first as the bigger turn. Off (BaselineConfig and
+	// `heuristic-without:LandfallSpendCountsKicks`) only the printed cost is
+	// read.
+	LandfallSpendCountsKicks bool
 	// CashSpareDrawLands charges a surplus land's keep value, not a whole
 	// land, for a land that sacrifices itself to draw a card (Silent
 	// Clearing) once the bot's other sources cover RampWantCap and
@@ -603,6 +611,16 @@ type LandConfig struct {
 	// `heuristic-without:LandsWantedReadsLibrary`) LandsWanted stands for
 	// every deck.
 	LandsWantedReadsLibrary bool
+	// DrawnCardsReadLibrary prices a card the bot draws by what its own
+	// library still holds: the share of its next draws the model expects
+	// to be lands, each worth landWantedValue rather than a card in hand,
+	// against the drawnLandShare the flat Weights.Hand was written for
+	// (drawn_cards_library.go, #8803, ADR 0247 §2). It needs
+	// DrawsReadOwnLibrary. Off by default and in the baseline, after a
+	// head to head that found no difference; `heuristic-with:
+	// DrawnCardsReadLibrary` seats it. Off, every draw is worth
+	// Weights.Hand.
+	DrawnCardsReadLibrary bool
 	// ShockPayNeedsTarget leaves out of a shockland's "pay 2 life so it
 	// enters untapped?" a hand card whose spell needs a target it has none
 	// of now (handCardHasNoTarget, as LandSpellNeedsTarget reads the land
@@ -844,6 +862,8 @@ func landDefaults(c *LandConfig) {
 	c.LandfallPayoffBestCast = true
 	// #7995: the payoff whose landfall mana spends the most goes first.
 	c.LandfallPayoffMostSpend = true
+	// #7995: and a kicked cast is part of that spend.
+	c.LandfallSpendCountsKicks = true
 	c.PriceSearchedLandDrop = true
 	c.PriceRevealedLands = true
 	// #8362: expected draws from the bot's own decklist (ADR 0247).
@@ -856,6 +876,10 @@ func landDefaults(c *LandConfig) {
 	c.KnownLibraryCards = true
 	// #8666: a land stays wanted while the library holds the top end.
 	c.LandsWantedReadsLibrary = true
+	// #8803: off. Pricing a draw by the lands the library still holds
+	// changed no result over 480 games (docs/bot-measurements/
+	// 8803-drawn-cards-read-the-library.md).
+	c.DrawnCardsReadLibrary = false
 	// judged36: a shockland's life buys only a spell that can be cast.
 	c.ShockPayNeedsTarget = true
 	// #6764: a put land by the subtype payoffs it triggers.
@@ -973,6 +997,7 @@ func landBaseline(c *LandConfig) {
 	c.LandfallPayoffBySpend = false
 	c.LandfallPayoffBestCast = false
 	c.LandfallPayoffMostSpend = false
+	c.LandfallSpendCountsKicks = false
 	c.CashSpareDrawLands = false
 	c.PriceSearchedLandDrop = false
 	c.PriceRevealedLands = false
@@ -981,6 +1006,7 @@ func landBaseline(c *LandConfig) {
 	c.WipeOutsCountHand = false
 	c.KnownLibraryCards = false
 	c.LandsWantedReadsLibrary = false
+	c.DrawnCardsReadLibrary = false
 	c.ShockPayNeedsTarget = false
 	c.PutSeesLandSubtype = false
 	c.LandOnTopOfUncastable = false

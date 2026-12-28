@@ -1,0 +1,2 @@
+date,tool,rev,table,seats,games,estimate,note
+2026-12-27T13:03:31Z,arena,feat/bot-r11-bot234-1@b32302eeab1b,commander,4,16,0,heuristic-without:KeepReadsSplitHalves heuristic-without:KeepReadsSplitHalves heuristic heuristic

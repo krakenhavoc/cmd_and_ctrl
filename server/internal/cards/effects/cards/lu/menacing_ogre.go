@@ -34,7 +34,7 @@ func init() {
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
 					var asks []game.VoteAsk
-					players := append([]uuid.UUID{ctx.Controller()}, effects.OpponentsInTurnOrder(g, ctx.Controller())...)
+					players := append([]uuid.UUID{ctx.Controller()}, effects.OtherPlayersInTurnOrder(g, ctx.Controller())...)
 					for _, p := range players {
 						asks = append(asks, game.VoteAsk{
 							Voter:    p,

@@ -37,9 +37,9 @@ func init() {
 						}.Apply(ctx)
 					}),
 				TargetPlayer("target player")),
-			On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
+			WithAtBatchEnd(On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return ev.Amount > 0 && source.AttachedTo.Kind == game.TargetCard && source.AttachedTo.ID == ev.Target
-			}, "Cracked Skull — destroy enchanted creature", CrackedSkullDestroy),
+			}, "Cracked Skull — destroy enchanted creature", CrackedSkullDestroy), ThatMuchDamage()),
 		},
 	})
 }

@@ -842,6 +842,21 @@ type Purpose struct {
 	// separated and lowercase ("flying"), when the row declares its body
 	// (#7011: Migratory Route's Birds). Not an amount.
 	CreatureTokenKeywords string
+	// CreatureTokenSizeX makes the row's one creature token X/X, X the
+	// X its activation was announced with (#8705): Shark Typhoon's
+	// cycled "create an X/X blue Shark creature token with flying".
+	// Tokens, CreatureTokens and the token's size stay 0, since at X=0
+	// the 0/0 Shark is no token at all; CreatureTokenKeywords may give
+	// its keywords. Allowed only on a CycledPayoff row.
+	CreatureTokenSizeX bool
+	// CycledPayoff is set on a cycling row (effects.Cycling) whose card
+	// has a "when you cycle this card" trigger on itself (CR 702.29c,
+	// #8705): beside the cycling's own Draws, the row declares what that
+	// trigger does, which every activation of the row sets off. Shark
+	// Typhoon's X/X Shark, Decree of Pain's -2/-2 to every creature,
+	// Valor's Flagship's X Pilots. The trigger's own row is left as it
+	// is; the bot prices the payoff as the cycle's.
+	CycledPayoff bool
 	// FaceDown is how many face-down 2/2 creatures it puts onto the
 	// battlefield under its controller's control (#7916): Mastery of
 	// the Unseen's and Scroll of Fate's manifest 1. They are not
@@ -849,6 +864,11 @@ type Purpose struct {
 	// removal's face-down 2/2 for its target's controller is
 	// TargetReturn.FaceDown.
 	FaceDown int
+	// FaceDownFromHand says those FaceDown cards are cards its controller
+	// picks from their own hand (#7916): Scroll of Fate. Each costs the
+	// hand a card, and one with fewer cards puts down fewer. It is no
+	// discard, so Discards does not count them. Refused without FaceDown.
+	FaceDownFromHand bool
 	// TokensPerControlled makes the creature tokens an amount counted at
 	// resolution: the lowercase creature subtype whose count under its
 	// controller's control is how many it creates ("goblin" on Krenko,
@@ -1145,6 +1165,18 @@ type Purpose struct {
 	// whoever drew (#6610): Spiteful Visions. Refused without
 	// DrawerLosesLife.
 	DrawerAnyPlayer bool
+	// EntererLosesLife: on an opponent_creature_enters row, the opponent
+	// whose creature entered loses this much life, or is dealt this much
+	// damage (#9415): Blood Seeker 1. A "you may have that player lose" is
+	// declared too, since its controller takes it when it matters. Refused
+	// unless Fires is opponent_creature_enters. Not an amount for its
+	// controller, so a reader's proxy price stands.
+	EntererLosesLife int
+	// EntererAnyPlayer: an opponent_creature_enters row that fires on every
+	// other creature, its controller's too, and takes the EntererLosesLife
+	// from whoever controls it (#9415): Poisonbelly Ogre. Refused without
+	// EntererLosesLife.
+	EntererAnyPlayer bool
 	// ReflectsDamageOf: a triggered row that has each creature of this
 	// subtype its controller controls deal the damage it is dealt to any
 	// target, except one of that subtype (#6610): Wrathful Raptors
@@ -1212,8 +1244,9 @@ type Purpose struct {
 	// creature type or Kor Spiritdancer's Aura, and a creature_attacks row
 	// to attacking creatures of it (#8385): Deeproot Waters' "whenever you
 	// cast a Merfolk spell" is "Merfolk", Sanctum Seeker's "whenever a
-	// Vampire you control attacks" is "Vampire". Refused unless Fires is
-	// one of those two.
+	// Vampire you control attacks" is "Vampire". On a DeathPayoff row it is
+	// the creatures whose death fires it (#9281): Rampage of the Valkyries
+	// "Angel". Refused on any other row but your_card_binned (#8698).
 	FiresSubtype string
 	// Manifests is the cards one firing manifests from the top of its
 	// controller's library (#7331, CR 701.40a): Ugin's Mastery 1. Each is
@@ -2100,6 +2133,11 @@ const (
 	// FiresCreatureEnters: once for each creature that enters under its
 	// controller's control (Tribute to the World Tree).
 	FiresCreatureEnters TriggerFrequency = "creature_enters"
+	// FiresOpponentCreatureEnters: once for each creature that enters
+	// under the control of an opponent of its controller (#9415; Blood
+	// Seeker's "whenever a creature an opponent controls enters"). The
+	// row's EntererLosesLife is what one firing takes from that opponent.
+	FiresOpponentCreatureEnters TriggerFrequency = "opponent_creature_enters"
 	// FiresLifeGain: once for each life-gain event of its controller's
 	// (CR 119.9; Sanguine Bond).
 	FiresLifeGain TriggerFrequency = "life_gain"
@@ -2291,7 +2329,7 @@ func (c TriggerCondition) Known() bool {
 func (f TriggerFrequency) Known() bool {
 	switch f {
 	case FiresYourUpkeep, FiresOpponentUpkeep, FiresEachUpkeep, FiresYourFirstMain, FiresOpponentDraw, FiresCombatDamageToPlayer, FiresCreatureEnters, FiresLifeGain, FiresSelfAttacks, FiresYouSurveil, FiresYouAttack, FiresYouAttackPlayer, FiresSelfDies, FiresSelfLeaves, FiresCreatureAttacks, FiresPlayerAttacks, FiresSaddledAttacks, FiresYourCombat, FiresYourEndStep, FiresOpponentSacrifice, FiresOpponentCast, FiresBecomesLevel, FiresYouCast, FiresYouDraw, FiresOpponentArtifactDies, FiresOpponentCreatureDies, FiresOpponentSearch, FiresCountersOnSelf, FiresOpponentLosesLife, FiresOpponentSecondDraw, FiresYourNontokenCreatureDies, FiresOpponentNontokenCreatureDies, FiresNontokenCreatureDies,
-		FiresHostAttacks, FiresSelfDamaged, FiresSelfUntaps, FiresYourCreatureCardBinned, FiresYouSacrificeClue, FiresYourCardBinned:
+		FiresOpponentCreatureEnters, FiresHostAttacks, FiresSelfDamaged, FiresSelfUntaps, FiresYourCreatureCardBinned, FiresYouSacrificeClue, FiresYourCardBinned:
 		return true
 	}
 	return false
@@ -2552,6 +2590,13 @@ type TargetPurpose struct {
 	// the power of the creature whose entering triggered the ability
 	// (#6719: Pyrogoyf, Warstorm Surge). Damage is then zero.
 	DamageIsEnteredPower bool
+	// DamageIsEventAmount is set when the damage dealt to the target is
+	// the amount of the event that triggered the ability (#9418): Boros
+	// Reckoner's "whenever this creature is dealt damage, it deals that
+	// much damage to any target". Only the prompt knows the number, so its
+	// view carries it (PickTargetDamageForEffect). Declared only on a
+	// triggered row, and with no other damage on the slot.
+	DamageIsEventAmount bool
 	// Returns is what the target's CONTROLLER is given when the spell
 	// or ability removes the target (#2679): Rapid Hybridization's 3/3
 	// Frog Lizard, Swords to Plowshares' life, Path to Exile's basic
@@ -2954,7 +2999,7 @@ func (r TargetReturn) IsZero() bool { return r == TargetReturn{} }
 
 // IsZero reports whether the entry says nothing about its target.
 func (t TargetPurpose) IsZero() bool {
-	return !t.HasPlayerAmount() && t.Damage == 0 && !t.DamageIsX && t.DamagePerTapped == 0 && !t.DamageIsCastMV && !t.DamageIsEnteredPower && t.Returns.IsZero() && !t.Reanimates &&
+	return !t.HasPlayerAmount() && t.Damage == 0 && !t.DamageIsX && t.DamagePerTapped == 0 && !t.DamageIsCastMV && !t.DamageIsEnteredPower && !t.DamageIsEventAmount && t.Returns.IsZero() && !t.Reanimates &&
 		!t.Exiles && t.ExileGrows == "" && t.ExileCounterAt == 0 && t.ExileLends == nil && t.UntilEndOfTurn == "" && t.Pump == nil &&
 		!t.PumpPowerIsX && !t.PumpToughnessIsX && t.Lasting == "" && t.CountersPerControlled == "" && !t.Bites && t.BiterCounters == 0 && !t.PhasesOut && !t.Flickers && !t.FlickersLater && !t.MakesTokenCopy && t.Taps == "" && t.Sacrifices == "" && !t.Copies && !t.Animates && !t.Redirects && !t.Counters && !t.Threatens && !t.MovesGraveyardCard()
 }
@@ -4124,7 +4169,10 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		CreatureTokenPower:          p.CreatureTokenPower,
 		CreatureTokenToughness:      p.CreatureTokenToughness,
 		CreatureTokenKeywords:       p.CreatureTokenKeywords,
+		CreatureTokenSizeX:          p.CreatureTokenSizeX || o.CreatureTokenSizeX,
+		CycledPayoff:                p.CycledPayoff || o.CycledPayoff,
 		FaceDown:                    p.FaceDown + o.FaceDown,
+		FaceDownFromHand:            p.FaceDownFromHand || o.FaceDownFromHand,
 		TokensPerControlled:         p.TokensPerControlled,
 		Energy:                      p.Energy + o.Energy,
 		Sweep:                       p.Sweep,
@@ -4181,6 +4229,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 	out.SparesDrawStepDraw = p.SparesDrawStepDraw
 	out.UnlocksAtPower = max(p.UnlocksAtPower, o.UnlocksAtPower)
 	out.DrawerAnyPlayer = p.DrawerAnyPlayer
+	out.EntererLosesLife, out.EntererAnyPlayer = p.EntererLosesLife, p.EntererAnyPlayer
 	out.GainLifeThatMuch = p.GainLifeThatMuch
 	out.ReflectsDamageOf = cmp.Or(p.ReflectsDamageOf, o.ReflectsDamageOf)
 	out.SacrificerPoison, out.SacrificedNoncreatureToken = p.SacrificerPoison, p.SacrificedNoncreatureToken
@@ -4197,6 +4246,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		out.Fires, out.EnteringCounters, out.DrawsAtPower, out.LoseLifeThatMuch, out.DrawerLosesLife = o.Fires, o.EnteringCounters, o.DrawsAtPower, o.LoseLifeThatMuch, o.DrawerLosesLife
 		out.EnteringDamage = o.EnteringDamage
 		out.DrawerAnyPlayer = o.DrawerAnyPlayer
+		out.EntererLosesLife, out.EntererAnyPlayer = o.EntererLosesLife, o.EntererAnyPlayer
 		out.GainLifeThatMuch = o.GainLifeThatMuch
 		out.SacrificerPoison, out.SacrificedNoncreatureToken = o.SacrificerPoison, o.SacrificedNoncreatureToken
 		out.CastSpells = o.CastSpells
@@ -4435,4 +4485,11 @@ const (
 	// untap all creatures that attacked this turn"). Cast before the
 	// turn's own combat, they swing in that one too.
 	ExtraCombatEachCombat ExtraCombatAttackers = "each_combat"
+	// ExtraCombatOneTarget: the one target creature the effect untaps,
+	// and its controller's creatures still untapped, can attack in the
+	// added combat (#8300: Seize the Day's "Untap target creature. After
+	// this main phase, there is an additional combat phase"). Before the
+	// turn's first combat it has nothing to untap, so it is worth nothing
+	// there.
+	ExtraCombatOneTarget ExtraCombatAttackers = "one_target"
 )

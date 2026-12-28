@@ -27,12 +27,11 @@ func init() {
 			effects.On(game.EventBlock, righteousIndignationBlockedBlackOrRed,
 				"Righteous Indignation — the blocking creature gets +1/+1 until end of turn",
 				func(g *game.Game, item *game.StackItem) error {
-					ctx := effects.NewContext(g, item)
-					blocker := ctx.Trigger().Event.CardID
-					if !effects.OnBattlefield(g, blocker) {
+					blocker, ok := effects.TriggeringPermanentHere(g, item)
+					if !ok {
 						return nil
 					}
-					return effects.BoostUntilEOT{Target: blocker, Power: 1, Toughness: 1, Label: "Righteous Indignation — +1/+1 until end of turn"}.Apply(ctx)
+					return effects.BoostUntilEOT{Target: blocker, Power: 1, Toughness: 1, Label: "Righteous Indignation — +1/+1 until end of turn"}.Apply(effects.NewContext(g, item))
 				}),
 		},
 	})

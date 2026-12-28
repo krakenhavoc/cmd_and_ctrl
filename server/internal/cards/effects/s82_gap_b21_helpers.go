@@ -37,7 +37,7 @@ func S82GapB21AnaxAsk(ctx *Context, player uuid.UUID) error {
 	put.Player = player
 	put.ThenTail = s82GapB21AnaxTail
 	put.ThenItem = true
-	if player != ctx.Item.Controller {
+	if player != ctx.Item.Controller && ctx.Game.IsOpponent(ctx.Item.Controller, player) {
 		put.DeclineDraws = 1
 	}
 	return ctx.Game.PutByEnteringPlayerForEffect(func() error { return put.Apply(ctx) })
@@ -53,12 +53,13 @@ var s82GapB21AnaxTail game.TailRef
 func init() {
 	s82GapB21AnaxTail = PutFromHandTail("s82-gap-b21/anax-kynaios-land-then-draw", func(ctx *Context, r PutFromHandResult) error {
 		controller := ctx.Item.Controller
-		if r.Player != controller && r.Entered == uuid.Nil {
+		// #8747: "each opponent who didn't" (CR 102.3): not a teammate.
+		if r.Player != controller && ctx.Game.IsOpponent(controller, r.Player) && r.Entered == uuid.Nil {
 			if err := (DrawCards{Player: r.Player, N: 1}).Apply(ctx); err != nil {
 				return err
 			}
 		}
-		order := append([]uuid.UUID{controller}, OpponentsInTurnOrder(ctx.Game, controller)...)
+		order := append([]uuid.UUID{controller}, OtherPlayersInTurnOrder(ctx.Game, controller)...)
 		for i, p := range order {
 			if p == r.Player && i+1 < len(order) {
 				return S82GapB21AnaxAsk(ctx, order[i+1])

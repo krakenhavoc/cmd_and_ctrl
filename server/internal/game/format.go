@@ -253,10 +253,11 @@ func (g *Game) SeatCap() int {
 
 // SeatCap is how many seats a table with these settings has: its
 // format's (ADR 0222 §1), or the Emperor variant's six (CR 809.1, ADR
-// 0250 §1), which is the only table above MaxPlayers.
+// 0250 §1) or larger layout (CR 809.6, §12), which is the only table
+// above MaxPlayers.
 func (s TableSettings) SeatCap() int {
 	if s.Emperor && s.FormatSpec().MaxSeats >= MaxPlayers {
-		return EmperorSeats
+		return s.EmperorSeatCount()
 	}
 	// ADR 0252 §1: a Star table seats five.
 	if s.Star && s.FormatSpec().MaxSeats >= MaxPlayers {

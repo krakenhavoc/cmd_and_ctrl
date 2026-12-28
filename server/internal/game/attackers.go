@@ -24,6 +24,9 @@ import "github.com/google/uuid"
 //     when a declaration is still staged, so the lock-in always
 //     happens INSIDE declare_attackers and never a step late.
 //
+// Under shared team turns the first of these waits until both players on
+// the active team have declared (team_attack_declaration.go, #9339).
+//
 // commitAttackDeclarationLocked is the one place attack-declaration
 // triggers are harvested from: it emits the events, and the ordinary
 // kind-keyed event harvester (triggers.go) does the rest. This is the
@@ -94,6 +97,14 @@ func (g *Game) commitAttackDeclarationLocked() {
 	}
 	if g.attackHandoffOpenLocked() {
 		return
+	}
+	// CR 805.10b (#9339): a team's combined attack is announced once both
+	// players have declared (team_attack_declaration.go).
+	if g.teamAttackOpenLocked() {
+		g.RecomputeLayersIfStaleLocked()
+		if g.attackDeclarationHeldLocked() {
+			return
+		}
 	}
 	// Collect by value first: EmitEvent harvests triggers, whose
 	// Build functions can reallocate the battlefield slice out from
@@ -258,6 +269,10 @@ func (g *Game) clearAttackAnnouncementsLocked() {
 // and the body is the part of it that can still be delivered. That is
 // CreateTokensAttackingForEffect's posture, said once for both doors.
 //
+// A permanent whose controller is not an attacking player is the same
+// (CR 506.3b): Andúril on an opponent's legendary creature makes its
+// controller two Spirits that aren't attacking.
+//
 // That case CLEARS the field rather than leaving it, which matters on
 // the token door alone: a token is minted with its AttackingTarget
 // already stamped, so bailing out quietly would leave it attacking a
@@ -275,7 +290,8 @@ func (g *Game) stampEntryAttackerLocked(id, defender uuid.UUID) {
 	if c == nil {
 		return
 	}
-	if defender == uuid.Nil || g.classifyAttackTargetLocked(defender) == AttackTargetNone {
+	if defender == uuid.Nil || !g.IsActiveTeamPlayerLocked(c.Controller) ||
+		g.classifyAttackTargetLocked(defender) == AttackTargetNone {
 		g.setAttackTargetLocked(c, uuid.Nil)
 		return
 	}

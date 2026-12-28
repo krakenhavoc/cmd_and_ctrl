@@ -25,7 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "9a378964-2c04-4d60-a905-c819d37ed4c3",
 		Name:         "Invert",
-		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerRemove},
+		Purpose:      effects.WithEmptyWithoutTargets(game.Purpose{Answers: game.AnswerPump | game.AnswerRemove}),
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("up to two target creatures").WithCount(0, 2),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

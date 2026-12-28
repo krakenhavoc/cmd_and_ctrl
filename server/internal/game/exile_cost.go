@@ -1043,6 +1043,37 @@ func (g *Game) payExileCardsCostToLocked(playerID, sourceID uuid.UUID, ids []uui
 	return nil
 }
 
+// PaidExile is one creature card a cost exiled from a graveyard, with the
+// power it had there (PaidCost.ExiledPowers, #9535).
+type PaidExile struct {
+	ID uuid.UUID `json:"id"`
+	// Power is not clamped at zero; that belongs to the reader.
+	Power int `json:"power"`
+}
+
+// graveyardPowersLocked is PaidCost.ExiledPowers for the cards an exile cost
+// is about to take: the power of each creature card among them that is in a
+// graveyard, all read before the first one moves.
+//
+// Caller must hold g.mu for writing.
+func (g *Game) graveyardPowersLocked(ids []uuid.UUID) []PaidExile {
+	if len(ids) == 0 {
+		return nil
+	}
+	g.RecomputeLayersIfStaleLocked() // Yixlid Jailer's removal is current
+	var out []PaidExile
+	for _, id := range ids {
+		for _, p := range g.Seats {
+			for i := range p.Graveyard.Cards {
+				if c := &p.Graveyard.Cards[i]; c.InstanceID == id && c.IsCreature() {
+					out = append(out, PaidExile{ID: id, Power: g.PowerAnywhereForEffect(*c)})
+				}
+			}
+		}
+	}
+	return out
+}
+
 // payGraveyardToBottomCostLocked pays a ToLibraryBottom clause (#6121):
 // each named card leaves its owner's graveyard for the bottom of that
 // library, in the order named (CR 401.4), through the one exit primitive

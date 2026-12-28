@@ -112,7 +112,7 @@ func osseousAsk(ctx *effects.Context, remaining, sacrificers, discarders, everyo
 			remaining = rest
 			continue
 		}
-		opts := osseousOptions(ctx.Game, who, effects.B43PowerNowOrLastKnown(ctx.Game, ctx.Source()))
+		opts := osseousOptions(ctx.Game, who, effects.SourcePowerNow(ctx))
 		if len(opts) == 1 {
 			// Nothing they could sacrifice and nothing to discard.
 			remaining = rest
@@ -123,6 +123,7 @@ func osseousAsk(ctx *effects.Context, remaining, sacrificers, discarders, everyo
 			Question: "Osseous Sticktwister — sacrifice a nonland permanent or discard a card, or take damage equal to its power?",
 			Options:  opts,
 			ThenKey:  osseousAnswered,
+			WithItem: true,
 			Carry:    osseousCarry(rest, sacrificers, discarders, everyone),
 		}.Apply(ctx)
 	}
@@ -157,6 +158,7 @@ func osseousAct(ctx *effects.Context, sacrificers, discarders, everyone []uuid.U
 			Source:   ctx.Source(),
 			N:        1,
 			Question: "Osseous Sticktwister — discard a card",
+			Asked:    game.NewAskedItem(ctx.Item),
 		}, osseousDiscarded, effects.PackIDLists([]uuid.UUID{ctx.Controller()}, sacrificers, everyone))
 	}
 	return osseousSacrifice(ctx, sacrificers, nil, everyone)
@@ -179,7 +181,7 @@ var osseousDiscarded = game.RegisterPromptRunThen("prompt-run/osseous-sticktwist
 			helped = append(helped, id)
 		}
 	}
-	return osseousSacrifice(effects.KeyedContext(g, controller[0], r.Source), sacrificers, helped, everyone)
+	return osseousSacrifice(osseousContext(g, controller[0], r), sacrificers, helped, everyone)
 })
 
 // osseousSacrifice has the sacrificing opponents choose and sacrifice
@@ -209,15 +211,29 @@ var osseousSacrificed = game.RegisterPromptRunThen("prompt-run/osseous-sticktwis
 			helped = append(helped, id)
 		}
 	}
-	return osseousDamage(effects.KeyedContext(g, controller[0], r.Source), helped, everyone)
+	return osseousDamage(osseousContext(g, controller[0], r), helped, everyone)
 })
+
+// osseousContext is the ability picked up again after a prompt: the asking item,
+// which knows which object the Sticktwister was (CR 400.7), or for a run from
+// an older restore point its controller and card.
+func osseousContext(g *game.Game, controller uuid.UUID, r game.RunDone) *effects.Context {
+	if item := r.Item(); item != nil {
+		return effects.NewContext(g, item)
+	}
+	return effects.KeyedContext(g, controller, r.Source)
+}
 
 // osseousDamage deals the Sticktwister's power to each opponent who neither
 // sacrificed nor discarded, all at once.
 func osseousDamage(ctx *effects.Context, helped, everyone []uuid.UUID) error {
-	power := effects.B43PowerNowOrLastKnown(ctx.Game, ctx.Source())
+	power := effects.SourcePowerNow(ctx)
 	if power <= 0 {
 		return nil
+	}
+	damage := effects.DealDamage{Source: ctx.Source(), Amount: power}
+	if ref, ok := ctx.SourceRef(); ok {
+		damage.SourceObject = &ref
 	}
 	return ctx.Game.DamageInstanceForEffect(func() error {
 		for _, id := range everyone {
@@ -227,7 +243,8 @@ func osseousDamage(ctx *effects.Context, helped, everyone []uuid.UUID) error {
 			if p := ctx.Game.PlayerByIDForEffect(id); p == nil || p.Eliminated {
 				continue
 			}
-			if err := (effects.DealDamage{Source: ctx.Source(), Target: id, Amount: power}).Apply(ctx); err != nil {
+			damage.Target = id
+			if err := damage.Apply(ctx); err != nil {
 				return err
 			}
 		}

@@ -62,6 +62,8 @@ export type ShortcutID =
   | "sortHand"
   | "toggleMute"
   | "openSettings"
+  | "nextArea"
+  | "previousArea"
   | "focusTip"
   | "toggleHelp";
 
@@ -221,6 +223,26 @@ export const SHORTCUTS: readonly ShortcutDef[] = [
     defaultBinding: ",",
     kind: "view",
     scope: "global",
+  },
+  {
+    // #9510: tableAreas.ts. Not F6, the usual key for this: no default is
+    // a function key (above).
+    id: "nextArea",
+    label: "Go to the next area",
+    hint: "Move focus to the next part of the table: each player, your board, your hand, the actions.",
+    group: "interface",
+    defaultBinding: "g",
+    kind: "view",
+    scope: "game",
+  },
+  {
+    id: "previousArea",
+    label: "Go to the previous area",
+    hint: "Move focus back to the part of the table before this one.",
+    group: "interface",
+    defaultBinding: "Shift+g",
+    kind: "view",
+    scope: "game",
   },
   {
     // ADR 0125 §3.6: a first-use hint never takes focus, so this is how

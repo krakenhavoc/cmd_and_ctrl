@@ -89,5 +89,8 @@ export function rematchHash(role: "host" | "guest", gameID: string): string {
 export function notStartedText(view: GameView, viewerID: string | null): string {
   const host = rematchHostSeat(view);
   if (host && host.id === viewerID) return "Start the game from the lobby.";
-  return `${L.waitingFor(`${host?.name || "the host"} to start`)}.`;
+  const wait = `${L.waitingFor(`${host?.name || "the host"} to start`)}.`;
+  // #9527: the host may have gone.
+  if (!view.seats?.some((s) => s.id === viewerID)) return wait;
+  return `${wait} Once every deck has been in for a minute, you can start it from the lobby.`;
 }

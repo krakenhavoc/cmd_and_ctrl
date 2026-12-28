@@ -26,7 +26,7 @@ func init() {
 		PrintedKeywords: []string{"lifelink"},
 		Activated: []effects.ActivatedAbility{
 			effects.Renew("{1}{B}", "Put a lifelink counter on target creature.",
-				effects.TargetCreature("target creature"), effects.RenewCountersOnTarget(game.CounterLifelink, 1)),
+				effects.Beneficial(effects.TargetCreature("target creature")), effects.RenewCountersOnTarget(game.CounterLifelink, 1)),
 		},
 	})
 }

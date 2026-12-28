@@ -18,7 +18,8 @@ import (
 //
 // II is Summon: G.F. Cerberus's "when you next cast" delayed trigger over a
 // creature spell (CR 603.7), whose body is Double Major's copy with the
-// legendary supertype removed from the copy (CR 707.10a). The copy of a
+// legendary supertype removed from the copy (CR 707.10a) and without its
+// offer of new targets, which this card doesn't print. The copy of a
 // creature spell becomes a token as it resolves (CR 707.10, 608.3f). III asks
 // for the name as it resolves (Demonic Consultation's prompt), then schedules
 // a delayed trigger for the rest of the turn (CR 603.7) that fires once for
@@ -84,10 +85,9 @@ func cloneSagaCopy(g *game.Game, item *game.StackItem) error {
 		return nil
 	}
 	return effects.CopySpell{
-		StackID:          cast[0],
-		Controller:       item.Controller,
-		ChooseNewTargets: true,
-		FromLastKnown:    true,
+		StackID:       cast[0],
+		Controller:    item.Controller,
+		FromLastKnown: true,
 		Except: func(v *game.PrintedValues) {
 			v.RemoveSupertype("Legendary")
 		},

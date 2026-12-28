@@ -26,6 +26,7 @@ func (st *state) drawValue(cfg Config, c *protocol.CardView) float64 {
 		return st.cardValue(cfg, c)
 	}
 	sources := st.manaSources()
+	c = st.xByMana(cfg, c, sources) // #9420 (x_by_mana.go)
 	if cfg.DrawFitsMana {
 		// #7331: a land, a rock or a card far out of reach (draw_fit.go).
 		if v, ok := st.drawFit(cfg, c, sources); ok {

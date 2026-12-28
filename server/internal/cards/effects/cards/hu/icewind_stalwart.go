@@ -26,8 +26,8 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(
-				effects.WhenThisEnters("Icewind Stalwart — Protection Fighting Style: exile up to one target non-Warrior creature you control, then return it to the battlefield under its owner's control",
-					effects.FlickerFirstLegalTargetUnderOwner),
+				effects.FlickersItsTarget(effects.WhenThisEnters("Icewind Stalwart — Protection Fighting Style: exile up to one target non-Warrior creature you control, then return it to the battlefield under its owner's control",
+					effects.FlickerFirstLegalTargetUnderOwner)),
 				effects.TargetCreature("up to one target non-Warrior creature you control", effects.YouControl(), effects.Not(effects.Subtype("Warrior"))).WithCount(0, 1)),
 		},
 	})

@@ -25,9 +25,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventCast, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.InstantOrSorceryCastByYou(ev, source, g)
-			}, label, effects.Do(effects.Instruction(func(ctx *effects.Context) error {
-				return effects.BoostUntilEOT{Target: ctx.Source(), Power: 1, Label: label}.Apply(ctx)
-			}))),
+			}, label, effects.Do(effects.ThisGetsUntilEOT{Power: 1, Label: label})),
 		},
 	})
 }

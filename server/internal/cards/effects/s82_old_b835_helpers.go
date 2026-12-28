@@ -175,22 +175,22 @@ func OldB835BattleCry(_ *game.StackItem, ctx *Context) error {
 }
 
 // "Whenever a creature blocks": an EventBlock, once per blocker however many
-// attackers it blocks (CR 509.3a). An on-disk key.
-var anyCreatureBlocksOldB835Condition = game.DelayedCondition("block/old-b835-a-creature-blocks", func(ev game.Event, _ *game.DelayedTrigger, _ *game.Game, _ game.EffectParams) bool {
-	return ev.Kind == game.EventBlock && ev.Amount <= 1
+// attackers it blocks (CR 509.3a). It names the blocker, so the instance
+// carries it as the object it is (CR 400.7). An on-disk key.
+var anyCreatureBlocksOldB835Condition = game.DelayedEachCondition("block/old-b835-a-creature-blocks", func(ev game.Event, _ *game.DelayedTrigger, _ *game.Game, _ game.EffectParams) []uuid.UUID {
+	if ev.Kind != game.EventBlock || ev.Amount > 1 {
+		return nil
+	}
+	return []uuid.UUID{ev.CardID}
 })
 
 // oldB835BlockerGetsBody gives the creature that blocked +0/+1 until end of
 // turn. An on-disk key.
 var oldB835BlockerGetsBody = game.SimpleDelayedBody("block/old-b835-the-blocker-gets-0-1", func(g *game.Game, item *game.StackItem) error {
 	ctx := NewContext(g, item)
-	for _, id := range ctx.PayloadCards() {
-		if !OnBattlefield(g, id) {
-			continue
-		}
-		if err := (BoostUntilEOT{Target: id, Toughness: 1, Label: "Battle Cry — +0/+1"}).Apply(ctx); err != nil {
-			return err
-		}
+	id, ok := payloadPermanentHere(ctx)
+	if !ok {
+		return nil
 	}
-	return nil
+	return BoostUntilEOT{Target: id, Toughness: 1, Label: "Battle Cry — +0/+1"}.Apply(ctx)
 })

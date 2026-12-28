@@ -6,7 +6,8 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 // ability read the TOTAL of the damage dealt to the object at the same
 // time (CR 120.3, CR 510.2, CR 603.2c), not each source's share: the
 // ability waits for its batch to settle, fires once per damaged object
-// and damage instance, and `item.Trigger.Event.Amount` is the sum. Set
+// and damage instance, and `item.Trigger.Event.Amount` is the sum, with
+// `item.Trigger.Event.ExcessDamage` the excess among it (CR 120.10). Set
 // it as `AtBatchEnd:` on the ability; it needs a non-empty Key. See
 // game/batch_total.go (ADR 0108 amendment, 2026-10-13).
 func ThatMuchDamage() *game.BatchEndCondition {

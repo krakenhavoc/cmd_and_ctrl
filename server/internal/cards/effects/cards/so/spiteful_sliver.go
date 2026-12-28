@@ -27,7 +27,7 @@ func init() {
 			Key: spitefulSliverGrant,
 			Triggered: []game.TriggeredAbility{
 				effects.TriggerWithPurpose(effects.Targeting(effects.Cmdr2B08EnrageTrigger("Spiteful Sliver — it deals that much damage to target player or planeswalker",
-					effects.DamagedCreatureReflectsChosenAmount), effects.TargetPlayerOrPlaneswalker()), effects.ForTargets(effects.DamageToTarget(0, 1))),
+					effects.DamagedCreatureReflectsChosenAmount), effects.TargetPlayerOrPlaneswalker()), effects.ForTargets(effects.ThatMuchDamageToTarget(0))),
 			},
 			Text: "Whenever this creature is dealt damage, it deals that much damage to target player or planeswalker.",
 		}},

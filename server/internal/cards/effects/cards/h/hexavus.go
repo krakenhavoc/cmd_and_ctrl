@@ -39,7 +39,7 @@ func init() {
 			{
 				Label:   "{1}, Remove a +1/+1 counter from this creature: Put a flying counter on another target creature.",
 				Cost:    effects.Plus(effects.ManaCost("{1}"), effects.RemoveCountersFromThis(game.CounterPlusOne, 1)),
-				Targets: effects.Another(effects.TargetCreature("another target creature")),
+				Targets: effects.Beneficial(effects.Another(effects.TargetCreature("another target creature"))),
 				Effect:  effects.PutAFlyingCounterOnTheTarget,
 			},
 			{

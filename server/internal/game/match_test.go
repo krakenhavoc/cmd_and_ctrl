@@ -602,7 +602,7 @@ func TestSnapshotRestoreDuringSideboarding(t *testing.T) {
 		t.Fatalf("restored state %q, want between games", back.State)
 	}
 	b := back.Match.Between
-	if b == nil || b.Chooser != bob.ID || b.PlayFirst || len(b.Ready) != 1 || b.Ready[0] != alice.ID || !b.Deadline.Equal(deadline) {
+	if b == nil || b.Chooser != bob.ID || b.PlayFirst || b.Choices != 1 || len(b.Ready) != 1 || b.Ready[0] != alice.ID || !b.Deadline.Equal(deadline) {
 		t.Fatalf("restored window = %+v", b)
 	}
 	if back.Outcome == nil || back.Outcome.Winner != alice.ID {

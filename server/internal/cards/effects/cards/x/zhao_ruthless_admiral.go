@@ -28,7 +28,7 @@ func init() {
 			effects.WheneverThisAttacks("Zhao, Ruthless Admiral — firebending 2", effects.Do(effects.NewFirebending(2))),
 			effects.On(game.EventSacrifice, effects.AvB18YouSacrificedAnother,
 				"Zhao, Ruthless Admiral — creatures you control get +1/+0 until end of turn",
-				effects.Do(effects.BoostUntilEOT{Match: effects.And(effects.Creature(), effects.YouControl()), Power: 1, Label: "Zhao, Ruthless Admiral — +1/+0"})),
+				effects.Do(effects.PumpEachCreatureYouControl{Power: 1, Label: "Zhao, Ruthless Admiral — +1/+0"})),
 		},
 	})
 }

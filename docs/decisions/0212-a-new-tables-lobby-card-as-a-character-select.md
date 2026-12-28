@@ -85,7 +85,7 @@ The card has one primary button, in the footer's right corner. Its label says wh
 | seated with a deck, a seated player still choosing | **Waiting for N players**, disabled (N is the seated players without a deck) |
 | everyone seated is ready but fewer than two are seated | **Waiting for players**, disabled, with "Invite someone or add a bot" in the footer |
 | everyone seated is ready, two or more, and you may start | **Start game**, or **Start game · 3 players** while a seat is open |
-| everyone is ready and you may not start | **Waiting for <host> to start**, disabled |
+| everyone is ready and you may not start | **Waiting for <host> to start**, disabled; after a minute, **Start game** (amended below) |
 | the admin, not seated, and the table cannot start | **Open table** |
 
 A disabled primary stays visible (DESIGN.md §6). Its tooltip says why. A table in play keeps **Resume** / **Open** as ADR 0158 says.
@@ -198,3 +198,10 @@ The owner took the recommendations, so there is no explicit Ready toggle (questi
 - **Hints:** `Lobby.hint.ts` names "Copy invite" and "your deck underneath", so its body is rewritten and its version goes to 3.
 - **E2E:** one spec changes. `tests-e2e/tests/lobby.spec.ts` has about nine assertions across four of its eight tests that read the old toolbar (Copy invite, Copy spectator link and the two ↻ buttons as buttons), `Start` and `Open` by exact name, and "deck pending". `entry.spec.ts` and `join.spec.ts` read the invite preview and the `seats` list name, which stay. `full-game.spec.ts` seats decks through the API, and `hints.spec.ts` anchors on `L.newTable` and `L.lobbyTitle`, which stay. A new spec covers the picker as a guest (Pre-built tab, sit down, the counter moves) and the host's Start. Expect one changed spec, one new spec of three or four tests, and one branch E2E run per slice.
 - **Client render tests:** `tableCard.render.test.ts` holds most of the churn (about 17 text queries on the toolbar, seats and primary); `playerTables`, `tablesPage`, `signedInHome` and `decksPage` render tests have one or two each; `deckPicker.test.ts` and `tableSettings.test.ts` gain cases for the tile subtitle rule, the gap flag and the always-two-part summary.
+
+## Amendment, 2026-12-28: a host who is gone, and leaving a seat
+
+Owner decisions.
+
+- **Any seated player may start once every deck has been in for a minute** (#9527). The host alone was offered Start, so a host who had gone left everyone reading "Waiting for <host> to start" with nothing to press. The minute starts again when a player joins, leaves or changes. It is counted by each page, and does not ask whether the host is there. A table still holding seats (ADR 0215 §3) stays the host's to start.
+- **Any seated player may leave their seat before the start** (#9528), from the × on their own tile or Leave table… in the card's menu, after the confirm the host already had. A player who walked away still counted as ready and was dealt in.

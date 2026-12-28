@@ -25,13 +25,10 @@ func OldB606BlockedByAnArtifactCreature(ev game.Event, source *game.Card, _ game
 }
 
 // OldB606DestroyTheBlocker destroys the creature named by the block event, as
-// long as it is still on the battlefield.
+// long as it is still that object on the battlefield (CR 400.7).
 func OldB606DestroyTheBlocker(g *game.Game, item *game.StackItem) error {
-	if item.Trigger == nil {
-		return nil
-	}
-	id := item.Trigger.Event.CardID
-	if !OnBattlefield(g, id) {
+	id, ok := TriggeringPermanentHere(g, item)
+	if !ok {
 		return nil
 	}
 	return DestroyTarget{Target: id}.Apply(NewContext(g, item))

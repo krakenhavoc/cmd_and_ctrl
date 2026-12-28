@@ -87,6 +87,7 @@ func init() {
 			{
 				Label:   "−1: Exile another target permanent you own, then return it to the battlefield under your control.",
 				Cost:    effects.LoyaltyCost(-1),
+				Purpose: effects.ForTargets(effects.FlickersTarget(0)),
 				Targets: effects.Another(effects.TargetPermanent("another target permanent you own", effects.YouOwn())),
 				Effect:  effects.FlickerFirstLegalTarget,
 			},

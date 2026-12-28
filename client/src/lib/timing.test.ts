@@ -7,7 +7,6 @@ import {
   hasNonPassMove,
   hasPassMove,
   hasPriority,
-  isActivePlayer,
   isMainPhase,
   movesFor,
   stackEmpty,
@@ -135,12 +134,6 @@ describe("priority + step predicates", () => {
     const s = snap();
     expect(hasPriority(s, "p0")).toBe(true);
     expect(hasPriority(s, "p1")).toBe(false);
-  });
-
-  it("isActivePlayer reads active_seat", () => {
-    const s = snap({ activeSeat: 1, priorityHolder: 0 });
-    expect(isActivePlayer(s, "p1")).toBe(true);
-    expect(isActivePlayer(s, "p0")).toBe(false);
   });
 
   it("isMainPhase covers both pre/post combat mains", () => {

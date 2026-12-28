@@ -15,7 +15,7 @@ import (
 //	 Enchanted creature gets +0/+2."
 //
 // The enters trigger schedules Mishra's Bauble's delayed draw (CR 603.7) for
-// the next upkeep of any turn, controlled by the Aura's controller; the pump
+// the next turn's upkeep, whoever's, controlled by the Aura's controller; the pump
 // is the Aura's static.
 //
 // No simplification.
@@ -31,9 +31,10 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters(label, func(g *game.Game, item *game.StackItem) error {
 				return effects.ScheduleDelayedTrigger{
-					At:    game.StepUpkeep,
-					Label: label,
-					Body:  effects.PortentDrawBody,
+					At:            game.StepUpkeep,
+					AfterThisTurn: true,
+					Label:         label,
+					Body:          effects.PortentDrawBody,
 				}.Apply(effects.NewContext(g, item))
 			}),
 		},

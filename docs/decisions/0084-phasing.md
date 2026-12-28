@@ -330,9 +330,9 @@ across a phase-out and a phase-in exact.
   reaches it. Noted at `game/phasing.go`.
 - **CR 702.26n**, a phased-out permanent whose controller has left the game.
   CR 702.26k's ordinary case is built — `leave_game.go` sweeps `PhasedOut` alongside
-  the battlefield — but the "phases in during the next untap step after that
-  player's next turn would have begun" clause is not, because that player has no
-  next turn in this engine.
+  the battlefield. The "phases in during the next untap step after that player's
+  next turn would have begun" clause was left out here and is built since; see the
+  2026-12-28 amendment.
 - **`Game.TurnScopedReplacements` durations and "your life total can't change"**
   ([#1200](https://github.com/krakenhavoc/cmd_and_ctrl/issues/1200), tracker
   [#882](https://github.com/krakenhavoc/cmd_and_ctrl/issues/882)). See below.
@@ -474,3 +474,19 @@ ability the resolution creates (CR 603.7), as The Pandorica's is, watching
 `EventPlaneswalkTo` and resolving to `Game.PhaseInForEffect`.
 
 **Card unlocked** (`full`): The Doctor's Childhood Barn.
+
+## Amendment 2026-12-28 — a departed controller, last-known information and a phased-out jail (S70)
+
+No new field and no snapshot change.
+
+- **CR 702.26n.** As a departed player's turn would have begun
+  (`noteTurnBegunLocked`), `releasePhasedOutOfDepartedLocked` clears `PhasedOutBy`
+  on what phased out under them. `uuid.Nil` on a phased-out card means "due at the
+  next untap step, whoever's", and `performPhasingLocked` reads it so.
+- **CR 608.2h.** `phaseOutLocked` writes the `PermanentInfo` record a battlefield
+  exit writes, so an ability on the stack reads a phased-out source as it last
+  existed. `phaseInLocked` forgets it: the same object is back (CR 702.26d).
+- **`PhaseInLockedBy`** holds while the named object is on the battlefield *or
+  phased out* (CR 702.26d: phasing out is not leaving). An object that had already
+  left as the effect would begin phases nothing out. `TapOnPhaseIn` goes on the
+  named permanent only, not on what phases out indirectly with it.

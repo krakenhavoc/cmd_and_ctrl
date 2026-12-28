@@ -40,8 +40,8 @@ func init() {
 				effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1})),
 			effects.Optional(
 				effects.Targeting(
-					effects.AtYourEndStep("Soulherder — exile another target creature you control, then return that card to the battlefield under its owner's control",
-						effects.FlickerFirstLegalTargetUnderOwner),
+					effects.FlickersItsTarget(effects.AtYourEndStep("Soulherder — exile another target creature you control, then return that card to the battlefield under its owner's control",
+						effects.FlickerFirstLegalTargetUnderOwner)),
 					effects.Another(effects.TargetCreature("another target creature you control", effects.YouControl()))),
 				"Soulherder — exile another target creature you control, then return it to the battlefield under its owner's control?"),
 		},

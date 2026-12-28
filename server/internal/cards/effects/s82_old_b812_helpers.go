@@ -90,7 +90,7 @@ var S82OldB812PhaseOutThisUnlessPaid = PayUnlessBranches("pay-unless/old-b812-wa
 // turn's upkeep" (Bone Harvest, Mishra's Bauble): a delayed trigger of the
 // spell's controller (CR 603.7).
 func S82OldB812DelayedDrawAtNextUpkeep(ctx *Context, label string) error {
-	return ScheduleDelayedTrigger{At: game.StepUpkeep, Label: label, Body: PortentDrawBody}.Apply(ctx)
+	return ScheduleDelayedTrigger{At: game.StepUpkeep, AfterThisTurn: true, Label: label, Body: PortentDrawBody}.Apply(ctx)
 }
 
 // S82OldB812HasAnAuraAttached reports whether an Aura is attached to the

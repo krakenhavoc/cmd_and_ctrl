@@ -40,7 +40,8 @@ import (
 // marks name are the ones on the battlefield when the step assigned
 // them. The one thing that can change the board is a player leaving
 // the game (CR 800.4a). Their prompts are dropped, their objects go,
-// and the next state check (stateChecksLocked) deals what is held: a
+// a prompt that named any of them is asked again about what is left or
+// closed (#9502, settleDepartedDamageChoicesLocked), and the next state check (stateChecksLocked) deals what is held: a
 // mark whose recipient has gone deals nothing, which is CR 510.1b's own
 // rule for an attack target that left, and a mark whose source has gone
 // is dealt with its last-known information.
@@ -142,6 +143,11 @@ func (g *Game) heldCombatDamageToLocked(id uuid.UUID) int {
 	if h == nil || id == uuid.Nil {
 		return 0
 	}
+	return h.assignedTo(id)
+}
+
+// assignedTo is the damage held for the permanent `id`.
+func (h *heldCombatDamage) assignedTo(id uuid.UUID) int {
 	n := 0
 	for _, m := range h.marks {
 		if m.target == id && !m.toAttackTarget {

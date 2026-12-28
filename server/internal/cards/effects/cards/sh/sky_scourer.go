@@ -27,12 +27,7 @@ func init() {
 		PrintedKeywords: []string{game.KeywordDevoid, "flying"},
 		Triggered: []game.TriggeredAbility{
 			effects.WheneverYouCast(effects.Colorless(), "Sky Scourer — this creature gets +1/+0 until end of turn",
-				func(g *game.Game, item *game.StackItem) error {
-					if !effects.OnBattlefield(g, item.SourceCardID) || g.AbilitySourceIsNewObjectForEffect(item) {
-						return nil
-					}
-					return effects.BoostUntilEOT{Target: item.SourceCardID, Power: 1, Label: "Sky Scourer — +1/+0"}.Apply(effects.NewContext(g, item))
-				}),
+				effects.Do(effects.ThisGetsUntilEOT{Power: 1, Label: "Sky Scourer — +1/+0"})),
 		},
 	})
 }

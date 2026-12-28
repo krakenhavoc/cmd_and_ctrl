@@ -34,7 +34,7 @@ func init() {
 				Key: eternalAcrobatToastFlicker,
 				Triggered: []game.TriggeredAbility{
 					effects.Targeting(
-						effects.WheneverThisDealsCombatDamageToAPlayer("Eternal Acrobat Toast sticker — exile target creature you control, then return it to the battlefield under its owner's control",
+						effects.FlickersItsTarget(effects.WheneverThisDealsCombatDamageToAPlayer("Eternal Acrobat Toast sticker — exile target creature you control, then return it to the battlefield under its owner's control",
 							func(g *game.Game, item *game.StackItem) error {
 								ctx := effects.NewContext(g, item)
 								id, ok := effects.StickerFirstLegalTarget(ctx)
@@ -42,7 +42,7 @@ func init() {
 									return nil
 								}
 								return effects.Flicker{Target: id}.Apply(ctx)
-							}),
+							})),
 						effects.TargetCreature("target creature you control", effects.YouControl())),
 				},
 				Text: "Whenever this creature deals combat damage to a player, exile target creature you control, then return it to the battlefield under its owner's control.",

@@ -18,8 +18,8 @@ import (
 // with two except edits. "Except it's an artifact" REPLACES the copied
 // types rather than adding to them (PrintedValues.SetCardTypes — the
 // parenthetical says so), so the copy is an Artifact with the copied
-// creature's name, abilities and printed power and toughness, and no
-// creature subtypes: it can't attack, block or be hit by anything that
+// creature's name, abilities and printed power and toughness, any
+// artifact subtype (a copied Food is a Food) and no creature subtypes: it can't attack, block or be hit by anything that
 // cares about creatures, and its copied mana ability, triggers and
 // statics all work through the copied oracle ID. "It has '{T}: Add
 // {U}'" is the registered grant below (CR 707.9a), because a copy takes

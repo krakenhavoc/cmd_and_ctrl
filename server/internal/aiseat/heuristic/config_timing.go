@@ -112,6 +112,16 @@ type TimingConfig struct {
 	// (eot_draws.go, #6593). On in DefaultConfig; off in BaselineConfig
 	// and the arena's `heuristic-noeotdraws`.
 	HoldDrawsForEndStep bool
+	// HoldCastFuel holds an instant answer that is worth casting only for the
+	// free copy of the bot's own "first instant or sorcery each turn"
+	// payoff (Arcane Bombardment), whose trigger the end step before the
+	// bot's turn sets off as well: Aetherize with nothing attacking
+	// (cast_fuel_hold.go, #9299). It is cast now when the hand has an
+	// instant for every opposing turn's trigger and this one besides, or
+	// when the copy helps this turn and no big attack is coming. On in
+	// DefaultConfig; off in BaselineConfig and
+	// `heuristic-without:HoldCastFuel`.
+	HoldCastFuel bool
 	// SignatureSpellWaits casts an Oathbreaker deck's instant signature
 	// spell aimed only at players, short of lethal, in the end step
 	// before the bot's turn rather than in its own turn: the spell comes
@@ -177,6 +187,13 @@ type TimingConfig struct {
 	// keeps, the sorcery-speed casts don't (flash_hold_rest.go, #7733).
 	// On in DefaultConfig; off in BaselineConfig.
 	FlashHoldCastsTheRest bool
+	// MiracleWindowCloses makes a miracle cast in the window that offers
+	// it: a granted miracle (Aminatou, Veil Piercer) is let go by the
+	// wait-for-the-main-phase gate like a printed one, and a hold's pass
+	// makes the best miracle cast above PassThreshold first
+	// (miracle_window.go, #7970). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-without:MiracleWindowCloses`.
+	MiracleWindowCloses bool
 	// FlashHoldRestKeepsMana skips, among FlashHoldCastsTheRest's casts,
 	// one that leaves the held card unpayable when half the held card's
 	// price is worth more (flash_hold_rest.go, #8200): Mirko from the command zone at 3
@@ -325,6 +342,13 @@ type TimingConfig struct {
 	// chaos only when it is worth keeping. Off in BaselineConfig and
 	// `heuristic-without:PriceChaosRows`.
 	PriceChaosRows bool
+	// PriceChaosEdicts adds, under PriceChaosRows, a chaos row that is an
+	// edict on every player (The Pit's "each player sacrifices a
+	// nonartifact creature", #8337): each live opponent gives up its
+	// cheapest creature that qualifies and the bot its own
+	// (chaos_edict.go). Off in BaselineConfig and
+	// `heuristic-without:PriceChaosEdicts`, such a row is worth 0, unread.
+	PriceChaosEdicts bool
 	// ActivationsWaitOffTurn holds, in the bot's own main phase, an
 	// instant-speed activation that costs no mana and gives nothing usable
 	// this turn: a card-flow row (scry, surveil, draw) with no mana or land
@@ -350,6 +374,14 @@ type TimingConfig struct {
 	// `heuristic-without:CombatGrantWindows`) it is worth CombatGrant:
 	// Otepec Huntmaster tapped to give an attacker haste.
 	CombatGrantWindows bool
+	// LockedAttackGrants prices a change until end of turn on the bot's
+	// own creature that is not attacking at nothing in its own declare
+	// attackers step once another creature is attacking: the next action
+	// locks the declaration in, so the creature can't attack this combat
+	// (haste_window.go, #3615 data129). Off (the baseline and
+	// `heuristic-without:LockedAttackGrants`) it is priced as an attack
+	// still to make: Thassa made three non-attackers unblockable.
+	LockedAttackGrants bool
 	// LeftoverTreasureBuysMana lets LeftoverKeepsTreasures' leftover
 	// move crack a Treasure when the move is a cast that makes at least
 	// that much mana every turn after: a mana rock (Arcane Signet,
@@ -485,6 +517,8 @@ func timingDefaults(c *TimingConfig) {
 	// #8328: and a paid roll with the mana the turn would lose.
 	c.RollSpareManaDie = true
 	c.PriceChaosRows = true
+	// #8337: and a chaos edict on every player (The Pit).
+	c.PriceChaosEdicts = true
 	// #7217: free activations wait for a later window.
 	c.ActivationsWaitOffTurn = true
 	c.LeftoverKeepsTreasures = true
@@ -492,6 +526,8 @@ func timingDefaults(c *TimingConfig) {
 	// #7443: not by sacrificing an Eldrazi Scion.
 	c.LeftoverRampSparesCreatures = true
 	c.CombatGrantWindows = true
+	// data129: and no grant for an attack the declaration has closed.
+	c.LockedAttackGrants = true
 	// #8070: an end-step token maker's yield.
 	c.PriceEndStepTokens = true
 	// #8388: and an end-step discover's.
@@ -506,6 +542,8 @@ func timingDefaults(c *TimingConfig) {
 	// #6593: a draw instant is cast in the end step before the bot's
 	// turn.
 	c.HoldDrawsForEndStep = true
+	// #9299: a cast made only for Arcane Bombardment's copy waits for it.
+	c.HoldCastFuel = true
 	// #8522: an Oathbreaker's face-only signature spell waits for the
 	// end step before the bot's turn too.
 	c.SignatureSpellWaits = true
@@ -525,6 +563,8 @@ func timingDefaults(c *TimingConfig) {
 	c.HoldFlashCreatures = true
 	// #7733: and its pass keeps the sorcery-speed casts.
 	c.FlashHoldCastsTheRest = true
+	// #7970: a miracle cast's window closes when the bot passes.
+	c.MiracleWindowCloses = true
 	// #8200: but not with the held card's mana.
 	c.FlashHoldRestKeepsMana = true
 	// #8218: and not past a discount only this combat gives.
@@ -612,11 +652,13 @@ func timingBaseline(c *TimingConfig) {
 	c.RollDieBeforeHold = false
 	c.RollSpareManaDie = false
 	c.PriceChaosRows = false
+	c.PriceChaosEdicts = false
 	c.ActivationsWaitOffTurn = false
 	c.LeftoverKeepsTreasures = false
 	c.LeftoverTreasureBuysMana = false
 	c.LeftoverRampSparesCreatures = false
 	c.CombatGrantWindows = false
+	c.LockedAttackGrants = false
 	c.PriceEndStepTokens = false
 	c.PriceEndStepDiscover = false
 	c.OnceOfferedCastsSkipHolds = false
@@ -624,6 +666,7 @@ func timingBaseline(c *TimingConfig) {
 	c.HoldThroughEquip = false
 	c.HoldUpMana = false
 	c.HoldDrawsForEndStep = false
+	c.HoldCastFuel = false
 	c.SignatureSpellWaits = false
 	c.SignaturePumpAtItsAttack = false
 	c.SignatureSpellBeforeItsOathbreaker = false
@@ -633,6 +676,7 @@ func timingBaseline(c *TimingConfig) {
 	c.EndStepDrawEdge = 0
 	c.HoldFlashCreatures = false
 	c.FlashHoldCastsTheRest = false
+	c.MiracleWindowCloses = false
 	c.FlashHoldRestKeepsMana = false
 	c.FlashHoldReleasesCombatDiscount = false
 	c.HoldModalInstants = false

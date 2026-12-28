@@ -334,6 +334,45 @@ describe("#3047 — dead server heartbeat", () => {
     expect(get(client.status)).toBe("connected");
   });
 
+  it("never drops a quiet socket it has not pinged, however the timer lands", () => {
+    const { socket } = connected();
+    const pong = () => socket.emit("message", { data: JSON.stringify({ kind: "activity" }) });
+
+    // A frame just after the connection opens: the first beat is a hair
+    // under the interval, so it sends nothing.
+    vi.advanceTimersByTime(2);
+    pong();
+    vi.advanceTimersByTime(4_998);
+    expect(pings(socket)).toHaveLength(0);
+    // The second runs a few milliseconds late, ten seconds after the frame.
+    vi.setSystemTime(Date.now() + 5);
+    vi.advanceTimersByTime(5_000);
+    expect(socket.closeCode).toBeNull();
+    expect(pings(socket)).toHaveLength(1);
+
+    // The server is gone: the unanswered ping still ends it a beat later.
+    vi.advanceTimersByTime(5_000);
+    expect(socket.closeCode).toBe(4002);
+  });
+
+  it("gives the pong another beat when a busy page held the heartbeat up", () => {
+    const { socket } = connected();
+    vi.advanceTimersByTime(5_000);
+    expect(pings(socket)).toHaveLength(1);
+
+    // The page was blocked for three seconds, and the pong is still in the queue.
+    vi.setSystemTime(Date.now() + 3_000);
+    vi.advanceTimersByTime(5_000);
+    expect(socket.closeCode).toBeNull();
+    socket.emit("message", { data: JSON.stringify({ kind: "activity" }) });
+    vi.advanceTimersByTime(5_000);
+    expect(socket.closeCode).toBeNull();
+
+    // With no pong at all it is dropped on the next beat that is on time.
+    vi.advanceTimersByTime(10_000);
+    expect(socket.closeCode).toBe(4002);
+  });
+
   it("keeps heartbeat ping and pong traffic out of the protocol log", () => {
     const { client, socket } = connected();
 
@@ -812,8 +851,9 @@ describe("an action the socket died with", () => {
     const pass = client.sendAction("pass_priority", "p-1", undefined, "why", 7)!;
     const pref = client.sendAction("set_auto_answers", "p-1", { rules: [] })!;
     const deck = client.sendAction("set_match_deck", "p-1", { main: [] })!;
+    const first = client.sendAction("choose_play_first", "p-1", { play_first: false })!;
     reconnect(socket).emit("message", snap(7));
-    expect([...get(client.droppedFrames)!]).toEqual([pass, pref, deck]);
+    expect([...get(client.droppedFrames)!]).toEqual([pass, pref, deck, first]);
     expect(get(client.lastError)).toBeNull();
     client.disconnect();
   });
@@ -1004,5 +1044,70 @@ describe("ADR 0162 — the visibility frame", () => {
     const next = lastSocket();
     next.emit("open", {});
     expect(visibility(next)).toEqual([false]);
+  });
+});
+
+describe("#9317: the page that passes for a seat open more than once", () => {
+  const said = (socket: FakeSocket) =>
+    socket.sent
+      .map((wire) => JSON.parse(wire))
+      .filter((f) => f.kind === "visibility")
+      .map((f) => f.payload);
+  const seatUse = (here: boolean) => ({
+    data: JSON.stringify({ v: PROTOCOL_VERSION, kind: "seat_use", id: "", payload: { here } }),
+  });
+
+  it("passes until told otherwise, and sends nothing more for its clicks", () => {
+    stubDocument();
+    const { client, socket } = connected();
+    expect(get(client.usedElsewhere)).toBe(false);
+    expect(client.noteUse()).toBe(false);
+    const frames = said(socket);
+    expect(frames).toHaveLength(1);
+    expect(frames[0].tab).toBeTruthy();
+    // Nobody had used the page when it connected.
+    expect(frames[0]).not.toHaveProperty("idle_ms");
+  });
+
+  it("stops when told, and takes over at once on a click or key", () => {
+    stubDocument();
+    const { client, socket } = connected();
+    socket.emit("message", seatUse(false));
+    expect(get(client.usedElsewhere)).toBe(true);
+
+    expect(client.noteUse()).toBe(true);
+    expect(get(client.usedElsewhere)).toBe(false);
+    client.sendAction("pass_priority");
+    const last = socket.sent.slice(-2).map((wire) => JSON.parse(wire));
+    expect(last.map((f) => f.kind)).toEqual(["visibility", "action"]);
+    expect(last[0].payload).toMatchObject({ visible: true, idle_ms: 0 });
+    expect(client.noteUse()).toBe(false);
+  });
+
+  it("redials under the same name, says how long ago it was used, and starts as the one", () => {
+    stubDocument();
+    const { client, socket } = connected();
+    socket.emit("message", { data: snapshotFrame(5, 1) });
+    client.noteUse();
+    vi.advanceTimersByTime(3_000);
+    socket.emit("message", seatUse(false));
+    closeFrom(socket, CLOSE_ABNORMAL);
+    vi.advanceTimersByTime(LADDER_MS);
+    const next = lastSocket();
+    next.emit("open", {});
+    const [frame] = said(next);
+    expect(frame.tab).toBe(said(socket)[0].tab);
+    expect(frame.idle_ms).toBeGreaterThanOrEqual(3_000);
+    // The old answer stands until the board is live again: the server
+    // sends nothing to a page that is the only one left.
+    expect(get(client.usedElsewhere)).toBe(true);
+    next.emit("message", { data: snapshotFrame(6, 1) });
+    expect(get(client.usedElsewhere)).toBe(false);
+  });
+
+  it("gives each page its own name", () => {
+    stubDocument();
+    const a = said(connected().socket)[0].tab;
+    expect(said(connected().socket)[0].tab).not.toBe(a);
   });
 });

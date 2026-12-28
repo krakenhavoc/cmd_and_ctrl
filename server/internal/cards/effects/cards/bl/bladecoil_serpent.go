@@ -33,7 +33,7 @@ func init() {
 		Completeness:   effects.CompletenessFull,
 		ReadsManaSpent: game.ReadsOwnPayment,
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisEntersForEachPairSpent("U", drawLabel, effects.Do(effects.DrawForEach{Name: "{U}{U} spent to cast it", Count: effects.ItemPairsSpent})),
+			effects.WhenThisEntersForEachPairSpent("U", drawLabel, effects.Do(effects.DrawForEach{Name: "{U}{U} spent to cast it", ItemAmount: true, Count: effects.ItemPairsSpent})),
 			effects.WhenThisEntersForEachPairSpent("B", discardLabel, func(g *game.Game, item *game.StackItem) error {
 				if item.Params.Amount <= 0 {
 					return nil

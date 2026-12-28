@@ -91,7 +91,7 @@ var ironManAttachEquipment = effects.PutFromHandTail("the-invincible-iron-man/at
 			return nil
 		}
 		c, ok := ctx.Game.LookupCardForEffect(res.Entered)
-		if !ok || !c.HasSubtype("Equipment") {
+		if !ok || !c.HasSubtype("Equipment") || ctx.IsNewSourceObject(res.Source) {
 			return nil
 		}
 		return ctx.Game.AttachForEffect(res.Entered, game.TargetRef{Kind: game.TargetCard, ID: res.Source})

@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat/heuristic"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 )
 
@@ -94,6 +95,41 @@ func TestLilianaShrinksAnOpponentsCreatureAndPumpsItsOwn(t *testing.T) {
 		)
 		if got := chose(t, in, decide(t, heuristic.New(), in)); got != tc.want {
 			t.Errorf("seat %d's creature: the heuristic chose %q, want %q", tc.controller, got, tc.want)
+		}
+	}
+}
+
+// #9522: at a Two-Headed Giant table the bot's own creature comes first,
+// then the teammate's, and an opponent's alone is passed on.
+func TestRenewHelpsTheTeammateBeforeAnOpponent(t *testing.T) {
+	rev := creature(cardID(1), 0, "Qarsi Revenant", 3, 3)
+	mine := creature(cardID(2), 0, "Edgar Markov", 4, 4)
+	mates := creature(cardID(3), 1, "Serra Angel", 4, 4)
+	theirs := creature(cardID(4), 2, "Llanowar Elves", 1, 1)
+	rev.ZoneAbilities = []protocol.ActivatedAbilityView{{
+		Index: 0, Label: renewRow[len("Qarsi Revenant: "):], ManaCost: "{2}{B}", TargetMode: "creature",
+		LegalTargets: &protocol.LegalTargetsView{Cards: []string{mine.InstanceID, mates.InstanceID, theirs.InstanceID}, Min: 1, Max: 1, Beneficial: true},
+	}}
+	seats := teamSeats(30, 30)
+	withGraveyard(rev)(&seats[0])
+	at := func(c protocol.CardView) legal.Move {
+		return activateMove(t, 0, rev.InstanceID, renewRow+" targeting "+c.Name, nil, cardTarget(c.InstanceID))
+	}
+	for _, tc := range []struct {
+		board []protocol.CardView
+		want  string
+	}{
+		{[]protocol.CardView{theirs, mates, mine}, renewRow + " targeting Edgar Markov"},
+		{[]protocol.CardView{theirs, mates}, renewRow + " targeting Serra Angel"},
+		{[]protocol.CardView{theirs}, "Pass priority"},
+	} {
+		moves := []legal.Move{passMove(0)}
+		for _, c := range tc.board {
+			moves = append(moves, at(c))
+		}
+		in := input(0, newView(seats, withBattlefield(tc.board...), withTurn(6, 0, "postcombat_main")), moves...)
+		if got := chose(t, in, decide(t, heuristic.New(), in)); got != tc.want {
+			t.Errorf("with %d creatures the heuristic chose %q, want %q", len(tc.board), got, tc.want)
 		}
 	}
 }

@@ -8,7 +8,7 @@
 import { describe, it, expect, afterEach, beforeEach, vi } from "vitest";
 
 import AutoPassNotice from "./components/board/AutoPassNotice.svelte";
-import { _resetForTests as resetDock } from "./dock";
+import { _resetForTests as resetDock, pushDockRequest } from "./dock";
 import { L } from "./labels";
 import {
   PASS_NOTICE_MS,
@@ -216,5 +216,108 @@ describe("the auto-pass chip (#3343)", () => {
     vi.advanceTimersByTime(PASS_NOTICE_MS + 50);
     flushSync();
     expect(chip()).toBeNull();
+  });
+});
+
+describe("the stop line (#9320)", () => {
+  // One pass: a new object would be a new one.
+  const pass = notice();
+  const mountStop = (over: Record<string, unknown> = {}) => mount({ notice: pass, ...over });
+  const props = (over: Record<string, unknown> = {}) => ({
+    props: {
+      notice: pass,
+      stop: "Stopped: your End step pin",
+      facts: facts(),
+      refusedFrame: null,
+      live: true,
+      onUndo: () => {},
+      ...over,
+    },
+  });
+  type Mounted = ReturnType<typeof mount>;
+  const set = (r: Mounted, over: Record<string, unknown> = {}): void => {
+    r.setProps(props(over) as never);
+    flushSync();
+  };
+  const spoken = (): boolean =>
+    chip()?.querySelector(".dock-question")?.getAttribute("aria-live") === "polite";
+
+  it("takes the pass line's place at once, with no Undo", () => {
+    const r = mountStop();
+    expect(text(chip())).toContain("Passed for you");
+    set(r);
+    expect(text(chip())).toBe("Stopped: your End step pin");
+    expect(undoButton()).toBeNull();
+  });
+
+  it("a stop with nothing to say still takes the pass line away, for good", () => {
+    const r = mountStop();
+    set(r, { stop: "" });
+    expect(chip()).toBeNull();
+    set(r, { stop: null });
+    expect(chip()).toBeNull();
+  });
+
+  it("stays while the viewer is stopped, and goes with the stop", () => {
+    vi.useFakeTimers();
+    const r = mountStop({ stop: "Stopped: hold is on" });
+    vi.advanceTimersByTime(PASS_NOTICE_MS * 3);
+    flushSync();
+    expect(text(chip())).toBe("Stopped: hold is on");
+    set(r, { stop: null });
+    expect(chip()).toBeNull();
+  });
+
+  it("the next automatic pass has its own line", () => {
+    const r = mountStop({ stop: "Stopped: hold is on" });
+    set(r, { stop: null, notice: notice({ frame: "f2", reason: "no stop set for Draw" }) });
+    expect(text(chip())).toContain("Passed for you: no stop set for Draw");
+  });
+
+  it("never covers the attack row, whichever opened first", () => {
+    const row = pushDockRequest({ rank: "step", label: L.declareAttackers, question: "2 ready" });
+    const r = mountStop({ stop: "Stopped: your End step pin" });
+    expect(chip()).toBeNull();
+    expect(text(document.querySelector(".dock-request"))).toContain("2 ready");
+    row.close();
+    flushSync();
+    expect(text(chip())).toBe("Stopped: your End step pin");
+    set(r, { live: false });
+    expect(chip()).toBeNull();
+  });
+
+  it("is read out once per stop", () => {
+    const r = mountStop({ stop: "Stopped: you can respond" });
+    expect(spoken()).toBe(true);
+    // A pin set on this step changes the line: the same stop, so quiet.
+    set(r, { stop: "Stopped: your End step pin" });
+    expect(text(chip())).toBe("Stopped: your End step pin");
+    expect(spoken()).toBe(false);
+    set(r, { stop: "Stopped: you can respond" });
+    expect(spoken()).toBe(false);
+    // The next stop is read out.
+    set(r, { stop: null, notice: null });
+    set(r, { notice: null });
+    expect(spoken()).toBe(true);
+  });
+
+  it("is not read out again when a pick that covered it closes", () => {
+    mountStop({ stop: "Stopped: you can respond" });
+    expect(spoken()).toBe(true);
+    const pick = pushDockRequest({ rank: "flow", label: "targets", question: "Pick a target" });
+    flushSync();
+    expect(chip()).toBeNull();
+    pick.close();
+    flushSync();
+    expect(text(chip())).toBe("Stopped: you can respond");
+    expect(spoken()).toBe(false);
+  });
+
+  it("is read out again once the viewer has acted", () => {
+    const r = mountStop({ stop: "Stopped: you can respond" });
+    set(r, { stop: "Stopped: hold is on" });
+    expect(spoken()).toBe(false);
+    set(r, { stop: "Stopped: hold is on", facts: facts({ actionsSent: 2 }) });
+    expect(spoken()).toBe(true);
   });
 });

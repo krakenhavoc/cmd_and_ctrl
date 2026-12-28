@@ -35,7 +35,7 @@ func init() {
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
 			Targeting(
-				WheneverThisDealsCombatDamageToAPlayer("Brago, King Eternal — exile your permanents, then return them", BragoBlinkTargets),
+				FlickersItsTarget(WheneverThisDealsCombatDamageToAPlayer("Brago, King Eternal — exile your permanents, then return them", BragoBlinkTargets)),
 				TargetPermanent("any number of target nonland permanents you control", Nonland(), YouControl()).WithCount(0, 0),
 			),
 		},

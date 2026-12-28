@@ -43,9 +43,8 @@ func init() {
 
 func amyRoseAttack(g *game.Game, item *game.StackItem) error {
 	ctx := effects.NewContext(g, item)
-	self := item.SourceCardID
-	if equip, ok := ctx.ClauseTarget(0); ok && equip.Kind == game.TargetCard && effects.OnBattlefield(g, self) {
-		if err := g.AttachForEffect(equip.ID, game.TargetRef{Kind: game.TargetCard, ID: self}); err != nil {
+	if equip, ok := ctx.ClauseTarget(0); ok && equip.Kind == game.TargetCard {
+		if err := effects.AttachToThis(g, item, equip.ID); err != nil {
 			return err
 		}
 	}
@@ -53,13 +52,14 @@ func amyRoseAttack(g *game.Game, item *game.StackItem) error {
 	if !ok || pumped.Kind != game.TargetCard {
 		return nil
 	}
-	amy, ok := g.LookupCardForEffect(self)
-	if !ok || amy.CurrentPower() <= 0 {
+	// CR 608.2h: her power now, or as she last existed if she has gone.
+	power := effects.SourcePowerNow(ctx)
+	if power <= 0 {
 		return nil
 	}
 	return effects.BoostUntilEOT{
 		Target: pumped.ID,
-		Power:  amy.CurrentPower(),
+		Power:  power,
 		Label:  "Amy Rose — +X/+0 until end of turn",
 	}.Apply(ctx)
 }

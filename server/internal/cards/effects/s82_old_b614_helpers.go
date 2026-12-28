@@ -61,18 +61,15 @@ var s82OldB614DestroyBody = game.SimpleDelayedBody("s82-old-b614/destroy-the-nam
 		}
 	}
 	return nil
-})
+}).PinsCards(game.ZoneBattlefield)
 
 // S82OldB614DestroyTheFoeAtEndOfCombat schedules the destruction of the other
 // creature of the block pair for the beginning of the end of combat step
 // (CR 511.2).
 func S82OldB614DestroyTheFoeAtEndOfCombat(label string) Effect {
 	return func(g *game.Game, item *game.StackItem) error {
-		if item.Trigger == nil {
-			return nil
-		}
-		foe := SkewerSlingerFoe(item.Trigger.Event, item.SourceCardID)
-		if foe == uuid.Nil {
+		foe, ok := BlockFoeHere(g, item)
+		if !ok {
 			return nil
 		}
 		return ScheduleDelayedTrigger{

@@ -27,10 +27,11 @@ func OldB800SapphireCharmDraw(_ *game.StackItem, ctx *Context) error {
 			continue
 		}
 		return ScheduleDelayedTrigger{
-			At:     game.StepUpkeep,
-			Label:  "Sapphire Charm — that player draws a card",
-			Body:   SapphireCharmDrawBody,
-			Params: game.EffectParams{Player: t.ID},
+			At:            game.StepUpkeep,
+			AfterThisTurn: true,
+			Label:         "Sapphire Charm — that player draws a card",
+			Body:          SapphireCharmDrawBody,
+			Params:        game.EffectParams{Player: t.ID},
 		}.Apply(ctx)
 	}
 	return nil

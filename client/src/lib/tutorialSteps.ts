@@ -92,6 +92,7 @@ import type { Anchor, CopyContext, Detour, StepContext, TutorialStep } from "./t
 import { L } from "./labels";
 import { openingRollModel, openingRollStatus } from "./openingRoll";
 import type { CardView, GameView, PlayerView } from "./protocol";
+import { isActivePlayer } from "./turnSeats";
 
 // ---- What the predicates read off the board ----
 
@@ -144,8 +145,7 @@ export function count(v: GameView | null, viewerID: string | null, type: string)
 }
 
 function myTurn(c: StepContext): boolean {
-  const me = seatOf(c.view, c.viewerID);
-  return !!me && c.view?.turn?.active_seat === me.seat;
+  return isActivePlayer(c.view, c.viewerID);
 }
 
 function stackEmpty(v: GameView | null): boolean {
@@ -726,7 +726,7 @@ export const WATCH_BOT: TutorialStep = {
   done: (c) => {
     const me = seatOf(c.view, c.viewerID);
     // Autopass on, and the bot's turn running by itself.
-    return !!me && !!c.view && autopassOn(c) && c.view.turn.active_seat !== me.seat;
+    return !!me && !!c.view && autopassOn(c) && !myTurn(c);
   },
   first: (c) => {
     const owed = discardFirst(c);
@@ -748,9 +748,7 @@ export const WATCH_BOT: TutorialStep = {
     const me = seatOf(c.view, c.viewerID);
     if (!me || !c.view || !c.start) return null;
     // Pressed through the bot's whole turn by hand: the moment has gone.
-    return c.view.turn.active_seat === me.seat && c.view.turn.seq !== c.start.turn.seq
-      ? "the bot's turn is over"
-      : null;
+    return myTurn(c) && c.view.turn.seq !== c.start.turn.seq ? "the bot's turn is over" : null;
   },
   timeoutMs: WATCH_TIMEOUT_MS,
 };

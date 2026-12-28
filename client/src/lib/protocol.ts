@@ -20,6 +20,9 @@ export type Kind =
   | "legal_moves_request"
   | "legal_moves"
   | "visibility"
+  // #9317: tells one of a seat's several tabs or devices whether it is the
+  // one used last, which alone passes by itself.
+  | "seat_use"
   // The draft socket's two frames (/draft/{id}/ws, ADR 0222 §5, #5438):
   // the per-seat view, and a seat's pick. Neither travels on a game
   // socket; lib/draftSocket.ts sends and reads them.
@@ -110,6 +113,9 @@ export const ErrorCode = {
   // back first (the Take it back banner).
   StandIn: "stand_in",
   StaleSeq: "stale_seq",
+  // #9317: a pass this client made by itself while another tab or device is
+  // the one the seat was used on last. Nothing was applied.
+  UsedElsewhere: "used_elsewhere",
 } as const;
 
 export type ErrorCodeValue = (typeof ErrorCode)[keyof typeof ErrorCode];
@@ -124,6 +130,15 @@ export interface Frame<P = unknown> {
 /** The payload of a "visibility" frame (ADR 0162 §2). */
 export interface VisibilityPayload {
   visible: boolean;
+  /** #9317: names this page, for as long as it stays open. */
+  tab?: string;
+  /** #9317: how long ago a person last used this page; absent if never. */
+  idle_ms?: number;
+}
+
+/** The payload of a "seat_use" frame (#9317). */
+export interface SeatUsePayload {
+  here: boolean;
 }
 
 export interface PingPayload {
@@ -459,6 +474,8 @@ export interface SideboardingView {
   // stands, which only the chooser's frame carries.
   chooser_seat: number;
   play_first?: boolean;
+  /** How many choices the server has taken in this window; the chooser's frame only. Absent at 0. */
+  play_first_choices?: number;
   deck_min: number;
   sideboard_max: number;
   /** The sideboard has no size limit and `sideboard_max` is not read (a limited table, CR 100.4b). */
@@ -1873,7 +1890,8 @@ export interface LogEvent {
   wins?: number;
   // ADR 0121 §3: the seats an `opening_roll` entry names — the seats
   // that tied, or the seats the host rolled for. On `votes_revealed`
-  // (ADR 0180), each vote's voter, parallel to `votes`.
+  // (ADR 0180), each vote's voter, parallel to `votes`. On a `step` entry
+  // of a shared team turn (CR 805.4a), both teammates' seats.
   seats?: number[];
   // ADR 0180: what each seat in `seats` voted for, on `votes_revealed`.
   votes?: string[];
@@ -2495,6 +2513,10 @@ export interface PendingChoiceView {
   // board-click targeting flow with this legal set (no modal) and
   // answers resolve_choice { target: {kind, id} }.
   pick_target?: LegalTargetsView;
+  // #9418: on a "pick_target" of a trigger that deals "that much damage"
+  // to the pick (Boros Reckoner), how much that is. The client does not
+  // read it; the bot prices the pick by it.
+  trigger_damage?: number;
   // S18: populated for kind "damage_assignment" — the CR 510.1c
   // multi-blocker combat damage prompt. Client renders a per-blocker
   // damage input panel (+ trample-to-player input when allow_trample
@@ -5627,9 +5649,15 @@ export interface PurposeView {
   // #8385: an enters drain of each opponent counted by the permanents of
   // this subtype its controller controls (Malakir Bloodwitch "Vampire").
   subtype_drain?: string;
-  // #8385: a "you_cast" row's spells, or a "creature_attacks" row's
-  // attackers, narrowed to one creature subtype (Deeproot Waters "Merfolk").
+  // #8385: a "you_cast" row's spells, a "creature_attacks" row's
+  // attackers, or a death_payoff row's deaths (#9281), narrowed to one
+  // creature subtype (Deeproot Waters "Merfolk").
   fires_subtype?: string;
+  // #9415: an "opponent_creature_enters" row takes this much life from the
+  // player whose creature entered (Blood Seeker 1); with any_player it fires on
+  // every other creature (Poisonbelly Ogre). Bot data.
+  enterer_loses_life?: number;
+  enterer_any_player?: boolean;
   // #7242: what a spell that only adds mana counts. Bot data.
   mana_counted?: string;
   mana_count_subtype?: string;
@@ -5693,6 +5721,9 @@ export interface PurposeView {
   // #7916: the face-down 2/2 creatures it puts onto the battlefield under
   // its controller's control (a manifest or a cloak). Not tokens.
   face_down?: number;
+  // #7916: those face-down cards are picked from its controller's own hand
+  // (Scroll of Fate). Never without `face_down`.
+  face_down_from_hand?: boolean;
   // ADR 0129 §7: energy counters it gives its controller.
   energy?: number;
   // #8104: the row makes its controller the monarch ("When this enters,
@@ -6072,6 +6103,10 @@ export interface TargetPurposeView {
   /** The damage is the power of the creature whose entering triggered the
    *  ability (#6719); `damage` is then absent. */
   damage_is_entered_power?: boolean;
+  /** The damage is the amount of the event that triggered the ability
+   *  (#9418); `damage` is then absent, and the prompt for the target
+   *  carries it as `trigger_damage`. */
+  damage_is_event_amount?: boolean;
   // #3161: the spell puts the picked graveyard card onto the battlefield under its caster.
   reanimates?: boolean;
   // #7331: that card's power must be less than the row's source's (Mirko).
@@ -8087,7 +8122,8 @@ export interface TurnView {
   // absent at a table without teams.
   active_team?: number;
   // #3826: what the viewer's own next pass hands over. "ends_turn": it is
-  // the viewer's turn, they hold priority on an empty stack and no later
+  // the viewer's turn (their team's, under shared team turns), they hold
+  // priority on an empty stack and no later
   // step of the turn grants priority. "your_turn_next": the same in
   // another player's turn, with the viewer's turn next (next_seat counts
   // extra turns and skips). Absent for a routine pass. Per viewer; it
@@ -8142,7 +8178,8 @@ export interface TurnView {
   // S27: what the ACTIVE player's creatures may attack right now —
   // the other seats, the planeswalkers they don't control, and the
   // battles they don't protect (CR 506.2, 508.1d). Present only
-  // during declare_attackers. Server-computed: the client must not
+  // during declare_attackers. Under shared team turns, the set of the
+  // teammate who holds priority. Server-computed: the client must not
   // re-derive "who protects which battle".
   attack_targets?: AttackTargetView[];
 }

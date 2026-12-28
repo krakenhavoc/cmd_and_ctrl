@@ -21,9 +21,10 @@ import (
 // EminenceTrigger). The payment is offered as the trigger resolves,
 // and the copy is made from the Wizard that entered, read off the
 // trigger's own event, so a Wizard that died in response is still
-// copied from its last-known values (Miirym's shape). Haste rides the
-// token's entry and the exile is a delayed trigger on that token alone
-// (Saheeli Rai's shape). Being a token, the copy does not trigger
+// copied from its last-known values (Miirym's shape). The haste
+// the token gains is an effect on it, not part of the copy (CR 707.2,
+// #9431), and the exile is a delayed trigger on that token alone
+// (WithTheTokens). Being a token, the copy does not trigger
 // Inalla again.
 //
 // The activated ability taps five Wizards the activator controls,
@@ -73,22 +74,11 @@ func inallaMayPayToCopy(g *game.Game, item *game.StackItem) error {
 // inallaHastyCopy creates the token copy with haste and schedules its
 // exile at the beginning of the next end step.
 func inallaHastyCopy(ctx *effects.Context, controller, wizard uuid.UUID) error {
-	tmpl, ok := effects.TokenCopyTemplate(ctx.Game, wizard)
-	if !ok {
-		return nil
-	}
-	made, err := ctx.Game.CreateTokensForEffect(controller, effects.CopiedToken(tmpl), 1, game.TokenEntryOptions{
-		Keywords: []string{"haste"},
-	})
-	if err != nil || len(made) == 0 {
-		return err
-	}
-	return effects.ScheduleDelayedTrigger{
-		At:         game.StepEnd,
+	return effects.CreateTokenCopy{
 		Controller: controller,
-		Label:      "Inalla, Archmage Ritualist — exile the copy",
-		Cards:      made,
-		Body:       effects.ExileListedCardsBody,
+		Copy:       wizard,
+		N:          1,
+		Then:       effects.WithTheTokens{Card: "Inalla, Archmage Ritualist", Gain: []string{"haste"}, Exile: true}.Then(ctx, controller),
 	}.Apply(ctx)
 }
 

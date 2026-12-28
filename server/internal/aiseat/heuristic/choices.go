@@ -619,6 +619,11 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 		if v, ok := st.drainTargetValue(p.cfg, ch, targets); ok {
 			return v, "drain the opponent closest to dead"
 		}
+		// #9418: "that much damage", by the amount the prompt carries
+		// (trigger_damage.go).
+		if v, ok := p.triggerDamageValue(st, ch, targets); ok {
+			return v, "pick target: what that much damage does"
+		}
 		// #6610: a blocked team's reflected damage goes at the seat it
 		// finishes (reflected_damage.go).
 		if v, ok := p.reflectTargetValue(st, ch, targets); ok {
@@ -1263,6 +1268,9 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 				if refuse {
 					return suicideValue, "confirm: would pay its last life"
 				}
+				// #9036 (confirm_life_attack.go): at the life the next
+				// attack leaves.
+				c += p.confirmLifeAttack(st, m.Cost.Life)
 				// #6713 (life_buys.go): a card kept past the hand size
 				// is discarded at cleanup.
 				if kv, ok := p.lifeBuysKeep(st, ch, *m.Cost, c); ok {
@@ -1370,6 +1378,14 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 			}
 			return 1, "may: decline, it is aimed at our own permanent"
 		}
+		// #8223: a "may flicker" that loses counters, an Aura or a token
+		// for nothing (own_flicker_prompt.go).
+		if kind == choiceTriggerPrompt && p.declineOwnFlicker(st, ch) {
+			if cp.Apply != nil && *cp.Apply {
+				return 0.25, "may: the flicker loses more than it gives"
+			}
+			return 1, "may: decline a flicker at a loss"
+		}
 		// #7709: a miracle reveal of a graveyard return with nothing in
 		// the graveyard to return (own_graveyard_return.go).
 		if kind == choiceTriggerPrompt && p.miracleRevealReturnsNothing(st, ch) {
@@ -1466,6 +1482,14 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 				return 0.25, "may pay: no creature to copy is worth more than this one"
 			}
 			return 1, "may pay: decline, nothing worth copying"
+		}
+		// #9416: energy for a jump-start it can't use this turn
+		// (idle_energy_payment.go).
+		if kind == choicePayUnless && p.idleJumpStartPayment(st, ch) {
+			if cp.Apply != nil && *cp.Apply {
+				return 0.25, "may pay: no card it could cast with jump-start this turn"
+			}
+			return 1, "may pay: decline, no card to cast with jump-start this turn"
 		}
 		if kind == choicePayUnless {
 			// #7617: "pay {2} to draw a card?" is no upkeep cost
@@ -1810,10 +1834,7 @@ func (st *state) valueKeptInHand(cfg Config, ch *protocol.PendingChoiceView, nam
 		}
 		if slices.Contains(named, id) {
 			if manifest {
-				if cfg.ManifestKeepsCreature && isCreature(c) && c.ManaCost != "" {
-					// #7147 (library_pick.go): it can be turned face up.
-					kept += manifestCreatureKeep * st.handKeepValue(cfg, c)
-				}
+				kept += st.manifestedKeep(cfg, c)
 				continue
 			}
 			// Named is discarded: what the bot's own discard payoffs

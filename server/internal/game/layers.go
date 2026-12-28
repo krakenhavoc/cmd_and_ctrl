@@ -1249,6 +1249,7 @@ func (g *Game) applyOneEffectLocked(eff ContinuousEffect, bucketIndex int, st *l
 			st.recordRemoval(target, bucketIndex)
 			if l, _ := eff.Layer(); l == Layer6Ability {
 				st.recordRemovalTimestamp(target, eff.Timestamp())
+				target.effective.AbilitiesRemovedAt = max(target.effective.AbilitiesRemovedAt, eff.Timestamp())
 			}
 		}
 		nGrants := len(target.effective.GrantedAbilities)

@@ -29,12 +29,8 @@ func init() {
 				return ev.Kind == game.EventBlock && ev.Amount <= 1
 			}, "Carnage Gladiator — that creature's controller loses 1 life",
 				func(g *game.Game, item *game.StackItem) error {
-					ev := item.Trigger.Event
-					player := ev.Actor
-					if c, ok := g.LookupCardForEffect(ev.CardID); ok {
-						player = c.Controller
-					}
-					if p := g.PlayerByIDForEffect(player); p == nil || p.Eliminated {
+					player, ok := effects.TriggeringPermanentsController(g, item)
+					if !ok {
 						return nil
 					}
 					return g.ChangePlayerLifeForEffect(item.SourceCardID, player, -1)

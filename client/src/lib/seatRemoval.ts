@@ -1,7 +1,8 @@
 // Removing someone else's seat from a table (#2785, #3093).
 //
 // The server is the gate: DELETE /games/{id}/seats/{player_id} answers
-// 403 to anyone but the table host, the game's creator or an admin. An
+// 403 to anyone but the table host, the game's creator or an admin, except
+// for a seat leaving an unstarted table itself (#9528). An
 // unstarted table takes all three; a started game takes the admin
 // alone, and the removal concedes the seat out (CR 800.4a). The host
 // and the creator get a 409 there. An ended game, a bot, and the host's
@@ -27,15 +28,13 @@ export interface SeatRemovalViewer {
 // creator (the server stamps is_creator on the viewer's copy of the
 // meta), or an admin. On a started one (state "active") only an admin.
 // An ended game offers nothing. The seat is a person's, not a bot's
-// (bots have their own route and gate). The host's seat is offered to
-// the host alone, as leaving it (#3494): a host who sat down by default
-// and meant only to run the table.
+// (bots have their own route and gate). Your own seat is offered before
+// the start, as leaving it (#3494, #9528), and the host's to nobody else.
 export function canRemoveSeat(g: GameMeta, seat: SeatInfo, viewer: SeatRemovalViewer): boolean {
   if (g.state !== "lobby" && g.state !== "active") return false;
   if (seat.is_bot) return false;
   if (isOwnSeat(seat, viewer)) {
-    if (g.state !== "lobby") return false;
-    return viewer.isAdmin || seat.is_host === true || g.is_creator === true;
+    return g.state === "lobby";
   }
   if (seat.is_host) return false;
   if (g.state === "active") return viewer.isAdmin;

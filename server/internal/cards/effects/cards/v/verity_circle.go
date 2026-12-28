@@ -33,7 +33,7 @@ func init() {
 					return false
 				}
 				c, ok := g.LookupCardForEffect(ev.CardID)
-				return ok && c.IsCreature() && c.Controller != source.Controller
+				return ok && c.IsCreature() && g.IsOpponent(source.Controller, c.Controller) // data127 (#8738): CR 102.3, a teammate is no opponent
 			}, "Verity Circle — draw a card", effects.Do(effects.DrawCards{N: 1})), "Verity Circle — draw a card?", 1),
 		},
 		Activated: []effects.ActivatedAbility{{

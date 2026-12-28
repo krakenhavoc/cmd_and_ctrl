@@ -35,6 +35,7 @@ func TestFallOfCairAndrosCountsExcessPastDeathtouchLethal(t *testing.T) {
 					t.Fatalf("damage: %v", err)
 				}
 			})
+			g.RunStateChecksForTest()
 			effectstest.PassPriorityAroundTable(t, g)
 			effectstest.PassPriorityAroundTable(t, g)
 			got := 0

@@ -35,6 +35,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{3}: Exile another target creature you control, then return it to the battlefield under its owner's control.",
 			Cost:    effects.ManaCost("{3}"),
+			Purpose: effects.ForTargets(effects.FlickersTarget(0)),
 			Targets: effects.Another(effects.TargetCreature("another target creature you control", effects.YouControl())),
 			Effect:  effects.FlickerFirstLegalTargetUnderOwner,
 		}},

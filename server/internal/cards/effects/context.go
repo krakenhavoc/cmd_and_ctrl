@@ -377,13 +377,46 @@ func (c *Context) TappedToPay() []game.ObjectRef {
 
 // Exiled is the cards the announcement's ExileCards cost exiled, in the
 // order the activator named them — "the card exiled this way" (Holistic
-// Wisdom), "the exiled card's power" (Dread Defiler). A fact about the
+// Wisdom), "the exiled card" (Back from the Brink). A fact about the
 // ANNOUNCEMENT, read back the way Sacrificed and ReturnedAttacking are
 // (#1297). The cards themselves are in exile under the same instance
 // IDs, so an effect looks them up with LookupCardForEffect; nil when the
 // cost exiled nothing. The returned slice is a copy.
 func (c *Context) Exiled() []uuid.UUID {
 	return append([]uuid.UUID(nil), c.Paid().Exiled...)
+}
+
+// ExiledCardPower is "the exiled card's power" for a cost that exiled one
+// creature card from a graveyard (Dread Defiler, Corpse Explosion, Corpse
+// Lunge): its power as it last existed in the graveyard, never below 0 and 0
+// when the cost exiled nothing. Must be called under the lock the resolution
+// holds.
+func (c *Context) ExiledCardPower() int {
+	exiled := c.Paid().Exiled
+	if len(exiled) == 0 {
+		return 0
+	}
+	return c.exiledForCostPower(exiled[0])
+}
+
+// ExiledSourcePower is "this card's power" for a cost that exiled the card
+// itself from a graveyard (scavenge): ExiledCardPower for the source.
+func (c *Context) ExiledSourcePower() int { return c.exiledForCostPower(c.Source()) }
+
+// exiledForCostPower is the power the payment recorded for `id` as it left
+// the graveyard (PaidCost.ExiledPowers, #9535). An item saved before the
+// record had it reads the card where it is now.
+func (c *Context) exiledForCostPower(id uuid.UUID) int {
+	for _, e := range c.Paid().ExiledPowers {
+		if e.ID == id {
+			return max(e.Power, 0)
+		}
+	}
+	card, ok := c.Game.LookupCardForEffect(id)
+	if !ok {
+		return 0
+	}
+	return max(c.Game.PowerAnywhereForEffect(card), 0)
 }
 
 // ExiledPermanents is the permanents a spell's exile-a-permanent

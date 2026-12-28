@@ -80,6 +80,15 @@ func netsBoard(on bool) *heuristic.Policy {
 	return heuristic.NewWithConfig(cfg)
 }
 
+// oldSweepPrices is netsBoard(false) with bot230-1's sweep prices (#8512)
+// off too: they also keep the Disk on the best board, so the off arm of
+// TestTheDiskIsNotFiredFromTheBestBoard drops them to show the old fire.
+func oldSweepPrices() *heuristic.Policy {
+	cfg := heuristic.DefaultConfig()
+	cfg.ActivatedSweepNetsBoard, cfg.SweepCommanderRecast, cfg.WipeReserveThinsOnBoards = false, false, false
+	return heuristic.NewWithConfig(cfg)
+}
+
 func TestTheDiskIsNotFiredFromTheBestBoard(t *testing.T) {
 	in := netDiskInput(t, netDisk(cardID(50), 0), windowMine(), windowFoes())
 	if got := chose(t, in, decide(t, netsBoard(true), in)); got != "Pass priority" {
@@ -88,7 +97,7 @@ func TestTheDiskIsNotFiredFromTheBestBoard(t *testing.T) {
 	if v := rankValue(t, netsBoard(true), in, netDiskLabel); v >= 0 {
 		t.Errorf("the Disk is worth %.2f, want below passing", v)
 	}
-	if got := chose(t, in, decide(t, netsBoard(false), in)); got != netDiskLabel {
+	if got := chose(t, in, decide(t, oldSweepPrices(), in)); got != netDiskLabel {
 		t.Errorf("switch off: chose %q; the test no longer shows the difference", got)
 	}
 	if heuristic.BaselineConfig().ActivatedSweepNetsBoard {

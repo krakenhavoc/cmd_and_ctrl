@@ -66,6 +66,7 @@
     isStaged,
     keptBesidePick,
     pruneStage,
+    stillAttackable,
     soleTarget,
     stageAt,
     stageMany,
@@ -134,17 +135,20 @@
   import AutoPassNotice from "../lib/components/board/AutoPassNotice.svelte";
   import {
     ATTACK_PASS_REASON,
+    END_TURN_PASS_REASON,
     NO_ATTACKS_PASS_REASON,
     MANUAL_PASS_REASON,
     NO_BLOCKS_PASS_REASON,
     autopassReason,
+    autopassStopLine,
+    responseCards,
     timedPassReason,
     type PassNotice,
   } from "../lib/passReason";
   import AutoTapPreviewModal from "../lib/components/board/AutoTapPreviewModal.svelte";
   import PaperPaymentModal from "../lib/components/board/PaperPaymentModal.svelte";
   import { withPaperPayment, type PaperPayment } from "../lib/paperPayment";
-  import type { PaperPaymentPrompt } from "../lib/protocol";
+  import { ErrorCode, type PaperPaymentPrompt } from "../lib/protocol";
   import AttackDeclarationModal from "../lib/components/board/AttackDeclarationModal.svelte";
   import AttackLifeModal from "../lib/components/board/AttackLifeModal.svelte";
   import CombatCostModal from "../lib/components/board/CombatCostModal.svelte";
@@ -228,9 +232,12 @@
   import TeamLife from "../lib/components/board/TeamLife.svelte";
   import SideboardingSheet from "../lib/components/board/SideboardingSheet.svelte";
   import { lastGameText, matchOf, poolOf, scoreLine, sideboardingOf } from "../lib/match";
+  import { PlayFirstPick } from "../lib/playFirstPick.svelte";
   import BotFeed from "../lib/components/BotFeed.svelte";
   import Icon from "../lib/components/Icon.svelte";
   import { zoomKey } from "../lib/touchInspect";
+  import { goToArea } from "../lib/tableAreas";
+  import { divideText, fetchDivideTexts } from "../lib/divideUnit";
   import {
     back as backTargeting,
     cancel as cancelTargeting,
@@ -304,8 +311,11 @@
   import { consumeManualStop, manualStops, noteGameForStops } from "../lib/priorityStops";
   import { notePick, pickOpen, pickWaitMs, type PickMark } from "../lib/pickOpen";
   import { highestSeq } from "../lib/stackArrival";
+  import { onUse } from "../lib/seatUse";
+  import { inMarkedTurn, markTurn, type TurnMark } from "../lib/turnMark";
   import { blockTaxFor, blockTaxNote, finishBlocksParams } from "../lib/blockTax";
   import { attackDefaultStep, attackStepKey } from "../lib/attackDefault";
+  import { isActivePlayer } from "../lib/turnSeats";
   import { shouldSignal, showTurnSignal } from "../lib/turnSignal";
   import {
     autopassDecision,
@@ -469,6 +479,7 @@
     chat,
     reconnectAttempt,
     rewindNotice,
+    usedElsewhere,
   } = client;
 
   // ADR 0162 §3: a DM's link opens the table by its address, often in a
@@ -720,6 +731,15 @@
   // reads and owns the two side effects (send the pass, disarm the
   // toggle); the module decides.
   let autopassEnabled = $state(false);
+  // #9321: the first main phase Skip to my turn was pressed in, if it was.
+  // In the viewer's own, rule 2 must not switch it straight back off.
+  let skipPressedIn = $state<TurnMark | null>(null);
+  // #9316, ADR 0143 §2.5 rule 4: End turn, running for `player` for the
+  // rest of the turn it was pressed in. Like the toggle above it is the
+  // client's own passing, because only the client knows what stops it: the
+  // viewer's pins, their hold, and what they count as a response. Session
+  // state, as those are: a reload ends it, with the pins it would obey.
+  let endTurnRun = $state<{ turn: TurnMark; player: string } | null>(null);
   let lastAutoPassedSeq = $state(-1);
 
   // #1307 timed bluff, and ADR 0119 §2's stack hold: both are an
@@ -783,21 +803,29 @@
   // nothing, so there is nothing to tell them: the prompt is on screen, and
   // the next snapshot decides again. Read only when an error arrives.
   const autoPassFrames = new Set<string>();
-  const autoPassRefused = $derived(!!$lastError?.replyTo && autoPassFrames.has($lastError.replyTo));
+  // Only a pass the client made by itself is refused with these two codes.
+  const autoPassRefused = $derived(
+    $lastError?.code === ErrorCode.UsedElsewhere ||
+      $lastError?.code === ErrorCode.StaleSeq ||
+      (!!$lastError?.replyTo && autoPassFrames.has($lastError.replyTo)),
+  );
   // The last pass sent, whoever decided it. Plain: read only on a press.
   let passFrame: string | null = null;
   // #8909: `automatic` marks a pass the player did not press for itself, so
   // their Undo takes it back with the move it followed (ADR 0009).
+  // `unasked` is true for a pass no click asked for, chip or not.
   function sendPass(
     player: string | undefined,
     reason: string,
     notice: boolean,
     automatic = notice,
-  ): void {
+    unasked = notice,
+  ): string | null {
     // #8774: a pass the client decided on names the snapshot it decided
     // on, so with the seat open on two devices the slower one's pass is
-    // refused instead of passing whatever window has opened since.
-    const ifSeq = notice ? $lastSeq : undefined;
+    // refused instead of passing whatever window has opened since. The
+    // server also refuses it if another device is in use (#9317).
+    const ifSeq = unasked ? $lastSeq : undefined;
     const frame = client.sendAction(
       "pass_priority",
       player,
@@ -810,6 +838,7 @@
       autoPassFrames.add(frame);
       passNotice = { frame, reason, actionsSent: client.actionsSent };
     }
+    return frame;
   }
 
   // After a reconnect, an automatic pass the old socket lost is decided
@@ -825,6 +854,30 @@
       if (passNotice && dropped.has(passNotice.frame)) passNotice = null;
     });
   });
+
+  // #9317: of a seat's several tabs or devices, only the one a person used
+  // last passes. When this one stops being it, Skip to my turn and End turn
+  // go off: they must not start up again under a later click. When it is
+  // the one again, the frame it left to the other is decided afresh.
+  $effect(() => {
+    if ($usedElsewhere) {
+      untrack(() => {
+        autopassEnabled = false;
+        endTurnRun = null;
+      });
+    } else {
+      lastAutoPassedSeq = -1;
+    }
+  });
+  // Taken over by a click or a key while the viewer has priority: the other
+  // device was holding it, or about to pass, and what it held for is not
+  // known here. So it is the player's until they act, as after an undo.
+  onMount(() =>
+    onUse(window, () => {
+      if (!client.noteUse() || !autopassHasPriority) return;
+      undoneAt = { frame: "", sent: client.actionsSent, seq: $lastSeq };
+    }),
+  );
 
   // armTimedPass starts the countdown for this frame, once per kind.
   function armTimedPass(kind: PassWait, delayFor: () => number): void {
@@ -887,6 +940,22 @@
       attackStage.length > 0,
   );
 
+  // #1307: what counts as a response, per the "Stop for" settings.
+  const responseCats = $derived.by((): ResponseCategories => {
+    const gp = $settings.gameplay;
+    return {
+      counter: gp.respondCounterspells,
+      instant: gp.respondInstants,
+      // #2877: a value instant on an opponent's stack item.
+      valueInstant: gp.respondValueInstants,
+      ability: gp.respondAbilities,
+      untargeted: gp.respondUntargetedAbilities,
+      // #2861: turning a creature face up, and the other special actions.
+      faceUp: gp.respondTurnFaceUp,
+      special: gp.respondOtherSpecialActions,
+    };
+  });
+
   // The gates and the verdict are derived, not computed inside the
   // effect below, because ADR 0105 §3 reads the verdict too: a frame
   // smart autopass is about to pass shows no highlights.
@@ -903,18 +972,7 @@
     const realViewerID = sessionSeatID;
     const step = view?.turn?.step;
     const gp = $settings.gameplay;
-    // #1307: what counts as a response, per the "Stop for" settings.
-    const cats: ResponseCategories = {
-      counter: gp.respondCounterspells,
-      instant: gp.respondInstants,
-      // #2877: a value instant on an opponent's stack item.
-      valueInstant: gp.respondValueInstants,
-      ability: gp.respondAbilities,
-      untargeted: gp.respondUntargetedAbilities,
-      // #2861: turning a creature face up, and the other special actions.
-      faceUp: gp.respondTurnFaceUp,
-      special: gp.respondOtherSpecialActions,
-    };
+    const cats = responseCats;
     const kw = keyWindow(view, viewerID);
     const respond = hasResponse(view, viewerID, cats);
     return {
@@ -963,10 +1021,13 @@
         undoneAt !== null &&
         $actionCount === undoneAt.sent &&
         $lastError?.replyTo !== undoneAt.frame,
+      tookOver: undoneAt?.frame === "",
       // #9315: nor under a pick for a move they have not sent.
       picking: viewerPicking,
       step,
       autopassToggle: autopassEnabled,
+      skipPressedHere: inMarkedTurn(skipPressedIn, view),
+      endingTurn: endTurnLive && endTurnRun?.player === viewerID,
       viewerIsActive,
       // Read via the $manualStops subscription (not the non-reactive
       // hasManualStop helper) so unpinning while holding priority
@@ -1018,18 +1079,31 @@
   const willPassItself = $derived(
     autopassVerdict === "pass" || (isBluff(autopassVerdict) && !autopassVerdict.manual),
   );
+  // #9320: why it stopped, for the dock. Opening a pick is not a new stop,
+  // as for the cues below (#9315).
+  // #9317: where another device auto-passes, nothing here was stopped; "" takes
+  // down the line about the last pass.
+  const stopLine = $derived(
+    $usedElsewhere
+      ? ""
+      : autopassStopLine({ ...autopassGates, picking: false }, (matchedOnly) =>
+          responseCards(autopassView, autopassSeatID, responseCats, matchedOnly),
+        ),
+  );
 
   // #2853: the hold toggle holds one stack. Once the stack it was on
   // for has emptied, it turns itself off. The hold only matters on a
   // non-empty stack, so clearing it on the empty frame changes no
   // verdict on that frame.
-  // #9319: it, the pins and Skip to my turn end with the game they were
-  // set in. The next game of a match keeps this page open.
+  // #9319: it, the pins, Skip to my turn and End turn end with the game
+  // they were set in. The next game of a match keeps this page open, and
+  // its id, and counts its turns from the start.
   $effect(() => {
     if ($snapshot && noteGameForStops(`${gameID}/${$snapshot.match?.game ?? 1}`)) {
       autopassEnabled = false;
+      endTurnRun = null;
     }
-    noteStackForHold(stackIsLive(view), highestSeq(view?.log));
+    if (noteStackForHold(stackIsLive(view), highestSeq(view?.log))) sayToggle("Hold off");
   });
 
   $effect(() => {
@@ -1038,6 +1112,7 @@
     latestGates = gates;
     const verdict = autopassVerdict;
     void $droppedFrames; // a reconnect decides again
+    const elsewhere = $usedElsewhere;
 
     // ADR 0119 §2: note the frame's stack before anything decides, so
     // an item's hold is measured from the first frame that showed it,
@@ -1055,8 +1130,13 @@
       held: gates.holdPriority,
     };
     pickMark = gates.viewerHasPriority ? notePick(pickMark, pick) : null;
+    if (elsewhere) {
+      // #9317: the other device decides, a wait already running here too.
+      cancelPendingPass();
+      return;
+    }
     const pickWait = pickWaitMs(pickMark, pick);
-    const wait = Math.max(gates.autopassToggle ? 0 : hold, pickWait);
+    const wait = Math.max(gates.autopassToggle && !gates.endingTurn ? 0 : hold, pickWait);
     if (pickWait === Infinity && (verdict === "pass" || (isBluff(verdict) && !verdict.manual))) {
       cancelPendingPass();
       return;
@@ -1082,6 +1162,7 @@
       // ADR 0119 §2: someone else's item has not been up for the hold
       // yet. Wait out the rest; `next` still passes at once. Skip to
       // my turn does not wait (#3316): it resolves everything it can.
+      // End turn does, as Smart: the wait is when hold can still be pressed.
       armTimedPass("hold", () => wait);
       return;
     }
@@ -1128,6 +1209,9 @@
     undoneAt = null;
     pickMark = null;
     autopassEnabled = !autopassEnabled;
+    skipPressedIn = view?.turn?.step === "precombat_main" ? markTurn(view) : null;
+    // The later press wins: Skip to my turn passes what End turn stops for.
+    if (autopassEnabled) endTurnRun = null;
   }
 
   // S13.6: consume manual one-time stops. When the snapshot step
@@ -1381,9 +1465,7 @@
   const beatsPrimeKey = $derived(beatsPrimeKeyOf($status === "connected", replaying, replayEpoch));
   const seats = $derived<PlayerView[]>(view?.seats ?? []);
   const turn = $derived(view?.turn);
-  const activeSeat = $derived(turn?.active_seat ?? 0);
   const prioritySeat = $derived(turn?.priority_holder ?? 0);
-  const activePlayer = $derived(seats[activeSeat]);
   const priorityPlayer = $derived(seats[prioritySeat]);
   // Spectators never have a viewerID, regardless of what the session
   // happens to carry. The server's /spectate handler doesn't set
@@ -1403,6 +1485,8 @@
       : (sess?.playerID ?? null),
   );
   const viewerSeat = $derived(seats.find((s) => s.id === viewerID) ?? null);
+  // #9288: fetched before the cast, so its prompt is read out once, whole.
+  $effect(() => fetchDivideTexts(viewerSeat?.hand.cards ?? []));
 
   // #3342: in a background tab, a table waiting on the viewer shows in the
   // tab title and the favicon; both are put back when it stops holding.
@@ -1458,12 +1542,13 @@
   const actingHasPriority = $derived(
     actingID !== null && !controlledBy && priorityPlayer?.id === actingID,
   );
-  const actingIsActive = $derived(
-    actingID !== null && !controlledBy && activePlayer?.id === actingID,
-  );
+  const actingIsActive = $derived(!controlledBy && isActivePlayer(view, actingID));
   // #3999: End turn is closed while the board plays another seat's
   // combat phase: it would walk that seat's turn on past the control.
   const canEndTurn = $derived(actingIsActive && !endTurnClosed(view, viewerID, actingID));
+  // #9316: End turn is running, and for the seat this board acts for.
+  const endTurnLive = $derived(inMarkedTurn(endTurnRun?.turn, view));
+  const endingTurn = $derived(endTurnLive && endTurnRun?.player === actingID);
   // Autopass passes for whichever of the viewer's two seats holds
   // priority, with the viewer's stops (§9 "Auto-pass").
   const autopassSeatID = $derived(
@@ -1478,9 +1563,7 @@
   const autopassHasPriority = $derived(
     autopassSeatID !== null && !controlledBy && priorityPlayer?.id === autopassSeatID,
   );
-  const autopassIsActive = $derived(
-    autopassSeatID !== null && !controlledBy && activePlayer?.id === autopassSeatID,
-  );
+  const autopassIsActive = $derived(!controlledBy && isActivePlayer(view, autopassSeatID));
   // ADR 0167 §4: the sandbox is closed to both players of a controlled
   // turn, so its tools are not offered to either.
   const sandboxClosed = $derived(!!controlledByMe || !!controlledBy);
@@ -1570,7 +1653,7 @@
       highlightsLive($settings.gameplay.highlightLegalActions, autopassVerdict),
     ),
   );
-  const viewerIsActive = $derived(viewerID !== null && activePlayer?.id === viewerID);
+  const viewerIsActive = $derived(isActivePlayer(view, viewerID));
   const viewerEliminated = $derived(viewerSeat?.eliminated === true);
   // #8856: the notice lies over the opponent across the table, so it can
   // be put away. Back in the game (an undo, the next game of a match), it
@@ -1680,6 +1763,22 @@
   $effect(() => {
     if (!sideboarding) sideboardingHidden = false;
   });
+  // The play-or-draw choice, held through a lost connection (#9374). It is
+  // kept here because the screen can be set aside while it waits. A socket
+  // is open before the table's next frame arrives, and until then the
+  // board is the one from before the drop.
+  let staleSnapshot = $state.raw<typeof $snapshot>(null);
+  $effect(() => {
+    if ($status !== "connected") staleSnapshot = untrack(() => $snapshot);
+  });
+  const playFirstPick = new PlayFirstPick(
+    () => ({
+      match,
+      seat: viewerSeat?.seat ?? null,
+      live: $status === "connected" && $snapshot !== staleSnapshot,
+    }),
+    choosePlayFirst,
+  );
   // The dock's primary while the screen is set aside: there is no turn to
   // act on until the next game (#8769).
   const sideboardDockRequest = $derived<DockRequestModel | null>(
@@ -1882,16 +1981,31 @@
     sendPass(actingPlayer, reason, false, automatic);
   }
 
-  // #2881, ADR 0143 §4.2: the dock's End turn walks the rest of the turn. The server
-  // passes for the active seat in every step, so step triggers fire and
-  // the cleanup discard happens. `pass_turn` is the sandbox jump that
-  // skips them; it lives in the ⋯ menu as the sandbox fallback
-  // (sandboxPassTurn below).
+  // #2881, #9316, ADR 0143 §4.2: the dock's End turn passes for the player
+  // who pressed it (each teammate ends a shared turn for themselves, #9322)
+  // for the rest of the turn, one ordinary pass at a time
+  // (autopassDecision.ts rule 4), so every step begins, its triggers fire
+  // and the cleanup discard happens. Pressed again, it stops. The press is
+  // itself the pass for the window it was made in, whatever is pinned or on
+  // the stack there: the player has seen it. That pass is not `automatic`,
+  // so Undo takes End turn back and not the move before it (#8909).
+  // `pass_turn` is the sandbox jump that skips the steps; it lives in the ⋯
+  // menu as the sandbox fallback (sandboxPassTurn below).
   function passTurn(): void {
     // ADR 0167 §9: End turn works for the controlled seat as the active
     // player, except during a controlled combat phase (#3999).
-    if (endTurnClosed(view, viewerID, actingID)) return;
-    client.sendAction("end_turn", actingPlayer);
+    if (!canEndTurn || !actingID) return;
+    if (endingTurn) {
+      endTurnRun = null;
+      return;
+    }
+    const turn = markTurn(view);
+    if (!turn) return;
+    undoneAt = null;
+    endTurnRun = { turn, player: actingID };
+    if (!actingHasPriority || autopassGates.hasPendingChoice) return;
+    lastAutoPassedSeq = $lastSeq;
+    passPriority(END_TURN_PASS_REASON);
   }
 
   function draw(): void {
@@ -1981,7 +2095,8 @@
 
   // Creatures on the battlefield the viewer is defending against —
   // attacking them, a planeswalker they control or a battle they
-  // protect (CR 802.4a, #1339) — used to gate the block-mode flag
+  // protect (CR 802.4a, #1339), or the same of their teammate where teams
+  // share turns (CR 805.10d, #9340) — used to gate the block-mode flag
   // below so the canvas doesn't enter block mode when there's nothing
   // to block.
   const incomingAttackers = $derived.by(() => {
@@ -2586,14 +2701,19 @@
     if (live.length !== more.length) attackPickMore = live;
   });
   // The stage lives for one declaration: it empties when the step ends,
-  // and a creature that can no longer attack drops out of it.
+  // and a creature that can no longer attack, or whose target can no longer
+  // be attacked (#9499), drops out of it.
   $effect(() => {
     if (attackCommit) return;
     if (!canDeclareAttackers) {
       if (attackStage.length > 0) attackStage = [];
       return;
     }
-    const pruned = pruneStage(attackStage, (id) => legalActions.canAttack(id));
+    const pruned = pruneStage(
+      attackStage,
+      (id) => legalActions.canAttack(id),
+      (target) => stillAttackable(view, target),
+    );
     if (pruned !== attackStage) attackStage = pruned;
   });
   // pressPrimary is the dock's primary and its key: Attack with N with
@@ -2697,7 +2817,24 @@
   // and an empty declaration the server refuses is not sent again. It
   // resets when the step ends, so an extra combat gets its own.
   let attackDefaultKey: string | null = null;
+  // The empty declaration it sent: one the server never took is decided
+  // again on the next frame.
+  let attackDefaultFrame: string | null = null;
   $effect(() => {
+    // #9317: no click asked for it, so only the device in use sends it.
+    if ($usedElsewhere) {
+      attackDefaultKey = null;
+      return;
+    }
+    if (
+      attackDefaultFrame !== null &&
+      $lastSeq !== lastAutoPassedSeq &&
+      ($droppedFrames?.has(attackDefaultFrame) ||
+        ($lastError?.replyTo === attackDefaultFrame && $lastError.code === ErrorCode.StaleSeq))
+    ) {
+      attackDefaultFrame = null;
+      attackDefaultKey = null;
+    }
     const key = attackStepKey(view?.turn);
     if (key !== null && (attackDefaultKey === key || attackCommit)) return;
     const step = attackDefaultStep(attackDefaultKey, key, {
@@ -2709,7 +2846,7 @@
       stopped:
         stepStopFor($settings.gameplay, "declare_attackers", true) === true ||
         $manualStops.has("declare_attackers"),
-      holding: $holdPriority,
+      holding: $holdPriority || !!autopassGates.undoneHere,
       promptOpen:
         !!view?.pending_choices?.some((c) => c.chooser === viewerID) ||
         owesAttackRequirement(view, viewerID) ||
@@ -2728,7 +2865,8 @@
       const seq = $lastSeq;
       if (seq === lastAutoPassedSeq) return;
       lastAutoPassedSeq = seq;
-      passPriority(NO_ATTACKS_PASS_REASON);
+      cancelPendingPass();
+      attackDefaultFrame = sendPass(actingPlayer, NO_ATTACKS_PASS_REASON, false, false, true);
     }
   });
 
@@ -2879,6 +3017,10 @@
     );
     if (!frame) return;
     undoneAt = { frame, sent: client.actionsSent, seq: $lastSeq };
+    // The player is back in their turn: End turn goes with the passes it
+    // made, and so does a Skip to my turn pressed this turn (#9316, #9321).
+    endTurnRun = null;
+    if (inMarkedTurn(skipPressedIn, view)) autopassEnabled = false;
     // The dock must not go on saying "Passed for you" about that pass.
     if (takesBackPass) passNotice = null;
   }
@@ -3041,6 +3183,7 @@
     const { selected, group } = blockPick;
     blockBoard.set({
       viewerID: ctx.viewerID,
+      incoming: new Set(incomingAttackers.map((c) => c.instance_id)),
       selected,
       group,
       targets: group
@@ -3106,7 +3249,7 @@
     client.sendAction("mulligan_reveal_look", viewerID, revealLookMove.params ?? {});
   }
 
-  // Concede is irreversible: the ⋯ menu asks first, in a confirm that
+  // Concede ends the player's game: the ⋯ menu asks first, in a confirm that
   // opens where the menu was (GameMenu.svelte). This runs once it is
   // accepted.
   function concede(): void {
@@ -3134,6 +3277,13 @@
     client.sendAction("sideboard_ready", viewerID, { ready });
   }
 
+  // #9509: what a toggle key just did, for a screen reader. The count makes
+  // the same words said twice two announcements.
+  let toggleNews = $state.raw({ n: 0, text: "" });
+  function sayToggle(text: string): void {
+    toggleNews = { n: untrack(() => toggleNews.n) + 1, text };
+  }
+
   // ---- Keyboard shortcuts (ADR 0047) ----
   //
   // The single global listener lives at the app shell; this route
@@ -3157,13 +3307,20 @@
         const only = attackPlan.defenders[0];
         if (only) attackAllAt(only.id);
       },
+      // #9509: a key says what it did. The dock's buttons say it themselves
+      // (aria-pressed), so only the keys and the hold's own end speak here.
       holdPriority: () => {
-        toggleHoldPriority();
+        sayToggle(toggleHoldPriority() ? "Hold on" : "Hold off");
       },
       toggleAutopass,
       toggleBluff: () => {
-        pressBluff();
+        const on = pressBluff();
+        if ($settings.gameplay.passMode !== "smart") {
+          sayToggle("Bluffing needs Smart auto-pass");
+        } else sayToggle(on ? "Bluff on" : "Bluff off");
       },
+      nextArea: () => goToArea(1),
+      previousArea: () => goToArea(-1),
       toggleGameLog,
       drawCard: draw,
       sortHand: () => {
@@ -3421,6 +3578,7 @@
   const targetingDockRequest = $derived(
     $targeting
       ? targetingRequest($targeting, view, {
+          divideText: $divideText,
           onDone: confirmTargeting,
           onCancel: cancelTargeting,
           onBack: () => {
@@ -4063,6 +4221,7 @@
           {isAdmin}
           {sendAction}
           disabled={actionsDisabled($status)}
+          onNotSent={() => client.notSent()}
           {combatMode}
           {selectedCombatCardID}
           stagedAttackers={stagedAttackerIDs}
@@ -4439,7 +4598,10 @@
           viewerHasPriority={actingHasPriority}
           viewerIsActive={canEndTurn}
           {autopassEnabled}
+          {endingTurn}
+          passesElsewhere={$usedElsewhere && $settings.gameplay.passMode !== "manual"}
           {loopNotice}
+          {toggleNews}
           {readyActions}
           attackersReady={attackAllReady ? attackPlan.eligible.length : 0}
           attackersStaged={canDeclareAttackers ? attackStage.length : 0}
@@ -4631,6 +4793,7 @@
         viewerID={actingID}
         {sendAction}
         lastError={$lastError}
+        live={!actionsDisabled($status)}
         docked={dockShown}
       />
       <AutoAnswerNotice
@@ -4642,6 +4805,7 @@
       />
       <AutoPassNotice
         notice={passNotice}
+        stop={stopLine}
         facts={{
           ack: $lastAck,
           lastSeq: $lastSeq,
@@ -4656,7 +4820,7 @@
       <DamageAutoAssign
         view={$snapshot}
         {viewerID}
-        live={!replaying}
+        live={!replaying && !$usedElsewhere}
         {sendAction}
         canUndo={undoBlocked === null}
         onUndo={() => undo()}
@@ -4718,7 +4882,9 @@
       error={autoPassRefused ? "" : ($lastError?.message ?? "")}
       connected={$status === "connected"}
       onSetDeck={setMatchDeck}
-      onChoosePlayFirst={choosePlayFirst}
+      playFirst={playFirstPick.playFirst}
+      playFirstUnsent={playFirstPick.unsent}
+      onChoosePlayFirst={(first) => playFirstPick.choose(first)}
       onReady={sideboardReady}
       onConcedeMatch={concedeMatch}
       onHide={() => (sideboardingHidden = true)}

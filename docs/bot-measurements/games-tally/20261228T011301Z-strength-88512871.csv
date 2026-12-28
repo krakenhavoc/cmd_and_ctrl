@@ -1,0 +1,2 @@
+date,tool,rev,table,seats,games,estimate,note
+2026-12-28T01:13:01Z,strength,wt/r2b@cf9d1a2e8285,"m3c-eldrazi-incursion,blc-animated-army,mkc-blame-game,lcc-veloci-ramp-tor",4,12,0,heuristic vs heuristic-without:DeclaredThreatensAreBrief+PriceTriggerDamage

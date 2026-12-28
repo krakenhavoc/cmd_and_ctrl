@@ -67,5 +67,11 @@ var swordOfTheMeekAttach = effects.EnteredTail("sword-of-the-meek/attach", func(
 	if entered == uuid.Nil || len(o.Tail.Carry) == 0 || !effects.OnBattlefield(g, entered) || !effects.OnBattlefield(g, o.Tail.Carry[0]) {
 		return nil
 	}
+	// CR 400.7: a creature that left and came back is not "it".
+	if ctx.Item != nil {
+		if _, ok := effects.TriggeringObjectStillHere(g, ctx.Item); !ok {
+			return nil
+		}
+	}
 	return g.AttachForEffect(entered, game.TargetRef{Kind: game.TargetCard, ID: o.Tail.Carry[0]})
 })

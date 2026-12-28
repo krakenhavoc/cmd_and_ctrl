@@ -407,6 +407,7 @@ func TestS82RprAegarDrawsWhenAGiantOrWizardDealsExcessDamage(t *testing.T) {
 			t.Fatal(err)
 		}
 	})
+	g.RunStateChecksForTest()
 	effectstest.PassPriorityAroundTable(t, g)
 	if got := me.Hand.Size() - hand; got != 1 {
 		t.Errorf("hand grew by %d, want 1 (Aegar is a Giant Wizard)", got)
@@ -442,6 +443,7 @@ func TestS82RprAegarIgnoresDamageFromOtherSources(t *testing.T) {
 			t.Fatal(err)
 		}
 	})
+	g.RunStateChecksForTest()
 	effectstest.PassPriorityAroundTable(t, g)
 	if got := me.Hand.Size() - hand; got != 0 {
 		t.Errorf("hand grew by %d, want 0: a Bear is neither a Giant, a Wizard nor a spell", got)

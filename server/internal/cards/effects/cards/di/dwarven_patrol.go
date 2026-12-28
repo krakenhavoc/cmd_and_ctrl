@@ -27,7 +27,7 @@ func init() {
 				}
 				spell, ok := g.LookupCardForEffect(ev.CardID)
 				return ok && !spell.HasColor(source.TextColor("R"))
-			}, "Dwarven Patrol — untap this creature", effects.B31UntapSelf),
+			}, "Dwarven Patrol — untap this creature", effects.Do(effects.UntapThis{})),
 		},
 	})
 }

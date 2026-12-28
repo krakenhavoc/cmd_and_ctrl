@@ -98,7 +98,8 @@ type PermanentInfo struct {
 	// battlefield.
 	Epoch int `json:"epoch"`
 
-	// Left reports that the object has left the battlefield and the
+	// Left reports that the object has left the battlefield, or phased
+	// out (CR 702.26b: treated as though it does not exist), and the
 	// rest of the struct is its last-known information. False for a
 	// live read. Always true on a stored record.
 	Left bool `json:"left,omitempty"`
@@ -394,7 +395,8 @@ func permanentInfoOf(c *Card) PermanentInfo {
 }
 
 // rememberDepartingPermanentLocked records cardID as it stands on the
-// battlefield, just before it leaves. Called from battlefieldExitLocked
+// battlefield, just before it leaves or phases out (phaseOutLocked, which
+// moves it without an exit). Otherwise called from battlefieldExitLocked
 // beside the CR 603.10 snapshot, and deliberately WITHOUT a layer
 // recompute: in a board wipe the permanents leave one at a time, and a
 // recompute part-way through would read a creature after its lord had
@@ -569,6 +571,25 @@ func (g *Game) forgetLastKnownPermanentLocked(cardID uuid.UUID) {
 	delete(g.lastKnownPermanents, cardID)
 	if len(g.lastKnownPermanents) == 0 {
 		g.lastKnownPermanents = nil
+	}
+}
+
+// forgetPhasedOutRecordLocked drops the record phasing out wrote for one
+// object, as that object phases in. Caller must hold g.mu.
+func (g *Game) forgetPhasedOutRecordLocked(ref ObjectRef) {
+	recs := g.lastKnownPermanents[ref.ID]
+	for i := range recs {
+		if recs[i].Epoch != ref.Epoch {
+			continue
+		}
+		if len(recs) == 1 {
+			g.forgetLastKnownPermanentLocked(ref.ID)
+			return
+		}
+		kept := make([]PermanentInfo, 0, len(recs)-1)
+		kept = append(kept, recs[:i]...)
+		g.lastKnownPermanents[ref.ID] = append(kept, recs[i+1:]...)
+		return
 	}
 }
 

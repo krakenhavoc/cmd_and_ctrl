@@ -58,10 +58,8 @@ func init() {
 				c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
 				return ok && c.HasSubtype(source.TextSubtype("Ninja"))
 			},
-			Key: "Quintessential Katana — attach to the Ninja",
-			Effect: func(g *game.Game, item *game.StackItem) error {
-				return g.AttachSourceForEffect(item, game.TargetRef{Kind: game.TargetCard, ID: item.Trigger.Event.CardID})
-			},
+			Key:            "Quintessential Katana — attach to the Ninja",
+			Effect:         effects.AttachThisToTheTriggeringCreature,
 			OptionalPrompt: &game.TriggerOptionalPrompt{Question: "Quintessential Katana — attach to it?"},
 		}},
 		Activated: []effects.ActivatedAbility{effects.EquipAbility("{2}")},

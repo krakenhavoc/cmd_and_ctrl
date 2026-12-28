@@ -36,6 +36,8 @@ func init() {
 	// trigger's carried cast event) and the seat list, neither of which
 	// a restore can change, so the row is not TargetsFromReadsBoard.
 	cast.TargetsFrom = hideousTaskmasterClauses
+	// #9417: each opponent's pick is held only for the turn.
+	cast.Purpose = effects.ForTargets(effects.ThreatensTarget(0))
 	effects.Register(effects.Spec{
 		OracleID:        "8f48c43e-fa70-4c4f-bb88-be0526303453",
 		Name:            "Hideous Taskmaster",

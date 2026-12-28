@@ -591,7 +591,7 @@ type ScheduleDelayedTrigger struct {
 	Controller uuid.UUID
 
 	// ControllerTurnOnly is "at the beginning of YOUR next <step>"
-	// (Mana Drain's main phase) as opposed to "the next turn's
+	// (Plasm Capture's first main phase) as opposed to "the next turn's
 	// <step>" (Arcane Denial's upkeep, which the very next player's
 	// upkeep satisfies). Leave it false unless the printed text says
 	// "your".
@@ -976,12 +976,23 @@ type CreateToken struct {
 	Controller uuid.UUID
 	Template   game.Card
 	N          int
+	// Then is what the text says next about the tokens ("That token gains
+	// haste until end of turn"), as CreateTokenCopy.Then: WithTheTokens for
+	// the common sentences.
+	Then game.KeyedTail
 }
 
 func (c CreateToken) Apply(ctx *Context) error {
 	controller := c.Controller
 	if controller == uuid.Nil {
 		controller = ctx.Controller()
+	}
+	if !c.Then.IsZero() {
+		return ctx.Game.CreateTokensKeyedForEffect(game.TokenCreation{
+			Controller: controller,
+			Source:     ctx.Source(),
+			Groups:     []game.TokenGroup{{Template: ctx.TextToken(c.Template), Count: c.N}},
+		}, c.Then)
 	}
 	return ctx.Game.CreateTokenForEffect(controller, ctx.TextToken(c.Template), c.N)
 }

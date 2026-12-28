@@ -1,8 +1,6 @@
 package effects
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
@@ -28,14 +26,4 @@ func TrekB5DifferentlyNamedLandsYouControl() func(q game.CostQuery) int {
 		}
 		return game.DifferentNameCount(lands)
 	}
-}
-
-// trekB5CountersOnThis is the number of `kind` counters on the source of a
-// resolving ability: live while it is on the battlefield, its last-known
-// counters once it has left (CR 608.2h).
-func TrekB5CountersOnThis(g *game.Game, source uuid.UUID, kind string) int {
-	if z := g.FindCardZoneForEffect(source); z != nil && z.Kind == game.ZoneBattlefield {
-		return B39CountersOn(g, source, kind)
-	}
-	return g.LastKnownCountersForEffect(source)[kind]
 }

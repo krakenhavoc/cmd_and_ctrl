@@ -25,6 +25,7 @@ import {
   type ActionType,
   type Frame,
   type PingPayload,
+  type SeatUsePayload,
   type VisibilityPayload,
   type PongPayload,
   type ErrorPayload,
@@ -223,12 +224,13 @@ export function isTerminalClose(code: number): boolean {
 }
 
 // RESENT_ACTIONS are sent again by the client once it is back: a setting on
-// every connection, a sideboarding deck by its sheet (#9130). So a lost one
-// is no news to the player.
+// every connection, a sideboarding deck by its sheet (#9130), the play-or-draw choice by
+// PlayFirstPick (#9374). So a lost one is no news to the player.
 const RESENT_ACTIONS: ReadonlySet<ActionType> = new Set<ActionType>([
   "set_auto_answers",
   "set_trigger_order_preference",
   "set_match_deck",
+  "choose_play_first",
 ]);
 
 // CLOSE_ADMIN_MODE_CHANGED is the server's close when a person's admin
@@ -248,6 +250,7 @@ export const CLOSE_ADMIN_MODE_CHANGED = 4001;
 // code keeps a local timeout on the ordinary retry path; 1000 is terminal.
 const HEARTBEAT_INTERVAL_MS = 5_000;
 const HEARTBEAT_TIMEOUT_MS = HEARTBEAT_INTERVAL_MS * 2;
+const HEARTBEAT_LATE_MS = 1_000;
 const CLOSE_HEARTBEAT_TIMEOUT = 4002;
 
 // DIAL_TIMEOUT_MS is how long one dial may go without opening before it
@@ -411,6 +414,16 @@ export class GameClient {
     null,
     "rewindNotice",
   );
+  // usedElsewhere is true while another tab or device of this seat is the
+  // one a person used last, so this one passes nothing by itself (#9317,
+  // seatUse.ts). False until the server says so.
+  readonly usedElsewhere: Writable<boolean> = guardedWritable(false, "usedElsewhere");
+  // tab names this page to the server, across its reconnects. It is kept
+  // nowhere else: a reload is a new name.
+  private readonly tab = uuid();
+  private usedAt: number | null = null;
+  // freshSocket is true from an open until its first snapshot.
+  private freshSocket = false;
   private errorClearTimer: ReturnType<typeof setTimeout> | null = null;
   private rewindNoticeClearTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -425,6 +438,10 @@ export class GameClient {
   // for good (#8777).
   private stopWake: (() => void) | null = null;
   private lastInboundAt = 0;
+  // pingUnanswered is whether a heartbeat ping went out with nothing back
+  // since, and lastBeatAt is when the heartbeat last ran.
+  private pingUnanswered = false;
+  private lastBeatAt = 0;
   // highestSeq tracks the largest `seq` seen so far, WITHIN the
   // current restore generation (#523, ADR 0044 decision 5). The
   // protocol guarantees seq is monotonically non-decreasing only
@@ -618,6 +635,7 @@ export class GameClient {
     socket.addEventListener("open", () => {
       if (!isCurrent()) return;
       opened = true;
+      this.freshSocket = true;
       this.clearDialTimeout();
       this.status.set("connected");
       this.clearOfflineError();
@@ -658,6 +676,7 @@ export class GameClient {
       // Any inbound frame proves the connection is alive, even if its
       // contents are malformed or not a frame this client understands.
       this.lastInboundAt = Date.now();
+      this.pingUnanswered = false;
       this.handleMessage(ev.data);
     });
 
@@ -782,6 +801,7 @@ export class GameClient {
   private startHeartbeat(socket: WebSocket): void {
     this.stopHeartbeat();
     this.lastInboundAt = Date.now();
+    this.pingUnanswered = false;
 
     if (typeof document !== "undefined") {
       this.visibilityChangeHandler = () => {
@@ -827,6 +847,7 @@ export class GameClient {
     ) {
       return;
     }
+    this.lastBeatAt = Date.now();
     this.heartbeatTimer = setInterval(() => this.checkHeartbeat(socket), HEARTBEAT_INTERVAL_MS);
   }
 
@@ -841,8 +862,17 @@ export class GameClient {
       return;
     }
 
-    const silenceMs = Date.now() - this.lastInboundAt;
-    if (silenceMs >= HEARTBEAT_TIMEOUT_MS) {
+    const now = Date.now();
+    // A beat that ran late was held up by a busy page, and a pong may be
+    // waiting behind it, so it gives the ping one more beat.
+    const late = now - this.lastBeatAt > HEARTBEAT_INTERVAL_MS + HEARTBEAT_LATE_MS;
+    this.lastBeatAt = now;
+    const silenceMs = now - this.lastInboundAt;
+    // Silence alone proves nothing: a pong that lands just after a beat
+    // leaves the next one under the interval, with no ping sent, and the
+    // one after that at the timeout. Only an unanswered ping is a dead
+    // server.
+    if (silenceMs >= HEARTBEAT_TIMEOUT_MS && this.pingUnanswered && !late) {
       this.stopHeartbeat();
       this.socket = null;
       socket.close(CLOSE_HEARTBEAT_TIMEOUT, "heartbeat timeout");
@@ -851,6 +881,7 @@ export class GameClient {
       return;
     }
     if (silenceMs >= HEARTBEAT_INTERVAL_MS) {
+      this.pingUnanswered = true;
       this.sendPing("heartbeat");
     }
   }
@@ -1116,6 +1147,12 @@ export class GameClient {
     this.raiseError(OFFLINE_ERROR_CODE, offlineSendMessage(what));
   }
 
+  // notSent says "your last action was not sent" for one the board stopped
+  // before it reached sendAction, because the table is not live (#9498).
+  notSent(): void {
+    this.failSend("last action");
+  }
+
   // raiseError publishes to the toast store and (re)starts the
   // auto-clear timer. Shared by the server `error` frame handler and
   // the client-side offline path above so both age out identically —
@@ -1179,11 +1216,29 @@ export class GameClient {
       v: PROTOCOL_VERSION,
       kind: "visibility",
       id: uuid(),
-      payload: { visible: !document.hidden },
+      payload: {
+        visible: !document.hidden,
+        tab: this.tab,
+        idle_ms: this.usedAt === null ? undefined : Math.max(0, Date.now() - this.usedAt),
+      },
     };
     const wire = JSON.stringify(frame);
     socket.send(wire);
     this.recordFrame("out", frame, wire);
+  }
+
+  // noteUse records that a person did something on this page (#9317). On a
+  // page that was not the one in use it tells the server and takes over at
+  // once, and returns true. The frame goes out ahead of whatever the click
+  // or key sends, on the same socket.
+  noteUse(): boolean {
+    this.usedAt = Date.now();
+    if (!get(this.usedElsewhere)) return false;
+    // Offline, the use is told with the next open.
+    if (!this.socket || this.socket.readyState !== WebSocket.OPEN) return false;
+    this.usedElsewhere.set(false);
+    this.sendVisibility(this.socket);
+    return true;
   }
 
   sendPing(msg: string): void {
@@ -1374,6 +1429,12 @@ export class GameClient {
           this.raiseRewindNotice();
         }
         this.generation = p.generation;
+        // #9317: a new connection is the one in use until it is told
+        // otherwise, which follows this frame if it comes at all.
+        if (this.freshSocket) {
+          this.freshSocket = false;
+          this.usedElsewhere.set(false);
+        }
 
         // Log the frame BEFORE applying it. #266: with the log line
         // last, a frame whose application throws is never logged, so
@@ -1439,6 +1500,13 @@ export class GameClient {
           "info",
           `ack id=${frame.id.slice(0, 8)} seq=${p?.seq ?? "?"} generation=${p?.generation ?? "?"}`,
         );
+        break;
+      }
+      case "seat_use": {
+        const here = (frame.payload as SeatUsePayload | undefined)?.here;
+        if (typeof here !== "boolean") break;
+        this.append("info", here ? "auto-pass runs here" : "auto-pass runs on another device");
+        this.usedElsewhere.set(!here);
         break;
       }
       case "error": {

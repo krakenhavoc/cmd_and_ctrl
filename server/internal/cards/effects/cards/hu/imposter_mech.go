@@ -16,9 +16,9 @@ const imposterMechCrewGrant = "imposter-mech/crew-three"
 //	 other card types.
 //	 Crew 3"
 //
-// Machine God's Effigy's copy shape: the copy's card types are REPLACED with
-// Artifact (SetCardTypes, CR 707.9b; the creature subtypes go with them),
-// then the Vehicle subtype is added, and "crew 3" is a registered grant
+// Machine God's Effigy's copy shape: the copy's card types and subtypes are
+// REPLACED with a Vehicle artifact's (SetTypesAndSubtypes, CR 707.9b, 205.1a:
+// a copied Equipment is a Vehicle and no longer an Equipment), and "crew 3" is a registered grant
 // (CR 707.9a) because a copy takes the copied card's abilities and not the
 // Mech's printed Crew. Declining the copy leaves the printed 3/1 Vehicle.
 //
@@ -39,8 +39,7 @@ func init() {
 					})
 				},
 				func(_ *game.ReplacementEvent, v *game.PrintedValues, _ *game.Game, _ *game.Card) {
-					v.SetCardTypes("Artifact")
-					v.AddSubtype("Vehicle")
+					v.SetTypesAndSubtypes([]string{"Artifact"}, "Vehicle")
 					v.GrantAbility(imposterMechCrewGrant)
 				},
 			),

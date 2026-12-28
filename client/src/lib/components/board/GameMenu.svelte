@@ -112,6 +112,9 @@
   let optionsText = $state("yes, no");
   const voteProblem = $derived(voteOptionsProblem(optionsText));
 
+  // #9501: a player who is out of the game only watches it, so nothing here
+  // acts for their seat. The server refuses it too.
+  const mayAct = $derived(props.sandbox !== false && props.eliminated !== true);
   const cannotConcede = $derived(props.eliminated === true || props.gameEnded === true);
 
   function items(): HTMLElement[] {
@@ -303,7 +306,7 @@
       onkeydown={onMenuKey}
     >
       {#if props.seated}
-        {#if props.sandbox !== false}
+        {#if mayAct}
           <div class="menu-h">Sandbox</div>
           <button class="mi" role="menuitem" onclick={via(props.onDraw)} title={props.drawTitle}>
             <Icon name="draw" size={15} /> Draw a card
@@ -458,7 +461,7 @@
           <Icon name="spark" size={15} /> Spawn a card or token…
         </button>
       {/if}
-      {#if props.seated && !props.voteOpen && props.sandbox !== false}
+      {#if props.seated && !props.voteOpen && mayAct}
         <!-- The vote launcher, out of the board's top-left corner (ADR
              0111 inventory, "Vote launcher"). An open vote is the dock's
              own request, so this stands down while one is open. -->
@@ -578,7 +581,7 @@
       </a>
       {#if props.seated}
         <div class="sep"></div>
-        <!-- Last, and confirmed: Concede is irreversible. Disabled, not
+        <!-- Last, and confirmed: Concede ends the player's game. Disabled, not
              hidden, once it means nothing. -->
         <button
           class="mi danger"
@@ -710,7 +713,13 @@
       </div>
     </div>
   {:else if mode === "concede"}
-    <div class="pop confirm" role="dialog" aria-modal="true" aria-label="concede the game?">
+    <div
+      class="pop confirm"
+      class:match={!!props.onConcedeMatch}
+      role="dialog"
+      aria-modal="true"
+      aria-label="concede the game?"
+    >
       <div class="confirm-title">Concede the game?</div>
       {#if props.onConcedeMatch}
         <p class="confirm-body">
@@ -719,7 +728,10 @@
         </p>
       {:else}
         <p class="confirm-body">
-          You'll be eliminated and keep watching as a spectator. This can't be undone.
+          You'll be eliminated and keep watching as a spectator.
+          {props.concessionUndoable
+            ? "You can undo this only until someone else acts."
+            : "This can't be undone."}
         </p>
       {/if}
       <div class="pop-actions">
@@ -1018,6 +1030,10 @@
     padding: 14px 14px 12px;
     width: 300px;
   }
+  /* #9377: three buttons on one line; a phone's box wraps them. */
+  .confirm.match {
+    width: min(450px, calc(100vw - 40px));
+  }
   .confirm-title {
     font-family: var(--font-display);
     font-size: 15px;
@@ -1044,6 +1060,7 @@
   }
   .pop-actions {
     display: flex;
+    flex-wrap: wrap;
     justify-content: flex-end;
     gap: 6px;
     margin-top: 4px;

@@ -50,9 +50,10 @@ var ErrNotVoteInitiator = errors.New("actions: only the player who called the vo
 var ErrMarkerNotYours = errors.New("actions: take the marker yourself, or release it while you hold it")
 
 // requireActiveOrPriority (called with overrideCaller, so a seated admin keeps
-// the repair) passes the active player and the priority
-// holder, which is how passing works: whoever may move the game on may
-// also move the cursor or wipe a wedged combat. uuid.Nil (admin /
+// the repair) passes an active player (either teammate under shared team
+// turns, CR 805.4a) and the priority holder, which is how passing works:
+// whoever may move the game on may also move the cursor or wipe a wedged
+// combat. uuid.Nil (admin /
 // spectator) bypasses. While priority is parked for a block declaration
 // nobody holds it, and the active player is then the one who may act.
 func requireActiveOrPriority(g *game.Game, caller uuid.UUID) error {
@@ -63,10 +64,8 @@ func requireActiveOrPriority(g *game.Game, caller uuid.UUID) error {
 	if snap.State != game.StateActive {
 		return nil
 	}
-	if i := snap.Turn.ActiveSeat; i >= 0 && i < len(snap.Seats) {
-		if s := snap.Seats[i]; s != nil && s.ID == caller {
-			return nil
-		}
+	if takesTheTurn(g, caller) {
+		return nil
 	}
 	if i := snap.Turn.PriorityHolder; i >= 0 && i < len(snap.Seats) {
 		if s := snap.Seats[i]; s != nil && s.ID == caller {

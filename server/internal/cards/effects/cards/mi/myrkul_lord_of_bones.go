@@ -15,9 +15,9 @@ import (
 //
 // Nightmare Shepherd's shape: the card is exiled from the graveyard (only if
 // it is still that object there), and the token copies it as it last existed
-// with its card types replaced by Enchantment (CR 707.9b, 205.3d: creature
-// subtypes go with the creature type), so the copy is not a creature, and
-// keeps the copied abilities.
+// with its card types replaced by Enchantment (CR 707.9b, 205.1a: creature
+// types go with the creature type, and a Shrine is still a Shrine), so the
+// copy is not a creature, and keeps the copied abilities.
 func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "11329dd8-b10b-4659-b747-fbdbecf16308",

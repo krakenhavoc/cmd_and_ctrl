@@ -29,7 +29,7 @@ func init() {
 			Label:   "{2}{R}, {T}: Target Goblin creature gets +2/+2 and has haste for as long as this creature remains tapped.",
 			Purpose: game.Purpose{Answers: game.AnswerPump | game.AnswerCombatGrant},
 			Cost:    effects.Plus(effects.ManaCost("{2}{R}"), effects.TapCost()),
-			Targets: effects.TargetCreature("target Goblin creature", effects.OfCreatureType("Goblin")),
+			Targets: effects.Beneficial(effects.TargetCreature("target Goblin creature", effects.OfCreatureType("Goblin"))),
 			Effect:  effects.TargetGetsWhileThisRemainsTapped("Flamestick Courier — +2/+2 and haste while tapped", game.ModifyPTMod(2, 2), game.AddKeywordsMod("haste")),
 		}},
 	})

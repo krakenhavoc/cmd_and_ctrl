@@ -44,7 +44,7 @@
     PlayerView,
     ZoneView,
   } from "../../protocol";
-  import { defendingPlayerOf } from "../../attackTargets";
+  import { defendsAgainst } from "../../attackTargets";
   import { takenFromByCard } from "../../takenFrom";
   import { ringBearerNames } from "../../ringEmblem";
   import { cantAttackByCard } from "../../cantAttack";
@@ -949,8 +949,9 @@
     }
     // Block-mode click on an incoming attacker commits the block.
     // "Incoming" is CR 802.4a's: attacking the viewer, a planeswalker
-    // they control or a battle they protect (#1339).
-    if (combatMode === "block" && defendingPlayerOf(card) === viewerID) {
+    // they control or a battle they protect (#1339), or their
+    // teammate's where teams share turns (CR 805.10d, #9340).
+    if (combatMode === "block" && viewerID && defendsAgainst(view, card, viewerID)) {
       onDeclareBlock(card.instance_id);
       return;
     }
@@ -1012,7 +1013,7 @@
     ) {
       return false;
     }
-    if (combatMode === "block" && defendingPlayerOf(card) === viewerID) return false;
+    if (combatMode === "block" && viewerID && defendsAgainst(view, card, viewerID)) return false;
     return clickPlan(card, false).intent === "none";
   }
 
@@ -1105,6 +1106,7 @@
   style:--seat-split-right={backSplit ? `${backSplit.right}px` : undefined}
   role={expanded ? "group" : "region"}
   aria-label={expanded ? undefined : isSelf ? L.yourBoard : L.seatBoard(seat.name)}
+  data-area={expanded ? undefined : ""}
   use:fieldHeight={flipped}
   use:seatRoom={flipped}
 >
@@ -1137,6 +1139,10 @@
         onerror={() => (playmatFailed = playmatURL)}
       />
     </div>
+  {/if}
+  {#if !expanded}
+    <!-- #9510: a screen reader goes from heading to heading. -->
+    <h2 class="sr-only">{isSelf ? L.yourBoard : L.seatBoard(seat.name)}</h2>
   {/if}
   {#if expanded}
     <!-- ADR 0120 as amended 2026-10-18 (#4122): the header names the
@@ -1327,6 +1333,9 @@
     <!-- data-hand-owner: where a spell cast from this hand flies from
          (#3381, castFlight.ts). -->
     <div class="hand-zone" data-hand-owner={seat.id}>
+      {#if isSelf && !expanded}
+        <h2 class="sr-only">{L.yourHand}</h2>
+      {/if}
       <Hand
         hand={seat.hand}
         {isSelf}
@@ -1486,6 +1495,17 @@
 </div>
 
 <style>
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
   .panel {
     /* Sept 2026 redesign: zones on the left, a player rail on the
        right. Creatures on top at full size; the middle band is the

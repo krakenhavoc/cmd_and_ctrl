@@ -22,7 +22,7 @@ func init() {
 		Name:         "Ordinary Pony",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.HostETB(effects.Targeting(effects.WhenThisEnters("Ordinary Pony — you may exile target non-Horse creature you control, then return it", ordinaryPonyOffer),
+			effects.HostETB(effects.Targeting(effects.FlickersItsTarget(effects.WhenThisEnters("Ordinary Pony — you may exile target non-Horse creature you control, then return it", ordinaryPonyOffer)),
 				effects.TargetCreature("target non-Horse creature you control that wasn't put onto the battlefield with this ability this turn",
 					effects.YouControl(), effects.Not(effects.Subtype("Horse")),
 					func(g *game.Game, caster uuid.UUID, c game.Card) bool {

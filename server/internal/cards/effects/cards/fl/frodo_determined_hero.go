@@ -42,8 +42,8 @@ func init() {
 func frodoAttach(g *game.Game, item *game.StackItem) error {
 	ctx := effects.NewContext(g, item)
 	equip, ok := effects.B16FirstLegalTargetCard(ctx)
-	if !ok || !effects.SourceIsStillThisPermanent(g, item) {
+	if !ok {
 		return nil
 	}
-	return g.AttachForEffect(equip, game.TargetRef{Kind: game.TargetCard, ID: item.SourceCardID})
+	return effects.AttachToThis(g, item, equip)
 }

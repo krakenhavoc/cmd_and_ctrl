@@ -57,6 +57,13 @@ func (p *Policy) tapOfferAnswer(st *state, ch *protocol.PendingChoiceView, yes b
 	if c == nil {
 		return 0, "", false
 	}
+	if p.tapLoopSpent(st, ch) {
+		// #9254 (tap_offer_loop.go): only the tap ends this loop.
+		if yes {
+			return 1, "tap offer: declined all turn, the tap ends the loop", true
+		}
+		return 0.25, "tap offer: declining keeps the loop going", true
+	}
 	cost := p.offeredTapCost(st, c)
 	token := -p.giftsValue(st, map[string]*giftAmounts{st.bf[ch.Source].Controller: {tokens: ch.DeclineTokens}}, nil)
 	if yes == (cost <= token) {

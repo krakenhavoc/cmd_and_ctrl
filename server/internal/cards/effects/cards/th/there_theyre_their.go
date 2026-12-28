@@ -25,7 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     oracle,
 		Name:         "There",
-		Purpose:      game.Purpose{Answers: game.AnswerSurvive},
+		Purpose:      game.Purpose{Answers: game.AnswerSurvive, Targets: game.ForTargets(effects.FlickersTarget(0))},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature you control", effects.YouControl()),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
@@ -36,7 +36,7 @@ func init() {
 		OracleID:     oracle + "#1",
 		Name:         "They're",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.WithAnswers(effects.ForTargets(effects.CantBeBlockedUntilEOT(0, 0, 0)), game.AnswerCombatGrant),
+		Purpose:      effects.WithEmptyWithoutTargets(effects.WithAnswers(effects.ForTargets(effects.CantBeBlockedUntilEOT(0, 0, 0)), game.AnswerCombatGrant)),
 		Targets:      effects.TargetCreature("up to three target creatures").WithCount(0, 3),
 		OnResolve:    effects.TargetsCantBeBlockedThisTurn("They're — can't be blocked this turn"),
 	})

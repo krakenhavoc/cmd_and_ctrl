@@ -108,14 +108,21 @@ export function findStandIn(root: ParentNode, seatID: string): HTMLElement | nul
 /**
  * cardAnchors is one element per instance ID under `root`, the one
  * findCardAnchor would return for that ID: an overlay copy beats the
- * table's, and otherwise the first in document order.
+ * table's, and otherwise the first in document order. `only` keeps it to
+ * some IDs. Looking several cards up this way walks the document once,
+ * where findCardAnchor walks it for each.
  */
-export function cardAnchors(root: ParentNode): Map<string, HTMLElement> {
+export function cardAnchors(
+  root: ParentNode,
+  opts: AnchorOptions & { only?: ReadonlySet<string> } = {},
+): Map<string, HTMLElement> {
+  const { accept, only } = opts;
   const out = new Map<string, HTMLElement>();
   const take = (scope: ParentNode) => {
     for (const el of scope.querySelectorAll<HTMLElement>("[data-instance-id]")) {
       const id = el.dataset.instanceId;
-      if (id && !out.has(id)) out.set(id, el);
+      if (!id || out.has(id) || (only && !only.has(id))) continue;
+      if (!accept || accept(el)) out.set(id, el);
     }
   };
   for (const overlay of overlaysIn(root)) take(overlay);

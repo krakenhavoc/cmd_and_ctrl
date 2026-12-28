@@ -22,9 +22,9 @@ import "github.com/google/uuid"
 // is not always tapped.
 //
 // Returns false, changing nothing, when the permanent is not a creature
-// on the battlefield, when it is already attacking something, or when
-// `defender` is not a player, planeswalker or battle that can be
-// attacked.
+// on the battlefield, when it is already attacking something, when its
+// controller is not an attacking player (CR 506.3b), or when `defender`
+// is not a player, planeswalker or battle that can be attacked.
 //
 // Caller must hold g.mu.
 func (g *Game) PutOnBattlefieldAttackingForEffect(id, defender uuid.UUID) bool {
@@ -33,7 +33,7 @@ func (g *Game) PutOnBattlefieldAttackingForEffect(id, defender uuid.UUID) bool {
 	if c == nil || !c.IsCreature() || c.AttackingTarget != uuid.Nil {
 		return false
 	}
-	if defender == uuid.Nil || g.classifyAttackTargetLocked(defender) == AttackTargetNone {
+	if defender == uuid.Nil || !g.IsActiveTeamPlayerLocked(c.Controller) || g.classifyAttackTargetLocked(defender) == AttackTargetNone {
 		return false
 	}
 	g.stampEntryAttackerLocked(id, defender)

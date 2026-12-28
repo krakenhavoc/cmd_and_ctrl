@@ -73,13 +73,18 @@ import "github.com/google/uuid"
 // the original's targets, which is also what CR 707.10c says happens
 // when a player declines to change them.
 //
-// Errors: ErrCardNotFound when no such ability is on the stack — its
-// controller may have had it countered in response, and a mana
-// ability was never there at all (CR 605.3b). Both are normal
-// outcomes and callers should treat them as "the copy effect did
-// nothing". ErrInvalidParam when `itemID` names a SPELL, which is
-// CopySpellForEffect's job and a different shape (a spell copy needs
-// the card).
+// This is the entry for an effect that TARGETS the ability (Strionic
+// Resonator, Lithoform Engine), or that gathers the abilities on the
+// stack as it resolves (Ulalek): one that has left is not copied (CR
+// 608.2b). An effect that names it without targeting it calls
+// CopyLastKnownAbilityForEffect.
+//
+// Errors: ErrCardNotFound when no such ability is on the stack — it
+// may have been countered in response, and a mana ability was never
+// there at all (CR 605.3b). Both are normal outcomes and callers should
+// treat them as "the copy effect did nothing". ErrInvalidParam when
+// `itemID` names a SPELL, which is CopySpellForEffect's job and a
+// different shape (a spell copy needs the card).
 //
 // Caller must hold g.mu.
 func (g *Game) CopyAbilityForEffect(itemID, controller uuid.UUID, mayChooseNewTargets bool) error {
@@ -87,6 +92,34 @@ func (g *Game) CopyAbilityForEffect(itemID, controller uuid.UUID, mayChooseNewTa
 	if !ok {
 		return ErrCardNotFound
 	}
+	return g.copyAbilityItemLocked(item, controller, mayChooseNewTargets)
+}
+
+// CopyLastKnownAbilityForEffect is CopyAbilityForEffect for a copy effect
+// that does NOT target the ability it copies (CR 608.2h, #9429): "copy that
+// ability" (Rings of Brighthearth, Illusionist's Bracers) copies it from the
+// stack when it is still there, and otherwise as it last existed on it, the
+// ability having been countered in response. Rings of Brighthearth's ruling:
+// the trigger and the copy "resolve even if that ability is countered". The
+// ability twin of CopyLastKnownSpellForEffect; the record is
+// Game.lastKnownAbilities (roll_cause.go), and why the two entries are
+// separate is stack_lki.go's file comment.
+//
+// Errors: CopyAbilityForEffect's, ErrCardNotFound meaning that no ability of
+// that ID is on the stack or recorded this turn.
+//
+// Caller must hold g.mu.
+func (g *Game) CopyLastKnownAbilityForEffect(itemID, controller uuid.UUID, mayChooseNewTargets bool) error {
+	item, ok := g.stackOrLastKnownAbilityLocked(itemID)
+	if !ok {
+		return ErrCardNotFound
+	}
+	return g.copyAbilityItemLocked(item, controller, mayChooseNewTargets)
+}
+
+// copyAbilityItemLocked is the copy both entries make, from the ability's
+// item wherever it was found. Caller must hold g.mu.
+func (g *Game) copyAbilityItemLocked(item *StackItem, controller uuid.UUID, mayChooseNewTargets bool) error {
 	if item.Kind == StackItemSpell {
 		return ErrInvalidParam
 	}
@@ -131,7 +164,8 @@ func (g *Game) CopyAbilityForEffect(itemID, controller uuid.UUID, mayChooseNewTa
 //
 // Narrow on purpose, like the spell one: it answers only for the
 // resolving item's OWN id, so a Strionic Resonator pointed at an
-// ability that was countered in response still gets nothing.
+// ability that was countered in response still gets nothing. "Copy that
+// ability" reads stackOrLastKnownAbilityLocked.
 //
 // Caller must hold g.mu.
 func (g *Game) stackAbilityLocked(itemID uuid.UUID) (*StackItem, bool) {
@@ -142,6 +176,16 @@ func (g *Game) stackAbilityLocked(itemID uuid.UUID) (*StackItem, bool) {
 		return r.item, true
 	}
 	return nil, false
+}
+
+// stackOrLastKnownAbilityLocked is stackAbilityLocked for an effect that
+// names the ability without targeting it: one that has left the stack is
+// answered from its record (CR 608.2h). Caller must hold g.mu.
+func (g *Game) stackOrLastKnownAbilityLocked(itemID uuid.UUID) (*StackItem, bool) {
+	if item, ok := g.stackAbilityLocked(itemID); ok {
+		return item, true
+	}
+	return g.lastKnownAbilityLocked(itemID)
 }
 
 // abilitySourceCardLocked is a value copy of the permanent an ability
@@ -330,9 +374,11 @@ func copiedPaidCost(p PaidCost) PaidCost {
 		// Lotus counts the artifacts it sacrificed, and a copied
 		// ninjutsu reads what the returned creature was attacking.
 		// Their own slices, so neither record can reach the other's.
-		Discarded:  append([]uuid.UUID(nil), p.Discarded...),
-		Exiled:     append([]uuid.UUID(nil), p.Exiled...),
-		Sacrificed: p.Sacrificed,
+		Discarded: append([]uuid.UUID(nil), p.Discarded...),
+		Exiled:    append([]uuid.UUID(nil), p.Exiled...),
+		// #9535: with the power each had in the graveyard.
+		ExiledPowers: append([]PaidExile(nil), p.ExiledPowers...),
+		Sacrificed:   p.Sacrificed,
 		// ADR 0113 §1 (#2072): and which permanents they were, so a
 		// copied Jarad ability reads the creature the original
 		// sacrificed.
@@ -340,6 +386,11 @@ func copiedPaidCost(p PaidCost) PaidCost {
 		ReturnedAttacking: p.ReturnedAttacking,
 		ReturnedBlocking:  p.ReturnedBlocking,
 		ReturnedObjects:   append([]ObjectRef(nil), p.ReturnedObjects...),
+		// #9430: the cards a cost processed from exile are objects it was
+		// paid with too, and a die its cost rolled is not rolled again: the
+		// copy uses the original's result.
+		Processed: append([]uuid.UUID(nil), p.Processed...),
+		Rolled:    append([]int(nil), p.Rolled...),
 	}
 }
 

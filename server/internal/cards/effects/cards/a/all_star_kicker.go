@@ -45,7 +45,7 @@ func init() {
 }
 
 var allStarKickerTeamPump = effects.Do(
-	effects.BoostUntilEOT{Match: effects.And(effects.Creature(), effects.YouControl()), Power: 1, Toughness: 1, Label: "All-Star Kicker — +1/+1"},
+	effects.PumpEachCreatureYouControl{Power: 1, Toughness: 1, Label: "All-Star Kicker — +1/+1"},
 	effects.GrantKeywordUntilEOT{Match: effects.And(effects.Creature(), effects.YouControl()), Keywords: []string{"haste"}, Label: "All-Star Kicker — haste"},
 )
 

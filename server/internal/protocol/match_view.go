@@ -69,6 +69,9 @@ type SideboardingView struct {
 	// PlayFirst is the chooser's choice as it stands. The chooser's
 	// frame and the admin's only.
 	PlayFirst *bool `json:"play_first,omitempty"`
+	// PlayFirstChoices counts the choices the chooser has made in this
+	// window. It goes where PlayFirst goes.
+	PlayFirstChoices int `json:"play_first_choices,omitempty"`
 	// DeckMin and SideboardMax are the format's deck check, for the
 	// screen's counts: a deck of fewer cards, or a sideboard of more,
 	// is refused.
@@ -152,6 +155,7 @@ func viewOfMatch(g *game.Game, ids *idStrings) *MatchView {
 	}
 	playFirst := b.PlayFirst
 	sb.PlayFirst = &playFirst
+	sb.PlayFirstChoices = b.Choices
 	for _, p := range g.Seats {
 		if p == nil {
 			continue
@@ -215,7 +219,7 @@ func filterMatchFor(m *MatchView, viewerID string) *MatchView {
 			}
 		}
 		if !chooser {
-			sb.PlayFirst = nil
+			sb.PlayFirst, sb.PlayFirstChoices = nil, 0
 		}
 	}
 	out.Sideboarding = &sb

@@ -22,7 +22,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{
 			effects.Renew("{3}{U}", "Put two +1/+1 counters on target creature.",
-				effects.TargetCreature("target creature"), effects.RenewCountersOnTarget(game.CounterPlusOne, 2)),
+				effects.Beneficial(effects.TargetCreature("target creature")), effects.RenewCountersOnTarget(game.CounterPlusOne, 2)),
 		},
 	})
 }

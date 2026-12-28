@@ -29,7 +29,7 @@ func init() {
 			Label:   "{2}{B}, {T}: Target Zombie creature gets +2/+2 and has fear for as long as this creature remains tapped. (It can't be blocked except by artifact creatures and/or black creatures.)",
 			Purpose: game.Purpose{Answers: game.AnswerPump | game.AnswerCombatGrant},
 			Cost:    effects.Plus(effects.ManaCost("{2}{B}"), effects.TapCost()),
-			Targets: effects.TargetCreature("target Zombie creature", effects.OfCreatureType("Zombie")),
+			Targets: effects.Beneficial(effects.TargetCreature("target Zombie creature", effects.OfCreatureType("Zombie"))),
 			Effect:  effects.TargetGetsWhileThisRemainsTapped("Frightshroud Courier — +2/+2 and fear while tapped", game.ModifyPTMod(2, 2), game.AddKeywordsMod("fear")),
 		}},
 	})

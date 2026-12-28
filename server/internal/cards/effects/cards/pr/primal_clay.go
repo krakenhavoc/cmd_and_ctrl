@@ -20,12 +20,12 @@ const (
 //	 creature, a 2/2 artifact creature with flying, or a 1/6 Wall artifact
 //	 creature with defender in addition to its other types."
 //
-// Corrupted Shapeshifter's as-enters choice: the form's lines are gated on the
-// word, a layer 7b base power and toughness and a layer 6 keyword on the
-// creature itself, with the Wall subtype added in layer 4 for the third form
-// ("in addition to its other types": it stays a Shapeshifter and an artifact
-// creature). There is never a moment on the battlefield with the printed */*
-// (CR 614.12); counters and anthems still apply to the base.
+// Corrupted Shapeshifter's as-enters choice: the form chosen is written onto
+// the creature's copiable values (EntryForms, CR 208.2b, 613.2a), the third
+// with the Wall subtype ("in addition to its other types": it stays a
+// Shapeshifter and an artifact creature). There is never a moment on the
+// battlefield with the printed */* (CR 614.12); counters and anthems apply on
+// top.
 //
 // No simplification.
 func init() {
@@ -34,6 +34,13 @@ func init() {
 		Name:         "Primal Clay",
 		Completeness: effects.CompletenessFull,
 		AsEnters:     effects.ChooseOptionAsEnters("Primal Clay", primalClayThree, primalClayFlyer, primalClayWall),
+		EntryForms: []game.EntryForm{
+			{Word: primalClayThree, SetsPT: true, Power: 3, Toughness: 3},
+			{Word: primalClayFlyer, SetsPT: true, Power: 2, Toughness: 2, Keywords: []string{"flying"}},
+			{Word: primalClayWall, SetsPT: true, Power: 1, Toughness: 6, Keywords: []string{"defender"}, Subtypes: []string{"Wall"}},
+		},
+		// Read only by a permanent saved before EntryForms (#9427), which
+		// kept its word. Never removed: a restore counts the rows (#522).
 		Static: []game.StaticAbility{
 			effects.StaticWhenChosen(primalClayThree, effects.GapB53SelfBasePT(3, 3, "This creature is a 3/3 artifact creature.")),
 			effects.StaticWhenChosen(primalClayFlyer, effects.GapB53SelfBasePT(2, 2, "This creature is a 2/2 artifact creature with flying.")),

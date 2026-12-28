@@ -183,7 +183,20 @@ every surviving window and a wider candidate list.
 
 **Bots do not concede lightly.** The concede heuristic is deliberately
 conservative, on the grounds that a human playing a bot generally
-wants the finish.
+wants the finish. A bot concedes only with no hand and no creatures,
+three turns running, when an opponent can finish it: at 3 life or less
+against any creature, or, at any life total, when one creature's next hit
+loses to poison or to commander damage
+([#9306](https://github.com/krakenhavoc/cmd_and_ctrl/issues/9306),
+`concede.go`). For those two it must also have nothing but lands and mana
+artifacts, no commander it could soon cast, and have had a turn of its
+own since. At a Two-Headed Giant table it never concedes while its
+teammate is in the game
+([#9441](https://github.com/krakenhavoc/cmd_and_ctrl/issues/9441)). It still
+plays on when two creatures together would finish it, or one with double
+strike would. It can't see "players
+can't get counters" (Solemnity) on an opponent's side, so it may concede
+to poison that could not reach it.
 
 **A bot is never offered an {X} spell or ability at X=0 when X is the
 whole of what it does.** Soothsaying's "{X}: Look at the top X cards of

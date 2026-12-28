@@ -20,11 +20,9 @@ import (
 // it and uses it up (CR 603.7b); a cast or activation that does not
 // match leaves it waiting, and it ends with the turn (CR 514.2).
 //
-// The body reads the triggering event off the item. A spell is copied
-// twice from last-known information if it has already left the stack
-// ("copy that spell" does not target, CR 608.2h); an ability is copied
-// twice while it is still on the stack (CR 707.10) and not at all if it
-// has left. Copies are created, not cast or activated, so they neither
+// The body reads the triggering event off the item. The spell or ability is
+// copied twice, from last-known information if it was countered in response
+// ("copy that spell or ability" does not target, CR 608.2h). Copies are created, not cast or activated, so they neither
 // fire this again nor count toward CR 606.3's loyalty limit.
 //
 // No simplification. Guffster's Party deck request (#4184).
@@ -92,6 +90,7 @@ func repeatedReverberationCopy(g *game.Game, item *game.StackItem) error {
 			Controller:       item.Controller,
 			Count:            2,
 			ChooseNewTargets: true,
+			FromLastKnown:    true,
 		}.Apply(ctx)
 	}
 	return nil

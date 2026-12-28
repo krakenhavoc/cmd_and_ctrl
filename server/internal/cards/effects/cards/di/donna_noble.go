@@ -15,12 +15,14 @@ import (
 //	 Noble deals that much damage to target opponent.
 //	 Doctor's companion (You can have two commanders if the other is the Doctor.)"
 //
-// Soulbond is the engine's pairing (Soulbond, CR 702.95). The trigger fires once per
-// damage event Donna or her current partner is dealt (the partner is read as the
-// damage is dealt, CR 702.95), chooses its target opponent as it goes on the stack,
-// and deals Donna's damage equal to the amount of that event (last-known information
-// if she has since left, CR 608.2h; damage prevented was never dealt). Doctor's
-// companion is a deck-construction rule read off the oracle text.
+// Soulbond is the engine's pairing (Soulbond, CR 702.95). The trigger fires once
+// each time Donna or her current partner is dealt damage, for the total several
+// sources deal that creature at once (ThatMuchDamage, ADR 0108), and twice when both
+// are dealt damage together (the partner is read as the damage is dealt, CR 702.95).
+// It chooses its target opponent as it goes on the stack and deals Donna's damage
+// equal to that total (last-known information if she has since left, CR 608.2h;
+// damage prevented was never dealt). Doctor's companion is a deck-construction rule
+// read off the oracle text.
 //
 // No simplification.
 func init() {
@@ -30,7 +32,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{game.KeywordSoulbond},
 		Triggered: append(effects.Soulbond("Donna Noble"),
-			effects.Targeting(
+			effects.WithAtBatchEnd(effects.Targeting(
 				effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					if ev.Amount <= 0 {
 						return false
@@ -49,6 +51,6 @@ func init() {
 						}
 						return effects.DealDamage{Source: item.SourceCardID, Target: ts[0].ID, Amount: n}.Apply(ctx)
 					}),
-				effects.TargetPlayer("target opponent", effects.Opponent()))),
+				effects.TargetPlayer("target opponent", effects.Opponent())), effects.ThatMuchDamage())),
 	})
 }

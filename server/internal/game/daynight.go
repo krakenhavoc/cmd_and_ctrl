@@ -335,11 +335,16 @@ func (g *Game) settleDayNightLocked() bool {
 	night := g.DayNight.Designation == DesignationNight
 	for i := range g.Battlefield.Cards {
 		c := &g.Battlefield.Cards[i]
-		if len(c.Faces) != 2 {
+		// The card's own faces: under a copy the keyword is the copied
+		// text's and the face that is up is still the card's, so a
+		// double-faced copy of a daybound creature turns over once and
+		// stays (CR 702.145c, own_face.go).
+		_, faces, active := c.ownFaces()
+		if len(faces) != 2 {
 			continue // can't transform (CR 712.9), and most of the board
 		}
-		frontDaybound := c.ActiveFace == 0 && HasKeyword(c, KeywordDaybound)
-		backNightbound := c.ActiveFace == 1 && HasKeyword(c, KeywordNightbound)
+		frontDaybound := active == 0 && HasKeyword(c, KeywordDaybound)
+		backNightbound := active == 1 && HasKeyword(c, KeywordNightbound)
 		// A permanent that can't transform (Immerwolf's "Non-Human
 		// Werewolves you control can't transform") stays as it is:
 		// "can't" beats the daybound / nightbound instruction (CR 101.2).
@@ -408,10 +413,13 @@ func (g *Game) dayNightEntryLocked(cardID uuid.UUID) bool {
 		return false
 	}
 	card := findBattlefieldCard(g, cardID)
-	if card == nil || card.ActiveFace != 0 || !HasKeyword(card, KeywordDaybound) || !CanTransform(*card) {
+	if card == nil || !HasKeyword(card, KeywordDaybound) || !CanTransform(*card) {
 		return false
 	}
-	card.SetFace(1)
+	if _, _, active := card.ownFaces(); active != 0 {
+		return false
+	}
+	card.turnToFace(1)
 	card.effective = nil
 	g.layerVersion.Add(1)
 	return true

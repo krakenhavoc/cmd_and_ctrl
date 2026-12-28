@@ -34,7 +34,9 @@ func init() {
 		PrintedKeywords: []string{"menace"},
 		CantGainLife:    effects.PlayersCantGainLife(),
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, effects.AnotherCreatureEvent, "Rampaging Ferocidon — 1 damage to that creature's controller", rampagingFerocidonPing),
+			effects.TriggerWithPurpose(
+				effects.On(game.EventETB, effects.AnotherCreatureEvent, "Rampaging Ferocidon — 1 damage to that creature's controller", rampagingFerocidonPing),
+				game.Purpose{Fires: game.FiresOpponentCreatureEnters, EntererLosesLife: 1, EntererAnyPlayer: true}),
 		},
 	})
 }
