@@ -20,7 +20,7 @@ func OldB824DamageEachCreatureForEachAura(perAura int) func(*game.StackItem, *Co
 				if !c.IsCreature() {
 					continue
 				}
-				n := perAura * B18AurasAttachedTo(ctx.Game, c.InstanceID)
+				n := perAura * B18AurasAttachedTo(ctx.Game, ctx.Controller(), c.InstanceID)
 				if n <= 0 {
 					continue
 				}

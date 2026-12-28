@@ -32,9 +32,9 @@ func init() {
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEntersIf(func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
-				return deathbringerRegentCondition(g, source.InstanceID)
+				return deathbringerRegentCondition(g, source.Controller, source.InstanceID)
 			}, "Deathbringer Regent — destroy all other creatures", func(g *game.Game, item *game.StackItem) error {
-				if !deathbringerRegentCondition(g, item.SourceCardID) {
+				if !deathbringerRegentCondition(g, item.Controller, item.SourceCardID) {
 					return nil
 				}
 				return effects.DestroyAllMatching{
@@ -47,16 +47,19 @@ func init() {
 
 // deathbringerRegentCondition is "you cast it from your hand and there
 // are five or more other creatures on the battlefield".
-func deathbringerRegentCondition(g *game.Game, self uuid.UUID) bool {
+func deathbringerRegentCondition(g *game.Game, viewer, self uuid.UUID) bool {
 	if !effects.B30CastFromHand(g, self) {
 		return false
 	}
-	return deathbringerRegentOtherCreatures(g, self) >= 5
+	return deathbringerRegentOtherCreatures(g, viewer, self) >= 5
 }
 
-func deathbringerRegentOtherCreatures(g *game.Game, self uuid.UUID) int {
+func deathbringerRegentOtherCreatures(g *game.Game, viewer, self uuid.UUID) int {
 	n := 0
 	for _, c := range g.BattlefieldCardsForEffect() {
+		if !g.SeesForEffect(viewer, &c) {
+			continue
+		}
 		if c.InstanceID != self && c.IsCreature() {
 			n++
 		}

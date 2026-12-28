@@ -41,7 +41,7 @@ func init() {
 					return false
 				}
 				c, ok := g.LookupCardForEffect(ev.CardID)
-				return ok && c.IsCreature() && (c.IsEnchantment() || effects.B18AurasAttachedTo(g, c.InstanceID) > 0)
+				return ok && c.IsCreature() && (c.IsEnchantment() || effects.B18AurasAttachedTo(g, source.Controller, c.InstanceID) > 0)
 			}, "Kestia, the Cultivator — an enchanted creature or enchantment creature you control attacked: draw a card",
 				effects.Do(effects.DrawCards{N: 1})),
 		},

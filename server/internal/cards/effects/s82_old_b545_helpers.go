@@ -14,9 +14,12 @@ import (
 // given creature type, other than the source, read as the ability resolves
 // through the layered view, so a changeling counts (CR 702.73a). No
 // controller clause: "each other attacking Kithkin" is every player's.
-func S82OldB545OtherAttackingOfSubtype(g *game.Game, source uuid.UUID, subtype string) int {
+func S82OldB545OtherAttackingOfSubtype(g *game.Game, viewer, source uuid.UUID, subtype string) int {
 	n := 0
 	for _, c := range g.BattlefieldCardsForEffect() {
+		if !g.SeesForEffect(viewer, &c) {
+			continue
+		}
 		if c.InstanceID != source && c.IsCreature() && c.AttackingTarget != uuid.Nil && c.HasSubtypeWord(subtype) {
 			n++
 		}

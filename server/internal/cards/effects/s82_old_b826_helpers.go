@@ -113,10 +113,13 @@ func OldB826CountSubtypes(g *game.Game, controller uuid.UUID, subtypes ...string
 
 // OldB826GreenCreatures counts the green creatures on the battlefield,
 // whoever controls them.
-func OldB826GreenCreatures(g *game.Game) int {
+func OldB826GreenCreatures(g *game.Game, viewer uuid.UUID) int {
 	n := 0
 	for i := range g.Battlefield.Cards {
 		c := &g.Battlefield.Cards[i]
+		if !g.SeesForEffect(viewer, c) {
+			continue
+		}
 		if c.IsCreature() && c.HasColorWord("G") {
 			n++
 		}

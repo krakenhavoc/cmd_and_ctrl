@@ -23,9 +23,12 @@ func init() {
 			Layer:     game.Layer7PT,
 			SubLayer:  game.SubLayer7A_CDA,
 			AppliesTo: effects.SelfOnly,
-			Apply: func(c *game.Characteristic, _ *game.Card, g *game.Game, _ *game.Card) {
+			Apply: func(c *game.Characteristic, _ *game.Card, g *game.Game, source *game.Card) {
 				n := 0
 				for _, p := range g.Battlefield.Cards {
+					if !g.SeesForEffect(source.Controller, &p) {
+						continue
+					}
 					if p.IsCreature() {
 						n++
 					}

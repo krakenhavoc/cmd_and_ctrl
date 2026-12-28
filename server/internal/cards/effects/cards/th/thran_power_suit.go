@@ -43,13 +43,16 @@ func init() {
 			Layer:     game.Layer7PT,
 			SubLayer:  game.SubLayer7C_Modify,
 			AppliesTo: effects.AttachedToSource,
-			Apply: func(c *game.Characteristic, target *game.Card, g *game.Game, _ *game.Card) {
+			Apply: func(c *game.Characteristic, target *game.Card, g *game.Game, source *game.Card) {
 				if g == nil || target == nil {
 					return
 				}
 				n := 0
 				for i := range g.Battlefield.Cards {
 					att := &g.Battlefield.Cards[i]
+					if !g.SeesForEffect(source.Controller, att) {
+						continue
+					}
 					if att.IsAttachedTo(target.InstanceID) && (att.HasSubtype("Aura") || att.HasSubtype("Equipment")) {
 						n++
 					}

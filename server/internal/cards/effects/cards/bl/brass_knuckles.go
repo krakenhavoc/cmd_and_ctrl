@@ -28,8 +28,8 @@ func init() {
 		Name:         "Brass Knuckles",
 		Completeness: effects.CompletenessFull,
 		Static: []game.StaticAbility{
-			effects.GrantToAttachedWhile(func(host *game.Card, g *game.Game, _ *game.Card) bool {
-				return effects.S82SncEquipmentAttachedTo(g, host.InstanceID) >= 2
+			effects.GrantToAttachedWhile(func(host *game.Card, g *game.Game, source *game.Card) bool {
+				return effects.S82SncEquipmentAttachedTo(g, source.Controller, host.InstanceID) >= 2
 			}, "double strike"),
 		},
 		Activated: []effects.ActivatedAbility{effects.EquipAbility("{1}")},

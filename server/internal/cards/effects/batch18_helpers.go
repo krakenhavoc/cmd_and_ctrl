@@ -61,9 +61,12 @@ func B18ControlsYourCommander(g *game.Game, player uuid.UUID) bool {
 // the battlefield for anything whose AttachedTo points at the card
 // (#379's relation) and is an Aura right now; an Equipment does not
 // count.
-func B18AurasAttachedTo(g *game.Game, cardID uuid.UUID) int {
+func B18AurasAttachedTo(g *game.Game, viewer, cardID uuid.UUID) int {
 	n := 0
 	for _, a := range g.BattlefieldCardsForEffect() {
+		if !g.SeesForEffect(viewer, &a) {
+			continue
+		}
 		if a.IsAttachedTo(cardID) && a.IsAura() {
 			n++
 		}

@@ -38,9 +38,12 @@ func AfrB18OptionalBeholdChosen(article, subtype string) game.AdditionalCost {
 
 // afrB18TotalPowerOfAttackingCreatures is the sum of the current power of
 // every attacking creature on the battlefield, whoever controls it.
-func AfrB18TotalPowerOfAttackingCreatures(g *game.Game) int {
+func AfrB18TotalPowerOfAttackingCreatures(g *game.Game, viewer uuid.UUID) int {
 	total := 0
 	for _, c := range g.BattlefieldCardsForEffect() {
+		if !g.SeesForEffect(viewer, &c) {
+			continue
+		}
 		if c.IsCreature() && c.AttackingTarget != uuid.Nil {
 			total += c.CurrentPower()
 		}

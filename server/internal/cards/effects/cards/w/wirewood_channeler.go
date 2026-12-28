@@ -26,13 +26,16 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		ManaAbilities: []effects.ManaAbility{{
 			Cost: effects.ManaAbilityCost{Tap: true},
-			ProducedAmount: effects.ProducedOneColor(func(g *game.Game, _, source uuid.UUID) int {
+			ProducedAmount: effects.ProducedOneColor(func(g *game.Game, controller, source uuid.UUID) int {
 				elf := "Elf"
 				if src, ok := g.LookupCardForEffect(source); ok {
 					elf = src.TextSubtype("Elf")
 				}
 				n := 0
 				for _, c := range g.BattlefieldCardsForEffect() {
+					if !g.SeesForEffect(controller, &c) {
+						continue
+					}
 					if c.HasSubtype(elf) {
 						n++
 					}

@@ -9,13 +9,16 @@ import (
 // OldD025SharedCreatureTypeCount counts the OTHER creatures on the battlefield
 // that share a creature type with host (Alpha Status). It walks
 // g.Battlefield.Cards directly because it runs inside a layer pass.
-func OldD025SharedCreatureTypeCount(g *game.Game, host *game.Card) int {
+func OldD025SharedCreatureTypeCount(g *game.Game, viewer uuid.UUID, host *game.Card) int {
 	if g == nil || g.Battlefield == nil || host == nil {
 		return 0
 	}
 	n := 0
 	for i := range g.Battlefield.Cards {
 		other := &g.Battlefield.Cards[i]
+		if !g.SeesForEffect(viewer, other) {
+			continue
+		}
 		if other.InstanceID == host.InstanceID || !other.IsCreature() {
 			continue
 		}

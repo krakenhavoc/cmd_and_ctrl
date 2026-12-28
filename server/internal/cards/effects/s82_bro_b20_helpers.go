@@ -25,10 +25,13 @@ var S82BroB20DragonEngineDiscard = MayYes("confirm/phyrexian-dragon-engine-disca
 
 // s82BroB20AttackingCreatures counts the creatures attacking right now,
 // whoever controls them: "X is the number of attacking creatures".
-func S82BroB20AttackingCreatures(g *game.Game) int {
+func S82BroB20AttackingCreatures(g *game.Game, viewer uuid.UUID) int {
 	n := 0
 	for i := range g.Battlefield.Cards {
 		c := &g.Battlefield.Cards[i]
+		if !g.SeesForEffect(viewer, c) {
+			continue
+		}
 		if c.AttackingTarget != uuid.Nil && c.IsCreature() {
 			n++
 		}

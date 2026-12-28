@@ -82,9 +82,12 @@ func S82OldB565IceCounterOnTheTarget(g *game.Game, item *game.StackItem) error {
 // S82OldB565SnowPermanentsOnTheBattlefield counts every snow permanent,
 // whoever controls it, read through the layers so far (an ice-counter
 // permanent has been made snow by layer 4 before layer 7 asks).
-func S82OldB565SnowPermanentsOnTheBattlefield(g *game.Game) int {
+func S82OldB565SnowPermanentsOnTheBattlefield(g *game.Game, viewer uuid.UUID) int {
 	n := 0
 	for i := range g.Battlefield.Cards {
+		if !g.SeesForEffect(viewer, &g.Battlefield.Cards[i]) {
+			continue
+		}
 		if g.Battlefield.Cards[i].HasSupertype("snow") {
 			n++
 		}

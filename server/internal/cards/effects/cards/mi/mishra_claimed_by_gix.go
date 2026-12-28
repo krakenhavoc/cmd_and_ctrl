@@ -37,7 +37,7 @@ func init() {
 			}, "Mishra, Claimed by Gix — each opponent loses X life and you gain X life; meld with Phyrexian Dragon Engine",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
-					x := effects.S82BroB20AttackingCreatures(g)
+					x := effects.S82BroB20AttackingCreatures(g, item.Controller)
 					if x > 0 {
 						if err := (effects.EachOpponentLosesLife{N: x}).Apply(ctx); err != nil {
 							return err

@@ -38,9 +38,12 @@ func init() {
 			effects.Targeting(effects.WhenThisEnters("Case of the Market Melee — it deals 1 damage to any target", caseOfTheMarketMeleePing),
 				effects.TargetAny()),
 			effects.ToSolve("Case of the Market Melee — to solve: three or more creatures are damaged",
-				func(g *game.Game, _, _ uuid.UUID) bool {
+				func(g *game.Game, controller, _ uuid.UUID) bool {
 					n := 0
 					for _, c := range g.BattlefieldCardsForEffect() {
+						if !g.SeesForEffect(controller, &c) {
+							continue
+						}
 						if c.IsCreature() && c.DamageMarked > 0 {
 							n++
 						}

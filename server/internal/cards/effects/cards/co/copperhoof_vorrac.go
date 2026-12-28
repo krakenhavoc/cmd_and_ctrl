@@ -31,6 +31,9 @@ func init() {
 			Apply: func(c *game.Characteristic, _ *game.Card, g *game.Game, source *game.Card) {
 				n := 0
 				for _, p := range g.BattlefieldCardsForEffect() {
+					if !g.SeesForEffect(source.Controller, &p) {
+						continue
+					}
 					if g.IsOpponent(source.Controller, p.Controller) && !p.Tapped {
 						n++
 					}

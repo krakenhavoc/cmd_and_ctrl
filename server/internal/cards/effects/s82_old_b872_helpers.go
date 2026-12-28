@@ -48,7 +48,7 @@ func OldB872PumpPerAttachedAura(power, toughness int, label string) game.StaticA
 			return target.InstanceID == source.InstanceID
 		},
 		Apply: func(c *game.Characteristic, target *game.Card, g *game.Game, _ *game.Card) {
-			n := B18AurasAttachedTo(g, target.InstanceID)
+			n := B18AurasAttachedTo(g, target.Controller, target.InstanceID)
 			c.Power += power * n
 			c.Toughness += toughness * n
 		},

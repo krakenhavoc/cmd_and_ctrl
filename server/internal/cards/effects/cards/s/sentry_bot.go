@@ -11,6 +11,9 @@ var sentryBotPaid = effects.EnergyPaid("pay-unless/sentry-bot-counters",
 	func(g *game.Game, item *game.StackItem) error {
 		var mine []uuid.UUID
 		for _, c := range g.Battlefield.Cards {
+			if !g.SeesForEffect(item.Controller, &c) {
+				continue
+			}
 			if c.Controller == item.Controller && c.IsCreature() {
 				mine = append(mine, c.InstanceID)
 			}
@@ -57,6 +60,9 @@ func init() {
 				func(g *game.Game, item *game.StackItem) error {
 					n := 0
 					for _, c := range g.Battlefield.Cards {
+						if !g.SeesForEffect(item.Controller, &c) {
+							continue
+						}
 						if attackingYou(g, item.Controller, c) {
 							n++
 						}

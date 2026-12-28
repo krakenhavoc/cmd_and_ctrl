@@ -37,11 +37,14 @@ func init() {
 			Layer:     game.Layer7PT,
 			SubLayer:  game.SubLayer7C_Modify,
 			AppliesTo: effects.SelfOnly,
-			Apply: func(c *game.Characteristic, target *game.Card, g *game.Game, _ *game.Card) {
+			Apply: func(c *game.Characteristic, target *game.Card, g *game.Game, source *game.Card) {
 				if g == nil || target == nil {
 					return
 				}
 				for _, a := range g.BattlefieldCardsForEffect() {
+					if !g.SeesForEffect(source.Controller, &a) {
+						continue
+					}
 					if a.HasSubtype("Equipment") && a.IsAttachedTo(target.InstanceID) {
 						c.Power += 2
 					}

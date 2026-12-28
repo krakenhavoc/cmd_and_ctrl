@@ -41,6 +41,9 @@ func S82BnsB51CowardsOpponentsControl(g *game.Game, source *game.Card) int {
 	you, coward := source.Controller, source.TextSubtype("Coward")
 	n := 0
 	for _, c := range g.BattlefieldCardsForEffect() {
+		if !g.SeesForEffect(you, &c) {
+			continue
+		}
 		if g.IsOpponent(you, c.Controller) && c.IsCreature() && c.HasSubtype(coward) {
 			n++
 		}
