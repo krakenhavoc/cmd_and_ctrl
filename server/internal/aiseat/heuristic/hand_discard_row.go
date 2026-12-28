@@ -56,10 +56,14 @@ func (p *Policy) handDiscardRowValue(st *state, m legal.Move, cp activateParams)
 		return v, why, true
 	}
 	var ps purposeSet
-	ps.add(p.cycledRowPurpose(row.Purpose))
+	// #8753 (cycled_targets.go): tokens for the {X} its trigger pays.
+	pv, x := p.paidXTokens(st, p.cycledRowPurpose(row.Purpose), row, cp.XValue)
+	ps.add(pv)
 	if row.Purpose != nil && p.purposePriced(ps) {
-		v += p.purposeValue(st, ps, cp.XValue, nil, false)
+		v += p.purposeValue(st, ps, x, nil, false)
 	}
+	// #8753: and the trigger its cycling sets off.
+	v += p.cycleTriggerValue(st, card, row, cp.XValue)
 	v -= p.discardsCost(st, card.InstanceID, []string{card.InstanceID})
 	return v, "activate from hand (discarding the card)", true
 }

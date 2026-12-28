@@ -32,7 +32,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{effects.Cycling("{2}{G}")},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(
+			effects.TriggerWithPurpose(effects.Targeting(
 				effects.Optional(
 					effects.InGraveyard(effects.On(game.EventCycle, effects.Self, "Primal Boost — cycled: you may have target creature get +1/+1 until end of turn",
 						func(g *game.Game, item *game.StackItem) error {
@@ -44,7 +44,7 @@ func init() {
 						})),
 					"Primal Boost — have target creature get +1/+1 until end of turn?"),
 				effects.TargetCreature("target creature"),
-			),
+			), effects.ForTargets(effects.BenefitUntilEOT(0, 1, 1))),
 		},
 	})
 }

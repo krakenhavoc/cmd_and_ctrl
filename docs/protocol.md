@@ -5036,7 +5036,7 @@ Every field is omitted when zero.
 | `creature_tokens` | how many of `tokens` are creature tokens, which trigger "whenever a creature enters" rows ([#3165](https://github.com/krakenhavoc/cmd_and_ctrl/issues/3165)) | Dragon Fodder 2 |
 | `creature_token_size_x` | on a `cycled_payoff` row: its one creature token is X/X, X the activation's announced X, so `tokens` and `creature_tokens` stay absent; `creature_token_keywords` may give its keywords (#8705) | Shark Typhoon's cycling, `flying` |
 | `cycled_payoff` | on a cycling row of a card with a "when you cycle this card" trigger on itself: beside the row's own `draws`, the purpose declares what that trigger does (#8705) | Shark Typhoon's X/X Shark; Decree of Pain's `sweep` of -2/-2; Valor's Flagship's `tokens_counted` `x` Pilots |
-| `tokens_counted` | on a triggered row that `fires` on `self_dies`, `self_attacks` or `your_upkeep` (Mycoloth, [#7618](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7618)), or an activated row of the controller's own: what of its source counts the creature tokens it creates, each `creature_token_power`/`creature_token_toughness`, so `tokens` stays absent ([#6917](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6917)): `source_plus_one_counters` (its +1/+1 counters), `source_counters` (every counter on it, of any kind) or `source_power` (its power), or, on an activated row only, `lands_you_control` (the lands its controller controls, [#7912](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7912)); on the card itself or a `cycled_payoff` row only, `x` (the X its spell was cast with, [#8015](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8015), or its cycling's, #8705) | Hangarback Walker's dies trigger `source_plus_one_counters`, 1/1; Twitching Doll's sacrifice row `source_counters`, 2/2; Elenda, the Dusk Rose's dies trigger `source_power`, 1/1; Garruk, Primal Hunter's −6 `lands_you_control`, 6/6; Secure the Wastes `x`, 1/1 |
+| `tokens_counted` | on a triggered row that `fires` on `self_dies`, `self_attacks` or `your_upkeep` (Mycoloth, [#7618](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7618)), or an activated row of the controller's own: what of its source counts the creature tokens it creates, each `creature_token_power`/`creature_token_toughness`, so `tokens` stays absent ([#6917](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6917)): `source_plus_one_counters` (its +1/+1 counters), `source_counters` (every counter on it, of any kind) or `source_power` (its power), or, on an activated row only, `lands_you_control` (the lands its controller controls, [#7912](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7912)); on the card itself or a `cycled_payoff` row only, `x` (the X its spell was cast with, [#8015](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8015), or its cycling's, #8705), and on a `cycled_payoff` row only `paid_x` (the {X} its controller pays as the cycle trigger resolves, [#8753](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8753)) | Hangarback Walker's dies trigger `source_plus_one_counters`, 1/1; Twitching Doll's sacrifice row `source_counters`, 2/2; Elenda, the Dusk Rose's dies trigger `source_power`, 1/1; Garruk, Primal Hunter's −6 `lands_you_control`, 6/6; Secure the Wastes `x`, 1/1 |
 | `creature_token_keywords` | beside `creature_token_power`/`creature_token_toughness`: each creature token's keyword abilities, comma separated and lowercase ([#7011](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7011)). The bot prices a token with a declared body as a creature of that body | Migratory Route `flying` (four 1/1 Birds) |
 | `face_down` | the face-down 2/2 creatures it puts onto the battlefield under its controller's control, on a `fires` row by one firing: a manifest or a cloak ([#7916](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7916)). They are not tokens, so `tokens` and `creature_tokens` don't count them. A removal's face-down 2/2 for its target's controller is the target entry's `returns.face_down`. The bot prices each one as a 2/2 creature token's body | Mastery of the Unseen's `{3}{W}` manifest 1, Veiled Ascension's `your_upkeep` cloak 1, Ethereal Ambush 2 |
 | `face_down_from_hand` | those `face_down` cards are picked from its controller's own hand ([#7916](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7916)). Not a discard, so `discards` stays absent. Never without `face_down`. The bot takes off what the cards it would pick are worth to it | Scroll of Fate |
@@ -5645,6 +5645,20 @@ carry it; the attach row names a target and the unattach row names none.
 It is public bot data, like `equip`, and absent on other rows. The client
 carries the optional field without using it. Reconfigure stays distinct
 from equip, including for effects that change equip timing.
+
+## A cycling row says what its cycle trigger does (#8753, 2026-12-28)
+
+Additive, `v` unmoved.
+
+- **`cycle_trigger` on a cycling row in `zone_abilities[i]`**: the card's own
+  "when you cycle this card" trigger (CR 702.29c), when cycling it sets off
+  exactly one and that trigger declares a purpose or has one target clause.
+  `{label, may?, purpose?, targets?}`: the trigger row's label, whether it is a
+  "you may", the `purpose` its row declares, and its clause as a
+  `LegalTargetsView` with what it could take now. A clause bounded by the
+  cycling's X reads as one bounded by an announced X (Webstrike Elite's
+  `mana_value_equals_x` with `mana_values`; Rampaging War Mammoth's
+  `count_from_x`). It rides the row, so the hand's owner alone gets it.
 
 ## A Class's level row says what the level adds (#7080, 2026-12-21)
 

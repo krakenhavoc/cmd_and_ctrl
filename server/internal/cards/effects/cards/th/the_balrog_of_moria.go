@@ -34,7 +34,7 @@ func init() {
 		Name:            "The Balrog of Moria",
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"trample", "haste"},
-		Activated:       []effects.ActivatedAbility{effects.Cycling("{3}{R}")},
+		Activated:       []effects.ActivatedAbility{effects.CycledPayoff(effects.Cycling("{3}{R}"), game.Purpose{Tokens: 2})},
 		Triggered: []game.TriggeredAbility{
 			effects.Optional(
 				effects.WhenThisDies("The Balrog of Moria — exile it",

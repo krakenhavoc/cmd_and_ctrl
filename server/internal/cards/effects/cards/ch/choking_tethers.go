@@ -32,13 +32,13 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{effects.Cycling("{1}{U}")},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(
+			effects.TriggerWithPurpose(effects.Targeting(
 				effects.Optional(
 					effects.InGraveyard(effects.On(game.EventCycle, effects.Self, "Choking Tethers — cycled: you may tap target creature",
 						effects.TapTheFirstLegalTarget)),
 					"Choking Tethers — tap target creature?"),
 				effects.TargetCreature("target creature"),
-			),
+			), effects.ForTargets(effects.TapsTarget(0))),
 		},
 	})
 }

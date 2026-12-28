@@ -28,13 +28,13 @@ func init() {
 		OnResolve:    effects.DamageToFirstTargetStep(7),
 		Activated:    []effects.ActivatedAbility{effects.Cycling("{3}{R}")},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(
+			effects.TriggerWithPurpose(effects.Targeting(
 				effects.Optional(
 					effects.InGraveyard(effects.On(game.EventCycle, effects.Self, "Deem Worthy — cycled: you may have it deal 2 damage to target creature",
 						effects.GapB171DamageFirstTarget(2))),
 					"Deem Worthy — deal 2 damage to target creature?"),
 				effects.TargetCreature("target creature"),
-			),
+			), effects.ForTargets(effects.DamageToTarget(0, 2))),
 		},
 	})
 }

@@ -58,6 +58,10 @@ func TestCyclingCardsDeclareAHandAbility(t *testing.T) {
 		if tc.tutors {
 			want = game.Purpose{Answers: game.AnswerValue, Tutors: 1, TutorsLandToHand: 1}
 		}
+		if tc.name == "Magmakin Artillerist" {
+			// #8753: and what its own cycle trigger does.
+			want.CycledPayoff, want.DamageEachOpponent = true, 1
+		}
 		if ab.Purpose != want {
 			t.Errorf("%s: purpose %+v, want %+v", tc.name, ab.Purpose, want)
 		}

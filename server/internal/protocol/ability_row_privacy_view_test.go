@@ -88,6 +88,10 @@ var activatedRowScopes = map[string]rowScope{
 	"EnchantedControllerOnly": rowPublic, "XValues": rowPublic,
 	// #2449: the printed equip keyword (CR 702.6).
 	"Equip": rowPublic, "Reconfigure": rowPublic, "UntapSelf": rowPublic,
+	// #8753: the card's own cycle trigger, off the catalog, and its legal
+	// targets, public objects as LegalTargets' are. The row itself is on a
+	// hand card, which reaches its owner alone.
+	"CycleTrigger": rowPublic,
 	// #7080: a Class level row's gated purposes, read off the catalog like Purpose.
 	"LevelAdds": rowPublic,
 	// #7080: the anthems the level would turn on, and the creatures on the

@@ -210,9 +210,10 @@ const CantBlockDeckID = "cantblock-battle"
 // Scryfall dump behind it: the empty id (BattleDeck), exert-battle,
 // monolith-battle, answers-battle, tricks-battle, thopter-battle and
 // ghast-battle, and xpumps-battle (#4976). cantblock-battle (#4977) is
-// one too. haste-battle (#4981) is one too, and counters-battle (#8250).
+// one too. haste-battle (#4981) is one too, and counters-battle (#8250),
+// and cycling-battle (#8753).
 func IsSynthetic(id string) bool {
-	if id == CountersDeckID {
+	if id == CountersDeckID || id == CyclingDeckID {
 		return true
 	}
 	if id == HasteDeckID {
