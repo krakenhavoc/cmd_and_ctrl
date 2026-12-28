@@ -27,10 +27,18 @@ package heuristic
 // confirmLifeAttack is what to add to costValue's price of a confirm that
 // pays life: 0 or less, 0 with the switch off.
 func (p *Policy) confirmLifeAttack(st *state, life int) float64 {
+	if st.myEval == nil {
+		return 0
+	}
+	return p.confirmLifeAttackAt(st, st.myEval.Life, life)
+}
+
+// confirmLifeAttackAt is confirmLifeAttack for a prompt that will come at
+// now life: the ward a cast is about to meet (ward_agrees.go).
+func (p *Policy) confirmLifeAttackAt(st *state, now, life int) float64 {
 	if !p.cfg.ConfirmLifeReadsAttack || life <= 0 || st.myEval == nil || p.ownTurnNext(st) {
 		return 0
 	}
-	now := st.myEval.Life
 	left := max(now-p.attackReach(st), life)
 	if left >= now {
 		return 0
