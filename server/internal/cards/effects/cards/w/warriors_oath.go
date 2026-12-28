@@ -1,6 +1,8 @@
 package cardsw
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -17,6 +19,7 @@ func init() {
 		OracleID:     "574044cf-2e2f-4b5c-b4d1-cf05ba814ab2",
 		Name:         "Warrior's Oath",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{LosesAtExtraTurnEnd: true},
 		OnResolve:    effects.ExtraTurnThenLoseAtItsEndStep("Warrior's Oath — you lose the game"),
 	})
 }

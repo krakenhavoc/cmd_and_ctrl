@@ -24,7 +24,7 @@ func init() {
 		OracleID:     "324af60d-142b-4b6c-afe9-6aa36267d5ee",
 		Name:         "Chance for Glory",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerSurvive},
+		Purpose:      game.Purpose{Answers: game.AnswerSurvive, LosesAtExtraTurnEnd: true},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if err := (effects.GrantKeywordUntilEOT{
 				Match:    effects.And(effects.Creature(), effects.YouControl()),

@@ -30,6 +30,10 @@ import (
 // battlefield without being cast, or cast for its mana cost, did not
 // emerge. The discard is the controller's choice.
 //
+// The loot declares Fires creature_emerges (#9597), so the bot credits an
+// emerge cast with it, and nothing when Xeketh is the creature
+// sacrificed.
+//
 // No simplification.
 func init() {
 	effects.Register(effects.Spec{
@@ -38,9 +42,12 @@ func init() {
 		Completeness:            effects.CompletenessFull,
 		GrantedAlternativeCosts: []game.GrantedAlternativeCost{effects.EmergeForSeaMonsterSpellsYouCast()},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, xekethEmergedCreatureEntered,
+			effects.TriggerWithPurpose(effects.On(game.EventETB, xekethEmergedCreatureEntered,
 				"Xeketh, Revenist Faithful — draw two cards, then discard a card",
 				xekethLoot),
+				// #9597: the loot of an emerged creature, a frequency of its
+				// own so no creature_enters reader prices it on every entry.
+				game.Purpose{Fires: game.FiresCreatureEmerges, Draws: 2, Discards: 1}),
 		},
 	})
 }

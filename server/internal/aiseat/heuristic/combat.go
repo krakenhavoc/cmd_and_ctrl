@@ -618,6 +618,14 @@ func (p *Policy) decideAttackAny(st *state, moves []legal.Move) (aiseat.Decision
 		atk := st.bf[ap.Attacker]
 		def := st.evals[ap.Target]
 		if atk != nil && def == nil {
+			// #9673: the bot's own battle (attack_battle.go).
+			if b := st.bf[ap.Target]; b != nil && isType(b, "battle") {
+				v, reason, ok := p.battleAttack(st, moves[i], atk, home, push, secured, keepHome, bodies)
+				if ok && (best < 0 || v > bestVal) {
+					best, bestVal, bestReason = i, v, reason
+				}
+				continue
+			}
 			// An opponent's planeswalker (attack_walker.go).
 			v, reason, ok := p.walkerAttack(st, moves[i], atk, home, push, secured, keepHome, bodies)
 			if ok && (best < 0 || v > bestVal) {

@@ -135,6 +135,12 @@ type PermanentConfig struct {
 	// baseline and the arena's `heuristic-castenterflat`) a creature spell
 	// is priced by its own body and rows alone.
 	PriceCastEnterPayoffs bool
+	// PriceEmergeEnterPayoffs adds, to an emerge cast, what the bot's own
+	// `fires: creature_emerges` rows pay as the emerged creature enters
+	// (Xeketh's loot), unless the cost sacrifices the row's source
+	// (emerge_enter_payoff.go, #9597). Off (the baseline and
+	// `heuristic-without:PriceEmergeEnterPayoffs`) the row is not read.
+	PriceEmergeEnterPayoffs bool
 	// PriceSacrificePayoffs prices an optional "you may sacrifice X.
 	// When you do, <payoff>" prompt whose trigger row declares the payoff
 	// (Purpose.SacrificePayoff, #6984, sacrifice_payoff.go) as the payoff
@@ -622,6 +628,8 @@ func permanentDefaults(c *PermanentConfig) {
 	c.PriceGodDevotion = true
 	c.PriceTokenPayoffs = true
 	c.PriceCastEnterPayoffs = true
+	// #9597: and an emerge cast Xeketh's loot.
+	c.PriceEmergeEnterPayoffs = true
 	// #6984: an optional sacrifice is worth its payoff.
 	c.PriceSacrificePayoffs = true
 	// #7668: Bolg of the North, Cavalier of Night, Cornered Crook.
@@ -770,6 +778,7 @@ func permanentBaseline(c *PermanentConfig) {
 	c.PriceTokenPayoffs = false
 	// #7317: and on creature spells.
 	c.PriceCastEnterPayoffs = false
+	c.PriceEmergeEnterPayoffs = false
 	c.PriceSacrificePayoffs = false
 	c.PriceNamedSacrificePayoffs = false
 	c.SacrificePickReadsPayoff = false

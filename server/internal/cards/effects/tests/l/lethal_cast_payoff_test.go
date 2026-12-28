@@ -35,6 +35,11 @@ func TestCastPayoffDeclarations(t *testing.T) {
 		{"111889d4-bcca-4b1f-ad48-3077e2f5136f", "Fiery Inscription", is(2)},
 		{"3268251a-8292-44f9-9267-c961b182f739", "Y'shtola, Night's Blessed", game.CastPayoff{Spells: game.CastPayoffNoncreature, MinManaValue: 3, DamageEachOpponent: 2}},
 		{"10d482fd-e034-4187-b148-51fe15885360", "Sunbird's Invocation", game.CastPayoff{FreeCast: true, FromHand: true}},
+		// #9665: the copies a copy engine makes of the spell.
+		{"4a7a5ea9-b633-459f-bcd4-40de53afce0e", "Swarm Intelligence", game.CastPayoff{Spells: game.CastPayoffInstantOrSorcery, Copies: 1}},
+		{"6629a48b-be9a-4636-8add-69d096a1ca7e", "Double Vision", game.CastPayoff{Spells: game.CastPayoffInstantOrSorcery, FirstEachTurn: true, Copies: 1}},
+		{"53231b31-fb3c-4b30-bfe9-0ee8e754247b", "Chandra, Hope's Beacon", game.CastPayoff{Spells: game.CastPayoffInstantOrSorcery, FirstEachTurn: true, Copies: 1}},
+		{"dd4cf149-2fae-40e5-b50b-639f6bcec65e", "Thousand-Year Storm", game.CastPayoff{Spells: game.CastPayoffInstantOrSorcery, CopiesEarlierCasts: true}},
 	}
 	for _, c := range cases {
 		spec, ok := effects.Lookup(c.oracle)
@@ -80,6 +85,9 @@ func TestCastPayoffGuard(t *testing.T) {
 		{"pays nothing", effects.PurposeOnTriggered, game.Purpose{CastPayoff: &game.CastPayoff{Spells: "noncreature"}}, "pays nothing"},
 		{"an unknown kind", effects.PurposeOnTriggered, game.Purpose{CastPayoff: &game.CastPayoff{Spells: "artifact", DamageEachOpponent: 1}}, "unknown kind"},
 		{"a negative amount", effects.PurposeOnTriggered, game.Purpose{CastPayoff: &game.CastPayoff{DamageEachOpponent: -1}}, "negative"},
+		{"a copy engine", effects.PurposeOnTriggered, game.Purpose{CastPayoff: &game.CastPayoff{Spells: game.CastPayoffInstantOrSorcery, Copies: 1}}, ""},
+		{"a negative copy count", effects.PurposeOnTriggered, game.Purpose{CastPayoff: &game.CastPayoff{Copies: -1, DamageEachOpponent: 1}}, "negative"},
+		{"copies counted two ways", effects.PurposeOnTriggered, game.Purpose{CastPayoff: &game.CastPayoff{Copies: 1, CopiesEarlierCasts: true}}, "pick one"},
 		{"a doubler on a row", effects.PurposeOnTriggered, game.Purpose{InstantSorceryExtraTriggers: 1}, "off the card"},
 		{"a team pump on a spell's mode", effects.PurposeOnSpellMode, game.Purpose{TeamPump: &game.Pump{Keywords: []string{"double strike"}}}, ""},
 	}

@@ -213,6 +213,25 @@ test.describe("Two-Headed Giant table (#8521)", () => {
       await expect(entry(1)).toContainText(String(team1.life));
       await expect(entry(2)).toContainText(L.teamName(2));
 
+      // #9950: each team sits together (CR 810.3): Carol, Alice's
+      // teammate, beside her in the bottom row, Bob and Dave across.
+      const slot = (pos: string) =>
+        page.locator(`.board .slot[data-pos="${pos}"]`);
+      await expect(slot("next")).toHaveAttribute("data-team", "1");
+      await expect(slot("across")).toHaveAttribute("data-team", "2");
+      await expect(slot("across_next")).toHaveAttribute("data-team", "2");
+      // One plate per team on the board: "Your team" for Alice's, each
+      // with its shared life said once, and no seat repeating it.
+      const plate = (n: number) =>
+        page.getByRole("group", { name: L.teamPlate(n), exact: true });
+      await expect(plate(1)).toContainText(L.yourTeam);
+      await expect(plate(1)).toContainText(String(team1.life));
+      await expect(plate(2)).toContainText(L.teamName(2));
+      await expect(page.locator(".board .life-chip")).toHaveCount(0);
+      await expect(
+        slot("next").locator(".tag.team", { hasText: L.yourTeam }),
+      ).toBeVisible();
+
       // A life change to Carol is her team's (CR 810.9a): Alice's life
       // and the team's readout both move with it.
       await seats.act(carol, "change_life", { delta: -5 });
@@ -228,6 +247,7 @@ test.describe("Two-Headed Giant table (#8521)", () => {
         { life?: number } | undefined;
       expect(aliceSeat?.life).toBe(team1.life - 5);
       await expect(entry(1)).toContainText(String(team1.life - 5));
+      await expect(plate(1)).toContainText(String(team1.life - 5));
 
       // The turn is the active team's (CR 805.4a): the readout and the
       // turn line mark it, and passing hands it to the other team.

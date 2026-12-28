@@ -42,6 +42,7 @@ import {
   type TargetingState,
 } from "./targeting";
 import { aboutPlayerName } from "./triggerAbout";
+import { groupByTeam, teamGroupLead } from "./teams";
 import { doubledTriggerLabel } from "./triggerDoubling";
 import { targetPriceSummary } from "./targetPrices";
 import { batchPosition, type BatchPosition } from "./triggerBatch";
@@ -322,10 +323,17 @@ export function playerRow(
 ): DockAction[] {
   if (!view || isCardSetPick(state)) return [];
   const row: DockAction[] = [];
-  for (const seat of view.seats) {
+  // #9950: at a team table each team's players are one group under the
+  // team's lead and shared life (CR 810.9); either stays a target.
+  let lastTeam: number | undefined;
+  for (const seat of groupByTeam(view.seats)) {
     if (seat.eliminated || !isLegalPlayerTarget(state, seat.id)) continue;
     const name = seat.display_name || seat.name;
+    const groupLead =
+      seat.team && seat.team !== lastTeam ? teamGroupLead(view.teams, seat) : undefined;
+    lastTeam = seat.team;
     row.push({
+      ...(groupLead ? { groupLead } : {}),
       id: `target-player:${seat.id}`,
       label: name,
       ariaLabel: L.targetPlayer(name),

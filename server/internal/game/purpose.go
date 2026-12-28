@@ -1336,6 +1336,13 @@ type Purpose struct {
 	// any-player activated row, where the activator is not the
 	// controller. ADR 0188 Decision 10, #3566.
 	ExtraTurns int
+	// LosesAtExtraTurnEnd is set on a card that gives its controller an
+	// extra turn and makes it lose the game at the beginning of that
+	// turn's end step (Final Fortune, Last Chance, Warrior's Oath, Chance
+	// for Glory). ExtraTurns stays off those cards;
+	// this declares their price, so a bot declines the cast unless the
+	// extra turn can win it the game (#9676).
+	LosesAtExtraTurnEnd bool
 	// SkipsTurns is the next turns its controller skips (CR 614.10):
 	// Magosi's third ability 1, Eater of Days 2. The caster's own turns,
 	// like ExtraTurns. Priced negatively (Weights.Turn). Refused on an
@@ -2155,6 +2162,12 @@ const (
 	// FiresCreatureEnters: once for each creature that enters under its
 	// controller's control (Tribute to the World Tree).
 	FiresCreatureEnters TriggerFrequency = "creature_enters"
+	// FiresCreatureEmerges: once for each creature that enters under its
+	// controller's control, if it emerged (#9597; Xeketh, Revenist
+	// Faithful's loot). A frequency of its own, not FiresIf beside
+	// creature_enters, so a reader that prices every creature entering
+	// doesn't price this as a loot on each of them.
+	FiresCreatureEmerges TriggerFrequency = "creature_emerges"
 	// FiresOpponentCreatureEnters: once for each creature that enters
 	// under the control of an opponent of its controller (#9415; Blood
 	// Seeker's "whenever a creature an opponent controls enters"). The
@@ -2351,7 +2364,7 @@ func (c TriggerCondition) Known() bool {
 func (f TriggerFrequency) Known() bool {
 	switch f {
 	case FiresYourUpkeep, FiresOpponentUpkeep, FiresEachUpkeep, FiresYourFirstMain, FiresOpponentDraw, FiresCombatDamageToPlayer, FiresCreatureEnters, FiresLifeGain, FiresSelfAttacks, FiresYouSurveil, FiresYouAttack, FiresYouAttackPlayer, FiresSelfDies, FiresSelfLeaves, FiresCreatureAttacks, FiresPlayerAttacks, FiresSaddledAttacks, FiresYourCombat, FiresYourEndStep, FiresOpponentSacrifice, FiresOpponentCast, FiresBecomesLevel, FiresYouCast, FiresYouDraw, FiresOpponentArtifactDies, FiresOpponentCreatureDies, FiresOpponentSearch, FiresCountersOnSelf, FiresOpponentLosesLife, FiresOpponentSecondDraw, FiresYourNontokenCreatureDies, FiresOpponentNontokenCreatureDies, FiresNontokenCreatureDies,
-		FiresOpponentCreatureEnters, FiresHostAttacks, FiresSelfDamaged, FiresSelfUntaps, FiresYourCreatureCardBinned, FiresYouSacrificeClue, FiresYourCardBinned:
+		FiresOpponentCreatureEnters, FiresHostAttacks, FiresSelfDamaged, FiresSelfUntaps, FiresYourCreatureCardBinned, FiresYouSacrificeClue, FiresYourCardBinned, FiresCreatureEmerges:
 		return true
 	}
 	return false
@@ -3445,6 +3458,15 @@ type CastPayoff struct {
 	// cast a copy of it without paying its mana cost (#7895): Arcane
 	// Bombardment, which copies each card exiled with it so far.
 	GraveyardCopy bool
+	// Copies is how many copies of the cast spell one firing makes
+	// (#9665): Swarm Intelligence 1, Double Vision 1 (with
+	// FirstEachTurn). A copy is created, not cast (CR 707.10), so it pays
+	// no other cast payoff.
+	Copies int
+	// CopiesEarlierCasts: one firing copies the spell once for each other
+	// spell of its kind its controller cast before it this turn (#9665):
+	// Thousand-Year Storm, the way storm copies (CR 702.40a).
+	CopiesEarlierCasts bool
 }
 
 // The kinds of spell a CastPayoff pays on.
@@ -4235,6 +4257,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		ExtraCombatAttackers:        cmp.Or(p.ExtraCombatAttackers, o.ExtraCombatAttackers),
 		ExtraTurns:                  p.ExtraTurns + o.ExtraTurns,
 		SkipsTurns:                  p.SkipsTurns + o.SkipsTurns,
+		LosesAtExtraTurnEnd:         p.LosesAtExtraTurnEnd || o.LosesAtExtraTurnEnd,
 		PreventCombatDamageToSelf:   p.PreventCombatDamageToSelf || o.PreventCombatDamageToSelf,
 		ShieldsAttacker:             p.ShieldsAttacker || o.ShieldsAttacker,
 		DamageToCreature:            p.DamageToCreature + o.DamageToCreature,

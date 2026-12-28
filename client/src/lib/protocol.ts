@@ -6021,6 +6021,13 @@ export interface PurposeView {
     // #7622: Sunbird's Invocation.
     free_cast?: boolean;
     from_hand?: boolean;
+    // #7895: Arcane Bombardment.
+    first_each_turn?: boolean;
+    graveyard_copy?: boolean;
+    // #9665: a copy engine's copies of the spell (Swarm Intelligence 1),
+    // or one per earlier cast of its kind this turn (Thousand-Year Storm).
+    copies?: number;
+    copies_earlier_casts?: boolean;
   };
   // #7716: the card types of the one target its enters trigger
   // destroys, comma-separated ("artifact,enchantment"). Bot data.

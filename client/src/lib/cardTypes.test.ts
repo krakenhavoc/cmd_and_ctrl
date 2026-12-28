@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bucketForBattlefield, seatIsFlipped, seatPlacements } from "./cardTypes";
+import { bucketForBattlefield, isTeamTable, seatIsFlipped, seatPlacements } from "./cardTypes";
 import type { CardView, PlayerView } from "./protocol";
 
 const card = (type_line: string): CardView =>
@@ -83,6 +83,62 @@ describe("seatPlacements", () => {
       "p4",
       "p5",
     ]);
+  });
+});
+
+// #9950: a team sits together (CR 810.3): the viewer's teammates take the
+// bottom-row slots beside them and the opposing team the top row.
+describe("seatPlacements at a team table", () => {
+  const teamed = (n: number, per: number): PlayerView[] =>
+    Array.from(
+      { length: n },
+      (_, i) => ({ id: `p${i}`, seat: i, team: i < per ? 1 : 2 }) as PlayerView,
+    );
+  const ids = (p: ReturnType<typeof seatPlacements>) =>
+    Object.fromEntries(Object.entries(p).map(([k, v]) => [k, v?.id ?? null]));
+
+  it("puts a Two-Headed Giant teammate beside every viewer", () => {
+    const seats = teamed(4, 2);
+    for (const [viewer, mate, opps] of [
+      ["p0", "p1", ["p2", "p3"]],
+      ["p1", "p0", ["p2", "p3"]],
+      ["p2", "p3", ["p0", "p1"]],
+      ["p3", "p2", ["p0", "p1"]],
+    ] as const) {
+      const p = ids(seatPlacements(seats, viewer));
+      expect(p.next).toBe(mate);
+      expect(new Set([p.across, p.across_next])).toEqual(new Set(opps));
+    }
+  });
+  it("seats the opposing team in turn order", () => {
+    expect(ids(seatPlacements(teamed(4, 2), "p1"))).toMatchObject({
+      across: "p2",
+      across_next: "p3",
+    });
+  });
+  it("puts both Emperor teammates in the bottom row, the nearest beside you", () => {
+    const seats = teamed(6, 3);
+    expect(ids(seatPlacements(seats, "p0"))).toEqual({
+      self: "p0",
+      next: "p1",
+      across: "p2",
+      across_next: "p3",
+      far: "p4",
+      far_next: "p5",
+    });
+    // Seat 2 sits beside seat 1, not seat 0.
+    const p2 = ids(seatPlacements(seats, "p2"));
+    expect([p2.next, p2.across]).toEqual(["p1", "p0"]);
+    expect([p2.across_next, p2.far, p2.far_next]).toEqual(["p3", "p4", "p5"]);
+    const p4 = ids(seatPlacements(seats, "p4"));
+    expect([p4.next, p4.across]).toEqual(["p5", "p3"]);
+    expect([p4.across_next, p4.far, p4.far_next]).toEqual(["p0", "p1", "p2"]);
+  });
+  it("tells a team table apart", () => {
+    expect(isTeamTable(teamed(4, 2), "p0")).toBe(true);
+    expect(isTeamTable(teamed(4, 2), null)).toBe(false);
+    const plain = Array.from({ length: 4 }, (_, i) => ({ id: `p${i}`, seat: i }) as PlayerView);
+    expect(isTeamTable(plain, "p0")).toBe(false);
   });
 });
 

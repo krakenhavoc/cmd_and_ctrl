@@ -733,6 +733,10 @@ type PurposeView struct {
 	ExtraTurns int `json:"extra_turns,omitempty"`
 	// SkipsTurns is the next turns its controller skips (CR 614.10).
 	SkipsTurns int `json:"skips_turns,omitempty"`
+	// LosesAtExtraTurnEnd: its controller takes an extra turn and loses
+	// the game at the beginning of that turn's end step (#9676: Chance for
+	// Glory, Final Fortune, Last Chance, Warrior's Oath).
+	LosesAtExtraTurnEnd bool `json:"loses_at_extra_turn_end,omitempty"`
 	// PreventCombatDamageToSelf: it prevents all combat damage that
 	// would be dealt to its source this turn.
 	PreventCombatDamageToSelf bool `json:"prevent_combat_damage_to_self,omitempty"`
@@ -1356,6 +1360,10 @@ func (p *PurposeView) Priced() bool {
 	// And an alternate win, by its own reader (#8277, alt_win.go): it
 	// is a threat to answer, not something the card's cast does.
 	q.WinsGame = nil
+	// And a loss at the end of the extra turn it gives, by its own
+	// reader (#9676, extra_turn_loss.go): the cast keeps the price it had
+	// with the switch off.
+	q.LosesAtExtraTurnEnd = false
 	// And a hit's counters on the attackers, by the swing they add to
 	// (#6724, first_strike_counters.go).
 	q.AttackerCounters = 0
@@ -1964,6 +1972,12 @@ type CastPayoffView struct {
 	// exiled at random from the caster's graveyard, cast free (Arcane
 	// Bombardment, #7895).
 	GraveyardCopy bool `json:"graveyard_copy,omitempty"`
+	// Copies is how many copies of the cast spell one firing makes
+	// (Swarm Intelligence 1, #9665).
+	Copies int `json:"copies,omitempty"`
+	// CopiesEarlierCasts: one copy for each other spell of its kind cast
+	// before it this turn (Thousand-Year Storm, #9665).
+	CopiesEarlierCasts bool `json:"copies_earlier_casts,omitempty"`
 }
 
 // GraveyardLeavePayoffView is game.GraveyardLeavePayoff on the wire: what
@@ -2278,6 +2292,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		ExtraCombatAttackers:        string(p.ExtraCombatAttackers),
 		ExtraTurns:                  p.ExtraTurns,
 		SkipsTurns:                  p.SkipsTurns,
+		LosesAtExtraTurnEnd:         p.LosesAtExtraTurnEnd,
 		PreventCombatDamageToSelf:   p.PreventCombatDamageToSelf,
 		ShieldsAttacker:             p.ShieldsAttacker,
 		DamageToCreature:            p.DamageToCreature,
@@ -2484,7 +2499,8 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		v.CastPayoff = &CastPayoffView{Spells: c.Spells, MinManaValue: c.MinManaValue,
 			DamageEachOpponent: c.DamageEachOpponent, LoseLifeEachOpponent: c.LoseLifeEachOpponent,
 			FreeCast: c.FreeCast, FromHand: c.FromHand,
-			FirstEachTurn: c.FirstEachTurn, GraveyardCopy: c.GraveyardCopy} // #7895
+			FirstEachTurn: c.FirstEachTurn, GraveyardCopy: c.GraveyardCopy, // #7895
+			Copies: c.Copies, CopiesEarlierCasts: c.CopiesEarlierCasts} // #9665
 	}
 	if r := p.SelfReturn; r != nil {
 		v.SelfReturn = &SelfReturnView{To: string(r.To), Mana: r.Mana, Life: r.Life}

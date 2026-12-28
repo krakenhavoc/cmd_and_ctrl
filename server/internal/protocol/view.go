@@ -9814,6 +9814,18 @@ func castStampsBaseFor(g *game.Game, caster uuid.UUID, c *CardView, f castFace, 
 		if grant.ForeignHandRule() {
 			out.CastableHere = haveLive && typesOK && castableNow(g, caster, gated, kind, grant, out.CantCast, offerGrants)
 		}
+		// tap92 (#9666): the owner's own hand card, priced when a cost
+		// modifier moves its printed path off the printed cost (Thalia,
+		// Guardian of Thraben, Sphere of Resistance, a Medallion). A
+		// counterspell has no cast on offer with an empty stack, so this
+		// is the only place its owner's seat can read what it will cost
+		// to hold it up. Absent on every other hand card, so the frame
+		// is unchanged on a board with no modifier.
+		if haveLive && !live.IsLand() && live.Owner == caster && grant == nil {
+			if prices := viewOfCastPrices(g, caster, live, offers, kind); handPriceMoved(prices) {
+				out.CastPrices = prices
+			}
+		}
 	case game.ZoneExile:
 		// #1389: exile joins them, for the castable-from-exile strip.
 		// A seat reaches this only through stampGrantedPermissions,
@@ -10159,6 +10171,18 @@ func viewOfCastPrices(g *game.Game, caster uuid.UUID, card game.Card, offers []*
 		out = append(out, r.v)
 	}
 	return out
+}
+
+// handPriceMoved reports whether a hand card's price list is worth
+// stamping: its printed path (the entry that claims no alternative cost)
+// is there and is not the printed cost.
+func handPriceMoved(prices []CastPriceView) bool {
+	for _, p := range prices {
+		if p.AlternativeCost == "" {
+			return !p.Printed
+		}
+	}
+	return false
 }
 
 // untaxed reports whether a command-zone price is the cost string the

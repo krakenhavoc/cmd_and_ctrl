@@ -92,9 +92,12 @@ func init() {
 				},
 			},
 			{
-				Label:   "−10: Take two extra turns after this one.",
-				Cost:    effects.LoyaltyCost(-10),
-				Purpose: game.Purpose{Answers: game.AnswerValue},
+				Label: "−10: Take two extra turns after this one.",
+				Cost:  effects.LoyaltyCost(-10),
+				// #9672: the two turns are declared, so Weights.Turn prices
+				// them (ADR 0188 Decision 10), as Mu Yanling's −10 declares
+				// its one. Undeclared, the bot saw −10 loyalty for nothing.
+				Purpose: game.Purpose{Answers: game.AnswerValue, ExtraTurns: 2},
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					return effects.TakeExtraTurn{N: 2}.Apply(effects.NewContext(g, item))
 				},

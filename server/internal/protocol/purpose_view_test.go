@@ -297,6 +297,15 @@ func TestCastPayoffOnTheWire(t *testing.T) {
 	if raw, _ = json.Marshal(v); string(raw) != `{"instant_sorcery_extra_triggers":1}` {
 		t.Errorf("wire = %s", raw)
 	}
+	// #9665: and a copy engine's copies.
+	v = viewOfPurpose(game.Purpose{CastPayoff: &game.CastPayoff{Spells: game.CastPayoffInstantOrSorcery, Copies: 1}})
+	if raw, _ = json.Marshal(v); string(raw) != `{"cast_payoff":{"spells":"instant_or_sorcery","copies":1}}` {
+		t.Errorf("wire = %s", raw)
+	}
+	v = viewOfPurpose(game.Purpose{CastPayoff: &game.CastPayoff{Spells: game.CastPayoffInstantOrSorcery, CopiesEarlierCasts: true}})
+	if raw, _ = json.Marshal(v); string(raw) != `{"cast_payoff":{"spells":"instant_or_sorcery","copies_earlier_casts":true}}` {
+		t.Errorf("wire = %s", raw)
+	}
 }
 
 // #7317: a creature-enter payoff's creature subtype rides the wire beside

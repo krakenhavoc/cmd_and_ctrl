@@ -586,7 +586,7 @@ func (p *Policy) holdCards(st *state, moves []legal.Move, vals []float64) []hold
 					v, chance = bv, bc
 				}
 				if v > 0 {
-					cost := parseManaCost(c.ManaCost, 0)
+					cost := st.heldManaCost(c)
 					cost.admits = st.castAdmits(c, "hand", 0, 0)
 					add(holdCard{card: c, cost: cost, kind: holdShield, value: v, chance: chance})
 				}
@@ -596,7 +596,7 @@ func (p *Policy) holdCards(st *state, moves []legal.Move, vals []float64) []hold
 				// #6770: Take the Bait, castable only in combat on an
 				// opponent's turn (half_life_fog.go).
 				if v, chance := p.halfLifeFogHold(st); v > 0 {
-					cost := parseManaCost(c.ManaCost, 0)
+					cost := st.heldManaCost(c)
 					cost.admits = st.castAdmits(c, "hand", 0, 0)
 					add(holdCard{card: c, cost: cost, kind: holdShield, value: v, chance: chance})
 				}
@@ -621,7 +621,7 @@ func (p *Policy) holdCards(st *state, moves []legal.Move, vals []float64) []hold
 			}
 			// #8517 (holdup_gas.go): priced by the bot's own next draws.
 			v *= p.counterGasFactor(st)
-			cost := parseManaCost(c.ManaCost, 0)
+			cost := st.heldManaCost(c)
 			cost.admits = st.castAdmits(c, "hand", 0, 0)
 			add(holdCard{card: c, cost: cost, kind: holdCounter, value: v, chance: chance})
 		}

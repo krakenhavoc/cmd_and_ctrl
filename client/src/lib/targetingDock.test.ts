@@ -14,10 +14,18 @@
 import { describe, it, expect, afterEach, vi } from "vitest";
 import { get } from "svelte/store";
 
-import { begin, beginChoice, cancel, targeting, togglePick } from "./targeting";
-import { insufficientManaRequest, targetingRequest } from "./targetingDock";
+import {
+  begin,
+  beginChoice,
+  cancel,
+  targeting,
+  togglePick,
+  type TargetingState,
+} from "./targeting";
+import { insufficientManaRequest, playerRow, targetingRequest } from "./targetingDock";
 import { dockKeyAction, takesBar } from "./dock";
-import type { CardView, GameView, PendingChoiceView } from "./protocol";
+import { L } from "./labels";
+import type { CardView, GameView, PendingChoiceView, PlayerView } from "./protocol";
 
 afterEach(() => {
   targeting.set(null);
@@ -396,5 +404,34 @@ describe("the dock's step count leaves out clauses with nothing to pick (#9687)"
 
   it("says nothing about steps when only one is asked", () => {
     expect(open(clause("a"), clause(), clause())).not.toContain("step ");
+  });
+});
+
+// #9950: at a Two-Headed Giant table the row of legal players groups each
+// team under its lead and shared life (CR 810.9); either player stays a
+// separate target.
+describe("playerRow at a team table", () => {
+  it("leads each team once, its players together in seat order", () => {
+    const p = (id: string, n: number, team: number) =>
+      ({ id, name: id.toUpperCase(), seat: n, team, life: 30 }) as PlayerView;
+    const view = {
+      seats: [p("a", 0, 1), p("b", 1, 1), p("c", 2, 2), p("d", 3, 2)],
+      teams: [
+        { team: 1, players: ["a", "b"], life: 30 },
+        { team: 2, players: ["c", "d"], life: 22 },
+      ],
+    } as unknown as GameView;
+    const state = {
+      card: { instance_id: "x", name: "Shock" },
+      mode: "player",
+      legal: { players: new Set(["a", "c", "d"]), cards: new Set<string>() },
+      picked: [],
+    } as unknown as TargetingState;
+    const row = playerRow(state, view, () => {});
+    expect(row.map((a) => [a.label, a.groupLead])).toEqual([
+      ["A", L.teamLifeLead(1, 30)],
+      ["C", L.teamLifeLead(2, 22)],
+      ["D", undefined],
+    ]);
   });
 });

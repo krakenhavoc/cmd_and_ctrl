@@ -135,6 +135,13 @@ type HandConfig struct {
 	// discard_answers.go), discounted for the mana the bot is short of it.
 	// Off (the zero value) prices it by mana value or body alone.
 	DiscardKeepsAnswers bool
+	// DiscardKeepsCheaperTwin keeps an instant or a sorcery that declares
+	// the same purpose as a dearer one in hand, no slower and with no more
+	// coloured pips, above that one (#9669, discard_twin.go): Lightning
+	// Bolt over Lightning Strike. Off (BaselineConfig and
+	// `heuristic-without:DiscardKeepsCheaperTwin`) the cheaper card keeps
+	// its mana value and is the one discarded.
+	DiscardKeepsCheaperTwin bool
 	// DiscardSeesReturn credits FuelRecast of a card's keep value to its
 	// discard when it declares that it returns itself from the graveyard
 	// (Purpose.SelfReturn) for a price the bot can pay (#7242,
@@ -321,6 +328,14 @@ type HandConfig struct {
 	// sources. On in DefaultConfig; off in BaselineConfig and
 	// `heuristic-without:CleanupPricesKeptHand`.
 	CleanupPricesKeptHand bool
+	// PromptPricesKeptHand prices each land a discard prompt's answer
+	// names beside other lands (a loot, a rummage) against the hand the
+	// answer keeps plus that land, as CleanupPricesKeptHand does for the
+	// cleanup (prompt_kept_hand.go, #9689). Off (the baseline and
+	// `heuristic-without:PromptPricesKeptHand`) each was priced against the
+	// whole hand, so Fable of the Mirror-Breaker's rummage threw away both
+	// lands, each seen as the other's next drop.
+	PromptPricesKeptHand bool
 	// DiscardBySources prices a land the bot might discard (the cleanup
 	// discard, a loot, a rummage) by its mana sources, tapped or not,
 	// rather than its untapped mana (card_choices.go, #3615): tapped out
@@ -566,6 +581,8 @@ func handDefaults(c *HandConfig) {
 	c.DiscardSeesUncastable = true
 	// #7242: and removal or a counter is worth more than its size.
 	c.DiscardKeepsAnswers = true
+	// #9669: and the cheaper of two spells that do the same thing.
+	c.DiscardKeepsCheaperTwin = true
 	// #7242: and a card that returns itself costs little.
 	c.DiscardSeesReturn = true
 	// #7242: and an incarnation works from the graveyard.
@@ -616,6 +633,8 @@ func handDefaults(c *HandConfig) {
 	c.OrderDiscards = true
 	// #8314: priced against the hand the discard keeps.
 	c.CleanupPricesKeptHand = true
+	// #9689: and so is a discard prompt's answer.
+	c.PromptPricesKeptHand = true
 	// The London mulligan's bottom keeps the opening's ramp.
 	c.OpeningBottom = true
 	c.OpeningBottomSpells = true
@@ -691,6 +710,7 @@ func handBaseline(c *HandConfig) {
 	c.DiscardSeesGraveyard = false
 	c.DiscardSeesUncastable = false
 	c.DiscardKeepsAnswers = false
+	c.DiscardKeepsCheaperTwin = false
 	c.DiscardSeesReturn = false
 	c.DiscardSeesIncarnation = false
 	c.DiscardKeepsEntryPayoffs = false
@@ -719,6 +739,7 @@ func handBaseline(c *HandConfig) {
 	c.LeftoverSpareRockCasts = false
 	c.OrderDiscards = false
 	c.CleanupPricesKeptHand = false
+	c.PromptPricesKeptHand = false
 	c.DiscardBySources = false
 	c.OpeningBottom = false
 	c.OpeningBottomSpells = false

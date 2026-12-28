@@ -42,7 +42,14 @@
 
   import { commanderPortraitID } from "../../commanderPortrait";
   import { commanderDamageBadges } from "../../commanderDamageMark";
-  import { influenceMark, inRangeNames, starEnemyNames, starMark } from "../../teams";
+  import {
+    influenceMark,
+    inRangeNames,
+    lifeOnTeamPlate,
+    onViewersTeam,
+    starEnemyNames,
+    starMark,
+  } from "../../teams";
   import type { ActionPayload, ActionType, CardView, GameView, PlayerView } from "../../protocol";
   import { defendsAgainst } from "../../attackTargets";
   import { NO_LEGAL_ACTIONS, attackTargetOpen, type LegalActions } from "../../legalActions";
@@ -271,6 +278,8 @@
     damageMark={commanderDamageBadges(seat, view)}
     star={starMark(view.seats, viewerID, seat)}
     starEnemies={starEnemyNames(view.seats, seat)}
+    myTeam={onViewersTeam(view.seats, viewerID, seat)}
+    sharedLife={lifeOnTeamPlate(view.seats, view.teams, viewerID, seat)}
   />
 {/snippet}
 
