@@ -45,12 +45,14 @@ func auraCharge(st *state, aura *protocol.CardView) float64 {
 }
 
 func TestAuraRemovalRiskCharges(t *testing.T) {
-	want := 4 * (1 - math.Pow(1-auraRemovalCardShare, 2))
+	miss := 1 - auraRemovalCardShare
+	want := 4 * (1 - miss*miss)
 	if got := auraCharge(auraBoard(2, false), buffAura()); math.Abs(got-want) > 1e-9 {
 		t.Errorf("two cards, white open: charge %.4f, want %.4f", got, want)
 	}
 	seen := auraCharge(auraBoard(2, false, swordsToPlowshares("stp1"), swordsToPlowshares("stp2")), buffAura())
-	if wantSeen := 4 * (1 - math.Pow(1-auraRemovalCardShare-2*auraRemovalSeenShare, 2)); math.Abs(seen-wantSeen) > 1e-9 {
+	missSeen := 1 - auraRemovalCardShare - 2*auraRemovalSeenShare
+	if wantSeen := 4 * (1 - missSeen*missSeen); math.Abs(seen-wantSeen) > 1e-9 {
 		t.Errorf("two removal spells shown: charge %.4f, want %.4f", seen, wantSeen)
 	}
 	if got := auraCharge(auraBoard(2, true), buffAura()); got != 0 {
