@@ -472,6 +472,8 @@ export interface TargetingState {
   // target. The server supplies the public doubler metadata.
   doubledBy?: string;
   doubledByName?: string;
+  /** #9448: the player ID the trigger is for (about_player). */
+  aboutPlayer?: string;
   // #3817: the pick_target's card-and-ability identity
   // (`shared_target_key`), which groups every copy of the card's trigger.
   sharedKey?: string;
@@ -3075,6 +3077,7 @@ function choiceState(choice: PendingChoiceView, card: CardView): TargetingState 
     label: choice.reason,
     doubledBy: choice.doubled_by,
     doubledByName: choice.doubled_by_name,
+    aboutPlayer: choice.about_player,
     sharedKey: sharedKeyOf(choice) || undefined,
     undone: choice.asked_by_hand === "undone" || undefined,
   });

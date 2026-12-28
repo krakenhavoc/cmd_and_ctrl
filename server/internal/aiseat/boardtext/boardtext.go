@@ -296,7 +296,7 @@ func writeStack(b *strings.Builder, v *protocol.GameView, me string, opts Option
 				fmt.Fprintf(b, " — targets: %s", targetList(v, it.Targets, me))
 			}
 			if opts.Detail {
-				b.WriteString(stackDetail(it))
+				b.WriteString(stackDetail(v, it))
 			}
 			b.WriteByte('\n')
 		}

@@ -41,6 +41,7 @@ import {
   type TargetingMode,
   type TargetingState,
 } from "./targeting";
+import { aboutPlayerName } from "./triggerAbout";
 import { doubledTriggerLabel } from "./triggerDoubling";
 import { targetPriceSummary } from "./targetPrices";
 import { batchPosition, type BatchPosition } from "./triggerBatch";
@@ -89,7 +90,11 @@ function cardSetCount(state: TargetingState): string {
 }
 
 // targetingQuestion is the question line's sentence.
-function targetingQuestion(state: TargetingState, batch: BatchPosition | null = null): string {
+function targetingQuestion(
+  state: TargetingState,
+  batch: BatchPosition | null = null,
+  about: string | null = null,
+): string {
   const name = state.card.name;
   if (isCardSetPick(state)) {
     // #2394: a choice made as the card resolves, not a target. The
@@ -107,7 +112,9 @@ function targetingQuestion(state: TargetingState, batch: BatchPosition | null = 
     // #3817: one of many — twenty Blood Artists and two deaths are forty
     // prompts, each looking like the last. Say how many.
     const times = batch && batch.total > 1 ? ` ${batch.total} times` : "";
-    return `${name} triggered${times} — click ${state.label || "a target"}`;
+    // #9448: one trigger for each player of the team; say whose this is.
+    const whose = about ? `for ${about}, ` : "";
+    return `${name} triggered${times} — ${whose}click ${state.label || "a target"}`;
   }
   // #764: a multi-clause or per-mode announcement is a WALK, so the
   // line names the clause it is asking about right now (and the detail
@@ -408,7 +415,11 @@ export function targetingRequest(
     tag: cardSet ? "choose" : "target",
     tone: "gold",
     live: true,
-    question: targetingQuestion(state, view ? batchPosition(view, state.choiceID) : null),
+    question: targetingQuestion(
+      state,
+      view ? batchPosition(view, state.choiceID) : null,
+      aboutPlayerName(state.aboutPlayer, view?.seats ?? []),
+    ),
     detail: targetingDetail(state, view, h.divideText) || undefined,
     primary,
     secondary,

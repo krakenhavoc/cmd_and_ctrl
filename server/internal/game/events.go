@@ -2001,6 +2001,12 @@ type Event struct {
 	// CardID is its item ID.
 	ResolvedStackItemID uuid.UUID `json:"resolved_stack_item_id,omitempty"`
 
+	// AboutPlayer is, on an ability's EventTrigger, EventResolve,
+	// EventResolutionFinished and EventFizzle, the player this instance
+	// is for (TriggerContext.AboutPlayer), so the public log can tell the
+	// team's instances apart (#9448). Nil otherwise.
+	AboutPlayer *uuid.UUID `json:"about_player,omitempty"`
+
 	// LogDeferred marks an EventResolve whose resolution paused on one
 	// of its own prompts (#3613). The public log writes no line for it;
 	// the item's EventResolutionFinished, after the answer, carries the
