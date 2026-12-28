@@ -16,8 +16,8 @@ import (
 // every other subtype stays (CR 205.1a), it loses the abilities its rules
 // text gives it and keeps any another effect granted it, and it taps for
 // {U} (CR 305.6). Basic lands are untouched: the test is the supertype (CR
-// 205.4c), so a Snow-Covered Forest stays a Forest. Against Urborg, Tomb of
-// Yawgmoth the two settle by timestamp in the same layer (CR 613.7).
+// 205.4c), so a Snow-Covered Forest stays a Forest. Urborg, Tomb of
+// Yawgmoth loses its ability to it whichever entered first (CR 613.8a).
 //
 // The Islands version on a creature, as Magus of the Moon is Blood Moon's.
 //

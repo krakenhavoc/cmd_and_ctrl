@@ -15,11 +15,12 @@ import (
 //	 there from your graveyard this turn. If it doesn't have suspend, it gains
 //	 suspend."
 //
-// The target is a nonland card in exile that you own (your graveyard) and that
-// the turn's event log shows moving from a graveyard to exile (any cause, this
-// turn). The counters go on first and a card that doesn't have suspend is then
-// given it (GainSuspendForEffect, Kang Prime's seam); a card that left exile in
-// response is left alone (CR 608.2b).
+// The target is a nonland card in exile that you own (a card goes only to its
+// owner's graveyard, CR 400.3) and whose latest zone change this turn is a move
+// from a graveyard to exile, by any cause (CR 400.7). The counters go on first
+// and a card that doesn't have suspend is then given it (GainSuspendForEffect,
+// Kang Prime's seam); a card that left exile in response is left alone
+// (CR 608.2b).
 //
 // No simplification.
 func init() {
@@ -45,14 +46,8 @@ func init() {
 	})
 }
 
-// soovrilFromYourGraveyardThisTurn reads the turn's event log for a move of
-// the card from a graveyard to exile.
+// soovrilFromYourGraveyardThisTurn is "that was put there from your graveyard
+// this turn", for a card YouOwn has already matched.
 func soovrilFromYourGraveyardThisTurn(g *game.Game, _ uuid.UUID, c game.Card) bool {
-	for _, ev := range g.EventsThisTurn() {
-		if ev.Kind == game.EventZoneMove && ev.CardID == c.InstanceID &&
-			ev.OldZone == game.ZoneGraveyard && ev.NewZone == game.ZoneExile {
-			return true
-		}
-	}
-	return false
+	return effects.ExiledFromGraveyardThisTurn(g, c.InstanceID)
 }

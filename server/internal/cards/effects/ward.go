@@ -650,14 +650,15 @@ var WardPayLifeAnswer = game.RegisterConfirmThen("confirm/ward-pay-life", func(g
 		// Nothing left to pay for.
 		return nil
 	}
-	if p := g.PlayerByIDForEffect(r.Chooser); p == nil || p.Life < r.LifeCost {
-		return WardCounter(g, targetingItem)
-	}
 	// Ward's "unless that player pays N life" is a COST (CR 118.3), so it
 	// goes through the cost path: the CR 614 window runs (CR 119.4 — paying
 	// life is losing life) but settles in one step rather than leaving the
-	// countered-or-not question hanging on a CR 616 prompt.
-	return g.PayLifeForEffect(r.Source, r.Chooser, r.LifeCost)
+	// countered-or-not question hanging on a CR 616 prompt. A payment that
+	// can't be made (CR 119.4, 119.8) is not paid, so it is countered.
+	if err := g.PayLifeForEffect(r.Source, r.Chooser, r.LifeCost); err != nil {
+		return WardCounter(g, targetingItem)
+	}
+	return nil
 })
 
 // wardGetPoisonAnswer is the payer's answer to "get N poison counters, or it
@@ -721,18 +722,18 @@ func wardTargetingItem(carry []uuid.UUID) uuid.UUID {
 // wardPayLifeOrCounter is "counter it unless that player pays N life".
 //
 // CR 119.4: a player may pay life only if their life total is at least
-// the payment. Below that the counter is the only legal outcome, so it
-// happens without a prompt — an offer the engine would have to refuse
-// is how a seat wedges (#544). At exactly N the payment is offered, and
-// the payer loses to the state-based action if they take it; that is a
-// legal play.
+// the payment, and not at all if they can't lose life (CR 119.8). Then the
+// counter is the only legal outcome, so it happens without a prompt — an
+// offer the engine would have to refuse is how a seat wedges (#544). At
+// exactly N the payment is offered, and the payer loses to the state-based
+// action if they take it; that is a legal play.
 //
 // LifeCost is declared on the Confirm so the bot's move list prices the
 // accept branch; without it a bot at 3 life answers "pay" and dies
 // (#547). The branch re-checks life when the answer arrives rather than
 // trusting the prompt-time total.
 func wardPayLifeOrCounter(g *game.Game, source, payer uuid.UUID, life int, targetingItem uuid.UUID) error {
-	if p := g.PlayerByIDForEffect(payer); p == nil || p.Life < life {
+	if !g.CanPayLifeLocked(g.PlayerByIDForEffect(payer), life) {
 		return WardCounter(g, targetingItem)
 	}
 	_, err := g.QueueConfirmKeyedForEffect(game.ConfirmPrompt{

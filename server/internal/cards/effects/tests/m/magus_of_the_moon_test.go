@@ -87,19 +87,15 @@ func TestMagusOfTheMoonKeepsAnAbilityAnotherEffectGranted(t *testing.T) {
 	}
 }
 
-// Urborg and the Magus are not a CR 613.8 dependency — "each land"
-// applies to the same set whether or not the Magus has run, and "add
-// Swamp" is the same instruction either way — so CR 613.7 timestamp
-// order decides them, and the answer is the paper one on both sides.
-//
-// The Magus is itself the reason this is worth two subtests: Urborg
-// is a nonbasic land, so the Magus silences it in LAYER 4, and
-// whether that lands before or after Urborg's own effect is exactly
-// what the timestamps say.
-func TestMagusOfTheMoonAndUrborgSettleByTimestamp(t *testing.T) {
-	// Urborg first: its Swamps are already on every land when the
-	// Magus arrives. The Magus then overwrites the nonbasic ones and
-	// leaves the basics alone, so a basic Forest keeps its Swamp.
+// Urborg depends on the Magus (CR 613.8a): Urborg is a nonbasic land, so
+// the Magus takes away the ability its effect comes from. Urborg's
+// 2021-03-19 ruling: "If an effect such as that of Magus of the Moon
+// causes Urborg to lose its abilities by setting it to a basic land type
+// not in addition to its other types, it won't turn lands into Swamps, no
+// matter in what order those effects started to apply."
+func TestMagusOfTheMoonStopsUrborgInEitherOrder(t *testing.T) {
+	// Urborg first: its older timestamp does not let it in before the
+	// Magus, so no land is a Swamp, the basic Forest included.
 	t.Run("Urborg older", func(t *testing.T) {
 		g := effectstest.NewCatalogGame(t)
 		me := g.Seats[0]
@@ -110,10 +106,13 @@ func TestMagusOfTheMoonAndUrborgSettleByTimestamp(t *testing.T) {
 
 		sub := effectstest.EffectiveSubtypes(t, g, grove)
 		if !slices.Contains(sub, "Mountain") || slices.Contains(sub, "Swamp") {
-			t.Errorf("Grove subtypes = %v, want Mountain only: the newer Magus replaced the Swamp", sub)
+			t.Errorf("Grove subtypes = %v, want Mountain only", sub)
 		}
-		if sub := effectstest.EffectiveSubtypes(t, g, forest); !slices.Contains(sub, "Swamp") {
-			t.Errorf("basic Forest subtypes = %v, want the Swamp Urborg gave it", sub)
+		if sub := effectstest.EffectiveSubtypes(t, g, forest); slices.Contains(sub, "Swamp") {
+			t.Errorf("basic Forest subtypes = %v, want no Swamp: Urborg has no ability to give it one", sub)
+		}
+		if got := effectstest.ManaAbilityProduced(t, g, forest); len(got) != 1 || got[0] != "{G}" {
+			t.Errorf("basic Forest produces %v, want only {G}", got)
 		}
 	})
 	// Magus first: Urborg is a nonbasic land, so the Magus takes its

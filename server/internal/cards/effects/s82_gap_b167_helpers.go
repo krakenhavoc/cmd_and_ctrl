@@ -7,11 +7,11 @@ import (
 )
 
 // OpponentLostLifeLastTurn reports whether an opponent of `you` lost life
-// during the previous turn, whoever's it was (Feast on the Fallen). Caller
-// must hold g.mu.
+// during the previous turn, whoever's it was (Feast on the Fallen), an
+// opponent who has left the game included (CR 800.4i). Caller must hold g.mu.
 func OpponentLostLifeLastTurn(g *game.Game, you uuid.UUID) bool {
 	for _, p := range g.Seats {
-		if p != nil && PlayerIsAnOpponent(g, you, p.ID) && !p.Eliminated && g.LostLifeLastTurnForEffect(p.ID) {
+		if p != nil && PlayerIsAnOpponent(g, you, p.ID) && g.LostLifeLastTurnForEffect(p.ID) {
 			return true
 		}
 	}

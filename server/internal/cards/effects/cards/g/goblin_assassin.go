@@ -30,7 +30,7 @@ func init() {
 					return true
 				}
 				c, ok := g.LookupCardForEffect(ev.CardID)
-				return ok && c.IsCreature() && c.HasSubtype(source.TextSubtype("Goblin"))
+				return ok && c.HasSubtype(source.TextSubtype("Goblin"))
 			}, "Goblin Assassin — each player flips a coin; each player whose coin comes up tails sacrifices a creature",
 				effects.OldD033EachPlayerFlips)),
 		},

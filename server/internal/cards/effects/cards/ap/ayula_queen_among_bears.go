@@ -28,7 +28,7 @@ func init() {
 			return false
 		}
 		c, ok := g.LookupCardForEffect(ev.CardID)
-		return ok && c.IsCreature() && c.Controller == source.Controller && c.HasSubtype(source.TextSubtype("Bear"))
+		return ok && c.Controller == source.Controller && c.HasSubtype(source.TextSubtype("Bear"))
 	}, "Ayula, Queen Among Bears — choose one", func(*game.Game, *game.StackItem) error { return nil })
 	enters.Modes = effects.ChooseOne(
 		effects.ModeDoing("Put two +1/+1 counters on target Bear.",

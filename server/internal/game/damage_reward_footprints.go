@@ -220,7 +220,9 @@ func (g *Game) removalMayShrinkLocked(c Card) (card string, may bool) {
 //
 // What the static counts isn't known here, so anything b does to the board or
 // to a graveyard counts, and a life total, a hand or a library only when a
-// static declares that it reads one.
+// static declares that it reads one. Another delayed exile only takes
+// permanents away, which raises nothing when every static that counts them
+// declares that it grows with them (GrowsWithPermanents, #9122).
 //
 // Caller must hold g.mu.
 func (g *Game) shrinkConflictLocked(a, b *triggerAccess) triggerOrderWhy {
@@ -228,10 +230,11 @@ func (g *Game) shrinkConflictLocked(a, b *triggerAccess) triggerOrderWhy {
 		return triggerOrderWhy{}
 	}
 	st := g.layerStaticsLocked()
-	raises := len(b.entries) > 0 || b.emits[EventETB] || b.emits[EventLTB] || b.emits[EventControlChanged] || b.graveyardFeed ||
+	leaving := !b.exileOnly || !g.exileNeverRaisesLocked()
+	raises := len(b.entries) > 0 || b.emits[EventETB] || leaving && b.emits[EventLTB] || b.emits[EventControlChanged] || b.graveyardFeed ||
 		len(b.countersOn) > 0 || b.grantsTypes || st.life && len(b.life) > 0 || st.cards && (len(b.cards) > 0 || len(b.draws) > 0)
 	for id := range b.writes {
-		raises = raises || findBattlefieldCard(g, id) != nil
+		raises = raises || leaving && findBattlefieldCard(g, id) != nil
 	}
 	for p := range b.cards {
 		raises = raises || b.beyondDraw[p]

@@ -69,7 +69,7 @@ func init() {
 
 func controlsADragonForDisciple(g *game.Game, you uuid.UUID) bool {
 	for _, c := range g.BattlefieldCardsForEffect() {
-		if c.Controller == you && c.IsCreature() && c.HasSubtype(dragonSubtypeWord) {
+		if c.Controller == you && c.HasSubtype(dragonSubtypeWord) {
 			return true
 		}
 	}

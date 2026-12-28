@@ -74,10 +74,10 @@ func OldB819WasInCombat(g *game.Game, ref game.ObjectRef) bool {
 
 // OldB819TimesRegeneratedThisTurn counts this turn's regenerations of `id`
 // (CR 701.19): one event per regeneration shield used.
-func OldB819TimesRegeneratedThisTurn(g *game.Game, id uuid.UUID) int {
+func OldB819TimesRegeneratedThisTurn(g *game.Game, ref game.ObjectRef) int {
 	n := 0
-	for _, ev := range g.EventsThisTurn() {
-		if ev.Kind == game.EventRegenerated && ev.CardID == id {
+	for _, ev := range EventsOfPermanentThisTurn(g, ref) {
+		if ev.Kind == game.EventRegenerated && ev.CardID == ref.ID {
 			n++
 		}
 	}

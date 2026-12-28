@@ -39,7 +39,7 @@ func init() {
 						return true
 					}
 					c, ok := effects.EnteredUnderYourControl(ev, source, g, true)
-					return ok && c.IsCreature() && c.HasSubtype(source.TextSubtype("Dinosaur")) && game.HasKeyword(&c, "flying")
+					return ok && c.HasSubtype(source.TextSubtype("Dinosaur")) && game.HasKeyword(&c, "flying")
 				}, "Swooping Pteranodon — gain control of target creature an opponent controls until end of turn, untap it, it gains flying and haste; at the next end step target land deals 3 damage to it",
 					swoopingPteranodonSteal),
 				effects.Clauses(

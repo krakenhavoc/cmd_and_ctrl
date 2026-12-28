@@ -48,5 +48,7 @@ func init() {
 // controlsAGlimmerCreature reports whether `player` controls a creature
 // of the given type (Glimmer, as the card's text reads it).
 func ControlsAGlimmerCreature(g *game.Game, player uuid.UUID, glimmer string) bool {
-	return player != uuid.Nil && B43CreaturesOfSubtypeControlled(g, player, glimmer) > 0
+	return player != uuid.Nil && CountControlled(g, player, func(c game.Card) bool {
+		return c.IsCreature() && c.HasSubtype(glimmer)
+	}) > 0
 }

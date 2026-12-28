@@ -13,10 +13,9 @@ import (
 //	 Partner"
 //
 // "Elf you control" is read as the creature last existed (CR 603.10a),
-// Miara herself included. The optional cost is Ripples of Undeath's split:
-// the {1} rides the may-pay prompt and the life is paid through the cost
-// path inside the paid branch, with the offer withheld below 1 life (CR
-// 119.4). Partner is a deck-construction rule and needs nothing on the card.
+// Miara herself included. The {1} and the 1 life are one payment (CR 118.3),
+// not offered to a player who can't pay the life (CR 119.4, 119.8). Partner
+// is a deck-construction rule and needs nothing on the card.
 //
 // No simplification.
 func init() {
@@ -29,13 +28,10 @@ func init() {
 				return effects.S82OldB074ElfYouControlDied(ev, source, g)
 			}, "Miara, Thorn of the Glade — you may pay {1} and 1 life; if you do, draw a card",
 				func(g *game.Game, item *game.StackItem) error {
-					p := g.PlayerByIDForEffect(item.Controller)
-					if p == nil || p.Life < 1 {
-						return nil
-					}
 					return effects.MayPay{
 						Chooser:  item.Controller,
 						Cost:     "{1}",
+						LifeCost: 1,
 						Question: "Miara — pay {1} and 1 life to draw a card?",
 						Then:     miaraPaid,
 					}.Apply(effects.NewContext(g, item))
@@ -44,12 +40,9 @@ func init() {
 	})
 }
 
-// miaraPaid is the paid branch: the life, then the card. An on-disk key:
-// never renamed, never reused.
-var miaraPaid = effects.PayUnlessBranches("pay-unless/miara-draw",
+// miaraPaid is the paid branch: the card. On-disk keys: never renamed, never
+// reused.
+var miaraPaid = effects.MayPayLifeBranches("pay-unless/miara-paid-draw", "pay-unless/miara-draw", 1,
 	func(ctx *effects.Context, _ game.PayUnlessAnswer) error {
-		if err := ctx.Game.PayLifeForEffect(ctx.Source(), ctx.Controller(), 1); err != nil {
-			return err
-		}
 		return effects.DrawCards{Player: ctx.Controller(), N: 1}.Apply(ctx)
-	}, nil)
+	})

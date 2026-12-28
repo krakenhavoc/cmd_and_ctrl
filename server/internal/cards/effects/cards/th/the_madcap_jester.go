@@ -88,7 +88,7 @@ func madcapJesterGrant(g *game.Game, item *game.StackItem) error {
 			continue
 		}
 		seen[e.CardID] = true
-		if z := g.FindCardZoneForEffect(e.CardID); z == nil || z.Kind != game.ZoneExile {
+		if z := g.FindCardZoneForEffect(e.CardID); z == nil || z.Kind != game.ZoneExile || effects.MovedSince(g, e.CardID, e.Seq) {
 			continue
 		}
 		if c, ok := g.LookupCardForEffect(e.CardID); ok {

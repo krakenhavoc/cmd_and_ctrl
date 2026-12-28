@@ -16,8 +16,9 @@ import (
 // sacrifice a creature, or pay 3 life. Letting you draw is the
 // first option (the always-available one) and is what a refusal does.
 // An opponent with no creature is not offered the sacrifice, and one
-// below 3 life is not offered the payment (CR 119.4). The target going
-// illegal fizzles the whole trigger, so nothing is drawn (CR 608.2b).
+// who can't pay 3 life is not offered the payment (CR 119.4, 119.8). The
+// target going illegal fizzles the whole trigger, so nothing is drawn (CR
+// 608.2b).
 //
 // No simplification.
 func init() {
@@ -59,7 +60,7 @@ func indulgentTormentorAsk(g *game.Game, item *game.StackItem) error {
 	if len(creatures) > 0 {
 		options = append(options, game.ChoiceOption{Label: tormentorSacrificeLabel, Harm: effects.SacrificeHarm(g, creatures, 1)})
 	}
-	if p.Life >= 3 {
+	if g.CanPayLifeLocked(p, 3) {
 		options = append(options, game.ChoiceOption{Label: tormentorLifeLabel, LifeCost: 3})
 	}
 
@@ -86,7 +87,9 @@ var tormentorAnswer = effects.OptionPickThen("option-pick/indulgent-tormentor-an
 				Question:   "Indulgent Tormentor — sacrifice a creature",
 			}.Apply(ctx)
 		case tormentorLifeLabel:
-			return ctx.Game.ChangePlayerLifeForEffect(ctx.Source(), victim, -3)
+			if err := ctx.Game.PayLifeForEffect(ctx.Source(), victim, 3); err == nil {
+				return nil
+			}
 		}
 	}
 	return effects.DrawCards{Player: ctx.Controller(), N: 1}.Apply(ctx)

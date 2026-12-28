@@ -1469,7 +1469,7 @@ func AnotherNontokenCreatureOfTypeEnteredUnderYourControl(subtype string) When {
 	return func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 		c, ok := EnteredUnderYourControl(ev, source, g, true)
 		// The type is a word of the source's text (CR 612.2, #3984).
-		return ok && c.IsCreature() && !c.IsToken() && c.HasSubtype(source.TextSubtype(subtype))
+		return ok && !c.IsToken() && c.HasSubtype(source.TextSubtype(subtype))
 	}
 }
 

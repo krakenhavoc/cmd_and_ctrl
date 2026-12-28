@@ -74,7 +74,7 @@ func theIndomitableGraveyardCastCondition(g *game.Game, controller uuid.UUID, ca
 		if c.Controller != controller || !c.Tapped {
 			continue
 		}
-		if effects.IsPirate(c) || c.HasSubtype("Vehicle") {
+		if c.HasSubtypeWord("Pirate") || c.HasSubtype("Vehicle") {
 			n++
 		}
 	}

@@ -37,10 +37,11 @@ func Old495AnOpponentHasLifeAtMost(g *game.Game, you uuid.UUID, n int) bool {
 }
 
 // Old495AnOpponentGainedLifeThisTurn is Needlebite Trap's alternative-cost
-// condition: some opponent of `you` gained life this turn.
+// condition: some opponent of `you` gained life this turn, one who has left the
+// game included (CR 800.4i).
 func Old495AnOpponentGainedLifeThisTurn(g *game.Game, you uuid.UUID) bool {
 	for _, p := range g.Seats {
-		if p == nil || !PlayerIsAnOpponent(g, you, p.ID) || p.Eliminated {
+		if p == nil || !PlayerIsAnOpponent(g, you, p.ID) {
 			continue
 		}
 		if B15LifeGainedThisTurn(g, p.ID) > 0 {

@@ -47,13 +47,13 @@ func S82OldB545ActivatedAbilityOfSubtype(ev game.Event, source *game.Card, g *ga
 // S82OldB545SelfWhileYouControlSubtype is "As long as you control a
 // <subtype>, this creature gets +P/+T and has <keyword>": a layer 7c pump and
 // a layer 6 grant on the source alone, both gated on its controller
-// controlling a creature of the type (the source itself counts when it is
+// controlling a permanent of the type (the source itself counts when it is
 // one), read through the layered view so a changeling counts.
 func S82OldB545SelfWhileYouControlSubtype(subtype string, power, toughness int, keyword, label string) []game.StaticAbility {
 	cond := func(target *game.Card, g *game.Game, source *game.Card) bool {
 		return SelfCreature(target, g, source) &&
 			CountPermanentsYouControl(g, source, func(o *game.Card) bool {
-				return o.IsCreature() && o.HasSubtypeWord(subtype)
+				return o.HasSubtypeWord(subtype)
 			}) > 0
 	}
 	pump := game.StaticAbility{

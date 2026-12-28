@@ -40,7 +40,7 @@ func init() {
 					return nil
 				}
 				x := effects.CmdrB5CountYouControl(g, item.Controller, func(c game.Card) bool {
-					return c.IsCreature() && c.HasSubtypeWord("Dragon")
+					return c.HasSubtypeWord("Dragon")
 				})
 				return effects.DealDamage{Source: item.Trigger.Event.CardID, Target: ts[0].ID, Amount: x}.Apply(ctx)
 			},

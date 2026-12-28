@@ -32,6 +32,7 @@ func init() {
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			legal := ctx.LegalTargets()
 			var refs []game.TargetRef
+			var pumped []game.ObjectRef
 			for _, t := range legal {
 				if t.Kind != game.TargetCard {
 					continue
@@ -40,6 +41,7 @@ func init() {
 					return err
 				}
 				refs = append(refs, t)
+				pumped = append(pumped, game.ObjectRef{ID: t.ID, Epoch: ctx.Game.ObjectEpochForEffect(t.ID)})
 			}
 			for _, t := range refs {
 				if err := (effects.UntapTarget{Target: t.ID}).Apply(ctx); err != nil {
@@ -58,7 +60,7 @@ func init() {
 				Label:        "Triton Tactics — tap each creature blocked by one of those creatures",
 				Cards:        ids,
 				Body:         effects.TritonTacticsBody,
-				Params:       game.EffectParams{Amount: effects.EndCombatsBegunThisTurn(ctx.Game)},
+				Params:       game.EffectParams{Amount: effects.EndCombatsBegunThisTurn(ctx.Game), Objects: pumped},
 				EachThisTurn: true,
 			}.Apply(ctx)
 		},

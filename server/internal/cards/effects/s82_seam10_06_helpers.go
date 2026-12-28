@@ -62,7 +62,7 @@ func FlyingCombatDamageDealersToThatPlayer(g *game.Game, first game.Event, contr
 		if !CombatDamageToPlayerBy(ev, controller, g) {
 			continue
 		}
-		if c, ok := g.LookupCardForEffect(ev.Source); ok && game.HasKeyword(&c, "flying") {
+		if c, ok := g.LookupCardForEffect(ev.Source); ok && game.HasKeyword(&c, "flying") && !MovedSince(g, ev.Source, ev.Seq) {
 			seen[ev.Source] = true
 			out = append(out, ev.Source)
 		}

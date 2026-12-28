@@ -5,6 +5,7 @@
 2026-10-23 — layer 6 is ordered for a static that declares it reads an ability, Sephara, Sky's Blade's "other creatures you control with flying have indestructible" ([#2663](https://github.com/krakenhavoc/cmd_and_ctrl/issues/2663)); see the amendment at the end.
 2026-10-23 — a catalogued creature's printed keywords are the baseline and no longer a layer-6 row, so an older "loses flying" removes them ([#4236](https://github.com/krakenhavoc/cmd_and_ctrl/issues/4236)); see the last amendment.
 2026-12-01 — a static row may reuse the set an earlier-layer row of the same effect began with (`StaticAbility.SameSetAs`, CR 613.6), and a static's effect may outlive its source until end of turn with a live set (`StaticAbility.OutlivesSourceUntilEndOfTurn`, CR 611.3a), Titania's Song ([#5640](https://github.com/krakenhavoc/cmd_and_ctrl/issues/5640), umbrella [#5458](https://github.com/krakenhavoc/cmd_and_ctrl/issues/5458)); see the amendment at the end.
+2026-12-28 — layer 4 counts the EXISTENCE of an effect as a dependency: a removal applies before an effect whose source it silences, Blood Moon before an older Urborg; see the last amendment.
 **Numbering:** checked on 2026-09-18 against every remote branch after
 `git fetch origin` (the AGENTS.md §4 loop over `git branch -r` +
 `git ls-tree`). `0061`-`0064`, `0066` and `0069` exist; `0065`, `0067`
@@ -655,3 +656,18 @@ Tests: `internal/game/static_outlives_source_test.go`
 `TestSameSetAsReusesTheSetTheEffectBeganWith`,
 `TestStaticOutlivesSourceRoundTripsThroughASnapshot`, the refusals) and
 `internal/cards/effects/tests/t/titanias_song_test.go` (the card, Full).
+
+## Amendment 2026-12-28 — layer 4 existence (Blood Moon and an older Urborg)
+
+The trial in Decision 1 asks what an effect applies to and what it does. CR
+613.8a also names an effect's existence, and in layer 4 the static form of CR
+305.7 (`SetsBasicLandType`) takes the abilities of the lands it applies to. An
+Urborg, Tomb of Yawgmoth older than a Blood Moon therefore still made every
+basic land a Swamp. Urborg's 2021-03-19 ruling says it "won't turn lands into
+Swamps, no matter in what order those effects started to apply."
+
+`addExistenceEdgesLocked` adds that edge to the layer-4 relation: an effect
+waits for a removal that applies to its source. The exceptions are layer 6's
+(ADR 0093 Decision 3): an effect that started in an earlier layer and continues
+(CR 613.6) does not wait, and a loop falls back to timestamp order (CR 613.8b).
+A board where nothing removes abilities does no extra work.

@@ -41,6 +41,10 @@ import "github.com/google/uuid"
 // shroud or protection still makes the board opaque. Any other target can be a permanent the batch puts onto or takes
 // off the battlefield (Murderous Redcap's), so its row stays undescribed.
 //
+// A row that can't trigger on the card's entry at all (Persistent
+// Constrictor's upkeep) is read for what it watches afterwards
+// (addReturningWatchRowLocked, #8743).
+//
 // Every other caller of returningCardInertLocked (a flicker's return,
 // Agyrem's, Ink-Eyes') still refuses any triggered ability: the decision
 // is about dies-returns.
@@ -85,15 +89,16 @@ func foldableDiesReturnEntryStep(s FootprintStep) bool {
 // Caller must hold g.mu.
 func (g *Game) addReturningEntryRowsLocked(a *triggerAccess, t *StackItem, c Card) bool {
 	rows := triggersOf(&c)
-	if len(rows) == 0 {
-		return true
-	}
-	if c.Owner != t.Controller || g.hasTriggerModifierLocked() {
-		return false
-	}
 	for i := range rows {
 		r := &rows[i]
-		if !r.Enters || r.State != "" || len(r.Footprint) == 0 {
+		if !triggerWatches(r.Watches, EventETB) {
+			// It can't trigger on the card's own entry (#8743).
+			if !addReturningWatchRowLocked(a, r) {
+				return false
+			}
+			continue
+		}
+		if c.Owner != t.Controller || g.hasTriggerModifierLocked() || !r.Enters || r.State != "" || len(r.Footprint) == 0 {
 			return false
 		}
 		item := NewTriggeredItem(&c, r.Key)
@@ -119,7 +124,7 @@ func (g *Game) addReturningEntryRowsLocked(a *triggerAccess, t *StackItem, c Car
 		// The trigger itself is put on the stack partway through the batch.
 		a.emit(EventTriggerPlaced)
 	}
-	return true
+	return !returningRowsSeeOwnItem(a)
 }
 
 // addReturningOpponentRowLocked adds a row with one "target opponent": its
@@ -263,7 +268,8 @@ func (g *Game) grantsTriggersToEntriesLocked() bool {
 }
 
 // diesReturnStepLocked is the entry half of a dies-return for the card c it
-// returns with one counter: false when the check can't describe it.
+// returns, with counters of the kind counter unless it is "": false when the
+// check can't describe it.
 //
 // Caller must hold g.mu.
 func (g *Game) diesReturnStepLocked(a *triggerAccess, t *StackItem, c Card, counter string) bool {
@@ -283,6 +289,9 @@ func (g *Game) diesReturnStepLocked(a *triggerAccess, t *StackItem, c Card, coun
 	a.writes[c.InstanceID] = true
 	a.cards[c.Owner] = true
 	a.entries = append(a.entries, footprintEntry{controller: c.Owner, nonland: footprintTemplateNonland(c)})
-	a.emit(EventETB, EventZoneMove, EventCounterPlaced)
+	a.emit(EventETB, EventZoneMove)
+	if counter != "" || counters {
+		a.emit(EventCounterPlaced)
+	}
 	return g.addReturningEntryRowsLocked(a, t, c)
 }

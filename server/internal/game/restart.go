@@ -404,6 +404,7 @@ func restartedPlayer(p *Player) *Player {
 	np.DeckImported = p.DeckImported
 	// The restart reuses the deck, so its starting size is the same (CR 727.2).
 	np.StartingDeckSize = p.StartingDeckSize
+	np.SeatedCommanders = cloneSeatedCommanders(p.SeatedCommanders)
 	np.DiscordID = p.DiscordID
 	np.DiscordAvatarHash = p.DiscordAvatarHash
 	np.DisplayName = p.DisplayName

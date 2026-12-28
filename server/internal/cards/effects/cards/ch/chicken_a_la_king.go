@@ -35,7 +35,7 @@ func init() {
 				bird := g.TextReaderForEffect(item).TextSubtype("Bird")
 				var birds []game.Card
 				for _, c := range g.BattlefieldCardsForEffect() {
-					if c.IsCreature() && c.HasSubtype(bird) {
+					if c.HasSubtype(bird) {
 						birds = append(birds, c)
 					}
 				}

@@ -93,6 +93,26 @@ func OfferFreePlaysFromExile(ctx *Context, name string, ids []uuid.UUID) {
 	})
 }
 
+// OfferPaidPlaysFromExile is "you may play them" about cards just exiled, at
+// their own costs: the resolving effect's controller plays them now, one
+// after another in any order, whatever a spell's timing, or not at all (CR
+// 608.2g). A land needs their own turn and a land play left (CR 305.2b,
+// 305.3). A card not played stays in exile and can't be played later.
+func OfferPaidPlaysFromExile(ctx *Context, name string, ids []uuid.UUID) {
+	perm := freeExileCastPermission(ctx.Game, ctx.Controller(), ctx.Source(), name, game.TimingFlash, game.LapseStaysInExile)
+	perm.Cost, perm.Label = "", name+" — cast it now"
+	ctx.Game.OfferPlayOrCastAmongForEffect(game.ResolutionCastOffer{
+		Chooser:      ctx.Controller(),
+		Source:       ctx.Source(),
+		Reason:       name,
+		Cards:        ids,
+		Permission:   &perm,
+		Keyword:      game.MayCastKeywordPlayOrPaid,
+		AcceptLabel:  "Play or cast it",
+		DeclineLabel: DeclineLeaveInExile,
+	})
+}
+
 // The decline labels the one-off offers use (#4250): where a card that is
 // not cast stays.
 const (

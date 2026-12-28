@@ -23,10 +23,8 @@ import (
 // controller. It triggers on any sacrifice of a nontoken permanent by
 // an opponent (the 2023-11-03 ruling), read as the sacrifice is
 // announced. As it resolves, the player who sacrificed may pay 3 life
-// (offered only if their life total is at least 3, CR 119.4); if they
-// don't, the card is
-// put onto the battlefield under your control if it is still in a
-// graveyard.
+// (offered only if they can, CR 119.4, 119.8); if they don't, the card is put
+// onto the battlefield under your control if it is still in a graveyard.
 //
 // "That card" is the sacrificed card wherever the sacrifice left it
 // (#3859): a graveyard, exile under Rest in Peace, a library, or the
@@ -67,7 +65,7 @@ func nazgulBattleMaceTakeIt(g *game.Game, item *game.StackItem) error {
 	ev := ctx.Trigger().Event
 	victim, card, controller := ev.Actor, ev.CardID, item.Controller
 	p := g.PlayerByIDForEffect(victim)
-	if p == nil || p.Eliminated || p.Life < 3 {
+	if p == nil || p.Eliminated || !g.CanPayLifeLocked(p, 3) {
 		return putSacrificedCardOntoBattlefield(ctx, card, controller)
 	}
 	// Not paying hands the opponent the chooser's own card for good, and
@@ -86,7 +84,9 @@ func nazgulBattleMaceTakeIt(g *game.Game, item *game.StackItem) error {
 // the Mace are the Context's, and the player is the chooser.
 var nazgulBattleMaceAnswer = effects.OptionPickThen("option-pick/nazgul-battle-mace-pay-or-take", func(ctx *effects.Context, r game.OptionPicked) error {
 	if r.Index == 0 {
-		return ctx.Game.ChangePlayerLifeForEffect(ctx.Source(), r.Chooser, -3)
+		if err := ctx.Game.PayLifeForEffect(ctx.Source(), r.Chooser, 3); err == nil {
+			return nil
+		}
 	}
 	if len(r.Carry) == 0 {
 		return nil

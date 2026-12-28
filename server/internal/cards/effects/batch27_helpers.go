@@ -112,7 +112,7 @@ func B27ColorlessSpellWithManaValueAtLeastCastByYou(ev game.Event, source *game.
 // control. Effective subtypes, so a changeling counts.
 func B27AnotherElfYouControlEntered(ev game.Event, source *game.Card, g *game.Game) (game.Card, bool) {
 	c, ok := EnteredUnderYourControl(ev, source, g, true)
-	if !ok || !c.IsCreature() || !c.HasSubtype(source.TextSubtype("Elf")) {
+	if !ok || !c.HasSubtype(source.TextSubtype("Elf")) {
 		return game.Card{}, false
 	}
 	return c, true

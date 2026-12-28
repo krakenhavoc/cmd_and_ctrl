@@ -385,7 +385,7 @@ func B17PutCounterOnEachVampireYouControl(g *game.Game, item *game.StackItem) er
 	vampire := g.TextReaderForEffect(item).TextSubtype("Vampire")
 	var ids []uuid.UUID
 	for _, c := range g.BattlefieldCardsForEffect() {
-		if c.Controller == item.Controller && c.IsCreature() && c.HasSubtype(vampire) {
+		if c.Controller == item.Controller && c.HasSubtype(vampire) {
 			ids = append(ids, c.InstanceID)
 		}
 	}

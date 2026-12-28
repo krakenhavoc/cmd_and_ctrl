@@ -228,6 +228,14 @@ func SpectacleForCardsInYourHandWhile(n int, text string, while func(g *game.Gam
 	}
 }
 
+// PaidSpectacle reports whether `key` — a StackItem's or a permanent's
+// AltCost — is a spectacle cost: the card's own or one Falko gave it. "If
+// its spectacle cost was paid" (Rafter Demon) is true for either, as
+// PaidEmerge is for emerge.
+func PaidSpectacle(key string) bool {
+	return key == "spectacle" || key == GrantedAltCostSpectacle
+}
+
 // CastForItsSpectacleCost is "whenever you cast a spell for its spectacle
 // cost": the cast spell's stack item (its ID is the card's, CR 601.2a)
 // claimed the printed spectacle or a granted one.
@@ -236,7 +244,7 @@ func CastForItsSpectacleCost(ev game.Event, source *game.Card, _ game.Characteri
 		return false
 	}
 	it := g.StackItemForEffect(ev.CardID)
-	return it != nil && (it.AltCost == "spectacle" || it.AltCost == GrantedAltCostSpectacle)
+	return it != nil && PaidSpectacle(it.AltCost)
 }
 
 // WhenYouPlaneswalkToThisAndAtEachUpkeep is "When you planeswalk here and at

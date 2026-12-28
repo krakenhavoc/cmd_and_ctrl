@@ -46,13 +46,9 @@ func init() {
 			Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 2, CreatureTokenToughness: 2,
 		}},
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisEnters("Wolfbriar Elemental — a Wolf for each time it was kicked",
+			effects.S82OldB491WhenThisEntersCapturingKicked("Wolfbriar Elemental — a Wolf for each time it was kicked",
 				func(g *game.Game, item *game.StackItem) error {
-					src, ok := g.LookupCardForEffect(item.SourceCardID)
-					if !ok {
-						return nil
-					}
-					n := game.CardKickedTimes(src)
+					n := effects.KickedTimesAsItEntered(g, item)
 					if n <= 0 {
 						return nil
 					}

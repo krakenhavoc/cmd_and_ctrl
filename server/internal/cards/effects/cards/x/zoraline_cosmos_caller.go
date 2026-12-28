@@ -21,15 +21,12 @@ import (
 // word read through Zoraline's text (CR 612.2); Zoraline is a Bat
 // herself.
 //
-// The enters-or-attacks trigger is Ripples of Undeath's mana-and-life
-// offer: the {W}{B} rides the may-pay prompt and the 2 life is paid as a
-// cost once the mana is, before anything else. The offer is not made to
-// a player with less than 2 life (CR 119.4). A player whose life total
-// can't change can't pay the life (CR 119.8), so nothing returns. Paying creates a
-// CR 603.12 reflexive trigger, Terra, Herald of Hope's shape, whose
-// target is chosen as it goes on the stack (the ruling). Its body is
-// Grim Reaper's Scythe's return with a finality counter, which the
-// engine's CR 122.1h replacement then reads.
+// The enters-or-attacks trigger is Ripples of Undeath's offer of mana and
+// life as one payment, not made to a player who can't pay 2 life (CR 119.4,
+// 119.8). Paying creates a CR 603.12 reflexive trigger, Terra, Herald of
+// Hope's shape, whose target is chosen as it goes on the stack (the ruling).
+// Its body is Grim Reaper's Scythe's return with a finality counter, which
+// the engine's CR 122.1h replacement then reads.
 //
 // No simplification.
 func init() {
@@ -57,32 +54,27 @@ func zoralineBatAttacked(ev game.Event, source *game.Card, _ game.Characteristic
 	return ok && c.IsCreature() && c.HasSubtype(source.TextSubtype("Bat"))
 }
 
-// zoralineOffer asks for {W}{B} and 2 life, to a player with 2 life to pay.
+// zoralineOffer asks for {W}{B} and 2 life.
 func zoralineOffer(g *game.Game, item *game.StackItem) error {
-	p := g.PlayerByIDForEffect(item.Controller)
-	if p == nil || p.Life < zoralineLife {
-		return nil
-	}
 	return effects.MayPay{
 		Chooser:  item.Controller,
 		Cost:     "{W}{B}",
+		LifeCost: zoralineLife,
 		Question: "Zoraline, Cosmos Caller — pay {W}{B} and 2 life to return a nonland permanent card with mana value 3 or less from your graveyard with a finality counter?",
 		Then:     zoralinePaid,
 	}.Apply(effects.NewContext(g, item))
 }
 
-// zoralinePaid is the paid half, keyed (#4264): the 2 life is paid, then
-// the reflexive trigger is queued against the asking item.
-var zoralinePaid = effects.PayUnlessBranches("pay-unless/zoraline-cosmos-caller-return",
+// zoralinePaid is the paid half, keyed (#4264): the reflexive trigger is
+// queued against the asking item.
+var zoralinePaid = effects.MayPayLifeBranches("pay-unless/zoraline-cosmos-caller-paid-return",
+	"pay-unless/zoraline-cosmos-caller-return", zoralineLife,
 	func(ctx *effects.Context, _ game.PayUnlessAnswer) error {
-		if err := ctx.Game.PayLifeForEffect(ctx.Source(), ctx.Controller(), zoralineLife); err != nil {
-			return nil // the life could not be paid, so there is no "when you do"
-		}
 		return effects.ReflexiveTrigger{
 			Label: "Zoraline, Cosmos Caller — return target nonland permanent card with mana value 3 or less from your graveyard with a finality counter",
 			Body:  zoralineReturnBody,
 		}.Apply(ctx)
-	}, nil)
+	})
 
 // zoralineReturnBody is the reflexive trigger. An on-disk key: never
 // renamed, never reused.

@@ -196,8 +196,8 @@ func (g *Game) applyManaRandomFaceLocked(playerID, cardID uuid.UUID, label strin
 	}
 	g.emitManaAbilityResolvedLocked(playerID, cardID, label, len(colors))
 	if len(colors) > 0 {
-		if card := g.findCardByIDLocked(cardID); card != nil && tapped {
-			g.fireManaTriggersLocked(ManaProduced{Source: *card, Controller: playerID, Colors: colors}, nil, nil)
+		if card, ok := g.permanentTappedForManaLocked(cardID); ok && tapped {
+			g.fireManaTriggersLocked(ManaProduced{Source: card, Controller: playerID, Colors: colors}, nil, nil)
 		}
 	}
 	g.runStateChecksLocked()

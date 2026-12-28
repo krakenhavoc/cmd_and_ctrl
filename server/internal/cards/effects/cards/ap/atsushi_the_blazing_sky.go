@@ -18,21 +18,18 @@ import (
 // Ao, the Dawn Sky's modal dies trigger: the mode is chosen as the trigger
 // goes on the stack (CR 603.3c) and each bullet declares its own body. The
 // first is Reckless Impulse's exile (ExileTopNUntilYourNextTurn, ADR 0063's
-// "your next turn" window); the second is three Treasures.
+// "your next turn" window); the second is three Treasures. Each is a declared
+// step, so the trigger-order check reads the bullet chosen (#8743).
 //
 // No simplification.
 func init() {
 	dies := effects.WhenThisDies("Atsushi, the Blazing Sky — choose one",
-		func(*game.Game, *game.StackItem) error { return nil })
+		effects.Do())
 	dies.Modes = effects.ChooseOne(
-		effects.ModeDoing("Exile the top two cards of your library. Until the end of your next turn, you may play those cards.", nil,
-			func(_ *game.StackItem, ctx *effects.Context, _ int) error {
-				return effects.ExileTopNUntilYourNextTurn(ctx, 2)
-			}),
-		effects.ModeDoing("Create three Treasure tokens.", nil,
-			func(_ *game.StackItem, ctx *effects.Context, _ int) error {
-				return effects.CreateToken{Controller: ctx.Controller(), Template: effects.TreasureToken(), N: 3}.Apply(ctx)
-			}),
+		effects.ModeSteps("Exile the top two cards of your library. Until the end of your next turn, you may play those cards.", nil,
+			effects.ExileTopYouMayPlay{N: 2, Window: effects.ImpulseUntilEndOfYourNextTurn}),
+		effects.ModeSteps("Create three Treasure tokens.", nil,
+			effects.CreateToken{Template: effects.TreasureToken(), N: 3}),
 	)
 	effects.Register(effects.Spec{
 		OracleID:        "535f405d-94df-4f45-aedc-b331103720b7",

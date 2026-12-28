@@ -521,7 +521,8 @@ func (e *enumerator) choiceMoves() bool {
 					// Powerstone); a cumulative upkeep's has the
 					// purpose Snowfall's mana names (#6189).
 					spend := game.EffectCostSpend(c.PaySpendPurpose)
-					canPay = e.canPay(cost, 0, spend)
+					// #9749: with the life beside it, as the engine plans.
+					canPay = e.canPay(cost, 0, spend.WithLifeOwed(c.LifeCost))
 					if !canPay {
 						// ADR 0131 §2: a printed {B/P}, or a {B} under
 						// K'rrik, may be paid with 2 life. Mana first;
@@ -536,7 +537,7 @@ func (e *enumerator) choiceMoves() bool {
 							if !g.CanPayLifeLocked(e.p, life+c.LifeCost) {
 								break
 							}
-							if e.canPay(reduced, 0, spend) {
+							if e.canPay(reduced, 0, spend.WithLifeOwed(life+c.LifeCost)) {
 								canPay, payLife = true, n
 								break
 							}

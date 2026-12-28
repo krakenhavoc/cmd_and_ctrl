@@ -28,7 +28,7 @@ func CmdrB3ZombiesYouControl(ctx *Context) int {
 	you := ctx.Controller()
 	n := 0
 	for _, c := range ctx.Game.BattlefieldCardsForEffect() {
-		if c.Controller == you && c.IsCreature() && c.HasSubtype(word) {
+		if c.Controller == you && c.HasSubtype(word) {
 			n++
 		}
 	}

@@ -58,6 +58,11 @@ const (
 	// ObjectEpoch in Params.Amount (blitz's sacrifice and dash's return,
 	// #9098).
 	listsEpoch
+	// listsWarped: the body reads a turn floor in Params.Amount
+	// (BodyRef.FootprintWithTurnFloor: warp's exile, #9122) beside its pins: the
+	// controller's creature, an opponent's creature they control and a
+	// creature that has left the battlefield.
+	listsWarped
 )
 
 // delayedConformanceCases lists, for each body that declares a footprint,
@@ -81,8 +86,9 @@ var delayedConformanceCases = map[string]delayedLists{
 	game.MonarchDrawBody.Key():                           listsController,
 	game.DecayedSacrificeBody.Key():                      listsObject, // #8656
 	game.SpeedIncreaseBody.Key():                         listsControllerWithSpeed,
-	game.BlitzSacrificeBody().Key():                      listsEpoch, // #9098
-	game.DashReturnBody().Key():                          listsEpoch, // #9098
+	game.BlitzSacrificeBody().Key():                      listsEpoch,  // #9098
+	game.DashReturnBody().Key():                          listsEpoch,  // #9098
+	game.WarpExileBody.Key():                             listsWarped, // #9122
 }
 
 func TestEveryDelayedFootprintBodyHasAConformanceCase(t *testing.T) {
@@ -135,6 +141,20 @@ func TestDelayedBodyFootprintsDoOnlyWhatTheyDeclare(t *testing.T) {
 				me.Graveyard.PushTop(game.Card{InstanceID: mine, Owner: me.ID, Controller: me.ID, Name: "Bear", TypeLine: "Creature — Bear", Power: 2, Toughness: 2})
 				opp.Graveyard.PushTop(game.Card{InstanceID: theirs, Owner: opp.ID, Controller: opp.ID, Name: "Bear", TypeLine: "Creature — Bear", Power: 2, Toughness: 2})
 				cards = []uuid.UUID{mine, theirs, effectstest.PushBattlefieldCreature(g, me.ID)}
+			case listsWarped:
+				params.Amount = g.Turn.Seq + 1
+				stolen, gone := effectstest.PushBattlefieldCreature(g, me.ID), effectstest.PushBattlefieldCreature(g, me.ID)
+				g.WithWriteLock(func() {
+					for i := range g.Battlefield.Cards {
+						if g.Battlefield.Cards[i].InstanceID == stolen {
+							g.Battlefield.Cards[i].Owner = opp.ID
+						}
+					}
+				})
+				if err := g.MoveCardByID(game.ZoneRef{Kind: game.ZoneBattlefield}, game.ZoneRef{Kind: game.ZoneGraveyard, Owner: me.ID}, gone); err != nil {
+					t.Fatalf("move the gone creature off the battlefield: %v", err)
+				}
+				cards = []uuid.UUID{effectstest.PushBattlefieldCreature(g, me.ID), stolen, gone}
 			case listsPermanents:
 				cards = []uuid.UUID{
 					effectstest.PushToken(g, me.ID, game.Card{Name: "Copy", TypeLine: "Token Creature — Goblin", Power: 1, Toughness: 1}),
@@ -181,6 +201,9 @@ func TestDelayedBodyFootprintsDoOnlyWhatTheyDeclare(t *testing.T) {
 			controller := lists == listsController || lists == listsControllerWithSpeed
 			if controller != game.DelayedBodyIsControllerKeyed(key) {
 				t.Fatalf("the case names the controller: %v; the body is controller-keyed: %v", controller, game.DelayedBodyIsControllerKeyed(key))
+			}
+			if (lists == listsWarped) != game.DelayedBodyHasTurnFloor(key) {
+				t.Fatalf("the case has a turn floor: %v; the body reads one: %v", lists == listsWarped, game.DelayedBodyHasTurnFloor(key))
 			}
 			// The steps' listed card is the object for an object-keyed
 			// body, as delayedTriggerAccessLocked reads it. The body reads
@@ -280,8 +303,7 @@ func bodyRefOf(t *testing.T, key string) game.BodyRef {
 		effects.StdB66MeekAttackSacrifice, effects.Cmdr2S12SoulstokeSacrifice,
 		effects.ZaraReturnToHandBody, effects.ReturnListedGraveyardToHandBody, effects.ReturnExiledWithAPlusOneCounterBody,
 		cardsa.AgyremReturnToBattlefieldBody, cardsa.AgyremReturnToHandBody,
-		game.MonarchDrawBody, game.DecayedSacrificeBody, game.SpeedIncreaseBody,
-		game.MonarchDrawBody, game.DecayedSacrificeBody,
+		game.MonarchDrawBody, game.DecayedSacrificeBody, game.SpeedIncreaseBody, game.WarpExileBody,
 		game.BlitzSacrificeBody(), game.DashReturnBody(),
 	} {
 		if b.Key() == key {

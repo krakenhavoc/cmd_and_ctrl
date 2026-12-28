@@ -40,7 +40,7 @@ func GapB213CreaturesThatBlockedThisTurn(g *game.Game) map[uuid.UUID]bool {
 		if ev.Kind != game.EventBlock || ev.CardID == uuid.Nil || out[ev.CardID] {
 			continue
 		}
-		if c, ok := g.LookupCardForEffect(ev.CardID); ok && c.IsCreature() && OnBattlefield(g, ev.CardID) {
+		if c, ok := g.LookupCardForEffect(ev.CardID); ok && c.IsCreature() && OnBattlefield(g, ev.CardID) && !MovedSince(g, ev.CardID, ev.Seq) {
 			out[ev.CardID] = true
 		}
 	}

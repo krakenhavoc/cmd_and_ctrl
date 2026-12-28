@@ -37,7 +37,7 @@ func init() {
 			Apply: func(c *game.Characteristic, _ *game.Card, g *game.Game, source *game.Card) {
 				assassin := source.TextSubtype("Assassin")
 				n := effects.CountPermanentsYouControl(g, source, func(other *game.Card) bool {
-					return other.InstanceID != source.InstanceID && other.IsCreature() && other.HasSubtype(assassin)
+					return other.InstanceID != source.InstanceID && other.HasSubtype(assassin)
 				})
 				if p := g.PlayerByIDForEffect(source.Controller); p != nil && p.Graveyard != nil {
 					for _, gc := range p.Graveyard.Cards {

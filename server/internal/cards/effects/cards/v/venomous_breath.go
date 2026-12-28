@@ -19,8 +19,8 @@ import (
 // whether or not a combat follows. The creatures are read from the turn's block
 // declarations when it fires: every creature that blocked the chosen creature and,
 // if it blocked, every creature it blocked, whether or not it is still in
-// combat, and each is destroyed if it is still on the battlefield. A chosen
-// creature that has left changes nothing about who was blocked.
+// combat, and each is destroyed if it is still the same permanent (CR 400.7).
+// A chosen creature that has left changes nothing about who was blocked.
 //
 // No simplification.
 func init() {
@@ -65,7 +65,7 @@ var venomousBreathBody = game.DelayedBody("venomous-breath/destroy-blockers-and-
 		chosen := p.Object.ID
 		seen := map[uuid.UUID]bool{}
 		var victims []uuid.UUID
-		for _, ev := range g.EventsThisTurn() {
+		for _, ev := range effects.EventsOfPermanentThisTurn(g, p.Object) {
 			if ev.Kind != game.EventBlock {
 				continue
 			}
@@ -78,7 +78,7 @@ var venomousBreathBody = game.DelayedBody("venomous-breath/destroy-blockers-and-
 			default:
 				continue
 			}
-			if other != uuid.Nil && !seen[other] {
+			if other != uuid.Nil && !seen[other] && !effects.MovedSince(g, other, ev.Seq) {
 				seen[other] = true
 				victims = append(victims, other)
 			}

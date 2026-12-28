@@ -116,7 +116,7 @@ func init() {
 
 // targetOtherCreatureOrSpell is "up to one target creature or
 // spell": a creature on the battlefield, or any spell on the stack.
-// The "other" is enforced at resolution — see the note there.
+// The "other" is ExcludeSource: Aang is never offered to his own trigger.
 //
 // Mode is "any" rather than "creature" or "stack_spell" because the
 // client's Mode string decides which SURFACES enter targeting — a
@@ -142,6 +142,7 @@ func targetOtherCreatureOrSpell(label string) *game.TargetSpec {
 		// "Up to one" — Min 0 is what makes declining a legal
 		// announcement rather than a failed cast.
 		Min: 0, Max: 1,
+		ExcludeSource: true,
 	}
 }
 

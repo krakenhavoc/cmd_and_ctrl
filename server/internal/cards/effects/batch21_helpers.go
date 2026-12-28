@@ -74,7 +74,7 @@ func B21CreatureOfSubtypeYouControlAttacked(ev game.Event, source *game.Card, g 
 // and can never match, so no "another" guard is needed.
 func B21AngelYouControlEntered(ev game.Event, source *game.Card, g *game.Game) bool {
 	c, ok := EnteredUnderYourControl(ev, source, g, false)
-	return ok && c.IsCreature() && c.HasSubtype(source.TextSubtype("Angel"))
+	return ok && c.HasSubtype(source.TextSubtype("Angel"))
 }
 
 // b21DragonYouControlDealtDamage is Wrathful Red Dragon's condition:

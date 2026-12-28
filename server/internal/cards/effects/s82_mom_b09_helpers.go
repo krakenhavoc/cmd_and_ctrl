@@ -21,7 +21,7 @@ func s82Mom09OtherKnightsControlled(g *game.Game, source game.Card) int {
 	n := 0
 	for _, c := range g.BattlefieldCardsForEffect() {
 		if c.InstanceID != source.InstanceID && c.Controller == source.Controller &&
-			c.IsCreature() && c.HasSubtype(source.TextSubtype("Knight")) {
+			c.HasSubtype(source.TextSubtype("Knight")) {
 			n++
 		}
 	}

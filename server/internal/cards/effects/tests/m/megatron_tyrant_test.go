@@ -3,6 +3,8 @@ package testsm
 import (
 	"testing"
 
+	"github.com/google/uuid"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects/effectstest"
@@ -154,4 +156,48 @@ func TestMegatronDestructiveForceMaySkipTheSacrifice(t *testing.T) {
 		t.Errorf("declined, yet the artifact is in %s", zone)
 	}
 	effectstest.WantFace(t, g, id, 1, "Megatron, Destructive Force")
+}
+
+// departAfterLosing has p lose n life and leave the game: by dying of it, or
+// by conceding.
+func departAfterLosing(t *testing.T, g *game.Game, p *game.Player, n int, concedes bool) {
+	t.Helper()
+	g.WithWriteLock(func() {
+		if !concedes {
+			p.Life = n
+		}
+		if err := g.ChangePlayerLifeForEffect(uuid.Nil, p.ID, -n); err != nil {
+			t.Fatal(err)
+		}
+	})
+	if concedes {
+		if err := g.Concede(p.ID); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if _, err := g.AdvanceStep(); err != nil { // state-based actions
+		t.Fatal(err)
+	}
+	if !p.Eliminated {
+		t.Fatal("setup: the player is still in the game")
+	}
+}
+
+// The life lost by an opponent who has left the game is in the total (#9752,
+// CR 800.4i).
+func TestMegatronCountsLifeLostByAnOpponentWhoLeft(t *testing.T) {
+	for _, concedes := range []bool{false, true} {
+		g, me, opp := effectstest.FlipMain(t)
+		id := effectstest.TransformerIn(t, g, megatronRow(), me)
+		g.WithWriteLock(func() { _ = g.ChangePlayerLifeForEffect(id, g.Seats[2].ID, -2) })
+		departAfterLosing(t, g, opp, 3, concedes)
+		g.WithWriteLock(func() { me.ManaPool = nil })
+		effectstest.AdvanceTo(t, g, game.StepPostcombatMain)
+		effectstest.TfSettle(t, g)
+		effectstest.AnswerMayChoice(t, g, me.ID, true)
+		effectstest.TfSettle(t, g)
+		if n := me.ManaPool.Total(); n != 5 {
+			t.Errorf("%d mana floating, want {C} x5 for 3 + 2 life lost (concedes %v)", n, concedes)
+		}
+	}
 }

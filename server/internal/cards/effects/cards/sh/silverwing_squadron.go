@@ -28,9 +28,10 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying", "vigilance"},
 		Static: []game.StaticAbility{{
-			Label:    "Power and toughness are each equal to the number of creatures you control.",
-			Layer:    game.Layer7PT,
-			SubLayer: game.SubLayer7A_CDA,
+			Label:               "Power and toughness are each equal to the number of creatures you control.",
+			Layer:               game.Layer7PT,
+			SubLayer:            game.SubLayer7A_CDA,
+			GrowsWithPermanents: true,
 			AppliesTo: func(target *game.Card, _ *game.Game, source *game.Card) bool {
 				return target.InstanceID == source.InstanceID
 			},

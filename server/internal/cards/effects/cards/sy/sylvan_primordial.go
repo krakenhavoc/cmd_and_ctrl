@@ -16,8 +16,8 @@ import (
 //	 cards onto the battlefield tapped, then shuffle."
 //
 // One required target clause per opponent, each bound to that opponent
-// (PerOpponentRequiredClauses, Blatant Thievery's shape); an opponent with
-// no noncreature permanent has no target and is skipped. The permanents are
+// (PerOpponentClausesWhereLegal); an opponent with no noncreature permanent
+// that can be targeted is skipped, as the card's ruling says (#9738). The permanents are
 // destroyed as one batch (DestroyPermanentsKeyedForEffect) whose tail is
 // told the ones actually destroyed — an indestructible permanent is not —
 // and X is that count. Forest cards are any card with the Forest land type
@@ -41,7 +41,7 @@ func init() {
 			}
 			return g.DestroyPermanentsKeyedForEffect(ids, ctx.ItemTail(sylvanPrimordialDestroyed))
 		})
-	trigger.Targets = effects.PerOpponentRequiredClauses("noncreature permanent", effects.Not(effects.Creature()))
+	trigger.Targets = effects.PerOpponentClausesWhereLegal("noncreature permanent", effects.Not(effects.Creature()))
 	effects.Register(effects.Spec{
 		OracleID:        "52b88034-bf0f-4d29-b776-40ce421f1107",
 		Name:            "Sylvan Primordial",

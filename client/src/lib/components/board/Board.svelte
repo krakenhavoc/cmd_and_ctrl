@@ -186,8 +186,7 @@
     castAdditionalCost,
     assistOf,
     costBranchesOf,
-    castSacrificeClause,
-    castSacrificeLabel,
+    castSacrificeCosts,
     optionalCostsOf,
     kicksOf,
     optionalCostXFloor,
@@ -1099,9 +1098,16 @@
   // change while the player is choosing.
   let sacrificePromptClause = $state<LegalTargetsView | undefined>(undefined);
   let sacrificePromptLabel = $state("a permanent");
+  // Which of the cast's sacrifices the picker is asking for.
+  let sacrificePromptStep = $state(0);
   const castSacrificeOptions = $derived.by(() => {
     if (!sacrificePromptCard) return [];
-    return orderSacrificeOptions(view.battlefield.cards, sacrificePromptClause?.cards);
+    // A permanent already named for this cast's first sacrifice cannot pay
+    // the second. The step is what makes this run again for the same card.
+    const named = sacrificePromptStep > 0 ? (sacrificePromptChoices.sacrificeIDs ?? []) : [];
+    return orderSacrificeOptions(view.battlefield.cards, sacrificePromptClause?.cards).filter(
+      (c) => !named.includes(c.instance_id),
+    );
   });
   // ADR 0100 §3: the bounds the cast's picker enforces. A fixed clause is
   // N..N as before; "sacrifice any number of creatures" and "sacrifice X
@@ -1116,7 +1122,11 @@
     sacrificePromptCard = null;
     sacrificePromptChoices = {};
     if (!card) return;
-    afterSacrificeCost(card, withCastSacrifice(choices, clause, instanceIDs));
+    askSacrificeCost(
+      card,
+      withCastSacrifice(choices, clause, instanceIDs),
+      sacrificePromptStep + 1,
+    );
   }
 
   // withCastSacrifice records the permanents a cast's sacrifice clause
@@ -1131,7 +1141,11 @@
     // #2097: "sacrifice all" sends nothing; the server takes every
     // permanent the clause matches as the spell is cast, so the board
     // as it is then is what goes, not the list the sheet showed.
-    const out: CastChoices = { ...choices, sacrificeIDs: sacrificesAll(clause) ? [] : ids };
+    // An earlier sacrifice of the same cast keeps its place in the list.
+    const out: CastChoices = {
+      ...choices,
+      sacrificeIDs: [...(choices.sacrificeIDs ?? []), ...(sacrificesAll(clause) ? [] : ids)],
+    };
     if (clause?.count_from_x) out.xValue = ids.length;
     return out;
   }
@@ -1881,10 +1895,18 @@
   function afterDiscardCost(card: CardView, choices: CastChoices): void {
     // ADR 0073: a NON-MANA optional cost (Constant Mists'
     // "Buyback—Sacrifice a land") is paid through the same picker the
-    // mandatory clause opens. castSacrificeClause picks whichever
-    // clause this cast is actually paying, so the modal's options,
-    // count and label all come from one place.
-    const clause = castSacrificeClause(card, choices);
+    // mandatory clause opens. castSacrificeCosts lists the clauses this
+    // cast is actually paying, so the modal's options, count and label
+    // all come from one place.
+    askSacrificeCost(card, { ...choices, sacrificeIDs: undefined }, 0);
+  }
+
+  // askSacrificeCost opens the picker for the cast's sacrifice number
+  // `step`: a cast that owes two (a mandatory one and a granted casualty)
+  // asks for them one after the other.
+  function askSacrificeCost(card: CardView, choices: CastChoices, step: number): void {
+    const owed = castSacrificeCosts(card, choices)[step];
+    const clause = owed?.clause;
     // ADR 0100 §3: a count that may be zero, with nothing on the board
     // to pay it, has one answer — none — so there is nothing to ask.
     if (
@@ -1892,12 +1914,13 @@
       castSacrificeRange(clause).min === 0 &&
       (clause.cards ?? []).length === 0
     ) {
-      afterSacrificeCost(card, withCastSacrifice(choices, clause, []));
+      askSacrificeCost(card, withCastSacrifice(choices, clause, []), step + 1);
       return;
     }
     if (clause !== undefined) {
+      sacrificePromptStep = step;
       sacrificePromptClause = clause;
-      sacrificePromptLabel = castSacrificeLabel(card, choices);
+      sacrificePromptLabel = owed.label;
       sacrificePromptChoices = choices;
       sacrificePromptCard = card;
       return;
@@ -6192,23 +6215,26 @@
       resetManaCostPayment();
     }}
   />
-  <SacrificeCostModal
-    source={sacrificePromptCard}
-    label={sacrificePromptLabel}
-    options={castSacrificeOptions}
-    count={castSacrificeBounds.max}
-    min={castSacrificeBounds.min}
-    countIsX={sacrificePromptClause?.count_from_x === true}
-    eachOf={sacrificePromptClause?.each_of}
-    all={sacrificesAll(sacrificePromptClause)}
-    castName={sacrificePromptCard?.name}
-    additional
-    onConfirm={confirmSacrificeCost}
-    onCancel={() => {
-      sacrificePromptCard = null;
-      sacrificePromptChoices = {};
-    }}
-  />
+  <!-- Keyed on the step: a second sacrifice of one cast starts unpicked. -->
+  {#key sacrificePromptStep}
+    <SacrificeCostModal
+      source={sacrificePromptCard}
+      label={sacrificePromptLabel}
+      options={castSacrificeOptions}
+      count={castSacrificeBounds.max}
+      min={castSacrificeBounds.min}
+      countIsX={sacrificePromptClause?.count_from_x === true}
+      eachOf={sacrificePromptClause?.each_of}
+      all={sacrificesAll(sacrificePromptClause)}
+      castName={sacrificePromptCard?.name}
+      additional
+      onConfirm={confirmSacrificeCost}
+      onCancel={() => {
+        sacrificePromptCard = null;
+        sacrificePromptChoices = {};
+      }}
+    />
+  {/key}
   <!-- #1563, CR 601.2d: the shares of a divided step, asked once its
        two or more targets are picked. -->
   <DivideDamageModal

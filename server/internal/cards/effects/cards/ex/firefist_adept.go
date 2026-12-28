@@ -28,7 +28,7 @@ func init() {
 				effects.WhenThisEnters("Firefist Adept — damage to target creature an opponent controls equal to the number of Wizards you control",
 					func(g *game.Game, item *game.StackItem) error {
 						ctx := effects.NewContext(g, item)
-						x := len(effects.MatchingBattlefield(ctx, effects.And(effects.Creature(), effects.YouControl(), effects.HasSubtype(ctx.TextSubtype("Wizard")))))
+						x := len(effects.MatchingBattlefield(ctx, effects.And(effects.YouControl(), effects.HasSubtype(ctx.TextSubtype("Wizard")))))
 						if x <= 0 {
 							return nil
 						}

@@ -16,8 +16,9 @@ import (
 //
 // Hatchery Sliver's grant over instants and sorceries: a granted optional
 // cost on each of your instant and sorcery spells, priced at the spell's own
-// mana cost, with the trigger that copies the spell once per payment (CR
-// 702.56a). Only the Djinn's controller's spells have it.
+// mana cost. The trigger that copies the spell once per payment is the
+// spell's own (CR 702.56a, game/granted_replicate.go), so the Djinn may be
+// gone by then. Only the Djinn's controller's spells have it.
 //
 // No simplification.
 func init() {
@@ -35,7 +36,7 @@ func init() {
 		GrantedOptionalCosts: []game.GrantedOptionalCost{effects.SpellsYouCastHave(
 			"Each instant and sorcery spell you cast has replicate. The replicate cost is equal to its mana cost.", isInstantOrSorcery, spellCost)},
 		Triggered: []game.TriggeredAbility{
-			effects.S82SncReplicateTrigger("Djinn Illuminatus — replicate: copy the instant or sorcery spell", isInstantOrSorcery),
+			effects.RetiredGrantedReplicateRow("Djinn Illuminatus — replicate: copy the instant or sorcery spell"),
 		},
 	})
 }

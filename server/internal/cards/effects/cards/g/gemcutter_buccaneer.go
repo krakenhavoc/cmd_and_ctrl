@@ -66,7 +66,7 @@ func init() {
 func gemcutterTreasure() game.TriggeredAbility {
 	t := effects.CreatureEnterPaying(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 		c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
-		return ok && (c.InstanceID == source.InstanceID || effects.IsPirate(game.ThroughTextOf(source, c)))
+		return ok && (c.InstanceID == source.InstanceID || c.HasSubtype(source.TextSubtype("Pirate")))
 	}, "Gemcutter Buccaneer — create a tapped Treasure", effects.Do(effects.CreateToken{
 		Template: effects.TappedTreasureToken(),
 		N:        1,

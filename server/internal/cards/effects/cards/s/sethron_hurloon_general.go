@@ -30,7 +30,7 @@ func init() {
 					return true
 				}
 				c, ok := effects.EnteredUnderYourControl(ev, source, g, true)
-				return ok && c.IsCreature() && !effects.IsToken(c) && c.HasSubtype(source.TextSubtype("Minotaur"))
+				return ok && !effects.IsToken(c) && c.HasSubtype(source.TextSubtype("Minotaur"))
 			}, "Sethron, Hurloon General — create a 2/3 red Minotaur creature token",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("2/3 red Minotaur"), N: 1})),
 		},

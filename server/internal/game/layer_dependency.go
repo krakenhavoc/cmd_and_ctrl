@@ -251,6 +251,9 @@ func (g *Game) applyBucketLocked(bucket []ContinuousEffect, l Layer, bucketIndex
 		remaining := bucket
 		for len(remaining) > 1 {
 			edges := g.dependencyEdgesLocked(remaining)
+			if l == Layer4Type {
+				edges = g.addExistenceEdgesLocked(edges, remaining, bucketIndex, st)
+			}
 			if edges == nil {
 				break
 			}
@@ -457,6 +460,50 @@ func (g *Game) dependencyEdgesLocked(effs []ContinuousEffect) [][]bool {
 				edges[i][j] = true
 				break
 			}
+		}
+	}
+	return edges
+}
+
+// addExistenceEdgesLocked adds the CR 613.8a edges the trial cannot see: an
+// effect depends on a removal that applies to its SOURCE, because the
+// removal takes away the ability the effect comes from. In layer 4 the
+// removals are CR 305.7's "is a Mountain" (SetsBasicLandType): Blood Moon
+// takes Urborg, Tomb of Yawgmoth's ability before Urborg makes anything a
+// Swamp, "no matter in what order those effects started to apply" (Urborg's
+// 2021-03-19 ruling). applyOneEffectLocked then finds the source silenced
+// and skips the effect. Two removals that take each other's source are a
+// loop (CR 613.8b), which firstIndependent leaves to timestamp order.
+//
+// Layer 6 has the same relation as a pre-sort
+// (orderRemovalsBeforeTheirVictimsLocked), and the same exception: an
+// effect that already started in an earlier layer carries on (CR 613.6). A
+// source's own removal is not waited for: its rows are one ability's
+// halves. Free on a board where nothing removes abilities.
+func (g *Game) addExistenceEdgesLocked(edges [][]bool, effs []ContinuousEffect, bucketIndex int, st *layerPassState) [][]bool {
+	if st == nil || !st.track {
+		return edges
+	}
+	for j, removal := range effs {
+		if !removal.RemovesAbilities() {
+			continue
+		}
+		remover := effectSourceLocked(removal)
+		for i, e := range effs {
+			src := effectSourceLocked(e)
+			if i == j || src == nil || src == remover || !removal.AppliesTo(src, g) {
+				continue
+			}
+			if e.ContinuesAfterRemoval() && st.startedBefore(src, bucketIndex) {
+				continue
+			}
+			if edges == nil {
+				edges = make([][]bool, len(effs))
+				for k := range edges {
+					edges[k] = make([]bool, len(effs))
+				}
+			}
+			edges[i][j] = true
 		}
 	}
 	return edges

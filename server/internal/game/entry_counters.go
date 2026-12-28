@@ -349,14 +349,31 @@ func (g *Game) castCountsLocked(card Card, item *StackItem) CastCounts {
 // and a Mockingbird put onto the battlefield can copy only a creature
 // with mana value 0. The same zero for a nil event.
 //
+// The token a copy of a permanent spell becomes is the exception: the
+// copy has the original's X and is kicked as it was (CR 707.10), though
+// no mana was spent on it. Its entry carries no stack item, so both are
+// read off the Provenance resolvePermanentSpellCopyLocked put on it
+// (Myriad Construct, Altered Ego). Any other token has none.
+//
 // The card is read off the stack, where a resolving permanent spell
 // still is while its entry is open (and while it is paused on a
 // prompt); only the kicker count needs it.
 //
 // Caller must hold g.mu (read or write).
 func (g *Game) EntryCastCountsForEffect(ev *ReplacementEvent) CastCounts {
-	if ev == nil || ev.stackItem == nil {
+	if ev == nil {
 		return CastCounts{}
+	}
+	if ev.stackItem == nil {
+		token, ok := g.enteringTokenLocked(ev.CardID)
+		if !ok {
+			return CastCounts{}
+		}
+		return CastCounts{
+			X:           token.Provenance.X,
+			Kicked:      CardKickedTimes(token),
+			KickersPaid: kickersPaidFor(CatalogKey(token), token.Provenance.OptionalCosts),
+		}
 	}
 	card, ok := g.cardInZoneLocked(g.Stack, ev.CardID)
 	if !ok {

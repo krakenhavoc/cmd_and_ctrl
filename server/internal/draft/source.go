@@ -8,6 +8,7 @@ import (
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/draftpacks"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // ErrNotDraftable is returned for a set a draft may not hand out: its
@@ -105,7 +106,7 @@ func fillPrinted(out *Card, full cards.Card) {
 			out.Colors = append(out.Colors, front.Colors...)
 		}
 	}
-	out.ManaValue = ManaValue(out.ManaCost)
+	out.ManaValue = ManaValue(ownCost(full.Layout, out.ManaCost))
 
 	// What a screen shows on the card's large preview (#5848).
 	out.OracleText = printedText(full)
@@ -118,6 +119,19 @@ func fillPrinted(out *Card, full cards.Card) {
 	if len(full.Keywords) > 0 {
 		out.Keywords = append(out.Keywords, full.Keywords...)
 	}
+}
+
+// ownCost is the part of a printed cost the card's mana value counts.
+// Scryfall joins the costs of a split, an Adventure (or omen) and a
+// prepare card as "{2}{R} // {4}{W}". A split card's mana value counts
+// both (CR 202.3d); the others have only their normal characteristics
+// off the stack (CR 715.4), so theirs is the first cost alone (#9795).
+func ownCost(layout, cost string) string {
+	if layout == game.LayoutSplit {
+		return cost
+	}
+	own, _, _ := strings.Cut(cost, " // ")
+	return own
 }
 
 // faceSeparator joins the rules text of a card's faces.
