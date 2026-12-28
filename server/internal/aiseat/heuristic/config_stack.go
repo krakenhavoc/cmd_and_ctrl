@@ -328,6 +328,15 @@ type StackConfig struct {
 	// as a hard counter, and the bot cast Spell Pierce at a Treasure
 	// Cruise whose caster had 16 mana open.
 	PayUnlessReadsOpenMana bool
+	// CounterNetsRemovalGift credits a counter at an opponent's removal
+	// aimed at a permanent of the bot's with the save less what the
+	// removal's declared `returns` would give the bot: Pongify's 3/3 Ape,
+	// Stroke of Midnight's 1/1, Path to Exile's land
+	// (counter_forgone_gift.go, #9102, bot253). Off (the baseline and
+	// `heuristic-without:CounterNetsRemovalGift`) the save is the
+	// permanent's whole price, and Force of Negation kept Baleful Strix
+	// from Pongify (+1.03).
+	CounterNetsRemovalGift bool
 }
 
 // stackDefaults sets the shipped values.
@@ -411,6 +420,8 @@ func stackDefaults(c *StackConfig) {
 	c.CounterSavesCommander = true
 	// #9114: no pay-unless counter at a caster who can pay.
 	c.PayUnlessReadsOpenMana = true
+	// #9102: less the token the removal would give the bot.
+	c.CounterNetsRemovalGift = true
 }
 
 // stackBaseline turns off what BaselineConfig leaves out.
@@ -457,4 +468,5 @@ func stackBaseline(c *StackConfig) {
 	c.StackExileIgnoresIndestructible = false
 	c.CounterSavesCommander = false
 	c.PayUnlessReadsOpenMana = false
+	c.CounterNetsRemovalGift = false
 }
