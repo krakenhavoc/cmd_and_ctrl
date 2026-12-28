@@ -64,8 +64,9 @@ func init() {
 		StartingLoyalty: 3,
 		Activated: []effects.ActivatedAbility{
 			{
-				Label: "+2: Put a +1/+1 counter on each Cat you control.",
-				Cost:  effects.LoyaltyCost(2),
+				Label:   "+2: Put a +1/+1 counter on each Cat you control.",
+				Cost:    effects.LoyaltyCost(2),
+				Purpose: game.Purpose{TeamCounters: 1, TeamSubtype: "Cat"},
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
 					g.RecomputeLayersIfStaleLocked()
