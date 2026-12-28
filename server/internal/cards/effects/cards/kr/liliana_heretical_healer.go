@@ -54,6 +54,9 @@ func init() {
 			},
 			Key: "Liliana, Heretical Healer — exile her, then return her transformed; if you do, create a 2/2 black Zombie",
 			Effect: func(g *game.Game, item *game.StackItem) error {
+				if !effects.SourceIsStillThisPermanent(g, item) {
+					return nil
+				}
 				ctx := effects.NewContext(g, item)
 				return g.ExileAndReturnTransformedThenForEffect(item.SourceCardID, uuid.Nil, ctx.ItemTail(lilianaHereticalHealerZombie))
 			},

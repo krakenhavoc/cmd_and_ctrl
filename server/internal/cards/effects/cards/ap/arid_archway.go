@@ -52,6 +52,9 @@ func init() {
 // the land has really reached a hand (CR 400.7, #993): a bounce the
 // CR 614 window cancelled or redirected earns nothing. An on-disk key:
 // never renamed, never reused.
+//
+// The land is the player's pick, so an Archway that left and came back may be
+// the one returned (AsGroupMember).
 var aridArchwayReturned = effects.RegisterPermanentsPick("prompt-run/arid-archway-return-land", effects.PermanentsDef{
 	Then: func(ctx *effects.Context, picked game.PromptedPicks) error {
 		for _, id := range picked.Cards() {
@@ -60,7 +63,7 @@ var aridArchwayReturned = effects.RegisterPermanentsPick("prompt-run/arid-archwa
 			if ok && id != ctx.Source() && effects.B02IsDesert(ctx.Game, ctx.Controller(), c) {
 				bounce.ThenTail = ctx.Tail(aridArchwaySurveil)
 			}
-			if err := bounce.Apply(ctx); err != nil {
+			if err := bounce.Apply(ctx.AsGroupMember()); err != nil {
 				return err
 			}
 		}

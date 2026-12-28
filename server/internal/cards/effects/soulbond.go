@@ -82,6 +82,9 @@ func soulbondPartners(g *game.Game, controller, self uuid.UUID) []uuid.UUID {
 // soulbondPairThis resolves the first ability: the controller may pair
 // the soulbond creature with one of their other unpaired creatures.
 func soulbondPairThis(g *game.Game, item *game.StackItem) error {
+	if SourceIsNewObject(g, item) {
+		return nil
+	}
 	return soulbondAsk(g, item, "Soulbond — pair "+soulbondName(g, item.SourceCardID)+" with another unpaired creature you control?",
 		soulbondPartners(g, item.Controller, item.SourceCardID))
 }
@@ -90,7 +93,7 @@ func soulbondPairThis(g *game.Game, item *game.StackItem) error {
 // pair the creature that entered with the soulbond creature.
 func soulbondPairEntered(g *game.Game, item *game.StackItem) error {
 	entered := item.Trigger.Event.CardID
-	if !NewContext(g, item).TriggerSubjectHere(entered) || !g.CanPairForEffect(item.Controller, item.SourceCardID, entered) {
+	if !NewContext(g, item).TriggerSubjectHere(entered) || SourceIsNewObject(g, item) || !g.CanPairForEffect(item.Controller, item.SourceCardID, entered) {
 		return nil
 	}
 	return soulbondAsk(g, item, "Soulbond — pair "+soulbondName(g, entered)+" with "+soulbondName(g, item.SourceCardID)+"?",

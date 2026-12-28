@@ -70,7 +70,7 @@ func levelUpAuraDouble(g *game.Game, item *game.StackItem) error {
 	id := item.SourceCardID
 	then := ctx.ItemTail(levelUpAuraThenDraw)
 	then.Carry = []uuid.UUID{id}
-	if !OnBattlefield(g, id) {
+	if !SourceIsStillThisPermanent(g, item) {
 		return then.Run(g, nil)
 	}
 	c, ok := g.LookupCardForEffect(id)
@@ -83,12 +83,7 @@ func levelUpAuraDouble(g *game.Game, item *game.StackItem) error {
 // levelUpAuraThenDraw is "Then if it has power 10 or greater, draw a card";
 // Carry[0] is the creature. An on-disk key: never renamed, never reused.
 var levelUpAuraThenDraw = CardTail("level-up/then-draw-if-power-10", func(ctx *Context, o game.TailOutcome) error {
-	id := CarryFirst(o.Tail)
-	if id == uuid.Nil {
-		return nil
-	}
-	ctx.Game.RecomputeLayersIfStaleLocked()
-	if B43PowerNowOrLastKnown(ctx.Game, id) < 10 {
+	if CarryFirst(o.Tail) == uuid.Nil || SourcePowerOrLastKnown(ctx) < 10 {
 		return nil
 	}
 	return DrawCards{N: 1}.Apply(ctx)

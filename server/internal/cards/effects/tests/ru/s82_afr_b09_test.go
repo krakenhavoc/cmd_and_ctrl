@@ -413,3 +413,45 @@ func TestS82AfrB09MinimusContainmentCannotEnchantALand(t *testing.T) {
 		t.Error("enchant nonland permanent refused a land")
 	}
 }
+
+// Once a pack tactics ability has triggered, nothing that happens to the
+// attackers matters: it resolves with one of them gone, or with their total
+// power below 6 (the set's release notes, 2021-07-09).
+func TestPackTacticsResolvesWhateverHappensToTheAttackers(t *testing.T) {
+	const packLeader = "086a911f-9ed4-4260-ae46-58c9333b95f5"
+	for _, tc := range []struct {
+		name string
+		do   func(g *game.Game, other uuid.UUID)
+	}{
+		{"nothing happens", func(*game.Game, uuid.UUID) {}},
+		{"the other attacker shrinks", func(g *game.Game, other uuid.UUID) {
+			g.WithWriteLock(func() {
+				if err := g.AddCounterForEffect(other, game.CounterMinusOne, 2); err != nil {
+					t.Fatal(err)
+				}
+			})
+		}},
+		{"the other attacker shrinks and dies", func(g *game.Game, other uuid.UUID) {
+			g.WithWriteLock(func() {
+				if err := g.AddCounterForEffect(other, game.CounterMinusOne, 3); err != nil {
+					t.Fatal(err)
+				}
+			})
+			g.RunStateChecksForTest()
+		}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			g := effectstest.NewCatalogGame(t)
+			me, opp := g.Seats[0], g.Seats[1]
+			leader := effectstest.PushDiesCreatureForTest(g, me.ID, "Werewolf Pack Leader", packLeader, "Creature — Human Werewolf", 3, 3)
+			other := effectstest.PushVanillaCreature(g, me.ID, "Bear", 3, 3)
+			before := me.Hand.Size()
+			effectstest.HwDeclare(t, g, opp.ID, leader, other)
+			tc.do(g, other)
+			effectstest.PassPriorityAroundTable(t, g)
+			if got := me.Hand.Size() - before; got != 1 {
+				t.Errorf("cards drawn = %d, want 1", got)
+			}
+		})
+	}
+}
