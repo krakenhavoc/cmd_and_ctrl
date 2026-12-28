@@ -246,6 +246,14 @@ func (g *Game) phaseOutLocked(source uuid.UUID, ids []uuid.UUID, opts phaseOutOp
 	if len(order) == 0 {
 		return
 	}
+	// CR 608.2h, 702.26b: an ability already on the stack cannot see the
+	// permanent any more, so it reads it as it last existed. The same
+	// record a battlefield exit writes, for the whole set before any of it
+	// moves, so a host still names what was attached to it. phaseInLocked
+	// forgets it again.
+	for _, id := range order {
+		g.rememberDepartingPermanentLocked(id)
+	}
 	moved := make([]uuid.UUID, 0, len(order))
 	for _, id := range order {
 		idx := findCardOnBattlefield(g, id)
@@ -372,6 +380,9 @@ func (g *Game) phaseInLocked(ids []uuid.UUID) []uuid.UUID {
 		c.effective = nil
 		g.PhasedOut.Cards = append(g.PhasedOut.Cards[:idx], g.PhasedOut.Cards[idx+1:]...)
 		g.Battlefield.Cards = append(g.Battlefield.Cards, c)
+		// The same object is back (CR 702.26d), so there is nothing "last
+		// known" about it: every read is of the live permanent again.
+		g.forgetPhasedOutRecordLocked(ObjectRef{ID: id, Epoch: c.ObjectEpoch})
 		actors[id] = c.Controller
 		moved = append(moved, id)
 	}

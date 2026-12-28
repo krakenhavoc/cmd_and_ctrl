@@ -49,6 +49,18 @@ func init() {
 	})
 }
 
+// WasAttachedAs reports whether `ref`, one of PermanentInfo.Attachments,
+// was a permanent with `subtype`: the object while it is on the
+// battlefield or as it last existed there this turn, phased out included,
+// and else the card where it is now.
+func WasAttachedAs(g *game.Game, ref game.ObjectRef, subtype string) bool {
+	if info, ok := g.PermanentForEffect(ref); ok {
+		return KeywordSliceContains(info.Characteristic.Subtypes, subtype)
+	}
+	c, ok := g.LookupCardForEffect(ref.ID)
+	return ok && c.HasSubtype(subtype)
+}
+
 // msc16EquipmentAttachedToTheSource is "the number of Equipment attached to
 // him": live while the source is on the battlefield, else the Equipment that
 // was attached to it as it last existed (CR 608.2h). An Equipment that has
@@ -57,7 +69,7 @@ func Msc16EquipmentAttachedToTheSource(ctx *Context) int {
 	n := 0
 	if info, ok := ctx.SourcePermanent(); ok && info.Left {
 		for _, ref := range info.Attachments {
-			if c, found := ctx.Game.LookupCardForEffect(ref.ID); found && c.HasSubtype("Equipment") {
+			if WasAttachedAs(ctx.Game, ref, "Equipment") {
 				n++
 			}
 		}

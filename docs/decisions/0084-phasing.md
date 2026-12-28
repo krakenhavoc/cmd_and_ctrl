@@ -474,3 +474,11 @@ ability the resolution creates (CR 603.7), as The Pandorica's is, watching
 `EventPlaneswalkTo` and resolving to `Game.PhaseInForEffect`.
 
 **Card unlocked** (`full`): The Doctor's Childhood Barn.
+
+## Amendment 2026-12-28 — a departed controller, last-known information and a phased-out jail (S70)
+
+No new field and no snapshot change.
+
+- **CR 608.2h.** `phaseOutLocked` writes the `PermanentInfo` record a battlefield
+  exit writes, so an ability on the stack reads a phased-out source as it last
+  existed. `phaseInLocked` forgets it: the same object is back (CR 702.26d).

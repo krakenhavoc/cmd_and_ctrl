@@ -15286,6 +15286,10 @@ predicates. The only read surfaces that see one are
 card should need neither. `FindCardZoneForEffect` deliberately answers
 `nil`.
 
+**An ability whose source phased out in response** reads it as it last
+existed (CR 608.2h), like one whose source left: `ctx.SourcePermanent()`
+answers with `Left` set.
+
 **The KEYWORD needs no `Spec` at all.** "Phasing" is in
 `canonicalKeywords`, so the deck importer stamps it from Scryfall and
 a printed-phasing permanent phases in and out on its own. A card that
