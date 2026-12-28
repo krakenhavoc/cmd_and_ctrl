@@ -20,7 +20,7 @@ import "github.com/google/uuid"
 // The engine already snapshots a leaving permanent: snapshotLKILocked
 // writes Game.lastKnownBattlefield (and lastKnownCounters) just before
 // every battlefield exit. Those entries are for the trigger HARVEST —
-// CR 603.10's "look back in time" — and harvestLTB deletes them the
+// CR 603.10's "look back in time" — and the harvester deletes them the
 // moment the dispatch for that exit ends. An ability that resolves a
 // priority round later finds a hole. They also carry a Characteristic,
 // which leaves +1/+1 and -1/-1 counters out, so the power a counter made

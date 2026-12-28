@@ -1155,6 +1155,15 @@ func (triggerHarvester) OnEvent(g *Game, ev Event) {
 	// card whose death is being reported, so a wipe needs its own
 	// pass. No-op unless a simultaneous batch is open.
 	g.harvestSimultaneousExitLocked(&pass)
+	// The last-known snapshot goes only now: a watcher that left earlier in
+	// the same event is asked by the pass above, and its trigger has to name
+	// the permanent that left, not the card it became (Reyhan, Last of the
+	// Abzan wiped with the creature whose counters she reads).
+	if ev.Kind == EventLTB && ev.CardID != uuid.Nil {
+		delete(g.lastKnownBattlefield, ev.CardID)
+		delete(g.lastKnownTriggerIdentity, ev.CardID)
+		delete(g.lastKnownCounters, ev.CardID)
+	}
 	// #6201, CR 603.10b: a permanent's own "whenever this phases out",
 	// which the battlefield walk cannot find once it has phased out.
 	g.harvestPhasedOutSelfLocked(&pass)
@@ -1487,9 +1496,9 @@ func (g *Game) dispatchTriggerInstanceLocked(ev Event, source Card, lki Characte
 // #1223: the triggering event, read into a value HERE and carried from
 // here on. This is the last moment the CR 603.10 last-known-information
 // snapshot of the object the event was about is still in
-// lastKnownBattlefield — harvestLTB deletes it as its walk ends — so a
-// context built any later would be missing exactly the half a
-// dies-trigger needs.
+// lastKnownBattlefield — OnEvent deletes it once the watchers have been
+// asked — so a context built any later would be missing exactly the half
+// a dies-trigger needs.
 //
 // Caller must hold g.mu.
 func (g *Game) instanceTriggerContextLocked(ev Event, source Card, t TriggeredAbility) TriggerContext {
@@ -1669,13 +1678,11 @@ func stampTriggerSource(item *StackItem, source Card, tc TriggerContext) {
 // harvestLTB walks LTB triggers for a card whose battlefield exit
 // just emitted EventLTB. The card now lives in its destination zone;
 // look it up by ID and pull its battlefield characteristics from the
-// LKI map. After the harvest, clear the LKI entry — keeping it would
-// leak across future events and re-fire stale triggers.
+// LKI map. The caller clears the LKI entry once the watchers that left in
+// the same event have been asked too — keeping it would leak across
+// future events and re-fire stale triggers.
 func (g *Game) harvestLTB(pass *harvestPass) {
 	ev := pass.ev
-	defer delete(g.lastKnownBattlefield, ev.CardID)
-	defer delete(g.lastKnownTriggerIdentity, ev.CardID)
-	defer delete(g.lastKnownCounters, ev.CardID)
 	card := g.findCardByIDLocked(ev.CardID)
 	if card == nil {
 		return
