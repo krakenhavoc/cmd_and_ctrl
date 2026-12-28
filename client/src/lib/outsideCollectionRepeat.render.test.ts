@@ -117,7 +117,7 @@ describe("picking the same card more than once", () => {
     expect(toggleCollectionPick(["A", "B"], "A", 2)).toEqual(["B"]);
   });
 
-  it("sends two copies of one card from the picker, and asks the board to open the cast", () => {
+  it("sends two copies of one card from the picker, and leaves the casts to the next prompt", () => {
     const { container, sent } = mount(100);
     click(rows(container)[0]);
     click(rows(container)[0]);
@@ -138,7 +138,7 @@ describe("picking the same card more than once", () => {
         },
       },
     ]);
-    expect(get(outsideCastRequest)).toBe(true);
+    expect(get(outsideCastRequest)).toBe(false);
   });
 
   it("takes one copy back with the row's minus button", () => {
@@ -153,6 +153,13 @@ describe("picking the same card more than once", () => {
         params: { choice_id: "choice-spawnsire", card_names: ["Ulamog's Crusher"] },
       },
     ]);
+  });
+
+  it("asks the board to open the play for Wish's pick", () => {
+    const { container } = mount(1, "play_outside");
+    click(rows(container)[0]);
+    click(buttonNamed(container, "Take Ulamog's Crusher") as HTMLElement);
+    expect(get(outsideCastRequest)).toBe(true);
   });
 
   it("a pick of one card still replaces, and shows no minus", () => {

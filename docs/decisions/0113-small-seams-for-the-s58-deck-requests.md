@@ -334,7 +334,7 @@ PRs 1 and 2 touch nothing the others touch, so they can go in parallel with ever
 - **CR 107.3a / 602.2b:** X is announced as part of activating, before costs are paid, and a cost that mentions X uses that value. A cost of "X cards" at X = 0 is paid by discarding none (CR 118.3: the whole of an empty payment is paid).
 - **CR 601.2h (via 602.2b):** the discards are paid with the ability on the stack, so a discard payoff triggers above it and resolves first.
 - **CR 118.9a:** casting "without paying its mana cost" still owes additional costs.
-- **CR 611.2b / the printed text:** Gix's permission has no "this turn". It lasts for as long as the card stays in exile (compare Urza's "until end of turn").
+- **CR 608.2g / Gix's ruling (corrected 2026-12-27, #9256):** the text names no duration, so the lands are played and the spells cast as the ability resolves, or not at all. This entry first said the permission lasts for as long as the card stays in exile, which was wrong: see [the 2026-12-27 amendment](#amendment-2026-12-27--gixs-cards-are-played-as-the-ability-resolves-9256).
 
 ### Decision
 
@@ -343,16 +343,16 @@ PRs 1 and 2 touch nothing the others touch, so they can go in parallel with ever
 3. **Boot-time guards** (`effects.Register`): one announced X cannot pay two clauses, so `{X}` in the mana cost, a sacrifice-X clause or a tap-X clause beside "Discard X cards" panics. So does another component that spends a card out of the hand (discard this, put a card from the hand on top, exile a card from the hand): no printed cost combines them, and the enumerator's ladder assumes it.
 4. **The wire.** `ActivatedAbilityView.DiscardCostCountFromX` (`discard_cost_count_from_x`), public. `discard_cost_n` is absent, `demands_x` is set, and `discard_cost_options` is the controller's hand as before (controller-only, #1369). The picks come back as `discard_ids` and their number is `x_value`. The client always opens its discard picker (any number of the offered cards, none included, with the confirm naming how many) and skips the X stepper, exactly as it does for "Sacrifice X".
 5. **The bot.** No new prompt: the cost is part of the activation's params. The enumerator offers a ladder, `variableDiscardPayments`: the cheapest 1, 2 and 3 cards by the seat's own opinion (`cheapestFuelFirst`), capped by `maxEnumeratedVariableCounts`. The floor is `enumeratedXFloor`, so a card that declares `XMatters` is never offered at the X = 0 no-op (#810), and an empty hand offers nothing (#544). Every move carries `x_value` equal to the cards named. The ladder shares the sacrifice loop through `sacrificeDiscardPairs` rather than nesting a second loop. The heuristic already prices `discard_ids` (`discardsCost`), so it weighs the cards it would throw away against `ActivateBase`.
-6. **The free play.** `ExileTopWithPermission.Free` sets `Cost: "{0}"` on the grant. Gix passes `Free` and `WhileExiled`. A card is exiled "this way" only if it reached exile, so a commander that takes the command zone (CR 903.9) gets no permission; the primitive stamps the grant from its continuation.
+6. **The free play.** `ExileTopWithPermission.Free` sets `Cost: "{0}"` on the grant. Gix passed `Free` and `WhileExiled` until 2026-12-27; now it offers the cards as the ability resolves (see the amendment of that date). A card is exiled "this way" only if it reached exile, so a commander that takes the command zone (CR 903.9) is not offered; the offer is made from the exile's continuation.
 
 ### Cards
 
-- **Gix, Yawgmoth Praetor: Full** (its caveat is gone). `XMatters` is set: everything the ability does scales with X.
+- **Gix, Yawgmoth Praetor: Full** (its caveat is gone). It was stronger than printed until 2026-12-27, when the late plays were removed (#9256). `XMatters` is set: everything the ability does scales with X.
 - The Commander-legal pool printing "Discard X cards" or a similar variable discard as an activation cost is this card alone, counted from the local Scryfall dump on 2026-10-07 (the three other matches discard as a trigger, not a cost).
 
 ### Tests
 
-The engine contract is pinned in `cards/effects/gix_discard_x_test.go` (count must equal X in both directions, repeats and foreign cards refused with nothing paid, X = 0, a short library, the free play of a spell and a land with strict payment, the permission outlasting the turn, the boot-time guards), the ladder in `legal/discard_x_cost_test.go` and the wire in `protocol/discard_x_view_test.go`.
+The engine contract is pinned in `cards/effects/gix_discard_x_test.go` (count must equal X in both directions, repeats and foreign cards refused with nothing paid, X = 0, a short library, the free play of a spell and a land with strict payment (as the ability resolves, since 2026-12-27), the boot-time guards), the ladder in `legal/discard_x_cost_test.go` and the wire in `protocol/discard_x_view_test.go`.
 
 ### Snapshot impact
 
@@ -709,3 +709,17 @@ The play is an ordinary `cast_spell` taken after the counterspell finishes resol
 ### Back-out
 
 Replace `counterSpellByEffectLocked` in `CounterTargetForEffect` with `counterSpellLocked` (the old direct route): the Guile tests and `TestAReplacedCounterExilesTheSpellUncounteredAndGrantsTheFreeCast` fail. Drop the `CounterBy == src.Controller` guard in `ExileSpellsYouWouldCounterInstead` and `TestGuileOnTheCounteredSpellsSideChangesNothing` fails.
+
+## Amendment 2026-12-27 — Gix's cards are played as the ability resolves (#9256)
+
+**This reverses the earlier reading in this ADR.** The 2026-10-07 amendment said Gix's permission lasts for as long as the cards stay exiled, because the text has no "this turn". The official ruling of 2022-10-14 on [Gix, Yawgmoth Praetor](https://scryfall.com/card/bro/95) says the opposite: the exiled cards are played as the last ability resolves, and they can't be kept to play later. X is 0 for a spell cast this way. A land can be played only on your own turn, with a land play left.
+
+That is CR 608.2g, and it is how every "you may play" or "you may cast" with no duration works when a resolving effect offers it.
+
+**The change.** The ability exiles the cards with no permission (`ExileTopKeyedForEffect`) and offers them through `effects.OfferFreePlaysFromExile`, the offer Brilliant Ultimatum uses ([ADR 0066](0066-granted-cast-and-play-permissions.md), its 2026-12-27 amendment). The player plays the land and casts the spells one after another, in any order, or stops. A land is offered as each of its land faces (CR 712.12). A card not played stays exiled for good.
+
+**Compatibility.** The new on-disk key is `gix-yawgmoth-praetor/offer-plays`. A game saved with the old permission keeps it, and it still plays the card.
+
+**Other users of `WhileExiled`.** Their printed texts were checked. All but one say how long the permission lasts, or on which turns it opens. The exception is Dungeon of the Mad Mage's Runestone Caverns ("Exile the top two cards of your library. You may play them."), which is not changed here.
+
+Tests: `cards/effects/tests/g/gix_discard_x_test.go`, `aiseat/play_or_cast_among_bot_test.go`.

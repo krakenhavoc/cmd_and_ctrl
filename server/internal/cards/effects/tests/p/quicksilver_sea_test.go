@@ -58,7 +58,7 @@ func TestQuicksilverSeaChaosDeclinedLeavesTheCardOnTop(t *testing.T) {
 func TestQuicksilverSeaChaosPlaysARevealedLand(t *testing.T) {
 	forest := game.Card{InstanceID: uuid.New(), Name: "Forest", TypeLine: "Basic Land — Forest"}
 	g, me := quicksilverTop(t, forest)
-	effectstest.AnswerMayChoice(t, g, me.ID, true)
+	effectstest.AnswerMayCastPrompt(t, g, me.ID, true)
 	effectstest.PassPriorityAroundTable(t, g)
 	found := false
 	for _, c := range g.Battlefield.Cards {

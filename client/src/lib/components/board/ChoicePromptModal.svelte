@@ -758,9 +758,8 @@
     if (isLibraryFreeCastPick(active) && selected.size > 0) {
       freeCastRequest.set(Array.from(selected)[0] ?? null);
     }
-    // #3955: the same for cards owned outside the game (Spawnsire of
-    // Ulamog's free cast, Wish's play): Board opens the sideboard tab,
-    // where every granted card carries its cast button.
+    // #3955: the same for a card owned outside the game (Wish's play):
+    // Board opens the sideboard tab, where it carries its cast button.
     if (isOutsideCastPick(active) && selected.size > 0) outsideCastRequest.set(true);
     answer({ card_ids: Array.from(selected) });
   }
@@ -1272,7 +1271,7 @@
 
   function takeCollection(): void {
     if (!canTakeCollection(collectionPicked, collectionMin, collectionMax)) return;
-    // #3955: a pick that casts or plays what it names (see submit).
+    // #3955: a pick that plays what it names (see submit).
     if (isOutsideCastPick(active)) outsideCastRequest.set(true);
     answer({ card_names: collectionPicked });
   }
@@ -4444,9 +4443,9 @@
             the same time, once every player has chosen.
           {:else if active.choose_destination === "cast_free_outside"}
             <!-- #3955: Spawnsire of Ulamog's {20}. -->
-            These are the cards you own outside the game: your sideboard. Each one you pick can be cast
-            from your sideboard without paying its mana cost, until you next pass priority; the ones you
-            leave stay outside the game.
+            These are the cards you own outside the game: your sideboard. You cast the ones you pick next,
+            one at a time, without paying their mana costs. A card you don't cast then stays outside the
+            game.
           {:else if active.choose_destination === "play_outside"}
             <!-- #3955: Wish. -->
             These are the cards you own outside the game: your sideboard. The one you pick can be played

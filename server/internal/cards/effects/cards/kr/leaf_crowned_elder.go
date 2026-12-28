@@ -14,9 +14,10 @@ import (
 //
 // Galvanoth's look at the top card, with the kinship test (CR 702.73 for a
 // changeling) read against this creature as it is, or as it last existed if it has
-// left, and the extra "may reveal" question before the free play. A revealed land
-// is played with a land drop if one is available; any other card is cast through
-// the resolution-cast offer (CR 608.2g), once, without paying its mana cost. A card
+// left, and the extra "may reveal" question before the free play. A card with a
+// spell face is cast through the resolution-cast offer (CR 608.2g), once, without
+// paying its mana cost; one with a land face that wasn't cast is played as either of
+// its land faces (CR 712.12), with a land drop if one is available. A card
 // that is not shared, not revealed, or not played stays on top: it was only looked at.
 //
 // No simplification.

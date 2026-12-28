@@ -1,6 +1,7 @@
 package testsav
 
 import (
+	"slices"
 	"testing"
 
 	"github.com/google/uuid"
@@ -602,26 +603,68 @@ func TestB02cForceOfNegationPitchesOnlyOffYourOwnTurn(t *testing.T) {
 func TestB02cEtaliExilesEachLibraryAndOffersFreeCasts(t *testing.T) {
 	g := effectstest.NewCatalogGame(t)
 	me, opp := g.Seats[0], g.Seats[1]
+	effectstest.AdvanceToMain(t, g)
 	etali := effectstest.PushDiesCreatureForTest(g, me.ID, "Etali, Primal Storm", effectstest.B02cEtaliOracle, "Legendary Creature — Elder Dinosaur", 6, 6)
-	effectstest.PushLibraryCardForTest(me, game.Card{InstanceID: uuid.New(), Name: "My Top", TypeLine: "Sorcery", ManaCost: "{1}{R}"})
-	effectstest.PushLibraryCardForTest(opp, game.Card{InstanceID: uuid.New(), Name: "Their Top", TypeLine: "Instant", ManaCost: "{U}"})
+	mine, theirs, land := uuid.New(), uuid.New(), uuid.New()
+	other := g.Seats[2]
+	me.Library.PushTop(game.Card{InstanceID: mine, Name: "My Top", TypeLine: "Sorcery", ManaCost: "{1}{R}", Owner: me.ID, Controller: me.ID})
+	opp.Library.PushTop(game.Card{InstanceID: theirs, Name: "Their Top", TypeLine: "Creature — Wurm", ManaCost: "{6}{G}", Power: 6, Toughness: 6, Owner: opp.ID, Controller: opp.ID})
+	other.Library.PushTop(game.Card{InstanceID: land, Name: "Forest", TypeLine: "Basic Land — Forest", Owner: other.ID, Controller: other.ID})
 
-	// attackWith declares the attacker AND advances into the combat
-	// damage step, which is what actually locks the declaration in
-	// and emits EventAttack (commitAttackDeclarationLocked, at the
-	// step's first priority boundary) — a bare DeclareAttacker only
-	// stages it.
-	effectstest.AttackWith(t, g, opp.ID, etali)
-	effectstest.PassPriorityAroundTable(t, g)
+	effectstest.AdvanceTo(t, g, game.StepDeclareAttackers)
+	if err := g.DeclareAttacker(etali, opp.ID); err != nil {
+		t.Fatalf("DeclareAttacker: %v", err)
+	}
+	for g.Turn.Step != game.StepCombatDamage && effectstest.ResolutionCastOfferFor(g, me.ID) == nil {
+		if _, err := g.AdvanceStep(); err != nil {
+			t.Fatalf("AdvanceStep: %v", err)
+		}
+	}
 
 	if len(g.Exile.Cards) != 4 {
 		t.Fatalf("exile has %d cards, want 4 (one per seat's library top)", len(g.Exile.Cards))
 	}
-	for _, c := range g.Exile.Cards {
-		perm := g.CastPermissionOnCardByIDForEffect(c.InstanceID)
-		if perm == nil || perm.Player != me.ID || perm.Cost != "{0}" {
-			t.Errorf("%s: no free-cast permission for Etali's controller: %+v", c.Name, perm)
+	// The spells are cast as the trigger resolves, in the middle
+	// of combat, a sorcery and a creature included; the land is not offered (#9256).
+	if c := effectstest.MustResolutionCastOffer(t, g, me.ID, game.MayCastKeywordFreeCast, mine, theirs); slices.Contains(c.DiscardOptions, land) {
+		t.Error("an exiled land is offered")
+	}
+	g = effectstest.RestoreRoundTrip(t, g, true)
+	me = g.PlayerByIDForEffect(me.ID)
+	for _, id := range []uuid.UUID{mine, theirs} {
+		if err := effectstest.CastThroughResolutionCast(t, g, me.ID, id, game.CastSpellParams{Strict: true}); err != nil {
+			t.Fatalf("cast: %v", err)
 		}
+	}
+	if effectstest.ResolutionCastOfferFor(g, me.ID) != nil {
+		effectstest.DeclineResolutionCast(t, g, me.ID)
+	}
+	effectstest.CastInsideTheResolution(t, g, theirs)
+	if g.ResolutionPaused() || len(me.CastPermissions) != 0 {
+		t.Errorf("paused %v, permissions %+v", g.ResolutionPaused(), me.CastPermissions)
+	}
+	for _, c := range g.Exile.Cards {
+		if err := g.CastSpell(me.ID, c.InstanceID, game.CastSpellParams{FromZone: "exile", Strict: true}); err == nil {
+			t.Errorf("%s was cast after the trigger resolved", c.Name)
+		}
+	}
+}
+
+// A game saved by the old code: Etali's rest-of-turn permission still casts.
+func TestB02cEtaliOldPermissionStillCasts(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	effectstest.AdvanceToMain(t, g)
+	me, opp := g.Seats[g.Turn.ActiveSeat], g.Seats[(g.Turn.ActiveSeat+1)%len(g.Seats)]
+	top := uuid.New()
+	opp.Library.PushTop(game.Card{InstanceID: top, Name: "Their Top", TypeLine: "Instant", ManaCost: "{U}", Owner: opp.ID, Controller: opp.ID})
+	g.WithWriteLock(func() {
+		if _, err := g.ExileTopWithPermissionForEffect(opp.ID, me.ID, 1, game.CastPermission{Cost: "{0}", CastOnly: true}); err != nil {
+			t.Fatalf("exile: %v", err)
+		}
+	})
+	g = effectstest.RestoreRoundTrip(t, g, true)
+	if err := g.CastSpell(me.ID, top, game.CastSpellParams{FromZone: "exile", Strict: true}); err != nil {
+		t.Errorf("the saved permission no longer casts: %v", err)
 	}
 }
 

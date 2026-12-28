@@ -28,6 +28,10 @@
 // cost. If you don't, exile it." is the same three offers with the declined
 // card exiled instead, under `play_or_exile`, `free_or_exile` and
 // `play_or_free_or_exile`.
+//
+// #9256: Brilliant Ultimatum's "you may play lands and cast spells from one
+// of those piles" is one resolution_cast over the whole pile, under
+// `play_or_free`: it stays open until the player stops or nothing is left.
 
 export interface MayCastCopy {
   source: string;
@@ -173,6 +177,16 @@ export function keywordCastWords(
         verb: "play or cast",
         how: "from the top of your library",
         ifNot: "it is exiled",
+      };
+    case "play_or_free":
+      // #9256: Brilliant Ultimatum's pile. The moves are each spell's free
+      // cast and each land face's play, one after another in any order.
+      return {
+        src: "CR 608.2g",
+        verb: "play or cast",
+        how: "for free",
+        ifNot: whereItStays(declineLabel),
+        many: "cards from among them",
       };
     case "paid_or_else":
       // #3510: "you may cast that card. If you don't, ..." (Chandra, Torch

@@ -173,11 +173,19 @@ func ExileTopEachPlayerInTurn(ctx *Context, players []uuid.UUID, template ExileT
 	return ExileTopEachFrom(ctx.Game, step, ApnapOrder(ctx.Game, players), nil)
 }
 
+// ExileTopEachPlayerThen is ExileTopEachPlayerInTurn with no permission: `done`
+// is told every card that reached exile, and offers what the card prints
+// (Etali, Primal Storm's casts during the resolution, #9256).
+func ExileTopEachPlayerThen(ctx *Context, players []uuid.UUID, n int, done game.KeyedTail) error {
+	step := game.KeyedTail{Ref: ExileTopEachStep, Player: ctx.Controller(), Source: ctx.Source(), N: n, Next: &done}
+	return ExileTopEachFrom(ctx.Game, step, ApnapOrder(ctx.Game, players), nil)
+}
+
 // exileTopEachStep is one step of exileTopEachPlayerInTurn's chain, told the
 // cards that reached exile from the library just done: its Carry is the
 // players still to go and the cards exiled before it (packIDLists), its
-// Permission, N and Player the grant, its count and its holder (uuid.Nil
-// for each library's owner), and its Next the caller's tail, told every
+// Permission, N and Player the grant (nil for none), its count and its
+// holder (uuid.Nil for each library's owner), and its Next the caller's tail, told every
 // card once the last library is done. An on-disk key.
 var ExileTopEachStep = game.RegisterTail("each-player/exile-top-step", func(g *game.Game, o game.TailOutcome) error {
 	lists := UnpackIDLists(o.Tail.Carry)
@@ -207,12 +215,11 @@ func ExileTopEachFrom(g *game.Game, step game.KeyedTail, remaining, landed []uui
 	if grantee == uuid.Nil {
 		grantee = head
 	}
-	var perm game.CastPermission
-	if step.Permission != nil {
-		perm = *step.Permission
-	}
 	step.Carry = PackIDLists(remaining[1:], landed)
-	return g.ExileTopWithPermissionKeyedForEffect(head, grantee, step.N, perm, step)
+	if step.Permission == nil {
+		return g.ExileTopKeyedForEffect(head, grantee, step.N, step)
+	}
+	return g.ExileTopWithPermissionKeyedForEffect(head, grantee, step.N, *step.Permission, step)
 }
 
 // constantMill is the N of a mill that names one number for every player.

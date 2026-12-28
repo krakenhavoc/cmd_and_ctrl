@@ -2591,6 +2591,7 @@ choose resolution-cast/kefka-life-loss
 choose resolution-cast/lieutenant-nyota-uhura-rest-to-bottom
 choose resolution-cast/looked-at-rest-to-bottom
 choose resolution-cast/muse-vortex-rest
+choose resolution-cast/play-it-land-after-cast
 choose resolution-cast/portent-of-calamity-rest-to-hand
 choose resolution-cast/ryan-sinclair-rest
 choose resolution-cast/s82-gap-b200-ripple-bottom
@@ -3413,6 +3414,8 @@ maycast may-cast/hideaway-play-land
 maycast may-cast/hideaway-play-other-land
 maycast may-cast/madness-land-play
 maycast may-cast/malcolm-free-cast
+maycast may-cast/play-it-land
+maycast may-cast/play-it-other-land
 maycast may-cast/s82-gap7-f185-chitinous-crawler-play-land
 maycast may-cast/s82-old-b518-brilliant-ultimatum-play-land
 milluntil until/creature-card-or-count
@@ -6045,6 +6048,7 @@ tail espers-to-magicite/copy-a-creature-exiled
 tail essence-flux/after-exile
 tail essence-flux/counter-if-spirit
 tail etali-primal-conqueror/after-mill
+tail etali-primal-storm/offer-casts
 tail etrata-the-silencer/after-exile
 tail evelyn-the-covetous/collect
 tail evelyn-the-covetous/exile-step
@@ -6176,6 +6180,7 @@ tail gifts-ungiven/choose
 tail gilgamesh-master-at-arms/rest-then-attach-trigger
 tail gilraen-dunedain-protector/exiled
 tail gisa/decayed
+tail gix-yawgmoth-praetor/offer-plays
 tail glamdring-foe-hammer/gleam-of-death-after-mill
 tail glimmer-of-genius/then
 tail glimpse-the-impossible/spawn-per-card

@@ -253,63 +253,15 @@ var hideawayAfterCast = game.RegisterChooseCardsThen("resolution-cast/hideaway-a
 	return nil
 })
 
-// hiddenLandFaces are the faces a hidden card can be played as when it is
-// played as a land: each land face of a modal double-faced card (CR
-// 712.12, #9151), or the card's one land face.
-func hiddenLandFaces(c game.Card) []int {
-	var out []int
-	for _, f := range c.CastableFaces() {
-		up := c
-		if c.FaceCount() > 1 {
-			up.SetFace(f)
-		}
-		if up.IsLand() {
-			out = append(out, f)
-		}
-	}
-	return out
-}
-
-// offerHiddenLand offers a hidden land for a play during the resolution,
-// one face at a time: declining the front of a land with a land on its
-// back offers the back. A player with no land drop left, or on someone
-// else's turn, is not asked (CR 305.2b, 305.3), and the land stays hidden
-// for a later activation.
+// offerHiddenLand offers a hidden land for a play during the resolution
+// (offerLandFaces). A land that isn't played stays hidden for a later
+// activation. The question names the card, so its words are private to the
+// player it asks.
 func offerHiddenLand(g *game.Game, player, source, id uuid.UUID, name string) {
-	c, ok := g.LookupCardForEffect(id)
-	if !ok {
-		return
-	}
-	faces := hiddenLandFaces(c)
-	if len(faces) == 0 {
-		return
-	}
-	decline := "Leave it hidden"
-	if len(faces) > 1 {
-		decline = "Not this side"
-	}
-	offerHiddenLandFace(g, player, source, c, faces[0], name, decline, hideawayPlayLand)
+	offerLandFaces(g, player, source, id, name, hideawayLandWords, hideawayPlayLand)
 }
 
-// offerHiddenLandFace asks about one face. The question names it, so its
-// words are private to the player it asks.
-func offerHiddenLandFace(g *game.Game, player, source uuid.UUID, c game.Card, face int, name, decline string, then game.MayCastThen) {
-	if !g.CanPlayLandFaceDuringResolutionForEffect(player, c.InstanceID, face) {
-		return
-	}
-	if c.FaceCount() > 1 {
-		c.SetFace(face)
-	}
-	_ = g.QueueMayCastKeyedForEffect(game.MayCastPrompt{
-		Chooser:      player,
-		Source:       source,
-		Card:         c.InstanceID,
-		Question:     name + " — play " + c.Name + "?",
-		AcceptLabel:  "Play it",
-		DeclineLabel: decline,
-		Private:      true,
-	}, then, nil)
-}
+var hideawayLandWords = landOfferWords{fallback: "Hideaway", decline: "Leave it hidden", private: true}
 
 // hideawayPlayLand is the hidden land's offer (#4361): accepting plays its
 // first land face as part of the resolution. Declining offers the other
@@ -317,39 +269,9 @@ func offerHiddenLandFace(g *game.Game, player, source uuid.UUID, c game.Card, fa
 // player and the land are the prompt's chooser and card. An on-disk key:
 // never renamed, never reused.
 var hideawayPlayLand = game.RegisterMayCastThen("may-cast/hideaway-play-land", func(g *game.Game, r game.MayCastAnswer) error {
-	c, ok := g.LookupCardForEffect(r.Card)
-	if !ok {
-		return nil
-	}
-	faces := hiddenLandFaces(c)
-	if len(faces) == 0 {
-		return nil
-	}
-	if r.Accepted {
-		_, err := g.PlayLandFaceDuringResolutionForEffect(r.Chooser, r.Card, faces[0])
-		return err
-	}
-	if len(faces) > 1 {
-		name := "Hideaway"
-		if src, ok := g.LookupCardForEffect(r.Source); ok {
-			name = src.Name
-		}
-		offerHiddenLandFace(g, r.Chooser, r.Source, c, faces[1], name, "Leave it hidden", hideawayPlayOtherLand)
-	}
-	return nil
+	return answerFirstLandFace(g, r, hideawayLandWords, hideawayPlayOtherLand)
 })
 
 // hideawayPlayOtherLand is the same for the second land face. An on-disk
 // key: never renamed, never reused.
-var hideawayPlayOtherLand = game.RegisterMayCastThen("may-cast/hideaway-play-other-land", func(g *game.Game, r game.MayCastAnswer) error {
-	c, ok := g.LookupCardForEffect(r.Card)
-	if !ok || !r.Accepted {
-		return nil
-	}
-	faces := hiddenLandFaces(c)
-	if len(faces) < 2 {
-		return nil
-	}
-	_, err := g.PlayLandFaceDuringResolutionForEffect(r.Chooser, r.Card, faces[1])
-	return err
-})
+var hideawayPlayOtherLand = game.RegisterMayCastThen("may-cast/hideaway-play-other-land", answerOtherLandFace)
