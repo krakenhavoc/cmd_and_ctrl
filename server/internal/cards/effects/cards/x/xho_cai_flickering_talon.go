@@ -40,9 +40,9 @@ func init() {
 						}}.Apply(effects.NewContext(g, item))
 				}),
 			effects.Targeting(
-				effects.On(game.EventCast, effects.YouCastYourSecondSpellEachTurn,
+				effects.FlickersItsTarget(effects.On(game.EventCast, effects.YouCastYourSecondSpellEachTurn,
 					"Xho Cai, Flickering Talon — flurry: exile up to one target creature you control, then return it to the battlefield under its owner's control",
-					effects.FlickerFirstLegalTargetUnderOwner),
+					effects.FlickerFirstLegalTargetUnderOwner)),
 				effects.TargetCreature("up to one target creature you control", effects.YouControl()).WithCount(0, 1)),
 		},
 	})

@@ -23,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:          "831954c6-a16d-47bc-80f8-831003521095",
 		Name:              "Unnatural Summons",
+		Purpose:           game.Purpose{FaceDown: 1},
 		Completeness:      effects.CompletenessFull,
 		PrintedKeywords:   []string{game.KeywordRebound},
 		SelfCostModifiers: []game.CostModifier{effects.OldF094NotStartingPlayerCost()},

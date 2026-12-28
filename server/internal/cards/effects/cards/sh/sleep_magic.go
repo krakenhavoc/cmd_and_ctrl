@@ -31,9 +31,9 @@ func init() {
 		UntapStepRestrictions: []game.UntapStepRestriction{effects.EnchantedDoesntUntap()},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Sleep Magic — tap enchanted creature", effects.TapEnchantedCreatureOnEntry),
-			effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
+			effects.WithAtBatchEnd(effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return ev.Amount > 0 && source.AttachedTo.Kind == game.TargetCard && source.AttachedTo.ID == ev.Target
-			}, "Sleep Magic — sacrifice this Aura", effects.Do(effects.Instruction(effects.SacrificeThisIfStillHere))),
+			}, "Sleep Magic — sacrifice this Aura", effects.Do(effects.Instruction(effects.SacrificeThisIfStillHere))), effects.ThatMuchDamage()),
 		},
 	})
 }

@@ -34,7 +34,7 @@ func init() {
 			},
 			{
 				Label:   "{W}, {T}: Exile target creature that has a fate counter on it, then return it to the battlefield under its owner's control.",
-				Purpose: game.Purpose{Answers: game.AnswerSurvive},
+				Purpose: game.Purpose{Answers: game.AnswerSurvive, Targets: game.ForTargets(effects.FlickersTarget(0))},
 				Cost:    effects.Plus(effects.ManaCost("{W}"), effects.TapCost()),
 				Targets: effects.TargetCreature("target creature that has a fate counter on it", effects.OldB396HasFateCounter()),
 				Effect:  effects.FlickerFirstLegalTargetUnderOwner,

@@ -345,6 +345,12 @@ type PermanentConfig struct {
 	// (flicker_loss.go, #8223). Off (the baseline), Cloudshift reset a
 	// creature's counters for nothing.
 	OwnFlickerChargesLoss bool
+	// OwnFlickerResetsLoyalty prices a declared flicker of the bot's own
+	// planeswalker by the loyalty it comes back with (CR 306.5b): a cost
+	// above its printed loyalty, a gain below it (flicker_loss.go,
+	// #8223). Off (the baseline and
+	// `heuristic-without:OwnFlickerResetsLoyalty`) loyalty is not counted.
+	OwnFlickerResetsLoyalty bool
 	// RememberEnterPayoffs reads a returning graveyard creature's
 	// declared creature_enters damage (Witty Roastmaster, #6923) from
 	// the rows the policy saw on a card of the same name earlier in the
@@ -615,6 +621,7 @@ func permanentDefaults(c *PermanentConfig) {
 	c.FlickerChargesEquipment = true
 	// #8223: and its counters and Auras.
 	c.OwnFlickerChargesLoss = true
+	c.OwnFlickerResetsLoyalty = true
 	c.RememberEnterPayoffs = true
 	// #7081: Grist's −2 by what it destroys less what it sacrifices.
 	c.PriceRowSacrificePayoffs = true
@@ -734,6 +741,7 @@ func permanentBaseline(c *PermanentConfig) {
 	c.OwnFlickersPriced = false
 	c.FlickerChargesEquipment = false
 	c.OwnFlickerChargesLoss = false
+	c.OwnFlickerResetsLoyalty = false
 	c.RememberEnterPayoffs = false
 	c.PriceRowSacrificePayoffs = false
 	c.SacrificePayoffReadsLeftSource = false

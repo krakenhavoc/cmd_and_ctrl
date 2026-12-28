@@ -40,7 +40,11 @@ const seats = [
   { id: "bob", seat: 1, name: "Bob" },
 ] as PlayerView[];
 
-function mount(over: Partial<SideboardingView> = {}, p: MatchPoolView = pool()) {
+function mount(
+  over: Partial<SideboardingView> = {},
+  p: MatchPoolView = pool(),
+  matchOver: Partial<MatchView> = {},
+) {
   const sideboarding: SideboardingView = {
     deadline: "2026-11-11T00:03:00Z",
     seconds_left: 125,
@@ -58,6 +62,7 @@ function mount(over: Partial<SideboardingView> = {}, p: MatchPoolView = pool()) 
     wins: [1, 0],
     games: [{ winner_seat: 0, starting_seat: 0, turns: 6 }],
     sideboarding,
+    ...matchOver,
   };
   const calls = {
     setDeck: vi.fn<(main: string[]) => void>(),
@@ -199,6 +204,19 @@ describe("the sideboarding screen", () => {
     const other = mount({ chooser_seat: 0, play_first: undefined });
     expect(other.container.querySelectorAll('input[name="play-first"]')).toHaveLength(0);
     expect(other.container.textContent).toContain("Alice chooses");
+  });
+
+  // #9376
+  it("does not call a drawn game one the player lost", () => {
+    const { container } = mount({}, pool(), {
+      wins: [0, 0],
+      games: [{ starting_seat: 0, turns: 6 }],
+    });
+    expect(container.textContent).toContain("Game 1 was a draw.");
+    expect(container.textContent).toContain(
+      "The last game was a draw, so the choice stays with you.",
+    );
+    expect(container.textContent).not.toContain("You lost");
   });
 
   it("asks before conceding the match, and sets the screen aside to show the board", () => {

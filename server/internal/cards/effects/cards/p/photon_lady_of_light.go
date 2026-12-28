@@ -27,7 +27,7 @@ func init() {
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(
-				effects.WheneverThisAttacks("Photon — exile up to one other target creature you control, then return it", effects.FlickerFirstLegalTargetUnderOwner),
+				effects.FlickersItsTarget(effects.WheneverThisAttacks("Photon — exile up to one other target creature you control, then return it", effects.FlickerFirstLegalTargetUnderOwner)),
 				effects.Another(effects.UpToOneTargetCreature("up to one other target creature you control", effects.YouControl())),
 			),
 		},

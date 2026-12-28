@@ -259,6 +259,7 @@ func TestHobA10SmaugMakesATreasureForEachPointOfNoncombatDamage(t *testing.T) {
 			t.Fatalf("DealDamageToCreatureForEffect: %v", err)
 		}
 	})
+	g.RunStateChecksForTest()
 	effectstest.PassPriorityAroundTable(t, g)
 	if got := effectstest.CountTreasuresControlledBy(g, me.ID) - before; got != 3 {
 		t.Errorf("3 noncombat damage made %d Treasures, want 3", got)
@@ -273,6 +274,7 @@ func TestHobA10SmaugMakesATreasureForEachPointOfNoncombatDamage(t *testing.T) {
 			t.Fatalf("DealDamageToCreatureForEffect: %v", err)
 		}
 	})
+	g.RunStateChecksForTest()
 	effectstest.PassPriorityAroundTable(t, g)
 	if _, ok := effectstest.BattlefieldCard(g, smaug); !ok {
 		t.Fatal("Smaug died to damage")
@@ -290,6 +292,7 @@ func TestHobA10SmaugIgnoresCombatDamage(t *testing.T) {
 	g.WithWriteLock(func() {
 		g.EmitEvent(game.Event{Kind: game.EventDealDamage, Source: uuid.New(), Target: smaug, Amount: 4, Combat: true})
 	})
+	g.RunStateChecksForTest()
 	effectstest.PassPriorityAroundTable(t, g)
 	if got := effectstest.CountTreasuresControlledBy(g, me.ID) - before; got != 0 {
 		t.Errorf("combat damage made %d Treasures, want 0", got)

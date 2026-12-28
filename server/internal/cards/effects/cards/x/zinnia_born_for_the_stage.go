@@ -34,8 +34,8 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying", "haste"},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.WheneverThisAttacks("Zinnia, Born for the Stage — exile up to one other target creature, then return it to the battlefield under its owner's control",
-				effects.FlickerFirstLegalTargetUnderOwner),
+			effects.Targeting(effects.FlickersItsTarget(effects.WheneverThisAttacks("Zinnia, Born for the Stage — exile up to one other target creature, then return it to the battlefield under its owner's control",
+				effects.FlickerFirstLegalTargetUnderOwner)),
 				effects.Another(effects.TargetCreature("up to one other target creature")).WithCount(0, 1)),
 			effects.AtBeginningOfThatPlayersCombat(effects.ByAnOpponent,
 				"Zinnia, Born for the Stage — you may have the opponent gain control of Zinnia until end of turn; if you do, untap Zinnia and goad it",

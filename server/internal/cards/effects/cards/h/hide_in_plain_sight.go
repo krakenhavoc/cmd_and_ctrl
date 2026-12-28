@@ -30,6 +30,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "94b15f1d-827b-45e9-a684-5d0c52ea0a09",
 		Name:         "Hide in Plain Sight",
+		Purpose:      game.Purpose{FaceDown: 2},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			g := ctx.Game

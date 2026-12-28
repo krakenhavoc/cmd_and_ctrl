@@ -43,7 +43,7 @@ import (
 // "under YOUR control" — which is why Flicker's Controller is left at
 // its zero value here instead of being set to the trigger's
 // controller. "Up to one OTHER" excludes the Stone itself through
-// AnotherTarget, exactly as Thassa's does.
+// Another, exactly as Thassa's does.
 //
 // No simplification.
 func init() {
@@ -75,12 +75,10 @@ func init() {
 func theMindStoneEndStepFlicker() game.TriggeredAbility {
 	// "Under its OWNER's control", not "under your control" — the clause
 	// Thassa, Deep-Dwelling's own end-step blink does NOT print.
-	t := effects.AtYourEndStep("The Mind Stone — blink another nonland permanent you control",
-		effects.FlickerFirstLegalTargetUnderOwner)
-	t.TargetsFrom = effects.AnotherTarget(func(other effects.CardPredicate) *game.TargetSpec {
-		return effects.TargetPermanent("up to one other target nonland permanent you control",
-			effects.YouControl(), effects.Nonland(), other).WithCount(0, 1)
-	})
+	t := effects.FlickersItsTarget(effects.AtYourEndStep("The Mind Stone — blink another nonland permanent you control",
+		effects.FlickerFirstLegalTargetUnderOwner))
+	t.Targets = effects.Another(effects.TargetPermanent("up to one other target nonland permanent you control",
+		effects.YouControl(), effects.Nonland()).WithCount(0, 1))
 	t.ActiveWhen = effects.Harnessed()
 	return t
 }

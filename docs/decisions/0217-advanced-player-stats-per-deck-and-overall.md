@@ -482,6 +482,12 @@ These supersede the "still open" list this ADR was drafted with.
 - **A shared win.** `win_kind` and `out_kind` take every winner, so a team's win has a kind. In a pod's head to head, a game two members won or lost together counts under `others`.
 - **The backfill keeps what a replay cannot give** (`gamestats.Recomputed`): a combo found by the loop breaker, and a live record's counts when the replay's log has a hole.
 
+## Amendment 2026-12-27: version 4, who drew (#9373)
+
+- **A drawn match** (ADR 0222 §3) is a draw for both players, each in place 1. Until version 4 a player who was out in its last game had a loss. A match's loser is always second.
+- **A drawn game nobody survived** is a draw, in place 1, for the players who went out together at the end (CR 104.4a). Anyone out earlier keeps a loss and their place. Together means one event batch in the log and one frame of the replay.
+- **Old records.** A log from before entries carried a batch is told apart by the replay's frames alone. With no frames either, everyone who went out on the last turn has the draw, because a record that can't tell never makes a loss of a draw.
+
 ## Sprint
 
 Outside the numbered sprints' scope. The active sprint is S79 — Card coverage: every Standard set, newest first, and this is an owner request (Ian, 2026-11-03, #4880) outside its card scope, as ADR 0165 was. It touches no engine rules. The slices are tracked on #4880.

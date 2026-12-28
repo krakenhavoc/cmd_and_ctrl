@@ -3805,12 +3805,13 @@ func startGame(c Config, w http.ResponseWriter, r *http.Request) error {
 	}
 	// Require that the caller be either an admin or a seated player
 	// in this game. Anyone else with a stray session cookie shouldn't
-	// be able to yank a game to "active".
+	// be able to yank a game to "active", and a spectator's session
+	// carries this game's ID too.
 	p, ok := auth.PrincipalFromContext(r.Context())
 	if !ok {
 		return httpError(http.StatusInternalServerError, "missing principal")
 	}
-	if !c.isAdmin(p) && p.GameID != id {
+	if !c.isAdmin(p) && (p.GameID != id || p.Role != auth.RolePlayer || p.PlayerID == uuid.Nil) {
 		return httpError(http.StatusForbidden, "not a seat in this game")
 	}
 	// ADR 0215 §3: {"without_held": true} is the host's confirm to start

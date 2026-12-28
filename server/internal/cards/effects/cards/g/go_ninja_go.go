@@ -30,9 +30,9 @@ func init() {
 		Name:         "Go Ninja Go",
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseN("Choose one or both", 1, 2,
-			effects.ModeDoing("Exile target creature you control, then return it to the battlefield under its owner's control.",
+			effects.ModeWithPurpose(effects.ModeDoing("Exile target creature you control, then return it to the battlefield under its owner's control.",
 				effects.TargetCreature("target creature you control", effects.YouControl()),
-				effects.FlickerTheModesTarget),
+				effects.FlickerTheModesTarget), effects.ForTargets(effects.FlickersTarget(0))),
 			effects.ModeDoing("Go Ninja Go deals damage equal to the greatest power among creatures you control to target creature an opponent controls.",
 				effects.TargetCreature("target creature an opponent controls", effects.OpponentControls()),
 				func(item *game.StackItem, ctx *effects.Context, occ int) error {

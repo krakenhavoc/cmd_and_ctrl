@@ -189,7 +189,10 @@ func (g *Game) harvestSimultaneousExitLocked(pass *harvestPass) {
 	// sacrifice's tail, inside its batch, so the creature that was
 	// sacrificed still sees it.
 	exploited := ev.Kind == EventExploited
-	if !isBattlefieldExitEvent(ev) && !exploited {
+	// A player losing in the same state-based check as the exits is part of
+	// the same event (CR 704.3), so a watcher that died in it sees the loss.
+	lost := ev.Kind == EventPlayerEliminated
+	if !isBattlefieldExitEvent(ev) && !exploited && !lost {
 		return
 	}
 	// Snapshot the batch header: dispatching a trigger can open a
@@ -204,6 +207,11 @@ func (g *Game) harvestSimultaneousExitLocked(pass *harvestPass) {
 			continue
 		}
 		if findCardOnBattlefield(g, card.InstanceID) >= 0 {
+			continue
+		}
+		// Two players losing at once: one who has already left controls no
+		// ability (CR 800.4a).
+		if p := g.playerByIDLocked(card.Controller); lost && (p == nil || p.Eliminated) {
 			continue
 		}
 		// TriggersForCard, and it answers off the copy the batch

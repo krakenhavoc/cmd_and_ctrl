@@ -94,6 +94,8 @@ import (
 //     harm (#3309);
 //   - EnchantedPlayerDraws below zero or without Aura (#9072);
 //   - EnchantedPlayerUpkeeps below zero or without AuraBenefit (#9157);
+//   - FaceDown below zero or on a you_cast row, or FaceDownFromHand
+//     without it (#7916);
 //   - ExtraLandDrops anywhere but the card, or on a card whose
 //     AdditionalLandPlays says a different number (#2678);
 //   - LandfallExtraTriggers anywhere but the card, or on a card with
@@ -330,6 +332,12 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	}
 	if p.LandsFromHand && p.Lands == 0 {
 		fail("puts lands from the hand (LandsFromHand) but declares no Lands (#7081)")
+	}
+	if p.FaceDown < 0 || p.FaceDownFromHand && p.FaceDown == 0 {
+		fail("sets FaceDown below zero, or takes face-down cards from the hand (FaceDownFromHand) but declares no FaceDown (#7916)")
+	}
+	if p.FaceDown != 0 && p.Fires == game.FiresYouCast {
+		fail("sets FaceDown on a you_cast row — what one such firing manifests is Manifests (#7331, #7916)")
 	}
 	if p.StunsTarget < 0 || (p.StunsTarget > 0 && slot != PurposeOnActivated) {
 		fail("stuns its target (StunsTarget) off an activated row, or below zero (#7620)")
@@ -2703,6 +2711,15 @@ func CostWithPurpose(ac game.AlternativeCost, p game.Purpose) game.AlternativeCo
 //		DiscardPayoff: &game.DiscardPayoff{Any: true, Counters: 1}})
 func TriggerWithPurpose(t game.TriggeredAbility, p game.Purpose) game.TriggeredAbility {
 	t.Purpose = p
+	return t
+}
+
+// FlickersItsTarget declares a triggered row that exiles its one target and
+// returns it to the battlefield at once (#8223): Restoration Angel's,
+// Soulherder's. The rest of the row's purpose stays as it is. A return at a
+// later step is FlickersLaterTarget's.
+func FlickersItsTarget(t game.TriggeredAbility) game.TriggeredAbility {
+	t.Purpose.Targets = game.ForTargets(FlickersTarget(0))
 	return t
 }
 

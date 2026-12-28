@@ -4,6 +4,7 @@ import {
   authFetch,
   clearSavedIdentity,
   currentSession,
+  dropDeadSession,
   sessionSettled,
   setSession,
   LobbyApiError,
@@ -830,8 +831,8 @@ export async function swapSeats(gameID: string, a: string, b: string): Promise<G
 // creator are answered 409. An ended game (409), a bot (422), and the
 // host's seat when someone else asks (422) are refused. The seat's
 // session stops working and its sockets close; the invite is untouched.
-// A seat may remove itself on an unstarted table, the host's included
-// (#3494); the answer then carries a signed-in person's next session.
+// Any seat may remove itself on an unstarted table, the host's included
+// (#3494, #9528); the answer then carries a signed-in person's next session.
 //
 // With `block: true` (#2984) the same call also blocks the removed seat
 // from taking a seat at THIS table again: the account, for a signed-in
@@ -842,13 +843,21 @@ export async function removeSeat(
   playerID: string,
   opts: { block?: boolean } = {},
 ): Promise<GameMeta> {
+  const before = currentSession();
   const q = opts.block ? "?block=true" : "";
   const res = await authFetch(`/games/${gameID}/seats/${playerID}${q}`, { method: "DELETE" });
   const out = (await res.json()) as GameMeta & { session?: SessionResponse };
   // Leaving your own seat (#3494): its session ends with it, and a
   // signed-in person gets their sign-in back to carry on with.
   if (out.session) setSession(sessionFrom(out.session));
+  // A guest has none to carry on with. They left, so the next request must
+  // not find the dead seat and say they were removed.
+  else if (isOwnSeatSession(before, gameID, playerID)) dropDeadSession(before);
   return out;
+}
+
+function isOwnSeatSession(s: Session | null, gameID: string, playerID: string): boolean {
+  return s?.gameID === gameID && s.playerID === playerID;
 }
 
 // ADR 0177: the table moves on without a player who has been offline

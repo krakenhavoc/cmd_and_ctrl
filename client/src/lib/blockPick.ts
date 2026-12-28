@@ -41,7 +41,7 @@
 // blockPick.test.ts without a component.
 
 import { guardedWritable } from "./guardedStore";
-import { attackersDefendedBy, blockedAttackersOf, defendingPlayerOf } from "./attackTargets";
+import { attackersDefendedBy, blockedAttackersOf, defendsAgainst } from "./attackTargets";
 import { isCreature } from "./cardTypes";
 import type { LegalActions } from "./legalActions";
 import type { CardView, GameView } from "./protocol";
@@ -324,7 +324,7 @@ export function liveBlockPick(state: BlockPickState, ctx: BlockContext): BlockPi
   if (selected && !canSelectBlocker(ctx, selected)) selected = null;
   if (group) {
     const atk = cardOf(ctx.view, group.attacker);
-    if (!atk || defendingPlayerOf(atk) !== ctx.viewerID) {
+    if (!atk || !defendsAgainst(ctx.view, atk, ctx.viewerID)) {
       group = null;
     } else {
       const blockers = group.blockers.filter((b) => canSelectBlocker(ctx, b));
@@ -343,6 +343,9 @@ export function liveBlockPick(state: BlockPickState, ctx: BlockContext): BlockPi
 // null outside a pending block declaration.
 export interface BlockBoard {
   viewerID: string;
+  // The attackers the viewer may block (attackersDefendedBy), selection or
+  // not.
+  incoming: ReadonlySet<string>;
   selected: string | null;
   targets: ReadonlyMap<string, BlockTarget>;
   group: BlockGroup | null;
@@ -370,7 +373,7 @@ export function fansOnClick(board: BlockBoard | null, members: readonly CardView
   const m = members[0];
   if (!board || !m) return false;
   if (m.controller === board.viewerID && isCreature(m)) return true;
-  return defendingPlayerOf(m) === board.viewerID;
+  return board.incoming.has(m.instance_id);
 }
 
 // blockTargetFor is the click an incoming attacker (or any member of its

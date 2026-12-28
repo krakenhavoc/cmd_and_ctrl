@@ -354,6 +354,7 @@ describe("blockPick: a new frame", () => {
 describe("blockPick: piles", () => {
   const board: BlockBoard = {
     viewerID: ME,
+    incoming: new Set(["tok-1", "tok-2"]),
     selected: "bear",
     targets: new Map([
       ["tok-1", { kind: "block" }],
@@ -383,5 +384,68 @@ describe("blockPick: piles", () => {
     expect(blockHighlight(board, "tok-1")).not.toBe(blockHighlight(board, "tok-2"));
     expect(inBlockGroup(board, ["wolf"])).toBe(true);
     expect(blockHighlight(board, "wolf")).toBe("g");
+  });
+});
+
+// #9340, CR 805.10d: where teams share turns the defending team makes one
+// combined block, so an attacker aimed at the viewer's teammate is theirs to
+// block too. `turn.active_team` is sent at those tables alone.
+describe("blockPick: an attacker aimed at a teammate", () => {
+  const MATE = "mate";
+  const seats = [
+    { id: OPP, team: 1 },
+    { id: "opp2", team: 1 },
+    { id: MATE, team: 2 },
+    { id: ME, team: 2 },
+  ] as GameView["seats"];
+  const board = (turn: object) => {
+    const c = ctx(
+      [
+        creature("bear"),
+        creature("wolf"),
+        attacker("ogre", { attacking_target: MATE, defending_player: MATE }),
+        attacker("imp", {
+          attacking_target: "their-siege",
+          attacking_target_kind: "battle",
+          defending_player: MATE,
+        }),
+        attacker("brute", { attacking_target: MATE, defending_player: MATE, min_blockers: 2 }),
+      ],
+      { bear: ["ogre", "imp"], wolf: ["ogre"] },
+    );
+    c.view.seats = seats;
+    c.view.turn = turn as GameView["turn"];
+    return c;
+  };
+  const shared = board({ active_team: 1 });
+
+  it("is blocked by the same two clicks", () => {
+    for (const id of ["ogre", "imp"]) {
+      const r = step(NO_BLOCK_PICK, shared, { kind: "own", id: "bear" }, { kind: "attacker", id });
+      expect(r.sent).toEqual([
+        { type: "declare_blocker", params: { blocker: "bear", attacker: id } },
+      ]);
+    }
+  });
+
+  it("keeps a group collected for it", () => {
+    const s: BlockPickState = {
+      selected: null,
+      group: { attacker: "brute", blockers: ["bear"], need: 2 },
+    };
+    expect(liveBlockPick(s, shared)).toBe(s);
+    expect(liveBlockPick(s, board({}))).toEqual(NO_BLOCK_PICK);
+  });
+
+  it("is only the attacked player's at an Emperor or a free-for-all table", () => {
+    const emperor = board({});
+    expect(blockTargets(emperor, "bear").size).toBe(0);
+    const ffa = board({});
+    ffa.view.seats = seats.map((s) => ({ ...s, team: undefined }));
+    expect(blockTargets(ffa, "bear").size).toBe(0);
+  });
+
+  it("is never the attacking team's to block", () => {
+    expect(blockTargets({ ...shared, viewerID: "opp2" }, "bear").size).toBe(0);
   });
 });
