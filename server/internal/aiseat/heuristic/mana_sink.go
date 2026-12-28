@@ -141,6 +141,11 @@ func (p *Policy) graveyardExileValue(st *state, t targetRef, e *protocol.TargetP
 			deny = p.cfg.FuelFloor
 		}
 		v = deny * st.leaderBoost(p.cfg, c.Owner)
+		// #9671 (graveyard_exile_stack.go): and what it answers on the
+		// stack.
+		if p.cfg.ExileAnswersStackPick {
+			v += st.stackAimsAtCard(c)
+		}
 	}
 	if source != nil && st.bf[source.InstanceID] != nil && exileGrowsOn(e.ExileGrows, c) {
 		v += st.w.Power + st.w.Toughness

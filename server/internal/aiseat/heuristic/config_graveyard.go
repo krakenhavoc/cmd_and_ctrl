@@ -240,6 +240,13 @@ type GraveyardConfig struct {
 	// the bot's own card as one it could use, an opponent's at
 	// OwnPermanentTarget.
 	PriceGraveyardExile bool
+	// ExileAnswersStackPick adds to PriceGraveyardExile's price of an
+	// opposing graveyard card what exiling it answers on the stack: an
+	// opposing stack item aimed at it (a reanimation spell, a return's
+	// pick) is worth stackGraveyardPick plus the card's mana value, as a
+	// whole-graveyard exile already counts it (graveyard_exile_stack.go,
+	// #9671). Off in BaselineConfig.
+	ExileAnswersStackPick bool
 	// GraveyardExilePaysPayoffs charges a graveyard exile of the bot's own
 	// (HoldGraveyardExileRows' and PriceGraveyardExile's) the life the
 	// graveyard's owner takes from it for the cards leaving
@@ -576,6 +583,8 @@ func graveyardDefaults(c *GraveyardConfig) {
 	c.GraveyardTargetOrder = true
 	// bot222: an exiling source is offered the opponents' graveyard cards first.
 	c.GraveyardExileOrdersOwnLast = true
+	// #9671: a single-card exile takes the card a reanimation aims at.
+	c.ExileAnswersStackPick = true
 	// #7737: Reveillark's returns drain too.
 	c.DrainCountsReturns = true
 	// #7316: a commander killed by the damage division.
@@ -714,6 +723,7 @@ func graveyardBaseline(c *GraveyardConfig) {
 	c.PriceGraveyardReturns = false
 	c.GraveyardTargetOrder = false
 	c.GraveyardExileOrdersOwnLast = false
+	c.ExileAnswersStackPick = false
 	c.DrainCountsReturns = false
 	c.CommanderKillByRecast = false
 	c.MillNeedsPlan = false
