@@ -233,6 +233,10 @@ type state struct {
 	// priced for: not yet an answer to what is under it
 	// (own_flicker_prompt.go, #8223).
 	asked string
+	// triggerTraits memoizes pendingTriggerTraits by trigger ID for this
+	// decision: a trigger_order prompt offers about two orders per
+	// trigger, each priced over every trigger (trig119).
+	triggerTraits *triggerTraitsMemo
 	// handRowPricing is set while handDiscardRowValue asks payoffOf for
 	// a hand row's price before its own (hand_discard_row.go, #8649).
 	handRowPricing bool

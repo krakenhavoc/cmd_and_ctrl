@@ -223,8 +223,31 @@ func (g *Game) abilityCantBeCounteredLocked(item *StackItem) bool {
 	if item == nil || (item.Kind != StackItemActivated && item.Kind != StackItemTriggered) {
 		return false
 	}
-	if CatalogCounterShields == nil || g.Battlefield == nil {
+	return g.abilityCounterShieldsLocked().covers(item)
+}
+
+// abilityCounterShields is what the battlefield's statics say about
+// abilities on the stack: whether one covers every player's, and whose
+// a "you control" one covers.
+type abilityCounterShields struct {
+	anyPlayer   bool
+	controllers map[uuid.UUID]bool
+}
+
+// covers reports an activated or triggered item the shields cover.
+func (s abilityCounterShields) covers(item *StackItem) bool {
+	if item == nil || (item.Kind != StackItemActivated && item.Kind != StackItemTriggered) {
 		return false
+	}
+	return s.anyPlayer || item.Controller != uuid.Nil && s.controllers[item.Controller]
+}
+
+// abilityCounterShieldsLocked reads the battlefield's ability shields
+// in one pass.
+func (g *Game) abilityCounterShieldsLocked() abilityCounterShields {
+	var out abilityCounterShields
+	if CatalogCounterShields == nil || g.Battlefield == nil {
+		return out
 	}
 	for i := range g.Battlefield.Cards {
 		src := &g.Battlefield.Cards[i]
@@ -234,20 +257,33 @@ func (g *Game) abilityCantBeCounteredLocked(item *StackItem) bool {
 			}
 			switch s.Whose {
 			case CounterShieldYouControl:
-				if item.Controller == uuid.Nil || item.Controller != src.Controller {
-					continue
+				if out.controllers == nil {
+					out.controllers = map[uuid.UUID]bool{}
 				}
+				out.controllers[src.Controller] = true
 			case CounterShieldAnyPlayer:
+				out.anyPlayer = true
 			default:
 				// "You cast": an ability is activated or
 				// triggered, never cast, so no "spells you
 				// cast" wording reaches one.
-				continue
 			}
-			return true
 		}
 	}
-	return false
+	return out
+}
+
+// AbilityCantBeCounteredReaderForEffect is AbilityCantBeCounteredForEffect
+// for many items of one board: it reads the battlefield once, and the
+// func it returns answers for each item ID the same as
+// AbilityCantBeCounteredForEffect would while the board is unchanged. The
+// view stamps every item on the stack, and a batch of 400 triggers beside
+// 90 permanents read the battlefield 400 times a view (trig119).
+//
+// Caller must hold g.mu, and must not use the func after the board changes.
+func (g *Game) AbilityCantBeCounteredReaderForEffect() func(id uuid.UUID) bool {
+	shields := g.abilityCounterShieldsLocked()
+	return func(id uuid.UUID) bool { return shields.covers(g.StackMeta[id]) }
 }
 
 // --- source 4: the battlefield statics (ADR 0106 §4 decision 1) ----

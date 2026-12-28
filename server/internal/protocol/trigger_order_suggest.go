@@ -3612,17 +3612,9 @@ var triggerOrderRules = []triggerOrderRule{
 // intransitive batch cannot spin.
 func moveToImprove(traits []TriggerTraits, order []int, life int) []int {
 	n := len(order)
-	// w[a][b] is what the price gains when trigger a resolves before
+	// w(a, b) is what the price gains when trigger a resolves before
 	// trigger b rather than after it.
-	w := make([][]float64, n)
-	for a := range w {
-		w[a] = make([]float64, n)
-		for b := range w[a] {
-			if a != b {
-				w[a][b] = TriggerPrecedence(traits[a], traits[b], life) - TriggerPrecedence(traits[b], traits[a], life)
-			}
-		}
-	}
+	w := newPrecedenceTable(traits, life).gain
 	for pass := 0; pass < n*n; pass++ {
 		improved := false
 		for i := 0; i < n; i++ {
@@ -3631,7 +3623,7 @@ func moveToImprove(traits []TriggerTraits, order []int, life int) []int {
 			// Earlier: x passes order[j..i-1].
 			gain := 0.0
 			for j := i - 1; j >= 0; j-- {
-				gain += w[x][order[j]]
+				gain += w(x, order[j])
 				if gain > bestGain {
 					bestJ, bestGain = j, gain
 				}
@@ -3639,7 +3631,7 @@ func moveToImprove(traits []TriggerTraits, order []int, life int) []int {
 			// Later: order[i+1..j] pass x.
 			gain = 0
 			for j := i + 1; j < n; j++ {
-				gain += w[order[j]][x]
+				gain += w(order[j], x)
 				if gain > bestGain {
 					bestJ, bestGain = j, gain
 				}
@@ -3666,7 +3658,7 @@ func moveToImprove(traits []TriggerTraits, order []int, life int) []int {
 	for swapped := true; swapped; {
 		swapped = false
 		for i := 0; i+1 < n; i++ {
-			if a, b := order[i], order[i+1]; a > b && w[a][b] == 0 {
+			if a, b := order[i], order[i+1]; a > b && w(a, b) == 0 {
 				order[i], order[i+1] = b, a
 				swapped = true
 			}
@@ -3692,13 +3684,56 @@ func b2f(b bool) float64 {
 // how much the earlier should resolve before the later, less the
 // reverse. traits is in resolution order.
 func TriggerOrderScore(traits []TriggerTraits, life int) float64 {
+	t := newPrecedenceTable(traits, life)
 	var score float64
 	for i := range traits {
 		for j := i + 1; j < len(traits); j++ {
-			score += TriggerPrecedence(traits[i], traits[j], life) - TriggerPrecedence(traits[j], traits[i], life)
+			score += t.gain(i, j)
 		}
 	}
 	return score
+}
+
+// precedenceTable prices TriggerPrecedence once for each pair of distinct
+// traits in a batch (trig119). A batch of many triggers is mostly copies:
+// forty tokens entering beside Soul Warden, Impact Tremors, Cathars'
+// Crusade and Marauding Raptor are 160 triggers of four kinds, and
+// pricing every pair of them was 51,000 pairs, each through every rule,
+// on every view of the prompt.
+type precedenceTable struct {
+	class []int       // class[i] is trigger i's index in the distinct traits
+	w     [][]float64 // w[a][b]: precedence of class a over b, less the reverse
+}
+
+func newPrecedenceTable(traits []TriggerTraits, life int) precedenceTable {
+	ids := make(map[TriggerTraits]int, len(traits))
+	var distinct []TriggerTraits
+	t := precedenceTable{class: make([]int, len(traits))}
+	for i, tr := range traits {
+		c, ok := ids[tr]
+		if !ok {
+			c = len(distinct)
+			ids[tr] = c
+			distinct = append(distinct, tr)
+		}
+		t.class[i] = c
+	}
+	t.w = make([][]float64, len(distinct))
+	for a := range distinct {
+		t.w[a] = make([]float64, len(distinct))
+		for b := range distinct {
+			if a != b {
+				t.w[a][b] = TriggerPrecedence(distinct[a], distinct[b], life) - TriggerPrecedence(distinct[b], distinct[a], life)
+			}
+		}
+	}
+	return t
+}
+
+// gain is what the price gains when trigger i resolves before trigger j
+// rather than after it: 0 for two triggers with the same traits.
+func (t precedenceTable) gain(i, j int) float64 {
+	return t.w[t.class[i]][t.class[j]]
 }
 
 // maxExhaustiveTriggerOrder is the largest batch whose every ordering is
@@ -3719,15 +3754,15 @@ func SuggestTriggerOrder(traits []TriggerTraits, life int) (order []int, sorted 
 	if n < 2 {
 		return order, false
 	}
-	price := func(p []int) float64 {
-		ts := make([]TriggerTraits, len(p))
-		for i, x := range p {
-			ts[i] = traits[x]
-		}
-		return TriggerOrderScore(ts, life)
-	}
-	best := price(order)
 	if n <= maxExhaustiveTriggerOrder {
+		price := func(p []int) float64 {
+			ts := make([]TriggerTraits, len(p))
+			for i, x := range p {
+				ts[i] = traits[x]
+			}
+			return TriggerOrderScore(ts, life)
+		}
+		best := price(order)
 		cur := append([]int(nil), order...)
 		bestPerm := append([]int(nil), order...)
 		bestInv := 0
@@ -3783,12 +3818,33 @@ func permute(p []int, k int, f func([]int)) {
 // order) follows, "scry before draws; life gain before life loss", or ""
 // when it follows none.
 func TriggerOrderSuggestedWhy(traits []TriggerTraits, life int) string {
+	// A pair of distinct traits a, b has a before b somewhere in the order
+	// exactly when a's first place is before b's last (trig119). Two
+	// triggers with the same traits weigh the same both ways round, so no
+	// rule is used between them.
+	var distinct []TriggerTraits
+	var first, last []int
+	ids := make(map[TriggerTraits]int, len(traits))
+	for i, tr := range traits {
+		c, ok := ids[tr]
+		if !ok {
+			c = len(distinct)
+			ids[tr] = c
+			distinct = append(distinct, tr)
+			first = append(first, i)
+			last = append(last, i)
+		}
+		last[c] = i
+	}
 	var whys []string
 	for _, r := range triggerOrderRules {
 		used := false
-		for i := range traits {
-			for j := i + 1; j < len(traits) && !used; j++ {
-				used = r.weight(traits[i], traits[j], life) > r.weight(traits[j], traits[i], life)
+		for a := range distinct {
+			for b := range distinct {
+				if used {
+					break
+				}
+				used = a != b && first[a] < last[b] && r.weight(distinct[a], distinct[b], life) > r.weight(distinct[b], distinct[a], life)
 			}
 		}
 		if used {
