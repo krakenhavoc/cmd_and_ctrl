@@ -111,6 +111,13 @@ type HandConfig struct {
 	// `heuristic-landfloorall`, which give every land the floor below
 	// seven sources.
 	LandFloorCountsHand bool
+	// LandWantCountsHand prices a land in hand at the cleanup discard, a
+	// loot or a rummage by the mana sources the bot will have with the
+	// other lands (and castable rocks) in its hand down too, not by its
+	// sources alone (surplus_land.go, #9729). Off (the baseline and
+	// `heuristic-without:LandWantCountsHand`) a sixth land in hand at five
+	// sources is wanted as the first.
+	LandWantCountsHand bool
 	// DiscardSeesGraveyard prices a discard the bot picks by what the
 	// card still does (#7242, discard_graveyard.go): a hand card with
 	// flashback the bot can pay (CardView.FlashbackCost, FlashbackLife)
@@ -521,6 +528,8 @@ func handDefaults(c *HandConfig) {
 	c.DiscardLandFloor = 2.50
 	// #6768: a surplus land is not kept over a spell.
 	c.LandFloorCountsHand = true
+	// #9729: and a land is wanted by the sources the hand brings too.
+	c.LandWantCountsHand = true
 	// #7242: a discard sees flashback and a lethal life loss.
 	c.DiscardSeesGraveyard = true
 	// #7242: and a {C} cost, and a draw that would deck the bot.
@@ -661,6 +670,7 @@ func handBaseline(c *HandConfig) {
 	c.DiscardSeesCheapFlashback = false
 	c.PriceOpponentDiscards = false
 	c.LandFloorCountsHand = false
+	c.LandWantCountsHand = false
 	c.CastBeforeLoot = false
 	c.DiscardKeepsHeldPick = false
 	c.ReleaseBeforeCleanup = false
