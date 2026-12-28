@@ -40,7 +40,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{{
 			Watches:    []game.EventKind{game.EventDealDamage},
 			Key:        "Wrathful Red Dragon — the damaged Dragon deals that much damage to any non-Dragon target",
-			Purpose:    game.Purpose{ReflectsDamageOf: "dragon"},
+			Purpose:    game.Purpose{ReflectsDamageOf: "dragon", Targets: game.ForTargets(effects.ThatMuchDamageToTarget(0))},
 			AtBatchEnd: effects.ThatMuchDamage(),
 			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B21DragonYouControlDealtDamage(ev, source, g)

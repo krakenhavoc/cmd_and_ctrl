@@ -2590,6 +2590,13 @@ type TargetPurpose struct {
 	// the power of the creature whose entering triggered the ability
 	// (#6719: Pyrogoyf, Warstorm Surge). Damage is then zero.
 	DamageIsEnteredPower bool
+	// DamageIsEventAmount is set when the damage dealt to the target is
+	// the amount of the event that triggered the ability (#9418): Boros
+	// Reckoner's "whenever this creature is dealt damage, it deals that
+	// much damage to any target". Only the prompt knows the number, so its
+	// view carries it (PickTargetDamageForEffect). Declared only on a
+	// triggered row, and with no other damage on the slot.
+	DamageIsEventAmount bool
 	// Returns is what the target's CONTROLLER is given when the spell
 	// or ability removes the target (#2679): Rapid Hybridization's 3/3
 	// Frog Lizard, Swords to Plowshares' life, Path to Exile's basic
@@ -2992,7 +2999,7 @@ func (r TargetReturn) IsZero() bool { return r == TargetReturn{} }
 
 // IsZero reports whether the entry says nothing about its target.
 func (t TargetPurpose) IsZero() bool {
-	return !t.HasPlayerAmount() && t.Damage == 0 && !t.DamageIsX && t.DamagePerTapped == 0 && !t.DamageIsCastMV && !t.DamageIsEnteredPower && t.Returns.IsZero() && !t.Reanimates &&
+	return !t.HasPlayerAmount() && t.Damage == 0 && !t.DamageIsX && t.DamagePerTapped == 0 && !t.DamageIsCastMV && !t.DamageIsEnteredPower && !t.DamageIsEventAmount && t.Returns.IsZero() && !t.Reanimates &&
 		!t.Exiles && t.ExileGrows == "" && t.ExileCounterAt == 0 && t.ExileLends == nil && t.UntilEndOfTurn == "" && t.Pump == nil &&
 		!t.PumpPowerIsX && !t.PumpToughnessIsX && t.Lasting == "" && t.CountersPerControlled == "" && !t.Bites && t.BiterCounters == 0 && !t.PhasesOut && !t.Flickers && !t.FlickersLater && !t.MakesTokenCopy && t.Taps == "" && t.Sacrifices == "" && !t.Copies && !t.Animates && !t.Redirects && !t.Counters && !t.Threatens && !t.MovesGraveyardCard()
 }

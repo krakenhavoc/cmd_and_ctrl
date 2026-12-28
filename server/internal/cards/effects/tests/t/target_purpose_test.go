@@ -167,6 +167,10 @@ func TestTargetPurposeGuard(t *testing.T) {
 			Purpose: entries(effects.TokenCopyTarget(0))}, "cannot target a permanent"},
 		{"a token copy of what it damages", effects.Spec{Targets: effects.TargetCreature("target creature"),
 			Purpose: entries(game.TargetPurpose{Damage: 2, MakesTokenCopy: true})}, "beside another change"},
+		{"that much damage", effects.Spec{Triggered: []game.TriggeredAbility{{
+			Key: "t", Targets: effects.TargetAny(), Purpose: entries(effects.ThatMuchDamageToTarget(0))}}}, ""},
+		{"that much damage beside an amount", effects.Spec{Triggered: []game.TriggeredAbility{{
+			Key: "t", Targets: effects.TargetAny(), Purpose: entries(game.TargetPurpose{Damage: 1, DamageIsEventAmount: true})}}}, "beside another damage"},
 		{"a steal until end of turn built at trigger time", effects.Spec{Triggered: []game.TriggeredAbility{{
 			Key: "t", Purpose: entries(effects.ThreatensTarget(0)),
 			TargetsFrom: func(game.TriggerContext, *game.Card, *game.Game) *game.TargetSpec { return effects.TargetAny() },

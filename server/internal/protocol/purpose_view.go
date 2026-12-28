@@ -1529,6 +1529,11 @@ type TargetPurposeView struct {
 	// entering triggered the ability (#6719, Pyrogoyf); Damage is then
 	// absent.
 	DamageIsEnteredPower bool `json:"damage_is_entered_power,omitempty"`
+	// DamageIsEventAmount: the damage is the amount of the event that
+	// triggered the ability (#9418, Boros Reckoner's "that much damage");
+	// Damage is then absent, and the prompt for the target carries it as
+	// PendingChoiceView.TriggerDamage.
+	DamageIsEventAmount bool `json:"damage_is_event_amount,omitempty"`
 	// Returns is what the target's controller is given when the target
 	// is removed (#2679). Absent when nothing comes back.
 	Returns *TargetReturnView `json:"returns,omitempty"`
@@ -2513,6 +2518,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 				DamageKicked:          t.DamageKicked,          // #7780
 				// #6719
 				DamageIsEnteredPower: t.DamageIsEnteredPower,
+				DamageIsEventAmount:  t.DamageIsEventAmount, // #9418
 			}
 			if rt := t.ReturnTerms; rt != nil {
 				// #8543

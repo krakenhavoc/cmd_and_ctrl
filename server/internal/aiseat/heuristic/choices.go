@@ -619,6 +619,11 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 		if v, ok := st.drainTargetValue(p.cfg, ch, targets); ok {
 			return v, "drain the opponent closest to dead"
 		}
+		// #9418: "that much damage", by the amount the prompt carries
+		// (trigger_damage.go).
+		if v, ok := p.triggerDamageValue(st, ch, targets); ok {
+			return v, "pick target: what that much damage does"
+		}
 		// #6610: a blocked team's reflected damage goes at the seat it
 		// finishes (reflected_damage.go).
 		if v, ok := p.reflectTargetValue(st, ch, targets); ok {

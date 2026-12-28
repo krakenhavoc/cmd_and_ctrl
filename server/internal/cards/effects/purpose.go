@@ -2010,6 +2010,9 @@ func checkTargetPurposes(name, where string, p game.Purpose, stmt *game.TargetSp
 				fail(fmt.Sprintf("names a CountersPerControlled type on slot %d that is not one lowercase word (#8447)", e.Slot))
 			}
 		}
+		if e.DamageIsEventAmount && (e.Damage != 0 || e.DamageIsX || e.DamagePerTapped != 0 || e.DamageIsCastMV || e.DamageIsEnteredPower) {
+			fail(fmt.Sprintf("sets DamageIsEventAmount beside another damage on slot %d (#9418)", e.Slot))
+		}
 		if e.DamageIsX && e.Damage != 0 {
 			fail(fmt.Sprintf("sets both Damage and DamageIsX on slot %d", e.Slot))
 		}
@@ -2034,7 +2037,7 @@ func checkTargetPurposes(name, where string, p game.Purpose, stmt *game.TargetSp
 		if e.DamagePerTapped != 0 && (e.Damage != 0 || e.DamageIsX) {
 			fail(fmt.Sprintf("sets DamagePerTapped beside Damage or DamageIsX on slot %d", e.Slot))
 		}
-		if (e.Damage != 0 || e.DamageIsX || e.DamagePerTapped != 0) && !clause.Players && !slices.Contains(clause.Zones, game.ZoneBattlefield) {
+		if (e.Damage != 0 || e.DamageIsX || e.DamagePerTapped != 0 || e.DamageIsEventAmount) && !clause.Players && !slices.Contains(clause.Zones, game.ZoneBattlefield) {
 			fail(fmt.Sprintf("deals damage to slot %d, whose clause %q can target neither a player nor a permanent", e.Slot, clause.Label))
 		}
 		if e.Reanimates && !slices.Contains(clause.Zones, game.ZoneGraveyard) {
@@ -2541,6 +2544,16 @@ func DamageToTarget(slot, n int) game.TargetPurpose {
 // Awakened Inferno's −X is ForTargets(DamageXToTarget(0)).
 func DamageXToTarget(slot int) game.TargetPurpose {
 	return game.TargetPurpose{Slot: slot, DamageIsX: true}
+}
+
+// ThatMuchDamageToTarget is the target entry for "deals that much damage
+// to" the pick of clause `slot`, on a trigger whose event carries the
+// amount (#9418): Boros Reckoner's "whenever this creature is dealt damage,
+// it deals that much damage to any target" is
+// ForTargets(ThatMuchDamageToTarget(0)). The bot reads the amount off the
+// prompt for the target.
+func ThatMuchDamageToTarget(slot int) game.TargetPurpose {
+	return game.TargetPurpose{Slot: slot, DamageIsEventAmount: true}
 }
 
 // DamageOrKickedToTarget is the target entry for "deals n damage to" the

@@ -36,6 +36,7 @@ func init() {
 			},
 			Targets:    effects.Another(effects.TargetAny()),
 			Key:        "Black Panther — he deals that much damage to any other target",
+			Purpose:    effects.ForTargets(effects.ThatMuchDamageToTarget(0)), // #9418
 			AtBatchEnd: effects.ThatMuchDamage(),
 			Effect:     effects.DamagedCreatureReflectsChosenAmount,
 		}},
