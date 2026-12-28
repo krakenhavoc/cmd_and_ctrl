@@ -17,3 +17,12 @@ trick risk unless the attacker has prowess (`block_free.go`). A blocker
 needed elsewhere is still charged that (`neededElsewhere`).
 `BaselineConfig()` turns it off; `heuristic-blocktrickanyway` seats
 today's heuristic without it.
+
+**A trick the bot has seen (#9257).** With `BlockTrickReadsSeenHand` on,
+the trick risk also reads the cards of the attacker's controller's hand
+that the bot's seat has seen (`KnownByYou`; `block_seen_trick.go`, ADR 0247
+§3). A known instant-speed pump that the controller's open mana pays for
+widens the window to the pump's power, at `counterKnownShare`, and a free
+block is not spared it. A hand known whole, with no instant-speed card
+castable, carries no risk. A card the bot hasn't seen never counts.
+`heuristic-without:BlockTrickReadsSeenHand` seats it off.
