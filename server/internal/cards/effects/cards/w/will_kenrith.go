@@ -59,9 +59,11 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{
 			{
-				Label:   "+2: Until your next turn, up to two target creatures each have base power and toughness 0/3 and lose all abilities.",
-				Cost:    effects.LoyaltyCost(2),
-				Targets: effects.TargetCreature("up to two target creatures").WithCount(0, 2),
+				Label: "+2: Until your next turn, up to two target creatures each have base power and toughness 0/3 and lose all abilities.",
+				Cost:  effects.LoyaltyCost(2),
+				// #9873: Harmful, so a bot never fills the second "up to"
+				// slot with a creature of its own.
+				Targets: effects.Harmful(effects.TargetCreature("up to two target creatures").WithCount(0, 2)),
 				Effect:  willKenrithShrink,
 			},
 			{
