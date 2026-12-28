@@ -39,7 +39,8 @@ func init() {
 		Triggered: []game.TriggeredAbility{{
 			Watches: []game.EventKind{game.EventManaAbilityResolved},
 			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				if ev.Source != source.InstanceID {
+				// "You": another player can tap this land for mana (Piracy).
+				if ev.Source != source.InstanceID || ev.Actor != source.Controller {
 					return false
 				}
 				_, ok := g.PermanentTappedForManaForEffect(ev)
