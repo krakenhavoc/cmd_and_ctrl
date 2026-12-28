@@ -3,7 +3,7 @@
 
 import { describe, it, expect } from "vitest";
 
-import { passHint, primaryKind, primaryTitle } from "./dockHint";
+import { passHint, poolLossNote, primaryKind, primaryTitle } from "./dockHint";
 import type { CardView, GameView, StackItemView } from "./protocol";
 
 const zone = (kind: string, cards: CardView[] = []) => ({ kind, count: cards.length, cards });
@@ -418,5 +418,33 @@ describe("passHint while another player chooses the attack", () => {
     expect(passHint(at(own, { active_team: 0 }), true)).toBe(
       "passing finishes choosing your attackers",
     );
+  });
+});
+
+describe("poolLossNote (#9866)", () => {
+  const floating = (pool: object[]) =>
+    view("precombat_main", {
+      seats: [{ id: "a", name: "Alice", seat: 0, mana_pool: pool }],
+    } as unknown as Partial<GameView>);
+
+  it("counts the mana an ending step takes away", () => {
+    const v = floating([
+      { color: "B", count: 3 },
+      { color: "R", count: 2, keeps: true },
+    ]);
+    expect(poolLossNote("next", v, "a")).toBe(" · 3 floating mana empty when the step ends");
+    expect(poolLossNote("endsTurn", floating([{ color: "G", count: 1 }]), "a")).toBe(
+      " · 1 floating mana empties when the step ends",
+    );
+  });
+
+  it("is quiet when the press can't end the step, or nothing is lost", () => {
+    const v = floating([{ color: "B", count: 3 }]);
+    expect(poolLossNote("pass", v, "a")).toBe("");
+    expect(poolLossNote("attack", v, "a")).toBe("");
+    expect(poolLossNote("next", v, "b")).toBe("");
+    expect(poolLossNote("next", v, null)).toBe("");
+    expect(poolLossNote("next", floating([{ color: "R", count: 2, keeps: true }]), "a")).toBe("");
+    expect(poolLossNote("next", view("precombat_main"), "a")).toBe("");
   });
 });

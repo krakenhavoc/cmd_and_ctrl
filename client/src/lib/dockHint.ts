@@ -20,6 +20,7 @@
 import { attackTargetsOwed, chosenAttacks, chosenAttacksCost } from "./attackHandoff";
 import { anyPlayerWaiting, assistWaiting } from "./choiceDock";
 import { commanderReturnWaiting, findCardView } from "./commanderReturn";
+import { manaLostAtStepEnd } from "./manaPool";
 import { openingRollStatus } from "./openingRoll";
 import type { GameView } from "./protocol";
 import { buildStackLane, stackSubject } from "./stackLane";
@@ -221,6 +222,25 @@ export function primaryTitle(kind: PrimaryKind, view: GameView | null | undefine
   if (part) return `pass priority — this ${part}`;
   const mate = kind === "noAttacks" && view ? teammateToFollow(view) : "";
   return mate ? `attack with nothing — ${mate} may attack next` : primaryTitles[kind];
+}
+
+// poolLossNote is what the primary's tooltip adds when pressing it can
+// end the step with mana in the viewer's pool that the step's end takes
+// away (#9866, CR 106.4, CR 500.5): " · 3 floating mana empties when the
+// step ends". "" when the press can't end the step (a stack to resolve,
+// attackers to declare, an attack part to finish) or nothing would be
+// lost. Mana the server marks `keeps` (Birgi, Upwelling) isn't counted.
+export function poolLossNote(
+  kind: PrimaryKind,
+  view: GameView | null | undefined,
+  viewerID: string | null | undefined,
+): string {
+  if (!view || !viewerID || kind === "pass" || kind === "attack") return "";
+  if (chosenAttackPart(view)) return "";
+  const seat = view.seats?.find((s) => s.id === viewerID);
+  const n = manaLostAtStepEnd(seat?.mana_pool);
+  if (n === 0) return "";
+  return ` · ${n} floating mana ${n === 1 ? "empties" : "empty"} when the step ends`;
 }
 
 // primaryTitles is each kind's tooltip, for a table without shared turns.
