@@ -51,9 +51,10 @@ import (
 // the same pass.
 func RestrictAttached(r game.Restriction) game.StaticAbility {
 	return game.StaticAbility{
-		Label:     restrictedLabel("Attached creature ", r, 0),
-		Layer:     game.Layer6Ability,
-		AppliesTo: AttachedToSource,
+		Label:             restrictedLabel("Attached creature ", r, 0),
+		Layer:             game.Layer6Ability,
+		AppliesTo:         AttachedToSource,
+		AttachedRestricts: r,
 		Apply: func(c *game.Characteristic, _ *game.Card, _ *game.Game, _ *game.Card) {
 			c.Restrictions |= r
 		},
@@ -66,9 +67,10 @@ func RestrictAttached(r game.Restriction) game.StaticAbility {
 // sentence spans both sets.
 func RestrictAttachedExtra(r game.Restriction, x game.ExtraRestriction) game.StaticAbility {
 	return game.StaticAbility{
-		Label:     restrictedLabel("Attached creature ", r, x),
-		Layer:     game.Layer6Ability,
-		AppliesTo: AttachedToSource,
+		Label:             restrictedLabel("Attached creature ", r, x),
+		Layer:             game.Layer6Ability,
+		AppliesTo:         AttachedToSource,
+		AttachedRestricts: r,
 		Apply: func(c *game.Characteristic, _ *game.Card, _ *game.Game, _ *game.Card) {
 			c.Restrictions |= r
 			c.ExtraRestrictions |= x

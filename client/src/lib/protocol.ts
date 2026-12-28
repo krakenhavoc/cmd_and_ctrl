@@ -5567,6 +5567,10 @@ export interface PurposeView {
   yes_spell_tax?: number;
   // #3309: on an Aura card, what it does to the permanent it enchants.
   aura?: "benefit" | "harm" | string;
+  // #9336: on a harm Aura whose statics only restrict its host, what it
+  // stops the host doing, in `restrictions`' vocabulary. Derived, not
+  // declared.
+  aura_restricts?: string[];
   // #9072: on each turn of the player this Aura enchants, that player and
   // the Aura's controller each draw this many cards (Tenuous Truce 1).
   enchanted_player_draws?: number;

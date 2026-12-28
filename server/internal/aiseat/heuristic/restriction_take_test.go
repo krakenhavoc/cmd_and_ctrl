@@ -96,7 +96,9 @@ func TestPacifismTakesABlockerTheBotsAttackNeedsGone9336(t *testing.T) {
 func TestArrestTakesATappersAbility9336(t *testing.T) {
 	arrest := pacifismCard()
 	arrest.Name = "Arrest"
-	arrest.AbilityRows = []protocol.AbilityRowView{{Kind: "static", Label: "Enchanted creature can't attack or block, and its activated abilities can't be activated."}}
+	restricts := []string{"cant_attack", "cant_block", "cant_activate", "cant_activate_mana"}
+	arrest.Purpose.AuraRestricts = &restricts
+	arrest.AbilityRows = []protocol.AbilityRowView{{Kind: "static", Label: "Ability-changing effect"}}
 	if got := decide(t, heuristic.New(), restrictionWindow(t, arrest, nil, tapperWall())); got.Index != 1 {
 		t.Errorf("held the Arrest from a tapper it stops tapping: %s", got.Reason)
 	}
@@ -105,11 +107,13 @@ func TestArrestTakesATappersAbility9336(t *testing.T) {
 	}
 }
 
-// The printed wording reads the same as the wire's.
-func TestPrintedPacifismWordingReads9336(t *testing.T) {
-	pac := pacifismCard()
-	pac.AbilityRows[0].Label = "Enchanted creature can't attack or block."
-	if got := decide(t, heuristic.New(), restrictionWindow(t, pac, nil, manaElf())); got.Index != 0 {
-		t.Errorf("cast the printed-wording Pacifism on a mana dork: %s", got.Reason)
+// An Aura the server sends no aura_restricts for (one with another static,
+// a -X/-X or a control change) keeps the removal price.
+func TestAnAuraThatDoesMoreKeepsTheRemovalPrice9336(t *testing.T) {
+	aura := pacifismCard()
+	aura.Name = "Other Aura"
+	aura.Purpose.AuraRestricts = nil
+	if got := decide(t, heuristic.New(), restrictionWindow(t, aura, nil, manaElf())); got.Index != 1 {
+		t.Errorf("held an undeclared harm Aura from a mana dork: %s", got.Reason)
 	}
 }

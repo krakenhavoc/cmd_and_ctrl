@@ -166,6 +166,13 @@ type StaticAbility struct {
 	AppliesTo func(target *Card, g *Game, source *Card) bool
 	Apply     func(c *Characteristic, target *Card, g *Game, source *Card)
 
+	// AttachedRestricts is the restrictions this static puts on the
+	// permanent its source is attached to, as data beside Apply (#9336):
+	// effects.RestrictAttached sets it. CardPurposeOf reads it into
+	// Purpose.AuraRestricts, so a reader learns what a Pacifism or an
+	// Arrest stops without reading its row's text.
+	AttachedRestricts Restriction
+
 	// RemovesAbilities declares this a CR 613.1f ability-removing
 	// effect — Darksteel Mutation's "loses all other abilities",
 	// Kenrith's Transformation's "loses all abilities", Song of the

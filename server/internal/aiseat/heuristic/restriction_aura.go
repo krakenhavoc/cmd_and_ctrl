@@ -1,9 +1,7 @@
 package heuristic
 
 import (
-	"regexp"
 	"slices"
-	"strings"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 )
@@ -31,37 +29,18 @@ import (
 // passing, though neither creature lost anything that mattered. Now a
 // cast whose every target loses nothing is declined like the one above.
 
-// restrictAuraRe is a static row of an Aura that only restricts its host.
-// The wire's row reads "Attached creature can't attack or block."
-// (effects.RestrictAttached); the printed "Enchanted creature" is read too.
-// #9304 read only the printed wording, so it never fired in a game (#9336).
-var restrictAuraRe = regexp.MustCompile(`(?i)^(?:enchanted|attached) creature can't (attack or block|attack|block)(, and its activated abilities can't be activated)?\.?$`)
-
-// auraRestrictions is the set of restrictions card's static rows put on
-// its host, as the wire's CardView.Restrictions spells them. ok is false
-// unless card has a static row and every one of them reads as only that.
-func auraRestrictions(card *protocol.CardView) (out []string, ok bool) {
-	for i := range card.AbilityRows {
-		r := &card.AbilityRows[i]
-		if r.Kind != "static" {
-			continue
-		}
-		m := restrictAuraRe.FindStringSubmatch(strings.TrimSpace(r.Label))
-		if m == nil {
-			return nil, false
-		}
-		what := strings.ToLower(m[1])
-		if strings.Contains(what, "attack") {
-			out = append(out, "cant_attack")
-		}
-		if strings.Contains(what, "block") {
-			out = append(out, "cant_block")
-		}
-		if m[2] != "" {
-			out = append(out, "cant_activate")
-		}
+// auraRestrictions is what card, a harm Aura, stops its host doing, as the
+// wire's CardView.Restrictions spells it: Purpose.AuraRestricts, which the
+// server derives from the Aura's statics and sends only when every one of
+// them only restricts (#9336). #9304 read the static row's text instead,
+// "Enchanted creature can't attack or block.", but the wire's row says
+// "Attached creature" (effects.RestrictAttached) and Arrest's says
+// "Ability-changing effect", so it never fired in a game.
+func auraRestrictions(card *protocol.CardView) ([]string, bool) {
+	if card == nil || card.Purpose == nil || card.Purpose.AuraRestricts == nil || len(*card.Purpose.AuraRestricts) == 0 {
+		return nil, false
 	}
-	return out, len(out) > 0
+	return *card.Purpose.AuraRestricts, true
 }
 
 // alreadyRestricted reports whether c already has every one of rs: a
@@ -129,7 +108,8 @@ func (st *state) restrictionAuraTargetsValue(cfg Config, card *protocol.CardView
 //   - cant_block takes its blocks, its toughness, but only while the bot
 //     has a creature that could attack and that the host could block. With
 //     none, its blocks stop nothing the bot does.
-//   - cant_activate takes its activated rows and its mana abilities.
+//   - cant_activate takes its activated rows, and cant_activate_mana its
+//     mana abilities (Arrest has both, Faith's Fetters only the first).
 //
 // Its triggered and static rows stay: a Pacified Blood Artist still
 // drains. Before, Pacifism on a 1/1 mana dork or a 0/4 tapper was priced
@@ -139,7 +119,7 @@ func (st *state) restrictionTakeShare(c *protocol.CardView, rs []string) float64
 	w := st.w
 	attack := w.Power*float64(max(c.Power, 0)) + w.Keyword*keywordBonus(c)
 	block := w.Toughness * float64(max(c.Toughness, 0))
-	var rows, activated float64
+	var rows, activated, mana float64
 	n := 0
 	for _, r := range c.AbilityRows {
 		if n >= w.RowCap {
@@ -159,7 +139,7 @@ func (st *state) restrictionTakeShare(c *protocol.CardView, rs []string) float64
 		n++
 	}
 	if len(c.ManaAbilities) > 0 {
-		activated += w.ManaSource
+		mana = w.ManaSource
 		rows += w.ManaSource
 	}
 	whole := max(attack+block, 0.25) + rows
@@ -191,6 +171,10 @@ func (st *state) restrictionTakeShare(c *protocol.CardView, rs []string) float64
 		case "cant_activate":
 			if !slices.Contains(c.Restrictions, r) {
 				take += activated
+			}
+		case "cant_activate_mana":
+			if !slices.Contains(c.Restrictions, r) {
+				take += mana
 			}
 		}
 	}
