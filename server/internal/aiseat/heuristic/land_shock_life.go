@@ -30,7 +30,9 @@ import (
 // In seed 8710005 (seat 3, turn 7) Hallowed Fountain went down
 // over an Island with six lands untapped and a hand of instants, the
 // Island's one mana value was the exception, and the prompt paid 2 life
-// for the mana the Island makes for free.
+// for the mana the Island makes for free. A land whose coloured mana costs
+// life each time (City of Brass, Mana Confluence) is not that free land, and
+// keeps the old reading.
 
 // shockBuysNoMore reports that a shockland is on offer beside land c, m's,
 // that none on offer, entering untapped, lets this turn cast more mana
@@ -53,7 +55,7 @@ func (p *Policy) shockBuysNoMore(st *state, m legal.Move, c *protocol.CardView) 
 		if mine < 0 {
 			mine, _ = maxSpendSet(st.withUntappedLand(c).manaAvailable(mm), cards, 0, true)
 			if none, _ := maxSpendSet(st.manaAvailable(mm), cards, 0, true); mine-none <= 1 &&
-				!(p.cfg.ShockTappedOnlyIfPromptTaps && p.shockPromptPays(st, shockLife)) {
+				!(p.cfg.ShockTappedOnlyIfPromptTaps && !p.colouredManaHurts(c) && p.shockPromptPays(st, shockLife)) {
 				return false
 			}
 		}

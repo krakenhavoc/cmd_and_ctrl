@@ -52,6 +52,14 @@ func TestShocklandIsNotTheDropWhenItsPromptPaysForTheBasicsMana(t *testing.T) {
 	off := heuristic.DefaultConfig()
 	off.ShockTappedOnlyIfPromptTaps = false
 	chooses(t, heuristic.NewWithConfig(off), moves, v, fountain.InstanceID)
+	// City of Brass is not the free Island: its mana costs life each tap
+	// (seed 8710001's Breeding Pool beside it), so the old reading stands.
+	brass := untappedLand(cardID(6), "City of Brass", "Land", "{W|U|B|R|G}")
+	brass.ManaAbilities[0].Label = "{T}: Add one mana of any color. City of Brass deals 1 damage to you."
+	withBrass := []legal.Move{passMove(0), landMove(t, 0, brass.InstanceID), landMove(t, 0, fountain.InstanceID)}
+	bv := newView([]protocol.PlayerView{newSeat(0, withLife(32), withHand(append([]protocol.CardView{brass}, hand[1:]...)...)), newSeat(1)},
+		withTurn(7, 0, "precombat_main"), withBattlefield(bf...))
+	chooses(t, heuristic.New(), withBrass, bv, fountain.InstanceID)
 	// And the prompt would pay: the reason the Fountain was a bad drop.
 	if got := shockPick(t, heuristic.New(), hand[2:], nil); got != "pay" {
 		t.Fatalf("the prompt chose %q with a one-drop in hand; the test no longer shows the inconsistency", got)
