@@ -80,14 +80,13 @@ func d112FieldLandfall(t *testing.T) (*game.Game, *game.PendingChoice) {
 }
 
 // Field of the Dead sees lands entering under its controller. The Zombie
-// and the Clue are no lands, so Field no longer reads as a reactor to
-// them. The batch still asks, for Field's own intervening "if" (seven
-// lands with different names, CR 603.4): FootprintCondBoard reads the
-// whole board, and a token entering is a board change. A condition that
-// reads only its controller's lands is what #8509 leaves.
-func TestFieldOfTheDeadIsNoReactorToAZombieOrAClue(t *testing.T) {
+// and the Clue are no lands, so Field is no reactor to them, and its
+// intervening "if" (seven lands with different names, CR 603.4) reads
+// only its controller's lands (CondLands, #8635), which neither token nor
+// the mill changes: the batch opens no prompt.
+func TestFieldOfTheDeadZombieBesideAClueAndAMillDoesNotAsk(t *testing.T) {
 	g, ch := d112FieldLandfall(t)
-	if ch != nil && strings.Contains(ch.TriggerOrderWhy, "watches") {
+	if ch != nil {
 		t.Fatalf("Field of the Dead's Zombie, Tireless Tracker's Clue and Icetill Explorer's mill asked: %q", ch.TriggerOrderWhy)
 	}
 	zombies, clues := 0, 0
@@ -101,6 +100,30 @@ func TestFieldOfTheDeadIsNoReactorToAZombieOrAClue(t *testing.T) {
 	}
 	if zombies != 1 || clues != 1 {
 		t.Errorf("%d Zombies and %d Clues, want 1 and 1", zombies, clues)
+	}
+}
+
+// Seed 11200500 t9: Tatyova, Benthic Druid's draw beside Icetill
+// Explorer's mill under Field of the Dead. The draw and the mill both
+// take the top of one library, so that order shows and the batch still
+// asks; the prompt no longer names Field of the Dead.
+func TestFieldOfTheDeadBatchWithADrawAndAMillStillAsks(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me := g.Seats[0]
+	effectstest.PushCatalogPermanent(g, me.ID, "Field of the Dead", "Land", effectstest.B04FieldOfTheDeadOracle, false)
+	for i := 0; i < 5; i++ {
+		effectstest.PushCatalogPermanent(g, me.ID, fmt.Sprintf("Wastes %d", i), "Land", "", false)
+	}
+	effectstest.PushCatalogPermanent(g, me.ID, "Tatyova, Benthic Druid", "Legendary Creature — Merfolk Druid", effectstest.OracleByName("Tatyova, Benthic Druid"), false)
+	effectstest.PushCatalogPermanent(g, me.ID, "Icetill Explorer", "Creature — Human Scout", effectstest.G3IcetillOracle, false)
+	effectstest.ToMain(t, g)
+	effectstest.B31PlayLand(t, g, "Forest", "Basic Land — Forest", "")
+	ch := t61Settle(t, g)
+	if ch == nil {
+		t.Fatal("Tatyova's draw beside Icetill Explorer's mill must ask")
+	}
+	if strings.Contains(ch.TriggerOrderWhy, "Field of the Dead") {
+		t.Errorf("the prompt names Field of the Dead: %q", ch.TriggerOrderWhy)
 	}
 }
 

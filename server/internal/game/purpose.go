@@ -4489,4 +4489,11 @@ const (
 	// untap all creatures that attacked this turn"). Cast before the
 	// turn's own combat, they swing in that one too.
 	ExtraCombatEachCombat ExtraCombatAttackers = "each_combat"
+	// ExtraCombatOneTarget: the one target creature the effect untaps,
+	// and its controller's creatures still untapped, can attack in the
+	// added combat (#8300: Seize the Day's "Untap target creature. After
+	// this main phase, there is an additional combat phase"). Before the
+	// turn's first combat it has nothing to untap, so it is worth nothing
+	// there.
+	ExtraCombatOneTarget ExtraCombatAttackers = "one_target"
 )

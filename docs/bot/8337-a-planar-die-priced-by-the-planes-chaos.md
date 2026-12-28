@@ -25,10 +25,22 @@ chaos deals 2 damage to each creature.
   under Astral Arena when only an opponent has creatures. `PriceDiceIgnore`
   ignores a chaos that costs the bot before a blank or a planeswalk.
 
+- **The Pit's edict** (bot240, `Config.PriceChaosEdicts`, `chaos_edict.go`).
+  The Pit's chaos, "each player sacrifices a nonartifact creature", is a row
+  that declares only that it removes, with no target, as Merciless
+  Executioner's enters trigger does. It is read off its label with
+  `enter_edict.go`'s parser (which now reads "nonartifact"): each live opponent
+  gives up its cheapest creature that qualifies, the bot its own (and, with
+  `TeamLosses`, each teammate its own), each priced as a body. So the free roll
+  is skipped when the bot's creatures are the only ones the edict can take.
+  `heuristic-without:PriceChaosEdicts` turns it off.
+
 Not priced: the planeswalk face, which gives up the face-up plane's static
 abilities. Whether to price those is an owner question on #8337. Chaos rows that
-declare nothing (Kessig, Llanowar, Strixhaven Rivalry, The Pit, Hotel of Fears)
-stay at 0 until they declare a purpose.
+declare nothing (Kessig, Llanowar, Strixhaven Rivalry, Hotel of Fears) stay at 0
+until they declare a purpose. The other sacrificing chaos rows (Hotel of Fears,
+Kharasha Foothills, Tember City, The Wilds) pick, target or exempt a player,
+which a label read can't price faithfully.
 
 `BaselineConfig()` and `heuristic-without:PriceChaosRows` turn it off. The games
 are in

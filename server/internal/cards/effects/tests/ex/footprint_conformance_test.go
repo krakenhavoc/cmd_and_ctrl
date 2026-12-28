@@ -176,6 +176,10 @@ type conformanceCase struct {
 	// creature board puts there, named "Conformance Attacker", grows, is
 	// declared written, and the step emits nothing.
 	pumpsOther bool
+	// pumpsOwn is pumps for a step that pumps every creature its
+	// controller controls (#8757): those that grow are the controller's,
+	// each is declared written, and the step emits nothing.
+	pumpsOwn bool
 	// silent is a step that registers a layer-7c record on its source and
 	// emits no event (DoubleThisPower, #7836). The probe proves it did
 	// something by the source's power instead, and holds it to declaring
@@ -200,6 +204,11 @@ type conformanceCase struct {
 	// first added combat. main puts the game in a main phase first.
 	addsPhases int
 	main       bool
+	// reflexive is a WhenYouDoIfSourceCounters step at its threshold
+	// that declares what its reflexive trigger does (GrowsChosen,
+	// #8576): the trigger is made, its target is the source, and it
+	// resolves before the probe reads what changed.
+	reflexive bool
 }
 
 // ifCase is an If case: its condition is made to hold by setup, and its
@@ -273,6 +282,15 @@ var footprintConformanceCases = map[string]conformanceCase{
 				t.Fatalf("quest counters on the source: %v", err)
 			}
 		}},
+	// #8576: the same step at its threshold, declaring its reflexive
+	// +1/+1 counter on a creature its controller chooses (the source).
+	"WhenYouDoIfSourceCounters:charged": {step: effects.WhenYouDoIfSourceCounters{Kind: "quest", AtLeast: 4,
+		Label: "conformance — when you do", Body: effects.AntManCounterBody, GrowsChosen: true}, reflexive: true,
+		setup: func(t *testing.T, g *game.Game, _ *game.Player, src uuid.UUID) {
+			if err := g.AddCounterForEffect(src, "quest", 4); err != nil {
+				t.Fatalf("quest counters on the source: %v", err)
+			}
+		}},
 	// #8151: Thermo-Alchemist's "untap this creature", on a tapped source.
 	"UntapThis": {step: effects.UntapThis{}, setup: func(t *testing.T, g *game.Game, _ *game.Player, src uuid.UUID) {
 		if err := g.TapTargetForEffect(src); err != nil {
@@ -338,6 +356,23 @@ var footprintConformanceCases = map[string]conformanceCase{
 	"ExileTheDeadCard":           {step: effects.ExileTheDeadCard{}, exilesDead: true},
 	// #7817: Steppe Lynx's and Brazen Wolves' pump of their own source.
 	"ThisGetsUntilEOT": {step: effects.ThisGetsUntilEOT{Power: 2, Toughness: 2, Label: "probe pump"}, pumps: true},
+	// #8757: Canyon Jerboa's "creatures you control get +1/+1", on the
+	// source and another of the controller's creatures and not on an
+	// opponent's.
+	"PumpEachCreatureYouControl": {step: effects.PumpEachCreatureYouControl{Power: 1, Toughness: 1, Label: "probe pump"}, pumpsOwn: true,
+		board: func(g *game.Game, me *game.Player) {
+			effectstest.B21Push(g, me.ID, "Conformance Bear A", "Creature — Bear", "", 2, 2)
+			effectstest.B21Push(g, g.Seats[1].ID, "Conformance Bear B", "Creature — Bear", "", 2, 2)
+		}},
+	// #8746: Asmoranomardicadaistinaculdacar's Kitchen's chaos sacrifice,
+	// the first permanent offered taken: one card drawn, one life lost.
+	"SacrificeAnyArtifactsOrCreaturesDrawAndLose": {step: effects.SacrificeAnyArtifactsOrCreaturesDrawAndLose{Question: "probe sacrifice"},
+		board: func(g *game.Game, me *game.Player) {
+			effectstest.B21Push(g, me.ID, "Conformance Thopter", "Artifact Creature — Thopter", "", 1, 1)
+			for i := 0; i < 2; i++ {
+				effectstest.B02TopOfLibrary(me, "Conformance Library Card", "Instant")
+			}
+		}},
 	// #8508: Demolisher Spawn's "other attacking creatures get +4/+4".
 	"OtherAttackersGetUntilEOT": {step: effects.OtherAttackersGetUntilEOT{Power: 4, Toughness: 4, Label: "probe pump"}, pumpsOther: true,
 		board: func(g *game.Game, _ *game.Player) {
@@ -466,6 +501,9 @@ var footprintConformanceCases = map[string]conformanceCase{
 	"Gap8DrainItemAmount":            {step: effects.Gap8DrainItemAmount{}, amount: 2},
 	// #8298: Elenda's "X 1/1 Vampire tokens", X frozen on the item.
 	"CreateTokensForItemAmount": {step: effects.CreateTokensForItemAmount{Template: effects.TokenCard("1/1 white Vampire with lifelink")}, amount: 2},
+	// #8743: Nested Shambler's tapped Squirrels and Goldvein Hydra's
+	// tapped Treasures.
+	"CreateTokensForItemAmount:tapped": {step: effects.CreateTokensForItemAmount{Template: effects.TreasureToken(), Tapped: true}, amount: 2},
 	// #8298: Cordial Vampire's counters, on two of the controller's
 	// Vampires and not on an opponent's.
 	"CounterOnEachOfTypeYouControl": {step: effects.CounterOnEachOfTypeYouControl{Subtype: "Vampire"},
@@ -1375,6 +1413,9 @@ func TestFootprintStepsDoOnlyWhatTheyDeclare(t *testing.T) {
 			if applyErr != nil {
 				t.Fatalf("Apply: %v", applyErr)
 			}
+			if c.reflexive {
+				effectstest.AssistCardSettle(t, g, me.ID, &game.TargetRef{Kind: game.TargetCard, ID: src}, true)
+			}
 			answerConformancePrompts(t, g)
 			if c.copies {
 				for i := 0; i < len(g.Seats) && g.Stack.Size() > 1; i++ {
@@ -1425,6 +1466,30 @@ func TestFootprintStepsDoOnlyWhatTheyDeclare(t *testing.T) {
 				}
 				if grew != 1 {
 					t.Errorf("%d creatures grew, want the one other attacker", grew)
+				}
+			case c.pumpsOwn:
+				if len(emitted) > 0 {
+					t.Errorf("a pump emitted %v", emitted)
+				}
+				grew := 0
+				for _, card := range g.Battlefield.Cards {
+					if card.Effective().Power <= card.Power {
+						continue
+					}
+					grew++
+					if card.Controller != me.ID || !decl.Writes[card.InstanceID] {
+						t.Errorf("%s grew, controller %v, declared written %v", card.Name, card.Controller, decl.Writes[card.InstanceID])
+					}
+				}
+				if grew != 2 {
+					t.Errorf("%d creatures grew, want the controller's two", grew)
+				}
+			case c.reflexive:
+				if got := effectstest.CounterCount(g, src, game.CounterPlusOne); got != 1 {
+					t.Errorf("the source has %d +1/+1 counters, want the reflexive one: the probe proves nothing", got)
+				}
+				if !decl.Writes[src] || !decl.Reads[src] {
+					t.Error("the reflexive trigger can choose the source and the step does not declare it read and written")
 				}
 			case c.inert:
 				if len(emitted) > 0 {

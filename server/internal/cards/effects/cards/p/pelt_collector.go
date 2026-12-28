@@ -56,7 +56,7 @@ func (peltCollectorOutpowers) Holds(ctx *effects.Context) bool {
 }
 
 func (peltCollectorOutpowers) Condition() (game.FootprintStep, bool) {
-	return effects.CondStep(game.FootprintCondBoard, 0), true
+	return effects.CondStep(game.FootprintCondSubjectOutpowersSource, 0), true
 }
 
 // peltCollectorTrample is "as long as this creature has three or more

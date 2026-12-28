@@ -46,7 +46,7 @@ func init() {
 			copyChapter(3),
 			effects.ChapterTrigger(4, effects.SagaChapterLabel(name, 4, "creatures you control get +1/+1 and gain vigilance until end of turn"),
 				effects.Do(
-					effects.BoostUntilEOT{Match: effects.And(effects.Creature(), effects.YouControl()), Power: 1, Toughness: 1, Label: name + " — +1/+1"},
+					effects.PumpEachCreatureYouControl{Power: 1, Toughness: 1, Label: name + " — +1/+1"},
 					effects.GrantKeywordUntilEOT{Match: effects.And(effects.Creature(), effects.YouControl()), Keywords: []string{"vigilance"}, Label: name + " — vigilance"},
 				)),
 		},

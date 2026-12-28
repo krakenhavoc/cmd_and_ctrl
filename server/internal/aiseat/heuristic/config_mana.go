@@ -585,6 +585,15 @@ type ManaConfig struct {
 	// `heuristic-without:SinkBeforeXSpell`) Stonecoil Serpent for X=8
 	// took the mana of Bristly Bill's doubling of the team's counters.
 	SinkBeforeXSpell bool
+	// KillSinkFirst lets a mana sink priced at LethalBonus or more
+	// compete with the window's other moves on equal terms instead of
+	// waiting until nothing else clears its bar (SinkManaLast), and puts
+	// it in the best single move the turn plan must beat. Off (the
+	// baseline and `heuristic-without:KillSinkFirst`) Thassa's
+	// unblockable on a lethal Hakbal (+50) lost to a Genesis Hydra (+5)
+	// that spent the mana, and Captivating Crew's steal waited behind an
+	// Arcane Signet (kill_sink.go, #7848, judged59).
+	KillSinkFirst bool
 }
 
 // manaDefaults sets the shipped values.
@@ -727,6 +736,8 @@ func manaDefaults(c *ManaConfig) {
 	c.TakeKeepsCrackMana = true
 	// data114: a sink worth more goes before the X spell.
 	c.SinkBeforeXSpell = true
+	// #7848: a sink priced at a kill is not taken last.
+	c.KillSinkFirst = true
 }
 
 // manaBaseline turns off what BaselineConfig leaves out.
@@ -812,4 +823,5 @@ func manaBaseline(c *ManaConfig) {
 	c.IdleRockPaysKicker = false
 	c.TakeKeepsCrackMana = false
 	c.SinkBeforeXSpell = false
+	c.KillSinkFirst = false
 }

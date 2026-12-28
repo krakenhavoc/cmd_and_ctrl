@@ -66,6 +66,15 @@ type CreateTokensForItemAmount struct {
 	Template      game.Card
 	OrEventAmount bool
 	OrSourcePower bool
+	// OrSourcePlusOneCounters reads the +1/+1 counters the source had as
+	// it last existed on the battlefield (CR 603.10a) when the item
+	// carries no count: Hangarback Walker's and Chasm Skulker's rows froze
+	// the count only from #8743, so an item saved on a stack before then
+	// still makes its tokens. Those counters are a constant of the item too.
+	OrSourcePlusOneCounters bool
+	// Tapped makes the tokens enter tapped (Nested Shambler's Squirrels,
+	// Goldvein Hydra's Treasures, #8743).
+	Tapped bool
 }
 
 func (s CreateTokensForItemAmount) Apply(ctx *Context) error {
@@ -81,8 +90,16 @@ func (s CreateTokensForItemAmount) Apply(ctx *Context) error {
 			n = info.Power
 		}
 	}
+	if n == 0 && s.OrSourcePlusOneCounters {
+		if info, ok := ctx.SourcePermanent(); ok {
+			n = info.Counters[game.CounterPlusOne]
+		}
+	}
 	if n <= 0 {
 		return nil
+	}
+	if s.Tapped {
+		return CreateTokenAdvanced{Spec: Token(s.Template).EntersTapped(), N: n}.Apply(ctx)
 	}
 	return CreateToken{Template: s.Template, N: n}.Apply(ctx)
 }
@@ -90,5 +107,18 @@ func (s CreateTokensForItemAmount) Apply(ctx *Context) error {
 func (s CreateTokensForItemAmount) Footprint() (game.FootprintStep, bool) {
 	step := game.FootprintTokenStep(game.FootprintCreateToken, 0, s.Template)
 	step.AmountFromItem = true
+	if s.Tapped {
+		step.TokenUntapped = false
+	}
 	return step, s.Template.Name != ""
+}
+
+// LastKnownPlusOneCounters is the number of +1/+1 counters the card had as
+// it last existed on the battlefield (CR 603.10a), for a row's Build to
+// freeze on its item (Hangarback Walker, Chasm Skulker, #8743).
+func LastKnownPlusOneCounters(g *game.Game, cardID uuid.UUID) int {
+	if info, ok := g.LastKnownPermanentForEffect(cardID); ok {
+		return max(info.Counters[game.CounterPlusOne], 0)
+	}
+	return 0
 }

@@ -19,7 +19,7 @@ func TestPumpsCommuteOnlyForPumpOnlyItems(t *testing.T) {
 		a.reads[id] = true
 		return &a
 	}
-	for _, k := range []FootprintKind{FootprintPumpSource, FootprintPumpObject, FootprintPumpOtherAttackers} {
+	for _, k := range []FootprintKind{FootprintPumpSource, FootprintPumpObject, FootprintPumpOtherAttackers, FootprintPumpEachCreature} {
 		if !pumpsCommuteOn(pump(k), pump(FootprintPumpOtherAttackers), id) {
 			t.Errorf("%s beside battle cry's pump: a tie", k)
 		}

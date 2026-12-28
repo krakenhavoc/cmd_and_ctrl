@@ -37,6 +37,11 @@ import (
 //     the turn's own; after it, each one that attacked or stayed home
 //     swings in every added combat. Priced under
 //     Config.PriceEachCombatUntaps; off, the cast keeps the proxy.
+//   - "one_target": the bot's untapped creatures and the one creature the
+//     cast untaps (#8300: Seize the Day). Worth nothing before combat;
+//     after it, the creatures that stayed home and the target swing.
+//     Priced under Config.PriceOneTargetUntaps
+//     (extra_combat_one_target.go).
 //
 // An attack is priced as the attack planner prices it (attackValue, the
 // attacker untapped), at whichever opponent the added attacks are worth
@@ -101,6 +106,15 @@ func (p *Policy) extraCombatValue(st *state, ps purposeSet) (float64, bool) {
 				attackers = append(attackers, readied(c))
 			}
 		}
+	case extraCombatOneTarget:
+		// #8300: off, the declaration is read nowhere, as before.
+		if !p.cfg.PriceOneTargetUntaps {
+			return 0, false
+		}
+		attackers = st.oneTargetAttackers(ps.untapTarget)
+		if attackers == nil {
+			return 0, true
+		}
 	case extraCombatVigilant:
 		for i := range st.view.Battlefield.Cards {
 			c := &st.view.Battlefield.Cards[i]
@@ -161,6 +175,8 @@ const (
 	extraCombatUntapped = "untapped"
 	// #8300: Full Throttle.
 	extraCombatEachCombat = "each_combat"
+	// #8300: Seize the Day.
+	extraCombatOneTarget = "one_target"
 )
 
 // readied is c untapped and attacking nobody: how it stands as an added

@@ -24,7 +24,7 @@ func init() {
 		Purpose:      game.Purpose{Answers: game.AnswerPump},
 		Completeness: effects.CompletenessFull,
 		OnResolve: effects.ResolveSteps(
-			effects.BoostUntilEOT{Match: effects.And(effects.Creature(), effects.YouControl()), Power: 1, Toughness: 1, Label: "Surge of Thoughtweft — +1/+1"},
+			effects.PumpEachCreatureYouControl{Power: 1, Toughness: 1, Label: "Surge of Thoughtweft — +1/+1"},
 			effects.S82OldB546DrawIfYouControl("Kithkin"),
 		),
 	})
