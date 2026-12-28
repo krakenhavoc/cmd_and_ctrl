@@ -215,6 +215,14 @@ type AnswerConfig struct {
 	// baseline and `heuristic-without:GoadSparesTeammate`), the
 	// teammate's creature is priced by its whole body, as an opponent's.
 	GoadSparesTeammate bool
+	// GoadRowsReadTeams carries #8731's teammate reading to a goad-only
+	// activated row (goad_rows_team.go, #9688): at a table where the bot
+	// has a teammate, a pick at the teammate's creature is worth nothing,
+	// and the attack a goad turns away counts only when the creature's
+	// controller can attack someone off the bot's team. Off (the baseline
+	// and `heuristic-without:GoadRowsReadTeams`), Laurine, the Diversion
+	// sacrificed a Talisman to goad the teammate's Lamentation.
+	GoadRowsReadTeams bool
 	// OpenedAttackBeatsOthers counts a tap or a "can't block" before attacks
 	// only for what the attack it opens is worth over the best attack the
 	// bot already has at another player (cant_block.go, #7627). Off (the
@@ -1524,6 +1532,8 @@ func answerDefaults(c *AnswerConfig) {
 	c.HeadsUpGoadPicks = true
 	// #8731: and never at the teammate's biggest body.
 	c.GoadSparesTeammate = true
+	// #9688: and a goad-only row reads the team the same way.
+	c.GoadRowsReadTeams = true
 	c.OpenedAttackBeatsOthers = true
 	c.PriceEdictEntries = true
 	c.SealsKeepForCreatures = true
@@ -1770,6 +1780,7 @@ func answerBaseline(c *AnswerConfig) {
 	c.HeadsUpGoadNeedsHold = false
 	c.HeadsUpGoadPicks = false
 	c.GoadSparesTeammate = false
+	c.GoadRowsReadTeams = false
 	c.OpenedAttackBeatsOthers = false
 	c.PriceEdictEntries = false
 	c.SealsKeepForCreatures = false

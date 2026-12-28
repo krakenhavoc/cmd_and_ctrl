@@ -50,6 +50,11 @@ func (p *Policy) goadPickValue(st *state, c *protocol.CardView) float64 {
 	if c.Controller == st.me || !isCreature(c) || hasKeyword(c, "defender") || hasRestriction(c, "cant_attack") {
 		return 0
 	}
+	if p.cfg.GoadRowsReadTeams && st.mateCard(c) {
+		// #9688 (goad_rows_team.go): the teammate's creature never attacks
+		// the bot's team.
+		return 0
+	}
 	body := *c
 	body.Tapped, body.SummoningSick = false, false
 	share := tapAttackShare * p.cfg.RemovalConfidence * st.w.CreatureValue(&body)
@@ -71,6 +76,9 @@ func (p *Policy) goadPickValue(st *state, c *protocol.CardView) float64 {
 		if s.ID != st.me && s.ID != c.Controller && !s.Eliminated && s.Life > 0 {
 			others++
 		}
+	}
+	if p.cfg.GoadRowsReadTeams && len(st.mates) > 0 {
+		others = st.goadOffTeam(c.Controller)
 	}
 	// bot132 (goad_heads_up.go): with nobody else to attack, an attack
 	// none of the bot's creatures holds comes at the bot.
