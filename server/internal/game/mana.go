@@ -1,6 +1,7 @@
 package game
 
 import (
+	"math/bits"
 	"strconv"
 
 	"github.com/google/uuid"
@@ -623,6 +624,14 @@ func pickDistinctColor(pool ManaPool, used []int, order []int, spentColors map[s
 // solver never sees them, so they can neither pay nor be consumed.
 // The mana of one run are identical, so ordering runs orders their
 // mana exactly as the one-token-per-mana pool did (#3041).
+//
+// #9774: inside a restriction tier, mana that pays fewer of the
+// source-kind symbols ({S}, {L}, {Z}: symbolKindCount) comes first. Snow
+// mana does everything the same colour from another source does and also
+// pays an {S} (CR 107.4h), so spending it first only ever loses options:
+// a snow {U} floated ahead of a plain {U} paid a Brainstorm and stranded
+// a held {S} card. #3853's wish rank still runs after this, so a spell
+// that reads a kind spent (#1212) takes that mana first.
 func spendOrder(pool ManaPool, ctx ManaSpendContext) []int {
 	order := make([]int, 0, len(pool))
 	for i, tok := range pool {
@@ -638,7 +647,8 @@ func spendOrder(pool ManaPool, ctx ManaSpendContext) []int {
 	// reflection.
 	for i := 1; i < len(order); i++ {
 		for j := i; j > 0; j-- {
-			if len(pool[order[j]].Restrictions) <= len(pool[order[j-1]].Restrictions) {
+			rj, rp := len(pool[order[j]].Restrictions), len(pool[order[j-1]].Restrictions)
+			if rj < rp || (rj == rp && symbolKindCount(pool[order[j]]) >= symbolKindCount(pool[order[j-1]])) {
 				break
 			}
 			order[j], order[j-1] = order[j-1], order[j]
@@ -649,6 +659,19 @@ func spendOrder(pool ManaPool, ctx ManaSpendContext) []int {
 	// last. A no-op for every context that names no object.
 	rankPoolOrder(pool, order, ctx)
 	return order
+}
+
+// symbolKinds are the source kinds a cost symbol asks for: {S} snow
+// (CR 107.4h), {L} legendary (S82 #6479) and {Z} rainbow (S8-19). Mana
+// from such a source pays that symbol as well as everything the same
+// mana from another source pays.
+const symbolKinds = ManaSourceSnow | ManaSourceLegendary | ManaSourceRainbow
+
+// symbolKindCount is how many of symbolKinds `tok` carries: the number
+// of extra symbols its mana can pay. spendOrder spends the lower count
+// first (#9774).
+func symbolKindCount(tok ManaToken) int {
+	return bits.OnesCount16(uint16(tok.Kinds() & symbolKinds))
 }
 
 // widenedLast returns reqs with every AnyMana slot (#1589) moved
