@@ -11,9 +11,9 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 //	 Whenever you attack with your commander, if this card is in your
 //	 graveyard, you may return it to the battlefield tapped and attacking."
 //
-// The counter trigger is Kediss' commander-damage condition (a commander of
-// yours dealt combat damage to a player other than you, which in a free-for-
-// all is every player it can hurt). The return is Interceptor, Shadow's
+// "Your commander" is a commander you own (CR 903.3): one you have taken from
+// an opponent is not it. The counter trigger is Archivist of Gondor's
+// condition, whoever controls your commander as it connects. The return is Interceptor, Shadow's
 // Hound's graveyard trigger without the payment: once per attack declaration,
 // from the graveyard only (an intervening if, CR 603.4, checked again as it
 // resolves), a yes/no for "may", and the shared tapped-and-attacking entry
@@ -28,9 +28,7 @@ func init() {
 		Completeness:    CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				return B10CommanderYouControlDealtCombatDamageToOpponent(ev, source, g)
-			}, "Jocasta — put a +1/+1 counter on Jocasta", Do(CounterOnThis{Kind: game.CounterPlusOne, N: 1})),
+			On(game.EventDealDamage, YourCommanderDealtCombatDamageToAPlayer, "Jocasta — put a +1/+1 counter on Jocasta", Do(CounterOnThis{Kind: game.CounterPlusOne, N: 1})),
 			OncePerBatch(InGraveyard(On(game.EventAttack, Msc13AttackedWithYourCommander,
 				"Jocasta — you may return her from your graveyard to the battlefield tapped and attacking",
 				msc13JocastaOffer))),
@@ -39,14 +37,14 @@ func init() {
 }
 
 // msc13AttackedWithYourCommander is "whenever you attack with your
-// commander": the attack declaration is yours and the attacker is a
-// commander you control.
+// commander": the attack declaration is yours and the attacker is your
+// commander, not one you have taken from its owner.
 func Msc13AttackedWithYourCommander(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 	if source == nil || !AttackDeclaredByYou(ev, source.Controller) {
 		return false
 	}
 	c, ok := g.LookupCardForEffect(ev.CardID)
-	return ok && c.CommanderForEffect() && c.Controller == source.Controller
+	return ok && c.CommanderForEffect() && c.CommanderPlayer() == source.Controller
 }
 
 func msc13JocastaOffer(g *game.Game, item *game.StackItem) error {
