@@ -519,6 +519,10 @@ func TestEmergeEnumeratorOffersOnlyAffordablePayments(t *testing.T) {
 			continue
 		}
 		offered[p.AltCostIDs[0]] = true
+		// #9598: the creature is sacrificed (CR 702.119a), not exiled.
+		if !strings.Contains(m.Label, ", sacrificing ") || strings.Contains(m.Label, "exiling") {
+			t.Errorf("label %q, want the sacrifice named as one", m.Label)
+		}
 	}
 	if !offered[five] || !offered[six] {
 		t.Errorf("offered %v, want the five- and six-drops", offered)
