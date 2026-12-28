@@ -105,6 +105,8 @@ func TestRateTable(t *testing.T) {
 	near("a spell that declares nothing", spell(3, func(*Facts) {}), SpellBase)
 	near("removal", spell(3, func(f *Facts) { f.Removal = true }), RemovalValue-3*PerManaSpell)
 	near("three damage", spell(1, func(f *Facts) { f.Damage = 3 }), DamageBase+3*PerDamage-PerManaSpell)
+	near("a hundred damage", spell(5, func(f *Facts) { f.Damage = 100 }), RemovalValue-5*PerManaSpell)
+	near("-0/-9999", spell(3, func(f *Facts) { f.Damage = 9999 }), RemovalValue-3*PerManaSpell)
 	near("a sweep", spell(4, func(f *Facts) { f.Sweep = true }), SweepValue-4*PerManaSpell)
 	near("a counterspell", spell(2, func(f *Facts) { f.Counterspell = true }), CounterspellValue-2*PerManaSpell)
 	near("two cards", spell(3, func(f *Facts) { f.Draws = 2 }), SpellBase+2*PerDraw-3*PerManaSpell)
