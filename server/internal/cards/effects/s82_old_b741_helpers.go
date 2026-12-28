@@ -24,8 +24,8 @@ func S82OldB741MoveAllPlusOneOntoThis(g *game.Game, item *game.StackItem) error 
 	var from []held
 	total := 0
 	for _, c := range g.BattlefieldCardsForEffect() {
-		if c.InstanceID == item.SourceCardID || !c.IsCreature() {
-			continue
+		if !c.IsCreature() || !g.CanMoveCounterForEffect(c.InstanceID, item.SourceCardID, game.CounterPlusOne, game.CounterPlusOne) {
+			continue // CR 122.5, and the source itself
 		}
 		if n := c.Counters[game.CounterPlusOne]; n > 0 {
 			from = append(from, held{c.InstanceID, n})

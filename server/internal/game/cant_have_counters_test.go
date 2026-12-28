@@ -172,3 +172,40 @@ func TestCantHaveCountersCostsBlightAndProliferate(t *testing.T) {
 		}
 	})
 }
+
+// Within one resolution a placement sees every earlier step (CR 608.2): a
+// prohibition that began a moment ago in the same resolution already holds.
+func TestCantHaveMinusOneCountersHoldsWithinTheResolutionThatBeganIt(t *testing.T) {
+	prev := CatalogStaticAbilities
+	t.Cleanup(func() { CatalogStaticAbilities = prev })
+	CatalogStaticAbilities = func(key string) []StaticAbility {
+		if key != "test-no-minus-one" {
+			return nil
+		}
+		return []StaticAbility{{
+			Layer:     Layer6Ability,
+			AppliesTo: func(target *Card, _ *Game, source *Card) bool { return target.Controller == source.Controller },
+			Apply:     func(c *Characteristic, _ *Card, _ *Game, _ *Card) { c.CantHaveMinusOneCounters = true },
+		}}
+	}
+	g := newActiveGame(t)
+	me := g.Seats[0]
+	g.WithWriteLock(func() {
+		bear, source := uuid.New(), uuid.New()
+		pushPrintedKeywordCreature(g, bear, me.ID, me.ID, 2, 2)
+		g.RecomputeLayersIfStaleLocked()
+		g.resolutionOpen = true
+		defer func() { g.resolutionOpen = false }()
+		pushPrintedKeywordCreature(g, source, me.ID, me.ID, 2, 2)
+		findBattlefieldCard(g, source).OracleID = "test-no-minus-one"
+		g.layerVersion.Add(1)
+		for _, kind := range []string{CounterMinusOne, CounterPlusOne} {
+			if err := g.AddCounterForEffect(bear, kind, 1); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if m, p := countersOn(g, bear, CounterMinusOne), countersOn(g, bear, CounterPlusOne); m != 0 || p != 1 {
+			t.Errorf("%d -1/-1 and %d +1/+1 counters, want 0 and 1", m, p)
+		}
+	})
+}

@@ -31,26 +31,12 @@ func init() {
 			}
 			from, to := item.Targets[0].ID, item.Targets[1].ID
 			src, ok := ctx.Game.LookupCardForEffect(from)
-			// CR 122.5: a counter that can't be put on isn't taken off either.
-			if !ok || ctx.Game.CantHaveCountersForEffect(to) {
+			if !ok {
 				return nil
 			}
-			counts := make(map[string]int, len(src.Counters))
-			for kind, n := range src.Counters {
-				counts[kind] = n
-			}
-			for kind, n := range counts {
-				if n <= 0 {
-					continue
-				}
-				if err := ctx.Game.AddCounterForEffect(from, kind, -n); err != nil {
-					return err
-				}
-				if err := ctx.Game.AddCounterForEffect(to, kind, n); err != nil {
-					return err
-				}
-			}
-			return nil
+			// CR 122.5: a kind that can't be moved stays where it is.
+			_, err := effects.MoveCountersOfEachKind(ctx, from, to, effects.SocB9CounterCounts(src))
+			return err
 		},
 	})
 }
