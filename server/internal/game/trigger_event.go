@@ -337,6 +337,13 @@ type TriggerContext struct {
 	// frame with the rest of the context, so a restored prompt still
 	// knows. False for every harvested trigger.
 	InPlace bool `json:"inPlace,omitempty"`
+
+	// AboutPlayer is the active player this instance is for, when the
+	// step belongs to a team of several and the ability refers to "that
+	// player" (CR 805.4d), so it triggers once for each of them: the
+	// view names it, since the instances share one label (#9448). Nil
+	// on every other trigger. See stepTriggerAboutPlayerLocked.
+	AboutPlayer *uuid.UUID `json:"aboutPlayer,omitempty"`
 }
 
 // Fired reports whether this context describes a real triggering
@@ -500,6 +507,10 @@ func cloneTriggerContext(tc *TriggerContext) *TriggerContext {
 	out.Event.LastKnownSupertypes = copyStrings(tc.Event.LastKnownSupertypes)
 	out.Event.LastKnownColors = copyStrings(tc.Event.LastKnownColors)
 	out.Event.LastKnownKeywords = copyStrings(tc.Event.LastKnownKeywords)
+	if tc.AboutPlayer != nil {
+		id := *tc.AboutPlayer
+		out.AboutPlayer = &id
+	}
 	if tc.Object != nil {
 		obj := *tc.Object
 		obj.Types = copyStrings(tc.Object.Types)

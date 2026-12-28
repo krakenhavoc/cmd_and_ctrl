@@ -5596,6 +5596,7 @@ func (g *Game) resolveAbilityItemLocked(top *StackItem) {
 			Source:              top.SourceCardID,
 			Label:               top.Label,
 			ResolvedStackItemID: top.ID,
+			AboutPlayer:         top.AboutPlayer(),
 		})
 		return
 	}
@@ -5610,6 +5611,7 @@ func (g *Game) resolveAbilityItemLocked(top *StackItem) {
 			Source:              top.SourceCardID,
 			Label:               top.Label,
 			ResolvedStackItemID: top.ID,
+			AboutPlayer:         top.AboutPlayer(),
 			Call:                FizzleCallCondition,
 		})
 		return
@@ -5620,6 +5622,7 @@ func (g *Game) resolveAbilityItemLocked(top *StackItem) {
 		Source:              top.SourceCardID,
 		Label:               top.Label,
 		ResolvedStackItemID: top.ID,
+		AboutPlayer:         top.AboutPlayer(),
 	})
 	if g.State != StateActive {
 		// #2506: the resolution was the loop coming round once more,

@@ -176,6 +176,7 @@ func resolutionFinishedEvent(t *resolutionTail) Event {
 		Source:              it.SourceCardID,
 		Label:               it.Label,
 		ResolvedStackItemID: it.ID,
+		AboutPlayer:         it.AboutPlayer(),
 	}
 }
 

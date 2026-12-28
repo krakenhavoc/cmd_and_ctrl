@@ -227,6 +227,13 @@ describe("a trigger's target prompt among a batch of the same trigger (#3817)", 
     expect(r.detail).toMatch(/^trigger 3 of 5 · 2 legal/);
   });
 
+  it("says which player of the team a step's trigger is for (#9448)", () => {
+    const choices = [{ ...prompt("p1", "a1"), about_player: "bot" }];
+    beginChoice(choices[0], artist("a1"));
+    const r = targetingRequest(get(targeting)!, view(choices), handlers());
+    expect(r.question).toBe("Blood Artist triggered — for Bot 1, click target player");
+  });
+
   it("says nothing extra for a lone trigger", () => {
     const choices = [prompt("p1", "a1")];
     beginChoice(choices[0], artist("a1"));

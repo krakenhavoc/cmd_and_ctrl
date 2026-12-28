@@ -1777,6 +1777,19 @@ func (c *PendingChoice) TriggerDoubler() (uuid.UUID, string) {
 	return uuid.Nil, ""
 }
 
+// TriggerAboutPlayer is the player the trigger a trigger_prompt or
+// pick_target asks about is for (TriggerContext.AboutPlayer), or nil.
+func (c *PendingChoice) TriggerAboutPlayer() *uuid.UUID {
+	switch {
+	case c == nil:
+	case c.triggerResume != nil:
+		return c.triggerResume.tc.AboutPlayer
+	case c.pickTargetResume != nil:
+		return c.pickTargetResume.tc.AboutPlayer
+	}
+	return nil
+}
+
 // SharedTargetKey is the identity of the trigger a pick_target prompt
 // asks about, as card and ability rather than as source object (#3817,
 // ADR 0127's 2026-10-15 amendment): the source's catalog key, the

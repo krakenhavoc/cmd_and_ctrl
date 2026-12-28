@@ -189,6 +189,9 @@ func TestUrSphinxReachesAFifthPlayer(t *testing.T) {
 	}
 	offers := 0
 	for ; offers < 9; offers++ {
+		if offers == len(g.Seats)-1 { // the fifth player's pile, across a deploy
+			g = effectstest.RestoreThroughJSON(t, g)
+		}
 		offer := effectstest.ResolutionCastOfferFor(g, me.ID)
 		if offer == nil {
 			break
@@ -276,6 +279,60 @@ func TestRequiredPerPlayerTriggersWorkAtEveryTableSize(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+// Sylvan Primordial's ruling: an opponent with nothing legal is skipped, and
+// each of the others must still be targeted (#9738).
+func TestSylvanPrimordialSkipsAnOpponentWithNothingToTarget(t *testing.T) {
+	for _, empty := range []int{1, 2, 3} {
+		g, _ := table9687(t, 4)
+		me := g.Seats[g.Turn.ActiveSeat]
+		var rocks []uuid.UUID
+		for k := 1; k < 4; k++ {
+			if k != empty {
+				rocks = append(rocks, effectstest.PushCatalogPermanent(g, g.Seats[(me.Seat+k)%4].ID, "Rock", "Artifact", "", false))
+			}
+		}
+		effectstest.CastCatalogSpell(t, g, "Sylvan Primordial", "Creature — Avatar", oracleByName9687(t, "Sylvan Primordial"), nil)
+		effectstest.PassPriorityAroundTable(t, g)
+		for _, id := range rocks {
+			p := effectstest.LatestPickTarget(g, me.ID)
+			if p == nil {
+				t.Fatalf("opponent %d has only creatures: no target prompt for the others", empty)
+			}
+			if p.PickTargetMin != 1 {
+				t.Errorf("opponent %d has only creatures: a target the others must give is optional", empty)
+			}
+			effectstest.PickCard(t, g, me.ID, id)
+		}
+		effectstest.PassPriorityAroundTable(t, g)
+		for _, id := range rocks {
+			if g.Battlefield.Contains(id) {
+				t.Errorf("opponent %d has only creatures: another opponent's Rock survived", empty)
+			}
+		}
+		if effectstest.ChkB1OpenSearch(g) == nil {
+			t.Errorf("opponent %d has only creatures: no Forest search", empty)
+		}
+	}
+}
+
+// Vaevictis Asmadi's ruling is the opposite: a player with no permanents
+// takes the ability off the stack.
+func TestVaevictisDoesNothingWhenAPlayerHasNoPermanents(t *testing.T) {
+	g, bears := table9687(t, 4)
+	me := g.Seats[g.Turn.ActiveSeat]
+	bare := g.Seats[(me.Seat+3)%4]
+	g.WithWriteLock(func() { g.Battlefield.Remove(bears[bare.ID]) })
+	vae := effectstest.PushCatalogPermanent(g, me.ID, "Vaevictis Asmadi, the Dire", "Legendary Creature — Elder Dragon", oracleByName9687(t, "Vaevictis Asmadi, the Dire"), false)
+	effectstest.AdvanceTo(t, g, game.StepDeclareAttackers)
+	if err := g.DeclareAttacker(vae, g.Seats[(me.Seat+1)%4].ID); err != nil {
+		t.Fatalf("DeclareAttacker: %v", err)
+	}
+	effectstest.LockInAttacks(t, g)
+	if effectstest.LatestPickTarget(g, me.ID) != nil || len(g.StackMeta) != 0 {
+		t.Error("the ability is asking for targets or on the stack, want it removed")
 	}
 }
 
