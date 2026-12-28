@@ -6995,6 +6995,10 @@ export interface CardView extends CastSurfaceView {
   // is tapped, all damage is removed from it and it leaves combat.
   // Public state, like damage_marked; omitted when zero.
   regeneration_shields?: number;
+  // #9010: how many Auras attached to this permanent would each replace
+  // its destruction with umbra armor (CR 702.89a). Public; battlefield
+  // only; omitted when zero.
+  umbra_armor?: number;
   // ADR 0108 §1: the effects that would exile this permanent instead if
   // it died now (Lava Coil's "if that creature would die this turn,
   // exile it instead"), by source name. Public; battlefield only.

@@ -41,3 +41,17 @@ func TestSnakeUmbraReplacesADestroy(t *testing.T) {
 	umbra := effectstest.AuraCast(t, g, "Snake Umbra", effects.SnakeUmbraOracleID, bear)
 	effectstest.AssertUmbraSavesFromDestroy(t, g, me, bear, umbra)
 }
+
+// #9010: the view's umbra armor count, which the bot reads as a shield.
+func TestSnakeUmbraCountsAsUmbraArmor(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me := g.Seats[0]
+	bear := effectstest.UmbraCreature(g, me.ID, 2, 2)
+	other := effectstest.UmbraCreature(g, me.ID, 2, 2)
+	effectstest.AuraCast(t, g, "Snake Umbra", effects.SnakeUmbraOracleID, bear)
+	var on, off int
+	g.WithWriteLock(func() { on, off = g.UmbraArmorAurasForEffect(bear), g.UmbraArmorAurasForEffect(other) })
+	if on != 1 || off != 0 {
+		t.Errorf("umbra armor on the enchanted bear %d, on the other %d: want 1 and 0", on, off)
+	}
+}

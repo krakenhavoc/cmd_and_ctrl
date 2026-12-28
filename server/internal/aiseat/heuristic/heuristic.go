@@ -670,6 +670,10 @@ func (p *Policy) newState(in aiseat.Input) *state {
 	if !p.cfg.CombatReadsPrevention {
 		in.View = withoutDamageLimits(in.View)
 	}
+	if !p.cfg.ShieldsSeeUmbraArmor {
+		// #9010: an Aura's umbra armor reads as no shield.
+		in.View = withoutUmbraArmor(in.View)
+	}
 	if p.cfg.CombatSeesShields {
 		// #8670: a shielded creature doesn't die in combat.
 		in.View = withCombatShields(in.View)
