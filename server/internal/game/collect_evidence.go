@@ -277,5 +277,5 @@ func planCollectsEvidence(plan []costPayment) bool {
 // carried onto it (Card.Provenance.OptionalCosts, CR 400.7d). False for a
 // permanent that was not cast, and for one that left and came back.
 func CardEvidenceCollected(c Card) bool {
-	return OptionalCostTimesPaid(c, c.Provenance.OptionalCosts, CollectEvidenceKey) > 0
+	return OptionalCostTimesPaid(c, c.PaidOptionalCosts(), CollectEvidenceKey) > 0
 }

@@ -665,7 +665,7 @@ func (g *Game) modeQueryForSourceLocked(source Card, chooser uuid.UUID) ModeCoun
 		q.OptionalCosts = item.Paid.OptionalCosts
 		return q
 	}
-	q.OptionalCosts = source.Provenance.OptionalCosts
+	q.OptionalCosts = source.PaidOptionalCosts()
 	return q
 }
 
