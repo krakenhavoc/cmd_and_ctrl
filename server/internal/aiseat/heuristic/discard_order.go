@@ -47,9 +47,9 @@ func (p *Policy) DiscardPrice(in aiseat.Input) legal.DiscardOrder {
 	}
 }
 
-// cleanupPrice is discardKeepPrice less what discarding the card gets the
+// cleanupPriceNow is discardKeepPrice less what discarding the card gets the
 // bot (discard_gains.go).
-func (p *Policy) cleanupPrice(st *state, id string) float64 {
+func (p *Policy) cleanupPriceNow(st *state, id string) float64 {
 	return st.discardKeepPrice(p.cfg, id) - p.discardGains(st, nil, []string{id})
 }
 

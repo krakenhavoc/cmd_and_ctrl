@@ -308,6 +308,9 @@ type state struct {
 	// cleanupKept is the card this turn's cleanup discard keeps, or ""
 	// (cleanup_keeps_answer.go, #7608).
 	cleanupKept string
+	// cleanupPrices is this state's cleanupPrice answers (#9914,
+	// cleanup_price_memo.go).
+	cleanupPrices *cleanupPriceMemo
 	// heldUp is the cards this turn's holdUp kept mana open for, with
 	// what each hold was worth (Config.DiscardKeepsHeldUp,
 	// discard_held_up.go); nil when there are none.
