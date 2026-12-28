@@ -95,3 +95,46 @@ func TestSuggestTriggerOrderKeepsTheDrawFirstForADiscardThatPays(t *testing.T) {
 		}
 	}
 }
+
+// #9895: Necrogoyf's "at the beginning of each player's upkeep, that
+// player discards a card" is its controller's own discard on their own
+// upkeep (OnOwnUpkeep), and another player's on anyone else's.
+var (
+	trig135Necrogoyf = [2]string{"Necrogoyf — that player discards a card", "At the beginning of each player's upkeep, that player discards a card."}
+	trig135Pit       = [2]string{"Bottomless Pit — that player discards a card at random", "At the beginning of each player's upkeep, that player discards a card at random."}
+	trig135Sword     = [2]string{"Sword of Feast and Famine — that player discards a card and you untap all lands you control",
+		"Whenever equipped creature deals combat damage to a player, that player discards a card and you untap all lands you control."}
+)
+
+func TestSuggestTriggerOrderReadsAnEachUpkeepDiscardOnYourOwnUpkeep(t *testing.T) {
+	for _, discard := range [][2]string{trig135Necrogoyf, trig135Pit} {
+		tr := traitsOf(discard)
+		if !tr.EachUpkeepDiscard || !tr.OpponentDiscards || tr.Discards {
+			t.Fatalf("%q: traits %+v, want an each-upkeep discard read as another player's", discard[0], tr)
+		}
+		for _, p := range [][2][2]string{{trig135Arena, discard}, {discard, trig135Arena}} {
+			for _, empty := range []bool{false, true} {
+				tr := []TriggerTraits{traitsOf(p[0]), traitsOf(p[1])}
+				for i := range tr {
+					tr[i].HandEmpty = empty
+					tr[i].OnOwnUpkeep()
+				}
+				order, _ := SuggestTriggerOrder(tr, 30)
+				want := trig135Arena[0]
+				if empty {
+					want = discard[0]
+				}
+				if got := p[order[0]][0]; got != want {
+					t.Errorf("own upkeep, empty hand %v, %q harvested first: %q first, want %q", empty, p[0][0], got, want)
+				}
+			}
+			// On another player's upkeep the discard is theirs: no order.
+			if got, sorted := suggestFor(30, p[0], p[1]); sorted {
+				t.Errorf("another player's upkeep, %q harvested first: reordered to %v", p[0][0], got)
+			}
+		}
+	}
+	if tr := traitsOf(trig135Sword); tr.EachUpkeepDiscard {
+		t.Errorf("Sword of Feast and Famine's discard reads as an each-upkeep discard")
+	}
+}

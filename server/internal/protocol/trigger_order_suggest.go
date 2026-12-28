@@ -207,6 +207,11 @@ type TriggerTraits struct {
 	// creature card this way", Aether Rift), and one that draws too (a
 	// loot, Shadow of the Goblin's "If you do, draw a card") are not one.
 	DiscardsForNothing bool
+	// EachUpkeepDiscard is "at the beginning of each player's upkeep,
+	// that player discards a card" (Necrogoyf, Necrogen Mists, Bottomless
+	// Pit), read as OpponentDiscards until OnOwnUpkeep says the upkeep is
+	// its controller's (#9895).
+	EachUpkeepDiscard bool
 	// CountsOwnHand is an amount its controller's hand sets as the
 	// trigger resolves (CR 608.2h), "you gain 1 life for each card in
 	// your hand" (Sword of War and Peace), so a draw first adds to it.
@@ -760,6 +765,8 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 	t.CountsOpponentHand = !has("each player") && (has("number of cards in their hand") ||
 		has("number of cards in that player's hand") || has("for each card in that player's hand") ||
 		has("number of cards in defending player's hand") || has("number of cards in target opponent's hand"))
+	t.EachUpkeepDiscard = strings.Contains(strings.ToLower(item.AbilityText), "each player's upkeep") && has("that player discards") &&
+		!t.Draws
 	t.OpponentDiscards = has("that player discards") || has("defending player discards") ||
 		has("each opponent discards") || has("target opponent discards")
 	// Captain James T. Kirk's "choose one. If you have no cards in hand,
@@ -3946,6 +3953,7 @@ func stampTriggerOrderSuggestions(v *GameView) {
 				handEmpty = ZoneSize(&v.Seats[i].Hand) == 0
 			}
 		}
+		ownTurn := v.Turn.ActiveSeat >= 0 && v.Turn.ActiveSeat < len(v.Seats) && v.Seats[v.Turn.ActiveSeat].ID == owner
 		n := len(c.TriggerOptions)
 		base := make([]string, n)
 		traits := make([]TriggerTraits, n)
@@ -3958,6 +3966,9 @@ func stampTriggerOrderSuggestions(v *GameView) {
 			}
 			traits[i] = TriggerTraitsOf(item, triggerRowPurpose(v, item))
 			traits[i].Graveyard, traits[i].HandEmpty = yard, handEmpty
+			if ownTurn {
+				traits[i].OnOwnUpkeep()
+			}
 			if sourceLeftBattlefield(v, item) {
 				withoutDepartedSourcePower(&traits[i])
 			}
@@ -4091,6 +4102,16 @@ func triggerRowPurpose(v *GameView, item *StackItemView) *PurposeView {
 		}
 	}
 	return nil
+}
+
+// OnOwnUpkeep reads an EachUpkeepDiscard trigger in a batch its
+// controller orders on their own turn: the upkeep is theirs, so "that
+// player discards" is their own discard, and a draw goes before it as
+// before any (#9895). Nothing else changes.
+func (t *TriggerTraits) OnOwnUpkeep() {
+	if t.EachUpkeepDiscard {
+		t.Discards, t.OpponentDiscards, t.DiscardsForNothing = true, false, true
+	}
 }
 
 // SuggestedTriggerOrder is the order the view suggests for the
