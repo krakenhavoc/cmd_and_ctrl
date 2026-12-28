@@ -783,6 +783,15 @@ type AnswerConfig struct {
 	// `heuristic-without:RemovalStopsReadySweep`) such a permanent is
 	// priced by its body alone.
 	RemovalStopsReadySweep bool
+	// CommanderWaitsOutStandingSweep charges a cast of the bot's own
+	// commander from the command zone for an opponent's activated sweep
+	// that would take it and that its controller can activate before the
+	// bot's next turn: Nevinyrral's Disk, Oblivion Stone, a walker with the
+	// loyalty for its minus (standing_sweep_commander.go, #9035, bot247).
+	// Off (the baseline and
+	// `heuristic-without:CommanderWaitsOutStandingSweep`) the cast does not
+	// read opposing sweeps.
+	CommanderWaitsOutStandingSweep bool
 	// PriceWastedTargets prices an instant's or a sorcery's pick of an
 	// indestructible opposing permanent at a quarter of its removal
 	// price, and a second pick of the same opposing permanent or spell
@@ -1409,6 +1418,8 @@ func answerDefaults(c *AnswerConfig) {
 	c.ActivatedSweepNetsBoard = true
 	// #9055: removal at an opponent's ready Disk saves the bot's board.
 	c.RemovalStopsReadySweep = true
+	// #9035: a commander cast pays for an opponent's standing sweep.
+	c.CommanderWaitsOutStandingSweep = true
 	// #3615: no removal at what it cannot remove.
 	c.PriceWastedTargets = true
 	// data35: no edict at a player with nothing to sacrifice.
@@ -1736,6 +1747,7 @@ func answerBaseline(c *AnswerConfig) {
 	c.HeldSweepChargesBody = false
 	c.ActivatedSweepNetsBoard = false
 	c.RemovalStopsReadySweep = false
+	c.CommanderWaitsOutStandingSweep = false
 	c.PriceWastedTargets = false
 	c.EmptyEdictBullets = false
 	c.ExileIgnoresIndestructible = false
