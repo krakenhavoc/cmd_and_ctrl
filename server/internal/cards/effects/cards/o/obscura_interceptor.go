@@ -30,7 +30,7 @@ func init() {
 		Purpose:         game.Purpose{Answers: game.AnswerRemove | game.AnswerMakesBlocker},
 		PrintedKeywords: []string{"flash", "lifelink"},
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisEnters("Obscura Interceptor — it connives", effects.ObscuraInterceptorConnive),
+			effects.TriggerWithPurpose(effects.WhenThisEnters("Obscura Interceptor — it connives", effects.ObscuraInterceptorConnive), game.Purpose{RemovesByBounce: true}),
 		},
 	})
 }

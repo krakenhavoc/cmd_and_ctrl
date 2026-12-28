@@ -44,6 +44,6 @@ func init() {
 		Name:            "Nimbus Champion",
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
-		Triggered:       []game.TriggeredAbility{attack},
+		Triggered:       []game.TriggeredAbility{effects.TriggerWithPurpose(attack, game.Purpose{RemovesByBounce: true})},
 	})
 }

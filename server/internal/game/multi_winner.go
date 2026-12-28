@@ -28,8 +28,8 @@ import "github.com/google/uuid"
 // first. Nil when the game did not have several winners.
 func (o GameOutcome) WinnerSeatList() []int {
 	var out []int
-	for i := 0; i < 8; i++ {
-		if o.WinnerSeats&(1<<i) != 0 {
+	for i := range 16 {
+		if o.HasWinnerSeat(i) {
 			out = append(out, i)
 		}
 	}
@@ -39,7 +39,26 @@ func (o GameOutcome) WinnerSeatList() []int {
 // HasWinnerSeat reports whether `seat` is one of the outcome's several
 // winners.
 func (o GameOutcome) HasWinnerSeat(seat int) bool {
-	return seat >= 0 && seat < 8 && o.WinnerSeats&(1<<seat) != 0
+	switch {
+	case seat < 0 || seat >= 16:
+		return false
+	case seat < 8:
+		return o.WinnerSeats&(1<<seat) != 0
+	}
+	return o.WinnerSeatsHigh&(1<<(seat-8)) != 0
+}
+
+// withWinners is the outcome with `winners` as its several winners.
+func (o GameOutcome) withWinners(winners []*Player) GameOutcome {
+	o.WinnerSeats, o.WinnerSeatsHigh = 0, 0
+	for _, p := range winners {
+		if p.Seat < 8 {
+			o.WinnerSeats |= 1 << p.Seat
+		} else {
+			o.WinnerSeatsHigh |= 1 << (p.Seat - 8)
+		}
+	}
+	return o
 }
 
 // withWinningTeamsLocked is `winners` and every player who wins because
@@ -85,11 +104,7 @@ func (g *Game) endGameWithWinnersLocked(winners []*Player, source uuid.UUID) boo
 	case 1:
 		g.endGameLocked(GameOutcome{Kind: OutcomeWin, Winner: winners[0].ID, Cause: OutcomeCauseEffect, Source: source})
 	default:
-		var mask uint8
-		for _, p := range winners {
-			mask |= 1 << p.Seat
-		}
-		g.endGameLocked(GameOutcome{Kind: OutcomeWin, WinnerSeats: mask, Cause: OutcomeCauseEffect, Source: source})
+		g.endGameLocked(GameOutcome{Kind: OutcomeWin, Cause: OutcomeCauseEffect, Source: source}.withWinners(winners))
 	}
 	return true
 }

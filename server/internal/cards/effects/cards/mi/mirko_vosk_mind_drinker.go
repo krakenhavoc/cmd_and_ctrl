@@ -15,8 +15,8 @@ import (
 //	 then puts those cards into their graveyard."
 //
 // The damaged player is the event's target (Shriekgeist's shape). The run is
-// revealed as one announcement and then milled, so the fourth land goes too;
-// a library short of four lands is revealed and milled whole.
+// revealed as one announcement and then put into the graveyard, the fourth land
+// included; a library short of four lands goes whole. That isn't a mill.
 //
 // No simplification.
 func init() {
@@ -32,7 +32,7 @@ func init() {
 					if ev.Amount <= 0 || ctx.PlayerByID(ev.Target) == nil {
 						return nil
 					}
-					return effects.S82OldB405MillUntilFourLands(ctx, ev.Target)
+					return effects.RevealUntilLandsIntoGraveyard(ctx, ev.Target, 4, game.KeyedTail{})
 				}))),
 		},
 	})

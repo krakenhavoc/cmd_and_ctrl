@@ -35,6 +35,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "f4a64308-5f24-47c0-83f9-ee16a3b4f143",
 		Name:         "Venser, Visionary Traveler",
+		Purpose:      game.Purpose{RemovesByBounce: true},
 		Completeness: effects.CompletenessFull,
 		Replacements: []game.ReplacementEffect{gapB06NotCastFromHandEnterWithCounters()},
 		Activated: []effects.ActivatedAbility{

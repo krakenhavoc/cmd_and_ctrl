@@ -54,6 +54,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "acd881eb-f3b4-4174-9fc2-e3c7c213886b",
 		Name:         "Boomerang Basics",
+		Purpose:      game.Purpose{RemovesByBounce: true},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPermanent("target nonland permanent", effects.Nonland()),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

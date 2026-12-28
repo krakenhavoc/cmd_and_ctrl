@@ -224,6 +224,7 @@ func TestOldB465MetallicMasteryStealsAnArtifactUntilEndOfTurn(t *testing.T) {
 		t.Error("the artifact has no haste")
 	}
 	effectstest.AdvanceTo(t, g, game.StepCleanup)
+	effectstest.DiscardIfOwed(t, g)
 	effectstest.PassPriorityAroundTable(t, g)
 	if c, _ := effectstest.BattlefieldCard(g, golem); c.Controller != opp.ID {
 		t.Error("control did not revert at cleanup")
@@ -364,6 +365,7 @@ func TestOldB465GnathosaurSacrificesAnArtifactForTrample(t *testing.T) {
 		t.Error("no trample after the ability resolved")
 	}
 	effectstest.AdvanceTo(t, g, game.StepCleanup)
+	effectstest.DiscardIfOwed(t, g)
 	effectstest.PassPriorityAroundTable(t, g)
 	if effectstest.HasEffectiveKeyword(t, g, saur, "trample") {
 		t.Error("trample outlasted the turn")

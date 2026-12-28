@@ -21,7 +21,7 @@ func init() {
 		OracleID:     "4d5a970b-dd36-4871-a2aa-36ba21917cdf",
 		Name:         "Into the Void",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets, Answers: game.AnswerRemove | game.AnswerSurvive},
+		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets, Answers: game.AnswerRemove | game.AnswerSurvive, RemovesByBounce: true},
 		Targets:      effects.TargetCreature("up to two target creatures").WithCount(0, 2),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.BounceEachLegalTarget(ctx.Game, item)

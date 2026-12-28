@@ -106,6 +106,7 @@ func TestOldB547BranchbenderAnimatesAForestAsAnXByXTreefolk(t *testing.T) {
 	}
 	effectstest.AdvanceTo(t, g, game.StepEnd)
 	effectstest.AdvanceTo(t, g, game.StepCleanup)
+	effectstest.DiscardIfOwed(t, g)
 	if c, _ := effectstest.BattlefieldCard(g, forest); c.IsCreature() {
 		t.Error("the Forest is still a creature after the turn ended")
 	}
@@ -215,6 +216,7 @@ func TestOldB547MerrowGainsIslandwalkUntilEndOfTurn(t *testing.T) {
 		t.Error("the Merrow did not gain islandwalk")
 	}
 	effectstest.AdvanceTo(t, g, game.StepCleanup)
+	effectstest.DiscardIfOwed(t, g)
 	if effectstest.HasKeywordOf(g, merrow, "islandwalk") {
 		t.Error("islandwalk outlasted the turn")
 	}

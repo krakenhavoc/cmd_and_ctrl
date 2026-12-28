@@ -44,8 +44,8 @@ func init() {
 		Name:         "Jill, Shiva's Dominant",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.WhenThisEnters("Jill, Shiva's Dominant — return up to one other target nonland permanent to its owner's hand",
-				effects.BounceTheTargetToHand), upToOne),
+			effects.TriggerWithPurpose(effects.Targeting(effects.WhenThisEnters("Jill, Shiva's Dominant — return up to one other target nonland permanent to its owner's hand",
+				effects.BounceTheTargetToHand), upToOne), game.Purpose{RemovesByBounce: true}),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:        "{3}{U}{U}, {T}: Exile Jill, then return it to the battlefield transformed under its owner's control. Activate only as a sorcery.",

@@ -283,6 +283,7 @@ func TestTrekB37GnarlingTargPumpsKlingonsAndWarriorsOncePerAttack(t *testing.T) 
 		t.Error("the Human gained trample")
 	}
 	effectstest.AdvanceTo(t, g, game.StepCleanup)
+	effectstest.DiscardIfOwed(t, g)
 	if got := effectstest.LayeredCard(t, g, klingon).Effective().Power; got != 1 {
 		t.Errorf("the pump outlived the turn: power %d", got)
 	}

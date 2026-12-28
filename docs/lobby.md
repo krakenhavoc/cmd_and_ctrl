@@ -2259,7 +2259,10 @@ whoever it holds stay, and nobody else is carried over. An MCP agent seat is not
 carried over and does not hold the offer open.
 
 The old decks are kept in memory from `Start` (not persisted): until the offer
-closes, and for four hours after the game ended if nobody offers.
+closes, and for four hours after the game ended if nobody offers. Without them
+`GameView.rematch_unavailable` is true and the client shows no Rematch button
+(#9637): a table that had started before a restart, or one that ended over four
+hours ago.
 
 **Errors**
 

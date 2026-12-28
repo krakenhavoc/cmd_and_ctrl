@@ -356,7 +356,7 @@ type PurposeView struct {
 	SurvivePhasesOut bool `json:"survive_phases_out,omitempty"`
 	// RemovesByBounce: its removal of its target permanent returns it to
 	// its owner's hand (#7088, Into the Roil), which indestructible does
-	// not answer.
+	// not answer. On a card, a mode, or an activated or triggered row.
 	RemovesByBounce bool `json:"removes_by_bounce,omitempty"`
 	// Discards is the cards its controller discards on resolution.
 	Discards int `json:"discards,omitempty"`

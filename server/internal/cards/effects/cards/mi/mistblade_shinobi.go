@@ -29,11 +29,11 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated:    []effects.ActivatedAbility{effects.Ninjutsu("{U}")},
 		Triggered: []game.TriggeredAbility{
-			effects.Optional(effects.Targeting(effects.WheneverThisDealsCombatDamageToAPlayer(
+			effects.TriggerWithPurpose(effects.Optional(effects.Targeting(effects.WheneverThisDealsCombatDamageToAPlayer(
 				"Mistblade Shinobi — return target creature that player controls to its owner's hand",
 				effects.BounceUpToOneTarget),
 				effects.ControlledByThatPlayer(effects.TargetCreature("target creature that player controls"))),
-				"Mistblade Shinobi — return a creature that player controls to its owner's hand?"),
+				"Mistblade Shinobi — return a creature that player controls to its owner's hand?"), game.Purpose{RemovesByBounce: true}),
 		},
 	})
 }

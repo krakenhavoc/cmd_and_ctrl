@@ -71,10 +71,10 @@ func incrementTriggers(ev game.Event, source *game.Card, _ game.Characteristic, 
 // token" (Ambitious Augmenter): every counter the creature had as it died,
 // of every kind (its last-known information, CR 603.10a, 608.2h), put on
 // the new Fractal. The token is created first and the counters are then
-// PUT on it (Deekah's shape, socB8FractalWithCounters), as two steps so a
-// creation that waits on a question still gets them. `key` names the step
-// record that carries the event cursor across a pause: an on-disk
-// identity.
+// PUT on every token that entered, whatever it is called and whoever
+// controls it. The second step only finishes a game saved between the two
+// before #9531 (createThenCountersSteps); `key` is its step record, an
+// on-disk identity.
 //
 // Both steps declare a footprint (footprint.go), because the printed line
 // is one sentence: the creation, and the counters as a counter-placement
@@ -83,28 +83,44 @@ func incrementTriggers(ev game.Event, source *game.Card, _ game.Characteristic, 
 // change nothing another trigger in the batch can reach.
 func SocB19FractalWithTheDeadsCounters(key string) Effect {
 	return Do(
-		socB19CreateFractal{CreateToken: CreateToken{Template: TokenCard("0/0 green and blue Fractal"), N: 1}, key: key},
+		socB19CreateFractal{CreateToken: CreateToken{Template: TokenCard("0/0 green and blue Fractal"), N: 1}},
 		socB19PutDeadCounters{CounterOnThis: CounterOnThis{Kind: game.CounterPlusOne, N: 1}, key: key},
 	)
 }
 
-// socB19CreateFractal is the first step: record where the event log is,
-// then create the Fractal. It embeds CreateToken for the footprint the
+// socB19CreateFractal is the first step: create the Fractal, and put the
+// counters on it. It embeds CreateToken for the footprint the
 // printed one-sentence line needs: the Apply below makes the same token
 // with the same events.
-type socB19CreateFractal struct {
-	CreateToken
-	key string
-}
+type socB19CreateFractal struct{ CreateToken }
 
 func (s socB19CreateFractal) Apply(ctx *Context) error {
-	ctx.RecordStep(s.key, nil, int(B25LastEventSeq(ctx.Game)))
-	_, err := ctx.Game.CreateTokensForEffect(ctx.Controller(), ctx.TextToken(TokenCard("0/0 green and blue Fractal")), 1, game.TokenEntryOptions{})
-	return err
+	then := ctx.ItemTail(thenPutTheDeadsCounters)
+	if dead, ok := ctx.TriggeringPermanent(); ok {
+		for _, kind := range SocB9CounterKinds(game.Card{Counters: dead.Counters}) {
+			then.Words = append(then.Words, kind)
+			then.Nums = append(then.Nums, dead.Counters[kind])
+		}
+	}
+	return CreateToken{Template: s.Template, N: s.N, Then: then}.Apply(ctx)
 }
 
-// socB19PutDeadCounters is the second step: every counter the triggering
-// permanent had, put on the Fractal the first step made. It embeds
+// thenPutTheDeadsCounters puts Nums[i] counters of kind Words[i] on each
+// token that entered. An on-disk key: never renamed, never reused.
+var thenPutTheDeadsCounters = CardTail("then/put-the-deads-counters-on-the-tokens", func(ctx *Context, o game.TailOutcome) error {
+	for _, id := range o.IDs {
+		for i, kind := range o.Tail.Words {
+			if err := (AddCounter{Target: id, Kind: kind, N: o.Tail.Nums[i]}).Apply(ctx.AsGroupMember()); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+})
+
+// socB19PutDeadCounters is the second step, for a game saved before #9531:
+// every counter the triggering permanent had, put on the Fractal the first
+// step made. It embeds
 // CounterOnThis for the footprint: a counter-placement event, the
 // conservative reading of counters put on the new token. The counters come
 // from the dead creature's frozen record and land on that token, so they
@@ -131,7 +147,7 @@ func (s socB19PutDeadCounters) Apply(ctx *Context) error {
 	}
 	sort.Strings(kinds)
 	for _, id := range B27TokensCreatedByAfter(ctx.Game, ctx.Controller(), uint64(rec.Ns[0])) {
-		if !OnBattlefield(ctx.Game, id) || !socB8IsFractal(ctx.Game, id) {
+		if !OnBattlefield(ctx.Game, id) {
 			continue
 		}
 		for _, kind := range kinds {
@@ -177,10 +193,11 @@ func SocB19WithCreatureAndSubtypeInAddition(printed, subtype string) string {
 	return line + " — " + strings.Join(subs, " ")
 }
 
-// socB19PutCountersOnNewTokens is the second half of a "create ... put N
-// +1/+1 counters on it" pair: the counters go on the tokens `controller`
-// created after the event cursor filed under key, the ones still on the
-// battlefield.
+// SocB19PutCountersOnNewTokens is the second half of a "create ... put N
+// +1/+1 counters on it" pair in a game saved before #9531, which files the
+// cursor; a creation now carries the counters itself (WithTheTokens). The
+// counters go on the tokens the controller created after the event cursor
+// filed under key, the ones still on the battlefield.
 func SocB19PutCountersOnNewTokens(ctx *Context, key string, n int) error {
 	rec := ctx.StepRecord(key)
 	if len(rec.Ns) < 1 || n <= 0 {

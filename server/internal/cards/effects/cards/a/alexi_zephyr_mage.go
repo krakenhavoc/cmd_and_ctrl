@@ -23,6 +23,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{X}{U}, {T}, Discard two cards: Return X target creatures to their owners' hands.",
+			Purpose: game.Purpose{RemovesByBounce: true},
 			Cost:    effects.Plus(effects.ManaCost("{X}{U}"), effects.TapCost(), effects.DiscardN(2, "two cards")),
 			Targets: effects.OldB347XTargetCreatures(),
 			Effect: func(g *game.Game, item *game.StackItem) error {

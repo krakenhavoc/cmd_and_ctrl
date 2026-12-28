@@ -44,6 +44,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "86851bdb-9b2f-4407-97a1-a6a9f2e0ef66",
 		Name:         "Vronos, Masked Inquisitor",
+		Purpose:      game.Purpose{RemovesByBounce: true},
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{
 			{

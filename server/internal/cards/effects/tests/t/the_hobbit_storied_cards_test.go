@@ -241,6 +241,46 @@ func TestHobBalinDiscardsDrawsAndBurnsWithAStory(t *testing.T) {
 	}
 }
 
+// CR 702.195c: Bifur is the third legendary permanent, so his controller has
+// the story before his own entry trigger is counted, and it is doubled.
+func TestHobBifurEnteringAsTheThirdLegendaryDoublesHisOwnTrigger(t *testing.T) {
+	bifur := game.Card{Name: "Bifur, Melodic Rider", OracleID: bifurMelodicRiderOracle,
+		TypeLine: "Legendary Creature — Dwarf Bard", Power: 4, Toughness: 5}
+	ways := map[string]func(t *testing.T, g *game.Game, me *game.Player){
+		"a player moves him by hand": func(t *testing.T, g *game.Game, me *game.Player) {
+			effectstest.HobEnter(t, g, me.ID, bifur)
+		},
+		"an effect puts him onto the battlefield": func(t *testing.T, g *game.Game, me *game.Player) {
+			c := bifur
+			c.InstanceID, c.Owner, c.Controller = uuid.New(), me.ID, me.ID
+			me.Hand.PushTop(c)
+			g.WithWriteLock(func() {
+				if err := g.PutFromHandOntoBattlefieldKeyedForEffect(c.InstanceID, game.HandEntryOptions{}, game.KeyedTail{}); err != nil {
+					t.Fatal(err)
+				}
+			})
+			g.RunStateChecksForTest()
+		},
+	}
+	for name, enter := range ways {
+		t.Run(name, func(t *testing.T) {
+			g := effectstest.NewCatalogGame(t)
+			me := g.Seats[0]
+			bear := effectstest.PushVanillaCreature(g, me.ID, "Bear", 2, 2)
+			effectstest.PushTypedCard(g, me.ID, "Relic", "Artifact", "")
+			effectstest.PushTypedCard(g, me.ID, "Relic", "Artifact", "")
+			enter(t, g, me)
+			for i := 0; i < 6; i++ {
+				effectstest.HobAnswerTargets(t, g, me.ID, bear)
+				effectstest.PassPriorityAroundTable(t, g)
+			}
+			if got := effectstest.CounterCount(g, bear, game.CounterPlusOne); got != 2 {
+				t.Errorf("%d +1/+1 counters from Bifur's entry, want 2", got)
+			}
+		})
+	}
+}
+
 // Bifur: with a story, a Dwarf's triggered ability (his own entry
 // trigger here) triggers an additional time; without one, once.
 func TestHobBifurDoublesDwarfTriggersWithAStory(t *testing.T) {

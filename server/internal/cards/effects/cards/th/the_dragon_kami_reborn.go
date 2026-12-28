@@ -27,7 +27,8 @@ import (
 // nobody looks at the card until the Egg's permission names it, which is
 // when its owner becomes its one viewer. The hatching counter is placed from
 // the exile's keyed tail, once the card has landed there. The cast is
-// Goliath Daydreamer's grant: one permission over every such creature card,
+// Goliath Daydreamer's grant: one permission over every such card with a creature
+// face (CR 712.11c),
 // priced {0}, spent by one cast, offered during the trigger's resolution
 // (CR 608.2g). A card not cast keeps its counter for the next death.
 //
@@ -151,16 +152,7 @@ var dragonKamiRebornExiled = effects.CardTail("the-dragon-kami-reborn/after-exil
 // card the controller owns in exile with a hatching counter, {0}, one cast.
 func dragonKamisEggCast(g *game.Game, item *game.StackItem) error {
 	controller := item.Controller
-	var cards []game.Card
-	for _, c := range effects.NeoB19HatchingExileCards(g, controller) {
-		if c.IsCreature() {
-			cards = append(cards, c)
-		}
-	}
-	if len(cards) == 0 {
-		return nil
-	}
-	g.GrantCastPermissionToCardsForEffect(game.CastPermission{
+	perm := game.CastPermission{
 		Player:      controller,
 		Zone:        game.ZoneExile,
 		Duration:    g.UntilEndOfTurnDuration(),
@@ -173,7 +165,17 @@ func dragonKamisEggCast(g *game.Game, item *game.StackItem) error {
 		Source:      item.SourceCardID,
 		SourceName:  "Dragon-Kami's Egg",
 		Label:       "Dragon-Kami's Egg — cast a creature spell with a hatching counter without paying its mana cost",
-	}, cards)
+	}
+	var cards []game.Card
+	for _, c := range effects.NeoB19HatchingExileCards(g, controller) {
+		if perm.OffersASpell(c) {
+			cards = append(cards, c)
+		}
+	}
+	if len(cards) == 0 {
+		return nil
+	}
+	g.GrantCastPermissionToCardsForEffect(perm, cards)
 	ids := make([]uuid.UUID, 0, len(cards))
 	for _, c := range cards {
 		ids = append(ids, c.InstanceID)

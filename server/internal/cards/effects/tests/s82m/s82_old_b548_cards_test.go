@@ -96,6 +96,7 @@ func TestOldB548GhostlyChangelingPumpsPlusOnePlusOne(t *testing.T) {
 		t.Errorf("it is %d/%d, want 4/4", p, tough)
 	}
 	effectstest.AdvanceTo(t, g, game.StepCleanup)
+	effectstest.DiscardIfOwed(t, g)
 	if p, tough := effectstest.PtOf(t, g, c); p != 2 || tough != 2 {
 		t.Errorf("the pump outlasted the turn: %d/%d", p, tough)
 	}
@@ -215,6 +216,7 @@ func TestOldB548WingsMakesAFourByFourFlyingEveryTypeUntilEndOfTurn(t *testing.T)
 		t.Error("the Mouse did not gain all creature types")
 	}
 	effectstest.AdvanceTo(t, g, game.StepCleanup)
+	effectstest.DiscardIfOwed(t, g)
 	if p, tough := effectstest.PtOf(t, g, mouse); p != 1 || tough != 1 {
 		t.Errorf("the Mouse is %d/%d after the turn, want 1/1", p, tough)
 	}
@@ -292,6 +294,7 @@ func TestOldB548EgoErasureShrinksATableOfCreaturesAndStripsTheirTypes(t *testing
 		t.Error("a creature that arrived afterwards was affected")
 	}
 	effectstest.AdvanceTo(t, g, game.StepCleanup)
+	effectstest.DiscardIfOwed(t, g)
 	if p, _ := effectstest.PtOf(t, g, elf); p != 3 || !oldB548Types(t, g, elf).HasSubtype("Elf") {
 		t.Error("the effect outlasted the turn")
 	}

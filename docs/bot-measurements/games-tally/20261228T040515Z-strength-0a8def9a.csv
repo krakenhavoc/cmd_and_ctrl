@@ -1,0 +1,2 @@
+date,tool,rev,table,seats,games,estimate,note
+2026-12-28T04:05:15Z,strength,97bf427d322c,"izzet-spellslinger,mono-blue-artifacts,esper-control,simic-ramp",4,48,0,heuristic vs heuristic-without:PriceBounceTempo

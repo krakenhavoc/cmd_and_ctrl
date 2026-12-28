@@ -23,8 +23,8 @@ func init() {
 		Name:         "Aether Adept",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.WhenThisEnters("Aether Adept — return target creature to its owner's hand",
-				effects.BounceTheTargetToHand), effects.TargetCreature("target creature")),
+			effects.TriggerWithPurpose(effects.Targeting(effects.WhenThisEnters("Aether Adept — return target creature to its owner's hand",
+				effects.BounceTheTargetToHand), effects.TargetCreature("target creature")), game.Purpose{RemovesByBounce: true}),
 		},
 	})
 }

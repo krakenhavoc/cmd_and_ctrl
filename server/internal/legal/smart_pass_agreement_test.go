@@ -1181,6 +1181,32 @@ func buildSmartPassFrames(t *testing.T) []smartPassFrame {
 			declared{row: {verdict(true), "tapping the creature now keeps it from being declared as a blocker (#8258, CR 509.1a)"}},
 			true, "a matched answer with the stack empty holds in any window (rule 7)"))
 	}
+	// A Two-Headed Giant team's turn is both teammates' (CR 805.4a, ADR
+	// 0248 §7): the wire's active_seat names the first and the viewer here
+	// is the second, on their own turn.
+	for _, c := range []struct {
+		frame, note string
+		step        game.Step
+		stop        bool
+		v           *bool
+		moveWhy     string
+		why         string
+	}{
+		{"team_turn_second_teammate_main", "a Two-Headed Giant team's first main phase", game.StepPrecombatMain, true, verdict(false),
+			"nothing to answer in the seat's own main phase", "the seat's own main phase stops, whichever teammate it is"},
+		{"team_turn_second_teammate_end_step", "a Two-Headed Giant team's end step", game.StepEnd, false, verdict(false),
+			"makes_blocker fits an opponent's end step, not the seat's own", "an idle step of the seat's own turn passes"},
+	} {
+		g := teamTable(t)
+		seat := g.Seats[1]
+		lands(g, seat, "Plains", "Plains", 2)
+		id := handCard(seat, game.Card{Name: "Raise the Alarm", TypeLine: "Instant", ManaCost: "{1}{W}", OracleID: oracleRaiseTheAlarmSP})
+		advanceTo(t, g, c.step)
+		givePriority(g, seat)
+		out = append(out, frameOf(t, g, seat, c.frame,
+			c.note+", the stack empty; the viewer is the team's second player and holds Raise the Alarm and two lands",
+			declared{id: {c.v, c.moveWhy}}, c.stop, c.why))
+	}
 	return out
 }
 

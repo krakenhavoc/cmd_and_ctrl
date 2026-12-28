@@ -1,6 +1,7 @@
 package testsm
 
 import (
+	"slices"
 	"testing"
 
 	"github.com/google/uuid"
@@ -412,6 +413,52 @@ func TestKnightsOfTheBlackRoseIgnoresATurnYouDidNotStartAsMonarch(t *testing.T) 
 }
 
 // --- Entourage of Trest ----------------------------------------------
+
+// designationMoves is the seats of every EventKind move after the first
+// `from` of them, in order.
+func designationMoves(g *game.Game, kind game.EventKind, from int) []int {
+	var out []int
+	for _, e := range effectstest.EventsOfKind(g, kind)[from:] {
+		for i, p := range g.Seats {
+			if p.ID == e.Actor {
+				out = append(out, i)
+			}
+		}
+	}
+	return out
+}
+
+// CR 725.4, 704.3: the monarch and the active player lose in the same
+// check. The active player "is leaving the game", so the crown goes
+// straight to the next player who stays, and Knights of the Black Rose
+// does not see an opponent become the monarch on the way.
+func TestTheCrownSkipsAPlayerWhoLosesAtTheSameTime(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me := g.Seats[2]
+	effectstest.PushPermanentForTest(g, me.ID, "Knights of the Black Rose", "9dbfa01b-ce7e-4dd1-9257-0c89b831f477", "Creature — Human Knight")
+	effectstest.MonCrown(t, g, me.ID)
+	effectstest.AdvanceToMainOf(t, g, 1)
+	effectstest.MonCrown(t, g, g.Seats[0].ID)
+	effectstest.InitTake(t, g, g.Seats[0].ID)
+	effectstest.InitSettle(t, g)
+	crowns := len(effectstest.EventsOfKind(g, game.EventMonarchChanged))
+	initiatives := len(effectstest.EventsOfKind(g, game.EventInitiativeTaken))
+	life := me.Life
+
+	g.Seats[0].Life, g.Seats[1].Life = 0, 0
+	g.RunStateChecksForTest()
+	effectstest.InitSettle(t, g)
+
+	if got := designationMoves(g, game.EventMonarchChanged, crowns); !slices.Equal(got, []int{2}) {
+		t.Errorf("the crown went to seats %v, want straight to 2", got)
+	}
+	if got := designationMoves(g, game.EventInitiativeTaken, initiatives); !slices.Equal(got, []int{2}) {
+		t.Errorf("the initiative went to seats %v, want straight to 2", got)
+	}
+	if me.Life != life {
+		t.Errorf("Knights of the Black Rose: life %d -> %d, want no change", life, me.Life)
+	}
+}
 
 func TestEntourageOfTrestBlocksAnExtraCreatureOnlyWhileYouAreTheMonarch(t *testing.T) {
 	g := effectstest.NewCatalogGame(t)

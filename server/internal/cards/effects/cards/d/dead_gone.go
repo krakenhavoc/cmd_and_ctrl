@@ -30,7 +30,7 @@ func init() {
 		OracleID:     "86790a10-c564-44b7-a177-1e66ab9afe77#1",
 		Name:         "Gone",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, RemovesByBounce: true},
 		Targets:      effects.TargetCreature("target creature you don't control", effects.YouDontControl()),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.BounceChosenTarget(ctx.Game, item)

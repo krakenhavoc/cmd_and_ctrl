@@ -21,6 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "7a335332-87ff-42dc-a547-c84295dd8138",
 		Name:         "Unnerving Grasp",
+		Purpose:      game.Purpose{RemovesByBounce: true},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPermanent("up to one target nonland permanent", effects.Not(effects.Land())).WithCount(0, 1),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

@@ -126,6 +126,11 @@ func (st *state) wardUnpayableAfter(c *protocol.CardView, faceDown bool, mana, c
 // shows no ward, so wardCost alone read Pteramander in Winged Boots as
 // unwarded (data68, seed 680100: three Walking Ballista pings countered).
 // The first attachment in battlefield order with a cost wins.
+//
+// A creature that lost all abilities after the attachment's grant has no
+// ward from it (CR 613.7): Turn to Frog on a creature wearing Lavaspur
+// Boots. The view marks such an attachment host_lost_grants, and
+// Config.WardReadsLostGrant skips it (#9608).
 func (st *state) attachedWardCost(c *protocol.CardView) (string, bool) {
 	if c == nil || st.view == nil {
 		return "", false
@@ -133,6 +138,9 @@ func (st *state) attachedWardCost(c *protocol.CardView) (string, bool) {
 	for i := range st.view.Battlefield.Cards {
 		a := &st.view.Battlefield.Cards[i]
 		if a.AttachedTo == nil || a.AttachedTo.Kind != "card" || a.AttachedTo.ID != c.InstanceID {
+			continue
+		}
+		if st.wardReadsLostGrant && a.HostLostGrants {
 			continue
 		}
 		for j := range a.AbilityRows {

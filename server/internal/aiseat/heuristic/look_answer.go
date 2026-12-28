@@ -40,6 +40,8 @@ func (st *state) lookAnswerValue(cfg Config, c *protocol.CardView) float64 {
 	}
 	held := st.heldAnswerTargets(cfg, c)
 	best := 0.0
+	// #9477 (bounce_price.go): an answer that only returns its target.
+	defer st.markBounces(cfg, cardRefs(handLegalCards(c), 0), func(targetRef) *protocol.PurposeView { return c.Purpose })()
 	for _, id := range handLegalCards(c) {
 		b := st.bf[id]
 		if b == nil || b.Controller == st.me || held[id] || !spellRemoves(c, b) {

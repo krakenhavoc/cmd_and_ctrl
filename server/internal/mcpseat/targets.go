@@ -60,9 +60,10 @@ func moveTargets(m legal.Move) []wireTarget {
 	return nil
 }
 
-// playerRef says who a player is relative to this seat: "you (seat N)" or
-// "opponent «name» (seat N)". It goes by the id, never by display name,
-// since two seats can share a name.
+// playerRef says who a player is relative to this seat: "you (seat N)",
+// "teammate «name» (seat N)" at a table with teams (#9630), or "opponent
+// «name» (seat N)". It goes by the id, never by display name, since two
+// seats can share a name.
 func playerRef(v *protocol.GameView, me, id string) (string, bool) {
 	for i := range v.Seats {
 		s := &v.Seats[i]
@@ -72,12 +73,15 @@ func playerRef(v *protocol.GameView, me, id string) (string, bool) {
 		if id == me {
 			return seatRef(s, me), true
 		}
+		if v.IsTeammate(me, s) {
+			return "teammate " + seatRef(s, me), true
+		}
 		return "opponent " + seatRef(s, me), true
 	}
 	return "", false
 }
 
-// controllerOf is "you" or the opponent's seat, for a card's line.
+// controllerOf is "yours" or the other player's seat, for a card's line.
 func controllerOf(v *protocol.GameView, me string, c *protocol.CardView) string {
 	if c.Controller == "" {
 		return ""

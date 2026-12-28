@@ -2587,6 +2587,12 @@ func init() {
 - Has subtype X — read `target.Effective().Subtypes` (so type-add effects compose)
 - Self-only (CDA) — `target.InstanceID == source.InstanceID`
 
+A size ability (`SubLayer7A_CDA`) works in every zone, so it must not read
+another card's power or toughness off the battlefield, nor call a helper that
+does: one that reaches its own card never ends and takes the process down
+(#9603). Count with a helper that only counts, such as
+`CreatureCardsInGraveyard`. `TestSizeAbilitiesDoNotReadOtherCardsSizes` checks it.
+
 **`Apply` patterns:**
 - Anthem +1/+1 — `c.Power++; c.Toughness++`
 - Type-add — append to `c.Types` after checking idempotency
@@ -5277,6 +5283,12 @@ INSTRUCTION named, not what the library can supply — CR 701.17b's
 "mill as many as possible" clamp happens afterwards. A surveil's
 graveyard leg is NOT a mill (CR 701.14a) and no mill replacement
 touches it.
+
+A card without the word "mill" is not a mill either: "reveals cards until
+…, then puts those cards into their graveyard" (Consuming Aberration), or
+"look at the top N, put the rest into your graveyard". Move those cards with
+`g.PutCardsIntoGraveyardKeyedForEffect`, or with
+`effects.RevealUntilLandsIntoGraveyard` for "until they reveal N land cards".
 
 It can PAUSE, before any card is chosen, so `MillToZoneForEffect`'s
 slice is empty when it did. If your card reads what was milled, use

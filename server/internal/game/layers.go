@@ -1764,6 +1764,7 @@ func (g *Game) materialiseControlLocked() []controlChange {
 			effectController: c.effective.ControlEffectController,
 		})
 		c.Controller = c.effective.Controller
+		g.passFaceDownLookLocked(c, changed[len(changed)-1].from)
 		c.SummonedThisTurn = true
 		// ADR 0108 §5: a control change is "came under your control"
 		// (CR 702.30a), stamped with the new controller's upkeep count.

@@ -47,9 +47,9 @@ import (
 
 // sweepTurnEndLocked is the non-interactive part of the cleanup step
 // (CR 514.2): marked damage and deathtouch marks are removed, and
-// "until end of turn" and "this turn" effects end. It was the body of
-// the StepCleanup entry hook, moved out unchanged so a turn that ends
-// early runs exactly the same sweep.
+// "until end of turn" and "this turn" effects end. The cleanup step runs
+// it once the hand-size discard is done (CR 514.1, exitCleanupStepLocked),
+// and a turn that ends early runs exactly the same sweep.
 //
 // Every "this turn" registry sweeps here. ADR 0057's granted "can't
 // lose / can't win this turn" gates ride Player.Statics (its
@@ -144,7 +144,7 @@ func (g *Game) sweepTurnEndLocked() {
 	// S32: "until end of turn" CONTINUOUS effects (Giant Growth's
 	// +3/+3, Overrun's trample grant) expire here for the same reason
 	// and by the same rule — CR 514.2 ends them during the cleanup
-	// step, before the turn-based discard. This is also what makes a
+	// step, after the turn-based discard. This is also what makes a
 	// grant created during the END step end this turn rather than
 	// next: the end step is not the end of the turn, so the cleanup
 	// sweep such a grant meets is this turn's own.

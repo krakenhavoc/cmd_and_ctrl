@@ -17,11 +17,11 @@ func init() {
 		OracleID:     "b9ac4856-5cdb-479f-b0f5-7fa0b232a5ff",
 		Name:         "Bottomless Pool // Locker Room",
 		Completeness: effects.CompletenessFull,
-		Left: effects.Door{Triggered: []game.TriggeredAbility{effects.Targeting(
+		Left: effects.Door{Triggered: []game.TriggeredAbility{effects.TriggerWithPurpose(effects.Targeting(
 			effects.WhenYouUnlockThisDoor(game.DoorLeft, "Bottomless Pool — return up to one target creature to its owner's hand",
 				effects.BounceUpToOneTarget),
 			effects.TargetCreature("up to one target creature").WithCount(0, 1),
-		)}},
+		), game.Purpose{RemovesByBounce: true})}},
 		Right: effects.Door{Triggered: []game.TriggeredAbility{
 			effects.WheneverOneOrMoreCreaturesYouControlDealCombatDamageToAPlayer(nil,
 				"Locker Room — draw a card", effects.Do(effects.DrawCards{N: 1})),

@@ -127,6 +127,7 @@ func resolveEpicCopy(g *Game, item *StackItem) error {
 	if spell == nil {
 		return nil
 	}
+	respellClauses(spell, &rec.Item, CatalogKey(src)) // #9635
 	spell.Controller = item.Controller
 	g.copySpellTimesLocked(src, spell, item.Controller, 1, true, func(v *PrintedValues) {
 		v.LoseKeyword(KeywordEpic)

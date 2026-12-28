@@ -30,10 +30,10 @@ func init() {
 		Name:         "Matterbending Mage",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(
+			effects.TriggerWithPurpose(effects.Targeting(
 				effects.WhenThisEnters("Matterbending Mage — return up to one other target creature to its owner's hand", effects.BounceChosenTarget),
 				effects.Another(effects.UpToOneTargetCreature("up to one other target creature")),
-			),
+			), game.Purpose{RemovesByBounce: true}),
 			effects.WheneverYouCast(effects.SocB29SpellWithXInItsManaCost,
 				"Matterbending Mage — this creature can't be blocked this turn",
 				matterbendingMageEvasion),

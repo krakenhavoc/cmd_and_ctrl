@@ -42,6 +42,6 @@ func init() {
 		Name:            "Sage-Eye Avengers",
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"prowess"},
-		Triggered:       []game.TriggeredAbility{attack},
+		Triggered:       []game.TriggeredAbility{effects.TriggerWithPurpose(attack, game.Purpose{RemovesByBounce: true})},
 	})
 }

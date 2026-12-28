@@ -19,7 +19,7 @@ func init() {
 		OracleID:     "41011f09-ad8a-4eea-aa52-d20a219bc94c",
 		Name:         "Captivating Gyre",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets, Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets, Answers: game.AnswerRemove, RemovesByBounce: true},
 		Targets:      effects.TargetCreature("up to three target creatures").WithCount(0, 3),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.BounceEachLegalTarget(ctx.Game, item)

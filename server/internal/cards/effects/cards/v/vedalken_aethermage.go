@@ -27,8 +27,8 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.WhenThisEnters("Vedalken Aethermage — return target Sliver to its owner's hand", effects.BounceTheTargetToHand),
-				effects.TargetCreature("target Sliver", effects.OfCreatureType("Sliver"))),
+			effects.TriggerWithPurpose(effects.Targeting(effects.WhenThisEnters("Vedalken Aethermage — return target Sliver to its owner's hand", effects.BounceTheTargetToHand),
+				effects.TargetCreature("target Sliver", effects.OfCreatureType("Sliver"))), game.Purpose{RemovesByBounce: true}),
 		},
 		Activated: []effects.ActivatedAbility{
 			effects.Typecycling("Wizardcycling", "{3}", "a Wizard card", effects.LrwB1CardOfType("Wizard")),

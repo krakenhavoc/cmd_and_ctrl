@@ -21,9 +21,9 @@ func init() {
 		Name:         "Voidwielder",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Optional(effects.Targeting(effects.WhenThisEnters("Voidwielder — you may return target creature to its owner's hand", effects.BounceTheTargetToHand),
+			effects.TriggerWithPurpose(effects.Optional(effects.Targeting(effects.WhenThisEnters("Voidwielder — you may return target creature to its owner's hand", effects.BounceTheTargetToHand),
 				effects.TargetCreature("target creature")),
-				"Voidwielder — return target creature to its owner's hand?"),
+				"Voidwielder — return target creature to its owner's hand?"), game.Purpose{RemovesByBounce: true}),
 		},
 	})
 }

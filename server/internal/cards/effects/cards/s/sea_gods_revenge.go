@@ -20,7 +20,7 @@ func init() {
 		OracleID:     "8ab71a49-ce81-44f7-b940-50e7aba64df9",
 		Name:         "Sea God's Revenge",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Scry: 1},
+		Purpose:      game.Purpose{Scry: 1, RemovesByBounce: true},
 		Targets:      effects.TargetCreature("up to three target creatures your opponents control", effects.OpponentControls()).WithCount(0, 3),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			ctx.Game.BounceCardsToHandForEffect(effects.LegalTargetCardIDs(ctx))

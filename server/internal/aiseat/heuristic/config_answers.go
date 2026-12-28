@@ -288,6 +288,15 @@ type AnswerConfig struct {
 	// on the stack (wasted_targets.go, #7088). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-bounceasdestroy`.
 	BounceIgnoresIndestructible bool
+	// PriceBounceTempo prices a pick a declared bounce (RemovesByBounce)
+	// returns to its owner's hand by what its controller loses: the share
+	// of its next turn the recast takes, a turn of attacks, and the
+	// counters, Auras and Equipment that don't come back with it, less an
+	// enters trigger it gets again (bounce_price.go, #9464, #9477). A
+	// token, a land and a clock at the bot keep the removal price. Off (the
+	// baseline and the arena's `heuristic-without:PriceBounceTempo`) a
+	// bounce is priced as destroying its pick.
+	PriceBounceTempo bool
 	// ThreatReadsItemRemoval marks a targeted threat on the stack as
 	// beyond destroy when its declarations exile or bounce, from a
 	// trigger, an activation or a chosen mode as well as a spell's card
@@ -1398,6 +1407,8 @@ func answerDefaults(c *AnswerConfig) {
 	c.ExileIgnoresIndestructible = true
 	// #7088: so does a bounce.
 	c.BounceIgnoresIndestructible = true
+	// #9464, #9477: what a bounce takes is a turn, not the permanent.
+	c.PriceBounceTempo = true
 	// #7088: and a modal spell's bounce mode.
 	c.BounceModesIgnoreIndestructible = true
 	// #8196: so does a trigger's, an activation's or a mode's.
@@ -1716,6 +1727,7 @@ func answerBaseline(c *AnswerConfig) {
 	c.EmptyEdictBullets = false
 	c.ExileIgnoresIndestructible = false
 	c.BounceIgnoresIndestructible = false
+	c.PriceBounceTempo = false
 	c.BounceModesIgnoreIndestructible = false
 	c.ThreatReadsItemRemoval = false
 	c.ShrinksAreDeaths = false

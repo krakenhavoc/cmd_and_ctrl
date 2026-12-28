@@ -32,7 +32,7 @@ func resultWinners(seats []*game.Player, out *game.GameOutcome) (winner int, sha
 			live, alive = i, alive+1
 		}
 	}
-	if alive == 1 && (out == nil || out.WinnerSeats == 0) {
+	if alive == 1 && (out == nil || len(out.WinnerSeatList()) == 0) {
 		return live, nil
 	}
 	if out == nil || out.Kind != game.OutcomeWin {

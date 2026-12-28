@@ -22,7 +22,7 @@ func init() {
 		PrintedKeywords: []string{"flying"},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}{U}, {T}: Return target Kavu to its owner's hand.",
-			Purpose: game.Purpose{Answers: game.AnswerRemove},
+			Purpose: game.Purpose{Answers: game.AnswerRemove, RemovesByBounce: true},
 			Cost:    effects.Plus(effects.ManaCost("{1}{U}"), effects.TapCost()),
 			Targets: effects.TargetCreature("target Kavu", effects.HasSubtype("Kavu")),
 			Effect:  effects.BounceTheTargetToHand,

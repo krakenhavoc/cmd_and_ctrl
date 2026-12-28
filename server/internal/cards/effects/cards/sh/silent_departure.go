@@ -20,6 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:         "c41641f0-1abf-4776-9dec-1882f2d9badd",
 		Name:             "Silent Departure",
+		Purpose:          game.Purpose{RemovesByBounce: true},
 		Completeness:     effects.CompletenessFull,
 		Targets:          effects.TargetCreature("target creature"),
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},

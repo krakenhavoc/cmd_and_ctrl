@@ -31,11 +31,11 @@ func init() {
 		Name:         "Spikeshell Harrier",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(
+			effects.TriggerWithPurpose(effects.Targeting(
 				effects.WhenThisEnters("Spikeshell Harrier — return target creature or Vehicle an opponent controls to its owner's hand; reduce that opponent's speed",
 					spikeshellHarrierBounce),
 				effects.TargetPermanent("target creature or Vehicle an opponent controls",
-					effects.Or(effects.Creature(), effects.HasSubtype("Vehicle")), effects.OpponentControls())),
+					effects.Or(effects.Creature(), effects.HasSubtype("Vehicle")), effects.OpponentControls())), game.Purpose{RemovesByBounce: true}),
 		},
 	})
 }

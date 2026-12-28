@@ -301,6 +301,7 @@ func TestD053TrickeryCharmTypeMode(t *testing.T) {
 		t.Error("the target is not just a Goblin")
 	}
 	effectstest.AdvanceTo(t, g, game.StepCleanup)
+	effectstest.DiscardIfOwed(t, g)
 	if !d053Subtype(t, g, bear, "Bear") {
 		t.Error("the type change outlasted the turn")
 	}

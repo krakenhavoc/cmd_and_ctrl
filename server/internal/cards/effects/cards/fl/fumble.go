@@ -27,7 +27,7 @@ func init() {
 		Name:         "Fumble",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, RemovesByBounce: true},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.OldB206FumbleResolve(ctx.Game, item)
 		},

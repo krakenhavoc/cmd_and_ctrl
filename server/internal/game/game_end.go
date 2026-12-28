@@ -115,6 +115,11 @@ type GameOutcome struct {
 	// additive: an outcome written before it has none. Read it through
 	// WinnerSeatList.
 	WinnerSeats uint8 `json:"winnerSeats,omitempty"`
+	// WinnerSeatsHigh is WinnerSeats for the seats past the eighth (bit i
+	// is seat 8+i), which an Emperor table of larger teams has (ADR 0250
+	// §12, #9610). A second field because retyping a saved one is a new
+	// schema version. withWinners sets both.
+	WinnerSeatsHigh uint8 `json:"winnerSeatsHigh,omitempty"`
 	// Cause is OutcomeCauseLastStanding, OutcomeCauseEffect,
 	// OutcomeCauseAllLost or OutcomeCauseMandatoryLoop.
 	Cause string `json:"cause"`
@@ -305,10 +310,10 @@ func (g *Game) endGameLocked(o GameOutcome) {
 	if g.State == StateEnded || g.State == StateBetweenGames {
 		return
 	}
-	// CR 702.143f, #658: all face-down foretold cards are revealed as
+	// CR 702.143f, CR 708.9, #658: all face-down cards are revealed as
 	// the game ends. Before the state flips, so the reveal listeners
 	// still see an active game.
-	g.revealForetoldAtGameEndLocked()
+	g.revealFaceDownAtGameEndLocked()
 	// CR 702.106e (ADR 0227): and every face-down conspiracy.
 	g.revealHiddenAgendasLocked(uuid.Nil, "hidden agenda revealed as the game ends")
 	g.State = StateEnded

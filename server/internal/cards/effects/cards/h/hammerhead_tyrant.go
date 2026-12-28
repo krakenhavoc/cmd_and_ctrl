@@ -30,12 +30,12 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.WheneverYouCast(nil,
+			effects.TriggerWithPurpose(effects.Targeting(effects.WheneverYouCast(nil,
 				"Hammerhead Tyrant — return up to one target nonland permanent an opponent controls with mana value less than or equal to that spell's mana value to its owner's hand",
 				effects.Do(effects.ReturnChosenTargetToHand{})),
 				effects.ManaValueAtMostTheEventAmount(
 					effects.TargetPermanent("up to one target nonland permanent an opponent controls with mana value less than or equal to that spell's mana value",
-						effects.Nonland(), effects.OpponentControls()).WithCount(0, 1))),
+						effects.Nonland(), effects.OpponentControls()).WithCount(0, 1))), game.Purpose{RemovesByBounce: true}),
 		},
 	})
 }

@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "373c6cd0-0bf7-4dab-bc18-7ecf5f015e10",
 		Name:         "Rhythmic Water Vortex",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Tutors: 1, Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Tutors: 1, Answers: game.AnswerRemove, RemovesByBounce: true},
 		Targets:      effects.TargetCreature("up to two target creatures").WithCount(0, 2),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			var ids []uuid.UUID

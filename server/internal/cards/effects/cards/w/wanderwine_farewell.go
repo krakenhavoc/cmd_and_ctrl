@@ -28,6 +28,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "7e1da4a1-5922-4a2e-8bbc-25fbcbf20935",
 		Name:         "Wanderwine Farewell",
+		Purpose:      game.Purpose{RemovesByBounce: true},
 		Completeness: effects.CompletenessFull,
 		TapCost:      effects.Convoke(),
 		Targets:      effects.TargetPermanent("one or two target nonland permanents", effects.Nonland()).WithCount(1, 2),

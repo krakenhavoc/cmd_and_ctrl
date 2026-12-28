@@ -119,13 +119,16 @@ kicker) declares `RemovesByExile` keeps the whole price at an
 indestructible permanent: Anguished Unmaking at Purphoros removes it,
 where Withering Torment does not. `Config.BounceIgnoresIndestructible`
 does the same for a cast that declares `RemovesByBounce` (Into the
-Roil, Repulse: 36 single-target bounce instants and sorceries declare
-it), kept apart from `RemovesByExile` so the bot does not sacrifice its
+Roil, Repulse), kept apart from `RemovesByExile` so the bot does not sacrifice its
 own target in response to a bounce that only returns it to hand;
-`heuristic-nobounceindestructible` turns it off. 22 bounce spells with
-their own resolution (Snap, Vapor Snag, Geistwave, …) declare it too.
+`heuristic-nobounceindestructible` turns it off. Every catalog card
+that returns a target an opponent may control to its owner's hand
+declares it where it does so, on the card, a mode, or an activated or
+triggered row; `TestBouncesDeclareRemovesByBounce` (`cards/coverage`)
+fails for one that doesn't and isn't listed there as an exception
+(#9477).
 `Config.BounceModesIgnoreIndestructible` reads it on a chosen mode: the
-bounce bullet of 13 modal spells (Cryptic Command, Mystic Confluence,
+bounce bullet of a modal spell (Cryptic Command, Mystic Confluence,
 Crosis's Charm, …) declares it on the mode, so that pick keeps its
 price at an indestructible permanent while the card's destroy bullets
 still take the discount. A mode that declares only how it removes still
@@ -1113,6 +1116,12 @@ seed 680100, Walking Ballista pinged Pteramander, which wore Winged Boots,
 three times with every land tapped, and the ward {4} countered each ping.
 `heuristic-without:ActivateReadsWard` and `heuristic-without:WardReadsAttached`
 turn them off; `BaselineConfig` leaves both off.
+
+A creature that lost all abilities after the attachment was put on it has no
+ward from it (CR 613.7). The view marks that attachment `host_lost_grants`, and
+`Config.WardReadsLostGrant` (#9608) skips it; `heuristic-without:WardReadsLostGrant`
+turns that off, and `BaselineConfig` leaves it off.
+[Measurement](../bot-measurements/9608-a-granted-ward-the-creature-has-lost.md).
 
 With `Config.CastNeedsLandTypes` (`cast_land_types.go`, #7442), a cast
 whose purpose declares `needs_land_types` is declined below passing while

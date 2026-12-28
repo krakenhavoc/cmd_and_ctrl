@@ -117,6 +117,7 @@ In combat:
 - *(#9339)* The combined attack is announced once, when both players have declared (805.10b, 508.2b; `team_attack_declaration.go`). #8618 covered only attackers declared one at a time: the page sends the whole attack as one `declare_attackers`, which was announced, and so closed, on the spot.
   - While a teammate still has an attack to make, the first player's attackers are staged: tapped and attacking, attack tax paid, but with no `EventAttack`, no trigger, and exert and enlist not yet paid. Until they pass, the first player may add attackers or take one back. After it, their half is done.
   - The teammate's `declare_attackers`, or their pass, ends the declaration. Both players' attacks go out in one batch, and the active seat gets priority over the triggers (508.2). "Attacks alone" (506.5) and the attack limits count both players' creatures.
+  - *(#9438)* The active seat gets that priority without triggers too, so everyone passes once over the whole attack, and the pass that handed the declaration over doesn't count. When neither player attacks it does count: the first player has already passed on that same board (117.4), and asking again would offer the attack again. `turn.team_attack_declared` tells the page the attack can't change any more, so on default settings a player with nothing to do there is passed automatically.
   - A teammate with no attack to make (nothing untapped, or Silent Arbiter's one slot is used) isn't waited for: the first player's attack is announced at once.
   - **Why not announce the first player's attack early and let the teammate add to it?** The first player's triggers would resolve, and the other team could respond, before the teammate had declared. Exalted would also trigger for an attack that turns out not to be alone.
   - Each player's own requirements (508.1d) and "can't attack with an odd number" are judged at their own pass. "Can't attack alone" is judged over the team at the end. A first player's lone creature that no teammate joins is taken out, as a lone blocker is (#9159), and the teammate isn't made to attack for it.
@@ -179,6 +180,7 @@ In combat:
 - **End turn is each teammate's own.** `end_turn` keeps a standing pass for the player who sent it (`EndTurnByPassingFor`). The other teammate still gets each of their priority windows, so neither can end the other's turn. `pass_turn`, the sandbox jump, is either teammate's and does end it.
 - **The log's step lines** name both teammates.
 - *(#9340)* **Blocks.** `defendsAgainst` (`client/src/lib/attackTargets.ts`) mirrors the server's `DefendsWith`: where `turn.active_team` is sent, an attacker aimed at the viewer's teammate, or at that teammate's planeswalker or battle, is one the viewer may block (805.10d). The board clicks, the block list and the card menu all read it. At an Emperor table the attacked player still blocks alone (802.4a).
+- **The MCP seat asks the same question.** `GameView.TakesTurnOf` (`server/internal/protocol/team_view.go`) is `isActivePlayer`'s rule in Go, read by `pass_until`, the declare attackers window, the board text, the bots' hold-burn rule and their block grace. Before this an agent in a team's second seat had its main phases and attack passed for it.
 
 ### 8. Wire
 
@@ -189,7 +191,7 @@ In combat:
 
 All of these are public, and absent at a table without teams. Each member's `PlayerView.life` and `poison` already carry the team's totals, so a client that ignores `teams` still shows the right numbers. `docs/protocol.md` and `client/src/lib/protocol.ts` carry the new fields.
 
-The snapshot adds `settings.twoHeadedGiant`, `seats[].team` and `teams`. All three are written only at a team table, so they are additive within v9 (#522), and a free-for-all table's file is byte-identical. All the team state is plain data, so the closure ratchet doesn't move.
+The snapshot adds `settings.twoHeadedGiant`, `seats[].team` and `teams`. All three are written only at a team table, so they are additive within v9 (#522), and a free-for-all table's file is byte-identical. All the team state is plain data, so the closure ratchet doesn't move. At a Planechase table it also adds `planechase.dieRollsBy`, the planar die actions by player, because each teammate's cost counts only their own rolls (CR 901.12d).
 
 ## Slices
 

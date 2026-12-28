@@ -58,6 +58,14 @@ func (g *Game) exitCleanupStepLocked() {
 	if len(g.DiscardPending) > 0 {
 		return
 	}
+	// CR 514.2 second: marked damage is removed and "until end of turn"
+	// and "this turn" effects end, all at once. Not before the discard,
+	// which still happens under them: Yawgmoth's Will exiles the card, a
+	// creature stolen until end of turn sees its thief discard, and one
+	// that only a pump keeps alive outlives the discard. Idempotent, so a
+	// commander_return "no" may come back through here, and so may a
+	// table saved by a server that swept before the discard.
+	g.sweepTurnEndLocked()
 	grant := g.cleanupGrantsPriorityLocked()
 	// The check can take the active player out of the game, and a
 	// departed active player's turn ends inside it through the

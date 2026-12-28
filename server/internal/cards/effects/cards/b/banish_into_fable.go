@@ -26,7 +26,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "1f18e63d-ab1f-426c-afd5-ce89433394ca",
 		Name:         "Banish into Fable",
-		Purpose:      game.Purpose{Answers: game.AnswerRemove | game.AnswerMakesBlocker},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove | game.AnswerMakesBlocker, RemovesByBounce: true},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPermanent("target nonland permanent", effects.Nonland()),
 		Triggered: []game.TriggeredAbility{

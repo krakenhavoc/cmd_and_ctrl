@@ -516,6 +516,8 @@ export interface PlanechaseView {
   face_up: CardView[];
   // How many times the planar die special action was taken this turn,
   // and what the active player would pay to take it now ("{0}", "{1}").
+  // Two teammates each count their own rolls (CR 901.12d), so on a team's
+  // turn each one's frame carries their own cost.
   die_rolls: number;
   die_cost: string;
   // S82 seam S10-05: set when the table is not playing Planechase and an
@@ -700,6 +702,9 @@ export interface GameView {
   // The host's rematch offer on an ended table (#3285, ADR 0164), reduced
   // by the server to this viewer's own part. Absent until one is offered.
   rematch?: RematchView;
+  // The server no longer keeps the decks a rematch needs (it restarted, or
+  // the game ended long ago), so an offer would only be refused (#9637).
+  rematch_unavailable?: boolean;
   // When the server will close this started game for having had no move
   // by a person (ADR 0211 §6), RFC 3339 UTC. Absent until the game is
   // warned; the next person's move clears it. lib/idleClose.ts words it.
@@ -7217,6 +7222,9 @@ export interface CardView extends CastSurfaceView {
   // derived by partitioning the battlefield on this field, so the
   // two directions cannot disagree.
   attached_to?: TargetRefView;
+  // #9608: on an attachment, its host lost all abilities after it was
+  // attached (CR 613.7), so the host has none of the abilities it grants.
+  host_lost_grants?: boolean;
   // S14: card is in the server's effect catalog — when it resolves
   // (or ETBs), a registered effect fires automatically rather than
   // requiring manual sandbox clicks. Omitted when false so
@@ -8189,6 +8197,10 @@ export interface TurnView {
   // teammate who holds priority. Server-computed: the client must not
   // re-derive "who protects which battle".
   attack_targets?: AttackTargetView[];
+  // #9438: set in declare_attackers at a table with shared team turns once
+  // the team's combined attack is declared, so neither teammate can change
+  // it. Absent at any other table.
+  team_attack_declared?: boolean;
 }
 
 // BlockTaxView is one declaring defender's block tax (ADR 0221).

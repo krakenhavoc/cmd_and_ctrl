@@ -23,6 +23,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}, {T}: Return target creature to its owner's hand unless its controller pays {1}.",
+			Purpose: game.Purpose{RemovesByBounce: true},
 			Cost:    effects.Plus(effects.ManaCost("{1}"), effects.TapCost()),
 			Targets: effects.TargetCreature("target creature"),
 			Effect:  erraticPortalAsk,

@@ -30,8 +30,8 @@ func init() {
 			effects.ModeSteps("Draw a card. Empower Jace 2.", nil,
 				effects.DrawCards{N: 1},
 				effects.EmpowerJace{N: 2}),
-			effects.ModeDoing("Return target spell or creature to its owner's hand.",
-				effects.TargetSpellOrPermanent("target spell or creature", nil, effects.Creature()), effects.ReturnModesSpellOrPermanentToHand),
+			effects.ModeWithPurpose(effects.ModeDoing("Return target spell or creature to its owner's hand.",
+				effects.TargetSpellOrPermanent("target spell or creature", nil, effects.Creature()), effects.ReturnModesSpellOrPermanentToHand), game.Purpose{RemovesByBounce: true}),
 			effects.ModeDoing("Creatures you control get +1/+2 until end of turn.", nil,
 				func(_ *game.StackItem, ctx *effects.Context, _ int) error {
 					return effects.BoostUntilEOT{

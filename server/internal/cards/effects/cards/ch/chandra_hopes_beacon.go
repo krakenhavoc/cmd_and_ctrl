@@ -90,19 +90,7 @@ func init() {
 // on-disk key: never renamed, never reused.
 var chandraHopesBeaconGrant = effects.CardTail("chandra-hopes-beacon/grant-cast", func(ctx *effects.Context, o game.TailOutcome) error {
 	g := ctx.Game
-	var cards []game.Card
-	for _, id := range o.IDs {
-		if z := g.FindCardZoneForEffect(id); z == nil || z.Kind != game.ZoneExile {
-			continue
-		}
-		if c, ok := g.LookupCardForEffect(id); ok && (c.IsInstant() || c.IsSorcery()) {
-			cards = append(cards, c)
-		}
-	}
-	if len(cards) == 0 {
-		return nil
-	}
-	g.GrantCastPermissionToCardsForEffect(game.CastPermission{
+	perm := game.CastPermission{
 		Player:     ctx.Controller(),
 		Zone:       game.ZoneExile,
 		Duration:   g.UntilEndOfYourNextTurnDuration(ctx.Controller()),
@@ -112,6 +100,19 @@ var chandraHopesBeaconGrant = effects.CardTail("chandra-hopes-beacon/grant-cast"
 		Source:     ctx.Source(),
 		SourceName: "Chandra, Hope's Beacon",
 		Label:      "Chandra, Hope's Beacon — cast an instant or sorcery spell from among the exiled cards",
-	}, cards)
+	}
+	var cards []game.Card
+	for _, id := range o.IDs {
+		if z := g.FindCardZoneForEffect(id); z == nil || z.Kind != game.ZoneExile {
+			continue
+		}
+		if c, ok := g.LookupCardForEffect(id); ok && perm.OffersASpell(c) {
+			cards = append(cards, c)
+		}
+	}
+	if len(cards) == 0 {
+		return nil
+	}
+	g.GrantCastPermissionToCardsForEffect(perm, cards)
 	return nil
 })

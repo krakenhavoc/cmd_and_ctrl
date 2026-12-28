@@ -24,11 +24,11 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.WhenThisEnters("Repulsor Bots — return up to two other target artifacts and/or creatures to their owners' hands",
+			effects.TriggerWithPurpose(effects.Targeting(effects.WhenThisEnters("Repulsor Bots — return up to two other target artifacts and/or creatures to their owners' hands",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.B35BounceChosenPermanents(effects.NewContext(g, item))
 				}),
-				effects.Another(effects.TargetPermanent("up to two other target artifacts and/or creatures", effects.Or(effects.Artifact(), effects.Creature())).WithCount(0, 2))),
+				effects.Another(effects.TargetPermanent("up to two other target artifacts and/or creatures", effects.Or(effects.Artifact(), effects.Creature())).WithCount(0, 2))), game.Purpose{RemovesByBounce: true}),
 		},
 	})
 }

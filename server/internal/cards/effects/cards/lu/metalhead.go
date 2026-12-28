@@ -27,10 +27,10 @@ func init() {
 		Name:         "Metalhead",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(
+			effects.TriggerWithPurpose(effects.Targeting(
 				effects.WhenThisEnters("Metalhead — return up to one other target artifact or creature to its owner's hand", effects.BounceChosenTarget),
 				effects.Another(effects.TargetPermanent("up to one other target artifact or creature", effects.Or(effects.Artifact(), effects.Creature())).WithCount(0, 1)),
-			),
+			), game.Purpose{RemovesByBounce: true}),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{R}, Sacrifice another artifact: Put a +1/+1 counter on Metalhead. He gains menace and haste until end of turn.",

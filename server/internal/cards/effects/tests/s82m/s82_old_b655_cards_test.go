@@ -327,6 +327,7 @@ func TestOldB655MightWeaverGivesTrampleToARedOrWhiteCreatureOnly(t *testing.T) {
 		t.Error("the red creature did not gain trample")
 	}
 	effectstest.AdvanceTo(t, g, game.StepCleanup)
+	effectstest.DiscardIfOwed(t, g)
 	if effectstest.HasKeywordOnBattlefield(t, g, red, "trample") {
 		t.Error("trample lasts past the turn")
 	}

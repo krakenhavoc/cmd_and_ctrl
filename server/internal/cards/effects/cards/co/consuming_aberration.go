@@ -15,21 +15,15 @@ import (
 //	 top of their library until they reveal a land card, then puts
 //	 those cards into their graveyard."
 //
-// The mill finisher that feeds itself. The size is a
-// characteristic-defining ability (CR 604.3) in layer 7a, recomputed
-// whenever a graveyard changes — Tarmogoyf's mechanism, counting
-// cards instead of types. The trigger is an ordinary "whenever you
-// cast a spell": every opponent mills from the top, one card at a
-// time, until the card just milled is a land, so the land goes too;
-// an opponent whose library holds no land mills the whole thing, as
-// printed.
+// The size is a characteristic-defining ability (CR 604.3) in layer 7a,
+// recomputed whenever a graveyard changes: Tarmogoyf's mechanism, counting
+// cards instead of types. The trigger is an ordinary "whenever you cast a
+// spell": each opponent's run is revealed to the table as one broadcast
+// (S22), then exactly those cards, the land included, go to the graveyard.
+// An opponent whose library holds no land puts all of it there, as printed.
 //
-// "Reveals" IS a reveal as of S22: the run is measured before
-// anything moves and announced to the table as one broadcast, then
-// milled. It was previously left unmodelled on the grounds that the
-// graveyard is public and shows the same cards a moment later —
-// which is true and is not the same thing, because it never said
-// which trigger turned them over.
+// The card doesn't say "mill", so this isn't one (ADR 0013, amendment
+// 2026-12-28): Bruvac the Grandiloquent doesn't double it.
 //
 // No simplification.
 func init() {
@@ -53,7 +47,7 @@ func init() {
 		}},
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventCast, effects.ByYou, "Consuming Aberration — each opponent mills until a land", func(g *game.Game, item *game.StackItem) error {
-				return effects.B14EachOpponentMillsUntilLand(g, item)
+				return effects.B14EachOpponentRevealsUntilLand(g, item)
 			}),
 		},
 	})

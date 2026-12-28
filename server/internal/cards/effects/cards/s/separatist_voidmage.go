@@ -21,10 +21,10 @@ func init() {
 		Name:         "Separatist Voidmage",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Optional(effects.Targeting(
+			effects.TriggerWithPurpose(effects.Optional(effects.Targeting(
 				effects.WhenThisEnters("Separatist Voidmage — return target creature to its owner's hand", effects.BounceTheTargetToHand),
 				effects.TargetCreature("target creature")),
-				"Separatist Voidmage — return target creature to its owner's hand?"),
+				"Separatist Voidmage — return target creature to its owner's hand?"), game.Purpose{RemovesByBounce: true}),
 		},
 	})
 }

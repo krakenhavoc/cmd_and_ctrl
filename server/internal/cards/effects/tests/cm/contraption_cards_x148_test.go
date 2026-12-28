@@ -229,6 +229,7 @@ func TestNeuralNetworkStealsAnEligibleCreatureForTheTurn(t *testing.T) {
 	}
 	effectstest.AdvanceToEndStep(t, g)
 	effectstest.AdvanceTo(t, g, game.StepCleanup)
+	effectstest.DiscardIfOwed(t, g)
 	g.WithWriteLock(func() { g.RecomputeLayersIfStaleLocked() })
 	if c := effectstest.FindBattlefieldCardForTest(g, small); c == nil || c.Controller == me.ID {
 		t.Errorf("control did not end with the turn: %+v", c)

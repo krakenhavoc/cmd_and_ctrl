@@ -86,7 +86,7 @@ var anointedPeacekeeperLooked = game.RegisterOptionPickThen("option-pick/anointe
 func anointedPeacekeeperNamedSpell() effects.CostPredicate {
 	return func(q game.CostQuery) bool {
 		named := strings.TrimSpace(q.Source.ChosenName)
-		return named != "" && q.Ability == nil && q.SpecialAction == nil && game.CardNameMatches(q.Card, named)
+		return named != "" && q.Ability == nil && q.SpecialAction == nil && game.SpellOrLandHasName(q.Card, named)
 	}
 }
 

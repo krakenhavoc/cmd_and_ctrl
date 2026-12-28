@@ -59,6 +59,7 @@ func TestGovernTheGuildlessForecastRecolorsInYourUpkeepOnce(t *testing.T) {
 		t.Error("forecast may be activated only once each turn")
 	}
 	effectstest.RunCleanup(t, g)
+	effectstest.DiscardIfOwed(t, g)
 	if got := effectstest.TmtB9Colors(t, g, bear); got != "G" {
 		t.Errorf("after the turn colors %q, want green again", got)
 	}

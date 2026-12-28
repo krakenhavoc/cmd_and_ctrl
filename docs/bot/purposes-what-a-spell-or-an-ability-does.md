@@ -188,6 +188,22 @@ that:
   value. Review game 2's Chaos Warp on a 2/4 commander drops from 6.65
   to 3.72, below casting the bot's own commander (4.17). `is_commander`
   is on the wire, so no catalog data is needed.
+- **A bounced permanent is cast again** (#9464, #9477,
+  `Config.PriceBounceTempo`, `bounce_price.go`). A pick whose statement
+  declares `RemovesByBounce` keeps the share of its removal price its
+  controller loses: `(gone + missed + recast × (value − gone)) ÷ value`,
+  at most 1. `gone` is its counters, its controller's Auras on it and the
+  mana to equip that seat's Equipment again; `missed` is a turn of
+  attacks; `recast` is its mana value over the mana that seat's other
+  permanents make, plus one for a land drop. In combat it adds
+  `CombatGrant`, and an enters trigger it gets again comes off. A
+  commander is recast from hand with no tax, so its share is of its whole
+  value, still under the cap above. A token, a land, a permanent its
+  controller doesn't own, one with no readable mana cost and one about to
+  kill the bot keep the removal price. The target prompt of a modal
+  trigger (Hullbreaker Horror) keeps it too, because the prompt doesn't
+  carry the bullet's purpose
+  ([measurement](../bot-measurements/9477-a-bounce-costs-a-turn.md)).
 - **A declared gift comes back.** A target entry's `returns` says what
   the target's controller is given when it is removed: a creature token
   of a printed size (Rapid Hybridization, Pongify, Beast Within,

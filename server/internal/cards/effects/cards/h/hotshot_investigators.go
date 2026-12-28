@@ -31,9 +31,9 @@ func init() {
 		Name:         "Hotshot Investigators",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.WhenThisEnters("Hotshot Investigators — return up to one other target creature to its owner's hand; investigate if you controlled it",
+			effects.TriggerWithPurpose(effects.Targeting(effects.WhenThisEnters("Hotshot Investigators — return up to one other target creature to its owner's hand; investigate if you controlled it",
 				hotshotInvestigatorsBounce),
-				effects.Another(effects.TargetCreature("up to one other target creature").WithCount(0, 1))),
+				effects.Another(effects.TargetCreature("up to one other target creature").WithCount(0, 1))), game.Purpose{RemovesByBounce: true}),
 		},
 	})
 }

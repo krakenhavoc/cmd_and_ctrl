@@ -23,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "b21d6482-1b3a-47e6-98a5-3067f5f3818b",
 		Name:         "Aether Gale",
+		Purpose:      game.Purpose{RemovesByBounce: true},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPermanent("six target nonland permanents", effects.Nonland()).WithCount(6, 6),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

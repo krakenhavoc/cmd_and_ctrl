@@ -43,9 +43,9 @@ func init() {
 		Name:         name,
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.ChapterTriggerTargeting(1, effects.SagaChapterLabel(name, 1, "return up to one target creature or planeswalker to its owner's hand"),
+			effects.TriggerWithPurpose(effects.ChapterTriggerTargeting(1, effects.SagaChapterLabel(name, 1, "return up to one target creature or planeswalker to its owner's hand"),
 				effects.TargetPermanent("up to one target creature or planeswalker", effects.Or(effects.Creature(), effects.Planeswalker())).WithCount(0, 1),
-				effects.OtawaraChannel),
+				effects.OtawaraChannel), game.Purpose{RemovesByBounce: true}),
 			effects.ChapterTrigger(2, effects.SagaChapterLabel(name, 2, "return an artifact card from your graveyard to your hand; if you can't, draw a card"),
 				inventiveIterationReturnOrDraw),
 			effects.ChapterTrigger(3, effects.SagaChapterLabel(name, 3, "exile this Saga, then return it transformed"),

@@ -23,8 +23,8 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Battle:       &effects.BattleSpec{Defense: 4, Subtype: effects.BattleSubtypeSiege},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.WhenThisEnters("Invasion of Xerex — return up to one target creature to its owner's hand",
-				effects.BounceUpToOneTarget), effects.TargetCreature("up to one target creature").WithCount(0, 1)),
+			effects.TriggerWithPurpose(effects.Targeting(effects.WhenThisEnters("Invasion of Xerex — return up to one target creature to its owner's hand",
+				effects.BounceUpToOneTarget), effects.TargetCreature("up to one target creature").WithCount(0, 1)), game.Purpose{RemovesByBounce: true}),
 			effects.DefeatedTrigger("Invasion of Xerex — defeated: exile it, then cast Vertex Paladin", effects.SiegeDefeated()),
 		},
 	})
