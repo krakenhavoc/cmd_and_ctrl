@@ -35,8 +35,9 @@ func init() {
 			AppliesTo: effects.B10NoncreatureSpellCastByYou,
 			Targets: effects.TargetPermanent("up to one target nonland permanent you control",
 				effects.Not(effects.Land()), effects.YouControl()).WithCount(0, 1),
-			Key:    "Displacer Kitten — exile and return a nonland permanent you control",
-			Effect: displacerKittenFlicker,
+			Key:     "Displacer Kitten — exile and return a nonland permanent you control",
+			Purpose: effects.ForTargets(effects.FlickersTarget(0)),
+			Effect:  displacerKittenFlicker,
 		}},
 	})
 }

@@ -29,8 +29,8 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.Optional(
 				effects.Targeting(
-					effects.WhenThisEnters("Wispweaver Angel — exile another target creature you control, then return it to the battlefield",
-						effects.FlickerFirstLegalTargetUnderOwner),
+					effects.FlickersItsTarget(effects.WhenThisEnters("Wispweaver Angel — exile another target creature you control, then return it to the battlefield",
+						effects.FlickerFirstLegalTargetUnderOwner)),
 					effects.Another(effects.TargetCreature("another target creature you control", effects.YouControl()))),
 				"Wispweaver Angel — exile another creature you control, then return it to the battlefield?"),
 		},

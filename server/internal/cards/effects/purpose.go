@@ -2707,6 +2707,15 @@ func TriggerWithPurpose(t game.TriggeredAbility, p game.Purpose) game.TriggeredA
 	return t
 }
 
+// FlickersItsTarget declares a triggered row that exiles its one target and
+// returns it to the battlefield at once (#8223): Restoration Angel's,
+// Soulherder's. The rest of the row's purpose stays as it is. A return at a
+// later step is FlickersLaterTarget's.
+func FlickersItsTarget(t game.TriggeredAbility) game.TriggeredAbility {
+	t.Purpose.Targets = game.ForTargets(FlickersTarget(0))
+	return t
+}
+
 // TapsItsTargets declares a triggered row whose effect does nothing to its
 // targets but tap them (#7627): "Whenever this creature attacks, tap target
 // creature". The rest of the row's purpose stays as it is.

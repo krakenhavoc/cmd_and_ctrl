@@ -79,3 +79,75 @@ describe("the join page for a link that opens nothing", () => {
     expect(el.textContent).not.toContain("This one's yours");
   });
 });
+
+describe("a table that changed while its join page was open", () => {
+  const seats = (n: number) =>
+    Array.from({ length: n }, (_, seat) => ({
+      player_id: `p${seat}`,
+      name: `P${seat}`,
+      seat,
+      deck_uploaded: true,
+    }));
+  const table = (over: Record<string, unknown>) => ({
+    game: { id: GAME, name: "FNM", state: "lobby", players: seats(1), ...over },
+    invite: "player",
+    max_seats: 4,
+  });
+
+  async function joinAfter(
+    refusal: [number, string],
+    preview: [number, unknown],
+  ): Promise<HTMLElement> {
+    answer(200, table({}));
+    const el = await open();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) => {
+        const [status, body] = String(url).includes("/preview")
+          ? preview
+          : [refusal[0], { error: refusal[1] }];
+        return new Response(JSON.stringify(body), { status });
+      }),
+    );
+    const input = el.querySelector("form input") as HTMLInputElement;
+    input.value = "Gus";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    await tick();
+    el.querySelector("form")!.dispatchEvent(new Event("submit", { cancelable: true }));
+    for (let i = 0; i < 10; i++) {
+      await new Promise((r) => setTimeout(r, 0));
+      await tick();
+    }
+    return el;
+  }
+
+  it.each<[string, [number, string], [number, unknown], string]>([
+    ["full", [409, "game is full"], [200, table({ players: seats(4) })], "This table is full."],
+    [
+      "started",
+      [409, "game already started"],
+      [200, table({ state: "active" })],
+      "This table has already started.",
+    ],
+    [
+      "a replaced link",
+      [401, "invalid invite token"],
+      [401, { error: "invalid invite token" }],
+      "This link doesn't work.",
+    ],
+  ])("%s: says so, and offers no seat", async (_, refusal, preview, says) => {
+    const el = await joinAfter(refusal, preview);
+    expect(el.textContent).toContain(says);
+    expect(el.textContent).not.toContain("This one's yours");
+    expect(el.querySelector("form")).toBeNull();
+    expect(el.textContent).not.toContain(refusal[1]);
+  });
+
+  it("a taken name keeps the form and shows who has it", async () => {
+    const taken = "Somebody at this table already has that name.";
+    const el = await joinAfter([409, taken], [200, table({ players: seats(2) })]);
+    expect(el.textContent).toContain(taken);
+    expect(el.querySelector("form")).not.toBeNull();
+    expect(el.textContent).toContain("2 of 4 seats");
+  });
+});

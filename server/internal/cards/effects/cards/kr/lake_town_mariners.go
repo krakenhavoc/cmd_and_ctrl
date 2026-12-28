@@ -41,7 +41,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     LakeTownMarinersOracleID + "#1",
 		Name:         "Gone Fishing",
-		Purpose:      game.Purpose{Answers: game.AnswerSurvive},
+		Purpose:      game.Purpose{Answers: game.AnswerSurvive, Targets: game.ForTargets(effects.FlickersTarget(0))},
 		Completeness: effects.CompletenessFull,
 		Targets: effects.TargetPermanent("two target creatures and/or lands you control",
 			effects.Or(effects.Creature(), effects.Land()), effects.YouControl()).WithCount(2, 2),

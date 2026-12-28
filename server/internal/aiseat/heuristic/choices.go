@@ -1370,6 +1370,14 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 			}
 			return 1, "may: decline, it is aimed at our own permanent"
 		}
+		// #8223: a "may flicker" that loses counters, an Aura or a token
+		// for nothing (own_flicker_prompt.go).
+		if kind == choiceTriggerPrompt && p.declineOwnFlicker(st, ch) {
+			if cp.Apply != nil && *cp.Apply {
+				return 0.25, "may: the flicker loses more than it gives"
+			}
+			return 1, "may: decline a flicker at a loss"
+		}
 		// #7709: a miracle reveal of a graveyard return with nothing in
 		// the graveyard to return (own_graveyard_return.go).
 		if kind == choiceTriggerPrompt && p.miracleRevealReturnsNothing(st, ch) {

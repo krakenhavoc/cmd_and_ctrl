@@ -77,6 +77,8 @@ const LIVE = {
 
 let mine: MyGame[] = [];
 let posted: string[] = [];
+// The server can't be reached for the list.
+let down = false;
 
 function stubServer(): void {
   vi.stubGlobal(
@@ -84,6 +86,7 @@ function stubServer(): void {
     vi.fn(async (input: string, init: RequestInit = {}) => {
       const method = init.method ?? "GET";
       let body: unknown = {};
+      if (down && input === "/games") throw new TypeError("Failed to fetch");
       if (input === "/games") body = { games: [LIVE] };
       if (input === "/me/games") body = { games: mine };
       if (method === "POST" && input.startsWith("/me/games/")) {
@@ -124,6 +127,7 @@ function buttonNamed(root: ParentNode, re: RegExp): HTMLButtonElement | undefine
 beforeEach(() => {
   posted = [];
   mine = [];
+  down = false;
   setSession(identity());
   location.hash = "#/lobby";
 });
@@ -133,6 +137,53 @@ afterEach(async () => {
   setSession(null);
   location.hash = "";
   await settle();
+});
+
+describe("a read of the tables that fails", () => {
+  // The page's 5 s poll, run by hand.
+  async function openWithPoll(): Promise<{ page: HTMLElement; poll: () => Promise<void> }> {
+    let tick: (() => void) | undefined;
+    const real = window.setInterval.bind(window);
+    vi.spyOn(globalThis, "setInterval").mockImplementation(((fn: () => void, ms?: number) => {
+      if (ms === 5000) tick = fn;
+      return real(() => {}, 1 << 30);
+    }) as never);
+    stubServer();
+    const { container } = render(Lobby as never, {} as never);
+    await settle();
+    return {
+      page: container,
+      poll: async () => {
+        tick!();
+        await settle();
+      },
+    };
+  }
+  afterEach(() => vi.restoreAllMocks());
+
+  it("says so, and stops saying so once a read works", async () => {
+    mine = [myGame(1, { id: "live", name: "Friday Pod", state: "active", rejoin: "/x" })];
+    const { page, poll } = await openWithPoll();
+    down = true;
+    await poll();
+    expect(page.textContent).toContain("list failed");
+    expect(page.textContent).toContain("Friday Pod");
+    down = false;
+    await poll();
+    expect(page.textContent).not.toContain("list failed");
+  });
+
+  it("does not say there are no tables when none was read, and asks again", async () => {
+    mine = [myGame(1, { id: "live", name: "Friday Pod", state: "active", rejoin: "/x" })];
+    down = true;
+    const { page, poll } = await openWithPoll();
+    expect(page.textContent).toContain("list failed");
+    expect(page.textContent).not.toContain("You're not at a table");
+    down = false;
+    await poll();
+    expect(page.querySelector(".games")?.textContent).toContain("Friday Pod");
+    expect(page.textContent).not.toContain("list failed");
+  });
 });
 
 describe("Now (§1 item 2)", () => {

@@ -56,7 +56,7 @@ import { navigate, route, type Route } from "./router";
 import { lobbyErrorMessage } from "./serverFull";
 import { currentSession, LobbyApiError, savedIdentity, setSession, type Session } from "./session";
 import { readShared } from "./sessionTabs";
-import { isPassMode, settings, type PassMode, type Settings } from "./settings";
+import { isPassMode, setFollowFilter, settings, type PassMode, type Settings } from "./settings";
 import { isTableLayout } from "./tableLayout";
 import { rememberPracticeGame, wasPracticeGame } from "./tablePlace";
 
@@ -266,6 +266,28 @@ export function updatePracticeSaved(saved: SavedSettings): void {
   if (active !== null) active = next;
   writeRecord(next);
 }
+
+/**
+ * followDuringPractice is what a tab takes up when another tab stores its
+ * settings while a practice record exists. The practice tab keeps its own
+ * four values. Any other tab leaves out the forced ones, and takes the
+ * player's when the practice tab puts them back.
+ */
+export function followDuringPractice(mine: Settings, stored: Settings): Settings {
+  const own = captureSettings(mine);
+  if (active !== null) return withSettings(stored, own);
+  if (readRecord() === null) return stored;
+  const theirs = captureSettings(stored);
+  return withSettings(stored, {
+    strictMana:
+      theirs.strictMana === FORCED_SETTINGS.strictMana ? own.strictMana : theirs.strictMana,
+    passMode: theirs.passMode === FORCED_SETTINGS.passMode ? own.passMode : theirs.passMode,
+    tableLayout:
+      theirs.tableLayout === FORCED_SETTINGS.tableLayout ? own.tableLayout : theirs.tableLayout,
+    cardSize: theirs.cardSize === FORCED_SETTINGS.cardSize ? own.cardSize : theirs.cardSize,
+  });
+}
+setFollowFilter(followDuringPractice);
 
 function own(rec: PracticeRecord): void {
   active = rec;

@@ -14,7 +14,7 @@ import (
 //
 // Displacer Kitten's shape: an "up to one" target chosen as the
 // trigger goes on the stack, then Flicker at resolution. "Other"
-// excludes the Hound itself by instance (AnotherTarget). The creature
+// excludes the Hound itself by instance (Another). The creature
 // returns as a new object under its OWNER's control and re-triggers its
 // enters abilities; an empty "up to one" does nothing. The trigger goes
 // on the stack above the creature spell that caused it, so the flicker
@@ -29,10 +29,9 @@ func init() {
 		Triggered: []game.TriggeredAbility{{
 			Watches:   []game.EventKind{game.EventCast},
 			AppliesTo: effects.YouCast(effects.Creature()),
-			TargetsFrom: effects.AnotherTarget(func(other effects.CardPredicate) *game.TargetSpec {
-				return effects.TargetCreature("up to one other target creature you control", effects.YouControl(), other).WithCount(0, 1)
-			}),
-			Key: "Flickering Hound — exile another creature you control, then return it",
+			Targets:   effects.Another(effects.TargetCreature("up to one other target creature you control", effects.YouControl()).WithCount(0, 1)),
+			Purpose:   effects.ForTargets(effects.FlickersTarget(0)),
+			Key:       "Flickering Hound — exile another creature you control, then return it",
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
 				for _, t := range ctx.LegalTargets() {
