@@ -22,7 +22,9 @@ import (
 // resolution (MayPay, CR 118.12); on payment every creature that is attacking
 // one of the controller's opponents, or a planeswalker an opponent controls,
 // gets +2/+0. The set is locked as the effect resolves (CR 611.2c), so a
-// creature that attacks later in the turn is untouched. Attackers aimed at the
+// creature that attacks later in the turn is untouched. One attacking a
+// battle an opponent protects attacks neither an opponent nor a planeswalker
+// (CR 508.6), so it is not in the set. Attackers aimed at the
 // controller or their planeswalkers are not in it; an opponent's creature
 // attacking another opponent is.
 //
@@ -64,7 +66,7 @@ var roarOfResistancePaid = effects.PayUnlessBranches("pay-unless/roar-of-resista
 					return false
 				}
 				defender := g.DefendingPlayerForAttackForEffect(c.AttackingTarget)
-				return defender != uuid.Nil && g.IsOpponent(you, defender)
+				return defender != uuid.Nil && g.IsOpponent(you, defender) && effects.AttacksYouOrYourPlaneswalker(g, c.AttackingTarget, defender)
 			},
 			Label: "Roar of Resistance — +2/+0",
 		}.Apply(ctx)

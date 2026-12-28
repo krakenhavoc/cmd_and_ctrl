@@ -11,17 +11,14 @@ import (
 
 // YouOrAPlayerYoureAttackingHasTheInitiative is "you or a player you're
 // attacking has the initiative" (Undercellar Sweep): you hold it, or so does
-// the player (the controller of an attacked planeswalker, the protector of an
-// attacked battle) any creature you control is attacking.
+// a player any creature you control is attacking (not one whose planeswalker
+// or battle is attacked, CR 508.6).
 func YouOrAPlayerYoureAttackingHasTheInitiative(g *game.Game, you uuid.UUID) bool {
 	if YouHaveTheInitiative(g, you) {
 		return true
 	}
-	for _, c := range g.BattlefieldCardsForEffect() {
-		if c.Controller != you || c.AttackingTarget == uuid.Nil {
-			continue
-		}
-		if defender := g.DefendingPlayerForAttackForEffect(c.AttackingTarget); defender != uuid.Nil && defender != you && YouHaveTheInitiative(g, defender) {
+	for p := range PlayersBeingAttacked(g, you) {
+		if p != you && YouHaveTheInitiative(g, p) {
 			return true
 		}
 	}

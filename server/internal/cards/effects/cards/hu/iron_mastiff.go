@@ -16,13 +16,14 @@ import (
 //	 10—19 | This creature deals damage equal to its power to defending player.
 //	 20 | This creature deals damage equal to its power to each opponent."
 //
-// One d20 for each player being attacked by any creature this combat, a
-// planeswalker's or battle's controller included (CR 506.2a defending
-// players), all rolled together and every roll but the highest ignored
-// (RollDice{IgnoreLowest: n-1}, CR 706.6). The result is read from the kept roll
-// (CR 706.3a). The Mastiff deals the damage, as many as its power as the ability
-// resolves (or its last known power if it has left); "defending player" is the
-// player it is attacking.
+// One d20 for each player being attacked by any creature this combat, all
+// rolled together and every roll but the highest ignored
+// (RollDice{IgnoreLowest: n-1}, CR 706.6). The result is read from the kept
+// roll (CR 706.3a). The Mastiff deals the damage, as many as its power as the
+// ability resolves (or its last known power if it has left); "defending
+// player" is the player it is attacking. A creature attacking a planeswalker
+// or a battle attacks no player (CR 508.6), and with no player being attacked
+// nothing is rolled.
 //
 // No simplification.
 func init() {
@@ -32,16 +33,15 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.WheneverThisAttacks("Iron Mastiff — roll a d20 for each player being attacked and keep the highest", func(g *game.Game, item *game.StackItem) error {
-				attacked := map[uuid.UUID]bool{}
-				for _, c := range g.BattlefieldCardsForEffect() {
-					if c.AttackingTarget == uuid.Nil {
-						continue
+				n := len(effects.PlayersBeingAttacked(g, uuid.Nil))
+				if n == 0 {
+					// The player the Mastiff itself attacked still counts once
+					// it has left combat.
+					if item.Trigger == nil || effects.AttackedPlayer(g, item.Trigger.Event) == uuid.Nil {
+						return nil
 					}
-					if p := g.DefendingPlayerForAttackForEffect(c.AttackingTarget); p != uuid.Nil {
-						attacked[p] = true
-					}
+					n = 1
 				}
-				n := max(len(attacked), 1)
 				return effects.RollDice{Sides: 20, N: n, IgnoreLowest: n - 1, Then: ironMastiffRolled}.Apply(effects.NewContext(g, item))
 			}),
 		},

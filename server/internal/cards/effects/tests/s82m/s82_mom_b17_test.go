@@ -428,8 +428,13 @@ func TestInvasionOfUlgrothaDamagesAnyOtherTargetAndGainsThree(t *testing.T) {
 func TestInvasionOfUlgrothaCannotDamageItself(t *testing.T) {
 	g := effectstest.NewCatalogGame(t)
 	_, _, siege := momB17Enter(t, g, momB17Row(cardshu.InvasionOfUlgrothaOracleID, "Invasion of Ulgrotha", "Grandmother Ravi Sengir", "{4}{B}", "5", "Legendary Creature — Human Wizard", "3", "3"))
-	momB17PickCard(t, g, siege)
-	effectstest.PassPriorityAroundTable(t, g)
+	pick := effectstest.LatestPickTarget(g, g.Seats[g.Turn.ActiveSeat].ID)
+	if pick == nil {
+		t.Fatal("no target prompt")
+	}
+	if err := g.ResolvePickTarget(pick.ID, pick.Chooser, game.TargetRef{Kind: game.TargetCard, ID: siege}); err == nil {
+		t.Error("the Siege was accepted as its own other target")
+	}
 	if n := momB17Counters(g, siege, game.CounterDefense); n != 5 {
 		t.Errorf("defense = %d, want the untouched 5", n)
 	}
