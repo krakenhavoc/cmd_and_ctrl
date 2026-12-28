@@ -295,7 +295,9 @@
   import { hasPassMove, stackEmpty } from "../lib/timing";
   import { passHint } from "../lib/dockHint";
   import { tableHeld, tableWaitLine } from "../lib/tableWait";
-  import { consumeManualStop, manualStops } from "../lib/priorityStops";
+  import { consumeManualStop, manualStops, noteGameForStops } from "../lib/priorityStops";
+  import { notePick, pickOpen, pickWaitMs, type PickMark } from "../lib/pickOpen";
+  import { highestSeq } from "../lib/stackArrival";
   import { blockTaxFor, blockTaxNote, finishBlocksParams } from "../lib/blockTax";
   import { attackDefaultStep, attackStepKey } from "../lib/attackDefault";
   import { isActivePlayer } from "../lib/turnSeats";
@@ -735,6 +737,8 @@
   // Plain, like pendingPass; refreshed on every frame by the autopass
   // effect below, which prunes the items that have left.
   let stackSeen = new Map<string, number>();
+  // #9315: the pick auto-pass last waited for. Plain, like stackSeen.
+  let pickMark: PickMark | null = null;
 
   // holdLeft is the rest of the stack hold for the current frame.
   function holdLeft(now: number): number {
@@ -869,6 +873,15 @@
   });
   onDestroy(cancelPendingPass);
 
+  // #9315: the viewer is choosing something for a move they have not sent,
+  // or has attackers staged. Its own derived, so the dock's every update
+  // does not rebuild the gates.
+  const viewerPicking = $derived.by(
+    () =>
+      pickOpen($dockRequests, $abilityPopover, $manaSourcePicker, $cardMenu) ||
+      attackStage.length > 0,
+  );
+
   // The gates and the verdict are derived, not computed inside the
   // effect below, because ADR 0105 §3 reads the verdict too: a frame
   // smart autopass is about to pass shows no highlights.
@@ -945,6 +958,8 @@
         undoneAt !== null &&
         $actionCount === undoneAt.sent &&
         $lastError?.replyTo !== undoneAt.frame,
+      // #9315: nor under a pick for a move they have not sent.
+      picking: viewerPicking,
       step,
       autopassToggle: autopassEnabled,
       viewerIsActive,
@@ -1003,8 +1018,13 @@
   // for has emptied, it turns itself off. The hold only matters on a
   // non-empty stack, so clearing it on the empty frame changes no
   // verdict on that frame.
+  // #9319: it, the pins and Skip to my turn end with the game they were
+  // set in. The next game of a match keeps this page open.
   $effect(() => {
-    noteStackForHold(stackIsLive(view));
+    if ($snapshot && noteGameForStops(`${gameID}/${$snapshot.match?.game ?? 1}`)) {
+      autopassEnabled = false;
+    }
+    noteStackForHold(stackIsLive(view), highestSeq(view?.log));
   });
 
   $effect(() => {
@@ -1020,6 +1040,22 @@
     const now = Date.now();
     stackSeen = noteStackSeen(stackSeen, view, now);
     const hold = holdLeft(now);
+    // #9315: a cancelled pick starts the wait afresh, Skip to my turn's too,
+    // so the pass it stopped does not go off the moment it closes.
+    const pick = {
+      open: !!gates.picking,
+      seq: $lastSeq,
+      sent: client.actionsSent,
+      now,
+      held: gates.holdPriority,
+    };
+    pickMark = gates.viewerHasPriority ? notePick(pickMark, pick) : null;
+    const pickWait = pickWaitMs(pickMark, pick);
+    const wait = Math.max(gates.autopassToggle ? 0 : hold, pickWait);
+    if (pickWait === Infinity && (verdict === "pass" || (isBluff(verdict) && !verdict.manual))) {
+      cancelPendingPass();
+      return;
+    }
 
     if (isBluff(verdict)) {
       if (verdict.manual) {
@@ -1032,16 +1068,16 @@
         // A timed bluff and the stack hold end in the same pass: the
         // longer of the two waits, not their sum.
         armTimedPass("bluff", () =>
-          combinedPassDelayMs(bluffDelayMs(gp.bluffDelayMinMs, gp.bluffDelayMaxMs), hold),
+          combinedPassDelayMs(bluffDelayMs(gp.bluffDelayMinMs, gp.bluffDelayMaxMs), wait),
         );
       }
       return;
     }
-    if (verdict === "pass" && hold > 0 && !gates.autopassToggle) {
+    if (verdict === "pass" && wait > 0) {
       // ADR 0119 §2: someone else's item has not been up for the hold
       // yet. Wait out the rest; `next` still passes at once. Skip to
       // my turn does not wait (#3316): it resolves everything it can.
-      armTimedPass("hold", () => hold);
+      armTimedPass("hold", () => wait);
       return;
     }
     cancelPendingPass();
@@ -1085,6 +1121,7 @@
   function toggleAutopass(): void {
     // Skip to my turn is the player asking for passes again.
     undoneAt = null;
+    pickMark = null;
     autopassEnabled = !autopassEnabled;
   }
 
@@ -1790,7 +1827,8 @@
       hasPriority: gates.viewerHasPriority,
       tableBusy: gates.tableBusy,
       hasPendingChoice: gates.hasPendingChoice,
-      verdict: autopassVerdict,
+      // #9315: opening a pick is not the table stopping on the viewer.
+      verdict: autopassDecision({ ...gates, picking: false }),
       promptIDs: (view?.pending_choices ?? []).filter((c) => mine.has(c.chooser)).map((c) => c.id),
     })) {
       play(cue);

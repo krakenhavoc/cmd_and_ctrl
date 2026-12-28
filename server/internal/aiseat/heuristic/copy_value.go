@@ -43,7 +43,8 @@ func (p *Policy) copyPickValue(st *state, t targetRef, e *protocol.TargetPurpose
 	if c := st.stack[t.ID]; c != nil {
 		var ps purposeSet
 		x := 0
-		if it := st.spellItemOf(c); it != nil {
+		it := st.spellItemOf(c)
+		if it != nil {
 			x = it.XValue
 			for _, pv := range stackItemPurposes(c, it) {
 				ps.add(pv)
@@ -51,7 +52,11 @@ func (p *Policy) copyPickValue(st *state, t targetRef, e *protocol.TargetPurpose
 		} else if c.Purpose.Priced() {
 			ps.add(c.Purpose)
 		}
-		return max(0, p.resolvedValueFor(st, c, x, ps, false, false)), true
+		// #9182 (doomed_twice.go): a copied sweep takes what the original
+		// leaves.
+		return max(0, p.copiedSweepValue(st, it, func() float64 {
+			return p.resolvedValueFor(st, c, x, ps, false, false)
+		})), true
 	}
 	it := st.stackItem(t.ID)
 	if it == nil || it.Kind == "spell" {
@@ -67,7 +72,9 @@ func (p *Policy) copyPickValue(st *state, t targetRef, e *protocol.TargetPurpose
 		}
 		return 0, false
 	}
-	return max(0, p.purposeValue(st, ps, it.XValue, nil, false)+team), true
+	return max(0, p.copiedSweepValue(st, it, func() float64 {
+		return p.purposeValue(st, ps, it.XValue, nil, false)
+	})+team), true
 }
 
 // copiedTeamCountersValue is #6809's Config.PriceCopiedTeamCounters: a

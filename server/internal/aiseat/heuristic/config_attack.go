@@ -526,6 +526,15 @@ type AttackConfig struct {
 	// Off, the arena's `heuristic-nomassgoad`, the cast keeps the flat
 	// proxy. On in DefaultConfig; off in BaselineConfig.
 	PriceMassGoad bool
+	// GoadBufferSeat keeps alive this turn the one of two opponents left
+	// whose death would turn the other's army, goaded by the bot, at the
+	// bot (goad_buffer.go, #8697): no push or margin at it, no attack that
+	// brings it to lethal, and a modal trigger's damage-to-each-opponent
+	// bullet that would kill it is charged LethalBonus. On in
+	// DefaultConfig; off (the baseline and
+	// `heuristic-without:GoadBufferSeat`) such a seat is attacked like any
+	// other.
+	GoadBufferSeat bool
 	// GoadedReturnNeedsTwo declines a spell that returns an opponent's
 	// creature to them goaded and unable to attack the bot
 	// (Purpose.ReturnsGoadedToOpponent, Immortal Obligation) when only one
@@ -1147,6 +1156,14 @@ type AttackConfig struct {
 	// by the blocker it taps and the attack it turns away (goad_rows.go,
 	// #7627). Off (the baseline) it is priced as removal of the creature.
 	PriceGoadRows bool
+	// AttackCopyEntry adds to AttackBounceOff's attack triggers what a
+	// self_attacks row's token copy deals as it enters (attack_copy_entry.go,
+	// #8699): Satya, Aetherflux Genius copying a Pyrogoyf of power 5 sets
+	// off both Pyrogoyfs, 10 damage at the table, whatever blocks, and the
+	// flat reserve no longer keeps her home unpriced. On in DefaultConfig;
+	// off (the baseline and `heuristic-without:AttackCopyEntry`) only
+	// AttackCopyKill reads the copy, and only for a kill.
+	AttackCopyEntry bool
 }
 
 // attackDefaults sets the shipped values.
@@ -1258,6 +1275,8 @@ func attackDefaults(c *AttackConfig) {
 	c.HoldForcedAttackMana = true
 	// #7154 (mass_goad.go).
 	c.PriceMassGoad = true
+	// #8697: the seat that soaks the goaded army stays alive.
+	c.GoadBufferSeat = true
 	// judged62: Immortal Obligation heads-up is a gift.
 	c.GoadedReturnNeedsTwo = true
 	// #7535: "the goad ends" is no threat.
@@ -1436,6 +1455,8 @@ func attackDefaults(c *AttackConfig) {
 	c.PriceEntryAttacks = true
 	c.StripAttackerShield = true
 	c.PriceGoadRows = true
+	// #8699: Satya's copy of Pyrogoyf deals its power twice.
+	c.AttackCopyEntry = true
 }
 
 // attackBaseline turns off what BaselineConfig leaves out.
@@ -1553,6 +1574,7 @@ func attackBaseline(c *AttackConfig) {
 	c.PriceForcedAttacks = false
 	c.HoldForcedAttackMana = false
 	c.PriceMassGoad = false
+	c.GoadBufferSeat = false
 	c.GoadedReturnNeedsTwo = false
 	c.GoadEndsNoThreat = false
 	c.AttackTaxKeepsRemoval = false
@@ -1592,4 +1614,5 @@ func attackBaseline(c *AttackConfig) {
 	c.PriceEntryAttacks = false
 	c.StripAttackerShield = false
 	c.PriceGoadRows = false
+	c.AttackCopyEntry = false
 }

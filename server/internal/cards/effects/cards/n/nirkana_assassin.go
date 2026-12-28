@@ -20,12 +20,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.WhenYouGainLifeOnly(effects.On(game.EventChangeLife, effects.YouGainedLife, "Nirkana Assassin — gains deathtouch until end of turn",
-				func(g *game.Game, item *game.StackItem) error {
-					if !effects.OnBattlefield(g, item.SourceCardID) || effects.SourceIsNewObject(g, item) {
-						return nil
-					}
-					return effects.GrantKeywordUntilEOT{Target: item.SourceCardID, Keywords: []string{"deathtouch"}, Label: "Nirkana Assassin — deathtouch"}.Apply(effects.NewContext(g, item))
-				})),
+				effects.Do(effects.ThisKeywordsUntilEOT{Keywords: []string{"deathtouch"}, Label: "Nirkana Assassin — deathtouch"}))),
 		},
 	})
 }

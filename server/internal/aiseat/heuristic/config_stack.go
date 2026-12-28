@@ -188,6 +188,12 @@ type StackConfig struct {
 	// off in BaselineConfig and the arena's
 	// `heuristic-without:StackDestroyRows`.
 	StackDestroyRows bool
+	// StackDoomReadsEachExile extends it to an enters trigger that exiles
+	// up to one permanent of each opponent (doomed_twice.go, #9182):
+	// Bronzebeak Foragers, Grasp of Fate. Off (the baseline and
+	// `heuristic-without:StackDoomReadsEachExile`), the bot aimed Path to
+	// Exile at a creature its own Foragers trigger was exiling.
+	StackDoomReadsEachExile bool
 	// StackSelfSacrifice extends PriceStackDoom's read of the stack to a
 	// permanent's own trigger that sacrifices it because its controller
 	// can't pay (self_sacrifice_doom.go, #7963): Eldrazi Monument's
@@ -205,6 +211,12 @@ type StackConfig struct {
 	// under a Chalice trigger dooms its target, and the bot sacrificed
 	// Drowner of Hope "dying anyway" to a Swords the Chalice countered.
 	DoomSkipsCounteredSpells bool
+	// DoomWaitsForWard leaves out of the same read a spell or ability that
+	// a ward trigger still above it may counter (its counters_item names
+	// it), until that trigger has left the stack (doom_ward.go, #9176).
+	// On in DefaultConfig; off in BaselineConfig and as the arena's
+	// `heuristic-without:DoomWaitsForWard`.
+	DoomWaitsForWard bool
 	// RemovalPastCounter casts held removal while its pick's controller
 	// can't pay for a counter ability it has on the battlefield.
 	RemovalPastCounter bool
@@ -316,12 +328,16 @@ func stackDefaults(c *StackConfig) {
 	c.RestacksAcrossCopies = true
 	// #7831: a loyalty destroy and an enters destroy on the stack.
 	c.StackDestroyRows = true
+	// #9182: and an enters exile of each opponent's permanent.
+	c.StackDoomReadsEachExile = true
 	// #7963: a permanent its own upkeep trigger sacrifices.
 	c.StackSelfSacrifice = true
 	// #3615: undeclared removal on the stack counts.
 	c.PriceStackRemoval = true
 	// #7855: a spell a Chalice trigger counters dooms nothing.
 	c.DoomSkipsCounteredSpells = true
+	// #9176: nor, for now, one a ward trigger may counter.
+	c.DoomWaitsForWard = true
 	// #6691: an opponent's stack item releases it only when the item
 	// targets its pick.
 	c.HoldRemovalThroughStack = true
@@ -378,8 +394,10 @@ func stackBaseline(c *StackConfig) {
 	c.GrantsOnStack = false
 	c.RestacksAcrossCopies = false
 	c.StackDestroyRows = false
+	c.StackDoomReadsEachExile = false
 	c.StackSelfSacrifice = false
 	c.DoomSkipsCounteredSpells = false
+	c.DoomWaitsForWard = false
 	c.HoldRemovalThroughStack = false
 	c.CastPunisherReleasesHold = false
 	c.ReadsManaValueCounters = false

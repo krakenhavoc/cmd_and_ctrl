@@ -3681,6 +3681,13 @@ func renderLogTextOf(e *LogEvent, cardName, targetName string) string {
 			}
 			return fmt.Sprintf("%s won the game", actor)
 		}
+		if e.Cause == game.OutcomeCauseStarEnemiesOut {
+			// ADR 0252 §3: both of the winner's enemies have left.
+			if len(e.seatNames) > 1 {
+				return fmt.Sprintf("%s won the game: both of their enemies are out", naturalList(e.seatNames))
+			}
+			return fmt.Sprintf("%s won the game: both of their enemies are out", actor)
+		}
 		return fmt.Sprintf("%s won the game: last player standing", actor)
 	case LogWinPrevented:
 		return fmt.Sprintf("%s would have won the game (%s), but can't (%s)",
@@ -4152,6 +4159,12 @@ func renderSettingsText(e LogEvent) string {
 			return fmt.Sprintf("%s turned on Planechase", who)
 		}
 		return fmt.Sprintf("%s turned off Planechase", who)
+	case game.SettingStar:
+		// ADR 0252 §1.
+		if e.Choice == "true" {
+			return fmt.Sprintf("%s turned on Star", who)
+		}
+		return fmt.Sprintf("%s turned off Star", who)
 	case game.SettingVanguard:
 		// ADR 0232 §1.
 		if e.Choice == "true" {

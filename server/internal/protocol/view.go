@@ -3187,9 +3187,20 @@ type StackItemView struct {
 	// answers (a granted or borrowed ability, a delayed or reflexive
 	// trigger, a rule's item), and an item whose source the table cannot
 	// see (face down, or in a hand or library nobody else knows).
-	AbilityText string          `json:"ability_text,omitempty"`
-	Targets     []TargetRefView `json:"targets,omitempty"`
-	Modes       []int           `json:"modes,omitempty"`
+	AbilityText string `json:"ability_text,omitempty"`
+	// FirstResolutionsUpTo is N for a triggered item whose row does one
+	// thing "if this is the first [or second …] time this ability has
+	// resolved this turn" and another otherwise (Rose Room Treasurer's
+	// Treasure, then its "you may pay {X}"), and ResolvedThisTurn is how
+	// many times that row of this source object has resolved this turn
+	// (Game.ResolvedThisTurn, the count its effect reads). Both are set
+	// only on a pending trigger, and only for such a row (#8725): the
+	// trigger-order suggestion reads them to tell which branch the item
+	// takes. Public: every player saw each resolution.
+	FirstResolutionsUpTo int             `json:"first_resolutions_up_to,omitempty"`
+	ResolvedThisTurn     int             `json:"resolved_this_turn,omitempty"`
+	Targets              []TargetRefView `json:"targets,omitempty"`
+	Modes                []int           `json:"modes,omitempty"`
 	// ModeLabels is the oracle bullet of each chosen mode, in
 	// printed (resolution) order and with repeats — what "modes: 0, 2" used to
 	// make the table guess. The caster's hand card is gone by the
@@ -3226,6 +3237,13 @@ type StackItemView struct {
 	// #7855), that spell's stack id. It has no target to say so. Empty
 	// on every other item.
 	CountersSpell string `json:"counters_spell,omitempty"`
+	// CountersItem is, on a triggered item that counters the spell or
+	// ability that made a permanent its target (ward, printed, granted or
+	// face-down, and Kira's; #9176), that item's stack id. It has no
+	// target to say so. A ward's counter waits on a payment, so the item
+	// may yet resolve. Empty on every other item, a CountersSpell one
+	// included.
+	CountersItem string `json:"counters_item,omitempty"`
 	// DamageCantBePrevented is true for a spell whose own text says
 	// its damage can't be prevented, under its condition as it stands
 	// now (Combust; Banefire with X of 5 or more; ADR 0107 §5
@@ -3409,6 +3427,11 @@ type PlayerView struct {
 	// without the rule, and empty for an emperor between two generals.
 	// Public.
 	AttackNeighbours []string `json:"attack_neighbours,omitempty"`
+	// StarEnemies lists this player's two enemies at a Star table, the
+	// two players not seated next to them, fixed by the starting seats
+	// (ADR 0252 §2): the player wins once both have left. Omitted at
+	// every other table. Public.
+	StarEnemies []string `json:"star_enemies,omitempty"`
 	// Coolness is the player's coolness, a percentage (Rainbow Dash, S82
 	// #5458): omitted at 0%. Public: every viewer gets the same number.
 	Coolness int `json:"coolness,omitempty"`
@@ -13836,6 +13859,8 @@ func viewOfStackItemsInStackOrder(g *game.Game) []StackItemView {
 		v.CantBeCountered = g.AbilityCantBeCounteredForEffect(item.ID) // #2014
 		if id, ok := g.CounteredSpellForEffect(item); ok {
 			v.CountersSpell = id.String() // #7855
+		} else if id, ok := g.CounteredItemForEffect(item); ok {
+			v.CountersItem = id.String() // #9176
 		}
 		entries = append(entries, entry{item.Seq, v})
 	}
@@ -13869,6 +13894,9 @@ func viewOfStackItemSlice(g *game.Game, items []*game.StackItem) []StackItemView
 		}
 		v := viewOfStackItem(it)
 		v.AbilityText = abilityTextOf(g, it)
+		if n, upTo, ok := g.OwnResolutionsBranchLocked(it); ok {
+			v.ResolvedThisTurn, v.FirstResolutionsUpTo = n, upTo
+		}
 		out = append(out, v)
 	}
 	if len(out) == 0 {
@@ -14173,6 +14201,7 @@ func viewOfPlayer(g *game.Game, p *game.Player, ids *idStrings) PlayerView {
 		RangeOfInfluence:      g.RangeOfInfluenceLocked(p),
 		InRange:               g.InRangeIDsLocked(p),
 		AttackNeighbours:      g.AttackNeighbourIDsLocked(p),
+		StarEnemies:           g.StarEnemyIDsLocked(p),
 		Coolness:              p.Coolness,
 		HeadChef:              g.HeadChef != uuid.Nil && g.HeadChef == p.ID,
 		Guild:                 g.GuildForEffect(p.ID),
@@ -18442,6 +18471,9 @@ type TableSettingsView struct {
 	// Emperor is the Emperor option (CR 809, ADR 0250): omitted when off.
 	// Fixed once the game is active.
 	Emperor bool `json:"emperor,omitempty"`
+	// Star is the Star option (ADR 0252): omitted when off. Fixed once
+	// the game is active.
+	Star bool `json:"star,omitempty"`
 	// Format is the table's format (ADR 0222 §1): "standard", or
 	// omitted for Commander, the default, so a Commander table's wire
 	// is what it was. Fixed once the game is active.
@@ -18585,6 +18617,7 @@ func viewOfTableSettings(s game.TableSettings) *TableSettingsView {
 		Archenemy:      s.Archenemy,
 		TwoHeadedGiant: s.TwoHeadedGiant,
 		Emperor:        s.Emperor,
+		Star:           s.Star,
 		Format:         string(storedFormatOf(s)),
 		BestOf:         storedBestOfOf(s),
 		Casual:         s.Casual,

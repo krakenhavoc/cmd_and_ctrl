@@ -45,7 +45,7 @@ func (p *Policy) exiledAnyway(st *state, c *protocol.CardView) bool {
 	}
 	for i := range st.view.StackItems {
 		it := &st.view.StackItems[i]
-		if it.Controller == st.me {
+		if it.Controller == st.me || st.doomWaits(i) { // #9176 (doom_ward.go)
 			continue
 		}
 		named := false

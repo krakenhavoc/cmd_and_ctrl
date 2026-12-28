@@ -111,7 +111,8 @@ func (p *Policy) declineDrawsValue(st *state, ch *protocol.PendingChoiceView) fl
 	if dies || decks {
 		return -p.cfg.LethalBonus
 	}
-	return kept*st.w.Hand - punish
+	// #9181 (decline_draw_room.go): a card past the hand's room is discarded.
+	return p.declinedCards(st, kept)*st.w.Hand - punish
 }
 
 // putGain is what putting a card from hand onto the battlefield adds

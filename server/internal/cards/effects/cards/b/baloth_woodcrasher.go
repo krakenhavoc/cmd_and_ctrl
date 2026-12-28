@@ -20,15 +20,10 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.Landfall("Baloth Woodcrasher — landfall: +4/+4 and trample until end of turn",
-				func(g *game.Game, item *game.StackItem) error {
-					ctx := effects.NewContext(g, item)
-					if err := (effects.BoostUntilEOT{Target: item.SourceCardID, Power: 4, Toughness: 4,
-						Label: "Baloth Woodcrasher — +4/+4"}).Apply(ctx); err != nil {
-						return err
-					}
-					return effects.GrantKeywordUntilEOT{Target: item.SourceCardID, Keywords: []string{"trample"},
-						Label: "Baloth Woodcrasher — trample"}.Apply(ctx)
-				}),
+				effects.Do(
+					effects.ThisGetsUntilEOT{Power: 4, Toughness: 4, Label: "Baloth Woodcrasher — +4/+4"},
+					effects.ThisKeywordsUntilEOT{Keywords: []string{"trample"}, Label: "Baloth Woodcrasher — trample"},
+				)),
 		},
 	})
 }

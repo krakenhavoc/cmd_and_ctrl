@@ -179,10 +179,27 @@ func TestVoiceOfTheBlessedCrossingFourCountersStillAsks(t *testing.T) {
 
 // Archangel of Thune puts its counter on Voice too, by an amount the check
 // doesn't bound, so beside Voice it keeps asking.
+// Archangel's counter on each creature adds one to Voice, and Voice's own
+// another (#8723's countersAddedTo): from two counters the batch reaches
+// four and Voice gains flying partway through, so it asks; from none it
+// reaches two, and the order changes nothing.
 func TestArchangelOfThuneBesideVoiceStillAsks(t *testing.T) {
-	g, me, _ := t8709Board(t, "Voice of the Blessed", "Archangel of Thune")
+	g, me, ids := t8709Board(t, "Voice of the Blessed", "Archangel of Thune")
+	g.WithWriteLock(func() {
+		if err := g.AddCounterForEffect(ids["Voice of the Blessed"], game.CounterPlusOne, 2); err != nil {
+			t.Fatal(err)
+		}
+	})
+	t8709Settle(t, g)
 	if t8709Gain(t, g, me, 1) == nil {
-		t.Fatal("Archangel beside Voice did not ask")
+		t.Fatal("Archangel beside Voice at two counters did not ask")
+	}
+	g, me, ids = t8709Board(t, "Voice of the Blessed", "Archangel of Thune")
+	if ch := t8709Gain(t, g, me, 1); ch != nil {
+		t.Fatalf("Archangel beside Voice at no counters asked: %q", ch.TriggerOrderWhy)
+	}
+	if got := t8709Counters(g, ids["Voice of the Blessed"]); got != 2 {
+		t.Errorf("Voice has %d counters, want 2", got)
 	}
 }
 
