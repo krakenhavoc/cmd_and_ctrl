@@ -303,6 +303,12 @@ type Position struct {
 	Input     aiseat.Input `json:"input"`
 	Expected  Expected     `json:"expected"`
 	AtCapture AtCapture    `json:"at_capture"`
+	// OwnDeck is the seat's own decklist (ADR 0247 §1), for a position
+	// whose answer depends on what the seat knows its library still
+	// holds (#8457: a tutor cast priced by its find). Run hands it to an
+	// aiseat.OwnDeckReader policy for this position alone. Empty, the
+	// policy is told no deck, as every position before it was.
+	OwnDeck []aiseat.DeckCard `json:"own_deck,omitempty"`
 
 	// accept and reject are the derived indices — computed at Load
 	// by matching, never stored. Path is where the file came from.
@@ -594,15 +600,16 @@ func containsInt(xs []int, i int) bool {
 // two together, because a field added to one and not the other would
 // silently stop being written.
 type envelope struct {
-	ID        string          `json:"id"`
-	V         int             `json:"v"`
-	Tags      []string        `json:"tags,omitempty"`
-	Note      string          `json:"note,omitempty"`
-	Gate      []string        `json:"gate,omitempty"`
-	Source    Source          `json:"source"`
-	Input     json.RawMessage `json:"input"`
-	Expected  Expected        `json:"expected"`
-	AtCapture AtCapture       `json:"at_capture"`
+	ID        string            `json:"id"`
+	V         int               `json:"v"`
+	Tags      []string          `json:"tags,omitempty"`
+	Note      string            `json:"note,omitempty"`
+	Gate      []string          `json:"gate,omitempty"`
+	Source    Source            `json:"source"`
+	Input     json.RawMessage   `json:"input"`
+	Expected  Expected          `json:"expected"`
+	AtCapture AtCapture         `json:"at_capture"`
+	OwnDeck   []aiseat.DeckCard `json:"own_deck,omitempty"`
 }
 
 // inputSentinel stands in for the compact input while the envelope is
@@ -626,6 +633,7 @@ func (p Position) Marshal() ([]byte, error) {
 		Input:     json.RawMessage(inputSentinel),
 		Expected:  p.Expected,
 		AtCapture: p.AtCapture,
+		OwnDeck:   p.OwnDeck,
 	}, "", "  ")
 	if err != nil {
 		return nil, fmt.Errorf("suite: marshal %s: %w", p.ID, err)
