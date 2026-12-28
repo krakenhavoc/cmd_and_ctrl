@@ -16,7 +16,8 @@ import (
 //
 // The tutor is a SearchLibrary over a land that is basic or has the land
 // type Sphere or Locus. The second ability has no duration, so its effect
-// lasts as long as the object does (CR 611.2a): a layer 4 type change, a
+// lasts as long as the object does (CR 611.2a): a layer 4 type change that
+// keeps its other card types and replaces its creature types (CR 205.1b), a
 // layer 7b 9/9 and a layer 6 removal of every ability that hands back
 // indestructible and toxic 9 as the same effect's grant (CR 613.1f), pinned
 // to the artifact. The gate is read as the ability is activated and is not
@@ -55,17 +56,17 @@ func init() {
 					if !effects.OnBattlefield(g, id) {
 						return nil
 					}
+					ctx := effects.NewContext(g, item)
 					return effects.ScopedEffectFor{
 						Target: id,
-						Mods: []game.Mod{
-							game.SetTypesMod([]string{"Artifact", "Creature"}, []string{"Phyrexian", "Construct"}),
+						Mods: append(effects.ArtifactCreatureMods(ctx.TextSubtypes("Phyrexian", "Construct")...),
 							game.SetBasePowerMod(9),
 							game.SetBaseToughnessMod(9),
 							game.LoseAllAbilitiesMod("indestructible", "toxic 9"),
-						},
+						),
 						Duration: g.PinnedTo(game.IndefiniteDuration(), id),
 						Label:    "Monument to Perfection — becomes a 9/9 Phyrexian Construct artifact creature with indestructible and toxic 9",
-					}.Apply(effects.NewContext(g, item))
+					}.Apply(ctx)
 				},
 			},
 		},
