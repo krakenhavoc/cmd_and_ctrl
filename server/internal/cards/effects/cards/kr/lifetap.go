@@ -28,7 +28,7 @@ func init() {
 					return false
 				}
 				c, ok := g.LookupCardForEffect(ev.CardID)
-				return ok && c.IsLand() && c.Controller != source.Controller && c.HasSubtype(source.TextSubtype("Forest"))
+				return ok && c.IsLand() && g.IsOpponent(source.Controller, c.Controller) && c.HasSubtype(source.TextSubtype("Forest"))
 			}, "Lifetap — gain 1 life", effects.Do(effects.GainLife{Amount: 1})),
 		},
 	})

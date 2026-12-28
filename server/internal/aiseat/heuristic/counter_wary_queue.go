@@ -2,6 +2,7 @@ package heuristic
 
 import (
 	"fmt"
+	"slices"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
@@ -64,10 +65,18 @@ func (p *Policy) counterQueueCast(st *state, moves []legal.Move, d int, card *pr
 			// It would be cast as the decision: better than the pass.
 			return aiseat.Decision{Index: j, Reason: fmt.Sprintf("hold %s, %s: %s, which would not wait (+%.2f)", card.Name, why, moves[j].Label, vals[j])}, true
 		}
-		waiting = append(waiting, queued{idx: j, card: jk, cost: jcost, risk: jr, commander: commander})
 		if cheapest < 0 || jcost < cheapest {
 			cheapest = jcost
 		}
+		if k := slices.IndexFunc(waiting, func(w queued) bool { return w.card.InstanceID == jk.InstanceID }); k >= 0 && p.cfg.BaitHoldsWholeCard {
+			// #8720 (counter_wary_card.go): a card queues once, as its
+			// best-priced cast.
+			if vals[j] > vals[waiting[k].idx] {
+				waiting[k] = queued{idx: j, card: jk, cost: jcost, risk: jr, commander: commander}
+			}
+			continue
+		}
+		waiting = append(waiting, queued{idx: j, card: jk, cost: jcost, risk: jr, commander: commander})
 	}
 	if len(waiting) == 0 {
 		return aiseat.Decision{}, false

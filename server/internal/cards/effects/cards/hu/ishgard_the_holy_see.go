@@ -41,6 +41,7 @@ func init() {
 		OracleID:     IshgardOracleID + "#1",
 		Name:         "Faith & Grief",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets}, // #8713: wholly on its optional targets
 		Targets: effects.TargetCardInGraveyard("up to two target artifact and/or enchantment cards from your graveyard",
 			effects.YouOwn(), effects.Or(effects.Artifact(), effects.Enchantment())).WithCount(0, 2),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

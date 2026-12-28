@@ -1,0 +1,2 @@
+date,tool,rev,table,seats,games,estimate,note
+2026-12-27T13:08:11Z,arena,feat/bot-r11-judged109-1@ab4f50e11cb4,emperor,6,12,0,heuristic-without:TeamMassGoad heuristic-without:TeamMassGoad heuristic-without:TeamMassGoad heuristic heuristic heuristic

@@ -30,7 +30,9 @@ func init() {
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.DestroyAllMatching{Match: effects.Creature(), CantBeRegenerated: true, ThenTail: ctx.Tail(effects.DeathBegetsLifeDraw)}.Apply(ctx)
 		},
-		Activated: []effects.ActivatedAbility{effects.Cycling("{3}{B}{B}")},
+		// #8705: the cycling row declares its cycle trigger's -2/-2 too.
+		Activated: []effects.ActivatedAbility{effects.CycledPayoff(effects.Cycling("{3}{B}{B}"),
+			game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepMinus, Amount: 2}})},
 		Triggered: []game.TriggeredAbility{
 			effects.InGraveyard(effects.On(game.EventCycle, effects.Self,
 				"Decree of Pain — cycled: all creatures get -2/-2 until end of turn",

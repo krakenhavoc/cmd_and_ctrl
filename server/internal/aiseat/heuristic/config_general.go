@@ -108,6 +108,16 @@ type GeneralConfig struct {
 	// only the other team's permanents. On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-without:TeamTriggerLosses`.
 	TeamTriggerLosses bool
+	// TeamMassGoad, with TeamAware, prices a mass goad at a team table
+	// (team_mass_goad.go, #8814): a goaded creature whose controller can
+	// attack only the bot's team turns no attack away from it, so it gets
+	// no second share; a teammate's creature is not goaded; and when the
+	// goaded power that can reach a teammate (inside its controller's
+	// range of influence, CR 801) is at least that teammate's life, the
+	// cast is priced as the heads-up forced attack is. At a free-for-all
+	// table it changes nothing. On in DefaultConfig; off in BaselineConfig
+	// and the arena's `heuristic-without:TeamMassGoad`.
+	TeamMassGoad bool
 	// XSearchWaits holds, in the bot's own turn, an X spell that searches
 	// the library for a card of mana value X or less (Green Sun's Zenith,
 	// Finale of Devastation) while next turn's X is at least twice this
@@ -410,6 +420,10 @@ type GeneralConfig struct {
 	// `heuristic-without:BaitPassesWaitTest`) any cheaper cast is bait,
 	// and the commander was cast into 79% counter risk.
 	BaitPassesWaitTest bool
+	// BaitHoldsWholeCard skips every cast of a card when BaitPassesWaitTest
+	// skips one of them, so the weakest mode or target of a held modal
+	// spell is no bait for it (counter_wary_card.go, #8720).
+	BaitHoldsWholeCard bool
 	// FreeHandCastFirst casts a spell that lets the bot cast another card
 	// from its hand free before that card (free_hand_cast_first.go).
 	FreeHandCastFirst bool
@@ -653,8 +667,12 @@ func generalDefaults(c *GeneralConfig) {
 	c.TeamLosses = true
 	// #8643: and so are those its own triggers cause.
 	c.TeamTriggerLosses = true
+	// #8814: and a mass goad sends the attacks at the bot's team.
+	c.TeamMassGoad = true
 	// #8142: and a key spell is no bait the wait rule would hold.
 	c.BaitPassesWaitTest = true
+	// #8720: and no other variant of a card it holds.
+	c.BaitHoldsWholeCard = true
 	c.FreeHandCastFirst = true
 	c.CommanderFreesHolds = true
 	c.SpecialActionValue = 1.00
@@ -768,7 +786,9 @@ func generalBaseline(c *GeneralConfig) {
 	c.StarAware = false
 	c.TeamLosses = false
 	c.TeamTriggerLosses = false
+	c.TeamMassGoad = false
 	c.BaitPassesWaitTest = false
+	c.BaitHoldsWholeCard = false
 	c.FreeHandCastFirst = false
 	c.CommanderFreesHolds = false
 	// #4978: riders priced at nothing.

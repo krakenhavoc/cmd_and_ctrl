@@ -54,6 +54,15 @@ type HandConfig struct {
 	// `heuristic-without:PriceHandDiscardRows`) such a row is ActivateBase
 	// plus its targets, and the card is free.
 	PriceHandDiscardRows bool
+	// PriceCycledPayoffs prices a cycling row by what the card's own
+	// "when you cycle this card" trigger does beside its draw, as the
+	// row declares it (Purpose.CycledPayoff: Shark Typhoon's X/X Shark at
+	// the cycling's X, Decree of Pain's -2/-2 sweep, Valor's Flagship's X
+	// Pilots; cycled_payoff.go, #8705). It is read through
+	// PriceHandDiscardRows. Off (the zero value and
+	// `heuristic-without:PriceCycledPayoffs`) such a row is priced by its
+	// draw alone.
+	PriceCycledPayoffs bool
 	// DiscardByDistance prices a card the bot discards from its own
 	// hand by how far it is from castable (#2691, card_choices.go
 	// handKeepValue): DistanceDiscount per mana it is short, counting
@@ -420,6 +429,13 @@ type HandConfig struct {
 	// the lands that make mana alone, as #6702 did; the arena's
 	// `heuristic-filterlandsnone`.
 	KeepCountsFilterLands bool
+	// KeepReadsSplitHalves reads a split card in an opening hand by the
+	// halves it can be cast as from hand (mulligan_split.go, #8811): two
+	// Swamps cast Polluted Cistern's {1}{B} door, though the card's
+	// joined cost (CR 709.4b) is {1}{B}{4}{B}. It feeds the keep tests and
+	// the bottom pick's no-play cost. Off reads the joined cost, as
+	// before; the arena's `heuristic-without:KeepReadsSplitHalves`.
+	KeepReadsSplitHalves bool
 	// MulliganNoLandTo mulligans a hand with no land that makes mana
 	// while the hand the mulligan leads to holds at least this many
 	// cards, past MaxMulligans and the stop at six (#6702): a seven
@@ -492,6 +508,8 @@ func handDefaults(c *HandConfig) {
 	c.SelfReplacingDiscards = true
 	// #8649: a hand row pays for the card it discards.
 	c.PriceHandDiscardRows = true
+	// #8705: and a cycling row by its own cycle trigger's payoff.
+	c.PriceCycledPayoffs = true
 	c.DiscardByDistance = true
 	c.DistanceDiscount = 0.60
 	c.DiscardSpellPerMana = 1.00
@@ -583,6 +601,8 @@ func handDefaults(c *HandConfig) {
 	c.KeepCountsManaLands = true
 	// #7344: a filter land beside a land that pays it is a land.
 	c.KeepCountsFilterLands = true
+	// #8811: a split card is castable by a half.
+	c.KeepReadsSplitHalves = true
 	c.MulliganNoLandTo = 5
 	// #6702: a one-land six is mulliganed to five.
 	c.MulliganOneLandTo = 5
@@ -610,6 +630,7 @@ func handBaseline(c *HandConfig) {
 	// ADR 0126's amendment of 2026-10-12 (#2457): self-replacing discards.
 	c.SelfReplacingDiscards = false
 	c.PriceHandDiscardRows = false
+	c.PriceCycledPayoffs = false
 	c.DiscardByDistance = false
 	c.DeadWipeKeepShare = 0
 	c.PriceOwnUpkeep = false
@@ -664,6 +685,7 @@ func handBaseline(c *HandConfig) {
 	// #6702: every land counted, and a no-land hand kept at six.
 	c.KeepCountsManaLands = false
 	c.KeepCountsFilterLands = false
+	c.KeepReadsSplitHalves = false
 	c.MulliganNoLandTo = 0
 	c.MulliganOneLandTo = 0
 	c.KeepCountsFastMana = false

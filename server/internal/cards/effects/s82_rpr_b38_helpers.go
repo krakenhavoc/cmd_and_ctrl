@@ -7,9 +7,9 @@ import (
 )
 
 // plagueOfVerminOrder is "starting with you" (Plague of Vermin): the
-// spell's controller, then the living opponents in turn order.
+// spell's controller, then every other living player in turn order.
 func PlagueOfVerminOrder(g *game.Game, controller uuid.UUID) []uuid.UUID {
-	return append([]uuid.UUID{controller}, OpponentsInTurnOrder(g, controller)...)
+	return append([]uuid.UUID{controller}, OtherPlayersInTurnOrder(g, controller)...)
 }
 
 // plagueOfVerminAsk asks the player at `pos` of `order` how much life they

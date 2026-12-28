@@ -38,7 +38,7 @@ func (p *Policy) oneShotYields(st *state, moves []legal.Move, d aiseat.Decision,
 	m := moves[d.Index]
 	cp := decode[castParams](m.Params)
 	card := st.castCard(cp)
-	if !fromHand(cp) || !oneShotCard(card) || oneShotRamp(card) {
+	if !fromHand(cp) || !p.oneShotCast(card) || oneShotRamp(card) {
 		return d, false
 	}
 	left := st.myMana - st.manaSpentBy(m)
@@ -49,7 +49,7 @@ func (p *Policy) oneShotYields(st *state, moves []legal.Move, d aiseat.Decision,
 		}
 		op := decode[castParams](moves[i].Params)
 		c := st.castCard(op)
-		if c == nil || !fromHand(op) || !(isCreature(c) || isPermanentSpell(c)) || oneShotCard(c) ||
+		if c == nil || !fromHand(op) || !(isCreature(c) || isPermanentSpell(c)) || p.oneShotCast(c) ||
 			p.castHeld(st, moves[i]) {
 			continue
 		}
