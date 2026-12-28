@@ -31,13 +31,7 @@ import (
 // the bot's own attacks are declared, a creature that may still attack
 // counts only with vigilance, or when it can't attack this turn.
 func (st *state) holdsAttack(c *protocol.CardView) bool {
-	attacksYet := false
-	if st.myTurn {
-		switch st.step {
-		case "untap", "upkeep", "draw", "precombat_main", "begin_combat", "beginning_of_combat":
-			attacksYet = true
-		}
-	}
+	attacksYet := st.myTurn && attacksBeforeHome(st.step)
 	for i := range st.view.Battlefield.Cards {
 		m := &st.view.Battlefield.Cards[i]
 		if m.Controller != st.me || !isCreature(m) || m.Tapped {
