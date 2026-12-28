@@ -41,24 +41,11 @@ func init() {
 
 func splinterTwinCopy(g *game.Game, item *game.StackItem) error {
 	ctx := effects.NewContext(g, item)
-	cursor := effects.B25LastEventSeq(g)
-	if err := (effects.CreateTokenCopy{
+	return effects.CreateTokenCopy{
 		Controller: item.Controller,
 		Copy:       item.SourceCardID,
 		N:          1,
 		Except:     effects.TokenCopyGainsHaste,
-	}).Apply(ctx); err != nil {
-		return err
-	}
-	tokens := effects.B27TokensCreatedByAfter(g, item.Controller, cursor)
-	if len(tokens) == 0 {
-		return nil
-	}
-	return effects.ScheduleDelayedTrigger{
-		At:         game.StepEnd,
-		Controller: item.Controller,
-		Label:      "Splinter Twin — exile the token",
-		Cards:      tokens,
-		Body:       effects.ExileListedCardsBody,
+		Then:       effects.WithTheTokens{Card: "Splinter Twin", Exile: true}.Then(ctx, item.Controller),
 	}.Apply(ctx)
 }

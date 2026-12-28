@@ -38,7 +38,7 @@ func init() {
 			if len(creatures) == 0 {
 				return ctx.Game.BounceToHandForEffect(item.SourceCardID)
 			}
-			return effects.CreateTokenCopiesTogether{Copies: creatures, Except: effects.VowB17SpiritCopyException(true)}.Apply(ctx)
+			return effects.CreateTokenCopiesTogether{Copies: creatures, AsCard: true, Except: effects.VowB17SpiritCopyException(true)}.Apply(ctx)
 		},
 	})
 }

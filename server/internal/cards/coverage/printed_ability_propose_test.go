@@ -526,6 +526,7 @@ var slotPhrases = map[string]string{
 	"SelfCostModifiers":          `(this spell|it) costs|^(affinity|convoke|improvise|undaunted|assist)\b|costs? .*\bless\b`,
 	"EntersWithCountersFromCast": `enters with|counters? on it`,
 	"AsEnters":                   `\bas .*\benters\b`,
+	"EntryForms":                 `\bas .*\benters\b`,
 	"AsTransformsInto":           `\bas .*\btransforms\b`,
 	"CastPermissions":            `\bmay (cast|play)\b`,
 	"GatedCastPermissions":       `\bmay (cast|play)\b`,

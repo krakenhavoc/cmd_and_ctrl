@@ -100,7 +100,9 @@ func sephirothDrainAndMaybeTransform(g *game.Game, item *game.StackItem) error {
 		return nil
 	}
 	src, ok := g.LookupCardForEffect(item.SourceCardID)
-	if !ok || TransformedPermanent(src) || ctx.IsNewSourceObject(item.SourceCardID) {
+	// The face the permanent shows, not the card's: a double-faced copy of
+	// this face transforms whichever way up it lies.
+	if !ok || src.ActiveFace != 0 || ctx.IsNewSourceObject(item.SourceCardID) {
 		return nil
 	}
 	if z := g.FindCardZoneForEffect(item.SourceCardID); z == nil || z.Kind != game.ZoneBattlefield {

@@ -95,9 +95,10 @@ func TestF068RikuCopiesOnceEach(t *testing.T) {
 		t.Error("the copy ability was activated twice")
 	}
 	effectstest.PassPriorityAroundTable(t, g)
-	// The copy may take new targets: keep the opponent.
-	effectstest.AnswerTriggerTargets2(t, g, me.ID, opp.ID)
-	effectstest.PassPriorityAroundTable(t, g)
+	// The card offers no new targets for the copy (CR 707.10c).
+	if effectstest.CopyPromptFor(g, me.ID) != nil {
+		t.Fatal("new targets were offered for Riku's copy")
+	}
 	if opp.Life != 40-6 {
 		t.Errorf("the opponent is at %d, want 34 (the Bolt and its copy)", opp.Life)
 	}

@@ -1020,8 +1020,9 @@ type Game struct {
 
 	// lastKnownAbilities is CR 608.2h last-known information for the
 	// activated and triggered abilities a copy may name after they have
-	// left the stack (S82 gap11 k016, roll_cause.go): an ability that made
-	// a player roll, and a visit ability. Held as each item's on-disk
+	// left the stack (S82 gap11 k016, roll_cause.go): an ability that was
+	// countered ("copy that ability", #9429), one that made a player roll,
+	// and a visit ability. Held as each item's on-disk
 	// mirror, so it is data and a restore rebuilds it from its catalog
 	// row. Keyed by stack item ID; cleared at the turn boundary with
 	// lastKnownStack.

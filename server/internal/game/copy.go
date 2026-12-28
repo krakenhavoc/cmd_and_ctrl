@@ -192,9 +192,10 @@ type PrintedValues struct {
 	PrintedPTKnown bool
 
 	// Layout / Faces / ActiveFace are ADR 0034's multi-face data.
-	// Copied wholesale: copying the front face of a transform card
-	// gives a permanent that can still transform, which is right,
-	// and copying a modal DFC's land back gives a land.
+	// Copied wholesale for a token or a spell copy, which has both faces
+	// (CR 707.8a). A permanent that becomes or enters as a copy takes the
+	// face that is up alone (singleFaced), so copying a modal DFC's land
+	// back gives a land and a Clone of a werewolf can't transform.
 	Layout     string
 	Faces      []Face
 	ActiveFace int
@@ -272,18 +273,31 @@ func CopiableValuesOf(src Card) PrintedValues {
 // ActiveFace. A copy of a back face keeps the key by carrying it in the
 // OracleID (or TokenKey) itself, which every consumer reads as a catalog
 // identity.
+//
+// The question is about the values ON SHOW, never the card under them: a
+// double-faced card that is a copy of Elite Vanguard is copied as Elite
+// Vanguard, though the card itself can still transform (own_face.go).
 func SingleFacedCopiableValuesOf(src Card) PrintedValues {
-	v := CopiableValuesOf(src)
-	if !isDoubleFacedPermanent(src) || src.FaceDownIsPermanent() {
+	return CopiableValuesOf(src).singleFaced()
+}
+
+// singleFaced is SingleFacedCopiableValuesOf for values already read — a
+// permanent's last-known copiable values (PermanentInfo.Copiable), a card's
+// own (OwnPrintedValues) — which keep both faces because a token copy needs
+// them (CR 707.8a). Values with one face, a flip card's halves and a split
+// card's come back unchanged.
+func (v PrintedValues) singleFaced() PrintedValues {
+	if !isDoubleFaced(v.Layout, v.Faces) {
 		return v
 	}
-	if key := borrowedFaceKey(&src); key != "" && v.ActiveFace == src.ActiveFace {
+	shown := Card{Faces: v.Faces, ActiveFace: v.ActiveFace}
+	if key := borrowedFaceKey(&shown); key != "" {
 		// S82 GAP12 (borrowed_face.go): a borrowed back face is another
 		// card's face. The copy reads that card's row and shows that card's
 		// art; CR 712.8e makes its mana value 0, which its mana cost would
 		// not, so it has none.
 		v.OracleID, v.TokenKey = key, ""
-		v.ScryfallID = BorrowedFaceArt(&src, src.ActiveFace)
+		v.ScryfallID = BorrowedFaceArt(&shown, v.ActiveFace)
 		v.ManaCost = ""
 	} else if v.ActiveFace != 0 {
 		// A key is on exactly one of the two fields (see TokenKey);
@@ -362,6 +376,7 @@ func (v PrintedValues) Clone() PrintedValues {
 	out.ProducedMana = copyStringSlice(v.ProducedMana)
 	out.Keywords = copyStringSlice(v.Keywords)
 	out.GrantedAbilities = copyStringSlice(v.GrantedAbilities)
+	out.LostKeywords = copyStringSlice(v.LostKeywords)
 	out.CopyLostAbilities = copyLostAbilities(v.CopyLostAbilities)
 	out.Faces = copyFaceSlice(v.Faces)
 	return out
@@ -555,13 +570,26 @@ func (v *PrintedValues) RemoveSupertype(s string) {
 
 // SetCardTypes is "except it's an artifact" with no "in addition to its
 // other types" (Machine God's Effigy, CR 707.9b): the copy's card types
-// become exactly `types`, supertypes are kept, and the subtypes go with
-// the types they belonged to (CR 205.3d — a subtype that no longer
-// matches a card type is dropped). The mirror of AddCardType, which
-// keeps the old types.
+// become exactly `types`, supertypes are kept, and a subtype goes only
+// with the types it belonged to (CR 205.1a, #9431): a Gingerbrute copied
+// as an artifact is still a Food and no longer a Golem. The mirror of
+// AddCardType, which keeps the old types. An exception that names the
+// subtypes too is SetTypesAndSubtypes.
 func (v *PrintedValues) SetCardTypes(types ...string) {
+	supers, old, subs := ParseTypeLine(v.TypeLine)
+	c := Characteristic{Types: append([]string(nil), types...), Subtypes: subs}
+	c.dropSubtypesOfLostTypes(correlatedSubtypeSets(old))
+	v.setTypeLine(supers, c.Types, c.Subtypes)
+}
+
+// SetTypesAndSubtypes is "except it's a Vehicle artifact and it loses all
+// other card types" (Imposter Mech) and "he's a legendary Human Mercenary
+// Villain creature" (Taskmaster): the exception names the subtypes beside
+// the card types, so both are exactly what it says (CR 205.1a: a new
+// subtype replaces the existing ones of its set). Supertypes are kept.
+func (v *PrintedValues) SetTypesAndSubtypes(types []string, subtypes ...string) {
 	supers, _, _ := ParseTypeLine(v.TypeLine)
-	v.setTypeLine(supers, append([]string(nil), types...), nil)
+	v.setTypeLine(supers, append([]string(nil), types...), append([]string(nil), subtypes...))
 }
 
 // AddSubtype adds a subtype the copy has "in addition to its other

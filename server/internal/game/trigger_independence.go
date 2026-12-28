@@ -6978,6 +6978,8 @@ var cardDefFieldClass = map[string]defFieldClass{
 	// GraveyardManaValue (Irrefutable Evidence, S82 S9-20) is a mana value
 	// read of a card in a graveyard; it triggers nothing.
 	"GraveyardManaValue": defFieldInert,
+	// EntryForms (Primal Clay) is read as the as-enters answer lands.
+	"EntryForms": defFieldInert,
 
 	"Triggered": defFieldReactor, "Replacements": defFieldOwnRules,
 
