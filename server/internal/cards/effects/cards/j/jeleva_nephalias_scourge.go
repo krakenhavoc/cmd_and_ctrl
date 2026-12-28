@@ -70,19 +70,8 @@ func jelevaCast(g *game.Game, item *game.StackItem) error {
 	if !ok {
 		return nil
 	}
-	var cards []game.Card
-	var ids []uuid.UUID
-	for _, c := range g.ExiledWithForEffect(game.PermissionCardRef(ref)) {
-		if c.IsInstant() || c.IsSorcery() {
-			cards = append(cards, *c)
-			ids = append(ids, c.InstanceID)
-		}
-	}
-	if len(cards) == 0 {
-		return nil
-	}
 	controller := ctx.Controller()
-	g.GrantCastPermissionToCardsForEffect(game.CastPermission{
+	perm := effects.FreeInstantOrSorcery().On(game.CastPermission{
 		Player:      controller,
 		Zone:        game.ZoneExile,
 		Cost:        "{0}",
@@ -92,7 +81,19 @@ func jelevaCast(g *game.Game, item *game.StackItem) error {
 		Source:      ctx.Source(),
 		SourceName:  "Jeleva, Nephalia's Scourge",
 		Label:       "Cast an instant or sorcery spell exiled with Jeleva without paying its mana cost",
-	}, cards)
+	})
+	var cards []game.Card
+	var ids []uuid.UUID
+	for _, c := range g.ExiledWithForEffect(game.PermissionCardRef(ref)) {
+		if perm.OffersASpell(*c) {
+			cards = append(cards, *c)
+			ids = append(ids, c.InstanceID)
+		}
+	}
+	if len(cards) == 0 {
+		return nil
+	}
+	g.GrantCastPermissionToCardsForEffect(perm, cards)
 	effects.OfferResolutionCastOver(g, controller, ctx.Source(), "Jeleva, Nephalia's Scourge", game.MayCastKeywordFreeCast, effects.DeclineLeaveInExile, ids...)
 	return nil
 }

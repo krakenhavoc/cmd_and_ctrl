@@ -48,19 +48,7 @@ func init() {
 // on-disk key: never renamed, never reused.
 var chissGoriaGrant = effects.CardTail("chiss-goria-forge-tyrant/grant-cast", func(ctx *effects.Context, o game.TailOutcome) error {
 	g := ctx.Game
-	var cards []game.Card
-	for _, id := range o.IDs {
-		if z := g.FindCardZoneForEffect(id); z == nil || z.Kind != game.ZoneExile {
-			continue
-		}
-		if c, ok := g.LookupCardForEffect(id); ok && c.IsArtifact() {
-			cards = append(cards, c)
-		}
-	}
-	if len(cards) == 0 {
-		return nil
-	}
-	g.GrantCastPermissionToCardsForEffect(game.CastPermission{
+	perm := game.CastPermission{
 		Player:      ctx.Controller(),
 		Zone:        game.ZoneExile,
 		Duration:    g.UntilEndOfTurnDuration(),
@@ -71,6 +59,19 @@ var chissGoriaGrant = effects.CardTail("chiss-goria-forge-tyrant/grant-cast", fu
 		Source:      ctx.Source(),
 		SourceName:  "Chiss-Goria, Forge Tyrant",
 		Label:       "Chiss-Goria, Forge Tyrant — cast an artifact spell from among the exiled cards (it has affinity for artifacts)",
-	}, cards)
+	}
+	var cards []game.Card
+	for _, id := range o.IDs {
+		if z := g.FindCardZoneForEffect(id); z == nil || z.Kind != game.ZoneExile {
+			continue
+		}
+		if c, ok := g.LookupCardForEffect(id); ok && perm.OffersASpell(c) {
+			cards = append(cards, c)
+		}
+	}
+	if len(cards) == 0 {
+		return nil
+	}
+	g.GrantCastPermissionToCardsForEffect(perm, cards)
 	return nil
 })

@@ -78,17 +78,7 @@ func kyloxsVoltstriderCast(g *game.Game, item *game.StackItem) error {
 	if !ok {
 		return nil
 	}
-	var cards []game.Card
-	for _, c := range g.ExiledWithForEffect(game.PermissionCardRef(ref)) {
-		if !c.IsInstant() && !c.IsSorcery() {
-			continue
-		}
-		cards = append(cards, *c)
-	}
-	if len(cards) == 0 {
-		return nil
-	}
-	g.GrantCastPermissionToCardsForEffect(game.CastPermission{
+	perm := effects.FreeInstantOrSorcery().On(game.CastPermission{
 		Player:      ctx.Controller(),
 		Zone:        game.ZoneExile,
 		Timing:      game.TimingFlash,
@@ -99,7 +89,18 @@ func kyloxsVoltstriderCast(g *game.Game, item *game.StackItem) error {
 		Source:      ctx.Source(),
 		SourceName:  kyloxsVoltstriderName,
 		Label:       kyloxsVoltstriderName + " — cast an instant or sorcery spell from among cards exiled with it",
-	}, cards)
+	})
+	var cards []game.Card
+	for _, c := range g.ExiledWithForEffect(game.PermissionCardRef(ref)) {
+		if !perm.OffersASpell(*c) {
+			continue
+		}
+		cards = append(cards, *c)
+	}
+	if len(cards) == 0 {
+		return nil
+	}
+	g.GrantCastPermissionToCardsForEffect(perm, cards)
 	offerIDs := make([]uuid.UUID, 0, len(cards))
 	for _, c := range cards {
 		offerIDs = append(offerIDs, c.InstanceID)

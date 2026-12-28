@@ -24,8 +24,11 @@ import (
 // artifact count, and then:
 //
 //   - a spell whose mana value is below that count is offered as a free cast
-//     during the resolution (CR 608.2g). Its decline, or its being refused,
-//     falls to the next case through the offer's own continuation;
+//     during the resolution (CR 608.2g), judged on the face being cast: Valki
+//     may be cast and Tibalt may not, and an Adventure below the count is
+//     offered on a creature that is not (CR 712.11c, 715.3a). Its decline, or
+//     its being refused, falls to the next case through the offer's own
+//     continuation;
 //   - otherwise, or on a decline, the exiled card gets an ordinary cast
 //     permission for the rest of the turn, at its printed cost and its own
 //     timing ("you may cast it this turn").
@@ -76,13 +79,10 @@ var rashmiExiled = effects.CardTail("tail/s82-mom-b21-rashmi-exiled", func(ctx *
 		return nil
 	}
 	g, id := ctx.Game, o.IDs[0]
-	card, ok := g.LookupCardForEffect(id)
-	if !ok {
-		return nil
-	}
 	artifacts := effects.CountControlled(g, ctx.Controller(), func(c game.Card) bool { return c.IsArtifact() })
-	if !card.IsLand() && card.ManaValue() < artifacts {
-		perm := g.FreeCastFromExilePermission(ctx.Controller(), ctx.Source(), rashmiName)
+	perm := effects.SpellWithManaValueAtMost(artifacts - 1).On(
+		g.FreeCastFromExilePermission(ctx.Controller(), ctx.Source(), rashmiName))
+	if len(effects.FreeCastCandidates(g, &perm, []uuid.UUID{id})) > 0 {
 		offered := g.OfferResolutionCastForEffect(game.ResolutionCastOffer{
 			Chooser:      ctx.Controller(),
 			Source:       ctx.Source(),

@@ -85,28 +85,6 @@ func sunbirdsReveal(g *game.Game, item *game.StackItem) error {
 	if len(revealed) == 0 {
 		return nil
 	}
-	var eligible []uuid.UUID
-	for _, id := range revealed {
-		c, ok := g.LookupCardForEffect(id)
-		if !ok || c.IsLand() {
-			continue
-		}
-		if mv, readable := g.ManaValueForEffect(c); readable && mv <= x {
-			eligible = append(eligible, id)
-		}
-	}
-	finish := sunbirdsFinisher(controller, source, x, revealed)
-	if len(eligible) == 0 {
-		return finish(g, nil)
-	}
-	// #4250: the cast is made during the trigger's resolution (CR
-	// 608.2g), through the resolution_cast prompt over the eligible cards
-	// where they sit in the library: ONE free, capped permission, spent by
-	// the one cast. Once the prompt is answered, the rest of the revealed
-	// cards still in the library go to the bottom in a random order
-	// (lookedAtRestToBottom). The prompt is plain data, so a table waiting
-	// on it is a restore point. The pick below is the offer outside an open
-	// resolution, which the trigger never reaches.
 	limit := x
 	perm := game.CastPermission{
 		Player:            controller,
@@ -123,6 +101,21 @@ func sunbirdsReveal(g *game.Game, item *game.StackItem) error {
 		SourceName:  "Sunbird's Invocation",
 		Label:       "Sunbird's Invocation — cast it without paying its mana cost",
 	}
+	// "A spell with mana value X or less" is judged on the face being cast
+	// (CR 712.11c, 715.3a).
+	eligible := effects.FreeCastCandidates(g, &perm, revealed)
+	finish := sunbirdsFinisher(controller, source, x, revealed)
+	if len(eligible) == 0 {
+		return finish(g, nil)
+	}
+	// #4250: the cast is made during the trigger's resolution (CR
+	// 608.2g), through the resolution_cast prompt over the eligible cards
+	// where they sit in the library: ONE free, capped permission, spent by
+	// the one cast. Once the prompt is answered, the rest of the revealed
+	// cards still in the library go to the bottom in a random order
+	// (lookedAtRestToBottom). The prompt is plain data, so a table waiting
+	// on it is a restore point. The pick below is the offer outside an open
+	// resolution, which the trigger never reaches.
 	if g.OfferResolutionCastForEffect(game.ResolutionCastOffer{
 		Chooser:      controller,
 		Source:       source,
