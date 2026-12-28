@@ -50,15 +50,22 @@ func init() {
 	})
 }
 
-// guardianProjectFreshName is the "if" as the ability resolves.
-var guardianProjectFreshName = effects.CondBoard{
-	Name: "it doesn't have the same name as another creature you control or a creature card in your graveyard",
-	Test: func(ctx *effects.Context) bool {
-		obj := ctx.Trigger().Object
-		entered, ok := ctx.TriggeringPermanent()
-		return ok && !guardianProjectNameIsShared(ctx.Game, ctx.Controller(), obj.Ref(),
-			func(other game.Card) bool { return game.CharacteristicSharesName(entered.Characteristic, other) })
-	},
+// guardianProjectFreshName is the "if" as the ability resolves. It reads
+// names only, and declares that (#9901), so the trigger-order check
+// doesn't take a draw or a token of another name to change it.
+var guardianProjectFreshName = guardianProjectFresh{}
+
+type guardianProjectFresh struct{}
+
+func (guardianProjectFresh) Holds(ctx *effects.Context) bool {
+	obj := ctx.Trigger().Object
+	entered, ok := ctx.TriggeringPermanent()
+	return ok && !guardianProjectNameIsShared(ctx.Game, ctx.Controller(), obj.Ref(),
+		func(other game.Card) bool { return game.CharacteristicSharesName(entered.Characteristic, other) })
+}
+
+func (guardianProjectFresh) Condition() (game.FootprintStep, bool) {
+	return effects.CondStep(game.FootprintCondEnteredNameUnshared, 0), true
 }
 
 // guardianProjectNameIsShared reports whether another creature `you`

@@ -999,7 +999,10 @@ type FootprintStep struct {
 	// template ("" for one with no entry), and TokenManual whether the
 	// template carries printed text the engine leaves to the table. A
 	// key, not the template, so the step is plain data.
-	TokenKey    string
+	TokenKey string
+	// TokenName is a token step's template name (#9901), for a condition
+	// that compares names. Empty when the template has none.
+	TokenName   string
 	TokenManual bool
 	// TokenKeywords are the template's own keywords. A keyword the
 	// engine turns into a trigger (evolve, exalted, prowess…) gives the
@@ -1230,7 +1233,7 @@ func FootprintTokenStep(kind FootprintKind, n int, tmpl Card) FootprintStep {
 	return FootprintStep{
 		Kind: kind, N: n, TokenKey: key, TokenManual: manual, TokenKeywords: keywords,
 		TokenNonland:  footprintTemplateNonland(tmpl),
-		TokenTypeLine: tmpl.TypeLine, TokenChangeling: templateHasChangeling(tmpl),
+		TokenTypeLine: tmpl.TypeLine, TokenChangeling: templateHasChangeling(tmpl), TokenName: tmpl.Name,
 		TokenPower: tmpl.Power, TokenPowerKnown: templatePowerKnown(tmpl),
 		TokenUntapped: !tmpl.Tapped, TokenNoManaCost: tmpl.ManaCost == "",
 		TokenManaValue: mv, TokenManaValueKnown: mvKnown,
@@ -1614,6 +1617,12 @@ type triggerAccess struct {
 	// comes into the game (#8403). tokenStep is set while a token step
 	// emits.
 	nonTokenZoneMove, tokenStep bool
+	// nameReads marks an intervening "if" that compares the name of the
+	// creature that entered with its controller's other creatures and
+	// the creature cards in their graveyard (Guardian Project, #9901), and
+	// nameEntered is that creature as the check found it.
+	nameReads   bool
+	nameEntered Card
 	// diesMoves is what a card's move out of the graveyard it died into
 	// touches (dies_move_footprints_8743.go).
 	diesMoves diesMoveAccess
@@ -1655,6 +1664,9 @@ type footprintEntry struct {
 	// footprint doesn't type: it might have any subtype (#8203).
 	typeLine   string
 	changeling bool
+	// name is the entering token's template name (#9901). Empty for a
+	// card, or a token whose name the footprint doesn't know.
+	name string
 	// token marks a token entering (#8494): a token step's, or a token
 	// adder's. False for a card the footprint returns or puts onto the
 	// battlefield, which is never a token.
@@ -2630,6 +2642,9 @@ func (g *Game) accessesConflictLocked(a, b *triggerAccess, eliminable map[uuid.U
 	if a.monarch && b.monarchRead {
 		return triggerOrderWhy{reason: TriggerOrderReasonCondition, card: g.whyCardNameLocked(b.source)}
 	}
+	if b.nameReads && nameConditionSees(a, b) {
+		return triggerOrderWhy{reason: TriggerOrderReasonCondition, card: g.whyCardNameLocked(b.source)}
+	}
 	if (b.boardReads && boardConditionSees(a, statics)) || g.upkeepRowConflictLocked(a, b, statics) {
 		return triggerOrderWhy{reason: TriggerOrderReasonCondition, card: g.whyCardNameLocked(b.source)}
 	}
@@ -2701,7 +2716,7 @@ func (g *Game) accessesConflictLocked(a, b *triggerAccess, eliminable map[uuid.U
 		// A player who leaves takes their permanents with them (CR
 		// 800.4a), which a board condition sees, and is no longer one
 		// of the players a life or hand condition compares.
-		if b.life[p]&lifeUp != 0 || b.cards[p] || b.playerReads[p] || b.boardReads || b.readsOwnedSet() || b.graveyardReads || b.graveyardGrowOnly || b.counterSetReads ||
+		if b.life[p]&lifeUp != 0 || b.cards[p] || b.playerReads[p] || b.boardReads || b.nameReads || b.readsOwnedSet() || b.graveyardReads || b.graveyardGrowOnly || b.counterSetReads ||
 			b.landReads || b.attackPick || b.lifeReads[p] != 0 || b.handReads[p] != 0 {
 			return triggerOrderWhy{reason: TriggerOrderReasonElimination, player: p}
 		}
@@ -3067,6 +3082,8 @@ func (g *Game) addConditionReadLocked(a *triggerAccess, t *StackItem, s Footprin
 		a.boardReads = a.boardReads || g.boardChangesTypesLocked()
 	case FootprintCondBoard:
 		a.boardReads = true
+	case FootprintCondEnteredNameUnshared:
+		return g.addEnteredNameReadLocked(a, t)
 	case FootprintCondSubjectOutpowersSource:
 		return g.addPowerComparisonLocked(a, t)
 	case FootprintCondLands:
@@ -4969,7 +4986,7 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 				creator = p.ID
 			}
 		}
-		a.entries = append(a.entries, footprintEntry{controller: creator, nonland: s.TokenNonland, typeLine: s.TokenTypeLine, changeling: s.TokenChangeling,
+		a.entries = append(a.entries, footprintEntry{controller: creator, nonland: s.TokenNonland, typeLine: s.TokenTypeLine, changeling: s.TokenChangeling, name: s.TokenName,
 			token: true, power: s.TokenPower, powerKnown: s.TokenPowerKnown, untapped: s.TokenUntapped, attacking: s.TokenAttacking, noManaCost: s.TokenNoManaCost,
 			keywordsKnown: !s.TokenManual, keywords: s.TokenKeywords, manaValue: s.TokenManaValue, manaValueKnown: s.TokenManaValueKnown})
 		a.tokenStep = true
