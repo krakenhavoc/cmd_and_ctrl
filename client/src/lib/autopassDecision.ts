@@ -251,19 +251,77 @@ export function isBluff(v: AutopassVerdict): v is BluffVerdict {
   return typeof v === "object" && v.kind === "bluff";
 }
 
+/**
+ * AutopassStop names the gate that said "hold" (#9320). Every hold in the
+ * chain below names one, and passReason.ts must word each or say why it is
+ * silent, or it does not compile.
+ */
+export type AutopassStop =
+  | "no-priority"
+  | "table-busy"
+  | "prompt"
+  | "blocks"
+  | "attacks"
+  | "free-cast"
+  | "loop"
+  | "loop-demo"
+  | "undone"
+  | "picking"
+  | "no-step"
+  | "pin"
+  | "off"
+  | "miracle"
+  | "hold-on"
+  | "own-stack"
+  | "careful"
+  // A response in a key window or on an opponent's item.
+  | "response"
+  // An answer the server says fits this window (#4734, #6523).
+  | "matched"
+  | "step-stop"
+  // Not a "hold" but as much a stop: a bluff that waits for a click.
+  | "bluff";
+
+interface Stop {
+  kind: "stop";
+  why: AutopassStop;
+}
+
+function stop(why: AutopassStop): Stop {
+  return { kind: "stop", why };
+}
+
 export function autopassDecision(g: AutopassGates): AutopassVerdict {
+  const d = decide(g);
+  return typeof d === "object" && d.kind === "stop" ? "hold" : d;
+}
+
+/**
+ * autopassStop is the gate that stopped the viewer, or null when nothing
+ * did. It is the decision's own walk, so the two cannot disagree.
+ * "clear-toggle" is null: the toggle goes off, and the next decision on
+ * the same frame says what stops.
+ */
+export function autopassStop(g: AutopassGates): AutopassStop | null {
+  const d = decide(g);
+  if (typeof d !== "object") return null;
+  if (d.kind === "stop") return d.why;
+  return d.manual ? "bluff" : null;
+}
+
+function decide(g: AutopassGates): Exclude<AutopassVerdict, "hold"> | Stop {
   // 1. Blocks nothing can out-vote.
-  if (!g.viewerHasPriority) return "hold";
-  if (g.tableBusy) return "hold";
-  if (g.hasPendingChoice) return "hold";
-  if (g.owesBlockDecision) return "hold";
-  if (g.owesAttackRequirement) return "hold";
-  if (g.owesFreeCast) return "hold";
-  if (g.loopSuspended) return "hold";
-  if (g.loopDemo) return "hold";
-  if (g.undoneHere) return "hold";
-  if (g.picking) return "hold";
-  if (!g.step) return "hold";
+  if (!g.viewerHasPriority) return stop("no-priority");
+  if (g.tableBusy) return stop("table-busy");
+  if (g.hasPendingChoice) return stop("prompt");
+  if (g.owesBlockDecision) return stop("blocks");
+  if (g.owesAttackRequirement) return stop("attacks");
+  if (g.owesFreeCast) return stop("free-cast");
+  if (g.loopSuspended) return stop("loop");
+  if (g.loopDemo) return stop("loop-demo");
+  if (g.undoneHere) return stop("undone");
+  if (g.picking) return stop("picking");
+  if (!g.step) return stop("no-step");
 
   // 2. The safety belt (ADR 0009 §7), built in since ADR 0143 §4.2:
   // Skip to my turn ends at the viewer's own precombat main. There is no
@@ -279,7 +337,7 @@ export function autopassDecision(g: AutopassGates): AutopassVerdict {
   // a later, narrower instruction than either. The pin is consumed
   // on the next step transition, so autopass resumes on its own
   // immediately afterwards without another click.
-  if (g.manualStop) return "hold";
+  if (g.manualStop) return stop("pin");
 
   const bluff: BluffVerdict = { kind: "bluff", manual: g.bluffManual };
   // ADR 0143 §4.3: only Smart bluffs, under the toggle as well. The
@@ -303,26 +361,26 @@ export function autopassDecision(g: AutopassGates): AutopassVerdict {
 
   // 5. Manual: every priority window waits for a click, except the ones
   // End turn was pressed to pass.
-  if (g.passMode === "manual" && !g.endingTurn) return "hold";
+  if (g.passMode === "manual" && !g.endingTurn) return stop("off");
 
   // #6859: a revealed miracle the viewer may cast now. The reveal was the
   // viewer asking for the cast, and passing ends the grant, so neither
   // the #323 carve-out nor an unticked draw step passes it away.
-  if (g.owesMiracleCast) return "hold";
+  if (g.owesMiracleCast) return stop("miracle");
 
   // 4, End turn (#9316, ADR 0143 §2.5): with nothing of an opponent's on
   // the stack there is nothing to stop for but the hold toggle. An
   // opponent's item falls through to rule 6, so what stops End turn there
   // is Smart's own verdict and not a second one.
   if (g.endingTurn && (g.stackEmpty || g.ownsEveryStackItem)) {
-    return !g.stackEmpty && g.holdPriority ? "hold" : "pass";
+    return !g.stackEmpty && g.holdPriority ? stop("hold-on") : "pass";
   }
 
   if (!g.stackEmpty) {
     // The hold toggle comes first (#7906, #7992, Ian 2026-12-24): while it
     // is on, smart auto-pass never skips a stack window, under the viewer's
     // own trigger or spell included, whatever answers_now says.
-    if (g.holdPriority) return "hold";
+    if (g.holdPriority) return stop("hold-on");
     // #323: a stack that is entirely the viewer's own. Casting during
     // this step already answered the "give me the cursor here"
     // question the stops grid asks.
@@ -348,13 +406,13 @@ export function autopassDecision(g: AutopassGates): AutopassVerdict {
     // keeps its verdict: a follow-up the viewer could put on top of its
     // own still stops them (Ian's caveat).
     if (g.ownsEveryStackItem || ((smart || g.endingTurn) && g.topIsOwnTrigger)) {
-      if (!g.autoPassOwnStack) return "hold";
-      return g.topIsOwnTrigger && g.matchedResponse ? "hold" : "pass";
+      if (!g.autoPassOwnStack) return stop("own-stack");
+      return g.topIsOwnTrigger && g.matchedResponse ? stop("matched") : "pass";
     }
     // Something an opponent put up. Careful sees every one; Smart
     // holds only when there is an answer (#1307).
-    if (g.passMode === "careful" && !g.endingTurn) return "hold";
-    if (g.hasResponse) return "hold";
+    if (g.passMode === "careful" && !g.endingTurn) return stop("careful");
+    if (g.hasResponse) return stop("response");
     if (smart && (g.bluffCounter || g.bluffInstant)) return bluff;
     return "pass";
   }
@@ -365,7 +423,7 @@ export function autopassDecision(g: AutopassGates): AutopassVerdict {
   // §2.2): before it, turning smart auto-pass off to "see everything"
   // quietly dropped these stops.
   if (g.combatWindow || g.oppEndWindow) {
-    if (g.hasResponse) return "hold";
+    if (g.hasResponse) return stop("response");
     if (smart && g.bluffInstant) return bluff;
   }
   // #4734 (ADR 0009's amendment of 2026-10-30): any other empty-stack
@@ -374,7 +432,7 @@ export function autopassDecision(g: AutopassGates): AutopassVerdict {
   // first-strike damage step. The server judged the window, so the
   // verdict is the whole test: a move with no verdict is not matched,
   // and a bluff has no place here.
-  if (g.matchedResponse) return "hold";
+  if (g.matchedResponse) return stop("matched");
 
   // 8. The stops grid. stepStopsOnlyWhenCanAct (#2871; until then
   // part of the old smartAutoPass setting) is the escape hatch: a stop the viewer
@@ -389,7 +447,7 @@ export function autopassDecision(g: AutopassGates): AutopassVerdict {
   // exactly that, so the stop holds.
   if (g.stepStop === true) {
     const canAct = g.stepStopsOnlyWhenCanAct ? g.hasPlay || g.engineMayMissMana : true;
-    if (canAct) return "hold";
+    if (canAct) return stop("step-stop");
   }
 
   return "pass";

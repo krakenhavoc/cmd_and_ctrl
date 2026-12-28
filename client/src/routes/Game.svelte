@@ -139,6 +139,8 @@
     MANUAL_PASS_REASON,
     NO_BLOCKS_PASS_REASON,
     autopassReason,
+    autopassStopLine,
+    responseCards,
     timedPassReason,
     type PassNotice,
   } from "../lib/passReason";
@@ -900,6 +902,22 @@
       attackStage.length > 0,
   );
 
+  // #1307: what counts as a response, per the "Stop for" settings.
+  const responseCats = $derived.by((): ResponseCategories => {
+    const gp = $settings.gameplay;
+    return {
+      counter: gp.respondCounterspells,
+      instant: gp.respondInstants,
+      // #2877: a value instant on an opponent's stack item.
+      valueInstant: gp.respondValueInstants,
+      ability: gp.respondAbilities,
+      untargeted: gp.respondUntargetedAbilities,
+      // #2861: turning a creature face up, and the other special actions.
+      faceUp: gp.respondTurnFaceUp,
+      special: gp.respondOtherSpecialActions,
+    };
+  });
+
   // The gates and the verdict are derived, not computed inside the
   // effect below, because ADR 0105 §3 reads the verdict too: a frame
   // smart autopass is about to pass shows no highlights.
@@ -916,18 +934,7 @@
     const realViewerID = sessionSeatID;
     const step = view?.turn?.step;
     const gp = $settings.gameplay;
-    // #1307: what counts as a response, per the "Stop for" settings.
-    const cats: ResponseCategories = {
-      counter: gp.respondCounterspells,
-      instant: gp.respondInstants,
-      // #2877: a value instant on an opponent's stack item.
-      valueInstant: gp.respondValueInstants,
-      ability: gp.respondAbilities,
-      untargeted: gp.respondUntargetedAbilities,
-      // #2861: turning a creature face up, and the other special actions.
-      faceUp: gp.respondTurnFaceUp,
-      special: gp.respondOtherSpecialActions,
-    };
+    const cats = responseCats;
     const kw = keyWindow(view, viewerID);
     const respond = hasResponse(view, viewerID, cats);
     return {
@@ -1032,6 +1039,13 @@
   // bluff or a stack hold ends. The background-tab signal stays off for it.
   const willPassItself = $derived(
     autopassVerdict === "pass" || (isBluff(autopassVerdict) && !autopassVerdict.manual),
+  );
+  // #9320: why it stopped, for the dock. Opening a pick is not a new stop,
+  // as for the cues below (#9315).
+  const stopLine = $derived(
+    autopassStopLine({ ...autopassGates, picking: false }, (matchedOnly) =>
+      responseCards(autopassView, autopassSeatID, responseCats, matchedOnly),
+    ),
   );
 
   // #2853: the hold toggle holds one stack. Once the stack it was on
@@ -4698,6 +4712,7 @@
       />
       <AutoPassNotice
         notice={passNotice}
+        stop={stopLine}
         facts={{
           ack: $lastAck,
           lastSeq: $lastSeq,

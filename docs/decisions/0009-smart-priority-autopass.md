@@ -5596,3 +5596,33 @@ turn switches it off.
 
 **Tests.** `autopassDecision.test.ts`, `turnMark.test.ts` and
 `tests-e2e/tests/end-turn-9316.spec.ts`.
+
+### Amendment of 2026-12-27 (#9320): the dock says why auto-pass stopped you
+
+**The problem.** #3343 gave each automatic pass a reason, and a stop none. A
+player stopped on an opponent's spell read "Passed for you: no stop set for
+Draw" for the rest of its six seconds, and nothing named what had stopped them.
+
+**Decision.** The moment auto-pass stops the viewer, the pass line goes, and its
+place in the dock says why for as long as they are stopped: "Stopped: your End
+step pin", "Stopped: you can use Counterspell", "End turn paused: hold is on".
+No verdict changes.
+
+- **One walk.** `autopassDecision` and `autopassStop` read the same function,
+  which names the gate at each hold. `passReason.ts` words every gate or records
+  why it is silent, and a new gate does not compile until it does.
+- **Silent on purpose,** though the old line still goes: an open prompt, opening
+  hands and a finished game, a loop notice and a bluff (the status line has
+  them), the viewer's own main phase with something to play, and Off, which
+  stops at every window. A pick the viewer opened is not a new stop. The attack
+  row and the block request are never covered.
+- **One line.** A line is at most 44 characters, which fits the narrowest dock.
+  One or two cards are named; more, or longer names, read "you can respond".
+- **Spoken once per stop,** politely: not again when a pick over it closes or
+  the reason changes in place. Every stop is spoken, unlike passes, because the
+  table is waiting for the player.
+- **Private.** The reason is worked out in the viewer's own client. It is not
+  sent, and not written to the client log.
+
+**Tests.** `passReason.test.ts`, `autoPassNotice.render.test.ts` and
+`stopLine.render.test.ts`.
