@@ -558,6 +558,13 @@ type GameSnapshot struct {
 	EventBatch        uint64            `json:"eventBatch,omitempty"`
 	OncePerBatchFired map[string]uint64 `json:"oncePerBatchFired,omitempty"`
 
+	// StagedBatchTriggers and BatchLifeLost are life_batch.go's: the
+	// AtBatchEnd triggers waiting for the live batch to settle, and the
+	// life lost in it (#9634, life_batch_snapshot.go). Additive within the
+	// version: a file from before them restores with neither, as it did.
+	StagedBatchTriggers []stagedBatchTriggerSnapshot `json:"stagedBatchTriggers,omitempty"`
+	BatchLifeLost       *batchLifeLostSnapshot       `json:"batchLifeLost,omitempty"`
+
 	// PreventionFollowUps is Game.preventionFollowUps (ADR 0107 §6): the
 	// CR 615.5 follow-ups owed for an instance of damage a CR 616 prompt
 	// paused half way, and the CR 615.13 announcements owed beside them
@@ -963,11 +970,10 @@ type playerSnapshot struct {
 	StickerSheets    []StickerSheet `json:"stickerSheets,omitempty"`
 	// HasSideboard is Player.HasSideboard (ADR 0198 §2): the deck seated
 	// a sideboard, so it is the pool even once it is empty. Additive
-	// within v9. A file without the key restores it from the sideboard
-	// key's presence, which is exact for every file whose sideboard
-	// still held a card; a file written before ADR 0198 whose sideboard
-	// had been emptied restores as a database pool, the one transitional
-	// case, and only for a game in flight across the deploy.
+	// within v9. False is omitted, so without the key the cards decide
+	// (restoredSideboardPool): a file written before ADR 0198 whose
+	// sideboard had been emptied restores as a database pool, the one
+	// transitional case, and only for a game in flight across the deploy.
 	HasSideboard bool `json:"hasSideboard,omitempty"`
 	// Draft is Player.Draft (#6102): the notes a drafted deck brought
 	// to the table. Additive within v9; absent for a deck that was not
@@ -3234,6 +3240,8 @@ func (g *Game) captureSnapshotEventsLocked(copyEvents bool) *GameSnapshot {
 		turnSeqPresent:         true,
 	}
 	s.OncePerBatchFired = copyStringUint64Map(g.oncePerBatchFired)
+	s.StagedBatchTriggers = snapshotStagedBatchTriggers(g.stagedBatchTriggers, g.Events)
+	s.BatchLifeLost = snapshotBatchLifeLost(g.batchLifeLost)
 	s.PreventionFollowUps = clonePreventionFollowUps(g.preventionFollowUps)
 	s.AnnouncedBlocks, s.AnnouncedAlsoBlocks = splitAnnouncedBlocks(g.announcedBlocks)
 	s.BlockedAttackers = copyBoolMap(g.blockedAttackers)
@@ -3566,6 +3574,18 @@ func snapshotCompanionZone(z *Zone, cen *ContinuationCensus) *zoneSnapshot {
 		return nil
 	}
 	return snapshotZone(z, cen)
+}
+
+// restoredSideboardPool is Player.HasSideboard from a file: the key, or,
+// for a file from before the key, a card in the container that the deck
+// seated as its sideboard (Card.IsSideboard, saved since the first
+// sideboard). The container alone says nothing (#9636): a card minted from
+// the collection, or put outside the game by an effect, lies there too.
+func restoredSideboardPool(p *playerSnapshot) bool {
+	if p.HasSideboard {
+		return true
+	}
+	return p.Sideboard != nil && slices.ContainsFunc(p.Sideboard.Cards, func(c cardSnapshot) bool { return c.IsSideboard })
 }
 
 // restoreCompanionZone is restoreZone for Player.Companion: absent
@@ -4724,6 +4744,7 @@ func (s *GameSnapshot) restoreGame() *Game {
 	g.promptRuns = restorePromptRuns(s.PromptRuns)
 	g.parkedDraws = restoreParkedDraws(s.ParkedDraws)
 	g.oncePerBatchFired = copyStringUint64Map(s.OncePerBatchFired)
+	g.batchLifeLost = restoreBatchLifeLost(s.BatchLifeLost)
 	g.preventionFollowUps = clonePreventionFollowUps(s.PreventionFollowUps)
 	g.followUpParks = restoreFollowUpParks(s.FollowUpParks)
 	g.shieldDivisions = snapshotShieldDivisions(s.ShieldDivisions)
@@ -4822,6 +4843,8 @@ func (s *GameSnapshot) restoreGame() *Game {
 	// ADR 0108 PR 0: the damage-instance counter resumes past every
 	// instance a restored record names.
 	g.damageInstanceSeq = maxNamedDamageInstance(g.ScopedEffects, g.preventionFollowUps)
+	// #9634: and every instance a staged batch-end trigger names.
+	g.damageInstanceSeq = max(g.damageInstanceSeq, maxStagedDamageInstance(g.stagedBatchTriggers))
 	// #4253: and every instance a keyed park names (a keyed damage
 	// frame's is taken as the frame is rebuilt).
 	g.damageInstanceSeq = max(g.damageInstanceSeq, maxParkedDamageInstance(g.followUpParks))
@@ -4917,6 +4940,7 @@ func (s *GameSnapshot) restoreGame() *Game {
 		g.Events = make([]Event, len(s.Events))
 		copy(g.Events, s.Events)
 	}
+	g.stagedBatchTriggers = restoreStagedBatchTriggers(s.StagedBatchTriggers, g.Events)
 	g.restoreDrawStepCountLocked()
 
 	if len(s.LastKnownBattlefield) > 0 {
@@ -4941,6 +4965,8 @@ func (s *GameSnapshot) restoreGame() *Game {
 	g.lastKnownStack = restoreLastKnownStack(s.LastKnownStack)
 	g.lastKnownAbilities = restoreLastKnownAbilities(s.LastKnownAbilities)
 	g.resolving = restoreResolving(s.Resolving)
+	// #9635: a spell's clauses are those of the face it was cast as.
+	g.respellRestoredItemsLocked(s)
 
 	restoreRNG(g, s.RNG)
 	g.sourceOrdinals = cloneSourceOrdinals(s.SourceOrdinals)
@@ -5391,7 +5417,7 @@ func restorePlayer(p *playerSnapshot) *Player {
 		SchemesInMotionInstead:      append([]int(nil), p.SchemesInMotionInstead...),
 		StickerSheetPool:            cloneStickerSheets(p.StickerSheetPool),
 		StickerSheets:               cloneStickerSheets(p.StickerSheets),
-		HasSideboard:                p.HasSideboard || p.Sideboard != nil,
+		HasSideboard:                restoredSideboardPool(p),
 		Draft:                       cloneDraftRecord(p.Draft),
 		CardPoolOutsideAtStart:      p.CardPoolOutsideAtStart,
 		StartingDeckSet:             p.StartingDeckSet,

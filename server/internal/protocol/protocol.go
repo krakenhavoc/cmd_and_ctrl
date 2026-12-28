@@ -422,7 +422,7 @@ type SnapshotPayload struct {
 	// and must be accepted.
 	Seq uint64 `json:"seq"`
 	// Generation is this room's restore generation: 0 for a room
-	// that has never been rebuilt from disk, and bumped by one every
+	// that has never been rebuilt from disk, and a higher one every
 	// time the server restarts and restores it from its last written
 	// restore point. Because a restore point is only ever written
 	// from a state with no live continuations (see

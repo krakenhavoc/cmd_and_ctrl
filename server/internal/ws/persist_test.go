@@ -141,7 +141,7 @@ func TestRestartPreservesALiveGame(t *testing.T) {
 
 // TestRestoreBumpsGeneration is #523's server-side contract (ADR 0044
 // decision 5). A room that has never been restored is generation 0; a
-// restore always leaves the room one generation past what the file on
+// restore always leaves the room in a later generation than the file on
 // disk recorded; and every restore-point write AFTER that carries the
 // room's own current generation forward, not the file's original
 // value and not zero.
@@ -161,16 +161,16 @@ func TestRestoreBumpsGeneration(t *testing.T) {
 	}
 	assertFileGeneration(t, dir, g.ID, 0)
 
-	// --- first restart: the restored room is one generation ahead
-	// of what the file said.
+	// --- first restart: the restored room is past what the file said.
 	mgr = restoreTestManager(t, dir)
 	outcomes := mgr.RestoreRooms()
 	if len(outcomes) != 1 || !outcomes[0].Restored() {
 		t.Fatalf("restore failed: %+v", outcomes)
 	}
 	back := mgr.Get(g.ID)
-	if got := back.Generation(); got != 1 {
-		t.Fatalf("generation after first restore = %d, want 1", got)
+	first := back.Generation()
+	if first == 0 {
+		t.Fatal("generation after first restore = 0, want a later one")
 	}
 
 	// A write on the restored room carries ITS generation forward —
@@ -180,16 +180,78 @@ func TestRestoreBumpsGeneration(t *testing.T) {
 	}); err != nil {
 		t.Fatalf("Apply on restored room: %v", err)
 	}
-	assertFileGeneration(t, dir, g.ID, 1)
+	assertFileGeneration(t, dir, g.ID, first)
 
-	// --- second restart: one generation further still.
+	// --- second restart: later still.
 	mgr = restoreTestManager(t, dir)
 	outcomes = mgr.RestoreRooms()
 	if len(outcomes) != 1 || !outcomes[0].Restored() {
 		t.Fatalf("second restore failed: %+v", outcomes)
 	}
-	if got := mgr.Get(g.ID).Generation(); got != 2 {
-		t.Errorf("generation after second restore = %d, want 2", got)
+	if got := mgr.Get(g.ID).Generation(); got <= first {
+		t.Errorf("generation after second restore = %d, want more than %d", got, first)
+	}
+}
+
+// TestGenerationRisesAfterACrashBeforeTheFirstRestorePoint: a server that
+// restores a table, sends its players newer frames and dies before it
+// writes a restore point leaves the file as it was. The next restore is
+// another line of play from the same seq, so it must not carry the dead
+// process's generation: the client drops a lower seq of a generation it
+// knows (client/src/lib/ws.ts, #9638). The disk refusing every write is
+// the same case.
+func TestGenerationRisesAfterACrashBeforeTheFirstRestorePoint(t *testing.T) {
+	dir := t.TempDir()
+	g := newPersistGame(t)
+	seat := g.Seats[0].ID
+	room := restoreTestManager(t, dir).Create(g)
+	if _, _, err := room.Apply(seat, func() error { return g.DrawCard(seat) }); err != nil {
+		t.Fatal(err)
+	}
+	saved := room.Seq()
+	path := restorePointPath(dir, g.ID)
+	old, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	last := uint64(0)
+	for i := range 3 {
+		mgr := restoreTestManager(t, dir)
+		if out := mgr.RestoreRooms(); len(out) != 1 || !out[0].Restored() {
+			t.Fatalf("restore %d: %+v", i, out)
+		}
+		back := mgr.Get(g.ID)
+		if back.Seq() != saved {
+			t.Fatalf("restore %d came back at seq %d, want the file's %d", i, back.Seq(), saved)
+		}
+		if got := back.Generation(); got <= last {
+			t.Errorf("restore %d has generation %d, want more than %d", i, got, last)
+		}
+		last = back.Generation()
+		// The players see a newer frame, and the process dies.
+		if _, _, err := back.Apply(seat, func() error { return back.Game.DrawCard(seat) }); err != nil {
+			t.Fatal(err)
+		}
+		// None of it reached the disk.
+		if err := os.WriteFile(path, old, 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+}
+
+// A clock set back never gives a generation at or below the file's.
+func TestRestoredGenerationIsPastTheFile(t *testing.T) {
+	now := time.Date(2026, 12, 28, 0, 0, 0, 0, time.UTC)
+	file := restoredGeneration(0, now)
+	if got := restoredGeneration(file, now.Add(-time.Hour)); got != file+1 {
+		t.Errorf("generation %d after the clock went back, want %d", got, file+1)
+	}
+	if got := restoredGeneration(4, time.Unix(-5, 0)); got != 5 {
+		t.Errorf("generation %d before 1970, want 5", got)
+	}
+	if far := time.Date(2200, 1, 1, 0, 0, 0, 0, time.UTC); restoredGeneration(0, far) >= 1<<53 {
+		t.Error("a generation a JavaScript client cannot hold exactly")
 	}
 }
 
@@ -212,15 +274,15 @@ func assertFileGeneration(t *testing.T, dir string, gameID uuid.UUID, want uint6
 	}
 }
 
-// TestOldRestorePointWithNoGenerationRestoresAsGenerationOne — a
+// TestOldRestorePointWithNoGenerationRestoresAsALaterOne — a
 // restore-point file written before this field existed decodes
 // Generation as the JSON-missing-field zero value, 0, which is
 // exactly right: that room has never been restored either. Restoring
-// such a file must still bump the room to generation 1, the same as
+// such a file must still give the room a later generation, the same as
 // any other file recording generation 0 — an old file must not be
 // treated as some special "no generation" state that behaves
 // differently.
-func TestOldRestorePointWithNoGenerationRestoresAsGenerationOne(t *testing.T) {
+func TestOldRestorePointWithNoGenerationRestoresAsALaterOne(t *testing.T) {
 	dir := t.TempDir()
 	mgr := restoreTestManager(t, dir)
 
@@ -255,8 +317,8 @@ func TestOldRestorePointWithNoGenerationRestoresAsGenerationOne(t *testing.T) {
 	if len(outcomes) != 1 || !outcomes[0].Restored() {
 		t.Fatalf("restore failed: %+v", outcomes)
 	}
-	if got := mgr.Get(g.ID).Generation(); got != 1 {
-		t.Errorf("generation restoring a pre-generation file = %d, want 1", got)
+	if got := mgr.Get(g.ID).Generation(); got == 0 {
+		t.Error("generation restoring a pre-generation file = 0, want a later one")
 	}
 }
 

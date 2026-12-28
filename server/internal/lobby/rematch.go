@@ -216,13 +216,34 @@ func (l *Lobby) armRematchReleaseLocked(entry *gameEntry) {
 	if entry.rematchDecks == nil || entry.rematchTimer != nil {
 		return
 	}
-	entry.rematchTimer = time.AfterFunc(rematchKeep, func() {
-		l.mu.Lock()
-		defer l.mu.Unlock()
-		if entry.rematch == nil {
-			entry.rematchDecks = nil
+	entry.rematchTimer = time.AfterFunc(rematchKeep, func() { l.releaseRematchDecks(entry) })
+}
+
+// releaseRematchDecks drops the kept decks of a table nobody offered a
+// rematch at, and tells whoever still looks at the results screen that
+// there is none to offer (#9637).
+func (l *Lobby) releaseRematchDecks(entry *gameEntry) {
+	l.mu.Lock()
+	if entry.rematch != nil {
+		l.mu.Unlock()
+		return
+	}
+	entry.rematchDecks = nil
+	var broadcast func()
+	if l.games[entry.meta.ID] == entry {
+		var err error
+		broadcast, err = l.applyLocked(entry.meta.ID, entry, func() error {
+			entry.room.SetRematchUnavailable(true)
+			return nil
+		})
+		if err != nil {
+			slog.Default().Warn("rematch: pushing that none is left failed", "game_id", entry.meta.ID, "err", err)
 		}
-	})
+	}
+	l.mu.Unlock()
+	if broadcast != nil {
+		broadcast()
+	}
 }
 
 // rematchViewLocked is the offer as the room stamps it, nil for none.

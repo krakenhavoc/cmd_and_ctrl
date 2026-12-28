@@ -101,6 +101,10 @@ type GameView struct {
 	// 0164), stamped by the room and reduced per viewer by FilterViewFor.
 	// Nil until a rematch is offered.
 	Rematch *RematchView `json:"rematch,omitempty"`
+	// RematchUnavailable is true when the server no longer keeps the
+	// decks a rematch needs (a table restored after a restart, or one that
+	// ended long ago), so an offer would only be refused (#9637).
+	RematchUnavailable bool `json:"rematch_unavailable,omitempty"`
 	// IdleCloseAt is when the server will close this started game for
 	// having had no human move (ADR 0211 §6), RFC 3339 UTC, stamped by
 	// the room from the lobby's warning. Omitted until the game is
@@ -15048,6 +15052,8 @@ func FilterViewFor(v GameView, viewerID string) GameView {
 		// they may use it.
 		Voice:   filterVoiceFor(v.Voice, viewerID),
 		Rematch: filterRematchFor(v.Rematch, viewerID),
+		// #9637: the same for every seat; the client asks who hosts.
+		RematchUnavailable: v.RematchUnavailable,
 		// ADR 0211 §6: the closing time is the whole table's.
 		IdleCloseAt: v.IdleCloseAt,
 		// #3429: only the viewer's own placement of the stack panel.
