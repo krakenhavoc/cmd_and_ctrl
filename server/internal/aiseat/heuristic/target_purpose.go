@@ -222,6 +222,8 @@ func tapsNoneForDamage(c *protocol.CardView, cp castParams) bool {
 func (p *Policy) pricedTargetsValue(st *state, targets []targetRef, entryOf func(targetRef) *protocol.TargetPurposeView, self, source *protocol.CardView) (float64, bool) {
 	v, priced := p.pricedTargetsGross(st, targets, entryOf, self, source)
 	v -= p.removalReturnsValue(st, targets, entryOf)
+	// #9512 (commander_away.go): and the turns a commander stays away.
+	v += p.commanderAwayValue(st, targets, self)
 	// #7977 (counter_pays_back.go): and what a counter pays the countered
 	// spell's controller.
 	v -= p.counterPaybackValue(st, targets, entryOf)
