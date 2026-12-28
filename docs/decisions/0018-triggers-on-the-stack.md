@@ -8296,6 +8296,40 @@ steps were closures, and its row builds its clause from the upkeep's player (`Ta
 
 **Back-out.** Restoring the two closures in Persistent Constrictor's file brings the prompts back.
 
+## Amendment 2026-12-28 (hundred and thirtieth) — afflict's "defending player loses N life" declares its step (#8693) · Accepted · S75
+
+#8693 lists the combat rows the trig97 audit found still undescribed after #8683. One of them is afflict (CR 702.130a,
+"Whenever this creature becomes blocked, defending player loses N life": Frontline Devastator, and Vedalken Ghoul's
+printed twin) and the bodies that reuse it (Neheb, the Eternal, Cyberman Patrol). The row was a closure, so a block
+that set it off beside another described block trigger asked "can't yet compare".
+
+### Decision
+
+`FootprintBlockedDefenderLosesLife` is the loss of one player fixed by the triggering event: the Actor of the item's
+`EventBecomesBlocked`, the attacker's defending player. It is read the way `FootprintUpkeepPlayerLosesLife` (#8536) is,
+and shares its case: another event, a missing Actor or a player who has left the game is refused. It is life loss
+named to no damage source. `effects.AfflictDefenderLoses` is now `Do(TheBlockedDefenderLosesLife{N})`; what it does is
+unchanged.
+
+No snapshot, wire or closure-field change.
+
+### What still asks, on purpose
+
+- An item whose "if" reads that player's life the loss can turn (`condition`), and everything the loss already ties
+  with (a gain for the same player, a player it can take out of the game beside items that touch them).
+- The other rows of #8693 (myriad, tokens entering attacking, rampage, flanking, Rafiq's grant, the other
+  becomes-blocked closures) are not described here.
+
+### Tests
+
+- `effects/tests/to/trigger_order_afflict_8693_test.go`: two afflicts on one block, and afflict beside Kitsune
+  Blademaster's or Numai Outcast's pump, don't ask (each asked on develop) and the defending player loses the sum; the
+  step is refused off a becomes-blocked event or without a defender; beside a described "if an opponent has 3 or more
+  life" with the defender at 3 it still asks, for that reason.
+- `effects/tests/ex/footprint_conformance_test.go`: a conformance case for `TheBlockedDefenderLosesLife`.
+
+**Back-out.** Restoring the closure in `AfflictDefenderLoses` brings the prompts back.
+
 ## Amendment 2026-12-26 (seventy-eighth) — an entry-counter replacement is not a reactor (#8535) · Accepted · S75
 
 The trig80 audit (#8535) found 12 prompts in 4 games that asked "Grumgully watches cards changing zones" beside
