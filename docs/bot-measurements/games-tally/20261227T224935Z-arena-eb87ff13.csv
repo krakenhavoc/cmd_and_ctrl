@@ -1,0 +1,2 @@
+date,tool,rev,table,seats,games,estimate,note
+2026-12-27T22:49:35Z,arena,feat/bot-r11-bot259-1@e03307690222,commander,4,2,0,heuristic-without:CastWaitsForOwnPayoffSpell heuristic heuristic-without:CastWaitsForOwnPayoffSpell heuristic

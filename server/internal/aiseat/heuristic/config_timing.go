@@ -327,6 +327,13 @@ type TimingConfig struct {
 	// off in BaselineConfig and the arena's
 	// `heuristic-without:CastWaitsForOwnRamp`.
 	CastWaitsForOwnRamp bool
+	// CastWaitsForOwnPayoffSpell widens it to the bot's own permanent
+	// spell that pays on the cast (Electrostatic Field under Lightning
+	// Bolt) or a creature spell the cast's team pump reaches (Craterhoof
+	// under Return of the Wildspeaker) (#9284, own_payoff_spell.go). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:CastWaitsForOwnPayoffSpell`.
+	CastWaitsForOwnPayoffSpell bool
 	// LoyaltyInEndStep lets a plus loyalty ability that costs nothing else
 	// clear LeftoverThreshold in an end step with an empty stack, where
 	// the turn's activation is otherwise lost (loyalty_eot.go, #6681).
@@ -625,6 +632,8 @@ func timingDefaults(c *TimingConfig) {
 	c.CastWaitsForOwnManaSpell = true
 	// #8397: and for its own Treasure or untapped-land item.
 	c.CastWaitsForOwnRamp = true
+	// #9284: and for its own payoff permanent spell.
+	c.CastWaitsForOwnPayoffSpell = true
 	// #6700: an activation that costs mana waits for the main phase.
 	c.ActivationsWaitForMain = true
 	// #9111: and so does a turn-face-up paid in mana, which takes the
@@ -728,6 +737,7 @@ func timingBaseline(c *TimingConfig) {
 	c.CastWaitsForOwnStack = false
 	c.CastWaitsForOwnManaSpell = false
 	c.CastWaitsForOwnRamp = false
+	c.CastWaitsForOwnPayoffSpell = false
 	c.ActivationsWaitForMain = false
 	c.FaceUpWaitsForMain = false
 	c.LeftoverFaceUp = false
