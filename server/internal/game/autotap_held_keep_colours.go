@@ -78,12 +78,14 @@ func (g *Game) withHeldKeepLocked(ctx ManaSpendContext, controller uuid.UUID) Ma
 	if ctx.wish == nil {
 		return ctx
 	}
-	keep := heldKeepColors(g, controller, ctx.wish.paidID)
-	if keep == ([5]int{}) {
+	held := heldCardsFor(g, controller, ctx.wish.paidID)
+	keep, keepC := keepFromHeld(held), keepColourlessFromHeld(held)
+	if keep == ([5]int{}) && keepC == 0 {
 		return ctx
 	}
 	w := *ctx.wish
 	w.keep = keep
+	w.keepC = keepC
 	w.remake = remakeColors(g, controller)
 	ctx.wish = &w
 	return ctx
@@ -113,6 +115,28 @@ func remakeColors(g *Game, controller uuid.UUID) [5]int {
 	return out
 }
 
+// keepColourlessFromHeld is the most {C} pips any one held card the
+// player can cast in this step asks for (tap102, #9822): Eldritch
+// Immunity's {C}. Only {C} itself pays such a pip, so the generic pass
+// spends that much floating colourless mana last (spendGenericKeeping).
+// A hybrid pip is left out, as in keepFromHeld.
+func keepColourlessFromHeld(held []heldCard) int {
+	most := 0
+	for _, h := range held {
+		if !h.now {
+			continue
+		}
+		n := 0
+		for _, r := range h.cost.Required {
+			if len(r.Options) == 1 && r.Options[0] == "C" {
+				n++
+			}
+		}
+		most = max(most, n)
+	}
+	return most
+}
+
 // keepColors is the wish's held-card colours, zero with no wish.
 func (ctx ManaSpendContext) keepColors() [5]int {
 	if ctx.wish == nil {
@@ -131,12 +155,13 @@ func (ctx ManaSpendContext) remakeColors() [5]int {
 }
 
 // poolOffersColourChoice reports whether the pool's generic pass has a
-// colour to choose: two or more colours floating. Only then is reading
-// the held cards worth it.
+// colour to choose: two or more colours floating, colourless counted as
+// one of them (tap102, #9822: {C} beside a {W}). Only then is reading the
+// held cards worth it.
 func poolOffersColourChoice(p ManaPool) bool {
 	seen := ""
 	for _, tok := range p {
-		if !isColorSymbol(tok.Color) || tok.N() == 0 {
+		if (tok.Color != "C" && !isColorSymbol(tok.Color)) || tok.N() == 0 {
 			continue
 		}
 		if seen != "" && seen != tok.Color {
@@ -162,13 +187,17 @@ func poolOffersColourChoice(p ManaPool) bool {
 // spends them after the mana that empties (spendGenericLasting), and
 // among the held-back runs that beats `remake` (tap118): mana lost at
 // the step's end is a sure loss, a source's next tap only a likely one.
-func spendGenericKeeping(pool ManaPool, used []int, order []int, need int, keep, remake [5]int, kept poolKeepBits) int {
-	if need <= 0 || keep == ([5]int{}) {
+//
+// `keepC` is the floating {C} the held cards need (tap102, #9822), held
+// back the same way, so a {1} paid beside a floating {W} leaves the {C}
+// for a held Eldritch Immunity.
+func spendGenericKeeping(pool ManaPool, used []int, order []int, need int, keep [5]int, keepC int, remake [5]int, kept poolKeepBits) int {
+	if need <= 0 || (keep == ([5]int{}) && keepC <= 0) {
 		return spendGenericLasting(pool, used, order, need, kept)
 	}
 	held := make([]int, len(pool))
-	for k, n := range keep {
-		color := "WUBRG"[k : k+1]
+	for k, n := range append(keep[:], keepC) {
+		color := "WUBRGC"[k : k+1]
 		for j := len(order) - 1; j >= 0 && n > 0; j-- {
 			i := order[j]
 			if pool[i].Color != color || pool[i].noGeneric() {

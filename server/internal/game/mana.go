@@ -379,6 +379,10 @@ func (p ManaPool) allocateRest(cost ParsedCost, xValue int, ctx ManaSpendContext
 		// tap84 (#9303): and a hybrid pip with a colour no held card
 		// needs (autotap_hybrid_keep.go).
 		used, xUsed = p.hybridKept(cost, xValue, ctx, strategy, used, xUsed)
+		// tap102 (#9930): and a hybrid pip with mana the step's end
+		// takes, before a colour the payer's statics keep
+		// (mana_keep_spend.go).
+		used, xUsed = p.hybridLasting(cost, xValue, ctx, strategy, used, xUsed)
 	}
 	return used, xUsed, unpaid, need
 }

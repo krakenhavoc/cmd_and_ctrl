@@ -110,6 +110,10 @@ type spendWish struct {
 	// colour the generic pass could spend is one keep holds back, it spends
 	// the colour more sources can make again first.
 	remake [5]int
+	// keepC is the floating {C} the payer's held cards need (tap102,
+	// #9822, keepColourlessFromHeld), held back from the generic pass the
+	// same way. Zero for every other payment.
+	keepC int
 
 	// verdicts is the answer to each conditioned rider key on the
 	// payer's floating mana (riderKey), stamped by
@@ -323,7 +327,7 @@ func spendGenericWished(pool ManaPool, used []int, order []int, need int, ctx Ma
 		}
 	}
 	if len(first) == 0 && len(last) == 0 && len(w.colors) == 0 {
-		return spendGenericKeeping(pool, used, order, need, w.keep, w.remake, kept)
+		return spendGenericKeeping(pool, used, order, need, w.keep, w.keepC, w.remake, kept)
 	}
 	need = spendGenericLasting(pool, used, first, need, kept)
 	if len(w.colors) > 0 && need > 0 {
@@ -338,7 +342,7 @@ func spendGenericWished(pool ManaPool, used []int, order []int, need int, ctx Ma
 		need = spendGenericLasting(pool, used, wanted, need, kept)
 		mid = rest
 	}
-	need = spendGenericKeeping(pool, used, mid, need, w.keep, w.remake, kept)
+	need = spendGenericKeeping(pool, used, mid, need, w.keep, w.keepC, w.remake, kept)
 	return spendGenericLasting(pool, used, last, need, kept)
 }
 
