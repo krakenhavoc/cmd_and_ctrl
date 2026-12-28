@@ -644,6 +644,10 @@ func (st *state) sweepValueFor(cfg Config, sweeps []protocol.SweepView, x int, s
 	}
 	for i := range cards {
 		c := &cards[i]
+		// #8523 (emperor_range.go): CR 801.10 spares what is out of range.
+		if cfg.EmperorSweepRange && st.outOfMyRange(c.Controller) {
+			continue
+		}
 		var s float64
 		for j := range sweeps {
 			if t := takes(c, &sweeps[j]); t > s {
@@ -669,7 +673,8 @@ func (st *state) sweepValueFor(cfg Config, sweeps []protocol.SweepView, x int, s
 		}
 		if s > 0 {
 			// #6924 (passing_control.go): Alexios is the next opponent's.
-			loss[st.sweepLoser(cfg, c)] += s * st.permanentValue(c)
+			// #8512 (sweep_commander.go): a commander at its recast.
+			loss[st.sweepLoser(cfg, c)] += s * st.sweptValue(cfg, c)
 		}
 	}
 	// #6793 (symmetric_damage.go): a Descent that kills the bot first is
@@ -679,7 +684,7 @@ func (st *state) sweepValueFor(cfg Config, sweeps []protocol.SweepView, x int, s
 		c := &cards[i]
 		if s := share[c.InstanceID]; s > 0 {
 			if v := st.symmetricDamageThreat(cfg, c); v > 0 {
-				loss[st.sweepLoser(cfg, c)] -= s * st.permanentValue(c)
+				loss[st.sweepLoser(cfg, c)] -= s * st.sweptValue(cfg, c)
 				answers += s * v
 			}
 		}

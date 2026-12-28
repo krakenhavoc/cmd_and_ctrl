@@ -33,9 +33,9 @@ func (p *Policy) tradeExposes(st *state, atk, b *protocol.CardView) bool {
 	if !p.cfg.AttackOutnumberTrades {
 		return false
 	}
-	killed := st.w.CombatValue(atk) + p.commanderDeath(atk)
+	killed := st.w.CombatValue(atk) + p.commanderDeath(st, atk)
 	if p.cfg.AttackKeepsBlockers {
-		killed = max(st.w.CombatValue(atk), st.permanentValue(atk)) + p.commanderDeath(atk)
+		killed = max(st.w.CombatValue(atk), st.permanentValue(atk)) + p.commanderDeath(st, atk)
 	}
 	killed -= p.attackerDeathValue(st, atk)
 	return killed > p.tradedBlockerLoss(st, b, p.defenderBlockerLoss(st, b))

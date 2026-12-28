@@ -267,6 +267,8 @@ func (g *Game) harvestSimultaneousExitLocked(pass *harvestPass) {
 //
 // Caller must hold g.mu in write mode (resolution frame).
 func (g *Game) DestroyPermanentsForEffect(ids []uuid.UUID, opts ...DestroyOptions) int {
+	// CR 801.10 (ADR 0250 §3, #8523): nothing out of the resolving
+	// controller's range of influence, as the keyed batch.
 	return g.destroyPermanentsLocked(g.hostsBeforeAttachmentsLocked(g.DestructibleForEffect(g.effectReachesAllLocked(ids))), firstDestroyOptions(opts))
 }
 
@@ -796,7 +798,7 @@ func (g *Game) sweepDoomedPermanentsLocked(doomed []doomedPermanent) {
 //
 // Caller must hold g.mu in write mode.
 func (g *Game) ExileCardsForEffect(ids []uuid.UUID) int {
-	return g.routeAllLocked(exileRoute, g.effectReachesAllLocked(ids))
+	return g.routeAllLocked(exileRoute, g.effectReachesAllLocked(ids)) // CR 801.10
 }
 
 // SacrificeAllForEffect is the FIRE-AND-FORGET batch: "each player
@@ -816,7 +818,7 @@ func (g *Game) ExileCardsForEffect(ids []uuid.UUID) int {
 //
 // Caller must hold g.mu in write mode.
 func (g *Game) SacrificeAllForEffect(source uuid.UUID, ids []uuid.UUID) int {
-	return g.routeAllLocked(sacrificeRoute(source), g.sacrificeableLocked(g.unprotectedFromSacrificeLocked(g.effectReachesAllLocked(ids))))
+	return g.routeAllLocked(sacrificeRoute(source), g.sacrificeableLocked(g.unprotectedFromSacrificeLocked(g.effectReachesAllLocked(ids)))) // CR 801.10
 }
 
 // BounceCardsToHandForEffect returns every card in `ids` to its
@@ -830,5 +832,5 @@ func (g *Game) SacrificeAllForEffect(source uuid.UUID, ids []uuid.UUID) int {
 //
 // Caller must hold g.mu in write mode.
 func (g *Game) BounceCardsToHandForEffect(ids []uuid.UUID) int {
-	return g.routeAllLocked(bounceRoute, g.effectReachesAllLocked(ids))
+	return g.routeAllLocked(bounceRoute, g.effectReachesAllLocked(ids)) // CR 801.10
 }

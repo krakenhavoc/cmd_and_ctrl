@@ -48,37 +48,76 @@ const EmperorSeats = game.EmperorSeats
 // middle chair, the emperor's, once on each side. Without rotate it is
 // the identity.
 func EmperorTeamOrder(game int, rotate bool) []int {
-	out := []int{0, 1, 2, 3, 4, 5}
+	return EmperorTeamOrderOf(game, rotate, defaultEmperorTeamSize, 2)
+}
+
+// defaultEmperorTeamSize is CR 809.1's team size.
+const defaultEmperorTeamSize = game.EmperorTeamSize
+
+// EmperorTeamOrderOf is EmperorTeamOrder for any layout (CR 809.6, ADR
+// 0250 §12): cfg.Seats is dealt to `teams` teams in runs of `size`, and
+// each run stays one team. Game i turns the teams i%teams places round
+// the table and each team's chairs (i/teams)%size places, so over
+// size×teams games every team sits in every place and every spec takes
+// its team's emperor chair once in each. For three and two it is
+// EmperorTeamOrder's six-game cycle exactly.
+func EmperorTeamOrderOf(game int, rotate bool, size, teams int) []int {
+	n := size * teams
+	out := make([]int, 0, n)
 	if !rotate {
+		for k := 0; k < n; k++ {
+			out = append(out, k)
+		}
 		return out
 	}
-	g := ((game % 6) + 6) % 6
-	shift := (g / 2) % 3
-	rot := func(base int) []int {
-		return []int{base + shift%3, base + (shift+1)%3, base + (shift+2)%3}
+	period := n
+	g := ((game % period) + period) % period
+	teamShift := g % teams
+	chairShift := (g / teams) % size
+	for t := 0; t < teams; t++ {
+		src := (t + teamShift) % teams
+		for c := 0; c < size; c++ {
+			out = append(out, src*size+(c+chairShift)%size)
+		}
 	}
-	a, b := rot(0), rot(3)
-	if g&1 == 1 { // the teams change sides
-		a, b = b, a
-	}
-	return append(a, b...)
+	return out
 }
 
 // EmperorChairCounts is ChairCounts for an Emperor run's EmperorTeamOrder.
 func EmperorChairCounts(games int, rotate bool) [][]int {
+	return EmperorChairCountsOf(games, rotate, defaultEmperorTeamSize, 2)
+}
+
+// EmperorChairCountsOf is EmperorChairCounts for any layout.
+func EmperorChairCountsOf(games int, rotate bool, size, teams int) [][]int {
 	if games <= 0 {
 		return nil
 	}
-	out := make([][]int, EmperorSeats)
+	n := size * teams
+	out := make([][]int, n)
 	for k := range out {
-		out[k] = make([]int, EmperorSeats)
+		out[k] = make([]int, n)
 	}
 	for i := 0; i < games; i++ {
-		for pos, k := range EmperorTeamOrder(i, rotate) {
+		for pos, k := range EmperorTeamOrderOf(i, rotate, size, teams) {
 			out[k][pos]++
 		}
 	}
 	return out
+}
+
+// emperorSettings is the layout half of an Emperor run's table settings.
+func (c Config) emperorSettings() game.TableSettings {
+	return game.TableSettings{Emperor: c.Emperor, EmperorTeamSize: c.EmperorTeamSize, EmperorTeams: c.EmperorTeams}
+}
+
+// teamOfResult is position p's team in r: by its Emperor team size when
+// it has one (ADR 0250 §12), else TeamOfPositionAt.
+func teamOfResult(r GameResult, p int) int {
+	if r.TeamSize > 0 {
+		return p/r.TeamSize + 1
+	}
+	return TeamOfPositionAt(p, len(r.Seats))
 }
 
 // TeamOrder is the seating for game i of a Two-Headed Giant run: like
@@ -108,6 +147,12 @@ type TeamFire struct {
 	Damage   int `json:"damage"`
 	LifeLoss int `json:"life_loss"`
 	Removed  int `json:"removed"`
+	// RemovedTargeted is the part of Removed that a teammate's spell or
+	// ability had targeted (PressureTurn.RemovedTargeted): removal aimed
+	// at a teammate's permanent, which a team-aware bot owes 0 of. The
+	// rest of Removed is sweepers, edicts and other effects that reach a
+	// teammate's board with the table's.
+	RemovedTargeted int `json:"removed_targeted"`
 }
 
 // Any reports whether a teammate chose to harm a teammate: an attack or
@@ -121,8 +166,7 @@ func TeamFireOf(r GameResult) TeamFire {
 	if r.Pressure == nil {
 		return f
 	}
-	n := len(r.Seats)
-	mate := func(a, b int) bool { return a != b && TeamOfPositionAt(a, n) == TeamOfPositionAt(b, n) }
+	mate := func(a, b int) bool { return a != b && teamOfResult(r, a) == teamOfResult(r, b) }
 	sum := func(m [][]int) int {
 		n := 0
 		for a := range m {
@@ -139,6 +183,7 @@ func TeamFireOf(r GameResult) TeamFire {
 		f.Damage += sum(t.Damage)
 		f.LifeLoss += sum(t.LifeLoss)
 		f.Removed += sum(t.Removed)
+		f.RemovedTargeted += sum(t.RemovedTargeted)
 	}
 	return f
 }
@@ -152,7 +197,7 @@ func TeamWinner(r GameResult) int {
 	}
 	team := 0
 	for _, w := range ws {
-		t := TeamOfPositionAt(w, len(r.Seats))
+		t := teamOfResult(r, w)
 		if team != 0 && t != team {
 			return 0
 		}
@@ -191,6 +236,7 @@ func (t *TeamSummary) add(r GameResult) *TeamSummary {
 	t.Fire.Damage += f.Damage
 	t.Fire.LifeLoss += f.LifeLoss
 	t.Fire.Removed += f.Removed
+	t.Fire.RemovedTargeted += f.RemovedTargeted
 	if f.Any() {
 		t.FireGames++
 	}

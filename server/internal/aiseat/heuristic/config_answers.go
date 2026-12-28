@@ -544,6 +544,22 @@ type AnswerConfig struct {
 	// was −0.37 beside Necromancy. On in DefaultConfig; off in
 	// BaselineConfig.
 	WipeReserveUnderPressure bool
+	// SweepCommanderRecast prices an opposing commander a declared sweep
+	// removes the way removal prices it (sweep_commander.go, #8512): what
+	// its owner pays to have it back, min(whole body, max(#2679's tax and a
+	// turn, the recast)), because it goes to the command zone and is cast
+	// again (CR 903.9a). Off (the baseline and
+	// `heuristic-without:SweepCommanderRecast`) a sweep charges it its
+	// whole board value.
+	SweepCommanderRecast bool
+	// WipeReserveThinsOnBoards scales KeepWipeReserve by wipeReserveBoard
+	// (20) over the worth of the opposing creatures a cast sweep removes,
+	// once that is more (sweep_commander.go, #8512): the reserve keeps the
+	// wipe for a board worth wiping, and seven creatures at 26.6 is one.
+	// Off (the baseline and
+	// `heuristic-without:WipeReserveThinsOnBoards`) the reserve is the
+	// same for one creature as for ten.
+	WipeReserveThinsOnBoards bool
 	// VotePlayersByThreat breaks a tie between the options of a ballot
 	// over players (Mob Verdict) towards the opponent the threat model
 	// reads as closest to winning, below any difference the card's hints
@@ -1274,6 +1290,10 @@ func answerDefaults(c *AnswerConfig) {
 	c.KeepWipeReserve = keepWipeReserve
 	// #8130: the wipe reserve shrinks with the threat it takes.
 	c.WipeReserveUnderPressure = true
+	// #8512: a swept commander costs its recast, and a wipe of a real
+	// board keeps less in reserve.
+	c.SweepCommanderRecast = true
+	c.WipeReserveThinsOnBoards = true
 	// #7774: a tied player ballot at the opponent closest to winning.
 	c.VotePlayersByThreat = true
 	// #6712: a wipe into Syr Konrad or Cruel Celebrant pays the drains.
@@ -1605,6 +1625,8 @@ func answerBaseline(c *AnswerConfig) {
 	c.HoldTakesCheapestCast = false
 	c.KeepWipeReserve = 0
 	c.WipeReserveUnderPressure = false
+	c.SweepCommanderRecast = false
+	c.WipeReserveThinsOnBoards = false
 	c.VotePlayersByThreat = false
 	c.PriceSweepDrains = false
 	c.FullestTargetSets = false

@@ -25,11 +25,6 @@ func OldB306IfYouControlNoOtherColorless(t game.TriggeredAbility) game.Triggered
 // spell, this creature gets +1/+0 until end of turn" (Kozilek's Sentinel).
 func OldB306ThisGetsPowerWhenYouCastColorless(name string) game.TriggeredAbility {
 	return WheneverYouCast(Colorless(), name+" — this creature gets +1/+0 until end of turn",
-		func(g *game.Game, item *game.StackItem) error {
-			if !OnBattlefield(g, item.SourceCardID) {
-				return nil
-			}
-			return BoostUntilEOT{Target: item.SourceCardID, Power: 1,
-				Label: name + " — +1/+0 until end of turn"}.Apply(NewContext(g, item))
-		})
+		// A Do step, so the trigger declares FootprintPumpSource (trig109).
+		Do(ThisGetsUntilEOT{Power: 1, Label: name + " — +1/+0 until end of turn"}))
 }

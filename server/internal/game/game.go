@@ -22,10 +22,11 @@ const (
 	MaxPlayers = 4
 )
 
-// MaxTableSeats is the most seats any table has: an Emperor table's six
-// (CR 809.1, ADR 0250 §1). Every other table stays within MaxPlayers.
-// A per-seat array is sized by this.
-const MaxTableSeats = EmperorSeats
+// MaxTableSeats is the most seats any table has: an Emperor table's, six
+// by default (CR 809.1, ADR 0250 §1) and up to EmperorMaxSeats with
+// larger teams (CR 809.6, §12). Every other table stays within
+// MaxPlayers. A per-seat array is sized by this.
+const MaxTableSeats = EmperorMaxSeats
 
 // State is the lifecycle state of a game.
 type State string

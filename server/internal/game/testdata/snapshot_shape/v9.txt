@@ -144617,6 +144617,8 @@ settings.botPace	string
 settings.casual	bool
 settings.commanderDamage	number:int
 settings.emperor	bool
+settings.emperorTeamSize	number:int
+settings.emperorTeams	number:int
 settings.format	string
 settings.freeFirstMulligan	bool
 settings.freeMulligans	number:int
