@@ -494,21 +494,33 @@ export function fitRow(
     let spread = 0;
     let packed = 0;
     if (strip && piles.length > 0) {
-      const first = piles[0];
-      const last = piles[piles.length - 1];
       const padR = parseFloat(style.paddingRight) || 0;
-      // #4122: from the list's edge, not the first pile's, so a tapped
-      // first pile's margin (its turned overhang) is counted.
-      const lead = parseFloat(getComputedStyle(first).marginLeft) || 0;
-      const content = (): number =>
-        stripContent(first.offsetLeft, lead, last.offsetLeft + last.offsetWidth, padR);
+      // Summed from each pile's own width and margin, fractions kept:
+      // the offsets are whole pixels, and one pixel of a narrow strip is
+      // more than the share's tolerance, so it never settled. #4122: the
+      // first pile's margin (a tapped one's turned overhang) is counted.
+      const content = (): number => {
+        const margins = piles.map((p) => parseFloat(getComputedStyle(p).marginLeft) || 0);
+        const w = piles.reduce(
+          (sum, p, i) => sum + p.getBoundingClientRect().width + (i > 0 ? margins[i] + gap : 0),
+          0,
+        );
+        return stripContent(0, margins[0], w, padR);
+      };
       node.style.setProperty("--strip-k", "0");
       spread = content();
       node.style.setProperty("--strip-k", "1");
       packed = content();
     }
-    const baseW = probe?.offsetWidth ?? 0;
-    const baseH = probe?.offsetHeight ?? 0;
+    // The used size, fractions kept, not offsetWidth, which rounds. The
+    // share is worked out from piles drawn at the exact size, so an
+    // override of 57px for a 57.34px card made a row that had just
+    // shrunk look as if it fitted at full size again: it grew, no longer
+    // fitted, shrank, and the whole board was laid out again on every
+    // frame for as long as it stood.
+    const base = probe ? getComputedStyle(probe) : null;
+    const baseW = parseFloat(base?.width ?? "") || 0;
+    const baseH = parseFloat(base?.height ?? "") || 0;
     // #3028: the row's own size moved under a px override (the window
     // was resized). The cards still have the old size, and a row that
     // is only as wide as its cards cannot tell from them how much room
@@ -525,7 +537,7 @@ export function fitRow(
     // What the row's cards measure now, at `scale`, and at full size.
     const widths = piles.map((p) => p.getBoundingClientRect().width);
     const lineH = lineHeight(
-      piles.map((p) => p.offsetHeight),
+      piles.map((p) => p.getBoundingClientRect().height),
       scale,
       baseH,
       !!opts.hold,
