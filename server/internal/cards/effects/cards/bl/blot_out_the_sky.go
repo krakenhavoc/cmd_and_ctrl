@@ -27,19 +27,21 @@ func init() {
 		Purpose: game.Purpose{
 			Sweep: game.Sweep{Matches: game.SweepNonlandPermanents, How: game.SweepDestroy, Partial: true},
 		},
-		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
-			x := ctx.X()
-			if x > 0 {
+		// The wipe is a step of its own: a question the Inklings ask (Parallel
+		// Lives beside Chatterfang) is answered before it can destroy the
+		// permanents that ask it (CR 608.2c).
+		OnResolve: effects.ResolveSteps(
+			effects.Instruction(func(ctx *effects.Context) error {
 				tmpl := effects.TokenCard("2/1 white and black Inkling with flying")
 				tmpl.Tapped = true
-				if err := (effects.CreateToken{Template: tmpl, N: x}).Apply(ctx); err != nil {
-					return err
+				return effects.CreateToken{Template: tmpl, N: ctx.X()}.Apply(ctx)
+			}),
+			effects.Instruction(func(ctx *effects.Context) error {
+				if ctx.X() < 6 {
+					return nil
 				}
-			}
-			if x >= 6 {
 				return effects.DestroyAllMatching{Match: effects.And(effects.Noncreature(), effects.Nonland())}.Apply(ctx)
-			}
-			return nil
-		},
+			}),
+		),
 	})
 }

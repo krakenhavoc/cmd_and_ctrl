@@ -32,21 +32,27 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{Tokens: 1, CreatureTokens: 1},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
-			made, err := ctx.Game.CreateTokensForEffect(ctx.Controller(), ctx.TextToken(effects.F079ShadeToken()), 1, game.TokenEntryOptions{})
-			if err != nil || len(made) == 0 {
-				return err
-			}
-			return effects.ScheduleDelayedTrigger{
-				At:                 game.StepEnd,
-				Controller:         ctx.Controller(),
-				ControllerTurnOnly: true,
-				Label:              "Throw Shade — sacrifice the Shade token",
-				Cards:              made,
-				Body:               throwShadeSacrificeBody,
-			}.Apply(ctx)
+			return effects.CreateToken{Template: effects.F079ShadeToken(), N: 1, Then: ctx.ItemTail(throwShadeAtYourEndStep)}.Apply(ctx)
 		},
 	})
 }
+
+// throwShadeAtYourEndStep is "at the beginning of your next end step,
+// sacrifice that token", scheduled once the token has entered. An on-disk
+// key: never renamed, never reused.
+var throwShadeAtYourEndStep = effects.CardTail("then/throw-shade-at-your-end-step", func(ctx *effects.Context, o game.TailOutcome) error {
+	if len(o.IDs) == 0 {
+		return nil
+	}
+	return effects.ScheduleDelayedTrigger{
+		At:                 game.StepEnd,
+		Controller:         ctx.Controller(),
+		ControllerTurnOnly: true,
+		Label:              "Throw Shade — sacrifice the Shade token",
+		Cards:              append([]uuid.UUID(nil), o.IDs...),
+		Body:               throwShadeSacrificeBody,
+	}.Apply(ctx)
+})
 
 // throwShadeSacrificeBody is "sacrifice that token. When you do, …": the
 // sacrifice, then the reflexive damage trigger when a token really went.
@@ -67,12 +73,14 @@ var throwShadeSacrificeBody = game.SimpleDelayedBody("throw-shade/sacrifice", fu
 		if effects.OnBattlefield(g, t.ID) {
 			continue
 		}
-		return effects.ReflexiveTrigger{
+		if err := (effects.ReflexiveTrigger{
 			Label:  "Throw Shade — the Shade deals damage equal to its power to target creature an opponent controls",
 			Cards:  []uuid.UUID{t.ID},
 			Params: game.EffectParams{Amount: power},
 			Body:   throwShadeDamageBody,
-		}.Apply(ctx)
+		}).Apply(ctx); err != nil {
+			return err
+		}
 	}
 	return nil
 }).PinsCards(game.ZoneBattlefield)

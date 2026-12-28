@@ -1,8 +1,6 @@
 package cardsh
 
 import (
-	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -23,15 +21,10 @@ func init() {
 		OracleID:     "c442e8b0-a0a4-4839-8049-125b91b15c99",
 		Name:         "Heroic Reinforcements",
 		Completeness: effects.CompletenessFull,
-		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
-			if err := (effects.CreateToken{Controller: ctx.Controller(), Template: effects.TokenCard("1/1 white Soldier"), N: 2}).Apply(ctx); err != nil {
-				return err
-			}
-			yours := effects.And(effects.Creature(), effects.YouControl())
-			if err := (effects.BoostUntilEOT{Match: yours, Power: 1, Toughness: 1, Label: "Heroic Reinforcements — +1/+1"}).Apply(ctx); err != nil {
-				return err
-			}
-			return effects.GrantKeywordUntilEOT{Match: yours, Keywords: []string{"haste"}, Label: "Heroic Reinforcements — haste"}.Apply(ctx)
-		},
+		OnResolve: effects.ResolveSteps(
+			effects.CreateToken{Template: effects.TokenCard("1/1 white Soldier"), N: 2},
+			effects.BoostUntilEOT{Match: effects.And(effects.Creature(), effects.YouControl()), Power: 1, Toughness: 1, Label: "Heroic Reinforcements — +1/+1"},
+			effects.GrantKeywordUntilEOT{Match: effects.And(effects.Creature(), effects.YouControl()), Keywords: []string{"haste"}, Label: "Heroic Reinforcements — haste"},
+		),
 	})
 }

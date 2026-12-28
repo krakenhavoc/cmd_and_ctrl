@@ -34,18 +34,10 @@ func init() {
 		Completeness:   effects.CompletenessFull,
 		PlayerKeywords: []string{effects.KeywordShroud},
 		AsEnters: func(card *game.Card, ctx *effects.Context) error {
-			ids, err := ctx.Game.CreateTokensForEffect(card.Controller, ctx.TextToken(effects.TokenCard("1/1 green Squirrel")), 1, game.TokenEntryOptions{})
-			if err != nil {
-				return err
-			}
-			for _, id := range ids {
-				for _, c := range ctx.Game.BattlefieldCardsForEffect() {
-					if c.InstanceID == id {
-						ctx.Game.SetLinkedPermanentForEffect(card.InstanceID, game.ObjectRef{ID: c.InstanceID, Epoch: c.ObjectEpoch})
-					}
-				}
-			}
-			return nil
+			return effects.CreateToken{
+				Controller: card.Controller, Template: effects.TokenCard("1/1 green Squirrel"), N: 1,
+				Then: game.KeyedTail{Ref: formOfTheSquirrelLink, Player: card.Controller, Source: card.InstanceID},
+			}.Apply(ctx)
 		},
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventLTB, formOfTheSquirrelTokenLeft, "Form of the Squirrel — you lose the game",
@@ -62,6 +54,17 @@ func init() {
 		}},
 	})
 }
+
+// formOfTheSquirrelLink links the token to the enchantment (the tail's
+// Source) once it has entered. An on-disk key: never renamed, never reused.
+var formOfTheSquirrelLink = effects.CardTail("then/form-of-the-squirrel-link", func(ctx *effects.Context, o game.TailOutcome) error {
+	for _, id := range o.IDs {
+		if ref, ok := ctx.Game.PermanentRefForEffect(id); ok {
+			ctx.Game.SetLinkedPermanentForEffect(o.Tail.Source, ref)
+		}
+	}
+	return nil
+})
 
 // formOfTheSquirrelTokenLeft is "when that creature leaves the battlefield":
 // the permanent leaving is the one this enchantment is linked to.

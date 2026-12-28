@@ -105,18 +105,24 @@ func pushYourLuckReveal(ctx *effects.Context, revealed []uuid.UUID) error {
 // pushYourLuckFinish is the rest of the visit once the player has stopped.
 func pushYourLuckFinish(ctx *effects.Context, revealed []uuid.UUID) error {
 	total := pushYourLuckTotal(ctx.Game, revealed)
-	if total <= 7 {
-		if err := (effects.CreateToken{Template: effects.TokenCard("2/2 pink Teddy Bear"), N: 1}).Apply(ctx); err != nil {
-			return err
-		}
+	rest := effects.WithN(ctx.ItemTail(pushYourLuckAfterBear), total)
+	if total > 7 {
+		return rest.Run(ctx.Game, nil)
 	}
-	if total == 7 {
+	return effects.CreateToken{Template: effects.TokenCard("2/2 pink Teddy Bear"), N: 1, Then: rest}.Apply(ctx)
+}
+
+// pushYourLuckAfterBear is the rest once the Teddy Bear has entered, so the
+// prize can go to it; N is the total. An on-disk key: never renamed, never
+// reused.
+var pushYourLuckAfterBear = effects.CardTail("then/push-your-luck-after-the-bear", func(ctx *effects.Context, o game.TailOutcome) error {
+	if o.Tail.N == 7 {
 		// The claim, the sacrifice and the open wait on the Teddy Bear
 		// pick when there is one to ask; the shuffle goes last either way.
 		return pushYourLuckPrize(ctx)
 	}
 	return effects.ShuffleLibrary{}.Apply(ctx)
-}
+})
 
 // pushYourLuckPrize is "claim the prize!": the Teddy Bear pick first.
 func pushYourLuckPrize(ctx *effects.Context) error {

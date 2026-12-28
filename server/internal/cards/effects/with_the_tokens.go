@@ -145,3 +145,26 @@ var thenWithTheTokens = CardTail("then/with-the-created-tokens", func(ctx *Conte
 		Body:       body,
 	}.Apply(ctx)
 })
+
+// CountersOnTheTokens registers "put a +1/+1 counter on it for each <count>"
+// over the tokens that entered, the count read once they are there. For a
+// number known before the creation use WithTheTokens.Counters. The key is an
+// on-disk identity ("tail <key>"): never renamed, never reused. Call it once,
+// from a package-level var.
+func CountersOnTheTokens(key string, count func(ctx *Context) int) game.TailRef {
+	return CardTail(key, func(ctx *Context, o game.TailOutcome) error {
+		if len(o.IDs) == 0 {
+			return nil
+		}
+		n := count(ctx)
+		if n <= 0 {
+			return nil
+		}
+		for _, id := range o.IDs {
+			if err := (AddCounter{Target: id, Kind: game.CounterPlusOne, N: n}).Apply(ctx.AsGroupMember()); err != nil {
+				return err
+			}
+		}
+		return nil
+	})
+}

@@ -1,6 +1,10 @@
 package effects
 
-import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+import (
+	"github.com/google/uuid"
+
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+)
 
 // s82BroB21XGolem creates one X/X colorless Golem artifact creature token
 // under controller's control (the printed token card is */*, so the size is
@@ -9,17 +13,11 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 // zero, and the token then dies as a state-based action (CR 704.5f).
 func S82BroB21XGolem(ctx *Context, x int, haste bool) error {
 	tmpl := S82OneB12Token("Golem", "Token Artifact Creature — Golem", x, x, nil, nil)
-	ids, err := ctx.Game.CreateTokensForEffect(ctx.Controller(), ctx.TextToken(tmpl), 1, game.TokenEntryOptions{})
-	if err != nil || !haste {
-		return err
+	golem := CreateToken{Template: tmpl, N: 1}
+	if haste {
+		golem.Then = WithTheTokens{Card: "Rootwire Amalgam", Gain: []string{"haste"}, UntilEOT: true}.Then(ctx, uuid.Nil)
 	}
-	for _, id := range ids {
-		if err := (GrantKeywordUntilEOT{Target: id, Keywords: []string{"haste"},
-			Label: "Rootwire Amalgam — the Golem gains haste until end of turn"}).Apply(ctx); err != nil {
-			return err
-		}
-	}
-	return nil
+	return golem.Apply(ctx)
 }
 
 // s82BroB21WasCast is "if you cast it" on an enters trigger: the entering

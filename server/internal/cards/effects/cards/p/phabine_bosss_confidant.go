@@ -41,22 +41,28 @@ func init() {
 			effects.AtBeginningOfYourCombat(phabineLabel, func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
 				return effects.Snc17Parley(g, ctx.Source(), phabineLabel, func(lands, nonland int) error {
-					if lands > 0 {
-						if err := (effects.CreateToken{Template: effects.TokenCard("1/1 green and white Citizen"), N: lands}).Apply(ctx); err != nil {
-							return err
-						}
+					pump := effects.WithN(ctx.ItemTail(phabinePump), nonland)
+					if lands == 0 {
+						return pump.Run(ctx.Game, nil)
 					}
-					if nonland == 0 {
-						return nil
-					}
-					return effects.BoostUntilEOT{
-						Match:     effects.And(effects.Creature(), effects.YouControl()),
-						Power:     nonland,
-						Toughness: nonland,
-						Label:     "Phabine, Boss's Confidant — +1/+1 for each nonland card revealed",
-					}.Apply(ctx)
+					return effects.CreateToken{Template: effects.TokenCard("1/1 green and white Citizen"), N: lands, Then: pump}.Apply(ctx)
 				})
 			}),
 		},
 	})
 }
+
+// phabinePump is "Then creatures you control get +1/+1 until end of turn for
+// each nonland card revealed this way" (N), once the Citizens have entered. An
+// on-disk key: never renamed, never reused.
+var phabinePump = effects.CardTail("then/phabine-bosss-confidant-pump", func(ctx *effects.Context, o game.TailOutcome) error {
+	if o.Tail.N == 0 {
+		return nil
+	}
+	return effects.BoostUntilEOT{
+		Match:     effects.And(effects.Creature(), effects.YouControl()),
+		Power:     o.Tail.N,
+		Toughness: o.Tail.N,
+		Label:     "Phabine, Boss's Confidant — +1/+1 for each nonland card revealed",
+	}.Apply(ctx)
+})
