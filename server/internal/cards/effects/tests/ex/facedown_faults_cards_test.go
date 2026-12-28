@@ -217,3 +217,77 @@ func TestFaceDownPermanentsAreRevealedAsTheGameEnds(t *testing.T) {
 		t.Error("a face-down creature is still hidden after the game")
 	}
 }
+
+// CR 708.2, CR 707.2: ward {2} is one of the characteristics a cloaked
+// creature has, so a copy of it has ward too, and so has a copy of that
+// copy. A manifested creature has no ward to copy.
+func TestACopyOfACloakedCreatureHasWard(t *testing.T) {
+	for _, cloaked := range []bool{true, false} {
+		g := effectstest.NewCatalogGame(t)
+		effectstest.AdvanceToMain(t, g)
+		me := g.Seats[g.Turn.ActiveSeat]
+		var from uuid.UUID
+		if cloaked {
+			g.WithWriteLock(func() {
+				var err error
+				if from, err = g.CloakForEffect(me.ID); err != nil {
+					t.Fatal(err)
+				}
+			})
+		} else {
+			from = effectstest.ManifestTop(t, g, me, game.Card{Name: "Hidden Card", TypeLine: "Artifact"})
+		}
+		want := 0
+		if cloaked {
+			want = 1
+		}
+		for _, what := range []string{"copy", "copy of the copy"} {
+			seen := map[uuid.UUID]bool{}
+			for _, c := range g.Battlefield.Cards {
+				seen[c.InstanceID] = true
+			}
+			fdFaultCast(t, g, "Quasiduplicate", "Sorcery", from)
+			from = uuid.Nil
+			for _, c := range g.Battlefield.Cards {
+				if !seen[c.InstanceID] {
+					from = c.InstanceID
+				}
+			}
+			c, ok := effectstest.BattlefieldCard(g, from)
+			if !ok {
+				t.Fatalf("cloaked %v: no %s", cloaked, what)
+			}
+			if c.FaceDown || c.Name != "" || c.Power != 2 || c.Toughness != 2 {
+				t.Errorf("cloaked %v: the %s is %q %d/%d, face down %v; want a nameless face-up 2/2",
+					cloaked, what, c.Name, c.Power, c.Toughness, c.FaceDown)
+			}
+			if got := len(game.TriggersForCard(c)); got != want {
+				t.Errorf("cloaked %v: the %s has %d triggered abilities, want %d", cloaked, what, got, want)
+			}
+		}
+		if !cloaked {
+			continue
+		}
+		// An opponent who can't pay loses the spell.
+		opp := g.Seats[(g.Turn.ActiveSeat+1)%len(g.Seats)]
+		bolt := effectstest.HandCardFull(opp, "Lightning Bolt", "Instant", "", entryFilterOracle(t, "Lightning Bolt"), []string{"R"})
+		if err := g.PassPriority(); err != nil {
+			t.Fatal(err)
+		}
+		if err := g.CastSpell(opp.ID, bolt, game.CastSpellParams{Targets: []game.TargetRef{{Kind: game.TargetCard, ID: from}}}); err != nil {
+			t.Fatal(err)
+		}
+		if n := len(g.Stack.Cards); n == 0 {
+			t.Fatal("no Lightning Bolt on the stack")
+		}
+		wards := 0
+		for _, it := range g.StackMeta {
+			if it.SourceCardID == from {
+				wards++
+			}
+		}
+		if wards != 1 {
+			t.Errorf("%d ward triggers on the stack for the copy, want 1", wards)
+		}
+	}
+}
