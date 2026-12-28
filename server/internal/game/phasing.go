@@ -620,6 +620,16 @@ func (g *Game) withIndirectlyPhasedAttachmentsLocked(ids []uuid.UUID) []uuid.UUI
 	return out
 }
 
+// onBattlefieldOrPhasedOutLocked reports whether the permanent `id` has
+// not left the battlefield, phased in or out (CR 702.26d). A permanent
+// blinked out of exile comes back with a new instance ID, so it is not
+// mistaken for the one that left.
+//
+// Caller must hold g.mu.
+func (g *Game) onBattlefieldOrPhasedOutLocked(id uuid.UUID) bool {
+	return findCardOnBattlefield(g, id) >= 0 || g.IsPhasedOutForEffect(id)
+}
+
 // sweepPhaseInLocksLocked phases in every permanent whose "until ~
 // leaves the battlefield" duration has ended — Oubliette destroyed,
 // Out of Time's last time counter removed.
@@ -648,7 +658,9 @@ func (g *Game) sweepPhaseInLocksLocked() bool {
 		if c.PhaseInLockedBy == uuid.Nil {
 			continue
 		}
-		if findCardOnBattlefield(g, c.PhaseInLockedBy) >= 0 {
+		// Phasing out is not leaving the battlefield (CR 702.26d), so an
+		// Oubliette that is itself phased out has not let go.
+		if g.onBattlefieldOrPhasedOutLocked(c.PhaseInLockedBy) {
 			continue
 		}
 		ready = append(ready, c.InstanceID)
@@ -784,10 +796,16 @@ func (g *Game) PhaseOutForEffect(source uuid.UUID, ids ...uuid.UUID) error {
 // whose presence is the duration; `tapOnPhaseIn` is Oubliette's "Tap
 // that creature as it phases in this way".
 //
+// Nothing phases out when `until` has already left the battlefield: the
+// duration is over before it starts, and both cards' rulings say so.
+//
 // Caller must hold g.mu.
 func (g *Game) PhaseOutUntilLeavesForEffect(source, until uuid.UUID, tapOnPhaseIn bool, ids ...uuid.UUID) error {
 	if until == uuid.Nil {
 		return ErrInvalidParam
+	}
+	if !g.onBattlefieldOrPhasedOutLocked(until) {
+		return nil
 	}
 	g.phaseOutLocked(source, ids, phaseOutOptions{LockedBy: until, TapOnPhaseIn: tapOnPhaseIn})
 	return nil

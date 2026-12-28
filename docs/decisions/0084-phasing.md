@@ -486,3 +486,6 @@ No new field and no snapshot change.
 - **CR 608.2h.** `phaseOutLocked` writes the `PermanentInfo` record a battlefield
   exit writes, so an ability on the stack reads a phased-out source as it last
   existed. `phaseInLocked` forgets it: the same object is back (CR 702.26d).
+- **`PhaseInLockedBy`** holds while the named object is on the battlefield *or
+  phased out* (CR 702.26d: phasing out is not leaving). An object that had already
+  left as the effect would begin phases nothing out.
