@@ -7,7 +7,11 @@ import (
 )
 
 // cmdr2S30CreatureCardsIn is the number of creature cards in `player`'s
-// graveyard and the greatest power among them (0 when there are none).
+// graveyard and the greatest power among them (0 when there are none). It
+// reads each one's power, so a characteristic-defining ability that only
+// counts them (Old Stickfingers, CR 604.3) uses CreatureCardsInGraveyard:
+// the ability works in the graveyard too, where reading its own power again
+// overflowed the stack beside Carrion Grub (#9603).
 func Cmdr2S30CreatureCardsIn(g *game.Game, player uuid.UUID) (count, greatestPower int) {
 	p := g.PlayerByIDForEffect(player)
 	if p == nil || p.Graveyard == nil {
