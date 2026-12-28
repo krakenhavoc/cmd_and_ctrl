@@ -28,8 +28,8 @@ import (
 // the card's own timing; a land is never red). A card that is not red stays
 // exiled with no permission.
 //
-// The −7 exiles the top five, and opens one permission over the red cards
-// among them (CR 611.2c locks the set; any number may be cast, each paid
+// The −7 exiles the top five, and opens one permission over those that can be
+// cast as a red spell (CR 611.2c locks the set; any number may be cast, each paid
 // for), then gives the emblem. The emblem triggers on each red spell its
 // controller casts and deals damage equal to the mana spent on that spell,
 // read as the spell is cast and carried on the item, so a spell that is
@@ -92,15 +92,14 @@ func init() {
 	})
 }
 
-// chandraDressedGrant opens the this-turn permission to cast the red cards
-// among `ids` that are in exile, one permission over the set. Not red, not
-// in exile: not granted. One permission serves the −7 (any number may be
-// cast) and the +1 (one card).
-func chandraDressedGrant(g *game.Game, controller, source uuid.UUID, label string, ids []uuid.UUID) {
+// chandraDressedGrant opens the this-turn permission to cast the cards among
+// `ids` that are in exile and that `offers` takes, one permission over the
+// set. Not taken, not in exile: not granted.
+func chandraDressedGrant(g *game.Game, perm game.CastPermission, offers func(c game.Card) bool, ids []uuid.UUID) {
 	var cards []game.Card
 	for _, id := range ids {
 		c, ok := g.LookupCardForEffect(id)
-		if !ok || !c.HasColorWord("R") {
+		if !ok || !offers(c) {
 			continue
 		}
 		if z := g.FindCardZoneForEffect(id); z == nil || z.Kind != game.ZoneExile {
@@ -108,28 +107,40 @@ func chandraDressedGrant(g *game.Game, controller, source uuid.UUID, label strin
 		}
 		cards = append(cards, c)
 	}
-	g.GrantCastPermissionToCardsForEffect(game.CastPermission{
-		Player:     controller,
+	g.GrantCastPermissionToCardsForEffect(perm, cards)
+}
+
+// chandraDressedPermission is the permission both exiles open: a paid cast
+// this turn.
+func chandraDressedPermission(ctx *effects.Context, label string) game.CastPermission {
+	return game.CastPermission{
+		Player:     ctx.Controller(),
 		Zone:       game.ZoneExile,
-		Duration:   g.UntilEndOfTurnDuration(),
+		Duration:   ctx.Game.UntilEndOfTurnDuration(),
 		CastOnly:   true,
-		Source:     source,
+		Source:     ctx.Source(),
 		SourceName: "Chandra, Dressed to Kill",
 		Label:      label,
-	}, cards)
+	}
 }
 
 // chandraDressedCastIfRed is the first exile's rest: "If it's red, you may
 // cast it this turn". An on-disk key: never renamed, never reused.
 var chandraDressedCastIfRed = effects.CardTail("chandra-dressed-to-kill/cast-if-red", func(ctx *effects.Context, o game.TailOutcome) error {
-	chandraDressedGrant(ctx.Game, ctx.Controller(), ctx.Source(), "Chandra, Dressed to Kill — cast the exiled red card this turn", o.IDs)
+	// "If IT'S red, you may cast IT": the exiled card is judged, and then any
+	// face of it may be cast.
+	chandraDressedGrant(ctx.Game, chandraDressedPermission(ctx, "Chandra, Dressed to Kill — cast the exiled red card this turn"),
+		func(c game.Card) bool { return c.HasColorWord("R") }, o.IDs)
 	return nil
 })
 
 // chandraDressedUltimate is the −7's rest: the permission over the red
 // cards among those exiled, then the emblem. An on-disk key.
 var chandraDressedUltimate = effects.CardTail("chandra-dressed-to-kill/ultimate", func(ctx *effects.Context, o game.TailOutcome) error {
-	chandraDressedGrant(ctx.Game, ctx.Controller(), ctx.Source(), "Chandra, Dressed to Kill — cast a red spell from among the exiled cards this turn", o.IDs)
+	// "Red SPELLS": the face being cast is judged (CR 712.11c, 715.3a).
+	perm := chandraDressedPermission(ctx, "Chandra, Dressed to Kill — cast a red spell from among the exiled cards this turn")
+	perm.Filter = game.PermissionFilter{ColorsAny: "R"}
+	chandraDressedGrant(ctx.Game, perm, perm.OffersASpell, o.IDs)
 	return effects.CreateEmblem{}.Apply(ctx)
 })
 

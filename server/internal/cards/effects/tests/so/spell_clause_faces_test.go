@@ -5,6 +5,7 @@ import (
 
 	"github.com/google/uuid"
 
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects/effectstest"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -360,5 +361,80 @@ func TestKyloxsVoltstriderCastsOnlyTheInstantFace(t *testing.T) {
 				t.Fatalf("cast face %d: %v", tc.yes, err)
 			}
 		})
+	}
+}
+
+// Boiling Rock Rioter: "an Ally spell" is the Ally face, whichever side of
+// the card it is.
+func TestBoilingRockRioterCastsOnlyTheAllyFace(t *testing.T) {
+	ally := game.Face{Name: "Fixture Ally", TypeLine: "Creature — Human Ally", ManaCost: "{R}", Colors: []string{"R"}, Power: 1, Toughness: 1}
+	bear := game.Face{Name: "Fixture Bear", TypeLine: "Creature — Bear", ManaCost: "{R}", Colors: []string{"R"}, Power: 2, Toughness: 2}
+	for allyFace, faces := range [][2]game.Face{{ally, bear}, {bear, ally}} {
+		g := effectstest.NewCatalogGame(t)
+		me, opp := g.Seats[0], g.Seats[1]
+		rioter := effectstest.ApaPush(g, me.ID, me.ID, game.Card{Name: "Boiling Rock Rioter", OracleID: "5193172c-9024-409e-bd9e-0387971d65fe",
+			TypeLine: "Creature — Human Rogue Ally", Power: 3, Toughness: 3})
+		card := effectstest.MdfcCard(me.ID, "", game.LayoutModalDFC, faces[0], faces[1])
+		clauseExiledWith(g, rioter, card)
+		effectstest.DeclareAttack(t, g, opp.ID, rioter)
+		effectstest.PassPriorityAroundTable(t, g)
+		fire := effectstest.PendingItemLabelled(g, "Boiling Rock Rioter — firebending 1", rioter)
+		if fire == nil {
+			t.Fatal("no firebending trigger")
+		}
+		effectstest.AnswerTriggerOrderResolvingFirst(t, g, fire.ID)
+		effectstest.PassPriorityAroundTable(t, g)
+		cast := func(face int) error {
+			return g.CastSpell(me.ID, card.InstanceID, game.CastSpellParams{FromZone: "exile", Strict: true, Face: face})
+		}
+		if err := cast(1 - allyFace); err == nil {
+			t.Errorf("Ally on face %d: the Bear was cast as an Ally spell", allyFace)
+			continue
+		}
+		if err := cast(allyFace); err != nil {
+			t.Errorf("Ally on face %d: cast it: %v", allyFace, err)
+		}
+	}
+}
+
+// Dragon-Kami's Egg: a hatching card whose back face is the creature may be
+// cast as that creature.
+func TestDragonKamisEggOffersACreatureBackFace(t *testing.T) {
+	g, me, opp := clauseTable(t)
+	egg := effectstest.PushCatalogPermanent(g, me.ID, "Dragon-Kami's Egg", "Enchantment Creature — Egg", "c3a46eb3-38d9-4f47-9b71-26c9ea7ef1ce#1", false)
+	card := instantCreatureMDFC(me.ID)
+	card.Counters = map[string]int{effects.CounterHatching: 1}
+	g.WithWriteLock(func() { g.Exile.PushTop(card) })
+	effectstest.KillCreature(t, g, me.ID, egg)
+	g.RunStateChecksForTest()
+	ask := effectstest.AwaitTriggerPrompt(t, g, me.ID)
+	if err := g.ResolveTriggerPrompt(ask.ID, me.ID, true); err != nil {
+		t.Fatal(err)
+	}
+	onlyFaceCasts(t, g, me, card.InstanceID, 0, 1, game.TargetRef{Kind: game.TargetPlayer, ID: opp.ID})
+}
+
+// Chandra, Dressed to Kill's -7: "you may cast red spells from among them".
+func TestChandraDressedToKillCastsOnlyTheRedFace(t *testing.T) {
+	red := game.Face{Name: "Fixture Red", TypeLine: "Creature — Bear", ManaCost: "{R}", Colors: []string{"R"}, Power: 1, Toughness: 1}
+	blue := game.Face{Name: "Fixture Blue", TypeLine: "Creature — Bear", ManaCost: "{U}", Colors: []string{"U"}, Power: 1, Toughness: 1}
+	for redFace, faces := range [][2]game.Face{{red, blue}, {blue, red}} {
+		g, me, _ := clauseTable(t)
+		chandra := effectstest.PushCatalogPermanent(g, me.ID, "Chandra, Dressed to Kill", "Legendary Planeswalker — Chandra", "4686f776-2055-470c-bd99-7c4bb32902c0", false)
+		g.WithWriteLock(func() { _ = g.AddCounterForEffect(chandra, game.CounterLoyalty, 7) })
+		card := effectstest.MdfcCard(me.ID, "", game.LayoutModalDFC, faces[0], faces[1])
+		g.WithWriteLock(func() { me.Library.PushTop(card) })
+		effectstest.B16Activate(t, g, me.ID, chandra, 2, game.ActivateAbilityParams{})
+		effectstest.FloatForTest(g, me, "RU")
+		cast := func(face int) error {
+			return g.CastSpell(me.ID, card.InstanceID, game.CastSpellParams{FromZone: "exile", Strict: true, Face: face})
+		}
+		if err := cast(1 - redFace); err == nil {
+			t.Errorf("red on face %d: the blue face was cast as a red spell", redFace)
+			continue
+		}
+		if err := cast(redFace); err != nil {
+			t.Errorf("red on face %d: cast it: %v", redFace, err)
+		}
 	}
 }
