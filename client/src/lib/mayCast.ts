@@ -32,6 +32,7 @@
 // #9256: Brilliant Ultimatum's "you may play lands and cast spells from one
 // of those piles" is one resolution_cast over the whole pile, under
 // `play_or_free`: it stays open until the player stops or nothing is left.
+// `play_or_paid` is the same at each spell's own cost (Runestone Caverns).
 
 export interface MayCastCopy {
   source: string;
@@ -185,6 +186,16 @@ export function keywordCastWords(
         src: "CR 608.2g",
         verb: "play or cast",
         how: "for free",
+        ifNot: whereItStays(declineLabel),
+        many: "cards from among them",
+      };
+    case "play_or_paid":
+      // #9348: Runestone Caverns' "Exile the top two cards of your library.
+      // You may play them." The same offer, with each spell's cost paid.
+      return {
+        src: "CR 608.2g",
+        verb: "play or cast",
+        how: "paying their costs",
         ifNot: whereItStays(declineLabel),
         many: "cards from among them",
       };

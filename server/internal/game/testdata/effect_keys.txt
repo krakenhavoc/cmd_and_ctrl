@@ -5943,6 +5943,7 @@ tail dredgers-insight/after-mill
 tail druid-emerald-grove/rest-to-hand
 tail druid-emerald-grove/shuffle
 tail dune-chanter/after-mill
+tail dungeon-of-the-mad-mage/runestone-caverns-plays
 tail each-player/exile-top-step
 tail each-player/mill-step
 tail each-player/mill-until-land-step

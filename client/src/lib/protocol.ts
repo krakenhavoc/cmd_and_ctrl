@@ -1965,7 +1965,8 @@ export interface PendingChoiceView {
     // play_or_free_or_hand (#4697) a land face of the top card may be
     // played instead: a cast_spell naming the prompt and that `face`.
     // play_or_free (#9256) is the same over several cards, and stays
-    // open after each one.
+    // open after each one; play_or_paid (#9348) is that with each spell's
+    // own cost paid.
     // Answered by one of
     // the legal moves naming it
     // (`resolution_cast`), a cast_spell sent with `resolution_cast` set to
