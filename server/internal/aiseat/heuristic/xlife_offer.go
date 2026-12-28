@@ -36,10 +36,11 @@ var _ aiseat.XOfferer = (*Policy)(nil)
 // (Config.OfferXLifeSteps), of an enters steal bounded by X
 // (Config.StealAtCheapestX, enter_steal_x.go), of a cast trigger that
 // makes each player sacrifice X creatures (Config.PriceCastEdictX,
-// cast_edict_x.go) and of a card cycled for X (Config.PriceCycledPayoffs,
-// cycled_targets.go). Nil with all four off.
+// cast_edict_x.go), of a card cycled for X (Config.PriceCycledPayoffs,
+// cycled_targets.go) and of a cast whose targets' mana value the X bounds
+// (Config.PriceBoundX, x_bound_cast.go). Nil with all five off.
 func (p *Policy) XOffer(in aiseat.Input) legal.XOffer {
-	if !p.cfg.OfferXLifeSteps && !p.cfg.StealAtCheapestX && !p.cfg.PriceCastEdictX && !p.cfg.PriceCycledPayoffs {
+	if !p.cfg.OfferXLifeSteps && !p.cfg.StealAtCheapestX && !p.cfg.PriceCastEdictX && !p.cfg.PriceCycledPayoffs && !p.cfg.PriceBoundX {
 		return nil
 	}
 	p.mu.Lock()
@@ -62,6 +63,10 @@ func (p *Policy) XOffer(in aiseat.Input) legal.XOffer {
 		}
 		// #8753 (cycled_targets.go): a card cycled for X.
 		if xs := p.cycleXs(st, c, lo, hi); len(xs) > 0 {
+			return xs
+		}
+		// #9783 (x_bound_cast.go): a cast whose targets the X bounds.
+		if xs := p.boundXs(c, lo, hi); len(xs) > 0 {
 			return xs
 		}
 		return life(c, lo, hi)

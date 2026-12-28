@@ -31,13 +31,15 @@ import (
 // resolves in between.
 //
 // Cast with no target, both clauses picking none, it does nothing, which
-// the card declares (EmptyWhen "without_targets", #8414).
+// the card declares (EmptyWhen "without_targets", #8414). The copies at X 10
+// or more are declared too (MoreAtX, #9783): below 10 an X past the targets'
+// mana value does nothing.
 func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "d6fafb50-9531-4fbf-bb1e-ebb4dd39281c",
 		Name:         "Finale of Promise",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets},
+		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets, MoreAtX: 10},
 		Targets: effects.Clauses(
 			effects.TargetCardInGraveyard("up to one target instant card with mana value X or less from your graveyard",
 				effects.Instant(), effects.YouOwn()).WithCount(0, 1).WithManaValueAtMostX(),

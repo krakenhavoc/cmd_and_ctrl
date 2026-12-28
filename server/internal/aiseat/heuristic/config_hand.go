@@ -66,6 +66,12 @@ type HandConfig struct {
 	// `heuristic-without:PriceCycledPayoffs`) such a row is priced by its
 	// draw alone.
 	PriceCycledPayoffs bool
+	// PriceBoundX offers a cast whose targets the X bounds by mana value
+	// (Finale of Promise) at the X its targets need, and charges an X past
+	// that as wasted below the card's MoreAtX (x_bound_cast.go, #9783).
+	// Off (BaselineConfig and `heuristic-without:PriceBoundX`) Finale went
+	// for X=7 to recast a 3-mana Cultivate.
+	PriceBoundX bool
 	// DiscardByDistance prices a card the bot discards from its own
 	// hand by how far it is from castable (#2691, card_choices.go
 	// handKeepValue): DistanceDiscount per mana it is short, counting
@@ -513,6 +519,8 @@ func handDefaults(c *HandConfig) {
 	c.PriceHandDiscardRows = true
 	// #8705: and a cycling row by its own cycle trigger's payoff.
 	c.PriceCycledPayoffs = true
+	// #9783: an X its targets have no use for.
+	c.PriceBoundX = true
 	c.DiscardByDistance = true
 	c.DistanceDiscount = 0.60
 	c.DiscardSpellPerMana = 1.00
@@ -634,6 +642,7 @@ func handBaseline(c *HandConfig) {
 	c.SelfReplacingDiscards = false
 	c.PriceHandDiscardRows = false
 	c.PriceCycledPayoffs = false
+	c.PriceBoundX = false
 	c.DiscardByDistance = false
 	c.DeadWipeKeepShare = 0
 	c.PriceOwnUpkeep = false

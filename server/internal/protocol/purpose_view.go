@@ -240,6 +240,10 @@ type PurposeView struct {
 	// of mana value X or less (#8076, Green Sun's Zenith, Finale of
 	// Devastation). Not an amount: Priced ignores it.
 	SearchesForX bool `json:"searches_for_x,omitempty"`
+	// MoreAtX: a spell with {X} in its cost that does more once X is this
+	// or more (#9783, Finale of Promise's 10). Not an amount: Priced
+	// ignores it.
+	MoreAtX int `json:"more_at_x,omitempty"`
 	// EntersReanimates: the card types its enters trigger returns from
 	// its controller's graveyard to the battlefield (#7900, Phyrexian
 	// Delver "creature").
@@ -1269,6 +1273,8 @@ func (p *PurposeView) Priced() bool {
 	q.SearchesLibrary = false
 	// Nor that its search grows with X (#8076, x_tutor_wait.go).
 	q.SearchesForX = false
+	// Nor that a big enough X does more (#9783, x_bound_cast.go).
+	q.MoreAtX = 0
 	// And an enters trigger's reanimation (#7900, enter_reanimate.go).
 	q.EntersReanimates, q.EntersReanimatesLosesLife = "", false
 	q.EntersReanimatesAnyGraveyard = false
@@ -2190,6 +2196,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		EntersTreasuresPer:          p.EntersTreasuresPer,
 		SearchesLibrary:             p.SearchesLibrary,
 		SearchesForX:                p.SearchesForX,
+		MoreAtX:                     p.MoreAtX,
 		EntersReanimates:            p.EntersReanimates,
 		EntersReanimatesLosesLife:   p.EntersReanimatesLosesLife,
 		EntersDestroys:              p.EntersDestroys,

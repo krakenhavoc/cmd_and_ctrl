@@ -1918,6 +1918,7 @@ modeLoop:
 						delveFull: payDelveFull,
 						xv:        xv,
 						offer:     offer,
+						bound:     boundSteps(xBound, steps),
 					})
 				}
 			}
@@ -1937,6 +1938,32 @@ modeLoop:
 				first = a
 			}
 			emit(altCostSets[0], a.modes, a.targets, a.x, a.life, a.cost, a.dist, a.discards, a.sacs, a.delve, a.xv)
+		}
+	}
+	// #9783: a target set whose mana values the X bounds ("with mana value
+	// X or less": Finale of Promise) was announced at the largest X the
+	// mana pays. The smallest X the policy names (Options.OfferX) that
+	// still fits the set's targets is offered too, out of the leftover
+	// budget for the #1013 reason, so the rest of the mana is left for
+	// another cast. Only where nothing else in the cast reads the X.
+	if e.opts.OfferX != nil {
+		for si, n := range take {
+			for i := range queued[si][:n] {
+				a := &queued[si][i]
+				if len(a.bound) == 0 || len(a.targets) == 0 || a.life > 0 || a.dist != nil || len(a.delve) > 0 || a.cost.XSlots == 0 {
+					continue
+				}
+				x, ok := e.smallestBoundX(card.InstanceID, a, xFloor, spend)
+				if !ok {
+					continue
+				}
+				if budget <= 0 {
+					e.budgetSpent()
+					break
+				}
+				budget--
+				emit(altCostSets[0], a.modes, a.targets, x, a.life, a.cost, a.dist, a.discards, a.sacs, a.delve, a.xv)
+			}
 		}
 	}
 	// #1013: the ALTERNATIVE payments, out of whatever expansion budget
@@ -2054,6 +2081,9 @@ modeLoop:
 // announcedCast is one announcement the expansion has already emitted:
 // what an alternative-cost payment is offered AGAINST (#1013).
 type announcedCast struct {
+	// bound is the announcement's target steps when one of them is
+	// bounded by the announced X (#9783), nil otherwise.
+	bound   []game.AnnouncedClause
 	modes   []int
 	targets []game.TargetRef
 	x       int
@@ -3601,4 +3631,29 @@ func roundRobin[T any](queues [][]T, budget int) []int {
 		}
 	}
 	return take
+}
+
+// boundSteps is the steps an announcement keeps for #9783's smaller X: its
+// steps when the X bounds one of them, nil otherwise.
+func boundSteps(xBound bool, steps []game.AnnouncedClause) []game.AnnouncedClause {
+	if !xBound {
+		return nil
+	}
+	return steps
+}
+
+// smallestBoundX is the smallest X below a's that the policy names, that
+// a's targets still meet and that the seat can pay for (#9783).
+func (e *enumerator) smallestBoundX(card uuid.UUID, a *announcedCast, floor int, spend game.ManaSpendContext) (int, bool) {
+	best := -1
+	for _, x := range e.opts.OfferX(card, floor, a.x-1) {
+		if x < floor || x >= a.x || best >= 0 && x >= best {
+			continue
+		}
+		if !e.g.TargetsWithinXForEffect(a.bound, a.targets, x) || !e.canPayExcluding(a.cost, x, spend, a.autoTapExclusions(a.alt)) {
+			continue
+		}
+		best = x
+	}
+	return best, best >= 0
 }
