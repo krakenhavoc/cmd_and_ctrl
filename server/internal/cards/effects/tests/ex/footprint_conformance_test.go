@@ -682,6 +682,21 @@ var footprintConformanceCases = map[string]conformanceCase{
 		setup: func(_ *testing.T, g *game.Game, _ *game.Player, _ uuid.UUID) { g.TurnTally.NontokenCreaturesDied = 2 }},
 	// #8741: Spawnbed Protector's return to hand, Primordial Mist's
 	// manifest and Betor's two sentences.
+	// #8990: Wingmantle Chaplain's Birds, for two creatures with defender
+	// of mine, one without, and an opponent's with defender.
+	"CreateTokensForEachDefenderYouControl": {step: effects.CreateTokensForEachDefenderYouControl{Template: effects.TokenCard("1/1 white Bird with flying")},
+		board: func(g *game.Game, me *game.Player) {
+			for _, c := range []struct {
+				owner    uuid.UUID
+				defender bool
+			}{{me.ID, true}, {me.ID, true}, {me.ID, false}, {g.Seats[1].ID, true}} {
+				card := game.Card{InstanceID: uuid.New(), Name: "Wall", TypeLine: "Creature — Wall", Power: 0, Toughness: 4, Owner: c.owner, Controller: c.owner}
+				if c.defender {
+					card.Keywords = []string{"defender"}
+				}
+				g.Battlefield.PushTop(card)
+			}
+		}},
 	"ReturnChosenGraveyardCardsToHand": {step: effects.ReturnChosenGraveyardCardsToHand{}, graveyardTarget: "{2}{G}"},
 	"Manifest":                         {step: effects.Manifest{N: 2}},
 	"CountersForLifeGainedOnClause": {step: effects.CountersForLifeGainedOnClause{}, target: true,

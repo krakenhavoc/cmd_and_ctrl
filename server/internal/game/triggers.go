@@ -117,11 +117,18 @@ type EntryWatch struct {
 	// the batch is known to create untapped is not seen, unless a
 	// replacement on the board could make it enter tapped.
 	Tapped bool
+	// Keyword: only a permanent with this keyword as it enters (Wingmantle
+	// Chaplain's "whenever another creature you control with defender
+	// enters", #8990), a canonical lowercase token. Empty: no keyword
+	// filter. A token's template keywords are read only while no static on
+	// the board could give it the keyword (keywordStaticInPlayLocked); a
+	// card entering might have any keyword.
+	Keyword string
 }
 
 // Declared reports whether the row declares any entry filter.
 func (w EntryWatch) Declared() bool {
-	return w.Land || w.YourControl || len(w.Subtypes) > 0 || w.Creature || w.Nontoken || w.MinPower > 0 || w.Tapped
+	return w.Land || w.YourControl || len(w.Subtypes) > 0 || w.Creature || w.Nontoken || w.MinPower > 0 || w.Tapped || w.Keyword != ""
 }
 
 // LifeWatch declares what a row that watches life totals changing sees,
