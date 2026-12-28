@@ -13,8 +13,8 @@ import (
 //
 // The spell's targets are read as the counter resolves, while it is still on
 // the stack: a commander is a card the deck importer marked, and "you control"
-// is the caster's, so a commander on the battlefield or on the stack qualifies,
-// and a player or an opponent's commander does not. A spell that can't be
+// is the caster's and means a permanent (CR 903.3d, #9405), so a commander
+// spell, a player or an opponent's commander does not qualify. A spell that can't be
 // countered stays and the scry and draw still happen, as printed ("instead
 // counter that spell, scry 2, then draw" is one instruction list).
 func init() {
@@ -35,7 +35,7 @@ func init() {
 					if t.Kind != game.TargetCard {
 						continue
 					}
-					if c, ok := ctx.Game.LookupCardForEffect(t.ID); ok && c.CommanderForEffect() && c.Controller == ctx.Controller() {
+					if c, ok := ctx.Game.LookupCardForEffect(t.ID); ok && c.CommanderForEffect() && c.Controller == ctx.Controller() && effects.OnBattlefield(ctx.Game, t.ID) {
 						hitsCommander = true
 					}
 				}

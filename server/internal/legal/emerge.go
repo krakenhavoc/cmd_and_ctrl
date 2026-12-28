@@ -46,7 +46,7 @@ func (e *enumerator) emergePayments(
 	xFloor int,
 ) [][]uuid.UUID {
 	query := func(mv int) game.CostQuery {
-		return game.CostQuery{Card: card, Controller: e.seat, FromZone: fromZone, AltSacrificeManaValue: mv}
+		return game.CostQuery{Card: card, Controller: e.seat, FromZone: fromZone, XValue: xFloor, AltSacrificeManaValue: mv}
 	}
 	full, err := e.g.ApplyCostModifiersForEffect(base, query(0))
 	if err != nil {

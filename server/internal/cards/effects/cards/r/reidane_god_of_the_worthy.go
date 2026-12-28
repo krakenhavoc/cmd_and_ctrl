@@ -40,8 +40,8 @@ func init() {
 			effects.S82OldB064OpponentsSnowLandsEnterTapped("Reidane, God of the Worthy: snow lands enter tapped"),
 		},
 		CostModifiers: []game.CostModifier{
-			effects.CostsMore(2, "Noncreature spells your opponents cast with mana value 4 or greater cost {2} more to cast.",
-				effects.OpponentsSpell(), effects.NoncreatureSpell(), effects.SpellManaValueAtLeast(4)),
+			effects.ReadsSpellX(effects.CostsMore(2, "Noncreature spells your opponents cast with mana value 4 or greater cost {2} more to cast.",
+				effects.OpponentsSpell(), effects.NoncreatureSpell(), effects.SpellManaValueAtLeast(4))),
 		},
 	})
 	effects.Register(effects.Spec{

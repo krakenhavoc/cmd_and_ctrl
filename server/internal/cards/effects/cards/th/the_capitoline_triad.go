@@ -18,7 +18,7 @@ import (
 //
 // The reduction is a self cost modifier counting the historic cards in the
 // caster's graveyard as the spell is priced (CR 601.2f); the Triad itself is
-// in the hand and never counts. The ability's cost is an exile of any number
+// on the stack by then and never counts (CR 601.2a, #9405). The ability's cost is an exile of any number
 // of historic cards from the graveyard whose mana values total 30 or more,
 // named by the activator at announce (CR 602.2b); the exile is a cost, so the
 // ability can be activated at instant speed with no other cost. Its effect is
@@ -34,7 +34,7 @@ func init() {
 		Name:         "The Capitoline Triad",
 		Completeness: effects.CompletenessFull,
 		SelfCostModifiers: []game.CostModifier{
-			effects.CostsLessEach(effects.GapB36HistoricCardsInYourGraveyard,
+			effects.CostsLessEach(effects.CountCardsInYourGraveyard(effects.B14Historic()),
 				"Those Who Came Before — this spell costs {1} less to cast for each historic card in your graveyard."),
 		},
 		Emblem: &effects.EmblemSpec{

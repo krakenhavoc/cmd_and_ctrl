@@ -187,6 +187,10 @@ type CostQuery struct {
 
 	// XValue is the value announced for {X} (CR 601.2b), needed by
 	// any modifier that reasons about the spell's total mana value.
+	//
+	// Shown only to a modifier that sets ReadsX, as Targets is to one
+	// that sets ReadsTargets (#9406). A CostFloor's own arithmetic always
+	// reads it.
 	XValue int
 
 	// Targets are the targets announced for the spell (CR 601.2c),
@@ -574,6 +578,13 @@ type CostModifier struct {
 	// Set by the target-reading constructors; a card file never
 	// writes it by hand.
 	ReadsTargets bool
+
+	// ReadsX declares that AppliesTo or Amount looks at q.XValue: "mana
+	// value 4 or greater" on an {X} spell (Reidane), "for each card exiled
+	// this way" (Gorex). Without it the modifier sees X as 0. It is also
+	// how the enumerator knows to price each X it tries (#9406,
+	// CastPriceReadsXForEffect). Set by effects.ReadsSpellX.
+	ReadsX bool
 
 	// Unit is what one point of Amount adds, for a CostIncrease whose
 	// increase is not plain generic mana: strive's "{1}{W} more for
@@ -1120,8 +1131,8 @@ func (g *Game) activeCostModifiersLocked(q CostQuery) []boundCostModifier {
 
 // CastPriceReadsTargetsForEffect reports whether pricing a cast of
 // `card` right now could depend on the targets chosen for it: the
-// card's own self modifiers, or any modifier on the battlefield,
-// declares ReadsTargets. The legal-move enumerator asks it to decide
+// card's own self modifiers, or any modifier on the battlefield or on a
+// spell on the stack, declares ReadsTargets. The legal-move enumerator asks it to decide
 // whether one up-front price is enough or each target set has to be
 // priced on its own (ADR 0048 addendum §14).
 //
@@ -1156,6 +1167,36 @@ func (g *Game) CastPriceReadsTargetsForEffect(card Card) bool {
 					return true
 				}
 			}
+		}
+	}
+	// #9406: and so does a spell's "while this is on the stack" modifier
+	// (Kaervek's Torch, appendStackCostModifiersLocked).
+	if g.Stack != nil {
+		for i := range g.Stack.Cards {
+			for _, m := range costModifiersOf(&g.Stack.Cards[i]) {
+				if m.OnStack && m.ReadsTargets {
+					return true
+				}
+			}
+		}
+	}
+	return false
+}
+
+// CastPriceReadsXForEffect reports whether the price of the cast `q`
+// describes could depend on the X announced for it (#9406): some modifier
+// that prices it declares ReadsX, or a CostFloor measures an {X} cost.
+// `base` is the cost before modifiers. Like
+// CastPriceReadsTargetsForEffect it ignores AppliesTo, so it errs toward
+// true. It gathers every modifier in play, so ask it only of a cast that
+// announces an X.
+//
+// Caller must hold g.mu (read or write).
+func (g *Game) CastPriceReadsXForEffect(base ParsedCost, q CostQuery) bool {
+	q.Game = g
+	for _, bm := range g.activeCostModifiersLocked(q) {
+		if bm.modifier.ReadsX || (bm.modifier.Kind == CostFloor && base.XSlots > 0) {
+			return true
 		}
 	}
 	return false
@@ -1903,6 +1944,10 @@ func amountFor(bm boundCostModifier, q CostQuery, cost ParsedCost) (int, bool, e
 	// a modifier that forgot to say so.
 	if !bm.modifier.ReadsTargets {
 		q.Targets = nil
+	}
+	// #9406: and the same for the announced X.
+	if !bm.modifier.ReadsX {
+		q.XValue = 0
 	}
 	// A Unit is an increase's or a reduction's shape (open question 3,
 	// #4707). On any other kind, or carrying an {X} no announcement could size, or a hybrid

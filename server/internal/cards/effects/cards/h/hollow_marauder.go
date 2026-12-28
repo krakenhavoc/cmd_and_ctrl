@@ -17,7 +17,8 @@ import (
 //	 value 4 or greater, draw a card."
 //
 // The cost reduction is a self modifier counting the creature cards in your
-// graveyard as the spell is cast (CR 601.2f; generic mana only). The enters
+// graveyard as the spell is cast (CR 601.2f; generic mana only), never this
+// card itself, which is on the stack by then (CR 601.2a). The enters
 // trigger targets any number of opponents (none is legal), who each discard a
 // card of their choice in one prompt run; the draws wait for the last discard
 // (a registered run continuation, so a table waiting on a prompt is a restore
@@ -34,22 +35,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		SelfCostModifiers: []game.CostModifier{
-			effects.CostsLessEach(func(q game.CostQuery) int {
-				if q.Game == nil {
-					return 0
-				}
-				p := q.Game.PlayerByIDForEffect(q.Controller)
-				if p == nil || p.Graveyard == nil {
-					return 0
-				}
-				n := 0
-				for _, c := range p.Graveyard.Cards {
-					if c.IsCreature() {
-						n++
-					}
-				}
-				return n
-			}, "This spell costs {1} less to cast for each creature card in your graveyard."),
+			effects.CostsLessEach(effects.CountCardsInYourGraveyard(effects.Creature()), "This spell costs {1} less to cast for each creature card in your graveyard."),
 		},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(effects.WhenThisEnters("Hollow Marauder — any number of target opponents each discard a card; draw for each who didn't discard a card with mana value 4 or greater",

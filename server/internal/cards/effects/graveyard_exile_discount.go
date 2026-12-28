@@ -49,12 +49,12 @@ func CostsLessPerExiledFromGraveyard(per string, label string) game.CostModifier
 	if err != nil || unit.XSlots > 0 || len(unit.Required) > 0 || unit.Generic < 1 {
 		panic(fmt.Sprintf("effects.CostsLessPerExiledFromGraveyard: %q is not a fixed generic amount (%v)", per, err))
 	}
-	return CostsLessEach(func(q game.CostQuery) int {
+	return ReadsSpellX(CostsLessEach(func(q game.CostQuery) int {
 		if q.XValue < 1 {
 			return 0
 		}
 		return unit.Generic * q.XValue
-	}, label)
+	}, label))
 }
 
 // ReturnRandomCardExiledWithThis is "choose a card at random exiled with
