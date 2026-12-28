@@ -6370,7 +6370,8 @@ type Config struct {
 	Seats []SeatSpec
 	// wrapSeat, when set, wraps the policy in chair pos: the tests'
 	// way to force one decision and replay the rest (mulligan audit).
-	wrapSeat func(pos int, p aiseat.Policy) aiseat.Policy
+	wrapSeat  func(pos int, p aiseat.Policy) aiseat.Policy
+	probeStep func(g *game.Game)
 	// Games is how many to play. At least one.
 	Games int
 	// Seed is the first game's seed; game i uses Seed+i, so two runs
@@ -10338,6 +10339,9 @@ func stepTable(ctx context.Context, room *ws.Room, g *game.Game, runners []*aise
 		}
 		before := room.Seq()
 		for i, r := range runners {
+			if cfg.probeStep != nil {
+				cfg.probeStep(g)
+			}
 			if retired[i] || r.Step(ctx) {
 				continue
 			}
