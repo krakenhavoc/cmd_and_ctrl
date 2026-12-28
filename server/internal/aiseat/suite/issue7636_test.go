@@ -13,7 +13,9 @@ import (
 // (Config.BlockCashesCards). Each is missed with its switch off.
 func TestBlocks7636Positions(t *testing.T) {
 	off := map[string]func(*heuristic.Config){
-		"judged-02de36a7-1645-s1": func(c *heuristic.Config) { c.BlockOwnDeathTokens = false },
+		// #9600's BlockLifelinkGain prices the 7 life the judge counted for
+		// it (at 10 the bot is desperate): both go off.
+		"judged-02de36a7-1645-s1": func(c *heuristic.Config) { c.BlockOwnDeathTokens, c.BlockLifelinkGain = false, false },
 		// #8175's BlockChumpBeforeUntap chumps the Crook there too: both go off.
 		"judged-ef9d7636-1151-s3": func(c *heuristic.Config) { c.BlockCashesCards, c.BlockChumpBeforeUntap = false, false },
 	}

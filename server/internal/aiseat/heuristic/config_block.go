@@ -125,6 +125,11 @@ type BlockConfig struct {
 	// gain by blocking (lifelink_blocks.go, #6727). On in DefaultConfig;
 	// off in BaselineConfig and the arena's `heuristic-nolifelinkblocks`.
 	LifelinkBlocks bool
+	// BlockLifelinkGain credits a block by one of the bot's lifelink
+	// creatures with the life that creature gains from the damage it
+	// deals the attacker (block_lifelink_gain.go, #9600). On in
+	// DefaultConfig; off in BaselineConfig.
+	BlockLifelinkGain bool
 	// SacrificeGainBlocks counts, in the same checks, the life that seat
 	// gains by sacrificing its creatures to a free outlet it controls
 	// through its own life-gain death payoffs and doublers
@@ -832,6 +837,8 @@ func blockDefaults(c *BlockConfig) {
 	c.PurposedRowsKeepBlocker = true
 	// #6727: a lifelink blocker's gain counts against a kill.
 	c.LifelinkBlocks = true
+	// #9600: and in the price of its own block.
+	c.BlockLifelinkGain = true
 	// #8233: a free outlet's death-payoff gain counts against a kill.
 	c.SacrificeGainBlocks = true
 	// #6610: one blocker cannot stop a menace attacker.
@@ -1126,6 +1133,7 @@ func blockBaseline(c *BlockConfig) {
 	c.StationStopsWhenFull = false
 	c.PurposedRowsKeepBlocker = false
 	c.LifelinkBlocks = false
+	c.BlockLifelinkGain = false
 	c.SacrificeGainBlocks = false
 	c.MenaceBlocks = false
 	c.ExtraBodiesBlock = false

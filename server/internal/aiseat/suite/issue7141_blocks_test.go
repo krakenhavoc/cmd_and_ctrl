@@ -32,7 +32,8 @@ func TestBlocks7141Positions(t *testing.T) {
 		"judged-62ad45d8-1003-s0":  lossFlat,
 		// #8175's BlockChumpBeforeUntap chumps Brawn there too: both go off.
 		"judged-65bef702-1104-s3": func(c *heuristic.Config) { c.BlockLossPaysBack, c.BlockChumpBeforeUntap = false, false },
-		"judged-02de36a7-1645-s1": tokensFlat,
+		// #9600's BlockLifelinkGain prices Wurmcoil's 7 life too: both go off.
+		"judged-02de36a7-1645-s1": func(c *heuristic.Config) { tokensFlat(c); c.BlockLifelinkGain = false },
 		// Clavileño's grant declares its token, which that switch prices.
 		"judged-9cefac22-1270-s3": func(c *heuristic.Config) { c.BlockPricesDeathTokens = false },
 		"judged-204aadcf-2078-s3": killFlat,

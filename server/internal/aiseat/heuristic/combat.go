@@ -1807,6 +1807,11 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 					v -= float64(deathCost) * st.w.MarginalLife(life)
 				}
 			}
+			// #9600 (Config.BlockLifelinkGain): the life my lifelink
+			// blockers gain (block_lifelink_gain.go). None under a Fog.
+			if g := p.blockLifelinkGain(st, atk, gang, adding, desperate); g > 0 && !fogCovers {
+				v += p.lifelinkGainPrice(st, incoming, adding, life, through, g, desperate)
+			}
 			// #7142 (Config.BlockToxicPoison): the poison counters the
 			// block keeps off the bot.
 			if pv := p.blockPoisonSaved(st, incoming, atk, have, gang); pv > 0 && !shielded {
