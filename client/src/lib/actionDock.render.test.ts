@@ -765,6 +765,22 @@ describe("the dock's requests", () => {
     expect(dlg.textContent).toContain("2 blockers declared");
     expect(buttonsNamed(dlg, "Done blocking")).toHaveLength(1);
 
+    // #9652: another creature's block went out with the last click.
+    const gone = "Wolf no longer blocks Boggart Brute, which needs 2 blockers";
+    h.update(
+      blockRequest(
+        1,
+        () => finished++,
+        undefined,
+        "",
+        "",
+        gone,
+        () => {},
+      ),
+    );
+    flushSync();
+    expect(dlg.querySelector('[role="alert"]')?.textContent).toContain(gone);
+
     // It closes; next and Pass turn come back.
     h.close();
     flushSync();

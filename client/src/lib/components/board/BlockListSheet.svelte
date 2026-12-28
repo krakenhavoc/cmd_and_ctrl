@@ -31,6 +31,8 @@
     // #5375 (ADR 0221): the block tax sentence (blockTaxNote), "" when
     // blocking is free.
     taxNote?: string;
+    // #9652: releasedNote, when the last press took other blocks out too.
+    releasedNote?: string;
     // The button for creature `blocker` on attacker `attacker`.
     onPair: (blocker: string, attacker: string) => void;
     // "No block" on a creature that blocks something.
@@ -39,7 +41,17 @@
     onClose: () => void;
   }
 
-  const { ctx, pick, staged, taxNote = "", onPair, onClear, onFinish, onClose }: Props = $props();
+  const {
+    ctx,
+    pick,
+    staged,
+    taxNote = "",
+    releasedNote = "",
+    onPair,
+    onClear,
+    onFinish,
+    onClose,
+  }: Props = $props();
 
   const attackers = $derived(attackersDefendedBy(ctx.view, ctx.viewerID));
   const blockers = $derived(
@@ -92,6 +104,9 @@
     <p class="group-note" role="status">
       {groupName} needs {group.need} blockers: pick it for {group.need - group.blockers.length} more.
     </p>
+  {/if}
+  {#if releasedNote}
+    <p class="group-note" role="alert">{releasedNote}.</p>
   {/if}
   {#if blockers.length === 0}
     <p class="prompt-hint">None of your creatures can block right now.</p>

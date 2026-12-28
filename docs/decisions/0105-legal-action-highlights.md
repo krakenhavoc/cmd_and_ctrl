@@ -342,3 +342,11 @@ No ADR settled how blockers are declared on the board. §2's "Block candidates" 
 6. **"Show as list".** The block request offers "Show as list": a dock sheet with one row per creature and one button per attacker, with the refused ones disabled and their reason shown. It sends exactly what the board clicks send, through the same state machine (`lib/blockPick.ts`), and it is the keyboard path.
 
 The state machine is pure and unit-tested (`blockPick.test.ts`). The board's drawing has render tests (`blockPick.render.test.ts`), and `tests-e2e/tests/block-on-board-3898.spec.ts` walks the whole interaction.
+
+## Amendment: moving a creature off a menace attacker (#9652, 2026-12-28)
+
+"Blocking on the board" point 2 says a click on another attacker changes the block. It didn't for one of two creatures blocking a menace attacker: `declare_blocker` refuses to leave the other one there alone, so `block_refusals` read `too_few_blockers` for every other attacker, and each was greyed with the sentence about the attacker being left.
+
+- **The move takes the partner out first**, as removing a block already did (point 4): `remove_from_combat` for both, then the new block. With enough blockers left behind it is still a plain re-point. A group collected for a second menace attacker does the same when it is sent.
+- **`block_refusals` judges the new block with those partners out** (`game.LoneBlockRefusalsForEffect`), so an attacker the creature can't block still says its own reason. The wire shape is unchanged. The verb and the check on Finish are unchanged too: a lone re-point is still refused.
+- **The player is told** whenever a move or a removal takes another creature's block out: "Wolf no longer blocks Boggart Brute, which needs 2 blockers". It is an alert in the block request, or in the list while that is open.

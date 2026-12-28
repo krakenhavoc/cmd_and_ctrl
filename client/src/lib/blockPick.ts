@@ -13,7 +13,8 @@
 //     the server's sentence on hover (CardView.block_refusals).
 //   - A click on an attacker blocks it. On the attacker the selected
 //     creature already blocks, the click takes the block back; on
-//     another, it changes the block (the server re-points it), or adds
+//     another, it changes the block (the server re-points it; blockers a
+//     menace attacker is left short of go out first, #9652), or adds
 //     one for a creature that can block several (#1706), which stays
 //     selected while it has room.
 //   - An attacker that takes more than one blocker (menace, CR
@@ -44,6 +45,7 @@ import { guardedWritable } from "./guardedStore";
 import { attackersDefendedBy, blockedAttackersOf, defendsAgainst } from "./attackTargets";
 import { isCreature } from "./cardTypes";
 import type { LegalActions } from "./legalActions";
+import { nameList } from "./openingRoll";
 import type { CardView, GameView } from "./protocol";
 
 // A group being collected for an attacker that takes more than one
@@ -98,6 +100,9 @@ export interface BlockStep {
   send: BlockSend[];
   // Why the click did nothing, for a click on a refused attacker.
   refused?: string;
+  // #9652: other creatures' blocks this step takes out, because the
+  // attacker they block would be left with too few blockers.
+  released?: BlockPair[];
 }
 
 export type BlockEvent =
@@ -187,35 +192,45 @@ function hasRoomAfter(b: CardView, attackerID: string): boolean {
   return after.size < (b.block_capacity ?? 1);
 }
 
-// releaseSends takes `pairs` out of the declaration. remove_from_combat
-// clears a creature's every block, so a creature that keeps some (a
-// multi-blocker) gets them back in one declare_blockers after. A pair
-// whose attacker would be left with fewer blockers than its minimum
-// takes that attacker's other blockers out with it, so the declaration
-// is never left holding a block the server would refuse.
-export function releaseSends(ctx: BlockContext, pairs: readonly BlockPair[]): BlockSend[] {
-  const own = (ctx.view.battlefield?.cards ?? []).filter(
+const key = (p: BlockPair) => `${p.blocker}>${p.attacker}`;
+
+function ownBlockers(ctx: BlockContext): CardView[] {
+  return (ctx.view.battlefield?.cards ?? []).filter(
     (c) => c.controller === ctx.viewerID && blockedAttackersOf(c).length > 0,
   );
-  const key = (p: BlockPair) => `${p.blocker}>${p.attacker}`;
+}
+
+// leftShort is the blocks that go out with `pairs`: the other blockers of
+// an attacker that would be left with fewer than its minimum.
+export function leftShort(ctx: BlockContext, pairs: readonly BlockPair[]): BlockPair[] {
+  const own = ownBlockers(ctx);
   const dropped = new Set(pairs.map(key));
+  const out: BlockPair[] = [];
   const touched = new Set(pairs.map((p) => p.attacker));
   for (const a of touched) {
     const atk = cardOf(ctx.view, a);
     const min = atk?.min_blockers ?? 0;
     if (min < 2) continue;
-    const left = own.filter(
-      (c) =>
-        blockedAttackersOf(c).includes(a) &&
-        !dropped.has(key({ blocker: c.instance_id, attacker: a })),
-    );
-    if (left.length > 0 && left.length < min) {
-      for (const c of left) dropped.add(key({ blocker: c.instance_id, attacker: a }));
-    }
+    const left = own
+      .filter((c) => blockedAttackersOf(c).includes(a))
+      .map((c) => ({ blocker: c.instance_id, attacker: a }))
+      .filter((p) => !dropped.has(key(p)));
+    if (left.length < min) out.push(...left);
   }
+  return out;
+}
+
+// releaseSends takes `pairs` out of the declaration. remove_from_combat
+// clears a creature's every block, so a creature that keeps some (a
+// multi-blocker) gets them back in one declare_blockers after. A pair
+// whose attacker would be left with fewer blockers than its minimum
+// takes that attacker's other blockers out with it (leftShort), so the
+// declaration is never left holding a block the server would refuse.
+export function releaseSends(ctx: BlockContext, pairs: readonly BlockPair[]): BlockSend[] {
+  const dropped = new Set([...pairs, ...leftShort(ctx, pairs)].map(key));
   const send: BlockSend[] = [];
   const kept: BlockPair[] = [];
-  for (const c of own) {
+  for (const c of ownBlockers(ctx)) {
     const atks = blockedAttackersOf(c);
     if (!atks.some((a) => dropped.has(key({ blocker: c.instance_id, attacker: a })))) continue;
     send.push({ type: "remove_from_combat", params: { instance_id: c.instance_id } });
@@ -226,6 +241,53 @@ export function releaseSends(ctx: BlockContext, pairs: readonly BlockPair[]): Bl
   }
   if (kept.length > 0) send.push({ type: "declare_blockers", params: { blocks: kept } });
   return send;
+}
+
+// release is the step that takes `pairs` out and lets go.
+function release(ctx: BlockContext, pairs: readonly BlockPair[]): BlockStep {
+  const released = leftShort(ctx, pairs);
+  return {
+    state: NO_BLOCK_PICK,
+    send: pairs.length > 0 ? releaseSends(ctx, pairs) : [],
+    ...(released.length > 0 ? { released } : {}),
+  };
+}
+
+// moveOut is what must go out before `blockers` are declared blocking
+// `attackerID` (#9652). A creature that can block one attacker leaves the
+// one it blocks now; the server does that itself, except that it refuses
+// to leave an attacker with too few blockers. Then the blocks go out
+// first, the partners' too. Empty when the re-point is enough.
+function moveOut(
+  ctx: BlockContext,
+  blockers: readonly string[],
+  attackerID: string,
+): { send: BlockSend[]; released?: BlockPair[] } {
+  const leaving = blockers.flatMap((id) => {
+    const b = cardOf(ctx.view, id);
+    if (!b || b.blocks_any_number || (b.block_capacity ?? 1) > 1) return [];
+    return blockedAttackersOf(b)
+      .filter((a) => a !== attackerID)
+      .map((a) => ({ blocker: id, attacker: a }));
+  });
+  const released = leftShort(ctx, leaving);
+  if (released.length === 0) return { send: [] };
+  return { send: releaseSends(ctx, leaving), released };
+}
+
+// releasedNote tells the player which other blocks a step took out:
+// "Raging Goblin no longer blocks Boggart Brute, which needs 2 blockers".
+export function releasedNote(ctx: BlockContext, released: readonly BlockPair[] = []): string {
+  const attackers = [...new Set(released.map((p) => p.attacker))];
+  return attackers
+    .map((a) => {
+      const atk = cardOf(ctx.view, a);
+      const mine = released.filter((p) => p.attacker === a);
+      const names = mine.map((p) => cardOf(ctx.view, p.blocker)?.name || "a creature");
+      const verb = mine.length > 1 ? "no longer block" : "no longer blocks";
+      return `${nameList(names)} ${verb} ${atk?.name || "that attacker"}, which needs ${atk?.min_blockers ?? 2} blockers`;
+    })
+    .join(". ");
 }
 
 function selectOwn(ctx: BlockContext, state: BlockPickState, id: string): BlockStep {
@@ -257,9 +319,12 @@ export function reduceBlockPick(
         if (canJoinGroup(ctx, g, ev.id)) {
           const blockers = [...g.blockers, ev.id];
           if (blockers.length >= g.need) {
+            const out = moveOut(ctx, blockers, g.attacker);
             return {
+              ...out,
               state: NO_BLOCK_PICK,
               send: [
+                ...out.send,
                 {
                   type: "declare_blockers",
                   params: { blocks: blockers.map((b) => ({ blocker: b, attacker: g.attacker })) },
@@ -281,15 +346,14 @@ export function reduceBlockPick(
       if (!t) return { state, send: [] };
       switch (t.kind) {
         case "remove":
-          return {
-            state: NO_BLOCK_PICK,
-            send: releaseSends(ctx, [{ blocker, attacker: ev.id }]),
-          };
+          return release(ctx, [{ blocker, attacker: ev.id }]);
         case "block": {
           const b = cardOf(ctx.view, blocker)!;
+          const out = moveOut(ctx, [blocker], ev.id);
           return {
+            ...out,
             state: hasRoomAfter(b, ev.id) ? state : NO_BLOCK_PICK,
-            send: [{ type: "declare_blocker", params: { blocker, attacker: ev.id } }],
+            send: [...out.send, { type: "declare_blocker", params: { blocker, attacker: ev.id } }],
           };
         }
         case "group":
@@ -310,7 +374,7 @@ export function reduceBlockPick(
       const b = id ? cardOf(ctx.view, id) : undefined;
       if (!id || !b) return { state, send: [] };
       const pairs = blockedAttackersOf(b).map((a) => ({ blocker: id, attacker: a }));
-      return { state: NO_BLOCK_PICK, send: pairs.length > 0 ? releaseSends(ctx, pairs) : [] };
+      return release(ctx, pairs);
     }
   }
 }

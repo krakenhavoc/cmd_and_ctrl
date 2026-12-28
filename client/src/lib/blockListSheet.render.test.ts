@@ -54,6 +54,27 @@ it("offers the attacker aimed at a teammate", () => {
   expect(onPair).toHaveBeenCalledWith("giant", "bear");
 });
 
+it("says when a press took another creature's block out (#9652)", () => {
+  const view = teamView("2hg", { step: "declare_blockers", priority_holder: -1 });
+  view.battlefield.cards = [];
+  render(
+    BlockListSheet as never,
+    {
+      ctx: { view, viewerID: "dee", legal: legalActionsOf(view) },
+      pick: NO_BLOCK_PICK,
+      staged: 1,
+      releasedNote: "Wolf no longer blocks Boggart Brute, which needs 2 blockers",
+      onPair: () => {},
+      onClear: () => {},
+      onFinish: () => {},
+      onClose: () => {},
+    } as never,
+  );
+  expect(document.querySelector('[role="alert"]')?.textContent).toBe(
+    "Wolf no longer blocks Boggart Brute, which needs 2 blockers.",
+  );
+});
+
 it("does not at an Emperor table", () => {
   expect(sheet("emperor").choice).toBeNull();
 });

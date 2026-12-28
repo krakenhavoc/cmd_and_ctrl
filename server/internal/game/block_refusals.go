@@ -38,6 +38,14 @@ type LoneBlockRefusal struct {
 // with too_few_blockers: the client reads that, with the attacker's
 // MinBlockersForEffect, as "pick another blocker too".
 //
+// A creature that blocks something and has no room for more LEAVES that
+// block when it takes another. If the attacker it leaves would be left
+// with too few blockers, the client takes that attacker's other
+// blockers out before it sends the new block (lib/blockPick.ts), so the
+// new block is judged as if they were out (#9652). Otherwise every
+// attacker would read too_few_blockers for the block being left, and a
+// creature could never be moved off a menace attacker.
+//
 // Pairings the declaration already holds are skipped (clicking one
 // takes the block back), and so is anything face down: a refusal's
 // sentence names both creatures. Empty outside declare_blockers.
@@ -75,12 +83,17 @@ func (g *Game) LoneBlockRefusalsForEffect() map[uuid.UUID][]LoneBlockRefusal {
 			if !g.blockerEligibleLocked(b, s.ID) && len(b.BlockedAttackers()) == 0 {
 				continue
 			}
+			from, reach := base, cache
+			if left := g.withoutShortBlocksLeftBy(base, b); left != nil {
+				// The memo is of reach(base), so another base has its own.
+				from, reach = left, blockReachCache{}
+			}
 			for _, atk := range attackers {
 				if base.has(b.InstanceID, atk.InstanceID) {
 					continue
 				}
 				decls := []BlockDeclaration{{Blocker: b.InstanceID, Attacker: atk.InstanceID}}
-				err := g.checkBlockDeclarationCachedLocked(base, decls, cache)
+				err := g.checkBlockDeclarationCachedLocked(from, decls, reach)
 				var refused *BlockRefusedError
 				if err == nil || !errors.As(err, &refused) {
 					continue
@@ -93,6 +106,45 @@ func (g *Game) LoneBlockRefusalsForEffect() map[uuid.UUID][]LoneBlockRefusal {
 					Reason:   refused.Reason,
 					Sentence: refused.Sentence(s.ID),
 				})
+			}
+		}
+	}
+	return out
+}
+
+// withoutShortBlocksLeftBy is `base` with each block taken out that
+// would be left with too few blockers if `b` moved to another attacker
+// (CR 509.1b), or nil when a move leaves none: `b` blocks nothing, can
+// block more than one attacker (it adds, it doesn't move), or leaves
+// enough behind.
+//
+// Caller must hold g.mu with fresh layers. Reads only.
+func (g *Game) withoutShortBlocksLeftBy(base blockAssignment, b *Card) blockAssignment {
+	if BlockCapacity(b) != 1 || len(base[b.InstanceID]) == 0 {
+		return nil
+	}
+	var out blockAssignment
+	counts := base.blockerCounts()
+	for _, atkID := range base[b.InstanceID] {
+		n := counts[atkID] - 1
+		min, _ := g.blockerBoundsLocked(findBattlefieldCard(g, atkID))
+		if n <= 0 || n >= min {
+			continue
+		}
+		if out == nil {
+			out = base.clone()
+		}
+		for id, atks := range out {
+			var kept []uuid.UUID
+			for _, a := range atks {
+				if a != atkID {
+					kept = append(kept, a)
+				}
+			}
+			if len(kept) == 0 {
+				delete(out, id)
+			} else {
+				out[id] = kept
 			}
 		}
 	}

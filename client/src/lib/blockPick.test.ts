@@ -16,6 +16,7 @@ import {
   liveBlockPick,
   reduceBlockPick,
   releaseSends,
+  releasedNote,
   type BlockBoard,
   type BlockContext,
   type BlockPickState,
@@ -327,6 +328,116 @@ describe("blockPick: an attacker that takes two blockers (menace)", () => {
     expect(releaseSends(three, [{ blocker: "bear", attacker: "brute" }])).toEqual([
       { type: "remove_from_combat", params: { instance_id: "bear" } },
     ]);
+  });
+});
+
+describe("blockPick: moving a creature off a menace attacker (#9652)", () => {
+  // bear and wolf block the brute, which takes two. cat is free.
+  const cards = (over: Partial<CardView> = {}) => [
+    creature("bear", { blocking_target: "brute", ...over }),
+    creature("wolf", { blocking_target: "brute" }),
+    creature("cat"),
+    attacker("brute", { min_blockers: 2 }),
+    attacker("ogre"),
+    attacker("fiend", { min_blockers: 2 }),
+  ];
+  const lone = {
+    attacker: "fiend",
+    reason: "too_few_blockers",
+    message: "fiend can't be blocked by fewer than two creatures.",
+  };
+  const out = (id: string) => ({ type: "remove_from_combat", params: { instance_id: id } });
+
+  it("takes the partner out first, then declares, and says so", () => {
+    const c = ctx(cards());
+    expect(blockTargets(c, "bear").get("ogre")).toEqual({ kind: "block" });
+    const start = { selected: "bear", group: null };
+    const r = reduceBlockPick(start, { kind: "attacker", id: "ogre" }, c);
+    expect(r.send).toEqual([
+      out("bear"),
+      out("wolf"),
+      { type: "declare_blocker", params: { blocker: "bear", attacker: "ogre" } },
+    ]);
+    expect(r.released).toEqual([{ blocker: "wolf", attacker: "brute" }]);
+    expect(releasedNote(c, r.released)).toBe("wolf no longer blocks brute, which needs 2 blockers");
+  });
+
+  it("only re-points when enough blockers stay behind", () => {
+    const c = ctx([...cards(), creature("ox", { blocking_target: "brute" })]);
+    const r = reduceBlockPick(
+      { selected: "bear", group: null },
+      { kind: "attacker", id: "ogre" },
+      c,
+    );
+    expect(r.send).toEqual([
+      { type: "declare_blocker", params: { blocker: "bear", attacker: "ogre" } },
+    ]);
+    expect(r.released).toBeUndefined();
+  });
+
+  it("a creature that can block another attacker too leaves nothing", () => {
+    const c = ctx(cards({ block_capacity: 2 }));
+    const r = reduceBlockPick(
+      { selected: "bear", group: null },
+      { kind: "attacker", id: "ogre" },
+      c,
+    );
+    expect(r.send).toHaveLength(1);
+    expect(r.released).toBeUndefined();
+  });
+
+  it("onto another menace attacker: the group takes the old partner out when it is sent", () => {
+    const c = ctx(
+      cards({ block_refusals: [lone] }).map((x) =>
+        x.instance_id === "cat" ? { ...x, block_refusals: [lone] } : x,
+      ),
+    );
+    const one = reduceBlockPick(
+      { selected: "bear", group: null },
+      { kind: "attacker", id: "fiend" },
+      c,
+    );
+    expect(one.send).toEqual([]);
+    const two = reduceBlockPick(one.state, { kind: "own", id: "cat" }, c);
+    expect(two.send).toEqual([
+      out("bear"),
+      out("wolf"),
+      {
+        type: "declare_blockers",
+        params: {
+          blocks: [
+            { blocker: "bear", attacker: "fiend" },
+            { blocker: "cat", attacker: "fiend" },
+          ],
+        },
+      },
+    ]);
+    expect(two.released).toEqual([{ blocker: "wolf", attacker: "brute" }]);
+  });
+
+  it("the whole pair moving together releases nobody else", () => {
+    const c = ctx(
+      cards({ block_refusals: [lone] }).map((x) =>
+        x.instance_id === "wolf" ? { ...x, block_refusals: [lone] } : x,
+      ),
+    );
+    const one = reduceBlockPick(
+      { selected: "bear", group: null },
+      { kind: "attacker", id: "fiend" },
+      c,
+    );
+    const two = reduceBlockPick(one.state, { kind: "own", id: "wolf" }, c);
+    expect(two.send).toHaveLength(1);
+    expect(two.released).toBeUndefined();
+  });
+
+  it("a removal that takes the partner out says so too", () => {
+    const c = ctx(cards());
+    for (const ev of [{ kind: "remove" }, { kind: "attacker", id: "brute" }] as const) {
+      const r = reduceBlockPick({ selected: "bear", group: null }, ev, c);
+      expect(r.send).toEqual([out("bear"), out("wolf")]);
+      expect(r.released).toEqual([{ blocker: "wolf", attacker: "brute" }]);
+    }
   });
 });
 

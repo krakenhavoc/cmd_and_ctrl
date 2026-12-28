@@ -4730,7 +4730,10 @@ type CardView struct {
 	// its sentence, addressed to the creature's controller. A lone block
 	// on a menace attacker reads too_few_blockers, and the attacker's
 	// MinBlockers says how many it takes. Pairs the declaration already
-	// holds are left out, and so is anything face down. Only during
+	// holds are left out, and so is anything face down. For a creature
+	// that would leave another attacker with too few blockers, the new
+	// block is judged with that attacker's other blockers out, which the
+	// client sends first (#9652). Only during
 	// declare_blockers (game.LoneBlockRefusalsForEffect). The client
 	// greys those attackers while this creature is selected and shows
 	// the sentence; it never derives a block rule.

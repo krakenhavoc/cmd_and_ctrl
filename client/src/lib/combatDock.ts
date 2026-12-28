@@ -346,6 +346,9 @@ export function blockRequest(
   onShowList?: () => void,
   taxNote = "",
   attack = "",
+  // #9652: releasedNote, when the last click took other blocks out too.
+  released = "",
+  onDismissReleased?: () => void,
 ): DockRequest {
   const done = staged > 0;
   const how = "click your creature, then the attacker it blocks";
@@ -362,6 +365,9 @@ export function blockRequest(
           ? `${attack}. Declare blockers`
           : "Choose blockers, or declare none",
     detail: taxNote ? `${how} — ${taxNote}` : how,
+    refusal: released
+      ? { tag: "block", text: released, actions: [], onDismiss: onDismissReleased }
+      : null,
     focus: "dialog",
     secondary: onShowList
       ? [

@@ -97,6 +97,16 @@ func TestBlockRefusalsAndMinBlockersAreStampedForThePendingDefender(t *testing.T
 		t.Errorf("a declared blocker's re-point onto the flyer: reason %q, want flying", r)
 	}
 
+	// #9652: moving Wall off the pair is judged with the other blocker
+	// out, so the plain attacker is open and the reason for the flyer is
+	// the flyer's own. The verb alone still refuses the short block.
+	if r, ok := reasons(v[wall.String()])[plain.String()]; ok {
+		t.Errorf("moving a menace blocker to the plain attacker is refused (%q)", r)
+	}
+	if err := g.DeclareBlocker(wall, plain); err == nil {
+		t.Error("a re-point that leaves a lone menace blocker was accepted")
+	}
+
 	// Once the defender is done, nothing is stamped.
 	if err := g.FinishBlocks(def.ID); err != nil {
 		t.Fatal(err)

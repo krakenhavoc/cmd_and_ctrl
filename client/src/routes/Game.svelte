@@ -198,6 +198,7 @@
     groupTargets,
     liveBlockPick,
     reduceBlockPick,
+    releasedNote,
     type BlockContext,
     type BlockEvent,
     type BlockPickState,
@@ -2102,6 +2103,8 @@
   let blockListOpen = $state(false);
   // The last refused attacker click's reason, shown in the dock.
   let blockNote = $state("");
+  // #9652: the other blocks the last click took out, said in the dock.
+  let blockReleased = $state("");
 
   // Creatures on the battlefield the viewer is defending against —
   // attacking them, a planeswalker they control or a battle they
@@ -3175,6 +3178,7 @@
     // A click on an attacker the creature can't block: the dock says
     // why, for a touch screen with no tooltip to read.
     blockNote = r.refused ?? "";
+    blockReleased = releasedNote(blockCtx, r.released);
     for (const s of r.send) client.sendAction(s.type, actingPlayer, s.params);
     if (r.send.some((s) => s.type !== "remove_from_combat")) play("block");
   }
@@ -3199,6 +3203,7 @@
     if (!ctx) {
       if (untrack(() => blockPick) !== NO_BLOCK_PICK) blockPick = NO_BLOCK_PICK;
       blockListOpen = false;
+      blockReleased = "";
       return;
     }
     const cur = untrack(() => blockPick);
@@ -3472,6 +3477,8 @@
           blockCtx ? () => (blockListOpen = true) : undefined,
           blockTaxNote(viewerBlockTax),
           view && actingID ? incomingAttackLine(view, actingID) : "",
+          blockReleased,
+          () => (blockReleased = ""),
         )
       : null,
   );
@@ -4610,6 +4617,7 @@
             pick={blockPick}
             staged={viewerStagedBlocks}
             taxNote={blockTaxNote(viewerBlockTax)}
+            releasedNote={blockReleased}
             onPair={pairFromList}
             onClear={clearFromList}
             onFinish={finishBlocks}
