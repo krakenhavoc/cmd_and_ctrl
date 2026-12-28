@@ -84,3 +84,27 @@ func TestReyhanWipedWithACreatureReadsItsCounters(t *testing.T) {
 		})
 	}
 }
+
+// Leadership Vacuum: "Target player returns each commander they control from
+// the battlefield to the command zone. Draw a card." Partners go together,
+// so Reyhan sees the other one go whichever entered first.
+func TestLeadershipVacuumReturnsPartnersTogether(t *testing.T) {
+	for name, first := range map[string]bool{"Reyhan first": true, "Reyhan last": false} {
+		t.Run(name, func(t *testing.T) {
+			g, me, them, myr := reyhanLeavesBoard(t, first, true)
+			hand := me.Hand.Size()
+			effectstest.CastCatalogSpell(t, g, "Leadership Vacuum", "Instant", "5f9dd005-1648-451e-b888-69ef81331c95",
+				[]game.TargetRef{{Kind: game.TargetPlayer, ID: them.ID}})
+			reyhanLeavesSettle(t, g, myr)
+			if got := them.Command.Size(); got != 2 {
+				t.Fatalf("%d cards in the command zone, want both commanders", got)
+			}
+			if got := me.Hand.Size() - hand; got != 1 {
+				t.Errorf("Leadership Vacuum drew %d, want 1", got)
+			}
+			if got := effectstest.PlusOnes(g, myr); got != 13 {
+				t.Errorf("the Myr has %d +1/+1 counters, want 13 (3 from Reyhan, 10 from her partner)", got)
+			}
+		})
+	}
+}

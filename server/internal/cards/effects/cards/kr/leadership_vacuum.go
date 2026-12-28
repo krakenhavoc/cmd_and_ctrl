@@ -15,8 +15,9 @@ import (
 //
 // Every commander the target player controls as the spell resolves goes to
 // its OWNER's command zone (a commander they borrowed goes home to the
-// player who owns it), through Hellkite Courser's door
-// (game.ReturnToCommandZoneForEffect): the move to the command zone is not
+// player who owns it), all of them at once
+// (game.ReturnAllToCommandZoneKeyedForEffect), so partners see each other
+// leave: the move to the command zone is not
 // one CR 903.9b replaces, so nothing is asked, and no tax is paid. Then the
 // caster draws. A target that has left the game takes the whole spell with
 // it (CR 608.2b), so nobody draws.
@@ -40,12 +41,8 @@ func init() {
 					commanders = append(commanders, c.InstanceID)
 				}
 			}
-			for _, id := range commanders {
-				if err := ctx.Game.ReturnToCommandZoneForEffect(id); err != nil {
-					return err
-				}
-			}
-			return effects.DrawCards{N: 1}.Apply(ctx)
+			return ctx.Game.ReturnAllToCommandZoneKeyedForEffect(commanders,
+				game.KeyedTail{Ref: effects.ThenDrawCards, Player: ctx.Controller(), Source: ctx.Source(), N: 1})
 		},
 	})
 }
