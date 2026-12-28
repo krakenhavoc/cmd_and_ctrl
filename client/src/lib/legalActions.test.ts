@@ -735,17 +735,33 @@ describe("attackTargetOpen and attackTargetListed: the defender gates", () => {
   const bear = { instance_id: "bear", name: "Bear" } as CardView;
 
   it("opens a defender the selected attacker may attack, and shuts one it may not", () => {
-    expect(attackTargetOpen(gate, bear, "bear", "opp")).toBe(true);
-    expect(attackTargetOpen(gate, bear, "bear", "other")).toBe(false);
+    expect(attackTargetOpen(gate, bear, "bear", "opp", frame())).toBe(true);
+    expect(attackTargetOpen(gate, bear, "bear", "other", frame())).toBe(false);
     // A summoning-sick creature (no entry) may attack no one.
-    expect(attackTargetOpen(gate, undefined, "sick", "opp")).toBe(false);
+    expect(attackTargetOpen(gate, undefined, "sick", "opp", frame())).toBe(false);
   });
 
   it("no list, or a re-point of a declared attacker, keeps every defender open", () => {
-    expect(attackTargetOpen(NO_LEGAL_ACTIONS, bear, "bear", "other")).toBe(true);
-    expect(attackTargetOpen(legalActionsOf(frame()), bear, "bear", "other")).toBe(true);
+    expect(attackTargetOpen(NO_LEGAL_ACTIONS, bear, "bear", "other", frame())).toBe(true);
+    expect(attackTargetOpen(legalActionsOf(frame()), bear, "bear", "other", frame())).toBe(true);
     const declared = { ...bear, attacking_target: "opp" };
-    expect(attackTargetOpen(gate, declared, "bear", "other")).toBe(true);
+    expect(attackTargetOpen(gate, declared, "bear", "other", frame())).toBe(true);
+  });
+
+  it("there, the turn's own list still shuts a teammate (#9745)", () => {
+    const base = frame();
+    const team = {
+      ...base,
+      turn: { ...base.turn, attack_targets: [{ id: "opp", kind: "player" }] },
+    } as GameView;
+    const declared = { ...bear, attacking_target: "opp" };
+    for (const [g, c] of [
+      [gate, declared],
+      [NO_LEGAL_ACTIONS, bear],
+    ] as const) {
+      expect(attackTargetOpen(g, c, "bear", "opp", team)).toBe(true);
+      expect(attackTargetOpen(g, c, "bear", "mate", team)).toBe(false);
+    }
   });
 
   it("a permanent defender is clickable only when the list names it", () => {

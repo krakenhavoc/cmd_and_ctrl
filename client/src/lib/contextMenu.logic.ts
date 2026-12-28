@@ -2001,7 +2001,7 @@ function combatItems(
       // (attackTargetOpen). No list, or a re-point, keeps every row open.
       const gated = (item: MenuItem, target: string): MenuItem =>
         view.turn?.step === "declare_attackers" &&
-        !attackTargetOpen(gate, card, card.instance_id, target)
+        !attackTargetOpen(gate, card, card.instance_id, target, view)
           ? {
               id: item.id,
               label: item.label,
