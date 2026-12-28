@@ -654,3 +654,35 @@ func TestStormOfSoulsDeclaresItsReturnAsOneOneFliers(t *testing.T) {
 		t.Errorf("Purpose %+v, want every creature card of its controller's graveyard back as a 1/1 flier", p)
 	}
 }
+
+// #9603: Old Stickfingers' size is a characteristic-defining ability, so it
+// works in the graveyard (CR 604.3). With it there, Carrion Grub's "greatest
+// power among creature cards in your graveyard" read its power, which read
+// every graveyard creature's power, its own again, until the stack overflowed
+// and the server died (arena seed 94800509). It now counts without reading.
+func TestCmdr2S30OldStickfingersInTheGraveyardBesideCarrionGrub(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me := g.Seats[0]
+	grub := effectstest.PushCatalogPermanent(g, me.ID, "Carrion Grub", "Creature — Insect", s30CarrionGrubOracle, false)
+	for i := range g.Battlefield.Cards {
+		if g.Battlefield.Cards[i].InstanceID == grub {
+			g.Battlefield.Cards[i].Power, g.Battlefield.Cards[i].Toughness = 0, 5
+		}
+	}
+	for _, c := range []game.Card{
+		{InstanceID: uuid.New(), Name: "Old Stickfingers", TypeLine: "Legendary Creature — Horror", OracleID: s30OldStickfingersOracle, ManaCost: "{X}{B}{G}"},
+		{InstanceID: uuid.New(), Name: "Bear", TypeLine: "Creature — Bear", Power: 2, Toughness: 2},
+		{InstanceID: uuid.New(), Name: "Bear", TypeLine: "Creature — Bear", Power: 2, Toughness: 2},
+	} {
+		c.Owner, c.Controller = me.ID, me.ID
+		me.Hand.PushTop(c)
+		if err := g.MoveCardByID(game.ZoneRef{Kind: game.ZoneHand, Owner: me.ID}, game.ZoneRef{Kind: game.ZoneGraveyard, Owner: me.ID}, c.InstanceID); err != nil {
+			t.Fatalf("MoveCardByID: %v", err)
+		}
+	}
+	// Three creature cards: Old Stickfingers is 3/3 in the graveyard, the
+	// greatest power there, so Carrion Grub is 3/5.
+	if e := effectstest.LayeredCard(t, g, grub).Effective(); e.Power != 3 || e.Toughness != 5 {
+		t.Errorf("Carrion Grub is %d/%d, want 3/5", e.Power, e.Toughness)
+	}
+}
