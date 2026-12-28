@@ -18,7 +18,7 @@ func init() {
 		Name:         "Ethereal Guidance",
 		Completeness: effects.CompletenessFull,
 		OnResolve: effects.ResolveSteps(
-			effects.BoostUntilEOT{Match: effects.And(effects.Creature(), effects.YouControl()), Power: 2, Toughness: 1, Label: "Ethereal Guidance — +2/+1"},
+			effects.PumpEachCreatureYouControl{Power: 2, Toughness: 1, Label: "Ethereal Guidance — +2/+1"},
 		),
 	})
 }

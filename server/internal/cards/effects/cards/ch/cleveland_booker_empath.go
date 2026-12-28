@@ -34,7 +34,7 @@ func init() {
 			// Instant speed: a team pump answers a block or a burn spell.
 			Purpose: game.Purpose{TeamPump: &game.Pump{Power: 2}, Answers: game.AnswerPump},
 			Cost:    effects.ManaCost("{8}"),
-			Effect: effects.Do(effects.BoostUntilEOT{Match: effects.And(effects.Creature(), effects.YouControl()), Power: 2,
+			Effect: effects.Do(effects.PumpEachCreatureYouControl{Power: 2,
 				Label: "Cleveland Booker, Empath — creatures you control get +2/+0"}),
 		}},
 	})

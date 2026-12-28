@@ -36,3 +36,23 @@ func TestPlaneChaosRowIsMarked(t *testing.T) {
 		}
 	}
 }
+
+// #8337 (the heuristic's PriceChaosEdicts): The Pit's chaos row is an
+// edict on every player. It carries the label the bot parses and declares
+// only that it removes, with no target.
+func TestThePitChaosRowIsAnEdict(t *testing.T) {
+	rows := game.AbilityRowsOf(game.Card{InstanceID: uuid.New(), OracleID: "b60e8617-fc35-4c8a-beb0-4688b88484c4", Name: "The Pit"})
+	for _, r := range rows {
+		if !r.Chaos {
+			continue
+		}
+		if r.Label != "Each player sacrifices a nonartifact creature" {
+			t.Errorf("The Pit's chaos row is labelled %q", r.Label)
+		}
+		if r.Purpose.Answers&game.AnswerRemove == 0 || r.Purpose.Targets != nil {
+			t.Errorf("The Pit's chaos row declares %+v, want remove with no target", r.Purpose)
+		}
+		return
+	}
+	t.Fatal("The Pit has no chaos row")
+}

@@ -36,7 +36,7 @@ func init() {
 				return effects.B39MayDiscardThenDraw(1, false, lootLabel, effects.DrawOneIfDiscarded)(effects.NewContext(g, item))
 			}),
 			effects.ChapterTrigger(3, effects.SagaChapterLabel(name, 3, "creatures you control get +1/+0 until end of turn"),
-				effects.Do(effects.BoostUntilEOT{Match: effects.And(effects.Creature(), effects.YouControl()), Power: 1, Label: "Founding of Omashu — creatures you control get +1/+0"})),
+				effects.Do(effects.PumpEachCreatureYouControl{Power: 1, Label: "Founding of Omashu — creatures you control get +1/+0"})),
 		},
 	})
 }

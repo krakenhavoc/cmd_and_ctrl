@@ -52,7 +52,10 @@ func (c *PendingChoice) triggerAnnouncer() (uuid.UUID, bool) {
 
 // TriggerAnnouncers is the players who still have a triggered ability to
 // announce, in APNAP order from the active player. The first is asked now
-// and the rest wait. Caller must hold g.mu.
+// and the rest wait. The order is the drain's (triggerDrainSeatsLocked),
+// so under shared team turns the active team's players come before the
+// other team's whichever way the turn order runs (CR 805.7, #8925).
+// Caller must hold g.mu.
 func (g *Game) TriggerAnnouncers() []uuid.UUID {
 	open := map[uuid.UUID]bool{}
 	for _, c := range g.PendingChoices {
@@ -64,9 +67,9 @@ func (g *Game) TriggerAnnouncers() []uuid.UUID {
 		return nil
 	}
 	var out []uuid.UUID
-	for _, seat := range g.apnapSeatsExceptLocked(uuid.Nil) {
-		if open[seat] {
-			out = append(out, seat)
+	for _, s := range g.triggerDrainSeatsLocked() {
+		if p := g.Seats[s]; p != nil && !p.Eliminated && open[p.ID] {
+			out = append(out, p.ID)
 		}
 	}
 	return out
