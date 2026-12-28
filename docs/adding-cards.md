@@ -3518,6 +3518,11 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   `Draws` or `Tokens`, set `Targets: game.ForTargets(...)` in the literal.
   `TestActivatedFixedDamageRowsDeclareIt` holds activated rows to it, and
   `TestUndeclaredFixedDamageTriggersOnlyFall` counts the triggers left.
+- **"It deals that much damage"** to a target, where the amount is the
+  triggering event's (Boros Reckoner, #9418), is
+  `effects.ForTargets(effects.ThatMuchDamageToTarget(slot))` on the triggered
+  row. The prompt for the target then carries the amount, and the bot prices
+  the pick by it.
 - **A steal until end of turn** is `effects.ForTargets(effects.ThreatensTarget(slot))`.
   A row whose clauses are built as it triggers, one for each opponent
   (Hideous Taskmaster, #9417), declares it once, for slot 0.
