@@ -37,7 +37,8 @@ func IsWhenThisEntersRow(t game.TriggeredAbility) bool {
 // kinds, and whose condition is Self or B06SelfETB: "Whenever ~ enters or
 // attacks", "When ~ enters or dies", "When this enters and at the
 // beginning of your upkeep" spelled as a literal (Skysovereign, Consul
-// Flagship; Archon of Cruelty; Stitcher's Supplier). Its entry half is its
+// Flagship; Archon of Cruelty), or through ThisEntersOrYourUpkeep or
+// ThisEntersOrYourFirstMain (Unshakable Tail, Crack in Time). Its entry half is its
 // own object's entry alone, which is what OwnEntry declares (#8498).
 // WhenThisEntersOrAttacks, WhenThisEntersOrDies and WhenThisEntersOrLeaves
 // set the flag themselves; 23 rows spell the same trigger out, so
@@ -50,9 +51,20 @@ func IsWhenThisEntersOrRow(t game.TriggeredAbility) bool {
 	if t.Enters || t.AppliesTo == nil || len(t.Watches) < 2 || !slices.Contains(t.Watches, game.EventETB) {
 		return false
 	}
-	pc := reflect.ValueOf(t.AppliesTo).Pointer()
-	return pc == selfPC || pc == b06SelfETBPC
+	switch reflect.ValueOf(t.AppliesTo).Pointer() {
+	case selfPC, b06SelfETBPC, thisEntersOrYourUpkeepPC, thisEntersOrYourFirstMainPC:
+		return true
+	}
+	return false
 }
+
+// thisEntersOrYourUpkeepPC and thisEntersOrYourFirstMainPC are the code
+// pointers of the two shared "When this enters and at the beginning of
+// your …" conditions, whose entry half is Self (#9970).
+var (
+	thisEntersOrYourUpkeepPC    = reflect.ValueOf(ThisEntersOrYourUpkeep).Pointer()
+	thisEntersOrYourFirstMainPC = reflect.ValueOf(ThisEntersOrYourFirstMain).Pointer()
+)
 
 // classifyEnters sets Enters on every triggered row of a definition that
 // IsWhenThisEntersRow finds, and OwnEntry on every one that

@@ -5796,6 +5796,12 @@ Korvold, five Lae'zels). A row whose condition is a closure is not read, and nev
 `TestEntersRowsMatchOnlyTheirOwnEntry` probes these rows too. Tests:
 `effects/tests/to/trigger_independence_self_enters_or_9969_test.go`.
 
+The same reading covers the two shared "When this enters and at the beginning of your …" conditions,
+`effects.ThisEntersOrYourUpkeep` and `effects.ThisEntersOrYourFirstMain`, whose entry half is `Self` (15 rows:
+Unshakable Tail, Grenzo, Crack in Time, Võx). Stitcher's Supplier, Hazel's Brewmaster and Rendmaw, Creaking Nest, whose
+conditions are closures, set `OwnEntry` in their card files (#9970). The other closure rows #9970 lists still need
+reading one by one. Tests: `effects/tests/to/trigger_independence_enters_or_closures_9970_test.go`.
+
 ## Amendment 2026-12-24 (eighth) — "Whenever you gain life" reacts only to its controller's gain (#7820) · Accepted · S83
 
 ### What was wrong
