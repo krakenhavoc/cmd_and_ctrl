@@ -72,10 +72,11 @@ func Cmdr2S38OozeFromFaceUp(g *game.Game, item *game.StackItem) error {
 }
 
 // cmdr2S38TurnedFaceUpThisTurn is "this creature was turned face up this
-// turn": an EventTurnedFaceUp this turn names it (Kaust).
+// turn": an EventTurnedFaceUp this turn names it, as the permanent it is now
+// (Kaust, CR 400.7).
 func cmdr2S38TurnedFaceUpThisTurn(g *game.Game, id uuid.UUID) bool {
 	for _, ev := range g.EventsThisTurn() {
-		if ev.Kind == game.EventTurnedFaceUp && ev.CardID == id {
+		if ev.Kind == game.EventTurnedFaceUp && ev.CardID == id && !MovedSince(g, id, ev.Seq) {
 			return true
 		}
 	}

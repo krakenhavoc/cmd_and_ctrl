@@ -13,12 +13,12 @@ import (
 //	 Whenever you cast a spell from among cards put into your hand this turn,
 //	 proliferate."
 //
-// "Put into your hand this turn" is read off the turn's event log: the card
-// the spell was cast from was drawn (EventDrawCard) or moved into a hand
-// (EventZoneMove to the hand) at some point this turn, before the cast. The
-// cast may be from the hand or, for a card that kept its history, anywhere the
-// player may cast it from; proliferate is the shared keyword action (the
-// controller chooses the permanents and players).
+// "Put into your hand this turn" is read off the turn's event log: the spell
+// was cast from your hand, and its card's latest move before the cast is one
+// into that hand this turn, a draw or any other. A card that left the hand
+// again and was cast from somewhere else is a new object (CR 400.7).
+// Proliferate is the shared keyword action (the controller chooses the
+// permanents and players).
 //
 // No simplification.
 func init() {
@@ -29,18 +29,8 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.Ward(effects.WardMana("{2}"), "Quicksilver Servitor — ward {2}"),
 			effects.On(game.EventCast, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				if ev.Kind != game.EventCast || ev.Actor != source.Controller {
-					return false
-				}
-				for _, e := range g.EventsThisTurn() {
-					if e.CardID != ev.CardID {
-						continue
-					}
-					if e.Kind == game.EventDrawCard || (e.Kind == game.EventZoneMove && e.NewZone == game.ZoneHand) {
-						return true
-					}
-				}
-				return false
+				return ev.Kind == game.EventCast && ev.Actor == source.Controller &&
+					g.PlayedFromOwnHandForEffect(ev) && effects.PutThereThisTurnBefore(g, ev)
 			}, "Quicksilver Servitor — proliferate", effects.Do(effects.Proliferate{})),
 		},
 	})

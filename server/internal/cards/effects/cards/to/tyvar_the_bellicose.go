@@ -88,7 +88,7 @@ func tyvarDeathtouch(g *game.Game, item *game.StackItem) error {
 		}
 		seen[ev.CardID] = true
 		c, ok := g.LookupCardForEffect(ev.CardID)
-		if !ok || !effects.OnBattlefield(g, ev.CardID) || !c.IsCreature() || !c.HasSubtype(elf) {
+		if !ok || !effects.OnBattlefield(g, ev.CardID) || effects.MovedSince(g, ev.CardID, ev.Seq) || !c.IsCreature() || !c.HasSubtype(elf) {
 			continue
 		}
 		grant := effects.GrantKeywordUntilEOT{Target: ev.CardID, Keywords: []string{"deathtouch"}, Label: "Tyvar the Bellicose — deathtouch"}

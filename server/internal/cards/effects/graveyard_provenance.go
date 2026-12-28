@@ -21,37 +21,68 @@ import (
 // LIBRARY — Ghost of Ramirez DePietro's "a card in a graveyard that
 // was discarded or put there from a library this turn".
 //
-// One arrival can be announced by more than one event (a discard is an
-// EventDiscardCard beside the zone move; a mill an EventMill beside
-// it), so every event of the same arrival is read together: the
-// arrival counts if ANY of them says discard or library. A later
-// departure from the graveyard ends that arrival, and only the last
-// arrival matters — a card discarded, reanimated and then destroyed
-// this turn was put there by the destruction.
+// Only the last arrival matters — a card discarded, reanimated and then
+// destroyed this turn was put there by the destruction.
 //
 // False for a card with no graveyard arrival this turn, including one
 // that was already in the graveyard when the turn began.
 //
 // Caller holds g.mu.
 func DiscardedOrMilledThisTurn(g *game.Game, cardID uuid.UUID) bool {
-	inArrival, counts := false, false
+	if DiscardedIntoGraveyardThisTurn(g, cardID) {
+		return true
+	}
+	last, ok := lastZoneChangeThisTurn(g, cardID)
+	return ok && last.NewZone == game.ZoneGraveyard && last.OldZone == game.ZoneLibrary
+}
+
+// DiscardedIntoGraveyardThisTurn reports whether `cardID` is in a graveyard
+// because it was discarded this turn: "all cards in your graveyard that you
+// discarded this turn" (Shadow of the Grave). Its latest zone change is the
+// discard, or the move that ended a madness discard: a card its owner chose not
+// to cast is still found by an effect that names the discarded card (CR 702.35c,
+// 400.7k). A card that left the graveyard and came back some other way is a new
+// object that was never discarded (CR 400.7).
+//
+// Caller holds g.mu.
+func DiscardedIntoGraveyardThisTurn(g *game.Game, cardID uuid.UUID) bool {
+	discarded, exiled, madness := false, false, false
 	for _, ev := range g.EventsThisTurn() {
-		if ev.CardID != cardID {
+		if ev.Kind == game.EventTrigger && ev.Source == cardID && ev.Label == game.MadnessTriggerLabel {
+			madness = exiled
 			continue
 		}
-		switch {
-		case ev.NewZone == game.ZoneGraveyard && ev.OldZone != game.ZoneGraveyard:
-			if !inArrival {
-				inArrival, counts = true, false
-			}
-			if ev.Kind == game.EventDiscardCard || ev.OldZone == game.ZoneLibrary {
-				counts = true
-			}
-		case ev.OldZone == game.ZoneGraveyard && ev.NewZone != "" && ev.NewZone != game.ZoneGraveyard:
-			inArrival, counts = false, false
+		if !changesZoneOf(ev, cardID) {
+			continue
+		}
+		toGraveyard := ev.NewZone == game.ZoneGraveyard
+		discarded = toGraveyard && (ev.Kind == game.EventDiscardCard || madness)
+		exiled, madness = ev.Kind == game.EventDiscardCard && ev.NewZone == game.ZoneExile, false
+	}
+	return discarded
+}
+
+// ExiledFromGraveyardThisTurn reports whether `cardID` is in exile because it
+// was put there from a graveyard this turn: its latest zone change this turn is
+// that move. A card that has since left exile, or that was exiled again from
+// somewhere else, is a new object (CR 400.7).
+//
+// Caller holds g.mu.
+func ExiledFromGraveyardThisTurn(g *game.Game, cardID uuid.UUID) bool {
+	last, ok := lastZoneChangeThisTurn(g, cardID)
+	return ok && last.NewZone == game.ZoneExile && last.OldZone == game.ZoneGraveyard
+}
+
+// lastZoneChangeThisTurn is the event of `cardID`'s latest zone change this
+// turn: how the object it is now got where it is.
+func lastZoneChangeThisTurn(g *game.Game, cardID uuid.UUID) (game.Event, bool) {
+	events := g.EventsThisTurn()
+	for i := len(events) - 1; i >= 0; i-- {
+		if changesZoneOf(events[i], cardID) {
+			return events[i], true
 		}
 	}
-	return inArrival && counts
+	return game.Event{}, false
 }
 
 // descendedThisTurn is descend's "you descended this turn" (Brass's

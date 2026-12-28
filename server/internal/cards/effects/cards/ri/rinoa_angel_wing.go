@@ -104,7 +104,7 @@ func rinoaReturnOne(g *game.Game, item *game.StackItem) error {
 		}
 		seen[ev.CardID] = true
 		z := g.FindCardZoneForEffect(ev.CardID)
-		if z == nil || z.Kind != game.ZoneGraveyard {
+		if z == nil || z.Kind != game.ZoneGraveyard || effects.MovedSince(g, ev.CardID, ev.Seq) {
 			continue
 		}
 		candidates = append(candidates, ev.CardID)
