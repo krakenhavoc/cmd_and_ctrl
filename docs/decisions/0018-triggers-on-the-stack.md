@@ -10173,9 +10173,12 @@ with a warped permanent and another trigger asked. It now declares a step of its
   departure and `EventWarpExiled`. The plain exile step doesn't declare that last event, which Frie, Displaced in Time
   watches. The cast permission names only the exiled card, so nothing but the card carries it. It belongs to the card's
   owner, and an item that could take that owner out of the game asks.
-- **The turn floor.** `Params.Amount` is the first turn on which the card can be cast. It is fixed as the trigger is
-  created, and the body only copies it onto the permission. `BodyRef.FootprintWithTurnFloor` lets a declaration carry
-  that one param, beside the body's pins. An item whose params hold anything else is still not described.
+- **The turn floor.** The card can be cast "after the current turn has ended", and that is the turn of the exile
+  (CR 702.185a). The body now sets the floor as it resolves. It used to be fixed as the trigger was created, so a
+  creature warped in an end step (Vedalken Orrery) could be cast on the turn it was exiled. A new trigger has no
+  `Params.Amount`. One from an older restore point does, and the later of the two floors counts.
+  `BodyRef.FootprintWithTurnFloor` lets a declaration carry that one param, beside the body's pins. An item whose
+  params hold anything else is still not described.
 - **The object, not the card.** Warp exiles "the permanent this spell becomes", so the body now pins it (`PinsCards`,
   CR 400.7). A warped creature that left and came back stays, also when it kept its instance ID (Undying Malice, or a
   bounce and a second cast). A listed card that is a new object isn't described at all, for every pinned body: an epoch
@@ -10203,7 +10206,8 @@ No snapshot-shape, wire or closure-field change. The body's key is the same.
   table. The quiet batches end in the same state in both orders, and the ones that must ask are pinned. One test casts a
   creature for its warp cost beside God-Pharaoh's Statue and casts it again from exile on a later turn.
 - `effects/tests/to/trigger_delayed_warp_object_9122_test.go`: with real cards, a warped creature that left and came
-  back stays, and a trigger with no pin still exiles by ID.
+  back stays, and a trigger with no pin still exiles by ID. A card warped in an end step waits for the turn after its
+  exile, also from an older restore point.
 - `effects/tests/ex/footprint_conformance_delayed_test.go` resolves the real body against its declaration, and
   `footprint_conformance_warp_exile_9122_test.go` holds the boards the step refuses.
 

@@ -2124,13 +2124,9 @@ func (g *Game) applyAltCostEntryCountersLocked(ev *ReplacementEvent, card Card, 
 // the beginning of the next end step, then you may cast it from
 // exile on a later turn" (CR 702.185a).
 //
-// The "later turn" floor is computed HERE, at schedule time, rather
-// than inside the effect. Both readings give the same answer for a
-// creature warped at sorcery speed on its controller's own turn —
-// which is every printed warp card — but computing it at schedule
-// time is the reading that survives a warped creature with flash:
-// the floor is one past the turn the spell was cast, not one past
-// whichever turn the end step happened to arrive in.
+// The "later turn" floor is not here: "after the current turn has ended" is
+// the turn the card is exiled on, which is a turn after the cast for a
+// creature warped in an end step (Vedalken Orrery). warpExile sets it.
 //
 // The trigger is about "the permanent this spell becomes" (CR 702.185a), so
 // its body pins it: one that left and came back is a new object (CR 400.7)
@@ -2138,7 +2134,6 @@ func (g *Game) applyAltCostEntryCountersLocked(ev *ReplacementEvent, card Card, 
 //
 // Caller must hold g.mu.
 func (g *Game) scheduleWarpExileLocked(card Card, item *StackItem, alt *AlternativeCost) {
-	notBefore := g.Turn.Seq + 1
 	g.ScheduleDelayedTriggerForEffect(DelayedTrigger{
 		Controller:   item.Controller,
 		SourceCardID: card.InstanceID,
@@ -2146,13 +2141,12 @@ func (g *Game) scheduleWarpExileLocked(card Card, item *StackItem, alt *Alternat
 		At:           StepEnd,
 		Cards:        []uuid.UUID{card.InstanceID},
 		Body:         WarpExileBody,
-		// The "later turn" floor, computed now (see above).
-		Params: EffectParams{Amount: notBefore},
 	})
 }
 
 // WarpExileBody is the delayed trigger's body, a registered key (ADR
-// 0041 phase 3, #1497): the floor it used to capture is Params.Amount.
+// 0041 phase 3, #1497). Params.Amount is a turn floor that only a trigger of
+// a restore point older than #9122 carries.
 // Assigned in init: a var initialiser would be an initialisation cycle
 // through the exit primitives. Exported for the conformance test.
 var WarpExileBody BodyRef
@@ -2177,8 +2171,11 @@ func warpExile(g *Game, it *StackItem, p EffectParams) error {
 			// Zero Player means "the card's owner", which is what
 			// warp says: YOU cast it later, and the warping player
 			// owns the card.
-			Duration:     WhileInZoneDuration(),
-			NotBeforeSeq: p.Amount,
+			Duration: WhileInZoneDuration(),
+			// CR 702.185a: "after the current turn has ended", the
+			// turn of the exile. An older trigger's own floor is
+			// never later than that one, and never brings it forward.
+			NotBeforeSeq: max(p.Amount, g.Turn.Seq+1),
 			Warped:       true,
 			Label:        "Warp — cast it from exile",
 		}); err != nil {

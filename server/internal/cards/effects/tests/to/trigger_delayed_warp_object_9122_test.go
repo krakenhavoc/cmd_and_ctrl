@@ -107,3 +107,61 @@ func TestAnUnpinnedWarpTriggerExilesByID(t *testing.T) {
 		t.Error("the unpinned trigger did not exile the card it lists")
 	}
 }
+
+// CR 702.185a: the owner may cast the card "after the current turn has
+// ended", the turn it was exiled on. Vedalken Orrery lets a creature be warped
+// in an end step, whose exile is a turn later. An older restore point's
+// trigger carries a floor one past the turn of the cast, which the exile's own
+// floor is later than.
+func TestACardWarpedInAnEndStepWaitsForTheTurnAfterItsExile(t *testing.T) {
+	for name, unpinned := range map[string]bool{"a new trigger": false, "an older restore point's trigger": true} {
+		t.Run(name, func(t *testing.T) {
+			g := effectstest.NewCatalogGame(t)
+			seat := g.Turn.ActiveSeat
+			me := g.Seats[seat]
+			effectstest.AdvanceToMain(t, g)
+			effectstest.PushCatalogPermanent(g, me.ID, "Vedalken Orrery", "Artifact", effectstest.OracleByName("Vedalken Orrery"), false)
+			effectstest.AdvanceTo(t, g, game.StepEnd)
+			castOn := g.Turn.Seq
+			id := w9122Warp(t, g, me)
+			if unpinned {
+				w9122Unpinned(g)
+			}
+			for i := 0; i < 80 && !g.Exile.Contains(id); i++ {
+				if _, err := g.AdvanceStep(); err != nil {
+					t.Fatalf("AdvanceStep: %v", err)
+				}
+				effectstest.PassPriorityAroundTable(t, g)
+			}
+			exiledOn := g.Turn.Seq
+			if !g.Exile.Contains(id) || g.Turn.Step != game.StepEnd || exiledOn != castOn+1 {
+				t.Fatalf("exiled %v on turn %d at %s, want turn %d's end step", g.Exile.Contains(id), exiledOn, g.Turn.Step, castOn+1)
+			}
+			if p := g.CastPermissionOnCardByIDForEffect(id); p == nil || p.NotBeforeSeq != exiledOn+1 {
+				t.Fatalf("permission %+v, want one from turn %d on", p, exiledOn+1)
+			}
+			for i := 0; i < 4 && g.Turn.PriorityHolder != seat; i++ {
+				if err := g.PassPriority(); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if g.Turn.Step != game.StepEnd || g.Turn.Seq != exiledOn {
+				t.Fatalf("left the end step: turn %d %s", g.Turn.Seq, g.Turn.Step)
+			}
+			effectstest.FloatForTest(g, me, "RRR")
+			if err := g.CastSpell(me.ID, id, game.CastSpellParams{Strict: true, FromZone: "exile"}); err == nil {
+				t.Error("cast from exile on the turn it was exiled")
+			}
+			effectstest.AdvanceToUpkeepOf(t, g, (seat+2)%len(g.Seats))
+			effectstest.FloatForTest(g, me, "RRR")
+			for i := 0; i < 4 && g.Turn.PriorityHolder != seat; i++ {
+				if err := g.PassPriority(); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if err := g.CastSpell(me.ID, id, game.CastSpellParams{Strict: true, FromZone: "exile"}); err != nil {
+				t.Errorf("cast from exile on the turn after its exile: %v", err)
+			}
+		})
+	}
+}

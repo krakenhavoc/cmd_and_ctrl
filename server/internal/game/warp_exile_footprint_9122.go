@@ -15,17 +15,18 @@ import (
 // addWarpExileLocked says what it reads, writes and refuses.
 const FootprintWarpExile FootprintKind = "warp_exile"
 
-// delayedBodyTurnFloorKeyed holds the bodies whose trigger carries a turn
-// floor in Params.Amount: the first turn a permission the body grants works
-// (warp's "on a later turn"). Filled at init beside delayedBodyFootprints and
+// delayedBodyTurnFloorKeyed holds the bodies whose trigger may carry a turn
+// floor in Params.Amount: a turn before which a permission the body grants
+// doesn't work. Warp's trigger carried one until the exile itself set it, and
+// a restore point can still hold such a trigger. Filled at init beside delayedBodyFootprints and
 // never reached from a Game.
 var delayedBodyTurnFloorKeyed = map[string]bool{}
 
-// FootprintWithTurnFloor is Footprint for a body whose trigger carries a turn
+// FootprintWithTurnFloor is Footprint for a body whose trigger may carry a turn
 // floor in Params.Amount and reads no other param but its pins (PinsCards). The
-// floor is fixed as the trigger is created and only copied onto the permission,
-// so it changes nothing another item could see. The check refuses an item whose
-// Params carry anything else.
+// floor is fixed as the trigger is created and only moves the permission's first
+// turn, so it changes nothing another item could see. The check refuses an item
+// whose Params carry anything else.
 func (r BodyRef) FootprintWithTurnFloor(steps ...FootprintStep) BodyRef {
 	r = r.Footprint(steps...)
 	effectRegistryMu.Lock()
@@ -44,7 +45,8 @@ func DelayedBodyHasTurnFloor(key string) bool {
 
 // delayedParamsAreTurnFloorOnly reports whether an item's params are its
 // body's turn floor, with the body's pins if it has any, and nothing else. A
-// trigger of a restore point older than warp's pins has the floor alone.
+// warp trigger has its pins alone, or, from an older restore point, the floor
+// with or without them.
 func delayedParamsAreTurnFloorOnly(t *StackItem) bool {
 	want := EffectParams{Amount: t.Params.Amount}
 	if delayedPinZoneOf(t.Body) != "" {

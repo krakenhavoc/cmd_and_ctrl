@@ -68,12 +68,13 @@ type w9122Board struct {
 }
 
 // w9122Unpinned makes every scheduled warp trigger the one a restore point
-// written before warp/exile pinned its card holds: a turn floor and no pin.
+// written before warp/exile pinned its card holds: a turn floor, one past the
+// turn it was scheduled on, and no pin.
 func w9122Unpinned(g *game.Game) {
 	g.WithWriteLock(func() {
 		for _, dt := range g.DelayedTriggers {
 			if dt.Body == game.WarpExileBody {
-				dt.Params.Objects = nil
+				dt.Params = game.EffectParams{Amount: g.Turn.Seq + 1}
 			}
 		}
 	})
@@ -83,8 +84,7 @@ func w9122Unpinned(g *game.Game) {
 func w9122Schedule(g *game.Game, controller, id uuid.UUID) {
 	g.WithWriteLock(func() {
 		g.ScheduleDelayedTriggerForEffect(game.DelayedTrigger{At: game.StepEnd, Controller: controller, SourceCardID: id,
-			Label: "Warped — Warp {R}, exile it", Cards: []uuid.UUID{id}, Body: game.WarpExileBody,
-			Params: game.EffectParams{Amount: g.Turn.Seq + 1}})
+			Label: "Warped — Warp {R}, exile it", Cards: []uuid.UUID{id}, Body: game.WarpExileBody})
 	})
 }
 
