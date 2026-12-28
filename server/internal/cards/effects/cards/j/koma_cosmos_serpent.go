@@ -23,6 +23,10 @@ import (
 // Trap's lock on any permanent, already tapped or not (the ruling), and
 // it stops mana abilities too (the ruling: CantActivateMana).
 //
+// The tap bullet declares TapsTarget (#9596), so the bot prices its pick
+// by the block or the attack the tap stops. The lock is not declared: it
+// is not priced, which errs toward the bot using Koma less.
+//
 // No simplification.
 func init() {
 	effects.Register(effects.Spec{
@@ -39,9 +43,9 @@ func init() {
 			Purpose: game.Purpose{Answers: game.AnswerRestrict | game.AnswerSurvive},
 			Cost:    effects.SacrificeAnotherN(1, "another Serpent", effects.HasSubtype("Serpent")),
 			Modes: effects.ChooseOne(
-				effects.ModeDoing("Tap target permanent. Its activated abilities can't be activated this turn.",
+				effects.ModeWithPurpose(effects.ModeDoing("Tap target permanent. Its activated abilities can't be activated this turn.",
 					effects.TargetPermanent("target permanent"),
-					komaTapAndLock),
+					komaTapAndLock), effects.ForTargets(effects.TapsTarget(0))),
 				effects.ModeDoing("Koma gains indestructible until end of turn.", nil,
 					func(item *game.StackItem, ctx *effects.Context, _ int) error {
 						if !effects.SourceIsStillThisPermanent(ctx.Game, item) {

@@ -1,0 +1,2 @@
+date,tool,rev,table,seats,games,estimate,note
+2026-12-28T05:04:08Z,arena-pressure,feat/bot-r11-judged118-1@c27284cebb53,commander,4,8,0,heuristic heuristic-without:SacrificeReadsStun+TapPicksReadChosenMode heuristic heuristic-without:SacrificeReadsStun+TapPicksReadChosenMode

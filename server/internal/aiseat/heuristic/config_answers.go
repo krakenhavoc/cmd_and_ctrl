@@ -1160,6 +1160,14 @@ type AnswerConfig struct {
 	// #6968). Off, the arena's `heuristic-notappicks`, an opposing pick is
 	// priced as removal. On in DefaultConfig; off in BaselineConfig.
 	PriceTapPicks bool
+	// TapPicksReadChosenMode prices the picks of a modal row the way a
+	// row that declares it only taps is priced (#7627), when the chosen
+	// bullet declares it: TargetPurpose.Taps on the bullet's purpose
+	// (tap_mode.go, #9596). Off, Koma, Cosmos Serpent's tap bullet was
+	// priced as removal, and the bot sacrificed The Noble Serpent to tap a
+	// Giggling Skitterspike that was already tapped (seed 11800201 turn 9,
+	// +2.23). On in DefaultConfig; off in BaselineConfig.
+	TapPicksReadChosenMode bool
 	// PricePassingControl prices a removal pick of a permanent of the
 	// bot's whose control passes to the next player each upkeep
 	// (ControlPassesEachUpkeep: Alexios, Deimos of Kosmos) as a pick of
@@ -1551,6 +1559,8 @@ func answerDefaults(c *AnswerConfig) {
 	c.ShrinkPicksCreditDeaths = true
 	// #6968: a tap is worth what it stops.
 	c.PriceTapPicks = true
+	// #9596: and a modal row's tap bullet.
+	c.TapPicksReadChosenMode = true
 	// #6924: Alexios is the opponents' even while the bot holds it.
 	c.PricePassingControl = true
 	// #6924: and a sweep that takes it is the opponents' loss.
@@ -1856,6 +1866,7 @@ func answerBaseline(c *AnswerConfig) {
 	c.PriceShrinkPicks = false
 	c.ShrinkPicksCreditDeaths = false
 	c.PriceTapPicks = false
+	c.TapPicksReadChosenMode = false
 	c.PricePassingControl = false
 	c.SweepPassingControl = false
 	c.KeepAnswerForPassing = false
