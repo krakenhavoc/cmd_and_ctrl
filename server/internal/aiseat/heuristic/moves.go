@@ -2545,6 +2545,12 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		v -= lost
 		reason += " (into a wipe seen in an opponent's hand)"
 	}
+	// #9879 (set_up_kill_cast.go): a creature that completes next turn's
+	// kill.
+	if bonus, why := p.setUpKillValue(st, card); bonus > 0 {
+		v += bonus
+		reason += why
+	}
 	// #3521: a cast the holder's next pass closes (discover, cascade,
 	// rebound, Chandra's paid cast) is taken before the mana goes
 	// elsewhere, because spending it first leaves the pass that closes

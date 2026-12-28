@@ -572,6 +572,17 @@ type LethalConfig struct {
 	AttackTowardKill bool
 	// NextKillBonus is what setting up next turn's kill is worth.
 	NextKillBonus float64
+	// CastSetsUpKill adds SetUpKillBonus to a creature cast in the bot's
+	// own main phase that turns its next swing (nextSwing, killTracks:
+	// life, poison or commander damage, past the seat's best blocks) from
+	// short of a live opponent to lethal (set_up_kill_cast.go, #9879: a
+	// 5/5 was cast over the 2/2 flier that killed a seat on 4 past its
+	// three ground blockers). A board that already kills that seat, or a
+	// body that kills nobody more, gets nothing. On in DefaultConfig; off
+	// in BaselineConfig and the arena's `heuristic-without:CastSetsUpKill`.
+	CastSetsUpKill bool
+	// SetUpKillBonus is what such a cast adds.
+	SetUpKillBonus float64
 	// CommanderTrackFocus keeps the bot's commander hitting the open seat
 	// that already carries its damage: the attacker's focus bonus goes to
 	// the open seat needing the fewest of its hits, and a hit at a seat
@@ -769,6 +780,9 @@ func lethalDefaults(c *LethalConfig) {
 	// #6609: damage that sets up next turn's kill.
 	c.AttackTowardKill = true
 	c.NextKillBonus = 3.0
+	// #9879: and the creature cast that completes it.
+	c.CastSetsUpKill = true
+	c.SetUpKillBonus = 6.0
 	// #8551: the commander keeps hitting the seat with its damage.
 	c.CommanderTrackFocus = true
 	c.CommanderTrackHits = 6
@@ -794,6 +808,7 @@ func lethalBaseline(c *LethalConfig) {
 	c.AttackCopyKill = false
 	c.SwingAtLethalBurn = false
 	c.AttackTowardKill = false
+	c.CastSetsUpKill = false
 	c.CommanderTrackFocus = false
 	c.PunisherKill = false
 	c.PriceFinishers = false
