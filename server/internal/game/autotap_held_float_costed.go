@@ -54,7 +54,8 @@ func (g *Game) floatCostedOneMoreLocked(p *Player, plan tapPlan, cost ParsedCost
 	if len(costed) == 0 {
 		return nil, false
 	}
-	all := append(append([]tapSource(nil), gatherWishedSources(g, p.ID, excluded, wish)...), costed...)
+	plain := gatherWishedSources(g, p.ID, excluded, wish)
+	all := append(append([]tapSource(nil), plain...), costed...)
 	j := &heldJudge{g: g, wish: wish, controller: p.ID, held: held, lands: landDropColors(g, p.ID), base: excluded, paid: paidWithX(cost, xValue),
 		sources: heldSourceMemo(g, wish)}
 	score, first := j.judge(plan, all)
@@ -112,6 +113,16 @@ func (g *Game) floatCostedOneMoreLocked(p *Player, plan tapPlan, cost ParsedCost
 			consider(better)
 		}
 	}
+	// leaveOut is `ex` with one more permanent left out.
+	leaveOut := func(ex map[uuid.UUID]bool, id uuid.UUID) map[uuid.UUID]bool {
+		out := make(map[uuid.UUID]bool, len(ex)+1)
+		for k, v := range ex {
+			out[k] = v
+		}
+		out[id] = true
+		return out
+	}
+
 	for _, h := range held {
 		if !h.now || len(h.cost.Required) == 0 || h.cost.folded.n > 0 {
 			continue
@@ -132,6 +143,40 @@ func (g *Game) floatCostedOneMoreLocked(p *Player, plan tapPlan, cost ParsedCost
 			weigh(whole, excluded)
 		}
 	}
+	// tap88 (#9539): an untapped one-mana source pays one of a held
+	// card's symbols, and what the payment's plan floats pays the rest.
+	// Gruul Turf's {R}{G} paid a {1}{G} beside a held {1}{W}, a Plains
+	// and Mossfire Valley untapped, and left Mossfire unfunded and the
+	// {1}{W} with the Plains alone. Asked for the cost plus the held
+	// card's pips, {1}{G}{W}, the planner books the Plains too, three
+	// taps. With the Plains left out and its {W} struck from the held
+	// card, the cost plus the rest is {2}{G}: the Turf's {R} funds
+	// Mossfire for {R}{G}, the {1}{G} is paid, one mana floats, and
+	// beside the Plains it pays the {1}{W}. Each such source the plan
+	// leaves untapped is tried once per held card, under the bounds
+	// above.
+	inPlan := make(map[uuid.UUID]bool, len(plan))
+	for _, e := range plan {
+		inPlan[e.CardID] = true
+	}
+	for _, src := range plain {
+		if inPlan[src.CardID] || excluded[src.CardID] || len(src.Slots) != 1 {
+			continue
+		}
+		for _, h := range held {
+			if !h.now || h.cost.folded.n > 0 {
+				continue
+			}
+			rest, ok := heldLessOneMana(h.cost, src.Slots[0].Options)
+			if !ok {
+				continue
+			}
+			want := cost
+			want.Generic += rest.Generic
+			want.Required = append(append([]ColorRequirement(nil), cost.Required...), rest.Required...)
+			weigh(want, leaveOut(excluded, src.CardID))
+		}
+	}
 	// tap82: the float may pay a held card's generic, not its pips. Dimir
 	// Signet, an Opulent Palace, an Island and a Swamp paid a partner's
 	// {B}{B} with the Palace and the Swamp, and left the other partner's
@@ -149,12 +194,7 @@ func (g *Game) floatCostedOneMoreLocked(p *Player, plan tapPlan, cost ParsedCost
 			continue
 		}
 		tried[e.CardID] = true
-		ex := make(map[uuid.UUID]bool, len(excluded)+1)
-		for k, v := range excluded {
-			ex[k] = v
-		}
-		ex[e.CardID] = true
-		weigh(cost, ex)
+		weigh(cost, leaveOut(excluded, e.CardID))
 	}
 	return next, next != nil
 }
@@ -184,4 +224,28 @@ func (g *Game) castableAfterLocked(p *Player, plan tapPlan, cost ParsedCost, xVa
 		}
 	}
 	return n
+}
+
+// heldLessOneMana is a held card's cost with one mana a source of
+// `options` makes struck from it: the first coloured symbol that mana
+// pays, or else one generic (tap88, #9539). ok is false when the
+// source pays none of it, or the cost is that one mana alone.
+func heldLessOneMana(cost ParsedCost, options []string) (ParsedCost, bool) {
+	out := cost
+	for i, req := range cost.Required {
+		if req.SourceOnly() || req.Phyrexian {
+			continue
+		}
+		for _, o := range options {
+			if matchColor(o, req.Options) {
+				out.Required = append(append([]ColorRequirement(nil), cost.Required[:i]...), cost.Required[i+1:]...)
+				return out, len(out.Required) > 0 || out.Generic > 0
+			}
+		}
+	}
+	if cost.Generic > 0 && len(options) > 0 {
+		out.Generic--
+		return out, len(out.Required) > 0 || out.Generic > 0
+	}
+	return cost, false
 }
