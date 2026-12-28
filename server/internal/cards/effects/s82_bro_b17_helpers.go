@@ -61,7 +61,15 @@ type DrawForEach struct {
 	// or some of them. The check then knows the most it can draw, and asks
 	// when that could empty the library (#9070).
 	Yours bool
-	Count func(ctx *Context) int
+	// SourcePower is set when Count is SourcePowerNow, the source's power
+	// (Gregor, Shrewd Magistrate).
+	SourcePower bool
+	// ItemAmount is set when Count is ItemPairsSpent, a constant the
+	// trigger's Build put on the item (Bladecoil Serpent). With none of
+	// the three set the check has no bound on the draw, which could empty
+	// the library, so the row declares nothing.
+	ItemAmount bool
+	Count      func(ctx *Context) int
 }
 
 func (s DrawForEach) Apply(ctx *Context) error {
@@ -76,8 +84,13 @@ func (s DrawForEach) footprints() ([]game.FootprintStep, bool) {
 		return nil, false
 	}
 	step, _ := DrawCards{N: 1}.Footprint()
-	if s.Yours {
-		step.N, step.AmountFromBoard = 0, true
+	step.N, step.AmountFromBoard, step.AmountFromSourcePower, step.AmountFromItem = 0, s.Yours, s.SourcePower, s.ItemAmount
+	switch {
+	case s.Yours && !s.SourcePower && !s.ItemAmount:
+	case s.SourcePower != s.ItemAmount && !s.Yours:
+		return []game.FootprintStep{step}, true
+	default:
+		return nil, false
 	}
 	return []game.FootprintStep{CondStep(game.FootprintCondBoard, 0), step}, true
 }
