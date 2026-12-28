@@ -75,7 +75,7 @@ func frenziedGorespawnMenace(g *game.Game, item *game.StackItem) error {
 			continue
 		}
 		seen[ev.CardID] = true
-		if !effects.OnBattlefield(g, ev.CardID) {
+		if !effects.OnBattlefield(g, ev.CardID) || effects.MovedSince(g, ev.CardID, ev.Seq) {
 			continue
 		}
 		if err := (effects.GrantKeywordUntilEOT{Target: ev.CardID, Keywords: []string{"menace"}, Label: "Frenzied Gorespawn — menace"}).Apply(ctx); err != nil {

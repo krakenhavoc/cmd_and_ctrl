@@ -30,11 +30,11 @@ func init() {
 		Completeness:  effects.CompletenessFull,
 		OptionalCosts: []game.AdditionalCost{effects.Kicker("{4}{U}")},
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisEnters("Sea Gate Stormcaller — copy the next instant or sorcery spell with mana value 2 or less you cast this turn",
+			effects.S82OldB491WhenThisEntersCapturingKicked("Sea Gate Stormcaller — copy the next instant or sorcery spell with mana value 2 or less you cast this turn",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
 					n := 1
-					if c, ok := g.LookupCardForEffect(item.SourceCardID); ok && game.CardKickedTimes(c) > 0 {
+					if effects.KickedTimesAsItEntered(g, item) > 0 {
 						n = 2
 					}
 					return effects.DelayedOnEvent{

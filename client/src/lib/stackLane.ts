@@ -62,6 +62,7 @@ import type {
   ZoneView,
 } from "./protocol";
 import { seatColor } from "./colors";
+import { withAboutPlayer } from "./triggerAbout";
 import { doubledTriggerLabel } from "./triggerDoubling";
 import { previewableCard } from "./stackPreview";
 import { waitingLine, waitingTriggers, type WaitingTriggers } from "./triggerBatch";
@@ -810,7 +811,11 @@ export function buildStackLane(input: StackLaneInput): StackLaneModel {
         : (anyCard.get(item.source_card_id)?.card.name ?? labelSource(item.label));
     const isStack = kind !== "pending";
     const preview = previewableCard(art);
-    const name = kind === "pending" ? item.label || "trigger" : titleFor(item);
+    const name = withAboutPlayer(
+      kind === "pending" ? item.label || "trigger" : titleFor(item),
+      item.about_player,
+      seats,
+    );
     const cardText = (preview && oracleTextFor?.(preview)) || null;
     // #4114: the text that divides the item, for the unit of a share.
     const divideText = (item.kind !== "spell" && item.ability_text) || cardText || name;

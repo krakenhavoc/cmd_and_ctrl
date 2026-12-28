@@ -280,3 +280,30 @@ func TestKayaSpiritsJusticeMinusTwoTargetRefusals(t *testing.T) {
 		t.Error("only my creature should be exiled")
 	}
 }
+
+// A card exiled with the batch that left exile and was exiled again from a hand
+// is a new object (CR 400.7), not one of "them".
+func TestKayaSpiritsJusticeSkipsACardThatLeftExileAndCameBack(t *testing.T) {
+	g, me, _, kaya := kayaSJ(t)
+	mine := effectstest.PushVanillaCreature(g, me.ID, "Hill Giant", 3, 3)
+	token := kayaToken(t, g, me.ID)
+	if err := g.ActivateCatalogAbility(me.ID, kaya, 2, game.ActivateAbilityParams{
+		Targets: []game.TargetRef{effectstest.CardRef(mine)},
+	}); err != nil {
+		t.Fatalf("−2: %v", err)
+	}
+	effectstest.PassPriorityAroundTable(t, g)
+	g.RunStateChecksForTest()
+	hand, exile := game.ZoneRef{Kind: game.ZoneHand, Owner: me.ID}, game.ZoneRef{Kind: game.ZoneExile}
+	if err := g.MoveCardByID(exile, hand, mine); err != nil {
+		t.Fatal(err)
+	}
+	if err := g.MoveCardByID(hand, exile, mine); err != nil {
+		t.Fatal(err)
+	}
+	effectstest.AnswerPickTargetIfOpen(t, g, token)
+	effectstest.PassPriorityAroundTable(t, g)
+	if c := kayaCopyChoice(g); c != nil {
+		t.Errorf("offered %v, want nothing: the card was exiled again from a hand", c.ChooseCards)
+	}
+}

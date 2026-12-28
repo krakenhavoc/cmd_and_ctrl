@@ -24,7 +24,7 @@ func init() {
 		Static: []game.StaticAbility{
 			effects.PumpAttachedPer(1, 1, func(g *game.Game, source *game.Card) int {
 				return effects.CountPermanentsYouControl(g, source, func(c *game.Card) bool {
-					return c.IsCreature() && c.HasSubtypeWord("Wolf")
+					return c.HasSubtypeWord("Wolf")
 				})
 			}),
 		},

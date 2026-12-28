@@ -250,6 +250,20 @@ func (t ManaToken) hasKeepUntilEndOfCombatMark() bool {
 	return false
 }
 
+// lasting ranks how long the token stays in the pool on its own mark: 0
+// until the step ends, 1 until end of combat, 2 until end of turn. What the
+// player's statics keep goes by colour, so it never tells two mana of one
+// colour apart and isn't counted.
+func (t ManaToken) lasting() int {
+	switch {
+	case t.hasKeepMark():
+		return 2
+	case t.hasKeepUntilEndOfCombatMark():
+		return 1
+	}
+	return 0
+}
+
 // withoutRider returns the token with every rider of `kind` stripped
 // (fresh rider slice).
 func (t ManaToken) withoutRider(kind ManaRiderKind) ManaToken {

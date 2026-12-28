@@ -57,6 +57,9 @@ type conformanceCase struct {
 	// diedSource is departed for a dies trigger: the item's triggering event
 	// is the source's own death, its object the source as it was (#8684).
 	diedSource bool
+	// diedPlusOneCounters is the number of +1/+1 counters the source had as
+	// it died (DrawForEachCounterItHad, #8743).
+	diedPlusOneCounters int
 	// movedOn then exiles it from the graveyard, so no last-known record
 	// matches the card any more (a commander gone to the command zone).
 	movedOn bool
@@ -1235,6 +1238,11 @@ func TestFootprintStepsDoOnlyWhatTheyDeclare(t *testing.T) {
 			}
 			if c.diedSource {
 				g.WithWriteLock(func() {
+					if c.diedPlusOneCounters > 0 {
+						if err := g.AddCounterForEffect(src, game.CounterPlusOne, c.diedPlusOneCounters); err != nil {
+							t.Fatalf("counters on the source: %v", err)
+						}
+					}
 					if err := g.DestroyPermanentForEffect(src); err != nil {
 						t.Fatalf("destroying the source: %v", err)
 					}

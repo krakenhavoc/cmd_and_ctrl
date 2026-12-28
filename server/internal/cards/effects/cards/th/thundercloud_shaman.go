@@ -34,7 +34,7 @@ func init() {
 func thundercloudShamanBlast(ctx *effects.Context) error {
 	n := 0
 	for _, c := range ctx.Game.BattlefieldCardsForEffect() {
-		if c.Controller == ctx.Controller() && c.IsCreature() && c.HasSubtypeWord("Giant") {
+		if c.Controller == ctx.Controller() && c.HasSubtypeWord("Giant") {
 			n++
 		}
 	}

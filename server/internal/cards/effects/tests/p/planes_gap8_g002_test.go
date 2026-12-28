@@ -162,6 +162,22 @@ func TestG002UrenisLairMakesOneEnteringCreatureASpiritDragon(t *testing.T) {
 	}
 }
 
+// A creature that left and came back before the trigger resolved is a new
+// object (CR 400.7), not one of those that entered.
+func TestG002UrenisLairSkipsACreatureThatReturned(t *testing.T) {
+	g, _ := effectstest.NewPlaneGame(t, PlaneUrenisLair)
+	effectstest.AdvanceToMain(t, g)
+	me := g.Seats[g.Turn.ActiveSeat]
+	bear := effectstest.EnterFromHand(t, g, me.ID, "Bear", "Creature — Bear", "")
+	g.RunStateChecksForTest()
+	g.BeginEventBatchForTest()
+	effectstest.BounceAndReturnForTest(t, g, bear, me.ID)
+	effectstest.PassPriorityAroundTable(t, g)
+	if c := effectstest.LayeredCard(t, g, bear); c.CurrentPower() == 5 || c.Counters[game.CounterFlying] != 0 {
+		t.Errorf("the returned Bear has %d power and %d flying counters, want it unchanged", c.CurrentPower(), c.Counters[game.CounterFlying])
+	}
+}
+
 func TestG002UrenisLairChaosGivesDragonsMenaceAndHaste(t *testing.T) {
 	g, _ := effectstest.NewPlaneGame(t, PlaneUrenisLair)
 	effectstest.AdvanceToMain(t, g)

@@ -37,7 +37,7 @@ func DmuB04PutCounterOnEachSoldier(g *game.Game, item *game.StackItem) error {
 	soldier := ctx.TextSubtype("Soldier") // a word of the source's text (CR 612.2)
 	var ids []uuid.UUID
 	for _, c := range g.BattlefieldCardsForEffect() {
-		if c.Controller == item.Controller && c.IsCreature() && c.HasSubtype(soldier) {
+		if c.Controller == item.Controller && c.HasSubtype(soldier) {
 			ids = append(ids, c.InstanceID)
 		}
 	}

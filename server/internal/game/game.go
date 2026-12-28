@@ -2006,6 +2006,9 @@ func (g *Game) beginPregameLocked() {
 		p.StartingLife = p.Life
 		// ADR 0249: an Oathbreaker table's signature spells.
 		g.stampSignatureSpellsLocked(p)
+		if !secret {
+			p.recordSeatedCommanders()
+		}
 		// S10-02: a new game asks its start-of-game choices afresh.
 		p.TypeEquivalences = nil
 		p.DeclinedTokenTreatments = nil

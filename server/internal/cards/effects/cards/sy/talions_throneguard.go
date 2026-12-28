@@ -37,9 +37,9 @@ func init() {
 		Grants:          []effects.AbilityGrant{effects.Gap7SpellCostGrant(grant, 2, false)},
 		Triggered: []game.TriggeredAbility{
 			effects.TriggerWithPurpose(effects.Targeting(
-				effects.On(game.EventETB, effects.Self,
+				effects.CapturingBargained(effects.On(game.EventETB, effects.Self,
 					"Talion's Throneguard — return up to one target spell or nonland permanent to its owner's hand; if it was bargained, that card perpetually gains \"This spell costs {2} more to cast.\"",
-					effects.Gap7ReturnSpellOrPermanentThenGrant(grant, effects.Gap7SourceWasBargained)),
+					effects.Gap7ReturnSpellOrPermanentThenGrant(grant, effects.Gap7SourceWasBargained))),
 				effects.TargetSpellOrPermanent("up to one target spell or nonland permanent", nil, effects.Nonland()).WithCount(0, 1)), game.Purpose{RemovesByBounce: true}),
 		},
 	})

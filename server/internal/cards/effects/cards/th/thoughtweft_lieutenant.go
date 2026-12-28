@@ -22,7 +22,7 @@ func init() {
 						return true
 					}
 					c, ok := g.LookupCardForEffect(ev.CardID)
-					return ok && c.Controller == source.Controller && c.IsCreature() && c.HasSubtype(source.TextSubtype("Kithkin"))
+					return ok && c.Controller == source.Controller && c.HasSubtype(source.TextSubtype("Kithkin"))
 				}, "Thoughtweft Lieutenant — target creature you control gets +1/+1 and gains trample until end of turn",
 					func(g *game.Game, item *game.StackItem) error {
 						ctx := effects.NewContext(g, item)

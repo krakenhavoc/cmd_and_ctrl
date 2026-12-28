@@ -19,12 +19,12 @@ import (
 // may pay {2}{U} any number of times. The engine caps one announcement at
 // 20 payments, multikicker's reason; mana bounds it far below that. The
 // trigger is the one the spell gains, "when you cast this spell, if a
-// replicate cost was paid for it, copy it for each time", built on Hugh
-// because the spell had the ability as it was cast; the count is read
-// then (CR 603.4) and the spell is named, not targeted, so one countered
-// in response is still copied (CR 608.2h). Each copy of the artifact spell
+// replicate cost was paid for it, copy it for each time", which is the
+// spell's own (game/granted_replicate.go), so Hugh may be gone by then; the
+// count is read then (CR 603.4) and the spell is named, not targeted, so
+// one countered in response is still copied (CR 608.2h). Each copy of the artifact spell
 // becomes a token as it resolves (CR 111.13, CR 608.3f). With two Hughs
-// the spell is offered one replicate cost, and only one copies it.
+// the spell is offered one replicate cost.
 //
 // No simplification.
 func init() {
@@ -35,7 +35,7 @@ func init() {
 		GrantedOptionalCosts: []game.GrantedOptionalCost{effects.SpellsYouCastHave(
 			"Artifact spells you cast have replicate {2}{U}.", effects.Artifact(), effects.ReplicateMana("{2}{U}", 20))},
 		Triggered: []game.TriggeredAbility{
-			effects.TrekB39HughReplicate("Hugh, First of Many — replicate: copy the artifact spell"),
+			effects.RetiredGrantedReplicateRow("Hugh, First of Many — replicate: copy the artifact spell"),
 		},
 	})
 }

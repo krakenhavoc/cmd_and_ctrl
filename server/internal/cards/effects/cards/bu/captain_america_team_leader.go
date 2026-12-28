@@ -28,7 +28,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				c, ok := effects.EnteredUnderYourControl(ev, source, g, true)
-				return ok && c.IsCreature() && effects.CardHasSubtype(c, source.TextSubtype("Hero"))
+				return ok && effects.CardHasSubtype(c, source.TextSubtype("Hero"))
 			}, "Captain America — the Hero gains vigilance and haste; +1/+1 counters on it and on Captain America",
 				captainAmericaTeamLeaderBoost),
 		},

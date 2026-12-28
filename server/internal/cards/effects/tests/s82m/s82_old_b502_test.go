@@ -65,7 +65,9 @@ func TestOldB502VectisSpareTheCreatureForTwoLife(t *testing.T) {
 	if effectstest.B16Tapped(t, g, bear) {
 		t.Error("the creature was tapped although its controller paid")
 	}
-	_ = life
+	if opp.Life != life-2 {
+		t.Errorf("life %d -> %d, want 2 paid", life, opp.Life)
+	}
 }
 
 func TestOldB502VectisAtOneLifeThereIsNothingToAsk(t *testing.T) {

@@ -22,16 +22,12 @@ func Gap7F101StartingPlayerFirstThreeTurns(g *game.Game, controller uuid.UUID) b
 }
 
 // CondSourceWasBargained is "if <this creature> was bargained" read as the
-// effect resolves, off the permanent's own carried record of what was paid
-// (the same read as DiminisherWitchWasBargained).
+// effect resolves, on an enters trigger wrapped in CapturingBargained (the
+// same read as Gap7SourceWasBargained).
 type CondSourceWasBargained struct{}
 
 func (CondSourceWasBargained) Holds(ctx *Context) bool {
-	src, ok := ctx.Game.LookupCardForEffect(ctx.Source())
-	if !ok {
-		return false
-	}
-	return DiminisherWitchWasBargained(game.Event{}, &src, game.Characteristic{}, ctx.Game)
+	return ctx.Item != nil && Gap7SourceWasBargained(ctx.Game, ctx.Item)
 }
 
 func (CondSourceWasBargained) Condition() (game.FootprintStep, bool) {
@@ -116,7 +112,7 @@ func Gap7F101BatchCreatures(g *game.Game, ev game.Event, you uuid.UUID) []uuid.U
 		if !ok || !c.IsCreature() || c.Controller != you {
 			continue
 		}
-		if z := g.FindCardZoneForEffect(e.CardID); z == nil || z.Kind != game.ZoneBattlefield {
+		if z := g.FindCardZoneForEffect(e.CardID); z == nil || z.Kind != game.ZoneBattlefield || MovedSince(g, e.CardID, e.Seq) {
 			continue
 		}
 		seen[e.CardID] = true

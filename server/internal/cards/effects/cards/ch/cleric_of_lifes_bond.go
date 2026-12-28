@@ -13,10 +13,10 @@ import (
 //	 Whenever you gain life for the first time each turn, put a +1/+1
 //	 counter on this creature."
 //
-// Another Cleric is any other creature you control with the Cleric type as
-// it enters (a changeling counts, CR 702.73a). The first life gain of a turn
-// is read off the turn's log, so a gain earlier in the turn, before the
-// Cleric arrived, makes a later one not the first.
+// Another Cleric is any other permanent you control with the Cleric type as
+// it enters, a creature or not (CR 109.2). A changeling counts (CR 702.73a).
+// The first life gain of a turn is read off the turn's log, so a gain earlier
+// in the turn, before the Cleric arrived, makes a later one not the first.
 //
 // No simplification.
 func init() {
@@ -25,13 +25,13 @@ func init() {
 		Name:         "Cleric of Life's Bond",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WithEntryCreature(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WithEntrySubtypes(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				if ev.CardID == source.InstanceID {
 					return false
 				}
 				c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
-				return ok && c.IsCreature() && c.HasSubtype(source.TextSubtype("Cleric"))
-			}, "Cleric of Life's Bond — you gain 1 life", effects.Do(effects.GainLife{Amount: 1})), true),
+				return ok && c.HasSubtype(source.TextSubtype("Cleric"))
+			}, "Cleric of Life's Bond — you gain 1 life", effects.Do(effects.GainLife{Amount: 1})), true, "Cleric"),
 			effects.WhenYouGainLifeOnly(effects.On(game.EventChangeLife, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.SocB28FirstLifeGainThisTurn(ev, source, g)
 			}, "Cleric of Life's Bond — put a +1/+1 counter on it", effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1}))),

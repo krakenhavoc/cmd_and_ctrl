@@ -27,9 +27,8 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.Optional(effects.WheneverThisAttacks("World Shaper — mill three cards", effects.Do(effects.MillCards{N: 3})), "World Shaper — mill three cards?"),
-			effects.WhenThisDies("World Shaper — return all land cards from your graveyard tapped", func(g *game.Game, item *game.StackItem) error {
-				return effects.B10ReturnAllLandCardsFromGraveyardTapped(effects.NewContext(g, item), item.Controller)
-			}),
+			effects.WhenThisDies("World Shaper — return all land cards from your graveyard tapped",
+				effects.Do(effects.ReturnYourGraveyardLandsTapped{})),
 		},
 	})
 }

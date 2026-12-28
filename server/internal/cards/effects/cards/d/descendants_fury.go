@@ -48,7 +48,7 @@ func descendantsFuryOffer(g *game.Game, item *game.StackItem) error {
 		}
 		seen[prior.Source] = true
 		c, ok := g.LookupCardForEffect(prior.Source)
-		if ok && c.IsCreature() && c.Controller == item.Controller && g.Battlefield.Contains(prior.Source) &&
+		if ok && c.IsCreature() && c.Controller == item.Controller && g.Battlefield.Contains(prior.Source) && !effects.MovedSince(g, prior.Source, prior.Seq) &&
 			!g.CantBeSacrificedForEffect(prior.Source) {
 			candidates = append(candidates, prior.Source)
 		}

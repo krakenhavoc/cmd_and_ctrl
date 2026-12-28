@@ -116,7 +116,7 @@ func Sb11CallStep(g *game.Game, controller, source uuid.UUID, dragon string, fro
 	for i := from; i < len(sb11CallColors); i++ {
 		var cands []uuid.UUID
 		for _, c := range g.BattlefieldCardsForEffect() {
-			if c.Controller == controller && c.IsCreature() && c.HasSubtype(dragon) && c.HasColor(sb11CallColors[i]) {
+			if c.Controller == controller && c.HasSubtype(dragon) && c.HasColor(sb11CallColors[i]) {
 				cands = append(cands, c.InstanceID)
 			}
 		}

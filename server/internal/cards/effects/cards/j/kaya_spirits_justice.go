@@ -150,7 +150,7 @@ func kayaExiledCreatureCards(g *game.Game, you uuid.UUID, batch uint64) []uuid.U
 		if ev.Batch != batch || !kayaExiledYourCreature(ev, you, g) || slices.Contains(out, ev.CardID) {
 			continue
 		}
-		if g.Exile == nil || !g.Exile.Contains(ev.CardID) {
+		if g.Exile == nil || !g.Exile.Contains(ev.CardID) || effects.MovedSince(g, ev.CardID, ev.Seq) {
 			continue
 		}
 		if c, ok := g.LookupCardForEffect(ev.CardID); ok && c.IsCreature() && !c.IsToken() {

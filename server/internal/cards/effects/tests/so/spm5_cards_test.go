@@ -451,6 +451,29 @@ func TestSpm5AmazingSpiderManWebSlingingCastReturnsATappedCreature(t *testing.T)
 	}
 }
 
+// "If they were cast using web-slinging" (Spiders-Man, Heroic Horde) holds
+// for the web-slinging Amazing Spider-Man gave them, not only for their own.
+func TestSpm5AmazingSpiderMansWebSlingingCountsForSpidersMan(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me := g.Seats[0]
+	effectstest.ToMainForCost(t, g)
+	spm5AmazingSpiderMan(g, me.ID)
+	horde := effectstest.Spm5Hand(me, game.Card{Name: "Spiders-Man, Heroic Horde", TypeLine: "Legendary Creature — Spider Hero", ManaCost: "{1}{G}",
+		OracleID: "d21d7557-9702-46c1-8277-42a3442084c2", Colors: []string{"G"}, Power: 2, Toughness: 3})
+	tapped := effectstest.PushTappedVanillaCreature(g, me.ID, "Tapped Bear", 2, 2)
+	life := me.Life
+	effectstest.FloatForTest(g, me, "GWU")
+	if err := g.CastSpell(me.ID, horde, game.CastSpellParams{
+		Strict: true, AlternativeCost: effects.GrantedAltCostWebSlinging, AltCostIDs: []uuid.UUID{tapped},
+	}); err != nil {
+		t.Fatalf("cast for the granted web-slinging: %v", err)
+	}
+	effectstest.PassPriorityAroundTable(t, g)
+	if me.Life != life+3 {
+		t.Errorf("life %d, want %d: the enters ability did not see web-slinging", me.Life, life+3)
+	}
+}
+
 func TestSpm5AmazingSpiderManGrantEndsWhenItLeavesAndOnlyForItsController(t *testing.T) {
 	g := effectstest.NewCatalogGame(t)
 	me, opp := g.Seats[0], g.Seats[1]

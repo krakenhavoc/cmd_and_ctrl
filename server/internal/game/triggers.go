@@ -1337,6 +1337,8 @@ func (g *Game) harvestCastFromStack(pass *harvestPass) {
 		g.harvestCasualtyLocked(pass, card, lki)
 		// #4690: and conspire's, the same way.
 		g.harvestConspireLocked(pass, card, lki)
+		// And the replicate a permanent gave the spell (CR 702.56a).
+		g.harvestGrantedReplicateLocked(pass, card, lki)
 		return
 	}
 }
@@ -1536,6 +1538,7 @@ func (g *Game) instanceTriggerContextLocked(ev Event, source Card, t TriggeredAb
 		// same reason the event's own object is.
 		tc.Object = g.objectSnapshotLocked(ev.Source)
 	}
+	tc.AboutPlayer = g.stepTriggerAboutPlayerLocked(ev, source)
 	return tc
 }
 
@@ -1820,6 +1823,8 @@ func (g *Game) queueHarvestedTriggerLocked(item *StackItem) {
 		Actor:  item.Controller,
 		Source: item.SourceCardID,
 		Label:  item.Label,
+
+		AboutPlayer: item.AboutPlayer(),
 	})
 }
 

@@ -51,7 +51,7 @@ func init() {
 // clause built per source so "another" can name the Familiar itself.
 func forumFamiliarTurnedFaceUp() game.TriggeredAbility {
 	t := effects.WhenThisIsTurnedFaceUp("Forum Familiar — bounce a permanent you control", forumFamiliarBounceEffect)
-	t.Targets = effects.TargetPermanent("another target permanent you control", effects.YouControl())
+	t.Targets = effects.Another(effects.TargetPermanent("another target permanent you control", effects.YouControl()))
 	return t
 }
 

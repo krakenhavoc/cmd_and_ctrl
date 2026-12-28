@@ -1777,6 +1777,19 @@ func (c *PendingChoice) TriggerDoubler() (uuid.UUID, string) {
 	return uuid.Nil, ""
 }
 
+// TriggerAboutPlayer is the player the trigger a trigger_prompt or
+// pick_target asks about is for (TriggerContext.AboutPlayer), or nil.
+func (c *PendingChoice) TriggerAboutPlayer() *uuid.UUID {
+	switch {
+	case c == nil:
+	case c.triggerResume != nil:
+		return c.triggerResume.tc.AboutPlayer
+	case c.pickTargetResume != nil:
+		return c.pickTargetResume.tc.AboutPlayer
+	}
+	return nil
+}
+
 // SharedTargetKey is the identity of the trigger a pick_target prompt
 // asks about, as card and ability rather than as source object (#3817,
 // ADR 0127's 2026-10-15 amendment): the source's catalog key, the
@@ -2359,9 +2372,10 @@ func (g *Game) ResolveManaChoice(choiceID, chooserID uuid.UUID, color string) er
 	// one in the queue. Fires only for a pick that came from TAPPING a
 	// permanent for mana: see PendingChoice.ManaTapped.
 	if tapped {
-		if card := g.findCardByIDLocked(source); card != nil {
+		// As it was when tapped: a Treasure has ceased to exist by now.
+		if card, ok := g.permanentTappedForManaLocked(source); ok {
 			g.fireManaTriggersLocked(ManaProduced{
-				Source:     *card,
+				Source:     card,
 				Controller: actor,
 				Colors:     colors,
 			}, nil, nil)
@@ -5444,7 +5458,9 @@ func (g *Game) payCostWithLifeSpendLocked(p *Player, cost ParsedCost, source uui
 		// ADR 0118 §1: plan only what the floating pool is missing.
 		// #2461: a plan that would not fund the cost taps nothing.
 		var ok bool
-		plan, short, ok = g.autoTapFundedLocked(p, cost, 0, spend, excluded, 0)
+		// #9749: the life paid here comes off the plan's pain budget, so
+		// Mana Confluence never takes life the payment still needs.
+		plan, short, ok = g.autoTapFundedLocked(p, cost, 0, spend.WithLifeOwed(lifeOwed), excluded, 0)
 		if !ok {
 			return false, nil
 		}

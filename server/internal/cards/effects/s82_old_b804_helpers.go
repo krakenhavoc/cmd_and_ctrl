@@ -40,9 +40,12 @@ func OldB804CreatureYouCastThisTurn() CardPredicate {
 		if !c.Provenance.CastThisTurn {
 			return false
 		}
-		for _, ev := range g.EventsThisTurn() {
-			if ev.Kind == game.EventCast && ev.CardID == c.InstanceID && ev.Actor == you {
-				return true
+		// The latest cast is the one that became this permanent; an earlier
+		// one was another object's (CR 400.7).
+		events := g.EventsThisTurn()
+		for i := len(events) - 1; i >= 0; i-- {
+			if ev := events[i]; ev.Kind == game.EventCast && ev.CardID == c.InstanceID {
+				return ev.Actor == you
 			}
 		}
 		return false

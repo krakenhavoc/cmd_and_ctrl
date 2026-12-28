@@ -27,7 +27,7 @@ func init() {
 			Apply: func(c *game.Characteristic, _ *game.Card, g *game.Game, source *game.Card) {
 				n := 0
 				for _, p := range g.Battlefield.Cards {
-					if p.Controller == source.Controller && p.IsCreature() && p.HasSubtype(source.TextSubtype("Rat")) {
+					if p.Controller == source.Controller && p.HasSubtype(source.TextSubtype("Rat")) {
 						n++
 					}
 				}

@@ -853,7 +853,9 @@ type LogEvent struct {
 	// changed. NoSeat when the event has no single actor.
 	Seat int `json:"seat"`
 	// TargetSeat is the seat index of the player the entry acts on —
-	// who was attacked, who took the damage. Nil when the entry
+	// who was attacked, who took the damage, and, on a trigger, resolve
+	// or fizzle line, the player a team step's trigger is for (CR
+	// 805.4d, #9448). Nil when the entry
 	// targets a card (see Target) or nothing.
 	TargetSeat *int `json:"target_seat,omitempty"`
 	// LibrarySeat is the seat whose library was searched (CR 701.23a),
@@ -1144,6 +1146,22 @@ func projectAbilityItem(base *LogEvent, ev game.Event) {
 	base.ability = true
 	base.CardID = uuidStringOrEmpty(ev.Source)
 	base.Label = ev.Label
+}
+
+// setAboutPlayer puts the player a team step's trigger is for in
+// TargetSeat (game.Event.AboutPlayer, #9448).
+func (e *LogEvent) setAboutPlayer(ev game.Event, seatOf func(uuid.UUID) int) {
+	if ev.AboutPlayer == nil {
+		return
+	}
+	if seat := seatOf(*ev.AboutPlayer); seat != NoSeat {
+		e.TargetSeat = &seat
+	}
+}
+
+// sameSeat reports whether two optional seats are the same.
+func sameSeat(a, b *int) bool {
+	return a == b || a != nil && b != nil && *a == *b
 }
 
 // stackItemOf is the stack item a resolve or fizzle event is about: the
@@ -1525,7 +1543,8 @@ func (f *logFold) feed(events []game.Event) int {
 		// as a run of draws is. Adjacent in the ring means the same
 		// step: a new step always pushes its own line.
 		if prev := ring.last(); prev != nil && e.Kind == LogTrigger && prev.Kind == LogTrigger &&
-			prev.Seat == e.Seat && prev.Turn == e.Turn && prev.CardID == e.CardID && prev.Label == e.Label {
+			prev.Seat == e.Seat && prev.Turn == e.Turn && prev.CardID == e.CardID && prev.Label == e.Label &&
+			sameSeat(prev.TargetSeat, e.TargetSeat) {
 			prev.Amount = max(prev.Amount, 1) + 1
 			continue
 		}
@@ -1839,6 +1858,7 @@ func projectEvent(ev game.Event, seatOf func(uuid.UUID) int, turn *int, step *st
 		base.CardID = uuidStringOrEmpty(ev.CardID)
 		base.StackItemID = stackItemOf(ev)
 		projectAbilityItem(&base, ev)
+		base.setAboutPlayer(ev, seatOf)
 		return base, true
 
 	case game.EventFizzle:
@@ -1849,6 +1869,7 @@ func projectEvent(ev game.Event, seatOf func(uuid.UUID) int, turn *int, step *st
 		base.CardID = uuidStringOrEmpty(ev.CardID)
 		base.StackItemID = stackItemOf(ev)
 		projectAbilityItem(&base, ev)
+		base.setAboutPlayer(ev, seatOf)
 		return base, true
 
 	case game.EventCounterSpell:
@@ -2533,6 +2554,7 @@ func projectEvent(ev game.Event, seatOf func(uuid.UUID) int, turn *int, step *st
 		base.ability = true
 		base.CardID = uuidStringOrEmpty(ev.Source)
 		base.Label = ev.Label
+		base.setAboutPlayer(ev, seatOf)
 		return base, true
 
 	case game.EventLoopRecording, game.EventLoopReplayed:
@@ -3476,6 +3498,16 @@ func abilityName(label, cardName string) string {
 	return cardName + " — " + label
 }
 
+// abilityNameFor is abilityName and, for a trigger a team's step made
+// once for each of its players, which player this one is for (#9448).
+func abilityNameFor(e *LogEvent, cardName string) string {
+	name := abilityName(e.Label, cardName)
+	if e.TargetSeat != nil && e.targetSeatName != "" {
+		name += " (for " + e.targetSeatName + ")"
+	}
+	return name
+}
+
 // shortCardName is a legendary name's short form, the part before its
 // first comma ("Tatyova" of "Tatyova, Benthic Druid"), or the whole
 // name when it has no comma.
@@ -3583,19 +3615,19 @@ func renderLogTextOf(e *LogEvent, cardName, targetName string) string {
 		return fmt.Sprintf("%s cast %s%s", actor, card, unpaid)
 	case LogResolve:
 		if e.ability {
-			return fmt.Sprintf("%s resolved", abilityName(e.Label, cardName))
+			return fmt.Sprintf("%s resolved", abilityNameFor(e, cardName))
 		}
 		return fmt.Sprintf("%s resolved", card)
 	case LogFizzle:
 		if e.Call == game.FizzleCallCondition {
 			name := card
 			if e.ability {
-				name = abilityName(e.Label, cardName)
+				name = abilityNameFor(e, cardName)
 			}
 			return fmt.Sprintf("%s did nothing: its condition no longer held (CR 603.4)", name)
 		}
 		if e.ability {
-			return fmt.Sprintf("%s was countered by game rules (no legal targets)", abilityName(e.Label, cardName))
+			return fmt.Sprintf("%s was countered by game rules (no legal targets)", abilityNameFor(e, cardName))
 		}
 		return fmt.Sprintf("%s was countered by game rules (no legal targets)", card)
 	case LogCounter:
@@ -3879,7 +3911,7 @@ func renderLogTextOf(e *LogEvent, cardName, targetName string) string {
 	case LogTriggersOrdered:
 		return renderTriggersOrderedText(*e, actor)
 	case LogTrigger:
-		line := fmt.Sprintf("%s's trigger: %s", actor, abilityName(e.Label, cardName))
+		line := fmt.Sprintf("%s's trigger: %s", actor, abilityNameFor(e, cardName))
 		if e.Label == "" && cardName == "" {
 			// Redacted: the source and the label went together.
 			line = fmt.Sprintf("%s's ability triggered", actor)

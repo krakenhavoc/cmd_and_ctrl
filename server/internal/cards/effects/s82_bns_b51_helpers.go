@@ -35,7 +35,7 @@ func S82BnsB51BecomeCoward(g *game.Game, item *game.StackItem) error {
 	}.Apply(ctx)
 }
 
-// s82BnsB51CowardsOpponentsControl counts the Coward creatures `you`'s
+// s82BnsB51CowardsOpponentsControl counts the Cowards `you`'s
 // opponents control.
 func S82BnsB51CowardsOpponentsControl(g *game.Game, source *game.Card) int {
 	you, coward := source.Controller, source.TextSubtype("Coward")
@@ -44,7 +44,7 @@ func S82BnsB51CowardsOpponentsControl(g *game.Game, source *game.Card) int {
 		if !g.SeesForEffect(you, &c) {
 			continue
 		}
-		if g.IsOpponent(you, c.Controller) && c.IsCreature() && c.HasSubtype(coward) {
+		if g.IsOpponent(you, c.Controller) && c.HasSubtype(coward) {
 			n++
 		}
 	}

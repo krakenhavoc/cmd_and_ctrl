@@ -13794,7 +13794,8 @@ both branches: `UpkeepPayUnless{Else}` ("sacrifice it unless you pay", which
 still holds its step; Stasis, Haazda Shield Mate, Koskun Falls, Pact of
 Negation, every cumulative upkeep that is not a coin flip),
 `MayPay{Then}` ("you may pay. If you do", `InThisStep` too; Extort, Hellkite
-Charger, Banon), `GuardedPayUnless{Else}` (Divert; the guarded spell is
+Charger, Banon; "pay {1} and 3 life" is its `LifeCost`, one payment that the
+engine takes, never life paid in the branch: Ripples of Undeath), `GuardedPayUnless{Else}` (Divert; the guarded spell is
 `r.Guards`) and `CounterUnlessPaid{Then}` for a consequence on the paid half.
 A plain `CounterUnlessPaid` (Daze, Mana Leak, ward's mana half) is keyed by the
 engine and needs nothing from the card. "If that spell is countered this way,
@@ -14627,6 +14628,9 @@ required** (Blatant Thievery) is `PerOpponentRequiredClauses` in
 `ForNthOpponent(n, spec)` sets `TargetSpec.OpponentSlot`, and the engine
 reads the table, so the clause is required only while that seat holds a
 live opponent (two-player tables and eliminated players need no pick).
+A live opponent with nothing legal stops the spell, or takes the trigger off
+the stack. Where a trigger's ruling says such an opponent is skipped instead
+(Sylvan Primordial), use `PerOpponentClausesWhereLegal` (#9738).
 Do not reuse the "up to one" form for a required target: it lets the caster
 skip an opponent (ADR 0019, 2026-10-19 amendment, #4128).
 

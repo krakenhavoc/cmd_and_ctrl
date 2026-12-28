@@ -1280,6 +1280,10 @@ type PendingChoiceView struct {
 	// present only on trigger_prompt and pick_target choices.
 	DoubledBy     string `json:"doubled_by,omitempty"`
 	DoubledByName string `json:"doubled_by_name,omitempty"`
+	// AboutPlayer is the player this trigger is for, where the ability
+	// triggered once for each player of the active team (CR 805.4d,
+	// #9448): the instances have one label. Absent otherwise.
+	AboutPlayer string `json:"about_player,omitempty"`
 	// SharedTargetKey is, on a trigger's pick_target, the trigger's
 	// identity as card and ability (game.PendingChoice.SharedTargetKey,
 	// #3817): every copy of one card shares it, two abilities do not.
@@ -3168,6 +3172,10 @@ type ReplacementOptionView struct {
 	// kind (#9103).
 	DoubledBy     string `json:"doubled_by,omitempty"`
 	DoubledByName string `json:"doubled_by_name,omitempty"`
+	// AboutPlayer is the player this trigger is for, where the ability
+	// triggered once for each player of the active team (CR 805.4d,
+	// #9448): the instances have one label. Absent otherwise.
+	AboutPlayer string `json:"about_player,omitempty"`
 
 	// hidden marks a row that names a card in a hidden zone (#7555);
 	// filterPendingChoices takes its words and card from everyone but the
@@ -3294,6 +3302,10 @@ type StackItemView struct {
 	// effect caused this additional trigger (CR 603.2d).
 	DoubledBy     string `json:"doubled_by,omitempty"`
 	DoubledByName string `json:"doubled_by_name,omitempty"`
+	// AboutPlayer is the player this trigger is for, where the ability
+	// triggered once for each player of the active team (CR 805.4d,
+	// #9448): the instances have one label. Absent otherwise.
+	AboutPlayer string `json:"about_player,omitempty"`
 
 	// ManaSpent / ColorsSpent are what paid for this spell (#761):
 	// how many mana, and the distinct COLOURS among them in WUBRG
@@ -13060,6 +13072,7 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 				v.DoubledBy = doubledBy.String()
 				v.DoubledByName = doubledByName
 			}
+			v.AboutPlayer = aboutPlayerView(c.TriggerAboutPlayer())
 			if subject := c.TradeSubject(); subject != uuid.Nil {
 				v.TradeFor = subject.String()
 			}
@@ -13853,6 +13866,7 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 							opt.DoubledBy = t.DoubledBy.String()
 							opt.DoubledByName = t.DoubledByName
 						}
+						opt.AboutPlayer = aboutPlayerView(t.AboutPlayer())
 						break
 					}
 				}
@@ -13992,6 +14006,14 @@ func viewOfStackItemsInStackOrder(g *game.Game) []StackItemView {
 	return out
 }
 
+// aboutPlayerView is the wire form of a trigger's AboutPlayer.
+func aboutPlayerView(id *uuid.UUID) string {
+	if id == nil {
+		return ""
+	}
+	return id.String()
+}
+
 // viewOfStackItemSlice projects a slice of *StackItem (the pending-
 // triggers queue) to the wire shape, preserving order. Returns nil
 // for an empty input.
@@ -14128,6 +14150,7 @@ func viewOfStackItem(it *game.StackItem) StackItemView {
 		view.DoubledBy = it.DoubledBy.String()
 		view.DoubledByName = it.DoubledByName
 	}
+	view.AboutPlayer = aboutPlayerView(it.AboutPlayer())
 	// ADR 0202: the spell's whole target list, a spliced text's included.
 	if all := it.AllTargets(); len(all) > 0 {
 		view.Targets = make([]TargetRefView, len(all))

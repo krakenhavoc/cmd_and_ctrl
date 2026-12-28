@@ -105,7 +105,7 @@ func bobABeebleMoved(ev game.Event, source *game.Card, _ game.Characteristic, g 
 	switch ev.Kind {
 	case game.EventETB:
 		c, ok := g.LookupCardForEffect(ev.CardID)
-		return ok && c.Controller == source.Controller && c.HasSubtype(source.TextSubtype("Beeble")) && c.IsCreature()
+		return ok && c.Controller == source.Controller && c.HasSubtype(source.TextSubtype("Beeble"))
 	case game.EventLTB:
 		left, _ := g.LookupCardForEffect(ev.CardID)
 		return effects.LeftAsSubtype(ev, left, source.TextSubtype("Beeble")) && effects.LeftUnderControlOf(ev, left) == source.Controller

@@ -132,7 +132,7 @@ func sylvanLibrarySettle(ctx *effects.Context, remaining []uuid.UUID) error {
 	card := remaining[0]
 	rest := remaining[1:]
 	p := g.PlayerByIDForEffect(controller)
-	if p == nil || p.Life < sylvanLibraryLifeCost {
+	if !g.CanPayLifeLocked(p, sylvanLibraryLifeCost) {
 		// CR 119.4: a player cannot pay life they do not have, so
 		// there is no question to ask. Put it back and move on rather
 		// than offering a branch the engine would have to refuse —
@@ -209,7 +209,7 @@ func init() {
 		// trusted from prompt time. A payment that can no longer
 		// be made degrades to the put-back, which is the same
 		// shape ResolveEntryPayLife uses for a shockland.
-		if p := ctx.Game.PlayerByIDForEffect(ctx.Controller()); p == nil || p.Life < sylvanLibraryLifeCost {
+		if !effects.CanPayLifeNow(ctx, sylvanLibraryLifeCost) {
 			return sylvanLibraryPutBack(ctx, card, rest)
 		}
 		// Keeping the card is the whole of the "pay" branch — it

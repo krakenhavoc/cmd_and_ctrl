@@ -280,20 +280,23 @@ func madMageTwistedCaverns(g *game.Game, item *game.StackItem) error {
 }
 
 // madMageRunestoneCaverns: exile the top two cards of your library; you
-// may play them. The printed text states no duration, and CR 611.2a
-// makes an effect with none last for the rest of the game — so the
-// permission lasts as long as each card stays in exile (a card that
-// leaves exile is a new object, CR 400.7). "Play": a land among them
-// may be played as the turn's land drop, and every timing rule still
-// applies; the costs are paid.
+// may play them. With no duration stated, they are played as the room's
+// ability resolves, or not at all (#9348). Wizards has no ruling for the
+// room, but Gix, Yawgmoth Praetor's says so of the same words (2022-10-14),
+// and three rules columns say so of this room:
+// https://www.cranial-insertion.com/article/3592, /3660 and /3962.
+// "Play": a land among them may be played as the turn's land drop. The
+// costs are paid.
 func madMageRunestoneCaverns(g *game.Game, item *game.StackItem) error {
-	return ExileTopWithPermission{
-		From:        item.Controller,
-		GrantTo:     item.Controller,
-		N:           2,
-		WhileExiled: true,
-	}.Apply(NewContext(g, item))
+	return g.ExileTopKeyedForEffect(item.Controller, item.Controller, 2, NewContext(g, item).ItemTail(runestoneCavernsExiled))
 }
+
+// runestoneCavernsExiled offers the cards that reached exile. An on-disk
+// key: never renamed, never reused.
+var runestoneCavernsExiled = CardTail("dungeon-of-the-mad-mage/runestone-caverns-plays", func(ctx *Context, o game.TailOutcome) error {
+	OfferPaidPlaysFromExile(ctx, "Runestone Caverns", o.IDs)
+	return nil
+})
 
 // madMageMadWizardsLair: draw three cards and reveal them; you may cast
 // one of them without paying its mana cost.

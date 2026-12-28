@@ -189,6 +189,28 @@ func TestS1006CircusOfTheSunMakesPerformers(t *testing.T) {
 	}
 }
 
+// A flyer that left and came back before the trigger resolved is a new object
+// (CR 400.7), not one of the creatures that dealt the damage.
+func TestS1006CircusOfTheSunSkipsAFlyerThatReturned(t *testing.T) {
+	g, _ := effectstest.NewPlaneGame(t, s1006Circus)
+	effectstest.AdvanceToMain(t, g)
+	me := g.Seats[g.Turn.ActiveSeat]
+	opp := g.Seats[(g.Turn.ActiveSeat+1)%len(g.Seats)]
+	s1006Walk(t, g, s1006Circus)
+	bird := uuid.New()
+	g.WithWriteLock(func() {
+		g.Battlefield.PushTop(game.Card{InstanceID: bird, Name: "Bird", TypeLine: "Creature — Bird", Power: 1, Toughness: 1,
+			Keywords: []string{"flying"}, Owner: me.ID, Controller: me.ID})
+	})
+	effectstest.DealCombatDamageToPlayer(g, bird, opp.ID, 1)
+	g.RunStateChecksForTest()
+	effectstest.BounceAndReturnForTest(t, g, bird, me.ID)
+	effectstest.PassPriorityAroundTable(t, g)
+	if c := effectstest.LatestChooseCards(g, me.ID); c != nil && effectstest.HasID(c.ChooseCards, bird) {
+		t.Error("offered a Bird that has not dealt damage since it returned")
+	}
+}
+
 // Circus of the Sun, the Q27 reading: two flyers connect with one player in
 // one combat damage step; one trigger offers both, you return one, and draw
 // cards equal to its power. A ground creature in the same step is not

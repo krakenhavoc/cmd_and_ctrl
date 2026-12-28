@@ -24,9 +24,11 @@ import "github.com/google/uuid"
 // its own casualty) still reads as paid.
 //
 // One grant per key: two permanents granting casualty 1 give a spell one
-// casualty cost to pay (CR 702.153b's separate instances are not
-// modelled; the second copy would need a second sacrifice). A grant
-// declared EachSource is the exception (offspring, conspire).
+// granted casualty cost to pay (ADR 0073, amendment 2026-10-13). A grant
+// declared EachSource is the exception (offspring, conspire). A casualty or
+// replicate the card has ITSELF is not a grant: it stands beside the
+// granted one, and each is paid separately and triggers for its own
+// payments (CR 702.56b, CR 702.153b; paidBesideAGrant).
 //
 // A granted cost that taps permanents is conspire (#4690), whose
 // creatures ride the cast's conspire_ids, apart from whatever the spell's
@@ -96,9 +98,17 @@ func (g *Game) optionalCostsWithGrantorsLocked(caster uuid.UUID, card Card) ([]A
 	var grantors []uuid.UUID
 	seen := map[string]bool{}
 	for _, oc := range own {
-		seen[oc.Key] = true
+		if !paidBesideAGrant(oc.Key) {
+			seen[oc.Key] = true
+		}
 	}
 	add := func(c AdditionalCost, grantor uuid.UUID) {
+		// CR 118.6: a cost equal to the mana cost of a spell that has none
+		// is unpayable, so there is nothing to offer (a suspend card under
+		// Djinn Illuminatus). An empty price would read as free.
+		if c.ManaCostIsSpellCost && HasNoManaCost(card) {
+			return
+		}
 		seen[c.Key] = true
 		if out == nil {
 			out = append([]AdditionalCost(nil), own...)
@@ -117,12 +127,17 @@ func (g *Game) optionalCostsWithGrantorsLocked(caster uuid.UUID, card Card) ([]A
 	}
 	// S8-02 (perpetual_self_costs.go): the costs the card's own perpetual
 	// grants give it, before any permanent's, one per key.
+	perpetual := map[string]bool{}
 	for _, key := range perpetualSelfGrantKeys(&card) {
 		for _, c := range selfOptionalCostsOf(key) {
-			if c.Key == "" || seen[c.Key] {
+			if c.Key == "" || seen[c.Key] || perpetual[c.Key] {
 				continue
 			}
+			perpetual[c.Key] = true
 			add(c, card.InstanceID)
+			if paidBesideAGrant(c.Key) {
+				delete(seen, c.Key)
+			}
 		}
 	}
 	// The grantors are the caster's permanents, in battlefield order, then
@@ -163,6 +178,16 @@ func (g *Game) optionalCostsWithGrantorsLocked(caster uuid.UUID, card Card) ([]A
 		return own, nil
 	}
 	return out, grantors
+}
+
+// paidBesideAGrant reports a keyword whose rules make every instance on a
+// spell a cost of its own: CR 702.56b, "If a spell has multiple instances of
+// replicate, each is paid separately and triggers based on the payments made
+// for it, not any other instance of replicate", and CR 702.153b, the same for
+// casualty. A Pyromatics cast with Djinn Illuminatus out has both replicate
+// costs, and Light 'Em Up under Silverquill both casualties.
+func paidBesideAGrant(key string) bool {
+	return key == ReplicateKey || key == CasualtyKey
 }
 
 // GrantedOptionalTimesFromSource is how many times the announcement

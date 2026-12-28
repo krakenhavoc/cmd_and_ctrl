@@ -30,7 +30,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     VelvetwingButterfliesOracleID + "#1",
 		Name:         "Gaze in Wonder",
-		Purpose:      game.Purpose{Answers: game.AnswerRestrict},
+		Purpose:      game.Purpose{Targets: game.ForTargets(effects.TapsTarget(0)), Answers: game.AnswerRestrict},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("one or two target creatures").WithCount(1, 2),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

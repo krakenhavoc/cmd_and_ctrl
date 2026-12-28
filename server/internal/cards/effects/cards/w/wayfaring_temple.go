@@ -25,8 +25,9 @@ func init() {
 		Name:         "Wayfaring Temple",
 		Completeness: effects.CompletenessFull,
 		Static: []game.StaticAbility{{
-			Layer:    game.Layer7PT,
-			SubLayer: game.SubLayer7A_CDA,
+			Layer:               game.Layer7PT,
+			SubLayer:            game.SubLayer7A_CDA,
+			GrowsWithPermanents: true,
 			AppliesTo: func(target *game.Card, _ *game.Game, source *game.Card) bool {
 				return target.InstanceID == source.InstanceID
 			},

@@ -59,13 +59,11 @@ func b64GlissaTrigger() game.TriggeredAbility {
 	t := WheneverThisDealsCombatDamageToAPlayer("Glissa Sunslayer — choose one",
 		func(g *game.Game, item *game.StackItem) error { return nil })
 	t.Modes = ChooseOne(
-		// Two instructions, so the life payment waits for a prompt the
+		// Two instructions, so the life loss waits for a prompt the
 		// draw asks (CR 608.2c, #4155).
 		ModeSteps("You draw a card and lose 1 life.", nil,
 			DrawCards{N: 1},
-			Instruction(func(ctx *Context) error {
-				return ctx.Game.PayLifeForEffect(ctx.Source(), ctx.Controller(), 1)
-			})),
+			YouLoseLife(1)),
 		ModeDoing("Destroy target enchantment.",
 			TargetPermanent("target enchantment", Enchantment()),
 			DestroyTheModesTarget),

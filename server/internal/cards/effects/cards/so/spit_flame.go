@@ -48,10 +48,10 @@ func init() {
 	})
 }
 
-// spitFlameDragonEntered is "a Dragon you control enters": a creature
+// spitFlameDragonEntered is "a Dragon you control enters": a
 // permanent under the card's owner's control with the Dragon type as it
 // enters (read through the layers; Dragon is a word of the card's text).
 func spitFlameDragonEntered(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 	c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
-	return ok && c.IsCreature() && c.HasSubtype(source.TextSubtype("Dragon"))
+	return ok && c.HasSubtype(source.TextSubtype("Dragon"))
 }

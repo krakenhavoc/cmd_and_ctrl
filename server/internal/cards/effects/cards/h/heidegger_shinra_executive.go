@@ -42,7 +42,7 @@ func init() {
 						// "Soldiers" is a word of the source's text (CR 612.2, #3984).
 						soldier := ctx.TextSubtype("Soldier")
 						for _, c := range g.BattlefieldCardsForEffect() {
-							if c.Controller == item.Controller && c.IsCreature() && c.HasSubtype(soldier) {
+							if c.Controller == item.Controller && c.HasSubtype(soldier) {
 								x++
 							}
 						}

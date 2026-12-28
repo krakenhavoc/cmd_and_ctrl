@@ -10241,6 +10241,131 @@ on the prompt (`CarryEventTarget`).
 **Back-out.** Dropping `IsNewTriggerSubject` from `IsNewSourceObject`, `B10Fight` and `AttachSourceForEffect` brings the
 old behaviour back. The marks and the two-part fixes can stay.
 
+## Amendment 2026-12-28 (hundred and twenty-first) — warp's end-step exile declares what it does (#9122) · Accepted · S75
+
+Warp's "exile it at the beginning of the next end step" (`warp/exile`, CR 702.185a) had no footprint, so every end step
+with a warped permanent and another trigger asked. It now declares a step of its own, `FootprintWarpExile`. The code is
+`game/warp_exile_footprint_9122.go`.
+
+- **What the step says.** Each listed card on the battlefield is read and written, and the exile emits its move, its
+  departure and `EventWarpExiled`. The plain exile step doesn't declare that last event, which Frie, Displaced in Time
+  watches. The cast permission names only the exiled card, so nothing but the card carries it. It belongs to the card's
+  owner, and an item that could take that owner out of the game asks.
+- **The turn floor.** The card can be cast "after the current turn has ended", and that is the turn of the exile
+  (CR 702.185a). The body now sets the floor as it resolves. It used to be fixed as the trigger was created, so a
+  creature warped in an end step (Vedalken Orrery) could be cast on the turn it was exiled. A new trigger has no
+  `Params.Amount`. One from an older restore point does, and the later of the two floors counts.
+  `BodyRef.FootprintWithTurnFloor` lets a declaration carry that one param, beside the body's pins. An item whose
+  params hold anything else is still not described.
+- **The object, not the card.** Warp exiles "the permanent this spell becomes", so the body now pins it (`PinsCards`,
+  CR 400.7). A warped creature that left and came back stays, also when it kept its instance ID (Undying Malice, or a
+  bounce and a second cast). A listed card that is a new object isn't described at all, for every pinned body: an epoch
+  only climbs, so no other item can bring the exile back to it.
+- **A card that has left.** The body skips it, so the step writes and emits nothing, and even Frie doesn't make the
+  batch ask.
+- **An older restore point.** Its warp trigger has no pin. It resolves as it did, by the card's ID, and its card is
+  still read, so an item that could put the card back first asks.
+
+### The plain exile step
+
+`FootprintExileTargets` is what unearth, myriad and the token copies' "exile it at the beginning of the next end step"
+use, and a trigger that exiles a chosen target. It missed two things, and now shares its reading of a permanent with
+warp's step (`addExiledPermanentLocked`).
+
+- **A commander asks.** For a chosen target that holds in any zone. A delayed trigger's card counts only while it is on
+  the battlefield.
+- **A static that counts permanents asks** when another item could save the creature it shrinks: an unearthed creature's
+  exile beside Breeding Pit's Thrull, with a hurt Scion of the Wild.
+- **What stays quiet.** A plain drain or draw beside such a static. A declared anthem (`StaticAbility.Anthem`), while no
+  creature on the battlefield needs it to live. Two delayed exiles, when every static that counts permanents declares
+  `GrowsWithPermanents`: neither can save what the other shrinks. Eleven "number of creatures you control" cards now
+  declare it.
+
+### What still asks, on purpose
+
+- A watcher of the exile, of a zone move or of a permanent leaving; a count of permanents; a static the exile takes
+  away; a static that counts permanents, when another item could save the creature it shrinks.
+- A commander. Its owner chooses after the exile whether it goes to the command zone (CR 903.9a), and that choice can
+  follow what the earlier items showed.
+- A face-down permanent, a melded or merged one, and a card with an ability that triggers from outside the battlefield.
+- For a trigger with no pin, a card back in its owner's hand or library, beside an item that touches that player's
+  cards.
+
+No snapshot-shape, wire or closure-field change. The body's key is the same.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_warp_exile_9122_test.go`: warp's trigger beside each neighbour at a four-seat
+  table. The quiet batches end in the same state in both orders, and the ones that must ask are pinned. One test casts a
+  creature for its warp cost beside God-Pharaoh's Statue and casts it again from exile on a later turn.
+- `effects/tests/to/trigger_delayed_warp_object_9122_test.go`: with real cards, a warped creature that left and came
+  back stays, and a trigger with no pin still exiles by ID. A card warped in an end step waits for the turn after its
+  exile, also from an older restore point.
+- `effects/tests/to/trigger_independence_exile_targets_9122_test.go` and
+  `effects/tests/ex/footprint_conformance_exile_targets_9122_test.go`: the plain exile step, with real cards and case by
+  case.
+- `effects/tests/ex/footprint_conformance_delayed_test.go` resolves the real body against its declaration, and
+  `footprint_conformance_warp_exile_9122_test.go` holds the boards the step refuses.
+
+**Back-out.** Removing `FootprintWithTurnFloor` from the `warp/exile` registration brings the prompts back.
+
+## Amendment 2026-12-28 (hundred and twenty-second) — the rest of the audit's dies and leaves triggers (#8743) · Accepted · S75
+
+The trig105 audit found twenty dies and leaves-the-battlefield triggers with no footprint, so the check asked about
+every sweeper batch they were in. Four were done first (tokens counted off the item). Fourteen of the other sixteen now
+declare what they do, and two keep asking. The steps are in `effects/footprint_closures_8743.go`.
+
+**1. A creature's own move out of the graveyard** (`game/dies_move_footprints_8743.go`).
+
+- **Murderous Rider** goes to the bottom of its owner's library. A draw takes the same cards from the top either way, so
+  it doesn't ask beside one. A second card put on the bottom asks, and so does a mill, a scry or an exile from that library.
+- **Enduring Curiosity** and the rest of its cycle, and **Otherworldly Escort**, come back changed: with a new type line,
+  and for the Escort with four charge counters. They are read as undying's return is (#8284, #8297). Enduring Vitality's
+  static and the entry watches of Enduring Innocence and Enduring Courage come back too, so those three keep the prompt.
+- **Persistent Constrictor** needed no new step. A returning card's trigger that can't see its own entry is now read for
+  what it watches afterwards, as a land's is (#8572). This holds for every dies-return.
+- **Ashcloud Phoenix** comes back face down, a 2/2 with no text (CR 708.2a).
+
+**2. A payout fixed before the batch exists** (`game/dies_reward_footprints_8743.go`).
+
+- **Boss's Chauffeur** makes tokens as Hangarback Walker does. An item saved without a count reads the last counters.
+- **Bloodtracker** draws for the counters it last had. **Grothama** draws for the damage dealt to it. It ties with an
+  item that puts Grothama back, since that is a new object (CR 400.7).
+- **Atsushi**'s two bullets are the impulse exile and token steps that were already there.
+- **Mari** exiles the dead card with a hit counter.
+
+**3. A graveyard read or emptied** (`game/graveyard_set_footprints_8743.go`).
+
+- **Reveillark** uses the graveyard-return step over its targets.
+- **World Shaper** returns each land card there now. **Skyfisher Spider** counts each creature card there now. Both ask
+  beside an item that moves one of those cards or could put another card into a graveyard.
+- **Luminous Broodmoth** returns the dead card as undying does, with a flying counter.
+
+**Refused**, so the batch asks: a commander that would leave the graveyard for exile or the library (CR 903.9), a melded
+or merged permanent's card, an item that doesn't name its object, and a returning card with a static, a choice as it
+enters, or an entry trigger the check can't read. The shared graveyard-return step now also refuses two legendary cards
+of one name, and counts a creature a static could kill as it lands.
+
+### What still asks, on purpose
+
+- **Dinosaur Egg.** Discover exiles cards nobody has seen and may cast one while the item resolves.
+- **Moldgraf Monstrosity.** It returns two creature cards at random. Any change to the creature cards there changes the
+  pick, and the cards that come back aren't known when the check runs.
+- **Atsushi's exile beside a card that only leaves a graveyard.** The order doesn't matter, but the check doesn't yet
+  tell the top of a library from the rest of it.
+
+No snapshot, wire or closure-field change, and what each card does is the same.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_dies_moves_8743_test.go`, `…_dies_rewards_8743_test.go` and
+  `…_graveyard_sets_8743_test.go`: one Wrath of God over each row. The batches that don't ask end in the same state in
+  both orders. The ones that ask are shown to end differently.
+- `effects/tests/ex/footprint_conformance_…_8743_test.go`: a conformance case for each step, and what each refuses.
+
+**Back-out.** Having `addDiesMoveStepLocked` return false brings back every prompt but those of Boss's Chauffeur,
+Atsushi, Reveillark and Persistent Constrictor, whose rows go back to closures or to the old refusal.
+
 ## Amendment 2026-12-27 (hundred and twenty-third) — "an artifact" and "mana value N or greater" entry filters (#8531, #8601) · Accepted · S75
 
 data115's round (#8531) found Simulacrum Synthesizer's "whenever another artifact you control with mana value 3 or

@@ -85,11 +85,11 @@ func IsFreePlayLandKeyword(keyword string) bool {
 
 // IsCombinedFreePlayKeyword reports whether a resolution_cast asked under
 // keyword is the combined offer, which also takes a land play of each land
-// face (play_or_free_or_hand, play_or_free_or_exile, and play_or_free over
-// several cards).
+// face (play_or_free_or_hand, play_or_free_or_exile, and play_or_free and
+// play_or_paid over several cards).
 func IsCombinedFreePlayKeyword(keyword string) bool {
 	return keyword == MayCastKeywordPlayOrFreeOrHand || keyword == MayCastKeywordPlayOrFreeOrExile ||
-		keyword == MayCastKeywordPlayOrFree
+		keyword == MayCastKeywordPlayOrFree || keyword == MayCastKeywordPlayOrPaid
 }
 
 // FreePlayFromTop is the offer: whose library, what the clause allows,

@@ -2690,6 +2690,7 @@ delayedTriggers[].copiesSpell.item.targets[].epoch	number:int
 delayedTriggers[].copiesSpell.item.targets[].splice	number:int
 delayedTriggers[].copiesSpell.item.trigger	object
 delayedTriggers[].copiesSpell.item.trigger.Event	object
+delayedTriggers[].copiesSpell.item.trigger.Event.about_player	custom(uuid.UUID)
 delayedTriggers[].copiesSpell.item.trigger.Event.activated_from	string
 delayedTriggers[].copiesSpell.item.trigger.Event.actor	custom(uuid.UUID)
 delayedTriggers[].copiesSpell.item.trigger.Event.additional_cost_paid	bool
@@ -2861,6 +2862,7 @@ delayedTriggers[].copiesSpell.item.trigger.Object.Supertypes[]	string
 delayedTriggers[].copiesSpell.item.trigger.Object.Token	bool
 delayedTriggers[].copiesSpell.item.trigger.Object.Types	array
 delayedTriggers[].copiesSpell.item.trigger.Object.Types[]	string
+delayedTriggers[].copiesSpell.item.trigger.aboutPlayer	custom(uuid.UUID)
 delayedTriggers[].copiesSpell.item.trigger.colorsAmongYours	number:int
 delayedTriggers[].copiesSpell.item.trigger.inPlace	bool
 delayedTriggers[].copiesSpell.item.uncopyable	bool
@@ -4104,6 +4106,7 @@ eventBatch	number:uint64
 eventSeq	number:uint64
 events	array
 events[]	object
+events[].about_player	custom(uuid.UUID)
 events[].activated_from	string
 events[].actor	custom(uuid.UUID)
 events[].additional_cost_paid	bool
@@ -5790,6 +5793,7 @@ followUpParks[].then.asked.targets[].epoch	number:int
 followUpParks[].then.asked.targets[].splice	number:int
 followUpParks[].then.asked.trigger	object
 followUpParks[].then.asked.trigger.Event	object
+followUpParks[].then.asked.trigger.Event.about_player	custom(uuid.UUID)
 followUpParks[].then.asked.trigger.Event.activated_from	string
 followUpParks[].then.asked.trigger.Event.actor	custom(uuid.UUID)
 followUpParks[].then.asked.trigger.Event.additional_cost_paid	bool
@@ -5961,6 +5965,7 @@ followUpParks[].then.asked.trigger.Object.Supertypes[]	string
 followUpParks[].then.asked.trigger.Object.Token	bool
 followUpParks[].then.asked.trigger.Object.Types	array
 followUpParks[].then.asked.trigger.Object.Types[]	string
+followUpParks[].then.asked.trigger.aboutPlayer	custom(uuid.UUID)
 followUpParks[].then.asked.trigger.colorsAmongYours	number:int
 followUpParks[].then.asked.trigger.inPlace	bool
 followUpParks[].then.asked.xValue	number:int
@@ -6681,6 +6686,7 @@ frozenEntries[].event.counterTail.then.asked.targets[].epoch	number:int
 frozenEntries[].event.counterTail.then.asked.targets[].splice	number:int
 frozenEntries[].event.counterTail.then.asked.trigger	object
 frozenEntries[].event.counterTail.then.asked.trigger.Event	object
+frozenEntries[].event.counterTail.then.asked.trigger.Event.about_player	custom(uuid.UUID)
 frozenEntries[].event.counterTail.then.asked.trigger.Event.activated_from	string
 frozenEntries[].event.counterTail.then.asked.trigger.Event.actor	custom(uuid.UUID)
 frozenEntries[].event.counterTail.then.asked.trigger.Event.additional_cost_paid	bool
@@ -6852,6 +6858,7 @@ frozenEntries[].event.counterTail.then.asked.trigger.Object.Supertypes[]	string
 frozenEntries[].event.counterTail.then.asked.trigger.Object.Token	bool
 frozenEntries[].event.counterTail.then.asked.trigger.Object.Types	array
 frozenEntries[].event.counterTail.then.asked.trigger.Object.Types[]	string
+frozenEntries[].event.counterTail.then.asked.trigger.aboutPlayer	custom(uuid.UUID)
 frozenEntries[].event.counterTail.then.asked.trigger.colorsAmongYours	number:int
 frozenEntries[].event.counterTail.then.asked.trigger.inPlace	bool
 frozenEntries[].event.counterTail.then.asked.xValue	number:int
@@ -7545,6 +7552,7 @@ frozenEntries[].event.damageTail.each.each.asked.targets[].epoch	number:int
 frozenEntries[].event.damageTail.each.each.asked.targets[].splice	number:int
 frozenEntries[].event.damageTail.each.each.asked.trigger	object
 frozenEntries[].event.damageTail.each.each.asked.trigger.Event	object
+frozenEntries[].event.damageTail.each.each.asked.trigger.Event.about_player	custom(uuid.UUID)
 frozenEntries[].event.damageTail.each.each.asked.trigger.Event.activated_from	string
 frozenEntries[].event.damageTail.each.each.asked.trigger.Event.actor	custom(uuid.UUID)
 frozenEntries[].event.damageTail.each.each.asked.trigger.Event.additional_cost_paid	bool
@@ -7716,6 +7724,7 @@ frozenEntries[].event.damageTail.each.each.asked.trigger.Object.Supertypes[]	str
 frozenEntries[].event.damageTail.each.each.asked.trigger.Object.Token	bool
 frozenEntries[].event.damageTail.each.each.asked.trigger.Object.Types	array
 frozenEntries[].event.damageTail.each.each.asked.trigger.Object.Types[]	string
+frozenEntries[].event.damageTail.each.each.asked.trigger.aboutPlayer	custom(uuid.UUID)
 frozenEntries[].event.damageTail.each.each.asked.trigger.colorsAmongYours	number:int
 frozenEntries[].event.damageTail.each.each.asked.trigger.inPlace	bool
 frozenEntries[].event.damageTail.each.each.asked.xValue	number:int
@@ -8400,6 +8409,7 @@ frozenEntries[].event.damageTail.each.then.asked.targets[].epoch	number:int
 frozenEntries[].event.damageTail.each.then.asked.targets[].splice	number:int
 frozenEntries[].event.damageTail.each.then.asked.trigger	object
 frozenEntries[].event.damageTail.each.then.asked.trigger.Event	object
+frozenEntries[].event.damageTail.each.then.asked.trigger.Event.about_player	custom(uuid.UUID)
 frozenEntries[].event.damageTail.each.then.asked.trigger.Event.activated_from	string
 frozenEntries[].event.damageTail.each.then.asked.trigger.Event.actor	custom(uuid.UUID)
 frozenEntries[].event.damageTail.each.then.asked.trigger.Event.additional_cost_paid	bool
@@ -8571,6 +8581,7 @@ frozenEntries[].event.damageTail.each.then.asked.trigger.Object.Supertypes[]	str
 frozenEntries[].event.damageTail.each.then.asked.trigger.Object.Token	bool
 frozenEntries[].event.damageTail.each.then.asked.trigger.Object.Types	array
 frozenEntries[].event.damageTail.each.then.asked.trigger.Object.Types[]	string
+frozenEntries[].event.damageTail.each.then.asked.trigger.aboutPlayer	custom(uuid.UUID)
 frozenEntries[].event.damageTail.each.then.asked.trigger.colorsAmongYours	number:int
 frozenEntries[].event.damageTail.each.then.asked.trigger.inPlace	bool
 frozenEntries[].event.damageTail.each.then.asked.xValue	number:int
@@ -9669,6 +9680,7 @@ frozenEntries[].event.damageTail.then.asked.targets[].epoch	number:int
 frozenEntries[].event.damageTail.then.asked.targets[].splice	number:int
 frozenEntries[].event.damageTail.then.asked.trigger	object
 frozenEntries[].event.damageTail.then.asked.trigger.Event	object
+frozenEntries[].event.damageTail.then.asked.trigger.Event.about_player	custom(uuid.UUID)
 frozenEntries[].event.damageTail.then.asked.trigger.Event.activated_from	string
 frozenEntries[].event.damageTail.then.asked.trigger.Event.actor	custom(uuid.UUID)
 frozenEntries[].event.damageTail.then.asked.trigger.Event.additional_cost_paid	bool
@@ -9840,6 +9852,7 @@ frozenEntries[].event.damageTail.then.asked.trigger.Object.Supertypes[]	string
 frozenEntries[].event.damageTail.then.asked.trigger.Object.Token	bool
 frozenEntries[].event.damageTail.then.asked.trigger.Object.Types	array
 frozenEntries[].event.damageTail.then.asked.trigger.Object.Types[]	string
+frozenEntries[].event.damageTail.then.asked.trigger.aboutPlayer	custom(uuid.UUID)
 frozenEntries[].event.damageTail.then.asked.trigger.colorsAmongYours	number:int
 frozenEntries[].event.damageTail.then.asked.trigger.inPlace	bool
 frozenEntries[].event.damageTail.then.asked.xValue	number:int
@@ -10708,6 +10721,7 @@ frozenEntries[].event.entryTail.batch.discard.legs.then.asked.targets[].epoch	nu
 frozenEntries[].event.entryTail.batch.discard.legs.then.asked.targets[].splice	number:int
 frozenEntries[].event.entryTail.batch.discard.legs.then.asked.trigger	object
 frozenEntries[].event.entryTail.batch.discard.legs.then.asked.trigger.Event	object
+frozenEntries[].event.entryTail.batch.discard.legs.then.asked.trigger.Event.about_player	custom(uuid.UUID)
 frozenEntries[].event.entryTail.batch.discard.legs.then.asked.trigger.Event.activated_from	string
 frozenEntries[].event.entryTail.batch.discard.legs.then.asked.trigger.Event.actor	custom(uuid.UUID)
 frozenEntries[].event.entryTail.batch.discard.legs.then.asked.trigger.Event.additional_cost_paid	bool
@@ -10879,6 +10893,7 @@ frozenEntries[].event.entryTail.batch.discard.legs.then.asked.trigger.Object.Sup
 frozenEntries[].event.entryTail.batch.discard.legs.then.asked.trigger.Object.Token	bool
 frozenEntries[].event.entryTail.batch.discard.legs.then.asked.trigger.Object.Types	array
 frozenEntries[].event.entryTail.batch.discard.legs.then.asked.trigger.Object.Types[]	string
+frozenEntries[].event.entryTail.batch.discard.legs.then.asked.trigger.aboutPlayer	custom(uuid.UUID)
 frozenEntries[].event.entryTail.batch.discard.legs.then.asked.trigger.colorsAmongYours	number:int
 frozenEntries[].event.entryTail.batch.discard.legs.then.asked.trigger.inPlace	bool
 frozenEntries[].event.entryTail.batch.discard.legs.then.asked.xValue	number:int
@@ -11658,6 +11673,7 @@ frozenEntries[].event.entryTail.batch.then.asked.targets[].epoch	number:int
 frozenEntries[].event.entryTail.batch.then.asked.targets[].splice	number:int
 frozenEntries[].event.entryTail.batch.then.asked.trigger	object
 frozenEntries[].event.entryTail.batch.then.asked.trigger.Event	object
+frozenEntries[].event.entryTail.batch.then.asked.trigger.Event.about_player	custom(uuid.UUID)
 frozenEntries[].event.entryTail.batch.then.asked.trigger.Event.activated_from	string
 frozenEntries[].event.entryTail.batch.then.asked.trigger.Event.actor	custom(uuid.UUID)
 frozenEntries[].event.entryTail.batch.then.asked.trigger.Event.additional_cost_paid	bool
@@ -11829,6 +11845,7 @@ frozenEntries[].event.entryTail.batch.then.asked.trigger.Object.Supertypes[]	str
 frozenEntries[].event.entryTail.batch.then.asked.trigger.Object.Token	bool
 frozenEntries[].event.entryTail.batch.then.asked.trigger.Object.Types	array
 frozenEntries[].event.entryTail.batch.then.asked.trigger.Object.Types[]	string
+frozenEntries[].event.entryTail.batch.then.asked.trigger.aboutPlayer	custom(uuid.UUID)
 frozenEntries[].event.entryTail.batch.then.asked.trigger.colorsAmongYours	number:int
 frozenEntries[].event.entryTail.batch.then.asked.trigger.inPlace	bool
 frozenEntries[].event.entryTail.batch.then.asked.xValue	number:int
@@ -12513,6 +12530,7 @@ frozenEntries[].event.entryTail.keyed.asked.targets[].epoch	number:int
 frozenEntries[].event.entryTail.keyed.asked.targets[].splice	number:int
 frozenEntries[].event.entryTail.keyed.asked.trigger	object
 frozenEntries[].event.entryTail.keyed.asked.trigger.Event	object
+frozenEntries[].event.entryTail.keyed.asked.trigger.Event.about_player	custom(uuid.UUID)
 frozenEntries[].event.entryTail.keyed.asked.trigger.Event.activated_from	string
 frozenEntries[].event.entryTail.keyed.asked.trigger.Event.actor	custom(uuid.UUID)
 frozenEntries[].event.entryTail.keyed.asked.trigger.Event.additional_cost_paid	bool
@@ -12684,6 +12702,7 @@ frozenEntries[].event.entryTail.keyed.asked.trigger.Object.Supertypes[]	string
 frozenEntries[].event.entryTail.keyed.asked.trigger.Object.Token	bool
 frozenEntries[].event.entryTail.keyed.asked.trigger.Object.Types	array
 frozenEntries[].event.entryTail.keyed.asked.trigger.Object.Types[]	string
+frozenEntries[].event.entryTail.keyed.asked.trigger.aboutPlayer	custom(uuid.UUID)
 frozenEntries[].event.entryTail.keyed.asked.trigger.colorsAmongYours	number:int
 frozenEntries[].event.entryTail.keyed.asked.trigger.inPlace	bool
 frozenEntries[].event.entryTail.keyed.asked.xValue	number:int
@@ -13406,6 +13425,7 @@ frozenEntries[].event.entryTail.search.spec.thenTail.asked.targets[].epoch	numbe
 frozenEntries[].event.entryTail.search.spec.thenTail.asked.targets[].splice	number:int
 frozenEntries[].event.entryTail.search.spec.thenTail.asked.trigger	object
 frozenEntries[].event.entryTail.search.spec.thenTail.asked.trigger.Event	object
+frozenEntries[].event.entryTail.search.spec.thenTail.asked.trigger.Event.about_player	custom(uuid.UUID)
 frozenEntries[].event.entryTail.search.spec.thenTail.asked.trigger.Event.activated_from	string
 frozenEntries[].event.entryTail.search.spec.thenTail.asked.trigger.Event.actor	custom(uuid.UUID)
 frozenEntries[].event.entryTail.search.spec.thenTail.asked.trigger.Event.additional_cost_paid	bool
@@ -13577,6 +13597,7 @@ frozenEntries[].event.entryTail.search.spec.thenTail.asked.trigger.Object.Supert
 frozenEntries[].event.entryTail.search.spec.thenTail.asked.trigger.Object.Token	bool
 frozenEntries[].event.entryTail.search.spec.thenTail.asked.trigger.Object.Types	array
 frozenEntries[].event.entryTail.search.spec.thenTail.asked.trigger.Object.Types[]	string
+frozenEntries[].event.entryTail.search.spec.thenTail.asked.trigger.aboutPlayer	custom(uuid.UUID)
 frozenEntries[].event.entryTail.search.spec.thenTail.asked.trigger.colorsAmongYours	number:int
 frozenEntries[].event.entryTail.search.spec.thenTail.asked.trigger.inPlace	bool
 frozenEntries[].event.entryTail.search.spec.thenTail.asked.xValue	number:int
@@ -14283,6 +14304,7 @@ frozenEntries[].event.entryTail.tokens.then.asked.targets[].epoch	number:int
 frozenEntries[].event.entryTail.tokens.then.asked.targets[].splice	number:int
 frozenEntries[].event.entryTail.tokens.then.asked.trigger	object
 frozenEntries[].event.entryTail.tokens.then.asked.trigger.Event	object
+frozenEntries[].event.entryTail.tokens.then.asked.trigger.Event.about_player	custom(uuid.UUID)
 frozenEntries[].event.entryTail.tokens.then.asked.trigger.Event.activated_from	string
 frozenEntries[].event.entryTail.tokens.then.asked.trigger.Event.actor	custom(uuid.UUID)
 frozenEntries[].event.entryTail.tokens.then.asked.trigger.Event.additional_cost_paid	bool
@@ -14454,6 +14476,7 @@ frozenEntries[].event.entryTail.tokens.then.asked.trigger.Object.Supertypes[]	st
 frozenEntries[].event.entryTail.tokens.then.asked.trigger.Object.Token	bool
 frozenEntries[].event.entryTail.tokens.then.asked.trigger.Object.Types	array
 frozenEntries[].event.entryTail.tokens.then.asked.trigger.Object.Types[]	string
+frozenEntries[].event.entryTail.tokens.then.asked.trigger.aboutPlayer	custom(uuid.UUID)
 frozenEntries[].event.entryTail.tokens.then.asked.trigger.colorsAmongYours	number:int
 frozenEntries[].event.entryTail.tokens.then.asked.trigger.inPlace	bool
 frozenEntries[].event.entryTail.tokens.then.asked.xValue	number:int
@@ -16327,6 +16350,7 @@ frozenEntries[].event.keywordActionTail.then.asked.targets[].epoch	number:int
 frozenEntries[].event.keywordActionTail.then.asked.targets[].splice	number:int
 frozenEntries[].event.keywordActionTail.then.asked.trigger	object
 frozenEntries[].event.keywordActionTail.then.asked.trigger.Event	object
+frozenEntries[].event.keywordActionTail.then.asked.trigger.Event.about_player	custom(uuid.UUID)
 frozenEntries[].event.keywordActionTail.then.asked.trigger.Event.activated_from	string
 frozenEntries[].event.keywordActionTail.then.asked.trigger.Event.actor	custom(uuid.UUID)
 frozenEntries[].event.keywordActionTail.then.asked.trigger.Event.additional_cost_paid	bool
@@ -16498,6 +16522,7 @@ frozenEntries[].event.keywordActionTail.then.asked.trigger.Object.Supertypes[]	s
 frozenEntries[].event.keywordActionTail.then.asked.trigger.Object.Token	bool
 frozenEntries[].event.keywordActionTail.then.asked.trigger.Object.Types	array
 frozenEntries[].event.keywordActionTail.then.asked.trigger.Object.Types[]	string
+frozenEntries[].event.keywordActionTail.then.asked.trigger.aboutPlayer	custom(uuid.UUID)
 frozenEntries[].event.keywordActionTail.then.asked.trigger.colorsAmongYours	number:int
 frozenEntries[].event.keywordActionTail.then.asked.trigger.inPlace	bool
 frozenEntries[].event.keywordActionTail.then.asked.xValue	number:int
@@ -17211,6 +17236,7 @@ frozenEntries[].event.lifeTail.each.then.asked.targets[].epoch	number:int
 frozenEntries[].event.lifeTail.each.then.asked.targets[].splice	number:int
 frozenEntries[].event.lifeTail.each.then.asked.trigger	object
 frozenEntries[].event.lifeTail.each.then.asked.trigger.Event	object
+frozenEntries[].event.lifeTail.each.then.asked.trigger.Event.about_player	custom(uuid.UUID)
 frozenEntries[].event.lifeTail.each.then.asked.trigger.Event.activated_from	string
 frozenEntries[].event.lifeTail.each.then.asked.trigger.Event.actor	custom(uuid.UUID)
 frozenEntries[].event.lifeTail.each.then.asked.trigger.Event.additional_cost_paid	bool
@@ -17382,6 +17408,7 @@ frozenEntries[].event.lifeTail.each.then.asked.trigger.Object.Supertypes[]	strin
 frozenEntries[].event.lifeTail.each.then.asked.trigger.Object.Token	bool
 frozenEntries[].event.lifeTail.each.then.asked.trigger.Object.Types	array
 frozenEntries[].event.lifeTail.each.then.asked.trigger.Object.Types[]	string
+frozenEntries[].event.lifeTail.each.then.asked.trigger.aboutPlayer	custom(uuid.UUID)
 frozenEntries[].event.lifeTail.each.then.asked.trigger.colorsAmongYours	number:int
 frozenEntries[].event.lifeTail.each.then.asked.trigger.inPlace	bool
 frozenEntries[].event.lifeTail.each.then.asked.xValue	number:int
@@ -18069,6 +18096,7 @@ frozenEntries[].event.lifeTail.then.asked.targets[].epoch	number:int
 frozenEntries[].event.lifeTail.then.asked.targets[].splice	number:int
 frozenEntries[].event.lifeTail.then.asked.trigger	object
 frozenEntries[].event.lifeTail.then.asked.trigger.Event	object
+frozenEntries[].event.lifeTail.then.asked.trigger.Event.about_player	custom(uuid.UUID)
 frozenEntries[].event.lifeTail.then.asked.trigger.Event.activated_from	string
 frozenEntries[].event.lifeTail.then.asked.trigger.Event.actor	custom(uuid.UUID)
 frozenEntries[].event.lifeTail.then.asked.trigger.Event.additional_cost_paid	bool
@@ -18240,6 +18268,7 @@ frozenEntries[].event.lifeTail.then.asked.trigger.Object.Supertypes[]	string
 frozenEntries[].event.lifeTail.then.asked.trigger.Object.Token	bool
 frozenEntries[].event.lifeTail.then.asked.trigger.Object.Types	array
 frozenEntries[].event.lifeTail.then.asked.trigger.Object.Types[]	string
+frozenEntries[].event.lifeTail.then.asked.trigger.aboutPlayer	custom(uuid.UUID)
 frozenEntries[].event.lifeTail.then.asked.trigger.colorsAmongYours	number:int
 frozenEntries[].event.lifeTail.then.asked.trigger.inPlace	bool
 frozenEntries[].event.lifeTail.then.asked.xValue	number:int
@@ -21225,6 +21254,7 @@ frozenEntries[].event.millTail.run.then.asked.targets[].epoch	number:int
 frozenEntries[].event.millTail.run.then.asked.targets[].splice	number:int
 frozenEntries[].event.millTail.run.then.asked.trigger	object
 frozenEntries[].event.millTail.run.then.asked.trigger.Event	object
+frozenEntries[].event.millTail.run.then.asked.trigger.Event.about_player	custom(uuid.UUID)
 frozenEntries[].event.millTail.run.then.asked.trigger.Event.activated_from	string
 frozenEntries[].event.millTail.run.then.asked.trigger.Event.actor	custom(uuid.UUID)
 frozenEntries[].event.millTail.run.then.asked.trigger.Event.additional_cost_paid	bool
@@ -21396,6 +21426,7 @@ frozenEntries[].event.millTail.run.then.asked.trigger.Object.Supertypes[]	string
 frozenEntries[].event.millTail.run.then.asked.trigger.Object.Token	bool
 frozenEntries[].event.millTail.run.then.asked.trigger.Object.Types	array
 frozenEntries[].event.millTail.run.then.asked.trigger.Object.Types[]	string
+frozenEntries[].event.millTail.run.then.asked.trigger.aboutPlayer	custom(uuid.UUID)
 frozenEntries[].event.millTail.run.then.asked.trigger.colorsAmongYours	number:int
 frozenEntries[].event.millTail.run.then.asked.trigger.inPlace	bool
 frozenEntries[].event.millTail.run.then.asked.xValue	number:int
@@ -22078,6 +22109,7 @@ frozenEntries[].event.millTail.then.asked.targets[].epoch	number:int
 frozenEntries[].event.millTail.then.asked.targets[].splice	number:int
 frozenEntries[].event.millTail.then.asked.trigger	object
 frozenEntries[].event.millTail.then.asked.trigger.Event	object
+frozenEntries[].event.millTail.then.asked.trigger.Event.about_player	custom(uuid.UUID)
 frozenEntries[].event.millTail.then.asked.trigger.Event.activated_from	string
 frozenEntries[].event.millTail.then.asked.trigger.Event.actor	custom(uuid.UUID)
 frozenEntries[].event.millTail.then.asked.trigger.Event.additional_cost_paid	bool
@@ -22249,6 +22281,7 @@ frozenEntries[].event.millTail.then.asked.trigger.Object.Supertypes[]	string
 frozenEntries[].event.millTail.then.asked.trigger.Object.Token	bool
 frozenEntries[].event.millTail.then.asked.trigger.Object.Types	array
 frozenEntries[].event.millTail.then.asked.trigger.Object.Types[]	string
+frozenEntries[].event.millTail.then.asked.trigger.aboutPlayer	custom(uuid.UUID)
 frozenEntries[].event.millTail.then.asked.trigger.colorsAmongYours	number:int
 frozenEntries[].event.millTail.then.asked.trigger.inPlace	bool
 frozenEntries[].event.millTail.then.asked.xValue	number:int
@@ -23601,6 +23634,7 @@ frozenEntries[].event.stackItem.targets[].epoch	number:int
 frozenEntries[].event.stackItem.targets[].splice	number:int
 frozenEntries[].event.stackItem.trigger	object
 frozenEntries[].event.stackItem.trigger.Event	object
+frozenEntries[].event.stackItem.trigger.Event.about_player	custom(uuid.UUID)
 frozenEntries[].event.stackItem.trigger.Event.activated_from	string
 frozenEntries[].event.stackItem.trigger.Event.actor	custom(uuid.UUID)
 frozenEntries[].event.stackItem.trigger.Event.additional_cost_paid	bool
@@ -23772,6 +23806,7 @@ frozenEntries[].event.stackItem.trigger.Object.Supertypes[]	string
 frozenEntries[].event.stackItem.trigger.Object.Token	bool
 frozenEntries[].event.stackItem.trigger.Object.Types	array
 frozenEntries[].event.stackItem.trigger.Object.Types[]	string
+frozenEntries[].event.stackItem.trigger.aboutPlayer	custom(uuid.UUID)
 frozenEntries[].event.stackItem.trigger.colorsAmongYours	number:int
 frozenEntries[].event.stackItem.trigger.inPlace	bool
 frozenEntries[].event.stackItem.uncopyable	bool
@@ -24993,6 +25028,7 @@ frozenEntries[].event.tokenTail.then.asked.targets[].epoch	number:int
 frozenEntries[].event.tokenTail.then.asked.targets[].splice	number:int
 frozenEntries[].event.tokenTail.then.asked.trigger	object
 frozenEntries[].event.tokenTail.then.asked.trigger.Event	object
+frozenEntries[].event.tokenTail.then.asked.trigger.Event.about_player	custom(uuid.UUID)
 frozenEntries[].event.tokenTail.then.asked.trigger.Event.activated_from	string
 frozenEntries[].event.tokenTail.then.asked.trigger.Event.actor	custom(uuid.UUID)
 frozenEntries[].event.tokenTail.then.asked.trigger.Event.additional_cost_paid	bool
@@ -25164,6 +25200,7 @@ frozenEntries[].event.tokenTail.then.asked.trigger.Object.Supertypes[]	string
 frozenEntries[].event.tokenTail.then.asked.trigger.Object.Token	bool
 frozenEntries[].event.tokenTail.then.asked.trigger.Object.Types	array
 frozenEntries[].event.tokenTail.then.asked.trigger.Object.Types[]	string
+frozenEntries[].event.tokenTail.then.asked.trigger.aboutPlayer	custom(uuid.UUID)
 frozenEntries[].event.tokenTail.then.asked.trigger.colorsAmongYours	number:int
 frozenEntries[].event.tokenTail.then.asked.trigger.inPlace	bool
 frozenEntries[].event.tokenTail.then.asked.xValue	number:int
@@ -29325,6 +29362,7 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.then.asked.targets[].epoch	number
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.asked.targets[].splice	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.asked.trigger	object
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.asked.trigger.Event	object
+frozenEntries[].event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.about_player	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.activated_from	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.actor	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.additional_cost_paid	bool
@@ -29496,6 +29534,7 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.then.asked.trigger.Object.Superty
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.asked.trigger.Object.Token	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.asked.trigger.Object.Types	array
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.asked.trigger.Object.Types[]	string
+frozenEntries[].event.zoneRoute.batchLegs.mill.then.asked.trigger.aboutPlayer	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.asked.trigger.colorsAmongYours	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.asked.trigger.inPlace	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.asked.xValue	number:int
@@ -30218,6 +30257,7 @@ frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.asked.targets[].epoch	
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.asked.targets[].splice	number:int
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.asked.trigger	object
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event	object
+frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.about_player	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.activated_from	string
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.actor	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.additional_cost_paid	bool
@@ -30389,6 +30429,7 @@ frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Object.S
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Object.Token	bool
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Object.Types	array
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Object.Types[]	string
+frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.asked.trigger.aboutPlayer	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.asked.trigger.colorsAmongYours	number:int
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.asked.trigger.inPlace	bool
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.asked.xValue	number:int
@@ -31071,6 +31112,7 @@ frozenEntries[].event.zoneRoute.batchLegs.then.asked.targets[].epoch	number:int
 frozenEntries[].event.zoneRoute.batchLegs.then.asked.targets[].splice	number:int
 frozenEntries[].event.zoneRoute.batchLegs.then.asked.trigger	object
 frozenEntries[].event.zoneRoute.batchLegs.then.asked.trigger.Event	object
+frozenEntries[].event.zoneRoute.batchLegs.then.asked.trigger.Event.about_player	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.batchLegs.then.asked.trigger.Event.activated_from	string
 frozenEntries[].event.zoneRoute.batchLegs.then.asked.trigger.Event.actor	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.batchLegs.then.asked.trigger.Event.additional_cost_paid	bool
@@ -31242,6 +31284,7 @@ frozenEntries[].event.zoneRoute.batchLegs.then.asked.trigger.Object.Supertypes[]
 frozenEntries[].event.zoneRoute.batchLegs.then.asked.trigger.Object.Token	bool
 frozenEntries[].event.zoneRoute.batchLegs.then.asked.trigger.Object.Types	array
 frozenEntries[].event.zoneRoute.batchLegs.then.asked.trigger.Object.Types[]	string
+frozenEntries[].event.zoneRoute.batchLegs.then.asked.trigger.aboutPlayer	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.batchLegs.then.asked.trigger.colorsAmongYours	number:int
 frozenEntries[].event.zoneRoute.batchLegs.then.asked.trigger.inPlace	bool
 frozenEntries[].event.zoneRoute.batchLegs.then.asked.xValue	number:int
@@ -31944,6 +31987,7 @@ frozenEntries[].event.zoneRoute.discardLegs.then.asked.targets[].epoch	number:in
 frozenEntries[].event.zoneRoute.discardLegs.then.asked.targets[].splice	number:int
 frozenEntries[].event.zoneRoute.discardLegs.then.asked.trigger	object
 frozenEntries[].event.zoneRoute.discardLegs.then.asked.trigger.Event	object
+frozenEntries[].event.zoneRoute.discardLegs.then.asked.trigger.Event.about_player	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.discardLegs.then.asked.trigger.Event.activated_from	string
 frozenEntries[].event.zoneRoute.discardLegs.then.asked.trigger.Event.actor	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.discardLegs.then.asked.trigger.Event.additional_cost_paid	bool
@@ -32115,6 +32159,7 @@ frozenEntries[].event.zoneRoute.discardLegs.then.asked.trigger.Object.Supertypes
 frozenEntries[].event.zoneRoute.discardLegs.then.asked.trigger.Object.Token	bool
 frozenEntries[].event.zoneRoute.discardLegs.then.asked.trigger.Object.Types	array
 frozenEntries[].event.zoneRoute.discardLegs.then.asked.trigger.Object.Types[]	string
+frozenEntries[].event.zoneRoute.discardLegs.then.asked.trigger.aboutPlayer	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.discardLegs.then.asked.trigger.colorsAmongYours	number:int
 frozenEntries[].event.zoneRoute.discardLegs.then.asked.trigger.inPlace	bool
 frozenEntries[].event.zoneRoute.discardLegs.then.asked.xValue	number:int
@@ -32921,6 +32966,7 @@ frozenEntries[].event.zoneRoute.faceDownLegs.then.asked.targets[].epoch	number:i
 frozenEntries[].event.zoneRoute.faceDownLegs.then.asked.targets[].splice	number:int
 frozenEntries[].event.zoneRoute.faceDownLegs.then.asked.trigger	object
 frozenEntries[].event.zoneRoute.faceDownLegs.then.asked.trigger.Event	object
+frozenEntries[].event.zoneRoute.faceDownLegs.then.asked.trigger.Event.about_player	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.faceDownLegs.then.asked.trigger.Event.activated_from	string
 frozenEntries[].event.zoneRoute.faceDownLegs.then.asked.trigger.Event.actor	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.faceDownLegs.then.asked.trigger.Event.additional_cost_paid	bool
@@ -33092,6 +33138,7 @@ frozenEntries[].event.zoneRoute.faceDownLegs.then.asked.trigger.Object.Supertype
 frozenEntries[].event.zoneRoute.faceDownLegs.then.asked.trigger.Object.Token	bool
 frozenEntries[].event.zoneRoute.faceDownLegs.then.asked.trigger.Object.Types	array
 frozenEntries[].event.zoneRoute.faceDownLegs.then.asked.trigger.Object.Types[]	string
+frozenEntries[].event.zoneRoute.faceDownLegs.then.asked.trigger.aboutPlayer	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.faceDownLegs.then.asked.trigger.colorsAmongYours	number:int
 frozenEntries[].event.zoneRoute.faceDownLegs.then.asked.trigger.inPlace	bool
 frozenEntries[].event.zoneRoute.faceDownLegs.then.asked.xValue	number:int
@@ -35608,6 +35655,7 @@ lastKnownAbilities[].item.targets[].epoch	number:int
 lastKnownAbilities[].item.targets[].splice	number:int
 lastKnownAbilities[].item.trigger	object
 lastKnownAbilities[].item.trigger.Event	object
+lastKnownAbilities[].item.trigger.Event.about_player	custom(uuid.UUID)
 lastKnownAbilities[].item.trigger.Event.activated_from	string
 lastKnownAbilities[].item.trigger.Event.actor	custom(uuid.UUID)
 lastKnownAbilities[].item.trigger.Event.additional_cost_paid	bool
@@ -35779,6 +35827,7 @@ lastKnownAbilities[].item.trigger.Object.Supertypes[]	string
 lastKnownAbilities[].item.trigger.Object.Token	bool
 lastKnownAbilities[].item.trigger.Object.Types	array
 lastKnownAbilities[].item.trigger.Object.Types[]	string
+lastKnownAbilities[].item.trigger.aboutPlayer	custom(uuid.UUID)
 lastKnownAbilities[].item.trigger.colorsAmongYours	number:int
 lastKnownAbilities[].item.trigger.inPlace	bool
 lastKnownAbilities[].item.uncopyable	bool
@@ -38172,6 +38221,7 @@ lastKnownStack[].item.targets[].epoch	number:int
 lastKnownStack[].item.targets[].splice	number:int
 lastKnownStack[].item.trigger	object
 lastKnownStack[].item.trigger.Event	object
+lastKnownStack[].item.trigger.Event.about_player	custom(uuid.UUID)
 lastKnownStack[].item.trigger.Event.activated_from	string
 lastKnownStack[].item.trigger.Event.actor	custom(uuid.UUID)
 lastKnownStack[].item.trigger.Event.additional_cost_paid	bool
@@ -38343,6 +38393,7 @@ lastKnownStack[].item.trigger.Object.Supertypes[]	string
 lastKnownStack[].item.trigger.Object.Token	bool
 lastKnownStack[].item.trigger.Object.Types	array
 lastKnownStack[].item.trigger.Object.Types[]	string
+lastKnownStack[].item.trigger.aboutPlayer	custom(uuid.UUID)
 lastKnownStack[].item.trigger.colorsAmongYours	number:int
 lastKnownStack[].item.trigger.inPlace	bool
 lastKnownStack[].item.uncopyable	bool
@@ -42022,6 +42073,7 @@ movesAwaitingTokens[].counterTail.then.asked.targets[].epoch	number:int
 movesAwaitingTokens[].counterTail.then.asked.targets[].splice	number:int
 movesAwaitingTokens[].counterTail.then.asked.trigger	object
 movesAwaitingTokens[].counterTail.then.asked.trigger.Event	object
+movesAwaitingTokens[].counterTail.then.asked.trigger.Event.about_player	custom(uuid.UUID)
 movesAwaitingTokens[].counterTail.then.asked.trigger.Event.activated_from	string
 movesAwaitingTokens[].counterTail.then.asked.trigger.Event.actor	custom(uuid.UUID)
 movesAwaitingTokens[].counterTail.then.asked.trigger.Event.additional_cost_paid	bool
@@ -42193,6 +42245,7 @@ movesAwaitingTokens[].counterTail.then.asked.trigger.Object.Supertypes[]	string
 movesAwaitingTokens[].counterTail.then.asked.trigger.Object.Token	bool
 movesAwaitingTokens[].counterTail.then.asked.trigger.Object.Types	array
 movesAwaitingTokens[].counterTail.then.asked.trigger.Object.Types[]	string
+movesAwaitingTokens[].counterTail.then.asked.trigger.aboutPlayer	custom(uuid.UUID)
 movesAwaitingTokens[].counterTail.then.asked.trigger.colorsAmongYours	number:int
 movesAwaitingTokens[].counterTail.then.asked.trigger.inPlace	bool
 movesAwaitingTokens[].counterTail.then.asked.xValue	number:int
@@ -42886,6 +42939,7 @@ movesAwaitingTokens[].damageTail.each.each.asked.targets[].epoch	number:int
 movesAwaitingTokens[].damageTail.each.each.asked.targets[].splice	number:int
 movesAwaitingTokens[].damageTail.each.each.asked.trigger	object
 movesAwaitingTokens[].damageTail.each.each.asked.trigger.Event	object
+movesAwaitingTokens[].damageTail.each.each.asked.trigger.Event.about_player	custom(uuid.UUID)
 movesAwaitingTokens[].damageTail.each.each.asked.trigger.Event.activated_from	string
 movesAwaitingTokens[].damageTail.each.each.asked.trigger.Event.actor	custom(uuid.UUID)
 movesAwaitingTokens[].damageTail.each.each.asked.trigger.Event.additional_cost_paid	bool
@@ -43057,6 +43111,7 @@ movesAwaitingTokens[].damageTail.each.each.asked.trigger.Object.Supertypes[]	str
 movesAwaitingTokens[].damageTail.each.each.asked.trigger.Object.Token	bool
 movesAwaitingTokens[].damageTail.each.each.asked.trigger.Object.Types	array
 movesAwaitingTokens[].damageTail.each.each.asked.trigger.Object.Types[]	string
+movesAwaitingTokens[].damageTail.each.each.asked.trigger.aboutPlayer	custom(uuid.UUID)
 movesAwaitingTokens[].damageTail.each.each.asked.trigger.colorsAmongYours	number:int
 movesAwaitingTokens[].damageTail.each.each.asked.trigger.inPlace	bool
 movesAwaitingTokens[].damageTail.each.each.asked.xValue	number:int
@@ -43741,6 +43796,7 @@ movesAwaitingTokens[].damageTail.each.then.asked.targets[].epoch	number:int
 movesAwaitingTokens[].damageTail.each.then.asked.targets[].splice	number:int
 movesAwaitingTokens[].damageTail.each.then.asked.trigger	object
 movesAwaitingTokens[].damageTail.each.then.asked.trigger.Event	object
+movesAwaitingTokens[].damageTail.each.then.asked.trigger.Event.about_player	custom(uuid.UUID)
 movesAwaitingTokens[].damageTail.each.then.asked.trigger.Event.activated_from	string
 movesAwaitingTokens[].damageTail.each.then.asked.trigger.Event.actor	custom(uuid.UUID)
 movesAwaitingTokens[].damageTail.each.then.asked.trigger.Event.additional_cost_paid	bool
@@ -43912,6 +43968,7 @@ movesAwaitingTokens[].damageTail.each.then.asked.trigger.Object.Supertypes[]	str
 movesAwaitingTokens[].damageTail.each.then.asked.trigger.Object.Token	bool
 movesAwaitingTokens[].damageTail.each.then.asked.trigger.Object.Types	array
 movesAwaitingTokens[].damageTail.each.then.asked.trigger.Object.Types[]	string
+movesAwaitingTokens[].damageTail.each.then.asked.trigger.aboutPlayer	custom(uuid.UUID)
 movesAwaitingTokens[].damageTail.each.then.asked.trigger.colorsAmongYours	number:int
 movesAwaitingTokens[].damageTail.each.then.asked.trigger.inPlace	bool
 movesAwaitingTokens[].damageTail.each.then.asked.xValue	number:int
@@ -45010,6 +45067,7 @@ movesAwaitingTokens[].damageTail.then.asked.targets[].epoch	number:int
 movesAwaitingTokens[].damageTail.then.asked.targets[].splice	number:int
 movesAwaitingTokens[].damageTail.then.asked.trigger	object
 movesAwaitingTokens[].damageTail.then.asked.trigger.Event	object
+movesAwaitingTokens[].damageTail.then.asked.trigger.Event.about_player	custom(uuid.UUID)
 movesAwaitingTokens[].damageTail.then.asked.trigger.Event.activated_from	string
 movesAwaitingTokens[].damageTail.then.asked.trigger.Event.actor	custom(uuid.UUID)
 movesAwaitingTokens[].damageTail.then.asked.trigger.Event.additional_cost_paid	bool
@@ -45181,6 +45239,7 @@ movesAwaitingTokens[].damageTail.then.asked.trigger.Object.Supertypes[]	string
 movesAwaitingTokens[].damageTail.then.asked.trigger.Object.Token	bool
 movesAwaitingTokens[].damageTail.then.asked.trigger.Object.Types	array
 movesAwaitingTokens[].damageTail.then.asked.trigger.Object.Types[]	string
+movesAwaitingTokens[].damageTail.then.asked.trigger.aboutPlayer	custom(uuid.UUID)
 movesAwaitingTokens[].damageTail.then.asked.trigger.colorsAmongYours	number:int
 movesAwaitingTokens[].damageTail.then.asked.trigger.inPlace	bool
 movesAwaitingTokens[].damageTail.then.asked.xValue	number:int
@@ -46049,6 +46108,7 @@ movesAwaitingTokens[].entryTail.batch.discard.legs.then.asked.targets[].epoch	nu
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.asked.targets[].splice	number:int
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.asked.trigger	object
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.asked.trigger.Event	object
+movesAwaitingTokens[].entryTail.batch.discard.legs.then.asked.trigger.Event.about_player	custom(uuid.UUID)
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.asked.trigger.Event.activated_from	string
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.asked.trigger.Event.actor	custom(uuid.UUID)
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.asked.trigger.Event.additional_cost_paid	bool
@@ -46220,6 +46280,7 @@ movesAwaitingTokens[].entryTail.batch.discard.legs.then.asked.trigger.Object.Sup
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.asked.trigger.Object.Token	bool
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.asked.trigger.Object.Types	array
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.asked.trigger.Object.Types[]	string
+movesAwaitingTokens[].entryTail.batch.discard.legs.then.asked.trigger.aboutPlayer	custom(uuid.UUID)
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.asked.trigger.colorsAmongYours	number:int
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.asked.trigger.inPlace	bool
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.asked.xValue	number:int
@@ -46999,6 +47060,7 @@ movesAwaitingTokens[].entryTail.batch.then.asked.targets[].epoch	number:int
 movesAwaitingTokens[].entryTail.batch.then.asked.targets[].splice	number:int
 movesAwaitingTokens[].entryTail.batch.then.asked.trigger	object
 movesAwaitingTokens[].entryTail.batch.then.asked.trigger.Event	object
+movesAwaitingTokens[].entryTail.batch.then.asked.trigger.Event.about_player	custom(uuid.UUID)
 movesAwaitingTokens[].entryTail.batch.then.asked.trigger.Event.activated_from	string
 movesAwaitingTokens[].entryTail.batch.then.asked.trigger.Event.actor	custom(uuid.UUID)
 movesAwaitingTokens[].entryTail.batch.then.asked.trigger.Event.additional_cost_paid	bool
@@ -47170,6 +47232,7 @@ movesAwaitingTokens[].entryTail.batch.then.asked.trigger.Object.Supertypes[]	str
 movesAwaitingTokens[].entryTail.batch.then.asked.trigger.Object.Token	bool
 movesAwaitingTokens[].entryTail.batch.then.asked.trigger.Object.Types	array
 movesAwaitingTokens[].entryTail.batch.then.asked.trigger.Object.Types[]	string
+movesAwaitingTokens[].entryTail.batch.then.asked.trigger.aboutPlayer	custom(uuid.UUID)
 movesAwaitingTokens[].entryTail.batch.then.asked.trigger.colorsAmongYours	number:int
 movesAwaitingTokens[].entryTail.batch.then.asked.trigger.inPlace	bool
 movesAwaitingTokens[].entryTail.batch.then.asked.xValue	number:int
@@ -47854,6 +47917,7 @@ movesAwaitingTokens[].entryTail.keyed.asked.targets[].epoch	number:int
 movesAwaitingTokens[].entryTail.keyed.asked.targets[].splice	number:int
 movesAwaitingTokens[].entryTail.keyed.asked.trigger	object
 movesAwaitingTokens[].entryTail.keyed.asked.trigger.Event	object
+movesAwaitingTokens[].entryTail.keyed.asked.trigger.Event.about_player	custom(uuid.UUID)
 movesAwaitingTokens[].entryTail.keyed.asked.trigger.Event.activated_from	string
 movesAwaitingTokens[].entryTail.keyed.asked.trigger.Event.actor	custom(uuid.UUID)
 movesAwaitingTokens[].entryTail.keyed.asked.trigger.Event.additional_cost_paid	bool
@@ -48025,6 +48089,7 @@ movesAwaitingTokens[].entryTail.keyed.asked.trigger.Object.Supertypes[]	string
 movesAwaitingTokens[].entryTail.keyed.asked.trigger.Object.Token	bool
 movesAwaitingTokens[].entryTail.keyed.asked.trigger.Object.Types	array
 movesAwaitingTokens[].entryTail.keyed.asked.trigger.Object.Types[]	string
+movesAwaitingTokens[].entryTail.keyed.asked.trigger.aboutPlayer	custom(uuid.UUID)
 movesAwaitingTokens[].entryTail.keyed.asked.trigger.colorsAmongYours	number:int
 movesAwaitingTokens[].entryTail.keyed.asked.trigger.inPlace	bool
 movesAwaitingTokens[].entryTail.keyed.asked.xValue	number:int
@@ -48747,6 +48812,7 @@ movesAwaitingTokens[].entryTail.search.spec.thenTail.asked.targets[].epoch	numbe
 movesAwaitingTokens[].entryTail.search.spec.thenTail.asked.targets[].splice	number:int
 movesAwaitingTokens[].entryTail.search.spec.thenTail.asked.trigger	object
 movesAwaitingTokens[].entryTail.search.spec.thenTail.asked.trigger.Event	object
+movesAwaitingTokens[].entryTail.search.spec.thenTail.asked.trigger.Event.about_player	custom(uuid.UUID)
 movesAwaitingTokens[].entryTail.search.spec.thenTail.asked.trigger.Event.activated_from	string
 movesAwaitingTokens[].entryTail.search.spec.thenTail.asked.trigger.Event.actor	custom(uuid.UUID)
 movesAwaitingTokens[].entryTail.search.spec.thenTail.asked.trigger.Event.additional_cost_paid	bool
@@ -48918,6 +48984,7 @@ movesAwaitingTokens[].entryTail.search.spec.thenTail.asked.trigger.Object.Supert
 movesAwaitingTokens[].entryTail.search.spec.thenTail.asked.trigger.Object.Token	bool
 movesAwaitingTokens[].entryTail.search.spec.thenTail.asked.trigger.Object.Types	array
 movesAwaitingTokens[].entryTail.search.spec.thenTail.asked.trigger.Object.Types[]	string
+movesAwaitingTokens[].entryTail.search.spec.thenTail.asked.trigger.aboutPlayer	custom(uuid.UUID)
 movesAwaitingTokens[].entryTail.search.spec.thenTail.asked.trigger.colorsAmongYours	number:int
 movesAwaitingTokens[].entryTail.search.spec.thenTail.asked.trigger.inPlace	bool
 movesAwaitingTokens[].entryTail.search.spec.thenTail.asked.xValue	number:int
@@ -49624,6 +49691,7 @@ movesAwaitingTokens[].entryTail.tokens.then.asked.targets[].epoch	number:int
 movesAwaitingTokens[].entryTail.tokens.then.asked.targets[].splice	number:int
 movesAwaitingTokens[].entryTail.tokens.then.asked.trigger	object
 movesAwaitingTokens[].entryTail.tokens.then.asked.trigger.Event	object
+movesAwaitingTokens[].entryTail.tokens.then.asked.trigger.Event.about_player	custom(uuid.UUID)
 movesAwaitingTokens[].entryTail.tokens.then.asked.trigger.Event.activated_from	string
 movesAwaitingTokens[].entryTail.tokens.then.asked.trigger.Event.actor	custom(uuid.UUID)
 movesAwaitingTokens[].entryTail.tokens.then.asked.trigger.Event.additional_cost_paid	bool
@@ -49795,6 +49863,7 @@ movesAwaitingTokens[].entryTail.tokens.then.asked.trigger.Object.Supertypes[]	st
 movesAwaitingTokens[].entryTail.tokens.then.asked.trigger.Object.Token	bool
 movesAwaitingTokens[].entryTail.tokens.then.asked.trigger.Object.Types	array
 movesAwaitingTokens[].entryTail.tokens.then.asked.trigger.Object.Types[]	string
+movesAwaitingTokens[].entryTail.tokens.then.asked.trigger.aboutPlayer	custom(uuid.UUID)
 movesAwaitingTokens[].entryTail.tokens.then.asked.trigger.colorsAmongYours	number:int
 movesAwaitingTokens[].entryTail.tokens.then.asked.trigger.inPlace	bool
 movesAwaitingTokens[].entryTail.tokens.then.asked.xValue	number:int
@@ -51668,6 +51737,7 @@ movesAwaitingTokens[].keywordActionTail.then.asked.targets[].epoch	number:int
 movesAwaitingTokens[].keywordActionTail.then.asked.targets[].splice	number:int
 movesAwaitingTokens[].keywordActionTail.then.asked.trigger	object
 movesAwaitingTokens[].keywordActionTail.then.asked.trigger.Event	object
+movesAwaitingTokens[].keywordActionTail.then.asked.trigger.Event.about_player	custom(uuid.UUID)
 movesAwaitingTokens[].keywordActionTail.then.asked.trigger.Event.activated_from	string
 movesAwaitingTokens[].keywordActionTail.then.asked.trigger.Event.actor	custom(uuid.UUID)
 movesAwaitingTokens[].keywordActionTail.then.asked.trigger.Event.additional_cost_paid	bool
@@ -51839,6 +51909,7 @@ movesAwaitingTokens[].keywordActionTail.then.asked.trigger.Object.Supertypes[]	s
 movesAwaitingTokens[].keywordActionTail.then.asked.trigger.Object.Token	bool
 movesAwaitingTokens[].keywordActionTail.then.asked.trigger.Object.Types	array
 movesAwaitingTokens[].keywordActionTail.then.asked.trigger.Object.Types[]	string
+movesAwaitingTokens[].keywordActionTail.then.asked.trigger.aboutPlayer	custom(uuid.UUID)
 movesAwaitingTokens[].keywordActionTail.then.asked.trigger.colorsAmongYours	number:int
 movesAwaitingTokens[].keywordActionTail.then.asked.trigger.inPlace	bool
 movesAwaitingTokens[].keywordActionTail.then.asked.xValue	number:int
@@ -52552,6 +52623,7 @@ movesAwaitingTokens[].lifeTail.each.then.asked.targets[].epoch	number:int
 movesAwaitingTokens[].lifeTail.each.then.asked.targets[].splice	number:int
 movesAwaitingTokens[].lifeTail.each.then.asked.trigger	object
 movesAwaitingTokens[].lifeTail.each.then.asked.trigger.Event	object
+movesAwaitingTokens[].lifeTail.each.then.asked.trigger.Event.about_player	custom(uuid.UUID)
 movesAwaitingTokens[].lifeTail.each.then.asked.trigger.Event.activated_from	string
 movesAwaitingTokens[].lifeTail.each.then.asked.trigger.Event.actor	custom(uuid.UUID)
 movesAwaitingTokens[].lifeTail.each.then.asked.trigger.Event.additional_cost_paid	bool
@@ -52723,6 +52795,7 @@ movesAwaitingTokens[].lifeTail.each.then.asked.trigger.Object.Supertypes[]	strin
 movesAwaitingTokens[].lifeTail.each.then.asked.trigger.Object.Token	bool
 movesAwaitingTokens[].lifeTail.each.then.asked.trigger.Object.Types	array
 movesAwaitingTokens[].lifeTail.each.then.asked.trigger.Object.Types[]	string
+movesAwaitingTokens[].lifeTail.each.then.asked.trigger.aboutPlayer	custom(uuid.UUID)
 movesAwaitingTokens[].lifeTail.each.then.asked.trigger.colorsAmongYours	number:int
 movesAwaitingTokens[].lifeTail.each.then.asked.trigger.inPlace	bool
 movesAwaitingTokens[].lifeTail.each.then.asked.xValue	number:int
@@ -53410,6 +53483,7 @@ movesAwaitingTokens[].lifeTail.then.asked.targets[].epoch	number:int
 movesAwaitingTokens[].lifeTail.then.asked.targets[].splice	number:int
 movesAwaitingTokens[].lifeTail.then.asked.trigger	object
 movesAwaitingTokens[].lifeTail.then.asked.trigger.Event	object
+movesAwaitingTokens[].lifeTail.then.asked.trigger.Event.about_player	custom(uuid.UUID)
 movesAwaitingTokens[].lifeTail.then.asked.trigger.Event.activated_from	string
 movesAwaitingTokens[].lifeTail.then.asked.trigger.Event.actor	custom(uuid.UUID)
 movesAwaitingTokens[].lifeTail.then.asked.trigger.Event.additional_cost_paid	bool
@@ -53581,6 +53655,7 @@ movesAwaitingTokens[].lifeTail.then.asked.trigger.Object.Supertypes[]	string
 movesAwaitingTokens[].lifeTail.then.asked.trigger.Object.Token	bool
 movesAwaitingTokens[].lifeTail.then.asked.trigger.Object.Types	array
 movesAwaitingTokens[].lifeTail.then.asked.trigger.Object.Types[]	string
+movesAwaitingTokens[].lifeTail.then.asked.trigger.aboutPlayer	custom(uuid.UUID)
 movesAwaitingTokens[].lifeTail.then.asked.trigger.colorsAmongYours	number:int
 movesAwaitingTokens[].lifeTail.then.asked.trigger.inPlace	bool
 movesAwaitingTokens[].lifeTail.then.asked.xValue	number:int
@@ -56566,6 +56641,7 @@ movesAwaitingTokens[].millTail.run.then.asked.targets[].epoch	number:int
 movesAwaitingTokens[].millTail.run.then.asked.targets[].splice	number:int
 movesAwaitingTokens[].millTail.run.then.asked.trigger	object
 movesAwaitingTokens[].millTail.run.then.asked.trigger.Event	object
+movesAwaitingTokens[].millTail.run.then.asked.trigger.Event.about_player	custom(uuid.UUID)
 movesAwaitingTokens[].millTail.run.then.asked.trigger.Event.activated_from	string
 movesAwaitingTokens[].millTail.run.then.asked.trigger.Event.actor	custom(uuid.UUID)
 movesAwaitingTokens[].millTail.run.then.asked.trigger.Event.additional_cost_paid	bool
@@ -56737,6 +56813,7 @@ movesAwaitingTokens[].millTail.run.then.asked.trigger.Object.Supertypes[]	string
 movesAwaitingTokens[].millTail.run.then.asked.trigger.Object.Token	bool
 movesAwaitingTokens[].millTail.run.then.asked.trigger.Object.Types	array
 movesAwaitingTokens[].millTail.run.then.asked.trigger.Object.Types[]	string
+movesAwaitingTokens[].millTail.run.then.asked.trigger.aboutPlayer	custom(uuid.UUID)
 movesAwaitingTokens[].millTail.run.then.asked.trigger.colorsAmongYours	number:int
 movesAwaitingTokens[].millTail.run.then.asked.trigger.inPlace	bool
 movesAwaitingTokens[].millTail.run.then.asked.xValue	number:int
@@ -57419,6 +57496,7 @@ movesAwaitingTokens[].millTail.then.asked.targets[].epoch	number:int
 movesAwaitingTokens[].millTail.then.asked.targets[].splice	number:int
 movesAwaitingTokens[].millTail.then.asked.trigger	object
 movesAwaitingTokens[].millTail.then.asked.trigger.Event	object
+movesAwaitingTokens[].millTail.then.asked.trigger.Event.about_player	custom(uuid.UUID)
 movesAwaitingTokens[].millTail.then.asked.trigger.Event.activated_from	string
 movesAwaitingTokens[].millTail.then.asked.trigger.Event.actor	custom(uuid.UUID)
 movesAwaitingTokens[].millTail.then.asked.trigger.Event.additional_cost_paid	bool
@@ -57590,6 +57668,7 @@ movesAwaitingTokens[].millTail.then.asked.trigger.Object.Supertypes[]	string
 movesAwaitingTokens[].millTail.then.asked.trigger.Object.Token	bool
 movesAwaitingTokens[].millTail.then.asked.trigger.Object.Types	array
 movesAwaitingTokens[].millTail.then.asked.trigger.Object.Types[]	string
+movesAwaitingTokens[].millTail.then.asked.trigger.aboutPlayer	custom(uuid.UUID)
 movesAwaitingTokens[].millTail.then.asked.trigger.colorsAmongYours	number:int
 movesAwaitingTokens[].millTail.then.asked.trigger.inPlace	bool
 movesAwaitingTokens[].millTail.then.asked.xValue	number:int
@@ -58942,6 +59021,7 @@ movesAwaitingTokens[].stackItem.targets[].epoch	number:int
 movesAwaitingTokens[].stackItem.targets[].splice	number:int
 movesAwaitingTokens[].stackItem.trigger	object
 movesAwaitingTokens[].stackItem.trigger.Event	object
+movesAwaitingTokens[].stackItem.trigger.Event.about_player	custom(uuid.UUID)
 movesAwaitingTokens[].stackItem.trigger.Event.activated_from	string
 movesAwaitingTokens[].stackItem.trigger.Event.actor	custom(uuid.UUID)
 movesAwaitingTokens[].stackItem.trigger.Event.additional_cost_paid	bool
@@ -59113,6 +59193,7 @@ movesAwaitingTokens[].stackItem.trigger.Object.Supertypes[]	string
 movesAwaitingTokens[].stackItem.trigger.Object.Token	bool
 movesAwaitingTokens[].stackItem.trigger.Object.Types	array
 movesAwaitingTokens[].stackItem.trigger.Object.Types[]	string
+movesAwaitingTokens[].stackItem.trigger.aboutPlayer	custom(uuid.UUID)
 movesAwaitingTokens[].stackItem.trigger.colorsAmongYours	number:int
 movesAwaitingTokens[].stackItem.trigger.inPlace	bool
 movesAwaitingTokens[].stackItem.uncopyable	bool
@@ -60334,6 +60415,7 @@ movesAwaitingTokens[].tokenTail.then.asked.targets[].epoch	number:int
 movesAwaitingTokens[].tokenTail.then.asked.targets[].splice	number:int
 movesAwaitingTokens[].tokenTail.then.asked.trigger	object
 movesAwaitingTokens[].tokenTail.then.asked.trigger.Event	object
+movesAwaitingTokens[].tokenTail.then.asked.trigger.Event.about_player	custom(uuid.UUID)
 movesAwaitingTokens[].tokenTail.then.asked.trigger.Event.activated_from	string
 movesAwaitingTokens[].tokenTail.then.asked.trigger.Event.actor	custom(uuid.UUID)
 movesAwaitingTokens[].tokenTail.then.asked.trigger.Event.additional_cost_paid	bool
@@ -60505,6 +60587,7 @@ movesAwaitingTokens[].tokenTail.then.asked.trigger.Object.Supertypes[]	string
 movesAwaitingTokens[].tokenTail.then.asked.trigger.Object.Token	bool
 movesAwaitingTokens[].tokenTail.then.asked.trigger.Object.Types	array
 movesAwaitingTokens[].tokenTail.then.asked.trigger.Object.Types[]	string
+movesAwaitingTokens[].tokenTail.then.asked.trigger.aboutPlayer	custom(uuid.UUID)
 movesAwaitingTokens[].tokenTail.then.asked.trigger.colorsAmongYours	number:int
 movesAwaitingTokens[].tokenTail.then.asked.trigger.inPlace	bool
 movesAwaitingTokens[].tokenTail.then.asked.xValue	number:int
@@ -64666,6 +64749,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.asked.targets[].epoch	number
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.asked.targets[].splice	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.asked.trigger	object
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.asked.trigger.Event	object
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.asked.trigger.Event.about_player	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.asked.trigger.Event.activated_from	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.asked.trigger.Event.actor	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.asked.trigger.Event.additional_cost_paid	bool
@@ -64837,6 +64921,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.asked.trigger.Object.Superty
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.asked.trigger.Object.Token	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.asked.trigger.Object.Types	array
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.asked.trigger.Object.Types[]	string
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.asked.trigger.aboutPlayer	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.asked.trigger.colorsAmongYours	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.asked.trigger.inPlace	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.asked.xValue	number:int
@@ -65559,6 +65644,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.asked.targets[].epoch	
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.asked.targets[].splice	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.asked.trigger	object
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.asked.trigger.Event	object
+movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.about_player	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.activated_from	string
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.actor	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.additional_cost_paid	bool
@@ -65730,6 +65816,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.asked.trigger.Object.S
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.asked.trigger.Object.Token	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.asked.trigger.Object.Types	array
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.asked.trigger.Object.Types[]	string
+movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.asked.trigger.aboutPlayer	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.asked.trigger.colorsAmongYours	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.asked.trigger.inPlace	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.asked.xValue	number:int
@@ -66412,6 +66499,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.then.asked.targets[].epoch	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.then.asked.targets[].splice	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.then.asked.trigger	object
 movesAwaitingTokens[].zoneRoute.batchLegs.then.asked.trigger.Event	object
+movesAwaitingTokens[].zoneRoute.batchLegs.then.asked.trigger.Event.about_player	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.batchLegs.then.asked.trigger.Event.activated_from	string
 movesAwaitingTokens[].zoneRoute.batchLegs.then.asked.trigger.Event.actor	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.batchLegs.then.asked.trigger.Event.additional_cost_paid	bool
@@ -66583,6 +66671,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.then.asked.trigger.Object.Supertypes[]
 movesAwaitingTokens[].zoneRoute.batchLegs.then.asked.trigger.Object.Token	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.then.asked.trigger.Object.Types	array
 movesAwaitingTokens[].zoneRoute.batchLegs.then.asked.trigger.Object.Types[]	string
+movesAwaitingTokens[].zoneRoute.batchLegs.then.asked.trigger.aboutPlayer	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.batchLegs.then.asked.trigger.colorsAmongYours	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.then.asked.trigger.inPlace	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.then.asked.xValue	number:int
@@ -67285,6 +67374,7 @@ movesAwaitingTokens[].zoneRoute.discardLegs.then.asked.targets[].epoch	number:in
 movesAwaitingTokens[].zoneRoute.discardLegs.then.asked.targets[].splice	number:int
 movesAwaitingTokens[].zoneRoute.discardLegs.then.asked.trigger	object
 movesAwaitingTokens[].zoneRoute.discardLegs.then.asked.trigger.Event	object
+movesAwaitingTokens[].zoneRoute.discardLegs.then.asked.trigger.Event.about_player	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.discardLegs.then.asked.trigger.Event.activated_from	string
 movesAwaitingTokens[].zoneRoute.discardLegs.then.asked.trigger.Event.actor	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.discardLegs.then.asked.trigger.Event.additional_cost_paid	bool
@@ -67456,6 +67546,7 @@ movesAwaitingTokens[].zoneRoute.discardLegs.then.asked.trigger.Object.Supertypes
 movesAwaitingTokens[].zoneRoute.discardLegs.then.asked.trigger.Object.Token	bool
 movesAwaitingTokens[].zoneRoute.discardLegs.then.asked.trigger.Object.Types	array
 movesAwaitingTokens[].zoneRoute.discardLegs.then.asked.trigger.Object.Types[]	string
+movesAwaitingTokens[].zoneRoute.discardLegs.then.asked.trigger.aboutPlayer	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.discardLegs.then.asked.trigger.colorsAmongYours	number:int
 movesAwaitingTokens[].zoneRoute.discardLegs.then.asked.trigger.inPlace	bool
 movesAwaitingTokens[].zoneRoute.discardLegs.then.asked.xValue	number:int
@@ -68262,6 +68353,7 @@ movesAwaitingTokens[].zoneRoute.faceDownLegs.then.asked.targets[].epoch	number:i
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.asked.targets[].splice	number:int
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.asked.trigger	object
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.asked.trigger.Event	object
+movesAwaitingTokens[].zoneRoute.faceDownLegs.then.asked.trigger.Event.about_player	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.asked.trigger.Event.activated_from	string
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.asked.trigger.Event.actor	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.asked.trigger.Event.additional_cost_paid	bool
@@ -68433,6 +68525,7 @@ movesAwaitingTokens[].zoneRoute.faceDownLegs.then.asked.trigger.Object.Supertype
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.asked.trigger.Object.Token	bool
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.asked.trigger.Object.Types	array
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.asked.trigger.Object.Types[]	string
+movesAwaitingTokens[].zoneRoute.faceDownLegs.then.asked.trigger.aboutPlayer	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.asked.trigger.colorsAmongYours	number:int
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.asked.trigger.inPlace	bool
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.asked.xValue	number:int
@@ -70577,6 +70670,7 @@ pausedModeWalk.item.targets[].epoch	number:int
 pausedModeWalk.item.targets[].splice	number:int
 pausedModeWalk.item.trigger	object
 pausedModeWalk.item.trigger.Event	object
+pausedModeWalk.item.trigger.Event.about_player	custom(uuid.UUID)
 pausedModeWalk.item.trigger.Event.activated_from	string
 pausedModeWalk.item.trigger.Event.actor	custom(uuid.UUID)
 pausedModeWalk.item.trigger.Event.additional_cost_paid	bool
@@ -70748,6 +70842,7 @@ pausedModeWalk.item.trigger.Object.Supertypes[]	string
 pausedModeWalk.item.trigger.Object.Token	bool
 pausedModeWalk.item.trigger.Object.Types	array
 pausedModeWalk.item.trigger.Object.Types[]	string
+pausedModeWalk.item.trigger.aboutPlayer	custom(uuid.UUID)
 pausedModeWalk.item.trigger.colorsAmongYours	number:int
 pausedModeWalk.item.trigger.inPlace	bool
 pausedModeWalk.item.uncopyable	bool
@@ -71034,6 +71129,7 @@ pausedResolutionTail.item.targets[].epoch	number:int
 pausedResolutionTail.item.targets[].splice	number:int
 pausedResolutionTail.item.trigger	object
 pausedResolutionTail.item.trigger.Event	object
+pausedResolutionTail.item.trigger.Event.about_player	custom(uuid.UUID)
 pausedResolutionTail.item.trigger.Event.activated_from	string
 pausedResolutionTail.item.trigger.Event.actor	custom(uuid.UUID)
 pausedResolutionTail.item.trigger.Event.additional_cost_paid	bool
@@ -71205,6 +71301,7 @@ pausedResolutionTail.item.trigger.Object.Supertypes[]	string
 pausedResolutionTail.item.trigger.Object.Token	bool
 pausedResolutionTail.item.trigger.Object.Types	array
 pausedResolutionTail.item.trigger.Object.Types[]	string
+pausedResolutionTail.item.trigger.aboutPlayer	custom(uuid.UUID)
 pausedResolutionTail.item.trigger.colorsAmongYours	number:int
 pausedResolutionTail.item.trigger.inPlace	bool
 pausedResolutionTail.item.uncopyable	bool
@@ -71484,6 +71581,7 @@ pausedStepWalk.item.targets[].epoch	number:int
 pausedStepWalk.item.targets[].splice	number:int
 pausedStepWalk.item.trigger	object
 pausedStepWalk.item.trigger.Event	object
+pausedStepWalk.item.trigger.Event.about_player	custom(uuid.UUID)
 pausedStepWalk.item.trigger.Event.activated_from	string
 pausedStepWalk.item.trigger.Event.actor	custom(uuid.UUID)
 pausedStepWalk.item.trigger.Event.additional_cost_paid	bool
@@ -71655,6 +71753,7 @@ pausedStepWalk.item.trigger.Object.Supertypes[]	string
 pausedStepWalk.item.trigger.Object.Token	bool
 pausedStepWalk.item.trigger.Object.Types	array
 pausedStepWalk.item.trigger.Object.Types[]	string
+pausedStepWalk.item.trigger.aboutPlayer	custom(uuid.UUID)
 pausedStepWalk.item.trigger.colorsAmongYours	number:int
 pausedStepWalk.item.trigger.inPlace	bool
 pausedStepWalk.item.uncopyable	bool
@@ -71736,6 +71835,7 @@ pendingChoices[].asked.targets[].epoch	number:int
 pendingChoices[].asked.targets[].splice	number:int
 pendingChoices[].asked.trigger	object
 pendingChoices[].asked.trigger.Event	object
+pendingChoices[].asked.trigger.Event.about_player	custom(uuid.UUID)
 pendingChoices[].asked.trigger.Event.activated_from	string
 pendingChoices[].asked.trigger.Event.actor	custom(uuid.UUID)
 pendingChoices[].asked.trigger.Event.additional_cost_paid	bool
@@ -71907,6 +72007,7 @@ pendingChoices[].asked.trigger.Object.Supertypes[]	string
 pendingChoices[].asked.trigger.Object.Token	bool
 pendingChoices[].asked.trigger.Object.Types	array
 pendingChoices[].asked.trigger.Object.Types[]	string
+pendingChoices[].asked.trigger.aboutPlayer	custom(uuid.UUID)
 pendingChoices[].asked.trigger.colorsAmongYours	number:int
 pendingChoices[].asked.trigger.inPlace	bool
 pendingChoices[].asked.xValue	number:int
@@ -74497,6 +74598,7 @@ pendingChoices[].attackSplit.tail.asked.targets[].epoch	number:int
 pendingChoices[].attackSplit.tail.asked.targets[].splice	number:int
 pendingChoices[].attackSplit.tail.asked.trigger	object
 pendingChoices[].attackSplit.tail.asked.trigger.Event	object
+pendingChoices[].attackSplit.tail.asked.trigger.Event.about_player	custom(uuid.UUID)
 pendingChoices[].attackSplit.tail.asked.trigger.Event.activated_from	string
 pendingChoices[].attackSplit.tail.asked.trigger.Event.actor	custom(uuid.UUID)
 pendingChoices[].attackSplit.tail.asked.trigger.Event.additional_cost_paid	bool
@@ -74668,6 +74770,7 @@ pendingChoices[].attackSplit.tail.asked.trigger.Object.Supertypes[]	string
 pendingChoices[].attackSplit.tail.asked.trigger.Object.Token	bool
 pendingChoices[].attackSplit.tail.asked.trigger.Object.Types	array
 pendingChoices[].attackSplit.tail.asked.trigger.Object.Types[]	string
+pendingChoices[].attackSplit.tail.asked.trigger.aboutPlayer	custom(uuid.UUID)
 pendingChoices[].attackSplit.tail.asked.trigger.colorsAmongYours	number:int
 pendingChoices[].attackSplit.tail.asked.trigger.inPlace	bool
 pendingChoices[].attackSplit.tail.asked.xValue	number:int
@@ -76766,6 +76869,7 @@ pendingChoices[].copyWalk.item.targets[].epoch	number:int
 pendingChoices[].copyWalk.item.targets[].splice	number:int
 pendingChoices[].copyWalk.item.trigger	object
 pendingChoices[].copyWalk.item.trigger.Event	object
+pendingChoices[].copyWalk.item.trigger.Event.about_player	custom(uuid.UUID)
 pendingChoices[].copyWalk.item.trigger.Event.activated_from	string
 pendingChoices[].copyWalk.item.trigger.Event.actor	custom(uuid.UUID)
 pendingChoices[].copyWalk.item.trigger.Event.additional_cost_paid	bool
@@ -76937,6 +77041,7 @@ pendingChoices[].copyWalk.item.trigger.Object.Supertypes[]	string
 pendingChoices[].copyWalk.item.trigger.Object.Token	bool
 pendingChoices[].copyWalk.item.trigger.Object.Types	array
 pendingChoices[].copyWalk.item.trigger.Object.Types[]	string
+pendingChoices[].copyWalk.item.trigger.aboutPlayer	custom(uuid.UUID)
 pendingChoices[].copyWalk.item.trigger.colorsAmongYours	number:int
 pendingChoices[].copyWalk.item.trigger.inPlace	bool
 pendingChoices[].copyWalk.item.uncopyable	bool
@@ -78668,6 +78773,7 @@ pendingChoices[].diceRoll.coin.asked.targets[].epoch	number:int
 pendingChoices[].diceRoll.coin.asked.targets[].splice	number:int
 pendingChoices[].diceRoll.coin.asked.trigger	object
 pendingChoices[].diceRoll.coin.asked.trigger.Event	object
+pendingChoices[].diceRoll.coin.asked.trigger.Event.about_player	custom(uuid.UUID)
 pendingChoices[].diceRoll.coin.asked.trigger.Event.activated_from	string
 pendingChoices[].diceRoll.coin.asked.trigger.Event.actor	custom(uuid.UUID)
 pendingChoices[].diceRoll.coin.asked.trigger.Event.additional_cost_paid	bool
@@ -78839,6 +78945,7 @@ pendingChoices[].diceRoll.coin.asked.trigger.Object.Supertypes[]	string
 pendingChoices[].diceRoll.coin.asked.trigger.Object.Token	bool
 pendingChoices[].diceRoll.coin.asked.trigger.Object.Types	array
 pendingChoices[].diceRoll.coin.asked.trigger.Object.Types[]	string
+pendingChoices[].diceRoll.coin.asked.trigger.aboutPlayer	custom(uuid.UUID)
 pendingChoices[].diceRoll.coin.asked.trigger.colorsAmongYours	number:int
 pendingChoices[].diceRoll.coin.asked.trigger.inPlace	bool
 pendingChoices[].diceRoll.coin.asked.xValue	number:int
@@ -78907,6 +79014,7 @@ pendingChoices[].diceRoll.coin.then.asked.targets[].epoch	number:int
 pendingChoices[].diceRoll.coin.then.asked.targets[].splice	number:int
 pendingChoices[].diceRoll.coin.then.asked.trigger	object
 pendingChoices[].diceRoll.coin.then.asked.trigger.Event	object
+pendingChoices[].diceRoll.coin.then.asked.trigger.Event.about_player	custom(uuid.UUID)
 pendingChoices[].diceRoll.coin.then.asked.trigger.Event.activated_from	string
 pendingChoices[].diceRoll.coin.then.asked.trigger.Event.actor	custom(uuid.UUID)
 pendingChoices[].diceRoll.coin.then.asked.trigger.Event.additional_cost_paid	bool
@@ -79078,6 +79186,7 @@ pendingChoices[].diceRoll.coin.then.asked.trigger.Object.Supertypes[]	string
 pendingChoices[].diceRoll.coin.then.asked.trigger.Object.Token	bool
 pendingChoices[].diceRoll.coin.then.asked.trigger.Object.Types	array
 pendingChoices[].diceRoll.coin.then.asked.trigger.Object.Types[]	string
+pendingChoices[].diceRoll.coin.then.asked.trigger.aboutPlayer	custom(uuid.UUID)
 pendingChoices[].diceRoll.coin.then.asked.trigger.colorsAmongYours	number:int
 pendingChoices[].diceRoll.coin.then.asked.trigger.inPlace	bool
 pendingChoices[].diceRoll.coin.then.asked.xValue	number:int
@@ -79788,6 +79897,7 @@ pendingChoices[].diceRoll.resumeCoin.asked.targets[].epoch	number:int
 pendingChoices[].diceRoll.resumeCoin.asked.targets[].splice	number:int
 pendingChoices[].diceRoll.resumeCoin.asked.trigger	object
 pendingChoices[].diceRoll.resumeCoin.asked.trigger.Event	object
+pendingChoices[].diceRoll.resumeCoin.asked.trigger.Event.about_player	custom(uuid.UUID)
 pendingChoices[].diceRoll.resumeCoin.asked.trigger.Event.activated_from	string
 pendingChoices[].diceRoll.resumeCoin.asked.trigger.Event.actor	custom(uuid.UUID)
 pendingChoices[].diceRoll.resumeCoin.asked.trigger.Event.additional_cost_paid	bool
@@ -79959,6 +80069,7 @@ pendingChoices[].diceRoll.resumeCoin.asked.trigger.Object.Supertypes[]	string
 pendingChoices[].diceRoll.resumeCoin.asked.trigger.Object.Token	bool
 pendingChoices[].diceRoll.resumeCoin.asked.trigger.Object.Types	array
 pendingChoices[].diceRoll.resumeCoin.asked.trigger.Object.Types[]	string
+pendingChoices[].diceRoll.resumeCoin.asked.trigger.aboutPlayer	custom(uuid.UUID)
 pendingChoices[].diceRoll.resumeCoin.asked.trigger.colorsAmongYours	number:int
 pendingChoices[].diceRoll.resumeCoin.asked.trigger.inPlace	bool
 pendingChoices[].diceRoll.resumeCoin.asked.xValue	number:int
@@ -80027,6 +80138,7 @@ pendingChoices[].diceRoll.resumeCoin.then.asked.targets[].epoch	number:int
 pendingChoices[].diceRoll.resumeCoin.then.asked.targets[].splice	number:int
 pendingChoices[].diceRoll.resumeCoin.then.asked.trigger	object
 pendingChoices[].diceRoll.resumeCoin.then.asked.trigger.Event	object
+pendingChoices[].diceRoll.resumeCoin.then.asked.trigger.Event.about_player	custom(uuid.UUID)
 pendingChoices[].diceRoll.resumeCoin.then.asked.trigger.Event.activated_from	string
 pendingChoices[].diceRoll.resumeCoin.then.asked.trigger.Event.actor	custom(uuid.UUID)
 pendingChoices[].diceRoll.resumeCoin.then.asked.trigger.Event.additional_cost_paid	bool
@@ -80198,6 +80310,7 @@ pendingChoices[].diceRoll.resumeCoin.then.asked.trigger.Object.Supertypes[]	stri
 pendingChoices[].diceRoll.resumeCoin.then.asked.trigger.Object.Token	bool
 pendingChoices[].diceRoll.resumeCoin.then.asked.trigger.Object.Types	array
 pendingChoices[].diceRoll.resumeCoin.then.asked.trigger.Object.Types[]	string
+pendingChoices[].diceRoll.resumeCoin.then.asked.trigger.aboutPlayer	custom(uuid.UUID)
 pendingChoices[].diceRoll.resumeCoin.then.asked.trigger.colorsAmongYours	number:int
 pendingChoices[].diceRoll.resumeCoin.then.asked.trigger.inPlace	bool
 pendingChoices[].diceRoll.resumeCoin.then.asked.xValue	number:int
@@ -80894,6 +81007,7 @@ pendingChoices[].diceRoll.then.asked.targets[].epoch	number:int
 pendingChoices[].diceRoll.then.asked.targets[].splice	number:int
 pendingChoices[].diceRoll.then.asked.trigger	object
 pendingChoices[].diceRoll.then.asked.trigger.Event	object
+pendingChoices[].diceRoll.then.asked.trigger.Event.about_player	custom(uuid.UUID)
 pendingChoices[].diceRoll.then.asked.trigger.Event.activated_from	string
 pendingChoices[].diceRoll.then.asked.trigger.Event.actor	custom(uuid.UUID)
 pendingChoices[].diceRoll.then.asked.trigger.Event.additional_cost_paid	bool
@@ -81065,6 +81179,7 @@ pendingChoices[].diceRoll.then.asked.trigger.Object.Supertypes[]	string
 pendingChoices[].diceRoll.then.asked.trigger.Object.Token	bool
 pendingChoices[].diceRoll.then.asked.trigger.Object.Types	array
 pendingChoices[].diceRoll.then.asked.trigger.Object.Types[]	string
+pendingChoices[].diceRoll.then.asked.trigger.aboutPlayer	custom(uuid.UUID)
 pendingChoices[].diceRoll.then.asked.trigger.colorsAmongYours	number:int
 pendingChoices[].diceRoll.then.asked.trigger.inPlace	bool
 pendingChoices[].diceRoll.then.asked.xValue	number:int
@@ -82614,6 +82729,7 @@ pendingChoices[].divideShield.walk.each.asked.targets[].epoch	number:int
 pendingChoices[].divideShield.walk.each.asked.targets[].splice	number:int
 pendingChoices[].divideShield.walk.each.asked.trigger	object
 pendingChoices[].divideShield.walk.each.asked.trigger.Event	object
+pendingChoices[].divideShield.walk.each.asked.trigger.Event.about_player	custom(uuid.UUID)
 pendingChoices[].divideShield.walk.each.asked.trigger.Event.activated_from	string
 pendingChoices[].divideShield.walk.each.asked.trigger.Event.actor	custom(uuid.UUID)
 pendingChoices[].divideShield.walk.each.asked.trigger.Event.additional_cost_paid	bool
@@ -82785,6 +82901,7 @@ pendingChoices[].divideShield.walk.each.asked.trigger.Object.Supertypes[]	string
 pendingChoices[].divideShield.walk.each.asked.trigger.Object.Token	bool
 pendingChoices[].divideShield.walk.each.asked.trigger.Object.Types	array
 pendingChoices[].divideShield.walk.each.asked.trigger.Object.Types[]	string
+pendingChoices[].divideShield.walk.each.asked.trigger.aboutPlayer	custom(uuid.UUID)
 pendingChoices[].divideShield.walk.each.asked.trigger.colorsAmongYours	number:int
 pendingChoices[].divideShield.walk.each.asked.trigger.inPlace	bool
 pendingChoices[].divideShield.walk.each.asked.xValue	number:int
@@ -83469,6 +83586,7 @@ pendingChoices[].divideShield.walk.then.asked.targets[].epoch	number:int
 pendingChoices[].divideShield.walk.then.asked.targets[].splice	number:int
 pendingChoices[].divideShield.walk.then.asked.trigger	object
 pendingChoices[].divideShield.walk.then.asked.trigger.Event	object
+pendingChoices[].divideShield.walk.then.asked.trigger.Event.about_player	custom(uuid.UUID)
 pendingChoices[].divideShield.walk.then.asked.trigger.Event.activated_from	string
 pendingChoices[].divideShield.walk.then.asked.trigger.Event.actor	custom(uuid.UUID)
 pendingChoices[].divideShield.walk.then.asked.trigger.Event.additional_cost_paid	bool
@@ -83640,6 +83758,7 @@ pendingChoices[].divideShield.walk.then.asked.trigger.Object.Supertypes[]	string
 pendingChoices[].divideShield.walk.then.asked.trigger.Object.Token	bool
 pendingChoices[].divideShield.walk.then.asked.trigger.Object.Types	array
 pendingChoices[].divideShield.walk.then.asked.trigger.Object.Types[]	string
+pendingChoices[].divideShield.walk.then.asked.trigger.aboutPlayer	custom(uuid.UUID)
 pendingChoices[].divideShield.walk.then.asked.trigger.colorsAmongYours	number:int
 pendingChoices[].divideShield.walk.then.asked.trigger.inPlace	bool
 pendingChoices[].divideShield.walk.then.asked.xValue	number:int
@@ -84331,6 +84450,7 @@ pendingChoices[].libraryOrder.then.asked.targets[].epoch	number:int
 pendingChoices[].libraryOrder.then.asked.targets[].splice	number:int
 pendingChoices[].libraryOrder.then.asked.trigger	object
 pendingChoices[].libraryOrder.then.asked.trigger.Event	object
+pendingChoices[].libraryOrder.then.asked.trigger.Event.about_player	custom(uuid.UUID)
 pendingChoices[].libraryOrder.then.asked.trigger.Event.activated_from	string
 pendingChoices[].libraryOrder.then.asked.trigger.Event.actor	custom(uuid.UUID)
 pendingChoices[].libraryOrder.then.asked.trigger.Event.additional_cost_paid	bool
@@ -84502,6 +84622,7 @@ pendingChoices[].libraryOrder.then.asked.trigger.Object.Supertypes[]	string
 pendingChoices[].libraryOrder.then.asked.trigger.Object.Token	bool
 pendingChoices[].libraryOrder.then.asked.trigger.Object.Types	array
 pendingChoices[].libraryOrder.then.asked.trigger.Object.Types[]	string
+pendingChoices[].libraryOrder.then.asked.trigger.aboutPlayer	custom(uuid.UUID)
 pendingChoices[].libraryOrder.then.asked.trigger.colorsAmongYours	number:int
 pendingChoices[].libraryOrder.then.asked.trigger.inPlace	bool
 pendingChoices[].libraryOrder.then.asked.xValue	number:int
@@ -85256,6 +85377,7 @@ pendingChoices[].nameThen.asked.targets[].epoch	number:int
 pendingChoices[].nameThen.asked.targets[].splice	number:int
 pendingChoices[].nameThen.asked.trigger	object
 pendingChoices[].nameThen.asked.trigger.Event	object
+pendingChoices[].nameThen.asked.trigger.Event.about_player	custom(uuid.UUID)
 pendingChoices[].nameThen.asked.trigger.Event.activated_from	string
 pendingChoices[].nameThen.asked.trigger.Event.actor	custom(uuid.UUID)
 pendingChoices[].nameThen.asked.trigger.Event.additional_cost_paid	bool
@@ -85427,6 +85549,7 @@ pendingChoices[].nameThen.asked.trigger.Object.Supertypes[]	string
 pendingChoices[].nameThen.asked.trigger.Object.Token	bool
 pendingChoices[].nameThen.asked.trigger.Object.Types	array
 pendingChoices[].nameThen.asked.trigger.Object.Types[]	string
+pendingChoices[].nameThen.asked.trigger.aboutPlayer	custom(uuid.UUID)
 pendingChoices[].nameThen.asked.trigger.colorsAmongYours	number:int
 pendingChoices[].nameThen.asked.trigger.inPlace	bool
 pendingChoices[].nameThen.asked.xValue	number:int
@@ -86123,6 +86246,7 @@ pendingChoices[].ordered.asked.targets[].epoch	number:int
 pendingChoices[].ordered.asked.targets[].splice	number:int
 pendingChoices[].ordered.asked.trigger	object
 pendingChoices[].ordered.asked.trigger.Event	object
+pendingChoices[].ordered.asked.trigger.Event.about_player	custom(uuid.UUID)
 pendingChoices[].ordered.asked.trigger.Event.activated_from	string
 pendingChoices[].ordered.asked.trigger.Event.actor	custom(uuid.UUID)
 pendingChoices[].ordered.asked.trigger.Event.additional_cost_paid	bool
@@ -86294,6 +86418,7 @@ pendingChoices[].ordered.asked.trigger.Object.Supertypes[]	string
 pendingChoices[].ordered.asked.trigger.Object.Token	bool
 pendingChoices[].ordered.asked.trigger.Object.Types	array
 pendingChoices[].ordered.asked.trigger.Object.Types[]	string
+pendingChoices[].ordered.asked.trigger.aboutPlayer	custom(uuid.UUID)
 pendingChoices[].ordered.asked.trigger.colorsAmongYours	number:int
 pendingChoices[].ordered.asked.trigger.inPlace	bool
 pendingChoices[].ordered.asked.xValue	number:int
@@ -86733,6 +86858,7 @@ pendingChoices[].pickTail.asked.targets[].epoch	number:int
 pendingChoices[].pickTail.asked.targets[].splice	number:int
 pendingChoices[].pickTail.asked.trigger	object
 pendingChoices[].pickTail.asked.trigger.Event	object
+pendingChoices[].pickTail.asked.trigger.Event.about_player	custom(uuid.UUID)
 pendingChoices[].pickTail.asked.trigger.Event.activated_from	string
 pendingChoices[].pickTail.asked.trigger.Event.actor	custom(uuid.UUID)
 pendingChoices[].pickTail.asked.trigger.Event.additional_cost_paid	bool
@@ -86904,6 +87030,7 @@ pendingChoices[].pickTail.asked.trigger.Object.Supertypes[]	string
 pendingChoices[].pickTail.asked.trigger.Object.Token	bool
 pendingChoices[].pickTail.asked.trigger.Object.Types	array
 pendingChoices[].pickTail.asked.trigger.Object.Types[]	string
+pendingChoices[].pickTail.asked.trigger.aboutPlayer	custom(uuid.UUID)
 pendingChoices[].pickTail.asked.trigger.colorsAmongYours	number:int
 pendingChoices[].pickTail.asked.trigger.inPlace	bool
 pendingChoices[].pickTail.asked.xValue	number:int
@@ -87640,6 +87767,7 @@ pendingChoices[].replacementResume.event.counterTail.then.asked.targets[].epoch	
 pendingChoices[].replacementResume.event.counterTail.then.asked.targets[].splice	number:int
 pendingChoices[].replacementResume.event.counterTail.then.asked.trigger	object
 pendingChoices[].replacementResume.event.counterTail.then.asked.trigger.Event	object
+pendingChoices[].replacementResume.event.counterTail.then.asked.trigger.Event.about_player	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.counterTail.then.asked.trigger.Event.activated_from	string
 pendingChoices[].replacementResume.event.counterTail.then.asked.trigger.Event.actor	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.counterTail.then.asked.trigger.Event.additional_cost_paid	bool
@@ -87811,6 +87939,7 @@ pendingChoices[].replacementResume.event.counterTail.then.asked.trigger.Object.S
 pendingChoices[].replacementResume.event.counterTail.then.asked.trigger.Object.Token	bool
 pendingChoices[].replacementResume.event.counterTail.then.asked.trigger.Object.Types	array
 pendingChoices[].replacementResume.event.counterTail.then.asked.trigger.Object.Types[]	string
+pendingChoices[].replacementResume.event.counterTail.then.asked.trigger.aboutPlayer	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.counterTail.then.asked.trigger.colorsAmongYours	number:int
 pendingChoices[].replacementResume.event.counterTail.then.asked.trigger.inPlace	bool
 pendingChoices[].replacementResume.event.counterTail.then.asked.xValue	number:int
@@ -88504,6 +88633,7 @@ pendingChoices[].replacementResume.event.damageTail.each.each.asked.targets[].ep
 pendingChoices[].replacementResume.event.damageTail.each.each.asked.targets[].splice	number:int
 pendingChoices[].replacementResume.event.damageTail.each.each.asked.trigger	object
 pendingChoices[].replacementResume.event.damageTail.each.each.asked.trigger.Event	object
+pendingChoices[].replacementResume.event.damageTail.each.each.asked.trigger.Event.about_player	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.damageTail.each.each.asked.trigger.Event.activated_from	string
 pendingChoices[].replacementResume.event.damageTail.each.each.asked.trigger.Event.actor	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.damageTail.each.each.asked.trigger.Event.additional_cost_paid	bool
@@ -88675,6 +88805,7 @@ pendingChoices[].replacementResume.event.damageTail.each.each.asked.trigger.Obje
 pendingChoices[].replacementResume.event.damageTail.each.each.asked.trigger.Object.Token	bool
 pendingChoices[].replacementResume.event.damageTail.each.each.asked.trigger.Object.Types	array
 pendingChoices[].replacementResume.event.damageTail.each.each.asked.trigger.Object.Types[]	string
+pendingChoices[].replacementResume.event.damageTail.each.each.asked.trigger.aboutPlayer	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.damageTail.each.each.asked.trigger.colorsAmongYours	number:int
 pendingChoices[].replacementResume.event.damageTail.each.each.asked.trigger.inPlace	bool
 pendingChoices[].replacementResume.event.damageTail.each.each.asked.xValue	number:int
@@ -89359,6 +89490,7 @@ pendingChoices[].replacementResume.event.damageTail.each.then.asked.targets[].ep
 pendingChoices[].replacementResume.event.damageTail.each.then.asked.targets[].splice	number:int
 pendingChoices[].replacementResume.event.damageTail.each.then.asked.trigger	object
 pendingChoices[].replacementResume.event.damageTail.each.then.asked.trigger.Event	object
+pendingChoices[].replacementResume.event.damageTail.each.then.asked.trigger.Event.about_player	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.damageTail.each.then.asked.trigger.Event.activated_from	string
 pendingChoices[].replacementResume.event.damageTail.each.then.asked.trigger.Event.actor	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.damageTail.each.then.asked.trigger.Event.additional_cost_paid	bool
@@ -89530,6 +89662,7 @@ pendingChoices[].replacementResume.event.damageTail.each.then.asked.trigger.Obje
 pendingChoices[].replacementResume.event.damageTail.each.then.asked.trigger.Object.Token	bool
 pendingChoices[].replacementResume.event.damageTail.each.then.asked.trigger.Object.Types	array
 pendingChoices[].replacementResume.event.damageTail.each.then.asked.trigger.Object.Types[]	string
+pendingChoices[].replacementResume.event.damageTail.each.then.asked.trigger.aboutPlayer	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.damageTail.each.then.asked.trigger.colorsAmongYours	number:int
 pendingChoices[].replacementResume.event.damageTail.each.then.asked.trigger.inPlace	bool
 pendingChoices[].replacementResume.event.damageTail.each.then.asked.xValue	number:int
@@ -90628,6 +90761,7 @@ pendingChoices[].replacementResume.event.damageTail.then.asked.targets[].epoch	n
 pendingChoices[].replacementResume.event.damageTail.then.asked.targets[].splice	number:int
 pendingChoices[].replacementResume.event.damageTail.then.asked.trigger	object
 pendingChoices[].replacementResume.event.damageTail.then.asked.trigger.Event	object
+pendingChoices[].replacementResume.event.damageTail.then.asked.trigger.Event.about_player	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.damageTail.then.asked.trigger.Event.activated_from	string
 pendingChoices[].replacementResume.event.damageTail.then.asked.trigger.Event.actor	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.damageTail.then.asked.trigger.Event.additional_cost_paid	bool
@@ -90799,6 +90933,7 @@ pendingChoices[].replacementResume.event.damageTail.then.asked.trigger.Object.Su
 pendingChoices[].replacementResume.event.damageTail.then.asked.trigger.Object.Token	bool
 pendingChoices[].replacementResume.event.damageTail.then.asked.trigger.Object.Types	array
 pendingChoices[].replacementResume.event.damageTail.then.asked.trigger.Object.Types[]	string
+pendingChoices[].replacementResume.event.damageTail.then.asked.trigger.aboutPlayer	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.damageTail.then.asked.trigger.colorsAmongYours	number:int
 pendingChoices[].replacementResume.event.damageTail.then.asked.trigger.inPlace	bool
 pendingChoices[].replacementResume.event.damageTail.then.asked.xValue	number:int
@@ -91667,6 +91802,7 @@ pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.asked
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.asked.targets[].splice	number:int
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.asked.trigger	object
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.asked.trigger.Event	object
+pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.asked.trigger.Event.about_player	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.asked.trigger.Event.activated_from	string
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.asked.trigger.Event.actor	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.asked.trigger.Event.additional_cost_paid	bool
@@ -91838,6 +91974,7 @@ pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.asked
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.asked.trigger.Object.Token	bool
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.asked.trigger.Object.Types	array
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.asked.trigger.Object.Types[]	string
+pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.asked.trigger.aboutPlayer	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.asked.trigger.colorsAmongYours	number:int
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.asked.trigger.inPlace	bool
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.asked.xValue	number:int
@@ -92617,6 +92754,7 @@ pendingChoices[].replacementResume.event.entryTail.batch.then.asked.targets[].ep
 pendingChoices[].replacementResume.event.entryTail.batch.then.asked.targets[].splice	number:int
 pendingChoices[].replacementResume.event.entryTail.batch.then.asked.trigger	object
 pendingChoices[].replacementResume.event.entryTail.batch.then.asked.trigger.Event	object
+pendingChoices[].replacementResume.event.entryTail.batch.then.asked.trigger.Event.about_player	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.entryTail.batch.then.asked.trigger.Event.activated_from	string
 pendingChoices[].replacementResume.event.entryTail.batch.then.asked.trigger.Event.actor	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.entryTail.batch.then.asked.trigger.Event.additional_cost_paid	bool
@@ -92788,6 +92926,7 @@ pendingChoices[].replacementResume.event.entryTail.batch.then.asked.trigger.Obje
 pendingChoices[].replacementResume.event.entryTail.batch.then.asked.trigger.Object.Token	bool
 pendingChoices[].replacementResume.event.entryTail.batch.then.asked.trigger.Object.Types	array
 pendingChoices[].replacementResume.event.entryTail.batch.then.asked.trigger.Object.Types[]	string
+pendingChoices[].replacementResume.event.entryTail.batch.then.asked.trigger.aboutPlayer	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.entryTail.batch.then.asked.trigger.colorsAmongYours	number:int
 pendingChoices[].replacementResume.event.entryTail.batch.then.asked.trigger.inPlace	bool
 pendingChoices[].replacementResume.event.entryTail.batch.then.asked.xValue	number:int
@@ -93472,6 +93611,7 @@ pendingChoices[].replacementResume.event.entryTail.keyed.asked.targets[].epoch	n
 pendingChoices[].replacementResume.event.entryTail.keyed.asked.targets[].splice	number:int
 pendingChoices[].replacementResume.event.entryTail.keyed.asked.trigger	object
 pendingChoices[].replacementResume.event.entryTail.keyed.asked.trigger.Event	object
+pendingChoices[].replacementResume.event.entryTail.keyed.asked.trigger.Event.about_player	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.entryTail.keyed.asked.trigger.Event.activated_from	string
 pendingChoices[].replacementResume.event.entryTail.keyed.asked.trigger.Event.actor	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.entryTail.keyed.asked.trigger.Event.additional_cost_paid	bool
@@ -93643,6 +93783,7 @@ pendingChoices[].replacementResume.event.entryTail.keyed.asked.trigger.Object.Su
 pendingChoices[].replacementResume.event.entryTail.keyed.asked.trigger.Object.Token	bool
 pendingChoices[].replacementResume.event.entryTail.keyed.asked.trigger.Object.Types	array
 pendingChoices[].replacementResume.event.entryTail.keyed.asked.trigger.Object.Types[]	string
+pendingChoices[].replacementResume.event.entryTail.keyed.asked.trigger.aboutPlayer	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.entryTail.keyed.asked.trigger.colorsAmongYours	number:int
 pendingChoices[].replacementResume.event.entryTail.keyed.asked.trigger.inPlace	bool
 pendingChoices[].replacementResume.event.entryTail.keyed.asked.xValue	number:int
@@ -94365,6 +94506,7 @@ pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.asked.ta
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.asked.targets[].splice	number:int
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.asked.trigger	object
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.asked.trigger.Event	object
+pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.asked.trigger.Event.about_player	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.asked.trigger.Event.activated_from	string
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.asked.trigger.Event.actor	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.asked.trigger.Event.additional_cost_paid	bool
@@ -94536,6 +94678,7 @@ pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.asked.tr
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.asked.trigger.Object.Token	bool
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.asked.trigger.Object.Types	array
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.asked.trigger.Object.Types[]	string
+pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.asked.trigger.aboutPlayer	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.asked.trigger.colorsAmongYours	number:int
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.asked.trigger.inPlace	bool
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.asked.xValue	number:int
@@ -95242,6 +95385,7 @@ pendingChoices[].replacementResume.event.entryTail.tokens.then.asked.targets[].e
 pendingChoices[].replacementResume.event.entryTail.tokens.then.asked.targets[].splice	number:int
 pendingChoices[].replacementResume.event.entryTail.tokens.then.asked.trigger	object
 pendingChoices[].replacementResume.event.entryTail.tokens.then.asked.trigger.Event	object
+pendingChoices[].replacementResume.event.entryTail.tokens.then.asked.trigger.Event.about_player	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.entryTail.tokens.then.asked.trigger.Event.activated_from	string
 pendingChoices[].replacementResume.event.entryTail.tokens.then.asked.trigger.Event.actor	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.entryTail.tokens.then.asked.trigger.Event.additional_cost_paid	bool
@@ -95413,6 +95557,7 @@ pendingChoices[].replacementResume.event.entryTail.tokens.then.asked.trigger.Obj
 pendingChoices[].replacementResume.event.entryTail.tokens.then.asked.trigger.Object.Token	bool
 pendingChoices[].replacementResume.event.entryTail.tokens.then.asked.trigger.Object.Types	array
 pendingChoices[].replacementResume.event.entryTail.tokens.then.asked.trigger.Object.Types[]	string
+pendingChoices[].replacementResume.event.entryTail.tokens.then.asked.trigger.aboutPlayer	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.entryTail.tokens.then.asked.trigger.colorsAmongYours	number:int
 pendingChoices[].replacementResume.event.entryTail.tokens.then.asked.trigger.inPlace	bool
 pendingChoices[].replacementResume.event.entryTail.tokens.then.asked.xValue	number:int
@@ -97286,6 +97431,7 @@ pendingChoices[].replacementResume.event.keywordActionTail.then.asked.targets[].
 pendingChoices[].replacementResume.event.keywordActionTail.then.asked.targets[].splice	number:int
 pendingChoices[].replacementResume.event.keywordActionTail.then.asked.trigger	object
 pendingChoices[].replacementResume.event.keywordActionTail.then.asked.trigger.Event	object
+pendingChoices[].replacementResume.event.keywordActionTail.then.asked.trigger.Event.about_player	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.keywordActionTail.then.asked.trigger.Event.activated_from	string
 pendingChoices[].replacementResume.event.keywordActionTail.then.asked.trigger.Event.actor	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.keywordActionTail.then.asked.trigger.Event.additional_cost_paid	bool
@@ -97457,6 +97603,7 @@ pendingChoices[].replacementResume.event.keywordActionTail.then.asked.trigger.Ob
 pendingChoices[].replacementResume.event.keywordActionTail.then.asked.trigger.Object.Token	bool
 pendingChoices[].replacementResume.event.keywordActionTail.then.asked.trigger.Object.Types	array
 pendingChoices[].replacementResume.event.keywordActionTail.then.asked.trigger.Object.Types[]	string
+pendingChoices[].replacementResume.event.keywordActionTail.then.asked.trigger.aboutPlayer	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.keywordActionTail.then.asked.trigger.colorsAmongYours	number:int
 pendingChoices[].replacementResume.event.keywordActionTail.then.asked.trigger.inPlace	bool
 pendingChoices[].replacementResume.event.keywordActionTail.then.asked.xValue	number:int
@@ -98170,6 +98317,7 @@ pendingChoices[].replacementResume.event.lifeTail.each.then.asked.targets[].epoc
 pendingChoices[].replacementResume.event.lifeTail.each.then.asked.targets[].splice	number:int
 pendingChoices[].replacementResume.event.lifeTail.each.then.asked.trigger	object
 pendingChoices[].replacementResume.event.lifeTail.each.then.asked.trigger.Event	object
+pendingChoices[].replacementResume.event.lifeTail.each.then.asked.trigger.Event.about_player	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.lifeTail.each.then.asked.trigger.Event.activated_from	string
 pendingChoices[].replacementResume.event.lifeTail.each.then.asked.trigger.Event.actor	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.lifeTail.each.then.asked.trigger.Event.additional_cost_paid	bool
@@ -98341,6 +98489,7 @@ pendingChoices[].replacementResume.event.lifeTail.each.then.asked.trigger.Object
 pendingChoices[].replacementResume.event.lifeTail.each.then.asked.trigger.Object.Token	bool
 pendingChoices[].replacementResume.event.lifeTail.each.then.asked.trigger.Object.Types	array
 pendingChoices[].replacementResume.event.lifeTail.each.then.asked.trigger.Object.Types[]	string
+pendingChoices[].replacementResume.event.lifeTail.each.then.asked.trigger.aboutPlayer	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.lifeTail.each.then.asked.trigger.colorsAmongYours	number:int
 pendingChoices[].replacementResume.event.lifeTail.each.then.asked.trigger.inPlace	bool
 pendingChoices[].replacementResume.event.lifeTail.each.then.asked.xValue	number:int
@@ -99028,6 +99177,7 @@ pendingChoices[].replacementResume.event.lifeTail.then.asked.targets[].epoch	num
 pendingChoices[].replacementResume.event.lifeTail.then.asked.targets[].splice	number:int
 pendingChoices[].replacementResume.event.lifeTail.then.asked.trigger	object
 pendingChoices[].replacementResume.event.lifeTail.then.asked.trigger.Event	object
+pendingChoices[].replacementResume.event.lifeTail.then.asked.trigger.Event.about_player	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.lifeTail.then.asked.trigger.Event.activated_from	string
 pendingChoices[].replacementResume.event.lifeTail.then.asked.trigger.Event.actor	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.lifeTail.then.asked.trigger.Event.additional_cost_paid	bool
@@ -99199,6 +99349,7 @@ pendingChoices[].replacementResume.event.lifeTail.then.asked.trigger.Object.Supe
 pendingChoices[].replacementResume.event.lifeTail.then.asked.trigger.Object.Token	bool
 pendingChoices[].replacementResume.event.lifeTail.then.asked.trigger.Object.Types	array
 pendingChoices[].replacementResume.event.lifeTail.then.asked.trigger.Object.Types[]	string
+pendingChoices[].replacementResume.event.lifeTail.then.asked.trigger.aboutPlayer	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.lifeTail.then.asked.trigger.colorsAmongYours	number:int
 pendingChoices[].replacementResume.event.lifeTail.then.asked.trigger.inPlace	bool
 pendingChoices[].replacementResume.event.lifeTail.then.asked.xValue	number:int
@@ -102184,6 +102335,7 @@ pendingChoices[].replacementResume.event.millTail.run.then.asked.targets[].epoch
 pendingChoices[].replacementResume.event.millTail.run.then.asked.targets[].splice	number:int
 pendingChoices[].replacementResume.event.millTail.run.then.asked.trigger	object
 pendingChoices[].replacementResume.event.millTail.run.then.asked.trigger.Event	object
+pendingChoices[].replacementResume.event.millTail.run.then.asked.trigger.Event.about_player	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.millTail.run.then.asked.trigger.Event.activated_from	string
 pendingChoices[].replacementResume.event.millTail.run.then.asked.trigger.Event.actor	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.millTail.run.then.asked.trigger.Event.additional_cost_paid	bool
@@ -102355,6 +102507,7 @@ pendingChoices[].replacementResume.event.millTail.run.then.asked.trigger.Object.
 pendingChoices[].replacementResume.event.millTail.run.then.asked.trigger.Object.Token	bool
 pendingChoices[].replacementResume.event.millTail.run.then.asked.trigger.Object.Types	array
 pendingChoices[].replacementResume.event.millTail.run.then.asked.trigger.Object.Types[]	string
+pendingChoices[].replacementResume.event.millTail.run.then.asked.trigger.aboutPlayer	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.millTail.run.then.asked.trigger.colorsAmongYours	number:int
 pendingChoices[].replacementResume.event.millTail.run.then.asked.trigger.inPlace	bool
 pendingChoices[].replacementResume.event.millTail.run.then.asked.xValue	number:int
@@ -103037,6 +103190,7 @@ pendingChoices[].replacementResume.event.millTail.then.asked.targets[].epoch	num
 pendingChoices[].replacementResume.event.millTail.then.asked.targets[].splice	number:int
 pendingChoices[].replacementResume.event.millTail.then.asked.trigger	object
 pendingChoices[].replacementResume.event.millTail.then.asked.trigger.Event	object
+pendingChoices[].replacementResume.event.millTail.then.asked.trigger.Event.about_player	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.millTail.then.asked.trigger.Event.activated_from	string
 pendingChoices[].replacementResume.event.millTail.then.asked.trigger.Event.actor	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.millTail.then.asked.trigger.Event.additional_cost_paid	bool
@@ -103208,6 +103362,7 @@ pendingChoices[].replacementResume.event.millTail.then.asked.trigger.Object.Supe
 pendingChoices[].replacementResume.event.millTail.then.asked.trigger.Object.Token	bool
 pendingChoices[].replacementResume.event.millTail.then.asked.trigger.Object.Types	array
 pendingChoices[].replacementResume.event.millTail.then.asked.trigger.Object.Types[]	string
+pendingChoices[].replacementResume.event.millTail.then.asked.trigger.aboutPlayer	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.millTail.then.asked.trigger.colorsAmongYours	number:int
 pendingChoices[].replacementResume.event.millTail.then.asked.trigger.inPlace	bool
 pendingChoices[].replacementResume.event.millTail.then.asked.xValue	number:int
@@ -104560,6 +104715,7 @@ pendingChoices[].replacementResume.event.stackItem.targets[].epoch	number:int
 pendingChoices[].replacementResume.event.stackItem.targets[].splice	number:int
 pendingChoices[].replacementResume.event.stackItem.trigger	object
 pendingChoices[].replacementResume.event.stackItem.trigger.Event	object
+pendingChoices[].replacementResume.event.stackItem.trigger.Event.about_player	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.stackItem.trigger.Event.activated_from	string
 pendingChoices[].replacementResume.event.stackItem.trigger.Event.actor	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.stackItem.trigger.Event.additional_cost_paid	bool
@@ -104731,6 +104887,7 @@ pendingChoices[].replacementResume.event.stackItem.trigger.Object.Supertypes[]	s
 pendingChoices[].replacementResume.event.stackItem.trigger.Object.Token	bool
 pendingChoices[].replacementResume.event.stackItem.trigger.Object.Types	array
 pendingChoices[].replacementResume.event.stackItem.trigger.Object.Types[]	string
+pendingChoices[].replacementResume.event.stackItem.trigger.aboutPlayer	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.stackItem.trigger.colorsAmongYours	number:int
 pendingChoices[].replacementResume.event.stackItem.trigger.inPlace	bool
 pendingChoices[].replacementResume.event.stackItem.uncopyable	bool
@@ -105952,6 +106109,7 @@ pendingChoices[].replacementResume.event.tokenTail.then.asked.targets[].epoch	nu
 pendingChoices[].replacementResume.event.tokenTail.then.asked.targets[].splice	number:int
 pendingChoices[].replacementResume.event.tokenTail.then.asked.trigger	object
 pendingChoices[].replacementResume.event.tokenTail.then.asked.trigger.Event	object
+pendingChoices[].replacementResume.event.tokenTail.then.asked.trigger.Event.about_player	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.tokenTail.then.asked.trigger.Event.activated_from	string
 pendingChoices[].replacementResume.event.tokenTail.then.asked.trigger.Event.actor	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.tokenTail.then.asked.trigger.Event.additional_cost_paid	bool
@@ -106123,6 +106281,7 @@ pendingChoices[].replacementResume.event.tokenTail.then.asked.trigger.Object.Sup
 pendingChoices[].replacementResume.event.tokenTail.then.asked.trigger.Object.Token	bool
 pendingChoices[].replacementResume.event.tokenTail.then.asked.trigger.Object.Types	array
 pendingChoices[].replacementResume.event.tokenTail.then.asked.trigger.Object.Types[]	string
+pendingChoices[].replacementResume.event.tokenTail.then.asked.trigger.aboutPlayer	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.tokenTail.then.asked.trigger.colorsAmongYours	number:int
 pendingChoices[].replacementResume.event.tokenTail.then.asked.trigger.inPlace	bool
 pendingChoices[].replacementResume.event.tokenTail.then.asked.xValue	number:int
@@ -110284,6 +110443,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.asked.tar
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.asked.targets[].splice	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.asked.trigger	object
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.asked.trigger.Event	object
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.about_player	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.activated_from	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.actor	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.additional_cost_paid	bool
@@ -110455,6 +110615,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.asked.tri
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.asked.trigger.Object.Token	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.asked.trigger.Object.Types	array
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.asked.trigger.Object.Types[]	string
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.asked.trigger.aboutPlayer	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.asked.trigger.colorsAmongYours	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.asked.trigger.inPlace	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.asked.xValue	number:int
@@ -111177,6 +111338,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.ask
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.asked.targets[].splice	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.asked.trigger	object
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event	object
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.about_player	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.activated_from	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.actor	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.additional_cost_paid	bool
@@ -111348,6 +111510,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.ask
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Object.Token	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Object.Types	array
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Object.Types[]	string
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.asked.trigger.aboutPlayer	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.asked.trigger.colorsAmongYours	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.asked.trigger.inPlace	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.asked.xValue	number:int
@@ -112030,6 +112193,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.asked.targets[
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.asked.targets[].splice	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.asked.trigger	object
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.asked.trigger.Event	object
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.asked.trigger.Event.about_player	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.asked.trigger.Event.activated_from	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.asked.trigger.Event.actor	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.asked.trigger.Event.additional_cost_paid	bool
@@ -112201,6 +112365,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.asked.trigger.
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.asked.trigger.Object.Token	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.asked.trigger.Object.Types	array
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.asked.trigger.Object.Types[]	string
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.asked.trigger.aboutPlayer	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.asked.trigger.colorsAmongYours	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.asked.trigger.inPlace	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.asked.xValue	number:int
@@ -112903,6 +113068,7 @@ pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.asked.target
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.asked.targets[].splice	number:int
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.asked.trigger	object
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.asked.trigger.Event	object
+pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.asked.trigger.Event.about_player	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.asked.trigger.Event.activated_from	string
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.asked.trigger.Event.actor	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.asked.trigger.Event.additional_cost_paid	bool
@@ -113074,6 +113240,7 @@ pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.asked.trigge
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.asked.trigger.Object.Token	bool
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.asked.trigger.Object.Types	array
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.asked.trigger.Object.Types[]	string
+pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.asked.trigger.aboutPlayer	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.asked.trigger.colorsAmongYours	number:int
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.asked.trigger.inPlace	bool
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.asked.xValue	number:int
@@ -113880,6 +114047,7 @@ pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.asked.targe
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.asked.targets[].splice	number:int
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.asked.trigger	object
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.asked.trigger.Event	object
+pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.asked.trigger.Event.about_player	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.asked.trigger.Event.activated_from	string
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.asked.trigger.Event.actor	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.asked.trigger.Event.additional_cost_paid	bool
@@ -114051,6 +114219,7 @@ pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.asked.trigg
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.asked.trigger.Object.Token	bool
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.asked.trigger.Object.Types	array
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.asked.trigger.Object.Types[]	string
+pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.asked.trigger.aboutPlayer	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.asked.trigger.colorsAmongYours	number:int
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.asked.trigger.inPlace	bool
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.asked.xValue	number:int
@@ -115915,6 +116084,7 @@ pendingChoices[].scryThen.asked.targets[].epoch	number:int
 pendingChoices[].scryThen.asked.targets[].splice	number:int
 pendingChoices[].scryThen.asked.trigger	object
 pendingChoices[].scryThen.asked.trigger.Event	object
+pendingChoices[].scryThen.asked.trigger.Event.about_player	custom(uuid.UUID)
 pendingChoices[].scryThen.asked.trigger.Event.activated_from	string
 pendingChoices[].scryThen.asked.trigger.Event.actor	custom(uuid.UUID)
 pendingChoices[].scryThen.asked.trigger.Event.additional_cost_paid	bool
@@ -116086,6 +116256,7 @@ pendingChoices[].scryThen.asked.trigger.Object.Supertypes[]	string
 pendingChoices[].scryThen.asked.trigger.Object.Token	bool
 pendingChoices[].scryThen.asked.trigger.Object.Types	array
 pendingChoices[].scryThen.asked.trigger.Object.Types[]	string
+pendingChoices[].scryThen.asked.trigger.aboutPlayer	custom(uuid.UUID)
 pendingChoices[].scryThen.asked.trigger.colorsAmongYours	number:int
 pendingChoices[].scryThen.asked.trigger.inPlace	bool
 pendingChoices[].scryThen.asked.xValue	number:int
@@ -116827,6 +116998,7 @@ pendingChoices[].searchPrompt.spec.thenTail.asked.targets[].epoch	number:int
 pendingChoices[].searchPrompt.spec.thenTail.asked.targets[].splice	number:int
 pendingChoices[].searchPrompt.spec.thenTail.asked.trigger	object
 pendingChoices[].searchPrompt.spec.thenTail.asked.trigger.Event	object
+pendingChoices[].searchPrompt.spec.thenTail.asked.trigger.Event.about_player	custom(uuid.UUID)
 pendingChoices[].searchPrompt.spec.thenTail.asked.trigger.Event.activated_from	string
 pendingChoices[].searchPrompt.spec.thenTail.asked.trigger.Event.actor	custom(uuid.UUID)
 pendingChoices[].searchPrompt.spec.thenTail.asked.trigger.Event.additional_cost_paid	bool
@@ -116998,6 +117170,7 @@ pendingChoices[].searchPrompt.spec.thenTail.asked.trigger.Object.Supertypes[]	st
 pendingChoices[].searchPrompt.spec.thenTail.asked.trigger.Object.Token	bool
 pendingChoices[].searchPrompt.spec.thenTail.asked.trigger.Object.Types	array
 pendingChoices[].searchPrompt.spec.thenTail.asked.trigger.Object.Types[]	string
+pendingChoices[].searchPrompt.spec.thenTail.asked.trigger.aboutPlayer	custom(uuid.UUID)
 pendingChoices[].searchPrompt.spec.thenTail.asked.trigger.colorsAmongYours	number:int
 pendingChoices[].searchPrompt.spec.thenTail.asked.trigger.inPlace	bool
 pendingChoices[].searchPrompt.spec.thenTail.asked.xValue	number:int
@@ -119635,6 +119808,7 @@ pendingChoices[].targetWalk.frame.source.variableToughness	bool
 pendingChoices[].targetWalk.frame.source.warpText	number:uint8
 pendingChoices[].targetWalk.frame.trigger	object
 pendingChoices[].targetWalk.frame.trigger.Event	object
+pendingChoices[].targetWalk.frame.trigger.Event.about_player	custom(uuid.UUID)
 pendingChoices[].targetWalk.frame.trigger.Event.activated_from	string
 pendingChoices[].targetWalk.frame.trigger.Event.actor	custom(uuid.UUID)
 pendingChoices[].targetWalk.frame.trigger.Event.additional_cost_paid	bool
@@ -119806,6 +119980,7 @@ pendingChoices[].targetWalk.frame.trigger.Object.Supertypes[]	string
 pendingChoices[].targetWalk.frame.trigger.Object.Token	bool
 pendingChoices[].targetWalk.frame.trigger.Object.Types	array
 pendingChoices[].targetWalk.frame.trigger.Object.Types[]	string
+pendingChoices[].targetWalk.frame.trigger.aboutPlayer	custom(uuid.UUID)
 pendingChoices[].targetWalk.frame.trigger.colorsAmongYours	number:int
 pendingChoices[].targetWalk.frame.trigger.inPlace	bool
 pendingChoices[].targetWalk.modes	array
@@ -121415,6 +121590,7 @@ pendingChoices[].triggerExtra.source.variableToughness	bool
 pendingChoices[].triggerExtra.source.warpText	number:uint8
 pendingChoices[].triggerExtra.trigger	object
 pendingChoices[].triggerExtra.trigger.Event	object
+pendingChoices[].triggerExtra.trigger.Event.about_player	custom(uuid.UUID)
 pendingChoices[].triggerExtra.trigger.Event.activated_from	string
 pendingChoices[].triggerExtra.trigger.Event.actor	custom(uuid.UUID)
 pendingChoices[].triggerExtra.trigger.Event.additional_cost_paid	bool
@@ -121586,6 +121762,7 @@ pendingChoices[].triggerExtra.trigger.Object.Supertypes[]	string
 pendingChoices[].triggerExtra.trigger.Object.Token	bool
 pendingChoices[].triggerExtra.trigger.Object.Types	array
 pendingChoices[].triggerExtra.trigger.Object.Types[]	string
+pendingChoices[].triggerExtra.trigger.aboutPlayer	custom(uuid.UUID)
 pendingChoices[].triggerExtra.trigger.colorsAmongYours	number:int
 pendingChoices[].triggerExtra.trigger.inPlace	bool
 pendingChoices[].triggerFrame	object
@@ -123182,6 +123359,7 @@ pendingChoices[].triggerFrame.source.variableToughness	bool
 pendingChoices[].triggerFrame.source.warpText	number:uint8
 pendingChoices[].triggerFrame.trigger	object
 pendingChoices[].triggerFrame.trigger.Event	object
+pendingChoices[].triggerFrame.trigger.Event.about_player	custom(uuid.UUID)
 pendingChoices[].triggerFrame.trigger.Event.activated_from	string
 pendingChoices[].triggerFrame.trigger.Event.actor	custom(uuid.UUID)
 pendingChoices[].triggerFrame.trigger.Event.additional_cost_paid	bool
@@ -123353,6 +123531,7 @@ pendingChoices[].triggerFrame.trigger.Object.Supertypes[]	string
 pendingChoices[].triggerFrame.trigger.Object.Token	bool
 pendingChoices[].triggerFrame.trigger.Object.Types	array
 pendingChoices[].triggerFrame.trigger.Object.Types[]	string
+pendingChoices[].triggerFrame.trigger.aboutPlayer	custom(uuid.UUID)
 pendingChoices[].triggerFrame.trigger.colorsAmongYours	number:int
 pendingChoices[].triggerFrame.trigger.inPlace	bool
 pendingChoices[].triggerOrderIds	array
@@ -123647,6 +123826,7 @@ pendingTriggers[].targets[].epoch	number:int
 pendingTriggers[].targets[].splice	number:int
 pendingTriggers[].trigger	object
 pendingTriggers[].trigger.Event	object
+pendingTriggers[].trigger.Event.about_player	custom(uuid.UUID)
 pendingTriggers[].trigger.Event.activated_from	string
 pendingTriggers[].trigger.Event.actor	custom(uuid.UUID)
 pendingTriggers[].trigger.Event.additional_cost_paid	bool
@@ -123818,6 +123998,7 @@ pendingTriggers[].trigger.Object.Supertypes[]	string
 pendingTriggers[].trigger.Object.Token	bool
 pendingTriggers[].trigger.Object.Types	array
 pendingTriggers[].trigger.Object.Types[]	string
+pendingTriggers[].trigger.aboutPlayer	custom(uuid.UUID)
 pendingTriggers[].trigger.colorsAmongYours	number:int
 pendingTriggers[].trigger.inPlace	bool
 pendingTriggers[].uncopyable	bool
@@ -127716,6 +127897,7 @@ promptRuns[].asked.targets[].epoch	number:int
 promptRuns[].asked.targets[].splice	number:int
 promptRuns[].asked.trigger	object
 promptRuns[].asked.trigger.Event	object
+promptRuns[].asked.trigger.Event.about_player	custom(uuid.UUID)
 promptRuns[].asked.trigger.Event.activated_from	string
 promptRuns[].asked.trigger.Event.actor	custom(uuid.UUID)
 promptRuns[].asked.trigger.Event.additional_cost_paid	bool
@@ -127887,6 +128069,7 @@ promptRuns[].asked.trigger.Object.Supertypes[]	string
 promptRuns[].asked.trigger.Object.Token	bool
 promptRuns[].asked.trigger.Object.Types	array
 promptRuns[].asked.trigger.Object.Types[]	string
+promptRuns[].asked.trigger.aboutPlayer	custom(uuid.UUID)
 promptRuns[].asked.trigger.colorsAmongYours	number:int
 promptRuns[].asked.trigger.inPlace	bool
 promptRuns[].asked.xValue	number:int
@@ -129338,6 +129521,7 @@ resolving.item.targets[].epoch	number:int
 resolving.item.targets[].splice	number:int
 resolving.item.trigger	object
 resolving.item.trigger.Event	object
+resolving.item.trigger.Event.about_player	custom(uuid.UUID)
 resolving.item.trigger.Event.activated_from	string
 resolving.item.trigger.Event.actor	custom(uuid.UUID)
 resolving.item.trigger.Event.additional_cost_paid	bool
@@ -129509,6 +129693,7 @@ resolving.item.trigger.Object.Supertypes[]	string
 resolving.item.trigger.Object.Token	bool
 resolving.item.trigger.Object.Types	array
 resolving.item.trigger.Object.Types[]	string
+resolving.item.trigger.aboutPlayer	custom(uuid.UUID)
 resolving.item.trigger.colorsAmongYours	number:int
 resolving.item.trigger.inPlace	bool
 resolving.item.uncopyable	bool
@@ -144151,6 +144336,10 @@ seats[].scrapheap.cards[].warpText	number:uint8
 seats[].scrapheap.kind	string
 seats[].scrapheap.owner	custom(uuid.UUID)
 seats[].seat	number:int
+seats[].seatedCommanders	array
+seats[].seatedCommanders[]	object
+seats[].seatedCommanders[].name	string
+seats[].seatedCommanders[].scryfallId	string
 seats[].sideboard	object
 seats[].sideboard.cards	array
 seats[].sideboard.cards[]	object
@@ -147233,6 +147422,7 @@ stackMeta[].targets[].epoch	number:int
 stackMeta[].targets[].splice	number:int
 stackMeta[].trigger	object
 stackMeta[].trigger.Event	object
+stackMeta[].trigger.Event.about_player	custom(uuid.UUID)
 stackMeta[].trigger.Event.activated_from	string
 stackMeta[].trigger.Event.actor	custom(uuid.UUID)
 stackMeta[].trigger.Event.additional_cost_paid	bool
@@ -147404,6 +147594,7 @@ stackMeta[].trigger.Object.Supertypes[]	string
 stackMeta[].trigger.Object.Token	bool
 stackMeta[].trigger.Object.Types	array
 stackMeta[].trigger.Object.Types[]	string
+stackMeta[].trigger.aboutPlayer	custom(uuid.UUID)
 stackMeta[].trigger.colorsAmongYours	number:int
 stackMeta[].trigger.inPlace	bool
 stackMeta[].uncopyable	bool
@@ -147414,6 +147605,7 @@ stagedBatchTriggers[].damageEvents	array
 stagedBatchTriggers[].damageEvents[]	number:uint64
 stagedBatchTriggers[].damageInstance	number:uint64
 stagedBatchTriggers[].event	object
+stagedBatchTriggers[].event.about_player	custom(uuid.UUID)
 stagedBatchTriggers[].event.activated_from	string
 stagedBatchTriggers[].event.actor	custom(uuid.UUID)
 stagedBatchTriggers[].event.additional_cost_paid	bool

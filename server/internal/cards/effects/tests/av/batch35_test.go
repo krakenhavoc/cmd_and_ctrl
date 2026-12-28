@@ -782,15 +782,15 @@ func TestB35ScreamingNemesisReflectsDamageToAnyOtherTarget(t *testing.T) {
 	if opp.Life != life-1 {
 		t.Errorf("1 damage reflected: %d → %d", life, opp.Life)
 	}
-	// Choosing the Nemesis itself does nothing — "any OTHER target".
+	// The Nemesis itself is not offered: "any OTHER target".
 	effectstest.B27Damage(g, theirs, nemesis, 1)
 	g.RunStateChecksForTest() // #3172: "dealt damage" triggers wait for the batch to settle
 	effectstest.B04WaitForPick(t, g, me.ID)
-	effectstest.PickCard(t, g, me.ID, nemesis)
-	effectstest.PassPriorityAroundTable(t, g)
-	if got := effectstest.DamageMarkedOn(g, nemesis); got != 2 {
-		t.Errorf("damage marked %d, want the 2 it was dealt and none reflected onto itself", got)
+	if pick := effectstest.LatestPickTarget(g, me.ID); effectstest.HasID(pick.PickTargetCards, nemesis) || !effectstest.HasID(pick.PickTargetCards, theirs) {
+		t.Errorf("offered %v, want the Bear and not the Nemesis", pick.PickTargetCards)
 	}
+	effectstest.B16PickPlayer(t, g, me.ID, opp.ID)
+	effectstest.PassPriorityAroundTable(t, g)
 	// Lethal damage: the Nemesis dies, and still deals it.
 	effectstest.B27Damage(g, theirs, nemesis, 5)
 	effectstest.B04WaitForPick(t, g, me.ID)

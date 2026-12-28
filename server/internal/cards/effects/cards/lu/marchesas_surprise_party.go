@@ -29,7 +29,7 @@ import (
 // characteristics (CR 315.5b) and does nothing more; when they do, a
 // CR 603.12 reflexive trigger draws them a card. The tallies are the
 // engine's own: spells cast this turn, each opponent's life lost this turn
-// (one opponent must have lost six), and the cards in your graveyard.
+// (one opponent must have lost six, and may have left the game since), and the cards in your graveyard.
 //
 // No simplification.
 func init() {
@@ -74,15 +74,7 @@ func marchesaMissionMet(g *game.Game, player uuid.UUID, word string) bool {
 	case marchesaThreeSpells:
 		return g.SpellsCastThisTurn[player].Total >= 3
 	case marchesaOpponentLost6:
-		for _, seat := range g.Seats {
-			if seat == nil || !effects.PlayerIsAnOpponent(g, player, seat.ID) || seat.Eliminated {
-				continue
-			}
-			if g.TurnTallyFor(seat.ID).LifeLost >= 6 {
-				return true
-			}
-		}
-		return false
+		return effects.OpponentsWhoLostLifeThisTurn(g, player, 6) > 0
 	case marchesaNineInYard:
 		p := g.PlayerByIDForEffect(player)
 		return p != nil && p.Graveyard != nil && p.Graveyard.Size() >= 9

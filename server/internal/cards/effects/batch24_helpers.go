@@ -158,17 +158,9 @@ func B24AttackingCreaturesOfSubtype(g *game.Game, controller uuid.UUID, subtype 
 
 // b24AnyPlayerLostAtLeastThisTurn is Y'shtola's end-step
 // intervening-if — "if a player lost 4 or more life this turn" — any
-// seated player, the source's controller included.
+// player, the source's controller and one who has left the game included.
 func B24AnyPlayerLostAtLeastThisTurn(g *game.Game, n int) bool {
-	for _, p := range g.Seats {
-		if p == nil || p.Eliminated {
-			continue
-		}
-		if B18LifeLostThisTurn(g, p.ID) >= n {
-			return true
-		}
-	}
-	return false
+	return PlayersWhoLostLifeThisTurn(g, n) > 0
 }
 
 // b24GraveyardHasCreatureCard reports whether `player`'s graveyard

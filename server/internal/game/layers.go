@@ -250,7 +250,9 @@ type StaticAbility struct {
 	// totals or the turn), and never lowers power or toughness when one
 	// enters: Karn, Legacy Reforged's "greatest mana value among artifacts
 	// you control" (#9494). A token entering then can't shrink its source
-	// (staticsMayMoveCountLocked). Leaving it unset is always safe and costs
+	// (staticsMayMoveCountLocked), and an exile can't raise it
+	// (exileNeverRaisesLocked, #9122): Scion of the Wild's "the number of
+	// creatures you control". Leaving it unset is always safe and costs
 	// a prompt. TestGrowsWithPermanentsStaticsOnlyGrow (cards/effects) holds
 	// every declaration to it.
 	GrowsWithPermanents bool

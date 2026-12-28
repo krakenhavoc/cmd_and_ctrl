@@ -1,8 +1,6 @@
 package cardsg
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -19,8 +17,8 @@ import (
 // The ward is Hexing Squelcher's (Ward with WardLife). The counters are
 // Renata's CR 614.12 entry replacement over the other creatures
 // entering under Gev's controller, counted as each one enters: one per
-// opponent still in the game whose turn tally shows life lost this turn
-// (a player who lost life twice counts once). Gev itself is never in the
+// opponent whose turn tally shows life lost this turn, one who has left the
+// game included (a player who lost life twice counts once). Gev itself is never in the
 // set it modifies. The cast trigger is Harnesser of Storms' "whenever you
 // cast" over a spell with the Lizard subtype, read through Gev's text (CR
 // 612.2), with Abraded Bluffs' "target opponent".
@@ -49,23 +47,10 @@ func init() {
 func gevOthersEnterWithCounters() game.ReplacementEffect {
 	r := effects.B27OtherCreaturesYouControlEnterWithACounter("Gev, Scaled Scorch: other creatures you control enter with an additional +1/+1 counter for each opponent who lost life this turn")
 	r.Replace = func(ev *game.ReplacementEvent, g *game.Game, src *game.Card) error {
-		if n := gevOpponentsWhoLostLifeThisTurn(g, src.Controller); n > 0 {
+		if n := effects.OpponentsWhoLostLifeThisTurn(g, src.Controller, 1); n > 0 {
 			ev.AddCounterAtETB(game.CounterPlusOne, n)
 		}
 		return nil
 	}
 	return r
-}
-
-// gevOpponentsWhoLostLifeThisTurn counts the opponents of `player` still
-// in the game who lost any life this turn.
-func gevOpponentsWhoLostLifeThisTurn(g *game.Game, player uuid.UUID) int {
-	n := 0
-	effects.EachOpponent(g, player, func(opponent uuid.UUID) bool {
-		if g.TurnTallyFor(opponent).LifeLost > 0 {
-			n++
-		}
-		return false
-	})
-	return n
 }

@@ -36,11 +36,7 @@ func (ev *ReplacementEvent) EnterAsCopyOfPermanentForEffect(g *Game, id uuid.UUI
 	if !ok {
 		return false
 	}
-	values := SingleFacedCopiableValuesOf(*src)
-	ev.EntersAsCopyOf = &values
-	ev.copySourceID = id
-	ev.copyUntilEndOfTurn = false
-	ev.copyUntilTurnedFaceDown = false
+	g.enterAsCopyLocked(ev, SingleFacedCopiableValuesOf(*src), id)
 	return true
 }
 
@@ -56,12 +52,73 @@ func (ev *ReplacementEvent) EnterAsCopyOfValuesForEffect(g *Game, values Printed
 	if ev == nil || g == nil || ev.Kind != RepEventMove || ev.NewZone != ZoneBattlefield {
 		return false
 	}
-	v := values.Clone()
-	ev.EntersAsCopyOf = &v
-	ev.copySourceID = uuid.Nil
+	g.enterAsCopyLocked(ev, values.Clone(), uuid.Nil)
+	return true
+}
+
+// enterAsCopyLocked gives an entry the copy another object's effect says it
+// enters as (the statics above, and Mystic Reflection's one-shot). The card's
+// own "enters with counters" clause was already counted onto the event, off
+// the way its spell was cast (applyCastEntryCountersLocked). It is text the
+// permanent will not have (CR 614.12, 616.1f), so its counters come off again
+// and the copied card's clause is counted instead.
+//
+// Caller must hold g.mu (write).
+func (g *Game) enterAsCopyLocked(ev *ReplacementEvent, values PrintedValues, from uuid.UUID) {
+	for name, n := range g.ownCastCountersLocked(ev) {
+		if left := ev.EntersWithCounters[name] - n; left > 0 {
+			ev.EntersWithCounters[name] = left
+		} else {
+			delete(ev.EntersWithCounters, name)
+		}
+	}
+	ev.EntersAsCopyOf = &values
+	ev.copySourceID = from
 	ev.copyUntilEndOfTurn = false
 	ev.copyUntilTurnedFaceDown = false
-	return true
+	for name, n := range g.ownCastCountersLocked(ev) {
+		ev.AddCounterAtETB(name, n)
+	}
+}
+
+// ownCastCountersLocked is what the entering permanent's own
+// EntersWithCountersFromCast clauses give it: the card's, or the copied card's
+// once the entry has a copy to wear. A copied clause reads the spell's X
+// (CR 107.3m) and its mana, but not its additional costs, which are linked to
+// the card that printed them (CR 607.5). Nil for an entry that is no spell.
+//
+// Caller must hold g.mu.
+func (g *Game) ownCastCountersLocked(ev *ReplacementEvent) map[string]int {
+	var card Card
+	if ev.stackItem != nil {
+		card, _ = g.cardInZoneLocked(g.Stack, ev.CardID)
+	}
+	if card.InstanceID == uuid.Nil {
+		token, ok := g.enteringTokenLocked(ev.CardID)
+		if !ok || (ev.stackItem == nil && !token.Provenance.Any()) {
+			return nil
+		}
+		card = token
+	}
+	cast := g.EntryCastCountsForEffect(ev)
+	if ev.EntersAsCopyOf != nil {
+		card.applyCopy(*ev.EntersAsCopyOf, Card{})
+		cast.Kicked, cast.KickersPaid, cast.Beheld = 0, nil, 0
+	}
+	clauses := EntersWithCountersFromCastFor(CatalogKey(card))
+	if len(clauses) == 0 || g.entryLookAheadLocked(ev).ownRemoved {
+		return nil
+	}
+	out := map[string]int{}
+	for _, clause := range clauses {
+		if clause.Count == nil {
+			continue
+		}
+		if n := clause.Count(cast); n > 0 {
+			out[clause.Kind] += n
+		}
+	}
+	return out
 }
 
 // EnteringAsCreatureForEffect reports whether the permanent this entry is
