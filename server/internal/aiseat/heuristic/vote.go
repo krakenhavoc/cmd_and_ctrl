@@ -58,8 +58,13 @@ func (st *state) voteValue(cfg Config, ch *protocol.PendingChoiceView, index *in
 		return 0.25, "vote: " + v.Options[opt], true
 	}
 	hints := v.ForOpponents
-	if v.Controller == st.me {
+	if v.Controller == st.me || st.voteForControllerSide(cfg, v) {
 		hints = v.ForController
+	}
+	if st.voteNamesOurTeammate(cfg, ch, i, v) {
+		// #9966 (vote_team.go): the hints rate our teammate as one more
+		// opponent of the controller; a vote there lands on our team.
+		return -0.5, "vote: never our teammate, " + v.Options[opt], true
 	}
 	if len(hints) == len(v.Options) && len(hints) > 0 {
 		lo, hi := hints[0], hints[0]
