@@ -80,7 +80,7 @@ A new pending-choice kind, **`outside_collection`**, because the candidate set i
 
 ### 6. Snapshots
 
-Additive within v9: `seats[].hasSideboard` (omitempty) and `pendingChoices[].collectionSuggestions`. A file without `hasSideboard` restores it from the `sideboard` key's presence, which is exact for every file whose sideboard still held a card. The one transitional case is a game in flight across the deploy whose deck's sideboard had been emptied: it restores as a database pool. It affects only that game and only its wishes.
+Additive within v9: `seats[].hasSideboard` (omitempty) and `pendingChoices[].collectionSuggestions`. A file without `hasSideboard` restores it from the cards in `sideboard`: one the deck seated (`isSideboard`) makes the sideboard the pool, and a card an effect left outside the game does not *(amended 2026-12-28, #9636; it was the `sideboard` key's presence, which cost a player with no sideboard the database after a restart)*. The one transitional case is a game in flight across the deploy whose deck's sideboard had been emptied: it restores as a database pool. It affects only that game and only its wishes.
 
 ## The cards
 

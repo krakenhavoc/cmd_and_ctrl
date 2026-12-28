@@ -970,11 +970,10 @@ type playerSnapshot struct {
 	StickerSheets    []StickerSheet `json:"stickerSheets,omitempty"`
 	// HasSideboard is Player.HasSideboard (ADR 0198 §2): the deck seated
 	// a sideboard, so it is the pool even once it is empty. Additive
-	// within v9. A file without the key restores it from the sideboard
-	// key's presence, which is exact for every file whose sideboard
-	// still held a card; a file written before ADR 0198 whose sideboard
-	// had been emptied restores as a database pool, the one transitional
-	// case, and only for a game in flight across the deploy.
+	// within v9. False is omitted, so without the key the cards decide
+	// (restoredSideboardPool): a file written before ADR 0198 whose
+	// sideboard had been emptied restores as a database pool, the one
+	// transitional case, and only for a game in flight across the deploy.
 	HasSideboard bool `json:"hasSideboard,omitempty"`
 	// Draft is Player.Draft (#6102): the notes a drafted deck brought
 	// to the table. Additive within v9; absent for a deck that was not
@@ -3577,6 +3576,18 @@ func snapshotCompanionZone(z *Zone, cen *ContinuationCensus) *zoneSnapshot {
 	return snapshotZone(z, cen)
 }
 
+// restoredSideboardPool is Player.HasSideboard from a file: the key, or,
+// for a file from before the key, a card in the container that the deck
+// seated as its sideboard (Card.IsSideboard, saved since the first
+// sideboard). The container alone says nothing (#9636): a card minted from
+// the collection, or put outside the game by an effect, lies there too.
+func restoredSideboardPool(p *playerSnapshot) bool {
+	if p.HasSideboard {
+		return true
+	}
+	return p.Sideboard != nil && slices.ContainsFunc(p.Sideboard.Cards, func(c cardSnapshot) bool { return c.IsSideboard })
+}
+
 // restoreCompanionZone is restoreZone for Player.Companion: absent
 // stays nil, which is "no companion waiting" (ADR 0172 §4).
 func restoreCompanionZone(z *zoneSnapshot) *Zone {
@@ -5406,7 +5417,7 @@ func restorePlayer(p *playerSnapshot) *Player {
 		SchemesInMotionInstead:      append([]int(nil), p.SchemesInMotionInstead...),
 		StickerSheetPool:            cloneStickerSheets(p.StickerSheetPool),
 		StickerSheets:               cloneStickerSheets(p.StickerSheets),
-		HasSideboard:                p.HasSideboard || p.Sideboard != nil,
+		HasSideboard:                restoredSideboardPool(p),
 		Draft:                       cloneDraftRecord(p.Draft),
 		CardPoolOutsideAtStart:      p.CardPoolOutsideAtStart,
 		StartingDeckSet:             p.StartingDeckSet,
