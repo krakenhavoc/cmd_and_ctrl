@@ -1160,6 +1160,14 @@ type AnswerConfig struct {
 	// #6968). Off, the arena's `heuristic-notappicks`, an opposing pick is
 	// priced as removal. On in DefaultConfig; off in BaselineConfig.
 	PriceTapPicks bool
+	// TapPicksReadChosenMode prices the picks of a modal row the way a
+	// row that declares it only taps is priced (#7627), when the chosen
+	// bullet declares it: TargetPurpose.Taps on the bullet's purpose
+	// (tap_mode.go, #9596). Off, Koma, Cosmos Serpent's tap bullet was
+	// priced as removal, and the bot sacrificed The Noble Serpent to tap a
+	// Giggling Skitterspike that was already tapped (seed 11800201 turn 9,
+	// +2.23). On in DefaultConfig; off in BaselineConfig.
+	TapPicksReadChosenMode bool
 	// PricePassingControl prices a removal pick of a permanent of the
 	// bot's whose control passes to the next player each upkeep
 	// (ControlPassesEachUpkeep: Alexios, Deimos of Kosmos) as a pick of
@@ -1209,6 +1217,15 @@ type AnswerConfig struct {
 	// BaselineConfig and the arena's
 	// `heuristic-without:PriceGreatestPowerEdict`.
 	PriceGreatestPowerEdict bool
+	// CommanderWaitsOutReadyEdict charges a cast of the bot's own
+	// commander from the command zone for an opponent's activated edict
+	// row ("Each opponent sacrifices a creature", Professor Onyx's −3)
+	// that its controller can activate before the bot's next turn, when
+	// nothing else the bot has would be the one sacrificed
+	// (ready_edict_commander.go, #9684, bot277). Off (the baseline and
+	// `heuristic-without:CommanderWaitsOutReadyEdict`) the cast does not
+	// read opposing edict rows.
+	CommanderWaitsOutReadyEdict bool
 	// SpreadTriggerPicks keeps a trigger of the bot's own off a pick one
 	// of its other items, on the stack or announced in the same batch,
 	// already takes (#7025, spread_triggers.go): a second bounce or steal
@@ -1551,6 +1568,8 @@ func answerDefaults(c *AnswerConfig) {
 	c.ShrinkPicksCreditDeaths = true
 	// #6968: a tap is worth what it stops.
 	c.PriceTapPicks = true
+	// #9596: and a modal row's tap bullet.
+	c.TapPicksReadChosenMode = true
 	// #6924: Alexios is the opponents' even while the bot holds it.
 	c.PricePassingControl = true
 	// #6924: and a sweep that takes it is the opponents' loss.
@@ -1563,6 +1582,8 @@ func answerDefaults(c *AnswerConfig) {
 	c.PriceEdictRows = true
 	// #8187: and a greatest-power edict by the creature it takes.
 	c.PriceGreatestPowerEdict = true
+	// #9684: a commander cast pays for an opponent's ready edict row.
+	c.CommanderWaitsOutReadyEdict = true
 	// #7025: a trigger does not repeat a pick its batch-mate takes.
 	c.SpreadTriggerPicks = true
 	// #6703: a counted sweep is priced by its count.
@@ -1856,12 +1877,14 @@ func answerBaseline(c *AnswerConfig) {
 	c.PriceShrinkPicks = false
 	c.ShrinkPicksCreditDeaths = false
 	c.PriceTapPicks = false
+	c.TapPicksReadChosenMode = false
 	c.PricePassingControl = false
 	c.SweepPassingControl = false
 	c.KeepAnswerForPassing = false
 	c.PassingControlSparesOwner = false
 	c.PriceEdictRows = false
 	c.PriceGreatestPowerEdict = false
+	c.CommanderWaitsOutReadyEdict = false
 	c.SpreadTriggerPicks = false
 	c.CountSweeps = false
 	c.PriceBites = false

@@ -47,13 +47,31 @@ func (p *Policy) spreadExcess(st *state, def string) float64 {
 		return s.LifeLostSinceTurnOf[st.me], true
 	}
 	mine, ok := lost(def)
-	if !ok || mine <= 0 {
+	if !ok {
+		return 0
+	}
+	// #9588: under one team life (CR 810.4, 810.9) a point dealt to
+	// def's teammate came off def's total too, so the loss is the
+	// team's, and def's teammates are no other opponent to compare it
+	// with. At a Two-Headed Giant table that leaves no one, and nothing
+	// is spread.
+	byTeam := p.cfg.TeamSpread && st.teamPlay()
+	if byTeam {
+		for _, o := range st.opps {
+			if o.ID != def && st.sameTeam(o.ID, def) {
+				if l, ok := lost(o.ID); ok {
+					mine += l
+				}
+			}
+		}
+	}
+	if mine <= 0 {
 		return 0
 	}
 	var sum float64
 	n := 0
 	for _, o := range st.opps {
-		if o.ID == def {
+		if o.ID == def || (byTeam && st.sameTeam(o.ID, def)) {
 			continue
 		}
 		if l, ok := lost(o.ID); ok {

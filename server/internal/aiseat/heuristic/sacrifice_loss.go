@@ -43,6 +43,10 @@ func (st *state) sacrificeLoss(cfg Config, c *protocol.CardView) float64 {
 		// A permanent that will not untap is worth what it is now.
 		v = st.permanentValue(c)
 	}
+	// #9595 (sacrifice_stunned.go): the body its stun counters idle.
+	if cfg.SacrificeReadsStun {
+		v = max(v-st.w.stunnedBodyLoss(&whole, c.Counters["stun"]), 0)
+	}
 	if !c.IsToken {
 		v += sacrificeCardCost
 	}

@@ -465,6 +465,13 @@ type CardFlowConfig struct {
 	// #6593). On in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-nodrawcount`.
 	PriceDrawRoom bool
+	// DrawRoomReadsSpentTurn counts the play PriceDrawRoom's room adds on
+	// the bot's own turn only when the bot can still make one after the
+	// draw is paid for: a land drop left, or a card in hand or the
+	// command zone the mana left pays for (draw_room_spent.go). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:DrawRoomReadsSpentTurn`.
+	DrawRoomReadsSpentTurn bool
 	// DrawsKeepHorizon prices a card the bot draws past its hand room as
 	// a card of its library, not a quarter of a card, once the library
 	// left would last fewer than libraryHorizonTurns turns of the
@@ -718,6 +725,8 @@ func cardFlowDefaults(c *CardFlowConfig) {
 	// #8385: and the X life it loses with them.
 	c.PriceDrawLife = true
 	c.PriceDrawRoom = true
+	// draw_room_spent.go: and the own turn's play only when it is left.
+	c.DrawRoomReadsSpentTurn = true
 	// #6714: a symmetric draw gives the opponents their cards too.
 	c.PriceSymmetricDraws = true
 	c.PriceFixedSymmetricDraws = true
@@ -863,6 +872,7 @@ func cardFlowBaseline(c *CardFlowConfig) {
 	c.PriceFixedSymmetricDraws = false
 	c.PriceHalfXDraws = false
 	c.PriceDrawRoom = false
+	c.DrawRoomReadsSpentTurn = false
 	c.DrawsKeepHorizon = false
 	c.PriceUpkeepDraws = false
 	c.OwnDrawKeepsMana = false

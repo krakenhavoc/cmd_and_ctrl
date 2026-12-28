@@ -14,7 +14,9 @@ import "github.com/google/uuid"
 // heldCostLocked is what casting `c` out of `zone` (`controller`'s hand
 // or command zone) would cost now, X as zero: priceCastLocked's total,
 // with the commander tax and the board's increases and reductions in it,
-// for a cast that announces nothing. ok is false for a cost that cannot
+// for a cast that announces nothing, or, off its player's turn, only the
+// optional cost that lets it be cast at instant speed (#9668,
+// heldWindowCostsLocked). ok is false for a cost that cannot
 // be read.
 //
 // The printed cost stands, as before, for a card the pricer refuses, and
@@ -33,13 +35,21 @@ func (g *Game) heldCostLocked(controller uuid.UUID, c *Card, zone ZoneKind) (Par
 		return ParsedCost{}, false
 	}
 	p := g.playerByIDLocked(controller)
+	// #9668: off its player's turn, a card that is cast at instant speed
+	// only by paying more for it is priced with that cost announced.
+	window := g.heldWindowCostsLocked(controller, c, zone)
 	if len(g.nextSpellCostModifiersLocked(controller, *c)) == 0 {
-		if price, err := g.priceCastLocked(controller, *c, CastSpellParams{FromZone: string(zone)}); err == nil {
+		if price, err := g.priceCastLocked(controller, *c, CastSpellParams{FromZone: string(zone), OptionalCosts: window}); err == nil {
 			return price.Total, true
 		}
 	}
 	tax, _ := commanderTaxLocked(p, *c, string(zone))
 	printed.Generic += tax
+	if window != nil {
+		if withWindow, err := AdditionalCostMana(printed, nil, g.OptionalCostsForCastLocked(controller, *c), window, nil); err == nil {
+			printed = withWindow
+		}
+	}
 	return printed, true
 }
 

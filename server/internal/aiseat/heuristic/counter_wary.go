@@ -252,6 +252,10 @@ func (st *state) counterKeySpell(m legal.Move, v float64) (*protocol.CardView, c
 	if card == nil || isLand(card) {
 		return nil, cp, 0, false
 	}
+	if st.keyUncounterable(card, cp) {
+		// #9589 (counter_wary_uncounterable.go): no counter can touch it.
+		return nil, cp, 0, false
+	}
 	cost, ok := st.planCastCost(m, card, cp)
 	if !ok {
 		return nil, cp, 0, false
@@ -326,6 +330,10 @@ func (p *Policy) counterWary(st *state, moves []legal.Move, d aiseat.Decision) (
 		why = fmt.Sprintf("%s may hold a counter (%.0f%% at the table)", name, 100*risk)
 	}
 	if alt >= 0 && altCost < cost && (wait || st.myMana >= altCost+cost) {
+		if wait && p.cfg.CounterBaitCountsWait {
+			// #9592 (counter_wary_bait_wait.go): the turn waits all the same.
+			p.noteCounterWait(st, card.Name)
+		}
 		return aiseat.Decision{Index: alt, Reason: fmt.Sprintf("bait before %s, %s: %s (+%.2f)", card.Name, why, moves[alt].Label, altVal)}, true
 	}
 	if !wait {
