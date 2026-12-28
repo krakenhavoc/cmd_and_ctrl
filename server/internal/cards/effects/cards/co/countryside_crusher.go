@@ -44,8 +44,8 @@ func init() {
 						}
 					}
 				}),
-			effects.OnAny([]game.EventKind{game.EventZoneMove, game.EventMill, game.EventDiscardCard}, effects.OldD056LandCardPutIntoYourGraveyard,
-				"Countryside Crusher — put a +1/+1 counter on this creature", effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1})),
+			effects.GraveyardMovesOnly(effects.OnAny([]game.EventKind{game.EventZoneMove, game.EventMill, game.EventDiscardCard}, effects.OldD056LandCardPutIntoYourGraveyard,
+				"Countryside Crusher — put a +1/+1 counter on this creature", effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1}))),
 		},
 	})
 }

@@ -38,7 +38,8 @@ import (
 const lazavDimirMastermindGrant = "lazav-dimir-mastermind/this-ability"
 
 var lazavDimirMastermindTrigger = game.TriggeredAbility{
-	Watches: []game.EventKind{game.EventZoneMove, game.EventDiscardCard, game.EventMill, game.EventCounterSpell},
+	GraveyardWatch: game.GraveyardWatch{GraveyardMovesOnly: true},
+	Watches:        []game.EventKind{game.EventZoneMove, game.EventDiscardCard, game.EventMill, game.EventCounterSpell},
 	AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 		if _, ok := effects.B06CardInOpponentsGraveyard(ev, source.Controller, g); !ok {
 			return false

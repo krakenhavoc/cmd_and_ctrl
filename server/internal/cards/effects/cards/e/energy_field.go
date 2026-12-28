@@ -32,8 +32,8 @@ func init() {
 			}),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.OnAny(effects.S82OldB721CardPutIntoYourGraveyardEvents, effects.S82OldB721CardPutIntoYourGraveyard,
-				"Energy Field — sacrifice this enchantment", effects.SacrificeThisIfStillOnBattlefield),
+			effects.GraveyardMovesOnly(effects.OnAny(effects.S82OldB721CardPutIntoYourGraveyardEvents, effects.S82OldB721CardPutIntoYourGraveyard,
+				"Energy Field — sacrifice this enchantment", effects.SacrificeThisIfStillOnBattlefield)),
 		},
 	})
 }

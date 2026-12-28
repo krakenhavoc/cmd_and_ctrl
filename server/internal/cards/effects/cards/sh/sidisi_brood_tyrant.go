@@ -37,9 +37,9 @@ func init() {
 			effects.OnAny([]game.EventKind{game.EventETB, game.EventAttack}, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return effects.B21SelfEnteredOrAttacked(ev, source)
 			}, "Sidisi, Brood Tyrant — mill three cards", effects.Do(effects.MillCards{N: 3})),
-			effects.OncePerBatch(effects.OnAny(effects.LibraryToGraveyardKinds, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.GraveyardMovesOnly(effects.OncePerBatch(effects.OnAny(effects.LibraryToGraveyardKinds, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.CardPutIntoYourGraveyardFromYourLibrary(ev, source, g, effects.IsCreatureCard)
-			}, b33SidisiZombieLabel, effects.Do(effects.CreateToken{Template: effects.BlackZombieToken(), N: 1}))),
+			}, b33SidisiZombieLabel, effects.Do(effects.CreateToken{Template: effects.BlackZombieToken(), N: 1})))),
 		},
 	})
 }

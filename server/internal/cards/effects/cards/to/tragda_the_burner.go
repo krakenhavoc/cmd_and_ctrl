@@ -41,10 +41,10 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.OnAny([]game.EventKind{game.EventZoneMove, game.EventMill, game.EventDiscardCard},
+			effects.GraveyardMovesOnly(effects.OnAny([]game.EventKind{game.EventZoneMove, game.EventMill, game.EventDiscardCard},
 				effects.LandCardPutIntoAGraveyard,
 				"Tragda, the Burner — put two +1/+1 counters on it",
-				effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 2})),
+				effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 2}))),
 			attack,
 		},
 	})

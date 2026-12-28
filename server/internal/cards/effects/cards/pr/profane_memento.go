@@ -23,10 +23,10 @@ func init() {
 		Name:         "Profane Memento",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.OnAny(append([]game.EventKind{game.EventCounterSpell}, effects.GraveyardArrivalKinds...),
+			effects.GraveyardMovesOnly(effects.OnAny(append([]game.EventKind{game.EventCounterSpell}, effects.GraveyardArrivalKinds...),
 				effects.S82OldB358CreatureCardPutIntoAnOpponentsGraveyard,
 				"Profane Memento — you gain 1 life",
-				effects.Do(effects.GainLife{Amount: 1})),
+				effects.Do(effects.GainLife{Amount: 1}))),
 		},
 	})
 }

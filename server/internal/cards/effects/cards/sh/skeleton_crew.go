@@ -27,12 +27,12 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Static:       []game.StaticAbility{effects.TribalAnthem(skeletonsAndPirates, 1, 1)},
 		Triggered: []game.TriggeredAbility{
-			effects.OncePerBatch(effects.OnAny(effects.LeftGraveyardEvents,
+			effects.GraveyardMovesOnly(effects.OncePerBatch(effects.OnAny(effects.LeftGraveyardEvents,
 				func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					return effects.CreatureCardLeftYourGraveyard(ev, source, g)
 				},
 				"Skeleton Crew — create a 2/2 black Skeleton Pirate creature token",
-				effects.Do(effects.CreateToken{Template: effects.TokenCard("2/2 black Skeleton Pirate"), N: 1}))),
+				effects.Do(effects.CreateToken{Template: effects.TokenCard("2/2 black Skeleton Pirate"), N: 1})))),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{5}{B}: Return this card from your graveyard to the battlefield tapped.",

@@ -26,8 +26,8 @@ func init() {
 		Name:         "Polluted Cistern // Dim Oubliette",
 		Completeness: effects.CompletenessFull,
 		Left: effects.Door{Triggered: []game.TriggeredAbility{
-			effects.OncePerBatch(effects.OnAny([]game.EventKind{game.EventMill, game.EventZoneMove},
-				effects.RoomsBCardPutIntoYourGraveyardFromLibrary, cistern, effects.RoomsBEachOpponentLosesLifePerCardTypeMilled)),
+			effects.GraveyardMovesOnly(effects.OncePerBatch(effects.OnAny([]game.EventKind{game.EventMill, game.EventZoneMove},
+				effects.RoomsBCardPutIntoYourGraveyardFromLibrary, cistern, effects.RoomsBEachOpponentLosesLifePerCardTypeMilled))),
 		}},
 		Right: effects.Door{Triggered: []game.TriggeredAbility{
 			effects.WhenYouUnlockThisDoor(game.DoorRight, "Dim Oubliette — mill three cards, then return a creature card from your graveyard to the battlefield",

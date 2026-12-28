@@ -36,8 +36,8 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventAttack, grolnokAFrogAttacked,
 				"Grolnok, the Omnivore — mill three cards", effects.Do(effects.MillCards{N: 3})),
-			effects.OnAny([]game.EventKind{game.EventMill, game.EventZoneMove}, grolnokPermanentCardMilled,
-				"Grolnok, the Omnivore — exile it with a croak counter on it", grolnokExileWithCroak),
+			effects.GraveyardMovesOnly(effects.OnAny([]game.EventKind{game.EventMill, game.EventZoneMove}, grolnokPermanentCardMilled,
+				"Grolnok, the Omnivore — exile it with a croak counter on it", grolnokExileWithCroak)),
 		},
 		CastPermissions: []game.CastPermission{{
 			Zone:   game.ZoneExile,

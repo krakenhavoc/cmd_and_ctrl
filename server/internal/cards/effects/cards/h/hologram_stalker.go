@@ -36,8 +36,8 @@ func init() {
 			effects.Targeting(effects.WhenThisEnters("Hologram Stalker — return target permanent card from your graveyard to your hand",
 				effects.ReturnTargetGraveyardCardToHand),
 				effects.TargetCardInGraveyard("target permanent card from your graveyard", effects.Permanent(), effects.YouOwn())),
-			effects.OncePerBatch(effects.OnAny(effects.LeftGraveyardEvents, hologramStalkerCardLeft, hologramStalkerIllusionLabel,
-				effects.Do(effects.CreateToken{Template: effects.TokenCard("3/3 colorless Illusion artifact"), N: 1}))),
+			effects.GraveyardMovesOnly(effects.OncePerBatch(effects.OnAny(effects.LeftGraveyardEvents, hologramStalkerCardLeft, hologramStalkerIllusionLabel,
+				effects.Do(effects.CreateToken{Template: effects.TokenCard("3/3 colorless Illusion artifact"), N: 1})))),
 		},
 	})
 }

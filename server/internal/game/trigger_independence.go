@@ -1614,6 +1614,12 @@ type triggerAccess struct {
 	// comes into the game (#8403). tokenStep is set while a token step
 	// emits.
 	nonTokenZoneMove, tokenStep bool
+	// graveyardSideMove is set when the item emits EventZoneMove from any
+	// step but a token's creation or a move from a library to exile (an
+	// impulse exile, Gonti's face-down exile): one that may put a card
+	// into a graveyard or take one out (#9874). libraryExileStep is set
+	// while such an exile emits.
+	graveyardSideMove, libraryExileStep bool
 	// diesMoves is what a card's move out of the graveyard it died into
 	// touches (dies_move_footprints_8743.go).
 	diesMoves diesMoveAccess
@@ -1750,7 +1756,8 @@ type batchEntries struct {
 	// or when the batch is not read step by step.
 	graveyard bool
 	// cardMoves is set when an item emits EventZoneMove from a step other
-	// than a token's creation (triggerAccess.nonTokenZoneMove, #8403).
+	// than a token's creation (#8403) or a library-to-exile move (#9874):
+	// triggerAccess.graveyardSideMove.
 	cardMoves bool
 	// creatureLeaves is set when an item can make a creature leave the
 	// battlefield (triggerAccess.creatureMayLeave, #8617), or when the
@@ -2047,11 +2054,22 @@ func newTriggerAccess(controller uuid.UUID) triggerAccess {
 	}
 }
 
+// emitLibraryExile emits the zone move of a step that exiles cards from a
+// library and nothing else: a card move, but one that neither puts a card
+// into a graveyard nor takes one out, so a GraveyardWatch.
+// GraveyardMovesOnly row does not see it (#9874).
+func (a *triggerAccess) emitLibraryExile() {
+	a.libraryExileStep = true
+	a.emit(EventZoneMove)
+	a.libraryExileStep = false
+}
+
 func (a *triggerAccess) emit(kinds ...EventKind) {
 	for _, k := range kinds {
 		a.emits[k] = true
 		if k == EventZoneMove && !a.tokenStep {
 			a.nonTokenZoneMove = true
+			a.graveyardSideMove = a.graveyardSideMove || !a.libraryExileStep
 		}
 		if k == EventLTB && !a.leaverNotCreature {
 			a.creatureMayLeave = true
@@ -2334,7 +2352,7 @@ func (g *Game) triggerOrderConflictLocked(items []*StackItem) triggerOrderWhy {
 		}
 		entries.entries = append(entries.entries, a.entries...)
 		entries.graveyard = entries.graveyard || a.graveyardFeed
-		entries.cardMoves = entries.cardMoves || a.nonTokenZoneMove
+		entries.cardMoves = entries.cardMoves || a.graveyardSideMove
 		entries.creatureLeaves = entries.creatureLeaves || a.creatureMayLeave
 	}
 	// Who might leave the game while the batch resolves (CR 104.3b and
@@ -4834,7 +4852,7 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		}
 		a.cards[victim.ID] = true
 		a.beyondDraw[victim.ID] = true
-		a.emit(EventZoneMove)
+		a.emitLibraryExile()
 	case FootprintMill:
 		a.cards[you] = true
 		a.beyondDraw[you] = true
@@ -4847,7 +4865,7 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		// to the graveyard (#8129).
 		a.cards[you] = true
 		a.beyondDraw[you] = true
-		a.emit(EventZoneMove)
+		a.emitLibraryExile()
 	case FootprintExileBottomEachOpponent:
 		// Each opponent still in the game: the bottom card of their
 		// library goes to exile face down (#8461), as an impulse exile's
@@ -4859,7 +4877,7 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 			a.cards[p.ID] = true
 			a.beyondDraw[p.ID] = true
 		}
-		a.emit(EventZoneMove)
+		a.emitLibraryExile()
 	case FootprintMillEachOpponent:
 		// Every opponent still in the game, as the item resolves it
 		// (EachPlayerInTurn skips one who has left): each library and
@@ -6398,7 +6416,8 @@ var knownBuiltinReplacementLabels = map[string]bool{
 //   - a graveyard-moves filter (GraveyardWatch.GraveyardMovesOnly,
 //     #8403): a row that sees only cards put into or leaving a graveyard
 //     does not react to a batch whose only zone moves are tokens being
-//     created (graveyardMovesSetAside).
+//     created or cards exiled from a library (#9874,
+//     graveyardMovesSetAside).
 //   - a leaving filter (TriggeredAbility.LeaveWatch, #8617): a row that
 //     sees only creatures leaving the battlefield does not react to a
 //     batch that takes none off it (leaveWatchSetAside).
@@ -6901,8 +6920,9 @@ func leaveWatchSetAside(t TriggeredAbility, emits map[EventKind]bool, entries ba
 // graveyard filter excludes everything the batch does (TriggeredAbility.
 // GraveyardWatch.GraveyardMovesOnly, #8403): a zone move is the only kind
 // it watches that the batch causes, and every zone move the batch's items
-// make is a token coming into the game, which is neither a card put into
-// a graveyard nor one leaving it.
+// make is a token coming into the game or a card exiled from a library
+// (#9874), neither of which is a card put into a graveyard or one leaving
+// it.
 func graveyardMovesSetAside(t TriggeredAbility, emits map[EventKind]bool, entries batchEntries) bool {
 	if !t.GraveyardWatch.GraveyardMovesOnly || entries.cardMoves {
 		return false

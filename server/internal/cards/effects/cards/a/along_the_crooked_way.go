@@ -45,9 +45,9 @@ func init() {
 					}),
 				effects.TargetCardInGraveyard("target creature card in your graveyard", effects.Creature(), effects.YouOwn()),
 			),
-			effects.OnAny(effects.LeftGraveyardEvents, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.GraveyardMovesOnly(effects.OnAny(effects.LeftGraveyardEvents, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.CreatureCardLeftYourGraveyard(ev, source, g)
-			}, "Along the Crooked Way — amass Goblins 1", effects.Do(effects.Amass{Subtype: "Goblin", N: 1})),
+			}, "Along the Crooked Way — amass Goblins 1", effects.Do(effects.Amass{Subtype: "Goblin", N: 1}))),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}{B}: Goblins and Orcs you control gain menace until end of turn.",

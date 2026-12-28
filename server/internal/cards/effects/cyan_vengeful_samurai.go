@@ -29,10 +29,10 @@ func init() {
 				"This spell costs {1} less to cast for each creature card in your graveyard."),
 		},
 		Triggered: []game.TriggeredAbility{
-			OncePerBatch(OnAny(LeftGraveyardEvents, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			GraveyardMovesOnly(OncePerBatch(OnAny(LeftGraveyardEvents, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return CreatureCardLeftYourGraveyard(ev, source, g)
 			}, "Cyan, Vengeful Samurai — put a +1/+1 counter on Cyan",
-				Do(CounterOnThis{Kind: game.CounterPlusOne, N: 1}))),
+				Do(CounterOnThis{Kind: game.CounterPlusOne, N: 1})))),
 		},
 	})
 }

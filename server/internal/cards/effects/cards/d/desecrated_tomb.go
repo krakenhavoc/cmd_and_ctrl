@@ -40,7 +40,7 @@ func init() {
 		Name:         "Desecrated Tomb",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.OncePerBatch(effects.OnAny(effects.LeftGraveyardEvents,
+			effects.GraveyardMovesOnly(effects.OncePerBatch(effects.OnAny(effects.LeftGraveyardEvents,
 				func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					return effects.CreatureCardLeftYourGraveyard(ev, source, g)
 				},
@@ -51,7 +51,7 @@ func init() {
 						Template:   effects.B42BlackBatFlyingToken(),
 						N:          1,
 					}.Apply(effects.NewContext(g, item))
-				})),
+				}))),
 		},
 	})
 }

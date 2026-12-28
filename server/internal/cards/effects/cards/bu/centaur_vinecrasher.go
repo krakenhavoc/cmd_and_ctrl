@@ -38,7 +38,7 @@ func init() {
 			}, "Centaur Vinecrasher: enters with a +1/+1 counter for each land card in all graveyards"),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.InGraveyard(effects.OnAny([]game.EventKind{game.EventZoneMove, game.EventMill, game.EventDiscardCard},
+			effects.GraveyardMovesOnly(effects.InGraveyard(effects.OnAny([]game.EventKind{game.EventZoneMove, game.EventMill, game.EventDiscardCard},
 				effects.LandCardPutIntoAGraveyard,
 				"Centaur Vinecrasher — you may pay {G}{G} to return it from your graveyard to your hand",
 				func(g *game.Game, item *game.StackItem) error {
@@ -48,7 +48,7 @@ func init() {
 						Question: "Centaur Vinecrasher — pay {G}{G} to return it to your hand?",
 						Then:     centaurVinecrasherPaid,
 					}.Apply(effects.NewContext(g, item))
-				})),
+				}))),
 		},
 	})
 }

@@ -46,8 +46,9 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			WhenThisEntersOrAttacks("Colossal Grave-Reaver — mill three cards", Do(MillCards{N: 3})),
 			{
-				OncePerBatch: true,
-				Watches:      LibraryToGraveyardKinds,
+				OncePerBatch:   true,
+				GraveyardWatch: game.GraveyardWatch{GraveyardMovesOnly: true},
+				Watches:        LibraryToGraveyardKinds,
 				AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					return CardPutIntoYourGraveyardFromYourLibrary(ev, source, g, IsCreatureCard)
 				},
