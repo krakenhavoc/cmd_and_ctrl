@@ -7,7 +7,8 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 // (#6897) needs the damage to reach the planeswalker.
 //
 // A creature that blocks the attacker takes its combat damage, and the
-// planeswalker loses no loyalty (CR 506.4, 510.1a). The walker price
+// planeswalker loses no loyalty: a blocked creature assigns its combat
+// damage to the creatures blocking it (CR 510.1c). The walker price
 // (walkerAttackValue) already reads the defender's best block, but the
 // premium was the walker's whole worth again whatever blocked. So in
 // the bot286 Oathbreaker audit a Beast went at Elspeth, Knight-Errant on
