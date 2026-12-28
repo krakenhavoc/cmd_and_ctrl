@@ -1,0 +1,2 @@
+date,tool,rev,table,seats,games,estimate,note
+2026-12-28T07:34:05Z,strength,feat/bot-r11-tap92-1@7f1d9032adb4,"izzet-spellslinger,esper-control,mono-white-weenie,boros-voltron;mono-blue-artifacts,izzet-spellslinger,mono-white-weenie,mono-red-aggro;simic-ramp,esper-control,boros-voltron,mono-red-aggro",4,96,0,heuristic vs heuristic-without:HeldPriceNow
