@@ -36,7 +36,19 @@
     type UploadDeckResponse,
   } from "../lib/api";
   import { inviteURL, reclaimURL, spectatorInviteURL, navigate, route } from "../lib/router";
-  import { emperorOffered, starOffered, twoHeadedGiantOffered } from "../lib/env";
+  import {
+    emperorLayoutOffered,
+    emperorOffered,
+    starOffered,
+    twoHeadedGiantOffered,
+  } from "../lib/env";
+  import {
+    EMPEROR_TEAM_COUNTS,
+    EMPEROR_TEAM_SIZES,
+    emperorLayoutFits,
+    emperorLayoutSummary,
+    fitEmperorTeams,
+  } from "../lib/emperorLayout";
   import { L } from "../lib/labels";
   import { canArrangeTeams, roleOfTableSeat, swapOptions, teamOfTableSeat } from "../lib/teams";
   import NewTableRow from "../lib/components/NewTableRow.svelte";
@@ -349,9 +361,17 @@
   let wantTwoHeadedGiant = $state(false);
   // #8523 (ADR 0250): an Emperor table, where the server offers it.
   let wantEmperor = $state(false);
+  // #9491 (ADR 0250 §12): a larger layout, offered only while Casual is
+  // ticked (the owner's decision of 2026-12-27). Two teams of three
+  // otherwise, which is what a standard Emperor table always is.
+  let wantEmperorTeamSize = $state(3);
+  let wantEmperorTeams = $state(2);
   // #8524 (ADR 0252): a Star table, five seats, where the server offers
   // it. One variant at a time (CR 800.2).
   let wantStar = $state(false);
+  const emperorLayoutShown = $derived(
+    $emperorLayoutOffered && wantEmperor && wantCasual && !wantTwoHeadedGiant && !wantStar,
+  );
   // ADR 0222 §1: the new table's format. Commander unless the creator
   // picks another; the last setup is offered only for the format it
   // was captured at, so the two can never disagree.
@@ -765,6 +785,9 @@
         ranks: wantRanks && newFormat === "commander",
         twoHeadedGiant: $twoHeadedGiantOffered && wantTwoHeadedGiant,
         emperor: $emperorOffered && wantEmperor && !wantTwoHeadedGiant && !wantStar,
+        ...(emperorLayoutShown
+          ? { emperorTeamSize: wantEmperorTeamSize, emperorTeams: wantEmperorTeams }
+          : {}),
         star: $starOffered && wantStar && !wantTwoHeadedGiant && !wantEmperor,
         casual: wantCasual,
       });
@@ -1845,10 +1868,43 @@
             />
             <span>
               {L.emperorSetting}
-              <span class="setup-sum">six seats, two teams of three, each guarding its emperor</span
+              <span class="setup-sum"
+                >{emperorLayoutShown
+                  ? emperorLayoutSummary(wantEmperorTeamSize, wantEmperorTeams)
+                  : "six seats, two teams of three"}, each guarding its emperor{$emperorLayoutOffered &&
+                wantEmperor &&
+                !wantCasual
+                  ? "; tick Casual for larger teams"
+                  : ""}</span
               >
             </span>
           </label>
+          {#if emperorLayoutShown}
+            <div class="emperor-layout">
+              <label>
+                {L.emperorTeamSize}
+                <select
+                  bind:value={wantEmperorTeamSize}
+                  onchange={() =>
+                    (wantEmperorTeams = fitEmperorTeams(wantEmperorTeamSize, wantEmperorTeams))}
+                >
+                  {#each EMPEROR_TEAM_SIZES as n (n)}
+                    <option value={n}>{n}</option>
+                  {/each}
+                </select>
+              </label>
+              <label>
+                {L.emperorTeams}
+                <select bind:value={wantEmperorTeams}>
+                  {#each EMPEROR_TEAM_COUNTS as n (n)}
+                    <option value={n} disabled={!emperorLayoutFits(wantEmperorTeamSize, n)}
+                      >{n}</option
+                    >
+                  {/each}
+                </select>
+              </label>
+            </div>
+          {/if}
         {/if}
         {#if $starOffered}
           <label class="use-setup">
@@ -2789,6 +2845,21 @@
   .use-setup input,
   .format-opt input {
     margin: 2px 0 0;
+  }
+  /* #9491: an Emperor table's team size and team count, under its box
+     and indented to its text, while Casual is ticked. */
+  .emperor-layout {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-left: 19px;
+    font-size: 12.5px;
+    color: var(--fg);
+  }
+  .emperor-layout label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
   }
   /* ADR 0222 §1: the format radios, one row each like the boxes below. */
   .nt-format {

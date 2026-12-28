@@ -414,6 +414,10 @@ export async function createGame(
     twoHeadedGiant?: boolean;
     // #8523 (ADR 0250): an Emperor table, where the server offers it.
     emperor?: boolean;
+    // #9491 (ADR 0250 §12): a larger Emperor layout, on a Casual table.
+    // Two teams of three, the default, is not sent.
+    emperorTeamSize?: number;
+    emperorTeams?: number;
     // #8524 (ADR 0252): a Star table, where the server offers it.
     star?: boolean;
     casual?: boolean;
@@ -433,6 +437,8 @@ export async function createGame(
     ranks?: boolean;
     two_headed_giant?: boolean;
     emperor?: boolean;
+    emperor_team_size?: number;
+    emperor_teams?: number;
     star?: boolean;
     casual?: boolean;
     format?: string;
@@ -447,6 +453,12 @@ export async function createGame(
   if (opts.ranks) body.ranks = true;
   if (opts.twoHeadedGiant) body.two_headed_giant = true;
   if (opts.emperor) body.emperor = true;
+  if (opts.emperor && opts.emperorTeamSize && opts.emperorTeamSize !== 3) {
+    body.emperor_team_size = opts.emperorTeamSize;
+  }
+  if (opts.emperor && opts.emperorTeams && opts.emperorTeams !== 2) {
+    body.emperor_teams = opts.emperorTeams;
+  }
   if (opts.star) body.star = true;
   if (opts.casual) body.casual = true;
   if (opts.format && opts.format !== "commander") body.format = opts.format;

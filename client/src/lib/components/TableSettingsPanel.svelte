@@ -50,7 +50,16 @@
   import { DEFAULT_AWAY_AFTER, describeAwayAfter } from "../away";
   import { formatOf } from "../formats";
   import { L } from "../labels";
-  import { emperorOffered, starOffered, twoHeadedGiantOffered } from "../env";
+  import { emperorLayoutOffered, emperorOffered, starOffered, twoHeadedGiantOffered } from "../env";
+  import {
+    EMPEROR_DEFAULT_TEAM_SIZE,
+    EMPEROR_DEFAULT_TEAMS,
+    EMPEROR_TEAM_COUNTS,
+    EMPEROR_TEAM_SIZES,
+    emperorLayoutFits,
+    emperorLayoutSummary,
+    fitEmperorTeams,
+  } from "../emperorLayout";
 
   interface Props {
     settings: TableSettingsView;
@@ -116,6 +125,18 @@
   let localError = $state<string | null>(null);
 
   const lifeLocked = $derived(startingLifeLocked(gameState));
+  // #9491 (ADR 0250 §12): an Emperor table's layout. Absent on the wire is
+  // two teams of three. The control is drawn on a Casual table only (the
+  // owner's decision of 2026-12-27), or wherever a larger layout is
+  // already set, so it can be read and put back.
+  const emperorTeamSize = $derived(settings.emperor_team_size ?? EMPEROR_DEFAULT_TEAM_SIZE);
+  const emperorTeams = $derived(settings.emperor_teams ?? EMPEROR_DEFAULT_TEAMS);
+  const emperorLayoutShown = $derived(
+    settings.emperor === true &&
+      (($emperorLayoutOffered && settings.casual === true) ||
+        settings.emperor_team_size !== undefined ||
+        settings.emperor_teams !== undefined),
+  );
   const disabled = $derived(!canManage || busy);
   const shownError = $derived(localError ?? error);
 
@@ -421,8 +442,58 @@
       <p class="tsp-hint">
         {#if lifeLocked}
           Fixed once the game has started.
+        {:else if emperorLayoutShown}
+          {emperorLayoutSummary(emperorTeamSize, emperorTeams)}, each team a run of seats with its
+          emperor in the middle.
         {:else}
           Six seats in two teams of three: seats 1–3 and 4–6, each with its emperor in the middle.
+        {/if}
+      </p>
+    </section>
+  {/if}
+  {#if emperorLayoutShown}
+    <section class="tsp-field" data-field="emperor-layout" class:locked={lifeLocked}>
+      <div class="tsp-row">
+        <label class="tsp-label" for="tsp-emperor-team-size">{L.emperorTeamSize}</label>
+        <span class="tsp-control">
+          <select
+            id="tsp-emperor-team-size"
+            disabled={disabled || lifeLocked}
+            value={emperorTeamSize}
+            onchange={(e) => {
+              const size = Number(e.currentTarget.value);
+              apply({
+                emperor_team_size: size,
+                emperor_teams: fitEmperorTeams(size, emperorTeams),
+              });
+            }}
+          >
+            {#each EMPEROR_TEAM_SIZES as n (n)}
+              <option value={n}>{n}</option>
+            {/each}
+          </select>
+        </span>
+      </div>
+      <div class="tsp-row">
+        <label class="tsp-label" for="tsp-emperor-teams">{L.emperorTeams}</label>
+        <span class="tsp-control">
+          <select
+            id="tsp-emperor-teams"
+            disabled={disabled || lifeLocked}
+            value={emperorTeams}
+            onchange={(e) => apply({ emperor_teams: Number(e.currentTarget.value) })}
+          >
+            {#each EMPEROR_TEAM_COUNTS as n (n)}
+              <option value={n} disabled={!emperorLayoutFits(emperorTeamSize, n)}>{n}</option>
+            {/each}
+          </select>
+        </span>
+      </div>
+      <p class="tsp-hint">
+        {#if lifeLocked}
+          Fixed once the game has started.
+        {:else}
+          Larger teams, or a third team, on a Casual table only. Up to ten seats.
         {/if}
       </p>
     </section>

@@ -43,6 +43,7 @@
   import { boardChoicePick, isBoardPickable, pickOnBoard } from "../../boardChoicePick";
   import {
     OPPONENT_POSITIONS,
+    TWO_ROW_OPPONENTS,
     seatIsFlipped,
     seatPlacements,
     type SeatPosition,
@@ -4536,7 +4537,10 @@
     return decideReflow(opponents, {
       style: $settings.display.expandStyle,
       expandActivePlayer: expansionSettingsFor($settings.display).expandActivePlayer,
-      opponentsShareRow: opponentsInARow($settings.display.tableLayout) || opponentCount === 2,
+      opponentsShareRow:
+        opponentsInARow($settings.display.tableLayout) ||
+        opponentCount === 2 ||
+        opponentCount >= TWO_ROW_OPPONENTS,
       spectator: isSpectator,
     });
   });
@@ -4846,7 +4850,7 @@
       : `Pin ${seat.name}'s expanded board`;
   }
 
-  // Every slot, up to six seats (#8605). Iteration order doesn't matter
+  // Every slot, up to ten seats (#8605, #9491). Iteration order doesn't matter
   // for CSS Grid (each panel sets its own grid-area), but kept stable
   // here so Svelte's keyed each-block reuses DOM across snapshots.
   const positions: SeatPosition[] = [...[...OPPONENT_POSITIONS].reverse(), "self"];
@@ -6583,6 +6587,83 @@
       "across      across      across      next        next next self self self     self     self     self";
   }
 
+  /* #9491 (ADR 0250 §12): a larger Emperor table, on a Casual table,
+     seats eight to ten, so seven to nine opponents (six opponents is a
+     seven-seat table no layout makes yet, drawn the same way). One row
+     would leave each a column too narrow for its name and avatar, so
+     every layout seats them in two rows above yours, in turn order: the
+     top row left to right, then the second row left to right. Every
+     opponent is drawn across the table (seatIsFlipped), and your board
+     keeps the bottom half, as in the row layout. These rules are not
+     restated per layout: no quadrant, row or focus rule names six or
+     more opponents. A reflowed table sets its own grid inline. */
+  .board[data-opp-count="6"],
+  .board[data-opp-count="7"],
+  .board[data-opp-count="8"],
+  .board[data-opp-count="9"] {
+    grid-template-rows: minmax(0, 0.5fr) minmax(0, 0.5fr) minmax(0, 1fr);
+  }
+  .board[data-opp-count="6"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-areas:
+      "next across   across_next"
+      "far  far_next sixth"
+      "self self     self";
+  }
+  .board[data-opp-count="7"] {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-areas:
+      "next     across across_next far"
+      "far_next sixth  seventh     ."
+      "self     self   self        self";
+  }
+  .board[data-opp-count="8"] {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-areas:
+      "next     across across_next far"
+      "far_next sixth  seventh     eighth"
+      "self     self   self        self";
+  }
+  .board[data-opp-count="9"] {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-areas:
+      "next  across  across_next far    far_next"
+      "sixth seventh eighth      ninth  ."
+      "self  self    self        self   self";
+  }
+  /* A phone has no room for four or five columns: an avatar is wider than
+     a quarter of 390px. Seven to nine opponents take three columns there,
+     three rows of them, still in turn order. */
+  @media (max-width: 599px) {
+    .board[data-opp-count="7"],
+    .board[data-opp-count="8"],
+    .board[data-opp-count="9"] {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-rows: repeat(3, minmax(0, 0.4fr)) minmax(0, 0.8fr);
+    }
+    .board[data-opp-count="7"] {
+      grid-template-areas:
+        "next     across   across_next"
+        "far      far_next sixth"
+        "seventh  .        ."
+        "self     self     self";
+    }
+    .board[data-opp-count="8"] {
+      grid-template-areas:
+        "next     across   across_next"
+        "far      far_next sixth"
+        "seventh  eighth   ."
+        "self     self     self";
+    }
+    .board[data-opp-count="9"] {
+      grid-template-areas:
+        "next     across   across_next"
+        "far      far_next sixth"
+        "seventh  eighth   ninth"
+        "self     self     self";
+    }
+  }
+
   /* Row layout (settings.display.tableLayout = "row", the default):
      every opponent sits in the top row in turn order, left to right,
      and the self panel takes the full width below. All opponents
@@ -6697,6 +6778,17 @@
   .board.spectator[data-seat-count="5"],
   .board.spectator[data-seat-count="6"] {
     grid-template-columns: 1fr 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+  }
+  /* #9491: a larger Emperor table's eight to ten seats. */
+  .board.spectator[data-seat-count="7"],
+  .board.spectator[data-seat-count="8"] {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: 1fr 1fr;
+  }
+  .board.spectator[data-seat-count="9"],
+  .board.spectator[data-seat-count="10"] {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     grid-template-rows: 1fr 1fr;
   }
   /* #4043: the short notice after the discard picker closes because its

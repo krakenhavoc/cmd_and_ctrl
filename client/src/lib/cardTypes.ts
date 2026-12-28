@@ -90,6 +90,9 @@ export function bucketForBattlefield(c: CardView): BattlefieldBucket {
 // and at five and six seats (Emperor, #8605, ADR 0250 §7) two more:
 //   - far           : four seats on
 //   - far_next      : five seats on
+// and at a larger Emperor table (CR 809.6, #9491, ADR 0250 §12), seven to
+// ten seats on a Casual table, four more:
+//   - sixth … ninth : six to nine seats on
 // The names are slots in turn order, not geometry: with five opponents
 // "across" sits in the bottom row of the quadrant layout (see
 // Board.svelte's grid templates and seatIsFlipped below).
@@ -99,7 +102,17 @@ export function bucketForBattlefield(c: CardView): BattlefieldBucket {
 // flipped (the top row, "across the table"). Card art on a side-
 // rotated panel was unreadable. Across-the-table flipping is the only
 // rotation we apply.
-export type SeatPosition = "self" | "next" | "across" | "across_next" | "far" | "far_next";
+export type SeatPosition =
+  | "self"
+  | "next"
+  | "across"
+  | "across_next"
+  | "far"
+  | "far_next"
+  | "sixth"
+  | "seventh"
+  | "eighth"
+  | "ninth";
 
 /** The opponents' slots, in turn order after the viewer. */
 export const OPPONENT_POSITIONS: readonly SeatPosition[] = [
@@ -108,7 +121,19 @@ export const OPPONENT_POSITIONS: readonly SeatPosition[] = [
   "across_next",
   "far",
   "far_next",
+  "sixth",
+  "seventh",
+  "eighth",
+  "ninth",
 ];
+
+/**
+ * TWO_ROW_OPPONENTS is the opponent count from which the board seats its
+ * opponents in two rows above yours, in every layout (#9491): six to nine
+ * opponents, a larger Emperor table's. One row of six or more would
+ * leave each opponent too narrow a column for its name and avatar.
+ */
+export const TWO_ROW_OPPONENTS = 6;
 
 // SeatPlacements tells Board.svelte which seat goes where. Empty
 // quadrants stay null so the layout can collapse gracefully in 2- /
@@ -123,6 +148,7 @@ export type SeatPlacements = Record<SeatPosition, PlayerView | null>;
 //   3 opponents → next + across + across_next             (4-player)
 //   4 opponents → next … far                              (5-player)
 //   5 opponents → next … far_next                         (6-player, Emperor)
+//   6–9 opponents → next … ninth                          (7–10-player, a larger Emperor table)
 //
 // "Clockwise from self" matches the prior table-renderer ordering and
 // the way real Commander tables seat people: the next player to your
@@ -142,6 +168,10 @@ export function seatPlacements(seats: PlayerView[], viewerID: string | null): Se
     across_next: null,
     far: null,
     far_next: null,
+    sixth: null,
+    seventh: null,
+    eighth: null,
+    ninth: null,
   };
   const selfIdx = viewerID ? seats.findIndex((s) => s.id === viewerID) : -1;
   if (selfIdx >= 0) {
@@ -172,6 +202,8 @@ export function seatPlacements(seats: PlayerView[], viewerID: string | null): Se
  * layout's top row. That row is across + across_next at four seats,
  * across … far at five, and across_next … far_next at six, where across
  * moves down beside next so the order runs clockwise round the screen.
+ * From six opponents (#9491) they sit in two rows above yours, and every
+ * one is drawn across the table.
  */
 export function seatIsFlipped(
   pos: SeatPosition,
@@ -179,7 +211,7 @@ export function seatIsFlipped(
   opponentsInARow: boolean,
 ): boolean {
   if (pos === "self") return false;
-  if (opponentsInARow || opponents <= 2) return true;
+  if (opponentsInARow || opponents <= 2 || opponents >= TWO_ROW_OPPONENTS) return true;
   if (opponents >= 5) return pos === "across_next" || pos === "far" || pos === "far_next";
   return pos !== "next";
 }

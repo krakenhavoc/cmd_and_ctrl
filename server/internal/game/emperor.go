@@ -148,11 +148,14 @@ const EmperorOffered = true
 
 // EmperorLayoutOffered is whether this server lets a table pick an
 // Emperor layout other than two teams of three (CR 809.6, ADR 0250 §12).
-// The engine, the bot and the arena play every layout; the lobby and
-// set_table_settings refuse the others with ErrEmperorLayoutNotOffered
-// while this is false, because the board draws at most five opponents
-// and ADR 0148 has not weighed a table above six seats.
-const EmperorLayoutOffered = false
+// The engine, the bot and the arena play every layout; while this is
+// false the lobby and set_table_settings refuse the others with
+// ErrEmperorLayoutNotOffered. #9491 turned it on once the board drew
+// seven to nine opponents and ADR 0148 weighed a ten-seat table. The
+// owner's decision of 2026-12-27 still holds a larger layout to a Casual
+// table (ErrEmperorLayoutCasual), and GET /config reports this switch as
+// features.emperor_layout.
+const EmperorLayoutOffered = true
 
 // AsksForEmperorLayout reports whether the patch asks for an Emperor
 // layout other than the default two teams of three.

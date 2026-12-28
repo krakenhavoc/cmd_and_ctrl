@@ -153,3 +153,20 @@ Out of scope: a button in the admin views. The route is a `curl` away with the a
 The callback is a browser navigation, so the JSON 503 every other join route sends would be shown as a blank page. In the invite-link flow it now checks the connection cap just before it would claim the seat, and at the cap answers **302** to `/#/games/{id}/join?error=server_full&t={invite}` with no session in the URL. The sign-in itself has already been recorded, and the retry skips Discord's screen. The client parses `error=server_full` onto the `join` route (`serverFull`), and `Join.svelte` opens with the same `SERVER_FULL_MESSAGE` every other refusal uses and its Discord button for the retry. The refusal counts as `join_connections` like the other front doors.
 
 Not gated: the login-page flow and the link flow. Neither opens a socket for a table, and an identity-only sign-in is not a join.
+
+## Amendment (2026-12-28): tables of up to ten seats (#9491, ADR 0250 §12)
+
+The owner decided on 2026-12-27 (#8523) to offer the larger Emperor tables (CR 809.6) on Casual tables only. A table of two teams of four seats eight, three teams of three nine, and two teams of five ten. These are the only tables above six seats (`game.EmperorMaxSeats` is 10). The load stays per seat, so no code changes. §2's weights give:
+
+| table | humans | bots | load | how many the default cap of 180 holds |
+|---|---:|---:|---:|---:|
+| four seats (the measured shape) | 4 or 0 | 0 or 4 | 6 or 10 | 30 or 18 |
+| six seats (Emperor, ADR 0250 §10) | 6 or 0 | 0 or 6 | 8 or 14 | 22 or 12 |
+| eight seats (two teams of four) | 8 or 0 | 0 or 8 | 10 or 18 | 18 or 10 |
+| ten seats (two teams of five) | 10 or 0 | 0 or 10 | 12 or 22 | 15 or 8 |
+
+**The seat limit stays at ten.** A ten-bot table weighs 22. That is 2.2 four-bot tables, and its CPU should scale with its bot seats, which is what the weight assumes. The cap still refuses a bot seat and a create that would pass 180. Eight ten-bot tables (176) are 80 bot seats, against 72 at the measured shape's eighteen four-bot tables. That is 11 % more bot runners on fewer rooms, well inside the headroom §2 kept below the ~31 tables the VM died at. Two things weigh more than the seat count shows, and neither needs a lower limit now:
+- **A bigger view.** Every snapshot of a ten-seat table carries ten players to ten sockets. That's 2.5 times the four-seat table's players, sent to 2.5 times as many sockets, so roughly six times the broadcast bytes per change. Humans at a ten-seat table are the shape that pays this, and §2 weighs a human seat as 1.
+- **The range-of-influence filter** (ADR 0250 §3) runs per object at an Emperor table. It's cheap, but its cost was never measured.
+
+So the first ten-seat tables in production should be read on Grafana (`cmdctrl_capacity_used` against CPU and the per-table broadcast bytes). If a ten-human table costs more than its 12, the lever is `CMDCTRL_HUMAN_SEAT_WEIGHT` or a lower `EmperorMaxSeats`, recorded here. Until then the beta's Casual-only offer keeps such tables rare.

@@ -8287,6 +8287,12 @@ export interface TableSettingsView {
   // ADR 0250: the Emperor option (CR 809). Absent is off. Fixed once the
   // game is active; the lobby refuses it until the board draws six seats.
   emperor?: boolean;
+  // ADR 0250 §12 (#9491): an Emperor table's layout (CR 809.6), the
+  // players on each team (3 to 5) and the number of teams (2 or 3).
+  // Absent is the default two teams of three. Anything else needs a
+  // Casual table. Fixed once the game is active.
+  emperor_team_size?: number;
+  emperor_teams?: number;
   // ADR 0252: the Star option. Absent is off. Fixed once the game is
   // active.
   star?: boolean;

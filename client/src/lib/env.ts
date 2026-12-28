@@ -49,6 +49,10 @@ export interface AppConfig {
   // #8523 (ADR 0250 §7): whether this server offers the Emperor option
   // ("features.emperor"). False on every failure path.
   emperor: boolean;
+  // #9491 (ADR 0250 §12): whether a Casual Emperor table may pick larger
+  // or more teams ("features.emperor_layout"). False on every failure
+  // path, which draws only two teams of three.
+  emperorLayout: boolean;
   // #8524 (ADR 0252): whether this server offers the Star option
   // ("features.star"). False on every failure path.
   star: boolean;
@@ -70,6 +74,7 @@ export const PROD_CONFIG: AppConfig = {
   support: NO_SUPPORT,
   twoHeadedGiant: false,
   emperor: false,
+  emperorLayout: false,
   star: false,
 };
 
@@ -118,6 +123,16 @@ export const emperorOffered: Readable<boolean> = guardedDerived(
   false,
 );
 
+// emperorLayoutOffered is whether the create form and the table settings
+// draw the Emperor team size and team count, which they do only while
+// Casual is ticked (#9491).
+export const emperorLayoutOffered: Readable<boolean> = guardedDerived(
+  store,
+  ($c) => $c.emperor && $c.emperorLayout,
+  "emperorLayoutOffered",
+  false,
+);
+
 // starOffered is whether the create form and the table settings draw
 // the Star option (#8524).
 export const starOffered: Readable<boolean> = guardedDerived(
@@ -145,11 +160,12 @@ export function parseConfig(body: unknown): AppConfig {
   // Not a dev surface: the server says whether it offers the option.
   const twoHeadedGiant = raw.two_headed_giant === true;
   const emperor = raw.emperor === true;
+  const emperorLayout = emperor && raw.emperor_layout === true;
   const star = raw.star === true;
   // Only the exact string "dev" opts in. Unknown env names are prod.
   if (b.env !== "dev") {
     return shops.length > 0 || hasSupport || twoHeadedGiant || emperor || star
-      ? { ...PROD_CONFIG, shops, support, twoHeadedGiant, emperor, star }
+      ? { ...PROD_CONFIG, shops, support, twoHeadedGiant, emperor, emperorLayout, star }
       : PROD_CONFIG;
   }
   return {
@@ -164,6 +180,7 @@ export function parseConfig(body: unknown): AppConfig {
     support,
     twoHeadedGiant,
     emperor,
+    emperorLayout,
     star,
   };
 }

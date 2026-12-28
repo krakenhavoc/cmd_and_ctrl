@@ -18479,6 +18479,12 @@ type TableSettingsView struct {
 	// Emperor is the Emperor option (CR 809, ADR 0250): omitted when off.
 	// Fixed once the game is active.
 	Emperor bool `json:"emperor,omitempty"`
+	// EmperorTeamSize and EmperorTeams are an Emperor table's layout
+	// (CR 809.6, ADR 0250 §12, #9491): the players on each team and the
+	// number of teams. Omitted for the default two teams of three, and
+	// at every other table. Fixed once the game is active.
+	EmperorTeamSize int `json:"emperor_team_size,omitempty"`
+	EmperorTeams    int `json:"emperor_teams,omitempty"`
 	// Star is the Star option (ADR 0252): omitted when off. Fixed once
 	// the game is active.
 	Star bool `json:"star,omitempty"`
@@ -18617,19 +18623,30 @@ func viewOfTableSettings(s game.TableSettings) *TableSettingsView {
 		BotPace:         string(s.BotPace),
 		AllowSpawn:      s.AllowSpawn,
 
-		FreeMulligans:  s.EffectiveFreeMulligans(),
-		AwayAfter:      s.EffectiveAwayAfter(),
-		Planechase:     s.Planechase,
-		Vanguard:       s.Vanguard,
-		Ranks:          s.Ranks,
-		Archenemy:      s.Archenemy,
-		TwoHeadedGiant: s.TwoHeadedGiant,
-		Emperor:        s.Emperor,
-		Star:           s.Star,
-		Format:         string(storedFormatOf(s)),
-		BestOf:         storedBestOfOf(s),
-		Casual:         s.Casual,
+		FreeMulligans:   s.EffectiveFreeMulligans(),
+		AwayAfter:       s.EffectiveAwayAfter(),
+		Planechase:      s.Planechase,
+		Vanguard:        s.Vanguard,
+		Ranks:           s.Ranks,
+		Archenemy:       s.Archenemy,
+		TwoHeadedGiant:  s.TwoHeadedGiant,
+		Emperor:         s.Emperor,
+		EmperorTeamSize: storedEmperorLayoutOf(s, s.EffectiveEmperorTeamSize(), game.EmperorTeamSize),
+		EmperorTeams:    storedEmperorLayoutOf(s, s.EffectiveEmperorTeams(), game.EmperorTeamCount),
+		Star:            s.Star,
+		Format:          string(storedFormatOf(s)),
+		BestOf:          storedBestOfOf(s),
+		Casual:          s.Casual,
 	}
+}
+
+// storedEmperorLayoutOf is one part of an Emperor table's layout on the
+// wire (#9491): 0, so omitted, for the default and off the variant.
+func storedEmperorLayoutOf(s game.TableSettings, n, def int) int {
+	if !s.Emperor || n == def {
+		return 0
+	}
+	return n
 }
 
 // storedBestOfOf is the wire's match length: 0 for best-of-one.

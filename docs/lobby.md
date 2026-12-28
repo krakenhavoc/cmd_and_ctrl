@@ -1328,6 +1328,22 @@ answers 400 (`emperor is not offered on this server yet`), and its client
 does not draw the box. Six seats weigh more under the capacity caps (ADR 0148,
 ADR 0250 §10), but no new limit applies.
 
+`emperor_team_size` and `emperor_teams` are optional, with `emperor`
+(#9491, [ADR 0250](decisions/0250-emperor-as-a-table-option.md) §12): the
+players on each team (3 to 5) and the number of teams (2 or 3), at most ten
+seats in all (CR 809.6). Leaving them out keeps two teams of three. A layout
+other than that needs a Casual table (the owner's decision of 2026-12-27), so
+they are applied after `casual`. Without `casual` the create answers 400
+(`emperor teams larger than three, or more than two teams, need a Casual
+table`) and leaves no table, and so does a layout the engine doesn't build
+(400, `emperor teams are three to five players, two or three teams, at most ten
+seats`). The response's `max_seats` is the layout's seat count. `GET /config`
+reports `features.emperor_layout`, which follows `game.EmperorLayoutOffered`.
+The client draws the two controls (`L.emperorTeamSize`, `L.emperorTeams`) only
+while Casual is ticked. `PATCH /games/{id}/settings` takes the same two keys
+in the lobby. The capacity weighing of tables up to ten seats is ADR 0148's
+2026-12-28 amendment.
+
 `star` is optional. `true` makes the table a Star table (#8524,
 [ADR 0252](decisions/0252-star-as-a-table-option.md)): five seats, each
 player's enemies the two players not beside them, and a player wins once both

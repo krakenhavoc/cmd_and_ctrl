@@ -1428,6 +1428,14 @@ type createGameRequest struct {
 	// /games/{id}/settings with {"emperor": true} would. A refusal (the
 	// option not offered yet) deletes the table, as for Two-Headed Giant.
 	Emperor bool `json:"emperor,omitempty"`
+	// EmperorTeamSize and EmperorTeams pick an Emperor table's layout
+	// (CR 809.6, ADR 0250 §12, #9491): the players on each team (3 to 5)
+	// and how many teams (2 or 3). Zero keeps the default two teams of
+	// three. Applied after Casual, since the engine offers a larger
+	// layout only at a Casual table (ErrEmperorLayoutCasual); a refusal
+	// deletes the table.
+	EmperorTeamSize int `json:"emperor_team_size,omitempty"`
+	EmperorTeams    int `json:"emperor_teams,omitempty"`
 	// Star makes the table a Star table (#8524, ADR 0252), applied
 	// through the engine's UpdateSettings exactly as PATCH
 	// /games/{id}/settings with {"star": true} would. A refusal deletes
@@ -1798,6 +1806,27 @@ func createGameWith(limit, ipLimit *ratelimit.Limiter) lobbyHandler {
 				_ = c.Lobby.Delete(meta.ID)
 				return cerr
 			}
+		}
+		if body.Emperor && (body.EmperorTeamSize != 0 || body.EmperorTeams != 0) {
+			// ADR 0250 §12 (#9491): after Casual, which a larger layout
+			// needs. The engine refuses a layout it doesn't build.
+			actor := uuid.Nil
+			if out.Seat != nil {
+				actor = out.Seat.PlayerID
+			}
+			var patch game.SettingsPatch
+			if body.EmperorTeamSize != 0 {
+				patch.EmperorTeamSize = new(body.EmperorTeamSize)
+			}
+			if body.EmperorTeams != 0 {
+				patch.EmperorTeams = new(body.EmperorTeams)
+			}
+			ts, lerr := c.Lobby.UpdateSettings(meta.ID, actor, patch)
+			if lerr != nil {
+				_ = c.Lobby.Delete(meta.ID)
+				return lerr
+			}
+			out.MaxSeats = ts.SeatCap()
 		}
 		if body.VoiceRoom {
 			// ADR 0159 §1. The creator is the table's manager until a

@@ -121,6 +121,9 @@ const ON: Record<string, [SetupSettings, string]> = {
   best_of: [{ best_of: 3 }, L.matchBestOfThree],
   two_headed_giant: [{ two_headed_giant: true }, L.twoHeadedGiantSetting],
   emperor: [{ emperor: true }, L.emperorSetting],
+  // #9491: a larger layout is said once, under the team size.
+  emperor_team_size: [{ emperor_team_size: 4 }, "eight seats, two teams of four"],
+  emperor_teams: [{ emperor_teams: 3 }, "nine seats, three teams of three"],
   star: [{ star: true }, L.starSetting],
   planechase: [{ planechase: true }, L.planechaseSetting],
   archenemy: [{ archenemy: -1 }, L.archenemySetting],

@@ -10,6 +10,7 @@
 // setup say" and "in what order are tablemates offered" are worth a
 // test, and a `.svelte` file is the awkward place to write one.
 
+import { emperorLayoutSummary } from "./emperorLayout";
 import { isAdmin } from "./admin";
 import { formatOf } from "./formats";
 import { L } from "./labels";
@@ -105,6 +106,13 @@ export const SETUP_LINES: Record<keyof TableSettingsView, SettingLine> = {
   best_of: option((s) => matchLengthChip(s.best_of)),
   two_headed_giant: option((s) => (s.two_headed_giant ? L.twoHeadedGiantSetting : "")),
   emperor: option((s) => (s.emperor ? L.emperorSetting : "")),
+  // #9491: a larger Emperor layout is said once, team size and count together.
+  emperor_team_size: option((s) =>
+    s.emperor_team_size !== undefined || s.emperor_teams !== undefined
+      ? emperorLayoutSummary(s.emperor_team_size ?? 3, s.emperor_teams ?? 2)
+      : "",
+  ),
+  emperor_teams: "quiet",
   star: option((s) => (s.star ? L.starSetting : "")),
   planechase: option((s) => (s.planechase ? L.planechaseSetting : "")),
   archenemy: option((s) => (s.archenemy ? L.archenemySetting : "")),

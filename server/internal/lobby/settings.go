@@ -151,6 +151,11 @@ const twoHeadedGiantOffered = true
 // option (#8523, ADR 0250 §7), which GET /config reports.
 const emperorOffered = game.EmperorOffered
 
+// emperorLayoutOffered is whether a Casual Emperor table may pick a
+// larger layout (game.EmperorLayoutOffered, ADR 0250 §12, #9491), which
+// GET /config reports as features.emperor_layout.
+const emperorLayoutOffered = emperorOffered && game.EmperorLayoutOffered
+
 // starOffered is game.StarOffered, the one switch for the Star option
 // (#8524, ADR 0252 §1), which GET /config reports.
 const starOffered = game.StarOffered

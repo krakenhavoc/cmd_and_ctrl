@@ -164,3 +164,64 @@ func TestGameMetaCachesEmperor(t *testing.T) {
 		t.Fatalf("the table seats %d, want %d", n, game.EmperorSeats)
 	}
 }
+
+// #9491 (ADR 0250 §12): the larger layouts are offered, on a Casual table
+// only (the owner's decision of 2026-12-27). POST /games with Casual and a
+// layout makes the table at its full size; without Casual it is refused
+// with 400 and leaves no table. GET /config reports the offer.
+func TestEmperorLargerTeamsOfferedOnCasual(t *testing.T) {
+	if !emperorOffered || !game.EmperorLayoutOffered {
+		t.Skip("not offered on this server")
+	}
+	s := newSeatRemoveStack(t)
+	tok := adminToken(t, s.srv)
+	for _, tc := range []struct {
+		size, teams, seats int
+	}{
+		{4, 2, 8},
+		{3, 3, 9},
+		{5, 2, 10},
+	} {
+		resp := postJSON(t, s.srv, "/games", tok, createGameRequest{
+			Name: "empire", Emperor: true, Casual: true, EmperorTeamSize: tc.size, EmperorTeams: tc.teams,
+		})
+		if resp.StatusCode != http.StatusCreated {
+			resp.Body.Close()
+			t.Fatalf("POST /games with %d teams of %d on Casual: status %d, want 201", tc.teams, tc.size, resp.StatusCode)
+		}
+		var meta GameMeta
+		if err := json.NewDecoder(resp.Body).Decode(&meta); err != nil {
+			t.Fatal(err)
+		}
+		resp.Body.Close()
+		if !meta.Emperor || meta.MaxSeats != tc.seats {
+			t.Errorf("%d teams of %d: emperor %v, max_seats %d, want %d", tc.teams, tc.size, meta.Emperor, meta.MaxSeats, tc.seats)
+		}
+		ts, err := s.l.Settings(meta.ID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if ts.EffectiveEmperorTeamSize() != tc.size || ts.EffectiveEmperorTeams() != tc.teams || !ts.Casual {
+			t.Errorf("%d teams of %d: the table's settings are %+v", tc.teams, tc.size, ts)
+		}
+	}
+
+	before := len(s.l.List())
+	resp := postJSON(t, s.srv, "/games", tok, createGameRequest{Name: "empire", Emperor: true, EmperorTeamSize: 4})
+	s.wantStatus(t, resp, http.StatusBadRequest)
+	if after := len(s.l.List()); after != before {
+		t.Fatalf("a refused create left a table: %d → %d", before, after)
+	}
+
+	rec := httptest.NewRecorder()
+	if err := clientConfig(Config{}, rec, httptest.NewRequest(http.MethodGet, "/config", nil)); err != nil {
+		t.Fatal(err)
+	}
+	var body clientConfigResponse
+	if err := json.NewDecoder(rec.Body).Decode(&body); err != nil {
+		t.Fatal(err)
+	}
+	if !body.Features.EmperorLayout {
+		t.Fatal("GET /config: emperor_layout is false")
+	}
+}

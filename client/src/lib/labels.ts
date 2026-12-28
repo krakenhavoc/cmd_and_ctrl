@@ -850,6 +850,20 @@ export const LABEL_SPECS = {
     ],
     doc: "the Emperor table option (#8523, ADR 0250): the new-table form's box and the table settings switch, six seats in two teams of three with an emperor between two generals; locked once the game starts; drawn only where the server offers it",
   }),
+  emperorTeamSize: label({
+    name: "Players per team",
+    kind: "text",
+    role: "combobox",
+    owners: ["lib/components/TableSettingsPanel.svelte", "routes/Lobby.svelte"],
+    doc: "an Emperor table's team size (CR 809.6, ADR 0250 §12, #9491): three to five players on each team, in the new-table form and the table settings; drawn only while Casual is ticked, since a standard Emperor table is two teams of three; locked once the game starts",
+  }),
+  emperorTeams: label({
+    name: "Teams",
+    kind: "text",
+    role: "combobox",
+    owners: ["lib/components/TableSettingsPanel.svelte", "routes/Lobby.svelte"],
+    doc: "an Emperor table's number of teams (CR 809.6, ADR 0250 §12, #9491): two, or three teams of three, at most ten seats, in the new-table form and the table settings; drawn only while Casual is ticked; locked once the game starts",
+  }),
   emperorRole: label({
     name: "Emperor",
     kind: "text",

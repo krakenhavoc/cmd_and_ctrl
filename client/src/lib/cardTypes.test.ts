@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { bucketForBattlefield, seatIsFlipped, seatPlacements } from "./cardTypes";
+import {
+  bucketForBattlefield,
+  OPPONENT_POSITIONS,
+  seatIsFlipped,
+  seatPlacements,
+  type SeatPosition,
+} from "./cardTypes";
 import type { CardView, PlayerView } from "./protocol";
 
 const card = (type_line: string): CardView =>
@@ -56,6 +62,10 @@ describe("seatPlacements", () => {
       across_next: "p1",
       far: "p2",
       far_next: "p3",
+      sixth: null,
+      seventh: null,
+      eighth: null,
+      ninth: null,
     });
   });
   it("places four opponents, leaving far_next empty", () => {
@@ -71,6 +81,10 @@ describe("seatPlacements", () => {
       across_next: "p0",
       far: null,
       far_next: null,
+      sixth: null,
+      seventh: null,
+      eighth: null,
+      ninth: null,
     });
   });
   it("seats a spectator in seat order across all six slots", () => {
@@ -83,6 +97,46 @@ describe("seatPlacements", () => {
       "p4",
       "p5",
     ]);
+  });
+});
+
+// #9491 (ADR 0250 §12): a larger Emperor table, on a Casual table, seats
+// eight to ten, so the viewer sees seven to nine opponents in turn order.
+describe("seatPlacements at a larger Emperor table", () => {
+  const seats = (n: number): PlayerView[] =>
+    Array.from({ length: n }, (_, i) => ({ id: `p${i}`, seat: i }) as PlayerView);
+  it("places nine opponents clockwise from the viewer", () => {
+    const p = seatPlacements(seats(10), "p7");
+    expect(OPPONENT_POSITIONS.map((pos) => p[pos]?.id ?? null)).toEqual([
+      "p8",
+      "p9",
+      "p0",
+      "p1",
+      "p2",
+      "p3",
+      "p4",
+      "p5",
+      "p6",
+    ]);
+    expect(p.self?.id).toBe("p7");
+  });
+  it("places seven opponents, leaving eighth and ninth empty", () => {
+    const p = seatPlacements(seats(8), "p0");
+    expect(p.seventh?.id).toBe("p7");
+    expect(p.eighth).toBeNull();
+    expect(p.ninth).toBeNull();
+  });
+  it("seats a spectator in seat order across all ten slots", () => {
+    const p = seatPlacements(seats(10), null);
+    expect(["self", ...OPPONENT_POSITIONS].map((pos) => p[pos as SeatPosition]?.id)).toEqual(
+      Array.from({ length: 10 }, (_, i) => `p${i}`),
+    );
+  });
+  it("draws every opponent across the table from six opponents", () => {
+    for (const n of [6, 7, 8, 9]) {
+      for (const pos of OPPONENT_POSITIONS) expect(seatIsFlipped(pos, n, false)).toBe(true);
+      expect(seatIsFlipped("self", n, false)).toBe(false);
+    }
   });
 });
 
