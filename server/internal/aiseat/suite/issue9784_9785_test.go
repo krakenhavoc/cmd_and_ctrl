@@ -24,6 +24,7 @@ func TestActivationTimingPositions(t *testing.T) {
 		"tap-draw-3c656cfe-1105-s0":       func(c *heuristic.Config) { c.TapDrawCreaturesWait = false },
 		"judged-4d469080-1732-s1":         func(c *heuristic.Config) { c.TapDrawCreaturesWait = false },
 		"passage-combat-ad8715a0-1582-s0": func(c *heuristic.Config) { c.EvasionGrantsWaitForCombat = false },
+		"passage-combat-3110d270-1583-s0": func(c *heuristic.Config) { c.EvasionGrantsWaitForCombat = false },
 	} {
 		check7652(t, issue7652Position(t, id), off)
 	}

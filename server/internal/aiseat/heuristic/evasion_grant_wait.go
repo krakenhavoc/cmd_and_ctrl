@@ -25,18 +25,25 @@ import (
 // The beginning of combat comes after every sorcery-speed play of the
 // main phase and before attackers are declared, so the grant does there
 // all it does in the main phase, on the board the bot attacks with. With
-// the switch on, in the bot's own precombat main with the stack empty,
-// such an activation is held (a pass when nothing else clears the bar),
+// the switch on, in the bot's own precombat main with the stack empty or
+// holding only the bot's own items, such an activation is held (a pass when nothing else clears the bar),
 // unless it is priced at a kill (LethalBonus or more): then the main
 // phase's casts must not spend its mana first. In the beginning of
 // combat it clears PassThreshold, the main phase's bar, rather than
 // InstantThreshold, or a grant priced between them would be lost.
+//
+// The bot's own items on the stack are no reason to make it now: in the
+// replay of seed 28206 turn 10 with the switch on, the bot equipped
+// Batterskull to the Bird first and then, with that equip on the stack,
+// made the Germ unblockable (+1.68, over InstantThreshold); the equip then
+// resolved and the 0/0 Germ died. Priority comes back to the main phase
+// once they resolve.
 
 // evasionGrantWaits reports whether m, priced v, is an evasion grant that
 // waits for the beginning of combat.
 func (p *Policy) evasionGrantWaits(st *state, m legal.Move, v float64) bool {
-	return p.cfg.EvasionGrantsWaitForCombat && st.sorcerySpeed && st.step == "precombat_main" &&
-		v < p.cfg.LethalBonus && st.evasionGrantRow(m)
+	return p.cfg.EvasionGrantsWaitForCombat && st.myTurn && st.step == "precombat_main" &&
+		(st.sorcerySpeed || st.stackAllMine()) && v < p.cfg.LethalBonus && st.evasionGrantRow(m)
 }
 
 // evasionGrantNow reports whether m is such a grant in the bot's own
