@@ -536,6 +536,12 @@ export interface TargetingState {
   // whole state is kept, so a later clause narrowed by the first pick
   // (relation, maxByPick) leaves nothing behind.
   prev?: TargetingState;
+  // #9500: the names of picks that just dropped out because they are gone
+  // (withoutGone). The prompt says so until the next pick or step.
+  dropped?: string[];
+  // #9500: the later answers of a walk reopened at an earlier step, by step,
+  // and the step the player had reached. `advance` puts them back.
+  resume?: { at: number; picks: Record<number, TargetRef[]> };
   // #1559: the CURRENT step's rule over its chosen set, when it has
   // one — like `legal`, it always describes the step being asked.
   different?: SetRule;
@@ -1089,7 +1095,34 @@ export function advance(t: TargetingState, prev: TargetingState | null = t): Tar
   let next = t.step + 1;
   while (next < t.steps.length && skippable(t.steps[next], done)) next++;
   if (next >= t.steps.length) return null;
-  const s = t.steps[next];
+  const opened = openStep(t, next, done, prev);
+  if (!t.resume) return opened;
+  // #9500: a reopened walk puts back what was picked after the step that
+  // lost its target, and carries on to where the player was.
+  const kept = t.resume.picks[next];
+  const picked = (kept ?? []).filter((p) => isLegalPick(opened, p));
+  const state: TargetingState = {
+    ...opened,
+    picked: opened.max > 0 ? picked.slice(0, opened.max) : picked,
+    resume: next < t.resume.at ? t.resume : undefined,
+  };
+  const whole = kept !== undefined && state.picked.length === kept.length;
+  return state.resume && whole && canConfirm(state) ? advance(state) : state;
+}
+
+function isLegalPick(t: TargetingState, ref: TargetRef): boolean {
+  if (!t.legal) return true;
+  return ref.kind === "player" ? t.legal.players.has(ref.id) : t.legal.cards.has(ref.id);
+}
+
+// openStep is the walk standing at step `index`, with nothing picked in it.
+function openStep(
+  t: TargetingState,
+  index: number,
+  done: TargetRef[],
+  prev: TargetingState | null,
+): TargetingState {
+  const s = t.steps[index];
   const ceiling = ceilingByPick(s, done);
   return {
     ...t,
@@ -1099,7 +1132,8 @@ export function advance(t: TargetingState, prev: TargetingState | null = t): Tar
     min: ceiling === undefined ? s.min : 0,
     max: ceiling === undefined ? s.max : ceiling,
     picked: [],
-    step: next,
+    dropped: undefined,
+    step: index,
     done,
     different: s.different,
     same: s.same,
@@ -1107,8 +1141,91 @@ export function advance(t: TargetingState, prev: TargetingState | null = t): Tar
     divide: s.divide,
     divideUpTo: s.divideUpTo,
     divideFromXUnresolved: s.divideFromXUnresolved,
-    prev: prev ?? undefined,
+    prev: prev?.dropped ? { ...prev, dropped: undefined } : (prev ?? undefined),
   };
+}
+
+// withoutGone takes what is gone out of an open walk (#9500): out of the
+// picks, and out of what each step still offers. The other picks stay. When
+// an earlier step lost a pick the walk reopens there, and its later answers
+// come back once that step is answered again. Null when nothing is gone.
+export function withoutGone(
+  t: TargetingState,
+  gone: (id: string) => boolean,
+): { state: TargetingState; lost: TargetRef[] } | null {
+  const has = (l: TargetStep["legal"]): boolean =>
+    !!l && ([...l.players].some(gone) || [...l.cards].some(gone));
+  const lost = allPicks(t).filter((p) => gone(p.id));
+  if (lost.length === 0 && !has(t.legal) && !t.steps.some((s) => has(s.legal))) return null;
+
+  const state = pruneGone(t, gone);
+  const at = Math.min(...lost.map((p) => stepOf(t, p)));
+  if (lost.length === 0 || at >= t.step) return { state, lost };
+
+  const picksAt = (index: number): TargetRef[] =>
+    index === t.step
+      ? state.picked
+      : state.done
+          .filter((p) => stepOf(t, p) === index)
+          .map(({ kind, id }) => ({ kind, id }) as TargetRef);
+  let prev = state.prev;
+  while (prev && prev.step >= at) prev = prev.prev;
+  const picks: Record<number, TargetRef[]> = { ...state.resume?.picks };
+  for (let i = at + 1; i <= t.step; i++) picks[i] = picksAt(i);
+  const picked = picksAt(at);
+  return {
+    state: {
+      ...openStep(
+        state,
+        at,
+        state.done.filter((p) => stepOf(t, p) < at),
+        prev ?? null,
+      ),
+      picked,
+      // The shares of the reopened step are asked again.
+      distribution: withoutShares(state.distribution, (id) => picked.some((p) => p.id === id)),
+      resume: { at: Math.max(t.step, state.resume?.at ?? 0), picks },
+    },
+    lost,
+  };
+}
+
+// stepOf is the step a pick answered: by its clause coordinates, and the
+// current step for one that is not stamped yet.
+function stepOf(t: TargetingState, p: TargetRef): number {
+  const i = t.steps.findIndex(
+    (s) => s.modeIndex === p.mode && s.slot === p.slot && s.splice === p.splice,
+  );
+  return i < 0 ? t.step : i;
+}
+
+function pruneGone(t: TargetingState, gone: (id: string) => boolean): TargetingState {
+  const legal = (l: TargetStep["legal"]): TargetStep["legal"] =>
+    l && {
+      players: new Set([...l.players].filter((id) => !gone(id))),
+      cards: new Set([...l.cards].filter((id) => !gone(id))),
+    };
+  const live = (refs: TargetRef[]): TargetRef[] => refs.filter((p) => !gone(p.id));
+  return {
+    ...t,
+    legal: legal(t.legal),
+    steps: t.steps.map((s) => ({ ...s, legal: legal(s.legal) })),
+    picked: live(t.picked),
+    done: live(t.done),
+    distribution: withoutShares(t.distribution, gone),
+    prev: t.prev && pruneGone(t.prev, gone),
+    resume: t.resume && {
+      at: t.resume.at,
+      picks: Object.fromEntries(Object.entries(t.resume.picks).map(([i, p]) => [i, live(p)])),
+    },
+  };
+}
+
+function withoutShares(
+  dist: Record<string, number> | undefined,
+  drop: (id: string) => boolean,
+): Record<string, number> | undefined {
+  return dist && Object.fromEntries(Object.entries(dist).filter(([id]) => !drop(id)));
 }
 
 // ceilingByPick is a max_by_pick step's ceiling under the picks so far
@@ -1217,7 +1334,7 @@ export function isPicked(t: TargetingState, id: string): boolean {
 // prompt. Refuses a pick beyond max. Returns the new state.
 export function togglePick(t: TargetingState, ref: TargetRef): TargetingState {
   if (isPicked(t, ref.id)) {
-    return { ...t, picked: t.picked.filter((p) => p.id !== ref.id) };
+    return { ...t, dropped: undefined, picked: t.picked.filter((p) => p.id !== ref.id) };
   }
   if (t.max > 0 && t.picked.length >= t.max) return t;
   // #1563: a divided clause gives each target at least 1, so it takes
@@ -1226,7 +1343,7 @@ export function togglePick(t: TargetingState, ref: TargetRef): TargetingState {
   // #1559: the server would refuse the set, so the pick is refused
   // here — the card is already greyed by isLegalCardTarget.
   if (breaksSetRule(t, ref.id)) return t;
-  return { ...t, picked: [...t.picked, ref] };
+  return { ...t, dropped: undefined, picked: [...t.picked, ref] };
 }
 
 // canConfirm reports whether Done may fire: at least min picked.
@@ -2930,25 +3047,55 @@ export function legalTargetCount(t: TargetingState): number {
 // choice. `card` is the trigger's source (for the banner); the
 // legal set comes from the choice itself.
 export function beginChoice(choice: PendingChoiceView, card: CardView): void {
-  if (isBoardPickedCardSetKind(choice.kind)) {
-    targeting.set(cardSetPickState(choice, card));
-    return;
-  }
+  targeting.set(choiceState(choice, card));
+}
+
+function choiceState(choice: PendingChoiceView, card: CardView): TargetingState {
+  if (isBoardPickedCardSetKind(choice.kind)) return cardSetPickState(choice, card);
   const pt = choice.pick_target ?? {};
   // A pick_target prompt is always ONE clause: the server walks a
   // multi-clause trigger one prompt at a time (#764), so the client
   // answers each prompt on its own and never holds a walk here.
-  targeting.set(
-    openWalk(card, stepsFor("any", pt, undefined, 0), {
-      choiceID: choice.id,
-      choiceKind: choice.kind,
-      label: choice.reason,
-      doubledBy: choice.doubled_by,
-      doubledByName: choice.doubled_by_name,
-      sharedKey: sharedKeyOf(choice) || undefined,
-      undone: choice.asked_by_hand === "undone" || undefined,
-    }),
-  );
+  return openWalk(card, stepsFor("any", pt, undefined, 0), {
+    choiceID: choice.id,
+    choiceKind: choice.kind,
+    label: choice.reason,
+    doubledBy: choice.doubled_by,
+    doubledByName: choice.doubled_by_name,
+    sharedKey: sharedKeyOf(choice) || undefined,
+    undone: choice.asked_by_hand === "undone" || undefined,
+  });
+}
+
+/**
+ * followChoice brings an open prompt up to the pending choice it answers
+ * (#9500). The server trims a choice when a player leaves with what it
+ * offered, and its bounds come down with it: a prompt still asking for two of
+ * one card left could never be confirmed. Picks that are still offered stay.
+ * Null when the prompt already asks what the choice asks.
+ */
+export function followChoice(t: TargetingState, choice: PendingChoiceView): TargetingState | null {
+  const now = choiceState(choice, t.card);
+  const [was, is] = [t.steps[0], now.steps[0]];
+  if (t.steps.length !== 1 || now.steps.length !== 1) return null;
+  const same = (a: ReadonlySet<string>, b: ReadonlySet<string>): boolean =>
+    a.size === b.size && [...a].every((id) => b.has(id));
+  const sameLegal =
+    was.legal && is.legal
+      ? same(was.legal.players, is.legal.players) && same(was.legal.cards, is.legal.cards)
+      : !was.legal === !is.legal;
+  if (sameLegal && was.min === is.min && was.max === is.max) return null;
+  const offered = (p: TargetRef): boolean =>
+    !now.legal || (p.kind === "player" ? now.legal.players : now.legal.cards).has(p.id);
+  const picked = t.picked.filter(offered);
+  return {
+    ...t,
+    steps: now.steps,
+    legal: now.legal,
+    min: now.min,
+    max: now.max,
+    picked: now.max > 0 ? picked.slice(0, now.max) : picked,
+  };
 }
 
 // cardSetPickState is #2394's board pick for a card-set choice over

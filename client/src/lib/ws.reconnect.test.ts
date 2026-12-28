@@ -1046,3 +1046,68 @@ describe("ADR 0162 — the visibility frame", () => {
     expect(visibility(next)).toEqual([false]);
   });
 });
+
+describe("#9317: the page that passes for a seat open more than once", () => {
+  const said = (socket: FakeSocket) =>
+    socket.sent
+      .map((wire) => JSON.parse(wire))
+      .filter((f) => f.kind === "visibility")
+      .map((f) => f.payload);
+  const seatUse = (here: boolean) => ({
+    data: JSON.stringify({ v: PROTOCOL_VERSION, kind: "seat_use", id: "", payload: { here } }),
+  });
+
+  it("passes until told otherwise, and sends nothing more for its clicks", () => {
+    stubDocument();
+    const { client, socket } = connected();
+    expect(get(client.usedElsewhere)).toBe(false);
+    expect(client.noteUse()).toBe(false);
+    const frames = said(socket);
+    expect(frames).toHaveLength(1);
+    expect(frames[0].tab).toBeTruthy();
+    // Nobody had used the page when it connected.
+    expect(frames[0]).not.toHaveProperty("idle_ms");
+  });
+
+  it("stops when told, and takes over at once on a click or key", () => {
+    stubDocument();
+    const { client, socket } = connected();
+    socket.emit("message", seatUse(false));
+    expect(get(client.usedElsewhere)).toBe(true);
+
+    expect(client.noteUse()).toBe(true);
+    expect(get(client.usedElsewhere)).toBe(false);
+    client.sendAction("pass_priority");
+    const last = socket.sent.slice(-2).map((wire) => JSON.parse(wire));
+    expect(last.map((f) => f.kind)).toEqual(["visibility", "action"]);
+    expect(last[0].payload).toMatchObject({ visible: true, idle_ms: 0 });
+    expect(client.noteUse()).toBe(false);
+  });
+
+  it("redials under the same name, says how long ago it was used, and starts as the one", () => {
+    stubDocument();
+    const { client, socket } = connected();
+    socket.emit("message", { data: snapshotFrame(5, 1) });
+    client.noteUse();
+    vi.advanceTimersByTime(3_000);
+    socket.emit("message", seatUse(false));
+    closeFrom(socket, CLOSE_ABNORMAL);
+    vi.advanceTimersByTime(LADDER_MS);
+    const next = lastSocket();
+    next.emit("open", {});
+    const [frame] = said(next);
+    expect(frame.tab).toBe(said(socket)[0].tab);
+    expect(frame.idle_ms).toBeGreaterThanOrEqual(3_000);
+    // The old answer stands until the board is live again: the server
+    // sends nothing to a page that is the only one left.
+    expect(get(client.usedElsewhere)).toBe(true);
+    next.emit("message", { data: snapshotFrame(6, 1) });
+    expect(get(client.usedElsewhere)).toBe(false);
+  });
+
+  it("gives each page its own name", () => {
+    stubDocument();
+    const a = said(connected().socket)[0].tab;
+    expect(said(connected().socket)[0].tab).not.toBe(a);
+  });
+});

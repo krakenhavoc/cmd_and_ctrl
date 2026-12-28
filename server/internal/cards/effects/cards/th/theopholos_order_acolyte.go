@@ -36,7 +36,7 @@ func init() {
 			effects.InterveningIfPlayers("your life total is greater than your starting life total",
 				effects.PlayerReads{effects.LifeAtLeast(game.FootprintYou)}, effects.B25LifeAboveStarting,
 				effects.WheneverThisAttacks("Theopholos — creatures you control get +1/+1 until end of turn",
-					effects.Do(effects.BoostUntilEOT{Match: effects.And(effects.Creature(), effects.YouControl()), Power: 1, Toughness: 1, Label: "Theopholos — +1/+1"}))),
+					effects.Do(effects.PumpEachCreatureYouControl{Power: 1, Toughness: 1, Label: "Theopholos — +1/+1"}))),
 		},
 	})
 }

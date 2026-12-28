@@ -146,15 +146,22 @@ func WhenYouDo(label string, body game.BodyRef) ReflexiveTrigger {
 // "if" (CR 603.4) checked as the trigger is made; the body checks it
 // again as it resolves.
 //
-// It declares game.FootprintReflexiveIfSourceCounters, which the
-// trigger-order check accepts only while the threshold can't be reached
-// this resolution. The reflexive trigger itself, a target chosen as it
-// goes on the stack above the batch's other items, is not described.
+// It declares game.FootprintReflexiveIfSourceCounters. Below the
+// threshold the trigger-order check reads it as doing nothing. From the
+// threshold on it reads the reflexive trigger only when GrowsChosen
+// says what its Body does: a +1/+1 counter on, and a keyword until end
+// of turn for, one target creature its controller controls, chosen as
+// the trigger goes on the stack above the batch's other items. A Body
+// that does anything else must leave GrowsChosen false.
 type WhenYouDoIfSourceCounters struct {
 	Kind    string
 	AtLeast int
 	Label   string
 	Body    game.BodyRef
+	// GrowsChosen declares that Body puts one +1/+1 counter on its
+	// target creature you control and grants it a keyword until end of
+	// turn, and does nothing else (#8576).
+	GrowsChosen bool
 }
 
 func (s WhenYouDoIfSourceCounters) Apply(ctx *Context) error {
@@ -165,7 +172,7 @@ func (s WhenYouDoIfSourceCounters) Apply(ctx *Context) error {
 }
 
 func (s WhenYouDoIfSourceCounters) Footprint() (game.FootprintStep, bool) {
-	return game.FootprintStep{Kind: game.FootprintReflexiveIfSourceCounters, Counter: s.Kind, N: s.AtLeast},
+	return game.FootprintStep{Kind: game.FootprintReflexiveIfSourceCounters, Counter: s.Kind, N: s.AtLeast, ReflexiveGrowsChosen: s.GrowsChosen},
 		s.Kind != "" && s.AtLeast > 0 && s.Label != "" && s.Body.Key() != ""
 }
 

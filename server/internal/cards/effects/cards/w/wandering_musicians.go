@@ -23,7 +23,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.WheneverThisAttacks("Wandering Musicians — creatures you control get +1/+0 until end of turn",
-				effects.Do(effects.BoostUntilEOT{Match: effects.And(effects.Creature(), effects.YouControl()), Power: 1, Label: "Wandering Musicians — +1/+0"})),
+				effects.Do(effects.PumpEachCreatureYouControl{Power: 1, Label: "Wandering Musicians — +1/+0"})),
 		},
 	})
 }

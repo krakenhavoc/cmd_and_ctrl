@@ -23,7 +23,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Flame-Kin Zealot — creatures you control get +1/+1 and gain haste until end of turn", effects.Do(
-				effects.BoostUntilEOT{Match: effects.And(effects.Creature(), effects.YouControl()), Power: 1, Toughness: 1, Label: "Flame-Kin Zealot — +1/+1"},
+				effects.PumpEachCreatureYouControl{Power: 1, Toughness: 1, Label: "Flame-Kin Zealot — +1/+1"},
 				effects.GrantKeywordUntilEOT{Match: effects.And(effects.Creature(), effects.YouControl()), Keywords: []string{"haste"}, Label: "Flame-Kin Zealot — haste"},
 			)),
 		},

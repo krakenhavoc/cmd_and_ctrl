@@ -1270,6 +1270,11 @@ func (p *Policy) decideAll(ctx context.Context, in aiseat.Input) (aiseat.Decisio
 		// cast, which the next window offers again.
 		d, plan = d2, nil
 	}
+	if d2, ok := p.miracleBeforeHold(st, in.Moves, d); ok {
+		// #7970 (miracle_window.go): the hold's pass would end the
+		// miracle window.
+		d, plan = d2, nil
+	}
 	if d2, ok := p.rollSpareManaDie(st, in.Moves, d); ok {
 		// #8328 (planar_die_spare.go): a paid planar die with the mana
 		// the turn's last main phase would lose.
@@ -1410,6 +1415,9 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 		isSink := p.cfg.SinkManaLast && (p.manaSink(st, moves[i]) || p.oneShotCrack(st, moves[i])) &&
 			// #9177 (life_save_rows.go): a life gain it dies without is not taken last.
 			!p.lifeRowSave(st, moves[i])
+		// #7848 (kill_sink.go): a sink priced at a kill is weighed
+		// against the casts, not after them.
+		killer := isSink && p.killSink(v)
 		// #7269 (once_offered.go): a cast offered once has no later
 		// window, so no hold below sets it aside.
 		// #6767 (stack_graveyard_kill.go): nor has an answer to what kills
@@ -1513,7 +1521,7 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 			}
 			continue
 		}
-		if (!isSink || p.oneShotCounters(st, moves[i]) || p.classLevelOneShot(st, moves[i])) && (best < 0 || v > bestVal) {
+		if (!isSink || killer || p.oneShotCounters(st, moves[i]) || p.classLevelOneShot(st, moves[i])) && (best < 0 || v > bestVal) {
 			best, bestVal, bestReason = i, v, reason
 		}
 		if isSink && p.beforeMain(st) {
@@ -1660,7 +1668,7 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 		}
 		// #3615: monstrosity and adapt wait as sinks do, but are not
 		// taken last (mana_sink.go, oneShotCounters).
-		if isSink && !p.oneShotCounters(st, moves[i]) && !p.classLevelOneShot(st, moves[i]) {
+		if isSink && !killer && !p.oneShotCounters(st, moves[i]) && !p.classLevelOneShot(st, moves[i]) {
 			if anySink < 0 || v > anySinkVal {
 				anySink, anySinkVal, anySinkReason = i, v, reason
 			}

@@ -32,7 +32,7 @@ func init() {
 			effects.Ward(effects.WardMana("{2}"), "Lionheart Glimmer — ward {2}"),
 			effects.OncePerBatch(effects.On(game.EventAttack, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return effects.AttackDeclaredByYou(ev, source.Controller)
-			}, label, effects.Do(effects.BoostUntilEOT{Match: effects.And(effects.Creature(), effects.YouControl()), Power: 1, Toughness: 1, Label: label}))),
+			}, label, effects.Do(effects.PumpEachCreatureYouControl{Power: 1, Toughness: 1, Label: label}))),
 		},
 	})
 }

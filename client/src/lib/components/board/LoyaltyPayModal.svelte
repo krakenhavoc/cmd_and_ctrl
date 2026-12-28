@@ -38,6 +38,8 @@
     xValue?: number;
     phyrexianLife?: number;
     castParams?: AutoTapCastParams;
+    // #9500: planeswalkers that have gone since the list was sent.
+    gone?: ReadonlySet<string>;
     onConfirm: (payments: LoyaltyPaymentChoice[]) => void;
     onCancel: () => void;
   }
@@ -49,6 +51,7 @@
     xValue = 0,
     phyrexianLife = 0,
     castParams = {},
+    gone = new Set(),
     onConfirm,
     onCancel,
   }: Props = $props();
@@ -82,9 +85,11 @@
       });
   });
 
-  const walkers = $derived(loyaltyWalkers(card));
+  const walkers = $derived(loyaltyWalkers(card).filter((w) => !gone.has(w.id)));
   const limit = $derived(loyaltyLimit(preview, card));
-  const total = $derived(loyaltyTotal(amounts));
+  const total = $derived(
+    loyaltyTotal(Object.fromEntries(walkers.map((w) => [w.id, amounts[w.id] ?? 0]))),
+  );
   const names = $derived(new Map(permanents.map((c) => [c.instance_id, c.name])));
 
   function nameOf(id: string): string {

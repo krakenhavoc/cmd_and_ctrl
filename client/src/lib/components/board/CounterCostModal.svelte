@@ -70,6 +70,8 @@
     // ability" for an activation, "cast this spell" for a cast's
     // alternative cost (Quilled Greatwurm's graveyard cast).
     payFor?: string;
+    // #9500: permanents that have gone since the list was sent.
+    gone?: ReadonlySet<string>;
   }
 
   const {
@@ -79,6 +81,7 @@
     onConfirm,
     onCancel,
     payFor = "pay for this ability",
+    gone = new Set(),
   }: Props = $props();
 
   // Single-pick: the chosen row's key. Many-pick: how many counters
@@ -97,7 +100,9 @@
     }
   });
 
-  const choices = $derived(ability ? counterChoices(ability) : []);
+  const choices = $derived(
+    ability ? counterChoices(ability).filter((c) => !gone.has(c.cardID)) : [],
+  );
   const multi = $derived(!!ability && isMultiCounterCost(ability));
   const anyKind = $derived(!ability?.counter_cost_kind);
   const n = $derived(ability?.counter_cost_n ?? 1);

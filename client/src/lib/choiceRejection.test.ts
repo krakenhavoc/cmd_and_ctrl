@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { rejectionForPrompt, type ChoiceSubmission, type ServerErrorLike } from "./choiceRejection";
+import {
+  rejectionForPrompt,
+  rejectionIsOver,
+  type ChoiceSubmission,
+  type ServerErrorLike,
+} from "./choiceRejection";
 
 // #624: a choose_cards answer that breaks the card's set-level rule is
 // refused with the prompt left open. The board's toast is under the
@@ -52,5 +57,14 @@ describe("rejectionForPrompt", () => {
 
   it("shows nothing once the prompt has closed", () => {
     expect(rejectionForPrompt(sent("c1", 1_000), null, error(1_050))).toBeNull();
+  });
+});
+
+describe("rejectionIsOver (#9504)", () => {
+  it('is so only of "not connected", once the table is live', () => {
+    expect(rejectionIsOver({ code: "not_connected" }, true)).toBe(true);
+    expect(rejectionIsOver({ code: "not_connected" }, false)).toBe(false);
+    expect(rejectionIsOver({ code: "cannot_pay" }, true)).toBe(false);
+    expect(rejectionIsOver(null, true)).toBe(false);
   });
 });

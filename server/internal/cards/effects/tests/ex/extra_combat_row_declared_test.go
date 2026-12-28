@@ -19,3 +19,15 @@ func TestAggravatedAssaultDeclaresItsCombat(t *testing.T) {
 		t.Errorf("Aggravated Assault's row declares %+v, want one added combat for every untapped creature", p)
 	}
 }
+
+// TestSeizeTheDayDeclaresItsCombat (#8300): the spell's added combat, and
+// that its one target and the untapped creatures attack there.
+func TestSeizeTheDayDeclaresItsCombat(t *testing.T) {
+	s, ok := effects.Lookup("2a6abd59-e448-46f1-9af8-bb9040645971")
+	if !ok {
+		t.Fatal("Seize the Day is not in the catalog")
+	}
+	if p := s.Purpose; p.ExtraCombat != 1 || p.ExtraCombatAttackers != game.ExtraCombatOneTarget {
+		t.Errorf("Seize the Day declares %+v, want one added combat for its target and the untapped creatures", p)
+	}
+}
