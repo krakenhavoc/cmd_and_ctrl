@@ -195,7 +195,7 @@ func (st *state) drawRoom(self *protocol.CardView) float64 {
 	}
 	plays := 2
 	if st.myTurn {
-		plays = 1
+		plays = st.ownTurnPlays(self)
 	}
 	if st.drawAtEndStep {
 		plays = st.endStepDrawPlays()
