@@ -290,6 +290,9 @@ func (p *Policy) resolvedValueFor(st *state, c *protocol.CardView, x int, ps pur
 		// #9585 (bounce_trigger_own.go): or the one its enters bounce must
 		// return.
 		v -= p.forcedOwnBounceCost(st, c)
+		// #9594 (forced_own_harm.go): or the one its enters destroy,
+		// -1/-1 counters or lethal damage must take.
+		v -= p.forcedOwnHarmCost(st, c)
 		// #8104 (crown_cast.go): or the crown it takes.
 		v += p.crownCastValue(st, c)
 		// #8051 (enter_damage.go): or its damage kill.
