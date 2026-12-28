@@ -1797,6 +1797,11 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 	if p.castWardCountered(st, m, cp, targets) {
 		return wardCountered, "cast declined: its target's ward would counter it"
 	}
+	// #9414: nor its pick's ward, which the bot would not pay
+	// (ward_agrees.go).
+	if p.castWardDeclined(st, m, card, targets) {
+		return wardCountered, "cast declined: its target's ward asks for more life than it is worth"
+	}
 	// #7027: a counter at a spell that can't be countered (uncounterable.go).
 	if p.uncounterableDeclined(st, targets, castEntry) {
 		return tapsNoneDeclined, "cast declined: its target can't be countered"
