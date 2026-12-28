@@ -248,6 +248,19 @@ func (g *Game) triggerEventInInfluenceLocked(ev Event, source Card) bool {
 	if ctrl == uuid.Nil || g.planarCardLocked(source.InstanceID) != nil {
 		return true
 	}
+	// CR 801.7a (#8523): a permanent changing controller moves out of one
+	// player's range of influence and into another's. Its own "when you
+	// gain control of ~" or "when you lose control of ~" is about that
+	// move: the after-state places it with the player who gained it and
+	// the before-state with the player who lost it, and the trigger's
+	// controller is that player, so the event is within their range. The
+	// other player is where the permanent came from or went to, which
+	// the rule's Extractor Demon example leaves out, as it leaves out the
+	// graveyard. A control change another permanent watches still names
+	// both players and the permanent, so all three must be in range.
+	if ev.Kind == EventControlChanged && ev.CardID == source.InstanceID {
+		return true
+	}
 	for _, id := range [...]uuid.UUID{ev.Actor, ev.Target, ev.CardID} {
 		if id == source.InstanceID {
 			continue
