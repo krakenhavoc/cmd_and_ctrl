@@ -156,4 +156,25 @@ describe("why auto-pass stopped (#9320)", () => {
     flushSync();
     expect(notice()).toBe("Stopped: your Main 1 pin");
   });
+
+  it("gives no reason where another device auto-passes, until it is used here (#9317)", () => {
+    render(Game as never, { gameID: "g1" } as never);
+    FakeSocket.last!.emit("open", {});
+    frame(1, window("precombat_main", { stack: { kind: "stack", count: 0, cards: [] } } as never));
+    frame(2, oppSpell());
+    expect(notice()).toBe("Stopped: you can use Counterspell");
+    FakeSocket.last!.emit("message", {
+      data: JSON.stringify({
+        v: PROTOCOL_VERSION,
+        kind: "seat_use",
+        id: "u1",
+        payload: { here: false },
+      }),
+    });
+    flushSync();
+    expect(notice()).toBe("");
+    document.body.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+    flushSync();
+    expect(notice()).toBe("Stopped: you switched to this device");
+  });
 });

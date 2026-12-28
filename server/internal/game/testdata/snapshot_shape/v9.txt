@@ -34640,6 +34640,7 @@ heldCombatDamage.answers[].frame	object
 heldCombatDamage.answers[].frame.AllowTrample	bool
 heldCombatDamage.answers[].frame.AmongDefender	bool
 heldCombatDamage.answers[].frame.AsThoughUnblocked	bool
+heldCombatDamage.answers[].frame.AttackTarget	custom(uuid.UUID)
 heldCombatDamage.answers[].frame.AttackerID	custom(uuid.UUID)
 heldCombatDamage.answers[].frame.AttackerPower	number:int
 heldCombatDamage.answers[].frame.Banding	bool
@@ -77601,6 +77602,7 @@ pendingChoices[].damageAssignment	object
 pendingChoices[].damageAssignment.AllowTrample	bool
 pendingChoices[].damageAssignment.AmongDefender	bool
 pendingChoices[].damageAssignment.AsThoughUnblocked	bool
+pendingChoices[].damageAssignment.AttackTarget	custom(uuid.UUID)
 pendingChoices[].damageAssignment.AttackerID	custom(uuid.UUID)
 pendingChoices[].damageAssignment.AttackerPower	number:int
 pendingChoices[].damageAssignment.Banding	bool

@@ -23,7 +23,8 @@ export interface GameMenuOptions {
   // vote launcher and Concede. False for a spectator or an unseated
   // admin, whose menu is life history, the table and navigation only.
   seated: boolean;
-  // Concede is drawn disabled, not hidden, once it means nothing.
+  // Concede is drawn disabled, not hidden, once it means nothing. The
+  // sandbox tools and the vote launcher are hidden (#9501).
   eliminated?: boolean;
   // False where no seat has a commander (ADR 0222 slice 1): the Table
   // settings tooltip then leaves commander damage out. Absent is true.
@@ -135,7 +136,10 @@ export interface GameMenuOptions {
   // the confirm names them: "Bo", "Bo and Di". Empty or absent when the
   // viewer leaves alone, as at every table without teams.
   goesOutToo?: string;
-  // Called once the confirm is accepted. Concede is irreversible.
+  // #9505: the concede confirmation says the player can take it back until
+  // somebody else acts (concession.ts). Absent or false: it can't be undone.
+  concessionUndoable?: boolean;
+  // Called once the confirm is accepted.
   onConcede: () => void;
   // ADR 0222 §3: set at a table playing a best-of-three, whose concede
   // confirmation offers both: Concede concedes the game in play and the
@@ -209,5 +213,5 @@ export function parseVote(
 export function concedeTitle(o: Pick<GameMenuOptions, "eliminated" | "gameEnded">): string {
   if (o.eliminated) return "you are already eliminated";
   if (o.gameEnded) return "the game has ended";
-  return "concede the game (irreversible)";
+  return "concede the game";
 }

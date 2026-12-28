@@ -22,6 +22,7 @@
   import { cancelAction, confirmAction } from "../../dock";
   import { zoomKey } from "../../touchInspect";
   import DockSheet from "./DockSheet.svelte";
+  import PickDropNote from "./PickDropNote.svelte";
   import {
     exileCostManaValueTotal,
     exileCostSameGraveyard,
@@ -195,6 +196,7 @@
     secondary={[cancelAction(onCancel)]}
   >
     <p class="prompt-hint">{variable ? `Pick any number — ${label}` : label}</p>
+    <PickDropNote bind:chosen {options} />
     {#if differentNames}
       <p class="prompt-hint">The ones you pick must have different names.</p>
     {/if}
