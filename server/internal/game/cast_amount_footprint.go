@@ -144,7 +144,7 @@ func (g *Game) addTargetDamageLocked(a *triggerAccess, t *StackItem, n int, targ
 			continue
 		}
 		victim := g.playerByIDLocked(ref.ID)
-		if victim == nil || victim.Eliminated || !g.footprintDamageSourceLocked(a, t.SourceCardID) {
+		if victim == nil || victim.Eliminated || !g.footprintDamageSourceLocked(a, t, t.SourceCardID) {
 			return false
 		}
 		any = true
@@ -167,7 +167,7 @@ func (g *Game) addTargetDamageLocked(a *triggerAccess, t *StackItem, n int, targ
 			continue
 		}
 		a.charReads = true
-		deathtouch, ok := g.footprintDamagePermanentSourceLocked(a, t.SourceCardID)
+		deathtouch, ok := g.footprintDamagePermanentSourceLocked(a, t, t.SourceCardID)
 		if !ok || !g.footprintDestroyableLocked(id) {
 			return false
 		}

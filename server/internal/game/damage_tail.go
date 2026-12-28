@@ -385,13 +385,17 @@ func (t *damageTail) adoptSourceTraits(tr damageSourceTraits, controller uuid.UU
 // trigger about the creature that entered, via its ObjectSnapshot.
 // With obj set, a live permanent of a different epoch is a new object
 // and is never read: the record for obj is. Nil for every caller that
-// has only an instance ID.
+// has only an instance ID; while an ability is resolving, its own source
+// is still found as the object it was (abilitySourceObjectLocked).
 //
 // Caller must hold g.mu.
 func (g *Game) effectDamageTailLocked(kind damageTailKind, sourceID uuid.UUID, obj *ObjectRef) *damageTail {
 	t := &damageTail{kind: kind}
 	if sourceID == uuid.Nil {
 		return t
+	}
+	if obj == nil && g.resolutionOpen && g.resolving != nil {
+		obj = g.abilitySourceObjectLocked(g.resolving.item, sourceID)
 	}
 	// #662: the LKI starts from WHATEVER ZONE holds the source. A
 	// Lightning Bolt is on the stack while it deals its damage and has
@@ -452,6 +456,26 @@ func (g *Game) effectDamageTailLocked(kind damageTailKind, sourceID uuid.UUID, o
 	// ADR 0056's 2026-09-24 amendment said they would join.
 	t.adoptSourceTraits(damageSourceTraitsOfAbilities(rec.Characteristic.Abilities), rec.Controller)
 	return t
+}
+
+// abilitySourceObjectLocked is the permanent `item`'s ability came from
+// (StackItem.SourceObject), when that is the source `sourceID` names and it
+// has left the battlefield. An ability knows its own source, so the damage is
+// dealt by that object as it last existed, wherever its card has gone since:
+// a commander on to the command zone, or back as a new object (CR 113.7a,
+// 608.2h; ADR 0056 Decision 15). Nil for a source still there, for another
+// source, for a spell, and for an ability whose source was no permanent.
+//
+// Caller must hold g.mu.
+func (g *Game) abilitySourceObjectLocked(item *StackItem, sourceID uuid.UUID) *ObjectRef {
+	if item == nil || item.Kind == StackItemSpell || item.SourceCardID != sourceID || item.SourceObject.ID != sourceID {
+		return nil
+	}
+	if _, ok := g.lastKnownPermanentLocked(item.SourceObject); !ok {
+		return nil
+	}
+	ref := item.SourceObject
+	return &ref
 }
 
 // departedDamageSourceLocked is the last-known record of the permanent

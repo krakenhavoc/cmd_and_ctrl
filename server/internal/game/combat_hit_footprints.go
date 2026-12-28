@@ -87,7 +87,7 @@ func (g *Game) addCombatHitStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		}
 		a.emit(EventCounterPlaced)
 	case FootprintDamageOtherOpponents:
-		if ev.Amount <= 0 || !g.footprintDamageSourceLocked(a, t.SourceCardID) {
+		if ev.Amount <= 0 || !g.footprintDamageSourceLocked(a, t, t.SourceCardID) {
 			return false
 		}
 		for _, p := range g.Seats {
