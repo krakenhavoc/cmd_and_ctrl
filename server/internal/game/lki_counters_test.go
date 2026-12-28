@@ -64,7 +64,9 @@ func TestSnapshotLKICountersIsADeepCopy(t *testing.T) {
 // TestLastKnownCountersIsClearedAfterTheHarvest is the other half of
 // the contract: the entry does not leak past the event it was taken
 // for. A real destroy (not a direct battlefieldExitLocked call) runs
-// the whole pipeline including harvestLTB's cleanup.
+// the whole pipeline including harvestLTB's cleanup. An ability that
+// resolves later still reads the counters, off the permanent's own
+// record, until the turn ends (CR 608.2h, #9347).
 func TestLastKnownCountersIsClearedAfterTheHarvest(t *testing.T) {
 	g := newActiveGame(t)
 	me := g.Seats[0]
@@ -77,8 +79,15 @@ func TestLastKnownCountersIsClearedAfterTheHarvest(t *testing.T) {
 	destroy(t, g, id)
 
 	g.WithWriteLock(func() {
-		if got := g.LastKnownCountersForEffect(id); got != nil {
+		if got := g.lastKnownCounters[id]; got != nil {
 			t.Errorf("lastKnownCounters leaked past the harvest: %v", got)
+		}
+		if got := g.LastKnownCountersForEffect(id); got["+1/+1"] != 2 {
+			t.Errorf("later in the turn it reads %v, want the two counters it left with", got)
+		}
+		g.clearLastKnownPermanentsLocked()
+		if got := g.LastKnownCountersForEffect(id); got != nil {
+			t.Errorf("the record outlasted the turn: %v", got)
 		}
 	})
 }
