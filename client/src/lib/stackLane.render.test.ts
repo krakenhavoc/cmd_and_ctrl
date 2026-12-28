@@ -7,7 +7,7 @@
 // changing under it, that its controls reach the same handlers the
 // docked card's do, and that the top item is announced.
 
-import { describe, it, expect, afterEach, beforeEach } from "vitest";
+import { describe, it, expect, afterEach, beforeEach, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -15,7 +15,7 @@ import Board from "./components/board/Board.svelte";
 import { updateSettings } from "./settings";
 import type { StackStyle } from "./stackLane";
 import type { ActionType, CardView, GameView, PlayerView, StackItemView } from "./protocol";
-import { render, click, cleanup } from "./test/render.svelte";
+import { render, click, cleanup, flushSync } from "./test/render.svelte";
 
 class FakeObserver {
   observe(): void {}
@@ -235,7 +235,16 @@ describe("the stack's display style (#1467)", () => {
     // a change a screen reader hears.
     expect(live?.getAttribute("aria-live")).toBe("polite");
     expect(live?.textContent).toBe("");
-    b.setProps({ view: gameView([trigger]) } as never);
+    vi.useFakeTimers();
+    try {
+      b.setProps({ view: gameView([trigger]) } as never);
+      // #9269: it waits a moment for the effect text, and reads one line.
+      expect(live?.textContent).toBe("");
+      vi.advanceTimersByTime(400);
+      flushSync();
+    } finally {
+      vi.useRealTimers();
+    }
     expect(b.q("[data-stack-lane-announcer]")?.textContent).toBe(
       "Mulldrifter's trigger resolves next — draw two cards",
     );

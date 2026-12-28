@@ -25,12 +25,13 @@ import (
 // the cost's own pick (Context.Exiled). "You may play it" is offered as
 // the ability resolves, the reading Chandra, Torch of Defiance's "You may
 // cast that card" has (CR 608.2g: a spell an effect allows a player to
-// cast during resolution is cast then, timing ignored): a nonland card is
-// a PAID cast at its own mana cost through the resolution_cast prompt
-// (OfferPaidCastFromExileForEffect), declining leaves it in exile; a land
-// is a "you may" land play during the resolution that spends a land drop
-// (PlayLandDuringResolutionForEffect, hideaway's shape), and with no land
-// drop left the instruction is ignored (CR 305.2b).
+// cast during resolution is cast then, timing ignored): a card with a
+// spell face is a PAID cast at its own mana cost through the
+// resolution_cast prompt (OfferPaidCastFromExileForEffect); a card with a
+// land face that wasn't cast is a "you may" land play during the
+// resolution that spends a land drop, as either face of a land // land
+// (CR 712.12, hideaway's shape), and with no land drop left the
+// instruction is ignored (CR 305.2b). A card not played stays in exile.
 //
 // No simplification.
 func init() {

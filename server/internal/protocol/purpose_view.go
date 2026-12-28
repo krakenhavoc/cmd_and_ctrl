@@ -283,6 +283,10 @@ type PurposeView struct {
 	// a land with one of these land types, space separated (#7442, March
 	// from Velis Vel's nonbasic types, Corrupt "Swamp").
 	NeedsLandTypes string `json:"needs_land_types,omitempty"`
+	// LandsBecomeCopies: the spell's controller's lands of a land type chosen
+	// as it resolves each become a copy of its target (#9174, March from
+	// Velis Vel). Not an amount: Priced ignores it.
+	LandsBecomeCopies bool `json:"lands_become_copies,omitempty"`
 	// TargetsSpell: every target clause of the spell picks from the stack
 	// (#6699), a counterspell or a redirect.
 	TargetsSpell bool `json:"targets_spell,omitempty"`
@@ -1256,6 +1260,8 @@ func (p *PurposeView) Priced() bool {
 	q.Storm = 0
 	// Nor does what a spell needs to do anything (#7442).
 	q.NeedsLandTypes = ""
+	// Nor what the bot's lands become (#9174, land_copies.go).
+	q.LandsBecomeCopies = false
 	// Nor does a whole-hand discard, which only orders casts (#7634).
 	q.DiscardsHand = false
 	// Nor does the condition on a rummage's draws (#8026).
@@ -2160,6 +2166,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		DamageSacrificesPermanents:  p.DamageSacrificesPermanents,
 		SizeCounts:                  p.SizeCounts,
 		NeedsLandTypes:              p.NeedsLandTypes,
+		LandsBecomeCopies:           p.LandsBecomeCopies,
 		TargetsSpell:                p.TargetsSpell,
 		Storm:                       p.Storm,
 		RemovesByExile:              p.RemovesByExile,

@@ -1,0 +1,2 @@
+date,tool,rev,table,seats,games,estimate,note
+2026-12-27T20:43:59Z,strength,wt/9177@746d0a30d545,"mkc-blame-game,mkc-deep-clue-sea,mkc-revenant-recon,mkc-deadly-disguise;dsc-endless-punishment,dsc-miracle-worker,dsc-death-toll,dsc-jump-scare",4,12,0,heuristic vs heuristic-without:LifeRowsSaveFromLethal+DoomWaitsForWard

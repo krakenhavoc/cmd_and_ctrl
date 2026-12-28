@@ -1,8 +1,6 @@
 package effects
 
 import (
-	"errors"
-
 	"github.com/google/uuid"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
@@ -51,30 +49,28 @@ func init() {
 // the creature card under its owner's control and schedule the Aura's
 // own return.
 func giftOfImmortalityReturnCreature(g *game.Game, item *game.StackItem) error {
-	dead := item.Trigger.Event.CardID
-	back, err := g.ReturnToBattlefieldForEffect(dead, uuid.Nil, false)
-	if errors.Is(err, game.ErrCardNotFound) {
-		return nil
+	ctx := NewContext(g, item)
+	dead, then := item.Trigger.Event.CardID, ctx.ItemTail(giftOfImmortalityReturned)
+	if z := g.FindCardZoneForEffect(dead); z != nil && z.Kind == game.ZoneExile {
+		return ReturnFromExile{Target: dead, ThenTail: then}.Apply(ctx)
 	}
-	if err != nil {
-		return err
-	}
-	if back == uuid.Nil {
-		// The entry paused or was redirected; a graveyard return keeps
-		// the card's ID, so the creature is named by it if it landed.
-		back = dead
-	}
-	c, ok := g.LookupCardForEffect(back)
-	if !ok || !OnBattlefield(g, back) {
+	return ReturnFromGraveyard{Target: dead, Dest: game.ZoneBattlefield, ThenTail: then}.Apply(ctx)
+}
+
+// giftOfImmortalityReturned schedules the Aura's return, once the creature is
+// back. An on-disk key.
+var giftOfImmortalityReturned = EnteredTail("gift-of-immortality/returned", func(ctx *Context, entered uuid.UUID, _ game.TailOutcome) error {
+	c, ok := BattlefieldCardForEffect(ctx.Game, entered)
+	if !ok {
 		return nil
 	}
 	return ScheduleDelayedTrigger{
 		Label:  "Gift of Immortality — return this card to the battlefield attached to that creature",
-		Cards:  []uuid.UUID{item.SourceCardID},
+		Cards:  []uuid.UUID{ctx.Source()},
 		Body:   GiftOfImmortalityReturnAuraBody,
-		Params: game.EffectParams{Object: game.ObjectRef{ID: back, Epoch: c.ObjectEpoch}},
-	}.Apply(NewContext(g, item))
-}
+		Params: game.EffectParams{Object: game.ObjectRef{ID: entered, Epoch: c.ObjectEpoch}},
+	}.Apply(ctx)
+})
 
 // giftOfImmortalityReturnAura is the delayed trigger's body
 // (giftOfImmortalityReturnAuraBody, delayed_bodies.go): return the

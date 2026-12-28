@@ -34,17 +34,17 @@ import (
 // first lore counter and chapter I. The back face registers under
 // "<oracle_id>#1".
 //
-// Chapter I mills ten, then asks for up to two of the creature cards that
-// really reached the graveyard and puts them onto the battlefield as one
-// simultaneous event, the milled-card list being MillToZone.ThenTail's
-// (Smuggler's Surprise's shape). Chapter II divides seven counters among
-// the targets it chose (Divide), any number of them. Chapter III gives every
-// creature its controller has right now the fight ability until end of turn
-// (a locked-in set, CR 611.2c): a creature that enters later this turn gets
-// nothing. The ability is a bundle (vorinclexFightGrant), and each use
-// makes the granted creature fight a creature its controller does not
-// control. The Saga then flickers, returning front face up as a new object
-// (CR 712.14a) after the grant is made.
+// Chapter I mills ten, then asks for up to two of the milled creature cards
+// and puts them onto the battlefield as one simultaneous event, the
+// milled-card list being MillToZone.ThenTail's (Smuggler's Surprise's
+// shape). Chapter II divides seven counters among the targets it chose
+// (Divide), any number of them. Chapter III gives every creature its
+// controller has right now the fight ability until end of turn (a locked-in
+// set, CR 611.2c): a creature that enters later this turn gets nothing. The
+// ability is a bundle (vorinclexFightGrant), and each use makes the granted
+// creature fight a creature its controller does not control. The Saga then
+// flickers, returning front face up as a new object (CR 712.14a) after the
+// grant is made.
 //
 // No simplification.
 func init() {
@@ -140,7 +140,7 @@ var grandEvolutionMilled = effects.CardTail("the-grand-evolution/after-mill", fu
 		if !ok || !c.IsCreature() {
 			continue
 		}
-		if z := g.FindCardZoneForEffect(id); z == nil || z.Kind != game.ZoneGraveyard {
+		if !effects.StillFindableMilled(g, id) {
 			continue
 		}
 		candidates = append(candidates, id)
@@ -157,7 +157,7 @@ var grandEvolutionMilled = effects.CardTail("the-grand-evolution/after-mill", fu
 		Cards:       candidates,
 		Min:         0,
 		Max:         2,
-		LiveZone:    game.ZoneGraveyard,
+		LiveZone:    effects.MilledPickZone(g, candidates),
 		ThenKey:     grandEvolutionPut,
 		Asked:       game.NewAskedItem(ctx.Item),
 	})
@@ -170,9 +170,5 @@ var grandEvolutionPut = effects.AskedPick("choose-cards/the-grand-evolution-put"
 	if len(r.Picked) == 0 {
 		return nil
 	}
-	entries := make([]game.BatchEntry, 0, len(r.Picked))
-	for _, id := range r.Picked {
-		entries = append(entries, game.BatchEntry{CardID: id, From: game.ZoneGraveyard})
-	}
-	return ctx.Game.PutOntoBattlefieldTogetherKeyedForEffect(entries, game.ZoneEntryOptions{Controller: ctx.Controller()}, game.KeyedTail{})
+	return effects.PutMilledTogether(ctx, r.Picked, game.ZoneEntryOptions{Controller: ctx.Controller()}, game.TailRef{})
 })

@@ -18,10 +18,10 @@ import (
 //	 number of the copies."
 //
 // Chapters I to III are one loop: a mill of two through the CR 614 window,
-// whose keyed tail is told the cards that really landed in the graveyard
-// ("milled this way", CR 400.7). Two cards that share a card type draw a
-// card and start the mill again from the same tail; fewer than two milled,
-// or two with no type in common, ends the story, as the ruling says.
+// whose keyed tail is told the milled cards ("milled this way", CR 701.17c).
+// Two cards that share a card type draw a card and start the mill again from
+// the same tail; fewer than two milled, or no two with a type in common, ends
+// the story, as the ruling says.
 //
 // Chapter IV exiles the still-legal picks (any number, none included), copies
 // the cards that really reached exile and offers a cast of each copy through
@@ -53,10 +53,10 @@ func init() {
 // taleOfTamiyoCardTypes are the card types two milled cards may share.
 var taleOfTamiyoCardTypes = []string{"artifact", "battle", "creature", "enchantment", "instant", "kindred", "land", "planeswalker", "sorcery"}
 
-// taleOfTamiyoMill mills two cards and hands the landed cards to the loop's
+// taleOfTamiyoMill mills two cards and hands the milled cards to the loop's
 // tail.
 func taleOfTamiyoMill(g *game.Game, ctx *effects.Context) error {
-	return g.MillToZoneKeyedForEffect(ctx.Controller(), 2, game.ZoneGraveyard, game.MillUntil{}, ctx.ItemTail(taleOfTamiyoMilled))
+	return g.MillToZoneKeyedMovedForEffect(ctx.Controller(), 2, game.ZoneGraveyard, ctx.ItemTail(taleOfTamiyoMilled))
 }
 
 // taleOfTamiyoMilled is "if two cards that share a card type were milled
@@ -69,7 +69,7 @@ var taleOfTamiyoMilled game.TailRef
 
 func init() {
 	taleOfTamiyoMilled = effects.CardTail("then/the-tale-of-tamiyo-milled", func(ctx *effects.Context, o game.TailOutcome) error {
-		if len(o.IDs) != 2 || !taleOfTamiyoShareAType(ctx.Game, o.IDs[0], o.IDs[1]) {
+		if !effects.AnyTwoMilled(ctx.Game, o.IDs, taleOfTamiyoShareAType) {
 			return nil
 		}
 		if err := ctx.Game.DrawNForEffect(ctx.Controller(), 1); err != nil {
@@ -80,15 +80,7 @@ func init() {
 }
 
 // taleOfTamiyoShareAType reports whether two cards share a card type.
-func taleOfTamiyoShareAType(g *game.Game, a, b uuid.UUID) bool {
-	ca, ok := g.LookupCardForEffect(a)
-	if !ok {
-		return false
-	}
-	cb, ok := g.LookupCardForEffect(b)
-	if !ok {
-		return false
-	}
+func taleOfTamiyoShareAType(ca, cb game.Card) bool {
 	for _, t := range taleOfTamiyoCardTypes {
 		if ca.HasCardType(t) && cb.HasCardType(t) {
 			return true

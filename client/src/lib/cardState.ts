@@ -41,6 +41,14 @@ function nameOf(view: GameView | null | undefined, id: string | undefined): stri
 
 const withName = (verb: string, name: string): string => (name ? `${verb} ${name}` : verb);
 
+/** How a card or a player (#9271) stands in the pick being made; undefined for not at all. */
+export function targetText(
+  ctx: Pick<CardStateContext, "picked" | "targetable">,
+): string | undefined {
+  if (ctx.picked) return "picked";
+  return ctx.targetable ? "legal target" : undefined;
+}
+
 /** The card's state as one line, what a player acts on first; "" for none. */
 export function cardStateText(card: CardView, ctx: CardStateContext = {}): string {
   const out: string[] = [];
@@ -52,8 +60,7 @@ export function cardStateText(card: CardView, ctx: CardStateContext = {}): strin
   add(card.tapped && "tapped");
   if (ctx.attacking) add(withName("attacking", nameOf(ctx.view, card.attacking_target)));
   if (ctx.blocking) add(withName("blocking", nameOf(ctx.view, card.blocking_target)));
-  if (ctx.picked) add("picked");
-  else if (ctx.targetable) add("legal target");
+  add(targetText(ctx));
   if (ctx.selected) add("selected");
   if (ctx.blockRefused) add(`can't block: ${ctx.blockRefused}`);
   add(ctx.faceDown && ctx.faceDown.toLowerCase());

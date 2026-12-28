@@ -52,8 +52,8 @@ func init() {
 }
 
 // possibilityStormCastFromHand is "a player casts a spell from their hand".
-func possibilityStormCastFromHand(ev game.Event, _ *game.Card, _ game.Characteristic, _ *game.Game) bool {
-	return ev.Kind == game.EventCast && ev.OldZone == game.ZoneHand && ev.Actor != uuid.Nil
+func possibilityStormCastFromHand(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
+	return ev.Kind == game.EventCast && g.PlayedFromOwnHandForEffect(ev) && ev.Actor != uuid.Nil
 }
 
 // possibilityStormWalk is everything after the spell's exile: the walk, the

@@ -15,12 +15,12 @@ import (
 //	 of Zombies you control.
 //	 −3: You may cast Zombie spells from your graveyard this turn."
 //
-// The +1 is Seek Thrills' mill with a keyed tail told the cards that really
-// reached the graveyard; one Zombie among them (read through the layers, so
-// a changeling counts) is the drain, once. The −2 counts your Zombies as it
-// resolves (CR 608.2h) and shrinks the target with a layer 7c effect until
-// end of turn. The −3 is a standing permission to cast Zombie spells from
-// your graveyard this turn only; it replaces nothing and ends with the turn.
+// The +1 is Seek Thrills' mill with a keyed tail told the milled cards; one
+// Zombie among them (read through the layers, so a changeling counts) is the
+// drain, once. The −2 counts your Zombies as it resolves (CR 608.2h) and
+// shrinks the target with a layer 7c effect until end of turn. The −3 is a
+// standing permission to cast Zombie spells from your graveyard this turn
+// only; it replaces nothing and ends with the turn.
 //
 // No simplification.
 func init() {

@@ -16,9 +16,9 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 // Back face, Esper Terra — Legendary Enchantment Creature — Saga Wizard,
 // 6/6, flying (esper_terra.go).
 //
-// The mill's pick is over the enchantment cards that reached the graveyard,
-// up to one. Trance is Jin-Gitaxias' flip with a mana-and-tap cost
-// (ExileAndReturnTransformed, a new object under its owner's control).
+// The mill's pick is over the enchantment cards milled, up to one. Trance is
+// Jin-Gitaxias' flip with a mana-and-tap cost (ExileAndReturnTransformed, a
+// new object under its owner's control).
 //
 // No simplification.
 func init() {

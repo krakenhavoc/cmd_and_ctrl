@@ -105,6 +105,7 @@ export const SETUP_LINES: Record<keyof TableSettingsView, SettingLine> = {
   best_of: option((s) => matchLengthChip(s.best_of)),
   two_headed_giant: option((s) => (s.two_headed_giant ? L.twoHeadedGiantSetting : "")),
   emperor: option((s) => (s.emperor ? L.emperorSetting : "")),
+  star: option((s) => (s.star ? L.starSetting : "")),
   planechase: option((s) => (s.planechase ? L.planechaseSetting : "")),
   archenemy: option((s) => (s.archenemy ? L.archenemySetting : "")),
   vanguard: option((s) => (s.vanguard ? L.vanguardSetting : "")),

@@ -13,13 +13,12 @@ import (
 //	 {T}: Add {R}{R}. Spend this mana only to cast instant and sorcery
 //	 spells."
 //
-// The entry trigger mills through MillToZone, so a replacement that
-// sends the card elsewhere leaves nothing to play, and grants a play
-// permission over the milled card where it landed: Emry, Lurker of the
-// Loch's graveyard grant, but "play" rather than "cast", so a milled
-// land can be played as the turn's land drop. The zero Duration is
-// "this turn", and the grant names the card object (CR 400.7), so it
-// lapses if the card leaves the graveyard.
+// The entry trigger mills through MillToZone and grants a play permission
+// over the milled card where it landed, the graveyard or exile (CR 701.17c):
+// Emry, Lurker of the Loch's graveyard grant, but "play" rather than "cast",
+// so a milled land can be played as the turn's land drop. The zero Duration
+// is "this turn", and the grant names the card object (CR 400.7), so it
+// lapses if the card moves.
 //
 // The second mana ability is one tag, an OR of the two types
 // (ManaRestrictAnyType), on a cast.
@@ -67,9 +66,11 @@ var tabletOfDiscoveryMilled = effects.CardTail("tablet-of-discovery/after-mill",
 	milled := o.IDs
 
 	for _, id := range milled {
+		if !effects.StillFindableMilled(ctx.Game, id) {
+			continue
+		}
 		ctx.Game.GrantCastPermissionOverCardForEffect(id, game.CastPermission{
 			Player: controller,
-			Zone:   game.ZoneGraveyard,
 			Source: ctx.Source(),
 			Label:  "Tablet of Discovery — you may play that card this turn",
 		})

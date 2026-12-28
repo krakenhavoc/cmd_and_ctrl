@@ -379,32 +379,6 @@ func B27LookAtRandomCardInHand(ctx *Context, viewer, player uuid.UUID) {
 	}
 }
 
-// b27DealDamageWithExcess is Hell to Pay's damage: `amount` from the
-// source to the creature `target`, returning how much of it was
-// EXCESS — CR 120.4a's "more than lethal": what landed minus the
-// damage the creature still needed to die (toughness less damage
-// already marked, floored at zero). Read after the damage lands so a
-// prevention shield reduces the excess along with the damage.
-func B27DealDamageWithExcess(ctx *Context, target uuid.UUID, amount int) (int, error) {
-	c, ok := ctx.Game.LookupCardForEffect(target)
-	if !ok || amount <= 0 {
-		return 0, nil
-	}
-	lethal := c.CurrentToughness() - c.DamageMarked
-	if lethal < 0 {
-		lethal = 0
-	}
-	cursor := B25LastEventSeq(ctx.Game)
-	if err := (DealDamage{Source: ctx.Source(), Target: target, Amount: amount}).Apply(ctx); err != nil {
-		return 0, err
-	}
-	excess := B27DamageDealtToAfter(ctx.Game, ctx.Source(), target, cursor) - lethal
-	if excess < 0 {
-		excess = 0
-	}
-	return excess, nil
-}
-
 // b27ExileTopUntilTotalManaValueThen is Tasha's Hideous Laughter for one
 // player: exile cards from the top of their library until the exiled
 // cards' total mana value reaches `threshold`. An unbounded run (N

@@ -21,12 +21,14 @@ package game
 // writer is told the object it means (an ObjectRef, its CR 400.7 epoch
 // stamped when the trigger fired) and refuses a different one.
 //
-// NOT A COPY. A copy of a permanent spell becomes a token (CR 608.3f),
+// NOT A STACK COPY. A copy of a permanent spell becomes a token (CR 608.3f),
 // and a mark on the original is an effect on that object, not a
 // copiable value (CR 707.2), so the copy is built without it
 // (spell_copy.go) and the writer refuses to mark one directly: an
 // effect that names "that creature" names the spell that was cast, and
-// a copy was not cast (CR 707.10).
+// a copy put onto the stack was not cast (CR 707.10). A copy that WAS cast
+// (CR 707.12) is marked like any other spell, and its token enters with the
+// counters.
 //
 // PLAIN DATA. The mark is the same PromisedCounter struct the promise
 // writes, already in the snapshot and the clone; nothing here adds a
@@ -36,7 +38,7 @@ package game
 // stack "enters with `mark.Count` additional `mark.Kind` counters on
 // it". It reports false, and writes nothing, when the ref is not a
 // spell still on the stack as that same object (it resolved, was
-// countered, or left and came back), when it is a copy, or when the
+// countered, or left and came back), when it is an uncast copy, or when the
 // mark puts no counters on.
 //
 // The epoch is checked only when the ref carries one the caller read
@@ -51,7 +53,7 @@ func (g *Game) MarkSpellEntersWithCountersForEffect(spell ObjectRef, mark Promis
 	}
 	item := g.StackMeta[spell.ID]
 	card := g.spellCardOnStackLocked(spell.ID)
-	if item == nil || card == nil || item.Kind != StackItemSpell || item.IsCopy {
+	if item == nil || card == nil || (item.IsCopy && !item.WasCast()) || item.Kind != StackItemSpell {
 		return false
 	}
 	if spell.Epoch >= 0 && card.ObjectEpoch != spell.Epoch {

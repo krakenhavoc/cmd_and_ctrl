@@ -161,11 +161,13 @@
   import { combatMotion, stepChangePlaysCombatSound } from "../lib/combatStrikes";
   import { playStepWarCry } from "../lib/faceHit";
   import {
+    attackPlaces,
     attackRowRequest,
     blockGroupRequest,
     blockRequest,
     blockSelectionRequest,
     combatSelectionRequest,
+    incomingAttackLine,
     type EnlistChoice,
   } from "../lib/combatDock";
   import {
@@ -206,6 +208,8 @@
     SHEET_HAND_WIDTH,
     confirmAction,
     dockRequests,
+    flowOpen,
+    PLAYS_HELD_REASON,
     type DockRequest as DockRequestModel,
     activeDockRequest,
     undoBacksOut,
@@ -227,7 +231,9 @@
   import { PlayFirstPick } from "../lib/playFirstPick.svelte";
   import BotFeed from "../lib/components/BotFeed.svelte";
   import Icon from "../lib/components/Icon.svelte";
+  import { zoomKey } from "../lib/touchInspect";
   import {
+    back as backTargeting,
     cancel as cancelTargeting,
     confirm as confirmTargeting,
     pickPlayer as pickTargetPlayer,
@@ -296,7 +302,9 @@
   import { hasPassMove, stackEmpty } from "../lib/timing";
   import { passHint } from "../lib/dockHint";
   import { tableHeld, tableWaitLine } from "../lib/tableWait";
-  import { consumeManualStop, manualStops } from "../lib/priorityStops";
+  import { consumeManualStop, manualStops, noteGameForStops } from "../lib/priorityStops";
+  import { notePick, pickOpen, pickWaitMs, type PickMark } from "../lib/pickOpen";
+  import { highestSeq } from "../lib/stackArrival";
   import { blockTaxFor, blockTaxNote, finishBlocksParams } from "../lib/blockTax";
   import { attackDefaultStep, attackStepKey } from "../lib/attackDefault";
   import { shouldSignal, showTurnSignal } from "../lib/turnSignal";
@@ -735,6 +743,8 @@
   // Plain, like pendingPass; refreshed on every frame by the autopass
   // effect below, which prunes the items that have left.
   let stackSeen = new Map<string, number>();
+  // #9315: the pick auto-pass last waited for. Plain, like stackSeen.
+  let pickMark: PickMark | null = null;
 
   // holdLeft is the rest of the stack hold for the current frame.
   function holdLeft(now: number): number {
@@ -869,6 +879,15 @@
   });
   onDestroy(cancelPendingPass);
 
+  // #9315: the viewer is choosing something for a move they have not sent,
+  // or has attackers staged. Its own derived, so the dock's every update
+  // does not rebuild the gates.
+  const viewerPicking = $derived.by(
+    () =>
+      pickOpen($dockRequests, $abilityPopover, $manaSourcePicker, $cardMenu) ||
+      attackStage.length > 0,
+  );
+
   // The gates and the verdict are derived, not computed inside the
   // effect below, because ADR 0105 §3 reads the verdict too: a frame
   // smart autopass is about to pass shows no highlights.
@@ -945,6 +964,8 @@
         undoneAt !== null &&
         $actionCount === undoneAt.sent &&
         $lastError?.replyTo !== undoneAt.frame,
+      // #9315: nor under a pick for a move they have not sent.
+      picking: viewerPicking,
       step,
       autopassToggle: autopassEnabled,
       viewerIsActive,
@@ -1003,8 +1024,13 @@
   // for has emptied, it turns itself off. The hold only matters on a
   // non-empty stack, so clearing it on the empty frame changes no
   // verdict on that frame.
+  // #9319: it, the pins and Skip to my turn end with the game they were
+  // set in. The next game of a match keeps this page open.
   $effect(() => {
-    noteStackForHold(stackIsLive(view));
+    if ($snapshot && noteGameForStops(`${gameID}/${$snapshot.match?.game ?? 1}`)) {
+      autopassEnabled = false;
+    }
+    noteStackForHold(stackIsLive(view), highestSeq(view?.log));
   });
 
   $effect(() => {
@@ -1020,6 +1046,22 @@
     const now = Date.now();
     stackSeen = noteStackSeen(stackSeen, view, now);
     const hold = holdLeft(now);
+    // #9315: a cancelled pick starts the wait afresh, Skip to my turn's too,
+    // so the pass it stopped does not go off the moment it closes.
+    const pick = {
+      open: !!gates.picking,
+      seq: $lastSeq,
+      sent: client.actionsSent,
+      now,
+      held: gates.holdPriority,
+    };
+    pickMark = gates.viewerHasPriority ? notePick(pickMark, pick) : null;
+    const pickWait = pickWaitMs(pickMark, pick);
+    const wait = Math.max(gates.autopassToggle ? 0 : hold, pickWait);
+    if (pickWait === Infinity && (verdict === "pass" || (isBluff(verdict) && !verdict.manual))) {
+      cancelPendingPass();
+      return;
+    }
 
     if (isBluff(verdict)) {
       if (verdict.manual) {
@@ -1032,16 +1074,16 @@
         // A timed bluff and the stack hold end in the same pass: the
         // longer of the two waits, not their sum.
         armTimedPass("bluff", () =>
-          combinedPassDelayMs(bluffDelayMs(gp.bluffDelayMinMs, gp.bluffDelayMaxMs), hold),
+          combinedPassDelayMs(bluffDelayMs(gp.bluffDelayMinMs, gp.bluffDelayMaxMs), wait),
         );
       }
       return;
     }
-    if (verdict === "pass" && hold > 0 && !gates.autopassToggle) {
+    if (verdict === "pass" && wait > 0) {
       // ADR 0119 §2: someone else's item has not been up for the hold
       // yet. Wait out the rest; `next` still passes at once. Skip to
       // my turn does not wait (#3316): it resolves everything it can.
-      armTimedPass("hold", () => hold);
+      armTimedPass("hold", () => wait);
       return;
     }
     cancelPendingPass();
@@ -1085,6 +1127,7 @@
   function toggleAutopass(): void {
     // Skip to my turn is the player asking for passes again.
     undoneAt = null;
+    pickMark = null;
     autopassEnabled = !autopassEnabled;
   }
 
@@ -1812,7 +1855,8 @@
       hasPriority: gates.viewerHasPriority,
       tableBusy: gates.tableBusy,
       hasPendingChoice: gates.hasPendingChoice,
-      verdict: autopassVerdict,
+      // #9315: opening a pick is not the table stopping on the viewer.
+      verdict: autopassDecision({ ...gates, picking: false }),
       promptIDs: (view?.pending_choices ?? []).filter((c) => mine.has(c.chooser)).map((c) => c.id),
     })) {
       play(cue);
@@ -3163,6 +3207,9 @@
       // permissive about. ADR 0167: the acting seat's moves.
       passLegal: hasPassMove(actingView),
       tableWait: tableWaitLine(actingView),
+      openChoice: $flowOpen ? PLAYS_HELD_REASON : "",
+      attackToSend:
+        canDeclareAttackers && (attackStage.length > 0 || owesAttackRequirement(view, actingID)),
       // Admin undo bypasses the caller / budget gates, as the server
       // does (the dock's Undo reads the same canSpendUndo).
       // null means "no budget gate": an admin bypasses it, and so
@@ -3243,6 +3290,7 @@
           finishBlocks,
           blockCtx ? () => (blockListOpen = true) : undefined,
           blockTaxNote(viewerBlockTax),
+          view && actingID ? incomingAttackLine(view, actingID) : "",
         )
       : null,
   );
@@ -3302,6 +3350,12 @@
           // #5658: "Attack" / "Enlist <creature>" for a creature with
           // someone to enlist as it attacks.
           combatSelectionEnlist,
+          attackPlaces(
+            [combatSelection.cardID, ...attackPickMore].flatMap((id) => [
+              ...legalActions.attackTargets(id),
+            ]),
+            view,
+          ),
         )
       : null,
   );
@@ -3386,6 +3440,11 @@
       ? targetingRequest($targeting, view, {
           onDone: confirmTargeting,
           onCancel: cancelTargeting,
+          onBack: () => {
+            // #9286: the first step has no Back. The focus goes to Done.
+            keepFocus(() => document.querySelector<HTMLElement>(".action-dock .request-primary"));
+            backTargeting();
+          },
           // #4435: the legal players as buttons, for a player the board
           // hides behind a dialog or the hand.
           onPlayer: playerRowOn ? pickTargetPlayer : undefined,
@@ -4501,9 +4560,19 @@
             >
               {#each viewerSeat?.hand.cards ?? [] as card, i (card.instance_id)}
                 {@const art = cardImageURL(card, "normal")}
+                <!-- #9286: a tab stop, so Z can read the card before the
+                     hand is kept. Enter on a card is not Keep. -->
+                <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+                <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
                 <div
                   class="mulligan-card"
                   role="listitem"
+                  tabindex="0"
+                  aria-keyshortcuts="z"
+                  use:zoomKey={card}
+                  onkeydown={(e) => {
+                    if (e.key === "Enter") e.stopPropagation();
+                  }}
                   title={card.name}
                   style:--i={i}
                   style:--off={i - (n - 1) / 2}
@@ -5510,12 +5579,22 @@
      back and lifted again. The face undoes the card's own turn and
      drop first (the same origin, so the two compose to exactly the old
      lift). */
-  .mulligan-card:hover {
+  .mulligan-card:hover,
+  .mulligan-card:focus-visible {
     z-index: 2;
   }
-  .mulligan-card:hover > .mulligan-face {
+  .mulligan-card:hover > .mulligan-face,
+  .mulligan-card:focus-visible > .mulligan-face {
     transform: translateY(calc(var(--off, 0) * var(--off, 0) * -5px))
       rotate(calc(var(--off, 0) * -3.5deg)) translateY(-22px) scale(1.12);
+  }
+  /* The ring goes round the lifted face, not the place it left. */
+  .mulligan-card:focus-visible {
+    outline: none;
+  }
+  .mulligan-card:focus-visible > .mulligan-face {
+    outline: 2px solid var(--fg);
+    outline-offset: 2px;
   }
   @media (prefers-reduced-motion: reduce) {
     .mulligan-face {
@@ -5555,7 +5634,8 @@
       transform: none;
     }
     /* No arc to undo. */
-    .mulligan-card:hover > .mulligan-face {
+    .mulligan-card:hover > .mulligan-face,
+    .mulligan-card:focus-visible > .mulligan-face {
       transform: translateY(-22px) scale(1.12);
     }
   }

@@ -33,7 +33,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.Optional(effects.On(game.EventCast, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return ev.Kind == game.EventCast && effects.ActorIsAnOpponent(ev, source, g) &&
-					ev.OldZone == game.ZoneHand
+					g.PlayedFromOwnHandForEffect(ev)
 			}, label, s82SncSwindlersSchemeResolve), "Swindler's Scheme — reveal the top card of your library?"),
 		},
 	})

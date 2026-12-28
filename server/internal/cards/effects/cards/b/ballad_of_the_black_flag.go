@@ -15,11 +15,11 @@ import (
 //	 IV — Historic spells you cast this turn cost {2} less to cast."
 //
 // Chapters I-III are Ainok Wayfarer's mill-then-take shape on a historic
-// card (CR 700.6): only a card this mill put into the graveyard is
-// offered, and the pick may be none. Chapter IV is a promise about every
-// historic spell its controller casts for the rest of the turn
-// (NextSpellPromise with EveryMatchingSpell, as Urza, Planeswalker's
-// reduction), priced as a CR 601.2f reduction; it outlives the Saga.
+// card (CR 700.6): only a card this mill moved is offered, and the pick may
+// be none. Chapter IV is a promise about every historic spell its controller
+// casts for the rest of the turn (NextSpellPromise with EveryMatchingSpell,
+// as Urza, Planeswalker's reduction), priced as a CR 601.2f reduction; it
+// outlives the Saga.
 func init() {
 	const name = "Ballad of the Black Flag"
 	mill := func(g *game.Game, item *game.StackItem) error {
@@ -56,7 +56,7 @@ var balladOfTheBlackFlagMilled = effects.CardTail("ballad-of-the-black-flag/afte
 		if !ok || !effects.B09IsHistoric(c) {
 			continue
 		}
-		if z := ctx.Game.FindCardZoneForEffect(id); z == nil || z.Kind != game.ZoneGraveyard {
+		if !effects.StillFindableMilled(ctx.Game, id) {
 			continue
 		}
 		historic = append(historic, id)
@@ -71,7 +71,7 @@ var balladOfTheBlackFlagMilled = effects.CardTail("ballad-of-the-black-flag/afte
 		Cards:    historic,
 		Min:      0,
 		Max:      1,
-		LiveZone: game.ZoneGraveyard,
+		LiveZone: effects.MilledPickZone(ctx.Game, historic),
 		ThenKey:  balladOfTheBlackFlagPick,
 		Asked:    game.NewAskedItem(ctx.Item),
 	})
@@ -83,5 +83,5 @@ var balladOfTheBlackFlagPick = effects.AskedPick("choose-cards/ballad-of-the-bla
 	if len(r.Picked) == 0 {
 		return nil
 	}
-	return effects.ReturnFromGraveyard{Target: r.Picked[0], Dest: game.ZoneHand}.Apply(ctx)
+	return effects.PutMilled{Target: r.Picked[0], Dest: game.ZoneHand}.Apply(ctx)
 })

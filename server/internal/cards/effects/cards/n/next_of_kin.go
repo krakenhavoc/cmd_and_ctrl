@@ -95,8 +95,7 @@ func nextOfKinAsk(g *game.Game, item *game.StackItem) error {
 	return nil
 }
 
-// nextOfKinPicked puts the chosen card onto the battlefield and schedules
-// the Aura's return. An on-disk key.
+// nextOfKinPicked puts the chosen card onto the battlefield. An on-disk key.
 var nextOfKinPicked = effects.AskedPickRule("choose-cards/next-of-kin-creature", nil,
 	func(ctx *effects.Context, r game.CardsChosen) error {
 		if len(r.Picked) == 0 || len(r.Nums) == 0 {
@@ -106,27 +105,25 @@ var nextOfKinPicked = effects.AskedPickRule("choose-cards/next-of-kin-creature",
 		if !slices.Contains(nextOfKinCandidates(ctx.Game, ctx.Controller(), r.Nums[0]), id) {
 			return nil
 		}
-		var entered uuid.UUID
-		var err error
-		if z := ctx.Game.FindCardZoneForEffect(id); z != nil && z.Kind == game.ZoneCommand {
-			entered, err = ctx.Game.PutFromCommandZoneOntoBattlefieldForEffect(id, game.ZoneEntryOptions{Controller: ctx.Controller()})
-		} else {
-			entered, err = ctx.Game.PutFromHandOntoBattlefieldForEffect(id, game.HandEntryOptions{Controller: ctx.Controller()})
-		}
-		if err != nil {
-			return err
-		}
-		if entered == uuid.Nil {
-			entered = id
-		}
-		c, ok := ctx.Game.LookupCardForEffect(entered)
-		if !ok || !effects.OnBattlefield(ctx.Game, entered) {
+		z := ctx.Game.FindCardZoneForEffect(id)
+		if z == nil {
 			return nil
 		}
-		return effects.ScheduleDelayedTrigger{
-			Label:  "Next of Kin — return this card to the battlefield attached to that creature",
-			Cards:  []uuid.UUID{ctx.Source()},
-			Body:   effects.GiftOfImmortalityReturnAuraBody,
-			Params: game.EffectParams{Object: game.ObjectRef{ID: entered, Epoch: c.ObjectEpoch}},
-		}.Apply(ctx)
+		return ctx.Game.PutOntoBattlefieldTogetherKeyedForEffect([]game.BatchEntry{{CardID: id, From: z.Kind}},
+			game.ZoneEntryOptions{Controller: ctx.Controller()}, ctx.ItemTail(nextOfKinEntered))
 	})
+
+// nextOfKinEntered schedules the Aura's return to the creature that entered.
+// An on-disk key.
+var nextOfKinEntered = effects.EnteredTail("next-of-kin/entered", func(ctx *effects.Context, entered uuid.UUID, _ game.TailOutcome) error {
+	c, ok := effects.BattlefieldCardForEffect(ctx.Game, entered)
+	if !ok {
+		return nil
+	}
+	return effects.ScheduleDelayedTrigger{
+		Label:  "Next of Kin — return this card to the battlefield attached to that creature",
+		Cards:  []uuid.UUID{ctx.Source()},
+		Body:   effects.GiftOfImmortalityReturnAuraBody,
+		Params: game.EffectParams{Object: game.ObjectRef{ID: entered, Epoch: c.ObjectEpoch}},
+	}.Apply(ctx)
+})

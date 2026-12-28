@@ -1,8 +1,6 @@
 package cardsg
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -17,7 +15,7 @@ import (
 // Brimaz's attacking token (CreateTokensAttackingYourChoice, never declared as an
 // attacker, its attack target chosen by you, the Engine's own asked first). The token's
 // size is this creature's power and toughness as the trigger resolves, fixed from then
-// on (CR 608.2h). The end-of-combat sacrifice is a trigger the token carries (Altaïr's
+// on, or as the Engine last existed on the battlefield if it has left (CR 608.2h). The end-of-combat sacrifice is a trigger the token carries (Altaïr's
 // shape), so a token that left the battlefield first is simply gone.
 //
 // No simplification.
@@ -46,33 +44,21 @@ func init() {
 				},
 				Key: "Gemini Engine — create an attacking Twin token with this creature's power and toughness",
 				Effect: func(g *game.Game, item *game.StackItem) error {
-					if effects.SourceIsNewObject(g, item) || !effects.OnBattlefield(g, item.SourceCardID) {
+					ctx := effects.NewContext(g, item)
+					engine, ok := ctx.SourcePermanent()
+					if !ok {
 						return nil
 					}
-					p, t := effects.B31CurrentPowerOf(g, item.SourceCardID), geminiEngineToughness(g, item.SourceCardID)
-					tmpl := game.Card{Name: "Twin", TypeLine: "Token Artifact Creature — Construct", Power: p, Toughness: t}
+					tmpl := game.Card{Name: "Twin", TypeLine: "Token Artifact Creature — Construct", Power: engine.Power, Toughness: engine.Toughness}
 					effects.TokenCopyGainsAbility(&tmpl, geminiEngineSacrifice)
 					return effects.CreateTokensAttackingYourChoice{
 						Template: tmpl,
 						N:        1,
 						Prefer:   effects.TriggerAttackTarget(item),
 						Label:    "Gemini Engine",
-					}.Apply(effects.NewContext(g, item))
+					}.Apply(ctx)
 				},
 			},
 		},
 	})
-}
-
-// geminiEngineToughness is the Engine's toughness as the layers have it now.
-func geminiEngineToughness(g *game.Game, id uuid.UUID) int {
-	if !effects.OnBattlefield(g, id) {
-		return 0
-	}
-	g.RecomputeLayersIfStaleLocked()
-	c, ok := g.LookupCardForEffect(id)
-	if !ok {
-		return 0
-	}
-	return c.CurrentToughness()
 }

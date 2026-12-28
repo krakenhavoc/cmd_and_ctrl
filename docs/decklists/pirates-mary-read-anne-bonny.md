@@ -66,9 +66,8 @@ didn't build:
   combat damage and, at four chorus counters, lets you cast the
   *discarded* card for free — cast-from-graveyard with an alternative
   cost, which is a different mechanic (and closer to S29's
-  alternative cast paths). **Shipped, `full`,** with #1112: ADR 0066's
-  `game.CastPermission` names the one discarded card object at {0},
-  the same per-instance grant cascade, madness and suspend use.
+  alternative cast paths). **Shipped, `full`,** with #1112: the
+  discarded card is offered at {0} as the trigger resolves (#9256).
 - **Coin of Mastery** is not impulse exile either — it's an
   enters-with-counters replacement plus a Treasure ability. Both
   halves are already expressible; it was mis-filed.

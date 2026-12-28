@@ -44,7 +44,7 @@ func init() {
 			Targets:  effects.Another(effects.TargetCreature("another target creature")),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
-				power := effects.B43PowerNowOrLastKnown(g, item.SourceCardID)
+				power := effects.SourcePowerNow(ctx)
 				targets := ctx.LegalTargets()
 				if power <= 0 || len(targets) == 0 {
 					return nil

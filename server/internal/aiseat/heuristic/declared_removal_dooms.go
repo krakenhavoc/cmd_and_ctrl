@@ -26,7 +26,7 @@ import (
 func (st *state) declaredRemovalAt(id string) bool {
 	for i := range st.view.StackItems {
 		it := &st.view.StackItems[i]
-		if it.Kind != "spell" || !st.opposingThreat(it) || st.counteredOnStack(i) {
+		if it.Kind != "spell" || !st.opposingThreat(it) || st.doomWaits(i) {
 			continue
 		}
 		card := st.stack[it.SourceCardID]

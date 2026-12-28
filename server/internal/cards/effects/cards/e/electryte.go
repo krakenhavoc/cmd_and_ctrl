@@ -28,7 +28,7 @@ func init() {
 			effects.OnCombatDamage(func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B36SelfDealtCombatDamageToPlayer(ev, source, g)
 			}, "Electryte — damage equal to its power to each blocking creature", func(g *game.Game, item *game.StackItem) error {
-				return effects.DamageEachMatching(effects.NewContext(g, item), effects.BlockingCreature(), effects.B43PowerNowOrLastKnown(g, item.SourceCardID))
+				return effects.DamageEachMatching(effects.NewContext(g, item), effects.BlockingCreature(), effects.SourcePowerNow(effects.NewContext(g, item)))
 			}),
 		},
 	})

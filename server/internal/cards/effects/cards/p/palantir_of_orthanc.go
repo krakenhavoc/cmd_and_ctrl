@@ -99,7 +99,7 @@ func palantirMillAndBurn(ctx *effects.Context, item *game.StackItem, opponent uu
 	if x <= 0 {
 		return nil
 	}
-	return ctx.Game.MillToZoneKeyedForEffect(item.Controller, x, game.ZoneGraveyard, game.MillUntil{}, effects.WithCarry(ctx.ItemTail(palantirOfOrthancMilled), opponent))
+	return ctx.Game.MillToZoneKeyedMovedForEffect(item.Controller, x, game.ZoneGraveyard, effects.WithCarry(ctx.ItemTail(palantirOfOrthancMilled), opponent))
 }
 
 // palantirAnswer is the chosen opponent's answer: let the Palantír's

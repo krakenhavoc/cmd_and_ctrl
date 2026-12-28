@@ -21,8 +21,9 @@ import (
 // 122.1). Then it grants a STORED standing permission over exile (ADR
 // 0066, Xanathar's stored ScopeStanding shape) that lasts until end of
 // turn, narrowed by WithCounter "discovery": it is a rule about the cards
-// in exile, not a list, so it opens every card there with a discovery
-// counter this turn, whoever owns it and however the counter got there,
+// in exile, not a list, so it opens any card there with a discovery
+// counter this turn, but only one ("a card") for each trigger
+// (CastsLeft), whoever owns it and however the counter got there,
 // including a card the trigger did not exile (a counter is a fact about
 // the object, CR 122.2, and leaves with it, CR 400.7). It is a play
 // permission: a land is played with a land play and at a land's timing
@@ -80,6 +81,7 @@ func laraCroftAttacks(g *game.Game, item *game.StackItem) error {
 		Player:     item.Controller,
 		Zone:       game.ZoneExile,
 		Scope:      game.ScopeStanding,
+		CastsLeft:  1,
 		Filter:     game.PermissionFilter{WithCounter: laraCroftDiscoveryCounter},
 		Source:     item.SourceCardID,
 		SourceName: "Lara Croft, Tomb Raider",

@@ -30,7 +30,7 @@ func init() {
 					return effects.DealDamage{
 						Source: item.SourceCardID,
 						Target: t.ID,
-						Amount: effects.PowerNowOrLastKnown(g, item.SourceCardID),
+						Amount: effects.SourcePowerNow(effects.NewContext(g, item)),
 					}.Apply(ctx)
 				}
 				return nil

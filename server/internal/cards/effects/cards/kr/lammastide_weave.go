@@ -19,13 +19,13 @@ import (
 //
 // Three keyed steps, so a table waiting on any prompt is a restore point:
 // the caster names a card (the target player is carried), the target mills
-// one card with the name riding the tail, and when it lands in the graveyard
-// the life is gained if the names match (case-insensitively, as card names
-// are compared) and then the caster draws, the last sentence. The mana
-// value is read from the milled card in the graveyard. A target that is
-// illegal as the spell resolves stops all of it, the draw included
-// (CR 608.2b). A mill that is replaced away mills nothing, gains nothing,
-// and the draw still happens.
+// one card with the name riding the tail, and when it has been milled the
+// life is gained if the names match (case-insensitively, as card names are
+// compared) and then the caster draws, the last sentence. The mana value is
+// read from the milled card, wherever it went (CR 701.17c). A target that is
+// illegal as the spell resolves stops all of it, the draw included (CR
+// 608.2b). A mill that is replaced away mills nothing, gains nothing, and
+// the draw still happens.
 //
 // No simplification.
 func init() {
@@ -54,7 +54,7 @@ var lammastideWeaveNamed = game.RegisterTail("lammastide-weave/named", func(g *g
 	next.Ref = lammastideWeaveMilled
 	next.Carry = nil
 	next.Word = o.Tail.Word
-	return g.MillToZoneKeyedForEffect(o.Tail.Carry[0], 1, game.ZoneGraveyard, game.MillUntil{}, next)
+	return g.MillToZoneKeyedMovedForEffect(o.Tail.Carry[0], 1, game.ZoneGraveyard, next)
 })
 
 var lammastideWeaveMilled = game.RegisterTail("lammastide-weave/milled", func(g *game.Game, o game.TailOutcome) error {

@@ -148,9 +148,10 @@ func TestRepeatingDelayedTriggerSnapshotRoundTrip(t *testing.T) {
 	}
 }
 
-// A trigger doubler doubles a delayed trigger like any other: one cast
-// puts two items on the stack, and the second cast two more.
-func TestTriggerDoublerDoublesARepeatingDelayedTrigger(t *testing.T) {
+// A trigger doubler never doubles a delayed trigger: it "refers only to
+// triggered abilities that object has, not to any delayed or reflexive
+// triggered abilities" (CR 603.2d).
+func TestTriggerDoublerIgnoresADelayedTrigger(t *testing.T) {
 	g := newActiveGame(t)
 	me := g.Seats[0]
 	const doublerOracle = "repeat-doubler"
@@ -165,14 +166,14 @@ func TestTriggerDoublerDoublesARepeatingDelayedTrigger(t *testing.T) {
 	scheduleRepeatingOnCast(g, me.ID, &fired)
 
 	emitCast(g, me.ID, uuid.New())
-	if len(g.PendingTriggers) != 2 {
-		t.Fatalf("one event queued %d triggers, want 2 with a doubler", len(g.PendingTriggers))
+	if len(g.PendingTriggers) != 1 {
+		t.Fatalf("one event queued %d triggers, want 1, doubler or not", len(g.PendingTriggers))
 	}
 	settleStack(t, g)
 	emitCast(g, me.ID, uuid.New())
 	settleStack(t, g)
-	if fired != 4 {
-		t.Errorf("fired %d times over two events, want 4", fired)
+	if fired != 2 {
+		t.Errorf("fired %d times over two events, want 2", fired)
 	}
 }
 

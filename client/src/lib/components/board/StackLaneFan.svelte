@@ -47,7 +47,12 @@
   //   (ADR 0119 §4).
 
   import { onDestroy, untrack } from "svelte";
-  import type { StackLaneItem, StackLaneStyle, StackLaneStyleProps } from "../../stackLane";
+  import {
+    counterTitle,
+    type StackLaneItem,
+    type StackLaneStyle,
+    type StackLaneStyleProps,
+  } from "../../stackLane";
   import StackAbilityButtons from "./StackAbilityButtons.svelte";
   import {
     TOP_ARROW_COLOR,
@@ -303,7 +308,7 @@
           disabled={!model.priority.viewerHolds}
           aria-label={`Counter ${item.name}`}
           onclick={() => controls.counter?.(item)}
-          title={model.priority.viewerHolds ? "counter this item" : "you don't hold priority"}
+          title={counterTitle(model.priority.viewerHolds)}
         >
           Counter
         </button>

@@ -20,7 +20,7 @@ import (
 // goes on the stack; as it resolves the archenemy chooses whether to put it
 // onto the battlefield under their control. Each creature put there this way is
 // remembered by a delayed ability on that very object (a linked ability, CR
-// 607.2e, with no limit on how many creatures are linked): when it leaves the
+// 607.2c, with no limit on how many creatures are linked): when it leaves the
 // battlefield, if it went to a graveyard (it died, CR 700.4) the scheme is
 // abandoned (CR 701.33); a creature that left some other way and came back is a
 // new object and is forgotten. Abandoning the scheme drops every remaining link.
@@ -63,13 +63,14 @@ var myUndeadHordeAnswer = effects.MayYes("confirm/my-undead-horde-awakens-put", 
 	if z := ctx.Game.FindCardZoneForEffect(id); z == nil || z.Kind != game.ZoneGraveyard {
 		return nil
 	}
-	if err := (effects.ReturnFromGraveyard{Target: id, Dest: game.ZoneBattlefield, Controller: ctx.Controller()}).Apply(ctx); err != nil {
-		return err
-	}
-	if !effects.OnBattlefield(ctx.Game, id) {
-		return nil
-	}
-	c, ok := ctx.Game.LookupCardForEffect(id)
+	return effects.ReturnFromGraveyard{Target: id, Dest: game.ZoneBattlefield, Controller: ctx.Controller(),
+		ThenTail: ctx.ItemTail(myUndeadHordeEntered)}.Apply(ctx)
+})
+
+// myUndeadHordeEntered links the creature that entered to the scheme. An
+// on-disk key.
+var myUndeadHordeEntered = effects.EnteredTail("my-undead-horde-awakens/entered", func(ctx *effects.Context, entered uuid.UUID, _ game.TailOutcome) error {
+	c, ok := effects.BattlefieldCardForEffect(ctx.Game, entered)
 	if !ok {
 		return nil
 	}

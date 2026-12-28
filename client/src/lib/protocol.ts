@@ -900,8 +900,16 @@ export interface OutcomeView {
   // left lost at once, CR 104.4a — a draw) or "mandatory_loop" (a loop
   // of only mandatory actions repeated with no way to stop, CR 732.4 —
   // a draw) or "draw_effect" (an effect stated that the game is a draw,
-  // CR 104.4c — Divine Intervention; `source` is its card).
-  cause: "last_standing" | "effect" | "all_lost" | "mandatory_loop" | "draw_effect";
+  // CR 104.4c — Divine Intervention; `source` is its card) or
+  // "star_enemies_out" (a Star table: both of the winner's enemies have
+  // left, ADR 0252 §3).
+  cause:
+    | "last_standing"
+    | "effect"
+    | "all_lost"
+    | "mandatory_loop"
+    | "draw_effect"
+    | "star_enemies_out";
   // The object whose effect won, for an effect win; the loop's card,
   // for a mandatory loop's draw.
   source?: string;
@@ -1934,6 +1942,8 @@ export interface PendingChoiceView {
     // `accept_label` / `decline_label` the two answers. Under
     // play_or_free_or_hand (#4697) a land face of the top card may be
     // played instead: a cast_spell naming the prompt and that `face`.
+    // play_or_free (#9256) is the same over several cards, and stays
+    // open after each one.
     // Answered by one of
     // the legal moves naming it
     // (`resolution_cast`), a cast_spell sent with `resolution_cast` set to
@@ -2785,8 +2795,8 @@ export interface PendingChoiceView {
   // opens its cast at once), "cast_free_library" (the same over cards the
   // chooser looked at on top of their own library, #2110), "outside" (ADR 0191: the named cards
   // come in from the chooser's sideboard), "cast_free_outside" / "play_outside" (#3955: the named
-  // sideboard cards are cast free, or played this turn, from outside the game; the pick opens the
-  // sideboard tab), or "manifest" (ADR 0189: the named hand
+  // sideboard cards are cast free with the resolution_cast prompt that follows, or played this turn
+  // from the sideboard tab, from outside the game), or "manifest" (ADR 0189: the named hand
   // cards are put onto the battlefield face down as 2/2 creatures), or
   // "untap" (#3615: "untap up to N lands", the named permanents untap).
   // Absent on a plain discard or look.
@@ -2969,6 +2979,10 @@ export interface ReplacementOptionView {
   // order that keeps each row together can be remembered. The
   // chooser's alone.
   row?: number;
+  // #9103: on a trigger_order prompt, the public permanent that made this
+  // additional trigger (CR 603.2d), as on StackItemView.
+  doubled_by?: string;
+  doubled_by_name?: string;
 }
 
 // DamageAssignmentView mirrors protocol.DamageAssignmentView — the
@@ -3122,6 +3136,11 @@ export interface StackItemView {
   // single clause of its own (granted, delayed, rule-made) and any
   // item whose source the table cannot see; show `label` then.
   ability_text?: string;
+  // #8725: on a pending trigger whose row does one thing on its first N
+  // resolutions each turn (Rose Room Treasurer), N and the row's count
+  // so far this turn. The trigger-order suggestion reads them.
+  first_resolutions_up_to?: number;
+  resolved_this_turn?: number;
   targets?: TargetRefView[];
   modes?: number[];
   // #764: the oracle bullet of each chosen mode, in announce order
@@ -3150,6 +3169,10 @@ export interface StackItemView {
   // triggered it ("counter that spell": Chalice of the Void), that
   // spell's stack id. Absent on every other item.
   counters_spell?: string;
+  // #9176: on a triggered item that counters the spell or ability that made
+  // a permanent its target (ward, Kira), that item's stack id. A ward's
+  // counter waits on a payment. Absent on every other item.
+  counters_item?: string;
   // ADR 0107 §5: the spell's own "the damage can't be prevented", under
   // its condition as it stands now (Combust; Banefire with X of 5 or
   // more). Absent when false.
@@ -3435,6 +3458,10 @@ export interface PlayerView {
   // #8605: the opponents seated next to the player, the only ones they
   // may attack (CR 809.3c); absent at a table without the rule.
   attack_neighbours?: string[];
+  // ADR 0252 §5: the player's two enemies at a Star table, the players
+  // not seated next to them, fixed by the starting seats; the player
+  // wins once both have left. Absent at every other table. Public.
+  star_enemies?: string[];
   // S82 #5458 (Rainbow Dash): the player's coolness, a percentage;
   // absent at 0%. Not a counter. Public.
   coolness?: number;
@@ -5748,6 +5775,9 @@ export interface PurposeView {
   // #7442: the spell does nothing unless its controller controls a land
   // with one of these land types, space separated (Corrupt "Swamp").
   needs_land_types?: string;
+  // #9174: its controller's lands of a land type chosen as it resolves each
+  // become a copy of the spell's target (March from Velis Vel).
+  lands_become_copies?: boolean;
   // #7634: its controller always discards their whole hand as the spell
   // resolves (Windfall), so `discards` is absent.
   discards_hand?: boolean;
@@ -8259,6 +8289,9 @@ export interface TableSettingsView {
   // ADR 0250: the Emperor option (CR 809). Absent is off. Fixed once the
   // game is active; the lobby refuses it until the board draws six seats.
   emperor?: boolean;
+  // ADR 0252: the Star option. Absent is off. Fixed once the game is
+  // active.
+  star?: boolean;
   // ADR 0222 §1: the table's format, "standard", or absent for
   // Commander, the default. Chosen when the table is made; read it
   // through formatOf (formats.ts).

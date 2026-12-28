@@ -13,9 +13,8 @@ import (
 //	 creature an opponent controls this way, destroy up to one target
 //	 noncreature artifact with mana value 3 or less."
 //
-// The fight and the excess are The Last Agni Kai's (b10Fight; the lethal
-// amount is read before the fight and the damage dealt to the victim after it,
-// CR 120.4a, 701.14), and the pump comes first, so the boosted power is the
+// The fight and the excess are The Last Agni Kai's (b10Fight, then the
+// engine's excess for the victim, CR 120.10, 701.14), and the pump comes first, so the boosted power is the
 // damage. "When excess damage is dealt" is a reflexive trigger (CR 603.12) that
 // chooses its "up to one" artifact only when there is excess; a fight that
 // deals none, or that never happens because a target is gone, destroys nothing.
@@ -43,16 +42,11 @@ func init() {
 			if err := (effects.BoostUntilEOT{Target: mine.ID, Power: 1, Label: "Rhino's Rampage — +1/+0 until end of turn"}).Apply(ctx); err != nil {
 				return err
 			}
-			victim, ok := ctx.Game.LookupCardForEffect(theirs.ID)
-			if !ok {
-				return nil
-			}
-			lethal := max(victim.CurrentToughness()-victim.DamageMarked, 0)
 			cursor := effects.B25LastEventSeq(ctx.Game)
 			if err := effects.B10Fight(ctx, mine.ID, theirs.ID); err != nil {
 				return err
 			}
-			if effects.B27DamageDealtToAfter(ctx.Game, mine.ID, theirs.ID, cursor)-lethal <= 0 {
+			if effects.ExcessDamageDealtToAfter(ctx.Game, mine.ID, theirs.ID, cursor) == 0 {
 				return nil
 			}
 			return effects.ReflexiveTrigger{

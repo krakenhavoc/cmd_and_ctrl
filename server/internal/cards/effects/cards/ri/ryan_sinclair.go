@@ -55,7 +55,7 @@ var ryanSinclairExiled = effects.CardTail("gap-b88/ryan-sinclair-exiled", func(c
 	}
 	if hit != uuid.Nil {
 		c, _ := g.LookupCardForEffect(hit)
-		if z := g.FindCardZoneForEffect(hit); z != nil && z.Kind == game.ZoneExile && c.ManaValue() <= effects.B43PowerNowOrLastKnown(g, ctx.Source()) {
+		if z := g.FindCardZoneForEffect(hit); z != nil && z.Kind == game.ZoneExile && c.ManaValue() <= effects.SourcePowerOrLastKnown(ctx) {
 			perm := effects.ExileUntilNonlandFreeCastPermission(ctx, "Ryan Sinclair")
 			perm.Player, perm.Zone = controller, game.ZoneExile
 			if g.OfferResolutionCastForEffect(game.ResolutionCastOffer{

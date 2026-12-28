@@ -43,6 +43,7 @@ const item = (id: string, extra: Partial<LingerItem> = {}): LingerItem => ({
   image: `/img/${id}`,
   thumb: `/thumb/${id}`,
   casterColor: "#f00",
+  casterName: null,
   isCopy: false,
   ...extra,
 });
@@ -309,6 +310,17 @@ describe("badges and the announcer", () => {
       "Lightning Bolt fizzled: no legal targets",
     );
     expect(lingerAnnouncement({ item: bolt, outcome: null, by: null })).toBe("");
+  });
+
+  // #9269: nothing else heard says whose it was.
+  it("says whose it was when it wasn't yours", () => {
+    const bolt = item("bolt", { name: "Lightning Bolt", casterName: "Mara" });
+    expect(lingerAnnouncement({ item: bolt, outcome: "resolved", by: null })).toBe(
+      "Mara's Lightning Bolt resolved",
+    );
+    expect(lingerAnnouncement({ item: bolt, outcome: "countered", by: "Counterspell" })).toBe(
+      "Mara's Lightning Bolt was countered by Counterspell",
+    );
   });
 
   it("titles a fizzle with the rule", () => {

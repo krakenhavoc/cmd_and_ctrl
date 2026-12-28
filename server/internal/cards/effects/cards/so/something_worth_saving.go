@@ -11,8 +11,8 @@ import (
 //	"Mill four cards. You may put a permanent card from among them into
 //	 your hand. You gain 1 life."
 //
-// The pick is over the cards that actually reached the graveyard (CR
-// 400.7), and the life is gained once it is answered, in printed order.
+// The pick is over the milled cards, and the life is gained once it is
+// answered, in printed order.
 //
 // No simplification.
 func init() {

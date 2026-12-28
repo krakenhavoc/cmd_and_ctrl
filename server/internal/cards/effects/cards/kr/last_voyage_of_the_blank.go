@@ -161,7 +161,7 @@ func lastVoyageSacrifice(g *game.Game, item *game.StackItem) error {
 	}
 	host := *aura.AttachedObject
 	c, ok := g.LookupCardForEffect(host.ID)
-	if !ok || c.ObjectEpoch != host.Epoch || !effects.OnBattlefield(g, host.ID) {
+	if !ok || c.ObjectEpoch != host.Epoch || !ctx.YouStillControl(host.ID) {
 		return nil
 	}
 	return effects.SacrificePermanent{Target: host.ID}.Apply(ctx)

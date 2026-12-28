@@ -44,6 +44,7 @@
     type GroupListMode,
   } from "../../tokenGroups";
   import ModalLayer from "../ModalLayer.svelte";
+  import { zoomKey } from "../../touchInspect";
   import { dialogFocus } from "../../dialogFocus";
 
   interface Props {
@@ -327,6 +328,7 @@
             <button
               type="button"
               class="prompt-opt"
+              use:zoomKey={c}
               class:on
               class:unusable={!!reason}
               role="checkbox"

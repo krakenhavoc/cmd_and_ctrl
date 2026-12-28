@@ -27,7 +27,8 @@ import (
 // rides the creature's cast record (game.RegisterGrantedOptionalEntryTrigger,
 // Proud Parent's shape), so the creature bites as it enters even if the
 // plane has gone. The bite reads the creature's power as it resolves; a
-// creature that has left by then deals nothing. The chaos ability sets the
+// creature that has left by then still bites, with the power it last had
+// (CR 113.7a, 608.2h). The chaos ability sets the
 // base power and toughness of the creatures the opponents control as it
 // resolves (layer 7b, CR 613.4b) until end of turn.
 //

@@ -218,6 +218,8 @@ export function targetingDetail(state: TargetingState, view?: GameView | null): 
 export interface TargetingHandlers {
   onDone: () => void;
   onCancel: () => void;
+  // #9286: reopens the walk's previous step.
+  onBack?: () => void;
   // #2394: a card-set pick answered on the board offers the same
   // choice as the list. Called with the choice's ID.
   onShowList?: (choiceID: string) => void;
@@ -332,22 +334,24 @@ export function targetingRequest(
   const cardSet = isCardSetPick(state);
   // A single pick completes on the click, so it has no Done (as the
   // banner had none): the corner stays empty, like a combat selection.
-  const primary: DockAction | null = multi
-    ? {
-        id: "done",
-        label: "Done",
-        disabled: !confirmable,
-        title:
-          state.min > 0 && state.picked.length < state.min
-            ? `pick at least ${state.min}`
-            : cardSet
-              ? "confirm your choice"
-              : "confirm targets",
-        keyShortcuts: "Enter",
-        cap: "⏎",
-        onPress: h.onDone,
-      }
-    : null;
+  // Reopened with Back, its pick is still chosen, and Done keeps it (#9286).
+  const primary: DockAction | null =
+    multi || state.picked.length > 0
+      ? {
+          id: "done",
+          label: "Done",
+          disabled: !confirmable,
+          title:
+            state.min > 0 && state.picked.length < state.min
+              ? `pick at least ${state.min}`
+              : cardSet
+                ? "confirm your choice"
+                : "confirm targets",
+          keyShortcuts: "Enter",
+          cap: "⏎",
+          onPress: h.onDone,
+        }
+      : null;
   // A pending choice's target cannot be refused: the trigger needs one.
   // A card-set pick offers its list instead (#2394): the same question,
   // in the modal's grid, for a player who would rather read names.
@@ -376,9 +380,22 @@ export function targetingRequest(
           cap: "Esc",
           onPress: h.onCancel,
         },
+        // #9286: from the second step on. No key: Escape and Undo back
+        // out of the whole cast (#8909).
+        ...(state.prev && h.onBack
+          ? [
+              {
+                id: "back",
+                label: L.targetBack,
+                title: "go back to the target before this one",
+                onPress: h.onBack,
+              },
+            ]
+          : []),
       ];
   return {
     rank: state.choiceID ? "choice" : "flow",
+    key: state.choiceID,
     label: cardSet ? L.chooseOnBoard(state.card.name) : L.selectTarget(state.card.name),
     tag: cardSet ? "choose" : "target",
     tone: "gold",

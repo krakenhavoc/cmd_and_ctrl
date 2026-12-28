@@ -112,7 +112,8 @@ export function autopassReason(g: AutopassGates): string {
  * decision says now. A bluff verdict is a bluff timer ending whichever
  * timer was armed; a plain pass after a hold is the hold running out;
  * a plain pass after a bluff timer means the settings moved while it
- * waited, so the ordinary reason applies.
+ * waited, so the ordinary reason applies. So it does where nothing holds
+ * the stack and the wait was for a cancelled pick (#9315).
  */
 export function timedPassReason(
   kind: "bluff" | "hold",
@@ -120,7 +121,7 @@ export function timedPassReason(
   g: AutopassGates,
 ): string {
   if (isBluff(verdict)) return BLUFF_PASS_REASON;
-  if (kind === "hold") {
+  if (kind === "hold" && !g.stackEmpty && !g.ownsEveryStackItem && !g.autopassToggle) {
     if (g.heldUnmatchedAnswer) return `stack hold ended, ${UNMATCHED_ANSWER_PASS_REASON}`;
     return g.heldValueInstant ? `stack hold ended, ${VALUE_INSTANT_PASS_REASON}` : HOLD_PASS_REASON;
   }

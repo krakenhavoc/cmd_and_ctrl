@@ -113,13 +113,15 @@ func paidCastOrElseOf(t KeyedTail) PaidCastOrElse {
 }
 
 // OfferPaidCastFromExileForEffect is the offer over a card already in
-// exile. A card no longer there, or a land, is not cast, so the
+// exile. A card no longer there, or with no face that is a spell
+// (CR 715.3a: a land with an Adventure has one), is not cast, so the
 // consequence runs with no question (CR 608.2c).
 //
 // Caller must hold g.mu (write).
 func (g *Game) OfferPaidCastFromExileForEffect(o PaidCastOrElse, cardID uuid.UUID) error {
 	c, ok := g.cardInZoneLocked(g.Exile, cardID)
-	if !ok || c.IsLand() || !g.playerInGameLocked(o.Player) {
+	perm := g.PaidCastOrElsePermission(o)
+	if !ok || !perm.OffersASpell(c) || !g.playerInGameLocked(o.Player) {
 		return g.paidCastNotMadeLocked(o, cardID)
 	}
 	if !g.grantPaidCastOrElseLocked(o, cardID) {

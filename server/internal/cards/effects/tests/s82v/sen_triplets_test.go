@@ -22,41 +22,6 @@ func TestSenTripletsIsRegisteredFull(t *testing.T) {
 	}
 }
 
-// senTripletsUpkeep puts the Triplets under seat 1 and walks to seat 1's
-// upkeep, answering the trigger's target prompt with seat 2. It checks
-// that the prompt offers opponents only.
-func senTripletsResolve(t *testing.T, g *game.Game) (me, opp, third *game.Player) {
-	t.Helper()
-	me, opp, third = g.Seats[1], g.Seats[2], g.Seats[3]
-	effectstest.B12Push(g, me.ID, "Sen Triplets", "Legendary Artifact Creature — Human Wizard", senTripletsOracle, 3, 3)
-	effectstest.AdvanceToUpkeepOf(t, g, 1)
-	for i := 0; i < 16; i++ {
-		effectstest.PassPriorityAroundTable(t, g)
-		if p := effectstest.LatestPickTarget(g, me.ID); p != nil {
-			if slices.Contains(p.PickTargetPlayers, me.ID) {
-				t.Fatal("the trigger offered its controller as the target opponent")
-			}
-			if !slices.Contains(p.PickTargetPlayers, opp.ID) {
-				t.Fatalf("the trigger did not offer the opponent: %v", p.PickTargetPlayers)
-			}
-			if err := g.ResolvePickTarget(p.ID, me.ID, game.TargetRef{Kind: game.TargetPlayer, ID: opp.ID}); err != nil {
-				t.Fatalf("ResolvePickTarget: %v", err)
-			}
-			continue
-		}
-		if effectstest.StackFullyEmpty(g) {
-			break
-		}
-	}
-	if !effectstest.StackFullyEmpty(g) {
-		t.Fatal("the trigger did not resolve")
-	}
-	if g.Turn.Step != game.StepUpkeep || g.Turn.ActiveSeat != 1 {
-		t.Fatalf("left the upkeep: step %v, seat %d", g.Turn.Step, g.Turn.ActiveSeat)
-	}
-	return me, opp, third
-}
-
 func senHandRevealed(g *game.Game, p uuid.UUID) []string {
 	var out []string
 	g.ReadSnapshot(func() { out = g.HandRevealedLocked(p) })
@@ -70,7 +35,7 @@ func senHandRevealed(g *game.Game, p uuid.UUID) []string {
 func TestSenTripletsLocksTheOpponentAndCastsFromTheirHand(t *testing.T) {
 	g := effectstest.NewCatalogGame(t)
 	oppInstant0 := effectstest.PushHandCardWithManaCost(g.Seats[2], "Their Shock", "Instant", "{1}")
-	me, opp, third := senTripletsResolve(t, g)
+	me, opp, third := effectstest.SenTripletsResolve(t, g)
 	sorcery := effectstest.PushHandCardWithManaCost(opp, "Their Sorcery", "Sorcery", "{2}")
 	instant := effectstest.PushHandCardWithManaCost(opp, "Their Instant", "Instant", "{1}")
 	forest := effectstest.PushLandFor(g, opp.ID, "Their Forest", "Basic Land — Forest")
@@ -153,7 +118,7 @@ func TestSenTripletsLocksTheOpponentAndCastsFromTheirHand(t *testing.T) {
 // and only one of them (CR 305.2).
 func TestSenTripletsPlaysALandFromTheirHandWithMyLandDrop(t *testing.T) {
 	g := effectstest.NewCatalogGame(t)
-	me, opp, _ := senTripletsResolve(t, g)
+	me, opp, _ := effectstest.SenTripletsResolve(t, g)
 	island := effectstest.PushHandCardWithManaCost(opp, "Their Island", "Basic Land — Island", "")
 	swamp := effectstest.PushHandCardWithManaCost(opp, "Their Swamp", "Basic Land — Swamp", "")
 	if err := g.CastSpell(me.ID, island, game.CastSpellParams{FromZone: "hand"}); !errors.Is(err, game.ErrSorcerySpeedRequired) {
@@ -194,7 +159,7 @@ func TestSenTripletsPlaysALandFromTheirHandWithMyLandDrop(t *testing.T) {
 // during the turn was covered while it lasted.
 func TestSenTripletsEndsWithTheTurn(t *testing.T) {
 	g := effectstest.NewCatalogGame(t)
-	me, opp, _ := senTripletsResolve(t, g)
+	me, opp, _ := effectstest.SenTripletsResolve(t, g)
 	late := effectstest.PushHandCardWithManaCost(opp, "Drawn Later", "Instant", "{0}")
 	if !senOffersMoveFor(g, me.ID, late) {
 		t.Error("a card that arrived in the hand this turn is not castable from it")

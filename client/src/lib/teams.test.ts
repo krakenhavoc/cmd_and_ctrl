@@ -2,7 +2,15 @@ import { describe, expect, it } from "vitest";
 
 import type { GameMeta, SeatInfo } from "./api";
 import type { PlayerView } from "./protocol";
-import { canArrangeTeams, influenceMark, inRangeNames, swapOptions, teamOfSeat } from "./teams";
+import {
+  canArrangeTeams,
+  influenceMark,
+  inRangeNames,
+  starEnemyNames,
+  starMark,
+  swapOptions,
+  teamOfSeat,
+} from "./teams";
 
 const seat = (n: number, name: string, extra: Partial<SeatInfo> = {}): SeatInfo =>
   ({ player_id: `p${n}`, name, seat: n, ...extra }) as SeatInfo;
@@ -88,5 +96,40 @@ describe("influenceMark (#8605)", () => {
   });
   it("names who is in a player's range, in seat order", () => {
     expect(inRangeNames(seats, seats[1])).toEqual(["P0", "P2", "P3", "P5"]);
+  });
+});
+
+describe("starMark (#8524, ADR 0252)", () => {
+  // Seat s's enemies are s+2 and s+3 (mod 5).
+  const ids = ["p0", "p1", "p2", "p3", "p4"];
+  const seats = ids.map(
+    (id, s) =>
+      ({
+        id,
+        name: id.toUpperCase(),
+        seat: s,
+        star_enemies: [ids[(s + 2) % 5], ids[(s + 3) % 5]],
+      }) as PlayerView,
+  );
+
+  it("marks the viewer's two enemies and its two allies", () => {
+    expect(seats.map((s) => starMark(seats, "p0", s))).toEqual([
+      null,
+      "ally",
+      "enemy",
+      "enemy",
+      "ally",
+    ]);
+  });
+
+  it("marks nobody for a spectator, a departed player or a table without Star", () => {
+    expect(starMark(seats, null, seats[2])).toBeNull();
+    expect(starMark(seats, "p0", { ...seats[2], eliminated: true })).toBeNull();
+    const plain = seats.map((s) => ({ ...s, star_enemies: undefined }));
+    expect(starMark(plain, "p0", plain[2])).toBeNull();
+  });
+
+  it("names a seat's enemies", () => {
+    expect(starEnemyNames(seats, seats[1])).toEqual(["P3", "P4"]);
   });
 });

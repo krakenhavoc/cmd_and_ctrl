@@ -79,8 +79,8 @@ func GapB194ExocrineEnters(label string) game.TriggeredAbility {
 
 // GapB194CastFromAnywhereButYourHand is the condition of "whenever you cast a
 // spell from anywhere other than your hand".
-func GapB194CastFromAnywhereButYourHand(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-	return B25CastFromNotHand(ev, source.Controller)
+func GapB194CastFromAnywhereButYourHand(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+	return B25CastFromNotHand(ev, source.Controller, g)
 }
 
 // GapB194DamageEqualToTheCastSpellsManaValue is Keeper of Secrets' effect: it

@@ -269,6 +269,18 @@ export interface StackLaneModel {
   /** The plain-words line for the top item, from the viewer's side. "" when nothing is live. */
   summary: string;
   /**
+   * #9269: the same line for the announcer, which also says whose the item
+   * is unless it is the viewer's: a listener has no card, no seat colour
+   * and no header to tell it by.
+   */
+  spoken: string;
+  /**
+   * #9269: what `spoken` is about. It changes with the top item, its place
+   * in a run of the same item and its targets, and not when the item's own
+   * effect text arrives, so the announcer reads each item once.
+   */
+  spokenKey: string;
+  /**
    * #3817: the triggers waiting to go on the stack, by player and source
    * name, counting the ones still asking for a target. Empty unless the
    * input carried the pending choices.
@@ -445,7 +457,7 @@ export function joinPhrases(parts: string[]): string {
   return `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}`;
 }
 
-function possessive(name: string): string {
+export function possessive(name: string): string {
   return name.endsWith("s") ? `${name}'` : `${name}'s`;
 }
 
@@ -879,12 +891,15 @@ export function buildStackLane(input: StackLaneInput): StackLaneModel {
     viewerID,
     (id) => seatByID.get(id)?.name,
   );
+  const spoken = !top && waitLine ? waitLine : summarize(top, pendingOut, run, true);
   return {
     items: [...stackOut, ...pendingOut],
     stackItems: stackOut,
     pendingTriggers: pendingOut,
     top,
     summary: !top && waitLine ? waitLine : summarize(top, pendingOut, run),
+    spoken,
+    spokenKey: top ? JSON.stringify([top.id, run, top.targets.map((t) => t.id)]) : spoken,
     waiting,
     waitingLine: waitLine,
     priority,
@@ -902,11 +917,16 @@ export function buildStackLane(input: StackLaneInput): StackLaneModel {
  * "<source> — <effect>", but an activated ability's is its cost and
  * effect ("Equip {1}", "Sacrifice a creature: Scry 1."), which says
  * nothing of whose it is (#7539). With no nameable source (a face-down
- * or hidden card, the monarch) the label is all there is.
+ * or hidden card, the monarch) the label is all there is. `whose`
+ * ("Mara's ", #9269) goes in front: "Mara's Blood Artist trigger".
  */
-export function stackSubject(item: Pick<StackLaneItem, "kind" | "name" | "sourceName">): string {
-  if (item.kind === "spell" || !item.sourceName) return item.name;
-  return `${possessive(item.sourceName)} ${item.kind === "triggered" ? "trigger" : "ability"}`;
+export function stackSubject(
+  item: Pick<StackLaneItem, "kind" | "name" | "sourceName">,
+  whose = "",
+): string {
+  if (item.kind === "spell" || !item.sourceName) return whose + item.name;
+  const source = whose ? whose + item.sourceName : possessive(item.sourceName);
+  return `${source} ${item.kind === "triggered" ? "trigger" : "ability"}`;
 }
 
 /**
@@ -915,18 +935,24 @@ export function stackSubject(item: Pick<StackLaneItem, "kind" | "name" | "source
  * (its label is already "<source> — <effect>", so repeating it whole
  * would say the effect twice). `run` is how many of the same item sit
  * in a row from the top, said as "(1 of N)" when more than one (#3817).
+ * `named` also says whose the item is when it isn't the viewer's (#9269).
  */
 export function summarize(
   top: StackLaneItem | null,
   pending: StackLaneItem[] = [],
   run = 1,
+  named = false,
 ): string {
+  const whose = (it: StackLaneItem): string =>
+    named && !it.casterIsViewer ? `${possessive(it.casterName)} ` : "";
   if (!top) {
-    if (pending.length === 1) return `${pending[0].name} is waiting to go on the stack`;
+    if (pending.length === 1) {
+      return `${whose(pending[0])}${pending[0].name} is waiting to go on the stack`;
+    }
     if (pending.length > 1) return `${pending.length} triggers are waiting to go on the stack`;
     return "";
   }
-  const subject = stackSubject(top);
+  const subject = stackSubject(top, whose(top));
   const head = run > 1 ? `${subject} resolves next (1 of ${run})` : `${subject} resolves next`;
   const targets = joinPhrases(top.targets.map((t) => t.phrase));
   const eff = top.effect;
@@ -950,4 +976,12 @@ export function summarize(
     return targets ? `${head} — ${eff.text}, targeting ${targets}` : `${head} — ${eff.text}`;
   }
   return targets ? `${head}, targeting ${targets}` : head;
+}
+
+// counterTitle is the Counter button's description, in every stack style
+// (#9267): it is the manual counter, not a card's, and pays for nothing.
+export function counterTitle(viewerHoldsPriority: boolean): string {
+  return viewerHoldsPriority
+    ? "counter this item by hand: a manual action that costs nothing"
+    : "you don't hold priority";
 }

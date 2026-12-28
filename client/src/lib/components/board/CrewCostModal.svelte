@@ -29,6 +29,7 @@
   import { L } from "../../labels";
   import { countedPower, crewAvailablePower, crewPower, crewSatisfied } from "../../crew";
   import { cancelAction, confirmAction } from "../../dock";
+  import { zoomKey } from "../../touchInspect";
   import DockSheet from "./DockSheet.svelte";
 
   interface Props {
@@ -147,6 +148,7 @@
             <button
               type="button"
               class="prompt-opt"
+              use:zoomKey={c}
               class:on={chosen.includes(c.instance_id)}
               aria-pressed={chosen.includes(c.instance_id)}
               onclick={() => toggle(c.instance_id)}

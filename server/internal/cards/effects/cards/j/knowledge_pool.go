@@ -55,8 +55,8 @@ func init() {
 }
 
 // knowledgePoolCastFromHand is "a player casts a spell from their hand".
-func knowledgePoolCastFromHand(ev game.Event, _ *game.Card, _ game.Characteristic, _ *game.Game) bool {
-	return ev.Kind == game.EventCast && ev.OldZone == game.ZoneHand && ev.Actor != uuid.Nil
+func knowledgePoolCastFromHand(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
+	return ev.Kind == game.EventCast && g.PlayedFromOwnHandForEffect(ev) && ev.Actor != uuid.Nil
 }
 
 // knowledgePoolImprint exiles the top three of every library, linked to the

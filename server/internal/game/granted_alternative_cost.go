@@ -66,7 +66,8 @@ type GrantedAlternativeCost struct {
 	Offer AlternativeCost
 
 	// Zones are the zones the offer reaches: Omniscience's "from your
-	// hand". Nil means every zone a spell is cast from.
+	// hand". ZoneHand is the caster's own hand only. Nil means every zone
+	// a spell is cast from, another player's hand included.
 	Zones []ZoneKind
 
 	// Spells narrows which spells the offer reaches (ADR 0129 §5):
@@ -366,6 +367,7 @@ func (g *Game) grantedAlternativeCostsLocked(playerID uuid.UUID, card Card, zone
 		self bool
 	}
 	var sources []offerSource
+	otherHand := zone == ZoneHand && !FromOwnHand(playerID, card.Owner, zone)
 	for i := range g.Battlefield.Cards {
 		src := &g.Battlefield.Cards[i]
 		if key := catalogAbilityKeyOf(src); key != "" {
@@ -425,7 +427,7 @@ func (g *Game) grantedAlternativeCostsLocked(playerID uuid.UUID, card Card, zone
 				}
 				gr.SpellsAnyOf = anyOf
 			}
-			if gr.Offer.Key == "" || !gr.reaches(zone) || !gr.covers(g, playerID, card) || seen[gr.Offer.Key] {
+			if gr.Offer.Key == "" || !gr.reaches(zone) || (otherHand && len(gr.Zones) > 0) || !gr.covers(g, playerID, card) || seen[gr.Offer.Key] {
 				continue
 			}
 			if gr.MaxManaValueOfSource != nil && card.ManaValue() > gr.MaxManaValueOfSource(g, src) {
@@ -596,7 +598,7 @@ func (g *Game) nextSpellFreeOffersLocked(playerID uuid.UUID, card Card, zone Zon
 		if !np.WithoutPayingManaCost || !g.livePromise(s) || !np.Matches(card) {
 			continue
 		}
-		if np.FromHandOnly && zone != ZoneHand {
+		if np.FromHandOnly && !FromOwnHand(playerID, card.Owner, zone) {
 			continue
 		}
 		label := "Cast it without paying its mana cost"

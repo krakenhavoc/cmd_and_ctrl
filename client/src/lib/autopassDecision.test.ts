@@ -1552,3 +1552,20 @@ describe("the priority an undo gave back (#8909)", () => {
     );
   });
 });
+
+// #9315: the countdown passed under an open target prompt, and the server
+// refused the cast it was for.
+describe("autopassDecision — an open pick", () => {
+  it("holds in every mode, Skip to my turn included, until it closes", () => {
+    for (const over of [
+      {},
+      { stackEmpty: false },
+      { stackEmpty: false, ownsEveryStackItem: true },
+      { autopassToggle: true },
+      { stackEmpty: false, bluffInstant: true },
+    ]) {
+      expect(autopassDecision(gates(over))).not.toBe("hold");
+      expect(autopassDecision(gates({ ...over, picking: true }))).toBe("hold");
+    }
+  });
+});

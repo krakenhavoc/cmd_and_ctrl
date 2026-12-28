@@ -24,7 +24,7 @@ import (
 // the controller sacrificed this turn (SacrificedWithSubtypeThisTurn, read as
 // each was sacrificed, tokens included) is asked as the step begins and again
 // as the ability resolves. The back's first trigger returns the creature and
-// records it as the land's linked permanent (CR 607.2e: an object, with its
+// records it as the land's linked permanent (CR 607.2c: an object, with its
 // CR 400.7 epoch); the second triggers when that creature leaves the
 // battlefield, transforms the land and forgets it. Every transform is in
 // place, so the land is one object throughout and its link survives.
@@ -69,8 +69,8 @@ func init() {
 	})
 }
 
-// havengulMysteryReturn returns the target creature card and records it as
-// the land's linked permanent, as the new object it became.
+// havengulMysteryReturn returns the target creature card, which is recorded as
+// the land's linked permanent once it has entered.
 func havengulMysteryReturn(g *game.Game, item *game.StackItem) error {
 	ctx := effects.NewContext(g, item)
 	self, hasSelf := ctx.SourceRef()
@@ -81,13 +81,8 @@ func havengulMysteryReturn(g *game.Game, item *game.StackItem) error {
 		if t.Kind != game.TargetCard || t.ID == uuid.Nil {
 			continue
 		}
-		if err := (effects.ReturnFromGraveyard{Target: t.ID, Dest: game.ZoneBattlefield, Controller: ctx.Controller()}).Apply(ctx); err != nil {
-			return err
-		}
-		if c, ok := g.LookupCardForEffect(t.ID); ok && hasSelf && effects.OnBattlefield(g, t.ID) {
-			g.SetLinkedPermanentForEffect(self.ID, game.ObjectRef{ID: c.InstanceID, Epoch: c.ObjectEpoch})
-		}
-		return nil
+		return effects.ReturnFromGraveyard{Target: t.ID, Dest: game.ZoneBattlefield, Controller: ctx.Controller(),
+			ThenTail: ctx.ItemTail(effects.ReturnedLinked)}.Apply(ctx)
 	}
 	return nil
 }

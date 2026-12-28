@@ -358,6 +358,10 @@ func (g *Game) castTimingVerdictLocked(playerID uuid.UUID, card Card, zone ZoneK
 			if g.durationExpiredLocked(st.Duration, false) {
 				continue
 			}
+			// "Creature cards in your hand have flash" (Preston's Stage).
+			if st.Timing.FromZone == ZoneHand && !FromOwnHand(playerID, card.Owner, zone) {
+				continue
+			}
 			v.fold(st.Timing, card, zone)
 		}
 	}
