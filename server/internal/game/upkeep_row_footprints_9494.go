@@ -333,12 +333,21 @@ func (g *Game) staticsMayMoveCountLocked(types bool) bool {
 			}
 		}
 	}
-	if anthems == 0 || g.Battlefield == nil {
+	return g.creatureNeedsAnthemsLocked(anthems)
+}
+
+// creatureNeedsAnthemsLocked reports whether a creature on the battlefield
+// could die with n less toughness than it has, or may already (its toughness
+// isn't known).
+//
+// Caller must hold g.mu.
+func (g *Game) creatureNeedsAnthemsLocked(n int) bool {
+	if n == 0 || g.Battlefield == nil {
 		return false
 	}
 	for i := range g.Battlefield.Cards {
 		c := &g.Battlefield.Cards[i]
-		if c.IsCreature() && (!c.ToughnessIsKnown() || c.CurrentToughness()-anthems <= c.DamageMarked) {
+		if c.IsCreature() && (!c.ToughnessIsKnown() || c.CurrentToughness()-n <= c.DamageMarked) {
 			return true
 		}
 	}

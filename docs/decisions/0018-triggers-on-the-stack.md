@@ -10188,6 +10188,21 @@ with a warped permanent and another trigger asked. It now declares a step of its
 - **An older restore point.** Its warp trigger has no pin. It resolves as it did, by the card's ID, and its card is
   still read, so an item that could put the card back first asks.
 
+### The plain exile step
+
+`FootprintExileTargets` is what unearth, myriad and the token copies' "exile it at the beginning of the next end step"
+use, and a trigger that exiles a chosen target. It missed two things, and now shares its reading of a permanent with
+warp's step (`addExiledPermanentLocked`).
+
+- **A commander asks.** For a chosen target that holds in any zone. A delayed trigger's card counts only while it is on
+  the battlefield.
+- **A static that counts permanents asks** when another item could save the creature it shrinks: an unearthed creature's
+  exile beside Breeding Pit's Thrull, with a hurt Scion of the Wild.
+- **What stays quiet.** A plain drain or draw beside such a static. A declared anthem (`StaticAbility.Anthem`), while no
+  creature on the battlefield needs it to live. Two delayed exiles, when every static that counts permanents declares
+  `GrowsWithPermanents`: neither can save what the other shrinks. Eleven "number of creatures you control" cards now
+  declare it.
+
 ### What still asks, on purpose
 
 - A watcher of the exile, of a zone move or of a permanent leaving; a count of permanents; a static the exile takes
@@ -10208,6 +10223,9 @@ No snapshot-shape, wire or closure-field change. The body's key is the same.
 - `effects/tests/to/trigger_delayed_warp_object_9122_test.go`: with real cards, a warped creature that left and came
   back stays, and a trigger with no pin still exiles by ID. A card warped in an end step waits for the turn after its
   exile, also from an older restore point.
+- `effects/tests/to/trigger_independence_exile_targets_9122_test.go` and
+  `effects/tests/ex/footprint_conformance_exile_targets_9122_test.go`: the plain exile step, with real cards and case by
+  case.
 - `effects/tests/ex/footprint_conformance_delayed_test.go` resolves the real body against its declaration, and
   `footprint_conformance_warp_exile_9122_test.go` holds the boards the step refuses.
 

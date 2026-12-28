@@ -192,7 +192,9 @@ const (
 	// the item does nothing. The counters are placed as any counter is,
 	// through the replacements that scale them.
 	FootprintCounterOnTargets FootprintKind = "counter_on_targets"
-	// FootprintExileTargets: exile the card the item targets.
+	// FootprintExileTargets: exile the card the item targets, or each card
+	// a delayed trigger lists that is on the battlefield. A commander is
+	// refused (addExileTargetsLocked, #9122).
 	FootprintExileTargets FootprintKind = "exile_targets"
 	// FootprintDestroyTargets: destroy the permanent the item targets
 	// (Bladegriff Prototype's "destroy target nonland permanent of that
@@ -1506,6 +1508,11 @@ type triggerAccess struct {
 	// such static's card (shrinkConflictLocked, #8848).
 	shrinks    bool
 	shrinkCard string
+	// exileOnly is set for a delayed trigger that does nothing but exile
+	// permanents it lists: it can raise a creature's toughness only
+	// through a static that grows as a permanent leaves
+	// (shrinkConflictLocked, #9122).
+	exileOnly bool
 	// creatureMayLeave is set when the item emits EventLTB from any step
 	// but one that says the permanent leaving isn't a creature, which
 	// sets leaverNotCreature while it emits (#8617).
@@ -4477,10 +4484,7 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		}
 		a.emit(EventCounterPlaced)
 	case FootprintExileTargets:
-		for _, id := range targets {
-			a.writes[id] = true
-		}
-		a.emit(EventZoneMove, EventLTB, EventUnattach)
+		return g.addExileTargetsLocked(a, t, targets)
 	case FootprintWarpExile:
 		return g.addWarpExileLocked(a, targets)
 	case FootprintDestroyTargets:

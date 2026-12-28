@@ -2,6 +2,7 @@ package game
 
 import (
 	"reflect"
+	"slices"
 
 	"github.com/google/uuid"
 )
@@ -71,6 +72,94 @@ func (g *Game) pinnedCardGoneLocked(t *StackItem, id uuid.UUID) bool {
 	return pinned && ok && c.ObjectEpoch != epoch && len(c.SplitSiblings) == 0 && c.MeldSplitFrom.ID == uuid.Nil
 }
 
+// addExiledPermanentLocked adds the exile of one permanent, for both exile
+// steps: it is written, and a static that counts permanents can kill another
+// creature as it leaves (triggerAccess.shrinks). It refuses a commander, or a
+// melded or merged permanent with one in it: the owner chooses after the exile
+// whether it goes to the command zone (CR 903.9a), and that choice can follow
+// what the items before it showed.
+//
+// Caller must hold g.mu.
+func (g *Game) addExiledPermanentLocked(a *triggerAccess, c *Card) bool {
+	isCommander := func(p Card) bool { return p.CommanderForEffect() }
+	if c.CommanderForEffect() || slices.ContainsFunc(c.MeldedFrom, isCommander) || slices.ContainsFunc(c.MergedFrom, isCommander) {
+		return false
+	}
+	a.writes[c.InstanceID] = true
+	if card, may := g.exileMayShrinkLocked(*c); may {
+		a.shrinks, a.shrinkCard = true, card
+	}
+	return true
+}
+
+// addExileTargetsLocked adds a FootprintExileTargets step. A chosen target may
+// be a card outside the battlefield (Armored Scrapgorger exiles one from a
+// graveyard), so any listed card is written; a commander there gets the same
+// question as one on the battlefield (CR 903.9a). A delayed trigger's body
+// skips a card that has left, so nothing is asked of that card's owner.
+//
+// Caller must hold g.mu.
+func (g *Game) addExileTargetsLocked(a *triggerAccess, t *StackItem, cards []uuid.UUID) bool {
+	for _, id := range cards {
+		if c := findBattlefieldCard(g, id); c != nil {
+			if !g.addExiledPermanentLocked(a, c) {
+				return false
+			}
+			continue
+		}
+		if c, ok := g.LookupCardForEffect(id); ok && t.Body == "" && c.CommanderForEffect() {
+			return false
+		}
+		a.writes[id] = true
+	}
+	a.emit(EventZoneMove, EventLTB, EventUnattach)
+	return true
+}
+
+// exileMayShrinkLocked is removalMayShrinkLocked for an exile, reading past
+// the declared anthems (StaticAbility.Anthem) while no creature on the
+// battlefield needs them all to live: a "creatures you control get +1/+1"
+// counts nothing, and one with an "as long as" can take or give no more than
+// its printed toughness.
+//
+// Caller must hold g.mu.
+func (g *Game) exileMayShrinkLocked(c Card) (card string, may bool) {
+	st := g.countingStaticsLocked(func(s *StaticAbility) bool { return s.GrowsWithGraveyards || s.GraveyardCDA })
+	return st.ptOpenCard, st.ptTaxOpen || st.ptOpen && c.IsCreature()
+}
+
+// exileNeverRaisesLocked reports whether no static on the board could give a
+// creature more toughness as permanents are exiled: each one that isn't
+// attached or an anthem nobody needs declares that it only grows with
+// permanents or graveyards.
+//
+// Caller must hold g.mu.
+func (g *Game) exileNeverRaisesLocked() bool {
+	return !g.countingStaticsLocked(func(s *StaticAbility) bool {
+		return s.GrowsWithPermanents || s.GrowsWithGraveyards || s.GraveyardCDA
+	}).ptOpen
+}
+
+// countingStaticsLocked is the layer statics without those skip names, and
+// without the declared anthems while no creature could die from all of them
+// changing.
+//
+// Caller must hold g.mu.
+func (g *Game) countingStaticsLocked(skip func(*StaticAbility) bool) layerStatics {
+	anthem := func(s *StaticAbility) bool { return s.Anthem != nil && s.Layer == Layer7PT && !s.RemovesAbilities }
+	toughness := 0
+	g.layerStaticsSkippingLocked(func(s *StaticAbility, _ *Card) bool {
+		if anthem(s) {
+			toughness += max(s.Anthem.Toughness, -s.Anthem.Toughness)
+		}
+		return false
+	})
+	needed := g.creatureNeedsAnthemsLocked(toughness)
+	return g.layerStaticsSkippingLocked(func(s *StaticAbility, _ *Card) bool {
+		return skip(s) || !needed && anthem(s)
+	})
+}
+
 // addWarpExileLocked adds a FootprintWarpExile step. Each listed card on the
 // battlefield is written: the exile moves it, and the cast permission names
 // only that card, as the object it is in exile, so nothing but the card
@@ -78,7 +167,7 @@ func (g *Game) pinnedCardGoneLocked(t *StackItem, id uuid.UUID) bool {
 // owner out of the game ties on the card (touchesObjectsOfLocked). A static
 // the exile takes away makes the item conflict with every other
 // (markRulesLocked), and one that counts permanents can kill another creature
-// as the card leaves (removalMayShrinkLocked).
+// as the card leaves (addExiledPermanentLocked).
 //
 // A listed card that isn't on the battlefield is only read: the body skips
 // it, so nothing moves and no watcher sees anything. An item that could put
@@ -87,9 +176,7 @@ func (g *Game) pinnedCardGoneLocked(t *StackItem, id uuid.UUID) bool {
 // never gets here (delayedTriggerAccessLocked).
 //
 // It refuses:
-//   - a commander, whose owner chooses after the exile whether it goes to the
-//     command zone (CR 903.9a), a choice that can follow what the items before
-//     it showed;
+//   - a commander (addExiledPermanentLocked);
 //   - a face-down permanent, which the exile turns up for everyone;
 //   - a melded or merged permanent, which leaves as several cards;
 //   - a card with an ability that triggers from outside the battlefield: in
@@ -108,14 +195,10 @@ func (g *Game) addWarpExileLocked(a *triggerAccess, cards []uuid.UUID) bool {
 			}
 			continue
 		}
-		if c.CommanderForEffect() || c.FaceDown || len(c.MeldedFrom) > 0 || len(c.MergedFrom) > 0 || triggerZones.declares(CatalogKey(*c)) {
+		if c.FaceDown || len(c.MeldedFrom) > 0 || len(c.MergedFrom) > 0 || triggerZones.declares(CatalogKey(*c)) || !g.addExiledPermanentLocked(a, c) {
 			return false
 		}
-		a.writes[id] = true
 		leaves = true
-		if card, may := g.removalMayShrinkLocked(*c); may {
-			a.shrinks, a.shrinkCard = true, card
-		}
 	}
 	if leaves {
 		a.emit(EventZoneMove, EventLTB, EventUnattach, EventWarpExiled)

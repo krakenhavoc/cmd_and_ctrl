@@ -211,10 +211,12 @@ func (g *Game) delayedTriggerAccessLocked(t *StackItem, steps []FootprintStep) (
 		a.reads[object] = true
 		cards = append(cards, object)
 	}
+	a.exileOnly = len(steps) > 0
 	for _, s := range steps {
 		if !g.addFootprintStepLocked(&a, t, s, cards) {
 			return triggerAccess{}, false
 		}
+		a.exileOnly = a.exileOnly && (s.Kind == FootprintExileTargets || s.Kind == FootprintWarpExile)
 	}
 	g.markRulesLocked(&a)
 	a.steps = append(steps[:len(steps):len(steps)], a.folded...)
