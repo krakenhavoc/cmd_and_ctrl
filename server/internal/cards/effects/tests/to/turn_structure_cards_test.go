@@ -14,6 +14,7 @@ import (
 
 const (
 	turnStructManaSculptOracle = "35e2f82e-7ca3-4a92-9134-b7999eef5337"
+	turnStructEnervateOracle   = "f763d95e-87af-473f-9b1f-cf16221e5792"
 )
 
 // turnStructOpponentCasts has opp cast a three-mana instant at me in the
@@ -114,6 +115,62 @@ func TestNextMainPhaseRefundComesInTheNextTurnsFirstMainWhenTheTurnEndsEarly(t *
 			effectstest.PassPriorityAroundTable(t, g)
 			if got := len(effectstest.Batch01PoolColors(me)); got != 0 {
 				t.Errorf("%d mana again in the second main phase, want 0", got)
+			}
+		})
+	}
+}
+
+// "At the beginning of the next turn's upkeep" is not an additional upkeep
+// of the turn in progress (Sphinx of the Second Sun).
+func TestNextTurnsUpkeepIsNotAnAddedUpkeepOfThisTurn(t *testing.T) {
+	for _, c := range []struct {
+		name string
+		play func(t *testing.T, g *game.Game, me, opp *game.Player)
+	}{
+		{"Arcane Denial", func(t *testing.T, g *game.Game, me, opp *game.Player) {
+			bolt := turnStructOpponentCasts(t, g, opp, me)
+			effectstest.CastCatalogSpell(t, g, "Arcane Denial", "Instant", effectstest.ArcaneDenialOracle,
+				[]game.TargetRef{{Kind: game.TargetCard, ID: bolt}})
+		}},
+		{"Mishra's Bauble", func(t *testing.T, g *game.Game, me, opp *game.Player) {
+			bauble := effectstest.PushCatalogPermanent(g, me.ID, "Mishra's Bauble", "Artifact", effectstest.RprB13BaubleOracle, false)
+			effectstest.B16Activate(t, g, me.ID, bauble, 0, game.ActivateAbilityParams{
+				Targets: []game.TargetRef{{Kind: game.TargetPlayer, ID: opp.ID}},
+			})
+		}},
+		{"Enervate", func(t *testing.T, g *game.Game, me, _ *game.Player) {
+			bear := effectstest.PushVanillaCreature(g, me.ID, "Bear", 2, 2)
+			effectstest.CastCatalogSpell(t, g, "Enervate", "Instant", turnStructEnervateOracle,
+				[]game.TargetRef{{Kind: game.TargetCard, ID: bear}})
+		}},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			g := effectstest.NewCatalogGame(t)
+			me, opp := g.Seats[0], g.Seats[1]
+			effectstest.PushDiesCreatureForTest(g, me.ID, "Sphinx of the Second Sun", effectstest.SphinxOfTheSecondSunOracle, "Creature — Sphinx", 6, 6)
+			effectstest.Batch01AdvanceToStepOf(t, g, 0, game.StepPrecombatMain)
+			c.play(t, g, me, opp)
+			effectstest.PassPriorityAroundTable(t, g)
+			if pick := effectstest.ChooseCardsChoiceFor(g, me.ID); pick != nil {
+				effectstest.AnswerChooseCards(t, g, me.ID, pick.ChooseCards...)
+			}
+			if n := len(g.DelayedTriggers); n != 1 {
+				t.Fatalf("setup: %d delayed triggers, want 1", n)
+			}
+
+			seq := g.Turn.Seq
+			effectstest.AdvanceTo(t, g, game.StepPostcombatMain)
+			effectstest.PassPriorityAroundTable(t, g)
+			effectstest.AdvanceTo(t, g, game.StepUpkeep)
+			if g.Turn.Seq != seq {
+				t.Fatalf("setup: turn %d, want the added upkeep of turn %d", g.Turn.Seq, seq)
+			}
+			if n := len(g.DelayedTriggers); n != 1 {
+				t.Fatalf("the draw came in an additional upkeep of this turn, not the next turn's")
+			}
+			effectstest.Batch01AdvanceToStepOf(t, g, 1, game.StepUpkeep)
+			if n := len(g.DelayedTriggers); n != 0 {
+				t.Errorf("the draw did not come in the next turn's upkeep")
 			}
 		})
 	}
