@@ -330,3 +330,37 @@ func TestPressureChargesAnAttackToTheControllers(t *testing.T) {
 		t.Errorf("unattributed %d (%v), want 0", rep.Unattributed, rep.Unnamed)
 	}
 }
+
+// #9913: a battle is attacked at its protector (CR 310.8), not at its
+// controller, who is often the player attacking it (a Siege). One gone by
+// the end of the game names no protector, so its attack is unattributed
+// rather than an attack at the attacker itself.
+func TestPressureChargesAnAttackAtABattleToItsProtector(t *testing.T) {
+	g := game.NewGame()
+	for _, name := range []string{"A", "B", "C"} {
+		if _, err := g.AddPlayer(name, []game.Card{game.NewCard("basic-filler", uuid.Nil)}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	a, c := g.Seats[0], g.Seats[2]
+	siege, gone := uuid.New(), uuid.New()
+	g.Battlefield.Cards = append(g.Battlefield.Cards, game.Card{InstanceID: siege, Owner: a.ID, Controller: a.ID, ProtectorPlayerID: c.ID})
+	a.Graveyard.Cards = append(a.Graveyard.Cards, game.Card{InstanceID: gone, Owner: a.ID})
+	g.Events = []game.Event{
+		{Kind: game.EventTurnBegan, Amount: 1},
+		{Kind: game.EventZoneMove, Actor: a.ID, CardID: siege, OldZone: game.ZoneStack, NewZone: game.ZoneBattlefield},
+		{Kind: game.EventZoneMove, Actor: a.ID, CardID: gone, OldZone: game.ZoneStack, NewZone: game.ZoneBattlefield},
+		{Kind: game.EventAttack, Actor: a.ID, CardID: uuid.New(), Target: siege},
+		{Kind: game.EventAttack, Actor: a.ID, CardID: uuid.New(), Target: gone},
+	}
+	rep := newPressureWatch([]uuid.UUID{a.ID, g.Seats[1].ID, c.ID}).report(g)
+	if len(rep.Turns) != 1 {
+		t.Fatalf("turns %+v", rep.Turns)
+	}
+	if got := rep.Turns[0].Attacks; got[0][2] != 1 || got[0][0] != 0 {
+		t.Errorf("Attacks = %v, want one from A at C (the protector) and none at A", got)
+	}
+	if rep.Unattributed != 1 {
+		t.Errorf("unattributed %d, want 1 (the battle gone by the end)", rep.Unattributed)
+	}
+}
