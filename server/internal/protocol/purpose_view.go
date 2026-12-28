@@ -1900,6 +1900,9 @@ type LandfallPayoffView struct {
 	// 1 and 4.
 	QuestCounters  int `json:"quest_counters,omitempty"`
 	QuestThreshold int `json:"quest_threshold,omitempty"`
+	// Proliferate is the times it proliferates per land (#9587):
+	// Evolution Sage 1.
+	Proliferate int `json:"proliferate,omitempty"`
 }
 
 // CreatureEnterPayoffView is game.CreatureEnterPayoff on the wire: what a
@@ -2430,6 +2433,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 			TokenPower:      l.TokenPower, TokenToughness: l.TokenToughness, TokenKeywords: l.TokenKeywords,
 			TargetCounters: l.TargetCounters,
 			QuestCounters:  l.QuestCounters, QuestThreshold: l.QuestThreshold,
+			Proliferate: l.Proliferate,
 		}
 	}
 	if c := p.CreatureEnterPayoff; c != nil {

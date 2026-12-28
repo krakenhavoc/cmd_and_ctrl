@@ -347,6 +347,13 @@ type LandConfig struct {
 	// a row declaring them is read as no landfall row (landfall_quest.go).
 	// On in DefaultConfig; off in BaselineConfig.
 	LandfallQuestCounters bool
+	// LandfallProliferate reads a landfall row's `proliferate` (Evolution
+	// Sage, #9587): each land is priced at what one proliferate adds
+	// (proliferateGain, #7041), and the row is a landfall payoff, so the
+	// card goes before the land drop. Off, a row declaring it is read as
+	// no landfall row (landfall_proliferate.go). On in DefaultConfig; off
+	// in BaselineConfig and `heuristic-without:LandfallProliferate`.
+	LandfallProliferate bool
 	// PriceFetchLandfall adds, to a fetch land's activation (a land
 	// that sacrifices itself to put `lands` onto the battlefield), what
 	// the bot's landfall payoffs pay for each land it puts down, and
@@ -900,6 +907,8 @@ func landDefaults(c *LandConfig) {
 	c.PriceLandfallTokenBodies = true
 	// #7684: the land does not grow a wipe into the bot's own creature.
 	c.LandBeforeXPricesX = true
+	// #9587: Evolution Sage's landfall proliferate.
+	c.LandfallProliferate = true
 }
 
 // landBaseline turns off what BaselineConfig leaves out.
@@ -1012,4 +1021,5 @@ func landBaseline(c *LandConfig) {
 	c.CastPickCountsLandDrop = false
 	c.PriceLandfallTokenBodies = false
 	c.LandBeforeXPricesX = false
+	c.LandfallProliferate = false
 }

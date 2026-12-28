@@ -3275,6 +3275,10 @@ type LandfallPayoff struct {
 	// controls (#8005): Earthbender Ascension 4. Set with QuestCounters
 	// only. A reader counts the source's counters from the view.
 	QuestThreshold int
+	// Proliferate is the times it proliferates (CR 701.34a): Evolution
+	// Sage 1 (#9587). What one proliferate gives is the counters already
+	// on the board, which no printed amount says.
+	Proliferate int
 }
 
 // CreatureEnterPayoff is what a row pays its controller for each
