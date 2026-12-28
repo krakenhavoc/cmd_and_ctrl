@@ -21,6 +21,11 @@ import (
 // vote): one hidden prompt per opponent, nothing shown to anyone else
 // until the last is in, then one reveal. Only opponents choose, and only
 // opponents still in the game at resolution are asked.
+//
+// The bot hints depend on how many are asked (#9183). With two or more,
+// snitch is what an opponent wants: it is never the 12. A lone opponent
+// can't disagree with anyone, so the choice is only 4 or 8, and the
+// hints swap: silence for them, snitch for the caster.
 func init() {
 	effects.Register(effects.Spec{
 		OracleID:         "fecbbc79-2f74-46b3-a049-45736f904f58",
@@ -30,17 +35,22 @@ func init() {
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Flashback("{5}{R}{R}")},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
-			if len(ctx.Opponents()) == 0 {
+			opponents := ctx.Opponents()
+			if len(opponents) == 0 {
 				return nil
+			}
+			forController, forOpponents := []int{1, 0}, []int{0, 1}
+			if len(opponents) == 1 {
+				forController, forOpponents = forOpponents, forController
 			}
 			return effects.Vote{
 				Question:      "Prisoner's Dilemma — secretly choose silence or snitch",
 				Words:         []string{"silence", "snitch"},
-				Voters:        ctx.Opponents(),
+				Voters:        opponents,
 				Choice:        true,
 				Secret:        true,
-				ForController: []int{1, 0},
-				ForOpponents:  []int{0, 1},
+				ForController: forController,
+				ForOpponents:  forOpponents,
 				Then:          prisonersDilemmaChosen,
 			}.Apply(ctx)
 		},

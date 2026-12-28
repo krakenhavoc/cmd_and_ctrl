@@ -24,14 +24,14 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		XMatters:     true,
 		Modes: effects.ChooseOne(
-			effects.ModeDoing("Target player gains X life.", effects.TargetPlayer("target player"),
+			effects.ModeWithPurpose(effects.ModeDoing("Target player gains X life.", effects.TargetPlayer("target player"),
 				func(_ *game.StackItem, ctx *effects.Context, occ int) error {
 					t, ok := effects.ModeTarget(ctx, occ)
 					if !ok || t.Kind != game.TargetPlayer || ctx.X() <= 0 {
 						return nil
 					}
 					return effects.GainLife{Player: t.ID, Amount: ctx.X()}.Apply(ctx)
-				}),
+				}), effects.ForTargets(game.TargetPurpose{Slot: 0, LifeGainPerX: 1})),
 			effects.ModeWithPurpose(effects.ModeDoing("Prevent the next X damage that would be dealt to any target this turn.", effects.TargetAny(),
 				func(_ *game.StackItem, ctx *effects.Context, occ int) error {
 					t, ok := effects.ModeTarget(ctx, occ)

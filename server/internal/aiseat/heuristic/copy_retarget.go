@@ -112,11 +112,11 @@ func (p *Policy) copyRetargetValue(st *state, ch *protocol.PendingChoiceView, ta
 		}
 		switch {
 		case isCreature(c):
-			if n := copiesToKill(dmg, copies, func(n int) bool { return damageKills(src, c, pending+n) }); n > 0 {
+			if n := copiesToKill(dmg, copies, func(n int) bool { return damageKills(src, c, pending+st.pickDamageTo(c, n)) }); n > 0 {
 				v += st.cardTargetValue(cfg, t.ID) - float64((n-1)*dmg)*cfg.DamageToOpponent
 			}
 		case isType(c, "planeswalker"):
-			if n := copiesToKill(dmg, copies, func(n int) bool { return pending+n >= c.Counters["loyalty"] }); n > 0 && !protectedFrom(c, src) {
+			if n := copiesToKill(dmg, copies, func(n int) bool { return pending+st.pickDamageTo(c, n) >= c.Counters["loyalty"] }); n > 0 && !protectedFrom(c, src) {
 				v += st.cardTargetValue(cfg, t.ID) - float64((n-1)*dmg)*cfg.DamageToOpponent
 			}
 		default:

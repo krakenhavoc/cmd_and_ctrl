@@ -20,7 +20,7 @@ func init() {
 		Name:         "Kiss of the Amesha",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPlayer("target player"),
-		Purpose:      game.Purpose{Draws: 2},
+		Purpose:      effects.ForTargets(game.TargetPurpose{Slot: 0, Draws: 2, LifeGain: 7}),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			who := effects.FirstLegalTargetPlayer(ctx)
 			if who == uuid.Nil {

@@ -28,9 +28,9 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"trample"},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(
+			effects.TriggerWithPurpose(effects.Targeting(
 				effects.WhenThisEnters("Hunted Horror — target opponent creates two 3/3 green Centaurs with protection from black", huntedHorrorCentaurs),
-				effects.TargetPlayer("target opponent", effects.Opponent())),
+				effects.TargetPlayer("target opponent", effects.Opponent())), effects.ForTargets(game.TargetPurpose{Slot: 0, Tokens: 2})),
 		},
 	})
 }

@@ -93,6 +93,9 @@ func (p *Policy) triggerTargetValue(st *state, ch *protocol.PendingChoiceView, t
 		return p.countedLossEntry(st, e)
 	}
 	v, priced := p.pricedTargetsValue(st, targets, entryOf, nil, src)
+	// #9157 (gift_to_player.go): of the opponents a gift costs the bot the
+	// same at, the least threat.
+	v -= p.giftTieBreak(st, targets, entryOf)
 	// #6699: the life the trigger takes for the card it returns
 	// (return_aftermath.go).
 	return v + p.recastKill(st, src, pu, targets) + p.flickerUntaps(st, targets, entryOf) - p.returnLifeLoss(st, pu, targets), priced

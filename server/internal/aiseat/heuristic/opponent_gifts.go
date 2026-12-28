@@ -116,6 +116,10 @@ func (p *Policy) opponentGiftValue(st *state, ch *protocol.PendingChoiceView, ta
 	}
 	seat := targets[0].ID
 	v := p.giftsValue(st, map[string]*giftAmounts{seat: g}, src)
+	// #9157: a tie goes to the least threat (gift_to_player.go).
+	v -= p.giftTieBreak(st, targets, func(targetRef) *protocol.TargetPurposeView {
+		return &protocol.TargetPurposeView{Draws: g.draws, Tokens: g.tokens, LifeGain: g.lifeGain}
+	})
 	if g.draws > 0 {
 		if st.isActive(seat) {
 			v -= giftOnTheirTurn * st.w.Hand * float64(g.draws)

@@ -254,6 +254,7 @@ have no file on any branch; numbers are never reused, so they stay empty.
 | 0249 | [Oathbreaker as a format](0249-oathbreaker.md) | Accepted |
 | 0250 | [Emperor as a table option](0250-emperor-as-a-table-option.md) | Accepted |
 | 0251 | [What a Background gives a commander creature](0251-what-a-background-gives-a-commander-creature.md) | Accepted |
+| 0252 | [Star as a table option](0252-star-as-a-table-option.md) | Accepted |
 
 ## Picking a number
 

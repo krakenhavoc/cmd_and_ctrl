@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { get } from "svelte/store";
 
 import { GameClient } from "./ws";
-import { PROTOCOL_VERSION } from "./protocol";
+import { CHAT_BOT_NOTICE, PROTOCOL_VERSION } from "./protocol";
 
 // #3619: the chat log is rendered by a keyed {#each} (BotFeed), so two
 // lines with the same id throw each_key_duplicate and take the board
@@ -73,5 +73,68 @@ describe("chat frame ids (#3619)", () => {
     expect(ids).toHaveLength(2);
     expect(ids.every((id) => id !== "")).toBe(true);
     expect(new Set(ids).size).toBe(2);
+  });
+
+  it("gives a line whose id was used before an id of its own", () => {
+    const client = new GameClient("ws://test/ws");
+    client.connect();
+    const socket = FakeSocket.last!;
+    socket.emit("open", {});
+
+    for (const text of ["one", "two"]) {
+      socket.emit("message", {
+        data: JSON.stringify({
+          v: PROTOCOL_VERSION,
+          kind: "chat",
+          id: "1",
+          payload: {
+            author_id: "a",
+            author_name: "Claude",
+            text,
+            timestamp: "2026-10-14T18:36:12Z",
+          },
+        }),
+      });
+    }
+
+    const lines = get(client.chat);
+    expect(lines.map((m) => m.text)).toEqual(["one", "two"]);
+    expect(lines[0].id).toBe("1");
+    expect(new Set(lines.map((m) => m.id)).size).toBe(2);
+  });
+});
+
+describe("chat across the games of a match", () => {
+  it("starts the next game without the last one's lines, except a notice about a seat", () => {
+    const client = new GameClient("ws://test/ws");
+    client.connect();
+    const socket = FakeSocket.last!;
+    socket.emit("open", {});
+    const send = (kind: string, payload: unknown): void =>
+      socket.emit("message", { data: JSON.stringify({ v: PROTOCOL_VERSION, kind, payload }) });
+    const say = (text: string, kind?: string): void =>
+      send("chat", {
+        kind,
+        author_id: "a",
+        author_name: "Claude",
+        text,
+        timestamp: "2026-10-14T18:36:12Z",
+      });
+    const state = (seq: number, game: number): void =>
+      send("snapshot", { seq, generation: 1, game: { state: "active", match: { game } } });
+    const texts = (): string[] => get(client.chat).map((m) => m.text);
+
+    say("before the first game");
+    state(1, 1);
+    say("in game one");
+    say("running without its model", CHAT_BOT_NOTICE);
+    state(2, 1);
+    expect(texts()).toEqual(["before the first game", "in game one", "running without its model"]);
+
+    state(3, 2);
+    expect(texts()).toEqual(["running without its model"]);
+    say("in game two");
+    state(4, 2);
+    expect(texts()).toEqual(["running without its model", "in game two"]);
   });
 });

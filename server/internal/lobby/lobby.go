@@ -208,6 +208,10 @@ type GameMeta struct {
 	// with its emperor in the middle. A cache of the engine's table
 	// settings, like Format.
 	Emperor bool `json:"emperor,omitempty"`
+	// Star is whether the table plays the Star variant (#8524, ADR
+	// 0252): five seats, each player's enemies the two not beside them.
+	// A cache of the engine's table settings, like Format.
+	Star bool `json:"star,omitempty"`
 	// MaxSeats is how many seats the table has: its format's, or the
 	// plan's players at a smaller scheduled table. Omitted at a four-seat
 	// table.
@@ -427,6 +431,12 @@ type Lobby struct {
 	// draftWatchers counts the goroutines watching a draft
 	// (watchDraft), so CloseDrafts can wait for every one to return.
 	draftWatchers sync.WaitGroup
+	// draftCreate serialises signed-in people's draft creates, which
+	// close the creator's earlier draft (CreateDraft). Taken before mu.
+	draftCreate sync.Mutex
+	// started is when this lobby began, in the whole milliseconds a
+	// session's IssuedAt has. No draft is older (DraftLostInRestart).
+	started time.Time
 	// draftRecorder keeps a signed-in person's finished drafts
 	// (draft_matches.go); nil keeps nothing.
 	draftRecorder DraftRecorder
@@ -722,6 +732,7 @@ func NewLobbyWithStore(mgr *ws.RoomManager, store Store) *Lobby {
 		mgr:      mgr,
 		reclaims: make(map[[sha256.Size]byte]reclaimEntry),
 		store:    store,
+		started:  time.Now().Truncate(time.Millisecond),
 	}
 	if mgr != nil {
 		mgr.SetPanicCloseHandler(l.dropAfterPanic)

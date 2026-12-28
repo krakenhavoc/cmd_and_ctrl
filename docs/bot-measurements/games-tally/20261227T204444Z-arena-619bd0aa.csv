@@ -1,0 +1,2 @@
+date,tool,rev,table,seats,games,estimate,note
+2026-12-27T20:44:44Z,arena,claude/festive-mayer-7tdc1a@a06aa2cd5326,commander,4,48,0,heuristic-without:LateSmallBodies heuristic heuristic-without:LateSmallBodies heuristic

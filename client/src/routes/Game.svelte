@@ -12,9 +12,9 @@
   import { describeThrown } from "../lib/guardedStore";
   import { navigate } from "../lib/router";
   import { HISTORY_HASH } from "../lib/tablesPage";
-  import { draftHash, draftOfMatch, rememberDraftMatch } from "../lib/draft";
+  import { draftHash, draftOfMatch, rememberDraftMatch, storedDraftSeat } from "../lib/draft";
   import { isPracticeGame, practiceTable, replayPractice } from "../lib/practiceTable";
-  import { removedNotice, session, type Session } from "../lib/session";
+  import { REMOVED_NOTICE, removedNotice, session, type Session } from "../lib/session";
   import { serverFull } from "../lib/serverFull";
   import {
     adminChipFor,
@@ -149,6 +149,7 @@
   import AttackLifeModal from "../lib/components/board/AttackLifeModal.svelte";
   import CombatCostModal from "../lib/components/board/CombatCostModal.svelte";
   import GameLogPanel from "../lib/components/board/GameLogPanel.svelte";
+  import { keepFocus } from "../lib/keepFocus";
   import ActionDock from "../lib/components/board/ActionDock.svelte";
   import PhaseDisplay from "../lib/components/board/PhaseDisplay.svelte";
   import TutorialCoach from "../lib/components/tutorial/TutorialCoach.svelte";
@@ -294,7 +295,9 @@
   import { hasPassMove, stackEmpty } from "../lib/timing";
   import { passHint } from "../lib/dockHint";
   import { tableHeld, tableWaitLine } from "../lib/tableWait";
-  import { consumeManualStop, manualStops } from "../lib/priorityStops";
+  import { consumeManualStop, manualStops, noteGameForStops } from "../lib/priorityStops";
+  import { notePick, pickOpen, pickWaitMs, type PickMark } from "../lib/pickOpen";
+  import { highestSeq } from "../lib/stackArrival";
   import { blockTaxFor, blockTaxNote, finishBlocksParams } from "../lib/blockTax";
   import { attackDefaultStep, attackStepKey } from "../lib/attackDefault";
   import { shouldSignal, showTurnSignal } from "../lib/turnSignal";
@@ -371,7 +374,8 @@
   import ModalLayer from "../lib/components/ModalLayer.svelte";
   import { devFeature } from "../lib/env";
   import { gameWSURL } from "../lib/gameURL";
-  import { RefusedDial } from "../lib/tableRefusal";
+  import { RefusedDial, type UnlistedTable } from "../lib/tableRefusal";
+  import { noteViewing, wasPracticeGame, type TablePlace } from "../lib/tablePlace";
   import { firstTurnHeadline, openingRollText, openingRollWinner } from "../lib/startingPlayer";
   import {
     freeMulliganCount,
@@ -473,8 +477,21 @@
       .finally(() => (takingSeat = false));
   });
 
+  // #9243: the removal this page learned of, by the socket or by a request.
+  // It outlives the notice, which can be dismissed. A notice already up
+  // when the page opened is about another table.
+  let removedHere = $state(false);
+  const noticeBefore = get(removedNotice) !== "";
   $effect(() => {
-    if (takingSeat) return;
+    if ($removedNotice !== REMOVED_NOTICE || noticeBefore) return;
+    removedHere = true;
+    noteViewing(gameID, null);
+  });
+
+  $effect(() => {
+    // A removed person's session is swapped for their sign-in, which has
+    // no way in here.
+    if (takingSeat || untrack(() => removedHere)) return;
     client.disconnect();
     client.setURL(wsURL);
     client.connect();
@@ -499,10 +516,45 @@
   // After a failed dial (or the 1000 that closes a table's sockets) the
   // client asks the server why, and stops on a definite answer. A seat of
   // this person's own is taken back instead, once per drop.
-  const refusedDial = new RefusedDial(untrack(() => gameID));
+  let unlisted = $state.raw<UnlistedTable | null>(null);
+  const refusedDial = new RefusedDial(
+    untrack(() => gameID),
+    (t) => {
+      unlisted = t;
+      // This browser drafted here, though not from this tab.
+      if (!matchDraft && t.draftID && storedDraftSeat(t.draftID)) {
+        rememberDraftMatch(gameID, t.draftID);
+        matchDraft = t.draftID;
+      }
+    },
+  );
   client.setRefusalCheck((refused) => refusedDial.why(refused));
   $effect(() => {
     if ($status === "connected") refusedDial.arm();
+  });
+  // #9242: whoever is here without a seat is noted, for when this
+  // browser's session has moved on and no longer says so.
+  $effect(() => {
+    if ($status !== "connected" || !sess || removedHere) return;
+    const here = (sess.gameID ?? sess.principal.game_id) === gameID;
+    if (here) noteViewing(gameID, sess.principal.role === "spectator" ? "watch" : null);
+    else if (isAdminSession(sess)) noteViewing(gameID, "admin");
+  });
+  // What the connection banner says of a practice game or a draft match.
+  const shownStatus = $derived(removedHere ? "removed" : $status);
+  const place = $derived.by<TablePlace>(() => {
+    if ($practiceTable?.gameID === gameID || unlisted?.practice || wasPracticeGame(gameID)) {
+      return { kind: "practice" };
+    }
+    if (matchDraft) {
+      return {
+        kind: "match",
+        draftHref: draftHash(matchDraft),
+        // Read again at each change: another tab may have left the draft.
+        draftSeat: dialingStopped(shownStatus) && storedDraftSeat(matchDraft) !== null,
+      };
+    }
+    return { kind: unlisted?.draftID ? "match" : "table" };
   });
   onDestroy(() => refusedDial.leave());
   function retryConnection(): void {
@@ -684,6 +736,8 @@
   // Plain, like pendingPass; refreshed on every frame by the autopass
   // effect below, which prunes the items that have left.
   let stackSeen = new Map<string, number>();
+  // #9315: the pick auto-pass last waited for. Plain, like stackSeen.
+  let pickMark: PickMark | null = null;
 
   // holdLeft is the rest of the stack hold for the current frame.
   function holdLeft(now: number): number {
@@ -818,6 +872,15 @@
   });
   onDestroy(cancelPendingPass);
 
+  // #9315: the viewer is choosing something for a move they have not sent,
+  // or has attackers staged. Its own derived, so the dock's every update
+  // does not rebuild the gates.
+  const viewerPicking = $derived.by(
+    () =>
+      pickOpen($dockRequests, $abilityPopover, $manaSourcePicker, $cardMenu) ||
+      attackStage.length > 0,
+  );
+
   // The gates and the verdict are derived, not computed inside the
   // effect below, because ADR 0105 §3 reads the verdict too: a frame
   // smart autopass is about to pass shows no highlights.
@@ -894,6 +957,8 @@
         undoneAt !== null &&
         $actionCount === undoneAt.sent &&
         $lastError?.replyTo !== undoneAt.frame,
+      // #9315: nor under a pick for a move they have not sent.
+      picking: viewerPicking,
       step,
       autopassToggle: autopassEnabled,
       viewerIsActive,
@@ -942,13 +1007,23 @@
     };
   });
   const autopassVerdict = $derived(autopassDecision(autopassGates));
+  // The client passes this window with no press: at once, or when a timed
+  // bluff or a stack hold ends. The background-tab signal stays off for it.
+  const willPassItself = $derived(
+    autopassVerdict === "pass" || (isBluff(autopassVerdict) && !autopassVerdict.manual),
+  );
 
   // #2853: the hold toggle holds one stack. Once the stack it was on
   // for has emptied, it turns itself off. The hold only matters on a
   // non-empty stack, so clearing it on the empty frame changes no
   // verdict on that frame.
+  // #9319: it, the pins and Skip to my turn end with the game they were
+  // set in. The next game of a match keeps this page open.
   $effect(() => {
-    noteStackForHold(stackIsLive(view));
+    if ($snapshot && noteGameForStops(`${gameID}/${$snapshot.match?.game ?? 1}`)) {
+      autopassEnabled = false;
+    }
+    noteStackForHold(stackIsLive(view), highestSeq(view?.log));
   });
 
   $effect(() => {
@@ -964,6 +1039,22 @@
     const now = Date.now();
     stackSeen = noteStackSeen(stackSeen, view, now);
     const hold = holdLeft(now);
+    // #9315: a cancelled pick starts the wait afresh, Skip to my turn's too,
+    // so the pass it stopped does not go off the moment it closes.
+    const pick = {
+      open: !!gates.picking,
+      seq: $lastSeq,
+      sent: client.actionsSent,
+      now,
+      held: gates.holdPriority,
+    };
+    pickMark = gates.viewerHasPriority ? notePick(pickMark, pick) : null;
+    const pickWait = pickWaitMs(pickMark, pick);
+    const wait = Math.max(gates.autopassToggle ? 0 : hold, pickWait);
+    if (pickWait === Infinity && (verdict === "pass" || (isBluff(verdict) && !verdict.manual))) {
+      cancelPendingPass();
+      return;
+    }
 
     if (isBluff(verdict)) {
       if (verdict.manual) {
@@ -976,16 +1067,16 @@
         // A timed bluff and the stack hold end in the same pass: the
         // longer of the two waits, not their sum.
         armTimedPass("bluff", () =>
-          combinedPassDelayMs(bluffDelayMs(gp.bluffDelayMinMs, gp.bluffDelayMaxMs), hold),
+          combinedPassDelayMs(bluffDelayMs(gp.bluffDelayMinMs, gp.bluffDelayMaxMs), wait),
         );
       }
       return;
     }
-    if (verdict === "pass" && hold > 0 && !gates.autopassToggle) {
+    if (verdict === "pass" && wait > 0) {
       // ADR 0119 §2: someone else's item has not been up for the hold
       // yet. Wait out the rest; `next` still passes at once. Skip to
       // my turn does not wait (#3316): it resolves everything it can.
-      armTimedPass("hold", () => hold);
+      armTimedPass("hold", () => wait);
       return;
     }
     cancelPendingPass();
@@ -1029,6 +1120,7 @@
   function toggleAutopass(): void {
     // Skip to my turn is the player asking for passes again.
     undoneAt = null;
+    pickMark = null;
     autopassEnabled = !autopassEnabled;
   }
 
@@ -1319,7 +1411,7 @@
     };
   });
   $effect(() => {
-    if (replaying || !shouldSignal(view, viewerID, docHidden)) return;
+    if (replaying || !shouldSignal(view, viewerID, docHidden, willPassItself)) return;
     return showTurnSignal(document);
   });
   const viewerHasPriority = $derived(viewerID !== null && priorityPlayer?.id === viewerID);
@@ -1740,7 +1832,8 @@
       hasPriority: gates.viewerHasPriority,
       tableBusy: gates.tableBusy,
       hasPendingChoice: gates.hasPendingChoice,
-      verdict: autopassVerdict,
+      // #9315: opening a pick is not the table stopping on the viewer.
+      verdict: autopassDecision({ ...gates, picking: false }),
       promptIDs: (view?.pending_choices ?? []).filter((c) => mine.has(c.chooser)).map((c) => c.id),
     })) {
       play(cue);
@@ -1812,6 +1905,14 @@
   // S31 sub-PR 0: the public game log drawer. Local to the tab —
   // whether you have the log open is not table state.
   let showGameLog = $state(false);
+  let gameLogButton: HTMLButtonElement | undefined = $state();
+  // Closing takes the drawer's own controls off the page. A keyboard focus
+  // in it goes to the bar's button; dropped to the page, the same Space
+  // would be Next.
+  function toggleGameLog(): void {
+    if (showGameLog) keepFocus(() => gameLogButton);
+    showGameLog = !showGameLog;
+  }
   // ADR 0121 §5: the ⋯ menu's "Roll a d6", "Roll a d20" and "Flip a
   // coin". Not a game action, so it is sent straight to the client: it
   // ends no bluff and no stack hold. The items wait 2 s after the
@@ -3057,7 +3158,7 @@
       toggleBluff: () => {
         pressBluff();
       },
-      toggleGameLog: () => (showGameLog = !showGameLog),
+      toggleGameLog,
       drawCard: draw,
       sortHand: () => {
         requestNextHandSort();
@@ -3070,7 +3171,8 @@
   // enable / disable decision itself is shortcuts.shortcutAvailability.
   $effect(() => {
     setShortcutContext({
-      atTable: !!view && !!viewerID,
+      // A spectator has no seat, and the log's key is still theirs.
+      atTable: !!view && (!!viewerID || isSpectator),
       spectator: isSpectator,
       replaying,
       gameOver: gameEnded,
@@ -3744,10 +3846,10 @@
         >spawning on</span
       >
     {/if}
-    <span class={`status status-${$status}`} title={`seq ${$lastSeq}`}>
+    <span class={`status status-${shownStatus}`} title={`seq ${$lastSeq}`}>
       <i class="dot" aria-hidden="true"></i><span
         class="status-word"
-        class:sr-only={$status === "connected"}>{$status.replace("_", " ")}</span
+        class:sr-only={shownStatus === "connected"}>{shownStatus.replace("_", " ")}</span
       >
     </span>
     <!-- Pass turn moved to the action dock's action bar (ADR 0111 §7). -->
@@ -3767,10 +3869,10 @@
         type="button"
         class="ibtn"
         class:on={showGameLog}
-        aria-pressed={showGameLog}
         aria-label={showGameLog ? "close game log" : "open game log"}
         title={`game log — what has happened at the table${keyHint(keys.toggleGameLog)}`}
-        onclick={() => (showGameLog = !showGameLog)}><Icon name="scroll" size={17} /></button
+        bind:this={gameLogButton}
+        onclick={toggleGameLog}><Icon name="scroll" size={17} /></button
       >
       <button
         class="ibtn"
@@ -3889,7 +3991,8 @@
       {view}
       {viewerID}
       overStage={dockShown && stageUp}
-      onClose={() => (showGameLog = false)}
+      dockHeight={dockShown ? dockSize.h : 0}
+      onClose={toggleGameLog}
     />
   {/if}
 
@@ -3900,7 +4003,7 @@
     <RemovedNotice withLink />
   {:else}
     <ConnectionBanner
-      status={$status}
+      status={shownStatus}
       attempt={$reconnectAttempt}
       onRetry={retryConnection}
       signedIn={lastKnownSignedIn}
@@ -3908,6 +4011,7 @@
       hasBoard={!!view}
       onLeave={back}
       leaveLabel={matchDraft ? L.draftBackToDraft : undefined}
+      {place}
     />
   {/if}
   {#if standInSeat}
@@ -3965,7 +4069,7 @@
             <!-- Bot disclosures. Improvisation announcements always
                  show; per-move reasoning only with the S11.5 "show bot
                  reasoning" setting on. S31 sub-PR 8 / ADR 0033 §8. -->
-            <BotFeed chat={$chat} {seats} />
+            <BotFeed chat={$chat} {seats} covered={dockShown && stageUp} />
 
             <!-- ADR 0167 §9: "Playing as Bob", its toggle, and what the
                  controlled player and everyone else are told. -->
@@ -4824,7 +4928,10 @@
   .status-table_missing .dot,
   .status-no_seat .dot,
   .status-seat_lost .dot,
-  .status-seat_elsewhere .dot {
+  .status-seat_elsewhere .dot,
+  .status-watch_lost .dot,
+  .status-admin_lost .dot,
+  .status-removed .dot {
     background: var(--danger);
     box-shadow: 0 0 8px var(--danger);
   }

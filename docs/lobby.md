@@ -866,11 +866,30 @@ lasts the session TTL.
 - `name` is optional, at most 80 bytes, and goes through the name filter
   (400 `name_not_allowed`, as on `POST /games`). Blank gets a generated
   name, like a table.
+- `replace` is optional: the id of the caller's own unfinished draft that
+  this one may end although other people are in it (below). It is ignored
+  from a visitor. 400 when it is not an id.
 
 Who may create:
 
 - **A signed-in person** gets a draft with an invite link, and is its host.
-  They may hold one unfinished draft at a time; a new one closes the old.
+  They may hold one unfinished draft at a time; a new one closes the old,
+  for everyone in it. When a person other than the creator holds a seat in
+  the old one (connected or not; a bot is nobody), the create is refused
+  first (#9237):
+
+  ```json
+  { "error": "you already have a draft going with other people in it, and creating another ends it",
+    "code": "draft_running",
+    "running": { "id": "...", "name": "Friday draft", "others": 2 } }
+  ```
+
+  That is a **409**, and nothing has ended. The page asks the person, and
+  confirms by sending the create again with `replace` set to `running.id`.
+  Any other id is refused the same way, so an answer given about one draft
+  never ends another. A draft nobody else is in is replaced without asking,
+  and one whose rounds are over is never touched. A create the server
+  refuses for any reason leaves the old draft running.
 - **Anyone else** (a visitor) gets a **solo** draft: `solo: true`, no
   invite, and every other seat is a bot. Nobody can join it. This is the
   same line `POST /games` draws: a visitor plays against bots, and a table
@@ -895,7 +914,11 @@ they are dealt, and it is what a signed-in drafter's
 
 What an invite page shows before joining. Needs the invite (or a seat
 token of that draft). 404 for an unknown draft or a wrong invite, the same
-answer for both.
+answer for both. One 404 says more, and only to a seat token of the draft
+asked about that is older than the running server: `code:
+"draft_lost_in_restart"` (#9238). A draft is in memory only, so the restart
+since then ended it if nothing had before. The page asks this route when its
+socket cannot reconnect, because a browser cannot read a refused upgrade.
 
 ```json
 { "id": "...", "name": "Friday draft", "set": "blb", "set_name": "Bloomburrow",
@@ -1016,7 +1039,7 @@ being built, its match is over, or it sits this round out. 401, 403 and
   connected. A visitor's draft still in its lobby closes after 15 minutes
   with its page closed, so an abandoned one does not hold a table's weight
   for a day. A draft nobody is left in closes at once. Its sockets get close
-  code 1000, reason `draft closed`. There is no warning first: a draft has
+  code 1000, reason `draft idle`. There is no warning first: a draft has
   no chat to post one in.
 - **Images.** `GET /draft/image/{scryfall_id}` (`?size=`, `?face=`, as
   `/catalog/image/{id}`) serves the art of the cards a draft hands out. It
@@ -1304,6 +1327,20 @@ draws six seats (#8605, ADR 0250 §7). A server built with the constant false
 answers 400 (`emperor is not offered on this server yet`), and its client
 does not draw the box. Six seats weigh more under the capacity caps (ADR 0148,
 ADR 0250 §10), but no new limit applies.
+
+`star` is optional. `true` makes the table a Star table (#8524,
+[ADR 0252](decisions/0252-star-as-a-table-option.md)): five seats, each
+player's enemies the two players not beside them, and a player wins once both
+have left. It raises the table's `max_seats` to 5 and is applied through the
+engine's settings exactly as `PATCH /games/{id}/settings` with
+`{"star": true}` would. It needs a multiplayer format (400, `star needs a
+multiplayer format`), can't be turned off while more seats are taken than the
+format has (422), can't sit beside Emperor (409), and `start` refuses it
+without exactly five seats or beside Archenemy, Two-Headed Giant or Emperor
+(409). A refused create deletes the table. `GET /config` reports whether the
+server offers it (`features.star`, `game.StarOffered`, on). Five seats weigh
+`2 + 5 × seat weight` under the capacity caps (ADR 0148, ADR 0252 §7); no new
+limit applies.
 
 `casual` is optional. `true` turns on the **Casual: any card** option (seam
 S7-32, #8042), applied through the engine's settings exactly as `PATCH

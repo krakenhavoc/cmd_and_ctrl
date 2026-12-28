@@ -421,7 +421,7 @@ describe("#518 — close 1000 stays terminal", () => {
 
     vi.advanceTimersByTime(LADDER_MS);
     expect(FakeSocket.opened).toHaveLength(1);
-    expect(get(client.status)).toBe("disconnected");
+    expect(get(client.status)).toBe("session_ended");
   });
 });
 
@@ -432,7 +432,7 @@ describe('#2785 — close 1000 "removed from table"', () => {
     closeFrom(socket, CLOSE_NORMAL, "removed from table");
 
     expect(get(removedNotice)).toBe(REMOVED_NOTICE);
-    expect(get(client.status)).toBe("disconnected");
+    expect(get(client.status)).toBe("removed");
     vi.advanceTimersByTime(LADDER_MS);
     expect(FakeSocket.opened).toHaveLength(1);
   });
@@ -452,7 +452,7 @@ describe("ADR 0244 — close 1000 after a server error at the table", () => {
     closeFrom(socket, CLOSE_NORMAL, "table closed after a server error");
 
     expect(get(removedNotice)).toBe(TABLE_ERROR_NOTICE);
-    expect(get(client.status)).toBe("disconnected");
+    expect(get(client.status)).toBe("table_missing");
     vi.advanceTimersByTime(LADDER_MS);
     expect(FakeSocket.opened).toHaveLength(1);
     removedNotice.set("");

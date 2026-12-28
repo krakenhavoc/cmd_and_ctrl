@@ -86,13 +86,31 @@ func (g *Game) ownCounterThresholdCrossedLocked(accs []triggerAccess) (uuid.UUID
 			}
 			kind, n, have := st.WhileOwnCounter, st.WhileOwnCounterAtLeast, c.Counters[st.WhileOwnCounter]
 			low, high := have, have
+			// A replacement that adds counters as they are placed
+			// (Hardened Scales, Doubling Season) adds more than the
+			// footprints say (#8723).
+			if have < n && g.counterPlacementReplacedLocked() {
+				for j := range accs {
+					if accs[j].writes[c.InstanceID] || accs[j].countersOn[c.InstanceID] {
+						return c.InstanceID, true
+					}
+				}
+			}
 			for j := range accs {
 				a := &accs[j]
 				if !a.writes[c.InstanceID] && !a.countersOn[c.InstanceID] {
 					continue
 				}
 				if a.source != c.InstanceID || !stepsOnlyCountSource(a.steps) {
-					return c.InstanceID, true
+					// Another item's counters, when every step it has
+					// adds a known number of them or touches only
+					// players (#8723): Cathars' Crusade's one.
+					add, known := countersAddedTo(a, c.InstanceID, kind)
+					if !known {
+						return c.InstanceID, true
+					}
+					high += add
+					continue
 				}
 				high += a.sourceCounters[kind]
 				low -= a.takenCounters[kind]

@@ -154,9 +154,42 @@ describe("noteStackForHold", () => {
     toggleHoldPriority();
     noteStackForHold(true);
     toggleHoldPriority();
+    noteStackForHold(false);
     toggleHoldPriority();
     expect(noteStackForHold(false)).toBe(false);
     expect(isHoldingPriority()).toBe(true);
+  });
+
+  it("clears a hold armed over a live stack when the very next frame is empty (#9318)", () => {
+    noteStackForHold(true);
+    toggleHoldPriority();
+    expect(noteStackForHold(false)).toBe(true);
+    // The countdown's `wait` sets it through the other door.
+    noteStackForHold(true);
+    setHoldPriority(true);
+    expect(noteStackForHold(false)).toBe(true);
+    expect(isHoldingPriority()).toBe(false);
+  });
+
+  it("keeps the hold when an undo empties the stack, and holds the next one (#9318)", () => {
+    noteStackForHold(false, 40);
+    toggleHoldPriority();
+    noteStackForHold(true, 44);
+    // The log went back: the cast was taken back, it did not resolve.
+    expect(noteStackForHold(false, 40)).toBe(false);
+    expect(isHoldingPriority()).toBe(true);
+    // Nothing on the stack yet, so later empty frames keep it too.
+    expect(noteStackForHold(false, 41)).toBe(false);
+    noteStackForHold(true, 45);
+    expect(noteStackForHold(false, 46)).toBe(true);
+    expect(isHoldingPriority()).toBe(false);
+  });
+
+  it("still ends after an undo that left the stack live (#9318)", () => {
+    toggleHoldPriority();
+    noteStackForHold(true, 50);
+    expect(noteStackForHold(true, 45)).toBe(false);
+    expect(noteStackForHold(false, 48)).toBe(true);
   });
 
   it("stackIsLive counts either stack representation and a queuing trigger", () => {

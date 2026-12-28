@@ -24,7 +24,7 @@ func init() {
 		PrintedKeywords: []string{"defender"},
 		Triggered: []game.TriggeredAbility{
 			effects.Landfall("Shoal Serpent — loses defender until end of turn (landfall)",
-				effects.ThisLosesKeywordUntilEndOfTurn("defender", "Shoal Serpent — loses defender until end of turn")),
+				effects.Do(effects.ThisKeywordsUntilEOT{Keywords: []string{"defender"}, Lose: true, Label: "Shoal Serpent — loses defender until end of turn"})),
 		},
 	})
 }

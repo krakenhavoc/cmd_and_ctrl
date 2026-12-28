@@ -23,10 +23,10 @@ func init() {
 		Name:         "Farsight Adept",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(
+			effects.TriggerWithPurpose(effects.Targeting(
 				effects.WhenThisEnters("Farsight Adept — you and target opponent each draw a card", effects.YouAndTargetOpponentEachDraw()),
 				effects.TargetPlayer("target opponent", effects.Opponent()),
-			),
+			), effects.ForTargets(game.TargetPurpose{Slot: 0, Draws: 1})),
 		},
 	})
 }

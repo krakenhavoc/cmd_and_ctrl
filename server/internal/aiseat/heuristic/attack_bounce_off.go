@@ -188,6 +188,10 @@ func (p *Policy) attackTriggerValue(st *state, atk *protocol.CardView, target st
 			if pp.PerOpponent {
 				once *= float64(len(st.opps))
 			}
+			// #8699: the token copy's entry damage (attack_copy_entry.go).
+			if pp.Fires == "self_attacks" && pp.CopiesCreature != nil {
+				once += p.copyEntryValue(st, atk)
+			}
 			v += once
 		}
 	}

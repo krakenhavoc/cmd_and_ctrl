@@ -94,11 +94,18 @@ func (st *state) untapExtraSpend() int {
 	if tapped == 0 {
 		return 0
 	}
+	costs := st.untapSpends("")
 	budget := st.myMana + protocol.ManaPoolTotal(st.seat.ManaPool)
+	return spendWithin(costs, budget+tapped) - spendWithin(costs, budget)
+}
+
+// untapSpends is the costs of the bot's cards that mana from an untap would
+// cast now (untapExtraSpend), except the card skip.
+func (st *state) untapSpends(skip string) []int {
 	ownMain := st.myTurn && st.step != "end" && st.step != "cleanup"
 	var costs []int
 	consider := func(c *protocol.CardView, tax int) {
-		if isLand(c) || c.ManaCost == "" {
+		if isLand(c) || c.ManaCost == "" || c.InstanceID == skip {
 			return
 		}
 		instantSpeed := isType(c, "instant") || hasKeyword(c, "flash")
@@ -119,7 +126,7 @@ func (st *state) untapExtraSpend() int {
 		c := &st.seat.Command.Cards[i]
 		consider(c, 2*st.seat.CommanderCasts[c.InstanceID])
 	}
-	return spendWithin(costs, budget+tapped) - spendWithin(costs, budget)
+	return costs
 }
 
 // spendWithin is the most of `budget` the costs can spend, taking the

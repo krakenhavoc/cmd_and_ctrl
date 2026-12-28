@@ -6,12 +6,27 @@ import {
   consumeManualStop,
   hasManualStop,
   manualStops,
+  noteGameForStops,
   toggleManualStop,
   _resetForTests,
 } from "./priorityStops";
+import { isHoldingPriority, setHoldPriority } from "./holdPriority";
 
 describe("priorityStops", () => {
   beforeEach(() => _resetForTests());
+
+  it("a different game clears the pins and the hold; the same one keeps them (#9319)", () => {
+    noteGameForStops("g1/1");
+    toggleManualStop("upkeep");
+    setHoldPriority(true);
+    // Every later frame, a reconnect's included, names the same game.
+    noteGameForStops("g1/1");
+    expect(hasManualStop("upkeep")).toBe(true);
+    expect(isHoldingPriority()).toBe(true);
+    noteGameForStops("g2/1");
+    expect(get(manualStops).size).toBe(0);
+    expect(isHoldingPriority()).toBe(false);
+  });
 
   it("starts with an empty set", () => {
     expect(get(manualStops).size).toBe(0);

@@ -47,6 +47,7 @@ func TestSurveilWindowsOfASecondPass(t *testing.T) {
 			if err := json.NewDecoder(zr).Decode(&pos); err != nil {
 				t.Fatal(err)
 			}
+			showDetectiveRow(&pos.Input)
 			off := DefaultConfig()
 			tc.off(&off)
 			for _, run := range []struct {
@@ -63,6 +64,21 @@ func TestSurveilWindowsOfASecondPass(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+// showDetectiveRow gives Dogged Detective, among a surveil's cards, the
+// enters row the server sends with it. judged-a55be65c-2266-s3 was recorded
+// before a surveil's cards carried rows, and without one the Detective
+// reads as a plain 2/1 (late_small_body.go, #9162).
+func showDetectiveRow(in *aiseat.Input) {
+	for i := range in.View.PendingChoices {
+		opts := in.View.PendingChoices[i].Options
+		for j := range opts {
+			if opts[j].Name == "Dogged Detective" && opts[j].AbilityRows == nil {
+				opts[j].AbilityRows = []protocol.AbilityRowView{{Kind: "triggered", Label: "Surveil 2"}}
+			}
+		}
 	}
 }
 

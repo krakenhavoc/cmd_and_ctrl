@@ -898,8 +898,16 @@ export interface OutcomeView {
   // left lost at once, CR 104.4a — a draw) or "mandatory_loop" (a loop
   // of only mandatory actions repeated with no way to stop, CR 732.4 —
   // a draw) or "draw_effect" (an effect stated that the game is a draw,
-  // CR 104.4c — Divine Intervention; `source` is its card).
-  cause: "last_standing" | "effect" | "all_lost" | "mandatory_loop" | "draw_effect";
+  // CR 104.4c — Divine Intervention; `source` is its card) or
+  // "star_enemies_out" (a Star table: both of the winner's enemies have
+  // left, ADR 0252 §3).
+  cause:
+    | "last_standing"
+    | "effect"
+    | "all_lost"
+    | "mandatory_loop"
+    | "draw_effect"
+    | "star_enemies_out";
   // The object whose effect won, for an effect win; the loop's card,
   // for a mandatory loop's draw.
   source?: string;
@@ -3120,6 +3128,11 @@ export interface StackItemView {
   // single clause of its own (granted, delayed, rule-made) and any
   // item whose source the table cannot see; show `label` then.
   ability_text?: string;
+  // #8725: on a pending trigger whose row does one thing on its first N
+  // resolutions each turn (Rose Room Treasurer), N and the row's count
+  // so far this turn. The trigger-order suggestion reads them.
+  first_resolutions_up_to?: number;
+  resolved_this_turn?: number;
   targets?: TargetRefView[];
   modes?: number[];
   // #764: the oracle bullet of each chosen mode, in announce order
@@ -3148,6 +3161,10 @@ export interface StackItemView {
   // triggered it ("counter that spell": Chalice of the Void), that
   // spell's stack id. Absent on every other item.
   counters_spell?: string;
+  // #9176: on a triggered item that counters the spell or ability that made
+  // a permanent its target (ward, Kira), that item's stack id. A ward's
+  // counter waits on a payment. Absent on every other item.
+  counters_item?: string;
   // ADR 0107 §5: the spell's own "the damage can't be prevented", under
   // its condition as it stands now (Combust; Banefire with X of 5 or
   // more). Absent when false.
@@ -3433,6 +3450,10 @@ export interface PlayerView {
   // #8605: the opponents seated next to the player, the only ones they
   // may attack (CR 809.3c); absent at a table without the rule.
   attack_neighbours?: string[];
+  // ADR 0252 §5: the player's two enemies at a Star table, the players
+  // not seated next to them, fixed by the starting seats; the player
+  // wins once both have left. Absent at every other table. Public.
+  star_enemies?: string[];
   // S82 #5458 (Rainbow Dash): the player's coolness, a percentage;
   // absent at 0%. Not a counter. Public.
   coolness?: number;
@@ -5572,7 +5593,11 @@ export interface PurposeView {
   aura?: "benefit" | "harm" | string;
   // #9072: on each turn of the player this Aura enchants, that player and
   // the Aura's controller each draw this many cards (Tenuous Truce 1).
+  // #9157: beside `aura: "benefit"` only that player draws.
   enchanted_player_draws?: number;
+  // #9157: the player this Aura enchants gets this many more upkeep steps
+  // on each of their turns (Paradox Haze 1).
+  enchanted_player_upkeeps?: number;
   // #3712: the card may be cast as though it had flash and is sacrificed
   // at the next cleanup step when it was. Absent otherwise.
   flash_cleanup_sacrifice?: boolean;
@@ -5742,6 +5767,9 @@ export interface PurposeView {
   // #7442: the spell does nothing unless its controller controls a land
   // with one of these land types, space separated (Corrupt "Swamp").
   needs_land_types?: string;
+  // #9174: its controller's lands of a land type chosen as it resolves each
+  // become a copy of the spell's target (March from Velis Vel).
+  lands_become_copies?: boolean;
   // #7634: its controller always discards their whole hand as the spell
   // resolves (Windfall), so `discards` is absent.
   discards_hand?: boolean;
@@ -6011,6 +6039,14 @@ export interface TargetPurposeView {
   extra_turns?: number;
   tokens?: number;
   life_gain?: number;
+  // #9157: life for each point of the spell's or ability's X (Stream of
+  // Life 1) or for each creature on the battlefield (Congregate 2);
+  // `life_gain` is then absent.
+  life_gain_per_x?: number;
+  life_gain_per_creature?: number;
+  // #9157: the target player untaps all basic lands they control (Early
+  // Harvest).
+  untaps_basics?: boolean;
   life_loss?: number;
   // #7584: 1 life for each permanent of this lowercase subtype the row's
   // controller controls (Ishkanah's "spider"); `life_loss` is then absent.
@@ -8245,6 +8281,9 @@ export interface TableSettingsView {
   // ADR 0250: the Emperor option (CR 809). Absent is off. Fixed once the
   // game is active; the lobby refuses it until the board draws six seats.
   emperor?: boolean;
+  // ADR 0252: the Star option. Absent is off. Fixed once the game is
+  // active.
+  star?: boolean;
   // ADR 0222 §1: the table's format, "standard", or absent for
   // Commander, the default. Chosen when the table is made; read it
   // through formatOf (formats.ts).

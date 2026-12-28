@@ -24,7 +24,7 @@
     /** The seat at the table is being taken. */
     busy: boolean;
     error: string;
-    /** The draft has closed under the page. */
+    /** The draft has ended for this page; the room says why. */
     closed: boolean;
     /** The viewer is signed in, so the draft is kept in My drafts. */
     kept: boolean;
@@ -57,7 +57,7 @@
       {/if}
     </p>
     {#if closed}
-      <p class="help">This draft has closed. What is on this page stays until you leave it.</p>
+      <p class="help">What is on this page stays until you leave it.</p>
     {/if}
     <div class="frow">
       <a class="link-arrow" href={DRAFT_NEW_HASH}>{L.draftNewDraft}</a>
@@ -68,7 +68,9 @@
       <h2 class="headline">{L.draftRound(play.round, play.rounds)}</h2>
       <span class="chip">{matchLengthName(view.best_of)}</span>
     </div>
-    <p class="help strong" data-testid="draft-your-match">{yourMatchLine(view)}</p>
+    {#if !closed}
+      <p class="help strong" data-testid="draft-your-match">{yourMatchLine(view)}</p>
+    {/if}
     {#if view.deck_auto}
       <p class="help" data-testid="draft-deck-auto">
         You had not submitted a deck, so one was built for you from your picks.
@@ -80,7 +82,12 @@
         <span>{error}</span>
       </p>
     {/if}
-    {#if state === "ready" || state === "opening"}
+    {#if closed}
+      <p class="help">What is on this page stays until you leave it.</p>
+      <div class="frow">
+        <a class="link-arrow" href={DRAFT_NEW_HASH}>{L.draftNewDraft}</a>
+      </div>
+    {:else if state === "ready" || state === "opening"}
       <div class="frow">
         <button
           type="button"
@@ -108,7 +115,7 @@
         <ul class="matches" data-round={n}>
           {#each round as m (`${m.a}-${m.b ?? "bye"}`)}
             <li class:mine={m.a === view.you || m.b === view.you} class:open={!m.done}>
-              {matchLine(view, m)}
+              {matchLine(view, m, closed)}
             </li>
           {/each}
         </ul>

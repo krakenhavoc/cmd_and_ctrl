@@ -93,6 +93,7 @@ import (
 //   - Aura anywhere but the card, or a value other than benefit or
 //     harm (#3309);
 //   - EnchantedPlayerDraws below zero or without Aura (#9072);
+//   - EnchantedPlayerUpkeeps below zero or without AuraBenefit (#9157);
 //   - ExtraLandDrops anywhere but the card, or on a card whose
 //     AdditionalLandPlays says a different number (#2678);
 //   - LandfallExtraTriggers anywhere but the card, or on a card with
@@ -133,6 +134,7 @@ import (
 //     does not say when it fires (#8402, ADR 0251);
 //   - NeedsLandTypes off the card, or naming a word that is no land type
 //     (#7442);
+//   - LandsBecomeCopies off the card (#9174);
 //   - EachPlayerReanimates off the card or below one, or
 //     EachPlayerReanimatesMaxMV without it (#7579);
 //   - SurveilsThenReturnsCreature off the card (#7331);
@@ -368,6 +370,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	if p.EnchantedPlayerDraws < 0 || p.EnchantedPlayerDraws > 0 && p.Aura == "" {
 		fail("sets EnchantedPlayerDraws below zero or without Aura — it is what an Aura on a player gives that player (#9072)")
 	}
+	if p.EnchantedPlayerUpkeeps < 0 || p.EnchantedPlayerUpkeeps > 0 && p.Aura != game.AuraBenefit {
+		fail("sets EnchantedPlayerUpkeeps below zero or without AuraBenefit — it is what an Aura on a player gives that player (#9157)")
+	}
 	if p.LandfallExtraTriggers != 0 && slot != PurposeOnCard {
 		fail("sets LandfallExtraTriggers off the card — a landfall doubler is the card's own static (#3146)")
 	}
@@ -451,6 +456,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	}
 	if p.NeedsLandTypes != "" && slot != PurposeOnCard {
 		fail("sets NeedsLandTypes off the card — it says when the whole spell does nothing (#7442)")
+	}
+	if p.LandsBecomeCopies && slot != PurposeOnCard {
+		fail("sets LandsBecomeCopies off the card — it is what the whole spell does to its controller's lands (#9174)")
 	}
 	if p.DiscardsHand && (!drawSlot || p.Discards != 0) {
 		fail("sets DiscardsHand off the card or a spell's mode, or beside Discards — the whole hand has no printed number (#7634)")
@@ -1984,6 +1992,12 @@ func checkTargetPurposes(name, where string, p game.Purpose, stmt *game.TargetSp
 		}
 		if e.DrawsIsX && e.Draws != 0 {
 			fail(fmt.Sprintf("sets both Draws and DrawsIsX on slot %d (#7959)", e.Slot))
+		}
+		if e.LifeGainPerX < 0 || e.LifeGainPerCreature < 0 {
+			fail(fmt.Sprintf("sets a LifeGainPerX or LifeGainPerCreature below zero on slot %d (#9157)", e.Slot))
+		}
+		if e.LifeGain != 0 && (e.LifeGainPerX != 0 || e.LifeGainPerCreature != 0) || e.LifeGainPerX != 0 && e.LifeGainPerCreature != 0 {
+			fail(fmt.Sprintf("sets more than one of LifeGain, LifeGainPerX and LifeGainPerCreature on slot %d (#9157)", e.Slot))
 		}
 		if e.DamageDividedEvenly && !e.DamageIsX {
 			fail(fmt.Sprintf("sets DamageDividedEvenly without DamageIsX on slot %d (#7960)", e.Slot))

@@ -37,10 +37,10 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"toxic 2"},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(
+			effects.TriggerWithPurpose(effects.Targeting(
 				effects.WhenThisEnters("Bloodroot Apothecary — you and target opponent each create a Treasure",
 					effects.Cmdr2S33YouAndTargetOpponentEachCreateATreasure),
-				effects.TargetPlayer("target opponent", effects.Opponent())),
+				effects.TargetPlayer("target opponent", effects.Opponent())), effects.ForTargets(game.TargetPurpose{Slot: 0, Tokens: 1})),
 			poisonsSacrificer(),
 		},
 	})

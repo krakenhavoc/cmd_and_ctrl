@@ -35,7 +35,8 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			effects.Mode("Destroy X target artifacts and/or enchantments.", b13XTargetArtifactsOrEnchantments()),
-			effects.Mode("Target player gains twice X life.", effects.TargetPlayer("target player")),
+			effects.ModeWithPurpose(effects.Mode("Target player gains twice X life.", effects.TargetPlayer("target player")),
+				effects.ForTargets(game.TargetPurpose{Slot: 0, LifeGainPerX: 2})),
 		),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			switch {

@@ -484,6 +484,7 @@
     gap: 5px;
     min-width: 0;
     padding: 8px 12px 12px;
+    container: seat-info / inline-size;
   }
   .who {
     display: flex;
@@ -524,6 +525,18 @@
     font-size: 14px;
     font-weight: 700;
     color: var(--fg);
+  }
+  /* A narrow tile (four across a 720 to 1000px window): the tags go under
+     the name, which they cut to one letter. */
+  @container seat-info (max-width: 210px) {
+    .who {
+      flex-wrap: wrap;
+      row-gap: 4px;
+    }
+    .who .name {
+      /* Beside the avatar (26px and the gap), never under it. */
+      max-width: calc(100% - 32px);
+    }
   }
   .name.dim {
     color: var(--fg-muted);

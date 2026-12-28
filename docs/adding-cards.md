@@ -3437,6 +3437,17 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   declares `EnchantedPlayerDraws`, the cards each of the two draws on that
   player's turn (Tenuous Truce 1, #9072). A bot then puts it where the gift
   helps least, not on the table leader as it puts a Curse.
+- **An Aura that helps the player it enchants** declares `AuraBenefit` with
+  `EnchantedPlayerUpkeeps`, `EnchantedPlayerDraws` or both, for what it adds
+  to each of that player's turns (Paradox Haze, Shadow of the Second Sun,
+  #9157). A bot puts it on itself, or holds it when it adds nothing there.
+- **A spell that gives a target player something** declares it on the target's
+  entry, never on the card, where it reads as its controller's: `Draws`,
+  `LifeGain`, `ExtraTurns`, and for a counted gift `LifeGainPerX`,
+  `LifeGainPerCreature` or `UntapsBasics` (#9157). A trigger that gives a
+  target opponent something declares it the same way (`TriggerWithPurpose`;
+  Hunted Troll's `Tokens: 4`, Farsight Adept's `Draws: 1`), so the bot gives it
+  to the seat it helps least.
 - **A spell whose every target is "up to" or "any number", and whose
   whole effect is on what it picks, declares `EmptyWhen:
   game.EmptyWithoutTargets`** (#8414, #8689), so the bot doesn't cast it

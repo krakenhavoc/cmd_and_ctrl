@@ -443,6 +443,12 @@ func (p *Policy) pricedTargetsGross(st *state, targets []targetRef, entryOf func
 			rest = append(rest, t)
 			continue
 		}
+		// #9157: basic lands a player untaps (gift_to_player.go).
+		if v, ok := p.untapBasicsPick(st, t, e, source); ok {
+			cards += v
+			priced = true
+			continue
+		}
 		damage := lethality && e != nil && e.Damage > 0
 		if !givesPlayer(e) && !damage {
 			rest = append(rest, t)
@@ -577,7 +583,8 @@ func (p *Policy) damageCardValue(st *state, id string, dmg int, source *protocol
 	}
 	// #6924, #7840; data119 (team_losses.go): and the teammate's.
 	mine := st.countsAsMine(c) || p.teamLossCard(st, c)
-	dealt := dmg // before what the stack adds
+	dmg = st.pickDamageTo(c, dmg) // #9175 (doubled_pick.go)
+	dealt := dmg                  // before what the stack adds
 	switch {
 	case isCreature(c):
 		value := st.w.CreatureValue(c)
