@@ -25,9 +25,7 @@ func init() {
 		Name:         "Underhanded Designs",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				return effects.IsArtifactEnteredUnderYourControl(ev, source, g)
-			}, "Underhanded Designs — you may pay {1}; if you do, each opponent loses 1 life and you gain 1 life",
+			effects.On(game.EventETB, effects.AnotherArtifactEnteredUnderYourControl, "Underhanded Designs — you may pay {1}; if you do, each opponent loses 1 life and you gain 1 life",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.MayPay{
 						Chooser:  item.Controller,

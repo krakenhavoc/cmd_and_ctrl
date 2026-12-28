@@ -9762,7 +9762,10 @@ template has none of them. `TestEntryWatchSubtypeRowsMatchOnlyTheirFilter`
 (Soul Warden, Impact Tremors) gets `EntryWatch.Creature` from the
 registry, so write the condition as one of those rather than a closure
 around it (#8340). The check then sets it aside beside a Treasure, Food
-or Clue.
+or Clue. `ArtifactEnteredUnderYourControl` and
+`AnotherArtifactEnteredUnderYourControl` (Reckless Fireweaver) get
+`EntryWatch.Artifact` the same way, and `MinManaValue` is "with mana
+value N or greater" (Simulacrum Synthesizer, #8531).
 
 A row that sees only creatures leave the battlefield ("whenever a creature
 with a coin counter on it dies or is put into exile", Athreos,

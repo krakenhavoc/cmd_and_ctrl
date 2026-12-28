@@ -117,11 +117,21 @@ type EntryWatch struct {
 	// the batch is known to create untapped is not seen, unless a
 	// replacement on the board could make it enter tapped.
 	Tapped bool
+	// Artifact: only an artifact entering ("whenever another artifact
+	// you control enters", #8531): Simulacrum Synthesizer.
+	Artifact bool
+	// MinManaValue: only a permanent whose mana value is at least this
+	// as it enters ("an artifact you control with mana value 3 or
+	// greater", Simulacrum Synthesizer, #8531). Zero: no mana-value
+	// filter. A token's mana value is its template's mana cost's, zero
+	// for one with none (CR 202.3a), unless a copy effect could give it
+	// another (CR 707.2).
+	MinManaValue int
 }
 
 // Declared reports whether the row declares any entry filter.
 func (w EntryWatch) Declared() bool {
-	return w.Land || w.YourControl || len(w.Subtypes) > 0 || w.Creature || w.Nontoken || w.MinPower > 0 || w.Tapped
+	return w.Land || w.YourControl || len(w.Subtypes) > 0 || w.Creature || w.Nontoken || w.MinPower > 0 || w.Tapped || w.Artifact || w.MinManaValue > 0
 }
 
 // LifeWatch declares what a row that watches life totals changing sees,

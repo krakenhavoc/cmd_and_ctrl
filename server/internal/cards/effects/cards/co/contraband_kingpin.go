@@ -24,9 +24,7 @@ func init() {
 		PrintedKeywords: []string{"lifelink"},
 		Purpose:         game.Purpose{Scry: 1},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				return effects.IsArtifactEnteredUnderYourControl(ev, source, g)
-			}, "Contraband Kingpin — scry 1", effects.Do(effects.Scry{N: 1})),
+			effects.On(game.EventETB, effects.AnotherArtifactEnteredUnderYourControl, "Contraband Kingpin — scry 1", effects.Do(effects.Scry{N: 1})),
 		},
 	})
 }

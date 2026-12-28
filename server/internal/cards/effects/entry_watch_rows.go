@@ -27,14 +27,22 @@ var (
 	anotherNontokenCreatureEnteredPC                 = reflect.ValueOf(BbdAnotherNontokenCreatureEntered).Pointer()
 	nontokenCreatureEnteredUnderYourControlPC        = reflect.ValueOf(NontokenCreatureEnteredUnderYourControl).Pointer()
 	anotherNontokenCreatureEnteredUnderYourControlPC = reflect.ValueOf(AnotherNontokenCreatureEnteredUnderYourControl).Pointer()
+
+	// #8531: "whenever an artifact you control enters" (Quicksmith
+	// Genius, Thopter Architect, Steelfin Whale).
+	artifactEnteredUnderYourControlPC = reflect.ValueOf(ArtifactEnteredUnderYourControl).Pointer()
+	neoB04ArtifactYouControlEnteredPC = reflect.ValueOf(NeoB04ArtifactYouControlEntered).Pointer()
+	// #8601: "another artifact you control" (Reckless Fireweaver).
+	anotherArtifactEnteredUnderYourControlPC = reflect.ValueOf(AnotherArtifactEnteredUnderYourControl).Pointer()
 )
 
 // CreatureEntryWatchOf reports the entry filter a row's condition
 // declares when the condition is one of the "a creature enters"
-// predicates and the row watches permanents entering: a creature, under
+// predicates, or one of the "an artifact you control enters" ones
+// (#8531), and the row watches permanents entering: a creature, under
 // the row's controller for the "you control" ones, and a nontoken one for
-// the "nontoken" ones. ok is false for any
-// other row.
+// the "nontoken" ones; or an artifact under the row's controller. ok is
+// false for any other row.
 func CreatureEntryWatchOf(t game.TriggeredAbility) (w game.EntryWatch, ok bool) {
 	if t.AppliesTo == nil || !slices.Contains(t.Watches, game.EventETB) {
 		return game.EntryWatch{}, false
@@ -48,6 +56,8 @@ func CreatureEntryWatchOf(t game.TriggeredAbility) (w game.EntryWatch, ok bool) 
 		return game.EntryWatch{Creature: true, Nontoken: true}, true
 	case nontokenCreatureEnteredUnderYourControlPC, anotherNontokenCreatureEnteredUnderYourControlPC:
 		return game.EntryWatch{Creature: true, YourControl: true, Nontoken: true}, true
+	case artifactEnteredUnderYourControlPC, neoB04ArtifactYouControlEnteredPC, anotherArtifactEnteredUnderYourControlPC:
+		return game.EntryWatch{Artifact: true, YourControl: true}, true
 	}
 	return game.EntryWatch{}, false
 }

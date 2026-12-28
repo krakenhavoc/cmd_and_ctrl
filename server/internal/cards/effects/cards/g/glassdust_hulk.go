@@ -25,9 +25,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated:    []effects.ActivatedAbility{effects.Cycling("{W/U}")},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				return effects.IsArtifactEnteredUnderYourControl(ev, source, g)
-			}, "Glassdust Hulk — this creature gets +1/+1 until end of turn and can't be blocked this turn",
+			effects.On(game.EventETB, effects.AnotherArtifactEnteredUnderYourControl, "Glassdust Hulk — this creature gets +1/+1 until end of turn and can't be blocked this turn",
 				effects.S82OldB501GlassdustHulk("Glassdust Hulk")),
 		},
 	})
