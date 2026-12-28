@@ -147670,6 +147670,7 @@ turnTally.damageDealers[].types	string
 turnTally.damageDealers[].victim	custom(uuid.UUID)
 turnTally.damageSources	array
 turnTally.damageSources[]	object
+turnTally.damageSources[].amount	number:int
 turnTally.damageSources[].controller	custom(uuid.UUID)
 turnTally.damageSources[].source	object
 turnTally.damageSources[].source.epoch	number:int

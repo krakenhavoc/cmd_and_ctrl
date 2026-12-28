@@ -73,6 +73,6 @@ func rogueClassExile(g *game.Game, item *game.StackItem) error {
 		return nil
 	}
 	top := victim.Library.Cards[len(victim.Library.Cards)-1].InstanceID
-	_, err := g.ExileHiddenLinkedForEffect(effects.HiddenRefOfActivation(item), item.Controller, top)
+	_, err := g.ExileHiddenLinkedForEffect(effects.HiddenRefOfTrigger(g, item), item.Controller, top)
 	return err
 }

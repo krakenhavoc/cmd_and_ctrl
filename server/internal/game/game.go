@@ -3554,21 +3554,28 @@ func (g *Game) PlayerByID(id uuid.UUID) *Player {
 func (g *Game) ControllerOfCard(instanceID uuid.UUID) (uuid.UUID, bool) {
 	g.mu.RLock()
 	defer g.mu.RUnlock()
-	z, pos := g.locateCardLocked(instanceID)
-	if z == nil {
-		return uuid.Nil, false
-	}
-	return z.Cards[pos].Controller, true
+	return g.ControllerOfCardForEffect(instanceID)
 }
 
 // ControllerOfCardForEffect is ControllerOfCard for a caller that
 // already holds g.mu (the legal enumerator, #6716).
+//
+// Only a permanent and a spell have a controller; of any other card the
+// answer is its owner (CR 108.4, CR 108.4a). Card.Controller off the
+// battlefield still names whoever controlled the permanent it was.
 func (g *Game) ControllerOfCardForEffect(instanceID uuid.UUID) (uuid.UUID, bool) {
 	z, pos := g.locateCardLocked(instanceID)
 	if z == nil {
 		return uuid.Nil, false
 	}
-	return z.Cards[pos].Controller, true
+	c := &z.Cards[pos]
+	switch z.Kind {
+	case ZoneHand, ZoneLibrary, ZoneGraveyard, ZoneExile, ZoneCommand:
+		if c.Owner != uuid.Nil {
+			return c.Owner, true
+		}
+	}
+	return c.Controller, true
 }
 
 // playerByIDLocked is the unlocked variant of PlayerByID. The caller

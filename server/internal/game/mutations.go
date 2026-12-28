@@ -8824,6 +8824,21 @@ func (g *Game) moveCardByRefLocked(src, dst ZoneRef, cardID uuid.UUID, asCommand
 		return nil
 	}
 
+	if srcZone.Kind != ZoneBattlefield && srcZone.Kind != ZoneStack {
+		// CR 108.4: the card has no controller here, whatever
+		// Card.Controller remembers of a permanent it once was (CR
+		// 400.7), and nothing says who puts it onto the battlefield, so
+		// it enters under its owner's control (CR 110.2, CR 108.4a). Set
+		// before the replacements below ask whose permanent is entering.
+		// A spell moved off the stack keeps the player who cast it.
+		for i := range srcZone.Cards {
+			if c := &srcZone.Cards[i]; c.InstanceID == cardID && c.Owner != uuid.Nil {
+				c.Controller = c.Owner
+				break
+			}
+		}
+	}
+
 	// S17 sub-PR 2: route through the replacement pipeline. The
 	// commander-zone built-in (commanderZoneReplacement) gates on
 	// card.IsCommander && an eligible destination — NOT on
