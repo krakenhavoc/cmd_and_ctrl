@@ -249,6 +249,7 @@ export const CLOSE_ADMIN_MODE_CHANGED = 4001;
 // code keeps a local timeout on the ordinary retry path; 1000 is terminal.
 const HEARTBEAT_INTERVAL_MS = 5_000;
 const HEARTBEAT_TIMEOUT_MS = HEARTBEAT_INTERVAL_MS * 2;
+const HEARTBEAT_LATE_MS = 1_000;
 const CLOSE_HEARTBEAT_TIMEOUT = 4002;
 
 // DIAL_TIMEOUT_MS is how long one dial may go without opening before it
@@ -426,6 +427,10 @@ export class GameClient {
   // for good (#8777).
   private stopWake: (() => void) | null = null;
   private lastInboundAt = 0;
+  // pingUnanswered is whether a heartbeat ping went out with nothing back
+  // since, and lastBeatAt is when the heartbeat last ran.
+  private pingUnanswered = false;
+  private lastBeatAt = 0;
   // highestSeq tracks the largest `seq` seen so far, WITHIN the
   // current restore generation (#523, ADR 0044 decision 5). The
   // protocol guarantees seq is monotonically non-decreasing only
@@ -659,6 +664,7 @@ export class GameClient {
       // Any inbound frame proves the connection is alive, even if its
       // contents are malformed or not a frame this client understands.
       this.lastInboundAt = Date.now();
+      this.pingUnanswered = false;
       this.handleMessage(ev.data);
     });
 
@@ -783,6 +789,7 @@ export class GameClient {
   private startHeartbeat(socket: WebSocket): void {
     this.stopHeartbeat();
     this.lastInboundAt = Date.now();
+    this.pingUnanswered = false;
 
     if (typeof document !== "undefined") {
       this.visibilityChangeHandler = () => {
@@ -828,6 +835,7 @@ export class GameClient {
     ) {
       return;
     }
+    this.lastBeatAt = Date.now();
     this.heartbeatTimer = setInterval(() => this.checkHeartbeat(socket), HEARTBEAT_INTERVAL_MS);
   }
 
@@ -842,8 +850,17 @@ export class GameClient {
       return;
     }
 
-    const silenceMs = Date.now() - this.lastInboundAt;
-    if (silenceMs >= HEARTBEAT_TIMEOUT_MS) {
+    const now = Date.now();
+    // A beat that ran late was held up by a busy page, and a pong may be
+    // waiting behind it, so it gives the ping one more beat.
+    const late = now - this.lastBeatAt > HEARTBEAT_INTERVAL_MS + HEARTBEAT_LATE_MS;
+    this.lastBeatAt = now;
+    const silenceMs = now - this.lastInboundAt;
+    // Silence alone proves nothing: a pong that lands just after a beat
+    // leaves the next one under the interval, with no ping sent, and the
+    // one after that at the timeout. Only an unanswered ping is a dead
+    // server.
+    if (silenceMs >= HEARTBEAT_TIMEOUT_MS && this.pingUnanswered && !late) {
       this.stopHeartbeat();
       this.socket = null;
       socket.close(CLOSE_HEARTBEAT_TIMEOUT, "heartbeat timeout");
@@ -852,6 +869,7 @@ export class GameClient {
       return;
     }
     if (silenceMs >= HEARTBEAT_INTERVAL_MS) {
+      this.pingUnanswered = true;
       this.sendPing("heartbeat");
     }
   }
