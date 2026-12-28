@@ -51,16 +51,17 @@ func TestWaytaDoesNotFightItsOwnCreaturesForNothing(t *testing.T) {
 	}
 }
 
-// With an enrage payoff of the bot's on the board the fight is the point,
-// and the row keeps its price.
+// With an enrage payoff of the bot's in the fight, the fight is the
+// point, and the row keeps its price. (Since #9898 the enrage creature
+// must be one of the two: wayta_payoff_fighter_9898_test.go.)
 func TestWaytaStillFightsItsOwnCreaturesForAnEnragePayoff(t *testing.T) {
 	reckoner := creature(cardID(3), 0, "Boros Reckoner", 3, 3)
 	reckoner.AbilityRows = []protocol.AbilityRowView{{Kind: "triggered", Label: "Boros Reckoner — Whenever this creature is dealt damage, it deals that much damage to any target."}}
-	w, pantlaza, cards := waytaBoard(reckoner)
+	w, _, cards := waytaBoard(reckoner)
 	in := input(0, newView([]protocol.PlayerView{newSeat(0), newSeat(1)},
 		withBattlefield(cards...), withTurn(7, 0, "postcombat_main")),
 		passMove(0),
-		waytaFight(t, w.InstanceID, pantlaza.InstanceID, pantlaza.Name, w.InstanceID, w.Name),
+		waytaFight(t, w.InstanceID, w.InstanceID, w.Name, reckoner.InstanceID, reckoner.Name),
 	)
 	if got := chose(t, in, decide(t, heuristic.New(), in)); got == "Pass priority" {
 		t.Errorf("the heuristic passed with an enrage payoff on the board")
