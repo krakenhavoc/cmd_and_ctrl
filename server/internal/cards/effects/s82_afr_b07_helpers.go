@@ -47,6 +47,9 @@ func S82AfrB07SkeletonPump() game.StaticAbility {
 		Apply: func(c *game.Characteristic, target *game.Card, g *game.Game, source *game.Card) {
 			n := 0
 			for _, o := range g.BattlefieldCardsForEffect() {
+				if !g.SeesForEffect(source.Controller, &o) {
+					continue
+				}
 				o := o
 				if o.InstanceID != target.InstanceID && f.Matches(&o, g, source) {
 					n++

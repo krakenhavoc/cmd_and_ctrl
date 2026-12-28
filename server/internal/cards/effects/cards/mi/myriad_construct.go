@@ -43,6 +43,9 @@ func init() {
 				}
 				n := 0
 				for _, c := range g.BattlefieldCardsForEffect() {
+					if !g.SeesForEffect(src.Controller, &c) {
+						continue
+					}
 					if g.IsOpponent(src.Controller, c.Controller) && c.IsLand() && !c.HasSupertype("basic") {
 						n++
 					}

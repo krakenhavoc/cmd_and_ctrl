@@ -172,7 +172,8 @@ func TestPerOpponentClausesSkipATeammate(t *testing.T) {
 
 // The same clause on a static and on a mana ability: Elesh Norn leaves a
 // teammate's creatures alone, and Fellwar Stone reads no colour off a
-// teammate's land.
+// teammate's land. At an Emperor table Elesh Norn also leaves alone an
+// opponent out of its controller's range (CR 801.10).
 func TestOpponentsPermanentsReadersSkipATeammate(t *testing.T) {
 	tables8732(t, func(t *testing.T, g *game.Game, _ map[uuid.UUID]uuid.UUID) {
 		me := g.Seats[g.Turn.ActiveSeat]
@@ -190,7 +191,9 @@ func TestOpponentsPermanentsReadersSkipATeammate(t *testing.T) {
 				switch {
 				case p.ID == me.ID:
 					want = 7
-				case g.IsOpponent(me.ID, p.ID):
+				case g.IsOpponent(me.ID, p.ID) && g.WithinInfluenceLocked(me.ID, p.ID):
+					// An opponent out of range is untouched at an
+					// Emperor table (CR 801.10, #9146).
 					want = 3
 				}
 				c, _ := g.LookupCardForEffect(big[p.ID])

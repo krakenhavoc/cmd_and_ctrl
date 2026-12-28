@@ -29,7 +29,7 @@ func init() {
 			effects.WheneverAttachedTapsForManaFunc("Elvish Guidance — add an additional {G} for each Elf on the battlefield",
 				func(_ game.ManaProduced, source *game.Card, g *game.Game) string {
 					elf := source.TextSubtype("Elf")
-					n := effects.CmdrB5CountBattlefield(g, func(x game.Card) bool { return x.HasSubtype(elf) })
+					n := effects.CmdrB5CountBattlefield(g, source.Controller, func(x game.Card) bool { return x.HasSubtype(elf) })
 					return strings.Repeat("{G}", n)
 				}),
 		},

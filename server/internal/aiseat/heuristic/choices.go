@@ -846,6 +846,8 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 				// #9162: nor is a late 1/1 (late_small_body.go).
 				v += p.lateSmallBodies(st, binned)
 			}
+			// #9141: and the card the kept order draws next (scry_rank.go).
+			v += p.scryTopValue(st, cp.TopOrder, lookup)
 			return v, "surveil"
 		}
 
@@ -857,6 +859,8 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 			// #3615: priced as the next draw (scry_value.go).
 			v += p.cfg.ScryKeep - st.drawValue(p.cfg, lookup(id))
 		}
+		// #9141: and the card the kept order draws next (scry_rank.go).
+		v += p.scryTopValue(st, cp.TopOrder, lookup)
 		return v, "scry"
 
 	case choicePutInLibrary:

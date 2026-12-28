@@ -23,9 +23,12 @@ func OldB680YouControlAForest(g *game.Game, controller uuid.UUID) bool {
 // OldB680MostCreatures is the player who controls more creatures than each
 // other player still in the game (Wild Mammoth), or uuid.Nil when no player
 // does: a tie for the most, or no creatures at all, names nobody.
-func OldB680MostCreatures(g *game.Game) uuid.UUID {
+func OldB680MostCreatures(g *game.Game, viewer uuid.UUID) uuid.UUID {
 	counts := map[uuid.UUID]int{}
 	for _, c := range g.BattlefieldCardsForEffect() {
+		if !g.SeesForEffect(viewer, &c) {
+			continue
+		}
 		if c.IsCreature() {
 			counts[c.Controller]++
 		}

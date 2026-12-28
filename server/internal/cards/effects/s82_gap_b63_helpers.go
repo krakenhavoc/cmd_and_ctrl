@@ -64,6 +64,9 @@ func GapB63CountersAmongPlayersAndPermanents(q game.CostQuery) int {
 	n := 0
 	if q.Game.Battlefield != nil {
 		for _, c := range q.Game.Battlefield.Cards {
+			if !q.Game.SeesForEffect(q.Controller, &c) {
+				continue
+			}
 			for _, k := range c.Counters {
 				if k > 0 {
 					n += k

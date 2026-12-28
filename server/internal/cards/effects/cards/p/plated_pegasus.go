@@ -30,8 +30,9 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "flying"},
 		Replacements: []game.ReplacementEffect{{
-			Watches:    []game.EventKind{game.EventDealDamage},
-			Prevention: true, // CR 615.1a
+			Watches:         []game.EventKind{game.EventDealDamage},
+			Prevention:      true,                       // CR 615.1a
+			PreventionNames: game.PreventionNamesSource, // CR 801.13b
 			AppliesTo: func(ev *game.ReplacementEvent, g *game.Game, src *game.Card) bool {
 				if src == nil || ev.Kind != game.RepEventDamage || ev.DamageAmount <= 0 {
 					return false

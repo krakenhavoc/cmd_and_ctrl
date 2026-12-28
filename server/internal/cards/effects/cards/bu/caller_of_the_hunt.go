@@ -40,7 +40,7 @@ func init() {
 			Apply: func(c *game.Characteristic, _ *game.Card, g *game.Game, source *game.Card) {
 				n := 0
 				if t := source.NamedTribe; t != "" {
-					n = effects.CmdrB5CountBattlefield(g, func(x game.Card) bool { return x.IsCreature() && x.HasSubtype(t) })
+					n = effects.CmdrB5CountBattlefield(g, source.Controller, func(x game.Card) bool { return x.IsCreature() && x.HasSubtype(t) })
 				}
 				c.Power, c.Toughness = n, n
 			},

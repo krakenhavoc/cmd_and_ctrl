@@ -36,6 +36,9 @@ var matchTheOddsCounters = effects.CountersOnTheTokens("then/match-the-odds-coun
 	g.RecomputeLayersIfStaleLocked()
 	n := 0
 	for _, c := range g.BattlefieldCardsForEffect() {
+		if !g.SeesForEffect(ctx.Controller(), &c) {
+			continue
+		}
 		if c.IsCreature() && g.IsOpponent(ctx.Controller(), c.Controller) {
 			n++
 		}

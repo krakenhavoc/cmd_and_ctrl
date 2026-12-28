@@ -18,7 +18,7 @@ import (
 // No simplification.
 func init() {
 	enchanted := func(target *game.Card, g *game.Game, source *game.Card) bool {
-		return effects.SelfOnly(target, g, source) && effects.Cmdr2B19AurasAttachedTo(g, source.InstanceID) > 0
+		return effects.SelfOnly(target, g, source) && effects.Cmdr2B19AurasAttachedTo(g, source.Controller, source.InstanceID) > 0
 	}
 	effects.Register(effects.Spec{
 		OracleID:     "fe55f366-2996-4a4f-9b30-fc494cc80f87",

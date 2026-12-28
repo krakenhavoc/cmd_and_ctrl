@@ -61,6 +61,9 @@ func AnOpponentHasMoreLands(g *game.Game, controller uuid.UUID) bool {
 	}
 	counts := map[uuid.UUID]int{}
 	for _, c := range g.BattlefieldCardsForEffect() {
+		if !g.SeesForEffect(controller, &c) {
+			continue
+		}
 		if c.IsLand() {
 			counts[c.Controller]++
 		}

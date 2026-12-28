@@ -42,7 +42,9 @@ func (p *Policy) freeSurvivorBlock(st *state, atk *protocol.CardView, have, addi
 }
 
 // freeBlockSkipsTrick reports whether a free block is spared trickRisk:
-// nothing on the board says the attacker grows (prowess).
+// nothing on the board says the attacker grows (prowess), and no pump
+// the bot has seen in its controller's hand is ready
+// (Config.BlockTrickReadsSeenHand).
 func (p *Policy) freeBlockSkipsTrick(st *state, atk *protocol.CardView, have, adding, gang []*protocol.CardView) bool {
-	return !hasKeyword(atk, "prowess") && p.freeSurvivorBlock(st, atk, have, adding, gang)
+	return !hasKeyword(atk, "prowess") && !p.seenPumpReady(st, atk.Controller) && p.freeSurvivorBlock(st, atk, have, adding, gang)
 }

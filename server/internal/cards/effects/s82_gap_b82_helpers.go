@@ -108,6 +108,9 @@ func GapB82OpponentCreaturesWithPower4(q game.CostQuery) int {
 	}
 	n := 0
 	for _, c := range q.Game.BattlefieldCardsForEffect() {
+		if !q.Game.SeesForEffect(q.Controller, &c) {
+			continue
+		}
 		if q.Game.IsOpponent(q.Controller, c.Controller) && c.IsCreature() && c.CurrentPower() >= 4 {
 			n++
 		}

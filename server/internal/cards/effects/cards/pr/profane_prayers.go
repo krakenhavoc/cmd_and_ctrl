@@ -29,7 +29,7 @@ func init() {
 			}
 			ctx.Game.RecomputeLayersIfStaleLocked()
 			cleric := ctx.TextSubtype("Cleric")
-			x := effects.CmdrB5CountBattlefield(ctx.Game, func(c game.Card) bool { return c.HasSubtype(cleric) })
+			x := effects.CmdrB5CountBattlefield(ctx.Game, item.Controller, func(c game.Card) bool { return c.HasSubtype(cleric) })
 			if x <= 0 {
 				return nil
 			}

@@ -45,6 +45,9 @@ func TestTheNextDrawFitsTheMana(t *testing.T) {
 				cfg, want := DefaultConfig(), tc.on
 				if !on {
 					cfg.DrawFitsMana, want = false, tc.off
+					// The recorded moves don't hold #9141's reordered
+					// keeps, which ScryKeepsByRank prices them against.
+					cfg.ScryKeepsByRank = false
 				}
 				d, err := NewWithConfig(cfg).Decide(context.Background(), pos.Input)
 				if err != nil {

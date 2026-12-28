@@ -89,6 +89,10 @@ type PressureSummary struct {
 	// attacking; DogpileRounds those that were a dogpile.
 	Rounds, DogpileRounds int
 	Unattributed          int
+	// OtherSizes is the games skipped because they didn't seat four:
+	// the roles are a four-seat table's (an Emperor table seats six or
+	// more; TeamFire reads those, #9048).
+	OtherSizes int `json:"other_sizes,omitempty"`
 }
 
 var pressureRoles = []string{"watched", "watched+1", "watched+2", "watched+3"}
@@ -117,6 +121,10 @@ func SummarizePressure(games []GameResult, watched int, name string) PressureSum
 			}
 		}
 		if wpos < 0 || n == 0 {
+			continue
+		}
+		if n != len(pressureRoles) {
+			sum.OtherSizes++
 			continue
 		}
 		sum.Games++

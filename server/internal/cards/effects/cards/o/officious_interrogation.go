@@ -41,6 +41,9 @@ func init() {
 			}
 			n := 0
 			for _, c := range ctx.Game.BattlefieldCardsForEffect() {
+				if !ctx.Game.SeesForEffect(ctx.Controller(), &c) {
+					continue
+				}
 				if c.IsCreature() && players[c.Controller] {
 					n++
 				}

@@ -37,7 +37,7 @@ func init() {
 					if _, ok := g.LookupCardForEffect(item.SourceCardID); !ok {
 						return nil
 					}
-					n := effects.S82AfrB08EquipmentAttachedTo(g, item.SourceCardID)
+					n := effects.S82AfrB08EquipmentAttachedTo(g, item.Controller, item.SourceCardID)
 					if n <= 0 {
 						return nil
 					}

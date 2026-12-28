@@ -28,9 +28,9 @@ func init() {
 			Layer:     game.Layer7PT,
 			SubLayer:  game.SubLayer7A_CDA,
 			AppliesTo: effects.SelfOnly,
-			Apply: func(c *game.Characteristic, _ *game.Card, g *game.Game, _ *game.Card) {
-				n := effects.CmdrB5CountBattlefield(g, func(x game.Card) bool { return x.IsCreature() && isZombie(x) }) +
-					effects.CmdrB5CountAllGraveyards(g, isZombie)
+			Apply: func(c *game.Characteristic, _ *game.Card, g *game.Game, source *game.Card) {
+				n := effects.CmdrB5CountBattlefield(g, source.Controller, func(x game.Card) bool { return x.IsCreature() && isZombie(x) }) +
+					effects.CmdrB5CountAllGraveyards(g, source.Controller, isZombie)
 				c.Power, c.Toughness = n, n
 			},
 		}},

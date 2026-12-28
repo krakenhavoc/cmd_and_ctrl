@@ -53,6 +53,9 @@ func init() {
 		func(g *game.Game, item *game.StackItem) error {
 			x := 0
 			for _, c := range g.Battlefield.Cards {
+				if !g.SeesForEffect(item.Controller, &c) {
+					continue
+				}
 				x += c.Counters[kind]
 			}
 			return effects.Discover{N: x}.Apply(effects.NewContext(g, item))
@@ -62,6 +65,9 @@ func init() {
 			ctx := effects.NewContext(g, item)
 			var ids []uuid.UUID
 			for _, c := range g.Battlefield.Cards {
+				if !g.SeesForEffect(item.Controller, &c) {
+					continue
+				}
 				if c.Controller == item.Controller && c.Counters[kind] > 0 {
 					ids = append(ids, c.InstanceID)
 				}

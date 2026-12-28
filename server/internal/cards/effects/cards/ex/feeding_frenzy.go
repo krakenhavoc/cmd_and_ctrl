@@ -29,7 +29,7 @@ func init() {
 				return nil
 			}
 			zombie := ctx.TextSubtype("Zombie")
-			n := effects.CmdrB5CountBattlefield(ctx.Game, func(c game.Card) bool { return c.HasSubtype(zombie) })
+			n := effects.CmdrB5CountBattlefield(ctx.Game, ctx.Controller(), func(c game.Card) bool { return c.HasSubtype(zombie) })
 			return effects.BoostUntilEOT{Target: id, Power: -n, Toughness: -n, Label: "Feeding Frenzy — -X/-X"}.Apply(ctx)
 		},
 	})

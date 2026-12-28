@@ -1,0 +1,13 @@
+# CR 801.11 census (#9490, #9609, ADR 0250 §3): the functions in the
+# effects tree that still count permanents of any controller without
+# asking game.SeesForEffect. em11 listed 143; em12 (#9609) moved every
+# one onto a viewer (the counting ability's controller), so the list is
+# empty, and it stays empty. A new count over the board asks
+# game.SeesForEffect of each card, or counts through
+# effects.CountSeenOnBattlefield or a helper that takes a viewer.
+# TestEmperorBoardCountsAskWhatTheyCanSee fails on a new count that is
+# not listed. A line here would let a count see the whole table at an
+# Emperor table, which is weaker than the rules (ADR 0250 §11): add one
+# only with a reason in a comment beside it.
+#
+# file<TAB>function, one line per loop.

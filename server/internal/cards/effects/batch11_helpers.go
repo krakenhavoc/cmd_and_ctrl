@@ -114,6 +114,9 @@ func B11CounterPlacerOf(ev game.Event, _ *game.Game) uuid.UUID {
 func B11OpponentControlsMoreThanYou(g *game.Game, you, opp uuid.UUID, match func(game.Card) bool) bool {
 	yours, theirs := 0, 0
 	for _, c := range g.BattlefieldCardsForEffect() {
+		if !g.SeesForEffect(you, &c) {
+			continue
+		}
 		if !match(c) {
 			continue
 		}
@@ -133,6 +136,9 @@ func B11OpponentControlsMoreThanYou(g *game.Game, you, opp uuid.UUID, match func
 func B11OpponentControlsCreatures(g *game.Game, controller uuid.UUID, n int) bool {
 	counts := map[uuid.UUID]int{}
 	for _, c := range g.BattlefieldCardsForEffect() {
+		if !g.SeesForEffect(controller, &c) {
+			continue
+		}
 		if !g.IsOpponent(controller, c.Controller) || !c.IsCreature() {
 			continue
 		}

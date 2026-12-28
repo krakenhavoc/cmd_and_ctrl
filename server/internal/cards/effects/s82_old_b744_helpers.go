@@ -66,9 +66,12 @@ func S82OldB744ExileBlockedCreatures(g *game.Game, item *game.StackItem) error {
 // S82OldB744DauthiWarlordPower is Dauthi Warlord's characteristic-defining
 // power (CR 604.3, layer 7a): the number of creatures on the battlefield with
 // shadow, itself included, read after layer 6.
-func S82OldB744DauthiWarlordPower(g *game.Game) int {
+func S82OldB744DauthiWarlordPower(g *game.Game, viewer uuid.UUID) int {
 	n := 0
 	for i := range g.Battlefield.Cards {
+		if !g.SeesForEffect(viewer, &g.Battlefield.Cards[i]) {
+			continue
+		}
 		if p := &g.Battlefield.Cards[i]; p.IsCreature() && game.HasKeyword(p, "shadow") {
 			n++
 		}
@@ -93,9 +96,12 @@ func S82OldB744NonbasicLandsControlledBy(g *game.Game, player uuid.UUID) int {
 
 // S82OldB744TenOrMoreLands is Limited Resources' "as long as ten or more
 // lands are on the battlefield".
-func S82OldB744TenOrMoreLands(g *game.Game) bool {
+func S82OldB744TenOrMoreLands(g *game.Game, viewer uuid.UUID) bool {
 	n := 0
 	for _, c := range g.Battlefield.Cards {
+		if !g.SeesForEffect(viewer, &c) {
+			continue
+		}
 		if c.IsLand() {
 			n++
 		}

@@ -186,6 +186,9 @@ func OtherEnchantmentsOnTheBattlefield(g *game.Game, source *game.Card) int {
 	n := 0
 	for i := range g.Battlefield.Cards {
 		other := &g.Battlefield.Cards[i]
+		if !g.SeesForEffect(source.Controller, other) {
+			continue
+		}
 		if other.InstanceID == source.InstanceID {
 			continue
 		}

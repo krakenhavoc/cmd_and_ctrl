@@ -328,7 +328,7 @@ func BuildGrantDef(gr AbilityGrant) *game.CardDef {
 		SelfAlternativeCosts: gr.SelfAlternativeCosts,
 		SelfOptionalCosts:    gr.SelfOptionalCosts,
 		ManaTriggers:         gr.ManaTriggers,
-		GrantedReplacements:  gr.Replacements,
+		GrantedReplacements:  game.WithPreventionReach(gr.Replacements),
 
 		UntapCounterRemovals:  gr.UntapCounterRemovals,
 		UntapStepRestrictions: gr.UntapStepRestrictions,

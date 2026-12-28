@@ -30,7 +30,7 @@ func init() {
 				if source.AttachedTo.Kind != game.TargetCard {
 					return 0
 				}
-				return effects.B18AurasAttachedTo(g, source.AttachedTo.ID)
+				return effects.B18AurasAttachedTo(g, source.Controller, source.AttachedTo.ID)
 			}),
 			effects.GrantToAttached("vigilance"),
 		},
