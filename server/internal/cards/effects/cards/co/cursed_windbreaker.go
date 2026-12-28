@@ -26,6 +26,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "8a265910-2e10-4e97-88ab-c0cb1a712eb8",
 		Name:         "Cursed Windbreaker",
+		Purpose:      game.Purpose{FaceDown: 1},
 		Completeness: effects.CompletenessFull,
 		Static:       []game.StaticAbility{effects.GrantToAttached("flying")},
 		Triggered: []game.TriggeredAbility{
