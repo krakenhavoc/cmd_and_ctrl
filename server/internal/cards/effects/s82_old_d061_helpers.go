@@ -59,14 +59,14 @@ func AttachThisToAnEnteringSoldier(name string) game.TriggeredAbility {
 
 // AttackingCreatureCount is the number of attacking creatures, whoever controls
 // them, counted as an effect resolves (CR 608.2h).
-func AttackingCreatureCount(g *game.Game) int {
-	n := 0
-	for _, c := range g.BattlefieldCardsForEffect() {
-		if c.IsCreature() && c.AttackingTarget != uuid.Nil {
-			n++
-		}
-	}
-	return n
+//
+// `viewer` is the controller of the counting ability: at an Emperor table
+// it sees only the attackers within its range of influence (CR 801.11,
+// #9490).
+func AttackingCreatureCount(g *game.Game, viewer uuid.UUID) int {
+	return CountSeenOnBattlefield(g, viewer, func(c game.Card) bool {
+		return c.IsCreature() && c.AttackingTarget != uuid.Nil
+	})
 }
 
 // ElementalCardsInGraveyard is the number of Elemental cards in a player's

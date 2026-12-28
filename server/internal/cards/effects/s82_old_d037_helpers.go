@@ -42,13 +42,11 @@ func OldD037CreaturesOfTypeOnBattlefield(g *game.Game, source uuid.UUID, subtype
 		return 0
 	}
 	word := src.TextSubtype(subtype)
-	n := 0
-	for _, c := range g.BattlefieldCardsForEffect() {
-		if c.IsCreature() && c.HasSubtype(word) {
-			n++
-		}
-	}
-	return n
+	// CR 801.11 (#9490): the source's controller sees only the creatures
+	// within its range of influence.
+	return CountSeenOnBattlefield(g, src.Controller, func(c game.Card) bool {
+		return c.IsCreature() && c.HasSubtype(word)
+	})
 }
 
 // OldD037NoOpponentControlsACreature is "as long as no opponent controls a

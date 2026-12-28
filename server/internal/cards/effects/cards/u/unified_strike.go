@@ -29,7 +29,7 @@ func init() {
 				return nil
 			}
 			c, ok := effects.BattlefieldCardForEffect(ctx.Game, id)
-			if !ok || c.CurrentPower() > effects.OldD053CountOnBattlefield(ctx.Game, ctx.TextSubtype("Soldier")) {
+			if !ok || c.CurrentPower() > effects.OldD053CountOnBattlefield(ctx.Game, ctx.Controller(), ctx.TextSubtype("Soldier")) {
 				return nil
 			}
 			return effects.ExileTarget{Target: id}.Apply(ctx)
