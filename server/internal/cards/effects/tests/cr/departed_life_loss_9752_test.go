@@ -294,7 +294,7 @@ func TestDepartedPlayersAtAThreeTeamEmperorTable(t *testing.T) {
 	on, size, teams := true, 3, 3
 	for _, who := range []string{"a teammate", "an opposing general", "a whole opposing team"} {
 		t.Run(who, func(t *testing.T) {
-			g := teamTable9752(t, size*teams, game.SettingsPatch{Emperor: &on, EmperorTeamSize: &size, EmperorTeams: &teams})
+			g := teamTable9752(t, size*teams, game.SettingsPatch{Casual: &on, Emperor: &on, EmperorTeamSize: &size, EmperorTeams: &teams})
 			var you, leaver *game.Player
 			for _, p := range g.Seats {
 				if g.IsEmperorLocked(p) {
