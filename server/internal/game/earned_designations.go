@@ -21,15 +21,17 @@ import "github.com/google/uuid"
 // one walk, and a new "any time you control N …, you get X for the rest of
 // the game" keyword is a row here, a bool on Player, and a grant.
 //
-// The sweep runs from the state-based-action pass (mutations.go). Getting
-// a designation is not a state-based action (CR 704 does not list it),
-// but that pass is the one place that runs after every action with the
-// board settled and before a player receives priority, which is exactly
-// when an "any time" static is observable. A permanent that enters as the
-// one that makes the count, a token that arrives, a control change, a type
-// changed by a layer effect, or the keyword granted to a permanent already
-// there all reach it the same way. The caller recomputes the layers after
-// a grant, which is CR 702.131d / 702.195c.
+// The sweep runs in two places. A permanent that enters settles it before
+// its enters event (settleEarnedDesignationsLocked), so the rest of the
+// spell or ability that made the count already sees the designation (Ocelot
+// Pride's Cat is the tenth permanent, "then if you have the city's
+// blessing"), and so do the abilities that trigger on the arrival. The
+// state-based-action pass (mutations.go) settles everything else: a control
+// change, a type changed by a layer effect, or the keyword granted to a
+// permanent already there. Getting a designation is not a state-based action
+// (CR 704 does not list it), but that pass runs after every action with the
+// board settled and before a player receives priority. The layers are
+// recomputed after a grant, which is CR 702.131d / 702.195c.
 //
 // Nothing here, or anywhere, takes a designation away.
 
@@ -69,6 +71,48 @@ var earnedDesignations = [...]earnedDesignation{
 		has:       hasEnduringStory,
 		grant:     (*Game).grantEnduringStoryLocked,
 	},
+}
+
+// settleEarnedDesignationsLocked is the sweep on a board whose layers may be
+// stale, for an arrival in the middle of a resolution ("any time you
+// control", CR 702.131b, 702.195a).
+//
+// Caller must hold g.mu in write mode.
+func (g *Game) settleEarnedDesignationsLocked() {
+	if !g.anyoneMayEarnADesignationLocked() {
+		return
+	}
+	g.RecomputeLayersIfStaleLocked()
+	if g.earnedDesignationsSweepLocked() {
+		g.RecomputeLayersIfStaleLocked()
+	}
+}
+
+// anyoneMayEarnADesignationLocked is the cheap half of the sweep, asked of
+// every arrival in every game: a player without a designation has its keyword
+// on a permanent or the face-up plane. Almost no game has one, so almost no
+// arrival pays for a recompute. It reads the board as last computed: a keyword
+// a layer effect granted since is left to the state-based-action pass.
+//
+// Caller must hold g.mu.
+func (g *Game) anyoneMayEarnADesignationLocked() bool {
+	waiting := func(cards []Card) bool {
+		for i := range cards {
+			for d := range earnedDesignations {
+				if !HasKeyword(&cards[i], earnedDesignations[d].keyword) {
+					continue
+				}
+				if p := g.playerByIDLocked(cards[i].Controller); p != nil && !p.Eliminated && !earnedDesignations[d].has(p) {
+					return true
+				}
+			}
+		}
+		return false
+	}
+	if g.Battlefield != nil && waiting(g.Battlefield.Cards) {
+		return true
+	}
+	return g.PlanarFaceUp != nil && waiting(g.PlanarFaceUp.Cards)
 }
 
 // earnedDesignationsSweepLocked runs every row. It reports whether anyone
