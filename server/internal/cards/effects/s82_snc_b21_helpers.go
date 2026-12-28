@@ -50,42 +50,31 @@ func S82SncCounterKindsAmongYourPermanents(g *game.Game, player uuid.UUID) []str
 	return kinds
 }
 
-// s82SncReplicateTrigger is the replicate trigger of a spell a permanent
-// gave the keyword to (CR 702.56a): "When you cast this spell, if a
-// replicate cost was paid for it, copy it for each time its replicate cost
-// was paid." It is Hugh, First of Many's trigger (trekB39HughReplicate) for
-// any spell the grant reaches: `reaches` is the grant's own predicate, read
-// against the spell as it was cast, and only the permanent the engine filed
-// the grant from copies it (trekB39HughIsTheGrantor).
-func S82SncReplicateTrigger(label string, reaches func(g *game.Game, caster uuid.UUID, spell game.Card) bool) game.TriggeredAbility {
-	return game.TriggeredAbility{
-		Keyword: KeywordReplicate,
-		Key:     label,
-		Watches: []game.EventKind{game.EventCast},
-		AppliesTo: SocB32YouCastASpellThat(func(spell game.Card, source *game.Card, g *game.Game) bool {
-			return reaches(g, source.Controller, spell) && trekB39HughPaid(g, spell.InstanceID) > 0 &&
-				trekB39HughIsTheGrantor(g, source, source.Controller, spell)
-		}),
-		Build: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) *game.StackItem {
-			item := game.NewTriggeredItem(source, label)
-			item.Controller, item.Owner = ev.Actor, ev.Actor
-			item.Params.Object = game.ObjectRef{ID: ev.CardID}
-			item.Params.Amount = trekB39HughPaid(g, ev.CardID)
-			return item
-		},
-		Effect: func(g *game.Game, item *game.StackItem) error {
-			if item.Params.Amount <= 0 {
-				return nil
-			}
-			return CopySpell{
-				StackID:          item.Params.Object.ID,
-				Controller:       item.Controller,
-				Count:            item.Params.Amount,
-				ChooseNewTargets: true,
-				FromLastKnown:    true,
-			}.Apply(NewContext(g, item))
-		},
-	}
+// RetiredGrantedReplicateRow is the replicate row a permanent that gives
+// spells replicate used to carry (Djinn Illuminatus, Hatchery Sliver, Hugh,
+// Ian Chesterton, Threefold Signal). The trigger is the spell's own ability
+// (CR 702.56a) and the engine's now (game/granted_replicate.go). The row
+// never triggers: it keeps its key and its resolution in the same place on
+// the card, because a game saved with that trigger on the stack names the
+// row by key (ADR 0041 P9, #522; RetiredFlankingRow is the model). Never
+// add it to a new card.
+func RetiredGrantedReplicateRow(label string) game.TriggeredAbility {
+	row := On(game.EventCast, func(game.Event, *game.Card, game.Characteristic, *game.Game) bool {
+		return false
+	}, label, func(g *game.Game, item *game.StackItem) error {
+		if item.Params.Amount <= 0 {
+			return nil
+		}
+		return CopySpell{
+			StackID:          item.Params.Object.ID,
+			Controller:       item.Controller,
+			Count:            item.Params.Amount,
+			ChooseNewTargets: true,
+			FromLastKnown:    true,
+		}.Apply(NewContext(g, item))
+	})
+	row.Keyword = KeywordReplicate
+	return row
 }
 
 // s82SncFirstInstantOrSorceryThisTurn is "the first instant or sorcery spell

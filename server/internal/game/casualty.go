@@ -21,8 +21,9 @@ import "github.com/google/uuid"
 // it belongs to the spell, not to whatever granted the cost, so a
 // Silverquill sacrificed to pay its own grant still copies the spell.
 // It is read off the paid record on the spell's EventCast (an
-// intervening "if", CR 603.4), one copy per casualty cost paid, and
-// copies from last-known information so a spell countered in response
+// intervening "if", CR 603.4), one trigger per casualty cost paid
+// (CR 702.153b: a printed casualty beside a granted one), and copies from
+// last-known information so a spell countered in response
 // is still copied (storm's reason, CR 608.2h).
 
 // CasualtyKey is the optional-cost key casualty is announced under.
@@ -40,16 +41,31 @@ var casualtyTrigger = TriggeredAbility{
 		return ev.CardID == source.InstanceID && casualtyPaidLocked(g, source) > 0
 	},
 	Build: func(ev Event, source *Card, _ Characteristic, g *Game) *StackItem {
-		params := EffectParams{Amount: casualtyPaidLocked(g, source)}
+		// One copy: each paid instance is its own trigger (CR 702.153b).
+		return casualtyItem(ev, source, EffectParams{Amount: 1})
+	},
+}
+
+// casualtyXTrigger is the trigger of a paid "Casualty X" (#5668), which
+// carries the creature that instance sacrificed.
+var casualtyXTrigger = func() TriggeredAbility {
+	t := casualtyTrigger
+	t.Build = func(ev Event, source *Card, _ Characteristic, g *Game) *StackItem {
+		params := EffectParams{Amount: 1}
 		if ref, ok := casualtyXSacrificeLocked(g, source); ok {
 			params.Object = ref
 		}
-		item := NewKeyedTriggeredItem(source, source.Name+" — casualty: copy it", casualtyCopyBody, params)
-		if ev.Actor != uuid.Nil {
-			item.Controller, item.Owner = ev.Actor, ev.Actor
-		}
-		return item
-	},
+		return casualtyItem(ev, source, params)
+	}
+	return t
+}()
+
+func casualtyItem(ev Event, source *Card, params EffectParams) *StackItem {
+	item := NewKeyedTriggeredItem(source, source.Name+" — casualty: copy it", casualtyCopyBody, params)
+	if ev.Actor != uuid.Nil {
+		item.Controller, item.Owner = ev.Actor, ev.Actor
+	}
+	return item
 }
 
 // casualtyCopyBody is registered under "casualty/copy" (ADR 0041 P9), so
@@ -92,8 +108,9 @@ func casualtyXSacrificeLocked(g *Game, spell *Card) (ObjectRef, bool) {
 	return ObjectRef{}, false
 }
 
-// resolveCasualty copies the spell once per casualty cost paid, offering
-// new targets for each copy.
+// resolveCasualty copies the spell, offering new targets for the copy.
+// Amount is 1 for every trigger built now; a trigger restored from a save
+// that made one trigger for every casualty paid carries their number.
 //
 // A casualty X cost (#5668) is the trigger's Params.Object, the creature
 // it sacrificed: X is that creature's power as it last existed on the
@@ -127,12 +144,19 @@ func resolveCasualty(g *Game, item *StackItem) error {
 }
 
 // harvestCasualtyLocked fires the casualty trigger for the spell an
-// EventCast names, beside its catalog FromStack triggers.
+// EventCast names, beside its catalog FromStack triggers: once per casualty
+// cost paid (CR 702.153b), the card's own casualty X first.
 //
 // Caller must hold g.mu in write mode.
 func (g *Game) harvestCasualtyLocked(pass *harvestPass, card *Card, lki Characteristic) {
 	if !casualtyTrigger.AppliesTo(pass.ev, card, lki, g) {
 		return
 	}
-	g.harvestMatchLocked(pass, *card, lki, casualtyTrigger, triggerOfSpell)
+	for i := range casualtyPaidLocked(g, card) {
+		t := casualtyTrigger
+		if _, x := casualtyXSacrificeLocked(g, card); x && i == 0 {
+			t = casualtyXTrigger
+		}
+		g.harvestMatchLocked(pass, *card, lki, t, triggerOfSpell)
+	}
 }

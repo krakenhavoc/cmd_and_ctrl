@@ -640,6 +640,13 @@ func (g *Game) applyEntersAsCopyLocked(ev *ReplacementEvent, cardID uuid.UUID) (
 		src = *from
 	}
 	dst.applyCopy(*ev.EntersAsCopyOf, src)
+	// CR 607.5: "if it was kicked", "if its offspring cost was paid" and the
+	// rest are linked to the additional cost printed beside them, and the
+	// abilities just copied can't be linked to a cost of the card this was.
+	// The record names a cost by its position on that card, too, so against
+	// the copied one it would name a different cost.
+	dst.Provenance.OptionalCosts = nil
+	dst.Provenance.GiftOpponent = uuid.Nil
 	g.EmitEvent(Event{
 		Kind:   EventCopyApplied,
 		CardID: cardID,

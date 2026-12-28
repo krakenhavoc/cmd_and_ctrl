@@ -1514,34 +1514,36 @@ export function sacrificeCostOptions(card: CardView): string[] | undefined {
   return opts.cards ?? [];
 }
 
-// castSacrificeClause is the sacrifice clause THIS cast is paying
-// (ADR 0073 §4): the card's mandatory one, or — when the card has
-// none — the clause of the first optional cost the announcement
-// claimed. Undefined when the cast owes no sacrifice at all.
+// castSacrificeCosts is every sacrifice THIS cast is paying (ADR 0073 §4),
+// in the order the server walks the flat sacrifice_ids list: the card's
+// mandatory clause (an either/or cost's chosen branch, ADR 0100) first, then
+// each claimed optional cost by index. Empty when the cast owes none.
 //
-// One function so the modal's options, its count and its label all
-// come from the same clause. The mandatory cost wins because the
-// server walks the flat sacrifice_ids list in that order: mandatory
-// first, then each claimed optional cost by index.
-//
-// NOT a merge of the two. No printed card charges a mandatory
-// sacrifice AND an optional one, the server would need both payments
-// in one flat list to be in plan order, and a picker that silently
-// collected two clauses' worth of permanents under one label would be
-// lying about what it was asking. If such a card ever prints, this is
-// where it gets a second prompt.
+// Each is asked by its own prompt, so a picker never collects two clauses'
+// permanents under one label. Two are owed by Deadly Dispute with a granted
+// casualty claimed, and by a printed casualty beside Silverquill's (CR
+// 702.153b).
+export function castSacrificeCosts(
+  card: CardView,
+  choices: CastChoices | undefined,
+): { clause: LegalTargetsView; label: string }[] {
+  const mandatory = castAdditionalCost(card, choices);
+  const claimed = [...(choices?.optionalCosts ?? [])]
+    .sort((a, b) => a - b)
+    .map((index) => optionalCostsOf(card)[index]);
+  return [mandatory, ...claimed].flatMap((cost) =>
+    cost?.sacrifice_options
+      ? [{ clause: cost.sacrifice_options, label: cost.label ?? "a permanent" }]
+      : [],
+  );
+}
+
+// castSacrificeClause is the first of them, or undefined.
 export function castSacrificeClause(
   card: CardView,
   choices: CastChoices | undefined,
 ): LegalTargetsView | undefined {
-  // ADR 0100: an either/or cost's chosen branch is the mandatory one.
-  const mandatory = castAdditionalCost(card, choices)?.sacrifice_options;
-  if (mandatory) return mandatory;
-  for (const index of choices?.optionalCosts ?? []) {
-    const offer = optionalCostsOf(card)[index];
-    if (offer?.sacrifice_options) return offer.sacrifice_options;
-  }
-  return undefined;
+  return castSacrificeCosts(card, choices)[0]?.clause;
 }
 
 // castSacrificeLabel is the prompt copy for that clause, as printed —
@@ -1550,16 +1552,7 @@ export function castSacrificeLabel(
   card: CardView | null,
   choices: CastChoices | undefined,
 ): string {
-  if (!card) return "a permanent";
-  const mandatory = castAdditionalCost(card, choices);
-  if (mandatory?.sacrifice_options) {
-    return mandatory.label ?? "a permanent";
-  }
-  for (const index of choices?.optionalCosts ?? []) {
-    const offer = optionalCostsOf(card)[index];
-    if (offer?.sacrifice_options) return offer.label ?? "a permanent";
-  }
-  return "a permanent";
+  return (card && castSacrificeCosts(card, choices)[0]?.label) || "a permanent";
 }
 
 // tapCostOf returns a card's convoke / waterbend clause, or

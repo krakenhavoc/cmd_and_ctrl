@@ -32,7 +32,7 @@ func init() {
 			effects.WhenThisEnters("Rix Maadi Reveler — discard a card, then draw a card (spectacle: discard your hand, then draw three cards)",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
-					if obj := ctx.Trigger().Object; obj != nil && obj.AltCost == "spectacle" {
+					if obj := ctx.Trigger().Object; obj != nil && effects.PaidSpectacle(obj.AltCost) {
 						if _, err := effects.DiscardWholeHand(g, ctx.Controller()); err != nil {
 							return err
 						}

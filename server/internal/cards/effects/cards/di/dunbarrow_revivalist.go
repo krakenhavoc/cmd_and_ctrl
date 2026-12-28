@@ -28,14 +28,14 @@ func init() {
 		Completeness:  effects.CompletenessFull,
 		OptionalCosts: []game.AdditionalCost{effects.G2Bargain()},
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisEnters("Dunbarrow Revivalist — you get a one-time boon; then if it was bargained, return a creature card from your graveyard to your hand",
+			effects.CapturingBargained(effects.WhenThisEnters("Dunbarrow Revivalist — you get a one-time boon; then if it was bargained, return a creature card from your graveyard to your hand",
 				effects.Do(effects.CreateEmblem{}, effects.If{Cond: effects.CondSourceWasBargained{}, Then: []effects.Applier{effects.ReturnChosenFromGraveyard{
 					Question: "Dunbarrow Revivalist — return a creature card from your graveyard to your hand",
 					Match:    func(c game.Card) bool { return c.IsCreature() },
 					Min:      1,
 					Max:      1,
 					ToHand:   true,
-				}}})),
+				}}}))),
 		},
 		Emblem: &effects.EmblemSpec{
 			Label:     "Dunbarrow Revivalist boon",

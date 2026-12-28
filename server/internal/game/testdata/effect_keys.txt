@@ -648,6 +648,7 @@ body regenerations-restored/extra-turn
 body remnant-of-the-rising-star/counters
 body renown/grow
 body repeated-reverberation/copy-twice
+body replicate/copy
 body repository-skaab/return
 body resplendent-marshal/counters
 body return/kari-zev-ragavan-to-hand

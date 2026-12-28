@@ -5,6 +5,7 @@ import {
   applyCastChoices,
   castIsForbidden,
   castSacrificeClause,
+  castSacrificeCosts,
   castSacrificeLabel,
   optionalCostLifeShort,
   optionalCostMaxTimes,
@@ -124,6 +125,30 @@ describe("the sacrifice clause a cast is paying", () => {
   it("is the claimed optional clause when the card has no mandatory one", () => {
     expect(castSacrificeClause(optional, { optionalCosts: [0] })?.cards).toEqual(["forest"]);
     expect(castSacrificeLabel(optional, { optionalCosts: [0] })).toBe("Buyback—Sacrifice a land");
+  });
+
+  // CR 702.153b: a printed casualty and Silverquill's are paid apart, and the
+  // server reads sacrifice_ids in this order.
+  it("lists every sacrifice the cast owes, mandatory first, then by index", () => {
+    const both = card({
+      additional_cost: mandatory.additional_cost,
+      optional_costs: [
+        { index: 0, key: "casualty", label: "Casualty 2", sacrifice_options: { cards: ["bear"] } },
+        {
+          index: 1,
+          key: "casualty",
+          label: "Casualty 1",
+          sacrifice_options: { cards: ["bear", "elf"] },
+        },
+      ],
+    });
+    expect(castSacrificeCosts(both, { optionalCosts: [1, 0] }).map((c) => c.label)).toEqual([
+      "Sacrifice a creature",
+      "Casualty 2",
+      "Casualty 1",
+    ]);
+    expect(castSacrificeCosts(both, { optionalCosts: [1] })).toHaveLength(2);
+    expect(castSacrificeCosts(card(), {})).toEqual([]);
   });
 
   it("ignores a claimed index the card does not offer", () => {
