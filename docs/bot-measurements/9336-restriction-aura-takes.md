@@ -1,8 +1,9 @@
 # #9336: a Pacifism is priced by what it takes (bot262, S75)
 
 Branch `feat/bot-r11-bot262-1`, stacked on `feat/bot-r11-bot258-2` (#9304,
-#9328), which is stacked on develop `6c1a0b8d3e`. Heuristic only: no engine,
-wire, snapshot, catalog or closure-field change.
+#9328), which is stacked on develop `6c1a0b8d3e`. Mostly heuristic, plus one
+additive wire field (`purpose.aura_restricts`, below). No snapshot, catalog
+card, closure-field or label change.
 
 ## What changed
 
@@ -20,11 +21,22 @@ wire, snapshot, catalog or closure-field change.
 
   Its triggered and static rows stay. A cast whose every target loses
   nothing is declined below passing, like #9304's.
-- **The wire's wording.** `effects.RestrictAttached` labels Pacifism's row
-  "Attached creature can't attack or block.", not the printed "Enchanted
-  creature". `restrictAuraRe` read only the printed text, so #9304's switch
-  never fired in a game. It reads both now. Arrest's row reaches the wire
-  as "Ability-changing effect", so Arrest is still unread (filed: #9478).
+- **What the Aura stops, on the wire.** #9304's reader matched the
+  Aura's static row with a regular expression, which #7519's ratchet
+  (`TestCardTextRegexesOnlyFall`) refuses, so `feat/bot-r11-bot258-2`
+  fails `docsguard` on its own. It also never matched a real card: the
+  wire's rows read "Attached creature can't attack or block." (Pacifism)
+  and "Ability-changing effect" (Arrest). `effects.RestrictAttached` now
+  records its bits on the static (`StaticAbility.AttachedRestricts`), and
+  `CardPurposeOf` derives `Purpose.AuraRestricts` for a harm Aura whose
+  every static only restricts. The wire sends it as
+  `purpose.aura_restricts` in the `restrictions` vocabulary: Pacifism and
+  Bound in Silence `cant_attack`, `cant_block`; Arrest those and
+  `cant_activate`, `cant_activate_mana`; Faith's Fetters three. Nothing is
+  declared per card. The heuristic reads that field, so
+  `restriction_aura.go` compiles no pattern, and Arrest and Faith's
+  Fetters are now read too. Arrest's row text is still generic for a
+  player (#9478).
 - **`Config.CantBlockNeedsAttacker`** (`cant_block_idle.go`), from the
   partial-removal audit below. A bare "can't block this turn" is also
   worth nothing off the bot's own turn, and on its turn when the bot has
@@ -59,9 +71,9 @@ and Sword of Feast and Famine.
 
 | run | result |
 |---|---|
-| head to head, `heuristic` against `heuristic-without:RestrictionAuraPricesWhatItTakes+CantBlockNeedsAttacker`, two chairs each, both seatings, rotated, lockstep, `--oracle-text --block-grace 0`; tables `boros-voltron,mono-green-stompy,mono-white-weenie,simic-ramp` (seeds 26200000–015) and `mono-white-weenie,gruul-counters,boros-voltron,mono-blue-artifacts` (26200100–115) | **31 / 64, 48.4% (Wilson 36.6–60.4%)**. Pairs 0 current / 1 baseline / 31 split. 31 of 32 deals play out the same in both seatings. 0 stalls |
-| the one changed deal (26200107) | replayed with a decision log, 2 Aura windows differ. Turn 4: Arrest (unread, so still priced as removal) went on Puresteel Paladin over Bound in Silence on it. Turn 5: Lyra, Archangel of Dawn was cast before Bound in Silence on Aurelia, not after. Neither is a clear error; the first is #9478's gap |
-| the same runs before the wording fix | 32 / 64, all 32 deals identical, the same Aura offers and casts: the switch never fired |
+| head to head, `heuristic` against `heuristic-without:RestrictionAuraPricesWhatItTakes+CantBlockNeedsAttacker`, two chairs each, both seatings, rotated, lockstep, `--oracle-text --block-grace 0`; tables `boros-voltron,mono-green-stompy,mono-white-weenie,simic-ramp` (seeds 26200000–015) and `mono-white-weenie,gruul-counters,boros-voltron,mono-blue-artifacts` (26200100–115) | **32 / 64, 50.0% (Wilson 38.1–61.9%)**. Pairs 2 current / 2 baseline / 28 split; 27 of 32 deals play out the same in both seatings. 0 stalls. Arrest offers 24 against 19 and casts 10 against 11: it now waits for a host whose abilities matter |
+| the same, before the purpose field (row text read, Arrest unread) | 31 / 64 (36.6–60.4%), pairs 0 / 1 / 31. The one changed deal (26200107), replayed with a decision log, had 2 differing Aura windows, neither a clear error: Arrest (then unread) on Puresteel Paladin over Bound in Silence on it, and Lyra cast before Bound in Silence on Aurelia |
+| the same, before the wording fix | 32 / 64, all 32 deals identical: the switch never fired |
 | `boteval strength --tables curated --seeds 4` against pin `7f9090ce8b6f`, branch and `--current heuristic-without:RestrictionAuraPricesWhatItTakes+CantBlockNeedsAttacker` | 14 / 24 both (58.3%, 38.8–75.5%, Elo +58), pairs 3 / 1 / 8 split on both |
 | strength suite | 2769 / 2960, judged 2363 / 2554, 0 new misses |
 
@@ -84,7 +96,7 @@ Bears 2/2, four seats, against passing (0.00). Prices are from this branch.
 | tap target creature, opponent's beginning of combat, bot at 8 | 0.00 | | **filed #9479**: a tap spell isn't priced by the attack it stops |
 | Into the Roil (bounce) | 10.78 | 3.48 | **filed #9477**: a bounce of a nontoken is priced as destroy |
 | Pacifism, the bot with two 3/3s | 11.28 | 3.98 | above Murder by the Aura's own card value; not filed |
-| Arrest | as removal | | **filed #9478**: its row is unreadable on the wire |
+| Arrest | by what it takes | | read through `aura_restricts` now; its row text is still generic (**filed #9478**) |
 
 Also filed from this round: #9480 (a death payoff row has no token-only
 filter, so Nadier's Nightblade is counted for nontoken deaths).
