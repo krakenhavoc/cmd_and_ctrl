@@ -1,8 +1,6 @@
 package cardsth
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -17,38 +15,26 @@ import (
 //	 it's the first combat phase of your turn, there is an additional
 //	 combat phase after this phase."
 //
-// Melee has no engine keyword, so it is written out as its own attack
-// trigger: it counts the distinct players the controller's attackers are
-// aimed at, read as the trigger resolves (the whole declaration is made
-// by then), and Tifa gets that many +1/+1. The damage trigger is the
-// shared one-per-player shape over power 7 or greater, read off the
-// damage source. The extra combat is added only in the turn's first
-// combat phase, so an added phase does not add another.
+// Melee is the engine keyword (CR 702.121), so it counts the opponents
+// attacked as declared this combat: a token put onto the battlefield
+// attacking adds nobody, and an attacker that has since left still counts
+// (#9647). The damage trigger is the shared one-per-player shape over power
+// 7 or greater, read off the damage source. The extra combat is added only
+// in the turn's first combat phase, so an added phase does not add another.
+//
+// The first row is the melee trigger she had before #9647, kept in its place
+// only because a saved game may hold it on the stack
+// (effects.RetiredMeleeRow). It never triggers.
 //
 // No simplification.
 func init() {
 	effects.Register(effects.Spec{
-		OracleID:     "0836c8d1-c453-4a3a-a52a-eb66839b8542",
-		Name:         "Tifa, Martial Artist",
-		Completeness: effects.CompletenessFull,
+		OracleID:        "0836c8d1-c453-4a3a-a52a-eb66839b8542",
+		Name:            "Tifa, Martial Artist",
+		Completeness:    effects.CompletenessFull,
+		PrintedKeywords: []string{game.KeywordMelee},
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverThisAttacks("Tifa, Martial Artist — Melee: +1/+1 until end of turn for each opponent you attacked this combat",
-				func(g *game.Game, item *game.StackItem) error {
-					attacked := map[uuid.UUID]bool{}
-					for _, c := range g.BattlefieldCardsForEffect() {
-						if c.Controller != item.Controller || c.AttackingTarget == uuid.Nil {
-							continue
-						}
-						if p := g.DefendingPlayerForAttackForEffect(c.AttackingTarget); p != uuid.Nil && g.IsOpponent(item.Controller, p) {
-							attacked[p] = true
-						}
-					}
-					n := len(attacked)
-					if n == 0 || !effects.OnBattlefield(g, item.SourceCardID) {
-						return nil
-					}
-					return effects.BoostUntilEOT{Target: item.SourceCardID, Power: n, Toughness: n, Label: "Tifa, Martial Artist — Melee"}.Apply(effects.NewContext(g, item))
-				}),
+			effects.RetiredMeleeRow("Tifa, Martial Artist — Melee: +1/+1 until end of turn for each opponent you attacked this combat"),
 			effects.WheneverOneOrMoreCreaturesYouControlDealCombatDamageToAPlayer(effects.PowerGE(7),
 				"Tifa, Martial Artist — untap all creatures you control; if it's the first combat phase of your turn, an additional combat phase",
 				func(g *game.Game, item *game.StackItem) error {

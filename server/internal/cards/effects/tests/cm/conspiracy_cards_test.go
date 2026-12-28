@@ -231,10 +231,10 @@ func TestWeightAdvantageStartsFaceUpAndWorks(t *testing.T) {
 	consBegin(t, g)
 	mine := effectstest.B12Creature(g, me.ID, "Wall", "Creature — Wall", 0, 6)
 	theirs := effectstest.B12Creature(g, g.Seats[1].ID, "Wall", "Creature — Wall", 0, 6)
-	if !effectstest.LayeredCard(t, g, mine).Effective().DamageByToughness {
+	if !effectstest.LayeredCard(t, g, mine).Effective().DamageByToughnessAlways {
 		t.Error("a creature you control does not assign combat damage by toughness")
 	}
-	if effectstest.LayeredCard(t, g, theirs).Effective().DamageByToughness {
+	if effectstest.LayeredCard(t, g, theirs).Effective().DamageByToughnessAlways {
 		t.Error("an opponent's creature assigns combat damage by toughness")
 	}
 }

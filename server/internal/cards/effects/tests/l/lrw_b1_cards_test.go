@@ -634,7 +634,7 @@ func TestLrwB1DoranMakesEveryCreatureDealDamageByToughness(t *testing.T) {
 	doran := effectstest.B12Push(g, me.ID, "Doran, the Siege Tower", "Legendary Creature — Treefolk Shaman", lrwB1DoranOracle, 0, 5)
 	theirs := effectstest.B12Creature(g, opp.ID, "Wall", "Creature — Wall", 0, 6)
 	for _, id := range []uuid.UUID{doran, theirs} {
-		if !effectstest.LayeredCard(t, g, id).Effective().DamageByToughness {
+		if !effectstest.LayeredCard(t, g, id).Effective().DamageByToughnessAlways {
 			t.Error("a creature does not assign combat damage by toughness")
 		}
 	}

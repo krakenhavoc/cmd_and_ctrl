@@ -182,10 +182,10 @@ func TestS82OldB007HuatliMakesYourCreaturesAssignDamageByToughnessOnly(t *testin
 	effectstest.S82Walker(g, me.ID, "Huatli, the Sun's Heart", oldB007Huatli, 7)
 	mine := effectstest.B12Creature(g, me.ID, "Wall", "Creature — Wall", 0, 4)
 	theirs := effectstest.B12Creature(g, opp.ID, "Wall", "Creature — Wall", 0, 4)
-	if !effectstest.GaLayered(t, g, mine).Effective().DamageByToughness {
+	if !effectstest.GaLayered(t, g, mine).Effective().DamageByToughnessAlways {
 		t.Error("my creature does not assign damage by toughness")
 	}
-	if effectstest.GaLayered(t, g, theirs).Effective().DamageByToughness {
+	if effectstest.GaLayered(t, g, theirs).Effective().DamageByToughnessAlways {
 		t.Error("an opponent's creature assigns damage by toughness")
 	}
 }

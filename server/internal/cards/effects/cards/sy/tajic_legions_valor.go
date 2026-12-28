@@ -23,8 +23,9 @@ import (
 // card is the one of the checked-in spellbook (the S7-18 seam,
 // spellbooks.go) with that mana value, read from its printed record (the
 // list has one card at each of mana values 1 to 5); with none, at six or
-// more counters, nothing is conjured. The conjured permanent gains haste and an attack
-// requirement until end of turn, as Legion Warboss's token does.
+// more counters, nothing is conjured. The conjured permanent gains haste until end
+// of turn; its attack requirement ends with this combat (CR 511.3), as Legion
+// Warboss's token's does.
 //
 // No simplification.
 func init() {
@@ -57,12 +58,24 @@ func init() {
 // tajicLegionsValorHaste is "It gains haste until end of turn and attacks
 // this combat if able." An on-disk key: never renamed, never reused.
 var tajicLegionsValorHaste = effects.CardTail("spellbook/tajic-legions-valor-haste", func(ctx *effects.Context, o game.TailOutcome) error {
+	combat, inCombat := effects.DurationUntilEndOfCombat(ctx)
 	for _, id := range o.IDs {
 		if err := (effects.ScopedEffectFor{
 			Target:   id,
-			Mods:     []game.Mod{game.AddKeywordsMod("haste"), game.AddAttackRequirementMod(uuid.Nil)},
+			Mods:     []game.Mod{game.AddKeywordsMod("haste")},
 			Duration: effects.DurationUntilEndOfTurn(ctx),
-			Label:    "Tajic, Legion's Valor — it gains haste and attacks this combat if able",
+			Label:    "Tajic, Legion's Valor — it gains haste",
+		}).Apply(ctx); err != nil {
+			return err
+		}
+		if !inCombat {
+			continue
+		}
+		if err := (effects.ScopedEffectFor{
+			Target:   id,
+			Mods:     []game.Mod{game.AddAttackRequirementMod(uuid.Nil)},
+			Duration: combat,
+			Label:    "Tajic, Legion's Valor — it attacks this combat if able",
 		}).Apply(ctx); err != nil {
 			return err
 		}

@@ -5069,3 +5069,17 @@ life.
 
 The heuristic reads it in `couldBlock` with `Config.ReadAttackerBars` (`aiseat/heuristic/blocker_bars.go`). The arena
 seats it off as `heuristic-attackbarsblind`.
+
+## Amendment (2026-12-28, [#9654](https://github.com/krakenhavoc/cmd_and_ctrl/issues/9654), [#9648](https://github.com/krakenhavoc/cmd_and_ctrl/issues/9648)): the attacker's own type, and one player's goads
+
+1. **An attacking or blocking creature that stops being a creature is removed from combat (CR 506.4).** Decision 37 made the
+   layer recompute the door for the attacked side's type. `removeTypeLostCombatantsLocked` (`game/attack_target.go`) runs
+   beside it for the creature itself: a Theros God whose devotion fell mid-combat had kept attacking and dealt its damage.
+   The removal is the ordinary `removeFromCombatLocked`, so a creature that is one again later in the combat stays out, and
+   an attacker the removed creature was blocking stays blocked (CR 509.1h). Only announced attackers and blockers are
+   looked at, as in Decision 36.
+2. **Decision 53's "two goads by one player are one set" holds across the marker and the continuous goads.** An Aura's goad
+   and a spell's goad by the same player, or two Auras, had counted twice in the CR 508.1d search, so with a second goader
+   the creature was wrongly barred from attacking the first. `attackRequirementsOfLocked` now lists one pair per goader.
+
+Nothing here is on the wire or on disk.

@@ -31,7 +31,7 @@ func init() {
 				return target.IsCreature() && target.Controller == source.Controller
 			},
 			Apply: func(c *game.Characteristic, _ *game.Card, _ *game.Game, _ *game.Card) {
-				c.DamageByToughness = true
+				c.DamageByToughnessAlways = true
 			},
 		}},
 		Activated: []effects.ActivatedAbility{{

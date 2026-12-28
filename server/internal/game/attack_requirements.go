@@ -344,8 +344,25 @@ func (g *Game) attackRequirementsOfLocked(c *Card, assign map[uuid.UUID]uuid.UUI
 	// The Kami Knight (S10-14): goad effects do nothing to a creature
 	// that can't be goaded, the marker and a continuous goad alike.
 	noGoad := goadsSuppressed(c)
+	// One player's goads are one set of CR 701.15b requirements however many
+	// effects made them (ADR 0045 Decision 53, #9648): two Auras, or an Aura
+	// and the marker, ask no more than one of them does. Different goaders
+	// still count apart.
+	type goadKey struct{ by, otherThan uuid.UUID }
+	var goaded map[goadKey]bool
+	firstGoad := func(by, otherThan uuid.UUID) bool {
+		k := goadKey{by, otherThan}
+		if goaded[k] {
+			return false
+		}
+		if goaded == nil {
+			goaded = map[goadKey]bool{}
+		}
+		goaded[k] = true
+		return true
+	}
 	for _, r := range c.Effective().AttackRequirements {
-		if noGoad && r.GoadedBy != uuid.Nil {
+		if r.GoadedBy != uuid.Nil && (noGoad || !firstGoad(r.GoadedBy, r.OtherThan)) {
 			continue
 		}
 		if r.AfterTurn > 0 && g.Turn.Seq <= r.AfterTurn {
@@ -366,10 +383,11 @@ func (g *Game) attackRequirementsOfLocked(c *Card, assign map[uuid.UUID]uuid.UUI
 		if noGoad {
 			break
 		}
-		out = append(out,
-			AttackRequirement{GoadedBy: gd.By},
-			AttackRequirement{GoadedBy: gd.By, OtherThan: gd.By},
-		)
+		for _, r := range [...]AttackRequirement{{GoadedBy: gd.By}, {GoadedBy: gd.By, OtherThan: gd.By}} {
+			if firstGoad(r.GoadedBy, r.OtherThan) {
+				out = append(out, r)
+			}
+		}
 	}
 	return out
 }

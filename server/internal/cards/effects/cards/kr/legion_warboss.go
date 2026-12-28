@@ -47,9 +47,9 @@ func init() {
 }
 
 // legionWarbossToken creates the 1/1 red Goblin and pins the printed
-// clause to that token, or to each one a doubler made: haste and "attacks this combat if able",
-// both until end of turn (ScopedEffectFor, not a static — see the
-// card comment).
+// clause to that token, or to each one a doubler made: haste until end of
+// turn, and "attacks this combat if able" until end of combat (#9646), as
+// effects on the token and not a static (see the card comment).
 func legionWarbossToken(g *game.Game, item *game.StackItem) error {
 	ctx := effects.NewContext(g, item)
 	return effects.CreateToken{Template: effects.RedGoblinToken(), N: 1, Then: effects.WithTheTokens{

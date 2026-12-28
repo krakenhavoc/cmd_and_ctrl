@@ -1447,6 +1447,9 @@ func (g *Game) recomputeLayersLocked() {
 	wasPassing := g.layerPassing
 	g.layerPassing = true
 	defer func() { g.layerPassing = wasPassing }()
+	// #9654: who is in combat as a creature, read before the pass, so the
+	// end of it can tell one that stopped being a creature.
+	combatants := g.combatantCreaturesLocked()
 	// S38 (ADR 0063): a "for as long as ~" duration is a condition
 	// the board can falsify at any moment — the source dies, it is
 	// flickered into a new object (CR 400.7), its controller changes
@@ -1541,6 +1544,9 @@ func (g *Game) recomputeLayersLocked() {
 	// so the pass that bump asks for finds nothing to rewrite and
 	// settles.
 	g.removeTypeLostAttackTargetsLocked()
+	// #9654: the same clause for the attacker and the blocker, a creature
+	// this pass left as no creature. After the store for the same reason.
+	g.removeTypeLostCombatantsLocked(combatants)
 	// #930: the control deltas are EMITTED here, after the store, and
 	// not from inside the walk that found them. EmitEvent dispatches
 	// to the listeners synchronously — the trigger harvester among

@@ -291,6 +291,69 @@ func (g *Game) removeTypeLostAttackTargetsLocked() {
 	}
 }
 
+// removeTypeLostCombatantsLocked is CR 506.4's type clause for the creature
+// itself (#9654, ADR 0045 Decision 37's amendment of 2026-12-28): an attacking
+// or blocking creature that stops being a creature is removed from combat. A
+// Theros God whose devotion fell deals no combat damage, and a creature that is
+// one again later in the same combat stays out.
+//
+// "Stops being" needs a before: `were` is combatantCreaturesLocked's answer as
+// this recompute began, and a creature declared as an attacker or blocker this
+// combat was one then (CR 508.1a, 509.1a), whatever has been cached since. A
+// permanent put onto the battlefield attacking may not be a creature for an
+// instant as it enters: Kaito, Bane of Nightmares by ninjutsu, before his
+// loyalty counters are on.
+//
+// Run beside removeTypeLostAttackTargetsLocked, once per layer recompute, for
+// its reasons. Only announced attackers and blockers: a staged declaration is
+// judged as it is locked in. An attacker the removed creature was blocking stays
+// blocked (CR 509.1h), which removeFromCombatLocked keeps.
+//
+// Caller must hold g.mu in write mode.
+func (g *Game) removeTypeLostCombatantsLocked(were []uuid.UUID) {
+	if (len(g.announcedAttacks) == 0 && len(g.announcedBlocks) == 0) || g.Battlefield == nil {
+		return
+	}
+	for i := range g.Battlefield.Cards {
+		c := &g.Battlefield.Cards[i]
+		if !g.announcedCombatantLocked(c) || c.IsCreature() {
+			continue
+		}
+		if slices.Contains(were, c.InstanceID) || g.DeclaredAsAttackerThisCombat(c) || g.DeclaredAsBlockerThisCombat(c) {
+			g.removeFromCombatLocked(c)
+		}
+	}
+}
+
+// combatantCreaturesLocked lists the announced attackers and blockers that the
+// last layer pass left as creatures. Nil, at no cost, outside combat.
+//
+// Caller must hold g.mu.
+func (g *Game) combatantCreaturesLocked() []uuid.UUID {
+	if (len(g.announcedAttacks) == 0 && len(g.announcedBlocks) == 0) || g.Battlefield == nil {
+		return nil
+	}
+	var out []uuid.UUID
+	for i := range g.Battlefield.Cards {
+		if c := &g.Battlefield.Cards[i]; g.announcedCombatantLocked(c) && c.IsCreature() {
+			out = append(out, c.InstanceID)
+		}
+	}
+	return out
+}
+
+// announcedCombatantLocked reports whether the permanent is an attacker or a
+// blocker whose declaration is locked in, or that was put into combat.
+//
+// Caller must hold g.mu.
+func (g *Game) announcedCombatantLocked(c *Card) bool {
+	if c.AttackingTarget != uuid.Nil && g.announcedAttacks[c.InstanceID] {
+		return true
+	}
+	_, announced := g.announcedBlocks[c.InstanceID]
+	return c.BlockingTarget != uuid.Nil && announced
+}
+
 // forgetAttackDefenderLocked drops one attacker's last-known defending
 // player. Caller must hold g.mu.
 func (g *Game) forgetAttackDefenderLocked(id uuid.UUID) {

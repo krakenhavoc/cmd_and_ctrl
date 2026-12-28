@@ -31,7 +31,10 @@ type WithTheTokens struct {
 	// of turn". "Except it has haste" is TokenCopyGainsHaste instead.
 	Gain     []string
 	UntilEOT bool
-	// AttacksIfAble is "attacks this combat if able", this turn.
+	// AttacksIfAble is "attacks this combat if able": it ends with the combat
+	// phase it was made in (CR 511.3), so it does not bind the token again in an
+	// additional combat this turn (#9646). Made outside a combat phase it is
+	// nothing (CR 611.2b).
 	AttacksIfAble bool
 
 	// Counters is "put N +1/+1 counters on it".
@@ -90,26 +93,28 @@ var thenWithTheTokens = CardTail("then/with-the-created-tokens", func(ctx *Conte
 	if len(o.IDs) > 1 {
 		them = "the tokens"
 	}
-	gain := func(mods []game.Mod, untilEOT bool, label string) error {
+	gain := func(mods []game.Mod, until func(uuid.UUID) game.Duration, label string) error {
 		for _, id := range o.IDs {
-			d := ctx.Game.PinnedTo(game.IndefiniteDuration(), id)
-			if untilEOT {
-				d = DurationUntilEndOfTurn(ctx)
-			}
-			if err := (ScopedEffectFor{Target: id, Mods: mods, Duration: d, Label: label}).Apply(ctx.AsGroupMember()); err != nil {
+			if err := (ScopedEffectFor{Target: id, Mods: mods, Duration: until(id), Label: label}).Apply(ctx.AsGroupMember()); err != nil {
 				return err
 			}
 		}
 		return nil
 	}
 	if len(o.Tail.Words) > 0 {
-		if err := gain([]game.Mod{game.AddKeywordsMod(o.Tail.Words...)}, has(withTokensUntilEOT),
+		until := func(id uuid.UUID) game.Duration {
+			if has(withTokensUntilEOT) {
+				return DurationUntilEndOfTurn(ctx)
+			}
+			return ctx.Game.PinnedTo(game.IndefiniteDuration(), id)
+		}
+		if err := gain([]game.Mod{game.AddKeywordsMod(o.Tail.Words...)}, until,
 			card+" — gains "+joinWords(o.Tail.Words)); err != nil {
 			return err
 		}
 	}
-	if has(withTokensAttacksIfAble) {
-		if err := gain([]game.Mod{game.AddAttackRequirementMod(uuid.Nil)}, true,
+	if d, inCombat := DurationUntilEndOfCombat(ctx); inCombat && has(withTokensAttacksIfAble) {
+		if err := gain([]game.Mod{game.AddAttackRequirementMod(uuid.Nil)}, func(uuid.UUID) game.Duration { return d },
 			card+" — attacks this combat if able"); err != nil {
 			return err
 		}

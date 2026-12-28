@@ -12,9 +12,10 @@ import (
 //	"Each creature assigns combat damage equal to its toughness rather
 //	 than its power."
 //
-// Ancient Lumberknot's damage-by-toughness mark, on every creature on the
-// battlefield, anyone's, with no condition: the rule CR 510.1a reads power
-// and Doran makes the whole table read toughness. A creature whose
+// The unconditional damage-by-toughness mark, on every creature on the
+// battlefield, anyone's: the rule CR 510.1a reads power and Doran makes the
+// whole table read toughness, even where that is the smaller number, so a 5/1
+// assigns 1 (#9645). A creature whose
 // toughness is 0 or less assigns no combat damage (CR 510.1a). Non-combat
 // damage still uses power.
 //
@@ -31,7 +32,7 @@ func init() {
 				return target.IsCreature()
 			},
 			Apply: func(c *game.Characteristic, _ *game.Card, _ *game.Game, _ *game.Card) {
-				c.DamageByToughness = true
+				c.DamageByToughnessAlways = true
 			},
 		}},
 	})
