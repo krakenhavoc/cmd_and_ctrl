@@ -15,13 +15,18 @@ import (
 // filter is the shared landfall helper, so "a land YOU control"
 // excludes an opponent's land drop and includes a land that entered
 // under your control from anywhere — played, fetched or reanimated.
+//
+// The row declares its proliferate (LandfallPayoff.Proliferate, #9587),
+// so the bot reads the Sage as a landfall payoff and casts it before the
+// turn's land drop.
 func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "b45fdeab-00cc-4422-af9f-66f30a880a7c",
 		Name:         "Evolution Sage",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Landfall("Evolution Sage — proliferate (landfall)", effects.Do(effects.Proliferate{})),
+			effects.LandfallPaying("Evolution Sage — proliferate (landfall)",
+				game.LandfallPayoff{Proliferate: 1}, effects.Do(effects.Proliferate{})),
 		},
 	})
 }

@@ -41,6 +41,9 @@ func landfallRowRead(cfg Config, l *protocol.LandfallPayoffView) bool {
 	if !cfg.LandfallQuestCounters && l.QuestCounters > 0 {
 		return false
 	}
+	if !cfg.LandfallProliferate && l.Proliferate > 0 {
+		return false
+	}
 	return cfg.LandfallPayoffKinds || !landfallRowHasKinds(l)
 }
 

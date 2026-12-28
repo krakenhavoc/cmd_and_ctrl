@@ -133,6 +133,7 @@ func (st *state) landfallRowValue(cfg Config, l *protocol.LandfallPayoffView) fl
 	}
 	v += st.w.Energy * float64(l.Energy)
 	v += cfg.DamageToOpponent * float64(l.DamageEachOpponent*len(st.opps))
+	v += st.landfallProliferateValue(cfg, l)
 	return st.landfallKindsAdjust(cfg, l, v)
 }
 
