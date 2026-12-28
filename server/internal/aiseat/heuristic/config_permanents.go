@@ -418,6 +418,12 @@ type PermanentConfig struct {
 	// rule 906.11). On in DefaultConfig; off in BaselineConfig and the
 	// arena's `heuristic-without:SignatureBeforeOathbreakerExit`.
 	SignatureBeforeOathbreakerExit bool
+	// SignatureKeepsItsTax counts each {2} of tax a signature spell cast
+	// from the command zone pays as one more card spent in the counter
+	// and answer keep rules (signature_tax_keep.go, rule 906.11). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:SignatureKeepsItsTax`.
+	SignatureKeepsItsTax bool
 	// PriceSacOutlets prices a permanent whose only mana abilities
 	// sacrifice another permanent (Ashnod's Altar) as a utility permanent
 	// and a sacrifice outlet for the bot's death payoffs, not as a mana
@@ -619,6 +625,8 @@ func permanentDefaults(c *PermanentConfig) {
 	c.PriceExposedLoyalty = true
 	// #8690: the signature spell before its Oathbreaker's last loyalty.
 	c.SignatureBeforeOathbreakerExit = true
+	// The signature spell's tax in its keep bar.
+	c.SignatureKeepsItsTax = true
 	c.DeathsAnyCreature = true
 	// #6655: an enters effect that does nothing now.
 	c.ChargeIdleEnters = true
@@ -724,6 +732,7 @@ func permanentBaseline(c *PermanentConfig) {
 	c.PricePlaneswalkerLoyalty = false
 	c.PriceExposedLoyalty = false
 	c.SignatureBeforeOathbreakerExit = false
+	c.SignatureKeepsItsTax = false
 	c.PriceSacOutlets = false
 	c.PriceEngineYield = false
 	c.DeathsAnyCreature = false

@@ -230,6 +230,8 @@ func (p *Policy) keepsCounter(st *state, m legal.Move) bool {
 			}
 		}
 	}
+	// signature_tax_keep.go: a signature spell's tax is a card spent too.
+	cards += p.signatureTaxCards(st, card, cp.FromZone)
 	// #7976 (alt_cost_sacrifice.go): Flare of Denial's sacrificed creature
 	// is a card spent too, and a save it pays for is no save.
 	paid := p.altSacrificed(st, card, cp)
