@@ -60,6 +60,13 @@ type LifeConfig struct {
 	// (cast_punisher.go, #8273). On in DefaultConfig; off in BaselineConfig
 	// and the arena's `heuristic-without:PriceCastPunishers`.
 	PriceCastPunishers bool
+	// DeclineExtraTurnLoss refuses a cast that gives the bot an extra turn
+	// and loses it the game at that turn's end step (Chance for Glory,
+	// Final Fortune), unless the bot's creatures' power covers every open
+	// opponent's life (extra_turn_loss.go, #9676). On in DefaultConfig;
+	// off in BaselineConfig and the arena's
+	// `heuristic-without:DeclineExtraTurnLoss`.
+	DeclineExtraTurnLoss bool
 	// PriceTargetPunishers charges a cast, an activation or a trigger's
 	// pick the life the "becomes the target of a spell or ability" triggers
 	// of its targets take from the bot (Giggling Skitterspike, Bonecrusher
@@ -460,6 +467,8 @@ func lifeDefaults(c *LifeConfig) {
 	c.FoodKeptAsFuel = true
 	// #8273: a cast under an opponent's Kaervek costs its mana value.
 	c.PriceCastPunishers = true
+	// #9676: and one whose extra turn ends in the bot's loss.
+	c.DeclineExtraTurnLoss = true
 	// #9045: and a pick its target's own trigger punishes, that damage.
 	c.PriceTargetPunishers = true
 	// #9415: nor a creature that is its last life under a Blood Seeker.
@@ -507,6 +516,7 @@ func lifeBaseline(c *LifeConfig) {
 	c.PricePlayerPickGains = false
 	c.ChargeOwnCastLife = false
 	c.PriceCastPunishers = false
+	c.DeclineExtraTurnLoss = false
 	c.PriceTargetPunishers = false
 	c.RefuseFatalEntries = false
 	c.PriceSylvanPick = false

@@ -185,7 +185,7 @@ func (st *state) newManaKeep(mm manaModel) *manaKeep {
 			if (!instant && !ownMain) || hasManalessAlternative(c) {
 				continue
 			}
-			cost := parseManaCost(c.ManaCost, 0)
+			cost := st.heldManaCost(c)
 			if cost.total() == 0 {
 				continue
 			}

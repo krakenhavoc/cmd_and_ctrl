@@ -819,8 +819,9 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 				v += st.cardValue(p.cfg, c)
 			} else {
 				// The bot's own card: what keeping it is worth
-				// (card_choices.go, #2691).
-				v -= st.keepFromDiscard(p.cfg, c)
+				// (card_choices.go, #2691), against the hand the
+				// answer keeps plus it (#9689, prompt_kept_hand.go).
+				v -= st.namedKeepFromDiscard(p.cfg, c, cp.CardIDs)
 			}
 			if sign < 0 {
 				// A discard the bot's own payoffs pay for
@@ -1876,6 +1877,7 @@ func (st *state) valueKeptInHand(cfg Config, ch *protocol.PendingChoiceView, nam
 		held[hand[i].InstanceID] = &hand[i]
 	}
 	var kept float64
+	var keeps []*protocol.CardView
 	for i := range ch.Options {
 		id := ch.Options[i].InstanceID
 		c := held[id]
@@ -1896,11 +1898,19 @@ func (st *state) valueKeptInHand(cfg Config, ch *protocol.PendingChoiceView, nam
 			kept -= st.heldUpCost(id)
 			continue
 		}
-		if !manifest && strings.Contains(strings.ToLower(ch.Reason), "discard") {
+		keeps = append(keeps, c)
+	}
+	discard := !manifest && strings.Contains(strings.ToLower(ch.Reason), "discard")
+	for _, c := range keeps {
+		if discard {
 			kept += st.keepFromDiscard(cfg, c)
 			continue
 		}
 		kept += st.handKeepValue(cfg, c)
+	}
+	if !manifest {
+		// #9689 (prompt_kept_hand.go): a land discarded beside other lands.
+		kept -= st.namedLandsExtra(cfg, named)
 	}
 	return kept, true
 }

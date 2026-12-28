@@ -432,6 +432,9 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 		// #8273: and the life an opponent's Kaervek may take for it
 		// (cast_punisher.go).
 		v, reason = p.chargeCastPunishers(st, m, v, reason)
+		// #9676 (extra_turn_loss.go): and the game Chance for Glory's
+		// extra turn gives away.
+		v, reason = p.chargeExtraTurnLoss(st, m, v, reason)
 		// #9047 (chalice_counters.go): and the bot's own cards a Chalice
 		// of the Void at this X would counter.
 		v, reason = p.chargeChaliceLockout(st, m, v, reason)
@@ -2267,6 +2270,14 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 			v += dv
 			finisherWhy += why
 		}
+		// #9679 (graveyard_lock.go): Rest in Peace, by the graveyards
+		// and the bot's own death triggers it takes.
+		if gv, ok := p.graveyardLockValue(st, card); ok {
+			if gv < 0 {
+				return graveyardLockDeclined, "cast declined: it takes more of the bot's own graveyard and death triggers than the opponents'"
+			}
+			v += gv
+		}
 		// #6923 (mass_return.go): Living Death's returns, by whose
 		// creatures come back and what their entries deal the bot.
 		if mv, refuse := p.massReturnValue(st, card); refuse {
@@ -2511,6 +2522,12 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 	if sv := p.stormCopiesValue(st, card, effectV, targetV); sv > 0 {
 		v += sv
 		reason += " (with its storm copies)"
+	}
+	// #9665: and each copy the bot's own copy-on-cast engines make of it
+	// (cast_copy_engines.go).
+	if cv := p.castCopyEnginesValue(st, card, effectV, targetV, p.stormCopiesPriced(st, card)); cv > 0 {
+		v += cv
+		reason += " (with the copies its engines make)"
 	}
 	// #4976: Hatred's X is paid in life and is the +X/+0 priced above.
 	if life, refuse := p.pumpXLifeCost(st, card, cp, targets); refuse {

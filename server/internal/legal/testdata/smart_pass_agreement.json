@@ -38263,6 +38263,7 @@
                 "sorcery_speed": true,
                 "loyalty_cost": -10,
                 "purpose": {
+                  "extra_turns": 2,
                   "answers": [
                     "value"
                   ]
@@ -38301,6 +38302,7 @@
                 "kind": "activated",
                 "label": "−10: Take two extra turns after this one.",
                 "purpose": {
+                  "extra_turns": 2,
                   "answers": [
                     "value"
                   ]
@@ -38887,6 +38889,7 @@
                 "sorcery_speed": true,
                 "loyalty_cost": -10,
                 "purpose": {
+                  "extra_turns": 2,
                   "answers": [
                     "value"
                   ]
@@ -38925,6 +38928,7 @@
                 "kind": "activated",
                 "label": "−10: Take two extra turns after this one.",
                 "purpose": {
+                  "extra_turns": 2,
                   "answers": [
                     "value"
                   ]

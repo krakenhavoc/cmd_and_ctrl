@@ -3537,11 +3537,23 @@ func altCostLabel(g *game.Game, offer *game.AlternativeCost, paid []uuid.UUID) s
 		}
 		// The verb is the component's, not a generic "paying": a Daze
 		// that logged "exiling Island" would be describing a different
-		// card.
+		// card. The cases follow the precedence of the game's own
+		// cardComponent and beholdComponent, so the verb is the one the
+		// named cards are paid with (#9598: emerge and Dread Return's
+		// flashback sacrifice, CR 702.119a; jump-start discards, CR
+		// 702.133a; a behold reveals or chooses, CR 701.4a).
 		verb := ", exiling "
 		switch {
+		case offer.Behold != nil:
+			verb = ", beholding "
+		case offer.ExileFromHand != nil:
+		case offer.DiscardFromHand != nil:
+			verb = ", discarding "
 		case offer.ReturnToHand != nil:
 			verb = ", returning "
+		case offer.ExileFromGraveyard != nil:
+		case offer.Sacrifice != nil:
+			verb = ", sacrificing "
 		case offer.TapOthers != nil:
 			verb = ", tapping "
 		}

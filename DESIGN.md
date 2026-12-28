@@ -144,6 +144,16 @@ seat hues by hand. A combat line stays `--attack`, and a small cap in the
 attacking seat's colour sits where it leaves the creature (#4327), so a seat
 colour never stands in for the attack signal.
 
+At a team table (Two-Headed Giant, Emperor) each team sits together, your
+teammates beside you in the bottom row and the other team across, in every table
+layout (#9950, CR 810.3). A team's colour is the seat colour of its first seat in
+Two-Headed Giant (`teamColor` in [`lib/teams.ts`](client/src/lib/teams.ts): team 1
+blue, team 2 orange): a 2px band along the edge each of its seats turns to the
+table's middle, its tag beside each player's name ("Your team" on yours), and its
+plate (`board/TeamPlate.svelte`) where its seats meet. In Two-Headed Giant the
+plate says the team's shared life and poison once, and the seats don't repeat it;
+the dock's attack and target rows lead each team's players with "Team 2 · 24 life".
+
 ### Colour identity
 
 `--identity-w`, `-u`, `-b`, `-r`, `-g`, `-c` (`#eadb9c`, `#3f8fe0`, `#8d6fb3`,

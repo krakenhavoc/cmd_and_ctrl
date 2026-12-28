@@ -43,10 +43,13 @@
   import { boardChoicePick, isBoardPickable, pickOnBoard } from "../../boardChoicePick";
   import {
     OPPONENT_POSITIONS,
+    isTeamTable,
     seatIsFlipped,
     seatPlacements,
     type SeatPosition,
   } from "../../cardTypes";
+  import { teamColor, teamPlates } from "../../teams";
+  import TeamPlate from "./TeamPlate.svelte";
   import { gameFinished } from "../../match";
   import { consideringDelayMs, isResponseWindowFor, responseWindowKey } from "../../considering";
   import { activeSeatIDs, prioritySeatID as prioritySeatOf } from "../../turnSeats";
@@ -670,6 +673,23 @@
   const opponentCount = $derived(
     placements ? OPPONENT_POSITIONS.filter((p) => placements[p]).length : 0,
   );
+  // #9950: a team sits together (CR 810.3). At a team table the board
+  // keeps the quadrant arrangement whatever the layout setting says: your
+  // teammates in the bottom row beside you, the opposing team across the
+  // top (seatPlacements), each team under its plate.
+  const teamTable = $derived(!isSpectator && isTeamTable(view.seats, viewerID));
+  const plates = $derived(
+    teamTable ? teamPlates(view.seats, view.teams, viewerID, view.turn.active_team) : [],
+  );
+  // Whether a slot's panel is drawn across the table. A team table is
+  // always on the quadrant templates, so its top row is the one flipped.
+  function flippedAt(pos: SeatPosition): boolean {
+    return seatIsFlipped(
+      pos,
+      opponentCount,
+      !teamTable && opponentsInARow($settings.display.tableLayout),
+    );
+  }
 
   // Group battlefield cards by controller so each panel only sees
   // its own slice. Done once per snapshot.
@@ -4921,7 +4941,10 @@
     return decideReflow(opponents, {
       style: $settings.display.expandStyle,
       expandActivePlayer: expansionSettingsFor($settings.display).expandActivePlayer,
-      opponentsShareRow: opponentsInARow($settings.display.tableLayout) || opponentCount === 2,
+      // A team table keeps its teams apart, so its opponents share no row
+      // with your teammate and the reflow stands down (#9950).
+      opponentsShareRow:
+        !teamTable && (opponentsInARow($settings.display.tableLayout) || opponentCount === 2),
       spectator: isSpectator,
     });
   });
@@ -5340,7 +5363,7 @@
     <PlayerPanel
       {seat}
       isSelf={pos === "self"}
-      flipped={seatIsFlipped(pos, opponentCount, opponentsInARow($settings.display.tableLayout))}
+      flipped={flippedAt(pos)}
       {expanded}
       turnChip={expanded ? (reflowChips.get(seat.id) ?? null) : null}
       isActive={turnSeatIDs.has(seat.id)}
@@ -5398,6 +5421,7 @@
   aria-disabled={disabled}
   data-opp-count={opponentCount}
   data-seat-count={view.seats.length}
+  data-team-table={teamTable ? "" : undefined}
   data-reflow={reflow ? "" : undefined}
   style:grid-template-columns={reflowLayout?.columns}
   style:grid-template-rows={reflowLayout?.rows}
@@ -5423,6 +5447,9 @@
           class:reflow-odd={view.turn.number % 2 === 1}
           data-pos={pos}
           style:grid-area={pos}
+          data-team={teamTable ? seat.team : undefined}
+          data-team-edge={teamTable ? (flippedAt(pos) ? "bottom" : "top") : undefined}
+          style:--team-color={teamTable && seat.team ? teamColor(seat.team) : undefined}
         >
           {#if avatarCard || decision.rendering === "summary"}
             <SeatSummary
@@ -5453,6 +5480,19 @@
           {/if}
         </div>
       {/if}
+    {/each}
+    {#each plates as plate (plate.team)}
+      <!-- #9950: each team's plate where its players meet, yours at the
+           top edge of the bottom row and the other team's at the foot of
+           the top row, so both sit by the table's middle. -->
+      <div class="team-plate-cell" class:mine={plate.mine}>
+        <TeamPlate
+          {plate}
+          onChangeLife={plate.mine && plate.life !== undefined && viewerID && !disabled
+            ? (delta) => guardedSendAction("change_life", { delta }, viewerID)
+            : undefined}
+        />
+      </div>
     {/each}
   {:else}
     <!-- Spectator path: uniform grid, all upright, equal real estate. -->
@@ -7050,6 +7090,64 @@
     grid-template-areas:
       "next across across_next"
       "self self   self";
+  }
+
+  /* #9950: a team table seats each team together (CR 810.3) in every
+     layout: your teammates in the bottom row beside you, the opposing
+     team across the top, as the quadrant templates above do. These rules
+     outrank the row and focus layouts' (one more attribute). */
+  :global(:root[data-table-layout]) .board[data-team-table][data-opp-count="3"] {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: minmax(0, 0.7fr) minmax(0, 1.3fr);
+    grid-template-areas:
+      "across across_next"
+      "next   self";
+  }
+  :global(:root[data-table-layout]) .board[data-team-table][data-opp-count="5"] {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-template-rows: minmax(0, 0.7fr) minmax(0, 1.3fr);
+    grid-template-areas:
+      "across_next across_next across_next across_next far  far  far  far  far_next far_next far_next far_next"
+      "across      across      across      next        next next self self self     self     self     self";
+  }
+  /* The team band: a line in the team's colour along the edge each seat
+     turns to the table's middle, so a team's seats read as one side. */
+  .slot[data-team]::after {
+    content: "";
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    height: 2px;
+    border-radius: 1px;
+    background: color-mix(in srgb, var(--team-color) 70%, transparent);
+    pointer-events: none;
+    z-index: 1;
+  }
+  .slot[data-team-edge="top"]::after {
+    top: 0;
+  }
+  .slot[data-team-edge="bottom"]::after {
+    bottom: 0;
+  }
+  /* The team plates sit by the table's middle, one each side of it, over
+     the seam between each team's seats: the other team's at the foot of
+     the top row, yours at the head of the bottom row. */
+  .team-plate-cell {
+    grid-row: 1;
+    grid-column: 1 / -1;
+    align-self: end;
+    justify-self: center;
+    z-index: 3;
+    margin-bottom: 3px;
+    pointer-events: none;
+  }
+  .team-plate-cell.mine {
+    grid-row: 2;
+    align-self: start;
+    margin: 3px 0 0;
+  }
+  .team-plate-cell > :global(*) {
+    pointer-events: auto;
   }
 
   /* Top-row opponents are laid out flipped (hand at the top edge,

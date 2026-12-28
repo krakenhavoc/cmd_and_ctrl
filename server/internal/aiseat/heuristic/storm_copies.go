@@ -65,6 +65,15 @@ func (p *Policy) stormCopiesValue(st *state, card *protocol.CardView, effectV, t
 	return float64(n) * per
 }
 
+// stormCopiesPriced is how many storm copies stormCopiesValue prices for
+// a cast of card now, so the copy engines' copies share its cap.
+func (p *Policy) stormCopiesPriced(st *state, card *protocol.CardView) int {
+	if !p.cfg.PriceStormCopies || card == nil || card.Purpose == nil || card.Purpose.Storm <= 0 {
+		return 0
+	}
+	return min(st.spellsCastThisTurn()*card.Purpose.Storm, p.cfg.StormCopyCap)
+}
+
 // stormLift is what the turn plan's members cast before a storm member
 // add to it, in order: one copy each (Purpose.Storm copies, for two
 // triggers), as castEngineLift prices an engine's yield off the members

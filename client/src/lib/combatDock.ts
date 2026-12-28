@@ -39,6 +39,7 @@ import type { DockAction, DockRefusal, DockRequest } from "./dock";
 import { L } from "./labels";
 import { ENLIST_NOTE, enlistOptionLabel, type EnlistOption } from "./enlist";
 import { nameList } from "./openingRoll";
+import { groupByTeam, teamGroupLead } from "./teams";
 import type { CardView, GameView, PlayerView } from "./protocol";
 
 export interface AttackRowInput {
@@ -147,8 +148,17 @@ function attackRow(input: AttackRowInput): { lead?: string; row: DockAction[] } 
   // all", so the control always says who gets hit. Nothing spreads an
   // attack.
   const row: DockAction[] = [];
-  for (const opp of plan.defenders) {
+  // #9950: at a team table each team's players sit together under the
+  // team's lead, with its shared life where it has one (CR 805.10b: the
+  // attack is still at one player; CR 810.9: the damage comes off the
+  // team's total).
+  let lastTeam: number | undefined;
+  for (const opp of groupByTeam(plan.defenders)) {
+    const groupLead =
+      opp.team && opp.team !== lastTeam ? teamGroupLead(view.teams, opp) : undefined;
+    lastTeam = opp.team;
     row.push({
+      ...(groupLead ? { groupLead } : {}),
       id: `attack-all:${opp.id}`,
       label: seatLabel(opp),
       note: attackTaxText(view, opp.id) || undefined,
