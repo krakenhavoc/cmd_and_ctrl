@@ -27,15 +27,20 @@ func init() {
 			effects.InterveningIf(effects.CondBoard{
 				Name: "this creature regenerated this turn",
 				Test: func(ctx *effects.Context) bool {
-					return effects.OldB819TimesRegeneratedThisTurn(ctx.Game, ctx.Source()) > 0
+					ref, ok := ctx.SourceRef()
+					return ok && effects.OldB819TimesRegeneratedThisTurn(ctx.Game, ref) > 0
 				},
 			}, effects.On(game.EventBeginEndStep, effects.AllOf(effects.AnyPlayer,
 				func(_ game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-					return effects.OldB819TimesRegeneratedThisTurn(g, source.InstanceID) > 0
+					return effects.OldB819TimesRegeneratedThisTurn(g, effects.ObjectRefOf(source)) > 0
 				}),
 				"Spiny Starfish — create a 0/1 blue Starfish creature token for each time it regenerated this turn",
 				func(g *game.Game, item *game.StackItem) error {
-					n := effects.OldB819TimesRegeneratedThisTurn(g, item.SourceCardID)
+					ref, ok := g.SourceObjectForEffect(item)
+					if !ok {
+						return nil
+					}
+					n := effects.OldB819TimesRegeneratedThisTurn(g, ref)
 					if n <= 0 {
 						return nil
 					}

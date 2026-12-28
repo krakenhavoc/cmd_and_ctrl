@@ -21,7 +21,10 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.InterveningIf(effects.CondBoard{
 				Name: "it was blocked this turn",
-				Test: func(ctx *effects.Context) bool { return effects.OldB820WasBlockedThisTurn(ctx.Game, ctx.Source()) },
+				Test: func(ctx *effects.Context) bool {
+					ref, ok := ctx.SourceRef()
+					return ok && effects.OldB820WasBlockedThisTurn(ctx.Game, ref)
+				},
 			}, effects.WhenThisDies("Fyndhorn Druid — you gain 4 life", effects.Do(effects.GainLife{Amount: 4}))),
 		},
 	})

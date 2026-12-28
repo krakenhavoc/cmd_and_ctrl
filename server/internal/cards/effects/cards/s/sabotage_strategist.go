@@ -59,7 +59,7 @@ func sabotageStrategistShrink(g *game.Game, item *game.StackItem) error {
 			continue
 		}
 		seen[ev.CardID] = true
-		if !effects.OnBattlefield(g, ev.CardID) {
+		if !effects.OnBattlefield(g, ev.CardID) || effects.MovedSince(g, ev.CardID, ev.Seq) {
 			continue
 		}
 		if err := (effects.BoostUntilEOT{Target: ev.CardID, Power: -1, Label: "Sabotage Strategist — -1/-0"}).Apply(ctx); err != nil {

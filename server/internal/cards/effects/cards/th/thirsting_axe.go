@@ -44,7 +44,7 @@ func creatureIdle(g *game.Game, host *game.Card) bool {
 	if host == nil {
 		return false
 	}
-	for _, ev := range g.EventsThisTurn() {
+	for _, ev := range effects.EventsOfPermanentThisTurn(g, effects.ObjectRefOf(host)) {
 		if ev.Kind == game.EventDealDamage && ev.Combat && ev.Amount > 0 && ev.Source == host.InstanceID {
 			if c, ok := g.LookupCardForEffect(ev.Target); ok && c.IsCreature() {
 				return false

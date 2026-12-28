@@ -44,7 +44,8 @@ var freeRangeChickenRolled = effects.CardTail("dice/free-range-chicken", func(ct
 		return nil
 	}
 	self := ctx.Source()
-	if _, ok := effects.BattlefieldCardForEffect(ctx.Game, self); !ok {
+	chicken, ok := effects.BattlefieldCardForEffect(ctx.Game, self)
+	if !ok {
 		return nil
 	}
 	total := 0
@@ -60,7 +61,7 @@ var freeRangeChickenRolled = effects.CardTail("dice/free-range-chicken", func(ct
 	// per activation, the latest being this roll.
 	byBatch := map[uint64]int{}
 	var latest uint64
-	for _, ev := range ctx.Game.EventsThisTurn() {
+	for _, ev := range effects.EventsOfPermanentThisTurn(ctx.Game, effects.ObjectRefOf(&chicken)) {
 		if ev.Kind != game.EventRollDie || ev.Source != self || ev.Actor != ctx.Controller() || ev.PlanarFace != "" {
 			continue
 		}

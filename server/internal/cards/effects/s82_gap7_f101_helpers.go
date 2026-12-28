@@ -112,7 +112,7 @@ func Gap7F101BatchCreatures(g *game.Game, ev game.Event, you uuid.UUID) []uuid.U
 		if !ok || !c.IsCreature() || c.Controller != you {
 			continue
 		}
-		if z := g.FindCardZoneForEffect(e.CardID); z == nil || z.Kind != game.ZoneBattlefield {
+		if z := g.FindCardZoneForEffect(e.CardID); z == nil || z.Kind != game.ZoneBattlefield || MovedSince(g, e.CardID, e.Seq) {
 			continue
 		}
 		seen[e.CardID] = true

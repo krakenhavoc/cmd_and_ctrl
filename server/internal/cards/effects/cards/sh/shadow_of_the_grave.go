@@ -13,8 +13,9 @@ import (
 //
 // Cycling's cost is to discard the card (CR 702.29d), so every card cycled or
 // discarded is one EventDiscardCard by this player; each such card still in
-// the graveyard as the spell resolves returns, and one that has already left
-// (or came back and went elsewhere, a new object, CR 400.7) does not.
+// the graveyard as the spell resolves returns, a madness card you declined to
+// cast included (CR 702.35c), and one that has left since does not, even if some
+// other move put it back there (a new object, CR 400.7).
 //
 // No simplification.
 func init() {
@@ -31,7 +32,8 @@ func init() {
 					continue
 				}
 				seen[ev.CardID.String()] = true
-				if z := ctx.Game.FindCardZoneForEffect(ev.CardID); z == nil || z.Kind != game.ZoneGraveyard {
+				if z := ctx.Game.FindCardZoneForEffect(ev.CardID); z == nil || z.Kind != game.ZoneGraveyard ||
+					!effects.DiscardedIntoGraveyardThisTurn(ctx.Game, ev.CardID) {
 					continue
 				}
 				if err := (effects.ReturnFromGraveyard{Target: ev.CardID, Dest: game.ZoneHand}).Apply(ctx); err != nil {

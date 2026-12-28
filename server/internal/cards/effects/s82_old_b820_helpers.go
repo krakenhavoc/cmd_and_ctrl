@@ -16,10 +16,11 @@ func OldB820SacrificeSupertypeSubtype(label, supertype, subtype string) game.Sac
 }
 
 // OldB820WasBlockedThisTurn is "it was blocked this turn": some block made
-// this turn names the object `id` as the attacker.
-func OldB820WasBlockedThisTurn(g *game.Game, id uuid.UUID) bool {
+// this turn names the object `ref` as the attacker, not an earlier object of the same
+// card (CR 400.7).
+func OldB820WasBlockedThisTurn(g *game.Game, ref game.ObjectRef) bool {
 	for _, b := range g.TurnTally.CombatBlocks {
-		if b.Attacker.ID == id {
+		if b.Attacker == ref {
 			return true
 		}
 	}
