@@ -116,7 +116,8 @@ func (st *state) firingRowYield(cfg Config, c *protocol.CardView, pp *protocol.P
 	case "your_end_step":
 		// #8070 (end_step_tokens.go): Demonic Covenant's 5/5 flier;
 		// #8388 (end_step_discover.go): Chimil's discover 5.
-		return st.endStepTokensYield(cfg, pp, once) + st.endStepDiscoverYield(cfg, pp)
+		// #7916: Whisperwood Elemental's manifest.
+		return st.endStepTokensYield(cfg, pp, once) + st.endStepDiscoverYield(cfg, pp) + st.endStepFaceDownYield(cfg, pp)
 	case "your_first_main":
 		// #7654 (first_main_rows.go): Black Market Connections.
 		return st.firstMainYield(cfg, pp, once, st.me)
@@ -206,7 +207,8 @@ func (st *state) firingValue(cfg Config, pp *protocol.PurposeView) float64 {
 	if pp.CreatureTokens > 0 {
 		v += float64(pp.CreatureTokens) * st.creatureEnterPayoff(cfg)
 	}
-	return v
+	// #7916 (face_down_body.go): the face-down 2/2s it puts down.
+	return v + st.faceDownFiring(cfg, pp)
 }
 
 // hasAttackers reports whether the bot has, or card c will make, a

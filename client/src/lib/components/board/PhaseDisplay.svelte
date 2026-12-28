@@ -46,6 +46,7 @@
   import { QUIET_ANNOUNCER, announceArrival, type ReadyAnnouncer } from "../../legalActions";
   import { L } from "../../labels";
   import { activeTeamSeats } from "../../teams";
+  import { isActivePlayer } from "../../turnSeats";
   import { dayNightChip } from "../../dayNight";
   import { attackDirectionLines } from "../../attackDirection";
 
@@ -134,9 +135,7 @@
     turnLine = untrack(() => ({ key, text: turnAnnouncement() }));
   });
   function turnAnnouncement(): string {
-    const mine = activeTeam.length
-      ? activeTeam.some((p) => p.id === viewerId)
-      : !!viewerId && activePlayer?.id === viewerId;
+    const mine = isActivePlayer({ turn, seats }, viewerId);
     const whose = mine
       ? "Your"
       : activeTeam.length

@@ -26,6 +26,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "513dbf8a-a250-4fd9-a5ae-2fb9c4810ecc",
 		Name:         "Conductive Machete",
+		Purpose:      game.Purpose{FaceDown: 1},
 		Completeness: effects.CompletenessFull,
 		Static:       []game.StaticAbility{effects.PumpAttached(2, 1)},
 		Triggered: []game.TriggeredAbility{

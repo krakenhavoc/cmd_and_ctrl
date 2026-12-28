@@ -1245,3 +1245,13 @@ battlefield applies and nothing is asked. A card whose replacement differs (Lich
 ## Amendment 2026-12-24: what an admin's undo past the end restores
 
 Question 1's answer stands: only the admin can undo past the end. When they do, the table's bots and stand-ins start again (#7860), and the undone ending stops being the result ([#7897](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7897), owner decision): the `games` row, the statistics and a posted result are withdrawn, and the next ending is recorded in their place ([ADR 0174](0174-a-game-results-feed-in-discord.md), amendment).
+
+## Amendment 2026-12-27: the losers leave after the pass's dying permanents
+
+Decision 2's pass took the losers and their objects out of the game before it looked for permanents to destroy. A
+creature with lethal damage whose owner lost in the same check therefore never died, and a survivor's "whenever a
+creature dies" missed it: an Earthquake that killed a player gave Sengir, the Dark Baron no counters for that player's
+creatures, and neither did the blocker that died in the lethal combat. CR 704.3 makes both one event. The pass still
+collects the losers and reads every gate first; it now sweeps the doomed permanents next, and the losers leave after
+that. The sweep's simultaneous exit stays open across the departures, so a permanent that dies in the same check still
+sees the player lose. [ADR 0060](0060-leaving-the-game.md) Decision 3 is unchanged: leaving the game itself is no death.

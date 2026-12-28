@@ -16,7 +16,7 @@ import {
 import { adminLogin, startGameAs, uploadDeckAs } from "./lobby-api";
 import { closeAll, joinAsPlayer, type JoinedPlayer } from "./players";
 
-// A dropped connection between two games of a match (#9130, #9136), the
+// A dropped connection between two games of a match (#9130, #9136, #9374), the
 // opening hand's extra lines on a laptop screen (#9133), and what someone
 // watching is told and shown (#9134, #9135).
 //
@@ -135,6 +135,54 @@ test("a sideboard swap made while disconnected is saved on the way back", async 
     await expect(
       sheet.getByRole("button", { name: "Ready for the next game" }),
     ).toBeEnabled();
+  } finally {
+    admin.close();
+    await closeAll(ann, bea);
+  }
+});
+
+test("a choice to draw first made while disconnected reaches the table", async ({
+  browser,
+  request,
+}) => {
+  test.slow();
+  const { token, game, ann, bea } = await startMatch(browser, request);
+  const admin = await openAdminClient(
+    token,
+    game.id,
+    ann.playerID,
+    bea.playerID,
+  );
+  try {
+    await keepAllHands(admin);
+    await admin.sendActionAsPlayer(ann.playerID, "concede", {});
+
+    const sheet = ann.page.getByRole("dialog", { name: "Sideboarding" });
+    const draw = sheet.getByRole("radio", { name: "Draw first" });
+    const ready = sheet.getByRole("button", {
+      name: "Ready for the next game",
+    });
+    await expect(ready).toBeEnabled();
+
+    await drop(ann.page);
+    await expect(ann.page.getByText(/Connection lost/).first()).toBeVisible();
+    await draw.click();
+    await expect(draw).toBeChecked();
+    await expect(sheet.getByText("Your choice is sent")).toBeVisible();
+    await expect(ready).toBeDisabled();
+
+    await reconnect(ann.page);
+    await expect(ready).toBeEnabled();
+    await expect(draw).toBeChecked();
+    await ready.click();
+    await bea.page
+      .getByRole("dialog", { name: "Sideboarding" })
+      .getByRole("button", { name: "Ready for the next game" })
+      .click();
+    await bea.page.getByRole("button", { name: "open game log" }).click();
+    await expect(bea.page.locator('[aria-label="game log"]')).toContainText(
+      "Game 2. Ann chose to draw, so Bea plays first",
+    );
   } finally {
     admin.close();
     await closeAll(ann, bea);

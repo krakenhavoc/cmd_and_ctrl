@@ -6352,23 +6352,10 @@ func (g *Game) stateBasedActionsLocked() (fired, left bool) {
 			losers = append(losers, lossEntry{p: p, cause: cause})
 		}
 	}
-	for _, l := range losers {
-		if g.leaveGameLocked(l.p, l.cause, uuid.Nil) {
-			left = true
-			fired = true
-		}
-	}
-	// ADR 0057 Decision 3: an active player who lost by an effect in
-	// the middle of a resolution has already left; the game-over
-	// check and the rotation were deferred to this pass.
-	if g.ActiveSeatLeftPending {
-		g.ActiveSeatLeftPending = false
-		left = true
-		fired = true
-	}
-	if left {
-		g.checkGameOverLocked()
-	}
+	// The losers leave below, once this pass's dying permanents have: CR
+	// 704.3 makes both one event, so a creature with lethal damage dies
+	// although its owner loses in the same check, and a survivor's "whenever
+	// a creature dies" sees it.
 
 	// CR 800.4c (#769) — a permanent whose controller has left the
 	// game is exiled. The departure itself already swept the board it
@@ -6540,7 +6527,36 @@ func (g *Game) stateBasedActionsLocked() (fired, left bool) {
 	// Artist that Pyroclasm or Toxic Deluge killed alongside the rest
 	// of the board still sees every one of those deaths. See
 	// simultaneous.go.
+	//
+	// With a player losing too, the exit stays open across the departures:
+	// a permanent that dies in the same check still sees a player lose.
+	closeExit := func() {}
+	if len(losers) > 0 {
+		ids := make([]uuid.UUID, 0, len(doomed))
+		for _, d := range doomed {
+			ids = append(ids, d.id)
+		}
+		closeExit = g.beginSimultaneousExitLocked(ids)
+	}
 	g.sweepDoomedPermanentsLocked(doomed)
+	for _, l := range losers {
+		if g.leaveGameLocked(l.p, l.cause, uuid.Nil) {
+			left = true
+			fired = true
+		}
+	}
+	closeExit()
+	// ADR 0057 Decision 3: an active player who lost by an effect in
+	// the middle of a resolution has already left; the game-over
+	// check and the rotation were deferred to this pass.
+	if g.ActiveSeatLeftPending {
+		g.ActiveSeatLeftPending = false
+		left = true
+		fired = true
+	}
+	if left {
+		g.checkGameOverLocked()
+	}
 	// CR 704.5h counts deathtouch damage dealt "since the last time
 	// state-based actions were checked", so this pass has consumed the
 	// mark (#2319). DamageMarked stays: CR 704.5g counts it to cleanup.
@@ -11268,17 +11284,15 @@ func (g *Game) passPriorityLocked() error {
 	// and priority coming back round in the step asks nothing again.
 	// A table with no requirement on the board never gets past the
 	// fast path. See attack_requirements.go.
-	// CR 805.10b (ADR 0248 §7, #8618): under shared team turns the active
-	// team has one combined attack, so the active seat's pass hands the
-	// declaration to its teammate instead of ending it, and the
-	// teammate's pass is the one that ends it. The active seat's own
-	// requirements are still judged at its pass: the teammate cannot
-	// meet them for it.
-	if g.attackDeclarationHandsToTeammateLocked() {
+	// CR 805.10b (ADR 0248 §7, #8618, #9339): under shared team turns the
+	// active team has one combined attack, so the active seat's pass hands
+	// the declaration to a teammate who has an attack to make instead of
+	// ending it (team_attack_declaration.go).
+	if g.teamAttackOpenLocked() {
 		g.RecomputeLayersIfStaleLocked()
-		if e := g.attackRequirementsUnmetLocked(); e != nil {
-			return e
-		}
+	}
+	if next := g.attackDeclarationNextSeatLocked(); next >= 0 {
+		return g.handAttackDeclarationLocked(next)
 	} else if g.Turn.Step == StepDeclareAttackers && g.attackDeclarationEndsOnPassLocked() {
 		if err := g.attackCheckpointLocked(); err != nil {
 			return err
@@ -11597,6 +11611,11 @@ func (g *Game) DeclareAttackerDeclWith(one AttackDeclaration, params DeclareAtta
 			if !CanAttack(card) {
 				return ErrCantAttack
 			}
+			// #9339: a player who handed the team's declaration to
+			// their teammate is done declaring.
+			if g.attackHalfDoneLocked(card.Controller) && !g.announcedAttacks[attackerID] {
+				return ErrAttackersAlreadyDeclared
+			}
 			// CR 508.1h, ADR 0080: the attack tax. Priced against the
 			// one attack this verb declares, and paid BEFORE anything
 			// is staged, so a refusal leaves the creature untapped,
@@ -11678,6 +11697,7 @@ func (g *Game) DeclareAttackerDeclWith(one AttackDeclaration, params DeclareAtta
 			// player, for CR 506.4c's "it may be blocked" after the
 			// planeswalker or battle it attacks has left.
 			g.setAttackTargetLocked(card, targetPlayerID)
+			g.reopenTeamAttackLocked()
 			// CR 508.1f: declaring an attacker taps it, unless the
 			// attacker has vigilance (CR 702.20). Vigilance is the
 			// one keyword whose job is specifically to skip this
@@ -11867,6 +11887,11 @@ func (g *Game) DeclareAttackersWith(decls []AttackDeclaration, params DeclareAtt
 		if !AttackerEligible(card, card.Controller) {
 			continue
 		}
+		// #9339: a player who handed the team's declaration to their
+		// teammate is done declaring.
+		if g.attackHalfDoneLocked(card.Controller) {
+			return nil, ErrAttackersAlreadyDeclared
+		}
 		// #4154: a creature whose cost to attack was declined this
 		// combat can't be chosen again.
 		if g.attackDeclinedLocked(card.InstanceID) {
@@ -11986,11 +12011,18 @@ func (g *Game) DeclareAttackersWith(decls []AttackDeclaration, params DeclareAtt
 	}
 	// ADR 0224: the bands are announced with the attacks (CR 508.1e).
 	g.stageBandsLocked(eligible)
+	g.reopenTeamAttackLocked()
 	// One lock-in and one drain for the whole declaration — see the
 	// CR 508.2 note in the doc comment. runStateChecksLocked's first
 	// act is commitAttackDeclarationLocked, which announces every
 	// creature staged above in one event batch.
 	g.runStateChecksLocked()
+	// CR 508.2 (#9339): the active player gets priority over the triggers
+	// of a team's attack, whichever of its players finished declaring it.
+	if g.teammateDeclaringAttackersLocked() != uuid.Nil && g.attackDeclarationOverLocked() &&
+		(g.stackHasItemsLocked() || g.blockingChoiceLocked() != nil) {
+		g.grantPriorityLocked(g.Turn.ActiveSeat)
+	}
 	return declared, nil
 }
 

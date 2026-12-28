@@ -314,6 +314,7 @@ func TestOldB790MortalWoundDestroysTheCreatureThatIsDealtDamage(t *testing.T) {
 	src := effectstest.B12Creature(g, me.ID, "Pinger", "Creature — Bear", 1, 1)
 	effectstest.AuraCast(t, g, "Mortal Wound", oldB790Wound, bear)
 	effectstest.Damage(t, g, src, bear, 1)
+	g.RunStateChecksForTest()
 	effectstest.PassPriorityAroundTable(t, g)
 	if g.Battlefield.Contains(bear) {
 		t.Error("the damaged creature survived Mortal Wound")

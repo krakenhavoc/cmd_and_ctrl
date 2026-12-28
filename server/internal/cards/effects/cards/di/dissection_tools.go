@@ -30,6 +30,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "50de5faa-d22e-4909-a1ff-3810cfcfcb1a",
 		Name:         "Dissection Tools",
+		Purpose:      game.Purpose{FaceDown: 1},
 		Completeness: effects.CompletenessFull,
 		Static:       []game.StaticAbility{effects.PumpAttached(2, 2), effects.GrantToAttached("deathtouch", "lifelink")},
 		Triggered: []game.TriggeredAbility{

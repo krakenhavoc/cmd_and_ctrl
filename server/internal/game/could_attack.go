@@ -35,13 +35,12 @@ import (
 // Caller must hold g.mu in write mode.
 func (g *Game) recordCouldAttackLocked() {
 	g.RecomputeLayersIfStaleLocked()
-	ap := g.activePlayerIDLocked()
 	for i := range g.Battlefield.Cards {
 		c := &g.Battlefield.Cards[i]
-		if c.Controller != ap || !c.IsCreature() {
+		if !g.IsActiveTeamPlayerLocked(c.Controller) || !c.IsCreature() {
 			continue
 		}
-		if c.AttackingTarget == uuid.Nil && !AttackerEligible(c, ap) {
+		if c.AttackingTarget == uuid.Nil && !AttackerEligible(c, c.Controller) {
 			continue
 		}
 		ref := ObjectRef{ID: c.InstanceID, Epoch: c.ObjectEpoch}

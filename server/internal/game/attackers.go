@@ -24,6 +24,9 @@ import "github.com/google/uuid"
 //     when a declaration is still staged, so the lock-in always
 //     happens INSIDE declare_attackers and never a step late.
 //
+// Under shared team turns the first of these waits until both players on
+// the active team have declared (team_attack_declaration.go, #9339).
+//
 // commitAttackDeclarationLocked is the one place attack-declaration
 // triggers are harvested from: it emits the events, and the ordinary
 // kind-keyed event harvester (triggers.go) does the rest. This is the
@@ -94,6 +97,14 @@ func (g *Game) commitAttackDeclarationLocked() {
 	}
 	if g.attackHandoffOpenLocked() {
 		return
+	}
+	// CR 805.10b (#9339): a team's combined attack is announced once both
+	// players have declared (team_attack_declaration.go).
+	if g.teamAttackOpenLocked() {
+		g.RecomputeLayersIfStaleLocked()
+		if g.attackDeclarationHeldLocked() {
+			return
+		}
 	}
 	// Collect by value first: EmitEvent harvests triggers, whose
 	// Build functions can reallocate the battlefield slice out from

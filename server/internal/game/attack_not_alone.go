@@ -141,22 +141,24 @@ func (g *Game) unmetNotAloneAttackerLocked(assign map[uuid.UUID]uuid.UUID, rules
 // added to `assign` to meet `src`'s rule: the companions already in it
 // plus the distinct creatures attackCompanionsLocked offers that count
 // under `r`. With `free`, only companions that attack at no CR 508.1h
-// price count.
+// price count. The creatures are those the `from` players control.
 //
 // Caller must hold g.mu with fresh layers. Reads only.
-func (g *Game) companionsReachableLocked(src *Card, r companionRule, assign map[uuid.UUID]uuid.UUID, free bool) bool {
+func (g *Game) companionsReachableLocked(src *Card, r companionRule, assign map[uuid.UUID]uuid.UUID, free bool, from ...uuid.UUID) bool {
 	have := g.companionsInLocked(src, r, assign)
 	if have >= r.need {
 		return true
 	}
 	seen := map[uuid.UUID]bool{}
-	for _, d := range g.attackCompanionsLocked(src.Controller, assign, free, false) {
-		if seen[d.Attacker] || !r.countsAsCompanion(src, findBattlefieldCard(g, d.Attacker)) {
-			continue
-		}
-		seen[d.Attacker] = true
-		if have+len(seen) >= r.need {
-			return true
+	for _, p := range from {
+		for _, d := range g.attackCompanionsLocked(p, assign, free, false) {
+			if seen[d.Attacker] || !r.countsAsCompanion(src, findBattlefieldCard(g, d.Attacker)) {
+				continue
+			}
+			seen[d.Attacker] = true
+			if have+len(seen) >= r.need {
+				return true
+			}
 		}
 	}
 	return false
@@ -175,7 +177,12 @@ func (g *Game) notAloneDeadEndLocked(l attackLimitSource, before, after map[uuid
 		return false
 	}
 	r := companionRule{need: l.limit.companionsNeeded(), greater: l.limit.OthersPowerGreater, colors: l.limit.OthersColors}
-	return !g.companionsReachableLocked(l.source, r, after, false)
+	// CR 805.10b: a teammate still to declare can supply the company.
+	from := []uuid.UUID{l.source.Controller}
+	if g.teamAttackOpenLocked() && g.teammateDeclaringAttackersLocked() == uuid.Nil && g.IsActiveTeamPlayerLocked(l.source.Controller) {
+		from = g.attackCheckpointPlayersLocked()
+	}
+	return !g.companionsReachableLocked(l.source, r, after, false, from...)
 }
 
 // attackCompanionsLocked lists the (creature, target) pairs some other
@@ -274,7 +281,13 @@ func (g *Game) attackAloneUnmetLocked() (*AttackLimitError, uuid.UUID) {
 	if c == nil {
 		return nil, uuid.Nil
 	}
-	if !g.companionsReachableLocked(c, r, assign, true) {
+	// CR 805.10b: once the active seat has handed the team's declaration
+	// on, only its teammate can still add a creature. They aren't made to
+	// attack to keep the other player's creature company.
+	if p := g.teammateDeclaringAttackersLocked(); p != uuid.Nil && p != c.Controller {
+		return nil, c.InstanceID
+	}
+	if !g.companionsReachableLocked(c, r, assign, true, c.Controller) {
 		return nil, c.InstanceID
 	}
 	e := &AttackLimitError{Scope: AttackLimitNotAlone, Max: 1, Source: c.InstanceID, Attacker: c.InstanceID}
@@ -294,6 +307,10 @@ func (g *Game) attackAloneUnmetLocked() (*AttackLimitError, uuid.UUID) {
 //
 // Caller must hold g.mu with fresh layers. Reads only.
 func (g *Game) AttackAloneUnmetForEffect() *AttackLimitError {
+	if g.attackDeclarationHandsToTeammateLocked() {
+		// The pass isn't refused for it: a teammate may still join.
+		return nil
+	}
 	e, _ := g.attackAloneUnmetLocked()
 	return e
 }
@@ -341,7 +358,7 @@ func (g *Game) attackAloneCheckpointLocked() error {
 // Caller must hold g.mu with fresh layers. Reads only.
 func (g *Game) attackAloneCompanionsLocked() map[uuid.UUID][]uuid.UUID {
 	e, lone := g.attackAloneUnmetLocked()
-	if e == nil {
+	if e == nil || g.attackDeclarationHandsToTeammateLocked() {
 		return nil
 	}
 	c := findBattlefieldCard(g, lone)
@@ -388,7 +405,7 @@ func (g *Game) reachWithoutLoneNotAloneLocked(assign map[uuid.UUID]uuid.UUID, ou
 	cands := out.cands
 	for {
 		c, r := g.unmetNotAloneAttackerLocked(out.witness, notAlone)
-		if c == nil || g.companionsReachableLocked(c, r, out.witness, true) {
+		if c == nil || g.companionsReachableLocked(c, r, out.witness, true, c.Controller) {
 			return out
 		}
 		var rest []reqCandidate

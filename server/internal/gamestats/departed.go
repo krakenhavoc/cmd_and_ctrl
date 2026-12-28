@@ -28,15 +28,34 @@ type departedSeat struct {
 type departures struct {
 	prev  *protocol.GameView
 	seats map[int]departedSeat
+	// frame counts the frames, and left is the one each seat was first
+	// out in: seats that left in one frame left in one commit.
+	frame int
+	left  map[int]int
+}
+
+func (d *departures) leftNow(seat int) {
+	if d.left == nil {
+		d.left = map[int]int{}
+	}
+	d.left[seat] = d.frame
 }
 
 func (d *departures) observe(v *protocol.GameView) {
+	d.frame++
 	if d.prev != nil {
 		for _, seat := range leavers(d.prev, v) {
 			if d.seats == nil {
 				d.seats = map[int]departedSeat{}
 			}
+			d.leftNow(seat)
 			d.seats[seat] = departedFrom(d.prev, seat)
+		}
+	} else {
+		for i := range v.Seats {
+			if v.Seats[i].Eliminated {
+				d.leftNow(v.Seats[i].Seat)
+			}
 		}
 	}
 	d.prev = v

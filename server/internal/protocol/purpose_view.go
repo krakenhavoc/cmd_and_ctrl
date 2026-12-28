@@ -421,6 +421,9 @@ type PurposeView struct {
 	// battlefield under its controller's control: a manifest or a cloak
 	// (#7916). Not tokens.
 	FaceDown int `json:"face_down,omitempty"`
+	// FaceDownFromHand: those face-down cards are picked from its
+	// controller's own hand (#7916, Scroll of Fate).
+	FaceDownFromHand bool `json:"face_down_from_hand,omitempty"`
 	// TokensPerControlled is the lowercase creature subtype whose count
 	// under its controller's control is the number of creature tokens it
 	// creates, counted at resolution (#3165).
@@ -2220,6 +2223,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		CreatureTokenSizeX:          p.CreatureTokenSizeX,
 		CycledPayoff:                p.CycledPayoff,
 		FaceDown:                    p.FaceDown,
+		FaceDownFromHand:            p.FaceDownFromHand,
 		TokensPerControlled:         p.TokensPerControlled,
 		TokensCounted:               string(p.TokensCounted),
 		Energy:                      p.Energy,

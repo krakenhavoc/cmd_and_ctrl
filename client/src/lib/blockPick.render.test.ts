@@ -32,6 +32,7 @@ const creature = (id: string, name = "Grizzly Bears"): CardView =>
 
 const board = (over: Partial<BlockBoard> = {}): BlockBoard => ({
   viewerID: "me",
+  incoming: new Set(["bear", "drake"]),
   selected: "wall",
   targets: new Map([
     ["bear", { kind: "block" }],
@@ -121,7 +122,8 @@ describe("a pile of attackers while blockers are declared", () => {
   afterEach(() => fannedPiles.set(new Set()));
 
   it("fans out into its cards on click, and the next click picks the copy", () => {
-    blockBoard.set(board({ selected: null, targets: new Map() }));
+    const incoming = new Set(["g1", "g2", "g3"]);
+    blockBoard.set(board({ selected: null, targets: new Map(), incoming }));
     const row = mountRow([goblin("g1"), goblin("g2"), goblin("g3")]);
     expect(row.drawn()).toEqual(["g1"]);
     row.container.querySelector<HTMLElement>('.card[data-instance-id="g1"]')!.click();
