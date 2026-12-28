@@ -26,6 +26,12 @@ const (
 	uroOracle          = "ee302659-59ed-4eef-babe-451b9ccf7f14"
 	lifeAndLimbOracle  = "d0d7250b-70d2-43f9-ae15-837227061ccb"
 	recklessFireweaver = "180e1a7e-890d-477c-80a5-da8a5f2857b3"
+	// Quicksmith Genius: "Whenever an artifact you control enters, you may
+	// discard a card. If you do, draw a card." A watcher of artifacts
+	// entering whose loot keeps the order showing. Reckless Fireweaver's
+	// ping for an artifact is read as an item of the batch and commutes
+	// with it (#9791).
+	quicksmithGenius = "bca0c136-3845-4cb9-8d80-f504a01ad50a"
 )
 
 func TestTirelessProvisionerDeclaresACreateOneOfTokensFootprint(t *testing.T) {
@@ -372,15 +378,16 @@ func TestUrosLandDropIntoLandfallDoesNotAsk(t *testing.T) {
 	}
 }
 
-// Reckless Fireweaver watches artifacts entering under its controller's
-// control and declares no filter the check reads. The Treasure lands
-// between the landfall items, so the batch still asks: this is the order
-// that shows.
+// Quicksmith Genius watches artifacts entering under its controller's
+// control, and its "you may" loot is no step the check reads. The Treasure
+// lands between the landfall items, so the batch still asks: this is the
+// order that shows. (Reckless Fireweaver's fixed ping for it commutes
+// with the batch, #9791.)
 func TestProvisionerStillAsksBesideAnArtifactWatcher(t *testing.T) {
 	g := effectstest.NewCatalogGame(t)
 	me := g.Seats[0]
 	landfallBoard(t, g, me)
-	effectstest.PushCatalogPermanent(g, me.ID, "Reckless Fireweaver", "Creature — Human Artificer", recklessFireweaver, false)
+	effectstest.PushCatalogPermanent(g, me.ID, "Quicksmith Genius", "Creature — Human Artificer", quicksmithGenius, false)
 	effectstest.ToMain(t, g)
 
 	before := promptsByReason(t, game.TriggerOrderReasonReactor)

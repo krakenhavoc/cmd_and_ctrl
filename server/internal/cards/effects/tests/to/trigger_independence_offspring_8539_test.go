@@ -43,17 +43,18 @@ func TestOffspringRowInPlayIsNotAReactor(t *testing.T) {
 }
 
 // A permanent that really watches the Treasure entering keeps the prompt
-// beside the Champion.
+// beside the Champion: Quicksmith Genius's "you may" loot. (Reckless
+// Fireweaver's fixed ping for it commutes with the batch, #9791.)
 func TestOffspringRowInPlayStillAsksBesideARealReactor(t *testing.T) {
 	g := effectstest.NewCatalogGame(t)
 	me, opp := g.Seats[0], g.Seats[1]
 	effectstest.PushCatalogPermanent(g, me.ID, "Falkenrath Noble", "Creature — Vampire Noble", effectstest.FalkenrathNobleOracle, false)
 	effectstest.PushCatalogPermanent(g, me.ID, "Pitiless Plunderer", "Creature — Human Pirate", effectstest.PitilessPlundererOracle, false)
 	effectstest.PushCatalogPermanent(g, me.ID, "Steelburr Champion", "Creature — Mouse Soldier", steelburrChampionOracle, false)
-	effectstest.PushCatalogPermanent(g, me.ID, "Reckless Fireweaver", "Creature — Human Artificer", recklessFireweaver, false)
+	effectstest.PushCatalogPermanent(g, me.ID, "Quicksmith Genius", "Creature — Human Artificer", quicksmithGenius, false)
 	wipe(g, bears8539(g, me.ID, 1)...)
 	if ch := settleTargetingPlayer(t, g, me.ID, opp.ID); ch == nil {
-		t.Fatal("Reckless Fireweaver watches the Treasure entering: the order must be asked")
+		t.Fatal("Quicksmith Genius watches the Treasure entering: the order must be asked")
 	}
 }
 
