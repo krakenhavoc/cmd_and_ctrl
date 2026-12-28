@@ -540,6 +540,21 @@ func (s *Seat) gameOverLocked() Result {
 		case o.Winner != "":
 			name := boardtext.SeatLabelByID(safeView(v), o.Winner, s.sess.PlayerID.String())
 			lines = append(lines, fmt.Sprintf("outcome: you lost — %s wins (%s)", name, o.Cause))
+		case len(o.Winners) > 0:
+			// Several winners: a team (CR 810.8a), or an effect's.
+			me := s.sess.PlayerID.String()
+			names := make([]string, 0, len(o.Winners))
+			for _, id := range o.Winners {
+				if id != me {
+					names = append(names, boardtext.SeatLabelByID(safeView(v), id, me))
+				}
+			}
+			who := strings.Join(names, " and ")
+			if len(names) < len(o.Winners) {
+				lines = append(lines, fmt.Sprintf("outcome: you won, with %s (%s)", who, o.Cause))
+			} else {
+				lines = append(lines, fmt.Sprintf("outcome: you lost — %s win (%s)", who, o.Cause))
+			}
 		case o.Kind != "":
 			lines = append(lines, fmt.Sprintf("outcome: %s (%s)", o.Kind, o.Cause))
 		}

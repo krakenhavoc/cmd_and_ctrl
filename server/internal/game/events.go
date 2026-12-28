@@ -432,9 +432,10 @@ const (
 	// EventPlayerEliminated — Actor left the game. The single
 	// terminating event for a player's participation in the game.
 	// Label is the game.LossCause ("life", "empty_draw", "poison",
-	// "commander_damage", "effect", "concede"); Source and CardID name
-	// the object whose effect made them lose, for an "effect" loss
-	// (ADR 0057 Decisions 1 and 7). Amount is their life total as the
+	// "commander_damage", "effect", "concede", "draw", "team"); Source
+	// and CardID name the object whose effect made them lose, for an
+	// "effect" loss (ADR 0057 Decisions 1 and 7). Target is, for "team",
+	// the teammate whose loss took them out (#9351). Amount is their life total as the
 	// turn began (#6164, LifeAsTurnBeganForEffect).
 	EventPlayerEliminated EventKind = "player_eliminated"
 
@@ -2418,6 +2419,14 @@ type Event struct {
 	// (#7646, public_names.go), so its log lines keep it. Never a hidden
 	// or face-down card. Additive within the snapshot version.
 	NamesThen map[uuid.UUID]string `json:"names_then,omitempty"`
+
+	// PoisonLethal is, on an EventPlayerEliminated labelled "poison", the
+	// number of poison counters that lost the player the game when it was
+	// not CR 704.5c's ten: a Two-Headed Giant team's fifteen (CR 704.6b,
+	// #9351), or ten plus a Poison Tolerance. Zero for ten, on every other
+	// event and on one written before it. Additive within the snapshot
+	// version.
+	PoisonLethal int `json:"poison_lethal,omitempty"`
 
 	// ErrorMsg carries the failure reason on EventEffectError.
 	ErrorMsg string `json:"error_msg,omitempty"`

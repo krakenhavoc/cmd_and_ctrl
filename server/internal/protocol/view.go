@@ -3485,7 +3485,7 @@ type PlayerView struct {
 	// LossCause is why an eliminated player left (#4879): the engine's
 	// game.LossCause, the same vocabulary as a LogEliminated entry's
 	// cause ("life", "empty_draw", "poison", "commander_damage",
-	// "effect", "concede"). Public, like the log line. Empty while the
+	// "effect", "concede", "draw", "team"). Public, like the log line. Empty while the
 	// player plays, and for a player restored from a snapshot that
 	// predates it. The client draws the decked-out cue and its "Decked"
 	// stone for "empty_draw" (CR 704.5b).
@@ -4093,8 +4093,8 @@ type OutcomeView struct {
 	Winner     string `json:"winner,omitempty"`
 	WinnerSeat *int   `json:"winner_seat,omitempty"`
 	// Winners and WinnerSeats name every winner of a game several
-	// players won at once (S8-16: Princess Twilight Sparkle, Team-Up!),
-	// in seat order; Winner and WinnerSeat are then absent. Omitted for
+	// players won at once (S8-16: a team's win, Princess Twilight
+	// Sparkle, Team-Up!), in seat order; Winner and WinnerSeat are then absent. Omitted for
 	// a game with one winner and for a draw.
 	Winners     []string `json:"winners,omitempty"`
 	WinnerSeats []int    `json:"winner_seats,omitempty"`

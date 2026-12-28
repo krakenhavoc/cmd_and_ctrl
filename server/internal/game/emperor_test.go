@@ -313,8 +313,8 @@ func TestEmperorGoesFirstAndTurnsGoLeft(t *testing.T) {
 }
 
 // CR 809.5b: a team loses when its emperor loses, and CR 809.5a: the
-// other team wins with its emperor. A general who already lost stays
-// lost (CR 104.3).
+// other team wins with its emperor. Each player on it wins, a general who
+// had already lost included (CR 104.2c, #9350).
 func TestEmperorTeamLosesWithItsEmperor(t *testing.T) {
 	g := newEmperorGame(t)
 	if err := g.Concede(g.Seats[0].ID); err != nil {
@@ -329,8 +329,8 @@ func TestEmperorTeamLosesWithItsEmperor(t *testing.T) {
 	if g.State != StateEnded || g.Outcome == nil {
 		t.Fatalf("state %s, want ended", g.State)
 	}
-	if got := g.Outcome.WinnerSeatList(); !slices.Equal(got, []int{1, 2}) {
-		t.Errorf("winners %v, want seats 1 and 2 (seat 0 conceded)", got)
+	if got := g.Outcome.WinnerSeatList(); !slices.Equal(got, []int{0, 1, 2}) {
+		t.Errorf("winners %v, want seats 0, 1 and 2 (seat 0 conceded, and wins with the team)", got)
 	}
 }
 

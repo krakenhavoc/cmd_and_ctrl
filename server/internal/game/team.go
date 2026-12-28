@@ -425,13 +425,27 @@ func (g *Game) poisonLethalLocked(p *Player) int {
 	return PoisonLethal
 }
 
+// poisonLossAtLocked is the poison count p loses the game at right now:
+// poisonLethalLocked's, plus every Poison Tolerance they control.
+//
+// Caller must hold g.mu.
+func (g *Game) poisonLossAtLocked(p *Player) int {
+	return g.poisonLethalLocked(p) + g.poisonToleranceLocked(p)
+}
+
 // teamLeavesWithLocked takes p's teammates out of the game with them (CR
 // 810.8a: if either player on a team loses, the team loses; 810.8b: a
 // concession takes the team out). The gate was read for the whole team
 // before p left (canLoseLocked), so nothing is read again here.
 //
+// They leave with the cause LossTeam, never p's own (#9351): they did not
+// concede, or draw from an empty library. Two exceptions: a teammate with
+// a loss of their own in the same batch (both are at 0 life when the team
+// is) keeps it, and an emperor's draw is a draw for their team (CR
+// 809.5c).
+//
 // Caller must hold g.mu.
-func (g *Game) teamLeavesWithLocked(p *Player, cause LossCause, source uuid.UUID) {
+func (g *Game) teamLeavesWithLocked(p *Player, d departure) {
 	// CR 809.5b (ADR 0250 §5): at an Emperor table the team loses only
 	// when its emperor loses. A general who loses or concedes leaves
 	// alone (CR 800.4a).
@@ -439,8 +453,15 @@ func (g *Game) teamLeavesWithLocked(p *Player, cause LossCause, source uuid.UUID
 		return
 	}
 	for _, q := range g.TeammatesLocked(p) {
-		if !q.Eliminated {
-			g.leaveGameLocked(q, cause, source)
+		if q.Eliminated {
+			continue
+		}
+		if own, ok := d.batch[q.ID]; ok {
+			g.leaveGameAsLocked(q, departure{cause: own, source: d.source, batch: d.batch})
+		} else if d.cause == LeftInADraw {
+			g.leaveGameAsLocked(q, departure{cause: LeftInADraw, source: d.source})
+		} else {
+			g.leaveGameAsLocked(q, departure{cause: LossTeam, with: p.ID, batch: d.batch})
 		}
 	}
 }
@@ -473,7 +494,10 @@ func (g *Game) survivingSidesLocked() int {
 }
 
 // lastTeamStandingLocked ends the game when every player left is on one
-// team (CR 104.2a via 810.8a: the team wins). Reports whether it did.
+// team. Every player on that team wins, "even if one or more of those
+// players had previously lost that game" (CR 104.2c): a general who was
+// out before their Emperor team won is a winner (#9350). Reports whether
+// it did.
 //
 // Caller must hold g.mu.
 func (g *Game) lastTeamStandingLocked() bool {
@@ -490,24 +514,10 @@ func (g *Game) lastTeamStandingLocked() bool {
 	if team == 0 {
 		return false
 	}
-	var only uuid.UUID
-	n := 0
-	for i, p := range g.Seats {
-		// CR 809.5a (ADR 0250 §5): an Emperor team wins with its
-		// emperor, but a general who already lost stays lost (CR 104.3).
-		if p != nil && p.Team == team && (g.sharedTeamLocked() || !p.Eliminated) {
-			mask |= 1 << uint(i)
-			only = p.ID
-			n++
-		}
+	for _, p := range g.teamMembersLocked(team) {
+		mask |= 1 << p.Seat
 	}
-	o := GameOutcome{Kind: OutcomeWin, Cause: OutcomeCauseLastStanding}
-	if n == 1 {
-		o.Winner = only
-	} else {
-		o.WinnerSeats = mask
-	}
-	g.endGameLocked(o)
+	g.endGameLocked(GameOutcome{Kind: OutcomeWin, WinnerSeats: mask, Cause: OutcomeCauseLastStanding})
 	return true
 }
 
