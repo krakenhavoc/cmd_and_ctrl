@@ -905,3 +905,28 @@ func TestManaValue(t *testing.T) {
 		}
 	}
 }
+
+// A card with an Adventure, an omen or a prepare spell has the mana value
+// of its own cost, not of both added together, as a split card has
+// (CR 202.3d, 715.4; #9795).
+func TestADraftCardsManaValueIsItsOwn(t *testing.T) {
+	for _, tc := range []struct {
+		name, layout, cost string
+		want               int
+	}{
+		{"Imodane's Recruiter // Train Troops", "adventure", "{2}{R} // {4}{W}", 3},
+		{"Scavenger Regent // Exude Toxin", "adventure", "{3}{B} // {X}{B}{B}", 4},
+		{"Sanar, Unfinished Genius // Wild Idea", "prepare", "{U}{R} // {3}{U}{R}", 2},
+		{"Fire // Ice", "split", "{1}{R} // {1}{U}", 4},
+		{"Grizzly Bears", "normal", "{1}{G}", 2},
+	} {
+		var c Card
+		fillPrinted(&c, cards.Card{Name: tc.name, Layout: tc.layout, ManaCost: tc.cost})
+		if c.ManaValue != tc.want {
+			t.Errorf("%s: mana value %d, want %d", tc.name, c.ManaValue, tc.want)
+		}
+		if c.ManaCost != tc.cost {
+			t.Errorf("%s: mana cost %q, want the whole printed cost %q", tc.name, c.ManaCost, tc.cost)
+		}
+	}
+}
