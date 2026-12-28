@@ -37,11 +37,12 @@ func init() {
 		Name:         "Doom Reigns Supreme",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			// #9829: the filter as data, for the trigger-order check.
+			effects.WithEntrySubtypes(effects.WithEntryCreature(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
 				return ok && c.IsCreature() && c.HasSubtype(source.TextSubtype("Villain"))
 			}, "Doom Reigns Supreme — each opponent loses 1 life and you gain 1 life; put a plan counter on this enchantment",
-				effects.Do(effects.EachOpponentLosesLife{N: 1}, effects.GainLife{Amount: 1}, effects.CounterOnThis{Kind: effects.MshA3PlanCounter, N: 1})),
+				effects.Do(effects.EachOpponentLosesLife{N: 1}, effects.GainLife{Amount: 1}, effects.CounterOnThis{Kind: effects.MshA3PlanCounter, N: 1})), true), true, "Villain"),
 			effects.On(game.EventCounterPlaced, effects.MshA3PlanCounterReaches(5),
 				"Doom Reigns Supreme — sacrifice it; when you do, target opponent exiles the top five cards of their library",
 				effects.B08OverlookSacrifice("Doom Reigns Supreme — target opponent exiles the top five cards of their library; you may cast up to two spells from among them", doomReignsSupremeBody)),

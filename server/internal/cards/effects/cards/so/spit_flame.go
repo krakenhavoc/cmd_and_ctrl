@@ -30,6 +30,8 @@ func init() {
 				Then:     effects.FuriousForebearPaid,
 			}.Apply(effects.NewContext(g, item))
 		})
+	// #9829: the filter as data, for the trigger-order check.
+	t = effects.WithEntrySubtypes(effects.WithEntryCreature(t, true), true, "Dragon")
 	effects.Register(effects.Spec{
 		OracleID:     "f63278e0-3c67-421d-87ce-67725e5e74df",
 		Name:         "Spit Flame",

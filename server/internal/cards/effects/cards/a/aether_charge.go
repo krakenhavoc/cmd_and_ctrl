@@ -28,7 +28,9 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{{
 			Watches: []game.EventKind{game.EventETB},
-			Key:     "Aether Charge — the Beast deals 4 damage to target opponent or planeswalker",
+			// #9829: the filter as data, for the trigger-order check.
+			EntryWatch: game.EntryWatch{Creature: true, YourControl: true, Subtypes: []string{"Beast"}},
+			Key:        "Aether Charge — the Beast deals 4 damage to target opponent or planeswalker",
 			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
 				return ok && c.IsCreature() && c.HasSubtype(source.TextSubtype("Beast"))

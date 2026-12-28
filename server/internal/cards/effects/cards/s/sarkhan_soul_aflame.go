@@ -34,6 +34,8 @@ func init() {
 		},
 		Triggered: []game.TriggeredAbility{{
 			Watches: []game.EventKind{game.EventETB},
+			// #9829: the filter as data, for the trigger-order check.
+			EntryWatch: game.EntryWatch{Creature: true, YourControl: true, Subtypes: []string{"Dragon"}},
 			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
 				return ok && c.IsCreature() && c.HasSubtype(source.TextSubtype("Dragon"))
