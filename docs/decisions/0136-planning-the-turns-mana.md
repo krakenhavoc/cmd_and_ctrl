@@ -1488,6 +1488,30 @@ Left out: a land face (played, not cast), a fused cast (CR 702.102, both halves 
 
 **Back-out** is in `tests/a/autotap_tap86_hybrid_pool_test.go`. Reverting fails `TestProvidenceFloatingManaKeepsTheSwampForAHeldB`, `TestDismemberGenericSpendsTheColourALandRemakes` and `TestFloatingHybridSpendsTheHeldColourALandRemakes`. `TestProvidenceFloatingManaPaysWithNothingHeld` and `TestDismemberGenericSpendIsUnchangedWithNothingHeld` are guards and pass both ways.
 
+### Amendment 2026-12-28 (tap86): #6931's unstrand retry gets the one-more-tap float step ([#9305](https://github.com/krakenhavoc/cmd_and_ctrl/issues/9305))
+
+**Why.** tap83's two-spell probe still stranded a held card on 159 of 3,982 boards. On the filter-land and Sol Ring boards, the plain plan strands a costed source. #6931's retry (`unstrandCostedLocked`) then returns a costed plan that funds it. That return came before tap76's one-more-tap step (`floatCostedOneMoreLocked`), which the Keep retry and the costed fallback already get. Fetid Heath, Mossfire Valley and a Mountain paid `{1}{R}` with the Heath's `{C}` funding Mossfire for `{R}{R}`, and a held `{G}` was stranded. With the Mountain added, Mossfire's `{R}{G}` floats the `{G}`. The same return also cut off the funder swap on Island, Selesnya Sanctuary and Dimir Signet beside a held `{B}`.
+
+**What changes** (`autotap_topup.go`). The retry's plan is offered to `floatCostedOneMoreLocked` before it is returned, under that step's bounds: at most one more tap (#7038), nothing dearer, and taken only when the clone leaves strictly more held cards castable.
+
+**Never weaker or stronger.** Ordering only, the same as tap76's step. The candidates and exclusions are the same, the plan still pays the cost, and a cast with nothing held is unchanged.
+
+**Measured.** tap86's probe (uncommitted) follows tap83's. It deals 3 seeds × 6,000 boards of 3–4 real sources (basics, the eight bounce lands, Fetid Heath, Mossfire Valley, four Signets, Mind Stone and Sol Ring), a spell A and a held B. It keeps the boards whose move list offers A's and B's costs as one card: 7,332 of them. On `feat/bot-r11-tap83-1`, 259 held cards were stranded after an auto-paid A. Here it's 124, with 0 newly stranded and nothing refused. Of the 124 left, 111 have a Signet, and 71 have two (#9305's shape 3, past #7038's bound).
+
+**Back-out** is in `tests/a/autotap_tap86_chain_test.go`. Reverting fails all four `TestTap86…ForAHeld…` tests. `TestTap86ChainBoardsTapTwoWithNothingHeld` is a guard and passes both ways.
+
+### Amendment 2026-12-28 (tap88): a held card's symbol paid by a source the plan leaves untapped ([#9539](https://github.com/krakenhavoc/cmd_and_ctrl/issues/9539))
+
+**Why.** tap86's probe still stranded a held card on 124 of 7,332 boards. On some of them one more tap keeps the card castable, but the source the winning plan leaves untapped is one the costed planner books. Gruul Turf's `{R}{G}` paid a `{1}{G}` beside a held `{1}{W}`, with a Plains and Mossfire Valley untapped. `floatCostedOneMoreLocked` asked for the cost plus the held card's pips, `{1}{G}{W}`. The planner booked the Turf, the Plains and Mossfire, three taps, past the bound. The two-tap plan, the Turf funding Mossfire for `{R}{G}`, floats one mana that pays the `{1}{W}` with the Plains. Nothing asked for it.
+
+**What changes** (`autotap_held_float_costed.go`). For each plain one-mana source the plan leaves untapped, and each held card castable now, the step strikes one mana that source makes from the held card's cost: a coloured symbol it pays, or else one generic (`heldLessOneMana`). It then asks the costed planner for the payment's cost plus the rest, with that source left out. For the Turf board that's `{2}{G}` without the Plains. The plan goes through the same `consider` as tap76's and tap82's asks, under the same bounds: at most one more tap (#7038), nothing dearer, plain booking only, and strictly more held cards castable on the clone.
+
+**Never weaker or stronger.** Ordering only. The candidates are the same, the caller's locks and exclusions are kept, the plan still pays the cost it was asked for, and a cast with nothing held never reaches the step.
+
+**Measured.** The probe is tap86's rebuilt (uncommitted, its own random deals): 3 seeds × 6,000 boards of 3–4 sources from the same pool, a spell A and a held B, kept when the move list offers A + B as one card. 6,956 boards were kept. On `feat/bot-r11-tap86-3`, 180 held cards were stranded. Here it's 139: 41 fixed, 0 newly stranded, 0 casts refused. Run again with the bound widened to two more taps, only 4 of the 139 stay stranded. The other 135 need two more taps, so they're past #7038's bound and left as they are. The 4 are a different cause: a Signet funded by the wrong colour, and Mind Stone never tried for a bounce land's generic.
+
+**Back-out** is in `tests/a/autotap_tap88_unplanned_test.go`. Reverting fails `TestTap88TurfFundsMossfireForAHeldW` and `TestTap88GarrisonFundsTheSignetForAHeldW`. `TestTap88BounceLandBoardsTapOneWithNothingHeld` is a guard and passes both ways.
+
 ## Measurements
 
 PRs 4c and 5 add their rows under PR 2's baseline, and PR 6 records the exit run against P1–P7. PRs 4, 4b and 4d reported theirs in their pull requests (#2752, #2776, #2778).

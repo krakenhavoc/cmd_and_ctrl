@@ -1,0 +1,2 @@
+date,tool,rev,table,seats,games,estimate,note
+2026-12-28T03:55:35Z,strength,feat/bot-r11-trig125-1@9ba6824bdc97,"mkc-deep-clue-sea,mkc-deadly-disguise,otc-grand-larceny,otc-quick-draw;m3c-tricky-terrain,mkc-deadly-disguise,mkc-deep-clue-sea,otc-grand-larceny",4,96,0,heuristic vs heuristic-without:OwnDrawKeepsMana

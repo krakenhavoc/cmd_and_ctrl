@@ -149,14 +149,31 @@ func (p *Policy) taxAgainstPlan(st *state, ch *protocol.PendingChoiceView) (decl
 		}
 		owner, gift = src.Controller, g
 	}
-	t := p.tail
-	if t == nil || t.seat != st.me || t.turn != st.view.Turn.Seq || t.phase != st.view.Turn.PhaseID {
+	next := p.planMemberStrandedBy(st, parseManaCost(ch.PayCost, 0))
+	if next == nil {
 		return false, "", false
 	}
-	// The next member: the first one still to cast, in hand or in the
-	// command zone and not held for the end step. The members before it
-	// that are still on the stack add their mana once they resolve.
-	var units []manaUnit
+	cost := -p.giftsValue(st, map[string]*giftAmounts{owner: &gift}, nil)
+	what := "a card"
+	if gift.draws == 0 {
+		what = "a token"
+	}
+	if next.value > cost {
+		return true, fmt.Sprintf("tax: keep the mana for %s (+%.2f) over %s for its owner (−%.2f)", next.name, next.value, what, cost), true
+	}
+	return false, fmt.Sprintf("tax: pay it; %s for its owner (−%.2f) outweighs %s (+%.2f)", what, cost, next.name, next.value), true
+}
+
+// planMemberStrandedBy is the remembered plan's next member when paying
+// tax now would leave it unpayable this turn and declining would not, or
+// nil. The next member is the first one still to cast, in hand or in the
+// command zone and not held for the end step; the members before it that
+// are still on the stack add their mana once they resolve.
+func (p *Policy) planMemberStrandedBy(st *state, tax manaCost) *plannedCast {
+	t := p.tail
+	if t == nil || t.seat != st.me || t.turn != st.view.Turn.Seq || t.phase != st.view.Turn.PhaseID {
+		return nil
+	}
 	var next *plannedCast
 	var pending []manaSource
 	for i := range t.members {
@@ -173,32 +190,23 @@ func (p *Policy) taxAgainstPlan(st *state, ch *protocol.PendingChoiceView) (decl
 		}
 	}
 	if next == nil {
-		return false, "", false
+		return nil
 	}
-	units = st.manaAvailable(p.manaModel(st))
+	units := st.manaAvailable(p.manaModel(st))
 	for _, a := range pending {
 		units = addSource(units, a, next.cost.colored)
 	}
 	if _, payable := payMana(append([]manaUnit(nil), units...), next.cost, nil); !payable {
-		return false, "", false
+		return nil
 	}
-	tax := parseManaCost(ch.PayCost, 0)
 	rest, paid := payMana(append([]manaUnit(nil), units...), tax, next.cost.colored)
 	if !paid {
-		return false, "", false
+		return nil
 	}
 	if _, still := payMana(rest, next.cost, nil); still {
-		return false, "", false
+		return nil
 	}
-	cost := -p.giftsValue(st, map[string]*giftAmounts{owner: &gift}, nil)
-	what := "a card"
-	if gift.draws == 0 {
-		what = "a token"
-	}
-	if next.value > cost {
-		return true, fmt.Sprintf("tax: keep the mana for %s (+%.2f) over %s for its owner (−%.2f)", next.name, next.value, what, cost), true
-	}
-	return false, fmt.Sprintf("tax: pay it; %s for its owner (−%.2f) outweighs %s (+%.2f)", what, cost, next.name, next.value), true
+	return next
 }
 
 // declineGift is what an opponent's permanent declares its triggered

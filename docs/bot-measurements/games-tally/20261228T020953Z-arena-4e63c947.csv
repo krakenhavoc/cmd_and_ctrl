@@ -1,0 +1,2 @@
+date,tool,rev,table,seats,games,estimate,note
+2026-12-28T02:09:53Z,arena,feat/bot-r11-bot265-1@4e7609cc3dd8,commander,4,48,0,heuristic heuristic-without:CommanderCapCountsTax heuristic heuristic-without:CommanderCapCountsTax
