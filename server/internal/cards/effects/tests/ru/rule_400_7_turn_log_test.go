@@ -5,6 +5,7 @@ import (
 
 	"github.com/google/uuid"
 
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects/effectstest"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -644,6 +645,69 @@ func TestDunbarrowRevivalistBoonSkipsACreatureThatReturned(t *testing.T) {
 	for _, c := range g.Battlefield.Cards {
 		if c.Name == "Wicked Role" && c.AttachedTo.ID == bear {
 			t.Error("the Role was attached to a creature that is not one of those that entered")
+		}
+	}
+}
+
+// --- counting the objects of one card -----------------------------------------
+
+// A creature that attacks, returns as a new object and attacks again in an
+// additional combat is two creatures that attacked (CR 400.7). One that stays
+// and attacks in both combats is one.
+func TestACreatureThatReturnedAndAttackedAgainCountsAsAnother(t *testing.T) {
+	for _, returned := range []bool{true, false} {
+		g, me, opp := tlTable(t)
+		g.WithWriteLock(func() {
+			g.AddPhasesForEffect(uuid.Nil, game.PhaseAnchor{Kind: game.AnchorThisMainPhase}, game.PhaseKindCombat)
+		})
+		bear := effectstest.PushVanillaCreature(g, me.ID, "Bear", 2, 2)
+		effectstest.DeclareAttack(t, g, opp.ID, bear)
+		effectstest.AdvanceTo(t, g, game.StepEndCombat)
+		if returned {
+			tlBounceAndReturn(t, g, bear)
+			// Haste, so that it may attack.
+			g.WithWriteLock(func() {
+				ctx := effects.NewContext(g, &game.StackItem{ID: uuid.New(), Controller: me.ID, SourceCardID: uuid.New()})
+				if err := (effects.GrantKeywordUntilEOT{Target: bear, Keywords: []string{"haste"}, Label: "haste"}).Apply(ctx); err != nil {
+					t.Fatal(err)
+				}
+			})
+		} else {
+			effectstest.UntapForTest(g, bear)
+		}
+		effectstest.AdvanceTo(t, g, game.StepDeclareAttackers)
+		effectstest.DeclareAttack(t, g, opp.ID, bear)
+		effectstest.AdvanceTo(t, g, game.StepEndCombat)
+		if got := effects.MinasTirithAttackedWithTwo(g, me.ID, uuid.Nil); got != returned {
+			t.Errorf("returned %v: attacked with two = %v (Minas Tirith)", returned, got)
+		}
+		if got := effects.AttackedWithAtLeastThisTurn(2)(g, me.ID); got != returned {
+			t.Errorf("returned %v: attacked with two = %v (Windbrisk Heights)", returned, got)
+		}
+		want := 1
+		if returned {
+			want = 2
+		}
+		if got := effects.SncCreaturesYouControlledThatDealtCombatDamageToAPlayer(g, me.ID); got != want {
+			t.Errorf("returned %v: %d creatures dealt combat damage, want %d (Excess)", returned, got, want)
+		}
+	}
+}
+
+// A Chicken that left and came back while its ability waited is not "this
+// creature": the roll neither pumps nor sacrifices it (CR 400.7).
+func TestFreeRangeChickenThatReturnedIsNotTheOneThatRolled(t *testing.T) {
+	for i := 0; i < 60; i++ { // a double comes up about ten times
+		g, me, _ := tlTable(t)
+		chicken := effectstest.B12Push(g, me.ID, "Free-Range Chicken", "Creature — Bird", tlChicken, 3, 3)
+		if err := g.ActivateCatalogAbility(me.ID, chicken, 0, game.ActivateAbilityParams{}); err != nil {
+			t.Fatal(err)
+		}
+		tlBounceAndReturn(t, g, chicken)
+		effectstest.PassPriorityAroundTable(t, g)
+		c := effectstest.B12Card(t, g, chicken)
+		if p := c.CurrentPower(); p != 3 {
+			t.Fatalf("roll %d: the new Chicken has power %d, want 3", i+1, p)
 		}
 	}
 }

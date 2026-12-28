@@ -91,3 +91,34 @@ func lastDeparture(events []game.Event, cardID uuid.UUID) int {
 func ObjectRefOf(c *game.Card) game.ObjectRef {
 	return game.ObjectRef{ID: c.InstanceID, Epoch: c.ObjectEpoch}
 }
+
+// DistinctPermanentsThisTurn counts the permanents this turn's events name:
+// `named` picks the ID out of an event that counts. A card that left the
+// battlefield and came back is another object each time (CR 400.7), and one
+// named by several events is counted once.
+func DistinctPermanentsThisTurn(g *game.Game, named func(game.Event) (uuid.UUID, bool)) int {
+	type permanent struct {
+		id   uuid.UUID
+		left int // how often the card had left the battlefield this turn
+	}
+	left := map[uuid.UUID]int{}
+	seen := map[permanent]bool{}
+	for _, ev := range g.EventsThisTurn() {
+		if ev.Kind == game.EventLTB {
+			left[ev.CardID]++
+			continue
+		}
+		if id, ok := named(ev); ok && id != uuid.Nil {
+			seen[permanent{id, left[id]}] = true
+		}
+	}
+	return len(seen)
+}
+
+// CreaturesAttackedWithThisTurn is how many creatures `controller` declared as
+// attackers this turn, across every combat.
+func CreaturesAttackedWithThisTurn(g *game.Game, controller uuid.UUID) int {
+	return DistinctPermanentsThisTurn(g, func(ev game.Event) (uuid.UUID, bool) {
+		return ev.CardID, AttackDeclaredByYou(ev, controller)
+	})
+}
