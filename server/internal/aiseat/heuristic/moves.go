@@ -838,7 +838,12 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 		}
 		// #7627: a row that declares it only taps (tap_entries.go).
 		if !across && src != nil {
-			if v, ok := p.tapRowValue(st, rowAt(src, cp.AbilityIndex), rowTargets); ok {
+			v, ok := p.tapRowValue(st, rowAt(src, cp.AbilityIndex), rowTargets)
+			if !ok {
+				// #9596 (tap_mode.go): or its chosen bullet declares it.
+				v, ok = p.tapModeValue(st, rowAt(src, cp.AbilityIndex), cp.Modes, rowTargets)
+			}
+			if ok {
 				if v <= 0 {
 					return valueInResponse, "tap: it stops nothing"
 				}
