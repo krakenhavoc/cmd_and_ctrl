@@ -535,9 +535,8 @@ func (g *Game) attachmentLegalLocked(c *Card) bool {
 		// A catalogued Aura always acquires its host at resolution,
 		// so reaching here means an effect put it onto the
 		// battlefield without one.
-		// A Role token has no enchant clause in the catalog (a token
-		// has no TargetSpec) but is created attached and is as
-		// illegal unattached as any other Aura (CR 704.5m, CR 303.7).
+		// A Role token is as illegal unattached as any other Aura
+		// (CR 704.5m, CR 303.7), with a catalogued clause or without.
 		//
 		// One exception: an Aura whose controller is being asked where
 		// it goes. "As this permanent transforms into Curse of Leeches,

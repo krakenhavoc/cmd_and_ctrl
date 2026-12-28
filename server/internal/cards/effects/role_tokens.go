@@ -36,8 +36,8 @@ import (
 // # A Role is not created when it has nowhere legal to go
 //
 // CR 303.4f / 303.7: a Role token created attached to a permanent
-// that is not a creature on the battlefield is not created, rather
-// than entering and being put into the graveyard a beat later. The
+// that is not a creature on the battlefield, or that it can't enchant
+// (CR 303.4i), is not created, rather than entering and being put into the graveyard a beat later. The
 // player sees the same board either way; the difference is a Wicked
 // Role's graveyard trigger, which must not drain anyone for a token
 // that never existed.
@@ -103,27 +103,30 @@ func roleCard(name string, colors ...string) game.Card {
 
 func printedMonsterRoleToken() TokenTemplate {
 	return TokenTemplate{
-		Slug:   "monster-role",
-		Card:   roleCard("Monster Role", "R"),
-		Static: []game.StaticAbility{PumpAttached(1, 1), GrantToAttached("trample")},
-		Text:   "Enchant creature\nEnchanted creature gets +1/+1 and has trample.",
+		Slug:    "monster-role",
+		Card:    roleCard("Monster Role", "R"),
+		Enchant: EnchantCreature(),
+		Static:  []game.StaticAbility{PumpAttached(1, 1), GrantToAttached("trample")},
+		Text:    "Enchant creature\nEnchanted creature gets +1/+1 and has trample.",
 	}
 }
 
 func printedCursedRoleToken() TokenTemplate {
 	return TokenTemplate{
-		Slug:   "cursed-role",
-		Card:   roleCard("Cursed Role", "B"),
-		Static: []game.StaticAbility{SetAttachedBasePT(1, 1)},
-		Text:   "Enchant creature\nEnchanted creature is 1/1.",
+		Slug:    "cursed-role",
+		Card:    roleCard("Cursed Role", "B"),
+		Enchant: EnchantCreature(),
+		Static:  []game.StaticAbility{SetAttachedBasePT(1, 1)},
+		Text:    "Enchant creature\nEnchanted creature is 1/1.",
 	}
 }
 
 func printedRoyalRoleToken() TokenTemplate {
 	return TokenTemplate{
-		Slug:   "royal-role",
-		Card:   roleCard("Royal Role", "W"),
-		Static: []game.StaticAbility{PumpAttached(1, 1)},
+		Slug:    "royal-role",
+		Card:    roleCard("Royal Role", "W"),
+		Enchant: EnchantCreature(),
+		Static:  []game.StaticAbility{PumpAttached(1, 1)},
 		Triggered: []game.TriggeredAbility{
 			WardGranted(WardMana("{1}"), "Royal Role — ward {1}", AttachedToSource),
 		},
@@ -133,9 +136,10 @@ func printedRoyalRoleToken() TokenTemplate {
 
 func printedWickedRoleToken() TokenTemplate {
 	return TokenTemplate{
-		Slug:   "wicked-role",
-		Card:   roleCard("Wicked Role", "B"),
-		Static: []game.StaticAbility{PumpAttached(1, 1)},
+		Slug:    "wicked-role",
+		Card:    roleCard("Wicked Role", "B"),
+		Enchant: EnchantCreature(),
+		Static:  []game.StaticAbility{PumpAttached(1, 1)},
 		Triggered: []game.TriggeredAbility{
 			WhenThisDies("Wicked Role — each opponent loses 1 life", func(g *game.Game, item *game.StackItem) error {
 				return EachOpponentLosesLifeNow(g, item, 1)
@@ -153,9 +157,10 @@ const (
 
 func printedSorcererRoleToken() TokenTemplate {
 	return TokenTemplate{
-		Slug:   "sorcerer-role",
-		Card:   roleCard("Sorcerer Role", "U"),
-		Static: []game.StaticAbility{PumpAttached(1, 1), GrantAbilitiesToAttached(sorcererRoleGrant)},
+		Slug:    "sorcerer-role",
+		Card:    roleCard("Sorcerer Role", "U"),
+		Enchant: EnchantCreature(),
+		Static:  []game.StaticAbility{PumpAttached(1, 1), GrantAbilitiesToAttached(sorcererRoleGrant)},
 		Grants: []AbilityGrant{{
 			Key: sorcererRoleGrant,
 			Triggered: []game.TriggeredAbility{
@@ -173,9 +178,10 @@ func printedSorcererRoleToken() TokenTemplate {
 
 func printedYoungHeroRoleToken() TokenTemplate {
 	return TokenTemplate{
-		Slug:   "young-hero-role",
-		Card:   roleCard("Young Hero Role", "W"),
-		Static: []game.StaticAbility{GrantAbilitiesToAttached(youngHeroRoleGrant)},
+		Slug:    "young-hero-role",
+		Card:    roleCard("Young Hero Role", "W"),
+		Enchant: EnchantCreature(),
+		Static:  []game.StaticAbility{GrantAbilitiesToAttached(youngHeroRoleGrant)},
 		Grants: []AbilityGrant{{
 			Key: youngHeroRoleGrant,
 			Triggered: []game.TriggeredAbility{
@@ -200,18 +206,20 @@ func printedYoungHeroRoleToken() TokenTemplate {
 
 func printedVirtuousRoleToken() TokenTemplate {
 	return TokenTemplate{
-		Slug:   "virtuous-role",
-		Card:   roleCard("Virtuous Role", "W"),
-		Static: []game.StaticAbility{PumpAttachedPer(1, 1, EnchantmentsControlledBy)},
-		Text:   "Enchant creature\nEnchanted creature gets +1/+1 for each enchantment you control.",
+		Slug:    "virtuous-role",
+		Card:    roleCard("Virtuous Role", "W"),
+		Enchant: EnchantCreature(),
+		Static:  []game.StaticAbility{PumpAttachedPer(1, 1, EnchantmentsControlledBy)},
+		Text:    "Enchant creature\nEnchanted creature gets +1/+1 for each enchantment you control.",
 	}
 }
 
 func printedChefRoleToken() TokenTemplate {
 	return TokenTemplate{
-		Slug:   "chef-role",
-		Card:   roleCard("Chef Role", "G"),
-		Static: []game.StaticAbility{PumpAttached(1, 1), GrantAbilitiesToAttached(chefRoleGrant)},
+		Slug:    "chef-role",
+		Card:    roleCard("Chef Role", "G"),
+		Enchant: EnchantCreature(),
+		Static:  []game.StaticAbility{PumpAttached(1, 1), GrantAbilitiesToAttached(chefRoleGrant)},
 		Grants: []AbilityGrant{{
 			Key: chefRoleGrant,
 			Triggered: []game.TriggeredAbility{
@@ -234,11 +242,12 @@ const huntsmanRoleGrant = "huntsman-role/tap-for-green"
 // ability, the ability's source the creature, as Jaheira's).
 func printedHuntsmanRoleToken() TokenTemplate {
 	return TokenTemplate{
-		Slug:   "huntsman-role",
-		Card:   roleCard("Huntsman Role", "G"),
-		Static: []game.StaticAbility{PumpAttached(1, 1), GrantAbilitiesToAttached(huntsmanRoleGrant)},
-		Grants: []AbilityGrant{TapForManaGrant(huntsmanRoleGrant, "{G}", "Add {G}", "{T}: Add {G}.")},
-		Text:   "Enchant creature\nEnchanted creature gets +1/+1 and has \"{T}: Add {G}.\"",
+		Slug:    "huntsman-role",
+		Card:    roleCard("Huntsman Role", "G"),
+		Enchant: EnchantCreature(),
+		Static:  []game.StaticAbility{PumpAttached(1, 1), GrantAbilitiesToAttached(huntsmanRoleGrant)},
+		Grants:  []AbilityGrant{TapForManaGrant(huntsmanRoleGrant, "{G}", "Add {G}", "{T}: Add {G}.")},
+		Text:    "Enchant creature\nEnchanted creature gets +1/+1 and has \"{T}: Add {G}.\"",
 	}
 }
 
@@ -278,21 +287,29 @@ func (r CreateRoleToken) Apply(ctx *Context) error {
 	if controller == uuid.Nil {
 		controller = ctx.Controller()
 	}
-	tail := ctx.Tail(roleAttachToHost)
-	tail.Carry = []uuid.UUID{r.Host}
-	return g.CreateTokensKeyedForEffect(game.TokenCreation{
+	return createRoleAttachedTo(ctx, controller, TokenFromCatalog(roleBuilder(r.Role)), r.Host)
+}
+
+// createRoleAttachedTo creates one Role token that enters attached to
+// `host`. The creation names the host, so one the Role can't enchant
+// (protection from its color, "can't be enchanted") means the token isn't
+// created (CR 303.4i), and no trigger of its own ever sees it.
+func createRoleAttachedTo(ctx *Context, controller uuid.UUID, role game.Card, host uuid.UUID) error {
+	return ctx.Game.CreateTokensKeyedForEffect(game.TokenCreation{
 		Controller: controller,
 		Source:     ctx.Source(),
 		Groups: []game.TokenGroup{{
-			Template: RuleDefinedToken(TokenFromCatalog(roleBuilder(r.Role))),
+			Template: RuleDefinedToken(role),
 			Count:    1,
+			Entry:    game.TokenEntryOptions{AttachedTo: game.TargetRef{Kind: game.TargetCard, ID: host}},
 		}},
-	}, tail)
+	}, game.KeyedTail{})
 }
 
-// roleAttachToHost is "attached to <Host>" as a keyed tail (#4253 slice 6):
-// the Role enters, then attaches to the host that rides the tail as its
-// Carry. Shared by every Role token. An on-disk key.
+// roleAttachToHost is "attach it to <Host>" as a keyed tail (#4253 slice 6):
+// the token enters, then attaches to the host that rides the tail as its
+// Carry (createTokenAttachedToSource). Role tokens used it until they
+// entered attached; a game saved then still names it. An on-disk key.
 var roleAttachToHost = CardTail("role-tokens/attach-to-host", func(ctx *Context, o game.TailOutcome) error {
 	if len(o.Tail.Carry) == 0 {
 		return nil
@@ -325,10 +342,11 @@ const questingRoleGrant = "questing-role/questing-beast"
 // in them is the enchanted creature and "you" its controller.
 func printedQuestingRoleToken() TokenTemplate {
 	return TokenTemplate{
-		Slug:   "questing-role",
-		Card:   roleCard("Questing Role"),
-		Static: []game.StaticAbility{GrantToAttached(QuestingBeastKeywords...), GrantAbilitiesToAttached(questingRoleGrant)},
-		Grants: []AbilityGrant{QuestingBeastAbilities(questingRoleGrant)},
-		Text:   "Enchant creature\nEnchanted creature has all the abilities of Questing Beast.",
+		Slug:    "questing-role",
+		Card:    roleCard("Questing Role"),
+		Enchant: EnchantCreature(),
+		Static:  []game.StaticAbility{GrantToAttached(QuestingBeastKeywords...), GrantAbilitiesToAttached(questingRoleGrant)},
+		Grants:  []AbilityGrant{QuestingBeastAbilities(questingRoleGrant)},
+		Text:    "Enchant creature\nEnchanted creature has all the abilities of Questing Beast.",
 	}
 }
