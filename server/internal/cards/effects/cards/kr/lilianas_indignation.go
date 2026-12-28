@@ -32,11 +32,11 @@ func init() {
 }
 
 // lilianasIndignationLoss is "target player loses 2 life for each creature
-// card put into your graveyard this way", run once the mill has landed and
-// told the cards that really reached the graveyard. An on-disk key.
+// card put into your graveyard this way", run once the mill has landed. An
+// on-disk key.
 var lilianasIndignationLoss = effects.CardTail("lilianas-indignation/loss", func(ctx *effects.Context, o game.TailOutcome) error {
 	creatures := 0
-	for _, id := range o.IDs {
+	for _, id := range effects.MilledIntoGraveyard(ctx.Game, o.IDs) {
 		if c, ok := ctx.Game.LookupCardForEffect(id); ok && c.IsCreature() {
 			creatures++
 		}

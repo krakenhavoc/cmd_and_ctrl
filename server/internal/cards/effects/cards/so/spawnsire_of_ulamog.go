@@ -17,14 +17,12 @@ import (
 // Annihilator 1 is the canonical keyword token (ADR 0113 §2), and the
 // Spawn are the shared Eldrazi Spawn token.
 //
-// The {20} ability is PlayFromOutside (#3955, ADR 0198's 2026-10-16
-// amendment). As it resolves the owner chooses any number of Eldrazi
-// cards from outside the game (their sideboard, or the card database
-// when the deck seated none), and each one is granted a free, any-timing
-// (CR 608.2g), cast-only, pass-closed cast from the container. The casts
-// are then ordinary cast_spell actions with `from_zone: "outside"`,
-// taken from the sideboard tab, before the holder's next priority pass;
-// Eldrazi that are not cast by then stay outside the game. Additional
+// The {20} ability is PlayFromOutside (#3955, ADR 0198). As it resolves
+// the owner chooses any number of Eldrazi cards from outside the game
+// (their sideboard, or the card database when the deck seated none), and
+// then casts them one after another, still during the resolution
+// (CR 608.2g, #9256). An Eldrazi not cast then stays outside the game and
+// can't be cast later. Additional
 // costs a card has are still paid (CR 118.9) and X is 0 (CR 107.3b).
 //
 // "Eldrazi spells" are Eldrazi creature cards and the like, never a

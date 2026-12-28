@@ -15,10 +15,9 @@ import (
 //	 among them into your hand."
 //
 // Affinity is Emry's self cost modifier over Elves you control (CR 702.41a).
-// The mill is Tetzin's: the clause after it runs on the cards that actually
-// landed in the graveyard (#4253), and, unlike Tetzin's "may", takes every
-// Elf among them with no prompt. A milled card that has left the graveyard
-// by then is not taken.
+// The mill is Tetzin's: the clause after it runs on the milled cards
+// (#4253), and, unlike Tetzin's "may", takes every Elf among them with no
+// prompt.
 //
 // No simplification.
 func init() {
@@ -40,7 +39,7 @@ func init() {
 }
 
 // cantankerousKeepersMilled is the clause after the mill: every milled Elf
-// card still in the graveyard goes to its owner's hand.
+// card goes to its owner's hand.
 var cantankerousKeepersMilled = effects.CardTail("cantankerous-keepers/after-mill", func(ctx *effects.Context, o game.TailOutcome) error {
 	return effects.HobA11AllMilledToHand(ctx, o, effects.HasSubtype(ctx.TextSubtype("Elf")))
 })

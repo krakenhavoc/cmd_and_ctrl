@@ -11,12 +11,13 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 // cast record (CastCounts.CastFrom), so it composes with every other
 // entry clause. A cast from anywhere else, a copy of the spell (which was
 // not cast, CR 707.10) and a permanent put onto the battlefield without
-// being cast enter with none.
+// being cast enter with none. ZoneHand is "if you cast it from your hand", the
+// caster's own.
 func CountersIfCastFrom(zone game.ZoneKind, kind string, n int) game.EntryCountersFromCast {
 	return game.EntryCountersFromCast{
 		Kind: kind,
 		Count: func(cast game.CastCounts) int {
-			if cast.CastFrom != zone {
+			if cast.CastFrom != zone || (zone == game.ZoneHand && !cast.CastFromOwnHand) {
 				return 0
 			}
 			return n

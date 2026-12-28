@@ -20,7 +20,7 @@ import (
 // #4253 slice 10a: the mill's "then" is a keyed tail, the question its
 // Word. The pick after it is keyed too (rfSpellBTakeFromMilledTail).
 func RfSpellBMillThenMayTakePermanent(ctx *Context, question string, milled game.TailRef) error {
-	return ctx.Game.MillToZoneKeyedForEffect(ctx.Controller(), 4, game.ZoneGraveyard, game.MillUntil{},
+	return ctx.Game.MillToZoneKeyedMovedForEffect(ctx.Controller(), 4, game.ZoneGraveyard,
 		WithWord(ctx.ItemTail(milled), question))
 }
 
@@ -42,7 +42,7 @@ func RfSpellBTakeFromMilledTail(key string, then func(ctx *Context) error) game.
 func RfSpellBTakeFromMilledTailPicked(key string, then func(ctx *Context, picked []uuid.UUID) error) game.TailRef {
 	pick := AskedPick("choose-cards/"+strings.ReplaceAll(key, "/", "-")+"-pick", func(ctx *Context, r game.CardsChosen) error {
 		if len(r.Picked) > 0 {
-			if err := (ReturnFromGraveyard{Target: r.Picked[0], Dest: game.ZoneHand}).Apply(ctx); err != nil {
+			if err := (PutMilled{Target: r.Picked[0], Dest: game.ZoneHand}).Apply(ctx); err != nil {
 				return err
 			}
 		}
@@ -99,7 +99,7 @@ func rfSpellBMayTakeFromMilled(ctx *Context, pick game.ChooseCardsThen, question
 	item := ctx.Item
 	var eligible []uuid.UUID
 	for _, id := range milled {
-		if z := ctx.Game.FindCardZoneForEffect(id); z == nil || z.Kind != game.ZoneGraveyard {
+		if !StillFindableMilled(ctx.Game, id) {
 			continue
 		}
 		if c, ok := ctx.Game.LookupCardForEffect(id); ok && c.IsPermanent() {
@@ -116,7 +116,7 @@ func rfSpellBMayTakeFromMilled(ctx *Context, pick game.ChooseCardsThen, question
 		Cards:    eligible,
 		Min:      0,
 		Max:      1,
-		LiveZone: game.ZoneGraveyard,
+		LiveZone: MilledPickZone(ctx.Game, eligible),
 		ThenKey:  pick,
 		Asked:    game.NewAskedItem(item),
 	})

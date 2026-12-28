@@ -19,13 +19,12 @@ import (
 //
 // Ashling's Command's "choose two" template (ChooseN 2..2): each chosen
 // bullet has its own target, checked again as the spell resolves (CR
-// 608.2b), and the bullets run in printed order (CR 608.2c). The copy
-// bullet is KindredCommandCopyMode. The pump fixes its set of creatures
-// as it resolves (CR 611.2c), Goblin War Party's +1/+1 and haste over
-// the target player's creatures. The mill is Cantankerous Keepers': the
-// clause after it runs on the cards that actually reached that player's
-// graveyard (CR 701.17a), and every Goblin card among them still there
-// goes to its owner's hand, with no prompt.
+// 608.2b), and the bullets run in printed order (CR 608.2c). The copy bullet
+// is KindredCommandCopyMode. The pump fixes its set of creatures as it
+// resolves (CR 611.2c), Goblin War Party's +1/+1 and haste over the target
+// player's creatures. The mill is Cantankerous Keepers': the clause after it
+// runs on the milled cards, and every Goblin card among them goes to its
+// owner's hand, with no prompt.
 //
 // No simplification.
 func init() {
@@ -71,8 +70,8 @@ func grubsCommandMill(_ *game.StackItem, ctx *effects.Context, occ int) error {
 	return effects.MillToZone{Player: t.ID, N: 5, ThenTail: ctx.ItemTail(grubsCommandMilled)}.Apply(ctx)
 }
 
-// grubsCommandMilled is the clause after the mill: every milled Goblin
-// card still in the graveyard goes to its owner's hand. An on-disk key.
+// grubsCommandMilled is the clause after the mill: every milled Goblin card
+// goes to its owner's hand. An on-disk key.
 var grubsCommandMilled = effects.CardTail("grubs-command/after-mill", func(ctx *effects.Context, o game.TailOutcome) error {
 	return effects.HobA11AllMilledToHand(ctx, o, effects.HasSubtype(ctx.TextSubtype("Goblin")))
 })

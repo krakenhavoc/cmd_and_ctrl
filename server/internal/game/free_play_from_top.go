@@ -85,9 +85,11 @@ func IsFreePlayLandKeyword(keyword string) bool {
 
 // IsCombinedFreePlayKeyword reports whether a resolution_cast asked under
 // keyword is the combined offer, which also takes a land play of each land
-// face (play_or_free_or_hand, play_or_free_or_exile).
+// face (play_or_free_or_hand, play_or_free_or_exile, and play_or_free over
+// several cards).
 func IsCombinedFreePlayKeyword(keyword string) bool {
-	return keyword == MayCastKeywordPlayOrFreeOrHand || keyword == MayCastKeywordPlayOrFreeOrExile
+	return keyword == MayCastKeywordPlayOrFreeOrHand || keyword == MayCastKeywordPlayOrFreeOrExile ||
+		keyword == MayCastKeywordPlayOrFree
 }
 
 // FreePlayFromTop is the offer: whose library, what the clause allows,
@@ -284,8 +286,10 @@ func (o FreePlayFromTop) declineLabel() string {
 // for anything else (a spell face, another prompt), which
 // castForResolutionChoiceLocked casts as before. A face that cannot be
 // played now is refused with the prompt left open. Once the land is
-// played the offer is spent and the prompt answered; a play the rules
-// end up ignoring is a decline, so the card goes into the hand.
+// played its offer is spent and the prompt answered; a play the rules
+// end up ignoring is a decline, so the card goes into the hand. Over
+// several cards (MayCastKeywordPlayOrFree) either one settles that card
+// alone, and the prompt stays open over the rest.
 //
 // Caller must hold g.mu (write).
 func (g *Game) playLandForResolutionChoiceLocked(choiceID, caster, cardID uuid.UUID, face int) (bool, error) {
@@ -304,7 +308,6 @@ func (g *Game) playLandForResolutionChoiceLocked(choiceID, caster, cardID uuid.U
 	if !g.CanPlayLandFaceDuringResolutionForEffect(caster, cardID, face) {
 		return true, ErrLandDropUnavailable
 	}
-	c := g.PendingChoices[i]
 	played, err := g.PlayLandFaceDuringResolutionForEffect(caster, cardID, face)
 	if err != nil {
 		return true, err
@@ -312,10 +315,8 @@ func (g *Game) playLandForResolutionChoiceLocked(choiceID, caster, cardID uuid.U
 	if !played {
 		// "If you don't, put that card into your hand" (or "exile
 		// it"): withdrawing the offer lapses its permission there.
-		if j := g.choiceIndexLocked(choiceID); j >= 0 {
-			g.dequeueChoiceLocked(j)
-		}
-		g.finishResolutionCastLocked(c, c.DiscardOptions)
+		g.withdrawCardCopyOffersLocked(caster, []uuid.UUID{cardID}, nil)
+		g.settleResolutionCastLocked(choiceID, cardID)
 		g.runStateChecksLocked()
 		return true, nil
 	}

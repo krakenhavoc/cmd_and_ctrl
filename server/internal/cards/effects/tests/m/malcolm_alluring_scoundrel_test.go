@@ -54,67 +54,108 @@ func TestMalcolmCountsThenLootsAndOffersNothingBelowFour(t *testing.T) {
 	if got := me.Graveyard.Size(); got != graves+1 {
 		t.Errorf("graveyard %d → %d, want one card discarded", graves, got)
 	}
-	if offer := effectstest.LatestChoiceOfKind(g, game.PendingChoiceMayCast); offer != nil {
+	if effectstest.ResolutionCastOfferFor(g, me.ID) != nil {
 		t.Error("a free cast was offered at one chorus counter; the card prints four or more")
 	}
 }
 
-// TestMalcolmAtFourChorusCountersCastsTheDiscardedCardForFree is the
-// last sentence, end to end: the fourth counter arrives, the offer is
-// made, and taking it lets the discarded card be cast out of the
-// graveyard for nothing.
-func TestMalcolmAtFourChorusCountersCastsTheDiscardedCardForFree(t *testing.T) {
+// malcolmDiscards connects with three chorus counters already there, discards
+// `card`, and stops at whatever is asked next.
+func malcolmDiscards(t *testing.T, card game.Card) (*game.Game, *game.Player, uuid.UUID) {
+	t.Helper()
 	g := effectstest.NewCatalogGame(t)
 	me, opp := g.Seats[0], g.Seats[1]
 	id := effectstest.PushMalcolm(t, g, me.ID, 3)
 	effectstest.AdvanceToMain(t, g)
-
-	// A real spell to pitch, so the free cast has something to prove.
-	pitch := uuid.New()
-	me.Hand.PushTop(game.Card{
-		InstanceID: pitch, Name: "Pitched Spell", TypeLine: "Instant",
-		ManaCost: "{4}{U}{U}", Owner: me.ID, Controller: me.ID,
-	})
-
+	card.InstanceID, card.Owner, card.Controller = uuid.New(), me.ID, me.ID
+	me.Hand.PushTop(card)
 	effectstest.DealCombatDamageToPlayer(g, id, opp.ID, 2)
 	effectstest.PassPriorityAroundTable(t, g)
-
 	if c := effectstest.FindTestCard(g, id); c == nil || c.Counters[cardslu.MalcolmChorusCounter] != 4 {
 		t.Fatalf("chorus counters = %v, want 4", c)
 	}
-	effectstest.AnswerDiscard(t, g, me.ID, pitch)
-	effectstest.PassPriorityAroundTable(t, g)
-
-	if !me.Graveyard.Contains(pitch) {
+	effectstest.AnswerDiscard(t, g, me.ID, card.InstanceID)
+	if !me.Graveyard.Contains(card.InstanceID) {
 		t.Fatal("the pitched card is not in the graveyard")
 	}
-	offer := effectstest.LatestChoiceOfKind(g, game.PendingChoiceMayCast)
-	if offer == nil {
-		t.Fatalf("no free cast was offered at four chorus counters: %+v", g.PendingChoices)
-	}
-	if offer.MayCastCard != pitch {
-		t.Errorf("the offer names %v, want the discarded card %v", offer.MayCastCard, pitch)
-	}
-	if err := g.ResolveMayCast(offer.ID, me.ID, true); err != nil {
-		t.Fatalf("ResolveMayCast: %v", err)
-	}
+	return g, me, card.InstanceID
+}
 
-	var perm *game.CastPermission
-	g.ReadSnapshot(func() { perm = g.CastPermissionOnCardByIDForEffect(pitch) })
-	if perm == nil {
-		t.Fatal("taking the offer granted no cast permission")
+// The fourth counter arrives, and the discarded card is offered once, during
+// the resolution: an instant, a sorcery or a creature card (#9256).
+func TestMalcolmAtFourChorusCountersCastsTheDiscardedCardForFree(t *testing.T) {
+	for _, typeLine := range []string{"Instant", "Sorcery", "Creature — Bear"} {
+		g, me, pitch := malcolmDiscards(t, game.Card{Name: "Pitched Spell", TypeLine: typeLine, ManaCost: "{4}{U}{U}", Toughness: 2})
+		c := effectstest.MustResolutionCastOffer(t, g, me.ID, game.MayCastKeywordFreeCast, pitch)
+		if len(g.PendingChoices) != 1 || c.DeclineLabel != "Leave it in the graveyard" {
+			t.Errorf("%s: %d questions, %+v", typeLine, len(g.PendingChoices), c)
+		}
+		g = effectstest.RestoreRoundTrip(t, g, true)
+		me = g.PlayerByIDForEffect(me.ID)
+		if err := effectstest.CastThroughResolutionCast(t, g, me.ID, pitch, game.CastSpellParams{Strict: true}); err != nil {
+			t.Fatalf("%s: the free cast: %v", typeLine, err)
+		}
+		effectstest.CastInsideTheResolution(t, g, pitch)
+		if !g.Stack.Contains(pitch) || len(me.ManaPool) != 0 || len(me.CastPermissions) != 0 {
+			t.Errorf("%s: on the stack %v, pool %v, permissions %+v", typeLine, g.Stack.Contains(pitch), me.ManaPool, me.CastPermissions)
+		}
 	}
-	if perm.Cost != "{0}" {
-		t.Errorf("granted cost = %q, want \"{0}\" — the cast is free", perm.Cost)
-	}
+}
 
-	// And it is really castable: no mana in pool, out of the graveyard.
-	if err := g.CastSpell(me.ID, pitch, game.CastSpellParams{
-		Strict: true, FromZone: "graveyard",
-	}); err != nil {
-		t.Fatalf("the granted free cast: %v", err)
+func TestMalcolmDeclinedCardCannotBeCastLater(t *testing.T) {
+	g, me, pitch := malcolmDiscards(t, game.Card{Name: "Pitched Spell", TypeLine: "Instant", ManaCost: "{4}{U}{U}"})
+	effectstest.DeclineResolutionCast(t, g, me.ID)
+	if g.ResolutionPaused() || len(g.PendingChoices) != 0 || len(me.CastPermissions) != 0 {
+		t.Fatalf("still open: %+v, permissions %+v", g.PendingChoices, me.CastPermissions)
 	}
-	if len(me.ManaPool) != 0 {
-		t.Errorf("mana pool after a free cast: %d tokens, want 0", len(me.ManaPool))
+	if err := g.CastSpell(me.ID, pitch, game.CastSpellParams{Strict: true, FromZone: "graveyard"}); err == nil {
+		t.Error("the declined card was cast later")
+	}
+}
+
+// Malcolm leaves while his trigger is on the stack: the count he left with is
+// the one read (CR 608.2h).
+func TestMalcolmLeftWithFourCountersStillOffersTheCard(t *testing.T) {
+	for counters, want := range map[int]bool{4: true, 3: false} {
+		g := effectstest.NewCatalogGame(t)
+		me, opp := g.Seats[0], g.Seats[1]
+		id := effectstest.PushMalcolm(t, g, me.ID, counters)
+		effectstest.AdvanceToMain(t, g)
+		pitch := uuid.New()
+		me.Hand.PushTop(game.Card{InstanceID: pitch, Name: "Pitched Spell", TypeLine: "Instant", ManaCost: "{4}{U}{U}", Owner: me.ID, Controller: me.ID})
+		effectstest.DealCombatDamageToPlayer(g, id, opp.ID, 2)
+		g.RunStateChecksForTest()
+		effectstest.B27Kill(g, id)
+		effectstest.PassPriorityAroundTable(t, g)
+		effectstest.AnswerDiscard(t, g, me.ID, pitch)
+		if got := effectstest.ResolutionCastOfferFor(g, me.ID) != nil; got != want {
+			t.Errorf("left with %d counters: offered %v, want %v", counters, got, want)
+		}
+	}
+}
+
+func TestMalcolmADiscardedLandAsksNothing(t *testing.T) {
+	g, me, land := malcolmDiscards(t, game.Card{Name: "Forest", TypeLine: "Basic Land — Forest"})
+	if g.ResolutionPaused() || len(g.PendingChoices) != 0 || len(me.CastPermissions) != 0 {
+		t.Errorf("a discarded land asked %+v, permissions %+v", g.PendingChoices, me.CastPermissions)
+	}
+	if !me.Graveyard.Contains(land) {
+		t.Error("the land left the graveyard")
+	}
+}
+
+// A game saved by the old code: its rest-of-turn permission still casts.
+func TestMalcolmOldPermissionStillCasts(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me := g.Seats[0]
+	pitch := uuid.New()
+	g.WithWriteLock(func() {
+		me.Graveyard.PushTop(game.Card{InstanceID: pitch, Name: "Pitched Spell", TypeLine: "Instant", ManaCost: "{4}{U}{U}", Owner: me.ID, Controller: me.ID})
+		g.GrantCastPermissionOverCardForEffect(pitch, game.CastPermission{Player: me.ID, Zone: game.ZoneGraveyard, Cost: "{0}", CastOnly: true,
+			Timing: game.TimingFlash, Label: "Malcolm, Alluring Scoundrel — cast it without paying its mana cost"})
+	})
+	g = effectstest.RestoreRoundTrip(t, g, true)
+	if err := g.CastSpell(me.ID, pitch, game.CastSpellParams{FromZone: "graveyard", Strict: true}); err != nil {
+		t.Errorf("the saved permission no longer casts: %v", err)
 	}
 }

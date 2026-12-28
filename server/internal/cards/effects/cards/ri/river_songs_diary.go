@@ -56,7 +56,7 @@ func init() {
 // riverSongsDiaryCastFromHand is "whenever a player casts an instant or
 // sorcery spell from their hand".
 func riverSongsDiaryCastFromHand(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
-	if ev.Kind != game.EventCast || ev.Actor == uuid.Nil || ev.OldZone != game.ZoneHand {
+	if ev.Kind != game.EventCast || ev.Actor == uuid.Nil || !g.PlayedFromOwnHandForEffect(ev) {
 		return false
 	}
 	spell, ok := g.LookupCardForEffect(ev.CardID)

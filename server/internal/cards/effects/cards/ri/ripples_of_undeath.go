@@ -25,10 +25,8 @@ import (
 //     its controller's turn only. A postcombat main phase is not a
 //     first main phase and does not fire it again.
 //   - The mill has a CONTINUATION, because "those cards" is the set
-//     that actually reached the graveyard. A card a replacement sent
-//     elsewhere — a commander that took CR 903.9's offer, an "exile
-//     it instead" effect — was not milled and is not a candidate, and
-//     the mill can pause on that prompt, so the list is not knowable
+//     milled, one a replacement exiled instead included (CR 701.17c),
+//     and the mill can pause on a prompt, so the list is not knowable
 //     on the line after the mill (MillToZone.ThenTail, #893).
 //   - "You may pay {1} and 3 life" is an optional cost paid DURING
 //     RESOLUTION, which is MayPay.
@@ -75,8 +73,7 @@ const ripplesOfUndeathLabel = "Ripples of Undeath — mill three, then you may p
 // ripplesOfUndeathLife is the life half of the optional cost.
 const ripplesOfUndeathLife = 3
 
-// ripplesOfUndeathMillThenOffer mills three and hands the cards that
-// actually arrived to the optional-cost offer.
+// ripplesOfUndeathMillThenOffer mills three and hands the milled cards to the optional-cost offer.
 func ripplesOfUndeathMillThenOffer(g *game.Game, item *game.StackItem) error {
 	return effects.MillToZone{
 		Player:   item.Controller,
@@ -115,13 +112,9 @@ func ripplesOfUndeathTakeOne(ctx *effects.Context, milled []uuid.UUID) error {
 	if err := ctx.Game.PayLifeForEffect(ctx.Source(), player, ripplesOfUndeathLife); err != nil {
 		return err
 	}
-	p := ctx.Game.PlayerByIDForEffect(player)
-	if p == nil {
-		return nil
-	}
 	var candidates []uuid.UUID
 	for _, id := range milled {
-		if p.Graveyard.Contains(id) {
+		if effects.StillFindableMilled(ctx.Game, id) {
 			candidates = append(candidates, id)
 		}
 	}

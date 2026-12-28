@@ -32,18 +32,8 @@ func init() {
 			if !ok || t.Kind != game.TargetCard || !ctx.IsTargetLegal(t) {
 				return nil
 			}
-			c, ok := ctx.Game.LookupCardForEffect(t.ID)
-			if !ok {
-				return nil
-			}
-			const amount = 4
-			lethal := max(c.CurrentToughness()-c.DamageMarked, 0)
-			toCreature := min(amount, lethal)
-			controller := c.Controller
-			if err := (effects.DealDamage{Source: ctx.Source(), Target: t.ID, Amount: toCreature}).Apply(ctx); err != nil {
-				return err
-			}
-			return effects.DealDamage{Source: ctx.Source(), Target: controller, Amount: amount - toCreature}.Apply(ctx)
+			_, err := effects.DamageExcessToControllerInstead(ctx, ctx.Source(), t.ID, 4)
+			return err
 		},
 	})
 }

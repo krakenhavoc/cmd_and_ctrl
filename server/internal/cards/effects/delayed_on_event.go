@@ -176,7 +176,7 @@ func WhenYouNextCastFromHand(label string, spell game.CastFilter, body game.Body
 // youNextCastFromHand is youNextCast whose EventCast left the caster's
 // hand (CR 601.2a: the event's OldZone is where the spell was cast from).
 func YouNextCastFromHand(ev game.Event, dt *game.DelayedTrigger, g *game.Game, p game.EffectParams) bool {
-	return ev.OldZone == game.ZoneHand && YouNextCast(ev, dt, g, p)
+	return g.PlayedFromOwnHandForEffect(ev) && YouNextCast(ev, dt, g, p)
 }
 
 // reboundTheSpellYouJustCast gives the spell the triggering event named

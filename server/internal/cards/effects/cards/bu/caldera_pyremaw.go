@@ -81,7 +81,7 @@ func init() {
 // never renamed, never reused.
 var calderaPyremawDamage = effects.CardTail("caldera-pyremaw/damage", func(ctx *effects.Context, _ game.TailOutcome) error {
 	item := ctx.Item
-	power := effects.B43PowerNowOrLastKnown(ctx.Game, item.SourceCardID)
+	power := effects.SourcePowerNow(ctx)
 	if power <= 0 {
 		return nil
 	}

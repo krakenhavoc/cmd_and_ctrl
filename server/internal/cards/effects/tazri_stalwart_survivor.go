@@ -33,11 +33,11 @@ import (
 // own row, so a vanilla creature can't tap for mana while Tazri herself
 // can through her mill ability.
 //
-// The mill is Cantankerous Keepers': the clause after it runs on the cards
-// that really reached the graveyard, takes every creature card among them
-// with an activated ability that isn't a mana ability (read from the card's
-// own abilities: a CR 602 list, which excludes mana abilities and loyalty
-// and triggered abilities only as the engine reads them), with no prompt.
+// The mill is Cantankerous Keepers': the clause after it runs on the milled
+// cards, takes every creature card among them with an activated ability that
+// isn't a mana ability (read from the card's own abilities: a CR 602 list,
+// which excludes mana abilities and loyalty and triggered abilities only as
+// the engine reads them), with no prompt.
 //
 // No simplification.
 const tazriGrant = "tazri-stalwart-survivor/tap-for-colors"

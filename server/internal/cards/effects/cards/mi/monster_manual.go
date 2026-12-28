@@ -22,8 +22,8 @@ import (
 // a real decline) behind an activated ability. The adventure half is the
 // "<oracle_id>#1" spec, and the engine exiles the resolved adventure with
 // permission to cast the Book (CR 715.3d). Zoological Study mills five, then
-// offers the creature cards that reached the graveyard (CR 400.7), Sparring
-// Dummy's pick, and the caster takes one if any was milled.
+// offers the creature cards milled, Sparring Dummy's pick, and the caster takes
+// one if any was milled.
 func init() {
 	const oracleID = "6d4e7943-1fdf-4085-8af0-658badbd0cb8"
 	effects.Register(effects.Spec{
@@ -59,7 +59,7 @@ func init() {
 var zoologicalStudyMilled = effects.CardTail("then/zoological-study-milled", func(ctx *effects.Context, o game.TailOutcome) error {
 	var creatures []uuid.UUID
 	for _, id := range o.IDs {
-		if z := ctx.Game.FindCardZoneForEffect(id); z == nil || z.Kind != game.ZoneGraveyard {
+		if !effects.StillFindableMilled(ctx.Game, id) {
 			continue
 		}
 		if c, ok := ctx.Game.LookupCardForEffect(id); ok && c.IsCreature() {
@@ -78,7 +78,7 @@ var zoologicalStudyMilled = effects.CardTail("then/zoological-study-milled", fun
 		Min:        1,
 		Max:        1,
 		ThenKey:    zoologicalStudyTake,
-		LiveZone:   game.ZoneGraveyard,
+		LiveZone:   effects.MilledPickZone(ctx.Game, creatures),
 		Asked:      game.NewAskedItem(ctx.Item),
 	})
 	return nil
@@ -89,5 +89,5 @@ var zoologicalStudyTake = effects.AskedPick("choose-cards/zoological-study-take"
 	if len(r.Picked) == 0 {
 		return nil
 	}
-	return effects.ReturnFromGraveyard{Target: r.Picked[0], Dest: game.ZoneHand}.Apply(ctx)
+	return effects.PutMilled{Target: r.Picked[0], Dest: game.ZoneHand}.Apply(ctx)
 })

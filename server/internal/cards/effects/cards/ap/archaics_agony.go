@@ -19,7 +19,7 @@ import (
 // 120.4a's: what actually landed beyond the lethal damage the creature
 // still needed (toughness less damage already marked), measured off the
 // damage event so a prevention shield lowers it with the damage
-// (socB20DealDamageWithExcess: Hell to Pay's reading plus the deathtouch
+// (DealDamageWithExcess: Hell to Pay's reading plus the deathtouch
 // clause, where 1 damage from a deathtouch source is lethal). With no
 // excess nothing is exiled. The exiled cards are played, lands included, by the caster
 // until the end of the caster's next turn (ADR 0063 duration).
@@ -36,7 +36,7 @@ func init() {
 				if t.Kind != game.TargetCard {
 					continue
 				}
-				excess, err := effects.SocB20DealDamageWithExcess(ctx, t.ID, ctx.ColorsSpentCount())
+				excess, err := effects.DealDamageWithExcess(ctx, t.ID, ctx.ColorsSpentCount())
 				if err != nil || excess <= 0 {
 					return err
 				}

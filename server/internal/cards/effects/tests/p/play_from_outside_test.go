@@ -9,6 +9,7 @@ import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects/effectstest"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 )
 
 func TestSpawnsireCastsAnyNumberOfEldraziFromTheSideboardFree(t *testing.T) {
@@ -44,13 +45,25 @@ func TestSpawnsireCastsAnyNumberOfEldraziFromTheSideboardFree(t *testing.T) {
 		t.Fatalf("ResolveChooseCards: %v", err)
 	}
 
-	// Both are cast for free (strict: nothing in the pool), in either order.
-	if err := effectstest.CastFromOutside(g, me, hatcher, true); err != nil {
-		t.Fatalf("free cast of the first: %v", err)
+	// Both are cast for free (strict: nothing in the pool), in either order,
+	// while the ability resolves (#9256).
+	offer := effectstest.MustResolutionCastOffer(t, g, me.ID, game.MayCastKeywordFreeCast, crusher, hatcher)
+	if len(offer.DiscardOptions) != 2 || offer.DeclineLabel != "Leave it outside the game" {
+		t.Errorf("offer %+v", offer)
 	}
-	if err := effectstest.CastFromOutside(g, me, crusher, true); err != nil {
-		t.Fatalf("free cast of the second: %v", err)
+	for _, c := range protocol.ViewOfGameFor(g, g.Seats[1].ID.String()).PendingChoices[0].Options {
+		if c.Name != "" {
+			t.Errorf("another seat reads %q on the prompt", c.Name)
+		}
 	}
+	g = effectstest.RestoreRoundTrip(t, g, true)
+	me = g.PlayerByIDForEffect(me.ID)
+	for _, id := range []uuid.UUID{hatcher, crusher} {
+		if err := effectstest.CastThroughResolutionCast(t, g, me.ID, id, game.CastSpellParams{Strict: true}); err != nil {
+			t.Fatalf("free cast: %v", err)
+		}
+	}
+	effectstest.CastInsideTheResolution(t, g, crusher)
 	// The one not chosen has no permission.
 	if err := effectstest.CastFromOutside(g, me, drone, true); err == nil {
 		t.Error("an Eldrazi that was not chosen was cast from outside the game")
@@ -66,7 +79,7 @@ func TestSpawnsireCastsAnyNumberOfEldraziFromTheSideboardFree(t *testing.T) {
 	}
 }
 
-func TestSpawnsireUncastEldraziStayOutsideWhenTheWindowCloses(t *testing.T) {
+func TestSpawnsireDeclinedEldraziStayOutside(t *testing.T) {
 	g := effectstest.NewSideboardCatalogGame(t, 2,
 		effectstest.WithManaCost(effectstest.OutsideCard("Ulamog's Crusher", "Creature — Eldrazi"), "{8}"),
 		effectstest.WithManaCost(effectstest.OutsideCard("Emrakul's Hatcher", "Creature — Eldrazi Drone"), "{3}"))
@@ -81,14 +94,18 @@ func TestSpawnsireUncastEldraziStayOutsideWhenTheWindowCloses(t *testing.T) {
 	if err := g.ResolveChooseCards(c.ID, me.ID, []uuid.UUID{crusher, hatcher}); err != nil {
 		t.Fatal(err)
 	}
-	if err := effectstest.CastFromOutside(g, me, crusher, true); err != nil {
+	if err := effectstest.CastThroughResolutionCast(t, g, me.ID, crusher, game.CastSpellParams{Strict: true}); err != nil {
 		t.Fatalf("cast one: %v", err)
 	}
-	// The holder passes priority: the other window closes, the card stays.
-	effectstest.PassPriorityAroundTable(t, g)
-	if err := effectstest.CastFromOutside(g, me, hatcher, true); err == nil {
-		t.Error("the free cast outlived the holder's pass")
+	// Declined: the other card stays, with no cast left over it.
+	effectstest.DeclineResolutionCast(t, g, me.ID)
+	if len(me.CastPermissions) != 0 {
+		t.Errorf("a permission lingers: %+v", me.CastPermissions)
 	}
+	if err := effectstest.CastFromOutside(g, me, hatcher, true); err == nil {
+		t.Error("the declined card was cast later")
+	}
+	effectstest.PassPriorityAroundTable(t, g)
 	if got := effectstest.SideNamed(me); !effectstest.EqualNames(got, []string{"Emrakul's Hatcher"}) {
 		t.Errorf("sideboard %v, want the uncast Eldrazi to stay outside", got)
 	}
@@ -129,7 +146,7 @@ func TestSpawnsireCastsEldraziFromTheDatabaseWithoutASideboard(t *testing.T) {
 		t.Fatalf("minted %d cards, want 3", len(ids))
 	}
 	for _, id := range ids {
-		if err := effectstest.CastFromOutside(g, me, id, true); err != nil {
+		if err := effectstest.CastThroughResolutionCast(t, g, me.ID, id, game.CastSpellParams{Strict: true}); err != nil {
 			t.Fatalf("free cast of a minted Eldrazi: %v", err)
 		}
 	}
@@ -160,6 +177,20 @@ func TestRegisterRefusesACardLevelOutsideCastZone(t *testing.T) {
 		Name:          "Sideboard Opener",
 		CastableZones: []game.ZoneKind{game.ZoneOutside},
 	})
+}
+
+// A game saved by the old code: a picked card's permission still casts.
+func TestSpawnsireOldPermissionStillCasts(t *testing.T) {
+	g := effectstest.NewSideboardCatalogGame(t, 2,
+		effectstest.WithManaCost(effectstest.OutsideCard("Ulamog's Crusher", "Creature — Eldrazi"), "{8}"))
+	me := g.Seats[0]
+	src := effectstest.SpawnsireReady(t, g, me)
+	crusher := effectstest.SideCardID(me, "Ulamog's Crusher")
+	g.WithWriteLock(func() { g.FreeCastFromOutsideForEffect(me.ID, src, crusher, "Spawnsire of Ulamog") })
+	g = effectstest.RestoreRoundTrip(t, g, true)
+	if err := effectstest.CastFromOutside(g, g.PlayerByIDForEffect(me.ID), crusher, true); err != nil {
+		t.Errorf("the saved permission no longer casts: %v", err)
+	}
 }
 
 func TestSpawnsireAndWishAreFull(t *testing.T) {

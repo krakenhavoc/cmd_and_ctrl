@@ -282,7 +282,7 @@ func (hp *heldPricer) afterLocked() *Game {
 	if !hp.paid.IsCreature() {
 		tally.Noncreature++
 	}
-	if hp.from != ZoneHand && hp.from != "" {
+	if hp.from != "" && !FromOwnHand(hp.controller, hp.paid.Owner, hp.from) {
 		tally.NotFromHand++
 	}
 	if hp.from == ZoneExile {

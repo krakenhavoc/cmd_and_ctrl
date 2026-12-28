@@ -31,7 +31,7 @@ func init() {
 			Purpose: game.Purpose{Answers: game.AnswerPump},
 			Cost:    effects.Plus(effects.ManaCost("{R}"), effects.TapCost()),
 			Effect: func(g *game.Game, item *game.StackItem) error {
-				x := effects.B43PowerNowOrLastKnown(g, item.SourceCardID)
+				x := effects.SourcePowerNow(effects.NewContext(g, item))
 				return effects.BoostUntilEOT{
 					Match: effects.AttackingCreature(),
 					Power: x,

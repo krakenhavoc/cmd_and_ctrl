@@ -155,6 +155,10 @@ type CastCounts struct {
 	// every entry that was not a resolving spell.
 	CastFrom ZoneKind
 
+	// CastFromOwnHand is "if you cast it from your hand": CastFrom is the
+	// hand, and the caster's own (FromOwnHand).
+	CastFromOwnHand bool
+
 	// EntryRoll is the total of the dice the spell's own "As this
 	// permanent enters, roll X d6" clause rolled (StackItem.EntryRolls,
 	// #5682): the kept results, after any replacement of the roll. Zero
@@ -292,10 +296,13 @@ func castCountsFor(card Card, item *StackItem) CastCounts {
 		ManaSpent:   item.Paid.ManaSpentCount(),
 		Spent:       item.Paid.Spent(),
 		CastFrom:    item.CastFromZone,
-		EntryRoll:   sumInts(item.EntryRolls),
-		Convoked:    len(item.Paid.Convoked),
-		Beheld:      OptionalCostTimesPaid(card, item.Paid.OptionalCosts, BeholdKey),
-		CastValues:  item.CastValues,
+
+		CastFromOwnHand: FromOwnHand(spellCasterOf(item), card.Owner, item.CastFromZone),
+
+		EntryRoll:  sumInts(item.EntryRolls),
+		Convoked:   len(item.Paid.Convoked),
+		Beheld:     OptionalCostTimesPaid(card, item.Paid.OptionalCosts, BeholdKey),
+		CastValues: item.CastValues,
 	}
 }
 
@@ -352,7 +359,11 @@ func (g *Game) EntryCastCountsForEffect(ev *ReplacementEvent) CastCounts {
 	if ev == nil || ev.stackItem == nil {
 		return CastCounts{}
 	}
-	card, _ := g.cardInZoneLocked(g.Stack, ev.CardID)
+	card, ok := g.cardInZoneLocked(g.Stack, ev.CardID)
+	if !ok {
+		// The token a copy that was cast becomes (CR 608.3f).
+		card, _ = g.enteringTokenLocked(ev.CardID)
+	}
 	return g.castCountsLocked(card, ev.stackItem)
 }
 

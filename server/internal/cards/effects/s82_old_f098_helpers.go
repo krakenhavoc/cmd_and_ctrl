@@ -14,7 +14,7 @@ func DamageThenBoonNotingExcess(amount int) func(item *game.StackItem, ctx *Cont
 		if !ok || t.Kind != game.TargetCard || !ctx.IsTargetLegal(t) {
 			return nil
 		}
-		excess, err := S82MomB12DealDamageWithExcess(ctx, t.ID, amount)
+		excess, err := DealDamageWithExcess(ctx, t.ID, amount)
 		if err != nil || excess <= 0 {
 			return err
 		}

@@ -14,12 +14,11 @@ import (
 //	 from among them into your hand. If you put a Town card into your
 //	 hand this way, you gain 2 life."
 //
-// Ainok Wayfarer's mill-then-take shape (mill_then_take.go): only the
-// cards this mill put into the graveyard are offered, filtered to lands,
-// and the pick is optional. The life is gained only when the card taken
-// really reached the hand and is a Town, read as it arrives; declining,
-// or milling no land, gains nothing. Neither half depends on the Greeter
-// still being on the battlefield.
+// Ainok Wayfarer's mill-then-take shape (mill_then_take.go): only the cards
+// this mill moved are offered, filtered to lands, and the pick is optional.
+// The life is gained only when the card taken really reached the hand and is
+// a Town, read as it arrives; declining, or milling no land, gains nothing.
+// Neither half depends on the Greeter still being on the battlefield.
 //
 // No simplification.
 func init() {
@@ -47,7 +46,7 @@ var townGreeterMilled = effects.CardTail("town-greeter/after-mill", func(ctx *ef
 		if !ok || !effects.Land()(ctx.Game, player, c) {
 			continue
 		}
-		if z := ctx.Game.FindCardZoneForEffect(id); z == nil || z.Kind != game.ZoneGraveyard {
+		if !effects.StillFindableMilled(ctx.Game, id) {
 			continue
 		}
 		lands = append(lands, id)
@@ -62,7 +61,7 @@ var townGreeterMilled = effects.CardTail("town-greeter/after-mill", func(ctx *ef
 		Cards:    lands,
 		Min:      0,
 		Max:      1,
-		LiveZone: game.ZoneGraveyard,
+		LiveZone: effects.MilledPickZone(ctx.Game, lands),
 		ThenKey:  townGreeterPick,
 		Asked:    game.NewAskedItem(ctx.Item),
 	})
@@ -76,7 +75,7 @@ var townGreeterPick = effects.AskedPick("choose-cards/town-greeter-land", func(c
 		return nil
 	}
 	id := r.Picked[0]
-	if err := (effects.ReturnFromGraveyard{Target: id, Dest: game.ZoneHand}).Apply(ctx); err != nil {
+	if err := (effects.PutMilled{Target: id, Dest: game.ZoneHand}).Apply(ctx); err != nil {
 		return err
 	}
 	if z := ctx.Game.FindCardZoneForEffect(id); z == nil || z.Kind != game.ZoneHand {

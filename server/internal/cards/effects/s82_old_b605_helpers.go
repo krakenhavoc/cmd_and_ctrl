@@ -122,14 +122,18 @@ func OldB605ReturnTheDeadAndAttach(g *game.Game, item *game.StackItem) error {
 		return nil
 	}
 	ctx := NewContext(g, item)
-	if err := (ReturnFromGraveyard{Target: id, Dest: game.ZoneBattlefield, Controller: ctx.Controller()}).Apply(ctx); err != nil {
-		return err
-	}
-	if !OnBattlefield(g, id) {
+	return ReturnFromGraveyard{Target: id, Dest: game.ZoneBattlefield, Controller: ctx.Controller(),
+		ThenTail: ctx.ItemTail(oldB605AttachToTheReturned)}.Apply(ctx)
+}
+
+// oldB605AttachToTheReturned is "attach this Equipment to that creature". An
+// on-disk key.
+var oldB605AttachToTheReturned = EnteredTail("scythe-of-the-wretched/attach", func(ctx *Context, entered uuid.UUID, _ game.TailOutcome) error {
+	if !OnBattlefield(ctx.Game, entered) {
 		return nil
 	}
 	if info, ok := ctx.SourcePermanent(); !ok || info.Left {
 		return nil
 	}
-	return g.AttachForEffect(item.SourceCardID, game.TargetRef{Kind: game.TargetCard, ID: id})
-}
+	return ctx.Game.AttachForEffect(ctx.Source(), game.TargetRef{Kind: game.TargetCard, ID: entered})
+})

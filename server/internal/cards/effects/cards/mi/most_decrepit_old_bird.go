@@ -19,9 +19,9 @@ import (
 //	   creature later from exile.)"
 //
 // Threshold is the layer 7c self-modifier read live on every recompute
-// (fraThresholdSelfPT). The pick is not a "may": with an instant or
-// sorcery among the four, the player must take one (the prompt floors at
-// one). "From among them" is the cards that really reached the graveyard.
+// (fraThresholdSelfPT). The pick is not a "may": with an instant or sorcery
+// among the four, the player must take one (the prompt floors at one). "From
+// among them" is the milled cards.
 //
 // No simplification.
 

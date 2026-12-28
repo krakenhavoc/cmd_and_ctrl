@@ -185,45 +185,14 @@ var oldC002KinshipReveal = MayYes("may/old-c002-kinship-reveal", func(ctx *Conte
 		return nil
 	}
 	g.RevealTopOfLibraryForEffect(you, ctx.Source(), 1, "Leaf-Crowned Elder — kinship reveal")
-	c, ok := g.LookupCardForEffect(id)
-	if !ok {
-		return nil
-	}
-	if c.IsLand() {
-		if !g.CanPlayLandDuringResolutionForEffect(you, id) {
-			return nil
-		}
-		return MayChoice{
-			Player:   you,
-			Question: "Leaf-Crowned Elder — play the revealed land without paying its mana cost?",
-			YesLabel: "Play it",
-			NoLabel:  "Leave it on top",
-			Then:     oldC002KinshipPlayLand,
-			Carry:    []uuid.UUID{id},
-		}.Apply(ctx)
-	}
-	perm := AnySpell.On(g.FreeCastFromLibraryPermission(you, ctx.Source(), "Leaf-Crowned Elder"))
-	perm.LapseOnPass = game.LapseStaysInHand
-	if len(FreeCastCandidates(g, &perm, []uuid.UUID{id})) == 0 {
-		return nil
-	}
-	g.OfferResolutionCastForEffect(game.ResolutionCastOffer{
-		Chooser:      you,
-		Source:       ctx.Source(),
-		Reason:       "Leaf-Crowned Elder",
-		Cards:        []uuid.UUID{id},
-		Permission:   &perm,
-		Keyword:      game.MayCastKeywordFreeCast,
-		AcceptLabel:  "Cast it free",
-		DeclineLabel: "Leave it on top",
-		Carry:        []uuid.UUID{id},
-	})
+	offerRevealedTopFree(g, you, ctx.Source(), id, "Leaf-Crowned Elder")
 	return nil
 })
 
-// oldC002KinshipPlayLand plays the revealed land from the top of the library. An
-// on-disk key.
-var oldC002KinshipPlayLand = MayYes("may/old-c002-kinship-play-land", func(ctx *Context, r game.ConfirmAnswer) error {
+// The answer to the revealed land's yes/no question, which Leaf-Crowned Elder and
+// Quicksilver Sea asked before #9151. Nothing asks it now: it is kept for a game
+// saved while one was open. An on-disk key: never renamed, never reused.
+var _ = MayYes("may/old-c002-kinship-play-land", func(ctx *Context, r game.ConfirmAnswer) error {
 	id := CarryAt(r, 0)
 	if !BisonWhistleStillInLibrary(ctx.Game, id) {
 		return nil

@@ -1250,7 +1250,7 @@ func (g *Game) fireETBHookLocked(cardID uuid.UUID, oracleID string, ev *Replacem
 	// it is printed-rules behaviour keyed on the card's subtype, so
 	// it runs before the oracle-ID / nil-hook guards and applies to
 	// Sagas the catalog has never heard of.
-	g.sagaEntersWithLoreCounterLocked(cardID)
+	g.sagaEntersWithLoreCounterLocked(cardID, ev)
 
 	// S27: a battle enters with its printed defense counters and
 	// chooses a protector (CR 310.4, 310.9a). Same placement and same

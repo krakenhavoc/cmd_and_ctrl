@@ -29,7 +29,7 @@ func init() {
 			effects.Ward(effects.WardMana("{1}"), "Captain America, Wings of Freedom — ward {1}"),
 			effects.WheneverThisAttacks("Captain America, Wings of Freedom — each other Hero you control gets +X/+X",
 				func(g *game.Game, item *game.StackItem) error {
-					x := effects.ToughnessNowOrLastKnown(g, item.SourceCardID)
+					x := effects.SourceToughnessOrLastKnown(effects.NewContext(g, item))
 					return effects.BoostUntilEOT{
 						Match:     effects.And(effects.Creature(), effects.YouControl(), effects.Subtype("Hero"), effects.NotSelf(item.SourceCardID)),
 						Power:     x,

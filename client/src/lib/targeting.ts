@@ -531,6 +531,11 @@ export interface TargetingState {
   steps: TargetStep[];
   step: number;
   done: TargetRef[];
+  // #9286: the step before this one as the player answered it, picks and
+  // all. Back reopens it; a step answered for them is passed over. The
+  // whole state is kept, so a later clause narrowed by the first pick
+  // (relation, maxByPick) leaves nothing behind.
+  prev?: TargetingState;
   // #1559: the CURRENT step's rule over its chosen set, when it has
   // one — like `legal`, it always describes the step being asked.
   different?: SetRule;
@@ -1076,7 +1081,10 @@ export function allPicks(t: TargetingState): TargetRef[] {
 // null when the walk is finished and the caller should fire. A step
 // whose legal set is empty and whose min is 0 is skipped — there is
 // nothing to ask.
-export function advance(t: TargetingState): TargetingState | null {
+//
+// `prev` is what Back returns to from the next step (#9286): this step,
+// unless the caller names another or none (null).
+export function advance(t: TargetingState, prev: TargetingState | null = t): TargetingState | null {
   const done = allPicks(t);
   let next = t.step + 1;
   while (next < t.steps.length && skippable(t.steps[next], done)) next++;
@@ -1099,6 +1107,7 @@ export function advance(t: TargetingState): TargetingState | null {
     divide: s.divide,
     divideUpTo: s.divideUpTo,
     divideFromXUnresolved: s.divideFromXUnresolved,
+    prev: prev ?? undefined,
   };
 }
 
@@ -2999,6 +3008,13 @@ export function cancel(): void {
   });
   if (current && (current as TargetingState).choiceID) return;
   targeting.set(null);
+}
+
+// back reopens the walk's previous step with its picks still chosen
+// (#9286), and drops what came after it. Cancel is still the way out of
+// the whole cast.
+export function back(): void {
+  targeting.update((t) => t?.prev ?? t);
 }
 
 // isTargetingPlayer / isTargetingCard / isTargetingStack are mode-

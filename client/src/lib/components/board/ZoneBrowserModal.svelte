@@ -33,7 +33,7 @@
     outsideCastLabel,
     zoneTargetBans,
   } from "../../zoneBrowser.logic";
-  import { printedCostClaimable, type CastSourceZone } from "../../targeting";
+  import { printedCostClaimable, targeting, type CastSourceZone } from "../../targeting";
   import ModalLayer from "../ModalLayer.svelte";
   import { dialogFocus } from "../../dialogFocus";
   // #1406: the exile button's enabled state and price tag read the
@@ -346,6 +346,22 @@
     onClose();
   }
 
+  // #9272: Enter or a click on the card itself. While a target is being
+  // chosen it is that target or nothing; otherwise a card this viewer may
+  // cast or play from here is cast, as in the hand, by the button beside
+  // it. The command tab has no button (the strip beside the hand casts a
+  // commander), so the card asks the strip's own gate.
+  function pressCard(card: CardView): void {
+    if (onTargetCard?.(card) || $targeting) return;
+    if (labelFor(card)) playFromExile(card);
+    else if (castableFor(card)) castFromZone(card);
+    else if (zoneKind === "command" && canManage && onCastCard) {
+      if (!graveLegalityFor(card).legal) return;
+      onCastCard(card, "command");
+      onClose();
+    }
+  }
+
   // move fires move_card from the source zone to the chosen
   // destination. buildMovePayload returns null when the client-side
   // guard rejects the action (non-owner, stack, controller mismatch);
@@ -495,7 +511,7 @@
                 : zoneKind === "sideboard"
                   ? "outside"
                   : zoneKind}
-              onClick={onTargetCard ? () => void onTargetCard?.(card) : undefined}
+              onClick={onTargetCard || onCastCard ? () => pressCard(card) : undefined}
               onActivateAbility={activateHandlerFor(card)}
               onActivateManaAbility={manaHandlerFor(card)}
               onSpecialAction={specialHandlerFor(card)}

@@ -188,7 +188,7 @@ var oldB154LockboxNamed = CardTail("then/diviners-lockbox-named", func(ctx *Cont
 	if !ok || !game.CardNameMatches(top, o.Tail.Word) {
 		return nil
 	}
-	if OnBattlefield(ctx.Game, ctx.Source()) && !ctx.IsNewSourceObject(ctx.Source()) {
+	if OnBattlefield(ctx.Game, ctx.Source()) && !ctx.IsNewSourceObject(ctx.Source()) && !ctx.SourceControlledByAnother(ctx.Source()) {
 		if err := ctx.Game.SacrificePermanentForEffect(ctx.Source()); err != nil {
 			return err
 		}

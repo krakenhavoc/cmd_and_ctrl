@@ -49,28 +49,32 @@ func nightOfTheDoctorReturn(g *game.Game, item *game.StackItem) error {
 		if t.Kind != game.TargetCard {
 			continue
 		}
-		if err := (effects.ReturnFromGraveyard{Target: t.ID, Dest: game.ZoneBattlefield}).Apply(ctx); err != nil {
-			return err
-		}
-		if z := g.FindCardZoneForEffect(t.ID); z == nil || z.Kind != game.ZoneBattlefield {
-			return nil
-		}
-		options := make([]game.ChoiceOption, len(nightOfTheDoctorCounterKinds))
-		for i, kind := range nightOfTheDoctorCounterKinds {
-			// #7834: each option says its keyword stays on the returned
-			// creature.
-			options[i] = game.ChoiceOption{Label: "A " + kind + " counter", Grants: kind, GrantsTo: []uuid.UUID{t.ID}, GrantsStays: true}
-		}
-		return effects.PickOption{
-			Question: "The Night of the Doctor — put your choice of a counter on the returned creature",
-			Options:  options,
-			ThenKey:  nightOfTheDoctorCounterChosen,
-			Carry:    []uuid.UUID{t.ID},
-			WithItem: true,
-		}.Apply(ctx)
+		return effects.ReturnFromGraveyard{Target: t.ID, Dest: game.ZoneBattlefield,
+			ThenTail: ctx.ItemTail(nightOfTheDoctorEntered)}.Apply(ctx)
 	}
 	return nil
 }
+
+// nightOfTheDoctorEntered asks which counter the returned creature gets. An
+// on-disk key.
+var nightOfTheDoctorEntered = effects.EnteredTail("the-night-of-the-doctor/entered", func(ctx *effects.Context, entered uuid.UUID, _ game.TailOutcome) error {
+	if !effects.OnBattlefield(ctx.Game, entered) {
+		return nil
+	}
+	options := make([]game.ChoiceOption, len(nightOfTheDoctorCounterKinds))
+	for i, kind := range nightOfTheDoctorCounterKinds {
+		// #7834: each option says its keyword stays on the returned
+		// creature.
+		options[i] = game.ChoiceOption{Label: "A " + kind + " counter", Grants: kind, GrantsTo: []uuid.UUID{entered}, GrantsStays: true}
+	}
+	return effects.PickOption{
+		Question: "The Night of the Doctor — put your choice of a counter on the returned creature",
+		Options:  options,
+		ThenKey:  nightOfTheDoctorCounterChosen,
+		Carry:    []uuid.UUID{entered},
+		WithItem: true,
+	}.Apply(ctx)
+})
 
 var nightOfTheDoctorCounterChosen = effects.OptionPickThen("option-pick/the-night-of-the-doctor-counter", func(ctx *effects.Context, r game.OptionPicked) error {
 	if len(r.Carry) != 1 || r.Index < 0 || r.Index >= len(nightOfTheDoctorCounterKinds) {

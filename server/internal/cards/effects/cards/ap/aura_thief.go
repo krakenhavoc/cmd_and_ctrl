@@ -1,6 +1,8 @@
 package cardsap
 
 import (
+	"github.com/google/uuid"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -27,20 +29,13 @@ func init() {
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisDies("Aura Thief — you gain control of all enchantments", func(g *game.Game, item *game.StackItem) error {
-				ctx := effects.NewContext(g, item).AsGroupMember()
-				var ids []game.Card
-				for _, c := range g.BattlefieldCardsForEffect() {
-					if c.IsEnchantment() && c.Controller != item.Controller {
-						ids = append(ids, c)
-					}
-				}
-				for _, c := range ids {
-					if err := (effects.GainControl{Target: c.InstanceID, Duration: game.IndefiniteDuration(),
-						Label: "Aura Thief — you gain control of it"}).Apply(ctx); err != nil {
-						return err
-					}
-				}
-				return nil
+				return effects.GainControlOfEach(effects.NewContext(g, item), "Aura Thief — you gain control of it",
+					func(c game.Card) uuid.UUID {
+						if !c.IsEnchantment() {
+							return uuid.Nil
+						}
+						return item.Controller
+					})
 			}),
 		},
 	})

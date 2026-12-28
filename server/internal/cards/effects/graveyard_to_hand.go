@@ -24,13 +24,13 @@ import (
 // An empty pick is a legal answer to any prompt with a floor of zero
 // and moves nothing.
 var returnPickedToHand = AskedPick("choose-cards/return-picked-to-hand", func(ctx *Context, r game.CardsChosen) error {
-	return ReturnPickedToHandNow(ctx, r.Picked)
+	return PutMilledIntoHand(ctx, r.Picked)
 })
 
 // queueReturnPickedToHand asks `chooser` for one of
-// `cards`, which sit in a graveyard, and returns the picked card to its
-// owner's hand: returnPickedToHand, with the graveyard re-checked on
-// submit, since a card can leave it between the question and the answer.
+// `cards`, which sit in a graveyard (or, milled, in exile), and returns the
+// picked card to its owner's hand: returnPickedToHand, with the zone re-checked
+// on submit, since a card can leave it between the question and the answer.
 func QueueReturnPickedToHand(ctx *Context, chooser uuid.UUID, question string, cards []uuid.UUID) {
 	ctx.Game.QueueChooseCardsForEffect(game.ChooseCardsPrompt{
 		Chooser:    chooser,
@@ -40,15 +40,14 @@ func QueueReturnPickedToHand(ctx *Context, chooser uuid.UUID, question string, c
 		Cards:      cards,
 		Min:        1,
 		Max:        1,
-		LiveZone:   game.ZoneGraveyard,
+		LiveZone:   MilledPickZone(ctx.Game, cards),
 		ThenKey:    returnPickedToHand,
 		Asked:      game.NewAskedItem(ctx.Item),
 	})
 }
 
 // ReturnPickedToHandNow returns each picked graveyard card to its owner's
-// hand, for a keyed body that already holds the answer (Smuggler's
-// Surprise).
+// hand, for a body that already holds the answer (Echoing Return).
 func ReturnPickedToHandNow(ctx *Context, picked []uuid.UUID) error {
 	for _, id := range picked {
 		if err := (ReturnFromGraveyard{Target: id, Dest: game.ZoneHand}).Apply(ctx); err != nil {

@@ -59,9 +59,10 @@ func S82OldB432DamageEqualToCounters(g *game.Game, item *game.StackItem) error {
 // S82OldB432MutualDamage is Predatory Urge's granted ability as it resolves:
 // "This creature deals damage equal to its power to target creature. That
 // creature deals damage equal to its power to this creature." Both amounts are
-// read first, then both are dealt as one damage event (CR 120.2); either
-// creature gone leaves the other's half to happen alone, and the target gone
-// leaves nothing to deal to (CR 608.2b).
+// read first, then both are dealt as one damage event (CR 120.2). The
+// target gone leaves nothing to deal to (CR 608.2b). This creature gone still
+// deals its half, as it last existed (CR 113.7a, 608.2h), and is not there to
+// be dealt the other; a card that has come back is not it (CR 400.7).
 func S82OldB432MutualDamage(g *game.Game, item *game.StackItem) error {
 	ctx := NewContext(g, item)
 	t, ok := FirstTargetCard(item)
@@ -69,25 +70,22 @@ func S82OldB432MutualDamage(g *game.Game, item *game.StackItem) error {
 		return nil
 	}
 	self, other := item.SourceCardID, t.ID
-	selfCard, haveSelf := g.LookupCardForEffect(self)
-	otherCard, haveOther := g.LookupCardForEffect(other)
-	if !haveOther {
+	otherCard, ok := g.LookupCardForEffect(other)
+	if !ok {
 		return nil
 	}
-	var selfPower, otherPower int
-	if haveSelf && OnBattlefield(g, self) {
-		selfPower = selfCard.CurrentPower()
-	}
+	selfPower, otherPower := SourcePowerNow(ctx), 0
 	if OnBattlefield(g, other) {
 		otherPower = otherCard.CurrentPower()
 	}
+	here := SourceIsStillThisPermanent(g, item)
 	return g.DamageInstanceForEffect(func() error {
 		if selfPower > 0 {
-			if err := (DealDamage{Source: self, Target: other, Amount: selfPower}).Apply(ctx); err != nil {
+			if err := (DealDamage{Source: self, SourceObject: thisObject(ctx), Target: other, Amount: selfPower}).Apply(ctx); err != nil {
 				return err
 			}
 		}
-		if otherPower > 0 && haveSelf {
+		if otherPower > 0 && here {
 			return DealDamage{Source: other, Target: self, Amount: otherPower}.Apply(ctx)
 		}
 		return nil

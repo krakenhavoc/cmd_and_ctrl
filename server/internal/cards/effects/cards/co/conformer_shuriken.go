@@ -44,7 +44,7 @@ func init() {
 							if err := (effects.TapTarget{Target: target}).Apply(ctx); err != nil {
 								return err
 							}
-							if !effects.OnBattlefield(g, item.SourceCardID) || !effects.OnBattlefield(g, target) {
+							if !effects.SourceIsStillThisPermanent(g, item) || !effects.OnBattlefield(g, target) {
 								return nil
 							}
 							diff := effects.B31CurrentPowerOf(g, target) - effects.B31CurrentPowerOf(g, item.SourceCardID)

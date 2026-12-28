@@ -86,7 +86,7 @@ const jodahLabel = "Jodah, the Unifier — exile until a legendary nonland card 
 // jodahLegendarySpellFromHand is "you cast a legendary spell from your
 // hand": the spell, and whether it qualifies.
 func jodahLegendarySpellFromHand(ev game.Event, source *game.Card, g *game.Game) (game.Card, bool) {
-	if ev.Kind != game.EventCast || ev.Actor != source.Controller || ev.OldZone != game.ZoneHand {
+	if ev.Kind != game.EventCast || ev.Actor != source.Controller || !g.PlayedFromOwnHandForEffect(ev) {
 		return game.Card{}, false
 	}
 	c, ok := g.LookupCardForEffect(ev.CardID)

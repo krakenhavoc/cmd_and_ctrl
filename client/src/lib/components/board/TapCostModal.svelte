@@ -27,6 +27,7 @@
 
   import type { CardView, TapCostView } from "../../protocol";
   import { cancelAction, confirmAction } from "../../dock";
+  import { zoomKey } from "../../touchInspect";
   import DockSheet from "./DockSheet.svelte";
 
   interface Props {
@@ -107,6 +108,7 @@
             <button
               type="button"
               class="prompt-opt"
+              use:zoomKey={c}
               class:on={chosen.includes(c.instance_id)}
               disabled={full && !chosen.includes(c.instance_id)}
               aria-pressed={chosen.includes(c.instance_id)}

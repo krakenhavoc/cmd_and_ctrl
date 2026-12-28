@@ -34,16 +34,15 @@ import (
 
 // b26AnotherPlayerCastFromOutsideHand is Aerial Extortionist's draw
 // condition: a player other than the source's controller cast a
-// spell from somewhere other than their hand. The zone is read off
-// the spell's announce record; a commander cast from the command
+// spell from somewhere other than their hand. The zone is the one the
+// cast event left; a commander cast from the command
 // zone, a flashback, an impulse-exile cast and a cast off the
 // Extortionist's own exile grant all count, as printed.
 func B26AnotherPlayerCastFromOutsideHand(ev game.Event, source *game.Card, g *game.Game) bool {
 	if ev.Kind != game.EventCast || ev.Actor == uuid.Nil || ev.Actor == source.Controller {
 		return false
 	}
-	item := g.StackItemForEffect(ev.CardID)
-	return item != nil && item.CastFromZone != "" && item.CastFromZone != game.ZoneHand
+	return g.PlayedFromElsewhereForEffect(ev)
 }
 
 // b26SelfEnteredOrDealtCombatDamageToPlayer is "whenever this

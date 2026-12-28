@@ -31,14 +31,13 @@ var cmdr2S40TimeCounters = CardTail("cmdr2-s40/time-counters", func(ctx *Context
 // suspended card from exile, a flashback card from the graveyard.
 func Cmdr2S40CastFromOutsideHandCostsLess(n int, label string) game.CostModifier {
 	return CostsLess(n, label, YourSpell(), func(q game.CostQuery) bool {
-		return q.FromZone != "" && q.FromZone != game.ZoneHand
+		return q.FromZone != "" && !q.FromOwnHand()
 	})
 }
 
 // cmdr2S40OpponentCastNotFromHand is "whenever an opponent casts a spell
 // from anywhere other than their hand": a cast event by an opponent of the
-// source's controller whose origin zone is known and is not the hand.
+// source's controller whose origin is known and is not the caster's own hand.
 func Cmdr2S40OpponentCastNotFromHand(ev game.Event, source *game.Card, c game.Characteristic, g *game.Game) bool {
-	return ev.Kind == game.EventCast && ByAnOpponent(ev, source, c, g) &&
-		ev.OldZone != "" && ev.OldZone != game.ZoneHand
+	return ev.Kind == game.EventCast && ByAnOpponent(ev, source, c, g) && g.PlayedFromElsewhereForEffect(ev)
 }

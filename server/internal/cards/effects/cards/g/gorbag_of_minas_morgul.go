@@ -52,7 +52,7 @@ var gorbagSacrificeAnswer = effects.MayYes("confirm/gorbag-sacrifice", func(ctx 
 		return nil
 	}
 	target := ctx.Item.Trigger.Event.Source
-	if !effects.OnBattlefield(ctx.Game, target) {
+	if !ctx.YouStillControl(target) {
 		return nil
 	}
 	return effects.SacrificePermanent{Target: target, ThenTail: ctx.Tail(gorbagSacrificed)}.Apply(ctx)
