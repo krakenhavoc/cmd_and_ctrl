@@ -20,10 +20,10 @@ import (
 // "Wasn't cast from its owner's hand" is enforced, not waved through.
 // It needed one new fact on the wire: StackItem.CastFromZone, stamped
 // at announce because CR 601.2a moves the card to the stack a moment
-// later and nothing on the card remembers where it came from. In this
-// engine a spell cast from a hand was cast from its OWNER's hand —
-// you can only cast out of your own — so the clause is exact rather
-// than approximated.
+// later and nothing on the card remembers where it came from. A hand
+// holds only its owner's cards (CR 400.3), so a spell cast from a hand
+// was cast from its OWNER's hand, whoever cast it, and the clause is
+// exact rather than approximated.
 //
 // Sandbox simplification: "cast this turn" is not checked. A spell on
 // the stack was cast this turn in every situation the engine can

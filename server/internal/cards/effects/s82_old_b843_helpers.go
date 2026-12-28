@@ -102,27 +102,29 @@ func S82OldB843KrovikanVampireHolds(ctx *Context) bool {
 // battlefield under its controller's control, and for each sets up "Sacrifice it when you lose control of this
 // creature" (a delayed trigger that lasts until it fires).
 func S82OldB843KrovikanVampireEndStep(g *game.Game, item *game.StackItem) error {
-	ctx := NewContext(g, item)
-	vampire := item.SourceCardID
-	for _, id := range S82OldB843VampireVictims(g, vampire) {
-		if err := (ReturnFromGraveyard{Target: id, Dest: game.ZoneBattlefield, Controller: ctx.Controller()}).Apply(ctx); err != nil {
-			return err
-		}
-		if !OnBattlefield(g, id) {
-			continue
-		}
+	return ReturnFromGraveyardTogether{
+		Targets:    S82OldB843VampireVictims(g, item.SourceCardID),
+		Controller: item.Controller,
+		ThenTail:   s82OldB843Returned,
+	}.Apply(NewContext(g, item))
+}
+
+// s82OldB843Returned sets up the sacrifice of each creature that entered. An
+// on-disk key.
+var s82OldB843Returned = TogetherTail("krovikan-vampire/returned", func(ctx *Context, entered []uuid.UUID, _ int) error {
+	for _, id := range entered {
 		if err := (DelayedOnEvent{
 			Label:     "Krovikan Vampire — sacrifice the creature it returned",
 			On:        []game.EventKind{game.EventControlChanged, game.EventLTB},
 			Condition: s82OldB843LostTheVampire,
-			Cards:     []uuid.UUID{vampire, id},
+			Cards:     []uuid.UUID{ctx.Source(), id},
 			Body:      s82OldB843SacrificeReturned,
 		}).Apply(ctx); err != nil {
 			return err
 		}
 	}
 	return nil
-}
+})
 
 // s82OldB843LostTheVampire is "when you lose control of this creature": the Vampire changed controller away from
 // the delayed trigger's controller, or left the battlefield (so it is no longer under their control).

@@ -34,8 +34,7 @@ import (
 // as game.FaceDownPermitted, and only GrantTo may look at them.
 // WhileExiled makes the grant last for as long as each card stays in
 // exile rather than until end of turn.
-// Free is "without paying its mana cost" (#2527, Gix, Yawgmoth
-// Praetor): the play costs {0} in place of the printed mana cost, the
+// Free is "without paying its mana cost" (#2527): the play costs {0} in place of the printed mana cost, the
 // grant Urza, Lord High Artificer's free play and cascade make.
 // Additional costs are still owed (CR 118.9a), and a land is simply
 // played.

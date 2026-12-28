@@ -438,6 +438,13 @@ type LandConfig struct {
 	// (the baseline and the arena's `heuristic-landlesscasts`) March from
 	// Velis Vel was cast with two Islands and a Forest.
 	CastNeedsLandTypes bool
+	// LandCopiesReadLegends declines a cast whose purpose declares
+	// `lands_become_copies` at a legend the bot controls, since the legend
+	// rule then takes every land it changes, and answers its land type pick
+	// by the fewest lands lost (land_copies.go, #9174: March from Velis Vel
+	// on the bot's own commander). On in DefaultConfig; off in
+	// BaselineConfig and as `heuristic-without:LandCopiesReadLegends`.
+	LandCopiesReadLegends bool
 	// PriceLandUntaps prices an activation whose whole text untaps target
 	// lands (Magus of the Candelabra, Ley Druid) by the mana it nets:
 	// below passing when it nets none, the flat ActivateBase otherwise,
@@ -803,6 +810,8 @@ func landDefaults(c *LandConfig) {
 	c.LandfallTeamCounters = true
 	// #7442: March from Velis Vel needs a land with a nonbasic type.
 	c.CastNeedsLandTypes = true
+	// #9174: nor is it cast at a legend the bot controls.
+	c.LandCopiesReadLegends = true
 	// #7137: a land Aura's mana is priced at its whole host.
 	c.WholeLandAuraBenefit = true
 	// #7134: Magus of the Candelabra untaps for the mana it nets.
@@ -953,6 +962,7 @@ func landBaseline(c *LandConfig) {
 	c.SearchLaterLandfall = false
 	c.LandfallTeamCounters = false
 	c.CastNeedsLandTypes = false
+	c.LandCopiesReadLegends = false
 	c.WholeLandAuraBenefit = false
 	c.PriceLandUntaps = false
 	c.LandfallKeepsLibrary = false

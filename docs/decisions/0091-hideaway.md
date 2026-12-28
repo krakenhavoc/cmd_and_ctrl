@@ -108,7 +108,7 @@ moves (CR 406.3a — foretell's path). A grant names one object at one epoch, so
 exile loses it.
 
 **Declared: a grant, not an inline cast, for a spell.** It is ADR 0066's posture on every "you may
-cast it" a resolution offers (cascade, Malcolm), and for the same reason: the announce path has no
+cast it" a resolution offered when this was written, and for the same reason: the announce path has no
 frame for a cast collected from inside a resolution. What it adds over the printed card is a
 response window before the cast and the choice of when in the turn to take it; it takes nothing
 away (flash timing, no cost), so no card is weaker than printed.
@@ -133,7 +133,7 @@ a later activation.
 
 The "you may" is the existing `may_cast` prompt (`QueueMayCastForEffect`, cascade's). An open prompt
 freezes the table, so answering it is still inside the resolution, and the bot already answers it.
-Cascade and Malcolm can reuse the same function for a land if a card ever needs it.
+Any other "you may play it" that is offered as an effect resolves reuses the same function for a land.
 
 ## Decision 4 — `effects.Hideaway(name, n)` is CR 702.75a whole
 

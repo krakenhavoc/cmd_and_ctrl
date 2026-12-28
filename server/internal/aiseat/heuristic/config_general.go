@@ -83,6 +83,14 @@ type GeneralConfig struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-without:EmperorAware`.
 	EmperorAware bool
+	// StarAware plays a Star table (ADR 0252 §6, #8524, star.go): the
+	// bot's two enemies (the players not beside it, whose departure wins
+	// it the game) count StarEnemyWeight times in ScoreEval and the
+	// threat ranking, its two allies StarAllyWeight, and an ally one
+	// departure from winning StarRacingAllyWeight. At any other table it
+	// changes nothing. On in DefaultConfig; off in BaselineConfig and the
+	// arena's `heuristic-without:StarAware`.
+	StarAware bool
 	// TeamLosses, with TeamAware, prices what a move costs the bot's
 	// teammate as a cost to the bot (team_losses.go, data119): removal,
 	// damage, a "you may destroy", a harmful counter and a shrink until
@@ -640,6 +648,7 @@ func generalDefaults(c *GeneralConfig) {
 	c.ArchenemyTeam = true
 	c.TeamRace = true
 	c.EmperorAware = true
+	c.StarAware = true
 	// data119: and the teammate's losses are the bot's.
 	c.TeamLosses = true
 	// #8643: and so are those its own triggers cause.
@@ -756,6 +765,7 @@ func generalBaseline(c *GeneralConfig) {
 	c.ArchenemyTeam = false
 	c.TeamRace = false
 	c.EmperorAware = false
+	c.StarAware = false
 	c.TeamLosses = false
 	c.TeamTriggerLosses = false
 	c.BaitPassesWaitTest = false

@@ -65,10 +65,16 @@ describe("a hovered card's box stays where it rests (#2396)", () => {
 
   it("an opening-hand card lifts its face and stays in the arc", () => {
     const css = src("src/routes/Game.svelte");
-    expect(rule(css, "  .mulligan-card:hover")).not.toContain("transform");
-    expect(rule(css, "  .mulligan-card:hover > .mulligan-face")).toContain(
-      "translateY(-22px) scale(1.12)",
+    // The keyboard's focus lifts a card as the pointer does (#9286).
+    expect(rule(css, "  .mulligan-card:hover,\n  .mulligan-card:focus-visible")).not.toContain(
+      "transform",
     );
+    expect(
+      rule(
+        css,
+        "  .mulligan-card:hover > .mulligan-face,\n  .mulligan-card:focus-visible > .mulligan-face",
+      ),
+    ).toContain("translateY(-22px) scale(1.12)");
   });
 
   it("each hand slot holds a .rise around its dealt card, and publishes its tilt", () => {

@@ -13,7 +13,7 @@ import (
 //	 excess damage dealt to that creature this way."
 //
 // Hell to Pay with Goblins for Treasures. X rides the cast; the damage
-// goes through b27DealDamageWithExcess, which reads the creature's
+// goes through DealDamageWithExcess, which reads the creature's
 // lethal requirement (toughness less damage already marked, CR 120.4a)
 // before the damage lands and the amount actually dealt afterwards, so a
 // prevention shield lowers the excess with the damage. A target gone by
@@ -32,7 +32,7 @@ func init() {
 				if t.Kind != game.TargetCard {
 					continue
 				}
-				excess, err := effects.B27DealDamageWithExcess(ctx, t.ID, ctx.X())
+				excess, err := effects.DealDamageWithExcess(ctx, t.ID, ctx.X())
 				if err != nil || excess <= 0 {
 					return err
 				}

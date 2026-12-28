@@ -47,9 +47,8 @@ const LapseStaysOutside PermissionLapse = "stays_outside"
 
 // ChooseCastFreeFromOutside is the choose_cards / outside_collection
 // destination of a pick whose cards are then cast free from outside the
-// game (Spawnsire of Ulamog). The client opens the sideboard tab, where
-// the granted cards carry their cast buttons, the moment the pick is
-// answered; the bot prices the pick as a take.
+// game (Spawnsire of Ulamog). The casts are offered next, in the same
+// resolution (#9256); the bot prices the pick as a take.
 const ChooseCastFreeFromOutside ChooseDestination = "cast_free_outside"
 
 // ChoosePlayFromOutside is the same for "you may play a card you own from

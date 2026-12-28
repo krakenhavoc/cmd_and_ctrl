@@ -15,9 +15,9 @@ import (
 //	 Warrior artifact creature token.
 //	 Crew 4"
 //
-// The mill reports the cards that really reached the graveyard (a
-// replacement may send some elsewhere), and one Warrior is made for each
-// creature card among them.
+// The mill reports the milled cards, one a replacement exiled instead
+// included (CR 701.17c), and one Warrior is made for each creature card
+// among them.
 //
 // No simplification.
 func init() {

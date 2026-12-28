@@ -40,7 +40,12 @@ func init() {
 			if x <= 0 {
 				return nil
 			}
-			return effects.S82OldB116DamageToTargetCreatureExcessToItsController(item, ctx, x)
+			t, ok := ctx.ClauseTarget(0)
+			if !ok || t.Kind != game.TargetCard {
+				return nil
+			}
+			_, err := effects.DamageExcessToControllerInstead(ctx, item.SourceCardID, t.ID, x)
+			return err
 		},
 	})
 }

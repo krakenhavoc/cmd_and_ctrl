@@ -456,7 +456,8 @@ func (g *Game) resolutionCastChoiceForCardLocked(chooser, card uuid.UUID) int {
 //     cost that can't be paid, an illegal target).
 //
 // Under MayCastKeywordPlayOrFreeOrHand (#4697), or its exile form
-// MayCastKeywordPlayOrFreeOrExile (#6091), a land face in params.Face
+// MayCastKeywordPlayOrFreeOrExile (#6091), or MayCastKeywordPlayOrFree
+// over several cards (#9256), a land face in params.Face
 // is played rather than cast (playLandForResolutionChoiceLocked).
 //
 // Caller must NOT hold g.mu.
@@ -511,7 +512,7 @@ func (g *Game) castForResolutionChoiceLocked(choiceID, caster, cardID uuid.UUID,
 }
 
 // settleResolutionCastLocked takes cast, and every candidate that can
-// no longer be cast, off the prompt, and answers the prompt once none is
+// no longer be cast (or played, on a combined offer), off the prompt, and answers the prompt once none is
 // left. The queue entry is replaced, not written through, since an undo
 // entry may share it. Caller must hold g.mu.
 func (g *Game) settleResolutionCastLocked(choiceID, cast uuid.UUID) {
@@ -520,15 +521,25 @@ func (g *Game) settleResolutionCastLocked(choiceID, cast uuid.UUID) {
 		return
 	}
 	c := g.PendingChoices[i]
-	var left []uuid.UUID
+	var left, dead []uuid.UUID
 	for _, id := range c.DiscardOptions {
 		if id == cast {
 			continue
 		}
-		if _, _, ok := g.ResolutionCastCandidateLocked(c.Chooser, id); ok {
-			left = append(left, id)
+		card, _, ok := g.ResolutionCastCandidateLocked(c.Chooser, id)
+		if !ok {
+			continue
 		}
+		// #9256: a land with no land drop left for it, on an offer that
+		// takes land plays, is no answer any more.
+		if IsCombinedFreePlayKeyword(c.MayCastKeyword) && !g.resolutionCastOffersASpellLocked(c.Chooser, card) &&
+			!g.canPlayAsLandDuringResolutionLocked(c.Chooser, card) {
+			dead = append(dead, id)
+			continue
+		}
+		left = append(left, id)
 	}
+	g.withdrawCardCopyOffersLocked(c.Chooser, dead, nil)
 	if len(left) == 0 {
 		g.dequeueChoiceLocked(i)
 		g.finishResolutionCastLocked(c, nil)

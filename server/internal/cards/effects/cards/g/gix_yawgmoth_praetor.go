@@ -47,16 +47,19 @@ import (
 // is X.
 //
 // The effect exiles the top X cards of the TARGET OPPONENT's library
-// face up, and the activator may play lands and cast spells from among
-// them "without paying their mana costs" for as long as they stay in
-// exile -- no "this turn", the printed text has none (compare Urza,
-// whose free play is until end of turn). That is ExileTopWithPermission
-// with Free (a {0} cost in place of the printed one) and WhileExiled.
+// face up, and the activator plays lands and casts spells from among them
+// while the ability resolves, one after another in any order, or not at
+// all (CR 608.2g, #9256; the card's 2022-10-14 ruling says so, and that
+// the cards can't be kept for later). Each spell is free, with X at 0
+// (CR 107.3b), whatever its own timing. A land needs the activator's own
+// turn and a land play left (CR 305.2b, 305.3), and is played as either
+// of its land faces (CR 712.12). A card not played stays exiled.
+//
 // A card is exiled "this way" only if it actually went to exile, so a
-// commander that goes to the command zone instead (CR 903.9) gets no
-// permission; the primitive stamps the grant from its continuation.
-// Fewer than X cards in the library exile what is there. If the target
-// is gone on resolution nothing is exiled, but the discards were paid.
+// commander that goes to the command zone instead (CR 903.9) is not
+// offered. Fewer than X cards in the library exile what is there. If the
+// target is gone on resolution nothing is exiled, but the discards were
+// paid.
 func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "928d977e-cff0-4e0e-83bb-16d73a754f35",
@@ -108,19 +111,20 @@ func init() {
 					if t.Kind != game.TargetPlayer {
 						continue
 					}
-					return effects.ExileTopWithPermission{
-						From:        t.ID,
-						GrantTo:     item.Controller,
-						N:           x,
-						Free:        true,
-						WhileExiled: true,
-					}.Apply(ctx)
+					return g.ExileTopKeyedForEffect(t.ID, item.Controller, x, ctx.ItemTail(gixExiled))
 				}
 				return nil
 			},
 		}},
 	})
 }
+
+// gixExiled offers the lands and spells among the cards that reached exile.
+// An on-disk key: never renamed, never reused.
+var gixExiled = effects.CardTail("gix-yawgmoth-praetor/offer-plays", func(ctx *effects.Context, o game.TailOutcome) error {
+	effects.OfferFreePlaysFromExile(ctx, "Gix, Yawgmoth Praetor", o.IDs)
+	return nil
+})
 
 // gixExileLabel is the activated ability as printed.
 const gixExileLabel = "{4}{B}{B}{B}, Discard X cards: Exile the top X cards of target opponent's library. You may play lands and cast spells from among cards exiled this way without paying their mana costs."

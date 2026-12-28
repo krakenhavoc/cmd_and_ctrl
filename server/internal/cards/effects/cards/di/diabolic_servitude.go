@@ -16,7 +16,7 @@ import (
 //	 When this enchantment leaves the battlefield, exile the creature put
 //	 onto the battlefield with this enchantment."
 //
-// Three linked abilities (CR 607.2e). The enters trigger returns the target
+// Three linked abilities (CR 607.2c). The enters trigger returns the target
 // and records it as the Servitude's linked permanent, as the object it
 // became (Havengul Mystery's link). The second watches that object die: it
 // exiles the card from the graveyard (if it is still there) and bounces the
@@ -46,8 +46,8 @@ func init() {
 	})
 }
 
-// diabolicServitudeReturn returns the target and records it as the linked
-// permanent, as the new object it became.
+// diabolicServitudeReturn returns the target, which is recorded as the linked
+// permanent once it has entered.
 func diabolicServitudeReturn(g *game.Game, item *game.StackItem) error {
 	ctx := effects.NewContext(g, item)
 	self, hasSelf := ctx.SourceRef()
@@ -58,14 +58,8 @@ func diabolicServitudeReturn(g *game.Game, item *game.StackItem) error {
 	if !ok {
 		return nil
 	}
-	back := effects.ReturnFromGraveyard{Target: target, Dest: game.ZoneBattlefield, Controller: ctx.Controller()}
-	if err := back.Apply(ctx); err != nil {
-		return err
-	}
-	if c, found := g.LookupCardForEffect(target); found && hasSelf && effects.OnBattlefield(g, target) {
-		g.SetLinkedPermanentForEffect(self.ID, game.ObjectRef{ID: c.InstanceID, Epoch: c.ObjectEpoch})
-	}
-	return nil
+	return effects.ReturnFromGraveyard{Target: target, Dest: game.ZoneBattlefield, Controller: ctx.Controller(),
+		ThenTail: ctx.ItemTail(effects.ReturnedLinked)}.Apply(ctx)
 }
 
 // diabolicServitudeCreatureDied is "the creature put onto the battlefield with

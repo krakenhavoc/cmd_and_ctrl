@@ -13740,8 +13740,9 @@ third chapter). A prompt whose words name a card in a hidden zone sets
 **A "you may cast / play that card" offer is keyed the same way** (#4361). Register
 the answer with `game.RegisterMayCastThen("may-cast/<name>", fn)` and queue it with
 `QueueMayCastKeyedForEffect(game.MayCastPrompt{...}, key, carry)`; the answer is
-handed the chooser, the source, the offered card and `Accepted` (Malcolm, Alluring
-Scoundrel's free cast, hideaway's land, Ziatora's Envoy's land). There is no
+handed the chooser, the source, the offered card and `Accepted` (hideaway's land,
+Ziatora's Envoy's land). A free cast is offered with `resolution_cast` instead, never
+as a yes/no and a later cast (#9256). There is no
 closure form: `QueueMayCastForEffect` and `MayCastPrompt.OnAccept` / `OnDecline`
 are gone.
 
@@ -18410,12 +18411,12 @@ the Impossible does (a pair with different names, then an opponent's
 {20}, Wish; #3955, [ADR
 0198](decisions/0198-outside-the-game-is-the-card-database-without-a-sideboard.md)
 amendment of 2026-10-16) is two primitives in `effects/play_from_outside.go`,
-the cast half of the same seam. The cast itself is a `cast_spell` with
-`from_zone: "outside"` from the sideboard tab.
+the cast half of the same seam.
 
 ```go
-// a free cast of cards PICKED now: a pass-closed {0} permission per card
-// (game.FreeCastFromOutsidePermission); the cards not cast stay outside
+// a free cast of cards PICKED now, made during the resolution: the pick is
+// followed by a resolution_cast prompt (OfferFreeCastsFromOutside, #9256);
+// the cards not cast then stay outside
 PlayFromOutside{Pick: spawnsireOfUlamogCast, Word: ctx.TextSubtype("Eldrazi"),
     Clause: "any number of Eldrazi cards"}
 // with, in the card's file (keyed, #4256):

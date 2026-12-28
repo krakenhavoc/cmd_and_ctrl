@@ -18,7 +18,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.Landfall("Belligerent Whiptail — gains first strike until end of turn (landfall)",
-				effects.ThisGainsKeywordUntilEndOfTurn("first strike", "Belligerent Whiptail — first strike")),
+				effects.Do(effects.ThisKeywordsUntilEOT{Keywords: []string{"first strike"}, Label: "Belligerent Whiptail — first strike"})),
 		},
 	})
 }

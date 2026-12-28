@@ -1,6 +1,10 @@
 package effects
 
-import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+import (
+	"github.com/google/uuid"
+
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+)
 
 // covetousElegyKeep is the keyed run of Covetous Elegy (#4290): every seat
 // that had to choose keeps its picks, the rest are sacrificed together, and
@@ -50,24 +54,17 @@ func CovetousElegyResolve(item *game.StackItem, ctx *Context) error {
 }
 
 // bnsB22EachPlayerRegainsTheirCreatures is "each player gains control of all
-// creatures they own": for every creature someone else controls, an
-// indefinite control effect for its owner (CR 611.2a, 613.1b).
+// creatures they own" (GainControlOfEach): an indefinite control effect for
+// the owner of every creature whose control isn't already settled with them
+// (CR 611.2a, 613.1b).
 func BnsB22EachPlayerRegainsTheirCreatures(label string) func(ctx *Context) error {
 	return func(ctx *Context) error {
-		for _, c := range ctx.Game.BattlefieldCardsForEffect() {
-			if !c.IsCreature() || c.Controller == c.Owner {
-				continue
+		return GainControlOfEach(ctx, label, func(c game.Card) uuid.UUID {
+			if !c.IsCreature() {
+				return uuid.Nil
 			}
-			if err := (GainControl{
-				Target:     c.InstanceID,
-				Controller: c.Owner,
-				Duration:   game.IndefiniteDuration(),
-				Label:      label,
-			}).Apply(ctx.AsGroupMember()); err != nil {
-				return err
-			}
-		}
-		return nil
+			return c.Owner
+		})
 	}
 }
 

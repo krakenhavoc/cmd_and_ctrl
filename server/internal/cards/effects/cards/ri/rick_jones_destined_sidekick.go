@@ -12,11 +12,10 @@ import (
 //	"{3}, {T}: Mill four cards. You may put a Hero or enchantment card
 //	 from among those cards into your hand."
 //
-// Six's shape (mill_then_take.go): the choice is offered over the cards
-// this mill put into the graveyard, re-checked against the graveyard so a
-// card that has since moved is not offered. A Hero is read through the
-// card's own text (a changeling counts), and an enchantment card is any
-// enchantment, creature or not.
+// Six's shape (mill_then_take.go): the choice is offered over the cards this
+// mill moved, re-checked so a card that has since moved is not offered. A
+// Hero is read through the card's own text (a changeling counts), and an
+// enchantment card is any enchantment, creature or not.
 //
 // No simplification.
 func init() {

@@ -29,7 +29,7 @@ func init() {
 		AlternativeCosts: []game.AlternativeCost{effects.Flashback("{3}{U}")},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			spec := effects.Token(effects.TokenCard("1/1 blue and red Otter with prowess"))
-			if item.CastFromZone != "" && item.CastFromZone != game.ZoneHand {
+			if item.CastFromZone != "" && !ctx.Game.SpellCastFromYourHandForEffect(item) {
 				spec = spec.WithCounters(game.CounterPlusOne, 1)
 			}
 			return effects.CreateTokenAdvanced{Spec: spec, N: 1}.Apply(ctx)

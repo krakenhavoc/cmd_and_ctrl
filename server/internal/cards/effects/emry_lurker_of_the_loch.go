@@ -65,7 +65,10 @@ func EmryGrantCastFromGraveyard(g *game.Game, item *game.StackItem) error {
 		Player: item.Controller,
 		Zone:   game.ZoneGraveyard,
 		Source: ctx.Source(),
-		Label:  "Emry, Lurker of the Loch — you may cast that card this turn",
+		// "Cast that card": an artifact land is a legal target and can't be
+		// played this way (CR 305.1).
+		CastOnly: true,
+		Label:    "Emry, Lurker of the Loch — you may cast that card this turn",
 	})
 	return nil
 }

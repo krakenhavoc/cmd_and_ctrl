@@ -715,6 +715,10 @@ func (st *state) sweepShare(c *protocol.CardView, s *protocol.SweepView, x int) 
 	if s.OpponentsOnly && c.Controller == st.me {
 		return 0
 	}
+	// #9182 (doomed_twice.go): the copy of a sweep takes what is left.
+	if c = st.afterOriginal(c); c == nil {
+		return 0
+	}
 	if e := st.evals[c.Controller]; e == nil || e.Eliminated {
 		return 0
 	}
@@ -759,6 +763,9 @@ func (st *state) sweepShare(c *protocol.CardView, s *protocol.SweepView, x int) 
 		n := s.Amount
 		if s.AmountIsX {
 			n = x
+		}
+		if s.How == "damage" {
+			n = st.sweepDamageTo(c, n) // #9175 (doubled_pick.go)
 		}
 		if c.Toughness > n {
 			return 0

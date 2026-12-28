@@ -18,7 +18,7 @@
   //     and Pass are the action dock's, ADR 0111 §7);
   //   - the controls handed to the design: counter, target a stack
   //     item, and the #322 hover preview (lib/stackHover.ts);
-  //   - an aria-live region that reads out the top item's line.
+  //   - an aria-live region that reads out the top item's line, once.
   //
   // The design itself is STYLE_BODIES[style]: StackLanePile,
   // StackLaneFan, StackLaneSpotlight or StackLaneRibbon.
@@ -387,6 +387,26 @@
 
   const stackCount = $derived(model.stackItems.length);
 
+  // #9269: the top item's line is read once. A spell's effect comes from the
+  // /cards cache a moment after the spell, so the announcer waits for it,
+  // and an item it has read is not read again when its effect turns up
+  // later still.
+  const SPOKEN_WAIT_MS = 300;
+  const line = $derived(model.spoken);
+  const lineKey = $derived(model.spokenKey);
+  let spoken = $state("");
+  let spokenKey = "";
+  $effect(() => {
+    const [text, key] = [line, lineKey];
+    if (!text) spoken = spokenKey = "";
+    if (key === spokenKey) return;
+    const timer = setTimeout(() => {
+      spoken = text;
+      spokenKey = key;
+    }, SPOKEN_WAIT_MS);
+    return () => clearTimeout(timer);
+  });
+
   // ---- the pile's size, collapse and shrink (ADR 0119 §1) -------------
   // Folded to a tab for the rest of the stack's life; a new item on an
   // empty stack starts expanded.
@@ -554,7 +574,7 @@
 <!-- Outside the {#if}: a live region has to exist before its text
      changes for a screen reader to announce the change, so it stays
      mounted for as long as a floating style is chosen. -->
-<p class="sr-only" aria-live="polite" data-stack-lane-announcer>{model.summary}</p>
+<p class="sr-only" aria-live="polite" data-stack-lane-announcer>{spoken}</p>
 
 <style>
   /* The host spans the lane's width and nothing else, and takes no

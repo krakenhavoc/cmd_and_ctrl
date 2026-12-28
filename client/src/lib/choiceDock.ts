@@ -724,6 +724,7 @@ export function choiceRequest(
   }
   return {
     rank: "choice",
+    key: c.id,
     // The modal's name: its heading, which was the reason (plus a
     // doubled trigger's note, which was part of the heading too).
     label: [copy.title, copy.detail].filter(Boolean).join(" "),

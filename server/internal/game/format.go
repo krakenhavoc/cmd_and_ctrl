@@ -258,6 +258,10 @@ func (s TableSettings) SeatCap() int {
 	if s.Emperor && s.FormatSpec().MaxSeats >= MaxPlayers {
 		return EmperorSeats
 	}
+	// ADR 0252 §1: a Star table seats five.
+	if s.Star && s.FormatSpec().MaxSeats >= MaxPlayers {
+		return StarSeats
+	}
 	return s.FormatSpec().MaxSeats
 }
 

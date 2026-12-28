@@ -72,24 +72,28 @@ var StdB26ComeBackWrongDestroyed = CardTail("std-b26/come-back-wrong-return", fu
 		if z := ctx.Game.FindCardZoneForEffect(id); z == nil || z.Kind != game.ZoneGraveyard {
 			continue
 		}
-		if err := (ReturnFromGraveyard{Target: id, Dest: game.ZoneBattlefield, Controller: ctx.Controller()}).Apply(ctx); err != nil {
-			return err
-		}
-		if !OnBattlefield(ctx.Game, id) {
-			continue
-		}
-		if err := (ScheduleDelayedTrigger{
-			At:                 game.StepEnd,
-			Label:              "Come Back Wrong — sacrifice it",
-			Controller:         ctx.Controller(),
-			ControllerTurnOnly: true,
-			Cards:              []uuid.UUID{id},
-			Body:               SacrificeListedCardsBody,
-		}).Apply(ctx); err != nil {
+		if err := (ReturnFromGraveyard{Target: id, Dest: game.ZoneBattlefield, Controller: ctx.Controller(),
+			ThenTail: ctx.ItemTail(stdB26ComeBackWrongEntered)}).Apply(ctx); err != nil {
 			return err
 		}
 	}
 	return nil
+})
+
+// stdB26ComeBackWrongEntered schedules the returned creature's sacrifice. An
+// on-disk key.
+var stdB26ComeBackWrongEntered = EnteredTail("std-b26/come-back-wrong-entered", func(ctx *Context, entered uuid.UUID, _ game.TailOutcome) error {
+	if !OnBattlefield(ctx.Game, entered) {
+		return nil
+	}
+	return ScheduleDelayedTrigger{
+		At:                 game.StepEnd,
+		Label:              "Come Back Wrong — sacrifice it",
+		Controller:         ctx.Controller(),
+		ControllerTurnOnly: true,
+		Cards:              []uuid.UUID{entered},
+		Body:               SacrificeListedCardsBody,
+	}.Apply(ctx)
 })
 
 // --- Cursed Recording --------------------------------------------------
@@ -305,7 +309,7 @@ func StdB26RoleModelMoveCounters(g *game.Game, item *game.StackItem) error {
 // --- Nashi, Searcher in the Dark ---------------------------------------
 
 // stdB26NashiMill is the trigger's resolution: mill that many cards. The
-// rest of the instruction is the tail, told the cards that landed.
+// rest of the instruction is the tail, told the cards milled.
 func StdB26NashiMill(g *game.Game, item *game.StackItem) error {
 	n := item.Params.Amount
 	if n <= 0 {
@@ -326,7 +330,7 @@ var stdB26NashiMilled = CardTail("std-b26/nashi-after-mill", func(ctx *Context, 
 		if !ok || !(c.IsLegendary() || c.HasCardType("enchantment")) {
 			continue
 		}
-		if z := ctx.Game.FindCardZoneForEffect(id); z == nil || z.Kind != game.ZoneGraveyard {
+		if !StillFindableMilled(ctx.Game, id) {
 			continue
 		}
 		candidates = append(candidates, id)
@@ -341,7 +345,7 @@ var stdB26NashiMilled = CardTail("std-b26/nashi-after-mill", func(ctx *Context, 
 		Cards:    candidates,
 		Min:      0,
 		Max:      len(candidates),
-		LiveZone: game.ZoneGraveyard,
+		LiveZone: MilledPickZone(ctx.Game, candidates),
 		ThenKey:  stdB26NashiPicked,
 		Asked:    game.NewAskedItem(ctx.Item),
 	})
@@ -353,7 +357,7 @@ var stdB26NashiMilled = CardTail("std-b26/nashi-after-mill", func(ctx *Context, 
 var stdB26NashiPicked = AskedPick("choose-cards/std-b26-nashi-to-hand", func(ctx *Context, r game.CardsChosen) error {
 	taken := 0
 	for _, id := range r.Picked {
-		if err := (ReturnFromGraveyard{Target: id, Dest: game.ZoneHand}).Apply(ctx); err != nil {
+		if err := (PutMilled{Target: id, Dest: game.ZoneHand}).Apply(ctx); err != nil {
 			return err
 		}
 		if z := ctx.Game.FindCardZoneForEffect(id); z != nil && z.Kind == game.ZoneHand {

@@ -20,51 +20,45 @@ func PowerOrToughnessIs(n int) CardPredicate {
 }
 
 // ChitinousCrawlerMayPlay is "You may play it" for a card in exile, offered
-// as the ability resolves (CR 608.2g): a land is a "you may" land play
-// during the resolution (ignored with no land drop left or on another
-// player's turn, CR 305.2b and 305.3), anything else a paid cast at its
-// own mana cost, declined by leaving it in exile.
+// as the ability resolves (CR 608.2g): first as a paid cast at its own mana
+// cost, if one of its faces is a spell, then, if it isn't cast, as a land
+// play of each land face (ignored with no land drop left or on another
+// player's turn, CR 305.2b and 305.3). A card not played stays in exile.
 func ChitinousCrawlerMayPlay(g *game.Game, player, source, cardID uuid.UUID) error {
-	c, ok := g.LookupCardForEffect(cardID)
-	if !ok {
-		return nil
-	}
 	if z := g.FindCardZoneForEffect(cardID); z == nil || z.Kind != game.ZoneExile {
 		return nil
-	}
-	if c.IsLand() {
-		if !g.CanPlayLandDuringResolutionForEffect(player, cardID) {
-			return nil
-		}
-		return g.QueueMayCastKeyedForEffect(game.MayCastPrompt{
-			Chooser:  player,
-			Source:   source,
-			Card:     cardID,
-			Question: "Chitinous Crawler — play " + c.Name + "?",
-		}, chitinousCrawlerPlayLand, nil)
 	}
 	return g.OfferPaidCastFromExileForEffect(game.PaidCastOrElse{
 		Player:       player,
 		Source:       source,
-		SourceName:   "Chitinous Crawler",
+		SourceName:   chitinousCrawlerName,
 		IfNotCast:    chitinousCrawlerNotCast,
 		DeclineLabel: "Don't cast it",
 	}, cardID)
 }
 
-// chitinousCrawlerPlayLand plays the exiled land when the player accepts.
-// An on-disk key.
-var chitinousCrawlerPlayLand = game.RegisterMayCastThen("may-cast/s82-gap7-f185-chitinous-crawler-play-land", func(g *game.Game, r game.MayCastAnswer) error {
+const chitinousCrawlerName = "Chitinous Crawler"
+
+// chitinousCrawlerNotCast runs when the card was not cast, or has no spell to
+// cast: it is offered as a land, if it is one (#9151), and otherwise stays in
+// exile. An on-disk key.
+var chitinousCrawlerNotCast = game.RegisterCastFollowUp("s82-gap7-f185/chitinous-crawler-not-cast", func(g *game.Game, f game.CastFollowUp) error {
+	if z := g.FindCardZoneForEffect(f.Spell); z != nil && z.Kind == game.ZoneExile {
+		offerPlayItLand(g, f.Player, f.Source, f.Spell, chitinousCrawlerName)
+	}
+	return nil
+})
+
+// The answer to the exiled land's question as it was asked before #9151.
+// Nothing asks it now: it is kept for a game saved while one was open. An
+// on-disk key: never renamed, never reused.
+var _ = game.RegisterMayCastThen("may-cast/s82-gap7-f185-chitinous-crawler-play-land", func(g *game.Game, r game.MayCastAnswer) error {
 	if !r.Accepted {
 		return nil
 	}
 	_, err := g.PlayLandDuringResolutionForEffect(r.Chooser, r.Card)
 	return err
 })
-
-// chitinousCrawlerNotCast is the "if you don't" of the paid offer: nothing
-// happens, and the card stays in exile. An on-disk key.
-var chitinousCrawlerNotCast = game.RegisterCastFollowUp("s82-gap7-f185/chitinous-crawler-not-cast", func(*game.Game, game.CastFollowUp) error { return nil })
 
 // GrizzledHuntmasterExiled is Grizzled Huntmaster's "If you do, search
 // your hand and library for any number of cards with the same name,

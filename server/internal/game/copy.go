@@ -674,18 +674,14 @@ func (v *PrintedValues) LoseKeyword(kw string) {
 // because that is how a token's type line is printed and how the
 // catalog's own `tokenTypeLine` builds one: "Token Legendary
 // Creature — Human Advisor". Idempotent, so a copy of a token stays
-// one Token, and it goes through setTypeLine so the multi-face
-// invariant survives (CR 707.10g — a copy of a double-faced
-// permanent spell is double-faced too).
+// one Token.
+//
+// Every face is stamped (withTokenStatus; CR 707.10g — a copy of a
+// double-faced permanent spell is double-faced too): a token that
+// transformed would otherwise stop being one, and a Room whose halves had
+// different type lines would have no doors (HasSharedTypeLine, CR 709.5).
 func (v *PrintedValues) MakeToken() {
-	supers, types, subs := ParseTypeLine(v.TypeLine)
-	for _, existing := range supers {
-		if existing == "Token" {
-			return
-		}
-	}
-	supers = append([]string{"Token"}, supers...)
-	v.setTypeLine(supers, types, subs)
+	*v = v.withTokenStatus(true)
 }
 
 // withTokenStatus is v with the "Token" supertype present exactly when

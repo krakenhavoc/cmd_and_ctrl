@@ -13,11 +13,9 @@ import (
 //	 creature tokens equal to the amount of excess damage dealt this way."
 //
 // Bite Down's one-sided bite (slot 0 deals, slot 1 takes, nothing is dealt
-// unless both picks are still legal, CR 608.2b) with the excess read as
-// Bolg of the North reads it (CR 120.4a): the damage that landed minus the
-// damage the creature still needed to die, floored at zero and read after
-// the damage so a prevention shield reduces it along with the damage. The
-// biter is the damage's source, not the spell.
+// unless both picks are still legal, CR 608.2b) with the engine's excess
+// (CR 120.10, DamageWithExcessFrom). The biter is the damage's source, not
+// the spell, so its deathtouch counts.
 //
 // No simplification.
 func init() {
@@ -43,22 +41,9 @@ func init() {
 			if !ok {
 				return nil
 			}
-			v, ok := ctx.Game.LookupCardForEffect(victim.ID)
-			if !ok {
-				return nil
-			}
-			amount := b.CurrentPower()
-			if amount <= 0 {
-				return nil
-			}
-			lethal := max(v.CurrentToughness()-v.DamageMarked, 0)
-			cursor := effects.B25LastEventSeq(ctx.Game)
-			if err := (effects.DealDamage{Source: biter.ID, Target: victim.ID, Amount: amount}).Apply(ctx); err != nil {
+			excess, err := effects.DamageWithExcessFrom(ctx, biter.ID, victim.ID, b.CurrentPower())
+			if err != nil || excess <= 0 {
 				return err
-			}
-			excess := effects.B27DamageDealtToAfter(ctx.Game, biter.ID, victim.ID, cursor) - lethal
-			if excess <= 0 {
-				return nil
 			}
 			return effects.CreateToken{Template: effects.TokenCard("1/1 green Elf Warrior"), N: excess}.Apply(ctx)
 		},

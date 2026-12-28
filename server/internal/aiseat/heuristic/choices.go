@@ -834,6 +834,8 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 				// #7331: and an engine the bot's cards rarely fire is
 				// no draw to keep (rare_cast_engine.go).
 				v += p.rareEngineLoss(st, binned)
+				// #9162: nor is a late 1/1 (late_small_body.go).
+				v += p.lateSmallBodies(st, binned)
 			}
 			return v, "surveil"
 		}

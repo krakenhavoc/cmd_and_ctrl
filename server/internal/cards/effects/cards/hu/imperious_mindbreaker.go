@@ -38,7 +38,7 @@ func init() {
 			Triggered: []game.TriggeredAbility{
 				effects.WheneverThisAttacks("Imperious Mindbreaker — each opponent mills cards equal to this creature's toughness",
 					func(g *game.Game, item *game.StackItem) error {
-						return effects.B12EachOpponentMills(g, item, effects.ToughnessNowOrLastKnown(g, item.SourceCardID))
+						return effects.B12EachOpponentMills(g, item, effects.SourceToughnessOrLastKnown(effects.NewContext(g, item)))
 					}),
 			},
 			Text: "Whenever this creature attacks, each opponent mills cards equal to its toughness.",

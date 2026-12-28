@@ -164,14 +164,17 @@ func oldB51LukkaReanimate(g *game.Game, item *game.StackItem) error {
 	if !ok {
 		return nil
 	}
-	if err := (effects.ReturnFromGraveyard{Target: id, Dest: game.ZoneBattlefield}).Apply(ctx); err != nil {
-		return err
-	}
-	if z := g.FindCardZoneForEffect(id); z == nil || z.Kind != game.ZoneBattlefield {
+	return effects.ReturnFromGraveyard{Target: id, Dest: game.ZoneBattlefield, ThenTail: ctx.ItemTail(oldB51LukkaEntered)}.Apply(ctx)
+}
+
+// oldB51LukkaEntered is the returned creature's haste and its exile at your
+// next upkeep. An on-disk key.
+var oldB51LukkaEntered = effects.EnteredTail("old-b051/lukka-entered", func(ctx *effects.Context, entered uuid.UUID, _ game.TailOutcome) error {
+	if !effects.OnBattlefield(ctx.Game, entered) {
 		return nil
 	}
 	if err := (effects.ScopedEffectFor{
-		Target:   id,
+		Target:   entered,
 		Mods:     []game.Mod{game.AddKeywordsMod("haste")},
 		Duration: game.IndefiniteDuration(),
 		Label:    "Lukka, Wayward Bonder — haste",
@@ -182,10 +185,10 @@ func oldB51LukkaReanimate(g *game.Game, item *game.StackItem) error {
 		At:                 game.StepUpkeep,
 		ControllerTurnOnly: true,
 		Label:              "Lukka, Wayward Bonder — exile the returned creature",
-		Cards:              []uuid.UUID{id},
+		Cards:              []uuid.UUID{entered},
 		Body:               effects.ExileListedCardsBody,
 	}.Apply(ctx)
-}
+})
 
 // oldB51EnteredCreatureDealsPower is the emblem trigger's body: the creature
 // that entered (the event names it) deals damage equal to its power to the

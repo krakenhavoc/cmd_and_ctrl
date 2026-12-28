@@ -42,7 +42,7 @@
 
   import { commanderPortraitID } from "../../commanderPortrait";
   import { commanderDamageBadges } from "../../commanderDamageMark";
-  import { influenceMark, inRangeNames } from "../../teams";
+  import { influenceMark, inRangeNames, starEnemyNames, starMark } from "../../teams";
   import type { ActionPayload, ActionType, CardView, GameView, PlayerView } from "../../protocol";
   import { defendingPlayerOf } from "../../attackTargets";
   import { NO_LEGAL_ACTIONS, attackTargetOpen, type LegalActions } from "../../legalActions";
@@ -268,6 +268,8 @@
     influence={influenceMark(view.seats, viewerID, seat)}
     rangeNames={inRangeNames(view.seats, seat)}
     damageMark={commanderDamageBadges(seat, view)}
+    star={starMark(view.seats, viewerID, seat)}
+    starEnemies={starEnemyNames(view.seats, seat)}
   />
 {/snippet}
 

@@ -427,6 +427,37 @@ describe("stack lane summary", () => {
     expect(m.summary).toBe("Vivi Ornitier's trigger resolves next — 1 damage to each opponent");
   });
 
+  // #9269: the announcer's line names the player, the drawn one does not.
+  it("says aloud whose item it is, unless it is the viewer's", () => {
+    const lane = (item: StackItemView, viewerID: string | null = ME) =>
+      buildStackLane(input({ stack: zone("stack", [bolt]), stackItems: [item], viewerID }));
+    const theirs = lane(spell("bolt", BOT1));
+    expect(theirs.spoken).toBe("Bot 1's Lightning Bolt resolves next — 3 damage");
+    expect(theirs.summary).toBe("Lightning Bolt resolves next — 3 damage");
+    const ability = lane(trigger("t1", BOT1, "vivi", "Vivi Ornitier — draw a card"));
+    expect(ability.spoken).toBe("Bot 1's Vivi Ornitier trigger resolves next — draw a card");
+    const yours = lane(spell("bolt", ME));
+    expect(yours.spoken).toBe(yours.summary);
+    // A spectator has no item of their own.
+    expect(lane(spell("bolt", ME), null).spoken).toMatch(/^\S.*'s? Lightning Bolt resolves next/);
+  });
+
+  it("keeps the spoken line's key when only the effect text arrives", () => {
+    const at = (id: string, text?: string) =>
+      buildStackLane(
+        input({
+          stack: zone("stack", [bolt]),
+          stackItems: [spell("bolt", BOT1, { targets: [{ kind: "card", id }] })],
+          oracleTextFor: () => text,
+        }),
+      );
+    const bare = at("birds");
+    const full = at("birds", "Lightning Bolt deals 3 damage to any target.");
+    expect(full.spoken).not.toBe(bare.spoken);
+    expect(full.spokenKey).toBe(bare.spokenKey);
+    expect(at("vivi").spokenKey).not.toBe(bare.spokenKey);
+  });
+
   it("falls back to '<name> resolves next' when nothing can be said honestly", () => {
     const m = buildStackLane(input({ oracleTextFor: undefined, stackItems: [spell("bolt", ME)] }));
     expect(m.summary).toBe("Lightning Bolt resolves next");

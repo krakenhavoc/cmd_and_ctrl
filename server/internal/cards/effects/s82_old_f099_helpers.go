@@ -6,38 +6,6 @@ import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
-// DamageWithExcessFrom is S82MomB12DealDamageWithExcess for damage a creature
-// (or any object other than the spell) deals: it deals `amount` damage from
-// `source` to `target` and returns the excess (CR 120.10), read after the
-// damage so a prevention shield lowers it.
-func DamageWithExcessFrom(ctx *Context, source, target uuid.UUID, amount int) (int, error) {
-	c, ok := ctx.Game.LookupCardForEffect(target)
-	if !ok || amount <= 0 {
-		return 0, nil
-	}
-	// need is the smallest damage that is no longer "excess" for each type.
-	needs := []int{}
-	if c.IsCreature() {
-		needs = append(needs, max(c.CurrentToughness()-c.DamageMarked, 0))
-	}
-	if c.IsPlaneswalker() {
-		needs = append(needs, max(c.Counters[game.CounterLoyalty], 0))
-	}
-	if c.IsBattle() {
-		needs = append(needs, max(c.Counters[game.CounterDefense], 0))
-	}
-	cursor := B25LastEventSeq(ctx.Game)
-	if err := (DealDamage{Source: source, Target: target, Amount: amount}).Apply(ctx); err != nil {
-		return 0, err
-	}
-	dealt := B27DamageDealtToAfter(ctx.Game, source, target, cursor)
-	best := 0
-	for _, need := range needs {
-		best = max(best, dealt-need)
-	}
-	return best, nil
-}
-
 // DiscardGreatestManaValueCard is "<player> discards a card with the greatest
 // mana value among cards in their hand" (Intruder's Inquisition): the
 // discarding player chooses among the cards whose mana value ties for the

@@ -502,3 +502,25 @@ While a `flow` request with a Cancel or Back is open, Undo now presses that butt
 - **A block declaration's dialog takes the focus, not its primary.** The Space that passes into declare blockers is often pressed again, and "No blocks" cannot be taken back. It now opens as a yes/no question does (`focus: "dialog"`): Enter on the dialog presses nothing while the button reads **No blocks**, and **Done blocking** once a blocker is staged. Space does not pass either: a defender who still owes blocks holds no priority, and the shortcut says so. This supersedes "the primary button takes focus" in §1 for block declarations; the other primary requests keep it.
 - **The focus outlives the element that had it.** A land that taps moves to another pile, and a card in a scry, a surveil, the trigger order or the sideboarding screen moves to another place in a list. The keyboard focus stays on the card, or goes to the same button in the place it left. It never falls to the page, where Space is Pass and Enter is Done. A focus that only a mouse click left is still let go (#8787).
 - **A card's ability menu takes the keyboard like the ⋯ menu.** Opened from the keyboard, its first enabled row has the focus; the arrow keys, Home and End move; Escape, Tab and choosing a row give the focus back to the card. Opened with the mouse, the focus stays put until an arrow key is pressed.
+
+---
+
+## Amendment: what the block question says (#9268)
+
+2026-12-27. The block question says who attacks: "Mara attacks you with 2 Raging Goblins. Declare blockers". It is the dialog's description, so a screen reader hears it when the dialog takes the focus, and it is what is read out when the focus is elsewhere. The dialog's name stays "declare blockers" (§10). Every request's dialog can now take the focus (`tabindex="-1"`), so a click on its text puts the focus there; Space and Enter do there what they do on the page.
+
+---
+
+## Amendment: a new question under a focused button (#9285)
+
+2026-12-27. Two questions in a row are drawn with the same buttons, so the focused **Done** of one became the **Shuffle** of the next, and a second Enter answered it. When a new question opens while the focus is on a button of the last one, the focus goes to the question's dialog, also for a request that otherwise focuses its primary, and the question is read out. A question is told from the last by its `key`, the pending choice's ID, because two of the same trigger ask in the same words. The same question redrawn moves nothing.
+
+---
+
+## Amendment: one step back, and reading a card in a prompt (#9286)
+
+2026-12-27. §6 gave the targeting request Done and Cancel, so a wrong first pick in a spell with several targets cost the whole cast.
+
+- **Back, beside Cancel, from the second target step on.** It reopens the step before with its picks still chosen: Done keeps them, and another pick replaces them. A step the player was never asked (nothing legal, or one target picked for them) is passed over. Later picks and a division already announced are dropped. Back has no key: Escape and Undo still back out of the whole cast (#8909).
+- **Z reads a card in a prompt**, on a pick or on a row's buttons and on a card of the opening hand, as it does on the board. Escape or Z closes the zoom and does nothing else, so the prompt under it stays open.
+- **Enter in a combat damage number field deals the damage** once it is all assigned, as Enter does elsewhere in that sheet.

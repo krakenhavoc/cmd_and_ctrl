@@ -14,7 +14,7 @@ import (
 // Sphinx's Tutelage's loop without the nonland test (a card with no
 // color shares none, CR 105.2c): each pass is one mill of two, so the
 // passes are separate mill events, and the repeat ends when a pass mills
-// fewer than two cards or the pair shares no color. The player is the one
+// fewer than two cards or no two of them share a color. The player is the one
 // chosen on activation, re-checked at resolution (CR 608.2b).
 //
 // No simplification.

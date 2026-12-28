@@ -71,7 +71,7 @@ func B17ReanimateOneMilled(g *game.Game, item *game.StackItem, from uuid.UUID, q
 	case 0:
 		return nil
 	case 1:
-		return ReturnFromGraveyard{
+		return PutMilled{
 			Target:     creatures[0],
 			Dest:       game.ZoneBattlefield,
 			Controller: item.Controller,
@@ -86,7 +86,7 @@ func B17ReanimateOneMilled(g *game.Game, item *game.StackItem, from uuid.UUID, q
 		Min:        1,
 		Max:        1,
 		ThenKey:    B17ReanimatePicked,
-		LiveZone:   game.ZoneGraveyard,
+		LiveZone:   MilledPickZone(g, creatures),
 		Asked:      game.NewAskedItem(item),
 	})
 	return nil
@@ -100,7 +100,7 @@ var B17ReanimatePicked = game.RegisterChooseCardsThen("choose-cards/reanimate-on
 	if len(r.Picked) == 0 || r.Asked == nil {
 		return nil
 	}
-	return ReturnFromGraveyard{
+	return PutMilled{
 		Target:     r.Picked[0],
 		Dest:       game.ZoneBattlefield,
 		Controller: r.Asked.Controller,

@@ -33,27 +33,23 @@ import (
 // from the events so a Sphinx that has left combat by resolution still
 // counts. Every player mills it, starting with the controller (CR 101.4
 // would order a simultaneous choice, but a mill makes none). Then, for
-// each player, the controller picks up to one nonland card from the ones
-// that player milled THIS WAY and is granted the free cast.
+// each player, the controller may cast up to one nonland card from the ones
+// that player milled THIS WAY.
 //
 // The body is a step sequence (#4228, CR 608.2c): a mill step and an offer
 // step for each seat, so a prompt a mill asks holds the next step behind it.
 // The cards milled this way are not held in a slice; each offer step reads
-// them back off the event log after a cursor the first step filed, and the
-// pick's continuation is a registered key, so a table waiting on an offer is
-// a restore point.
+// them back off the event log after a cursor the first step filed, so a table
+// waiting on an offer is a restore point.
 //
-// The free cast is a grant, the engine's shape for every "cast it without
-// paying its mana cost" (Malcolm, cascade, madness; game/cascade.go): the
-// chosen card's own object gets a per-instance cast permission priced at
-// {0}, flash-timed, that expires at end of turn, rather than a cast inside
-// the trigger's resolution. The consequences are Malcolm's: there is a
-// response window paper does not have, the cast may be held until later in
-// the same turn, and it is the controller who casts. Lands are not offered
+// The clause prints no window, so each cast is made while the trigger is
+// resolving (CR 608.2g): one resolution_cast offer for each player, over the
+// cards that player milled, spent by one cast. The card's type does not limit
+// it, and a card passed over can't be cast later. Lands are not offered
 // (a land can't be cast). A card a replacement exiled instead of milling is
 // not "milled this way" and is not offered (CR 400.7).
 //
-// No simplification beyond the shared grant shape.
+// No simplification.
 func init() {
 	Register(Spec{
 		OracleID:        "4a3fdb8e-4699-4bd9-84e6-3cc7fea0e1ef",
@@ -112,7 +108,7 @@ const urSphinxRecord = "ur-sphinx/mill"
 // urSphinxSteps is the trigger's body (CR 608.2c, #4228): one step to count
 // and file the cursor, a mill step for each seat, then an offer step for each
 // seat. Each is its own step, so the walk stops behind a prompt one asks (a
-// commander's CR 903.9 offer on a milled card, the free-cast pick) and a
+// commander's CR 903.9 offer on a milled card, a free-cast offer) and a
 // restore taken there still runs the rest. The cards a player milled this way
 // are read back off the event log after the cursor, not held in a slice. A seat
 // the table does not have makes its steps nothing.
@@ -156,7 +152,8 @@ func urSphinxMill(i int) func(ctx *Context) error {
 }
 
 // urSphinxMilledThisWay is the cards `player` milled since the cursor that
-// are still in their graveyard and can be cast (a land cannot), oldest first.
+// are still in their graveyard, oldest first. The offer drops the ones with no
+// face that can be cast (a land).
 // A card a replacement exiled or sent to the command zone instead of milling
 // has no EventMill and is not offered (CR 400.7).
 func urSphinxMilledThisWay(g *game.Game, player uuid.UUID, cursor uint64) []uuid.UUID {
@@ -173,9 +170,7 @@ func urSphinxMilledThisWay(g *game.Game, player uuid.UUID, cursor uint64) []uuid
 		if ev.Kind != game.EventMill || ev.Actor != player || ev.NewZone != game.ZoneGraveyard || !p.Graveyard.Contains(ev.CardID) {
 			continue
 		}
-		if c, ok := g.LookupCardForEffect(ev.CardID); ok && !c.IsLand() {
-			out = append(out, ev.CardID)
-		}
+		out = append(out, ev.CardID)
 	}
 	for l, r := 0, len(out)-1; l < r; l, r = l+1, r-1 {
 		out[l], out[r] = out[r], out[l]
@@ -183,9 +178,9 @@ func urSphinxMilledThisWay(g *game.Game, player uuid.UUID, cursor uint64) []uuid
 	return out
 }
 
-// urSphinxOffer asks the controller for up to one nonland card the i-th
-// player milled this way, then grants the free cast. The pick's continuation
-// is a registered key, so the table waiting on it is a restore point.
+// urSphinxOffer lets the controller cast up to one card the i-th player milled
+// this way. The next player's offer is the next step, which the walk runs once
+// this one is answered.
 func urSphinxOffer(i int) func(ctx *Context) error {
 	return func(ctx *Context) error {
 		players := TablePlayers(ctx)
@@ -193,38 +188,48 @@ func urSphinxOffer(i int) func(ctx *Context) error {
 		if i >= len(players) || len(r.Ns) < 2 || r.Ns[1] <= 0 {
 			return nil
 		}
-		offered := urSphinxMilledThisWay(ctx.Game, players[i], uint64(r.Ns[0]))
-		if len(offered) == 0 {
-			return nil
-		}
-		ctx.Game.QueueChooseCardsForEffect(game.ChooseCardsPrompt{
-			Chooser:    ctx.Controller(),
-			FromPlayer: players[i],
-			Source:     ctx.Item.SourceCardID,
-			Question:   "The Ur-Sphinx — you may cast a card milled this way without paying its mana cost",
-			Cards:      offered,
-			Min:        0,
-			Max:        1,
-			Zone:       game.ZoneGraveyard,
-			ThenKey:    urSphinxChosen,
-		})
+		urSphinxOfferCast(ctx.Game, ctx.Controller(), ctx.Item.SourceCardID,
+			urSphinxMilledThisWay(ctx.Game, players[i], uint64(r.Ns[0])))
 		return nil
 	}
 }
 
-// urSphinxChosen grants the free cast over the card picked. The next
-// player's offer is the next step, which the walk runs once this answer is in.
-var urSphinxChosen = game.RegisterChooseCardsThen("choose-cards/the-ur-sphinx-cast", func(g *game.Game, r game.CardsChosen) error {
-	if !r.Answered || len(r.Picked) == 0 {
-		return nil
+// urSphinxOfferCast offers one free cast from among cards, during the
+// resolution. The one permission covers every card and is spent by the first
+// cast; declining leaves them in the graveyard.
+func urSphinxOfferCast(g *game.Game, controller, source uuid.UUID, cards []uuid.UUID) {
+	if len(cards) == 0 {
+		return
 	}
-	g.GrantCastPermissionOverCardForEffect(r.Picked[0], game.CastPermission{
-		Player:   r.Chooser,
-		Zone:     game.ZoneGraveyard,
-		Cost:     "{0}",
-		CastOnly: true,
-		Timing:   game.TimingFlash,
-		Label:    "The Ur-Sphinx — cast it without paying its mana cost",
+	g.OfferResolutionCastForEffect(game.ResolutionCastOffer{
+		Chooser: controller,
+		Source:  source,
+		Reason:  "The Ur-Sphinx",
+		Cards:   cards,
+		Permission: &game.CastPermission{
+			Player:      controller,
+			Zone:        game.ZoneGraveyard,
+			Duration:    g.UntilEndOfTurnDuration(),
+			Cost:        "{0}",
+			Timing:      game.TimingFlash,
+			CastOnly:    true,
+			LapseOnPass: game.LapseStaysInHand,
+			Source:      source,
+			SourceName:  "The Ur-Sphinx",
+			Label:       "The Ur-Sphinx — cast it without paying its mana cost",
+		},
+		Keyword:      game.MayCastKeywordFreeCast,
+		AcceptLabel:  "Cast it free",
+		DeclineLabel: DeclineLeaveInGraveyard,
 	})
+}
+
+// This key answers the card pick a saved table from before the offer was
+// made inside the resolution may be waiting on: the picked card is offered the
+// same way. An on-disk key: never renamed, never reused.
+var _ = game.RegisterChooseCardsThen("choose-cards/the-ur-sphinx-cast", func(g *game.Game, r game.CardsChosen) error {
+	if r.Answered {
+		urSphinxOfferCast(g, r.Chooser, r.Source, r.Picked)
+	}
 	return nil
 })

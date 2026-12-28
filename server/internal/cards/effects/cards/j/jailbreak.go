@@ -43,23 +43,27 @@ func init() {
 					return nil
 				}
 				mv, _ := ctx.Game.ManaValueForEffect(card)
-				if err := (effects.ReturnFromGraveyard{Target: t.ID, Dest: game.ZoneBattlefield}).Apply(ctx); err != nil {
-					return err
-				}
-				if !effects.OnBattlefield(ctx.Game, t.ID) {
-					return nil
-				}
-				return effects.ReflexiveTrigger{
-					Label:  "Jailbreak — return up to one target permanent card with equal or lesser mana value from your graveyard to the battlefield",
-					Cards:  []uuid.UUID{t.ID},
-					Body:   jailbreakReturnBody,
-					Params: game.EffectParams{Amount: mv},
-				}.Apply(ctx)
+				return effects.ReturnFromGraveyard{Target: t.ID, Dest: game.ZoneBattlefield,
+					ThenTail: effects.WithN(ctx.ItemTail(jailbreakEntered), mv)}.Apply(ctx)
 			}
 			return nil
 		},
 	})
 }
+
+// jailbreakEntered queues the reflexive half; the tail's N is the card's mana
+// value. An on-disk key.
+var jailbreakEntered = effects.EnteredTail("jailbreak/entered", func(ctx *effects.Context, entered uuid.UUID, o game.TailOutcome) error {
+	if !effects.OnBattlefield(ctx.Game, entered) {
+		return nil
+	}
+	return effects.ReflexiveTrigger{
+		Label:  "Jailbreak — return up to one target permanent card with equal or lesser mana value from your graveyard to the battlefield",
+		Cards:  []uuid.UUID{entered},
+		Body:   jailbreakReturnBody,
+		Params: game.EffectParams{Amount: o.Tail.N},
+	}.Apply(ctx)
+})
 
 // jailbreakReturnBody is the "When that permanent enters" half. An on-disk
 // key.

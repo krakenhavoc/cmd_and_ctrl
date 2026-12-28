@@ -30,7 +30,7 @@
 // StackLinger.svelte measures, draws and flies.
 
 import type { GameView, LogEvent, StackItemView } from "./protocol";
-import type { StackLaneItem, StackLaneModel } from "./stackLane";
+import { possessive, type StackLaneItem, type StackLaneModel } from "./stackLane";
 import { cardImageURL } from "./cardImage";
 import { cardSelector } from "./boardAnchor";
 import { emptyBeatTracker, track, type BeatTracker } from "./combatBeats";
@@ -70,6 +70,8 @@ export interface LingerItem {
   /** The `small` image, for a row-shaped copy. */
   thumb: string | null;
   casterColor: string;
+  /** Who put it on the stack, or null when the viewer did (#9269). */
+  casterName: string | null;
   /** CR 707.10: a copy of a spell ceases to exist when it leaves the stack. */
   isCopy: boolean;
 }
@@ -200,6 +202,7 @@ export function lingerItemsFrom(model: Pick<StackLaneModel, "stackItems">): Ling
     image: imageOf(it, "normal", "/card-back.jpg"),
     thumb: imageOf(it, "small", "/card-back-small.jpg"),
     casterColor: it.casterColor,
+    casterName: it.casterIsViewer ? null : it.casterName,
     isCopy: it.raw.is_copy === true,
   }));
 }
@@ -247,17 +250,19 @@ export const OUTCOME_BADGE: Record<LingerOutcome, { label: string; title: string
   },
 };
 
-/** The announcer's line for a lingering item. */
+/** The announcer's line for a lingering item; it says whose, unless it is yours (#9269). */
 export function lingerAnnouncement(d: Pick<Departure, "item" | "outcome" | "by">): string {
+  const { casterName } = d.item;
+  const name = casterName ? `${possessive(casterName)} ${d.item.name}` : d.item.name;
   switch (d.outcome) {
     case "resolved":
-      return `${d.item.name} resolved`;
+      return `${name} resolved`;
     case "countered":
-      return d.by ? `${d.item.name} was countered by ${d.by}` : `${d.item.name} was countered`;
+      return d.by ? `${name} was countered by ${d.by}` : `${name} was countered`;
     case "fizzled":
-      return `${d.item.name} fizzled: no legal targets`;
+      return `${name} fizzled: no legal targets`;
     case "lapsed":
-      return `${d.item.name} did nothing: its condition no longer held`;
+      return `${name} did nothing: its condition no longer held`;
     default:
       return "";
   }

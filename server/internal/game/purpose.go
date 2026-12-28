@@ -604,6 +604,12 @@ type Purpose struct {
 	// A reader counts its controller's lands. Declared on the card only,
 	// and only when nothing at all is left without such a land.
 	NeedsLandTypes string
+	// LandsBecomeCopies is set on a spell whose controller's lands of a land
+	// type chosen as it resolves each become a copy of its target (#9174:
+	// March from Velis Vel). A reader that knows the target is legendary
+	// knows the legend rule keeps one of them. Refused off the card, and not
+	// declared on a copy "except it isn't legendary".
+	LandsBecomeCopies bool
 	// TargetsSpell reports that every target clause of the spell picks
 	// something on the stack (#6699): a counterspell, a redirect. A reader
 	// that prices a cast of it now knows there may be nothing to aim it
@@ -4224,6 +4230,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 	if p.NeedsLandTypes != "" && o.NeedsLandTypes != "" {
 		out.NeedsLandTypes = p.NeedsLandTypes + " " + o.NeedsLandTypes
 	}
+	out.LandsBecomeCopies = p.LandsBecomeCopies || o.LandsBecomeCopies
 	// #4978: the riders. A discover's N is one discover's, so a fused
 	// spell keeps the half that declares one rather than adding them.
 	out.Scry, out.Learn, out.Amass, out.RingTempts = p.Scry+o.Scry, p.Learn+o.Learn, p.Amass+o.Amass, p.RingTempts+o.RingTempts

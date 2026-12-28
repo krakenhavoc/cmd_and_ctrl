@@ -108,7 +108,8 @@ func b30DesertsControlled(g *game.Game, controller uuid.UUID) int {
 // battlefield entry came from the stack (b16EnteredFromStack), and
 // the cast that put it there left the caster's hand — the cast
 // event records its origin zone. A cast from the command zone, a
-// graveyard or exile is a cast, but not from hand.
+// graveyard, exile or another player's hand is a cast, but not from
+// your hand.
 func B30CastFromHand(g *game.Game, cardID uuid.UUID) bool {
 	if !B16EnteredFromStack(g, cardID) {
 		return false
@@ -116,7 +117,7 @@ func B30CastFromHand(g *game.Game, cardID uuid.UUID) bool {
 	for i := len(g.Events) - 1; i >= 0; i-- {
 		ev := g.Events[i]
 		if ev.Kind == game.EventCast && ev.CardID == cardID {
-			return ev.OldZone == game.ZoneHand
+			return g.PlayedFromOwnHandForEffect(ev)
 		}
 	}
 	return false

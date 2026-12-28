@@ -296,6 +296,17 @@ type TriggerTraits struct {
 	// its own card from the graveyard (Skyfisher Spider's "if you do,
 	// exile this card"), trig50.
 	OpponentsDyingCard, ExilesItself bool
+	// ReturnsDyingSelf is a dying card's own return out of the graveyard
+	// (trig105): undying's and persist's "return <name>", and "when this
+	// creature dies, return it to the battlefield" (Enduring Curiosity,
+	// Otherworldly Escort, Ashcloud Phoenix). A count of that graveyard
+	// resolving after it counts one card fewer.
+	ReturnsDyingSelf bool
+	// CastsFound is a trigger that casts the card it finds as it
+	// resolves (discover, cascade), and CountsSpellsCast one that counts
+	// the spells its controller has cast this turn as it resolves
+	// (Murmuration's "for each spell you've cast this turn"), trig105.
+	CastsFound, CountsSpellsCast bool
 	// CountersOnEntering is a trigger that puts a +1/+1 counter on the
 	// creature whose entering triggered it (Llanowar Reborn's graft,
 	// "move a +1/+1 counter from this land onto it"; The Great Henge),
@@ -625,7 +636,9 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 	// discover goes after its controller's Wakening Sun's Avatar.
 	if castsFound(withoutReminder(text)) {
 		t.MakesCreatures = true
+		t.CastsFound = true
 	}
+	t.CountsSpellsCast = has("spell you've cast this turn") || has("spells you've cast this turn")
 	if has("+1/+1 counter") && !has("remove") &&
 		strings.Count(text, "+1/+1 counter") > strings.Count(text, "with a +1/+1 counter") {
 		t.MakesCounters = true
@@ -912,6 +925,7 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 	// The condition names whose creature died; the effect text has none.
 	t.OpponentsDyingCard = strings.Contains(strings.ToLower(item.AbilityText), "opponent controls dies")
 	t.ExilesItself = has("exile this card") || has("exile this creature")
+	t.ReturnsDyingSelf = returnsDyingSelf(item)
 	t.MakesEnergy, t.SpendsEnergy, t.CountsEnergy = energyUse(text)
 	t.SpendsHitCounter = has("remove a hit counter")
 	// Ravenloft Adventurer's "for each card they own in exile with a hit
@@ -2280,6 +2294,45 @@ var permanentCardPut = regexp.MustCompile(`\b(?:creature|permanent|artifact|ench
 // battlefield, as far as its sentence goes.
 var returnToBattlefield = regexp.MustCompile(`\breturn [^.;]*?\bto the battlefield`)
 
+// dyingSelfReturns are the effects that return the dying card itself,
+// as a stack label's effect or a printed trigger's: "return it to the
+// battlefield …", "return it to its owner's hand".
+var dyingSelfReturns = []string{"return it to the battlefield", "return this card to the battlefield",
+	"return it to its owner's hand", "return it to your hand", "return this card to its owner's hand"}
+
+// returnsDyingSelf reports a dying card's own return out of its owner's
+// graveyard (trig105, ReturnsDyingSelf): undying's and persist's label,
+// "Undying — return <name>", a label whose effect is one of
+// dyingSelfReturns, or a printed "when this creature dies, [if …,]
+// return it to the battlefield".
+func returnsDyingSelf(item *StackItemView) bool {
+	label := strings.ToLower(item.Label)
+	if strings.HasPrefix(label, "undying — return ") || strings.HasPrefix(label, "persist — return ") {
+		return true
+	}
+	_, effect, ok := strings.Cut(label, " — ")
+	if !ok {
+		effect = ""
+	}
+	printed := strings.ToLower(withoutReminder(strings.TrimSpace(item.AbilityText)))
+	if i := strings.Index(printed, " dies, "); i >= 0 && strings.HasPrefix(printed, "when ") {
+		printed = printed[i+len(" dies, "):]
+		if strings.HasPrefix(printed, "if ") {
+			if _, rest, ok := strings.Cut(printed, ", "); ok {
+				printed = rest
+			}
+		}
+	} else {
+		printed = ""
+	}
+	for _, r := range dyingSelfReturns {
+		if strings.HasPrefix(effect, r) || strings.HasPrefix(printed, r) {
+			return true
+		}
+	}
+	return false
+}
+
 // returnsCreatureCard reports whether the effect text returns a creature
 // card to the battlefield (#7250): "return target creature card from
 // your graveyard to the battlefield", or "return that card" / "return it"
@@ -3164,6 +3217,33 @@ var triggerOrderRules = []triggerOrderRule{
 		return b2f(a.CountsOwnGraveyard && !a.TakesDyingCard && !a.ExilesDyingCard && !a.MovesDyingCard && !a.ExilesItself &&
 			(b.TakesDyingCard || b.ExilesDyingCard || b.MovesDyingCard) && !b.OpponentsDyingCard)
 	}},
+	{"a count of your graveyard before a dying creature returns itself", func(a, b TriggerTraits, _ int) float64 {
+		// trig105: Skyfisher Spider's "gain 1 life for each creature card
+		// in your graveyard" counts as it resolves (CR 608.2h), so it goes
+		// before a creature that died beside it returns itself: undying,
+		// persist, Enduring Curiosity, Ashcloud Phoenix. The count moves
+		// none of those cards, so the return finds its card all the same.
+		// A Spider's exile of its own card spares another creature's
+		// return, and its own move of another card (Murderous Rider's "put
+		// it on the bottom"), which the rule above leaves alone because the
+		// Spider would take its card from Mimic Vat. A count that takes,
+		// moves or returns a card itself keeps its place.
+		if a.CountsOwnGraveyard && !a.ExilesItself && b.MovesDyingCard {
+			return 0 // the rule above
+		}
+		other := a.Source == "" || a.Source != b.Source
+		count := a.CountsOwnGraveyard && !a.TakesDyingCard && !a.ExilesDyingCard && !a.MovesDyingCard &&
+			!a.ReturnsDyingSelf && !a.TakesFromOwnGraveyard
+		return b2f(count && other && (b.ReturnsDyingSelf || b.MovesDyingCard) && !b.OpponentsDyingCard)
+	}},
+	{"a spell cast from what a trigger finds before a count of your spells", func(a, b TriggerTraits, _ int) float64 {
+		// trig105: Chimil, the Inner Sun's end-step discover 5 casts the
+		// card it finds (CR 701.57a), and that is one more spell cast this
+		// turn when Murmuration's "create a Bird for each spell you've
+		// cast this turn" counts as it resolves (CR 608.2h). The discover
+		// may put the card in hand instead, so it is never worse first.
+		return b2f(a.CastsFound && !a.CountsSpellsCast && b.CountsSpellsCast)
+	}},
 	{"counters on the creature that entered before what reads its size", func(a, b TriggerTraits, _ int) float64 {
 		// #7101: Llanowar Reborn's graft before Pantlaza, Sun-Favored's
 		// "discover X, where X is that creature's toughness" (seed
@@ -3845,6 +3925,7 @@ func stampTriggerOrderSuggestions(v *GameView) {
 			}
 			items[i] = item
 		}
+		withinFirstResolutions(items, traits)
 		// #7394: Genesis Chamber's Myr is its controller's own when the
 		// creature that entered is.
 		if ownEntererInBatch(v, owner, items) {
@@ -3864,6 +3945,33 @@ func stampTriggerOrderSuggestions(v *GameView) {
 		}
 		if sorted {
 			c.TriggerOrderSuggestedWhy = TriggerOrderSuggestedWhy(ordered, life)
+		}
+	}
+}
+
+// withinFirstResolutions reads a "the first or second time this ability
+// has resolved this turn, <A>; otherwise, <B>" row by the branch its items
+// take (#8725). Rose Room Treasurer's text names both a Treasure and "you
+// may pay {X}", so manaUse reads it as a maker and a payer, and the "mana
+// before a payment of mana" rule (#7491) leaves it beside Mentor of the
+// Meek's "you may pay {1}". But while the row's count this turn, plus
+// every item of it in the batch, is at most its N, each item resolves as
+// the first branch (the count is per source object and read as it
+// resolves), and the payment can't happen: it is a maker only. Past N,
+// one of them pays, and the text's reading stands.
+func withinFirstResolutions(items []*StackItemView, traits []TriggerTraits) {
+	for i, it := range items {
+		if it == nil || it.FirstResolutionsUpTo <= 0 || !traits[i].PaysMana {
+			continue
+		}
+		k := 0
+		for _, o := range items {
+			if o != nil && o.SourceCardID == it.SourceCardID && o.Label == it.Label {
+				k++
+			}
+		}
+		if it.ResolvedThisTurn+k <= it.FirstResolutionsUpTo {
+			traits[i].PaysMana = false
 		}
 	}
 }

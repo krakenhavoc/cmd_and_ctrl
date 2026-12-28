@@ -391,10 +391,11 @@ func OtherThan(id uuid.UUID) CardPredicate {
 // from its owner's hand — the ordinary case, and the one Wash Away's
 // bracketed clause excludes with Not(CastFromOwnersHand()).
 //
-// "Its owner's" needs no separate check here: the engine only lets a
-// player cast out of their OWN hand (castSourceZoneLocked resolves
-// "hand" to the caster's), so a spell cast from a hand was cast from
-// its owner's hand. Casts from the command zone and from an impulse
+// "Its owner's" needs no separate check here: a hand holds only its
+// owner's cards (CR 400.3), so a spell cast from a hand was cast from
+// its owner's, whoever cast it. "You cast from your hand" also asks
+// who the caster is (game.FromOwnHand).
+// Casts from the command zone and from an impulse
 // exile grant are the ones this excludes, and a commander is exactly
 // the case the printed clause is aimed at.
 //

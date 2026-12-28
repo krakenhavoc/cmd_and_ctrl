@@ -37,6 +37,7 @@
   } from "../../phyrexianLife";
   import type { CardView } from "../../protocol";
   import { cancelAction, confirmAction } from "../../dock";
+  import { keepStepFocus } from "../../keepFocus";
   import DockSheet from "./DockSheet.svelte";
 
   interface Props {
@@ -222,7 +223,10 @@
         type="button"
         class="ghost step"
         disabled={n <= 0}
-        onclick={() => step(-1)}
+        onclick={(e) => {
+          keepStepFocus(e);
+          step(-1);
+        }}
         aria-label="one fewer symbol">−</button
       >
       <output class="count" aria-live="polite">{n} of {symbols}</output>
@@ -230,7 +234,10 @@
         type="button"
         class="ghost step"
         disabled={n >= max}
-        onclick={() => step(1)}
+        onclick={(e) => {
+          keepStepFocus(e);
+          step(1);
+        }}
         aria-label="one more symbol">+</button
       >
       <span class="price" class:spending={lifeCost > 0}>

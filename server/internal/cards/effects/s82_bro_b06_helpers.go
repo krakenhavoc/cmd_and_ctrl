@@ -12,18 +12,18 @@ import (
 // this creature" cycle, and the graveyard-count condition of the Gixian
 // Skullflayer and Gaea's Courser triggers.
 
-// bro6MillThreeTakeOne is the cycle's enters trigger. `match` says which
-// of the milled cards may be taken; `what` is the printed phrase for the
-// prompt. The pick is over the cards this mill put into the graveyard
-// (CR 400.7), at most one, and a card not taken, whether none matched or
-// the player declined, is the counter. The two keys are on-disk
-// identities derived from slug: never renamed, never reused.
+// bro6MillThreeTakeOne is the cycle's enters trigger. `match` says which of
+// the milled cards may be taken; `what` is the printed phrase for the
+// prompt. The pick is over the cards this mill moved, at most one, and a
+// card not taken, whether none matched or the player declined, is the
+// counter. The two keys are on-disk identities derived from slug: never
+// renamed, never reused.
 func Bro6MillThreeTakeOne(card, slug, what string, match CardPredicate) game.TriggeredAbility {
 	pick := AskedPick("choose-cards/bro-b06-"+slug+"-take-or-counter", func(ctx *Context, r game.CardsChosen) error {
 		if len(r.Picked) == 0 {
 			return CounterOnThis{Kind: game.CounterPlusOne, N: 1}.Apply(ctx)
 		}
-		return ReturnFromGraveyard{Target: r.Picked[0], Dest: game.ZoneHand}.Apply(ctx)
+		return PutMilled{Target: r.Picked[0], Dest: game.ZoneHand}.Apply(ctx)
 	})
 	tail := CardTail("bro-b06/"+slug+"/after-mill", func(ctx *Context, o game.TailOutcome) error {
 		player := ctx.Controller()
@@ -33,7 +33,7 @@ func Bro6MillThreeTakeOne(card, slug, what string, match CardPredicate) game.Tri
 			if !ok || !match(ctx.Game, player, c) {
 				continue
 			}
-			if z := ctx.Game.FindCardZoneForEffect(id); z == nil || z.Kind != game.ZoneGraveyard {
+			if !StillFindableMilled(ctx.Game, id) {
 				continue
 			}
 			eligible = append(eligible, id)
@@ -48,7 +48,7 @@ func Bro6MillThreeTakeOne(card, slug, what string, match CardPredicate) game.Tri
 			Cards:    eligible,
 			Min:      0,
 			Max:      1,
-			LiveZone: game.ZoneGraveyard,
+			LiveZone: MilledPickZone(ctx.Game, eligible),
 			ThenKey:  pick,
 			Asked:    game.NewAskedItem(ctx.Item),
 		})

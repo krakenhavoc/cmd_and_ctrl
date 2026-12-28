@@ -1,8 +1,6 @@
 package cardsn
 
 import (
-	"errors"
-
 	"github.com/google/uuid"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
@@ -63,12 +61,15 @@ func notDeadAfterAllReturnBody(g *game.Game, item *game.StackItem) error {
 	if z == nil || z.Kind != game.ZoneGraveyard || !effects.SameGraveyardObject(z, item) {
 		return nil
 	}
-	back, err := g.ReturnFromGraveyardWithCountersForEffect(item.SourceCardID, uuid.Nil, true, nil)
-	if err != nil {
-		if errors.Is(err, game.ErrCardNotFound) {
-			return nil
-		}
-		return err
-	}
-	return effects.CreateRoleToken{Role: effects.RoleWicked, Host: back}.Apply(effects.NewContext(g, item))
+	return effects.NothingIfGone(g.ReturnFromGraveyardToBattlefieldKeyedForEffect(item.SourceCardID, uuid.Nil, true,
+		effects.NewContext(g, item).ItemTail(notDeadAfterAllEntered)))
 }
+
+// notDeadAfterAllEntered creates the Role attached to the creature once it has
+// entered. An on-disk key.
+var notDeadAfterAllEntered = effects.EnteredTail("not-dead-after-all/entered", func(ctx *effects.Context, entered uuid.UUID, _ game.TailOutcome) error {
+	if !effects.OnBattlefield(ctx.Game, entered) {
+		return nil
+	}
+	return effects.CreateRoleToken{Role: effects.RoleWicked, Host: entered}.Apply(ctx)
+})

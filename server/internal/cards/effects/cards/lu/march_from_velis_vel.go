@@ -31,7 +31,7 @@ func init() {
 		OracleID:         "25ba6f57-3d50-4c3e-ab55-284e91d684a6",
 		Name:             "March from Velis Vel",
 		Completeness:     effects.CompletenessFull,
-		Purpose:          game.Purpose{Answers: game.AnswerValue, NeedsLandTypes: strings.Join(nonbasicLandTypes(), " ")},
+		Purpose:          game.Purpose{Answers: game.AnswerValue, NeedsLandTypes: strings.Join(nonbasicLandTypes(), " "), LandsBecomeCopies: true},
 		Targets:          effects.TargetCreature("target creature you control", effects.YouControl()),
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Flashback("{4}{U}")},

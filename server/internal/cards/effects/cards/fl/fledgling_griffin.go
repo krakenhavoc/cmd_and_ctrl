@@ -22,7 +22,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.Landfall("Fledgling Griffin — gains flying until end of turn (landfall)",
-				effects.ThisGainsKeywordUntilEndOfTurn("flying", "Fledgling Griffin — flying until end of turn")),
+				effects.Do(effects.ThisKeywordsUntilEOT{Keywords: []string{"flying"}, Label: "Fledgling Griffin — flying until end of turn"})),
 		},
 	})
 }

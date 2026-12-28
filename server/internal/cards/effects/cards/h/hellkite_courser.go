@@ -70,28 +70,34 @@ func hellkiteCourserAsk(g *game.Game, item *game.StackItem) error {
 	return nil
 }
 
-// hellkiteCourserPicked puts the chosen commander onto the battlefield,
-// gives it haste and schedules its return. An on-disk key.
+// hellkiteCourserPicked puts the chosen commander onto the battlefield. An
+// on-disk key.
 var hellkiteCourserPicked = effects.AskedPickRule("choose-cards/hellkite-courser-commander", nil,
 	func(ctx *effects.Context, r game.CardsChosen) error {
 		if len(r.Picked) == 0 {
 			return nil
 		}
-		entered, err := ctx.Game.PutFromCommandZoneOntoBattlefieldForEffect(r.Picked[0], game.ZoneEntryOptions{Controller: ctx.Controller()})
-		if err != nil || entered == uuid.Nil {
-			return err
-		}
-		if err := (effects.ScopedEffectFor{
-			Target:   entered,
-			Mods:     []game.Mod{game.AddKeywordsMod("haste")},
-			Duration: ctx.Game.PinnedTo(game.IndefiniteDuration(), entered),
-			Label:    "Hellkite Courser — it gains haste",
-		}).Apply(ctx); err != nil {
-			return err
-		}
-		return effects.ScheduleDelayedTrigger{
-			Label: "Hellkite Courser — return the commander to the command zone",
-			Cards: []uuid.UUID{entered},
-			Body:  effects.CmdrB19ReturnListedToCommandZoneBody,
-		}.Apply(ctx)
+		return ctx.Game.PutOntoBattlefieldTogetherKeyedForEffect([]game.BatchEntry{{CardID: r.Picked[0], From: game.ZoneCommand}},
+			game.ZoneEntryOptions{Controller: ctx.Controller()}, ctx.ItemTail(hellkiteCourserEntered))
 	})
+
+// hellkiteCourserEntered gives the commander haste and schedules its return
+// once it has entered. An on-disk key.
+var hellkiteCourserEntered = effects.EnteredTail("hellkite-courser/entered", func(ctx *effects.Context, entered uuid.UUID, _ game.TailOutcome) error {
+	if !effects.OnBattlefield(ctx.Game, entered) {
+		return nil
+	}
+	if err := (effects.ScopedEffectFor{
+		Target:   entered,
+		Mods:     []game.Mod{game.AddKeywordsMod("haste")},
+		Duration: ctx.Game.PinnedTo(game.IndefiniteDuration(), entered),
+		Label:    "Hellkite Courser — it gains haste",
+	}).Apply(ctx); err != nil {
+		return err
+	}
+	return effects.ScheduleDelayedTrigger{
+		Label: "Hellkite Courser — return the commander to the command zone",
+		Cards: []uuid.UUID{entered},
+		Body:  effects.CmdrB19ReturnListedToCommandZoneBody,
+	}.Apply(ctx)
+})

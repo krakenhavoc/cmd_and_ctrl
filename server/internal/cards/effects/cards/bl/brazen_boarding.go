@@ -33,7 +33,7 @@ func init() {
 			if !ok || t.Kind != game.TargetCard || !ctx.IsTargetLegal(t) {
 				return nil
 			}
-			excess, err := effects.S82MomB12DealDamageWithExcess(ctx, t.ID, 4)
+			excess, err := effects.DealDamageWithExcess(ctx, t.ID, 4)
 			if err != nil || excess <= 0 {
 				return err
 			}

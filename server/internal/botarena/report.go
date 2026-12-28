@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"math"
 	"runtime/debug"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -222,7 +223,9 @@ type ConfigSummary struct {
 	Rotate   bool       `json:"rotate"`
 	Lockstep bool       `json:"lockstep"` // Config.Lockstep: did the seeds fix the games, or only the deals?
 	// Emperor is Config.Emperor: the run played Emperor tables (ADR 0250).
-	Emperor    bool          `json:"emperor,omitempty"`
+	Emperor bool `json:"emperor,omitempty"`
+	// Star is Config.Star: the run played Star tables (ADR 0252).
+	Star       bool          `json:"star,omitempty"`
 	TurnBudget int           `json:"turn_budget"`
 	Wall       time.Duration `json:"wall_ns"`
 	Stall      time.Duration `json:"stall_ns"`
@@ -264,7 +267,7 @@ func describeConfig(cfg Config) ConfigSummary {
 		MaxThink: cfg.MaxThink, Think: cfg.Think, MaxTokens: cfg.MaxTokens,
 		Routine: cfg.Models.Routine, Frontier: frontierOf(cfg),
 		HasIndex: cfg.Index != nil, ReplayDir: cfg.ReplayDir, Revision: revision(), Note: cfg.Note, Temperature: cfg.Temperature,
-		Emperor: cfg.Emperor,
+		Emperor: cfg.Emperor, Star: cfg.Star,
 	}
 	if cfg.DecisionLog != nil {
 		c.DecisionLog = cfg.DecisionLog.Dir()
@@ -359,6 +362,8 @@ type Summary struct {
 	// Teams is a Two-Headed Giant run's team tally (teams.go), nil at
 	// any other table.
 	Teams *TeamSummary `json:"teams,omitempty"`
+	// Star is a Star run's tally (star.go, ADR 0252): nil otherwise.
+	Star *StarSummary `json:"star,omitempty"`
 }
 
 // Policies returns the tally keys in a stable order: most games
@@ -421,6 +426,11 @@ func (a *runAcc) twoHeadedGiant() {
 	a.policy.teams, a.contestant.teams = true, true
 }
 
+// star marks a Star run (star.go): a shared Star win is each winner's.
+func (a *runAcc) star() {
+	a.policy.star, a.contestant.star = true, true
+}
+
 func (a *runAcc) add(r GameResult) {
 	a.policy.add(r)
 	a.contestant.add(r)
@@ -457,6 +467,11 @@ type accumulator struct {
 	// decided when a team wins, both its seats win, and the null rate is
 	// one in two, not one in four.
 	teams bool
+	// star is a Star run (Config.Star, ADR 0252): two players whose last
+	// enemies leave together both win (GameResult.Winners), so a shared
+	// win is decided, a win for each of them and a loss for the rest,
+	// rather than a draw.
+	star bool
 }
 
 type policyAcc struct {
@@ -498,6 +513,12 @@ func (a *accumulator) add(r GameResult) {
 			case TeamOfPosition(s.Position) == w:
 				t.Wins++
 			default:
+				t.Losses++
+			}
+		case a.star && r.Winner < 0 && len(r.Winners) > 0:
+			if slices.Contains(r.Winners, s.Position) {
+				t.Wins++
+			} else {
 				t.Losses++
 			}
 		case r.Winner < 0:
@@ -692,6 +713,22 @@ func (s Summary) Markdown() string {
 		fmt.Fprintf(&b, "| no team won | %d | %d |\n", t.NoWinner, t.Games)
 		fmt.Fprintf(&b, "\nTeammate fire: %d attacks and %d removals at a teammate (%d games with any), %d damage and %d other life loss from a teammate's sources.\n",
 			t.Fire.Attacks, t.Fire.Removed, t.FireGames, t.Fire.Damage, t.Fire.LifeLoss)
+	}
+
+	if st := s.Star; st != nil {
+		// star.go: a Star run.
+		b.WriteString("\n### Star\n\n| ended by | games | 95% CI |\n|---|---:|---|\n")
+		causes := make([]string, 0, len(st.ByCause))
+		for c := range st.ByCause {
+			causes = append(causes, c)
+		}
+		sort.Strings(causes)
+		for _, c := range causes {
+			lo, hi := Wilson(st.ByCause[c], st.Games, 1.96)
+			fmt.Fprintf(&b, "| %s | %d of %d | %.0f–%.0f%% |\n", c, st.ByCause[c], st.Games, 100*lo, 100*hi)
+		}
+		fmt.Fprintf(&b, "\nAttacks at enemies %d, at allies %d; removals of an enemy's permanents %d, of an ally's %d.\n",
+			st.Fire.EnemyAttacks, st.Fire.AllyAttacks, st.Fire.EnemyRemoved, st.Fire.AllyRemoved)
 	}
 
 	b.WriteString("\n### Play\n\n")

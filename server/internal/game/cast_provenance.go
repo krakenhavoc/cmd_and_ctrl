@@ -276,7 +276,7 @@ type CastProvenance struct {
 	// CastThisTurn is whether the spell that became this permanent was
 	// cast this turn (#6098): "protection from permanents that were cast
 	// this turn" (Emrakul, the World Anew) reads it. Stamped as the spell
-	// resolves into a permanent (a copy was never cast, CR 707.10) and
+	// resolves into a permanent (a stack copy was never cast, CR 707.10) and
 	// cleared on every permanent as the next turn begins
 	// (clearCastThisTurnLocked). A spell resolves in the turn it was cast,
 	// because a step cannot end with an object on the stack (CR 500.2), so
@@ -497,10 +497,10 @@ func (g *Game) stampCastProvenanceLocked(cardID uuid.UUID, item *StackItem) {
 	// #5428: the granted optional costs whose payoff is this permanent's
 	// own enters trigger (offspring from Zinnia, Valley's Voice).
 	prov.GrantedOptional = grantedOptionalWithEntryTrigger(item.Paid.GrantedOptional)
-	// ADR 0104: who cast it. A copy was never cast (CR 707.10), and
-	// its token takes another path (resolvePermanentSpellCopyLocked),
-	// so the check here is belt and braces.
-	if !item.IsCopy {
+	// ADR 0104: who cast it. A copy put onto the stack was never cast
+	// (CR 707.10); a copy of a card that was cast was (CR 707.12), and
+	// its token's entry carries its item here.
+	if item.WasCast() {
 		prov.Caster = item.BaseController
 		if prov.Caster == uuid.Nil {
 			prov.Caster = item.Controller

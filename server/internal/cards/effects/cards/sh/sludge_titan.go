@@ -14,10 +14,10 @@ import (
 //	 Whenever this creature enters or attacks, mill five cards. You may put
 //	 a creature card and/or a land card from among them into your hand."
 //
-// Lluwen's mill with a keyed pick over the milled cards still in the
-// graveyard (CR 400.7), asked twice: first an optional creature card,
-// then an optional land card from the rest. Asking in sequence is the
-// same choice as "a creature card and/or a land card".
+// Lluwen's mill with a keyed pick over the milled cards, asked twice: first
+// an optional creature card, then an optional land card from the rest.
+// Asking in sequence is the same choice as "a creature card and/or a land
+// card".
 //
 // No simplification.
 func init() {
@@ -30,18 +30,17 @@ func init() {
 			effects.WhenThisEntersOrAttacks("Sludge Titan — mill five cards, you may put a creature card and/or a land card from among them into your hand",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
-					return g.MillToZoneKeyedForEffect(item.Controller, 5, game.ZoneGraveyard, game.MillUntil{}, ctx.ItemTail(sludgeTitanMilled))
+					return g.MillToZoneKeyedMovedForEffect(item.Controller, 5, game.ZoneGraveyard, ctx.ItemTail(sludgeTitanMilled))
 				}),
 		},
 	})
 }
 
-// sludgeTitanMatching is the milled cards still in the graveyard that
-// match.
+// sludgeTitanMatching is the milled cards that match.
 func sludgeTitanMatching(ctx *effects.Context, ids []uuid.UUID, match func(c game.Card) bool) []uuid.UUID {
 	var out []uuid.UUID
 	for _, id := range ids {
-		if z := ctx.Game.FindCardZoneForEffect(id); z == nil || z.Kind != game.ZoneGraveyard {
+		if !effects.StillFindableMilled(ctx.Game, id) {
 			continue
 		}
 		if c, ok := ctx.Game.LookupCardForEffect(id); ok && match(c) {
@@ -60,7 +59,7 @@ func sludgeTitanAsk(ctx *effects.Context, cands, carry []uuid.UUID, question str
 		Cards:    cands,
 		Min:      0,
 		Max:      1,
-		LiveZone: game.ZoneGraveyard,
+		LiveZone: effects.MilledPickZone(ctx.Game, cands),
 		Carry:    carry,
 		ThenKey:  then,
 		Asked:    game.NewAskedItem(ctx.Item),
@@ -89,7 +88,7 @@ var sludgeTitanMilled = effects.CardTail("mill-then/sludge-titan", func(ctx *eff
 
 var sludgeTitanCreaturePick = effects.AskedPick("choose-cards/sludge-titan-creature", func(ctx *effects.Context, r game.CardsChosen) error {
 	if len(r.Picked) > 0 {
-		if err := (effects.ReturnFromGraveyard{Target: r.Picked[0], Dest: game.ZoneHand}).Apply(ctx); err != nil {
+		if err := (effects.PutMilled{Target: r.Picked[0], Dest: game.ZoneHand}).Apply(ctx); err != nil {
 			return err
 		}
 	}
@@ -103,5 +102,5 @@ var sludgeTitanLandPick = effects.AskedPick("choose-cards/sludge-titan-land", fu
 	if len(r.Picked) == 0 {
 		return nil
 	}
-	return effects.ReturnFromGraveyard{Target: r.Picked[0], Dest: game.ZoneHand}.Apply(ctx)
+	return effects.PutMilled{Target: r.Picked[0], Dest: game.ZoneHand}.Apply(ctx)
 })

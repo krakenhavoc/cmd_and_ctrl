@@ -68,12 +68,6 @@ var enteringPicked = effects.ItemChoice("choose-cards/entering-reanimate", func(
 	if len(r.Picked) == 0 {
 		return nil
 	}
-	id := r.Picked[0]
-	if err := (effects.ReturnFromGraveyard{Target: id, Dest: game.ZoneBattlefield, Controller: ctx.Controller()}).Apply(ctx); err != nil {
-		return err
-	}
-	if !effects.OnBattlefield(ctx.Game, id) {
-		return nil
-	}
-	return effects.GrantKeywordUntilEOT{Target: id, Keywords: []string{"haste"}, Label: "Entering — haste until end of turn"}.Apply(ctx)
+	return effects.ReturnFromGraveyard{Target: r.Picked[0], Dest: game.ZoneBattlefield, Controller: ctx.Controller(),
+		ThenTail: effects.WithWord(ctx.ItemTail(effects.ThenCreatedGainKeywordUntilEOT), "haste")}.Apply(ctx)
 })

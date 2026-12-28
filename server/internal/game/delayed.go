@@ -994,15 +994,11 @@ func (g *Game) dispatchEventDelayedTriggerLocked(pass *harvestPass, dt *DelayedT
 			return item
 		},
 	}
-	// Trigger doublers see a delayed trigger like any other (#2169):
-	// the count is fixed at the moment it triggered, before prompts.
-	// A delayed trigger is not "a triggered ability of" the permanent
-	// that created it (CR 603.2d), so it is never SourceIsPermanent.
-	extra := g.triggerDoublersLocked(pass, source, lki, ability, triggerOfNonPermanent)
+	// No trigger doubler is asked: "an effect that states a triggered
+	// ability of an object triggers additional times refers only to
+	// triggered abilities that object has, not to any delayed or reflexive
+	// triggered abilities" (CR 603.2d).
 	g.dispatchTriggerInstanceLocked(ev, source, lki, ability, doublerRef{})
-	for _, d := range extra {
-		g.dispatchTriggerInstanceLocked(ev, source, lki, ability, d)
-	}
 }
 
 // clearExpiredDelayedTriggersLocked drops every delayed trigger whose

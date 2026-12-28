@@ -35,7 +35,7 @@ func init() {
 			Targets: effects.TargetCreature("target creature"),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
-				n := effects.TrekB1CountersNowOrLastKnown(g, item.SourceCardID, game.CounterPlusOne)
+				n := effects.SourceCounters(ctx, game.CounterPlusOne)
 				if n <= 0 {
 					return nil
 				}

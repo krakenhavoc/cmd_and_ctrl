@@ -460,6 +460,11 @@ type BodyConfig struct {
 	// and an ability on the stack at nothing, so neither copy is made. On
 	// in DefaultConfig; off in BaselineConfig.
 	PriceCopies bool
+	// CopyCountsOriginalSweep prices the copy of a sweep by what it takes
+	// of the board the original leaves (doomed_twice.go, #9182). Off (the
+	// baseline and `heuristic-without:CopyCountsOriginalSweep`), the copy
+	// was paid for every creature the original kills.
+	CopyCountsOriginalSweep bool
 	// PriceCopiedTeamCounters prices a copy of the bot's own triggered
 	// row that declares team counters (Hakbal of the Surging Soul's
 	// explore on each Merfolk, #6809, copy_value.go) by the counters it
@@ -1081,6 +1086,7 @@ func bodyDefaults(c *BodyConfig) {
 	c.PriceEngineGrowth = true
 	// #6758, #6667: a copy is priced by what it does.
 	c.PriceCopies = true
+	c.CopyCountsOriginalSweep = true // #9182
 	// #8192: a granted death payoff to the creature cheapest to lose.
 	c.DeathGrantOnCheapest = true
 	// #7098: an undeclared +1/+1 counter pick goes to its own.
@@ -1312,6 +1318,7 @@ func bodyBaseline(c *BodyConfig) {
 	c.PriceTokenDoublers = false
 	c.PriceEngineGrowth = false
 	c.PriceCopies = false
+	c.CopyCountsOriginalSweep = false
 	c.DeathGrantOnCheapest = false
 	c.PriceUndeclaredCounterPicks = false
 	c.BeneficialSkipsHeldCounters = false

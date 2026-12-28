@@ -111,6 +111,9 @@ func searchTheCityThen(g *game.Game, controller, enchantment uuid.UUID) error {
 	if !effects.OnBattlefield(g, enchantment) || len(effects.B27ExiledWith(g, enchantment, searchTheCityLabel)) > 0 {
 		return nil
 	}
+	if c, ok := g.LookupCardForEffect(enchantment); !ok || c.Controller != controller {
+		return nil // nobody sacrifices a permanent they don't control (CR 701.21a)
+	}
 	if err := g.SacrificePermanentForEffect(enchantment); err != nil {
 		return err
 	}
