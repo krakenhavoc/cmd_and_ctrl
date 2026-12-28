@@ -14,11 +14,10 @@ import (
 //	 {T}: Mill a card. You may put a land card milled this way into your
 //	 hand. You gain 2 life if a Lesson card is milled this way."
 //
-// "Milled this way" is MillToZone.ThenTail's list: only the cards that
-// really reached the graveyard. A land card among them is offered (up to
-// one, so declining is an answer) and goes to hand if picked; then the
-// life is gained if any of the milled cards is a Lesson card, wherever it
-// is now. An empty library mills nothing and does nothing.
+// "Milled this way" is MillToZone.ThenTail's list. A land card among them is
+// offered (up to one, so declining is an answer) and goes to hand if picked;
+// then the life is gained if any of the milled cards is a Lesson card,
+// wherever it is now. An empty library mills nothing and does nothing.
 //
 // No simplification.
 func init() {
@@ -40,11 +39,11 @@ func init() {
 }
 
 // sparringDummyMilled is the clause after the mill: offer the milled land
-// cards still in the graveyard, then the Lesson check.
+// cards, then the Lesson check.
 var sparringDummyMilled = effects.CardTail("sparring-dummy/after-mill", func(ctx *effects.Context, o game.TailOutcome) error {
 	var lands []uuid.UUID
 	for _, id := range o.IDs {
-		if z := ctx.Game.FindCardZoneForEffect(id); z == nil || z.Kind != game.ZoneGraveyard {
+		if !effects.StillFindableMilled(ctx.Game, id) {
 			continue
 		}
 		if c, ok := ctx.Game.LookupCardForEffect(id); ok && c.IsLand() {
@@ -63,7 +62,7 @@ var sparringDummyMilled = effects.CardTail("sparring-dummy/after-mill", func(ctx
 		Max:      1,
 		ThenKey:  sparringDummyLandPick,
 		Carry:    o.IDs,
-		LiveZone: game.ZoneGraveyard,
+		LiveZone: effects.MilledPickZone(ctx.Game, lands),
 		Asked:    game.NewAskedItem(ctx.Item),
 	})
 	return nil
@@ -73,7 +72,7 @@ var sparringDummyMilled = effects.CardTail("sparring-dummy/after-mill", func(ctx
 // milled cards ride the prompt as Carry for the Lesson check after it.
 var sparringDummyLandPick = effects.AskedPick("choose-cards/sparring-dummy-milled-land", func(ctx *effects.Context, r game.CardsChosen) error {
 	for _, id := range r.Picked {
-		if err := (effects.ReturnFromGraveyard{Target: id, Dest: game.ZoneHand}).Apply(ctx); err != nil {
+		if err := (effects.PutMilled{Target: id, Dest: game.ZoneHand}).Apply(ctx); err != nil {
 			return err
 		}
 	}

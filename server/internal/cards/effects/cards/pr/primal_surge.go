@@ -36,6 +36,7 @@ func primalSurgeRound(ctx *effects.Context) error {
 
 var primalSurgeExiled game.TailRef
 var primalSurgeAnswer game.OptionPickThen
+var primalSurgeEntered game.TailRef
 
 func init() {
 	primalSurgeExiled = effects.CardTail("then/s82-old-b435-primal-surge-exiled", func(ctx *effects.Context, o game.TailOutcome) error {
@@ -58,6 +59,13 @@ func init() {
 		}
 		return nil
 	})
+	// An on-disk key.
+	primalSurgeEntered = effects.EnteredTail("primal-surge/entered", func(ctx *effects.Context, entered uuid.UUID, _ game.TailOutcome) error {
+		if entered == uuid.Nil {
+			return nil
+		}
+		return primalSurgeRound(ctx)
+	})
 	primalSurgeAnswer = effects.OptionPickThen("option-pick/s82-old-b435-primal-surge", func(ctx *effects.Context, r game.OptionPicked) error {
 		if r.Index != 0 || len(r.Carry) == 0 {
 			return nil
@@ -66,10 +74,6 @@ func init() {
 		if z := ctx.Game.FindCardZoneForEffect(id); z == nil || z.Kind != game.ZoneExile {
 			return nil
 		}
-		entered, err := ctx.Game.ReturnFromExileToBattlefieldForEffect(id, ctx.Controller(), false)
-		if err != nil || entered == uuid.Nil {
-			return err
-		}
-		return primalSurgeRound(ctx)
+		return ctx.Game.ReturnFromExileToBattlefieldKeyedForEffect(id, ctx.Controller(), false, ctx.ItemTail(primalSurgeEntered))
 	})
 }

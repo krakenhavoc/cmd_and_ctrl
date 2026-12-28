@@ -11,8 +11,8 @@ import (
 // GapB215GreatestPowerAmongCreaturesAndGraveyardCards is "the greatest power
 // among creatures you control and creature cards in your graveyard"
 // (Ambitious Dragonborn): the layered power of each creature the player
-// controls and the printed power of each creature card in their graveyard
-// (a card there has no layers; a */* card reads 0). Zero with none. Caller
+// controls and the power of each creature card in their graveyard (printed,
+// or by a `*`'s own ability, CR 208.2a). Zero with none. Caller
 // must hold g.mu.
 func GapB215GreatestPowerAmongCreaturesAndGraveyardCards(g *game.Game, player uuid.UUID) int {
 	best := 0
@@ -25,8 +25,8 @@ func GapB215GreatestPowerAmongCreaturesAndGraveyardCards(g *game.Game, player uu
 	}
 	if p := g.PlayerByIDForEffect(player); p != nil && p.Graveyard != nil {
 		for _, c := range p.Graveyard.Cards {
-			if c.IsCreature() && c.Power > best {
-				best = c.Power
+			if c.IsCreature() {
+				best = max(best, g.PowerAnywhereForEffect(c))
 			}
 		}
 	}

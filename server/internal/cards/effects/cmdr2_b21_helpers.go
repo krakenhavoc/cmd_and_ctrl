@@ -97,7 +97,12 @@ func Cmdr2B21AnotherCreatureYouControlEntered(ev game.Event, source *game.Card, 
 // EventZoneMove before its EventETB. A created token has no such move, because
 // an effect puts it onto the battlefield from nowhere (CR 111.1) and it was
 // never a spell, so finding none reads as "wasn't cast" (#8131).
+// The token a copy that was cast becomes (CR 707.12, 608.3f) comes from no zone
+// either, and its cast record says it was cast.
 func Cmdr2B21EnteredWithoutBeingCast(g *game.Game, cardID uuid.UUID) bool {
+	if c, ok := g.LookupCardForEffect(cardID); ok && c.Provenance.Caster != uuid.Nil {
+		return false
+	}
 	for i := len(g.Events) - 1; i >= 0; i-- {
 		ev := g.Events[i]
 		if ev.Kind == game.EventZoneMove && ev.CardID == cardID && ev.NewZone == game.ZoneBattlefield {

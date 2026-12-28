@@ -399,7 +399,7 @@ func (g *Game) CastGateLocked(caster uuid.UUID, card Card, zone ZoneKind, params
 	// #2559: "can't play cards from your hand" (Memory Vessel), the
 	// stored ban both this gate and the land-play gate read.
 	if zone == ZoneHand {
-		if reason, banSource, ok := g.handPlayBanLocked(caster); ok {
+		if reason, banSource, ok := g.handPlayBanLocked(caster); ok && FromOwnHand(caster, card.Owner, zone) {
 			return &CantCastError{Reason: reason, Source: banSource}
 		}
 		// S82: "that player plays with that card revealed in their

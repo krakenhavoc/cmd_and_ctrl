@@ -132,14 +132,24 @@ func (g *Game) LookupCardForEffect(cardID uuid.UUID) (Card, bool) {
 // (see zone.go). This answers what the card actually had, snapshotted
 // by snapshotLKILocked in the same beat lastKnownBattlefield is.
 //
-// Returns nil for a card that had no counters, was never snapshotted,
-// or whose snapshot has already been consumed and cleared — a card
-// still on the battlefield with counters right now is not what this
-// answers; read Card.Counters directly for that.
+// That snapshot is cleared once the exit's triggers are gathered. An
+// ability that resolves later asks the same question (CR 608.2h: "the
+// number of growth counters on this enchantment", #9347), so from then
+// until the end of the turn the answer is the permanent's own record,
+// written in the same beat (lastKnownPermanents). A card that left more
+// than once this turn answers as it last left.
+//
+// Returns nil for a card that had no counters or was never snapshotted.
+// A card still on the battlefield is not what this answers; read
+// Card.Counters directly for that. Callers must not write to the map.
 //
 // Caller must hold g.mu.
 func (g *Game) LastKnownCountersForEffect(cardID uuid.UUID) map[string]int {
-	return g.lastKnownCounters[cardID]
+	if counters, ok := g.lastKnownCounters[cardID]; ok {
+		return counters
+	}
+	info, _ := g.LastKnownPermanentForEffect(cardID)
+	return info.Counters
 }
 
 // RevealHandForEffect marks every card in the named player's hand

@@ -37,7 +37,7 @@ func init() {
 						if !ok || t.Kind != game.TargetCard {
 							return nil
 						}
-						power := effects.PowerNowOrLastKnown(g, item.SourceCardID)
+						power := effects.SourcePowerOrLastKnown(ctx)
 						if err := (effects.ReturnFromGraveyard{Target: t.ID, Dest: game.ZoneBattlefield}).Apply(ctx); err != nil {
 							return err
 						}
@@ -48,8 +48,8 @@ func init() {
 					return &game.TargetSpec{
 						Mode: "card_in_graveyard", Label: "target creature card with power less than this creature's power in your graveyard",
 						Zones: []game.ZoneKind{game.ZoneGraveyard},
-						CardOK: func(_ *game.Game, caster uuid.UUID, c game.Card, _ game.ZoneKind) bool {
-							return c.IsCreature() && c.Owner == caster && c.Effective().Power < power
+						CardOK: func(g *game.Game, caster uuid.UUID, c game.Card, _ game.ZoneKind) bool {
+							return c.IsCreature() && c.Owner == caster && g.PowerAnywhereForEffect(c) < power
 						},
 						Min: 1, Max: 1,
 					}

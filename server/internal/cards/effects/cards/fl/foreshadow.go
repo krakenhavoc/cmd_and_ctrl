@@ -15,11 +15,11 @@ import (
 //
 // The caster is asked for a card name (free text, CR 201.2; a split or
 // double-faced card matches under any face) by a keyed card-name prompt, then
-// the target opponent mills one card. The draw is for a card that landed in
-// the graveyard with the chosen name: a card another effect exiled instead
-// was not milled. The delayed draw at the next upkeep (CR 603.7a) is set up
-// last, whatever the guess. With its one target gone the spell does not
-// resolve, so no name is asked and nothing is drawn.
+// the target opponent mills one card. The draw is for a milled card with the
+// chosen name, exiled instead or not (CR 701.17c). The delayed draw at the
+// next upkeep (CR 603.7a) is set up last, whatever the guess. With its one
+// target gone the spell does not resolve, so no name is asked and nothing is
+// drawn.
 //
 // No simplification.
 func init() {
@@ -29,7 +29,7 @@ func init() {
 		}
 		t := ctx.ItemTail(foreshadowMilled)
 		t.Word = o.Tail.Word
-		return ctx.Game.MillToZoneKeyedForEffect(o.Tail.Carry[0], 1, game.ZoneGraveyard, game.MillUntil{}, t)
+		return ctx.Game.MillToZoneKeyedMovedForEffect(o.Tail.Carry[0], 1, game.ZoneGraveyard, t)
 	})
 	foreshadowMilled = effects.CardTail("then/s82-old-b787-foreshadow-milled", func(ctx *effects.Context, o game.TailOutcome) error {
 		for _, id := range o.IDs {

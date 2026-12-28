@@ -40,7 +40,7 @@ func init() {
 					return nil
 				}
 				owner := aura.Controller
-				if err := (effects.SacrificePermanent{Target: ctx.Source()}).Apply(ctx); err != nil {
+				if err := (effects.SacrificePermanent{Target: ctx.Source(), ByItsController: true}).Apply(ctx); err != nil {
 					return err
 				}
 				return effects.DrawCards{Player: owner, N: 2}.Apply(ctx)

@@ -3,6 +3,8 @@ package testsi
 import (
 	"testing"
 
+	"github.com/google/uuid"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects/effectstest"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -45,7 +47,7 @@ func TestImprovisationCapstoneExilesUntilTheTotalReachesFour(t *testing.T) {
 }
 
 // The permission is exactly what is printed: the caster may CAST the
-// exiled cards, at no mana cost, with no stated expiry.
+// exiled cards, at no mana cost, while the spell resolves.
 func TestImprovisationCapstoneGrantsThePrintedPermission(t *testing.T) {
 	g := effectstest.NewCatalogGame(t)
 	me := g.Seats[0]
@@ -70,18 +72,49 @@ func TestImprovisationCapstoneGrantsThePrintedPermission(t *testing.T) {
 		if !perm.CastOnly {
 			t.Error(`"cast any number of spells" does not let a land be played`)
 		}
-		if perm.Duration.Kind != game.Indefinite {
-			t.Errorf("the card states no window: duration %v", perm.Duration.Kind)
+		if perm.LapseOnPass != game.LapseStaysInExile {
+			t.Errorf("the cast is made during the resolution: lapse %q", perm.LapseOnPass)
 		}
 	}
 
 	// Any NUMBER of them: casting one leaves the other castable.
-	if err := g.CastSpell(me.ID, ids[0], game.CastSpellParams{FromZone: "exile"}); err != nil {
+	if err := effectstest.CastThroughResolutionCast(t, g, me.ID, ids[0], game.CastSpellParams{}); err != nil {
 		t.Fatalf("casting the first exiled card: %v", err)
 	}
-	effectstest.PassPriorityAroundTable(t, g)
 	if !effectstest.PermissionLive(g, effectstest.ExiledPermission(g, ids[1]), me.ID) {
 		t.Error("the second card is still castable after the first was cast")
+	}
+}
+
+// The spells are cast while Improvisation Capstone resolves, whatever their own
+// timing, and a land among them is not offered (CR 608.2g, #9256).
+func TestImprovisationCapstoneCastsDuringItsResolution(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me := g.Seats[0]
+	ids := effectstest.SeedSearchLibrary(me,
+		improvisationCapstoneCard("Trick", "Sorcery", "{R}"),
+		improvisationCapstoneCard("Forest", "Basic Land — Forest", ""),
+		improvisationCapstoneCard("Wurm", "Creature — Wurm", "{5}{G}"),
+	)
+	effectstest.CastCatalogSpell(t, g, "Improvisation Capstone", "Sorcery — Lesson", improvisationCapstoneOracle, nil)
+	effectstest.PassPriorityAroundTable(t, g)
+
+	c := effectstest.MustResolutionCastOffer(t, g, me.ID, game.MayCastKeywordFreeCast, ids[0], ids[2])
+	if len(c.DiscardOptions) != 2 {
+		t.Fatalf("offered %d cards, want the two spells", len(c.DiscardOptions))
+	}
+	g = effectstest.RestoreRoundTrip(t, g, true)
+	me = g.PlayerByIDForEffect(me.ID)
+	for _, id := range []uuid.UUID{ids[2], ids[0]} {
+		if err := effectstest.CastThroughResolutionCast(t, g, me.ID, id, game.CastSpellParams{Strict: true}); err != nil {
+			t.Fatalf("cast: %v", err)
+		}
+	}
+	for _, id := range []uuid.UUID{ids[2], ids[0]} {
+		effectstest.CastInsideTheResolution(t, g, id)
+	}
+	if len(me.CastPermissions) != 0 || !g.Exile.Contains(ids[1]) {
+		t.Errorf("permissions %+v, the land still exiled = %v", me.CastPermissions, g.Exile.Contains(ids[1]))
 	}
 }
 
@@ -127,5 +160,47 @@ func TestImprovisationCapstoneGrantsAreOneObjectEach(t *testing.T) {
 	})
 	if effectstest.PermissionLive(g, effectstest.ExiledPermission(g, ids[1]), me.ID) {
 		t.Error("a card that left exile and came back is a new object with nothing granted")
+	}
+}
+
+// A card not cast then stays exiled and can't be cast later.
+func TestImprovisationCapstoneDeclinedCardsStayExiled(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me := g.Seats[0]
+	ids := effectstest.SeedSearchLibrary(me,
+		improvisationCapstoneCard("Bolt", "Instant", "{R}"),
+		improvisationCapstoneCard("Wurm", "Creature — Wurm", "{5}{G}"),
+	)
+	effectstest.CastCatalogSpell(t, g, "Improvisation Capstone", "Sorcery — Lesson", improvisationCapstoneOracle, nil)
+	effectstest.PassPriorityAroundTable(t, g)
+	if err := effectstest.CastThroughResolutionCast(t, g, me.ID, ids[0], game.CastSpellParams{Strict: true}); err != nil {
+		t.Fatalf("cast: %v", err)
+	}
+	effectstest.DeclineResolutionCast(t, g, me.ID)
+	if len(me.CastPermissions) != 0 {
+		t.Errorf("a permission lingers: %+v", me.CastPermissions)
+	}
+	if err := g.CastSpell(me.ID, ids[1], game.CastSpellParams{FromZone: "exile", Strict: true}); err == nil {
+		t.Error("the declined card was cast later")
+	}
+	if !g.Exile.Contains(ids[1]) {
+		t.Error("the declined card left exile")
+	}
+}
+
+// A game saved by the old code has a permission with no end: it still casts.
+func TestImprovisationCapstoneOldPermissionStillCasts(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	effectstest.AdvanceToMain(t, g)
+	me := g.Seats[g.Turn.ActiveSeat]
+	bolt := uuid.New()
+	g.WithWriteLock(func() {
+		g.Exile.PushTop(game.Card{InstanceID: bolt, Name: "Bolt", TypeLine: "Instant", ManaCost: "{R}", Owner: me.ID, Controller: me.ID})
+		g.GrantCastPermissionOverCardForEffect(bolt, game.CastPermission{Player: me.ID, Zone: game.ZoneExile, Cost: "{0}", CastOnly: true,
+			Duration: game.IndefiniteDuration(), Label: "Improvisation Capstone — cast it without paying its mana cost"})
+	})
+	g = effectstest.RestoreRoundTrip(t, g, true)
+	if err := g.CastSpell(me.ID, bolt, game.CastSpellParams{FromZone: "exile", Strict: true}); err != nil {
+		t.Errorf("the saved permission no longer casts: %v", err)
 	}
 }

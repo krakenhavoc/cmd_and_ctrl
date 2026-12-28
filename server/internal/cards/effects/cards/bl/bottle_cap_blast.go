@@ -38,7 +38,7 @@ func init() {
 			if t.Kind != game.TargetCard {
 				return effects.DealDamage{Source: ctx.Source(), Target: t.ID, Amount: 5}.Apply(ctx)
 			}
-			excess, err := effects.S82MomB12DealDamageWithExcess(ctx, t.ID, 5)
+			excess, err := effects.DealDamageWithExcess(ctx, t.ID, 5)
 			if err != nil || excess <= 0 {
 				return err
 			}

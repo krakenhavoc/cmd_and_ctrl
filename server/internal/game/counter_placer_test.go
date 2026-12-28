@@ -111,7 +111,7 @@ func TestCountersAPermanentEntersWithArePutByItsController(t *testing.T) {
 	})
 	pushAbilityItem(g, StackItemTriggered, them, uuid.Nil, "puts it onto the battlefield", func(g *Game, _ *StackItem) error {
 		g.applyEntryCountersLocked(mine, map[string]int{CounterPlusOne: 2}, nil)
-		g.stampStartingLoyaltyLocked(walker, "")
+		g.stampStartingLoyaltyLocked(walker, "", 0)
 		return nil
 	})
 	g.WithWriteLock(func() { g.resolveTopAbilityLocked() })

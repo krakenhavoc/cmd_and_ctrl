@@ -226,8 +226,14 @@ function phrase(delta: number, cause?: string | null): string {
 
 // lifePopupLabel is the one-sentence announcement for the popup.
 // Words, not glyphs: "-3" is read inconsistently, "lost 3 life" is
-// not. `causes` lines up with the deltas (#3379).
-export function lifePopupLabel(popup: LifePopup, causes: readonly (string | null)[] = []): string {
+// not. `causes` lines up with the deltas (#3379). `who` is whose life it
+// is, "You" or the player's name (#9269): lifelink moves two seats' life
+// in one frame, and each seat announces its own.
+export function lifePopupLabel(
+  popup: LifePopup,
+  causes: readonly (string | null)[] = [],
+  who = "",
+): string {
   const parts: string[] = [];
   if (popup.deltas.length === 1) {
     const d = popup.deltas[0];
@@ -240,7 +246,7 @@ export function lifePopupLabel(popup: LifePopup, causes: readonly (string | null
   }
   parts.push(`now ${popup.newTotal}`);
   if (popup.gap) parts.push("earlier changes not shown");
-  return parts.join(", ");
+  return `${who} ${parts.join(", ")}`.trim();
 }
 
 // lifePopupView is everything the component needs to render one
@@ -253,6 +259,7 @@ export function lifePopupView(
   popup: LifePopup,
   maxLines = LIFE_POPUP_MAX_LINES,
   causes: readonly (string | null)[] = [],
+  who = "",
 ): LifePopupView {
   const count = popup.deltas.length;
   const collapsed = count > Math.max(1, maxLines);
@@ -268,7 +275,7 @@ export function lifePopupView(
     collapsed,
     count,
     gap: popup.gap,
-    label: lifePopupLabel(popup, causes),
+    label: lifePopupLabel(popup, causes, who),
     sound: popup.deltas.some((d) => d < 0) ? "damage" : "heal",
     holdMs: Math.min(
       LIFE_POPUP_HOLD_MAX_MS,

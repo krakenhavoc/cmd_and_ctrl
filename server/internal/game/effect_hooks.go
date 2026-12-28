@@ -1244,13 +1244,13 @@ func (g *Game) fireETBHookLocked(cardID uuid.UUID, oracleID string, ev *Replacem
 		g.landingEntryCounters = cardID
 		defer func() { g.landingEntryCounters = prev }()
 	}
-	g.stampStartingLoyaltyLocked(cardID, oracleID)
+	g.stampStartingLoyaltyLocked(cardID, oracleID, g.extraEntryLoyaltyLocked(ev, cardID))
 	// S27: a Saga enters with a lore counter (CR 714.3). Same
 	// reasoning as the loyalty stamp above, and the same placement:
 	// it is printed-rules behaviour keyed on the card's subtype, so
 	// it runs before the oracle-ID / nil-hook guards and applies to
 	// Sagas the catalog has never heard of.
-	g.sagaEntersWithLoreCounterLocked(cardID)
+	g.sagaEntersWithLoreCounterLocked(cardID, ev)
 
 	// S27: a battle enters with its printed defense counters and
 	// chooses a protector (CR 310.4, 310.9a). Same placement and same
@@ -1313,14 +1313,11 @@ func (g *Game) fireETBHookLocked(cardID uuid.UUID, oracleID string, ev *Replacem
 // which is strictly before the next priority-grant boundary, so the
 // 0-loyalty SBA at mutations.go:1836 never observes the walker in
 // its unstamped state.
-func (g *Game) stampStartingLoyaltyLocked(cardID uuid.UUID, oracleID string) {
-	var card *Card
-	for i := range g.Battlefield.Cards {
-		if g.Battlefield.Cards[i].InstanceID == cardID {
-			card = &g.Battlefield.Cards[i]
-			break
-		}
-	}
+//
+// `extra` is the additional loyalty counters the entry gives it, placed
+// in the same event (extraEntryLoyaltyLocked).
+func (g *Game) stampStartingLoyaltyLocked(cardID uuid.UUID, oracleID string, extra int) {
+	card := findBattlefieldCard(g, cardID)
 	if card == nil || !card.IsPlaneswalker() {
 		return
 	}
@@ -1343,7 +1340,7 @@ func (g *Game) stampStartingLoyaltyLocked(cardID uuid.UUID, oracleID string) {
 		Kind:            RepEventCounter,
 		CounterTarget:   cardID,
 		CounterName:     CounterLoyalty,
-		CounterDelta:    loyalty,
+		CounterDelta:    loyalty + extra,
 		CounterPlacer:   card.Controller,
 		StartingLoyalty: true,
 	}); err != nil {
@@ -1353,6 +1350,14 @@ func (g *Game) stampStartingLoyaltyLocked(cardID uuid.UUID, oracleID string) {
 			ErrorMsg: err.Error(),
 		})
 	}
+}
+
+// stampsStartingLoyaltyLocked reports that stampStartingLoyaltyLocked will
+// place counters on this permanent. Caller must hold g.mu.
+func (g *Game) stampsStartingLoyaltyLocked(cardID uuid.UUID) bool {
+	c := findBattlefieldCard(g, cardID)
+	return c != nil && c.IsPlaneswalker() && c.Counters[CounterLoyalty] <= 0 &&
+		startingLoyaltyOf(c, catalogKeyOf(c)) > 0
 }
 
 // startingLoyaltyOf is the loyalty the CR 306.5b stamp places: the
@@ -1375,6 +1380,16 @@ func startingLoyaltyOf(c *Card, oracleID string) int {
 // will happen: for a walker with none (Jeska, Thrice Reborn), the only
 // loyalty it enters with is the entry's own "enters with" counters.
 func StartingLoyaltyForEffect(c Card) int { return startingLoyaltyOf(&c, catalogKeyOf(&c)) }
+
+// EntryStartingLoyaltyForEffect is StartingLoyaltyForEffect of the permanent
+// the entry `ev` makes of `c`: the copied number when it enters as a copy
+// (#9033).
+func EntryStartingLoyaltyForEffect(ev *ReplacementEvent, c Card) int {
+	if ev != nil && ev.EntersAsCopyOf != nil {
+		c.applyCopy(*ev.EntersAsCopyOf, Card{})
+	}
+	return StartingLoyaltyForEffect(c)
+}
 
 // IsAutoCard is the exported wrapper for the view layer. Returns
 // true when the card's oracle ID is in the catalog. Called from

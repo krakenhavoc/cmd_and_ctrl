@@ -52,6 +52,16 @@ describe("costPickHint", () => {
       "Tap an untapped Vampire you control to cast New Blood.",
     ],
     ["Sacrifice", "a creature", undefined, "Sacrifice a creature to pay for this ability."],
+    // #9286: Gift of Doom, Vesuvan Shapeshifter and Skirk Volcanist turned
+    // face up, with the labels Board.svelte sends for them.
+    ["Attach", "a creature", undefined, "Attach it to a creature."],
+    ["Copy", "another creature", undefined, "Copy another creature."],
+    [
+      "Sacrifice",
+      "permanents you control",
+      undefined,
+      "Sacrifice permanents you control to pay for this ability.",
+    ],
     [
       "Return",
       "Islands you control",

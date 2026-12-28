@@ -13,10 +13,9 @@ import (
 //	  then return up to two permanent cards from among them to your
 //	  hand."
 //
-// Greenhouse is Chromatic Lantern's layer-6 grant (ADR 0093) behind the
-// left door's gate. Rickety Gazebo picks from the cards the mill
-// actually put into the graveyard (MillToZone.ThenTail), through
-// mayTakeUpToFromAmongThem.
+// Greenhouse is Chromatic Lantern's layer-6 grant (ADR 0093) behind the left
+// door's gate. Rickety Gazebo picks from the milled cards
+// (MillToZone.ThenTail), through mayTakeUpToFromAmongThem.
 //
 // No simplification.
 func init() {

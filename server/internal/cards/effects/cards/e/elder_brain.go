@@ -21,10 +21,11 @@ import (
 // is not one (CR 508.3a). The attacked player's whole hand is exiled face up in
 // one event, linked to the Elder Brain (CR 607.2a; ExiledWithSource), and they
 // draw as many cards as landed in exile, once the exile has settled. The
-// permission is a standing one over the cards exiled with this permanent: it
-// covers lands (a land drop is used, CR 305.2) and spells, whoever owns them,
-// lasts as long as they stay exiled and ends if the Elder Brain leaves, and
-// lets you spend mana as though it were of any colour (CR 609.4b).
+// permission is part of the trigger's effect, not a static ability of the
+// Elder Brain: the trigger's controller holds it over the cards that landed in
+// exile, each for as long as it stays there, whatever happens to the Elder
+// Brain. It covers lands (a land drop is used, CR 305.2) and spells, and lets
+// them spend mana as though it were of any colour (CR 609.4b).
 //
 // No simplification.
 func init() {
@@ -38,12 +39,6 @@ func init() {
 				return ev.CardID == source.InstanceID && effects.AttackedPlayer(g, ev) != uuid.Nil
 			}, "Elder Brain — exile all cards from that player's hand, then they draw that many cards", elderBrainAttack),
 		},
-		CastPermissions: []game.CastPermission{{
-			Zone:     game.ZoneExile,
-			Filter:   game.PermissionFilter{ExiledWithSource: true},
-			AnyColor: true,
-			Label:    "Play lands and cast spells from among the cards exiled with this permanent; spend mana as though it were mana of any color (Elder Brain)",
-		}},
 	})
 }
 
@@ -67,14 +62,39 @@ func elderBrainAttack(g *game.Game, item *game.StackItem) error {
 			hand = append(hand, c.InstanceID)
 		}
 	}
-	return g.ExileLinkedKeyedForEffect(ref, hand, game.KeyedTail{Ref: elderBrainDraw, Player: victim, Source: item.SourceCardID})
+	// Player is who draws; the asking item says who may play the cards.
+	tail := ctx.ItemTail(elderBrainDraw)
+	tail.Player = victim
+	return g.ExileLinkedKeyedForEffect(ref, hand, tail)
 }
 
-// elderBrainDraw is "then they draw that many cards", told what reached
-// exile. An on-disk key: never renamed, never reused.
+// elderBrainDraw is the rest of the trigger, told what reached exile: "then
+// they draw that many cards", and the permission over the exiled cards. An
+// on-disk key: never renamed, never reused.
 var elderBrainDraw = effects.CardTail("then/elder-brain-draw", func(ctx *effects.Context, o game.TailOutcome) error {
 	if len(o.IDs) == 0 {
 		return nil
+	}
+	you := ctx.Controller()
+	if o.Tail.Asked == nil {
+		// A table saved before the tail carried its item: the tail's
+		// player is the one attacked, so ask the Elder Brain.
+		brain, ok := ctx.Game.LookupCardForEffect(o.Tail.Source)
+		if !ok {
+			return effects.DrawCards{Player: o.Tail.Player, N: len(o.IDs)}.Apply(ctx)
+		}
+		you = brain.Controller
+	}
+	for _, id := range o.IDs {
+		ctx.Game.GrantCastPermissionOverCardForEffect(id, game.CastPermission{
+			Player:     you,
+			Zone:       game.ZoneExile,
+			Duration:   game.WhileInZoneDuration(),
+			AnyColor:   true,
+			Source:     ctx.Source(),
+			SourceName: "Elder Brain",
+			Label:      "Play it for as long as it remains exiled; spend mana as though it were mana of any color (Elder Brain)",
+		})
 	}
 	return effects.DrawCards{Player: o.Tail.Player, N: len(o.IDs)}.Apply(ctx)
 })

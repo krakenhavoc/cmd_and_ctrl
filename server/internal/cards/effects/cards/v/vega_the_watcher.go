@@ -29,8 +29,8 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventCast, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-				return effects.B25CastFromNotHand(ev, source.Controller)
+			effects.On(game.EventCast, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+				return effects.B25CastFromNotHand(ev, source.Controller, g)
 			}, "Vega, the Watcher — draw a card", effects.Do(effects.DrawCards{N: 1})),
 		},
 	})

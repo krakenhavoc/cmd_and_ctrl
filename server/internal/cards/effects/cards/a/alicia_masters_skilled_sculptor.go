@@ -36,7 +36,7 @@ func init() {
 			}, effects.On(game.EventStepBegan, effects.AllOf(effects.StepBegan(game.StepBeginCombat, true), msc16YouCastANoncreatureSpellThisTurn),
 				combat, effects.Do(effects.CreateToken{Template: effects.TreasureToken(), N: 1}))),
 			effects.AtYourEndStep("Alicia Masters, Skilled Sculptor — Sense the Good: each player gains control of all creatures they own",
-				effects.Do(effects.Instruction(msc16EachPlayerRegainsTheirCreatures))),
+				effects.Do(effects.Instruction(effects.BnsB22EachPlayerRegainsTheirCreatures("Sense the Good — its owner gains control of it")))),
 		},
 	})
 }
@@ -45,23 +45,4 @@ func init() {
 // intervening "if you've cast a noncreature spell this turn".
 func msc16YouCastANoncreatureSpellThisTurn(_ game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 	return g.CastTallyFor(source.Controller).Noncreature > 0
-}
-
-// msc16EachPlayerRegainsTheirCreatures is "each player gains control of all
-// creatures they own".
-func msc16EachPlayerRegainsTheirCreatures(ctx *effects.Context) error {
-	for _, c := range ctx.Game.BattlefieldCardsForEffect() {
-		if !c.IsCreature() || c.Controller == c.Owner {
-			continue
-		}
-		if err := (effects.GainControl{
-			Target:     c.InstanceID,
-			Controller: c.Owner,
-			Duration:   game.IndefiniteDuration(),
-			Label:      "Sense the Good — its owner gains control of it",
-		}).Apply(ctx.AsGroupMember()); err != nil {
-			return err
-		}
-	}
-	return nil
 }

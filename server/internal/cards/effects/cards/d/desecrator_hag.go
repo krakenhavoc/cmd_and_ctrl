@@ -14,8 +14,8 @@ import (
 //	 greatest power, you choose one of them."
 //
 // Not a target: the card is picked as the ability resolves, from the creature
-// cards in the controller's graveyard by printed power (a card there has no
-// layers; a */* card reads 0). One card with the most power is returned
+// cards in the controller's graveyard by power (printed, or by a `*`'s own
+// ability, CR 208.2a). One card with the most power is returned
 // without a question; a tie asks the controller to choose among exactly the
 // tied cards. An empty graveyard does nothing.
 //
@@ -38,11 +38,12 @@ func init() {
 						if !c.IsCreature() {
 							continue
 						}
+						power := g.PowerAnywhereForEffect(c)
 						switch {
-						case c.Power > best:
-							best = c.Power
+						case power > best:
+							best = power
 							tied = []uuid.UUID{c.InstanceID}
-						case c.Power == best:
+						case power == best:
 							tied = append(tied, c.InstanceID)
 						}
 					}

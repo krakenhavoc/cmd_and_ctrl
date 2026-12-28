@@ -29,7 +29,7 @@ func init() {
 		PrintedKeywords: []string{"deathtouch"},
 		Triggered: []game.TriggeredAbility{
 			effects.InGraveyard(effects.On(game.EventCast, func(ev game.Event, source *game.Card, ch game.Characteristic, g *game.Game) bool {
-				return effects.YouCast(nil)(ev, source, ch, g) && ev.OldZone != game.ZoneHand
+				return effects.YouCast(nil)(ev, source, ch, g) && g.PlayedFromElsewhereForEffect(ev)
 			}, "Poxwalkers — return this card from your graveyard to the battlefield tapped",
 				func(g *game.Game, item *game.StackItem) error {
 					if z := g.FindCardZoneForEffect(item.SourceCardID); z == nil || z.Kind != game.ZoneGraveyard {

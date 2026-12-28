@@ -14,10 +14,9 @@ import (
 //	 land token named New Planet with "{T}: Add one mana of any color.""
 //
 // The activation is Something Worth Saving's mill-then-pick: the pick is
-// over the cards that actually reached the graveyard (CR 400.7), and the
-// New Planet is made once the pick is answered, in printed order, whether
-// or not a card was taken. The New Planet is Genesis Effect's token, as
-// printed (ttrk 27), entering tapped.
+// over the milled cards, and the New Planet is made once the pick is
+// answered, in printed order, whether or not a card was taken. The New
+// Planet is Genesis Effect's token, as printed (ttrk 27), entering tapped.
 //
 // No simplification.
 func init() {

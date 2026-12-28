@@ -10,11 +10,10 @@ import (
 // (#1756): a "from among them" pick with a count, and a distinct-name
 // count over unlocked doors.
 
-// mayTakeUpToFromAmongThem is "you may put up to N <match> cards from
-// among them into your hand" after a mill: mayTakeOneFromAmongThem's
-// count-N sibling (Rickety Gazebo). Candidates are the matching cards
-// of `milled` that are still in the controller's graveyard. The Then
-// rebuilds its Context from the game the resolver hands back, the
+// mayTakeUpToFromAmongThem is "you may put up to N <match> cards from among
+// them into your hand" after a mill: mayTakeOneFromAmongThem's count-N
+// sibling (Rickety Gazebo). Candidates are the matching cards of `milled`.
+// The Then rebuilds its Context from the game the resolver hands back, the
 // contract every queued continuation follows.
 func MayTakeUpToFromAmongThem(ctx *Context, milled []uuid.UUID, max int, match CardPredicate, question string) error {
 	player := ctx.Controller()
@@ -24,7 +23,7 @@ func MayTakeUpToFromAmongThem(ctx *Context, milled []uuid.UUID, max int, match C
 		if !ok || !match(ctx.Game, player, c) {
 			continue
 		}
-		if z := ctx.Game.FindCardZoneForEffect(id); z == nil || z.Kind != game.ZoneGraveyard {
+		if !StillFindableMilled(ctx.Game, id) {
 			continue
 		}
 		candidates = append(candidates, id)
@@ -39,7 +38,7 @@ func MayTakeUpToFromAmongThem(ctx *Context, milled []uuid.UUID, max int, match C
 		Cards:    candidates,
 		Min:      0,
 		Max:      max,
-		LiveZone: game.ZoneGraveyard,
+		LiveZone: MilledPickZone(ctx.Game, candidates),
 		ThenKey:  mayTakeUpToFromMilled,
 		Asked:    game.NewAskedItem(ctx.Item),
 	})
@@ -60,7 +59,7 @@ func DistinctDoorNames(g *game.Game, player uuid.UUID) int {
 // (#4253): the asking item rides the prompt as data.
 var mayTakeUpToFromMilled = AskedPick("choose-cards/rooms-d-take-up-to-from-milled", func(ctx *Context, r game.CardsChosen) error {
 	for _, id := range r.Picked {
-		if err := (ReturnFromGraveyard{Target: id, Dest: game.ZoneHand}).Apply(ctx); err != nil {
+		if err := (PutMilled{Target: id, Dest: game.ZoneHand}).Apply(ctx); err != nil {
 			return err
 		}
 	}

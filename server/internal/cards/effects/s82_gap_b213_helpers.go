@@ -117,58 +117,6 @@ var gapB213DevourerHold = CardTail("tail/gap-b213-intellect-devourer-hold", func
 	return nil
 })
 
-// GapB213SivrissMillThenReturnUnlessPaid is "For each opponent, you mill a
-// card, then return that card from your graveyard to your hand unless that
-// player pays 3 life" (Sivriss, Nightmare Speaker): per opponent in turn
-// order the controller mills the top card of their library, and that
-// opponent is asked to pay 3 life. A decline, or life they cannot pay
-// (CR 119.4), returns the card if it is still in the graveyard. A card that
-// was not milled (an empty library, or a replacement) gives that opponent
-// nothing to pay for.
-func GapB213SivrissMillThenReturnUnlessPaid(g *game.Game, item *game.StackItem) error {
-	ctx := NewContext(g, item)
-	me := g.PlayerByIDForEffect(ctx.Controller())
-	if me == nil || me.Library == nil {
-		return nil
-	}
-	for _, opp := range ctx.Opponents() {
-		top, err := me.Library.Top()
-		if err != nil {
-			return nil
-		}
-		id := top.InstanceID
-		if err := (MillCards{N: 1}).Apply(ctx); err != nil {
-			return err
-		}
-		if z := g.FindCardZoneForEffect(id); z == nil || z.Kind != game.ZoneGraveyard {
-			continue
-		}
-		if err := (B23PayLifeUnless{
-			Chooser:  opp,
-			Life:     3,
-			Question: "Sivriss, Nightmare Speaker — pay 3 life? If you don't, its controller returns the milled card to their hand.",
-			Else:     gapB213SivrissReturn,
-			Carry:    []uuid.UUID{id},
-		}).Apply(ctx); err != nil {
-			return err
-		}
-	}
-	return nil
-}
-
-// gapB213SivrissReturn is the decline: the milled card goes from the
-// graveyard to its owner's hand. An on-disk key: never renamed, never reused.
-var gapB213SivrissReturn = PayUnlessElse("pay-unless/gap-b213-sivriss-return", func(ctx *Context, r game.PayUnlessAnswer) error {
-	if len(r.Carry) == 0 {
-		return nil
-	}
-	id := r.Carry[0]
-	if z := ctx.Game.FindCardZoneForEffect(id); z == nil || z.Kind != game.ZoneGraveyard {
-		return nil
-	}
-	return ReturnFromGraveyard{Target: id, Dest: game.ZoneHand}.Apply(ctx)
-})
-
 // GapB213HitCountersOwnedBy counts the cards `owner` owns in exile that
 // carry a hit counter ("each card they own in exile with a hit counter on
 // it", Ravenloft Adventurer), one per card however many counters it has.

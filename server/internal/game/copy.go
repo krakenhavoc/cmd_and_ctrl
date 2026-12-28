@@ -674,18 +674,14 @@ func (v *PrintedValues) LoseKeyword(kw string) {
 // because that is how a token's type line is printed and how the
 // catalog's own `tokenTypeLine` builds one: "Token Legendary
 // Creature — Human Advisor". Idempotent, so a copy of a token stays
-// one Token, and it goes through setTypeLine so the multi-face
-// invariant survives (CR 707.10g — a copy of a double-faced
-// permanent spell is double-faced too).
+// one Token.
+//
+// Every face is stamped (withTokenStatus; CR 707.10g — a copy of a
+// double-faced permanent spell is double-faced too): a token that
+// transformed would otherwise stop being one, and a Room whose halves had
+// different type lines would have no doors (HasSharedTypeLine, CR 709.5).
 func (v *PrintedValues) MakeToken() {
-	supers, types, subs := ParseTypeLine(v.TypeLine)
-	for _, existing := range supers {
-		if existing == "Token" {
-			return
-		}
-	}
-	supers = append([]string{"Token"}, supers...)
-	v.setTypeLine(supers, types, subs)
+	*v = v.withTokenStatus(true)
 }
 
 // withTokenStatus is v with the "Token" supertype present exactly when
@@ -762,7 +758,9 @@ func (v PrintedValues) HasCardType(t string) bool {
 
 // setTypeLine rewrites TypeLine — and the active face's, so ADR
 // 0034's invariant survives — from a parsed triple. The other face of a
-// transforming object takes the same change (token_copy_faces.go).
+// transforming object takes the same change (token_copy_faces.go), and a
+// Room's halves share one type line (CR 709.5a), so there it is written on
+// both.
 func (v *PrintedValues) setTypeLine(supers, types, subs []string) {
 	line := composeTypeLine(supers, types, subs)
 	if v.Layout == LayoutTransform && len(v.Faces) == 2 {
@@ -771,6 +769,12 @@ func (v *PrintedValues) setTypeLine(supers, types, subs []string) {
 		}
 	}
 	v.TypeLine = line
+	if hasSharedTypeLine(&Card{Layout: v.Layout, Faces: v.Faces}) {
+		for i := range v.Faces {
+			v.Faces[i].TypeLine = line
+		}
+		return
+	}
 	if v.ActiveFace >= 0 && v.ActiveFace < len(v.Faces) {
 		v.Faces[v.ActiveFace].TypeLine = line
 	}

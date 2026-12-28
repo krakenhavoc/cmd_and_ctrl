@@ -1,8 +1,6 @@
 package cardsh
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -37,24 +35,6 @@ func hauntedHouseReturn(g *game.Game, item *game.StackItem) error {
 	if !ok {
 		return nil
 	}
-	if err := (effects.ReturnFromGraveyard{Target: id, Dest: game.ZoneBattlefield}).Apply(ctx); err != nil {
-		return err
-	}
-	if !effects.OnBattlefield(g, id) {
-		return nil
-	}
-	if err := (effects.ScopedEffectFor{
-		Target:   id,
-		Mods:     []game.Mod{game.AddKeywordsMod("haste")},
-		Duration: g.PinnedTo(game.IndefiniteDuration(), id),
-		Label:    "Haunted House — it gains haste",
-	}).Apply(ctx); err != nil {
-		return err
-	}
-	return effects.ScheduleDelayedTrigger{
-		Label:              "Haunted House — exile it",
-		Cards:              []uuid.UUID{id},
-		Body:               effects.ExileListedCardsBody,
-		ControllerTurnOnly: true,
-	}.Apply(ctx)
+	return effects.ReturnFromGraveyard{Target: id, Dest: game.ZoneBattlefield,
+		ThenTail: effects.ReturnedHasteExileYourEndStep(ctx, "Haunted House")}.Apply(ctx)
 }

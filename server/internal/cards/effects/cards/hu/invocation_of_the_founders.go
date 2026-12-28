@@ -31,7 +31,7 @@ func init() {
 					return false
 				}
 				c, ok := g.LookupCardForEffect(ev.CardID)
-				return ok && (c.IsInstant() || c.IsSorcery()) && ev.OldZone == game.ZoneHand
+				return ok && (c.IsInstant() || c.IsSorcery()) && g.PlayedFromOwnHandForEffect(ev)
 			}, "Invocation of the Founders — you may copy that spell",
 				func(g *game.Game, item *game.StackItem) error {
 					spellID := effects.NewContext(g, item).Trigger().Event.CardID

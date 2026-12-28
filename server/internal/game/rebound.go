@@ -125,15 +125,9 @@ const LapseStaysInHand PermissionLapse = "stays_in_hand"
 //     rebound, from a graveyard by flashback, or from anywhere else
 //     goes to the graveyard;
 //   - that hand was its controller's: the card's owner still controls
-//     the spell (see the file header).
+//     the spell (see the file header, and spellCastFromYourHand).
 func spellRebounds(c Card, item *StackItem) bool {
-	if item == nil || item.IsCopy || item.CastFromZone != ZoneHand {
-		return false
-	}
-	if item.Controller != uuid.Nil && item.Controller != c.Owner {
-		return false
-	}
-	return HasKeyword(&c, KeywordRebound)
+	return spellCastFromYourHand(c.Owner, item) && HasKeyword(&c, KeywordRebound)
 }
 
 // scheduleReboundLocked creates CR 702.88a's delayed triggered ability

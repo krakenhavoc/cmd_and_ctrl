@@ -227,7 +227,7 @@ func TestMomB10IntoTheFireDamagesCreaturesPlaneswalkersAndBattles(t *testing.T) 
 	})
 	battle := effectstest.PushBattlefieldCardWithTimestamp(g, game.Card{
 		InstanceID: uuid.New(), Name: "Test Siege", TypeLine: "Battle — Siege",
-		Counters: map[string]int{game.CounterDefense: 5}, Owner: opp.ID, Controller: opp.ID,
+		Counters: map[string]int{game.CounterDefense: 5}, Owner: opp.ID, Controller: opp.ID, ProtectorPlayerID: me.ID,
 	})
 	effectstest.CastModal(t, g, "Into the Fire", "Sorcery", momB10FireOracle, []int{0}, nil)
 	effectstest.PassPriorityAroundTable(t, g)

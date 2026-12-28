@@ -1558,14 +1558,10 @@ const (
 	// (CR 310.12b). Source / Target / CardID = the battle, Actor = its
 	// controller.
 	//
-	// Emitted from the state-based-action pass IMMEDIATELY BEFORE the
-	// CR 704.5v/w move that puts the battle in the graveyard, so a
-	// defeated trigger's source is still findable on the battlefield
-	// when the harvester walks it. A dies-trigger shape (EventLTB
-	// plus the LKI snapshot) would also work and would be lossier:
-	// the point of a Siege's defeated trigger is to reach a card that
-	// has just left, and the fewer hops between "defeated" and the
-	// exile-and-cast that follows, the better. Added in S27.
+	// Emitted once per removal, from the state-based-action pass, before
+	// CR 704.5v/w is read: a Siege then stays on the battlefield until
+	// its defeated trigger has left the stack, and any other battle goes
+	// to the graveyard in the same pass. Added in S27.
 	EventBattleDefeated EventKind = "battle_defeated"
 
 	// EventTransform — CardID was turned over to its other face on the

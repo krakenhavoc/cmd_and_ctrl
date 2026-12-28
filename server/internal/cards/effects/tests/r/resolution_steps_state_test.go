@@ -150,7 +150,7 @@ func TestRhysQuestionsContinueOnAnUndo(t *testing.T) {
 
 // The Ur-Sphinx: one Sphinx attacks, every player mills one card, then the
 // controller is offered each milled pile in turn. A table restored between the
-// offers still offers the rest and grants only what was picked.
+// offers still offers the rest, and a declined card is not castable.
 func TestUrSphinxOffersAcrossARestoreBetweenOffers(t *testing.T) {
 	g := effectstest.NewCatalogGame(t)
 	effectstest.ToMain(t, g)
@@ -173,17 +173,17 @@ func TestUrSphinxOffersAcrossARestoreBetweenOffers(t *testing.T) {
 		}
 	}
 
-	var offered, granted, declined []uuid.UUID
+	var offered, cast, declined []uuid.UUID
 	for i := 0; i < 2*game.MaxPlayers; i++ {
 		g = effectstest.RestoreRoundTrip(t, g, true)
-		pick := effectstest.ChooseCardsChoiceFor(g, me.ID)
-		if pick == nil {
+		offer := effectstest.ResolutionCastOfferFor(g, me.ID)
+		if offer == nil {
 			break
 		}
-		if pick.ChooseMin != 0 || pick.ChooseMax != 1 || len(pick.ChooseCards) != 1 {
-			t.Fatalf("offer %d is %d..%d over %d cards, want 0..1 over the one card milled", i, pick.ChooseMin, pick.ChooseMax, len(pick.ChooseCards))
+		if len(offer.DiscardOptions) != 1 {
+			t.Fatalf("offer %d is over %d cards, want the one card milled", i, len(offer.DiscardOptions))
 		}
-		card := pick.ChooseCards[0]
+		card := offer.DiscardOptions[0]
 		if i == 0 {
 			if owner := cardOwner(t, g, card); owner != me.ID {
 				t.Fatalf("the first offer is a card %s milled, want the controller's own", owner)
@@ -191,20 +191,20 @@ func TestUrSphinxOffersAcrossARestoreBetweenOffers(t *testing.T) {
 		}
 		offered = append(offered, card)
 		if i == 1 {
-			effectstest.AnswerChooseCards(t, g, me.ID) // decline the second
+			effectstest.DeclineResolutionCast(t, g, me.ID)
 			declined = append(declined, card)
 		} else {
-			effectstest.AnswerChooseCards(t, g, me.ID, card)
-			granted = append(granted, card)
+			if err := effectstest.CastThroughResolutionCast(t, g, me.ID, card, game.CastSpellParams{}); err != nil {
+				t.Fatalf("offer %d: %v", i, err)
+			}
+			cast = append(cast, card)
 		}
 	}
 	if len(offered) < 3 {
 		t.Fatalf("%d offers, want one for each player whose card can be cast (the test library has only castable cards)", len(offered))
 	}
-	for _, id := range granted {
-		if perm := g.CastPermissionOnCardByIDForEffect(id); perm == nil || perm.Cost != "{0}" || perm.Player != me.ID {
-			t.Errorf("no {0} permission for me over the picked %s: %+v", id, perm)
-		}
+	for _, id := range cast {
+		effectstest.CastInsideTheResolution(t, g, id)
 	}
 	for _, id := range declined {
 		if perm := g.CastPermissionOnCardByIDForEffect(id); perm != nil {
@@ -228,11 +228,11 @@ func TestUrSphinxDoesNotOfferAMilledLand(t *testing.T) {
 	effectstest.LockInAttacks(t, g)
 	effectstest.PassPriorityAroundTable(t, g)
 	for i := 0; i < 2*game.MaxPlayers; i++ {
-		pick := effectstest.ChooseCardsChoiceFor(g, me.ID)
-		if pick == nil {
+		offer := effectstest.ResolutionCastOfferFor(g, me.ID)
+		if offer == nil {
 			break
 		}
-		for _, id := range pick.ChooseCards {
+		for _, id := range offer.DiscardOptions {
 			if c, ok := g.LookupCardForEffect(id); !ok || c.IsLand() {
 				t.Fatalf("offered a land or a missing card: %v", c.Name)
 			}
@@ -240,7 +240,7 @@ func TestUrSphinxDoesNotOfferAMilledLand(t *testing.T) {
 				t.Fatalf("the opponent milled only a land, but %s is offered", id)
 			}
 		}
-		effectstest.AnswerChooseCards(t, g, me.ID)
+		effectstest.DeclineResolutionCast(t, g, me.ID)
 	}
 }
 

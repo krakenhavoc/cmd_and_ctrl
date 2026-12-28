@@ -14,11 +14,11 @@ import (
 //	 a Squirrel card to your hand this way, create a Food token."
 //
 // Something Worth Saving's mill and pick (rfSpellBMillThenMayTakePermanent):
-// the pick is over the cards that actually reached the graveyard (CR
-// 400.7), up to one, so declining is an answer. Once it is answered the
-// Food is made if a Squirrel card was put into your hand this way (it is
-// in your hand now), or if you control a Squirrel as the clause is read.
-// "Squirrel" is a word of the card's text (CR 612.2), read through it.
+// the pick is over the milled cards, up to one, so declining is an answer.
+// Once it is answered the Food is made if a Squirrel card was put into your
+// hand this way (it is in your hand now), or if you control a Squirrel as
+// the clause is read. "Squirrel" is a word of the card's text (CR 612.2),
+// read through it.
 //
 // No simplification.
 func init() {

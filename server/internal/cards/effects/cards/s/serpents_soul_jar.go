@@ -17,7 +17,8 @@ import (
 // permission over the cards linked to THIS object, creature cards only,
 // cast only (CR 601), paid for normally; so a Soul-Jar that left and came
 // back has no claim on its old cards (CR 400.7), and a creature exiled later
-// the same turn is castable too. The life is a cost (CR 119.4).
+// the same turn is castable too. It allows one spell ("a creature spell") for
+// each activation (CastsLeft). The life is a cost (CR 119.4).
 //
 // No simplification.
 func init() {
@@ -64,13 +65,14 @@ func serpentsSoulJarGrant(g *game.Game, item *game.StackItem) error {
 		return nil
 	}
 	g.GrantCastPermissionForEffect(game.CastPermission{
-		Player:   item.Controller,
-		Zone:     game.ZoneExile,
-		Scope:    game.ScopeStanding,
-		Source:   item.SourceCardID,
-		Filter:   game.PermissionFilter{ExiledWithSource: true, ExiledWith: game.PermissionCardRef(ref), CreatureOnly: true},
-		CastOnly: true,
-		Label:    "Serpent's Soul-Jar — cast a creature spell from among cards exiled with it",
+		Player:    item.Controller,
+		Zone:      game.ZoneExile,
+		Scope:     game.ScopeStanding,
+		CastsLeft: 1,
+		Source:    item.SourceCardID,
+		Filter:    game.PermissionFilter{ExiledWithSource: true, ExiledWith: game.PermissionCardRef(ref), CreatureOnly: true},
+		CastOnly:  true,
+		Label:     "Serpent's Soul-Jar — cast a creature spell from among cards exiled with it",
 	})
 	return nil
 }

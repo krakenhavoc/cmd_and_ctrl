@@ -12,10 +12,9 @@ import (
 // ADR 0108 §7 (#1904, Delivery PR 7b): one ability with two trigger
 // conditions (Savvy Hunter's shape); a block triggers once however many
 // attackers it blocks (CR 509.3a, its ruling). "Milled this way" is the
-// card that reached the graveyard (MillToZone's Then), and if it is a
-// land the Giant's own combat damage is prevented for the rest of the
-// turn, the Giant being the shield's source while it is the same object
-// (CR 400.7).
+// milled card, wherever it went (CR 701.17c), and if it is a land the
+// Giant's own combat damage is prevented for the rest of the turn, the Giant
+// being the shield's source while it is the same object (CR 400.7).
 //
 // No simplifications.
 func init() {

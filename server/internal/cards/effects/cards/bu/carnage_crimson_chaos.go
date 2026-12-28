@@ -1,6 +1,8 @@
 package cardsbu
 
 import (
+	"github.com/google/uuid"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
@@ -56,24 +58,27 @@ func init() {
 	})
 }
 
-// carnageReturn puts the chosen card onto the battlefield and gives the new
-// object the granted bundle for as long as it remains.
+// carnageReturn puts the chosen card onto the battlefield.
 func carnageReturn(g *game.Game, item *game.StackItem) error {
 	ctx := effects.NewContext(g, item)
 	id, ok := effects.B16FirstLegalTargetCard(ctx)
 	if !ok {
 		return nil
 	}
-	if err := (effects.ReturnFromGraveyard{Target: id, Dest: game.ZoneBattlefield, Controller: item.Controller}).Apply(ctx); err != nil {
-		return err
-	}
-	if z := g.FindCardZoneForEffect(id); z == nil || z.Kind != game.ZoneBattlefield {
+	return effects.ReturnFromGraveyard{Target: id, Dest: game.ZoneBattlefield, Controller: item.Controller,
+		ThenTail: ctx.ItemTail(carnageEntered)}.Apply(ctx)
+}
+
+// carnageEntered gives the new object the granted bundle for as long as it
+// remains. An on-disk key.
+var carnageEntered = effects.EnteredTail("carnage-crimson-chaos/entered", func(ctx *effects.Context, entered uuid.UUID, _ game.TailOutcome) error {
+	if !effects.OnBattlefield(ctx.Game, entered) {
 		return nil
 	}
 	return effects.ScopedEffectFor{
-		Target:   id,
+		Target:   entered,
 		Mods:     []game.Mod{game.GrantAbilitiesMod(carnageGrant)},
 		Duration: game.IndefiniteDuration(),
 		Label:    "Carnage — gains \"attacks each combat if able\" and the sacrifice trigger",
 	}.Apply(ctx)
-}
+})

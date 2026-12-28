@@ -1,8 +1,6 @@
 package cardspr
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -32,13 +30,18 @@ func init() {
 	})
 }
 
-func purestrainGenestealerHasCounter(g *game.Game, id uuid.UUID) bool {
-	c, ok := g.LookupCardForEffect(id)
-	return ok && effects.OnBattlefield(g, id) && c.Counters[game.CounterPlusOne] > 0
+// purestrainGenestealerHasCounter reports whether "it" still has a counter
+// to remove: a Genestealer that left and came back is another object (CR
+// 400.7).
+func purestrainGenestealerHasCounter(ctx *effects.Context) bool {
+	id := ctx.Source()
+	c, ok := ctx.Game.LookupCardForEffect(id)
+	return ok && !ctx.IsNewSourceObject(id) && effects.OnBattlefield(ctx.Game, id) && c.Counters[game.CounterPlusOne] > 0
 }
 
 func purestrainGenestealerAsk(g *game.Game, item *game.StackItem) error {
-	if !purestrainGenestealerHasCounter(g, item.SourceCardID) {
+	ctx := effects.NewContext(g, item)
+	if !purestrainGenestealerHasCounter(ctx) {
 		return nil
 	}
 	return effects.MayChoice{
@@ -46,12 +49,12 @@ func purestrainGenestealerAsk(g *game.Game, item *game.StackItem) error {
 		YesLabel: "Remove a counter",
 		NoLabel:  "Do not",
 		Then:     purestrainGenestealerAnswer,
-	}.Apply(effects.NewContext(g, item))
+	}.Apply(ctx)
 }
 
 var purestrainGenestealerAnswer = effects.MayYes("confirm/purestrain-genestealer-remove-counter", func(ctx *effects.Context, _ game.ConfirmAnswer) error {
 	id := ctx.Source()
-	if !purestrainGenestealerHasCounter(ctx.Game, id) {
+	if !purestrainGenestealerHasCounter(ctx) {
 		return nil
 	}
 	if err := ctx.Game.AddCounterForEffect(id, game.CounterPlusOne, -1); err != nil {

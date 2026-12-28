@@ -77,7 +77,7 @@ func init() {
 //
 // Caller must hold g.mu.
 func (g *Game) scheduleOwnFlashCleanupSacrificeLocked(entered uuid.UUID, item *StackItem) {
-	if item == nil || !item.OwnFlashCast || item.IsCopy {
+	if item == nil || !item.OwnFlashCast || !item.WasCast() {
 		return
 	}
 	live, ok := g.battlefieldCardLocked(entered)

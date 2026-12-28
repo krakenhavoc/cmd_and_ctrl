@@ -241,7 +241,7 @@ func (g *Game) LandPlayGateLocked(player uuid.UUID, card Card, fromZone ZoneKind
 	// #2559: "can't play cards from your hand" (Memory Vessel) bans a
 	// land played out of the hand and no other.
 	if fromZone == ZoneHand {
-		if reason, banSource, ok := g.handPlayBanLocked(player); ok {
+		if reason, banSource, ok := g.handPlayBanLocked(player); ok && FromOwnHand(player, card.Owner, fromZone) {
 			return &CantPlayLandError{Reason: reason, Source: banSource}
 		}
 		// S82: Firestorm Phoenix's one locked card.

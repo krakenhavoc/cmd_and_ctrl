@@ -209,3 +209,53 @@ func TestProtectorIsClearedWhenTheBattleLeaves(t *testing.T) {
 		}
 	}
 }
+
+// CR 704.5x: a battle being attacked whose protector leaves keeps the attack;
+// the new protector is chosen once nothing is attacking it.
+func TestAttackedBattleWaitsForItsNewProtector(t *testing.T) {
+	g := newFourPlayerActiveGame(t)
+	me := g.Seats[g.Turn.ActiveSeat]
+	gone := g.Seats[(g.Turn.ActiveSeat+1)%4]
+	b := enterBattleForTest(t, g, me.ID, "Test Siege", 5)
+	if err := g.ResolveChooseProtector(protectorChoiceFor(g, me.ID).ID, me.ID, gone.ID); err != nil {
+		t.Fatalf("ResolveChooseProtector: %v", err)
+	}
+	atk := uuid.New()
+	g.WithWriteLock(func() {
+		g.Battlefield.PushTop(Card{InstanceID: atk, Name: "Attacker", TypeLine: "Creature — Bear", Power: 2, Toughness: 2, Owner: me.ID, Controller: me.ID, AttackingTarget: b})
+		g.announcedAttacks = map[uuid.UUID]bool{atk: true}
+	})
+	if err := g.Concede(gone.ID); err != nil {
+		t.Fatalf("Concede: %v", err)
+	}
+	g.WithWriteLock(func() { g.runStateChecksLocked() })
+	if protectorChoiceFor(g, me.ID) != nil {
+		t.Fatal("a new protector was asked for while the battle was being attacked")
+	}
+	g.WithWriteLock(func() {
+		findBattlefieldCard(g, atk).AttackingTarget = uuid.Nil
+		g.announcedAttacks = nil
+		g.runStateChecksLocked()
+	})
+	if protectorChoiceFor(g, me.ID) == nil {
+		t.Error("no new protector was asked for once the attack was over")
+	}
+}
+
+// CR 310.12b is about the last defense counter being removed: a Siege that
+// never had one goes to the graveyard (CR 704.5v) without being defeated.
+func TestSiegeWithNoDefenseCountersIsNotDefeated(t *testing.T) {
+	g := newFourPlayerActiveGame(t)
+	owner := g.Seats[0].ID
+	b := enterBattleForTest(t, g, owner, "Test Siege", 0)
+	cut := len(g.Events)
+	g.WithWriteLock(func() { g.runStateChecksLocked() })
+	for _, ev := range g.Events[cut:] {
+		if ev.Kind == EventBattleDefeated {
+			t.Error("a Siege that never had a defense counter was defeated")
+		}
+	}
+	if !g.Seats[0].Graveyard.Contains(b) {
+		t.Error("a Siege at zero defense should be in its owner's graveyard")
+	}
+}

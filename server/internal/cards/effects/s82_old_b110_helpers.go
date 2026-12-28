@@ -16,7 +16,7 @@ func S82OldB110CastFromElsewhere(g *game.Game, spell uuid.UUID) bool {
 	for i := len(g.Events) - 1; i >= 0; i-- {
 		ev := g.Events[i]
 		if ev.Kind == game.EventCast && ev.CardID == spell {
-			return ev.OldZone != game.ZoneHand
+			return !g.PlayedFromOwnHandForEffect(ev)
 		}
 	}
 	return false

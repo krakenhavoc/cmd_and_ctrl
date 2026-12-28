@@ -93,22 +93,3 @@ func GapB138SpellsCastThisTurnByAnyone(g *game.Game) int {
 	}
 	return n
 }
-
-// GapB138WasCast reports whether the card's most recent cast event is its
-// entry as a spell: the last EventCast naming it is newer than its last
-// move onto the battlefield, so the per-turn tally holds that spell.
-func GapB138WasCast(g *game.Game, cardID uuid.UUID) bool {
-	for i := len(g.Events) - 1; i >= 0; i-- {
-		ev := g.Events[i]
-		if ev.CardID != cardID {
-			continue
-		}
-		switch {
-		case ev.Kind == game.EventCast:
-			return true
-		case ev.Kind == game.EventZoneMove && ev.NewZone == game.ZoneBattlefield:
-			return false
-		}
-	}
-	return false
-}

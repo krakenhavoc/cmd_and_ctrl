@@ -43,7 +43,7 @@ func TestMyriadDoubledCopiesChoosePlayerAndPlaneswalkerIndependently(t *testing.
 	me, other := g.Seats[0].ID, g.Seats[2].ID
 	effectstest.PushTokenReplacementCard(g, effectstest.ParallelLivesOracle, "Parallel Lives", "Enchantment", me)
 	walker := effectstest.PushBattlefieldCardWithTimestamp(g, game.Card{InstanceID: uuid.New(), Name: "Walker", TypeLine: "Planeswalker", Owner: other, Controller: other, StartingLoyalty: 6, Counters: map[string]int{game.CounterLoyalty: 6}})
-	battle := effectstest.PushBattlefieldCardWithTimestamp(g, game.Card{InstanceID: uuid.New(), Name: "Battle", TypeLine: "Battle — Siege", Owner: other, Controller: other, ProtectorPlayerID: other, Counters: map[string]int{game.CounterDefense: 6}})
+	battle := effectstest.PushBattlefieldCardWithTimestamp(g, game.Card{InstanceID: uuid.New(), Name: "Battle", TypeLine: "Battle — Siege", Owner: g.Seats[3].ID, Controller: g.Seats[3].ID, ProtectorPlayerID: other, Counters: map[string]int{game.CounterDefense: 6}})
 	effectstest.DeclareAttack(t, g, g.Seats[1].ID, bot)
 	effectstest.PassPriorityAroundTable(t, g)
 	effectstest.AnswerMayChoice(t, g, me, true)

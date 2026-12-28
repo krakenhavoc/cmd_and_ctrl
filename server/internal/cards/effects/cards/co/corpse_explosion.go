@@ -17,7 +17,8 @@ import (
 // Intervention's shape): the caster names the card as exile_ids, it is exiled
 // with the spell on the stack, and ctx.Exiled() hands it back at resolution.
 // The power is read from the card where the cost left it, in exile (its
-// printed power; a power of 0 or less deals nothing, CR 120.8). The damage is
+// printed power, or a * by its own ability, CR 208.2a; a power of 0 or less
+// deals nothing, CR 120.8). The damage is
 // one simultaneous instance to every creature and planeswalker, the spell
 // being the source.
 //
@@ -35,7 +36,7 @@ func init() {
 			power := 0
 			for _, id := range ctx.Exiled() {
 				if c, ok := ctx.Game.LookupCardForEffect(id); ok {
-					power = c.CurrentPower()
+					power = max(ctx.Game.PowerAnywhereForEffect(c), 0) // a * too (CR 208.2a)
 				}
 			}
 			return effects.DamageEachMatching(ctx, effects.Or(effects.Creature(), effects.Planeswalker()), power)

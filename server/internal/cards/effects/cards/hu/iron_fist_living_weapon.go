@@ -70,6 +70,6 @@ func ironFistDamage(g *game.Game, item *game.StackItem) error {
 	return effects.DealDamage{
 		Source: item.SourceCardID,
 		Target: item.Targets[0].ID,
-		Amount: effects.PowerNowOrLastKnown(g, item.SourceCardID),
+		Amount: effects.SourcePowerNow(effects.NewContext(g, item)),
 	}.Apply(effects.NewContext(g, item))
 }

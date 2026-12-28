@@ -60,7 +60,7 @@ var stensiaUprisingAnswer = effects.MayYes("confirm/stensia-uprising-sacrifice",
 	source := ctx.Source()
 	// An enchantment that left and came back is not "this enchantment":
 	// nothing is sacrificed, so there is no "when you do" (#1432).
-	if source == uuid.Nil || ctx.IsNewSourceObjectAsThis(source) {
+	if source == uuid.Nil || ctx.IsNewSourceObjectAsThis(source) || ctx.SourceControlledByAnother(source) {
 		return nil
 	}
 	if z := ctx.Game.FindCardZoneForEffect(source); z == nil || z.Kind != game.ZoneBattlefield {

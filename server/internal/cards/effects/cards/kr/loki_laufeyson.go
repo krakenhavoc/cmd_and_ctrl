@@ -20,9 +20,10 @@ import (
 // a cast that does not match leaves it waiting, it ends with the turn) with
 // one more test on the cast, loki's power. The power is read when the spell
 // is cast: Loki's live power while he is on the battlefield, so counters
-// put on him in the meantime count; once he has left, the power he had when
-// the ability resolved (CR 608.2h's last-known information, recorded in the
-// condition's params). The copy is the shared copy-the-spell body, which
+// put on him in the meantime count; once he has left, the power he last had
+// there (CR 608.2h), even if the card has come back as a new Loki
+// (CR 400.7). The power he had when the ability resolved is recorded in the
+// condition's params for a Loki the game has no record of. The copy is the shared copy-the-spell body, which
 // may choose new targets (CR 707.10c). Power-up is the engine's
 // (CR 702.193).
 //
@@ -63,17 +64,18 @@ var lokiNextCastCondition = game.DelayedCondition("loki-laufeyson/next-cast", fu
 		return false
 	}
 	power := p.Amount
-	if effects.OnBattlefield(g, dt.SourceCardID) {
-		power = effects.B31CurrentPowerOf(g, dt.SourceCardID)
+	if loki, found := g.PermanentForEffect(dt.SourceObject); found {
+		power = loki.Power
 	}
 	return spell.ManaValue() <= power
 })
 
 // lokiSetUpCopy is the ability's resolution: schedule the delayed trigger,
-// recording Loki's power now as the fallback for a Loki who has left.
+// recording Loki's power now as the fallback for a Loki the game no longer
+// has any record of.
 func lokiSetUpCopy(g *game.Game, item *game.StackItem) error {
 	ctx := effects.NewContext(g, item)
-	power := effects.PowerNowOrLastKnown(g, item.SourceCardID)
+	power := effects.SourcePowerOrLastKnown(ctx)
 	return effects.DelayedOnEvent{
 		Label:      "Loki Laufeyson — copy that spell",
 		On:         []game.EventKind{game.EventCast},

@@ -89,7 +89,7 @@ var expertLevelSafeChosen = effects.VoteResultThen("vote/expert-level-safe", fun
 	}
 	// The sacrifice first, as printed. The cards are found by the object they
 	// are linked to, which the Safe leaving does not change (CR 607.2a).
-	if c, ok := g.LookupCardForEffect(r.Source); ok && effects.OnBattlefield(g, r.Source) && c.ObjectEpoch == epoch {
+	if c, ok := g.LookupCardForEffect(r.Source); ok && effects.OnBattlefield(g, r.Source) && c.ObjectEpoch == epoch && c.Controller == r.Controller {
 		if err := g.SacrificePermanentForEffect(r.Source); err != nil {
 			return err
 		}

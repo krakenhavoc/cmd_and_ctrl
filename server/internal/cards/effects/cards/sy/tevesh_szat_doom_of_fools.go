@@ -75,14 +75,13 @@ var teveshSzatSacrificed = effects.RegisterSacrificedOne("prompt-run/tevesh-szat
 // teveshSzatTakeCommanders is −10.
 func teveshSzatTakeCommanders(g *game.Game, item *game.StackItem) error {
 	ctx := effects.NewContext(g, item)
-	var onField []uuid.UUID
-	for _, c := range g.BattlefieldCardsForEffect() {
-		if c.CommanderForEffect() && c.Controller != ctx.Controller() {
-			onField = append(onField, c.InstanceID)
+	if err := effects.GainControlOfEach(ctx, "Tevesh Szat — gain control of all commanders", func(c game.Card) uuid.UUID {
+		if !c.CommanderForEffect() {
+			return uuid.Nil
 		}
-	}
-	for _, id := range onField {
-		g.GainControlForEffect(item.SourceCardID, id, ctx.Controller(), game.IndefiniteDuration(), "Tevesh Szat — gain control of all commanders")
+		return ctx.Controller()
+	}); err != nil {
+		return err
 	}
 	var fromCommandZone []uuid.UUID
 	for _, p := range g.Seats {

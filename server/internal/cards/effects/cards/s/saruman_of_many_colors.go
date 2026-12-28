@@ -25,17 +25,17 @@ import (
 // and is refused any other card; with none in hand the spell is countered at
 // once (CR 118.3).
 //
-// The trigger is Breeches' second-spell condition (the engine's per-turn
-// cast tally). "that spell's mana value" is read when the trigger resolves,
-// while the spell is normally still on the stack (CR 202.3e, so a spell cast
-// with X counts it), and rides the mill's tail. The mills are Dread Summons'
-// chain (millEachPlayerInTurn), one opponent at a time in turn order, and
-// the tail is told every card that reached a graveyard: with none milled the
-// trigger ends there (CR 603.12), since "when one or more cards are milled
-// this way" needs one. Otherwise the reflexive trigger goes on the stack once
-// above its parent, and chooses its target then (CR 603.12a): an enchantment,
-// instant or sorcery card in an opponent's graveyard (any, not only a milled
-// card) with mana value at most the carried one.
+// The trigger is Breeches' second-spell condition (the engine's per-turn cast
+// tally). "that spell's mana value" is read when the trigger resolves, while
+// the spell is normally still on the stack (CR 202.3e, so a spell cast with X
+// counts it), and rides the mill's tail. The mills are Dread Summons' chain
+// (millEachPlayerInTurn), one opponent at a time in turn order, and the tail
+// is told every card milled: with none milled the trigger ends there (CR
+// 603.12), since "when one or more cards are milled this way" needs one.
+// Otherwise the reflexive trigger goes on the stack once above its parent,
+// and chooses its target then (CR 603.12a): an enchantment, instant or
+// sorcery card in an opponent's graveyard (any, not only a milled card) with
+// mana value at most the carried one.
 //
 // The rest is Kaervek's: the target is exiled (the cards that really reached
 // exile are the continuation's), CopyAndCast copies it and offers the free

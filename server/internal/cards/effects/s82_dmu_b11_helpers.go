@@ -41,7 +41,7 @@ func DmuB11CountersOnSmallCreatures(g *game.Game, item *game.StackItem) error {
 	n := DomainCount(g, item.Controller)
 	var ids []uuid.UUID
 	for _, c := range g.BattlefieldCardsForEffect() {
-		if c.Controller == item.Controller && c.IsCreature() && c.Toughness < n {
+		if c.Controller == item.Controller && c.IsCreature() && c.CurrentToughness() < n {
 			ids = append(ids, c.InstanceID)
 		}
 	}

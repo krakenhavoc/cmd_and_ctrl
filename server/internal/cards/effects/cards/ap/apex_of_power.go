@@ -29,7 +29,7 @@ func init() {
 			if err := (effects.ExileTopWithPermission{From: ctx.Controller(), GrantTo: ctx.Controller(), N: 7, CastOnly: true}).Apply(ctx); err != nil {
 				return err
 			}
-			if item.CastFromZone == game.ZoneHand {
+			if ctx.Game.SpellCastFromYourHandForEffect(item) {
 				return effects.AddMana{Produced: effects.OneColorOfAmount(10)}.Apply(ctx)
 			}
 			return nil

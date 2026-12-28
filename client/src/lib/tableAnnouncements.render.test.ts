@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import ActionDock from "./components/board/ActionDock.svelte";
 import PhaseDisplay from "./components/board/PhaseDisplay.svelte";
-import { _resetForTests as resetDock, pushDockRequest } from "./dock";
+import { _resetForTests as resetDock, pushDockRequest, type DockRequest } from "./dock";
 import type { GameView, PlayerView, TurnView } from "./protocol";
 import { defaultSettings, settings } from "./settings";
 import { cleanup, flushSync, render } from "./test/render.svelte";
@@ -124,5 +124,73 @@ describe("the question announcer", () => {
     flushSync();
     expect(document.activeElement?.textContent).toContain("Pay {1}");
     expect(said()).toBe("");
+  });
+
+  // #9285: Enter on Done answered the first question, and the same button,
+  // with the focus still on it, was the second question's "Shuffle".
+  const yesNo = (key: string, label: string, answer: string, hint?: string): DockRequest => ({
+    rank: "choice",
+    key,
+    label,
+    question: label,
+    hint,
+    focus: "dialog",
+    primary: { id: "yes", label: answer, onPress: () => {} },
+  });
+  const dialog = () => document.querySelector('[role="dialog"]');
+  const primary = () => document.querySelector<HTMLButtonElement>(".request-primary")!;
+
+  it("moves the focus off the button when the next question takes it over, and reads it out", () => {
+    const said = mount();
+    const h = pushDockRequest(yesNo("c1", "Order the cards", "Done"));
+    flushSync();
+    primary().focus();
+    h.update(yesNo("c2", "Shuffle your library?", "Shuffle"));
+    flushSync();
+    expect(primary().textContent).toContain("Shuffle");
+    expect(document.activeElement).toBe(dialog());
+    expect(said()).toBe("Waiting for you: Shuffle your library?");
+  });
+
+  it("does so for one question closing as another opens", () => {
+    const said = mount();
+    const h = pushDockRequest({ ...yesNo("c1", "Order", "Done"), focus: "primary" });
+    flushSync();
+    expect(document.activeElement).toBe(primary());
+    h.close();
+    pushDockRequest({ ...yesNo("c2", "Pay {1}?", "Pay {1}"), focus: "primary" });
+    flushSync();
+    expect(document.activeElement).toBe(dialog());
+    expect(said()).toBe("Waiting for you: Pay {1}?");
+  });
+
+  it("tells two questions with the same words apart, and reads both", () => {
+    mount();
+    const line = () => document.querySelector("[data-ask-announcer] span");
+    const h = pushDockRequest(yesNo("c1", "Pay {1}?", "Pay"));
+    flushSync();
+    primary().focus();
+    h.update(yesNo("c2", "Pay {1}?", "Pay"));
+    flushSync();
+    expect(document.activeElement).toBe(dialog());
+    const second = line();
+    expect(second?.textContent).toBe("Waiting for you: Pay {1}?");
+    // Answered with Y this time: the dialog has the focus already.
+    h.update(yesNo("c3", "Pay {1}?", "Pay"));
+    flushSync();
+    expect(line()?.textContent).toBe("Waiting for you: Pay {1}?");
+    expect(line()).not.toBe(second);
+  });
+
+  it("leaves the focus and the line alone when the same question is redrawn", () => {
+    mount();
+    const h = pushDockRequest(yesNo("c1", "Pay {1}?", "Pay"));
+    flushSync();
+    primary().focus();
+    const line = document.querySelector("[data-ask-announcer] span");
+    h.update(yesNo("c1", "Pay {1}?", "Pay", "a new hint"));
+    flushSync();
+    expect(document.activeElement).toBe(primary());
+    expect(document.querySelector("[data-ask-announcer] span")).toBe(line);
   });
 });

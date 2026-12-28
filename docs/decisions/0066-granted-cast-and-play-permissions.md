@@ -5264,3 +5264,47 @@ in exile still opens its printed cost. "Then put it on the bottom of your librar
 the existing `AlternativeCost.BottomInsteadOfGraveyard` exit. Coverage's
 `TestEveryExileCastableCardPrintsTheClause` counts a `Flashforward {` line as the printed clause. Nothing new in
 the snapshot.
+
+## Amendment — 2026-12-27 (#9256, #9151): a pile of lands and spells played as it is offered, and each face of a card you may play
+
+**The pile (#9256).** Brilliant Ultimatum gave each spell in the chosen pile a permission until end of turn. That was
+stronger than printed: the spells are cast while it resolves, or not at all (CR 608.2g). Its lands were each asked
+about first, so a land could not be played after a spell.
+
+`Game.OfferPlayOrCastAmongForEffect` (`game/play_or_cast_among.go`) now offers the whole pile in one `resolution_cast`
+prompt, under the new on-disk keyword `play_or_free`. It is the "any number" offer of #4250 (one permission for each
+card, a prompt that stays open) joined to #4697's combined offer, whose land plays it takes. So the player plays a land
+or casts a spell, one after another, in any order, and stops when they like.
+
+- Each permission lasts only as long as its card is on the prompt. Stopping ends them all.
+- A land that cannot be played now is not offered, and one that no land drop is left for goes off the prompt.
+- A land play whose entry waits on a question (a shockland's "pay 2 life") now counts as made when the engine asks if
+  another land can be played during a resolution (CR 305.2a). Before, a second land could be played in that gap.
+
+**Each face (#9151).** Leaf-Crowned Elder, Quicksilver Sea and Chitinous Crawler offered a card as its front face only.
+They now ask as hideaway does (ADR 0091's 2026-12-27 amendment), with the same helpers (`effects/play_land_faces.go`):
+the spell first, if a face is one, then each land face (CR 712.12). `OfferPaidCastFromExileForEffect` asks whether any
+face is a spell, so a land with an Adventure can be cast through it too (CR 715.3a); Chandra, Torch of Defiance gains
+this as well.
+
+New on-disk keys: `may-cast/play-it-land`, `may-cast/play-it-other-land` and `resolution-cast/play-it-land-after-cast`.
+The three old land keys (`may-cast/s82-old-b518-brilliant-ultimatum-play-land`,
+`may-cast/s82-gap7-f185-chitinous-crawler-play-land`, `may/old-c002-kinship-play-land`) are asked by nothing now, and
+stay registered for a game saved with one open. A saved rest-of-turn permission still casts.
+
+Tests: `effects/tests/s82m/s82_pile_offer_9256_test.go`, `effects/tests/s82m/s82_play_it_faces_9151_test.go`,
+`aiseat/play_or_cast_among_bot_test.go`.
+
+**More cards that kept a late cast (#9256).** Six more cards print "you may cast" or "you may play" with no duration, and
+left a permission behind. Each now makes its offer as it resolves, and a card not taken then can't be cast later:
+
+- Etali, Primal Storm and Improvisation Capstone offer any number of the exiled spells, whatever their own timing
+  (`effects.GrantFreeCasts` with a lapse, as Emergent Ultimatum does). Improvisation Capstone's permission had no end; its
+  file argued that this was the printed text, which was wrong.
+- Malcolm, Alluring Scoundrel offers the discarded card in one question. A discarded land asks nothing. The old yes/no
+  (`may-cast/malcolm-free-cast`) still answers in a saved game, and a yes makes today's offer.
+- Gix, Yawgmoth Praetor uses the pile offer above (ADR 0113's 2026-12-27 amendment).
+- Spawnsire of Ulamog and The Charitable Kids offer cards outside the game (ADR 0198's 2026-12-27 amendment).
+
+`GrantFreeCasts` gives no permission over a land when the casts are made during the resolution. New on-disk keys:
+`etali-primal-storm/offer-casts` and `gix-yawgmoth-praetor/offer-plays`. Saved permissions of all six still work.
