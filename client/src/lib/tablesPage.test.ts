@@ -8,6 +8,7 @@ import {
   botChipText,
   contextLine,
   filterHistory,
+  hasBotSeat,
   heldSlot,
   historyRows,
   lobbyPrimary,
@@ -637,5 +638,14 @@ describe("History (ADR 0158 §1 item 3)", () => {
     expect(moreCount(27, 6)).toBe(20);
     expect(moreCount(27, 26)).toBe(1);
     expect(moreCount(6, 6)).toBe(0);
+  });
+});
+
+describe("hasBotSeat", () => {
+  it("wants a seat that is open and not held", () => {
+    const three = [seat(0), seat(1), seat(2)];
+    expect(hasBotSeat(meta({ players: three }))).toBe(true);
+    expect(hasBotSeat(meta({ players: three, held_seats: 1 }))).toBe(false);
+    expect(hasBotSeat(meta({ players: [...three, seat(3)] }))).toBe(false);
   });
 });

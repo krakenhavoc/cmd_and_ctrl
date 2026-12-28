@@ -22,6 +22,7 @@ func init() {
 		OracleID:     "29b537f5-4d9f-40ed-b38b-e8faa2b5af7d",
 		Name:         "Splash Portal",
 		Completeness: effects.CompletenessFull,
+		Purpose:      effects.ForTargets(effects.FlickersTarget(0)),
 		Targets:      effects.TargetCreature("target creature you control", effects.YouControl()),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			for _, t := range ctx.LegalTargets() {

@@ -353,13 +353,13 @@ func removeSeat(c Config, w http.ResponseWriter, r *http.Request) error {
 		return err
 	}
 	admin := c.isAdmin(p)
-	if !CanRemoveSeat(p, meta, admin) {
-		return ErrNotSeatManager
-	}
-	// A seat taking itself off an unstarted table (#3494), the host's
-	// included. Nobody blocks themselves.
+	// Any seat may take itself off an unstarted table (#3494, #9528), the
+	// host's included. Nobody blocks themselves.
 	if meta.State == string(game.StateLobby) && p.GameID == id && p.PlayerID == playerID {
 		return leaveOwnSeat(c, w, r, p, admin, id, playerID)
+	}
+	if !CanRemoveSeat(p, meta, admin) {
+		return ErrNotSeatManager
 	}
 	// ?block=true also blocks the removed seat from this table (#2984).
 	block := r.URL.Query().Get("block") == "true"
@@ -435,6 +435,9 @@ func leaveOwnSeat(c Config, w http.ResponseWriter, r *http.Request, p auth.Princ
 		// Seen from the new session the caller is the creator, or not,
 		// rather than a seat.
 		out.GameMeta = redactMetaFor(issued, admin, id, meta)
+	} else {
+		// A guest has no session left, and the cookie still names the seat.
+		clearSessionCookie(c, w)
 	}
 	if c.SeatEvictor != nil {
 		c.SeatEvictor.EvictSeat(id, playerID)

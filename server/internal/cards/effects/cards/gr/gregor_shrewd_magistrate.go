@@ -25,7 +25,7 @@ func init() {
 		PrintedKeywords: []string{"skulk"},
 		Triggered: []game.TriggeredAbility{
 			effects.WheneverThisDealsCombatDamageToAPlayer("Gregor, Shrewd Magistrate — draw cards equal to its power",
-				effects.Do(effects.DrawForEach{Name: "its power", Count: effects.SourcePowerNow})),
+				effects.Do(effects.DrawForEach{Name: "its power", SourcePower: true, Count: effects.SourcePowerNow})),
 		},
 	})
 }

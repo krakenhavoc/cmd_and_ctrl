@@ -30,7 +30,7 @@ func init() {
 		Name:         "Against All Odds",
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseN("Choose one or both", 1, 2,
-			effects.ModeDoing("Exile target artifact or creature you control, then return it to the battlefield under its owner's control.",
+			effects.ModeWithPurpose(effects.ModeDoing("Exile target artifact or creature you control, then return it to the battlefield under its owner's control.",
 				effects.TargetPermanent("target artifact or creature you control", effects.Or(effects.Artifact(), effects.Creature()), effects.YouControl()),
 				func(_ *game.StackItem, ctx *effects.Context, occ int) error {
 					t, ok := effects.ModeTarget(ctx, occ)
@@ -38,7 +38,7 @@ func init() {
 						return nil
 					}
 					return effects.Flicker{Target: t.ID}.Apply(ctx)
-				}),
+				}), effects.ForTargets(effects.FlickersTarget(0))),
 			effects.ModeDoing("Return target artifact or creature card with mana value 3 or less from your graveyard to the battlefield.",
 				effects.TargetCardInGraveyard("target artifact or creature card with mana value 3 or less from your graveyard",
 					effects.YouOwn(), effects.Or(effects.Artifact(), effects.Creature()), effects.ManaValueLE(3)),

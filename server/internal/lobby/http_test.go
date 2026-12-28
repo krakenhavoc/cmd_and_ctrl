@@ -1309,6 +1309,41 @@ func TestStartReturns409WhenDeckMissing(t *testing.T) {
 	}
 }
 
+// TestSpectatorCannotStartTheTable: a spectator's session carries the
+// table's ID, and is no seat at it.
+func TestSpectatorCannotStartTheTable(t *testing.T) {
+	srv, l, _ := newTestHTTPStack(t)
+	meta, _ := l.Create("FNM")
+	var alice sessionResponse
+	for _, name := range []string{"Alice", "Bob"} {
+		s := decodeSession(t, postJSON(t, srv, "/games/"+meta.ID.String()+"/join", "",
+			joinRequest{InviteToken: meta.InviteToken, Name: name}), http.StatusOK)
+		if _, err := l.SetDeck(meta.ID, s.PlayerID, "deck", botDeck(20)); err != nil {
+			t.Fatal(err)
+		}
+		if name == "Alice" {
+			alice = s
+		}
+	}
+	watcher := decodeSession(t, postJSON(t, srv, "/games/"+meta.ID.String()+"/spectate", "",
+		spectateRequest{InviteToken: meta.SpectatorInvite, Name: "Watcher"}), http.StatusOK)
+
+	start := func(tok string) int {
+		resp := postJSON(t, srv, "/games/"+meta.ID.String()+"/start", tok, nil)
+		defer resp.Body.Close()
+		return resp.StatusCode
+	}
+	if got := start(watcher.Token); got != http.StatusForbidden {
+		t.Errorf("spectator start: got %d, want 403", got)
+	}
+	if got, _ := l.Get(meta.ID); got.State != string(game.StateLobby) {
+		t.Errorf("after a spectator's start the table is %q, want lobby", got.State)
+	}
+	if got := start(alice.Token); got != http.StatusOK {
+		t.Errorf("seat start: got %d, want 200", got)
+	}
+}
+
 // TestUploadDeckViaMoxfieldURL covers the S06.5 URL-import happy
 // path end-to-end: POST /games/{id}/decks with format: "url" and a
 // Moxfield deck URL. The upstream is stubbed via httptest.Server +

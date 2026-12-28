@@ -31,8 +31,8 @@ func init() {
 		PrintedKeywords: []string{"vigilance"},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(
-				effects.AtYourEndStep("Don & Leo, Problem Solvers — exile up to one artifact and up to one creature you control, then return them",
-					donAndLeoFlicker),
+				bothFlicker(effects.AtYourEndStep("Don & Leo, Problem Solvers — exile up to one artifact and up to one creature you control, then return them",
+					donAndLeoFlicker)),
 				effects.Clauses(
 					effects.TargetPermanent("up to one target artifact you control", effects.Artifact(), effects.YouControl()).WithCount(0, 1),
 					effects.TargetPermanent("up to one target creature you control", effects.Creature(), effects.YouControl()).WithCount(0, 1),
@@ -58,4 +58,10 @@ func donAndLeoFlicker(g *game.Game, item *game.StackItem) error {
 		return nil
 	}
 	return g.ExileCardsKeyedForEffect(ids, ctx.ItemTail(effects.BragoReturn))
+}
+
+// bothFlicker declares both of the trigger's clauses as flickers (#8223).
+func bothFlicker(t game.TriggeredAbility) game.TriggeredAbility {
+	t.Purpose.Targets = game.ForTargets(effects.FlickersTarget(0), effects.FlickersTarget(1))
+	return t
 }
