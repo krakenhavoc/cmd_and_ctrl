@@ -1,0 +1,2 @@
+date,tool,rev,table,seats,games,estimate,note
+2026-12-27T22:10:49Z,strength,feat/bot-r11-bot260-1@a8b1544ab5b1,"mono-black-aristocrats,esper-control,orzhov-aristocrats,golgari-reanimator;dsc-death-toll,blc-squirreled-away,lcc-blood-rites,esper-control;orzhov-aristocrats,mono-black-aristocrats,blc-peace-offering,dsc-death-toll",4,48,0,heuristic vs heuristic-without:HeldRemovalBeforeSacrifice+EntersRemovalDooms

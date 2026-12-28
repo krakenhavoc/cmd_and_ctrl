@@ -23,15 +23,11 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.AtYourUpkeep("Spindrift Drake — sacrifice this creature unless you pay {U}",
-				func(g *game.Game, item *game.StackItem) error {
-					return effects.UpkeepPayUnless{
-						Chooser:  item.Controller,
-						Cost:     "{U}",
-						Question: "Spindrift Drake — pay {U} or sacrifice Spindrift Drake?",
-						Else:     effects.UpkeepSacrificeSource,
-					}.Apply(effects.NewContext(g, item))
-				}),
+			effects.AtYourUpkeep("Spindrift Drake — sacrifice this creature unless you pay {U}", effects.Do(effects.UpkeepPayUnless{
+				Cost:     "{U}",
+				Question: "Spindrift Drake — pay {U} or sacrifice Spindrift Drake?",
+				Else:     effects.UpkeepSacrificeSource,
+			})),
 		},
 	})
 }

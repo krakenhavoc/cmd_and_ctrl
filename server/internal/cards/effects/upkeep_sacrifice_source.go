@@ -20,12 +20,9 @@ var UpkeepSacrificeSource = PayUnlessElse("pay-unless/upkeep-sacrifice-source",
 // Vaevictis Asmadi, Nicol Bolas) share it; Haazda Shield Mate and Krosan
 // Cloudscraper are the same shape written out.
 func UpkeepSacrificeUnlessYouPay(name, cost string) game.TriggeredAbility {
-	return AtYourUpkeep(name+" — sacrifice unless you pay "+cost, func(g *game.Game, item *game.StackItem) error {
-		return UpkeepPayUnless{
-			Chooser:  item.Controller,
-			Cost:     cost,
-			Question: name + " — pay " + cost + " or sacrifice " + name + "?",
-			Else:     UpkeepSacrificeSource,
-		}.Apply(NewContext(g, item))
-	})
+	return AtYourUpkeep(name+" — sacrifice unless you pay "+cost, Do(UpkeepPayUnless{
+		Cost:     cost,
+		Question: name + " — pay " + cost + " or sacrifice " + name + "?",
+		Else:     UpkeepSacrificeSource,
+	}))
 }

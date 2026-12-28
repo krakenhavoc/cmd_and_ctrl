@@ -182,5 +182,5 @@ func (st *state) reanimatedThreat(cfg Config, c *protocol.CardView, it *protocol
 	if !ok {
 		return 0, false
 	}
-	return v * st.leaderBoost(cfg, it.Controller), true
+	return v * st.answerBoost(cfg, it.Controller), true
 }

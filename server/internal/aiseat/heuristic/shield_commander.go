@@ -30,13 +30,42 @@ import (
 // The first main phase, a first equip, a move between two creatures that are
 // not the commander, and an Equipment that grants anything else keep their
 // rules.
+//
+// judged115 (#9259, Config.ShieldCommanderBeforeCombat): the first main
+// phase is judged the same way for a move off the commander when the haste
+// the Equipment grants buys neither creature an attack: the new host can
+// attack without it and the commander did not enter this turn. In seed
+// 11500101 the move rule's body comparison took Lightning Greaves off
+// Aurelia, the Law Above before each combat onto the Phyrexian Germ under
+// Kaldra Compleat, which has haste and indestructible of its own, and this
+// rule put them back after it:
+// two equips a turn, and the commander without shroud through her own
+// combat. A move onto a creature that needs the haste is still
+// haste_equip_move.go's. With the switch on, in both main phases, each
+// creature's worth leaves out what its Equipment grants it, since the
+// Equipment stays on the battlefield when its host is removed: the Germ
+// is worth its own 0/0 body, not Kaldra's 5/5 with four keywords.
 
 // shieldAfterCombat judges an equip that moves src to or from the bot's
 // commander after its combat. ruled is true when this rule, not idleEquip,
 // judges the move; pays is then whether the shield is worth more on the new
 // host, net of the mana.
 func (p *Policy) shieldAfterCombat(st *state, src *protocol.CardView, cp activateParams, mana int) (pays, ruled bool) {
-	if !p.cfg.ShieldCommanderAfterCombat || src == nil || src.Controller != st.me || !st.myTurn || st.step != "postcombat_main" {
+	if src == nil || src.Controller != st.me || !st.myTurn {
+		return false, false
+	}
+	before := false
+	switch st.step {
+	case "postcombat_main":
+		if !p.cfg.ShieldCommanderAfterCombat {
+			return false, false
+		}
+	case "precombat_main", "begin_combat":
+		if !p.cfg.ShieldCommanderBeforeCombat {
+			return false, false
+		}
+		before = true
+	default:
 		return false, false
 	}
 	row := rowAt(src, cp.AbilityIndex)
@@ -52,6 +81,13 @@ func (p *Policy) shieldAfterCombat(st *state, src *protocol.CardView, cp activat
 	if mine(host) == mine(target) {
 		return false, false
 	}
+	// Before combat, only a move off the commander whose haste neither
+	// creature needs. A move onto it keeps the move rule, which lets a
+	// creature cast this turn take the Greaves for its attack.
+	if before && (!mine(host) || target.SummoningSick && !hasKeyword(target, "haste") ||
+		host.SummoningSick || st.enteredThisTurn(host.InstanceID)) {
+		return false, false
+	}
 	g, ok := shieldOnlyGrant(src)
 	if !ok {
 		return false, false
@@ -61,6 +97,13 @@ func (p *Policy) shieldAfterCombat(st *state, src *protocol.CardView, cp activat
 		return false, false
 	}
 	worth := func(c *protocol.CardView) float64 {
+		// With Config.ShieldCommanderBeforeCombat each host is worth what
+		// it is without its Equipment, which stays when the host goes: a
+		// Germ is a 0/0, not Kaldra Compleat's 5/5. Both phases read it so,
+		// or the Greaves would move one way before combat and back after.
+		if p.cfg.ShieldCommanderBeforeCombat {
+			c = st.withoutEquipmentGrants(c)
+		}
 		bare := *c
 		bare.Tapped, bare.SummoningSick = false, false
 		bare.Abilities = slices.DeleteFunc(slices.Clone(c.Abilities), func(kw string) bool {

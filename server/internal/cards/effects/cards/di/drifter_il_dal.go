@@ -23,14 +23,11 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"shadow"},
 		Triggered: []game.TriggeredAbility{
-			effects.AtYourUpkeep("Drifter il-Dal — sacrifice unless you pay {U}", func(g *game.Game, item *game.StackItem) error {
-				return effects.UpkeepPayUnless{
-					Chooser:  item.Controller,
-					Cost:     "{U}",
-					Question: "Drifter il-Dal — pay {U} or sacrifice Drifter il-Dal?",
-					Else:     effects.UpkeepSacrificeSource,
-				}.Apply(effects.NewContext(g, item))
-			}),
+			effects.AtYourUpkeep("Drifter il-Dal — sacrifice unless you pay {U}", effects.Do(effects.UpkeepPayUnless{
+				Cost:     "{U}",
+				Question: "Drifter il-Dal — pay {U} or sacrifice Drifter il-Dal?",
+				Else:     effects.UpkeepSacrificeSource,
+			})),
 		},
 	})
 }

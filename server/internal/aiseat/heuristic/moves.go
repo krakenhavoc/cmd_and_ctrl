@@ -58,6 +58,11 @@ func (p *Policy) valueOf(st *state, m legal.Move) (float64, string) {
 	// #9045 (target_punish.go): and what its targets' own "becomes the
 	// target" triggers take from the bot.
 	v, reason = p.chargeTargetPunish(st, m, v, reason)
+	// #9776 (shuffle_known_top.go): and the known top card its shuffle
+	// gives up (valueOfChoice charges a choice's).
+	if m.Kind != legal.KindChoice {
+		v, reason = p.chargeShuffledTop(st, m, v, reason)
+	}
 	// #9415 (entry_punisher.go): and a creature whose entering is the bot's
 	// last life under an opponent's Blood Seeker.
 	return p.refuseFatalEntry(st, m, v, reason)
@@ -2011,6 +2016,11 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 			// #6703: a counted sweep at its count on this board, and the
 			// target it spares.
 			ps.sweeps, ps.sweepSpares = st.countedSweeps(ps.sweeps, cp.Targets)
+		}
+		if len(ps.sweeps) > 0 {
+			// #9123: a sweep that spares the type the bot names, at the
+			// type it would name (chosen_type_sweep.go).
+			ps.sweeps, ps.sweepSpares = p.chosenTypeSweeps(st, ps.sweeps, ps.sweepSpares)
 		}
 		// #2469: a land swap is priced by what it nets. The lands that
 		// replace the sacrificed ones are untapped lands, ManaSource

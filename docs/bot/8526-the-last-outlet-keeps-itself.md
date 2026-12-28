@@ -27,5 +27,19 @@ a wipe, removal, or a block it loses) costs nothing more, and #7853's
 
 **Unchanged.** It adds nothing when another outlet stays, when no death payoff
 or no other creature stays, or when the sacrifice isn't of an outlet. The
-drain-kill search (`drain_win.go`) chooses its own order, and edict picks
-(`sacrificeLoss`) don't read it.
+drain-kill search (`drain_win.go`) chooses its own order.
+
+**Edicts too (#9261).** `Config.EdictKeepsLastOutlet` (`edictOutletKeep` in
+`last_outlet.go`; off: `heuristic-without:EdictKeepsLastOutlet`) charges the
+same price in an edict's pick. Both `choices.go` paths read it: the
+`sacrifice_choice` kind and the `choose_cards` prompt whose destination is a
+sacrifice. Those paths price the creature given up by `sacrificeLoss`, not
+`sacrificeCost`, so before this an edict saw the outlet as only its body. The
+prompt's options carry no ability rows, so the pick is read off the
+battlefield. In judged114, seed 11410106 round 5, `mono-black-aristocrats`
+gave Viscera Seer, its only outlet beside Syr Konrad, to its own Accursed
+Marauder's edict over the spent Marauder (−1.75 against −2.35). At seed
+11410100 round 13, it did the same beside Falkenrath Noble and Konrad. With
+the switch it gives up the Marauder in both
+(`judged-09f6d6b1-778-s2`, `judged-e3f7eafe-2422-s0`). The measurement is in
+[3615-judged-positions-judged114.md](../bot-measurements/3615-judged-positions-judged114.md).

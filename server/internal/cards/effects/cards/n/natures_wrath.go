@@ -23,15 +23,11 @@ func init() {
 		Name:         "Nature's Wrath",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.AtYourUpkeep("Nature's Wrath — sacrifice this enchantment unless you pay {G}",
-				func(g *game.Game, item *game.StackItem) error {
-					return effects.UpkeepPayUnless{
-						Chooser:  item.Controller,
-						Cost:     "{G}",
-						Question: "Nature's Wrath — pay {G} or sacrifice it?",
-						Else:     effects.UpkeepSacrificeSource,
-					}.Apply(effects.NewContext(g, item))
-				}),
+			effects.AtYourUpkeep("Nature's Wrath — sacrifice this enchantment unless you pay {G}", effects.Do(effects.UpkeepPayUnless{
+				Cost:     "{G}",
+				Question: "Nature's Wrath — pay {G} or sacrifice it?",
+				Else:     effects.UpkeepSacrificeSource,
+			})),
 			effects.TriggerEdict(effects.OldB820PermanentEntersMatching("Nature's Wrath — that player sacrifices an Island or blue permanent of their choice",
 				"an Island or blue permanent", effects.OldB820IslandOrBlue)),
 			effects.TriggerEdict(effects.OldB820PermanentEntersMatching("Nature's Wrath — that player sacrifices a Swamp or black permanent of their choice",

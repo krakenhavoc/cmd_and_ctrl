@@ -26,14 +26,11 @@ func init() {
 		Name:         "Earthlink",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.AtYourUpkeep("Earthlink — sacrifice this enchantment unless you pay {2}", func(g *game.Game, item *game.StackItem) error {
-				return effects.UpkeepPayUnless{
-					Chooser:  item.Controller,
-					Cost:     "{2}",
-					Question: "Earthlink — pay {2} or sacrifice this enchantment?",
-					Else:     effects.UpkeepSacrificeSource,
-				}.Apply(effects.NewContext(g, item))
-			}),
+			effects.AtYourUpkeep("Earthlink — sacrifice this enchantment unless you pay {2}", effects.Do(effects.UpkeepPayUnless{
+				Cost:     "{2}",
+				Question: "Earthlink — pay {2} or sacrifice this enchantment?",
+				Else:     effects.UpkeepSacrificeSource,
+			})),
 			effects.On(game.EventLTB, func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
 				_, ok := effects.DiedCreature(ev, g)
 				return ok
