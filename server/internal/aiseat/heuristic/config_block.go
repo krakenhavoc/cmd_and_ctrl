@@ -591,6 +591,15 @@ type BlockConfig struct {
 	// the arena's `heuristic-without:HeldFogPaysColors`) only the mana
 	// value is compared with the open mana.
 	HeldFogPaysColors bool
+	// HeldFogReadsFullShields counts, for BlockHeldFog, every shield the
+	// cast side's Policy.shieldSpell casts against lethal combat damage
+	// (block_fog.go, #9884): Take the Bait declares `combat_grant` beside
+	// `prevent`, so the strict isShieldSpell turned it away, and the bot
+	// chumped with its commander at 7 life, then cast Take the Bait,
+	// which prevented the damage anyway (data147, seed 14711402). Off
+	// (the baseline and `heuristic-without:HeldFogReadsFullShields`) only
+	// a spell that declares nothing but defensive answers counts.
+	HeldFogReadsFullShields bool
 	// SplitHalfCasts reads a cast of a split card's front half as that
 	// half's name, types and cost, not both halves joined (split_half.go,
 	// #7879): Commit // Memory's Commit was priced as a ten-mana spell and
@@ -1008,6 +1017,8 @@ func blockDefaults(c *BlockConfig) {
 	c.HeldFogReadsCantCast = true
 	// data66: a Fog the open mana's colours can't pay is no Fog.
 	c.HeldFogPaysColors = true
+	// #9884: and a Fog that does something else too is a Fog.
+	c.HeldFogReadsFullShields = true
 	// #7879: a split card's front half is cast as that half.
 	c.SplitHalfCasts = true
 	// blocks1: a double striker's second hit in a block.
@@ -1136,6 +1147,7 @@ func blockBaseline(c *BlockConfig) {
 	c.BlockSetReadsShields = false
 	c.HeldFogReadsCantCast = false
 	c.HeldFogPaysColors = false
+	c.HeldFogReadsFullShields = false
 	c.SplitHalfCasts = false
 	c.BlockDoubleStrike = false
 	c.BlockFirstStrikeTramples = false

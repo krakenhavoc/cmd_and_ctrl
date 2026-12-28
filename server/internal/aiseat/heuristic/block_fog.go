@@ -37,6 +37,12 @@ import (
 // of the bot's open mana colour by colour (payMana), not only counted: a
 // {G} Fog behind one untapped Clifftop Retreat is no Fog, since the land
 // makes R or W. Off, a card whose mana value is within the open mana is.
+//
+// With Config.HeldFogReadsFullShields (#9884) a shield is whatever
+// Policy.shieldSpell, the cast side's test, accepts: Take the Bait's
+// `combat_grant` beside its `prevent` no longer hides it, so the bot
+// doesn't chump with its commander and then cast it anyway. Off, only
+// isShieldSpell's purely defensive spells count.
 func (p *Policy) heldCombatFog(st *state) bool {
 	if !p.cfg.BlockHeldFog || !p.cfg.PriceShieldSaves || st.seat == nil || st.myTurn || p.shieldOnStack(st) {
 		return false
@@ -48,7 +54,7 @@ func (p *Policy) heldCombatFog(st *state) bool {
 	}
 	for i := range st.seat.Hand.Cards {
 		c := &st.seat.Hand.Cards[i]
-		if !instantSpeed(c) || !isShieldSpell(c, castParams{}) || !c.Purpose.Declares("prevent") {
+		if !instantSpeed(c) || !p.heldFogShield(c) || !c.Purpose.Declares("prevent") {
 			continue
 		}
 		if p.cfg.HeldFogReadsCantCast && c.CantCast != "" {
@@ -71,4 +77,14 @@ func (p *Policy) heldCombatFog(st *state) bool {
 // player's combat: an instant, or a card with flash.
 func instantSpeed(c *protocol.CardView) bool {
 	return strings.Contains(strings.ToLower(c.TypeLine), "instant") || hasKeyword(c, "flash")
+}
+
+// heldFogShield is the shield test heldCombatFog applies to a card in
+// hand: Policy.shieldSpell with Config.HeldFogReadsFullShields, else
+// isShieldSpell (#9884).
+func (p *Policy) heldFogShield(c *protocol.CardView) bool {
+	if p.cfg.HeldFogReadsFullShields {
+		return p.shieldSpell(c, castParams{})
+	}
+	return isShieldSpell(c, castParams{})
 }
