@@ -218,7 +218,8 @@ func (p *Policy) counterChance(st *state, o *SeatEval) float64 {
 	if open < 2 {
 		chance *= counterOneManaShare
 	}
-	return chance
+	// #9957 (counter_spent.go): the share of it that is spent.
+	return p.counterSpent(chance)
 }
 
 // counterRisk is the chance at least one opponent counters the bot's next

@@ -688,6 +688,14 @@ type BodyConfig struct {
 	// (counter_known.go, #8425). Off (the baseline and the arena's
 	// `heuristic-without:ReadKnownCounters`) it is one more unseen card.
 	ReadKnownCounters bool
+	// CounterRiskSpent prices WaryOfOpenCounters' unseen-card chance as
+	// the chance a counter is spent on the key spell, a measured share of
+	// the chance one is held (counter_spent.go, #9957): at heuristic
+	// tables a held counter met the bot's key spell about a third as often
+	// as the estimate said. A counter the bot knows of (ReadKnownCounters)
+	// keeps its own share. Off (the baseline and the arena's
+	// `heuristic-without:CounterRiskSpent`) the held chance is the risk.
+	CounterRiskSpent bool
 	// CounterWaitCountsQueue gives WaryOfOpenCounters' wait test a key
 	// spell's two-turn value when another key spell waits in hand and
 	// next turn's mana pays only one of them (counter_wary_queue.go,
@@ -1205,6 +1213,8 @@ func bodyDefaults(c *BodyConfig) {
 	c.WaryOfOpenCounters = true
 	// #8425: and reads the counters it knows are in a hand.
 	c.ReadKnownCounters = true
+	// #9957: and an unseen counter is priced at the share that is spent.
+	c.CounterRiskSpent = true
 	// #8459: and two waiting key spells count the turn's queue.
 	c.CounterWaitCountsQueue = true
 	c.CounterHoldCastsRock = true
@@ -1401,6 +1411,7 @@ func bodyBaseline(c *BodyConfig) {
 	c.PriceTeamBaseXHand = false
 	c.WaryOfOpenCounters = false
 	c.ReadKnownCounters = false
+	c.CounterRiskSpent = false
 	c.CounterWaitCountsQueue = false
 	c.CounterHoldCastsRock = false
 	c.CounterWaitBaitsPair = false
