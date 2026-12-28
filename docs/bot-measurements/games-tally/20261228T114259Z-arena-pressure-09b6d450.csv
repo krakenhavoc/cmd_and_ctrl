@@ -1,0 +1,2 @@
+date,tool,rev,table,seats,games,estimate,note
+2026-12-28T11:42:59Z,arena-pressure,feat/bot-r11-bot282-1@a6f7cf290aec,commander,4,12,0,heuristic heuristic-without:TapDrawCreaturesWait+EvasionGrantsWaitForCombat heuristic heuristic-without:TapDrawCreaturesWait+EvasionGrantsWaitForCombat
