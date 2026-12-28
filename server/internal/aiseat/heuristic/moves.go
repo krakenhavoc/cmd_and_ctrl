@@ -2055,6 +2055,8 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		// enters (doomed_cast_body.go).
 		if !ps.doomedBody {
 			v += p.landfallCastValue(st, card)
+			// #9555 (filter_rows.go): a mana permanent that makes no extra mana.
+			v += p.filterRowsCastValue(card)
 			// #6595: an engine is also worth what its declared rows and
 			// counter statics yield over the next turns (engine_yield.go).
 			v += p.engineYieldValue(st, card)

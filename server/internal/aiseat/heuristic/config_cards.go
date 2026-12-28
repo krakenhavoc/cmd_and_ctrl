@@ -379,6 +379,13 @@ type CardFlowConfig struct {
 	// `heuristic-without:XCardsByMana`) it is priced at X = 0: Walking
 	// Ballista is a free 0/0.
 	XCardsByMana bool
+	// FilterRowsPriced has a cast of an artifact or enchantment whose mana
+	// abilities make no extra mana a turn (Barrels of Blasting Jelly's
+	// filter, Dragonbroods' Relic's creature tap) priced by its other
+	// abilities rather than as a mana source (filter_rows.go, #9555). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:FilterRowsPriced`.
+	FilterRowsPriced bool
 	// DrawKeepsInstants has that price give an instant the bot can cast at
 	// least a card (Weights.Hand), as a card picked into hand has
 	// (libraryPickValue, #7331): a one-mana Swords to Plowshares was worth
@@ -644,6 +651,8 @@ func cardFlowDefaults(c *CardFlowConfig) {
 	c.LateSmallBodies = true
 	// #9420: Walking Ballista is no 0/0 for nothing.
 	c.XCardsByMana = true
+	// #9555: a card a filter artifact draws is worth the cast.
+	c.FilterRowsPriced = true
 	// #7331: an instant it can cast is worth a card.
 	c.DrawKeepsInstants = true
 	// #6593: a draw of X, of a count or of a pile is priced by its
@@ -783,6 +792,7 @@ func cardFlowBaseline(c *CardFlowConfig) {
 	c.DrawFitsMana = false
 	c.LateSmallBodies = false
 	c.XCardsByMana = false
+	c.FilterRowsPriced = false
 	c.DrawKeepsInstants = false
 	c.PriceCountedDraws = false
 	c.PriceSubtypeCountedDraws = false
