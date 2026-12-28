@@ -203,10 +203,15 @@ test.describe("a team's second player (#9322)", () => {
 
       // --- the hit lands on the other team -----------------------------
       const life = lifeOf(t1.snapshot(), cara);
+      // Once the team's attack is declared, the active seat (Ann) gets
+      // priority (ADR 0248 §7, #9438), so Ben's Next is disabled until she
+      // passes. An untimed click waited on it for the whole test (#9962).
+      // passOthers passes for Ann, and Ben's browser carries on from there.
       await dock
         .getByRole("button", { name: /^(Next|Done|Attack|Pass)/ })
         .first()
-        .click();
+        .click({ timeout: 2_000 })
+        .catch(() => undefined);
       await passOthers(benHolds("postcombat_main"), "Ben's second main phase");
       expect(lifeOf(t1.snapshot(), cara)).toBe(life - 2);
 
