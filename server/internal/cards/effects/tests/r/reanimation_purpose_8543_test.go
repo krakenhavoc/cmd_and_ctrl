@@ -79,7 +79,8 @@ func TestTargetedReanimationDeclaresItReanimates(t *testing.T) {
 
 // What the terms leave to the card: Sheoldred's Restoration still loses
 // the life unkicked, Dose of Dawnglow still makes a blocker, the forecast
-// row returns under the same limit, and Torrent of Souls promises nothing.
+// row returns under the same limit, and Torrent of Souls returns only
+// if {B} was spent (#8937).
 func TestReturnTermsBesideTheRestOfTheCard(t *testing.T) {
 	spec := func(oracle string) effects.Spec {
 		s, ok := effects.Lookup(oracle)
@@ -101,8 +102,11 @@ func TestReturnTermsBesideTheRestOfTheCard(t *testing.T) {
 	if e := spec("e1e5592c-3605-4069-89d0-b462dec83516").Purpose.EmptyWhen; e != game.EmptyWithoutTargets {
 		t.Errorf("Proclamation of Rebirth's EmptyWhen is %q, want without_targets", e)
 	}
-	if ts := spec("3ec1b309-8c26-4dc4-b4c3-f97c2c3f8a68").Purpose.Targets; ts != nil {
-		t.Errorf("Torrent of Souls declares %+v: say how a reader learns that {B} will be spent first", ts.List())
+	// #8937: a reader learns that {B} must be spent from the terms'
+	// SpentColor, so Torrent of Souls declares its return under it.
+	torrent := []game.TargetPurpose{effects.ReanimatesUnder(0, game.ReturnTerms{SpentColor: "B"})}
+	if ts := spec("3ec1b309-8c26-4dc4-b4c3-f97c2c3f8a68").Purpose.Targets; ts == nil || !reflect.DeepEqual(ts.List(), torrent) {
+		t.Errorf("Torrent of Souls does not declare %+v", torrent)
 	}
 }
 
