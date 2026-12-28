@@ -1,8 +1,6 @@
 package cardsth
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -17,10 +15,15 @@ import (
 //	 it's the first combat phase of your turn, there is an additional
 //	 combat phase after this phase."
 //
-// Melee has no engine keyword, so it is written out as its own attack
-// trigger: it counts the distinct players the controller's attackers are
-// aimed at, read as the trigger resolves (the whole declaration is made
-// by then), and Tifa gets that many +1/+1. The damage trigger is the
+// Melee is written out as its own attack trigger (it predates the engine
+// keyword, melee.go, and the row is kept so a trigger already on the stack
+// keeps its catalog ref). It counts the opponents attacked this combat as
+// the engine's melee does (Game.OpponentsAttackedThisCombat), read as the
+// trigger resolves, and Tifa gets that many +1/+1. The count is the combat's
+// attack records: a creature put onto the battlefield attacking (Shredder's
+// copies) never "attacked" (CR 508.4) and adds no one, an attack on a
+// planeswalker or battle counts no player, and an attacker that has since
+// left combat still counts (#9904). The damage trigger is the
 // shared one-per-player shape over power 7 or greater, read off the
 // damage source. The extra combat is added only in the turn's first
 // combat phase, so an added phase does not add another.
@@ -34,16 +37,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.WheneverThisAttacks("Tifa, Martial Artist — Melee: +1/+1 until end of turn for each opponent you attacked this combat",
 				func(g *game.Game, item *game.StackItem) error {
-					attacked := map[uuid.UUID]bool{}
-					for _, c := range g.BattlefieldCardsForEffect() {
-						if c.Controller != item.Controller || c.AttackingTarget == uuid.Nil {
-							continue
-						}
-						if p := g.DefendingPlayerForAttackForEffect(c.AttackingTarget); p != uuid.Nil && g.IsOpponent(item.Controller, p) {
-							attacked[p] = true
-						}
-					}
-					n := len(attacked)
+					n := g.OpponentsAttackedThisCombat(item.Controller)
 					if n == 0 || !effects.OnBattlefield(g, item.SourceCardID) {
 						return nil
 					}
