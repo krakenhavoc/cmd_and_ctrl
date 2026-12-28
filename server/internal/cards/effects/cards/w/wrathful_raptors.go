@@ -40,7 +40,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{{
 			Watches:    []game.EventKind{game.EventDealDamage},
 			Key:        "Wrathful Raptors — the damaged Dinosaur deals that much damage to any non-Dinosaur target",
-			Purpose:    game.Purpose{ReflectsDamageOf: "dinosaur"},
+			Purpose:    game.Purpose{ReflectsDamageOf: "dinosaur", Targets: game.ForTargets(effects.ThatMuchDamageToTarget(0))},
 			AtBatchEnd: effects.ThatMuchDamage(),
 			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B24SubtypeYouControlDealtDamage(ev, source, g, source.TextSubtype("Dinosaur"))

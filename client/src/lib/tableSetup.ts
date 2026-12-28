@@ -39,6 +39,13 @@ export type SetupSettings = Partial<TableSettingsView> & {
    * otherwise start at 30 (#9355).
    */
   starting_life_chosen?: boolean;
+  /**
+   * An Emperor table's layout (CR 809.6, ADR 0250 §12). The server saves
+   * it in every setup but the lobby offers only two teams of three, so a
+   * table's view does not carry it.
+   */
+  emperor_team_size?: number;
+  emperor_teams?: number;
 };
 
 /** A remembered setup, as GET /me/setup serves it. */
@@ -102,7 +109,7 @@ type SettingLine = "quiet" | { group: "options" | "rules"; say: (s: SetupSetting
 const option = (say: (s: SetupSettings) => string): SettingLine => ({ group: "options", say });
 const rule = (say: (s: SetupSettings) => string): SettingLine => ({ group: "rules", say });
 
-export const SETUP_LINES: Record<keyof SetupSettings, SettingLine> = {
+export const SETUP_LINES: Record<keyof Required<SetupSettings>, SettingLine> = {
   // ADR 0222 §1: a setup of another format says so first, and its
   // starting life is compared with that format's.
   format: option((s) => {
@@ -147,6 +154,10 @@ export const SETUP_LINES: Record<keyof SetupSettings, SettingLine> = {
     const n = s.free_mulligans ?? 0;
     return n > 0 ? `${n} free mulligan${n === 1 ? "" : "s"}` : "";
   }),
+  // ADR 0250 §12: larger Emperor teams aren't offered yet, so a setup
+  // holds only the default layout, which says nothing.
+  emperor_team_size: "quiet",
+  emperor_teams: "quiet",
   undo_limit: "quiet",
   undo_scope: "quiet",
   away_after: "quiet",

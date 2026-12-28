@@ -50,6 +50,7 @@ func init() {
 			},
 			Targets:    effects.TargetAny(),
 			Key:        label,
+			Purpose:    effects.ForTargets(effects.ThatMuchDamageToTarget(0)), // #9418
 			AtBatchEnd: effects.ThatMuchDamage(),
 			Build: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) *game.StackItem {
 				item := game.NewTriggeredItem(source, label)

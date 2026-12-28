@@ -25,11 +25,10 @@ import (
 // first exhaust ability you activate this turn, whatever permanent it is
 // on, and is then used up; it ends with the turn if none comes. A mana
 // ability never goes on the stack and is announced as a different event,
-// so it neither fires nor uses up the trigger. The copy is made while the
-// exhaust ability is still on the stack, keeps its X, and may get new
-// targets; a copy is not activated, so it neither fires another Automaton
-// nor spends the exhaust. An exhaust ability that has already left the
-// stack when the trigger resolves is not copied.
+// so it neither fires nor uses up the trigger. The copy keeps
+// the exhaust ability's X and may get new targets; a copy is not activated, so it neither fires another Automaton
+// nor spends the exhaust. An exhaust ability countered in response is
+// copied as it last existed on the stack (CR 608.2h).
 //
 // No simplification.
 func init() {
@@ -86,5 +85,6 @@ func pitAutomatonCopy(g *game.Game, item *game.StackItem) error {
 		Controller:       item.Controller,
 		Count:            1,
 		ChooseNewTargets: true,
+		FromLastKnown:    true,
 	}.Apply(ctx)
 }

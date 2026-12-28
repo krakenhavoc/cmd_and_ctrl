@@ -14,8 +14,8 @@ import (
 //	 creature."
 //
 // Corpse Explosion's cost and read: the caster names the card as the spell is
-// cast (CR 601.2b, 601.2h) and the power is read from the card where the cost
-// left it, in exile (a power of 0 or less deals no damage, CR 120.8). The
+// cast (CR 601.2b, 601.2h) and the power is the card's as it last existed in
+// the graveyard (a power of 0 or less deals no damage, CR 120.8). The
 // target is judged again as the spell resolves (CR 608.2b).
 //
 // No simplification.
@@ -30,12 +30,7 @@ func init() {
 		}),
 		Targets: effects.TargetCreature("target creature"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
-			power := 0
-			for _, id := range ctx.Exiled() {
-				if c, ok := ctx.Game.LookupCardForEffect(id); ok {
-					power = max(ctx.Game.PowerAnywhereForEffect(c), 0) // a * too (CR 208.2a)
-				}
-			}
+			power := ctx.ExiledCardPower()
 			if power <= 0 {
 				return nil
 			}

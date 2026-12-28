@@ -25,12 +25,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.WheneverYouCast(effects.Or(effects.Instant(), effects.Sorcery()),
 				"Blistercoil Weird — gets +1/+1 until end of turn. Untap it",
-				func(g *game.Game, item *game.StackItem) error {
-					if err := effects.ThisGetsUntilEndOfTurn(1, 1, "Blistercoil Weird — +1/+1")(g, item); err != nil {
-						return err
-					}
-					return effects.UntapThisPermanentEffect(g, item)
-				}),
+				effects.Do(effects.ThisGetsUntilEOT{Power: 1, Toughness: 1, Label: "Blistercoil Weird — +1/+1"}, effects.UntapThis{})),
 		},
 	})
 }

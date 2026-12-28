@@ -27,7 +27,7 @@ func init() {
 		PrintedKeywords: []string{"trample"},
 		Activated: []effects.ActivatedAbility{
 			effects.Renew("{1}{G}", "Put a +1/+1 counter and a trample counter on target creature.",
-				effects.TargetCreature("target creature"), championOfDusanRenew),
+				effects.Beneficial(effects.TargetCreature("target creature")), championOfDusanRenew),
 		},
 	})
 }

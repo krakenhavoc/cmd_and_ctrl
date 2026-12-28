@@ -25,9 +25,9 @@ import (
 // an ordinary TargetRef, and a watcher on an activation reads it off
 // game.Event.StackItemID.
 //
-// An ability that is no longer on the stack — countered, or already
-// resolved, in response — is skipped silently, which is the same
-// outcome CopySpell gives for a spell that left. So is a MANA
+// An ability that is no longer on the stack is skipped silently, unless
+// FromLastKnown is set and it was countered this turn: the same outcomes
+// CopySpell gives for a spell that left. So is a MANA
 // ability: it never used the stack (CR 605.3b), so there is nothing
 // to find, and Rings of Brighthearth's "if it isn't a mana ability"
 // needs no clause of its own.
@@ -48,6 +48,12 @@ type CopyAbility struct {
 	// print it; the engine skips the prompt anyway when the copied
 	// ability has no target clause.
 	ChooseNewTargets bool
+
+	// FromLastKnown copies an ability that was countered as it last
+	// existed on the stack (CR 608.2h). Set it on an effect that names the
+	// ability without targeting it, "copy that ability"; leave it off one
+	// that targets the ability (CR 608.2b). CopySpell.FromLastKnown's twin.
+	FromLastKnown bool
 }
 
 func (c CopyAbility) Apply(ctx *Context) error {
@@ -59,8 +65,12 @@ func (c CopyAbility) Apply(ctx *Context) error {
 	if controller == uuid.Nil {
 		controller = ctx.Controller()
 	}
+	copyIt := ctx.Game.CopyAbilityForEffect
+	if c.FromLastKnown {
+		copyIt = ctx.Game.CopyLastKnownAbilityForEffect
+	}
 	for i := 0; i < n; i++ {
-		err := ctx.Game.CopyAbilityForEffect(c.ItemID, controller, c.ChooseNewTargets)
+		err := copyIt(c.ItemID, controller, c.ChooseNewTargets)
 		if err == game.ErrCardNotFound || err == game.ErrInvalidParam {
 			// The ability left the stack, was a mana ability that was
 			// never on it, or the id named a spell. The copies
@@ -165,7 +175,8 @@ func AbilityFromSource(pred CardPredicate) AbilityPredicate {
 // named a stack item (Event.StackItemID): Illusionist's Bracers off an
 // activation, Aboleth Spawn off a triggered ability being put on the
 // stack (#4092). The copy is the trigger controller's (CR 707.10b).
-// An event with no item, or an item gone from the stack, copies
+// The ability isn't targeted, so one countered in response is copied as
+// it last existed on the stack (CR 608.2h). An event with no item copies
 // nothing.
 func CopyTheTriggeringAbility(g *game.Game, item *game.StackItem) error {
 	ctx := NewContext(g, item)
@@ -177,5 +188,6 @@ func CopyTheTriggeringAbility(g *game.Game, item *game.StackItem) error {
 		ItemID:           ability,
 		Controller:       item.Controller,
 		ChooseNewTargets: true,
+		FromLastKnown:    true,
 	}.Apply(ctx)
 }

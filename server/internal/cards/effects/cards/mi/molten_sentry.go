@@ -16,10 +16,10 @@ import (
 // The flip is the uncalled kind (CR 705.2: only the face matters; no one wins
 // or loses it), made as the creature enters (CR 614.12) through Game.
 // FlipCoinsForEffect, so a coin-flip rule (Krark's Thumb) applies. The result
-// is a layer 7b base power and toughness and a layer 6 keyword on the
-// permanent, pinned to it for good (CR 611.2a): there is never a moment on the
-// battlefield with the printed */*, counters and anthems still apply to the
-// base, and a copy of the Sentry flips for itself.
+// is written onto the permanent's copiable values (CR 208.2b, 613.2a,
+// game/entry_form.go): counters and anthems apply on top, a permanent already
+// on the battlefield that becomes a copy of the Sentry is what the Sentry is,
+// and one that enters as a copy of it flips for itself.
 //
 // No simplification.
 func init() {
@@ -32,14 +32,11 @@ func init() {
 			if err != nil || len(faces) != 1 {
 				return err
 			}
-			power, toughness, keyword, label := 2, 5, "defender", "Molten Sentry — enters as a 2/5 creature with defender (tails)"
+			form := game.EntryForm{SetsPT: true, Power: 2, Toughness: 5, Keywords: []string{"defender"}}
 			if faces[0] {
-				power, toughness, keyword, label = 5, 2, "haste", "Molten Sentry — enters as a 5/2 creature with haste (heads)"
+				form = game.EntryForm{SetsPT: true, Power: 5, Toughness: 2, Keywords: []string{"haste"}}
 			}
-			mods := append(game.SetBasePTMods(power, toughness), game.AddKeywordsMod(keyword))
-			ctx.Game.RegisterScopedEffectForEffect(card.InstanceID,
-				[]game.AffectedObject{game.PinObject(card.InstanceID, card.EnteredBattlefieldAt)}, mods,
-				ctx.Game.PinnedTo(game.IndefiniteDuration(), card.InstanceID), label)
+			ctx.Game.BecomeEntryFormForEffect(card.InstanceID, form)
 			return nil
 		},
 	})

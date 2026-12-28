@@ -1570,7 +1570,9 @@ const (
 	// face index it turned TO, and Label is the name of the face it
 	// turned FROM — which is the only place that name survives, since
 	// the card's own Name is already the new face by the time anything
-	// reads the event.
+	// reads the event. Under a copy effect the permanent shows the copied
+	// text both before and after, and Amount is the face of THAT text
+	// (own_face.go).
 	//
 	// NOT a zone change and deliberately not shaped like one (CR
 	// 712.18: the permanent doesn't become a new object). Nothing

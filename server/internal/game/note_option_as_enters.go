@@ -59,7 +59,13 @@ func noteOptionAsEntersAnswered(g *Game, r OptionPicked) error {
 		return nil
 	}
 	word := r.Words[r.Index]
-	g.AddNoteForEffect(r.Carry[0], word)
+	// #9427: an answer that is part of a clause that sets power and toughness
+	// is written onto the copiable values (entry_form.go) and is not noted.
+	if f, ok := g.entryFormChosenLocked(r.Carry[0], word); ok {
+		g.BecomeEntryFormForEffect(r.Carry[0], f)
+	} else {
+		g.AddNoteForEffect(r.Carry[0], word)
+	}
 	g.EmitEvent(Event{
 		Kind:   EventOptionChosen,
 		Actor:  r.Carry[1],

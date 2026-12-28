@@ -29,7 +29,7 @@ func init() {
 			Label:   "{2}, {T}: Target creature gets +0/+2 for as long as this artifact remains tapped.",
 			Purpose: game.Purpose{Answers: game.AnswerPump},
 			Cost:    effects.Plus(effects.ManaCost("{2}"), effects.TapCost()),
-			Targets: effects.TargetCreature("target creature"),
+			Targets: effects.Beneficial(effects.TargetCreature("target creature")),
 			Effect:  effects.TargetGetsWhileThisRemainsTapped("Spirit Shield — +0/+2 while tapped", game.ModifyPTMod(0, 2)),
 		}},
 	})

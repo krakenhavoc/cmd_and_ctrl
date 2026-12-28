@@ -21,7 +21,7 @@ func (g *Game) ExileAndReturnTransformedThenForEffect(cardID, controller uuid.UU
 	if card == nil || !CanTransform(*card) {
 		return nil
 	}
-	face := 1 - card.ActiveFace
+	face := 1 - card.shownFace() // as ExileAndReturnTransformedForEffect
 	return g.ExileCardKeyedForEffect(cardID, KeyedTail{
 		Ref: exileReturnTransformedThen, Player: controller, Carry: []uuid.UUID{cardID}, N: face, Next: &then,
 	})

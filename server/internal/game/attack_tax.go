@@ -642,7 +642,7 @@ func (g *Game) attackTaxLifeRefusalLocked(p *Player, price AttackTaxPrice, param
 	if price.Life <= 0 {
 		return nil
 	}
-	need := price.Life + max(params.PhyrexianLife, 0)*PhyrexianLifePerSymbol
+	need := WithPhyrexianLife(price.Life, params.PhyrexianLife)
 	if g.CanPayLifeLocked(p, need) {
 		return nil
 	}

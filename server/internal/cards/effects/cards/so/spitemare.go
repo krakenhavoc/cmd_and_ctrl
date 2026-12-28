@@ -21,8 +21,8 @@ func init() {
 		Name:         "Spitemare",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.Cmdr2B08EnrageTrigger("Spitemare — it deals that much damage to any target", effects.DamagedCreatureReflectsChosenAmount),
-				effects.TargetAny()),
+			effects.TriggerWithPurpose(effects.Targeting(effects.Cmdr2B08EnrageTrigger("Spitemare — it deals that much damage to any target", effects.DamagedCreatureReflectsChosenAmount),
+				effects.TargetAny()), effects.ForTargets(effects.ThatMuchDamageToTarget(0))), // #9418
 		},
 	})
 }

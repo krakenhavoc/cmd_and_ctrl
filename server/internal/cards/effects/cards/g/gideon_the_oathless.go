@@ -29,7 +29,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.Ward(effects.WardDiscard(1), "Gideon the Oathless — ward, discard a card"),
-			effects.On(game.EventETB, anOpponentsCreatureEntered,
+			effects.TriggerWithPurpose(effects.On(game.EventETB, anOpponentsCreatureEntered,
 				"Gideon the Oathless — 1 damage to that player",
 				gideonOathlessPing(func(item *game.StackItem, g *game.Game) uuid.UUID {
 					if item.Trigger == nil {
@@ -40,7 +40,7 @@ func init() {
 						return uuid.Nil
 					}
 					return c.Controller
-				})),
+				})), game.Purpose{Fires: game.FiresOpponentCreatureEnters, EntererLosesLife: 1}),
 			effects.On(game.EventActivateAbility, anOpponentActivatedALoyaltyAbility,
 				"Gideon the Oathless — 1 damage to that player",
 				gideonOathlessPing(func(item *game.StackItem, _ *game.Game) uuid.UUID {

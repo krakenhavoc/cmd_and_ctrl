@@ -2702,7 +2702,7 @@ func (e *enumerator) canPayExcluding(
 // mana cost, castPayment's reading). CastSpell's auto-tap plans with it
 // off its pain budget, so every re-check of an announcement does too.
 func castLifeOwed(reserved, phyrexian, x int, lifeAllowed bool, cost game.ParsedCost) int {
-	owed := reserved + phyrexian*game.PhyrexianLifePerSymbol
+	owed := game.WithPhyrexianLife(reserved, phyrexian)
 	if !lifeAllowed && cost.XSlots == 0 && x > 0 {
 		owed += x
 	}
@@ -2769,18 +2769,13 @@ func (e *enumerator) castPayment(
 	// then take the seat to 0.
 	if x, ok := e.announcedX(priced, spend.WithLifeOwed(reserved), floor, lifeCeiling); ok {
 		if !lifeAllowed && priced.XSlots == 0 {
-			// A "pay X life" X (Toxic Deluge) is life too: the largest X
-			// whose life leaves the plan its pain.
-			for x >= floor && !e.canPay(priced, x, spend.WithLifeOwed(reserved+x)) {
-				x--
-			}
-			if x < floor || x < 0 {
+			if x, ok = e.lifeXWithPain(priced, spend, x, floor, reserved); !ok {
 				return castPaymentSolve{}, false
 			}
 		}
 		return castPaymentSolve{x: x, cost: priced}, true
 	}
-	if !lifeAllowed {
+	if !lifeAllowed && (priced.XSlots > 0 || lifeCeiling == noXCeiling) {
 		return castPaymentSolve{}, false
 	}
 	// ADR 0131: count the symbols a life-for-mana grant (K'rrik) makes
@@ -2793,11 +2788,36 @@ func (e *enumerator) castPayment(
 		if !e.g.CanPayLifeToCastOrActivateWith(e.p, reserved+life, e.worldBars()) {
 			break
 		}
-		if x, ok := e.announcedX(reduced, spend.WithLifeOwed(reserved+life), floor, lifeCeiling); ok {
+		ceiling := lifeCeiling
+		if !lifeAllowed {
+			// #9403: a "pay X life" X (Toxic Deluge under K'rrik) has only
+			// the life these symbols leave.
+			if ceiling -= life; ceiling < 0 {
+				break
+			}
+		}
+		if x, ok := e.announcedX(reduced, spend.WithLifeOwed(reserved+life), floor, ceiling); ok {
+			if !lifeAllowed {
+				if x, ok = e.lifeXWithPain(reduced, spend, x, floor, reserved+life); !ok {
+					continue
+				}
+			}
 			return castPaymentSolve{x: x, phyrexianLife: n, cost: reduced}, true
 		}
 	}
 	return castPaymentSolve{}, false
+}
+
+// lifeXWithPain is the largest "pay X life" X from `x` down to `floor`
+// whose own life, on top of `owed`, leaves the auto-tapper's plan its
+// pain (tap71, #8664).
+func (e *enumerator) lifeXWithPain(cost game.ParsedCost, spend game.ManaSpendContext, x, floor, owed int) (int, bool) {
+	for ; x >= max(floor, 0); x-- {
+		if e.canPay(cost, x, spend.WithLifeOwed(owed+x)) {
+			return x, true
+		}
+	}
+	return 0, false
 }
 
 // allLifePayment is the second count castPayment's comment names:

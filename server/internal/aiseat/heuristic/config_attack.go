@@ -1164,6 +1164,13 @@ type AttackConfig struct {
 	// off (the baseline and `heuristic-without:AttackCopyEntry`) only
 	// AttackCopyKill reads the copy, and only for a kill.
 	AttackCopyEntry bool
+	// AttackChargesCommanderRecast charges a commander attacker that dies
+	// what attackerWorth charges it in the race: one CommanderTax for
+	// this death and one for each cast already made (CR 903.8), not one
+	// whatever its tax (combat.go commanderDeath, #8815). Off (the
+	// baseline and `heuristic-without:AttackChargesCommanderRecast`) a
+	// commander cast four times dies attacking for the price of one cast.
+	AttackChargesCommanderRecast bool
 }
 
 // attackDefaults sets the shipped values.
@@ -1457,6 +1464,8 @@ func attackDefaults(c *AttackConfig) {
 	c.PriceGoadRows = true
 	// #8699: Satya's copy of Pyrogoyf deals its power twice.
 	c.AttackCopyEntry = true
+	// #8815: a commander that dies attacking costs each {2} its recast adds.
+	c.AttackChargesCommanderRecast = true
 }
 
 // attackBaseline turns off what BaselineConfig leaves out.
@@ -1615,4 +1624,5 @@ func attackBaseline(c *AttackConfig) {
 	c.StripAttackerShield = false
 	c.PriceGoadRows = false
 	c.AttackCopyEntry = false
+	c.AttackChargesCommanderRecast = false
 }

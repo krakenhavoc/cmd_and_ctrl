@@ -2499,6 +2499,10 @@ export interface PendingChoiceView {
   // board-click targeting flow with this legal set (no modal) and
   // answers resolve_choice { target: {kind, id} }.
   pick_target?: LegalTargetsView;
+  // #9418: on a "pick_target" of a trigger that deals "that much damage"
+  // to the pick (Boros Reckoner), how much that is. The client does not
+  // read it; the bot prices the pick by it.
+  trigger_damage?: number;
   // S18: populated for kind "damage_assignment" — the CR 510.1c
   // multi-blocker combat damage prompt. Client renders a per-blocker
   // damage input panel (+ trample-to-player input when allow_trample
@@ -5635,6 +5639,11 @@ export interface PurposeView {
   // attackers, or a death_payoff row's deaths (#9281), narrowed to one
   // creature subtype (Deeproot Waters "Merfolk").
   fires_subtype?: string;
+  // #9415: an "opponent_creature_enters" row takes this much life from the
+  // player whose creature entered (Blood Seeker 1); with any_player it fires on
+  // every other creature (Poisonbelly Ogre). Bot data.
+  enterer_loses_life?: number;
+  enterer_any_player?: boolean;
   // #7242: what a spell that only adds mana counts. Bot data.
   mana_counted?: string;
   mana_count_subtype?: string;
@@ -6080,6 +6089,10 @@ export interface TargetPurposeView {
   /** The damage is the power of the creature whose entering triggered the
    *  ability (#6719); `damage` is then absent. */
   damage_is_entered_power?: boolean;
+  /** The damage is the amount of the event that triggered the ability
+   *  (#9418); `damage` is then absent, and the prompt for the target
+   *  carries it as `trigger_damage`. */
+  damage_is_event_amount?: boolean;
   // #3161: the spell puts the picked graveyard card onto the battlefield under its caster.
   reanimates?: boolean;
   // #7331: that card's power must be less than the row's source's (Mirko).

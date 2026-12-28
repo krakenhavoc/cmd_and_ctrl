@@ -133,6 +133,8 @@ const ON: Record<string, [SetupSettings, string]> = {
   bot_pace: [{ bot_pace: "slow" }, "slow table pace"],
   allow_spawn: [{ allow_spawn: true }, "spawning on"],
   free_mulligans: [{ free_mulligans: 1 }, "1 free mulligan"],
+  emperor_team_size: [{ emperor_team_size: 3 }, ""],
+  emperor_teams: [{ emperor_teams: 2 }, ""],
   undo_limit: [{ undo_limit: 3 }, ""],
   undo_scope: [{ undo_scope: "host_any" }, ""],
   away_after: [{ away_after: 0 }, ""],

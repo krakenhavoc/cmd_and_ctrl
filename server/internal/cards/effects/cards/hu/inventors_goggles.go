@@ -30,10 +30,8 @@ func init() {
 				c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
 				return ok && c.IsCreature() && c.HasSubtype(source.TextSubtype("Artificer"))
 			},
-			Key: "Inventor's Goggles — attach to the Artificer",
-			Effect: func(g *game.Game, item *game.StackItem) error {
-				return g.AttachSourceForEffect(item, game.TargetRef{Kind: game.TargetCard, ID: item.Trigger.Event.CardID})
-			},
+			Key:            "Inventor's Goggles — attach to the Artificer",
+			Effect:         effects.AttachThisToTheTriggeringCreature,
 			OptionalPrompt: &game.TriggerOptionalPrompt{Question: "Inventor's Goggles — attach to it?"},
 		}},
 		Activated: []effects.ActivatedAbility{effects.EquipAbility("{2}")},

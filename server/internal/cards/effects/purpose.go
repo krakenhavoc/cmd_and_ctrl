@@ -984,7 +984,7 @@ func venturesFire(f game.TriggerFrequency) bool {
 // LoseLifeThatMuch a life_gain row's. DoublesPlusOneCounters and
 // CreatureEntryCounters are the card's own statics.
 func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
-	if p.EnteringCounters < 0 || p.EnteringDamage < 0 || p.DrawsAtPower < 0 || p.CreatureEntryCounters < 0 || p.DrawerLosesLife < 0 || p.SacrificerPoison < 0 || p.DamageDefender < 0 || p.AttackersAtLeast < 0 {
+	if p.EnteringCounters < 0 || p.EnteringDamage < 0 || p.DrawsAtPower < 0 || p.CreatureEntryCounters < 0 || p.DrawerLosesLife < 0 || p.EntererLosesLife < 0 || p.SacrificerPoison < 0 || p.DamageDefender < 0 || p.AttackersAtLeast < 0 {
 		fail("has a negative amount")
 	}
 	if p.UnlocksAtPower < 0 || (p.UnlocksAtPower > 0 && slot != PurposeOnTriggered) {
@@ -992,6 +992,9 @@ func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
 	}
 	if p.DrawerAnyPlayer && p.DrawerLosesLife == 0 {
 		fail("sets DrawerAnyPlayer without DrawerLosesLife — it widens a draw punisher to every player's draw (#6610)")
+	}
+	if p.EntererAnyPlayer && p.EntererLosesLife == 0 {
+		fail("sets EntererAnyPlayer without EntererLosesLife — it widens an entry punisher to every player's creature (#9415)")
 	}
 	if p.ReflectsDamageOf != "" && (slot != PurposeOnTriggered || p.ReflectsDamageOf != strings.ToLower(p.ReflectsDamageOf)) {
 		fail("sets ReflectsDamageOf off a triggered row or not in lowercase — it is the subtype whose damage the trigger deals on (#6610)")
@@ -1055,8 +1058,8 @@ func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
 		if p.AttackersAtLeast != 0 {
 			fail("sets AttackersAtLeast without Fires player_attacks (#6922)")
 		}
-		if p.EnteringCounters != 0 || p.EnteringDamage != 0 || p.DrawsAtPower != 0 || p.LoseLifeThatMuch || p.GainLifeThatMuch || p.DrawerLosesLife != 0 {
-			fail("sets EnteringCounters, EnteringDamage, DrawsAtPower, LoseLifeThatMuch, GainLifeThatMuch or DrawerLosesLife without Fires — each says what one firing does (#6595, #7183)")
+		if p.EnteringCounters != 0 || p.EnteringDamage != 0 || p.DrawsAtPower != 0 || p.LoseLifeThatMuch || p.GainLifeThatMuch || p.DrawerLosesLife != 0 || p.EntererLosesLife != 0 {
+			fail("sets EnteringCounters, EnteringDamage, DrawsAtPower, LoseLifeThatMuch, GainLifeThatMuch, DrawerLosesLife or EntererLosesLife without Fires — each says what one firing does (#6595, #7183)")
 		}
 		if p.SacrificerPoison != 0 || p.SacrificedNoncreatureToken {
 			fail("sets SacrificerPoison or SacrificedNoncreatureToken without Fires opponent_sacrifice (#7023)")
@@ -1115,6 +1118,9 @@ func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
 	}
 	if p.DrawerLosesLife != 0 && p.Fires != game.FiresOpponentDraw {
 		fail("sets DrawerLosesLife on a row that does not fire on an opponent drawing (#6626)")
+	}
+	if p.EntererLosesLife != 0 && p.Fires != game.FiresOpponentCreatureEnters {
+		fail("sets EntererLosesLife on a row that does not fire on an opponent's creature entering (#9415)")
 	}
 	if p.SparesDrawStepDraw && p.Fires != game.FiresOpponentDraw {
 		fail("sets SparesDrawStepDraw on a row that does not fire on an opponent drawing (#7747)")
@@ -1214,10 +1220,11 @@ func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
 	once.Fires, once.Answers, once.PerOpponent, once.AttackersAtLeast, once.OncePerTurn = "", 0, false, 0, false
 	once.EnteringCounters, once.DrawsAtPower, once.LoseLifeThatMuch, once.DrawerLosesLife = 0, 0, false, 0
 	once.EnteringDamage, once.AttackerMinPower = 0, 0
+	once.EntererLosesLife = 0
 	once.FiresIf = ""
 	once.GainLifeThatMuch = false
 	once.SacrificerPoison, once.SacrificedNoncreatureToken, once.CastSpells = 0, false, ""
-	if once.IsZero() && p.EnteringCounters == 0 && p.EnteringDamage == 0 && !p.LoseLifeThatMuch && !p.GainLifeThatMuch && p.DrawerLosesLife == 0 && p.SacrificerPoison == 0 {
+	if once.IsZero() && p.EnteringCounters == 0 && p.EnteringDamage == 0 && !p.LoseLifeThatMuch && !p.GainLifeThatMuch && p.DrawerLosesLife == 0 && p.EntererLosesLife == 0 && p.SacrificerPoison == 0 {
 		fail("sets Fires on a row that declares nothing one firing does (#6595)")
 	}
 }
@@ -1960,7 +1967,9 @@ func checkTargetPurposes(name, where string, p game.Purpose, stmt *game.TargetSp
 		// statement lacks is never asked about (Nantuko Slicer's kicker).
 		if !slices.ContainsFunc(entries, func(e game.TargetPurpose) bool {
 			// #6699: and one that is cast (Diluvian Primordial).
-			return e != game.TargetPurpose{Slot: e.Slot, ToHand: true} && e != game.TargetPurpose{Slot: e.Slot, CastsFree: true}
+			return e != game.TargetPurpose{Slot: e.Slot, ToHand: true} && e != game.TargetPurpose{Slot: e.Slot, CastsFree: true} &&
+				// #9417: and one held until end of turn (Hideous Taskmaster).
+				e != ThreatensTarget(e.Slot)
 		}) {
 			return
 		}
@@ -2001,6 +2010,9 @@ func checkTargetPurposes(name, where string, p game.Purpose, stmt *game.TargetSp
 				fail(fmt.Sprintf("names a CountersPerControlled type on slot %d that is not one lowercase word (#8447)", e.Slot))
 			}
 		}
+		if e.DamageIsEventAmount && (e.Damage != 0 || e.DamageIsX || e.DamagePerTapped != 0 || e.DamageIsCastMV || e.DamageIsEnteredPower) {
+			fail(fmt.Sprintf("sets DamageIsEventAmount beside another damage on slot %d (#9418)", e.Slot))
+		}
 		if e.DamageIsX && e.Damage != 0 {
 			fail(fmt.Sprintf("sets both Damage and DamageIsX on slot %d", e.Slot))
 		}
@@ -2025,7 +2037,7 @@ func checkTargetPurposes(name, where string, p game.Purpose, stmt *game.TargetSp
 		if e.DamagePerTapped != 0 && (e.Damage != 0 || e.DamageIsX) {
 			fail(fmt.Sprintf("sets DamagePerTapped beside Damage or DamageIsX on slot %d", e.Slot))
 		}
-		if (e.Damage != 0 || e.DamageIsX || e.DamagePerTapped != 0) && !clause.Players && !slices.Contains(clause.Zones, game.ZoneBattlefield) {
+		if (e.Damage != 0 || e.DamageIsX || e.DamagePerTapped != 0 || e.DamageIsEventAmount) && !clause.Players && !slices.Contains(clause.Zones, game.ZoneBattlefield) {
 			fail(fmt.Sprintf("deals damage to slot %d, whose clause %q can target neither a player nor a permanent", e.Slot, clause.Label))
 		}
 		if e.Reanimates && !slices.Contains(clause.Zones, game.ZoneGraveyard) {
@@ -2532,6 +2544,16 @@ func DamageToTarget(slot, n int) game.TargetPurpose {
 // Awakened Inferno's −X is ForTargets(DamageXToTarget(0)).
 func DamageXToTarget(slot int) game.TargetPurpose {
 	return game.TargetPurpose{Slot: slot, DamageIsX: true}
+}
+
+// ThatMuchDamageToTarget is the target entry for "deals that much damage
+// to" the pick of clause `slot`, on a trigger whose event carries the
+// amount (#9418): Boros Reckoner's "whenever this creature is dealt damage,
+// it deals that much damage to any target" is
+// ForTargets(ThatMuchDamageToTarget(0)). The bot reads the amount off the
+// prompt for the target.
+func ThatMuchDamageToTarget(slot int) game.TargetPurpose {
+	return game.TargetPurpose{Slot: slot, DamageIsEventAmount: true}
 }
 
 // DamageOrKickedToTarget is the target entry for "deals n damage to" the

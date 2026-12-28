@@ -1,8 +1,6 @@
 package cardsto
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
@@ -30,8 +28,10 @@ import (
 // as the trigger goes on the stack and excludes the damaged permanent. The
 // hammer throw is a granted ability whose cost unattaches its GRANTOR
 // (UnattachTheGrantor), so "Toralf's Hammer" is the very Equipment that gave
-// it, and the effect returns that object (ctx.Grantor) to its owner's hand.
-// The creature deals the 3 damage.
+// it. "It" is the hammer too: the creature is the source of the ability, and
+// Toralf's Hammer is the source of the 3 damage (its 2021-02-05 ruling), so
+// the creature's lifelink or deathtouch doesn't count. The effect then
+// returns that object to its owner's hand.
 const toralfsHammerGrant = "toralfs-hammer/throw"
 
 func init() {
@@ -74,7 +74,7 @@ func init() {
 				Cost:    effects.Plus(effects.ManaCost("{1}{R}"), effects.TapCost(), effects.UnattachTheGrantor()),
 				Targets: effects.TargetAny(),
 				Purpose: effects.ForTargets(effects.DamageToTarget(0, 3)),
-				Effect:  toralfsHammerThrow,
+				Effect:  effects.S82OldB490DamageToTargetThenReturnGrantor(3),
 			}},
 			Text: "{1}{R}, {T}, Unattach Toralf's Hammer: It deals 3 damage to any target. Return Toralf's Hammer to its owner's hand.",
 		}},
@@ -84,16 +84,4 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{effects.EquipAbility("{1}{R}")},
 	})
-}
-
-func toralfsHammerThrow(g *game.Game, item *game.StackItem) error {
-	if err := effects.DealDamageToTheTarget(3)(g, item); err != nil {
-		return err
-	}
-	ctx := effects.NewContext(g, item)
-	hammer := ctx.Grantor()
-	if hammer == uuid.Nil || !effects.OnBattlefield(g, hammer) {
-		return nil
-	}
-	return effects.BounceToHand{Target: hammer}.Apply(ctx)
 }

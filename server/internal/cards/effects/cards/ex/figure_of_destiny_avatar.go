@@ -26,7 +26,7 @@ func init() {
 			Label:   "{X}: Put a +1/+1 counter on target creature with fewer than X +1/+1 counters on it.",
 			Zones:   effects.VanguardZone,
 			Cost:    effects.ManaCost("{X}"),
-			Targets: effects.TargetCreature("target creature with fewer than X +1/+1 counters on it").WithPlusOneCountersLessThanX(),
+			Targets: effects.Beneficial(effects.TargetCreature("target creature with fewer than X +1/+1 counters on it").WithPlusOneCountersLessThanX()),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				return effects.PutPlusOneCounterOnTheTarget(effects.NewContext(g, item))
 			},

@@ -2618,14 +2618,18 @@ func (g *Game) activateCatalogAbilityLocked(playerID, cardID uuid.UUID, index in
 	// once and locked in, so nothing that happens after the
 	// announcement changes what was paid.
 	lifeCost, lifeOK := g.AbilityLifeCostAtXLocked(playerID, cardID, ab.Cost, params.XValue)
-	if !lifeOK || !g.CanPayLifeToCastOrActivateLocked(p, lifeCost) {
-		// CR 119.4 forbids paying more life than you have. Paying
-		// down to exactly 0 is legal; the SBA loop ends the game
-		// after. CR 119.8 forbids it outright while the player's life
-		// total can't change (#1200, life_lock.go). #5660: and so does
-		// "players can't pay life to activate abilities that aren't
-		// mana abilities" (life_cost_bar.go).
+	if !lifeOK {
 		return ErrInvalidParam
+	}
+	// CR 119.4 forbids paying more life than you have. Paying down to
+	// exactly 0 is legal; the SBA loop ends the game after. CR 119.8
+	// forbids it outright while the player's life total can't change
+	// (#1200, life_lock.go). #5660: and so does "players can't pay life
+	// to activate abilities that aren't mana abilities"
+	// (life_cost_bar.go). #9403: the sum with the life claimed for the
+	// mana cost's Phyrexian symbols, which the payment step checks alone.
+	if err := g.announcedLifeRefusalLocked(p, source.Name, lifeCost, params.PhyrexianLife); err != nil {
+		return err
 	}
 	// ADR 0129 §2, CR 107.14 / 118.3: the energy component, the printed
 	// amount plus the announced X for "Pay X {E}". Checked here with
@@ -3268,8 +3272,13 @@ func (g *Game) activateCatalogAbilityLocked(playerID, cardID uuid.UUID, index in
 			return err
 		}
 		exiles = nil
-	} else if err := g.payExileCardsCostLinkedLocked(playerID, cardID, exiles, params.commanderAnswers, ab.Cost.ExileCards != nil && ab.Cost.ExileCards.LinkToSource); err != nil {
-		return err
+	} else {
+		// #9535: "the exiled card's power" is its power in the graveyard,
+		// read before the payment moves it.
+		paid.ExiledPowers = g.graveyardPowersLocked(exiles)
+		if err := g.payExileCardsCostLinkedLocked(playerID, cardID, exiles, params.commanderAnswers, ab.Cost.ExileCards != nil && ab.Cost.ExileCards.LinkToSource); err != nil {
+			return err
+		}
 	}
 	paid.Exiled = exiles
 	// #1600: and the permanents the exile-a-permanent component exiled,
@@ -3288,6 +3297,11 @@ func (g *Game) activateCatalogAbilityLocked(playerID, cardID uuid.UUID, index in
 	// dies — and it lands before the stack item is built, so the
 	// leaves-triggers it queues sit ABOVE the ability (CR 603.3b),
 	// the sacrifice cost's order. See exile_cost.go.
+	// #9535: and "this card's power" (scavenge) is its power in the
+	// graveyard, read before the payment moves it.
+	if ab.Cost.ExileSelf {
+		paid.ExiledPowers = append(paid.ExiledPowers, g.graveyardPowersLocked([]uuid.UUID{cardID})...)
+	}
 	if err := g.payAbilityExileSelfLocked(playerID, cardID, ab, params.commanderAnswers); err != nil {
 		return err
 	}

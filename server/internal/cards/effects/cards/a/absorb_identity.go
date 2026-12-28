@@ -15,8 +15,9 @@ import (
 // The bounce is the first sentence; the "you may" is asked once it has settled
 // (Gogo, Mysterious Mime's MayYes) and a yes makes every Shapeshifter its
 // controller controls then (CR 611.2c: the set is locked as the answer arrives)
-// a copy of the card that returned, the copiable values it has now (CR 707.2,
-// Lazav's reading of a card that has moved), until end of turn. A changeling
+// a copy of that creature as it last existed on the battlefield (CR 608.2h,
+// 707.2: a returned Clone is copied as what it was copying, and a token is
+// still known), until end of turn. A changeling
 // is a Shapeshifter; the bounced creature itself, now in a hand, is not on the
 // battlefield to copy. A target that left or became illegal fizzles the whole spell.
 //
@@ -46,7 +47,7 @@ func init() {
 }
 
 // absorbIdentityAnswer is the "yes": each Shapeshifter its controller controls
-// becomes a copy of the returned card until end of turn. Keyed (#4291).
+// becomes a copy of the returned creature until end of turn. Keyed (#4291).
 var absorbIdentityAnswer = effects.MayYes("confirm/absorb-identity-copy", func(ctx *effects.Context, r game.ConfirmAnswer) error {
 	of := effects.CarryAt(r, 0)
 	if of == uuid.Nil {
@@ -62,5 +63,6 @@ var absorbIdentityAnswer = effects.MayYes("confirm/absorb-identity-copy", func(c
 	if len(targets) == 0 {
 		return nil
 	}
-	return effects.BecomeCopy{Targets: targets, Of: of, Label: "Absorb Identity — becomes a copy"}.Apply(ctx)
+	that, _ := ctx.Game.PermanentRefForEffect(of)
+	return effects.BecomeCopy{Targets: targets, Of: of, OfObject: that, Label: "Absorb Identity — becomes a copy"}.Apply(ctx)
 })

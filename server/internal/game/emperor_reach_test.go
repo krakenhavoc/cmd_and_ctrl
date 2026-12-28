@@ -670,3 +670,40 @@ func TestEmperorSingleKeyedDoorsSkipWhatIsOutOfRange(t *testing.T) {
 		t.Errorf("the continuations ran %d times, want 12 (every door, in range or not)", emperorDoorRuns)
 	}
 }
+
+// CR 801.10 for the fire-and-forget batches a mass effect uses: "destroy
+// all creatures" (Wrath of God, Damnation, Day of Judgment), "exile all",
+// "return all to their owners' hands" and "each player sacrifices all".
+// Each does nothing to a permanent out of its controller's range, as the
+// keyed batches and the single-permanent doors already didn't (#8523,
+// em7). A general on seat 0 reaches seats 1 and 5, never seat 3.
+func TestEmperorMassEffectsSkipWhatIsOutOfRange(t *testing.T) {
+	for _, c := range []struct {
+		name string
+		run  func(g *Game, ids []uuid.UUID)
+	}{
+		{"destroy", func(g *Game, ids []uuid.UUID) { g.DestroyPermanentsForEffect(ids) }},
+		{"exile", func(g *Game, ids []uuid.UUID) { g.ExileCardsForEffect(ids) }},
+		{"exile linked", func(g *Game, ids []uuid.UUID) { g.ExileCardsLinkedForEffect(ObjectRef{}, ids) }},
+		{"bounce", func(g *Game, ids []uuid.UUID) { g.BounceCardsToHandForEffect(ids) }},
+		{"sacrifice", func(g *Game, ids []uuid.UUID) { g.SacrificeAllForEffect(uuid.Nil, ids) }},
+	} {
+		g := newEmperorGame(t)
+		me, far, near := g.Seats[0], g.Seats[3], g.Seats[5]
+		var farBear, nearBear, mine uuid.UUID
+		g.WithWriteLock(func() {
+			farBear = pushReadyAttackerForTest(g, far.ID, "Far Bear", 2)
+			nearBear = pushReadyAttackerForTest(g, near.ID, "Near Bear", 2)
+			mine = pushReadyAttackerForTest(g, me.ID, "My Bear", 2)
+		})
+		resolvingAs(g, me.ID, func() { c.run(g, []uuid.UUID{farBear, nearBear, mine}) })
+		if _, ok := battlefieldCardByID(g, farBear); !ok {
+			t.Errorf("%s: a creature out of range left the battlefield", c.name)
+		}
+		for _, id := range []uuid.UUID{nearBear, mine} {
+			if _, ok := battlefieldCardByID(g, id); ok {
+				t.Errorf("%s: a creature in range stayed: %v", c.name, id)
+			}
+		}
+	}
+}

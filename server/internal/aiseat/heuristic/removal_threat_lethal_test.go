@@ -14,6 +14,10 @@ import (
 func noRemovalThreat() *heuristic.Policy {
 	c := heuristic.DefaultConfig()
 	c.RemovalByThreat = false
+	// #8923's OneDrawFromTrackLethal prices a commander one hit from
+	// lethal commander damage on its own path: off too, so these tests
+	// still pin RemovalByThreat.
+	c.OneDrawFromTrackLethal = false
 	return heuristic.NewWithConfig(c)
 }
 

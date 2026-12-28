@@ -38,18 +38,3 @@ func OpponentsCreatureEntered(ev game.Event, source *game.Card, _ game.Character
 	p := g.PlayerByIDForEffect(c.Controller)
 	return p != nil && !p.Eliminated
 }
-
-// AttachThisAuraToTheEnteredCreature is "attach this Aura to that creature"
-// (Illusory Gains): the creature whose entry triggered the ability, if it is
-// still on the battlefield as the ability resolves. The Aura is moved as one of
-// its own abilities resolves (AttachSourceForEffect); one that has left the
-// battlefield attaches nothing, and a creature the Aura can't legally enchant
-// (CR 303.4d, protection) leaves it where it is (CR 701.3b).
-func AttachThisAuraToTheEnteredCreature(g *game.Game, item *game.StackItem) error {
-	ctx := NewContext(g, item)
-	info, ok := ctx.TriggeringPermanent()
-	if !ok || info.Left {
-		return nil
-	}
-	return g.AttachSourceForEffect(item, game.TargetRef{Kind: game.TargetCard, ID: ctx.Trigger().Object.Ref().ID})
-}

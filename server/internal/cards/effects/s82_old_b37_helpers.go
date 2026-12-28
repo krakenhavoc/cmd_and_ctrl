@@ -26,7 +26,7 @@ func S82OldB37ReinforceX(cost, label string) ActivatedAbility {
 		Purpose: game.Purpose{Answers: game.AnswerPump},
 		Cost:    Plus(ManaCost(cost), DiscardThis()),
 		Zones:   []game.ZoneKind{game.ZoneHand},
-		Targets: TargetCreature("target creature"),
+		Targets: Beneficial(TargetCreature("target creature")),
 		Effect: func(g *game.Game, item *game.StackItem) error {
 			ctx := NewContext(g, item)
 			x := ctx.X()

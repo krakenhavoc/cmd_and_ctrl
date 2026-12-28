@@ -781,6 +781,12 @@ type PendingChoiceView struct {
 	// resolve_choice {target: {kind, id}}. Added in S20 sub-PR 2.
 	PickTarget *LegalTargetsView `json:"pick_target,omitempty"`
 
+	// TriggerDamage is, on a "pick_target" of a trigger that deals "that
+	// much damage" to the pick (#9418, Boros Reckoner), how much that is:
+	// the damage the triggering event dealt. The damage has been dealt, so
+	// every seat has seen it. Absent on every other prompt.
+	TriggerDamage int `json:"trigger_damage,omitempty"`
+
 	// NoLegalTarget marks a "trigger_prompt" whose effect has no
 	// legal target and will pass without effect if the chooser
 	// answers "Yes" (Reclamation Sage with no opponent artifact,
@@ -13722,6 +13728,7 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 			pt.Harmful = c.PickTargetHarmful
 			pt.Beneficial = c.PickTargetBeneficial
 			v.PickTarget = pt
+			v.TriggerDamage = game.PickTargetDamageForEffect(c)
 			v.TargetModeLabel = game.PickTargetModeLabelForEffect(c)
 		}
 		if c.Kind == game.PendingChoiceRetarget && c.RetargetItem != uuid.Nil {

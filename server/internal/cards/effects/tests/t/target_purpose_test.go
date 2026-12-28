@@ -167,6 +167,14 @@ func TestTargetPurposeGuard(t *testing.T) {
 			Purpose: entries(effects.TokenCopyTarget(0))}, "cannot target a permanent"},
 		{"a token copy of what it damages", effects.Spec{Targets: effects.TargetCreature("target creature"),
 			Purpose: entries(game.TargetPurpose{Damage: 2, MakesTokenCopy: true})}, "beside another change"},
+		{"that much damage", effects.Spec{Triggered: []game.TriggeredAbility{{
+			Key: "t", Targets: effects.TargetAny(), Purpose: entries(effects.ThatMuchDamageToTarget(0))}}}, ""},
+		{"that much damage beside an amount", effects.Spec{Triggered: []game.TriggeredAbility{{
+			Key: "t", Targets: effects.TargetAny(), Purpose: entries(game.TargetPurpose{Damage: 1, DamageIsEventAmount: true})}}}, "beside another damage"},
+		{"a steal until end of turn built at trigger time", effects.Spec{Triggered: []game.TriggeredAbility{{
+			Key: "t", Purpose: entries(effects.ThreatensTarget(0)),
+			TargetsFrom: func(game.TriggerContext, *game.Card, *game.Game) *game.TargetSpec { return effects.TargetAny() },
+		}}}, ""},
 		{"on a row built at trigger time", effects.Spec{Triggered: []game.TriggeredAbility{{
 			Key: "t", Purpose: entries(effects.DamageToTarget(0, 1)),
 			TargetsFrom: func(game.TriggerContext, *game.Card, *game.Game) *game.TargetSpec { return effects.TargetAny() },
@@ -191,5 +199,22 @@ func TestTargetPurposeGuard(t *testing.T) {
 				t.Errorf("got %q, want a refusal containing %q", msg, c.want)
 			}
 		})
+	}
+}
+
+// Steals until end of turn whose clauses are built as they trigger (#9417).
+func TestPerOpponentThreatensDeclareIt(t *testing.T) {
+	for name, oracle := range map[string]string{
+		"Hideous Taskmaster": "8f48c43e-fa70-4c4f-bb88-be0526303453",
+		"Molten Primordial":  "8d8c9f7b-92c7-4284-ad9c-304ce42edba5",
+	} {
+		spec, ok := effects.Lookup(oracle)
+		if !ok || len(spec.Triggered) != 1 {
+			t.Errorf("%s: want one trigger in the catalog", name)
+			continue
+		}
+		if es := spec.Triggered[0].Purpose.Targets.List(); len(es) != 1 || !es[0].Threatens {
+			t.Errorf("%s declares %+v, want a threaten", name, es)
+		}
 	}
 }

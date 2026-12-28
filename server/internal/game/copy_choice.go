@@ -124,7 +124,9 @@ type CopySelector struct {
 	// (CopyUseExileOther). An empty answer to either, fewer than two
 	// candidates, or a pick that has left its graveyard in the meantime is
 	// the "may" declined: nothing is exiled and the permanent enters as
-	// itself. The other card's power is read where it is, as the two are
+	// itself. Neither the entering card nor one entering with it is a
+	// candidate (CR 614.13a, copyCandidatesLocked). The other card's power
+	// is read where it is, as the two are
 	// exiled (PowerAnywhereForEffect), and the counters are part of the
 	// entry (AddCounterAtETB).
 	ExileWithAnother bool
@@ -175,7 +177,7 @@ func (g *Game) offerCopyChoiceLocked(ev *ReplacementEvent, chosen activeReplacem
 		g.markReplacementAppliedLocked(ev, chosen.id)
 		return false
 	}
-	candidates := sel.Candidates(ev, g, chosen.source)
+	candidates := g.copyCandidatesLocked(ev, chosen)
 	chooser := g.copyChooserLocked(ev, chosen)
 	// A token creation (Esix, Fractal Bloom) resumes as any "may" on the
 	// instruction does; only an ENTRY needs its site to be resumable.
@@ -403,7 +405,7 @@ func (g *Game) copyOfTwoStepLocked(ev *ReplacementEvent, chosen activeReplacemen
 			return false
 		}
 		var rest []uuid.UUID
-		for _, id := range sel.Candidates(ev, g, chosen.source) {
+		for _, id := range g.copyCandidatesLocked(ev, chosen) {
 			if id != cardID {
 				rest = append(rest, id)
 			}
@@ -471,7 +473,7 @@ func (g *Game) copyOfSeveralStepLocked(ev *ReplacementEvent, chosen activeReplac
 	ev.copySourcesChosen = append(ev.copySourcesChosen, cardID)
 	if len(ev.copySourcesChosen) < want {
 		var rest []uuid.UUID
-		for _, id := range sel.Candidates(ev, g, chosen.source) {
+		for _, id := range g.copyCandidatesLocked(ev, chosen) {
 			if !slices.Contains(ev.copySourcesChosen, id) {
 				rest = append(rest, id)
 			}
@@ -551,7 +553,7 @@ func (g *Game) copyCandidateStillLegalLocked(
 	if sel == nil || sel.Candidates == nil {
 		return false
 	}
-	for _, id := range sel.Candidates(ev, g, chosen.source) {
+	for _, id := range g.copyCandidatesLocked(ev, chosen) {
 		if id == cardID {
 			return true
 		}
@@ -645,4 +647,35 @@ func (g *Game) applyEntersAsCopyLocked(ev *ReplacementEvent, cardID uuid.UUID) (
 		Actor:  ev.Actor,
 	})
 	return *dst, true
+}
+
+// copyCandidatesLocked is the objects the selector offers for this entry.
+// An effect that MOVES what it chooses (ExileWithAnother) leaves out the
+// entering card and every card entering with it (CR 614.13a, #9431): "You
+// can't choose the object that will become that permanent or any other
+// object entering the battlefield at the same time as that object." So The
+// Mimeoplasm returned from a graveyard by Storm of Souls exiles neither
+// itself nor another creature Storm of Souls is returning. A copy that only
+// looks (Body Double) moves nothing and is offered them all.
+//
+// Caller must hold g.mu.
+func (g *Game) copyCandidatesLocked(ev *ReplacementEvent, chosen activeReplacement) []uuid.UUID {
+	sel := chosen.effect.CopySelector
+	ids := sel.Candidates(ev, g, chosen.source)
+	if !sel.ExileWithAnother {
+		return ids
+	}
+	return slices.DeleteFunc(slices.Clone(ids), func(id uuid.UUID) bool {
+		return id == ev.CardID || ev.entersWithLocked(id)
+	})
+}
+
+// entersWithLocked reports whether the card `id` is entering the
+// battlefield at the same time as this event's: another member of its
+// simultaneous entry (entry_batch.go).
+func (ev *ReplacementEvent) entersWithLocked(id uuid.UUID) bool {
+	if ev.entryTail == nil || ev.entryTail.batch == nil {
+		return false
+	}
+	return slices.ContainsFunc(ev.entryTail.batch.members, func(m entryBatchMember) bool { return m.cardID == id })
 }

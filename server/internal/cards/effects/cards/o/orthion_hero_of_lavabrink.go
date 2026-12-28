@@ -34,7 +34,7 @@ func init() {
 				SorcerySpeed: true,
 				Purpose:      game.Purpose{Tokens: 1, CreatureTokens: 1},
 				Effect: func(g *game.Game, item *game.StackItem) error {
-					return effects.S82CopiesHasteSacrifice(effects.NewContext(g, item), 1, "Orthion")
+					return effects.S82CopiesHasteSacrifice(effects.NewContext(g, item), 1, "Orthion, Hero of Lavabrink")
 				},
 			},
 			{
@@ -44,7 +44,7 @@ func init() {
 				SorcerySpeed: true,
 				Purpose:      game.Purpose{Tokens: 5, CreatureTokens: 5},
 				Effect: func(g *game.Game, item *game.StackItem) error {
-					return effects.S82CopiesHasteSacrifice(effects.NewContext(g, item), 5, "Orthion")
+					return effects.S82CopiesHasteSacrifice(effects.NewContext(g, item), 5, "Orthion, Hero of Lavabrink")
 				},
 			},
 		},

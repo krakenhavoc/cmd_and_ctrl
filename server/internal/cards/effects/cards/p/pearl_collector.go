@@ -35,7 +35,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}{W}: Another target creature perpetually gains lifelink.",
 			Cost:    effects.ManaCost("{2}{W}"),
-			Targets: effects.Another(effects.TargetCreature("another target creature")),
+			Targets: effects.Beneficial(effects.Another(effects.TargetCreature("another target creature"))),
 			Effect:  effects.Do(effects.PerpetuallyGainKeyword{Keyword: "lifelink"}),
 		}},
 	})
