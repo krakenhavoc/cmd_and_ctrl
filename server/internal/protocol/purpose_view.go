@@ -409,10 +409,21 @@ type PurposeView struct {
 	// comma separated and lowercase ("flying"), when declared (#7011).
 	// Not an amount.
 	CreatureTokenKeywords string `json:"creature_token_keywords,omitempty"`
+	// CreatureTokenSizeX: the row's one creature token is X/X, X the
+	// activation's announced X (#8705, Shark Typhoon's cycled Shark).
+	// Tokens and CreatureTokens stay absent.
+	CreatureTokenSizeX bool `json:"creature_token_size_x,omitempty"`
+	// CycledPayoff: on a cycling row, the purpose beside its draw is
+	// what the card's own "when you cycle this card" trigger does (#8705:
+	// Shark Typhoon, Decree of Pain, Valor's Flagship).
+	CycledPayoff bool `json:"cycled_payoff,omitempty"`
 	// FaceDown is the face-down 2/2 creatures it puts onto the
 	// battlefield under its controller's control: a manifest or a cloak
 	// (#7916). Not tokens.
 	FaceDown int `json:"face_down,omitempty"`
+	// FaceDownFromHand: those face-down cards are picked from its
+	// controller's own hand (#7916, Scroll of Fate).
+	FaceDownFromHand bool `json:"face_down_from_hand,omitempty"`
 	// TokensPerControlled is the lowercase creature subtype whose count
 	// under its controller's control is the number of creature tokens it
 	// creates, counted at resolution (#3165).
@@ -1174,6 +1185,9 @@ func (p *PurposeView) Priced() bool {
 	q.DeathPayoffAnyCreature, q.DeathPayoffOthersOnly, q.DeathPayoffCreatureCards = false, false, false
 	// A creature token's size qualifies CreatureTokens (#6851).
 	q.CreatureTokenPower, q.CreatureTokenToughness, q.CreatureTokenKeywords = 0, 0, ""
+	// So does an X/X token's size, and that a cycling row's payoff is its
+	// cycle trigger's (#8705, cycled_payoff.go).
+	q.CreatureTokenSizeX, q.CycledPayoff = false, false
 	// Tokens its source counts are read by their own price (#6917,
 	// victim_dies.go).
 	q.TokensCounted = ""
@@ -2206,7 +2220,10 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		CreatureTokenPower:          p.CreatureTokenPower,
 		CreatureTokenToughness:      p.CreatureTokenToughness,
 		CreatureTokenKeywords:       p.CreatureTokenKeywords,
+		CreatureTokenSizeX:          p.CreatureTokenSizeX,
+		CycledPayoff:                p.CycledPayoff,
 		FaceDown:                    p.FaceDown,
+		FaceDownFromHand:            p.FaceDownFromHand,
 		TokensPerControlled:         p.TokensPerControlled,
 		TokensCounted:               string(p.TokensCounted),
 		Energy:                      p.Energy,

@@ -41,7 +41,7 @@ func (p *Policy) openingNoPlay(lands, spells []*protocol.CardView) float64 {
 	for _, c := range spells {
 		kept = append(kept, *c)
 	}
-	if castableBy(kept, manaLands, true) {
+	if castableByLands(kept, manaLands, true, false, p.cfg.KeepReadsSplitHalves) {
 		return 0
 	}
 	return openingNoPlayCost

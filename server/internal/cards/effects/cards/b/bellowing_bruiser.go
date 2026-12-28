@@ -33,7 +33,7 @@ func init() {
 		OracleID:     BellowingBruiserOracleID + "#1",
 		Name:         "Beat a Path",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.HarmUntilEOT(0, 0, 0)),
+		Purpose:      effects.WithEmptyWithoutTargets(effects.ForTargets(effects.HarmUntilEOT(0, 0, 0))),
 		Targets:      effects.TargetCreature("up to two target creatures").WithCount(0, 2),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			for _, t := range ctx.LegalTargets() {

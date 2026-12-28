@@ -22,6 +22,7 @@
 
 import type { GameView } from "./protocol";
 import { STACK_HOLD_MAX_MS } from "./stackHold";
+import { isActivePlayer } from "./turnSeats";
 
 // stackDepth counts everything on the stack. Reads both
 // representations for the reason timing.ts's stackEmpty and
@@ -55,7 +56,8 @@ export function isResponseWindowFor(view: GameView | null | undefined, seat: num
   if (view.state === "ended") return false;
   if (view.turn.priority_holder !== seat) return false;
   const stackNonEmpty = stackDepth(view) > 0;
-  const holderNotActive = view.turn.priority_holder !== view.turn.active_seat;
+  // #9322: a team's second player acting on their own turn answers nothing.
+  const holderNotActive = !isActivePlayer(view, view.seats[seat]?.id);
   if (!stackNonEmpty && !holderNotActive) return false;
   if (hasBlockingChoice(view)) return false;
   if ((view.turn.block_decision_seats?.length ?? 0) > 0) return false;

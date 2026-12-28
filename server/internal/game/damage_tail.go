@@ -506,7 +506,14 @@ func (g *Game) damageSourceLKILocked(sourceID uuid.UUID) *Characteristic {
 		// face-up plane dealing damage (CR 901.7), or one just planeswalked
 		// away from whose "when you planeswalk away" ability deals it, is
 		// read off the planar zones (S8-32, Mount Keralia).
+		//
+		// So is an emblem, which is the source of the damage its own ability
+		// deals ("this emblem deals 5 damage to any target"). It has no
+		// characteristics, and its owner controls it (CR 114.2).
 		pc := g.planarCardLocked(sourceID)
+		if pc == nil {
+			pc, _ = g.emblemByIDLocked(sourceID)
+		}
 		if pc == nil {
 			return nil
 		}

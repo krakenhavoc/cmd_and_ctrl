@@ -29,6 +29,8 @@ func init() {
 	cycling := effects.Cycling("{1}{U}")
 	cycling.Label = "Cycling {X}{1}{U} ({X}{1}{U}, Discard this card: Draw a card.)"
 	cycling.Cost = effects.Plus(effects.ManaCost("{X}{1}{U}"), effects.DiscardThis())
+	// #8705: the row declares its cycle trigger's X/X flying Shark too.
+	cycling = effects.CycledPayoff(cycling, game.Purpose{CreatureTokenSizeX: true, CreatureTokenKeywords: "flying"})
 	effects.Register(effects.Spec{
 		OracleID:     "8c0520fa-276b-4d21-b4a9-dce1fce59f6b",
 		Name:         "Shark Typhoon",

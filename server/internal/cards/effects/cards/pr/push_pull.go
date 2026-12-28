@@ -43,6 +43,7 @@ func init() {
 		OracleID:     "7e050495-bed7-43b9-abce-866c61beb1da#1",
 		Name:         "Pull",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets}, // #8713: wholly on its optional targets
 		Targets:      effects.UpToCardsFromASingleGraveyard("up to two target creature cards from a single graveyard", 2, effects.Creature()),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.ReturnFromGraveyardTogether{

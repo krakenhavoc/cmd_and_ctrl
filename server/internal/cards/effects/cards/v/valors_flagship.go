@@ -26,6 +26,8 @@ func init() {
 	cycling := effects.Cycling("{2}{W}")
 	cycling.Label = "Cycling {X}{2}{W} ({X}{2}{W}, Discard this card: Draw a card.)"
 	cycling.Cost = effects.Plus(effects.ManaCost("{X}{2}{W}"), effects.DiscardThis())
+	// #8705: the row declares its cycle trigger's X 1/1 Pilots too.
+	cycling = effects.CycledPayoff(cycling, game.Purpose{TokensCounted: game.TokenCountX, CreatureTokenPower: 1, CreatureTokenToughness: 1})
 	effects.Register(effects.Spec{
 		OracleID:        "a3023de2-61e7-4f46-aa4a-09d08ee7d939",
 		Name:            "Valor's Flagship",

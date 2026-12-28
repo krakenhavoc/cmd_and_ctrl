@@ -27,27 +27,9 @@ import { fileURLToPath } from "node:url";
 
 import { describe, it, expect } from "vitest";
 
-import { autopassDecision, stepStopFor, type AutopassGates } from "./autopassDecision";
-import { engineMayMissMana } from "./engineMayMissMana";
-import { ownsEveryStackItem, topIsOwnTrigger } from "./holdPriority";
+import { autopassDecision, type AutopassGates } from "./autopassDecision";
 import type { GameView, LegalMoveView } from "./protocol";
-import {
-  hasMatchedResponse,
-  hasPlay,
-  hasResponse,
-  hasUnmatchedAnswer,
-  keyWindow,
-  type ResponseCategories,
-} from "./responseWindow";
-import { defaultSettings } from "./settings";
-import { hasPriority, isActivePlayer, stackEmpty } from "./timing";
-import {
-  owesAttackRequirement,
-  owesBlockDecision,
-  owesChosenDeclaration,
-  owesFreeCast,
-  owesMiracleCast,
-} from "./priority";
+import { gatesFor } from "./test/autopassGates";
 
 interface FixtureMove {
   source: string;
@@ -74,61 +56,6 @@ const fixtureURL = new URL(
 );
 
 const frames: Frame[] = JSON.parse(readFileSync(fileURLToPath(fixtureURL), "utf8"));
-
-// gatesFor builds the decision's inputs for a frame at the default
-// settings, as Game.svelte's autopassGates does for the viewer's own seat:
-// no pin, no Skip to my turn, no hold, no bluff armed, nothing owed that
-// the frame does not show. When Game.svelte reads a new input, read it here.
-function gatesFor(view: GameView, me: string, strip = false): AutopassGates {
-  const gp = defaultSettings().gameplay;
-  const cats: ResponseCategories = {
-    counter: gp.respondCounterspells,
-    instant: gp.respondInstants,
-    valueInstant: gp.respondValueInstants,
-    ability: gp.respondAbilities,
-    untargeted: gp.respondUntargetedAbilities,
-    // #2861: turning a creature face up, and the other special actions.
-    faceUp: gp.respondTurnFaceUp,
-    special: gp.respondOtherSpecialActions,
-  };
-  const v = strip ? withoutVerdicts(view) : view;
-  const step = v.turn?.step;
-  const viewerIsActive = isActivePlayer(v, me);
-  const kw = keyWindow(v, me);
-  const respond = hasResponse(v, me, cats);
-  return {
-    viewerHasPriority: hasPriority(v, me),
-    tableBusy: v.mulligans_open || v.state !== "active",
-    hasPendingChoice: !!v.pending_choices?.some((c) => c.chooser === me),
-    owesBlockDecision: owesBlockDecision(v, me),
-    owesAttackRequirement: owesAttackRequirement(v, me) || owesChosenDeclaration(v, me),
-    owesFreeCast: owesFreeCast(v, me),
-    owesMiracleCast: owesMiracleCast(v, me),
-    loopSuspended: false,
-    step,
-    autopassToggle: false,
-    viewerIsActive,
-    manualStop: false,
-    passMode: gp.passMode,
-    stackEmpty: stackEmpty(v),
-    holdPriority: false,
-    autoPassOwnStack: gp.autoPassOwnStack,
-    ownsEveryStackItem: ownsEveryStackItem(v, me),
-    topIsOwnTrigger: topIsOwnTrigger(v, me),
-    stepStop: stepStopFor(gp, step, viewerIsActive),
-    stepStopsOnlyWhenCanAct: gp.stepStopsOnlyWhenCanAct,
-    hasResponse: respond,
-    hasPlay: hasPlay(v, me, cats),
-    matchedResponse: hasMatchedResponse(v, me, cats),
-    heldUnmatchedAnswer: !respond && hasUnmatchedAnswer(v, me, cats),
-    engineMayMissMana: engineMayMissMana(v, me),
-    combatWindow: kw.combat,
-    oppEndWindow: kw.oppEnd,
-    bluffCounter: false,
-    bluffInstant: false,
-    bluffManual: false,
-  };
-}
 
 // withoutVerdicts is the frame as a server older than #4734 sent it: the
 // same moves, none of them carrying answers_now.
@@ -205,7 +132,7 @@ describe("without answers_now the browser stops where #4734 reported", () => {
 
   for (const f of passes) {
     it(`${f.name} stopped before, passes now`, () => {
-      expect(browserVerdict(gatesFor(f.view, f.viewer, true)), f.note).toBe("stop");
+      expect(browserVerdict(gatesFor(withoutVerdicts(f.view), f.viewer)), f.note).toBe("stop");
       expect(browserVerdict(gatesFor(f.view, f.viewer)), f.note).toBe("pass");
     });
   }
@@ -262,7 +189,7 @@ describe("a targeted row that declares is matched by its kind", () => {
 
   for (const f of targeted) {
     it(`${f.name} stops without the verdict`, () => {
-      expect(browserVerdict(gatesFor(f.view, f.viewer, true)), f.note).toBe("stop");
+      expect(browserVerdict(gatesFor(withoutVerdicts(f.view), f.viewer)), f.note).toBe("stop");
     });
   }
 

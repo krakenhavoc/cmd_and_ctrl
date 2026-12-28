@@ -208,3 +208,14 @@ func (st *state) bounceLandDrop(cfg Config, ch *protocol.PendingChoiceView, c *p
 // stays with the bot when it manifests the card from hand: it can still be
 // turned face up, but its enters triggers and its surprise are gone.
 const manifestCreatureKeep = 0.5
+
+// manifestedKeep is what the bot still has of card c once it manifests c
+// from its hand: a share of a creature card, which can be turned face up,
+// and nothing of any other. The pick (valueKeptInHand) and the price of the
+// row that asks for it (manifestLoss) both read it.
+func (st *state) manifestedKeep(cfg Config, c *protocol.CardView) float64 {
+	if !cfg.ManifestKeepsCreature || !isCreature(c) || c.ManaCost == "" {
+		return 0
+	}
+	return manifestCreatureKeep * st.handKeepValue(cfg, c)
+}

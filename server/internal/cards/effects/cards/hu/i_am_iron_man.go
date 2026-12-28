@@ -12,10 +12,8 @@ import (
 //	 creature with base power and toughness 4/4 and gains flying.
 //	 Draw a card."
 //
-// "Becomes an artifact creature" does not say "in addition", so it sets the
-// target's card types to Artifact and Creature (CR 205.1a): a type it loses
-// (Enchantment) takes its subtypes with it, one it keeps (Artifact, Creature)
-// keeps its own, and supertypes stay. The base 4/4 is layer 7b, so +1/+1
+// The target keeps every type and subtype it had and gains Artifact and
+// Creature (CR 205.1b). The base 4/4 is layer 7b, so +1/+1
 // counters and other pumps still apply on top. Types, base size and flying
 // are one effect for the turn, over the object that was targeted. The draw
 // does not depend on the target: it happens if the spell resolves at all,
@@ -37,12 +35,11 @@ func init() {
 				}
 				return effects.ScopedEffectFor{
 					Target: id,
-					Mods: []game.Mod{
-						game.SetTypesMod([]string{"Artifact", "Creature"}, nil),
+					Mods: append(effects.ArtifactCreatureMods(),
 						game.SetBasePowerMod(4),
 						game.SetBaseToughnessMod(4),
 						game.AddKeywordsMod("flying"),
-					},
+					),
 					Duration: effects.DurationUntilEndOfTurn(ctx),
 					Label:    "I Am Iron Man — becomes a 4/4 artifact creature with flying",
 				}.Apply(ctx)

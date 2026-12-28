@@ -43,7 +43,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "d4424585-9564-4ec2-8267-3f5438e1f29e#1",
 		Name:         "No More",
-		Purpose:      game.Purpose{Answers: game.AnswerSurvive},
+		Purpose:      effects.WithEmptyWithoutTargets(game.Purpose{Answers: game.AnswerSurvive}),
 		Completeness: effects.CompletenessFull,
 		Targets: effects.TargetCreature("any number of target creatures you control",
 			effects.YouControl()).WithCount(0, 0),

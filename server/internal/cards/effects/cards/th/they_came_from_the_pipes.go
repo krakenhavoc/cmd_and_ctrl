@@ -22,6 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "1b8870fd-2d8a-42af-8173-b747d8d4c04f",
 		Name:         "They Came from the Pipes",
+		Purpose:      game.Purpose{FaceDown: 2},
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventETB, effects.Self, "They Came from the Pipes — manifest dread twice", effects.Do(effects.ManifestDreadTimes{N: 2})),

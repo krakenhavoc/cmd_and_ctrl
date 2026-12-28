@@ -78,7 +78,7 @@ func (g *Game) ownAttackersIn(ap uuid.UUID, assign map[uuid.UUID]uuid.UUID) int 
 }
 
 // attackParityUnmetLocked is the checkpoint's question: the refusal while
-// the active player's staged declaration is an odd number of creatures
+// `ap`'s staged declaration is an odd number of creatures
 // under the rule and the player can still make it even (take back a staged
 // attacker whose declaration was not announced, or add a free one). When
 // they can't (every attacker was announced at a priority boundary inside
@@ -86,11 +86,10 @@ func (g *Game) ownAttackersIn(ap uuid.UUID, assign map[uuid.UUID]uuid.UUID) int 
 // the checkpoint takes out instead, the last of theirs in battlefield order.
 //
 // Caller must hold g.mu with fresh layers. Reads only.
-func (g *Game) attackParityUnmetLocked() (*AttackLimitError, uuid.UUID) {
+func (g *Game) attackParityUnmetLocked(ap uuid.UUID) (*AttackLimitError, uuid.UUID) {
 	if g.attackRequirementsJudgedLocked() {
 		return nil, uuid.Nil
 	}
-	ap := g.activePlayerIDLocked()
 	src := g.attackParitySourceLocked(ap)
 	if src == nil {
 		return nil, uuid.Nil
@@ -123,8 +122,8 @@ func (g *Game) attackParityUnmetLocked() (*AttackLimitError, uuid.UUID) {
 // 508.1f), as the "can't attack alone" checkpoint does.
 //
 // Caller must hold g.mu in write mode with fresh layers.
-func (g *Game) attackParityCheckpointLocked() error {
-	e, drop := g.attackParityUnmetLocked()
+func (g *Game) attackParityCheckpointLocked(ap uuid.UUID) error {
+	e, drop := g.attackParityUnmetLocked(ap)
 	if e != nil {
 		return e
 	}
@@ -144,7 +143,7 @@ func (g *Game) attackParityCheckpointLocked() error {
 //
 // Caller must hold g.mu with fresh layers. Reads only.
 func (g *Game) AttackParityUnmetForEffect() *AttackLimitError {
-	e, _ := g.attackParityUnmetLocked()
+	e, _ := g.attackParityUnmetLocked(g.attackDeclaringPlayerLocked())
 	return e
 }
 
@@ -220,7 +219,7 @@ func (g *Game) UndeclareAttacker(playerID, attackerID uuid.UUID) error {
 	if c.AttackingTarget == uuid.Nil {
 		return ErrNotAttacking
 	}
-	if g.attackDeclarationOverLocked() || g.attackRequirementsJudgedLocked() || g.announcedAttacks[attackerID] {
+	if g.attackDeclarationOverLocked() || g.attackRequirementsJudgedLocked() || g.announcedAttacks[attackerID] || g.attackHalfDoneLocked(playerID) {
 		return ErrAttackersAlreadyDeclared
 	}
 	g.RecomputeLayersIfStaleLocked()

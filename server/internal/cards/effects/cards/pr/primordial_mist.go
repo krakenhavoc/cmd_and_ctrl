@@ -27,9 +27,10 @@ func init() {
 		Name:         "Primordial Mist",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Optional(effects.On(game.EventBeginEndStep, effects.ByYou, "Primordial Mist — manifest the top card of your library",
+			effects.TriggerWithPurpose(effects.Optional(effects.On(game.EventBeginEndStep, effects.ByYou, "Primordial Mist — manifest the top card of your library",
 				effects.Do(effects.Manifest{N: 1})),
 				"Primordial Mist — manifest the top card of your library?"),
+				game.Purpose{Fires: game.FiresYourEndStep, FaceDown: 1}),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label: "Exile a face-down permanent you control face up: You may play that card this turn.",

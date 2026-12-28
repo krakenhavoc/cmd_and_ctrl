@@ -37,8 +37,11 @@ func init() {
 				if ev.Kind != game.RepEventDamage || ev.DamageTarget != src.InstanceID {
 					return false
 				}
-				dealer, ok := g.LookupCardForEffect(ev.DamageSource)
-				return ok && dealer.IsCreature()
+				// As it last existed (CR 608.2h): a creature that died and then
+				// deals its "when this dies" damage is still a creature, though
+				// its card in the graveyard, or a token that is gone, may not be.
+				dealer, ok := effects.DamageSourceCharacteristics(ev, g)
+				return ok && effects.LkiHasType(&dealer, "Creature")
 			},
 			Replace: func(ev *game.ReplacementEvent, _ *game.Game, _ *game.Card) error {
 				ev.Cancel()

@@ -775,6 +775,7 @@ func TestStdB21CrackedSkullDestroysTheEnchantedCreatureWhenItIsDealtDamage(t *te
 	}
 	src := effectstest.B12Push(g, me.ID, "Pinger", "Creature — Test", "", 1, 1)
 	g.WithWriteLock(func() { _ = g.DealDamageToCreatureForEffect(src, bear, 1) })
+	g.RunStateChecksForTest()
 	effectstest.PassPriorityAroundTable(t, g)
 	if z := effectstest.B12ZoneOf(g, bear); z != game.ZoneGraveyard {
 		t.Errorf("one point of damage on a 2/5: the bear is in %q, want destroyed by the Aura", z)
