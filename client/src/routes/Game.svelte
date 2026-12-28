@@ -45,7 +45,14 @@
     takeBackSeat,
     rejoinTable,
   } from "../lib/api";
-  import { awayOfferFor, awayOfferRequest, standInSelf, type AwayAction } from "../lib/away";
+  import {
+    awayConcedeConfirmRequest,
+    awayOfferFor,
+    awayOfferRequest,
+    standInSelf,
+    type AwayAction,
+  } from "../lib/away";
+  import { goesOutWith, playerNames } from "../lib/teams";
   import StandInBanner from "../lib/components/board/StandInBanner.svelte";
   import { notStartedText, rematchHash, rematchPlan } from "../lib/rematch";
   import { reportTargets } from "../lib/moderation";
@@ -3492,10 +3499,15 @@
     const t = setInterval(() => (awayNow = Date.now()), 15000);
     return () => clearInterval(t);
   });
+  // #9352: "Concede for" a player whose team goes out with them asks first.
+  let awayConfirming = $state(false);
   // A new seat, or the same seat gone again, starts with no error.
+  // By id: the seat itself is a new object in every frame.
+  const awaySeatID = $derived(awaySeat?.id ?? null);
   $effect(() => {
-    void awaySeat?.id;
+    void awaySeatID;
     awayError = null;
+    awayConfirming = false;
   });
   async function answerAway(seatID: string, action: AwayAction): Promise<void> {
     awayBusy = true;
@@ -3506,17 +3518,32 @@
       awayError = e instanceof Error ? e.message : String(e);
     } finally {
       awayBusy = false;
+      awayConfirming = false;
     }
   }
   const awayDockRequest = $derived.by(() => {
     const s = awaySeat;
     if (!s || gameEnded) return null;
+    const out = goesOutWith(view?.seats ?? [], s);
+    if (awayConfirming && out.length > 0) {
+      return awayConcedeConfirmRequest({
+        seat: s,
+        out,
+        viewerID,
+        busy: awayBusy,
+        onConcede: () => void answerAway(s.id, "concede"),
+        onCancel: () => (awayConfirming = false),
+      });
+    }
     return awayOfferRequest({
       seat: s,
       now: awayNow,
       busy: awayBusy,
       error: awayError,
-      onAnswer: (action) => void answerAway(s.id, action),
+      onAnswer: (action) => {
+        if (action === "concede" && out.length > 0) awayConfirming = true;
+        else void answerAway(s.id, action);
+      },
     });
   });
   // ADR 0177 §6: the viewer's own seat, while a bot plays it.
@@ -3717,6 +3744,7 @@
     onMyGames: () => navigate(HISTORY_HASH),
     backLabel: matchDraft ? L.draftBackToDraft : undefined,
     onBack: back,
+    goesOutToo: viewerSeat && view ? playerNames(goesOutWith(view.seats, viewerSeat)) : "",
     onConcede: concede,
     onConcedeMatch: match && !match.over ? concedeMatch : undefined,
     onStartVote: (topic, options) =>

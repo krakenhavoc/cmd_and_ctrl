@@ -67,6 +67,25 @@ export function swapOptions(g: GameMeta, p: SeatInfo): { id: string; label: stri
     }));
 }
 
+/**
+ * The teammates still in the game who go out with `seat` when it loses or
+ * concedes, in seat order: its teammate at a Two-Headed Giant table (CR
+ * 810.8b), and an emperor's generals (CR 809.5b). A general leaves alone,
+ * and so does everyone at a table without teams.
+ */
+export function goesOutWith(seats: readonly PlayerView[], seat: PlayerView): PlayerView[] {
+  // Only an Emperor table has both teams and ranges of influence.
+  if (!seat.team || (seat.range_of_influence && !seat.emperor)) return [];
+  return seats
+    .filter((s) => s.id !== seat.id && s.team === seat.team && !s.eliminated)
+    .sort((a, b) => a.seat - b.seat);
+}
+
+/** "Bo", "Bo and Di": players in a sentence, by the names the board shows. */
+export function playerNames(seats: readonly PlayerView[]): string {
+  return seats.map((s) => s.display_name ?? s.name).join(" and ");
+}
+
 /** One team's entry in the command bar's shared-life readout. */
 export interface TeamReadout {
   team: number;

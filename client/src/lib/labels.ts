@@ -1578,8 +1578,8 @@ export const LABEL_SPECS = {
     name: "Cancel",
     kind: "text",
     role: "button",
-    owners: ["lib/targetingDock.ts", "lib/dock.ts"],
-    doc: "Cast anyway's confirm, and every flow's Cancel (the dock's cancelAction), the first-turn confirm's included",
+    owners: ["lib/targetingDock.ts", "lib/dock.ts", "lib/away.ts"],
+    doc: "Cast anyway's confirm, and every flow's Cancel (the dock's cancelAction), the first-turn confirm's and the concession for an away teammate's included",
   }),
   castAnyway: label({
     name: "Cast anyway (pay on paper)",
@@ -3972,6 +3972,13 @@ export const LABEL_SPECS = {
     role: "button",
     owners: ["lib/away.ts"],
     doc: "the away offer's concession, made for the away player",
+  }),
+  awayConcedeConfirm: label({
+    name: "concede for an away player and their team",
+    kind: "aria",
+    role: "dialog",
+    owners: ["lib/away.ts"],
+    doc: "the question before a concession for an away player that puts their team out too (#9352): it names who",
   }),
   awayWait: label({
     name: "Keep waiting",

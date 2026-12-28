@@ -189,7 +189,7 @@ registered, or when this file is stale.
 | `optionalCostManaCeiling` | `You can pay for this up to <n> times right now.` (starts with `You can pay for this up to `) | paragraph | text | `lib/components/board/AlternativeCostModal.svelte` | the cost picker's hint under a multikicker or replicate stepper: the auto-tap preview's `optional_best` (#7760), how many payments the viewer's pool and auto-tap can fund; a hint, not a cap |
 | `castFree` | `Cast without paying its mana cost` | button | text | `lib/components/board/PaperPaymentModal.svelte` | the paper payment picker's other answer: an effect on paper let you cast it free (#3855) |
 | `cast` | `Cast` | button | text | `lib/targetingDock.ts` | Cast anyway's confirm: cast it, the pool paying what it can and the rest paid on paper |
-| `cancel` | `Cancel` | button | text | `lib/targetingDock.ts`<br>`lib/dock.ts` | Cast anyway's confirm, and every flow's Cancel (the dock's cancelAction), the first-turn confirm's included |
+| `cancel` | `Cancel` | button | text | `lib/targetingDock.ts`<br>`lib/dock.ts`<br>`lib/away.ts` | Cast anyway's confirm, and every flow's Cancel (the dock's cancelAction), the first-turn confirm's and the concession for an away teammate's included |
 | `castAnyway` | `Cast anyway (pay on paper)` | menuitem | text | `lib/castAnyway.ts` | the card menu's row that casts what the pool can't pay, the rest paid on paper (ADR 0118 §2, renamed by #3855) |
 | `energyToPay` | `energy to pay` | group | aria | `lib/components/board/ChoicePromptModal.svelte` | the pay_amount prompt's stepper (ADR 0129 §3): how much energy to pay, from its floor to the seat's energy |
 | `payEnergy` | `Pay <N> {E}` (ends with ` {E}`) | button | text | `lib/choiceDock.ts` | the pay_amount prompt's primary: pays the stepper's amount |
@@ -502,6 +502,7 @@ registered, or when this file is stale.
 | `awayOffer` | `move on without an away player` | dialog | aria | `lib/away.ts` | the dock sheet a decider sees when a seat the table waits on has been offline for the away time (ADR 0177 §2) |
 | `awayStandIn` | `Hand <name>'s seat to a bot` (ends with `'s seat to a bot`) | button | text | `lib/away.ts` | the away offer's hand-over: a heuristic bot plays the seat until its player takes it back |
 | `awayConcede` | `Concede for <name>` (starts with `Concede for `) | button | text | `lib/away.ts` | the away offer's concession, made for the away player |
+| `awayConcedeConfirm` | `concede for an away player and their team` | dialog | aria | `lib/away.ts` | the question before a concession for an away player that puts their team out too (#9352): it names who |
 | `awayWait` | `Keep waiting` | button | text | `lib/away.ts` | the away offer's third answer: hide the offer for another away time |
 | `takeBackSeat` | `Take it back` | button | text | `lib/components/board/StandInBanner.svelte` | the banner a player sees on their own seat while a bot plays it: they play it again (ADR 0177 §6) |
 | `holdShiftToFlip` | `Hold Shift to flip` | note | text | `lib/components/board/HoverZoomOverlay.svelte` | the hover zoom's hint under a two-faced card's inset, on pointer devices only (#4106): holding Shift shows the other face big |
