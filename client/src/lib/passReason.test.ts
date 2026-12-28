@@ -230,6 +230,7 @@ describe("autopassStopLine — why auto-pass stopped the viewer (#9320)", () => 
     loop: [{ loopSuspended: true }, ""],
     "loop-demo": [{ loopDemo: true }, ""],
     undone: [{ undoneHere: true }, "Stopped: you used Undo"],
+    "took-over": [{ undoneHere: true, tookOver: true }, "Stopped: you switched to this device"],
     picking: [{ picking: true }, ""],
     "no-step": [{ step: null }, ""],
     pin: [{ manualStop: true, step: "end" }, "Stopped: your End step pin"],

@@ -145,6 +145,9 @@ export interface AutopassGates {
   // priority back. Passing it again would spend their undo for nothing.
   // Absent is false.
   undoneHere?: boolean;
+  // #9317: undoneHere stands because the player took over from another tab
+  // or device, not because of an Undo. Only the wording differs.
+  tookOver?: boolean;
   // #9315: the viewer is choosing targets, X, a mode or a cost for a move
   // they have not sent (pickOpen.ts), or has attackers staged. Passing
   // would take the window the move is for. Absent is false.
@@ -266,6 +269,7 @@ export type AutopassStop =
   | "loop"
   | "loop-demo"
   | "undone"
+  | "took-over"
   | "picking"
   | "no-step"
   | "pin"
@@ -319,7 +323,7 @@ function decide(g: AutopassGates): Exclude<AutopassVerdict, "hold"> | Stop {
   if (g.owesFreeCast) return stop("free-cast");
   if (g.loopSuspended) return stop("loop");
   if (g.loopDemo) return stop("loop-demo");
-  if (g.undoneHere) return stop("undone");
+  if (g.undoneHere) return stop(g.tookOver ? "took-over" : "undone");
   if (g.picking) return stop("picking");
   if (!g.step) return stop("no-step");
 

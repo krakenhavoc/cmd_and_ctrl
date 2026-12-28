@@ -81,6 +81,7 @@
   import { holdPriority, setHoldPriority, toggleHoldPriority } from "../../holdPriority";
   import { bluffStatus, bluffStatusText } from "../../bluff";
   import { stackHoldStatus, stackHoldStatusText } from "../../stackHold";
+  import { PASSES_ELSEWHERE_TEXT, PASSES_ELSEWHERE_TITLE } from "../../seatUse";
   import { settings } from "../../settings";
   import { ariaKeyshortcuts, effectiveBindings, formatChord, isMacLike } from "../../shortcuts";
   import { passHint, primaryKind, primaryTitle, type PrimaryKind } from "../../dockHint";
@@ -101,6 +102,8 @@
     autopassEnabled: boolean;
     // #9316: End turn is running; pressing it again stops it.
     endingTurn?: boolean;
+    // #9317: another tab or device of this seat is the one auto-passing.
+    passesElsewhere?: boolean;
     // #628 (CR 732): the loop-breaker line, or "" when the table is
     // quiet. While it is non-empty NOTHING passes automatically — the
     // autopass toggle is suspended rather than switched off.
@@ -170,6 +173,7 @@
     viewerIsActive,
     autopassEnabled,
     endingTurn = false,
+    passesElsewhere = false,
     loopNotice = "",
     readyActions = 0,
     attackersReady = 0,
@@ -711,6 +715,11 @@
           onclick={() => setHoldPriority(true)}>wait</button
         >
       </span>
+    {:else if passesElsewhere && !waiting}
+      <!-- #9317: this seat's auto-pass runs in another tab or device. -->
+      <span class="pass-hint" role="status" title={PASSES_ELSEWHERE_TITLE}
+        >{PASSES_ELSEWHERE_TEXT}</span
+      >
     {:else if hint && !reqTakesBar}
       <!-- What `next` will do — not while a request has taken the bar
            and `next` is not on it. -->
