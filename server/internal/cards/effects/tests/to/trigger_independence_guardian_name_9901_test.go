@@ -163,9 +163,9 @@ func TestGuardianProjectStillAsksBesideATokenOfTheSameName(t *testing.T) {
 // creatures you control get +3/+3 and gain trample until end of turn" was
 // a closure, so it asked beside Guardian Project's draw for it. It is now
 // a declared team pump and trample grant, and Guardian Project's "if"
-// reads names, not power. (Beside Garruk's Uprising it still asks: the
-// Uprising's trample static is a keyword reader the grant check can't see
-// past, a separate question.) Beside Avenger of Zendikar's Plants it still does: a Plant made
+// reads names, not power. Beside Garruk's Uprising's draw it doesn't ask
+// either: the Uprising's "creatures you control have trample" now declares
+// that it reads no keyword. Beside Avenger of Zendikar's Plants it still does: a Plant made
 // first is pumped, one made after is not.
 func TestRumbleweedDeclaresATeamPump(t *testing.T) {
 	rows := game.CatalogTriggers(effectstest.OracleByName("Rumbleweed"))
@@ -176,7 +176,10 @@ func TestRumbleweedDeclaresATeamPump(t *testing.T) {
 }
 
 func TestRumbleweedBesideADrawDoesNotAsk(t *testing.T) {
-	for _, beside := range [][]string{nil} {
+	for _, beside := range [][]string{
+		nil,
+		{effectstest.OracleByName("Garruk's Uprising")},
+	} {
 		g, me, hand, first := t9901Enter(t, game.Card{Name: "Rumbleweed", TypeLine: "Creature — Elemental", Power: 6, Toughness: 6,
 			OracleID: effectstest.OracleByName("Rumbleweed")}, beside...)
 		if first != nil {
