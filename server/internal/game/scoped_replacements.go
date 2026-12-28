@@ -1275,6 +1275,7 @@ func (g *Game) applyScopedReplacementLocked(e ScopedEffect, mod int, m Mod, ev *
 			At:           StepEnd,
 			Cards:        []uuid.UUID{ev.CardID},
 			Body:         BodyRef{key: m.Then},
+			Params:       EffectParams{Objects: g.pinExiledNextLocked(m.Then, ev.CardID)},
 		})
 	}
 	return nil

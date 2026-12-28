@@ -599,6 +599,7 @@ func MoveCard(src, dst *Zone, id uuid.UUID) (Card, error) {
 	// permanent belongs to the place the split left them; any later
 	// move of the carrier ends it.
 	c.MeldSplitFrom = ObjectRef{}
+	c.SplitSiblings = nil
 	// CR 712.8a: a double-faced card is FRONT face up in every zone
 	// except the battlefield and the stack. Keyed on the DESTINATION
 	// rather than the source, because that is how the rule is written

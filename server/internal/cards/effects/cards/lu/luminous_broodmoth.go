@@ -1,7 +1,6 @@
 package cardslu
 
 import (
-	"errors"
 	"slices"
 
 	"github.com/google/uuid"
@@ -43,12 +42,13 @@ func init() {
 			effects.TriggerWithPurpose(effects.On(game.EventLTB, aCreatureYouControlWithoutFlyingDied,
 				"Luminous Broodmoth — return it to the battlefield with a flying counter",
 				func(g *game.Game, item *game.StackItem) error {
-					_, err := g.ReturnFromGraveyardWithCountersForEffect(item.Trigger.Event.CardID, uuid.Nil, false,
-						map[string]int{game.CounterFlying: 1})
-					if errors.Is(err, game.ErrCardNotFound) {
+					id, ok := effects.DiedEventCard(g, item)
+					if !ok {
 						return nil
 					}
-					return err
+					_, err := g.ReturnFromGraveyardWithCountersForEffect(id, uuid.Nil, false,
+						map[string]int{game.CounterFlying: 1})
+					return effects.NothingIfGone(err)
 				}), game.Purpose{ReturnsDying: game.ReturnsDyingNonflying}),
 		},
 	})

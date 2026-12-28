@@ -82,7 +82,7 @@ var (
 	// "Return all cards exiled with this Vehicle except this card to the
 	// battlefield tapped under their owners' control." The cards ride on the
 	// trigger's Cards. An on-disk key.
-	mechtitanReturnBody = game.SimpleDelayedBody("mechtitan-core/return-exiled", mechtitanReturn)
+	mechtitanReturnBody = game.SimpleDelayedBody("mechtitan-core/return-exiled", mechtitanReturn).PinsCards(game.ZoneExile)
 )
 
 // mechtitanTail is the creation's continuation with the cards the cost

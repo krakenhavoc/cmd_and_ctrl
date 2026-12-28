@@ -2011,6 +2011,11 @@ func (g *Game) AddCounterByForEffect(placer, cardID uuid.UUID, name string, delt
 // dest ZoneKind is one of ZoneHand, ZoneBattlefield, ZoneLibrary.
 // Errors if the card isn't in a graveyard.
 //
+// A hand or library return can pause on a commander's owner's CR 903.9b
+// choice, so what the effect does next must not read where the card is:
+// write it as a later step (ResolveSteps, Do) or as the tail of
+// BounceCardsToHandKeyedForEffect / TuckCardsToLibraryKeyedForEffect.
+//
 // The card lands under its OWNER's control. Reanimation that says
 // "under your control" must use
 // ReturnFromGraveyardUnderControlForEffect instead — see the note
@@ -2231,7 +2236,23 @@ func (g *Game) ReturnFromGraveyardWithCountersKeyedForEffect(cardID, controller 
 // with the caller's continuation for a battlefield entry (nil for none).
 // `host` is what the effect says the card enters attached to (#5677),
 // the zero value for a return that names nothing.
+//
+// A dies trigger returning what a melded or merged permanent became returns
+// each card of it (CR 712.21c, 730.3c); the others go first.
 func (g *Game) returnFromGraveyardEntryLocked(cardID uuid.UUID, dest ZoneKind, controller uuid.UUID, tapped bool, faceDown FaceDownKind, listed *FaceDownListing, counters map[string]int, asAura bool, host TargetRef, then entryThen) (uuid.UUID, error) {
+	if z := g.findCardZoneLocked(cardID); z != nil && z.Kind == ZoneGraveyard {
+		for _, id := range g.TrackedSiblingsForEffect(cardID, ZoneGraveyard) {
+			if _, err := g.returnOneFromGraveyardLocked(id, dest, controller, tapped, faceDown, listed, counters, asAura, host, entryThen{}); err != nil && !errors.Is(err, ErrCardNotFound) {
+				return uuid.Nil, err
+			}
+		}
+	}
+	return g.returnOneFromGraveyardLocked(cardID, dest, controller, tapped, faceDown, listed, counters, asAura, host, then)
+}
+
+// returnOneFromGraveyardLocked is returnFromGraveyardEntryLocked for the one
+// card.
+func (g *Game) returnOneFromGraveyardLocked(cardID uuid.UUID, dest ZoneKind, controller uuid.UUID, tapped bool, faceDown FaceDownKind, listed *FaceDownListing, counters map[string]int, asAura bool, host TargetRef, then entryThen) (uuid.UUID, error) {
 	src := g.findCardZoneLocked(cardID)
 	if src == nil || src.Kind != ZoneGraveyard {
 		return uuid.Nil, ErrCardNotFound
@@ -2323,19 +2344,18 @@ func (g *Game) returnFromGraveyardEntryLocked(cardID uuid.UUID, dest ZoneKind, c
 		}
 		return g.enterBattlefieldThroughPipelineLocked(ev)
 	}
-	// A hand or library destination is not an entry: no pipeline, no
-	// ETB, nothing to pause on, and nothing for `tapped` to mean.
-	if _, err := MoveCard(src, destZone, cardID); err != nil {
+	// A hand or library destination is not an entry, so `tapped` means
+	// nothing. It is a routed move like a bounce: a commander's owner may
+	// put it into the command zone instead (CR 903.9b), and then nothing
+	// has moved when this returns (#9411).
+	if _, err := g.routeCardToZoneLocked(zoneRoute{
+		CardID:   cardID,
+		Dst:      dest,
+		DstOwner: ownerID,
+		Actor:    ownerID,
+	}); err != nil {
 		return uuid.Nil, err
 	}
-	g.markCardKnownInZoneLocked(destZone, cardID)
-	g.EmitEvent(Event{
-		Kind:    EventZoneMove,
-		Actor:   ownerID,
-		CardID:  cardID,
-		OldZone: ZoneGraveyard,
-		NewZone: destZone.Kind,
-	})
 	return uuid.Nil, nil
 }
 
@@ -4210,15 +4230,22 @@ func (g *Game) returnFromExileToBattlefieldLocked(cardID, controller uuid.UUID, 
 //
 // Caller must hold g.mu.
 func (g *Game) returnFromExileEntryLocked(cardID, controller uuid.UUID, tapped bool, counters map[string]int, faceDown FaceDownKind, listed *FaceDownListing, host TargetRef, then entryThen) (uuid.UUID, error) {
-	// CR 712.21c (ADR 0145): a return that finds the card a melded
-	// permanent left exile as finds both its cards, and returns each.
-	// The other card goes first and on its own; the card the effect
-	// named is the one whose new ID the caller is told.
-	if partner := g.meldSplitPartnerInExileLocked(cardID); partner != uuid.Nil {
-		if _, err := g.returnFromExileToBattlefieldLocked(partner, controller, tapped, nil, entryThen{}); err != nil && !errors.Is(err, ErrCardNotFound) {
+	// CR 712.21c, 730.3c: a return that finds one card of a melded or
+	// merged permanent finds them all, and does the same to each. The
+	// others go first; the card the effect named is the one whose new ID
+	// the caller is told.
+	for _, id := range g.TrackedSiblingsForEffect(cardID, ZoneExile) {
+		if _, err := g.returnOneFromExileLocked(id, controller, tapped, counters, faceDown, listed, host, entryThen{}); err != nil && !errors.Is(err, ErrCardNotFound) {
 			return uuid.Nil, err
 		}
 	}
+	return g.returnOneFromExileLocked(cardID, controller, tapped, counters, faceDown, listed, host, then)
+}
+
+// returnOneFromExileLocked is returnFromExileEntryLocked for the one card.
+//
+// Caller must hold g.mu.
+func (g *Game) returnOneFromExileLocked(cardID, controller uuid.UUID, tapped bool, counters map[string]int, faceDown FaceDownKind, listed *FaceDownListing, host TargetRef, then entryThen) (uuid.UUID, error) {
 	if g.Exile == nil || !g.Exile.Contains(cardID) {
 		if !then.isZero() {
 			if err := then.run(g, uuid.Nil); err != nil {

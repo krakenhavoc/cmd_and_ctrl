@@ -82,7 +82,7 @@ var obzedatReturn = game.SimpleDelayedBody("s82-old-b408/obzedat-return", func(g
 		}
 	}
 	return effects.ReturnFromExileTogether{Targets: ids, ThenTail: obzedatHaste}.Apply(ctx)
-})
+}).PinsCards(game.ZoneExile)
 
 // obzedatHaste is "it gains haste": each card that entered gets haste for as
 // long as it stays on the battlefield (CR 611.2a). An on-disk key.

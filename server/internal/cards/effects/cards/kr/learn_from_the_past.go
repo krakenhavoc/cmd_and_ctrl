@@ -26,9 +26,7 @@ func init() {
 		Targets:      effects.TargetPlayer("target player"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			if t, ok := ctx.ClauseTarget(0); ok && t.Kind == game.TargetPlayer {
-				if err := effects.FinaleShuffleGraveyardIntoLibrary(ctx, t.ID); err != nil {
-					return err
-				}
+				return effects.ShuffleGraveyardInThenDraw(ctx, t.ID, 1)
 			}
 			return effects.DrawCards{N: 1}.Apply(ctx)
 		},

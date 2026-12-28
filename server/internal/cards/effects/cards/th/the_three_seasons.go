@@ -131,26 +131,13 @@ func threeSeasonsChosenBody(ctx *effects.Context, r game.CardsChosen) error {
 func threeSeasonsShuffle(ctx *effects.Context, picked []uuid.UUID) error {
 	var owners []uuid.UUID
 	seen := map[uuid.UUID]bool{}
+	picked = effects.StillInAGraveyard(ctx.Game, picked)
 	for _, id := range picked {
 		c, ok := ctx.Game.LookupCardForEffect(id)
-		if !ok {
-			continue
-		}
-		if z := ctx.Game.FindCardZoneForEffect(id); z == nil || z.Kind != game.ZoneGraveyard {
-			continue
-		}
-		if err := (effects.ReturnFromGraveyard{Target: id, Dest: game.ZoneLibrary}).Apply(ctx); err != nil {
-			return err
-		}
-		if !seen[c.Owner] {
+		if ok && !seen[c.Owner] {
 			seen[c.Owner] = true
 			owners = append(owners, c.Owner)
 		}
 	}
-	for _, o := range owners {
-		if err := (effects.ShuffleLibrary{Player: o}).Apply(ctx); err != nil {
-			return err
-		}
-	}
-	return nil
+	return effects.ShuffleGraveyardCardsIn(ctx.Game, picked, owners...)
 }

@@ -23,15 +23,17 @@ func init() {
 		OracleID:     "83d8eda7-b8d2-479a-b1ec-de56833a3182",
 		Name:         "Praetor's Counsel",
 		Completeness: CompletenessFull,
-		OnResolve: func(item *game.StackItem, ctx *Context) error {
-			if err := ReturnWholeGraveyardToHand(ctx, func(game.Card) bool { return true }); err != nil {
-				return err
-			}
-			if err := (ExileTarget{Target: ctx.Source()}).Apply(ctx); err != nil {
-				return err
-			}
-			return ctx.Game.SetMaxHandSizeForEffect(ctx.Controller(), game.NoMaxHandSize)
-		},
+		OnResolve: ResolveSteps(
+			Instruction(func(ctx *Context) error {
+				return ReturnWholeGraveyardToHand(ctx, func(game.Card) bool { return true })
+			}),
+			Instruction(func(ctx *Context) error {
+				return ExileTarget{Target: ctx.Source()}.Apply(ctx)
+			}),
+			Instruction(func(ctx *Context) error {
+				return ctx.Game.SetMaxHandSizeForEffect(ctx.Controller(), game.NoMaxHandSize)
+			}),
+		),
 	})
 }
 

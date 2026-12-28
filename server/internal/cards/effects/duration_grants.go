@@ -181,8 +181,8 @@ func LayerGrantStaticProblem(def *game.CardDef) string {
 func ReturnThisCreatureFromGraveyard(counters map[string]int, then func(ctx *Context) error) Effect {
 	return func(g *game.Game, item *game.StackItem) error {
 		ctx := NewContext(g, item)
-		if z := g.FindCardZoneForEffect(item.SourceCardID); z != nil && z.Kind == game.ZoneGraveyard && SameGraveyardObject(z, item) {
-			if _, err := g.ReturnFromGraveyardWithCountersForEffect(item.SourceCardID, uuid.Nil, true, counters); err != nil && !errors.Is(err, game.ErrCardNotFound) {
+		if id, ok := DiedCard(g, item); ok {
+			if _, err := g.ReturnFromGraveyardWithCountersForEffect(id, uuid.Nil, true, counters); err != nil && !errors.Is(err, game.ErrCardNotFound) {
 				return err
 			}
 		}
@@ -191,6 +191,38 @@ func ReturnThisCreatureFromGraveyard(counters map[string]int, then func(ctx *Con
 		}
 		return nil
 	}
+}
+
+// DiedCard is the card a "when this dies, return it" trigger returns: the
+// source while it is still the object that died, or else another card of the
+// melded or merged permanent it was, when a commander went to the command zone
+// and left the rest behind (CR 712.21c, 730.3c). The graveyard return brings
+// back any others with it. False when nothing is left to return.
+func DiedCard(g *game.Game, item *game.StackItem) (uuid.UUID, bool) {
+	id := item.SourceCardID
+	if z := g.FindCardZoneForEffect(id); z != nil && z.Kind == game.ZoneGraveyard && SameGraveyardObject(z, item) {
+		return id, true
+	}
+	if ref := item.SourceObject; ref.ID == id && id != uuid.Nil {
+		return g.StillThereOrSiblingForEffect(game.ObjectRef{ID: id, Epoch: ref.Epoch + 1}, game.ZoneGraveyard)
+	}
+	return uuid.Nil, false
+}
+
+// DiedEventCard is DiedCard for the permanent an ability watched die, named
+// by its event (Luminous Broodmoth, Infernal Vessel).
+func DiedEventCard(g *game.Game, item *game.StackItem) (uuid.UUID, bool) {
+	if item.Trigger == nil {
+		return uuid.Nil, false
+	}
+	id := item.Trigger.Event.CardID
+	if z := g.FindCardZoneForEffect(id); z != nil && z.Kind == game.ZoneGraveyard {
+		return id, true
+	}
+	if obj := item.Trigger.Object; obj != nil && obj.Ref().ID == id {
+		return g.StillThereOrSiblingForEffect(game.ObjectRef{ID: id, Epoch: obj.Ref().Epoch + 1}, game.ZoneGraveyard)
+	}
+	return uuid.Nil, false
 }
 
 // sameGraveyardObject reports whether the card the trigger names, now

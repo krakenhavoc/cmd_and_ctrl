@@ -46,6 +46,21 @@ func QueueReturnPickedToHand(ctx *Context, chooser uuid.UUID, question string, c
 	})
 }
 
+// ReturnToHandThen returns the ids still in a graveyard to their owners'
+// hands, then runs `then`, told the cards that reached a hand (TailOutcome.IDs).
+// For an effect that goes on to read what was returned: a commander's owner
+// may choose the command zone instead (CR 903.9b), and the tail waits for the
+// answer. It runs once on every outcome, with nothing to return too.
+func ReturnToHandThen(g *game.Game, ids []uuid.UUID, then game.KeyedTail) error {
+	return g.BounceCardsToHandKeyedForEffect(StillInAGraveyard(g, ids), then)
+}
+
+// ReturnToHandThenDraw returns the card, then its controller draws n cards
+// once it has moved ("If it's a Zombie card, draw a card").
+func ReturnToHandThenDraw(ctx *Context, id uuid.UUID, n int) error {
+	return ReturnToHandThen(ctx.Game, []uuid.UUID{id}, ctx.TailN(ThenDrawCards, n))
+}
+
 // ReturnPickedToHandNow returns each picked graveyard card to its owner's
 // hand, for a body that already holds the answer (Echoing Return).
 func ReturnPickedToHandNow(ctx *Context, picked []uuid.UUID) error {

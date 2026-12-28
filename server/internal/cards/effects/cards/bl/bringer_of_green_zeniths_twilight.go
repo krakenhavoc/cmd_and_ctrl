@@ -1,6 +1,8 @@
 package cardsbl
 
 import (
+	"github.com/google/uuid"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -49,14 +51,11 @@ func init() {
 					if !effects.DiedCardStillInGraveyard(ctx, dead) {
 						return nil
 					}
-					if err := (effects.ReturnFromGraveyard{Target: dead, Dest: game.ZoneLibrary}).Apply(ctx); err != nil {
-						return err
-					}
 					c, ok := g.LookupCardForEffect(dead)
 					if !ok {
 						return nil
 					}
-					return effects.ShuffleLibrary{Player: c.Owner}.Apply(ctx)
+					return effects.ShuffleGraveyardCardsIn(g, []uuid.UUID{dead}, c.Owner)
 				}),
 		},
 	})

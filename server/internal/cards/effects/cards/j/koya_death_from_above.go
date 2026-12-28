@@ -65,7 +65,7 @@ var koyaPayOrReturnBody = game.SimpleDelayedBody("koya-death-from-above/pay-or-r
 			Else:     koyaReturn,
 			Carry:    ids,
 		}.Apply(effects.NewContext(g, item))
-	})
+	}).PinsCards(game.ZoneExile)
 
 // koyaReturn is "if you don't, return that card to the battlefield under
 // its owner's control". Keyed (#4264).

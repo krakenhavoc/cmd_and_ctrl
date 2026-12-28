@@ -5268,6 +5268,7 @@ searchrule search/total-mana-value-at-most
 searchrule search/yasharn-forest-and-plains
 steps steps/ad-nauseam-pass
 steps steps/rare-b-gone
+steps steps/shuffle-graveyard-in-then-draw
 steps steps/wylls-reversal-retarget-then-copy
 steps steps/zimones-hypothesis-rest
 steps then-steps/agent-of-the-shadow-thieves-grant
@@ -5934,6 +5935,7 @@ tail dread-summons/zombie-per-creature-milled
 tail dream-harvest/after-exile
 tail dream-harvest/exile-step
 tail dreams-of-the-dead/entered
+tail dredge/pay-parked-draw
 tail dredge/return-then-draw
 tail dredgers-insight/after-mill
 tail druid-emerald-grove/rest-to-hand
@@ -5958,6 +5960,7 @@ tail eivor-wolf-kissed/after-mill
 tail elemental-mastery/exile-the-elementals
 tail elemental-my-dear/counters
 tail elemental-teachings/choose
+tail elixir/shuffle-then-gain
 tail elkin-lair/may-play-exiled
 tail elspeth-conquers-death/counter-on-it
 tail elven-passage/behold-an-elf
@@ -6149,6 +6152,7 @@ tail fork-in-the-road/choose
 tail fortune-loyal-steed/return-exiled-together
 tail forum-filibuster/inkling-created
 tail fossilize/artifact-not-creature
+tail foul-renewal/returned
 tail founding-the-third-path/copy-exiled
 tail fractal-harness/attach
 tail fractal-harness/fractal-created
@@ -6181,6 +6185,7 @@ tail georgiou-terran-emperor/draw-then-officers
 tail gerrard-weatherlight-hero/after-exile
 tail ghostly-flicker/return-under-your-control
 tail ghouls-night-out/black-zombies
+tail giant-regrowth/returned
 tail gift-of-immortality/returned
 tail gifts-ungiven/choose
 tail gilgamesh-master-at-arms/rest-then-attach-trigger
@@ -6215,6 +6220,7 @@ tail greasefang-okiba-boss/haste-and-return
 tail green-suns-zenith/shuffle-into-library
 tail greenhouse-rickety-gazebo/after-mill
 tail grey-host-reinforcements/counters-per-creature
+tail grim-captains-call/returned
 tail grime-gorger/counter-per-exiled-card
 tail grimoire-of-the-dead/black-zombies
 tail grip-of-phyresis/attach
@@ -6232,6 +6238,7 @@ tail hama/grant-waterbend-cast
 tail hans-eriksson/entered
 tail harald-unites-the-elves/after-mill
 tail harried-dronesmith/haste-then-sacrifice
+tail harvest-wurm/returned
 tail hate-mirage/haste-and-exile-copies
 tail heartless-conscription/play-exiled-then-exile-this
 tail heirloom-auntie/remove-counter
@@ -6315,6 +6322,7 @@ tail jacob-frye/copy-and-cast
 tail jailbreak/entered
 tail janice-rand-essential-aide/reveal-until-land
 tail jarads-orders/choose
+tail jared-carthalion/returned
 tail jaxis-the-troublemaker/blitz-the-copy
 tail jaya-fiery-negotiator/choose-exiled
 tail jessie-zane/viper-draws-on-enter
@@ -6381,6 +6389,7 @@ tail living-death/sacrifice-creatures
 tail livio-oathsworn-sentinel/aegis-counter
 tail loafing-giant/after-mill
 tail london-mulligan/cards-down
+tail long-rest/returned
 tail lrell-fierce-visionary/sacrifice-at-end
 tail lucius-the-eternal/exiled
 tail lucy-maclean/draw-if-an-opponent-created
@@ -6480,14 +6489,21 @@ tail metamorphose/after-tuck
 tail mgb/bull-elephant-after-return
 tail mgb/ovinomancer-after-return
 tail mill-then-take/cache-grab
+tail mill-then-take/cache-grab/taken
 tail mill-then-take/first-contact
 tail mill-then-take/first-contact-first-spell
+tail mill-then-take/first-contact-first-spell/taken
+tail mill-then-take/first-contact/taken
 tail mill-then-take/gap7-f058-hey-has-anyone-seen-garruk
 tail mill-then-take/midnight-tilling
+tail mill-then-take/midnight-tilling/taken
 tail mill-then-take/something-worth-saving
+tail mill-then-take/something-worth-saving/taken
 tail mill-then-take/temporal-anomaly
+tail mill-then-take/temporal-anomaly/taken
 tail mill-then-take/vivien-on-the-hunt
 tail mill-then-take/wasteful-harvest
+tail mill-then-take/wasteful-harvest/taken
 tail mill-then/coerced-confession-draw
 tail mill-then/lluwen-imperfect-naturalist
 tail mill-then/renegade-reaper-angel
@@ -6514,6 +6530,7 @@ tail moldgraf-monstrosity/after-exile
 tail mole-module/after-mill
 tail molten-duplication/haste-and-sacrifice-copy
 tail mordor-on-the-march/copy
+tail morgue-burst/returned
 tail morningtides-light/schedule-return-prevent-exile-self
 tail msc6/daredevil-fearless-fighter-exiled
 tail msh-a3/black-widow-after-exile
@@ -6549,6 +6566,7 @@ tail neo-b15/discover-the-impossible-cast
 tail neo-invoke-the-ancients/counters
 tail nesting-grounds/remove
 tail next-of-kin/entered
+tail neyam-shai-murad/returned
 tail nezumi-graverobber/after-exile
 tail nick-fury-spymaster/indestructible
 tail nicol-bolas-god-pharaoh/after-mill
@@ -6677,6 +6695,7 @@ tail prismwake-merrow/colors-chosen
 tail profane-transfusion/token
 tail promising-stairs/win-the-game
 tail proteus-staff/rest-on-bottom-in-any-order
+tail psychic-spiral/shuffle-then-mill
 tail purphoros-bronze-blooded/entered
 tail pursued-by-something/after-exile
 tail push-pull/haste-then-sacrifice
@@ -6752,6 +6771,7 @@ tail returned-for-the-turn/haste-and-exile
 tail returned/exile-instead
 tail returned/haste-and-exile-your-end-step
 tail returned/linked-permanent
+tail revive-the-fallen/returned
 tail rex-cyber-hound/after-exile
 tail rhino-terrible-trampler/counters-and-trample
 tail rhystic-mana/color
@@ -6822,6 +6842,7 @@ tail s82-old-b161/shuffle-up-to-four-from-graveyard
 tail s82-old-b162/collected-conjuring-exiled
 tail s82-old-b162/force-of-rage-sacrifice-the-elementals
 tail s82-old-b170/bond-of-insight-return
+tail s82-old-b338/reclaim-creature-returned
 tail s82-old-b370/deicide-after-exile
 tail s82-old-b408/obzedat-haste
 tail s82-old-b408/obzedat-schedule-return
@@ -6858,6 +6879,7 @@ tail s82-old-b808/grinning-totem-grant
 tail s82-old-b843/shyft-colors
 tail s82-old-b854/necrite-destroy
 tail s82-old-b855/mindstab-thrull-discard
+tail s82-old-b869/puppet-master-returned
 tail s82-old-b874/scream-counters
 tail s82-old-b886/bronze-tablet-ask
 tail s82-old-b887/transmute-artifact-found
@@ -7091,6 +7113,7 @@ tail smoldering-egg/check-ember
 tail smoldering-egg/transform
 tail smugglers-surprise/after-mill
 tail smugglers-surprise/protect
+tail smugglers-surprise/taken
 tail snc-b04/obscura-interceptor-connive
 tail snc-b04/psychic-pickpocket-connive
 tail sneak-attack/entered
@@ -7148,6 +7171,7 @@ tail starrix/after-exile
 tail std-b26/come-back-wrong-entered
 tail std-b26/come-back-wrong-return
 tail std-b26/nashi-after-mill
+tail std-b26/nashi-taken
 tail std-b26/niko-after-exile
 tail stillness-in-motion/after-exile
 tail stillness-in-motion/after-mill
@@ -8037,6 +8061,7 @@ tail then/winds-of-change-shuffled
 tail then/witchs-vengeance-type-chosen
 tail then/with-the-created-tokens
 tail then/woodland-guidance-clashed
+tail then/woodland-guidance-returned
 tail then/worldpurge-after-the-bounce
 tail then/worldpurge-shuffle
 tail then/xantcha-name-chosen
@@ -8068,6 +8093,7 @@ tail too-greedily-too-deep/damage
 tail toph-hardheaded-teacher/lesson-counter
 tail tormented-hero/gain-life-lost
 tail town-greeter/after-mill
+tail town-greeter/taken
 tail transwarp-hub/after-mill
 tail treacherous-urge/entered
 tail treasure-map/check-landmarks
@@ -8119,7 +8145,9 @@ tail vanille-cheerful-lcie/after-mill
 tail vanish-into-memory/entered
 tail vault-101/entered
 tail vault-112/grant-one-free-cast
+tail veko-deaths-doorkeeper/returned
 tail vengeance-mission/loss
+tail vengeful-rebirth/returned
 tail vengeful-regrowth/tokens
 tail verdant-mastery/after-opponent
 tail verdant-mastery/found

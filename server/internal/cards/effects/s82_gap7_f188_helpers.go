@@ -88,7 +88,7 @@ var f188Return = game.SimpleDelayedBody("s82-gap7-f188/exile-until-next-upkeep-r
 		}
 	}
 	return ReturnFromExileTogether{Targets: ids, ThenTail: f188Haste}.Apply(ctx)
-})
+}).PinsCards(game.ZoneExile)
 
 // f188Haste is "It gains haste": for as long as it stays. An on-disk key.
 var f188Haste = CardTail("s82-gap7-f188/exile-until-next-upkeep-haste", func(ctx *Context, o game.TailOutcome) error {
