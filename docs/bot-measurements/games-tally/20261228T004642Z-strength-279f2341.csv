@@ -1,0 +1,2 @@
+date,tool,rev,table,seats,games,estimate,note
+2026-12-28T00:46:42Z,strength,fe472e0d8907,"izzet-spellslinger,izzet-spellslinger,golgari-reanimator,selesnya-tokens",4,48,0,heuristic vs heuristic-without:HoldCastFuel
