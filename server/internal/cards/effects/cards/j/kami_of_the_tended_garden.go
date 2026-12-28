@@ -24,14 +24,11 @@ func init() {
 		Name:         "Kami of the Tended Garden",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.AtYourUpkeep("Kami of the Tended Garden — sacrifice unless you pay {G}", func(g *game.Game, item *game.StackItem) error {
-				return effects.UpkeepPayUnless{
-					Chooser:  item.Controller,
-					Cost:     "{G}",
-					Question: "Kami of the Tended Garden — pay {G} or sacrifice Kami of the Tended Garden?",
-					Else:     effects.UpkeepSacrificeSource,
-				}.Apply(effects.NewContext(g, item))
-			}),
+			effects.AtYourUpkeep("Kami of the Tended Garden — sacrifice unless you pay {G}", effects.Do(effects.UpkeepPayUnless{
+				Cost:     "{G}",
+				Question: "Kami of the Tended Garden — pay {G} or sacrifice Kami of the Tended Garden?",
+				Else:     effects.UpkeepSacrificeSource,
+			})),
 			effects.Soulshift(3, "Kami of the Tended Garden"),
 		},
 	})

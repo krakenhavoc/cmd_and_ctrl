@@ -66,14 +66,11 @@ func init() {
 			// upkeep until it is answered (#997, CR 500.2). It used
 			// PayUnless until then, and a table could take the whole
 			// turn with the {U} still unpaid.
-			effects.AtYourUpkeep("Stasis — sacrifice unless you pay {U}", func(g *game.Game, item *game.StackItem) error {
-				return effects.UpkeepPayUnless{
-					Chooser:  item.Controller,
-					Cost:     "{U}",
-					Question: "Stasis — pay {U} or sacrifice Stasis?",
-					Else:     effects.UpkeepSacrificeSource,
-				}.Apply(effects.NewContext(g, item))
-			}),
+			effects.AtYourUpkeep("Stasis — sacrifice unless you pay {U}", effects.Do(effects.UpkeepPayUnless{
+				Cost:     "{U}",
+				Question: "Stasis — pay {U} or sacrifice Stasis?",
+				Else:     effects.UpkeepSacrificeSource,
+			})),
 		},
 	})
 }

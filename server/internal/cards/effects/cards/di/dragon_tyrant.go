@@ -27,15 +27,11 @@ func init() {
 		PrintedKeywords: []string{"flying", "trample", "double strike"},
 		Activated:       []effects.ActivatedAbility{effects.SelfPumpRow("Dragon Tyrant", "{R}", 1, 0)},
 		Triggered: []game.TriggeredAbility{
-			effects.AtYourUpkeep("Dragon Tyrant — sacrifice this creature unless you pay {R}{R}{R}{R}",
-				func(g *game.Game, item *game.StackItem) error {
-					return effects.UpkeepPayUnless{
-						Chooser:  item.Controller,
-						Cost:     "{R}{R}{R}{R}",
-						Question: "Dragon Tyrant — pay {R}{R}{R}{R} or sacrifice Dragon Tyrant?",
-						Else:     effects.UpkeepSacrificeSource,
-					}.Apply(effects.NewContext(g, item))
-				}),
+			effects.AtYourUpkeep("Dragon Tyrant — sacrifice this creature unless you pay {R}{R}{R}{R}", effects.Do(effects.UpkeepPayUnless{
+				Cost:     "{R}{R}{R}{R}",
+				Question: "Dragon Tyrant — pay {R}{R}{R}{R} or sacrifice Dragon Tyrant?",
+				Else:     effects.UpkeepSacrificeSource,
+			})),
 		},
 	})
 }
