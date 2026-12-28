@@ -1732,41 +1732,62 @@ func faceDownExitReason(from ZoneKind) string {
 	return "turned face up on leaving the " + string(from)
 }
 
-// revealFaceDownOwnedByLocked is CR 702.143f's half that can be built
-// today: when a player leaves the game, all cards they own that are
-// face down in exile are revealed.
+// revealFaceDownOwnedByLocked is the leaving half of CR 702.143f and CR
+// 708.9: when a player leaves the game, all cards they own that are face
+// down in exile, on the battlefield or on the stack are revealed.
 //
-// It is called from leaveGameObjectsLocked BEFORE the leaver's objects
+// It is called from leaveGameLocked BEFORE the leaver's objects
 // are swept out of the game — after the sweep there is nothing left to
-// reveal. Nothing is foretold until #658, so today this reveals a
-// Necropotence exile, which is the same instruction read literally
-// (CR 406.3 stops players examining it while the game is running; it
-// stops nothing once the owner is gone) and is the behaviour the hook
-// exists to already have when #658 arrives.
+// reveal. A Necropotence exile is revealed with the foretold cards, the
+// same instruction read literally (CR 406.3 stops players examining it
+// while the game is running; it stops nothing once the owner is gone).
 //
-// The game-end half of CR 702.143f has no game-end sweep to hang on
-// yet and is left to #658.
+// The game-end half is revealFaceDownAtGameEndLocked.
 //
 // Caller must hold g.mu.
 func (g *Game) revealFaceDownOwnedByLocked(playerID uuid.UUID) {
-	if g.Exile == nil || playerID == uuid.Nil {
+	if playerID == uuid.Nil {
 		return
 	}
 	var ids []uuid.UUID
-	for i := range g.Exile.Cards {
-		c := &g.Exile.Cards[i]
-		if c.FaceDown && c.Owner == playerID {
+	g.forEachFaceDownToRevealLocked(func(c *Card) {
+		if c.Owner == playerID {
 			ids = append(ids, c.InstanceID)
 		}
-	}
-	if len(ids) == 0 {
-		return
-	}
+	})
 	g.RevealForEffect(RevealSpec{
 		Player: playerID,
 		Reason: "face-down cards revealed as their owner leaves",
 		Cards:  ids,
 	})
+}
+
+// forEachFaceDownToRevealLocked calls fn with every card that is revealed
+// when its owner leaves or the game ends: the face-down permanents and
+// spells of CR 708.9 and the face-down cards in exile of CR 702.143f. A
+// phased-out permanent is not among them (CR 702.26b: it is treated as
+// though it does not exist). fn must not move cards.
+//
+// Caller must hold g.mu.
+func (g *Game) forEachFaceDownToRevealLocked(fn func(*Card)) {
+	for _, z := range []*Zone{g.Battlefield, g.Stack} {
+		if z == nil {
+			continue
+		}
+		for i := range z.Cards {
+			if z.Cards[i].faceDownPermanent() {
+				fn(&z.Cards[i])
+			}
+		}
+	}
+	if g.Exile == nil {
+		return
+	}
+	for i := range g.Exile.Cards {
+		if g.Exile.Cards[i].FaceDown {
+			fn(&g.Exile.Cards[i])
+		}
+	}
 }
 
 // faceDownCantTurnUp reports whether the listing that made `c` face down

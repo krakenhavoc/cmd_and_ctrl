@@ -2025,10 +2025,10 @@ func (g *Game) End() {
 	g.mu.Lock()
 	defer g.mu.Unlock()
 	if g.State != StateEnded {
-		// CR 702.143f, #658. The same sweep endGameLocked
+		// CR 702.143f, CR 708.9, #658. The same sweep endGameLocked
 		// runs, on the other door out of an active game — an admin
 		// ending the table, and every caller that ends it outright.
-		g.revealForetoldAtGameEndLocked()
+		g.revealFaceDownAtGameEndLocked()
 		// CR 702.106e (ADR 0227): and every face-down conspiracy.
 		g.revealHiddenAgendasLocked(uuid.Nil, "hidden agenda revealed as the game ends")
 	}

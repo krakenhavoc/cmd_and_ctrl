@@ -161,11 +161,12 @@ func exiledCardByIDLocked(g *Game, id uuid.UUID) *Card {
 	return nil
 }
 
-// revealForetoldAtGameEndLocked is the game-end half of CR 702.143f:
-// when the game ends, all face-down foretold cards are revealed.
+// revealFaceDownAtGameEndLocked is the game-end half of CR 702.143f and
+// CR 708.9: when the game ends, all face-down foretold cards, permanents
+// and spells are revealed.
 //
 // ADR 0069 decision 5 built the owner-leaves half
-// (revealFaceDownOwnedByLocked, called from leaveGameObjectsLocked)
+// (revealFaceDownOwnedByLocked, called from leaveGameLocked)
 // and left this one to #658, because there was no game-end sweep to
 // hang it on and nothing was foretold.
 //
@@ -182,29 +183,25 @@ func exiledCardByIDLocked(g *Game, id uuid.UUID) *Card {
 // that is still active.
 //
 // Caller must hold g.mu (write).
-func (g *Game) revealForetoldAtGameEndLocked() {
-	if g.Exile == nil {
-		return
-	}
+func (g *Game) revealFaceDownAtGameEndLocked() {
 	byOwner := map[uuid.UUID][]uuid.UUID{}
 	var order []uuid.UUID
-	for i := range g.Exile.Cards {
-		c := &g.Exile.Cards[i]
-		if !c.FaceDown || c.Owner == uuid.Nil {
-			continue
+	g.forEachFaceDownToRevealLocked(func(c *Card) {
+		if c.Owner == uuid.Nil {
+			return
 		}
 		if _, seen := byOwner[c.Owner]; !seen {
 			order = append(order, c.Owner)
 		}
 		byOwner[c.Owner] = append(byOwner[c.Owner], c.InstanceID)
-	}
+	})
 	// One reveal per owner, in a stable order: "its owner reveals it"
 	// names a player, and a deterministic order keeps the event log
 	// reproducible under an undo and a snapshot restore.
 	for _, owner := range order {
 		g.RevealForEffect(RevealSpec{
 			Player: owner,
-			Reason: "foretold cards revealed as the game ends",
+			Reason: "face-down cards revealed as the game ends",
 			Cards:  byOwner[owner],
 		})
 	}

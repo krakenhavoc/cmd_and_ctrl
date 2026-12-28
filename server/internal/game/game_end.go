@@ -266,10 +266,10 @@ func (g *Game) endGameLocked(o GameOutcome) {
 	if g.State == StateEnded || g.State == StateBetweenGames {
 		return
 	}
-	// CR 702.143f, #658: all face-down foretold cards are revealed as
+	// CR 702.143f, CR 708.9, #658: all face-down cards are revealed as
 	// the game ends. Before the state flips, so the reveal listeners
 	// still see an active game.
-	g.revealForetoldAtGameEndLocked()
+	g.revealFaceDownAtGameEndLocked()
 	// CR 702.106e (ADR 0227): and every face-down conspiracy.
 	g.revealHiddenAgendasLocked(uuid.Nil, "hidden agenda revealed as the game ends")
 	g.State = StateEnded

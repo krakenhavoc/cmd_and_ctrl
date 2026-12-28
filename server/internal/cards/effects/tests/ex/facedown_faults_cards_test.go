@@ -2,12 +2,14 @@ package testsex
 
 import (
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/google/uuid"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects/effectstest"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 )
 
 // facedown_faults_cards_test.go — face-down permanents against cards that
@@ -137,5 +139,81 @@ func TestAManifestedCreatureWithNoManaCostStaysFaceDown(t *testing.T) {
 		if !ok || (err == nil) != tc.up || c.FaceDown == tc.up {
 			t.Errorf("turning up a manifested %s: err %v, still face down %v, want up %v", tc.card.Name, err, c.FaceDown, tc.up)
 		}
+	}
+}
+
+// fdFaultLogNames reports whether the log a spectator reads has a line
+// that names the card.
+func fdFaultLogNames(g *game.Game, name string) bool {
+	for _, e := range protocol.ViewOfGameFor(g, protocol.SpectatorViewerID).Log {
+		if strings.Contains(e.Text, name) {
+			return true
+		}
+	}
+	return false
+}
+
+// CR 708.9: a player who leaves reveals the face-down permanents they own,
+// whoever controls them, and nobody else's.
+func TestALeaversFaceDownPermanentIsRevealed(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	effectstest.AdvanceToMain(t, g)
+	me, opp := g.Seats[g.Turn.ActiveSeat], g.Seats[(g.Turn.ActiveSeat+1)%len(g.Seats)]
+	theirs := effectstest.ManifestTop(t, g, opp, game.Card{Name: "Hidden Angel", TypeLine: "Creature — Angel", ManaCost: "{4}{W}"})
+	mine := effectstest.ManifestTop(t, g, me, game.Card{Name: "Hidden Demon", TypeLine: "Creature — Demon", ManaCost: "{4}{B}"})
+	fdFaultCast(t, g, "Act of Treason", "Sorcery", theirs)
+	if err := g.Concede(opp.ID); err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := effectstest.BattlefieldCard(g, theirs); ok {
+		t.Fatal("the leaver's creature stayed")
+	}
+	if !fdFaultLogNames(g, "Hidden Angel") {
+		t.Error("the leaver's face-down creature was not revealed")
+	}
+	if fdFaultLogNames(g, "Hidden Demon") || fdLookView(t, g, g.Seats[(g.Turn.ActiveSeat+2)%len(g.Seats)].ID.String(), mine).FaceVisible {
+		t.Error("another player's face-down creature was revealed too")
+	}
+}
+
+// CR 708.9: a face-down spell is revealed when its owner leaves.
+func TestALeaversFaceDownSpellIsRevealed(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	effectstest.AdvanceToMain(t, g)
+	me := g.Seats[g.Turn.ActiveSeat]
+	spell := effectstest.HandCardFull(me, "Aerie Bowmasters", "Creature — Dog Archer", "{2}{G}{G}", effectstest.AerieBowmastersOracle, []string{"G"})
+	effectstest.FloatMana(t, g, me, "{C}{C}{C}")
+	if err := g.CastSpell(me.ID, spell, game.CastSpellParams{AlternativeCost: "megamorph"}); err != nil {
+		t.Fatal(err)
+	}
+	if fdFaultLogNames(g, "Aerie Bowmasters") {
+		t.Fatal("the spell was named as it was cast")
+	}
+	if err := g.Concede(me.ID); err != nil {
+		t.Fatal(err)
+	}
+	if !fdFaultLogNames(g, "Aerie Bowmasters") {
+		t.Error("the leaver's face-down spell was not revealed")
+	}
+}
+
+// CR 708.9: every face-down permanent is revealed as the game ends.
+func TestFaceDownPermanentsAreRevealedAsTheGameEnds(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	effectstest.AdvanceToMain(t, g)
+	me := g.Seats[g.Turn.ActiveSeat]
+	stays := effectstest.ManifestTop(t, g, me, effectstest.BearCard())
+	for _, p := range g.Seats {
+		if p.ID != me.ID {
+			if err := g.Concede(p.ID); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+	if g.State != game.StateEnded {
+		t.Fatalf("the game is %s", g.State)
+	}
+	if !fdLookView(t, g, protocol.SpectatorViewerID, stays).FaceVisible {
+		t.Error("a face-down creature is still hidden after the game")
 	}
 }

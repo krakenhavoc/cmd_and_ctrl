@@ -7010,6 +7010,14 @@ func (g *Game) leaveGameLocked(p *Player, cause LossCause, source uuid.UUID) boo
 	// "that player's life total as the turn began" (Sengir, the Dark
 	// Baron) reads off the event its trigger captured.
 	asBegan, _ := g.LifeAsTurnBeganForEffect(p.ID)
+	// CR 702.143f, CR 708.9, ADR 0069 decision 5: the face-down cards
+	// they own are revealed as they leave. Before the event below, which
+	// keeps the names for the log, and before leaveGameObjectsLocked
+	// takes the cards out of the game. A departure that ends the game
+	// leaves it to the game-end reveal, which shows every player's.
+	if g.gameGoesOnWithoutLocked(p) {
+		g.revealFaceDownOwnedByLocked(p.ID)
+	}
 	g.EmitEvent(Event{
 		Kind:   EventPlayerEliminated,
 		Actor:  p.ID,
@@ -7113,6 +7121,9 @@ func (g *Game) cleanupStackForEliminatedLocked(playerID uuid.UUID) {
 			item := g.StackMeta[id]
 			delete(g.StackMeta, id)
 			if item != nil && item.Kind == StackItemSpell && g.Stack != nil && g.Stack.Contains(id) {
+				if c, ok := g.stackCardLocked(id); ok {
+					g.revealFaceDownExitLocked(*c, ZoneStack)
+				}
 				_, _ = MoveCard(g.Stack, g.Exile, id)
 			}
 		}
