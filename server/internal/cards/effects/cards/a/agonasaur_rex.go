@@ -47,7 +47,7 @@ func init() {
 		PrintedKeywords: []string{"trample"},
 		Activated:       []effects.ActivatedAbility{effects.Cycling("{2}{G}")},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(
+			effects.TriggerWithPurpose(effects.Targeting(
 				effects.InGraveyard(effects.On(game.EventCycle, effects.Self,
 					"Agonasaur Rex — cycled: two +1/+1 counters, trample and indestructible until end of turn",
 					effects.Do(
@@ -72,7 +72,7 @@ func init() {
 						}),
 					))),
 				effects.TargetPermanent("up to one target creature or Vehicle", effects.Or(effects.Creature(), effects.Subtype("Vehicle"))).WithCount(0, 1),
-			),
+			), effects.ForTargets(effects.LastingBenefit(0, 2, 2))),
 		},
 	})
 }

@@ -57,11 +57,11 @@ func init() {
 // notDeadAfterAllReturnBody returns the dead creature tapped, then
 // attaches a Wicked Role to the returned object.
 func notDeadAfterAllReturnBody(g *game.Game, item *game.StackItem) error {
-	z := g.FindCardZoneForEffect(item.SourceCardID)
-	if z == nil || z.Kind != game.ZoneGraveyard || !effects.SameGraveyardObject(z, item) {
+	id, ok := effects.DiedCard(g, item)
+	if !ok {
 		return nil
 	}
-	return effects.NothingIfGone(g.ReturnFromGraveyardToBattlefieldKeyedForEffect(item.SourceCardID, uuid.Nil, true,
+	return effects.NothingIfGone(g.ReturnFromGraveyardToBattlefieldKeyedForEffect(id, uuid.Nil, true,
 		effects.NewContext(g, item).ItemTail(notDeadAfterAllEntered)))
 }
 

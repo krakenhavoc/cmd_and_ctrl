@@ -1,6 +1,8 @@
 package cardsr
 
 import (
+	"github.com/google/uuid"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
@@ -32,10 +34,13 @@ func init() {
 			if len(targets) == 0 {
 				return nil
 			}
-			if err := (effects.ReturnFromGraveyard{Target: targets[0].ID, Dest: game.ZoneHand}).Apply(ctx); err != nil {
-				return err
-			}
-			return effects.OldD060ClashThenReturnSpell(ctx)
+			return effects.ReturnToHandThen(ctx.Game, []uuid.UUID{targets[0].ID}, ctx.ItemTail(reviveTheFallenReturned))
 		},
 	})
 }
+
+// reviveTheFallenReturned is the clash, once the card has moved. An on-disk
+// key: never renamed, never reused.
+var reviveTheFallenReturned = effects.CardTail("revive-the-fallen/returned", func(ctx *effects.Context, _ game.TailOutcome) error {
+	return effects.OldD060ClashThenReturnSpell(ctx)
+})

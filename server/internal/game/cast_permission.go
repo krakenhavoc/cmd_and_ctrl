@@ -2038,6 +2038,13 @@ func (p *CastPermission) NamesPrice() bool {
 	return p != nil && (p.Cost != "" || p.WaterbendManaValue)
 }
 
+// chargesManaCost reports whether a cast through the permission pays the
+// card's own mana cost, whatever else it pays with it: no price of its own,
+// and nothing paid "rather than" the mana cost. Nil-safe: nil is false.
+func (p *CastPermission) chargesManaCost() bool {
+	return p != nil && !p.NamesPrice() && !p.LifeEqualToManaValue && !p.EnergyEqualToManaValue && !p.DiscardCard
+}
+
 // atPrintedCost reports whether the permission opens its zone at the
 // card's printed cost (Yawgmoth's Will, Muldrotha, an impulse exile): no
 // claimable offer of its own and no price. Such a permission lets the
@@ -2127,6 +2134,12 @@ func (p *CastPermission) AlternativeCostFor(card Card) *AlternativeCost {
 	}
 	if p.Cost != "" {
 		out.ManaCost = p.Cost
+	}
+	// CR 118.6: a price that is the card's mana cost is unpayable for a card
+	// that has none, so Snapcaster Mage's flashback, Underworld Breach's
+	// escape and a granted retrace offer nothing on Ancestral Vision.
+	if p.chargesManaCost() && HasNoManaCost(card) {
+		return nil
 	}
 	if p.AltCostKey == AltCostKeyStickerGraveyard {
 		// An ability sticker's "by paying N life in addition to paying its
@@ -2711,7 +2724,7 @@ func (g *Game) castPermissionForClaimMatchingLocked(playerID uuid.UUID, card Car
 			// exile) accepts no claim but its own (permissionClaimOK), so
 			// handing it this one refused a cast Muldrotha or Yawgmoth's
 			// Will beside it allows, whenever it happened to come first.
-			if perm := g.castPermissionLocked(playerID, card, zone, func(perm *CastPermission) bool {
+			if perm := g.usablePermissionLocked(playerID, card, zone, func(perm *CastPermission) bool {
 				return perm.atPrintedCost() && acceptsPermission(accept, perm)
 			}); perm != nil {
 				return perm
@@ -2729,14 +2742,89 @@ func (g *Game) castPermissionForClaimMatchingLocked(playerID uuid.UUID, card Car
 		// Muldrotha beside it allows, whenever it happened to come first.
 		// Only those are skipped: a flat-priced permission keeps its place,
 		// so its free cast is never traded for the printed cost. A land is
-		// played, not cast, and keeps the first permission.
-		if perm := g.castPermissionLocked(playerID, card, zone, func(perm *CastPermission) bool {
+		// played, not cast, and is answered below.
+		if perm := g.usablePermissionLocked(playerID, card, zone, func(perm *CastPermission) bool {
 			return permissionClaimOK(card, nil, perm) && acceptsPermission(accept, perm)
 		}); perm != nil {
 			return perm
 		}
 	}
+	if card.IsLand() {
+		// A land is played, never cast (CR 305.1), so a permission that
+		// only lets spells be cast (Elsha of the Infinite's "noncreature
+		// spells", Falco Spara's "spells") is no reason to refuse the land
+		// Future Sight or Oracle of Mul Daya beside it lets be played. The
+		// first one that opens a land play is the one it uses; with none,
+		// the answer is the first permission as before.
+		if perm := g.usablePermissionLocked(playerID, card, zone, func(perm *CastPermission) bool {
+			return !perm.CastOnly && acceptsPermission(accept, perm)
+		}); perm != nil {
+			return perm
+		}
+	}
 	return g.castPermissionLocked(playerID, card, zone, accept)
+}
+
+// usablePermissionLocked is castPermissionLocked for a card two permissions
+// open. A player who holds both names the one they use as they begin to play
+// the card (Muldrotha, the Gravetide's ruling), and the engine has no question
+// for it, so it takes the one a player would. It is the first `accept` takes,
+// unless that one is at the printed cost and another at the printed cost does
+// better:
+//
+//   - the first's window is shut and the other's is open: Mystic Forge
+//     beside Elsha of the Infinite, whose permission is the one that says "as
+//     though it had flash" (CR 601.3);
+//   - the first is one of a limited number of uses (Serra Paragon's "once
+//     during each of your turns") and the other is not and asks nothing more
+//     (Crucible of Worlds), so the limited use stays for a card only it opens.
+//
+// A permission that names a price keeps its place on both sides, so a free
+// cast is never traded for the printed cost.
+//
+// Caller must hold g.mu.
+func (g *Game) usablePermissionLocked(playerID uuid.UUID, card Card, zone ZoneKind, accept func(*CastPermission) bool) *CastPermission {
+	first := g.castPermissionLocked(playerID, card, zone, accept)
+	if first == nil || !first.atPrintedCost() {
+		return first
+	}
+	if !card.IsLand() && !g.CastTimingOpenLocked(playerID, card, zone, first) {
+		if open := g.castPermissionLocked(playerID, card, zone, func(perm *CastPermission) bool {
+			return perm.atPrintedCost() && acceptsPermission(accept, perm) && g.CastTimingOpenLocked(playerID, card, zone, perm)
+		}); open != nil {
+			first = open
+		}
+	}
+	if !first.limitedUses() || first.easesPayment() {
+		return first
+	}
+	if free := g.castPermissionLocked(playerID, card, zone, func(perm *CastPermission) bool {
+		return perm.atPrintedCost() && !perm.limitedUses() && !perm.costsTheCard() && acceptsPermission(accept, perm) &&
+			(card.IsLand() || g.CastTimingOpenLocked(playerID, card, zone, perm))
+	}); free != nil {
+		return free
+	}
+	return first
+}
+
+// limitedUses reports whether playing a card under the permission uses up
+// one of a set number of uses.
+func (p *CastPermission) limitedUses() bool { return len(p.PerType) > 0 || p.CastsLeft > 0 }
+
+// easesPayment reports whether the permission makes the printed cost easier
+// to pay, which another permission would not.
+func (p *CastPermission) easesPayment() bool {
+	return p.CostLess > 0 || p.AffinityFor != "" || p.Undaunted || p.AnyColor || p.AnyType || p.AnyColorFrom != "" ||
+		p.AnyColorFromSnow || p.LoyaltyAsAnyColor
+}
+
+// costsTheCard reports whether the permission leaves its holder worse off
+// than an ordinary play: a higher cost, or a card exiled, put on the bottom
+// of a library, tapped or marked with a counter for it.
+func (p *CastPermission) costsTheCard() bool {
+	return p.CostMore > 0 || p.CostMoreMana != "" || p.CostMoreUnlessTargetsYourCreature > 0 ||
+		p.ExileOnResolution || p.ExileInsteadOfGraveyard || p.BottomInsteadOfGraveyard || p.EntersTapped ||
+		p.EntersWithCounterKind != "" || p.GainsExileInsteadOfLeaving || p.FollowUp != "" || p.SpendOnlySources != 0
 }
 
 // printedCostPermissionForOffersLocked is the first live permission at

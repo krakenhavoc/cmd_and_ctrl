@@ -1,6 +1,8 @@
 package effects
 
 import (
+	"slices"
+
 	"github.com/google/uuid"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
@@ -92,7 +94,7 @@ var oldB383FlickerformSchedule = CardTail("flickerform/schedule-return", func(ct
 	}.Apply(ctx)
 })
 
-var oldB383FlickerformReturnBody = game.SimpleDelayedBody("flickerform/return", func(g *game.Game, item *game.StackItem) error {
+var oldB383FlickerformReturnBody = game.DelayedBody("flickerform/return", func(g *game.Game, item *game.StackItem, p game.EffectParams) error {
 	var ids []uuid.UUID
 	for _, t := range item.Targets {
 		if t.Kind == game.TargetCard && t.ID != uuid.Nil {
@@ -102,18 +104,28 @@ var oldB383FlickerformReturnBody = game.SimpleDelayedBody("flickerform/return", 
 	if len(ids) == 0 {
 		return nil
 	}
-	ctx := NewContext(g, item)
-	if z := g.FindCardZoneForEffect(ids[0]); z == nil || z.Kind != game.ZoneExile {
-		return nil
+	// The creature is the first card, or every card it became if it was a
+	// melded or merged permanent (CR 712.21c, 730.3c).
+	host := ids[:1:1]
+	if len(p.Objects) > 0 {
+		all := append([]uuid.UUID{p.Objects[0].ID}, g.SplitSiblingsForEffect(p.Objects[0], game.ZoneExile)...)
+		host = slices.DeleteFunc(all, func(id uuid.UUID) bool { return !slices.Contains(ids, id) })
 	}
-	c, ok := g.LookupCardForEffect(ids[0])
-	if !ok || c.IsToken() || !c.IsPermanent() {
-		return nil
+	var entries []game.BatchEntry
+	for _, id := range host {
+		c, ok := g.LookupCardForEffect(id)
+		z := g.FindCardZoneForEffect(id)
+		if ok && z != nil && z.Kind == game.ZoneExile && !c.IsToken() && c.IsPermanent() {
+			entries = append(entries, game.BatchEntry{CardID: id, From: game.ZoneExile})
+		}
 	}
-	tail := ctx.ItemTail(oldB383FlickerformReattach)
-	tail.Carry = append([]uuid.UUID(nil), ids[1:]...)
-	return g.PutOntoBattlefieldTogetherKeyedForEffect([]game.BatchEntry{{CardID: ids[0], From: game.ZoneExile}}, game.ZoneEntryOptions{}, tail)
-})
+	if len(entries) == 0 {
+		return nil // the creature is a new object: no Aura returns without it
+	}
+	tail := NewContext(g, item).ItemTail(oldB383FlickerformReattach)
+	tail.Carry = slices.DeleteFunc(slices.Clone(ids), func(id uuid.UUID) bool { return slices.Contains(host, id) })
+	return g.PutOntoBattlefieldTogetherKeyedForEffect(entries, game.ZoneEntryOptions{}, tail)
+}).PinsCards(game.ZoneExile)
 
 // oldB383FlickerformReattach is "If you do, return the other cards exiled this
 // way to the battlefield under their owners' control attached to that

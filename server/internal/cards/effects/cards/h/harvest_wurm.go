@@ -1,8 +1,6 @@
 package cardsh
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -61,21 +59,18 @@ var harvestWurmPick = effects.AskedPickRule("choose-cards/s82-old-b775-harvest-w
 		if len(r.Picked) == 1 {
 			if c, ok := ctx.Game.LookupCardForEffect(r.Picked[0]); ok && harvestWurmBasicLand(c) {
 				if z := ctx.Game.FindCardZoneForEffect(c.InstanceID); z != nil && z.Kind == game.ZoneGraveyard {
-					return harvestWurmReturn(ctx, c.InstanceID)
+					return effects.ReturnToHandThen(ctx.Game, r.Picked, ctx.ItemTail(harvestWurmReturned))
 				}
 			}
 		}
 		return effects.SacrificePermanent{Target: ctx.Source()}.Apply(ctx)
 	})
 
-// harvestWurmReturn puts the card in its owner's hand and keeps the Wurm only
-// if that happened.
-func harvestWurmReturn(ctx *effects.Context, id uuid.UUID) error {
-	if err := (effects.ReturnFromGraveyard{Target: id, Dest: game.ZoneHand}).Apply(ctx); err != nil {
-		return err
+// harvestWurmReturned keeps the Wurm only if the card reached a hand. An
+// on-disk key: never renamed, never reused.
+var harvestWurmReturned = effects.CardTail("harvest-wurm/returned", func(ctx *effects.Context, o game.TailOutcome) error {
+	if len(o.IDs) > 0 {
+		return nil
 	}
-	if z := ctx.Game.FindCardZoneForEffect(id); z == nil || z.Kind != game.ZoneHand {
-		return effects.SacrificePermanent{Target: ctx.Source()}.Apply(ctx)
-	}
-	return nil
-}
+	return effects.SacrificePermanent{Target: ctx.Source()}.Apply(ctx)
+})

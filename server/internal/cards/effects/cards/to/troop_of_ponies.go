@@ -37,6 +37,7 @@ func init() {
 					Limit:         1,
 					Reveal:        true,
 					TappedOnEntry: true,
+					MoreFinds:     true,
 					Reason:        "Troop of Ponies — basic land onto the battlefield tapped",
 					ThenTail:      game.KeyedTail{Ref: hobB5PoniesHandHalf, Player: controller, Source: source},
 				}.Apply(effects.NewContext(g, item))

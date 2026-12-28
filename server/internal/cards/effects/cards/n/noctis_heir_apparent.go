@@ -93,7 +93,7 @@ var noctisWarpStrikeReturnBody = game.SimpleDelayedBody("noctis/warp-strike-retu
 		}
 	}
 	return nil
-})
+}).PinsCards(game.ZoneExile)
 
 // noctisAttackPicked is the answer to "what does it attack?". An on-disk
 // key: never renamed, never reused.

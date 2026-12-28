@@ -41,6 +41,7 @@ func init() {
 				Limit:         1,
 				Reveal:        true,
 				TappedOnEntry: true,
+				MoreFinds:     true,
 				Reason:        "Nissa's Pilgrimage — a basic Forest card onto the battlefield tapped",
 				ThenTail:      game.KeyedTail{Ref: nissasPilgrimageHand, Player: item.Controller, Source: ctx.Source(), N: hand},
 			}.Apply(ctx)
@@ -51,14 +52,13 @@ func init() {
 // nissasPilgrimageHand is the hand half: up to N more basic Forest cards into
 // the hand, then the shuffle. An on-disk key.
 var nissasPilgrimageHand = game.RegisterTail("nissas-pilgrimage/forests-to-hand", func(g *game.Game, o game.TailOutcome) error {
-	return g.SearchLibraryThenForEffect(game.SearchLibrarySpec{
-		Player:  o.Tail.Player,
-		Source:  o.Tail.Source,
-		Pred:    effects.IsBasicLandOfAnySubtype("Forest"),
-		Dest:    game.ZoneHand,
-		Limit:   o.Tail.N,
-		Reveal:  true,
-		Shuffle: true,
-		Reason:  "Nissa's Pilgrimage — basic Forest cards into your hand",
-	})
+	return g.SearchLibraryThenForEffect(effects.NextFind(o, game.SearchLibrarySpec{
+		Pred:       effects.IsBasicLandOfAnySubtype("Forest"),
+		Dest:       game.ZoneHand,
+		Limit:      o.Tail.N,
+		Reveal:     true,
+		Shuffle:    true,
+		Reason:     "Nissa's Pilgrimage — basic Forest cards into your hand",
+		FindNoMore: len(o.IDs) == 0 && o.Amount == 0,
+	}))
 })

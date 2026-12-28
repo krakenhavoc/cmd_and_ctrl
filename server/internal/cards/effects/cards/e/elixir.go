@@ -55,18 +55,19 @@ func elixirShuffleAndGain(ctx *effects.Context, controller uuid.UUID) error {
 			ids = append(ids, c.InstanceID)
 		}
 	}
-	before := p.Library.Size()
-	for _, id := range ids {
-		if err := (effects.ReturnFromGraveyard{Target: id, Dest: game.ZoneLibrary}).Apply(ctx); err != nil {
-			return err
-		}
-	}
-	shuffled := p.Library.Size() - before
-	if err := (effects.ShuffleLibrary{Player: controller}).Apply(ctx); err != nil {
+	return ctx.Game.TuckCardsToLibraryKeyedForEffect(ids, game.TuckOptions{},
+		game.KeyedTail{Ref: elixirShuffled, Player: controller, Source: ctx.Source()})
+}
+
+// elixirShuffled is the shuffle once every card has moved, then a life for
+// each one that reached the library. An on-disk key: never renamed, never
+// reused.
+var elixirShuffled = effects.CardTail("elixir/shuffle-then-gain", func(ctx *effects.Context, o game.TailOutcome) error {
+	if err := (effects.ShuffleLibrary{Player: o.Tail.Player}).Apply(ctx); err != nil {
 		return err
 	}
-	if shuffled <= 0 {
+	if len(o.IDs) == 0 {
 		return nil
 	}
-	return effects.GainLife{Player: controller, Amount: shuffled}.Apply(ctx)
-}
+	return effects.GainLife{Player: o.Tail.Player, Amount: len(o.IDs)}.Apply(ctx)
+})

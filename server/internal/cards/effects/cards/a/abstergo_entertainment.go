@@ -38,12 +38,14 @@ func init() {
 			Cost:    effects.Plus(effects.ManaCost("{3}"), effects.TapCost(), effects.ExileThis()),
 			Purpose: game.Purpose{Answers: game.AnswerGraveyard},
 			Targets: effects.TargetCardInGraveyard("up to one target historic card from your graveyard", effects.YouOwn(), effects.B14Historic()).WithCount(0, 1),
-			Effect: func(g *game.Game, item *game.StackItem) error {
-				if err := effects.ReturnTargetCardToHand(g, item); err != nil {
-					return err
-				}
-				return effects.B02ExileAllGraveyards(g, item)
-			},
+			Effect: effects.Do(
+				effects.Instruction(func(ctx *effects.Context) error {
+					return effects.ReturnTargetCardToHand(ctx.Game, ctx.Item)
+				}),
+				effects.Instruction(func(ctx *effects.Context) error {
+					return effects.B02ExileAllGraveyards(ctx.Game, ctx.Item)
+				}),
+			),
 		}},
 	})
 }

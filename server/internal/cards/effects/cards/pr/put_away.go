@@ -52,8 +52,5 @@ var putAwayShuffle = effects.MayYes("confirm/put-away-shuffle", func(ctx *effect
 	if len(r.Carry) == 0 {
 		return nil
 	}
-	if err := (effects.ReturnFromGraveyard{Target: r.Carry[0], Dest: game.ZoneLibrary}).Apply(ctx); err != nil {
-		return err
-	}
-	return effects.ShuffleLibrary{Player: r.Chooser}.Apply(ctx)
+	return effects.ShuffleGraveyardCardsIn(ctx.Game, r.Carry[:1], r.Chooser)
 })

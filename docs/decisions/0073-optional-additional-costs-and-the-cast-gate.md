@@ -1763,3 +1763,12 @@ card-level clause on a card with an optional cost. The life is the card's own
 read of `ctx.OptionalCostTimes(key)`.
 
 **Snapshot impact.** None: the clause is catalog data.
+
+## Amendment 2026-12-28: a plain convoke or improvise refuses a tap that pays for nothing (#9407)
+
+A chain of tap costs refuses a tap that pays for nothing (2026-10-19, above). A lone convoke or improvise was held to its
+budget only, so four white creatures could convoke a {2}{R}{R} spell with two of them tapped for nothing. CR 702.51a taps a
+creature "rather than pay" a mana, so each one pays one. The cast now runs `tapsAllPay` (`tapCostPaysLocked`) for both and
+refuses the list before anything is tapped. A creature that pays half of a `{2/B}`, a `{B/P}`, or a {B} that K'rrik would
+let life pay is not useless. The client reads the auto-tap preview's `taps` and greys such a creature out; `internal/legal`
+builds its payments from taps that each lower the cost, so it never sends one.

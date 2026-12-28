@@ -8,27 +8,23 @@ import (
 // reveal those cards, put one onto the battlefield tapped and the
 // other into your hand, then shuffle."
 //
-// Two sequential searches rather than one, because the two halves go
+// One search (CR 701.23h) asked in two finds, because the two cards go
 // to different zones and the primitive has one destination. The
-// first defers its shuffle so the second still sees the library;
-// the second shuffles, which is the single shuffle the rules ask
-// for. The second is CHAINED off the first via Then — it cannot run
+// first (MoreFinds) announces and shuffles nothing; the second
+// announces the search and shuffles, once each.
+// The second is CHAINED off the first via ThenTail — it cannot run
 // on the line below, because the first search returns while its
 // prompt is still open, and a second prompt opened at that moment
 // would offer a card the player is in the middle of taking.
 //
 // "Up to two" (#2942, #3053): a search for a basic land has a stated
 // quality, so the searcher may find fewer than printed whatever is in
-// the library (CR 701.23b) and neither half sets Optional — Optional
-// is for "you MAY search", which Cultivate does not say. Each half
-// therefore prompts even when only one match is left, so the searcher
-// can take two, one (to the battlefield or to the hand, their choice
-// of half) or none. Before #2942 the second half took the last basic
-// without asking, and a declined first half still forced a pick on
-// the second. With exactly one basic in the library the first prompt
-// offers it for the battlefield and, if declined, the second offers it
-// for the hand. An empty library no-ops both halves but still
-// shuffles.
+// the library (CR 701.23b) and neither find sets Optional — Optional
+// is for "you MAY search", which Cultivate does not say. The searcher
+// takes two, one or none. Exactly one goes to the battlefield, never to
+// the hand (ruling: "If you choose to find only one basic land card, you
+// put it onto the battlefield tapped"), so finding none the first time
+// ends the search (FindNoMore). An empty library still shuffles.
 //
 // The land enters the battlefield TAPPED because Cultivate says so
 // (SearchLibrary.TappedOnEntry). Since #263 the fetched land's own
@@ -69,6 +65,7 @@ func TwoLandSearch(ctx *Context, name, what string, pred func(game.Card) bool, h
 		Reveal:        true,
 		Shuffle:       false,
 		TappedOnEntry: true,
+		MoreFinds:     true,
 		Reason:        name + " — " + what + " onto the battlefield tapped",
 		// #4253 slice 4: the hand half is a registered tail, so the first
 		// land's entry question is a restore point.
@@ -88,19 +85,19 @@ func CultivateHandTail(key, name string) game.TailRef {
 }
 
 // landToHandTail registers the hand half of a two-land search under
-// `key`: one `what` into your hand, then the shuffle.
+// `key`: the second `what` into your hand, then the shuffle. The find it
+// follows sets MoreFinds.
 func LandToHandTail(key, name, what string, pred func(game.Card) bool) game.TailRef {
 	return game.RegisterTail(key, func(g *game.Game, o game.TailOutcome) error {
-		return g.SearchLibraryThenForEffect(game.SearchLibrarySpec{
-			Player:  o.Tail.Player,
-			Source:  o.Tail.Source,
-			Pred:    pred,
-			Dest:    game.ZoneHand,
-			Limit:   1,
-			Reveal:  true,
-			Shuffle: true,
-			Reason:  name + " — " + what + " into your hand",
-		})
+		return g.SearchLibraryThenForEffect(NextFind(o, game.SearchLibrarySpec{
+			Pred:       pred,
+			Dest:       game.ZoneHand,
+			Limit:      1,
+			Reveal:     true,
+			Shuffle:    true,
+			FindNoMore: len(o.IDs) == 0 && o.Amount == 0,
+			Reason:     name + " — " + what + " into your hand",
+		}))
 	})
 }
 

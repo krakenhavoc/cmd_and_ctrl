@@ -28,17 +28,6 @@ func GapB218CastFromExileOrLandEntersFromExile(ev game.Event, source *game.Card,
 	return false
 }
 
-// GapB218SpellWithCascade is "a spell with cascade": a card whose own triggered
-// abilities include the cascade keyword's (Aurora Phoenix, The First Doctor).
-func GapB218SpellWithCascade(_ *game.Game, _ uuid.UUID, c game.Card) bool {
-	for _, t := range game.TriggersForCard(c) {
-		if t.Keyword == KeywordCascade {
-			return true
-		}
-	}
-	return false
-}
-
 // GapB218IsEnchanted reports whether an Aura is attached to the permanent
 // (an Equipment does not enchant), read through effective subtypes.
 func GapB218IsEnchanted(g *game.Game, c game.Card) bool { return b15IsEnchanted(g, c) }

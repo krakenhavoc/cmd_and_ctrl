@@ -58,8 +58,11 @@ type HandConfig struct {
 	// "when you cycle this card" trigger does beside its draw, as the
 	// row declares it (Purpose.CycledPayoff: Shark Typhoon's X/X Shark at
 	// the cycling's X, Decree of Pain's -2/-2 sweep, Valor's Flagship's X
-	// Pilots; cycled_payoff.go, #8705). It is read through
-	// PriceHandDiscardRows. Off (the zero value and
+	// Pilots; cycled_payoff.go, #8705), or, when that trigger targets, by
+	// its best legal target now, with the cycling's X announced for it
+	// (Webstrike Elite), and when it pays {X} as it resolves, by the mana
+	// the cycling leaves (Decree of Justice; cycled_targets.go, #8753). It
+	// is read through PriceHandDiscardRows. Off (the zero value and
 	// `heuristic-without:PriceCycledPayoffs`) such a row is priced by its
 	// draw alone.
 	PriceCycledPayoffs bool

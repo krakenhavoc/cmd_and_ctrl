@@ -66,7 +66,7 @@ func init() {
 // sacrificed permanent was a commander. Keyed (on disk).
 var teveshSzatSacrificed = effects.RegisterSacrificedOne("prompt-run/tevesh-szat-draw", func(ctx *effects.Context, sacrificed uuid.UUID) error {
 	n := 2
-	if c, ok := ctx.Game.LookupCardForEffect(sacrificed); ok && c.CommanderForEffect() {
+	if ctx.Game.WasCommanderForEffect(sacrificed) {
 		n = 3
 	}
 	return effects.DrawCards{N: n}.Apply(ctx)

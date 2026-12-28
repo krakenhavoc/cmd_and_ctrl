@@ -26,12 +26,8 @@ func init() {
 				return nil
 			}
 			player := item.Targets[0].ID
-			for _, id := range effects.GraveyardCardIDs(ctx, player, func(c game.Card) bool { return c.IsCreature() }) {
-				if err := (effects.ReturnFromGraveyard{Target: id, Dest: game.ZoneLibrary}).Apply(ctx); err != nil {
-					return err
-				}
-			}
-			return effects.ShuffleLibrary{Player: player}.Apply(ctx)
+			creatures := effects.GraveyardCardIDs(ctx, player, func(c game.Card) bool { return c.IsCreature() })
+			return effects.ShuffleGraveyardCardsIn(ctx.Game, creatures, player)
 		},
 		Activated: []effects.ActivatedAbility{effects.Cycling("{2}")},
 	})

@@ -23,16 +23,9 @@ func init() {
 		// #8338: it ventures into the dungeon once.
 		Purpose: game.Purpose{Ventures: 1},
 		Targets: effects.TargetCardInGraveyard("up to one target creature card from your graveyard", effects.YouOwn(), effects.Creature()).WithCount(0, 1),
-		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
-			for _, t := range ctx.LegalTargets() {
-				if t.Kind != game.TargetCard {
-					continue
-				}
-				if err := (effects.ReturnFromGraveyard{Target: t.ID, Dest: game.ZoneHand}).Apply(ctx); err != nil {
-					return err
-				}
-			}
-			return effects.VentureIntoTheDungeon{}.Apply(ctx)
-		},
+		OnResolve: effects.ResolveSteps(
+			effects.Instruction(effects.ReturnLegalGraveyardTargetsToHand),
+			effects.VentureIntoTheDungeon{},
+		),
 	})
 }

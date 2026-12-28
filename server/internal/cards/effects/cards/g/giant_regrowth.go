@@ -1,6 +1,8 @@
 package cardsg
 
 import (
+	"github.com/google/uuid"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -32,17 +34,19 @@ func init() {
 			if !found {
 				return nil
 			}
-			creature := c.IsCreature()
-			if err := (effects.ReturnFromGraveyard{Target: t.ID, Dest: game.ZoneHand}).Apply(ctx); err != nil {
-				return err
+			if !c.IsCreature() {
+				return effects.ReturnFromGraveyard{Target: t.ID, Dest: game.ZoneHand}.Apply(ctx)
 			}
-			if !creature {
-				return nil
-			}
-			if z := ctx.Game.FindCardZoneForEffect(t.ID); z == nil || z.Kind != game.ZoneHand {
-				return nil
-			}
-			return effects.PerpetuallyModifyCard(ctx, t.ID, game.ModifyPTMod(3, 3))
+			return effects.ReturnToHandThen(ctx.Game, []uuid.UUID{t.ID}, ctx.ItemTail(giantRegrowthReturned))
 		},
 	})
 }
+
+// giantRegrowthReturned is the perpetual +3/+3, for a creature card that
+// reached a hand. An on-disk key: never renamed, never reused.
+var giantRegrowthReturned = effects.CardTail("giant-regrowth/returned", func(ctx *effects.Context, o game.TailOutcome) error {
+	if len(o.IDs) == 0 {
+		return nil
+	}
+	return effects.PerpetuallyModifyCard(ctx, o.IDs[0], game.ModifyPTMod(3, 3))
+})

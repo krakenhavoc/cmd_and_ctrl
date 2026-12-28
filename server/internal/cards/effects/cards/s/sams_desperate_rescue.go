@@ -19,11 +19,9 @@ func init() {
 		Purpose:      game.Purpose{RingTempts: 1},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCardInGraveyard("target creature card from your graveyard", effects.YouOwn(), effects.Creature()),
-		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
-			if err := effects.ReturnLegalGraveyardTargetsToHand(ctx); err != nil {
-				return err
-			}
-			return effects.TheRingTemptsYou{}.Apply(ctx)
-		},
+		OnResolve: effects.ResolveSteps(
+			effects.Instruction(effects.ReturnLegalGraveyardTargetsToHand),
+			effects.TheRingTemptsYou{},
+		),
 	})
 }

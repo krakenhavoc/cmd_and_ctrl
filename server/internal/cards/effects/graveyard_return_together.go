@@ -203,8 +203,22 @@ func PutMilledTogether(ctx *Context, milled []uuid.UUID, opts game.ZoneEntryOpti
 
 func putCardsFromZonesTogether(ctx *Context, from []game.ZoneKind, targets []uuid.UUID, opts game.ZoneEntryOptions,
 	tail game.TailRef, tailN int) error {
-	entries := make([]game.BatchEntry, 0, len(targets))
-	for _, id := range targets {
+	// CR 712.21c, 730.3c: a melded or merged permanent's cards return
+	// together, whichever of them the effect holds.
+	var ids []uuid.UUID
+	for _, target := range targets {
+		found := []uuid.UUID{target}
+		for _, zone := range from {
+			found = append(found, ctx.Game.TrackedSiblingsForEffect(target, zone)...)
+		}
+		for _, id := range found {
+			if !slices.Contains(ids, id) {
+				ids = append(ids, id)
+			}
+		}
+	}
+	entries := make([]game.BatchEntry, 0, len(ids))
+	for _, id := range ids {
 		z := ctx.Game.FindCardZoneForEffect(id)
 		if z == nil || !slices.Contains(from, z.Kind) {
 			continue

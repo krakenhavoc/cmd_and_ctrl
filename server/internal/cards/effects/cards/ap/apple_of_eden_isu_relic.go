@@ -153,4 +153,4 @@ var appleOfEdenReturn = game.SimpleDelayedBody("exiled-with/apple-of-eden-return
 		}
 	}
 	return nil
-})
+}).PinsCards(game.ZoneExile)

@@ -53,9 +53,7 @@ func init() {
 			Instruction(func(ctx *Context) error {
 				x := ctx.X()
 				if x >= 10 {
-					if err := FinaleShuffleGraveyardIntoLibrary(ctx, ctx.Controller()); err != nil {
-						return err
-					}
+					return ShuffleGraveyardInThenDraw(ctx, ctx.Controller(), x)
 				}
 				return DrawCards{N: x}.Apply(ctx)
 			}),
@@ -139,17 +137,5 @@ func finaleAfterUntap(ctx *Context) error {
 // moves — the same reason every mass primitive in mass.go does: the
 // zone's slice shifts under a move made while walking it.
 func FinaleShuffleGraveyardIntoLibrary(ctx *Context, controller uuid.UUID) error {
-	p := ctx.Game.PlayerByIDForEffect(controller)
-	if p != nil && p.Graveyard != nil {
-		ids := make([]uuid.UUID, 0, len(p.Graveyard.Cards))
-		for _, c := range p.Graveyard.Cards {
-			ids = append(ids, c.InstanceID)
-		}
-		for _, id := range ids {
-			if err := (ReturnFromGraveyard{Target: id, Dest: game.ZoneLibrary}).Apply(ctx); err != nil {
-				return err
-			}
-		}
-	}
-	return ShuffleLibrary{Player: controller}.Apply(ctx)
+	return ShuffleGraveyardCardsIn(ctx.Game, GraveyardCardsOfPlayer(ctx.Game, controller), controller)
 }

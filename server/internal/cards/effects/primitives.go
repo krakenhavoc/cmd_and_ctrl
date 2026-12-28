@@ -1277,6 +1277,19 @@ type SearchLibrary struct {
 	// (#5507): the first card taken enters under this player's control,
 	// the rest under the searcher's.
 	FirstEnters uuid.UUID
+	// MoreFinds is game.SearchLibrarySpec's: this is the first find of one
+	// search whose cards go to different places, and ThenTail makes the
+	// next one (NextFind).
+	MoreFinds bool
+}
+
+// NextFind is a later find of the search that o's tail follows
+// (SearchLibrary.MoreFinds): one search, announced and shuffled once. A tail
+// that ends the search when the find before it found nothing reads o.IDs as
+// well as o.Amount: a prompt saved before MoreFinds existed reports no Amount.
+func NextFind(o game.TailOutcome, spec game.SearchLibrarySpec) game.SearchLibrarySpec {
+	spec.Player, spec.Source, spec.FoundBefore = o.Tail.Player, o.Tail.Source, o.Amount
+	return spec
 }
 
 // thenTail is ThenTail with the effect's controller and source card filled
@@ -1334,6 +1347,7 @@ func (s SearchLibrary) Apply(ctx *Context) error {
 		AlsoGraveyardAndHand: s.AlsoGraveyardAndHand,
 		AlsoHand:             s.AlsoHand,
 		BothZones:            s.BothZones,
+		MoreFinds:            s.MoreFinds,
 		TakeAll:              s.TakeAll,
 		EntersAttachedTo:     s.EntersAttachedTo,
 		LinkTo:               s.LinkTo,

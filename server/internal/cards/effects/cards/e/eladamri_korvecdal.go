@@ -26,7 +26,7 @@ func init() {
 		Completeness:      effects.CompletenessFull,
 		LibraryTopVisible: game.LibraryTopOwner,
 		CastPermissions: []game.CastPermission{
-			effects.PlayFromTopOfYourLibrary(game.PermissionFilter{CreatureOnly: true},
+			effects.CastFromTopOfYourLibrary(game.PermissionFilter{CreatureOnly: true},
 				"Cast a creature spell from the top of your library (Eladamri, Korvecdal)"),
 		},
 		Activated: []effects.ActivatedAbility{{

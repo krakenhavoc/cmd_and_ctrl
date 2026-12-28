@@ -86,10 +86,13 @@ func s82OldB338ReturnPicked(g *game.Game, r game.CardsChosen) error {
 // s82OldB338ReclaimCreature returns the picked creature card, then asks for the
 // land card. An on-disk key: never renamed, never reused.
 var s82OldB338ReclaimCreature = game.RegisterChooseCardsThen("choose-cards/s82-old-b338-reclaim-creature", func(g *game.Game, r game.CardsChosen) error {
-	if err := s82OldB338ReturnPicked(g, r); err != nil {
-		return err
-	}
-	s82OldB338AskReclaim(g, r.Chooser, r.Source, s82OldB338IsLand, s82OldB338ReclaimLand,
+	return effects.ReturnToHandThen(g, r.Picked, game.KeyedTail{Ref: s82OldB338CreatureReturned, Player: r.Chooser, Source: r.Source})
+})
+
+// s82OldB338CreatureReturned asks for the land card once the creature card has
+// left the graveyard. An on-disk key: never renamed, never reused.
+var s82OldB338CreatureReturned = game.RegisterTail("s82-old-b338/reclaim-creature-returned", func(g *game.Game, o game.TailOutcome) error {
+	s82OldB338AskReclaim(g, o.Tail.Player, o.Tail.Source, s82OldB338IsLand, s82OldB338ReclaimLand,
 		"Sudden Reclamation — return a land card from your graveyard to your hand")
 	return nil
 })

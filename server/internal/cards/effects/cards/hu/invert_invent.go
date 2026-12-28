@@ -45,6 +45,7 @@ func init() {
 				Dest:      game.ZoneHand,
 				Limit:     1,
 				Reveal:    true,
+				MoreFinds: true,
 				Reason:    "Invent — choose up to one instant card to put into your hand",
 				ThenTail:  game.KeyedTail{Ref: inventSorcerySearch, Player: controller, Source: source},
 			}.Apply(ctx)
@@ -55,14 +56,12 @@ func init() {
 // inventSorcerySearch is the sorcery half of Invent's search, run once the
 // instant search has settled. An on-disk key.
 var inventSorcerySearch = game.RegisterTail("invent/sorcery-search", func(g *game.Game, o game.TailOutcome) error {
-	return g.SearchLibraryThenForEffect(game.SearchLibrarySpec{
-		Player:  o.Tail.Player,
-		Source:  o.Tail.Source,
+	return g.SearchLibraryThenForEffect(effects.NextFind(o, game.SearchLibrarySpec{
 		Pred:    func(c game.Card) bool { return c.IsSorcery() },
 		Dest:    game.ZoneHand,
 		Limit:   1,
 		Reveal:  true,
 		Shuffle: true,
 		Reason:  "Invent — choose up to one sorcery card to put into your hand",
-	})
+	}))
 })

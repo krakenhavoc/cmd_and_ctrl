@@ -7,9 +7,9 @@ import (
 	"github.com/google/uuid"
 )
 
-// delayed_pins.go — a delayed trigger that says "exile it" or "sacrifice
-// those tokens at the beginning of the next end step" is about particular
-// OBJECTS. One that left the zone it was expected in and came back is a new
+// delayed_pins.go — a delayed trigger that says "exile it", "sacrifice
+// those tokens" or "return the exiled card at the beginning of the next end
+// step" is about particular OBJECTS. One that left the zone it was expected in and came back is a new
 // object and isn't affected (CR 603.7c, 400.7), but DelayedTrigger.Cards
 // holds instance IDs, and a card keeps its ID when it dies and returns.
 //
@@ -38,7 +38,7 @@ func (r BodyRef) PinsCards(zone ZoneKind) BodyRef {
 	}
 	delayedPinZones[r.key] = zone
 	effectBodies[r.key] = func(g *Game, item *StackItem, p EffectParams) error {
-		return fn(g, g.withoutNewObjectsLocked(item, p.Objects), p)
+		return fn(g, g.withoutNewObjectsLocked(g.withSplitSiblingsLocked(item, p.Objects, zone), p.Objects), p)
 	}
 	return r
 }
@@ -69,6 +69,17 @@ func (g *Game) pinDelayedCardsLocked(dt *DelayedTrigger) []ObjectRef {
 		}
 	}
 	return out
+}
+
+// pinExiledNextLocked is the pin for a card a replacement is about to exile
+// and return with `body` (Cosmic Intervention): the object it becomes there,
+// one zone change on (CR 400.7). Nil when the body does not pin exiled cards.
+func (g *Game) pinExiledNextLocked(body string, cardID uuid.UUID) []ObjectRef {
+	c, ok := g.LookupCardForEffect(cardID)
+	if !ok || delayedPinZoneOf(body) != ZoneExile {
+		return nil
+	}
+	return []ObjectRef{{ID: cardID, Epoch: c.ObjectEpoch + 1}}
 }
 
 // withoutNewObjectsLocked is item without the card targets that are pinned

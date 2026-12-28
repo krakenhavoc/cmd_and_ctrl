@@ -757,7 +757,9 @@ func permissionClaimOK(card Card, alt *AlternativeCost, grant *CastPermission) b
 		return sneakOnlyClaimOK(card, alt)
 	}
 	if alt == nil {
-		return grant.AlternativeCostFor(card) == nil
+		// CR 118.6: a price equal to the mana cost the card doesn't have is
+		// one nobody can pay, not a cast at no price.
+		return grant.AlternativeCostFor(card) == nil && !(grant.chargesManaCost() && HasNoManaCost(card))
 	}
 	// A granted instance (#3938) is claimed as "<key>/granted".
 	return grant.AltCostKey != "" && AltCostKeyword(alt.Key) == grant.AltCostKey

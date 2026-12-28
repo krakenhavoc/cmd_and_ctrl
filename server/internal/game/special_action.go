@@ -495,7 +495,25 @@ func (g *Game) SpecialActionOfferTimingOKLocked(playerID uuid.UUID, card Card, s
 	if sa.GrantedSuspend {
 		return g.SorcerySpeedOpenLocked(playerID)
 	}
+	if sa.Kind == SpecialActionSuspend && sa.Zone == ZoneCommand {
+		return g.suspendTimingOKLocked(playerID, card, ZoneCommand)
+	}
 	return g.SpecialActionTimingOKLocked(playerID, card, sa.Kind)
+}
+
+// suspendTimingOKLocked is suspend's window, CR 702.62a: "if you could begin
+// to cast this card by putting it onto the stack from your hand". That is the
+// whole of a cast's own window (the card's timing, "as though it had flash",
+// split second, an opponent's Teferi, Time Raveler) and everything that says
+// the card can't be cast (Rule of Law, Silence, Meddling Mage). What comes
+// later in a cast is not asked: a card with no mana cost, or with no legal
+// target, may be suspended (CR 702.62c). `zone` is where the card is: the hand,
+// or the command zone for Commander Suspend.
+//
+// Caller must hold g.mu.
+func (g *Game) suspendTimingOKLocked(playerID uuid.UUID, card Card, zone ZoneKind) bool {
+	return g.CastTimingOpenLocked(playerID, card, zone, nil) &&
+		g.CastGateLocked(playerID, card, zone, CastSpellParams{}) == nil
 }
 
 func (g *Game) SpecialActionTimingOKLocked(playerID uuid.UUID, card Card, kind SpecialActionKind) bool {
@@ -524,27 +542,7 @@ func (g *Game) SpecialActionTimingOKLocked(playerID uuid.UUID, card Card, kind S
 		return g.IsActiveTeamPlayerLocked(playerID) || g.foretellOnAnyTurnLocked(playerID)
 
 	case SpecialActionSuspend:
-		// CR 702.62c: "any time you could begin to cast this card".
-		// That imports the card's own timing — sorcery speed for a
-		// sorcery, instant speed for an instant or a card with flash
-		// — and every restriction on beginning a cast, of which
-		// split second is the one the engine models.
-		if g.SplitSecondActive {
-			return false
-		}
-		if card.IsInstant() || HasKeyword(&card, "flash") {
-			return true
-		}
-		// "As though it had flash" from the board (Vedalken Orrery, Teferi,
-		// Mage of Zhalfir) lets the card be cast at instant speed, so it
-		// may be suspended then too (CR 702.62a: "if you could begin to
-		// cast this card"); the whole cast-timing read decides, so a
-		// restriction on beginning a cast (Teferi, Time Raveler's) still
-		// closes it.
-		if g.castTimingVerdictLocked(playerID, card, ZoneHand).Flash && g.CastTimingOpenLocked(playerID, card, ZoneHand, nil) {
-			return true
-		}
-		return g.SorcerySpeedOpenLocked(playerID)
+		return g.suspendTimingOKLocked(playerID, card, ZoneHand)
 
 	case SpecialActionTurnFaceUp:
 		// CR 702.37c / CR 708.6: "any time you have priority". No

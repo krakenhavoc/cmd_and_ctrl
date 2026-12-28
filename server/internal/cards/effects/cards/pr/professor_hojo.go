@@ -25,7 +25,9 @@ import (
 // discount and a countered one does. "During your turn" is the active
 // player, "you activate" is the activator being Hojo's controller, and
 // "costs {2} less" takes generic mana only (CR 118.7a) — an ability with
-// no generic mana to give up simply is not discounted.
+// no generic mana to give up simply is not discounted. A creature you control
+// is a permanent (CR 109.2), so an ability that targets a creature card in
+// your graveyard isn't discounted (#9405).
 //
 // The draw reads Event.TargeterKind (ADR 0018 amendment 2026-10-15), so
 // the trigger says "activated ability" rather than "spell or ability",
@@ -49,7 +51,7 @@ func init() {
 		CostModifiers: []game.CostModifier{
 			effects.ActivationCostsLessIfItTargets(2,
 				"The first activated ability you activate during your turn that targets a creature you control costs {2} less to activate.",
-				effects.And(effects.Creature(), effects.YouControl()),
+				effects.And(effects.SocB7CreaturePermanent(), effects.YouControl()),
 				effects.YouActivate(), effects.ActivatedDuringYourTurn(), effects.TheFirstOwnCreatureTargetingActivationThisTurn()),
 		},
 		Triggered: []game.TriggeredAbility{

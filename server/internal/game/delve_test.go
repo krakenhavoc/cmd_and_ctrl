@@ -79,3 +79,23 @@ func TestDelveBudgetExcludesTheAnyColorFold(t *testing.T) {
 		t.Fatalf("budget under the any-type fold = %d, want 3", got)
 	}
 }
+
+// #9404, CR 601.2b, 702.66a: a {2/B} announced as {2} is two generic mana
+// for delve, after the plain generic mana, and each choice of hybrid is a
+// remainder of its own.
+func TestDelvePaysTheGenericHalfOfATwobrid(t *testing.T) {
+	cost := parseForDelveTest(t, "{1}{2/W}{2/U}")
+	if got := delveBudget(cost, 0); got != 5 {
+		t.Fatalf("budget = %d, want 5", got)
+	}
+	if left := delveAdjusted(cost, 1, 0); left.Generic != 0 || len(left.Required) != 2 {
+		t.Errorf("one card left %v, want {2/W}{2/U}: the {1} comes first", left)
+	}
+	got := delveRemainders(cost, 3, 0, tapRemainderCap)
+	if len(got) != 2 || got[0].Generic != 0 || len(got[0].Required) != 1 || got[0].Required[0].Options[0] == got[1].Required[0].Options[0] {
+		t.Errorf("three cards left %v, want {2/W} or {2/U}", got)
+	}
+	if left := delveAdjusted(cost, 5, 0); !left.Empty() {
+		t.Errorf("five cards left %v, want nothing", left)
+	}
+}

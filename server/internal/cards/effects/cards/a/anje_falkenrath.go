@@ -18,8 +18,8 @@ import (
 // untap is an intervening-"if" trigger (CR 603.4) on a card YOU discarded
 // that has madness, read wherever the card now is (the madness replacement
 // has usually exiled it): checked as it triggers and again as it resolves. A
-// card has madness when the catalog declares a madness cost for it or it
-// carries the keyword.
+// card has madness when the catalog declares a madness cost for it, it carries
+// the keyword, or a permanent gives it madness (Falkenrath Gorger).
 //
 // No simplification.
 func init() {
@@ -29,7 +29,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"haste"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDiscardCard, effects.YouDiscardedA(discardedCardHasMadness),
+			effects.On(game.EventDiscardCard, youDiscardedACardWithMadness,
 				"Anje Falkenrath — untap Anje Falkenrath",
 				anjeUntap),
 		},
@@ -42,7 +42,26 @@ func init() {
 	})
 }
 
-// discardedCardHasMadness is "it has madness": the discarded card's printed
+// youDiscardedACardWithMadness is the trigger's event and its "if": madness of
+// the card's own, or madness a permanent gives it.
+func youDiscardedACardWithMadness(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+	return effects.B30YouDiscardedCardWhere(ev, source, g, func(c game.Card) bool {
+		return discardedCardHasMadness(c) || g.DiscardedWithGrantedMadnessForEffect(ev)
+	})
+}
+
+// stillHasMadness is the "if" asked again as the trigger resolves (CR 603.4).
+// A card that has left the zone it was discarded to, cast for its madness cost
+// or declined, is judged as it last was there (CR 608.2h), when it had madness.
+func stillHasMadness(g *game.Game, ev game.Event, c game.Card) bool {
+	if discardedCardHasMadness(c) || g.DiscardedWithGrantedMadnessForEffect(ev) {
+		return true
+	}
+	z := g.FindCardZoneForEffect(c.InstanceID)
+	return z == nil || z.Kind != ev.NewZone
+}
+
+// discardedCardHasMadness is madness of the card's own: the discarded card's printed
 // keywords, or the catalog's declared madness cost for its oracle ID.
 func discardedCardHasMadness(c game.Card) bool {
 	if game.HasKeyword(&c, "madness") {
@@ -59,7 +78,7 @@ func anjeUntap(g *game.Game, item *game.StackItem) error {
 	if item.Trigger == nil {
 		return nil
 	}
-	if c, ok := g.LookupCardForEffect(item.Trigger.Event.CardID); !ok || !discardedCardHasMadness(c) {
+	if c, ok := g.LookupCardForEffect(item.Trigger.Event.CardID); !ok || !stillHasMadness(g, item.Trigger.Event, c) {
 		return nil
 	}
 	return effects.UntapTarget{Target: item.SourceCardID}.Apply(effects.NewContext(g, item))

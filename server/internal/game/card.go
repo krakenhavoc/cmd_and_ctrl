@@ -819,6 +819,14 @@ type Card struct {
 	// them. Zero on every other card. See meld.go.
 	MeldSplitFrom ObjectRef
 
+	// SplitSiblings are the other cards of the melded or merged permanent
+	// this card was part of as it left the battlefield (CR 712.21c,
+	// 730.3c), as the objects the split made. On every card of it, unlike
+	// MeldSplitFrom, so the rest are found when one has moved on (#9409).
+	// Written as MoveCard splits the permanent, cleared by this card's
+	// next move. Empty on every other card. See split_siblings.go.
+	SplitSiblings []ObjectRef
+
 	// BaseController is the controller this permanent reverts to when
 	// every control-changing continuous effect on it ends (CR 613.1b)
 	// — the player who controlled it when it entered the

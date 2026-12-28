@@ -2011,6 +2011,11 @@ func (g *Game) AddCounterByForEffect(placer, cardID uuid.UUID, name string, delt
 // dest ZoneKind is one of ZoneHand, ZoneBattlefield, ZoneLibrary.
 // Errors if the card isn't in a graveyard.
 //
+// A hand or library return can pause on a commander's owner's CR 903.9b
+// choice, so what the effect does next must not read where the card is:
+// write it as a later step (ResolveSteps, Do) or as the tail of
+// BounceCardsToHandKeyedForEffect / TuckCardsToLibraryKeyedForEffect.
+//
 // The card lands under its OWNER's control. Reanimation that says
 // "under your control" must use
 // ReturnFromGraveyardUnderControlForEffect instead — see the note
@@ -2231,7 +2236,23 @@ func (g *Game) ReturnFromGraveyardWithCountersKeyedForEffect(cardID, controller 
 // with the caller's continuation for a battlefield entry (nil for none).
 // `host` is what the effect says the card enters attached to (#5677),
 // the zero value for a return that names nothing.
+//
+// A dies trigger returning what a melded or merged permanent became returns
+// each card of it (CR 712.21c, 730.3c); the others go first.
 func (g *Game) returnFromGraveyardEntryLocked(cardID uuid.UUID, dest ZoneKind, controller uuid.UUID, tapped bool, faceDown FaceDownKind, listed *FaceDownListing, counters map[string]int, asAura bool, host TargetRef, then entryThen) (uuid.UUID, error) {
+	if z := g.findCardZoneLocked(cardID); z != nil && z.Kind == ZoneGraveyard {
+		for _, id := range g.TrackedSiblingsForEffect(cardID, ZoneGraveyard) {
+			if _, err := g.returnOneFromGraveyardLocked(id, dest, controller, tapped, faceDown, listed, counters, asAura, host, entryThen{}); err != nil && !errors.Is(err, ErrCardNotFound) {
+				return uuid.Nil, err
+			}
+		}
+	}
+	return g.returnOneFromGraveyardLocked(cardID, dest, controller, tapped, faceDown, listed, counters, asAura, host, then)
+}
+
+// returnOneFromGraveyardLocked is returnFromGraveyardEntryLocked for the one
+// card.
+func (g *Game) returnOneFromGraveyardLocked(cardID uuid.UUID, dest ZoneKind, controller uuid.UUID, tapped bool, faceDown FaceDownKind, listed *FaceDownListing, counters map[string]int, asAura bool, host TargetRef, then entryThen) (uuid.UUID, error) {
 	src := g.findCardZoneLocked(cardID)
 	if src == nil || src.Kind != ZoneGraveyard {
 		return uuid.Nil, ErrCardNotFound
@@ -2323,19 +2344,18 @@ func (g *Game) returnFromGraveyardEntryLocked(cardID uuid.UUID, dest ZoneKind, c
 		}
 		return g.enterBattlefieldThroughPipelineLocked(ev)
 	}
-	// A hand or library destination is not an entry: no pipeline, no
-	// ETB, nothing to pause on, and nothing for `tapped` to mean.
-	if _, err := MoveCard(src, destZone, cardID); err != nil {
+	// A hand or library destination is not an entry, so `tapped` means
+	// nothing. It is a routed move like a bounce: a commander's owner may
+	// put it into the command zone instead (CR 903.9b), and then nothing
+	// has moved when this returns (#9411).
+	if _, err := g.routeCardToZoneLocked(zoneRoute{
+		CardID:   cardID,
+		Dst:      dest,
+		DstOwner: ownerID,
+		Actor:    ownerID,
+	}); err != nil {
 		return uuid.Nil, err
 	}
-	g.markCardKnownInZoneLocked(destZone, cardID)
-	g.EmitEvent(Event{
-		Kind:    EventZoneMove,
-		Actor:   ownerID,
-		CardID:  cardID,
-		OldZone: ZoneGraveyard,
-		NewZone: destZone.Kind,
-	})
 	return uuid.Nil, nil
 }
 
@@ -2687,6 +2707,28 @@ type SearchLibrarySpec struct {
 	// graveyard, so nothing in it is forced.
 	TakeAll bool
 
+	// MoreFinds marks a find that is not the last of ONE search whose cards
+	// go to different places ("put one onto the battlefield tapped and the
+	// other into your hand", Cultivate): the searcher is asked for each
+	// place in turn, but "the player searches that library only once" (CR
+	// 701.23h). It announces no EventSearchLibrary and must not set
+	// Shuffle: ThenTail goes on with the next find, which carries
+	// FoundBefore, and the last find announces and shuffles.
+	MoreFinds bool
+
+	// FoundBefore is how many cards the earlier finds of the same search
+	// found: TailOutcome.Amount of the MoreFinds find before it. The
+	// announcement counts them, and an Aven Mindcensor's "top four cards"
+	// are still the four the search began with, so a later find looks at
+	// that many fewer.
+	FoundBefore int
+
+	// FindNoMore ends a search whose earlier find ended it: nothing is
+	// asked, and the search is announced and shuffled with what
+	// FoundBefore says. "Up to two ..., put one onto the battlefield tapped
+	// and the other into your hand" with none found the first time.
+	FindNoMore bool
+
 	// graveyardFinds is set by SearchLibraryThenForEffect, on the copy it
 	// carries to the take, for a TakeAll search: the graveyard matches the
 	// rules make the searcher find. executeSearchTakeLocked takes the ones
@@ -2696,7 +2738,9 @@ type SearchLibrarySpec struct {
 	// libraryUntouched is set by executeSearchTakeLocked, on the copy it
 	// carries into the finish, when an and/or search did not search the
 	// library: the searcher chose only the graveyard (or the hand)
-	// (#4516, #4519). Never set by a card.
+	// (#4516, #4519). SearchLibraryThenForEffect sets it too, when the
+	// searcher can't search the library (search_cant.go). Never set by a
+	// card.
 	libraryUntouched bool
 
 	// exileFoundFor is set by executeSearchTakeLocked, on the copy it
@@ -2941,23 +2985,14 @@ func (g *Game) SearchLibraryThenForEffect(spec SearchLibrarySpec) error {
 	if !spec.Rule.IsZero() && !KnownSearchRule(spec.Rule.key) {
 		return fmt.Errorf("%w: search rule %q", ErrUnknownEffectKey, spec.Rule.key)
 	}
-	// "Players can't search libraries this turn" (Shadow of Doubt): the
-	// library cannot be searched, so a search of nothing else does not
-	// happen: no search event, nothing found. Whatever follows the search
-	// (the shuffle, the instruction after it) is its own instruction and
-	// still happens.
-	barred := g.TurnTally.LibrarySearchesBarred
+	// The searcher can't search this library (search_cant.go): a search of
+	// nothing else does not happen, and an and/or search has only its
+	// graveyard or hand half.
+	barred := g.librarySearchBarredLocked(spec)
 	if barred && !spec.searchesGraveyard() && !spec.searchesHand() {
-		if spec.Shuffle {
-			g.shuffleLibraryLocked(p, ShuffleByEffect)
-		}
-		return g.runSearchThenLocked(spec, nil)
+		return g.skipBlockedSearchLocked(spec, p)
 	}
-	// Ashiok, Dream Render: an opponent's spell or ability can't make its
-	// controller search their own library (search_cant_cause.go).
-	if spec.libraryOwnerID() == spec.Player && g.searchCausedByForbiddenLocked(spec.Player) {
-		return nil
-	}
+	spec.libraryUntouched = barred
 	// #4033: "all cards" has no count.
 	takeAllInGraveyard := spec.TakeAll && spec.AlsoGraveyardAndHand
 	if takeAllInGraveyard {
@@ -2969,10 +3004,8 @@ func (g *Game) SearchLibraryThenForEffect(spec SearchLibrarySpec) error {
 	if _, err := g.searchDestZoneLocked(p, spec.Dest); err != nil {
 		return err
 	}
-	// Stranglehold (search_cant.go): a searcher who can't search libraries
-	// searches nothing; an and/or search still looks at the other zones.
-	if !spec.searchesGraveyard() && !spec.searchesHand() && g.searchCantLocked(spec.Player) {
-		return g.skipBlockedSearchLocked(spec, p)
+	if spec.FindNoMore {
+		return g.finishSearchLocked(spec, p, nil)
 	}
 	// Collect every match, not just the first `limit` — the whole
 	// point of the chooser is that the searcher sees the full set.
@@ -2980,7 +3013,7 @@ func (g *Game) SearchLibraryThenForEffect(spec SearchLibrarySpec) error {
 	matched := make([]Card, 0, len(p.Library.Cards))
 	// #6090: an opponent's Aven Mindcensor narrows the look to the top
 	// cards of the library (search_top_n.go).
-	libraryCards := g.searchableLibraryCards(spec.Player, p.Library.Cards)
+	libraryCards := g.searchableLibraryCardsAfter(spec.Player, p.Library.Cards, spec.FoundBefore)
 	if barred {
 		libraryCards = nil // only the graveyard or hand half of an and/or search remains
 	}
@@ -3141,8 +3174,14 @@ func (g *Game) queueSearchChoiceLocked(spec SearchLibrarySpec, p *Player, matche
 	// shows anything, for the same reason: the library's candidates are
 	// seen, and the library is shuffled, only if it is searched.
 	// ChooseSearchZones grants the knowledge and the control then.
-	asksZones := spec.asksZones()
-	if !undecided && !asksZones {
+	frame := newSearchResumeFrame(spec, undecided)
+	if spec.libraryUntouched && spec.asksZones() {
+		// The library can't be searched, so there is no question: they
+		// search the other zone.
+		frame.zones = searchZonesOther
+	}
+	looks := !undecided && frame.zones != searchZonesAsking && !spec.libraryUntouched
+	if looks {
 		g.markSearchCandidatesKnownLocked(spec.Player, p, matches)
 	}
 	reason := spec.Reason
@@ -3173,7 +3212,7 @@ func (g *Game) queueSearchChoiceLocked(spec SearchLibrarySpec, p *Player, matche
 		// #4253 slice 5: the prompt holds the spec without its predicate,
 		// which listed the candidates above and is not read again.
 		// #4361 S4: as data, the same frame a restore point rebuilds.
-		searchResume: newSearchResumeFrame(spec, undecided),
+		searchResume: frame,
 	})
 	// S9-09: a timed search ("you have ten seconds to search") bounds
 	// the prompt with a timer on the table clock.
@@ -3185,7 +3224,7 @@ func (g *Game) queueSearchChoiceLocked(spec SearchLibrarySpec, p *Player, matche
 	// the searcher's own library is "searching their library". An
 	// undecided prompt has not begun a search, so it records no control
 	// (BeginSearchLibrary does, once the searcher says yes).
-	if !undecided && !asksZones && spec.libraryOwnerID() == spec.Player {
+	if looks && spec.libraryOwnerID() == spec.Player {
 		g.beginSearchControlsLocked(spec.Player, id)
 	}
 }
@@ -3232,6 +3271,10 @@ func (g *Game) markSearchCandidatesKnownLocked(searcher uuid.UUID, p *Player, ma
 // shuffle and the search event whatever is taken; searchZonesUnasked for a
 // search that did not ask.
 func (g *Game) executeSearchTakeLocked(spec SearchLibrarySpec, p *Player, ids []uuid.UUID, zones searchZones) error {
+	// The searcher could not search the library, though the search names it.
+	// The bar this turn is read again for a prompt saved before the spec
+	// said so (#6156).
+	barred := spec.libraryUntouched || (spec.searchesLibraryAndGraveyard() && g.TurnTally.LibrarySearchesBarred)
 	// #4033: "all cards" — the graveyard's matches are found with the
 	// searcher's picks, in one take. One that left the graveyard while
 	// the prompt was open is not there to find.
@@ -3263,7 +3306,7 @@ func (g *Game) executeSearchTakeLocked(spec SearchLibrarySpec, p *Player, ids []
 	// #4519: not when the searcher chose only the graveyard (or hand) of
 	// an and/or search: they never searched their library.
 	if spec.exileFoundFor == uuid.Nil && spec.libraryOwnerID() == spec.Player && len(ids) > 0 &&
-		zones != searchZonesOther {
+		zones != searchZonesOther && !barred {
 		if holder := g.searchExileHolderLocked(spec.Player); holder != uuid.Nil {
 			spec.exileFoundFor = holder
 			spec.Dest = ZoneExile
@@ -3297,9 +3340,7 @@ func (g *Game) executeSearchTakeLocked(spec SearchLibrarySpec, p *Player, ids []
 			}
 		}
 	}
-	if spec.searchesLibraryAndGraveyard() && g.TurnTally.LibrarySearchesBarred {
-		// #6156: "library and graveyard" while libraries can't be
-		// searched: only the graveyard was looked through.
+	if barred {
 		spec.libraryUntouched = true
 	}
 	destZone, err := g.searchDestZoneLocked(p, spec.Dest)
@@ -3567,6 +3608,7 @@ func (g *Game) finishSearchLocked(spec SearchLibrarySpec, p *Player, found []uui
 	// the effect's own continuation finds none of them (the reading
 	// every "exile it instead" gets).
 	thenFound := found
+	foundInAll := spec.FoundBefore + len(found)
 	if spec.exileFoundFor != uuid.Nil {
 		g.grantImpulseExilePermissionLocked(SearchExilePermission(), spec.exileFoundFor, found)
 		thenFound = nil
@@ -3575,8 +3617,17 @@ func (g *Game) finishSearchLocked(spec SearchLibrarySpec, p *Player, found []uui
 		// #3217: the whole take came out of the graveyard, so the
 		// library was not searched: no EventSearchLibrary (an
 		// Archivist of Oghma must not fire), no shuffle. The
-		// instruction after the search still happens.
+		// instruction after the search still happens, and so does the
+		// shuffle of a search that names the library and was kept out of
+		// it: only an and/or search says "if you search your library".
+		if spec.Shuffle && !spec.asksZones() {
+			g.shuffleLibraryLocked(p, ShuffleByEffect)
+		}
 		return g.runSearchThenLocked(spec, thenFound)
+	}
+	if spec.MoreFinds {
+		// CR 701.23h: the same search goes on in ThenTail.
+		return g.runKeyedTailLocked(spec.ThenTail, thenFound, foundInAll)
 	}
 	label := ""
 	if spec.Shuffle {
@@ -3593,7 +3644,7 @@ func (g *Game) finishSearchLocked(spec SearchLibrarySpec, p *Player, found []uui
 		// opponent searches THEIR library" (Archivist of Oghma) could
 		// not be told apart from "an opponent searches YOUR library".
 		Target: p.ID,
-		Amount: len(found),
+		Amount: foundInAll,
 	})
 	if spec.Shuffle {
 		// The shuffle is what un-knows the library again: whatever
@@ -3988,6 +4039,17 @@ func (g *Game) lookAtTopOfLibraryLocked(kind PendingChoiceKind, playerID, owner,
 	}
 	size := p.Library.Size()
 	if size == 0 {
+		// CR 701.22d, 701.25d: the player still scried or surveilled, "even
+		// if some or all of those actions were impossible". Not a fateseal
+		// or a bare "look at the top".
+		if owner == playerID {
+			switch kind {
+			case PendingChoiceScry:
+				g.EmitEvent(Event{Kind: EventScry, Actor: playerID, Source: source})
+			case PendingChoiceSurveil:
+				g.EmitEvent(Event{Kind: EventSurveil, Actor: playerID, Source: source})
+			}
+		}
 		runAfter()
 		return 0
 	}
@@ -4210,15 +4272,22 @@ func (g *Game) returnFromExileToBattlefieldLocked(cardID, controller uuid.UUID, 
 //
 // Caller must hold g.mu.
 func (g *Game) returnFromExileEntryLocked(cardID, controller uuid.UUID, tapped bool, counters map[string]int, faceDown FaceDownKind, listed *FaceDownListing, host TargetRef, then entryThen) (uuid.UUID, error) {
-	// CR 712.21c (ADR 0145): a return that finds the card a melded
-	// permanent left exile as finds both its cards, and returns each.
-	// The other card goes first and on its own; the card the effect
-	// named is the one whose new ID the caller is told.
-	if partner := g.meldSplitPartnerInExileLocked(cardID); partner != uuid.Nil {
-		if _, err := g.returnFromExileToBattlefieldLocked(partner, controller, tapped, nil, entryThen{}); err != nil && !errors.Is(err, ErrCardNotFound) {
+	// CR 712.21c, 730.3c: a return that finds one card of a melded or
+	// merged permanent finds them all, and does the same to each. The
+	// others go first; the card the effect named is the one whose new ID
+	// the caller is told.
+	for _, id := range g.TrackedSiblingsForEffect(cardID, ZoneExile) {
+		if _, err := g.returnOneFromExileLocked(id, controller, tapped, counters, faceDown, listed, host, entryThen{}); err != nil && !errors.Is(err, ErrCardNotFound) {
 			return uuid.Nil, err
 		}
 	}
+	return g.returnOneFromExileLocked(cardID, controller, tapped, counters, faceDown, listed, host, then)
+}
+
+// returnOneFromExileLocked is returnFromExileEntryLocked for the one card.
+//
+// Caller must hold g.mu.
+func (g *Game) returnOneFromExileLocked(cardID, controller uuid.UUID, tapped bool, counters map[string]int, faceDown FaceDownKind, listed *FaceDownListing, host TargetRef, then entryThen) (uuid.UUID, error) {
 	if g.Exile == nil || !g.Exile.Contains(cardID) {
 		if !then.isZero() {
 			if err := then.run(g, uuid.Nil); err != nil {

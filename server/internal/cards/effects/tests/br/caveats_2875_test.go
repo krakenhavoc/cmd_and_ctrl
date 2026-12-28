@@ -55,17 +55,19 @@ func TestBerserkIsCastablePerCombatInATurnWithTwoCombats(t *testing.T) {
 	}
 }
 
-// #2875: Cultivate with exactly one basic in the library asks where it
-// goes; either answer is honoured, and the library is shuffled once.
-func TestCultivateWithOneBasicLetsYouChooseHandOrBattlefield(t *testing.T) {
+// #2875: Cultivate with exactly one basic in the library puts it onto the
+// battlefield tapped, or finds nothing: it never offers that land for the
+// hand (ruling: "If you choose to find only one basic land card, you put it
+// onto the battlefield tapped").
+func TestCultivateWithOneBasicPutsItOntoTheBattlefield(t *testing.T) {
 	for _, tc := range []struct {
 		name, oracle, card string
-		toBattlefield      bool
+		find               bool
 	}{
-		{"Cultivate battlefield", effectstest.C2875CultivateOracle, "Cultivate", true},
-		{"Cultivate hand", effectstest.C2875CultivateOracle, "Cultivate", false},
-		{"Kodama's Reach battlefield", effectstest.C2875KodamaOracle, "Kodama's Reach", true},
-		{"Kodama's Reach hand", effectstest.C2875KodamaOracle, "Kodama's Reach", false},
+		{"Cultivate found", effectstest.C2875CultivateOracle, "Cultivate", true},
+		{"Cultivate not found", effectstest.C2875CultivateOracle, "Cultivate", false},
+		{"Kodama's Reach found", effectstest.C2875KodamaOracle, "Kodama's Reach", true},
+		{"Kodama's Reach not found", effectstest.C2875KodamaOracle, "Kodama's Reach", false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			g := effectstest.NewCatalogGame(t)
@@ -76,21 +78,18 @@ func TestCultivateWithOneBasicLetsYouChooseHandOrBattlefield(t *testing.T) {
 
 			effectstest.CastCatalogSpell(t, g, tc.card, "Sorcery", tc.oracle, nil)
 			effectstest.PassPriorityAroundTable(t, g)
-			// #2942: the lone basic is offered for the battlefield
-			// first and, if declined, for the hand.
-			if tc.toBattlefield {
+			if tc.find {
 				effectstest.AnswerSearchByID(t, g, me.ID, forest)
 			} else {
 				effectstest.AnswerSearchFailToFind(t, g, me.ID)
-				effectstest.AnswerSearchByID(t, g, me.ID, forest)
 			}
-			if got := g.Battlefield.Contains(forest); got != tc.toBattlefield {
-				t.Errorf("on the battlefield: got %v, want %v", got, tc.toBattlefield)
+			if got := g.Battlefield.Contains(forest); got != tc.find {
+				t.Errorf("on the battlefield: got %v, want %v", got, tc.find)
 			}
-			if got := me.Hand.Contains(forest); got == tc.toBattlefield {
-				t.Errorf("in hand: got %v, want %v", got, !tc.toBattlefield)
+			if me.Hand.Contains(forest) {
+				t.Error("the lone Forest went to the hand")
 			}
-			if tc.toBattlefield && !effectstest.IsTapped(g, forest) {
+			if tc.find && !effectstest.IsTapped(g, forest) {
 				t.Error("the Forest entered untapped")
 			}
 		})

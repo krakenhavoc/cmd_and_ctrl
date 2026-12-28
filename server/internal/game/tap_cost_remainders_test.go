@@ -146,3 +146,113 @@ func TestTapPermanentsRemaindersListsEachSetOnce(t *testing.T) {
 		t.Errorf("first remainder %s is not the matching's", got[0])
 	}
 }
+
+// remainderBruteForce is every cost `payers` can leave when each one pays
+// one symbol: a coloured symbol of its colour (convoke), a generic mana,
+// or half of a {2/B} announced as {2} (CR 107.4e, 601.2b). None when some
+// payer can pay nothing.
+func remainderBruteForce(cost ParsedCost, colors bool, payers []Card) []ParsedCost {
+	var out []ParsedCost
+	var announce func(i int, c ParsedCost)
+	announce = func(i int, c ParsedCost) {
+		if i < len(cost.Required) {
+			req := cost.Required[i]
+			keep := c
+			keep.Required = append(append([]ColorRequirement(nil), c.Required...), req)
+			announce(i+1, keep)
+			if req.isTwobrid() {
+				c.Generic += req.NumericAlt
+				announce(i+1, c)
+			}
+			return
+		}
+		var pay func(p int, c ParsedCost)
+		pay = func(p int, c ParsedCost) {
+			if p == len(payers) {
+				out = append(out, c)
+				return
+			}
+			if c.Generic > 0 {
+				less := c
+				less.Generic--
+				pay(p+1, less)
+			}
+			for r := range c.Required {
+				if colors && payerCoversRequirement(payers[p], c.Required[r]) {
+					less := c
+					less.Required = append(append([]ColorRequirement(nil), c.Required[:r]...), c.Required[r+1:]...)
+					pay(p+1, less)
+				}
+			}
+		}
+		pay(0, c)
+	}
+	none := cost
+	none.Required = nil
+	announce(0, none)
+	return out
+}
+
+// #9404, #9407: on small costs, the taps are accepted exactly when each
+// can pay for something, and then the remainders offered to the lands
+// include a payable one whenever any choice leaves one.
+func TestTapRemaindersMissNoPayment(t *testing.T) {
+	costs := []string{"{2/B}", "{2/B}{2/B}", "{1}{2/B}", "{2/W}{2/U}", "{2/B}{B}", "{G}{2/B}", "{1}{2/R}{R}{2/G}", "{2}{R}{R}", "{1}{G}{U}", "{2/W}{2/U}{2/B}"}
+	bodies := [][]string{nil, {"B"}, {"W", "U"}, {"G"}, {"R", "G"}}
+	pools := [][]string{nil, {"C"}, {"B"}, {"U"}, {"C", "C"}, {"R", "C"}, {"W", "U"}, {"G", "C", "C"}, {"C", "C", "C"}, {"R", "B", "C", "C"}}
+	for _, text := range costs {
+		cost := parseCostForTapTest(t, text)
+		for _, tapCost := range []*TapPermanentsCost{convokeForTest(), {Key: "improvise", Spec: &TargetSpec{}}} {
+			var walk func(from int, payers []Card)
+			walk = func(from int, payers []Card) {
+				if len(payers) > 0 {
+					brute := remainderBruteForce(cost, tapCost.ColorClause, payers)
+					if got := tapsAllPay(tapCost, cost, payers, 0); got != (len(brute) > 0) {
+						t.Fatalf("%s %s with %v: tapsAllPay = %v, want %v", tapCost.Key, text, payers, got, len(brute) > 0)
+					}
+					offered := tapPermanentsRemainders(cost, tapCost, payers, 0)
+					if len(brute) > 0 {
+						for _, pool := range pools {
+							pays := func(cs []ParsedCost) bool {
+								for _, c := range cs {
+									if tbPool(pool...).CanPay(c, 0) {
+										return true
+									}
+								}
+								return false
+							}
+							if pays(offered) != pays(brute) {
+								t.Fatalf("%s %s with %v and %v floating: offered %v payable = %v, want %v", tapCost.Key, text, payers, pool, offered, pays(offered), pays(brute))
+							}
+						}
+					}
+				}
+				if len(payers) == 4 {
+					return
+				}
+				for i := from; i < len(bodies); i++ {
+					walk(i, append(append([]Card(nil), payers...), Card{Colors: bodies[i]}))
+				}
+			}
+			walk(0, nil)
+		}
+	}
+}
+
+// #9407: "Spend only black mana on X" (Consume Spirit) stays black when
+// an artifact improvises the {1}, and no artifact pays the X.
+func TestTapsKeepABlackOnlyXBlack(t *testing.T) {
+	cost := parseCostForTapTest(t, "{X}{1}{B}")
+	cost.SpendOnly = &ManaSpendOnly{Colors: []string{"B"}, XOnly: true}
+	improvise := &TapPermanentsCost{Key: "improvise", Spec: &TargetSpec{}}
+	if got := tapPermanentsBudget(improvise, cost, 3); got != 1 {
+		t.Errorf("improvise budget = %d, want 1: the X is not generic", got)
+	}
+	left := tapPermanentsAdjusted(cost, improvise, []Card{{}}, 3)
+	if !tbPool("B", "B", "B", "B").CanPay(left, 0) {
+		t.Errorf("four black don't pay %v", left)
+	}
+	if tbPool("B", "G", "G", "G").CanPay(left, 0) {
+		t.Errorf("three green paid the X of %v", left)
+	}
+}

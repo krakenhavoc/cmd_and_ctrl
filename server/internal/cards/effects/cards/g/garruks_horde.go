@@ -29,7 +29,7 @@ func init() {
 		PrintedKeywords:   []string{"trample"},
 		LibraryTopVisible: game.LibraryTopRevealed,
 		CastPermissions: []game.CastPermission{
-			effects.PlayFromTopOfYourLibrary(
+			effects.CastFromTopOfYourLibrary(
 				game.PermissionFilter{CreatureOnly: true},
 				"Cast a creature spell from the top of your library (Garruk's Horde)"),
 		},

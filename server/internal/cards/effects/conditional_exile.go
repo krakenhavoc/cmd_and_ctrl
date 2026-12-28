@@ -34,6 +34,20 @@ func AttackedWithObject(item *game.StackItem) *game.PermissionCondition {
 	}
 }
 
+// WhileSourceIsOnBattlefield is the condition of a permission that is a static
+// ability of the permanent that exiled the card (Uba Mask, Shared Fate): the
+// source as it is now, on the battlefield. One that has already left opens
+// nothing.
+func WhileSourceIsOnBattlefield(g *game.Game, source uuid.UUID) *game.PermissionCondition {
+	cond := &game.PermissionCondition{Key: game.CondSourceOnBattlefield, ObjectID: source, ObjectEpoch: -1}
+	if zone := g.FindCardZoneForEffect(source); zone != nil && zone.Kind == game.ZoneBattlefield {
+		if c, ok := g.LookupCardForEffect(source); ok {
+			cond.ObjectEpoch = c.ObjectEpoch
+		}
+	}
+	return cond
+}
+
 // forAsLongAsYouControlWindow is "for as long as you control <source>"
 // (CR 611.2b) as a permission's duration. The engine already carries it
 // (game.Duration ForAsLongAs + WhileYouControlSource, read by the same

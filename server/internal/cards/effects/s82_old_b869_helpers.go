@@ -59,19 +59,22 @@ func OldB869PuppetMasterReturn(g *game.Game, item *game.StackItem) error {
 	if z := g.FindCardZoneForEffect(dead); z == nil || z.Kind != game.ZoneGraveyard {
 		return nil
 	}
-	if err := (ReturnFromGraveyard{Target: dead, Dest: game.ZoneHand}).Apply(ctx); err != nil {
-		return err
-	}
-	if z := g.FindCardZoneForEffect(dead); z == nil || z.Kind != game.ZoneHand {
+	return ReturnToHandThen(g, []uuid.UUID{dead}, ctx.ItemTail(oldB869PuppetMasterReturned))
+}
+
+// oldB869PuppetMasterReturned is the payment, offered once the creature card
+// has reached a hand. An on-disk key.
+var oldB869PuppetMasterReturned = CardTail("s82-old-b869/puppet-master-returned", func(ctx *Context, o game.TailOutcome) error {
+	if len(o.IDs) == 0 {
 		return nil
 	}
 	return MayPay{
-		Chooser:  item.Controller,
+		Chooser:  ctx.Controller(),
 		Cost:     "{U}{U}{U}",
 		Question: "Puppet Master — pay {U}{U}{U} to return this card to its owner's hand?",
 		Then:     OldB869PuppetMasterPaid,
 	}.Apply(ctx)
-}
+})
 
 // OldB869PuppetMasterPaid is the paid branch: the Aura, if it is still in the
 // graveyard, returns to its owner's hand.

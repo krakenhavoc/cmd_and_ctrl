@@ -39,7 +39,7 @@ func init() {
 		LibraryTopVisible:     game.LibraryTopOwner,
 		LibraryTopVisibleWhen: effects.Level(3),
 		GatedCastPermissions: []game.CastPermissionGate{{
-			Permission: effects.PlayFromTopOfYourLibrary(game.PermissionFilter{CreatureOnly: true},
+			Permission: effects.CastFromTopOfYourLibrary(game.PermissionFilter{CreatureOnly: true},
 				"Cast a creature spell from the top of your library (Ranger Class)"),
 			ActiveWhen: effects.Level(3),
 		}},

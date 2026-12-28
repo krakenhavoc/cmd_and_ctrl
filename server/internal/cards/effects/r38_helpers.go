@@ -13,13 +13,5 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 // use it.
 func R38ShuffleTargetGraveyardCardsIntoLibrary(g *game.Game, item *game.StackItem) error {
 	ctx := NewContext(g, item)
-	for _, t := range ctx.LegalTargets() {
-		if t.Kind != game.TargetCard {
-			continue
-		}
-		if err := (ReturnFromGraveyard{Target: t.ID, Dest: game.ZoneLibrary}).Apply(ctx); err != nil {
-			return err
-		}
-	}
-	return ShuffleLibrary{Player: item.Controller}.Apply(ctx)
+	return ShuffleGraveyardCardsIn(g, LegalTargetCardIDs(ctx), item.Controller)
 }
