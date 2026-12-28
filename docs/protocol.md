@@ -5650,7 +5650,7 @@ One additive field. A client that ignores it behaves exactly as it did.
   creature's death does not pay it.
 
 The heuristic bot reads it when it counts the deaths a payoff pays for
-(`Config.DeathPayoffTokensOnly`, docs/bot.md). Computed on every view,
+(`Config.DeathPayoffTokensOnly`, `aiseat/heuristic/death_payoff_tokens.go`). Computed on every view,
 never stored, so no snapshot change.
 
 ## Schema evolution rules
