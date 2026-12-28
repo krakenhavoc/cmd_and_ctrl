@@ -80,6 +80,15 @@ func TestNameConditionSeesOnlyWhatCanChangeANameSet(t *testing.T) {
 			a.emit(EventMill, EventZoneMove)
 			return a
 		}, true},
+		{"a team pump and a trample grant", func() triggerAccess {
+			a := newTriggerAccess(you)
+			id := uuid.New()
+			a.pumped[id] = true
+			a.keyworded = map[uuid.UUID]bool{id: true}
+			a.writes[id] = true
+			a.steps = []FootprintStep{{Kind: FootprintPumpEachCreature, N: 3}, {Kind: FootprintKeywordsOnYourCreatures, Keywords: []string{"trample"}}}
+			return a
+		}, false},
 		{"a permanent changed", func() triggerAccess {
 			a := newTriggerAccess(you)
 			a.writes[uuid.New()] = true

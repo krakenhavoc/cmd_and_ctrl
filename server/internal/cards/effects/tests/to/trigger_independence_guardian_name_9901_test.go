@@ -158,3 +158,61 @@ func TestGuardianProjectStillAsksBesideATokenOfTheSameName(t *testing.T) {
 		t.Errorf("why %q, want it to name Guardian Project", first.TriggerOrderWhy)
 	}
 }
+
+// #9897 (13902 t11) and #9903 (91008 t12, 91012 t13): Rumbleweed's "other
+// creatures you control get +3/+3 and gain trample until end of turn" was
+// a closure, so it asked beside Guardian Project's draw for it. It is now
+// a declared team pump and trample grant, and Guardian Project's "if"
+// reads names, not power. (Beside Garruk's Uprising it still asks: the
+// Uprising's trample static is a keyword reader the grant check can't see
+// past, a separate question.) Beside Avenger of Zendikar's Plants it still does: a Plant made
+// first is pumped, one made after is not.
+func TestRumbleweedDeclaresATeamPump(t *testing.T) {
+	rows := game.CatalogTriggers(effectstest.OracleByName("Rumbleweed"))
+	if len(rows) != 1 || len(rows[0].Footprint) != 2 ||
+		rows[0].Footprint[0].Kind != game.FootprintPumpEachCreature || rows[0].Footprint[1].Kind != game.FootprintKeywordsOnYourCreatures {
+		t.Fatalf("rows %+v, want one declaring a team pump and a keyword grant", rows)
+	}
+}
+
+func TestRumbleweedBesideADrawDoesNotAsk(t *testing.T) {
+	for _, beside := range [][]string{nil} {
+		g, me, hand, first := t9901Enter(t, game.Card{Name: "Rumbleweed", TypeLine: "Creature — Elemental", Power: 6, Toughness: 6,
+			OracleID: effectstest.OracleByName("Rumbleweed")}, beside...)
+		if first != nil {
+			t.Fatalf("Rumbleweed beside %d draws asked: %q", len(beside)+1, first.TriggerOrderWhy)
+		}
+		if got := len(me.Hand.Cards) - hand; got != 1+len(beside) {
+			t.Errorf("drew %d, want %d", got, 1+len(beside))
+		}
+		_ = g
+	}
+}
+
+func TestRumbleweedPumpsOnlyTheOthers(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me := g.Seats[0]
+	effectstest.AdvanceToMain(t, g)
+	bear := effectstest.B21Push(g, me.ID, "Grizzly Bears", "Creature — Bear", "", 2, 2)
+	weed := effectstest.EnterCard(t, g, me.ID, game.Card{Name: "Rumbleweed", TypeLine: "Creature — Elemental", Power: 6, Toughness: 6,
+		OracleID: effectstest.OracleByName("Rumbleweed")})
+	t8341Settle(t, g)
+	if p := effectstest.EffectivePower(t, g, bear); p != 5 {
+		t.Errorf("Grizzly Bears' power %d, want 5", p)
+	}
+	if p := effectstest.EffectivePower(t, g, weed); p != 6 {
+		t.Errorf("Rumbleweed's power %d, want 6: it pumps the others", p)
+	}
+	c, _ := g.LookupCardForEffect(bear)
+	if !game.HasKeyword(&c, "trample") {
+		t.Error("Grizzly Bears has no trample")
+	}
+}
+
+func TestRumbleweedStillAsksBesideATokenForTheTeam(t *testing.T) {
+	_, _, _, first := t9901Enter(t, game.Card{Name: "Rumbleweed", TypeLine: "Creature — Elemental", Power: 6, Toughness: 6,
+		OracleID: effectstest.OracleByName("Rumbleweed")}, t9901OtherProbe)
+	if first == nil {
+		t.Fatal("Rumbleweed beside a Bear token for the team did not ask")
+	}
+}

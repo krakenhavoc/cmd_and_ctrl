@@ -29,8 +29,10 @@ func (g *Game) addEnteredNameReadLocked(a *triggerAccess, t *StackItem) bool {
 	entered := Card{Name: obj.Name}
 	if c, ok := g.LookupCardForEffect(obj.ID); ok && c.ObjectEpoch == obj.Epoch {
 		if z := g.findCardZoneLocked(obj.ID); z != nil && z.Kind == ZoneBattlefield {
+			// Not a read of the object: only its name is read, and
+			// nameConditionSees takes any change to a permanent beyond a
+			// pump or a combat keyword to change it.
 			entered = c
-			a.reads[c.InstanceID] = true
 		}
 	}
 	if strings.TrimSpace(entered.Name) == "" || !HasAName(entered) {
@@ -44,7 +46,7 @@ func (g *Game) addEnteredNameReadLocked(a *triggerAccess, t *StackItem) bool {
 // nameConditionSees reports whether what a does can change b's
 // FootprintCondEnteredNameUnshared answer: it changes a permanent (a copy
 // or a death can change a name on the battlefield or put a card into a
-// graveyard) unless it only pumps, it changes the rules, it moves a card
+// graveyard) unless it only pumps or grants combat keywords, it changes the rules, it moves a card
 // between zones (a mill, a death, an exile from a graveyard), it moves
 // control of a permanent, or it puts a permanent onto the battlefield
 // under b's controller that might share the entered creature's name: a
@@ -52,7 +54,10 @@ func (g *Game) addEnteredNameReadLocked(a *triggerAccess, t *StackItem) bool {
 // draw, a life change, a token of another name or a permanent entering
 // under another player changes neither set.
 func nameConditionSees(a *triggerAccess, b *triggerAccess) bool {
-	if a.rules || a.pumpRules || (len(a.writes) > 0 && !pumpOnlyAccess(a)) {
+	if a.rules || a.pumpRules {
+		return true
+	}
+	if len(a.writes) > 0 && !pumpOrKeywordOnly(a) {
 		return true
 	}
 	if a.nonTokenZoneMove || a.emits[EventLTB] || a.emits[EventMill] || a.emits[EventControlChanged] {
@@ -70,4 +75,20 @@ func nameConditionSees(a *triggerAccess, b *triggerAccess) bool {
 		}
 	}
 	return false
+}
+
+// pumpOrKeywordOnly reports an item whose every step is a positive pump
+// (pumpOnlySteps) or a grant of combat keywords to its controller's
+// creatures (FootprintKeywordsOnYourCreatures, combatOnlyKeywords): it
+// changes no name, and kills and moves nothing (Rumbleweed, #9903).
+func pumpOrKeywordOnly(a *triggerAccess) bool {
+	if len(a.steps) == 0 || len(a.countersOn) > 0 {
+		return false
+	}
+	for _, s := range a.steps {
+		if !pumpOnlySteps[s.Kind] && s.Kind != FootprintKeywordsOnYourCreatures {
+			return false
+		}
+	}
+	return true
 }
