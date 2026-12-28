@@ -588,6 +588,16 @@ type AttackConfig struct {
 	// (attack_spread.go); a line already under way is finished. Off, the
 	// race at such a seat is only weighed a turn slower.
 	SpreadSkipsPlans bool
+	// TeamSpread reads Config.SpreadAttacks' life lost this round per
+	// team where a team shares one life (Two-Headed Giant, CR 810.4,
+	// 810.9; attack_spread.go, #9588). The wire counts a point at
+	// the player it was dealt to, but it comes off both opponents' one
+	// total, so a point at either is worth the same and nothing is
+	// spread between them. Off, the opponent dealt more of the team's
+	// loss drew a discount of up to SpreadFloor and lost its open doors.
+	// On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:TeamSpread`.
+	TeamSpread bool
 	// AttackStrikeOrder reads each blocker an attack could meet the way
 	// combat damage is dealt, first strike, double strike and deathtouch
 	// included (strike_order.go, #3615), where attackValue read power
@@ -1322,6 +1332,8 @@ func attackDefaults(c *AttackConfig) {
 	c.SpreadFloor = 0.25
 	c.SpreadHardHit = 3
 	c.SpreadSkipsPlans = true
+	// #9588: and per team where the team's life is one.
+	c.TeamSpread = true
 	// #3615: an attack meets its blockers in damage-step order.
 	c.AttackStrikeOrder = true
 	c.DamageToOpponent = 0.30
@@ -1603,6 +1615,7 @@ func attackBaseline(c *AttackConfig) {
 	c.ThreatWeightedAttacks = false
 	c.SpreadAttacks = false
 	c.SpreadSkipsPlans = false
+	c.TeamSpread = false
 	c.AttackStrikeOrder = false
 	c.HoldNinjasPastBlockers = false
 	c.LoneAttackGrants = false
