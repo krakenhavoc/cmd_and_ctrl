@@ -176,6 +176,14 @@ type TimingConfig struct {
 	// #6593 round 13). On in DefaultConfig; off in BaselineConfig and the
 	// arena's `heuristic-noselection`.
 	HoldSelectionForEndStep bool
+	// EndStepDrawKeepsAnswers keeps the main-phase hold of a lone draw
+	// instant when casting it now would leave too little mana for another
+	// instant-speed card in hand that the open mana pays: the land-drop
+	// and spare-mana reasons to draw now then give way, and the draw waits
+	// for the end step before the bot's turn (eot_draw_answers.go, #9911).
+	// On in DefaultConfig; off in BaselineConfig and
+	// `heuristic-without:EndStepDrawKeepsAnswers`.
+	EndStepDrawKeepsAnswers bool
 	// EndStepDrawEdge is the share of a draw instant's cast price that
 	// holding it for the end step before the bot's turn adds, when
 	// HoldUpMana weighs keeping its mana open against this turn's
@@ -568,6 +576,9 @@ func timingDefaults(c *TimingConfig) {
 	// #6593: a draw instant is cast in the end step before the bot's
 	// turn.
 	c.HoldDrawsForEndStep = true
+	// #9911: and its land-drop and spare-mana reasons don't strand an
+	// answer in hand.
+	c.EndStepDrawKeepsAnswers = true
 	// #9299: a cast made only for Arcane Bombardment's copy waits for it.
 	c.HoldCastFuel = true
 	// #8522: an Oathbreaker's face-only signature spell waits for the
@@ -706,6 +717,7 @@ func timingBaseline(c *TimingConfig) {
 	c.EndStepDrawLadder = false
 	c.EndStepDrawRoom = false
 	c.HoldSelectionForEndStep = false
+	c.EndStepDrawKeepsAnswers = false
 	c.EndStepDrawEdge = 0
 	c.HoldFlashCreatures = false
 	c.FlashHoldCastsTheRest = false
