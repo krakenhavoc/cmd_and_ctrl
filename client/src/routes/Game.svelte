@@ -307,6 +307,7 @@
   import { highestSeq } from "../lib/stackArrival";
   import { blockTaxFor, blockTaxNote, finishBlocksParams } from "../lib/blockTax";
   import { attackDefaultStep, attackStepKey } from "../lib/attackDefault";
+  import { isActivePlayer } from "../lib/turnSeats";
   import { shouldSignal, showTurnSignal } from "../lib/turnSignal";
   import {
     autopassDecision,
@@ -1382,9 +1383,7 @@
   const beatsPrimeKey = $derived(beatsPrimeKeyOf($status === "connected", replaying, replayEpoch));
   const seats = $derived<PlayerView[]>(view?.seats ?? []);
   const turn = $derived(view?.turn);
-  const activeSeat = $derived(turn?.active_seat ?? 0);
   const prioritySeat = $derived(turn?.priority_holder ?? 0);
-  const activePlayer = $derived(seats[activeSeat]);
   const priorityPlayer = $derived(seats[prioritySeat]);
   // Spectators never have a viewerID, regardless of what the session
   // happens to carry. The server's /spectate handler doesn't set
@@ -1459,9 +1458,7 @@
   const actingHasPriority = $derived(
     actingID !== null && !controlledBy && priorityPlayer?.id === actingID,
   );
-  const actingIsActive = $derived(
-    actingID !== null && !controlledBy && activePlayer?.id === actingID,
-  );
+  const actingIsActive = $derived(!controlledBy && isActivePlayer(view, actingID));
   // #3999: End turn is closed while the board plays another seat's
   // combat phase: it would walk that seat's turn on past the control.
   const canEndTurn = $derived(actingIsActive && !endTurnClosed(view, viewerID, actingID));
@@ -1479,9 +1476,7 @@
   const autopassHasPriority = $derived(
     autopassSeatID !== null && !controlledBy && priorityPlayer?.id === autopassSeatID,
   );
-  const autopassIsActive = $derived(
-    autopassSeatID !== null && !controlledBy && activePlayer?.id === autopassSeatID,
-  );
+  const autopassIsActive = $derived(!controlledBy && isActivePlayer(view, autopassSeatID));
   // ADR 0167 §4: the sandbox is closed to both players of a controlled
   // turn, so its tools are not offered to either.
   const sandboxClosed = $derived(!!controlledByMe || !!controlledBy);
@@ -1571,7 +1566,7 @@
       highlightsLive($settings.gameplay.highlightLegalActions, autopassVerdict),
     ),
   );
-  const viewerIsActive = $derived(viewerID !== null && activePlayer?.id === viewerID);
+  const viewerIsActive = $derived(isActivePlayer(view, viewerID));
   const viewerEliminated = $derived(viewerSeat?.eliminated === true);
   // #8856: the notice lies over the opponent across the table, so it can
   // be put away. Back in the game (an undo, the next game of a match), it
@@ -1900,7 +1895,8 @@
   }
 
   // #2881, ADR 0143 §4.2: the dock's End turn walks the rest of the turn. The server
-  // passes for the active seat in every step, so step triggers fire and
+  // passes for the player who pressed it in every step (each teammate
+  // ends a shared turn for themselves, #9322), so step triggers fire and
   // the cleanup discard happens. `pass_turn` is the sandbox jump that
   // skips them; it lives in the ⋯ menu as the sandbox fallback
   // (sandboxPassTurn below).
@@ -1998,7 +1994,8 @@
 
   // Creatures on the battlefield the viewer is defending against —
   // attacking them, a planeswalker they control or a battle they
-  // protect (CR 802.4a, #1339) — used to gate the block-mode flag
+  // protect (CR 802.4a, #1339), or the same of their teammate where teams
+  // share turns (CR 805.10d, #9340) — used to gate the block-mode flag
   // below so the canvas doesn't enter block mode when there's nothing
   // to block.
   const incomingAttackers = $derived.by(() => {
@@ -3058,6 +3055,7 @@
     const { selected, group } = blockPick;
     blockBoard.set({
       viewerID: ctx.viewerID,
+      incoming: new Set(incomingAttackers.map((c) => c.instance_id)),
       selected,
       group,
       targets: group

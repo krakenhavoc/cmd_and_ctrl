@@ -155,12 +155,11 @@ func (g *Game) groupObeyedInLocked(r AttackRequirement, ap uuid.UUID, assign map
 }
 
 // withoutObeyedGroupsLocked drops from `reqs` every player-level
-// requirement the active player's declaration `assign` already obeys,
+// requirement `ap`'s declaration `assign` already obeys,
 // so a refusal never names one that is satisfied.
 //
 // Caller must hold g.mu.
-func (g *Game) withoutObeyedGroupsLocked(reqs []AttackRequirement, assign map[uuid.UUID]uuid.UUID) []AttackRequirement {
-	ap := g.activePlayerIDLocked()
+func (g *Game) withoutObeyedGroupsLocked(ap uuid.UUID, reqs []AttackRequirement, assign map[uuid.UUID]uuid.UUID) []AttackRequirement {
 	out := make([]AttackRequirement, 0, len(reqs))
 	for _, r := range reqs {
 		if r.AtLeastOneCreature && g.groupObeyedInLocked(r, ap, assign) {

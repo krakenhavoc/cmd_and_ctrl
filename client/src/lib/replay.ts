@@ -12,6 +12,7 @@
 // the reason the route is admin-gated for a game still in progress.
 
 import type { GameView } from "./protocol";
+import { activePlayers } from "./turnSeats";
 
 export interface ReplayFrame {
   seq: number;
@@ -53,7 +54,10 @@ export function frameLabel(frame: ReplayFrame | null): string {
   if (!frame) return "—";
   const t = frame.game?.turn;
   if (!t) return `seq ${frame.seq}`;
-  const seat = frame.game?.seats?.[t.active_seat]?.name ?? `seat ${t.active_seat}`;
+  const seat =
+    activePlayers(frame.game)
+      .map((p) => p.name)
+      .join(" & ") || `seat ${t.active_seat}`;
   const step = t.step || t.phase || "";
   return `T${t.number} · ${seat}${step ? ` · ${step}` : ""} · seq ${frame.seq}`;
 }

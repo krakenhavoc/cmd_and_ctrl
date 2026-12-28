@@ -36,6 +36,8 @@ export function attackTargetsOwed(
   if (!view || !seatID) return false;
   if (view.attack_handoff?.stage !== "targets" || view.turn?.step !== "declare_attackers")
     return false;
+  // The active seat alone, at a team table too: the engine hands the
+  // targets half to that seat (declaration_control.go).
   return view.seats[view.turn.active_seat]?.id === seatID;
 }
 

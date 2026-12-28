@@ -248,11 +248,13 @@ func TestGap150TerminationFacilitatorBountyThenDamageDestroys(t *testing.T) {
 	}
 	// An opponent's creature with no counter is unaffected by damage.
 	effectstest.B27Damage(g, mine, other, 1)
+	g.RunStateChecksForTest()
 	effectstest.PassPriorityAroundTable(t, g)
 	if !g.Battlefield.Contains(other) {
 		t.Error("a creature without a bounty counter was destroyed")
 	}
 	effectstest.B27Damage(g, mine, theirs, 1)
+	g.RunStateChecksForTest()
 	effectstest.PassPriorityAroundTable(t, g)
 	if g.Battlefield.Contains(theirs) {
 		t.Error("the creature with a bounty counter survived being dealt damage")

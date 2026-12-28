@@ -485,6 +485,7 @@ func TestS58RequiemMonolith(t *testing.T) {
 	}
 	// The grant lasts the turn: more damage, more cards.
 	effectstest.B27Damage(g, foe, foe, 2)
+	g.RunStateChecksForTest()
 	effectstest.PassPriorityAroundTable(t, g)
 	if opp.Hand.Size() != hand+3 || opp.Life != life-3 {
 		t.Errorf("2 more damage: hand %d, life %d, want %d and %d", opp.Hand.Size(), opp.Life, hand+3, life-3)

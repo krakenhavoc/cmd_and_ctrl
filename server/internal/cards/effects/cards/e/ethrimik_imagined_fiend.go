@@ -24,6 +24,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "7c48aa73-4576-4a21-ba0f-d5253128ee7c",
 		Name:         "Ethrimik, Imagined Fiend",
+		Purpose:      game.Purpose{FaceDown: 1},
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Ethrimik, Imagined Fiend — manifest dread", effects.Do(effects.ManifestDread{})),

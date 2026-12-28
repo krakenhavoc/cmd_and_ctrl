@@ -44,8 +44,9 @@ func init() {
 				AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 					return effects.B35SelfWasDealtDamage(ev, source)
 				},
-				Key:    "Requiem Monolith — draw that many cards and lose that much life",
-				Effect: requiemMonolithDrawAndLose,
+				Key:        "Requiem Monolith — draw that many cards and lose that much life",
+				AtBatchEnd: effects.ThatMuchDamage(),
+				Effect:     requiemMonolithDrawAndLose,
 			}},
 			Text: "Whenever this creature is dealt damage, you draw that many cards and lose that much life.",
 		}},

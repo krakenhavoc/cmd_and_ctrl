@@ -174,11 +174,14 @@ func (g *Game) settleBatchEndTriggersLocked() {
 			ev := s.Event
 			if t.AtBatchEnd.Total != BatchTotalNone {
 				// batch_total.go: the settled event carries the total.
-				total, cards := g.batchTotalLocked(&src, lki, t, s.Event)
+				total, cards, excess := g.batchTotalLocked(&src, lki, t, s.Event)
 				if total <= 0 || total < t.AtBatchEnd.AtLeast {
 					continue
 				}
 				ev.Amount = total
+				if t.AtBatchEnd.Total == BatchTotalDamage {
+					ev.ExcessDamage = excess
+				}
 				if len(cards) > 0 && len(ev.CardIDs) == 0 {
 					ev.CardIDs = cards
 				}

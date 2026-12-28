@@ -22,6 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "5c104ac8-738a-4a9d-a68b-5706018d2061",
 		Name:         "Threats Around Every Corner",
+		Purpose:      game.Purpose{FaceDown: 1},
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventETB, effects.Self, "Threats Around Every Corner — manifest dread", effects.Do(effects.ManifestDread{})),

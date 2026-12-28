@@ -18,6 +18,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "2a108899-76b4-4f85-8a59-91838fc26f4a",
 		Name:         "Rageform",
+		Purpose:      game.Purpose{FaceDown: 1},
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Rageform — it becomes an Aura; manifest the top card of your library and attach it",
