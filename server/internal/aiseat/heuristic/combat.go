@@ -971,6 +971,10 @@ func (p *Policy) lethalPushAs(st *state, def *SeatEval, as *protocol.CardView) b
 		return false
 	}
 	blockers := defenderBlockers(st, def.ID)
+	// #9457 (seen_attack.go): and a flash creature seen in def's hand.
+	if p.cfg.AttackReadsSeenFlash {
+		blockers = append(blockers, st.seenFlashBlockers(def.ID)...)
+	}
 	// The swing is what is already committed to this seat plus
 	// everything still able to join it. elsewhere is the team's attackers
 	// at def's teammate (#8521): they take the same life but no commander
@@ -1034,6 +1038,10 @@ func (p *Policy) lethalPushAs(st *state, def *SeatEval, as *protocol.CardView) b
 			}
 		}
 		attackers = append(attackers, st.mateSwing()...)
+	}
+	// #9457 (seen_attack.go): less what def's seen instant removal takes.
+	if p.cfg.AttackReadsSeenRemoval {
+		attackers = st.withoutSeenRemovalTargets(def.ID, attackers)
 	}
 	// #9101: and with each attacker's own pump the mana pays for
 	// (self_pumps.go): the swing kills when any one of them does.
