@@ -10,10 +10,30 @@ import (
 )
 
 const (
+	actOfTreasonOracle     = "9d08af23-9f4a-4097-9abc-3b17475ab744"
 	theWarDoctorOracle     = "d97553bf-6763-4a7b-8d82-1b438a22aa62"
 	tinStreetKrenko        = "e8065e1d-e937-4b56-8011-78f0d07328a0"
 	captainLiberatorOracle = "26e92eb8-7a23-4e7e-be83-244bb6078606"
+	reanimateOracle        = "a044474a-cd72-4e9d-bd8d-a08f2de9cdc0"
 )
+
+func phasedPermanent(t *testing.T, g *game.Game, id uuid.UUID) game.Card {
+	t.Helper()
+	var out game.Card
+	found := false
+	g.WithWriteLock(func() {
+		g.RecomputeLayersIfStaleLocked()
+		for _, c := range g.BattlefieldCardsForEffect() {
+			if c.InstanceID == id {
+				out, found = c, true
+			}
+		}
+	})
+	if !found {
+		t.Fatalf("%s is not on the battlefield", id)
+	}
+	return out
+}
 
 func phaseOutNow(t *testing.T, g *game.Game, ids ...uuid.UUID) {
 	t.Helper()
@@ -26,6 +46,75 @@ func phaseOutNow(t *testing.T, g *game.Game, ids ...uuid.UUID) {
 		if !effectstest.PhasedOutInCatalogGame(g, id) {
 			t.Fatalf("%s did not phase out", id)
 		}
+	}
+}
+
+// Seat 0 steals seat 2's creature, phases its board out with Teferi's
+// Protection and concedes. The ruling: "If you leave the game before your
+// next untap step, it phases in as the next untap step begins after your
+// turn would have begun" (CR 702.26n), and the control effect is over.
+func TestAStolenPermanentPhasesBackInAfterItsThiefLeavesTheGame(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	thief, owner := g.Seats[0], g.Seats[2]
+	bear := effectstest.PushCatalogPermanent(g, owner.ID, "Bear", "Creature — Bear", "", false)
+	effectstest.CastCatalogSpell(t, g, "Act of Treason", "Sorcery", actOfTreasonOracle,
+		[]game.TargetRef{{Kind: game.TargetCard, ID: bear}})
+	effectstest.PassPriorityAroundTable(t, g)
+	if c := phasedPermanent(t, g, bear); c.Controller != thief.ID {
+		t.Fatal("Act of Treason took nothing")
+	}
+	effectstest.CastCatalogSpell(t, g, "Teferi's Protection", "Instant", effectstest.TeferisProtectionOracle, nil)
+	effectstest.PassPriorityAroundTable(t, g)
+	if !effectstest.PhasedOutInCatalogGame(g, bear) {
+		t.Fatal("the stolen creature phases out with the rest")
+	}
+	effectstest.PassTurnsTo(t, g, 1)
+	if err := g.Concede(thief.ID); err != nil {
+		t.Fatal(err)
+	}
+	for _, seat := range []int{2, 3} {
+		effectstest.PassTurnsTo(t, g, seat)
+		if !effectstest.PhasedOutInCatalogGame(g, bear) {
+			t.Fatalf("seat %d's untap step comes before the departed player's turn would have begun", seat)
+		}
+	}
+	effectstest.PassTurnsTo(t, g, 1)
+	if effectstest.PhasedOutInCatalogGame(g, bear) {
+		t.Fatal("the creature never phases back in")
+	}
+	if c := phasedPermanent(t, g, bear); c.Controller != owner.ID {
+		t.Fatal("it returns under its owner's control")
+	}
+}
+
+// A creature another player owns that entered under the departed player's
+// control was never anyone else's to get back: it is exiled (CR 800.4a),
+// not returned to the table.
+func TestAReanimatedPermanentIsExiledWhenItsPhasedOutControllerLeaves(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me, owner := g.Seats[0], g.Seats[2]
+	bear := uuid.New()
+	g.WithWriteLock(func() {
+		owner.Graveyard.PushTop(game.Card{InstanceID: bear, Name: "Bear", TypeLine: "Creature — Bear",
+			Power: 2, Toughness: 2, Owner: owner.ID, Controller: owner.ID})
+	})
+	effectstest.CastCatalogSpell(t, g, "Reanimate", "Sorcery", reanimateOracle,
+		[]game.TargetRef{{Kind: game.TargetCard, ID: bear}})
+	effectstest.PassPriorityAroundTable(t, g)
+	if phasedPermanent(t, g, bear).Controller != me.ID {
+		t.Fatal("Reanimate did not take it")
+	}
+	phaseOutNow(t, g, bear)
+	effectstest.PassTurnsTo(t, g, 1)
+	if err := g.Concede(me.ID); err != nil {
+		t.Fatal(err)
+	}
+	for _, seat := range []int{2, 3, 1} {
+		effectstest.PassTurnsTo(t, g, seat)
+	}
+	effectstest.SettleStateBasedActions(t, g)
+	if g.Battlefield.Contains(bear) || effectstest.PhasedOutInCatalogGame(g, bear) || !g.Exile.Contains(bear) {
+		t.Fatal("it is exiled")
 	}
 }
 

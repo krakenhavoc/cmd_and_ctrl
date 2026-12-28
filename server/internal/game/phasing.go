@@ -506,7 +506,10 @@ func (g *Game) performPhasingLocked(activePlayer uuid.UUID) {
 	if g.PhasedOut != nil {
 		for i := range g.PhasedOut.Cards {
 			c := &g.PhasedOut.Cards[i]
-			if c.PhasedOutBy != activePlayer {
+			// uuid.Nil: the player it phased out under has left the game
+			// and their turn would have begun, so any player's untap step
+			// is the one (CR 702.26n, releasePhasedOutOfDepartedLocked).
+			if c.PhasedOutBy != activePlayer && c.PhasedOutBy != uuid.Nil {
 				continue
 			}
 			// CR 702.26g: an attachment that phased out indirectly
@@ -552,6 +555,28 @@ func (g *Game) performPhasingLocked(activePlayer uuid.UUID) {
 	}
 	g.phaseInLocked(in)
 	g.phaseOutLocked(uuid.Nil, out, phaseOutOptions{})
+}
+
+// releasePhasedOutOfDepartedLocked is CR 702.26n: a permanent that
+// phased out under a player who has since left the game "phases in during
+// the next untap step after that player's next turn would have begun".
+// Called as that turn would have begun. It makes the permanent due at
+// whichever untap step comes next by clearing PhasedOutBy, which survives
+// a skipped untap step and a restore.
+//
+// What comes back is the other players' own: the departed player's cards
+// left with them (CR 702.26k), and their control effects ended.
+//
+// Caller must hold g.mu in write mode.
+func (g *Game) releasePhasedOutOfDepartedLocked(playerID uuid.UUID) {
+	if g.PhasedOut == nil {
+		return
+	}
+	for i := range g.PhasedOut.Cards {
+		if c := &g.PhasedOut.Cards[i]; c.PhasedOutBy == playerID {
+			c.PhasedOutBy = uuid.Nil
+		}
+	}
 }
 
 // withIndirectlyPhasedAttachmentsLocked grows a phase-in set by the
