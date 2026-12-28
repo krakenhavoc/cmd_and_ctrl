@@ -1469,7 +1469,7 @@ func checkLandfallPayoff(l *game.LandfallPayoff, fail func(string)) {
 	if l == nil {
 		return
 	}
-	if l.Draws < 0 || l.LifeGain < 0 || l.Tokens < 0 || l.Mana < 0 || l.Counters < 0 || l.Energy < 0 || l.DamageEachOpponent < 0 || l.Mills < 0 || l.MillsOthers < 0 || l.Cost < 0 || l.TargetCounters < 0 || l.QuestCounters < 0 {
+	if l.Draws < 0 || l.LifeGain < 0 || l.Tokens < 0 || l.Mana < 0 || l.Counters < 0 || l.Energy < 0 || l.DamageEachOpponent < 0 || l.Mills < 0 || l.MillsOthers < 0 || l.Cost < 0 || l.TargetCounters < 0 || l.QuestCounters < 0 || l.Proliferate < 0 {
 		fail("has a negative landfall amount")
 	}
 	// #8005: a threshold says when the quest counters pay, so one goes

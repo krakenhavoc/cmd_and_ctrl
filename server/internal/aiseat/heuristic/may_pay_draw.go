@@ -92,3 +92,57 @@ func (p *Policy) mainPhaseCastsWithCommander(st *state, tax manaCost) (without, 
 	}
 	return p.castSetValue(ms, cands, now), p.castSetValue(ms, cands, rest), true
 }
+
+// ownDrawAgainstPlan is Config.OwnDrawKeepsMana (#9579): the bot's own
+// "you may pay {1}. If you do, draw a card" asked between two of its
+// plan's casts (Mentor of the Meek as a creature enters, Lifecrafter's
+// Bestiary as one is cast). taxAgainstPlan weighs only an opponent's tax,
+// so the bot paid every such draw it could and the plan's next member,
+// which the mana was set aside for, was left in hand. Now, when paying
+// would leave that member unpayable this turn and declining would not,
+// the draw is declined if the member is worth more than the cards
+// (drawsValue). ok is false when it has nothing to say.
+func (p *Policy) ownDrawAgainstPlan(st *state, ch *protocol.PendingChoiceView) (decline bool, why string, ok bool) {
+	if !p.cfg.OwnDrawKeepsMana || !ownManaDraw(st, ch) {
+		return false, "", false
+	}
+	next := p.planMemberStrandedBy(st, parseManaCost(ch.PayCost, 0))
+	if next == nil {
+		return false, "", false
+	}
+	cards := p.drawsValue(st, float64(ch.AcceptDraws), nil)
+	if next.value > cards {
+		return true, fmt.Sprintf("may pay to draw: keep the mana for %s (+%.2f) over the draw (+%.2f)", next.name, next.value, cards), true
+	}
+	return false, fmt.Sprintf("may pay to draw: the draw (+%.2f) is worth more than %s (+%.2f)", cards, next.name, next.value), true
+}
+
+// ownDrawAgainstHeld is Config.OwnDrawKeepsMana's other half (#9579): the
+// bot's own "you may pay {1}. If you do, draw a card" on a turn not its own
+// (Mind's Eye as an opponent draws) when paying would leave a card its last
+// window held uncastable. taxAgainstHeld weighs only an opponent's tax. The
+// draw is declined when the held card's share (holdRemovalShare) is worth
+// more than the cards. ok is false when it has nothing to say.
+func (p *Policy) ownDrawAgainstHeld(st *state, ch *protocol.PendingChoiceView) (decline bool, why string, ok bool) {
+	if !p.cfg.OwnDrawKeepsMana || !p.cfg.InstantKeepsHeldMana || st.beforeMyUntap || st.isActive(st.me) || !ownManaDraw(st, ch) {
+		return false, "", false
+	}
+	cards := p.drawsValue(st, float64(ch.AcceptDraws), nil)
+	if name, keep, ok := p.heldStrandedBy(st, parseManaCost(ch.PayCost, 0), cards); ok {
+		return true, fmt.Sprintf("may pay to draw: keep the mana for %s held (+%.2f) over the draw (+%.2f)", name, keep, cards), true
+	}
+	return false, "", false
+}
+
+// ownManaDraw reports whether ch is the bot's own "pay mana to draw": a
+// pay_unless of a permanent it controls whose payment only draws
+// (AcceptDraws) and costs mana and nothing else.
+func ownManaDraw(st *state, ch *protocol.PendingChoiceView) bool {
+	if ch == nil || ch.Kind != choicePayUnless || ch.Chooser != st.me ||
+		ch.AcceptDraws <= 0 || ch.PayCost == "" || ch.PayCards != nil || len(ch.PayEither) > 0 || ch.PayEnergy != nil || ch.PayLife != nil ||
+		ch.PayDamage != nil || ch.PayNothing || ch.TapCost != nil || ch.PhyrexianSymbols > 0 || ch.AnyPlayerOffer != nil {
+		return false
+	}
+	src := st.bf[ch.Source]
+	return src != nil && src.Controller == st.me
+}

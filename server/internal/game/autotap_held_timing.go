@@ -36,6 +36,18 @@ func (g *Game) heldCastableLocked(controller uuid.UUID, c *Card, zone ZoneKind) 
 //
 // Caller must hold g.mu.
 func (g *Game) heldInstantSpeedLocked(controller uuid.UUID, c *Card, zone ZoneKind) bool {
+	if g.heldInstantSpeedUnpaidLocked(controller, c, zone) {
+		return true
+	}
+	return AnyOptionalCostOpensCastWindow(g.OptionalCostsForCastLocked(controller, *c))
+}
+
+// heldInstantSpeedUnpaidLocked is heldInstantSpeedLocked without the
+// optional costs that open the window: whether `c` could be cast at
+// instant speed, or used from the hand, without paying more for it.
+//
+// Caller must hold g.mu.
+func (g *Game) heldInstantSpeedUnpaidLocked(controller uuid.UUID, c *Card, zone ZoneKind) bool {
 	var perm *CastPermission
 	if g.AnyCastPermissionsForEffect() {
 		perm = g.CastPermissionForLocked(controller, *c, zone)
@@ -47,9 +59,6 @@ func (g *Game) heldInstantSpeedLocked(controller uuid.UUID, c *Card, zone ZoneKi
 		if alt.AsThoughFlash {
 			return true
 		}
-	}
-	if AnyOptionalCostOpensCastWindow(g.OptionalCostsForCastLocked(controller, *c)) {
-		return true
 	}
 	if zone == ZoneHand {
 		for _, ab := range activatedAbilitiesOf(c) {
@@ -75,4 +84,45 @@ func (g *Game) mainPhaseAheadLocked() bool {
 		}
 	}
 	return false
+}
+
+// heldWindowCostsLocked is #9668: the optional costs a held card must
+// announce to be cast before its player's permanents untap, nil when it
+// needs none. Outside its player's main phases, a card whose only
+// instant-speed window is an optional cost that opens it ("you may cast
+// this spell as though it had flash if you pay {2} more", Harbinger of
+// the Tides; CR 601.3c) can be cast now only with that cost paid, so a
+// payment that keeps mana for it keeps the dearer price. The cheapest
+// such cost by mana value is the one named.
+//
+// Caller must hold g.mu.
+func (g *Game) heldWindowCostsLocked(controller uuid.UUID, c *Card, zone ZoneKind) []int {
+	if g.IsActiveTeamPlayerLocked(controller) && g.mainPhaseAheadLocked() {
+		return nil
+	}
+	optional := g.OptionalCostsForCastLocked(controller, *c)
+	if !AnyOptionalCostOpensCastWindow(optional) || g.heldInstantSpeedUnpaidLocked(controller, c, zone) {
+		return nil
+	}
+	best, bestMV := -1, 0
+	for i := range optional {
+		if !optional[i].AsThoughFlash {
+			continue
+		}
+		mv := 0
+		if optional[i].ManaCost != "" {
+			pc, err := ParseCost(optional[i].ManaCost)
+			if err != nil {
+				continue
+			}
+			mv = pc.ManaValue()
+		}
+		if best < 0 || mv < bestMV {
+			best, bestMV = i, mv
+		}
+	}
+	if best < 0 {
+		return nil
+	}
+	return []int{best}
 }

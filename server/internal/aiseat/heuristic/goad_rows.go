@@ -50,6 +50,10 @@ func (p *Policy) goadPickValue(st *state, c *protocol.CardView) float64 {
 	if c.Controller == st.me || !isCreature(c) || hasKeyword(c, "defender") || hasRestriction(c, "cant_attack") {
 		return 0
 	}
+	teams := p.cfg.TeamGoadRows && len(st.mates) > 0
+	if (teams && st.mateCard(c)) || (p.cfg.LateGoadRowsIdle && st.goadLateWindow()) {
+		return 0
+	}
 	body := *c
 	body.Tapped, body.SummoningSick = false, false
 	share := tapAttackShare * p.cfg.RemovalConfidence * st.w.CreatureValue(&body)
@@ -68,13 +72,18 @@ func (p *Policy) goadPickValue(st *state, c *protocol.CardView) float64 {
 	}
 	others := 0
 	for _, s := range st.view.Seats {
-		if s.ID != st.me && s.ID != c.Controller && !s.Eliminated && s.Life > 0 {
+		if st.goadTurnsTo(teams, &s, c.Controller) {
 			others++
 		}
 	}
+	// #9601 (goad_rows_team.go): at a team table with nobody off the
+	// bot's team to take it, the attack comes at the team's shared life.
+	if teams && others == 0 && !st.teamHoldsAttack(c) {
+		return 0
+	}
 	// bot132 (goad_heads_up.go): with nobody else to attack, an attack
 	// none of the bot's creatures holds comes at the bot.
-	if p.cfg.HeadsUpGoadNeedsHold && others == 0 && !st.holdsAttack(c) {
+	if p.cfg.HeadsUpGoadNeedsHold && !teams && others == 0 && !st.holdsAttack(c) {
 		return 0
 	}
 	v := 0.0

@@ -229,15 +229,28 @@ func (p *Policy) taxAgainstHeld(st *state, ch *protocol.PendingChoiceView) (decl
 		return false, "", false
 	}
 	cost := -p.giftsValue(st, map[string]*giftAmounts{src.Controller: &gift}, nil)
-	tax := parseManaCost(ch.PayCost, 0)
+	if name, keep, ok := p.heldStrandedBy(st, parseManaCost(ch.PayCost, 0), cost); ok {
+		return true, fmt.Sprintf("tax: keep the mana for %s held (+%.2f) over the tax's gift (−%.2f)", name, keep, cost), true
+	}
+	return false, "", false
+}
+
+// heldStrandedBy is a card the bot's last window held this turn that
+// paying tax now would leave uncastable, and its share of value, when that
+// share is more than above. ok is false when there is none.
+func (p *Policy) heldStrandedBy(st *state, tax manaCost, above float64) (name string, keep float64, ok bool) {
+	memo := p.held
+	if memo == nil || memo.seat != st.me || memo.turn != st.view.Turn.Seq {
+		return "", 0, false
+	}
 	base := st.manaAvailable(p.manaModel(st))
 	for _, h := range memo.cards {
 		if st.mine[h.id] == nil || !costLeavesHeld(base, tax, h.cost) {
 			continue
 		}
-		if keep := holdRemovalShare * h.value; keep > cost {
-			return true, fmt.Sprintf("tax: keep the mana for %s held (+%.2f) over the tax's gift (−%.2f)", h.name, keep, cost), true
+		if keep := holdRemovalShare * h.value; keep > above {
+			return h.name, keep, true
 		}
 	}
-	return false, "", false
+	return "", 0, false
 }

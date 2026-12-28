@@ -465,6 +465,13 @@ type CardFlowConfig struct {
 	// #6593). On in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-nodrawcount`.
 	PriceDrawRoom bool
+	// DrawRoomReadsSpentTurn counts the play PriceDrawRoom's room adds on
+	// the bot's own turn only when the bot can still make one after the
+	// draw is paid for: a land drop left, or a card in hand or the
+	// command zone the mana left pays for (draw_room_spent.go). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:DrawRoomReadsSpentTurn`.
+	DrawRoomReadsSpentTurn bool
 	// DrawsKeepHorizon prices a card the bot draws past its hand room as
 	// a card of its library, not a quarter of a card, once the library
 	// left would last fewer than libraryHorizonTurns turns of the
@@ -479,6 +486,14 @@ type CardFlowConfig struct {
 	// before its main phase against the casts the mana makes, the commander
 	// included (may_pay_draw.go, #7617). Off, it is read as an upkeep cost.
 	PriceUpkeepDraws bool
+	// OwnDrawKeepsMana declines the bot's own "pay {1} to draw a card?"
+	// (Mentor of the Meek, Mind's Eye) when paying would leave the turn
+	// plan's next member unpayable (needs PlanWeighTaxes, which remembers
+	// the plan), or on an opponent's turn a held card uncastable (needs
+	// InstantKeepsHeldMana), and that card is worth more than the draw
+	// (may_pay_draw.go, #9579). On in DefaultConfig; off in BaselineConfig
+	// and the arena's `heuristic-without:OwnDrawKeepsMana`.
+	OwnDrawKeepsMana bool
 	// GiftDrawPayoffs charges a card given to an opponent what that
 	// opponent's own draw triggers and hand-sized creatures make of it
 	// (gift_draw_payoffs.go, #7617).
@@ -710,6 +725,8 @@ func cardFlowDefaults(c *CardFlowConfig) {
 	// #8385: and the X life it loses with them.
 	c.PriceDrawLife = true
 	c.PriceDrawRoom = true
+	// draw_room_spent.go: and the own turn's play only when it is left.
+	c.DrawRoomReadsSpentTurn = true
 	// #6714: a symmetric draw gives the opponents their cards too.
 	c.PriceSymmetricDraws = true
 	c.PriceFixedSymmetricDraws = true
@@ -718,6 +735,7 @@ func cardFlowDefaults(c *CardFlowConfig) {
 	// #7124: a draw past the hand under the library horizon.
 	c.DrawsKeepHorizon = true
 	c.PriceUpkeepDraws = true
+	c.OwnDrawKeepsMana = true
 	c.GiftDrawPayoffs = true
 	c.PriceExileTokenCounter = true
 	// #7588: what an exiled card lends the bot's permanents.
@@ -854,8 +872,10 @@ func cardFlowBaseline(c *CardFlowConfig) {
 	c.PriceFixedSymmetricDraws = false
 	c.PriceHalfXDraws = false
 	c.PriceDrawRoom = false
+	c.DrawRoomReadsSpentTurn = false
 	c.DrawsKeepHorizon = false
 	c.PriceUpkeepDraws = false
+	c.OwnDrawKeepsMana = false
 	c.GiftDrawPayoffs = false
 	c.PriceExileTokenCounter = false
 	c.PriceExileLends = false

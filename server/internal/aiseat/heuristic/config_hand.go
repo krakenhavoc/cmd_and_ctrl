@@ -380,6 +380,20 @@ type HandConfig struct {
 	// four Forests and bottomed Mossborn Hydra, its three-drop. On in
 	// DefaultConfig; off in BaselineConfig.
 	OpeningLandsWithoutCommander bool
+	// OpeningBottomKeepsColours keeps the London mulligan's bottom pick
+	// reading a kept spell's coloured pips when the keep already holds
+	// the lands it wants (opening_bottom.go, #9506). The shortfall
+	// discount was skipped for such a keep, so every land it could
+	// bottom tied and the first was taken. On the arena's two-colour
+	// Standard deck (arena-standard-boros), seed 2681013 bottomed the
+	// only Plains from Plains, three Mountains, Inspiring Vantage,
+	// Dauntless Veteran ({1}{W}{W}) and Knight of Grace, and seed
+	// 2680008 bottomed Inspiring Vantage, not a Plains, beside Sunspine
+	// Lynx ({2}{R}{R}) and one Mountain. With it on, such a keep still
+	// discounts each kept spell by the coloured mana its kept lands are
+	// short. On in DefaultConfig; off in BaselineConfig and
+	// `heuristic-without:OpeningBottomKeepsColours`.
+	OpeningBottomKeepsColours bool
 	// OpeningRampByMana prices kept ramp in the London mulligan's bottom
 	// pick by the mana it makes each turn (opening_ramp_mana.go, #3615
 	// bot28): Sol Ring keeps two land drops' price where a Talisman keeps
@@ -511,6 +525,14 @@ type HandConfig struct {
 	// `heuristic-without:PlayerHarmKeepsProxy`, where it is worth the
 	// change in that player's strength, less than the card it spends.
 	PlayerHarmKeepsProxy bool
+	// PlayerHarmOwnLossDeclared keeps the declared price for such a cast
+	// when another of its picks removes a permanent of the bot's own
+	// (player_harm_own_loss.go, #9682: Kolaghan's Command's discard with
+	// its bare "Destroy target artifact." mode at the bot's own Treasure
+	// rode the proxy at +2.80, so the bot destroyed its Treasure). Off in
+	// BaselineConfig and the arena's
+	// `heuristic-without:PlayerHarmOwnLossDeclared`.
+	PlayerHarmOwnLossDeclared bool
 }
 
 // handDefaults sets the shipped values.
@@ -602,6 +624,8 @@ func handDefaults(c *HandConfig) {
 	c.OpeningRampCoversLand = true
 	// bot267: a keep with no commander wants three lands of six.
 	c.OpeningLandsWithoutCommander = true
+	// #9506: a keep with its lands still reads its spells' colours.
+	c.OpeningBottomKeepsColours = true
 	// bot28: Sol Ring over a Talisman in the bottom pick.
 	c.OpeningRampByMana = true
 	// #3615: a dead extra land is discarded before a spell.
@@ -638,11 +662,14 @@ func handDefaults(c *HandConfig) {
 	c.DiscardLandBeforeDrop = true
 	// #8571: a declared discard or drain is still cast.
 	c.PlayerHarmKeepsProxy = true
+	// #9682: but not when it also destroys the bot's own permanent.
+	c.PlayerHarmOwnLossDeclared = true
 }
 
 // handBaseline turns off what BaselineConfig leaves out.
 func handBaseline(c *HandConfig) {
 	c.PlayerHarmKeepsProxy = false
+	c.PlayerHarmOwnLossDeclared = false
 	c.PriceHandRecastDiscard = false
 	c.DiscardWeight = 0
 	c.DiscardCostByCard = false
@@ -699,6 +726,7 @@ func handBaseline(c *HandConfig) {
 	c.EveryOpeningBottom = false
 	c.OpeningRampCoversLand = false
 	c.OpeningLandsWithoutCommander = false
+	c.OpeningBottomKeepsColours = false
 	c.OpeningRampByMana = false
 	c.IncarnationDiscardKill = false
 	// #2693: the mulligan counted lands only.

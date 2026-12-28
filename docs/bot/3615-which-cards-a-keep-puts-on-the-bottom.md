@@ -70,3 +70,16 @@ seed 268009 (`standard-goblin-rush`, 1v1, one mulligan) kept four
 Mountains, Searslicer Goblin and Courageous Goblin and put Boltwave on
 the bottom. It now bottoms a Mountain. A Commander seat is unchanged. The
 measurement is in [the measurement](../bot-measurements/9488-standard-keeps-three-lands-of-six.md).
+
+`Config.OpeningBottomKeepsColours` (on; off in `BaselineConfig` and
+`heuristic-without:OpeningBottomKeepsColours`, #9506) keeps the colour
+reading in a keep that already holds the lands it wants. Such a keep
+skipped the per-spell shortfall discount, so every land it could bottom
+kept the same price, and the first one offered went. That only showed on
+a two-colour 60-card deck (`arena-standard-boros`, arena-only): seed
+2681013 bottomed the only Plains from Plains, three Mountains, Inspiring
+Vantage, Dauntless Veteran and Knight of Grace, and 2680008 bottomed
+Inspiring Vantage, not a Plains, beside Sunspine Lynx and one Mountain.
+Now each kept spell is still discounted by the coloured pips its kept
+lands leave unmade, so both bottom the land of the colour the hand has
+enough of. The measurement is in [the measurement](../bot-measurements/9506-two-colour-standard-keeps.md).

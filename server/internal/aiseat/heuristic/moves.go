@@ -859,7 +859,12 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 		}
 		// #7627: a row that declares it only taps (tap_entries.go).
 		if !across && src != nil {
-			if v, ok := p.tapRowValue(st, rowAt(src, cp.AbilityIndex), rowTargets); ok {
+			v, ok := p.tapRowValue(st, rowAt(src, cp.AbilityIndex), rowTargets)
+			if !ok {
+				// #9596 (tap_mode.go): or its chosen bullet declares it.
+				v, ok = p.tapModeValue(st, rowAt(src, cp.AbilityIndex), cp.Modes, rowTargets)
+			}
+			if ok {
 				if v <= 0 {
 					return valueInResponse, "tap: it stops nothing"
 				}
@@ -1872,16 +1877,21 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 	// #7976 (alt_cost_sacrifice.go): a counter saves nothing its own cost
 	// sacrifices.
 	st.altPaid = p.altSacrificed(st, card, cp)
-	targetV, targetsPriced := p.pricedTargetsHarm(st, targets, func(t targetRef) bool {
+	castHarms := func(t targetRef) bool {
 		// #6566: removal at its own permanent (own_removal.go).
 		return castHarmful(card, cp, t) || p.castRemovesOwn(st, card, cp, t)
-	}, castEntry, card, card)
+	}
+	targetV, targetsPriced := p.pricedTargetsHarm(st, targets, castHarms, castEntry, card, card)
 	st.moveDraws, st.altPaid = 0, nil
 	// #9479 (tap_spells.go): a spell that only taps, by what the tap stops.
 	targetV += p.tapSpellDelta(st, targets, castEntry)
 	// #8571 (player_harm_cast.go): a cast that only makes a player discard
 	// or lose life is still a spell aimed at a player.
 	harmV, harmShare, onlyHarm := p.playerHarmCast(st, card, targets, castEntry)
+	// #9682 (player_harm_own_loss.go): unless it also removes the bot's own.
+	if onlyHarm && p.playerHarmTakesOwn(st, targets, castHarms, castEntry) {
+		onlyHarm = false
+	}
 	if onlyHarm {
 		targetV, targetsPriced = harmV, false
 	}
@@ -2148,6 +2158,12 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		v -= fed
 		if fed > 0 {
 			finisherWhy += " (an upkeep edict takes it)"
+		}
+		// #9684 (ready_edict_commander.go): and a commander cast its
+		// death to an opponent's ready edict row.
+		if ev, why := p.readyEdictCommanderCost(st, card, cp, ps, fed); ev > 0 {
+			v -= ev
+			finisherWhy += why
 		}
 		// #8078 (held_sweep_body.go): and the body its own castable wipe
 		// would take.

@@ -27,6 +27,7 @@ func shippedDecks() []decks.Deck {
 	add(decks.TutorialPlayer(), decks.TutorialBot())
 	add(PreconDecks()...)
 	add(WideDecks()...)
+	add(StandardArenaDecks...)
 	sort.Slice(out, func(a, b int) bool { return out[a].ID < out[b].ID })
 	return out
 }

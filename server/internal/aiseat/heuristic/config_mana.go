@@ -317,6 +317,15 @@ type ManaConfig struct {
 	// the plan's Wayta, Trainer Prodigy was never cast. On in
 	// DefaultConfig; off in BaselineConfig.
 	PlanCastKeepsNext bool
+	// ReserveTakesCreature has a KeepManaSources reserve take the bot's
+	// untapped mana creatures before its lands, so the cast pays from
+	// the lands and the creature taps only if the reserved card is cast
+	// (keep_mana_creature.go, #9602). Off, the arena's
+	// `heuristic-without:ReserveTakesCreature`, the reserve took the
+	// lands: Kami of Whispered Hopes (5/5) paid for The Great Henge while
+	// five locked lands stayed untapped all turn. On in DefaultConfig;
+	// off in BaselineConfig.
+	ReserveTakesCreature bool
 	// DropOpaqueRiderMana reads a mana row of the bot's own that the
 	// auto-tapper never plans (`auto_tap_skips`) as one that adds no mana
 	// (opaque_rider_mana.go, #8121). Off, the arena's
@@ -669,6 +678,8 @@ func manaDefaults(c *ManaConfig) {
 	// #8120: and a rock's payment keeps the card it ramps into.
 	c.RockKeepsRampTarget = true
 	c.PlanCastKeepsNext = true
+	// #9602: a reserve takes the mana creature, the lands pay.
+	c.ReserveTakesCreature = true
 	// #8121: a row auto-pay never plans is no mana.
 	c.DropOpaqueRiderMana = true
 	// #8513: the worthier held instant of one cost is kept first.
@@ -790,6 +801,7 @@ func manaBaseline(c *ManaConfig) {
 	c.KeepManaSources = false
 	c.RockKeepsRampTarget = false
 	c.PlanCastKeepsNext = false
+	c.ReserveTakesCreature = false
 	c.DropOpaqueRiderMana = false
 	c.KeepHeldByWorth = false
 	c.RockTieColours = false

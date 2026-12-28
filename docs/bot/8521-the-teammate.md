@@ -57,6 +57,12 @@ nothing without a teammate.
   stops weighting one opponent over the other. Commander damage still counts per
   player (CR 903.10a), so a commander attacks the opponent it has already hit
   the most.
+- **Spread (#9588, `Config.TeamSpread`).** #7943's spread rule
+  (`attack_spread.go`) reads the life each opponent lost this round, which
+  the wire counts at the player a point was dealt to. Under one team life
+  that is the team's loss, so the rule compares teams, not players. A
+  Two-Headed Giant table has one opposing team, so nothing is spread: no
+  discount, no closed open seat, no slowed race.
 - **Removal.** A removal spell the teammate already has on the stack makes its
   target doomed (`stack_doom.go`, whoever cast it), so the bot does not spend a
   second removal spell on the same threat.

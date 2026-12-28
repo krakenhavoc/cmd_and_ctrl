@@ -399,6 +399,13 @@ type PermanentConfig struct {
 	// cast to keep a token. On in DefaultConfig; off in BaselineConfig
 	// and the arena's `heuristic-nosacrificeloss`.
 	PriceSacrificeLoss bool
+	// SacrificeReadsStun takes off a sacrificed creature's price the share
+	// of its body that its stun counters idle (sacrifice_stunned.go, #9595): each
+	// counter is an untap it misses (CR 122.1d). Off, The Watcher in the
+	// Water with nine stun counters was priced as an untapped 9/9, so the
+	// bot emerged Tromokratis off its commander Xeketh instead (judged118,
+	// seed 11800301 turn 5). On in DefaultConfig; off in BaselineConfig.
+	SacrificeReadsStun bool
 	// AltCostSacrificeLoss prices a permanent an alternative cost
 	// sacrifices (Flare of Denial's nontoken blue creature) as the
 	// sacrifice it is (alt_cost_sacrifice.go, #7976): sacrificeLoss, not
@@ -668,6 +675,8 @@ func permanentDefaults(c *PermanentConfig) {
 	c.SacrificePayoffReadsLeftSource = true
 	// #3615: a sacrifice gives up the token, not the commander.
 	c.PriceSacrificeLoss = true
+	// #9595: and a stunned creature's body by the untaps it misses.
+	c.SacrificeReadsStun = true
 	// #7976: an alternative cost's sacrifice is a sacrifice.
 	c.AltCostSacrificeLoss = true
 	// #8554: an outlet's or a cost's sacrifice of the commander costs its recast.
@@ -793,6 +802,7 @@ func permanentBaseline(c *PermanentConfig) {
 	c.PriceRowSacrificePayoffs = false
 	c.SacrificePayoffReadsLeftSource = false
 	c.PriceSacrificeLoss = false
+	c.SacrificeReadsStun = false
 	c.AltCostSacrificeLoss = false
 	c.OutletChargesCommander = false
 	c.SacrificeCostKeepsEngines = false
