@@ -15,6 +15,7 @@ import (
 const (
 	turnStructManaSculptOracle = "35e2f82e-7ca3-4a92-9134-b7999eef5337"
 	turnStructHazeOracle       = "daff0e7b-08f2-435f-97b9-9b000e94ffa8"
+	turnStructSanctuaryOracle  = "6f98f270-f6ff-4029-bcdd-3e7f6483eb5d"
 	turnStructEnervateOracle   = "f763d95e-87af-473f-9b1f-cf16221e5792"
 )
 
@@ -201,5 +202,52 @@ func TestParadoxHazeAddsTheUpkeepBeforeTheDrawStep(t *testing.T) {
 		if got[i] != want[i] {
 			t.Fatalf("after the first upkeep: %v, want %v", got, want)
 		}
+	}
+}
+
+// Elfhame Sanctuary's "you skip your draw step this turn" is this turn's
+// alone: a second Sanctuary skips the same step, not the next turn's.
+func TestTwoElfhameSanctuariesSkipOneTurnsDrawStep(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me := g.Seats[0]
+	effectstest.AdvanceToMainOf(t, g, 0)
+	for range 12 {
+		effectstest.SeedLibraryTop(me, "Filler", "Sorcery", "{1}")
+	}
+	for range 2 {
+		me.Library.PushTop(game.Card{InstanceID: uuid.New(), Name: "Forest", TypeLine: "Basic Land — Forest", Owner: me.ID, Controller: me.ID})
+		effectstest.PushCatalogPermanent(g, me.ID, "Elfhame Sanctuary", "Enchantment", turnStructSanctuaryOracle, false)
+	}
+	drawStepCame := func(accept bool) bool {
+		t.Helper()
+		effectstest.AdvanceToUpkeepOfSeat(t, g, 0)
+		seq := g.Turn.Seq
+		effectstest.BlbGLSettleTriggerOrder(g, me.ID)
+		for range 2 {
+			effectstest.TfSettle(t, g)
+			effectstest.AnswerLatestTriggerPrompt(t, g, me.ID, accept)
+			effectstest.TfSettle(t, g)
+			if accept {
+				effectstest.AnswerSearchNamed(t, g, me.ID, "Forest")
+			}
+		}
+		effectstest.PassPriorityAroundTable(t, g)
+		start := len(g.Events)
+		effectstest.AdvanceTo(t, g, game.StepPrecombatMain)
+		if g.Turn.Seq != seq {
+			t.Fatalf("setup: turn %d, want %d", g.Turn.Seq, seq)
+		}
+		for _, ev := range g.Events[start:] {
+			if ev.Kind == game.EventStepBegan && ev.Step == game.StepDraw {
+				return true
+			}
+		}
+		return false
+	}
+	if drawStepCame(true) {
+		t.Fatal("the draw step of the turn of the searches was not skipped")
+	}
+	if !drawStepCame(false) {
+		t.Error("the next turn's draw step was skipped, with no search that turn")
 	}
 }
