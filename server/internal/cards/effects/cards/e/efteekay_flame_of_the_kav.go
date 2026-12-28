@@ -31,7 +31,8 @@ func init() {
 				effects.YourSpell(), effects.OtherSpellOfCreatureType("Kavu"))),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			// #9829: the filter as data, for the trigger-order check.
+			effects.WithEntrySubtypes(effects.Targeting(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
 				return ok && c.HasSubtype(source.TextSubtype("Kavu"))
 			}, "Efteekay, Flame of the Kav — the entering Kavu deals damage equal to its power to target creature",
@@ -55,7 +56,7 @@ func init() {
 						return nil
 					}
 					return effects.DealDamage{Source: kavu, Target: target, Amount: power}.Apply(ctx)
-				}), effects.TargetCreature("target creature")),
+				}), effects.TargetCreature("target creature")), true, "Kavu"),
 		},
 	})
 }
