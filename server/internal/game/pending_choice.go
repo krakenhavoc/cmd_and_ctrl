@@ -3302,7 +3302,16 @@ func (g *Game) applyResolvedReplacementEventLocked(ev *ReplacementEvent) error {
 		//
 		// Then the rest of the instruction (CR 121.6b): a "draw three"
 		// paused on its first card still owes two (draw_instead.go).
-		return g.settleResumedDrawLocked(ev, false)
+		//
+		// An empty library is not a failed answer: the draw was tried, the
+		// CR 704.5b mark is set, and the state checks that follow this
+		// make the player lose. Returned, it refused the answer at the
+		// socket after the prompt had left the queue, so no seat was sent
+		// the table and the loss waited for somebody's next action.
+		if err := g.settleResumedDrawLocked(ev, false); err != nil && !errors.Is(err, ErrZoneEmpty) {
+			return err
+		}
+		return nil
 	case RepEventCounterSpell:
 		// #4056: the window has settled on what happens to the spell
 		// (countered as asked, or exiled instead). Finishing it is the
