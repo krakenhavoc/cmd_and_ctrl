@@ -558,6 +558,13 @@ type GameSnapshot struct {
 	EventBatch        uint64            `json:"eventBatch,omitempty"`
 	OncePerBatchFired map[string]uint64 `json:"oncePerBatchFired,omitempty"`
 
+	// StagedBatchTriggers and BatchLifeLost are life_batch.go's: the
+	// AtBatchEnd triggers waiting for the live batch to settle, and the
+	// life lost in it (#9634, life_batch_snapshot.go). Additive within the
+	// version: a file from before them restores with neither, as it did.
+	StagedBatchTriggers []stagedBatchTriggerSnapshot `json:"stagedBatchTriggers,omitempty"`
+	BatchLifeLost       *batchLifeLostSnapshot       `json:"batchLifeLost,omitempty"`
+
 	// PreventionFollowUps is Game.preventionFollowUps (ADR 0107 §6): the
 	// CR 615.5 follow-ups owed for an instance of damage a CR 616 prompt
 	// paused half way, and the CR 615.13 announcements owed beside them
@@ -3234,6 +3241,8 @@ func (g *Game) captureSnapshotEventsLocked(copyEvents bool) *GameSnapshot {
 		turnSeqPresent:         true,
 	}
 	s.OncePerBatchFired = copyStringUint64Map(g.oncePerBatchFired)
+	s.StagedBatchTriggers = snapshotStagedBatchTriggers(g.stagedBatchTriggers, g.Events)
+	s.BatchLifeLost = snapshotBatchLifeLost(g.batchLifeLost)
 	s.PreventionFollowUps = clonePreventionFollowUps(g.preventionFollowUps)
 	s.AnnouncedBlocks, s.AnnouncedAlsoBlocks = splitAnnouncedBlocks(g.announcedBlocks)
 	s.BlockedAttackers = copyBoolMap(g.blockedAttackers)
@@ -4724,6 +4733,7 @@ func (s *GameSnapshot) restoreGame() *Game {
 	g.promptRuns = restorePromptRuns(s.PromptRuns)
 	g.parkedDraws = restoreParkedDraws(s.ParkedDraws)
 	g.oncePerBatchFired = copyStringUint64Map(s.OncePerBatchFired)
+	g.batchLifeLost = restoreBatchLifeLost(s.BatchLifeLost)
 	g.preventionFollowUps = clonePreventionFollowUps(s.PreventionFollowUps)
 	g.followUpParks = restoreFollowUpParks(s.FollowUpParks)
 	g.shieldDivisions = snapshotShieldDivisions(s.ShieldDivisions)
@@ -4822,6 +4832,8 @@ func (s *GameSnapshot) restoreGame() *Game {
 	// ADR 0108 PR 0: the damage-instance counter resumes past every
 	// instance a restored record names.
 	g.damageInstanceSeq = maxNamedDamageInstance(g.ScopedEffects, g.preventionFollowUps)
+	// #9634: and every instance a staged batch-end trigger names.
+	g.damageInstanceSeq = max(g.damageInstanceSeq, maxStagedDamageInstance(g.stagedBatchTriggers))
 	// #4253: and every instance a keyed park names (a keyed damage
 	// frame's is taken as the frame is rebuilt).
 	g.damageInstanceSeq = max(g.damageInstanceSeq, maxParkedDamageInstance(g.followUpParks))
@@ -4917,6 +4929,7 @@ func (s *GameSnapshot) restoreGame() *Game {
 		g.Events = make([]Event, len(s.Events))
 		copy(g.Events, s.Events)
 	}
+	g.stagedBatchTriggers = restoreStagedBatchTriggers(s.StagedBatchTriggers, g.Events)
 	g.restoreDrawStepCountLocked()
 
 	if len(s.LastKnownBattlefield) > 0 {

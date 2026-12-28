@@ -6837,6 +6837,13 @@ func (g *Game) stateChecksLocked(drain bool) (sbaFired bool) {
 	// the defender it ends the declaration on. No-op when nothing is
 	// staged, which is every call outside the declare-attackers step.
 	g.commitAttackDeclarationLocked()
+	// #9634, CR 508.2 / 509.2a: a declaration locked in just above is a
+	// finished batch event, so an ability that counts it ("attacks with
+	// three or more creatures") is asked now and goes on the stack with
+	// the declaration's other triggers. The settling above cannot move
+	// down here: the damage before this check is owed its answer before
+	// an "until" return or a declaration adds events to the batch.
+	g.settleBatchEndTriggersLocked()
 	// Temporal Aperture (library_top_permission.go): a permission whose
 	// card left the top of its library ends before anyone gets priority.
 	g.lapseOffTopLibraryPermissionsLocked(uuid.Nil)
@@ -6880,6 +6887,10 @@ func (g *Game) stateChecksLocked(drain bool) (sbaFired bool) {
 		if g.resolveUntilReturnsLocked() {
 			fired = true
 		}
+		// #9634: what the pass itself did (an "until" return's entry, a
+		// death) is over too, so the abilities that count it are asked
+		// before the drain below, not at the next boundary.
+		g.settleBatchEndTriggersLocked()
 		// CR 603.8 / CR 704.3: state triggers are asked in every pass,
 		// after the state-based actions and before the waiting triggers
 		// go on the stack. A state no event announced — a continuous
@@ -11510,6 +11521,9 @@ func (g *Game) passPriorityLocked() error {
 	}
 	g.advanceCursorLocked()
 	g.runStepEntryHooksLocked()
+	// #9634: the step's turn-based actions are over (a Saga's lore
+	// counter), so what counts them goes on the stack in this drain.
+	g.settleBatchEndTriggersLocked()
 	g.drainPendingTriggersAPNAPLocked()
 	return nil
 }
