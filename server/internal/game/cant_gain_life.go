@@ -147,10 +147,11 @@ func (g *Game) PlayerCantGainLifeLocked(p *Player) bool {
 }
 
 // lifeChangeForbiddenLocked is the gate changeLifeThroughReplacementsLocked
-// asks before the CR 614 window: is this a life GAIN for a player who
-// can't gain life, or a life LOSS for a player who can't lose life
-// (ModCantLoseLife, CR 119.8)? A change of zero (CR 119.10) is never
-// stopped here.
+// asks before the CR 614 window, and applyReplacementsLocked again after
+// each replacement (one may have turned a gain into a loss): is this a
+// life GAIN for a player who can't gain life, or a life LOSS for a player
+// who can't lose life (ModCantLoseLife, CR 119.8)? A change of zero
+// (CR 119.10) is never stopped here.
 //
 // Caller must hold g.mu.
 func (g *Game) lifeChangeForbiddenLocked(ev *ReplacementEvent) bool {

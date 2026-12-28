@@ -2542,6 +2542,16 @@ func (g *Game) applyReplacementsLocked(ev *ReplacementEvent) (*ReplacementEvent,
 			ev.Cancel()
 			return nil, nil
 		}
+		// CR 614.17: the same for a life change. An effect applied since may
+		// have turned a gain into a loss (Tainted Remedy) or a loss into a
+		// gain, and the player may be unable to do that. Zero, not
+		// cancelled: the impossible instruction is ignored (CR 614.6), so a
+		// payment replaced this way is still paid and a "Then ... you lose
+		// the game" on the event still happens.
+		if g.lifeChangeForbiddenLocked(ev) {
+			ev.LifeDelta = 0
+			return ev, nil
+		}
 		// #1985: "can't enter the battlefield" (CR 101.2) is asked
 		// before anything is gathered, on every pass — so nothing asks
 		// a question about an entry that cannot happen, and an entry a

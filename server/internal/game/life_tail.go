@@ -102,7 +102,9 @@ func (g *Game) changeLifeThroughReplacementsLocked(ev *ReplacementEvent) (paused
 		// is no gain for an "if you would gain life" replacement to
 		// replace — the gate runs BEFORE the window, not inside it.
 		// Nothing happens and no EventChangeLife is emitted; the
-		// continuation is told zero, as for a cancelled change.
+		// continuation is told zero, as for a cancelled change. Cancelled,
+		// so a cost that includes it is not paid (CR 119.7, 119.8).
+		ev.Cancel()
 		return false, g.runLifeTailLocked(ev, 0)
 	}
 	out, err := g.applyReplacementsLocked(ev)
