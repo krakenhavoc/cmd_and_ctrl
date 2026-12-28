@@ -994,7 +994,9 @@ type LogEvent struct {
 	Call       string `json:"call,omitempty"`
 	Wins       int    `json:"wins,omitempty"`
 	// Seats are the seats a LogOpeningRoll entry names: the seats that
-	// tied, or the seats the host rolled for (ADR 0121 §3).
+	// tied, or the seats the host rolled for (ADR 0121 §3). On a LogStep
+	// entry they are the two teammates whose shared turn it is (CR
+	// 805.4a), absent at a table without shared team turns.
 	Seats []int `json:"seats,omitempty"`
 	// Votes are what each seat in Seats voted for, on a LogVotesRevealed
 	// entry (ADR 0180): a word, or the name of a permanent or player.
@@ -3033,7 +3035,10 @@ func addLogWanted(wanted map[string]bool, e *LogEvent) {
 // logNameResolver is resolveLogNames' lookup over one view: the seats'
 // names, and the view's cards that some entry names.
 type logNameResolver struct {
-	v         *GameView
+	v *GameView
+	// turnSeats are the seats that take each seat's turns, in seat order,
+	// under shared team turns (CR 805.4a); nil at any other table.
+	turnSeats [][]int
 	seatNames []string
 	cards     map[string]*CardView
 }
@@ -3058,7 +3063,26 @@ func newLogNameResolver(v *GameView, wanted map[string]bool) logNameResolver {
 			}
 		}
 	}
-	return logNameResolver{v: v, seatNames: seatNames, cards: cards}
+	return logNameResolver{v: v, turnSeats: turnSeatsOf(v), seatNames: seatNames, cards: cards}
+}
+
+// turnSeatsOf is logNameResolver.turnSeats: every seat's team, at a table
+// whose teams share their turns (GameView.teams is set only there).
+func turnSeatsOf(v *GameView) [][]int {
+	if len(v.Teams) == 0 {
+		return nil
+	}
+	byTeam := map[int][]int{}
+	for i, s := range v.Seats {
+		if s.Team != 0 {
+			byTeam[s.Team] = append(byTeam[s.Team], i)
+		}
+	}
+	out := make([][]int, len(v.Seats))
+	for i, s := range v.Seats {
+		out[i] = byTeam[s.Team]
+	}
+	return out
 }
 
 func (r *logNameResolver) nameOfSeat(i int) string {
@@ -3075,6 +3099,10 @@ func (r *logNameResolver) resolve(e *LogEvent) {
 	e.actorName = r.nameOfSeat(e.Seat)
 	if e.TargetSeat != nil {
 		e.targetSeatName = r.nameOfSeat(*e.TargetSeat)
+	}
+	// #9322: a step of a team's shared turn belongs to both teammates.
+	if e.Kind == LogStep && e.Seat >= 0 && e.Seat < len(r.turnSeats) {
+		e.Seats = r.turnSeats[e.Seat]
 	}
 	if len(e.Seats) > 0 {
 		e.seatNames = make([]string, len(e.Seats))
@@ -3156,6 +3184,7 @@ func logStillResolves(ring *logRing, finished []LogEvent, v *GameView) bool {
 func sameLogResolution(a, b *LogEvent) bool {
 	return a.actorName == b.actorName &&
 		a.targetSeatName == b.targetSeatName &&
+		slices.Equal(a.Seats, b.Seats) &&
 		slices.Equal(a.seatNames, b.seatNames) &&
 		a.cardName == b.cardName &&
 		a.cardFound == b.cardFound &&
@@ -3517,6 +3546,11 @@ func renderLogTextOf(e *LogEvent, cardName, targetName string) string {
 	case LogTableRoll:
 		return renderTableRollLogText(*e, actor)
 	case LogStep:
+		// #9322: under shared team turns the turn is both teammates' (CR
+		// 805.4a), named as the board's turn line names them.
+		if len(e.seatNames) > 1 {
+			actor = strings.Join(e.seatNames, " & ")
+		}
 		// "Turn" counts turns and the round rides beside it, the same
 		// two numbers in the same words as the agent's board header,
 		// "TURN 3 (round 2)" (#2790). Printing the round as "Turn 2"
