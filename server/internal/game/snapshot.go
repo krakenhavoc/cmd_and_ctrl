@@ -4858,8 +4858,6 @@ func (s *GameSnapshot) restoreGame() *Game {
 	// ADR 0108 PR 0: the damage-instance counter resumes past every
 	// instance a restored record names.
 	g.damageInstanceSeq = maxNamedDamageInstance(g.ScopedEffects, g.preventionFollowUps)
-	// #9634: and every instance a staged batch-end trigger names.
-	g.damageInstanceSeq = max(g.damageInstanceSeq, maxStagedDamageInstance(g.stagedBatchTriggers))
 	// #4253: and every instance a keyed park names (a keyed damage
 	// frame's is taken as the frame is rebuilt).
 	g.damageInstanceSeq = max(g.damageInstanceSeq, maxParkedDamageInstance(g.followUpParks))
@@ -4956,6 +4954,9 @@ func (s *GameSnapshot) restoreGame() *Game {
 		copy(g.Events, s.Events)
 	}
 	g.stagedBatchTriggers = restoreStagedBatchTriggers(s.StagedBatchTriggers, g.Events)
+	// The damage-instance counter resumes past every instance one of them
+	// names too (the other records' are taken above).
+	g.damageInstanceSeq = max(g.damageInstanceSeq, maxStagedDamageInstance(g.stagedBatchTriggers))
 	g.restoreDrawStepCountLocked()
 
 	if len(s.LastKnownBattlefield) > 0 {
