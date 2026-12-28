@@ -537,6 +537,21 @@ type LandConfig struct {
 	// and the land adds its combat. Off, such a row is no landfall
 	// payoff, as before. On in DefaultConfig; off in BaselineConfig.
 	LandfallCombatPayoffFirst bool
+	// LandfallCombatHoldsLand keeps the land drop for the postcombat main
+	// when the bot controls such a row and the added combat's attacks
+	// clear the pass threshold: played there, the land adds a combat with
+	// every creature untapped, where in the precombat main the first one
+	// adds no attack (landfall_combat.go, #8300). Read only with
+	// LandfallCombatPayoffFirst. On in DefaultConfig; off in
+	// BaselineConfig.
+	LandfallCombatHoldsLand bool
+	// LandfallCombatPricesLands prices a land the bot puts onto the
+	// battlefield in its own main phase (Lord Windgrace's -3, Harrow, a
+	// fetch) by the combats such a row adds for it (landfallValue,
+	// landfall_combat.go, #8300). Read only with
+	// LandfallCombatPayoffFirst. On in DefaultConfig; off in
+	// BaselineConfig.
+	LandfallCombatPricesLands bool
 	// LandfallPayoffBeforeRamp casts a permanent with a declared landfall
 	// row before the bot's own spell that puts lands onto the battlefield
 	// (Three Visits before Tatyova, Benthic Druid), when the turn's mana
@@ -929,6 +944,8 @@ func landDefaults(c *LandConfig) {
 	c.LandfallPayoffFirst = true
 	// #8300: and a landfall row's added combat (Moraug).
 	c.LandfallCombatPayoffFirst = true
+	c.LandfallCombatHoldsLand = true
+	c.LandfallCombatPricesLands = true
 	c.LandfallPayoffBeforeRamp = true
 	// #7654: a draw for the land drop that pays for the other cast.
 	c.DrawForLandFirst = true
@@ -1081,6 +1098,8 @@ func landBaseline(c *LandConfig) {
 	c.RampFirstBeforeDraws = false
 	c.LandfallPayoffFirst = false
 	c.LandfallCombatPayoffFirst = false
+	c.LandfallCombatHoldsLand = false
+	c.LandfallCombatPricesLands = false
 	c.LandfallPayoffBeforeRamp = false
 	c.DrawForLandFirst = false
 	c.LandfallPayoffBySpend = false

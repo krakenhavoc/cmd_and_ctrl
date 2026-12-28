@@ -1352,6 +1352,11 @@ func (p *Policy) decideAll(ctx context.Context, in aiseat.Input) (aiseat.Decisio
 		// #7654 (draw_for_land.go): a land it finds pays for the cast.
 		d, plan = d2, nil
 	}
+	if d2, ok := p.landfallCombatHoldsLand(st, in.Moves, d); ok {
+		// #8300 (landfall_combat.go): with Moraug out, the land drop
+		// waits for the postcombat main, where its combat untaps all.
+		d, plan = d2, nil
+	}
 	if d2, ok := p.clampKillBeforeCast(st, in.Moves, d, plan); ok {
 		// judged84 (clamp_before_cast.go): the killing equip first, when
 		// the cast is still paid for after it.
