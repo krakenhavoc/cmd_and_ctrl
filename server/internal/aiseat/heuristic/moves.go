@@ -58,6 +58,11 @@ func (p *Policy) valueOf(st *state, m legal.Move) (float64, string) {
 	// #9045 (target_punish.go): and what its targets' own "becomes the
 	// target" triggers take from the bot.
 	v, reason = p.chargeTargetPunish(st, m, v, reason)
+	// #9776 (shuffle_known_top.go): and the known top card its shuffle
+	// gives up (valueOfChoice charges a choice's).
+	if m.Kind != legal.KindChoice {
+		v, reason = p.chargeShuffledTop(st, m, v, reason)
+	}
 	// #9415 (entry_punisher.go): and a creature whose entering is the bot's
 	// last life under an opponent's Blood Seeker.
 	return p.refuseFatalEntry(st, m, v, reason)
