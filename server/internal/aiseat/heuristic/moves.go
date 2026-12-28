@@ -956,6 +956,7 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			if pv := rowPurpose(src, cp.AbilityIndex); pv != nil {
 				st.moveDraws = pv.Draws
 			}
+			st.flickerTaps = flickersTapped(rowAt(src, cp.AbilityIndex)) // #9691 (tapped_flicker.go)
 		}
 		targetV, targetsPriced := p.pricedTargetsHarm(st, rowTargets, func(t targetRef) bool {
 			// #7274 (own_removal_row.go): an undeclared destroy or
@@ -964,7 +965,7 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 		}, func(t targetRef) *protocol.TargetPurposeView {
 			return p.countedLossEntry(st, entryAtDrawsX(entryAtX(p.giftEntry(st, rowEntryFor(src, cp.AbilityIndex, t), cp.XValue), cp.XValue, p.cfg.PriceXPumps), cp.XValue, p.cfg.PriceTargetDrawsX))
 		}, nil, src)
-		st.grantPay, st.moveDraws = nil, 0
+		st.grantPay, st.moveDraws, st.flickerTaps = nil, 0, false
 		targetV += benefitV + tapV + pmV + animV + fightV + dblV - keptWaste
 		if pmPriced {
 			targetsPriced = true

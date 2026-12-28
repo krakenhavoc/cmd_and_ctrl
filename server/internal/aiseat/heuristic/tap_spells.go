@@ -1,6 +1,8 @@
 package heuristic
 
 import (
+	"slices"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 )
 
@@ -154,19 +156,33 @@ func (p *Policy) teamTapCost(st *state, c *protocol.CardView) float64 {
 	if c.Controller == st.me {
 		return p.tapCreatureCost(st, c)
 	}
+	ns := st.asMine(p, c.InstanceID)
+	return p.tapCreatureCost(ns, ns.bf[c.InstanceID])
+}
+
+// asMine is st with the teammate's permanent id under the bot's control, and
+// with it the teammate's items on the stack: its own trigger that targets the
+// permanent is not an opponent's.
+func (st *state) asMine(p *Policy, id string) *state {
 	cards := copyCards(st)
 	for i := range cards {
-		if cards[i].InstanceID == c.InstanceID {
+		if cards[i].InstanceID == id {
 			cards[i].Controller = st.me
 		}
 	}
 	ns := p.forecastState(st, cards)
-	return p.tapCreatureCost(ns, ns.bf[c.InstanceID])
+	ns.view.StackItems = slices.Clone(st.view.StackItems)
+	for i := range ns.view.StackItems {
+		if it := &ns.view.StackItems[i]; st.ally(it.Controller) {
+			it.Controller = st.me
+		}
+	}
+	return ns
 }
 
 // pendingTaps is the permanents a tap of the bot's team on the stack is
-// already aimed at: a spell's, or an activated row's, that declares it only
-// taps.
+// already aimed at: a spell's, or an activated row's, that only taps, or
+// returns what it exiles tapped (tapped_flicker.go).
 func (st *state) pendingTaps() map[string]bool {
 	var out map[string]bool
 	for i := range st.view.StackItems {
@@ -183,7 +199,7 @@ func (st *state) pendingTaps() map[string]bool {
 				taps = e != nil && e.Taps == "tap"
 			case "activated":
 				_, row := st.stackItemRow(it)
-				taps = row != nil && tapOnlyLabel(row.Label)
+				taps = row != nil && (tapOnlyLabel(row.Label) || flickersTapped(row))
 			}
 			if taps {
 				if out == nil {
