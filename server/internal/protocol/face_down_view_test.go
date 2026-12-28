@@ -518,6 +518,8 @@ func everyFieldCastSurface(lt *LegalTargetsView) CastSurfaceView {
 			// #6084: a card-type floor and each option's types.
 			CardTypesAtLeast: 4,
 			PayCardTypes:     map[string][]string{"x": {"Artifact", "Creature"}},
+			// #9889.
+			PayOrdered: true,
 			// #5390: never all set on a real offer, but the redaction
 			// table has to see each one filled.
 			CounterCostN: 6, CounterCostKind: "+1/+1", CounterCostSelf: true, CounterCostLabel: "creatures you control",
@@ -1126,6 +1128,10 @@ var alternativeCostScopes = map[string]castSurfaceScope{
 	// types ride beside pay_options, the caster's own graveyard list.
 	"CardTypesAtLeast": surfacePublicPile,
 	"PayCardTypes":     surfacePrivate,
+	// #9889: that a fixed-count graveyard exile's options come in the
+	// engine's payment order follows from the printed cost; the options
+	// themselves stay private (PayOptions).
+	"PayOrdered": surfacePublicPile,
 	// #5390: a counter-removal price's count, kind, clause and shape are
 	// printed; the options are "the creatures YOU control" and the
 	// ceiling is what YOU could remove.

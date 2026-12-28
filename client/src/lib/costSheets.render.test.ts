@@ -750,6 +750,60 @@ describe("an alternative-cost behold picker", () => {
   });
 });
 
+// #9889: escape's "exile N other cards from your graveyard" comes with
+// its options in the engine's payment order (`pay_ordered`), so the
+// picker has Choose for me, which fills in the first N and waits.
+describe("an alternative-cost graveyard exile in payment order", () => {
+  const escape = (calls: Calls, payOrdered: boolean) => ({
+    component: AltCostPaymentModal as never,
+    props: {
+      card: card("uro", "Uro, Titan of Nature's Wrath"),
+      offer: {
+        key: "escape",
+        label: "Escape—{G}{G}{U}{U}, Exile five other cards from your graveyard",
+        mana_cost: "{G}{G}{U}{U}",
+        pay_label: "five other cards from your graveyard",
+        pay_options: { cards: ["land", "dead1", "dead2", "dead3", "dead4", "fb"], min: 5, max: 5 },
+        ...(payOrdered ? { pay_ordered: true } : {}),
+      },
+      options: [
+        card("land", "Spent Land"),
+        card("dead1", "Opt"),
+        card("dead2", "Ponder"),
+        card("dead3", "Preordain"),
+        card("dead4", "Brainstorm"),
+        card("fb", "Deep Analysis"),
+      ],
+      onConfirm: (ids: string[]) => calls.confirmed.push([ids]),
+      onCancel: () => calls.cancelled++,
+    },
+  });
+
+  it("Choose for me fills in the first five, keeping the flashback card, and does not confirm", () => {
+    const calls: Calls = { confirmed: [], cancelled: 0 };
+    render(DockHarness as never, escape(calls, true) as never);
+    flushSync();
+    const forMe = barSecondaries().find((b) => nameOf(b) === "Choose for me")!;
+    expect(forMe).toBeTruthy();
+    click(forMe);
+    expect(calls.confirmed).toEqual([]);
+    const on = [...sheetPanel()!.querySelectorAll<HTMLElement>(".prompt-opt.on .name")].map(
+      (e) => e.textContent,
+    );
+    expect(on).toEqual(["Spent Land", "Opt", "Ponder", "Preordain", "Brainstorm"]);
+    expect(barPrimary()!.disabled).toBe(false);
+    click(barPrimary()!);
+    expect(calls.confirmed).toEqual([[["land", "dead1", "dead2", "dead3", "dead4"]]]);
+  });
+
+  it("an offer not in payment order has no Choose for me", () => {
+    const calls: Calls = { confirmed: [], cancelled: 0 };
+    render(DockHarness as never, escape(calls, false) as never);
+    flushSync();
+    expect(barSecondaries().map(nameOf)).not.toContain("Choose for me");
+  });
+});
+
 // ADR 0135 §1: the tap picker paying a SPELL's alternative cost names the
 // spell, not "this ability", and is shown even when the board offers
 // exactly the one creature the cost needs.

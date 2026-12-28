@@ -2565,6 +2565,15 @@ type AlternativeCostView struct {
 	// public pile, where the offer stays and the list does not.
 	PayOptions *LegalTargetsView `json:"pay_options,omitempty"`
 
+	// PayOrdered marks an offer whose `pay_options` are already in the
+	// engine's policy-neutral payment order and whose count is fixed, so
+	// the first `min` of them is a sensible default payment: escape's
+	// "exile N other cards from your graveyard" (#9889), ordered as
+	// delve's options are (dead cards first, cards with a graveyard use
+	// last). The picker offers "Choose for me", which fills in those
+	// cards and never confirms. Absent for every other offer. Additive.
+	PayOrdered bool `json:"pay_ordered,omitempty"`
+
 	// SacrificeOptions is the cost's card-shaped half when that half
 	// is a SACRIFICE (#1727) — Dread Return's "Flashback—Sacrifice
 	// three creatures", Fireblast's two Mountains. The same block, in
@@ -10679,12 +10688,19 @@ func viewOfAlternativeCosts(g *game.Game, caster uuid.UUID, src game.TargetSourc
 			opts := viewOfLegalTargets(g.SpecCandidatesForEffect(caster, paySpec), paySpec)
 			opts.Cards = withoutID(opts.Cards, self)
 			opts.Players = nil
+			// #9889: in delve's policy-neutral payment order, so a card
+			// the caster can still use from the graveyard (flashback,
+			// another escape, unearth, Bloodghast; CR 113.6) is listed
+			// after the dead ones, and "Choose for me" takes the first N.
+			opts.Cards = graveyardCostOrder(g, caster, opts.Cards)
 			// #6122: "Exile X cards from your graveyard" (Summons of
 			// Saruman's flashback) — any number of the options, none
 			// included, and the number picked is the cast's x_value.
 			if ac.CardCountFromX() {
 				opts.CountFromX = true
 				opts.Min, opts.Max = 0, len(opts.Cards)
+			} else {
+				v.PayOrdered = true
 			}
 			v.PayOptions = opts
 		} else if paySpec := ac.Sacrifice; paySpec != nil {
@@ -18298,6 +18314,26 @@ func filterToController(g *game.Game, ids []string, controller uuid.UUID) []stri
 		}
 	}
 	return out
+}
+
+// graveyardCostOrder puts the string IDs of cards in `caster`'s
+// graveyard into game.GraveyardCostOrderForEffect's order (#9889). An
+// ID that does not parse is left where it was, after the rest.
+func graveyardCostOrder(g *game.Game, caster uuid.UUID, ids []string) []string {
+	if len(ids) < 2 {
+		return ids
+	}
+	parsed := make([]uuid.UUID, 0, len(ids))
+	var rest []string
+	for _, s := range ids {
+		id, err := uuid.Parse(s)
+		if err != nil {
+			rest = append(rest, s)
+			continue
+		}
+		parsed = append(parsed, id)
+	}
+	return append(cardIDStrings(g.GraveyardCostOrderForEffect(caster, parsed)), rest...)
 }
 
 // withoutID drops one instance ID from a candidate list. Escape's
