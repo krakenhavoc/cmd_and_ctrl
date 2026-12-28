@@ -1436,6 +1436,16 @@ Left out: a land face (played, not cast), a fused cast (CR 702.102, both halves 
 
 **Back-out** is in `tests/a/autotap_tap82_commander_float_test.go`. Dropping the leave-one-out plans fails `TestTap82PartnerFloatsTheOtherPartnersGeneric` and `TestTap82SignetFloatPaysACommandersTax`. `TestTap82NoFloatForACommanderTheBoardCannotPay` is a guard and passes both ways.
 
+### Amendment 2026-12-27: a channel land in hand is held once no land drop is open ([#9301](https://github.com/krakenhavoc/cmd_and_ctrl/issues/9301))
+
+**Why.** `heldCardsFor` skips every land in hand, since a land is a land drop and `landDropColors` counts it as a source. The Kamigawa channel lands are held for their instant-speed ability from the hand (Boseiju's `{1}{G}`, Sokenzan's `{3}{R}`, Otawara's `{3}{U}`, Takenuma's `{3}{B}`, Eiganjo's `{2}{W}`), and once the land drop is spent, or on another player's turn, that ability is all the card is. So no colour was kept for it: a `{1}` from a Forest, a Swamp and an Island, beside a held `{U}` instant and Boseiju, tapped the Forest.
+
+**What changes.** While the player has no land to play now, `heldHandLandAbilitiesFor` (`autotap_held_hand_lands.go`) holds each ability of a land in hand that works from the hand, can be activated now (tap63's condition and target check), and whose mana cost prints a pip only some sources pay, as tap24 holds a permanent's ability. It weighs the same as any held card. Cycling and landcycling are left out. With a land drop open the land is left to `landDropColors`, as before, so the judge never counts a land as the source of its own channel. Paying for that very ability leaves it out (`heldCardsForWish`, #8166). The printed cost is read, without the channel discount for legendary creatures, and restricted mana is not planned for it.
+
+**Never weaker or stronger.** Ordering only: one more question the judge asks, under `heldThrift.noDearerThan`. Nothing is activated, and manual tapping is unchanged.
+
+**Back-out** is in `cards/effects/tests/a/autotap_tap85_channel_held_test.go`.
+
 ## Measurements
 
 PRs 4c and 5 add their rows under PR 2's baseline, and PR 6 records the exit run against P1–P7. PRs 4, 4b and 4d reported theirs in their pull requests (#2752, #2776, #2778).

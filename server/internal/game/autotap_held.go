@@ -102,7 +102,9 @@ type heldCard struct {
 // sources pay ({C}, {S}; #6938), or generic mana alone that an untapped
 // source's restricted mana may pay for (tap44, #8122), other than `paid`.
 // tap24 (#7557): and the payer's own activated abilities on the
-// battlefield that print such a pip (heldAbilitiesFor).
+// battlefield that print such a pip (heldAbilitiesFor). tap85: and a
+// land's channel ability in hand, once no land drop is open
+// (heldHandLandAbilitiesFor).
 func heldCardsFor(g *Game, controller, paid uuid.UUID) []heldCard {
 	p := g.playerByIDLocked(controller)
 	if p == nil {
@@ -182,6 +184,7 @@ func heldCardsFor(g *Game, controller, paid uuid.UUID) []heldCard {
 	for _, z := range g.heldOffHandZones(p) {
 		add(z)
 	}
+	out = append(out, heldHandLandAbilitiesFor(g, controller)...) // tap85: a channel land
 	return append(out, heldAbilitiesFor(g, controller)...)
 }
 
