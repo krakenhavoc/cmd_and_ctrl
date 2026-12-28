@@ -41,7 +41,7 @@ func init() {
 		LegendRuleExemptions: effects.LegendRuleDoesntApplyToYourSubtype("Spider", "Spiders"),
 		Triggered: []game.TriggeredAbility{
 			effects.Optional(effects.On(game.EventCast, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				return effects.B25CastFromNotHand(ev, source.Controller, g) && !effects.B28DoneThisTurn(g, source.InstanceID, spiderVerseDone)
+				return effects.B25CastFromNotHand(ev, source.Controller, g) && !effects.B28DoneThisTurn(g, source, spiderVerseDone)
 			}, spiderVerseLabel, spiderVerseCopy),
 				"Spider-Verse — copy that spell?"),
 		},
@@ -54,7 +54,7 @@ const (
 )
 
 func spiderVerseCopy(g *game.Game, item *game.StackItem) error {
-	if item.Trigger == nil || effects.B28DoneThisTurn(g, item.SourceCardID, spiderVerseDone) {
+	if item.Trigger == nil || effects.B28ItemDoneThisTurn(g, item, spiderVerseDone) {
 		return nil
 	}
 	spell := item.Trigger.Event.CardID
@@ -62,7 +62,7 @@ func spiderVerseCopy(g *game.Game, item *game.StackItem) error {
 	if c, ok := g.LookupCardForEffect(spell); ok && c.IsPermanent() {
 		gains = []string{"haste"}
 	}
-	effects.B28NoteDoneThisTurn(g, item.SourceCardID, spiderVerseDone)
+	effects.B28NoteDoneThisTurn(g, item, spiderVerseDone)
 	err := g.CopyLastKnownSpellGainingKeywordsForEffect(item.SourceCardID, spell, item.Controller, true, gains,
 		"Spider-Verse — the copy of a permanent spell gains haste")
 	if errors.Is(err, game.ErrCardNotFound) {

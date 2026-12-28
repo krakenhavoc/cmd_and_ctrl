@@ -3,7 +3,7 @@
 
 import { describe, it, expect } from "vitest";
 
-import { passHint, primaryKind } from "./dockHint";
+import { passHint, primaryKind, primaryTitle } from "./dockHint";
 import type { CardView, GameView, StackItemView } from "./protocol";
 
 const zone = (kind: string, cards: CardView[] = []) => ({ kind, count: cards.length, cards });
@@ -364,5 +364,59 @@ describe("passHint with attackers staged (#8790)", () => {
     const v = view("declare_attackers");
     expect(passHint(v, true)).toBe("passing moves to End Combat");
     expect(passHint(v, true, 3)).toBe("attacking moves to Declare Blockers");
+  });
+});
+
+// Master Warcraft: no pass moves the step while its parts are open (#9633).
+describe("passHint while another player chooses the attack", () => {
+  const at = (over: Record<string, unknown>, turn: Record<string, unknown> = {}) =>
+    ({
+      state: "active",
+      mulligans_open: false,
+      seats: [
+        { id: "ann", seat: 0, name: "Ann" },
+        { id: "bob", seat: 1, name: "Bob" },
+      ],
+      battlefield: {
+        cards: [{ instance_id: "bear", controller: "ann", attacking_target: "bob" }],
+      },
+      turn: { step: "declare_attackers", active_seat: 0, priority_holder: 0, ...turn },
+      ...over,
+    }) as unknown as GameView;
+  const choosing = {
+    player_controls: [{ controller: "bob", controlled: "ann", until: "declarations" }],
+  };
+
+  it("finishes the choice of one player's attackers", () => {
+    expect(passHint(at(choosing), true)).toBe("passing finishes choosing Ann's attackers");
+    expect(passHint(at(choosing), true, 2)).toBe("attacking finishes choosing Ann's attackers");
+    for (const kind of ["noAttacks", "next"] as const)
+      expect(primaryTitle(kind, at(choosing))).toBe(
+        "pass priority — this finishes choosing Ann's attackers",
+      );
+  });
+
+  it("confirms the attacks, or declines what they cost", () => {
+    const targets = { attack_handoff: { stage: "targets", declarer: "bob" } };
+    expect(passHint(at(targets), true)).toBe("passing confirms these attacks");
+    const taxed = { attack_targets: [{ id: "bob", tax: "{2}" }] };
+    expect(passHint(at(targets, taxed), true)).toBe("passing declines the costs");
+  });
+
+  it("moves to blocks once the attack is confirmed", () => {
+    const chosen = { attack_handoff: { stage: "chosen", declarer: "bob" } };
+    expect(passHint(at(chosen), true)).toBe("passing moves to Declare Blockers");
+  });
+
+  it("changes nothing for a player choosing their own attack at a table without teams", () => {
+    const own = { declaration_controls: [{ declarer: "ann", attackers: true }] };
+    expect(passHint(at(own), true)).toBe("passing moves to Declare Blockers");
+  });
+
+  it("names a team's declarer's own attackers as theirs", () => {
+    const own = { declaration_controls: [{ declarer: "ann", attackers: true }] };
+    expect(passHint(at(own, { active_team: 0 }), true)).toBe(
+      "passing finishes choosing your attackers",
+    );
   });
 });

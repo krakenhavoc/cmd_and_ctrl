@@ -3578,6 +3578,14 @@
         ),
   );
 
+  // The "Playing as" line for the dock. Left out while the dock's request
+  // already says it: a controlled player's, and "Cat chose 2 attackers".
+  const dockPlayingAs = $derived(
+    playingAsLine && !controlledDockRequest && !attackHandoffDockRequest
+      ? { line: playingAsLine, onToggle: togglePlayingAsBoard }
+      : null,
+  );
+
   // ---- Targeting and payment in the action dock (ADR 0111 PR 4) ----
   // The targeting walk's prompt (Done / Cancel), and the insufficient-
   // mana prompt (Auto-tap & cast / Cast anyway). lib/targetingDock.ts
@@ -4284,10 +4292,11 @@
                  reasoning" setting on. S31 sub-PR 8 / ADR 0033 §8. -->
             <BotFeed chat={$chat} {seats} covered={dockShown && stageUp} />
 
-            <!-- ADR 0167 §9: "Playing as Bob", its toggle, and what the
-                 controlled player and everyone else are told. -->
-            {#if playingAsLine}
-              <PlayingAsBanner line={playingAsLine} {seats} onToggle={togglePlayingAsBoard} />
+            <!-- ADR 0167 §9: who controls or chooses for whom, for someone
+                 watching. A seated player reads it in the dock, which
+                 covers no opponent (#9633). -->
+            {#if playingAsLine && !dockShown}
+              <PlayingAsBanner line={playingAsLine} {seats} />
             {/if}
 
             <!-- S22 broadcast reveals (CR 701.20). The strip rather than
@@ -4654,6 +4663,7 @@
           outside={outsideDockProps}
           {viewerID}
           handoff={handoffOffer}
+          playingAs={dockPlayingAs}
           {planarDie}
         />
         {#if coachMounted}

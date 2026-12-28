@@ -27,7 +27,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.Optional(effects.On(game.EventCast, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				if ev.Actor != source.Controller || effects.B28DoneThisTurn(g, source.InstanceID, donalHeraldOfWingsDone) {
+				if ev.Actor != source.Controller || effects.B28DoneThisTurn(g, source, donalHeraldOfWingsDone) {
 					return false
 				}
 				spell, ok := g.LookupCardForEffect(ev.CardID)
@@ -44,11 +44,11 @@ const (
 )
 
 func donalHeraldOfWingsCopy(g *game.Game, item *game.StackItem) error {
-	if effects.B28DoneThisTurn(g, item.SourceCardID, donalHeraldOfWingsDone) {
+	if effects.B28ItemDoneThisTurn(g, item, donalHeraldOfWingsDone) {
 		return nil
 	}
 	ctx := effects.NewContext(g, item)
-	effects.B28NoteDoneThisTurn(g, item.SourceCardID, donalHeraldOfWingsDone)
+	effects.B28NoteDoneThisTurn(g, item, donalHeraldOfWingsDone)
 	return effects.CopySpell{
 		StackID:       ctx.Trigger().Event.CardID,
 		FromLastKnown: true,

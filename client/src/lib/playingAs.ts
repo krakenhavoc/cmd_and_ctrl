@@ -17,6 +17,7 @@
 
 import type { GameView, PlayerControlView, ScheduledPlayerControlView } from "./protocol";
 import { blockDeclarationPending } from "./priority";
+import { attackDeclaringSeatID } from "./turnSeats";
 
 /**
  * playsForSeat says whether a control of this length has the controller
@@ -299,8 +300,8 @@ function nameOf(view: GameView, id: string): string {
 }
 
 /**
- * playingAsBanner is the line the board's attention strip shows, or
- * null. The controller gets the toggle; the controlled player gets the
+ * playingAsBanner is the line the action dock shows (the attention strip
+ * for someone watching), or null. The controller gets the toggle; the controlled player gets the
  * notice and who is choosing for them; a spectator and a third player
  * get the text only.
  */
@@ -379,7 +380,7 @@ export function playingAsBanner(
 function handoffLine(view: GameView, viewerID: string | null): PlayingAsBannerModel | null {
   const h = view.attack_handoff;
   if (!h || h.stage !== "targets" || view.turn?.step !== "declare_attackers") return null;
-  const activeID = view.seats[view.turn.active_seat]?.id;
+  const activeID = attackDeclaringSeatID(view);
   if (!activeID) return null;
   const alice = nameOf(view, h.declarer);
   if (activeID === viewerID) {

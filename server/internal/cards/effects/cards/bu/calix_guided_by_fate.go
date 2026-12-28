@@ -36,16 +36,16 @@ const (
 var calixCopy = effects.RegisterPermanentsPick("prompt-run/calix-guided-by-fate-copy", effects.PermanentsDef{
 	Then: func(ctx *effects.Context, picked game.PromptedPicks) error {
 		ids := picked.Cards()
-		if len(ids) == 0 || effects.B28DoneThisTurn(ctx.Game, ctx.Source(), calixDone) {
+		if len(ids) == 0 || effects.B28ItemDoneThisTurn(ctx.Game, ctx.Item, calixDone) {
 			return nil
 		}
-		effects.B28NoteDoneThisTurn(ctx.Game, ctx.Source(), calixDone)
+		effects.B28NoteDoneThisTurn(ctx.Game, ctx.Item, calixDone)
 		return effects.CreateTokenCopy{Controller: ctx.Controller(), Copy: ids[0], N: 1}.Apply(ctx)
 	},
 })
 
 func calixCopyEffect(g *game.Game, item *game.StackItem) error {
-	if effects.B28DoneThisTurn(g, item.SourceCardID, calixDone) {
+	if effects.B28ItemDoneThisTurn(g, item, calixDone) {
 		return nil
 	}
 	return effects.ChoosePermanents{
@@ -78,7 +78,7 @@ func init() {
 			effects.Optional(effects.OnCombatDamage(func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.CombatDamageToPlayerBy(ev, source.Controller, g) &&
 					(ev.Source == source.InstanceID || effects.IsEnchantedByAura(g, ev.Source)) &&
-					!effects.B28DoneThisTurn(g, source.InstanceID, calixDone)
+					!effects.B28DoneThisTurn(g, source, calixDone)
 			}, calixLabel, calixCopyEffect),
 				"Calix, Guided by Fate — create a token copy of a nonlegendary enchantment you control?"),
 		},

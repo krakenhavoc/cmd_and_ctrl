@@ -12,7 +12,7 @@ import (
 //	 graveyard."
 //
 // "Its controller" is read before the land is destroyed, from the battlefield
-// object the spell targeted. The reveal-and-mill is Balustrade Spy's: the run is
+// object the spell targeted. The reveal is Balustrade Spy's: the run is
 // revealed, then the whole run, land included, goes to the graveyard. A land
 // that survives (indestructible) still has its controller reveal. A library with
 // no land reveals all of it.
@@ -37,7 +37,7 @@ func init() {
 			if err := (effects.DestroyTarget{Target: id}).Apply(ctx); err != nil {
 				return err
 			}
-			return effects.OldB421RevealUntilLandAndMill(ctx, owner)
+			return effects.RevealUntilLandsIntoGraveyard(ctx, owner, 1, game.KeyedTail{})
 		},
 	})
 }

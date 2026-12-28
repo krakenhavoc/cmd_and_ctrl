@@ -9,7 +9,7 @@
 // free-for-all does.
 //
 // Read `turn.active_seat` itself only for the seat: turn order, the
-// colour of a turn, whose half of a chosen attack it is.
+// colour of a turn.
 //
 // A view always carries a turn, so before the start it names the first
 // seat and after the end the last seat to act. Neither is acting (#8829,
@@ -37,6 +37,19 @@ export function isActivePlayer(
   playerID: string | null | undefined,
 ): boolean {
   return !!playerID && activePlayers(view).some((p) => p.id === playerID);
+}
+
+/**
+ * attackDeclaringSeatID is whose attackers are being declared: the active
+ * player or, on a team, whichever of them holds priority (CR 805.10b, the
+ * server's attackDeclaringPlayerLocked).
+ */
+export function attackDeclaringSeatID(view: TurnOf | null | undefined): string | null {
+  const turn = view?.turn;
+  if (!view || !turn) return null;
+  const holder = view.seats?.[turn.priority_holder ?? -1]?.id;
+  if (holder && isActivePlayer(view, holder)) return holder;
+  return view.seats?.[turn.active_seat ?? -1]?.id ?? null;
 }
 
 /** The seats marked as taking the turn; none before the game starts. */

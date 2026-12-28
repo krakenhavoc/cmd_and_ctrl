@@ -16,7 +16,7 @@ import (
 //	 with trample."
 //
 // Jocasta's "whenever you attack with your commander" (the declaration is
-// yours and a commander you control is among the attackers), collapsed to
+// yours and a commander you own is among the attackers), collapsed to
 // one trigger per declaration (CR 603.2c). The "if" is an intervening if
 // (CR 603.4): in the trigger condition, so a board without the artifact
 // never triggers, and again as the trigger resolves.

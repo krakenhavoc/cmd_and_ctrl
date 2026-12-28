@@ -38,13 +38,13 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.Optional(effects.OnAny([]game.EventKind{game.EventCast, game.EventActivateAbility},
 				func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-					if ev.Actor != source.Controller || effects.B28DoneThisTurn(g, source.InstanceID, done) {
+					if ev.Actor != source.Controller || effects.B28DoneThisTurn(g, source, done) {
 						return false
 					}
 					return glavaXThing(ev, g)
 				}, label,
 				func(g *game.Game, item *game.StackItem) error {
-					if effects.B28DoneThisTurn(g, item.SourceCardID, done) || item.Trigger == nil {
+					if effects.B28ItemDoneThisTurn(g, item, done) || item.Trigger == nil {
 						return nil
 					}
 					ev := item.Trigger.Event
@@ -55,7 +55,7 @@ func init() {
 					if id == uuid.Nil {
 						return nil
 					}
-					effects.B28NoteDoneThisTurn(g, item.SourceCardID, done)
+					effects.B28NoteDoneThisTurn(g, item, done)
 					g.SetStackItemXForEffect(id, 5)
 					return nil
 				}), "Glava, Five-Advents Mage — have the value of X become 5?"),

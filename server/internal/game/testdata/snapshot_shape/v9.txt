@@ -36,6 +36,10 @@ attackHandoff	object
 attackHandoff.declarer	custom(uuid.UUID)
 attackHandoff.declined	array
 attackHandoff.declined[]	custom(uuid.UUID)
+attackHandoff.settled	array
+attackHandoff.settled[]	object
+attackHandoff.settled[].paid	bool
+attackHandoff.settled[].player	custom(uuid.UUID)
 attackHandoff.source	custom(uuid.UUID)
 attackHandoff.sourceName	string
 attackHandoff.stage	string
@@ -146978,6 +146982,8 @@ turnTally.graveyardBecomes[].setPT	bool
 turnTally.graveyardBecomes[].source	custom(uuid.UUID)
 turnTally.graveyardBecomes[].timestamp	number:int64
 turnTally.graveyardBecomes[].toughness	number:int
+turnTally.harvested	map:string
+turnTally.harvested{}	number:int
 turnTally.lastSpellCast	object
 turnTally.lastSpellCast.colors	array
 turnTally.lastSpellCast.colors[]	string

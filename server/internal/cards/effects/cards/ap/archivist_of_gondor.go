@@ -30,12 +30,8 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.InterveningIf(s82GapB118NoMonarch,
-				effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-					if ev.Kind != game.EventDealDamage || !ev.Combat || ev.Amount <= 0 || g.PlayerByIDForEffect(ev.Target) == nil {
-						return false
-					}
-					src, ok := g.LookupCardForEffect(ev.Source)
-					return ok && src.CommanderForEffect() && src.CommanderPlayer() == source.Controller && g.Monarch == uuid.Nil
+				effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
+					return effects.YourCommanderDealtCombatDamageToAPlayer(ev, source, lki, g) && g.Monarch == uuid.Nil
 				}, "Archivist of Gondor — you become the monarch", effects.Do(effects.BecomeTheMonarch{}))),
 			effects.On(game.EventBeginEndStep, func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return ev.Actor != uuid.Nil && g.Monarch == ev.Actor

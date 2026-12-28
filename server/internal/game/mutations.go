@@ -11059,7 +11059,7 @@ func commanderIdentityFor(g *Game, p *Player) commanderIdentity {
 			return
 		}
 		found = true
-		colors, known := printedIdentityOf(c)
+		colors, known := commanderIdentityOf(c)
 		if !known {
 			missing = true
 		}
@@ -11165,6 +11165,23 @@ func printedIdentityOf(c *Card) (colors []string, known bool) {
 		return colors, true
 	}
 	return nil, imported
+}
+
+// commanderIdentityOf is printedIdentityOf for a commander that may be
+// part of a merged permanent. That permanent is a commander because one
+// of its cards is (CR 903.3c), and that card's identity is the one to
+// read, over or under: Otrimi mutated onto a green creature is still
+// black, green and blue.
+func commanderIdentityOf(c *Card) (colors []string, known bool) {
+	passengers, own := mergedCommanderCards(c)
+	if own || len(passengers) == 0 {
+		colors, known = printedIdentityOf(c)
+	}
+	for _, part := range passengers {
+		partColors, partKnown := printedIdentityOf(part)
+		colors, known = unionColors(colors, partColors), known || partKnown
+	}
+	return colors, known
 }
 
 // fromScryfallPrinting reports whether this instance was stamped from
@@ -11715,7 +11732,7 @@ func (g *Game) DeclareAttackerDeclWith(one AttackDeclaration, params DeclareAtta
 			if err := g.attackHandoffRefusalLocked(card, one.Exert); err != nil {
 				return err
 			}
-			if one.Enlist != uuid.Nil && g.attackTaxDeferredLocked() {
+			if one.Enlist != uuid.Nil && g.attackTaxDeferredLocked() && !g.choosesOwnAttackersLocked(card.Controller) {
 				return ErrDeclarerCantEnlist
 			}
 			// ADR 0106 §2 (#1794): the creature's own CR 508.1c target
@@ -11796,6 +11813,12 @@ func (g *Game) DeclareAttackerDeclWith(one AttackDeclaration, params DeclareAtta
 				price := g.priceAttackDeclarationLocked(decl)
 				if err := g.payAttackTaxLocked(card.Controller, price, params); err != nil {
 					return err
+				}
+				// A sacrifice moves the battlefield up under `card`, and
+				// may take the attacker itself: then nothing attacks
+				// (CR 508.1k).
+				if card = findBattlefieldCard(g, attackerID); card == nil {
+					return nil
 				}
 			}
 			// Staged, paid at the lock-in. A re-point keeps a choice
@@ -11972,7 +11995,7 @@ func (g *Game) DeclareAttackersWith(decls []AttackDeclaration, params DeclareAtt
 		return nil, ErrAttackersChosen
 	}
 	deferTax := g.attackTaxDeferredLocked()
-	if deferTax {
+	if deferTax && !g.choosesOwnAttackersLocked(g.attackDeclaringPlayerLocked()) {
 		for _, d := range decls {
 			if d.Exert {
 				return nil, ErrDeclarerCantExert
@@ -12019,6 +12042,9 @@ func (g *Game) DeclareAttackersWith(decls []AttackDeclaration, params DeclareAtt
 		// teammate is done declaring.
 		if g.attackHalfDoneLocked(card.Controller) {
 			return nil, ErrAttackersAlreadyDeclared
+		}
+		if g.attackPartNotOpenLocked(card.Controller) {
+			return nil, ErrAttackersChosen
 		}
 		// #4154: a creature whose cost to attack was declined this
 		// combat can't be chosen again.

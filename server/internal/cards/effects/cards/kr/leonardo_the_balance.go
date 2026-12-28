@@ -41,10 +41,10 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.Optional(effects.On(game.EventETB, effects.AllOf(effects.BelladonnaTokenYouControlEntered, leonardoNotYetThisTurn), leonardoLabel,
 				func(g *game.Game, item *game.StackItem) error {
-					if effects.B28DoneThisTurn(g, item.SourceCardID, leonardoDone) {
+					if effects.B28ItemDoneThisTurn(g, item, leonardoDone) {
 						return nil
 					}
-					effects.B28NoteDoneThisTurn(g, item.SourceCardID, leonardoDone)
+					effects.B28NoteDoneThisTurn(g, item, leonardoDone)
 					return effects.B11PutCounterOnEachCreatureYouControl(g, item)
 				}), "Leonardo, the Balance — put a +1/+1 counter on each creature you control?"),
 		},
@@ -73,5 +73,5 @@ const (
 // leonardoNotYetThisTurn keeps the trigger from being made once the turn's
 // use has been spent.
 func leonardoNotYetThisTurn(_ game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-	return source != nil && !effects.B28DoneThisTurn(g, source.InstanceID, leonardoDone)
+	return source != nil && !effects.B28DoneThisTurn(g, source, leonardoDone)
 }

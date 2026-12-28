@@ -67,6 +67,13 @@ import (
 //     declaration is locked in as usual (commitAttackDeclarationLocked),
 //     which the open halves hold back.
 //
+//     Under shared team turns the active team has one combined attack
+//     (CR 805.10b, #9440), so the declarer chooses for every player on
+//     it, themselves included, and each player then points and pays for
+//     their own creatures. Each half runs player by player, the active
+//     seat first; whose part it is follows from the priority holder
+//     (team_chosen_attack.go).
+//
 //   - Blocks. The declarer chooses, for every defending player other
 //     than themselves, which creatures block and what each blocks
 //     (CR 509.1a). Each defender's declaration is already a
@@ -155,6 +162,10 @@ type AttackHandoff struct {
 	// Declined lists the creatures whose cost to attack the active
 	// player declined this combat. They can't be chosen again.
 	Declined []uuid.UUID `json:"declined,omitempty"`
+	// Settled lists the players on a team who have finished the targets
+	// half (team_chosen_attack.go). Always empty without shared turns,
+	// where the active player's finish ends the declaration.
+	Settled []AttackHandoffPart `json:"settled,omitempty"`
 }
 
 func cloneAttackHandoff(h *AttackHandoff) *AttackHandoff {
@@ -163,6 +174,7 @@ func cloneAttackHandoff(h *AttackHandoff) *AttackHandoff {
 	}
 	out := *h
 	out.Declined = slices.Clone(h.Declined)
+	out.Settled = slices.Clone(h.Settled)
 	return &out
 }
 
@@ -290,8 +302,9 @@ func (g *Game) attackDeclarerPhaseLiveLocked() bool {
 	if !ok {
 		return false
 	}
-	active := g.activeSeatIDLocked()
-	return active != uuid.Nil && active != r.Declarer && g.playerInGameLocked(active)
+	// Under shared team turns, any player on the active team but the
+	// declarer has their attackers chosen (CR 805.10b).
+	return slices.ContainsFunc(g.attackingPlayersLocked(), func(id uuid.UUID) bool { return id != r.Declarer })
 }
 
 // attackHandoffStageLocked is the stage of this combat's handoff, and
@@ -306,7 +319,7 @@ func (g *Game) attackHandoffStageLocked() (AttackHandoffStage, bool) {
 }
 
 // attackTargetsPhaseLocked reports whether the active player's half is
-// open.
+// open (under shared team turns, some active player's).
 //
 // Caller must hold g.mu.
 func (g *Game) attackTargetsPhaseLocked() bool {
@@ -342,8 +355,9 @@ func (g *Game) attackDeclinedLocked(id uuid.UUID) bool {
 // declarationControlOverLocked is the projection: the record whose
 // declarer is making p's declaration right now, if any.
 //
-//   - In declare attackers, p is the active player and the declarer's
-//     half is open.
+//   - In declare attackers, p is the active player (under shared team
+//     turns, the one whose attackers are being chosen now), other than
+//     the declarer, and the declarer's half is open.
 //   - In declare blockers, p is a defending player other than the
 //     declarer whose declaration is pending.
 //
@@ -354,10 +368,14 @@ func (g *Game) declarationControlOverLocked(p uuid.UUID) (DeclarationControl, bo
 	}
 	switch g.Turn.Step {
 	case StepDeclareAttackers:
-		if p != g.activeSeatIDLocked() || !g.attackDeclarerPhaseLiveLocked() {
+		if p != g.attackDeclaringPlayerLocked() || !g.attackDeclarerPhaseLiveLocked() {
 			return DeclarationControl{}, false
 		}
-		return g.declarationRecordLocked(true)
+		r, ok := g.declarationRecordLocked(true)
+		if !ok || r.Declarer == p {
+			return DeclarationControl{}, false
+		}
+		return r, true
 	case StepDeclareBlockers:
 		r, ok := g.declarationRecordLocked(false)
 		if !ok || r.Declarer == p || !g.playerInGameLocked(p) {
@@ -405,15 +423,21 @@ func (g *Game) declarationControlsLiveLocked() []PlayerControl {
 	return out
 }
 
-// stagedAttackersLocked is every creature the active player has staged
+// stagedAttackersLocked is every creature the declaring player has staged
 // as an attacker and that has not been announced, in battlefield order.
 //
 // Caller must hold g.mu.
 func (g *Game) stagedAttackersLocked() []*Card {
+	return g.stagedAttackersOfLocked(g.attackDeclaringPlayerLocked())
+}
+
+// stagedAttackersOfLocked is stagedAttackersLocked for the player ap.
+//
+// Caller must hold g.mu.
+func (g *Game) stagedAttackersOfLocked(ap uuid.UUID) []*Card {
 	if g.Battlefield == nil {
 		return nil
 	}
-	ap := g.activeSeatIDLocked()
 	var out []*Card
 	for i := range g.Battlefield.Cards {
 		c := &g.Battlefield.Cards[i]
@@ -442,12 +466,15 @@ func (g *Game) attackHandoffRefusalLocked(card *Card, exert bool) error {
 	if g.AttackHandoff == nil && len(g.DeclarationControls) == 0 {
 		return nil
 	}
+	if g.attackPartNotOpenLocked(card.Controller) && !g.announcedAttacks[card.InstanceID] {
+		return ErrAttackersChosen
+	}
 	switch {
 	case g.attackDeclarerPhaseLiveLocked():
 		if g.attackDeclinedLocked(card.InstanceID) {
 			return ErrAttackDeclined
 		}
-		if exert {
+		if exert && !g.choosesOwnAttackersLocked(card.Controller) {
 			return ErrDeclarerCantExert
 		}
 	case g.attackTargetsPhaseLocked():
@@ -479,28 +506,32 @@ func (g *Game) attackTaxDeferredLocked() bool {
 
 // finishDeclarerAttacksLocked is the declarer's pass in their half: the
 // CR 508.1d checkpoint, then the active player's half, or (nothing
-// chosen) the declaration over.
+// chosen) the declaration over. handled is false when the pass also
+// finished the whole attack, so it goes on to lock it in.
 //
 // Caller must hold g.mu in write mode.
-func (g *Game) finishDeclarerAttacksLocked() error {
+func (g *Game) finishDeclarerAttacksLocked() (handled bool, err error) {
 	g.RecomputeLayersIfStaleLocked()
 	if e := g.attackRequirementsUnmetLocked(); e != nil {
-		return e
+		return true, e
 	}
 	r, _ := g.declarationRecordLocked(true)
 	h := AttackHandoff{Declarer: r.Declarer, Source: r.Source, SourceName: r.SourceName}
 	if g.AttackHandoff != nil {
-		h.Declined = g.AttackHandoff.Declined
+		h.Declined, h.Settled = g.AttackHandoff.Declined, g.AttackHandoff.Settled
+	}
+	if g.sharedTeamLocked() {
+		return g.finishTeamDeclarerPartLocked(h)
 	}
 	if len(g.stagedAttackersLocked()) == 0 {
 		h.Stage = AttackHandoffChosen
 		g.setAttackHandoffLocked(h)
 		g.markAttackDeclarationJudgedLocked()
-		return nil
+		return true, nil
 	}
 	h.Stage = AttackHandoffTargets
 	g.setAttackHandoffLocked(h)
-	return nil
+	return true, nil
 }
 
 // beginChosenAttackDeclarationLocked runs as a declare attackers step
@@ -522,6 +553,10 @@ func (g *Game) beginChosenAttackDeclarationLocked() {
 		g.setAttackHandoffLocked(AttackHandoff{Declarer: r.Declarer, Source: r.Source, SourceName: r.SourceName})
 	}
 	g.RecomputeLayersIfStaleLocked()
+	if g.sharedTeamLocked() {
+		g.beginTeamChosenAttackLocked()
+		return
+	}
 	ap := g.activeSeatIDLocked()
 	for i := range g.Battlefield.Cards {
 		c := &g.Battlefield.Cards[i]
@@ -530,7 +565,7 @@ func (g *Game) beginChosenAttackDeclarationLocked() {
 			return
 		}
 	}
-	_ = g.finishDeclarerAttacksLocked()
+	_, _ = g.finishDeclarerAttacksLocked()
 }
 
 // settleOrphanedHandoffLocked ends a declarer's half whose declarer can
@@ -548,13 +583,23 @@ func (g *Game) settleOrphanedHandoffLocked() {
 	if g.attackDeclarerPhaseLiveLocked() {
 		return
 	}
-	for _, c := range g.stagedAttackersLocked() {
-		g.removeFromCombatLocked(c)
-		if g.attackTapsLocked(c) {
-			g.setAttackTapLocked(c, false)
+	players := []uuid.UUID{g.activeSeatIDLocked()}
+	if g.sharedTeamLocked() {
+		players = g.attackingPlayersLocked()
+	}
+	for _, p := range players {
+		for _, c := range g.stagedAttackersOfLocked(p) {
+			g.removeFromCombatLocked(c)
+			if g.attackTapsLocked(c) {
+				g.setAttackTapLocked(c, false)
+			}
 		}
 	}
 	g.AttackHandoff = nil
+	if g.sharedTeamLocked() {
+		// The team declares for itself now, from its first player.
+		g.grantPriorityLocked(g.Turn.ActiveSeat)
+	}
 }
 
 // unstageDepartedAttacksLocked runs as a player leaves the game while the
@@ -577,7 +622,7 @@ func (g *Game) unstageDepartedAttacksLocked() bool {
 		return false
 	}
 	g.settleOrphanedHandoffLocked()
-	for _, c := range g.stagedAttackersLocked() {
+	for _, c := range g.stagedAttackersOfLocked(g.activeSeatIDLocked()) {
 		if g.classifyAttackTargetLocked(c.AttackingTarget) != AttackTargetNone &&
 			g.defendingPlayerForAttackLocked(c.AttackingTarget) != c.Controller {
 			continue
@@ -629,6 +674,9 @@ func (g *Game) declineChosenAttackersLocked(cards []*Card) {
 		}
 	}
 	h.Stage = AttackHandoffDeclarer
+	if g.sharedTeamLocked() {
+		g.reopenTeamChosenAttackLocked(&h)
+	}
 	g.setAttackHandoffLocked(h)
 }
 
@@ -659,12 +707,13 @@ func (g *Game) AttackTargetsPassRefusalForEffect() error {
 //
 // Caller must hold g.mu in write mode.
 func (g *Game) attackHandoffPassLocked() (handled bool, err error) {
-	if g.State != StateActive || g.Turn.Step != StepDeclareAttackers || g.Turn.PriorityHolder != g.Turn.ActiveSeat {
+	if g.State != StateActive || g.Turn.Step != StepDeclareAttackers ||
+		(g.Turn.PriorityHolder != g.Turn.ActiveSeat && g.teammateDeclaringAttackersLocked() == uuid.Nil) {
 		return false, nil
 	}
 	g.settleOrphanedHandoffLocked()
 	if g.attackDeclarerPhaseLiveLocked() {
-		return true, g.finishDeclarerAttacksLocked()
+		return g.finishDeclarerAttacksLocked()
 	}
 	if !g.attackTargetsPhaseLocked() {
 		return false, nil
@@ -683,6 +732,9 @@ func (g *Game) attackHandoffPassLocked() (handled bool, err error) {
 	if len(owed) > 0 {
 		g.declineChosenAttackersLocked(owed)
 		return true, nil
+	}
+	if g.sharedTeamLocked() {
+		return g.settleTeamTargetsPartLocked(false), nil
 	}
 	h := *g.AttackHandoff
 	h.Stage = AttackHandoffChosen
@@ -744,7 +796,7 @@ func (g *Game) confirmAttackTargetsLocked(decls []AttackDeclaration, params Decl
 	if err := g.validateEnlistChoicesLocked(decls); err != nil {
 		return nil, err
 	}
-	ap := g.activeSeatIDLocked()
+	ap := g.attackDeclaringPlayerLocked()
 	price := g.priceAttackDeclarationLocked(decls)
 	if err := g.attackTaxAffordableLocked(ap, price, params); err != nil {
 		return nil, err
@@ -766,6 +818,15 @@ func (g *Game) confirmAttackTargetsLocked(decls []AttackDeclaration, params Decl
 			c.EnlistOnAttack = d.Enlist
 		}
 		out = append(out, d.Attacker)
+	}
+	if g.sharedTeamLocked() {
+		waits := g.settleTeamTargetsPartLocked(!price.IsFree())
+		g.runStateChecksLocked()
+		if !waits {
+			// CR 508.2: the active player has priority over the attack.
+			g.grantPriorityLocked(g.Turn.ActiveSeat)
+		}
+		return out, nil
 	}
 	h := *g.AttackHandoff
 	h.Stage = AttackHandoffChosen
@@ -821,14 +882,20 @@ func (g *Game) AttackHandoffForEffect() *AttackHandoff { return g.AttackHandoff 
 // enumerator and the bots. Caller must hold g.mu.
 func (g *Game) AttackTargetsPhaseForEffect() bool { return g.attackTargetsPhaseLocked() }
 
-// AttackTargetsOwedBy reports whether seat is the active player and
-// owes the targets half of a chosen attack declaration. Caller must NOT
+// AttackTargetsOwedBy reports whether seat is the active player who owes
+// the targets half of a chosen attack declaration now. Caller must NOT
 // hold g.mu.
 func (g *Game) AttackTargetsOwedBy(seat uuid.UUID) bool {
 	g.mu.RLock()
 	defer g.mu.RUnlock()
-	return g.attackTargetsPhaseLocked() && g.activeSeatIDLocked() == seat &&
+	return g.attackTargetsPhaseLocked() && g.attackDeclaringPlayerLocked() == seat &&
 		g.playerControllerLocked(seat) == seat
+}
+
+// ChoosesOwnAttackersForEffect is choosesOwnAttackersLocked for the
+// enumerator. Caller must hold g.mu.
+func (g *Game) ChoosesOwnAttackersForEffect(p uuid.UUID) bool {
+	return g.choosesOwnAttackersLocked(p)
 }
 
 // AttackChosenForEffect is attackChosenLocked for the enumerator.
