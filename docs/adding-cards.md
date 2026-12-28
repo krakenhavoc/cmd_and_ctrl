@@ -2587,6 +2587,12 @@ func init() {
 - Has subtype X — read `target.Effective().Subtypes` (so type-add effects compose)
 - Self-only (CDA) — `target.InstanceID == source.InstanceID`
 
+A size ability (`SubLayer7A_CDA`) works in every zone, so it must not read
+another card's power or toughness off the battlefield, nor call a helper that
+does: one that reaches its own card never ends and takes the process down
+(#9603). Count with a helper that only counts, such as
+`CreatureCardsInGraveyard`. `TestSizeAbilitiesDoNotReadOtherCardsSizes` checks it.
+
 **`Apply` patterns:**
 - Anthem +1/+1 — `c.Power++; c.Toughness++`
 - Type-add — append to `c.Types` after checking idempotency

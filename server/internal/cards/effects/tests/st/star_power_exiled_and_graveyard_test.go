@@ -14,18 +14,19 @@ import (
 // as its owner's life total.
 
 const (
-	starCarrionGrub  = "c54b375d-a456-4886-96f2-8dc7a0024a5b"
-	starCoram        = "51c511c0-783a-456d-a7e2-959f6e8ddfc8"
-	starSuturedGhoul = "8b4715b0-63d9-4ff8-a667-21a762518687"
-	starBioplasm     = "f39777be-39af-4a97-a70d-824d713bf145"
-	starSkanos       = "250052a7-1ba5-45d2-aa32-b787fd637fa5"
-	starDrachNyen    = "aaf4a72b-9606-4d8c-a286-fbce4aa08f97"
-	starBishop       = "c2dd6c78-e482-4a3c-ad9c-7dd71b3e34d2"
-	starFoulRenewal  = "6beaf310-c623-4ab6-a0d3-f4c8221f255b"
-	starLhurgoyf     = "0fe76004-b2f4-4b11-abce-75fd76f68b4d"
-	starPsychosis    = "2876e74f-a242-4995-9702-0b737a1ab67a"
-	starTarmogoyf    = "45900b2f-f6a9-4c42-9642-008f3c1cf6dd"
-	starLine         = "Creature — Zombie Insect"
+	starCarrionGrub     = "c54b375d-a456-4886-96f2-8dc7a0024a5b"
+	starCoram           = "51c511c0-783a-456d-a7e2-959f6e8ddfc8"
+	starSuturedGhoul    = "8b4715b0-63d9-4ff8-a667-21a762518687"
+	starBioplasm        = "f39777be-39af-4a97-a70d-824d713bf145"
+	starSkanos          = "250052a7-1ba5-45d2-aa32-b787fd637fa5"
+	starDrachNyen       = "aaf4a72b-9606-4d8c-a286-fbce4aa08f97"
+	starBishop          = "c2dd6c78-e482-4a3c-ad9c-7dd71b3e34d2"
+	starFoulRenewal     = "6beaf310-c623-4ab6-a0d3-f4c8221f255b"
+	starLhurgoyf        = "0fe76004-b2f4-4b11-abce-75fd76f68b4d"
+	starPsychosis       = "2876e74f-a242-4995-9702-0b737a1ab67a"
+	starOldStickfingers = "1d85eec2-80db-466c-bd48-d2a12866e8bd"
+	starTarmogoyf       = "45900b2f-f6a9-4c42-9642-008f3c1cf6dd"
+	starLine            = "Creature — Zombie Insect"
 )
 
 func starCard(owner uuid.UUID, name, typeLine, oracle string) game.Card {
@@ -121,6 +122,41 @@ func TestGraveyardPowerPumpsReadGraveyardCounters(t *testing.T) {
 	all("with Tarmogoyf (one card type)", 1)
 	mill(starCard(me.ID, "Lhurgoyf", "Creature — Lhurgoyf", starLhurgoyf))
 	all("with Lhurgoyf (five creature cards)", 5)
+}
+
+// Old Stickfingers counts the creature cards in his owner's graveyard, himself
+// among them when he is there. Reading that power must not read his power
+// again (#9603), nor go round between two of him.
+func TestCarrionGrubReadsOldStickfingersInTheGraveyard(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me := g.Seats[0]
+	effectstest.E7Main(t, g)
+	grub := effectstest.B12Push(g, me.ID, "Carrion Grub", starLine, starCarrionGrub, 0, 5)
+	mill := func(cards ...game.Card) {
+		for _, c := range cards {
+			me.Library.PushTop(c)
+		}
+		g.WithWriteLock(func() { g.MillNForEffect(me.ID, len(cards)) })
+	}
+	stickfingers := func() game.Card {
+		return starCard(me.ID, "Old Stickfingers", "Legendary Creature — Horror", starOldStickfingers)
+	}
+	mill(stickfingers())
+	starPT(t, g, grub, "Carrion Grub with Old Stickfingers in the graveyard", 1, 5)
+	mill(starCard(me.ID, "Tarmogoyf", "Creature — Lhurgoyf", starTarmogoyf), starCard(me.ID, "Forest", "Basic Land — Forest", ""))
+	starPT(t, g, grub, "Carrion Grub with two creature cards and a land", 2, 5)
+	mill(stickfingers())
+	starPT(t, g, grub, "Carrion Grub with two Old Stickfingers and a Tarmogoyf", 3, 5)
+	g.WithWriteLock(func() {
+		for _, c := range me.Graveyard.Cards {
+			if c.Name != "Old Stickfingers" {
+				continue
+			}
+			if p, tough := g.PowerAnywhereForEffect(c), g.ToughnessAnywhereForEffect(c); p != 3 || tough != 3 {
+				t.Errorf("Old Stickfingers in the graveyard is %d/%d, want 3/3", p, tough)
+			}
+		}
+	})
 }
 
 // Sutured Ghoul's rulings name Dungrove Elder: a card's own size applies in
