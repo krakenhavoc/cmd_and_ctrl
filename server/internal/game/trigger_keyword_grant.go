@@ -183,6 +183,7 @@ func keywordBlindSteps(steps []FootprintStep) bool {
 				return false
 			}
 		case FootprintLoseLife, FootprintLoseLifeEachOpponent, FootprintDraw, FootprintDrawEachPlayer, FootprintScry,
+			FootprintLeaverOpponentsDraw, FootprintLeaverOpponentsGainLife,
 			FootprintEnergy, FootprintCreateToken, FootprintInvestigate, FootprintMonarch:
 		case FootprintCondition:
 			// A name check reads no keyword (Guardian Project, #9901).

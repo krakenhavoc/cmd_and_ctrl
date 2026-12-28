@@ -105,6 +105,14 @@ const (
 	// Dross's "its controller loses 2 life", #8295). Read only from a
 	// stamped exit and while that player is in the game.
 	FootprintLeaverControllerLosesLife FootprintKind = "leaver_controller_loses_life"
+	// FootprintLeaverOpponentsDraw and FootprintLeaverOpponentsGainLife:
+	// each opponent of that same player, the one who controlled the
+	// departing permanent as it last existed, draws N cards or gains N
+	// life (Bounty Board's "each of its controller's opponents draws a
+	// card and gains 2 life", #9897). Read only from a stamped exit and
+	// while that player is in the game.
+	FootprintLeaverOpponentsDraw     FootprintKind = "leaver_opponents_draw"
+	FootprintLeaverOpponentsGainLife FootprintKind = "leaver_opponents_gain_life"
 	// FootprintUpkeepPlayerLosesLife: the player whose upkeep triggered
 	// the item, its Trigger.Event.Actor on an EventBeginUpkeep, loses N
 	// life (Persistent Constrictor's "they lose 1 life", #8536). One
@@ -3738,7 +3746,8 @@ func footprintReveals(steps []FootprintStep) bool {
 			FootprintPayerMayPayTax,
 			FootprintPumpOtherAttackers, FootprintPumpEachCreature, FootprintSubjectDamagesTarget,
 			FootprintSwitchTargetsPT, FootprintBasePTTargets, FootprintExileDeadCard,
-			FootprintRemoveCounterFromSource, FootprintCopyTriggeringSpell, FootprintCreateTokenCopyOfSource, FootprintAddPhases, FootprintIncreaseSpeed:
+			FootprintRemoveCounterFromSource, FootprintCopyTriggeringSpell, FootprintCreateTokenCopyOfSource, FootprintAddPhases, FootprintIncreaseSpeed,
+			FootprintLeaverOpponentsGainLife:
 			// A copied spell or creature is public; what its token's entry
 			// does is in the steps as folded.
 		case FootprintCreateTokenCopyOfTarget:
@@ -3810,7 +3819,7 @@ func footprintDecides(steps []FootprintStep) bool {
 			FootprintPumpOtherAttackers, FootprintPumpEachCreature, FootprintSubjectDamagesTarget,
 			FootprintSwitchTargetsPT, FootprintBasePTTargets, FootprintExileDeadCard,
 			FootprintDrawEachPlayer, FootprintDamagedPlayerExilesTop, FootprintExileTopEachPlayer, FootprintRemoveCounterFromSource, FootprintCopyTriggeringSpell, FootprintCreateTokenCopyOfSource, FootprintAddPhases,
-			FootprintIncreaseSpeed:
+			FootprintIncreaseSpeed, FootprintLeaverOpponentsDraw, FootprintLeaverOpponentsGainLife:
 		case FootprintNextSpellPromise:
 			// Nothing is picked as it resolves (#8746).
 		case FootprintAddMana:
@@ -5057,6 +5066,10 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		a.life[who] |= lifeDown
 		a.lifeLoss[who] += s.N
 		a.emit(EventChangeLife)
+	case FootprintLeaverOpponentsDraw, FootprintLeaverOpponentsGainLife:
+		if !g.addLeaverOpponentsStepLocked(a, t, s) {
+			return false
+		}
 	case FootprintDamagedPlayerMills:
 		// FootprintDamagedPlayerDiscards' player: no damage event, a
 		// target that isn't a player, or one who has left: refused.
