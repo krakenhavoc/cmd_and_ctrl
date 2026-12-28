@@ -148,6 +148,16 @@ export function activeTeamSeats(
   return seats.filter((s) => s.team === activeTeam).sort((a, b) => a.seat - b.seat);
 }
 
+/** Whether `seat` is the viewer's teammate: false for themselves and a spectator. */
+export function isTeammate(
+  seats: readonly PlayerView[],
+  viewerID: string | null,
+  seat: PlayerView,
+): boolean {
+  if (!viewerID || seat.id === viewerID || !seat.team) return false;
+  return seats.find((s) => s.id === viewerID)?.team === seat.team;
+}
+
 // Range of influence on the board (#8605, ADR 0250 §7). The server sends
 // each player's range as the other players within it (`in_range`, CR
 // 801.2c) and the opponents they may attack (`attack_neighbours`, CR

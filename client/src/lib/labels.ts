@@ -235,6 +235,13 @@ export const LABEL_SPECS = {
     owners: [`${BOARD}Hand.svelte`],
     doc: "the viewer's hand; the tutorial's read-hand, play-land and cast-creature steps anchor here",
   }),
+  teammateHand: label({
+    name: "teammate's hand",
+    kind: "aria",
+    role: "generic",
+    owners: [`${BOARD}Hand.svelte`],
+    doc: "the hand of a teammate of the viewer, which they may look at (CR 809.7, 810.5)",
+  }),
   lands: label({
     name: "lands",
     kind: "aria",

@@ -3762,7 +3762,12 @@
   style:--playing-as-color={actingAsOther && actingSeat ? seatColor(actingSeat.seat) : undefined}
   bind:this={sectionEl}
 >
-  <header class="bar" class:menu-in-bar={barMenuShown} class:spectating={isSpectator}>
+  <header
+    class="bar"
+    class:menu-in-bar={barMenuShown}
+    class:spectating={isSpectator}
+    class:with-teams={!!view?.teams?.length}
+  >
     <button class="ghost bar-nav" onclick={back}
       ><Icon name="chevronLeft" size={14} />
       {matchDraft ? L.draftBackToDraft : "Lobby"}</button
@@ -5048,6 +5053,21 @@
     }
     .bar.spectating .tag-spectator {
       order: 2;
+    }
+    /* #9354: the team life readout leaves no room for the voice link and
+       the rest at 820px. The game id gives way first; what still does not
+       fit takes a second row, its icons at the right end as ever. */
+    .bar.with-teams {
+      flex-wrap: wrap;
+      height: auto;
+      min-height: 44px;
+      row-gap: 4px;
+    }
+    .bar.with-teams :global(h1.crumb) {
+      display: none;
+    }
+    .bar.with-teams .bar-icons {
+      margin-left: auto;
     }
   }
   .ibtn {

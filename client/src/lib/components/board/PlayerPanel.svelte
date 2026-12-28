@@ -34,7 +34,7 @@
 
   import { commanderPortraitID } from "../../commanderPortrait";
   import { commanderDamageBadges } from "../../commanderDamageMark";
-  import { influenceMark, inRangeNames, starEnemyNames, starMark } from "../../teams";
+  import { influenceMark, inRangeNames, isTeammate, starEnemyNames, starMark } from "../../teams";
   import type {
     ActionPayload,
     ActionType,
@@ -1331,6 +1331,7 @@
       <Hand
         hand={seat.hand}
         {isSelf}
+        isTeammate={isTeammate(view.seats, viewerID, seat)}
         onPlayCard={(c) => onPlayCard(c)}
         // #1920: a dragged land goes the click path's way (no strict/auto_tap
         // stamp: there is nothing to pay), so the action is the same one.
