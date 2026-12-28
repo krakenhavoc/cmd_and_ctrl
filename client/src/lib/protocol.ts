@@ -5634,6 +5634,11 @@ export interface PurposeView {
   // attackers, or a death_payoff row's deaths (#9281), narrowed to one
   // creature subtype (Deeproot Waters "Merfolk").
   fires_subtype?: string;
+  // #9415: an "opponent_creature_enters" row takes this much life from the
+  // player whose creature entered (Blood Seeker 1); with any_player it fires on
+  // every other creature (Poisonbelly Ogre). Bot data.
+  enterer_loses_life?: number;
+  enterer_any_player?: boolean;
   // #7242: what a spell that only adds mana counts. Bot data.
   mana_counted?: string;
   mana_count_subtype?: string;

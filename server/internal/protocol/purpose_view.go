@@ -617,6 +617,13 @@ type PurposeView struct {
 	// DrawerAnyPlayer: the opponent_draw row fires on every player's draw,
 	// its controller's too (#6610). Not an amount.
 	DrawerAnyPlayer bool `json:"drawer_any_player,omitempty"`
+	// EntererLosesLife: an opponent_creature_enters row makes the opponent
+	// whose creature entered lose this much life, damage included (#9415).
+	// Priced ignores it.
+	EntererLosesLife int `json:"enterer_loses_life,omitempty"`
+	// EntererAnyPlayer: that row fires on every other creature, its
+	// controller's too (#9415). Not an amount.
+	EntererAnyPlayer bool `json:"enterer_any_player,omitempty"`
 	// ReflectsDamageOf: each creature of this subtype the row's controller
 	// controls deals the damage it is dealt to any target that isn't one
 	// (#6610): Wrathful Raptors "dinosaur". Priced ignores it.
@@ -1115,6 +1122,9 @@ func (p *PurposeView) Priced() bool {
 	// Nor who a draw punisher fires on, nor the damage a team reflects,
 	// which the swing reads (#6610, reflected_damage.go).
 	q.DrawerAnyPlayer, q.ReflectsDamageOf = false, ""
+	// Nor the life an opponent's entering creature costs it, which that
+	// opponent's own cast reads (#9415, entry_punisher.go).
+	q.EntererLosesLife, q.EntererAnyPlayer = 0, false
 	// Nor who an upkeep edict takes from, nor what a permanent needs to
 	// stay, which a creature's cast reads (#7617).
 	q.PlayerSacrifices, q.SacrificedWithout = "", ""
@@ -2321,6 +2331,8 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		DrawsAtPower:                p.DrawsAtPower,
 		UnlocksAtPower:              p.UnlocksAtPower,
 		DrawerAnyPlayer:             p.DrawerAnyPlayer,
+		EntererLosesLife:            p.EntererLosesLife,
+		EntererAnyPlayer:            p.EntererAnyPlayer,
 		ReflectsDamageOf:            p.ReflectsDamageOf,
 		LoseLifeThatMuch:            p.LoseLifeThatMuch,
 		GainLifeThatMuch:            p.GainLifeThatMuch,

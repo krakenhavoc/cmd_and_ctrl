@@ -1165,6 +1165,18 @@ type Purpose struct {
 	// whoever drew (#6610): Spiteful Visions. Refused without
 	// DrawerLosesLife.
 	DrawerAnyPlayer bool
+	// EntererLosesLife: on an opponent_creature_enters row, the opponent
+	// whose creature entered loses this much life, or is dealt this much
+	// damage (#9415): Blood Seeker 1. A "you may have that player lose" is
+	// declared too, since its controller takes it when it matters. Refused
+	// unless Fires is opponent_creature_enters. Not an amount for its
+	// controller, so a reader's proxy price stands.
+	EntererLosesLife int
+	// EntererAnyPlayer: an opponent_creature_enters row that fires on every
+	// other creature, its controller's too, and takes the EntererLosesLife
+	// from whoever controls it (#9415): Poisonbelly Ogre. Refused without
+	// EntererLosesLife.
+	EntererAnyPlayer bool
 	// ReflectsDamageOf: a triggered row that has each creature of this
 	// subtype its controller controls deal the damage it is dealt to any
 	// target, except one of that subtype (#6610): Wrathful Raptors
@@ -2121,6 +2133,11 @@ const (
 	// FiresCreatureEnters: once for each creature that enters under its
 	// controller's control (Tribute to the World Tree).
 	FiresCreatureEnters TriggerFrequency = "creature_enters"
+	// FiresOpponentCreatureEnters: once for each creature that enters
+	// under the control of an opponent of its controller (#9415; Blood
+	// Seeker's "whenever a creature an opponent controls enters"). The
+	// row's EntererLosesLife is what one firing takes from that opponent.
+	FiresOpponentCreatureEnters TriggerFrequency = "opponent_creature_enters"
 	// FiresLifeGain: once for each life-gain event of its controller's
 	// (CR 119.9; Sanguine Bond).
 	FiresLifeGain TriggerFrequency = "life_gain"
@@ -2312,7 +2329,7 @@ func (c TriggerCondition) Known() bool {
 func (f TriggerFrequency) Known() bool {
 	switch f {
 	case FiresYourUpkeep, FiresOpponentUpkeep, FiresEachUpkeep, FiresYourFirstMain, FiresOpponentDraw, FiresCombatDamageToPlayer, FiresCreatureEnters, FiresLifeGain, FiresSelfAttacks, FiresYouSurveil, FiresYouAttack, FiresYouAttackPlayer, FiresSelfDies, FiresSelfLeaves, FiresCreatureAttacks, FiresPlayerAttacks, FiresSaddledAttacks, FiresYourCombat, FiresYourEndStep, FiresOpponentSacrifice, FiresOpponentCast, FiresBecomesLevel, FiresYouCast, FiresYouDraw, FiresOpponentArtifactDies, FiresOpponentCreatureDies, FiresOpponentSearch, FiresCountersOnSelf, FiresOpponentLosesLife, FiresOpponentSecondDraw, FiresYourNontokenCreatureDies, FiresOpponentNontokenCreatureDies, FiresNontokenCreatureDies,
-		FiresHostAttacks, FiresSelfDamaged, FiresSelfUntaps, FiresYourCreatureCardBinned, FiresYouSacrificeClue, FiresYourCardBinned:
+		FiresOpponentCreatureEnters, FiresHostAttacks, FiresSelfDamaged, FiresSelfUntaps, FiresYourCreatureCardBinned, FiresYouSacrificeClue, FiresYourCardBinned:
 		return true
 	}
 	return false
@@ -4205,6 +4222,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 	out.SparesDrawStepDraw = p.SparesDrawStepDraw
 	out.UnlocksAtPower = max(p.UnlocksAtPower, o.UnlocksAtPower)
 	out.DrawerAnyPlayer = p.DrawerAnyPlayer
+	out.EntererLosesLife, out.EntererAnyPlayer = p.EntererLosesLife, p.EntererAnyPlayer
 	out.GainLifeThatMuch = p.GainLifeThatMuch
 	out.ReflectsDamageOf = cmp.Or(p.ReflectsDamageOf, o.ReflectsDamageOf)
 	out.SacrificerPoison, out.SacrificedNoncreatureToken = p.SacrificerPoison, p.SacrificedNoncreatureToken
@@ -4221,6 +4239,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		out.Fires, out.EnteringCounters, out.DrawsAtPower, out.LoseLifeThatMuch, out.DrawerLosesLife = o.Fires, o.EnteringCounters, o.DrawsAtPower, o.LoseLifeThatMuch, o.DrawerLosesLife
 		out.EnteringDamage = o.EnteringDamage
 		out.DrawerAnyPlayer = o.DrawerAnyPlayer
+		out.EntererLosesLife, out.EntererAnyPlayer = o.EntererLosesLife, o.EntererAnyPlayer
 		out.GainLifeThatMuch = o.GainLifeThatMuch
 		out.SacrificerPoison, out.SacrificedNoncreatureToken = o.SacrificerPoison, o.SacrificedNoncreatureToken
 		out.CastSpells = o.CastSpells

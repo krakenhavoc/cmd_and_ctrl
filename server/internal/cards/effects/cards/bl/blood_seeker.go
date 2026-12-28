@@ -32,6 +32,7 @@ func init() {
 				c, ok := g.LookupCardForEffect(ev.CardID)
 				return ok && c.IsCreature() && g.IsOpponent(source.Controller, c.Controller) // data127 (#8738): CR 102.3, a teammate is no opponent
 			},
+			Purpose:        game.Purpose{Fires: game.FiresOpponentCreatureEnters, EntererLosesLife: 1},
 			Key:            "Blood Seeker — that player loses 1 life",
 			Effect:         effects.ThatPlayerLosesOneLife,
 			OptionalPrompt: &game.TriggerOptionalPrompt{Question: "Blood Seeker — that player loses 1 life?"},

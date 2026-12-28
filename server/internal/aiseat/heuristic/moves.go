@@ -57,7 +57,10 @@ func (p *Policy) valueOf(st *state, m legal.Move) (float64, string) {
 	v, reason := p.valueBeforePunish(st, m)
 	// #9045 (target_punish.go): and what its targets' own "becomes the
 	// target" triggers take from the bot.
-	return p.chargeTargetPunish(st, m, v, reason)
+	v, reason = p.chargeTargetPunish(st, m, v, reason)
+	// #9415 (entry_punisher.go): and a creature whose entering is the bot's
+	// last life under an opponent's Blood Seeker.
+	return p.refuseFatalEntry(st, m, v, reason)
 }
 
 // valueBeforePunish is valueOf before the life the move's targets charge.

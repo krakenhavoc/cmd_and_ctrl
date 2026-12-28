@@ -3649,6 +3649,12 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   controller ([#8206](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8206)),
   so its `AppliesTo` must match no draw of its controller's
   (`TestOpponentDrawRowsMatchOnlyTheirFilter`, `effects/tests/to`).
+  "Whenever a creature an opponent controls enters, [you may have] that
+  player lose 1 life" is `game.Purpose{Fires: game.FiresOpponentCreatureEnters,
+  EntererLosesLife: 1}` (Blood Seeker), and "whenever another creature
+  enters, its controller loses 1 life" adds `EntererAnyPlayer` (Poisonbelly
+  Ogre). Damage to that player is declared the same way
+  ([#9415](https://github.com/krakenhavoc/cmd_and_ctrl/issues/9415)).
   Likewise a `FiresCountersOnSelf` row ("whenever one or more +1/+1
   counters are put on this creature", Exemplar of Light) is no reactor to
   a batch that puts counters only on other permanents
