@@ -18,14 +18,13 @@ import (
 // whose price is the spell's own mana cost (AdditionalCost.
 // ManaCostIsSpellCost, written in as the grant is filed); the trigger that
 // copies the spell once per payment is the spell's own
-// (game/granted_replicate.go). A copy of a permanent spell
-// becomes a token as it resolves (CR 707.10, CR 111.13).
+// (game/granted_replicate.go). A copy of a permanent spell becomes a token
+// as it resolves (CR 707.10, CR 111.13).
 //
 // A Hatchery Sliver cast with another one out has replicate twice (CR
-// 702.56b), both {1}{G}: the engine files one replicate cost per spell, and
-// paying it n times copies it n times, which is what two instances paid
-// n/2 times each would copy. Two Hatchery
-// Slivers on the battlefield give a Sliver spell one replicate cost.
+// 702.56b), both {1}{G}: the card's own cost and the granted one are each
+// offered, paid and triggered apart. Two Hatchery Slivers on the
+// battlefield give a Sliver spell one replicate cost.
 //
 // No simplification.
 func init() {

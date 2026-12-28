@@ -2,6 +2,7 @@ package testsg
 
 import (
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/google/uuid"
@@ -191,5 +192,83 @@ func TestRetiredGrantedReplicateRowsStayForOldSaves(t *testing.T) {
 	gccResolveAll(t, g, me)
 	if lost := before - opp.Life; lost != 9 {
 		t.Errorf("the opponent lost %d, want 9: the spell and the two copies of the restored trigger", lost)
+	}
+}
+
+// gccTriggers puts the waiting triggers on the stack and counts the ones
+// whose label ends in `suffix`.
+func gccTriggers(t *testing.T, g *game.Game, suffix string) int {
+	t.Helper()
+	if effectstest.TriggerOrderPrompt(g) != nil {
+		effectstest.AnswerTriggerOrderInOfferedOrder(t, g)
+	}
+	n := 0
+	for _, it := range g.StackMeta {
+		if it.Kind == game.StackItemTriggered && strings.HasSuffix(it.Label, suffix) {
+			n++
+		}
+	}
+	return n
+}
+
+// CR 702.56b, and Djinn Illuminatus's ruling: "If you cast a spell that
+// already has replicate while you have this creature on the battlefield, the
+// spell will have two replicate abilities […] You may use either ability, or
+// both abilities, to replicate the spell."
+func TestAPrintedReplicateStandsBesideTheDjinns(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me, opp := g.Seats[0], g.Seats[1]
+	effectstest.AdvanceToMain(t, g)
+	gccDjinn(g, me)
+	pyro := effectstest.TrekB39Hand(g, me, "Pyromatics", "Instant", "{1}{R}", "9c01e2a6-61e7-455c-b09f-8c0de2266782", 0, 0)
+	if keys := gccOffered(g, me, pyro); !slices.Equal(keys, []string{game.ReplicateKey, game.ReplicateKey}) {
+		t.Fatalf("Pyromatics under the Djinn is offered %v, want two replicate costs", keys)
+	}
+	before := opp.Life
+	effectstest.FloatMana(t, g, me, "{R}{R}{R}{R}{R}{R}{R}{R}")
+	if err := gccCast(t, g, me, pyro, game.CastSpellParams{OptionalCosts: []int{0, 1, 1}}); err != nil {
+		t.Fatalf("cast paying both replicate costs: %v", err)
+	}
+	if n := gccTriggers(t, g, "— replicate") + gccTriggers(t, g, "— replicate: copy it"); n != 2 {
+		t.Errorf("%d replicate triggers, want 2", n)
+	}
+	gccResolveAll(t, g, me)
+	if lost := before - opp.Life; lost != 4 {
+		t.Errorf("the opponent lost %d, want 4: the spell and three copies", lost)
+	}
+}
+
+// CR 702.153b: "If a spell has multiple instances of casualty, each is paid
+// separately and triggers based on the payments made for it, not any other
+// instance of casualty." Light 'Em Up prints casualty 2 and Silverquill
+// gives it casualty 1.
+func TestAPrintedCasualtyStandsBesideSilverquills(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me, opp := g.Seats[0], g.Seats[1]
+	effectstest.AdvanceToMain(t, g)
+	effectstest.PushCatalogPermanent(g, me.ID, "Silverquill, the Disputant", "Legendary Creature — Elder Dragon", gccSilverquillOracle, false)
+	bear := effectstest.PushVanillaCreature(g, me.ID, "Bear", 2, 2)
+	elf := effectstest.PushVanillaCreature(g, me.ID, "Elf", 1, 1)
+	wall := effectstest.PushVanillaCreature(g, opp.ID, "Wall", 0, 6)
+	spell := effectstest.TrekB39Hand(g, me, "Light 'Em Up", "Sorcery", "{1}{R}", "c6932bcf-d66b-42c1-8ca4-6a4573e0f6bf", 0, 0)
+	if keys := gccOffered(g, me, spell); !slices.Equal(keys, []string{game.CasualtyKey, game.CasualtyKey}) {
+		t.Fatalf("Light 'Em Up under Silverquill is offered %v, want two casualty costs", keys)
+	}
+	cast := func(sacrifice ...uuid.UUID) error {
+		effectstest.FloatMana(t, g, me, "{R}{R}")
+		return g.CastSpell(me.ID, spell, game.CastSpellParams{Strict: true, OptionalCosts: []int{0, 1}, SacrificeIDs: sacrifice,
+			Targets: []game.TargetRef{{Kind: game.TargetCard, ID: wall}}})
+	}
+	if err := cast(bear); err == nil {
+		t.Fatal("one creature paid both casualty costs")
+	}
+	if err := cast(elf, bear); err == nil {
+		t.Fatal("a 1/1 paid the printed casualty 2")
+	}
+	if err := cast(bear, elf); err != nil {
+		t.Fatalf("cast paying both casualty costs: %v", err)
+	}
+	if n := gccTriggers(t, g, "— casualty: copy it"); n != 2 {
+		t.Errorf("%d casualty triggers, want 2", n)
 	}
 }
