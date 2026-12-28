@@ -1171,10 +1171,11 @@ type AttackConfig struct {
 	// has a card in hand and open mana that makes a pump colour, is priced
 	// again pumped, and AttackTrickShare of what that adds is charged. It
 	// reads only public information: the hand count, the untapped mana
-	// sources and the commanders' colours. On in
-	// DefaultConfig; off in BaselineConfig and
-	// `heuristic-without:AttackTrickRisk`, where blockers are read at
-	// their printed stats.
+	// sources and the commanders' colours. Off in DefaultConfig and
+	// BaselineConfig, where blockers are read at their printed stats:
+	// 288 curated games against it found no difference (#9451,
+	// docs/bot-measurements/9451-an-attack-weighs-the-defenders-pump.md).
+	// `heuristic-with:AttackTrickRisk` seats it.
 	AttackTrickRisk bool
 	// AttackTrickShare is the chance AttackTrickRisk gives the pump,
 	// BlockTrickShare's attacking twin.
@@ -1474,8 +1475,9 @@ func attackDefaults(c *AttackConfig) {
 	c.PriceGoadRows = true
 	// #8699: Satya's copy of Pyrogoyf deals its power twice.
 	c.AttackCopyEntry = true
-	// #8362 look-ahead: a pump on the blocker a defender has mana for.
-	c.AttackTrickRisk = true
+	// #8362 look-ahead (#9451): the pump on the blocker a defender has
+	// mana for. Off: no difference in games; the share and pump size are
+	// set so heuristic-with:AttackTrickRisk runs as measured.
 	c.AttackTrickShare = 0.25
 	c.AttackTrickPump = 2
 }
