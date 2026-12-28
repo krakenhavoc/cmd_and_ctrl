@@ -613,6 +613,14 @@ Charismatic Conqueror's "they may tap that permanent. If they don't, you create
 a 1/1". A bot weighs the tap against the token. Both are omitted when the
 prompt declares none.
 
+**Sacrifice hint (#9827):** a `confirm` pending choice may carry
+`accept_sacrifices: ["<instance id>", …]`, the chooser's own permanents that
+could pay its "yes", and `accept_sacrifice_count: N`, how many of them the
+"yes" sacrifices: a sacrifice ward's "sacrifice a permanent with mana value 1 or
+greater, or it is countered" (Ulamog's Dreadsire). Which of them goes is the
+pick that follows the "yes". A bot weighs the cheapest of them against what the
+countered item would have done. Both are omitted when the prompt declares none.
+
 **Hand-exile hint (#7530):** a `confirm` pending choice may carry
 `accept_exiles_hand: true` when its "yes" exiles the chooser's whole hand and
 then draws `accept_draws` cards: Wheel of Potential's "exile your hand and draw
