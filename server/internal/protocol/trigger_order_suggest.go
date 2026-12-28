@@ -158,6 +158,15 @@ import (
 
 // TriggerTraits is what one pending trigger does and reads, for ordering.
 type TriggerTraits struct {
+	// StarWins is, at a Star table, a trigger that can take out a player
+	// whose leaving gives its controller both enemies out, which ends the
+	// game with its controller the winner (ADR 0252 §3, #9686).
+	// StarHandsWin is one that can take out a player whose leaving gives
+	// another player still in the game both enemies out: that player
+	// wins. Read from the prompt's takes_out and the seats' star_enemies
+	// (StarDepartureTraits), not from the trigger's text.
+	StarWins       bool
+	StarHandsWin   bool
 	MakesTokens    bool
 	MakesCreatures bool
 	MakesCounters  bool
@@ -2979,6 +2988,20 @@ type triggerOrderRule struct {
 }
 
 var triggerOrderRules = []triggerOrderRule{
+	{"the hit that wins you the Star game first", func(a, b TriggerTraits, _ int) float64 {
+		// #9686: the first departure that leaves a player with both
+		// enemies out ends a Star game (ADR 0252 §3), and the state-based
+		// actions run between the resolutions (CR 704.3), so the rest of
+		// the batch never resolves. Weighed above every other rule: no
+		// token or card later in the batch is worth the game.
+		return 100 * b2f(a.StarWins && !b.StarWins)
+	}},
+	{"a hit that hands another player the Star game last", func(a, b TriggerTraits, _ int) float64 {
+		// #9686: Hellrider's ping at an ally whose departure completes
+		// another seat's pair goes after the ping at its controller's last
+		// enemy, or the other seat wins first.
+		return 100 * b2f(b.StarHandsWin && !a.StarHandsWin)
+	}},
 	{"a copy of every trigger before the triggers it copies", func(a, b TriggerTraits, _ int) float64 {
 		// #6862: whatever resolves before Ulalek's trigger is not
 		// there to copy. Weighed above the other rules: the copy
@@ -4031,6 +4054,7 @@ func stampTriggerOrderSuggestions(v *GameView) {
 			}
 			traits[i] = read.of(v, item)
 			traits[i].Graveyard, traits[i].HandEmpty = yard, handEmpty
+			StarDepartureTraits(v, owner, c.TriggerOptions[n-1-i].TakesOut, &traits[i])
 			items[i] = item
 		}
 		withinFirstResolutions(items, traits)
@@ -4055,6 +4079,63 @@ func stampTriggerOrderSuggestions(v *GameView) {
 			c.TriggerOrderSuggestedWhy = TriggerOrderSuggestedWhy(ordered, life)
 		}
 	}
+}
+
+// StarDepartureTraits sets t.StarWins and t.StarHandsWin from the
+// players a trigger can take out (its option's takes_out, #9686): a
+// player whose leaving, by itself, gives owner both enemies out is a win,
+// and one whose leaving gives another player still in the game both
+// enemies out hands that player the win (ADR 0252 §3). Both read the
+// seats' star_enemies and who has left, so at any other table, where
+// takes_out is absent, neither is set.
+func StarDepartureTraits(v *GameView, owner string, takesOut []string, t *TriggerTraits) {
+	if v == nil || len(takesOut) == 0 {
+		return
+	}
+	seat := map[string]*PlayerView{}
+	for i := range v.Seats {
+		seat[v.Seats[i].ID] = &v.Seats[i]
+	}
+	for _, p := range takesOut {
+		for i := range v.Seats {
+			w := &v.Seats[i]
+			if w.Eliminated || w.ID == p || len(w.StarEnemies) != 2 {
+				continue
+			}
+			e0, e1 := w.StarEnemies[0], w.StarEnemies[1]
+			if e1 == p {
+				e0, e1 = e1, e0
+			}
+			if e0 != p {
+				continue
+			}
+			if other := seat[e1]; other == nil || !other.Eliminated {
+				continue
+			}
+			if w.ID == owner {
+				t.StarWins = true
+			} else {
+				t.StarHandsWin = true
+			}
+		}
+	}
+}
+
+// TriggerOptionTakesOut is the takes_out of the trigger id on v's open
+// trigger-order prompt, or nil.
+func TriggerOptionTakesOut(v *GameView, id string) []string {
+	for ci := range v.PendingChoices {
+		c := &v.PendingChoices[ci]
+		if c.Kind != "trigger_order" {
+			continue
+		}
+		for i := range c.TriggerOptions {
+			if c.TriggerOptions[i].ID == id {
+				return c.TriggerOptions[i].TakesOut
+			}
+		}
+	}
+	return nil
 }
 
 // withinFirstResolutions reads a "the first or second time this ability
