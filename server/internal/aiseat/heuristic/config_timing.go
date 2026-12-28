@@ -286,6 +286,15 @@ type TimingConfig struct {
 	// activation in the bot's own combat left a held Ancient Stone Idol
 	// uncastable for five rounds.
 	TakeKeepsFlashMana bool
+	// FlashHoldKeepsOtherCasts makes a cast of the flash card the window
+	// holds, at another price worth less than the held cast (an emerge
+	// cost that sacrifices a creature), wait with it
+	// (flash_hold_same_card.go, #9887). Off,
+	// `heuristic-without:FlashHoldKeepsOtherCasts`, the bot held
+	// Hullbreaker Horror in its main phase and emerged it off its
+	// commander at its own beginning of combat. On in DefaultConfig; off in
+	// BaselineConfig.
+	FlashHoldKeepsOtherCasts bool
 	// InstantKeepsHeldX makes an instant-speed cast, activation or mana
 	// sink wait when it would shrink the X of a draw held for the end step
 	// before the bot's turn (Pull from Tomorrow) by more than it is worth
@@ -605,6 +614,8 @@ func timingDefaults(c *TimingConfig) {
 	c.InstantKeepsHeldMana = true
 	// #8268: and the mana of a held flash creature.
 	c.TakeKeepsFlashMana = true
+	// #9887: and a cheaper cast of the held flash card waits with it.
+	c.FlashHoldKeepsOtherCasts = true
 	// #6770: an instant-speed spend keeps a held X draw's X.
 	c.InstantKeepsHeldX = true
 	// #7115: a special action does not spend a held answer's mana.
@@ -712,6 +723,7 @@ func timingBaseline(c *TimingConfig) {
 	c.HoldCounterReadsGas = false
 	c.InstantKeepsHeldMana = false
 	c.TakeKeepsFlashMana = false
+	c.FlashHoldKeepsOtherCasts = false
 	c.InstantKeepsHeldX = false
 	c.HoldUpChargesSpecials = false
 	c.FetchForEndStepDraw = false

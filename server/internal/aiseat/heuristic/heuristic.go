@@ -1820,6 +1820,11 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 		// #8268 (flash_hold_take.go): or the held flash creature's.
 		take = -1
 	}
+	if p.takeCastsHeldFlashCard(moves, take, takeVal, heldFlash, heldFlashVal) {
+		// #9887 (flash_hold_same_card.go): nor is the held card cast at
+		// a worse price.
+		take = -1
+	}
 	if p.activationSpendsNinjaHold(st, moves, take, takeVal, heldNinja, heldNinjaVal) {
 		// #8190 (ninja_hold.go): the activation spends the mana a cast
 		// held for this combat's ninjutsu needs.
