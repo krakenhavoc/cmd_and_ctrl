@@ -9879,3 +9879,34 @@ Tests: `effects/tests/to/trigger_independence_final_chapter_test.go`, and the `D
 
 **Back-out.** Dropping `addSagaSacrificeLocked`'s call brings the first gap back; Gregor's row can go back to a closure,
 which asks.
+
+## Amendment 2026-12-28 (hundred and seventeenth) — at a Star table, two lethal hits on different players ask when one departure ends the game (#9685) · Accepted · S75
+
+Elsewhere, two items that can each take a different player out of the game leave the same table in either order: both
+players leave, and the batch ends the same way. A Star game (ADR 0252 §3) ends with the first departure that leaves a
+player with both enemies out. `starEnemiesOutWinLocked` runs after every batch of departures, and the state-based
+actions run between resolutions (CR 704.3), so the batch stops where that departure happens. Hellrider pinging its
+controller's last enemy and an ally whose departure completes another seat's pair was put on the stack in declared order.
+That order decided the winner, and no prompt opened: the two pings are copies of one trigger, and a mixed batch read
+"another loss of life is the same either way".
+
+`starDepartureOrderLocked` (`game/star_trigger_order.go`) now asks, with reason `elimination`. It asks when one item can
+take out a player whose departure by itself ends the game (`starDepartureEndsGameLocked`: that player is one enemy of
+someone still in the game whose other enemy has left), and another item can take out a different player. It runs in
+`triggerOrderConflictLocked`, beside the controller-elimination rule, and in `identicalBatchOrderShowsLocked` for
+copies of one trigger. Two copies that lower the same players' life by the same amounts (`sameLifeLoweredCopies`)
+are passed over. A "can't win the game" gate isn't read, so the batch asks either way. Off a Star table nothing changes.
+
+APNAP placement at five seats needed no change: `triggerDrainSeatsLocked` walks every seat from the active player in
+turn order, and skips a departed seat without the seats closing up.
+
+Which order the prompt suggests (the item that completes its controller's own pair first) is #9686: the suggestion and
+the bot still keep the declared order.
+
+### Tests
+
+`game/star_trigger_order_test.go` (APNAP across five seats, reversed and with a seat out; the rule's three cases; a
+four-seat table unchanged) and `effects/tests/to/trigger_order_star_trig127_test.go` (Hellrider at a Star table:
+asks with an enemy and an ally at 1 life and an enemy out; doesn't with nobody out, or with nobody at 1 life).
+
+**Back-out.** Removing the two `starDepartureOrderLocked` calls brings the old answer back.
