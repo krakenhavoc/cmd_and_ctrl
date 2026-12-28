@@ -5553,6 +5553,12 @@ it is sure to make each time it resolves (Pitiless Plunderer `1`).
 The server reads it off the events the row watches; it is absent on every
 other row, additive, `v` unmoved, no snapshot change, and bot data a client
 may ignore.
+**`ability_rows[i].landfall`** (#8300) is `true` on a triggered row that
+triggers as a land enters under its controller's control ("landfall —
+whenever a land you control enters": Lotus Cobra, Moraug, Fury of Akoum).
+The server reads it off the entry filter the row declares; a row that
+declares none leaves it out. Absent on every other row, additive, `v`
+unmoved, no snapshot change, and bot data a client may ignore.
 **`ability_rows[i].taps_artifacts`** is on a
 static row that makes artifacts enter tapped, Treasures included: `"all"`
 (Root Maze) or `"opponents"`, relative to the row's controller (Kismet,

@@ -4534,7 +4534,8 @@ const (
 	// ExtraCombatUntapped: every creature its controller controls is
 	// untapped by it and can attack in the added combat, whether it
 	// attacked this turn or stayed home (#8300: Aggravated Assault's
-	// "untap all creatures you control"). Before the turn's first combat
+	// "untap all creatures you control", and Moraug, Fury of Akoum's
+	// landfall row, whose added combat untaps them as it begins). Before the turn's first combat
 	// the added combat only comes first, so it is worth nothing there.
 	ExtraCombatUntapped ExtraCombatAttackers = "untapped"
 	// ExtraCombatEachCombat: the creatures that attacked this turn are

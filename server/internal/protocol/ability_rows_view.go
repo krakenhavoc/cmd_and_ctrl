@@ -69,6 +69,11 @@ type AbilityRowView struct {
 	// (game.AbilityRow.Chaos, CR 311.7, #8337): Academy at Tolaria
 	// West's "discard your hand". Absent on every other row.
 	Chaos bool `json:"chaos,omitempty"`
+	// Landfall is true on a triggered row that triggers as a land enters
+	// under its controller's control (game.AbilityRow.Landfall, #8300):
+	// Moraug, Fury of Akoum's added combat, Lotus Cobra's mana. Absent on
+	// every other row.
+	Landfall bool `json:"landfall,omitempty"`
 	// TapsArtifacts is on a static row that makes artifacts enter tapped
 	// (game.AbilityRow.TapsArtifacts, #7871): "all" (Root Maze) or
 	// "opponents", relative to the row's controller (Kismet). Absent on
@@ -182,7 +187,7 @@ func viewOfAbilityRowList(rows []game.AbilityRow) []AbilityRowView {
 	}
 	out := make([]AbilityRowView, len(rows))
 	for i, r := range rows {
-		out[i] = AbilityRowView{Kind: string(r.Kind), Label: r.Label, Purpose: viewOfPurpose(r.Purpose), Exert: string(r.Exert), Dies: r.Dies, DamagedPayoff: r.DamagedPayoff, Enters: r.Enters, OwnEntry: r.OwnEntry, Spent: r.Spent, HostTrigger: string(r.HostTrigger), EntersTreasures: r.EntersTreasures, DeathTreasures: r.DeathTreasures, Chaos: r.Chaos, TapsArtifacts: string(r.TapsArtifacts), SacrificeOutlet: r.SacrificeOutlet, SacrificeSelf: r.SacrificeSelf, StopsDeaths: viewOfDeathStop(r.StopsDeaths), Discounts: viewOfSpellDiscount(r.Discounts), GrantsKeywords: viewOfGrants(r.GrantsKeywords), LocksOpponentsOnYourTurn: r.LocksOpponentsOnYourTurn, InGraveyard: r.InGraveyard}
+		out[i] = AbilityRowView{Kind: string(r.Kind), Label: r.Label, Purpose: viewOfPurpose(r.Purpose), Exert: string(r.Exert), Dies: r.Dies, DamagedPayoff: r.DamagedPayoff, Enters: r.Enters, OwnEntry: r.OwnEntry, Spent: r.Spent, HostTrigger: string(r.HostTrigger), EntersTreasures: r.EntersTreasures, DeathTreasures: r.DeathTreasures, Chaos: r.Chaos, Landfall: r.Landfall, TapsArtifacts: string(r.TapsArtifacts), SacrificeOutlet: r.SacrificeOutlet, SacrificeSelf: r.SacrificeSelf, StopsDeaths: viewOfDeathStop(r.StopsDeaths), Discounts: viewOfSpellDiscount(r.Discounts), GrantsKeywords: viewOfGrants(r.GrantsKeywords), LocksOpponentsOnYourTurn: r.LocksOpponentsOnYourTurn, InGraveyard: r.InGraveyard}
 	}
 	return out
 }

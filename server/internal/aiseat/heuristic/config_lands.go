@@ -530,6 +530,13 @@ type LandConfig struct {
 	// land triggers it (landfall_first.go, #6765). On in DefaultConfig;
 	// off in BaselineConfig and the arena's `heuristic-landbeforepayoff`.
 	LandfallPayoffFirst bool
+	// LandfallCombatPayoffFirst lets LandfallPayoffFirst and
+	// LandfallPayoffBeforeRamp read a landfall row that adds a combat
+	// phase and declares who attacks in it (landfall_combat.go, #8300:
+	// Moraug, Fury of Akoum), so Moraug goes down before the land drop
+	// and the land adds its combat. Off, such a row is no landfall
+	// payoff, as before. On in DefaultConfig; off in BaselineConfig.
+	LandfallCombatPayoffFirst bool
 	// LandfallPayoffBeforeRamp casts a permanent with a declared landfall
 	// row before the bot's own spell that puts lands onto the battlefield
 	// (Three Visits before Tatyova, Benthic Druid), when the turn's mana
@@ -920,6 +927,8 @@ func landDefaults(c *LandConfig) {
 	c.RampFirstBeforeDraws = true
 	// #6765: a landfall payoff before the land drop.
 	c.LandfallPayoffFirst = true
+	// #8300: and a landfall row's added combat (Moraug).
+	c.LandfallCombatPayoffFirst = true
 	c.LandfallPayoffBeforeRamp = true
 	// #7654: a draw for the land drop that pays for the other cast.
 	c.DrawForLandFirst = true
@@ -1071,6 +1080,7 @@ func landBaseline(c *LandConfig) {
 	c.RampFirstRoundOne = false
 	c.RampFirstBeforeDraws = false
 	c.LandfallPayoffFirst = false
+	c.LandfallCombatPayoffFirst = false
 	c.LandfallPayoffBeforeRamp = false
 	c.DrawForLandFirst = false
 	c.LandfallPayoffBySpend = false
