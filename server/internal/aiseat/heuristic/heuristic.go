@@ -118,6 +118,9 @@ type Policy struct {
 	// mayYesThisTurn is how often the policy answered yes to each "you
 	// may" trigger prompt this turn, by its words (optional_loop.go).
 	mayYesThisTurn *turnPickCounts
+	// tapNoThisTurn is how often the policy declined each opposing card's
+	// tap offer this turn (tap_offer_loop.go, #9254).
+	tapNoThisTurn *turnPickCounts
 	// loopPicksThisTurn is how often the policy picked each target of
 	// each pick_target prompt of its own this turn, by the prompt's words
 	// (target_loop.go).
@@ -1012,6 +1015,7 @@ func (p *Policy) decideAll(ctx context.Context, in aiseat.Input) (aiseat.Decisio
 		d := p.decideChoice(ctx, st, in.Moves)
 		p.noteBeneficialPick(st, in.Moves, d)
 		p.noteMayYes(st, in.Moves, d)
+		p.noteTapNo(st, in.Moves, d)
 		p.noteLoopPick(st, in.Moves, d)
 		p.noteOrderedTop(st, in.Moves, d)
 		return d, nil, nil
