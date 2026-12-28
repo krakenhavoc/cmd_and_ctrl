@@ -245,7 +245,9 @@ type AutoTapPlanEntry struct {
 	// Life is the life the payment pays as part of the ability's cost
 	// (Mana Confluence's "Pay 1 life", #2392), and Damage the damage its
 	// rider deals the controller after the mana (a painland's coloured
-	// half, Ancient Tomb). Zero for a painless source.
+	// half, Ancient Tomb), with the life its tap costs through a trigger
+	// (City of Brass) or another permanent's toll (Manabarbs), tap96.
+	// Zero for a painless source.
 	Life   int
 	Damage int
 	// Energy is the energy the payment pays as part of the ability's
@@ -298,6 +300,9 @@ func (g *Game) describePlanLocked(controller uuid.UUID, plan tapPlan, spend Mana
 	}
 	p := g.playerByIDLocked(controller)
 	out := make([]AutoTapPlanEntry, 0, len(plan))
+	// tap96: the tolls the planner priced, read as it reads them.
+	tolls := g.tapTollsLocked(controller)
+	ownTurn := g.IsActiveTeamPlayerLocked(controller)
 	for _, planned := range plan {
 		entry := AutoTapPlanEntry{CardID: planned.CardID}
 		if c, ok := g.cardInZoneLocked(g.Battlefield, planned.CardID); ok {
@@ -309,6 +314,14 @@ func (g *Game) describePlanLocked(controller uuid.UUID, plan tapPlan, spend Mana
 				entry.Exiles = ab.ExileSelf
 				entry.OncePerTurn = autoTapFreeOncePerTurn(*ab)
 				entry.Life, entry.Damage = ab.LifeCost, ab.RiderSelfDamage
+				// tap96: and the life the tap costs after the mana, which
+				// the planner books as pain too (tapSource.Pain): City of
+				// Brass's own trigger (#6994), another permanent's toll
+				// (#8386: Manabarbs, Tember City) and a life gain a
+				// replacement turns into a loss. The preview listed City
+				// of Brass as costing nothing.
+				entry.Damage += tapTriggerSelfDamage(&c, ab) + tapTollDamage(tolls, c, ab, controller, ownTurn) +
+					g.selfLifeGainLossLocked(controller, c.InstanceID, ab)
 				entry.Energy = ab.EnergyCost
 			}
 			out = append(out, entry)
@@ -1096,6 +1109,16 @@ func sortTapSources(sources []tapSource) {
 		// key, so it never reaches past a Spawn. Inert outside the tier.
 		if sources[i].SacrificesLand != sources[j].SacrificesLand {
 			return !sources[i].SacrificesLand
+		}
+		// tap96: and among those, a source this activation leaves on the
+		// battlefield before one it sacrifices. Two depletion lands
+		// (#8134) share every key above, so a Gemstone Mine on its last
+		// mining counter was sacrificed for a {U} its neighbour with
+		// three could pay, and the board lost a land it needn't have.
+		// Below the land key, so a Treasure still goes before a Mine's
+		// counter, as tap51 has it.
+		if sources[i].Sacrifices != sources[j].Sacrifices {
+			return !sources[i].Sacrifices
 		}
 		// #2392: a source that costs life after every painless one,
 		// frozen included, and before every sacrificed one (tested
@@ -3514,6 +3537,7 @@ func sameGenericGroup(a, b tapSource) bool {
 		a.lastResort() == b.lastResort() &&
 		a.SacrificesCreature == b.SacrificesCreature &&
 		a.SacrificesLand == b.SacrificesLand &&
+		a.Sacrifices == b.Sacrifices &&
 		a.costTier() == b.costTier() &&
 		a.Energy == b.Energy &&
 		a.Pain == b.Pain &&
@@ -3914,6 +3938,7 @@ type genericRank struct {
 	sacrifices bool
 	creature   bool
 	land       bool // tap51: a sacrificed land, after a Treasure
+	gone       bool // tap96: the activation sacrifices the source
 	frozen     bool
 	pain       int
 	energy     int
@@ -3943,6 +3968,7 @@ func genericRankOf(i int, s tapSource, tier int) genericRank {
 		sacrifices: s.lastResort(),
 		creature:   s.SacrificesCreature,
 		land:       s.SacrificesLand,
+		gone:       s.Sacrifices,
 		frozen:     s.Frozen,
 		pain:       s.Pain,
 		energy:     s.Energy,
@@ -4048,6 +4074,10 @@ func cmpGenericAbove(a, b genericRank) int {
 	}
 	// tap51 (#8266): the land sub-tier, as in the coloured comparator.
 	if c := firstIf(!a.land, !b.land); c != 0 {
+		return c
+	}
+	// tap96: the sacrifice sub-tier, as in the coloured comparator.
+	if c := firstIf(!a.gone, !b.gone); c != 0 {
 		return c
 	}
 	// #2392: the pain tier, in the same place as in the coloured

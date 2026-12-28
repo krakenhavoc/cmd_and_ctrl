@@ -3078,7 +3078,12 @@ is (`battlefield`, or `hand` for a Spirit Guide, #1228); `tap`,
 `sacrifice` and `exile` say which components paying with it takes: a
 land is `tap`, a Treasure `tap` + `sacrifice`, a Gold or an Eldrazi
 Spawn `sacrifice` alone (#1242 — it is never tapped), a Spirit Guide
-`exile`. `name` is the card's name; the preview is only answered for
+`exile`. `life` is the life its cost pays (Mana Confluence) and `damage` the
+life the tap costs after the mana (#2392): a painland's coloured half,
+Ancient Tomb, City of Brass's own trigger and another permanent's toll
+such as Manabarbs (tap96), the same amounts the auto-tapper's pain
+budget books. A Gemstone Mine or depletion land on its last counter is
+`sacrifice`. `name` is the card's name; the preview is only answered for
 the asking seat's own sources, so a hand card's name is the asker's
 own information. A client should show every entry — the modal names
 each card that leaves the hand — rather than looking the IDs up on
