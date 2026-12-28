@@ -704,6 +704,9 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 		// #9261: the last free outlet, the deaths it would still feed
 		// (last_outlet.go).
 		v -= p.edictOutletKeep(st, cp.CardIDs)
+		// #9296: a death payoff, the deaths it would still drain for
+		// (edict_payoff_keep.go).
+		v -= p.edictPayoffKeep(st, cp.CardIDs)
 		// #7241: the death payoffs it keeps fire (sacrifice_pick.go).
 		v += p.sacrificePickPayoffs(st, cp.CardIDs)
 		// #7804: and what the asking trigger pays for this one
@@ -1000,6 +1003,9 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 			// #9261: the last free outlet, the deaths it would still
 			// feed (last_outlet.go).
 			v -= p.edictOutletKeep(st, cp.CardIDs)
+			// #9296: a death payoff, the deaths it would still drain
+			// for (edict_payoff_keep.go).
+			v -= p.edictPayoffKeep(st, cp.CardIDs)
 			// #7241: the death payoffs it keeps fire (sacrifice_pick.go).
 			v += p.sacrificePickPayoffs(st, cp.CardIDs)
 			return v, "sacrifice the least"
