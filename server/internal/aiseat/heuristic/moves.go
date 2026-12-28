@@ -986,6 +986,9 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 		// #9449: what removing an exile's source keeps (undone_exiles.go).
 		if !across {
 			targetV += p.rowUndoneExiles(st, src, cp)
+			// #9926: a land of the bot's own for one opponent's plain
+			// land, at a table of several (land_trade.go).
+			targetV -= p.landTradeShare(st, src, rowAt(src, cp.AbilityIndex), rowTargets, targetV)
 		}
 		if pmPriced {
 			targetsPriced = true
