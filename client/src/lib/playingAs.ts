@@ -300,8 +300,8 @@ function nameOf(view: GameView, id: string): string {
 }
 
 /**
- * playingAsBanner is the line the board's attention strip shows, or
- * null. The controller gets the toggle; the controlled player gets the
+ * playingAsBanner is the line the action dock shows (the attention strip
+ * for someone watching), or null. The controller gets the toggle; the controlled player gets the
  * notice and who is choosing for them; a spectator and a third player
  * get the text only.
  */
