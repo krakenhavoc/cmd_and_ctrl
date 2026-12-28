@@ -2231,6 +2231,12 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 			v += sv
 			finisherWhy += why
 		}
+		// #9876 (sweep_breaks_kill.go): nor one in its own combat that
+		// kills an attacker its declared kill needs.
+		if bc, why := p.sweepBreaksKillCost(st, ps.sweeps, cp.XValue, ps.sweepSpares); bc > 0 {
+			v -= bc
+			finisherWhy += why
+		}
 		// #6699 (own_sweep_drains.go): and what they drain for the bot.
 		if len(ps.sweeps) > 0 {
 			dv, why := p.ownSweepDrainValue(st, ps.sweeps, cp.XValue, ps.sweepSpares)
