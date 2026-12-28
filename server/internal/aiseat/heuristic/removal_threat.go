@@ -102,14 +102,16 @@ func (st *state) commanderLethalNext(cfg Config, c *protocol.CardView) bool {
 	if !cfg.RemovalByThreat || c == nil || !c.IsCommander || c.Controller == st.me || st.seat == nil || !isCreature(c) {
 		return false
 	}
-	p := st.threatHit(c)
-	if p <= 0 || st.enterDoomed(cfg) {
+	if st.threatHit(c) <= 0 || st.enterDoomed(cfg) {
 		return false
 	}
+	grow := 0
 	if cfg.CommanderReadsTeamGrowth {
 		// team_growth_lethal.go: Olivia's Treasure counters.
-		p += st.teamGrowthFor(c)
+		grow = st.teamGrowthFor(c)
 	}
+	// cmdr_damage_amps.go: Angrath's Marauders doubles the hit.
+	p := st.cmdrHit(c, grow)
 	if st.seat.CommanderDamage[c.InstanceID]+p >= st.commanderDamageLimit() {
 		return true
 	}

@@ -46,7 +46,7 @@ func (st *state) commanderClock(cfg Config, c *protocol.CardView) int {
 	if !cfg.RemovalByThreat || !cfg.PriceCommanderClock || c == nil || !c.IsCommander || c.Controller == st.me || st.seat == nil || !isCreature(c) {
 		return 0
 	}
-	dealt, power := st.seat.CommanderDamage[c.InstanceID], st.threatHit(c)
+	dealt, power := st.seat.CommanderDamage[c.InstanceID], st.cmdrHit(c, 0)
 	if dealt <= 0 || power <= 0 {
 		return 0
 	}

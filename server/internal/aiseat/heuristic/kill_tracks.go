@@ -47,7 +47,7 @@ func (p *Policy) trackKillPast(st *state, def *SeatEval, attackers, blockers []*
 	var poison []*protocol.CardView
 	for _, c := range attackers {
 		if c.IsCommander && combatPower(c) > 0 &&
-			seat.CommanderDamage[c.InstanceID]+blocksThrough(st, def.ID, []*protocol.CardView{c}, blockers) >= cmdrLethal {
+			seat.CommanderDamage[c.InstanceID]+blocksThrough(st, def.ID, []*protocol.CardView{st.ownCmdrHit(c)}, blockers) >= cmdrLethal {
 			return true
 		}
 		n := toxic(c)
