@@ -2975,6 +2975,10 @@ export interface ReplacementOptionView {
   // order that keeps each row together can be remembered. The
   // chooser's alone.
   row?: number;
+  // #9103: on a trigger_order prompt, the public permanent that made this
+  // additional trigger (CR 603.2d), as on StackItemView.
+  doubled_by?: string;
+  doubled_by_name?: string;
 }
 
 // DamageAssignmentView mirrors protocol.DamageAssignmentView — the
