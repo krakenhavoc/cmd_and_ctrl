@@ -565,6 +565,11 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 		if v, ok := p.exileTriggerOwnValue(st, ch, targets); ok {
 			return v, "pick target: an exile loses our own"
 		}
+		// #9585 (bounce_trigger_own.go): a bounce trigger's pick of the
+		// bot's own permanent costs its recast.
+		if v, ok := p.bounceTriggerOwnValue(st, ch, targets); ok {
+			return v, "pick target: a bounce costs our own its recast"
+		}
 		// #7099: a stun at a creature already tapped and stunned does
 		// nothing (stun_picks.go).
 		if st.pickStunsOnly(p.cfg, ch) {
