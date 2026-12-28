@@ -257,6 +257,7 @@
   import XCostModal from "./XCostModal.svelte";
   import ManaChosenPlayerModal from "./ManaChosenPlayerModal.svelte";
   import DivideDamageModal from "./DivideDamageModal.svelte";
+  import { divideText } from "../../divideUnit";
   import DivideKeywordsModal from "./DivideKeywordsModal.svelte";
   import SacrificeCostModal from "./SacrificeCostModal.svelte";
   import CrewCostModal from "./CrewCostModal.svelte";
@@ -5851,6 +5852,7 @@
     sourceName={dividePrompt ? dividePrompt.card.name : null}
     targets={divideTargets}
     total={dividePrompt?.divide ?? 0}
+    text={$divideText}
     upTo={dividePrompt?.divideUpTo === true}
     rank={dividePrompt?.choiceID ? "choice" : "flow"}
     onConfirm={confirmDivision}
