@@ -460,6 +460,35 @@ func TestAfrB14SorcererClassEntersAndLoots(t *testing.T) {
 	}
 }
 
+// A countered spell still deals the level-3 damage, with the lifelink it had
+// on the stack (the 2021-07-23 ruling, CR 608.2h).
+func TestSorcererClassCounteredSpellKeepsItsLifelink(t *testing.T) {
+	for _, countered := range []bool{false, true} {
+		g := effectstest.NewCatalogGame(t)
+		me, opp := g.Seats[0], g.Seats[1]
+		effectstest.AdvanceToMain(t, g)
+		afrB14Class(g, me, "Sorcerer Class", afrB14SorcererClass, 3)
+		effectstest.PushCatalogPermanent(g, me.ID, "Firesong and Sunspeaker", "Legendary Creature — Minotaur Cleric", "fffaa634-42a0-4038-b027-24f28754fec7", false)
+		spell := effectstest.HandCardFull(me, "Red Sorcery", "Sorcery", "", "", []string{"R"})
+		if err := g.CastSpell(me.ID, spell, game.CastSpellParams{}); err != nil {
+			t.Fatalf("cast: %v", err)
+		}
+		if countered {
+			if err := g.CounterSpell(spell, nil); err != nil {
+				t.Fatalf("counter: %v", err)
+			}
+		}
+		mine, theirs := me.Life, opp.Life
+		effectstest.PassPriorityAroundTable(t, g)
+		if got := opp.Life - theirs; got != -1 {
+			t.Errorf("countered %v: opponent's life changed by %d, want -1", countered, got)
+		}
+		if got := me.Life - mine; got != 3 {
+			t.Errorf("countered %v: gained %d life, want 3 (1 from each opponent)", countered, got)
+		}
+	}
+}
+
 func TestAfrB14SorcererClassLevelTwoGivesCreaturesRestrictedMana(t *testing.T) {
 	for _, level := range []int{1, 2} {
 		g := effectstest.NewCatalogGame(t)

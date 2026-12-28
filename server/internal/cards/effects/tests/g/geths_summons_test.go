@@ -24,7 +24,7 @@ func TestGethsSummonsIsRegisteredFull(t *testing.T) {
 	if !ok || spec.Name != "Geth's Summons" || spec.Completeness != effects.CompletenessFull || len(spec.Caveats) != 0 {
 		t.Fatalf("registration: %+v", spec)
 	}
-	if n := spec.Targets.ClauseCount(); n != game.MaxPlayers {
+	if n := spec.Targets.ClauseCount(); n != 1+game.MaxOpponents {
 		t.Fatalf("clauses = %d, want 1 + one per possible opponent", n)
 	}
 }

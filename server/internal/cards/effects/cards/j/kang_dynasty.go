@@ -29,7 +29,7 @@ import (
 func init() {
 	chapter := func(n int) game.TriggeredAbility {
 		return effects.ChapterTriggerTargeting(n, effects.SagaChapterLabel("Kang Dynasty", n, "tap and goad a creature of each opponent; draw when they connect"),
-			effects.PerOpponentClauses(game.MaxPlayers-1, "creature", effects.Creature()), kangDynastyTapGoad)
+			effects.PerOpponentClauses(game.MaxOpponents, "creature", effects.Creature()), kangDynastyTapGoad)
 	}
 	effects.Register(effects.Spec{
 		OracleID:     "4e420f43-a4a3-44bb-9a4e-a943f93a3534",

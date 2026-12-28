@@ -22,7 +22,7 @@ func init() {
 		Name:         "Elminster's Simulacrum",
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets, Answers: game.AnswerMakesBlocker},
-		Targets:      effects.PerOpponentClauses(game.MaxPlayers-1, "creature", effects.Creature()),
+		Targets:      effects.PerOpponentClauses(game.MaxOpponents, "creature", effects.Creature()),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			for _, t := range ctx.LegalTargets() {
 				if t.Kind != game.TargetCard {

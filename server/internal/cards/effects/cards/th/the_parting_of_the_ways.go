@@ -27,7 +27,7 @@ func init() {
 		func(g *game.Game, item *game.StackItem) error {
 			return effects.DestroyEachLegalTarget(item, effects.NewContext(g, item))
 		})
-	destroy.Targets = effects.PerOpponentClauses(game.MaxPlayers-1, "artifact", effects.Artifact())
+	destroy.Targets = effects.PerOpponentClauses(game.MaxOpponents, "artifact", effects.Artifact())
 	effects.Register(effects.Spec{
 		OracleID:     "58d5b285-eb0c-4478-b137-26a897075f70",
 		Name:         name,

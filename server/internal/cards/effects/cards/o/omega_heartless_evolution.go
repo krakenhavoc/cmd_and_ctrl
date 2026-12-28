@@ -29,7 +29,7 @@ import (
 func init() {
 	enters := effects.WhenThisEnters("Wave Cannon — for each opponent, tap up to one target nonland permanent; put X stun counters on each and gain X life",
 		omegaWaveCannon)
-	enters.Targets = effects.PerOpponentClauses(game.MaxPlayers-1, "nonland permanent", effects.Nonland())
+	enters.Targets = effects.PerOpponentClauses(game.MaxOpponents, "nonland permanent", effects.Nonland())
 	effects.Register(effects.Spec{
 		OracleID:     "3173ca98-d46a-4de3-a95e-3eaad28d4017",
 		Name:         "Omega, Heartless Evolution",

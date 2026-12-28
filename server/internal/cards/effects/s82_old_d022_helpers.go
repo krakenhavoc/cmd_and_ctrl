@@ -42,16 +42,30 @@ func OldD022SteamVines(g *game.Game, item *game.StackItem) error {
 	if item.Trigger == nil {
 		return nil
 	}
-	land := item.Trigger.Event.CardID
-	c, ok := BattlefieldCardForEffect(g, land)
+	ctx := NewContext(g, item)
+	land, controller, ok := enchantedLandToDestroy(ctx)
 	if !ok {
 		return nil
 	}
-	ctx := NewContext(g, item)
-	if err := (DealDamage{Source: item.SourceCardID, Target: c.Controller, Amount: 1}).Apply(ctx); err != nil {
+	if err := (DealDamage{Source: item.SourceCardID, Target: controller, Amount: 1}).Apply(ctx); err != nil {
 		return err
 	}
-	return g.DestroyPermanentsKeyedForEffect([]uuid.UUID{land}, WithCarry(ctx.ItemTail(oldD022SteamVinesOffer), c.Controller))
+	return g.DestroyPermanentsKeyedForEffect(land, WithCarry(ctx.ItemTail(oldD022SteamVinesOffer), controller))
+}
+
+// enchantedLandToDestroy is the land that became tapped, to destroy, and
+// "that land's controller". A land that has left, or come back as a new
+// object, is not destroyed, and its controller is the last it had
+// (CR 400.7, 608.2h).
+func enchantedLandToDestroy(ctx *Context) (land []uuid.UUID, controller uuid.UUID, ok bool) {
+	it, ok := ctx.TriggerSubjectInfo()
+	if !ok {
+		return nil, uuid.Nil, false
+	}
+	if id := ctx.Trigger().Event.CardID; ctx.TriggerSubjectHere(id) {
+		land = []uuid.UUID{id}
+	}
+	return land, it.Controller, true
 }
 
 // oldD022SteamVinesOffer asks the destroyed land's controller where the Aura

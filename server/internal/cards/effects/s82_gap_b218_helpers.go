@@ -1,8 +1,6 @@
 package effects
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
@@ -31,24 +29,6 @@ func GapB218CastFromExileOrLandEntersFromExile(ev game.Event, source *game.Card,
 // GapB218IsEnchanted reports whether an Aura is attached to the permanent
 // (an Equipment does not enchant), read through effective subtypes.
 func GapB218IsEnchanted(g *game.Game, c game.Card) bool { return b15IsEnchanted(g, c) }
-
-// GapB218PlayersBeingAttacked counts the distinct players being attacked right
-// now (CR 506.3d): each defending player of every attacking creature, a player
-// whose planeswalker or battle is attacked included, once however many
-// creatures attack them. Amber Gristle O'Maul's "a card for each player being
-// attacked".
-func GapB218PlayersBeingAttacked(g *game.Game) int {
-	seen := map[uuid.UUID]bool{}
-	for _, c := range g.BattlefieldCardsForEffect() {
-		if c.AttackingTarget == uuid.Nil {
-			continue
-		}
-		if p := g.DefendingPlayerForAttackForEffect(c.AttackingTarget); p != uuid.Nil {
-			seen[p] = true
-		}
-	}
-	return len(seen)
-}
 
 // GapB218HasAManaAbility is "a creature with a mana ability" (CR 605.1): an
 // activated or triggered mana ability it has right now, printed or granted by an

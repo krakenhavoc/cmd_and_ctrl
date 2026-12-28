@@ -9762,7 +9762,10 @@ template has none of them. `TestEntryWatchSubtypeRowsMatchOnlyTheirFilter`
 (Soul Warden, Impact Tremors) gets `EntryWatch.Creature` from the
 registry, so write the condition as one of those rather than a closure
 around it (#8340). The check then sets it aside beside a Treasure, Food
-or Clue.
+or Clue. `ArtifactEnteredUnderYourControl` and
+`AnotherArtifactEnteredUnderYourControl` (Reckless Fireweaver) get
+`EntryWatch.Artifact` the same way, and `MinManaValue` is "with mana
+value N or greater" (Simulacrum Synthesizer, #8531).
 
 A row that sees only creatures leave the battlefield ("whenever a creature
 with a coin counter on it dies or is put into exile", Athreos,
@@ -14591,10 +14594,13 @@ only sometimes (Return to Dust's second target in your own main phase)
 is an "up to one" clause whose predicate is false the rest of the time.
 
 **"For each opponent, up to one target … that player controls"** on a
-spell or reflexive trigger is `perOpponentClauses` in
+spell or reflexive trigger is `PerOpponentClauses(game.MaxOpponents, …)` in
 [opponent_clauses.go](../server/internal/cards/effects/opponent_clauses.go):
 one clause per opponent in turn order, each bound to its opponent
-(Windgrace's Judgment, Lich's Relic). A permanent that changes hands in
+(Windgrace's Judgment, Lich's Relic). The list is static, so it has a clause
+for every opponent the largest table has; one with no such seat offers nothing.
+Never write `MaxPlayers` or a literal three here: a Star seat has four
+opponents (#9687). A per-slot purpose is `PerOpponentPurposes`. A permanent that changes hands in
 response is an illegal target for the clause it was chosen under.
 Molten Primordial's `TargetsFrom` is the same idea for a trigger that can
 name seats directly.
@@ -14604,7 +14610,7 @@ every pick is required, `ForNthPlayer(n, spec)`: those keep the teammate's
 (#8732).
 
 **"For each opponent, … target … that player controls", every pick
-required** (Blatant Thievery) is `perOpponentRequiredClauses` in
+required** (Blatant Thievery) is `PerOpponentRequiredClauses` in
 [opponent_clauses_required.go](../server/internal/cards/effects/opponent_clauses_required.go):
 `ForNthOpponent(n, spec)` sets `TargetSpec.OpponentSlot`, and the engine
 reads the table, so the clause is required only while that seat holds a

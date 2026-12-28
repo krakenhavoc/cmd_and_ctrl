@@ -73,11 +73,12 @@ func damageSourceIsABattlefieldCreature(ev game.Event, g *game.Game) bool {
 // still on the battlefield. Not targeted, so hexproof does not save it;
 // indestructible does.
 func DestroyTheCreatureThatDealtTheDamage(g *game.Game, item *game.StackItem) error {
-	attacker := item.Trigger.Event.Source
-	if z := g.FindCardZoneForEffect(attacker); z == nil || z.Kind != game.ZoneBattlefield {
+	ctx := NewContext(g, item)
+	attacker, here := ctx.EventSourceHere()
+	if !here {
 		return nil
 	}
-	return DestroyTarget{Target: attacker}.Apply(NewContext(g, item))
+	return DestroyTarget{Target: attacker}.Apply(ctx)
 }
 
 // b13OtherCreatureYouControlLeftWithoutDying is Dour Port-Mage's

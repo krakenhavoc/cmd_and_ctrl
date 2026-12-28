@@ -41,7 +41,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(effects.WheneverChaosEnsues("The Doctor's Childhood Barn — for each opponent, untap up to one target nonland permanent they control and phase it out until a player planeswalks",
 				theDoctorsChildhoodBarnChaos),
-				effects.PerOpponentClauses(game.MaxPlayers-1, "nonland permanent", effects.Nonland())),
+				effects.PerOpponentClauses(game.MaxOpponents, "nonland permanent", effects.Nonland())),
 		},
 	})
 }

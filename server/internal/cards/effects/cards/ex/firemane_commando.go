@@ -27,9 +27,9 @@ const (
 // (WheneverAPlayerAttacksWithAtLeast, Aurelia's shape), in every
 // combat of the turn. The second ability's "if none of those creatures attacked
 // you" is not an intervening if — it is checked
-// as the trigger resolves, against every creature that player has
-// attacking at that moment, with an attack at your planeswalker or
-// battle counting as an attack at you (S27).
+// as the trigger resolves, against the attack as it was declared. A
+// creature that attacked your planeswalker or a battle you protect
+// didn't attack you, so they still draw (the card's rulings).
 //
 // No simplification.
 func init() {

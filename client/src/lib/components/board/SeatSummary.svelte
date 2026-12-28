@@ -163,6 +163,7 @@
         view.battlefield?.cards?.find((c) => c.instance_id === selectedCombatCardID),
         selectedCombatCardID,
         seat.id,
+        view,
       ),
   );
 

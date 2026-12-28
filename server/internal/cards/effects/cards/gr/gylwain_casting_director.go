@@ -25,7 +25,8 @@ import (
 func init() {
 	role := func(label string, kind effects.RoleKind) game.ModeOption {
 		return effects.ModeDoing(label, nil, func(item *game.StackItem, ctx *effects.Context, _ int) error {
-			if item.Trigger == nil {
+			// A Role with nothing to be attached to is not created (CR 303.4i).
+			if item.Trigger == nil || !ctx.TriggerSubjectHere(item.Trigger.Event.CardID) {
 				return nil
 			}
 			return effects.CreateRoleToken{Role: kind, Host: item.Trigger.Event.CardID}.Apply(ctx)

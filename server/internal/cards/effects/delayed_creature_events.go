@@ -53,6 +53,21 @@ func PayloadObject(ctx *Context) (game.ObjectRef, bool) {
 	return game.ObjectRef{}, false
 }
 
+// destroyTheOneItFiredFor is "destroy that creature" of a delayed trigger that
+// fires once for each creature an event concerns: the object its payload
+// names. One that fired before its condition named an object has no payload,
+// and reads `named`, the ID its event holds.
+func destroyTheOneItFiredFor(ctx *Context, named uuid.UUID) error {
+	id, here := payloadPermanentHere(ctx)
+	if _, ok := PayloadObject(ctx); !ok {
+		id, here = named, OnBattlefield(ctx.Game, named)
+	}
+	if !here {
+		return nil
+	}
+	return DestroyTarget{Target: id}.Apply(ctx)
+}
+
 // destroyThePayloadPermanent is "destroy it": the payload's permanent, if
 // it is still that object on the battlefield (CR 603.7c). One that died to
 // the damage, or left and came back as a new object, is not affected.

@@ -10193,9 +10193,15 @@ About 187 card bodies act on that ID without asking. 141 of them go through a pr
    `ctx.TriggerSubjectInfo()`, which is the permanent as it last existed (CR 608.2h). Ten more cards needed one of
    these.
 5. **`DealDamage` still doesn't ask.** The 2026-09-24 amendment exempts it by name, since a loop deals damage to a
-   permanent as often as "it" does. A card that deals damage to "it" asks for itself.
-6. **A delayed or reflexive trigger is not asked.** Neither records a subject. A delayed one pins its objects
-   (Decision 19).
+   permanent as often as "it" does. A card that deals damage to "it" asks for itself: no damage to a creature that has
+   left, or is new.
+6. **A delayed or reflexive trigger is not asked by the primitives.** Neither records a subject. One that acts on the
+   first trigger's "it" is pinned with `ctx.PinnedToSubject` and asks `ctx.PinnedHere`. A delayed trigger about an
+   object its own event names registers a `DelayedEachCondition`, which hands it over as one.
+7. **The event's `Source` or `Target` is recorded when the row says so.** `AboutEventSource` ("the creature that dealt
+   the damage") sets `SubjectIsEventSource`, and the body asks `ctx.EventSourceHere`. `AboutEventTarget` ("the creature
+   dealt damage", "the planeswalker it's attacking") pins the target in the item's `Params`, and the body asks
+   `ctx.EventTargetHere`. Neither changes when the trigger triggers, and neither needs a new snapshot field.
 
 ### What it costs
 
@@ -10203,13 +10209,20 @@ An "each" loop or a pick that forgets `AsGroupMember` skips the subject's new ob
 stronger, and is the cost Decision 17 already took for "this". A trigger saved with no object to compare, or saved in
 the middle of its resolution, resolves as it did before.
 
+### Bodies that act on the ID by another route
+
+99 bodies got round the guard: a call made on the game directly, `DealDamage`, an ID carried to a later ability, and a
+permanent named by the event's `Source` or `Target`. They now ask by rules 4 to 7, or act on something that has not
+moved. `subjectChecked`, in `source_trigger_subject_test.go`, lists the acts that need no question, each with its
+reason. Any other fails `TestEveryActOnTheTriggersSubjectKnowsItsObject`, and
+`TestATriggerThatAsksAboutItsEventsObjectRecordsIt` fails a body that asks by rule 7 when its row records nothing.
+
+An item asked a question keeps no `Params`, so a body that acts on the event's target after a prompt carries the answer
+on the prompt (`CarryEventTarget`).
+
 ### Still not covered
 
-- **Bodies that act on the ID by another route.** `subjectNotAskedYet`, in `source_trigger_subject_test.go`, lists each
-  one with its reason: a call made on the game directly, `DealDamage`, an ID carried to a later ability, and a
-  permanent named by the event's `Source` or `Target`, for which a trigger records no object. A new one fails
-  `TestEveryActOnTheTriggersSubjectKnowsItsObject`. The list may only shrink.
-- **What that scan can't follow.** It takes a body that asks anywhere as one that asks everywhere, and it doesn't follow
+- **What the scan can't follow.** It takes a body that asks anywhere as one that asks everywhere, and it doesn't follow
   an ID through a loop or a list built elsewhere.
 - **A card that left the graveyard and came back to it** is still found by text that follows the card, wherever that
   text doesn't compare the epoch itself.
@@ -10221,6 +10234,8 @@ the middle of its resolution, resolves as it did before.
 - `that_permanent_two_part_triggers_test.go`: graft, the Ordeals and the other two-part bodies.
 - `that_permanent_object_changes_test.go`: a phased, stolen, copied, token and equipped permanent; a trigger made by a
   trigger; a copied trigger; a delayed sacrifice; a v7 fixture whose trigger has no object; and a pick of the new object.
+- `that_permanent_unguarded_acts_test.go`: the direct calls, the event's source and target, the later abilities (with a
+  save and restore) and a Contract whose creature changed controller and left.
 - `effects/tests/so/source_group_member_picks_test.go` and `source_trigger_subject_test.go`: the scans.
 
 **Back-out.** Dropping `IsNewTriggerSubject` from `IsNewSourceObject`, `B10Fight` and `AttachSourceForEffect` brings the
@@ -10350,3 +10365,39 @@ No snapshot, wire or closure-field change, and what each card does is the same.
 
 **Back-out.** Having `addDiesMoveStepLocked` return false brings back every prompt but those of Boss's Chauffeur,
 Atsushi, Reveillark and Persistent Constrictor, whose rows go back to closures or to the old refusal.
+
+## Amendment 2026-12-27 (hundred and twenty-third) — "an artifact" and "mana value N or greater" entry filters (#8531, #8601) · Accepted · S75
+
+data115's round (#8531) found Simulacrum Synthesizer's "whenever another artifact you control with mana value 3 or
+greater enters" in a closure the check couldn't read, so Sai, Master Thopterist's Thopter beside Vedalken Archmage's
+draw asked "Simulacrum Synthesizer watches permanents entering the battlefield" five times in seed 11510803. Reckless
+Fireweaver's "whenever another artifact you control enters" did the same beside Young Pyromancer's Elemental (#8601).
+
+1. **Two more filters on `EntryWatch`.** `Artifact`: only an artifact entering. A typed token template that doesn't
+   name artifact is not one, unless a static could change card types (`boardTypeChange.cardTypes`). `MinManaValue`:
+   only a permanent whose mana value is at least N as it enters. A token step now records its template's mana value
+   (`FootprintStep.TokenManaValue`) and whether it is known (`TokenManaValueKnown`: a typed template whose mana cost
+   reads, zero for one with none, CR 202.3a). Entries from a returned card, and token copies, stay unknown.
+2. **What can change the mana value.** Only a copy effect (CR 707.2). The template's value is not read when the board
+   has a Layer 1 or Layer 4 static (`cardTypes`), or a permanent with an undeclared replacement
+   (`boardHasUndeclaredReplacementLocked`): no declared `ReplacementModification` makes a permanent enter as a copy.
+3. **The cards.** `AnotherArtifactEnteredUnderYourControl` names the condition fifteen cards had each wrapped in a
+   function of their own (Reckless Fireweaver, Ingenious Artillerist, Lumengrid Sentinel and the rest), and the registry
+   declares `{Artifact, YourControl}` for it. Mechan Assembler, which adds "once each turn", declares it on its row.
+   Simulacrum Synthesizer's Construct row declares `{Artifact, YourControl, MinManaValue: 3}`. The
+   registry declares `{Artifact, YourControl}` for every row whose condition is `ArtifactEnteredUnderYourControl` or
+   `NeoB04ArtifactYouControlEntered` (Quicksmith Genius, Thopter Architect, Steelfin Whale and the other rows built on
+   them), as it does the creature predicates (#8340). What each row does is unchanged.
+
+### Tests
+
+- `game/trigger_independence_entry_artifact_mv_8531_test.go`: the filters and `templateManaValue`.
+- `effects/tests/to/trigger_independence_entry_artifact_mv_8531_test.go`: Sai's Thopter beside Vedalken Archmage's
+  draw gives no prompt with Simulacrum Synthesizer out (on the base it asked with data115's reason), and makes no
+  Construct.
+- `TestRecklessFireweaverWatchesOnlyArtifacts`, in the same file: an Elemental beside Guttersnipe doesn't ask, and a
+  Treasure does.
+- `TestEntryWatchRowsMatchOnlyTheirFilter` probes every `Artifact` row with a nonartifact creature, a land and an
+  opponent's artifact, and every `MinManaValue` row with artifacts of mana value N-1 and N.
+
+**Back-out.** Dropping the two fields brings the prompts back.

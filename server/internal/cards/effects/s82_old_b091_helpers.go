@@ -58,9 +58,10 @@ func S82OldB091FifteenAboveStartingLife(g *game.Game, you uuid.UUID) bool {
 // permanent a damage event named as its target (Termination Facilitator,
 // Zagras): one that has left the battlefield is not there to destroy.
 func S82OldB091DestroyTheDamagedPermanent(g *game.Game, item *game.StackItem) error {
-	id := item.Trigger.Event.Target
-	if !OnBattlefield(g, id) {
+	ctx := NewContext(g, item)
+	id, here := ctx.EventTargetHere()
+	if !here {
 		return nil
 	}
-	return DestroyTarget{Target: id}.Apply(NewContext(g, item))
+	return DestroyTarget{Target: id}.Apply(ctx)
 }

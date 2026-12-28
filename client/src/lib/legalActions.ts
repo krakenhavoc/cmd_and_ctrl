@@ -37,6 +37,7 @@ import type {
 } from "./protocol";
 import type { AutopassVerdict } from "./autopassDecision";
 import { viewForSeat } from "./playingAs";
+import { stillAttackable } from "./attackStage";
 
 /** A zone a card can be "ready" in — the piles, the hand, the table. */
 export type ReadyZone =
@@ -763,8 +764,10 @@ export function combatRings(
  * (`legalGate`), never `visibleHighlights`, so the highlight setting
  * opens or shuts nothing.
  *
- * Two cases are "no information" and keep today's rule, which offers
- * every opponent still in the game:
+ * In two cases the creature's own list says nothing, and the answer is
+ * the turn's: whoever the active player may attack at all, so never a
+ * teammate (`turn.attack_targets`, #9745), or everyone when the frame
+ * lacks that too:
  *   - no list on this frame (an older server, or a seat that owes
  *     nothing);
  *   - an attacker that is already declared. Re-pointing it at another
@@ -777,9 +780,9 @@ export function attackTargetOpen(
   attacker: CardView | null | undefined,
   attackerID: string,
   targetID: string,
+  view: GameView | null | undefined,
 ): boolean {
-  if (!gate.known) return true;
-  if (attacker?.attacking_target) return true;
+  if (!gate.known || attacker?.attacking_target) return stillAttackable(view, targetID);
   return gate.attackTargets(attackerID).includes(targetID);
 }
 

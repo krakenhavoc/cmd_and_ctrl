@@ -25,7 +25,7 @@ import (
 func init() {
 	trigger := effects.WhenThisEnters("Luminate Primordial — for each opponent, exile up to one target creature that player controls; that player gains life equal to its power",
 		luminatePrimordialEnters)
-	trigger.Targets = effects.PerOpponentClauses(game.MaxPlayers-1, "creature", effects.Creature())
+	trigger.Targets = effects.PerOpponentClauses(game.MaxOpponents, "creature", effects.Creature())
 	effects.Register(effects.Spec{
 		OracleID:        "c1bc819a-f291-4b55-94f7-269f160ce76b",
 		Name:            "Luminate Primordial",

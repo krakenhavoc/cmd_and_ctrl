@@ -41,8 +41,9 @@ func init() {
 			Controller: func(_ *game.ReplacementEvent, _ *game.Game, src *game.Card) uuid.UUID {
 				return src.Controller
 			},
-			StopsDeaths: game.DeathStop{Whose: game.DeathStopAll},
-			Label:       "Void Maw: another creature is exiled instead of dying",
+			StopsDeaths:     game.DeathStop{Whose: game.DeathStopAll},
+			ActsOnItsSource: true, // each Maw has its own exiled cards
+			Label:           "Void Maw: another creature is exiled instead of dying",
 		}},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Put a card exiled with this creature into its owner's graveyard: This creature gets +2/+2 until end of turn.",

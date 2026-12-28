@@ -40,8 +40,9 @@ func init() {
 // battlefield.
 func powerstoneMinefieldDamage(g *game.Game, item *game.StackItem) error {
 	it := item.Trigger.Event.CardID
-	if !effects.OnBattlefield(g, it) {
+	ctx := effects.NewContext(g, item)
+	if !ctx.TriggerSubjectHere(it) {
 		return nil
 	}
-	return effects.DealDamage{Source: item.SourceCardID, Target: it, Amount: 2}.Apply(effects.NewContext(g, item))
+	return effects.DealDamage{Source: item.SourceCardID, Target: it, Amount: 2}.Apply(ctx)
 }

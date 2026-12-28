@@ -14,6 +14,9 @@ var assaultronDominatorPaid = effects.EnergyPaid("pay-unless/assaultron-dominato
 			return nil
 		}
 		ctx := effects.NewContext(g, item)
+		if !ctx.TriggerSubjectHere(item.Trigger.Event.CardID) {
+			return nil
+		}
 		return effects.PutChosenCounterOn(ctx, ctx.Controller(), item.Trigger.Event.CardID,
 			"Assaultron Dominator — choose a counter for that creature",
 			[]string{game.CounterPlusOne, game.CounterFirstStrike, game.CounterTrample})

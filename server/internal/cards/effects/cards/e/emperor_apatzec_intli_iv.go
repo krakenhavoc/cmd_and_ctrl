@@ -44,22 +44,21 @@ func Gap7F128AnotherCreatureEntered(ev game.Event, source *game.Card, _ game.Cha
 func Gap7F128ApatzecBody(g *game.Game, item *game.StackItem) error {
 	ctx := effects.NewContext(g, item)
 	id := item.Trigger.Event.CardID
-	c, ok := g.LookupCardForEffect(id)
+	it, ok := ctx.TriggerSubjectInfo()
 	if !ok {
 		return nil
 	}
-	ch := c.Effective()
-	if ch.Power >= 4 {
-		if err := g.GainKeywordPerpetuallyForEffect(id, "haste"); err != nil {
+	if it.Power >= 4 && !ctx.IsNewTriggerSubject(id) {
+		if err := effects.NothingIfGone(g.GainKeywordPerpetuallyForEffect(id, "haste")); err != nil {
 			return err
 		}
 	}
-	if ch.Toughness >= 4 {
+	if it.Toughness >= 4 {
 		if err := (effects.GainLife{Amount: 4}).Apply(ctx); err != nil {
 			return err
 		}
 	}
-	if c.ManaValue() >= 4 {
+	if it.ManaValue >= 4 {
 		return effects.Seek{N: 1, Match: effects.Gap7CreatureCard}.Apply(ctx)
 	}
 	return nil

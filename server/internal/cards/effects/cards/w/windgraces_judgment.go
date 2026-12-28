@@ -30,7 +30,7 @@ func init() {
 		Name:         "Windgrace's Judgment",
 		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets, Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
-		Targets:      effects.PerOpponentClauses(game.MaxPlayers-1, "nonland permanent", effects.Nonland()),
+		Targets:      effects.PerOpponentClauses(game.MaxOpponents, "nonland permanent", effects.Nonland()),
 		OnResolve:    effects.DestroyEachLegalTarget,
 	})
 }

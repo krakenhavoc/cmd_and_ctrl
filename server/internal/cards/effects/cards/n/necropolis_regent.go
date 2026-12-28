@@ -48,18 +48,24 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{{
-			Watches:     []game.EventKind{game.EventDealDamage},
-			DamageWatch: game.DamageWatch{CombatOnly: true},
+			Watches:              []game.EventKind{game.EventDealDamage},
+			DamageWatch:          game.DamageWatch{CombatOnly: true},
+			SubjectIsEventSource: true,
 			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.CombatDamageToPlayerBy(ev, source.Controller, g)
 			},
 			Key: "Necropolis Regent — that many +1/+1 counters",
 			Effect: func(g *game.Game, item *game.StackItem) error {
+				ctx := effects.NewContext(g, item)
+				creature, here := ctx.EventSourceHere()
+				if !here {
+					return nil
+				}
 				return effects.AddCounter{
-					Target: item.Trigger.Event.Source,
+					Target: creature,
 					Kind:   game.CounterPlusOne,
 					N:      item.Trigger.Event.Amount,
-				}.Apply(effects.NewContext(g, item))
+				}.Apply(ctx)
 			},
 		}},
 	})

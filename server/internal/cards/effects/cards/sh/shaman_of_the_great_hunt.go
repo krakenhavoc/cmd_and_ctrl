@@ -25,15 +25,10 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"haste"},
 		Triggered: []game.TriggeredAbility{
-			effects.OnCombatDamage(func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.AboutEventSource(effects.OnCombatDamage(func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.CombatDamageToPlayerBy(ev, source.Controller, g)
 			}, "Shaman of the Great Hunt — put a +1/+1 counter on the creature that dealt the damage",
-				func(g *game.Game, item *game.StackItem) error {
-					if item.Trigger == nil || !effects.OnBattlefield(g, item.Trigger.Event.Source) {
-						return nil
-					}
-					return effects.AddCounter{Target: item.Trigger.Event.Source, Kind: game.CounterPlusOne, N: 1}.Apply(effects.NewContext(g, item))
-				}),
+				effects.S82Mom09CounterOnThatCreature)),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Ferocious — {2}{G/U}{G/U}: Draw a card for each creature you control with power 4 or greater.",

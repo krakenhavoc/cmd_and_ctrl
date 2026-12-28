@@ -20,9 +20,9 @@ func init() {
 		Name:         "Cavalcade of Calamity",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventAttack, effects.OldB175SmallCreatureYouControlAttacks(1),
+			effects.AboutEventTarget(effects.On(game.EventAttack, effects.OldB175SmallCreatureYouControlAttacks(1),
 				"Cavalcade of Calamity — 1 damage to the player or planeswalker that creature is attacking",
-				effects.OldB175HitTheAttackedPlayerOrPlaneswalker(1)),
+				effects.OldB175HitTheAttackedPlayerOrPlaneswalker(1))),
 		},
 	})
 }

@@ -38,9 +38,9 @@ func init() {
 			effects.Targeting(effects.WhenThisEnters("Sporogenic Infection — target player sacrifices a creature other than enchanted creature",
 				sporogenicInfectionEdict),
 				effects.TargetPlayer("target player")),
-			effects.WithAtBatchEnd(effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
+			effects.AboutEventTarget(effects.WithAtBatchEnd(effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return ev.Amount > 0 && source.AttachedTo.Kind == game.TargetCard && source.AttachedTo.ID == ev.Target
-			}, "Sporogenic Infection — destroy enchanted creature", effects.CrackedSkullDestroy), effects.ThatMuchDamage()),
+			}, "Sporogenic Infection — destroy enchanted creature", effects.CrackedSkullDestroy), effects.ThatMuchDamage())),
 		},
 	})
 }

@@ -14,10 +14,9 @@ import (
 //	 Return up to two target creature cards from your graveyard to your
 //	 hand."
 //
-// The discount is a self cost modifier read off this turn's events, the
-// scan descend's "you descended this turn" makes (graveyard_provenance.go)
-// with "creature card" for "permanent card": a card you own arriving in
-// your graveyard from any other zone. A token is not a card, so a creature
+// The discount is a self cost modifier read off the turn's tally
+// (Game.CreatureCardsToGraveyardThisTurn): a creature card you own arriving
+// in your graveyard from any other zone. A token is not a card, so a creature
 // token dying does not count. The return is Does Machines' "up to two
 // target … cards from your graveyard".
 //
@@ -42,20 +41,11 @@ func init() {
 }
 
 // creatureCardPutIntoYourGraveyardThisTurn is "a creature card was put
-// into your graveyard from anywhere this turn": an arrival this turn, from
-// another zone, of a nontoken creature card `player` owns. The card's types
-// are read as it is now, as descendedThisTurn reads them.
+// into your graveyard from anywhere this turn". The turn's tally judged
+// each card as it arrived, so one that has since left the graveyard, or
+// come back as something else (Enduring Curiosity), still counts.
 //
 // Caller holds g.mu.
 func CreatureCardPutIntoYourGraveyardThisTurn(g *game.Game, player uuid.UUID) bool {
-	for _, ev := range g.EventsThisTurn() {
-		if ev.NewZone != game.ZoneGraveyard || ev.OldZone == game.ZoneGraveyard || ev.CardID == uuid.Nil {
-			continue
-		}
-		c, ok := g.LookupCardForEffect(ev.CardID)
-		if ok && c.Owner == player && c.IsCreature() && !c.IsToken() {
-			return true
-		}
-	}
-	return false
+	return g.CreatureCardsToGraveyardThisTurn(player) > 0
 }

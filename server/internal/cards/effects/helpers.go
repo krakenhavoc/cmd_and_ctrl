@@ -290,6 +290,13 @@ func IsArtifactEnteredUnderYourControl(ev game.Event, source *game.Card, g *game
 	return ok && c.IsArtifact() && c.Controller == source.Controller
 }
 
+// AnotherArtifactEnteredUnderYourControl is IsArtifactEnteredUnderYourControl
+// as a row's condition ("whenever another artifact you control enters";
+// Reckless Fireweaver). entry_watch_rows.go declares its filter (#8601).
+func AnotherArtifactEnteredUnderYourControl(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+	return IsArtifactEnteredUnderYourControl(ev, source, g)
+}
+
 // discardedByYou reports whether ev is a discard by source's
 // controller.
 func DiscardedByYou(ev game.Event, source *game.Card) bool {

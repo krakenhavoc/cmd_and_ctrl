@@ -27,7 +27,7 @@ func init() {
 		Name:         "Bilbo's Burglaring",
 		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets, Steals: true}, // #7022: its pick leaves with its owner
 		Completeness: effects.CompletenessFull,
-		Targets:      effects.PerOpponentClauses(game.MaxPlayers-1, "artifact", effects.Artifact()),
+		Targets:      effects.PerOpponentClauses(game.MaxOpponents, "artifact", effects.Artifact()),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			for _, t := range ctx.LegalTargets() {
 				if t.Kind != game.TargetCard {

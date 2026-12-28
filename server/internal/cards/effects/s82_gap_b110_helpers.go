@@ -27,10 +27,13 @@ func gap110ControlledByNthPlayer(n int) CardPredicate {
 // a seat that does not exist offers nothing, so the ability always resolves
 // and takes what it can.
 func Gap110PerPlayerClauses(noun string, what ...CardPredicate) *game.TargetSpec {
-	words := [...]string{"your", "the first other player's", "the second other player's", "the third other player's"}
 	var out []*game.TargetSpec
-	for n := 0; n < game.MaxPlayers; n++ {
-		spec := TargetPermanent("target "+noun+" controlled by "+words[n]+" seat",
+	for n := 0; n < game.MaxTableSeats; n++ {
+		whose := "your"
+		if n > 0 {
+			whose = "the " + NthOpponentWords[n] + " other player's"
+		}
+		spec := TargetPermanent("target "+noun+" controlled by "+whose+" seat",
 			append([]CardPredicate{gap110ControlledByNthPlayer(n)}, what...)...).WithCount(0, 1)
 		out = append(out, spec)
 	}

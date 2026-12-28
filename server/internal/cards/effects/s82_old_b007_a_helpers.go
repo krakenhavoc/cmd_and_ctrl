@@ -30,15 +30,15 @@ func printedOldB007AAssassinToken() TokenTemplate {
 			Keywords: []string{"deathtouch"},
 		},
 		Triggered: []game.TriggeredAbility{
-			On(game.EventDealDamage, OldB007AThisDealtDamageToAPlaneswalker,
+			AboutEventTarget(On(game.EventDealDamage, OldB007AThisDealtDamageToAPlaneswalker,
 				"Assassin — destroy that planeswalker",
 				Do(Instruction(func(ctx *Context) error {
-					victim := ctx.Trigger().Event.Target
-					if !OnBattlefield(ctx.Game, victim) {
+					victim, here := ctx.EventTargetHere()
+					if !here {
 						return nil
 					}
 					return DestroyTarget{Target: victim}.Apply(ctx)
-				}))),
+				})))),
 		},
 		Text: "Deathtouch\nWhenever this token deals damage to a planeswalker, destroy that planeswalker.",
 	}

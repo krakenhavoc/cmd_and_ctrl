@@ -174,8 +174,8 @@ func TestGuffcSarkhanPlusOneAnimatesYourPlaneswalkers(t *testing.T) {
 
 	for _, id := range []uuid.UUID{sarkhan, other} {
 		c := effectstest.EffectiveCardForTest(t, g, id)
-		if !c.IsCreature() || !c.IsPlaneswalker() || !c.HasSubtype("Dragon") || c.CurrentPower() != 4 || c.CurrentToughness() != 4 || !game.HasKeyword(&c, "flying") {
-			t.Errorf("%s: creature %v walker %v Dragon %v %d/%d, want a 4/4 flying Dragon planeswalker", c.Name,
+		if !c.IsCreature() || c.IsPlaneswalker() || !c.IsLegendary() || !c.HasSubtype("Dragon") || c.CurrentPower() != 4 || c.CurrentToughness() != 4 || !game.HasKeyword(&c, "flying") {
+			t.Errorf("%s: creature %v walker %v Dragon %v %d/%d, want a legendary 4/4 flying Dragon creature and no planeswalker", c.Name,
 				c.IsCreature(), c.IsPlaneswalker(), c.HasSubtype("Dragon"), c.CurrentPower(), c.CurrentToughness())
 		}
 		if got := effectstest.EffectiveColors(t, g, id); len(got) != 1 || got[0] != "R" {
@@ -186,6 +186,13 @@ func TestGuffcSarkhanPlusOneAnimatesYourPlaneswalkers(t *testing.T) {
 		if c := effectstest.EffectiveCardForTest(t, g, id); c.IsCreature() {
 			t.Errorf("%s became a creature", c.Name)
 		}
+	}
+	// The 2019-05-03 ruling: "They don't lose loyalty if they're dealt
+	// damage while they're not planeswalkers."
+	effectstest.CastCatalogSpell(t, g, "Lightning Bolt", "Instant", effectstest.LightningBoltOracle, []game.TargetRef{{Kind: game.TargetCard, ID: other}})
+	effectstest.PassPriorityAroundTable(t, g)
+	if got := effectstest.LoyaltyOf(g, other); got != 3 {
+		t.Errorf("loyalty after 3 damage = %d, want 3: it isn't a planeswalker this turn", got)
 	}
 }
 

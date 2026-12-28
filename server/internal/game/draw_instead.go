@@ -231,7 +231,8 @@ type pendingDraw struct {
 }
 
 func (g *Game) splitExpandedDrawLocked(ev *ReplacementEvent) {
-	if ev.Kind != RepEventDraw || ev.Canceled || ev.DrawCount <= 1 {
+	// A draw marked DrawInstruction waits for its rewrite first.
+	if ev.Kind != RepEventDraw || ev.Canceled || ev.DrawCount <= 1 || ev.DrawInstruction {
 		return
 	}
 	p := pendingDraw{player: ev.DrawPlayer, count: ev.DrawCount - 1}
@@ -324,6 +325,9 @@ func (g *Game) finishDrawTailLocked(ev *ReplacementEvent) error {
 			inherited[id] = true
 		}
 		g.replacementsAppliedThisEvent[next.ID] = inherited
+		// The rest of a draw already split is single draws, not a new
+		// instruction for a rewrite to see.
+		g.splitExpandedDrawLocked(next)
 		_, err := g.drawEventLocked(next)
 		return err
 	}

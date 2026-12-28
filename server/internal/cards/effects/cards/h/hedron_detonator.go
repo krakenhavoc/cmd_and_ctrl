@@ -36,12 +36,10 @@ func init() {
 		Name:         "Hedron Detonator",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{{
-			Watches: []game.EventKind{game.EventETB},
-			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				return effects.IsArtifactEnteredUnderYourControl(ev, source, g)
-			},
-			Targets: effects.TargetPlayer("target opponent", effects.Opponent()),
-			Key:     ping,
+			Watches:   []game.EventKind{game.EventETB},
+			AppliesTo: effects.AnotherArtifactEnteredUnderYourControl,
+			Targets:   effects.TargetPlayer("target opponent", effects.Opponent()),
+			Key:       ping,
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				// CR 608.2b: an opponent who left the game in
 				// response is no longer a legal target.

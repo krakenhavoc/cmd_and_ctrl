@@ -17,7 +17,7 @@ var bobbyAttach = effects.RegisterPermanentsPick("prompt-run/bobby-another-dwarf
 	Then: func(ctx *effects.Context, picked game.PromptedPicks) error {
 		equipment := ctx.Trigger().Event.CardID
 		ids := picked.Cards()
-		if len(ids) == 0 || !effects.OnBattlefield(ctx.Game, ids[0]) || !effects.OnBattlefield(ctx.Game, equipment) {
+		if len(ids) == 0 || !effects.OnBattlefield(ctx.Game, ids[0]) || !ctx.TriggerSubjectHere(equipment) {
 			return nil
 		}
 		return ctx.Game.AttachForEffect(equipment, game.TargetRef{Kind: game.TargetCard, ID: ids[0]})

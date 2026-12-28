@@ -1,6 +1,8 @@
 package cardsa
 
 import (
+	"github.com/google/uuid"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
@@ -17,7 +19,7 @@ import (
 // Astonishing Spider-Man's keyed yes/no on the attack trigger: on a yes the whole
 // hand is discarded, and a player with no hand discards nothing, so "if you do"
 // is not met. The draw counts the distinct players being attacked as it resolves
-// (CR 506.3d), a player whose planeswalker or battle is attacked included.
+// (CR 508.6), not one with only a planeswalker or battle attacked.
 // Choose a Background is a deck-building rule the deck validator applies
 // (deck/partner.go).
 //
@@ -45,5 +47,5 @@ var amberGristleDiscardHand = effects.MayYes("confirm/gap-b218-amber-gristle-dis
 	if err != nil || n == 0 {
 		return err
 	}
-	return effects.DrawCards{Player: r.Chooser, N: effects.GapB218PlayersBeingAttacked(ctx.Game)}.Apply(ctx)
+	return effects.DrawCards{Player: r.Chooser, N: len(effects.PlayersBeingAttacked(ctx.Game, uuid.Nil))}.Apply(ctx)
 })

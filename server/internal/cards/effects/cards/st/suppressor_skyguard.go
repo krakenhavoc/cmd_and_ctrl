@@ -18,8 +18,9 @@ import (
 // (game.UntilEndOfCombat), the combat phase the attack was declared in,
 // not the turn. The attack declaration is one occurrence however many
 // creatures it holds (OncePerBatch, CR 603.2c). A player is "being
-// attacked" when a creature is attacking them or a planeswalker they
-// control (CR 506.3d), whoever controls the creature. The condition is an
+// attacked" when a creature is attacking them, whoever controls it; one
+// attacking a planeswalker they control or a battle they protect doesn't
+// count (CR 508.6 and the card's ruling). The condition is an
 // intervening if (CR 603.4): it is checked as the attack is declared and
 // again as the trigger resolves, so a second opponent who is attacked in
 // between (or, through combat removal, no longer) is read as it stands.
@@ -50,19 +51,12 @@ func init() {
 	})
 }
 
-// anotherOpponentNotBeingAttacked reports whether `attacker` has an
-// opponent other than `defender`, still in the game, who is not being
-// attacked: no creature is attacking that player or a planeswalker they
-// control. In a game with only the two of them there is no such opponent.
+// anotherOpponentNotBeingAttacked reports whether `attacker` has an opponent
+// other than `defender`, still in the game, who is not being attacked: no
+// creature is attacking that player. In a game with only the two of them
+// there is no such opponent.
 func anotherOpponentNotBeingAttacked(g *game.Game, attacker, defender uuid.UUID) bool {
-	attacked := map[uuid.UUID]bool{}
-	for _, c := range g.BattlefieldCardsForEffect() {
-		if c.IsCreature() && c.AttackingTarget != uuid.Nil {
-			if p := g.DefendingPlayerForAttackForEffect(c.AttackingTarget); p != uuid.Nil {
-				attacked[p] = true
-			}
-		}
-	}
+	attacked := effects.PlayersBeingAttacked(g, uuid.Nil)
 	for _, p := range g.Seats {
 		if p == nil || p.Eliminated || !g.IsOpponent(attacker, p.ID) || p.ID == defender {
 			continue
