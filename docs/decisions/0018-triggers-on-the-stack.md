@@ -9857,6 +9857,171 @@ beside Crusade, since the dead creature gets no counter and Pelt does.
 **Back-out.** Pelt's "if" declaring `FootprintCondBoard` again, and dropping the kind and its two rules, brings the
 prompt back.
 
+## Amendment 2026-12-27 (hundred and thirteenth) — a "when this dies" row, and a finality counter, on a permanent the batch can't take away (#8572, #8508) · Accepted · S75
+
+In 60 replayed games, 3 of Uro's 30 pairs still asked because Wurmcoil Engine was in play. The reactor rule read its
+"When this dies" row as watching Uro's sacrifice, though the row fires only when its own object dies (CR 700.4). In the
+same way, a finality counter on any permanent made every batch that moved a card say "Something in play watches cards
+changing zones", though CR 122.1h's replacement applies only to a permanent with the counter.
+
+1. **One question for both: does the permanent stay?** `staysOnBattlefieldLocked` (`stays_on_battlefield.go`) reports a
+   permanent that nothing in the batch can take off the battlefield. A row marked `TriggeredAbility.Dies` on such a
+   permanent is set aside (`ownDeathSetAsideLocked`), and so is the finality replacement when every permanent with the
+   counter is one (`finalityCountersUntouchedLocked`). An "enters or dies" row also needs its own-entry mark and a batch
+   whose entries are known.
+2. **No item may write it.** Every step that destroys, sacrifices, exiles or returns a permanent writes it. Every item
+   must be read step by step.
+3. **That is not enough**, since state-based actions take permanents no step names. Each case is refused:
+   - A static on the board that sets power, toughness or card types. What it counts may be destroyed, stolen or created,
+     or it may leave with a creature that dies the same way. Two kinds are read past, if they are on another permanent and
+     not on a host that is this one: a static that reaches only its own source, and one that gives a fixed amount to what
+     it is attached to. An effect that lasts "for as long as" something holds counts too, unless it gives only control or
+     keywords.
+   - A permanent that lethal damage has been dealt to, kept alive by indestructible, or with toughness 0 or less.
+   - Anything attached, any Aura, a Saga, a battle, a planeswalker with no loyalty and a world permanent.
+   - A legendary permanent while something enters, or beside another permanent of its name, whoever controls it (CR
+     704.5j).
+   - A batch that could make any player lose the game: what they own leaves with them (CR 800.4a), such as the Aura
+     keeping a creature alive.
+   - A batch with an item that changes the rules, removes what a static counts (`shrinks`), or has a player pay mana.
+
+These refusals are blunt. An anthem that has nothing to do with the batch keeps the prompt. That costs a prompt; the
+other mistake would take a choice away.
+
+A row that sees any creature die (Blood Artist) is unchanged. No footprint, key, snapshot, wire or closure-field change.
+
+### Tests
+
+- `game/trigger_independence_own_death_8572_test.go`: each refusal, asked of both set-asides.
+- `effects/tests/to/trigger_independence_stays_put_8572_test.go`: batches that leave the permanent alone don't ask, and
+  both orders give one state. An anthem destroyed, a counted permanent destroyed or stolen, a token entering under a
+  lowering static, an Aura's owner losing and a namesake still ask.
+- `effects/tests/to/trigger_independence_own_death_8572_test.go`: Uro's pair beside Wurmcoil Engine doesn't ask. Every
+  `Dies` row in the catalog matches its own death only.
+- `effects/tests/to/trigger_independence_finality_8508_test.go`: Uro's pair beside a finality counter doesn't ask, and
+  beside one on a legend it does, since the land enters.
+
+**Back-out.** Removing the two set-asides brings the prompts back.
+
+## Amendment 2026-12-27 (hundred and fourteenth) — "players can't gain life" and a player's hexproof, read past while they hold (#8440) · Accepted · S75
+
+**The owner's decision.** Rampaging Ferocidon's "Players can't gain life." made the whole board opaque, so every batch
+beside it asked: Soul Warden and Impact Tremors on Raise the Alarm, for one. The owner decided that such a static does
+not ask by itself, unless something in the batch could remove its source or change who controls it.
+
+**Why that is sound.** A rule that holds from the first item to the last does the same to each item wherever it sits. A
+gain that can't happen happens in no order. The check still counts the gain as one that may happen, which can only add
+a conflict. So the order shows only if the rule starts or stops partway through.
+
+`triggerOrderBoardOpaqueLocked` now reads a permanent's definition without `CantGainLife` (`readsPastRuleStatics`).
+Every other rule on the card still makes the board opaque: Leyline of Punishment's "Damage can't be prevented" and
+Mornsong Aria's "can't draw cards" ask as before. `ruleStaticConflictLocked` then asks in these cases.
+
+- **An item changes the source**: destroys, exiles, returns, pumps or puts a counter on it. This asks whatever else is
+  in the batch.
+- **An item gains life, and the rule could start or stop with no item naming its source:**
+  - Its owner, its controller or the player it enchants could lose the game (CR 800.4a).
+  - A static that sets control, copies, text or types, or that takes abilities away, is in play and the batch changes
+    something it may read. A source that has lost its abilities counts too, since it could get them back.
+  - The source is a creature, and a static that sets power or toughness is in play and the batch changes something it
+    may read (CR 704.5f, 704.5g). An anthem that only adds is set aside if the source would live without every anthem.
+  - The source has lethal damage marked, something attached to it, or is attached to a permanent, and the batch changes
+    the board.
+  - An effect on it lasts "for as long as" something (CR 611.2b), and the batch changes the board.
+  - It is a world permanent and a permanent enters (CR 704.5k), or an item puts a permanent the check can't name onto
+    the battlefield.
+
+Nothing a described step puts onto the battlefield can bring a new such rule. Tokens, token copies, returned cards and
+lands from a hand are refused if their definition bears a rule, and a manifested card is face down. The legend rule
+(CR 704.5j) needs a second card of the same name, so it is covered by the same refusals.
+
+**A player's hexproof** passes the same test, so it is read past too (CR 702.11c). It decides only whether a player is
+a legal target, so it matters only beside an item that targets a player. It is also read off an ongoing scheme, which
+stays until it is abandoned or its player leaves; no described step abandons one.
+
+### What still asks, on purpose
+
+- A stored "can't gain life this turn" (Skullcrack). It is a record, not a permanent's static, and the decision was
+  about the static.
+- A player's shroud or protection, a hexproof with a condition, and a scheme that isn't ongoing.
+- Which permanents a static reaches is not asked, since an item could change that. So a type-setting static anywhere
+  asks beside a token, even if it doesn't reach the source.
+
+No snapshot, wire or closure-field change, and what each card does is the same.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_rule_statics_8440_test.go`: the issue's batch and one for each shape of source
+  give no prompt, and asked in both orders they end in the same state. So does a drain beside a hexproof player.
+  Batches that must still ask, and a guard that every declared anthem only adds.
+- `game/rule_statics_footprint_test.go`: each way the rule could change, one by one.
+
+**Back-out.** Passing the whole definition to `defBearsRules` in `triggerOrderBoardOpaqueLocked` brings the prompts
+back.
+
+## Amendment 2026-12-27 (hundred and fifteenth) — a dies-return read with the returning card's own "When this enters" triggers (#8297) · Accepted · S75
+
+The thirty-sixth amendment (#8284) described undying's and persist's return, but refused a card with a triggered
+ability of its own. So a wipe over Kitchen Finks or Geralf's Messenger still asked. **Owner decision (Luke,
+2026-12-27):** a dies-return's footprint may include the returning card's own footprinted enters triggers.
+
+The card's own trigger is put on the stack above the items still waiting (CR 603.3) and resolves before the next of
+them, unless a player responds. So in every order it comes straight after the return, and the check reads the two as one
+item. The code is `game/dies_return_entry_footprint.go`.
+
+1. **Which rows.** Only a row that triggers on every entry of its own object, with no "you may", mode or built item.
+   `Enters` alone doesn't say that: a "When this enters, if …" row sets it too, and its "if" may read what another item
+   changes. The registry now marks the plain rows (`TriggeredAbility.OwnEntryRow`), from the row's own condition.
+2. **Which steps.** Steps about the row's controller or each of their opponents, with a printed number: life gained or
+   lost, cards drawn or milled, scry, surveil, tokens, energy, player counters and the monarch. No trigger exists yet, so
+   a step that reads its triggering event, its source or an amount of its own is refused. Damage is refused too: its
+   source is the creature as it is by then.
+3. **One target clause.** "Target opponent" with nothing narrower (`effects.TargetAnOpponent`). Each opponent is read
+   as the one it could be, as #8553 reads one. The target is picked partway through the batch, so an item that shows a
+   hidden card, or one another player decides, makes the batch ask. A watcher of targeting does too. Geralf's Messenger
+   uses the clause, and its closure is now `Do(TargetPlayerLosesLife{N: 2})`. It does the same thing, in the same slot.
+   An opponent whose hexproof holds for the whole batch (#8440) only narrows the pick, so it adds no prompt.
+4. **What a dies-return refuses with its triggers.** A card that returns to a player who doesn't control the batch. Any
+   permanent that doubles or stops triggers (Panharmonicon, Torpor Orb). Any other triggered ability on the card.
+5. **Near-lethal life.** Finks beside Midnight Reaper at 3 life still asks, as the owner said. The two Reaper triggers
+   leave 1 life there, so no order kills. The check asks while the batch's losses would leave the player no more life
+   than their folded triggers gain, since a player can respond before the gain (`entryGainNearLethalLocked`).
+6. **The card's own "enters tapped"** no longer counts as a rule the other items resolve under. "Enters with counters"
+   still does.
+
+A return is a card everyone sees leave a graveyard, so it no longer counts as showing or deciding anything beside a "you
+may" (`footprintReveals`, `footprintDecides`).
+
+### Any dies-return that could die again
+
+Three boards were read as safe for every persist or undying creature, with or without a trigger. They ask now:
+
+- persist beside a replacement that adds counters (Doubling Season): two -1/-1 counters can kill the creature;
+- a static that could lower toughness (Night of Souls' Betrayal): the return counts as taking a creature off the
+  battlefield, so a death watcher makes the batch ask. Beside an entry-counter replacement it is refused, because the
+  creature could return again (CR 704.5q);
+- a static that grants an ability with a trigger in it: the returning creature could get one.
+
+### What still asks, on purpose
+
+- **Murderous Redcap.** "Any target" can be a creature the batch puts onto or takes off the battlefield, and the damage
+  can kill one.
+- A returning card with an optional, modal, conditional or searching entry trigger, or one whose effect is a closure.
+- The other returns that use `returningCardInertLocked` (a flicker's, Agyrem's and Ink-Eyes'). They still refuse any
+  triggered ability: the decision is about dies-returns.
+
+No snapshot, wire or closure-field change.
+
+### Tests
+
+- `effects/tests/to/trigger_order_dies_return_entry_8297_test.go`: Wrath of God over each described board gives no
+  prompt, and asked in four orders it ends in the same state. Without the fold each asks. The boards that must ask are
+  pinned.
+- `effects/tests/ex/footprint_conformance_dies_return_entry_8297_test.go`: a real return and its entry trigger do no
+  more than the return declares, and the registry marks only the plain rows.
+
+**Back-out.** Having `addReturningEntryRowsLocked` refuse every row brings the prompts back.
+
 ## Amendment 2026-12-27 (hundred and sixteenth) — a finished Saga's sacrifice, and a draw equal to the source's power (#9264, #9265) · Accepted · S75
 
 Two batches were not asked about although their order showed.
