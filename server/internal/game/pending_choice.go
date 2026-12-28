@@ -4466,14 +4466,19 @@ func (g *Game) queuePickTargetStepLocked(f *pickTargetFrame) {
 			// graveyard is asked with nothing on offer yet: the refresh at
 			// the priority-grant boundary fills the list in, or withdraws
 			// the prompt (trigger_target_timing.go).
+			//
+			// A clause bound to a seat nobody live sits at is not required
+			// (clauseMinLocked): "for each opponent, … target …" asks for
+			// the opponents there are (#9687).
+			need := g.clauseMinLocked(f.source.Controller, clause)
 			mayFill := g.clauseMayStillFillLocked(clause)
-			if clause.Min > 0 && !mayFill {
+			if need > 0 && !mayFill {
 				// The whole ability is removed (CR 603.3d), together
 				// with the picks already made for earlier clauses —
 				// nothing was put on the stack, so nothing is undone.
 				return
 			}
-			if clause.Min == 0 && (!mayFill || f.tc.InPlace) {
+			if need == 0 && (!mayFill || f.tc.InPlace) {
 				// "Up to one target" with nothing to point at: the step is
 				// answered by choosing nothing. An ability announced in
 				// place (chaos_in_place.go) has no boundary to wait for.

@@ -31,7 +31,7 @@ func init() {
 		Name:          "Mega Flare",
 		Completeness:  effects.CompletenessFull,
 		OptionalCosts: []game.AdditionalCost{effects.Kicker("{3}{R}{R}")},
-		Targets:       effects.PerOpponentClauses(game.MaxPlayers-1, "creature", effects.Creature()),
+		Targets:       effects.PerOpponentClauses(game.MaxOpponents, "creature", effects.Creature()),
 		Purpose:       game.Purpose{Answers: game.AnswerRemove, Kicked: &game.Purpose{Tokens: 1}},
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error {

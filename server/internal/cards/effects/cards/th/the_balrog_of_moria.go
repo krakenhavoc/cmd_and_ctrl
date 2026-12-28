@@ -63,5 +63,5 @@ var balrogOfMoriaExileBody = game.ReflexiveBody("the-balrog-of-moria/exile",
 		return nil
 	}),
 	func(_ uuid.UUID, _ game.EffectParams) *game.TargetSpec {
-		return effects.PerOpponentClauses(game.MaxPlayers-1, "creature", effects.Creature())
+		return effects.PerOpponentClauses(game.MaxOpponents, "creature", effects.Creature())
 	})

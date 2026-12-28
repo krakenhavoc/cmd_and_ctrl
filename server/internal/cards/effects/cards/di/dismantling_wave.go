@@ -25,7 +25,7 @@ func init() {
 		Name:         "Dismantling Wave",
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets, Answers: game.AnswerRemove}, // #6662: destroys or exiles what it targets
-		Targets:      effects.PerOpponentClauses(game.MaxPlayers-1, "artifact or enchantment", effects.Or(effects.Artifact(), effects.Enchantment())),
+		Targets:      effects.PerOpponentClauses(game.MaxOpponents, "artifact or enchantment", effects.Or(effects.Artifact(), effects.Enchantment())),
 		OnResolve:    effects.DestroyEachLegalTarget,
 		Activated:    []effects.ActivatedAbility{effects.Cycling("{6}{W}{W}")},
 		Triggered: []game.TriggeredAbility{

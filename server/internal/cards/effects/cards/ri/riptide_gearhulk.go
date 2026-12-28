@@ -40,7 +40,7 @@ func init() {
 			}
 			return nil
 		})
-	trigger.Targets = effects.PerOpponentClauses(game.MaxPlayers-1, "nonland permanent", effects.Nonland())
+	trigger.Targets = effects.PerOpponentClauses(game.MaxOpponents, "nonland permanent", effects.Nonland())
 	effects.Register(effects.Spec{
 		OracleID:        "f3838ff1-5403-4f3f-8531-36029c13fcfc",
 		Name:            "Riptide Gearhulk",

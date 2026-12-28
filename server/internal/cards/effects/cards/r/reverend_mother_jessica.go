@@ -29,7 +29,7 @@ func init() {
 	trigger := effects.WheneverThisAttacks("Reverend Mother Jessica — for each opponent, tap up to one target creature that player controls with lesser power and goad it",
 		reverendMotherJessicaTapAndGoad)
 	var clauses []*game.TargetSpec
-	for n := 1; n <= game.MaxPlayers-1; n++ {
+	for n := 1; n <= game.MaxOpponents; n++ {
 		clauses = append(clauses, effects.RelativeToSource(
 			effects.TargetPermanent("up to one target creature controlled by the "+effects.NthOpponentWords[n]+" opponent after you in turn order with lesser power",
 				effects.Creature(), effects.ControlledByNthOpponent(n)).WithCount(0, 1),

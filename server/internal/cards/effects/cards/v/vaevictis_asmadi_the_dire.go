@@ -39,14 +39,20 @@ func init() {
 			effects.Targeting(
 				effects.WheneverThisAttacks("Vaevictis Asmadi — for each player, choose target permanent that player controls; those players sacrifice those permanents, then each reveals the top card of their library and puts it onto the battlefield if it's a permanent card",
 					vaevictisAttack),
-				effects.Clauses(
-					effects.TargetPermanent("target permanent you control", effects.YouControl()),
-					effects.ForNthPlayer(1, effects.TargetPermanent("target permanent controlled by the first player after you in turn order")),
-					effects.ForNthPlayer(2, effects.TargetPermanent("target permanent controlled by the second player after you in turn order")),
-					effects.ForNthPlayer(3, effects.TargetPermanent("target permanent controlled by the third player after you in turn order")),
-				)),
+				vaevictisClauses()),
 		},
 	})
+}
+
+// vaevictisClauses is "for each player, choose target permanent that player
+// controls".
+func vaevictisClauses() *game.TargetSpec {
+	var rest []*game.TargetSpec
+	for n := 1; n < game.MaxTableSeats; n++ {
+		rest = append(rest, effects.ForNthPlayer(n, effects.TargetPermanent(
+			"target permanent controlled by the "+effects.NthOpponentWords[n]+" player after you in turn order")))
+	}
+	return effects.Clauses(effects.TargetPermanent("target permanent you control", effects.YouControl()), rest...)
 }
 
 func vaevictisAttack(g *game.Game, item *game.StackItem) error {

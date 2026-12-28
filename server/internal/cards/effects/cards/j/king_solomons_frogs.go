@@ -59,7 +59,7 @@ func init() {
 			}
 			return kingSolomonsFrogsExileNext(ctx, picks)
 		})
-	enters.Targets = effects.PerOpponentClauses(game.MaxPlayers-1, "permanent with mana value 3 or greater", effects.ManaValueGE(3))
+	enters.Targets = effects.PerOpponentClauses(game.MaxOpponents, "permanent with mana value 3 or greater", effects.ManaValueGE(3))
 	effects.Register(effects.Spec{
 		OracleID:        "36396a14-9d0b-4670-bf8a-5c346fdda197",
 		Name:            "King Solomon's Frogs",
