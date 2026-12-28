@@ -29,11 +29,12 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			// #9829: the filter as data, for the trigger-order check.
+			effects.WithEntrySubtypes(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				c, ok := effects.EnteredUnderYourControl(ev, source, g, true)
 				return ok && c.HasSubtype(source.TextSubtype("Spirit"))
 			}, "Mausoleum Wanderer — this creature gets +1/+1 until end of turn",
-				effects.ThisGetsUntilEndOfTurn(1, 1, "Mausoleum Wanderer — +1/+1 until end of turn")),
+				effects.ThisGetsUntilEndOfTurn(1, 1, "Mausoleum Wanderer — +1/+1 until end of turn")), true, "Spirit"),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Sacrifice this creature: Counter target instant or sorcery spell unless its controller pays {X}, where X is this creature's power.",

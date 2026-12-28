@@ -27,7 +27,8 @@ func init() {
 				effects.YourSpell(), effects.SpellOfCreatureType("Sphinx")),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			// #9829: the filter as data, for the trigger-order check.
+			effects.WithEntrySubtypes(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				if ev.Kind != game.EventETB {
 					return false
 				}
@@ -39,7 +40,7 @@ func init() {
 			}, "Unesh, Criosphinx Sovereign — reveal the top four cards; an opponent separates them into two piles; one pile to your hand, the other to your graveyard",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.OldB240FactOrFictionReveal(effects.NewContext(g, item), "Unesh, Criosphinx Sovereign", 4)
-				}),
+				}), true, "Sphinx"),
 		},
 	})
 }

@@ -21,10 +21,11 @@ import (
 //
 // No simplification.
 func init() {
-	trig := effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+	// #9829: the filter as data, for the trigger-order check.
+	trig := effects.WithEntrySubtypes(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 		c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
 		return ok && c.IsLand() && c.HasSubtype(source.TextSubtype("Swamp"))
-	}, "Dread Presence — a Swamp you control entered: choose one", func(*game.Game, *game.StackItem) error { return nil })
+	}, "Dread Presence — a Swamp you control entered: choose one", func(*game.Game, *game.StackItem) error { return nil }), true, "Swamp")
 	trig.Modes = effects.ChooseOne(
 		effects.ModeDoing("You draw a card and you lose 1 life.", nil,
 			effects.DrawACardAndLoseOneLifeMode),

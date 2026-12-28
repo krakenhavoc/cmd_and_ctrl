@@ -22,10 +22,11 @@ import (
 //
 // No simplification.
 func init() {
-	trigger := effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+	// #9829: the filter as data, for the trigger-order check.
+	trigger := effects.WithEntrySubtypes(effects.WithEntryNontoken(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 		c, ok := effects.EnteredUnderYourControl(ev, source, g, true)
 		return ok && !c.IsToken() && c.HasSubtype(source.TextSubtype("Hero"))
-	}, "Black Panther, Vanguard — choose one", func(*game.Game, *game.StackItem) error { return nil })
+	}, "Black Panther, Vanguard — choose one", func(*game.Game, *game.StackItem) error { return nil })), true, "Hero")
 	trigger.Modes = effects.ChooseOne(
 		effects.ModeDoing("Create a 1/1 white Soldier creature token.", nil,
 			func(_ *game.StackItem, ctx *effects.Context, _ int) error {

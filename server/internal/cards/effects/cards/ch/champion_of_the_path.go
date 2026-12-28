@@ -35,9 +35,10 @@ func init() {
 		Completeness:   effects.CompletenessFull,
 		AdditionalCost: effects.BeholdAndExileCost("an", "Elemental"),
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, championOfThePathAnotherElementalEntered,
+			// #9829: the filter as data, for the trigger-order check.
+			effects.WithEntrySubtypes(effects.On(game.EventETB, championOfThePathAnotherElementalEntered,
 				"Champion of the Path — it deals damage equal to its power to each opponent",
-				effects.Do(effects.TheSubjectDealsDamageEqualToItsPowerToEachOpponent{})),
+				effects.Do(effects.TheSubjectDealsDamageEqualToItsPowerToEachOpponent{})), true, "Elemental"),
 			effects.ReturnTheExiledCardToHand("Champion of the Path"),
 		},
 	})

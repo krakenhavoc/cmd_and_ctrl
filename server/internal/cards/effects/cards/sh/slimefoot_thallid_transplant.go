@@ -22,11 +22,12 @@ func init() {
 		Name:         "Slimefoot, Thallid Transplant",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			// #9829: the filter as data, for the trigger-order check.
+			effects.WithEntrySubtypes(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
 				return ok && (c.HasSubtype(source.TextSubtype("Swamp")) || c.HasSubtype(source.TextSubtype("Forest")))
 			}, "Slimefoot, Thallid Transplant — draft a card from Slimefoot, Thallid Transplant's spellbook",
-				effects.Do(effects.DraftFromSpellbook{Book: effects.CheckSpellbook("Slimefoot, Thallid Transplant")})),
+				effects.Do(effects.DraftFromSpellbook{Book: effects.CheckSpellbook("Slimefoot, Thallid Transplant")})), true, "Swamp", "Forest"),
 		},
 	})
 }

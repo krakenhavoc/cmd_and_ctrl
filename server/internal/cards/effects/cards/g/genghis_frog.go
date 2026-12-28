@@ -26,10 +26,12 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"trample"},
 		Triggered: []game.TriggeredAbility{{
-			Watches:   []game.EventKind{game.EventETB},
-			AppliesTo: genghisFrogSelfOrAnotherMutantEntered,
-			Key:       "Genghis Frog — create a Mutagen token",
-			Effect:    effects.Do(effects.CreateToken{Template: effects.MutagenToken(), N: 1}),
+			Watches: []game.EventKind{game.EventETB},
+			// #9829: the filter as data, for the trigger-order check.
+			EntryWatch: game.EntryWatch{YourControl: true, Subtypes: []string{"Mutant"}},
+			AppliesTo:  genghisFrogSelfOrAnotherMutantEntered,
+			Key:        "Genghis Frog — create a Mutagen token",
+			Effect:     effects.Do(effects.CreateToken{Template: effects.MutagenToken(), N: 1}),
 		}},
 	})
 }

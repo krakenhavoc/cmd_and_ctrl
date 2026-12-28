@@ -46,11 +46,12 @@ func init() {
 			},
 		}},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(
+			// #9829: the filter as data, for the trigger-order check.
+			effects.WithEntrySubtypes(effects.Targeting(
 				effects.On(game.EventETB, umbrisOrAnotherNightmareOrHorrorEntered,
 					"Umbris, Fear Manifest — target opponent exiles cards from the top of their library until they exile a land card",
 					umbrisExileUntilLand),
-				effects.TargetPlayer("target opponent", effects.Opponent())),
+				effects.TargetPlayer("target opponent", effects.Opponent())), true, "Nightmare", "Horror"),
 		},
 	})
 }

@@ -40,8 +40,9 @@ func init() {
 			Condition:     effects.YouHaveAnEnduringStory,
 		}},
 		Triggered: []game.TriggeredAbility{
-			effects.TriggersOnlyOnceEachTurn(effects.On(game.EventETB, kiliAnotherDwarfOrEquipmentEntered,
-				"Kíli the Resourceful — draw a card", effects.Do(effects.DrawCards{N: 1}))),
+			// #9829: the filter as data, for the trigger-order check.
+			effects.WithEntrySubtypes(effects.TriggersOnlyOnceEachTurn(effects.On(game.EventETB, kiliAnotherDwarfOrEquipmentEntered,
+				"Kíli the Resourceful — draw a card", effects.Do(effects.DrawCards{N: 1}))), true, "Dwarf", "Equipment"),
 		},
 	})
 }

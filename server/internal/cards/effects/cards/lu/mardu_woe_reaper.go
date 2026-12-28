@@ -21,7 +21,8 @@ func init() {
 		Name:         "Mardu Woe-Reaper",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Optional(effects.Targeting(
+			// #9829: the filter as data, for the trigger-order check.
+			effects.WithEntrySubtypes(effects.WithEntryCreature(effects.Optional(effects.Targeting(
 				effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
 					if !ok || !c.IsCreature() {
@@ -44,7 +45,7 @@ func init() {
 						return effects.GainLife{Amount: 1}.Apply(ctx)
 					}),
 				effects.TargetCardInGraveyard("target creature card from a graveyard", effects.Creature())),
-				"Mardu Woe-Reaper — exile the creature card?"),
+				"Mardu Woe-Reaper — exile the creature card?"), true), true, "Warrior"),
 		},
 	})
 }

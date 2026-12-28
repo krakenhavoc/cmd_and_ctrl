@@ -25,12 +25,13 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"trample"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			// #9829: the filter as data, for the trigger-order check.
+			effects.WithEntrySubtypes(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				c, ok := effects.EnteredUnderYourControl(ev, source, g, true)
 				// The four types are words of the source's text (CR 612.2, #3984).
 				return ok && (c.HasSubtype(source.TextSubtype("Frog")) || c.HasSubtype(source.TextSubtype("Rabbit")) ||
 					c.HasSubtype(source.TextSubtype("Raccoon")) || c.HasSubtype(source.TextSubtype("Squirrel")))
-			}, "Valley Mightcaller — put a +1/+1 counter on it", effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1})),
+			}, "Valley Mightcaller — put a +1/+1 counter on it", effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1})), true, "Frog", "Rabbit", "Raccoon", "Squirrel"),
 		},
 	})
 }

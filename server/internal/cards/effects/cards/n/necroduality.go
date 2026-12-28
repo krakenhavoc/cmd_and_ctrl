@@ -24,7 +24,8 @@ func init() {
 		Name:         "Necroduality",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, nontokenZombieEnteredUnderYourControl,
+			// #9829: the filter as data, for the trigger-order check.
+			effects.WithEntrySubtypes(effects.WithEntryNontoken(effects.On(game.EventETB, nontokenZombieEnteredUnderYourControl,
 				"Necroduality — create a token that's a copy of that creature",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
@@ -37,7 +38,7 @@ func init() {
 						return nil
 					}
 					return effects.CreateTokenCopies(ctx, ctx.Controller(), tmpl, 1)
-				}),
+				})), true, "Zombie"),
 		},
 	})
 }
