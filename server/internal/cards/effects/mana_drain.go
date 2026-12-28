@@ -3,8 +3,6 @@ package effects
 import (
 	"strconv"
 
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
@@ -22,23 +20,10 @@ import (
 // ability, a land-like spell) or for a countered ability item, which
 // has no card to read.
 //
-// The trigger sets ControllerTurnOnly: "YOUR next main phase" means
-// the next main phase on the caster's own turn, not the very next
-// main phase at the table — that is the field's whole reason to
-// exist (Arcane Denial's "the next turn's upkeep" is the opposite
-// case and leaves it unset).
-//
-// "Your next main phase" is not always precombat: manaDrainNextMainPhaseStep
-// reads the CURRENT step at resolution and picks whichever main phase
-// is still ahead of it on the controller's own turn — this turn's
-// postcombat main when the Drain resolves at or after precombat main
-// but before postcombat, and precombat main otherwise (before combat
-// this turn, or on any turn but the controller's own, where
-// ControllerTurnOnly then waits out however many turns pass). A
-// delayed trigger only fires on a step's ENTRY (see delayed.go), so
-// scheduling AT the step already in progress would wait a full turn
-// rather than firing later this same turn — which is exactly the case
-// this picks around.
+// "Your next main phase" is whichever main phase begins next on a turn of
+// the caster's: this turn's second, one an effect added to this turn
+// (Aggravated Assault), or the first of their next turn when this turn
+// ends without another. See AtYourNextMainPhase.
 func init() {
 	Register(Spec{
 		OracleID:     "74d3277a-38e5-4732-afed-084a56148f20",
@@ -66,13 +51,7 @@ func init() {
 			if mv <= 0 {
 				return nil
 			}
-			return ScheduleDelayedTrigger{
-				At:                 ManaDrainNextMainPhaseStep(ctx.Game, item.Controller),
-				ControllerTurnOnly: true,
-				Label:              "Mana Drain — add {C} × " + strconv.Itoa(mv),
-				Body:               ManaDrainRefundBody,
-				Params:             game.EffectParams{Amount: mv},
-			}.Apply(ctx)
+			return AtYourNextMainPhase("Mana Drain — add {C} × "+strconv.Itoa(mv), ManaDrainRefundBody, game.EffectParams{Amount: mv}).Apply(ctx)
 		},
 	})
 }
@@ -81,42 +60,35 @@ func init() {
 // mana value it adds rides as the trigger's params (ADR 0041 phase 3,
 // #1497), not as a captured int.
 
-// manaDrainNextMainPhaseStep is "your next main phase" (CR 601 has no
-// defined term for this, but the reading every judge gives it is
-// "whichever main phase — precombat or postcombat — hasn't happened
-// yet on your current or next turn"). Reads g.Turn and g.Seats
-// directly rather than through g.ActivePlayer, which takes the read
-// lock this runs under already (IsYourTurn's own contract).
-func ManaDrainNextMainPhaseStep(g *game.Game, controller uuid.UUID) game.Step {
-	if !IsYourTurn(g, controller) {
-		// Not my turn at all: the earliest main phase I can have is
-		// my next precombat main, however many turns away that is —
-		// ControllerTurnOnly does the waiting.
-		return game.StepPrecombatMain
-	}
-	seq := game.TurnSequence()
-	indexOf := func(target game.Step) int {
-		for i, s := range seq {
-			if s == target {
-				return i
-			}
-		}
-		return -1
-	}
-	cur, pre, post := indexOf(g.Turn.Step), indexOf(game.StepPrecombatMain), indexOf(game.StepPostcombatMain)
-	switch {
-	case cur < pre:
-		// Untap / upkeep / draw: this turn's precombat main hasn't
-		// begun yet.
-		return game.StepPrecombatMain
-	case cur < post:
-		// At or after precombat main, but before postcombat main
-		// (including precombat main itself, whose entry hook has
-		// already run): this turn's postcombat main is next.
-		return game.StepPostcombatMain
-	default:
-		// At or after postcombat main: wait for next turn's precombat
-		// main.
-		return game.StepPrecombatMain
+// yourNextMainPhaseBegan is "at the beginning of your next main phase": a
+// main phase, first or not (CR 505.1a), begins on the turn of the delayed
+// trigger's controller. An on-disk key.
+var yourNextMainPhaseBegan = game.DelayedCondition("main-phase/your-next-main-phase-began",
+	func(ev game.Event, dt *game.DelayedTrigger, g *game.Game, _ game.EffectParams) bool {
+		return ev.Kind == game.EventStepBegan &&
+			(ev.Step == game.StepPrecombatMain || ev.Step == game.StepPostcombatMain) &&
+			g.IsActiveTeamPlayerLocked(dt.Controller)
+	})
+
+// AtYourNextMainPhase is "at the beginning of your next main phase, <body>"
+// (Mana Drain, Mana Sculpt, Scattering Stroke): a CR 603.7 delayed trigger
+// with no stated duration, so it waits, however many turns, for the next
+// main phase of either kind that really begins on its controller's turn, and
+// fires once (CR 603.7b). It watches the phase begin rather than naming a
+// step, because which kind comes next is not known as it is scheduled:
+// phases may still be added to this turn, or the turn may end early. The
+// phase in progress has already begun, so it never counts.
+//
+// "Your next FIRST main phase" (Plasm Capture) is
+// ScheduleDelayedTrigger{At: game.StepPrecombatMain, ControllerTurnOnly: true}.
+func AtYourNextMainPhase(label string, body game.BodyRef, params game.EffectParams) DelayedOnEvent {
+	d := game.IndefiniteDuration()
+	return DelayedOnEvent{
+		Label:     label,
+		On:        []game.EventKind{game.EventStepBegan},
+		Condition: yourNextMainPhaseBegan,
+		Body:      body,
+		Params:    params,
+		Duration:  &d,
 	}
 }

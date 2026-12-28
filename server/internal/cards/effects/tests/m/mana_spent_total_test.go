@@ -391,8 +391,8 @@ func TestManaSculptRefundsTheManaSpentWithAWizard(t *testing.T) {
 	if !opp.Graveyard.Contains(victim) {
 		t.Fatal("the spell was not countered")
 	}
-	if n := len(g.DelayedTriggers); n != 1 || g.DelayedTriggers[0].At != game.StepPostcombatMain {
-		t.Fatalf("want one refund at this turn's postcombat main, got %d", n)
+	if n := len(g.DelayedTriggers); n != 1 {
+		t.Fatalf("want one refund waiting, got %d", n)
 	}
 	effectstest.Batch01AdvanceToStepOf(t, g, 0, game.StepPostcombatMain)
 	effectstest.PassPriorityAroundTable(t, g)

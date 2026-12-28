@@ -2798,6 +2798,7 @@ condition ltb/acidic-dagger-creature-left
 condition ltb/mechtitan-token
 condition ltb/the-listed-object
 condition ltb/ugin-the-ineffable-spirit
+condition main-phase/your-next-main-phase-began
 condition monarch/an-opponent-became
 condition myra-the-magnificent/visited
 condition noyd-keeper-of-the-void/timer-ran-out
