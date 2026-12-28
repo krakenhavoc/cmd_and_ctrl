@@ -58,9 +58,10 @@ func (p *Policy) decideCapped(ctx context.Context, in aiseat.Input) (aiseat.Deci
 		p.castsThisTurn = nil
 	}
 	var keep []int
+	now := p.loopMarkOf(&in.View, me)
 	if h := p.castsThisTurn; h != nil {
 		for i, m := range in.Moves {
-			if !p.loopCapped(m.Kind) || h.counts[m.Label] < castLoopCap {
+			if n := h.counts[m.Label]; !p.loopCapped(m.Kind) || n < castLoopCap || p.loopRunsOn(h, m.Label, n, now) {
 				keep = append(keep, i)
 			}
 		}
@@ -95,6 +96,7 @@ func (p *Policy) decideCapped(ctx context.Context, in aiseat.Input) (aiseat.Deci
 			p.castsThisTurn = &turnPickCounts{seat: me, turn: turn, counts: map[string]int{}}
 		}
 		p.castsThisTurn.counts[in.Moves[d.Index].Label]++
+		p.castsThisTurn.noteLoopMark(in.Moves[d.Index].Label, now)
 		p.mu.Unlock()
 	}
 	return d, plan, err

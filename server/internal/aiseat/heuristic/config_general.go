@@ -538,6 +538,14 @@ type GeneralConfig struct {
 	// together (concede.go). On in DefaultConfig; off in BaselineConfig and
 	// the arena's `heuristic-without:ConcedeSparesTeammate`.
 	ConcedeSparesTeammate bool
+	// ConcedeReadsTurnStart judges each turn hopeless or not once, at the
+	// bot's first decision in it (concede.go, #9302). Judged at every
+	// decision, the card the bot draws for its turn reset the count
+	// before it could play it, so heads-up, where every other turn is the
+	// bot's own, three hopeless turns in a row never came. On in
+	// DefaultConfig; off in BaselineConfig and
+	// `heuristic-without:ConcedeReadsTurnStart`.
+	ConcedeReadsTurnStart bool
 	// PriceLastingMarks prices a pick whose clause declares a lasting
 	// change (TargetPurpose.Lasting) as one that removes nothing: a harm
 	// (Bounty Board's bounty counter) at an opponent's permanent is worth
@@ -619,6 +627,14 @@ type GeneralConfig struct {
 	// still counted. Off (the baseline and
 	// `heuristic-without:StopActivationLoops`) only casts are capped.
 	StopActivationLoops bool
+	// WinningLoopsRunOn lets a loop StopCastLoops, StopActivationLoops or
+	// StopOptionalLoops would stop run on past the cap while each time
+	// round lowers the opponents' remaining life and not the bot's
+	// (winning_loop.go, #9289): a drain loop is a win, not a stall. It
+	// still ends, at winningLoopCeiling or when the life stops falling.
+	// On in DefaultConfig; off in BaselineConfig and
+	// `heuristic-without:WinningLoopsRunOn`.
+	WinningLoopsRunOn bool
 	// CountLastOpponentOnce counts the last opponent's Strength once in
 	// ScoreEval when two seats are left (#8116, ADR 0126 §4 amendment of
 	// 2026-12-26). With one opponent the mean and the max are the same
@@ -759,6 +775,8 @@ func generalDefaults(c *GeneralConfig) {
 	c.ConcedeOtherClocks = true
 	// A Two-Headed Giant concession is the teammate's loss too.
 	c.ConcedeSparesTeammate = true
+	// #9302: one judgement a turn, at its first decision.
+	c.ConcedeReadsTurnStart = true
 	// #7270: a free cast of an opponent's card is priced as the card.
 	c.CastSeesOpponentCards = true
 	// #7711: a spent enters row does not make an engine.
@@ -781,6 +799,8 @@ func generalDefaults(c *GeneralConfig) {
 	c.StopCastLoops = true
 	// #8241: and so does a loop of its own activations.
 	c.StopActivationLoops = true
+	// #9289: but a loop draining the table runs on to the win.
+	c.WinningLoopsRunOn = true
 	// #8116: heads-up, the last opponent counts once.
 	c.CountLastOpponentOnce = true
 }
@@ -879,8 +899,10 @@ func generalBaseline(c *GeneralConfig) {
 	c.CommanderSkipsLeavesReturns = false
 	c.StopCastLoops = false
 	c.StopActivationLoops = false
+	c.WinningLoopsRunOn = false
 	c.CountLastOpponentOnce = false
 	// #9306
 	c.ConcedeOtherClocks = false
 	c.ConcedeSparesTeammate = false
+	c.ConcedeReadsTurnStart = false
 }

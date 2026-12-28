@@ -7,6 +7,9 @@
 // grouping is only how the list reads: two triggers are "the same" when
 // the player could not tell them apart in the list (same text, same card
 // name, and the same remembered-order row when the server sent one).
+// At a Two-Headed Giant table a team's batch holds both teammates'
+// triggers (CR 805.7), so whose trigger it is is part of that too: your
+// Zulaport Cutthroat and your teammate's are two rows (#9447).
 
 import type { ReplacementOptionView } from "./protocol";
 
@@ -21,6 +24,8 @@ export interface TriggerRun {
   ids: string[];
   label: string;
   source: string;
+  /** Who controls its triggers when it isn't the viewer (a teammate's name), else "". */
+  owner: string;
   /** Whether its triggers are in the order yet. */
   placed: boolean;
   /** 1-based position of its first trigger in the order; 0 when not placed. */
@@ -30,9 +35,17 @@ export interface TriggerRun {
 /** sourceOf names an option's card ("" when unknown). */
 export type SourceOf = (opt: ReplacementOptionView) => string;
 
+/**
+ * OwnerOf names who controls an option's trigger when it isn't the
+ * viewer: a teammate's name in a team's batch (CR 805.7), else "".
+ */
+export type OwnerOf = (opt: ReplacementOptionView) => string;
+
+const viewersOwn: OwnerOf = () => "";
+
 /** triggerGroupKey is what two options share when the list cannot tell them apart. */
-export function triggerGroupKey(opt: ReplacementOptionView, source: string): string {
-  return `${opt.row ?? 0}\u0000${source}\u0000${opt.label ?? ""}`;
+export function triggerGroupKey(opt: ReplacementOptionView, source: string, owner = ""): string {
+  return `${opt.row ?? 0}\u0000${source}\u0000${opt.label ?? ""}\u0000${owner}`;
 }
 
 /**
@@ -42,11 +55,12 @@ export function triggerGroupKey(opt: ReplacementOptionView, source: string): str
 export function shouldGroup(
   options: readonly ReplacementOptionView[],
   sourceOf: SourceOf,
+  ownerOf: OwnerOf = viewersOwn,
 ): boolean {
   if (options.length < GROUP_MIN_TRIGGERS) return false;
   const seen = new Set<string>();
   for (const o of options) {
-    const k = triggerGroupKey(o, sourceOf(o));
+    const k = triggerGroupKey(o, sourceOf(o), ownerOf(o));
     if (seen.has(k)) return true;
     seen.add(k);
   }
@@ -62,6 +76,7 @@ export function triggerRuns(
   order: readonly string[],
   options: readonly ReplacementOptionView[],
   sourceOf: SourceOf,
+  ownerOf: OwnerOf = viewersOwn,
 ): TriggerRun[] {
   const byID = new Map(options.map((o) => [o.id, o]));
   const runs: TriggerRun[] = [];
@@ -71,19 +86,29 @@ export function triggerRuns(
     if (!opt) return;
     placed.add(id);
     const source = sourceOf(opt);
-    const key = triggerGroupKey(opt, source);
+    const owner = ownerOf(opt);
+    const key = triggerGroupKey(opt, source, owner);
     const last = runs[runs.length - 1];
     if (last && last.key === key) {
       last.ids.push(id);
       return;
     }
-    runs.push({ key, ids: [id], label: opt.label ?? "", source, placed: true, start: i + 1 });
+    runs.push({
+      key,
+      ids: [id],
+      label: opt.label ?? "",
+      source,
+      owner,
+      placed: true,
+      start: i + 1,
+    });
   });
   const waiting = new Map<string, TriggerRun>();
   for (const opt of options) {
     if (placed.has(opt.id)) continue;
     const source = sourceOf(opt);
-    const key = triggerGroupKey(opt, source);
+    const owner = ownerOf(opt);
+    const key = triggerGroupKey(opt, source, owner);
     const run = waiting.get(key);
     if (run) {
       run.ids.push(opt.id);
@@ -94,6 +119,7 @@ export function triggerRuns(
       ids: [opt.id],
       label: opt.label ?? "",
       source,
+      owner,
       placed: false,
       start: 0,
     };

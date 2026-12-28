@@ -1,0 +1,2 @@
+date,tool,rev,table,seats,games,estimate,note
+2026-12-28T01:08:23Z,strength,feat/bot-r11-bot264-1@2fa52fb064ad,"boros-voltron,otc-most-wanted,mkc-blame-game,blc-animated-army;boros-voltron,otc-quick-draw,mkc-deadly-disguise,otc-desert-bloom",4,128,0,heuristic vs heuristic-without:CommanderDamageAmps

@@ -104,13 +104,22 @@ func floatAfterAsPrinted(plan tapPlan, sources []tapSource, cost ParsedCost, kee
 	// count no floating mana at all.
 	sort.SliceStable(reqs, func(a, b int) bool { return !reqs[a].isTwobrid() && reqs[b].isTwobrid() })
 	generic := cost.Generic
+	// tap84 (#9303): a hybrid pip takes, of the mana with the fewest
+	// options, a colour no held card needs first, as the pool's
+	// hybridKept pays it.
+	keeps := func(opts []string) bool {
+		k := strings.Index("WUBRG", opts[0])
+		return len(opts) == 1 && len(opts[0]) == 1 && k >= 0 && keep[k] > 0
+	}
 	for _, r := range reqs {
+		hybrid := !r.AnyMana && len(r.Options) > 1
 		pick := -1
 		for i, opts := range made {
 			if taken[i] || !optionsMeet(opts, r.Options) {
 				continue
 			}
-			if pick < 0 || len(opts) < len(made[pick]) {
+			if pick < 0 || len(opts) < len(made[pick]) ||
+				(hybrid && len(opts) == len(made[pick]) && keeps(made[pick]) && !keeps(opts)) {
 				pick = i
 			}
 		}
