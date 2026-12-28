@@ -152,6 +152,11 @@ import (
 // cry's "each other attacking creature gets +1/+0", which pumps the
 // attackers there as it resolves, and battle cry and exalted go before
 // Krenko, Tin Street Kingpin's "tokens equal to Krenko's power" (trig60).
+// A token copy that enters attacking is a creature's whatever names it:
+// myriad's current "token copy that's tapped and attacking" and Shredder,
+// Shadow Master's copy of Shredder; and Sovereign Okinec Ahau's "power
+// greater than that creature's base power" is a power read, so team
+// pumps go before it (trig133, #9868).
 //
 // None of it changes what a trigger does, only which resolves first, and
 // a suggestion is display: the answer is validated as any other order.
@@ -443,6 +448,17 @@ type TriggerTraits struct {
 	// 160337 batch).
 	CountsAttacking bool
 	MakesAttackers  bool
+	// AttacksOthers is a maker whose tokens enter attacking players the
+	// declared attack didn't reach (myriad's "each opponent other than
+	// defending player", Shredder's "for each other opponent", Adeline's
+	// "for each opponent"), and CountsAttackedPlayers reads the players
+	// being attacked as it resolves (Apothecary White's "a Food token
+	// for each player being attacked", Dimir Strandcatcher's surveil):
+	// a creature put onto the battlefield attacking a player attacks
+	// that player (CR 508.4), so the maker first is a bigger count
+	// (trig133, #9868).
+	AttacksOthers         bool
+	CountsAttackedPlayers bool
 	// PumpsOwnToughness is a pump until end of turn that raises
 	// toughness and lands only on creatures its controller controls:
 	// "other attacking creatures you control with flying get +2/+2"
@@ -706,7 +722,12 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 		// a counter or pump on it first is doubled too (Scythecat Cub's
 		// counter before Mightform Harmonizer's, Unnatural Growth's or
 		// Tifa Lockhart's doubling).
-		doublesPower(withoutReminder(text)) {
+		doublesPower(withoutReminder(text)) ||
+		// trig133: Sovereign Okinec Ahau's "with power greater than that
+		// creature's base power, put a number of +1/+1 counters on that
+		// creature equal to the difference" reads each creature's power
+		// as it resolves (CR 608.2h): a pump first is more counters.
+		has("than that creature's base power") {
 		t.ReadsPower = true
 	}
 	// #7101: Pantlaza, Sun-Favored's "discover X, where X is that
@@ -1017,6 +1038,8 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 		has("number of attacking creatures you control") || has("attacking creatures you control gain ") || attackersPump(text)) && !has("each creature you control") &&
 		!has("number of creatures") && !has("for each creature") && !has("for each other creature")
 	t.MakesAttackers = t.MakesCreatures && (has("and attacking") || has("that's attacking") || has("that are attacking"))
+	t.AttacksOthers = t.MakesAttackers && (has("other than defending player") || has("for each other opponent") || has("for each opponent"))
+	t.CountsAttackedPlayers = has("players being attacked") || has("player being attacked") || has("opponents being attacked") || has("opponent being attacked")
 	t.CountsTapped = t.CountsCreatures && countsTapped.MatchString(text)
 	t.MakesTapped = t.MakesAttackers || t.MakesCreatures && strings.Contains(t.Creates, "tapped")
 	t.CountsOwnCreatures = ownCreatureCount.MatchString(text)
@@ -1342,13 +1365,27 @@ func castsFound(text string) bool {
 }
 
 func copiesCreature(text string) bool {
-	for _, p := range []string{"token that's a copy of ", "tokens that are copies of ", "token copy of ", "token copies of "} {
+	for _, p := range []string{"token that's a copy of ", "tokens that are copies of ", "token copy of ", "token copies of ",
+		"token copy that's ", "token copies that are "} {
 		for rest := text; ; {
 			i := strings.Index(rest, p)
 			if i < 0 {
 				break
 			}
 			rest = rest[i+len(p):]
+			// trig133: only a creature attacks (CR 506.1), so a copy put
+			// onto the battlefield attacking is a creature's, whatever
+			// names it: myriad's current reminder, "a token copy that's
+			// tapped and attacking that player", and Shredder, Shadow
+			// Master's "a token that's a copy of Shredder tapped and
+			// attacking that player".
+			clause, _, _ := strings.Cut(rest, ".")
+			if strings.Contains(clause, "attacking") {
+				return true
+			}
+			if strings.HasSuffix(p, "that's ") || strings.HasSuffix(p, "that are ") {
+				continue
+			}
 			for _, w := range strings.Fields(rest) {
 				w = strings.TrimRight(w, ",;.")
 				if w == "creature" || w == "creatures" {
@@ -2951,6 +2988,12 @@ var triggerOrderRules = []triggerOrderRule{
 		// there to copy. Weighed above the other rules: the copy
 		// repeats the whole of what it copies.
 		return 2 * b2f(a.CopiesTriggers && !b.CopiesTriggers)
+	}},
+	{"attacking tokens before what counts the players attacked", func(a, b TriggerTraits, _ int) float64 {
+		// trig133 (#9868): Conclave Evangelist's myriad copies attack the
+		// other opponents before Apothecary White counts the players
+		// being attacked.
+		return b2f(a.AttacksOthers && b.CountsAttackedPlayers && !a.CountsAttackedPlayers)
 	}},
 	{"tokens before what counts them", func(a, b TriggerTraits, _ int) float64 {
 		if b.CountsAttacking && !a.MakesAttackers {
