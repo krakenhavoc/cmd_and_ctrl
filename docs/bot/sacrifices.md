@@ -412,3 +412,17 @@ read by its source's row (`stackItemTrigger`), so Oblivion Ring's exile
 and Agent of Treachery's steal count as a spell's exile does; before, a
 trigger was read as any removal. `heuristic-noexiledtriggers` turns that
 part off.
+
+**A shrink that ends this turn is not a price** (`Config.FuelReadsLastingBody`,
+`lasting_fuel.go`, #9463). `CardView.temporary_power` and `temporary_toughness`
+are the part of a creature's size that resolved "gets +P/+T until end of turn"
+effects give it this turn. A shrink among them is taken back out of the
+enumerator's order (`CostFuelPrice`), of an `own_permanents` pick and of a
+creature sacrificed as a cost; a temporary growth keeps its price. The order,
+and a pick that sacrifices, also charge the bot's own commander
+`CommanderBonus` and its tax. Before, Finality's -4/-4 made Ulalek the cheapest
+permanent of the bot's, so all 12 pairs offered to Annihilator 2 held it. The
+charges are scaled by the chance the bot keeps the permanent, so a shrunk
+creature that is dying anyway still goes first.
+`heuristic-without:FuelReadsLastingBody`
+([the measurement](../bot-measurements/9463-a-shrunk-commander-is-not-cheap-fuel.md)).

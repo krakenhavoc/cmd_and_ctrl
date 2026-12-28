@@ -368,6 +368,13 @@ type AnswerConfig struct {
 	// Off (the baseline and `heuristic-without:FuelOrderSeesDoom`) it is
 	// ordered by its whole board value and can fall past the cap.
 	FuelOrderSeesDoom bool
+	// FuelReadsLastingBody prices a permanent the bot gives up (the
+	// enumerator's order of payments, an own_permanents pick, a cost's
+	// sacrifice) without a shrink that ends this turn, and its commander
+	// with the recast (lasting_fuel.go, #9463, data137). Off (the baseline
+	// and `heuristic-without:FuelReadsLastingBody`) every pair Annihilator
+	// offered held a commander Finality had shrunk.
+	FuelReadsLastingBody bool
 	// DestroySeesKeptPicks prices a cast's destroy pick at an opposing
 	// creature at no more than its controller pays to keep it: its
 	// cheapest free save (Yahenni's sacrifice, Selfless Spirit), a share
@@ -1537,6 +1544,8 @@ func answerDefaults(c *AnswerConfig) {
 	c.DoomedCounterBar = -1.00
 	// #8143: and the outlet offers that payment on a wide board.
 	c.FuelOrderSeesDoom = true
+	// #9463: nor is a creature shrunk this turn the cheapest to give up.
+	c.FuelReadsLastingBody = true
 	// #8222: and a destroy sees what its pick's controller keeps.
 	c.DestroySeesKeptPicks = true
 	// #8665: and the undying and persist creatures that come back.
@@ -1602,6 +1611,7 @@ func answerBaseline(c *AnswerConfig) {
 	c.DoomedAtFirstSight = false
 	c.DoomedCounters = false
 	c.FuelOrderSeesDoom = false
+	c.FuelReadsLastingBody = false
 	c.DestroySeesKeptPicks = false
 	c.RemovalSeesDeathReturns = false
 	c.RemovalSeesShields = false
