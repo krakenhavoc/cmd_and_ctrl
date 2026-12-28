@@ -272,8 +272,10 @@ together.
   priced as if the top were unknown: Sakura-Tribe Elder shuffled away a
   revealed Avenger of Zendikar for +0.90, and Forge paid 1 life at 13 to exile
   Eternal Witness. Such a move is now charged the top card's `drawValue`
-  less `libraryMean` (#7410's comparison), between 0 and a card in hand
-  (`Weights.Hand`). A poor top is no credit, because `drawValue` reads some
+  less `libraryMean` (#7410's comparison). A shuffle's charge is capped at a
+  card in hand (`Weights.Hand`), so a fetch needed for mana isn't held behind
+  a seven-drop; an exile's isn't, because a held Forge costs nothing (the top
+  is drawn at the next draw step). A poor top is no credit, because `drawValue` reads some
   good cards low (Black Market Connections), and a credit took Forge's exile
   over Eternal Witness in the suite's `judged-282389fa-2543-s1`. A row that
   hands the exiled card back (Ugin's +1) isn't charged. `heuristic-without:ShuffleReadsKnownTop`,

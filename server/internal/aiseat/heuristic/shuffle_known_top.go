@@ -25,10 +25,13 @@ import (
 // library is (libraryMean): the comparison ordered_top_shuffle.go makes
 // for Ponder's "may shuffle" (#7410).
 //
-// The charge is capped at a card in hand (Weights.Hand). The top is the
-// next draw, not a card lost: whatever it is, a card takes its place.
-// Uncapped, drawValue's price of a seven-drop (Benthic Anomaly at 9) kept
-// Mystic Forge from ever exiling it.
+// A shuffle's charge is capped at a card in hand (Weights.Hand). The top
+// is the next draw, not a card lost: whatever it is, a card takes its
+// place, and a fetch the bot needs for mana now should not wait behind
+// drawValue's price of a seven-drop (Benthic Anomaly at 9). An exile's is
+// not capped: Forge's row gains nothing but a look at another card, and
+// holding it costs nothing, since the bot draws the top card at its next
+// draw step.
 //
 // A top worse than the library's average is no credit. drawValue misprices
 // some cards low (Black Market Connections, an enchantment with no
@@ -140,7 +143,7 @@ func (st *state) shufflesOwnLibrary(m legal.Move) bool {
 
 // shuffledTopCost is what m costs by shuffling away or exiling the top
 // card the bot knows: the card's worth as its next draw less a random
-// card's, between 0 and a card in hand. verb says
+// card's, never below 0, and a shuffle's at most a card in hand. verb says
 // which. ok is false when m does neither, the bot does not know its top,
 // or the switch for it is off.
 func (p *Policy) shuffledTopCost(st *state, m legal.Move) (cost float64, top *protocol.CardView, verb string, ok bool) {
@@ -162,7 +165,11 @@ func (p *Policy) shuffledTopCost(st *state, m legal.Move) (cost float64, top *pr
 	fresh := *top
 	fresh.Tapped, fresh.SummoningSick, fresh.Restrictions = false, false, nil
 	cost = st.topWorth(p.cfg, st.me, &fresh) - p.libraryMean(st, st.me)
-	return min(max(cost, 0), st.w.Hand), top, verb, true
+	cost = max(cost, 0)
+	if verb == "shuffles away" {
+		cost = min(cost, st.w.Hand)
+	}
+	return cost, top, verb, true
 }
 
 // chargeShuffledTop takes shuffledTopCost off v.
