@@ -294,14 +294,17 @@ func (ctx ManaSpendContext) tokenRank(tok ManaToken) int8 {
 // would do something for the spell first, then mana of a colour the spell
 // reads, then everything else in the usual colourless-first order, and
 // mana whose rider would be wasted last. With no wish, or a pool the wish
-// does not distinguish, it is spendGeneric.
+// does not distinguish, it is spendGeneric. In every group, mana of a
+// colour the payer's pool rules keep goes after the mana that empties
+// (#9877, spendGenericLasting).
 //
 // Only the ORDER of runs the solver was already free to take changes: the
 // same set is walked, so the cost is payable exactly when it was.
 func spendGenericWished(pool ManaPool, used []int, order []int, need int, ctx ManaSpendContext) int {
 	w := ctx.wish
+	kept := ctx.poolKeeps
 	if w == nil || need <= 0 {
-		return spendGeneric(pool, used, order, need)
+		return spendGenericLasting(pool, used, order, need, kept)
 	}
 	var first, mid, last []int
 	for _, i := range order {
@@ -315,9 +318,9 @@ func spendGenericWished(pool ManaPool, used []int, order []int, need int, ctx Ma
 		}
 	}
 	if len(first) == 0 && len(last) == 0 && len(w.colors) == 0 {
-		return spendGenericKeeping(pool, used, order, need, w.keep)
+		return spendGenericKeeping(pool, used, order, need, w.keep, kept)
 	}
-	need = spendGeneric(pool, used, first, need)
+	need = spendGenericLasting(pool, used, first, need, kept)
 	if len(w.colors) > 0 && need > 0 {
 		var wanted, rest []int
 		for _, i := range mid {
@@ -327,11 +330,11 @@ func spendGenericWished(pool ManaPool, used []int, order []int, need int, ctx Ma
 				rest = append(rest, i)
 			}
 		}
-		need = spendGeneric(pool, used, wanted, need)
+		need = spendGenericLasting(pool, used, wanted, need, kept)
 		mid = rest
 	}
-	need = spendGenericKeeping(pool, used, mid, need, w.keep)
-	return spendGeneric(pool, used, last, need)
+	need = spendGenericKeeping(pool, used, mid, need, w.keep, kept)
+	return spendGenericLasting(pool, used, last, need, kept)
 }
 
 // rankPoolOrder re-sorts a spendOrder result so that, among runs with the

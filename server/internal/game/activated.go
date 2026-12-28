@@ -3878,6 +3878,9 @@ func (g *Game) payAbilityManaCostNoteLocked(p *Player, sourceID uuid.UUID, sourc
 	// cost has no XSlots after the fold when the clause is "on X", so
 	// the `x` below multiplies nothing that was already counted.
 	cost = g.costAsPaidByLocked(p.ID, spendCtx, cost, params.XValue)
+	// #9877: the generic part spends mana that empties before mana the
+	// player's statics keep. An order only (mana_keep_spend.go).
+	spendCtx = g.withPoolKeepsLocked(spendCtx, p.ID)
 	// CR 107.4f / CR 602.2b (#917): the Phyrexian symbols the
 	// activator announced they are paying with life leave the mana
 	// cost here, through the SAME helper the cast path runs, and the
