@@ -81,6 +81,7 @@ func (p *Policy) ManaKeep(in aiseat.Input) legal.ManaKeepOrder {
 	}
 	// #8513 (keep_mana_worth.go): of two held of one cost, the worthier first.
 	p.orderHeldByWorth(st, k)
+	k.creatureFirst = p.cfg.ReserveTakesCreature
 	p.keepForcedAttackMana(st, k)
 	if p.cfg.PlanLandRefunds {
 		k.landsPay, k.nonland = st.landRefundSpells(), st.nonlandManaSources()
@@ -104,6 +105,10 @@ type keepSource struct {
 	// base is what it is worth kept for its own sake: a creature's, a
 	// utility source's, or 0.
 	base float64
+	// creature marks a mana creature priced for its body (base set):
+	// with Config.ReserveTakesCreature a reserve takes it first
+	// (keep_mana_creature.go, #9602).
+	creature bool
 }
 
 // keepHeld is one card in hand whose mana is worth keeping.
@@ -131,6 +136,9 @@ type manaKeep struct {
 	// planned are the turn plan's members after the cast being paid, in
 	// the order they are paid (Config.PlanCastKeepsNext, plan_keep.go).
 	planned []keepHeld
+	// creatureFirst is Config.ReserveTakesCreature (keep_mana_creature.go,
+	// #9602): a reserve takes a mana creature before a land.
+	creatureFirst bool
 }
 
 // newManaKeep reads the bot's untapped sources and the cards in hand
@@ -156,6 +164,7 @@ func (st *state) newManaKeep(mm manaModel) *manaKeep {
 		case isCreature(c):
 			if !hasRestrictedManaRow(c) {
 				ks.base = keepManaCreature - own
+				ks.creature = true
 			}
 		case hasNonManaAbility(c):
 			ks.base = keepUtilitySource - own
@@ -264,6 +273,10 @@ func (k *manaKeep) reserve(spell string, cast manaCost) map[string]float64 {
 // before Sol Ring for Beast Within's {2} left Three Visits a single
 // land).
 func (k *manaKeep) sparePick(cost, cast manaCost, castColours manaUnit, taken map[int]bool) ([]keepPick, bool) {
+	// #9602: first a pick that takes the mana creatures (keep_mana_creature.go).
+	if pick, ok := k.creaturePick(cost, cast, castColours, taken); ok {
+		return pick, true
+	}
 	for _, valuable := range []bool{true, false} {
 		pick, ok := k.payWith(cost, taken, castColours, valuable)
 		if !ok {
@@ -297,8 +310,17 @@ type keepPick struct {
 // utility source before a plain one, or (without) the plain one first.
 // False when they cannot.
 func (k *manaKeep) payWith(cost manaCost, taken map[int]bool, spare manaUnit, valuable bool) ([]keepPick, bool) {
+	return k.payWithOrder(cost, taken, spare, valuable, false)
+}
+
+// payWithOrder is payWith, with `creatures` ranking a mana creature
+// before every other source, above flexibility (#9602).
+func (k *manaKeep) payWithOrder(cost manaCost, taken map[int]bool, spare manaUnit, valuable, creatures bool) ([]keepPick, bool) {
 	better := func(i, j int) bool {
 		a, b := k.sources[i], k.sources[j]
+		if creatures && a.creature != b.creature {
+			return a.creature
+		}
 		if a.colours != b.colours {
 			return a.colours < b.colours
 		}
