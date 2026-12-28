@@ -42,6 +42,17 @@ func IsYourCommander(g *game.Game, owner, id uuid.UUID) bool {
 	return false
 }
 
+// YourCommanderDealtCombatDamageToAPlayer is "whenever your commander deals
+// combat damage to a player": a commander the source's controller owns,
+// whoever controls it as it connects.
+func YourCommanderDealtCombatDamageToAPlayer(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+	if ev.Kind != game.EventDealDamage || !ev.Combat || ev.Amount <= 0 || g.PlayerByIDForEffect(ev.Target) == nil {
+		return false
+	}
+	c, ok := g.LookupCardForEffect(ev.Source)
+	return ok && c.CommanderForEffect() && c.CommanderPlayer() == source.Controller
+}
+
 // CommandersYouControl is "commanders you control": permanents on the
 // battlefield that are a commander (CR 903.3d), whoever owns them,
 // controlled by `controller`.

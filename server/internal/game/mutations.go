@@ -11059,7 +11059,7 @@ func commanderIdentityFor(g *Game, p *Player) commanderIdentity {
 			return
 		}
 		found = true
-		colors, known := printedIdentityOf(c)
+		colors, known := commanderIdentityOf(c)
 		if !known {
 			missing = true
 		}
@@ -11165,6 +11165,23 @@ func printedIdentityOf(c *Card) (colors []string, known bool) {
 		return colors, true
 	}
 	return nil, imported
+}
+
+// commanderIdentityOf is printedIdentityOf for a commander that may be
+// part of a merged permanent. That permanent is a commander because one
+// of its cards is (CR 903.3c), and that card's identity is the one to
+// read, over or under: Otrimi mutated onto a green creature is still
+// black, green and blue.
+func commanderIdentityOf(c *Card) (colors []string, known bool) {
+	passengers, own := mergedCommanderCards(c)
+	if own || len(passengers) == 0 {
+		colors, known = printedIdentityOf(c)
+	}
+	for _, part := range passengers {
+		partColors, partKnown := printedIdentityOf(part)
+		colors, known = unionColors(colors, partColors), known || partKnown
+	}
+	return colors, known
 }
 
 // fromScryfallPrinting reports whether this instance was stamped from

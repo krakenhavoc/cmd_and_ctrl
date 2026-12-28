@@ -181,25 +181,6 @@ func B26NonbasicLandsControlled(g *game.Game, player uuid.UUID) int {
 	return n
 }
 
-// b26ControlsCommanderCreatureOwnedBy reports whether `controller`
-// controls a creature that is a commander `owner` owns — the
-// permanent Inspiring Leader hangs its granted static on. The two
-// players differ when the commander has been stolen: the printed
-// grant then works for the thief, whose tokens grow, and not for the
-// owner. Walks the live slice: it runs inside a layer recompute.
-func B26ControlsCommanderCreatureOwnedBy(g *game.Game, controller, owner uuid.UUID) bool {
-	if g.Battlefield == nil {
-		return false
-	}
-	for i := range g.Battlefield.Cards {
-		c := &g.Battlefield.Cards[i]
-		if c.CommanderForEffect() && c.CommanderPlayer() == owner && c.Controller == controller && c.IsCreature() {
-			return true
-		}
-	}
-	return false
-}
-
 // --- target specs ------------------------------------------------
 
 // B26CarmenAttackTarget is Carmen's attack target: "up to one target

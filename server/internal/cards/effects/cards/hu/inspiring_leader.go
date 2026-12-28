@@ -12,20 +12,17 @@ import (
 //	"Commander creatures you own have "Creature tokens you control
 //	 get +2/+2.""
 //
-// The go-wide Background. The printed card GRANTS a static to the
-// commander; the layer engine can grant keywords but not a whole
-// anthem with its own "you", so the anthem lives on the Background
-// itself, gated the way the grant implies: a creature token gets
-// +2/+2 when ITS controller controls a creature that is a commander
-// the Background's controller OWNS (b26ControlsCommanderCreatureOwnedBy).
-// That reads the printed card exactly, stolen commander included: a
-// commander an opponent has taken carries the granted ability for
-// the thief, so the thief's tokens grow and the owner's do not. With
-// no such commander on the battlefield the ability does not exist,
-// as printed. "Choose a Background" is a deck-construction rule (CR
+// The go-wide Background: a granted static (ADR 0093 Decision 10), so the
+// commander creature is its source and "you" is whoever controls the
+// commander. A commander an opponent has taken grows the thief's tokens;
+// two commander creatures each have the ability, +4/+4 in all (its
+// 2022-06-10 ruling); and a commander that has lost its abilities has lost
+// this one. "Choose a Background" is a deck-construction rule (CR
 // 702.124), the deck importer's business.
 //
 // No simplification.
+const inspiringLeaderGrant = "inspiring-leader/creature-tokens"
+
 func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "d46dcc75-55ff-4226-a392-a49755d269d2",
@@ -33,9 +30,13 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		// #8402: what the grant gives a commander creature, for a bot.
 		Purpose: game.Purpose{CommanderGrant: &game.CommanderGrant{Team: &game.StandingGrant{Pump: game.Pump{Power: 2, Toughness: 2}, TokensOnly: true}}},
-		Static: []game.StaticAbility{effects.B16Anthem(func(target *game.Card, g *game.Game, source *game.Card) bool {
-			return target.IsCreature() && effects.IsToken(*target) &&
-				effects.B26ControlsCommanderCreatureOwnedBy(g, target.Controller, source.Controller)
-		}, 2, 2)},
+		Grants: []effects.AbilityGrant{{
+			Key: inspiringLeaderGrant,
+			Static: []game.StaticAbility{effects.B16Anthem(func(target *game.Card, _ *game.Game, source *game.Card) bool {
+				return target.IsCreature() && effects.IsToken(*target) && target.Controller == source.Controller
+			}, 2, 2)},
+			Text: "Creature tokens you control get +2/+2.",
+		}},
+		Static: []game.StaticAbility{effects.GrantToCommanderCreaturesYouOwn(inspiringLeaderGrant)},
 	})
 }
