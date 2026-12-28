@@ -605,6 +605,15 @@ type AnswerConfig struct {
 	// was −0.37 beside Necromancy. On in DefaultConfig; off in
 	// BaselineConfig.
 	WipeReserveUnderPressure bool
+	// CounterWaryWipeUnderPressure scales the counter play-around's
+	// value-a-turn-later for a cast that declares a sweep by the wipe
+	// reserve's pressure share (counter_wary_pressure.go, #9870): a wipe
+	// whose opposing board swings for the bot's life doesn't wait for a
+	// counter. Off, the arena's
+	// `heuristic-without:CounterWaryWipeUnderPressure`, Austere Command
+	// (+33.13) waited two turns behind bait against 35 power at 25 life.
+	// On in DefaultConfig; off in BaselineConfig.
+	CounterWaryWipeUnderPressure bool
 	// SweepCommanderRecast prices an opposing commander a declared sweep
 	// removes the way removal prices it (sweep_commander.go, #8512): what
 	// its owner pays to have it back, min(whole body, max(#2679's tax and a
@@ -1383,6 +1392,8 @@ func answerDefaults(c *AnswerConfig) {
 	c.KeepWipeReserve = keepWipeReserve
 	// #8130: the wipe reserve shrinks with the threat it takes.
 	c.WipeReserveUnderPressure = true
+	// #9870: and a wipe under that pressure doesn't wait for a counter.
+	c.CounterWaryWipeUnderPressure = true
 	// #8512: a swept commander costs its recast, and a wipe of a real
 	// board keeps less in reserve.
 	c.SweepCommanderRecast = true
@@ -1740,6 +1751,7 @@ func answerBaseline(c *AnswerConfig) {
 	c.HoldTakesCheapestCast = false
 	c.KeepWipeReserve = 0
 	c.WipeReserveUnderPressure = false
+	c.CounterWaryWipeUnderPressure = false
 	c.SweepCommanderRecast = false
 	c.WipeReserveThinsOnBoards = false
 	c.ShieldHoldReadsSeenWipe = false

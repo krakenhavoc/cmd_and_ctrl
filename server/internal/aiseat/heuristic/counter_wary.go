@@ -292,6 +292,9 @@ func (p *Policy) counterWary(st *state, moves []legal.Move, d aiseat.Decision) (
 	}
 	// Casting now against a turn later.
 	now, later, wait := p.counterWaitTest(risk, v, cp.FromZone == "command")
+	// #9870 (counter_wary_pressure.go): not a wipe the board is beating
+	// the bot with.
+	later, wait = p.counterWaitUnderPressure(st, card, cp, now, later, wait)
 	threshold := p.cfg.PassThreshold
 	alt, altVal, altCost := -1, 0.0, 0
 	held := p.baitHeldCards(st, moves, d.Index, card, cost, risk)
