@@ -25,7 +25,9 @@ import (
 // the mana of casting it again, the counters it loses, and a turn of its
 // attack, never more than losing it would cost. The cheapest goes, and an
 // opponent's permanent, when one is legal, keeps the price it had and
-// beats all of them. Off (BaselineConfig and
+// beats all of them. A cast whose enters bounce must take one of them is
+// charged the cheapest (forcedOwnBounceCost), as #8643 charges a forced
+// exile. Off (BaselineConfig and
 // `heuristic-without:BounceTriggerSparesOwn`) the tie stands.
 
 // bounceOnlyLabel reports whether a trigger's text returns the permanent
@@ -74,7 +76,12 @@ func (st *state) pickBouncesOnly(ch *protocol.PendingChoiceView) bool {
 // mana to cast it again, the counters it loses and one turn of its attack,
 // capped at what losing it outright would cost.
 func (st *state) ownBounceLoss(cfg Config, c *protocol.CardView) float64 {
-	whole := st.permanentValue(untappedLoss(cfg, c))
+	// Its whole worth as sacrificeLoss reads it: untapped and not sick. A
+	// bouncer that has just entered costs its recast like any card, or it
+	// would return itself and be cast again for as long as the mana lasts.
+	body := *untappedLoss(cfg, c)
+	body.Tapped, body.SummoningSick = false, false
+	whole := st.permanentValue(&body)
 	if c.IsToken || isType(c, "land") {
 		// A token ceases to exist; a land costs the land drop that plays
 		// it again.
@@ -116,4 +123,52 @@ func (p *Policy) bounceTriggerOwnValue(st *state, ch *protocol.PendingChoiceView
 		v = st.targetsValue(p.cfg, rest)
 	}
 	return v - loss, true
+}
+
+// forcedOwnBounceCost is what casting c costs when its enters trigger must
+// return a permanent to hand and every permanent it could take is the
+// bot's own or the teammate's, c itself included unless the text says
+// "another": the cheapest bounce of them, which bounceTriggerOwnValue then
+// picks. Man-o'-War cast onto a board where no opponent has a creature was
+// priced as the bare 2/2 (+1.95), and its trigger then returned the
+// Man-o'-War itself or a creature of the bot's (trig126). A trigger that
+// may take nothing ("up to"), or only an opponent's permanent, costs
+// nothing; so does one with an opposing permanent to take.
+func (p *Policy) forcedOwnBounceCost(st *state, c *protocol.CardView) float64 {
+	if !p.cfg.BounceTriggerSparesOwn || c == nil || st.view == nil {
+		return 0
+	}
+	var cost float64
+	for i := range c.AbilityRows {
+		r := &c.AbilityRows[i]
+		if r.Kind != "triggered" || !r.Enters || !bounceOnlyLabel(r.Label) {
+			continue
+		}
+		l := strings.ToLower(r.Label)
+		if strings.Contains(l, "up to") || strings.Contains(l, "opponent") || strings.Contains(l, "don't control") {
+			continue
+		}
+		least, found := 0.0, false
+		if !strings.Contains(l, "another") && exileLabelTakes(l, c) {
+			least, found = st.ownBounceLoss(p.cfg, c), true
+		}
+		opposing := false
+		for j := range st.view.Battlefield.Cards {
+			b := &st.view.Battlefield.Cards[j]
+			if b.InstanceID == c.InstanceID || !exileLabelTakes(l, b) {
+				continue
+			}
+			if p.opposingCard(st, b) {
+				opposing = true
+				break
+			}
+			if loss := st.ownBounceLoss(p.cfg, b); !found || loss < least {
+				least, found = loss, true
+			}
+		}
+		if !opposing && found && least > 0 {
+			cost += least
+		}
+	}
+	return cost
 }
