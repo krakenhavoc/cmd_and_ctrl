@@ -93,6 +93,12 @@ type Cut struct {
 type Report struct {
 	Moves []Move
 	Cuts  []Cut
+	// Folded is set only by EnumerateReportViewLocked: the players
+	// whose trigger_order prompt offered only its first order, because
+	// the view's cap would have dropped the rest (#9310). Not a cut of
+	// legal moves: a legal_moves_request, the bot and every other
+	// enumeration still get every order.
+	Folded []uuid.UUID
 }
 
 // EnumerateReport is EnumerateForWithOptions with the cut report.
@@ -295,7 +301,7 @@ func enumerateReportLocked(g *game.Game, seat uuid.UUID, opts Options) Report {
 	e.report = true
 	e.run()
 	e.controlledTurnMoves()
-	return Report{Moves: e.out, Cuts: e.cuts}
+	return Report{Moves: e.out, Cuts: e.cuts, Folded: e.folded}
 }
 
 // refCombos is combinationsRefs with its cut filed. The walk is asked
