@@ -17438,8 +17438,9 @@ Effect: createRoleOnThis(RoleRoyal),                      // "…attached to thi
 The shared bodies are in
 [role_effects.go](../server/internal/cards/effects/role_effects.go).
 `CreateRoleToken` creates nothing for a host that is no longer a
-creature on the battlefield, so a target that left in response needs no
-special case (CR 608.2b).
+creature on the battlefield, or that the Role can't enchant (protection
+from its color, "can't be enchanted"), so a target that left in response
+needs no special case (CR 608.2b, 303.4i).
 
 Two rules the engine already enforces, so a card file never repeats
 them:
