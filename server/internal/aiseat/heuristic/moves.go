@@ -2159,6 +2159,12 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		if fed > 0 {
 			finisherWhy += " (an upkeep edict takes it)"
 		}
+		// #9684 (ready_edict_commander.go): and a commander cast its
+		// death to an opponent's ready edict row.
+		if ev, why := p.readyEdictCommanderCost(st, card, cp, ps, fed); ev > 0 {
+			v -= ev
+			finisherWhy += why
+		}
 		// #8078 (held_sweep_body.go): and the body its own castable wipe
 		// would take.
 		if hv, why := p.heldSweepBodyCost(st, m, card, cp); hv > 0 {
