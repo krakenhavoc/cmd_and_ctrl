@@ -9,9 +9,10 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { get } from "svelte/store";
 import Lobby from "../routes/Lobby.svelte";
 import { DEFAULT_TABLE_SETTINGS } from "./tableSettings";
-import { currentSession, setSession, type Session } from "./session";
+import { currentSession, removedNotice, setSession, type Session } from "./session";
 import { cleanup, click, flushSync, render } from "./test/render.svelte";
 
 const USER = "6f9619ff-8b86-d011-b42d-00c04fc964ff";
@@ -887,6 +888,26 @@ describe("removing a seat", () => {
     const now = currentSession();
     expect(now?.token).toBe("identity-tok");
     expect(now?.playerID).toBeUndefined();
+  });
+
+  it("lets a guest leave, and does not say they were removed (#9528)", async () => {
+    const guest = seated(BOB);
+    delete guest.principal.user_id;
+    setSession(guest);
+    hostRoutes({ is_creator: false });
+    routes[`DELETE /games/${GAME}/seats/${BOB}`] = () => meta({ is_creator: false });
+    stubServer();
+    const { container } = render(Lobby as never, {} as never);
+    await settle();
+
+    click(button(card(container), /^leave your seat$/)!);
+    flushSync();
+    expect(card(container).textContent).toMatch(/You can sit down again with the invite link/);
+    click(button(card(container), /leave my seat/)!);
+    await settle();
+    expect(posted).toContainEqual({ url: `/games/${GAME}/seats/${BOB}`, body: undefined });
+    expect(currentSession()).toBeNull();
+    expect(get(removedNotice)).toBe("");
   });
 });
 

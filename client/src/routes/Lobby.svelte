@@ -1205,6 +1205,14 @@
     if (seat && offersDeck(g) && primary.kind !== "choose" && primary.kind !== "sit") {
       items.push({ label: deckLabel(seat), onclick: () => void openPicker(g) });
     }
+    if (seat && canRemove(g, seat)) {
+      items.push({
+        label: "Leave table…",
+        title: "leave your seat at this table",
+        disabled: removeBusy,
+        onclick: () => askRemove(g, seat),
+      });
+    }
     if (canInvite(g)) {
       items.push({ label: L.inviteAFriend, onclick: () => showPanel(g, "invite") });
     }
