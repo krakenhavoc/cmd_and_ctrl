@@ -10193,9 +10193,15 @@ About 187 card bodies act on that ID without asking. 141 of them go through a pr
    `ctx.TriggerSubjectInfo()`, which is the permanent as it last existed (CR 608.2h). Ten more cards needed one of
    these.
 5. **`DealDamage` still doesn't ask.** The 2026-09-24 amendment exempts it by name, since a loop deals damage to a
-   permanent as often as "it" does. A card that deals damage to "it" asks for itself.
-6. **A delayed or reflexive trigger is not asked.** Neither records a subject. A delayed one pins its objects
-   (Decision 19).
+   permanent as often as "it" does. A card that deals damage to "it" asks for itself: no damage to a creature that has
+   left, or is new.
+6. **A delayed or reflexive trigger is not asked by the primitives.** Neither records a subject. One that acts on the
+   first trigger's "it" is pinned with `ctx.PinnedToSubject` and asks `ctx.PinnedHere`. A delayed trigger about an
+   object its own event names registers a `DelayedEachCondition`, which hands it over as one.
+7. **The event's `Source` or `Target` is recorded when the row says so.** `AboutEventSource` ("the creature that dealt
+   the damage") sets `SubjectIsEventSource`, and the body asks `ctx.EventSourceHere`. `AboutEventTarget` ("the creature
+   dealt damage", "the planeswalker it's attacking") pins the target in the item's `Params`, and the body asks
+   `ctx.EventTargetHere`. Neither changes when the trigger triggers, and neither needs a new snapshot field.
 
 ### What it costs
 
@@ -10203,13 +10209,20 @@ An "each" loop or a pick that forgets `AsGroupMember` skips the subject's new ob
 stronger, and is the cost Decision 17 already took for "this". A trigger saved with no object to compare, or saved in
 the middle of its resolution, resolves as it did before.
 
+### Bodies that act on the ID by another route
+
+99 bodies got round the guard: a call made on the game directly, `DealDamage`, an ID carried to a later ability, and a
+permanent named by the event's `Source` or `Target`. They now ask by rules 4 to 7, or act on something that has not
+moved. `subjectChecked`, in `source_trigger_subject_test.go`, lists the acts that need no question, each with its
+reason. Any other fails `TestEveryActOnTheTriggersSubjectKnowsItsObject`, and
+`TestATriggerThatAsksAboutItsEventsObjectRecordsIt` fails a body that asks by rule 7 when its row records nothing.
+
+An item asked a question keeps no `Params`, so a body that acts on the event's target after a prompt carries the answer
+on the prompt (`CarryEventTarget`).
+
 ### Still not covered
 
-- **Bodies that act on the ID by another route.** `subjectNotAskedYet`, in `source_trigger_subject_test.go`, lists each
-  one with its reason: a call made on the game directly, `DealDamage`, an ID carried to a later ability, and a
-  permanent named by the event's `Source` or `Target`, for which a trigger records no object. A new one fails
-  `TestEveryActOnTheTriggersSubjectKnowsItsObject`. The list may only shrink.
-- **What that scan can't follow.** It takes a body that asks anywhere as one that asks everywhere, and it doesn't follow
+- **What the scan can't follow.** It takes a body that asks anywhere as one that asks everywhere, and it doesn't follow
   an ID through a loop or a list built elsewhere.
 - **A card that left the graveyard and came back to it** is still found by text that follows the card, wherever that
   text doesn't compare the epoch itself.
@@ -10221,6 +10234,8 @@ the middle of its resolution, resolves as it did before.
 - `that_permanent_two_part_triggers_test.go`: graft, the Ordeals and the other two-part bodies.
 - `that_permanent_object_changes_test.go`: a phased, stolen, copied, token and equipped permanent; a trigger made by a
   trigger; a copied trigger; a delayed sacrifice; a v7 fixture whose trigger has no object; and a pick of the new object.
+- `that_permanent_unguarded_acts_test.go`: the direct calls, the event's source and target, the later abilities (with a
+  save and restore) and a Contract whose creature changed controller and left.
 - `effects/tests/so/source_group_member_picks_test.go` and `source_trigger_subject_test.go`: the scans.
 
 **Back-out.** Dropping `IsNewTriggerSubject` from `IsNewSourceObject`, `B10Fight` and `AttachSourceForEffect` brings the
