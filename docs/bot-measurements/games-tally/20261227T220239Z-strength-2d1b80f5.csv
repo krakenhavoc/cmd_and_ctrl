@@ -1,0 +1,2 @@
+date,tool,rev,table,seats,games,estimate,note
+2026-12-27T22:02:39Z,strength,feat/bot-r11-bot256-1@6c1a0b8d3ea3,"esper-control,izzet-spellslinger,mono-blue-artifacts,wubrg-dragons;izzet-spellslinger,simic-ramp,atraxa-superfriends,jund-landfall;esper-control,simic-ramp,mono-red-aggro,golgari-reanimator",4,48,0,heuristic vs heuristic-without:AnswersByThreat
