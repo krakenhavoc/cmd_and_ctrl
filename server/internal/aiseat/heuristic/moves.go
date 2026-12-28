@@ -2489,6 +2489,12 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		v -= lost
 		reason += " (bars the bot's other spells this turn)"
 	}
+	// #9262 (seen_wipe.go): a permanent cast into a wipe the bot has
+	// seen in an opponent's hand.
+	if lost := p.seenWipeCastCost(st, card); lost > 0 {
+		v -= lost
+		reason += " (into a wipe seen in an opponent's hand)"
+	}
 	// #3521: a cast the holder's next pass closes (discover, cascade,
 	// rebound, Chandra's paid cast) is taken before the mana goes
 	// elsewhere, because spending it first leaves the pass that closes
