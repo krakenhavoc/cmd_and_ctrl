@@ -116,6 +116,14 @@ type GeneralConfig struct {
 	// changes nothing. On in DefaultConfig; off in BaselineConfig and the
 	// arena's `heuristic-without:StarAware`.
 	StarAware bool
+	// StarAllyRemoval scales a removal or counter pick at an ally of
+	// convenience's permanent or spell at a Star table by that ally's
+	// weight over an enemy's (StarAllyWeight / StarEnemyWeight), so that
+	// between two comparable targets the enemy's is taken: 46 of 135
+	// removal picks went at an ally (star_removal.go, #9888). A racing
+	// ally and every other table are unchanged. On in DefaultConfig; off
+	// in BaselineConfig and `heuristic-without:StarAllyRemoval`.
+	StarAllyRemoval bool
 	// EmperorSweepRange prices a wipe at a table with limited ranges of
 	// influence by what it can reach (emperor_range.go, #8523): CR 801.10
 	// spares every permanent whose controller is out of the caster's
@@ -723,6 +731,8 @@ func generalDefaults(c *GeneralConfig) {
 	c.TeamLastChance = true
 	c.EmperorAware = true
 	c.StarAware = true
+	// #9888: removal goes at an enemy before an ally of convenience.
+	c.StarAllyRemoval = true
 	// #8523: and a wipe is priced by what its range reaches.
 	c.EmperorSweepRange = true
 	// data119: and the teammate's losses are the bot's.
@@ -856,6 +866,7 @@ func generalBaseline(c *GeneralConfig) {
 	c.TeamLastChance = false
 	c.EmperorAware = false
 	c.StarAware = false
+	c.StarAllyRemoval = false
 	c.EmperorSweepRange = false
 	c.TeamLosses = false
 	c.TeamTriggerLosses = false
