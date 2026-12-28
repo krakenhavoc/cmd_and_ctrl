@@ -93,6 +93,10 @@ type PressureSummary struct {
 	// the roles are a four-seat table's (an Emperor table seats six or
 	// more; TeamFire reads those, #9048).
 	OtherSizes int `json:"other_sizes,omitempty"`
+	// Excess is the pile-on number on the watched seat, beside the even
+	// split's (pressure_excess.go): every four-alive round, then those
+	// where no seat falls and those where one does.
+	Excess []PressureExcess `json:"excess,omitempty"`
 }
 
 var pressureRoles = []string{"watched", "watched+1", "watched+2", "watched+3"}
@@ -108,6 +112,7 @@ func SummarizePressure(games []GameResult, watched int, name string) PressureSum
 	}
 	buckets := []PressureBucket{{Lo: 1, Hi: 1.1}, {Lo: 1.1, Hi: 1.5}, {Lo: 1.5, Hi: 2}, {Lo: 2, Hi: 1e9}}
 	var atkTotal, atkThreat, atkTable int
+	var excess []excessRound
 	for _, g := range games {
 		pr := g.Pressure
 		if pr == nil {
@@ -129,6 +134,7 @@ func SummarizePressure(games []GameResult, watched int, name string) PressureSum
 		}
 		sum.Games++
 		sum.Unattributed += pr.Unattributed
+		excess = append(excess, excessRounds(pr.Turns, wpos, finalLife(g, n))...)
 		role := func(p int) int { return ((p-wpos)%n + n) % n }
 		for into, from := range map[*map[string][]int]map[string][]int{&sum.Reasons: pr.AttackReasons, &sum.Tags: pr.AttackTags} {
 			for k, per := range from {
@@ -380,6 +386,7 @@ func SummarizePressure(games []GameResult, watched int, name string) PressureSum
 		sum.AttackAtTableLeader = float64(atkTable) / float64(atkTotal)
 	}
 	sum.Rows, sum.Buckets = rows, buckets
+	sum.Excess = summarizeExcess(excess)
 	return sum
 }
 
@@ -401,6 +408,7 @@ func PressureMarkdown(s PressureSummary) string {
 	fmt.Fprintln(w)
 	fmt.Fprintf(w, "Attackers aimed at the attacker's own Threat leader: %.0f%%; at its TableThreat leader: %.0f%%. The life-lost premium changed a seat's Threat leader in %d of %d (seat, turn) pairs (%.1f%%).\n\n",
 		100*s.AttackAtThreatLeader, 100*s.AttackAtTableLeader, s.PremiumFlips, s.Pairs, ratioPct(s.PremiumFlips, s.Pairs))
+	writeExcess(w, s.Excess)
 	fmt.Fprintln(w, "Is the leader's harm proportional to its lead? Turns with three or more seats alive, by the TableThreat leader's Score over the second seat's:")
 	fmt.Fprintln(w)
 	fmt.Fprintln(w, "| leader / second | turns | leader's Score share | leader's harm share | leader's life-loss share |")
