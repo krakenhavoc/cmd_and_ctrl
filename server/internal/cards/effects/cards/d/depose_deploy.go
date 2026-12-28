@@ -24,7 +24,7 @@ func init() {
 		OracleID:     oracle,
 		Name:         "Depose",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 1, Answers: game.AnswerRestrict},
+		Purpose:      game.Purpose{Targets: game.ForTargets(effects.TapsTarget(0)), Draws: 1, Answers: game.AnswerRestrict},
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			if id := effects.FirstLegalBattlefieldTarget(ctx); id != [16]byte{} {

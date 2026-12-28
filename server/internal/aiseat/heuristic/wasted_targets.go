@@ -74,7 +74,8 @@ func (p *Policy) wastedTargetsValue(st *state, card *protocol.CardView, cp castP
 	repeats := 0
 	seen := make(map[string]bool, len(targets))
 	for _, t := range targets {
-		if t.Kind == "player" || !plainPick(entryOf(t)) {
+		// #9479: a tap entry, read only with PriceTapSpells, is no removal.
+		if e := entryOf(t); t.Kind == "player" || !plainPick(e) || (e != nil && e.Taps != "") {
 			all = false
 			continue
 		}

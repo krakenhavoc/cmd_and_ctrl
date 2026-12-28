@@ -330,6 +330,12 @@ type PermanentConfig struct {
 	// Foragers over a neutered Charismatic Conqueror and gave an opponent
 	// Florian back.
 	ChargeFreedExiles bool
+	// TappedFlickers prices a flicker of the teammate's permanent as one of
+	// the bot's own, and a row that returns its pick tapped (Eldrazi
+	// Displacer) by that tap too (tapped_flicker.go, #9691). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:TappedFlickers`.
+	TappedFlickers bool
 	// OwnFlickersPriced prices a declared flicker of the bot's own
 	// permanent (TargetPurpose.Flickers, Eldrazi Confluence's second
 	// mode) by what it does to it: a token is gone, and a nontoken
@@ -641,6 +647,7 @@ func permanentDefaults(c *PermanentConfig) {
 	// #9468: and with what leaves exile when it goes.
 	c.ChargeFreedExiles = true
 	c.OwnFlickersPriced = true
+	c.TappedFlickers = true
 	// #8372: a flicker of a suited-up creature costs its Equipment.
 	c.FlickerChargesEquipment = true
 	// #8223: and its counters and Auras.
@@ -768,6 +775,7 @@ func permanentBaseline(c *PermanentConfig) {
 	c.SacrificePicksReadBoard = false
 	c.ChargeFreedExiles = false
 	c.OwnFlickersPriced = false
+	c.TappedFlickers = false
 	c.FlickerChargesEquipment = false
 	c.OwnFlickerChargesLoss = false
 	c.OwnFlickerResetsLoyalty = false

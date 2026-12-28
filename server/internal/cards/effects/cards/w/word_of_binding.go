@@ -22,7 +22,7 @@ func init() {
 		Name:         "Word of Binding",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.OldB347XTargetCreatures(),
-		Purpose:      game.Purpose{Answers: game.AnswerRestrict},
+		Purpose:      game.Purpose{Targets: game.ForTargets(effects.TapsTarget(0)), Answers: game.AnswerRestrict},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.S82OldB726TapEachLegalTarget(ctx.Game, ctx.Item)
 		},

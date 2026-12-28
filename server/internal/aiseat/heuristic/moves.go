@@ -841,6 +841,17 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 				return emptyActivation, "activate: that attacker is not attacking me"
 			}
 		}
+		// #9469: nor at a blocker in a fight between two other seats
+		// (combat_removal_blocker.go).
+		if !across && src != nil && combatRemovalRow(rowAt(src, cp.AbilityIndex)) {
+			if v, ok := p.theirBlockerRemoval(st, cp.Targets); ok {
+				if v <= 0 {
+					return emptyActivation, "activate: that fight is between two other players"
+				}
+				rowTargets = nil
+				tapV += v
+			}
+		}
 		// #7627: a row that declares it only taps (tap_entries.go).
 		if !across && src != nil {
 			if v, ok := p.tapRowValue(st, rowAt(src, cp.AbilityIndex), rowTargets); ok {
@@ -956,6 +967,7 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			if pv := rowPurpose(src, cp.AbilityIndex); pv != nil {
 				st.moveDraws = pv.Draws
 			}
+			st.flickerTaps = flickersTapped(rowAt(src, cp.AbilityIndex)) // #9691 (tapped_flicker.go)
 		}
 		targetV, targetsPriced := p.pricedTargetsHarm(st, rowTargets, func(t targetRef) bool {
 			// #7274 (own_removal_row.go): an undeclared destroy or
@@ -964,7 +976,7 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 		}, func(t targetRef) *protocol.TargetPurposeView {
 			return p.countedLossEntry(st, entryAtDrawsX(entryAtX(p.giftEntry(st, rowEntryFor(src, cp.AbilityIndex, t), cp.XValue), cp.XValue, p.cfg.PriceXPumps), cp.XValue, p.cfg.PriceTargetDrawsX))
 		}, nil, src)
-		st.grantPay, st.moveDraws = nil, 0
+		st.grantPay, st.moveDraws, st.flickerTaps = nil, 0, false
 		targetV += benefitV + tapV + pmV + animV + fightV + dblV - keptWaste
 		if pmPriced {
 			targetsPriced = true
@@ -1815,7 +1827,7 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 	castEntry := func(t targetRef) *protocol.TargetPurposeView {
 		// #7575 (copy_held_legend.go): a declared token copy is read only
 		// where the legend rule takes it.
-		return p.copyEntry(st, t, entryAtTapped(entryAtEvenSplit(entryAtDrawsX(entryAtX(entryAtKicker(p.giftEntry(st, castEntryFor(card, cp, t), cp.XValue), cp, p.cfg.PriceKickedDamage), cp.XValue, p.cfg.PriceXPumps), cp.XValue, p.cfg.PriceTargetDrawsX), picksFor(targets, t), p.cfg.PriceEvenSplitDamage), len(cp.TeamworkIDs)))
+		return p.copyEntry(st, t, entryAtTapped(entryAtEvenSplit(entryAtDrawsX(entryAtX(entryAtKicker(p.giftEntry(st, p.spellTapEntry(castEntryFor(card, cp, t)), cp.XValue), cp, p.cfg.PriceKickedDamage), cp.XValue, p.cfg.PriceXPumps), cp.XValue, p.cfg.PriceTargetDrawsX), picksFor(targets, t), p.cfg.PriceEvenSplitDamage), len(cp.TeamworkIDs)))
 	}
 	// #9157: a gift that gives the bot nothing is kept for later, not
 	// aimed at somebody else (gift_to_player.go).
@@ -1850,6 +1862,8 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		return castHarmful(card, cp, t) || p.castRemovesOwn(st, card, cp, t)
 	}, castEntry, card, card)
 	st.moveDraws, st.altPaid = 0, nil
+	// #9479 (tap_spells.go): a spell that only taps, by what the tap stops.
+	targetV += p.tapSpellDelta(st, targets, castEntry)
 	// #8571 (player_harm_cast.go): a cast that only makes a player discard
 	// or lose life is still a spell aimed at a player.
 	harmV, harmShare, onlyHarm := p.playerHarmCast(st, card, targets, castEntry)
