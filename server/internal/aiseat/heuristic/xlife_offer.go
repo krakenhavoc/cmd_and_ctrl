@@ -36,10 +36,11 @@ var _ aiseat.XOfferer = (*Policy)(nil)
 // (Config.OfferXLifeSteps), of an enters steal bounded by X
 // (Config.StealAtCheapestX, enter_steal_x.go), of a cast trigger that
 // makes each player sacrifice X creatures (Config.PriceCastEdictX,
-// cast_edict_x.go) and of a card cycled for X (Config.PriceCycledPayoffs,
-// cycled_targets.go). Nil with all four off.
+// cast_edict_x.go), of a card cycled for X (Config.PriceCycledPayoffs,
+// cycled_targets.go) and of an activation's energy X draw
+// (Config.EnergyXDrawsToRoom, energy_x_draw.go). Nil with all five off.
 func (p *Policy) XOffer(in aiseat.Input) legal.XOffer {
-	if !p.cfg.OfferXLifeSteps && !p.cfg.StealAtCheapestX && !p.cfg.PriceCastEdictX && !p.cfg.PriceCycledPayoffs {
+	if !p.cfg.OfferXLifeSteps && !p.cfg.StealAtCheapestX && !p.cfg.PriceCastEdictX && !p.cfg.PriceCycledPayoffs && !p.cfg.EnergyXDrawsToRoom {
 		return nil
 	}
 	p.mu.Lock()
@@ -47,6 +48,13 @@ func (p *Policy) XOffer(in aiseat.Input) legal.XOffer {
 	p.mu.Unlock()
 	life := p.xLifeOffer(st)
 	return func(card uuid.UUID, lo, hi int) []int {
+		// #8946 (energy_x_draw.go): an activation's source, whose energy
+		// X draws.
+		if src := st.bf[card.String()]; src != nil {
+			if xs := p.energyXDrawOffer(st, src, lo, hi); len(xs) > 0 {
+				return xs
+			}
+		}
 		// #7548: castSource, not the bot's own hand: a free cast (Extract
 		// Brain, cascade, discover, Diluvian Primordial) comes out of an
 		// opponent's hand, exile, a graveyard or a library, and was asked

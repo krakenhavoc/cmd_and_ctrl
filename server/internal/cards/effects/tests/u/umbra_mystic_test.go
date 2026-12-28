@@ -196,3 +196,21 @@ func TestUmbraMysticStillGrantsInTheWipeThatDestroysIt(t *testing.T) {
 		t.Fatal("an enchanted Mystic should be saved by its own Aura")
 	}
 }
+
+// #9010: a granted umbra armor counts for the view too, and only on the
+// Mystic's controller's permanents.
+func TestUmbraMysticGrantCountsAsUmbraArmor(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me, opp := g.Seats[0], g.Seats[1]
+	_, bear := mysticBoard(g, me.ID)
+	theirs := effectstest.Pr7Creature(g, opp.ID, "Their Bear", 2, "G")
+	var before int
+	g.WithWriteLock(func() { before = g.UmbraArmorAurasForEffect(bear) })
+	effectstest.PushAuraOnLand(t, g, me.ID, "Plain Aura", "", bear)
+	effectstest.PushAuraOnLand(t, g, me.ID, "My Aura On Theirs", "", theirs)
+	var mine, their int
+	g.WithWriteLock(func() { mine, their = g.UmbraArmorAurasForEffect(bear), g.UmbraArmorAurasForEffect(theirs) })
+	if before != 0 || mine != 1 || their != 0 {
+		t.Errorf("no Aura %d, a plain Aura on my bear %d, on theirs %d: want 0, 1 and 0", before, mine, their)
+	}
+}

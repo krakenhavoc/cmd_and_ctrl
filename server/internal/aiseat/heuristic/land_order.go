@@ -147,9 +147,20 @@ func (p *Policy) landUnlocksSpell(st *state, land *protocol.CardView) (unlocks b
 	if st.seat == nil {
 		return false
 	}
+	return len(p.landUnlockedCards(st, land, true)) > 0
+}
+
+// landUnlockedCards is the hand cards that land makes payable and that
+// are not payable now, as landUnlocksSpell reads them; first stops at the
+// first one.
+func (p *Policy) landUnlockedCards(st *state, land *protocol.CardView, first bool) []*protocol.CardView {
+	if st.seat == nil {
+		return nil
+	}
 	mm := p.manaModel(st)
 	before := st.manaAvailable(mm)
 	after := st.withUntappedLand(land).manaAvailable(mm)
+	var out []*protocol.CardView
 	for i := range st.seat.Hand.Cards {
 		card := &st.seat.Hand.Cards[i]
 		if isLand(card) || card.ManaCost == "" || card.AdditionalCost != nil || strings.Contains(card.ManaCost, "{X}") {
@@ -169,10 +180,13 @@ func (p *Policy) landUnlocksSpell(st *state, land *protocol.CardView) (unlocks b
 			continue
 		}
 		if _, ok := payMana(append([]manaUnit(nil), after...), cost, nil); ok {
-			return true
+			out = append(out, card)
+			if first {
+				return out
+			}
 		}
 	}
-	return false
+	return out
 }
 
 // handCardHasNoTarget reports that a hand card's spell needs a target

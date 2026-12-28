@@ -229,6 +229,16 @@ type StackConfig struct {
 	// On in DefaultConfig; off in BaselineConfig and as the arena's
 	// `heuristic-without:DoomWaitsForWard`.
 	DoomWaitsForWard bool
+	// DoomReadsTargetedCounters extends DoomSkipsCounteredSpells to a
+	// targeted counterspell already on the stack (doom_targeted_counter.go,
+	// bot241): a spell that an opponent's counterspell above it targets,
+	// and that no counter in turn targets, takes nothing in stackHarmTo
+	// and OwnSpellTakesPick. Access Denied at the bot's Baleful Mastery
+	// left Beast Within off Ms. Bumbleflower, the pick the Mastery was
+	// "already" exiling. Off (the baseline and
+	// `heuristic-without:DoomReadsTargetedCounters`) a countered spell
+	// still takes its pick.
+	DoomReadsTargetedCounters bool
 	// RemovalPastCounter casts held removal while its pick's controller
 	// can't pay for a counter ability it has on the battlefield.
 	RemovalPastCounter bool
@@ -353,6 +363,7 @@ func stackDefaults(c *StackConfig) {
 	c.DoomSkipsCounteredSpells = true
 	// #9176: nor, for now, one a ward trigger may counter.
 	c.DoomWaitsForWard = true
+	c.DoomReadsTargetedCounters = true
 	// #6691: an opponent's stack item releases it only when the item
 	// targets its pick.
 	c.HoldRemovalThroughStack = true
@@ -415,6 +426,7 @@ func stackBaseline(c *StackConfig) {
 	c.StackSelfSacrifice = false
 	c.DoomSkipsCounteredSpells = false
 	c.DoomWaitsForWard = false
+	c.DoomReadsTargetedCounters = false
 	c.HoldRemovalThroughStack = false
 	c.CastPunisherReleasesHold = false
 	c.ReadsManaValueCounters = false

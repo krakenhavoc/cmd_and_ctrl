@@ -117,6 +117,13 @@ type EntryWatch struct {
 	// the batch is known to create untapped is not seen, unless a
 	// replacement on the board could make it enter tapped.
 	Tapped bool
+	// Keyword: only a permanent with this keyword as it enters (Wingmantle
+	// Chaplain's "whenever another creature you control with defender
+	// enters", #8990), a canonical lowercase token. Empty: no keyword
+	// filter. A token's template keywords are read only while no static on
+	// the board could give it the keyword (keywordStaticInPlayLocked); a
+	// card entering might have any keyword.
+	Keyword string
 	// Artifact: only an artifact entering ("whenever another artifact
 	// you control enters", #8531): Simulacrum Synthesizer.
 	Artifact bool
@@ -131,7 +138,7 @@ type EntryWatch struct {
 
 // Declared reports whether the row declares any entry filter.
 func (w EntryWatch) Declared() bool {
-	return w.Land || w.YourControl || len(w.Subtypes) > 0 || w.Creature || w.Nontoken || w.MinPower > 0 || w.Tapped || w.Artifact || w.MinManaValue > 0
+	return w.Land || w.YourControl || len(w.Subtypes) > 0 || w.Creature || w.Nontoken || w.MinPower > 0 || w.Tapped || w.Keyword != "" || w.Artifact || w.MinManaValue > 0
 }
 
 // LifeWatch declares what a row that watches life totals changing sees,
@@ -501,6 +508,12 @@ type TriggeredAbility struct {
 	// that item carries nothing the footprint does not read. A card file
 	// never sets it, and the registry overwrites whatever a row carried.
 	Footprint []FootprintStep
+
+	// ManaTaxDecline is what a declined ManaTax does beyond its draws and
+	// its counter, as footprint steps: the Treasure a declined Smothering
+	// Tithe makes (ManaTax.Treasures, #8736). Like Footprint, the registry
+	// sets it from the declaration and a card file never does.
+	ManaTaxDecline []FootprintStep
 
 	// row is the catalog identity the registry stamped on this row
 	// (IdentifyCatalogRows): the key whose Triggered list holds it and

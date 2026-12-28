@@ -9647,6 +9647,8 @@ source: Illusory Demon, Jackalope Herd, Ogre Recluse, #8833),
 `MayPutALandFromHandOrDraw` (Hakbal, #8838),
 `ReturnChosenGraveyardCardsToHand` (Spawnbed Protector, #8741) and
 `Manifest` for the item's own controller (Primordial Mist, #8741),
+`CreateTokensForEachDefenderYouControl` ("create a <token> for each
+creature with defender you control"; Wingmantle Chaplain, #8990),
 `MillEachOpponent` ("each opponent mills N cards", each in turn through
 the keyed mill; Ruin Crab, #8159),
 `EachOpponentLosesLife` (a drain is
@@ -9765,7 +9767,12 @@ around it (#8340). The check then sets it aside beside a Treasure, Food
 or Clue. `ArtifactEnteredUnderYourControl` and
 `AnotherArtifactEnteredUnderYourControl` (Reckless Fireweaver) get
 `EntryWatch.Artifact` the same way, and `MinManaValue` is "with mana
-value N or greater" (Simulacrum Synthesizer, #8531).
+value N or greater" (Simulacrum Synthesizer, #8531). A row that sees only creatures with a keyword entering
+("whenever another creature you control with defender enters", Wingmantle
+Chaplain) declares `EntryWatch.Keyword` beside `Creature` (#8990): the
+check sets it aside beside tokens whose template lacks the keyword while
+no static could grant it. `TestEntryWatchKeywordRowsMatchOnlyTheirKeyword`
+probes every such row.
 
 A row that sees only creatures leave the battlefield ("whenever a creature
 with a coin counter on it dies or is put into exile", Athreos,

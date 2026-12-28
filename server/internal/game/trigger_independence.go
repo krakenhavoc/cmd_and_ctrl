@@ -148,6 +148,15 @@ const (
 	// The item writes the spell or ability its triggering event names and
 	// spends the mana of the player who controls it.
 	FootprintWardTax FootprintKind = "ward_tax"
+	// FootprintPayerMayPayTax: the player the item's triggering event
+	// names may pay the fixed generic mana in ManaCost as the item
+	// resolves, and the steps after it are what happens if they don't
+	// (Smothering Tithe's "that player may pay {2}. If the player doesn't,
+	// you create a Treasure token", #8736, ADR 0018's amendment of
+	// 2026-12-27). Read off the row's declared ManaTax
+	// (declinedTaxAccessLocked). The payer decides, so the item is
+	// optional with the payer as its chooser.
+	FootprintPayerMayPayTax FootprintKind = "payer_may_pay_tax"
 	// FootprintDoubleCountersOnSource: as many counters of kind Counter
 	// on the item's source as it has as the item resolves, if it is still
 	// on the battlefield ("double the number of +1/+1 counters on this
@@ -1165,6 +1174,14 @@ type FootprintStep struct {
 	// your speed": Ghirapur Grand Prix, #8545). N is unused. An item that
 	// increases that player's speed changes it (speedReads).
 	AmountFromSpeed bool
+	// AmountFromDefendersYouControl marks a FootprintCreateToken step
+	// whose count is the number of creatures with defender the item's
+	// controller controls, read through the layers as it resolves
+	// (Wingmantle Chaplain, #8990). N is unused. Each permanent of theirs
+	// with defender is read, and another item that can add one to the
+	// set, take one away or change what has defender changes it
+	// (triggerAccess.defenderCountReads, defenderSetMayChangeLocked).
+	AmountFromDefendersYouControl bool
 	// ManaCost is the cost of a FootprintMayPayMana step ("{1}{U}",
 	// #8508).
 	ManaCost string
@@ -1406,6 +1423,10 @@ type triggerAccess struct {
 	// that died this turn as it resolves (AmountFromNontokenDeaths,
 	// #8741).
 	deathCountReads bool
+	// defenderCountReads is set when a step counts the creatures with
+	// defender under the item's controller as it resolves
+	// (AmountFromDefendersYouControl, #8990).
+	defenderCountReads bool
 	// handMoves are the hands the item moves a card out of or into by a
 	// land it puts onto the battlefield or returns (#8572), by direction.
 	// A draw is draws'.
@@ -1648,6 +1669,11 @@ type footprintEntry struct {
 	untapped bool
 	// attacking marks a token that enters attacking (#8537).
 	attacking bool
+	// keywordsKnown marks a token whose printed keywords are keywords,
+	// the token step's template's (#8990). False is the conservative
+	// value: the permanent might have any keyword.
+	keywordsKnown bool
+	keywords      []string
 	// noManaCost marks a token known to have no mana cost (#9494).
 	noManaCost bool
 	// manaValue is the entering token's template mana value, and
@@ -1778,6 +1804,9 @@ func (b batchEntries) mayMatch(controller uuid.UUID, w EntryWatch, tc boardTypeC
 			continue
 		}
 		if w.Creature && !e.mayBeCreature(tc.cardTypes) {
+			continue
+		}
+		if w.Keyword != "" && e.keywordsKnown && !keywordsInclude(e.keywords, w.Keyword) {
 			continue
 		}
 		if w.Artifact && !e.mayBeArtifact(tc.cardTypes) {
@@ -2377,6 +2406,13 @@ func (g *Game) triggerOrderConflictLocked(items []*StackItem) triggerOrderWhy {
 		if eliminable[a.controller] {
 			return triggerOrderWhy{reason: TriggerOrderReasonElimination, player: a.controller}
 		}
+		// A player who has left can't pay a tax (#8736): whether they are
+		// still there when it resolves shows.
+		for _, p := range sortedIDs(a.manaOf) {
+			if eliminable[p] {
+				return triggerOrderWhy{reason: TriggerOrderReasonElimination, player: p}
+			}
+		}
 	}
 	if w := g.keywordGrantConflictLocked(items, accs, printed, eliminable); w.reason != "" {
 		return w
@@ -2524,6 +2560,11 @@ func (g *Game) accessesConflictLocked(a, b *triggerAccess, eliminable map[uuid.U
 	if b.deathCountReads && (a.emits[EventLTB] || a.mayPutCreatureCard() && statics().pt) {
 		return triggerOrderWhy{reason: TriggerOrderReasonReactor, card: g.whyCardNameLocked(b.source), event: EventLTB}
 	}
+	// b counts its controller's creatures with defender (#8990), and a
+	// can change which those are.
+	if b.defenderCountReads && g.defenderSetMayChangeLocked(a, b.controller) {
+		return triggerOrderWhy{reason: TriggerOrderReasonReactor, card: g.whyCardNameLocked(b.source), event: EventETB}
+	}
 	if b.allAttackersRead && a.attackersMayGrow() {
 		return triggerOrderWhy{reason: TriggerOrderReasonReactor, card: g.whyCardNameLocked(b.source), event: EventETB}
 	}
@@ -2571,7 +2612,7 @@ func (g *Game) accessesConflictLocked(a, b *triggerAccess, eliminable map[uuid.U
 		if a.manaOf[p] {
 			return triggerOrderWhy{reason: TriggerOrderReasonMana, player: p, both: true}
 		}
-		if a.entersUnder(p) || (a.landSetReads && a.controller == p) || g.writesObjectsOfLocked(a, p) {
+		if a.entersUnder(p) || a.manaPools[p] || (a.landSetReads && a.controller == p) || g.writesObjectsOfLocked(a, p) {
 			return triggerOrderWhy{reason: TriggerOrderReasonMana, player: p}
 		}
 	}
@@ -3325,8 +3366,12 @@ func (g *Game) triggerAccessLocked(t *StackItem) (triggerAccess, bool) {
 		}
 	}
 	if len(footprint) == 0 {
-		// Ward {N}: described by its declared tax (#8342).
+		// Ward {N}: described by its declared tax (#8342). Smothering
+		// Tithe: by its tax and the Treasure a decline makes (#8736).
 		if row.Modes == nil {
+			if row.ManaTax.Treasures > 0 {
+				return g.declinedTaxAccessLocked(t, row)
+			}
 			return g.wardTaxAccessLocked(t)
 		}
 		return triggerAccess{}, false
@@ -3542,6 +3587,7 @@ func footprintReveals(steps []FootprintStep) bool {
 			FootprintUntapLandsYouControl, FootprintUntapCounteredYouControl, FootprintUntapNonlandYouControl, FootprintDamageTargetPlayer, FootprintDamageCaster, FootprintCasterLosesLife,
 			FootprintPumpTargets, FootprintUntapTargets, FootprintTapOrUntapTargets, FootprintAlterTargets, FootprintReturnSourceToHand, FootprintTapSource, FootprintExileDeadCardWithSource, FootprintExileDiscardedCard, FootprintExileEventAttacker,
 			FootprintWardTax, FootprintAddMana, FootprintEventAttackerDamagesController, FootprintProliferate,
+			FootprintPayerMayPayTax,
 			FootprintPumpOtherAttackers, FootprintPumpEachCreature, FootprintSubjectDamagesTarget,
 			FootprintSwitchTargetsPT, FootprintBasePTTargets, FootprintExileDeadCard,
 			FootprintRemoveCounterFromSource, FootprintCopyTriggeringSpell, FootprintCreateTokenCopyOfSource, FootprintAddPhases, FootprintIncreaseSpeed:
@@ -4864,6 +4910,23 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 			}
 		}
 	case FootprintCreateToken, FootprintInvestigate:
+		if s.AmountFromDefendersYouControl {
+			// CmdrB17DefendersControlled's read: every permanent the
+			// controller controls with defender, through the layers. A
+			// noncreature one is read too, since a type change could
+			// make it count. The set itself is read.
+			if s.Kind != FootprintCreateToken {
+				return false
+			}
+			for i := range g.Battlefield.Cards {
+				c := &g.Battlefield.Cards[i]
+				if c.Controller == you && HasKeyword(c, "defender") {
+					a.reads[c.InstanceID] = true
+				}
+			}
+			a.traitReads = true
+			a.defenderCountReads = true
+		}
 		if s.AmountFromNontokenDeaths {
 			a.deathCountReads = true
 			if g.TurnTally.NontokenCreaturesDied <= 0 {
@@ -4906,7 +4969,7 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		}
 		a.entries = append(a.entries, footprintEntry{controller: creator, nonland: s.TokenNonland, typeLine: s.TokenTypeLine, changeling: s.TokenChangeling,
 			token: true, power: s.TokenPower, powerKnown: s.TokenPowerKnown, untapped: s.TokenUntapped, attacking: s.TokenAttacking, noManaCost: s.TokenNoManaCost,
-			manaValue: s.TokenManaValue, manaValueKnown: s.TokenManaValueKnown})
+			keywordsKnown: !s.TokenManual, keywords: s.TokenKeywords, manaValue: s.TokenManaValue, manaValueKnown: s.TokenManaValueKnown})
 		a.tokenStep = true
 		a.emit(EventTokenCreated, EventETB, EventZoneMove)
 		a.tokenStep = false
@@ -5647,6 +5710,61 @@ func (g *Game) wardTaxAccessLocked(t *StackItem) (triggerAccess, bool) {
 	a.graveyardFeed = true
 	g.markRulesLocked(&a)
 	a.steps = []FootprintStep{{Kind: FootprintWardTax}}
+	return a, true
+}
+
+// declinedTaxAccessLocked describes an item of a row with no footprint
+// whose declared ManaTax is "that player may pay {N}; if they don't, you
+// create a Treasure" (Smothering Tithe, #8736, ADR 0018's amendment of
+// 2026-12-27). The payer is the player the triggering event names, and
+// another player than the item's controller. The item spends the payer's
+// mana (manaOf), so another item that spends it, adds to it, untaps or
+// otherwise changes the payer's permanents, or puts one under them, asks
+// (accessesConflictLocked); a payer the batch could take out of the game
+// asks too. The Treasure is read as the registry's declared step
+// (ManaTaxDecline), the most a decline does, so an item that reads it, or a
+// permanent that reacts to it being made, asks as for any token maker. The
+// payer's decision is the item's "you may", with the payer as its chooser:
+// an item that shows them something hidden first asks (optionalOrderShows).
+// TestDeclaredManaTaxesDoOnlyWhatTheyDeclare holds every such row to
+// doing only that, paid and declined.
+//
+// Caller must hold g.mu.
+func (g *Game) declinedTaxAccessLocked(t *StackItem, row TriggeredAbility) (triggerAccess, bool) {
+	tax, payer, ok := manaTaxOf(t)
+	if !ok || tax.Treasures <= 0 || tax.Mana == "" || tax.SourcePower || tax.Draws > 0 || tax.MayDraw || tax.Counters || len(row.ManaTaxDecline) == 0 {
+		return triggerAccess{}, false
+	}
+	if cost, err := ParseCost(tax.Mana); err != nil || !fixedManaOnly(cost) {
+		return triggerAccess{}, false
+	}
+	if p := g.playerByIDLocked(payer); p == nil || p.Eliminated || payer == t.Controller {
+		return triggerAccess{}, false
+	}
+	if len(g.paysLifeForColorsLocked(payer)) > 0 || g.payerManaCostsMoreThanTappingLocked(payer) {
+		return triggerAccess{}, false
+	}
+	if g.Battlefield != nil {
+		for i := range g.Battlefield.Cards {
+			// A triggered mana ability (CR 605.1b) does what the check
+			// doesn't read.
+			if len(manaTriggersOf(&g.Battlefield.Cards[i])) > 0 {
+				return triggerAccess{}, false
+			}
+		}
+	}
+	a := newTriggerAccess(t.Controller)
+	a.manaOf = map[uuid.UUID]bool{payer: true}
+	a.emit(manaPaymentEvents...)
+	for _, s := range row.ManaTaxDecline {
+		if !g.addFootprintStepLocked(&a, t, s, nil) {
+			return triggerAccess{}, false
+		}
+	}
+	g.markRulesLocked(&a)
+	a.steps = append([]FootprintStep{{Kind: FootprintPayerMayPayTax, ManaCost: tax.Mana}}, row.ManaTaxDecline...)
+	a.steps = append(a.steps, a.folded...)
+	a.optional, a.chooser = true, payer
 	return a, true
 }
 
@@ -6566,7 +6684,7 @@ func suspendLastCounterSetAside(t TriggeredAbility, c Card, counters batchCounte
 // Caller must hold g.mu.
 func (g *Game) entryWatchSetAsideLocked(t TriggeredAbility, c *Card, emits map[EventKind]bool, entries batchEntries, typesChange **boardTypeChange) bool {
 	if !t.EntryWatch.Land && len(t.EntryWatch.Subtypes) == 0 && !t.EntryWatch.Creature && !t.EntryWatch.Nontoken && t.EntryWatch.MinPower == 0 &&
-		!t.EntryWatch.Tapped && !t.EntryWatch.Artifact && t.EntryWatch.MinManaValue == 0 {
+		!t.EntryWatch.Tapped && t.EntryWatch.Keyword == "" && !t.EntryWatch.Artifact && t.EntryWatch.MinManaValue == 0 {
 		return false
 	}
 	// A subtype filter reads the row's words, which a text change can
@@ -6594,7 +6712,15 @@ func (g *Game) entryWatchSetAsideLocked(t TriggeredAbility, c *Card, emits map[E
 	if t.EntryWatch.MinManaValue > 0 {
 		manaValueChanges = (**typesChange).cardTypes || g.boardHasUndeclaredReplacementLocked()
 	}
-	return !entries.mayMatch(c.Controller, t.EntryWatch, **typesChange, powerChanges, manaValueChanges)
+	w := t.EntryWatch
+	// A keyword filter is read off a token's template only while no
+	// static on the board could give it that keyword (#8990).
+	if w.Keyword != "" {
+		if g.keywordStaticInPlayLocked(w.Keyword) {
+			w.Keyword = ""
+		}
+	}
+	return !entries.mayMatch(c.Controller, w, **typesChange, powerChanges, manaValueChanges)
 }
 
 // boardHasUndeclaredReplacementLocked reports whether a permanent on the
@@ -7572,7 +7698,7 @@ func staticsBesidesUnattachedPumps(src Card, statics []StaticAbility) []StaticAb
 // same thing resolved against the maker's item: one about its controller
 // alone.
 func foldableTokenEntryStep(s FootprintStep) bool {
-	if s.AmountFromItem || s.AmountFromSubject || s.AmountFromBoard || s.AmountFromSourcePower || s.AmountFromCast != "" || s.TokenSizeFromCast != "" || len(s.Options) > 0 {
+	if s.AmountFromItem || s.AmountFromSubject || s.AmountFromDefendersYouControl || s.AmountFromBoard || s.AmountFromSourcePower || s.AmountFromCast != "" || s.TokenSizeFromCast != "" || len(s.Options) > 0 {
 		return false
 	}
 	switch s.Kind {

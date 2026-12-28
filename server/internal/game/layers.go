@@ -1444,6 +1444,10 @@ func (g *Game) freshForEffectLocked() bool {
 	return g.recomputeCount.Load() != before
 }
 
+// maxControlResettlePasses bounds the extra layer walks one recompute
+// makes after a control change (#9007).
+const maxControlResettlePasses = 3
+
 // recomputeLayersLocked is the unconditional recompute. Always runs
 // end-to-end; advances lastResolvedVersion on completion.
 //
@@ -1497,6 +1501,26 @@ func (g *Game) recomputeLayersLocked() {
 	g.materialiseTextWordsLocked()
 	g.layerPassLocked()
 	changed := g.materialiseControlLocked()
+	// #9007, CR 613.1: a static in a later layer that counts what its
+	// controller controls (Broodstar's artifacts, "creatures you
+	// control") read Card.Controller during the walk above, before
+	// layer 2's answer was written back. When control moved, walk again
+	// over the settled controllers, so the state-based check that runs
+	// on this pass's output sees the new sizes (CR 704.3). The scoped
+	// sweep goes again too: a "for as long as you control" duration
+	// reads the same field. A control change that itself depends on
+	// control could flip back and forth, so the walk is bounded; the
+	// EventControlChanged bump after the store still covers anything
+	// left over.
+	for again := 0; len(changed) > 0 && again < maxControlResettlePasses; again++ {
+		g.ClearExpiredScopedStaticsLocked()
+		g.layerPassLocked()
+		more := g.materialiseControlLocked()
+		if len(more) == 0 {
+			break
+		}
+		changed = append(changed, more...)
+	}
 	// ADR 0104: layer 2 for the SPELLS on the stack — the same
 	// setController records, pinned to stack objects, materialised onto
 	// StackItem.Controller. After the battlefield so an exchange of a

@@ -1498,6 +1498,8 @@ func (e *enumerator) abilityMovesForSource(source *game.Card, zone game.ZoneKind
 								e.add(move)
 								// #8753: and at the other X values the policy names.
 								budget = e.offerHandRowXs(source, zone, ab, pay, move, tapXValue, budget)
+								// #8946: more announcements of an energy-paid X (activation_x_offer.go).
+								e.offerActivationX(move, ab.Cost)
 							}
 						}
 					}

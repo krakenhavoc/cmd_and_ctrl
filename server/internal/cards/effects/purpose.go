@@ -288,8 +288,13 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 		fail("has a negative amount")
 	}
 	drawSlot := slot == PurposeOnCard || slot == PurposeOnSpellMode
-	if (p.DrawsIsX || p.PileSplit != 0) && !drawSlot {
-		fail("sets DrawsIsX or PileSplit off the card or a spell's mode — they are what a spell draws (#6593)")
+	if p.PileSplit != 0 && !drawSlot {
+		fail("sets PileSplit off the card or a spell's mode — it is what a spell draws (#6593)")
+	}
+	// #8946: an activated row's announced X draws too (Sphinx of the
+	// Revelation's "Pay X {E}: Draw X cards.").
+	if p.DrawsIsX && !drawSlot && slot != PurposeOnActivated {
+		fail("sets DrawsIsX off the card, a spell's mode or an activated row (#6593, #8946)")
 	}
 	if p.DrawsCounted != "" && !drawSlot && slot != PurposeOnActivated {
 		fail("sets DrawsCounted off the card, a spell's mode or an activated row (#6593, #6790)")

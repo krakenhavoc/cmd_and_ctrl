@@ -250,6 +250,12 @@ func classifyFootprint(d *game.CardDef) {
 	}
 	for i := range d.Triggered {
 		d.Triggered[i].Footprint = FootprintOfRow(d.Triggered[i])
+		// A declined tax's Treasures (Smothering Tithe, #8736), as the
+		// step CreateToken declares for them.
+		d.Triggered[i].ManaTaxDecline = nil
+		if n := d.Triggered[i].ManaTax.Treasures; n > 0 {
+			d.Triggered[i].ManaTaxDecline = []game.FootprintStep{game.FootprintTokenStep(game.FootprintCreateToken, n, TreasureToken())}
+		}
 		if ms := d.Triggered[i].Modes; ms != nil {
 			// The registry's own copy, so the card file's spec is
 			// untouched (fileDef works on IdentifyCatalogRows' copy).

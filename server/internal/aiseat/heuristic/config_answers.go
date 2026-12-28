@@ -451,6 +451,16 @@ type AnswerConfig struct {
 	// baseline and `heuristic-without:CombatSeesShields`) the bot attacks
 	// into a shielded blocker expecting a trade.
 	CombatSeesShields bool
+	// ShieldsSeeUmbraArmor reads CardView.UmbraArmor as a third shield
+	// beside the shield counter and the regeneration shield: an Aura with
+	// umbra armor (CR 702.89a) replaces the creature's destruction by an
+	// effect, by lethal damage or by deathtouch, so RemovalSeesShields and
+	// CombatSeesShields treat the creature as shielded (umbra_armor.go,
+	// #9010). Off (the baseline and
+	// `heuristic-without:ShieldsSeeUmbraArmor`) the view's count is
+	// dropped, and Captivating Crew blocks a Snake Umbra'd commander for a
+	// kill that only destroys the Aura.
+	ShieldsSeeUmbraArmor bool
 	// PriceAnswers reads the answers an activated row declares (ADR
 	// 0142 decision 6, answers.go). In a window with something on the
 	// stack, an untargeted protect, pump or prevent row on a creature
@@ -780,6 +790,15 @@ type AnswerConfig struct {
 	// `heuristic-without:RemovalStopsReadySweep`) such a permanent is
 	// priced by its body alone.
 	RemovalStopsReadySweep bool
+	// CommanderWaitsOutStandingSweep charges a cast of the bot's own
+	// commander from the command zone for an opponent's activated sweep
+	// that would take it and that its controller can activate before the
+	// bot's next turn: Nevinyrral's Disk, Oblivion Stone, a walker with the
+	// loyalty for its minus (standing_sweep_commander.go, #9035, bot247).
+	// Off (the baseline and
+	// `heuristic-without:CommanderWaitsOutStandingSweep`) the cast does not
+	// read opposing sweeps.
+	CommanderWaitsOutStandingSweep bool
 	// PriceWastedTargets prices an instant's or a sorcery's pick of an
 	// indestructible opposing permanent at a quarter of its removal
 	// price, and a second pick of the same opposing permanent or spell
@@ -1406,6 +1425,8 @@ func answerDefaults(c *AnswerConfig) {
 	c.ActivatedSweepNetsBoard = true
 	// #9055: removal at an opponent's ready Disk saves the bot's board.
 	c.RemovalStopsReadySweep = true
+	// #9035: a commander cast pays for an opponent's standing sweep.
+	c.CommanderWaitsOutStandingSweep = true
 	// #3615: no removal at what it cannot remove.
 	c.PriceWastedTargets = true
 	// data35: no edict at a player with nothing to sacrifice.
@@ -1626,6 +1647,8 @@ func answerDefaults(c *AnswerConfig) {
 	c.RemovalSeesShields = true
 	// #8670: and combat sees the same shields.
 	c.CombatSeesShields = true
+	// #9010: and an Aura's umbra armor.
+	c.ShieldsSeeUmbraArmor = true
 	c.PriceAnswers = true
 	c.PriceAnswerOnlyRows = true
 	// #7620: a stun is not removal, a life-loss draw waits for combat,
@@ -1688,6 +1711,7 @@ func answerBaseline(c *AnswerConfig) {
 	c.RemovalSeesDeathReturns = false
 	c.RemovalSeesShields = false
 	c.CombatSeesShields = false
+	c.ShieldsSeeUmbraArmor = false
 	// ADR 0142 decision 6: declared answers.
 	c.PriceAnswers = false
 	c.PriceAnswerOnlyRows = false
@@ -1733,6 +1757,7 @@ func answerBaseline(c *AnswerConfig) {
 	c.HeldSweepChargesBody = false
 	c.ActivatedSweepNetsBoard = false
 	c.RemovalStopsReadySweep = false
+	c.CommanderWaitsOutStandingSweep = false
 	c.PriceWastedTargets = false
 	c.EmptyEdictBullets = false
 	c.ExileIgnoresIndestructible = false

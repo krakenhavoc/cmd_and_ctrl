@@ -1086,6 +1086,8 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 				// #9043 (activated_sweep_net.go): a partial wipe at half of
 				// the whole wipe's price.
 				v -= p.activatedSweepExcess(st, ps, cp.XValue)
+				// #8946 (energy_x_draw.go): an energy X draw past the hand's room.
+				v -= p.energyXDrawWaste(st, row, cp.XValue)
 				// #7632 (searched_land_drop.go): a landcycling's land is
 				// this turn's drop. Only a declared one: Knight of the
 				// Reliquary's row declares `lands` and `tutors` for one land.
@@ -2131,6 +2133,12 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		// would take.
 		if hv, why := p.heldSweepBodyCost(st, m, card, cp); hv > 0 {
 			v -= hv
+			finisherWhy += why
+		}
+		// #9035 (standing_sweep_commander.go): and a commander cast the
+		// share of its death an opponent's ready sweep would take.
+		if sv, why := p.standingSweepCommanderCost(st, card, cp); sv > 0 {
+			v -= sv
 			finisherWhy += why
 		}
 		// #7150: and what a draw that untaps its lands does (refunded_draw.go).

@@ -1,0 +1,2 @@
+date,tool,rev,table,seats,games,estimate,note
+2026-12-27T16:40:00Z,arena,origin/develop@8c7b8652a821,commander,4,16,0,heuristic x4 (bot244 audit: two 8-game tables run with the tally off; written by hand)

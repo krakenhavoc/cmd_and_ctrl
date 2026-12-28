@@ -41,11 +41,16 @@ import (
 // sweepAfterKill is the move that replaces a sweep in this window, and
 // whether d is one to replace.
 func (p *Policy) sweepAfterKill(st *state, moves []legal.Move, d aiseat.Decision) (aiseat.Decision, bool) {
-	if !p.cfg.SweepAfterKill || st.view == nil || !st.sorcerySpeed || st.step != "precombat_main" ||
-		d.Index < 0 || d.Index >= len(moves) || moves[d.Index].Kind != legal.KindCast {
+	if !p.cfg.SweepAfterKill || st.view == nil || d.Index < 0 || d.Index >= len(moves) {
 		return d, false
 	}
 	m := moves[d.Index]
+	if m.Kind == legal.KindActivate {
+		return p.activatedSweepAfterKill(st, moves, d, m)
+	}
+	if !st.sorcerySpeed || st.step != "precombat_main" || m.Kind != legal.KindCast {
+		return d, false
+	}
 	cp := decode[castParams](m.Params)
 	card := st.castCard(cp)
 	if card == nil {
@@ -90,6 +95,96 @@ func (p *Policy) sweepAfterKill(st *state, moves []legal.Move, d aiseat.Decision
 		}
 	}
 	return p.swingFirst(st, moves, d, dead, card)
+}
+
+// activatedSweepAfterKill is Config.SweepAfterKillActivated (#9042):
+// the same wait for a sweep an activated row of the bot's own permanent
+// declares. At judged111 seed 11110405 round 10 the bot cast Kaza, Roil
+// Chaser for its own lethal line (two 5/5 flying Dragon Elementals and
+// a hasty Kaza into a seat at 9 with no creature), then activated
+// Nevinyrral's Disk in the same first main phase: the Disk destroyed
+// all three attackers, the seat lived, and the bot died two rounds
+// later. The row is an activation, so the cast-only check above never
+// read it. The activation's targets stand in for a cast's; there is no
+// X and no kill line of its own to weigh.
+func (p *Policy) activatedSweepAfterKill(st *state, moves []legal.Move, d aiseat.Decision, m legal.Move) (aiseat.Decision, bool) {
+	// An activation can wait past the first main phase into the
+	// beginning of combat, where the replay of 11110405 used the Disk
+	// once the main phase held it: both come before attackers.
+	if !p.cfg.SweepAfterKillActivated || !st.myTurn {
+		return d, false
+	}
+	ap := decode[activateParams](m.Params)
+	src := st.bf[ap.SourceCardID]
+	pv := rowPurpose(src, ap.AbilityIndex)
+	if src == nil || src.Controller != st.me || pv == nil || pv.Sweep == nil {
+		return d, false
+	}
+	if st.step == "declare_attackers" || st.step == "declare_blockers" {
+		// Also in response: the replay's Disk answered an opponent's
+		// Swords to Plowshares at one attacker, and took the other two.
+		return p.sweepAfterDamage(st, moves, d, src, *pv.Sweep, ap.Targets)
+	}
+	if len(st.view.Stack.Cards) > 0 || len(st.view.StackItems) > 0 ||
+		(st.step != "precombat_main" && st.step != "begin_combat") {
+		return d, false
+	}
+	// The kill search's board is read only in the first main phase, so
+	// the swing is counted here the way sweptSwingKills counts it after
+	// the sweep: combat alone, with nothing removed.
+	var opps []*SeatEval
+	for _, o := range st.opps {
+		if !o.Eliminated && o.Life > 0 && !o.CantLoseLife {
+			opps = append(opps, o)
+		}
+	}
+	var dead *SeatEval
+	alone := 0
+	for _, o := range opps {
+		if st.sweptSwingKills(p.cfg, nil, castParams{}, []*SeatEval{o}) > 0 {
+			alone++
+			if dead == nil {
+				dead = o
+			}
+		}
+	}
+	if dead == nil {
+		return d, false
+	}
+	// A sweep after which the swing still kills as many seats is used now.
+	if st.sweptSwingKills(p.cfg, []protocol.SweepView{*pv.Sweep}, castParams{Targets: ap.Targets}, opps) >= alone {
+		return d, false
+	}
+	return p.swingFirst(st, moves, d, dead, src)
+}
+
+// sweepAfterDamage is the same wait inside the bot's own combat: once
+// its attackers are declared, a sweep that removes one of them waits
+// for combat damage. In the 11110405 replay the Disk, held through the
+// first main phase and the beginning of combat, was used in the declare
+// attackers step with the three lethal attackers already swinging. A
+// symmetric sweep takes the blockers that would have killed them too, so
+// after damage it still does everything it did before, and the damage
+// comes first.
+func (p *Policy) sweepAfterDamage(st *state, moves []legal.Move, d aiseat.Decision, src *protocol.CardView, sweep protocol.SweepView, targets []targetRef) (aiseat.Decision, bool) {
+	sweeps, spares := st.countedSweeps([]protocol.SweepView{sweep}, targets)
+	for i := range st.view.Battlefield.Cards {
+		c := &st.view.Battlefield.Cards[i]
+		if c.Controller != st.me || c.AttackingTarget == "" || spares[c.InstanceID] {
+			continue
+		}
+		for j := range sweeps {
+			if st.sweepShare(c, &sweeps[j], 0) >= 0.5 {
+				for k := range moves {
+					if moves[k].Kind == legal.KindPass {
+						return aiseat.Decision{Index: k, Reason: fmt.Sprintf("%s's attack deals its damage first: %s waits for it", c.Name, src.Name)}, true
+					}
+				}
+				return d, false
+			}
+		}
+	}
+	return d, false
 }
 
 // sweptSwingKills is how many of the opponents in opps the bot's

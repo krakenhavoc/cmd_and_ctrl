@@ -10401,3 +10401,108 @@ Fireweaver's "whenever another artifact you control enters" did the same beside 
   opponent's artifact, and every `MinManaValue` row with artifacts of mana value N-1 and N.
 
 **Back-out.** Dropping the two fields brings the prompts back.
+
+## Amendment 2026-12-27 (hundred and twenty-fourth) — Smothering Tithe's {2}, paid or declined by the drawer, beside items that aren't taxes (#8736) · Accepted · S75
+
+**Owner decision (2026-12-27, on #8736):** yes, with the limits the issue lists. A fixed mana payment another player
+decides is a declared step. It still asks when another item changes the payer's mana or costs, reads the Treasure a
+decline makes, or could take the payer out of the game.
+
+1. **The declaration.** Smothering Tithe's row declares `ManaTax{Mana: "{2}", Treasures: 1}`. The registry stamps the
+   Treasure as the step `CreateToken` declares for it, on `TriggeredAbility.ManaTaxDecline`; a card file never sets
+   that field. The closure is unchanged.
+2. **How it is read** (`declinedTaxAccessLocked`, step `FootprintPayerMayPayTax`, "payer_may_pay_tax"). The payer is
+   the player the triggering draw names, and must be another player than the item's controller and still in the game.
+   The item spends the payer's mana (`manaOf`), as ward's does. Its decline is the Treasure step, the most it can do, so
+   an item that reads the Treasure, or a permanent that reacts to a token or an artifact entering, asks as beside any
+   token maker. The payment's tap and mana events go to the reactor rule. The payer decides, so the item is optional
+   with the payer as its chooser: an item that shows them a hidden card first asks (`optionalOrderShows`).
+3. **What still asks.** The item is left undescribed when the payer has a mana ability that costs more than a tap, a
+   "pay life for mana" grant, or when any permanent has a triggered mana ability. Beside it, another item asks when it
+   spends the payer's mana, adds mana to their pool, puts a permanent under them or writes one they own or control, or
+   when the batch's life loss or draws could eliminate the payer (CR 104.3b, 104.3c). The last two checks now cover
+   ward's payer too: a ward's payer who leaves the game takes the spell it guards with them (CR 800.4a).
+4. **Not a tax batch.** A batch made only of Tithes is not read by #7755's tax-batch rule, which doesn't place the
+   Treasure. Two Tithe items of one draw of two cards are interchangeable and skip as before.
+
+No snapshot, wire or closure-field change.
+
+### Tests
+
+- `effects/tests/to/trigger_tax_tithe_8736_test.go`: the row's declaration; `TestSmotheringTitheBesideSheoldredDoesNotAsk`
+  (one card and two, paid and declined); the drawer at 2 beside Sheoldred, and Reckless Fireweaver beside the
+  Treasure, still ask.
+- `effects/tests/to/trigger_tax_batch_7755_test.go`: `TestDeclaredManaTaxesDoOnlyWhatTheyDeclare` resolves Tithe paid
+  and declined and checks the Treasure goes to its controller and nothing else happens.
+
+**Back-out.** Dropping the row's `ManaTax` brings the prompt back.
+
+## Amendment 2026-12-27 (hundred and twenty-fifth) — "a +1/+1 counter on target …" rows built on B36CounterOnChosenAnimal declare their step (trig113 audit) · Accepted · S75
+
+The trig113 audit (24 precon-table games, seeds 11300000–11300503) found Deeproot Elite's "put a +1/+1 counter on target
+Merfolk you control" asking beside Topography Tracker's Map (seed 11300101, turn 5): *"The game can't yet compare
+Deeproot Elite's trigger with the others"*. Its body, `effects.B36CounterOnChosenAnimal`, shared by 29 card files, was
+a closure that does exactly what `CounterOnChosenTarget{+1/+1, 1}` does: the first card target still legal gets the
+counter (CR 608.2b).
+
+1. **The helper is a Do.** `B36CounterOnChosenAnimal` is now `Do(CounterOnChosenTarget{Kind: +1/+1, N: 1})`, so every
+   triggered row built on it declares `FootprintCounterOnTargets` and is read like Strixhaven Rivalry's (#8089).
+   Activated abilities and spells that use it resolve the same way.
+2. **Deeproot Elite's filter as data.** Its row declares `EntryWatch{Subtypes: Merfolk, YourControl}`, so a Map or a
+   Clue entering doesn't make it a reactor. `TestEntryWatchRowsMatchOnlyTheirFilter` holds it to that.
+
+No snapshot, wire or closure-field change.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_counter_on_chosen_trig113_test.go`: the helper is a Do of one step; five rows
+  declare the step; Topography Tracker entering beside Deeproot Elite gives no prompt, one Map and one counter.
+
+**Back-out.** Restoring the closure brings the prompts back.
+
+## Amendment 2026-12-27 (hundred and twenty-sixth) — a token count of creatures with defender, and an entry filter by keyword (#8990) · Accepted · S75
+
+The trig113 audit (24 games on the six precon tables, develop `a028c5ea1`) saw Wingmantle Chaplain's batches ask "The
+game can't yet compare Wingmantle Chaplain's trigger with the others" twice, on seed 11300003 turns 8 and 9. Its enter
+row, "create a 1/1 white Bird creature token with flying for each creature with defender you control", was a closure,
+so it declared nothing. Its other row, "whenever another creature you control with defender enters, create a Bird",
+watched every entry, so it was read as reacting to the Birds and to Thopter Engineer's Thopter.
+
+1. **`FootprintStep.AmountFromDefendersYouControl`** marks a token step whose count is the item's controller's
+   creatures with defender, read through the layers as it resolves (`effects.CreateTokensForEachDefenderYouControl`).
+   The step reads every permanent of that player with defender (a noncreature one too, since a type change could make
+   it count), so a write to one is an object tie. `defenderSetMayChangeLocked` also asks beside an item that:
+   - puts a card onto the battlefield under that player, whose keywords the footprint doesn't know;
+   - makes a token there whose template has defender, or an entry it doesn't record;
+   - takes a permanent off the battlefield or changes control of one;
+   - grants keywords, subtypes or abilities (`FootprintKeywordOnSubject`, `FootprintGrantTargets`);
+   - changes anything at all while a static on the board could grant or remove defender, or change what is a creature
+     (`keywordStaticInPlayLocked`). That covers every static except a layer-7 P/T change that removes no abilities, an
+     attack permission for its own source, and a keyword grant that declares `GrantsKeywords` without the keyword.
+     Thopter Engineer's haste is one of the skipped kinds.
+2. **`EntryWatch.Keyword`** narrows an entry watcher to permanents entering with that keyword. A token entry now
+   carries its template's keywords. The filter is read off them only while `keywordStaticInPlayLocked` finds no
+   static. A card entering might have any keyword, so it always matches. The Chaplain's second row declares
+   `{Creature, YourControl, Keyword: "defender"}`.
+3. **Not folded.** A copy's or a land's own enter row with this step is not folded into the item that put it there
+   (`foldableTokenEntryStep`, `foldableLandEntryStep`), because the count would read a board the copy isn't on yet.
+
+**Still asks:** the Chaplain's offspring copy (#8488), Tataru Taru's enter row (a closure in which an opponent decides
+whether to draw), and every case in point 1.
+
+No snapshot, wire or closure-field change.
+
+### Tests
+
+- `trigger_defender_count_8990_test.go` (game): what the count reads, and the reason given beside a Thopter, a draw, a
+  gain, a counter on another creature, a Plant with defender, a destroy, a counter on the defender and a manifest.
+  Statics: a haste grant and an anthem don't ask; a defender grant, an undeclared layer-6 static and a type change do.
+  The keyword entry filter: a Bird doesn't match, but a Plant with defender, a token with unknown keywords, and a card
+  do.
+- `trigger_independence_defender_count_8990_test.go` (`effects/tests/to`): the Chaplain and Thopter Engineer entering
+  together don't ask, with 1 Bird made. With a second Chaplain already in play they make 3 Birds. Both asked before
+  this change. Every row with a keyword entry filter is probed against its `AppliesTo`.
+- `footprint_conformance_test.go`: the step does only what it declares, on a board with two defenders of mine, one
+  creature of mine without defender, and an opponent's defender.
+
+**Back-out.** Restoring the Chaplain's closure and dropping its `EntryWatch` brings the prompts back.
