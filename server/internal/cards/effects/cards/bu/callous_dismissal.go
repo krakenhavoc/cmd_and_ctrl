@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "9219b7d5-642d-4470-a7c4-f3e56bfae8c7",
 		Name:         "Callous Dismissal",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Amass: 1},
+		Purpose:      game.Purpose{Amass: 1, RemovesByBounce: true},
 		Targets:      effects.TargetPermanent("target nonland permanent", effects.Nonland()),
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error { return effects.BounceTheTarget(ctx.Item, ctx) }),

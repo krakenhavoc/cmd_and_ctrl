@@ -1895,8 +1895,9 @@ func checkTriggeredPurpose(name, where string, t game.TriggeredAbility) {
 // nothing can read: one that says nothing or a negative amount, one
 // without Reanimates or beside another return's own flag, a Cards that is
 // not the clause's exact count, SacrificesCreature or an OffMainBlight on
-// a statement with a second clause (whose effect would hang on it too), and a
-// KickedGainsLife off the card or without the loss it replaces.
+// a statement with a second clause (whose effect would hang on it too), a
+// KickedGainsLife off the card or without the loss it replaces, and a
+// SpentColor that is not one colour letter on the card (#8937).
 func checkReturnTerms(e game.TargetPurpose, clause *game.TargetSpec, clauses int, losesLife bool, where string, fail func(string)) {
 	rt := e.ReturnTerms
 	if rt == nil {
@@ -1917,6 +1918,8 @@ func checkReturnTerms(e game.TargetPurpose, clause *game.TargetSpec, clauses int
 		fail(fmt.Sprintf("sets a ReturnTerms condition on slot %d of a statement with another clause (#8543)", e.Slot))
 	case rt.KickedGainsLife && (where != "card" || !losesLife):
 		fail(fmt.Sprintf("sets ReturnTerms.KickedGainsLife on slot %d off the card or without LosesLifeTargetManaValue (#8543)", e.Slot))
+	case rt.SpentColor != "" && (where != "card" || len(rt.SpentColor) != 1 || !strings.Contains("WUBRG", rt.SpentColor)):
+		fail(fmt.Sprintf("sets ReturnTerms.SpentColor %q on slot %d: want one colour letter on the card's own statement (#8937)", rt.SpentColor, e.Slot))
 	}
 }
 
@@ -1970,10 +1973,14 @@ func checkTargetPurposes(name, where string, p game.Purpose, stmt *game.TargetSp
 		// hand is read off the pick the prompt offers, and a slot the built
 		// statement lacks is never asked about (Nantuko Slicer's kicker).
 		if !slices.ContainsFunc(entries, func(e game.TargetPurpose) bool {
-			// #6699: and one that is cast (Diluvian Primordial).
+			// #6699: and one that is cast (Diluvian Primordial). #7627: and
+			// one that is only tapped, as classifyTapTriggers already
+			// declares on such rows by their label (Aetherstorm Roc's, whose
+			// label names its payment instead).
 			return e != game.TargetPurpose{Slot: e.Slot, ToHand: true} && e != game.TargetPurpose{Slot: e.Slot, CastsFree: true} &&
 				// #9417: and one held until end of turn (Hideous Taskmaster).
-				e != ThreatensTarget(e.Slot)
+				e != ThreatensTarget(e.Slot) &&
+				(e.Taps == "" || e != game.TargetPurpose{Slot: e.Slot, Taps: e.Taps})
 		}) {
 			return
 		}

@@ -198,7 +198,7 @@ func (g *Game) initiativeLeftTheGameLocked() {
 		start = 0
 	}
 	for offset := 0; offset < len(g.Seats); offset++ {
-		if s := g.Seats[g.SeatInTurnOrderForEffect(start, offset)]; s != nil && !s.Eliminated {
+		if s := g.Seats[g.SeatInTurnOrderForEffect(start, offset)]; g.staysInGameLocked(s) {
 			g.takeInitiativeLocked(s.ID, uuid.Nil)
 			return
 		}

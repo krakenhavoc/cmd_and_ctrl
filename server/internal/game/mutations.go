@@ -3895,6 +3895,19 @@ func (g *Game) materializePlanInLocked(p *Player, plan tapPlan, cost ParsedCost,
 				continue
 			}
 		}
+		// #8934: the exile-this component of a battlefield source
+		// (Abyssal Lotus, Mirrored Lotus, Ether: "{T}, Exile this
+		// artifact"), paid where the sacrifice is and through the one
+		// exit primitive the hand arm and ActivateManaAbility use, with
+		// MustSettleNow (CR 605.3a). The executor used to tap the
+		// source and mint its mana without exiling it, so a one-shot
+		// Lotus paid again every turn. A failed exile leaves it tapped
+		// and mints nothing, the sacrifice's answer above.
+		if ab.ExileSelf {
+			if err := g.payExileSelfCostLocked(p.ID, cardID, true, nil); err != nil {
+				continue
+			}
+		}
 		// #1184: the same two stamps the CR 602 announcement carries,
 		// so "whenever you activate an exhaust ability" sees Loot, the
 		// Pathfinder's exhaust MANA ability through the auto-tapper as
@@ -6546,6 +6559,11 @@ func (g *Game) stateBasedActionsLocked() (fired, left bool) {
 		closeExit = g.beginSimultaneousExitLocked(ids)
 	}
 	g.sweepDoomedPermanentsLocked(doomed)
+	leaving := make([]*Player, 0, len(losers))
+	for _, l := range losers {
+		leaving = append(leaving, l.p)
+	}
+	doneLeaving := g.beginLeavingTogetherLocked(leaving...)
 	var batch lossBatch
 	if len(losers) > 0 {
 		batch = make(lossBatch, len(losers))
@@ -6559,6 +6577,7 @@ func (g *Game) stateBasedActionsLocked() (fired, left bool) {
 			fired = true
 		}
 	}
+	doneLeaving()
 	closeExit()
 	// ADR 0057 Decision 3: an active player who lost by an effect in
 	// the middle of a resolution has already left; the game-over
@@ -6837,6 +6856,13 @@ func (g *Game) stateChecksLocked(drain bool) (sbaFired bool) {
 	// the defender it ends the declaration on. No-op when nothing is
 	// staged, which is every call outside the declare-attackers step.
 	g.commitAttackDeclarationLocked()
+	// #9634, CR 508.2 / 509.2a: a declaration locked in just above is a
+	// finished batch event, so an ability that counts it ("attacks with
+	// three or more creatures") is asked now and goes on the stack with
+	// the declaration's other triggers. The settling above cannot move
+	// down here: the damage before this check is owed its answer before
+	// an "until" return or a declaration adds events to the batch.
+	g.settleBatchEndTriggersLocked()
 	// Temporal Aperture (library_top_permission.go): a permission whose
 	// card left the top of its library ends before anyone gets priority.
 	g.lapseOffTopLibraryPermissionsLocked(uuid.Nil)
@@ -6880,6 +6906,10 @@ func (g *Game) stateChecksLocked(drain bool) (sbaFired bool) {
 		if g.resolveUntilReturnsLocked() {
 			fired = true
 		}
+		// #9634: what the pass itself did (an "until" return's entry, a
+		// death) is over too, so the abilities that count it are asked
+		// before the drain below, not at the next boundary.
+		g.settleBatchEndTriggersLocked()
 		// CR 603.8 / CR 704.3: state triggers are asked in every pass,
 		// after the state-based actions and before the waiting triggers
 		// go on the stack. A state no event announced — a continuous
@@ -7035,6 +7065,7 @@ func (g *Game) leaveGameAsLocked(p *Player, d departure) bool {
 	if p.Eliminated {
 		return false
 	}
+	defer g.beginLeavingTogetherLocked(p)()
 	p.Eliminated = true
 	p.LossCause = d.cause
 	p.AttemptedEmptyDraw = false
@@ -7059,6 +7090,14 @@ func (g *Game) leaveGameAsLocked(p *Player, d departure) bool {
 	// "that player's life total as the turn began" (Sengir, the Dark
 	// Baron) reads off the event its trigger captured.
 	asBegan, _ := g.LifeAsTurnBeganForEffect(p.ID)
+	// CR 702.143f, CR 708.9, ADR 0069 decision 5: the face-down cards
+	// they own are revealed as they leave. Before the event below, which
+	// keeps the names for the log, and before leaveGameObjectsLocked
+	// takes the cards out of the game. A departure that ends the game
+	// leaves it to the game-end reveal, which shows every player's.
+	if g.gameGoesOnWithoutLocked(p) {
+		g.revealFaceDownOwnedByLocked(p.ID)
+	}
 	// #9351: the log's poison line says ten unless told otherwise.
 	poisonAt := 0
 	if d.cause == LossPoison {
@@ -7171,6 +7210,9 @@ func (g *Game) cleanupStackForEliminatedLocked(playerID uuid.UUID) {
 			item := g.StackMeta[id]
 			delete(g.StackMeta, id)
 			if item != nil && item.Kind == StackItemSpell && g.Stack != nil && g.Stack.Contains(id) {
+				if c, ok := g.stackCardLocked(id); ok {
+					g.revealFaceDownExitLocked(*c, ZoneStack)
+				}
 				_, _ = MoveCard(g.Stack, g.Exile, id)
 			}
 		}
@@ -8429,8 +8471,8 @@ func (g *Game) hasTriggerOrderPromptLocked(chooser uuid.UUID) bool {
 // DiscardSelection processes the active player's interactive
 // cleanup-step discard (S13.4). Validates that the caller is in the
 // pending map, that the supplied card IDs all live in the caller's
-// hand, and that the count exactly matches the over-max amount the
-// engine recorded at cleanup entry. On success, moves each card to
+// hand, each once, and that the count exactly matches what the player
+// owes with the hand as it is (hand_size_discard.go). On success, moves each card to
 // the caller's graveyard and clears their pending entry. When the
 // pending map drains, the cleanup step's turn-based actions are
 // finished, so it takes the one cleanup exit (exitCleanupStepLocked,
@@ -8452,10 +8494,21 @@ func (g *Game) DiscardSelection(playerID uuid.UUID, cardIDs []uuid.UUID) error {
 	if g.State != StateActive {
 		return ErrGameNotActive
 	}
-	want, owed := g.DiscardPending[playerID]
-	if !owed {
+	if _, owed := g.DiscardPending[playerID]; !owed {
 		// Not in the pending map — caller has nothing to do; treat
 		// as no-op so a stale dismiss doesn't error.
+		return nil
+	}
+	// A discard already under way can be waiting on a prompt of its own
+	// (a CR 616 order). Its cards are chosen, so it is finished first.
+	if c := g.blockingChoiceLocked(); c != nil {
+		return choicePendingErrorLocked(c)
+	}
+	// The hand or the maximum may have changed since the number was
+	// recorded; nothing owed any more finishes the step.
+	g.settleHandSizeDiscardLocked()
+	want, owed := g.DiscardPending[playerID]
+	if !owed {
 		return nil
 	}
 	if len(cardIDs) != want {
@@ -8465,10 +8518,14 @@ func (g *Game) DiscardSelection(playerID uuid.UUID, cardIDs []uuid.UUID) error {
 	if p == nil {
 		return ErrPlayerNotFound
 	}
-	// Pre-validate: every supplied card must be in the caller's hand.
-	for _, id := range cardIDs {
+	// Pre-validate: every supplied card must be in the caller's hand,
+	// and named once.
+	for i, id := range cardIDs {
 		if !p.Hand.Contains(id) {
 			return ErrCardNotFound
+		}
+		if slices.Contains(cardIDs[:i], id) {
+			return ErrInvalidParam
 		}
 	}
 	// The discard itself is the one discard path (discard.go); the
@@ -8487,6 +8544,17 @@ func (g *Game) DiscardSelection(playerID uuid.UUID, cardIDs []uuid.UUID) error {
 // never renamed, never reused.
 var cleanupDiscarded = RegisterTail("engine/cleanup-discarded", func(g *Game, o TailOutcome) error {
 	delete(g.DiscardPending, o.Tail.Player)
+	// Cards that reached the hand while the discard waited on a prompt
+	// can leave it over the maximum still. The rest is owed.
+	if p := g.playerByIDLocked(o.Tail.Player); p != nil && g.Turn.Step == StepCleanup {
+		g.RecomputeLayersIfStaleLocked()
+		if over := g.cleanupDiscardOwedLocked(p); over > 0 {
+			if g.DiscardPending == nil {
+				g.DiscardPending = map[uuid.UUID]int{}
+			}
+			g.DiscardPending[p.ID] = over
+		}
+	}
 	if len(g.DiscardPending) == 0 {
 		g.DiscardPending = nil
 	}
@@ -8854,6 +8922,7 @@ func (g *Game) moveCardByRefLocked(src, dst ZoneRef, cardID uuid.UUID, asCommand
 		g.EmitEvent(ltb)
 	}
 	if dstZone.Kind == ZoneBattlefield {
+		g.settleEarnedDesignationsLocked()
 		g.EmitEvent(Event{Kind: EventETB, CardID: cardID, EnteredFrom: srcZone.Kind, EnteredFromOwner: srcZone.Owner})
 		// ETB hook for admin direct-drop onto battlefield (and the
 		// commander zone-replacement destination). Find the card in
@@ -11352,10 +11421,12 @@ func (g *Game) passPriorityLocked() error {
 		// ahead of the attack it answered). If the lock-in put
 		// something on the stack, the active player receives priority
 		// with it (CR 508.2) and this pass is spent, exactly as at the
-		// wrap below.
+		// wrap below. A teammate's pass that ends a team's attack is spent
+		// either way: the active seat hasn't had priority over it (#9438).
 		if g.attackDeclarationPendingLocked() {
+			teams := g.teammateDeclaringAttackersLocked() != uuid.Nil
 			g.runStateChecksLocked()
-			if g.stackHasItemsLocked() || g.blockingChoiceLocked() != nil {
+			if teams || g.stackHasItemsLocked() || g.blockingChoiceLocked() != nil {
 				g.grantPriorityLocked(g.Turn.ActiveSeat)
 				return nil
 			}
@@ -11413,6 +11484,12 @@ func (g *Game) passPriorityLocked() error {
 		next := g.Turn.PriorityHolder
 		for i := 0; i < numSeats; i++ {
 			next = g.SeatInTurnOrderForEffect(next, 1)
+			// #9438: a team's attack is handed on by team, so with the
+			// order reversed the walk comes back to the active seat, which
+			// has passed. Nobody passes twice in one succession.
+			if g.sharedTeamLocked() && g.Turn.PassedInSuccession.Has(next) {
+				continue
+			}
 			if s := g.Seats[next]; s != nil && !s.Eliminated {
 				g.Turn.PriorityHolder = next
 				return nil
@@ -11510,6 +11587,9 @@ func (g *Game) passPriorityLocked() error {
 	}
 	g.advanceCursorLocked()
 	g.runStepEntryHooksLocked()
+	// #9634: the step's turn-based actions are over (a Saga's lore
+	// counter), so what counts them goes on the stack in this drain.
+	g.settleBatchEndTriggersLocked()
 	g.drainPendingTriggersAPNAPLocked()
 	return nil
 }
@@ -12065,10 +12145,10 @@ func (g *Game) DeclareAttackersWith(decls []AttackDeclaration, params DeclareAtt
 	// act is commitAttackDeclarationLocked, which announces every
 	// creature staged above in one event batch.
 	g.runStateChecksLocked()
-	// CR 508.2 (#9339): the active player gets priority over the triggers
-	// of a team's attack, whichever of its players finished declaring it.
-	if g.teammateDeclaringAttackersLocked() != uuid.Nil && g.attackDeclarationOverLocked() &&
-		(g.stackHasItemsLocked() || g.blockingChoiceLocked() != nil) {
+	// CR 508.2 (#9339, #9438): the active player gets priority once a team's
+	// attack is declared, whichever of its players finished declaring it,
+	// with or without triggers.
+	if g.teammateDeclaringAttackersLocked() != uuid.Nil && g.attackDeclarationOverLocked() {
 		g.grantPriorityLocked(g.Turn.ActiveSeat)
 	}
 	return declared, nil

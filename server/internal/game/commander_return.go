@@ -331,6 +331,12 @@ func (g *Game) cleanupAfterCommanderReturnLocked(moved bool) {
 	if g.State != StateActive || g.Turn.Step != StepCleanup || g.Turn.PriorityHolder != NoPriority {
 		return
 	}
+	// A turn an effect ended (CR 724.1c) can ask this and then owe a
+	// hand-size discard. The discard comes before anyone gets priority
+	// (CR 514.1, 514.3a), and answering it finishes the step.
+	if len(g.DiscardPending) > 0 {
+		return
+	}
 	if moved {
 		if as := g.Turn.ActiveSeat; as >= 0 && as < len(g.Seats) &&
 			g.Seats[as] != nil && !g.Seats[as].Eliminated {

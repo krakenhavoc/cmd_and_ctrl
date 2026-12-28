@@ -110,9 +110,28 @@ describe("the Phyrexian stepper's opening count", () => {
   it("stops at the life the rest of the cost leaves", async () => {
     preview.need = 2;
     preview.owed = 17;
-    mount(true);
+    const { container } = mount(true);
     await settle();
-    expect(nameOf(barPrimary()!)).toBe("Cast for 2 life");
     expect(preview.calls).toEqual([0, 1]);
+    // #9660: the hint gives the reason, and the button counts all of it.
+    expect(nameOf(barPrimary()!)).toBe("Cast for 19 life");
+    expect(container.textContent?.replace(/\s+/g, " ")).toContain(
+      "You have 20 life and the rest of the cost takes 17, so you can buy at most 1.",
+    );
+  });
+
+  // #9660: with nothing left to buy symbols with, the cast still costs life.
+  it("names the life the rest of the cost takes when no symbol is bought", async () => {
+    preview.owed = 19;
+    const { container } = mount(true);
+    await settle();
+    expect(nameOf(barPrimary()!)).toBe("Cast for 19 life");
+    expect(container.textContent).toContain("so you can buy at most 0.");
+  });
+
+  it("says nothing of other life when the rest of the cost takes none", async () => {
+    const { container } = mount(false);
+    await settle();
+    expect(container.textContent).not.toContain("the rest of the cost takes");
   });
 });

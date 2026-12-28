@@ -10045,7 +10045,72 @@ Tests: `effects/tests/to/trigger_independence_final_chapter_test.go`, and the `D
 **Back-out.** Dropping `addSagaSacrificeLocked`'s call brings the first gap back; Gregor's row can go back to a closure,
 which asks.
 
-## Amendment 2026-12-28 (hundred and eighteenth) — five upkeep triggers of the audit declare what they do (#9494) · Accepted · S75
+## Amendment 2026-12-27 (hundred and seventeenth) — a player's speed, with a write and a read (#8545) · Accepted · S75
+
+The data114 round (#8545) left two batches asking that the order can't change: Old Gnawbone's Treasures beside the speed
+trigger's increase (11400903 t6–t8), and Ghirapur Grand Prix's "put X +1/+1 counters on target creature you control,
+where X is your speed" beside the monarch's end-step draw (t6–t7). Neither the inherent speed trigger's body
+(`speed/increase`) nor the plane's end-step row declared a footprint.
+
+1. **The write.** `speed/increase` declares `FootprintIncreaseSpeed` for its controller (`BodyRef.FootprintOfController`,
+   as the monarch's draw does): that player's speed goes up by 1 below the cap (CR 702.179d), emitting
+   `EventSpeedChanged` when it moves. Two increases of one speed commute, since each adds 1 up to the cap.
+2. **The read.** Grand Prix's row is `SpeedCountersOnChosenTarget`, a `FootprintCounterOnTargets` step whose number is its
+   controller's speed as it resolves (`AmountFromSpeed`). It reads that speed even at 0, so an increase of the same
+   player's speed beside it asks, with the `condition` reason ("…counts a player's speed as it resolves").
+3. **What else reads a speed is refused, not described.** Speed is a layer input, and a static or a "Max speed —"
+   ability (CR 702.178a) reads it: Samut's +X/+0, Need for Speed's grants, a max speed pump or replacement. So the
+   increase is undescribed while any permanent on the battlefield has "Start your engines!" or a max speed ability.
+   Every catalog card that reads a speed has one of the two, except planes, which are never on the battlefield
+   (`TestSpeedReadersStartEnginesOrHaveMaxSpeed` scans the card files).
+
+No snapshot, wire or closure-field change, and what each card does is the same. The body's key is unchanged; only its Go
+name is exported, for the conformance test.
+
+### Tests
+
+- `game/speed_footprint_test.go`: the increase beside a draw, a gain, the monarch and a second increase doesn't tie;
+  the speed read ties with an increase of the same speed and not with another player's; a "Start your engines!"
+  permanent refuses the increase.
+- `effects/tests/to/trigger_independence_speed_8545_test.go`: Old Gnawbone beside the increase and Grand Prix beside the
+  monarch's draw give no prompt (both asked on the base); with Samut out, the increase's batch asks.
+- `effects/tests/ex/footprint_conformance_test.go` and `footprint_conformance_delayed_test.go`: a case for each step,
+  and a player's speed is now part of what the conformance tests compare.
+
+**Back-out.** Dropping the declarations brings the prompts back.
+
+## Amendment 2026-12-27 (hundred and eighteenth) — Bloodforged Battle-Axe's token copy, and an Equipment that only pumps its host (#8498) · Accepted · S75
+
+data108's 10810200 r8–r10 asked at first-strike damage for Drana, Liberator of Malakir's counters beside Bloodforged
+Battle-Axe's "create a token that's a copy of this Equipment" (#8461, then #8498). The Axe's row was a closure, and two
+rules would have kept the batch asking once it wasn't.
+
+1. **The row.** The Axe is `effects.CreateTokenCopyOfThis`, whose step is the existing `FootprintCreateTokenCopyOfSource`
+   (#8488). The card does the same thing.
+2. **An Equipment's token copy enters attached to nothing.** `addTokenCopyLocked` sets aside the copy's fixed pumps of
+   the creature it equips (`FixedPT`, `effects.PumpAttached`), only for an Equipment that isn't an Aura: nothing in the
+   copy effect attaches it, and only an equip ability, which no batch item activates, can. An Aura's copy may enter
+   attached, so its statics still count. Any other static of the copy still refuses it.
+3. **A fixed pump of its host is no rule of the host's.** An attachment whose only statics are fixed pumps of its host,
+   with no granted or borrowed ability, is `fixedPumpAttachmentLocked`. Writing its host no longer counts as changing an
+   object that bears rules (`objectInertLocked`, `pumpInertLocked`), and its `AttachedTo` is no ripple
+   (`writtenObjectsRippleLocked`). A counter, a pump or a tap of the host doesn't change what such a pump gives. Its
+   triggers watch events, which the reactor rule reads as before.
+
+Swiftfoot Boots or any other Equipment that grants an ability, beside the Axe on the same creature, still asks, and so
+does the Axe's copy beside a watcher of artifacts entering (Quicksmith Genius).
+
+No snapshot, wire or closure-field change.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_battle_axe_8498_test.go`: the Axe's footprint; Drana carrying the Axe at
+  first-strike damage gives no prompt (it asked on the base), with Drana's counters and the Axe's copy both made; with
+  Swiftfoot Boots on Drana, or Quicksmith Genius out, the batch asks.
+
+**Back-out.** Restoring the closure and the two checks brings the prompt back.
+
+## Amendment 2026-12-28 (hundred and nineteenth) — five upkeep triggers of the audit declare what they do (#9494) · Accepted · S75
 
 The #9311 audit found ten upkeep triggers with no usable footprint, so the check asked about every batch they were in.
 Five now declare one. The code is `game/upkeep_row_footprints_9494.go` and `effects/footprint_closures_9494.go`.

@@ -7,6 +7,7 @@ import (
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects/effectstest"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 )
 
 // ward_granted_lost_abilities_test.go — #9402. "Equipped creature has ward
@@ -117,6 +118,30 @@ func TestAnEquippedCreatureThatLostItsAbilitiesHasNoWard(t *testing.T) {
 			w.want(w.bear, boots, reattach)
 		})
 	}
+}
+
+// The view says the same of the Boots, for a seat that can't see timestamps
+// (#9608).
+func TestTheViewMarksAnAttachmentWhoseHostLostItsGrants(t *testing.T) {
+	w := newWardLossTable(t)
+	ox := effectstest.B12Creature(w.g, w.me.ID, "Ox", "Creature — Ox", 3, 3)
+	boots := effectstest.SeedEquipment(w.g, w.me.ID, "Lavaspur Boots", "63bfb9ca-d9d5-4c17-be39-82eb115bc20c")
+	check := func(when string, want bool) {
+		t.Helper()
+		for _, c := range protocol.ViewOfGame(w.g).Battlefield.Cards {
+			if w := want && c.InstanceID == boots.String(); c.HostLostGrants != w {
+				t.Errorf("%s: %s has host_lost_grants %v, want %v", when, c.Name, c.HostLostGrants, w)
+			}
+		}
+	}
+	effectstest.EquipTo(t, w.g, w.me.ID, boots, w.bear)
+	check("equipped", false)
+	w.turnToFrog()
+	check("equipped, then Turn to Frog", true)
+	effectstest.EquipTo(t, w.g, w.me.ID, boots, ox)
+	check("moved to the Ox", false)
+	effectstest.EquipTo(t, w.g, w.me.ID, boots, w.bear)
+	check("Turn to Frog, then equipped", false)
 }
 
 // Star Whale, "Other creatures you control have ward {2}": the source is on

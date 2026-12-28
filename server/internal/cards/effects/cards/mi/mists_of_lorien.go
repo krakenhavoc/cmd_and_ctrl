@@ -28,7 +28,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:      "65259ba4-956d-46a3-abd9-791d02015b41",
 		Name:          "Mists of Lórien",
-		Purpose:       game.Purpose{HitsUntargetedPermanents: true},
+		Purpose:       game.Purpose{HitsUntargetedPermanents: true, RemovesByBounce: true},
 		Completeness:  effects.CompletenessFull,
 		Targets:       effects.TargetPermanent("target nonland permanent", effects.Nonland()),
 		OptionalCosts: []game.AdditionalCost{effects.ReplicateMana("{U}", 20)},

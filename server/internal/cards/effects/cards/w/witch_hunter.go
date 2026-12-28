@@ -2,6 +2,7 @@ package cardsw
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Witch Hunter — Creature — Human Cleric {2}{W}{W}, 1/1 (The Dark, S82 OLD b857, #5638):
@@ -26,6 +27,7 @@ func init() {
 			Effect:  effects.DealDamageToTheTarget(1),
 		}, {
 			Label:   "{1}{W}{W}, {T}: Return target creature an opponent controls to its owner's hand.",
+			Purpose: game.Purpose{RemovesByBounce: true},
 			Cost:    effects.Plus(effects.ManaCost("{1}{W}{W}"), effects.TapCost()),
 			Targets: effects.TargetCreature("target creature an opponent controls", effects.OpponentControls()),
 			Effect:  effects.BounceTheTargetToHand,

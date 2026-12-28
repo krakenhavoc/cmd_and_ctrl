@@ -25,12 +25,12 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(
+			effects.TriggerWithPurpose(effects.Targeting(
 				effects.WhenThisEnters("Hoverguard Sweepers — you may return up to two target creatures to their owners' hands", func(g *game.Game, item *game.StackItem) error {
 					g.BounceCardsToHandForEffect(effects.LegalTargetCardIDs(effects.NewContext(g, item)))
 					return nil
 				}),
-				effects.TargetCreature("up to two target creatures").WithCount(0, 2)),
+				effects.TargetCreature("up to two target creatures").WithCount(0, 2)), game.Purpose{RemovesByBounce: true}),
 		},
 	})
 }

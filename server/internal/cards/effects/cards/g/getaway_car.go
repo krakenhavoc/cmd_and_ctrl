@@ -41,6 +41,6 @@ func init() {
 			Purpose: game.Purpose{Answers: game.AnswerAnimate},
 			Effect:  effects.CrewEffect("Getaway Car"),
 		}},
-		Triggered: []game.TriggeredAbility{t},
+		Triggered: []game.TriggeredAbility{effects.TriggerWithPurpose(t, game.Purpose{RemovesByBounce: true})},
 	})
 }

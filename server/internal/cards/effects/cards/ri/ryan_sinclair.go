@@ -18,7 +18,7 @@ import (
 // The run is the engine's exile-until-nonland (the lands go to exile with the nonland
 // card). If that card's mana value is at most Ryan's power as the ability resolves
 // (last known if he has gone; X is 0 in exile), a free cast is offered during the
-// resolution (CR 608.2g); then, whatever was answered, every exiled card that was not
+// resolution (CR 608.2g), and only as a face within his power (CR 712.11c, 715.3a); then, whatever was answered, every exiled card that was not
 // cast goes to the bottom of the library in a random order. A card too expensive to
 // cast skips the offer. Doctor's companion is a deck-construction rule read off the
 // oracle text.
@@ -54,9 +54,10 @@ var ryanSinclairExiled = effects.CardTail("gap-b88/ryan-sinclair-exiled", func(c
 		}
 	}
 	if hit != uuid.Nil {
-		c, _ := g.LookupCardForEffect(hit)
-		if z := g.FindCardZoneForEffect(hit); z != nil && z.Kind == game.ZoneExile && c.ManaValue() <= effects.SourcePowerOrLastKnown(ctx) {
-			perm := effects.ExileUntilNonlandFreeCastPermission(ctx, "Ryan Sinclair")
+		perm := effects.SpellWithManaValueAtMost(effects.SourcePowerOrLastKnown(ctx)).On(
+			effects.ExileUntilNonlandFreeCastPermission(ctx, "Ryan Sinclair"))
+		if z := g.FindCardZoneForEffect(hit); z != nil && z.Kind == game.ZoneExile &&
+			len(effects.FreeCastCandidates(g, &perm, []uuid.UUID{hit})) > 0 {
 			perm.Player, perm.Zone = controller, game.ZoneExile
 			if g.OfferResolutionCastForEffect(game.ResolutionCastOffer{
 				Chooser:      controller,

@@ -29,6 +29,7 @@ func init() {
 			Key: retractionHelixBounce,
 			Activated: []ActivatedAbility{{
 				Label:   "{T}: Return target nonland permanent to its owner's hand",
+				Purpose: game.Purpose{RemovesByBounce: true},
 				Cost:    TapCost(),
 				Targets: TargetPermanent("target nonland permanent", Not(Land())),
 				Effect:  RetractionHelixBounceTarget,

@@ -20,8 +20,9 @@ import (
 // The search is Hoarding Dragon's linked exile (game.SearchLibrarySpec.LinkTo,
 // CR 607.2a): the cards carry Kaho's object, so a Kaho that left and came
 // back finds none of them (CR 400.7). The activated ability is Krang &
-// Shredder's free cast over the linked cards, filtered to those whose mana
-// value is the X that was paid, granted for one cast during resolution
+// Shredder's free cast over the linked cards, filtered to those with a
+// face whose mana value is the X that was paid (a split card's half, CR
+// 709.3a), granted for one cast during resolution
 // (CR 608.2g), at instant timing since they are instants. A card cast this
 // way has X = 0 for any X in its cost (CR 107.3b).
 //
@@ -61,27 +62,15 @@ func init() {
 
 const kahoName = "Kaho, Minamo Historian"
 
-// kahoFreeCast offers one free cast over the cards exiled with Kaho whose mana
-// value equals X.
+// kahoFreeCast offers one free cast over the cards exiled with Kaho that can
+// be cast as a spell with mana value X.
 func kahoFreeCast(g *game.Game, item *game.StackItem) error {
 	ref, ok := g.SourceObjectForEffect(item)
 	if !ok {
 		return nil
 	}
 	x := effects.NewContext(g, item).X()
-	var cards []game.Card
-	var ids []uuid.UUID
-	for _, c := range g.ExiledWithForEffect(game.PermissionCardRef(ref)) {
-		if c.ManaValue() != x {
-			continue
-		}
-		cards = append(cards, *c)
-		ids = append(ids, c.InstanceID)
-	}
-	if len(cards) == 0 {
-		return nil
-	}
-	g.GrantCastPermissionToCardsForEffect(game.CastPermission{
+	perm := effects.SpellWithManaValueAtMost(x).WithManaValueAtLeast(x).On(game.CastPermission{
 		Player:      item.Controller,
 		Zone:        game.ZoneExile,
 		Duration:    g.UntilEndOfTurnDuration(),
@@ -93,7 +82,20 @@ func kahoFreeCast(g *game.Game, item *game.StackItem) error {
 		Source:      item.SourceCardID,
 		SourceName:  kahoName,
 		Label:       kahoName + " — cast a spell with mana value " + strconv.Itoa(x) + " exiled with Kaho without paying its mana cost",
-	}, cards)
+	})
+	var cards []game.Card
+	var ids []uuid.UUID
+	for _, c := range g.ExiledWithForEffect(game.PermissionCardRef(ref)) {
+		if !perm.OffersASpell(*c) {
+			continue
+		}
+		cards = append(cards, *c)
+		ids = append(ids, c.InstanceID)
+	}
+	if len(cards) == 0 {
+		return nil
+	}
+	g.GrantCastPermissionToCardsForEffect(perm, cards)
 	effects.OfferResolutionCastOver(g, item.Controller, item.SourceCardID, kahoName,
 		game.MayCastKeywordFreeCast, effects.DeclineLeaveInExile, ids...)
 	return nil

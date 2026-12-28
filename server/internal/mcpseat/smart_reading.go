@@ -36,7 +36,7 @@ func ReadSmartPass(v *protocol.GameView, me string, moves []legal.Move) SmartPas
 		return SmartPassReading{}
 	}
 	_, passes := smartPassApplies(v, me, moves)
-	respond, matched := scanResponses(v, me, moves, v.Turn.ActiveSeat == self.Seat)
+	respond, matched := scanResponses(v, me, moves, onTurn(v, self))
 	return SmartPassReading{Window: true, Pass: passes, Respond: respond, Matched: matched}
 }
 
@@ -49,6 +49,6 @@ func IsResponse(v *protocol.GameView, me string, m legal.Move) bool {
 	if self == nil {
 		return false
 	}
-	respond, _ := scanResponses(v, me, []legal.Move{m}, v.Turn.ActiveSeat == self.Seat)
+	respond, _ := scanResponses(v, me, []legal.Move{m}, onTurn(v, self))
 	return respond
 }

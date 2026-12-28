@@ -33,8 +33,9 @@ func init() {
 				"Quillmane Baku — put a ki counter on it?"),
 		},
 		Activated: []effects.ActivatedAbility{{
-			Label: "{1}, {T}, Remove X ki counters from this creature: Return target creature with mana value X or less to its owner's hand.",
-			Cost:  effects.Plus(effects.ManaCost("{1}"), effects.TapCost(), effects.RemoveCountersXFromThis("ki", 0)),
+			Label:   "{1}, {T}, Remove X ki counters from this creature: Return target creature with mana value X or less to its owner's hand.",
+			Purpose: game.Purpose{RemovesByBounce: true},
+			Cost:    effects.Plus(effects.ManaCost("{1}"), effects.TapCost(), effects.RemoveCountersXFromThis("ki", 0)),
 			Targets: effects.TargetCreature("target creature with mana value X or less").
 				WithManaValueAtMostX().BoundByTheCountersRemoved(),
 			Effect: func(g *game.Game, item *game.StackItem) error {

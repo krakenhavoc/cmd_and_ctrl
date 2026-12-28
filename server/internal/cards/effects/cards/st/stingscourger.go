@@ -19,10 +19,10 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.Echo("Stingscourger", "{3}{R}"),
-			effects.Targeting(effects.WhenThisEnters("Stingscourger — return target creature an opponent controls to its owner's hand",
+			effects.TriggerWithPurpose(effects.Targeting(effects.WhenThisEnters("Stingscourger — return target creature an opponent controls to its owner's hand",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.BounceTheTarget(item, effects.NewContext(g, item))
-				}), effects.TargetCreature("target creature an opponent controls", effects.OpponentControls())),
+				}), effects.TargetCreature("target creature an opponent controls", effects.OpponentControls())), game.Purpose{RemovesByBounce: true}),
 		},
 	})
 }

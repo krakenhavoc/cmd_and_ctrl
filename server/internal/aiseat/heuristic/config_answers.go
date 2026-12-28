@@ -195,6 +195,14 @@ type AnswerConfig struct {
 	// baseline and `heuristic-without:PriceTapEntries`) an opposing pick is
 	// priced as removal.
 	PriceTapEntries bool
+	// FreeTapNeedsBlock gives a free trigger tap's share (freeTapValue)
+	// during declare attackers only to a creature that could block one of
+	// the bot's attackers at its seat: Aetherstorm Roc's tap of a ground
+	// Regal Behemoth stops no block of the flying Roc, and took the share
+	// over the reach creature that could (tap_entries.go, #7627). Off (the
+	// baseline and `heuristic-without:FreeTapNeedsBlock`) the share goes by
+	// body.
+	FreeTapNeedsBlock bool
 	// HeadsUpGoadNeedsHold prices a goad, heads-up, at nothing on a
 	// creature none of the bot's untapped creatures holds: with nobody
 	// else to attack, its attack comes at the bot (goad_heads_up.go,
@@ -280,6 +288,15 @@ type AnswerConfig struct {
 	// on the stack (wasted_targets.go, #7088). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-bounceasdestroy`.
 	BounceIgnoresIndestructible bool
+	// PriceBounceTempo prices a pick a declared bounce (RemovesByBounce)
+	// returns to its owner's hand by what its controller loses: the share
+	// of its next turn the recast takes, a turn of attacks, and the
+	// counters, Auras and Equipment that don't come back with it, less an
+	// enters trigger it gets again (bounce_price.go, #9464, #9477). A
+	// token, a land and a clock at the bot keep the removal price. Off (the
+	// baseline and the arena's `heuristic-without:PriceBounceTempo`) a
+	// bounce is priced as destroying its pick.
+	PriceBounceTempo bool
 	// ThreatReadsItemRemoval marks a targeted threat on the stack as
 	// beyond destroy when its declarations exile or bounce, from a
 	// trigger, an activation or a chosen mode as well as a spell's card
@@ -1371,6 +1388,8 @@ func answerDefaults(c *AnswerConfig) {
 	c.ExileIgnoresIndestructible = true
 	// #7088: so does a bounce.
 	c.BounceIgnoresIndestructible = true
+	// #9464, #9477: what a bounce takes is a turn, not the permanent.
+	c.PriceBounceTempo = true
 	// #7088: and a modal spell's bounce mode.
 	c.BounceModesIgnoreIndestructible = true
 	// #8196: so does a trigger's, an activation's or a mode's.
@@ -1518,6 +1537,7 @@ func answerDefaults(c *AnswerConfig) {
 	// #7627, #7629: declared taps and edicts, the attack a tap opens, and
 	// a Seal kept for a creature.
 	c.PriceTapEntries = true
+	c.FreeTapNeedsBlock = true
 	// bot132: heads-up, a goad only of an attack the bot holds.
 	c.HeadsUpGoadNeedsHold = true
 	// #7627: and a trigger's goad pick, heads-up, by the same reading.
@@ -1686,6 +1706,7 @@ func answerBaseline(c *AnswerConfig) {
 	c.EmptyEdictBullets = false
 	c.ExileIgnoresIndestructible = false
 	c.BounceIgnoresIndestructible = false
+	c.PriceBounceTempo = false
 	c.BounceModesIgnoreIndestructible = false
 	c.ThreatReadsItemRemoval = false
 	c.ShrinksAreDeaths = false
@@ -1767,6 +1788,7 @@ func answerBaseline(c *AnswerConfig) {
 	c.PriceTriggerDamage = false
 	c.AimEdictsByLoss = false
 	c.PriceTapEntries = false
+	c.FreeTapNeedsBlock = false
 	c.HeadsUpGoadNeedsHold = false
 	c.HeadsUpGoadPicks = false
 	c.GoadSparesTeammate = false

@@ -114,6 +114,10 @@ const (
 	// the end step of their next turn. The boundary is the BEGINNING
 	// of that step, so a card exiled for it cannot be played in the
 	// end step itself (CR 611.2b: the effect ends as the step begins).
+	//
+	// Made once an end step of the player's own turn has begun, the next
+	// one can still be this turn's: an additional end step (CR 500.9,
+	// Y'shtola Rhul). endStepsLeftStamp records what that takes.
 	UntilYourNextEndStep
 
 	// UntilEndOfCombat is "this combat" and "until end of combat"
@@ -229,6 +233,9 @@ const (
 	// and nothing to forget. A turn that is ended (CR 724.1) skips its end
 	// step, which never begins, so the effect carries to the next one that
 	// does, as the delayed trigger it is paired with does.
+	//
+	// That number does not grow for a turn's second end step, so an effect
+	// made after the first carries endStepsLeftStamp too.
 	UntilNextEndStep
 
 	// UntilYourNextUpkeep is "until your next upkeep" (#5737): Erhnam
@@ -609,7 +616,8 @@ func (d Duration) Problem() string {
 			return fmt.Sprintf("duration condition %d joined by Also", c)
 		}
 	}
-	if d.Kind != UntilEndOfItsControllersNextTurn && d.Kind != ThisTurnAndNextTurn && d.AfterTurn != 0 {
+	if d.Kind != UntilEndOfItsControllersNextTurn && d.Kind != ThisTurnAndNextTurn &&
+		d.Kind != UntilYourNextEndStep && d.Kind != UntilNextEndStep && d.AfterTurn != 0 {
 		return fmt.Sprintf("a next-turn stamp on a %s duration", d.Kind)
 	}
 	if d.Kind == ThisTurnAndNextTurn && d.AfterTurn < 0 {
@@ -833,8 +841,10 @@ type Duration struct {
 	// AfterTurn is the Turn.Seq an UntilEndOfItsControllersNextTurn
 	// duration was made in (#2567): only a later turn's cleanup can end
 	// it. A ThisTurnAndNextTurn duration (#5718) carries the same stamp:
-	// the cleanup of the turn after it ends it. Zero, and omitted, for
-	// every other kind; Problem refuses it there.
+	// the cleanup of the turn after it ends it. An UntilYourNextEndStep
+	// or UntilNextEndStep duration carries it when it was made after an
+	// end step of that turn had begun (endStepsLeftStamp). Zero, and
+	// omitted, for every other kind; Problem refuses it there.
 	AfterTurn int `json:"AfterTurn,omitempty"`
 
 	// Also is the rest of a conjunction (ADR 0109 §3, CR 611.2b): a
@@ -955,11 +965,36 @@ func (g *Game) UntilYourNextEndStepDuration(player uuid.UUID) Duration {
 	if !g.endStepOfTurnStillAheadLocked(player) {
 		target++
 	}
-	return Duration{
+	d := Duration{
 		Kind:                UntilYourNextEndStep,
 		Player:              player,
 		ExpiresAtTurnsBegun: target,
 	}
+	if g.IsActiveTeamPlayerLocked(player) {
+		g.endStepsLeftStamp(&d)
+	}
+	return d
+}
+
+// endStepsLeftStamp marks a "next end step" duration made after an end
+// step of the current turn has begun, so that an additional end step of
+// the same turn ends it: it is the next one (CR 500.9, 611.2a). The
+// stamp is the turn, and how many end steps had begun in it. Before the
+// turn's first end step there is nothing to add, because that step ends
+// the effect. Caller must hold g.mu.
+func (g *Game) endStepsLeftStamp(d *Duration) {
+	if n := g.TurnTally.StepsBegun[StepEnd]; n > 0 {
+		d.AfterTurn, d.ExpiresAfterTurnsBegun = g.Turn.Seq, n
+	}
+}
+
+// anotherEndStepBegunLocked reports whether an end step has begun in the
+// turn d was stamped in since it was stamped (endStepsLeftStamp). Only
+// true during that turn; the sweep as the step begins removes the
+// record. Caller must hold g.mu.
+func (g *Game) anotherEndStepBegunLocked(d Duration) bool {
+	return d.AfterTurn != 0 && d.AfterTurn == g.Turn.Seq &&
+		g.TurnTally.StepsBegun[StepEnd] > d.ExpiresAfterTurnsBegun
 }
 
 // UntilYourNextUpkeepDuration is "until <player>'s next upkeep"
@@ -1092,7 +1127,9 @@ func (g *Game) aCombatPhaseEndedThisTurnLocked() bool {
 // stamped with the end steps that have begun so far. Caller must hold
 // g.mu.
 func (g *Game) UntilNextEndStepDuration() Duration {
-	return Duration{Kind: UntilNextEndStep, ExpiresAtTurnsBegun: g.endStepsBegunLocked()}
+	d := Duration{Kind: UntilNextEndStep, ExpiresAtTurnsBegun: g.endStepsBegunLocked()}
+	g.endStepsLeftStamp(&d)
+	return d
 }
 
 // endStepsBegunLocked is how many end steps have begun in this game,
@@ -1657,12 +1694,12 @@ func (g *Game) durationExpiredLocked(d Duration, endOfTurn bool) bool {
 		if p == nil {
 			return false
 		}
-		return p.EndStepTurn >= d.ExpiresAtTurnsBegun ||
+		return p.EndStepTurn >= d.ExpiresAtTurnsBegun || g.anotherEndStepBegunLocked(d) ||
 			(p.TurnsBegun >= d.ExpiresAtTurnsBegun && g.departedPlayersTurnPassedLocked(d.Player))
 	case UntilNextEndStep:
 		// Over once an end step has begun since the effect was made
 		// (UntilNextEndStep): the count has grown past its stamp.
-		return g.endStepsBegunLocked() > d.ExpiresAtTurnsBegun
+		return g.endStepsBegunLocked() > d.ExpiresAtTurnsBegun || g.anotherEndStepBegunLocked(d)
 	case UntilYourNextUpkeep:
 		// Over once the player has begun an upkeep since the effect was
 		// made (UntilYourNextUpkeep), or, once they have left the game,

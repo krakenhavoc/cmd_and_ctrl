@@ -42,9 +42,9 @@ func init() {
 					Question: "Wesley Crusher — pay {2} or your spell is countered",
 				}.Apply(ctx)
 			}),
-		effects.ModeDoing("Return target creature with mana value 2 or less to its owner's hand.",
+		effects.ModeWithPurpose(effects.ModeDoing("Return target creature with mana value 2 or less to its owner's hand.",
 			effects.TargetCreature("target creature with mana value 2 or less", effects.ManaValueLE(2)),
-			effects.BounceTheModesTarget),
+			effects.BounceTheModesTarget), game.Purpose{RemovesByBounce: true}),
 		effects.ModeDoing("Target creature can't be blocked this turn.",
 			effects.TargetCreature("target creature"),
 			func(_ *game.StackItem, ctx *effects.Context, occ int) error {

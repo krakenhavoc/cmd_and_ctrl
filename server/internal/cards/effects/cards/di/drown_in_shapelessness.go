@@ -18,7 +18,7 @@ func init() {
 		Name:         "Drown in Shapelessness",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, RemovesByBounce: true},
 		OnResolve:    effects.BounceTheTarget,
 	})
 }

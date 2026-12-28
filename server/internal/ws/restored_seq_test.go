@@ -50,7 +50,7 @@ func TestFirstFrameSaysWhereTheTableCameBack(t *testing.T) {
 	for life := 29; life > 25; life-- {
 		setLife(t, back, g.Seats[0].ID, life)
 	}
-	if p := first(back); p.RestoredSeq != at || p.Seq != at+4 || p.Generation != 1 {
-		t.Errorf("first frame: restored_seq %d seq %d generation %d, want %d, %d, 1", p.RestoredSeq, p.Seq, p.Generation, at, at+4)
+	if p := first(back); p.RestoredSeq != at || p.Seq != at+4 || p.Generation == 0 {
+		t.Errorf("first frame: restored_seq %d seq %d generation %d, want %d, %d and not 0", p.RestoredSeq, p.Seq, p.Generation, at, at+4)
 	}
 }

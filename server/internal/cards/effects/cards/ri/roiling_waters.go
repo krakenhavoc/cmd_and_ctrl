@@ -28,7 +28,7 @@ func init() {
 		Name:         "Roiling Waters",
 		Completeness: effects.CompletenessFull,
 		// Slot 0 bounces; slot 1 draws two.
-		Purpose: effects.ForTargets(game.TargetPurpose{Slot: 1, Draws: 2}),
+		Purpose: game.Purpose{RemovesByBounce: true, Targets: game.ForTargets(game.TargetPurpose{Slot: 1, Draws: 2})},
 		Targets: effects.Clauses(
 			effects.TargetCreature("up to two target creatures your opponents control", effects.OpponentControls()).WithCount(0, 2),
 			effects.TargetPlayer("target player"),

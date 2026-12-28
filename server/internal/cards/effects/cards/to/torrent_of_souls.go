@@ -28,6 +28,8 @@ func init() {
 		ReadsManaSpent: game.ReadsOwnPayment,
 		Completeness:   effects.CompletenessFull,
 		WantsColors:    []string{"B", "R"},
+		// #8937: the return happens only if {B} was spent on the cast.
+		Purpose: game.Purpose{Targets: game.ForTargets(effects.ReanimatesUnder(0, game.ReturnTerms{SpentColor: "B"}))},
 		Targets: effects.TargetCardInGraveyard("up to one target creature card from your graveyard", effects.YouOwn(), effects.Creature()).WithCount(0, 1).
 			Then(effects.TargetPlayer("target player")),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

@@ -25,12 +25,12 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{game.KeywordDevoid},
 		Triggered: []game.TriggeredAbility{
-			effects.OldB305WhenThisEntersMayProcess(name, "murk-strider",
+			effects.TriggerWithPurpose(effects.OldB305WhenThisEntersMayProcess(name, "murk-strider",
 				"return target creature to its owner's hand",
 				effects.TargetCreature("target creature"),
 				func(ctx *effects.Context) error {
 					return effects.BounceTheTarget(ctx.Item, ctx)
-				}),
+				}), game.Purpose{RemovesByBounce: true}),
 		},
 	})
 }

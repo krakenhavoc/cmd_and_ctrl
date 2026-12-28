@@ -47,6 +47,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     id + "#1",
 		Name:         "Unwind History",
+		Purpose:      game.Purpose{RemovesByBounce: true},
 		Completeness: effects.CompletenessFull,
 		Targets: effects.TargetCreature("target creature an opponent controls with mana value 3 or less",
 			effects.OpponentControls(), effects.ManaValueLE(3)),

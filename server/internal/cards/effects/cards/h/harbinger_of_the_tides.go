@@ -29,10 +29,10 @@ func init() {
 		Completeness:  effects.CompletenessFull,
 		OptionalCosts: []game.AdditionalCost{effects.FlashForMore("{2}")},
 		Triggered: []game.TriggeredAbility{
-			effects.Optional(effects.Targeting(
+			effects.TriggerWithPurpose(effects.Optional(effects.Targeting(
 				effects.WhenThisEnters("Harbinger of the Tides — return target tapped creature an opponent controls to its owner's hand", effects.BounceTheTargetToHand),
 				effects.TargetCreature("target tapped creature an opponent controls", effects.HobB3TappedCreature(), effects.OpponentControls())),
-				"Harbinger of the Tides — return target tapped creature an opponent controls to its owner's hand?"),
+				"Harbinger of the Tides — return target tapped creature an opponent controls to its owner's hand?"), game.Purpose{RemovesByBounce: true}),
 		},
 	})
 }

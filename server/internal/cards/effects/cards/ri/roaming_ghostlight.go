@@ -27,11 +27,11 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.WhenThisEnters("Roaming Ghostlight — return up to one target non-Spirit creature to its owner's hand",
+			effects.TriggerWithPurpose(effects.Targeting(effects.WhenThisEnters("Roaming Ghostlight — return up to one target non-Spirit creature to its owner's hand",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.B35BounceChosenPermanents(effects.NewContext(g, item))
 				}),
-				effects.TargetCreature("up to one target non-Spirit creature", effects.Not(effects.HasSubtype("Spirit"))).WithCount(0, 1)),
+				effects.TargetCreature("up to one target non-Spirit creature", effects.Not(effects.HasSubtype("Spirit"))).WithCount(0, 1)), game.Purpose{RemovesByBounce: true}),
 		},
 	})
 }

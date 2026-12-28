@@ -27,7 +27,7 @@ func init() {
 			effects.ModeWithPurpose(effects.Mode("Target creature gets +3/+3 until end of turn.", effects.TargetCreature("target creature")),
 				effects.ForTargets(effects.BenefitUntilEOT(0, 3, 3))),
 			effects.Mode("Permanents you control gain hexproof until end of turn."),
-			effects.Mode("Return target creature to its owner's hand.", effects.TargetCreature("target creature")),
+			effects.ModeWithPurpose(effects.Mode("Return target creature to its owner's hand.", effects.TargetCreature("target creature")), game.Purpose{RemovesByBounce: true}),
 		),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			switch {

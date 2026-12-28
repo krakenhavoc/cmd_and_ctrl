@@ -599,7 +599,7 @@ Ten cards print "whenever this is dealt damage, … that much" (Repercussion, Ba
 ### Costs, stated
 
 - A "dealt damage" trigger no longer goes pending the instant the damage lands; it goes pending at the priority boundary (`runStateChecksLocked`), before the state-based sweep, so a creature killed by the damage is still there to trigger. A test that deals damage by hand outside a resolution calls `RunStateChecksForTest()` first. The sandbox's mark-damage verb already runs the boundary.
-- Staged triggers are not persisted (as for #2183): a server restart between the damage and the next priority grant loses the trigger. Weaker than printed.
+- Staged triggers are not persisted (as for #2183): a server restart between the damage and the next priority grant loses the trigger. Weaker than printed. *(Superseded by the 2026-12-28 amendment, #9634.)*
 
 ### Cards
 
@@ -859,3 +859,11 @@ The first sentence is the existing charged shield (CR 615.7). The second is a re
 - **Bot.** The heuristic never takes it on its own (it cannot see the damage coming, and a flat positive price would spend every land on shields).
 
 Guardian Angel ships Full on it. Tests: `game/pay_to_prevent_test.go`, `legal/pay_to_prevent_test.go`, `protocol/pay_to_prevent_view_test.go`, `client/src/lib/payToPrevent.test.ts` and `effects/tests/g/guardian_angel_test.go`.
+
+## Amendment 2026-12-28 (S70, #9634): a counted batch is settled again after the attack is announced, and saved
+
+An `AtBatchEnd` trigger was settled once per priority boundary, before the attack and block declarations are announced. "Whenever you attack with three or more creatures" was therefore staged after the settling and asked at the next boundary: the table had passed, and it reached the stack in declare blockers. A restart in between lost it, because the staged list was not saved.
+
+1. **The boundary settles after each thing that can announce a batch**, before the stack is filled: at its start (as before, so the life lost and the damage dealt are read before the state-based actions), after the block and attack commits, and in the loop after the cards an ended duration returns. `PassPriority` settles after the step-entry hooks too. A settle with nothing staged does nothing.
+2. **A batch asked more than once is not counted twice.** A plain "that many" (`BatchTotalEvents` with no threshold) counts from the first match since it was last asked. A threshold (`AtLeast`) reads the whole batch and is met at most once in it.
+3. **The staged triggers and the batch's life totals are saved** (`stagedBatchTriggers`, `batchLifeLost`; additive, omitted when empty), with the damage instance of the events still to be summed. A file from before them has none, and loses such a trigger as before.

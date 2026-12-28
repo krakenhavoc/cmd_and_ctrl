@@ -23,7 +23,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:     "{2}, {T}: Return target permanent to its owner's hand. Activate only if you control four or more snow permanents.",
-			Purpose:   game.Purpose{Answers: game.AnswerRemove},
+			Purpose:   game.Purpose{Answers: game.AnswerRemove, RemovesByBounce: true},
 			Cost:      effects.Plus(effects.ManaCost("{2}"), effects.TapCost()),
 			Condition: effects.S82OldB567SnowPermanentsAtLeast(4),
 			Targets:   effects.TargetPermanent("target permanent"),

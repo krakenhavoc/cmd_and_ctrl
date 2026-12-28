@@ -2,6 +2,7 @@ package cardsco
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Coastal Wizard — Creature — Human Wizard {2}{U}{U}, 1/1 (#4062):
@@ -29,6 +30,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:     "{T}: Return this creature and another target creature to their owners' hands. Activate only during your turn, before attackers are declared.",
+			Purpose:   game.Purpose{RemovesByBounce: true},
 			Cost:      effects.TapCost(),
 			Targets:   effects.Another(effects.TargetCreature("another target creature")),
 			Condition: effects.DuringYourTurnBeforeAttackersAreDeclared(),

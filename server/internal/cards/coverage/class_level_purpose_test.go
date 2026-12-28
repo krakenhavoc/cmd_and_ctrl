@@ -76,6 +76,8 @@ func TestEveryClassLevelSaysWhatItAddsOrWhyNot(t *testing.T) {
 				// A target's until-end-of-turn pump alone (Hunter's
 				// Talent 2) tells the trigger's pick, not a price.
 				p.Targets = nil
+				// How a pick leaves (Monk Class 2) is no price either.
+				p.RemovesByBounce = false
 				adds = adds || !p.IsZero()
 			}
 			for _, st := range s.Static {

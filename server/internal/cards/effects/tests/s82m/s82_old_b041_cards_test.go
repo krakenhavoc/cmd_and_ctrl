@@ -245,6 +245,7 @@ func TestOldB41ProfessorsWarningModes(t *testing.T) {
 		t.Errorf("mode two added a counter: %d", got)
 	}
 	effectstest.AdvanceTo(t, g, game.StepCleanup)
+	effectstest.DiscardIfOwed(t, g)
 	if effectstest.HasKeywordOnBattlefield(t, g, bear, "indestructible") {
 		t.Error("indestructible lasts past the turn")
 	}

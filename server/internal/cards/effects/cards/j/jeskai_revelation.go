@@ -36,6 +36,8 @@ func init() {
 			Tokens:   2,
 			LifeGain: 4,
 			Targets:  game.ForTargets(effects.DamageToTarget(1, 4)),
+			// Slot 0 only; slot 1 is the damage.
+			RemovesByBounce: true,
 		}, game.AnswerRemove|game.AnswerMakesBlocker),
 		// In printed order: each sentence waits for the prompt the one before asks
 		// (the damage's CR 616 order, a dredge offer on the draws; CR 608.2c, #4155).

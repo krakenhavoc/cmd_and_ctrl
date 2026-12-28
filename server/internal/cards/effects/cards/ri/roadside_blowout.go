@@ -26,7 +26,7 @@ func init() {
 		OracleID:     "03008c7d-c738-473d-a968-1922b2899d1a",
 		Name:         "Roadside Blowout",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 1},
+		Purpose:      game.Purpose{Draws: 1, RemovesByBounce: true},
 		Targets: effects.TargetPermanent("target creature or Vehicle an opponent controls",
 			effects.Or(effects.Creature(), effects.HasSubtype("Vehicle")), effects.OpponentControls()),
 		SelfCostModifiers: []game.CostModifier{

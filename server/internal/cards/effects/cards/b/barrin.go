@@ -24,7 +24,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Sacrifice a permanent: Return target creature to its owner's hand.",
 			Zones:   effects.VanguardZone,
-			Purpose: game.Purpose{Answers: game.AnswerSacOutlet},
+			Purpose: game.Purpose{Answers: game.AnswerSacOutlet, RemovesByBounce: true},
 			Cost:    effects.SacrificeAPermanent(),
 			Targets: effects.TargetCreature("target creature"),
 			Effect:  effects.BounceTheTargetToHand,

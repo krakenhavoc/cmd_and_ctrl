@@ -43,7 +43,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     oracleID + "#1",
 		Name:         "Petty Theft",
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, RemovesByBounce: true},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPermanent("target nonland permanent an opponent controls", effects.Nonland(), effects.OpponentControls()),
 		OnResolve:    effects.BounceTheTarget,

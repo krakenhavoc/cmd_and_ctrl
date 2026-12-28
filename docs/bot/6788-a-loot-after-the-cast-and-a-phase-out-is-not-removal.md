@@ -47,3 +47,17 @@ bot's own pick keeps its ordinary price. Off in `BaselineConfig`;
 `heuristic-without:PriceDelayedFlickers` seats today's heuristic without
 it. Other delayed flickers (Flickerwisp, Glimmerpoint Stag, Galepowder
 Mage, Voidwalk and the rest listed on #7877) still declare nothing.
+
+**The bot's own pick of a delayed flicker** (#8029, bot238,
+`Config.OwnDelayedFlickersPriced`, `flicker_later.go`). Venser, the
+Sojourner's +2 now declares `FlickersLater` too. Its pick is always the
+bot's own, and that pick kept the flat own-permanent price: on bot80's
+seed 9 turn 5 the +2 at Peregrine Drake, Thraben Inspector, a Forest and
+the bot's own Clue token were all +1.70. With the switch the bot's own
+pick of a delayed flicker is priced as `ownFlickerValue` prices one at once
+(#7274, #8029): a token costs what it is worth (CR 111.7), a pick with an
+enters trigger gains what the trigger does again when it returns
+(CR 400.7), and one with nothing to repeat gains nothing. Roon of the
+Hidden Realm's `{2}, {T}` at the bot's own creature is priced the same way.
+`heuristic-without:OwnDelayedFlickersPriced` turns it off; `BaselineConfig`
+leaves it off.

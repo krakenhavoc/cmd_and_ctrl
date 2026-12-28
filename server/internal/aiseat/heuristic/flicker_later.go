@@ -13,6 +13,13 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 // thirteen opposing creatures, and Elesh Norn came back at her owner's end
 // step.
 //
+// Config.OwnDelayedFlickersPriced (#8029, bot238) prices the bot's own pick
+// as ownFlickerValue (flicker_picks.go) prices a flicker at once: it comes
+// back at the end step as a new object (CR 400.7) and its enters trigger
+// fires again, and a token never comes back (CR 111.7). Venser, the
+// Sojourner's +2 at +1.70 tied Peregrine Drake, Thraben Inspector, a
+// Forest and the bot's own Clue token (bot80, seed 9 turn 5).
+//
 // With the switch an opposing token keeps the removal price, since it
 // never comes back (CR 111.7). Any other opposing pick is worth
 // phaseOutShare of that price, the part of a table round it is gone for
@@ -22,14 +29,21 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 
 // delayedFlickerValue prices one permanent pick whose entry declares a
 // delayed flicker. False when it declares none, the switch is off, the
-// pick is the bot's own, or it is not on the battlefield.
+// pick is the bot's own and OwnDelayedFlickersPriced is off, or it is not
+// on the battlefield.
 func (p *Policy) delayedFlickerValue(st *state, t targetRef, e *protocol.TargetPurposeView) (float64, bool) {
 	if !p.cfg.PriceDelayedFlickers || e == nil || !e.FlickersLater || t.Kind == "player" {
 		return 0, false
 	}
 	c := st.bf[t.ID]
-	if c == nil || c.Controller == st.me {
+	if c == nil {
 		return 0, false
+	}
+	if c.Controller == st.me {
+		if !p.cfg.OwnDelayedFlickersPriced {
+			return 0, false
+		}
+		return p.ownFlickerValue(st, c)
 	}
 	removal := st.cardTargetValue(p.cfg, c.InstanceID)
 	if c.IsToken {

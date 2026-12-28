@@ -224,6 +224,7 @@ var gameFields = plan(
 	"passTurn", dropped, "restores empty: the active player's standing end_turn (#2881, pass_turn.go); after a restore they hold priority as if they had not pressed it, and press it again. Nothing is passed that they did not pass",
 	"harvestDepth", rebuilt, "a pass-local counter: zero between trigger-harvest passes, which is the only time a snapshot is taken; a restored game starts at zero",
 	"teamStepEcho", rebuilt, "nil outside the synchronous emission of one step's per-player events under shared team turns (team_step_events.go, CR 805.4d); no snapshot can be taken inside it",
+	"leavingTogether", rebuilt, "nil outside one synchronous departure (leave_game.go); no snapshot can be taken inside it",
 	"mixedEntry", rebuilt, "zero outside the synchronous announcement of a simultaneous sacrifice and entry; no snapshot can be taken inside that announcement",
 	"arriving", rebuilt, "nil outside the synchronous AsEntersOthers clauses of one entry (#3862, as_enters_others.go); no snapshot can be taken inside them",
 	"zoneLayersStamped", rebuilt, "says the zone layer step has stamps to clear (#3862); a restored game has no stamps, and a restore in place sets it",
@@ -240,9 +241,10 @@ var gameFields = plan(
 	// trigger or swallow it.
 	"eventBatch", carried, "",
 	"oncePerBatchFired", carried, "",
-	// #2183 life_batch.go: exist only while a resolution is paused on its own prompt.
-	"batchLifeLost", dropped, "restores empty: the life lost in the live batch; a restore opens a fresh batch (EventBatch restores as zero from older files), so the totals restart with it",
-	"stagedBatchTriggers", dropped, "restores empty: AtBatchEnd triggers waiting for their batch to settle, which happens at the next priority boundary; a restore inside that window loses the trigger (weaker than printed, never stronger)",
+	// #2183 life_batch.go. Not empty while the priority boundary is held by
+	// a prompt; carried since #9634 (life_batch_snapshot.go).
+	"batchLifeLost", carried, "",
+	"stagedBatchTriggers", carried, "",
 	// ADR 0107 §6: owed CR 615.5 follow-ups, plain data.
 	"preventionFollowUps", carried, "",
 	// ADR 0108 PR 0: the damage instance (damage_instance.go).

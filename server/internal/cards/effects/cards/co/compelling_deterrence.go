@@ -19,7 +19,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "fb0c9048-73ee-434b-a018-dbfbe32e56f5",
 		Name:         "Compelling Deterrence",
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, RemovesByBounce: true},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPermanent("target nonland permanent", effects.Not(effects.Land())),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

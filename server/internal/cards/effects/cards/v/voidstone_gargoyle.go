@@ -33,7 +33,7 @@ func init() {
 			Label: "Spells with the chosen name can't be cast.",
 			Forbids: func(q game.CastQuery) bool {
 				named := strings.TrimSpace(q.Source.ChosenName)
-				return named != "" && game.CardNameMatches(q.Card, named)
+				return named != "" && game.SpellOrLandHasName(q.Card, named)
 			},
 		}},
 		ActivationRestrictions: []game.ActivationRestriction{

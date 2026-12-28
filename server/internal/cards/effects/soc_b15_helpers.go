@@ -44,38 +44,15 @@ func SocB15LandEnteredAndPrimeLands(g *game.Game, player uuid.UUID) bool {
 	return g.TurnTallyFor(player).LandsEntered > 0 && SocB15IsPrime(B03LandsControlled(g, player))
 }
 
-// socB15PrimoKey files the event cursor and the land count before the token is
-// made. An on-disk key.
+// socB15PrimoKey is the step record the ability kept before #9531.
 const socB15PrimoKey = "zimone-all-questioning/before-primo"
 
 // socB15PrimoWithLandCounters is "create Primo, the Indivisible, a legendary
 // 0/0 green and blue Fractal creature token, then put that many +1/+1
 // counters on it", where "that many" is the number of lands the controller
-// controls as the ability resolves (CR 608.2h). Create-then-put as Deekah's
-// Fractal is, so the counters are placed on the token after it has entered
-// and a creation that waits on a question (a CR 616 order) still gets them.
+// controls as the ability resolves (CR 608.2h).
 func SocB15PrimoWithLandCounters() Effect {
-	return Do(
-		Instruction(func(ctx *Context) error {
-			ctx.RecordStep(socB15PrimoKey, nil, int(B25LastEventSeq(ctx.Game)), B03LandsControlled(ctx.Game, ctx.Controller()))
-			_, err := ctx.Game.CreateTokensForEffect(ctx.Controller(), ctx.TextToken(TokenCard("0/0 green and blue Fractal named Primo, the Indivisible")), 1, game.TokenEntryOptions{})
-			return err
-		}),
-		Instruction(func(ctx *Context) error {
-			rec := ctx.StepRecord(socB15PrimoKey)
-			if len(rec.Ns) < 2 || rec.Ns[1] <= 0 {
-				return nil
-			}
-			for _, id := range B27TokensCreatedByAfter(ctx.Game, ctx.Controller(), uint64(rec.Ns[0])) {
-				c, ok := ctx.Game.LookupCardForEffect(id)
-				if !ok || !c.IsToken() || c.Name != "Primo, the Indivisible" || !OnBattlefield(ctx.Game, id) {
-					continue
-				}
-				if err := (AddCounter{Target: id, Kind: game.CounterPlusOne, N: rec.Ns[1]}).Apply(ctx.AsGroupMember()); err != nil {
-					return err
-				}
-			}
-			return nil
-		}),
-	)
+	return Do(createThenCountersSteps(socB15PrimoKey, "0/0 green and blue Fractal named Primo, the Indivisible", 1, func(ctx *Context) int {
+		return B03LandsControlled(ctx.Game, ctx.Controller())
+	})...)
 }

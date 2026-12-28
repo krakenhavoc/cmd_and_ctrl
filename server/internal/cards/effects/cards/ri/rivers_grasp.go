@@ -35,6 +35,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:       "f671583f-bd22-4d3e-bf19-fb740c607f8f",
 		Name:           "River's Grasp",
+		Purpose:        game.Purpose{RemovesByBounce: true},
 		ReadsManaSpent: game.ReadsOwnPayment,
 		Completeness:   effects.CompletenessFull,
 		WantsColors:    []string{"U", "B"},

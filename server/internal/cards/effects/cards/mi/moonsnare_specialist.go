@@ -25,8 +25,8 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated:    []effects.ActivatedAbility{effects.Ninjutsu("{2}{U}")},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.WhenThisEnters("Moonsnare Specialist — return up to one target creature to its owner's hand",
-				effects.BounceUpToOneTarget), effects.TargetCreature("up to one target creature").WithCount(0, 1)),
+			effects.TriggerWithPurpose(effects.Targeting(effects.WhenThisEnters("Moonsnare Specialist — return up to one target creature to its owner's hand",
+				effects.BounceUpToOneTarget), effects.TargetCreature("up to one target creature").WithCount(0, 1)), game.Purpose{RemovesByBounce: true}),
 		},
 	})
 }

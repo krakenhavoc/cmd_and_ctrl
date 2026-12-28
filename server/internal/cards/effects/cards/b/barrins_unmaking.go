@@ -22,7 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "bd7ad427-11d9-40d1-b292-71f985711665",
 		Name:         "Barrin's Unmaking",
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, RemovesByBounce: true},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPermanent("target permanent"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

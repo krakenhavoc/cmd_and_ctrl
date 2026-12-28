@@ -27,10 +27,10 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(
+			effects.TriggerWithPurpose(effects.Targeting(
 				effects.OldB469WhenThisEntersIfMetalcraft("Lumengrid Drake — return target creature to its owner's hand", effects.BounceChosenTarget),
 				effects.TargetCreature("target creature"),
-			),
+			), game.Purpose{RemovesByBounce: true}),
 		},
 	})
 }

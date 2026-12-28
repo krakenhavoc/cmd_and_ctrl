@@ -772,6 +772,9 @@ func (g *Game) announceEntryLocked(l entryLanding) {
 		// attached to the host its window settled, at the same point.
 		g.attachEnteringAuraLocked(l.entered, ev)
 	}
+	// CR 702.131d, 702.195c: a player this arrival gives the city's blessing
+	// or an enduring story has it before anything triggers on the arrival.
+	g.settleEarnedDesignationsLocked()
 	etb := Event{
 		Kind:             EventETB,
 		Actor:            ev.Actor,

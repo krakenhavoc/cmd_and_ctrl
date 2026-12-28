@@ -21,7 +21,7 @@ func init() {
 		Triggered:    []game.TriggeredAbility{effects.S82OldB724VerseUpkeep("Recantation")},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{U}, Sacrifice this enchantment: Return up to X target permanents to their owners' hands, where X is the number of verse counters on this enchantment.",
-			Purpose: game.Purpose{Answers: game.AnswerRemove},
+			Purpose: game.Purpose{Answers: game.AnswerRemove, RemovesByBounce: true},
 			Cost:    effects.S82OldB724SacrificeCost("{U}"),
 			Targets: effects.S82OldB724UpToXTargets(effects.TargetPermanent("up to X target permanents, where X is the number of verse counters on this enchantment")),
 			Effect: effects.S82OldB724ForEachLegalTarget(func(ctx *effects.Context, t game.TargetRef) error {

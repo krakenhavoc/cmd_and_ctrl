@@ -152,6 +152,7 @@ func TestCmdr2S32KelpAnimatesOtherCluesAtCombat(t *testing.T) {
 		t.Errorf("the Kelp is %d power, want 6", p)
 	}
 	effectstest.AdvanceToStepInTurn(t, g, game.StepCleanup)
+	effectstest.DiscardIfOwed(t, g)
 	if effectstest.TmtB1Card(t, g, mine).IsCreature() {
 		t.Error("the Clue is still a creature after the turn ended")
 	}

@@ -1,6 +1,8 @@
 package legal_test
 
 import (
+	"fmt"
+	"math/rand/v2"
 	"testing"
 
 	"github.com/google/uuid"
@@ -120,4 +122,57 @@ func TestAnswersNowBidentOfThassaAtAnOpponentsBeginningOfCombat(t *testing.T) {
 			wantVerdict(t, legal.EnumerateFor(b.g, b.seat.ID), "Bident of Thassa", bident, legal.KindActivate, verdict(tc.want))
 		})
 	}
+}
+
+// At a Two-Headed Giant table both teammates attack on their team's turn
+// (CR 805.10a), so the second one's creature is a reason to force attacks
+// as much as the first one's.
+func TestAnswersNowForcedAttackSeesEitherActiveTeammatesCreature(t *testing.T) {
+	for _, tc := range []struct {
+		name  string
+		owner int
+		want  bool
+	}{{"the first teammate's", 0, true}, {"the second teammate's", 1, true}, {"the seat's own teammate's", 3, false}} {
+		t.Run(tc.name, func(t *testing.T) {
+			g := teamTable(t)
+			relic := battlefieldCard(g, g.Seats[2], forcingRelic())
+			battlefieldCard(g, g.Seats[tc.owner], creature("Bear", "{1}{G}", 2, 2))
+			advanceTo(t, g, game.StepBeginCombat)
+			givePriority(g, g.Seats[2])
+			wantVerdict(t, legal.EnumerateFor(g, g.Seats[2].ID), "Forcing Relic", relic, legal.KindActivate, verdict(tc.want))
+		})
+	}
+}
+
+// teamTable is a started Two-Headed Giant table with empty hands, on the
+// first team's turn (seats 0 and 1).
+func teamTable(t *testing.T) *game.Game {
+	t.Helper()
+	g := game.NewGame()
+	for i := range 4 {
+		deck := []game.Card{game.NewCommander(fmt.Sprintf("Commander %d", i), uuid.Nil)}
+		for j := range 20 {
+			deck = append(deck, game.NewCard(fmt.Sprintf("Filler %d-%d", i, j), uuid.Nil))
+		}
+		if _, err := g.AddPlayer(fmt.Sprintf("Seat%d", i), deck); err != nil {
+			t.Fatal(err)
+		}
+	}
+	on := true
+	if err := g.UpdateSettings(uuid.Nil, game.SettingsPatch{TwoHeadedGiant: &on}); err != nil {
+		t.Fatal(err)
+	}
+	if err := g.Start(rand.New(rand.NewPCG(7, 9))); err != nil {
+		t.Fatal(err)
+	}
+	for _, p := range g.Seats {
+		if err := g.KeepHand(p.ID); err != nil {
+			t.Fatal(err)
+		}
+		clearHand(p)
+	}
+	if g.Turn.ActiveSeat != 0 {
+		t.Fatalf("seat %d has the first turn, want 0", g.Turn.ActiveSeat)
+	}
+	return g
 }

@@ -21,6 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:       "2fbf95b4-bcf4-4b5e-b5dc-0294f2b48d3e",
 		Name:           "Aether Tide",
+		Purpose:        game.Purpose{RemovesByBounce: true},
 		Completeness:   effects.CompletenessFull,
 		AdditionalCost: effects.DiscardXCreatureCost(),
 		Targets:        effects.TargetsCountedByX(effects.TargetCreature("X target creatures")),

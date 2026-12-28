@@ -42,12 +42,12 @@ func init() {
 				Test: func(ctx *effects.Context) bool { return forests(ctx.Game, ctx.Controller()) },
 			}, effects.WhenThisEntersIf(enters(forests), "Selkie Hedge-Mage — you may gain 3 life", effects.Do(effects.GainLife{Amount: 3}))),
 				"Selkie Hedge-Mage — gain 3 life?"),
-			effects.Optional(effects.Targeting(effects.InterveningIf(effects.CondBoard{
+			effects.TriggerWithPurpose(effects.Optional(effects.Targeting(effects.InterveningIf(effects.CondBoard{
 				Name: "you control two or more Islands",
 				Test: func(ctx *effects.Context) bool { return islands(ctx.Game, ctx.Controller()) },
 			}, effects.WhenThisEntersIf(enters(islands), "Selkie Hedge-Mage — you may return target tapped creature to its owner's hand", effects.S82Bro19BounceTarget)),
 				effects.TargetCreature("target tapped creature", effects.TappedPermanent())),
-				"Selkie Hedge-Mage — return target tapped creature to its owner's hand?"),
+				"Selkie Hedge-Mage — return target tapped creature to its owner's hand?"), game.Purpose{RemovesByBounce: true}),
 		},
 	})
 }

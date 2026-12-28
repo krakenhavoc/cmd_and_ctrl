@@ -23,11 +23,11 @@ func init() {
 		Targets:      effects.EnchantCreature(),
 		Purpose:      game.Purpose{Aura: game.AuraBenefit},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(
+			effects.TriggerWithPurpose(effects.Targeting(
 				effects.On(game.EventDealDamage, effects.S82OldB703AttachedCreatureDealtDamageToPlayer,
 					"Sigil of Sleep — return target creature that player controls to its owner's hand",
 					effects.BounceUpToOneTarget),
-				effects.ControlledByThatPlayer(effects.TargetCreature("target creature that player controls"))),
+				effects.ControlledByThatPlayer(effects.TargetCreature("target creature that player controls"))), game.Purpose{RemovesByBounce: true}),
 		},
 	})
 }

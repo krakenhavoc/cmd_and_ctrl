@@ -28,7 +28,9 @@ import (
 // When a trigger's tap changes no attack the planner would make, its pick
 // is still not a coin flip: one that could block the player the bot is
 // attacking, or before attacks the opponent lowest on life, gets a small
-// share of its worth (freeTapValue). A paid tap does not.
+// share of its worth (freeTapValue). A paid tap does not. Once attackers
+// are declared, the share goes only to a pick that could block one of them
+// (Config.FreeTapNeedsBlock): a ground creature can't block the flyer.
 //
 // A mode that only taps is worth its best pick, so Retreat to Coralhelm
 // scries when no tap does anything. An activated row that declares it and
@@ -93,11 +95,24 @@ func (p *Policy) freeTapValue(st *state, picks []*protocol.CardView) float64 {
 		}
 	}
 	for _, c := range picks {
-		if facing[c.Controller] && !c.Tapped && !hasRestriction(c, "cant_block") {
+		if facing[c.Controller] && !c.Tapped && !hasRestriction(c, "cant_block") &&
+			(!p.cfg.FreeTapNeedsBlock || st.step != "declare_attackers" || st.blocksOurAttacker(c)) {
 			v += freeTapShare * st.w.CreatureValue(c)
 		}
 	}
 	return v
+}
+
+// blocksOurAttacker reports whether c could block one of the bot's
+// creatures attacking its controller (Config.FreeTapNeedsBlock).
+func (st *state) blocksOurAttacker(c *protocol.CardView) bool {
+	for i := range st.view.Battlefield.Cards {
+		a := &st.view.Battlefield.Cards[i]
+		if a.Controller == st.me && a.AttackingTarget == c.Controller && couldBlock(st, c.Controller, a, c) {
+			return true
+		}
+	}
+	return false
 }
 
 // onlyTapsPurpose is pv's entry when every target it declares is only

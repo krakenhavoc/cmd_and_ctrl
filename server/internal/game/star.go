@@ -179,11 +179,7 @@ func (g *Game) starEnemiesOutWinLocked() bool {
 	case 1:
 		g.endGameLocked(GameOutcome{Kind: OutcomeWin, Winner: winners[0].ID, Cause: OutcomeCauseStarEnemiesOut})
 	default:
-		var mask uint8
-		for _, p := range winners {
-			mask |= 1 << uint(p.Seat)
-		}
-		g.endGameLocked(GameOutcome{Kind: OutcomeWin, WinnerSeats: mask, Cause: OutcomeCauseStarEnemiesOut})
+		g.endGameLocked(GameOutcome{Kind: OutcomeWin, Cause: OutcomeCauseStarEnemiesOut}.withWinners(winners))
 	}
 	return true
 }

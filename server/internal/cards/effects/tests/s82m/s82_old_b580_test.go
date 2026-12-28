@@ -337,6 +337,7 @@ func TestOldB580GrozothFetchesEveryManaValueNineCardAndCanLoseDefender(t *testin
 		t.Error("Grozoth kept defender after {4}")
 	}
 	effectstest.RunCleanup(t, g)
+	effectstest.DiscardIfOwed(t, g)
 	if !effectstest.HasEffectiveKeyword(t, g, card, "defender") {
 		t.Error("defender did not come back after the turn")
 	}

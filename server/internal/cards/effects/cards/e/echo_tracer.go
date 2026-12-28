@@ -24,9 +24,9 @@ func init() {
 		Completeness:     effects.CompletenessFull,
 		AlternativeCosts: []game.AlternativeCost{effects.Morph("{2}{U}")},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(
+			effects.TriggerWithPurpose(effects.Targeting(
 				effects.WhenThisIsTurnedFaceUp("Echo Tracer — return target creature to its owner's hand", effects.BounceTheTargetToHand),
-				effects.TargetCreature("target creature")),
+				effects.TargetCreature("target creature")), game.Purpose{RemovesByBounce: true}),
 		},
 	})
 }

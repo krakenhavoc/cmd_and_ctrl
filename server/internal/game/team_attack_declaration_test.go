@@ -566,3 +566,130 @@ func TestHeldAttackKeepsItsEnlistAndBand(t *testing.T) {
 		}
 	})
 }
+
+// wantRound has every seat pass in turn order from the active seat, all of
+// them in declare_attackers, and the last pass end the step.
+func wantRound(t *testing.T, g *Game, end Step) {
+	t.Helper()
+	seats := []int{0, 1, 2, 3}
+	if g.TurnOrderReversed {
+		seats = []int{0, 3, 2, 1}
+	}
+	for _, seat := range seats {
+		if g.Turn.Step != StepDeclareAttackers {
+			t.Fatalf("in %s before seat %d has passed", g.Turn.Step, seat)
+		}
+		passFrom(t, g, seat)
+	}
+	if g.Turn.Step != end {
+		t.Errorf("after everyone passed: %s, want %s", g.Turn.Step, end)
+	}
+}
+
+// CR 508.2 (#9438): once the team's attack is declared the active seat gets
+// priority, and everyone passes over it once, however it was declared.
+func TestActiveSeatGetsPriorityOverTheTeamsAttack(t *testing.T) {
+	single := func(t *testing.T, g *Game, ids ...uuid.UUID) {
+		for _, id := range ids {
+			if err := g.DeclareAttacker(id, g.Seats[2].ID); err != nil {
+				t.Fatal(err)
+			}
+		}
+		passFrom(t, g, 1)
+	}
+	for name, tc := range map[string]struct {
+		first  bool
+		second func(t *testing.T, g *Game, ids ...uuid.UUID)
+	}{
+		"both, bulk":              {true, func(t *testing.T, g *Game, ids ...uuid.UUID) { attackAt(t, g, 2, ids...) }},
+		"both, one at a time":     {true, single},
+		"the first alone":         {true, func(t *testing.T, g *Game, _ ...uuid.UUID) { passFrom(t, g, 1) }},
+		"the teammate, bulk":      {false, func(t *testing.T, g *Game, ids ...uuid.UUID) { attackAt(t, g, 2, ids...) }},
+		"the teammate, by single": {false, single},
+	} {
+		for _, reversed := range []bool{false, true} {
+			for _, restore := range []bool{false, true} {
+				t.Run(name, func(t *testing.T) {
+					g, a, b := teamAttackTable(t, 1, 2, func(g *Game, _, _ []uuid.UUID) { g.TurnOrderReversed = reversed })
+					if tc.first {
+						attackAt(t, g, 2, a...)
+					}
+					passFrom(t, g, 0)
+					if restore {
+						_, g = roundTrip(t, g)
+					}
+					mid := g.Clone()
+					tc.second(t, g, b...)
+					wantRound(t, g, StepDeclareBlockers)
+					g.RestoreFrom(mid)
+					tc.second(t, g, b...)
+					wantRound(t, g, StepDeclareBlockers)
+				})
+			}
+		}
+	}
+}
+
+// Neither player attacks: the active seat has already passed on this board
+// (CR 117.4), so the step ends on one pass from each player.
+func TestTeamDeclaringNothingPassesOnce(t *testing.T) {
+	for _, reversed := range []bool{false, true} {
+		g, _, _ := teamAttackTable(t, 1, 1, func(g *Game, _, _ []uuid.UUID) { g.TurnOrderReversed = reversed })
+		passFrom(t, g, 0)
+		passFrom(t, g, 1)
+		for range 2 {
+			if g.Turn.Step != StepDeclareAttackers || g.Turn.PriorityHolder < 2 {
+				t.Fatalf("reversed %v: %s with seat %d, want an opponent's pass", reversed, g.Turn.Step, g.Turn.PriorityHolder)
+			}
+			if err := g.PassPriority(); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if g.Turn.Step != StepEndCombat {
+			t.Errorf("reversed %v: %s, want end_combat", reversed, g.Turn.Step)
+		}
+	}
+}
+
+// The attack announced at a boundary while the teammate has priority (an
+// opponent's life corrected, say) still waits for the active seat's pass.
+func TestAttackAnnouncedAtABoundaryStillAsksTheActiveSeat(t *testing.T) {
+	g, a, b := teamAttackTable(t, 1, 1, nil)
+	attackAt(t, g, 2, a...)
+	passFrom(t, g, 0)
+	if err := g.DeclareAttacker(b[0], g.Seats[2].ID); err != nil {
+		t.Fatal(err)
+	}
+	g.WithWriteLock(func() { g.runStateChecksLocked() })
+	wantAnnounced(t, g, "at the boundary", a[0], b[0])
+	for _, seat := range []int{1, 2, 3, 0} {
+		passFrom(t, g, seat)
+	}
+	if g.Turn.Step != StepDeclareBlockers {
+		t.Errorf("%s, want declare_blockers", g.Turn.Step)
+	}
+}
+
+// End turn stands for the first player's pass over the attack too, and the
+// teammate's leaves the first player theirs.
+func TestEndTurnPassesOverTheTeamsAttack(t *testing.T) {
+	for who, holder := range []int{1, 0} {
+		g, a, b := teamAttackTable(t, 1, 1, nil)
+		attackAt(t, g, 2, a...)
+		if who == 1 {
+			if err := g.EndTurnByPassingFor(g.Seats[1].ID); err != nil {
+				t.Fatal(err)
+			}
+			passFrom(t, g, 0)
+		} else {
+			if err := g.EndTurnByPassingFor(g.Seats[0].ID); err != nil {
+				t.Fatal(err)
+			}
+			attackAt(t, g, 2, b...)
+			g.SettlePassTurn()
+		}
+		if g.SettlePassTurn(); g.Turn.PriorityHolder != holder {
+			t.Errorf("seat %d ended the turn: priority with seat %d, want %d", who, g.Turn.PriorityHolder, holder)
+		}
+	}
+}

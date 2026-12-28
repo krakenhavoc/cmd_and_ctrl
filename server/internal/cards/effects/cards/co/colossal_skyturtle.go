@@ -42,7 +42,7 @@ func init() {
 			},
 			{
 				Label:   "Channel — {1}{U}, Discard this card: Return target creature to its owner's hand.",
-				Purpose: game.Purpose{Answers: game.AnswerRemove},
+				Purpose: game.Purpose{Answers: game.AnswerRemove, RemovesByBounce: true},
 				Cost:    effects.Plus(effects.ManaCost("{1}{U}"), effects.DiscardThis()),
 				Zones:   []game.ZoneKind{game.ZoneHand},
 				Targets: effects.TargetCreature("target creature"),

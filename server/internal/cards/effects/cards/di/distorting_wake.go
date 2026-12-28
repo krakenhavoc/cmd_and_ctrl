@@ -20,7 +20,7 @@ func init() {
 		Name:         "Distorting Wake",
 		Completeness: effects.CompletenessFull,
 		Targets:      spec,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, RemovesByBounce: true},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.BounceEachLegalTarget(ctx.Game, item)
 		},

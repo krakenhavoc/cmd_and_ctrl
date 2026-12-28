@@ -370,3 +370,18 @@ enumerator already answers.
 making the recruit continuation ignore the land check fails `TestRecruitDiscardingALandMakesNoToken` and
 `TestRecruitTheDiscardIsTheRecruitersChoice`. The layer bump on `EventEnduringStory` is pinned by the
 storied cards' tests, which land with the cards.
+
+## Amendment (2026-12-28, [#9607](https://github.com/krakenhavoc/cmd_and_ctrl/issues/9607)): an arrival settles the designations before anything triggers on it
+
+The state-based-action pass runs between resolutions, so it was too late for the rest of the ability that
+made the count. Ocelot Pride's Cat as the tenth permanent gave no blessing to "Then if you have the
+city's blessing", and Bifur entering as the third legendary permanent didn't double his own trigger. CR
+702.131b and 702.195a say "any time"; CR 702.131d and 702.195c put it before triggers are checked.
+
+`settleEarnedDesignationsLocked` now runs just before every `EventETB`, on the shared entry, the manual
+move and a spawn. It asks first whether a player still without a designation has its keyword on a
+permanent or the face-up plane, so an ordinary arrival never pays for a recompute. The pass in
+`stateBasedActionsLocked` stays, for a control change, a type change and a granted keyword.
+
+**Not covered.** A control change, or a keyword granted by a layer effect, in the middle of a resolution
+still waits for that pass.

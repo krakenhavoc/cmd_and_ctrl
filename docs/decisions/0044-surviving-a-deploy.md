@@ -731,3 +731,9 @@ this amendment. No other fixture was touched.
 
 **What this does not authorise.** The same boundary as the amendments
 above.
+
+## Amendment 2026-12-28 (#9638): the restore generation is the time of the restore
+
+Decision 5's generation was the file's plus one, and only the next restore point wrote it down. A server that died before that left the old file, so the next restart gave the same generation to a different line of play, and a client that had seen a higher `seq` of it ignored the new frames until the table caught up.
+
+The generation is now the time of the restore in microseconds, and always past the file's. It rises at every restore with nothing written: a rewrite of the file (megabytes in a long game) or a file beside it would cost a write per table at start-up, and a disk that refuses it would repeat the number. It is still 0 for a table never restored, still carried in the restore point, and the client still only asks whether it changed. It no longer counts restores.

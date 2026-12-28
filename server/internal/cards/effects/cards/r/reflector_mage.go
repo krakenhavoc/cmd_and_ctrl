@@ -36,7 +36,7 @@ func init() {
 		Name:         "Reflector Mage",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.WhenThisEnters("Reflector Mage — return target creature an opponent controls to its owner's hand; its owner can't cast spells with that name until your next turn",
+			effects.TriggerWithPurpose(effects.Targeting(effects.WhenThisEnters("Reflector Mage — return target creature an opponent controls to its owner's hand; its owner can't cast spells with that name until your next turn",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
 					id, ok := effects.B16FirstLegalTargetCard(ctx)
@@ -59,7 +59,7 @@ func init() {
 						return err
 					}
 					return effects.BounceToHand{Target: id}.Apply(ctx)
-				}), effects.TargetCreature("target creature an opponent controls", effects.OpponentControls())),
+				}), effects.TargetCreature("target creature an opponent controls", effects.OpponentControls())), game.Purpose{RemovesByBounce: true}),
 		},
 	})
 }

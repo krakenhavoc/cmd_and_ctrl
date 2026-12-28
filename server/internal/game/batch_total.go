@@ -74,9 +74,9 @@ import (
 // `item.Trigger.Event.ExcessDamage`.
 //
 // The total never reports less than the first event's own amount, so a
-// log that lost events (or a restored game that dropped the transient
-// DamageInstance stamp and groups on the batch alone) errs weaker than
-// printed, never stronger.
+// log that lost events errs weaker than printed, never stronger. A restore
+// point keeps the DamageInstance of every event a staged trigger still has
+// to sum (life_batch_snapshot.go, #9634).
 
 // BatchTotal names the sum an AtBatchEnd ability settles with.
 type BatchTotal string
@@ -135,8 +135,9 @@ func (g *Game) batchTotalLocked(src *Card, lki Characteristic, t TriggeredAbilit
 	if t.AtBatchEnd.Total == BatchTotalLifeLost {
 		// The running per-player total (life_batch.go) already counts
 		// what was LOST after every replacement, from every source. A
-		// persisted snapshot drops it, so never report less than the
-		// staged event's own loss: weaker than printed, never stronger.
+		// restore point written before #9634 has no such totals, so never
+		// report less than the staged event's own loss: weaker than
+		// printed, never stronger.
 		return max(g.lifeLostInBatchLocked(first.Target), eventLifeLoss(first)), nil, 0
 	}
 	// Events are appended in batch order, so walk back from the end and
@@ -144,6 +145,13 @@ func (g *Game) batchTotalLocked(src *Card, lki Characteristic, t TriggeredAbilit
 	for i := len(g.Events) - 1; i >= 0; i-- {
 		ev := g.Events[i]
 		if ev.Batch < first.Batch {
+			break
+		}
+		// #9634: `first` is the first match since the ability was last
+		// asked, so an event before it in the same batch has been counted
+		// already ("that many" twice over would be stronger than printed).
+		// A threshold still reads the whole batch, and is met once.
+		if t.AtBatchEnd.Total == BatchTotalEvents && t.AtBatchEnd.AtLeast == 0 && ev.Seq < first.Seq {
 			break
 		}
 		if ev.Batch != first.Batch || !triggerWatches(t.Watches, ev.Kind) {

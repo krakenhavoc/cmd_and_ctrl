@@ -64,6 +64,7 @@ func TestOldB872ShieldWallPumpsOnlyYourCreatures(t *testing.T) {
 	late := effectstest.B12Creature(g, me.ID, "Late", "Creature — Bear", 2, 2)
 	oldb872Size(t, g, late, 2, 2)
 	effectstest.RunCleanup(t, g)
+	effectstest.DiscardIfOwed(t, g)
 	oldb872Size(t, g, mine, 2, 2)
 }
 
@@ -111,6 +112,7 @@ func TestOldB872GreatDefenderAddsManaValueToToughness(t *testing.T) {
 	effectstest.PassPriorityAroundTable(t, g)
 	oldb872Size(t, g, costly, 3, 7)
 	effectstest.RunCleanup(t, g)
+	effectstest.DiscardIfOwed(t, g)
 	oldb872Size(t, g, costly, 3, 3)
 }
 

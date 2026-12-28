@@ -11,58 +11,46 @@ import (
 
 // socB8FractalWithCounters is "create a 0/0 green and blue Fractal
 // creature token. Put N +1/+1 counters on it", N counted by `count` as the
-// ability resolves. Deekah, Fractal Theorist's shape: the token is created
-// first and the counters are then PUT on it, as printed, rather than
-// entering with them, so a creation that waits on a question (a CR 616
-// order) still gets its counters and a doubled creation puts N on each
-// Fractal. With N = 0 the Fractal is a 0/0 and dies to CR 704.5f.
+// ability resolves. With N = 0 the Fractal is a 0/0 and dies to CR 704.5f.
 //
-// `key` names the step record that carries the event cursor and N across
-// a pause: an on-disk identity.
+// `key` is an on-disk identity (createThenCountersSteps).
 func SocB8FractalWithCounters(key string, count func(ctx *Context) int) Effect {
 	return Do(SocB8FractalWithCountersSteps(key, count)...)
 }
 
-// socB8FractalWithCountersSteps are the two steps of socB8FractalWithCounters,
+// socB8FractalWithCountersSteps are the steps of socB8FractalWithCounters,
 // for a spell that writes its OnResolve with ResolveSteps (Fractal Anomaly).
 func SocB8FractalWithCountersSteps(key string, count func(ctx *Context) int) []Applier {
+	return createThenCountersSteps(key, "0/0 green and blue Fractal", 1, count)
+}
+
+// createThenCountersSteps is "create <tokens> of <token>, then put N +1/+1
+// counters on each". The counters are PUT on the token once it has entered, as printed,
+// rather than entering with it, and they go on every token the creation
+// landed, whatever it is called and whoever controls it (WithTheTokens):
+// Divine Visitation's Angel, Chatterfang's Squirrel, a Hydra Crafty Cutpurse
+// took.
+//
+// The second step does nothing in a resolution that starts now. Before #9531
+// it put the counters on, finding the token by the event cursor and N filed
+// under key, and a game saved between the two still finishes that way. It
+// also keeps the later steps of these cards at their saved positions.
+func createThenCountersSteps(key, token string, tokens int, count func(ctx *Context) int) []Applier {
 	return []Applier{
 		Instruction(func(ctx *Context) error {
-			ctx.RecordStep(key, nil, int(B25LastEventSeq(ctx.Game)), count(ctx))
-			_, err := ctx.Game.CreateTokensForEffect(ctx.Controller(), ctx.TextToken(TokenCard("0/0 green and blue Fractal")), 1, game.TokenEntryOptions{})
-			return err
+			return CreateToken{
+				Template: TokenCard(token), N: tokens,
+				Then: WithTheTokens{Counters: count(ctx)}.Then(ctx, ctx.Controller()),
+			}.Apply(ctx)
 		}),
-		socB8PutCountersOnNewFractals(key),
-	}
-}
-
-// socB8PutCountersOnNewFractals is the second step of the Fractal steps:
-// put the N +1/+1 counters the step record under `key` carries on each
-// Fractal the creation step made (the event cursor it carries bounds them).
-func socB8PutCountersOnNewFractals(key string) Instruction {
-	return func(ctx *Context) error {
-		rec := ctx.StepRecord(key)
-		if len(rec.Ns) < 2 || rec.Ns[1] <= 0 {
-			return nil
-		}
-		for _, id := range B27TokensCreatedByAfter(ctx.Game, ctx.Controller(), uint64(rec.Ns[0])) {
-			if !OnBattlefield(ctx.Game, id) || !socB8IsFractal(ctx.Game, id) {
-				continue
+		Instruction(func(ctx *Context) error {
+			rec := ctx.StepRecord(key)
+			if len(rec.Ns) < 2 {
+				return nil
 			}
-			if err := (AddCounter{Target: id, Kind: game.CounterPlusOne, N: rec.Ns[1]}).Apply(ctx.AsGroupMember()); err != nil {
-				return err
-			}
-		}
-		return nil
+			return SocB19PutCountersOnNewTokens(ctx, key, rec.Ns[1])
+		}),
 	}
-}
-
-// socB8IsFractal reports whether the permanent is a Fractal token: the
-// token the creation step made, not another token an ETB trigger of the
-// same resolution might have made.
-func socB8IsFractal(g *game.Game, id uuid.UUID) bool {
-	c, ok := g.LookupCardForEffect(id)
-	return ok && c.IsToken() && c.Name == "Fractal"
 }
 
 // socB8ExileTokensAtNextEndStep is a token creation's keyed tail that

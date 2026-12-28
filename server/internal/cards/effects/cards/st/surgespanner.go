@@ -21,7 +21,7 @@ func init() {
 		Name:         "Surgespanner",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(
+			effects.TriggerWithPurpose(effects.Targeting(
 				effects.OnAny([]game.EventKind{game.EventTapCard, game.EventAttack}, effects.ThisBecameTapped,
 					"Surgespanner — you may pay {1}{U} to return target permanent to its owner's hand",
 					func(g *game.Game, item *game.StackItem) error {
@@ -36,7 +36,7 @@ func init() {
 						}.Apply(effects.NewContext(g, item))
 					}),
 				effects.TargetPermanent("target permanent"),
-			),
+			), game.Purpose{RemovesByBounce: true}),
 		},
 	})
 }

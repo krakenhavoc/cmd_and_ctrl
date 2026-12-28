@@ -505,7 +505,6 @@ func (g *Game) lastTeamStandingLocked() bool {
 	if !g.teamsInPlayLocked() || g.survivingSidesLocked() != 1 {
 		return false
 	}
-	var mask uint8
 	team := 0
 	for _, p := range g.Seats {
 		if p != nil && !p.Eliminated {
@@ -515,10 +514,7 @@ func (g *Game) lastTeamStandingLocked() bool {
 	if team == 0 {
 		return false
 	}
-	for _, p := range g.teamMembersLocked(team) {
-		mask |= 1 << p.Seat
-	}
-	g.endGameLocked(GameOutcome{Kind: OutcomeWin, WinnerSeats: mask, Cause: OutcomeCauseLastStanding})
+	g.endGameLocked(GameOutcome{Kind: OutcomeWin, Cause: OutcomeCauseLastStanding}.withWinners(g.teamMembersLocked(team)))
 	return true
 }
 

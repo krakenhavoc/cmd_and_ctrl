@@ -175,6 +175,7 @@ func TestOldB44StoneriseSpiritGrantsFlying(t *testing.T) {
 		t.Error("the Bear did not gain flying")
 	}
 	effectstest.AdvanceTo(t, g, game.StepCleanup)
+	effectstest.DiscardIfOwed(t, g)
 	if effectstest.HasKeywordOnBattlefield(t, g, bear, "flying") {
 		t.Error("flying lasts past the turn")
 	}

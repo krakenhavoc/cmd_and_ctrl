@@ -24,8 +24,8 @@ func init() {
 		Name:         "Stern Proctor",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.WhenThisEnters("Stern Proctor — return target artifact or enchantment to its owner's hand", effects.BounceTheTargetToHand),
-				effects.TargetPermanent("target artifact or enchantment", effects.Or(effects.Artifact(), effects.Enchantment()))),
+			effects.TriggerWithPurpose(effects.Targeting(effects.WhenThisEnters("Stern Proctor — return target artifact or enchantment to its owner's hand", effects.BounceTheTargetToHand),
+				effects.TargetPermanent("target artifact or enchantment", effects.Or(effects.Artifact(), effects.Enchantment()))), game.Purpose{RemovesByBounce: true}),
 		},
 	})
 }

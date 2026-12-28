@@ -34,6 +34,7 @@ func init() {
 			},
 			{
 				Label:   "−3: Return up to two target creatures to their owners' hands.",
+				Purpose: game.Purpose{RemovesByBounce: true},
 				Cost:    effects.LoyaltyCost(-3),
 				Targets: effects.TargetCreature("up to two target creatures").WithCount(0, 2),
 				Effect: func(g *game.Game, item *game.StackItem) error {

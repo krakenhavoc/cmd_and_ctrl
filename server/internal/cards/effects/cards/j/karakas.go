@@ -2,6 +2,7 @@ package cardsj
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Karakas — Legendary Land (Legends, #5639):
@@ -31,6 +32,7 @@ func init() {
 		}},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{T}: Return target legendary creature to its owner's hand.",
+			Purpose: game.Purpose{RemovesByBounce: true},
 			Cost:    effects.TapCost(),
 			Targets: effects.TargetCreature("target legendary creature", effects.Legendary()),
 			Effect:  effects.BounceEachLegalTarget,

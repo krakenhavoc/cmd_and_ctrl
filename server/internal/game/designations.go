@@ -513,17 +513,6 @@ func triggersOf(c *Card) []TriggeredAbility {
 // its keywords. A borrow lends from this list (lentTriggerRowsOf), and
 // re-lends a lender's lent rows as the entries they are.
 func ownTriggersOf(c *Card) []TriggeredAbility {
-	// CR 702.168a / CR 701.58a, ADR 0069 decision 3 and ADR 0082
-	// decision 8: a DISGUISED or CLOAKED object has ward {2}, and it
-	// is the one ability a CR 708.2 object has. Answered before the
-	// catalog read rather than folded into it, because the catalog
-	// read is exactly what CR 708.2a silences — this ability belongs
-	// to the face-down STATE, not to the card underneath.
-	if c.FaceDown { // faceDownWardLocked's own first test; skips the copy
-		if ward := faceDownWardLocked(*c); len(ward) > 0 {
-			return ward
-		}
-	}
 	// #706: keyword triggers the engine derives from the ability LIST
 	// rather than from the catalog — prowess (prowess.go). Read off the
 	// effective abilities, so a printed, token or granted instance all
@@ -531,6 +520,16 @@ func ownTriggersOf(c *Card) []TriggeredAbility {
 	// with no key at all (an uncatalogued Monastery Swiftspear, a Monk
 	// token) still has them.
 	keyword := keywordTriggersFor(c)
+	// CR 702.168a / CR 701.58a, ADR 0069 decision 3 and ADR 0082
+	// decision 8: a DISGUISED or CLOAKED object has ward {2}. It belongs
+	// to the face-down STATE, not to the card underneath, so it is added
+	// here and not read from the catalog, which CR 708.2a silences.
+	// Triggers other effects grant the object (Sixth Sense) follow it,
+	// and an effect that takes all its abilities takes the ward too (CR
+	// 613.1f, Darksteel Mutation).
+	if c.FaceDown && !c.lostAllAbilities() { // faceDownWardLocked's own first test; skips the copy
+		keyword = append(keyword, faceDownWardLocked(*c)...)
+	}
 	// #3867, CR 702.99a: one cipher trigger per card encoded on it,
 	// derived from the layer-6 grant so each knows its own card.
 	keyword = append(keyword, cipherTriggersFor(c)...)

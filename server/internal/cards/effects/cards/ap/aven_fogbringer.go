@@ -22,8 +22,8 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.WhenThisEnters("Aven Fogbringer — return target land to its owner's hand", effects.BounceTheTargetToHand),
-				effects.TargetPermanent("target land", effects.Land())),
+			effects.TriggerWithPurpose(effects.Targeting(effects.WhenThisEnters("Aven Fogbringer — return target land to its owner's hand", effects.BounceTheTargetToHand),
+				effects.TargetPermanent("target land", effects.Land())), game.Purpose{RemovesByBounce: true}),
 		},
 	})
 }

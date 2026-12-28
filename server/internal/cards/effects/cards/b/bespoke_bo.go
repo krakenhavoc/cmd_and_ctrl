@@ -26,12 +26,12 @@ func init() {
 		Name:         "Bespoke Bō",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(
+			effects.TriggerWithPurpose(effects.Targeting(
 				effects.WhenThisEnters("Bespoke Bō — return up to one other target nonland permanent to its owner's hand",
 					func(g *game.Game, item *game.StackItem) error {
 						return effects.BounceTheTarget(item, effects.NewContext(g, item))
 					}),
-				effects.Another(effects.TargetPermanent("up to one other target nonland permanent", effects.Nonland()).WithCount(0, 1))),
+				effects.Another(effects.TargetPermanent("up to one other target nonland permanent", effects.Nonland()).WithCount(0, 1))), game.Purpose{RemovesByBounce: true}),
 		},
 		Static: []game.StaticAbility{
 			effects.PumpAttached(2, 1),

@@ -26,12 +26,14 @@ func init() {
 			{
 				Label:   "{3}, {T}: " + effect,
 				Cost:    Plus(ManaCost("{3}"), TapCost()),
+				Purpose: game.Purpose{RemovesByBounce: true},
 				Targets: TargetCreature("target creature"),
 				Effect:  crystalShardAsk,
 			},
 			{
 				Label:   "{U}, {T}: " + effect,
 				Cost:    Plus(ManaCost("{U}"), TapCost()),
+				Purpose: game.Purpose{RemovesByBounce: true},
 				Targets: TargetCreature("target creature"),
 				Effect:  crystalShardAsk,
 			},

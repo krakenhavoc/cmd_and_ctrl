@@ -19,6 +19,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "b446c3bd-3c7d-4d59-ba59-3dd80818465e",
 		Name:         "Undo",
+		Purpose:      game.Purpose{RemovesByBounce: true},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("two target creatures").WithCount(2, 2),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

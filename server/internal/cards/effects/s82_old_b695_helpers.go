@@ -6,9 +6,9 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 
 // Mmq695SharesNameWithANontokenPermanent is the core of Cornered Market:
 // the card (a spell being cast, or a land being played) has the same name
-// as a nontoken permanent on the battlefield, any controller's. A name is
-// matched on any face (CR 201.2b); a face-down permanent has no name
-// (CR 708.2a) and matches nothing.
+// as a nontoken permanent on the battlefield, any controller's. The card's
+// name is that of the face being cast or played (game.SpellOrLandHasName);
+// a face-down permanent has no name (CR 708.2a) and matches nothing.
 func Mmq695SharesNameWithANontokenPermanent(g *game.Game, card game.Card) bool {
 	if g == nil {
 		return false
@@ -17,7 +17,7 @@ func Mmq695SharesNameWithANontokenPermanent(g *game.Game, card game.Card) bool {
 		if IsToken(perm) || perm.FaceDown {
 			continue
 		}
-		if game.CardNameMatches(card, perm.Name) {
+		if game.SpellOrLandHasName(card, perm.Name) {
 			return true
 		}
 	}

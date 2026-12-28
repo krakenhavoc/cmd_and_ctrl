@@ -30,12 +30,22 @@ func (r *Room) Rematch() *protocol.RematchView {
 	return copyRematch(r.rematch)
 }
 
+// SetRematchUnavailable marks the table as one no rematch can be offered
+// at any more (#9637), stamped on every captured view. Same mutex and
+// same callers as SetRematch.
+func (r *Room) SetRematchUnavailable(v bool) {
+	r.rematchMu.Lock()
+	defer r.rematchMu.Unlock()
+	r.rematchUnavailable = v
+}
+
 // stampRematchLocked writes the offer onto a freshly captured view.
 // Caller holds r.mu.
 func (r *Room) stampRematchLocked(view *protocol.GameView) {
 	r.rematchMu.Lock()
 	defer r.rematchMu.Unlock()
 	view.Rematch = copyRematch(r.rematch)
+	view.RematchUnavailable = r.rematchUnavailable
 }
 
 func copyRematch(v *protocol.RematchView) *protocol.RematchView {

@@ -245,6 +245,7 @@ func TestS82OldB398ManticoreStealsAnOpposingCreatureUntilEndOfTurn(t *testing.T)
 			t.Fatalf("AdvanceStep: %v", err)
 		}
 	}
+	effectstest.DiscardIfOwed(t, g)
 	effectstest.PassPriorityAroundTable(t, g)
 	if effectstest.ControllerOf(t, g, ogre) != opp.ID {
 		t.Error("the Ogre did not go home at end of turn")

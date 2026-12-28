@@ -30,6 +30,7 @@ func init() {
 			Key: banishingKnackBounce,
 			Activated: []effects.ActivatedAbility{{
 				Label:   "{T}: Return target nonland permanent to its owner's hand",
+				Purpose: game.Purpose{RemovesByBounce: true},
 				Cost:    effects.TapCost(),
 				Targets: effects.TargetPermanent("target nonland permanent", effects.Not(effects.Land())),
 				Effect:  effects.RetractionHelixBounceTarget,

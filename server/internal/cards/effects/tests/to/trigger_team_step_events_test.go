@@ -3,6 +3,8 @@ package teststo
 import (
 	"testing"
 
+	"github.com/google/uuid"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects/effectstest"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -55,6 +57,46 @@ func TestHowlingMineTriggersForEachPlayerOfTheActiveTeam(t *testing.T) {
 	for i, s := range theirs {
 		if got := g.Seats[s].Hand.Size(); got != before[i]+2 {
 			t.Errorf("seat %d drew %d cards in its team's draw step, want 2 (the draw and the Mine's)", s, got-before[i])
+		}
+	}
+}
+
+// CR 805.4d: Sorin, Solemn Visitor's emblem, "At the beginning of each
+// opponent's upkeep, that player sacrifices a creature of their choice",
+// refers to that player, so each opponent on the active team sacrifices
+// one. An emblem has no card text in the database, only its own.
+func TestSorinsEmblemTriggersForEachOpponentOfTheActiveTeam(t *testing.T) {
+	g := newTwoHeadedGiantCatalogGame(t)
+	ours, theirs := teamsOf(g)
+	me := g.Seats[ours[0]].ID
+	sorin := effectstest.PushCatalogPermanent(g, me, "Sorin, Solemn Visitor", "Legendary Planeswalker — Sorin", effectstest.SorinSolemnOracle, false)
+	g.WithWriteLock(func() {
+		if err := g.CreateEmblemForEffect(me, sorin); err != nil {
+			t.Fatal(err)
+		}
+	})
+	var bears []uuid.UUID
+	for _, s := range theirs {
+		bears = append(bears, effectstest.PushVanillaCreature(g, g.Seats[s].ID, "Bear", 2, 2))
+	}
+	effectstest.AdvanceToStepOf(t, g, theirs[0], game.StepUpkeep)
+	for range theirs {
+		effectstest.MonSettle(t, g)
+		for _, c := range g.PendingChoices {
+			if c.Kind != game.PendingChoiceSacrifice {
+				t.Fatalf("unexpected prompt %s", c.Kind)
+			}
+			for i, s := range theirs {
+				if c.Chooser == g.Seats[s].ID {
+					effectstest.AnswerSacrifice(t, g, c.Chooser, bears[i])
+				}
+			}
+			break
+		}
+	}
+	for i, s := range theirs {
+		if z := effectstest.E2Zone(g, bears[i]); z != game.ZoneGraveyard {
+			t.Errorf("seat %d's creature is in %q, want the graveyard", s, z)
 		}
 	}
 }

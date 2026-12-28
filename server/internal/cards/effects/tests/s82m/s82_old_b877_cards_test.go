@@ -84,6 +84,7 @@ func TestS82OldB877ColourInstantsRecolourEveryTarget(t *testing.T) {
 			}
 		}
 		effectstest.AdvanceTo(t, g, game.StepCleanup)
+		effectstest.DiscardIfOwed(t, g)
 		if c, _ := g.LookupCardForEffect(a); !c.HasColor("R") || !c.HasColor("G") {
 			t.Errorf("%s: the creature did not get its colours back at end of turn", tc.name)
 		}
@@ -182,6 +183,7 @@ func TestS82OldB877DisharmonyStealsAnAttackerUntilEndOfTurn(t *testing.T) {
 		t.Errorf("controller %v attacking %v tapped %v, want the opponent's, out of combat and untapped", c.Controller, c.AttackingTarget, c.Tapped)
 	}
 	effectstest.AdvanceTo(t, g, game.StepCleanup)
+	effectstest.DiscardIfOwed(t, g)
 	if c, _ := g.LookupCardForEffect(atks[0]); c.Controller != me.ID {
 		t.Error("the creature did not come back at end of turn")
 	}
