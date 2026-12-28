@@ -135,7 +135,8 @@ func (g *Game) ownCastCountersLocked(ev *ReplacementEvent, copyReadsX bool) map[
 		card = token
 	}
 	cast := g.EntryCastCountsForEffect(ev)
-	altCost := ""
+	// The token of a copied spell has no stack item left, and carries the cost.
+	altCost := card.Provenance.AltCost
 	if ev.stackItem != nil {
 		altCost = ev.stackItem.AltCost
 	}
