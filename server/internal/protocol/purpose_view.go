@@ -1951,6 +1951,12 @@ type CastPayoffView struct {
 	// exiled at random from the caster's graveyard, cast free (Arcane
 	// Bombardment, #7895).
 	GraveyardCopy bool `json:"graveyard_copy,omitempty"`
+	// Copies is how many copies of the cast spell one firing makes
+	// (Swarm Intelligence 1, #9665).
+	Copies int `json:"copies,omitempty"`
+	// CopiesEarlierCasts: one copy for each other spell of its kind cast
+	// before it this turn (Thousand-Year Storm, #9665).
+	CopiesEarlierCasts bool `json:"copies_earlier_casts,omitempty"`
 }
 
 // GraveyardLeavePayoffView is game.GraveyardLeavePayoff on the wire: what
@@ -2469,7 +2475,8 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		v.CastPayoff = &CastPayoffView{Spells: c.Spells, MinManaValue: c.MinManaValue,
 			DamageEachOpponent: c.DamageEachOpponent, LoseLifeEachOpponent: c.LoseLifeEachOpponent,
 			FreeCast: c.FreeCast, FromHand: c.FromHand,
-			FirstEachTurn: c.FirstEachTurn, GraveyardCopy: c.GraveyardCopy} // #7895
+			FirstEachTurn: c.FirstEachTurn, GraveyardCopy: c.GraveyardCopy, // #7895
+			Copies: c.Copies, CopiesEarlierCasts: c.CopiesEarlierCasts} // #9665
 	}
 	if r := p.SelfReturn; r != nil {
 		v.SelfReturn = &SelfReturnView{To: string(r.To), Mana: r.Mana, Life: r.Life}

@@ -1500,10 +1500,13 @@ func checkCastPayoff(c *game.CastPayoff, fail func(string)) {
 	default:
 		fail("is a cast payoff on an unknown kind of spell " + strconv.Quote(c.Spells) + " (#6610)")
 	}
-	if c.MinManaValue < 0 || c.DamageEachOpponent < 0 || c.LoseLifeEachOpponent < 0 {
+	if c.MinManaValue < 0 || c.DamageEachOpponent < 0 || c.LoseLifeEachOpponent < 0 || c.Copies < 0 {
 		fail("has a negative amount")
 	}
-	if c.DamageEachOpponent == 0 && c.LoseLifeEachOpponent == 0 && !c.FreeCast && !c.GraveyardCopy {
+	if c.Copies > 0 && c.CopiesEarlierCasts {
+		fail("copies the spell both a set number of times and once per earlier cast — pick one (#9665)")
+	}
+	if c.DamageEachOpponent == 0 && c.LoseLifeEachOpponent == 0 && !c.FreeCast && !c.GraveyardCopy && c.Copies == 0 && !c.CopiesEarlierCasts {
 		fail("is a cast payoff that pays nothing — leave it nil, or set what each cast pays")
 	}
 }

@@ -40,6 +40,9 @@ func init() {
 		Triggered: []game.TriggeredAbility{effects.TriggersOnlyOnceEachTurn(game.TriggeredAbility{
 			Watches: []game.EventKind{game.EventCast},
 			Key:     "Chandra, Hope's Beacon — copy the spell",
+			// #9665: once each turn, so the first instant or sorcery is
+			// the one copied.
+			Purpose: game.Purpose{CastPayoff: &game.CastPayoff{Spells: game.CastPayoffInstantOrSorcery, FirstEachTurn: true, Copies: 1}},
 			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.InstantOrSorceryCastByYou(ev, source, g)
 			},

@@ -2448,6 +2448,12 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		v += sv
 		reason += " (with its storm copies)"
 	}
+	// #9665: and each copy the bot's own copy-on-cast engines make of it
+	// (cast_copy_engines.go).
+	if cv := p.castCopyEnginesValue(st, card, effectV, targetV, p.stormCopiesPriced(st, card)); cv > 0 {
+		v += cv
+		reason += " (with the copies its engines make)"
+	}
 	// #4976: Hatred's X is paid in life and is the +X/+0 priced above.
 	if life, refuse := p.pumpXLifeCost(st, card, cp, targets); refuse {
 		return suicideValue, "cast declined: the life its X pays would take it below the floor"
