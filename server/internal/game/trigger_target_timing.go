@@ -38,6 +38,8 @@ import "slices"
 // Nor is an ability dropped for having nothing to target when the event
 // fires, if its target may yet arrive (clauseMayStillFillLocked): it is
 // asked with an empty list, and this same re-read fills it or withdraws it.
+// So is an "up to one" clause (#9496): a creature whose ability has one and dies
+// first in a board wipe can still target what died with it.
 //
 // Widening is as much a part of this as emptying: with a Lightning
 // Bolt still under the spell that resolved, the prompt must offer the
@@ -51,7 +53,10 @@ import "slices"
 //
 //   - a targeted TRIGGER (pickTargetResume). Empty set ⇒ CR 603.3d:
 //     the ability is removed and does nothing, so the prompt is
-//     dropped and no item reaches the stack.
+//     dropped and no item reaches the stack. A clause that needs no
+//     target ("up to one") is answered with none instead, as
+//     queuePickTargetStepLocked answers one it never had to ask, and
+//     the ability goes on the stack (#9496).
 //   - the CR 707.10c "you may choose new targets for the copy"
 //     re-target (copyResume), for a spell copy or an ability copy.
 //     Its offer is the open step's legal new targets plus the step's
@@ -79,6 +84,7 @@ func (g *Game) refreshTargetChoicesLocked() {
 	// would be mutating the slice it is iterating. The same goes for a
 	// walk's next step, which queues a prompt.
 	var keepStepTargets []*copyFrame
+	var noTarget []*pickTargetFrame
 	for i := len(g.PendingChoices) - 1; i >= 0; i-- {
 		c := g.PendingChoices[i]
 		if c == nil || c.Kind != PendingChoicePickTarget {
@@ -124,8 +130,20 @@ func (g *Game) refreshTargetChoicesLocked() {
 			c.PickTargetPlayers, c.PickTargetCards = lt.Players, lt.Cards
 			continue
 		}
+		if g.clauseMinLocked(f.source.Controller, spec) == 0 {
+			noTarget = append(noTarget, f)
+		}
 		g.dropChoiceLocked(i)
 	}
+	// Last first: the scan ran backwards, and the abilities keep the order
+	// they triggered in. This is the boundary, so finishing one must not
+	// start another inside it, which is what harvestDepth says.
+	g.harvestDepth++
+	for _, f := range slices.Backward(noTarget) {
+		f.step++
+		g.queuePickTargetStepLocked(f)
+	}
+	g.harvestDepth--
 	for _, cf := range keepStepTargets {
 		// The step keeps its targets; the walk asks the next one or
 		// creates the copy through createCopyLocked — not the spell
