@@ -176,6 +176,8 @@ func (st *state) giftsTake(gifts map[string]*giftAmounts, seat string) (net, dam
 
 // giftsKill reports whether what gifts take from the life total e is on is
 // all of it.
+// Not behind either switch: the attack-punisher checks that ask it count
+// plain life loss beside the damage at every table.
 func (st *state) giftsKill(gifts map[string]*giftAmounts, e *SeatEval) bool {
 	net, _, _ := st.giftsTake(gifts, e.ID)
 	return net >= e.Life
