@@ -222,6 +222,23 @@ cost (Loyal Guardian, Sentry Bot) declares nothing. `BaselineConfig()` turns it
 off; `heuristic-without:CrackBackCombatCounters` seats today's heuristic
 without it.
 
+**The crack-back reads loose Equipment (#9811).** With
+`Config.CrackBackEquips` (on, `crack_back_equips.go`) an opponent's
+Equipment counts in its next swing when it isn't on one of the counted
+attackers: unattached, or left on a creature that is gone or not attacking.
+It goes onto the seat's best attacker while the seat's next-turn mana pays
+the equip costs, the largest grant first. That mana is the same as for team
+growth and isn't shared with the growth rows. The best attacker is the
+hardest to block (can't be blocked, flying, menace, trample), then the
+biggest, and the grant's power, toughness, keywords and "can't be blocked"
+go with it. Grants come from the static rows (`readAttachGrant`). Left out:
+a grant that lowers toughness (Skullclamp), and an equip row with X or with
+any cost besides mana. In look18's audit (seed 1018206, turn 11) a race at
+5 life read Aurelia's 4 and missed the Loxodon Warhammer beside her, which
+her seat equipped the next turn. It applies wherever the team growth does.
+`BaselineConfig()` turns it off; `heuristic-without:CrackBackEquips` seats
+today's heuristic without it.
+
 **A creature kept home that protects nothing (#7640).** Three switches
 (on, `home_worth.go`) drop the charge for leaving home where nothing at
 home helps. What the attack is worth, and what a block costs it, are

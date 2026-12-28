@@ -71,5 +71,6 @@ func (p *Policy) grownAttackers(st *state, seat string, theirs []*protocol.CardV
 	if p.cfg.CrackBackAttackPumps {
 		theirs = attackPumped(theirs)
 	}
-	return st.activatedGrown(seat, theirs) // #7546
+	theirs = st.equippedGrown(seat, theirs) // #9811 (crack_back_equips.go)
+	return st.activatedGrown(seat, theirs)  // #7546
 }

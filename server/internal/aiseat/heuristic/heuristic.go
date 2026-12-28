@@ -591,6 +591,8 @@ type state struct {
 	crackGrowth bool
 	// crackCombat is Config.CrackBackCombatCounters (crack_back_combat.go, #7692).
 	crackCombat bool
+	// crackEquips is Config.CrackBackEquips (crack_back_equips.go, #9811).
+	crackEquips bool
 	// borrowed is the bot's creatures that go back to their owner at end
 	// of turn (home_worth.go, #7640). Nil with
 	// Config.BorrowedCreaturesAttack off.
@@ -757,6 +759,7 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		sharedNext:           p.cfg.SharedTurnNext,
 		crackGrowth:          p.cfg.CrackBackTeamGrowth,
 		crackCombat:          p.cfg.CrackBackCombatCounters,
+		crackEquips:          p.cfg.CrackBackEquips,
 		// #6724 (attack_pings.go).
 		attackPings: p.cfg.AttackPings,
 		// #6610 (attack_pings.go).
