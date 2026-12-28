@@ -453,7 +453,7 @@ produced.
 | `payload.type` | string | yes | One of the action types in the table below. |
 | `payload.player` | string (UUID) | conditional | See the per-action `player required` column in the catalog below. Required for most "a specific player does X" actions; omitted for actions that operate on a specific card by instance ID (`tap`, `untap`, `move_card`, `add_counter`, `set_commander_damage`) and for game-wide actions (`pass_priority`, `pass_turn`). |
 | `payload.params` | object | conditional | Action-specific parameters, shape depends on `type`. See the table. |
-| `payload.if_seq` | number | no | `pass_priority` only (#8774); every other action ignores it. The `seq` of the snapshot the pass was decided on. If the table has moved past it, the pass is refused with `stale_seq` and nothing is applied: decide again from the newer snapshot. The browser sends it on every pass it makes by itself, so a seat open on two devices is not passed twice; a pass the player clicks carries none. |
+| `payload.if_seq` | number | no | `pass_priority` only (#8774); every other action ignores it. The `seq` of the snapshot the pass was decided on. If the table has moved past it, the pass is refused with `stale_seq` and nothing is applied: decide again from the newer snapshot. The browser sends it on every pass it makes by itself, so a seat open on two devices is not passed twice; a pass the player clicks carries none. A pass that carries it is also refused, with `used_elsewhere`, from a tab or device that is not the one its seat was used on last ([`seat_use`](#seat_use-server--client-9317)). |
 
 **Pace:** a seat may send 240 actions at once and 5 a second after that,
 counted per seat and not per connection. Past it the server holds each action
@@ -1713,20 +1713,24 @@ process, never reads the wire, and keeps its own caps.
 
 Says whether the browser tab behind this connection is in front. The
 client sends it on every `visibilitychange` and once right after the
-connection opens. The server never answers it.
+connection opens. The server never answers it. A click or a key press on a
+page that was told it is not the one in use sends it too (#9317,
+[below](#seat_use-server--client-9317)).
 
 ```json
 {
   "v": 0,
   "kind": "visibility",
   "id": "0b6f3a1e-6c2d-4a7b-9e1f-2d3c4b5a6f70",
-  "payload": { "visible": false }
+  "payload": { "visible": false, "tab": "5d0c…", "idle_ms": 5200 }
 }
 ```
 
 | Field | Type | Required | Notes |
 |---|---|---|---|
 | `payload.visible` | bool | yes | `false` when the tab is hidden, `true` when it is in front again. |
+| `payload.tab` | string | no | #9317: names the page, at most 64 bytes. The same on every connection the page opens, a new one after a reload. Without it the connection takes no part in `seat_use`. |
+| `payload.idle_ms` | number | no | #9317: how long ago a person last clicked or pressed a key on the page. Absent if never. |
 
 - **Latest value per connection.** The hub keeps the last one each
   connection sent. A connection that never sends one counts as
@@ -1740,8 +1744,8 @@ connection opens. The server never answers it.
   the table sees it too, as the seat's `presence`
   ([below](#who-is-at-the-table-presence-and-stand_in-adr-0177)).
 - **Refusals**, each an `error` frame with the frame's `id`:
-  `bad_request` for a missing payload or a missing or `null` `visible`,
-  and `bad_json` for a payload that is not an object or a `visible` that
+  `bad_request` for a missing payload, a missing or `null` `visible` or
+  an overlong `tab`, and `bad_json` for a payload that is not an object or a `visible` that
   is not a boolean. A refused frame changes nothing.
 
 ### Who is at the table: `presence` and `stand_in` (ADR 0177)
@@ -1779,6 +1783,33 @@ a table a frame at its current `seq` when anyone's presence, or a
 `movable` mark, changed, and when a seat was away at any moment since the
 last look, even if it is back. A frame at the same `seq` is the same game,
 with fresher presence.
+
+### `seat_use` (server → client) — #9317
+
+A seat can be open in several tabs or devices, and only the one a person
+used last passes by itself ([ADR 0009](decisions/0009-smart-priority-autopass.md),
+the amendment of 2026-12-27 on #9317). This frame tells a connection whether
+it is that one.
+
+```json
+{ "v": 0, "kind": "seat_use", "id": "", "payload": { "here": false } }
+```
+
+- **A connection is the one until told otherwise.** It is sent only when the
+  answer changes, so a seat open once never gets one, and a new connection
+  starts from `true`.
+- **It is private.** It goes to that connection alone. No snapshot, other
+  seat, spectator or replay says how many devices a player has.
+- **Who takes part.** Connections of one seat and one person whose
+  `visibility` frame named a `tab`. Any other (an older client, an MCP seat)
+  is never sent it and passes as before, and so is a client on a server from
+  before this frame.
+- **Which one.** The one used last, by `idle_ms`. One that has been closed,
+  hidden, or silent to the server's pings for 10 s gives way to one that
+  hasn't, and has it back when it returns, unless another was used since.
+- **`used_elsewhere` error.** A `pass_priority` with an `if_seq`, from a
+  connection that is not the one. Nothing is applied. The `seat_use` frame
+  that says so was sent first.
 
 **`stale_seq` error (#8774).** A `pass_priority` that named an `if_seq`
 the table has moved past. Nothing is applied.

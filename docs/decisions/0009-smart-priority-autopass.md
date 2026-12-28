@@ -5626,3 +5626,76 @@ No verdict changes.
 
 **Tests.** `passReason.test.ts`, `autoPassNotice.render.test.ts` and
 `stopLine.render.test.ts`.
+
+### Amendment of 2026-12-27 (#9317): only the device used last passes
+
+**The problem.** With one seat open in two tabs or devices, both auto-passed.
+A pin, a hold and an undone pass live in the page they were made in, so the
+other page passed through them, about 30 ms after an undo.
+
+**Decision (owner, 2026-12-27).** Only the tab or device used last auto-passes
+for the seat. If it closes, another takes over.
+
+**"Used"** is a click, a tap or a key press on the page. Nothing the client
+does by itself counts, so two pages cannot take turns.
+
+**The server picks,** because the devices may be on different machines. Each
+page names itself and says how long ago it was used on its `visibility`
+frames; the hub (`ws/seat_use.go`) tells a page when the answer changes, with
+a `seat_use` frame. A page is the one until told otherwise. So a seat open once
+is sent nothing and waits for nothing, and an older client or server behaves
+as before.
+
+- **A use elsewhere** moves it at once. The page it left cancels a pass that
+  was waiting there, and Skip to my turn and End turn go off, so they can't
+  start again under a later click.
+- **The priority it was taken over with is the player's** until they act, as
+  after an undo (#8909): the other page was holding it, or about to pass it,
+  for reasons this one can't see.
+- **Closed, hidden or silent for 10 s,** it gives way to a page that is none
+  of these. The server looks every 2 s, and pings the pages of a seat open
+  more than once, so a phone that lost its network is noticed after 10 to 14 s
+  and not the usual minute. A page that takes over this way decides the window
+  by its own settings. The pins and the hold of the one that left are not
+  known to it, and the table must not wait on them.
+- **A dropped socket or a reload** keeps its place for those 10 s. A page keeps
+  its name across its own reconnects. A reloaded page has a new name, and
+  takes the place of the one that has just closed.
+- **Back again,** it is once more the one used last, unless another page was
+  used meanwhile.
+- **All of them hidden:** the one used last goes on passing, as one hidden tab
+  does.
+- **A page opened second,** and not yet clicked, leaves the passing to the
+  first.
+- **A server restart** forgets all this. Each page says how long ago it was
+  used when it reconnects, so the same one is picked once both are back. Until
+  then the first one back passes.
+
+**What it covers:** every pass no click asked for. That is all of
+`autopassDecision` (Smart, Skip to my turn, End turn, a timed bluff and the
+stack hold) and the "attack with nothing" setting, whose pass now carries
+`if_seq` too. "Auto-assign combat damage" also answers only there. The pass
+after **Attack with N** or **No blocks** follows a click and goes with it.
+
+**The server refuses too.** A pass with an `if_seq` from another page of the
+seat gets `used_elsewhere`. The client alone would not do: a page just opened
+gets its first frame before it can be told, and a pass may already be on its
+way when the other page is clicked. `if_seq` catches neither, since a pin or a
+hold moves no `seq`.
+
+**What it doesn't know.** An admin who opens a player's seat is another person
+and takes nothing over; both pass, as before. Nothing is stored, on the server
+or in the browser.
+
+**The dock** of the other pages says "auto-pass runs in your other tab or
+device" where the countdown and the pass hint are, and gives no reason for a
+stop (#9320): nothing passes there. The page taken over with priority says
+"Stopped: you switched to this device".
+
+**Rejected.** The pages agreeing among themselves (`BroadcastChannel`) can't
+reach another machine. Sharing the pins, the hold and the undo through the
+server would put three more kinds of client state on the wire and still leave
+two pages deciding.
+
+**Tests.** `seat_use_test.go` (internal/ws), `ws.reconnect.test.ts`,
+`seatUse.render.test.ts` and `tests-e2e/tests/two-devices-8774.spec.ts`.

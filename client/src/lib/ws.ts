@@ -25,6 +25,7 @@ import {
   type ActionType,
   type Frame,
   type PingPayload,
+  type SeatUsePayload,
   type VisibilityPayload,
   type PongPayload,
   type ErrorPayload,
@@ -413,6 +414,16 @@ export class GameClient {
     null,
     "rewindNotice",
   );
+  // usedElsewhere is true while another tab or device of this seat is the
+  // one a person used last, so this one passes nothing by itself (#9317,
+  // seatUse.ts). False until the server says so.
+  readonly usedElsewhere: Writable<boolean> = guardedWritable(false, "usedElsewhere");
+  // tab names this page to the server, across its reconnects. It is kept
+  // nowhere else: a reload is a new name.
+  private readonly tab = uuid();
+  private usedAt: number | null = null;
+  // freshSocket is true from an open until its first snapshot.
+  private freshSocket = false;
   private errorClearTimer: ReturnType<typeof setTimeout> | null = null;
   private rewindNoticeClearTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -624,6 +635,7 @@ export class GameClient {
     socket.addEventListener("open", () => {
       if (!isCurrent()) return;
       opened = true;
+      this.freshSocket = true;
       this.clearDialTimeout();
       this.status.set("connected");
       this.clearOfflineError();
@@ -1198,11 +1210,29 @@ export class GameClient {
       v: PROTOCOL_VERSION,
       kind: "visibility",
       id: uuid(),
-      payload: { visible: !document.hidden },
+      payload: {
+        visible: !document.hidden,
+        tab: this.tab,
+        idle_ms: this.usedAt === null ? undefined : Math.max(0, Date.now() - this.usedAt),
+      },
     };
     const wire = JSON.stringify(frame);
     socket.send(wire);
     this.recordFrame("out", frame, wire);
+  }
+
+  // noteUse records that a person did something on this page (#9317). On a
+  // page that was not the one in use it tells the server and takes over at
+  // once, and returns true. The frame goes out ahead of whatever the click
+  // or key sends, on the same socket.
+  noteUse(): boolean {
+    this.usedAt = Date.now();
+    if (!get(this.usedElsewhere)) return false;
+    // Offline, the use is told with the next open.
+    if (!this.socket || this.socket.readyState !== WebSocket.OPEN) return false;
+    this.usedElsewhere.set(false);
+    this.sendVisibility(this.socket);
+    return true;
   }
 
   sendPing(msg: string): void {
@@ -1393,6 +1423,12 @@ export class GameClient {
           this.raiseRewindNotice();
         }
         this.generation = p.generation;
+        // #9317: a new connection is the one in use until it is told
+        // otherwise, which follows this frame if it comes at all.
+        if (this.freshSocket) {
+          this.freshSocket = false;
+          this.usedElsewhere.set(false);
+        }
 
         // Log the frame BEFORE applying it. #266: with the log line
         // last, a frame whose application throws is never logged, so
@@ -1458,6 +1494,13 @@ export class GameClient {
           "info",
           `ack id=${frame.id.slice(0, 8)} seq=${p?.seq ?? "?"} generation=${p?.generation ?? "?"}`,
         );
+        break;
+      }
+      case "seat_use": {
+        const here = (frame.payload as SeatUsePayload | undefined)?.here;
+        if (typeof here !== "boolean") break;
+        this.append("info", here ? "auto-pass runs here" : "auto-pass runs on another device");
+        this.usedElsewhere.set(!here);
         break;
       }
       case "error": {
