@@ -176,17 +176,13 @@ func (st *state) killTracksWith(def *SeatEval, seat *protocol.PlayerView, extra 
 	return out
 }
 
-// nextSwing is the bot's creatures as they can attack on its next turn:
-// untapped and no longer summoning sick, pumped by the team pumps of its
-// own it can pay for with every mana source it has (Purphoros, God of
-// the Forge's {2}{R}: +1/+0). The pumps are a guess at the turn, not a
-// plan: the cheapest row's activations, its whole mana spent on them.
-func (st *state) nextSwing() []*protocol.CardView {
-	return st.nextSwingWith(nil)
-}
-
-// nextSwingWith is nextSwing with extra, a creature not yet on the
-// battlefield, among the bot's creatures.
+// nextSwingWith is the bot's creatures as they can attack on its next
+// turn (nextSwing, with extra, a creature not yet on the battlefield,
+// among them; nil for the board as it is): untapped and no longer
+// summoning sick, pumped by the team pumps of its own it can pay for
+// with every mana source it has (Purphoros, God of the Forge's {2}{R}:
+// +1/+0). The pumps are a guess at the turn, not a plan: the cheapest
+// row's activations, its whole mana spent on them.
 func (st *state) nextSwingWith(extra *protocol.CardView) []*protocol.CardView {
 	var out []*protocol.CardView
 	for i := range st.view.Battlefield.Cards {
