@@ -38,17 +38,6 @@ var keyedFootprintCases = map[string]func(g *Game, src *Card) *StackItem{
 		})
 		return meleeTrigger.Build(Event{Kind: EventAttack, Actor: src.Controller, CardID: src.InstanceID}, src, Characteristic{}, g)
 	},
-	// #9881: the item queueAltCostEntryTriggerLocked builds for an
-	// evoked permanent, which sacrifices the probe.
-	"evoke/sacrifice": func(_ *Game, src *Card) *StackItem {
-		label := src.Name + " — Evoke, sacrifice it"
-		return &StackItem{
-			Kind: StackItemTriggered, Controller: src.Controller, Owner: src.Controller,
-			SourceCardID: src.InstanceID, Label: label,
-			Body:   evokeSacrificeBody.Key(),
-			Effect: bodyEffect(evokeSacrificeBody.Key(), EffectParams{}),
-		}
-	},
 }
 
 // TestEvokeFootprintKeyNamesItsBody pins keyedBodyFootprints' on-disk
@@ -73,6 +62,9 @@ var keyedFootprintCasesElsewhere = map[string]bool{
 	// #8648: evolve's counter needs a creature entering through the real
 	// entry path, in cards/effects/tests/ex/footprint_conformance_evolve_8648_test.go.
 	evolveGrowKey: true,
+	// #9881: evoke's sacrifice needs an evoked catalog creature, in
+	// cards/effects/tests/ex/footprint_conformance_keyed_8488_test.go.
+	"evoke/sacrifice": true,
 }
 
 func TestEveryKeyedFootprintBodyHasAConformanceCase(t *testing.T) {
