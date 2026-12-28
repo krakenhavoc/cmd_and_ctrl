@@ -33,7 +33,7 @@ func init() {
 					}
 					return effects.DestroyTarget{Target: c.ID}.Apply(ctx)
 				}), game.Purpose{Answers: game.AnswerRemove}),
-			effects.ModeDoing("Put a +1/+1 counter on target creature.", effects.TargetCreature("target creature"), lightOfHopeCounter),
+			effects.ModeDoing("Put a +1/+1 counter on target creature.", effects.Beneficial(effects.TargetCreature("target creature")), lightOfHopeCounter),
 		),
 	})
 }

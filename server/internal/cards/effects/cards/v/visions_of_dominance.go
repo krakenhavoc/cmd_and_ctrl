@@ -27,7 +27,7 @@ func init() {
 		CastableZones:     []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts:  []game.AlternativeCost{effects.VisionsFlashbackAlternative("{8}{G}{G}")},
 		SelfCostModifiers: []game.CostModifier{effects.VisionsFlashbackDiscount()},
-		Targets:           effects.TargetCreature("target creature"),
+		Targets:           effects.Beneficial(effects.TargetCreature("target creature")),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.B34PutCounterThenDoubleCounters(ctx)
 		},

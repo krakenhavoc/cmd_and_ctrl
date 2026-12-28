@@ -80,6 +80,15 @@ func (p *Policy) counterBulletDelta(st *state, card *protocol.CardView, cp castP
 	return delta
 }
 
+// isCounterBullet reports whether counterBulletDelta prices pick t.
+func (p *Policy) isCounterBullet(card *protocol.CardView, cp castParams, t targetRef, e *protocol.TargetPurposeView) bool {
+	if !p.cfg.CounterBulletIsGift || card.Modes == nil || t.Kind == "player" || !plainPick(e) || t.Mode < 0 || t.Mode >= len(cp.Modes) {
+		return false
+	}
+	opt := cp.Modes[t.Mode]
+	return opt >= 0 && opt < len(card.Modes.Options) && counterBulletCount(card.Modes.Options[opt].Label) > 0
+}
+
 // counterGain is what n +1/+1 counters add to creature c's body.
 func (st *state) counterGain(c *protocol.CardView, n int) float64 {
 	grown := *c

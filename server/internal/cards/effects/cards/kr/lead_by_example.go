@@ -22,7 +22,7 @@ func init() {
 		Name:         "Lead by Example",
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets, Answers: game.AnswerPump},
-		Targets:      effects.SupportTargets(2, false),
+		Targets:      effects.Beneficial(effects.SupportTargets(2, false)),
 		OnResolve:    effects.ResolveSteps(effects.Instruction(func(ctx *effects.Context) error { return effects.SupportEffect(ctx.Game, ctx.Item) })),
 	})
 }

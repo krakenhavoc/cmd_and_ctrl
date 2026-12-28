@@ -25,8 +25,8 @@ func init() {
 		Purpose:      game.Purpose{Answers: game.AnswerPump},
 		Completeness: effects.CompletenessFull,
 		Targets: effects.Clauses(
-			effects.TargetCreature("target creature"),
-			effects.TargetCreature("up to one target Merfolk", effects.Subtype("Merfolk")).WithCount(0, 1),
+			effects.Beneficial(effects.TargetCreature("target creature")),
+			effects.Beneficial(effects.TargetCreature("up to one target Merfolk", effects.Subtype("Merfolk"))).WithCount(0, 1),
 		),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			var ids []uuid.UUID

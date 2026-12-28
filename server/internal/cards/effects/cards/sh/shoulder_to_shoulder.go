@@ -22,7 +22,7 @@ func init() {
 		Name:         "Shoulder to Shoulder",
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{Draws: 1},
-		Targets:      effects.SupportTargets(2, false),
+		Targets:      effects.Beneficial(effects.SupportTargets(2, false)),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if err := effects.SupportEffect(ctx.Game, item); err != nil {
 				return err

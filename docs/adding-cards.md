@@ -3612,6 +3612,12 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   to grow it ([#9522](https://github.com/krakenhavoc/cmd_and_ctrl/issues/9522)).
   `TestCounterRowsOffTheBattlefieldAreBeneficial` holds the graveyard and hand
   rows to it.
+- **A spell that puts counters on any creature** marks its clause `Beneficial`
+  too, in a mode or a second clause as well: Travel Preparations is
+  `Beneficial(TargetCreature("up to two target creatures")).WithCount(0, 2)`
+  ([#9675](https://github.com/krakenhavoc/cmd_and_ctrl/issues/9675)). Leave it
+  off when the spell also does something worth aiming at an opponent's creature
+  (Slip Out the Back). `TestCounterSpellsAreBeneficial` holds spells to it.
 - **-1/-1 counters put on one target** are `LastingShrink(slot, n)`, a
   lasting harm whose Pump is −n/−n: Yawgmoth, Thran Physician's "put a
   -1/-1 counter on up to one target creature" is

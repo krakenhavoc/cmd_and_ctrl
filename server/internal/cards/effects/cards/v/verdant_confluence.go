@@ -27,7 +27,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseNRepeating("Choose three (you may choose the same mode more than once)", 3, 3,
 			effects.ModeDoing("Put two +1/+1 counters on target creature.",
-				effects.TargetCreature("target creature"),
+				effects.Beneficial(effects.TargetCreature("target creature")),
 				effects.PlusOneCountersOnTheModesTarget(2)),
 			effects.ModeDoing("Return target permanent card from your graveyard to your hand.",
 				effects.TargetCardInGraveyard("target permanent card from your graveyard", effects.YouOwn(), effects.Permanent()),
