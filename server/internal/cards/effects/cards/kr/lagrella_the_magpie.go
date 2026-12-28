@@ -41,11 +41,11 @@ func init() {
 		Name:         "Lagrella, the Magpie",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(
+			effects.TriggerWithPurpose(effects.Targeting(
 				effects.WhenThisEnters("Lagrella, the Magpie — exile other creatures controlled by different players until Lagrella leaves", lagrellaExileEach),
 				effects.Another(effects.TargetCreature("any number of other target creatures controlled by different players")).
 					WithCount(0, 0).EachDifferent(effects.EachDifferentController()),
-			),
+			), game.Purpose{ExilesUntilLeaves: true}),
 		},
 	})
 }

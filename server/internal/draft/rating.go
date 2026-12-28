@@ -116,7 +116,8 @@ const (
 	// RemovalValue is a spell that removes a creature, before its cost.
 	RemovalValue = 4.8
 	// DamageBase and PerDamage price a burn spell: a little for being
-	// one, and more for each point it deals to its target.
+	// one, and more for each point it deals to its target, up to what a
+	// spell that removes the creature outright is worth (RemovalValue).
 	DamageBase = 2.2
 	PerDamage  = 0.6
 	// DamageForX is what an X damage spell is read as dealing.
@@ -251,7 +252,9 @@ func effectValue(f Facts) float64 {
 		best = max(best, RemovalValue)
 	}
 	if f.Damage > 0 {
-		best = max(best, DamageBase+PerDamage*float64(f.Damage))
+		// Damage past what kills the creature buys nothing, so a hundred
+		// of it is worth a kill spell and no more (#9828).
+		best = max(best, min(DamageBase+PerDamage*float64(f.Damage), RemovalValue))
 	}
 	if f.Sweep {
 		best = max(best, SweepValue)

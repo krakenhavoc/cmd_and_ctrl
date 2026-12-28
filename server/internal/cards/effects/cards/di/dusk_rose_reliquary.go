@@ -32,9 +32,9 @@ func init() {
 		AdditionalCost: effects.SacrificeCost("an artifact or creature", effects.Or(effects.Artifact(), effects.Creature())),
 		Triggered: []game.TriggeredAbility{
 			effects.Ward(effects.WardMana("{2}"), "Dusk Rose Reliquary — ward {2}"),
-			effects.Targeting(effects.WhenThisEnters("Dusk Rose Reliquary — exile target artifact or creature an opponent controls until this artifact leaves the battlefield",
+			effects.TriggerWithPurpose(effects.Targeting(effects.WhenThisEnters("Dusk Rose Reliquary — exile target artifact or creature an opponent controls until this artifact leaves the battlefield",
 				effects.ExileChosenTargetUntilThisLeaves("Dusk Rose Reliquary — the exiled card returns when Dusk Rose Reliquary leaves the battlefield")),
-				effects.TargetPermanent("target artifact or creature an opponent controls", effects.Or(effects.Artifact(), effects.Creature()), effects.OpponentControls())),
+				effects.TargetPermanent("target artifact or creature an opponent controls", effects.Or(effects.Artifact(), effects.Creature()), effects.OpponentControls())), game.Purpose{ExilesUntilLeaves: true}),
 		},
 	})
 }

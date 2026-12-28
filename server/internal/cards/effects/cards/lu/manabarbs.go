@@ -12,12 +12,12 @@ import (
 //	 damage to that player."
 //
 // The symmetrical land tax. The trigger watches
-// EventManaAbilityActivated — emitted for a manual activation and
+// EventManaAbilityResolved — emitted for a manual activation and
 // for the auto-tapper alike, and narrower than "becomes tapped",
 // which is the difference between this card and Citadel of Pain —
 // and fires when a land was tapped for it, one sacrificed by the
-// same cost included (B20LandTappedForMana). Every player, the controller included; the
-// damage is dealt by the enchantment, so it is noncombat damage from
+// same cost included (B20LandTappedForMana). Every player, the
+// controller included; the damage is dealt by the enchantment, so it is noncombat damage from
 // a noncreature source, and the victim is the event's Actor, read at
 // resolution off the item's carried trigger context
 // (item.Trigger.Event.Actor, #1223).
@@ -29,7 +29,7 @@ func init() {
 		Name:         "Manabarbs",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{{
-			Watches: []game.EventKind{game.EventManaAbilityActivated},
+			Watches: []game.EventKind{game.EventManaAbilityResolved},
 			AppliesTo: func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B20LandTappedForMana(ev, g)
 			},

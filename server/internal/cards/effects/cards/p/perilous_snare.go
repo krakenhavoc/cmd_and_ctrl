@@ -35,6 +35,7 @@ func init() {
 				AppliesTo: effects.B06SelfETB,
 				Targets:   effects.TargetPermanent("target nonland permanent an opponent controls", effects.Nonland(), effects.OpponentControls()),
 				Key:       "Perilous Snare — exile target nonland permanent an opponent controls until it leaves",
+				Purpose:   game.Purpose{ExilesUntilLeaves: true},
 				Effect:    exile,
 			},
 		},

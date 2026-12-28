@@ -36,6 +36,7 @@ func init() {
 				AppliesTo: effects.B06SelfETB,
 				Targets:   effects.TargetPermanent("target nonland permanent an opponent controls", effects.Nonland(), effects.OpponentControls()),
 				Key:       "Static Prison — exile target nonland permanent an opponent controls until it leaves; you get {E}{E}",
+				Purpose:   game.Purpose{ExilesUntilLeaves: true},
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					if err := exile(g, item); err != nil {
 						return err

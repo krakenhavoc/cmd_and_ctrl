@@ -658,6 +658,9 @@ type state struct {
 	// of the same names (activated_removal_doom.go, #9574).
 	stackActivatedRemoval bool
 	mateCombatRemoval     bool
+	// readsPendingAnswers is Config.ReadsPendingAnswers for stackHarmTo
+	// (pending_answers.go, #9690).
+	readsPendingAnswers bool
 	// stackEachExile is Config.StackDoomReadsEachExile for stackHarmTo, and
 	// sweptBefore what the original of the sweep being copied does, set
 	// only while the copy is priced (doomed_twice.go, #9182).
@@ -915,6 +918,7 @@ func (p *Policy) newState(in aiseat.Input) *state {
 	st.stackEachExile = p.cfg.StackDoomReadsEachExile
 	st.stackActivatedRemoval = p.cfg.StackActivatedRemoval
 	st.mateCombatRemoval = p.cfg.MateCombatRemoval
+	st.readsPendingAnswers = p.cfg.ReadsPendingAnswers
 	st.damageDoublers = p.cfg.CountsDamageDoublers
 	if anyDoubler(v) {
 		st.sweepDoublers = p.cfg.SweepReadsDamageDoublers

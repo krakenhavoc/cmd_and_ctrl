@@ -29,6 +29,6 @@ var FirecannonUntapIfDiscarded = struct{ Then game.DiscardThen }{
 		if r.Discarded.Count() == 0 {
 			return nil
 		}
-		return g.UntapTargetForEffect(r.Source)
+		return UntapTarget{Target: r.Source}.Apply(KeyedContext(g, r.Player, r.Source))
 	}),
 }

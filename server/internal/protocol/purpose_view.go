@@ -358,6 +358,11 @@ type PurposeView struct {
 	// its owner's hand (#7088, Into the Roil), which indestructible does
 	// not answer. On a card, a mode, or an activated or triggered row.
 	RemovesByBounce bool `json:"removes_by_bounce,omitempty"`
+	// ExilesUntilLeaves: a triggered or activated row exiles its targets
+	// until its source leaves the battlefield, so it exiles nothing once
+	// the source has left (#9449, Banisher Priest). Not on Oblivion Ring's
+	// row, whose exile happens anyway.
+	ExilesUntilLeaves bool `json:"exiles_until_leaves,omitempty"`
 	// Discards is the cards its controller discards on resolution.
 	Discards int `json:"discards,omitempty"`
 	// DiscardsHand: its controller always discards their whole hand as
@@ -1297,6 +1302,8 @@ func (p *PurposeView) Priced() bool {
 	// How a removal removes and when a survive holds qualify Answers
 	// (#6789).
 	q.RemovesByExile, q.SurviveNeedsGift, q.RemovesByBounce = false, false, false
+	// And when an exile ends (#9449, undone_exiles.go).
+	q.ExilesUntilLeaves = false
 	q.SurviveBlinksSelf, q.SurvivePhasesOut = false, false
 	// Nor does a loyalty ability's destroy, read by the walker's cast
 	// (#6715, landing_ability.go).
@@ -2224,6 +2231,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		SurviveBlinksSelf:           p.SurviveBlinksSelf,
 		SurvivePhasesOut:            p.SurvivePhasesOut,
 		RemovesByBounce:             p.RemovesByBounce,
+		ExilesUntilLeaves:           p.ExilesUntilLeaves,
 		Discards:                    p.Discards,
 		DiscardsHand:                p.DiscardsHand,
 		DrawsIfDiscards:             p.DrawsIfDiscards,

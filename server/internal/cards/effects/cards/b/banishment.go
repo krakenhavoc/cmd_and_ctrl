@@ -36,7 +36,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.WhenThisEnters(label, func(g *game.Game, item *game.StackItem) error {
+			effects.TriggerWithPurpose(effects.Targeting(effects.WhenThisEnters(label, func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
 				victim := effects.FirstLegalBattlefieldTarget(ctx)
 				if victim == uuid.Nil {
@@ -60,7 +60,7 @@ func init() {
 				}
 				return nil
 			}),
-				effects.TargetPermanent("target nonland permanent an opponent controls", effects.Nonland(), effects.OpponentControls())),
+				effects.TargetPermanent("target nonland permanent an opponent controls", effects.Nonland(), effects.OpponentControls())), game.Purpose{ExilesUntilLeaves: true}),
 		},
 	})
 }

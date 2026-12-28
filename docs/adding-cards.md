@@ -5061,8 +5061,8 @@ why thirteen X-creatures and sunburst used to put their counters on in
 `OnResolve` a beat before the permanent existed and each declared a
 caveat saying so. The engine now seeds the clause onto the entry event
 from the `StackItem` that is right there
-([game/entry_counters.go](../server/internal/game/entry_counters.go)), one
-line after escape's `applyAltCostEntryCountersLocked`, so a card file
+([game/entry_counters.go](../server/internal/game/entry_counters.go)), together
+with escape's and sunburst's counters (`ownEntryCountersLocked`), so a card file
 declares arithmetic over `game.CastCounts` — `X`, `Kicked`,
 `ColorsSpent`, `ManaSpent` (CR 601.2h's "the amount of mana spent to cast
 it", #1735), `Delved` — and nothing else. Constructors:
@@ -17443,8 +17443,9 @@ Effect: createRoleOnThis(RoleRoyal),                      // "…attached to thi
 The shared bodies are in
 [role_effects.go](../server/internal/cards/effects/role_effects.go).
 `CreateRoleToken` creates nothing for a host that is no longer a
-creature on the battlefield, so a target that left in response needs no
-special case (CR 608.2b).
+creature on the battlefield, or that the Role can't enchant (protection
+from its color, "can't be enchanted"), so a target that left in response
+needs no special case (CR 608.2b, 303.4i).
 
 Two rules the engine already enforces, so a card file never repeats
 them:

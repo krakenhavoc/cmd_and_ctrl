@@ -6629,6 +6629,8 @@ frozenEntries[].event.cantBeRegenerated	bool
 frozenEntries[].event.cardId	custom(uuid.UUID)
 frozenEntries[].event.commanderAnswer	number:uint8
 frozenEntries[].event.conniveExtraDraws	number:int
+frozenEntries[].event.copyExceptCounters	map:string
+frozenEntries[].event.copyExceptCounters{}	number:int
 frozenEntries[].event.copySource	custom(uuid.UUID)
 frozenEntries[].event.copySourcesChosen	array
 frozenEntries[].event.copySourcesChosen[]	custom(uuid.UUID)
@@ -42016,6 +42018,8 @@ movesAwaitingTokens[].cantBeRegenerated	bool
 movesAwaitingTokens[].cardId	custom(uuid.UUID)
 movesAwaitingTokens[].commanderAnswer	number:uint8
 movesAwaitingTokens[].conniveExtraDraws	number:int
+movesAwaitingTokens[].copyExceptCounters	map:string
+movesAwaitingTokens[].copyExceptCounters{}	number:int
 movesAwaitingTokens[].copySource	custom(uuid.UUID)
 movesAwaitingTokens[].copySourcesChosen	array
 movesAwaitingTokens[].copySourcesChosen[]	custom(uuid.UUID)
@@ -87710,6 +87714,8 @@ pendingChoices[].replacementResume.event.cantBeRegenerated	bool
 pendingChoices[].replacementResume.event.cardId	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.commanderAnswer	number:uint8
 pendingChoices[].replacementResume.event.conniveExtraDraws	number:int
+pendingChoices[].replacementResume.event.copyExceptCounters	map:string
+pendingChoices[].replacementResume.event.copyExceptCounters{}	number:int
 pendingChoices[].replacementResume.event.copySource	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.copySourcesChosen	array
 pendingChoices[].replacementResume.event.copySourcesChosen[]	custom(uuid.UUID)

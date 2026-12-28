@@ -54,7 +54,7 @@ var archdemonOfGreedCouldntSacrifice = game.RegisterPromptRunThen("prompt-run/ar
 		return nil
 	}
 	ctx := effects.KeyedContext(g, r.Carry[0], r.Source)
-	if err := effects.NothingIfGone(g.TapTargetForEffect(r.Source)); err != nil {
+	if err := (effects.TapTarget{Target: r.Source}).Apply(ctx); err != nil {
 		return err
 	}
 	return effects.DealDamage{Source: r.Source, Target: r.Carry[0], Amount: 9}.Apply(ctx)

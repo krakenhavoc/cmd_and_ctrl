@@ -66,7 +66,7 @@ func squadPayments(c *game.Card) int {
 	if c == nil {
 		return 0
 	}
-	return game.OptionalCostTimesPaid(*c, c.Provenance.OptionalCosts, SquadKey)
+	return game.OptionalCostTimesPaid(*c, c.PaidOptionalCosts(), SquadKey)
 }
 
 // Squad is the keyword's trigger: "When this creature enters, if its

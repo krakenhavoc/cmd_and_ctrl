@@ -31,9 +31,9 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.WhenThisEnters("Werefox Bodyguard — exile up to one other target non-Fox creature until this creature leaves the battlefield",
+			effects.TriggerWithPurpose(effects.Targeting(effects.WhenThisEnters("Werefox Bodyguard — exile up to one other target non-Fox creature until this creature leaves the battlefield",
 				effects.ExileChosenTargetUntilThisLeaves("Werefox Bodyguard — the exiled creature returns when Werefox Bodyguard leaves the battlefield")),
-				effects.Another(effects.TargetCreature("up to one other target non-Fox creature", effects.Not(effects.OfSubtype("Fox"))).WithCount(0, 1))),
+				effects.Another(effects.TargetCreature("up to one other target non-Fox creature", effects.Not(effects.OfSubtype("Fox"))).WithCount(0, 1))), game.Purpose{ExilesUntilLeaves: true}),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}{W}, Sacrifice this creature: You gain 2 life.",

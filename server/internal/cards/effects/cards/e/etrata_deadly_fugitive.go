@@ -78,7 +78,7 @@ func etrataAssassinHitAnOpponent(ev game.Event, source *game.Card, _ game.Charac
 // face-down creature as the source (the object that has the ability).
 func etrataTurnFaceUpOrCast(g *game.Game, item *game.StackItem) error {
 	self := item.SourceCardID
-	if !effects.OnBattlefield(g, self) {
+	if !effects.SourceIsStillThisPermanent(g, item) {
 		return nil
 	}
 	if g.TurnFaceUpForEffect(self, item.Controller, self) {

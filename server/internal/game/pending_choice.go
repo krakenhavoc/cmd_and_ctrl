@@ -2360,7 +2360,7 @@ func (g *Game) ResolveManaChoice(choiceID, chooserID uuid.UUID, color string) er
 	// #5644: this pick was the output of a mana ability, which has now
 	// finished resolving unless it still has a pick open. Before the
 	// triggered mana abilities below, which resolve after it.
-	g.manaAbilityPickAnsweredLocked(run, actor, source, runLabel, runBase, len(colors))
+	g.manaAbilityPickAnsweredLocked(run, actor, source, runLabel, runBase, len(colors), tapped)
 	// #763, CR 605.1b / 605.4a: the second of the three production
 	// sites, and the ONLY one that knows the colour a
 	// Birds-of-Paradise-style source produced — which is what "one

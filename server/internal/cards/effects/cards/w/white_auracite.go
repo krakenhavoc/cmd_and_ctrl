@@ -28,6 +28,7 @@ func init() {
 			AppliesTo: effects.B06SelfETB,
 			Targets:   effects.TargetPermanent("target nonland permanent an opponent controls", effects.Nonland(), effects.OpponentControls()),
 			Key:       "White Auracite — exile target nonland permanent an opponent controls until this artifact leaves the battlefield",
+			Purpose:   game.Purpose{ExilesUntilLeaves: true},
 			Effect:    effects.ExileChosenTargetUntilThisLeaves("White Auracite — the exiled card returns when White Auracite leaves the battlefield"),
 		}},
 		ManaAbilities: []effects.ManaAbility{{

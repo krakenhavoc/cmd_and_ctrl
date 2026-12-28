@@ -13,9 +13,9 @@ import (
 //	"Whenever an opponent taps an artifact for mana, gain control of that
 //	 artifact until the end of your next turn."
 //
-// Manabarbs' watch (EventManaAbilityActivated, emitted for a manual
-// activation and the auto-tapper alike) narrowed to an artifact that is now
-// tapped and an activating player who is an opponent: "taps … for mana" is
+// Manabarbs' watch (EventManaAbilityResolved, emitted for a manual
+// activation and the auto-tapper alike) narrowed to an artifact tapped for
+// mana that is still on the battlefield and an activating player who is an opponent: "taps … for mana" is
 // a mana ability with a tap in its cost, and a Treasure sacrificed for its
 // mana is gone before the trigger can take it. The trigger is not a mana
 // ability, so it uses the stack (CR 605.5a).
@@ -35,14 +35,13 @@ func init() {
 		Name:         "Treasure Nabber",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{{
-			Watches: []game.EventKind{game.EventManaAbilityActivated},
+			Watches: []game.EventKind{game.EventManaAbilityResolved},
 			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				if ev.Kind != game.EventManaAbilityActivated || ev.Source == uuid.Nil || ev.Actor == uuid.Nil ||
-					source == nil || !g.IsOpponent(source.Controller, ev.Actor) { // tap73 (#8696): CR 102.3, a teammate is no opponent
+				if source == nil || !g.IsOpponent(source.Controller, ev.Actor) { // tap73 (#8696): CR 102.3, a teammate is no opponent
 					return false
 				}
-				c, ok := g.LookupCardForEffect(ev.Source)
-				return ok && c.IsArtifact() && c.Tapped && effects.OnBattlefield(g, c.InstanceID)
+				c, ok := g.PermanentTappedForManaForEffect(ev)
+				return ok && c.IsArtifact() && effects.OnBattlefield(g, c.InstanceID)
 			},
 			Key: label,
 			// tap55 (#8386, #8387): the auto-tapper ranks this tap as it costs.

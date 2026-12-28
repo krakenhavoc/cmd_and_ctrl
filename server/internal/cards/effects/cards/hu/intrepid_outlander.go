@@ -13,9 +13,8 @@ import (
 //	 creatures with total power 6 or greater this combat, venture into
 //	 the dungeon."
 //
-// Pack tactics is Werewolf Pack Leader's intervening "if" (CR 603.4):
-// the attacking power is read as the ability triggers and again, over
-// the same declaration, as it resolves.
+// The attackers' total power is read as the attack is declared
+// (effects.S82AfrB09PackTactics).
 //
 // No simplification.
 func init() {
@@ -26,16 +25,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"reach"},
 		Triggered: []game.TriggeredAbility{
-			effects.TriggerWithPurpose(effects.On(game.EventAttack, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				return ev.CardID == source.InstanceID && ev.Actor == source.Controller &&
-					effects.PackTacticsAttackingPower(g, source.Controller) >= 6
-			}, label, func(g *game.Game, item *game.StackItem) error {
-				ctx := effects.NewContext(g, item)
-				if effects.PackTacticsTotalPower(g, item.Controller, ctx.Trigger().Event.Batch) < 6 {
-					return nil
-				}
-				return effects.VentureIntoTheDungeon{}.Apply(ctx)
-			}),
+			effects.TriggerWithPurpose(effects.S82AfrB09PackTactics(label, effects.Do(effects.VentureIntoTheDungeon{})),
 				game.Purpose{Fires: game.FiresSelfAttacks, FiresIf: game.FiresIfPackTactics, Ventures: 1}),
 		},
 	})

@@ -28,8 +28,9 @@ func init() {
 				AppliesTo: effects.Self,
 				Targets: effects.TargetCreature("target tapped creature an opponent controls",
 					effects.OpponentControls(), effects.B751Tapped()),
-				Key:    "Seal Away — exile target tapped creature an opponent controls",
-				Effect: effects.ExileChosenTargetUntilThisLeaves("Seal Away — the exiled creature returns when the enchantment leaves the battlefield"),
+				Key:     "Seal Away — exile target tapped creature an opponent controls",
+				Purpose: game.Purpose{ExilesUntilLeaves: true},
+				Effect:  effects.ExileChosenTargetUntilThisLeaves("Seal Away — the exiled creature returns when the enchantment leaves the battlefield"),
 			},
 		},
 	})

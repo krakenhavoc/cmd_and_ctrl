@@ -18,6 +18,7 @@ import (
 // leaves, tokens ceasing to exist.
 func init() {
 	exile := effects.WhenThisEnters("Grasp of Fate — exile a nonland permanent of each opponent until it leaves", effects.CmdrB1GraspExileEach)
+	exile.Purpose.ExilesUntilLeaves = true
 	exile.Targets = effects.PerOpponentClauses(game.MaxOpponents, "nonland permanent", effects.Nonland())
 	effects.Register(effects.Spec{
 		OracleID:     "1b26a54f-6c27-4940-b77e-2a66175c5eff",

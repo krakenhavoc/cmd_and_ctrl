@@ -31,10 +31,10 @@ func init() {
 		Purpose:         game.Purpose{Answers: game.AnswerRemove},
 		PrintedKeywords: []string{"flash"},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.WhenThisEnters("Prayer of Binding — exile up to one target nonland permanent an opponent controls until this enchantment leaves the battlefield; you gain 2 life",
+			effects.TriggerWithPurpose(effects.Targeting(effects.WhenThisEnters("Prayer of Binding — exile up to one target nonland permanent an opponent controls until this enchantment leaves the battlefield; you gain 2 life",
 				effects.ExileChosenTargetUntilThisLeavesThenGainLife(
 					"Prayer of Binding — the exiled permanent returns when Prayer of Binding leaves the battlefield", 2)),
-				effects.TargetPermanent("up to one target nonland permanent an opponent controls", effects.Nonland(), effects.OpponentControls()).WithCount(0, 1)),
+				effects.TargetPermanent("up to one target nonland permanent an opponent controls", effects.Nonland(), effects.OpponentControls()).WithCount(0, 1)), game.Purpose{ExilesUntilLeaves: true}),
 		},
 	})
 }

@@ -90,9 +90,13 @@ func B20ArtifactEntered(ev game.Event, g *game.Game) bool {
 }
 
 // B20LandTappedForMana is Manabarbs' "whenever a player taps a land for
-// mana": a mana ability with {T} in its cost was activated (the manual
-// activation and the auto-tapper both announce it) and its source is a
-// land. A mana ability with no {T} does not tap the land for mana. A
+// mana": a mana ability of a land with {T} in its cost resolved and made
+// mana (EventManaAbilityResolved, which the manual activation, the answered
+// colour pick and the auto-tapper all announce). A mana ability with no {T}
+// does not tap the land for mana, nor does one that made none: "To tap a
+// land for mana is to activate one of that land's mana abilities that has
+// {T} in its activation cost and produces mana as it resolves" (Burning
+// Earth's 2013-07-01 ruling). A Gaea's Cradle with no creatures is not. A
 // land the same cost sacrificed (Crystal Vein) was still tapped for
 // mana, so it is read as it was on the battlefield.
 func B20LandTappedForMana(ev game.Event, g *game.Game) bool {

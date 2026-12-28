@@ -24,9 +24,9 @@ func init() {
 		Name:         "Isolation Zone",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.WhenThisEnters("Isolation Zone — exile target creature or enchantment an opponent controls until this enchantment leaves the battlefield",
+			effects.TriggerWithPurpose(effects.Targeting(effects.WhenThisEnters("Isolation Zone — exile target creature or enchantment an opponent controls until this enchantment leaves the battlefield",
 				effects.ExileChosenTargetUntilThisLeaves("Isolation Zone — the exiled permanent returns when Isolation Zone leaves the battlefield")),
-				effects.TargetPermanent("target creature or enchantment an opponent controls", effects.Or(effects.Creature(), effects.Enchantment()), effects.OpponentControls())),
+				effects.TargetPermanent("target creature or enchantment an opponent controls", effects.Or(effects.Creature(), effects.Enchantment()), effects.OpponentControls())), game.Purpose{ExilesUntilLeaves: true}),
 		},
 	})
 }

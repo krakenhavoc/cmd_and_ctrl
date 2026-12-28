@@ -33,7 +33,7 @@ func conniveThenReflexive(key, label string, body game.BodyRef) func(g *game.Gam
 				nonland++
 			}
 		}
-		if nonland > 0 && OnBattlefield(g, creature) {
+		if nonland > 0 && conniveCounterLands(g, creature) {
 			if err := g.AddCounterForEffect(creature, game.CounterPlusOne, nonland); err != nil {
 				return err
 			}

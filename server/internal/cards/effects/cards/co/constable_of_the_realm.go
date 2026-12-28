@@ -35,7 +35,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"renown 2"},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(trig, effects.Another(effects.TargetPermanent("up to one other target nonland permanent", effects.Nonland()).WithCount(0, 1))),
+			effects.TriggerWithPurpose(effects.Targeting(trig, effects.Another(effects.TargetPermanent("up to one other target nonland permanent", effects.Nonland()).WithCount(0, 1))), game.Purpose{ExilesUntilLeaves: true}),
 		},
 	})
 }

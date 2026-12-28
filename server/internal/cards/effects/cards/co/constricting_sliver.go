@@ -22,9 +22,9 @@ const constrictingSliverGrant = "constricting-sliver/exile"
 // No simplification.
 func init() {
 	const label = "Constricting Sliver — you may exile target creature an opponent controls until this creature leaves the battlefield"
-	t := effects.Targeting(effects.WhenThisEnters(label,
+	t := effects.TriggerWithPurpose(effects.Targeting(effects.WhenThisEnters(label,
 		effects.ExileChosenTargetUntilThisLeaves("Constricting Sliver — the exiled creature returns when this creature leaves the battlefield")),
-		effects.TargetCreature("target creature an opponent controls", effects.OpponentControls()))
+		effects.TargetCreature("target creature an opponent controls", effects.OpponentControls())), game.Purpose{ExilesUntilLeaves: true})
 	t.OptionalPrompt = &game.TriggerOptionalPrompt{Question: "Exile target creature an opponent controls until this creature leaves the battlefield?"}
 	effects.Register(effects.Spec{
 		OracleID:     "fd26f893-6f45-44df-aa4e-c919fc118aff",

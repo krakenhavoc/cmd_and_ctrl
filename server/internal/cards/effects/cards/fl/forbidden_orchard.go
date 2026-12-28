@@ -15,7 +15,7 @@ import (
 // A five-colour land whose drawback is a political gift: every tap
 // hands one opponent of your choice a 1/1. The mana ability is City of
 // Brass's ("any color", so no commander-identity narrowing); the
-// trigger watches EventManaAbilityActivated — which the engine emits
+// trigger watches EventManaAbilityResolved — which the engine emits
 // for a manual activation and for the auto-tapper alike — rather than
 // the tap event, because "tap this land FOR MANA" is narrower than
 // "becomes tapped" (City of Brass watches the wider one, as printed).
@@ -37,9 +37,14 @@ func init() {
 			TriggerActsOnOpponent: true,
 		}},
 		Triggered: []game.TriggeredAbility{{
-			Watches: []game.EventKind{game.EventManaAbilityActivated},
-			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-				return ev.Source == source.InstanceID
+			Watches: []game.EventKind{game.EventManaAbilityResolved},
+			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+				// "You": another player can tap this land for mana (Piracy).
+				if ev.Source != source.InstanceID || ev.Actor != source.Controller {
+					return false
+				}
+				_, ok := g.PermanentTappedForManaForEffect(ev)
+				return ok
 			},
 			Targets: effects.TargetPlayer("target opponent", effects.Opponent()),
 			Purpose: effects.ForTargets(game.TargetPurpose{Slot: 0, Tokens: 1}),

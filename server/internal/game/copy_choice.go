@@ -325,10 +325,8 @@ func (g *Game) ResolveCopyTarget(choiceID, chooserID, cardID uuid.UUID) error {
 			// read what is being copied (CopySourceForEffect) — Superior
 			// Spider-Man's "When you do, exile that card".
 			ev.copySourceID = cardID
-			if sel := chosen.effect.CopySelector; sel != nil && sel.Except != nil {
-				sel.Except(ev, &values, g, chosen.source)
-			}
-			ev.EntersAsCopyOf = &values
+			g.applyCopyExceptLocked(ev, chosen, &values)
+			g.wearEntryCopyLocked(ev, values, false)
 			ev.copyUntilEndOfTurn = chosen.effect.CopySelector != nil && chosen.effect.CopySelector.UntilEndOfTurn
 			ev.copyUntilTurnedFaceDown = chosen.effect.CopySelector != nil && chosen.effect.CopySelector.UntilTurnedFaceDown
 			if sel := chosen.effect.CopySelector; sel != nil && sel.AddChosenColors {
@@ -354,6 +352,31 @@ func (g *Game) ResolveCopyTarget(choiceID, chooserID, cardID uuid.UUID) error {
 	// entry still owes its caller an answer — a search its shuffle, a
 	// simultaneous entry (#1322) the rest of its batch.
 	return g.finishSettledReplacementLocked(ev, out)
+}
+
+// applyCopyExceptLocked runs the card's except clause over the values being
+// copied, and records on the event the counters the clause gave the entry
+// ("except it enters with an additional +1/+1 counter on it"). Those are an
+// additional effect and not part of the copy (CR 707.9e), so a later copy effect
+// over the same entry takes them off again (enterAsCopyLocked).
+//
+// Caller must hold g.mu.
+func (g *Game) applyCopyExceptLocked(ev *ReplacementEvent, chosen activeReplacement, values *PrintedValues) {
+	sel := chosen.effect.CopySelector
+	if sel == nil || sel.Except == nil {
+		return
+	}
+	before := copyStringIntMap(ev.EntersWithCounters)
+	sel.Except(ev, values, g, chosen.source)
+	added := map[string]int{}
+	for name, n := range ev.EntersWithCounters {
+		if n > before[name] {
+			added[name] = n - before[name]
+		}
+	}
+	// A fresh map: an undo snapshot taken while the entry was paused shares
+	// the old one.
+	ev.copyExceptCounters = added
 }
 
 // CopyUseTokens is PendingChoice.CopyUse for a copy_target asked inside a
@@ -398,7 +421,6 @@ func copyUseOf(ev *ReplacementEvent, sel *CopySelector) string {
 //
 // Caller must hold g.mu, with the effect already marked applied.
 func (g *Game) copyOfTwoStepLocked(ev *ReplacementEvent, chosen activeReplacement, chooser, cardID uuid.UUID) bool {
-	sel := chosen.effect.CopySelector
 	first := ev.copySourceID
 	if first == uuid.Nil {
 		if cardID == uuid.Nil || !g.copyCandidateStillLegalLocked(ev, chosen, cardID) {
@@ -437,10 +459,8 @@ func (g *Game) copyOfTwoStepLocked(ev *ReplacementEvent, chosen activeReplacemen
 	values := SingleFacedCopiableValuesOf(src)
 	power := g.PowerAnywhereForEffect(other)
 	ev.copySourceID = first
-	if sel.Except != nil {
-		sel.Except(ev, &values, g, chosen.source)
-	}
-	ev.EntersAsCopyOf = &values
+	g.applyCopyExceptLocked(ev, chosen, &values)
+	g.wearEntryCopyLocked(ev, values, false)
 	if power > 0 {
 		ev.AddCounterAtETB(CounterPlusOne, power)
 	}
@@ -463,7 +483,6 @@ func (g *Game) copyOfTwoStepLocked(ev *ReplacementEvent, chosen activeReplacemen
 //
 // Caller must hold g.mu, with the effect already marked applied.
 func (g *Game) copyOfSeveralStepLocked(ev *ReplacementEvent, chosen activeReplacement, chooser, cardID uuid.UUID) bool {
-	sel := chosen.effect.CopySelector
 	want := g.EntryCastCountsForEffect(ev).X
 	if cardID == uuid.Nil || want <= 0 || slices.Contains(ev.copySourcesChosen, cardID) ||
 		!g.copyCandidateStillLegalLocked(ev, chosen, cardID) {
@@ -503,10 +522,8 @@ func (g *Game) copyOfSeveralStepLocked(ev *ReplacementEvent, chosen activeReplac
 	}
 	values := combinedValues(vals)
 	ev.copySourceID = ids[0]
-	if sel.Except != nil {
-		sel.Except(ev, &values, g, chosen.source)
-	}
-	ev.EntersAsCopyOf = &values
+	g.applyCopyExceptLocked(ev, chosen, &values)
+	g.wearEntryCopyLocked(ev, values, false)
 	return false
 }
 

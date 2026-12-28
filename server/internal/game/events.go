@@ -1097,8 +1097,10 @@ const (
 	// route: the hand click, the answered colour pick, the auto-tapper
 	// and a triggered mana ability (mana_ability_resolved.go). What
 	// "whenever a mana ability of this creature resolves" watches
-	// (Tyvar the Bellicose), and written only while a permanent on the
-	// battlefield has an ability watching it.
+	// (Tyvar the Bellicose), and, with TapSymbol set and an Amount, what
+	// "whenever a player taps a land for mana" watches (Manabarbs).
+	// Written only while a permanent on the battlefield, a face-up scheme
+	// or a face-up plane has an ability watching it.
 	EventManaAbilityResolved EventKind = "mana_ability_resolved"
 
 	// EventManaAdded — one mana token landed in a player's pool.
@@ -2513,7 +2515,9 @@ type Event struct {
 	// whose cost includes the {T} symbol (CR 107.5): Haunting Wind's,
 	// Powerleech's and Artifact Possession's "activates an [artifact's]
 	// ability without {T} in its activation cost" read its absence. Stamped at
-	// the announcement for Exhaust's reason. False on every other event.
+	// the announcement for Exhaust's reason. An EventManaAbilityResolved
+	// carries it too, for "whenever a player taps a land for mana"
+	// (Manabarbs). False on every other event.
 	// Additive within schema v9 (S82 OLD b885, b886, b887).
 	TapSymbol bool `json:"tap_symbol,omitempty"`
 

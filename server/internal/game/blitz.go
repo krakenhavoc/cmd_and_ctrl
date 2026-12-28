@@ -49,12 +49,6 @@ func init() {
 // BlitzSacrificeBody is the delayed sacrifice's body, for tests.
 func BlitzSacrificeBody() BodyRef { return blitzSacrificeBody }
 
-// applyBlitzLocked is the alternative cost's entry clause. Caller must
-// hold g.mu.
-func (g *Game) applyBlitzLocked(card Card, item *StackItem, alt *AlternativeCost) {
-	g.ApplyBlitzRidersForEffect(card.InstanceID, item.Controller, card.Name+" — "+alt.Label+", sacrifice it")
-}
-
 // ApplyBlitzRidersForEffect gives the permanent `cardID` haste and "When
 // this creature dies, draw a card." for as long as it remains on the
 // battlefield, and schedules a delayed trigger, controlled by
@@ -62,6 +56,15 @@ func (g *Game) applyBlitzLocked(card Card, item *StackItem, alt *AlternativeCost
 // step. `label` names the delayed trigger. A permanent that is not on
 // the battlefield gets nothing (CR 611.2b). Caller must hold g.mu.
 func (g *Game) ApplyBlitzRidersForEffect(cardID, controller uuid.UUID, label string) {
+	g.applyBlitzHasteAndDrawLocked(cardID)
+	g.scheduleBlitzSacrificeLocked(cardID, controller, label)
+}
+
+// applyBlitzHasteAndDrawLocked is the half that is the permanent's own
+// ability: "As long as this permanent's blitz cost was paid, it has haste and
+// 'When this permanent is put into a graveyard from the battlefield, draw a
+// card.'" Caller must hold g.mu.
+func (g *Game) applyBlitzHasteAndDrawLocked(cardID uuid.UUID) {
 	live, ok := g.battlefieldCardLocked(cardID)
 	if !ok {
 		return
@@ -70,6 +73,16 @@ func (g *Game) ApplyBlitzRidersForEffect(cardID, controller uuid.UUID, label str
 		g.RegisterScopedEffectForEffect(live.InstanceID,
 			[]AffectedObject{PinObject(live.InstanceID, live.EnteredBattlefieldAt)},
 			[]Mod{AddKeywordsMod("haste"), GrantAbilitiesMod(BlitzDrawGrant)}, d, blitzRidersLabel)
+	}
+}
+
+// scheduleBlitzSacrificeLocked is the half that is the spell's: "sacrifice the
+// permanent this spell becomes at the beginning of the next end step". Caller
+// must hold g.mu.
+func (g *Game) scheduleBlitzSacrificeLocked(cardID, controller uuid.UUID, label string) {
+	live, ok := g.battlefieldCardLocked(cardID)
+	if !ok {
+		return
 	}
 	g.ScheduleDelayedTriggerForEffect(DelayedTrigger{
 		Controller:   controller,

@@ -34,9 +34,9 @@ func init() {
 		Name:         "Mysterious Limousine",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(
+			effects.TriggerWithPurpose(effects.Targeting(
 				effects.WhenThisEntersOrAttacks(mysteriousLimousineKey, mysteriousLimousineExile),
-				effects.Another(effects.UpToOneTargetCreature("up to one other target creature"))),
+				effects.Another(effects.UpToOneTargetCreature("up to one other target creature"))), game.Purpose{ExilesUntilLeaves: true}),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Crew 2",

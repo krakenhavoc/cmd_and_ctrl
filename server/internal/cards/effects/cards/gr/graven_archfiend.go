@@ -27,7 +27,7 @@ func init() {
 	when := enters.AppliesTo
 	enters.AppliesTo = func(ev game.Event, source *game.Card, ch game.Characteristic, g *game.Game) bool {
 		return (when == nil || when(ev, source, ch, g)) && source != nil &&
-			game.OptionalCostTimesPaid(*source, source.Provenance.OptionalCosts, effects.OptionalAdditionalCostKey) > 0
+			game.OptionalCostTimesPaid(*source, source.PaidOptionalCosts(), effects.OptionalAdditionalCostKey) > 0
 	}
 	effects.Register(effects.Spec{
 		OracleID:        "ba3f0051-ccd9-4b45-a1de-76c982935cbd",

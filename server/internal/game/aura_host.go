@@ -77,8 +77,10 @@ import (
 //     is attached by the stack-site finisher (entry_choice.go);
 //   - the entering card is an Aura with a catalogued enchant clause. An
 //     uncatalogued Aura is a manual object in this sandbox and is left
-//     alone, as attachmentLegalLocked leaves it; a Role token has no
-//     clause and is created attached by its own effect.
+//     alone, as attachmentLegalLocked leaves it. A Role token has its
+//     own "enchant creature": the effect that creates one names its host
+//     (auraHostFixed), and a copy of a Role (Yenna, Redtooth Regent) is
+//     asked about like any other Aura.
 //
 // An effect that NAMES the host ("put it onto the battlefield attached
 // to Light-Paws", Gift of Immortality, Mantle of the Ancients, a copy of
@@ -163,7 +165,7 @@ func (g *Game) enteringAuraLocked(ev *ReplacementEvent) (Card, *TargetSpec, bool
 	if found && ev.EntersAsCopyOf != nil {
 		card.applyCopy(*ev.EntersAsCopyOf, Card{})
 	}
-	if !found || !card.IsAura() || card.IsRole() || card.IsCreature() {
+	if !found || !card.IsAura() || card.IsCreature() {
 		return Card{}, nil, false
 	}
 	spec := TargetSpecFor(catalogKeyOf(&card))

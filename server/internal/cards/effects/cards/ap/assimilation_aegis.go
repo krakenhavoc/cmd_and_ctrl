@@ -45,10 +45,10 @@ func init() {
 		Name:         "Assimilation Aegis",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(
+			effects.TriggerWithPurpose(effects.Targeting(
 				effects.WhenThisEnters(AssimilationAegisExileKey, assimilationAegisExile),
 				effects.UpToOneTargetCreature("up to one target creature"),
-			),
+			), game.Purpose{ExilesUntilLeaves: true}),
 			effects.AboutEventTarget(effects.On(game.EventAttach, effects.ThisBecameAttachedToACreature,
 				"Assimilation Aegis — the creature becomes a copy of a creature card exiled with it",
 				assimilationAegisCopy)),

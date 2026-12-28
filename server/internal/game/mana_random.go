@@ -109,12 +109,12 @@ func manaRandomDieRolled(g *Game, o TailOutcome) error {
 	}
 	face, ok := g.manaRandomFaceLocked(o.Tail.Source, label, false)
 	if !ok || len(o.Rolls) == 0 {
-		g.emitManaAbilityResolvedLocked(o.Tail.Player, o.Tail.Source, label, 0)
+		g.emitManaAbilityResolvedLocked(o.Tail.Player, o.Tail.Source, label, 0, false)
 		return nil
 	}
 	result := o.Rolls[0] + o.RollModifier
 	if result < 1 || result > len(face) {
-		g.emitManaAbilityResolvedLocked(o.Tail.Player, o.Tail.Source, label, 0)
+		g.emitManaAbilityResolvedLocked(o.Tail.Player, o.Tail.Source, label, 0, false)
 		return nil
 	}
 	g.applyManaRandomFaceLocked(o.Tail.Player, o.Tail.Source, label, face[result-1], len(o.Tail.Nums) > 0 && o.Tail.Nums[0] == 1)
@@ -129,7 +129,7 @@ func manaRandomCoinCalled(g *Game, r CoinFlipped) error {
 	}
 	faces, ok := g.manaRandomFaceLocked(r.Source, label, true)
 	if !ok || len(r.Result.Won) == 0 || len(faces) < 2 {
-		g.emitManaAbilityResolvedLocked(r.Flipper, r.Source, label, 0)
+		g.emitManaAbilityResolvedLocked(r.Flipper, r.Source, label, 0, false)
 		return nil
 	}
 	i := 0
@@ -194,7 +194,7 @@ func (g *Game) applyManaRandomFaceLocked(playerID, cardID uuid.UUID, label strin
 			colors = g.produceManaLocked(p, cardID, fixed, nil, nil, g.manaSourceKindsLocked(cardID), true, nil)
 		}
 	}
-	g.emitManaAbilityResolvedLocked(playerID, cardID, label, len(colors))
+	g.emitManaAbilityResolvedLocked(playerID, cardID, label, len(colors), tapped)
 	if len(colors) > 0 {
 		if card, ok := g.permanentTappedForManaLocked(cardID); ok && tapped {
 			g.fireManaTriggersLocked(ManaProduced{Source: card, Controller: playerID, Colors: colors}, nil, nil)

@@ -51,9 +51,11 @@ import (
 // emitManaAbilityResolvedLocked announces that a mana ability of `source`
 // finished resolving and produced `amount` mana. `actor` is the player
 // who activated it, or for a triggered mana ability the player whose
-// pool its mana went to. Nothing is written when no permanent watches
-// the kind. Caller must hold g.mu in write mode, with the layers current.
-func (g *Game) emitManaAbilityResolvedLocked(actor, source uuid.UUID, label string, amount int) {
+// pool its mana went to. `tapped` is whether the ability had {T} in its
+// cost, for "whenever a player taps a land for mana" (Manabarbs), which a
+// Gaea's Cradle tapped for no mana does not meet. Nothing is written when nothing watches the
+// kind. Caller must hold g.mu in write mode, with the layers current.
+func (g *Game) emitManaAbilityResolvedLocked(actor, source uuid.UUID, label string, amount int, tapped bool) {
 	if !g.battlefieldWatchesLocked(EventManaAbilityResolved) {
 		return
 	}
@@ -67,6 +69,8 @@ func (g *Game) emitManaAbilityResolvedLocked(actor, source uuid.UUID, label stri
 		CardID: source,
 		Label:  label,
 		Amount: amount,
+
+		TapSymbol: tapped,
 	})
 }
 
@@ -76,7 +80,7 @@ func (g *Game) emitManaAbilityResolvedLocked(actor, source uuid.UUID, label stri
 // ability is still open the count moves onto it; the last one announces
 // EventManaAbilityResolved with the total. The answered pick is already
 // off the queue. Caller must hold g.mu in write mode.
-func (g *Game) manaAbilityPickAnsweredLocked(run string, actor, source uuid.UUID, label string, base, added int) {
+func (g *Game) manaAbilityPickAnsweredLocked(run string, actor, source uuid.UUID, label string, base, added int, tapped bool) {
 	if run == "" {
 		return
 	}
@@ -86,7 +90,7 @@ func (g *Game) manaAbilityPickAnsweredLocked(run string, actor, source uuid.UUID
 			return
 		}
 	}
-	g.emitManaAbilityResolvedLocked(actor, source, label, base+added)
+	g.emitManaAbilityResolvedLocked(actor, source, label, base+added, tapped)
 }
 
 // manaTriggerResolvedLocked is fireManaTriggersLocked's announcement for
@@ -104,7 +108,7 @@ func (g *Game) manaTriggerResolvedLocked(playerID, source uuid.UUID, label strin
 	}
 	added := p.ManaPool.Total() - poolBefore
 	if choicesBefore >= len(g.PendingChoices) {
-		g.emitManaAbilityResolvedLocked(playerID, source, label, added)
+		g.emitManaAbilityResolvedLocked(playerID, source, label, added, false)
 		return
 	}
 	run := uuid.NewString()

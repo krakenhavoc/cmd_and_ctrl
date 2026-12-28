@@ -45,7 +45,7 @@ func init() {
 				effects.AddsOneManaOfAnyTypeProduced()),
 		},
 		Triggered: []game.TriggeredAbility{{
-			Watches: []game.EventKind{game.EventManaAbilityActivated},
+			Watches: []game.EventKind{game.EventManaAbilityResolved},
 			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				// tap73 (#8696): CR 102.3's opponent, so a teammate's tap is not one.
 				return effects.B20LandTappedForMana(ev, g) && g.IsOpponent(source.Controller, ev.Actor)

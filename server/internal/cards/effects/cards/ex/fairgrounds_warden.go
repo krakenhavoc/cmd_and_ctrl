@@ -22,9 +22,9 @@ func init() {
 		Name:         "Fairgrounds Warden",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.WhenThisEnters("Fairgrounds Warden — exile target creature an opponent controls until this creature leaves the battlefield",
+			effects.TriggerWithPurpose(effects.Targeting(effects.WhenThisEnters("Fairgrounds Warden — exile target creature an opponent controls until this creature leaves the battlefield",
 				effects.ExileChosenTargetUntilThisLeaves("Fairgrounds Warden — the exiled creature returns when Fairgrounds Warden leaves the battlefield")),
-				effects.TargetCreature("target creature an opponent controls", effects.OpponentControls())),
+				effects.TargetCreature("target creature an opponent controls", effects.OpponentControls())), game.Purpose{ExilesUntilLeaves: true}),
 		},
 	})
 }

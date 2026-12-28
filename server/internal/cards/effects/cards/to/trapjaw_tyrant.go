@@ -25,9 +25,9 @@ func init() {
 		Name:         "Trapjaw Tyrant",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.Cmdr2B08EnrageTrigger("Trapjaw Tyrant — Enrage: exile target creature an opponent controls until this creature leaves the battlefield",
+			effects.TriggerWithPurpose(effects.Targeting(effects.Cmdr2B08EnrageTrigger("Trapjaw Tyrant — Enrage: exile target creature an opponent controls until this creature leaves the battlefield",
 				effects.ExileChosenTargetUntilThisLeaves("Trapjaw Tyrant — the exiled creature returns when Trapjaw Tyrant leaves the battlefield")),
-				effects.TargetCreature("target creature an opponent controls", effects.OpponentControls())),
+				effects.TargetCreature("target creature an opponent controls", effects.OpponentControls())), game.Purpose{ExilesUntilLeaves: true}),
 		},
 	})
 }

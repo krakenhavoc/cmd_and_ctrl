@@ -27,7 +27,7 @@ func init() {
 		Name:         "Ixalan's Binding",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.WhenThisEnters("Ixalan's Binding — exile target nonland permanent an opponent controls until this enchantment leaves the battlefield",
+			effects.TriggerWithPurpose(effects.Targeting(effects.WhenThisEnters("Ixalan's Binding — exile target nonland permanent an opponent controls until this enchantment leaves the battlefield",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
 					for _, t := range ctx.LegalTargets() {
@@ -39,7 +39,7 @@ func init() {
 					}
 					return nil
 				}),
-				effects.TargetPermanent("target nonland permanent an opponent controls", effects.Nonland(), effects.OpponentControls())),
+				effects.TargetPermanent("target nonland permanent an opponent controls", effects.Nonland(), effects.OpponentControls())), game.Purpose{ExilesUntilLeaves: true}),
 		},
 		CastRestrictions: []game.CastRestriction{effects.OpponentsCantCastSpellsNamedLikeTheExiledCard()},
 	})

@@ -3181,6 +3181,10 @@ export interface StackItemView {
   // spell is on the stack, so the overlay reads the labels off the
   // item rather than printing raw indexes.
   mode_labels?: string[];
+  // #9690: on a triggered item, the declared purpose of each chosen
+  // mode, in the order of `modes`; null for a mode that declares none.
+  // Bot data.
+  mode_purposes?: (PurposeView | null)[];
   // ADR 0202 (CR 702.47a): the cards whose text was spliced onto this
   // spell, in the order that text happens. Their targets are in
   // `targets`, each with `splice` naming its text.

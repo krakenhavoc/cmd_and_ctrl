@@ -10202,6 +10202,9 @@ About 187 card bodies act on that ID without asking. 141 of them go through a pr
    the damage") sets `SubjectIsEventSource`, and the body asks `ctx.EventSourceHere`. `AboutEventTarget` ("the creature
    dealt damage", "the planeswalker it's attacking") pins the target in the item's `Params`, and the body asks
    `ctx.EventTargetHere`. Neither changes when the trigger triggers, and neither needs a new snapshot field.
+8. **An answer given while the ability resolves still knows its source.** `KeyedContext` now carries the object of the
+   ability that is resolving, so "sacrifice this" after a question leaves a new object alone (Eldrazi Monument). It
+   reads the resolving item the snapshot already keeps, so no field is new. A pick needs `AsGroupMember`, as in rule 3.
 
 ### What it costs
 
@@ -10236,6 +10239,8 @@ on the prompt (`CarryEventTarget`).
   trigger; a copied trigger; a delayed sacrifice; a v7 fixture whose trigger has no object; and a pick of the new object.
 - `that_permanent_unguarded_acts_test.go`: the direct calls, the event's source and target, the later abilities (with a
   save and restore) and a Contract whose creature changed controller and left.
+- `effects/tests/ms/new_object_trigger_test.go`: rule 8, each with the permanent left alone, back as a new
+  object, and back with a save and restore before the ability resolves and at each question.
 - `effects/tests/so/source_group_member_picks_test.go` and `source_trigger_subject_test.go`: the scans.
 
 **Back-out.** Dropping `IsNewTriggerSubject` from `IsNewSourceObject`, `B10Fight` and `AttachSourceForEffect` brings the

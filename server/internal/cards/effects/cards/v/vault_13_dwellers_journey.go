@@ -44,7 +44,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{Scry: 2},
 		Triggered: []game.TriggeredAbility{
-			effects.ChapterTriggerTargeting(1, effects.SagaChapterLabel(vault13Name, 1, exileText), vault13Clauses(), vault13Exile),
+			effects.TriggerWithPurpose(effects.ChapterTriggerTargeting(1, effects.SagaChapterLabel(vault13Name, 1, exileText), vault13Clauses(), vault13Exile), game.Purpose{ExilesUntilLeaves: true}),
 			effects.ChapterTrigger(2, effects.SagaChapterLabel(vault13Name, 2, "you gain 2 life and scry 2"),
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)

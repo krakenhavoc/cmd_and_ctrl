@@ -60,5 +60,5 @@ var rosecotKnightTake = effects.RegisterTake("choose-cards/rosecot-knight-take",
 		if len(res.Taken) > 0 {
 			return nil
 		}
-		return g.AddCounterForEffect(res.Source, game.CounterPlusOne, 1)
+		return effects.AddCounter{Target: res.Source, Kind: game.CounterPlusOne, N: 1}.Apply(effects.KeyedContext(g, res.Player, res.Source))
 	}})

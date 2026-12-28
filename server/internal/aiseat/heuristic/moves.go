@@ -978,6 +978,10 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 		}, nil, src)
 		st.grantPay, st.moveDraws, st.flickerTaps = nil, 0, false
 		targetV += benefitV + tapV + pmV + animV + fightV + dblV - keptWaste
+		// #9449: what removing an exile's source keeps (undone_exiles.go).
+		if !across {
+			targetV += p.rowUndoneExiles(st, src, cp)
+		}
 		if pmPriced {
 			targetsPriced = true
 		}
@@ -1919,6 +1923,8 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 	targetV -= p.tokenRemovalWaste(st, card, cp, targets, castEntry)
 	// #9467: what its own creature's exile gives back (own_pick_hold.go).
 	targetV += p.ridingReturns(st, card, cp, targets)
+	// #9449: what removing an exile's source keeps (undone_exiles.go).
+	targetV += p.castUndoneExiles(st, card, cp, targets)
 	// #7719: casualty's copy at the best other pick (casualty_copy.go).
 	targetV += p.casualtyCopyValue(st, card, cp, targets, func(t targetRef) bool {
 		return castHarmful(card, cp, t) || p.castRemovesOwn(st, card, cp, t)

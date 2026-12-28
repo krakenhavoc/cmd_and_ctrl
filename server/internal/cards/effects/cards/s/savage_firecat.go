@@ -28,7 +28,7 @@ func init() {
 			effects.B10EntersWithCounters(game.CounterPlusOne, 7, "Savage Firecat: enters with seven +1/+1 counters on it"),
 		},
 		Triggered: []game.TriggeredAbility{{
-			Watches: []game.EventKind{game.EventManaAbilityActivated},
+			Watches: []game.EventKind{game.EventManaAbilityResolved},
 			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B20LandTappedForMana(ev, g) && ev.Actor == source.Controller
 			},

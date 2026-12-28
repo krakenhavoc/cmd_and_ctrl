@@ -20,10 +20,10 @@ import (
 // trigger resolves exiles nothing (CR 610.3b). "Engulf" and "Dissolve" are
 // ability words with no rules meaning. No simplification.
 func init() {
-	enters := effects.Targeting(
+	enters := effects.TriggerWithPurpose(effects.Targeting(
 		effects.WhenThisEnters("Gelatinous Cube — exile target non-Ooze creature an opponent controls until this creature leaves the battlefield",
 			gelatinousCubeExile),
-		effects.TargetCreature("target non-Ooze creature an opponent controls", effects.OpponentControls(), effects.Not(effects.Subtype("Ooze"))))
+		effects.TargetCreature("target non-Ooze creature an opponent controls", effects.OpponentControls(), effects.Not(effects.Subtype("Ooze")))), game.Purpose{ExilesUntilLeaves: true})
 	effects.Register(effects.Spec{
 		OracleID:     "3c2e2e69-cd44-458f-a5b0-8591baa24e65",
 		Name:         "Gelatinous Cube",

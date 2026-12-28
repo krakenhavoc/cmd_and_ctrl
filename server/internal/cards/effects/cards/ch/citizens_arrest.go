@@ -28,6 +28,7 @@ func init() {
 				AppliesTo: effects.Self,
 				Targets:   effects.TargetPermanent("target creature or planeswalker an opponent controls", effects.Or(effects.Creature(), effects.Planeswalker()), effects.OpponentControls()),
 				Key:       "Citizen's Arrest — exile target creature or planeswalker an opponent controls",
+				Purpose:   game.Purpose{ExilesUntilLeaves: true},
 				Effect:    effects.ExileChosenTargetUntilThisLeaves("Citizen's Arrest — the exiled card returns when Citizen's Arrest leaves the battlefield"),
 			},
 		},

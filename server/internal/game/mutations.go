@@ -4083,7 +4083,7 @@ func (g *Game) materializePlanInLocked(p *Player, plan tapPlan, cost ParsedCost,
 		g.tagLifeLossManaLocked(p, lifeLostBefore, poolMark, "")
 		// #5644: the ability has resolved, rider and all; the triggered
 		// mana abilities below resolve after it and announce their own.
-		g.emitManaAbilityResolvedLocked(p.ID, cardID, ab.Label, len(addedColors))
+		g.emitManaAbilityResolvedLocked(p.ID, cardID, ab.Label, len(addedColors), tapped)
 		if tapped && len(addedColors) > 0 {
 			g.fireManaTriggersLocked(ManaProduced{
 				Source:     tappedForMana,
@@ -4299,7 +4299,7 @@ func (g *Game) materializeExiledManaSourceLocked(
 		))
 	}
 	// #5644: the ability has resolved.
-	g.emitManaAbilityResolvedLocked(p.ID, cardID, ab.Label, produced)
+	g.emitManaAbilityResolvedLocked(p.ID, cardID, ab.Label, produced, false)
 }
 
 // pickColorForSlot consumes one entry from `pending` if any of
@@ -5351,20 +5351,15 @@ func (g *Game) finishSpellResolutionStageLocked(top Card, item *StackItem, ciphe
 			// ENTERS tapped and every other replacement sees it.
 			EntersTapped: item.EntersTapped,
 		}
-		// S29: "this creature escapes with a +1/+1 counter on it"
-		// (CR 702.138c). Seeded onto the event BEFORE the pipeline
-		// runs, so the counters are part of the entry every other
-		// replacement gets to see and modify — Doubling Season
-		// doubles them — rather than an afterthought stapled on once
-		// the permanent has landed.
-		g.applyAltCostEntryCountersLocked(ev, top, item)
 		// #4586, CR 702.190b: a sneak permanent enters tapped and
-		// attacking, seeded here for the same reason.
+		// attacking, seeded before the pipeline like the counters below.
 		g.applySneakEntryLocked(ev, top, item)
-		// #1002, CR 614.1c: the card's OWN "this permanent enters with
-		// X +1/+1 counters on it", read off the same still-reachable
-		// StackItem the line above reads. Two clauses, one entry
-		// event, one pipeline. See entry_counters.go.
+		// #1002, S29, CR 614.1c: the card's OWN "this permanent enters
+		// with X +1/+1 counters on it" and "escapes with a +1/+1 counter
+		// on it" (CR 702.138c), read off the still-reachable StackItem.
+		// Seeded BEFORE the pipeline runs, so every other replacement
+		// sees them and Doubling Season doubles them. See
+		// entry_counters.go.
 		g.applyCastEntryCountersLocked(ev, top, item)
 		out, err := g.applyReplacementsLocked(ev)
 		if errors.Is(err, errReplacementPending) {
@@ -8310,6 +8305,15 @@ func (g *Game) battlefieldWatchesLocked(kind EventKind) bool {
 			}
 		}
 	}
+	// A face-up plane's abilities function from the command zone (CR 901.7):
+	// Tember City watches lands being tapped for mana.
+	for _, plane := range g.planarManaTriggerSourcesLocked() {
+		for _, t := range triggersOf(plane) {
+			if triggerWatches(t.Watches, kind) && TriggerWatchesFromZone(t, ZoneBattlefield) {
+				return true
+			}
+		}
+	}
 	return false
 }
 
@@ -10453,7 +10457,7 @@ func (g *Game) activateManaAbilityLocked(playerID, cardID uuid.UUID, abilityIdx 
 	// what it produced is known. One that queued a pick announces this
 	// from ResolveManaChoice instead (PendingChoice.ManaAbilityRun).
 	if len(picks) == 0 && !forChosen {
-		g.emitManaAbilityResolvedLocked(playerID, cardID, ab.Label, len(addedColors))
+		g.emitManaAbilityResolvedLocked(playerID, cardID, ab.Label, len(addedColors), ab.TapCost)
 	}
 	// --- triggered mana abilities (#763, CR 605.1b) ---------------
 	//

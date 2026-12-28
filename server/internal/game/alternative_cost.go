@@ -2003,44 +2003,44 @@ func (g *Game) queueAltCostEntryTriggerLocked(card Card, item *StackItem) {
 	if item == nil || item.AltCost == "" {
 		return
 	}
+	granted := grantedAltCostClauses(item.AltCost)
 	alt := AlternativeCostByKey(CatalogKey(card), item.AltCost)
-	if alt == nil && item.AltCost == GrantedAltCostWarp {
-		// Tannuk, Steadfast Second: "cards in your hand have warp {2}{R}".
-		// The offer is a static's, not the card's, so the card has no row
-		// to look the key up in; the warp clause is the same one.
-		alt = &AlternativeCost{Key: GrantedAltCostWarp, Label: "Warp", WarpExile: true}
+	if alt == nil {
+		alt = granted
 	}
-	if alt == nil && item.AltCost == GrantedAltCostEvoke {
-		// #5428, Ashling, the Limitless: "Elemental permanent spells you
-		// cast from your hand gain evoke {4} as you cast them". The spell
-		// keeps the ability whatever becomes of its source (CR 610.5), so
-		// the sacrifice is read off the key, as granted warp's exile is.
-		alt = &AlternativeCost{Key: GrantedAltCostEvoke, Label: "Evoke", SacrificeOnEntry: true}
+	// "If this spell's dash cost was paid, return the permanent this spell
+	// becomes ..." (CR 702.109a; blitz 702.152a, warp 702.185a) is an ability
+	// of the SPELL, so it holds for a permanent that entered as a copy of
+	// something else (Essence of the Wild, Mystic Reflection). Evoke's trigger,
+	// and dash's and blitz's haste, are the permanent's own and are read off
+	// `alt`, what it became.
+	spell := alt
+	if card.PrintedSelf != nil {
+		var own Card
+		own.setPrintedValues(*card.PrintedSelf)
+		if spell = AlternativeCostByKey(CatalogKey(own), item.AltCost); spell == nil {
+			spell = granted
+		}
 	}
-	if alt == nil && item.AltCost == GrantedAltCostBlitz {
-		// #5667, Henzie "Toolbox" Torre: "Each creature spell you cast
-		// with mana value 4 or greater has blitz". CR 702.152a hangs the
-		// haste, the draw and the sacrifice on "this spell's blitz cost
-		// was paid", so they are read off the key, as granted evoke's
-		// sacrifice is, whatever has become of Henzie.
-		alt = &AlternativeCost{Key: GrantedAltCostBlitz, Label: "Blitz", Blitz: true}
-	}
-	if alt == nil && item.AltCost == GrantedAltCostBlitzFixed {
-		// The Caldaia: "Creature spells you cast from your hand have blitz
-		// {3}", read off the key as Henzie's granted blitz is.
-		alt = &AlternativeCost{Key: GrantedAltCostBlitzFixed, Label: "Blitz", Blitz: true}
+	if spell != nil {
+		if spell.WarpExile {
+			g.scheduleWarpExileLocked(card, item, spell)
+		}
+		if spell.Dash {
+			g.scheduleDashReturnLocked(card, item, spell)
+		}
+		if spell.Blitz {
+			g.scheduleBlitzSacrificeLocked(card.InstanceID, item.Controller, card.Name+" — "+spell.Label+", sacrifice it")
+		}
 	}
 	if alt == nil {
 		return
 	}
-	if alt.WarpExile {
-		g.scheduleWarpExileLocked(card, item, alt)
-	}
 	if alt.Dash {
-		g.applyDashLocked(card, item, alt)
+		g.applyDashHasteLocked(card)
 	}
 	if alt.Blitz {
-		g.applyBlitzLocked(card, item, alt)
+		g.applyBlitzHasteAndDrawLocked(card.InstanceID)
 	}
 	if !alt.SacrificeOnEntry {
 		return
@@ -2064,6 +2064,28 @@ func (g *Game) queueAltCostEntryTriggerLocked(card Card, item *StackItem) {
 	}}, triggerOfPermanent)
 }
 
+// grantedAltCostClauses is the entry clauses of an alternative cost another
+// object gave the spell, or nil for any other key. The offer was a static's and
+// not the card's, so the card has no row to look the key up in, and the spell
+// keeps the ability whatever becomes of its source (CR 610.5).
+func grantedAltCostClauses(key string) *AlternativeCost {
+	switch key {
+	case GrantedAltCostWarp:
+		// Tannuk, Steadfast Second: "cards in your hand have warp {2}{R}".
+		return &AlternativeCost{Key: key, Label: "Warp", WarpExile: true}
+	case GrantedAltCostEvoke:
+		// #5428, Ashling, the Limitless: "Elemental permanent spells you
+		// cast from your hand gain evoke {4} as you cast them".
+		return &AlternativeCost{Key: key, Label: "Evoke", SacrificeOnEntry: true}
+	case GrantedAltCostBlitz, GrantedAltCostBlitzFixed:
+		// #5667, Henzie "Toolbox" Torre: "Each creature spell you cast with
+		// mana value 4 or greater has blitz"; The Caldaia: "Creature spells
+		// you cast from your hand have blitz {3}".
+		return &AlternativeCost{Key: key, Label: "Blitz", Blitz: true}
+	}
+	return nil
+}
+
 // evokeSacrificeBody is "evoke/sacrifice" (ADR 0041 P9, #1497, tier 4):
 // the permanent may already have left — the trigger sat on the stack
 // and anyone could answer it. Nothing to sacrifice is not an error;
@@ -2085,39 +2107,6 @@ func init() {
 		}
 		return g.sacrificePermanentLocked(it.SourceCardID)
 	})
-}
-
-// applyAltCostEntryCountersLocked folds "this creature escapes with
-// a +1/+1 counter on it" (CR 702.138c) into the permanent's ENTRY
-// event, before the CR 614 pipeline runs.
-//
-// The sibling of queueAltCostEntryTriggerLocked and the reason both
-// exist: an alternative cost can attach a clause to the permanent's
-// entry, and the clause should use whichever existing machinery
-// matches its timing. Evoke's sacrifice is a triggered ability, warp's
-// exile is a delayed trigger, and "escapes with counters" is a
-// replacement — so it rides the same EntersWithCounters map the CARD's
-// own printed "enters with X +1/+1 counters" writes one line later
-// (applyCastEntryCountersLocked, entry_counters.go), rather than an
-// AddCounter after the permanent lands.
-//
-// The difference is observable in both directions. Under Doubling
-// Season a Typhon escaping with three counters gets six, because the
-// counters go on through the counter-replacement pipeline; and the
-// permanent's own ETB trigger already sees them, because the map is
-// drained before EventETB fires.
-//
-// No-op for a spell cast for its mana cost, and for an alternative
-// cost that declares no counters. Caller must hold g.mu.
-func (g *Game) applyAltCostEntryCountersLocked(ev *ReplacementEvent, card Card, item *StackItem) {
-	if ev == nil || item == nil || item.AltCost == "" {
-		return
-	}
-	alt := AlternativeCostByKey(CatalogKey(card), item.AltCost)
-	if alt == nil {
-		return
-	}
-	ev.AddCounterAtETB(alt.EntersWithCounterName, alt.EntersWithCounterCount)
 }
 
 // scheduleWarpExileLocked schedules warp's "exile this permanent at

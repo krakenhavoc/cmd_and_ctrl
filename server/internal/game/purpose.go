@@ -747,6 +747,16 @@ type Purpose struct {
 	// TestBouncesDeclareRemovesByBounce (cards/coverage) holds the
 	// catalog to it.
 	RemovesByBounce bool
+	// ExilesUntilLeaves is set on a triggered or activated row that exiles
+	// its targets "until this <permanent> leaves the battlefield" (#9449):
+	// Banisher Priest, Grasp of Fate. Once its source has left, the row
+	// exiles nothing, so removing the source in response saves its
+	// targets. Not for a card printed with two triggers, whose exile
+	// happens anyway (Oblivion Ring), nor for an "until" about another
+	// object (Calix, Destiny's Hand). It says nothing about how much the
+	// row is worth. TestUntilExilesDeclareIt (cards/coverage) holds the
+	// catalog to it.
+	ExilesUntilLeaves bool
 	// Discards is how many cards its controller discards on
 	// resolution: a loot's 1, Faithless Looting's 2. A discard that is
 	// a COST is not here; it is the additional cost's own field.
@@ -4174,6 +4184,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		SurviveBlinksSelf:           p.SurviveBlinksSelf || o.SurviveBlinksSelf,
 		SurvivePhasesOut:            p.SurvivePhasesOut || o.SurvivePhasesOut,
 		RemovesByBounce:             p.RemovesByBounce || o.RemovesByBounce,
+		ExilesUntilLeaves:           p.ExilesUntilLeaves || o.ExilesUntilLeaves,
 		Discards:                    p.Discards + o.Discards,
 		DiscardsUnlessNonbasic:      p.DiscardsUnlessNonbasic + o.DiscardsUnlessNonbasic,
 		DiscardsHand:                p.DiscardsHand || o.DiscardsHand,

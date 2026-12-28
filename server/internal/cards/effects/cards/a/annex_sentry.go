@@ -30,10 +30,10 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"toxic 1"},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.WhenThisEnters("Annex Sentry — exile target artifact or creature an opponent controls with mana value 3 or less until this creature leaves the battlefield",
+			effects.TriggerWithPurpose(effects.Targeting(effects.WhenThisEnters("Annex Sentry — exile target artifact or creature an opponent controls with mana value 3 or less until this creature leaves the battlefield",
 				effects.ExileChosenTargetUntilThisLeaves("Annex Sentry — the exiled card returns when Annex Sentry leaves the battlefield")),
 				effects.TargetPermanent("target artifact or creature an opponent controls with mana value 3 or less",
-					effects.Or(effects.Artifact(), effects.Creature()), effects.OpponentControls(), effects.ManaValueLE(3))),
+					effects.Or(effects.Artifact(), effects.Creature()), effects.OpponentControls(), effects.ManaValueLE(3))), game.Purpose{ExilesUntilLeaves: true}),
 		},
 	})
 }

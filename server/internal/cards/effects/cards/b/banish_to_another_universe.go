@@ -27,9 +27,9 @@ func init() {
 			effects.AffinityFor("Affinity for historic permanents", effects.B14Historic()),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.WhenThisEnters("Banish to Another Universe — exile target nonland permanent an opponent controls until this enchantment leaves the battlefield",
+			effects.TriggerWithPurpose(effects.Targeting(effects.WhenThisEnters("Banish to Another Universe — exile target nonland permanent an opponent controls until this enchantment leaves the battlefield",
 				effects.ExileChosenTargetUntilThisLeaves("Banish to Another Universe — the exiled card returns when it leaves the battlefield")),
-				effects.TargetPermanent("target nonland permanent an opponent controls", effects.And(effects.Nonland(), effects.OpponentControls()))),
+				effects.TargetPermanent("target nonland permanent an opponent controls", effects.And(effects.Nonland(), effects.OpponentControls()))), game.Purpose{ExilesUntilLeaves: true}),
 		},
 	})
 }

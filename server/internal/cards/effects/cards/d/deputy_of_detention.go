@@ -27,7 +27,7 @@ func init() {
 		Name:         "Deputy of Detention",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(
+			effects.TriggerWithPurpose(effects.Targeting(
 				effects.WhenThisEnters("Deputy of Detention — exile target nonland permanent an opponent controls and all other nonland permanents that player controls with the same name until this creature leaves the battlefield",
 					func(g *game.Game, item *game.StackItem) error {
 						ctx := effects.NewContext(g, item)
@@ -47,7 +47,7 @@ func init() {
 						}
 						return deputyOfDetentionExileNext(ctx, ids)
 					}),
-				effects.TargetPermanent("target nonland permanent an opponent controls", effects.Nonland(), effects.OpponentControls())),
+				effects.TargetPermanent("target nonland permanent an opponent controls", effects.Nonland(), effects.OpponentControls())), game.Purpose{ExilesUntilLeaves: true}),
 		},
 	})
 }
