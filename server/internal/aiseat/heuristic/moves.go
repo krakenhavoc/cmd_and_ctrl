@@ -427,6 +427,9 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 		// #8273: and the life an opponent's Kaervek may take for it
 		// (cast_punisher.go).
 		v, reason = p.chargeCastPunishers(st, m, v, reason)
+		// #9676 (extra_turn_loss.go): and the game Chance for Glory's
+		// extra turn gives away.
+		v, reason = p.chargeExtraTurnLoss(st, m, v, reason)
 		// #9047 (chalice_counters.go): and the bot's own cards a Chalice
 		// of the Void at this X would counter.
 		v, reason = p.chargeChaliceLockout(st, m, v, reason)
