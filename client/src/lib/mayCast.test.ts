@@ -115,6 +115,17 @@ describe("keywordCastWords (#4243, #4250)", () => {
     });
   });
 
+  // #9348: Runestone Caverns, the same offer at each spell's own cost.
+  it("says the costs are paid for the paid offer of several cards", () => {
+    expect(keywordCastWords("play_or_paid", "Leave it in exile")).toEqual({
+      src: "CR 608.2g",
+      verb: "play or cast",
+      how: "paying their costs",
+      ifNot: "it stays in exile",
+      many: "cards from among them",
+    });
+  });
+
   it("is null for a copy's offer, which names no keyword", () => {
     expect(keywordCastWords(undefined)).toBeNull();
     expect(keywordCastWords("")).toBeNull();
