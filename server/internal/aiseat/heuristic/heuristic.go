@@ -388,6 +388,10 @@ type state struct {
 	// before the bot's turn while a held draw is priced
 	// (Config.EndStepDrawRoom, draw_value.go).
 	drawAtEndStep bool
+	// roomReadsSpentTurn is Config.DrawRoomReadsSpentTurn
+	// (draw_room_spent.go): drawRoom counts the play left on the bot's
+	// own turn only when it can make one.
+	roomReadsSpentTurn bool
 	// pricedAfterCombat prices a life-loss draw as it stands once this
 	// turn's attack is over (after_combat_rows.go).
 	pricedAfterCombat bool
@@ -801,6 +805,7 @@ func (p *Policy) newState(in aiseat.Input) *state {
 	if st.myEval != nil {
 		st.myMana = st.myEval.UntappedMana
 	}
+	st.roomReadsSpentTurn = p.cfg.DrawRoomReadsSpentTurn
 	if p.cfg.TeamAware {
 		teams, shared := tableTeams(v, p.cfg.ArchenemyTeam)
 		st.mates = matesIn(teams, st.me)
