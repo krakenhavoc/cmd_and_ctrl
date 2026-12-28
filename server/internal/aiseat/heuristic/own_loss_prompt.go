@@ -30,18 +30,7 @@ func (p *Policy) declineOwnLoss(st *state, ch *protocol.PendingChoiceView) bool 
 	if !p.cfg.DeclineOwnLoss || ch == nil || ch.Kind != choiceTriggerPrompt || ch.Chooser != st.me {
 		return false
 	}
-	var item *protocol.StackItemView
-	for i := range st.view.StackItems {
-		it := &st.view.StackItems[i]
-		if it.SourceCardID != ch.Source || it.Controller != st.me || it.Kind != "triggered" {
-			continue
-		}
-		if item != nil {
-			// Two triggers of one source: the prompt does not say which.
-			return false
-		}
-		item = it
-	}
+	item := st.promptedOwnTrigger(ch)
 	if item == nil || len(item.Targets) == 0 || !destroyOnlyLabel(p.cfg, item.Label) {
 		return false
 	}
@@ -67,4 +56,22 @@ func (p *Policy) declineOwnLoss(st *state, ch *protocol.PendingChoiceView) bool 
 		gain = st.w.lifeChange(e, life)
 	}
 	return loss > gain
+}
+
+// promptedOwnTrigger is the bot's own triggered item on the stack that the
+// "you may" ch asks about: the one item from the prompt's source. Nil when
+// there is none, or two, since the prompt does not say which.
+func (st *state) promptedOwnTrigger(ch *protocol.PendingChoiceView) *protocol.StackItemView {
+	var item *protocol.StackItemView
+	for i := range st.view.StackItems {
+		it := &st.view.StackItems[i]
+		if it.SourceCardID != ch.Source || it.Controller != st.me || it.Kind != "triggered" {
+			continue
+		}
+		if item != nil {
+			return nil
+		}
+		item = it
+	}
+	return item
 }

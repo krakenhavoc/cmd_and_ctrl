@@ -222,6 +222,18 @@ with two lands idle. With Nissa first, the Forest's Nissa mana pays for
 Courser after Bill: eight mana value, not five.
 [Measurement](../bot-measurements/7995-the-landfall-payoff-that-spends-most-first.md).
 
+With `LandfallSpendCountsKicks` (#7995, `landfall_kicks.go`, on; off in
+`BaselineConfig`; `heuristic-without:LandfallSpendCountsKicks`) that search
+also reads a card at the kicks the bot would pay. A kick counts when it is
+paid in mana alone, the turn's mana covers it, and the policy prices that cast
+above every cheaper cast of the card. In seed 7507404 turn 7 (`otc-desert-bloom`,
+five lands and Sol Ring) the printed costs read the Forest first as 8 mana
+(Marshal's Anthem and Beast Whisperer) and Lotus Cobra first as 7. The bot then
+kicked the Anthem and left Llanowar Elves in hand. With the kick read, Cobra
+first spends 9: Cobra, the kicked Anthem and the Elves. The land drop's own
+searches still read printed costs.
+[Measurement](../bot-measurements/7995-kicked-casts-in-the-landfall-spend.md).
+
 **A landfall payoff is cast before a land spell** (#6765,
 `LandfallPayoffBeforeRamp`, `landfall_first.go`). The turn plan cast
 Three Visits and then Tatyova, so Three Visits' Forest drew nothing

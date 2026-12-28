@@ -30,9 +30,9 @@ func init() {
 			effects.WhenThisEnters("Oji, the Exquisite Blade — you gain 2 life and scry 2",
 				effects.Do(effects.GainLife{Amount: 2}, effects.Scry{N: 2})),
 			effects.Targeting(
-				effects.On(game.EventCast, effects.YouCastYourSecondSpellEachTurn,
+				effects.FlickersItsTarget(effects.On(game.EventCast, effects.YouCastYourSecondSpellEachTurn,
 					"Oji, the Exquisite Blade — exile up to one target creature you control, then return it to the battlefield under its owner's control",
-					effects.FlickerFirstLegalTargetUnderOwner),
+					effects.FlickerFirstLegalTargetUnderOwner)),
 				effects.TargetCreature("up to one target creature you control", effects.YouControl()).WithCount(0, 1)),
 		},
 	})

@@ -1005,7 +1005,9 @@ type FootprintStep struct {
 	// to its power to each opponent", #8659). N is unused. The check
 	// reads the source and its characteristics, so a pump or counter on
 	// it, or a change a power-setting static could see, still asks
-	// (footprintSourcePowerLocked).
+	// (footprintSourcePowerLocked). It marks a FootprintDraw step the
+	// same way (Gregor, Shrewd Magistrate: "draw cards equal to its
+	// power").
 	AmountFromSourcePower bool
 	// AmountFromDepartedSourcePower marks such a step whose amount is the
 	// power its source had as it left the battlefield, the triggering
@@ -1030,7 +1032,9 @@ type FootprintStep struct {
 	// put on the stack (S82 S8-01, Lurking Spinecrawler: "for each of
 	// that spell's colors, each opponent loses 1 life"; #8064, Sanguine
 	// Bond: "target opponent loses that much life"; #8298, Elenda, the
-	// Dusk Rose: "X tokens, where X is Elenda's power"). N is unused.
+	// Dusk Rose: "X tokens, where X is Elenda's power"). It marks a
+	// FootprintDraw step the same way (Bladecoil Serpent, #9265). N is
+	// unused.
 	AmountFromItem bool
 	// TokenNonland marks a FootprintCreateToken step whose template is
 	// known not to be a land: it has a type line, and land is not on it.
@@ -2097,6 +2101,9 @@ func (g *Game) triggerOrderConflictLocked(items []*StackItem) triggerOrderWhy {
 	for i, t := range items {
 		a, ok := g.triggerAccessLocked(t)
 		if !ok {
+			return triggerOrderWhy{reason: TriggerOrderReasonUndescribed, card: g.whyCardNameLocked(t.SourceCardID)}
+		}
+		if !g.addSagaSacrificeLocked(&a, t) {
 			return triggerOrderWhy{reason: TriggerOrderReasonUndescribed, card: g.whyCardNameLocked(t.SourceCardID)}
 		}
 		a.source = t.SourceCardID
@@ -4543,6 +4550,15 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 	case FootprintScheduleForObject:
 		// It adds a delayed trigger and touches nothing else.
 	case FootprintDraw:
+		switch {
+		case s.AmountFromItem:
+			s.N = t.Params.Amount
+		case s.AmountFromSourcePower:
+			var ok bool
+			if s.N, ok = g.footprintSourcePowerLocked(a, t); !ok {
+				return false
+			}
+		}
 		a.cards[you] = true
 		a.draws[you] += s.N
 		a.emit(EventDrawCard)
@@ -7305,7 +7321,7 @@ func battlefieldRow(r *TriggeredAbility) bool {
 // same thing resolved against the maker's item: one about its controller
 // alone.
 func foldableTokenEntryStep(s FootprintStep) bool {
-	if s.AmountFromItem || s.AmountFromSubject || s.AmountFromBoard || s.AmountFromCast != "" || s.TokenSizeFromCast != "" || len(s.Options) > 0 {
+	if s.AmountFromItem || s.AmountFromSubject || s.AmountFromBoard || s.AmountFromSourcePower || s.AmountFromCast != "" || s.TokenSizeFromCast != "" || len(s.Options) > 0 {
 		return false
 	}
 	switch s.Kind {

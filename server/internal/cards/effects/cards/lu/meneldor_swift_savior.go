@@ -29,8 +29,8 @@ func init() {
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(
-				effects.WheneverThisDealsCombatDamageToAPlayer("Meneldor, Swift Savior — exile up to one target creature you own, then return it to the battlefield under your control",
-					effects.FlickerFirstLegalTarget),
+				effects.FlickersItsTarget(effects.WheneverThisDealsCombatDamageToAPlayer("Meneldor, Swift Savior — exile up to one target creature you own, then return it to the battlefield under your control",
+					effects.FlickerFirstLegalTarget)),
 				effects.TargetCreature("up to one target creature you own", effects.YouOwn()).WithCount(0, 1)),
 		},
 	})

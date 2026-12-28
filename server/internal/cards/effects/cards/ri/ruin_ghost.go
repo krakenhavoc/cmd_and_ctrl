@@ -25,6 +25,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{W}, {T}: Exile target land you control, then return it to the battlefield under your control.",
 			Cost:    effects.Plus(effects.ManaCost("{W}"), effects.TapCost()),
+			Purpose: effects.ForTargets(effects.FlickersTarget(0)),
 			Targets: effects.TargetPermanent("target land you control", effects.Land(), effects.YouControl()),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)

@@ -244,6 +244,7 @@ func TestFinSZ2SleepMagicHoldsUntilTheCreatureIsDamaged(t *testing.T) {
 		t.Fatal("the Aura left before any damage")
 	}
 	g.WithWriteLock(func() { _ = g.DealDamageToCreatureForEffect(uuid.Nil, host, 1) })
+	g.RunStateChecksForTest()
 	effectstest.PassPriorityAroundTable(t, g)
 	if g.Battlefield.Contains(aura) {
 		t.Error("the Aura is still on the battlefield after its creature was dealt damage")

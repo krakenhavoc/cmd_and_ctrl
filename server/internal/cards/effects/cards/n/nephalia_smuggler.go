@@ -14,6 +14,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{3}{U}, {T}: Exile another target creature you control, then return that card to the battlefield under your control.",
 			Cost:    effects.Plus(effects.ManaCost("{3}{U}"), effects.TapCost()),
+			Purpose: effects.ForTargets(effects.FlickersTarget(0)),
 			Targets: effects.Another(effects.TargetCreature("another target creature you control", effects.YouControl())),
 			Effect:  effects.FlickerFirstLegalTarget,
 		}},

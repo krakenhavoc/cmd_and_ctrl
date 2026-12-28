@@ -13,6 +13,7 @@
 
 import { freeCastOffer } from "./freeCastRequest";
 import type { GameView } from "./protocol";
+import { isActivePlayer } from "./turnSeats";
 
 // owesBlockDecision reports whether the viewer is facing a
 // declare-blockers decision they have not been given the chance to
@@ -82,7 +83,7 @@ export function blockDeclarationPending(
   return seats.includes(idx);
 }
 
-// hasDeclaredAttackers reports whether the viewer is the active
+// hasDeclaredAttackers reports whether the viewer is an active
 // player, standing in their own declare-attackers step, with at least
 // one attack already declared.
 //
@@ -113,8 +114,7 @@ export function hasDeclaredAttackers(
 ): boolean {
   if (!snap || !viewerID) return false;
   if (snap.turn?.step !== "declare_attackers") return false;
-  const active = snap.turn?.active_seat ?? -1;
-  if (active < 0 || snap.seats?.[active]?.id !== viewerID) return false;
+  if (!isActivePlayer(snap, viewerID)) return false;
   return (snap.battlefield?.cards ?? []).some(
     (c) => c.controller === viewerID && !!c.attacking_target,
   );
@@ -150,7 +150,7 @@ export function combatWindowHeld(snap: GameView | null | undefined): boolean {
   return key !== null && key === combatEditWindow;
 }
 
-// owesAttackRequirement reports whether the viewer is the active player
+// owesAttackRequirement reports whether the viewer is an active player
 // in their declare-attackers step with a creature the server marks
 // `must_attack` (#1571, CR 508.1d). The server refuses their pass then,
 // so an automatic pass would only bounce — the attack is a decision
@@ -162,8 +162,7 @@ export function owesAttackRequirement(
 ): boolean {
   if (!snap || !viewerID) return false;
   if (snap.turn?.step !== "declare_attackers") return false;
-  const active = snap.turn?.active_seat ?? -1;
-  if (active < 0 || snap.seats?.[active]?.id !== viewerID) return false;
+  if (!isActivePlayer(snap, viewerID)) return false;
   return (snap.battlefield?.cards ?? []).some((c) => c.controller === viewerID && !!c.must_attack);
 }
 
@@ -185,6 +184,7 @@ export function owesChosenDeclaration(
     return true;
   }
   if (step !== "declare_attackers" || snap.attack_handoff?.stage !== "targets") return false;
+  // The active seat alone: the engine asks a team's targets half of it.
   const active = snap.turn?.active_seat ?? -1;
   return active >= 0 && snap.seats?.[active]?.id === seatID;
 }

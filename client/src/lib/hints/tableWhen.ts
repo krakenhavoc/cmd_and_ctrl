@@ -4,6 +4,7 @@
 
 import { isCreature } from "../cardTypes";
 import type { CardView, PlayerView } from "../protocol";
+import { isActivePlayer } from "../turnSeats";
 import type { HintContext } from "./hint";
 
 /** viewerSeat is the viewer's own seat, or null for a spectator. */
@@ -27,7 +28,8 @@ export function atViewersSecondTurn(c: HintContext): boolean {
   const me = viewerSeat(c);
   if (!me || !c.view) return false;
   const { number, active_seat } = c.view.turn;
-  return number > 2 || (number === 2 && active_seat >= me.seat);
+  // Turn order by the active seat; a team's second player shares its turn.
+  return number > 2 || (number === 2 && (active_seat >= me.seat || isActivePlayer(c.view, me.id)));
 }
 
 /** firstOpponent is the first other seat still in the game, in seat order. */

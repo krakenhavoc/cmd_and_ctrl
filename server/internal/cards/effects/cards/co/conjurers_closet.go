@@ -40,8 +40,8 @@ func init() {
 func conjurersClosetEndStepBlink() game.TriggeredAbility {
 	return effects.Optional(
 		effects.Targeting(
-			effects.AtYourEndStep("Conjurer's Closet — exile a creature you control, then return it to the battlefield",
-				effects.FlickerFirstLegalTarget),
+			effects.FlickersItsTarget(effects.AtYourEndStep("Conjurer's Closet — exile a creature you control, then return it to the battlefield",
+				effects.FlickerFirstLegalTarget)),
 			effects.TargetCreature("target creature you control", effects.YouControl())),
 		"Conjurer's Closet — exile a creature you control, then return it to the battlefield?")
 }

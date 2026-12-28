@@ -24,6 +24,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "0f5b79ca-9f80-420b-a6c5-bb2a9a95c7e7",
 		Name:         "Soul Summons",
+		Purpose:      game.Purpose{FaceDown: 1},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.Manifest{N: 1}.Apply(ctx)

@@ -26,6 +26,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "6cf8a502-6620-460f-8fab-b4ede28beb11",
 		Name:            "Curator Beastie",
+		Purpose:         game.Purpose{FaceDown: 1},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"reach"},
 		Replacements:    []game.ReplacementEffect{curatorBeastieCounters()},

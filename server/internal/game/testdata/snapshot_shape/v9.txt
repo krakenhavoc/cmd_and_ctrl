@@ -38148,6 +38148,7 @@ loyaltyTwiceThisTurn{}	bool
 match	object
 match.bestOf	number:int
 match.between	object
+match.between.choices	number:int
 match.between.chooser	custom(uuid.UUID)
 match.between.deadline	custom(time.Time)
 match.between.playFirst	bool

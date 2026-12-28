@@ -7,6 +7,9 @@
 // is for: with a spell on the stack the top item resolves, and with an
 // empty stack the turn moves on. Your own pass alone only hands
 // priority to the next seat, and the line does not pretend otherwise.
+// One such hand-over is worth naming: a team's first player, on their own
+// shared turn, passes to a teammate who still has the same main phase or
+// attack to play (CR 805.4a, #9322).
 //
 // Every step-to-step line here is one the engine always takes:
 //   - first strike is folded into "combat damage" (CR 510.4), because
@@ -20,6 +23,7 @@ import { openingRollStatus } from "./openingRoll";
 import type { GameView } from "./protocol";
 import { buildStackLane, stackSubject } from "./stackLane";
 import { tableWaitLine } from "./tableWait";
+import { activePlayers } from "./turnSeats";
 import { STEP_LABELS, type StepID } from "./turn";
 
 // The step an all-pass on an empty stack moves to, for every step that
@@ -97,6 +101,11 @@ export function passHint(
 
   const step = view.turn?.step as StepID | undefined;
   if (!step) return "";
+  const mate = teammateToFollow(view);
+  if (mate) {
+    const doing = step === "declare_attackers" && attackersStaged > 0 ? "attacking" : "passing";
+    return `${doing} hands priority to ${mate}`;
+  }
   if (step === "declare_attackers" && attackersStaged > 0) {
     return `attacking moves to ${STEP_LABELS.declare_blockers}`;
   }
@@ -153,7 +162,31 @@ export function primaryKind(
   return "next";
 }
 
-// primaryTitles is each kind's tooltip, before the key hint.
+// teammateToFollow names the teammate the viewer's pass hands priority to on
+// their shared turn, or "". The active seat gets priority first in every
+// step and after every resolution, so only its pass is the hand-over; the
+// teammate's own pass goes to the other team. Call it with the viewer
+// holding priority on an empty stack.
+function teammateToFollow(view: GameView): string {
+  const turn = view.turn;
+  if (turn?.active_team === undefined || turn.priority_holder !== turn.active_seat) return "";
+  // Reversed, the next seat is an opponent (#6223).
+  if (turn.turn_order_reversed) return "";
+  const mate = activePlayers(view).find((p) => p.seat !== turn.active_seat && !p.eliminated);
+  return mate?.name ?? "";
+}
+
+/**
+ * primaryTitle is the primary's tooltip, before the key hint. A team's first
+ * player declaring no attackers does not skip combat: their teammate is
+ * offered the attack next (CR 805.10b).
+ */
+export function primaryTitle(kind: PrimaryKind, view: GameView | null | undefined): string {
+  const mate = kind === "noAttacks" && view ? teammateToFollow(view) : "";
+  return mate ? `attack with nothing — ${mate} may attack next` : primaryTitles[kind];
+}
+
+// primaryTitles is each kind's tooltip, for a table without shared turns.
 export const primaryTitles: Record<PrimaryKind, string> = {
   pass: "pass priority — once everyone passes, the top of the stack resolves",
   next: "pass priority — once everyone passes, the game moves to the next step",
