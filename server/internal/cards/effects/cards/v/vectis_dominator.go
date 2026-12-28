@@ -13,9 +13,9 @@ import (
 //	"{T}: Tap target creature unless its controller pays 2 life."
 //
 // The target's controller is asked as the ability resolves, reading the
-// controller then (CR 608.2h): pay 2 life (offered only with 2 or more life,
-// CR 119.4) and the creature stays as it is, or decline and it is tapped. A
-// target that is no longer legal does nothing (CR 608.2b).
+// controller then (CR 608.2h): pay 2 life (offered only to a player who can,
+// CR 119.4, 119.8) and the creature stays as it is, or decline and it is
+// tapped. A target that is no longer legal does nothing (CR 608.2b).
 //
 // No simplification.
 func init() {
@@ -34,7 +34,11 @@ func init() {
 }
 
 var s82OldB502TapUnlessLifeAnswer = effects.OptionPickThen("option-pick/tap-unless-pays-life", func(ctx *effects.Context, r game.OptionPicked) error {
-	if r.Index == 1 || len(r.Carry) == 0 {
+	if len(r.Carry) == 0 {
+		return nil
+	}
+	// A payment that can't be made any more is a decline.
+	if r.Option != nil && r.Option.LifeCost > 0 && ctx.Game.PayLifeForEffect(ctx.Source(), r.Chooser, r.Option.LifeCost) == nil {
 		return nil
 	}
 	return effects.TapTarget{Target: r.Carry[0]}.Apply(ctx)
@@ -55,7 +59,7 @@ func S82OldB502TapUnlessPaysLife(name string, life int) effects.Effect {
 				return nil
 			}
 			options := []game.ChoiceOption{{Label: "Let it be tapped", Harm: effects.TapHarm(g, t.ID)}}
-			if p := g.PlayerByIDForEffect(c.Controller); p != nil && p.Life >= life {
+			if g.CanPayLifeLocked(g.PlayerByIDForEffect(c.Controller), life) {
 				options = append(options, game.ChoiceOption{Label: "Pay life", LifeCost: life})
 			}
 			if len(options) == 1 {
