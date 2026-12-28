@@ -1230,6 +1230,10 @@ type playerSnapshot struct {
 	// StartingDeckSize is Player.StartingDeckSize (Whtz, the Bibliophile).
 	// Additive within version 9 (#522): absent in older saves, read as 0.
 	StartingDeckSize int `json:"startingDeckSize,omitempty"`
+	// SeatedCommanders is Player.SeatedCommanders (#9751), plain data.
+	// Additive: a file written before it restores with none, and the seat
+	// line is read from the cards in the zones, as it was.
+	SeatedCommanders []SeatedCommander `json:"seatedCommanders,omitempty"`
 
 	// StartingLife is Player.StartingLife (S8-14, #6479). Additive within
 	// the version (#522): absent in older saves, read as 0, which
@@ -4010,6 +4014,7 @@ func snapshotPlayer(p *Player, cen *ContinuationCensus) playerSnapshot {
 		Name:                        p.Name,
 		Seat:                        p.Seat,
 		StartingDeckSize:            p.StartingDeckSize,
+		SeatedCommanders:            cloneSeatedCommanders(p.SeatedCommanders),
 		StartingLife:                p.StartingLife,
 		TypeEquivalences:            append([]TypeEquivalence(nil), p.TypeEquivalences...),
 		DeclinedTokenTreatments:     append([]string(nil), p.DeclinedTokenTreatments...),
@@ -4858,8 +4863,6 @@ func (s *GameSnapshot) restoreGame() *Game {
 	// ADR 0108 PR 0: the damage-instance counter resumes past every
 	// instance a restored record names.
 	g.damageInstanceSeq = maxNamedDamageInstance(g.ScopedEffects, g.preventionFollowUps)
-	// #9634: and every instance a staged batch-end trigger names.
-	g.damageInstanceSeq = max(g.damageInstanceSeq, maxStagedDamageInstance(g.stagedBatchTriggers))
 	// #4253: and every instance a keyed park names (a keyed damage
 	// frame's is taken as the frame is rebuilt).
 	g.damageInstanceSeq = max(g.damageInstanceSeq, maxParkedDamageInstance(g.followUpParks))
@@ -4956,6 +4959,9 @@ func (s *GameSnapshot) restoreGame() *Game {
 		copy(g.Events, s.Events)
 	}
 	g.stagedBatchTriggers = restoreStagedBatchTriggers(s.StagedBatchTriggers, g.Events)
+	// The damage-instance counter resumes past every instance one of them
+	// names too (the other records' are taken above).
+	g.damageInstanceSeq = max(g.damageInstanceSeq, maxStagedDamageInstance(g.stagedBatchTriggers))
 	g.restoreDrawStepCountLocked()
 
 	if len(s.LastKnownBattlefield) > 0 {
@@ -5408,6 +5414,7 @@ func restorePlayer(p *playerSnapshot) *Player {
 		Name:                        p.Name,
 		Seat:                        p.Seat,
 		StartingDeckSize:            p.StartingDeckSize,
+		SeatedCommanders:            cloneSeatedCommanders(p.SeatedCommanders),
 		StartingLife:                p.StartingLife,
 		TypeEquivalences:            append([]TypeEquivalence(nil), p.TypeEquivalences...),
 		DeclinedTokenTreatments:     append([]string(nil), p.DeclinedTokenTreatments...),

@@ -205,3 +205,7 @@ Owner decisions.
 
 - **Any seated player may start once every deck has been in for a minute** (#9527). The host alone was offered Start, so a host who had gone left everyone reading "Waiting for <host> to start" with nothing to press. The minute starts again when a player joins, leaves or changes. It is counted by each page, and does not ask whether the host is there. A table still holding seats (ADR 0215 §3) stays the host's to start.
 - **Any seated player may leave their seat before the start** (#9528), from the × on their own tile or Leave table… in the card's menu, after the confirm the host already had. A player who walked away still counted as ready and was dealt in.
+
+## Amendment, 2026-12-28: a seat's commanders after a restart (#9751)
+
+Phase B2 read a seat's commanders back from the restored game's cards. A phased-out commander was in none of the zones read, and a player who had left took every card along, so their seat lost its commanders, colours and deck name. The restore point now keeps, for each player, the commanders their deck was seated with (name and printing, in the deck's order), written as the game begins where every player knows them. There is still no column and nothing new about a person. A restore point from before this is read from the cards, phased-out ones included, and names none for a player who had left.

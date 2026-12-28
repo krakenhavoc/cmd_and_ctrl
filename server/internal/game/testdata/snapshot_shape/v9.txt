@@ -144336,6 +144336,10 @@ seats[].scrapheap.cards[].warpText	number:uint8
 seats[].scrapheap.kind	string
 seats[].scrapheap.owner	custom(uuid.UUID)
 seats[].seat	number:int
+seats[].seatedCommanders	array
+seats[].seatedCommanders[]	object
+seats[].seatedCommanders[].name	string
+seats[].seatedCommanders[].scryfallId	string
 seats[].sideboard	object
 seats[].sideboard.cards	array
 seats[].sideboard.cards[]	object

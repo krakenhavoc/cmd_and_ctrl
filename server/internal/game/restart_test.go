@@ -390,7 +390,9 @@ func TestRestartWithAShortDeckLosesAtTheFirstCheck(t *testing.T) {
 func TestRestartClassifiesEveryPlayerField(t *testing.T) {
 	carried := map[string]bool{
 		"ID": true, "Name": true, "Seat": true, "DeckImported": true, "StartingDeckSize": true,
-		"DiscordID": true, "DiscordAvatarHash": true, "DisplayName": true,
+		// #9751: the same deck, so the same commanders.
+		"SeatedCommanders": true,
+		"DiscordID":        true, "DiscordAvatarHash": true, "DisplayName": true,
 		"IsBot": true, "BotTier": true, "BotDeck": true, "Agent": true, "AgentClient": true,
 		"TriggerOrder": true, "AutoAnswers": true,
 		"Companion": true, "Sideboard": true, "HasSideboard": true,
