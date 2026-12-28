@@ -47,7 +47,7 @@ func (p *Policy) triggerTargetValue(st *state, ch *protocol.PendingChoiceView, t
 	}
 	// #7022: a steal from the opponent the attack kills this turn
 	// (owner_leaves.go).
-	if triggerSteals(src, ch.SharedTargetKey) && p.onlyDoomedSteals(st, targets) {
+	if triggerSteals(src, ch.SharedTargetKey) && !p.declaredThreaten(src, ch.SharedTargetKey) && p.onlyDoomedSteals(st, targets) {
 		return 0, true
 	}
 	pu := triggerRowTargets(src, ch.SharedTargetKey)

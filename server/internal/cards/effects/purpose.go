@@ -1967,7 +1967,9 @@ func checkTargetPurposes(name, where string, p game.Purpose, stmt *game.TargetSp
 		// statement lacks is never asked about (Nantuko Slicer's kicker).
 		if !slices.ContainsFunc(entries, func(e game.TargetPurpose) bool {
 			// #6699: and one that is cast (Diluvian Primordial).
-			return e != game.TargetPurpose{Slot: e.Slot, ToHand: true} && e != game.TargetPurpose{Slot: e.Slot, CastsFree: true}
+			return e != game.TargetPurpose{Slot: e.Slot, ToHand: true} && e != game.TargetPurpose{Slot: e.Slot, CastsFree: true} &&
+				// #9417: and one held until end of turn (Hideous Taskmaster).
+				e != ThreatensTarget(e.Slot)
 		}) {
 			return
 		}
