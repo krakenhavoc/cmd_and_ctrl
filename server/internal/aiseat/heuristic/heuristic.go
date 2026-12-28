@@ -249,6 +249,9 @@ type state struct {
 	// pending choice, whose every answer is a pick: no hold is on offer
 	// (rock_removal_turns.go, #8103).
 	choiceWindow bool
+	// counterHosts is the +1/+1 counter gains decideChoice's answers share
+	// (counter_host_memo.go, #9703). Nil outside it.
+	counterHosts *counterHostMemo
 	// enterSeen is Policy.enterSeen as this decision began: the
 	// creature_enters damage a card name's rows declared when last seen
 	// this game (#6923, mass_return.go). Read only.

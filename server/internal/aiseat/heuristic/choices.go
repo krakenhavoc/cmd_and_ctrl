@@ -124,6 +124,8 @@ func (st *state) damageSourceThreat(id string, c *protocol.CardView) float64 {
 func (p *Policy) decideChoice(ctx context.Context, st *state, moves []legal.Move) aiseat.Decision {
 	// #8103 (rock_removal_turns.go): the answer is a pick, not a hold.
 	st.choiceWindow = true
+	// #9703 (counter_host_memo.go): the answers share these reads.
+	defer st.keepCounterHosts()()
 	best, bestVal, bestReason := 0, 0.0, "first offered answer"
 	for i := range moves {
 		if i%16 == 0 && ctx.Err() != nil {
