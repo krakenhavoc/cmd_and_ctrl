@@ -21,13 +21,17 @@ import (
 // exiled do not come back (CR 111.8). The Clues are made after the
 // exile, as printed, X of them whatever came back.
 //
+// Each pick declares its end-step return (FlickersLaterTarget, #9586), so
+// the bot prices an opposing creature by the turn it is gone, not as
+// removed for good, and an opposing token as removed.
+//
 // No simplification.
 func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "5e7586dd-d42e-4ac6-adb8-d46b6cdef923",
 		Name:         "Disorder in the Court",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerSurvive | game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerSurvive | game.AnswerRemove, Targets: game.ForTargets(effects.FlickersLaterTarget(0))},
 		XMatters:     true,
 		Targets:      effects.TargetsCountedByX(effects.TargetCreature("X target creatures")),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
