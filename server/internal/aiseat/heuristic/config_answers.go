@@ -312,6 +312,16 @@ type AnswerConfig struct {
 	// arena's `heuristic-without:ThreatReadsItemRemoval`) Flawless
 	// Maneuver is cast into Bronzebeak Foragers' exile trigger.
 	ThreatReadsItemRemoval bool
+	// IndestructibleReadsItemText marks an opposing activated or triggered
+	// item as beyond destroy when its printed text (AbilityText, else its
+	// Label) says neither "destroy" nor "damage": indestructible answers
+	// only those (CR 702.12b), so a survive answer, an indestructible grant
+	// or shield is not priced as saving from it (item_text_destroy.go,
+	// #9886). Off (the baseline and the arena's
+	// `heuristic-without:IndestructibleReadsItemText`) an undeclared row
+	// is read as a destroy: Yahenni sacrificed a creature for
+	// indestructible under Oko's +1.
+	IndestructibleReadsItemText bool
 	// DamageKillsWalker prices damage that kills an opponent's
 	// planeswalker at the whole walker, a commander's included, rather
 	// than at what a commander's return leaves (target_purpose.go's
@@ -1441,6 +1451,8 @@ func answerDefaults(c *AnswerConfig) {
 	c.BounceModesIgnoreIndestructible = true
 	// #8196: so does a trigger's, an activation's or a mode's.
 	c.ThreatReadsItemRemoval = true
+	// #9886: and an ability whose text neither destroys nor deals damage.
+	c.IndestructibleReadsItemText = true
 	// #7086: and a creature a shrink kills has died.
 	c.ShrinksAreDeaths = true
 	// #7085: what the bot does not control is not its to give up.
@@ -1765,6 +1777,7 @@ func answerBaseline(c *AnswerConfig) {
 	c.PriceBounceTempo = false
 	c.BounceModesIgnoreIndestructible = false
 	c.ThreatReadsItemRemoval = false
+	c.IndestructibleReadsItemText = false
 	c.ShrinksAreDeaths = false
 	c.PriceForeignPermanentPicks = false
 	c.PriceActivatedSweepDrains = false
