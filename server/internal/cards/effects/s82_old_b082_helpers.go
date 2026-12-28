@@ -54,12 +54,13 @@ func S82OldB082ThisGetsPowerPerLandDefendingPlayerControls(label string) Effect 
 // or planeswalker it's attacking equal to the number of artifacts you control",
 // counted as the trigger resolves. A creature attacking a battle deals none.
 func S82OldB082DamageAttackedPlayerPerArtifact(g *game.Game, item *game.StackItem) error {
-	if item.Trigger == nil {
+	attacked, here := NewContext(g, item).EventTargetHere()
+	if !here {
 		return nil
 	}
 	n := CountControlled(g, item.Controller, func(c game.Card) bool { return c.HasCardType("artifact") })
 	if n == 0 {
 		return nil
 	}
-	return OldB175DamageToPlayerOrPlaneswalker(g, item, item.Trigger.Event.Target, n)
+	return OldB175DamageToPlayerOrPlaneswalker(g, item, attacked, n)
 }

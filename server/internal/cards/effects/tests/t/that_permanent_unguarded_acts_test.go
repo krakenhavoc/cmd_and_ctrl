@@ -307,6 +307,148 @@ func TestATriggerAboutTheSourceOfItsEventLeavesANewObjectAlone(t *testing.T) {
 	})
 }
 
+// walkerOf is a planeswalker with four loyalty counters.
+func walkerOf(b objectTable, p *game.Player) uuid.UUID {
+	return effectstest.PushTestPermanent(b.g, p.ID, game.Card{Name: "Walker", TypeLine: "Planeswalker — Test", StartingLoyalty: 4, Counters: map[string]int{game.CounterLoyalty: 4}})
+}
+
+func loyaltyAgain(_ *testing.T, b objectTable, walker, _ uuid.UUID) {
+	effectstest.SetCountersOn(b.g, walker, map[string]int{game.CounterLoyalty: 4})
+}
+
+func walkerLoyalty(_ *testing.T, b objectTable, walker, _ uuid.UUID) int {
+	return effectstest.LoyaltyOf(b.g, walker)
+}
+
+// "That creature", dealt the damage, attached to or attacked, is the event's
+// Target, which the row records (AboutEventTarget).
+func TestATriggerAboutTheTargetOfItsEventLeavesANewObjectAlone(t *testing.T) {
+	// eriette has an Aura of mine become attached to a permanent of theirs.
+	eriette := func(aboutTheAura bool) func(t *testing.T, b objectTable) (uuid.UUID, uuid.UUID) {
+		return func(t *testing.T, b objectTable) (uuid.UUID, uuid.UUID) {
+			effectstest.B12Push(b.g, b.me.ID, "Eriette, the Beguiler", "Legendary Creature — Human Warlock", "710a3499-64f8-4d2c-8c9c-d58950e47ea7", 4, 4)
+			id := pushSubject(b.g, b.opp.ID, "Bear", "Creature — Bear")
+			aura := effectstest.B12Permanent(b.g, b.me.ID, "Test Aura", "Enchantment — Aura")
+			effectstest.AttachForTest(t, b.g, aura, id)
+			b.g.RunStateChecksForTest()
+			if aboutTheAura {
+				return aura, id
+			}
+			return id, aura
+		}
+	}
+	runObjectRows(t, []objectRow{
+		{name: "Rite of Passage",
+			setUp: func(t *testing.T, b objectTable) (uuid.UUID, uuid.UUID) {
+				effectstest.B12Push(b.g, b.me.ID, "Rite of Passage", "Enchantment", "4b8d7d30-a97f-4169-a860-02783ca622ea", 0, 0)
+				id := pushSubject(b.g, b.me.ID, "Bear", "Creature — Bear")
+				dealsDamage(t, b.g, pushSubject(b.g, b.opp.ID, "Elk", "Creature — Elk"), id, 1)
+				return id, uuid.Nil
+			},
+			measure: func(_ *testing.T, b objectTable, id, _ uuid.UUID) int { return plusOnes(b.g, id) },
+			here:    1, back: 0},
+		{name: "Cryoshatter, dealt damage",
+			setUp: func(t *testing.T, b objectTable) (uuid.UUID, uuid.UUID) {
+				aura := effectstest.B12Push(b.g, b.me.ID, "Cryoshatter", "Enchantment — Aura", "865715e9-6759-4e01-803d-702c959e386e", 0, 0)
+				id := pushSubject(b.g, b.opp.ID, "Bear", "Creature — Bear")
+				effectstest.AttachForTest(t, b.g, aura, id)
+				dealsDamage(t, b.g, pushSubject(b.g, b.me.ID, "Elk", "Creature — Elk"), id, 1)
+				return id, aura
+			},
+			measure: func(_ *testing.T, b objectTable, id, _ uuid.UUID) int { return oneIf(b.g.Battlefield.Contains(id)) },
+			here:    0, back: 1},
+		{name: "Ghyrson Starn, Kelermorph", // damage to a permanent
+			setUp: func(t *testing.T, b objectTable) (uuid.UUID, uuid.UUID) {
+				effectstest.B12Push(b.g, b.me.ID, "Ghyrson Starn, Kelermorph", "Legendary Creature — Tyranid Human", "b110b8e6-859b-4370-aceb-b21c6cf61532", 3, 2)
+				id := pushSubject(b.g, b.opp.ID, "Bear", "Creature — Bear")
+				dealsDamage(t, b.g, pushSubject(b.g, b.me.ID, "Elk", "Creature — Elk"), id, 1)
+				return id, uuid.Nil
+			},
+			measure: func(t *testing.T, b objectTable, id, _ uuid.UUID) int { return effectstest.DamageOn(t, b.g, id) },
+			here:    3, back: 0},
+		{name: "Enormous Energy Blade", // attached to
+			setUp: func(t *testing.T, b objectTable) (uuid.UUID, uuid.UUID) {
+				blade := effectstest.B12Push(b.g, b.me.ID, "Enormous Energy Blade", "Artifact — Equipment", "7818e900-2f4e-4710-87a4-5a9ac170a677", 0, 0)
+				id := pushSubject(b.g, b.me.ID, "Bear", "Creature — Bear")
+				effectstest.AttachForTest(t, b.g, blade, id)
+				b.g.RunStateChecksForTest()
+				return id, blade
+			},
+			measure: func(_ *testing.T, b objectTable, id, _ uuid.UUID) int {
+				return oneIf(effectstest.FindBattlefieldCardForTest(b.g, id).Tapped)
+			}, here: 1, back: 0},
+		{name: "Cavalcade of Calamity", // the planeswalker attacked
+			setUp: func(t *testing.T, b objectTable) (uuid.UUID, uuid.UUID) {
+				effectstest.B12Push(b.g, b.me.ID, "Cavalcade of Calamity", "Enchantment", "e29be33c-e5b0-428d-a057-b1cd61127557", 0, 0)
+				walker := walkerOf(b, b.opp)
+				small := effectstest.B12Creature(b.g, b.me.ID, "Mouse", "Creature — Mouse", 1, 1)
+				effectstest.DeclareAttack(t, b.g, walker, small)
+				effectstest.LockInAttacks(t, b.g)
+				return walker, small
+			},
+			flickered: loyaltyAgain, measure: walkerLoyalty, here: 3, back: 4},
+		{name: "Eriette, the Beguiler, the permanent back", setUp: eriette(false),
+			flickered: func(t *testing.T, b objectTable, id, aura uuid.UUID) { effectstest.AttachForTest(t, b.g, aura, id) },
+			measure: func(_ *testing.T, b objectTable, id, _ uuid.UUID) int {
+				return oneIf(effectstest.FindBattlefieldCardForTest(b.g, id).Controller == b.me.ID)
+			}, here: 1, back: 1},
+	})
+	// Attached again, each new object is a new attachment with a trigger of
+	// its own, so the old one is told apart by resolving alone.
+	for _, aboutTheAura := range []bool{false, true} {
+		g := effectstest.NewCatalogGame(t)
+		me, opp := effectstest.SeatsForCombat(g)
+		effectstest.AdvanceToMain(t, g)
+		b := objectTable{g, me, opp}
+		subject, other := eriette(aboutTheAura)(t, b)
+		waitingAbout(t, "Eriette", g, subject)
+		effectstest.FlickerInResponse(t, g, subject)
+		aura, id := subject, other
+		if !aboutTheAura {
+			aura, id = other, subject
+		}
+		g.WithWriteLock(func() {
+			host := effectstest.FindBattlefieldCardForTest(g, aura)
+			host.AttachedTo = game.TargetRef{Kind: game.TargetCard, ID: id}
+		})
+		effectstest.PassPriorityAroundTable(t, g)
+		if effectstest.FindBattlefieldCardForTest(g, id).Controller == me.ID {
+			t.Errorf("Eriette, about the Aura %v: gained control through a new object", aboutTheAura)
+		}
+	}
+}
+
+// Myr Battlesphere asks before it deals the damage, and an item asked a
+// question keeps no Params, so the answer rides the prompt.
+func TestMyrBattlesphereHitsThePlaneswalkerItAttacked(t *testing.T) {
+	for _, cameBack := range []bool{false, true} {
+		g := effectstest.NewCatalogGame(t)
+		me, opp := effectstest.SeatsForCombat(g)
+		b := objectTable{g, me, opp}
+		sphere := effectstest.B12Push(g, me.ID, "Myr Battlesphere", "Artifact Creature — Myr Construct", "c53ba31a-ba27-4e17-9a92-311acb1cab29", 4, 7)
+		myr := effectstest.B12Creature(g, me.ID, "Myr", "Artifact Creature — Myr", 1, 1)
+		walker := walkerOf(b, opp)
+		effectstest.DeclareAttack(t, g, walker, sphere)
+		effectstest.LockInAttacks(t, g)
+		waitingAbout(t, "Myr Battlesphere", g, walker)
+		want := 3
+		if cameBack {
+			effectstest.FlickerInResponse(t, g, walker)
+			loyaltyAgain(t, b, walker, uuid.Nil)
+			want = 4
+		}
+		effectstest.PassPriorityAroundTable(t, g)
+		g = effectstest.RestoreThroughJSON(t, g)
+		effectstest.AnswerChooseCards(t, g, me.ID, myr)
+		if got := effectstest.LoyaltyOf(g, walker); got != want {
+			t.Errorf("came back %v: loyalty %d, want %d", cameBack, got, want)
+		}
+		if got := effectstest.EffectivePower(t, g, sphere); got != 5 {
+			t.Errorf("came back %v: power %d, want 5", cameBack, got)
+		}
+	}
+}
+
 const shieldedByFaithOracle = "79085dea-8daa-41c0-a975-61e3e6da2e26"
 
 // oneCardPool is a catalog of one card, for a random pick.

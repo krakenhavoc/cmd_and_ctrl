@@ -89,41 +89,20 @@ const (
 // entry out as its card is fixed, and lower subjectNotAskedYetMax with it.
 // Never add to it; a new card asks.
 var subjectNotAskedYet = map[string]string{
-	"ancestral_katana.go:ancestralKatanaOffer ReflexiveTrigger.Cards":                                   laterByID,
-	"anointer_of_valor.go:init ReflexiveTrigger.Cards":                                                  laterByID,
-	"assimilation_aegis.go:assimilationAegisCopy BecomeCopyOfExiledWith of Event.Source/Target":         sourceOrTarget,
-	"battle_myrsphere.go:var DealDamage":                                                                sourceOrTarget,
-	"blade_of_shared_souls.go:bladeOfSharedSoulsCopy BecomeCopy of Event.Source/Target":                 sourceOrTarget,
-	"burning_cinder_fury_of_crimson_chaos_fire.go:init ScheduleDelayedTrigger.Cards":                    laterByID,
-	"cracked_skull.go:CrackedSkullDestroy DestroyTarget of Event.Source/Target":                         sourceOrTarget,
-	"cryoshatter.go:init DestroyTarget of Event.Source/Target":                                          sourceOrTarget,
-	"enormous_energy_blade.go:init TapTarget of Event.Source/Target":                                    sourceOrTarget,
-	"eriette_the_beguiler.go:init GainControl of Event.Source/Target":                                   sourceOrTarget,
-	"foe_razer_regent.go:init ScheduleDelayedTrigger.Cards":                                             laterByID,
-	"halana_kessig_ranger.go:init ReflexiveTrigger.Cards":                                               laterByID,
-	"hooded_blightfang.go:hoodedBlightfangDestroy DestroyTarget of Event.Source/Target":                 sourceOrTarget,
-	"jugan_defends_the_temple.go:remnantOfTheRisingStarEnters ReflexiveTrigger.Cards":                   laterByID,
-	"matsu_tribe_sniper.go:init TapAndFreeze of Event.Source/Target":                                    sourceOrTarget,
-	"myr_battlesphere.go:myrBattlesphereTapAndHit DealDamage":                                           sourceOrTarget,
-	"neko_te.go:init DoesntUntapWhile of Event.Source/Target":                                           sourceOrTarget,
-	"neko_te.go:init TapTargetForEffect":                                                                sourceOrTarget,
-	"rikku_resourceful_guardian.go:init CantBeBlockedThisTurnByPlayer of Event.Source/Target":           sourceOrTarget,
-	"rite_of_passage.go:init AddCounter of Event.Source/Target":                                         sourceOrTarget,
-	"s82_gap_b194_helpers.go:GapB194DealTwoToTheDamaged DealDamage":                                     sourceOrTarget,
-	"s82_old_b007_a_helpers.go:printedOldB007AAssassinToken DestroyTarget of Event.Source/Target":       sourceOrTarget,
-	"s82_old_b082_helpers.go:S82OldB082DamageAttackedPlayerPerArtifact DealDamage":                      sourceOrTarget,
-	"s82_old_b091_helpers.go:S82OldB091DestroyTheDamagedPermanent DestroyTarget of Event.Source/Target": sourceOrTarget,
-	"s82_old_b153_helpers.go:var DestroyTarget of Event.Source/Target":                                  sourceOrTarget,
-	"s82_old_b175_helpers.go:OldB175HitTheAttackedPlayerOrPlaneswalker DealDamage":                      sourceOrTarget,
-	"s82_old_b725_helpers.go:S82OldB725DestroyTheOtherCreature DestroyTarget of Event.Source/Target":    sourceOrTarget,
-	"s82_old_b778_helpers.go:S82OldB778PhaseOutTheAttackerAtEndOfCombat ScheduleDelayedTrigger.Cards":   laterByID,
-	"s82_old_b795_helpers.go:var DestroyTarget of Event.Source/Target":                                  sourceOrTarget,
-	"shield_source_filters.go:preventedBackAtTheSource DealDamageToCreatureForEffect":                   sourceOrTarget,
-	"shield_source_filters.go:preventedCommandersStrikeTrigger ReflexiveTrigger.Cards":                  sourceOrTarget,
-	"stalwart_successor.go:init AddCounter of Event.Source/Target":                                      sourceOrTarget,
+	"ancestral_katana.go:ancestralKatanaOffer ReflexiveTrigger.Cards":                                 laterByID,
+	"anointer_of_valor.go:init ReflexiveTrigger.Cards":                                                laterByID,
+	"burning_cinder_fury_of_crimson_chaos_fire.go:init ScheduleDelayedTrigger.Cards":                  laterByID,
+	"foe_razer_regent.go:init ScheduleDelayedTrigger.Cards":                                           laterByID,
+	"halana_kessig_ranger.go:init ReflexiveTrigger.Cards":                                             laterByID,
+	"jugan_defends_the_temple.go:remnantOfTheRisingStarEnters ReflexiveTrigger.Cards":                 laterByID,
+	"s82_old_b153_helpers.go:var DestroyTarget of Event.Source/Target":                                sourceOrTarget,
+	"s82_old_b778_helpers.go:S82OldB778PhaseOutTheAttackerAtEndOfCombat ScheduleDelayedTrigger.Cards": laterByID,
+	"s82_old_b795_helpers.go:var DestroyTarget of Event.Source/Target":                                sourceOrTarget,
+	"shield_source_filters.go:preventedBackAtTheSource DealDamageToCreatureForEffect":                 sourceOrTarget,
+	"shield_source_filters.go:preventedCommandersStrikeTrigger ReflexiveTrigger.Cards":                sourceOrTarget,
 }
 
-const subjectNotAskedYetMax = 32
+const subjectNotAskedYetMax = 11
 
 // The acts on one permanent an effect can make on the engine directly.
 var actsOnAPermanent = regexp.MustCompile(`^(AddCounter|TapTarget|UntapTarget|Sacrifice(Permanent|All)|Destroy|ExileCard|ExileLinked|ExileAndReturn|Bounce|Tuck|Unattach|Goad|GainControl|Transform|Convert|Flip(Permanent)|PhaseOut|Regenerate|BecomeCopy|RegisterScopedEffect|Suspect|Saddle|Connive|Explore|RemoveFromCombat|PerpetuallyModify|GainKeywordPerpetually|Monstrosity|BecomePrepared|Awaken|Fight|Pair|TurnFace|DealDamageToCreature|DealMarkedDamage|MustAttack|ReturnToBattlefield|MoveCounter|PutIntoGraveyard|Intensify|SetClassLevel|SolveCase|Harness|Specialize|SkipNextUntap|CreateTokensBlocking|PutChosen)[A-Za-z]*ForEffect$|^AttachForEffect$`)
@@ -171,6 +150,8 @@ func TestEveryActOnTheTriggersSubjectKnowsItsObject(t *testing.T) {
 var recordsTheEventsObject = []struct{ asks, records map[string]bool }{
 	{map[string]bool{"EventSourceHere": true, "EventSourceInfo": true},
 		map[string]bool{"AboutEventSource": true, "SubjectIsEventSource": true}},
+	{map[string]bool{"EventTargetHere": true, "CarryEventTarget": true},
+		map[string]bool{"AboutEventTarget": true, "BuildPinnedToEventTarget": true}},
 }
 
 // TestATriggerThatAsksAboutItsEventsObjectRecordsIt follows each question up
@@ -207,7 +188,7 @@ func TestATriggerThatAsksAboutItsEventsObjectRecordsIt(t *testing.T) {
 				if mentionsAny(d, q.records) {
 					rows++
 				} else if fd, ok := d.(*ast.FuncDecl); ok && fd.Name.Name == "init" {
-					t.Errorf("%s: a trigger asks about its event's object, and its row does not record it (AboutEventSource)", sc.fset.Position(file.Pos()).Filename)
+					t.Errorf("%s: a trigger asks about its event's object, and its row does not record it (AboutEventSource, AboutEventTarget)", sc.fset.Position(file.Pos()).Filename)
 				}
 			}
 		}
@@ -241,7 +222,7 @@ func declares(d ast.Decl) []string {
 var asksAboutTheSubject = map[string]bool{
 	"TriggeringPermanentHere": true, "TriggerSubjectHere": true, "IsNewTriggerSubject": true,
 	"TriggeringPermanent": true, "TriggerSubjectInfo": true, "BlockFoeHere": true, "ConnivingSubject": true,
-	"EventSourceHere": true, "EventSourceInfo": true,
+	"EventSourceHere": true, "EventSourceInfo": true, "EventTargetHere": true, "CarriedEventTarget": true,
 	"PermanentForEffect": true, "ObjectEpochForEffect": true,
 }
 

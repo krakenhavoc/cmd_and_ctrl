@@ -48,7 +48,8 @@ import (
 // recorded as it triggered. DealDamage and calls made on the game directly do
 // not ask; those bodies ask TriggeringPermanentHere or TriggerSubjectHere.
 // "The creature that dealt the damage" is the event's Source: its row is
-// wrapped in AboutEventSource and its body asks EventSourceHere.
+// wrapped in AboutEventSource and its body asks EventSourceHere. "The creature
+// dealt damage" is its Target: AboutEventTarget and EventTargetHere.
 //
 // Keying on the ID alone cannot tell "this" from "each creature you
 // control" when the set happens to reach the source: the source's new
@@ -168,6 +169,53 @@ func (c *Context) EventSourceInfo() (game.PermanentInfo, bool) {
 		return game.PermanentInfo{}, false
 	}
 	return c.Game.PermanentForEffect(ref)
+}
+
+// AboutEventTarget makes a trigger record the permanent its event's Target
+// names (the creature dealt damage, the player or planeswalker attacked, the
+// creature an Equipment became attached to), for EventTargetHere. The event's
+// own object stays the trigger's subject.
+func AboutEventTarget(t game.TriggeredAbility) game.TriggeredAbility {
+	t.Build = BuildPinnedToEventTarget(t.Key)
+	return t
+}
+
+// EventTargetHere is what the trigger's event names as its Target, to act on:
+// a player, or a permanent while it is still that object on the battlefield
+// (CR 400.7). The row is AboutEventTarget. A trigger saved before its row was
+// has no object to compare, and is judged by the battlefield alone.
+//
+// An item asked a question loses its Params (game.NewAskedItem), so a body
+// that acts after a prompt carries the answer: CarryEventTarget.
+func (c *Context) EventTargetHere() (uuid.UUID, bool) {
+	id := c.Trigger().Event.Target
+	if id != uuid.Nil && c.Game.PlayerByIDForEffect(id) != nil {
+		return id, true
+	}
+	if !OnBattlefield(c.Game, id) {
+		return id, false
+	}
+	ref := c.Item.Params.Object
+	return id, ref.ID != id || ref.Epoch == c.Game.ObjectEpochForEffect(id)
+}
+
+// CarryEventTarget is EventTargetHere as the Carry of a prompt asked before
+// the act: uuid.Nil when there is nothing to act on.
+func (c *Context) CarryEventTarget() []uuid.UUID {
+	id, here := c.EventTargetHere()
+	if !here {
+		id = uuid.Nil
+	}
+	return []uuid.UUID{id}
+}
+
+// CarriedEventTarget reads CarryEventTarget back in the prompt's answer. A
+// prompt saved before it carried one reads the event.
+func (c *Context) CarriedEventTarget(carry []uuid.UUID) uuid.UUID {
+	if len(carry) == 0 {
+		return c.Trigger().Event.Target
+	}
+	return carry[0]
 }
 
 // isNewSourceObjectAsThis is isNewSourceObject for a site that names

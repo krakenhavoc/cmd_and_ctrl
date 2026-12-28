@@ -27,10 +27,10 @@ func init() {
 		Name:         "Raid Bombardment",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventAttack, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.AboutEventTarget(effects.On(game.EventAttack, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B33SmallCreatureYouControlAttacked(ev, source, g)
 			}, "Raid Bombardment — deal 1 damage to the player that creature is attacking",
-				effects.OldB175HitTheAttackedPlayerOrPlaneswalker(1)),
+				effects.OldB175HitTheAttackedPlayerOrPlaneswalker(1))),
 		},
 	})
 }
