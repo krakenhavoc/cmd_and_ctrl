@@ -69,12 +69,13 @@ func init() {
 		Name:         "Calix, Guided by Fate",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(
+			// #9961: the filter as data, for the trigger-order check.
+			effects.WithEntryEnchantment(effects.Targeting(
 				effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					return effects.B30SelfOrAnotherEnchantmentYouControlEntered(ev, source, g)
 				}, "Calix, Guided by Fate — put a +1/+1 counter on target creature (constellation)",
 					effects.PlusOneCounterOnTheTarget),
-				effects.TargetCreature("target creature")),
+				effects.TargetCreature("target creature"))),
 			effects.Optional(effects.OnCombatDamage(func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.CombatDamageToPlayerBy(ev, source.Controller, g) &&
 					(ev.Source == source.InstanceID || effects.IsEnchantedByAura(g, ev.Source)) &&

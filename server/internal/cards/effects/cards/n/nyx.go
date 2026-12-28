@@ -39,10 +39,11 @@ func init() {
 			Apply: effects.AddTheEnchantmentTypeOnce,
 		}},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			// #9961: the filter as data, for the trigger-order check.
+			effects.WithEntryEnchantment(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
 				return ok && c.IsEnchantment()
-			}, "Constellation — Nyx: you gain 1 life", effects.Do(effects.GainLife{Amount: 1})),
+			}, "Constellation — Nyx: you gain 1 life", effects.Do(effects.GainLife{Amount: 1}))),
 			effects.WheneverChaosEnsues("Nyx — choose a color; add mana of that color equal to your devotion to it",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)

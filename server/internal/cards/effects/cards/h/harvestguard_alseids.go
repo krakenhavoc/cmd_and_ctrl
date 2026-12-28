@@ -23,11 +23,12 @@ func init() {
 		Name:         "Harvestguard Alseids",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			// #9961: the filter as data, for the trigger-order check.
+			effects.WithEntryEnchantment(effects.Targeting(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B30SelfOrAnotherEnchantmentYouControlEntered(ev, source, g)
 			}, "Harvestguard Alseids — prevent all damage to target creature this turn (constellation)", func(g *game.Game, item *game.StackItem) error {
 				return effects.PreventDamageFromSource{Protect: effects.ShieldTheTarget}.Apply(effects.NewContext(g, item))
-			}), effects.TargetCreature("target creature")),
+			}), effects.TargetCreature("target creature"))),
 		},
 	})
 }
