@@ -97,6 +97,13 @@ func (v *GameView) TurnTakers(turnSeat int) []*PlayerView {
 	return out
 }
 
+// IsTeammate reports whether p is a teammate of the player viewerID (CR
+// 102.3). A Star table has no teams, so an ally there is not one (ADR
+// 0252 §2).
+func (v *GameView) IsTeammate(viewerID string, p *PlayerView) bool {
+	return teammateViewer(v.Seats, viewerID, *p)
+}
+
 // teammateViewer reports whether viewerID is a teammate of p (CR 102.3):
 // another seat with the same nonzero team.
 func teammateViewer(seats []PlayerView, viewerID string, p PlayerView) bool {

@@ -183,3 +183,35 @@ func TestTheWaitingLineNamesBothActivePlayers(t *testing.T) {
 		t.Errorf("separate turns: %q", got)
 	}
 }
+
+// #9630: a target line says "teammate" for a teammate, by player and by
+// what they control. At a table without teams, Star's allies included (ADR
+// 0252 §2), every other player is an opponent.
+func TestATeammateIsNotCalledAnOpponent(t *testing.T) {
+	ids := fourIDs()
+	me := ids[1].String()
+	v := teamTurn(ids, 0, true, "upkeep")
+	card := protocol.CardView{InstanceID: uuid.NewString(), Name: "Bear", Controller: ids[0].String()}
+	v.Battlefield.Cards = []protocol.CardView{card}
+	want := func(kind, id, text string) {
+		t.Helper()
+		if got := targetRef(v, me, kind, id); got != text {
+			t.Errorf("got %q, want %q", got, text)
+		}
+	}
+	bear := "Bear [" + card.InstanceID + "] (battlefield, controlled by "
+	want("player", ids[0].String(), "teammate «A» (seat 0)")
+	want("player", me, "you (seat 1)")
+	want("player", ids[2].String(), "opponent «C» (seat 2)")
+	want("card", card.InstanceID, bear+"teammate «A» (seat 0))")
+
+	v.Turn.ActiveTeam = 0 // an Emperor table: teams, separate turns
+	want("player", ids[0].String(), "teammate «A» (seat 0)")
+
+	for i := range v.Seats {
+		v.Seats[i].Team = 0
+		v.Seats[i].StarEnemies = []string{ids[3].String()}
+	}
+	want("player", ids[0].String(), "opponent «A» (seat 0)")
+	want("card", card.InstanceID, bear+"opponent «A» (seat 0))")
+}

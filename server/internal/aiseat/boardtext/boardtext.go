@@ -169,11 +169,11 @@ func Render(v *protocol.GameView, seat string, opts Options) string {
 	for _, s := range order {
 		b.WriteByte('\n')
 		if s.Eliminated {
-			fmt.Fprintf(&b, "%s — ELIMINATED\n", SeatLabel(s, me))
+			fmt.Fprintf(&b, "%s%s — ELIMINATED\n", SeatLabel(s, me), TeamNote(v, s, me))
 			continue
 		}
-		fmt.Fprintf(&b, "%s — %d life, %d cards in hand, %d in library",
-			SeatLabel(s, me), s.Life, s.Hand.Count, s.Library.Count)
+		fmt.Fprintf(&b, "%s%s — %d life, %d cards in hand, %d in library",
+			SeatLabel(s, me), TeamNote(v, s, me), s.Life, s.Hand.Count, s.Library.Count)
 		if len(s.ManaPool) > 0 {
 			fmt.Fprintf(&b, ", mana pool %s", manaPoolText(s.ManaPool))
 		}
@@ -811,6 +811,23 @@ func SeatLabel(s *protocol.PlayerView, me string) string {
 		return name + " (YOU)"
 	}
 	return name
+}
+
+// TeamNote is what a seat's line adds at a table with teams (#9630): " [team
+// 1, your teammate, emperor]". It is empty at every other table, Star's
+// included, whose allies are opponents (ADR 0252 §2).
+func TeamNote(v *protocol.GameView, s *protocol.PlayerView, me string) string {
+	if s.Team == 0 {
+		return ""
+	}
+	note := " [team " + strconv.Itoa(s.Team)
+	if v.IsTeammate(me, s) {
+		note += ", your teammate"
+	}
+	if s.Emperor {
+		note += ", emperor"
+	}
+	return note + "]"
 }
 
 // seatLabels is SeatLabel for several seats, "Ann, Bo (YOU)".

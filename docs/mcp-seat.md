@@ -497,7 +497,11 @@ What to know about how they behave:
 A move that targets says who or what, by id and never by display name
 (two seats can share one): `targets: you (seat 0)`, `targets: opponent
 «Bob» (seat 2)`, `targets: Llanowar Elves [<id>] (battlefield,
-controlled by opponent «Bob» (seat 2))`.
+controlled by opponent «Bob» (seat 2))`. At a table with teams
+(Two-Headed Giant, Emperor) a teammate reads `teammate «Ann» (seat 0)`,
+and the board text's line for each seat says its team: `Ann [team 1, your
+teammate, emperor] — 50 life, …` (#9630). A Star table has no teams, so
+everyone else there is an opponent (ADR 0252 §2).
 
 The enumerator offers a multi-target spell as combinations, capped, so
 the set the agent wants may not be among them. Instead the agent picks
