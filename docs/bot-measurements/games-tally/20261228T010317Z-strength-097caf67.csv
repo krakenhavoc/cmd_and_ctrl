@@ -1,0 +1,2 @@
+date,tool,rev,table,seats,games,estimate,note
+2026-12-28T01:03:17Z,strength,wt/r2a@5817f7018bfe,"blc-animated-army,otc-grand-larceny,dsc-endless-punishment,blc-peace-offering;dsc-endless-punishment,dsc-death-toll,dsc-jump-scare,dsc-miracle-worker",4,16,0,heuristic vs heuristic-without:RefuseFatalEntries+WardPaysForHarm+CastReadsWardAnswer

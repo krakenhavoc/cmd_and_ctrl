@@ -377,3 +377,15 @@ Two more windows of #7654 turned on a card that said nothing: Parallel Lives (`j
 1. **A new frequency, `nontoken_creature_dies`** (`game.FiresNontokenCreatureDies`): once for each nontoken creature that dies, whoever controls it. Such a row may declare `ControllerLosesLife`, what one firing costs its controller, as a `your_upkeep` or `your_first_main` row may. `effects.Register` still refuses it on any other triggered row. Life Insurance declares `{fires: nontoken_creature_dies, controller_loses_life: 1}` and leaves its Treasure undeclared.
 2. **The heuristic** (`Config.PriceSweepOwnDeathLoss`, `aiseat/heuristic/sweep_own_death_loss.go`; arena `heuristic-without:PriceSweepOwnDeathLoss`) charges a sweep the life the bot's own such rows take for each nontoken creature it kills, times the bot's `death_extra_triggers`, at `LifeCostValue`. It refuses a sweep when that loss, with the X paid in life and the opponents' drains, would take the bot below `LifeFloor`.
 3. As decision 7: nothing here is game state.
+
+## Amendment 2026-12-28: what an opponent's entering creature costs it
+
+**Context.** Blood Seeker's "Whenever a creature an opponent controls enters, you may have that player lose 1 life" declared nothing, and neither did Suture Priest's second ability. In a bot-only game (#9415, seed 9400001, turn 10) the bot was on 1 life under a Blood Seeker, cast Gonti, Canny Acquisitor and died.
+
+**Decisions.**
+
+1. **A new frequency, `opponent_creature_enters`** (`game.FiresOpponentCreatureEnters`): once for each creature that enters under the control of an opponent of its controller. Its row declares **`EntererLosesLife`** (`enterer_loses_life`), what that opponent loses, damage included. A "you may" is declared too: its controller takes it when it kills. Blood Seeker, Suture Priest and Gideon the Oathless declare 1.
+2. **`EntererAnyPlayer`** (`enterer_any_player`) widens the row to every other creature, its controller's too: Rampaging Ferocidon and Poisonbelly Ogre. Refused without `EntererLosesLife`.
+3. **No yield.** `Priced` ignores both fields and no engine yield reads them, so the cards themselves are priced as before.
+4. **The heuristic** (`Config.RefuseFatalEntries`, `aiseat/heuristic/entry_punisher.go`; arena `heuristic-without:RefuseFatalEntries`) refuses a move whose creatures set off enough of these rows to take the bot's last life. A loss the bot survives costs the move nothing.
+5. As decision 7: nothing here is game state.

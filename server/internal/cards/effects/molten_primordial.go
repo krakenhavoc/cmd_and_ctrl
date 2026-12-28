@@ -52,6 +52,8 @@ func init() {
 	// game can change — see moltenPrimordialClauses — so the row is not
 	// TargetsFromReadsBoard and its item is a restore point.
 	enters.TargetsFrom = MoltenPrimordialClauses
+	// #9417: each opponent's pick is held only for the turn.
+	enters.Purpose = ForTargets(ThreatensTarget(0))
 	Register(Spec{
 		OracleID:        "8d8c9f7b-92c7-4284-ad9c-304ce42edba5",
 		Name:            "Molten Primordial",

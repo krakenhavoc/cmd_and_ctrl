@@ -619,6 +619,11 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 		if v, ok := st.drainTargetValue(p.cfg, ch, targets); ok {
 			return v, "drain the opponent closest to dead"
 		}
+		// #9418: "that much damage", by the amount the prompt carries
+		// (trigger_damage.go).
+		if v, ok := p.triggerDamageValue(st, ch, targets); ok {
+			return v, "pick target: what that much damage does"
+		}
 		// #6610: a blocked team's reflected damage goes at the seat it
 		// finishes (reflected_damage.go).
 		if v, ok := p.reflectTargetValue(st, ch, targets); ok {
@@ -1474,6 +1479,14 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 				return 0.25, "may pay: no creature to copy is worth more than this one"
 			}
 			return 1, "may pay: decline, nothing worth copying"
+		}
+		// #9416: energy for a jump-start it can't use this turn
+		// (idle_energy_payment.go).
+		if kind == choicePayUnless && p.idleJumpStartPayment(st, ch) {
+			if cp.Apply != nil && *cp.Apply {
+				return 0.25, "may pay: no card it could cast with jump-start this turn"
+			}
+			return 1, "may pay: decline, no card to cast with jump-start this turn"
 		}
 		if kind == choicePayUnless {
 			// #7617: "pay {2} to draw a card?" is no upkeep cost

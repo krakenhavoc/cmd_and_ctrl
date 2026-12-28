@@ -3518,6 +3518,14 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   `Draws` or `Tokens`, set `Targets: game.ForTargets(...)` in the literal.
   `TestActivatedFixedDamageRowsDeclareIt` holds activated rows to it, and
   `TestUndeclaredFixedDamageTriggersOnlyFall` counts the triggers left.
+- **"It deals that much damage"** to a target, where the amount is the
+  triggering event's (Boros Reckoner, #9418), is
+  `effects.ForTargets(effects.ThatMuchDamageToTarget(slot))` on the triggered
+  row. The prompt for the target then carries the amount, and the bot prices
+  the pick by it.
+- **A steal until end of turn** is `effects.ForTargets(effects.ThreatensTarget(slot))`.
+  A row whose clauses are built as it triggers, one for each opponent
+  (Hideous Taskmaster, #9417), declares it once, for slot 0.
 - **A plain amount for a target player** is declared the same way (#8571):
   `effects.ForTargets(game.TargetPurpose{Slot: 0, Discards: 2})` for "target
   player discards two cards", and likewise `Draws`, `LifeLoss`, `LifeGain`,
@@ -3649,6 +3657,12 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   controller ([#8206](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8206)),
   so its `AppliesTo` must match no draw of its controller's
   (`TestOpponentDrawRowsMatchOnlyTheirFilter`, `effects/tests/to`).
+  "Whenever a creature an opponent controls enters, [you may have] that
+  player lose 1 life" is `game.Purpose{Fires: game.FiresOpponentCreatureEnters,
+  EntererLosesLife: 1}` (Blood Seeker), and "whenever another creature
+  enters, its controller loses 1 life" adds `EntererAnyPlayer` (Poisonbelly
+  Ogre). Damage to that player is declared the same way
+  ([#9415](https://github.com/krakenhavoc/cmd_and_ctrl/issues/9415)).
   Likewise a `FiresCountersOnSelf` row ("whenever one or more +1/+1
   counters are put on this creature", Exemplar of Light) is no reactor to
   a batch that puts counters only on other permanents
