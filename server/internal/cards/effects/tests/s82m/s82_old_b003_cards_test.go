@@ -130,7 +130,7 @@ func TestOldB003HappilyEverAfterGainsAndDrawsForEachPlayerThenWins(t *testing.T)
 		{Name: "U", TypeLine: "Artifact Creature — Test", Colors: []string{"U"}},
 		{Name: "B", TypeLine: "Enchantment", Colors: []string{"B"}},
 		{Name: "R", TypeLine: "Land", Colors: []string{"R"}},
-		{Name: "G", TypeLine: "Planeswalker — Test", Colors: []string{"G"}},
+		{Name: "G", TypeLine: "Planeswalker — Test", Colors: []string{"G"}, Counters: map[string]int{"loyalty": 3}},
 	}
 	for _, c := range board {
 		c.Owner, c.Controller, c.InstanceID = me.ID, me.ID, uuid.New()

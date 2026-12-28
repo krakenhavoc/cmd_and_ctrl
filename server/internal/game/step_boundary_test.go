@@ -428,9 +428,10 @@ var stepEntryWithoutBoundary = map[string]string{
 	// Not run: the first upkeep of the game is entered as it always was, and
 	// its first check is the next action's. CR 117.5 puts it here too;
 	// TestRestartWithAShortDeckLosesAtTheFirstCheck asserts otherwise.
-	"settleMulliganLocked":       "the first action's",
-	"restartTailEntered":         "the entry answer's, or the first action's",
-	"releaseHeldFirstStepLocked": "the starting-player answer's checks, or the departure's",
+	"EndStepWithoutChecksForTest": "none: a corpus board from before #9356",
+	"settleMulliganLocked":        "the first action's",
+	"restartTailEntered":          "the entry answer's, or the first action's",
+	"releaseHeldFirstStepLocked":  "the starting-player answer's checks, or the departure's",
 }
 
 // TestEveryStepEntryHasItsBoundary fails when a new path begins a step

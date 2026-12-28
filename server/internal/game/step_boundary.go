@@ -78,3 +78,13 @@ func (g *Game) stepEntryUnfinishedLocked() bool {
 	}
 	return false
 }
+
+// EndStepWithoutChecksForTest moves to the next step and places waiting
+// triggers with no state-based action check, as a pass did before #9356.
+func (g *Game) EndStepWithoutChecksForTest() {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	g.advanceCursorLocked()
+	g.runStepEntryHooksLocked()
+	g.drainPendingTriggersAPNAPLocked()
+}
