@@ -3005,6 +3005,14 @@ generic and the mana announced for X; never `{C}`, `{S}`, `{L}` or `{Z}`)
 in the cost the taps and delve leave. Absent (zero) for a cast whose
 permission grants no such payment and on the `ability` branch.
 
+**#9403:** `life_owed` is the life the announcement pays besides its
+mana and its Phyrexian symbols: a "pay X life" at this X, an alternative,
+branch or optional cost's life, a commander tax or target tax in life, or
+an ability's "Pay N life". The Phyrexian picker leaves it out of the life
+it may claim, because CR 119.4 compares the whole payment with the life
+total. `cast_spell` and `activate_ability` refuse an announcement whose
+sum is too large before anything is paid. Absent at zero.
+
 **#2581:** `x_max` is the spell's printed "X can't be greater than
 <count>" (Open the Way's players in the game, Winter's Chill's snow
 lands), counted now for the asking seat — the largest X `cast_spell`

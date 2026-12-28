@@ -1825,29 +1825,21 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 	// Phyrexian symbols, by the function the auto-tap preview reads too
 	// (CastLifeOwed), for CR 119.4 and the auto-tap's pain budget.
 	params.lifeOwed = castLifeOwed(commanderLife, targetTax, costPlan, params.XValue, alt)
-	if commanderLife > 0 {
-		owed := params.lifeOwed + params.PhyrexianLife*PhyrexianLifePerSymbol
-		if !g.CanPayLifeToCastOrActivateLocked(p, owed) {
-			slog.Warn("cast_spell rejected: can't pay the commander tax in life",
-				"card_name", card.Name,
-				"oracle_id", card.OracleID,
-				"tax_life", commanderLife,
-				"owed", owed,
-			)
-			return ErrInvalidParam
-		}
-	}
-	if targetTax > 0 {
-		owed := params.lifeOwed + params.PhyrexianLife*PhyrexianLifePerSymbol
-		if !g.CanPayLifeToCastOrActivateLocked(p, owed) {
-			slog.Warn("cast_spell rejected: can't pay the targeting tax",
-				"card_name", card.Name,
-				"oracle_id", card.OracleID,
-				"tax", targetTax,
-				"owed", owed,
-			)
+	// #9403: checked here for every cast, before anything is paid. The
+	// checks above each saw one life cost alone.
+	if err := g.announcedLifeRefusalLocked(p, card.Name, params.lifeOwed, params.PhyrexianLife); err != nil {
+		slog.Warn("cast_spell rejected: can't pay the cast's whole life cost",
+			"card_name", card.Name,
+			"oracle_id", card.OracleID,
+			"commander_tax_life", commanderLife,
+			"target_tax", targetTax,
+			"life_owed", params.lifeOwed,
+			"phyrexian_life", params.PhyrexianLife,
+		)
+		if targetTax > 0 {
 			return targetTaxRefusal(targetTaxLines, targetTax)
 		}
+		return err
 	}
 	// #1727, CR 118.3: one permanent pays one sacrifice. The
 	// alternative cost's sacrifice (AltCostIDs) and the additional
