@@ -4672,6 +4672,7 @@
         viewerID={actingID}
         {sendAction}
         lastError={$lastError}
+        live={!actionsDisabled($status)}
         docked={dockShown}
       />
       <AutoAnswerNotice
