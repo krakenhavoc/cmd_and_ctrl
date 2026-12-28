@@ -300,15 +300,33 @@ func (e *enumerator) choiceMoves() bool {
 			// #9310: the view keeps one of these, so it is offered one,
 			// the first (Options.foldTriggerOrdersOver).
 			fold := e.opts.foldTriggerOrdersOver > 0 && triggerOrderCount(len(ids)) > e.opts.foldTriggerOrdersOver
+			// #9519 (ADR 0122's fourth amendment): an agent seat reads
+			// every order by its label and pays for the list in tokens,
+			// so past agentTriggerOrderFull triggers it is offered each
+			// row's copies moved together, not each trigger.
+			agent := e.p != nil && e.p.Agent && !e.p.IsBot
+			var grouped *triggerOrderGroups
+			if agent && !fold && len(ids) > agentTriggerOrderFull {
+				grouped = groupTriggerOrder(g, c, ids)
+			}
 			var orders [][]int
-			if fold {
+			var labels []string
+			switch {
+			case fold:
 				orders = canonicalOrders(len(ids))[:1]
 				e.folded = append(e.folded, e.seat)
-			} else {
+			case grouped != nil:
+				orders, labels = grouped.orders(reason)
+			default:
 				orders = triggerOrders(len(ids))
 			}
-			for _, order := range orders {
-				label := triggerOrderLabelOf(reason, names, order)
+			for k, order := range orders {
+				var label string
+				if labels != nil {
+					label = labels[k]
+				} else {
+					label = triggerOrderLabelOf(reason, names, order)
+				}
 				p := base()
 				for _, i := range order {
 					p.Order = append(p.Order, ids[i].String())
@@ -330,7 +348,11 @@ func (e *enumerator) choiceMoves() bool {
 				for _, i := range order {
 					p.Order = append(p.Order, ids[i].String())
 				}
-				e.addChoice(c, triggerOrderLabelOf(reason, names, order)+", and use this order again", p)
+				label := triggerOrderLabelOf(reason, names, order)
+				if grouped != nil {
+					label = grouped.runLabel(reason, order)
+				}
+				e.addChoice(c, label+", and use this order again", p)
 			}
 
 		case game.PendingChoiceOptionalReplacement, game.PendingChoiceTriggerPrompt,
@@ -1942,6 +1964,24 @@ func rememberableTriggerOrder(g *game.Game, c *game.PendingChoice) []int {
 // names are worked out once for all of them: looked up per order, 320
 // triggers cost 320 × 320 lookups for each of 642 orders (trig119).
 func triggerOrderNames(g *game.Game, ids []uuid.UUID) []string {
+	byIndex := triggerOrderBaseNames(g, ids)
+	count := map[string]int{}
+	for _, n := range byIndex {
+		count[n]++
+	}
+	// Copies of one trigger read alike; their place in the collected
+	// order (the log's order) tells them apart.
+	for i := range byIndex {
+		if count[byIndex[i]] > 1 {
+			byIndex[i] += fmt.Sprintf(" (trigger %d)", i+1)
+		}
+	}
+	return byIndex
+}
+
+// triggerOrderBaseNames is each trigger's pending label, or "trigger N",
+// without triggerOrderNames' copy numbers.
+func triggerOrderBaseNames(g *game.Game, ids []uuid.UUID) []string {
 	labels := make(map[uuid.UUID]string, len(ids))
 	for _, t := range g.PendingTriggers {
 		if t == nil || t.Label == "" {
@@ -1952,19 +1992,10 @@ func triggerOrderNames(g *game.Game, ids []uuid.UUID) []string {
 		}
 	}
 	byIndex := make([]string, len(ids))
-	count := map[string]int{}
 	for i, id := range ids {
 		byIndex[i] = fmt.Sprintf("trigger %d", i+1)
 		if l, ok := labels[id]; ok {
 			byIndex[i] = l
-		}
-		count[byIndex[i]]++
-	}
-	// Copies of one trigger read alike; their place in the collected
-	// order (the log's order) tells them apart.
-	for i := range byIndex {
-		if count[byIndex[i]] > 1 {
-			byIndex[i] += fmt.Sprintf(" (trigger %d)", i+1)
 		}
 	}
 	return byIndex
