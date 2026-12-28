@@ -29,7 +29,7 @@ func init() {
 			Label:   "{2}, {T}: Target creature gets +0/+3 for as long as this artifact remains tapped.",
 			Purpose: game.Purpose{Answers: game.AnswerPump},
 			Cost:    effects.Plus(effects.ManaCost("{2}"), effects.TapCost()),
-			Targets: effects.TargetCreature("target creature"),
+			Targets: effects.Beneficial(effects.TargetCreature("target creature")),
 			Effect:  effects.TargetGetsWhileThisRemainsTapped("Endoskeleton — +0/+3 while tapped", game.ModifyPTMod(0, 3)),
 		}},
 	})

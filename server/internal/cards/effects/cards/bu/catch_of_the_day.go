@@ -18,6 +18,15 @@ const (
 	catchTwoSix     = "2/6"
 )
 
+// The bundles of the answers that are abilities with text of their own.
+// On-disk keys.
+const (
+	catchWardGrant = "catch-of-the-day/ward-3"
+	catchScryGrant = "catch-of-the-day/attacks-scry-2"
+	catchGoadGrant = "catch-of-the-day/attacks-goad"
+	catchTapGrant  = "catch-of-the-day/attacks-tap"
+)
+
 // Catch of the Day — Creature — Serpent {5}{U}, */* (Mystery Booster 2
 // playtest, #5465):
 //
@@ -28,18 +37,25 @@ const (
 //	 opponent controls; or tap target creature an opponent controls.
 //	 Size → 6/2; 4/4; or 2/6."
 //
-// Three as-enters questions (CR 614.12), asked in printed order and noted for
-// the permanent (NoteOptionsAsEnters); each answer switches on its own
-// ability through the NotedIs gate, and the others do not exist. The keyword
-// is a layer-6 grant to itself (ward {3} with the shared ward trigger, CR
-// 702.21a), the attack trigger is one of three, and the size is a layer-7b
-// base power and toughness, as Primal Clay's forms are: there is never a
-// moment on the battlefield with the printed */* (CR 614.12), and counters
-// and anthems apply on top.
+// Three as-enters questions (CR 614.12), asked in printed order
+// (NoteOptionsAsEnters). The clause sets power and toughness, so all it
+// determines is copiable (CR 707.2, 613.2a): each answer is written onto the
+// permanent's copiable values (EntryForms, game/entry_form.go), the size, the
+// keyword, or a granted bundle for ward {3} (CR 702.21a) and the attack
+// trigger. There is never a moment on the battlefield with the printed */*, and
+// counters and anthems apply on top.
 //
 // No simplification.
 func init() {
 	const name = "Catch of the Day"
+	ward := effects.Ward(effects.WardMana("{3}"), name+" — ward {3}")
+	scry := effects.WheneverThisAttacks(name+" — scry 2", effects.Do(effects.Scry{N: 2}))
+	goad := effects.Targeting(
+		effects.WheneverThisAttacks(name+" — goad target creature an opponent controls", effects.GoadTarget),
+		effects.TargetCreature("target creature an opponent controls", effects.OpponentControls()))
+	tap := effects.Targeting(
+		effects.WheneverThisAttacks(name+" — tap target creature an opponent controls", effects.TapTheFirstLegalTarget),
+		effects.TargetCreature("target creature an opponent controls", effects.OpponentControls()))
 	effects.Register(effects.Spec{
 		OracleID:     "9681be84-240c-4ea9-9aa0-5563c7933ceb",
 		Name:         name,
@@ -49,6 +65,19 @@ func init() {
 			[]string{catchVigilance, catchWard, catchIslandwalk},
 			[]string{catchScry, catchGoad, catchTap},
 			[]string{catchSixTwo, catchFourFour, catchTwoSix}),
+		EntryForms: []game.EntryForm{
+			{Word: catchVigilance, Keywords: []string{"vigilance"}},
+			{Word: catchWard, Keywords: []string{"ward"}, Grants: []string{catchWardGrant}},
+			{Word: catchIslandwalk, Keywords: []string{"islandwalk"}},
+			{Word: catchScry, Grants: []string{catchScryGrant}},
+			{Word: catchGoad, Grants: []string{catchGoadGrant}},
+			{Word: catchTap, Grants: []string{catchTapGrant}},
+			{Word: catchSixTwo, SetsPT: true, Power: 6, Toughness: 2},
+			{Word: catchFourFour, SetsPT: true, Power: 4, Toughness: 4},
+			{Word: catchTwoSix, SetsPT: true, Power: 2, Toughness: 6},
+		},
+		// Read only by a permanent saved before EntryForms (#9427), which
+		// kept its word. Never removed: a restore counts the rows (#522).
 		Static: []game.StaticAbility{
 			effects.StaticWhenNoted(catchVigilance, effects.GapB53SelfKeyword("vigilance")),
 			effects.StaticWhenNoted(catchWard, effects.GapB53SelfKeyword("ward")),
@@ -57,15 +86,19 @@ func init() {
 			effects.StaticWhenNoted(catchFourFour, effects.GapB53SelfBasePT(4, 4, "Catch of the Day is 4/4.")),
 			effects.StaticWhenNoted(catchTwoSix, effects.GapB53SelfBasePT(2, 6, "Catch of the Day is 2/6.")),
 		},
+		Grants: []effects.AbilityGrant{
+			{Key: catchWardGrant, Text: "Ward {3}", Triggered: []game.TriggeredAbility{ward}},
+			{Key: catchScryGrant, Text: "Whenever this creature attacks, scry 2.", Triggered: []game.TriggeredAbility{scry}},
+			{Key: catchGoadGrant, Text: "Whenever this creature attacks, goad target creature an opponent controls.", Triggered: []game.TriggeredAbility{goad}},
+			{Key: catchTapGrant, Text: "Whenever this creature attacks, tap target creature an opponent controls.", Triggered: []game.TriggeredAbility{tap}},
+		},
+		// As Static above: for a permanent saved before EntryForms, and for a
+		// trigger of one on the stack.
 		Triggered: []game.TriggeredAbility{
-			effects.WhenNoted(catchWard, effects.Ward(effects.WardMana("{3}"), name+" — ward {3}")),
-			effects.WhenNoted(catchScry, effects.WheneverThisAttacks(name+" — scry 2", effects.Do(effects.Scry{N: 2}))),
-			effects.WhenNoted(catchGoad, effects.Targeting(
-				effects.WheneverThisAttacks(name+" — goad target creature an opponent controls", effects.GoadTarget),
-				effects.TargetCreature("target creature an opponent controls", effects.OpponentControls()))),
-			effects.WhenNoted(catchTap, effects.Targeting(
-				effects.WheneverThisAttacks(name+" — tap target creature an opponent controls", effects.TapTheFirstLegalTarget),
-				effects.TargetCreature("target creature an opponent controls", effects.OpponentControls()))),
+			effects.WhenNoted(catchWard, ward),
+			effects.WhenNoted(catchScry, scry),
+			effects.WhenNoted(catchGoad, goad),
+			effects.WhenNoted(catchTap, tap),
 		},
 	})
 }

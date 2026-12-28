@@ -343,6 +343,16 @@ while the other lands in hand fill the turn's land drops.
 `heuristic-sylvanflat` turns it off in the arena; `BaselineConfig` leaves
 it off.
 
+**The 4 life, read against the next attack** (`Config.ConfirmLifeReadsAttack`,
+`confirm_life_attack.go`, #9036). The life a confirm's accept costs
+(Sylvan Library's "pay 4 life to keep it?") is charged at the total the
+strongest opponent's attack leaves, as an activated row's life is
+(#7117, `declared_life.go`). At 12 life facing a board that reaches 8 the
+card goes back on top; at 12 facing nothing, or at 30, it is bought as
+before. With the bot's own extra turn next, no attack comes first and the
+price is the life now. `heuristic-without:ConfirmLifeReadsAttack` turns it
+off in the arena; `BaselineConfig` leaves it off.
+
 The Altars' mana abilities sacrifice a creature, so the bot does not
 activate them for floating mana. The auto-tapper uses them when a cast
 needs the mana, as it always did.

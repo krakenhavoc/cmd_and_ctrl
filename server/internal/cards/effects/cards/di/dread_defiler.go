@@ -15,8 +15,8 @@ import (
 //	 life equal to the exiled card's power."
 //
 // Corpse Explosion's read of the exiled card: the cost names the creature card
-// at announcement (CR 602.2b) and the effect reads its power from exile as it
-// resolves. The {C} is paid with colorless mana only. A target gone by
+// at announcement (CR 602.2b) and the effect uses its power as it last existed
+// in the graveyard (2016-01-22 ruling). The {C} is paid with colorless mana only. A target gone by
 // resolution loses nothing (CR 608.2b).
 //
 // No simplification.
@@ -36,12 +36,7 @@ func init() {
 				if id == uuid.Nil {
 					return nil
 				}
-				power := 0
-				for _, cid := range ctx.Exiled() {
-					if c, ok := g.LookupCardForEffect(cid); ok {
-						power = max(g.PowerAnywhereForEffect(c), 0) // a * too (CR 208.2a)
-					}
-				}
+				power := ctx.ExiledCardPower()
 				if power <= 0 {
 					return nil
 				}

@@ -9,9 +9,15 @@ import (
 // pass_turn.go — the two ways the active player gives up the rest of
 // their turn (#2881).
 //
-// end_turn (EndTurnByPassing) is what the dock's Pass turn button
-// sends, and the one that follows the rules. pass_turn (PassTurn) is
-// the sandbox jump, kept for the table's ⋯ menu (ADR 0143 Q5).
+// end_turn (EndTurnByPassing) is the one that follows the rules.
+// pass_turn (PassTurn) is the sandbox jump, kept for the table's ⋯ menu
+// (ADR 0143 Q5).
+//
+// The dock's End turn sent end_turn until #9316. It now passes window by
+// window from the client, because what stops it (the player's pins, their
+// hold, what they count as a response) is known only there. end_turn
+// stays for a caller that wants every one of its own windows passed: a
+// script, an e2e spec, an older client.
 //
 // The dock used to send pass_turn, which jumps the cursor straight to
 // the next seat's untap step. Every step left in the turn was skipped

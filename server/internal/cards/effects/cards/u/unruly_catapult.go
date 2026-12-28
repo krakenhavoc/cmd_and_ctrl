@@ -47,9 +47,7 @@ func init() {
 		}},
 		Triggered: []game.TriggeredAbility{
 			effects.WheneverYouCast(effects.Or(effects.Instant(), effects.Sorcery()), "Unruly Catapult — untap this creature",
-				func(g *game.Game, item *game.StackItem) error {
-					return effects.UntapTarget{Target: item.SourceCardID}.Apply(effects.NewContext(g, item))
-				}),
+				effects.Do(effects.UntapThis{})),
 		},
 	})
 }

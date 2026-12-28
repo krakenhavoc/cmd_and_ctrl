@@ -17,7 +17,8 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 // game.CopyAbilityForEffect, the second and third are
 // game.CopySpellForEffect, and all three share CR 707.10c's
 // "you may choose new targets" prompt, its gate and its frame
-// (spell_copy.go's copyFrame).
+// (spell_copy.go's copyFrame). The third ability doesn't print that
+// sentence, so its copy keeps the spell's targets (an Aura's).
 //
 // The third ability needs no clause of its own about tokens: CR
 // 608.3f already makes a resolving copy of a permanent spell become
@@ -51,22 +52,32 @@ func init() {
 				Label:   "{4}, {T}: Copy target permanent spell you control",
 				Cost:    Plus(ManaCost("{4}"), TapCost()),
 				Targets: TargetSpell("target permanent spell you control", Permanent(), YouControl()),
-				Effect:  CopyTargetedSpell,
+				Effect:  CopyTargetedSpellKeepingTargets,
 			},
 		},
 	})
 }
 
-// copyTargetedSpell is the body Lithoform Engine's two spell modes
-// share: copy the spell the activation named, with the CR 707.10c
-// re-target offer.
-//
-// One body for both, because the difference between them is entirely
-// in the TARGET CLAUSE — an instant or sorcery copy ceases to exist
-// as it resolves and a permanent-spell copy becomes a token, and CR
-// 608.3f settles that inside the engine off the copied spell's own
-// types rather than off which ability made the copy.
+// CopyTargetedSpell is "Copy target … spell …. You may choose new targets
+// for the copy": copy the spell the activation named, with the CR 707.10c
+// re-target offer. What kind of spell it is, the target clause says.
 func CopyTargetedSpell(g *game.Game, item *game.StackItem) error {
+	return copyTargetedSpell(g, item, true)
+}
+
+// CopyTargetedSpellKeepingTargets is "Copy target … spell …" on a card that
+// doesn't go on to let its controller choose new targets (Lithoform Engine's
+// third ability, Riku and Riku, Drafna): the copy keeps the spell's targets
+// (CR 707.10, #9431).
+func CopyTargetedSpellKeepingTargets(g *game.Game, item *game.StackItem) error {
+	return copyTargetedSpell(g, item, false)
+}
+
+// copyTargetedSpell is the body both share. An instant or sorcery copy
+// ceases to exist as it resolves and a permanent-spell copy becomes a
+// token, and CR 608.3f settles that inside the engine off the copied
+// spell's own types rather than off which ability made the copy.
+func copyTargetedSpell(g *game.Game, item *game.StackItem, mayChooseNewTargets bool) error {
 	ctx := NewContext(g, item)
 	id, ok := B16FirstLegalTargetCard(ctx)
 	if !ok {
@@ -75,6 +86,6 @@ func CopyTargetedSpell(g *game.Game, item *game.StackItem) error {
 	return CopySpell{
 		StackID:          id,
 		Controller:       item.Controller,
-		ChooseNewTargets: true,
+		ChooseNewTargets: mayChooseNewTargets,
 	}.Apply(ctx)
 }

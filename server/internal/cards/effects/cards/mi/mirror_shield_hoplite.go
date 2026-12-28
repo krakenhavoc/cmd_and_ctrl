@@ -28,8 +28,8 @@ import (
 // that creature's, not the Hoplite's. New targets are optional
 // (CR 707.10c); the copy resolves first, being put on the stack above
 // the ability it copies. The body is copyTheTriggeringAbility, shared
-// with every "copy that ability" trigger; a backup ability that has left
-// the stack by then (countered in response) is not copied.
+// with every "copy that ability" trigger; a backup ability countered in
+// response is copied as it last existed on the stack (CR 608.2h).
 //
 // A copy that takes a creature you control as its target is that
 // creature becoming the target of a backup ability again, which is why

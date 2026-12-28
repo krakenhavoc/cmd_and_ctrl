@@ -126,6 +126,9 @@ type arenaFlags struct {
 	emperor bool
 	// star plays every game as a Star table (ADR 0252, #8524).
 	star bool
+	// emperorTeamSize and emperorTeams are an Emperor run's layout (CR
+	// 809.6, ADR 0250 §12); zero is two teams of three.
+	emperorTeamSize, emperorTeams int
 	// tally is --no-tally and --tally-dir: where the run's games are
 	// counted (#8662).
 	tally tallyFlags
@@ -175,6 +178,8 @@ func parseArenaFlags(args []string, out io.Writer) (*arenaFlags, error) {
 	format := fs.String("format", "", "the table's format (ADR 0222 §1): empty for Commander, or a format name such as oathbreaker (ADR 0249), whose games need decks of that format")
 	emperor := fs.Bool("emperor", false, "play every game as an Emperor table (CR 809, ADR 0250): six seats, the first three specs one team and the last three the other in every game, the middle chair of each its emperor (--rotate swaps the teams' sides and turns the emperor's chair), pressure recorded, and the team tally and teammate fire in the report")
 	star := fs.Bool("star", false, "play every game as a Star table (ADR 0252): five seats, each player's enemies the two not beside them, a player winning once both are out; --rotate turns the five specs round the table, pressure recorded, and the Star tally (how games ended, attacks at enemies against allies) in the report")
+	emperorTeamSize := fs.Int("emperor-team-size", 0, "with --emperor, the players on each team (CR 809.6, ADR 0250 §12): 3 to 5; 0 is CR 809.1's three. --seats then lists the teams in runs of this size")
+	emperorTeams := fs.Int("emperor-teams", 0, "with --emperor, how many teams (CR 809.6): 2 or 3, at most ten seats in all; 0 is two")
 	twoHeadedGiant := fs.Bool("two-headed-giant", false, "play every game as a Two-Headed Giant table (CR 810, ADR 0248): four seats, the first two specs one team and the last two the other in every game (--rotate swaps the teams' sides and chairs), pressure recorded, and the team tally and teammate fire in the report")
 	planechase := fs.Bool("planechase", false, "play every game as a Planechase table (ADR 0216): the table's Planechase option on, and the communal planar deck drawn from the dump's planes and phenomena, as the live server does. Needs --dump")
 	archenemy := fs.Int("archenemy", 0, "play every game as an Archenemy table (ADR 0231): 0 off, -1 a random seat, or the 1-based chair that is the archenemy (with --rotate every contestant takes it in turn), its scheme deck dealt from the dump's schemes as the live server does. Needs --dump")
@@ -206,6 +211,7 @@ func parseArenaFlags(args []string, out io.Writer) (*arenaFlags, error) {
 		decLog: *decLog, decMode: *decMode,
 		replays: *replays, note: *note, printMD: *printMD, printJSON: *printJSON, autopass: *autopass, pressure: *pressure, oracleText: *oracleText,
 		planechase: *planechase, format: *format, twoHeadedGiant: *twoHeadedGiant, archenemy: *archenemy, emperor: *emperor, star: *star,
+		emperorTeamSize: *emperorTeamSize, emperorTeams: *emperorTeams,
 		tally: tally,
 	}
 	var err error
@@ -390,6 +396,7 @@ func (a *arenaFlags) config(idx *cards.Index, client model.Client, dl *decisionl
 		Models:      tiers.Models{Routine: a.modelID, Frontier: a.frontier},
 		DecisionLog: dl, Log: log, Autopass: a.autopass, Pressure: a.pressure,
 		Planechase: a.planechase, Format: game.Format(a.format), TwoHeadedGiant: a.twoHeadedGiant, Archenemy: a.archenemy, Emperor: a.emperor, Star: a.star,
+		EmperorTeamSize: a.emperorTeamSize, EmperorTeams: a.emperorTeams,
 	}
 	// botarena.Config.Runner's zero BlockGrace means "production's
 	// 4s", so an operator asking for none has to be spelled with a

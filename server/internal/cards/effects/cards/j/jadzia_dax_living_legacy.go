@@ -41,7 +41,7 @@ func init() {
 			Purpose: game.Purpose{Answers: game.AnswerPump},
 			Cost:    game.AbilityCost{Mana: "{2}{G}", DiscardSelf: true},
 			Zones:   []game.ZoneKind{game.ZoneHand},
-			Targets: effects.TargetCreature("target creature"),
+			Targets: effects.Beneficial(effects.TargetCreature("target creature")),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
 				id, ok := effects.B16FirstLegalTargetCard(ctx)

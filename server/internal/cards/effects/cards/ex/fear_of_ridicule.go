@@ -1,8 +1,6 @@
 package cardsex
 
 import (
-	"slices"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -21,7 +19,7 @@ import (
 // card is chosen by the keyed pick stream among the creature cards of that
 // player's library; the token is made only if it really reached exile. Its card
 // types become Enchantment Creature (the copied card's subtypes that no longer
-// fit go, CR 205.3d) and its power and toughness 1/1 (CR 707.9b).
+// fit go, CR 205.1a) and its power and toughness 1/1 (CR 707.9b).
 //
 // No simplification.
 func init() {
@@ -53,13 +51,7 @@ func init() {
 var fearOfRidiculeExiled = effects.ExileThenTokenCopyTail("exile-then-token-copy/fear-of-ridicule", func(_ *effects.Context) func(t *game.Card) {
 	return func(t *game.Card) {
 		v := game.PrintedValues{TypeLine: t.TypeLine}
-		_, _, subs := game.ParseTypeLine(v.TypeLine)
 		v.SetCardTypes("Enchantment", "Creature")
-		for _, s := range subs {
-			if !slices.Contains([]string{"Equipment", "Vehicle"}, s) {
-				v.AddSubtype(s)
-			}
-		}
 		t.TypeLine = v.TypeLine
 		t.SetCopyExceptionPT(1, 1)
 	}

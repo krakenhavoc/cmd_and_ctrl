@@ -3,7 +3,9 @@ package game
 import "slices"
 
 // token_copy_faces.go — a copy effect's exceptions on a double-faced token
-// (CR 707.8a, 707.9; ADR 0185).
+// (CR 707.8a, 707.9; ADR 0185), and on a token copy of a flip card, whose
+// other half is up once it flips (CR 710.1c, 710.2, #9426). A preparation
+// card's prepare spell takes no exception (CR 722.3c), so it is left alone.
 //
 // A token copy of a transforming permanent has both faces. "Except it isn't
 // legendary" (Helm of the Host) or "except it's an artifact in addition to
@@ -20,7 +22,7 @@ import "slices"
 // The faces are rewritten in a fresh slice: every token minted from one
 // template shares the template's.
 func (c *Card) spreadCopyExceptions() {
-	if c.Layout != LayoutTransform || len(c.Faces) != 2 || c.ActiveFace < 0 || c.ActiveFace > 1 {
+	if (c.Layout != LayoutTransform && c.Layout != LayoutFlip) || len(c.Faces) != 2 || c.ActiveFace < 0 || c.ActiveFace > 1 {
 		return
 	}
 	was := c.Faces[c.ActiveFace]
@@ -39,8 +41,11 @@ func (c *Card) spreadCopyExceptions() {
 		}
 		_, types, _ := ParseTypeLine(f.TypeLine)
 		if slices.Contains(types, "Creature") &&
-			(c.Power != was.Power || c.Toughness != was.Toughness || c.VariableToughness != was.VariableToughness) {
+			(c.PTCDADropped || c.Power != was.Power || c.Toughness != was.Toughness || c.VariableToughness != was.VariableToughness) {
+			// PTCDADropped is "an exception set the size" (SetCopyExceptionPT),
+			// which has already written it onto the face that is up.
 			f.Power, f.Toughness, f.VariableToughness = c.Power, c.Toughness, c.VariableToughness
+			f.PTCDADropped = c.PTCDADropped
 		}
 		// Faces that carry no keywords of their own leave the card's list
 		// alone when the token turns over (SetFace), so it keeps its own.

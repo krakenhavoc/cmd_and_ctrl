@@ -19,13 +19,11 @@ import (
 // for the removal spell that would two-for-one you. It is the second
 // clause the card is played for, and the first that makes it green.
 //
-// THE SECOND CLAUSE IS HEXPROOF, EXACTLY. CR 702.11b defines hexproof
-// as "this permanent can't be the target of spells or abilities your
-// opponents control", word for word, so GrantToAttached("hexproof") is
-// not an approximation — it is the same sentence spelled with the
-// keyword the engine's targeting gate reads. Your own Auras and pump
-// spells still work on the creature, which is the difference between
-// this and a Whispersilk Cloak's shroud.
+// THE SECOND CLAUSE IS NOT HEXPROOF. "Your opponents" are the AURA
+// controller's opponents, where hexproof's are the creature's
+// controller's (CR 702.11b), and the creature has no keyword for a
+// Shadowspear to take away. It is Shielding Plax's restriction, read
+// live off the Aura.
 //
 // THE FIRST CLAUSE IS A BLOCK RULE on the enchanted creature (#750,
 // ADR 0045 addendum Decision 11): every blocker without flying or
@@ -38,14 +36,12 @@ import (
 // No simplification.
 func init() {
 	effects.Register(effects.Spec{
-		OracleID:     "5b84101e-7e23-437d-835c-409bc061ecbb",
-		Name:         "Canopy Cover",
-		Completeness: effects.CompletenessFull,
-		Targets:      effects.EnchantCreature(),
-		Purpose:      game.Purpose{Aura: game.AuraBenefit},
-		Static: []game.StaticAbility{
-			effects.GrantToAttached("hexproof"),
-		},
+		OracleID:              "5b84101e-7e23-437d-835c-409bc061ecbb",
+		Name:                  "Canopy Cover",
+		Completeness:          effects.CompletenessFull,
+		Targets:               effects.EnchantCreature(),
+		Purpose:               game.Purpose{Aura: game.AuraBenefit},
+		TargetingRestrictions: []game.TargetingRestriction{effects.EnchantedCreatureCantBeTargetedByYourOpponents()},
 		BlockRules: []game.BlockRule{
 			effects.CantBeBlockedExceptBy(effects.OnAttached(), effects.Or(effects.HasKeyword("flying"), effects.HasKeyword("reach")),
 				"creatures with flying or reach"),

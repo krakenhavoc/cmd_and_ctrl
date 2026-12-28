@@ -57,9 +57,8 @@ func init() {
 // on-disk key: never renamed, never reused.
 var brilliantWingsPaid = effects.PayUnlessBranches("pay-unless/brilliant-wings-attach",
 	func(ctx *effects.Context, _ game.PayUnlessAnswer) error {
-		item := ctx.Item
-		if item == nil || item.Trigger == nil || effects.SourceIsNewObject(ctx.Game, item) {
+		if ctx.Item == nil {
 			return nil
 		}
-		return ctx.Game.AttachForEffect(item.SourceCardID, game.TargetRef{Kind: game.TargetCard, ID: item.Trigger.Event.CardID})
+		return effects.AttachThisToTheTriggeringCreature(ctx.Game, ctx.Item)
 	}, nil)

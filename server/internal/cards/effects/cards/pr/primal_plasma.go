@@ -20,10 +20,9 @@ const (
 //	 creature with flying, or a 1/6 creature with defender."
 //
 // Primal Clay's as-enters choice without its artifact type or Wall subtype:
-// the form's lines are gated on the word, a layer 7b base power and toughness
-// and a layer 6 keyword on the creature itself. There is never a moment on the
-// battlefield with the printed */* (CR 614.12); counters and anthems still
-// apply to the base.
+// the form is written onto the creature's copiable values (EntryForms, CR
+// 208.2b, 613.2a). There is never a moment on the battlefield with the printed
+// */* (CR 614.12); counters and anthems apply on top.
 //
 // No simplification.
 func init() {
@@ -32,6 +31,13 @@ func init() {
 		Name:         "Primal Plasma",
 		Completeness: effects.CompletenessFull,
 		AsEnters:     effects.ChooseOptionAsEnters("Primal Plasma", primalPlasmaThree, primalPlasmaFlyer, primalPlasmaWall),
+		EntryForms: []game.EntryForm{
+			{Word: primalPlasmaThree, SetsPT: true, Power: 3, Toughness: 3},
+			{Word: primalPlasmaFlyer, SetsPT: true, Power: 2, Toughness: 2, Keywords: []string{"flying"}},
+			{Word: primalPlasmaWall, SetsPT: true, Power: 1, Toughness: 6, Keywords: []string{"defender"}},
+		},
+		// Read only by a permanent saved before EntryForms (#9427), which
+		// kept its word. Never removed: a restore counts the rows (#522).
 		Static: []game.StaticAbility{
 			effects.StaticWhenChosen(primalPlasmaThree, effects.GapB53SelfBasePT(3, 3, "This creature is a 3/3 creature.")),
 			effects.StaticWhenChosen(primalPlasmaFlyer, effects.GapB53SelfBasePT(2, 2, "This creature is a 2/2 creature with flying.")),

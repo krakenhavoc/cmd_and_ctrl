@@ -58,11 +58,15 @@ type PressureTurn struct {
 	// Removed[s][d] d's permanents an effect s controlled destroyed,
 	// exiled, bounced or made it sacrifice; Targeted[s][d] the times s's
 	// spells and abilities targeted d or a permanent d controlled.
-	Attacks  [][]int `json:"attacks"`
-	Damage   [][]int `json:"damage"`
-	LifeLoss [][]int `json:"life_loss"`
-	Removed  [][]int `json:"removed"`
-	Targeted [][]int `json:"targeted"`
+	// RemovedTargeted[s][d] is the part of Removed[s][d] whose permanent
+	// a spell or ability of s's had targeted earlier that turn: removal
+	// aimed at it, not a sweeper or an edict (#8523).
+	Attacks         [][]int `json:"attacks"`
+	Damage          [][]int `json:"damage"`
+	LifeLoss        [][]int `json:"life_loss"`
+	Removed         [][]int `json:"removed"`
+	RemovedTargeted [][]int `json:"removed_targeted"`
+	Targeted        [][]int `json:"targeted"`
 }
 
 // PressureReport is one game's Config.Pressure record.
@@ -140,7 +144,7 @@ func (pw *pressureWatch) turn(seq int) *PressureTurn {
 			Threat: make([]float64, pw.n), ThreatLife: make([]float64, pw.n),
 			ThreatLeader: make([]int, pw.n),
 			Attacks:      square(pw.n), Damage: square(pw.n), LifeLoss: square(pw.n),
-			Removed: square(pw.n), Targeted: square(pw.n),
+			Removed: square(pw.n), RemovedTargeted: square(pw.n), Targeted: square(pw.n),
 		}
 		for i := range t.ThreatLeader {
 			t.ThreatLeader[i] = -1
@@ -305,9 +309,18 @@ func (pw *pressureWatch) report(g *game.Game) *PressureReport {
 			}
 		}
 		seq := 0
+		// aimed[card] is the positions whose spells or abilities targeted
+		// that permanent this turn.
+		aimed := map[uuid.UUID]map[int]bool{}
+		// held[card] is the position that controls a permanent whose
+		// control changed (a deploy at an Emperor table, CR 804.2; a
+		// Mind Control), from the change until it leaves the
+		// battlefield: its removal hit that position, not its owner.
+		held := map[uuid.UUID]int{}
 		for _, ev := range g.Events {
 			if ev.Kind == game.EventTurnBegan {
 				seq = ev.Amount
+				clear(aimed)
 				continue
 			}
 			var src, dst int
@@ -343,7 +356,16 @@ func (pw *pressureWatch) report(g *game.Game) *PressureReport {
 				if ok1 && src != dst {
 					pw.turn(seq).LifeLoss[src][dst] -= ev.Amount
 				}
+			case game.EventControlChanged:
+				if p, ok := pw.pos[ev.Actor.String()]; ok && ev.CardID != uuid.Nil {
+					held[ev.CardID] = p
+				}
+				continue
 			case game.EventZoneMove:
+				dHeld, isHeld := held[ev.CardID]
+				if ev.OldZone == game.ZoneBattlefield {
+					delete(held, ev.CardID)
+				}
 				if ev.OldZone != game.ZoneBattlefield || ev.LeaveController == uuid.Nil {
 					continue
 				}
@@ -354,14 +376,26 @@ func (pw *pressureWatch) report(g *game.Game) *PressureReport {
 				}
 				src, ok1 = seatOf(ev.LeaveController)
 				dst, ok2 = seatOf(ev.CardID)
+				if isHeld {
+					dst, ok2 = dHeld, true
+				}
 				if ok1 && ok2 && src != dst {
 					pw.turn(seq).Removed[src][dst]++
+					if aimed[ev.CardID][src] {
+						pw.turn(seq).RemovedTargeted[src][dst]++
+					}
 				}
 			case game.EventBecomesTarget:
 				src, ok1 = seatOf(ev.Actor)
 				dst, ok2 = seatOf(ev.Target)
 				if ok1 && ok2 && src != dst {
 					pw.turn(seq).Targeted[src][dst]++
+				}
+				if ok1 {
+					if aimed[ev.Target] == nil {
+						aimed[ev.Target] = map[int]bool{}
+					}
+					aimed[ev.Target][src] = true
 				}
 			default:
 				continue

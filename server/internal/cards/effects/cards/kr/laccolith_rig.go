@@ -17,7 +17,9 @@ import (
 // #3531: the trigger is the Aura's own, on the EventBecomesBlocked of the
 // enchanted creature (CR 509.1h). The Aura's controller targets and chooses;
 // the enchanted creature deals the damage with its power as the ability
-// resolves and is then marked by the CR 510.1a gate.
+// resolves and is then marked by the CR 510.1a gate. Moving the Aura after the
+// ability triggers changes neither creature (its ruling): the one that became
+// blocked deals the damage.
 //
 // No simplifications.
 func init() {
@@ -32,8 +34,8 @@ func init() {
 				return ev.Kind == game.EventBecomesBlocked && source.IsAttachedTo(ev.CardID)
 			}, "Laccolith Rig — you may have it deal damage equal to its power to target creature", func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
-				host := effects.EnchantedCreatureOf(ctx)
-				if host == uuid.Nil {
+				host, ok := effects.TriggeringObjectStillHere(g, item)
+				if !ok {
 					return nil
 				}
 				target := effects.FirstLegalCardTarget(ctx)

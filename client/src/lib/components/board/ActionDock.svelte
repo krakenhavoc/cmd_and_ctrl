@@ -99,6 +99,8 @@
     viewerHasPriority: boolean;
     viewerIsActive: boolean;
     autopassEnabled: boolean;
+    // #9316: End turn is running; pressing it again stops it.
+    endingTurn?: boolean;
     // #628 (CR 732): the loop-breaker line, or "" when the table is
     // quiet. While it is non-empty NOTHING passes automatically — the
     // autopass toggle is suspended rather than switched off.
@@ -167,6 +169,7 @@
     viewerHasPriority,
     viewerIsActive,
     autopassEnabled,
+    endingTurn = false,
     loopNotice = "",
     readyActions = 0,
     attackersReady = 0,
@@ -207,7 +210,8 @@
   // every pass until it is answered, and End turn with it.
   const held = $derived(tableHeld(view));
   const canPass = $derived(viewerHasPriority && !noTurn && !held);
-  const canPassTurn = $derived(viewerIsActive && !noTurn && !held);
+  // #9316: a running End turn can be stopped whatever the table waits for.
+  const canPassTurn = $derived(viewerIsActive && !noTurn && (!held || endingTurn));
 
   // #3267: the primary says what pressing it does — Pass with something
   // on the stack, No attacks when creatures could attack and none has,
@@ -1053,13 +1057,18 @@
         <button
           type="button"
           class="dock-btn secondary end-turn"
+          class:on={endingTurn}
+          aria-pressed={endingTurn}
           disabled={!canPassTurn}
           aria-keyshortcuts={ariaKeys(keys.passTurn)}
           onclick={onPassTurn}
           onkeydown={(e) => enterPresses(e, canPassTurn, onPassTurn)}
-          title={`pass for you through every step of the rest of your turn; triggers still happen, and it stops for anything you must decide${keyHint(keys.passTurn)}`}
+          title={(endingTurn
+            ? "End turn ON — passes for you until your turn ends, stopping when you can answer an opponent's spell or ability; click to stop it"
+            : "pass for you through every step of the rest of your turn; triggers still happen, and it stops for anything you must decide, a pinned phase icon, or an opponent's spell or ability you can answer") +
+            keyHint(keys.passTurn)}
         >
-          {L.endTurn}
+          {L.endTurn}{#if endingTurn}<span aria-hidden="true">✓</span>{/if}
         </button>
       {/if}
       <button
@@ -1284,13 +1293,15 @@
     background: color-mix(in srgb, var(--magenta) 28%, transparent);
     border-color: var(--magenta);
   }
-  .action.skip-to-my-turn.on {
+  .action.skip-to-my-turn.on,
+  .dock-btn.end-turn.on {
     background: var(--accent-soft);
     color: var(--accent-strong);
     font-weight: 700;
     border-color: color-mix(in srgb, var(--accent) 55%, transparent);
   }
-  .action.skip-to-my-turn.on:hover:not(:disabled) {
+  .action.skip-to-my-turn.on:hover:not(:disabled),
+  .dock-btn.end-turn.on:hover:not(:disabled) {
     background: color-mix(in srgb, var(--accent) 24%, transparent);
     border-color: var(--accent);
   }

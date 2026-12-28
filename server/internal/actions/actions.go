@@ -34,7 +34,7 @@ const (
 	TypeUntapAll               Type = "untap_all"
 	TypePassPriority           Type = "pass_priority"
 	TypePassTurn               Type = "pass_turn" // the sandbox jump: skips the rest of the turn's steps
-	TypeEndTurn                Type = "end_turn"  // the dock's Pass turn (#2881): walks every step, passing for the active player
+	TypeEndTurn                Type = "end_turn"  // a standing pass (#2881): walks every step, passing for the active player; the dock's End turn until #9316
 	TypeMulligan               Type = "mulligan"
 	TypeShuffleLibrary         Type = "shuffle_library"
 	TypeChangeLife             Type = "change_life"
@@ -2053,6 +2053,11 @@ func dispatch(g *game.Game, a Action) error {
 		// ADR 0252 §1: and Star, while StarOffered is false.
 		if p.TurnsOnStar() && !game.StarOffered {
 			return game.ErrStarNotOffered
+		}
+		// ADR 0250 §12: larger Emperor teams are built in the engine but
+		// not offered at a table yet.
+		if p.AsksForEmperorLayout() && !game.EmperorLayoutOffered {
+			return game.ErrEmperorLayoutNotOffered
 		}
 		return g.UpdateSettings(a.Caller, p)
 

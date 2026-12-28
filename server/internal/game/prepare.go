@@ -201,7 +201,8 @@ func (g *Game) createPrepareCopyLocked(perm Card) {
 	}
 	link := PermissionCardRef{ID: perm.InstanceID, Epoch: perm.ObjectEpoch}
 	g.removePrepareCopiesLocked(link)
-	v := CopiableValuesOf(perm)
+	// The copy is not a token (CR 722.3c), whatever the permanent is.
+	v := CopiableValuesOf(perm).withTokenStatus(false)
 	v.Keywords = nil
 	v.GrantedAbilities = nil
 	v.ProducedMana = nil

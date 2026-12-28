@@ -67,12 +67,10 @@ func init() {
 		},
 		Static: []game.StaticAbility{GrantAbilitiesToAttached(thornbiteStaffPing, thornbiteStaffUntap)},
 		Triggered: []game.TriggeredAbility{{
-			Watches:   []game.EventKind{game.EventETB},
-			AppliesTo: shamanCreatureEntered,
-			Key:       "Thornbite Staff — attach to the Shaman",
-			Effect: func(g *game.Game, item *game.StackItem) error {
-				return AttachSourceTo(g, item, item.Trigger.Event.CardID)
-			},
+			Watches:        []game.EventKind{game.EventETB},
+			AppliesTo:      shamanCreatureEntered,
+			Key:            "Thornbite Staff — attach to the Shaman",
+			Effect:         AttachThisToTheTriggeringCreature,
 			OptionalPrompt: &game.TriggerOptionalPrompt{Question: "Thornbite Staff — attach it to the Shaman?"},
 		}},
 		Activated: []ActivatedAbility{EquipAbility("{4}")},

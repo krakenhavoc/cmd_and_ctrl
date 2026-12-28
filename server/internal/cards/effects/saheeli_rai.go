@@ -44,9 +44,10 @@ import (
 // which makes it a printed characteristic of a new object rather
 // than a continuous effect on an existing one — and that is why it
 // works here when Phyrexian Scriptures' version of the same sentence
-// does not. Haste rides the entry options and the exile is a delayed
-// trigger on the token's own instance, so a token that has already
-// left by the end step is skipped rather than chased.
+// does not. The haste the token gains is an effect on it, not part of the
+// copy, so a copy of the token has none (CR 707.2, #9431). The exile is a
+// delayed trigger on the token's own instance, so a token that has
+// already left by the end step is skipped rather than chased.
 //
 // No simplification.
 // saheeliPing is "Saheeli Rai deals 1 damage to each opponent", once the
@@ -139,26 +140,12 @@ func saheeliHastyArtifactCopy(g *game.Game, item *game.StackItem) error {
 	if source == uuid.Nil {
 		return nil
 	}
-	tmpl, ok := TokenCopyTemplate(g, source)
-	if !ok {
-		return nil
-	}
-	tmpl.TypeLine = SaheeliArtifactInAddition(tmpl.TypeLine)
-	made, err := g.CreateTokensForEffect(item.Controller, CopiedToken(tmpl), 1, game.TokenEntryOptions{
-		Keywords: []string{"haste"},
-	})
-	if err != nil {
-		return err
-	}
-	if len(made) == 0 {
-		return nil
-	}
-	return ScheduleDelayedTrigger{
-		At:         game.StepEnd,
+	return CreateTokenCopy{
 		Controller: item.Controller,
-		Label:      "Saheeli Rai — exile the copy",
-		Cards:      made,
-		Body:       ExileListedCardsBody,
+		Copy:       source,
+		N:          1,
+		Except:     func(t *game.Card) { t.TypeLine = SaheeliArtifactInAddition(t.TypeLine) },
+		Then:       WithTheTokens{Card: "Saheeli Rai", Gain: []string{"haste"}, Exile: true}.Then(ctx, item.Controller),
 	}.Apply(ctx)
 }
 

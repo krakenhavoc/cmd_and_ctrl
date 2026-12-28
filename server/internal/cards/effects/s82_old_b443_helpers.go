@@ -76,7 +76,7 @@ var OldB443SeanceTail = CardTail("then/old-b443-seance-copy", func(ctx *Context,
 		return nil
 	}
 	return TrekB40CreateCopyExiledAtNextEndStep(ctx, o.Tail.Player, o.IDs[0], OldB443SpiritInAdditionExcept,
-		"Séance — exile the token")
+		"Séance")
 })
 
 // OldB443ExileTargetThenSeanceCopy is Séance's resolution: exile the target

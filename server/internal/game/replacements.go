@@ -704,14 +704,13 @@ type ReplacementEvent struct {
 	// EntersWithBasePT is "this creature's power becomes the total power of
 	// those creatures and its toughness becomes their total toughness"
 	// (Dracoplasm, S82 OLD batch 768): EntersBasePower and EntersBaseToughness
-	// are the sizes the permanent has once it is on the battlefield, as a
-	// layer 7b set effect that never ends (CR 611.2a, 613.4b). Set by the
-	// declaration's Then once the sacrifice has settled, from the sacrificed
-	// creatures' last-known power and toughness (CR 608.2h), and read by every
-	// battlefield landing beside EntersWithHaste: an indefinite record pinned
-	// to the permanent once its entry has been stamped and before EventETB
-	// (grantEntryBasePTLocked), so nothing sees the permanent at its printed
-	// size. Rides the event for EntersTapped's reason. Only meaningful when
+	// are the sizes the permanent has once it is on the battlefield, on its
+	// copiable values (CR 707.2, 613.2a). Set by the declaration's Then once
+	// the sacrifice has settled, from the sacrificed creatures' last-known
+	// power and toughness (CR 608.2h), and read by every battlefield landing
+	// beside EntersWithHaste, once its entry has been stamped and before
+	// EventETB (grantEntryBasePTLocked), so nothing sees the permanent at its
+	// printed size. Rides the event for EntersTapped's reason. Only meaningful when
 	// NewZone == ZoneBattlefield.
 	EntersWithBasePT                     bool
 	EntersBasePower, EntersBaseToughness int
@@ -3346,7 +3345,26 @@ func (g *Game) gatherReplacementsLocked(ev *ReplacementEvent, serials *replaceme
 				key = entryKeyWithoutOwnAbilities(&entering, la.keptGrants)
 			}
 			reps := CatalogReplacements(key)
+			// #9423, CR 614.12, CR 616.1f: once a copy effect has said what
+			// the permanent enters as, the card's own text is not on the
+			// battlefield permanent, so its own rows no longer apply: a
+			// Rotting Legion entering as an Essence of the Wild enters
+			// untapped. They are the rows ahead of its perpetual grants',
+			// which the card keeps. A copy of the same card has the same
+			// rows, gathered here and not a second time below.
+			ownKey, copiedKey, ownRows := catalogKeyOf(&entering), "", 0
+			copied := entering
+			if ev.EntersAsCopyOf != nil {
+				copied.applyCopy(*ev.EntersAsCopyOf, Card{})
+				copiedKey = CatalogKey(copied)
+				if copiedKey != ownKey && !la.ownRemoved {
+					ownRows = len(CatalogReplacements(ownKey))
+				}
+			}
 			for repIdx := range reps {
+				if repIdx < ownRows {
+					continue
+				}
 				// A removed row is an index into the definition the
 				// permanent would have: the copied card's, once a copy
 				// has been chosen.
@@ -3398,10 +3416,7 @@ func (g *Game) gatherReplacementsLocked(ev *ReplacementEvent, serials *replaceme
 			// gathered: the copy has been chosen, and asking again would
 			// be a second copy of one entry.
 			if ev.EntersAsCopyOf != nil {
-				copied := entering
-				copied.applyCopy(*ev.EntersAsCopyOf, Card{})
-				ckey := CatalogKey(copied)
-				if ckey != key && !la.ownRemoved {
+				if ckey := copiedKey; ckey != ownKey && !la.ownRemoved {
 					creps := CatalogReplacements(ckey)
 					for repIdx := range creps {
 						if repIdx >= MaxCatalogReplacementSlots {

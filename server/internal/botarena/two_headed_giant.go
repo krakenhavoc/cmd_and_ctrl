@@ -46,11 +46,18 @@ const arenaBotTier = "arena"
 // and which Start turns into two teams of three by seat. Off changes
 // nothing. Set on the engine directly, past the lobby's
 // ErrEmperorNotOffered, as for Two-Headed Giant.
-func setEmperor(g *game.Game, on bool) error {
+func setEmperor(g *game.Game, on bool, size, teams int) error {
 	if !on {
 		return nil
 	}
-	if err := g.UpdateSettings(uuid.Nil, game.SettingsPatch{Emperor: &on}); err != nil {
+	patch := game.SettingsPatch{Emperor: &on}
+	if size != 0 {
+		patch.EmperorTeamSize = &size
+	}
+	if teams != 0 {
+		patch.EmperorTeams = &teams
+	}
+	if err := g.UpdateSettings(uuid.Nil, patch); err != nil {
 		return fmt.Errorf("botarena: emperor: %w", err)
 	}
 	return nil

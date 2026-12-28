@@ -52,8 +52,7 @@ func jollyBalloonManCopy(g *game.Game, item *game.StackItem) error {
 		}
 		red := ctx.TextColors("R")
 		balloon := ctx.TextSubtype("Balloon")
-		cursor := effects.B25LastEventSeq(g)
-		if err := (effects.CreateTokenCopy{
+		return effects.CreateTokenCopy{
 			Controller: item.Controller,
 			Copy:       t.ID,
 			N:          1,
@@ -73,17 +72,7 @@ func jollyBalloonManCopy(g *game.Game, item *game.StackItem) error {
 					}
 				}
 			},
-		}).Apply(ctx); err != nil {
-			return err
-		}
-		tokens := effects.B27TokensCreatedByAfter(g, item.Controller, cursor)
-		if len(tokens) == 0 {
-			return nil
-		}
-		return effects.ScheduleDelayedTrigger{
-			Label: "The Jolly Balloon Man — sacrifice the token",
-			Cards: tokens,
-			Body:  effects.SacrificeListedCardsBody,
+			Then: effects.WithTheTokens{Card: "The Jolly Balloon Man", Sacrifice: true}.Then(ctx, item.Controller),
 		}.Apply(ctx)
 	}
 	return nil

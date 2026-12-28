@@ -129,8 +129,9 @@ func reflectedBound(st *state, defender string, attackers, blockers []*protocol.
 
 // reflectTargetValue aims the reflected damage of the bot's own attack at
 // the seat it can finish: the attacked opponent with the least life left,
-// when that is no more than the power its creatures had to deal. The
-// prompt does not say how much its creature was dealt, and a blocker that
+// when that is no more than the power its creatures had to deal. It prices
+// a prompt that does not say how much its creature was dealt (one that does
+// is trigger_damage.go's, #9418), and a blocker that
 // died in the same combat is already in the graveyard when the trigger
 // takes its target (CR 704.3), so the creature cards there count too: an
 // estimate from above, that costs a removal's worth of damage when it is

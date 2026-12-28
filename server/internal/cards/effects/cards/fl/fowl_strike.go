@@ -32,7 +32,7 @@ func init() {
 			Purpose: game.Purpose{Answers: game.AnswerPump},
 			Cost:    effects.Plus(effects.ManaCost("{2}{G}"), effects.DiscardThis()),
 			Zones:   []game.ZoneKind{game.ZoneHand},
-			Targets: effects.TargetCreature("target creature"),
+			Targets: effects.Beneficial(effects.TargetCreature("target creature")),
 			Effect:  effects.RenewCountersOnTarget(game.CounterPlusOne, 2),
 		}},
 	})

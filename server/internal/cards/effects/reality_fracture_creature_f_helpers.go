@@ -150,23 +150,12 @@ func RfCreatureFTwoHastyCopiesSacrificedAtEnd(item *game.StackItem, ctx *Context
 	if !ok {
 		return nil
 	}
-	cursor := B25LastEventSeq(ctx.Game)
-	if err := (CreateTokenCopy{
+	return CreateTokenCopy{
 		Controller: item.Controller,
 		Copy:       t.ID,
 		N:          2,
 		Except:     TokenCopyGainsHaste,
-	}).Apply(ctx); err != nil {
-		return err
-	}
-	tokens := B27TokensCreatedByAfter(ctx.Game, item.Controller, cursor)
-	if len(tokens) == 0 {
-		return nil
-	}
-	return ScheduleDelayedTrigger{
-		Label: "Venser — sacrifice the tokens",
-		Cards: tokens,
-		Body:  SacrificeListedCardsBody,
+		Then:       WithTheTokens{Card: "Venser, Fervent Forger", Sacrifice: true}.Then(ctx, item.Controller),
 	}.Apply(ctx)
 }
 

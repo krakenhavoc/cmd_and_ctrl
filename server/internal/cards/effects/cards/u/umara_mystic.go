@@ -26,12 +26,7 @@ func init() {
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
 			effects.WheneverYouCast(effects.Or(effects.Instant(), effects.Sorcery(), effects.Subtype("Wizard")), label,
-				func(g *game.Game, item *game.StackItem) error {
-					if !effects.OnBattlefield(g, item.SourceCardID) || g.AbilitySourceIsNewObjectForEffect(item) {
-						return nil
-					}
-					return effects.BoostUntilEOT{Target: item.SourceCardID, Power: 2, Label: label}.Apply(effects.NewContext(g, item))
-				}),
+				effects.Do(effects.ThisGetsUntilEOT{Power: 2, Label: label})),
 		},
 	})
 }

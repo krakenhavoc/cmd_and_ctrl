@@ -9706,6 +9706,33 @@ through the batch, and no step says so.
 
 **Back-out.** Restoring the closures, or dropping a primitive's `footprints()`, brings the prompts back.
 
+## Amendment 2026-12-27 (hundred and ninth) — a token's own attack trigger (#8657) · Accepted · S75
+
+The trig94 audit (#8657) found Gwaihir, Greatest of the Eagles' end step asking beside items that touch nothing it does
+(9400300 T14 beside Murmuration, 9400301 T5 beside Tenuous Truce's draws). The row already declares `CreateToken`, but
+its Bird has "Whenever this creature attacks, target attacking creature gains flying until end of turn", and
+`tokenTemplateInert` refused any token row but its own "when this token dies" (#8409).
+
+1. **`tokenRowOnlyAttacks`.** A token row that watches attack declarations (`EventAttack`) and nothing else, and is no
+   state trigger, is set aside by `tokenTemplateInert`. Attackers are declared only as a turn-based action, never while
+   an item resolves, and a creature put onto the battlefield attacking was never declared (CR 508.3a, 508.4), so the
+   row can't trigger while the batch resolves, and what it does later doesn't depend on the order. No described step
+   emits `EventAttack`. The one effect that triggers such rows without a declaration, The Vast Scrier's
+   (`TriggerOwnAttackTriggersForEffect`), is an undescribed item that makes its batch ask anyway, and it puts a card
+   from a hand onto the battlefield, not a token.
+2. **What still asks.** The token still enters, so an entry watcher (Soul Warden), an item that reads the creatures or
+   Birds its controller has, and anything else that conflicts with a token's entry still ask. A row that watches its own
+   entry beside attacks ("whenever this creature enters or attacks") is not set aside.
+
+### Tests
+
+- `game/trigger_independence_token_attack_row_8657_test.go`: only an attack-only, non-state row is set aside.
+- `effects/tests/to/trigger_independence_gwaihir_bird_8657_test.go`: Gwaihir's end step beside a draw gives no prompt,
+  makes one Bird and draws one card (it asked on develop); beside Soul Warden, or beside an "if" that reads the Birds
+  its controller has, it still asks.
+
+**Back-out.** Dropping the `tokenRowOnlyAttacks` check in `tokenTemplateInert` brings the prompts back.
+
 ## Amendment 2026-12-27 (hundred and thirteenth) — a "when this dies" row, and a finality counter, on a permanent the batch can't take away (#8572, #8508) · Accepted · S75
 
 In 60 replayed games, 3 of Uro's 30 pairs still asked because Wurmcoil Engine was in play. The reactor rule read its

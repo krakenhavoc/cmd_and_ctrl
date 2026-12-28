@@ -269,6 +269,7 @@ func BuildDef(spec Spec) *game.CardDef {
 		EntersWithCountersFromCast:        spec.EntersWithCountersFromCast,
 		PrintedKeywords:                   spec.PrintedKeywords,
 		GraveyardManaValue:                spec.GraveyardManaValue,
+		EntryForms:                        spec.EntryForms,
 		PrintedColorless:                  spec.PrintedColorless,
 		TeachCost:                         spec.TeachCost,
 		Triggered:                         spec.Triggered,

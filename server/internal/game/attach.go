@@ -78,7 +78,8 @@ func (c Card) IsAttachedTo(hostID uuid.UUID) bool {
 //
 // Re-attaching an already-attached permanent is legal and is what a
 // second equip activation does (CR 701.3a): the old link is simply
-// overwritten, and the CR 613.7e timestamp is refreshed.
+// overwritten, and the CR 613.7e timestamp is refreshed. Onto the host it
+// is already on it does nothing (CR 701.3b): the timestamp stays.
 //
 // # An attach that cannot happen does nothing (CR 701.3b)
 //
@@ -212,6 +213,14 @@ func (g *Game) AttachForEffect(attachmentID uuid.UUID, host TargetRef) error {
 		g.emitAttachSkippedLocked(attachmentID, host, "this Equipment can't be attached to that creature")
 		return nil
 	}
+	// CR 301.5b-c, CR 702.16d: two more things that stop an Equipment that
+	// is not attached yet from moving at all. An animated Skullclamp never
+	// gives the creature -1 toughness, and an animated Grafted Wargear never
+	// becomes unattached from it.
+	if moved && isEquipmentAttachment(c) && host.Kind == TargetCard && !g.unattachedEquipmentMayEquipLocked(c, host.ID) {
+		g.emitAttachSkippedLocked(attachmentID, host, "this Equipment can't equip that permanent")
+		return nil
+	}
 	// CR 701.3d: moving an attachment off one permanent or player onto
 	// another makes it "become unattached" from the first, so a "whenever
 	// this Equipment becomes unattached from a permanent" ability
@@ -225,7 +234,12 @@ func (g *Game) AttachForEffect(attachmentID uuid.UUID, host TargetRef) error {
 	c.AttachedTo = host
 	c.AttachedEpoch = hostEpoch
 	c.AttachedPinned = host.Kind == TargetCard
-	c.AttachedAt = timeNowUnixNano()
+	// CR 701.3b-c: onto the host it is already on, the effect does nothing,
+	// so the attachment keeps its timestamp. A new one would bring back what
+	// a later "loses all abilities" took from the host.
+	if moved {
+		c.AttachedAt = timeNowUnixNano()
+	}
 	if leftOld {
 		g.EmitEvent(Event{
 			Kind:   EventUnattach,
@@ -548,6 +562,15 @@ func (g *Game) attachmentLegalLocked(c *Card) bool {
 			return false
 		}
 		return !c.IsAura() || (TargetSpecFor(catalogKeyOf(c)) == nil && !c.IsRole())
+	}
+	// CR 303.4d: an Aura that's also a creature can't enchant anything
+	// (a Rancor that Mycosynth Lattice made an artifact, under March of
+	// the Machines). attachmentSBALocked unattaches it and puts it into its
+	// owner's graveyard; a bestowed Aura ceases to be bestowed as it becomes
+	// unattached, so it is no Aura by then and stays (CR 702.103f, 704.5p).
+	// Equipment has a rule of its own (CR 301.5c), and isn't asked here.
+	if c.IsAura() && c.IsCreature() {
+		return false
 	}
 	// CR 801.8, 801.9 (an Emperor table, ADR 0250 §11): an Aura can't
 	// enchant, and an Equipment or Fortification can't equip or fortify,
@@ -978,6 +1001,22 @@ func (g *Game) equipmentAttachOnlyAdmitsLocked(c *Card, host TargetRef) bool {
 	src := SourceChooser(c.Controller)
 	src.text = c.TextWords
 	return g.specMatchLocked(src, d.AttachOnlyTo, host, false)
+}
+
+// unattachedEquipmentMayEquipLocked asks the two halves of CR 704.5n's test
+// that hold for every way of attaching an Equipment: one that is also a
+// creature can't equip unless it has reconfigure (CR 301.5c), and a permanent
+// with protection from the Equipment can't be equipped by it (CR 702.16d).
+// The rest of the test ("is the host a creature?") is not asked, because
+// "equip planeswalker" attaches to a noncreature (CR 702.6e).
+//
+// Caller must hold g.mu with fresh layers.
+func (g *Game) unattachedEquipmentMayEquipLocked(c *Card, host uuid.UUID) bool {
+	if !equipmentCreatureMayEquipLocked(c) {
+		return false
+	}
+	h := findBattlefieldCard(g, host)
+	return h == nil || !HasProtection(h) || !ProtectedFromAttachment(g, h, c)
 }
 
 // hostCantBeEquippedLocked reports whether `host` carries "can't be

@@ -42,16 +42,19 @@ var offspringsRevengeCopy = effects.CardTail("then/offsprings-revenge-copy", fun
 	if !effects.OneWentThisWay(o) {
 		return nil
 	}
-	tmpl, ok := effects.TokenCopyTemplate(ctx.Game, o.IDs[0])
-	if !ok {
-		return nil
-	}
-	tmpl.SetCopyExceptionPT(1, 1)
-	made, err := ctx.Game.CreateTokensForEffect(ctx.Controller(), effects.CopiedToken(tmpl), 1, game.TokenEntryOptions{})
-	if err != nil {
-		return err
-	}
-	for _, id := range made {
+	return effects.CreateTokenCopy{
+		Controller: ctx.Controller(),
+		Copy:       o.IDs[0],
+		N:          1,
+		Except:     func(t *game.Card) { t.SetCopyExceptionPT(1, 1) },
+		Then:       ctx.ItemTail(offspringsRevengeHaste),
+	}.Apply(ctx)
+})
+
+// offspringsRevengeHaste is "It gains haste until your next turn" over the
+// token that entered. An on-disk key: never renamed, never reused.
+var offspringsRevengeHaste = effects.CardTail("offsprings-revenge/haste-until-your-next-turn", func(ctx *effects.Context, o game.TailOutcome) error {
+	for _, id := range o.IDs {
 		if err := (effects.ScopedEffectFor{
 			Target:   id,
 			Mods:     []game.Mod{game.AddKeywordsMod("haste")},

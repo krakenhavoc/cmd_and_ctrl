@@ -25,8 +25,8 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"double strike"},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.Cmdr2B08EnrageTrigger("Klement, Tempest Acolyte — it deals that much damage to any target", effects.DamagedCreatureReflectsChosenAmount),
-				effects.TargetAny()),
+			effects.TriggerWithPurpose(effects.Targeting(effects.Cmdr2B08EnrageTrigger("Klement, Tempest Acolyte — it deals that much damage to any target", effects.DamagedCreatureReflectsChosenAmount),
+				effects.TargetAny()), effects.ForTargets(effects.ThatMuchDamageToTarget(0))), // #9418
 		},
 	})
 }

@@ -20,8 +20,8 @@ import (
 // activated). Its spend trigger is Study Hall's shape (WhenManaSpent): the
 // trigger goes on the stack above the spell or ability the mana paid for,
 // and "that spell or ability" is read off the trigger's payload rather than
-// targeted (CR 115.10), so one countered in response is still named and
-// copying it does nothing. It fires for a cast or for the activation of an
+// targeted (CR 115.10), so one countered in response is still named and is
+// copied as it last existed on the stack (CR 608.2h). It fires for a cast or for the activation of an
 // ability that uses the stack; a mana ability never does (CR 605.3b), so the
 // parenthesis needs no clause. The copy is controlled by whoever spent the
 // mana (CR 707.10), who may choose new targets for it (CR 707.10c).
@@ -65,8 +65,10 @@ func sunkenPalaceCopy(g *game.Game, item *game.StackItem) error {
 	if len(cards) == 0 {
 		return nil
 	}
-	if _, _, onStack := g.AbilityItemOnStackForEffect(cards[0]); onStack {
-		return effects.CopyAbility{ItemID: cards[0], Controller: item.Controller, ChooseNewTargets: true}.Apply(ctx)
+	// The payload names one or the other, and each copy does nothing with an
+	// ID that isn't its kind.
+	if err := (effects.CopyAbility{ItemID: cards[0], Controller: item.Controller, ChooseNewTargets: true, FromLastKnown: true}).Apply(ctx); err != nil {
+		return err
 	}
 	return effects.CopySpell{StackID: cards[0], Controller: item.Controller, ChooseNewTargets: true, FromLastKnown: true}.Apply(ctx)
 }

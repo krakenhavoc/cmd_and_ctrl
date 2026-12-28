@@ -63,8 +63,7 @@ func dollhouseOfHorrorsCopy(g *game.Game, item *game.StackItem) error {
 	if len(exiled) == 0 {
 		return nil
 	}
-	cursor := effects.B25LastEventSeq(g)
-	if err := (effects.CreateTokenCopy{
+	return effects.CreateTokenCopy{
 		Controller: item.Controller,
 		Copy:       exiled[0],
 		N:          1,
@@ -77,18 +76,6 @@ func dollhouseOfHorrorsCopy(g *game.Game, item *game.StackItem) error {
 			t.GrantedAbilities = v.GrantedAbilities
 			t.SetCopyExceptionPT(0, 0)
 		},
-	}).Apply(ctx); err != nil {
-		return err
-	}
-	for _, token := range effects.B27TokensCreatedByAfter(g, item.Controller, cursor) {
-		if err := (effects.ScopedEffectFor{
-			Target:   token,
-			Mods:     []game.Mod{game.AddKeywordsMod("haste")},
-			Duration: effects.DurationUntilEndOfTurn(ctx),
-			Label:    "Dollhouse of Horrors — the token gains haste until end of turn",
-		}).Apply(ctx); err != nil {
-			return err
-		}
-	}
-	return nil
+		Then: effects.WithTheTokens{Card: "Dollhouse of Horrors", Gain: []string{"haste"}, UntilEOT: true}.Then(ctx, item.Controller),
+	}.Apply(ctx)
 }

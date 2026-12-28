@@ -131,7 +131,8 @@ func (g *Game) applyNextEntersAsCopiesLocked(e ScopedEffect, mod int, m Mod, ev 
 	chosen := m.Objects[0]
 	info, ok := g.PermanentForEffect(chosen)
 	if ok && info.Copiable != nil {
-		values := info.Copiable.Clone()
+		// CR 707.8: the face that was up, and no other to turn over to.
+		values := info.Copiable.Clone().singleFaced()
 		ev.EntersAsCopyOf = &values
 		ev.copySourceID = chosen.ID
 		ev.copyUntilEndOfTurn = false
