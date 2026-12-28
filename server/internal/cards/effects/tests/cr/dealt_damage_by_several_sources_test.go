@@ -199,11 +199,12 @@ func TestRequiemMonolithsCreatureDrawsTheTotalOnce(t *testing.T) {
 	monolith := effectstest.ApaPush(g, me, me, game.Card{Name: "Requiem Monolith", TypeLine: "Artifact", OracleID: "13a8b19b-23bd-4e45-81ff-23371665e4fc"})
 	effectstest.AdvanceTo(t, g, game.StepPrecombatMain)
 	effectstest.Pr7Activate(t, g, me, monolith, 0, game.ActivateAbilityParams{Targets: []game.TargetRef{{Kind: game.TargetCard, ID: host}}})
-	if len(g.PendingChoices) > 0 {
-		c := g.PendingChoices[0]
-		if err := g.ResolveConfirm(c.ID, c.Chooser, false); err != nil {
-			t.Fatalf("declining the ping: %v", err)
-		}
+	if len(g.PendingChoices) == 0 {
+		t.Fatal("the Monolith did not ask about its own damage")
+	}
+	c := g.PendingChoices[0]
+	if err := g.ResolveConfirm(c.ID, c.Chooser, false); err != nil {
+		t.Fatalf("declining the ping: %v", err)
 	}
 	effectstest.PassPriorityAroundTable(t, g)
 	hand, life := opp.Hand.Size(), opp.Life
