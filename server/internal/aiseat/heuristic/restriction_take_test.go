@@ -104,3 +104,12 @@ func TestArrestTakesATappersAbility9336(t *testing.T) {
 		t.Errorf("cast the Arrest on a Blood Artist it takes nothing from: %s", got.Reason)
 	}
 }
+
+// The printed wording reads the same as the wire's.
+func TestPrintedPacifismWordingReads9336(t *testing.T) {
+	pac := pacifismCard()
+	pac.AbilityRows[0].Label = "Enchanted creature can't attack or block."
+	if got := decide(t, heuristic.New(), restrictionWindow(t, pac, nil, manaElf())); got.Index != 0 {
+		t.Errorf("cast the printed-wording Pacifism on a mana dork: %s", got.Reason)
+	}
+}

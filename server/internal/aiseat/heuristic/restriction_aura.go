@@ -32,7 +32,10 @@ import (
 // cast whose every target loses nothing is declined like the one above.
 
 // restrictAuraRe is a static row of an Aura that only restricts its host.
-var restrictAuraRe = regexp.MustCompile(`(?i)^enchanted creature can't (attack or block|attack|block)(, and its activated abilities can't be activated)?\.?$`)
+// The wire's row reads "Attached creature can't attack or block."
+// (effects.RestrictAttached); the printed "Enchanted creature" is read too.
+// #9304 read only the printed wording, so it never fired in a game (#9336).
+var restrictAuraRe = regexp.MustCompile(`(?i)^(?:enchanted|attached) creature can't (attack or block|attack|block)(, and its activated abilities can't be activated)?\.?$`)
 
 // auraRestrictions is the set of restrictions card's static rows put on
 // its host, as the wire's CardView.Restrictions spells them. ok is false

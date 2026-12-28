@@ -18,7 +18,8 @@ func pacifismCard() protocol.CardView {
 	c.TypeLine = "Enchantment — Aura"
 	c.ManaCost = "{1}{W}"
 	c.Purpose = &protocol.PurposeView{Aura: "harm"}
-	c.AbilityRows = []protocol.AbilityRowView{{Kind: "static", Label: "Enchanted creature can't attack or block."}}
+	// The wire's row (effects.RestrictAttached), not the printed text.
+	c.AbilityRows = []protocol.AbilityRowView{{Kind: "static", Label: "Attached creature can't attack or block."}}
 	return c
 }
 
