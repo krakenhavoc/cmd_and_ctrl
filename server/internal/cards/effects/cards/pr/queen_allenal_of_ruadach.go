@@ -49,9 +49,7 @@ func init() {
 					ev.TokenTemplatesMatch(isCreatureToken)
 			},
 			Replace: func(ev *game.ReplacementEvent, _ *game.Game, src *game.Card) error {
-				ev.TokenGroups = append(ev.TokenGroups, game.TokenGroup{
-					Template: src.TokenThroughText(effects.TokenCard("1/1 white Soldier")), Count: 1,
-				})
+				ev.AddTokens(src.TokenThroughText(effects.TokenCard("1/1 white Soldier")), 1)
 				return nil
 			},
 			Controller: func(_ *game.ReplacementEvent, _ *game.Game, src *game.Card) uuid.UUID {

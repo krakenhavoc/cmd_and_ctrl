@@ -5075,7 +5075,9 @@ doubler as `TokensDoubled(label)` (or `AnyPlayersTokensDoubled` for
 Primal Vigor's symmetrical one); write anything else with
 `ev.MultiplyTokens(n)`, `ev.ReplaceTokenKindsWhere(pred, templates…)`
 and `ev.TokenTemplatesMatch(pred)` — never by reading `ev.TokenGroups`
-directly.
+directly. "Those tokens plus an additional <token>" is `ev.AddTokens(token, n)`
+and "plus that many <token>s" is `ev.AddThatManyTokens(token)`: the added
+tokens are tapped, attacking, blocking and carry counters as the others do.
 
 Once that window settles, every token it makes goes through
 `enterBattlefieldThroughPipelineLocked` — **the same entry primitive a
