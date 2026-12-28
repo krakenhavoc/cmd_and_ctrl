@@ -131,6 +131,7 @@ func (g *Game) returningCardRestInertLocked(c Card) (counters, ok bool) {
 // Caller must hold g.mu.
 func (g *Game) addReturnFromGraveyardStepLocked(a *triggerAccess, targets []uuid.UUID) bool {
 	seen := map[uuid.UUID]bool{}
+	legends := map[string]bool{}
 	entered := false
 	for _, id := range targets {
 		if seen[id] {
@@ -151,6 +152,12 @@ func (g *Game) addReturnFromGraveyardStepLocked(a *triggerAccess, targets []uuid
 		if !ok {
 			return false
 		}
+		// Two legends of one name: one goes back (CR 704.5j). A creature a
+		// static shrinks as it lands could die (CR 704.5f). Both #8743.
+		if typeLineHas(c.TypeLine, "legendary") && legends[c.Name] || !g.addReturningCreatureDeathLocked(a, c, "") {
+			return false
+		}
+		legends[c.Name] = true
 		if withCounters || c.IsPlaneswalker() {
 			// It enters as a new object (CR 400.7) with counters of its
 			// own, as addReturnExiledStepLocked reads a planeswalker.
@@ -164,6 +171,7 @@ func (g *Game) addReturnFromGraveyardStepLocked(a *triggerAccess, targets []uuid
 	}
 	if entered {
 		a.emit(EventETB, EventZoneMove)
+		g.graveyardLeaveMayShrinkLocked(a)
 	}
 	return true
 }

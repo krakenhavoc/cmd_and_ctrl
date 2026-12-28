@@ -3,8 +3,6 @@ package cardslu
 import (
 	"slices"
 
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -41,15 +39,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.TriggerWithPurpose(effects.On(game.EventLTB, aCreatureYouControlWithoutFlyingDied,
 				"Luminous Broodmoth — return it to the battlefield with a flying counter",
-				func(g *game.Game, item *game.StackItem) error {
-					id, ok := effects.DiedEventCard(g, item)
-					if !ok {
-						return nil
-					}
-					_, err := g.ReturnFromGraveyardWithCountersForEffect(id, uuid.Nil, false,
-						map[string]int{game.CounterFlying: 1})
-					return effects.NothingIfGone(err)
-				}), game.Purpose{ReturnsDying: game.ReturnsDyingNonflying}),
+				effects.Do(effects.ReturnTheDeadCardWithCounter{Counter: game.CounterFlying})), game.Purpose{ReturnsDying: game.ReturnsDyingNonflying}),
 		},
 	})
 }

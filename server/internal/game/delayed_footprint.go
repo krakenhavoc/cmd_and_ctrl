@@ -175,7 +175,7 @@ func (g *Game) delayedTriggerAccessLocked(t *StackItem, steps []FootprintStep) (
 			return triggerAccess{}, false
 		}
 		paramsChecked = true
-	} else if delayedParamsArePinsOnly(t) {
+	} else if delayedParamsArePinsOnly(t) || delayedParamsAreTurnFloorOnly(t) {
 		paramsChecked = true
 	} else if !reflect.ValueOf(t.Params).IsZero() {
 		return triggerAccess{}, false
@@ -197,6 +197,9 @@ func (g *Game) delayedTriggerAccessLocked(t *StackItem, steps []FootprintStep) (
 		if ref.Kind != TargetCard {
 			return triggerAccess{}, false
 		}
+		if g.pinnedCardGoneLocked(t, ref.ID) {
+			continue
+		}
 		// The body reads each listed card as it resolves.
 		a.reads[ref.ID] = true
 		cards = append(cards, ref.ID)
@@ -208,10 +211,12 @@ func (g *Game) delayedTriggerAccessLocked(t *StackItem, steps []FootprintStep) (
 		a.reads[object] = true
 		cards = append(cards, object)
 	}
+	a.exileOnly = len(steps) > 0
 	for _, s := range steps {
 		if !g.addFootprintStepLocked(&a, t, s, cards) {
 			return triggerAccess{}, false
 		}
+		a.exileOnly = a.exileOnly && (s.Kind == FootprintExileTargets || s.Kind == FootprintWarpExile)
 	}
 	g.markRulesLocked(&a)
 	a.steps = append(steps[:len(steps):len(steps)], a.folded...)

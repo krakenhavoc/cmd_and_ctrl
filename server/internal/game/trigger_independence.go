@@ -192,7 +192,9 @@ const (
 	// the item does nothing. The counters are placed as any counter is,
 	// through the replacements that scale them.
 	FootprintCounterOnTargets FootprintKind = "counter_on_targets"
-	// FootprintExileTargets: exile the card the item targets.
+	// FootprintExileTargets: exile the card the item targets, or each card
+	// a delayed trigger lists that is on the battlefield. A commander is
+	// refused (addExileTargetsLocked, #9122).
 	FootprintExileTargets FootprintKind = "exile_targets"
 	// FootprintDestroyTargets: destroy the permanent the item targets
 	// (Bladegriff Prototype's "destroy target nonland permanent of that
@@ -1425,7 +1427,8 @@ type triggerAccess struct {
 	// landWatches are the event kinds the triggers of a land the item may
 	// put onto the battlefield watch. Like tokenWatches, but the land
 	// enters after everything its own item does, so only the events of
-	// the other items count (#8572).
+	// the other items count (#8572). A creature a dies-return puts back
+	// adds its own the same way (addReturningWatchRowLocked, #8743).
 	landWatches map[EventKind]bool
 	// entryLife is the most life a land the item may put onto the
 	// battlefield asks for as it enters (a shockland's 2).
@@ -1527,6 +1530,11 @@ type triggerAccess struct {
 	// such static's card (shrinkConflictLocked, #8848).
 	shrinks    bool
 	shrinkCard string
+	// exileOnly is set for a delayed trigger that does nothing but exile
+	// permanents it lists: it can raise a creature's toughness only
+	// through a static that grows as a permanent leaves
+	// (shrinkConflictLocked, #9122).
+	exileOnly bool
 	// creatureMayLeave is set when the item emits EventLTB from any step
 	// but one that says the permanent leaving isn't a creature, which
 	// sets leaverNotCreature while it emits (#8617).
@@ -1585,6 +1593,9 @@ type triggerAccess struct {
 	// comes into the game (#8403). tokenStep is set while a token step
 	// emits.
 	nonTokenZoneMove, tokenStep bool
+	// diesMoves is what a card's move out of the graveyard it died into
+	// touches (dies_move_footprints_8743.go).
+	diesMoves diesMoveAccess
 	// phases are the FootprintAddPhases steps' Phases (#8721): the
 	// additional phases the item adds after this one, and what is bound
 	// to them.
@@ -2520,6 +2531,9 @@ func (g *Game) accessesConflictLocked(a, b *triggerAccess, eliminable map[uuid.U
 		return w
 	}
 	if w := g.countedTypesConflictLocked(a, b, eliminable, statics); w.reason != "" {
+		return w
+	}
+	if w := g.diesMoveConflictLocked(a, b); w.reason != "" {
 		return w
 	}
 	if w := g.shrinkConflictLocked(a, b); w.reason != "" {
@@ -3493,8 +3507,10 @@ func (a *triggerAccess) reveals() bool {
 // optional item's batch asking until it is classified here.
 func footprintReveals(steps []FootprintStep) bool {
 	for _, s := range steps {
-		if upkeepRowKind(s.Kind) {
-			continue // #9494
+		if upkeepRowKind(s.Kind) || diesMoveKind(s.Kind) || s.Kind == FootprintWarpExile {
+			// #9494, #8743; and a face-up permanent's exile, which shows
+			// nothing hidden and leaves nothing to a player (#9122).
+			continue
 		}
 		switch s.Kind {
 		case FootprintDamageDrawer, FootprintDrawerLosesLife:
@@ -3562,8 +3578,10 @@ func footprintPaysEnergy(steps []FootprintStep) bool {
 // counts.
 func footprintDecides(steps []FootprintStep) bool {
 	for _, s := range steps {
-		if upkeepRowKind(s.Kind) {
-			continue // #9494
+		if upkeepRowKind(s.Kind) || diesMoveKind(s.Kind) || s.Kind == FootprintWarpExile {
+			// #9494, #8743; and a face-up permanent's exile, which shows
+			// nothing hidden and leaves nothing to a player (#9122).
+			continue
 		}
 		switch s.Kind {
 		case FootprintDamageDrawer, FootprintDrawerLosesLife:
@@ -3894,7 +3912,7 @@ func stepsNameObject(steps []FootprintStep) bool {
 // then counts every pumped object as written.
 func (g *Game) markRulesLocked(a *triggerAccess) {
 	for id := range a.writes {
-		if id != a.returned && !g.objectInertLocked(id) {
+		if id != a.returned && !a.diesMoves.returned[id] && !g.objectInertLocked(id) {
 			a.rules = true
 		}
 	}
@@ -3962,6 +3980,9 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 	}
 	if upkeepRowKind(s.Kind) {
 		return g.addUpkeepRowStepLocked(a, t, s)
+	}
+	if diesMoveKind(s.Kind) {
+		return g.addDiesMoveStepLocked(a, t, s)
 	}
 	switch s.Kind {
 	case FootprintGainLife:
@@ -4508,10 +4529,9 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		}
 		a.emit(EventCounterPlaced)
 	case FootprintExileTargets:
-		for _, id := range targets {
-			a.writes[id] = true
-		}
-		a.emit(EventZoneMove, EventLTB, EventUnattach)
+		return g.addExileTargetsLocked(a, t, targets)
+	case FootprintWarpExile:
+		return g.addWarpExileLocked(a, targets)
 	case FootprintDestroyTargets:
 		// The destroy route skips a target that has left (#8487).
 		for _, id := range targets {

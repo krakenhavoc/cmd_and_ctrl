@@ -26,10 +26,11 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"trample"},
 		Static: []game.StaticAbility{{
-			Label:     "Burrowguard Mentor's power and toughness are each equal to the number of creatures you control.",
-			Layer:     game.Layer7PT,
-			SubLayer:  game.SubLayer7A_CDA,
-			AppliesTo: effects.SelfOnly,
+			Label:               "Burrowguard Mentor's power and toughness are each equal to the number of creatures you control.",
+			Layer:               game.Layer7PT,
+			SubLayer:            game.SubLayer7A_CDA,
+			GrowsWithPermanents: true,
+			AppliesTo:           effects.SelfOnly,
 			Apply: func(c *game.Characteristic, _ *game.Card, g *game.Game, source *game.Card) {
 				n := effects.B04CreaturesControlled(g, source.Controller)
 				c.Power, c.Toughness = n, n
