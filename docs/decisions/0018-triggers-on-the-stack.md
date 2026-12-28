@@ -10175,9 +10175,15 @@ with a warped permanent and another trigger asked. It now declares a step of its
   owner, and an item that could take that owner out of the game asks.
 - **The turn floor.** `Params.Amount` is the first turn on which the card can be cast. It is fixed as the trigger is
   created, and the body only copies it onto the permission. `BodyRef.FootprintWithTurnFloor` lets a declaration carry
-  that one param. An item whose params hold anything else is still not described.
+  that one param, beside the body's pins. An item whose params hold anything else is still not described.
+- **The object, not the card.** Warp exiles "the permanent this spell becomes", so the body now pins it (`PinsCards`,
+  CR 400.7). A warped creature that left and came back stays, also when it kept its instance ID (Undying Malice, or a
+  bounce and a second cast). A listed card that is a new object isn't described at all, for every pinned body: an epoch
+  only climbs, so no other item can bring the exile back to it.
 - **A card that has left.** The body skips it, so the step writes and emits nothing, and even Frie doesn't make the
-  batch ask. The card is still read, so an item that could put it back first asks.
+  batch ask.
+- **An older restore point.** Its warp trigger has no pin. It resolves as it did, by the card's ID, and its card is
+  still read, so an item that could put the card back first asks.
 
 ### What still asks, on purpose
 
@@ -10186,15 +10192,18 @@ with a warped permanent and another trigger asked. It now declares a step of its
 - A commander. Its owner chooses after the exile whether it goes to the command zone (CR 903.9a), and that choice can
   follow what the earlier items showed.
 - A face-down permanent, a melded or merged one, and a card with an ability that triggers from outside the battlefield.
-- A card back in its owner's hand or library, beside an item that touches that player's cards.
+- For a trigger with no pin, a card back in its owner's hand or library, beside an item that touches that player's
+  cards.
 
-No snapshot, wire or closure-field change. The body's key is the same, and what warp does is the same.
+No snapshot-shape, wire or closure-field change. The body's key is the same.
 
 ### Tests
 
 - `effects/tests/to/trigger_independence_warp_exile_9122_test.go`: warp's trigger beside each neighbour at a four-seat
   table. The quiet batches end in the same state in both orders, and the ones that must ask are pinned. One test casts a
   creature for its warp cost beside God-Pharaoh's Statue and casts it again from exile on a later turn.
+- `effects/tests/to/trigger_delayed_warp_object_9122_test.go`: with real cards, a warped creature that left and came
+  back stays, and a trigger with no pin still exiles by ID.
 - `effects/tests/ex/footprint_conformance_delayed_test.go` resolves the real body against its declaration, and
   `footprint_conformance_warp_exile_9122_test.go` holds the boards the step refuses.
 

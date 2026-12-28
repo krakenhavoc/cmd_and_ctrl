@@ -22,10 +22,10 @@ const FootprintWarpExile FootprintKind = "warp_exile"
 var delayedBodyTurnFloorKeyed = map[string]bool{}
 
 // FootprintWithTurnFloor is Footprint for a body whose trigger carries a turn
-// floor in Params.Amount and reads no other param. The floor is fixed as the
-// trigger is created and only copied onto the permission, so it changes
-// nothing another item could see. The check refuses an item whose Params carry
-// anything else.
+// floor in Params.Amount and reads no other param but its pins (PinsCards). The
+// floor is fixed as the trigger is created and only copied onto the permission,
+// so it changes nothing another item could see. The check refuses an item whose
+// Params carry anything else.
 func (r BodyRef) FootprintWithTurnFloor(steps ...FootprintStep) BodyRef {
 	r = r.Footprint(steps...)
 	effectRegistryMu.Lock()
@@ -43,10 +43,30 @@ func DelayedBodyHasTurnFloor(key string) bool {
 }
 
 // delayedParamsAreTurnFloorOnly reports whether an item's params are its
-// body's turn floor and nothing else.
+// body's turn floor, with the body's pins if it has any, and nothing else. A
+// trigger of a restore point older than warp's pins has the floor alone.
 func delayedParamsAreTurnFloorOnly(t *StackItem) bool {
-	return DelayedBodyHasTurnFloor(t.Body) &&
-		reflect.DeepEqual(t.Params, EffectParams{Amount: t.Params.Amount})
+	want := EffectParams{Amount: t.Params.Amount}
+	if delayedPinZoneOf(t.Body) != "" {
+		want.Objects = t.Params.Objects
+	}
+	return DelayedBodyHasTurnFloor(t.Body) && reflect.DeepEqual(t.Params, want)
+}
+
+// pinnedCardGoneLocked reports whether id is pinned by a delayed trigger's
+// params and is a new object since (CR 400.7). The body skips it, and an epoch
+// only climbs, so no other item can change that. A permanent that left as
+// several cards is not reported: the body follows them
+// (withSplitSiblingsLocked).
+//
+// Caller must hold g.mu.
+func (g *Game) pinnedCardGoneLocked(t *StackItem, id uuid.UUID) bool {
+	if delayedPinZoneOf(t.Body) == "" {
+		return false
+	}
+	epoch, pinned := pinnedEpoch(t.Params.Objects, id)
+	c, ok := g.LookupCardForEffect(id)
+	return pinned && ok && c.ObjectEpoch != epoch && len(c.SplitSiblings) == 0 && c.MeldSplitFrom.ID == uuid.Nil
 }
 
 // addWarpExileLocked adds a FootprintWarpExile step. Each listed card on the
@@ -61,7 +81,8 @@ func delayedParamsAreTurnFloorOnly(t *StackItem) bool {
 // A listed card that isn't on the battlefield is only read: the body skips
 // it, so nothing moves and no watcher sees anything. An item that could put
 // it back first ties on that read, or, for a card in a hand or a library, on
-// its owner's cards.
+// its owner's cards. One the trigger pinned and that is a new object since
+// never gets here (delayedTriggerAccessLocked).
 //
 // It refuses:
 //   - a commander, whose owner chooses after the exile whether it goes to the

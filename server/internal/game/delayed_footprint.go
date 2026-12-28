@@ -197,6 +197,9 @@ func (g *Game) delayedTriggerAccessLocked(t *StackItem, steps []FootprintStep) (
 		if ref.Kind != TargetCard {
 			return triggerAccess{}, false
 		}
+		if g.pinnedCardGoneLocked(t, ref.ID) {
+			continue
+		}
 		// The body reads each listed card as it resolves.
 		a.reads[ref.ID] = true
 		cards = append(cards, ref.ID)

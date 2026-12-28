@@ -55,7 +55,7 @@ const (
 	// speed 1 (the speed trigger's increase, #8545).
 	listsControllerWithSpeed
 	// listsWarped: the body reads a turn floor in Params.Amount
-	// (BodyRef.FootprintWithTurnFloor: warp's exile, #9122): the
+	// (BodyRef.FootprintWithTurnFloor: warp's exile, #9122) beside its pins: the
 	// controller's creature, an opponent's creature they control and a
 	// creature that has left the battlefield.
 	listsWarped

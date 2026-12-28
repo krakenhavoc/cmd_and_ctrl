@@ -2132,6 +2132,10 @@ func (g *Game) applyAltCostEntryCountersLocked(ev *ReplacementEvent, card Card, 
 // the floor is one past the turn the spell was cast, not one past
 // whichever turn the end step happened to arrive in.
 //
+// The trigger is about "the permanent this spell becomes" (CR 702.185a), so
+// its body pins it: one that left and came back is a new object (CR 400.7)
+// and stays.
+//
 // Caller must hold g.mu.
 func (g *Game) scheduleWarpExileLocked(card Card, item *StackItem, alt *AlternativeCost) {
 	notBefore := g.Turn.Seq + 1
@@ -2154,7 +2158,7 @@ func (g *Game) scheduleWarpExileLocked(card Card, item *StackItem, alt *Alternat
 var WarpExileBody BodyRef
 
 func init() {
-	WarpExileBody = DelayedBody("warp/exile", warpExile).Removes(RemovedByExile).
+	WarpExileBody = DelayedBody("warp/exile", warpExile).PinsCards(ZoneBattlefield).Removes(RemovedByExile).
 		FootprintWithTurnFloor(FootprintStep{Kind: FootprintWarpExile})
 }
 

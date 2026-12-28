@@ -67,6 +67,18 @@ type w9122Board struct {
 	setup func(t *testing.T, g *game.Game, me *game.Player, warped uuid.UUID)
 }
 
+// w9122Unpinned makes every scheduled warp trigger the one a restore point
+// written before warp/exile pinned its card holds: a turn floor and no pin.
+func w9122Unpinned(g *game.Game) {
+	g.WithWriteLock(func() {
+		for _, dt := range g.DelayedTriggers {
+			if dt.Body == game.WarpExileBody {
+				dt.Params.Objects = nil
+			}
+		}
+	})
+}
+
 // w9122Schedule queues the trigger warp's cast queues (CR 702.185a).
 func w9122Schedule(g *game.Game, controller, id uuid.UUID) {
 	g.WithWriteLock(func() {
@@ -196,6 +208,24 @@ func w9122Bounced(t *testing.T, g *game.Game, me *game.Player, warped uuid.UUID)
 	w9122Move(t, g, warped, w9122Field, game.ZoneRef{Kind: game.ZoneHand, Owner: me.ID})
 }
 
+// w9122Back moves the creature to exile and back under the same instance ID.
+func w9122Back(t *testing.T, g *game.Game, _ *game.Player, warped uuid.UUID) {
+	w9122Move(t, g, warped, w9122Field, game.ZoneRef{Kind: game.ZoneExile})
+	w9122Move(t, g, warped, game.ZoneRef{Kind: game.ZoneExile}, w9122Field)
+}
+
+// w9122DiesAndReturns puts the creature in the graveyard, with an end-step
+// trigger that returns it to the battlefield.
+func w9122DiesAndReturns(t *testing.T, g *game.Game, me *game.Player, warped uuid.UUID) {
+	w9122Dies(t, g, me, warped)
+	g.WithWriteLock(func() {
+		c, _ := g.LookupCardForEffect(warped)
+		g.ScheduleDelayedTriggerForEffect(game.DelayedTrigger{At: game.StepEnd, Controller: me.ID, Label: "Agyrem — return it",
+			Cards: []uuid.UUID{warped}, Body: cardsa.AgyremReturnToBattlefieldBody,
+			Params: game.EffectParams{Object: game.ObjectRef{ID: warped, Epoch: c.ObjectEpoch}}})
+	})
+}
+
 // w9122Stolen is a Warped another player owns.
 func w9122Stolen(g *game.Game, c *game.Card) { c.Owner = u9494SeatAfter(g, c.Controller, 1).ID }
 
@@ -224,10 +254,20 @@ func TestWarpExileAsksNothingWhereTheOrderCannotShow(t *testing.T) {
 		// The body skips a card that has left, so no watcher sees a thing.
 		"a life gain and three watchers, the creature dead": {w9122With(w9122Life, w9122Frie, w9122Leaves, w9122Moves).after(w9122Dies), "graveyard [Warped]"},
 		"a life gain, the creature back in hand":            {w9122With(w9122Life).after(w9122Bounced), "hand 9"},
-		"a drain, the creature blinked": {w9122With(godPharaohsStatueOracle).after(func(t *testing.T, g *game.Game, _ *game.Player, warped uuid.UUID) {
-			w9122Move(t, g, warped, w9122Field, game.ZoneRef{Kind: game.ZoneExile})
-			w9122Move(t, g, warped, game.ZoneRef{Kind: game.ZoneExile}, w9122Field)
-		}), "Warped"},
+		// It is a new object (CR 400.7), so nothing any item does brings the
+		// exile back to it.
+		"a drain, the creature gone and back":    {w9122With(godPharaohsStatueOracle).after(w9122Back), "[Test] 2/2"},
+		"a count of creatures, it gone and back": {w9122With(platoonDispenserOracle).after(w9122Back), "[Test] 2/2"},
+		"a draw, the creature back in hand":      {w9122With(w9122Draw).after(w9122Bounced), "hand 10"},
+		"a return of the creature, now dead":     {w9122With().after(w9122DiesAndReturns), "[Test] 2/2"},
+		// A trigger with no pin.
+		"a drain, from an older restore point": {w9122With(godPharaohsStatueOracle).after(func(_ *testing.T, g *game.Game, _ *game.Player, _ uuid.UUID) {
+			w9122Unpinned(g)
+		}), "castable by seat 0 from turn +1"},
+		"a drain, gone and back, from an older restore point": {w9122With(godPharaohsStatueOracle).after(func(t *testing.T, g *game.Game, me *game.Player, warped uuid.UUID) {
+			w9122Unpinned(g)
+			w9122Back(t, g, me, warped)
+		}), "castable by seat 0 from turn +1"},
 	} {
 		t.Run(name, func(t *testing.T) {
 			k8089Same(t, func(mode string) (bool, string) {
@@ -256,14 +296,10 @@ func TestWarpExileStillAsksWhereTheOrderCanShow(t *testing.T) {
 		"another exile of the same creature": {b: w9122With().after(func(_ *testing.T, g *game.Game, me *game.Player, warped uuid.UUID) {
 			scheduleAtEndStep(g, me.ID, "Unearth — exile the returned creature", effects.ExileListedCardsBody, warped)
 		}), differs: true},
-		"a return of the creature, now dead": {b: w9122With().after(func(t *testing.T, g *game.Game, me *game.Player, warped uuid.UUID) {
-			w9122Dies(t, g, me, warped)
-			g.WithWriteLock(func() {
-				c, _ := g.LookupCardForEffect(warped)
-				g.ScheduleDelayedTriggerForEffect(game.DelayedTrigger{At: game.StepEnd, Controller: me.ID, Label: "Agyrem — return it",
-					Cards: []uuid.UUID{warped}, Body: cardsa.AgyremReturnToBattlefieldBody,
-					Params: game.EffectParams{Object: game.ObjectRef{ID: warped, Epoch: c.ObjectEpoch}}})
-			})
+		// With no pin, the exile takes whatever has the card's ID.
+		"a return of the creature, now dead, from an older restore point": {b: w9122With().after(func(t *testing.T, g *game.Game, me *game.Player, warped uuid.UUID) {
+			w9122Unpinned(g)
+			w9122DiesAndReturns(t, g, me, warped)
 		}), differs: true},
 		// Its owner answers CR 903.9a after the exile.
 		"a draw, the creature a commander": {b: w9122With(w9122Draw).as(func(_ *game.Game, c *game.Card) { c.IsCommander = true })},
@@ -274,7 +310,10 @@ func TestWarpExileStillAsksWhereTheOrderCanShow(t *testing.T) {
 		"a drain its owner could lose to": {b: w9122With(godPharaohsStatueOracle).as(w9122Stolen).after(func(_ *testing.T, g *game.Game, me *game.Player, _ uuid.UUID) {
 			u9494SeatAfter(g, me.ID, 1).Life = 1
 		})},
-		"a draw, the creature back in hand": {b: w9122With(w9122Draw).after(w9122Bounced)},
+		"a draw, the creature back in hand, from an older restore point": {b: w9122With(w9122Draw).after(func(t *testing.T, g *game.Game, me *game.Player, warped uuid.UUID) {
+			w9122Unpinned(g)
+			w9122Bounced(t, g, me, warped)
+		})},
 	} {
 		t.Run(name, func(t *testing.T) {
 			if asked, _ := w9122Play(t, c.b, ""); !asked {
@@ -299,8 +338,9 @@ func w9122Hurt(_ *testing.T, g *game.Game, _ *game.Player, _ uuid.UUID) {
 // makes, so its declaration doesn't speak for it.
 func TestWarpExileWithOtherParamsIsNotDescribed(t *testing.T) {
 	for name, params := range map[string]game.EffectParams{
-		"a player as well": {Amount: 5, Player: uuid.New()},
-		"a cost as well":   {Amount: 5, Cost: "{1}"},
+		"a player as well":  {Amount: 5, Player: uuid.New()},
+		"a cost as well":    {Amount: 5, Cost: "{1}"},
+		"an object as well": {Amount: 5, Object: game.ObjectRef{ID: uuid.New(), Epoch: 1}},
 	} {
 		g := effectstest.NewCatalogGame(t)
 		me := g.Seats[g.Turn.ActiveSeat]
