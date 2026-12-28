@@ -1,6 +1,10 @@
 package game
 
-import "github.com/google/uuid"
+import (
+	"slices"
+
+	"github.com/google/uuid"
+)
 
 // leave_game.go is CR 800.4a: what happens to a departed player's
 // OBJECTS when they concede or lose. The rest of the departure — the
@@ -141,12 +145,44 @@ func (g *Game) leaveGameObjectsLocked(playerID uuid.UUID) {
 	g.pruneStaleZoneChangeChoicesLocked()
 }
 
+// beginLeavingTogetherLocked records that these players leave the game at
+// the same time: every player the same state-based-action check found to
+// have lost (CR 704.3), and the teammates who go with each of them (CR
+// 809.5b, 810.8a). The departures are carried out one seat at a time, and
+// a designation one of them hands on (CR 725.4, 726.4, 901.6) must not
+// stop at the next seat that is about to go. It returns the function that
+// ends the record; inside a departure already recorded, both do nothing.
+//
+// Caller must hold g.mu (write).
+func (g *Game) beginLeavingTogetherLocked(players ...*Player) func() {
+	if g.leavingTogether != nil || len(players) == 0 {
+		return func() {}
+	}
+	for _, p := range players {
+		g.leavingTogether = append(g.leavingTogether, p.ID)
+		if g.sharedTeamLocked() || g.IsEmperorLocked(p) {
+			for _, q := range g.TeammatesLocked(p) {
+				g.leavingTogether = append(g.leavingTogether, q.ID)
+			}
+		}
+	}
+	return func() { g.leavingTogether = nil }
+}
+
+// staysInGameLocked reports whether p is in the game and is not leaving it
+// in the departure under way: a player a departing one can hand a
+// designation to.
+//
+// Caller must hold g.mu.
+func (g *Game) staysInGameLocked(p *Player) bool {
+	return p != nil && !p.Eliminated && !slices.Contains(g.leavingTogether, p.ID)
+}
+
 // handOnPlanarControllerLocked is CR 901.6's departure rule: "if the
 // current planar controller would leave the game, instead the next player
 // in turn order that wouldn't leave the game becomes the planar
 // controller, then the old planar controller leaves the game." Seats that
-// are leaving at the same time are already Eliminated, so they are
-// passed over. With nobody left the designation stays, and the game is
+// are leaving at the same time are passed over (staysInGameLocked). With nobody left the designation stays, and the game is
 // over anyway.
 //
 // Caller must hold g.mu (write).
@@ -166,7 +202,7 @@ func (g *Game) handOnPlanarControllerLocked(leaving uuid.UUID) {
 		return
 	}
 	for k := 1; k < n; k++ {
-		if p := g.Seats[g.SeatInTurnOrderForEffect(from, k)]; p != nil && !p.Eliminated {
+		if p := g.Seats[g.SeatInTurnOrderForEffect(from, k)]; g.staysInGameLocked(p) {
 			g.setPlanarControllerLocked(p.ID)
 			return
 		}

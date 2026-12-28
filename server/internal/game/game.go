@@ -133,6 +133,12 @@ type Game struct {
 	// Nil outside that synchronous emission, so never part of a
 	// snapshot or a clone.
 	teamStepEcho *teamStepEcho
+	// leavingTogether is the players leaving the game in the departure
+	// under way (leave_game.go, staysInGameLocked): they are passed over
+	// when one of them hands on a designation, though some of them have
+	// not been marked Eliminated yet. Nil outside that synchronous
+	// departure, so never part of a snapshot or a clone.
+	leavingTogether []uuid.UUID
 	// arriving is the permanents of the entry whose AsEntersOthers
 	// clauses are running (as_enters_others.go, #3862): on the
 	// battlefield, but not there yet for "all other creatures". Nil

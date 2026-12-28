@@ -128,9 +128,11 @@ func (g *Game) rangedDrawForLocked(ctrls []uuid.UUID, source uuid.UUID) bool {
 		g.endGameLocked(GameOutcome{Kind: OutcomeDraw, Cause: OutcomeCauseDrawEffect, Source: source})
 		return true
 	}
+	doneLeaving := g.beginLeavingTogetherLocked(drawn...)
 	for _, p := range drawn {
 		g.leaveGameLocked(p, LeftInADraw, source)
 	}
+	doneLeaving()
 	if g.State != StateActive {
 		return true
 	}

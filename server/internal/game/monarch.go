@@ -201,11 +201,10 @@ var MonarchDrawBody = DelayedBody("monarch/draw", func(g *Game, _ *StackItem, p 
 // active player is the one leaving, the next player in turn order
 // does.
 //
-// Called on EventPlayerEliminated, which eliminatePlayerLocked emits
-// AFTER advancePastEliminatedLocked has already walked the cursor off
-// an eliminated active seat. So "the active player" here is by
-// construction a player still in the game, and the two halves of
-// CR 725.4 collapse into one lookup.
+// Called on EventPlayerEliminated, before the turn moves off a departed
+// active seat, so the walk starts at the active seat and passes over
+// everyone who has left or is leaving at the same time
+// (staysInGameLocked): both halves of CR 725.4 in one lookup.
 //
 // This is a reassignment by game rule, not a triggered ability: it
 // happens immediately, not on the stack ("at the same time as that
@@ -226,7 +225,7 @@ func (g *Game) monarchLeftTheGameLocked() {
 	}
 	for offset := 0; offset < len(g.Seats); offset++ {
 		// #2039: "the next player ... who can become the monarch".
-		if s := g.Seats[g.SeatInTurnOrderForEffect(start, offset)]; s != nil && !s.Eliminated && !g.playerCantBecomeMonarchLocked(s.ID) {
+		if s := g.Seats[g.SeatInTurnOrderForEffect(start, offset)]; g.staysInGameLocked(s) && !g.playerCantBecomeMonarchLocked(s.ID) {
 			g.becomeMonarchLocked(s.ID)
 			return
 		}

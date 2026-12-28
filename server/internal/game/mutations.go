@@ -6540,12 +6540,18 @@ func (g *Game) stateBasedActionsLocked() (fired, left bool) {
 		closeExit = g.beginSimultaneousExitLocked(ids)
 	}
 	g.sweepDoomedPermanentsLocked(doomed)
+	leaving := make([]*Player, 0, len(losers))
+	for _, l := range losers {
+		leaving = append(leaving, l.p)
+	}
+	doneLeaving := g.beginLeavingTogetherLocked(leaving...)
 	for _, l := range losers {
 		if g.leaveGameLocked(l.p, l.cause, uuid.Nil) {
 			left = true
 			fired = true
 		}
 	}
+	doneLeaving()
 	closeExit()
 	// ADR 0057 Decision 3: an active player who lost by an effect in
 	// the middle of a resolution has already left; the game-over
@@ -7003,6 +7009,7 @@ func (g *Game) leaveGameLocked(p *Player, cause LossCause, source uuid.UUID) boo
 	if p.Eliminated {
 		return false
 	}
+	defer g.beginLeavingTogetherLocked(p)()
 	p.Eliminated = true
 	p.LossCause = cause
 	p.AttemptedEmptyDraw = false
