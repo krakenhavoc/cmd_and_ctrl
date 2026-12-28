@@ -1050,7 +1050,7 @@ func (p *Policy) decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, 
 	if emperorTable(&in.View) {
 		// emperor.go (#8523): deploy on purpose, or not at all.
 		if p.cfg.EmperorAware {
-			if i := deployMove(in); i >= 0 {
+			if i := deployMove(in, p.cfg.EmperorDeployByNeed); i >= 0 {
 				return aiseat.Decision{Index: i, Reason: "deploy: arm the general beside an opponent (CR 804.2, 809.3c)"}, nil, nil
 			}
 		}
