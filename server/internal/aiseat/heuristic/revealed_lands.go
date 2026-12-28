@@ -47,9 +47,9 @@ func (p *Policy) revealedLandsValue(st *state, ps purposeSet, self *protocol.Car
 	}
 	n := min(ps.revealsLandsToHand, lib)
 	if st.ownLib != nil && st.ownLib.known != nil {
-		return p.drawsValue(st, st.ownLib.landsInNext(n), self)
+		return p.drawsValueAt(st, st.ownLib.landsInNext(n), self, 1)
 	}
-	return p.drawsValue(st, float64(n)*float64(lands)/float64(lib), self)
+	return p.drawsValueAt(st, float64(n)*float64(lands)/float64(lib), self, 1)
 }
 
 // revealFindsLand is the chance that the top n cards of the bot's library

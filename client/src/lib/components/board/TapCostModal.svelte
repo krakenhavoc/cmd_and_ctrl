@@ -29,6 +29,7 @@
   import { cancelAction, confirmAction } from "../../dock";
   import { zoomKey } from "../../touchInspect";
   import DockSheet from "./DockSheet.svelte";
+  import PickDropNote from "./PickDropNote.svelte";
 
   interface Props {
     // The spell being cast; null closes the modal.
@@ -95,6 +96,7 @@
   >
     <p class="prompt-hint">{label}</p>
     <p class="prompt-hint sub">{hint}</p>
+    <PickDropNote bind:chosen {options} />
     {#if limit === 0}
       <p class="prompt-hint error">This cost has nothing to pay — tap nothing and continue.</p>
     {:else if options.length === 0}

@@ -1268,6 +1268,9 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 				if refuse {
 					return suicideValue, "confirm: would pay its last life"
 				}
+				// #9036 (confirm_life_attack.go): at the life the next
+				// attack leaves.
+				c += p.confirmLifeAttack(st, m.Cost.Life)
 				// #6713 (life_buys.go): a card kept past the hand size
 				// is discarded at cleanup.
 				if kv, ok := p.lifeBuysKeep(st, ch, *m.Cost, c); ok {

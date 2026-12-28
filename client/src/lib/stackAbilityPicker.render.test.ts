@@ -150,11 +150,11 @@ describe("the discard picker for a stack ability — #4043", () => {
     click(btn!);
     // Two lands in hand, one to discard: the picker asks.
     expect(get(activeDockRequest)).not.toBeNull();
-    expect(b.container.querySelector(".stack-gone")).toBeNull();
+    expect(b.container.querySelector(".closed-notice")).toBeNull();
 
     b.setProps({ view: view(false) } as never);
 
-    expect(b.container.querySelector(".stack-gone")?.textContent).toBe(
+    expect(b.container.querySelector(".closed-notice")?.textContent).toBe(
       L.stackAbilityGone("Lightning Storm"),
     );
     expect(get(activeDockRequest)).toBeNull();

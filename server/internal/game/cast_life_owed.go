@@ -1,6 +1,10 @@
 package game
 
-import "github.com/google/uuid"
+import (
+	"fmt"
+
+	"github.com/google/uuid"
+)
 
 // cast_life_owed.go — the life a cast pays besides its mana (#8676).
 //
@@ -26,6 +30,28 @@ func castLifeOwed(commanderLife, targetTax int, plan []costPayment, x int, alt *
 		owed += alt.Life
 	}
 	return owed
+}
+
+// WithPhyrexianLife is the whole life an announcement pays: `life` from
+// the rest of its cost, plus 2 for each of the `symbols` Phyrexian
+// symbols it pays with life (CR 107.4f). CR 119.4 compares this sum, not
+// each part, with the player's life total.
+func WithPhyrexianLife(life, symbols int) int {
+	return life + max(symbols, 0)*PhyrexianLifePerSymbol
+}
+
+// announcedLifeRefusalLocked refuses a cast (CR 601.2h) or a non-mana
+// activation (CR 602.2b) whose whole life cost `p` can't pay, before any
+// of it is paid (#9403): two life costs that each fit the life total
+// alone need not fit together. `name` is the card, for the message.
+//
+// Caller must hold g.mu.
+func (g *Game) announcedLifeRefusalLocked(p *Player, name string, life, symbols int) error {
+	owed := WithPhyrexianLife(life, symbols)
+	if g.CanPayLifeToCastOrActivateLocked(p, owed) {
+		return nil
+	}
+	return fmt.Errorf("%w: %s cannot pay the %d life %s costs (CR 119.4, CR 119.8)", ErrInvalidParam, p.Name, owed, name)
 }
 
 // CastLifeOwed is castLifeOwed for the cast `params` announces of

@@ -46,6 +46,10 @@ const (
 	// connection is in front (ADR 0162 §2). Sent on visibilitychange
 	// and once on connect; never answered. See VisibilityPayload.
 	KindVisibility Kind = "visibility"
+	// KindSeatUse (server → client) tells one of a seat's several tabs or
+	// devices whether it is the one used last, which alone passes by
+	// itself (#9317). See SeatUsePayload.
+	KindSeatUse Kind = "seat_use"
 
 	// KindDraft (server → client) is a booster draft as one seat may
 	// see it, on the draft socket (/draft/{id}/ws, ADR 0222 §5, #5438). Its
@@ -169,6 +173,10 @@ const (
 	// Nothing was applied. A newer snapshot is on its way or already
 	// here; decide again from it.
 	CodeStaleSeq = "stale_seq"
+	// CodeUsedElsewhere — a pass_priority with an IfSeq, so one the client
+	// made by itself, from a tab or device that is not the one the seat
+	// was used on last (#9317). Nothing was applied.
+	CodeUsedElsewhere = "used_elsewhere"
 
 	// CodeDraftPickRefused answers a draft_pick the draft would not
 	// take: no pick is being made, the seat has already picked, a named
@@ -219,8 +227,22 @@ type Frame struct {
 // VisibilityPayload is the payload of a KindVisibility frame. Visible
 // is required: a frame without it is refused, so a client cannot hide
 // itself by accident.
+//
+// Tab names the page behind the connection, for as long as it stays
+// open, and IdleMS is how long ago a person last clicked or pressed a key
+// in it, absent if never (#9317). With no Tab the connection takes no part
+// in choosing which of a seat's devices passes for it.
 type VisibilityPayload struct {
-	Visible *bool `json:"visible"`
+	Visible *bool  `json:"visible"`
+	Tab     string `json:"tab,omitempty"`
+	IdleMS  *int64 `json:"idle_ms,omitempty"`
+}
+
+// SeatUsePayload is the payload of a KindSeatUse frame. Here is whether
+// this connection's device is the one its seat was used on last. A client
+// takes it to be so until told otherwise.
+type SeatUsePayload struct {
+	Here bool `json:"here"`
 }
 
 // PingPayload is the payload body for a Kind == KindPing frame.

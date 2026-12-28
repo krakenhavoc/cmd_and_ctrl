@@ -190,7 +190,7 @@ interface Copy {
 function payLifeMax(c: PendingChoiceView, ctx: ChoiceDockContext): number {
   if (c.kind !== "pay_unless" || ctx.life === undefined) return 0;
   if (c.life_cost_unpayable) return 0;
-  return maxPhyrexianLife(c.phyrexian_symbols ?? 0, Math.max(0, ctx.life - (c.life_cost ?? 0)));
+  return maxPhyrexianLife(c.phyrexian_symbols ?? 0, ctx.life, c.life_cost);
 }
 
 // payLifeWords names what the life pays for in the hint: a granted {B}
@@ -776,8 +776,9 @@ export const inlineRefusal = guardedWritable<unknown>(null, "inlineRefusal");
 export interface VoteRequestInput {
   vote: VoteView;
   viewerID: string | null;
-  seats: Pick<PlayerView, "id" | "name">[];
+  seats: Pick<PlayerView, "id" | "name" | "eliminated">[];
   // Absent for a rules vote: nobody may cast out of turn, or end it.
+  // A viewer who is out of the game does neither (#9501).
   onCast?: (optionIndex: number) => void;
   onEnd?: () => void;
   // A rules vote's counts (a player may hold several votes) and its
@@ -807,7 +808,10 @@ export function mayEndVote(
 }
 
 export function voteRequest(input: VoteRequestInput): DockRequest {
-  const { vote, viewerID, seats, onCast, onEnd } = input;
+  const { vote, viewerID, seats } = input;
+  const out = seats.some((s) => s.id === viewerID && s.eliminated);
+  const onCast = out ? undefined : input.onCast;
+  const onEnd = out ? undefined : input.onEnd;
   let counts = input.tally;
   if (!counts) {
     counts = new Array(vote.options.length).fill(0) as number[];

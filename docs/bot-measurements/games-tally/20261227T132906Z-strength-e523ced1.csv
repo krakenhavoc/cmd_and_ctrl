@@ -1,0 +1,2 @@
+date,tool,rev,table,seats,games,estimate,note
+2026-12-27T13:29:06Z,strength,feat/trig108-1@60c0a3817413,synthetic,4,16,0,heuristic vs heuristic-pinned

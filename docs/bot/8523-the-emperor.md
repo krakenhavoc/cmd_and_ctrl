@@ -27,6 +27,15 @@ limited range of influence.
   team's. A seat is judged hopeless only if an opponent seated next to it has
   creatures, since that is the only opponent that can attack it.
 
+- **A wipe is priced by its range (CR 801.10; `Config.EmperorSweepRange`,
+  `emperor_range.go`).** A spell can't affect a permanent outside its
+  controller's range, and the engine skips those (ADR 0250 §3). So a general's
+  Wrath of God, at range 1, takes its own team's creatures and the one opposing
+  general's beside it, and nothing else. The wipe's price (`sweepValueFor`)
+  leaves out every permanent whose controller is outside the bot's range
+  (`PlayerView.InRange`). Before, it counted the whole table, so the wipe looked
+  as if it took all three opposing boards. Off is `heuristic-without:EmperorSweepRange`.
+
 ## Measuring it
 
 ```
@@ -40,3 +49,11 @@ teams' specs swapped (`b,b,b,a,a,a`) on the same seeds. The report's "Emperor
 teams" table is the result. Its Play table counts only games with a single
 survivor, which an Emperor game rarely has. The numbers from the first run are on
 #8523.
+
+**Larger teams (CR 809.6, ADR 0250 §12).** Add `--emperor-team-size 4` (or 5) and
+`--emperor-teams 2` (or 3, with teams of three), and list the specs in runs of the
+team size: `a,a,a,a,b,b,b,b`. Play a multiple of size × teams games, so each spec
+takes its team's emperor chair equally often. The "Emperor teams" table's
+teammate fire also says how many removals at a teammate were targeted (a spell
+or ability of the teammate's had targeted that permanent earlier in the turn).
+The rest are sweepers and edicts that CR 801.10 lets reach a teammate in range.

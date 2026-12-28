@@ -14,15 +14,17 @@ import (
 // passes, and misses with its switch off.
 func TestDrainAndReturnPositions(t *testing.T) {
 	off := map[string]func(*heuristic.Config){
-		"judged-b7662ab8-832-s1":  func(c *heuristic.Config) { c.OwnSweepDrains = false },        // Damnation, not Gray Merchant
-		"judged-b64d60fb-2001-s0": func(c *heuristic.Config) { c.HeldSweepFeedsDrains = false },  // Cruel Celebrant, not Dusk Legion Sergeant
-		"judged-3654fe08-2089-s0": func(c *heuristic.Config) { c.OutletFeedsPayoffs = false },    // Carrion Feeder, not Plague Belcher
-		"judged-33345d1b-1516-s2": func(c *heuristic.Config) { c.ShrinkTheFodder = false },       // the spent Merchant, not Plague Belcher
-		"judged-366dcf34-2376-s0": func(c *heuristic.Config) { c.LeaveForRecursion = false },     // Deadly Dispute, not Carrion Feeder
-		"judged-709dc879-1834-s0": func(c *heuristic.Config) { c.ReturnBounceLand = false },      // Golgari Rot Farm, not a Swamp
-		"judged-d4572d75-2038-s3": func(c *heuristic.Config) { c.PriceCastTriggerPicks = false }, // Lhurgoyf, not Bloodbraid Challenger
-		"judged-a227a22f-655-s1":  func(c *heuristic.Config) { c.OpposingEntryCounters = false }, // Grumgully, not Selfless Spirit
-		"judged-e895f3fd-1399-s2": func(c *heuristic.Config) { c.ManaDenialByHand = false },      // a rock, not the flooded leader's land
+		// #8512's WipeReserveThinsOnBoards also casts the Damnation: it
+		// takes a board worth more than the reserve waits for. Off too.
+		"judged-b7662ab8-832-s1":  func(c *heuristic.Config) { c.OwnSweepDrains, c.WipeReserveThinsOnBoards = false, false }, // Damnation, not Gray Merchant
+		"judged-b64d60fb-2001-s0": func(c *heuristic.Config) { c.HeldSweepFeedsDrains = false },                              // Cruel Celebrant, not Dusk Legion Sergeant
+		"judged-3654fe08-2089-s0": func(c *heuristic.Config) { c.OutletFeedsPayoffs = false },                                // Carrion Feeder, not Plague Belcher
+		"judged-33345d1b-1516-s2": func(c *heuristic.Config) { c.ShrinkTheFodder = false },                                   // the spent Merchant, not Plague Belcher
+		"judged-366dcf34-2376-s0": func(c *heuristic.Config) { c.LeaveForRecursion = false },                                 // Deadly Dispute, not Carrion Feeder
+		"judged-709dc879-1834-s0": func(c *heuristic.Config) { c.ReturnBounceLand = false },                                  // Golgari Rot Farm, not a Swamp
+		"judged-d4572d75-2038-s3": func(c *heuristic.Config) { c.PriceCastTriggerPicks = false },                             // Lhurgoyf, not Bloodbraid Challenger
+		"judged-a227a22f-655-s1":  func(c *heuristic.Config) { c.OpposingEntryCounters = false },                             // Grumgully, not Selfless Spirit
+		"judged-e895f3fd-1399-s2": func(c *heuristic.Config) { c.ManaDenialByHand = false },                                  // a rock, not the flooded leader's land
 	}
 	ctx := context.Background()
 	cur, err := tiers.New(tiers.Heuristic, tiers.Options{})

@@ -176,18 +176,22 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-async function mountGame(game: GameView): Promise<HTMLElement> {
-  const handle = render(Game as never, { gameID: "game-1" } as never);
-  FakeSocket.last!.emit("open", {});
+function snapshot(seq: number, game: GameView): void {
   FakeSocket.last!.emit("message", {
     data: JSON.stringify({
       v: PROTOCOL_VERSION,
       kind: "snapshot",
-      id: "frame-1",
-      payload: { seq: 1, game },
+      id: `frame-${seq}`,
+      payload: { seq, game },
     }),
   });
   flushSync();
+}
+
+async function mountGame(game: GameView): Promise<HTMLElement> {
+  const handle = render(Game as never, { gameID: "game-1" } as never);
+  FakeSocket.last!.emit("open", {});
+  snapshot(1, game);
   await new Promise((r) => setTimeout(r, 0));
   flushSync();
   return handle.container;
@@ -306,5 +310,28 @@ describe("selecting several attackers, then one target (#4326)", () => {
     // Cancel clears it.
     click(dockButtons(c, /^Cancel/)[0]!);
     expect(selected(c)).toBe("");
+  });
+});
+
+describe("a staged attack whose target is gone (#9499)", () => {
+  const attackable = (game: GameView, ids: string[]): GameView => ({
+    ...game,
+    turn: { ...game.turn, attack_targets: ids.map((id) => ({ id, kind: "player" })) } as never,
+  });
+
+  it("comes off the stage when the player leaves, and the others stay", async () => {
+    const c = await mountGame(attackable(fourWay(), [OPP, OPP2]));
+    pressed(c, "select-w1");
+    pressed(c, "target-p-2");
+    pressed(c, "select-w2");
+    pressed(c, "target-p-3");
+    expect(staged(c)).toBe("w1,w2");
+
+    snapshot(2, attackable(fourWay(), [OPP]));
+    expect(staged(c)).toBe("w1");
+    click(dockButtons(c, /^Attack with 1/)[0]!);
+    expect(
+      FakeSocket.last!.declarations()[0]!.payload!.params!.attackers!.map((a) => a.target),
+    ).toEqual([OPP]);
   });
 });

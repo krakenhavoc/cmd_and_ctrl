@@ -24,12 +24,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventCast, effects.B10NoncreatureSpellCastByYou,
 				"Sky Theater Strix — this creature gets +1/+0 until end of turn",
-				func(g *game.Game, item *game.StackItem) error {
-					if !effects.OnBattlefield(g, item.SourceCardID) {
-						return nil
-					}
-					return effects.BoostUntilEOT{Target: item.SourceCardID, Power: 1, Label: "Sky Theater Strix — +1/+0"}.Apply(effects.NewContext(g, item))
-				}),
+				effects.Do(effects.ThisGetsUntilEOT{Power: 1, Label: "Sky Theater Strix — +1/+0"})),
 		},
 	})
 }

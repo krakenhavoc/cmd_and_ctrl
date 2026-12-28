@@ -216,5 +216,7 @@ func (st *state) threatRemovalValue(cfg Config, c *protocol.CardView, full float
 	// #9055 (ready_sweep_removal.go): the board an opponent's Disk is
 	// about to take.
 	v = max(v, st.readySweepFloor(cfg, c))
+	// #8923 (one_draw_tracks.go): the same on commander damage and poison.
+	v = max(v, st.oneDrawTrackFloor(cfg, c))
 	return v
 }
