@@ -2087,39 +2087,6 @@ func init() {
 	})
 }
 
-// applyAltCostEntryCountersLocked folds "this creature escapes with
-// a +1/+1 counter on it" (CR 702.138c) into the permanent's ENTRY
-// event, before the CR 614 pipeline runs.
-//
-// The sibling of queueAltCostEntryTriggerLocked and the reason both
-// exist: an alternative cost can attach a clause to the permanent's
-// entry, and the clause should use whichever existing machinery
-// matches its timing. Evoke's sacrifice is a triggered ability, warp's
-// exile is a delayed trigger, and "escapes with counters" is a
-// replacement — so it rides the same EntersWithCounters map the CARD's
-// own printed "enters with X +1/+1 counters" writes one line later
-// (applyCastEntryCountersLocked, entry_counters.go), rather than an
-// AddCounter after the permanent lands.
-//
-// The difference is observable in both directions. Under Doubling
-// Season a Typhon escaping with three counters gets six, because the
-// counters go on through the counter-replacement pipeline; and the
-// permanent's own ETB trigger already sees them, because the map is
-// drained before EventETB fires.
-//
-// No-op for a spell cast for its mana cost, and for an alternative
-// cost that declares no counters. Caller must hold g.mu.
-func (g *Game) applyAltCostEntryCountersLocked(ev *ReplacementEvent, card Card, item *StackItem) {
-	if ev == nil || item == nil || item.AltCost == "" {
-		return
-	}
-	alt := AlternativeCostByKey(CatalogKey(card), item.AltCost)
-	if alt == nil {
-		return
-	}
-	ev.AddCounterAtETB(alt.EntersWithCounterName, alt.EntersWithCounterCount)
-}
-
 // scheduleWarpExileLocked schedules warp's "exile this permanent at
 // the beginning of the next end step, then you may cast it from
 // exile on a later turn" (CR 702.185a).

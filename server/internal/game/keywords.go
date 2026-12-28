@@ -378,7 +378,7 @@ var canonicalKeywords = map[string]bool{
 	KeywordStoried: true,
 	// sunburst (CR 702.44) joins with #1552 (ADR 0109 §11 decision 2),
 	// in the same change that teaches the engine to honour it as a
-	// keyword. Its consumer is applySunburstLocked (entry_counters.go),
+	// keyword. Its consumer is ownEntryCountersLocked (enter_as_copy_static.go),
 	// which counts the instances on the RESOLVING stack card — printed,
 	// deck-imported, or given to the spell on the stack (Lux Artillery,
 	// Solar Array) — and seeds the counters onto the entry event before

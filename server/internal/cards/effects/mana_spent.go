@@ -20,7 +20,7 @@ import (
 // as one — PrintedKeywords: []string{game.KeywordSunburst} — and the
 // engine counts its instances on the resolving spell and reads the
 // paid-cost record off the stack item while the CR 614 entry window is
-// open (game/entry_counters.go, applySunburstLocked). A spell can be
+// open (game/enter_as_copy_static.go, ownEntryCountersLocked). A spell can be
 // GIVEN sunburst (ThatSpellGains, Lux Artillery) the same way.
 //
 // The one rule they all inherit, from ADR 0068 §3: a payment the
