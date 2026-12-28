@@ -18,6 +18,8 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 //
 //	gain  = N * (Power + Toughness)        the counters, on the same
 //	                                       scale permanentValue uses
+//	      + N * upkeep tokens             Mycoloth's Saprolings
+//	                                       (devour_counter_rows.go)
 //	      + draw * drawValue               Skullmulcher's cards
 //	      + life * Life                    Marrow Chomper's life
 //	      + DeathPayoff * payoff rows      Blood Artist and friends
@@ -40,7 +42,7 @@ func (p *Policy) devourValue(st *state, ch *protocol.PendingChoiceView, ids []st
 		// k counters.
 		per = float64(len(ids))
 	}
-	perCreature := per*(st.w.Power+st.w.Toughness) +
+	perCreature := per*(st.w.Power+st.w.Toughness+p.devourCounterRowGain(st, ch)) +
 		float64(ch.DevourLife)*st.w.Life
 	if ch.DevourDraw > 0 {
 		// A walk over the seat's cards, so only when a card is paid.

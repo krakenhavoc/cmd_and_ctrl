@@ -446,6 +446,13 @@ type PermanentConfig struct {
 	// creature, over and above its stats: a card on the board is an
 	// ability the stat line does not show, where a token is just a body.
 	DevourPermanent float64
+	// DevourCountsCounterRows adds, to what a devoured creature's counters
+	// buy, the tokens the devourer's own upkeep row makes for each of them
+	// (Mycoloth's Saprolings), less the chance it dies first
+	// (devour_counter_rows.go, #9419). Off (the baseline and the arena's
+	// `heuristic-without:DevourCountsCounterRows`) a counter is a point of
+	// power and of toughness.
+	DevourCountsCounterRows bool
 	// SpendDoomedLoyalty gives a minus ability back the share of its
 	// loyalty cost that the opponents' next swing would take with the game
 	// (doomed_loyalty.go, #7620). On in DefaultConfig; off in
@@ -637,6 +644,8 @@ func permanentDefaults(c *PermanentConfig) {
 	c.PriceIdleCrew = true
 	c.DevourCommander = 10.0
 	c.DevourPermanent = 0.25
+	// #9419: Mycoloth's counters make Saprolings.
+	c.DevourCountsCounterRows = true
 	c.SacrificeDyingAnyway = true
 	// #6850: and certainly when an exile is taking it.
 	c.SacrificeExiledAnyway = true
