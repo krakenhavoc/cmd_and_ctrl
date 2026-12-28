@@ -21,7 +21,7 @@ func init() {
 		Triggered:    []game.TriggeredAbility{effects.S82OldB724VerseUpkeep("Serra's Liturgy")},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{W}, Sacrifice this enchantment: Destroy up to X target artifacts and/or enchantments, where X is the number of verse counters on this enchantment.",
-			Purpose: game.Purpose{Answers: game.AnswerRemove},
+			Purpose: game.Purpose{Answers: game.AnswerRemove, DestroysTarget: true},
 			Cost:    effects.S82OldB724SacrificeCost("{W}"),
 			Targets: effects.S82OldB724UpToXTargets(effects.TargetPermanent("up to X target artifacts and/or enchantments, where X is the number of verse counters on this enchantment", effects.Or(effects.Artifact(), effects.Enchantment()))),
 			Effect: effects.S82OldB724ForEachLegalTarget(func(ctx *effects.Context, t game.TargetRef) error {

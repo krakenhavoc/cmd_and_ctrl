@@ -30,7 +30,7 @@ func init() {
 		}},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{3}{R}{G}{G}, {T}, Sacrifice this land: Destroy target land. Create a 4/4 green Troll Warrior creature token with trample.",
-			Purpose: game.Purpose{Answers: game.AnswerRemove},
+			Purpose: game.Purpose{Answers: game.AnswerRemove, DestroysTarget: true},
 			Cost:    effects.Plus(effects.ManaCost("{3}{R}{G}{G}"), effects.TapCost(), effects.SacrificeThis()),
 			Targets: effects.TargetPermanent("target land", effects.Land()),
 			Effect: func(g *game.Game, item *game.StackItem) error {

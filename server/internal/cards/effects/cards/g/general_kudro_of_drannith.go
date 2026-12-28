@@ -47,7 +47,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{trigger},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}, Sacrifice two Humans: Destroy target creature with power 4 or greater.",
-			Purpose: game.Purpose{Answers: game.AnswerRemove | game.AnswerSacOutlet},
+			Purpose: game.Purpose{Answers: game.AnswerRemove | game.AnswerSacOutlet, DestroysTarget: true},
 			Cost:    effects.Plus(effects.ManaCost("{2}"), effects.SacrificeN(2, "two Humans", effects.HasSubtype("Human"))),
 			Targets: effects.TargetCreature("target creature with power 4 or greater", effects.PowerGE(4)),
 			Effect: func(g *game.Game, item *game.StackItem) error {

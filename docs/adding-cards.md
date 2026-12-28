@@ -4017,6 +4017,12 @@ ModeWithPurpose(ModeDoing("Draw a card.", nil, draw), game.Purpose{Draws: 1, Ans
   way (`TestActivatedCountersDeclareCounters`); its costs are read for you. A
   removal spell that returns something to
   the controller (Swords to Plowshares, Generous Gift) is still `remove`.
+  An activated row that exiles its targets for good declares
+  `RemovesByExile: true` beside it, and one that destroys them
+  `DestroysTarget: true` (Soul Snare, Seal of Doom;
+  `TestActivatedRemovalDeclaresHow`), so a bot spends no second removal on a
+  pick such a row on the stack already takes. Leave both off a bounce,
+  damage, a flicker, and removal that only may happen ("unless").
 - Protection for your own permanents is `survive` (indestructible, phase
   out), `protect` (hexproof, protection from a colour) or both, and a
   keyword for combat is `combat_grant`; a modal spell declares each mode

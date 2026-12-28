@@ -31,7 +31,7 @@ func init() {
 		AsEnters:        effects.ChooseColorAsEnters(game.ColorForFilter, "Pentarch Paladin"),
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{W}{W}, {T}: Destroy target permanent of the chosen color.",
-			Purpose: game.Purpose{Answers: game.AnswerRemove},
+			Purpose: game.Purpose{Answers: game.AnswerRemove, DestroysTarget: true},
 			Cost:    effects.Plus(effects.ManaCost("{W}{W}"), effects.TapCost()),
 			Targets: effects.OfTheChosenColor(effects.TargetPermanent("target permanent of the chosen color")),
 			Effect: func(g *game.Game, item *game.StackItem) error {

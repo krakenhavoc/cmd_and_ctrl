@@ -24,7 +24,7 @@ func init() {
 		PrintedKeywords: []string{"shadow"},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{B}{B}, Sacrifice this creature: Destroy target blocking creature.",
-			Purpose: game.Purpose{Answers: game.AnswerRemove},
+			Purpose: game.Purpose{Answers: game.AnswerRemove, DestroysTarget: true},
 			Cost:    effects.Plus(effects.ManaCost("{B}{B}"), effects.SacrificeThis()),
 			Targets: effects.TargetCreature("target blocking creature", effects.BlockingCreature()),
 			Effect:  effects.S82OldB744DestroyTheTargetCreature,

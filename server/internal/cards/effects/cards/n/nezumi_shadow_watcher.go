@@ -22,7 +22,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Sacrifice this creature: Destroy target Ninja.",
-			Purpose: game.Purpose{Answers: game.AnswerRemove},
+			Purpose: game.Purpose{Answers: game.AnswerRemove, DestroysTarget: true},
 			Cost:    effects.SacrificeThis(),
 			Targets: effects.TargetCreature("target Ninja", effects.HasSubtype("Ninja")),
 			Effect:  effects.DestroyFirstLegalTarget,

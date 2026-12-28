@@ -17,7 +17,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{W}, Sacrifice this enchantment: Exile target creature that's attacking you or a planeswalker you control.",
-			Purpose: game.Purpose{Answers: game.AnswerRemove},
+			Purpose: game.Purpose{Answers: game.AnswerRemove, RemovesByExile: true},
 			Cost:    effects.Plus(effects.ManaCost("{W}"), effects.SacrificeThis()),
 			Targets: effects.TargetCreature("target creature that's attacking you or a planeswalker you control", effects.Cmdr2B03AttackingYouOrYourPlaneswalker()),
 			Effect:  effects.ExileFirstTarget,

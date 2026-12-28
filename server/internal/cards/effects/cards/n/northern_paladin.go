@@ -22,7 +22,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{W}{W}, {T}: Destroy target black permanent.",
-			Purpose: game.Purpose{Answers: game.AnswerRemove},
+			Purpose: game.Purpose{Answers: game.AnswerRemove, DestroysTarget: true},
 			Cost:    effects.Plus(effects.ManaCost("{W}{W}"), effects.TapCost()),
 			Targets: effects.TargetPermanent("target black permanent", effects.OfColor("B")),
 			Effect:  effects.DestroyFirstLegalTarget,

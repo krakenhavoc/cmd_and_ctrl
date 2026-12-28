@@ -26,7 +26,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{
 			{
 				Label:   "{1}{B}{B}, {T}: Destroy target tapped nonblack creature.",
-				Purpose: game.Purpose{Answers: game.AnswerRemove},
+				Purpose: game.Purpose{Answers: game.AnswerRemove, DestroysTarget: true},
 				Cost:    effects.Plus(effects.ManaCost("{1}{B}{B}"), effects.TapCost()),
 				Targets: effects.TargetCreature("target tapped nonblack creature", effects.And(effects.TappedPermanent(), effects.NonBlack())),
 				Effect:  effects.DestroyFirstLegalTarget,

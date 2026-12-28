@@ -18,7 +18,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{T}: Destroy target Aura attached to a creature.",
-			Purpose: game.Purpose{Answers: game.AnswerRemove},
+			Purpose: game.Purpose{Answers: game.AnswerRemove, DestroysTarget: true},
 			Cost:    effects.TapCost(),
 			Targets: effects.BattlefieldSpec("permanent", "target Aura attached to a creature", effects.OldB717AuraOnACreature),
 			Effect:  effects.DestroyFirstLegalCardTarget,

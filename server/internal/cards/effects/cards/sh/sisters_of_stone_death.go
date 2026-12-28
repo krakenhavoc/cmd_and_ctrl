@@ -42,7 +42,7 @@ func init() {
 				Label:   "{B}{G}: Exile target creature blocking or blocked by Sisters of Stone Death.",
 				Cost:    effects.ManaCost("{B}{G}"),
 				Targets: effects.BlockingOrBlockedBySource(effects.TargetCreature("target creature blocking or blocked by Sisters of Stone Death")),
-				Purpose: game.Purpose{Answers: game.AnswerRemove},
+				Purpose: game.Purpose{Answers: game.AnswerRemove, RemovesByExile: true},
 				Effect:  effects.ExileLinkedTargetsEffect,
 			},
 			{

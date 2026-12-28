@@ -606,6 +606,10 @@ type state struct {
 	// stackDestroyRows is Config.StackDestroyRows for stackHarmTo
 	// (stack_destroy_rows.go, #7831).
 	stackDestroyRows bool
+	// stackActivatedRemoval and mateCombatRemoval are the Config switches
+	// of the same names (activated_removal_doom.go, #9574).
+	stackActivatedRemoval bool
+	mateCombatRemoval     bool
 	// stackEachExile is Config.StackDoomReadsEachExile for stackHarmTo, and
 	// sweptBefore what the original of the sweep being copied does, set
 	// only while the copy is priced (doomed_twice.go, #9182).
@@ -848,6 +852,8 @@ func (p *Policy) newState(in aiseat.Input) *state {
 	stackEmpty := len(v.Stack.Cards) == 0 && len(v.StackItems) == 0
 	st.stackDestroyRows = p.cfg.StackDestroyRows
 	st.stackEachExile = p.cfg.StackDoomReadsEachExile
+	st.stackActivatedRemoval = p.cfg.StackActivatedRemoval
+	st.mateCombatRemoval = p.cfg.MateCombatRemoval
 	st.damageDoublers = p.cfg.CountsDamageDoublers
 	if anyDoubler(v) {
 		st.sweepDoublers = p.cfg.SweepReadsDamageDoublers

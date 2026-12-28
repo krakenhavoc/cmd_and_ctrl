@@ -25,7 +25,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{6}, {T}, Sacrifice this artifact: Destroy up to one target artifact, up to one target creature, and up to one target land.",
-			Purpose: game.Purpose{Answers: game.AnswerRemove},
+			Purpose: game.Purpose{Answers: game.AnswerRemove, DestroysTarget: true},
 			Cost:    game.AbilityCost{Tap: true, SacrificeSelf: true, Mana: "{6}"},
 			Targets: effects.Clauses(
 				effects.TargetPermanent("up to one target artifact", effects.Artifact()).WithCount(0, 1),

@@ -21,7 +21,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{3}{B}, {T}, Sacrifice a Human: Destroy target creature.",
-			Purpose: game.Purpose{Answers: game.AnswerRemove | game.AnswerSacOutlet},
+			Purpose: game.Purpose{Answers: game.AnswerRemove | game.AnswerSacOutlet, DestroysTarget: true},
 			Cost:    game.AbilityCost{Mana: "{3}{B}", Tap: true, SacrificeOther: effects.SacrificeSpec("a Human", effects.HasSubtype("Human"))},
 			Targets: effects.TargetCreature("target creature"),
 			Effect:  effects.DestroyFirstLegalCardTarget,

@@ -24,7 +24,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{
 			{
 				Label:   "{T}, Sacrifice a creature and a Swamp: Destroy target nonartifact creature. It can't be regenerated.",
-				Purpose: game.Purpose{Answers: game.AnswerRemove | game.AnswerSacOutlet},
+				Purpose: game.Purpose{Answers: game.AnswerRemove | game.AnswerSacOutlet, DestroysTarget: true},
 				Cost: effects.Plus(effects.TapCost(), effects.SacrificeEach("a creature and a Swamp",
 					effects.SacrificeCardType("a creature", "creature"), effects.SacrificeSubtype("a Swamp", "Swamp"))),
 				Targets: effects.TargetCreature("target nonartifact creature", effects.Not(effects.Artifact())),
@@ -34,7 +34,7 @@ func init() {
 			},
 			{
 				Label:   "{T}, Sacrifice a creature and a snow Swamp: Destroy target creature. It can't be regenerated.",
-				Purpose: game.Purpose{Answers: game.AnswerRemove | game.AnswerSacOutlet},
+				Purpose: game.Purpose{Answers: game.AnswerRemove | game.AnswerSacOutlet, DestroysTarget: true},
 				Cost: effects.Plus(effects.TapCost(), effects.SacrificeEach("a creature and a snow Swamp",
 					effects.SacrificeCardType("a creature", "creature"), effects.OldB820SacrificeSupertypeSubtype("a snow Swamp", "snow", "Swamp"))),
 				Targets: effects.TargetCreature("target creature"),

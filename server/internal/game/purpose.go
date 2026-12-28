@@ -637,6 +637,11 @@ type Purpose struct {
 	// declares no Answers (ADR 0142), so this is how a reader pricing the
 	// walker's cast knows what it could remove on landing. One that exiles
 	// declares RemovesByExile, one that deals damage its target's Damage.
+	// Since #9574 any other activated row that destroys its targets declares
+	// it beside AnswerRemove (Seal of Doom), as one that exiles them declares
+	// RemovesByExile (Soul Snare): `remove` alone also covers damage, a
+	// bounce, a tap and a removal from combat. Not one that only may ("unless
+	// its controller pays") or that waits for end of combat.
 	// Declared on an activated row only.
 	DestroysTarget bool
 	// StunsTarget is set on an activated row whose whole effect taps its

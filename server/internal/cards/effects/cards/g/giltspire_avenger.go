@@ -27,7 +27,7 @@ func init() {
 		PrintedKeywords: []string{game.KeywordExalted},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{T}: Destroy target creature that dealt damage to you this turn.",
-			Purpose: game.Purpose{Answers: game.AnswerRemove},
+			Purpose: game.Purpose{Answers: game.AnswerRemove, DestroysTarget: true},
 			Cost:    effects.TapCost(),
 			Targets: effects.TargetCreature("target creature that dealt damage to you this turn", effects.DealtDamageToYouThisTurn()),
 			Effect:  effects.DestroyFirstLegalTarget,

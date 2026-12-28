@@ -32,7 +32,7 @@ func init() {
 			},
 			{
 				Label:   "{6}, {T}, Sacrifice Lunatic Pandora: Destroy target nonland permanent.",
-				Purpose: game.Purpose{Answers: game.AnswerRemove},
+				Purpose: game.Purpose{Answers: game.AnswerRemove, DestroysTarget: true},
 				Cost:    game.AbilityCost{Tap: true, SacrificeSelf: true, Mana: "{6}"},
 				Targets: effects.TargetPermanent("target nonland permanent", effects.Not(effects.Land())),
 				Effect:  effects.DestroyFirstLegalCardTarget,
