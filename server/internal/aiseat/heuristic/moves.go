@@ -841,6 +841,17 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 				return emptyActivation, "activate: that attacker is not attacking me"
 			}
 		}
+		// #9469: nor at a blocker in a fight between two other seats
+		// (combat_removal_blocker.go).
+		if !across && src != nil && combatRemovalRow(rowAt(src, cp.AbilityIndex)) {
+			if v, ok := p.theirBlockerRemoval(st, cp.Targets); ok {
+				if v <= 0 {
+					return emptyActivation, "activate: that fight is between two other players"
+				}
+				rowTargets = nil
+				tapV += v
+			}
+		}
 		// #7627: a row that declares it only taps (tap_entries.go).
 		if !across && src != nil {
 			if v, ok := p.tapRowValue(st, rowAt(src, cp.AbilityIndex), rowTargets); ok {
