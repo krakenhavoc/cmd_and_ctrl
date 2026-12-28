@@ -23,6 +23,10 @@ import (
 // can't take it either. Your own permanents' stun counters come off
 // as usual. The lock lifts the moment this leaves the battlefield.
 //
+// The tap and the stun counter are declared steps (#9892), so the
+// trigger-order check reads them: two of these triggers, or one beside a
+// draw, go on the stack without asking.
+//
 // No simplification.
 func init() {
 	effects.Register(effects.Spec{
@@ -31,17 +35,8 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.Eerie("Fear of Sleep Paralysis — tap and stun up to one target creature (eerie)", func(g *game.Game, item *game.StackItem) error {
-				ctx := effects.NewContext(g, item)
-				ts := ctx.LegalTargets()
-				if len(ts) == 0 {
-					return nil
-				}
-				if err := (effects.TapTarget{Target: ts[0].ID}).Apply(ctx); err != nil {
-					return err
-				}
-				return (effects.AddCounter{Target: ts[0].ID, Kind: game.CounterStun, N: 1}).Apply(ctx)
-			}), effects.TargetCreature("up to one target creature").WithCount(0, 1)),
+			effects.Targeting(effects.Eerie("Fear of Sleep Paralysis — tap and stun up to one target creature (eerie)",
+				effects.Do(effects.TapChosenTarget{}, effects.CounterOnChosenTarget{Kind: game.CounterStun, N: 1})), effects.TargetCreature("up to one target creature").WithCount(0, 1)),
 		},
 		CounterRemovalLocks: []game.CounterRemovalLock{{
 			Counter: game.CounterStun,
