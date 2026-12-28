@@ -74,6 +74,18 @@ func (g *Game) addReturnExiledStepLocked(a *triggerAccess, s FootprintStep, targ
 //
 // Caller must hold g.mu.
 func (g *Game) returningCardInertLocked(c Card) (counters, ok bool) {
+	if len(triggersOf(&c)) > 0 {
+		return false, false
+	}
+	return g.returningCardRestInertLocked(c)
+}
+
+// returningCardRestInertLocked is returningCardInertLocked for everything
+// but the card's triggered abilities, which a dies-return reads itself
+// (addReturningEntryRowsLocked, #8297).
+//
+// Caller must hold g.mu.
+func (g *Game) returningCardRestInertLocked(c Card) (counters, ok bool) {
 	if Unimplemented(c) || c.FaceDown || c.IsBattle() || typeLineHas(c.TypeLine, "aura") {
 		return false, false
 	}
@@ -82,9 +94,6 @@ func (g *Game) returningCardInertLocked(c Card) (counters, ok bool) {
 		return false, false
 	}
 	if c.IsCreature() && c.Toughness <= 0 {
-		return false, false
-	}
-	if len(triggersOf(&c)) > 0 {
 		return false, false
 	}
 	if typeLineHas(c.TypeLine, "legendary") && g.Battlefield != nil {

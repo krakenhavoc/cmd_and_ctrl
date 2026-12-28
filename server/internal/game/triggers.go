@@ -904,12 +904,16 @@ type TriggeredAbility struct {
 
 	// Dies marks a row that triggers when its own object dies ("When
 	// this creature dies, …": Doomed Traveler, Solemn Simulacrum). Set
-	// by effects.WhenThisDies and effects.WhenThisEntersOrDies and
-	// nowhere else; projected onto the row's `ability_rows` entry for
-	// the bot, which prices a creature whose death pays something as
-	// costing less to lose (#6611). The engine reads it in one place:
-	// the trigger-order check allows such a row on a token template
-	// (tokenTemplateInert, #8409).
+	// by effects.WhenThisDies and effects.WhenThisEntersOrDies, and on
+	// the few rows written by hand around effects.CardDied; projected
+	// onto the row's `ability_rows` entry for the bot, which prices a
+	// creature whose death pays something as costing less to lose
+	// (#6611). The engine reads it in two places, both in the
+	// trigger-order check: it allows such a row on a token template
+	// (tokenTemplateInert, #8409), and it sets one aside on a permanent
+	// the batch can't take off the battlefield (ownDeathSetAsideLocked,
+	// #8572). TestOwnDeathRowsWatchOnlyTheirOwnObject holds every such
+	// row to firing only on its own object's death.
 	Dies bool
 
 	// DamagedPayoff marks a row that pays its controller whenever its own
@@ -932,6 +936,15 @@ type TriggeredAbility struct {
 	// entry, which TestEntersRowsMatchOnlyTheirOwnEntry probes for every
 	// catalog row that sets it.
 	Enters bool
+
+	// OwnEntryRow says how an Enters row may be read before its object has
+	// entered, by the trigger-order check for a dies-return that brings the
+	// row's card back (dies_return_entry_footprint.go, #8297). Empty means
+	// it may not: its condition is narrower than its own entry, or it asks
+	// for something the check can't read. ENGINE-OWNED, like SourceBlind:
+	// the catalog registry sets it (effects.classifyOwnEntryRows) and
+	// overwrites whatever a card file set.
+	OwnEntryRow OwnEntryRowKind
 
 	// OwnEntry marks a row that watches EventETB beside other kinds and
 	// whose entry condition matches only its own object entering
