@@ -121,14 +121,24 @@ func (st *state) addsNoMana(c *protocol.CardView) bool {
 // only puts lands onto the battlefield, once the bot wants no more mana.
 // A landfall payoff on the bot's side is a reason to want the land.
 func (st *state) surplusRampKeep(cfg Config, c *protocol.CardView, v float64) float64 {
-	if !cfg.DiscardSeesDeadCards || c == nil || !(isType(c, "instant") || isType(c, "sorcery")) || !onlyFetchesLands(c.Purpose) {
+	if !cfg.DiscardSeesDeadCards || c == nil || !(isType(c, "instant") || isType(c, "sorcery")) {
+		return v
+	}
+	lands, ok := 0, onlyFetchesLands(c.Purpose)
+	if ok {
+		lands = c.Purpose.Lands
+	} else if cfg.SpareRampSeesLandTutors {
+		// #9965 (spare_land_tutor.go): Cultivate.
+		lands, ok = landTutorRamp(c.Purpose)
+	}
+	if !ok {
 		return v
 	}
 	sources := st.manaSources()
 	if sources < cfg.RampWantCap || sources < st.dearestCast(c) || st.handShortOfMana(sources) || st.landfallPayoff(cfg) > 0 {
 		return v
 	}
-	return min(v, st.landWantedValue(cfg, sources)*float64(c.Purpose.Lands)*spareRampShare)
+	return min(v, st.landWantedValue(cfg, sources)*float64(lands)*spareRampShare)
 }
 
 // onlyFetchesLands reports that lands onto the battlefield are all that
