@@ -2833,6 +2833,9 @@ func (st *state) targetsValue(cfg Config, targets []targetRef) float64 {
 				// ADR 0057 Decision 6: nothing finishes a seat that
 				// can't lose to its life total, so no finishing bonus
 				// and no danger premium — just the base damage value.
+			case st.starSparesFace(cfg, t.ID):
+				// #9869 (star_ally_face.go): nor a Star ally of
+				// convenience, whose departure wins the bot nothing.
 			case e.Life <= cfg.FinishLife:
 				// The bot cannot read how much damage the spell
 				// deals — no oracle text reaches a policy — so this

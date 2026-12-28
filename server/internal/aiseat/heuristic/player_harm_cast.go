@@ -77,7 +77,9 @@ func (p *Policy) playerHarmValue(st *state, seat *SeatEval, id string, e *protoc
 		share = min(1, float64(st.handCount(id))/float64(e.Discards))
 	}
 	value = share * p.cfg.DamageToPlayer * st.leaderBoost(p.cfg, id)
-	if loss := e.LifeLoss + e.Damage; loss > 0 && !seat.CantLoseLife {
+	// #9869 (star_ally_face.go): no finishing premium at a Star ally of
+	// convenience.
+	if loss := e.LifeLoss + e.Damage; loss > 0 && !seat.CantLoseLife && !st.starSparesFace(p.cfg, id) {
 		switch {
 		case loss >= seat.Life:
 			value += p.cfg.LethalBonus

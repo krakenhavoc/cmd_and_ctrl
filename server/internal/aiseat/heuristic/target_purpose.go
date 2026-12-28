@@ -521,7 +521,9 @@ func (p *Policy) giftsValue(st *state, gifts map[string]*giftAmounts, self *prot
 			// carries targetsValue's danger premium, as an undeclared
 			// pick does, so a ping goes at the seat it pushes toward
 			// death rather than chipping a creature it does not kill.
-			if p.cfg.PriceTargetOutcomes && g.damage > 0 && !e.CantLoseLife && e.Life <= st.w.DangerLife {
+			// #9869 (star_ally_face.go): not at a Star ally of
+			// convenience.
+			if p.cfg.PriceTargetOutcomes && g.damage > 0 && !e.CantLoseLife && e.Life <= st.w.DangerLife && !st.starSparesFace(p.cfg, seat) {
 				lethal += p.cfg.DamageToPlayer * 3
 			}
 		}
@@ -530,9 +532,13 @@ func (p *Policy) giftsValue(st *state, gifts map[string]*giftAmounts, self *prot
 		// alone keeps the low-life penalty lifeChange prices.
 		// #9573: off a team's one life, whichever of them it is dealt to.
 		if net, dmg, first := st.giftsTake(gifts, seat); dmg > 0 && first && !e.CantLoseLife && net >= e.Life {
-			if st.ally(seat) {
+			switch {
+			case st.ally(seat):
 				lethal -= p.cfg.LethalBonus
-			} else {
+			case st.starSparesFace(p.cfg, seat):
+				// #9869 (star_ally_face.go): a Star ally of
+				// convenience's departure wins the bot nothing.
+			default:
 				lethal += p.cfg.LethalBonus
 			}
 		}

@@ -592,6 +592,13 @@ type LethalConfig struct {
 	// FinishLife is the life total at or below which the bot treats
 	// "point something at that player" as a kill attempt.
 	FinishLife int
+	// StarSparesAllyFace, with StarAware, pays neither LethalBonus nor
+	// the danger premium for damage or life loss aimed at a Star ally of
+	// convenience, and plans no ping kill at one (star_ally_face.go,
+	// #9869): taking that ally out wins the bot nothing. A racing ally
+	// and every other table are unchanged. On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-without:StarSparesAllyFace`.
+	StarSparesAllyFace bool
 	// PriceTapXHits prices Myr Battlesphere's "tap X untapped Myr you
 	// control" attack pick by the damage and power each tapped Myr adds,
 	// less the blocker it costs (tap_x_hit.go, #7365). Off (the baseline and
@@ -765,6 +772,8 @@ func lethalDefaults(c *LethalConfig) {
 	c.CommanderTrackThreat = 0.75
 	c.LethalBonus = 25.00
 	c.FinishLife = 3
+	// #9869: no finishing premium at a Star ally of convenience.
+	c.StarSparesAllyFace = true
 	// #7365: Myr Battlesphere taps its Myr for the damage.
 	c.PriceTapXHits = true
 	// #6724: an enchantment that gives the team menace makes the kill.
@@ -859,4 +868,5 @@ func lethalBaseline(c *LethalConfig) {
 	c.PriceTapXHits = false
 	c.KillCountsStandingGrants = false
 	c.KillLineTracks = false
+	c.StarSparesAllyFace = false
 }
