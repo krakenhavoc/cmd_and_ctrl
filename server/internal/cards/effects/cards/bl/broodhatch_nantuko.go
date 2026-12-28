@@ -24,6 +24,7 @@ func init() {
 		AlternativeCosts: []game.AlternativeCost{effects.Morph("{2}{G}")},
 		Triggered: []game.TriggeredAbility{effects.Optional(game.TriggeredAbility{
 			Watches:       []game.EventKind{game.EventDealDamage},
+			DamageWatch:   game.DamageWatch{DealtToSelfOnly: true}, // #9896
 			Key:           label,
 			AtBatchEnd:    effects.ThatMuchDamage(),
 			DamagedPayoff: true,

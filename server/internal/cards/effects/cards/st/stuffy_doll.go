@@ -28,6 +28,7 @@ func init() {
 	const label = "Stuffy Doll — it deals that much damage to the chosen player"
 	trigger := game.TriggeredAbility{
 		Watches:       []game.EventKind{game.EventDealDamage},
+		DamageWatch:   game.DamageWatch{DealtToSelfOnly: true}, // #9896
 		DamagedPayoff: true,
 		AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 			return effects.B35SelfWasDealtDamage(ev, source)

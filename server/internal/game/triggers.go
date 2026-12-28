@@ -199,6 +199,12 @@ type DamageWatch struct {
 	// dealt only in a combat damage step (CR 510.2), never by a spell or
 	// ability resolving.
 	CombatOnly bool
+	// DealtToSelfOnly: only damage dealt to the row's own object
+	// ("whenever this creature is dealt damage": Brash Taunter, #9896),
+	// whatever else the row asks. A batch whose items deal damage only to
+	// players deals it none. TestDealtToSelfDamageRowsMatchOnlyTheirObject
+	// probes every catalog row that declares it.
+	DealtToSelfOnly bool
 }
 
 // CounterWatch declares what a row that watches counters sees, so the

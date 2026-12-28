@@ -1416,6 +1416,10 @@ type triggerAccess struct {
 	// nonlandUntapReads is the same for a FootprintUntapNonlandYouControl
 	// step (#8833).
 	nonlandUntapReads bool
+	// permanentDamage is set when the item emits EventDealDamage from any
+	// step other than one that damages only players (playerDamageSteps,
+	// #9896). playerDamageStep is set while such a step is read.
+	permanentDamage, playerDamageStep bool
 	// damageTargets are the cards a FootprintDamageTargetPlayer step
 	// damages (#8838).
 	damageTargets map[uuid.UUID]bool
@@ -1752,6 +1756,11 @@ type batchEntries struct {
 	// cardMoves is set when an item emits EventZoneMove from a step other
 	// than a token's creation (triggerAccess.nonTokenZoneMove, #8403).
 	cardMoves bool
+	// damageOnlyToPlayers is set when the batch is read step by step and
+	// no item deals damage from a step other than one that damages only
+	// players (triggerAccess.permanentDamage, #9896). Unset, damage may
+	// reach a permanent.
+	damageOnlyToPlayers bool
 	// creatureLeaves is set when an item can make a creature leave the
 	// battlefield (triggerAccess.creatureMayLeave, #8617), or when the
 	// batch is not read step by step.
@@ -2053,6 +2062,9 @@ func (a *triggerAccess) emit(kinds ...EventKind) {
 		if k == EventZoneMove && !a.tokenStep {
 			a.nonTokenZoneMove = true
 		}
+		if k == EventDealDamage && !a.playerDamageStep {
+			a.permanentDamage = true
+		}
 		if k == EventLTB && !a.leaverNotCreature {
 			a.creatureMayLeave = true
 		}
@@ -2325,7 +2337,9 @@ func (g *Game) triggerOrderConflictLocked(items []*StackItem) triggerOrderWhy {
 	var lives batchLives
 	var drawers batchDraws
 	var counters batchCounters
+	entries.damageOnlyToPlayers = true
 	for _, a := range accs {
+		entries.damageOnlyToPlayers = entries.damageOnlyToPlayers && !a.permanentDamage
 		lives.add(&a)
 		drawers.add(&a)
 		counters.add(&a)
@@ -4013,6 +4027,11 @@ func builtItemIsPlain(t *StackItem, row TriggeredAbility) bool {
 // addFootprintStepLocked adds one step's reads, writes and events.
 func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s FootprintStep, targets []uuid.UUID) bool {
 	you := t.Controller
+	// #9896: a step that damages only players says so to emit, so a
+	// "whenever this creature is dealt damage" row isn't read as reacting.
+	prevPlayerDamage := a.playerDamageStep
+	a.playerDamageStep = playerDamageSteps[s.Kind]
+	defer func() { a.playerDamageStep = prevPlayerDamage }()
 	if s.TokenSizeFromCast != "" || (s.AmountFromCast != "" && s.AmountFromCast != CastAmountSpellsYouCast) {
 		// The amount is the triggering spell's or its caster's.
 		a.ownReads = true
@@ -6439,6 +6458,8 @@ var knownBuiltinReplacementLabels = map[string]bool{
 //   - a damage filter (TriggeredAbility.DamageWatch, #8177): a row that
 //     sees only combat damage does not react to the damage a batch's
 //     items deal, which is never combat damage (damageWatchSetAside).
+//     A row that sees only damage dealt to its own object does not react
+//     to a batch whose items damage only players (#9896).
 //
 // Caller must hold g.mu.
 func (g *Game) reactorLocked(emits map[EventKind]bool, entries batchEntries, lives batchLives, drawers batchDraws, counters batchCounters, induced map[inducedRow]bool) (card string, kind EventKind, reacts bool) {
@@ -6499,7 +6520,7 @@ func (g *Game) reactorLocked(emits map[EventKind]bool, entries batchEntries, liv
 					if leaveWatchSetAside(t, emits, entries) {
 						continue
 					}
-					if damageWatchSetAside(t, emits) {
+					if damageWatchSetAside(t, emits, entries) {
 						continue
 					}
 					if opponentDrawSetAside(t, c.Controller, emits, drawers) {
@@ -6949,6 +6970,17 @@ func graveyardMovesSetAside(t TriggeredAbility, emits map[EventKind]bool, entrie
 	return true
 }
 
+// playerDamageSteps are the footprint steps whose damage is dealt only to
+// a player (#9896): each opponent, the item's controller, the player
+// attacked, the player who drew or cast, a target the step reads only
+// while it is a player, and an attacker's controller. Each refuses an
+// item whose recipient isn't a player still in the game.
+var playerDamageSteps = map[FootprintKind]bool{
+	FootprintDamageEachOpponent: true, FootprintDamageController: true, FootprintDamageAttackedPlayer: true,
+	FootprintDamageDrawer: true, FootprintDamageCaster: true, FootprintDamageTargetPlayer: true,
+	FootprintEventAttackerDamagesController: true,
+}
+
 // damageWatchSetAside reports whether the trigger row t, which watches
 // an event kind the batch causes, can be set aside because its damage
 // filter excludes everything the batch does (TriggeredAbility.
@@ -6956,8 +6988,12 @@ func graveyardMovesSetAside(t TriggeredAbility, emits map[EventKind]bool, entrie
 // dealt is the only kind it watches that the batch causes. Combat damage
 // is dealt only as a combat damage step's turn-based action (CR 510.2);
 // a batch item resolving deals noncombat damage, whatever it is.
-func damageWatchSetAside(t TriggeredAbility, emits map[EventKind]bool) bool {
-	if !t.DamageWatch.CombatOnly {
+//
+// #9896: or it sees only damage dealt to its own object
+// (DamageWatch.DealtToSelfOnly), and every item of the batch deals its
+// damage only to players (batchEntries.damageOnlyToPlayers).
+func damageWatchSetAside(t TriggeredAbility, emits map[EventKind]bool, entries batchEntries) bool {
+	if !t.DamageWatch.CombatOnly && !(t.DamageWatch.DealtToSelfOnly && entries.damageOnlyToPlayers) {
 		return false
 	}
 	for _, k := range t.Watches {

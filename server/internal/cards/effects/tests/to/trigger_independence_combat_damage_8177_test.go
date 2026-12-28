@@ -46,7 +46,7 @@ func TestDamageWatchRowsMatchOnlyCombatDamage(t *testing.T) {
 			continue
 		}
 		for i, r := range d.Triggered {
-			if r.DamageWatch == (game.DamageWatch{}) {
+			if !r.DamageWatch.CombatOnly {
 				continue
 			}
 			seen++

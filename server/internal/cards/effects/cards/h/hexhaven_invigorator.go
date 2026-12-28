@@ -31,6 +31,7 @@ func init() {
 		PrintedKeywords: []string{"vigilance"},
 		Triggered: []game.TriggeredAbility{{
 			Watches:       []game.EventKind{game.EventDealDamage},
+			DamageWatch:   game.DamageWatch{DealtToSelfOnly: true}, // #9896
 			Key:           label,
 			AtBatchEnd:    effects.ThatMuchDamage(),
 			DamagedPayoff: true,

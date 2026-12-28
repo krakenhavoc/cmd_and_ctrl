@@ -43,6 +43,7 @@ func init() {
 			effects.WheneverThisDealsCombatDamageToAPlayer("Barbed Servitor — you draw a card and you lose 1 life", effects.B36DrawAndLoseOne),
 			{
 				Watches:       []game.EventKind{game.EventDealDamage},
+				DamageWatch:   game.DamageWatch{DealtToSelfOnly: true}, // #9896
 				DamagedPayoff: true,
 				AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 					return effects.B35SelfWasDealtDamage(ev, source)
