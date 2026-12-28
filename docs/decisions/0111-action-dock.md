@@ -533,3 +533,13 @@ While a `flow` request with a Cancel or Back is open, Undo now presses that butt
 
 - **A cast or an activation backed out of returns the focus to where it began**, usually the card in hand, however many sheets and target steps it went through. A card that was cast is gone, so the focus is the page's, as after any cast. A focus the mouse left is not returned, and a new question of the game's keeps the focus §1 gives it.
 - **"Divide 4" says 4 of what**: damage, damage to prevent, or a kind of counter. The clause carries only the number, so the word is read from the card's printed text (`lib/divideUnit.ts`), and is left out when the text doesn't settle it.
+
+---
+
+## Amendment: a creature that can't attack is not selected (#9650)
+
+2026-12-28. A click on a creature that couldn't attack selected it anyway. No player was then a legal target, so the next click on a player only opened their board, and the dock never said why.
+
+- **The click selects nothing and the dock says why**, in an alert on the attack row, or on the selection's request while other creatures are selected: "Wall of Omens can't attack: defender". The verdict is the server's (`legal_actions`), and the words are the ones the attack row's count and the token list already use (`attackRefusal`, `BLOCKER_LABELS`). It is the same for a mouse, a tap and the keyboard.
+- **What was selected stays selected.** The reason goes with the next combat click, or with its dismiss button.
+- Taking a staged or a selected creature back out comes first, so one that can no longer attack still comes out. A creature already declared can still be re-pointed.

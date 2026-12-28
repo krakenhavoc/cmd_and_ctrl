@@ -174,6 +174,7 @@
   import {
     attackPlaces,
     attackRowRequest,
+    cantAttackRefusal,
     blockGroupRequest,
     blockRequest,
     blockSelectionRequest,
@@ -305,6 +306,7 @@
     attackLimitOn,
     blockedSummary,
     bulkAttackRefusal,
+    cantAttackSentence,
     eligibleAt,
     exertChoiceAt,
     enlistChoiceAt,
@@ -2440,7 +2442,15 @@
   // first (lib/attackSelect.ts). One target click stages them all.
   let attackPickMore = $state<string[]>([]);
 
+  // #9650: why the creature last clicked can't attack, shown in the dock.
+  // It goes with the next combat click, and with the declaration.
+  let attackNote = $state("");
+  $effect(() => {
+    if (combatMode !== "attack") attackNote = "";
+  });
+
   function selectAttacker(cardID: string): void {
+    attackNote = "";
     // A staged creature's second click takes it back out.
     if (isStaged(attackStage, cardID)) {
       attackStage = unstage(attackStage, cardID);
@@ -2454,6 +2464,14 @@
       const left = dropFromSelection(current, attackPickMore, cardID);
       attackPickMore = left.more;
       combatSelection = left.primary;
+      return;
+    }
+    // #9650: a creature that can't attack is not selected, so no click on
+    // a player can go nowhere for it; what is selected stays selected. The
+    // reason is the plan's own (attackRefusal), the server's verdict.
+    const cant = attackPlan.blocked.find((b) => b.card.instance_id === cardID);
+    if (cant) {
+      attackNote = cantAttackSentence(cant.card.name || "That creature", cant.reason);
       return;
     }
     // #5658: a creature with someone to enlist opens that question.
@@ -2509,6 +2527,7 @@
   }
   function declareAttackTarget(targetPlayerID: string): void {
     if (!actingID || combatSelection?.kind !== "attacker") return;
+    attackNote = "";
     // #3266: a creature not yet attacking is staged at the clicked
     // player, planeswalker or battle; the primary sends the lot. ADR
     // 0130 §7: nothing is staged while the exert question is open.
@@ -3399,7 +3418,13 @@
       !tableHeld(view) &&
       !mulligansOpen &&
       !gameEnded &&
-      (attackAllReady || attackPlan.declared.length > 0 || bulkRefusal !== null),
+      (attackAllReady ||
+        attackPlan.declared.length > 0 ||
+        bulkRefusal !== null ||
+        attackNote !== ""),
+  );
+  const attackNoteRefusal = $derived(
+    attackNote ? cantAttackRefusal(attackNote, () => (attackNote = "")) : null,
   );
   const attackDockRequest = $derived(
     attackRowShown && view
@@ -3413,6 +3438,7 @@
           seatColor,
           onAttackAll: attackAllAt,
           onChooseAttackers: openAttackPicker,
+          cantAttack: attackNoteRefusal,
           refusal:
             bulkRefusal && $lastError
               ? {
@@ -3476,36 +3502,38 @@
     };
   });
   // The two-click combat flow's hint, with Cancel (and Escape).
-  const selectionDockRequest = $derived(
-    combatSelection && !mulligansOpen
-      ? combatSelectionRequest(
-          combatSelection.kind,
-          // #4326: "Wolf and 2 more" while several are selected.
-          selectionName(cardLabel(combatSelection.cardID).name, attackPickMore.length),
-          () => (combatSelection = null),
-          // ADR 0130 §7: "Attack" / "Attack and exert" for a creature
-          // that may be exerted as it attacks.
-          combatSelection.kind === "attacker" && combatSelection.exert !== undefined
-            ? { chosen: combatSelection.exert, onChoose: chooseExert }
-            : null,
-          // #4326: an undeclared attacker with no question is one more
-          // can join.
-          combatSelection.kind === "attacker" &&
-            combatSelection.exert === undefined &&
-            combatSelection.enlist === undefined &&
-            !isAttacking(combatSelection.cardID),
-          // #5658: "Attack" / "Enlist <creature>" for a creature with
-          // someone to enlist as it attacks.
-          combatSelectionEnlist,
-          attackPlaces(
-            [combatSelection.cardID, ...attackPickMore].flatMap((id) => [
-              ...legalActions.attackTargets(id),
-            ]),
-            view,
-          ),
-        )
-      : null,
-  );
+  const selectionDockRequest = $derived.by((): DockRequestModel | null => {
+    if (!combatSelection || mulligansOpen) return null;
+    return {
+      ...combatSelectionRequest(
+        combatSelection.kind,
+        // #4326: "Wolf and 2 more" while several are selected.
+        selectionName(cardLabel(combatSelection.cardID).name, attackPickMore.length),
+        () => (combatSelection = null),
+        // ADR 0130 §7: "Attack" / "Attack and exert" for a creature
+        // that may be exerted as it attacks.
+        combatSelection.kind === "attacker" && combatSelection.exert !== undefined
+          ? { chosen: combatSelection.exert, onChoose: chooseExert }
+          : null,
+        // #4326: an undeclared attacker with no question is one more
+        // can join.
+        combatSelection.kind === "attacker" &&
+          combatSelection.exert === undefined &&
+          combatSelection.enlist === undefined &&
+          !isAttacking(combatSelection.cardID),
+        // #5658: "Attack" / "Enlist <creature>" for a creature with
+        // someone to enlist as it attacks.
+        combatSelectionEnlist,
+        attackPlaces(
+          [combatSelection.cardID, ...attackPickMore].flatMap((id) => [
+            ...legalActions.attackTargets(id),
+          ]),
+          view,
+        ),
+      ),
+      refusal: attackNoteRefusal,
+    };
+  });
 
   // ADR 0167 §9: a controlled player's dock waits with no actions while
   // another player plays their turn. It takes the action bar, so next

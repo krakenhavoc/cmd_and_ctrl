@@ -62,6 +62,14 @@ export const BLOCKER_LABELS: Record<AttackBlocker, string> = {
   unavailable: "can't attack right now",
 };
 
+// cantAttackSentence is the same reason for one creature: "Wall of Omens
+// can't attack: defender". A label that already says "can't attack" is
+// the whole of it.
+export function cantAttackSentence(name: string, reason: AttackBlocker): string {
+  const label = BLOCKER_LABELS[reason];
+  return label.startsWith("can't attack") ? `${name} ${label}` : `${name} can't attack: ${label}`;
+}
+
 export interface BlockedAttacker {
   card: CardView;
   reason: AttackBlocker;

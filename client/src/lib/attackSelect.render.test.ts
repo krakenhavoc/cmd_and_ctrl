@@ -313,6 +313,76 @@ describe("selecting several attackers, then one target (#4326)", () => {
   });
 });
 
+describe("a creature that can't attack (#9650)", () => {
+  // w1 and w2 can attack either seat; w3 and b1 have no move.
+  const some = (over: Record<string, Partial<CardView>> = {}): GameView => {
+    const g = fourWay();
+    const sources = { ...g.legal_actions!.sources };
+    delete sources.w3;
+    delete sources.b1;
+    return {
+      ...g,
+      legal_actions: { ...g.legal_actions!, sources },
+      battlefield: {
+        ...g.battlefield,
+        cards: g.battlefield.cards!.map((c) => ({ ...c, ...over[c.instance_id] })),
+      },
+    } as GameView;
+  };
+  const alertText = (c: ParentNode): string =>
+    [...c.querySelectorAll('.play-area > section[aria-label="actions"] [role="alert"]')]
+      .map((e) => e.textContent ?? "")
+      .join(" ");
+
+  it("is not selected, and the dock says why in an alert", async () => {
+    const c = await mountGame(
+      some({ w3: { summoning_sick: true }, b1: { abilities: ["defender"] } }),
+    );
+    pressed(c, "select-w3");
+    expect(selected(c)).toBe("");
+    expect(alertText(c)).toContain("Wolf can't attack: summoning sick");
+    pressed(c, "select-b1");
+    expect(selected(c)).toBe("");
+    expect(alertText(c)).toContain("Grizzly Bears can't attack: defender");
+  });
+
+  it("keeps the creatures already selected, which can still attack", async () => {
+    const c = await mountGame(some({ w3: { summoning_sick: true } }));
+    pressed(c, "select-w1");
+    pressed(c, "select-w2");
+    pressed(c, "select-w3");
+    expect(selected(c)).toBe("w2");
+    expect(dockQuestion(c)).toContain("Attacking with Wolf and 1 more");
+    expect(alertText(c)).toContain("Wolf can't attack: summoning sick");
+    pressed(c, "target-p-2");
+    expect(staged(c)).toBe("w1,w2");
+    // The reason goes with the next combat click.
+    expect(alertText(c)).toBe("");
+  });
+
+  it("still drops a selected or staged creature that can no longer attack", async () => {
+    const c = await mountGame(fourWay());
+    pressed(c, "select-w3");
+    snapshot(2, some({ w3: { tapped: true } }));
+    pressed(c, "select-w3");
+    expect(selected(c)).toBe("");
+    expect(alertText(c)).toBe("");
+  });
+
+  it("says why when nothing at all can attack", async () => {
+    const g = some({ w3: { restrictions: ["cant_attack"] } });
+    const c = await mountGame({
+      ...g,
+      legal_actions: { pass: true, sources: {} },
+    } as unknown as GameView);
+    pressed(c, "select-w3");
+    expect(alertText(c)).toContain("Wolf can't attack");
+    expect(alertText(c)).not.toContain("can't attack: can't attack");
+    pressed(c, "select-w1");
+    expect(alertText(c)).toContain("Wolf can't attack right now");
+  });
+});
+
 describe("a staged attack whose target is gone (#9499)", () => {
   const attackable = (game: GameView, ids: string[]): GameView => ({
     ...game,

@@ -67,6 +67,15 @@ export interface AttackRowInput {
     onChoose: () => void;
     onDismiss: () => void;
   } | null;
+  // #9650: cantAttackRefusal, when the last creature clicked can't attack.
+  cantAttack?: DockRefusal | null;
+}
+
+// cantAttackRefusal is #9650's answer to a click on a creature that can't
+// attack: nothing is selected, and the dock says why. It goes on whichever
+// attack request is open.
+export function cantAttackRefusal(text: string, onDismiss: () => void): DockRefusal {
+  return { tag: "attack", text, actions: [], onDismiss };
 }
 
 // ADR 0080 (#1063): the button's tooltip names the CR 508.1h price as
@@ -102,7 +111,8 @@ function attackQuestion(input: AttackRowInput): { question: string; detail: stri
     return { question: `${plan.eligible.length} ready to attack`, detail };
   }
   return {
-    question: `${plan.declared.length} declared`,
+    question:
+      plan.declared.length > 0 ? `${plan.declared.length} declared` : "nothing ready to attack",
     detail: cant,
   };
 }
@@ -220,7 +230,7 @@ export function attackRowRequest(input: AttackRowInput): DockRequest {
     detail: detail || undefined,
     rowLead: lead,
     row,
-    refusal: input.refusal ? attackRefusal(input.refusal) : null,
+    refusal: input.cantAttack ?? (input.refusal ? attackRefusal(input.refusal) : null),
   };
 }
 
