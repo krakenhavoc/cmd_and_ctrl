@@ -260,6 +260,7 @@ func stackItemPurposes(card *protocol.CardView, it *protocol.StackItemView) []*p
 // back) and all of a token, and a partial sweep is presumed to take half
 // of what its class holds.
 func (st *state) sweepRemoves(c *protocol.CardView, s *protocol.SweepView, caster string, x int) float64 {
+	s = st.creatureCountRead(s) // #9934 (sweep_count_creatures.go)
 	if s.OpponentsOnly && c.Controller == caster {
 		return 0
 	}

@@ -23,8 +23,8 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID: "086b2564-9114-4ba2-94fd-b490f98f38a7",
 		Name:     "Chain Reaction",
-		// ADR 0126 §6: the damage is the number of creatures, counted as it resolves, so it is declared as the destruction it usually is, an upper bound.
-		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDestroy, Partial: true}},
+		// #9934: the damage is the number of creatures on the battlefield, counted as it resolves (AmountCounted).
+		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, AmountCounted: game.SweepCountCreaturesOnBattlefield}},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.DamageEachMatching(ctx, effects.Creature(), len(effects.MatchingBattlefield(ctx, effects.Creature())))
