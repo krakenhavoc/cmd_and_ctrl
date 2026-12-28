@@ -3131,7 +3131,7 @@
     client.sendAction("mulligan_reveal_look", viewerID, revealLookMove.params ?? {});
   }
 
-  // Concede is irreversible: the ⋯ menu asks first, in a confirm that
+  // Concede ends the player's game: the ⋯ menu asks first, in a confirm that
   // opens where the menu was (GameMenu.svelte). This runs once it is
   // accepted.
   function concede(): void {

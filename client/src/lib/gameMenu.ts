@@ -209,5 +209,5 @@ export function parseVote(
 export function concedeTitle(o: Pick<GameMenuOptions, "eliminated" | "gameEnded">): string {
   if (o.eliminated) return "you are already eliminated";
   if (o.gameEnded) return "the game has ended";
-  return "concede the game (irreversible)";
+  return "concede the game";
 }

@@ -581,7 +581,7 @@
       </a>
       {#if props.seated}
         <div class="sep"></div>
-        <!-- Last, and confirmed: Concede is irreversible. Disabled, not
+        <!-- Last, and confirmed: Concede ends the player's game. Disabled, not
              hidden, once it means nothing. -->
         <button
           class="mi danger"
