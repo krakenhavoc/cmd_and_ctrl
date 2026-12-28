@@ -217,8 +217,9 @@ func (g *Game) AttachForEffect(attachmentID uuid.UUID, host TargetRef) error {
 	// is not attached yet from moving at all. An animated Skullclamp never
 	// gives the creature -1 toughness, and an animated Grafted Wargear never
 	// becomes unattached from it.
-	if moved && isEquipmentAttachment(c) && host.Kind == TargetCard && !g.unattachedEquipmentMayEquipLocked(c, host.ID) {
-		g.emitAttachSkippedLocked(attachmentID, host, "this Equipment can't equip that permanent")
+	// CR 301.6 asks the same of a Fortification.
+	if moved && (isEquipmentAttachment(c) || isFortificationAttachment(c)) && host.Kind == TargetCard && !g.unattachedEquipmentMayEquipLocked(c, host.ID) {
+		g.emitAttachSkippedLocked(attachmentID, host, "this permanent can't be attached to that host")
 		return nil
 	}
 	// CR 701.3d: moving an attachment off one permanent or player onto
@@ -736,9 +737,11 @@ func (g *Game) attachmentLegalLocked(c *Card) bool {
 		// creature. Effective, not printed: a creature that stopped
 		// being a creature drops its sword.
 		// CR 301.6: a Fortification attaches to a land instead, and
-		// falls off a permanent that stops being one (CR 704.5n).
+		// falls off a permanent that stops being one (CR 704.5n). One that
+		// is also a creature can't fortify a land, and reconfigure is no
+		// exception here: that is an Equipment's (CR 301.5c).
 		if isFortificationAttachment(c) {
-			return g.Battlefield.Cards[idx].IsLand()
+			return g.Battlefield.Cards[idx].IsLand() && !c.IsCreature()
 		}
 		if !g.Battlefield.Cards[idx].IsCreature() {
 			return false
@@ -1031,11 +1034,17 @@ func (g *Game) equipmentAttachOnlyAdmitsLocked(c *Card, host TargetRef) bool {
 // creature can't equip unless it has reconfigure (CR 301.5c), and a permanent
 // with protection from the Equipment can't be equipped by it (CR 702.16d).
 // The rest of the test ("is the host a creature?") is not asked, because
-// "equip planeswalker" attaches to a noncreature (CR 702.6e).
+// "equip planeswalker" attaches to a noncreature (CR 702.6e). A
+// Fortification answers the same two: one that is also a creature can't
+// fortify (CR 301.6), and protection stops it (CR 702.16d).
 //
 // Caller must hold g.mu with fresh layers.
 func (g *Game) unattachedEquipmentMayEquipLocked(c *Card, host uuid.UUID) bool {
-	if !equipmentCreatureMayEquipLocked(c) {
+	if isFortificationAttachment(c) {
+		if c.IsCreature() {
+			return false
+		}
+	} else if !equipmentCreatureMayEquipLocked(c) {
 		return false
 	}
 	h := findBattlefieldCard(g, host)
