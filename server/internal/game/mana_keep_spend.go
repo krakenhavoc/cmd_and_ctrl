@@ -109,3 +109,50 @@ func spendGenericLasting(pool ManaPool, used []int, order []int, need int, kept 
 	}
 	return need
 }
+
+// hybridLasting is allocateRest's choice for a hybrid pip whose colours
+// are both floating, one of them kept by the payer's statics (tap102,
+// #9930): with Leyline Tyrant out and {R} then {G} floating, the coloured
+// pass's first-match walk paid {R/G} with the {R}, and the {G} was lost at
+// the next step. It allocates the cost again with the kept colours' runs
+// walked after the rest of their restriction tier (tierLastOrder), and
+// takes that allocation only when it pays the whole cost, leaves strictly
+// more kept mana, and leaves the held cards' colours no worse off
+// (keepCoverage, tap84's #9303 rule, which runs first and wins a tie).
+//
+// ORDERING ONLY: the alternative is taken only when it pays the whole
+// cost, so payability is unchanged (ADR 0136), and which colour pays a
+// hybrid pip is the player's choice under CR 601.2h.
+func (p ManaPool) hybridLasting(cost ParsedCost, xValue int, ctx ManaSpendContext, strategy ManaSpendStrategy, used, xUsed []int) ([]int, []int) {
+	kept := ctx.poolKeeps
+	if !kept.splits() || !hasHybridPip(cost) {
+		return used, xUsed
+	}
+	order := tierLastOrder(p, spendOrder(p, ctx.narrowedBy(cost)), func(i int) bool {
+		return kept.has(p[i].Color)
+	})
+	if order == nil {
+		return used, xUsed
+	}
+	u, x, unpaid, need := p.allocateInOrder(cost, xValue, ctx, strategy, order)
+	if len(unpaid) > 0 || need > 0 {
+		return used, xUsed
+	}
+	keep := ctx.keepColors()
+	if p.keptLeft(u, kept) <= p.keptLeft(used, kept) || p.keepCoverage(u, keep) < p.keepCoverage(used, keep) {
+		return used, xUsed
+	}
+	return u, x
+}
+
+// keptLeft is how much mana of a colour in `kept` the pool still holds
+// once `used` is spent.
+func (p ManaPool) keptLeft(used []int, kept poolKeepBits) int {
+	n := 0
+	for i, tok := range p {
+		if kept.has(tok.Color) {
+			n += tok.N() - used[i]
+		}
+	}
+	return n
+}

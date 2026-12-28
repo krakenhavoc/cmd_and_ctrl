@@ -1853,6 +1853,14 @@ Section 4 has the pool spend restricted mana first. Two orders were missing.
   restriction tier and one wish group. With Leyline Tyrant out and {G} and {R} floating, {1} spends the {G}.
   `withPoolKeepsLocked` stamps the kept colours on the spend context; `spendGenericLasting` walks them last. From the end
   step, a grant that lasts until end of turn keeps nothing. Colourless still goes first among mana that empties alike.
+- **A hybrid pip between a kept colour and one that empties (#9930).** With Leyline Tyrant out and {R} and {G} floating, in
+  either order, {R/G} spends the {G}. `hybridLasting` allocates the cost again with the kept colour's runs last in their
+  restriction tier, and takes that only when it pays the whole cost, keeps more kept mana and leaves a held card's colours
+  (ADR 0136, #9303) no worse off. The held-card rule runs first and wins a tie.
+- **Floating {C} for a held {C} card (#9822).** For an auto-paid cast, the generic pass holds back as much floating {C} as a
+  held card castable in this step needs as {C} (Eldritch Immunity), as it holds back the held cards' colours
+  (`spendWish.keepC`). With Mind Stone's {C} and a Plains's {W} floating, a {1} spends the {W}. With no such card,
+  colourless still goes first.
 
 What a spell reads from its payment (#3853) still goes first. Which costs can be paid doesn't change. The auto-tapper's own
 guess at the mana a plan leaves floating (`floatAfter`) isn't changed: it orders plans and never decides whether a cost can

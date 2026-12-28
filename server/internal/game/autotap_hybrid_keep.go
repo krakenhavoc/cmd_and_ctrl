@@ -36,10 +36,17 @@ func hasHybridPip(cost ParsedCost) bool {
 // the other runs of its restriction tier (spendOrder sorts by restriction
 // count first), the order otherwise kept. Nil when no run moves.
 func keepLastOrder(p ManaPool, order []int, keep [5]int) []int {
-	kept := func(i int) bool {
+	return tierLastOrder(p, order, func(i int) bool {
 		k := strings.Index("WUBRG", p[i].Color)
 		return len(p[i].Color) == 1 && k >= 0 && keep[k] > 0
-	}
+	})
+}
+
+// tierLastOrder is `order` with each run `kept` names moved after the
+// other runs of its restriction tier, the order otherwise kept. Nil when
+// no run moves. keepLastOrder's walk, shared with #9930's
+// (hybridLasting).
+func tierLastOrder(p ManaPool, order []int, kept func(int) bool) []int {
 	out := make([]int, 0, len(order))
 	moved := false
 	for start := 0; start < len(order); {
