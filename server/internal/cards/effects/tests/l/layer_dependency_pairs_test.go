@@ -384,3 +384,47 @@ func TestMaskwoodNexusThenDuplicantSetsOnlyTheExiledTypes(t *testing.T) {
 		t.Error("Duplicant is still every creature type: a layer-4 subtype SET must overwrite the Nexus' grant")
 	}
 }
+
+// --- a removal takes the other effect's own source ------------------
+
+// Blood Moon makes the nonbasic Urborg and Yavimaya plain Mountains (CR
+// 305.7), so neither has an ability to add a land type with, whichever
+// entered first (CR 613.8a; Urborg's 2021-03-19 ruling on Magus of the
+// Moon: "no matter in what order those effects started to apply").
+func TestBloodMoonStopsLandsThatAddALandTypeInEitherOrder(t *testing.T) {
+	for _, name := range []string{"Urborg, Tomb of Yawgmoth", "Yavimaya, Cradle of Growth"} {
+		for _, moonFirst := range []bool{false, true} {
+			label := name + " first"
+			if moonFirst {
+				label = "Blood Moon before " + name
+			}
+			t.Run(label, func(t *testing.T) {
+				g := effectstest.NewCatalogGame(t)
+				me := g.Seats[0]
+				push := func(card, line string) uuid.UUID {
+					return effectstest.PushBattlefieldCardWithTimestamp(g, game.Card{
+						InstanceID: uuid.New(), Name: card, TypeLine: line,
+						OracleID: effectstest.OracleByName(card), Owner: me.ID, Controller: me.ID,
+					})
+				}
+				plains := effectstest.SeedLand(g, me.ID, "Plains", "Basic Land — Plains", "")
+				var land uuid.UUID
+				if moonFirst {
+					push("Blood Moon", "Enchantment")
+					land = push(name, "Legendary Land")
+				} else {
+					land = push(name, "Legendary Land")
+					push("Blood Moon", "Enchantment")
+				}
+				effectstest.Settle(t, g)
+
+				if got := effectstest.ManaAbilityProduced(t, g, plains); !slices.Equal(got, []string{"{W}"}) {
+					t.Errorf("a basic Plains produces %v, want only {W}", got)
+				}
+				if got := effectstest.ManaAbilityProduced(t, g, land); !slices.Equal(got, []string{"{R}"}) {
+					t.Errorf("%s produces %v, want only {R}", name, got)
+				}
+			})
+		}
+	}
+}

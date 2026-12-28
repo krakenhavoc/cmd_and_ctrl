@@ -38,13 +38,10 @@ func b35Battle() CardPredicate {
 }
 
 // b35TargetAnyOther is Screaming Nemesis's "any other target":
-// TargetAny with the label the card prints. The "other" is enforced
-// at resolution (Aang, Swift Savior's posture — a target clause is
-// built once per card and cannot name the instance it hangs off),
-// so a Nemesis chosen as its own target is skipped rather than
-// damaged.
+// TargetAny with the label the card prints, less the source itself
+// (Another), so a Nemesis is never offered as its own target.
 func B35TargetAnyOther() *game.TargetSpec {
-	spec := TargetAny()
+	spec := Another(TargetAny())
 	spec.Label = "any other target"
 	return spec
 }

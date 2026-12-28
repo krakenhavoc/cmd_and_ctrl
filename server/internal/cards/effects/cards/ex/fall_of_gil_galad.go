@@ -48,7 +48,7 @@ func init() {
 			effects.ChapterTriggerTargeting(3, effects.SagaChapterLabel(name, 3, "target creature you control gains \"When this creature dies, draw two cards\" until end of turn; then it fights up to one other target creature"),
 				effects.Clauses(
 					effects.TargetCreature("target creature you control", effects.YouControl()),
-					effects.TargetCreature("up to one other target creature").WithCount(0, 1),
+					effects.Distinct(effects.TargetCreature("up to one other target creature").WithCount(0, 1)),
 				),
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)

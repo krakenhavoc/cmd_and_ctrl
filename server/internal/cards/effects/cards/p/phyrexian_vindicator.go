@@ -43,7 +43,7 @@ var (
 	vindicatorPreventedBody = game.DelayedBody("phyrexian-vindicator/prevented", vindicatorPrevented)
 	// The reflexive trigger itself, targeting any other target.
 	vindicatorStrikeBody = game.ReflexiveBody("phyrexian-vindicator/strike", vindicatorStrike,
-		effects.ConstTargets(func() *game.TargetSpec { return effects.Another(effects.B35TargetAnyOther()) }))
+		effects.ConstTargets(effects.B35TargetAnyOther))
 )
 
 func vindicatorPrevented(g *game.Game, item *game.StackItem, p game.EffectParams) error {

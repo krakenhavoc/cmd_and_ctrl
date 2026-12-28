@@ -43,11 +43,8 @@ func init() {
 		})
 	tap := effects.On(game.EventManaAbilityActivated,
 		func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-			if ev.Actor != source.Controller || !effects.B20LandTappedForMana(ev, g) {
-				return false
-			}
-			land, ok := g.LookupCardForEffect(ev.Source)
-			return ok && !effects.IsBasicLand(land)
+			land, ok := effects.LandTappedForMana(ev, g)
+			return ok && ev.Actor == source.Controller && !effects.IsBasicLand(land)
 		},
 		"Forbidden Peach Orchard — each opponent creates a Food token",
 		func(g *game.Game, item *game.StackItem) error {
