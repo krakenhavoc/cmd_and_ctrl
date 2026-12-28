@@ -3738,11 +3738,18 @@ export const LABEL_SPECS = {
     doc: "#8084: on a grouped row of identical triggers (Blood Artist ×4), the 1 to front button; it puts one of them first and leaves the rest where they were",
   }),
   autoOrder: label({
-    name: "Auto-order",
+    name: "Use suggested order",
     kind: "text",
     role: "button",
     owners: [`${BOARD}ChoicePromptModal.svelte`],
-    doc: "the secondary action on an order prompt that sends the suggested order at once: always on a trigger order (#6689), and on a CR 616 replacement order that has a suggestion (#7556)",
+    doc: "the secondary action on an order prompt that sends the suggested order at once: always on a trigger order (#6689), and on a CR 616 replacement order that has a suggestion (#7556). Was Auto-order, which did not say what it sent (#9925)",
+  }),
+  resolveInThisOrder: label({
+    name: "Resolve in this order",
+    kind: "text",
+    role: "button",
+    owners: [`${BOARD}ChoicePromptModal.svelte`],
+    doc: "the primary action on the trigger-order prompt (CR 603.3b): sends the list as placed, the first row resolving first; enabled once every trigger has a place (#9925)",
   }),
   clearTriggerOrder: label({
     name: "Clear order",
