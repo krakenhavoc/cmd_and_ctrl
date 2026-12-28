@@ -299,3 +299,27 @@ describe("several winners (S8-16)", () => {
     expect(endCueFor(v, "p1")).toBe("loss");
   });
 });
+
+// ADR 0252 §3: a Star win names its cause, alone or shared.
+describe("a Star win (#8524)", () => {
+  it("says both enemies are out", () => {
+    const v = view("ended", [alice, bob], { kind: "win", winner: "p0", cause: "star_enemies_out" });
+    expect(gameOverText(v)).toEqual({
+      winner: alice,
+      text: "wins the game — both of their enemies are out.",
+    });
+  });
+
+  it("names both winners of a shared Star win", () => {
+    const v = view("ended", [alice, bob, carol], {
+      kind: "win",
+      winners: ["p0", "p1"],
+      winner_seats: [0, 1],
+      cause: "star_enemies_out",
+    });
+    expect(gameOverText(v)).toEqual({
+      winner: null,
+      text: "Alice and Bob win the game — both of their enemies are out.",
+    });
+  });
+});

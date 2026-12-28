@@ -344,6 +344,11 @@ type SeatEval struct {
 	// Config.EmperorAware): its strength counts EmperorWeight times in
 	// ScoreEval and its threat in the ranking (CR 809.5a–b).
 	Emperor bool
+	// StarWeight is how much this seat counts for the evaluating bot at
+	// a Star table (star.go, Config.StarAware): StarEnemyWeight for an
+	// enemy, StarAllyWeight or StarRacingAllyWeight for an ally. Zero
+	// everywhere else, which counts as 1.
+	StarWeight float64
 
 	// CantLoseLife is true while 0 or less life can't make this seat
 	// lose the game (PlayerView.cant_lose includes "life" — a

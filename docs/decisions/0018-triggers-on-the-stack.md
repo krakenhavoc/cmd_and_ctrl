@@ -9329,6 +9329,28 @@ Arena and Isle of Vesuva are not covered here.
 **Back-out.** Dropping `CreaturesYouControlGainUntilEOT`'s `Footprint` and the `arrivingKeywordStatics` branch brings the
 prompts back.
 
+## Amendment 2026-12-27 (hundredth) — a token copy's command-zone row (#8616) · Accepted · S75
+
+The eighty-sixth amendment reads Salinae's copy, and offspring's, as the token it becomes (`addTokenCopyLocked`), and
+refuses a copy with a row it can't read. The Noble Serpent's first-upkeep mill triggers only while it is in its owner's
+command zone (`Zones: [ZoneCommand]`), so Salinae's copy of it beside Arixmethes asked "The game can't yet compare
+Salinae's trigger". A token is created on the battlefield and can't move again once it has left (CR 111.8), and the only
+cards the engine sends to the command zone are commanders and Attraction cards (CR 717.6). A copy is neither, so that row never
+triggers for the token. **`commandZoneOnlyRow`** (`token_copy_command_rows.go`) now lets the check read past a row whose
+`Zones` name the command zone and no other zone. The copy's other rows are read as before: The Noble Serpent's end-step
+return watches its step from the battlefield.
+
+Casting each of the 39 creatures and artifacts of `preview-nauctis-sea-monsters` beside Salinae and an Arixmethes with four
+counters: 17 asked on develop `405d94044`, and 16 ask now. The Noble Serpent is the one that went.
+
+### Tests
+
+- `TestSalinaesCopyOfACommandZoneRowBesideArixmethesDoesNotAsk` (`tests/to`): no prompt, one Serpent left after the legend
+  rule, three slumber counters. It fails with the case switched off.
+- `TestCommandZoneOnlyRow` (`game`).
+
+**Back-out.** Dropping the case brings the prompt back.
+
 ## Amendment 2026-12-27 (hundred and first) — what a cast trigger does, read off its spell (#8833, #8838) · Accepted · S75
 
 A sweep of every "whenever you cast a spell" row (#8833) found that most were still closures, so any two of them asked
@@ -9380,6 +9402,89 @@ No snapshot, wire or closure-field change; on-disk answer keys keep their names.
   pairs whose order matters still ask, and what each row does is checked.
 - `game/cast_amount_footprint_test.go`: the amounts, and when a changed source spares fixed damage.
 - `effects/tests/ex/footprint_conformance_test.go`: a case for each step.
+
+## Amendment 2026-12-27 (hundred and second) — counters far below a threshold, and +1/+1 counters beside pumps and fixed damage (#8723, #8722) · Accepted · S75
+
+The trig101 audit put each "whenever a creature enters" catalog card beside eight common entry payoffs. Beside Soul
+Warden, Cathars' Crusade and the rest, a +1/+1 counter on Pelt Collector or Skyknight Squire read as a change to the
+rules (20 prompts), and Crusade's counter tied with another counter, a pump, or printed damage from the creature it
+also reached (22). Both orders of each left the same game.
+
+1. **Pelt Collector and Skyknight Squire declare their three-counter statics** with the ninety-third amendment's
+   `WhileOwnCounterAtLeast` (and `SelfOnly`). A counter on either is no longer a write to the rules while the batch
+   can't take it to three.
+2. **The threshold bound counts another item's known counters** (`countersAddedTo`). An item that isn't the
+   permanent's own, whose every step puts N counters on its source or on each creature its controller controls,
+   touches only players, or is an intervening "if", adds at most those N. Crusade's counter on Squire at 0 keeps it
+   below three; at 1 it doesn't. An intervening "if" only stops an item, so it stays a bound. Any other step that can
+   reach the permanent still keeps the prompt. This also settles the ninety-third amendment's Archangel of Thune
+   beside Voice of the Blessed: from no counters the batch reaches two of four and no longer asks; from two it still
+   does, which `TestArchangelOfThuneBesideVoiceStillAsks` now checks.
+3. **A replacement that adds counters keeps the prompt** (`counterPlacementReplacedLocked`, the read
+   `minusCountersSpareLocked` already made): under Hardened Scales or Doubling Season a counter can be more than its
+   step says, so a permanent below its count that the batch touches asks.
+4. **A pump and a +1/+1 counter commute on one creature** (`ptAddsCommuteOn`, beside `pumpsCommuteOn` and
+   `plusCountersCommuteOn`). Each item's steps are pumps of `pumpOnlySteps`, N +1/+1 counters on its source, each
+   creature, its target or the entering creature, and steps that touch only players (a draw, a printed gain or loss
+   of life). Both add in layer 7c (CR 613.4c). Griffin Protector, Beast-Kin Ranger and The Great Henge beside Crusade
+   no longer ask.
+5. **Printed player damage doesn't read a counter on its source** (`ptAddBesideFixedDamageLocked`). When one item only
+   adds to a creature's power and toughness (item 4) and the other only deals printed damage to players from that
+   creature, they don't tie on it: the damage reads its source's abilities, not its power. While a static on the
+   board could grant a damage-relevant keyword (`traitStaticInPlayLocked`), the tie stays. Witty Roastmaster and
+   Agate Instigator beside Crusade no longer ask.
+
+Still asks: Marauding Raptor's damage to the entering creature beside Crusade (the counter decides whether it
+lives), a count the batch can carry across its threshold, and Roastmaster beside Crusade under Syphon Sliver.
+
+## Amendment 2026-12-27 (hundred and third) — a keyword its source gains or loses, with a footprint (#8724, #8726) · Accepted · S75
+
+The trig101 audit (#8724) put each catalog landfall card beside 17 common ones and played a Forest. A row whose whole
+effect is "this creature gains <keyword> until end of turn" was a closure, so it asked "The game can't yet compare
+Snapping Creeper's trigger with the others" beside every partner.
+
+1. **`FootprintKeywordOnSource`** ("keyword_on_source"): the item's source gains or loses keywords until end of turn,
+   a layer-6 record pinned to it (CR 613.1f), if it is still on the battlefield. Its access is
+   `FootprintRestrictSource`'s (the eightieth amendment): the source is read, and written while it is on the
+   battlefield. Registering the record emits no event. So anything that reads or writes the source ties with it, a
+   static that reads characteristics sees the write, and a board-reading condition sees it as it sees any write.
+2. **`effects.ThisKeywordsUntilEOT{Keywords, Lose, Label}`** is the Do step that declares it. It does what the
+   closures `ThisGainsKeywordUntilEndOfTurn` and `ThisLosesKeywordUntilEndOfTurn` did, and does nothing once the
+   source has left the battlefield or come back as a new object (CR 400.7), as Nirkana Assassin's closure did. Snapping Creeper, Fledgling Griffin, Geyser Glider, Belligerent Whiptail,
+   Surrakar Marauder and Shoal Serpent ("loses defender") use it for their landfall rows, and Baloth Woodcrasher's
+   "+4/+4 and trample" is `Do(ThisGetsUntilEOT, ThisKeywordsUntilEOT)`. Three lifegain payoffs from #8726 use it too:
+   Kalastria Nightwatch (flying), Nirkana Assassin (deathtouch) and Rodolf Duskbringer (indestructible). Lurking Roper
+   and Famished Paladin's "untap it" on a gain are `Do(UntapThis{})`, Thermo-Alchemist's step
+   (`FootprintUntapSource`). The labels are the ones they had. Activated
+   rows keep the closures: the check reads only triggers.
+3. **Why the order can't show.** A keyword grant changes only its source. Every item that reads that creature (its
+   power, its abilities, a damage it deals, a target) ties on it, and a two-item batch that touches it otherwise
+   never sees the keyword.
+
+No snapshot, wire or closure-field change.
+
+### Tests
+
+- `effects/tests/to/trigger_order_counters_8722_8723_test.go`: Pelt and Squire at 0 beside Warden, Squire at 1 beside
+  Warden and at 0 beside Crusade give no prompt and the counters the text gives. Squire at 2 beside Warden, at 1
+  beside Crusade or under Hardened Scales, and Pelt at 2 beside Crusade still ask. Crusade beside Champion of Lambholt,
+  Boss's Chauffeur, Celebrity Fencer, Griffin Protector, Beast-Kin Ranger, Witty Roastmaster, Agate Instigator and
+  The Great Henge gives no prompt, with the counters, power and life the text gives.
+- `game/pt_add_commute_footprint_test.go`: the commute holds only for items that add to power and toughness, and
+  printed damage only for a printed amount.
+
+**Back-out.** Dropping the two cards' declarations, `countersAddedTo`, `ptAddsCommuteOn` and
+`ptAddBesideFixedDamageLocked` brings the prompts back.
+
+- `effects/tests/to/trigger_independence_self_keyword_8724_test.go`: each of the seven beside Courser of Kruphix's
+  gain and beside Rampaging Baloths' Beast gives no prompt and changes the keyword. On the base each asked. Snapping
+  Creeper, a Plant, beside Avenger of Zendikar's counter on each Plant still asks.
+- `effects/tests/to/trigger_independence_lifegain_self_8726_test.go`: each of the five lifegain payoffs beside Ajani's
+  Pridemate, with 3 life gained, gives no prompt and gains its keyword or untaps. On the base each asked.
+- `effects/tests/ex/footprint_conformance_test.go`: a `ThisKeywordsUntilEOT` case, which must change the source's
+  keywords, declare the source written and emit nothing.
+
+**Back-out.** Restoring the twelve closures brings the prompts back.
 
 ## Amendment 2026-12-27 (hundred and fourth) — five "whenever you gain life" rows declare what they do (#8817) · Accepted · S75
 
@@ -9497,6 +9602,40 @@ name.
 - `effects/tests/ex/fixed_pt_grows_with_graveyards_test.go`: every static that says it only grows does.
 
 **Back-out.** Restoring the closures brings the prompts back.
+
+## Amendment 2026-12-27 (hundred and sixth) — a step kind for adding phases (#8721) · Accepted · S75
+
+The trig101 audit played a Forest beside each of the catalog's 224 landfall cards and 17 common landfall cards. Moraug,
+Fury of Akoum asked beside every partner, 103 prompts, more than any other card: "The game can't yet compare Moraug's
+trigger with the others". Its row is `effects.Do(ExtraCombatAfterThisPhase with AtThatCombat)`, and
+`effects.AddPhases` declared no footprint.
+
+1. **`FootprintAddPhases`, a new step kind.** `AddPhases.Footprint` declares it, with `FootprintStep.Phases` naming the
+   anchor, the phases in printed order and the body of the delayed trigger bound to the first added combat
+   (`AtThatCombat`). An `AddPhases` with a rule bound to that combat (`DuringThatCombat`,
+   `ThoseCreaturesThatCombat`), or a delayed trigger that carries more than its label and body, declares none. The step
+   changes only the turn's plan, which no other described step reads, and the delayed trigger waits for that combat.
+   It reads and writes no object and emits `EventPhasesAdded`, which the reactor rule reads.
+2. **Two items that add phases conflict** (`phasesConflict`) unless their `Phases` are equal and they have one
+   controller. The most recently added phase comes first (CR 500.8), so two different additions run in an order the
+   batch decides. Two Moraug triggers add two combats, each with its own untap, which are interchangeable.
+3. **Moraug's landfall declares its entry filter** (`EntryWatch{Land, YourControl}`, as `effects.Landfall` does). Its
+   `AllOf` with the main-phase "if" had hidden it, so Tireless Tracker's Clue read as a land it might react to.
+
+Still asks: Moraug beside another extra-combat item with a different rider or anchor, or another player's.
+
+No snapshot, wire or closure-field change: `Phases` is a new field of a footprint step, which is never stored.
+
+### Tests
+
+- `effects/tests/to/trigger_order_moraug_8721_test.go`: Moraug beside Tireless Tracker, Lotus Cobra, Tatyova or a second
+  Moraug gives no prompt, and each Moraug trigger still adds a combat with an untap bound to it. On the base each asked.
+- `game/add_phases_footprint_test.go`: equal additions under one controller don't conflict; a different rider, no rider,
+  a combat and a main, or another player's do.
+- `effects/tests/ex/footprint_conformance_test.go`: the `AddPhases` cases (Moraug's and Relentless Assault's) add to
+  the turn plan, bind the untap, emit only what they declare, and declare no object.
+
+**Back-out.** Dropping `AddPhases.Footprint`, the step kind and Moraug's `EntryWatch` brings the prompts back.
 
 ## Amendment 2026-12-27 (hundred and seventh) — a token whose attack is chosen, and decayed's attack trigger, with footprints (#9067, #8656) · Accepted · S75
 

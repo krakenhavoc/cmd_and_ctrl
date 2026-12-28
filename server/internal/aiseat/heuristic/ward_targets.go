@@ -201,7 +201,7 @@ func (st *state) goadTargetsValue(cfg Config, targets []targetRef, goads, suspec
 		if goads && cfg.GoadSkipsGoaded && t.Kind == "card" && c != nil && c.Controller != st.me && st.goadedByMe(t.ID) {
 			continue
 		}
-		if t.Kind != "card" || c == nil || !isCreature(c) || c.Controller == st.me {
+		if t.Kind != "card" || c == nil || !isCreature(c) || c.Controller == st.me || st.goadSparesMate(cfg, c) {
 			v += st.targetsValue(cfg, []targetRef{t})
 			continue
 		}

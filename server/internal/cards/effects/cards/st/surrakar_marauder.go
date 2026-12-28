@@ -23,7 +23,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.Landfall("Surrakar Marauder — gains intimidate until end of turn (landfall)",
-				effects.ThisGainsKeywordUntilEndOfTurn("intimidate", "Surrakar Marauder — gains intimidate until end of turn")),
+				effects.Do(effects.ThisKeywordsUntilEOT{Keywords: []string{"intimidate"}, Label: "Surrakar Marauder — gains intimidate until end of turn"})),
 		},
 	})
 }

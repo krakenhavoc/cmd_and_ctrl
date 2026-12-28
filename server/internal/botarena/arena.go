@@ -6502,6 +6502,11 @@ type Config struct {
 	// each its emperor (EmperorTeamOrder, teams.go), Pressure on, and the
 	// team tally and teammate fire in the Summary. Off by default.
 	Emperor bool
+	// Star plays every game as a Star table (ADR 0252, #8524, star.go):
+	// the option on before any seat is added, five seats, each
+	// position's enemies the two not beside it, Pressure on, and the
+	// Star tally in the Summary. Off by default.
+	Star bool
 	// Note is free-form text recorded in the report — the model's
 	// quantisation, what was being tested, whatever the next reader
 	// will wish somebody had written down.
@@ -6515,8 +6520,9 @@ const (
 )
 
 func (c Config) withDefaults() Config {
-	if c.TwoHeadedGiant || c.Emperor {
-		// teams.go: TeamFire is read off the pressure record.
+	if c.TwoHeadedGiant || c.Emperor || c.Star {
+		// teams.go, star.go: TeamFire and StarFire are read off the
+		// pressure record.
 		c.Pressure = true
 	}
 	if c.TurnBudget <= 0 {
@@ -6551,7 +6557,10 @@ func (c Config) Validate() error {
 	if len(c.Seats) < 2 {
 		return fmt.Errorf("botarena: need at least 2 seats, got %d", len(c.Seats))
 	}
-	if max := game.MaxPlayers; len(c.Seats) > max && !c.Emperor {
+	if c.Star && (len(c.Seats) != StarSeats || c.TwoHeadedGiant || c.Emperor) {
+		return fmt.Errorf("botarena: a Star table seats %d and plays no other variant, got %d seats", StarSeats, len(c.Seats))
+	}
+	if max := game.MaxPlayers; len(c.Seats) > max && !c.Emperor && !c.Star {
 		return fmt.Errorf("botarena: %d seats, the engine seats at most %d", len(c.Seats), max)
 	}
 	if c.Emperor && (len(c.Seats) != EmperorSeats || c.TwoHeadedGiant) {
@@ -7332,7 +7341,11 @@ type GameResult struct {
 	// Winners is every winning position when several players won the
 	// game at once (Team-Up!, Princess Twilight Sparkle); Winner is then
 	// -1 (#8316, effect_winner.go). Empty otherwise.
-	Winners []int         `json:"winners,omitempty"`
+	Winners []int `json:"winners,omitempty"`
+	// Cause is the game's outcome cause (game.OutcomeCause*: a Star
+	// table's star_enemies_out, last_standing, effect, ...), empty when
+	// the game did not end.
+	Cause   string        `json:"cause,omitempty"`
 	Elapsed time.Duration `json:"elapsed_ns"`
 	// Stalled is true when the table stopped committing moves. It is
 	// REPORTED, not fatal: a stalled game still played twenty turns
@@ -7444,6 +7457,10 @@ func Play(ctx context.Context, cfg Config, seed uint64, order []int) (GameResult
 	// ADR 0250: an Emperor table seats six, so the option comes before
 	// the seats.
 	if err := setEmperor(g, cfg.Emperor); err != nil {
+		return GameResult{}, err
+	}
+	// ADR 0252: and a Star table five.
+	if err := setStar(g, cfg.Star); err != nil {
 		return GameResult{}, err
 	}
 	for pos := 0; pos < n; pos++ {
@@ -7616,6 +7633,9 @@ func Play(ctx context.Context, cfg Config, seed uint64, order []int) (GameResult
 		// #8316 (effect_winner.go): the last seat standing, or the
 		// player an effect made win.
 		res.Winner, res.Winners = resultWinners(g.Seats, g.Outcome)
+		if g.Outcome != nil {
+			res.Cause = g.Outcome.Cause
+		}
 	})
 	for i := range seats {
 		seats[i].Runner = runners[i].Stats()
@@ -10395,6 +10415,9 @@ func Run(ctx context.Context, cfg Config, sink func(GameResult)) (Summary, error
 	if cfg.TwoHeadedGiant {
 		acc.twoHeadedGiant()
 	}
+	if cfg.Star {
+		acc.star()
+	}
 	started := time.Now()
 	for i := 0; i < cfg.Games; i++ {
 		if err := ctx.Err(); err != nil {
@@ -10448,6 +10471,9 @@ func Run(ctx context.Context, cfg Config, sink func(GameResult)) (Summary, error
 		sum.Games = append(sum.Games, digest(res))
 		if cfg.TwoHeadedGiant || cfg.Emperor {
 			sum.Teams = sum.Teams.add(res)
+		}
+		if cfg.Star {
+			sum.Star = sum.Star.add(res)
 		}
 	}
 	finishSummary(&sum, acc, cfg, started)

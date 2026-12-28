@@ -22,7 +22,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.Landfall("Snapping Creeper — gains vigilance until end of turn (landfall)",
-				effects.ThisGainsKeywordUntilEndOfTurn("vigilance", "Snapping Creeper — vigilance until end of turn")),
+				effects.Do(effects.ThisKeywordsUntilEOT{Keywords: []string{"vigilance"}, Label: "Snapping Creeper — vigilance until end of turn"})),
 		},
 	})
 }
