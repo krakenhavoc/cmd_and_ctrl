@@ -43,6 +43,7 @@ func init() {
 			}
 			return celebrateExileNext(ctx, picks)
 		})
+	exile.Purpose.ExilesUntilLeaves = true
 	exile.Targets = effects.PerOpponentClauses(game.MaxOpponents, "nonland permanent", effects.Nonland())
 	effects.Register(effects.Spec{
 		OracleID:     "d51136fa-3c13-48a5-83fd-51fe00010a4b",

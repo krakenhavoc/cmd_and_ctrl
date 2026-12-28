@@ -34,6 +34,7 @@ func init() {
 				AppliesTo: effects.B06SelfETB,
 				Targets:   effects.TargetCreature("target creature an opponent controls", effects.OpponentControls()),
 				Key:       "On Thin Ice — exile target creature an opponent controls until this Aura leaves the battlefield",
+				Purpose:   game.Purpose{ExilesUntilLeaves: true},
 				Effect: effects.ExileChosenTargetUntilThisLeaves(
 					"On Thin Ice — the exiled card returns when On Thin Ice leaves the battlefield"),
 			},

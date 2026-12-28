@@ -46,7 +46,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"deathtouch", "haste"},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.WhenThisEnters(exileLabel, func(g *game.Game, item *game.StackItem) error {
+			effects.TriggerWithPurpose(effects.Targeting(effects.WhenThisEnters(exileLabel, func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
 				for _, t := range ctx.LegalTargets() {
 					if t.Kind != game.TargetCard {
@@ -57,7 +57,7 @@ func init() {
 				}
 				return nil
 			}),
-				effects.Another(effects.TargetCreature("up to one other target creature you control", effects.YouControl()).WithCount(0, 1))),
+				effects.Another(effects.TargetCreature("up to one other target creature you control", effects.YouControl()).WithCount(0, 1))), game.Purpose{ExilesUntilLeaves: true}),
 			effects.WheneverThisAttacks("Mardu Siegebreaker — for each opponent, create a tapped token that's a copy of the exiled card attacking that opponent",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)

@@ -29,6 +29,7 @@ func init() {
 			AppliesTo: effects.Self,
 			Targets:   effects.TargetCreature("target creature an opponent controls", effects.OpponentControls()),
 			Key:       "Alabaster Host Intercessor — exile target creature an opponent controls until this creature leaves the battlefield",
+			Purpose:   game.Purpose{ExilesUntilLeaves: true},
 			Effect: effects.ExileChosenTargetUntilThisLeaves(
 				"Alabaster Host Intercessor — the exiled creature returns when Alabaster Host Intercessor leaves the battlefield"),
 		}},

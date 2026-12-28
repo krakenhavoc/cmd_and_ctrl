@@ -26,9 +26,9 @@ func init() {
 		Completeness:      effects.CompletenessFull,
 		SelfCostModifiers: []game.CostModifier{effects.S82OldB089PartyCostReduction()},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.WhenThisEnters("Journey to Oblivion — exile target nonland permanent an opponent controls until this enchantment leaves the battlefield",
+			effects.TriggerWithPurpose(effects.Targeting(effects.WhenThisEnters("Journey to Oblivion — exile target nonland permanent an opponent controls until this enchantment leaves the battlefield",
 				effects.ExileChosenTargetUntilThisLeaves("Journey to Oblivion — the exiled card returns when Journey to Oblivion leaves the battlefield")),
-				effects.TargetPermanent("target nonland permanent an opponent controls", effects.Nonland(), effects.OpponentControls())),
+				effects.TargetPermanent("target nonland permanent an opponent controls", effects.Nonland(), effects.OpponentControls())), game.Purpose{ExilesUntilLeaves: true}),
 		},
 	})
 }

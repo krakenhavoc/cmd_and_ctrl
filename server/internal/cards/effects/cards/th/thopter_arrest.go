@@ -22,9 +22,9 @@ func init() {
 		Name:         "Thopter Arrest",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.WhenThisEnters("Thopter Arrest — exile target artifact or creature an opponent controls until this enchantment leaves the battlefield",
+			effects.TriggerWithPurpose(effects.Targeting(effects.WhenThisEnters("Thopter Arrest — exile target artifact or creature an opponent controls until this enchantment leaves the battlefield",
 				effects.ExileChosenTargetUntilThisLeaves("Thopter Arrest — the exiled card returns when Thopter Arrest leaves the battlefield")),
-				effects.TargetPermanent("target artifact or creature an opponent controls", effects.Or(effects.Artifact(), effects.Creature()), effects.OpponentControls())),
+				effects.TargetPermanent("target artifact or creature an opponent controls", effects.Or(effects.Artifact(), effects.Creature()), effects.OpponentControls())), game.Purpose{ExilesUntilLeaves: true}),
 		},
 	})
 }

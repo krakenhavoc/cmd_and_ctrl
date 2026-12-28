@@ -112,17 +112,23 @@ func (p *Policy) markRowBounces(st *state, ap activateParams) func() {
 				}
 			}
 		}
-		if row == nil {
+		return rowPickPurpose(row, ap, t)
+	})
+}
+
+// rowPickPurpose is the purpose of the statement pick t of an activation of
+// row belongs to: its chosen mode's, else the row's. Nil without a row.
+func rowPickPurpose(row *protocol.ActivatedAbilityView, ap activateParams, t targetRef) *protocol.PurposeView {
+	if row == nil {
+		return nil
+	}
+	if row.Modes != nil && len(ap.Modes) > 0 {
+		if t.Mode < 0 || t.Mode >= len(ap.Modes) || ap.Modes[t.Mode] < 0 || ap.Modes[t.Mode] >= len(row.Modes.Options) {
 			return nil
 		}
-		if row.Modes != nil && len(ap.Modes) > 0 {
-			if t.Mode < 0 || t.Mode >= len(ap.Modes) || ap.Modes[t.Mode] < 0 || ap.Modes[t.Mode] >= len(row.Modes.Options) {
-				return nil
-			}
-			return row.Modes.Options[ap.Modes[t.Mode]].Purpose
-		}
-		return row.Purpose
-	})
+		return row.Modes.Options[ap.Modes[t.Mode]].Purpose
+	}
+	return row.Purpose
 }
 
 // markTriggerBounces is markBounces for the target prompt of the bot's own
@@ -186,6 +192,12 @@ func (st *state) bouncedTargetValue(cfg Config, id string) float64 {
 	st.bounced = nil
 	defer func() { st.bounced = was }()
 
+	// #9690 (pending_answers.go): a teammate's Aura spell loses its host.
+	return st.bouncePrice(cfg, id) - st.mateAuraWorth(cfg, st.bf[id])
+}
+
+// bouncePrice is bouncedTargetValue's price, read with no pick marked.
+func (st *state) bouncePrice(cfg Config, id string) float64 {
 	removal := st.cardTargetValue(cfg, id)
 	c := st.bf[id]
 	if removal <= 0 || c == nil || c.Controller == st.me || st.mateCard(c) || st.countsAsMine(c) || c.IsToken || c.Owner != c.Controller || isLand(c) {

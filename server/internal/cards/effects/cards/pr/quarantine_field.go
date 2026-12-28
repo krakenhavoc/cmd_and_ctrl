@@ -32,6 +32,7 @@ func init() {
 			}
 			return nil
 		})
+	enters.Purpose.ExilesUntilLeaves = true
 	enters.TargetsFrom = func(_ game.TriggerContext, source *game.Card, _ *game.Game) *game.TargetSpec {
 		return effects.Harmful(effects.TargetPermanent("up to one target nonland permanent an opponent controls for each isolation counter",
 			effects.And(effects.Nonland(), effects.OpponentControls())).WithCount(0, source.Counters[effects.S82OldB312IsolationCounter]))

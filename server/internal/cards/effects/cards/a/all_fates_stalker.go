@@ -33,9 +33,9 @@ func init() {
 		Completeness:     effects.CompletenessFull,
 		AlternativeCosts: []game.AlternativeCost{effects.Warp("{1}{W}")},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.WhenThisEnters("All-Fates Stalker — exile up to one target non-Assassin creature until this creature leaves the battlefield",
+			effects.TriggerWithPurpose(effects.Targeting(effects.WhenThisEnters("All-Fates Stalker — exile up to one target non-Assassin creature until this creature leaves the battlefield",
 				effects.ExileChosenTargetUntilThisLeaves("All-Fates Stalker — the exiled creature returns when All-Fates Stalker leaves the battlefield")),
-				effects.TargetCreature("up to one target non-Assassin creature", effects.Not(effects.OfSubtype("Assassin"))).WithCount(0, 1)),
+				effects.TargetCreature("up to one target non-Assassin creature", effects.Not(effects.OfSubtype("Assassin"))).WithCount(0, 1)), game.Purpose{ExilesUntilLeaves: true}),
 		},
 	})
 }

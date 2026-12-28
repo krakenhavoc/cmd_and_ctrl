@@ -33,6 +33,7 @@ func init() {
 				AppliesTo:   effects.ThisAttacked,
 				TargetsFrom: effects.TargetCreatureDefendingPlayerControls,
 				Key:         "Colossal Whale — exile target creature defending player controls until this creature leaves the battlefield",
+				Purpose:     game.Purpose{ExilesUntilLeaves: true},
 				Effect: effects.ExileChosenTargetUntilThisLeaves(
 					"Colossal Whale — the exiled creature returns when Colossal Whale leaves the battlefield"),
 			}, "Colossal Whale — exile target creature defending player controls?"),

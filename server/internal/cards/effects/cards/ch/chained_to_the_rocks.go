@@ -26,9 +26,9 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantLand(effects.Subtype("Mountain"), effects.YouControl()),
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.WhenThisEnters("Chained to the Rocks — exile target creature an opponent controls until this Aura leaves the battlefield",
+			effects.TriggerWithPurpose(effects.Targeting(effects.WhenThisEnters("Chained to the Rocks — exile target creature an opponent controls until this Aura leaves the battlefield",
 				effects.ExileChosenTargetUntilThisLeaves("Chained to the Rocks — the exiled creature returns when Chained to the Rocks leaves the battlefield")),
-				effects.TargetCreature("target creature an opponent controls", effects.OpponentControls())),
+				effects.TargetCreature("target creature an opponent controls", effects.OpponentControls())), game.Purpose{ExilesUntilLeaves: true}),
 		},
 	})
 }

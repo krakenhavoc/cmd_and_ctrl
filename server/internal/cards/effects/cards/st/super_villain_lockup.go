@@ -30,8 +30,9 @@ func init() {
 				AppliesTo: effects.Self,
 				Targets: effects.TargetCreature("target tapped creature an opponent controls",
 					effects.OpponentControls(), effects.B751Tapped()),
-				Key:    superVillainLockupLabel,
-				Effect: effects.ExileChosenTargetUntilThisLeaves("Super Villain Lockup — the exiled creature returns when the enchantment leaves the battlefield"),
+				Key:     superVillainLockupLabel,
+				Purpose: game.Purpose{ExilesUntilLeaves: true},
+				Effect:  effects.ExileChosenTargetUntilThisLeaves("Super Villain Lockup — the exiled creature returns when the enchantment leaves the battlefield"),
 			},
 		},
 	})

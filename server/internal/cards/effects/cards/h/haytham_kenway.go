@@ -31,7 +31,7 @@ import (
 // No simplification.
 func init() {
 	const label = "Haytham Kenway — for each opponent, exile up to one target creature that player controls until Haytham Kenway leaves the battlefield"
-	t := effects.Targeting(effects.On(game.EventETB, effects.Self, label, haythamExile), haythamTargets)
+	t := effects.TriggerWithPurpose(effects.Targeting(effects.On(game.EventETB, effects.Self, label, haythamExile), haythamTargets), game.Purpose{ExilesUntilLeaves: true})
 	knights := effects.TribeFilter{Tribes: []string{"Knight"}, Others: true, YoursOnly: true}
 	effects.Register(effects.Spec{
 		OracleID:        "ee6a9bac-cf5b-4edd-8cb2-874d8dd0e62a",

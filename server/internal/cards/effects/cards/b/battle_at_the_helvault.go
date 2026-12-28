@@ -31,8 +31,8 @@ func init() {
 		Name:         name,
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.ChapterTriggerTargeting(1, effects.SagaChapterLabel(name, 1, exileText), targets(), gap110HelvaultExile),
-			effects.ChapterTriggerTargeting(2, effects.SagaChapterLabel(name, 2, exileText), targets(), gap110HelvaultExile),
+			effects.TriggerWithPurpose(effects.ChapterTriggerTargeting(1, effects.SagaChapterLabel(name, 1, exileText), targets(), gap110HelvaultExile), game.Purpose{ExilesUntilLeaves: true}),
+			effects.TriggerWithPurpose(effects.ChapterTriggerTargeting(2, effects.SagaChapterLabel(name, 2, exileText), targets(), gap110HelvaultExile), game.Purpose{ExilesUntilLeaves: true}),
 			effects.ChapterTrigger(3, effects.SagaChapterLabel(name, 3, "create Avacyn, a legendary 8/8 white Angel creature token with flying, vigilance, and indestructible"),
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("8/8 white Legendary Angel named Avacyn with flying, vigilance, and indestructible"), N: 1})),
 		},

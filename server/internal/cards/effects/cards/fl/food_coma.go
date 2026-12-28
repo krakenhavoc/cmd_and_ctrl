@@ -29,14 +29,14 @@ func init() {
 		Name:         "Food Coma",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.WhenThisEnters("Food Coma — exile target creature an opponent controls until this enchantment leaves the battlefield, then create a Food token",
+			effects.TriggerWithPurpose(effects.Targeting(effects.WhenThisEnters("Food Coma — exile target creature an opponent controls until this enchantment leaves the battlefield, then create a Food token",
 				func(g *game.Game, item *game.StackItem) error {
 					if err := exile(g, item); err != nil {
 						return err
 					}
 					return effects.CreateToken{Template: effects.FoodToken(), N: 1}.Apply(effects.NewContext(g, item))
 				}),
-				effects.TargetCreature("target creature an opponent controls", effects.OpponentControls())),
+				effects.TargetCreature("target creature an opponent controls", effects.OpponentControls())), game.Purpose{ExilesUntilLeaves: true}),
 		},
 	})
 }

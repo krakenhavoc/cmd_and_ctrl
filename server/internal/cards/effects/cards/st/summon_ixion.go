@@ -39,9 +39,9 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"first strike"},
 		Triggered: []game.TriggeredAbility{
-			effects.ChapterTriggerTargeting(1, effects.SagaChapterLabel(name, 1, "Aerospark — exile target creature an opponent controls until this Saga leaves the battlefield"),
+			effects.TriggerWithPurpose(effects.ChapterTriggerTargeting(1, effects.SagaChapterLabel(name, 1, "Aerospark — exile target creature an opponent controls until this Saga leaves the battlefield"),
 				effects.TargetCreature("target creature an opponent controls", effects.OpponentControls()),
-				effects.ExileChosenTargetUntilThisLeaves("Summon: Ixion — the exiled creature returns when the Saga leaves the battlefield")),
+				effects.ExileChosenTargetUntilThisLeaves("Summon: Ixion — the exiled creature returns when the Saga leaves the battlefield")), game.Purpose{ExilesUntilLeaves: true}),
 			effects.ChapterTriggerTargeting(2, effects.SagaChapterLabel(name, 2, "a +1/+1 counter on each of up to two creatures you control; gain 2 life"), upToTwo(), counters),
 			effects.ChapterTriggerTargeting(3, effects.SagaChapterLabel(name, 3, "a +1/+1 counter on each of up to two creatures you control; gain 2 life"), upToTwo(), counters),
 		},

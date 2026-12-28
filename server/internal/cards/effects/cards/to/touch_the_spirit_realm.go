@@ -36,6 +36,7 @@ func init() {
 			AppliesTo: effects.Self,
 			Targets:   effects.TargetPermanent("up to one target artifact or creature", effects.Or(effects.Artifact(), effects.Creature())).WithCount(0, 1),
 			Key:       "Touch the Spirit Realm — exile up to one target artifact or creature until it leaves",
+			Purpose:   game.Purpose{ExilesUntilLeaves: true},
 			Effect:    effects.ExileChosenTargetUntilThisLeaves("Touch the Spirit Realm — the exiled card returns when Touch the Spirit Realm leaves the battlefield"),
 		}},
 		Activated: []effects.ActivatedAbility{{

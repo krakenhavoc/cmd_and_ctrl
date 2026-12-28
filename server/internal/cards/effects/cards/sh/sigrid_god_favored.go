@@ -26,9 +26,9 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "first strike", "protection from God creatures"},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.WhenThisEnters("Sigrid, God-Favored — exile up to one target attacking or blocking creature until Sigrid leaves the battlefield",
+			effects.TriggerWithPurpose(effects.Targeting(effects.WhenThisEnters("Sigrid, God-Favored — exile up to one target attacking or blocking creature until Sigrid leaves the battlefield",
 				effects.ExileChosenTargetUntilThisLeaves("Sigrid, God-Favored — the exiled creature returns when Sigrid leaves the battlefield")),
-				effects.UpToOneTargetCreature("up to one target attacking or blocking creature", effects.AttackingOrBlocking())),
+				effects.UpToOneTargetCreature("up to one target attacking or blocking creature", effects.AttackingOrBlocking())), game.Purpose{ExilesUntilLeaves: true}),
 		},
 	})
 }

@@ -43,10 +43,12 @@ func (p *Policy) flickerValue(st *state, t targetRef, e *protocol.TargetPurposeV
 	if v, ok := p.mateFlickerValue(st, c); ok {
 		return v, true
 	}
+	// #9690 (pending_answers.go): a teammate's Aura spell loses its host.
+	undone := st.mateAuraWorth(p.cfg, c)
 	if c.IsToken {
-		return st.cardTargetValue(p.cfg, c.InstanceID), true
+		return st.cardTargetValue(p.cfg, c.InstanceID) - undone, true
 	}
-	return p.flickerTapValue(st, c), true
+	return p.flickerTapValue(st, c) - undone, true
 }
 
 // ownFlickerValue prices a flicker of the bot's own permanent c

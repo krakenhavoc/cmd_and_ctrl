@@ -31,9 +31,9 @@ func init() {
 		Name:         "Detention Chariot",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.WhenThisEnters("Detention Chariot — exile target artifact or creature an opponent controls until this Vehicle leaves the battlefield",
+			effects.TriggerWithPurpose(effects.Targeting(effects.WhenThisEnters("Detention Chariot — exile target artifact or creature an opponent controls until this Vehicle leaves the battlefield",
 				effects.ExileChosenTargetUntilThisLeaves("Detention Chariot — the exiled card returns when Detention Chariot leaves the battlefield")),
-				effects.TargetPermanent("target artifact or creature an opponent controls", effects.Or(effects.Artifact(), effects.Creature()), effects.OpponentControls())),
+				effects.TargetPermanent("target artifact or creature an opponent controls", effects.Or(effects.Artifact(), effects.Creature()), effects.OpponentControls())), game.Purpose{ExilesUntilLeaves: true}),
 		},
 		Activated: []effects.ActivatedAbility{
 			{

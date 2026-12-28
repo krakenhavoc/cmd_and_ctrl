@@ -37,6 +37,7 @@ func init() {
 				AppliesTo: effects.B06SelfETB,
 				Targets:   effects.TargetCreature("target creature an opponent controls", effects.OpponentControls()),
 				Key:       "Hardlight Containment — exile target creature an opponent controls until this Aura leaves the battlefield",
+				Purpose:   game.Purpose{ExilesUntilLeaves: true},
 				Effect: effects.ExileChosenTargetUntilThisLeaves(
 					"Hardlight Containment — the exiled card returns when Hardlight Containment leaves the battlefield"),
 			},

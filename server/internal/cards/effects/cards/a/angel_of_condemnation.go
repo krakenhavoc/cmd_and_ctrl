@@ -44,6 +44,7 @@ func init() {
 				Label:   "{2}{W}, {T}, Exert this creature: Exile another target creature until this creature leaves the battlefield.",
 				Cost:    effects.Plus(effects.ManaCost("{2}{W}"), effects.TapCost(), effects.ExertThis()),
 				Targets: effects.Another(effects.TargetCreature("another target creature")),
+				Purpose: game.Purpose{ExilesUntilLeaves: true},
 				Effect:  effects.ExileChosenTargetUntilThisLeaves("Angel of Condemnation — returns when the Angel leaves the battlefield"),
 			},
 		},

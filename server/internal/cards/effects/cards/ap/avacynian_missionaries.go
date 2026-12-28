@@ -49,6 +49,7 @@ func init() {
 			OptionalPrompt: &game.TriggerOptionalPrompt{Question: "Lunarch Inquisitors — exile another target creature?"},
 			Targets:        effects.Another(effects.TargetCreature("another target creature")),
 			Key:            "Lunarch Inquisitors — you may exile another target creature until this creature leaves the battlefield",
+			Purpose:        game.Purpose{ExilesUntilLeaves: true},
 			Effect:         effects.ExileChosenTargetUntilThisLeaves("Lunarch Inquisitors — the exiled creature returns when Lunarch Inquisitors leaves the battlefield"),
 		}},
 	})
