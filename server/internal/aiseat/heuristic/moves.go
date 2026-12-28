@@ -2907,6 +2907,8 @@ func (st *state) cardTargetValue(cfg Config, id string) float64 {
 			// #6719 (saga_chapters.go): the chapters a Saga has left.
 			base *= sagaShareLeft(c)
 		}
+		// #9465 (lifespan_target.go): the turns vanishing or fading leaves.
+		base *= st.lifespanShare(cfg, c)
 		// #2679: a commander comes back from the command zone, unless
 		// its next hit kills the bot (removal_threat.go, #6660). #8307
 		// (held_steals.go): and the bot's own card a Sower holds comes back,

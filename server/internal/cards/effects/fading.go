@@ -42,7 +42,7 @@ import (
 // (TestEveryFadingCardHasBothHalves).
 
 // KeywordFading is the Keyword of a fading upkeep trigger.
-const KeywordFading = "fading"
+const KeywordFading = game.KeywordFading
 
 // fadingUpkeepLabel is the fading trigger's row: its catalog name, so
 // never renamed.

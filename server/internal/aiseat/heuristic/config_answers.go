@@ -29,6 +29,12 @@ type AnswerConfig struct {
 	// in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-without:UpToRemovalNeedsPick`.
 	UpToRemovalNeedsPick bool
+	// TargetsPriceLifespan prices an opposing permanent with vanishing or
+	// fading, as a target, by the turns its counters leave it
+	// (lifespan_target.go, #9465: Ugin, the Ineffable's -3 at a Deep Forest
+	// Hermit about to go). On in DefaultConfig; off in BaselineConfig and
+	// the arena's `heuristic-without:TargetsPriceLifespan`.
+	TargetsPriceLifespan bool
 	// OwnPickKeepsHold holds a removal instant that also names a permanent
 	// of the bot's own it could have left out as long as the same cast
 	// without it, and counts the face-down 2/2 a removal gives back for the
@@ -1460,6 +1466,7 @@ func answerDefaults(c *AnswerConfig) {
 	c.UpToRemovalNeedsPick = true
 	c.WeakPickKeepsCard = true
 	c.OwnPickKeepsHold = true
+	c.TargetsPriceLifespan = true
 	// #6696: leftover mana does not spend a removal card.
 	c.LeftoverKeepsAnswers = true
 	// #8612: and a bare modal bullet reads the card's "remove".
@@ -1730,6 +1737,7 @@ func answerBaseline(c *AnswerConfig) {
 	c.UpToRemovalNeedsPick = false
 	c.WeakPickKeepsCard = false
 	c.OwnPickKeepsHold = false
+	c.TargetsPriceLifespan = false
 	c.LeftoverKeepsAnswers = false
 	c.LeftoverReadsBareModes = false
 	c.KeepAnswers = false
