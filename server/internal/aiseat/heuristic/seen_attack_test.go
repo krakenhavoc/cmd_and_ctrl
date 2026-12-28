@@ -160,3 +160,36 @@ func TestRaceReadsASeenFog(t *testing.T) {
 		})
 	}
 }
+
+// #9967: the race, attrition and the wide swing read the seen Swords too.
+// With the Giant declared at seat 1 (9 life) and the bot at 9, the Bear
+// stays home rather than join an "8 now + 8 next" race the Swords takes
+// the Giant out of. Before the Giant is declared, at 7 life, there is no
+// "6 now + 8 next" race on it. With the Swords unseen both settings race.
+func TestAttackPlansReadSeenRemoval(t *testing.T) {
+	const giant = "Attack Seat1 with " + "10000000-0000-0000-0000-000000000010"
+	for _, tc := range []struct {
+		name     string
+		my, life int
+		giantIn  bool
+		known    bool
+		on, off  string // "" is the pass
+	}{
+		{"seen Swords, Giant declared", 9, 9, true, true, "", bearAtSeat1},
+		{"seen Swords, first declaration", 8, 7, false, true, "", giant},
+		{"Swords not seen, Giant declared", 9, 9, true, false, bearAtSeat1, bearAtSeat1},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			in := seenAttackTable(t, tc.life, 1, 0, tc.giantIn, swords(cardID(40), 1, tc.known))
+			in.View.Seats[0].Life = tc.my
+			on := decide(t, seenAttackPolicy(nil), in)
+			if got := chose(t, in, on); !matches(got, tc.on) {
+				t.Errorf("on: chose %q (%s), want %q", got, on.Reason, orPass(tc.on))
+			}
+			off := decide(t, seenAttackPolicy(func(c *heuristic.Config) { c.AttackPlansReadSeenRemoval = false }), in)
+			if got := chose(t, in, off); !matches(got, tc.off) {
+				t.Errorf("off: chose %q (%s), want %q", got, off.Reason, orPass(tc.off))
+			}
+		})
+	}
+}
