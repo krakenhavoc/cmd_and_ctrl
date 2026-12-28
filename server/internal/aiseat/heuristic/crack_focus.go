@@ -122,15 +122,10 @@ func (st *state) hittingSeat(seat string) bool {
 // opponents that swing at the bot kill it together (crackDeathChance),
 // each opponent at its crackFocusChance. A lone blocker their board can
 // answer (#6791) adds one more lethal opponent, at the chance of one with
-// no signal of its own.
-func (p *Policy) crackFocusCost(st *state, home []*protocol.CardView) float64 {
-	return p.crackFocusCostSkip(st, home, nil)
-}
-
-// crackFocusCostSkip is crackFocusCost with the creatures in skip left
-// out of the expected damage, not out of the death chance
-// (crack_sure_killer.go, #9937).
-func (p *Policy) crackFocusCostSkip(st *state, home []*protocol.CardView, skip map[string]bool) float64 {
+// no signal of its own. The creatures in skip are left out of the
+// expected damage, not out of the death chance (crack_sure_killer.go,
+// #9937).
+func (p *Policy) crackFocusCost(st *state, home []*protocol.CardView, skip map[string]bool) float64 {
 	r := p.crackBackRead(st, home, nil)
 	eq := r.eq
 	if len(skip) > 0 {
