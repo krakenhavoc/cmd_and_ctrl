@@ -398,7 +398,7 @@ func (e *enumerator) ignoreEffectMoves() {
 // charges with. It is taken on no card, so the params carry no card_id.
 func (e *enumerator) planarDieMove() {
 	g := e.g
-	sa := g.PlanarDieOfferLocked()
+	sa := g.PlanarDieOfferForLocked(e.seat)
 	if sa == nil || !g.SpecialActionTimingOKLocked(e.seat, game.Card{}, game.SpecialActionPlanarDie) {
 		return
 	}

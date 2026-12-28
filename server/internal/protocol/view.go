@@ -7520,6 +7520,11 @@ type TurnView struct {
 	// board is already visible — so it survives the per-viewer filter
 	// unredacted. Added in S27.
 	AttackTargets []AttackTargetView `json:"attack_targets,omitempty"`
+	// TeamAttackDeclared is set in declare_attackers at a table with shared
+	// team turns once the active team's combined attack is declared (CR
+	// 805.10b, #9438): neither teammate may change it, and the active seat
+	// has priority over it next. Absent at any other table. Public.
+	TeamAttackDeclared bool `json:"team_attack_declared,omitempty"`
 }
 
 // BlockTaxView is one pending defender's CR 509.1d block tax (ADR
@@ -12331,6 +12336,7 @@ func stampCombatTargets(g *game.Game, view *GameView) {
 	if g.Turn.Step != game.StepDeclareAttackers {
 		return
 	}
+	view.Turn.TeamAttackDeclared = g.TeamAttackDeclaredForEffect()
 	// #1571: the creatures the active player owes an attack with.
 	if owed := g.MustAttackForEffect(); len(owed) > 0 {
 		for i := range view.Battlefield.Cards {
@@ -18581,9 +18587,15 @@ type PlanechaseView struct {
 	// DieRolls is how many times the planar die special action has been
 	// taken this turn (CR 901.9), and DieCost what the active player
 	// would pay to take it now, priced by the CR 601.2f pass: "{0}",
-	// "{1}" and so on.
+	// "{1}" and so on. Under shared team turns each teammate counts their
+	// own rolls (CR 901.12d), so an active player's own frame carries
+	// their own cost and any other the active seat's.
 	DieRolls int    `json:"die_rolls"`
 	DieCost  string `json:"die_cost"`
+	// dieCosts is each active player's DieCost by player ID, and under ""
+	// what everyone else is shown. Set under shared team turns alone, for
+	// filterPlanechaseFor, and never sent.
+	dieCosts map[string]string
 	// NoPlanarDie is set when the table is not playing Planechase and an
 	// effect put a plane face up anyway (S82 seam S10-05: Seek Bolas's
 	// Counsel's Pools of Becoming): there is no planar deck and no planar
@@ -18611,14 +18623,35 @@ func viewOfPlanechase(g *game.Game, ids *idStrings) *PlanechaseView {
 		NoPlanarDie:      g.PlanarDieAbsentForEffect(),
 	}
 	if seat := g.Turn.ActiveSeat; !out.NoPlanarDie && seat >= 0 && seat < len(g.Seats) && g.Seats[seat] != nil {
-		if cost, ok := g.PlanarDieCostForEffect(g.Seats[seat].ID); ok {
-			out.DieCost = cost.String()
-			if out.DieCost == "" {
-				out.DieCost = "{0}"
+		if cost, ok := planarDieCostFor(g, g.Seats[seat].ID); ok {
+			out.DieCost = cost
+		}
+		if g.SharesTeamTurns() {
+			out.dieCosts = map[string]string{"": out.DieCost}
+			for _, p := range g.Seats {
+				if p == nil || !g.IsActiveTeamPlayerLocked(p.ID) {
+					continue
+				}
+				if cost, ok := planarDieCostFor(g, p.ID); ok {
+					out.dieCosts[p.ID.String()] = cost
+				}
 			}
 		}
 	}
 	return out
+}
+
+// planarDieCostFor is what `player` would pay for the planar die now, as
+// die_cost writes it.
+func planarDieCostFor(g *game.Game, player uuid.UUID) (string, bool) {
+	cost, ok := g.PlanarDieCostForEffect(player)
+	if !ok {
+		return "", false
+	}
+	if s := cost.String(); s != "" {
+		return s, true
+	}
+	return "{0}", true
 }
 
 // stampPlanarAbilities files each face-up plane's CR 602 activation rows
@@ -18663,6 +18696,13 @@ func filterPlanechaseFor(v *PlanechaseView, isKnower func(CardView) bool, viewer
 		return nil
 	}
 	out := *v
+	if v.dieCosts != nil {
+		cost, ok := v.dieCosts[viewerID]
+		if !ok {
+			cost = v.dieCosts[""]
+		}
+		out.DieCost = cost
+	}
 	out.FaceUp = applyCastStampsFor(redactZone(ZoneView{Cards: v.FaceUp}, isKnower), viewerID, playingFor...).Cards
 	return &out
 }

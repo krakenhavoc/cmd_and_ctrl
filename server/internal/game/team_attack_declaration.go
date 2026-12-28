@@ -20,6 +20,12 @@ import "github.com/google/uuid"
 // count of attackers read both players' creatures, and all the triggers
 // go on the stack together.
 //
+// The active seat then gets priority with the whole attack on the table
+// (CR 508.2, #9438), triggers or not. The pass that handed the declaration
+// over doesn't count: nothing was attacking yet. When neither player
+// attacks it does count, because the board is the one the active seat
+// passed on (CR 117.4), and asking again would offer the attack again.
+//
 // Until then the lock-in is held (attackDeclarationHeldLocked). Nothing is
 // stored for it: who is still to declare follows from the priority holder
 // and the board, so a restore point or an undo half-way resumes there. A
@@ -99,6 +105,15 @@ func (g *Game) teammateDeclaringAttackersLocked() uuid.UUID {
 		return uuid.Nil
 	}
 	return g.Seats[h].ID
+}
+
+// TeamAttackDeclaredForEffect reports whether, under shared team turns, the
+// active team's combined attack is declared and announced, so neither
+// player adds to it or takes from it any more (#9438). For the view.
+//
+// Caller must hold g.mu (read is enough).
+func (g *Game) TeamAttackDeclaredForEffect() bool {
+	return g.sharedTeamLocked() && g.Turn.Step == StepDeclareAttackers && g.attackDeclarationOverLocked()
 }
 
 // attackDeclaringPlayerLocked is the player whose attack declaration is

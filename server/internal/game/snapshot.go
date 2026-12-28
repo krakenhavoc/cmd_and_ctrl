@@ -3619,6 +3619,9 @@ type planechaseSnapshot struct {
 	// NoPlanarDie is PlanechaseState.NoPlanarDie (S82 seam S10-05).
 	// omitempty: additive; absent is a Planechase table's die.
 	NoPlanarDie bool `json:"noPlanarDie,omitempty"`
+	// DieRollsBy is PlanechaseState.DieRollsBy (CR 901.12d). omitempty:
+	// additive; absent is a table with one active player a turn.
+	DieRollsBy []PlanarRollCount `json:"dieRollsBy,omitempty"`
 }
 
 // snapshotPlanechase captures the planar state, nil for a table that
@@ -3640,6 +3643,7 @@ func snapshotPlanechase(g *Game, cen *ContinuationCensus) *planechaseSnapshot {
 		out.RolledTurnSeq = ps.RolledTurnSeq
 		out.Rolled = append([]PlanarRollCount(nil), ps.Rolled...)
 		out.NoPlanarDie = ps.NoPlanarDie
+		out.DieRollsBy = append([]PlanarRollCount(nil), ps.DieRollsBy...)
 	}
 	return out
 }
@@ -3662,6 +3666,7 @@ func (s *planechaseSnapshot) restoreInto(g *Game) {
 		RolledTurnSeq: s.RolledTurnSeq,
 		Rolled:        append([]PlanarRollCount(nil), s.Rolled...),
 		NoPlanarDie:   s.NoPlanarDie,
+		DieRollsBy:    append([]PlanarRollCount(nil), s.DieRollsBy...),
 	}
 	g.PlanarDeck = restoreCommandPile(s.Deck)
 	g.PlanarFaceUp = restoreCommandPile(s.FaceUp)

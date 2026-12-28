@@ -41,7 +41,12 @@
 
 import type { GameView, LegalMoveView } from "./protocol";
 import { attackersDefendedBy } from "./attackTargets";
-import { combatWindowHeld, hasDeclaredAttackers, owesBlockDecision } from "./priority";
+import {
+  attackSettled,
+  combatWindowHeld,
+  hasDeclaredAttackers,
+  owesBlockDecision,
+} from "./priority";
 import { ownsEveryStackItem } from "./holdPriority";
 import { hasPriority, isMainPhase, stackEmpty } from "./timing";
 import { isActivePlayer } from "./turnSeats";
@@ -485,7 +490,7 @@ export function hasPlay(
   if (!hasPriority(view, me)) return false;
   if (hasDeclaredAttackers(view, me)) return true;
   // #672: a creature just taken out of combat in this window.
-  if (combatWindowHeld(view)) return true;
+  if (combatWindowHeld(view) && !attackSettled(view, me)) return true;
   const moves = view.legal_moves;
   if (!moves) return true;
   const w = windowFacts(view, me);

@@ -516,6 +516,8 @@ export interface PlanechaseView {
   face_up: CardView[];
   // How many times the planar die special action was taken this turn,
   // and what the active player would pay to take it now ("{0}", "{1}").
+  // Two teammates each count their own rolls (CR 901.12d), so on a team's
+  // turn each one's frame carries their own cost.
   die_rolls: number;
   die_cost: string;
   // S82 seam S10-05: set when the table is not playing Planechase and an
@@ -8193,6 +8195,10 @@ export interface TurnView {
   // teammate who holds priority. Server-computed: the client must not
   // re-derive "who protects which battle".
   attack_targets?: AttackTargetView[];
+  // #9438: set in declare_attackers at a table with shared team turns once
+  // the team's combined attack is declared, so neither teammate can change
+  // it. Absent at any other table.
+  team_attack_declared?: boolean;
 }
 
 // BlockTaxView is one declaring defender's block tax (ADR 0221).
