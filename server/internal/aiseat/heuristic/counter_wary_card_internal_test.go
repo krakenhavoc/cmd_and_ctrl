@@ -72,6 +72,7 @@ func TestBaitHoldsTheWholeModalCard(t *testing.T) {
 	}
 	vals := []float64{0, 7.40, 6.48, 5.52, 3.96}
 	decideWith := func(cfg Config) string {
+		cfg.CounterRiskSpent = false // the held chance is the risk here
 		p := NewWithConfig(cfg)
 		in := aiseat.Input{View: view, Seat: me, Moves: moves}
 		st := p.newState(in)

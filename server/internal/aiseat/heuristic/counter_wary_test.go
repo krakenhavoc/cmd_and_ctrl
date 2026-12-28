@@ -87,6 +87,9 @@ func (tc waryTable) input(t *testing.T) aiseat.Input {
 func waryPolicy(on bool) *heuristic.Policy {
 	c := heuristic.DefaultConfig()
 	c.WaryOfOpenCounters = on
+	// These positions price the held chance as the risk (#9957 off): they
+	// test the hold, not counter_spent.go's share.
+	c.CounterRiskSpent = false
 	return heuristic.NewWithConfig(c)
 }
 

@@ -49,6 +49,7 @@ func counterRockTable(t *testing.T, step string) aiseat.Input {
 func rockPolicy(on bool) *heuristic.Policy {
 	c := heuristic.DefaultConfig()
 	c.CounterHoldCastsRock = on
+	c.CounterRiskSpent = false // the held chance is the risk here
 	return heuristic.NewWithConfig(c)
 }
 

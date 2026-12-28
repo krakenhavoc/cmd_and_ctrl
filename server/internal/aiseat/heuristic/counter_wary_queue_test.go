@@ -52,6 +52,7 @@ func counterQueueTable(t *testing.T, forests int) aiseat.Input {
 func queuePolicy(on bool) *heuristic.Policy {
 	c := heuristic.DefaultConfig()
 	c.CounterWaitCountsQueue = on
+	c.CounterRiskSpent = false // the held chance is the risk here
 	return heuristic.NewWithConfig(c)
 }
 
@@ -101,6 +102,7 @@ func TestKeySpellsNextTurnPaysForTheLesserGoesNow(t *testing.T) {
 func pairPolicy(on bool) *heuristic.Policy {
 	c := heuristic.DefaultConfig()
 	c.CounterWaitBaitsPair = on
+	c.CounterRiskSpent = false // the held chance is the risk here
 	return heuristic.NewWithConfig(c)
 }
 
