@@ -1,0 +1,2 @@
+date,tool,rev,table,seats,games,estimate,note
+2026-12-27T17:59:55Z,arena,feat/bot-r11-judged111-2@8c7b8652a821,commander,4,6,0,heuristic-without:PricePutsFromAnyGraveyard heuristic heuristic-without:PricePutsFromAnyGraveyard heuristic
