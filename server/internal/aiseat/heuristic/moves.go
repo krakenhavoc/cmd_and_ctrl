@@ -3023,6 +3023,10 @@ func (st *state) cardTargetValue(cfg Config, id string) float64 {
 // the table's biggest threat is worth hitting more than the seat
 // that has done nothing all game. Returns 1 for a non-leader.
 func (st *state) leaderBoost(cfg Config, seat string) float64 {
+	if b, ok := st.teamDuelBoost(cfg, seat); ok {
+		// #9871 (team_duel_boost.go): a 2HG team is one opponent.
+		return b
+	}
 	if seat == st.leader && seat != st.me {
 		return cfg.LeaderBoost
 	}

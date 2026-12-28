@@ -289,6 +289,14 @@ type AttackConfig struct {
 	// LeaderBoostMax caps GradeLeaderBoost's boost for a runaway leader.
 	// At LeaderBoost that half is off.
 	LeaderBoostMax float64
+	// TeamDuelBoost gives both players of an opposing Two-Headed Giant
+	// team the duel's LeaderBoost, in leaderBoost and removalBoost, instead
+	// of grading one against the other (team_duel_boost.go, #9871): they
+	// share one life and one result (CR 810.1, 810.9). It needs
+	// TeamCoordination and does nothing at any other table. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:TeamDuelBoost`.
+	TeamDuelBoost bool
 	// PriceAttackDoubling prices the cast of a creature whose own attack
 	// doubles the +1/+1 counters on the bot's creatures (Kalonian Hydra)
 	// with half of one such attack (attack_doubling.go, #7653). Off (the
@@ -1286,6 +1294,8 @@ func attackDefaults(c *AttackConfig) {
 	c.LeaderTieRatio = 1.1
 	c.LeaderRunawayRatio = 2.0
 	c.LeaderBoostMax = 2.0
+	// #9871: a 2HG team is one opponent.
+	c.TeamDuelBoost = true
 	c.PriceAttackDoubling = true
 	// #8104: a cast that takes the crown.
 	c.PriceCrownCasts = true
@@ -1631,6 +1641,7 @@ func attackBaseline(c *AttackConfig) {
 	c.BestPickIdleBlocker = false
 	c.BestPickAtWalkers = false
 	c.GradeLeaderBoost = false
+	c.TeamDuelBoost = false
 	c.PriceAttackDoubling = false
 	c.PriceCrownCasts = false
 	c.PriceInitiativeCasts = false
