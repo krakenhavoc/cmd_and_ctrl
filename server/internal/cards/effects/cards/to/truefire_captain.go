@@ -36,6 +36,7 @@ func init() {
 				},
 				Targets:    effects.TargetPlayer("target player"),
 				Key:        "Truefire Captain — it deals that much damage to target player",
+				Purpose:    effects.ForTargets(effects.ThatMuchDamageToTarget(0)), // #9418
 				AtBatchEnd: effects.ThatMuchDamage(),
 				Effect:     effects.DamagedCreatureReflectsChosenAmount,
 			},

@@ -535,6 +535,10 @@ func (p *Policy) holdCards(st *state, moves []legal.Move, vals []float64) []hold
 					add(holdCard{card: card, cost: cost, kind: holdSure, value: holdRemovalShare * vals[i], chance: 1, pick: picks[0], morePicks: picks[1:]})
 				}
 			}
+		case vals[i] > p.cfg.PassThreshold && p.holdsFuel(st, moves, m, vals[i]):
+			// #9299 (cast_fuel_hold.go): like held removal, what spending its
+			// mana loses is this round's cast, not the card.
+			add(holdCard{card: card, cost: cost, kind: holdSure, value: holdRemovalShare * vals[i], edgeless: holdRemovalShare * vals[i], chance: 1})
 		case p.shieldSpell(card, cp) && card.Modes == nil:
 			v, c := p.shieldHoldValue(st)
 			if p.halfLifeFog(card, cp) {

@@ -69,27 +69,36 @@ func CanTransform(c Card) bool {
 	if c.FaceDownIsPermanent() {
 		return false
 	}
-	if !isDoubleFacedPermanent(c) {
+	layout, faces, active := OwnFaces(c)
+	if !isDoubleFaced(layout, faces) {
 		return false
 	}
-	return !faceIsInstantOrSorcery(c.Faces[1-c.ActiveFace])
+	return !faceIsInstantOrSorcery(faces[1-active])
 }
 
 // isDoubleFacedPermanent is "is this permanent represented by a
-// double-faced card" (CR 712.2), and it is the layout allowlist the
-// comment above calls the load-bearing line, pulled out so there is
-// ONE definition of it.
+// double-faced card" (CR 712.2). It asks about the CARD, so a copy on it
+// changes nothing (CR 712.9's example, own_face.go): a werewolf that is a
+// copy of Elite Vanguard is double-faced, and a Clone of a werewolf is not.
 //
 // Two rules ask, from opposite ends of the tree: CR 712.9 (only a
 // double-faced permanent can transform) and CR 712.16 ("Melded
 // permanents and other double-faced permanents can't be turned face
-// down", #1209). Two copies of an allowlist that an `adventure` and a
-// `split` card both fall foul of is two places to forget one.
+// down", #1209).
 func isDoubleFacedPermanent(c Card) bool {
-	if len(c.Faces) != 2 {
+	layout, faces, _ := OwnFaces(c)
+	return isDoubleFaced(layout, faces)
+}
+
+// isDoubleFaced is the layout allowlist the comment above calls the
+// load-bearing line, pulled out so there is ONE definition of it. Two
+// copies of an allowlist that an `adventure` and a `split` card both fall
+// foul of is two places to forget one.
+func isDoubleFaced(layout string, faces []Face) bool {
+	if len(faces) != 2 {
 		return false
 	}
-	switch c.Layout {
+	switch layout {
 	case LayoutTransform, LayoutModalDFC:
 		return true
 	}
@@ -226,13 +235,19 @@ func (g *Game) transformInPlaceLocked(card *Card) {
 // permanent turns over in place — an instruction, a convert, the
 // day/night rules — is a turn-over CR 701.27f / 701.28e counts.
 //
+// Under a copy it is the card beneath that turns, and the permanent still
+// shows what it copies (CR 712.9's example, 712.18). The event's Amount is
+// then the face of the copied text: a copy of Huntmaster of the Fells that
+// transforms has transformed into Huntmaster of the Fells (CR 701.27e).
+//
 // Caller must hold g.mu, and must have checked CanTransform.
 func (g *Game) turnOverInPlaceLocked(card *Card, converted bool) {
 	cardID := card.InstanceID
 	from := card.Name
-	to := 1 - card.ActiveFace
+	_, _, active := card.ownFaces()
 	controller := card.Controller
-	card.SetFace(to)
+	card.turnToFace(1 - active)
+	to := card.shownFace()
 	card.TurnOvers++
 	card.effective = nil
 	g.EmitEvent(Event{
@@ -405,7 +420,10 @@ func (g *Game) ExileAndReturnTransformedForEffect(cardID, controller uuid.UUID) 
 	if !CanTransform(*card) {
 		return nil
 	}
-	face := 1 - card.ActiveFace
+	// The face the text means: a front face's ability returns its permanent
+	// with the back up and a back face's with the front up, whichever way a
+	// double-faced card that only copies that text lies (own_face.go).
+	face := 1 - card.shownFace()
 	return g.ExileCardKeyedForEffect(cardID, KeyedTail{
 		Ref: exileReturnTransformed, Player: controller, Carry: []uuid.UUID{cardID}, N: face,
 	})

@@ -67,13 +67,7 @@ func init() {
 			if spent <= 0 || !effects.ControlsA(ctx.TextSubtype("Wizard"))(ctx.Game, item.Controller) {
 				return nil
 			}
-			return effects.ScheduleDelayedTrigger{
-				At:                 effects.ManaDrainNextMainPhaseStep(ctx.Game, item.Controller),
-				ControllerTurnOnly: true,
-				Label:              "Mana Sculpt — add {C} × " + strconv.Itoa(spent),
-				Body:               effects.ManaDrainRefundBody,
-				Params:             game.EffectParams{Amount: spent},
-			}.Apply(ctx)
+			return effects.AtYourNextMainPhase("Mana Sculpt — add {C} × "+strconv.Itoa(spent), effects.ManaDrainRefundBody, game.EffectParams{Amount: spent}).Apply(ctx)
 		},
 	})
 }

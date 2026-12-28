@@ -67,6 +67,13 @@ type LifeConfig struct {
 	// (target_punish.go, #9045). On in DefaultConfig; off in BaselineConfig
 	// and the arena's `heuristic-without:PriceTargetPunishers`.
 	PriceTargetPunishers bool
+	// RefuseFatalEntries refuses a cast, a land drop or an activation whose
+	// creatures set off enough "whenever a creature an opponent controls
+	// enters" triggers to take the bot's last life (Blood Seeker, Suture
+	// Priest, Poisonbelly Ogre; entry_punisher.go, #9415). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:RefuseFatalEntries`.
+	RefuseFatalEntries bool
 	// PriceSylvanPick prices Sylvan Library's pick by what each card is
 	// worth to put back or buy at 4 life, a land past this turn's land drops
 	// at half, and declines to pay for such a land (sylvan_pick.go, #7302).
@@ -455,6 +462,8 @@ func lifeDefaults(c *LifeConfig) {
 	c.PriceCastPunishers = true
 	// #9045: and a pick its target's own trigger punishes, that damage.
 	c.PriceTargetPunishers = true
+	// #9415: nor a creature that is its last life under a Blood Seeker.
+	c.RefuseFatalEntries = true
 }
 
 // lifeBaseline turns off what BaselineConfig leaves out.
@@ -499,6 +508,7 @@ func lifeBaseline(c *LifeConfig) {
 	c.ChargeOwnCastLife = false
 	c.PriceCastPunishers = false
 	c.PriceTargetPunishers = false
+	c.RefuseFatalEntries = false
 	c.PriceSylvanPick = false
 	c.ConfirmLifeReadsAttack = false
 	c.PunisherPickAtBest = false

@@ -6,12 +6,12 @@ import "github.com/google/uuid"
 // becomes …" as it enters (Dracoplasm, S82 OLD batch 768).
 
 // grantEntryBasePTLocked writes the base size an entering permanent was given
-// (ReplacementEvent.EntersWithBasePT) once its entry has been stamped: one
-// setBasePower and one setBaseToughness record in layer 7b (CR 613.4b), pinned
-// to the permanent by its entry stamp and lasting for as long as it is that
-// object, which is no duration at all (CR 611.2a, 400.7). It is data, so a table
-// holding one is a restore point, and it sorts at its own timestamp, so a later
-// set effect or a +1/+1 counter lands on top of it as it should (CR 613.7).
+// (ReplacementEvent.EntersWithBasePT) once its entry has been stamped, onto its
+// copiable values: an "as this enters" ability that sets power and toughness is
+// a copiable effect of layer 1 (CR 613.2a, 707.2, entry_form.go), so a later set
+// effect or a +1/+1 counter lands on top of it, and a permanent that becomes a
+// copy of this one is that size. A table saved before #9427 has it as a layer 7b
+// record, which goes on applying.
 //
 // Called from announceEntryLocked once the zone move has stamped the
 // permanent, and before EventETB.
@@ -21,12 +21,5 @@ func (g *Game) grantEntryBasePTLocked(ev *ReplacementEvent, entered uuid.UUID) {
 	if ev == nil || !ev.EntersWithBasePT {
 		return
 	}
-	c, ok := g.battlefieldCardLocked(entered)
-	if !ok {
-		return
-	}
-	g.registerScopedEffectLocked(entered,
-		[]AffectedObject{PinObject(entered, c.EnteredBattlefieldAt)},
-		SetBasePTMods(ev.EntersBasePower, ev.EntersBaseToughness),
-		g.PinnedTo(IndefiniteDuration(), entered), "its power and toughness became those of the sacrificed creatures", timeNowUnixNano())
+	g.BecomeEntryFormForEffect(entered, EntryForm{SetsPT: true, Power: ev.EntersBasePower, Toughness: ev.EntersBaseToughness})
 }

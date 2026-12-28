@@ -35,7 +35,11 @@ func init() {
 				return ev.Target != uuid.Nil && ev.Amount <= 1 && source.IsAttachedTo(ev.CardID)
 			}, "Dwindle — destroy the enchanted creature",
 				func(g *game.Game, item *game.StackItem) error {
-					return effects.DestroyTarget{Target: item.Trigger.Event.CardID}.Apply(effects.NewContext(g, item))
+					creature, ok := effects.TriggeringPermanentHere(g, item)
+					if !ok {
+						return nil
+					}
+					return effects.DestroyTarget{Target: creature}.Apply(effects.NewContext(g, item))
 				}),
 		},
 	})

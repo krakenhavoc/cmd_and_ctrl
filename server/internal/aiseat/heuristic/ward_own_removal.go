@@ -23,6 +23,9 @@ import (
 // spell and the next threw it away. Declining loses the card, its mana
 // and the removal; accepting loses the cost.
 //
+// WardPaysForHarm (ward_agrees.go, #9414) adds the bot's own Auras and enters
+// triggers to the removal read here.
+//
 // WardPaysToSurvive (ward_survive.go, #7168) is the narrower case where
 // the removal also keeps the bot alive this combat; it is asked first.
 
@@ -37,18 +40,15 @@ func (p *Policy) wardOwnRemovalValue(st *state, ch *protocol.PendingChoiceView, 
 		return 0, "", false
 	}
 	src := st.bf[ch.Source]
-	if src == nil || src.Controller == st.me || !st.myRemovalTargets(src.InstanceID) {
+	if src == nil || src.Controller == st.me ||
+		!st.myRemovalTargets(src.InstanceID) && !(p.cfg.WardPaysForHarm && st.myHarmTargets(src)) {
 		return 0, "", false
 	}
 	c, refuse := p.costValue(st, nil, cost)
 	if refuse {
 		return 0, "", false
 	}
-	// The removal on the stack is the bot's own, the one the ward would
-	// counter, so the pick is priced as though nothing dooms it yet.
-	cfg := p.cfg
-	cfg.PriceStackDoom = false
-	gain := st.cardTargetValue(cfg, src.InstanceID)
+	gain := p.wardedPickValue(st, src.InstanceID)
 	if gain <= 0 {
 		return 0, "", false
 	}

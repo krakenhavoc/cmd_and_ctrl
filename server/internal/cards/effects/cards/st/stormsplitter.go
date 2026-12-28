@@ -47,15 +47,6 @@ func stormsplitterCopy(g *game.Game, item *game.StackItem) error {
 	if !ok {
 		return nil
 	}
-	made, err := g.CreateTokensForEffect(ctx.Controller(), effects.CopiedToken(tmpl), 1, game.TokenEntryOptions{})
-	if err != nil || len(made) == 0 {
-		return err
-	}
-	return effects.ScheduleDelayedTrigger{
-		At:         game.StepEnd,
-		Controller: ctx.Controller(),
-		Label:      "Stormsplitter — exile the token copy",
-		Cards:      made,
-		Body:       effects.ExileListedCardsBody,
-	}.Apply(ctx)
+	return effects.CreateTokenCopiesThen(ctx, ctx.Controller(), tmpl, 1,
+		effects.WithTheTokens{Card: "Stormsplitter", Exile: true}.Then(ctx, ctx.Controller()))
 }

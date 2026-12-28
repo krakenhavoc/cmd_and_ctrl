@@ -495,6 +495,7 @@ func (g *Game) queueCopyTargetStepLocked(f *copyFrame) bool {
 	// CR 115.7f: the division stays as it was, carried onto whichever
 	// object took each divided slot.
 	item.Distribution = remapDistributionLocked(item.Distribution, f.orig, f.next)
+	item.KeywordDivision = remapKeywordDivisionLocked(item.KeywordDivision, f.orig, f.next)
 	g.createCopyLocked(f.src, &item, f.controller, f.next, f.gains)
 	return false
 }
@@ -785,6 +786,9 @@ func (g *Game) createSpellCopyLocked(src Card, item *StackItem, controller uuid.
 	if len(item.Paid.Beheld) > 0 {
 		meta.Paid.Beheld = append([]uuid.UUID(nil), item.Paid.Beheld...)
 	}
+	// #9430: and the creature type named with them, "a creature type you
+	// control or reveal" being a choice made as the spell was cast.
+	meta.Paid.BeholdType = item.Paid.BeholdType
 	// ADR 0113 §1 (#2072): the permanents the original's cost sacrificed
 	// are "objects used to pay its costs" too (CR 707.10), so a copied
 	// Tend the Pests makes the original's number of Pests — its ruling
@@ -801,6 +805,10 @@ func (g *Game) createSpellCopyLocked(src Card, item *StackItem, controller uuid.
 	if len(item.Paid.Exiled) > 0 {
 		meta.Paid.Exiled = append([]uuid.UUID(nil), item.Paid.Exiled...)
 	}
+	// #9535: and the power each exiled card had in the graveyard.
+	if len(item.Paid.ExiledPowers) > 0 {
+		meta.Paid.ExiledPowers = append([]PaidExile(nil), item.Paid.ExiledPowers...)
+	}
 	if len(item.Paid.ExiledObjects) > 0 {
 		meta.Paid.ExiledObjects = append([]ObjectRef(nil), item.Paid.ExiledObjects...)
 	}
@@ -816,6 +824,13 @@ func (g *Game) createSpellCopyLocked(src Card, item *StackItem, controller uuid.
 	// conspired one is the first spell copy that reads them.
 	if len(item.Paid.TappedOthers) > 0 {
 		meta.Paid.TappedOthers = append([]PaidTap(nil), item.Paid.TappedOthers...)
+	}
+	// #9430: and the object an additional cost chose or revealed, as
+	// copiedPaidCost carries it for an ability: a copied Living Destiny
+	// gains life for the card the original revealed. Its own slice, so the
+	// exit hook rewrites each record by itself.
+	if len(item.Paid.Chosen) > 0 {
+		meta.Paid.Chosen = append([]PaidTap(nil), item.Paid.Chosen...)
 	}
 	g.StackMeta[copyCard.InstanceID] = meta
 	g.recomputeSplitSecondLocked()
@@ -1010,6 +1025,16 @@ func (g *Game) resolvePermanentSpellCopyLocked(top Card, item *StackItem) error 
 	// (CastX), and The Ruinous Wrecking Crew's "choose up to X", see the
 	// same value the original does, not 0.
 	tmpl.Provenance.X = item.XValue
+	// #9430, CR 707.10, CR 400.7d: and the alternative cost, with the
+	// objects that paid it, so "if its spectacle cost was paid" and "the
+	// sacrificed creature" answer for the token. The copy wasn't cast, so
+	// the token has no FromZone and no Caster, and a clause that says "was
+	// cast" asks CastProvenance.WasCast as well. Escape is the one cost
+	// left out: "escaped" itself means cast from a graveyard (CR 702.138b).
+	if item.AltCost != AltCostKeyEscape {
+		tmpl.Provenance.AltCost = item.AltCost
+		tmpl.Provenance.AltCostObjects = append([]ObjectRef(nil), item.Paid.AltCostObjects...)
+	}
 	// A copy of an AURA spell enters attached to the object or player
 	// it targets (CR 303.4f, CR 707.10): the same attach a resolving
 	// Aura card gets in attachResolvedAuraLocked. The token is created

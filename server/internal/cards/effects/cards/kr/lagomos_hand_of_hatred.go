@@ -34,19 +34,11 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.AtBeginningOfYourCombat("Lagomos, Hand of Hatred — create a 2/1 Elemental", func(g *game.Game, item *game.StackItem) error {
-				cursor := effects.B25LastEventSeq(g)
-				if err := g.CreateTokenForEffect(item.Controller, effects.NewContext(g, item).TextToken(effects.TokenCard("2/1 red Elemental with trample and haste")), 1); err != nil {
-					return err
-				}
-				tokens := effects.B27TokensCreatedByAfter(g, item.Controller, cursor)
-				if len(tokens) == 0 {
-					return nil
-				}
-				return effects.ScheduleDelayedTrigger{
-					Label: "Lagomos, Hand of Hatred — sacrifice the Elemental",
-					Cards: tokens,
-					Body:  effects.SacrificeListedCardsBody,
-				}.Apply(effects.NewContext(g, item))
+				ctx := effects.NewContext(g, item)
+				return effects.CreateToken{
+					Template: effects.TokenCard("2/1 red Elemental with trample and haste"), N: 1,
+					Then: effects.WithTheTokens{Card: "Lagomos, Hand of Hatred", Sacrifice: true}.Then(ctx, item.Controller),
+				}.Apply(ctx)
 			}),
 		},
 		Activated: []effects.ActivatedAbility{{

@@ -32,7 +32,7 @@ func init() {
 		Static:       []game.StaticAbility{effects.ControlAttachedBySource()},
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventETB, effects.OpponentsCreatureEntered,
-				"Illusory Gains — attach this Aura to that creature", effects.AttachThisAuraToTheEnteredCreature),
+				"Illusory Gains — attach this Aura to that creature", effects.AttachThisToTheTriggeringCreature),
 		},
 	})
 }

@@ -64,20 +64,14 @@ func init() {
 // schedules its exile at end of combat.
 func miragePhalanxCopy(g *game.Game, item *game.StackItem) error {
 	ctx := effects.NewContext(g, item)
-	tmpl, ok := effects.TokenCopyTemplate(g, item.SourceCardID)
-	if !ok {
-		return nil
-	}
-	effects.TokenCopyGainsHaste(&tmpl)
-	tmpl.LoseCopiedKeyword(game.KeywordSoulbond)
-	made, err := g.CreateTokensForEffect(item.Controller, effects.CopiedToken(tmpl), 1, game.TokenEntryOptions{})
-	if err != nil || len(made) == 0 {
-		return err
-	}
-	return effects.ScheduleDelayedTrigger{
-		At:    game.StepEndCombat,
-		Label: "Mirage Phalanx — exile the token",
-		Cards: made,
-		Body:  effects.ExileListedCardsBody,
+	return effects.CreateTokenCopy{
+		Controller: item.Controller,
+		Copy:       item.SourceCardID,
+		N:          1,
+		Except: func(t *game.Card) {
+			effects.TokenCopyGainsHaste(t)
+			t.LoseCopiedKeyword(game.KeywordSoulbond)
+		},
+		Then: effects.WithTheTokens{Card: "Mirage Phalanx", Exile: true, AtEndOfCombat: true}.Then(ctx, item.Controller),
 	}.Apply(ctx)
 }

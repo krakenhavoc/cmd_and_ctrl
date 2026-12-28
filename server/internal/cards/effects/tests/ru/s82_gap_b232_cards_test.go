@@ -468,3 +468,29 @@ func TestGapSplitTheSpoilsGivesTheOpponentsPileToTheHandAndTheRestToTheGraveyard
 		t.Errorf("hand %d, graveyard %d: the piles were not settled between them", inHand, inGrave)
 	}
 }
+
+// Who controls a target that is gone can't be determined, so "if you control
+// neither creature" isn't answered and nobody draws (CR 608.2b).
+func TestGapModifyMemoryDrawsNothingWhenATargetIsGone(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	effectstest.AdvanceToMain(t, g)
+	me, opp, other := effectstest.BlbB1Seats(g)
+	theirs := effectstest.B12Creature(g, opp.ID, "Theirs", "Creature — Bear", 2, 2)
+	third := effectstest.B12Creature(g, other.ID, "Third", "Creature — Bear", 2, 2)
+	if err := gapB232Cast(t, g, "Modify Memory", "Sorcery", gapModifyMemoryOracle, game.CastSpellParams{Targets: effectstest.CardRefs(theirs, third)}); err != nil {
+		t.Fatalf("cast: %v", err)
+	}
+	g.WithWriteLock(func() {
+		if err := g.DestroyPermanentForEffect(third); err != nil {
+			t.Fatal(err)
+		}
+	})
+	hand := me.Hand.Size()
+	effectstest.PassPriorityAroundTable(t, g)
+	if c := effectstest.LayeredCard(t, g, theirs); c.Controller != opp.ID {
+		t.Error("half of the exchange happened")
+	}
+	if got := me.Hand.Size(); got != hand {
+		t.Errorf("hand %d → %d: drew without knowing who controls the creature that is gone", hand, got)
+	}
+}

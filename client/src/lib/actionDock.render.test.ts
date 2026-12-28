@@ -241,6 +241,28 @@ describe("ActionDock", () => {
     expect(buttonsNamed(d.container, "End turn")).toHaveLength(0);
   });
 
+  // #9316: the player sees that End turn is running and can stop it, even
+  // while the table waits for someone else's answer. Its name stays.
+  it("shows a running End turn as pressed, and keeps it pressable", () => {
+    const d = mountDock();
+    const end = d.q<HTMLButtonElement>("button.end-turn")!;
+    expect(end.getAttribute("aria-pressed")).toBe("false");
+
+    const waiting = gameView({
+      pending_choices: [
+        { id: "c", kind: "confirm", chooser: OPP, from_player: OPP, count: 1, blocks_table: true },
+      ] as unknown as GameView["pending_choices"],
+    });
+    d.setProps({ endingTurn: true, viewerHasPriority: false, view: waiting } as never);
+    expect(buttonsNamed(d.container, "End turn")).toEqual([end]);
+    expect(end.getAttribute("aria-pressed")).toBe("true");
+    expect(end.textContent).toContain("✓");
+    expect(end.title).toMatch(/click to stop it/);
+    expect(end.disabled).toBe(false);
+    click(end);
+    expect(d.calls.passTurn).toBe(1);
+  });
+
   // #3826: the server marks the last pass of your turn, and the last one
   // before it begins; the primary says so and is ringed, and End turn
   // stays the only button of that name.

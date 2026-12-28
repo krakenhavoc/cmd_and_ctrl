@@ -15,8 +15,8 @@ import (
 // The Voltron deck's card draw, and a card whose payoff is ahead of
 // its subject: attachments themselves are #280 (S33), but CASTING
 // an Aura or Equipment is an ordinary cast event today, and the
-// trigger reads the spell's printed subtypes off the stack. When the
-// attachment machinery lands, Sram needs no change.
+// trigger reads the spell's subtypes as it is on the stack, so a
+// creature card cast for its bestow cost is an Aura spell (CR 702.103b).
 //
 // No simplification.
 func init() {
@@ -25,9 +25,8 @@ func init() {
 		Name:         "Sram, Senior Edificer",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventCast, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				return ev.Actor == source.Controller && effects.EventCardHasType(ev, g, "aura", "equipment", "vehicle")
-			}, "Sram, Senior Edificer — draw a card", effects.Do(effects.DrawCards{N: 1})),
+			effects.WheneverYouCast(effects.AnySubtype("Aura", "Equipment", "Vehicle"),
+				"Sram, Senior Edificer — draw a card", effects.Do(effects.DrawCards{N: 1})),
 		},
 	})
 }

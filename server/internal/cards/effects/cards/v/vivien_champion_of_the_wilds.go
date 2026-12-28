@@ -55,7 +55,7 @@ func init() {
 			{
 				Label:   "+1: Until your next turn, up to one target creature gains reach and vigilance.",
 				Cost:    effects.LoyaltyCost(1),
-				Targets: effects.TargetCreature("up to one target creature").WithCount(0, 1),
+				Targets: effects.Beneficial(effects.TargetCreature("up to one target creature").WithCount(0, 1)),
 				Effect:  vivienPlusOne,
 			},
 			{

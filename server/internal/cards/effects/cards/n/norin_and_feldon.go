@@ -55,6 +55,7 @@ func init() {
 				return effects.CreateTokenCopy{
 					Controller: ctx.Controller(),
 					Copy:       t.ID,
+					AsCard:     true,
 					N:          1,
 					Except: func(tok *game.Card) {
 						effects.TokenCopyIsAlsoAnArtifact(tok)

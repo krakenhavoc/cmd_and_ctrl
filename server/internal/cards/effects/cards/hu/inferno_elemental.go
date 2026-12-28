@@ -23,19 +23,16 @@ func init() {
 		Name:         "Inferno Elemental",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventBlock, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
+			effects.PinBlockFoe(effects.On(game.EventBlock, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return effects.SkewerSlingerFoe(ev, source.InstanceID) != uuid.Nil
 			}, "Inferno Elemental — 3 damage to that creature",
 				func(g *game.Game, item *game.StackItem) error {
-					if item.Trigger == nil {
-						return nil
-					}
-					foe := effects.SkewerSlingerFoe(item.Trigger.Event, item.SourceCardID)
-					if foe == uuid.Nil || !effects.OnBattlefield(g, foe) {
+					foe, ok := effects.BlockFoeHere(g, item)
+					if !ok {
 						return nil
 					}
 					return effects.DealDamage{Source: item.SourceCardID, Target: foe, Amount: 3}.Apply(effects.NewContext(g, item))
-				}),
+				})),
 		},
 	})
 }

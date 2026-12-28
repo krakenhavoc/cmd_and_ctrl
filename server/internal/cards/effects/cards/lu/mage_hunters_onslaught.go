@@ -48,26 +48,27 @@ func init() {
 	})
 }
 
-var oldB50AnyCreatureBlocks = game.DelayedCondition("old-b050/any-creature-blocks", func(ev game.Event, _ *game.DelayedTrigger, _ *game.Game, _ game.EffectParams) bool {
-	return ev.Kind == game.EventBlock && ev.Amount <= 1
+var oldB50AnyCreatureBlocks = game.DelayedEachCondition("old-b050/any-creature-blocks", func(ev game.Event, _ *game.DelayedTrigger, _ *game.Game, _ game.EffectParams) []uuid.UUID {
+	if ev.Kind != game.EventBlock || ev.Amount > 1 {
+		return nil
+	}
+	return []uuid.UUID{ev.CardID}
 })
 
 // oldB50BlockerControllerLosesLife is the fired trigger's body: the blocker
-// rides the item as its payload (a delayed trigger's item carries no event),
-// and its controller loses 1 life. A blocker that has left the game is read as
-// the card last was.
+// rides the item as its payload, and its controller loses 1 life: whoever
+// controls it as this resolves, or last controlled it (CR 608.2h).
 var oldB50BlockerControllerLosesLife = game.SimpleDelayedBody("old-b050/blocker-controller-loses-1", func(g *game.Game, item *game.StackItem) error {
-	ctx := effects.NewContext(g, item)
-	blockers := ctx.PayloadCards()
-	if len(blockers) == 0 {
+	blocker, ok := effects.PayloadObject(effects.NewContext(g, item))
+	if !ok {
 		return nil
 	}
-	c, ok := g.LookupCardForEffect(blockers[0])
-	if !ok || c.Controller == uuid.Nil {
+	info, ok := g.PermanentForEffect(blocker)
+	if !ok {
 		return nil
 	}
-	if p := g.PlayerByIDForEffect(c.Controller); p == nil || p.Eliminated {
+	if p := g.PlayerByIDForEffect(info.Controller); p == nil || p.Eliminated {
 		return nil
 	}
-	return g.ChangePlayerLifeForEffect(item.SourceCardID, c.Controller, -1)
+	return g.ChangePlayerLifeForEffect(item.SourceCardID, info.Controller, -1)
 })

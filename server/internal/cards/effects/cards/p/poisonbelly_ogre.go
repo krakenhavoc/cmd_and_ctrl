@@ -21,7 +21,7 @@ func init() {
 		Name:         "Poisonbelly Ogre",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, effects.AnotherCreatureEntered,
+			effects.TriggerWithPurpose(effects.On(game.EventETB, effects.AnotherCreatureEntered,
 				"Poisonbelly Ogre — its controller loses 1 life",
 				func(g *game.Game, item *game.StackItem) error {
 					info, ok := effects.NewContext(g, item).TriggeringPermanent()
@@ -29,7 +29,7 @@ func init() {
 						return nil
 					}
 					return g.ChangePlayerLifeForEffect(item.SourceCardID, info.Controller, -1)
-				}),
+				}), game.Purpose{Fires: game.FiresOpponentCreatureEnters, EntererLosesLife: 1, EntererAnyPlayer: true}),
 		},
 	})
 }

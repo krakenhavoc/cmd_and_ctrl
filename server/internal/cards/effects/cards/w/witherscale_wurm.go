@@ -30,20 +30,17 @@ func init() {
 		Name:         "Witherscale Wurm",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventBlock, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
+			effects.PinBlockFoe(effects.On(game.EventBlock, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return effects.SkewerSlingerFoe(ev, source.InstanceID) != uuid.Nil
 			}, "Witherscale Wurm — that creature gains wither until end of turn",
 				func(g *game.Game, item *game.StackItem) error {
-					if item.Trigger == nil {
-						return nil
-					}
-					foe := effects.SkewerSlingerFoe(item.Trigger.Event, item.SourceCardID)
-					if foe == uuid.Nil || !effects.OnBattlefield(g, foe) {
+					foe, ok := effects.BlockFoeHere(g, item)
+					if !ok {
 						return nil
 					}
 					return effects.GrantKeywordUntilEOT{Target: foe, Keywords: []string{game.KeywordWither},
 						Label: "Witherscale Wurm — wither"}.Apply(effects.NewContext(g, item))
-				}),
+				})),
 			effects.On(game.EventDealDamage, effects.ThisDealtDamageToAnOpponent,
 				"Witherscale Wurm — remove all -1/-1 counters from it",
 				func(g *game.Game, item *game.StackItem) error {

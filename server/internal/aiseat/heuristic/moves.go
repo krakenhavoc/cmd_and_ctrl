@@ -57,7 +57,10 @@ func (p *Policy) valueOf(st *state, m legal.Move) (float64, string) {
 	v, reason := p.valueBeforePunish(st, m)
 	// #9045 (target_punish.go): and what its targets' own "becomes the
 	// target" triggers take from the bot.
-	return p.chargeTargetPunish(st, m, v, reason)
+	v, reason = p.chargeTargetPunish(st, m, v, reason)
+	// #9415 (entry_punisher.go): and a creature whose entering is the bot's
+	// last life under an opponent's Blood Seeker.
+	return p.refuseFatalEntry(st, m, v, reason)
 }
 
 // valueBeforePunish is valueOf before the life the move's targets charge.
@@ -877,9 +880,24 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			if bsrc == nil {
 				bsrc = st.graveyard[cp.SourceCardID]
 			}
+			if bsrc == nil {
+				// #9522: reinforce, activated from the hand.
+				bsrc = st.handCard(cp.SourceCardID)
+			}
 			var opposing []targetRef
 			rowTargets, opposing = st.splitBeneficialOpposing(p.cfg, bsrc, cp.AbilityIndex, rowTargets)
 			benefitV = st.beneficialPickValue(p.cfg, opposing, nil)
+			// #9522: a row whose every pick is an opponent's permanent it
+			// helps, and that does nothing else priced. The flat gift
+			// charge is less than ActivateBase for a small creature, so
+			// leftover mana still bought it.
+			if st.onlyGifts(cp.Targets, opposing) {
+				var ps purposeSet
+				ps.add(rowPurpose(bsrc, cp.AbilityIndex))
+				if !p.purposePriced(ps) {
+					return emptyActivation, "activate: it only helps an opponent's permanent"
+				}
+			}
 		}
 		// #7448: a prevention shield's pick of an opponent's permanent, or
 		// of an opponent, helps that opponent (prevent_shield_pick.go).
@@ -1793,6 +1811,11 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 	// (ward_cast.go).
 	if p.castWardCountered(st, m, cp, targets) {
 		return wardCountered, "cast declined: its target's ward would counter it"
+	}
+	// #9414: nor its pick's ward, which the bot would not pay
+	// (ward_agrees.go).
+	if p.castWardDeclined(st, m, card, targets) {
+		return wardCountered, "cast declined: its target's ward asks for more life than it is worth"
 	}
 	// #7027: a counter at a spell that can't be countered (uncounterable.go).
 	if p.uncounterableDeclined(st, targets, castEntry) {

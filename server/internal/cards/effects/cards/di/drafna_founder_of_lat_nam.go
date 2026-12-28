@@ -16,8 +16,8 @@ import (
 // (so the copy is made only while that spell is still there, CR 608.2b);
 // the copy is controlled by Drafna's controller (CR 707.10), and a copy of
 // a permanent spell becomes a token as it resolves (CR 707.10b). The
-// copy's targets, if it has any (an artifact Aura), may be changed
-// (CR 707.10c).
+// copy keeps the spell's targets, if it has any (an artifact Aura): the card
+// doesn't say new ones may be chosen (CR 707.10c).
 //
 // No simplification.
 func init() {
@@ -37,7 +37,7 @@ func init() {
 				Cost:    effects.Plus(effects.ManaCost("{3}"), effects.TapCost()),
 				Targets: effects.TargetSpell("target artifact spell you control", effects.Artifact(), effects.YouControl()),
 				Purpose: effects.ForTargets(effects.CopiesTarget(0)), // #6758
-				Effect:  effects.CopyTargetedSpell,
+				Effect:  effects.CopyTargetedSpellKeepingTargets,
 			},
 		},
 	})

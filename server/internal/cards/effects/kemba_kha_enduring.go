@@ -69,11 +69,8 @@ func KembaOrAnotherCatEntered(ev game.Event, source *game.Card, _ game.Character
 // kembaAttachToEntered attaches each still-legal Equipment target to the
 // creature that caused the trigger.
 func kembaAttachToEntered(g *game.Game, item *game.StackItem) error {
-	if item.Trigger == nil {
-		return nil
-	}
-	host := item.Trigger.Event.CardID
-	if z := g.FindCardZoneForEffect(host); z == nil || z.Kind != game.ZoneBattlefield {
+	host, ok := TriggeringObjectStillHere(g, item)
+	if !ok {
 		return nil
 	}
 	ctx := NewContext(g, item)

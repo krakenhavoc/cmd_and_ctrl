@@ -41,7 +41,7 @@ var s82OldB453NemesisTrapCopy = CardTail("nemesis-trap/copy", func(ctx *Context,
 		return nil
 	}
 	return TrekB40CreateCopyExiledAtNextEndStep(ctx, ctx.Controller(), o.IDs[0], func(*game.Card) {},
-		"Nemesis Trap — exile the token")
+		"Nemesis Trap")
 })
 
 // S82OldB453DestroyThenTapOthers is Dread Cacodemon's "destroy all creatures

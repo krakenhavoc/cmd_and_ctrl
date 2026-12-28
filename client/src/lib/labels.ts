@@ -231,7 +231,7 @@ export const LABEL_SPECS = {
   yourHand: label({
     name: "your hand",
     kind: "aria",
-    role: "generic",
+    role: "region",
     owners: [`${BOARD}Hand.svelte`],
     doc: "the viewer's hand; the tutorial's read-hand, play-land and cast-creature steps anchor here",
   }),
@@ -1197,7 +1197,7 @@ export const LABEL_SPECS = {
     kind: "text",
     role: "button",
     owners: [`${BOARD}ActionDock.svelte`],
-    doc: "the dock's secondary, shown to the active player only (ADR 0143 §4.2, formerly Pass turn): passes for you through every step of the rest of your turn",
+    doc: "the dock's secondary, shown to the active player only (ADR 0143 §4.2, formerly Pass turn): passes for you through every step of the rest of your turn, stopping when you can answer an opponent (#9316); pressed while it runs (aria-pressed), it stops",
   }),
   sandboxPassTurn: label({
     name: "Skip to next turn (sandbox)",

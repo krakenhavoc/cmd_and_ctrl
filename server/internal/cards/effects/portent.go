@@ -23,7 +23,7 @@ import (
 // "You may have that player shuffle" comes AFTER the order, in the
 // put_in_library's Then — the caster decides having seen the cards —
 // and the shuffle clears every knower in that library. The draw is a
-// CR 603.7 delayed trigger at the next upkeep at the table, whoever's
+// CR 603.7 delayed trigger at the next turn's upkeep, whoever's
 // it is ("the next turn's upkeep", Arcane Denial's reading), and is
 // scheduled whether or not the look found anything.
 //
@@ -36,9 +36,10 @@ func init() {
 		Targets:      TargetPlayer("target player"),
 		OnResolve: func(item *game.StackItem, ctx *Context) error {
 			if err := (ScheduleDelayedTrigger{
-				At:    game.StepUpkeep,
-				Label: "Portent — draw a card",
-				Body:  PortentDrawBody,
+				At:            game.StepUpkeep,
+				AfterThisTurn: true,
+				Label:         "Portent — draw a card",
+				Body:          PortentDrawBody,
 			}).Apply(ctx); err != nil {
 				return err
 			}

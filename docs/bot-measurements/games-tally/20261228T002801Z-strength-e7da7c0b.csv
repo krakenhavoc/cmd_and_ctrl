@@ -1,0 +1,2 @@
+date,tool,rev,table,seats,games,estimate,note
+2026-12-28T00:28:01Z,strength,fe472e0d8907,"izzet-spellslinger,otc-quick-draw,otc-desert-bloom,otc-most-wanted",4,48,0,heuristic vs heuristic-without:HoldCastFuel

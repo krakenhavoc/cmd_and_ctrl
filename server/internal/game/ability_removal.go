@@ -92,6 +92,11 @@ package game
 //     arrived. That is why `AbilitiesRemoved` is one bool and not a
 //     timestamp: there is no ordering question left to ask.
 //
+// Ward granted by ANOTHER object is in neither place: the granting object
+// carries the trigger (effects.WardGranted), so the bucket has nothing to
+// sort. GrantLostToAbilityRemovalForEffect below asks the same timestamp
+// question for it.
+//
 // The one ordering that IS asked is between removal effects
 // themselves, and the layer-6 sort answers that too: see
 // applyLayerLocked, which skips an effect whose source has already
@@ -173,6 +178,32 @@ func catalogAbilityKeyOf(c *Card) string {
 // trigger is judged on what the permanent looked like when it was
 // still there.
 func (c Card) HasLostAllAbilities() bool { return c.lostAllAbilities() }
+
+// GrantLostToAbilityRemovalForEffect reports whether an ability that
+// `source` grants to `target` is gone because a layer-6 effect removed
+// target's abilities after the grant (CR 613.1f, 613.7, #9402): Turn to Frog
+// on a creature already wearing Lavaspur Boots. It is for a grant the layers
+// don't hold, which is a granted ward; granted keywords and bundles are
+// ordered by the layer-6 sort itself.
+//
+// The grant has its source's timestamp (CR 613.7a): when the source last
+// entered, became attached or was turned face up or down, and for an emblem,
+// a scheme or a plane when it entered the command zone or was turned up (CR
+// 613.7d, 613.7h), which EnteredBattlefieldAt also holds. An equal timestamp
+// is one object that removes and grants ("loses all other abilities and has
+// ward"), and the grant stays.
+//
+// False when target is the source: a permanent's own ability is lost with
+// AbilitiesRemoved, and one it gained after the loss is newer than its own
+// timestamp.
+//
+// Caller must hold g.mu (the trigger harvest does), with the layers fresh.
+func (g *Game) GrantLostToAbilityRemovalForEffect(target, source *Card) bool {
+	if target == nil || source == nil || target.effective == nil || target.InstanceID == source.InstanceID {
+		return false
+	}
+	return source.layerTimestamp() < target.effective.AbilitiesRemovedAt
+}
 
 // lostAllAbilities is HasLostAllAbilities on a pointer receiver, for the
 // reason faceDownPermanent gives (#1498).

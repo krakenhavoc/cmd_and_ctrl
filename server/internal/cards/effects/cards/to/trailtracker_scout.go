@@ -39,10 +39,11 @@ func init() {
 			Label:    "Add one mana of any color",
 		}},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(
+			effects.TriggerWithPurpose(effects.Targeting(
 				effects.WheneverYouExpend(8, "Trailtracker Scout — return up to one target permanent card from your graveyard to your hand",
 					effects.ReturnFirstLegalGraveyardTargetToHand),
 				effects.TargetCardInGraveyard("up to one target permanent card from your graveyard", effects.YouOwn(), effects.Permanent()).WithCount(0, 1)),
+				effects.ForTargets(effects.ToHandTarget(0))), // #6699
 		},
 	})
 }

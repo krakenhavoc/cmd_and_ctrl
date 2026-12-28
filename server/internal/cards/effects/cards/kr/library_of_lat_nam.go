@@ -15,7 +15,7 @@ import (
 // The opponent chooses the bullet as the spell is cast (CR 700.2e,
 // OpponentChoosesOne), and the caster picks which opponent when there is
 // more than one. The first bullet is a CR 603.7 delayed trigger at the
-// very next upkeep at the table, whoever's turn it is ("the next turn's",
+// next turn's upkeep, whoever's turn it is ("the next turn's",
 // not "your next"), controlled by the caster (CR 603.7d). The second is
 // Demonic Tutor's search.
 //
@@ -32,9 +32,10 @@ func init() {
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			if ctx.HasMode(0) {
 				return effects.ScheduleDelayedTrigger{
-					At:    game.StepUpkeep,
-					Label: "Library of Lat-Nam — draw three cards",
-					Body:  libraryOfLatNamDrawBody,
+					At:            game.StepUpkeep,
+					AfterThisTurn: true,
+					Label:         "Library of Lat-Nam — draw three cards",
+					Body:          libraryOfLatNamDrawBody,
 				}.Apply(ctx)
 			}
 			if !ctx.HasMode(1) {

@@ -13,7 +13,8 @@ import (
 //	 toward your devotion to red.)"
 //
 // X is counted as the trigger resolves, from the Aura's controller's permanents
-// (CR 700.5), as Theros' gods count it.
+// (CR 700.5), as Theros' gods count it. "It" is the creature that attacked,
+// wherever the Aura is by then.
 func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "d08117ec-e6ec-4c63-91d4-1bda59446c54",
@@ -25,11 +26,11 @@ func init() {
 			effects.WheneverEnchantedCreatureAttacks("Thunderous Might — it gets +X/+0 until end of turn, where X is your devotion to red",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
-					host, ok := effects.EnchantedCreatureAsItResolves(ctx)
+					attacker, ok := effects.TriggeringObjectStillHere(g, item)
 					if !ok {
 						return nil
 					}
-					return effects.BoostUntilEOT{Target: host, Power: effects.DevotionToColors(g, item.Controller, "R"),
+					return effects.BoostUntilEOT{Target: attacker, Power: effects.DevotionToColors(g, item.Controller, "R"),
 						Label: "Thunderous Might — +X/+0"}.Apply(ctx)
 				}),
 		},

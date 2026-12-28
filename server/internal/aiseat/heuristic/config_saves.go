@@ -248,6 +248,18 @@ type SaveConfig struct {
 	// Grasp it had just cast. Its last life is still refused. On in
 	// DefaultConfig; off in BaselineConfig.
 	WardPaysForRemoval bool
+	// WardPaysForHarm prices a ward's confirm the same way when what it
+	// guards against is the bot's own Aura, or the enters trigger of a
+	// permanent that declares enters_destroys (Kenrith's Transformation,
+	// Spine of Ish Sah; ward_agrees.go, #9414). It needs WardPaysForRemoval.
+	// On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:WardPaysForHarm`.
+	WardPaysForHarm bool
+	// CastReadsWardAnswer declines a cast at a permanent whose ward asks for
+	// life the bot would then not pay (ward_agrees.go, #9414). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:CastReadsWardAnswer`.
+	CastReadsWardAnswer bool
 	// FaceDownWard reads the ward {2} a face-down disguised or cloaked
 	// permanent has (CR 702.168a, CR 701.58a) in PriceUnpaidWard's
 	// test (ward_targets.go, #7099): its view shows no ward row, so a
@@ -382,6 +394,9 @@ func saveDefaults(c *SaveConfig) {
 	c.WardPaysToSurvive = true
 	// #7830 (ward_own_removal.go).
 	c.WardPaysForRemoval = true
+	// #9414 (ward_agrees.go).
+	c.WardPaysForHarm = true
+	c.CastReadsWardAnswer = true
 	// #7099: a face-down disguised or cloaked permanent has ward {2}.
 	c.FaceDownWard = true
 	c.ProtectionReadsCombat = true
@@ -464,6 +479,8 @@ func saveBaseline(c *SaveConfig) {
 	c.PriceUnpaidWard = false
 	c.WardPaysToSurvive = false
 	c.WardPaysForRemoval = false
+	c.WardPaysForHarm = false
+	c.CastReadsWardAnswer = false
 	c.FaceDownWard = false
 	c.ProtectionReadsCombat = false
 	c.WardCostReadsRow = false

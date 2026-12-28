@@ -45,7 +45,7 @@ func init() {
 			Cost:         effects.Plus(effects.ManaCost("{2}{R}"), effects.ExileThis()),
 			Zones:        []game.ZoneKind{game.ZoneGraveyard},
 			SorcerySpeed: true,
-			Effect:       effects.TrekB18TokenCopyOfThisSacrificedAtNextEndStep("Tasha Yar, Out of Time — sacrifice the token"),
+			Effect:       effects.TrekB18TokenCopyOfThisSacrificedAtNextEndStep("Tasha Yar, Out of Time"),
 		}},
 	})
 }

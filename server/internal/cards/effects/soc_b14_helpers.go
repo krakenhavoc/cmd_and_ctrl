@@ -192,6 +192,7 @@ func SocB14CopyThatSpellOrAbility(ctx *Context) error {
 			ItemID:           ev.StackItemID,
 			Controller:       ctx.Controller(),
 			ChooseNewTargets: true,
+			FromLastKnown:    true,
 		}.Apply(ctx)
 	}
 	return nil

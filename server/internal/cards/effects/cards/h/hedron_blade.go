@@ -27,12 +27,15 @@ func init() {
 			effects.On(game.EventBecomesBlocked, effects.S82OldB314BlockedByColorless,
 				"Hedron Blade — equipped creature gains deathtouch until end of turn",
 				func(g *game.Game, item *game.StackItem) error {
-					ctx := effects.NewContext(g, item)
+					creature, ok := effects.TriggeringPermanentHere(g, item)
+					if !ok {
+						return nil
+					}
 					return effects.GrantKeywordUntilEOT{
-						Target:   ctx.Trigger().Event.CardID,
+						Target:   creature,
 						Keywords: []string{"deathtouch"},
 						Label:    "Hedron Blade — deathtouch",
-					}.Apply(ctx)
+					}.Apply(effects.NewContext(g, item))
 				}),
 		},
 		Activated: []effects.ActivatedAbility{effects.EquipAbility("{2}")},

@@ -63,14 +63,8 @@ var warrenWeirdingSacrificed = effects.RunThen("prompt-run/s82-old-d062-warren-w
 	if !wasGoblin {
 		return nil
 	}
-	cursor := effects.B25LastEventSeq(ctx.Game)
-	if err := (effects.CreateToken{Controller: victim, Template: effects.TokenCard("1/1 black Goblin Rogue"), N: 2}).Apply(ctx); err != nil {
-		return err
-	}
-	for _, id := range effects.B27TokensCreatedByAfter(ctx.Game, victim, cursor) {
-		if err := (effects.GrantKeywordUntilEOT{Target: id, Keywords: []string{"haste"}, Label: "Warren Weirding — haste until end of turn"}).Apply(ctx); err != nil {
-			return err
-		}
-	}
-	return nil
+	return effects.CreateToken{
+		Controller: victim, Template: effects.TokenCard("1/1 black Goblin Rogue"), N: 2,
+		Then: effects.WithTheTokens{Card: "Warren Weirding", Gain: []string{"haste"}, UntilEOT: true}.Then(ctx, victim),
+	}.Apply(ctx)
 })

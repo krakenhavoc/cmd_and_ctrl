@@ -25,7 +25,7 @@ func init() {
 		Name:         "Deathgazer",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventBlock, effects.S82OldB614FoeIsNonblack, label, effects.S82OldB614DestroyTheFoeAtEndOfCombat(label)),
+			effects.PinBlockFoe(effects.On(game.EventBlock, effects.S82OldB614FoeIsNonblack, label, effects.S82OldB614DestroyTheFoeAtEndOfCombat(label))),
 		},
 	})
 }

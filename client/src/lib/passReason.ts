@@ -34,9 +34,11 @@
 
 import type { DockRequest } from "./dock";
 import { L } from "./labels";
-import type { AutopassGates, AutopassVerdict } from "./autopassDecision";
-import { isBluff } from "./autopassDecision";
-import type { PlayerView } from "./protocol";
+import type { AutopassGates, AutopassStop, AutopassVerdict } from "./autopassDecision";
+import { autopassStop, isBluff } from "./autopassDecision";
+import { findCardView } from "./commanderReturn";
+import type { GameView, PlayerView } from "./protocol";
+import { hasMatchedResponse, hasResponse, type ResponseCategories } from "./responseWindow";
 import { stepLabel } from "./turn";
 
 // ---- the wording ------------------------------------------------------------
@@ -75,8 +77,11 @@ export const NO_BLOCKS_PASS_REASON = "no blocks declared";
 /** The reason for the empty declaration the "No attacks" setting sends (#3586). */
 export const NO_ATTACKS_PASS_REASON = "no attacks, by your setting";
 
-/** The reason a direct click (Next, the key, End turn's pass) logs. */
+/** The reason a direct click (Next, the key) logs. */
 export const MANUAL_PASS_REASON = "you passed";
+
+/** #9316: End turn's passes, the press itself and the ones that follow. */
+export const END_TURN_PASS_REASON = "ending your turn";
 
 /**
  * autopassReason says why autopassDecision(g) returned "pass", in the
@@ -84,8 +89,10 @@ export const MANUAL_PASS_REASON = "you passed";
  * of "pass"; for anything else it still returns a sentence, never "".
  */
 export function autopassReason(g: AutopassGates): string {
-  // Rule 4: Skip to my turn passes everything.
-  if (g.autopassToggle) return "skipping to your turn";
+  // Rule 4: End turn, then Skip to my turn, which passes everything. End
+  // turn past an opponent's item is worded as Smart's pass, below.
+  if (g.endingTurn && (g.stackEmpty || g.ownsEveryStackItem)) return END_TURN_PASS_REASON;
+  if (g.autopassToggle && !g.endingTurn) return "skipping to your turn";
   if (!g.stackEmpty) {
     if (g.ownsEveryStackItem) return "everything on the stack is yours";
     if (g.topIsOwnTrigger) return OWN_TRIGGER_FIRST_PASS_REASON;
@@ -121,11 +128,147 @@ export function timedPassReason(
   g: AutopassGates,
 ): string {
   if (isBluff(verdict)) return BLUFF_PASS_REASON;
-  if (kind === "hold" && !g.stackEmpty && !g.ownsEveryStackItem && !g.autopassToggle) {
+  if (
+    kind === "hold" &&
+    !g.stackEmpty &&
+    !g.ownsEveryStackItem &&
+    (!g.autopassToggle || g.endingTurn)
+  ) {
     if (g.heldUnmatchedAnswer) return `stack hold ended, ${UNMATCHED_ANSWER_PASS_REASON}`;
     return g.heldValueInstant ? `stack hold ended, ${VALUE_INSTANT_PASS_REASON}` : HOLD_PASS_REASON;
   }
   return autopassReason(g);
+}
+
+// ---- why it stopped (#9320) ---------------------------------------------------
+
+/**
+ * The longest stop line. The narrowest dock (300px) fits about this much on
+ * one line, and a second line would make the dock jump. A reason too long
+ * for it falls back to its shorter wording.
+ */
+export const STOP_LINE_MAX = 44;
+
+/** The line while an answer is held and its cards do not fit. */
+const CAN_RESPOND_REASON = "you can respond";
+
+/** What a stop says: wordings from fullest to shortest, or why it says nothing. */
+type StopWords = readonly [string, ...string[]] | { silent: string };
+
+/**
+ * stopWords words each gate that can stop the viewer. `silent` is the reason
+ * there is no line, for a stop the screen already explains or one that would
+ * be noise.
+ */
+function stopWords(why: AutopassStop, g: AutopassGates, cards: readonly string[]): StopWords {
+  const step = stepLabel(g.step);
+  // "End" and "Draw" alone read as verbs.
+  const at = g.step === "end" || g.step === "draw" ? `${step} step` : step;
+  // The viewer's own main phase with something to play is why they are here,
+  // not something that interrupted them.
+  const ownPlays =
+    g.viewerIsActive &&
+    g.stackEmpty &&
+    g.hasPlay &&
+    (g.step === "precombat_main" || g.step === "postcombat_main");
+  switch (why) {
+    case "no-priority":
+      return { silent: "nothing waits on the viewer" };
+    case "table-busy":
+      return { silent: "opening hands, a finished game or another player in the seat" };
+    case "prompt":
+      return { silent: "the prompt is on screen, or the status line names who is answering" };
+    case "picking":
+      return { silent: "the player opened the pick" };
+    case "loop":
+    case "loop-demo":
+      return { silent: "the status line is about the loop" };
+    case "bluff":
+      return { silent: 'the status line says "bluffing"' };
+    case "no-step":
+      return { silent: "there is no step to name" };
+    case "off":
+      return { silent: "Off stops at every window, so a line would never leave" };
+    case "blocks":
+      return ["you can block"];
+    case "attacks":
+      return ["an attack to decide"];
+    case "free-cast":
+      return ["you have a free cast to use"];
+    case "miracle":
+      return ["you can cast your miracle card"];
+    case "undone":
+      return ownPlays ? { silent: "their own main phase, with plays to make" } : ["you used Undo"];
+    case "pin":
+      return [`your ${at} pin`];
+    case "hold-on":
+      return ["hold is on"];
+    case "own-stack":
+      return ["your own stack, by your setting"];
+    case "careful":
+      return ["Careful mode"];
+    case "response":
+    case "matched":
+      return cards.length === 1 || cards.length === 2
+        ? [`you can use ${cards.join(" or ")}`, CAN_RESPOND_REASON]
+        : [CAN_RESPOND_REASON];
+    case "step-stop":
+      if (ownPlays) return { silent: "their own main phase, with plays to make" };
+      return g.viewerIsActive
+        ? [`your ${at} stop`]
+        : [`your stop on opponents' ${at}`, `your ${at} stop`];
+  }
+}
+
+/**
+ * autopassStopLine says why auto-pass stopped the viewer, from the gate the
+ * decision itself stopped at. Null when it did not stop, or when the viewer
+ * does not hold priority. "" is a stop with deliberately nothing to say: the
+ * line about the last pass still goes.
+ *
+ * `cards` names what the viewer could respond with (responseCards). It is
+ * asked for only when the line would use it. The line is drawn in the
+ * viewer's own dock and is not sent or logged.
+ */
+export function autopassStopLine(
+  g: AutopassGates,
+  cards: (matchedOnly: boolean) => readonly string[] = () => [],
+): string | null {
+  const why = autopassStop(g);
+  if (why === null || why === "no-priority") return null;
+  const names = why === "response" || why === "matched" ? cards(why === "matched") : [];
+  const words = stopWords(why, g, names);
+  if ("silent" in words) return "";
+  // The passes the player asked for go on once this is dealt with. End turn
+  // decides first when both are on.
+  const lead = g.endingTurn ? "End turn paused" : g.autopassToggle ? "Skip paused" : "Stopped";
+  const lines = words.map((w) => `${lead}: ${w}`);
+  return lines.find((l) => l.length <= STOP_LINE_MAX) ?? lines[lines.length - 1]!;
+}
+
+/**
+ * responseCards names the cards the viewer could respond with, each once, as
+ * the gates count a response: hasResponse, asked of one move at a time. It
+ * stops at three, which is already more than the line names. Empty when a
+ * response has no card the viewer can see.
+ */
+export function responseCards(
+  view: GameView | null | undefined,
+  me: string | null,
+  cats: ResponseCategories,
+  matchedOnly: boolean,
+): string[] {
+  const names: string[] = [];
+  const counts = matchedOnly ? hasMatchedResponse : hasResponse;
+  for (const m of view?.legal_moves ?? []) {
+    const name = findCardView(view!, m.source)?.name;
+    if (name && names.includes(name)) continue;
+    if (!counts({ ...view!, legal_moves: [m] }, me, cats)) continue;
+    if (!name) return [];
+    names.push(name);
+    if (names.length > 2) break;
+  }
+  return names;
 }
 
 // ---- the notice -------------------------------------------------------------
@@ -221,4 +364,13 @@ export function passNoticeRequest(
         ]
       : undefined,
   };
+}
+
+/**
+ * stopNoticeRequest is the stop line as a dock request, in the pass chip's
+ * place and under its name. It has no Undo: nothing was done. `live` is true
+ * only until the line has been on screen once (AutoPassNotice.svelte).
+ */
+export function stopNoticeRequest(text: string, live: boolean): DockRequest {
+  return { rank: "step", label: L.autoPassNotice, question: text, live };
 }

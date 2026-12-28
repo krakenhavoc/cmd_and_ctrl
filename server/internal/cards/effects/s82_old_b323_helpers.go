@@ -1,8 +1,6 @@
 package effects
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
@@ -15,13 +13,10 @@ import (
 // on the stack, so one that has left the battlefield still deals it (CR 608.2h).
 func OldB323DamageToTheBlocker(n int) Effect {
 	return func(g *game.Game, item *game.StackItem) error {
-		if item.Trigger == nil {
-			return nil
-		}
 		ctx := NewContext(g, item)
 		ref, ok := ctx.SourceRef()
-		blocker := item.Trigger.Event.CardID
-		if !ok || blocker == uuid.Nil {
+		blocker, here := TriggeringPermanentHere(g, item)
+		if !ok || !here {
 			return nil
 		}
 		return DealDamage{SourceObject: &ref, Target: blocker, Amount: n}.Apply(ctx)

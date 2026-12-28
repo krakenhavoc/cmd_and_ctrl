@@ -23,7 +23,8 @@ import (
 // The trigger is Rings of Brighthearth's copy without the {2}: the
 // ability to copy is the triggering event's StackItemID, read at
 // resolution, while the ability is still on the stack beneath it
-// (CR 603.3b). The copy is created, not activated (CR 707.10), so
+// (CR 603.3b), or as it last existed there if it was countered in
+// response (CR 608.2h). The copy is created, not activated (CR 707.10), so
 // it pays no loyalty, does not count toward CR 606.3, and does not
 // trigger this again. A copy keeps the original's grantor, so a
 // copied Teferi's Talent −12 is still that Talent's emblem.
@@ -73,5 +74,5 @@ func rowansTalentCopy(g *game.Game, item *game.StackItem) error {
 	if ability == uuid.Nil {
 		return nil
 	}
-	return effects.CopyAbility{ItemID: ability, ChooseNewTargets: true}.Apply(ctx)
+	return effects.CopyAbility{ItemID: ability, ChooseNewTargets: true, FromLastKnown: true}.Apply(ctx)
 }

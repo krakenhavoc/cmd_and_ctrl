@@ -22,8 +22,8 @@ import (
 // lies in the graveyard (a token, which ceases to exist, gets nothing, and a
 // card that has left the graveyard is a new object and gets nothing, CR 400.7).
 // A perpetual grant is on offer from the graveyard (game.abilityGrantsOf), where
-// this one functions: its X is the exiled card's own power, with its perpetual
-// changes. A blitzed Devourer sacrificed at the end step triggers it too.
+// this one functions: its X is the card's own power as it last existed in the
+// graveyard (CR 608.2h), with its perpetual changes. A blitzed Devourer sacrificed at the end step triggers it too.
 //
 // No simplification.
 func init() {
@@ -60,20 +60,15 @@ func init() {
 	})
 }
 
-// effluenceDevourerOoze creates the X/X Ooze, X the exiled card's power.
+// effluenceDevourerOoze creates the X/X Ooze, X the power the exiled card had in the graveyard.
 func effluenceDevourerOoze(g *game.Game, item *game.StackItem) error {
-	x := 0
-	if c, ok := g.LookupCardForEffect(item.SourceCardID); ok {
-		x = c.Effective().Power
-	}
-	if x < 0 {
-		x = 0
-	}
+	ctx := effects.NewContext(g, item)
+	x := ctx.ExiledSourcePower()
 	return effects.CreateToken{Controller: item.Controller, Template: game.Card{
 		Name:      "Ooze",
 		TypeLine:  "Token Creature — Ooze",
 		Colors:    []string{"G"},
 		Power:     x,
 		Toughness: x,
-	}, N: 1}.Apply(effects.NewContext(g, item))
+	}, N: 1}.Apply(ctx)
 }

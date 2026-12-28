@@ -27,9 +27,9 @@ import (
 func init() {
 	const oracle = "b0d66546-c6a3-4052-b86e-98c3c2ab44b3"
 	pair := func(label string, n int) game.TriggeredAbility {
-		return effects.On(game.EventBlock, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
+		return effects.PinBlockFoe(effects.On(game.EventBlock, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 			return effects.SkewerSlingerFoe(ev, source.InstanceID) != uuid.Nil
-		}, label, effects.OldB287PokesFoe(n))
+		}, label, effects.OldB287PokesFoe(n)))
 	}
 	effects.Register(effects.Spec{
 		OracleID:     oracle,

@@ -511,6 +511,12 @@ type BodyConfig struct {
 	// #7532). On in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-copypaysblind`.
 	CopyPaymentReadsTargets bool
+	// EnergyBuysUsableJumpStart declines a may-pay of the bot's own energy
+	// that gives a graveyard card jump-start (Filigree Racer) when its hand
+	// is empty or it has the mana for no such card this turn
+	// (idle_energy_payment.go, #9416). Off (the baseline and the arena's
+	// `heuristic-without:EnergyBuysUsableJumpStart`) it always pays.
+	EnergyBuysUsableJumpStart bool
 	// SuspectSkipsSuspected prices a suspect pick (Nelly Borca) at an
 	// opposing creature that is already suspected at nothing: it can't
 	// become suspected again (CR 701.60d) (ward_targets.go, #7534). On in
@@ -1107,6 +1113,8 @@ func bodyDefaults(c *BodyConfig) {
 	c.CommanderCapCounters = true
 	// #7532: no copy payment with nothing worth copying.
 	c.CopyPaymentReadsTargets = true
+	// #9416: no energy for a jump-start it can't use.
+	c.EnergyBuysUsableJumpStart = true
 	// #7534: no suspect at a creature already suspected.
 	c.SuspectSkipsSuspected = true
 	// #6665: Twitching Doll's Spiders by their size.
@@ -1334,6 +1342,7 @@ func bodyBaseline(c *BodyConfig) {
 	c.PriceCopyRetargets = false
 	c.CommanderCapCounters = false
 	c.CopyPaymentReadsTargets = false
+	c.EnergyBuysUsableJumpStart = false
 	c.SuspectSkipsSuspected = false
 	c.PriceCountedTokens = false
 	c.SacrificeReadsCountedTokens = false

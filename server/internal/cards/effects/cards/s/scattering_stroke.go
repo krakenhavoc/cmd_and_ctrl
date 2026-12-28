@@ -13,7 +13,7 @@ import (
 //	 of your next main phase, you may add an amount of {C} equal to that
 //	 spell's mana value."
 //
-// Mana Drain's refund (the same "your next main phase" step pick and the same
+// Mana Drain's refund (AtYourNextMainPhase and the same
 // delayed body) behind a clash: the spell's mana value is read while it is
 // still on the stack (CR 202.3e) and BEFORE it is countered, then rides the
 // clash's continuation as its number. A spell that can't be countered is still
@@ -55,11 +55,5 @@ var scatteringStrokeClashed = effects.CardTail("then/scattering-stroke-clashed",
 	if !effects.WonTheClash(o) || mv <= 0 {
 		return nil
 	}
-	return effects.ScheduleDelayedTrigger{
-		At:                 effects.ManaDrainNextMainPhaseStep(ctx.Game, ctx.Controller()),
-		ControllerTurnOnly: true,
-		Label:              "Scattering Stroke — add {C} × " + strconv.Itoa(mv),
-		Body:               effects.ManaDrainRefundBody,
-		Params:             game.EffectParams{Amount: mv},
-	}.Apply(ctx)
+	return effects.AtYourNextMainPhase("Scattering Stroke — add {C} × "+strconv.Itoa(mv), effects.ManaDrainRefundBody, game.EffectParams{Amount: mv}).Apply(ctx)
 })

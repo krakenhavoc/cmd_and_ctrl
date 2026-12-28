@@ -405,8 +405,13 @@ func Ward(cost WardCost, label string) game.TriggeredAbility {
 // granting object, so "you control" is the same
 // `target.Controller == source.Controller` an anthem uses.
 //
-// Three details that are the rule rather than defensive coding:
+// Four details that are the rule rather than defensive coding:
 //
+//   - The rules do make the grant a layer 6 effect (CR 613.1f), so a
+//     permanent that lost all abilities after it has no ward, and one
+//     that lost them before it does (CR 613.7). Nothing being written
+//     onto the permanent, the timestamps are compared here
+//     (game.GrantLostToAbilityRemovalForEffect, #9402).
 //   - The candidate must be a BATTLEFIELD permanent. Ward is a
 //     permanent's ability (CR 702.21a), and EventBecomesTarget is
 //     emitted for spells on the stack and cards in graveyards too, so
@@ -459,6 +464,11 @@ func WardGranted(cost WardCost, label string, grants func(target *game.Card, g *
 					continue
 				}
 				if !grants(warded, g, source) || !g.IsOpponent(warded.Controller, ev.Actor) {
+					return false
+				}
+				// #9402: the grant is a layer 6 effect, so a creature
+				// that lost its abilities after it has no ward.
+				if g.GrantLostToAbilityRemovalForEffect(warded, source) {
 					return false
 				}
 				// CR 702.21 + Nowhere to Run (#1560): "ward abilities of

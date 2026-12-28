@@ -67,6 +67,7 @@
   import {
     PILE_CARD_MAX_W,
     PILE_PEEK_MAX,
+    PILE_PENDING_ROWS_MAX,
     PILE_SHRUNK_W,
     cascadeLayout,
     pileDepth,
@@ -528,7 +529,10 @@
   {#if showPending}
     <div class="waiting" role="group" aria-label="waiting to go on the stack">
       <span class="waiting-label" aria-hidden="true">waiting to go on the stack</span>
-      <ul>
+      <ul
+        class:capped={model.pendingTriggers.length > PILE_PENDING_ROWS_MAX}
+        style:--rows={PILE_PENDING_ROWS_MAX}
+      >
         {#each model.pendingTriggers as t (t.id)}
           <li
             class="waiting-row"
@@ -1126,6 +1130,19 @@
     display: flex;
     flex-direction: column;
     gap: 4px;
+  }
+  /* More triggers than the pile has room for scroll in the list. Half a
+     row more than `--rows` shows, so the list reads as going on; a short
+     window shows fewer. */
+  .waiting ul.capped {
+    --row-h: 14px;
+    max-height: min(calc(var(--rows) * (var(--row-h) + 4px) + var(--row-h) / 2), 16vh);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .waiting ul.capped > .waiting-row {
+    flex: 0 0 var(--row-h);
+    line-height: var(--row-h);
   }
   .waiting-row {
     display: flex;

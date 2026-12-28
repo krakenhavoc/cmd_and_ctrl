@@ -37,9 +37,8 @@ var LifeWasPaidToActivateIt = CondBoard{
 // MayPayThatLifeAgainToCopyIt is "you may pay that much life again. If
 // you do, copy that ability. You may choose new targets for the copy."
 // A player who can't pay that much life is not asked (CR 119.4,
-// CR 119.8). The ability is copied only if the life is paid, and only
-// while it is still on the stack, as every ability copy is
-// (CopyAbility).
+// CR 119.8). The ability is copied only if the life is paid, as it last
+// existed on the stack if it was countered in response (CR 608.2h).
 var MayPayThatLifeAgainToCopyIt Instruction = func(ctx *Context) error {
 	life := ctx.Trigger().Event.LifePaid
 	if life <= 0 || !CanPayLifeNow(ctx, life) {
@@ -75,6 +74,7 @@ var mayPayLifeCopyThatAbility = MayYes("confirm/pay-life-copy-that-ability", fun
 		ItemID:           ctx.Trigger().Event.StackItemID,
 		Controller:       ctx.Controller(),
 		ChooseNewTargets: true,
+		FromLastKnown:    true,
 	}.Apply(ctx)
 })
 

@@ -24,11 +24,11 @@ const (
 //
 // The choice is made as the creature enters, so there is never a moment
 // on the battlefield with the printed */* (CR 614.12): it is Frostcliff
-// Siege's anchor-word choice (ChooseOptionAsEnters) with the form's two
-// lines gated on the word, a layer 7b base power and toughness and a layer
-// 6 keyword on the creature itself. The answer is the permanent's own, so a
-// copy of it chooses again, and +1/+1 counters and anthems still apply to
-// the base.
+// Siege's prompt (ChooseOptionAsEnters), and the form chosen is written onto
+// the permanent's copiable values (EntryForms, CR 208.2b, 613.2a). So a
+// permanent already on the battlefield that becomes a copy of it is that
+// form, and one that enters as a copy of it has that form's keyword and
+// chooses again (its rulings). Counters and anthems apply on top.
 //
 // No simplification.
 func init() {
@@ -39,6 +39,13 @@ func init() {
 		PrintedKeywords: []string{game.KeywordDevoid},
 		AsEnters: effects.ChooseOptionAsEnters("Corrupted Shapeshifter",
 			corruptedShapeshifterFlier, corruptedShapeshifterWall, corruptedShapeshifterDefend),
+		EntryForms: []game.EntryForm{
+			{Word: corruptedShapeshifterFlier, SetsPT: true, Power: 3, Toughness: 3, Keywords: []string{"flying"}},
+			{Word: corruptedShapeshifterWall, SetsPT: true, Power: 2, Toughness: 5, Keywords: []string{"vigilance"}},
+			{Word: corruptedShapeshifterDefend, SetsPT: true, Power: 0, Toughness: 12, Keywords: []string{"defender"}},
+		},
+		// Read only by a permanent saved before EntryForms (#9427), which
+		// kept its word. Never removed: a restore counts the rows (#522).
 		Static: []game.StaticAbility{
 			effects.StaticWhenChosen(corruptedShapeshifterFlier, effects.GapB53SelfBasePT(3, 3, "This creature is a 3/3 creature with flying.")),
 			effects.StaticWhenChosen(corruptedShapeshifterFlier, effects.GapB53SelfKeyword("flying")),

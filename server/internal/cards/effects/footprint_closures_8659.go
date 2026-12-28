@@ -20,7 +20,7 @@ import (
 type ThisDealsDamageEqualToItsPowerToEachOpponent struct{}
 
 func (ThisDealsDamageEqualToItsPowerToEachOpponent) Apply(ctx *Context) error {
-	power := PowerNowOrLastKnown(ctx.Game, ctx.Item.SourceCardID)
+	power := SourcePowerOrLastKnown(ctx)
 	if power <= 0 {
 		return nil
 	}

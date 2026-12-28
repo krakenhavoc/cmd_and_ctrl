@@ -59,23 +59,11 @@ func TrekB40IllusionArtifactExcept(t *game.Card) {
 // trekB40CreateCopyExiledAtNextEndStep creates one token copy of `copy`
 // under `controller`, with `except` applied to its copiable values, and
 // exiles it at the beginning of the next end step (a delayed trigger on
-// that token alone, Saheeli Rai's shape). A creature that can no longer
+// that token, WithTheTokens; `card` names the card). A creature that can no longer
 // be found is not copied.
-func TrekB40CreateCopyExiledAtNextEndStep(ctx *Context, controller, copy uuid.UUID, except func(*game.Card), label string) error {
-	tmpl, ok := TokenCopyTemplate(ctx.Game, copy)
-	if !ok {
-		return nil
-	}
-	except(&tmpl)
-	made, err := ctx.Game.CreateTokensForEffect(controller, CopiedToken(tmpl), 1, game.TokenEntryOptions{})
-	if err != nil || len(made) == 0 {
-		return err
-	}
-	return ScheduleDelayedTrigger{
-		At:         game.StepEnd,
-		Controller: controller,
-		Label:      label,
-		Cards:      made,
-		Body:       ExileListedCardsBody,
+func TrekB40CreateCopyExiledAtNextEndStep(ctx *Context, controller, copy uuid.UUID, except func(*game.Card), card string) error {
+	return CreateTokenCopy{
+		Controller: controller, Copy: copy, N: 1, Except: except,
+		Then: WithTheTokens{Card: card, Exile: true}.Then(ctx, controller),
 	}.Apply(ctx)
 }

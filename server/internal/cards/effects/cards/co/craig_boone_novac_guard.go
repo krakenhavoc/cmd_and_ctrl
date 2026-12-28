@@ -64,12 +64,7 @@ var craigBooneDamageBody = game.ReflexiveBody("craig-boone/damage", func(g *game
 	if !ok {
 		return nil
 	}
-	n := 0
-	if c, found := g.LookupCardForEffect(item.SourceCardID); found && effects.OnBattlefield(g, c.InstanceID) {
-		n = c.Counters["quest"]
-	} else if info, found := g.LastKnownPermanentForEffect(item.SourceCardID); found {
-		n = info.Counters["quest"]
-	}
+	n := effects.SourceCounters(ctx, "quest")
 	if n <= 0 {
 		return nil
 	}
@@ -96,12 +91,7 @@ var craigBooneChoice = effects.OptionPickThen("option-pick/craig-boone-damage", 
 	}
 	g := ctx.Game
 	target := r.Carry[0]
-	n := 0
-	if c, ok := g.LookupCardForEffect(ctx.Item.SourceCardID); ok && effects.OnBattlefield(g, c.InstanceID) {
-		n = c.Counters["quest"]
-	} else if info, ok := g.LastKnownPermanentForEffect(ctx.Item.SourceCardID); ok {
-		n = info.Counters["quest"]
-	}
+	n := effects.SourceCounters(ctx, "quest")
 	if n <= 0 {
 		return nil
 	}
