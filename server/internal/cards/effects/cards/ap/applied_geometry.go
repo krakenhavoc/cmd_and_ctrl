@@ -16,9 +16,9 @@ import (
 // (CR 707.2) with the exception applied to them (CR 707.9): base power
 // and toughness 0/0 (a printed 0, not a `*` stand-in, as eternalize's
 // exception sets), and the creature card type and the Fractal subtype
-// added to its own. The six counters are then PUT on the token after it
-// exists, so a copy that enters through a replacement or waits on a
-// question still gets them. If the target is no longer legal the spell
+// added to its own. The six counters are then PUT on every token that
+// entered (WithTheTokens); the second step only finishes a game saved
+// before #9531. If the target is no longer legal the spell
 // does nothing (CR 608.2b).
 //
 // No simplification.
@@ -46,7 +46,6 @@ func appliedGeometryCopy(ctx *effects.Context) error {
 			continue
 		}
 		fractal := ctx.TextSubtype("Fractal")
-		ctx.RecordStep(appliedGeometryKey, nil, int(effects.B25LastEventSeq(ctx.Game)))
 		return effects.CreateTokenCopy{
 			Controller: ctx.Controller(),
 			Copy:       t.ID,
@@ -55,6 +54,7 @@ func appliedGeometryCopy(ctx *effects.Context) error {
 				tok.SetCopyExceptionPT(0, 0)
 				tok.TypeLine = effects.SocB19WithCreatureAndSubtypeInAddition(tok.TypeLine, fractal)
 			},
+			Then: effects.WithTheTokens{Card: "Applied Geometry", Counters: 6}.Then(ctx, ctx.Controller()),
 		}.Apply(ctx)
 	}
 	return nil

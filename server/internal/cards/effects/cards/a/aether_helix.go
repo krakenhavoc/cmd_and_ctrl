@@ -23,7 +23,7 @@ func init() {
 		OracleID:     "9c83979a-b354-4e20-9638-85e8f354da81",
 		Name:         "Aether Helix",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, RemovesByBounce: true},
 		Targets: effects.Clauses(
 			effects.TargetPermanent("target permanent"),
 			effects.TargetCardInGraveyard("target permanent card from your graveyard", effects.YouOwn(), effects.Permanent()),

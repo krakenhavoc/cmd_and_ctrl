@@ -115,9 +115,20 @@ export function hasDeclaredAttackers(
   if (!snap || !viewerID) return false;
   if (snap.turn?.step !== "declare_attackers") return false;
   if (!isActivePlayer(snap, viewerID)) return false;
+  if (attackSettled(snap, viewerID)) return false;
   return (snap.battlefield?.cards ?? []).some(
     (c) => c.controller === viewerID && !!c.attacking_target,
   );
+}
+
+// attackSettled reports whether the viewer's team attack is past reviewing
+// (#9438). Under shared team turns each teammate gets priority again once
+// both have declared. The attack can't change then, and once someone has
+// acted since, an undo can't take it back either, so there is nothing to
+// hold for. Never true at another table.
+export function attackSettled(snap: GameView | null | undefined, viewerID: string | null): boolean {
+  if (!snap?.turn?.team_attack_declared) return false;
+  return !!snap.seats?.find((s) => s.id === viewerID)?.undo_blocked;
 }
 
 // The combat window a "Remove from combat" was made in (#672).

@@ -31,6 +31,7 @@ func init() {
 					Watches:     []game.EventKind{game.EventDealDamage},
 					AppliesTo:   effects.ThisDealtDamageToAnOpponent,
 					TargetsFrom: effects.S82OldB458TargetCreatureThatPlayerControls,
+					Purpose:     game.Purpose{RemovesByBounce: true},
 					Key:         "Arm with Aether — return target creature that player controls to its owner's hand",
 					Effect:      effects.BounceTheTargetToHand,
 				}, "Arm with Aether — return target creature that player controls to its owner's hand?"),

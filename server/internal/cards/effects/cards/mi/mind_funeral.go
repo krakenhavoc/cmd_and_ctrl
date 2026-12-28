@@ -13,10 +13,9 @@ import (
 //	 land cards are revealed. That player puts all cards revealed this way into
 //	 their graveyard."
 //
-// Mirko Vosk's reveal-and-mill with a stop at the fourth land (the run is
-// measured and announced as one reveal, then milled as one Until run, the fourth
-// land milled too). A library with fewer than four lands reveals and mills
-// everything.
+// Mirko Vosk's reveal with a stop at the fourth land: the run is announced as
+// one reveal, then exactly those cards, the fourth land included, go to the
+// graveyard. That isn't a mill. A library with fewer than four lands goes whole.
 //
 // No simplification.
 func init() {
@@ -30,7 +29,7 @@ func init() {
 			if victim == uuid.Nil {
 				return nil
 			}
-			return effects.S82OldB405MillUntilFourLands(ctx, victim)
+			return effects.RevealUntilLandsIntoGraveyard(ctx, victim, 4, game.KeyedTail{})
 		},
 	})
 }

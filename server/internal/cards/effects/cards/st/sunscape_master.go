@@ -32,6 +32,7 @@ func init() {
 			},
 			{
 				Label:   "{U}{U}, {T}: Return target creature to its owner's hand.",
+				Purpose: game.Purpose{RemovesByBounce: true},
 				Cost:    effects.Plus(effects.ManaCost("{U}{U}"), effects.TapCost()),
 				Targets: effects.TargetCreature("target creature"),
 				Effect:  effects.BounceTheTargetToHand,

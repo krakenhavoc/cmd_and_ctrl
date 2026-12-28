@@ -43,6 +43,24 @@ describe("planRows", () => {
   it("reads a Treasure as tap + sacrifice", () => {
     expect(paymentOf({ card_id: "t", tap: true, sacrifice: true })).toBe("tap_sacrifice");
   });
+
+  // #8934: Abyssal Lotus is tapped and exiled from the battlefield, so
+  // its row is gone and is not a card from the hand.
+  it("reads an Abyssal Lotus as tap + exile, gone, and not from the hand", () => {
+    const rows = planRows(
+      {
+        ok: true,
+        cost: "{B}{B}{B}",
+        plan: ["lotus"],
+        sources: [
+          { card_id: "lotus", name: "Abyssal Lotus", zone: "battlefield", tap: true, exile: true },
+        ],
+      },
+      nameOf,
+    );
+    expect(rows.map((r) => [r.payment, r.gone, r.fromHand])).toEqual([["tap_exile", true, false]]);
+    expect(planSummary(rows)).toBe("Exiles Abyssal Lotus.");
+  });
 });
 
 describe("planSummary", () => {

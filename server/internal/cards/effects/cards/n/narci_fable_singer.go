@@ -20,8 +20,8 @@ import (
 // was sacrificed (CR 603.10a), so an enchantment creature counts. The
 // chapter trigger is Tom Bombadil's: it watches the resolve event of an
 // ability that was put on the stack for the Saga's final chapter (CR 714.2d,
-// 714.2e), for a Saga you control (the controller it had when the chapter
-// triggered once it has left). X is that Saga's mana value, read as the
+// 714.2e), for a Saga you control (the one who last controlled it once
+// it has left, CR 608.2h). X is that Saga's mana value, read as the
 // trigger is put on the stack (the Saga may have sacrificed itself to its
 // own chapter) and carried on the item; a Saga with {X} in its cost has
 // X = 0 (CR 202.3e).
@@ -32,12 +32,8 @@ func init() {
 		"Narci, Fable Singer — each opponent loses X life and you gain X life, X that Saga's mana value", narciDrain)
 	chapter.Build = func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) *game.StackItem {
 		item := game.NewTriggeredItem(source, "Narci, Fable Singer — each opponent loses X life and you gain X life, X that Saga's mana value")
-		if tc, ok := g.ResolvingAbilityTriggerForEffect(ev.ResolvedStackItemID); ok {
-			if saga, ok := g.LookupCardForEffect(tc.Event.CardID); ok {
-				if mv, ok := saga.ParsedManaValue(); ok {
-					item.Params.Amount = mv
-				}
-			}
+		if saga, ok := g.ResolvingFinalChapterForEffect(ev.ResolvedStackItemID); ok {
+			item.Params.Amount = saga.ManaValue
 		}
 		return item
 	}
@@ -69,23 +65,8 @@ func narciFinalChapterResolved(ev game.Event, source *game.Card, _ game.Characte
 	if ev.CardID != uuid.Nil {
 		return false // a spell resolving
 	}
-	tc, ok := g.ResolvingAbilityTriggerForEffect(ev.ResolvedStackItemID)
-	if !ok || tc.Event.Kind != game.EventSagaChapter {
-		return false
-	}
-	saga, ok := g.LookupCardForEffect(tc.Event.CardID)
-	if !ok || !game.IsSaga(saga) {
-		return false
-	}
-	final := game.SagaFinalChapter(saga)
-	if final <= 0 || tc.Event.Amount != final {
-		return false
-	}
-	controller := tc.Event.Actor
-	if z := g.FindCardZoneForEffect(saga.InstanceID); z != nil && z.Kind == game.ZoneBattlefield {
-		controller = saga.Controller
-	}
-	return controller == source.Controller
+	saga, ok := g.ResolvingFinalChapterForEffect(ev.ResolvedStackItemID)
+	return ok && saga.Controller == source.Controller
 }
 
 // narciDrain is the chapter trigger's body: X is the amount stamped on the

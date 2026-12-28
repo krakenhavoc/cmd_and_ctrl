@@ -123,7 +123,10 @@ func (p *Policy) modeBulletValue(st *state, b *protocol.ModeOptionView) float64 
 			v += tv
 			continue
 		}
+		// #9477 (bounce_price.go): or only returns to hand.
+		undo := st.markBounces(p.cfg, cardRefs(clauses[i].Cards, i), func(targetRef) *protocol.PurposeView { return b.Purpose })
 		v += st.bestClausePicks(p.cfg, &clauses[i])
+		undo()
 	}
 	return v
 }

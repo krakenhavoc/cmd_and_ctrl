@@ -26,11 +26,11 @@ func init() {
 		Completeness:  effects.CompletenessFull,
 		OptionalCosts: []game.AdditionalCost{effects.Kicker("{1}{U}")},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(
+			effects.TriggerWithPurpose(effects.Targeting(
 				effects.WhenThisEntersIf(effects.AllOf(effects.ThisKickedAtLeast(1)),
 					"Urborg Emissary — kicked, return target permanent to its owner's hand",
 					effects.RetractionHelixBounceTarget),
-				effects.TargetPermanent("target permanent")),
+				effects.TargetPermanent("target permanent")), game.Purpose{RemovesByBounce: true}),
 		},
 	})
 }

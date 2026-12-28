@@ -22,9 +22,9 @@ func init() {
 		Name:         "Winter Eladrin",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(
+			effects.TriggerWithPurpose(effects.Targeting(
 				effects.WhenThisEnters("Winter Eladrin — return up to one other target creature to its owner's hand", effects.BounceTheTargetToHand),
-				effects.Another(effects.TargetCreature("up to one other target creature").WithCount(0, 1))),
+				effects.Another(effects.TargetCreature("up to one other target creature").WithCount(0, 1))), game.Purpose{RemovesByBounce: true}),
 		},
 	})
 }

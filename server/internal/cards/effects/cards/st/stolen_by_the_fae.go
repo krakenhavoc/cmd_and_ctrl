@@ -26,7 +26,7 @@ func init() {
 		OracleID:     "5bafd0e0-8bf8-4e06-a54a-81cc6cc4bdb7",
 		Name:         "Stolen by the Fae",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Tokens: 1, CreatureTokens: 1},
+		Purpose:      game.Purpose{Tokens: 1, CreatureTokens: 1, RemovesByBounce: true},
 		Targets:      effects.TargetCreature("target creature with mana value X").WithManaValueEqualsX(),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			id, ok := effects.B16FirstLegalTargetCard(ctx)

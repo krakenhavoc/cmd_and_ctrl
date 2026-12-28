@@ -70,13 +70,10 @@ var tokenReadBacksAllowed = map[string]string{
 	"you_encounter_a_beholder.go:beholderResultBody": "the free cast reads the hand, not the battlefield",
 	"zndrsplts_judgment.go:init":                     "the next player is asked about their own creatures only",
 
-	// Right in what they wait for, but they look for the Fractal or Hydra by
-	// name or type, which a copy Esix made instead doesn't have.
-	"s82_rpr_b19_helpers.go:RprB19HydraWithXCountersSteps": "claimed elsewhere (#9531): Zaxara, the Exemplary",
-	"soc_b15_helpers.go:SocB15PrimoWithLandCounters":       "claimed elsewhere (#9531): Primo, the Unbounded",
-	"soc_b19_helpers.go:socB19PutDeadCounters.Apply":       "claimed elsewhere (#9531): Ambitious Augmenter",
-	"soc_b19_helpers.go:SocB19PutCountersOnNewTokens":      "claimed elsewhere (#9531): Applied Geometry and the Fractal cards",
-	"soc_b8_helpers.go:socB8PutCountersOnNewFractals":      "claimed elsewhere (#9531): the Fractal cards",
+	// The second step of a game saved between the two, before the creation
+	// carried the counters itself (#9531).
+	"soc_b19_helpers.go:socB19PutDeadCounters.Apply":  "a later step than the creation, for old saves (Ambitious Augmenter)",
+	"soc_b19_helpers.go:SocB19PutCountersOnNewTokens": "a later step than the creation, for old saves (Applied Geometry and the Fractal cards)",
 }
 
 var (

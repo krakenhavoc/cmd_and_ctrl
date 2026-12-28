@@ -1929,6 +1929,7 @@ func (g *Game) snapshotReplacementSerials() ([]replacementSerialSnapshot, int) {
 // serials.
 func (g *Game) rebuildReplacementResumeLocked(s *replacementResumeSnapshot) *replacementResumeFrame {
 	ev := restoreReplacementEvent(&s.Event)
+	respellClauses(ev.stackItem, s.Event.StackItem, g.restoredSpellKeyLocked(ev.stackItem)) // #9635
 	if g.replacementsAppliedThisEvent == nil {
 		g.replacementsAppliedThisEvent = make(map[ReplacementEventID]map[ReplacementEffectID]bool)
 	}

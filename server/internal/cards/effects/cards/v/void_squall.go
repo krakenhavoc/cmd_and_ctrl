@@ -20,6 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "e8ca5c7e-7d8a-4e86-91ee-2d3576f9fd5d",
 		Name:            "Void Squall",
+		Purpose:         game.Purpose{RemovesByBounce: true},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{game.KeywordRebound},
 		Targets:         effects.TargetPermanent("target nonland permanent", effects.Nonland()),

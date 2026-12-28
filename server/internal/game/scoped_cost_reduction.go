@@ -53,8 +53,8 @@ const ModGraveyardSpellsCostLessForPlayer ModKind = "graveyardSpellsCostLessForP
 // every caster, or names the one caster it is narrowed to.
 const ModNamedSpellsCostLess ModKind = "namedSpellsCostLess"
 
-// NamedSpellsCostLessMod is the record's mod: spells named `name` (any face,
-// CR 201.2b), cast by any player, cost `n` less.
+// NamedSpellsCostLessMod is the record's mod: spells named `name` (the face
+// being cast, SpellOrLandHasName), cast by any player, cost `n` less.
 func NamedSpellsCostLessMod(name string, n int) Mod {
 	return Mod{Kind: ModNamedSpellsCostLess, Text: name, Amount: n}
 }
@@ -165,7 +165,7 @@ func (g *Game) appendScopedCostReductionLocked(out []boundCostModifier, q CostQu
 					Kind:  CostReduction,
 					Label: e.Label,
 					AppliesTo: func(q CostQuery) bool {
-						return (player == uuid.Nil || q.Controller == player) && CardNameMatches(q.Card, name)
+						return (player == uuid.Nil || q.Controller == player) && SpellOrLandHasName(q.Card, name)
 					},
 					Amount: func(CostQuery) int { return n },
 				}

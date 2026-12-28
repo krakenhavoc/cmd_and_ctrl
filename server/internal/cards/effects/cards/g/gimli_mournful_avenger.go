@@ -24,7 +24,7 @@ const (
 // The first line is a layer 6 grant on while the turn's creature-death
 // tally for Gimli's controller is two or more (Celebration's shape over a
 // different tally). The counter trigger counts its own resolutions this
-// turn on Gimli's per-object mark (Calix's "done this turn" note, so a
+// turn on Gimli's per-object mark (Game.NoteDoneThisTurn, so a
 // Gimli that left and came back starts from none); the third one creates
 // a CR 603.12 reflexive trigger whose target ("up to one target creature
 // you don't control") is chosen as it goes on the stack. A Gimli that has
@@ -56,7 +56,7 @@ func gimliMournfulCounter(g *game.Game, item *game.StackItem) error {
 	if err := effects.PlusOneCountersOnThis(1)(g, item); err != nil {
 		return err
 	}
-	effects.B28NoteDoneThisTurn(g, item.SourceCardID, gimliMournfulDone)
+	g.NoteDoneThisTurn(item.SourceCardID, gimliMournfulDone)
 	if g.ResolvedThisTurn(item.SourceCardID, gimliMournfulDone) != 3 {
 		return nil
 	}

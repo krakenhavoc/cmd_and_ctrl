@@ -268,6 +268,7 @@ func TestOldD065LandshaperMakesALandAnArtifactUntilEndOfTurn(t *testing.T) {
 		t.Errorf("the Forest became a creature: %v", types)
 	}
 	effectstest.AdvanceTo(t, g, game.StepCleanup)
+	effectstest.DiscardIfOwed(t, g)
 	effectstest.PassPriorityAroundTable(t, g)
 	if types := effectstest.EffectiveTypes(t, g, forest); effectstest.ContainsString(types, "Artifact") {
 		t.Errorf("the Forest is still an artifact after the turn ended: %v", types)

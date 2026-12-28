@@ -22,8 +22,8 @@ func init() {
 		Name:         "Kiri-Onna",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.WhenThisEnters("Kiri-Onna — return target creature to its owner's hand", effects.BounceTheTargetToHand),
-				effects.TargetCreature("target creature")),
+			effects.TriggerWithPurpose(effects.Targeting(effects.WhenThisEnters("Kiri-Onna — return target creature to its owner's hand", effects.BounceTheTargetToHand),
+				effects.TargetCreature("target creature")), game.Purpose{RemovesByBounce: true}),
 			effects.SokB1OnnaReturn("Kiri-Onna"),
 		},
 	})

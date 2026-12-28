@@ -33,10 +33,10 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			pantlazaEntryWatch(effects.Optional(effects.On(game.EventETB, effects.AllOf(pantlazaDinosaurEntered, pantlazaNotYetThisTurn), label,
 				func(g *game.Game, item *game.StackItem) error {
-					if effects.B28DoneThisTurn(g, item.SourceCardID, pantlazaDone) {
+					if effects.B28ItemDoneThisTurn(g, item, pantlazaDone) {
 						return nil
 					}
-					effects.B28NoteDoneThisTurn(g, item.SourceCardID, pantlazaDone)
+					effects.B28NoteDoneThisTurn(g, item, pantlazaDone)
 					ctx := effects.NewContext(g, item)
 					info, ok := ctx.TriggeringPermanent()
 					if !ok {
@@ -69,7 +69,7 @@ const pantlazaDone = "Pantlaza, Sun-Favored — discovered this turn"
 // pantlazaNotYetThisTurn keeps the trigger from being made once the
 // turn's discover has happened.
 func pantlazaNotYetThisTurn(_ game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-	return source != nil && !effects.B28DoneThisTurn(g, source.InstanceID, pantlazaDone)
+	return source != nil && !effects.B28DoneThisTurn(g, source, pantlazaDone)
 }
 
 // pantlazaEntryWatch declares the row's Dinosaur-you-control filter

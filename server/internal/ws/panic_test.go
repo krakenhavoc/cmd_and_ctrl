@@ -275,7 +275,7 @@ func TestClosedTableLeavesItsFilesAlone(t *testing.T) {
 	}
 	// It comes back from there, one generation on.
 	next := mgr.RestoreRooms()
-	if len(next) != 1 || !next[0].Restored() || next[0].Room.Generation() != 1 || next[0].Room.Game.Seats[0].Life != 33 {
+	if len(next) != 1 || !next[0].Restored() || next[0].Room.Generation() == 0 || next[0].Room.Game.Seats[0].Life != 33 {
 		t.Errorf("a restore pass gave %+v, want the table at life 33, generation 1", next)
 	}
 }

@@ -423,6 +423,12 @@ type TurnTally struct {
 	// PendingTriggers this turn, keyed the same way and per object
 	// for the same reason.
 	Triggered map[string]int `json:"triggered,omitempty"`
+	// Harvested counts the times each ability triggered this turn,
+	// keyed the same way under the ability's own key, from the moment
+	// its event happened: a trigger still waiting for its target, or
+	// removed for having none (CR 603.3d), has triggered but never
+	// reaches Triggered. TriggeredThisTurn reads the two together.
+	Harvested map[string]int `json:"harvested,omitempty"`
 	// EnteredSubtypes counts the permanents that entered the
 	// battlefield this turn, per the player they entered under and per
 	// subtype they had as they entered, keyed by subtypeTallyKey. A
@@ -1446,11 +1452,38 @@ func (g *Game) NoteDoneThisTurn(source uuid.UUID, label string) {
 }
 
 // TriggeredThisTurn reports how many times the ability labelled
-// `label` from `source` has been announced this turn. An empty label
-// sums every ability of the source. Per OBJECT, like its sibling
+// `label` from `source` has triggered this turn, "This ability triggers
+// only once each turn"'s question. An empty label sums every ability of
+// the source that has reached the stack. Per OBJECT, like its sibling
 // above. Caller must hold g.mu.
+//
+// A source leaving the battlefield together with the objects its ability
+// watches still sees all of them go (CR 603.10a) as the one permanent it
+// was, so while such an exit is under way the question is about that
+// permanent, whether or not its own card has moved yet.
 func (g *Game) TriggeredThisTurn(source uuid.UUID, label string) int {
-	return sumTally(g.TurnTally.Triggered, g.objectTallyPrefixLocked(source), label)
+	prefix := g.objectTallyPrefixLocked(source)
+	if c, leaving := g.simultaneousExitCardLocked(source); leaving {
+		prefix = objectTallyPrefix(source, c.ObjectEpoch)
+	}
+	n := sumTally(g.TurnTally.Triggered, prefix, label)
+	if label != "" {
+		n = max(n, g.TurnTally.Harvested[prefix+label])
+	}
+	return n
+}
+
+// noteHarvestedLocked records that the ability `key` of `source`, as the
+// harvest holds it, has triggered (TurnTally.Harvested). Caller must hold
+// g.mu.
+func (g *Game) noteHarvestedLocked(source *Card, key string) {
+	if source.InstanceID == uuid.Nil || key == "" {
+		return
+	}
+	if g.TurnTally.Harvested == nil {
+		g.TurnTally.Harvested = map[string]int{}
+	}
+	g.TurnTally.Harvested[ObjectTallyKey(source.InstanceID, source.ObjectEpoch, key)]++
 }
 
 // objectTallyPrefixLocked is the per-object key prefix for whichever
@@ -2682,6 +2715,7 @@ func cloneTurnTally(t TurnTally) TurnTally {
 		out.ExcessDamaged = append([]ExcessDamageRecord(nil), t.ExcessDamaged...)
 	}
 	out.Triggered = copyStringIntMap(t.Triggered)
+	out.Harvested = copyStringIntMap(t.Harvested)
 	out.LoopRun = copyStringIntMap(t.LoopRun)
 	out.LoopAllowance = copyStringIntMap(t.LoopAllowance)
 	out.LoopLow, out.LoopLowSet, out.LoopActivated = t.LoopLow, t.LoopLowSet, t.LoopActivated

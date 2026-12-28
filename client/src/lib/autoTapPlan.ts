@@ -31,7 +31,13 @@
 
 import type { AutoTapPreview, AutoTapPreviewSource } from "./api";
 
-export type PlanPayment = "tap" | "sacrifice" | "tap_sacrifice" | "exile" | "once_per_turn";
+export type PlanPayment =
+  | "tap"
+  | "sacrifice"
+  | "tap_sacrifice"
+  | "exile"
+  | "tap_exile"
+  | "once_per_turn";
 
 export interface PlanRow {
   id: string;
@@ -56,7 +62,9 @@ export interface PlanRow {
 // every plan entry was before #1242.
 export function paymentOf(src: AutoTapPreviewSource | undefined): PlanPayment {
   if (!src) return "tap";
-  if (src.exile) return "exile";
+  // #8934: a permanent the payment taps and exiles (Abyssal Lotus) is
+  // not a card out of the hand.
+  if (src.exile) return src.tap ? "tap_exile" : "exile";
   if (src.once_per_turn) return "once_per_turn";
   if (src.sacrifice) return src.tap ? "tap_sacrifice" : "sacrifice";
   return "tap";
@@ -74,6 +82,8 @@ export function paymentVerb(p: PlanPayment): string {
   switch (p) {
     case "exile":
       return "exile from hand";
+    case "tap_exile":
+      return "tap + exile";
     case "sacrifice":
       return "sacrifice";
     case "tap_sacrifice":
@@ -129,11 +139,13 @@ export function planSummary(rows: PlanRow[]): string {
   const crackedAfterTap = rows.filter((r) => r.payment === "tap_sacrifice").map((r) => r.name);
   const sacrificed = rows.filter((r) => r.payment === "sacrifice").map((r) => r.name);
   const exiled = rows.filter((r) => r.payment === "exile").map((r) => r.name);
+  const tapExiled = rows.filter((r) => r.payment === "tap_exile").map((r) => r.name);
   const oncePerTurn = rows.filter((r) => r.payment === "once_per_turn").map((r) => r.name);
   const parts: string[] = [];
   if (taps > 0) parts.push(`taps ${plural(taps, "permanent", "permanents")}`);
   const eaten = [...crackedAfterTap, ...sacrificed];
   if (eaten.length > 0) parts.push(`sacrifices ${joinNames(eaten)}`);
+  if (tapExiled.length > 0) parts.push(`exiles ${joinNames(tapExiled)}`);
   if (exiled.length > 0) parts.push(`exiles ${joinNames(exiled)} from your hand`);
   if (oncePerTurn.length > 0) parts.push(`uses ${joinNames(oncePerTurn)}'s once-each-turn ability`);
   const life = rows.reduce((n, r) => n + r.life, 0);

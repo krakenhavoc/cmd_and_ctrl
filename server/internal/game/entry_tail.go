@@ -222,6 +222,9 @@ func (g *Game) enterBattlefieldThroughPipelineLocked(ev *ReplacementEvent) (ente
 			err = tailErr
 		}
 	}()
+	if g.staysOffBattlefieldLocked(ev) {
+		return uuid.Nil, nil
+	}
 	out, err := g.applyReplacementsLocked(ev)
 	if errors.Is(err, errReplacementPending) {
 		// A prompt is queued and the resume owns the entry now. The
@@ -246,6 +249,22 @@ func (g *Game) enterBattlefieldThroughPipelineLocked(ev *ReplacementEvent) (ente
 	// it through moveRedirectedEntryLocked (ADR 0098 Decision 4). It
 	// used to be treated as a cancel, leaving the card where it was.
 	return g.executeEntryToBattlefieldLocked(out)
+}
+
+// staysOffBattlefieldLocked is CR 304.4, CR 307.4 and CR 400.4a: an
+// instant or sorcery card an effect would put onto the battlefield remains
+// in its previous zone. A manifested or cloaked one that is blinked
+// (Cloudshift), or dies and is returned (Supernatural Stamina), is how one
+// gets here. Entering face down it is a 2/2 creature instead (CR 708.2a),
+// and enters. A sandbox move is not an effect and does not ask.
+//
+// Caller must hold g.mu.
+func (g *Game) staysOffBattlefieldLocked(ev *ReplacementEvent) bool {
+	if ev.FaceDown != FaceDownNone || ev.OldZone == "" {
+		return false
+	}
+	c, ok := g.cardInZoneLocked(g.findCardZoneLocked(ev.CardID), ev.CardID)
+	return ok && (c.IsInstant() || c.IsSorcery())
 }
 
 // moveRedirectedEntryLocked finishes an entry whose CR 614 window

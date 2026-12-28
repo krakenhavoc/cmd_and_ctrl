@@ -19,9 +19,9 @@ func init() {
 		effects.ModeDoing("Create a 1/1 white Bird creature token with flying.", nil, func(item *game.StackItem, ctx *effects.Context, _ int) error {
 			return effects.CreateToken{Controller: item.Controller, Template: effects.TokenCard("1/1 white Bird with flying"), N: 1}.Apply(ctx)
 		}),
-		effects.ModeDoing("Return another target nonland permanent to its owner's hand.",
+		effects.ModeWithPurpose(effects.ModeDoing("Return another target nonland permanent to its owner's hand.",
 			effects.Another(effects.TargetPermanent("another target nonland permanent", effects.Nonland())),
-			effects.BounceTheModesTarget),
+			effects.BounceTheModesTarget), game.Purpose{RemovesByBounce: true}),
 		effects.ModeDoing("Draw a card.", nil, func(item *game.StackItem, ctx *effects.Context, _ int) error {
 			return effects.DrawCards{Player: item.Controller, N: 1}.Apply(ctx)
 		}),

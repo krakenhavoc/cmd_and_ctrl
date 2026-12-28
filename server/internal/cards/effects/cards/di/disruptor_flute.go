@@ -37,7 +37,7 @@ func init() {
 			effects.CostsMore(3, "Spells with the chosen name cost {3} more to cast.",
 				func(q game.CostQuery) bool {
 					named := strings.TrimSpace(q.Source.ChosenName)
-					return named != "" && q.Ability == nil && q.SpecialAction == nil && game.CardNameMatches(q.Card, named)
+					return named != "" && q.Ability == nil && q.SpecialAction == nil && game.SpellOrLandHasName(q.Card, named)
 				}),
 		},
 		ActivationRestrictions: []game.ActivationRestriction{

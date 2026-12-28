@@ -341,6 +341,7 @@ func everyFieldCardView(owner string, knowers map[string]bool) CardView {
 		BlockRefusals:          []BlockRefusalView{{Attacker: "attacker", Reason: "flying", Message: "Serra Angel has flying."}},
 		MinBlockers:            2,
 		AttachedTo:             &TargetRefView{Kind: "card", ID: "host"},
+		HostLostGrants:         true,
 		NoUntap:                &NoUntapView{Static: true, Next: []string{"next-player"}},
 		UntapsOnOthersTurns:    true,
 		Auto:                   true,

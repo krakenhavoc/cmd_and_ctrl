@@ -303,6 +303,7 @@ func TestCmdr2S41OctaviaMagecraftSetsAnyCreatureToBaseEightEight(t *testing.T) {
 	if _, err := g.AdvanceStep(); err != nil {
 		t.Fatalf("AdvanceStep: %v", err)
 	}
+	effectstest.DiscardIfOwed(t, g)
 	if p, tough := effectstest.PtOf(t, g, bear); p != 2 || tough != 2 {
 		t.Errorf("after the turn the bear is %d/%d, want 2/2", p, tough)
 	}

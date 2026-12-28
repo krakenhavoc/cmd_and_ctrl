@@ -1247,7 +1247,8 @@ func (r *Runner) holdForBlockers(ctx context.Context) {
 
 // shouldHoldForBlockers reports whether this seat should hold its pass
 // because a defending seat is still DECLARING blockers: this seat is
-// the active player, the cursor is in declare_blockers, and some other
+// an active player (each teammate is on a team's shared turn, CR
+// 805.4a), the cursor is in declare_blockers, and some other
 // seat is listed in the turn cursor's block_decision_seats.
 //
 // #1279 moved this onto the engine's completion signal. That list is
@@ -1267,7 +1268,14 @@ func (r *Runner) shouldHoldForBlockers(view protocol.GameView) bool {
 		return false
 	}
 	as := view.Turn.ActiveSeat
-	if as < 0 || as >= len(view.Seats) || view.Seats[as].ID != r.seat.String() {
+	if as < 0 || as >= len(view.Seats) {
+		return false
+	}
+	active := false
+	for i := range view.Seats {
+		active = active || view.Seats[i].ID == r.seat.String() && view.TakesTurnOf(i, as)
+	}
+	if !active {
 		return false
 	}
 	for _, idx := range view.Turn.BlockDecisionSeats {

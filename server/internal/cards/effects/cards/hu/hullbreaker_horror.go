@@ -67,9 +67,9 @@ func hullbreakerHorrorTrigger() game.TriggeredAbility {
 		effects.ModeDoing("Return target spell you don't control to its owner's hand.",
 			effects.TargetSpell("target spell you don't control", effects.YouDontControl()),
 			hullbreakerHorrorBounceSpell),
-		effects.ModeDoing("Return target nonland permanent to its owner's hand.",
+		effects.ModeWithPurpose(effects.ModeDoing("Return target nonland permanent to its owner's hand.",
 			effects.Harmful(effects.TargetPermanent("target nonland permanent", effects.Nonland())),
-			effects.BounceTheModesTarget),
+			effects.BounceTheModesTarget), game.Purpose{RemovesByBounce: true}),
 	)
 	return t
 }

@@ -201,6 +201,7 @@ func TestO594GenjuBecomeTheirCreatures(t *testing.T) {
 			}
 			effectstest.AdvanceToEndStep(t, g)
 			effectstest.AdvanceTo(t, g, game.StepCleanup)
+			effectstest.DiscardIfOwed(t, g)
 			if effectstest.GaLayered(t, g, land).IsCreature() {
 				t.Error("the land was still a creature after the turn ended")
 			}

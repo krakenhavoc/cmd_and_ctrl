@@ -28,7 +28,7 @@ func init() {
 				func(_ *game.StackItem, ctx *effects.Context, _ int) error {
 					return effects.DrawCards{N: 3}.Apply(ctx)
 				}),
-			effects.ModeDoing("Return up to two target creatures to their owners' hands.",
+			effects.ModeWithPurpose(effects.ModeDoing("Return up to two target creatures to their owners' hands.",
 				effects.TargetCreature("up to two target creatures").WithCount(0, 2),
 				func(_ *game.StackItem, ctx *effects.Context, occ int) error {
 					var ids []uuid.UUID
@@ -39,7 +39,7 @@ func init() {
 					}
 					ctx.Game.BounceCardsToHandForEffect(ids)
 					return nil
-				}),
+				}), game.Purpose{RemovesByBounce: true}),
 		),
 	})
 }

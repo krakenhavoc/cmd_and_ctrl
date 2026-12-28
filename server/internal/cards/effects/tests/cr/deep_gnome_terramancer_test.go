@@ -23,7 +23,7 @@ func TestDeepGnomeTerramancerSearchesOnAnUnplayedOpponentLand(t *testing.T) {
 
 	buried := effectstest.B17GraveyardCard(opp, "Island", "Basic Land — Island", "")
 	g.WithWriteLock(func() { _ = g.ReturnFromGraveyardUnderControlForEffect(buried, game.ZoneBattlefield, opp.ID) })
-	effectstest.PassPriorityAroundTable(t, g)
+	effectstest.AnswerLatestTriggerPrompt(t, g, me.ID, true)
 
 	c := effectstest.SearchChoiceFor(g, me.ID)
 	if c == nil {
@@ -99,14 +99,20 @@ func TestDeepGnomeTerramancerCollapsesOneOrMoreAndOnlyOnceEachTurn(t *testing.T)
 	if count != 1 {
 		t.Errorf("two lands entering in one batch is ONE trigger, got %d", count)
 	}
-	effectstest.PassPriorityAroundTable(t, g)
+	effectstest.AnswerLatestTriggerPrompt(t, g, me.ID, true)
 	if c := effectstest.SearchChoiceFor(g, me.ID); c != nil {
 		effectstest.AnswerSearchFailToFind(t, g, me.ID)
 	}
 
-	// A later, SEPARATE batch this turn must not trigger again.
+	// A later, SEPARATE batch this turn must not trigger again: the
+	// search was made, though it found nothing.
 	forest := effectstest.B17GraveyardCard(opp, "Forest", "Basic Land — Forest", "")
 	g.WithWriteLock(func() { _ = g.ReturnFromGraveyardUnderControlForEffect(forest, game.ZoneBattlefield, opp.ID) })
+	for _, item := range g.PendingTriggers {
+		if item != nil && item.SourceCardID == dgt {
+			t.Error("a second batch triggered after the search")
+		}
+	}
 	effectstest.PassPriorityAroundTable(t, g)
 	if c := effectstest.SearchChoiceFor(g, me.ID); c != nil {
 		t.Error("\"only once each turn\" should gate a second batch out")

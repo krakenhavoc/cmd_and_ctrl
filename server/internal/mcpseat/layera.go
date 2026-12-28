@@ -151,11 +151,17 @@ func passUntilApplies(v *protocol.GameView, me string, moves []legal.Move) (int,
 		return 0, false
 	}
 	self, ok := passGuards(v, me, moves)
-	if !ok || v.Turn.ActiveSeat == self.Seat {
+	if !ok || onTurn(v, self) {
 		return 0, false
 	}
 	pass := aiseat.PassIndex(moves)
 	return pass, pass >= 0
+}
+
+// onTurn reports whether it is the seat's own turn: its own, or under
+// shared team turns its team's, whichever of the two seats it is in.
+func onTurn(v *protocol.GameView, self *protocol.PlayerView) bool {
+	return v.TakesTurnOf(self.Seat, v.Turn.ActiveSeat)
 }
 
 // passGuards is what stops every pass_until mode: the loop notice,

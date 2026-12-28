@@ -27,15 +27,15 @@ import (
 func init() {
 	t := effects.WheneverOneOrMoreNonlandCardsAreMilled(screechingScorchbeastLabel,
 		func(g *game.Game, item *game.StackItem) error {
-			if effects.B28DoneThisTurn(g, item.SourceCardID, screechingScorchbeastDone) {
+			if effects.B28ItemDoneThisTurn(g, item, screechingScorchbeastDone) {
 				return nil
 			}
-			effects.B28NoteDoneThisTurn(g, item.SourceCardID, screechingScorchbeastDone)
+			effects.B28NoteDoneThisTurn(g, item, screechingScorchbeastDone)
 			return effects.CreateToken{Template: effects.TokenCard("2/2 black Zombie Mutant"), N: effects.NonlandCardsMilledThisWay(item)}.Apply(effects.NewContext(g, item))
 		})
 	when := t.AppliesTo
 	t.AppliesTo = func(ev game.Event, source *game.Card, ch game.Characteristic, g *game.Game) bool {
-		return when(ev, source, ch, g) && !effects.B28DoneThisTurn(g, source.InstanceID, screechingScorchbeastDone)
+		return when(ev, source, ch, g) && !effects.B28DoneThisTurn(g, source, screechingScorchbeastDone)
 	}
 	effects.Register(effects.Spec{
 		OracleID:        "ed5889c9-e524-40c1-9011-7559a992bb1b",

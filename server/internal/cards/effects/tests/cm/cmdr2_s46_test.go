@@ -142,6 +142,7 @@ func TestCmdrS46JubilationPumpsOnlyTheCreaturesYouHaveThen(t *testing.T) {
 		t.Errorf("a creature that entered afterwards is %d, want 2", got)
 	}
 	effectstest.AdvanceTo(t, g, game.StepCleanup)
+	effectstest.DiscardIfOwed(t, g)
 	if got := effectstest.EffectivePowerWithCounters(t, g, bear); got != 2 {
 		t.Errorf("after the turn the Bear is %d, want 2", got)
 	}
@@ -236,6 +237,7 @@ func TestCmdrS46SubterfugeGivesFlyingAndADrawTriggerUntilEndOfTurn(t *testing.T)
 		t.Errorf("life %d->%d hand %d->%d, want 3 damage and three cards", life, opp.Life, hand, me.Hand.Size())
 	}
 	effectstest.AdvanceTo(t, g, game.StepCleanup)
+	effectstest.DiscardIfOwed(t, g)
 	if effectstest.HasEffectiveKeyword(t, g, bear, "flying") {
 		t.Error("flying outlasted the turn")
 	}

@@ -356,7 +356,7 @@ type PurposeView struct {
 	SurvivePhasesOut bool `json:"survive_phases_out,omitempty"`
 	// RemovesByBounce: its removal of its target permanent returns it to
 	// its owner's hand (#7088, Into the Roil), which indestructible does
-	// not answer.
+	// not answer. On a card, a mode, or an activated or triggered row.
 	RemovesByBounce bool `json:"removes_by_bounce,omitempty"`
 	// Discards is the cards its controller discards on resolution.
 	Discards int `json:"discards,omitempty"`
@@ -1476,6 +1476,9 @@ type ReturnTermsView struct {
 	// KickedGainsLife: a kicked cast gains the life that
 	// loses_life_target_mana_value takes on an unkicked one.
 	KickedGainsLife bool `json:"kicked_gains_life,omitempty"`
+	// SpentColor: the return happens only if mana of this colour ("B")
+	// was spent to cast the spell.
+	SpentColor string `json:"spent_color,omitempty"`
 }
 
 // TargetPurposeView is game.TargetPurpose on the wire: what the spell

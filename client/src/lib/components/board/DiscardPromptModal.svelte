@@ -60,7 +60,15 @@
   const viewerSeat = $derived(snap.seats.find((s) => s.id === viewerID) ?? null);
   const handCards = $derived(viewerSeat?.hand?.cards ?? []);
 
-  let selected = $state<Set<string>>(new Set());
+  let chosen = $state<Set<string>>(new Set());
+  // The hand and the number owed can both change while the sheet is open
+  // (a card moved or drawn by hand), so the picks are the chosen cards
+  // still in the hand, and never more than are owed.
+  const selected = $derived(
+    new Set(
+      [...chosen].filter((id) => handCards.some((c) => c.instance_id === id)).slice(0, owedCount),
+    ),
+  );
 
   // Reset selection whenever the modal opens fresh (owedCount goes
   // from 0 → positive). Without the reset, a stale selection from
@@ -70,7 +78,7 @@
     const wasOpen = lastOpen;
     lastOpen = open;
     if (open && !wasOpen) {
-      selected = new Set();
+      chosen = new Set();
     }
   });
 
@@ -78,7 +86,7 @@
     const next = new Set(selected);
     if (next.has(id)) next.delete(id);
     else if (next.size < owedCount) next.add(id);
-    selected = next;
+    chosen = next;
   }
 
   function submit(): void {

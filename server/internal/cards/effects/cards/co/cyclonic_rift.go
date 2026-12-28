@@ -29,7 +29,7 @@ func init() {
 		OracleID:     "d75b9c82-1b49-4c3e-a1b5-aeef57d6644b",
 		Name:         "Cyclonic Rift",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove}, // #4734: bounces an opponent's permanent
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, RemovesByBounce: true}, // #4734: bounces an opponent's permanent
 		Targets: effects.TargetPermanent("target nonland permanent you don't control",
 			nonlandYouDontControl),
 		AlternativeCosts: []game.AlternativeCost{

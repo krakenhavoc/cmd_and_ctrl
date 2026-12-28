@@ -39,6 +39,7 @@ func init() {
 			},
 			{
 				Label:   "−3: Return target nonland permanent to its owner's hand, then that player exiles a card from their hand.",
+				Purpose: game.Purpose{RemovesByBounce: true},
 				Cost:    effects.LoyaltyCost(-3),
 				Targets: effects.TargetPermanent("target nonland permanent", effects.Nonland()),
 				Effect:  effects.OldB137AshiokBounce,

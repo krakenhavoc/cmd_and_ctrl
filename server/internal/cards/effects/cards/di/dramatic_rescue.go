@@ -19,7 +19,7 @@ func init() {
 		OracleID:     "a5386844-ea24-48ee-9337-ae10bcfddfb9",
 		Name:         "Dramatic Rescue",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{LifeGain: 2, Answers: game.AnswerSurvive | game.AnswerRemove},
+		Purpose:      game.Purpose{LifeGain: 2, Answers: game.AnswerSurvive | game.AnswerRemove, RemovesByBounce: true},
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			id, ok := effects.B16FirstLegalTargetCard(ctx)

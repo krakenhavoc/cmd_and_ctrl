@@ -23,7 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "d605d9d1-c01a-4ef6-89f9-06fae8cd57e6",
 		Name:         "Calamitous Tide",
-		Purpose:      game.Purpose{Draws: 2, Discards: 1},
+		Purpose:      game.Purpose{Draws: 2, Discards: 1, RemovesByBounce: true},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("up to two target creatures").WithCount(0, 2),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

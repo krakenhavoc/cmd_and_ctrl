@@ -22,10 +22,10 @@ func init() {
 		Name:         "Dispersal Technician",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Optional(effects.Targeting(effects.WhenThisEnters("Dispersal Technician — you may return target artifact to its owner's hand",
+			effects.TriggerWithPurpose(effects.Optional(effects.Targeting(effects.WhenThisEnters("Dispersal Technician — you may return target artifact to its owner's hand",
 				effects.BounceTheTargetToHand),
 				effects.TargetPermanent("target artifact", effects.Artifact())),
-				"Dispersal Technician — return target artifact to its owner's hand?"),
+				"Dispersal Technician — return target artifact to its owner's hand?"), game.Purpose{RemovesByBounce: true}),
 		},
 	})
 }

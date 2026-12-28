@@ -461,7 +461,7 @@ func (s *Seat) onSnapshot(raw json.RawMessage) {
 		// the browser's safety belt does. "smart" (#3603) is not cleared:
 		// it stops at the windows that matter on the seat's own turn
 		// itself.
-		if view.Turn.ActiveSeat == self.Seat && s.lastActive != self.Seat && s.passMode == passOthers {
+		if onTurn(&view, self) && !view.TakesTurnOf(self.Seat, s.lastActive) && s.passMode == passOthers {
 			s.passMode = passNone
 		}
 	}

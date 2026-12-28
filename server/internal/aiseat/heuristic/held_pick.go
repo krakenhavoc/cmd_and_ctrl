@@ -106,10 +106,14 @@ func (p *Policy) bestPickOf(st *state, m legal.Move, v float64) (int, bool) {
 		if !ok {
 			saved, ok = p.walkerAttackerSaved(st, t.ID)
 		}
+		idle := false
 		if !ok {
 			saved, ok = p.blockerSaved(st, t.ID)
+			// #8935: a blocker whose removal saves nothing is a pick
+			// like one out of combat (Config.BestPickIdleBlocker).
+			idle = ok && saved == 0 && p.cfg.BestPickIdleBlocker
 		}
-		if w := v + saved; !ok || best.value <= w+HeldPickMargin || best.value <= InCombatPickRatio*w {
+		if w := v + saved; !ok || best.value <= w+HeldPickMargin || (!idle && best.value <= InCombatPickRatio*w) {
 			return 0, false
 		}
 	}
@@ -226,6 +230,13 @@ func (p *Policy) walkerAttackerSaved(st *state, id string) (float64, bool) {
 // declare blockers step wubrg-dragons cast Mortify at a 0/2 Ornithopter
 // blocking a Dragon it could not hurt (+2.52), with Lyra Dawnbringer
 // held (+12.58). The Ornithopter's removal saved nothing.
+//
+// #8935 (Config.BestPickIdleBlocker): when it saves nothing, bestPickOf
+// drops InCombatPickRatio. judged110's seed 11000200, round 7: three 2/2
+// Warriors blocked heuristic3's Meren of Clan Nel Toth (3/4), and its
+// free Deadly Rollick went at one of them (+3.30), Lamentation held
+// (+5.82), under twice the Warrior's price. The other two Warriors
+// still killed Meren.
 func (p *Policy) blockerSaved(st *state, id string) (float64, bool) {
 	blk := st.bf[id]
 	if !p.cfg.BestPickBlockers || blk == nil || blk.Controller == st.me {

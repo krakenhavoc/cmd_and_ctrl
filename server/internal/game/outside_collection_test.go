@@ -419,3 +419,53 @@ func TestHasSideboardSurvivesCloneAndSnapshot(t *testing.T) {
 		t.Error("a pre-key file with a sideboard restored as a database pool")
 	}
 }
+
+// #9636: a card an effect left outside the game is not a sideboard. The
+// pool is the same after a restart, with that card beside a sideboard, an
+// emptied one or none, and in a file from before the key.
+func TestACardLeftOutsideDoesNotMakeASideboardPool(t *testing.T) {
+	leave := func(g *Game) {
+		for _, p := range g.Seats {
+			c := sbCard("Sol Ring", "Artifact")
+			c.InstanceID, c.Owner, c.Controller, c.IsSideboard = uuid.New(), p.ID, p.ID, false
+			if p.Sideboard == nil {
+				p.Sideboard = newZone(ZoneOutside, p.ID)
+			}
+			p.Sideboard.PushTop(c)
+		}
+	}
+	g := newSideboardGame(t, sbCard("Lightning Bolt", "Instant"))
+	leave(g)
+	if _, r := roundTrip(t, g); !r.Seats[0].HasSideboard || r.Seats[1].HasSideboard {
+		t.Errorf("pools %v, %v, want the sideboard's owner alone", r.Seats[0].HasSideboard, r.Seats[1].HasSideboard)
+	}
+	restoreWithoutKey := func(g *Game) *Game {
+		snap := g.CaptureSnapshot()
+		for i := range snap.Seats {
+			snap.Seats[i].HasSideboard = false // omitted, as in an old file
+		}
+		r, err := snap.RestoreStrict()
+		if err != nil {
+			t.Fatal(err)
+		}
+		return r
+	}
+	if r := restoreWithoutKey(g); !r.Seats[0].HasSideboard || r.Seats[1].HasSideboard {
+		t.Errorf("without the key: pools %v, %v", r.Seats[0].HasSideboard, r.Seats[1].HasSideboard)
+	}
+
+	// The sideboard's last card was taken: the key still says it is one.
+	me := g.Seats[0]
+	g.WithWriteLock(func() {
+		for _, c := range me.SideboardCards() {
+			if c.IsSideboard {
+				if err := g.BringFromOutsideForEffect(me.ID, c.InstanceID); err != nil {
+					t.Fatal(err)
+				}
+			}
+		}
+	})
+	if _, r := roundTrip(t, g); !r.Seats[0].HasSideboard {
+		t.Error("an emptied sideboard became the database")
+	}
+}

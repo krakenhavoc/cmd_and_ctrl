@@ -148,8 +148,8 @@ func TestSweepZ1ConsumingAberrationMillChainIsARestorePoint(t *testing.T) {
 		libs[i] = p.Library.Size()
 	}
 	g.WithWriteLock(func() {
-		if err := effects.B14EachOpponentMillsUntilLand(g, &game.StackItem{ID: uuid.New(), Controller: me.ID}); err != nil {
-			t.Fatalf("b14EachOpponentMillsUntilLand: %v", err)
+		if err := effects.B14EachOpponentRevealsUntilLand(g, &game.StackItem{ID: uuid.New(), Controller: me.ID}); err != nil {
+			t.Fatalf("b14EachOpponentRevealsUntilLand: %v", err)
 		}
 	})
 	if g.Seats[3].Library.Size() != libs[3] {

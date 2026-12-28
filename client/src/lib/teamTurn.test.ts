@@ -132,6 +132,44 @@ describe("the second player's own turn elsewhere", () => {
     );
   });
 
+  // #9438: once both have declared, each gets priority over the attack, and
+  // the review window (#599) has nothing left to take back.
+  it("passes a declared team attack with nothing to do, for either player", () => {
+    const at = (me: "ann" | "ben", turn: Partial<TurnView>, blocked: boolean) => {
+      const v = benHolds(
+        { step: "declare_attackers", priority_holder: me === "ann" ? 0 : 1, ...turn },
+        [],
+      );
+      v.battlefield.cards = [
+        { instance_id: "c1", controller: "ann", attacking_target: "cy" },
+        { instance_id: "c2", controller: "ben", attacking_target: "cy" },
+      ] as never;
+      v.seats = v.seats.map((s) => (blocked ? { ...s, undo_blocked: "not_yours" as const } : s));
+      return autopassDecision(gatesFor(v, me));
+    };
+    const over = { team_attack_declared: true };
+    for (const me of ["ann", "ben"] as const) {
+      expect(at(me, over, true)).toBe("pass");
+      // Still theirs to take back, or not finished: they get to look at it.
+      expect(at(me, over, false)).toBe("hold");
+      expect(at(me, {}, true)).toBe("hold");
+    }
+  });
+
+  it("holds a declared team attack for a response or a stop", () => {
+    const v = benHolds({ step: "declare_attackers", team_attack_declared: true }, []);
+    v.battlefield.cards = [
+      { instance_id: "c1", controller: "ben", attacking_target: "cy" },
+    ] as never;
+    v.seats = v.seats.map((s) => ({ ...s, undo_blocked: "not_yours" as const }));
+    const gates = gatesFor(v, "ben");
+    expect(autopassDecision(gates)).toBe("pass");
+    expect(autopassDecision({ ...gates, hasResponse: true })).toBe("hold");
+    expect(autopassDecision({ ...gates, manualStop: true })).toBe("hold");
+    expect(autopassDecision({ ...gates, stepStopsOnlyWhenCanAct: false })).toBe("hold");
+    expect(autopassDecision({ ...gates, autopassToggle: true, hasResponse: true })).toBe("pass");
+  });
+
   it("is not a considered response while they act in their own main phase", () => {
     expect(isResponseWindowFor(benHolds({ step: "precombat_main" }, []), 1)).toBe(false);
     expect(isResponseWindowFor(benHolds({ step: "precombat_main" }, [], "emperor"), 1)).toBe(true);
@@ -160,6 +198,12 @@ describe("what the dock says a pass does", () => {
     expect(passHint(at("precombat_main"), true)).toBe("passing hands priority to Ben");
     expect(passHint(at("end"), true)).toBe("passing hands priority to Ben");
     expect(passHint(at("declare_attackers"), true, 1)).toBe("attacking hands priority to Ben");
+    // Their teammate has declared too: only the step is left (#9438).
+    const over = teamView("2hg", { step: "declare_attackers", team_attack_declared: true });
+    over.battlefield.cards = [
+      { instance_id: "c1", controller: "ben", attacking_target: "cy" },
+    ] as never;
+    expect(passHint(over, true)).toBe("passing moves to Declare Blockers");
     // The second player's pass, and a spell on the stack, read as before.
     expect(passHint(at("precombat_main", "2hg", 1), true)).toBe("passing moves to Begin Combat");
     for (const kind of ["emperor", "ffa"] as const) {

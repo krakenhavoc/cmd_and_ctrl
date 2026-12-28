@@ -23,7 +23,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{
 			{
 				Label:   "{U}{U}, {T}: Return target creature to its owner's hand.",
-				Purpose: game.Purpose{Answers: game.AnswerRemove},
+				Purpose: game.Purpose{Answers: game.AnswerRemove, RemovesByBounce: true},
 				Cost:    effects.Plus(effects.ManaCost("{U}{U}"), effects.TapCost()),
 				Targets: effects.TargetCreature("target creature"),
 				Effect:  effects.BounceChosenTarget,

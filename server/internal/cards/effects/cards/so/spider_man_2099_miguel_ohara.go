@@ -26,9 +26,9 @@ func init() {
 		Name:         "Spider-Man 2099, Miguel O'Hara",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.WhenThisEnters("Spider-Man 2099 — return up to one target creature to its owner's hand",
+			effects.TriggerWithPurpose(effects.Targeting(effects.WhenThisEnters("Spider-Man 2099 — return up to one target creature to its owner's hand",
 				effects.BounceTheTargetToHand),
-				effects.TargetCreature("up to one target creature").WithCount(0, 1)),
+				effects.TargetCreature("up to one target creature").WithCount(0, 1)), game.Purpose{RemovesByBounce: true}),
 			effects.WheneverOneOrMoreCreaturesYouControlDealCombatDamageToAPlayer(nil,
 				"Spider-Man 2099 — draw a card", effects.Do(effects.DrawCards{N: 1})),
 		},

@@ -19,6 +19,7 @@
 **Amended:** 2026-12-24 · #7946 — a token creation's prompt suggests the most tokens, see the last amendment
 **Amended:** 2026-10-01 · Branch `feat/1743-explore-the-vastlands` — §5x's run takes an arbitrary choose_cards leg per seat, and a look-and-take can name two kinds of card at once, see [§5ai](#5ai-amendment-2026-10-01-a-card-set-pick-is-a-run-too--every-player-chooses-from-their-own-look)
 **Amended:** 2026-10-04 · Branch `feat/s58-0115-pr3-commander-return-switch` — the CR 903.9 built-in applies to a HAND or LIBRARY destination only (CR 903.9b); a commander put into a graveyard or exile lands there and the CR 903.9a state-based action asks its owner afterwards. §5f's resume and §5af's ask-before-paying now serve bounces and tucks only. See [ADR 0115](0115-commanders-die.md)
+**Amended:** 2026-12-28 · a card that reveals cards and puts them into a graveyard without the word "mill" is not a mill, which corrects §5v, §5z and §5aa on Consuming Aberration and Hermit Druid, see the last amendment
 **Amended:** 2026-10-15 · Branch `fix/3482-stable-replacement-ids` — a catalog or dredge `ReplacementEffectID` names its source OBJECT, not its position in a zone, see [§5aj](#5aj-amendment-2026-10-15-an-effect-id-names-an-object-not-a-slot)
 
 ## Context
@@ -5880,3 +5881,17 @@ A token adder never counts toward skipping the prompt (`interchangeable`).
 **The filters read the copy (#8183).** Once the copy is chosen, `entryOverwriteViewLocked` (ADR 0210's CR 614.12 view) covers the entry too, so `LookupCardForEffect` answers every later filter with the permanent as the copy it will be. Before this, a Phyrexian Metamorph copying Sol Ring entered tapped under Authority of the Consuls in either order, because Authority read the artifact creature on the stack. About 30 catalog filters read the entering card that way, and none of them changes.
 
 **Snapshot impact.** None. The tier is decided on each pass, and `EntersAsCopy` is catalog data.
+
+## Amendment 2026-12-28 (S75): "reveals … then puts those cards into their graveyard" is not a mill
+
+**The problem.** §5v, §5z and §5aa put Consuming Aberration on the same `until` run as Helm of Obedience, so Bruvac the Grandiloquent doubled every card of it, "whenever a player mills" saw it, and the run stopped at the land that ARRIVED, not the land that was revealed. Only Helm says "mills". CR 701.17a is about the word, and Bruvac's ruling says so: "If a player is instructed to put a card into their graveyard without using the word 'mill,' Bruvac's ability doesn't apply." Later cards copied the Aberration.
+
+**Decision.** A card whose Oracle text has no "mill" doesn't use a mill primitive to fill a graveyard.
+
+- The run is measured and revealed once, and exactly the revealed cards are put into the graveyard as one move through `PutCardsIntoGraveyardKeyedForEffect`. `effects.RevealUntilLandsIntoGraveyard` is that for "until they reveal N land cards": Consuming Aberration, Balustrade Spy, Undercity Informer, Destroy the Evidence, Mirko Vosk, Mind Funeral and Mind Grind.
+- Hermit Druid, Tunnel Vision, Neurok Familiar, Shapeshifter's Marrow and Largepox put their cards there through the same door.
+- Helm of Obedience, and every other card that says "mill", is unchanged, and so is the per-repetition window of §5aa.
+
+**What stays.** Each card still goes through the CR 614 route: Rest in Peace exiles it, a leg that waits on a prompt holds the rest, and a commander is offered the command zone (CR 903.9a, ADR 0115). The move emits `EventZoneMove` from library to graveyard, so "put into a graveyard from a library" still triggers, once for the run when it says "one or more".
+
+**Snapshot impact.** None. The keys `until/four-land-cards`, `until/n-land-cards`, `each-player/mill-until-land-step` and `then/largepox-mill` stay registered. A table saved in the middle of an old run finishes that run as the mill it started.

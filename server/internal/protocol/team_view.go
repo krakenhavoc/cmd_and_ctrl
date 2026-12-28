@@ -66,6 +66,44 @@ func activeTeamOf(g *game.Game) int {
 	return 0
 }
 
+// TakesTurnOf reports whether `seat` takes the turn that turnSeat takes:
+// the seat itself or, under shared team turns, its teammate (CR 805.4a,
+// ADR 0248 §7). active_team is sent only at a table with shared turns, so
+// at any other this compares the two seats. It is the server's half of the
+// client's isActivePlayer (turnSeats.ts): a reader of the view that asks
+// "is it my turn" asks this and never compares a seat with active_seat,
+// which names only the team's first player.
+func (v *GameView) TakesTurnOf(seat, turnSeat int) bool {
+	if seat == turnSeat {
+		return true
+	}
+	return v.Turn.ActiveTeam != 0 && seat >= 0 && seat < len(v.Seats) &&
+		turnSeat >= 0 && turnSeat < len(v.Seats) &&
+		v.Seats[seat].Team == v.Seats[turnSeat].Team
+}
+
+// TurnTakers is the seats that take turnSeat's turn, in seat order: that
+// seat, or its team's two. Empty when there is no such seat.
+func (v *GameView) TurnTakers(turnSeat int) []*PlayerView {
+	if turnSeat < 0 || turnSeat >= len(v.Seats) {
+		return nil
+	}
+	var out []*PlayerView
+	for i := range v.Seats {
+		if v.TakesTurnOf(i, turnSeat) {
+			out = append(out, &v.Seats[i])
+		}
+	}
+	return out
+}
+
+// IsTeammate reports whether p is a teammate of the player viewerID (CR
+// 102.3). A Star table has no teams, so an ally there is not one (ADR
+// 0252 §2).
+func (v *GameView) IsTeammate(viewerID string, p *PlayerView) bool {
+	return teammateViewer(v.Seats, viewerID, *p)
+}
+
 // teammateViewer reports whether viewerID is a teammate of p (CR 102.3):
 // another seat with the same nonzero team.
 func teammateViewer(seats []PlayerView, viewerID string, p PlayerView) bool {

@@ -30,7 +30,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "316cae8b-31b0-4b76-8b72-8122005e1b4e",
 		Name:         "Clutch of the Undercity",
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, RemovesByBounce: true},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPermanent("target permanent"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

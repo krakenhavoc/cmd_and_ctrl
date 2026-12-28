@@ -2,6 +2,7 @@ package cardsb
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Beluna's Gatekeeper // Entry Denied — Creature — Giant Soldier {5}{U},
@@ -33,6 +34,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     BelunasGatekeeperOracleID + "#1",
 		Name:         "Entry Denied",
+		Purpose:      game.Purpose{RemovesByBounce: true},
 		Completeness: effects.CompletenessFull,
 		Targets: effects.TargetCreature("target creature you don't control with mana value 3 or less",
 			effects.YouDontControl(), effects.ManaValueLE(3)),

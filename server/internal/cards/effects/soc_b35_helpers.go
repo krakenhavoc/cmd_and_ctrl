@@ -17,17 +17,9 @@ import (
 // counters sees every placement. With X = 0 each Fractal is a 0/0 and dies
 // to CR 704.5f.
 //
-// `key` names the step record carrying the event cursor and X across a
-// pause: an on-disk identity.
+// `key` is an on-disk identity (createThenCountersSteps).
 func SocB35FractalsWithCountersSteps(key string, tokens int, count func(ctx *Context) int) []Applier {
-	return []Applier{
-		Instruction(func(ctx *Context) error {
-			ctx.RecordStep(key, nil, int(B25LastEventSeq(ctx.Game)), count(ctx))
-			_, err := ctx.Game.CreateTokensForEffect(ctx.Controller(), ctx.TextToken(TokenCard("0/0 green and blue Fractal")), tokens, game.TokenEntryOptions{})
-			return err
-		}),
-		socB8PutCountersOnNewFractals(key),
-	}
+	return createThenCountersSteps(key, "0/0 green and blue Fractal", tokens, count)
 }
 
 // socB35ControlsACreature is "you control a creature": a battlefield

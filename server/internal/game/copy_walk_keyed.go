@@ -143,6 +143,7 @@ func (g *Game) rebuildCopyWalkLocked(s *copyWalkSnapshot) (*copyFrame, bool) {
 	// (copySpellFromLocked) or the ability copy's (CopyAbilityForEffect).
 	spec := it.targetSpec
 	if it.Kind == StackItemSpell {
+		respellClauses(it, &s.Item, CatalogKey(src)) // #9635
 		spec = castTargetSpecForItem(CatalogKey(src), it)
 	}
 	steps := copyStepsFor(src, it, spec)

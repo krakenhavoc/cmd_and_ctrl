@@ -27,11 +27,11 @@ func init() {
 		Completeness:  effects.CompletenessFull,
 		OptionalCosts: []game.AdditionalCost{effects.Kicker("{2}{U}")},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(
+			effects.TriggerWithPurpose(effects.Targeting(
 				effects.WhenThisEntersIf(effects.AllOf(effects.ThisKickedAtLeast(1)),
 					"Ghitu Amplifier — kicked, return target creature an opponent controls to its owner's hand",
 					effects.BounceTheTargetToHand),
-				effects.TargetCreature("target creature an opponent controls", effects.OpponentControls())),
+				effects.TargetCreature("target creature an opponent controls", effects.OpponentControls())), game.Purpose{RemovesByBounce: true}),
 			effects.WheneverYouCast(effects.Or(effects.Instant(), effects.Sorcery()),
 				"Ghitu Amplifier — gets +2/+0 until end of turn",
 				effects.ThisGetsUntilEndOfTurn(2, 0, "Ghitu Amplifier — +2/+0")),

@@ -103,8 +103,8 @@ type Face struct {
 	// without a Scryfall round-trip.
 	OracleText string
 
-	// Keywords is this face's own canonical keyword tokens, for a
-	// `transform` or `modal_dfc` card (ADR 0107 §4). The deck importer
+	// Keywords is this face's own canonical keyword tokens, for a card
+	// whose layout FaceKeywordsApply names (ADR 0107 §4). The deck importer
 	// fills it per face, confirming Scryfall's card-level keyword list
 	// (a union over every face) against the face's own keyword lines,
 	// and SetFace materialises the face that is up onto Card.Keywords —
@@ -146,11 +146,14 @@ func facesCarryKeywords(faces []Face) bool {
 // FaceKeywordsApply reports whether a card of this layout has its
 // keywords read per face — the double-faced layouts, whose faces are
 // separate sets of characteristics (CR 712.8), and a flip card, whose
-// flipped half has its own text box (CR 710.2, ADR 0151 decision 3).
-// Split, adventure and prepare cards keep their card-level keywords.
+// flipped half has its own text box (CR 710.2, ADR 0151 decision 3), and
+// an adventurer or omen card, whose Adventure or Omen spell has only its
+// own characteristics (CR 715.3b, 720.3b): Dynamic Soar has not
+// Whirlwing Stormbrood's flash. Split and prepare cards keep their
+// card-level keywords.
 // Exported for the deck importer.
 func FaceKeywordsApply(layout string) bool {
-	return layout == LayoutTransform || layout == LayoutModalDFC || layout == LayoutFlip
+	return layout == LayoutTransform || layout == LayoutModalDFC || layout == LayoutFlip || layout == LayoutAdventure
 }
 
 // Multi-face layouts, as Scryfall spells them. Only the ones the

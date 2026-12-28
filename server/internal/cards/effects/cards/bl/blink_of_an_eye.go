@@ -15,7 +15,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:      "51acd176-e84d-42c2-acb2-cceeb28a9fec",
 		Name:          "Blink of an Eye",
-		Purpose:       game.Purpose{Answers: game.AnswerRemove},
+		Purpose:       game.Purpose{Answers: game.AnswerRemove, RemovesByBounce: true},
 		Completeness:  effects.CompletenessFull,
 		OptionalCosts: []game.AdditionalCost{effects.Kicker("{1}{U}")},
 		Targets:       effects.TargetPermanent("target nonland permanent", effects.Nonland()),

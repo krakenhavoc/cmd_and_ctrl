@@ -165,6 +165,11 @@ type PlanechaseState struct {
 	// neither.
 	DieTurnSeq int
 	DieRolls   int
+	// DieRollsBy splits DieRolls by player under shared team turns, where
+	// each active player's cost counts their own rolls (CR 901.12d). Any
+	// other table has one active player a turn and writes none. It is
+	// this turn's when DieTurnSeq is.
+	DieRollsBy []PlanarRollCount
 	// BlankIsChaos is Chaotic Aether's "each blank roll of the planar
 	// die is a {CHAOS} roll until a player planeswalks away from a
 	// plane" (ADR 0216 slice 5): set by SetBlankPlanarRollsAreChaosForEffect,
@@ -194,13 +199,14 @@ type PlanarRollCount struct {
 }
 
 // clonePlanechase deep-copies the state. Plain data, so a value copy
-// with its one slice copied.
+// with its slices copied.
 func clonePlanechase(s *PlanechaseState) *PlanechaseState {
 	if s == nil {
 		return nil
 	}
 	out := *s
 	out.Rolled = append([]PlanarRollCount(nil), s.Rolled...)
+	out.DieRollsBy = append([]PlanarRollCount(nil), s.DieRollsBy...)
 	return &out
 }
 
@@ -216,13 +222,18 @@ func (g *Game) notePlanarDieRolledLocked(player uuid.UUID) {
 	if ps.RolledTurnSeq != g.Turn.Seq {
 		ps.RolledTurnSeq, ps.Rolled = g.Turn.Seq, nil
 	}
-	for i := range ps.Rolled {
-		if ps.Rolled[i].Player == player {
-			ps.Rolled[i].N++
-			return
+	ps.Rolled = countPlanarRoll(ps.Rolled, player)
+}
+
+// countPlanarRoll is counts with one more for player.
+func countPlanarRoll(counts []PlanarRollCount, player uuid.UUID) []PlanarRollCount {
+	for i := range counts {
+		if counts[i].Player == player {
+			counts[i].N++
+			return counts
 		}
 	}
-	ps.Rolled = append(ps.Rolled, PlanarRollCount{Player: player, N: 1})
+	return append(counts, PlanarRollCount{Player: player, N: 1})
 }
 
 // PlanarDieRolledThisTurnByForEffect is how many times player has rolled

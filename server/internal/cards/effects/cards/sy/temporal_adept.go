@@ -24,7 +24,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{U}{U}{U}, {T}: Return target permanent to its owner's hand.",
-			Purpose: game.Purpose{Answers: game.AnswerRemove},
+			Purpose: game.Purpose{Answers: game.AnswerRemove, RemovesByBounce: true},
 			Cost:    effects.Plus(effects.ManaCost("{U}{U}{U}"), effects.TapCost()),
 			Targets: effects.TargetPermanent("target permanent"),
 			Effect:  effects.BounceTheTargetToHand,

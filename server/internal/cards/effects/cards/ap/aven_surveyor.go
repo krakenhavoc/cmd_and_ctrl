@@ -35,7 +35,7 @@ func avenSurveyorEnters() game.TriggeredAbility {
 	enters := effects.WhenThisEnters("Aven Surveyor — choose one", func(*game.Game, *game.StackItem) error { return nil })
 	enters.Modes = effects.ChooseOne(
 		effects.ModeDoing("Put a +1/+1 counter on this creature.", nil, effects.PutAPlusOneCounterOnThisCreatureMode),
-		effects.ModeDoing("Return target creature to its owner's hand.", effects.TargetCreature("target creature"), effects.BounceTheModesTarget),
+		effects.ModeWithPurpose(effects.ModeDoing("Return target creature to its owner's hand.", effects.TargetCreature("target creature"), effects.BounceTheModesTarget), game.Purpose{RemovesByBounce: true}),
 	)
 	return enters
 }

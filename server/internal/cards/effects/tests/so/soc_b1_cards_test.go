@@ -230,6 +230,7 @@ func TestSocB1BiomassMutationSetsBasePowerAndToughnessOfYourCreatures(t *testing
 	}
 	effectstest.AdvanceTo(t, g, game.StepEnd)
 	effectstest.AdvanceTo(t, g, game.StepCleanup)
+	effectstest.DiscardIfOwed(t, g)
 	if got := effectstest.EffectivePowerWithCounters(t, g, big); got != 6 {
 		t.Errorf("after the turn Big's power %d, want 6", got)
 	}

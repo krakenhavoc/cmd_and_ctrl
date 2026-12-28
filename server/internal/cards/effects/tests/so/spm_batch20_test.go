@@ -107,6 +107,9 @@ func TestSpm20AmazingAllianceReadsLegendaryThroughTheLayers(t *testing.T) {
 	})
 	life := me.Life
 	effectstest.DeclareAttack(t, g, opp.ID, plain)
+	// The Aura's own attack trigger is put on the stack at the same time, so
+	// its controller orders the two (CR 603.3b).
+	effectstest.AnswerTriggerOrderInOfferedOrder(t, g)
 	effectstest.PassPriorityAroundTable(t, g)
 	if me.Life != life+1 {
 		t.Errorf("life %d -> %d, want +1 for a creature that is legendary through an effect", life, me.Life)

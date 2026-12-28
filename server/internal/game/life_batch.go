@@ -35,6 +35,10 @@ import (
 //     AtBatchEnd once the batch is over, at the priority-grant
 //     boundary (runStateChecksLocked) or as the next batch opens —
 //     whichever comes first, and always with the batch still live.
+//     The boundary emits events of its own (it announces a staged
+//     attack or block declaration, a state-based pass ends an "until"
+//     effect), so it settles after each of them as well (#9634): a
+//     trigger is never still staged when a player gets priority.
 //
 // A batch is the unit event_batch.go defines: one resolution, one
 // combat damage step (first strike and regular are two, CR 510.4), one
@@ -42,11 +46,11 @@ import (
 // Blood Artist drains in a row are two losses of exactly 1, each its
 // own occurrence.
 //
-// Staged triggers and the totals ride Clone / RestoreFrom (undo) but a
-// persisted snapshot drops them: both exist only while a resolution is
-// paused on one of its own prompts, and a server restart in that
-// window loses the staged trigger — weaker than printed, never
-// stronger.
+// Staged triggers and the totals ride Clone / RestoreFrom (undo) and a
+// persisted snapshot (#9634, life_batch_snapshot.go). Between two
+// actions they are non-empty only while the boundary is held: by a
+// resolution, an instance of damage or a prevention follow-up that is
+// waiting on one of its own prompts.
 
 // batchLifeLossTotals is the running per-player life lost in the batch
 // named by Batch.
@@ -179,6 +183,13 @@ func (g *Game) settleBatchEndTriggersLocked() {
 					continue
 				}
 				ev.Amount = total
+				if t.AtBatchEnd.Total == BatchTotalEvents && t.AtBatchEnd.AtLeast > 0 {
+					// #9634, CR 603.2c: "with N or more" is one question
+					// about the whole batch. An attacker added to a
+					// declaration that was already answered (CR 508.1d
+					// keeps it open) does not ask it again.
+					t.OncePerBatch = true
+				}
 				if t.AtBatchEnd.Total == BatchTotalDamage {
 					ev.ExcessDamage = excess
 				}

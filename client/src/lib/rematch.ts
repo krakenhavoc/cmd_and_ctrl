@@ -10,7 +10,8 @@
 //   watch       the viewer is watching, and the new table exists: Watch
 //               the rematch (#8963)
 //   none        nothing (a bot's seat, a practice table, an offer already
-//               answered or closed)
+//               answered or closed, a table the server can no longer
+//               rematch: #9637)
 //
 // "May offer" is the server's rule, mirrored (lobby.rematchHostLocked): the
 // table's host, or, when every human lost and the bots won so that nobody
@@ -68,6 +69,8 @@ export function rematchPlan(
     }
     return { kind: "none" };
   }
+  // The server would refuse it: it no longer keeps this table's decks.
+  if (view.rematch_unavailable) return { kind: "none" };
   return rematchHostSeat(view)?.id === viewerID ? { kind: "offer" } : { kind: "none" };
 }
 

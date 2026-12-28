@@ -128,6 +128,7 @@ func TestOldB799PrismaticBoonGivesXCreaturesProtectionFromTheChosenColor(t *test
 		}
 	}
 	effectstest.AdvanceTo(t, g, game.StepCleanup)
+	effectstest.DiscardIfOwed(t, g)
 	if effectstest.HasEffectiveKeyword(t, g, a, want) {
 		t.Error("the protection outlasted the turn")
 	}

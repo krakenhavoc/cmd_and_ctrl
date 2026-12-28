@@ -23,9 +23,9 @@ func init() {
 		Name:         "Glowing Anemone",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Optional(effects.Targeting(effects.WhenThisEnters("Glowing Anemone — you may return target land to its owner's hand", effects.BounceTheTargetToHand),
+			effects.TriggerWithPurpose(effects.Optional(effects.Targeting(effects.WhenThisEnters("Glowing Anemone — you may return target land to its owner's hand", effects.BounceTheTargetToHand),
 				effects.TargetPermanent("target land", effects.Land())),
-				"Glowing Anemone — return the land to its owner's hand?"),
+				"Glowing Anemone — return the land to its owner's hand?"), game.Purpose{RemovesByBounce: true}),
 		},
 	})
 }

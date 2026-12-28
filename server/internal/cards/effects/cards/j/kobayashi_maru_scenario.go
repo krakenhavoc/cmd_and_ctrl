@@ -47,8 +47,8 @@ func kobayashiMaruTrigger() game.TriggeredAbility {
 	hail.Min = 0
 	t := effects.AtYourUpkeep(kobayashiMaruLabel, func(_ *game.Game, _ *game.StackItem) error { return nil })
 	t.Modes = effects.ChooseOneNotChosen(
-		effects.ModeDoing("Hail — Return up to one target creature an opponent controls with mana value 3 or less to its owner's hand.",
-			hail, effects.BounceTheModesTarget),
+		effects.ModeWithPurpose(effects.ModeDoing("Hail — Return up to one target creature an opponent controls with mana value 3 or less to its owner's hand.",
+			hail, effects.BounceTheModesTarget), game.Purpose{RemovesByBounce: true}),
 		effects.ModeWithPurpose(effects.ModeDoing("Sensors — Draw two cards.", nil,
 			func(item *game.StackItem, ctx *effects.Context, _ int) error {
 				return effects.DrawCards{Player: item.Controller, N: 2}.Apply(ctx)

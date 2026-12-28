@@ -12,8 +12,9 @@ import (
 //	 graveyard. X can't be 0."
 //
 // "X can't be 0" is Spec.XFloor (game/x_floor.go): a cast announcing X = 0 is
-// refused. Each opponent's run is measured and milled in turn, the Xth land
-// included; a library with fewer than X lands is revealed and milled whole.
+// refused. Each opponent's run is revealed and put into the graveyard in turn,
+// the Xth land included; a library with fewer than X lands goes whole. That
+// isn't a mill.
 //
 // No simplification.
 func init() {
@@ -25,7 +26,7 @@ func init() {
 		XFloor:       1,
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			for _, opp := range ctx.Opponents() {
-				if err := effects.MillUntilNLandCards(ctx, opp, ctx.X()); err != nil {
+				if err := effects.RevealUntilLandsIntoGraveyard(ctx, opp, ctx.X(), game.KeyedTail{}); err != nil {
 					return err
 				}
 			}

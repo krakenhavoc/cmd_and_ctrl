@@ -52,8 +52,11 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{
 			{
-				Label:   "+2: Exile target permanent you own. Return it to the battlefield under your control at the beginning of the next end step.",
-				Cost:    effects.LoyaltyCost(2),
+				Label: "+2: Exile target permanent you own. Return it to the battlefield under your control at the beginning of the next end step.",
+				Cost:  effects.LoyaltyCost(2),
+				// #8029: gone until the next end step, then back to enter
+				// again.
+				Purpose: effects.ForTargets(effects.FlickersLaterTarget(0)),
 				Targets: effects.TargetPermanent("target permanent you own", effects.YouOwn()),
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					return effects.ExileTargetsThenScheduleReturn(effects.NewContext(g, item),

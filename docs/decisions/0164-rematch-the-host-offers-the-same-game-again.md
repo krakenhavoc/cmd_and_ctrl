@@ -87,3 +87,7 @@ On an ended table the dock's Back to lobby gains a **Rematch** button for the ho
 
 - At a Two-Headed Giant or an Emperor table everyone, bots included, takes the place they had at the old table, whatever order they accept in. So teams, and an Emperor table's roles, come along. Elsewhere they are seated as they accept, as before.
 - A place is kept for a human who may still accept: a bot the host adds takes another one while there is one. If only awaited places are open the bot takes one, and its person gets what is left. Someone who declined, and an agent seat (§2), leave their place open.
+
+## Amendment 2026-12-28 (#9637): no Rematch button where the offer would be refused
+
+§4 keeps the decks in memory, so a table that had started before a restart, or that ended over four hours ago, cannot be rematched. The client could not tell and showed the host a button that always failed. `GameView.rematch_unavailable` now says it, set as such a table is restored and as the decks are dropped, and the results screen shows Back to lobby alone, as at a practice table. The route still answers 409.

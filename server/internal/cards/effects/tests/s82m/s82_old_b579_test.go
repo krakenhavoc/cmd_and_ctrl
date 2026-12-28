@@ -101,6 +101,7 @@ func TestOldB579HalcyonGlazeBecomesAFlyingIllusionWhenYouCastACreatureSpell(t *t
 		t.Error("the Glaze has no flying")
 	}
 	effectstest.RunCleanup(t, g)
+	effectstest.DiscardIfOwed(t, g)
 	if effectstest.LayeredCard(t, g, glaze).IsCreature() {
 		t.Error("the Glaze is still a creature after the turn")
 	}
@@ -296,6 +297,7 @@ func TestOldB579QuickchangeRecolorsTheTargetAndDrawsACard(t *testing.T) {
 		t.Errorf("hand %d, want %d (one card drawn after the choice)", got, hand+1)
 	}
 	effectstest.RunCleanup(t, g)
+	effectstest.DiscardIfOwed(t, g)
 	if got := effectstest.TmtB9Colors(t, g, bear); got != "G" {
 		t.Errorf("after the turn colors %q, want green again", got)
 	}

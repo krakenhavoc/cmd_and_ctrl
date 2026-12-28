@@ -290,6 +290,7 @@ func TestB724WarDanceGivesPlusXPlusXUntilEndOfTurn(t *testing.T) {
 		t.Errorf("the Bear is %d/%d, want 6/6", p, tough)
 	}
 	effectstest.AdvanceTo(t, g, game.StepCleanup)
+	effectstest.DiscardIfOwed(t, g)
 	b724Settle(t, g)
 	if p, tough := effectstest.PtOf(t, g, bear); p != 2 || tough != 2 {
 		t.Errorf("after the turn the Bear is %d/%d, want 2/2", p, tough)

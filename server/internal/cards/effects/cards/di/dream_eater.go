@@ -28,11 +28,11 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisEnters("Dream Eater — surveil 4; when you do, you may return target nonland permanent an opponent controls to its owner's hand",
+			effects.TriggerWithPurpose(effects.WhenThisEnters("Dream Eater — surveil 4; when you do, you may return target nonland permanent an opponent controls to its owner's hand",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
 					return effects.Surveil{Player: ctx.Controller(), N: 4, ThenTail: ctx.ItemTail(dreamEaterThen)}.Apply(ctx)
-				}),
+				}), game.Purpose{RemovesByBounce: true}),
 		},
 	})
 }

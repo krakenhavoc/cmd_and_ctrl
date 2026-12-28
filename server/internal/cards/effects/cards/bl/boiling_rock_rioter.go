@@ -23,11 +23,11 @@ import (
 //
 // The second attack trigger is Summon: Esper Valigarmanda's paid cast
 // during resolution (CR 608.2g): one cast, from among the cards exiled
-// with THIS object that you own and that are Ally cards, paying the
-// spell's costs (timing is no bar, since it is cast as the ability
-// resolves). Declining leaves the cards in exile, still linked, for the
-// next attack. A Rioter that left and came back is a new object with no
-// exiled cards (CR 400.7).
+// with THIS object that you own, as a face that is an Ally spell (CR
+// 712.11c, 715.3a), paying the spell's costs (timing is no bar, since it is
+// cast as the ability resolves). Declining leaves the cards in exile, still
+// linked, for the next attack. A Rioter that left and came back is a new
+// object with no exiled cards (CR 400.7).
 //
 // No simplifications. Avatar: The Last Airbender (#4459).
 func init() {
@@ -58,10 +58,23 @@ func boilingRockRioterCast(g *game.Game, item *game.StackItem) error {
 		return nil
 	}
 	ally := ctx.TextSubtype("Ally")
+	perm := game.CastPermission{
+		Player:      ctx.Controller(),
+		Zone:        game.ZoneExile,
+		Timing:      game.TimingFlash,
+		CastOnly:    true,
+		CastsLeft:   1,
+		Duration:    g.UntilEndOfTurnDuration(),
+		LapseOnPass: game.LapseStaysInExile,
+		Filter:      game.PermissionFilter{SpellSubtype: ally},
+		Source:      ctx.Source(),
+		SourceName:  boilingRockRioterName,
+		Label:       boilingRockRioterName + " — cast an Ally spell from among cards you own exiled with it",
+	}
 	var cards []game.Card
 	ids := []uuid.UUID{}
 	for _, c := range g.ExiledWithForEffect(game.PermissionCardRef(ref)) {
-		if c.Owner != ctx.Controller() || c.IsLand() || !c.HasSubtype(ally) {
+		if c.Owner != ctx.Controller() || !perm.OffersASpell(*c) {
 			continue
 		}
 		cards = append(cards, *c)
@@ -70,18 +83,7 @@ func boilingRockRioterCast(g *game.Game, item *game.StackItem) error {
 	if len(cards) == 0 {
 		return nil
 	}
-	g.GrantCastPermissionToCardsForEffect(game.CastPermission{
-		Player:      ctx.Controller(),
-		Zone:        game.ZoneExile,
-		Timing:      game.TimingFlash,
-		CastOnly:    true,
-		CastsLeft:   1,
-		Duration:    g.UntilEndOfTurnDuration(),
-		LapseOnPass: game.LapseStaysInExile,
-		Source:      ctx.Source(),
-		SourceName:  boilingRockRioterName,
-		Label:       boilingRockRioterName + " — cast an Ally spell from among cards you own exiled with it",
-	}, cards)
+	g.GrantCastPermissionToCardsForEffect(perm, cards)
 	effects.OfferResolutionCastOver(g, ctx.Controller(), ctx.Source(), boilingRockRioterName,
 		game.MayCastKeywordPaidCast, effects.DeclineLeaveInExile, ids...)
 	return nil

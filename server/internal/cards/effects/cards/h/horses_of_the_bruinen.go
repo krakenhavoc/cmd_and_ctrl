@@ -22,7 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "100d1c9e-15aa-4bab-9fb3-76c2cd6abc2f",
 		Name:         "Horses of the Bruinen",
-		Purpose:      game.Purpose{Scry: 1, RingTempts: 1},
+		Purpose:      game.Purpose{Scry: 1, RingTempts: 1, RemovesByBounce: true},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("up to two target creatures").WithCount(0, 2),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

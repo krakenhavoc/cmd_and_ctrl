@@ -352,6 +352,13 @@ What to know about how they behave:
   for anything on the stack, a choice, a combat declaration, the loop
   notice (CR 732) or the start of the seat's own turn. Leave it off to
   hold an instant for an opponent's end step.
+- <a id="team-turns"></a>**A Two-Headed Giant team's turn is your own turn
+  in either seat** (CR 805.4a, [ADR
+  0248](decisions/0248-two-headed-giant-and-the-team-seam.md) §7). Both
+  `pass_until` modes, the declare attackers window and its "attack with
+  all" move read it so, and the board's header names both `active
+  players`. The code asks `onTurn` (`layera.go`), never `active_seat`,
+  which names only the team's first player.
 - **`pass_until: smart`** (#3603) is the browser's smart auto-pass at its
   default settings, and it also covers the seat's own turn. It stops at
   your main phases, any attack or block you are asked to declare, any
@@ -490,7 +497,11 @@ What to know about how they behave:
 A move that targets says who or what, by id and never by display name
 (two seats can share one): `targets: you (seat 0)`, `targets: opponent
 «Bob» (seat 2)`, `targets: Llanowar Elves [<id>] (battlefield,
-controlled by opponent «Bob» (seat 2))`.
+controlled by opponent «Bob» (seat 2))`. At a table with teams
+(Two-Headed Giant, Emperor) a teammate reads `teammate «Ann» (seat 0)`,
+and the board text's line for each seat says its team: `Ann [team 1, your
+teammate, emperor] — 50 life, …` (#9630). A Star table has no teams, so
+everyone else there is an opponent (ADR 0252 §2).
 
 The enumerator offers a multi-target spell as combinations, capped, so
 the set the agent wants may not be among them. Instead the agent picks

@@ -36,25 +36,12 @@ var s82OldB162CastRest = game.RegisterChooseCardsThen("resolution-cast/s82-old-b
 // S82OldB162CastUpToTwoSorceriesThenBottom is Collected Conjuring's whole
 // clause over the cards just exiled: the caster may cast up to two sorcery
 // spells with mana value 3 or less from among them without paying their mana
-// costs (one permission over them with two casts to spend, offered during the
-// resolution, CR 608.2g), and the exiled cards not cast go to the bottom of the
-// library in a random order, whatever was answered.
+// costs, judged on the face being cast (CR 709.3a, 715.3a): one permission
+// over them with two casts to spend, offered during the resolution (CR
+// 608.2g). The exiled cards not cast go to the bottom of the library in a
+// random order, whatever was answered.
 func S82OldB162CastUpToTwoSorceriesThenBottom(g *game.Game, controller, source uuid.UUID, name string, exiled []uuid.UUID) error {
-	var offered []game.Card
-	var ids []uuid.UUID
-	for _, id := range exiled {
-		z := g.FindCardZoneForEffect(id)
-		c, ok := g.LookupCardForEffect(id)
-		if !ok || z == nil || z.Kind != game.ZoneExile || !c.IsSorcery() || c.ManaValue() > 3 {
-			continue
-		}
-		offered = append(offered, c)
-		ids = append(ids, id)
-	}
-	if len(offered) == 0 {
-		return S82OldB162BottomExiled(g, controller, exiled)
-	}
-	g.GrantCastPermissionToCardsForEffect(game.CastPermission{
+	perm := FreeCastSpell{Filter: game.PermissionFilter{SorceryOnly: true}}.WithManaValueAtMost(3).On(game.CastPermission{
 		Player:      controller,
 		Zone:        game.ZoneExile,
 		Duration:    g.UntilEndOfTurnDuration(),
@@ -67,7 +54,22 @@ func S82OldB162CastUpToTwoSorceriesThenBottom(g *game.Game, controller, source u
 		Source:      source,
 		SourceName:  name,
 		Label:       name + " — cast up to two sorcery spells with mana value 3 or less from among the exiled cards without paying their mana costs",
-	}, offered)
+	})
+	var offered []game.Card
+	var ids []uuid.UUID
+	for _, id := range exiled {
+		z := g.FindCardZoneForEffect(id)
+		c, ok := g.LookupCardForEffect(id)
+		if !ok || z == nil || z.Kind != game.ZoneExile || !perm.OffersASpell(c) {
+			continue
+		}
+		offered = append(offered, c)
+		ids = append(ids, id)
+	}
+	if len(offered) == 0 {
+		return S82OldB162BottomExiled(g, controller, exiled)
+	}
+	g.GrantCastPermissionToCardsForEffect(perm, offered)
 	if g.OfferResolutionCastForEffect(game.ResolutionCastOffer{
 		Chooser:      controller,
 		Source:       source,

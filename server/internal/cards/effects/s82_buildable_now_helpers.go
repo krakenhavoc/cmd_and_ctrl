@@ -6,48 +6,22 @@ import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
-// untilNLandCards is "until they reveal N land cards" (Mind Grind): asked
-// with every card that has landed so far, it stops once N of them are lands.
-// An on-disk key.
-var untilNLandCards = game.RegisterMillUntil("until/n-land-cards", func(landed []game.Card, n int) bool {
-	lands := 0
-	for _, c := range landed {
-		if c.IsLand() {
-			lands++
-		}
-	}
-	return lands >= n
+// "until/n-land-cards" is the stop clause of the mill Mind Grind used before
+// ADR 0013's amendment of 2026-12-28. No card starts one now; a table saved in
+// the middle of one still names it. An on-disk key.
+var _ = game.RegisterMillUntil("until/n-land-cards", func(landed []game.Card, n int) bool {
+	return landsAmong(landed) >= n
 })
 
-// MillUntilNLandCards is "that player reveals cards from the top of their
-// library until they reveal N land cards, then puts all cards revealed this
-// way into their graveyard": the run is measured read-only and announced as
-// one reveal, then milled, the Nth land included. A library with fewer than
-// N lands reveals and mills all of it.
-func MillUntilNLandCards(ctx *Context, player uuid.UUID, n int) error {
-	p := ctx.PlayerByID(player)
-	if p == nil || p.Library == nil || n <= 0 {
-		return nil
-	}
-	run := make([]uuid.UUID, 0, 8)
+// landsAmong is how many of the cards are lands.
+func landsAmong(cards []game.Card) int {
 	lands := 0
-	for i := len(p.Library.Cards) - 1; i >= 0; i-- {
-		c := p.Library.Cards[i]
-		run = append(run, c.InstanceID)
+	for _, c := range cards {
 		if c.IsLand() {
 			lands++
-			if lands == n {
-				break
-			}
 		}
 	}
-	if len(run) == 0 {
-		return nil
-	}
-	if err := (RevealCards{Player: player, Cards: run, Reason: "reveal from the top until the required land cards"}).Apply(ctx); err != nil {
-		return err
-	}
-	return MillToZone{Player: player, Until: game.MillUntil{Ref: untilNLandCards, N: n}}.Apply(ctx)
+	return lands
 }
 
 // soulFoundryImprintPick exiles the picked card linked to the permanent that

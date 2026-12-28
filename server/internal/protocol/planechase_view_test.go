@@ -20,10 +20,11 @@ type viewPlanes struct{ cards []game.Card }
 
 func (v viewPlanes) PlanarCards(game.PlanarKinds) []game.Card { return v.cards }
 
-func planechaseViewGame(t *testing.T, on bool) *game.Game {
+// installViewPlanes installs a card source of n planes for the test.
+func installViewPlanes(t *testing.T, n int) {
 	t.Helper()
 	var planes []game.Card
-	for i := range 20 {
+	for i := range n {
 		c := game.NewCard(fmt.Sprintf("View Plane %02d", i), uuid.Nil)
 		c.OracleID = uuid.NewSHA1(uuid.NameSpaceOID, []byte(c.Name)).String()
 		c.TypeLine = "Plane — Viewworld"
@@ -33,6 +34,11 @@ func planechaseViewGame(t *testing.T, on bool) *game.Game {
 	prev := game.PlanarCards
 	game.PlanarCards = viewPlanes{cards: planes}
 	t.Cleanup(func() { game.PlanarCards = prev })
+}
+
+func planechaseViewGame(t *testing.T, on bool) *game.Game {
+	t.Helper()
+	installViewPlanes(t, 20)
 
 	g := game.NewGame()
 	for i := range 2 {
@@ -137,5 +143,50 @@ func TestChaosEnsuingFromAnEffectIsALogLine(t *testing.T) {
 	named := renderLogText(LogEvent{Kind: LogChaosEnsues, Label: "Path of the Animist"}, "", "")
 	if named != "Chaos ensues (Path of the Animist)" {
 		t.Errorf("named line %q", named)
+	}
+}
+
+// CR 901.12d: at a Two-Headed Giant table each teammate's cost counts
+// their own rolls, so die_cost is the viewer's own while it is their turn.
+func TestThePlanarDieCostIsTheViewersOwnAtATeamTable(t *testing.T) {
+	installViewPlanes(t, 40)
+	g := game.NewGame()
+	for i := range 4 {
+		deck := []game.Card{game.NewCommander(fmt.Sprintf("Commander %d", i), uuid.Nil)}
+		for j := range 20 {
+			deck = append(deck, game.NewCard(fmt.Sprintf("Filler %d-%d", i, j), uuid.Nil))
+		}
+		if _, err := g.AddPlayer(fmt.Sprintf("Seat%d", i), deck); err != nil {
+			t.Fatal(err)
+		}
+	}
+	on := true
+	if err := g.UpdateSettings(uuid.Nil, game.SettingsPatch{Planechase: &on, TwoHeadedGiant: &on}); err != nil {
+		t.Fatal(err)
+	}
+	if err := g.StartWithSource(nil); err != nil {
+		t.Fatal(err)
+	}
+	for _, p := range g.Seats {
+		if err := g.KeepHand(p.ID); err != nil {
+			t.Fatal(err)
+		}
+	}
+	active := g.Turn.ActiveSeat
+	g.WithWriteLock(func() {
+		g.Turn.Step = game.StepPrecombatMain
+		g.Turn.PriorityHolder = active
+	})
+	if err := g.PerformSpecialAction(g.Seats[active].ID, uuid.Nil, game.SpecialActionPlanarDie, game.SpecialActionParams{}); err != nil {
+		t.Fatal(err)
+	}
+	for i, p := range g.Seats {
+		want := "{1}" // the roller's, and what a seat not on turn is shown
+		if i == active+1 {
+			want = "{0}"
+		}
+		if got := ViewOfGameFor(g, p.ID.String()).Planechase; got.DieCost != want || got.DieRolls != 1 {
+			t.Errorf("seat %d: die_cost %q, die_rolls %d; want %s and 1", i, got.DieCost, got.DieRolls, want)
+		}
 	}
 }

@@ -213,3 +213,27 @@ func TestJointLifePaymentWithoutTeams(t *testing.T) {
 		}
 	})
 }
+
+// CR 810.8a, 725.4: a team leaves the game together, so the crown passes
+// from the active team's monarch to the next player who stays, never to
+// the teammate on the way out.
+func TestTheCrownDoesNotStopAtADepartingTeammate(t *testing.T) {
+	g := newTwoHeadedGiantGame(t)
+	monarch := g.Seats[g.Turn.ActiveSeat]
+	if err := g.SetMonarch(monarch.ID); err != nil {
+		t.Fatal(err)
+	}
+	from := len(g.Events)
+	if err := g.Concede(monarch.ID); err != nil {
+		t.Fatal(err)
+	}
+	var crowned []uuid.UUID
+	for _, e := range g.Events[from:] {
+		if e.Kind == EventMonarchChanged {
+			crowned = append(crowned, e.Actor)
+		}
+	}
+	if len(crowned) != 1 || g.AreTeammates(crowned[0], monarch.ID) || crowned[0] != g.Monarch {
+		t.Errorf("crowned %v (monarch %v), want one move, to the other team", crowned, g.Monarch)
+	}
+}

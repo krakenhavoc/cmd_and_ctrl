@@ -20,10 +20,10 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.Optional(effects.Targeting(
+			effects.TriggerWithPurpose(effects.Optional(effects.Targeting(
 				effects.WhenThisEnters("Angler Drake — return target creature to its owner's hand", effects.BounceTheTargetToHand),
 				effects.TargetCreature("target creature")),
-				"Angler Drake — return target creature to its owner's hand?"),
+				"Angler Drake — return target creature to its owner's hand?"), game.Purpose{RemovesByBounce: true}),
 		},
 	})
 }

@@ -147,7 +147,7 @@ func (g *Game) stampCounterSourceLocked(ev *Event, item uuid.UUID) {
 }
 
 // departingPublicNamesLocked is the PublicNames of p's departure: the name
-// of every card they own that is face up and known to every seat, read
+// of every card they own that is known to every seat, read
 // before CR 800.4a takes the cards out of the game, so the lines already in
 // the log keep them. Nil when the departure ends the game, which leaves the
 // board where it is (ADR 0060 Decision 5). Caller must hold g.mu.
@@ -166,6 +166,10 @@ func (g *Game) departingPublicNamesLocked(p *Player) map[uuid.UUID]string {
 				continue
 			}
 			name := g.nameIfPublicLocked(c)
+			if c.FaceDown && g.knownToEverySeatLocked(c) {
+				// Just revealed (revealFaceDownOwnedByLocked).
+				name = c.Name
+			}
 			if name == "" {
 				continue
 			}

@@ -122,6 +122,13 @@ func init() {
 	game.CatalogFaceDownWard = func() []game.TriggeredAbility {
 		return []game.TriggeredAbility{ward}
 	}
+	// A copy of the permanent has the ward too (CR 708.2, 707.2), and is
+	// not itself face down, so it carries the ability by name.
+	RegisterRulesGrant("face-down ward (CR 708.2)", AbilityGrant{
+		Key:       game.FaceDownWardGrantKey,
+		Triggered: []game.TriggeredAbility{ward},
+		Text:      faceDownWardLabel,
+	})
 }
 
 // facedownWardBody is "facedown/ward" (ADR 0041 P9, #1497, tier 4):
