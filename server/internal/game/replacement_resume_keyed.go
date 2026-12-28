@@ -631,6 +631,7 @@ var replacementEventFields = map[string]replacementEventField{
 	"ManaSource":         repFieldGate,
 	"ManaColors":         repFieldGate,
 	"ManaFromTap":        repFieldGate,
+	"manaAsked":          repFieldGate,
 	"StepTransitionStep": repFieldGate,
 	"StepTransitionSeat": repFieldGate,
 	"ExtraTurnSeat":      repFieldGate,

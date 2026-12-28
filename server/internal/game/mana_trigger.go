@@ -129,14 +129,25 @@ func (g *Game) permanentTappedForManaLocked(id uuid.UUID) (Card, bool) {
 }
 
 // PermanentTappedForManaForEffect is the permanent a mana ability with {T}
-// in its cost tapped (EventManaAbilityActivated), as it was when it was
-// tapped: a land sacrificed by the same cost is still the land that was
-// tapped for mana (permanentTappedForManaLocked). False for any other
-// event, a mana ability with no {T} among them.
+// in its cost tapped and made mana with (EventManaAbilityResolved), as it
+// was when it was tapped: a land sacrificed by the same cost is still the
+// land that was tapped for mana (permanentTappedForManaLocked). False for
+// any other event, a mana ability with no {T} or one that made no mana
+// among them. A trigger already on the stack in an older saved game carries
+// the EventManaAbilityActivated it used to watch, and still reads it here.
 //
 // Caller must hold g.mu.
 func (g *Game) PermanentTappedForManaForEffect(ev Event) (Card, bool) {
-	if ev.Kind != EventManaAbilityActivated || !ev.TapSymbol || ev.Source == uuid.Nil {
+	if !ev.TapSymbol || ev.Source == uuid.Nil {
+		return Card{}, false
+	}
+	switch ev.Kind {
+	case EventManaAbilityResolved:
+		if ev.Amount <= 0 {
+			return Card{}, false
+		}
+	case EventManaAbilityActivated:
+	default:
 		return Card{}, false
 	}
 	return g.permanentTappedForManaLocked(ev.Source)

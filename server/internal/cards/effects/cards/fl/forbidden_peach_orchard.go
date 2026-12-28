@@ -41,7 +41,7 @@ func init() {
 			}
 			return orchardEachPlayerMayPutALandFromHand(ctx)
 		})
-	tap := effects.On(game.EventManaAbilityActivated,
+	tap := effects.On(game.EventManaAbilityResolved,
 		func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 			land, ok := effects.LandTappedForMana(ev, g)
 			return ok && ev.Actor == source.Controller && !effects.IsBasicLand(land)

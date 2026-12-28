@@ -146,7 +146,7 @@ func (g *Game) addRhysticManaLocked(playerID, cardID uuid.UUID, color string) {
 	if c, found := g.LookupCardForEffect(cardID); found {
 		label = c.Name
 	}
-	g.emitManaAbilityResolvedLocked(playerID, cardID, label, len(colors))
+	g.emitManaAbilityResolvedLocked(playerID, cardID, label, len(colors), true)
 	if len(colors) == 0 {
 		return
 	}
