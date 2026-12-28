@@ -27,7 +27,7 @@ func init() {
 		effects.Do(effects.If{
 			Cond: msc7TenAboveStarting,
 			Then: []effects.Applier{
-				effects.BoostUntilEOT{Match: effects.And(effects.Creature(), effects.YouControl()), Power: 2, Toughness: 2, Label: "Doctor Strange, Surgeon — +2/+2"},
+				effects.PumpEachCreatureYouControl{Power: 2, Toughness: 2, Label: "Doctor Strange, Surgeon — +2/+2"},
 				effects.GrantKeywordUntilEOT{Match: effects.And(effects.Creature(), effects.YouControl()), Keywords: []string{"vigilance"}, Label: "Doctor Strange, Surgeon — vigilance"},
 			},
 		}))

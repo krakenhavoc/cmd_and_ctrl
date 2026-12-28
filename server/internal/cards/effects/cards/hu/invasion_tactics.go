@@ -27,7 +27,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Invasion Tactics — creatures you control get +2/+2 until end of turn",
-				effects.Do(effects.BoostUntilEOT{Match: effects.And(effects.Creature(), effects.YouControl()), Power: 2, Toughness: 2,
+				effects.Do(effects.PumpEachCreatureYouControl{Power: 2, Toughness: 2,
 					Label: "Invasion Tactics — creatures you control get +2/+2"})),
 			effects.WheneverOneOrMoreCreaturesYouControlDealCombatDamageToAPlayer(effects.HasSubtype("Ally"),
 				"Invasion Tactics — draw a card (Allies you control dealt combat damage to a player)",

@@ -26,7 +26,7 @@ func init() {
 		Purpose:       game.Purpose{Answers: game.AnswerPump},
 		OptionalCosts: []game.AdditionalCost{effects.Kicker("{B}")},
 		OnResolve: effects.ResolveSteps(
-			effects.BoostUntilEOT{Match: effects.And(effects.Creature(), effects.YouControl()), Power: 2, Label: "Warhost's Frenzy — +2/+0"},
+			effects.PumpEachCreatureYouControl{Power: 2, Label: "Warhost's Frenzy — +2/+0"},
 			effects.Instruction(func(ctx *effects.Context) error {
 				if !ctx.WasKicked() {
 					return nil

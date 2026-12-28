@@ -36,7 +36,7 @@ func init() {
 					return effects.ByYou(ev, source, lki, g) && !effects.B11TriggeredThisTurn(g, source.InstanceID, label)
 				},
 				label,
-				effects.Do(effects.BoostUntilEOT{Match: effects.And(effects.Creature(), effects.YouControl()), Power: 1, Label: label})),
+				effects.Do(effects.PumpEachCreatureYouControl{Power: 1, Label: label})),
 		},
 	})
 	effects.Register(effects.Spec{
