@@ -33,10 +33,10 @@ func init() {
 		},
 		AlternativeCosts: []game.AlternativeCost{effects.Disguise("{1}{U}")},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(
+			effects.TriggerWithPurpose(effects.Targeting(
 				effects.WhenThisIsTurnedFaceUp("Exit Specialist — return another target creature to its owner's hand",
 					effects.BounceTheTargetToHand),
-				effects.Another(effects.TargetCreature("another target creature"))),
+				effects.Another(effects.TargetCreature("another target creature"))), game.Purpose{RemovesByBounce: true}),
 		},
 	})
 }

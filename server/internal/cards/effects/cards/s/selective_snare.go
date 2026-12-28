@@ -20,6 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:                  "85442273-9596-47bf-9b40-6d48fd7183a6",
 		Name:                      "Selective Snare",
+		Purpose:                   game.Purpose{RemovesByBounce: true},
 		Completeness:              effects.CompletenessFull,
 		ChoosesCreatureTypeAsCast: true,
 		Targets:                   effects.TargetsCountedByX(effects.OfTheChosenType(effects.TargetCreature("X target creatures of the creature type of your choice"))),

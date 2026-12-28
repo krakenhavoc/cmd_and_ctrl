@@ -30,9 +30,9 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.WhenThisEntersIfDescend(4, "Council of Echoes — return up to one target nonland permanent to its owner's hand",
+			effects.TriggerWithPurpose(effects.Targeting(effects.WhenThisEntersIfDescend(4, "Council of Echoes — return up to one target nonland permanent to its owner's hand",
 				effects.BounceEachLegalTarget),
-				effects.Another(effects.TargetPermanent("up to one target nonland permanent other than this creature", effects.Nonland()).WithCount(0, 1))),
+				effects.Another(effects.TargetPermanent("up to one target nonland permanent other than this creature", effects.Nonland()).WithCount(0, 1))), game.Purpose{RemovesByBounce: true}),
 		},
 	})
 }

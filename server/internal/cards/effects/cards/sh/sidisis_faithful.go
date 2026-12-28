@@ -22,7 +22,7 @@ func init() {
 		Name:         "Sidisi's Faithful",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Exploit("Sidisi's Faithful", sidisisFaithfulBounceBody),
+			effects.TriggerWithPurpose(effects.Exploit("Sidisi's Faithful", sidisisFaithfulBounceBody), game.Purpose{RemovesByBounce: true}),
 		},
 	})
 }

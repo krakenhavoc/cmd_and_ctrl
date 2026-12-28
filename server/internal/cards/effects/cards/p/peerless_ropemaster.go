@@ -24,8 +24,8 @@ func init() {
 		Name:         "Peerless Ropemaster",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.WhenThisEnters("Peerless Ropemaster — return up to one target tapped creature to its owner's hand",
-				effects.BounceTheTargetToHand), effects.UpToOneTargetCreature("up to one target tapped creature", effects.B751Tapped())),
+			effects.TriggerWithPurpose(effects.Targeting(effects.WhenThisEnters("Peerless Ropemaster — return up to one target tapped creature to its owner's hand",
+				effects.BounceTheTargetToHand), effects.UpToOneTargetCreature("up to one target tapped creature", effects.B751Tapped())), game.Purpose{RemovesByBounce: true}),
 		},
 	})
 }

@@ -75,7 +75,7 @@ func init() {
 				Targets: upToOneArtifactCreatureOrEnchantment(),
 				// #6790: its card, so the bot's library clock and draw
 				// punishers see it.
-				Purpose: game.Purpose{Draws: 1},
+				Purpose: game.Purpose{Draws: 1, RemovesByBounce: true},
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
 					// If a chosen target became illegal between

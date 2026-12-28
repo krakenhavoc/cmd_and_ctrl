@@ -27,7 +27,7 @@ func init() {
 		Name:         "Psychic Pickpocket",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisEnters("Psychic Pickpocket — it connives", effects.PsychicPickpocketConnive),
+			effects.TriggerWithPurpose(effects.WhenThisEnters("Psychic Pickpocket — it connives", effects.PsychicPickpocketConnive), game.Purpose{RemovesByBounce: true}),
 		},
 	})
 }

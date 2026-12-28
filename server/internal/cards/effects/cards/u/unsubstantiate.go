@@ -21,7 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "c387f46f-ad91-4964-8dc6-acefe537fe3c",
 		Name:         "Unsubstantiate",
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, RemovesByBounce: true},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetSpellOrPermanent("target spell or creature", nil, effects.Creature()),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

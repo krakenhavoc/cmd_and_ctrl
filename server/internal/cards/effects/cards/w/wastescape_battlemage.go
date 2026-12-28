@@ -32,12 +32,12 @@ func init() {
 				"Wastescape Battlemage — kicked with {G}, exile target artifact or enchantment an opponent controls",
 				effects.TargetPermanent("target artifact or enchantment an opponent controls", effects.And(effects.Or(effects.Artifact(), effects.Enchantment()), effects.OpponentControls())),
 				effects.ExileTheFirstLegalTarget),
-			effects.CastTriggerIfKickedWith("{1}{U}",
+			effects.TriggerWithPurpose(effects.CastTriggerIfKickedWith("{1}{U}",
 				"Wastescape Battlemage — kicked with {1}{U}, return target creature an opponent controls to its owner's hand",
 				effects.TargetCreature("target creature an opponent controls", effects.OpponentControls()),
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.BounceTheTarget(item, effects.NewContext(g, item))
-				}),
+				}), game.Purpose{RemovesByBounce: true}),
 		},
 	})
 }

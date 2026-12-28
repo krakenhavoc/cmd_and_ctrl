@@ -86,6 +86,7 @@ func init() {
 			},
 			{
 				Label:   "−1: Return target creature to its owner's hand.",
+				Purpose: game.Purpose{RemovesByBounce: true},
 				Cost:    effects.LoyaltyCost(-1),
 				Targets: effects.TargetCreature("target creature"),
 				Effect:  effects.BounceChosenTarget,

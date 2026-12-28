@@ -26,15 +26,15 @@ func init() {
 		Name:         "Resounding Wave",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPermanent("target permanent"),
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, RemovesByBounce: true},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.BounceEachLegalTarget(ctx.Game, item)
 		},
 		Activated: []effects.ActivatedAbility{effects.Cycling("{5}{W}{U}{B}")},
 		Triggered: []game.TriggeredAbility{
-			effects.OldB508CycleTrigger("Resounding Wave — cycled: return two target permanents to their owners' hands",
+			effects.TriggerWithPurpose(effects.OldB508CycleTrigger("Resounding Wave — cycled: return two target permanents to their owners' hands",
 				effects.TargetPermanent("two target permanents").WithCount(2, 2),
-				effects.BounceEachLegalTarget),
+				effects.BounceEachLegalTarget), game.Purpose{RemovesByBounce: true}),
 		},
 	})
 }

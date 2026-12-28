@@ -2,6 +2,7 @@ package cardss
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Seal of Removal — Enchantment {U} (Nemesis, #5618):
@@ -22,6 +23,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Sacrifice this enchantment: Return target creature to its owner's hand.",
+			Purpose: game.Purpose{RemovesByBounce: true},
 			Cost:    effects.SacrificeThis(),
 			Targets: effects.TargetCreature("target creature"),
 			Effect:  effects.BounceTheTargetToHand,

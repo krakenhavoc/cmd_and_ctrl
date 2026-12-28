@@ -32,9 +32,9 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(
+			effects.TriggerWithPurpose(effects.Targeting(
 				effects.WhenThisEnters("Justice — return up to one target nonland, nontoken permanent to its owner's hand", effects.BounceChosenTarget),
-				effects.TargetPermanent("up to one target nonland, nontoken permanent", effects.Nonland(), effects.Not(effects.IsTokenPredicate())).WithCount(0, 1)),
+				effects.TargetPermanent("up to one target nonland, nontoken permanent", effects.Nonland(), effects.Not(effects.IsTokenPredicate())).WithCount(0, 1)), game.Purpose{RemovesByBounce: true}),
 			effects.On(game.EventLTB, justiceAnotherNonlandReturned,
 				"Justice — a +1/+1 counter on it", effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1})),
 		},

@@ -43,14 +43,14 @@ func init() {
 			effects.LevelUp(3, effects.ManaCost("{1}{W}{U}")),
 		},
 		Triggered: []game.TriggeredAbility{
-			func() game.TriggeredAbility {
+			effects.TriggerWithPurpose(func() game.TriggeredAbility {
 				t := effects.BecomesLevel(2, "Monk Class — level 2: return up to one target nonland permanent to its owner's hand",
 					func(g *game.Game, item *game.StackItem) error {
 						return effects.BounceTheTarget(item, effects.NewContext(g, item))
 					})
 				t.Targets = effects.TargetPermanent("up to one target nonland permanent", effects.Nonland()).WithCount(0, 1)
 				return t
-			}(),
+			}(), game.Purpose{RemovesByBounce: true}),
 			effects.AtLevel(3, effects.AtYourUpkeep("Monk Class — exile the top card of your library; you may cast it while you've cast another spell this turn",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.ExileTopWithPermission{

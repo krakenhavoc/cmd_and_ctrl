@@ -23,7 +23,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{3}{U}, Sacrifice a permanent: Return target permanent to its owner's hand.",
-			Purpose: game.Purpose{Answers: game.AnswerSacOutlet},
+			Purpose: game.Purpose{Answers: game.AnswerSacOutlet, RemovesByBounce: true},
 			Cost:    effects.Plus(effects.ManaCost("{3}{U}"), effects.SacrificeAPermanent()),
 			Targets: effects.TargetPermanent("target permanent"),
 			Effect:  effects.BounceTheTargetToHand,

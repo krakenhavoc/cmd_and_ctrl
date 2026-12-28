@@ -33,8 +33,8 @@ func init() {
 			effects.Suspend(3, "{1}{U}"),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.WhenThisEnters("Riftwing Cloudskate — return target permanent to its owner's hand",
-				effects.BounceTheTargetToHand), effects.TargetPermanent("target permanent")),
+			effects.TriggerWithPurpose(effects.Targeting(effects.WhenThisEnters("Riftwing Cloudskate — return target permanent to its owner's hand",
+				effects.BounceTheTargetToHand), effects.TargetPermanent("target permanent")), game.Purpose{RemovesByBounce: true}),
 		},
 	})
 }

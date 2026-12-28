@@ -22,8 +22,8 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.WhenThisEnters("Mist Raven — return target creature to its owner's hand",
-				effects.BounceTheTargetToHand), effects.TargetCreature("target creature")),
+			effects.TriggerWithPurpose(effects.Targeting(effects.WhenThisEnters("Mist Raven — return target creature to its owner's hand",
+				effects.BounceTheTargetToHand), effects.TargetCreature("target creature")), game.Purpose{RemovesByBounce: true}),
 		},
 	})
 }

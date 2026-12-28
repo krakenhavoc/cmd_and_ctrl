@@ -27,7 +27,7 @@ func init() {
 		Name:           "Reality Strobe",
 		Completeness:   effects.CompletenessFull,
 		Targets:        effects.TargetPermanent("target permanent"),
-		Purpose:        game.Purpose{Answers: game.AnswerRemove},
+		Purpose:        game.Purpose{Answers: game.AnswerRemove, RemovesByBounce: true},
 		SpecialActions: []game.SpecialAction{effects.Suspend(3, "{2}{U}")},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if err := effects.BounceTheTarget(item, ctx); err != nil {

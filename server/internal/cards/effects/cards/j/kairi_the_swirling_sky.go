@@ -26,12 +26,12 @@ func init() {
 	dies := effects.WhenThisDies("Kairi, the Swirling Sky — choose one",
 		func(*game.Game, *game.StackItem) error { return nil })
 	dies.Modes = effects.ChooseOne(
-		effects.ModeDoing("Return any number of target nonland permanents with total mana value 6 or less to their owners' hands.",
+		effects.ModeWithPurpose(effects.ModeDoing("Return any number of target nonland permanents with total mana value 6 or less to their owners' hands.",
 			effects.TargetPermanent("any number of target nonland permanents with total mana value 6 or less", effects.Nonland()).
 				WithCount(0, 0).WithTotal(effects.TotalManaValueAtMost(6)),
 			func(_ *game.StackItem, ctx *effects.Context, _ int) error {
 				return effects.NeoB20BounceTargetedPermanents(ctx)
-			}),
+			}), game.Purpose{RemovesByBounce: true}),
 		effects.ModeDoing("Mill six cards, then return up to two instant and/or sorcery cards from your graveyard to your hand.", nil,
 			func(item *game.StackItem, ctx *effects.Context, _ int) error {
 				if err := (effects.MillCards{Player: item.Controller, N: 6}).Apply(ctx); err != nil {

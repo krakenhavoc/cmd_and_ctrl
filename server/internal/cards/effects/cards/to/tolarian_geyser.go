@@ -21,7 +21,7 @@ func init() {
 		Name:         "Tolarian Geyser",
 		Completeness: effects.CompletenessFull,
 		Purpose: game.Purpose{Draws: 1, Answers: game.AnswerRemove,
-			Kicked: &game.Purpose{LifeGain: 3}},
+			Kicked: &game.Purpose{LifeGain: 3}, RemovesByBounce: true},
 		Targets:       effects.TargetCreature("target creature"),
 		OptionalCosts: []game.AdditionalCost{effects.Kicker("{W}")},
 		OnResolve: effects.ResolveSteps(

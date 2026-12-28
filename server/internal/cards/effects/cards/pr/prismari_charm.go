@@ -32,8 +32,8 @@ func init() {
 			effects.ModeWithPurpose(effects.Mode("Surveil 2, then draw a card."), game.Purpose{Draws: 1}),
 			effects.ModeWithPurpose(effects.Mode("Prismari Charm deals 1 damage to each of one or two targets.",
 				effects.TargetAny().WithCount(1, 2)), effects.ForTargets(effects.DamageToTarget(0, 1))),
-			effects.Mode("Return target nonland permanent to its owner's hand.",
-				effects.TargetPermanent("target nonland permanent", effects.Nonland())),
+			effects.ModeWithPurpose(effects.Mode("Return target nonland permanent to its owner's hand.",
+				effects.TargetPermanent("target nonland permanent", effects.Nonland())), game.Purpose{RemovesByBounce: true}),
 		),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			switch {

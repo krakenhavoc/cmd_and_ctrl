@@ -22,9 +22,9 @@ func OldB876ColorAndLandHoser(oracleID, name, color, colorWord, landType string)
 			ModeDoing("Destroy target "+colorWord+" permanent.",
 				TargetPermanent("target "+colorWord+" permanent", OfColor(color)),
 				DestroyTheModesTarget),
-			ModeDoing("Return target "+landType+" to its owner's hand.",
+			ModeWithPurpose(ModeDoing("Return target "+landType+" to its owner's hand.",
 				TargetPermanent("target "+landType, Subtype(landType)),
-				BounceTheModesTarget),
+				BounceTheModesTarget), game.Purpose{RemovesByBounce: true}),
 		),
 	}
 }

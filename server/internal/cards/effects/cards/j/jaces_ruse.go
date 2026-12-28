@@ -23,7 +23,7 @@ func init() {
 		OracleID:     "59cbed39-a07e-491e-a95a-adafe19eb652",
 		Name:         "Jace's Ruse",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Tutors: 1},
+		Purpose:      game.Purpose{Tutors: 1, RemovesByBounce: true},
 		Targets:      effects.TargetCreature("up to two target creatures").WithCount(0, 2),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if err := effects.BounceEachLegalTarget(ctx.Game, item); err != nil {

@@ -24,6 +24,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "2015f455-988e-444c-93df-23fab179ef87",
 		Name:         "Water Whip",
+		Purpose:      game.Purpose{RemovesByBounce: true},
 		Completeness: effects.CompletenessFull,
 		TapCost:      effects.Waterbend("{5}"),
 		Targets:      effects.TargetCreature("up to two target creatures").WithCount(0, 2),

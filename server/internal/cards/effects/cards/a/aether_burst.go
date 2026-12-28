@@ -25,7 +25,7 @@ func init() {
 		OracleID:     "1e33f39b-a61a-4a09-a541-16cc1bd53d02",
 		Name:         "Aether Burst",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets, Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets, Answers: game.AnswerRemove, RemovesByBounce: true},
 		Targets:      spec,
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.BounceEachLegalTarget(ctx.Game, item)

@@ -30,6 +30,7 @@ func init() {
 			AppliesTo:      effects.B06SelfETB,
 			OptionalPrompt: &game.TriggerOptionalPrompt{Question: "Spellweaver Duo — return target tapped creature to its owner's hand?"},
 			Targets:        effects.TargetCreature("target tapped creature", spellweaverDuoTapped),
+			Purpose:        game.Purpose{RemovesByBounce: true},
 			Key:            "Spellweaver Duo — return target tapped creature to its owner's hand",
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				return effects.BounceTheTarget(item, effects.NewContext(g, item))

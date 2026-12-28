@@ -22,13 +22,13 @@ func init() {
 		Name:         "Equilibrium",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.WheneverYouCast(effects.Creature(), "Equilibrium — you may pay {1}; if you do, return target creature to its owner's hand",
+			effects.TriggerWithPurpose(effects.Targeting(effects.WheneverYouCast(effects.Creature(), "Equilibrium — you may pay {1}; if you do, return target creature to its owner's hand",
 				effects.Do(effects.MayPay{
 					Cost:     "{1}",
 					Question: "Equilibrium — pay {1} to return the target creature to its owner's hand?",
 					Then:     equilibriumPaid,
 				})),
-				effects.TargetCreature("target creature")),
+				effects.TargetCreature("target creature")), game.Purpose{RemovesByBounce: true}),
 		},
 	})
 }

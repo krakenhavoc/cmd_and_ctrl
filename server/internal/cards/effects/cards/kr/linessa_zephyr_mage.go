@@ -44,6 +44,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{
 			{
 				Label:   "{X}{U}{U}, {T}: Return target creature with mana value X to its owner's hand.",
+				Purpose: game.Purpose{RemovesByBounce: true},
 				Cost:    effects.Plus(effects.ManaCost("{X}{U}{U}"), effects.TapCost()),
 				Targets: effects.TargetCreature("target creature with mana value X").WithManaValueEqualsX(),
 				Effect:  effects.BounceTheTargetToHand,

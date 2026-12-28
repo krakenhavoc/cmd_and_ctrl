@@ -35,9 +35,9 @@ func init() {
 		Name:         "Wail of the Forgotten",
 		Completeness: CompletenessFull,
 		Modes: ChooseOne(
-			ModeDoing("Return target nonland permanent to its owner's hand.",
+			ModeWithPurpose(ModeDoing("Return target nonland permanent to its owner's hand.",
 				TargetPermanent("target nonland permanent", Nonland()),
-				BounceTheModesTarget),
+				BounceTheModesTarget), game.Purpose{RemovesByBounce: true}),
 			ModeWithPurpose(ModeDoing("Target opponent discards a card.",
 				TargetPlayer("target opponent", Opponent()),
 				wailOfTheForgottenDiscard), ForTargets(game.TargetPurpose{Slot: 0, Discards: 1})),

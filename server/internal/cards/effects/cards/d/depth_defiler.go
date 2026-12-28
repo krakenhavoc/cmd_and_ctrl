@@ -50,9 +50,9 @@ func init() {
 		// Build declares its Effect (ADR 0041 P9).
 		Effect: func(*game.Game, *game.StackItem) error { return nil },
 		Modes: effects.ChooseOne(
-			effects.ModeDoing("Return target creature to its owner's hand.",
+			effects.ModeWithPurpose(effects.ModeDoing("Return target creature to its owner's hand.",
 				effects.TargetCreature("target creature"),
-				effects.BounceTheModesTarget),
+				effects.BounceTheModesTarget), game.Purpose{RemovesByBounce: true}),
 			effects.ModeWithPurpose(effects.ModeDoing("Target player draws two cards, then discards a card.",
 				effects.TargetPlayer("target player"),
 				depthDefilerDrawThenDiscard),

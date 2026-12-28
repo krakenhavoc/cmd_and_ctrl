@@ -43,6 +43,7 @@ func init() {
 		}},
 		Activated: []ActivatedAbility{{
 			Label:         "Channel — {3}{U}, Discard this card: Return target artifact, creature, enchantment, or planeswalker to its owner's hand",
+			Purpose:       game.Purpose{RemovesByBounce: true},
 			Cost:          game.AbilityCost{Mana: "{3}{U}", DiscardSelf: true},
 			Zones:         []game.ZoneKind{game.ZoneHand},
 			CostModifiers: []game.CostModifier{ChannelDiscountPerLegendaryCreature()},

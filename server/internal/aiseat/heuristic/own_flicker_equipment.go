@@ -34,11 +34,7 @@ func (p *Policy) flickerEquipmentLoss(st *state, c *protocol.CardView) float64 {
 		if e.Controller != st.me || !isType(e, "equipment") {
 			continue
 		}
-		n := 1
-		if e.Purpose != nil && e.Purpose.EquipCost != "" {
-			n = max(manaValue(e.Purpose.EquipCost, 0), 1)
-		}
-		mana += n
+		mana += equipMana(e)
 	}
 	return p.cfg.SpellPerMana * float64(mana)
 }

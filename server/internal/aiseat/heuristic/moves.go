@@ -440,6 +440,8 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 
 	case legal.KindActivate:
 		cp := decode[activateParams](m.Params)
+		// #9464, #9477 (bounce_price.go): the picks it returns to hand.
+		defer p.markRowBounces(st, cp)()
 		// #8649: a hand row pays for the card it discards
 		// (hand_discard_row.go).
 		if v, why, ok := p.handDiscardRowValue(st, m, cp); ok {
@@ -1723,6 +1725,10 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 	// #6659: a God below its devotion enters as an enchantment
 	// (god_devotion.go).
 	card = p.castAsGod(st, card)
+	// #9464, #9477 (bounce_price.go): the picks it returns to hand.
+	defer st.markBounces(p.cfg, cp.Targets, func(t targetRef) *protocol.PurposeView {
+		return castStatementPurpose(card, cp, t)
+	})()
 	// #7119: a discover's free cast at X=0 (replaced_value.go).
 	if p.freeXForHand(st, m, cp) {
 		return zeroXActivation, "cast declined: X would be 0, so the card goes to hand"
@@ -2844,6 +2850,10 @@ func (st *state) opponentsChoiceValue(cfg Config, controller string, targets []t
 }
 
 func (st *state) cardTargetValue(cfg Config, id string) float64 {
+	if st.bounced[id] {
+		// #9464, #9477 (bounce_price.go): only returned to hand.
+		return st.bouncedTargetValue(cfg, id)
+	}
 	if c := st.bf[id]; c != nil {
 		// #6793 (symmetric_damage.go): a Descent into Avernus that kills
 		// the bot first, its own or an opponent's.

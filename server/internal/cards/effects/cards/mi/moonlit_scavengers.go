@@ -25,7 +25,7 @@ func init() {
 		Name:         "Moonlit Scavengers",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(
+			effects.TriggerWithPurpose(effects.Targeting(
 				effects.InterveningIfYou("you control an artifact or enchantment",
 					func(g *game.Game, you uuid.UUID) bool {
 						for _, c := range g.BattlefieldCardsForEffect() {
@@ -36,7 +36,7 @@ func init() {
 						return false
 					},
 					effects.WhenThisEnters("Moonlit Scavengers — return target creature an opponent controls to its owner's hand", effects.RetractionHelixBounceTarget)),
-				effects.TargetCreature("target creature an opponent controls", effects.OpponentControls())),
+				effects.TargetCreature("target creature an opponent controls", effects.OpponentControls())), game.Purpose{RemovesByBounce: true}),
 		},
 	})
 }

@@ -33,9 +33,9 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.WhenThisEnters("Marang River Regent — return up to two other target nonland permanents to their owners' hands",
+			effects.TriggerWithPurpose(effects.Targeting(effects.WhenThisEnters("Marang River Regent — return up to two other target nonland permanents to their owners' hands",
 				effects.BounceEachLegalTarget),
-				effects.Another(effects.TargetPermanent("up to two other target nonland permanents", effects.Nonland()).WithCount(0, 2))),
+				effects.Another(effects.TargetPermanent("up to two other target nonland permanents", effects.Nonland()).WithCount(0, 2))), game.Purpose{RemovesByBounce: true}),
 		},
 	})
 	effects.Register(effects.Spec{
