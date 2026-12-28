@@ -63,15 +63,12 @@ func restorePointPath(dumpDir string, id uuid.UUID) string {
 // lower than the one they already hold.
 //
 // Generation is the restore generation this file's Seq belongs to
-// (#523, ADR 0044 decision 5). It is bumped by restoreOne every time
-// this file is actually used to rebuild a room, then carried forward
-// verbatim by every later write until the next restore bumps it
-// again — so it answers "how many times has this room been rebuilt
-// from disk", not "how many times has this file been written". A
-// file with no Generation field decodes it as the Go zero value, 0,
-// which is exactly right for every restore point ever written before
-// this field existed: those rooms have never been restored, so
-// generation 0 is their true generation too. See TestRestorePointFileFields
+// (#523, ADR 0044 decision 5): 0 for a room that has never been rebuilt
+// from disk, else the one restoredGeneration gave the room when it last
+// was, carried forward verbatim by every later write. A file with no
+// Generation field decodes it as the Go zero value, 0, which is exactly
+// right for every restore point ever written before this field existed:
+// those rooms had never been restored. See TestRestorePointFileFields
 // for the field-drift guard this struct sits outside of
 // (snapshot_drift_test.go only covers game.GameSnapshot).
 type restorePointFile struct {
@@ -487,15 +484,14 @@ func (m *RoomManager) restoreFile(path string, file *restorePointFile) RestoreOu
 	room := NewRoom(g, m.log, m.dumpDir)
 	room.restoreEvery = m.restorePointInterval()
 	room.seq = file.Seq
-	// This IS a restore: the room this process is about to serve is
-	// one generation past what the file recorded, whether the file's
-	// own Generation is a real prior value or the zero-valued
-	// "never restored before" default (#523, ADR 0044 decision 5).
-	// Every client dialling in gets this generation on its first
+	// This IS a restore: the room this process is about to serve is of a
+	// later generation than the file recorded, whether the file's own
+	// Generation is a real prior value or the zero-valued "never restored
+	// before" default (#523, ADR 0044 decision 5). Every client dialling in gets this generation on its first
 	// snapshot frame, and any client that already held a HIGHER seq
 	// under a lower generation number knows — from the generation
 	// change alone — that it just got rewound.
-	room.generation = file.Generation + 1
+	room.generation = restoredGeneration(file.Generation, time.Now())
 	room.restoredSeq = file.Seq
 	// Seed the bookkeeping this restore point itself represents (#524)
 	// — nothing has run yet, so the room's own last-written restore
@@ -518,6 +514,20 @@ func (m *RoomManager) restoreFile(path string, file *restorePointFile) RestoreOu
 		"restore_point_age", restorePointAge.Round(time.Second).String(),
 	)
 	return res
+}
+
+// restoredGeneration is the generation of a room rebuilt at `now` from a
+// file of generation `file`: the time of the restore in microseconds, and
+// always past the file's. The file alone cannot give it (#9638): a server
+// that dies before it writes a new restore point leaves the old file, and
+// the next restore would hand out the same number for a different line of
+// play. Counting in the file would cost a write per table at start-up, and
+// a disk that refuses it would repeat the number anyway.
+//
+// A client compares it as a JavaScript number, which is exact far past
+// any date (2^53 microseconds is the year 2255).
+func restoredGeneration(file uint64, now time.Time) uint64 {
+	return max(file+1, uint64(max(now.UnixMicro(), 0)))
 }
 
 // LogRestoreSummary writes one line an operator can read after a

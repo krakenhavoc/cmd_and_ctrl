@@ -64,7 +64,7 @@ type Room struct {
 
 	// generation is this room's restore generation (#523, ADR 0044
 	// decision 5): the zero value for a room that has never been
-	// rebuilt from disk, bumped once by restoreOne every time it IS
+	// rebuilt from disk, set once by restoreFile every time it IS
 	// rebuilt from a restore point, and otherwise constant for the
 	// rest of the room's in-memory life — every action just advances
 	// seq within the generation the room already has. Guarded by mu

@@ -1954,7 +1954,7 @@ diffs; new frame kinds can be added inside v0 additively.
 | Field | Type | Required | Notes |
 |---|---|---|---|
 | `payload.seq` | uint64 | yes | Per-room sequence number, monotonically **non-decreasing only within one `generation`** (#523, [ADR 0044](decisions/0044-surviving-a-deploy.md) decision 5 — see [Connection lifecycle (v0)](#connection-lifecycle-v0) below for the full rewind story). Clients use it, together with `generation`, to detect dropped or out-of-order frames. `seq` is bumped only on successful `action` dispatches (see `Room.Apply` in the server); the initial snapshot a joining client receives reuses the current (not-yet-bumped) value, so a new joiner during an action race may briefly see two consecutive snapshots with identical `seq` — both carrying the same state. Clients must treat snapshots idempotently: duplicate `seq` always means "same state, re-apply is a no-op". |
-| `payload.generation` | uint64 | yes | This room's restore generation: 0 for a room that has never been rebuilt from disk, incremented by one every time a server restart restores it from its last written restore point. A change from the generation of the last snapshot a client rendered means the server rebuilt this room from an earlier point — accept and render the frame regardless of its `seq`, and discard whatever ordering state was being tracked for the old generation. |
+| `payload.generation` | uint64 | yes | This room's restore generation: 0 for a room that has never been rebuilt from disk, and a higher number every time a server restart restores it from its last written restore point (the time of the restore, in microseconds, so it rises even when the last restart wrote nothing: #9638). Compare it for equality only. A change from the generation of the last snapshot a client rendered means the server rebuilt this room from an earlier point — accept and render the frame regardless of its `seq`, and discard whatever ordering state was being tracked for the old generation. |
 | `payload.restored_seq` | uint64 | no | The `seq` this `generation` began at, which is the restore point's. Only on the first frame of a connection (and its catch-up), and omitted at generation 0. Lower than the highest `seq` a returning client had rendered means that client lost actions to the restart. |
 | `payload.game` | object | yes | Complete `GameView`. See the schema below. |
 
@@ -2897,7 +2897,7 @@ restorable rewinds, on restart, to the last state that could be
 rebuilt exactly. That restore point's `seq` can be — and after any
 nontrivial game, usually is — lower than the `seq` a connected client
 had already rendered. `payload.generation` names this: 0 for a room
-that has never been rebuilt from disk, and incremented by one every
+that has never been rebuilt from disk, and a higher number every
 time it is. See [ADR 0044](decisions/0044-surviving-a-deploy.md)
 decision 5.
 
