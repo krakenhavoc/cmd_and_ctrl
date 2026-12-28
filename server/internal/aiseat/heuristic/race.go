@@ -268,6 +268,10 @@ func evasiveFirst(st *state, def *SeatEval, joinable []*protocol.CardView) {
 // the one sent is the one whose kill comes soonest (swingKey).
 func (p *Policy) raceWith(st *state, def *SeatEval, committed, joinable []*protocol.CardView, budget *int) *racePlan {
 	blockers := defenderBlockers(st, def.ID)
+	// #9457 (seen_attack.go): and a flash creature seen in def's hand.
+	if p.cfg.AttackReadsSeenFlash && !st.laterTurn {
+		blockers = append(blockers, st.seenFlashBlockers(def.ID)...)
+	}
 	soonest := p.cfg.RaceEndsSoonest && budget == nil
 	// The empty prefix is tried when something is already declared: a
 	// swing that already races needs nobody else, and adding to it only
@@ -524,6 +528,9 @@ type raceEval struct {
 	plain     int
 	plainD    defence
 	plainDead map[string]bool
+	// fogged marks the answer of a seen fog (#9457, fogRace): no damage
+	// connects and nothing dies this turn.
+	fogged bool
 }
 
 // answer is one way the defender can meet a swing, as the race counts
@@ -576,6 +583,10 @@ func (p *Policy) raceNumbersNow(st *state, def *SeatEval, swing, blockers []*pro
 // raceFirst is raceNumbersNow against blockToSurvive's answer alone, the
 // first of the defender's, and without its crack-back.
 func (p *Policy) raceFirst(st *state, def *SeatEval, swing, blockers []*protocol.CardView) raceEval {
+	// #9457 (seen_fog.go): a seen fog takes this turn's damage away.
+	if p.cfg.RaceReadsSeenFog && !st.laterTurn && st.seenFog(def.ID) {
+		return st.fogRace(def, swing)
+	}
 	d := p.blockToSurvive(st, def, swing, blockers)
 	took := p.answerOf(st, def, swing, d)
 	e := raceEval{now: took.through, d: d, mineDead: took.mineDead, ans: took}
@@ -590,6 +601,12 @@ func (p *Policy) raceFirst(st *state, def *SeatEval, swing, blockers []*protocol
 func (p *Policy) raceRest(st *state, def *SeatEval, swing, blockers []*protocol.CardView, e *raceEval) {
 	d := e.d
 	e.crack = st.raceCrack(def, swing, e.ans)
+	if e.fogged {
+		// #9457: the fog is the defender's answer, and it costs nothing
+		// on the board, so no other answer can leave it better off.
+		e.free, e.freeAns = 0, e.ans
+		return
+	}
 	if d.turned {
 		// #7544: the defender may also decline the trade and keep the
 		// blocker for my next attack, so the race has to beat that answer
