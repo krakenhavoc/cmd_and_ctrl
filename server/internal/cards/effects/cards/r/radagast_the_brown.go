@@ -33,9 +33,11 @@ func init() {
 		Name:         "Radagast the Brown",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{{
-			Watches:   []game.EventKind{game.EventETB},
-			Key:       radagastLabel,
-			AppliesTo: effects.Cmdr2S33ThisOrAnotherNontokenCreatureYouControlEntered,
+			Watches: []game.EventKind{game.EventETB},
+			// #9923: the filter as data, for the trigger-order check.
+			EntryWatch: game.EntryWatch{Creature: true, YourControl: true, Nontoken: true},
+			Key:        radagastLabel,
+			AppliesTo:  effects.Cmdr2S33ThisOrAnotherNontokenCreatureYouControlEntered,
 			Build: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) *game.StackItem {
 				item := game.NewTriggeredItem(source, radagastLabel)
 				if c, ok := g.LookupCardForEffect(ev.CardID); ok {
