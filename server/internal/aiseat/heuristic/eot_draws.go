@@ -165,6 +165,11 @@ func (p *Policy) endStepDraw(ctx context.Context, st *state, moves []legal.Move,
 		return d, false
 	}
 	left, ok := payMana(st.manaAvailable(p.manaModel(st)), cost, nil)
+	if !ok && p.cfg.EndStepDrawOneShotMana {
+		// #9922: a Treasure the draw would be paid with now is still
+		// there in the end step before the bot's turn.
+		left, ok = payMana(append(st.manaAvailable(p.manaModel(st)), st.oneShotUnits()...), cost, nil)
+	}
 	if !ok || len(left) >= eotDrawSpare || p.drawPaysItself(st, card, cp, cost) {
 		return d, false
 	}

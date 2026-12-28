@@ -124,6 +124,13 @@ type TimingConfig struct {
 	// (eot_draws.go, #6593). On in DefaultConfig; off in BaselineConfig
 	// and the arena's `heuristic-noeotdraws`.
 	HoldDrawsForEndStep bool
+	// EndStepDrawOneShotMana lets HoldDrawsForEndStep's main-phase hold
+	// pay the held draw with one-shot mana (a Treasure, a Lotus Petal) as
+	// well as lands and rocks: a draw only Treasures can pay was cast now,
+	// since the hold read it as unpayable (eot_draws.go, #9922). On in
+	// DefaultConfig; off in BaselineConfig and
+	// `heuristic-without:EndStepDrawOneShotMana`.
+	EndStepDrawOneShotMana bool
 	// HoldCastFuel holds an instant answer that is worth casting only for the
 	// free copy of the bot's own "first instant or sorcery each turn"
 	// payoff (Arcane Bombardment), whose trigger the end step before the
@@ -568,6 +575,8 @@ func timingDefaults(c *TimingConfig) {
 	// #6593: a draw instant is cast in the end step before the bot's
 	// turn.
 	c.HoldDrawsForEndStep = true
+	// #9922: Treasures pay it in the end step as well as now.
+	c.EndStepDrawOneShotMana = true
 	// #9299: a cast made only for Arcane Bombardment's copy waits for it.
 	c.HoldCastFuel = true
 	// #8522: an Oathbreaker's face-only signature spell waits for the
@@ -699,6 +708,7 @@ func timingBaseline(c *TimingConfig) {
 	c.HoldThroughEquip = false
 	c.HoldUpMana = false
 	c.HoldDrawsForEndStep = false
+	c.EndStepDrawOneShotMana = false
 	c.HoldCastFuel = false
 	c.SignatureSpellWaits = false
 	c.SignaturePumpAtItsAttack = false
