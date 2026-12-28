@@ -42,6 +42,11 @@ import "github.com/google/uuid"
 // Caller must hold g.mu, and must have allocated the once-per-event map
 // entry for ev.ID.
 func (g *Game) drawRewritesLocked(ev *ReplacementEvent) []activeReplacement {
+	return g.drawRewritesFromLocked(ev, g.gatherActiveReplacementsLocked)
+}
+
+// drawRewritesFromLocked is drawRewritesLocked over a chosen gather.
+func (g *Game) drawRewritesFromLocked(ev *ReplacementEvent, gather func(*ReplacementEvent) []activeReplacement) []activeReplacement {
 	// A draw from another player's library (DrawFrom) is never asked as an
 	// instruction either (draw_from_library.go).
 	if ev.Kind != RepEventDraw || ev.Canceled || ev.DrawCount < 2 || ev.DrawFrom != uuid.Nil {
@@ -51,7 +56,7 @@ func (g *Game) drawRewritesLocked(ev *ReplacementEvent) []activeReplacement {
 	ev.DrawInstruction = true
 	defer func() { ev.DrawInstruction = marked }()
 	var out []activeReplacement
-	for _, a := range g.gatherActiveReplacementsLocked(ev) {
+	for _, a := range gather(ev) {
 		if who := g.drawRewriterLocked(ev, a); a.effect.DrawInstructionEachDrawOne && who != uuid.Nil {
 			out = append(out, a)
 		}
@@ -152,13 +157,14 @@ func (g *Game) drawInstructionSizeIfFreshLocked(ev *ReplacementEvent, playerID u
 // Caller must hold g.mu.
 func (g *Game) drawInstructionRunLocked(playerID uuid.UUID, n int, then DrawThen) error {
 	ev := &ReplacementEvent{
-		ID:   ReplacementEventID(g.nextReplacementEventID.Add(1)),
 		Kind: RepEventDraw, Actor: playerID, DrawPlayer: playerID,
 		DrawCount: n, drawThen: then,
 	}
-	if len(g.drawRewritesLocked(ev)) == 0 {
+	// Asked read-only first: an ordinary instruction mints no event ID.
+	if len(g.drawRewritesFromLocked(ev, g.gatherActiveReplacementsReadOnlyLocked)) == 0 {
 		return g.drawRunLocked(playerID, g.drawInstructionSizeLocked(playerID, n), then)
 	}
+	ev.ID = ReplacementEventID(g.nextReplacementEventID.Add(1))
 	if g.replacementsAppliedThisEvent == nil {
 		g.replacementsAppliedThisEvent = make(map[ReplacementEventID]map[ReplacementEffectID]bool)
 	}
