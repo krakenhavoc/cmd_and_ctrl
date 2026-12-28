@@ -1472,6 +1472,14 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 			}
 			return 1, "may pay: decline, nothing worth copying"
 		}
+		// #9416: energy for a jump-start it can't use this turn
+		// (idle_energy_payment.go).
+		if kind == choicePayUnless && p.idleJumpStartPayment(st, ch) {
+			if cp.Apply != nil && *cp.Apply {
+				return 0.25, "may pay: no card it could cast with jump-start this turn"
+			}
+			return 1, "may pay: decline, no card to cast with jump-start this turn"
+		}
 		if kind == choicePayUnless {
 			// #7617: "pay {2} to draw a card?" is no upkeep cost
 			// (may_pay_draw.go).
