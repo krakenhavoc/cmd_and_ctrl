@@ -46,7 +46,7 @@ func init() {
 
 func elementalMasteryTokens(g *game.Game, item *game.StackItem) error {
 	ctx := effects.NewContext(g, item)
-	x := effects.B43PowerNowOrLastKnown(g, item.SourceCardID)
+	x := effects.SourcePowerNow(ctx)
 	if x <= 0 {
 		return nil
 	}

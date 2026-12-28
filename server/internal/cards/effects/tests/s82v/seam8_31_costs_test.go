@@ -331,6 +331,8 @@ func TestS831InvasionSpecialistBattlesPayMinusThreeInDefense(t *testing.T) {
 	effectstest.SetCounters(g, battle, map[string]int{game.CounterDefense: 5})
 	theirs := effectstest.B12Permanent(g, opp.ID, "Their Siege", "Battle — Siege")
 	effectstest.SetCounters(g, theirs, map[string]int{game.CounterDefense: 5})
+	effectstest.SetProtectorForTest(g, battle, opp.ID)
+	effectstest.SetProtectorForTest(g, theirs, me.ID)
 	effectstest.AdvanceToMain(t, g)
 	effectstest.SeedLibrary(me, "A", "B", "C")
 

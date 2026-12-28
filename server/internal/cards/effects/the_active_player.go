@@ -82,7 +82,7 @@ func (t ActivePlayerThen) ApplyAmong(ctx *Context, players []uuid.UUID, question
 // ControlledByAnActivePlayer is a target's "the active player controls"
 // (CR 805.9): under shared team turns a permanent either active player
 // controls, since choosing the target chooses the active player it
-// refers to. At a free-for-all table it is ControlledByTheActivePlayer.
+// refers to. At a free-for-all table it is the active seat's player.
 func ControlledByAnActivePlayer() CardPredicate {
 	return func(g *game.Game, _ uuid.UUID, c game.Card) bool {
 		return g.IsActiveTeamPlayerLocked(c.Controller)

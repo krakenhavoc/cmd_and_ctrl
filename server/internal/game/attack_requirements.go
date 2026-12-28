@@ -1092,7 +1092,7 @@ func (g *Game) explainReachDropLocked(ap uuid.UUID, beforeAssign, afterAssign ma
 	for i := range g.Battlefield.Cards {
 		c := &g.Battlefield.Cards[i]
 		if t, ok := before.witness[c.InstanceID]; ok {
-			return g.attackRequirementErrorLocked(c.InstanceID, g.withoutObeyedGroupsLocked(g.attackRequirementsOfLocked(c, beforeAssign), beforeAssign), uuid.Nil, t)
+			return g.attackRequirementErrorLocked(c.InstanceID, g.withoutObeyedGroupsLocked(ap, g.attackRequirementsOfLocked(c, beforeAssign), beforeAssign), uuid.Nil, t)
 		}
 	}
 	return &AttackRequirementError{}
@@ -1114,6 +1114,13 @@ func (g *Game) attackRequirementRefusalLocked(decls []AttackDeclaration) *Attack
 		return nil
 	}
 	ap := g.activePlayerIDLocked()
+	if g.sharedTeamLocked() {
+		// CR 805.10b: each player on the active team answers for their
+		// own creatures.
+		if c := findBattlefieldCard(g, decls[0].Attacker); c != nil && g.IsActiveTeamPlayerLocked(c.Controller) {
+			ap = c.Controller
+		}
+	}
 	if !g.anyAttackRequirementLocked(ap) {
 		return nil
 	}
@@ -1149,10 +1156,17 @@ func (g *Game) AttackRequirementRefusalForEffect(decls []AttackDeclaration) *Att
 //
 // Caller must hold g.mu with fresh layers. Reads only.
 func (g *Game) attackRequirementsUnmetLocked() *AttackRequirementError {
+	return g.attackRequirementsUnmetForLocked(g.attackDeclaringPlayerLocked())
+}
+
+// attackRequirementsUnmetForLocked is attackRequirementsUnmetLocked for
+// the player `ap`, whose creatures' requirements it judges.
+//
+// Caller must hold g.mu with fresh layers. Reads only.
+func (g *Game) attackRequirementsUnmetForLocked(ap uuid.UUID) *AttackRequirementError {
 	if g.attackRequirementsJudgedLocked() {
 		return nil
 	}
-	ap := g.activePlayerIDLocked()
 	if !g.anyAttackRequirementLocked(ap) {
 		return nil
 	}
@@ -1167,7 +1181,7 @@ func (g *Game) attackRequirementsUnmetLocked() *AttackRequirementError {
 		if !ok {
 			continue
 		}
-		return g.attackRequirementErrorLocked(c.InstanceID, g.withoutObeyedGroupsLocked(g.attackRequirementsOfLocked(c, assign), assign), uuid.Nil, t)
+		return g.attackRequirementErrorLocked(c.InstanceID, g.withoutObeyedGroupsLocked(ap, g.attackRequirementsOfLocked(c, assign), assign), uuid.Nil, t)
 	}
 	return &AttackRequirementError{}
 }
@@ -1230,7 +1244,7 @@ func (g *Game) MustAttackForEffect() map[uuid.UUID][]uuid.UUID {
 		// (attack_not_alone.go). Any of them answers it.
 		return g.attackAloneCompanionsLocked()
 	}
-	ap := g.activePlayerIDLocked()
+	ap := g.attackDeclaringPlayerLocked()
 	before := g.currentAttackAssignmentLocked()
 	base := g.attackRequirementReachLocked(ap, before)
 	out := map[uuid.UUID][]uuid.UUID{}
@@ -1283,8 +1297,11 @@ func (g *Game) attackCheckpointLocked() error {
 		return nil
 	}
 	g.RecomputeLayersIfStaleLocked()
-	if e := g.attackRequirementsUnmetLocked(); e != nil {
-		return e
+	players := g.attackCheckpointPlayersLocked()
+	for _, p := range players {
+		if e := g.attackRequirementsUnmetForLocked(p); e != nil {
+			return e
+		}
 	}
 	// #4973, CR 506.5 / 508.1c: a declaration that is one creature that
 	// can't attack alone is refused while a free companion could join
@@ -1295,9 +1312,30 @@ func (g *Game) attackCheckpointLocked() error {
 	// S11-07, CR 508.1c: a declaration of an odd number of creatures under
 	// Rule with an Even Hand is refused; the player adds a creature or
 	// takes one back (UndeclareAttacker).
-	if err := g.attackParityCheckpointLocked(); err != nil {
-		return err
+	for _, p := range players {
+		if err := g.attackParityCheckpointLocked(p); err != nil {
+			return err
+		}
 	}
 	g.markAttackDeclarationJudgedLocked()
+	return nil
+}
+
+// attackCheckpointRefusalLocked is what attackCheckpointLocked would
+// refuse the declaration with, or nil. It takes nothing out.
+//
+// Caller must hold g.mu with fresh layers. Reads only.
+func (g *Game) attackCheckpointRefusalLocked() error {
+	if e, _ := g.attackAloneUnmetLocked(); e != nil {
+		return e
+	}
+	for _, p := range g.attackCheckpointPlayersLocked() {
+		if e := g.attackRequirementsUnmetForLocked(p); e != nil {
+			return e
+		}
+		if e, _ := g.attackParityUnmetLocked(p); e != nil {
+			return e
+		}
+	}
 	return nil
 }

@@ -149,27 +149,29 @@ func F221OpponentGraveyardCreatureClauses() *game.TargetSpec {
 // controller's control, and each of those creatures attacks its owner each
 // combat if able (CR 508.1d; bound to the object, CR 400.7).
 func F221ReanimateAttackingTheirOwners(ctx *Context) error {
-	g := ctx.Game
-	for _, t := range ctx.LegalTargets() {
-		c, ok := g.LookupCardForEffect(t.ID)
+	return ReturnFromGraveyardTogether{
+		Targets:    LegalTargetCardIDs(ctx),
+		Controller: ctx.Controller(),
+		ThenTail:   f221AttackTheirOwners,
+	}.Apply(ctx)
+}
+
+// f221AttackTheirOwners binds each creature that entered to its owner. An
+// on-disk key.
+var f221AttackTheirOwners = TogetherTail("the-dead-shall-serve/attack-their-owners", func(ctx *Context, entered []uuid.UUID, _ int) error {
+	for _, id := range entered {
+		c, ok := BattlefieldCardForEffect(ctx.Game, id)
 		if !ok {
 			continue
 		}
-		owner := c.Owner
-		if err := g.ReturnFromGraveyardUnderControlForEffect(t.ID, game.ZoneBattlefield, ctx.Controller()); err != nil {
-			continue
-		}
-		if z := g.FindCardZoneForEffect(t.ID); z == nil || z.Kind != game.ZoneBattlefield {
-			continue
-		}
 		if err := (ScopedEffectFor{
-			Target:   t.ID,
-			Mods:     []game.Mod{game.AttackPlayerIfAbleMod(owner)},
-			Duration: g.PinnedTo(game.IndefiniteDuration(), t.ID),
+			Target:   id,
+			Mods:     []game.Mod{game.AttackPlayerIfAbleMod(c.Owner)},
+			Duration: ctx.Game.PinnedTo(game.IndefiniteDuration(), id),
 			Label:    "attacks its owner each combat if able",
 		}).Apply(ctx); err != nil {
 			return err
 		}
 	}
 	return nil
-}
+})

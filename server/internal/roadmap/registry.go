@@ -968,7 +968,7 @@ var items = []Item{
 		Rules:    []string{"702.75"},
 		ADR:      "0091-hideaway.md",
 		Printed:  printedLine("hideaway"),
-		Examples: []string{"Smuggler's Buggy"},
+		Examples: []string{"Windbrisk Heights"},
 	},
 	{
 		Slug: "preparation", Name: "Preparation", Kind: KindMechanic, Status: StatusImplemented,

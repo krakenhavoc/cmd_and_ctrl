@@ -26,9 +26,21 @@ type Subscriber interface {
 	Close(reason string)
 }
 
-// ClosedReason is the close reason a socket gets when its draft closes
-// or its seat leaves (docs/protocol.md).
-const ClosedReason = "draft closed"
+// The close reasons a draft's sockets get, all with code 1000
+// (docs/protocol.md, "Closing"). The client says a different thing for
+// each, so a reason is never reused for another ending (#9237).
+const (
+	// ClosedReason is a draft that ended for none of the reasons below.
+	// Servers before #9237 sent it for every ending.
+	ClosedReason = "draft closed"
+	// ReplacedReason is a draft its creator ended by creating another.
+	ReplacedReason = "draft replaced"
+	// LeftReason goes to the sockets of a seat whose person left the
+	// draft, in this tab or another.
+	LeftReason = "draft left"
+	// IdleReason is a draft the idle sweep closed.
+	IdleReason = "draft idle"
+)
 
 // Room is a Draft with a lock, the pick timer and the sockets watching
 // it. Every method is safe for concurrent use.
@@ -197,7 +209,7 @@ func (r *Room) changedLocked() {
 		for s := range set {
 			if !ok {
 				// The seat is gone (it left the lobby).
-				s.Close(ClosedReason)
+				s.Close(LeftReason)
 				continue
 			}
 			s.Send(v)
@@ -484,7 +496,7 @@ func (r *Room) Leave(seat uuid.UUID) (humans int, err error) {
 		return r.d.Humans(), err
 	}
 	for s := range r.subs[seat] {
-		s.Close(ClosedReason)
+		s.Close(LeftReason)
 	}
 	delete(r.subs, seat)
 	delete(r.leftAt, seat)
@@ -548,9 +560,24 @@ func (r *Room) detach(seat uuid.UUID, sub Subscriber) {
 	r.changedLocked()
 }
 
-// Close ends the draft: the timer stops and every socket is closed. A
-// closed room refuses everything.
-func (r *Room) Close() {
+// OthersThan is how many people besides user hold a seat. A guest's
+// seat has no account and always counts.
+func (r *Room) OthersThan(user uuid.UUID) int {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	n := 0
+	for _, s := range r.d.Seats() {
+		if !s.Bot && (s.UserID == uuid.Nil || s.UserID != user) {
+			n++
+		}
+	}
+	return n
+}
+
+// Close ends the draft: the timer stops and every socket is closed with
+// reason, one of the close reasons above. A closed room refuses
+// everything.
+func (r *Room) Close(reason string) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	if r.closed {
@@ -564,7 +591,7 @@ func (r *Room) Close() {
 	r.gen++
 	for seat, set := range r.subs {
 		for s := range set {
-			s.Close(ClosedReason)
+			s.Close(reason)
 		}
 		delete(r.subs, seat)
 	}

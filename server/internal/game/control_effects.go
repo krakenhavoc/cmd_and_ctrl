@@ -1,6 +1,10 @@
 package game
 
-import "github.com/google/uuid"
+import (
+	"slices"
+
+	"github.com/google/uuid"
+)
 
 // control_effects.go is gain-and-exchange of control from a spell or
 // an ability (CR 613.1b, CR 701.12; ADR 0063, #756).
@@ -36,7 +40,8 @@ import "github.com/google/uuid"
 // control of `target` to `controller` for `d` (CR 613.1b).
 //
 // Returns false, having registered nothing, when `target` is not on
-// the battlefield: there is no object to change the control of.
+// the battlefield (there is no object to change the control of) or
+// `controller` has left the game (CR 800.4b: the change doesn't happen).
 //
 // The effect is PINNED to the target as it is now — instance ID plus
 // battlefield-entry stamp. That is CR 611.2c (the affected set is
@@ -77,7 +82,8 @@ func (g *Game) GainControlForEffect(sourceID, target, controller uuid.UUID, d Du
 // ALL OR NOTHING (CR 701.12a): both objects are checked before
 // either effect is registered, and if either has left the
 // battlefield no control is exchanged at all — the function returns
-// false having changed nothing.
+// false having changed nothing. Two permanents controlled by the same
+// player are not exchanged either (CR 701.12b).
 //
 // ONE EFFECT, ONE TIMESTAMP (CR 613.7). The two halves are two
 // entries in the registry because they apply to two different
@@ -105,6 +111,12 @@ func (g *Game) ExchangeControlForEffect(sourceID, a, b uuid.UUID, label string) 
 	if aTo == uuid.Nil || bTo == uuid.Nil {
 		return false
 	}
+	// CR 701.12b: two permanents one player controls exchange nothing.
+	// Registering "you control this" twice would not be nothing: it would
+	// outlast the Act of Treason that lent the player one of them.
+	if aTo == bTo {
+		return false
+	}
 	// #6203, CR 701.12b: a half that can't happen means no exchange.
 	if othersCantGainControlLocked(ca, aTo) || othersCantGainControlLocked(cb, bTo) {
 		return false
@@ -115,6 +127,49 @@ func (g *Game) ExchangeControlForEffect(sourceID, a, b uuid.UUID, label string) 
 	g.registerScopedEffectLocked(sourceID, g.PinnedObjectsLocked(b), []Mod{SetControllerMod(bTo)},
 		g.PinnedTo(IndefiniteDuration(), b), label, ts)
 	return true
+}
+
+// ControlIsSettledForEffect reports whether `player` controls the
+// permanent `id` and nothing already in force could hand it to anyone
+// else as another effect ends: either no effect says who controls it and
+// `player` is its default controller, or the effect that does (the latest
+// one, CR 613.7) gives it to `player` with no end.
+//
+// It is what "gain control of all …" asks before it registers anything.
+// A permanent `player` controls only until end of turn is NOT settled:
+// their new, unending effect has to be there when the borrowing ends. One
+// that nobody ever took is, and needs no effect at all.
+//
+// Caller must hold g.mu (write).
+func (g *Game) ControlIsSettledForEffect(id, player uuid.UUID) bool {
+	g.RecomputeLayersIfStaleLocked()
+	c, ok := g.battlefieldCardLocked(id)
+	if !ok || c.Controller != player {
+		return false
+	}
+	var last *ScopedEffect
+	var to uuid.UUID
+	for i := range g.ScopedEffects {
+		e := &g.ScopedEffects[i]
+		if last != nil && e.Timestamp < last.Timestamp {
+			continue
+		}
+		if !slices.ContainsFunc(e.Affected, func(a AffectedObject) bool { return memberMatches(a, c) }) {
+			continue
+		}
+		for _, m := range e.Mods {
+			if m.Kind == ModSetController {
+				last, to = e, m.Player
+			}
+		}
+	}
+	ch := c.Effective()
+	if last == nil {
+		// A static (Control Magic on your own creature) names itself.
+		return ch.ControlSource == uuid.Nil && ch.ControlEffectController == uuid.Nil &&
+			(c.BaseController == uuid.Nil || c.BaseController == player)
+	}
+	return to == player && last.Duration.Kind == Indefinite && ch.ControlSource == last.Source.ID
 }
 
 // controlChange is one permanent's layer-2 control delta, collected

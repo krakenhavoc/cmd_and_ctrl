@@ -141,6 +141,35 @@ export function influenceMark(
   return me.in_range?.includes(seat.id) ? "in-range" : "out-of-range";
 }
 
+// Star (#8524, ADR 0252 §2): each player's enemies are the two players
+// not beside them, sent as PlayerView.star_enemies; the two beside them
+// are allies, who are still opponents.
+
+/** How an opponent stands to the viewer at a Star table. */
+export type StarMark = "enemy" | "ally";
+
+/**
+ * starMark is `seat`'s relation to the viewer at a Star table: one of
+ * the viewer's two enemies, or an ally. Null for the viewer's own seat,
+ * a spectator, a player who has left, and any other table.
+ */
+export function starMark(
+  seats: readonly PlayerView[],
+  viewerID: string | null,
+  seat: PlayerView,
+): StarMark | null {
+  if (!viewerID || seat.id === viewerID || seat.eliminated) return null;
+  const me = seats.find((s) => s.id === viewerID);
+  if (!me?.star_enemies?.length) return null;
+  return me.star_enemies.includes(seat.id) ? "enemy" : "ally";
+}
+
+/** The names of `seat`'s two enemies at a Star table, in seat order. */
+export function starEnemyNames(seats: readonly PlayerView[], seat: PlayerView): string[] {
+  const ids = new Set(seat.star_enemies ?? []);
+  return seats.filter((s) => ids.has(s.id)).map((s) => s.name);
+}
+
 /** The names of the players within `seat`'s range, in seat order. */
 export function inRangeNames(seats: readonly PlayerView[], seat: PlayerView): string[] {
   const ids = new Set(seat.in_range ?? []);

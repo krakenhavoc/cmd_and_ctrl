@@ -291,6 +291,48 @@ func TestEmperorChoosesCardsOnlyWithinRange(t *testing.T) {
 	}
 }
 
+// CR 801.5a for a choice among cards when none is in range: "they must
+// choose one within their range of influence" leaves nothing to choose,
+// so the offer is empty and the pick is of nothing. It used to fall back
+// to every card, the free-for-all reading (ADR 0250 §11 until em6).
+func TestEmperorChoosesNoCardWhenNoneIsInRange(t *testing.T) {
+	g := newEmperorGame(t)
+	me := g.Seats[0] // a general: reaches seats 0, 1 and 5
+	var far []uuid.UUID
+	for _, seat := range []int{2, 3, 4} {
+		c := NewCard("Far", g.Seats[seat].ID)
+		g.Seats[seat].Graveyard.PushTop(c)
+		far = append(far, c.InstanceID)
+	}
+	g.WithWriteLock(func() {
+		g.QueueChooseCardsForEffect(ChooseCardsPrompt{
+			Chooser: me.ID, Cards: far, Min: 1, Max: 2,
+			Question: "test — choose cards in graveyards",
+		})
+	})
+	var pc *PendingChoice
+	for _, c := range g.PendingChoices {
+		if c != nil && c.Kind == PendingChoiceChooseCards && c.Chooser == me.ID {
+			pc = c
+		}
+	}
+	if pc == nil {
+		t.Fatal("no prompt queued")
+	}
+	if len(pc.ChooseCards) != 0 {
+		t.Errorf("offered %v, want no card: all three are out of range", pc.ChooseCards)
+	}
+	if pc.ChooseMin != 0 || pc.ChooseMax != 0 {
+		t.Errorf("bounds %d–%d, want 0–0", pc.ChooseMin, pc.ChooseMax)
+	}
+	if err := g.ResolveChooseCards(pc.ID, me.ID, far[:1]); err == nil {
+		t.Error("a card out of range was accepted")
+	}
+	if err := g.ResolveChooseCards(pc.ID, me.ID, nil); err != nil {
+		t.Errorf("choosing nothing: %v", err)
+	}
+}
+
 // CR 801.10 at the keyed entry points (a continuation hangs off the
 // answer): a batch leaves out what is out of the controller's range and
 // the rest happens, and a keyed life change out of range does nothing.
@@ -326,6 +368,31 @@ func TestEmperorKeyedEffectsSkipWhatIsOutOfRange(t *testing.T) {
 	}
 	if far.Life != farLife || near.Life != nearLife-3 {
 		t.Errorf("life: far %d→%d, near %d→%d; want only the near player to lose 3", farLife, far.Life, nearLife, near.Life)
+	}
+}
+
+// The batches without a continuation leave out what is out of range as the
+// single verbs do (#9112).
+func TestEmperorBatchEffectsSkipWhatIsOutOfRange(t *testing.T) {
+	for name, move := range map[string]func(*Game, []uuid.UUID) int{
+		"destroy":   func(g *Game, ids []uuid.UUID) int { return g.DestroyPermanentsForEffect(ids) },
+		"exile":     func(g *Game, ids []uuid.UUID) int { return g.ExileCardsForEffect(ids) },
+		"return":    func(g *Game, ids []uuid.UUID) int { return g.BounceCardsToHandForEffect(ids) },
+		"sacrifice": func(g *Game, ids []uuid.UUID) int { return g.SacrificeAllForEffect(uuid.Nil, ids) },
+	} {
+		g := newEmperorGame(t)
+		var far, near uuid.UUID
+		g.WithWriteLock(func() {
+			far = pushReadyAttackerForTest(g, g.Seats[3].ID, "Far", 2)
+			near = pushReadyAttackerForTest(g, g.Seats[5].ID, "Near", 2)
+		})
+		resolvingAs(g, g.Seats[0].ID, func() { move(g, []uuid.UUID{far, near}) })
+		if _, ok := battlefieldCardByID(g, far); !ok {
+			t.Errorf("%s: a creature out of range left the battlefield", name)
+		}
+		if _, ok := battlefieldCardByID(g, near); ok {
+			t.Errorf("%s: a creature in range stayed", name)
+		}
 	}
 }
 
@@ -601,5 +668,42 @@ func TestEmperorSingleKeyedDoorsSkipWhatIsOutOfRange(t *testing.T) {
 	// their continuation (a scry or surveil of nothing runs it at once).
 	if emperorDoorRuns != 12 {
 		t.Errorf("the continuations ran %d times, want 12 (every door, in range or not)", emperorDoorRuns)
+	}
+}
+
+// CR 801.10 for the fire-and-forget batches a mass effect uses: "destroy
+// all creatures" (Wrath of God, Damnation, Day of Judgment), "exile all",
+// "return all to their owners' hands" and "each player sacrifices all".
+// Each does nothing to a permanent out of its controller's range, as the
+// keyed batches and the single-permanent doors already didn't (#8523,
+// em7). A general on seat 0 reaches seats 1 and 5, never seat 3.
+func TestEmperorMassEffectsSkipWhatIsOutOfRange(t *testing.T) {
+	for _, c := range []struct {
+		name string
+		run  func(g *Game, ids []uuid.UUID)
+	}{
+		{"destroy", func(g *Game, ids []uuid.UUID) { g.DestroyPermanentsForEffect(ids) }},
+		{"exile", func(g *Game, ids []uuid.UUID) { g.ExileCardsForEffect(ids) }},
+		{"exile linked", func(g *Game, ids []uuid.UUID) { g.ExileCardsLinkedForEffect(ObjectRef{}, ids) }},
+		{"bounce", func(g *Game, ids []uuid.UUID) { g.BounceCardsToHandForEffect(ids) }},
+		{"sacrifice", func(g *Game, ids []uuid.UUID) { g.SacrificeAllForEffect(uuid.Nil, ids) }},
+	} {
+		g := newEmperorGame(t)
+		me, far, near := g.Seats[0], g.Seats[3], g.Seats[5]
+		var farBear, nearBear, mine uuid.UUID
+		g.WithWriteLock(func() {
+			farBear = pushReadyAttackerForTest(g, far.ID, "Far Bear", 2)
+			nearBear = pushReadyAttackerForTest(g, near.ID, "Near Bear", 2)
+			mine = pushReadyAttackerForTest(g, me.ID, "My Bear", 2)
+		})
+		resolvingAs(g, me.ID, func() { c.run(g, []uuid.UUID{farBear, nearBear, mine}) })
+		if _, ok := battlefieldCardByID(g, farBear); !ok {
+			t.Errorf("%s: a creature out of range left the battlefield", c.name)
+		}
+		for _, id := range []uuid.UUID{nearBear, mine} {
+			if _, ok := battlefieldCardByID(g, id); ok {
+				t.Errorf("%s: a creature in range stayed: %v", c.name, id)
+			}
+		}
 	}
 }

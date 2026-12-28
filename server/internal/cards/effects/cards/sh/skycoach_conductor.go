@@ -51,7 +51,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     SkycoachConductorOracleID + "#1",
 		Name:         "All Aboard",
-		Purpose:      game.Purpose{Answers: game.AnswerSurvive},
+		Purpose:      game.Purpose{Answers: game.AnswerSurvive, Targets: game.ForTargets(effects.FlickersTarget(0))},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target non-Pilot creature you control", effects.YouControl(), effects.Not(effects.OfCreatureType("Pilot"))),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

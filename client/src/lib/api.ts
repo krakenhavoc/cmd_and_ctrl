@@ -4,6 +4,7 @@ import {
   authFetch,
   clearSavedIdentity,
   currentSession,
+  dropDeadSession,
   sessionSettled,
   setSession,
   LobbyApiError,
@@ -73,6 +74,9 @@ export interface GameMeta {
   // #8523 (ADR 0250): an Emperor table, six seats in two teams of three
   // with the emperor in the middle (lib/teams.ts). Absent elsewhere.
   emperor?: boolean;
+  // #8524 (ADR 0252): a Star table, five seats, each player's enemies
+  // the two not beside them. Absent elsewhere.
+  star?: boolean;
   // How many seats the table's format has; absent at a four-seat table.
   // Read it through tableSeats (formats.ts).
   max_seats?: number;
@@ -411,6 +415,8 @@ export async function createGame(
     twoHeadedGiant?: boolean;
     // #8523 (ADR 0250): an Emperor table, where the server offers it.
     emperor?: boolean;
+    // #8524 (ADR 0252): a Star table, where the server offers it.
+    star?: boolean;
     casual?: boolean;
     format?: string;
     // ADR 0222 §3: 3 for a best-of-three, at a format that plays matches.
@@ -428,6 +434,7 @@ export async function createGame(
     ranks?: boolean;
     two_headed_giant?: boolean;
     emperor?: boolean;
+    star?: boolean;
     casual?: boolean;
     format?: string;
     best_of?: number;
@@ -441,6 +448,7 @@ export async function createGame(
   if (opts.ranks) body.ranks = true;
   if (opts.twoHeadedGiant) body.two_headed_giant = true;
   if (opts.emperor) body.emperor = true;
+  if (opts.star) body.star = true;
   if (opts.casual) body.casual = true;
   if (opts.format && opts.format !== "commander") body.format = opts.format;
   if (opts.bestOf === 3) body.best_of = 3;
@@ -823,8 +831,8 @@ export async function swapSeats(gameID: string, a: string, b: string): Promise<G
 // creator are answered 409. An ended game (409), a bot (422), and the
 // host's seat when someone else asks (422) are refused. The seat's
 // session stops working and its sockets close; the invite is untouched.
-// A seat may remove itself on an unstarted table, the host's included
-// (#3494); the answer then carries a signed-in person's next session.
+// Any seat may remove itself on an unstarted table, the host's included
+// (#3494, #9528); the answer then carries a signed-in person's next session.
 //
 // With `block: true` (#2984) the same call also blocks the removed seat
 // from taking a seat at THIS table again: the account, for a signed-in
@@ -835,13 +843,21 @@ export async function removeSeat(
   playerID: string,
   opts: { block?: boolean } = {},
 ): Promise<GameMeta> {
+  const before = currentSession();
   const q = opts.block ? "?block=true" : "";
   const res = await authFetch(`/games/${gameID}/seats/${playerID}${q}`, { method: "DELETE" });
   const out = (await res.json()) as GameMeta & { session?: SessionResponse };
   // Leaving your own seat (#3494): its session ends with it, and a
   // signed-in person gets their sign-in back to carry on with.
   if (out.session) setSession(sessionFrom(out.session));
+  // A guest has none to carry on with. They left, so the next request must
+  // not find the dead seat and say they were removed.
+  else if (isOwnSeatSession(before, gameID, playerID)) dropDeadSession(before);
   return out;
+}
+
+function isOwnSeatSession(s: Session | null, gameID: string, playerID: string): boolean {
+  return s?.gameID === gameID && s.playerID === playerID;
 }
 
 // ADR 0177: the table moves on without a player who has been offline
@@ -1721,6 +1737,9 @@ export interface AutoTapPreview {
   // S82 GAP12: the most loyalty the announcement may spend as mana of
   // any colour (Ashiok, Genderfear). Absent for every other cast.
   loyalty_budget?: number;
+  // #9403: the life the announcement pays besides its mana and its
+  // Phyrexian symbols. Absent at zero.
+  life_owed?: number;
   // #2581: the spell's printed X ceiling, read now for the caster —
   // the largest X the cast may announce. Absent for a card with no
   // ceiling and on the ability branch.

@@ -228,8 +228,9 @@ func (g *Game) assignTeamsLocked() {
 		case g.Settings.TwoHeadedGiant:
 			p.Team = teamOfSeat(i)
 		case g.Settings.Emperor:
-			// ADR 0250 §2: three seats a team, the emperor in the middle.
-			p.Team = emperorTeamOfSeat(i)
+			// ADR 0250 §2: three seats a team (or the table's larger
+			// teams, §12), the emperor in the middle.
+			p.Team = g.Settings.emperorTeamOfSeat(i)
 		}
 	}
 	if !g.Settings.TwoHeadedGiant {
@@ -480,6 +481,11 @@ func (g *Game) lastTeamStandingLocked() bool {
 //
 // Caller must hold g.mu.
 func (g *Game) gameGoesOnWithoutLocked(p *Player) bool {
+	// ADR 0252 §3: at a Star table the departure that completes a
+	// player's pair of enemies ends the game.
+	if g.starQualifiesLocked() {
+		return false
+	}
 	if p == nil || p.Team == 0 || !g.teamsInPlayLocked() {
 		return g.survivingSeatsLocked() > 1
 	}

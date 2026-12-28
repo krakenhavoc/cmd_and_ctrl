@@ -22,6 +22,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{T}: Counter target spell unless its controller pays {1} and 1 life.",
+			Purpose: effects.ForTargets(effects.CountersTarget(0)),
 			Cost:    effects.TapCost(),
 			Targets: effects.TargetSpell("target spell"),
 			Effect:  effects.Old791CounterUnlessPaysManaAndLife("Mundungu — pay {1} and 1 life, or your spell is countered"),

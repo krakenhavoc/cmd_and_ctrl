@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, vi } from "vitest";
+import { afterEach, describe, it, expect, beforeEach, vi } from "vitest";
 import { get } from "svelte/store";
 import { stopKeyFor, hasOwnStop } from "./turn";
 
@@ -1844,5 +1844,55 @@ describe("stepStops and stepStopsOpponents (v24 → v25)", () => {
     const untouched = applySyncedCopy(base, { gameplay: { stepStops: OLD_DEFAULT } }, 24);
     expect(untouched.gameplay.stepStops).toEqual(NEW_MINE);
     expect(untouched.gameplay.stepStopsOpponents).toEqual(NONE);
+  });
+});
+
+// DESIGN.md §4: a Web Animation or a Svelte transition is out of the CSS
+// rule's reach, so the bridge into animations.ts carries the signal.
+describe("less motion reaches the game animations", () => {
+  let onChange: ((e: { matches: boolean }) => void) | null = null;
+  let device = false;
+
+  beforeEach(() => {
+    localStorage.clear();
+    device = false;
+    onChange = null;
+    vi.stubGlobal("window", {
+      matchMedia: () => ({
+        get matches() {
+          return device;
+        },
+        addEventListener: (_: string, fn: typeof onChange) => (onChange = fn),
+      }),
+    });
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  const moves = async () => (await import("./animations")).effectsAllowed();
+
+  it("from the app's own setting, with the master switch left on", async () => {
+    const { updateSettings } = await freshModule();
+    expect(await moves()).toBe(true);
+    updateSettings("accessibility", "reduceMotion", true);
+    expect(await moves()).toBe(false);
+    updateSettings("accessibility", "reduceMotion", false);
+    expect(await moves()).toBe(true);
+  });
+
+  it("from the device, over settings saved before it was turned on", async () => {
+    localStorage.setItem(
+      "cmdctrl.settings.v1",
+      JSON.stringify({
+        __version: 27,
+        animations: { enabled: true },
+        accessibility: { reduceMotion: false },
+      }),
+    );
+    device = true;
+    await freshModule();
+    expect(await moves()).toBe(false);
+    device = false;
+    onChange?.({ matches: false });
+    expect(await moves()).toBe(true);
   });
 });

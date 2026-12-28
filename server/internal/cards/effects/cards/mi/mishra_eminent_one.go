@@ -60,33 +60,12 @@ func mishraEminentOneWarform(g *game.Game, item *game.StackItem) error {
 	if copyOf == uuid.Nil {
 		return nil
 	}
-	cursor := effects.B25LastEventSeq(g)
-	if err := (effects.CreateTokenCopy{
+	return effects.CreateTokenCopy{
 		Controller: item.Controller,
 		Copy:       copyOf,
 		N:          1,
 		Except:     mishrasWarformExceptionFor(ctx.TextReader()),
-	}).Apply(ctx); err != nil {
-		return err
-	}
-	tokens := effects.B27TokensCreatedByAfter(g, item.Controller, cursor)
-	if len(tokens) == 0 {
-		return nil
-	}
-	for _, token := range tokens {
-		if err := (effects.ScopedEffectFor{
-			Target:   token,
-			Mods:     []game.Mod{game.AddKeywordsMod("haste")},
-			Duration: effects.DurationUntilEndOfTurn(ctx),
-			Label:    "Mishra, Eminent One — the Warform gains haste until end of turn",
-		}).Apply(ctx); err != nil {
-			return err
-		}
-	}
-	return effects.ScheduleDelayedTrigger{
-		Label: "Mishra, Eminent One — sacrifice the Warform",
-		Cards: tokens,
-		Body:  effects.SacrificeListedCardsBody,
+		Then:       effects.WithTheTokens{Card: "Mishra, Eminent One", Gain: []string{"haste"}, UntilEOT: true, Sacrifice: true}.Then(ctx, item.Controller),
 	}.Apply(ctx)
 }
 

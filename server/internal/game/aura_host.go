@@ -406,6 +406,14 @@ func (g *Game) ResolveAuraHost(choiceID, chooserID uuid.UUID, host TargetRef) er
 		ev.auraHost = host
 		ev.auraHostSettled = true
 	}
+	return g.resumeAuraHostEventLocked(ev)
+}
+
+// resumeAuraHostEventLocked carries on with an entry whose aura_host
+// question is settled: its host named, or the entry cancelled.
+//
+// Caller must hold g.mu.
+func (g *Game) resumeAuraHostEventLocked(ev *ReplacementEvent) error {
 	out, err := g.applyReplacementsLocked(ev)
 	if errors.Is(err, errReplacementPending) {
 		return nil

@@ -41,6 +41,8 @@
 
   import type { CardView } from "../../protocol";
   import { cancelAction, confirmAction } from "../../dock";
+  import { keepStepFocus } from "../../keepFocus";
+  import { zoomKey } from "../../touchInspect";
   import DockSheet from "./DockSheet.svelte";
   import {
     counterChoiceKey,
@@ -68,6 +70,8 @@
     // ability" for an activation, "cast this spell" for a cast's
     // alternative cost (Quilled Greatwurm's graveyard cast).
     payFor?: string;
+    // #9500: permanents that have gone since the list was sent.
+    gone?: ReadonlySet<string>;
   }
 
   const {
@@ -77,6 +81,7 @@
     onConfirm,
     onCancel,
     payFor = "pay for this ability",
+    gone = new Set(),
   }: Props = $props();
 
   // Single-pick: the chosen row's key. Many-pick: how many counters
@@ -95,7 +100,9 @@
     }
   });
 
-  const choices = $derived(ability ? counterChoices(ability) : []);
+  const choices = $derived(
+    ability ? counterChoices(ability).filter((c) => !gone.has(c.cardID)) : [],
+  );
   const multi = $derived(!!ability && isMultiCounterCost(ability));
   const anyKind = $derived(!ability?.counter_cost_kind);
   const n = $derived(ability?.counter_cost_n ?? 1);
@@ -188,7 +195,7 @@
     {:else}
       <ul class="prompt-options">
         {#each choices as c (counterChoiceKey(c))}
-          <li>
+          <li use:zoomKey={board.find((b) => b.instance_id === c.cardID)}>
             {#if multi}
               <div class="prompt-opt stepper-row">
                 <span class="name">{nameOf(c.cardID)}</span>
@@ -200,7 +207,10 @@
                   class="step"
                   aria-label="Remove one fewer from {rowOf(c)}"
                   disabled={(counts[counterChoiceKey(c)] ?? 0) === 0}
-                  onclick={() => bump(c, -1)}>−</button
+                  onclick={(e) => {
+                    keepStepFocus(e);
+                    bump(c, -1);
+                  }}>−</button
                 >
                 <span class="prompt-num">{counts[counterChoiceKey(c)] ?? 0}</span>
                 <button
@@ -208,7 +218,10 @@
                   class="step"
                   aria-label="Remove one more from {rowOf(c)}"
                   disabled={(counts[counterChoiceKey(c)] ?? 0) >= ceilingFor(c)}
-                  onclick={() => bump(c, 1)}>+</button
+                  onclick={(e) => {
+                    keepStepFocus(e);
+                    bump(c, 1);
+                  }}>+</button
                 >
               </div>
             {:else}

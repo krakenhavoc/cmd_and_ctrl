@@ -34,7 +34,7 @@ func init() {
 			Label:   "Hyper Thrusters — {1}: Put a flying counter on target creature. Activate only once.",
 			Zones:   effects.RankZone,
 			Cost:    effects.ManaCost("{1}"),
-			Targets: effects.TargetCreature("target creature"),
+			Targets: effects.Beneficial(effects.TargetCreature("target creature")),
 			// #7635: flying helps the creature that gets it.
 			Purpose:  game.Purpose{Targets: game.ForTargets(game.TargetPurpose{Slot: 0, Lasting: game.TargetBenefit})},
 			OnlyOnce: true,

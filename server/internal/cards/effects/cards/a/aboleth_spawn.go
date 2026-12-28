@@ -40,8 +40,8 @@ import (
 // "You may copy" is the resolution-time CR 603.5 prompt (Optional), and
 // the copy is CopyAbility with CR 707.10c's re-target offer, the Rings
 // of Brighthearth path. The ability to copy is named by the triggering
-// event's stack item id. If it has left the stack by then (Stifled in
-// response) nothing is copied, which is the weaker reading.
+// event's stack item id. If it was countered by then (Stifled in response)
+// it is copied as it last existed on the stack (CR 608.2h).
 //
 // Entering as a copy, with counters or tapped is a replacement, not a
 // triggered ability (CR 614.1c), so it never reaches this event.

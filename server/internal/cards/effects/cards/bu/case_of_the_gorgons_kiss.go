@@ -54,8 +54,8 @@ func init() {
 			effects.ToSolve("Case of the Gorgon's Kiss — to solve: three or more creature cards were put into graveyards from anywhere this turn",
 				threeOrMoreCreatureCardsWentToGraveyardsThisTurn),
 		},
-		Static: []game.StaticAbility{
-			{
+		Static: effects.OnePrintedEffect("Solved — This Case is a 4/4 Gorgon creature with deathtouch and lifelink in addition to its other types.",
+			game.StaticAbility{
 				Label:      "This Case is a Gorgon creature while solved.",
 				Layer:      game.Layer4Type,
 				AppliesTo:  isSelf,
@@ -69,7 +69,7 @@ func init() {
 					}
 				},
 			},
-			{
+			game.StaticAbility{
 				Label:      "This Case is a 4/4 while solved.",
 				Layer:      game.Layer7PT,
 				SubLayer:   game.SubLayer7B_Set,
@@ -81,7 +81,7 @@ func init() {
 			},
 			keyword("deathtouch"),
 			keyword("lifelink"),
-		},
+		),
 	})
 }
 

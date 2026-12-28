@@ -14,7 +14,7 @@ import (
 //	 {2}{B}{B}: Return this card from your graveyard to your hand."
 //
 // Craven Giant's restriction, Phyrexian Rager's enter trigger
-// (drawACardAndLoseALife) and Abzan Devotee's graveyard ability, which
+// (a draw, then the loss) and Abzan Devotee's graveyard ability, which
 // works only while the card is in its owner's graveyard.
 //
 // No simplification.
@@ -25,7 +25,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Static:       []game.StaticAbility{effects.RestrictSelf(game.CantBlock)},
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisEnters("Clattering Augur — draw a card, lose 1 life", effects.DrawACardAndLoseALife),
+			effects.WhenThisEnters("Clattering Augur — draw a card, lose 1 life", effects.Do(effects.DrawCards{N: 1}, effects.GainLife{Amount: -1})),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}{B}{B}: Return this card from your graveyard to your hand.",

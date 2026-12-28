@@ -127,6 +127,13 @@ type Hub struct {
 	// departure for (ADR 0177 §1, presence.go). Guarded by mu.
 	seatOffline map[seatKey]time.Time
 	seatSeen    map[seatKey]time.Time
+
+	// seatUses is which device passes for each seat (#9317,
+	// seat_use.go). Guarded by mu. seatTakeover and seatUseTick replace
+	// the constants of those names when a test sets them before serving.
+	seatUses     map[seatUseKey]*seatUse
+	seatTakeover time.Duration
+	seatUseTick  time.Duration
 }
 
 // Binding is what the upgrade authorizer hands to the hub: the
@@ -337,6 +344,7 @@ func (h *Hub) unregister(c *Client) {
 				h.markLeftLocked(c)
 			}
 			h.markOfflineLocked(c)
+			h.leaveSeatUseLocked(c)
 		}
 	}
 	h.mu.Unlock()
@@ -639,7 +647,12 @@ func (h *Hub) ServeWS(w http.ResponseWriter, r *http.Request) {
 		// The connection is not admitted yet, so its own seat would
 		// read as offline in the very frame that says it is back.
 		view = h.stampPresenceExcept(room, view, playerID, binding.ReadOnly)
-		raw, marshalErr := marshalSnapshotFrame(seq, room.Generation(), protocol.FilterViewFor(view, viewerIDForFilter(playerID, binding.Admin)))
+		raw, marshalErr := marshalSnapshotPayload(protocol.SnapshotPayload{
+			Seq:         seq,
+			Generation:  room.Generation(),
+			RestoredSeq: room.RestoredSeq(),
+			Game:        protocol.FilterViewFor(view, viewerIDForFilter(playerID, binding.Admin)),
+		})
 		if marshalErr != nil {
 			client.log.Error("marshal "+label+" snapshot failed", "err", marshalErr)
 			return 0, false
@@ -941,11 +954,16 @@ func (h *Hub) broadcastChat(gameID uuid.UUID, frame []byte) {
 }
 
 // marshalSnapshotFrame builds a ready-to-send JSON frame carrying the
-// given seq/generation + view as a SnapshotPayload. Extracted so that
-// both the initial-snapshot-on-connect path and the
-// broadcast-after-action path can share a single frame construction.
+// given seq/generation + view as a SnapshotPayload: the
+// broadcast-after-action frame.
 func marshalSnapshotFrame(seq uint64, generation uint64, view protocol.GameView) ([]byte, error) {
-	payload, err := json.Marshal(protocol.SnapshotPayload{Seq: seq, Generation: generation, Game: view})
+	return marshalSnapshotPayload(protocol.SnapshotPayload{Seq: seq, Generation: generation, Game: view})
+}
+
+// marshalSnapshotPayload is the one snapshot-frame construction, shared
+// with the initial-snapshot-on-connect path.
+func marshalSnapshotPayload(p protocol.SnapshotPayload) ([]byte, error) {
+	payload, err := json.Marshal(p)
 	if err != nil {
 		return nil, err
 	}
@@ -1023,6 +1041,14 @@ type Client struct {
 	// the client says otherwise. Guarded by hub.mu.
 	hidden bool
 
+	// seatTab names the browser page behind this connection and
+	// usedElsewhere is the last answer it was given (#9317,
+	// seat_use.go). Guarded by hub.mu. heardAt is when it last sent
+	// anything, a pong included, in Unix nanoseconds.
+	seatTab       string
+	usedElsewhere bool
+	heardAt       atomic.Int64
+
 	// feed is set on a socket bound to a feed instead of a game (the
 	// draft, feed.go); feedDetach is what tells the feed it has gone.
 	feed       Feed
@@ -1086,6 +1112,7 @@ func (c *Client) readPump() {
 	c.conn.SetReadLimit(maxMessageSize)
 	_ = c.conn.SetReadDeadline(time.Now().Add(pongWait))
 	c.conn.SetPongHandler(func(string) error {
+		c.heardAt.Store(c.hub.now().UnixNano())
 		return c.conn.SetReadDeadline(time.Now().Add(pongWait))
 	})
 
@@ -1097,6 +1124,7 @@ func (c *Client) readPump() {
 			}
 			return
 		}
+		c.heardAt.Store(c.hub.now().UnixNano())
 		c.handleFrameContained(raw)
 	}
 }
@@ -1456,6 +1484,14 @@ func (c *Client) handleAction(frame protocol.Frame) {
 			return
 		}
 		releaseTableRoll = release
+	}
+
+	// #9317: a pass that names its snapshot is one the client made by
+	// itself, and only the device used last makes those. This one left
+	// before it heard that it isn't.
+	if action.Type == actions.TypePassPriority && payload.IfSeq != nil && c.hub.passesElsewhere(c) {
+		c.sendError(frame.ID, protocol.CodeUsedElsewhere, "your other tab or device is the one passing for you")
+		return
 	}
 
 	// ADR 0121 §3: the opening roll's verbs, a table roll, and anything

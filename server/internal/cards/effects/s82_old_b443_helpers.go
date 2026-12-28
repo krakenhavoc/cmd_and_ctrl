@@ -76,7 +76,7 @@ var OldB443SeanceTail = CardTail("then/old-b443-seance-copy", func(ctx *Context,
 		return nil
 	}
 	return TrekB40CreateCopyExiledAtNextEndStep(ctx, o.Tail.Player, o.IDs[0], OldB443SpiritInAdditionExcept,
-		"Séance — exile the token")
+		"Séance")
 })
 
 // OldB443ExileTargetThenSeanceCopy is Séance's resolution: exile the target
@@ -124,8 +124,8 @@ func OldB443GargoyleOnOthersTurns() []game.StaticAbility {
 	others := func(target *game.Card, g *game.Game, source *game.Card) bool {
 		return SelfOnly(target, g, source) && OldB443NotYourTurn(g, source.Controller)
 	}
-	return []game.StaticAbility{
-		{
+	return OnePrintedEffect("During turns other than yours, this artifact is a 2/3 Gargoyle artifact creature with flying.",
+		game.StaticAbility{
 			Label:     "During turns other than yours, this artifact is a Gargoyle artifact creature.",
 			Layer:     game.Layer4Type,
 			AppliesTo: others,
@@ -138,7 +138,7 @@ func OldB443GargoyleOnOthersTurns() []game.StaticAbility {
 				}
 			},
 		},
-		{
+		game.StaticAbility{
 			Label:     "During turns other than yours, this artifact is a 2/3 creature.",
 			Layer:     game.Layer7PT,
 			SubLayer:  game.SubLayer7B_Set,
@@ -147,7 +147,7 @@ func OldB443GargoyleOnOthersTurns() []game.StaticAbility {
 				c.Power, c.Toughness = 2, 3
 			},
 		},
-		{
+		game.StaticAbility{
 			Label:     "During turns other than yours, this artifact has flying.",
 			Layer:     game.Layer6Ability,
 			AppliesTo: others,
@@ -156,7 +156,7 @@ func OldB443GargoyleOnOthersTurns() []game.StaticAbility {
 			},
 			Keywords: []string{"flying"},
 		},
-	}
+	)
 }
 
 // oldB443CardTypes are the card types a "shares a card type" clause reads

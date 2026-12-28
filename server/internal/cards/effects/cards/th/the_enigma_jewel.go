@@ -75,13 +75,14 @@ func init() {
 }
 
 // locusCopyActivatedAbility copies the ability the trigger fired on, with
-// the new-targets offer. Nothing to copy when the event names no stack
-// item, or the ability has already left the stack.
+// the new-targets offer, as it last existed on the stack if it was
+// countered in response (CR 608.2h). Nothing to copy when the event names
+// no stack item.
 func locusCopyActivatedAbility(g *game.Game, item *game.StackItem) error {
 	ctx := effects.NewContext(g, item)
 	ability := ctx.Trigger().Event.StackItemID
 	if ability == uuid.Nil {
 		return nil
 	}
-	return effects.CopyAbility{ItemID: ability, Controller: item.Controller, ChooseNewTargets: true}.Apply(ctx)
+	return effects.CopyAbility{ItemID: ability, Controller: item.Controller, ChooseNewTargets: true, FromLastKnown: true}.Apply(ctx)
 }

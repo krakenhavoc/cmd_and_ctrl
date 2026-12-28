@@ -27,6 +27,7 @@ func init() {
 			Key: grant,
 			Activated: []effects.ActivatedAbility{{
 				Label:   "{T}: Counter target spell.",
+				Purpose: effects.ForTargets(effects.CountersTarget(0)),
 				Cost:    effects.TapCost(),
 				Targets: effects.TargetSpell("target spell"),
 				Effect:  effects.CounterTheChosenSpell,

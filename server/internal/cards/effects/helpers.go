@@ -355,14 +355,11 @@ func EventCardHasType(ev game.Event, g *game.Game, words ...string) bool {
 
 // damageEachOpponentThenGainLife is "~ deals N damage to each opponent
 // and you gain N life" as a whole effect (Y'shtola, Night's Blessed;
-// Quintorius Kand).
+// Quintorius Kand). A Do of its two declared steps, so a trigger built on
+// it is readable by the trigger-order check (#8813): it resolves exactly as
+// before.
 func DamageEachOpponentThenGainLife(n int) Effect {
-	return func(g *game.Game, item *game.StackItem) error {
-		if err := DamageToEachOpponent(g, item, n); err != nil {
-			return err
-		}
-		return GainLife{Player: item.Controller, Amount: n}.Apply(NewContext(g, item))
-	}
+	return Do(DamageEachOpponent{N: n}, GainLife{Amount: n})
 }
 
 // damageToEachOpponent deals n damage to every opponent of the
@@ -850,14 +847,7 @@ func ReturnFirstLegalGraveyardTargetUnderYourControl(g *game.Game, item *game.St
 // — Karn Liberated's −3 and Angel of the Ruins.
 func ExileEveryLegalCardTarget(g *game.Game, item *game.StackItem) error {
 	ctx := NewContext(g, item)
-	for _, t := range ctx.LegalTargets() {
-		if t.Kind != game.TargetCard {
-			continue
-		}
-		if err := (ExileTarget{Target: t.ID}).Apply(ctx); err != nil {
-			return err
-		}
-	}
+	ctx.Game.ExileCardsForEffect(LegalTargetCardIDs(ctx))
 	return nil
 }
 
@@ -1705,14 +1695,7 @@ func PlusOneCounterOnChosenTarget(g *game.Game, item *game.StackItem) error {
 // kicker and Getaway Car share it.
 func BounceEachLegalTarget(g *game.Game, item *game.StackItem) error {
 	ctx := NewContext(g, item)
-	for _, t := range ctx.LegalTargets() {
-		if t.Kind != game.TargetCard {
-			continue
-		}
-		if err := (BounceToHand{Target: t.ID}).Apply(ctx); err != nil {
-			return err
-		}
-	}
+	ctx.Game.BounceCardsToHandForEffect(LegalTargetCardIDs(ctx))
 	return nil
 }
 

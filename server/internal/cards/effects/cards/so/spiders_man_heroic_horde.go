@@ -43,7 +43,8 @@ func init() {
 }
 
 // spidersManCastWithWebSlinging is "if they were cast using web-slinging":
-// the entering permanent's cast provenance names the web-slinging cost.
+// the entering permanent's cast provenance names the web-slinging cost. The
+// token of a copied spell was not cast (CR 707.10).
 func spidersManCastWithWebSlinging(_ game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-	return source != nil && source.Provenance.AltCost == "web_slinging"
+	return source != nil && source.Provenance.WasCast() && source.Provenance.AltCost == "web_slinging"
 }

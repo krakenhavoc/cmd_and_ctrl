@@ -61,13 +61,12 @@ func SocB38BindToLife(_ *game.StackItem, ctx *Context) error {
 }
 
 // socB38BindToLifeMilled is the clause after the mill. "From among them" is
-// the cards the mill actually put into the graveyard that are still there and
-// are creature cards; the controller must pick one when there are any (a lone
-// candidate comes back outright).
+// the milled creature cards; the controller must pick one when there are any
+// (a lone candidate comes back outright).
 var socB38BindToLifeMilled = CardTail("bind-to-life/after-mill", func(ctx *Context, o game.TailOutcome) error {
 	var creatures []uuid.UUID
 	for _, id := range o.IDs {
-		if z := ctx.Game.FindCardZoneForEffect(id); z == nil || z.Kind != game.ZoneGraveyard {
+		if !StillFindableMilled(ctx.Game, id) {
 			continue
 		}
 		if c, ok := ctx.Game.LookupCardForEffect(id); ok && c.IsCreature() {

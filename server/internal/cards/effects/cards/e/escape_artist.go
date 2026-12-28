@@ -25,7 +25,7 @@ func init() {
 		Static:       []game.StaticAbility{effects.RestrictSelf(game.CantBeBlocked)},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{U}, Discard a card: Return this creature to its owner's hand.",
-			Purpose: game.Purpose{Answers: game.AnswerSurvive},
+			Purpose: game.Purpose{Answers: game.AnswerSurvive, SurvivesSourceOnly: true},
 			Cost:    effects.Plus(effects.ManaCost("{U}"), effects.DiscardACard()),
 			Effect:  effects.ReturnThisPermanentToOwnersHand,
 		}},

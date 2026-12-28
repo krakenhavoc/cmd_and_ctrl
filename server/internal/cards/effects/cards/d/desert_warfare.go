@@ -18,8 +18,8 @@ import (
 //
 // The first ability is one trigger over three events: a sacrifice by you
 // (the card is already in the graveyard as the trigger resolves), a discard
-// from your hand and a mill from your library (each path into a graveyard
-// emits exactly one of them). The card is named as the trigger resolves
+// from your hand, and a mill or any other move from your library, such as
+// a surveil (each path into a graveyard emits exactly one of them). The card is named as the trigger resolves
 // and a delayed trigger returns it at the beginning of YOUR next end step
 // if it is still in that graveyard (CR 603.7c); a token Desert is not a
 // card and is not returned. The second is checked as combat begins and
@@ -33,7 +33,7 @@ func init() {
 		Name:         "Desert Warfare",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.OnAny([]game.EventKind{game.EventSacrifice, game.EventDiscardCard, game.EventMill},
+			effects.OnAny([]game.EventKind{game.EventSacrifice, game.EventDiscardCard, game.EventMill, game.EventZoneMove},
 				desertWarfareWhen,
 				"Desert Warfare — put that card onto the battlefield at the beginning of your next end step",
 				desertWarfareSchedule),
@@ -57,8 +57,8 @@ func desertWarfareWhen(ev game.Event, source *game.Card, _ game.Characteristic, 
 	switch ev.Kind {
 	case game.EventSacrifice:
 		return ev.Actor == source.Controller
-	case game.EventDiscardCard, game.EventMill:
-		return ev.NewZone == game.ZoneGraveyard && ev.OldZone != game.ZoneBattlefield && c.Owner == source.Controller
+	case game.EventDiscardCard, game.EventMill, game.EventZoneMove:
+		return ev.NewZone == game.ZoneGraveyard && (ev.OldZone == game.ZoneHand || ev.OldZone == game.ZoneLibrary) && c.Owner == source.Controller
 	}
 	return false
 }
@@ -79,16 +79,15 @@ func desertWarfareSchedule(g *game.Game, item *game.StackItem) error {
 // desertWarfareCombat is the second ability: the combat trigger gated, as
 // it begins, on five Deserts.
 func desertWarfareCombat() game.TriggeredAbility {
+	sandWarrior := effects.TokenCard("1/1 red and green and white Sand Warrior")
+	sandWarrior.Keywords = append(sandWarrior.Keywords, "haste")
 	t := effects.AtBeginningOfYourCombat("Desert Warfare — create a 1/1 Sand Warrior for each Desert you control",
-		func(g *game.Game, item *game.StackItem) error {
-			n := desertWarfareCount(g, item.Controller)
-			if n < 5 { // CR 603.4
-				return nil
+		effects.Do(effects.CreateTokensForEach{Template: sandWarrior, Name: "Desert you control, five or more", Count: func(ctx *effects.Context) int {
+			if n := desertWarfareCount(ctx.Game, ctx.Controller()); n >= 5 { // CR 603.4
+				return n
 			}
-			tmpl := effects.TokenCard("1/1 red and green and white Sand Warrior")
-			tmpl.Keywords = append(tmpl.Keywords, "haste")
-			return effects.CreateToken{Template: tmpl, N: n}.Apply(effects.NewContext(g, item))
-		})
+			return 0
+		}}))
 	when := t.AppliesTo
 	t.AppliesTo = func(ev game.Event, source *game.Card, ch game.Characteristic, g *game.Game) bool {
 		return when(ev, source, ch, g) && desertWarfareCount(g, source.Controller) >= 5

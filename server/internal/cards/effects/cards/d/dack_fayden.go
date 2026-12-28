@@ -33,8 +33,13 @@ func init() {
 			Label: "Dack Fayden emblem",
 			Text:  "Whenever you cast a spell that targets one or more permanents, gain control of those permanents.",
 			Triggered: []game.TriggeredAbility{
-				effects.On(game.EventCast, dackFaydenEmblemCast,
-					"Dack Fayden emblem — gain control of the permanents the spell targets", dackFaydenEmblemSteal),
+				{
+					Watches:   []game.EventKind{game.EventCast},
+					AppliesTo: dackFaydenEmblemCast,
+					Key:       dackFaydenEmblemLabel,
+					Build:     dackFaydenEmblemRecord,
+					Effect:    dackFaydenEmblemSteal,
+				},
 			},
 		},
 		Activated: []effects.ActivatedAbility{
@@ -95,12 +100,40 @@ func dackFaydenEmblemCast(ev game.Event, source *game.Card, _ game.Characteristi
 	return source != nil && ev.Actor == source.Controller && len(dackFaydenSpellPermanentTargets(g, ev.CardID)) > 0
 }
 
-// dackFaydenEmblemSteal takes control of those permanents, through the
-// trigger's event (the spell).
+const dackFaydenEmblemLabel = "Dack Fayden emblem — gain control of the permanents the spell targets"
+
+// dackFaydenEmblemRecord fills the item's payload with those permanents, as
+// the objects they are when the spell is cast (CR 400.7).
+func dackFaydenEmblemRecord(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) *game.StackItem {
+	item := game.NewTriggeredItem(source, dackFaydenEmblemLabel)
+	for _, id := range dackFaydenSpellPermanentTargets(g, ev.CardID) {
+		if ref, ok := g.PermanentRefForEffect(id); ok {
+			item.Payload = append(item.Payload, game.PayloadObjectRef(ref))
+		}
+	}
+	return item
+}
+
+// dackFaydenEmblemSteal takes control of those permanents: the ones the spell
+// targeted as it was cast, which is what triggered the emblem (CR 608.2k), even
+// if the spell has been given new targets since. One that has left the
+// battlefield is not taken, nor is the new object its card came back as.
 func dackFaydenEmblemSteal(g *game.Game, item *game.StackItem) error {
 	ctx := effects.NewContext(g, item)
-	for _, id := range dackFaydenSpellPermanentTargets(g, item.Trigger.Event.CardID) {
-		if err := (effects.GainControl{Target: id, Controller: item.Controller, Duration: game.IndefiniteDuration(),
+	taken := ctx.Payload()
+	if len(taken) == 0 {
+		// A restore point from before the record: the spell's targets now.
+		for _, id := range dackFaydenSpellPermanentTargets(g, item.Trigger.Event.CardID) {
+			if ref, ok := g.PermanentRefForEffect(id); ok {
+				taken = append(taken, game.PayloadObjectRef(ref))
+			}
+		}
+	}
+	for _, t := range taken {
+		if !effects.OnBattlefield(g, t.ID) || g.ObjectEpochForEffect(t.ID) != t.Epoch {
+			continue
+		}
+		if err := (effects.GainControl{Target: t.ID, Controller: item.Controller, Duration: game.IndefiniteDuration(),
 			Label: "Dack Fayden emblem — gain control (no stated duration)"}).Apply(ctx); err != nil {
 			return err
 		}

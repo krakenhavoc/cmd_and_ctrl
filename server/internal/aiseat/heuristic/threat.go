@@ -39,6 +39,12 @@ func (w Weights) rankOpponents(evals map[string]*SeatEval, me string, order []st
 		out = append(out, e)
 	}
 	sort.SliceStable(out, func(i, j int) bool {
+		// star.go (ADR 0252 §6): at a Star table the enemies, and an
+		// ally one departure from winning, rank above every other ally,
+		// whatever their boards.
+		if ai, aj := starAllyOfConvenience(out[i]), starAllyOfConvenience(out[j]); ai != aj {
+			return aj
+		}
 		ti, tj := w.Threat(out[i])*emperorScale(out[i]), w.Threat(out[j])*emperorScale(out[j])
 		if ti != tj {
 			return ti > tj

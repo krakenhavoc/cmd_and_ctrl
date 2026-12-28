@@ -420,28 +420,16 @@ func B33UntapSelf(g *game.Game, item *game.StackItem) error {
 // b33ReanimateChosenWithCounters is Rakdos Joins Up's entry body: the
 // announced creature card, if still in the controller's graveyard,
 // returns to the battlefield under its owner's control ("from YOUR
-// graveyard" — owner and controller coincide) and then gets `n`
-// +1/+1 counters. The counters land a beat after the entry rather
-// than as part of it: the reanimation path carries no counter
-// option, and nothing in the catalog reads a creature's counters
-// between its arrival and the next event.
+// graveyard" — owner and controller coincide) with `n` additional
+// +1/+1 counters, which it enters with (CR 614.1c).
 func B33ReanimateChosenWithCounters(n int) func(g *game.Game, item *game.StackItem) error {
 	return func(g *game.Game, item *game.StackItem) error {
-		ctx := NewContext(g, item)
-		id, ok := B16FirstLegalTargetCard(ctx)
+		id, ok := B16FirstLegalTargetCard(NewContext(g, item))
 		if !ok {
 			return nil
 		}
-		if z := g.FindCardZoneForEffect(id); z == nil || z.Kind != game.ZoneGraveyard {
-			return nil
-		}
-		if err := (ReturnFromGraveyard{Target: id, Dest: game.ZoneBattlefield, Controller: item.Controller}).Apply(ctx); err != nil {
-			return err
-		}
-		if !OnBattlefield(g, id) {
-			return nil
-		}
-		return AddCounter{Target: id, Kind: game.CounterPlusOne, N: n}.Apply(ctx)
+		_, err := g.ReturnFromGraveyardWithCountersForEffect(id, item.Controller, false, map[string]int{game.CounterPlusOne: n})
+		return NothingIfGone(err)
 	}
 }
 
@@ -503,6 +491,7 @@ func B33CreateTokenBody(template func() game.Card) func(g *game.Game, item *game
 // Package-level so the delayed trigger captures nothing.
 func b33SacrificeListedCards(g *game.Game, item *game.StackItem) error {
 	ctx := NewContext(g, item)
+	var ids []uuid.UUID
 	for _, t := range item.Targets {
 		if t.Kind != game.TargetCard {
 			continue
@@ -511,10 +500,9 @@ func b33SacrificeListedCards(g *game.Game, item *game.StackItem) error {
 		if !ok || !OnBattlefield(g, t.ID) || c.Controller != item.Controller {
 			continue
 		}
-		if err := (SacrificePermanent{Target: t.ID}).Apply(ctx); err != nil {
-			return err
-		}
+		ids = append(ids, t.ID)
 	}
+	ctx.Game.SacrificeAllForEffect(uuid.Nil, ids)
 	return nil
 }
 

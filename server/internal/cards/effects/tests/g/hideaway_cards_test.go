@@ -95,8 +95,8 @@ func TestRabbleRousingOffersTheHiddenCardAtTenCreatures(t *testing.T) {
 			if got := perm != nil; got != tc.wantGrant {
 				t.Fatalf("grant over the hidden card = %v, want %v", got, tc.wantGrant)
 			}
-			if perm != nil && (perm.Player != me.ID || perm.Cost != "{0}" || perm.CastOnly) {
-				t.Errorf("grant = %+v, want a free PLAY for the controller", perm)
+			if perm != nil && (perm.Player != me.ID || perm.Cost != "{0}" || perm.LapseOnPass != game.LapseStaysInExile) {
+				t.Errorf("grant = %+v, want a free cast for the controller that closes with the offer", perm)
 			}
 		})
 	}
@@ -104,8 +104,8 @@ func TestRabbleRousingOffersTheHiddenCardAtTenCreatures(t *testing.T) {
 
 // A hideaway land (Windbrisk Heights): enters tapped, hides one of
 // four, and its activation plays the card only if its condition holds
-// WHEN IT RESOLVES — refused before any attack, granted after three
-// creatures attacked. The granted card is then cast for nothing.
+// WHEN IT RESOLVES — refused before any attack, offered after three
+// creatures attacked. The offered card is then cast for nothing.
 func TestWindbriskHeightsPlaysTheHiddenCardAfterThreeAttackers(t *testing.T) {
 	g := effectstest.NewCatalogGame(t)
 	me, opp := g.Seats[0], g.Seats[1]

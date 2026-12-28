@@ -25,7 +25,8 @@ func init() {
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.CreateToken{Template: effects.TokenCard("2/2 black Zombie"), N: 3}.Apply(ctx)
 		},
-		Activated: []effects.ActivatedAbility{effects.Cycling("{3}{B}")},
+		// #8705: the cycling row declares its cycle trigger's 2/2 Zombie too.
+		Activated: []effects.ActivatedAbility{effects.CycledPayoff(effects.Cycling("{3}{B}"), game.Purpose{Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 2, CreatureTokenToughness: 2})},
 		Triggered: []game.TriggeredAbility{
 			effects.InGraveyard(effects.On(game.EventCycle, effects.Self,
 				"Stir the Sands — cycled: create a 2/2 black Zombie",

@@ -1,8 +1,6 @@
 package cardsch
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -34,12 +32,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.Optional(effects.On(game.EventETB, effects.OldD056CreatureOfTypeEntered("Rogue"),
 				"Cloak and Dagger — attach it to the Rogue",
-				func(g *game.Game, item *game.StackItem) error {
-					if item.Trigger == nil || item.Trigger.Event.CardID == uuid.Nil || !effects.OnBattlefield(g, item.SourceCardID) || !effects.OnBattlefield(g, item.Trigger.Event.CardID) {
-						return nil
-					}
-					return g.AttachSourceForEffect(item, game.TargetRef{Kind: game.TargetCard, ID: item.Trigger.Event.CardID})
-				}),
+				effects.AttachThisToTheTriggeringCreature),
 				"Cloak and Dagger — attach it to the entering Rogue?"),
 		},
 		Activated: []effects.ActivatedAbility{

@@ -28,7 +28,7 @@ func init() {
 			effects.WheneverThisAttacks("Wedding Security — you may sacrifice a Blood token to put a +1/+1 counter on it and draw a card",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.MaySacrificeOne(g, item, "Wedding Security — sacrifice a Blood token? If you do, put a +1/+1 counter on it and draw a card.",
-						effects.HasSubtype("Blood"), false, weddingSecurityPayoff)
+						effects.And(effects.IsTokenPredicate(), effects.HasSubtype("Blood")), false, weddingSecurityPayoff)
 				}),
 		},
 	})

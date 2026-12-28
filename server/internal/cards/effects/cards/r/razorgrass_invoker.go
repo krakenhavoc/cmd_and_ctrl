@@ -30,7 +30,7 @@ func init() {
 			Label:   "{8}: This creature and up to one other target creature each get +3/+3 until end of turn.",
 			Purpose: game.Purpose{Answers: game.AnswerPump},
 			Cost:    effects.ManaCost("{8}"),
-			Targets: effects.Another(effects.TargetCreature("up to one other target creature").WithCount(0, 1)),
+			Targets: effects.Beneficial(effects.Another(effects.TargetCreature("up to one other target creature").WithCount(0, 1))),
 			Effect:  razorgrassInvokerPump,
 		}},
 	})

@@ -22,9 +22,10 @@ import (
 // its controller may pay {1}{R/W} (MayPay, a registered branch). The copies
 // are one each for every other creature its controller controls that the
 // ability could target instead of Agrus Kos (CR 707.10; the engine's
-// CopyAbilityRetargetedEachForEffect judges each new target with the
-// announce gate, so hexproof and protection are honoured). The ability must
-// still be on the stack: one countered in response is not copied.
+// CopyLastKnownAbilityRetargetedEachForEffect judges each new target with the
+// announce gate, so hexproof and protection are honoured). The ability isn't
+// targeted, so one countered in response is copied as it last existed on the
+// stack (CR 608.2h).
 //
 // No simplification.
 func init() {
@@ -77,6 +78,6 @@ var agrusKosPaid = effects.PayUnlessBranches("pay-unless/agrus-kos-copy-ability"
 			}
 			tos = append(tos, c.InstanceID)
 		}
-		ctx.Game.CopyAbilityRetargetedEachForEffect(ability, you, agrus, tos)
+		ctx.Game.CopyLastKnownAbilityRetargetedEachForEffect(ability, you, agrus, tos)
 		return nil
 	}, nil)

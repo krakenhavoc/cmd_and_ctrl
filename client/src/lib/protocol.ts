@@ -20,6 +20,9 @@ export type Kind =
   | "legal_moves_request"
   | "legal_moves"
   | "visibility"
+  // #9317: tells one of a seat's several tabs or devices whether it is the
+  // one used last, which alone passes by itself.
+  | "seat_use"
   // The draft socket's two frames (/draft/{id}/ws, ADR 0222 §5, #5438):
   // the per-seat view, and a seat's pick. Neither travels on a game
   // socket; lib/draftSocket.ts sends and reads them.
@@ -110,6 +113,9 @@ export const ErrorCode = {
   // back first (the Take it back banner).
   StandIn: "stand_in",
   StaleSeq: "stale_seq",
+  // #9317: a pass this client made by itself while another tab or device is
+  // the one the seat was used on last. Nothing was applied.
+  UsedElsewhere: "used_elsewhere",
 } as const;
 
 export type ErrorCodeValue = (typeof ErrorCode)[keyof typeof ErrorCode];
@@ -124,6 +130,15 @@ export interface Frame<P = unknown> {
 /** The payload of a "visibility" frame (ADR 0162 §2). */
 export interface VisibilityPayload {
   visible: boolean;
+  /** #9317: names this page, for as long as it stays open. */
+  tab?: string;
+  /** #9317: how long ago a person last used this page; absent if never. */
+  idle_ms?: number;
+}
+
+/** The payload of a "seat_use" frame (#9317). */
+export interface SeatUsePayload {
+  here: boolean;
 }
 
 export interface PingPayload {
@@ -404,6 +419,9 @@ export interface ActionPayload {
 export interface SnapshotPayload {
   seq: number;
   generation: number;
+  // The seq this generation began at, on the first frame of a connection
+  // to a table that has been restored. Absent otherwise.
+  restored_seq?: number;
   game: GameView;
 }
 
@@ -456,6 +474,8 @@ export interface SideboardingView {
   // stands, which only the chooser's frame carries.
   chooser_seat: number;
   play_first?: boolean;
+  /** How many choices the server has taken in this window; the chooser's frame only. Absent at 0. */
+  play_first_choices?: number;
   deck_min: number;
   sideboard_max: number;
   /** The sideboard has no size limit and `sideboard_max` is not read (a limited table, CR 100.4b). */
@@ -895,8 +915,16 @@ export interface OutcomeView {
   // left lost at once, CR 104.4a — a draw) or "mandatory_loop" (a loop
   // of only mandatory actions repeated with no way to stop, CR 732.4 —
   // a draw) or "draw_effect" (an effect stated that the game is a draw,
-  // CR 104.4c — Divine Intervention; `source` is its card).
-  cause: "last_standing" | "effect" | "all_lost" | "mandatory_loop" | "draw_effect";
+  // CR 104.4c — Divine Intervention; `source` is its card) or
+  // "star_enemies_out" (a Star table: both of the winner's enemies have
+  // left, ADR 0252 §3).
+  cause:
+    | "last_standing"
+    | "effect"
+    | "all_lost"
+    | "mandatory_loop"
+    | "draw_effect"
+    | "star_enemies_out";
   // The object whose effect won, for an effect win; the loop's card,
   // for a mandatory loop's draw.
   source?: string;
@@ -1862,7 +1890,8 @@ export interface LogEvent {
   wins?: number;
   // ADR 0121 §3: the seats an `opening_roll` entry names — the seats
   // that tied, or the seats the host rolled for. On `votes_revealed`
-  // (ADR 0180), each vote's voter, parallel to `votes`.
+  // (ADR 0180), each vote's voter, parallel to `votes`. On a `step` entry
+  // of a shared team turn (CR 805.4a), both teammates' seats.
   seats?: number[];
   // ADR 0180: what each seat in `seats` voted for, on `votes_revealed`.
   votes?: string[];
@@ -1929,6 +1958,8 @@ export interface PendingChoiceView {
     // `accept_label` / `decline_label` the two answers. Under
     // play_or_free_or_hand (#4697) a land face of the top card may be
     // played instead: a cast_spell naming the prompt and that `face`.
+    // play_or_free (#9256) is the same over several cards, and stays
+    // open after each one.
     // Answered by one of
     // the legal moves naming it
     // (`resolution_cast`), a cast_spell sent with `resolution_cast` set to
@@ -2482,6 +2513,10 @@ export interface PendingChoiceView {
   // board-click targeting flow with this legal set (no modal) and
   // answers resolve_choice { target: {kind, id} }.
   pick_target?: LegalTargetsView;
+  // #9418: on a "pick_target" of a trigger that deals "that much damage"
+  // to the pick (Boros Reckoner), how much that is. The client does not
+  // read it; the bot prices the pick by it.
+  trigger_damage?: number;
   // S18: populated for kind "damage_assignment" — the CR 510.1c
   // multi-blocker combat damage prompt. Client renders a per-blocker
   // damage input panel (+ trample-to-player input when allow_trample
@@ -2780,8 +2815,8 @@ export interface PendingChoiceView {
   // opens its cast at once), "cast_free_library" (the same over cards the
   // chooser looked at on top of their own library, #2110), "outside" (ADR 0191: the named cards
   // come in from the chooser's sideboard), "cast_free_outside" / "play_outside" (#3955: the named
-  // sideboard cards are cast free, or played this turn, from outside the game; the pick opens the
-  // sideboard tab), or "manifest" (ADR 0189: the named hand
+  // sideboard cards are cast free with the resolution_cast prompt that follows, or played this turn
+  // from the sideboard tab, from outside the game), or "manifest" (ADR 0189: the named hand
   // cards are put onto the battlefield face down as 2/2 creatures), or
   // "untap" (#3615: "untap up to N lands", the named permanents untap).
   // Absent on a plain discard or look.
@@ -2964,6 +2999,10 @@ export interface ReplacementOptionView {
   // order that keeps each row together can be remembered. The
   // chooser's alone.
   row?: number;
+  // #9103: on a trigger_order prompt, the public permanent that made this
+  // additional trigger (CR 603.2d), as on StackItemView.
+  doubled_by?: string;
+  doubled_by_name?: string;
 }
 
 // DamageAssignmentView mirrors protocol.DamageAssignmentView — the
@@ -3117,6 +3156,11 @@ export interface StackItemView {
   // single clause of its own (granted, delayed, rule-made) and any
   // item whose source the table cannot see; show `label` then.
   ability_text?: string;
+  // #8725: on a pending trigger whose row does one thing on its first N
+  // resolutions each turn (Rose Room Treasurer), N and the row's count
+  // so far this turn. The trigger-order suggestion reads them.
+  first_resolutions_up_to?: number;
+  resolved_this_turn?: number;
   targets?: TargetRefView[];
   modes?: number[];
   // #764: the oracle bullet of each chosen mode, in announce order
@@ -3145,6 +3189,10 @@ export interface StackItemView {
   // triggered it ("counter that spell": Chalice of the Void), that
   // spell's stack id. Absent on every other item.
   counters_spell?: string;
+  // #9176: on a triggered item that counters the spell or ability that made
+  // a permanent its target (ward, Kira), that item's stack id. A ward's
+  // counter waits on a payment. Absent on every other item.
+  counters_item?: string;
   // ADR 0107 §5: the spell's own "the damage can't be prevented", under
   // its condition as it stands now (Combust; Banefire with X of 5 or
   // more). Absent when false.
@@ -3430,6 +3478,10 @@ export interface PlayerView {
   // #8605: the opponents seated next to the player, the only ones they
   // may attack (CR 809.3c); absent at a table without the rule.
   attack_neighbours?: string[];
+  // ADR 0252 §5: the player's two enemies at a Star table, the players
+  // not seated next to them, fixed by the starting seats; the player
+  // wins once both have left. Absent at every other table. Public.
+  star_enemies?: string[];
   // S82 #5458 (Rainbow Dash): the player's coolness, a percentage;
   // absent at 0%. Not a counter. Public.
   coolness?: number;
@@ -5569,7 +5621,11 @@ export interface PurposeView {
   aura?: "benefit" | "harm" | string;
   // #9072: on each turn of the player this Aura enchants, that player and
   // the Aura's controller each draw this many cards (Tenuous Truce 1).
+  // #9157: beside `aura: "benefit"` only that player draws.
   enchanted_player_draws?: number;
+  // #9157: the player this Aura enchants gets this many more upkeep steps
+  // on each of their turns (Paradox Haze 1).
+  enchanted_player_upkeeps?: number;
   // #3712: the card may be cast as though it had flash and is sacrificed
   // at the next cleanup step when it was. Absent otherwise.
   flash_cleanup_sacrifice?: boolean;
@@ -5593,9 +5649,15 @@ export interface PurposeView {
   // #8385: an enters drain of each opponent counted by the permanents of
   // this subtype its controller controls (Malakir Bloodwitch "Vampire").
   subtype_drain?: string;
-  // #8385: a "you_cast" row's spells, or a "creature_attacks" row's
-  // attackers, narrowed to one creature subtype (Deeproot Waters "Merfolk").
+  // #8385: a "you_cast" row's spells, a "creature_attacks" row's
+  // attackers, or a death_payoff row's deaths (#9281), narrowed to one
+  // creature subtype (Deeproot Waters "Merfolk").
   fires_subtype?: string;
+  // #9415: an "opponent_creature_enters" row takes this much life from the
+  // player whose creature entered (Blood Seeker 1); with any_player it fires on
+  // every other creature (Poisonbelly Ogre). Bot data.
+  enterer_loses_life?: number;
+  enterer_any_player?: boolean;
   // #7242: what a spell that only adds mana counts. Bot data.
   mana_counted?: string;
   mana_count_subtype?: string;
@@ -5659,6 +5721,9 @@ export interface PurposeView {
   // #7916: the face-down 2/2 creatures it puts onto the battlefield under
   // its controller's control (a manifest or a cloak). Not tokens.
   face_down?: number;
+  // #7916: those face-down cards are picked from its controller's own hand
+  // (Scroll of Fate). Never without `face_down`.
+  face_down_from_hand?: boolean;
   // ADR 0129 §7: energy counters it gives its controller.
   energy?: number;
   // #8104: the row makes its controller the monarch ("When this enters,
@@ -5739,6 +5804,9 @@ export interface PurposeView {
   // #7442: the spell does nothing unless its controller controls a land
   // with one of these land types, space separated (Corrupt "Swamp").
   needs_land_types?: string;
+  // #9174: its controller's lands of a land type chosen as it resolves each
+  // become a copy of the spell's target (March from Velis Vel).
+  lands_become_copies?: boolean;
   // #7634: its controller always discards their whole hand as the spell
   // resolves (Windfall), so `discards` is absent.
   discards_hand?: boolean;
@@ -6008,6 +6076,14 @@ export interface TargetPurposeView {
   extra_turns?: number;
   tokens?: number;
   life_gain?: number;
+  // #9157: life for each point of the spell's or ability's X (Stream of
+  // Life 1) or for each creature on the battlefield (Congregate 2);
+  // `life_gain` is then absent.
+  life_gain_per_x?: number;
+  life_gain_per_creature?: number;
+  // #9157: the target player untaps all basic lands they control (Early
+  // Harvest).
+  untaps_basics?: boolean;
   life_loss?: number;
   // #7584: 1 life for each permanent of this lowercase subtype the row's
   // controller controls (Ishkanah's "spider"); `life_loss` is then absent.
@@ -6027,6 +6103,10 @@ export interface TargetPurposeView {
   /** The damage is the power of the creature whose entering triggered the
    *  ability (#6719); `damage` is then absent. */
   damage_is_entered_power?: boolean;
+  /** The damage is the amount of the event that triggered the ability
+   *  (#9418); `damage` is then absent, and the prompt for the target
+   *  carries it as `trigger_damage`. */
+  damage_is_event_amount?: boolean;
   // #3161: the spell puts the picked graveyard card onto the battlefield under its caster.
   reanimates?: boolean;
   // #7331: that card's power must be less than the row's source's (Mirko).
@@ -8042,7 +8122,8 @@ export interface TurnView {
   // absent at a table without teams.
   active_team?: number;
   // #3826: what the viewer's own next pass hands over. "ends_turn": it is
-  // the viewer's turn, they hold priority on an empty stack and no later
+  // the viewer's turn (their team's, under shared team turns), they hold
+  // priority on an empty stack and no later
   // step of the turn grants priority. "your_turn_next": the same in
   // another player's turn, with the viewer's turn next (next_seat counts
   // extra turns and skips). Absent for a routine pass. Per viewer; it
@@ -8097,7 +8178,8 @@ export interface TurnView {
   // S27: what the ACTIVE player's creatures may attack right now —
   // the other seats, the planeswalkers they don't control, and the
   // battles they don't protect (CR 506.2, 508.1d). Present only
-  // during declare_attackers. Server-computed: the client must not
+  // during declare_attackers. Under shared team turns, the set of the
+  // teammate who holds priority. Server-computed: the client must not
   // re-derive "who protects which battle".
   attack_targets?: AttackTargetView[];
 }
@@ -8242,6 +8324,9 @@ export interface TableSettingsView {
   // ADR 0250: the Emperor option (CR 809). Absent is off. Fixed once the
   // game is active; the lobby refuses it until the board draws six seats.
   emperor?: boolean;
+  // ADR 0252: the Star option. Absent is off. Fixed once the game is
+  // active.
+  star?: boolean;
   // ADR 0222 §1: the table's format, "standard", or absent for
   // Commander, the default. Chosen when the table is made; read it
   // through formatOf (formats.ts).

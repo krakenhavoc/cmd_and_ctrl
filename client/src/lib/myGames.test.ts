@@ -147,9 +147,32 @@ describe("myGameStatus", () => {
       myGameStatus(game({ state: "ended", archived_at: 1, seat: 0, others, ...over }));
     expect(put({ winner_seat: 0, outcome: "win" })).toEqual({ label: "you won", tone: "won" });
     expect(put({ winner_seat: 1, outcome: "win" })).toEqual({ label: "Bob won", tone: "ended" });
-    expect(put({ outcome: "draw" })).toEqual({ label: "ended", tone: "ended" });
+    expect(put({ outcome: "draw" })).toEqual({ label: "draw", tone: "ended" });
     // Ended with nothing recorded: the server let an unfinished table go.
     expect(put({})).toEqual({ label: "archived", tone: "archived" });
+  });
+
+  // #9022: several players can win one game, a team's win among them.
+  it("gives a shared win to each winner, and names the winners to the rest", () => {
+    const others = [
+      { seat: 3, name: "Dov" },
+      { seat: 2, name: "Cleo" },
+      { seat: 1, name: "Bram" },
+    ];
+    const at = (winner_seats?: number[]) =>
+      myGameStatus(game({ state: "ended", seat: 0, others, outcome: "win", winner_seats }));
+    expect(at([0, 1])).toEqual({ label: "you won", tone: "won" });
+    expect(at([2, 3])).toEqual({ label: "Cleo and Dov won", tone: "ended" });
+    // An older server does not say who won.
+    expect(at()).toEqual({ label: "ended", tone: "ended" });
+  });
+
+  it("tells a draw from a table that just ended", () => {
+    expect(myGameStatus(game({ state: "ended", outcome: "draw" }))).toEqual({
+      label: "draw",
+      tone: "ended",
+    });
+    expect(myGameStatus(game({ state: "ended" }))).toEqual({ label: "ended", tone: "ended" });
   });
 
   // ADR 0211 owner decision 4: a table the server closed says why.

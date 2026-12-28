@@ -84,7 +84,7 @@ func (st *state) stackSweepLeaves(c *protocol.CardView) (after *protocol.CardVie
 			if s.How == "minus" {
 				minus += n
 			} else if !hasKeyword(c, "indestructible") {
-				dmg += n
+				dmg += st.sweepDamageTo(c, n) // #9175 (doubled_pick.go)
 			}
 		}
 	}

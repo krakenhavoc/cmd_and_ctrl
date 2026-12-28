@@ -41,7 +41,7 @@ func init() {
 			},
 		}},
 		Triggered: []game.TriggeredAbility{
-			effects.AtEachStep(game.StepEnd, "Kratos, God of War — deals damage to that player equal to the number of creatures they control that didn't attack this turn",
+			effects.On(game.EventBeginEndStep, effects.AnyPlayer, "Kratos, God of War — deals damage to that player equal to the number of creatures they control that didn't attack this turn",
 				func(g *game.Game, item *game.StackItem) error {
 					player := effects.TriggeringActor(item)
 					if player == uuid.Nil || g.PlayerByIDForEffect(player) == nil {

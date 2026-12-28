@@ -25,9 +25,9 @@ func init() {
 		Name:         "Which of You Burns Brightest?",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.WhenYouSetThisSchemeInMotion("Which of You Burns Brightest? — pay {X} to deal X damage to target opponent or planeswalker and each creature its controller controls",
+			effects.TriggerHittingUntargetedPermanents(effects.Targeting(effects.WhenYouSetThisSchemeInMotion("Which of You Burns Brightest? — pay {X} to deal X damage to target opponent or planeswalker and each creature its controller controls",
 				whichOfYouBurnsBrightestAsk),
-				effects.TargetOpponentOrPlaneswalker()),
+				effects.TargetOpponentOrPlaneswalker())),
 		},
 	})
 }

@@ -38,14 +38,7 @@ func init() {
 	))
 	enters.Targets = effects.TargetPlayer("any number of target opponents", effects.Opponent()).WithCount(0, 0)
 	spell := effects.On(game.EventCast, effects.YouCast(effects.Creature()), cast, func(g *game.Game, item *game.StackItem) error {
-		n := 0
-		if effects.OnBattlefield(g, item.SourceCardID) {
-			if c, ok := g.LookupCardForEffect(item.SourceCardID); ok {
-				n = c.Counters[effects.Cmdr2B23IngredientCounter]
-			}
-		} else {
-			n = g.LastKnownCountersForEffect(item.SourceCardID)[effects.Cmdr2B23IngredientCounter]
-		}
+		n := effects.SourceCounters(effects.NewContext(g, item), effects.Cmdr2B23IngredientCounter)
 		if n <= 0 {
 			return nil
 		}

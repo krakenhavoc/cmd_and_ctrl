@@ -34,6 +34,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{{
 			Watches: []game.EventKind{game.EventBecomesTarget},
 			Key:     "Thunderbreak Regent — 3 damage to the player who targeted your Dragon",
+			Purpose: game.Purpose{TargetPunish: &game.TargetPunish{Damage: 3, Hits: game.PunishTargeter, Watches: game.PunishWatchesDragons, OpponentsOnly: true}},
 			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B28DragonYouControlTargetedByOpponent(ev, source, g)
 			},

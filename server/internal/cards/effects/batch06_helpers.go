@@ -57,6 +57,7 @@ func b06AnOpponentLostAtLeastThisTurn(g *game.Game, controller uuid.UUID, n int)
 // battlefield. Package-level so the delayed trigger captures nothing.
 func b06ExileListedCards(g *game.Game, item *game.StackItem) error {
 	ctx := NewContext(g, item)
+	var ids []uuid.UUID
 	for _, t := range item.Targets {
 		if t.Kind != game.TargetCard {
 			continue
@@ -64,10 +65,9 @@ func b06ExileListedCards(g *game.Game, item *game.StackItem) error {
 		if z := g.FindCardZoneForEffect(t.ID); z == nil || z.Kind != game.ZoneBattlefield {
 			continue
 		}
-		if err := (ExileTarget{Target: t.ID}).Apply(ctx); err != nil {
-			return err
-		}
+		ids = append(ids, t.ID)
 	}
+	ctx.Game.ExileCardsForEffect(ids)
 	return nil
 }
 

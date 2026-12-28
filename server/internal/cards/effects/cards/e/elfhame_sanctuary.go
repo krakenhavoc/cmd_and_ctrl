@@ -13,9 +13,9 @@ import (
 //	 do, you skip your draw step this turn."
 //
 // "If you do" is searching: choosing to search is what skips the draw step,
-// whether or not a land is found. The skip is Ivory Gargoyle's one-shot record
-// (Game.SkipNextStepForEffect, #6144): the draw step is the next step after the
-// upkeep, so it is this turn's.
+// whether or not a land is found. The skip is this turn's alone
+// (Game.SkipThisTurnForEffect): a second Sanctuary, or a search after the draw
+// step has gone by, takes nothing from a later turn.
 //
 // No simplification.
 func init() {
@@ -28,7 +28,7 @@ func init() {
 			effects.Optional(effects.AtYourUpkeep("Elfhame Sanctuary — search for a basic land card, put it into your hand, then shuffle; skip your draw step",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
-					g.SkipNextStepForEffect(item.Controller, game.StepDraw, item.SourceCardID, "Elfhame Sanctuary — you skip your draw step this turn")
+					g.SkipThisTurnForEffect(item.Controller, item.SourceCardID, game.SkipThisTurnDraw, "Elfhame Sanctuary — you skip your draw step this turn")
 					return effects.SearchLibrary{
 						Player:    item.Controller,
 						Predicate: effects.IsBasicLand,

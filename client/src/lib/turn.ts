@@ -148,6 +148,7 @@ export function addedPhaseMarkers(
 interface SeatLite {
   name?: string;
   seat: number;
+  team?: number;
   turn_skips?: number;
 }
 
@@ -164,10 +165,23 @@ export function nextTurnLine(
     next_seat?: number;
     extra_turns?: number[];
     turn_order_reversed?: boolean;
+    active_team?: number;
   },
   seats: readonly SeatLite[],
 ): string | null {
-  const nameOf = (i: number): string => seats.find((p) => p.seat === i)?.name ?? `seat ${i}`;
+  const seatAt = (i: number) => seats.find((p) => p.seat === i);
+  // Under shared team turns (CR 805.4) a turn is both teammates', so the
+  // line names both and a teammate is not passed over (#9322).
+  const teamOf = (i: number) => (turn.active_team ? seatAt(i)?.team : undefined);
+  const nameOf = (i: number): string => {
+    const team = teamOf(i);
+    if (team === undefined) return seatAt(i)?.name ?? `seat ${i}`;
+    return seats
+      .filter((p) => p.team === team)
+      .sort((a, b) => a.seat - b.seat)
+      .map((p) => p.name)
+      .join(" & ");
+  };
   const extra = turn.extra_turns?.[0];
   if (extra !== undefined) return `Next: ${nameOf(extra)} (extra)`;
   const next = turn.next_seat;
@@ -178,8 +192,9 @@ export function nextTurnLine(
   const skipped: string[] = [];
   let i = (turn.active_seat + dir) % n;
   for (let step = 0; step < n && i !== next; step++, i = (i + dir) % n) {
-    const p = seats.find((s) => s.seat === i);
-    if ((p?.turn_skips ?? 0) > 0) skipped.push(nameOf(i));
+    const team = teamOf(i);
+    if (team !== undefined && team === turn.active_team) continue;
+    if ((seatAt(i)?.turn_skips ?? 0) > 0 && !skipped.includes(nameOf(i))) skipped.push(nameOf(i));
   }
   const notes: string[] = reversed ? ["turn order reversed"] : [];
   if (skipped.length > 0) notes.push(`skips ${skipped.join(", ")}`);

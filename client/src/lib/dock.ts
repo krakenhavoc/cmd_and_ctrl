@@ -105,6 +105,11 @@ export interface DockRefusal {
 
 export interface DockRequest {
   rank: DockRank;
+  // #9285: which question this is, for the focus and the announcer: a
+  // pending choice's ID. Two questions in a row can carry one label (two
+  // of the same trigger), and share the dock's buttons. Defaults to the
+  // sheet's key, else the label.
+  key?: string;
   // The accessible name of the request's non-modal dialog: the name
   // the control it replaces carried, so e2e locators keep working.
   label: string;
@@ -245,6 +250,13 @@ export function sheetKey(request: DockRequest | null | undefined): string | null
   return request.sheet.key ?? request.label;
 }
 
+// requestKey is which question a request asks (#9285). The same key again is
+// the same question redrawn.
+export function requestKey(request: DockRequest | null | undefined): string | null {
+  if (!request) return null;
+  return request.key ?? sheetKey(request) ?? request.label;
+}
+
 // sheetWidth is the width a sheet asks for, capped at the ADR's 720px
 // (SHEET_HAND_WIDTH for the opening hand, the one sheet that asks for it).
 export function sheetWidth(request: DockRequest | null | undefined): number {
@@ -319,8 +331,21 @@ export const playsHeld: Readable<boolean> = guardedDerived(
   false,
 );
 
+// flowOpen is true while the player is part-way through something they
+// started (#9266): a sheet that holds plays, or a request they can back out
+// of (targets, the mana prompt, a selected attacker or blocker). The dock has
+// put its buttons in place of next and End turn, so Space and T must not
+// press those either. A controlled player's notice is a `flow` too, but it
+// has no Cancel: nothing in it is theirs to finish.
+export const flowOpen: Readable<boolean> = guardedDerived(
+  dockRequests,
+  (list) => list.some((r) => (r.sheet ? r.sheet.holdsPlays === true : undoBacksOut(r) !== null)),
+  "flowOpen",
+  false,
+);
+
 // Why a card is greyed while plays are held: its tooltip, and the word a
-// dragged card snaps back with.
+// dragged card snaps back with. Space and T say it too, while flowOpen.
 export const PLAYS_HELD_REASON = "Finish or cancel the open choice first";
 
 // takesBar reports whether a request replaces `next` and Pass turn in

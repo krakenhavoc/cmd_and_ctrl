@@ -38,35 +38,43 @@ func init() {
 		},
 		CastConditionLabel: "Cast this spell only during combat.",
 		Targets:            effects.TargetCreatureInYourGraveyard(),
-		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
+		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			t, ok := effects.FirstLegalTarget(ctx)
 			if !ok || t.Kind != game.TargetCard {
 				return nil
 			}
-			obj, ok, err := effects.S82OldB233ReturnWithHaste(ctx, t.ID)
-			if err != nil {
-				return err
-			}
-			if ok {
-				if err := (effects.ScheduleDelayedTrigger{
-					At:     game.StepEnd,
-					Label:  "Cauldron Dance — return the creature to your hand",
-					Cards:  []uuid.UUID{obj.ID},
-					Body:   effects.ZaraReturnToHandBody,
-					Params: game.EffectParams{Object: obj},
-				}).Apply(ctx); err != nil {
-					return err
-				}
-			}
-			return effects.PutFromHandOntoBattlefield{
-				Match:    effects.Creature(),
-				Optional: true,
-				Label:    "Cauldron Dance — you may put a creature card from your hand onto the battlefield",
-				ThenTail: cauldronDanceEntered,
-			}.Apply(effects.NewContext(ctx.Game, item))
+			return effects.ReturnFromGraveyard{Target: t.ID, Dest: game.ZoneBattlefield,
+				ThenTail: ctx.ItemTail(cauldronDanceReturned)}.Apply(ctx)
 		},
 	})
 }
+
+// cauldronDanceReturned is the rest of the spell once the return is over: the
+// creature's haste and its return to your hand, if it entered, then the
+// creature card from your hand either way. An on-disk key.
+var cauldronDanceReturned = effects.EnteredTail("cauldron-dance/returned", func(ctx *effects.Context, entered uuid.UUID, _ game.TailOutcome) error {
+	obj, ok, err := effects.S82OldB233ReturnedGainsHaste(ctx, entered)
+	if err != nil {
+		return err
+	}
+	if ok {
+		if err := (effects.ScheduleDelayedTrigger{
+			At:     game.StepEnd,
+			Label:  "Cauldron Dance — return the creature to your hand",
+			Cards:  []uuid.UUID{obj.ID},
+			Body:   effects.ZaraReturnToHandBody,
+			Params: game.EffectParams{Object: obj},
+		}).Apply(ctx); err != nil {
+			return err
+		}
+	}
+	return effects.PutFromHandOntoBattlefield{
+		Match:    effects.Creature(),
+		Optional: true,
+		Label:    "Cauldron Dance — you may put a creature card from your hand onto the battlefield",
+		ThenTail: cauldronDanceEntered,
+	}.Apply(ctx)
+})
 
 // cauldronDanceEntered is "that creature gains haste. Its controller
 // sacrifices it at the beginning of the next end step". An on-disk key.

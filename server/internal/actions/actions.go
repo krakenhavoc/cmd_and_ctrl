@@ -34,7 +34,7 @@ const (
 	TypeUntapAll               Type = "untap_all"
 	TypePassPriority           Type = "pass_priority"
 	TypePassTurn               Type = "pass_turn" // the sandbox jump: skips the rest of the turn's steps
-	TypeEndTurn                Type = "end_turn"  // the dock's Pass turn (#2881): walks every step, passing for the active player
+	TypeEndTurn                Type = "end_turn"  // a standing pass (#2881): walks every step, passing for the active player; the dock's End turn until #9316
 	TypeMulligan               Type = "mulligan"
 	TypeShuffleLibrary         Type = "shuffle_library"
 	TypeChangeLife             Type = "change_life"
@@ -291,6 +291,44 @@ var sideboardingActions = map[Type]struct{}{
 	TypeForgetTriggerOrder:        {},
 	TypeSetTableSettings:          {},
 	TypeSetUndoLimit:              {},
+}
+
+// eliminatedSeatActions are the only action types Dispatch accepts from a
+// seat that has left the game while the others play on (#9501): the match's
+// own concession, a seat's own preferences and the table settings, which a
+// host keeps. An ALLOWLIST, so a new verb is refused until somebody decides
+// otherwise. Conceding again is refused by the game itself. Undoing one's
+// own concession (ADR 0060), chat and leaving are not actions, and
+// sideboarding is between two games, so none of them come through here.
+var eliminatedSeatActions = map[Type]struct{}{
+	TypeConcede:                   {},
+	TypeConcedeMatch:              {},
+	TypeSetTriggerOrderPreference: {},
+	TypeSetAutoAnswers:            {},
+	TypeForgetTriggerOrder:        {},
+	TypeSetTableSettings:          {},
+	TypeSetUndoLimit:              {},
+}
+
+// callerHasLeft reports whether caller's seat is out of a game that is
+// still being played. uuid.Nil is the admin, who may still repair the table
+// from a seat that is out (overrideCaller).
+func callerHasLeft(g *game.Game, caller uuid.UUID) bool {
+	if caller == uuid.Nil {
+		return false
+	}
+	left := false
+	g.ReadSnapshot(func() {
+		if g.State != game.StateActive {
+			return
+		}
+		for _, p := range g.Seats {
+			if p != nil && p.ID == caller {
+				left = p.Eliminated
+			}
+		}
+	})
+	return left
 }
 
 // MintsNoUndo reports whether an action of type t is applied without an
@@ -566,9 +604,9 @@ func requireCardController(g *game.Game, caller uuid.UUID, instanceID uuid.UUID)
 	return nil
 }
 
-// requireActivePlayer verifies that caller is the seated player whose
-// seat is the active turn's seat. uuid.Nil (admin / spectator)
-// bypasses the check.
+// requireActivePlayer verifies that caller is an active player: the
+// active turn's seat or, under shared team turns, its teammate (CR
+// 805.4a, #9322). uuid.Nil (admin / spectator) bypasses the check.
 func requireActivePlayer(g *game.Game, caller uuid.UUID) error {
 	if caller == uuid.Nil {
 		return nil
@@ -580,11 +618,18 @@ func requireActivePlayer(g *game.Game, caller uuid.UUID) error {
 	if snap.Turn.ActiveSeat < 0 || snap.Turn.ActiveSeat >= len(snap.Seats) {
 		return nil
 	}
-	active := snap.Seats[snap.Turn.ActiveSeat]
-	if active == nil || active.ID != caller {
+	if !takesTheTurn(g, caller) {
 		return ErrNotActivePlayer
 	}
 	return nil
+}
+
+// takesTheTurn reads the game itself: a Snapshot carries no settings, so it
+// can't tell a table with shared team turns from any other.
+func takesTheTurn(g *game.Game, player uuid.UUID) bool {
+	active := false
+	g.ReadSnapshot(func() { active = g.IsActiveTeamPlayerLocked(player) })
+	return active
 }
 
 // parseEnlist reads a declaration's optional `enlist` (#5658): the
@@ -752,6 +797,10 @@ func dispatch(g *game.Game, a Action) error {
 	a, err := routeControlledPlayer(g, a)
 	if err != nil {
 		return err
+	}
+	// #9501: a player who has left the game only watches it.
+	if _, ok := eliminatedSeatActions[a.Type]; !ok && callerHasLeft(g, overrideCaller(a)) {
+		return game.ErrPlayerEliminated
 	}
 	// Player-scoped guard: a seated player may not target a different
 	// seat. Admin / spectator (Caller == uuid.Nil) bypasses so a
@@ -1277,7 +1326,12 @@ func dispatch(g *game.Game, a Action) error {
 		if err := requireActivePlayer(g, a.Caller); err != nil {
 			return err
 		}
-		return g.EndTurnByPassing()
+		// The caller's own standing pass. An admin's names a.Player.
+		player := a.Caller
+		if player == uuid.Nil {
+			player = a.Player
+		}
+		return g.EndTurnByPassingFor(player)
 
 	case TypeMulligan:
 		if a.Player == uuid.Nil {
@@ -2037,6 +2091,15 @@ func dispatch(g *game.Game, a Action) error {
 		// draws six seats.
 		if p.TurnsOnEmperor() && !game.EmperorOffered {
 			return game.ErrEmperorNotOffered
+		}
+		// ADR 0252 §1: and Star, while StarOffered is false.
+		if p.TurnsOnStar() && !game.StarOffered {
+			return game.ErrStarNotOffered
+		}
+		// ADR 0250 §12: larger Emperor teams are built in the engine but
+		// not offered at a table yet.
+		if p.AsksForEmperorLayout() && !game.EmperorLayoutOffered {
+			return game.ErrEmperorLayoutNotOffered
 		}
 		return g.UpdateSettings(a.Caller, p)
 

@@ -164,11 +164,13 @@ func TestOldB357SoupDestroysTheEquippedCreatureThatIsDealtDamage(t *testing.T) {
 	oldB357Attach(g, soup, holder)
 	effectstest.AssertRestrictions(t, g, holder, game.CantBeBlocked)
 	effectstest.Damage(t, g, src, bare, 1)
+	g.RunStateChecksForTest()
 	effectstest.PassPriorityAroundTable(t, g)
 	if !g.Battlefield.Contains(bare) {
 		t.Error("an unequipped creature was destroyed")
 	}
 	effectstest.Damage(t, g, src, holder, 1)
+	g.RunStateChecksForTest()
 	effectstest.PassPriorityAroundTable(t, g)
 	if g.Battlefield.Contains(holder) {
 		t.Error("the equipped creature survived being dealt damage")

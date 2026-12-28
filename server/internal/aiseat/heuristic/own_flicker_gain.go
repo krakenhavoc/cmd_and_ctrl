@@ -1,6 +1,10 @@
 package heuristic
 
-import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
+import (
+	"slices"
+
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
+)
 
 // own_flicker_gain.go is what a declared flicker of the bot's own nontoken
 // permanent gains it (TargetPurpose.Flickers, read by ownFlickerValue in
@@ -54,4 +58,24 @@ func selfEntersRow(c *protocol.CardView) bool {
 		}
 	}
 	return false
+}
+
+// flickerUntaps is what a trigger's flicker of the bot's own tapped rocks
+// and lands is worth on its own turn (#8223): they come back untapped, so
+// Brago's combat damage pays for the second main phase. Each keeps the flat
+// own-permanent price. A spell gets nothing for it, or Ghostly Flicker would
+// be cast on two tapped lands (#8029).
+func (p *Policy) flickerUntaps(st *state, targets []targetRef, entryOf func(targetRef) *protocol.TargetPurposeView) float64 {
+	if !p.cfg.OwnFlickersPriced || !st.myTurn || st.step == "end" {
+		return 0
+	}
+	var v float64
+	for _, t := range targets {
+		c, e := st.bf[t.ID], entryOf(t)
+		if c != nil && e != nil && e.Flickers && c.Controller == st.me && c.Tapped && !c.IsToken && !isCreature(c) &&
+			slices.ContainsFunc(c.ManaAbilities, func(a protocol.ManaAbilityView) bool { return a.TapCost }) {
+			v += p.cfg.OwnPermanentTarget
+		}
+	}
+	return v
 }

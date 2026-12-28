@@ -35,7 +35,7 @@ func init() {
 			if !ok {
 				return nil
 			}
-			return effects.GainControl{Target: id, Label: "Govern the Guildless — gain control"}.Apply(ctx)
+			return effects.GainControl{Target: id, Duration: game.IndefiniteDuration(), Label: "Govern the Guildless — gain control"}.Apply(ctx)
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:     forecast,

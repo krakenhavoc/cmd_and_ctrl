@@ -24,6 +24,8 @@ func TestTriggerFrequencyDeclarations(t *testing.T) {
 		var out []game.Purpose
 		for _, tr := range spec.Triggered {
 			if tr.Purpose.Fires != "" {
+				// #9045: a pointer; TestTargetPunishDeclarations pins it.
+				tr.Purpose.TargetPunish = nil
 				out = append(out, tr.Purpose)
 			}
 		}
@@ -79,6 +81,12 @@ func TestTriggerFrequencyDeclarations(t *testing.T) {
 		{"8f933fae-6c0c-42d7-a817-14760d8285cd", "Exquisite Blood", []game.Purpose{{Fires: game.FiresOpponentLosesLife, GainLifeThatMuch: true}}},
 		{"fd505c02-c59e-476d-8e88-35da862ddc23", "Bloodthirsty Conqueror", []game.Purpose{{Fires: game.FiresOpponentLosesLife, GainLifeThatMuch: true}}},
 		{"34f34409-326d-4994-a0ea-1a69aa278f03", "Sheoldred, the Apocalypse", []game.Purpose{{Fires: game.FiresOpponentDraw, DrawerLosesLife: 2}}},
+		// #9415: what an opponent's entering creature costs that opponent.
+		{"41087db6-34c4-4e2b-9f54-5e4488ca9c0b", "Blood Seeker", []game.Purpose{{Fires: game.FiresOpponentCreatureEnters, EntererLosesLife: 1}}},
+		{"c4d36522-3ace-4bfb-bf2d-1a366f458698", "Suture Priest", []game.Purpose{{Fires: game.FiresOpponentCreatureEnters, EntererLosesLife: 1}}},
+		{"7afa530f-ea51-4bee-af3b-59b83ea5cb25", "Gideon the Oathless", []game.Purpose{{Fires: game.FiresOpponentCreatureEnters, EntererLosesLife: 1}}},
+		{"3e5ca524-8dd1-4f7f-a467-5210d768b8a1", "Rampaging Ferocidon", []game.Purpose{{Fires: game.FiresOpponentCreatureEnters, EntererLosesLife: 1, EntererAnyPlayer: true}}},
+		{"38872730-0fd1-414e-8015-29d1bc649913", "Poisonbelly Ogre", []game.Purpose{{Fires: game.FiresOpponentCreatureEnters, EntererLosesLife: 1, EntererAnyPlayer: true}}},
 		// #7617: what its controller's own draws pay.
 		{"2876e74f-a242-4995-9702-0b737a1ab67a", "Psychosis Crawler", []game.Purpose{{Fires: game.FiresYouDraw, LoseLifeEachOpponent: 1}}},
 		{"a1ed77f9-51ac-4cca-a9ce-d3874f3948ad", "Horizon Chimera", []game.Purpose{{Fires: game.FiresYouDraw, LifeGain: 1}}},
@@ -262,6 +270,9 @@ func TestTriggerFrequencyGuard(t *testing.T) {
 		{"the drawer loses", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresOpponentDraw, DrawerLosesLife: 2}, ""},
 		{"the drawer loses on upkeep", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresYourUpkeep, DrawerLosesLife: 2}, "does not fire on an opponent drawing"},
 		{"the drawer loses without fires", effects.PurposeOnTriggered, game.Purpose{DrawerLosesLife: 2}, "without Fires"},
+		{"the enterer loses", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresOpponentCreatureEnters, EntererLosesLife: 1}, ""},
+		{"the enterer loses on upkeep", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresYourUpkeep, EntererLosesLife: 1}, "does not fire on an opponent's creature entering"},
+		{"every player's creature that costs nothing", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresOpponentCreatureEnters, Draws: 1, EntererAnyPlayer: true}, "without EntererLosesLife"},
 		{"every player's draw", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresOpponentDraw, DrawerLosesLife: 1, DrawerAnyPlayer: true}, ""},
 		{"every player's draw that costs nothing", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresOpponentDraw, Draws: 1, DrawerAnyPlayer: true}, "without DrawerLosesLife"},
 		{"reflected damage", effects.PurposeOnTriggered, game.Purpose{ReflectsDamageOf: "dinosaur"}, ""},

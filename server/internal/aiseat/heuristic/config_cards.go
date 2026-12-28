@@ -47,6 +47,12 @@ type CardFlowConfig struct {
 	// (puts.go, #6764). On in DefaultConfig; off in BaselineConfig and the
 	// arena's `heuristic-declinedrawsfree`.
 	PriceDeclineDraws bool
+	// DeclineDrawsReadRoom prices those cards by the room in the bot's hand,
+	// as other draws are: one it would discard at the next cleanup is worth
+	// drawOverflowShare of a card (decline_draw_room.go, #9181: Hakbal of the
+	// Surging Soul). Needs PriceDeclineDraws. On in DefaultConfig; off in
+	// BaselineConfig and as `heuristic-without:DeclineDrawsReadRoom`.
+	DeclineDrawsReadRoom bool
 	// ImpulseNeedsMana prices an impulse the bot has no mana to cast as the
 	// chance that it is a land (impulse.go, #7146). On in DefaultConfig; off
 	// in BaselineConfig and the arena's `heuristic-impulsenomana`.
@@ -360,6 +366,19 @@ type CardFlowConfig struct {
 	// ScryBySources. On in DefaultConfig; off in BaselineConfig and the
 	// arena's `heuristic-drawfitflat`.
 	DrawFitsMana bool
+	// LateSmallBodies has a surveil price a small creature with nothing but
+	// its body and its mana as a late land once the bot has the mana it
+	// wants (late_small_body.go, #9162): one kept Elvish Mystic on top on
+	// thirteen sources. Needs DrawFitsMana. On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-without:LateSmallBodies`.
+	LateSmallBodies bool
+	// XCardsByMana prices a card with {X} in its cost, in hand for a
+	// discard or as the next draw, at the X the bot's mana sources could
+	// pay (x_by_mana.go, #9420). Needs ScryBySources for the draw and
+	// DiscardByDistance for the discard. Off (the baseline and the arena's
+	// `heuristic-without:XCardsByMana`) it is priced at X = 0: Walking
+	// Ballista is a free 0/0.
+	XCardsByMana bool
 	// DrawKeepsInstants has that price give an instant the bot can cast at
 	// least a card (Weights.Hand), as a card picked into hand has
 	// (libraryPickValue, #7331): a one-mana Swords to Plowshares was worth
@@ -621,6 +640,10 @@ func cardFlowDefaults(c *CardFlowConfig) {
 	c.ScryBySources = true
 	// #7331: the next draw reads the lands in hand and the reach.
 	c.DrawFitsMana = true
+	// #9162: nor is a 1/1 worth a draw on turn thirteen.
+	c.LateSmallBodies = true
+	// #9420: Walking Ballista is no 0/0 for nothing.
+	c.XCardsByMana = true
 	// #7331: an instant it can cast is worth a card.
 	c.DrawKeepsInstants = true
 	// #6593: a draw of X, of a count or of a pile is priced by its
@@ -659,6 +682,8 @@ func cardFlowDefaults(c *CardFlowConfig) {
 	c.ImpulsePickPlayable = true
 	// #6764: a declined put that draws is worth the card.
 	c.PriceDeclineDraws = true
+	// #9181: and only a card the hand has room for is worth a whole one.
+	c.DeclineDrawsReadRoom = true
 	// #7146: an impulse with no mana left plays only a land.
 	c.ImpulseNeedsMana = true
 	// #7147: a pick into hand is priced as a card in hand.
@@ -756,6 +781,8 @@ func cardFlowBaseline(c *CardFlowConfig) {
 	c.PriceSurveil = false
 	c.ScryBySources = false
 	c.DrawFitsMana = false
+	c.LateSmallBodies = false
+	c.XCardsByMana = false
 	c.DrawKeepsInstants = false
 	c.PriceCountedDraws = false
 	c.PriceSubtypeCountedDraws = false
@@ -777,6 +804,7 @@ func cardFlowBaseline(c *CardFlowConfig) {
 	c.RefundedDrawNow = false
 	c.ImpulsePickPlayable = false
 	c.PriceDeclineDraws = false
+	c.DeclineDrawsReadRoom = false
 	c.ImpulseNeedsMana = false
 	c.LibraryPicksByHand = false
 	c.TutorPicksByHand = false

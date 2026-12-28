@@ -78,7 +78,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}{W}: Kytheon gains indestructible until end of turn.",
 			Cost:    effects.ManaCost("{2}{W}"),
-			Purpose: game.Purpose{Answers: game.AnswerSurvive},
+			Purpose: game.Purpose{Answers: game.AnswerSurvive, SurvivesSourceOnly: true},
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				return effects.GrantKeywordUntilEOT{
 					Target:   item.SourceCardID,
@@ -116,7 +116,7 @@ func init() {
 			{
 				Label:   "+1: Until your next turn, target creature gains indestructible. Untap that creature.",
 				Cost:    effects.LoyaltyCost(1),
-				Targets: effects.TargetCreature("target creature"),
+				Targets: effects.Beneficial(effects.TargetCreature("target creature")),
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
 					id, ok := effects.B16FirstLegalTargetCard(ctx)

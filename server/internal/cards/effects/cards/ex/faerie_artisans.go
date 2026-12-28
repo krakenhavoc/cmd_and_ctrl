@@ -33,7 +33,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.TriggerWithPurpose(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				c, ok := g.LookupCardForEffect(ev.CardID)
-				return ok && c.IsCreature() && !c.IsToken() && c.Controller != source.Controller
+				return ok && c.IsCreature() && !c.IsToken() && g.IsOpponent(source.Controller, c.Controller) // data127 (#8738): CR 102.3, a teammate is no opponent
 			}, "Faerie Artisans — create a token copy of that creature, except it's an artifact; then exile all other tokens created with this creature",
 				faerieArtisansCopy), game.Purpose{Tokens: 1, CreatureTokens: 1}),
 		},
@@ -77,13 +77,13 @@ var faerieArtisansExileOthers = effects.CardTail("faerie-artisans/exile-other-to
 	for _, id := range o.IDs {
 		spared[id] = true
 	}
+	var ids []uuid.UUID
 	for _, id := range ctx.Game.TokensCreatedWithForEffect(link) {
 		if spared[id] {
 			continue
 		}
-		if err := (effects.ExileTarget{Target: id}).Apply(ctx); err != nil {
-			return err
-		}
+		ids = append(ids, id)
 	}
+	ctx.Game.ExileCardsForEffect(ids)
 	return nil
 })

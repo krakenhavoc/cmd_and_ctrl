@@ -370,6 +370,7 @@ func TestOldB27AishaOffersASorceryWithManaValueUpToTheDamage(t *testing.T) {
 		}
 	}
 	effectstest.DealCombatDamageToPlayer(g, aisha, opp.ID, 3)
+	g.RunStateChecksForTest()
 	effectstest.PassPriorityAroundTable(t, g)
 	prompt := effectstest.KeywordCastPromptFor(g, me.ID)
 	if prompt == nil {

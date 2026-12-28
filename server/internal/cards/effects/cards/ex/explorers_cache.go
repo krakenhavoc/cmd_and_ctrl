@@ -36,7 +36,7 @@ func init() {
 			Label:        "{T}: Move a +1/+1 counter from this artifact onto target creature. Activate only as a sorcery.",
 			Cost:         effects.TapCost(),
 			SorcerySpeed: true,
-			Targets:      effects.TargetCreature("target creature"),
+			Targets:      effects.Beneficial(effects.TargetCreature("target creature")),
 			Effect:       effects.SimicFluxmageMove,
 		}},
 		Triggered: []game.TriggeredAbility{

@@ -55,13 +55,14 @@ const gitrogDrawLabel = "The Gitrog Monster — draw a card"
 // gitrogLandToGraveyard is "a land card is put into your graveyard
 // from anywhere" — no OldZone check, which is the "from anywhere"
 // itself: it fires whether the land came from the battlefield, hand
-// or library.
+// or library. A land token isn't a card (CR 108.2b), though it is
+// briefly in the graveyard when it dies.
 func GitrogLandToGraveyard(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 	if ev.NewZone != game.ZoneGraveyard {
 		return false
 	}
 	c, ok := g.LookupCardForEffect(ev.CardID)
-	return ok && c.IsLand() && c.Owner == source.Controller
+	return ok && c.IsLand() && !c.IsToken() && c.Owner == source.Controller
 }
 
 // gitrogUpkeepEffect is "sacrifice The Gitrog Monster unless you

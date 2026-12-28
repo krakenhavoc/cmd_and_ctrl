@@ -43,6 +43,7 @@ func init() {
 					Scope:     game.ScopeStanding,
 					Filter:    game.PermissionFilter{CreatureOnly: true},
 					CastsLeft: 1,
+					CastOnly:  true,
 					Source:    item.SourceCardID,
 					Label:     "Chainer, Nightmare Adept — cast a creature spell from your graveyard",
 				})

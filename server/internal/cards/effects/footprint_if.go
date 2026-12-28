@@ -310,14 +310,13 @@ func (c CondFewerCountersOnThis) Condition() (game.FootprintStep, bool) {
 }
 
 // CondThisUntapped is "if this permanent is untapped" (Howling Mine,
-// #7984), read off the source as it resolves: a source that has left
-// the battlefield answers with the card wherever it went, as Howling
-// Mine always has, and a card the game can no longer find does not hold.
+// #7984), read off the source as it resolves, or as it last existed once
+// it has left (CR 608.2h, #9113): untapped, it still holds.
 type CondThisUntapped struct{}
 
 func (CondThisUntapped) Holds(ctx *Context) bool {
-	card, ok := ctx.Game.LookupCardForEffect(ctx.Source())
-	return ok && !card.Tapped
+	src, ok := ctx.SourcePermanent()
+	return ok && !src.Tapped
 }
 
 func (CondThisUntapped) Condition() (game.FootprintStep, bool) {

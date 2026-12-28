@@ -33,10 +33,15 @@ import (
 // first, and it may take the backup away (a discard, "players can't cast
 // spells") or stop the counter without targeting it.
 
-// ownCounterAims reports whether a spell the seat controls counters the
-// stack item id through a clause declared Counters, from above it, with no
-// other player's item above that spell. An item with no Seq (a snapshot
-// older than the field) is never read as countered.
+// The seat's counter may be a spell or an activated ability (Disruptive
+// Student's "{T}: Counter target spell unless its controller pays {1}").
+// An ability on the stack leaves it the same way, whatever becomes of its
+// source, so the later window above is the same for both.
+
+// ownCounterAims reports whether a spell or activated ability the seat
+// controls counters the stack item id through a clause declared Counters,
+// from above it, with no other player's item above that counter. An item
+// with no Seq (a snapshot older than the field) is never read as countered.
 func ownCounterAims(g *game.Game, seat, id uuid.UUID) bool {
 	target := g.StackMeta[id]
 	if target == nil || target.Seq == 0 {
@@ -55,10 +60,10 @@ func ownCounterAims(g *game.Game, seat, id uuid.UUID) bool {
 		top = max(top, e.item.Seq)
 	}
 	for _, e := range entries {
-		if e.controller != seat || e.item == nil || e.card == nil || e.item.Seq <= target.Seq || e.item.Seq <= top {
+		if e.controller != seat || e.item == nil || e.item.Seq <= target.Seq || e.item.Seq <= top {
 			continue
 		}
-		purposes := game.CardPurposeOfPtr(e.card).Targets
+		purposes := itemTargetPurposes(e)
 		for _, r := range e.item.Targets {
 			if r.Kind == game.TargetCard && r.ID == id && r.Mode == 0 && slotCounters(purposes, r.Slot) {
 				return true
@@ -66,4 +71,18 @@ func ownCounterAims(g *game.Game, seat, id uuid.UUID) bool {
 		}
 	}
 	return false
+}
+
+// itemTargetPurposes is what a spell's card, or an activated ability's
+// catalog row, declares its target clauses do. Nil for a trigger, and for
+// an ability with no catalog row.
+func itemTargetPurposes(e stackEntry) *game.TargetPurposes {
+	if e.card != nil {
+		return game.CardPurposeOfPtr(e.card).Targets
+	}
+	if e.item == nil || e.item.Kind != game.StackItemActivated {
+		return nil
+	}
+	p, _ := e.item.AbilityPurpose(nil)
+	return p.Targets
 }

@@ -32,7 +32,8 @@ func TestSncB19AllCardsAreFullWithNoCaveats(t *testing.T) {
 	for _, id := range []string{
 		"84ac3096-098a-477a-8907-fc30ac15f00f", "7db1402e-a434-45d2-9d21-9e0faeeaff10",
 		"02718076-4c71-4bf5-988f-e6f94fbf0aef", "cd4f7912-81c0-44dd-87c2-a98e955fe5a8",
-		"92eae6af-b915-4eb8-93c4-527f732bb712", "e19e1e83-75e5-4cfa-8d50-8ed0b027a202",
+		"92eae6af-b915-4eb8-93c4-527f732bb712", "befc5986-f06c-40a4-98ee-ffcace4ceaa8",
+		"2c2e4b19-ac88-426a-9f1b-ac305cd512e8", "e19e1e83-75e5-4cfa-8d50-8ed0b027a202",
 	} {
 		spec, ok := effects.Lookup(id)
 		if !ok || spec.Completeness != effects.CompletenessFull || len(spec.Caveats) != 0 {

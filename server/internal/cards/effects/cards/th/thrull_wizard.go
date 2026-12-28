@@ -37,6 +37,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}{B}: Counter target black spell unless that spell's controller pays {B} or {3}.",
+			Purpose: effects.ForTargets(effects.CountersTarget(0)),
 			Cost:    effects.ManaCost("{1}{B}"),
 			Targets: effects.TargetSpell("target black spell", effects.OfColor("B")),
 			Effect: func(g *game.Game, item *game.StackItem) error {

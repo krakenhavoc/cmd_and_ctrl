@@ -16,17 +16,18 @@ import "github.com/google/uuid"
 // ADR 0072 §2), so a creature with hexproof from that player or protection
 // from the source's colour is skipped.
 //
-// The ability must still be on the stack: the clause says "that ability",
-// and an ability countered in response is gone (CopyAbilityForEffect's
-// posture). One that can't be copied (Gogo) makes no copy.
+// A clause that targets the ability (Radiant Performer) copies it only while
+// it is on the stack; "copy that ability" (Agrus Kos) copies one countered in
+// response as it last existed there (CR 608.2h, #9429). They are the two
+// entries CopyAbilityForEffect and CopyLastKnownAbilityForEffect are. One that
+// can't be copied (Gogo) makes no copy.
 
-// retargetedAbilityCopyLocked builds the copy's target list, reporting false
-// when there is no ability to copy, it can't be copied, nothing of it is
-// `from`, or the new list is not legal. Caller must hold g.mu.
-func (g *Game) retargetedAbilityCopyLocked(itemID, controller, from, to uuid.UUID) (*StackItem, []TargetRef, bool) {
-	item, ok := g.stackAbilityLocked(itemID)
-	if !ok || item.Kind == StackItemSpell || item.Uncopyable {
-		return nil, nil, false
+// retargetedAbilityCopyLocked builds the target list of a copy of `item`,
+// reporting false when it can't be copied, nothing of it is `from`, or the
+// new list is not legal. Caller must hold g.mu.
+func (g *Game) retargetedAbilityCopyLocked(item *StackItem, controller, from, to uuid.UUID) ([]TargetRef, bool) {
+	if item.Kind == StackItemSpell || item.Uncopyable {
+		return nil, false
 	}
 	next := make([]TargetRef, len(item.Targets))
 	moved := false
@@ -40,13 +41,13 @@ func (g *Game) retargetedAbilityCopyLocked(itemID, controller, from, to uuid.UUI
 		next[i] = t
 	}
 	if !moved {
-		return nil, nil, false
+		return nil, false
 	}
 	cf := &copyFrame{src: g.abilitySourceCardLocked(item), item: *item, controller: controller}
 	if err := g.validateAnnouncedTargetsWithLocked(g.copyTargetSourceLocked(cf), g.itemAnnouncedClauses(item), next, nil, item.Targets); err != nil {
-		return nil, nil, false
+		return nil, false
 	}
-	return item, next, true
+	return next, true
 }
 
 // AbilityCouldTargetInsteadForEffect reports whether a copy of the ability
@@ -54,7 +55,11 @@ func (g *Game) retargetedAbilityCopyLocked(itemID, controller, from, to uuid.UUI
 // `from` be `to` instead: Agrus Kos's "each other creature you control that
 // ability could target". Caller must hold g.mu.
 func (g *Game) AbilityCouldTargetInsteadForEffect(itemID, controller, from, to uuid.UUID) bool {
-	_, _, ok := g.retargetedAbilityCopyLocked(itemID, controller, from, to)
+	item, ok := g.stackAbilityLocked(itemID)
+	if !ok {
+		return false
+	}
+	_, ok = g.retargetedAbilityCopyLocked(item, controller, from, to)
 	return ok
 }
 
@@ -67,13 +72,41 @@ func (g *Game) AbilityCouldTargetInsteadForEffect(itemID, controller, from, to u
 //
 // Caller must hold g.mu.
 func (g *Game) CopyAbilityRetargetedEachForEffect(itemID, controller, from uuid.UUID, tos []uuid.UUID) int {
+	item, ok := g.stackAbilityLocked(itemID)
+	if !ok {
+		return 0
+	}
+	return g.copyAbilityRetargetedEachLocked(item, controller, from, tos)
+}
+
+// CopyLastKnownAbilityRetargetedEachForEffect is the same for an effect that
+// does not target the ability: one that has left the stack is copied as it
+// last existed there (CR 608.2h).
+//
+// Caller must hold g.mu.
+func (g *Game) CopyLastKnownAbilityRetargetedEachForEffect(itemID, controller, from uuid.UUID, tos []uuid.UUID) int {
+	item, ok := g.stackOrLastKnownAbilityLocked(itemID)
+	if !ok {
+		return 0
+	}
+	return g.copyAbilityRetargetedEachLocked(item, controller, from, tos)
+}
+
+// copyAbilityRetargetedEachLocked is the body both entries share. Caller must
+// hold g.mu.
+func (g *Game) copyAbilityRetargetedEachLocked(item *StackItem, controller, from uuid.UUID, tos []uuid.UUID) int {
 	made := 0
 	for _, to := range tos {
-		item, next, ok := g.retargetedAbilityCopyLocked(itemID, controller, from, to)
+		next, ok := g.retargetedAbilityCopyLocked(item, controller, from, to)
 		if !ok {
 			continue
 		}
-		g.createAbilityCopyLocked(item, controller, next)
+		// #9430: a division stays as it was, and travels with its slot
+		// (CR 707.10, CR 115.7f). On a copy: the original keeps its own.
+		moved := *item
+		moved.Distribution = remapDistributionLocked(item.Distribution, item.Targets, next)
+		moved.KeywordDivision = remapKeywordDivisionLocked(item.KeywordDivision, item.Targets, next)
+		g.createAbilityCopyLocked(&moved, controller, next)
 		made++
 	}
 	return made

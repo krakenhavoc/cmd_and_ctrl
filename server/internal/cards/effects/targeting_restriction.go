@@ -44,3 +44,21 @@ func OpponentsCantTarget(label string, match CardPredicate, zones ...game.ZoneKi
 		},
 	}
 }
+
+// EnchantedCreatureCantBeTargetedByYourOpponents is an Aura's "Enchanted
+// creature can't be the target of spells or abilities your opponents control"
+// (Shielding Plax, Canopy Cover). It is not hexproof: "your opponents" are the
+// Aura's controller's, where hexproof's are the creature's controller's (CR
+// 702.11b), and there is no keyword to lose or waive.
+func EnchantedCreatureCantBeTargetedByYourOpponents() game.TargetingRestriction {
+	return game.TargetingRestriction{
+		Label: "Enchanted creature can't be the target of spells or abilities your opponents control.",
+		Zones: []game.ZoneKind{game.ZoneBattlefield},
+		Forbids: func(q game.TargetingQuery) bool {
+			if q.Source.AttachedTo.ID != q.Card.InstanceID {
+				return false
+			}
+			return q.Game.IsOpponent(q.Source.Controller, q.Controller)
+		},
+	}
+}

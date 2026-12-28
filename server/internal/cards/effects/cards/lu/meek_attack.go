@@ -14,7 +14,8 @@ import (
 //	 At the beginning of the next end step, sacrifice that creature."
 //
 // Quicksilver Amulet's put from hand, optional, over creature cards whose
-// printed power plus toughness is five or less. The tail runs once the card
+// power plus toughness is five or less, a `*` read by its own ability
+// (CR 208.2a). The tail runs once the card
 // has landed: it gains haste until end of turn and a delayed trigger is made
 // for it (CR 603.7a), bound to that object. Haste has no printed duration, but
 // the creature is sacrificed at the next end step, which is this turn's end
@@ -36,8 +37,8 @@ func init() {
 			Cost:    effects.ManaCost("{1}{R}"),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				return effects.PutFromHandOntoBattlefield{
-					Match: effects.And(effects.Creature(), func(_ *game.Game, _ uuid.UUID, c game.Card) bool {
-						return c.Power+c.Toughness <= 5
+					Match: effects.And(effects.Creature(), func(g *game.Game, _ uuid.UUID, c game.Card) bool {
+						return g.PowerAnywhereForEffect(c)+g.ToughnessAnywhereForEffect(c) <= 5
 					}),
 					Optional: true,
 					Label:    "Meek Attack — you may put a creature card with total power and toughness 5 or less from your hand onto the battlefield",

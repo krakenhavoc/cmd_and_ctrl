@@ -54,7 +54,7 @@ func b35TokenEnteredUnderAnOpponent(ev game.Event, source *game.Card, g *game.Ga
 		return false
 	}
 	c, ok := g.LookupCardForEffect(ev.CardID)
-	return ok && c.IsToken() && c.Controller != source.Controller
+	return ok && c.IsToken() && g.IsOpponent(source.Controller, c.Controller) // data127 (#8738): CR 102.3, a teammate is no opponent
 }
 
 // kambalCopyThem makes a tapped copy of each token that entered in the

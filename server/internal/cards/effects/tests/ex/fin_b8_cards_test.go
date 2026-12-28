@@ -778,3 +778,34 @@ func TestFinB8IgnisNewRecipeExilesACardAndMakesFoodForACreatureCard(t *testing.T
 		t.Errorf("a creature card: exiled %v, %d Foods (want exiled, one)", g.Exile.Contains(bear), foods())
 	}
 }
+
+// The damage that hands Kain over also kills the player: nobody gains
+// control of him (CR 800.4b), so he stays, and "if they do" pays nothing.
+func TestFinB8KainStaysWhenHisDamageTakesThePlayerOutOfTheGame(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me, opp := g.Seats[g.Turn.ActiveSeat], g.Seats[1]
+	kain := effectstest.B12Push(g, me.ID, "Kain, Traitorous Dragoon", "Legendary Creature — Human Knight", finB8KainOracle, 2, 4)
+	opp.Life = 2
+	effectstest.DeclareAttack(t, g, opp.ID, kain)
+	hand, life := me.Hand.Size(), me.Life
+	effectstest.AdvanceTo(t, g, game.StepEndCombat)
+	effectstest.PassPriorityAroundTable(t, g)
+	if !opp.Eliminated {
+		t.Fatal("the attacked player is still in the game")
+	}
+	c, ok := effectstest.BattlefieldCard(g, kain)
+	if !ok {
+		t.Fatal("Kain left the battlefield with a player who never had him")
+	}
+	if c.Controller != me.ID {
+		t.Errorf("Kain is controlled by %v, want the player who attacked with him", c.Controller)
+	}
+	if me.Hand.Size() != hand || me.Life != life {
+		t.Errorf("hand %d → %d, life %d → %d, want both unchanged", hand, me.Hand.Size(), life, me.Life)
+	}
+	for _, bc := range g.Battlefield.Cards {
+		if bc.HasSubtype("Treasure") {
+			t.Error("a Treasure was created though nobody gained control of Kain")
+		}
+	}
+}

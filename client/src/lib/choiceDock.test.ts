@@ -429,6 +429,23 @@ describe("voteRequest and gameOverRequest", () => {
     ]);
   });
 
+  it("a vote is read-only for a viewer who is out of the game (#9501)", () => {
+    const r = voteRequest({
+      vote: { id: "v", topic: "Monarchy?", options: ["yes", "no"], initiator: "a", ballots: {} },
+      viewerID: "a",
+      seats: [
+        { id: "a", name: "Ann", eliminated: true },
+        { id: "b", name: "Bob" },
+      ],
+      onCast: () => {},
+      onEnd: () => {},
+    });
+    expect(r.row?.map((o) => [o.label, o.disabled])).toEqual([
+      ["yes", true],
+      ["no", true],
+    ]);
+  });
+
   it("a rules vote (ADR 0146) is read-only for the seats not voting, with the tally", () => {
     const ballot = choice({
       kind: "option_pick",

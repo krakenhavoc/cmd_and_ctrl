@@ -54,7 +54,7 @@ func fastManaLand(hand []protocol.CardView, manaLands int) bool {
 		if isLand(c) || c.ManaCost == "" || manaValue(c.ManaCost, 0) > 1 || repeatableMana(c) < 2 {
 			continue
 		}
-		if castableByLands([]protocol.CardView{*land, *c}, 1, true, false) {
+		if castableByLands([]protocol.CardView{*land, *c}, 1, true, false, false) {
 			big = i
 			break
 		}
@@ -71,7 +71,7 @@ func fastManaLand(hand []protocol.CardView, manaLands int) bool {
 		if !repeatableManaSource(c) && (c.Purpose == nil || c.Purpose.Lands <= 0) && !landSearchRow(c) {
 			continue
 		}
-		if castableByLands([]protocol.CardView{*land, *c}, reach, true, false) {
+		if castableByLands([]protocol.CardView{*land, *c}, reach, true, false, false) {
 			return true
 		}
 	}

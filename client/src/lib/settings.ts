@@ -518,6 +518,15 @@ function prefersReducedMotion(): boolean {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
+/**
+ * reducedMotion is true when the setting or the device asks for less
+ * motion. A blob saved before the device's setting was turned on still
+ * says reduceMotion: false, so the setting alone is not the answer.
+ */
+export function reducedMotion(s: Settings): boolean {
+  return s.accessibility.reduceMotion || prefersReducedMotion();
+}
+
 // defaultSettings assembles a fresh Settings object with reasonable
 // defaults. Call-site runs once at first load or on reset.
 export function defaultSettings(): Settings {
@@ -881,12 +890,12 @@ export function applySyncedCopy(base: Settings, copy: unknown, version: number):
 // migrate normalises a stored settings blob into the current schema.
 // Accepts anything that parses as JSON and does a shallow field-by-
 // field merge against defaults, dropping unknown fields and filling
-// in missing ones. Also absorbs legacy per-feature localStorage
+// in missing ones. loadSettings then absorbs legacy per-feature localStorage
 // keys (currently just cmdctrl.muted) so pre-S11.5 preferences
 // don't get silently discarded on first load after upgrade.
 function migrate(raw: unknown): Settings {
   const d = defaultSettings();
-  if (!raw || typeof raw !== "object") return absorbLegacy(d);
+  if (!raw || typeof raw !== "object") return d;
 
   const s = raw as Partial<Settings>;
   const merged: Settings = {
@@ -1341,6 +1350,7 @@ function migrate(raw: unknown): Settings {
   // `effectsVolume` itself stays, as the effects bus. A blob at v29 or
   // later keeps what it stored. Anything that is not 0..100 is the default.
   const storedAudio = (s.audio ?? {}) as Record<string, unknown>;
+  merged.audio.masterVolume = volumeOr(merged.audio.masterVolume, d.audio.masterVolume);
   const legacyVolume = volumeOr(storedAudio.effectsVolume, d.audio.effectsVolume);
   const volumes = merged.audio as unknown as Record<string, number>;
   for (const key of CATEGORY_VOLUME_KEYS) {
@@ -1426,7 +1436,7 @@ function migrate(raw: unknown): Settings {
   if (typeof merged.display.keywordFlourishes !== "boolean") {
     merged.display.keywordFlourishes = true;
   }
-  return absorbLegacy(merged);
+  return merged;
 }
 
 // The audio volumes that are one per sound category (ADR 0209 §2).
@@ -1587,7 +1597,7 @@ function loadSettings(): Settings {
   }
   if (!raw) return absorbLegacy(defaultSettings());
   try {
-    return migrate(JSON.parse(raw));
+    return absorbLegacy(migrate(JSON.parse(raw)));
   } catch {
     // Corrupted blob — fall back to defaults. We don't want to
     // strand a user in an un-openable settings panel because of a
@@ -1608,9 +1618,59 @@ function saveSettings(s: Settings): void {
 
 export const settings: Writable<Settings> = guardedWritable(loadSettings(), "settings");
 
+// True while this tab takes up another tab's settings, below.
+let following = false;
+
+/**
+ * followingStored is true while a change to `settings` is one that another
+ * tab made and stored. That tab also uploads it (settingsSync.ts).
+ */
+export function followingStored(): boolean {
+  return following;
+}
+
 // Persist on every mutation. Subscribe rather than wrapping every
 // setter because .update() / .set() fire here too.
-settings.subscribe((s) => saveSettings(s));
+settings.subscribe((s) => {
+  if (!following) saveSettings(s);
+});
+
+type FollowFilter = (mine: Settings, stored: Settings) => Settings;
+let followFilter: FollowFilter = (_mine, stored) => stored;
+
+/** The practice table keeps its forced values to its own tab (practiceTable.ts). */
+export function setFollowFilter(filter: FollowFilter): void {
+  followFilter = filter;
+}
+
+// Another tab of this browser changed a setting: take it up, so every open
+// tab shows what is stored, and this tab's next save, which writes its whole
+// copy, does not put old values back. Nothing is written here.
+function followStored(raw: string | null): void {
+  if (!raw) return;
+  let stored: Partial<Settings> | null;
+  try {
+    stored = JSON.parse(raw) as Partial<Settings> | null;
+  } catch {
+    return;
+  }
+  // A tab running another version of the site stores another shape.
+  if (stored?.__version !== SETTINGS_VERSION) return;
+  const cur = get(settings);
+  const next = followFilter(cur, migrate(stored));
+  if (JSON.stringify(next) === JSON.stringify(cur)) return;
+  following = true;
+  try {
+    settings.set(next);
+  } finally {
+    following = false;
+  }
+}
+if (typeof window !== "undefined") {
+  window.addEventListener?.("storage", (e) => {
+    if (e.key === STORAGE_KEY) followStored(e.newValue);
+  });
+}
 
 // Bridge audio.muted into sounds.ts. sounds.ts keeps its own cache
 // for cheap isMuted() reads from non-reactive call sites; this
@@ -1658,9 +1718,13 @@ settings.subscribe((s) => {
 // (a) the payload is small (<10 booleans + a number), (b) the
 // receiver does shallow Object.assign, and (c) animations are
 // next-tick-bound so a redundant push has no observable effect.
-settings.subscribe((s) => {
+//
+// `enabled` is the master switch and no reduced-motion signal (DESIGN.md
+// §4): the CSS rule in app.css cannot stop a Web Animation or a Svelte
+// transition, so a tap, a deal or an entry pop would still move.
+function pushAnimationConfig(s: Settings): void {
   setAnimationConfig({
-    enabled: s.animations.enabled,
+    enabled: s.animations.enabled && !reducedMotion(s),
     speed: s.animations.speed,
     cardDraw: s.animations.cardDraw,
     cardPlay: s.animations.cardPlay,
@@ -1674,7 +1738,8 @@ settings.subscribe((s) => {
     stackArrival: s.animations.stackArrival,
     effects: s.animations.effects,
   });
-});
+}
+settings.subscribe(pushAnimationConfig);
 
 // Observe the OS reduced-motion hint and propagate flips to the
 // store when the user has not explicitly overridden. "Explicitly
@@ -1700,6 +1765,9 @@ if (typeof window !== "undefined" && window.matchMedia) {
         accessibility: { ...prev.accessibility, reduceMotion: e.matches },
         animations: { ...prev.animations, enabled: !e.matches },
       }));
+    } else {
+      // The settings already agree, so nothing above pushed the change.
+      pushAnimationConfig(s);
     }
   };
   // addEventListener is the modern API; Safari < 14 ships

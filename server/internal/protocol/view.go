@@ -781,6 +781,12 @@ type PendingChoiceView struct {
 	// resolve_choice {target: {kind, id}}. Added in S20 sub-PR 2.
 	PickTarget *LegalTargetsView `json:"pick_target,omitempty"`
 
+	// TriggerDamage is, on a "pick_target" of a trigger that deals "that
+	// much damage" to the pick (#9418, Boros Reckoner), how much that is:
+	// the damage the triggering event dealt. The damage has been dealt, so
+	// every seat has seen it. Absent on every other prompt.
+	TriggerDamage int `json:"trigger_damage,omitempty"`
+
 	// NoLegalTarget marks a "trigger_prompt" whose effect has no
 	// legal target and will pass without effect if the chooser
 	// answers "Yes" (Reclamation Sage with no opponent artifact,
@@ -3151,6 +3157,12 @@ type ReplacementOptionView struct {
 	// the only kind it may remember. Absent on an unkeyed prompt and on
 	// every other kind. The chooser's alone, like AutoAnswerKey.
 	Row int `json:"row,omitempty"`
+	// DoubledBy / DoubledByName are, on a "trigger_order" prompt's option,
+	// the public permanent that made this additional trigger (CR 603.2d),
+	// as on its StackItemView. Absent on the original and on every other
+	// kind (#9103).
+	DoubledBy     string `json:"doubled_by,omitempty"`
+	DoubledByName string `json:"doubled_by_name,omitempty"`
 
 	// hidden marks a row that names a card in a hidden zone (#7555);
 	// filterPendingChoices takes its words and card from everyone but the
@@ -3187,9 +3199,20 @@ type StackItemView struct {
 	// answers (a granted or borrowed ability, a delayed or reflexive
 	// trigger, a rule's item), and an item whose source the table cannot
 	// see (face down, or in a hand or library nobody else knows).
-	AbilityText string          `json:"ability_text,omitempty"`
-	Targets     []TargetRefView `json:"targets,omitempty"`
-	Modes       []int           `json:"modes,omitempty"`
+	AbilityText string `json:"ability_text,omitempty"`
+	// FirstResolutionsUpTo is N for a triggered item whose row does one
+	// thing "if this is the first [or second …] time this ability has
+	// resolved this turn" and another otherwise (Rose Room Treasurer's
+	// Treasure, then its "you may pay {X}"), and ResolvedThisTurn is how
+	// many times that row of this source object has resolved this turn
+	// (Game.ResolvedThisTurn, the count its effect reads). Both are set
+	// only on a pending trigger, and only for such a row (#8725): the
+	// trigger-order suggestion reads them to tell which branch the item
+	// takes. Public: every player saw each resolution.
+	FirstResolutionsUpTo int             `json:"first_resolutions_up_to,omitempty"`
+	ResolvedThisTurn     int             `json:"resolved_this_turn,omitempty"`
+	Targets              []TargetRefView `json:"targets,omitempty"`
+	Modes                []int           `json:"modes,omitempty"`
 	// ModeLabels is the oracle bullet of each chosen mode, in
 	// printed (resolution) order and with repeats — what "modes: 0, 2" used to
 	// make the table guess. The caster's hand card is gone by the
@@ -3226,6 +3249,13 @@ type StackItemView struct {
 	// #7855), that spell's stack id. It has no target to say so. Empty
 	// on every other item.
 	CountersSpell string `json:"counters_spell,omitempty"`
+	// CountersItem is, on a triggered item that counters the spell or
+	// ability that made a permanent its target (ward, printed, granted or
+	// face-down, and Kira's; #9176), that item's stack id. It has no
+	// target to say so. A ward's counter waits on a payment, so the item
+	// may yet resolve. Empty on every other item, a CountersSpell one
+	// included.
+	CountersItem string `json:"counters_item,omitempty"`
 	// DamageCantBePrevented is true for a spell whose own text says
 	// its damage can't be prevented, under its condition as it stands
 	// now (Combust; Banefire with X of 5 or more; ADR 0107 §5
@@ -3409,6 +3439,11 @@ type PlayerView struct {
 	// without the rule, and empty for an emperor between two generals.
 	// Public.
 	AttackNeighbours []string `json:"attack_neighbours,omitempty"`
+	// StarEnemies lists this player's two enemies at a Star table, the
+	// two players not seated next to them, fixed by the starting seats
+	// (ADR 0252 §2): the player wins once both have left. Omitted at
+	// every other table. Public.
+	StarEnemies []string `json:"star_enemies,omitempty"`
 	// Coolness is the player's coolness, a percentage (Rainbow Dash, S82
 	// #5458): omitted at 0%. Public: every viewer gets the same number.
 	Coolness int `json:"coolness,omitempty"`
@@ -4638,7 +4673,8 @@ type CardView struct {
 
 	// CantBlockAlone marks a creature that "can't block alone" (#5396,
 	// game.BlockRule.NotAlone; CR 506.5, 509.1b): it may block only
-	// beside another blocker of its controller's. Public, read off its
+	// beside another blocker of its controller's, or of their teammate's
+	// in Two-Headed Giant (CR 805.10d). Public, read off its
 	// abilities; cleared on a face-down permanent.
 	CantBlockAlone bool `json:"cant_block_alone,omitempty"`
 	// GoadedBy is the player ID whose goad on this creature is the most
@@ -5549,6 +5585,15 @@ type CastSurfaceView struct {
 	// Zero for a flashback that is mana alone, and set only beside
 	// FlashbackCost.
 	FlashbackLife int `json:"flashback_life,omitempty"`
+	// CantBeCountered is true when a cast of this card by the seat reading
+	// it could not be countered as the board stands (#9047): its own
+	// printed "this spell can't be countered", a permanent's static, or a
+	// grant on the seat, "the next spell you cast" included. A condition
+	// read off the spell on the stack (Banefire's X) and the mana that pays
+	// for it (Cavern of Souls) are not known before the cast and are left
+	// out. One seat's answer, so no other viewer reads it. On the stack the
+	// item says so itself (StackItemView.CantBeCountered).
+	CantBeCountered bool `json:"cant_be_countered,omitempty"`
 	// JumpStartCost and RetraceCost are FlashbackCost's siblings for a
 	// card in HAND with jump-start (CR 702.133a) or retrace (CR 702.81a),
 	// #6639: the mana part of the graveyard cast, which is the card's own
@@ -8569,6 +8614,8 @@ func (s castStamps) publicIn(kind game.ZoneKind) castStamps {
 	s.CastCreatureTypes = nil
 	s.ReductionColors = nil
 	s.Clauses = nil
+	// #9047: and so is whether that seat's cast can be countered.
+	s.CantBeCountered = false
 	// #1389: a price is one seat's answer — a cost modifier may be
 	// scoped to one player.
 	s.CastPrices = nil
@@ -9454,6 +9501,9 @@ func castStampsBaseFor(g *game.Game, caster uuid.UUID, c *CardView, f castFace, 
 		}
 	}
 	gated := castGateFace(live, offers)
+	if haveLive && !live.IsLand() {
+		out.CantBeCountered = g.CastCantBeCounteredLocked(caster, live) // #9047
+	}
 	if haveLive && !live.IsLand() {
 		if err := g.CastGateLocked(caster, gated, kind, game.CastSpellParams{}); err != nil {
 			// A card the gate refuses is not a cast surface, whatever
@@ -12208,7 +12258,7 @@ func stampManaCounterCosts(g *game.Game, card *game.Card, controller uuid.UUID, 
 
 // stampCombatTargets fills the two S27 combat-target projections that
 // need a game handle: the KIND of each attacker's declared target,
-// and the active player's legal attack-target set.
+// and the declaring player's legal attack-target set.
 //
 // Split out of viewOfCard for the reason stampActivatedAbilities is:
 // classifying an id as a seat, a planeswalker or a battle means
@@ -12271,8 +12321,10 @@ func stampCombatTargets(g *game.Game, view *GameView) {
 	if g.Turn.ActiveSeat < 0 || g.Turn.ActiveSeat >= len(g.Seats) {
 		return
 	}
-	active := g.Seats[g.Turn.ActiveSeat]
-	if active == nil {
+	// The player declaring now: under shared team turns, the active seat's
+	// teammate once the declaration is theirs (#9339).
+	declaring := g.AttackDeclaringPlayerForEffect()
+	if declaring == uuid.Nil {
 		return
 	}
 	// ADR 0080: the per-creature attack tax, priced against a
@@ -12281,8 +12333,8 @@ func stampCombatTargets(g *game.Game, view *GameView) {
 	// same for every creature. Any creature the active seat controls
 	// answers the question; the first one is used so the answer is
 	// stable frame to frame.
-	probe := attackTaxProbe(g, active.ID)
-	for _, t := range g.AttackTargetsForEffect(active.ID) {
+	probe := attackTaxProbe(g, declaring)
+	for _, t := range g.AttackTargetsForEffect(declaring) {
 		row := AttackTargetView{
 			Kind: string(t.Kind),
 			ID:   t.ID.String(),
@@ -12293,7 +12345,7 @@ func stampCombatTargets(g *game.Game, view *GameView) {
 				Target:   t.ID,
 			}})
 			row.Tax, row.TaxLife = price.Cost, price.Life
-			row.TaxPhyrexian, row.TaxPhyrexianGranted = phyrexianSymbolsIn(g, active.ID, row.Tax)
+			row.TaxPhyrexian, row.TaxPhyrexianGranted = phyrexianSymbolsIn(g, declaring, row.Tax)
 		}
 		// #1533: the CR 508.1c room left under any attack limit.
 		if room, limited := g.AttackLimitRoomForEffect(t.ID); limited {
@@ -13676,6 +13728,7 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 			pt.Harmful = c.PickTargetHarmful
 			pt.Beneficial = c.PickTargetBeneficial
 			v.PickTarget = pt
+			v.TriggerDamage = game.PickTargetDamageForEffect(c)
 			v.TargetModeLabel = game.PickTargetModeLabelForEffect(c)
 		}
 		if c.Kind == game.PendingChoiceRetarget && c.RetargetItem != uuid.Nil {
@@ -13701,6 +13754,10 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 					if t != nil && t.ID == id {
 						opt.Label = t.Label
 						opt.SourceCardID = t.SourceCardID.String()
+						if t.DoubledBy != uuid.Nil {
+							opt.DoubledBy = t.DoubledBy.String()
+							opt.DoubledByName = t.DoubledByName
+						}
 						break
 					}
 				}
@@ -13819,6 +13876,8 @@ func viewOfStackItemsInStackOrder(g *game.Game) []StackItemView {
 		v.CantBeCountered = g.AbilityCantBeCounteredForEffect(item.ID) // #2014
 		if id, ok := g.CounteredSpellForEffect(item); ok {
 			v.CountersSpell = id.String() // #7855
+		} else if id, ok := g.CounteredItemForEffect(item); ok {
+			v.CountersItem = id.String() // #9176
 		}
 		entries = append(entries, entry{item.Seq, v})
 	}
@@ -13852,6 +13911,9 @@ func viewOfStackItemSlice(g *game.Game, items []*game.StackItem) []StackItemView
 		}
 		v := viewOfStackItem(it)
 		v.AbilityText = abilityTextOf(g, it)
+		if n, upTo, ok := g.OwnResolutionsBranchLocked(it); ok {
+			v.ResolvedThisTurn, v.FirstResolutionsUpTo = n, upTo
+		}
 		out = append(out, v)
 	}
 	if len(out) == 0 {
@@ -14156,6 +14218,7 @@ func viewOfPlayer(g *game.Game, p *game.Player, ids *idStrings) PlayerView {
 		RangeOfInfluence:      g.RangeOfInfluenceLocked(p),
 		InRange:               g.InRangeIDsLocked(p),
 		AttackNeighbours:      g.AttackNeighbourIDsLocked(p),
+		StarEnemies:           g.StarEnemyIDsLocked(p),
 		Coolness:              p.Coolness,
 		HeadChef:              g.HeadChef != uuid.Nil && g.HeadChef == p.ID,
 		Guild:                 g.GuildForEffect(p.ID),
@@ -15816,6 +15879,7 @@ func redactCardForViewer(c CardView, known bool) CardView {
 	// #6639: and so does a printed flashback cost.
 	out.FlashbackCost = ""
 	out.FlashbackLife = 0
+	out.CantBeCountered = false // #9047
 	out.JumpStartCost = ""
 	out.RetraceCost = ""
 	// #6900: a printed dredge names the card too.
@@ -18424,6 +18488,9 @@ type TableSettingsView struct {
 	// Emperor is the Emperor option (CR 809, ADR 0250): omitted when off.
 	// Fixed once the game is active.
 	Emperor bool `json:"emperor,omitempty"`
+	// Star is the Star option (ADR 0252): omitted when off. Fixed once
+	// the game is active.
+	Star bool `json:"star,omitempty"`
 	// Format is the table's format (ADR 0222 §1): "standard", or
 	// omitted for Commander, the default, so a Commander table's wire
 	// is what it was. Fixed once the game is active.
@@ -18567,6 +18634,7 @@ func viewOfTableSettings(s game.TableSettings) *TableSettingsView {
 		Archenemy:      s.Archenemy,
 		TwoHeadedGiant: s.TwoHeadedGiant,
 		Emperor:        s.Emperor,
+		Star:           s.Star,
 		Format:         string(storedFormatOf(s)),
 		BestOf:         storedBestOfOf(s),
 		Casual:         s.Casual,

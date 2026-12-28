@@ -154,13 +154,7 @@ func (g *Game) redistributeLifeAllowedLocked(players, from []uuid.UUID) bool {
 		if p == nil || src == nil || p.Eliminated || src.Eliminated || src.Life == p.Life {
 			continue
 		}
-		if g.PlayerLifeTotalCantChangeLocked(p) {
-			return false
-		}
-		if src.Life > p.Life && g.PlayerCantGainLifeLocked(p) {
-			return false
-		}
-		if src.Life < p.Life && g.PlayerCantLoseLifeLocked(p) {
+		if !g.LifeTotalCanBecomeLocked(p, src.Life) {
 			return false
 		}
 	}

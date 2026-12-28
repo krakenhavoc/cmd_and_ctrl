@@ -30,21 +30,29 @@ var OldB846SeraphReturnBody = game.SimpleDelayedBody("delayed/old-b846-seraph-re
 			if t.Kind != game.TargetCard || t.ID == uuid.Nil || !inGraveyardOneMoveAfter(g, t.ID, item.Params.Object.Epoch) {
 				continue
 			}
-			if err := (ReturnFromGraveyard{Target: t.ID, Dest: game.ZoneBattlefield, Controller: item.Controller}).Apply(ctx); err != nil {
+			if err := (ReturnFromGraveyard{Target: t.ID, Dest: game.ZoneBattlefield, Controller: item.Controller,
+				ThenTail: ctx.ItemTail(oldB846SeraphReturned)}).Apply(ctx); err != nil {
 				return err
 			}
-			back, ok := g.LookupCardForEffect(t.ID)
-			if !ok || !OnBattlefield(g, t.ID) || back.Controller != item.Controller {
-				continue
-			}
-			seraph, ok := g.LookupCardForEffect(item.SourceCardID)
-			if !ok || SourceIsNewObject(g, item) || !OnBattlefield(g, seraph.InstanceID) || seraph.Controller != item.Controller {
-				continue
-			}
-			g.AddNoteForEffect(seraph.InstanceID, OldB846SeraphNotePrefix+t.ID.String()+":"+strconv.Itoa(back.ObjectEpoch))
 		}
 		return nil
 	})
+
+// oldB846SeraphReturned is Seraph's note of the creature that came back. An
+// on-disk key.
+var oldB846SeraphReturned = EnteredTail("old-b846/seraph-returned", func(ctx *Context, entered uuid.UUID, _ game.TailOutcome) error {
+	g := ctx.Game
+	back, ok := BattlefieldCardForEffect(g, entered)
+	if !ok || back.Controller != ctx.Controller() {
+		return nil
+	}
+	seraph, ok := BattlefieldCardForEffect(g, ctx.Source())
+	if !ok || SourceIsNewObject(g, ctx.Item) || seraph.Controller != ctx.Controller() {
+		return nil
+	}
+	g.AddNoteForEffect(seraph.InstanceID, OldB846SeraphNotePrefix+entered.String()+":"+strconv.Itoa(back.ObjectEpoch))
+	return nil
+})
 
 // OldB846SeraphSacrificeTheCreatures is the last sentence: "Sacrifice the
 // creature when you lose control of this creature". The notes are read as the

@@ -142,6 +142,12 @@ type ChoiceConfig struct {
 	// aimed at its own permanent when the loss is more than the life it
 	// gains (own_loss_prompt.go, #7617).
 	DeclineOwnLoss bool
+	// DeclineOwnFlicker declines a "you may exile target creature you
+	// control, then return it" when the declared flicker costs the bot
+	// more than it gives (own_flicker_prompt.go, #8223). Off (the
+	// baseline and `heuristic-without:DeclineOwnFlicker`) it is always
+	// taken.
+	DeclineOwnFlicker bool
 	// PriceTapOffers answers an opponent's "tap it, or I create a token"
 	// by what the tap costs against the token (tap_offer.go, #7617).
 	PriceTapOffers bool
@@ -174,6 +180,15 @@ type ChoiceConfig struct {
 	// Off (the baseline and `heuristic-without:PactPicksWeakestSeat`), it
 	// is priced as a Curse and goes on the table leader.
 	PactPicksWeakestSeat bool
+	// GiftsPickWhoGains prices what a card gives a chosen player as a gift
+	// where its text was read as harm (gift_to_player.go, #9157): life for
+	// an X or for each creature, untapped basic lands, and an Aura that
+	// gives its player upkeeps or draws go to the bot, and are held when
+	// they give it nothing. A gift only an opponent may take goes, of the
+	// seats it costs the bot the same at, to the least threat. Off (the
+	// baseline and `heuristic-without:GiftsPickWhoGains`), the first kind
+	// goes on the table leader and the second to the first such seat.
+	GiftsPickWhoGains bool
 	// OrderDamageReplacements answers a CR 616.1 replacement-order prompt
 	// whose options all modify damage (double, triple, prevent half,
 	// prevent N, prevent all) with the order that leaves the least damage
@@ -330,6 +345,8 @@ func choiceDefaults(c *ChoiceConfig) {
 	c.PriceDemonstrateOpponent = true
 	// #7617: a yes is priced by what it costs the bot.
 	c.DeclineOwnLoss = true
+	// #8223: and so is a flicker's.
+	c.DeclineOwnFlicker = true
 	c.PriceTapOffers = true
 	// #8331: and City Hall's Treasures are declined heads-up.
 	c.DeclineHeadsUpAttackBars = true
@@ -348,6 +365,8 @@ func choiceDefaults(c *ChoiceConfig) {
 	c.CursePicksLastingSeat = true
 	// #9072: and a pact on the seat its cards help least.
 	c.PactPicksWeakestSeat = true
+	// #9157: a gift any player may take goes to the bot.
+	c.GiftsPickWhoGains = true
 	// #7460: damage replacements in the order that leaves the least.
 	c.OrderDamageReplacements = true
 	// judged37: a keep-one-of-each sweep takes all but the kept set.
@@ -402,6 +421,7 @@ func choiceBaseline(c *ChoiceConfig) {
 	c.PricePlayerChoices = false
 	c.PriceDemonstrateOpponent = false
 	c.DeclineOwnLoss = false
+	c.DeclineOwnFlicker = false
 	c.PriceTapOffers = false
 	c.DeclineHeadsUpAttackBars = false
 	c.OwnSpellTakesPick = false
@@ -411,6 +431,7 @@ func choiceBaseline(c *ChoiceConfig) {
 	c.PlayerBulletHelpsPick = false
 	c.CursePicksLastingSeat = false
 	c.PactPicksWeakestSeat = false
+	c.GiftsPickWhoGains = false
 	c.OrderDamageReplacements = false
 	c.PriceKeepOneOfEach = false
 	c.PickCountsTargetsPermanents = false

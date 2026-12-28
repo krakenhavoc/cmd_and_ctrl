@@ -4,6 +4,8 @@ import (
 	"regexp"
 	"strings"
 
+	"github.com/google/uuid"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
@@ -118,18 +120,79 @@ func (w *answerWindow) savesATarget(s *game.Saves, source *game.Card) bool {
 }
 
 // savesItsSource reports whether a row that saves only its own source
-// (Purpose.SurvivesSourceOnly, #8243) covers one of the permanents
-// indestructible could save from the opponents' items: Mondrak's
+// (Purpose.SurvivesSourceOnly, #8243) could save something from the
+// opponents' items that target the seat's permanents: Mondrak's
 // indestructible counter answers a Murder at Mondrak, not a Reclamation
-// Sage's destroy at your enchantment.
-func (w *answerWindow) savesItsSource(source *game.Card) bool {
+// Sage's destroy at your enchantment. It could when one of them
+//
+//   - targets the source, whatever it does to it: a return to hand answers
+//     an exile that regeneration doesn't;
+//   - targets what the source is attached to: an Aura dies with its host
+//     (CR 704.5m), and Turn to Slag destroys the Equipment too;
+//   - targets a permanent with the source's name, which Maelstrom Pulse
+//     and Echoing Truth take together;
+//   - targets a permanent the row's payment gives up (gaveUp, as
+//     sacPaymentNarrow reads it), for a row that declares no `sac_outlet`.
+//
+// An item that hits more than its target in another way is
+// hitsBeyondTargets.
+func (w *answerWindow) savesItsSource(source *game.Card, gaveUp ...[]uuid.UUID) bool {
 	if source == nil {
 		return true
 	}
-	for _, c := range w.surviveTargets {
-		if c.InstanceID == source.InstanceID {
+	name := source.Effective().Name
+	for _, c := range w.targetsYours {
+		if c.InstanceID == source.InstanceID ||
+			(source.AttachedTo.Kind == game.TargetCard && source.AttachedTo.ID == c.InstanceID) ||
+			(name != "" && c.Effective().Name == name) {
 			return true
 		}
 	}
+	for _, ids := range gaveUp {
+		for _, id := range ids {
+			if w.sacTargets[id] {
+				return true
+			}
+		}
+	}
 	return false
+}
+
+// hitsBeyondTargets is what an opponent's item that has a target, and also
+// hits permanents of the seat's it doesn't target, lets the saving kinds
+// answer: Star of Extinction's "target land" beside 20 damage to each
+// creature. Zero for an item that hits only its targets. It is read where
+// the card declares it: a Sweep whose class the seat has something of, or
+// HitsUntargetedPermanents, on the card, a chosen mode or the ability's
+// row. An item with no catalog row says nothing and reads as its targets
+// alone, as before #8243.
+func hitsBeyondTargets(g *game.Game, seat uuid.UUID, e stackEntry) game.Answers {
+	if e.item == nil {
+		return 0
+	}
+	var said []game.Purpose
+	if !e.spell() {
+		if p, ok := e.item.AbilityPurpose(battlefieldCardByID(g, e.item.SourceCardID)); ok {
+			said = append(said, p)
+		}
+	} else if e.card != nil {
+		said = append(said, game.CardPurposeOfPtr(e.card))
+		if modes := game.ModeSpecFor(game.CatalogKey(*e.card)); modes != nil {
+			for _, i := range e.item.Modes {
+				if i >= 0 && i < len(modes.Options) {
+					said = append(said, modes.Options[i].Purpose)
+				}
+			}
+		}
+	}
+	var kinds game.Answers
+	for _, p := range said {
+		if p.HitsUntargetedPermanents {
+			kinds |= savingAnswers
+		}
+		if !p.Sweep.IsZero() && sweepReaches(g, seat, p.Sweep.Matches) {
+			kinds |= sweepSavingKinds([]game.Sweep{p.Sweep}, true)
+		}
+	}
+	return kinds
 }

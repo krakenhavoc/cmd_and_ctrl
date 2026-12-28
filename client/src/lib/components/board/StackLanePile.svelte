@@ -52,7 +52,12 @@
   // on that item's line say it.
 
   import { onDestroy, untrack } from "svelte";
-  import type { StackLaneItem, StackLaneStyle, StackLaneStyleProps } from "../../stackLane";
+  import {
+    counterTitle,
+    type StackLaneItem,
+    type StackLaneStyle,
+    type StackLaneStyleProps,
+  } from "../../stackLane";
   import {
     TOP_ARROW_COLOR,
     curvePath,
@@ -62,6 +67,7 @@
   import {
     PILE_CARD_MAX_W,
     PILE_PEEK_MAX,
+    PILE_PENDING_ROWS_MAX,
     PILE_SHRUNK_W,
     cascadeLayout,
     pileDepth,
@@ -163,10 +169,6 @@
     return by.isTop ? TOP_ARROW_COLOR : by.casterColor;
   }
 
-  function counterTitle(): string {
-    return model.priority.viewerHolds ? "counter this item" : "you don't hold priority";
-  }
-
   // ---- arrows --------------------------------------------------------
   const uid = `stack-pile-${Math.random().toString(36).slice(2, 9)}`;
   let rootEl = $state<HTMLElement | null>(null);
@@ -263,7 +265,7 @@
       class:small
       disabled={!model.priority.viewerHolds}
       aria-label={`Counter ${item.name}`}
-      title={counterTitle()}
+      title={counterTitle(model.priority.viewerHolds)}
       onclick={(e) => {
         e.stopPropagation();
         controls.counter?.(item);
@@ -527,7 +529,10 @@
   {#if showPending}
     <div class="waiting" role="group" aria-label="waiting to go on the stack">
       <span class="waiting-label" aria-hidden="true">waiting to go on the stack</span>
-      <ul>
+      <ul
+        class:capped={model.pendingTriggers.length > PILE_PENDING_ROWS_MAX}
+        style:--rows={PILE_PENDING_ROWS_MAX}
+      >
         {#each model.pendingTriggers as t (t.id)}
           <li
             class="waiting-row"
@@ -1125,6 +1130,19 @@
     display: flex;
     flex-direction: column;
     gap: 4px;
+  }
+  /* More triggers than the pile has room for scroll in the list. Half a
+     row more than `--rows` shows, so the list reads as going on; a short
+     window shows fewer. */
+  .waiting ul.capped {
+    --row-h: 14px;
+    max-height: min(calc(var(--rows) * (var(--row-h) + 4px) + var(--row-h) / 2), 16vh);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .waiting ul.capped > .waiting-row {
+    flex: 0 0 var(--row-h);
+    line-height: var(--row-h);
   }
   .waiting-row {
     display: flex;

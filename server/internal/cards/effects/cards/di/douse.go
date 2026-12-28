@@ -20,6 +20,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}{U}: Counter target red spell.",
+			Purpose: effects.ForTargets(effects.CountersTarget(0)),
 			Cost:    effects.ManaCost("{1}{U}"),
 			Targets: effects.TargetSpell("target red spell", effects.OfColor("R")),
 			Effect:  effects.CounterTheChosenSpell,

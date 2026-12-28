@@ -76,15 +76,7 @@ var fightTheBlankFightBody = game.ReflexiveBody("fight-the-blank-fight/fight", S
 
 func FightTheBlankFightFight(g *game.Game, item *game.StackItem) error {
 	ctx := NewContext(g, item)
-	auras := ctx.PayloadCards()
-	if len(auras) == 0 {
-		return nil
-	}
-	aura, ok := g.LookupCardForEffect(auras[0])
-	if !ok || !OnBattlefield(g, aura.InstanceID) {
-		return nil
-	}
-	host := g.AttachedHostOf(&aura)
+	host := LastAttachedHost(g, item)
 	if host == nil {
 		return nil
 	}

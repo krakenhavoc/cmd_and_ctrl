@@ -30,6 +30,20 @@ func AnswerProtectorPrompt(t *testing.T, g *game.Game, chooser, protector uuid.U
 	t.Fatal("no protector prompt was queued")
 }
 
+// SetProtectorForTest gives a battle pushed straight onto the battlefield
+// the protector its entry would have asked for. A Siege without one makes
+// the state-based actions stop to ask (CR 704.5x).
+func SetProtectorForTest(g *game.Game, battle, protector uuid.UUID) {
+	g.WithWriteLock(func() {
+		for i := range g.Battlefield.Cards {
+			if g.Battlefield.Cards[i].InstanceID == battle {
+				g.Battlefield.Cards[i].ProtectorPlayerID = protector
+				return
+			}
+		}
+	})
+}
+
 func AnswerFirstPickTarget(t *testing.T, g *game.Game) {
 	t.Helper()
 	for _, c := range g.PendingChoices {

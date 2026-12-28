@@ -506,7 +506,14 @@ func (g *Game) damageSourceLKILocked(sourceID uuid.UUID) *Characteristic {
 		// face-up plane dealing damage (CR 901.7), or one just planeswalked
 		// away from whose "when you planeswalk away" ability deals it, is
 		// read off the planar zones (S8-32, Mount Keralia).
+		//
+		// So is an emblem, which is the source of the damage its own ability
+		// deals ("this emblem deals 5 damage to any target"). It has no
+		// characteristics, and its owner controls it (CR 114.2).
 		pc := g.planarCardLocked(sourceID)
+		if pc == nil {
+			pc, _ = g.emblemByIDLocked(sourceID)
+		}
 		if pc == nil {
 			return nil
 		}
@@ -939,7 +946,7 @@ func (g *Game) applyResolvedDamageToPlayerLocked(ev *ReplacementEvent, t *damage
 	// 4): CR 120.4c processes a damage event into its results in one
 	// step, so a halving replacement rounds the sum once.
 	g.placeDamageResultCountersLocked(ev, t, CounterPoison, poison)
-	g.creditLifelinkLocked(t, ev.DamageSource, ev.DamageAmount)
+	g.creditLifelinkLocked(ev, t)
 	g.proliferateLinkLocked(t, ev.DamageSource, ev.DamageAmount)
 	// #5678: a loss the window rewrote into a gain, and a "Then ... you
 	// lose the game" it carries, land once the damage has (Enduring
@@ -1035,7 +1042,7 @@ func (g *Game) applyResolvedDamageToPermanentLocked(ev *ReplacementEvent, t *dam
 	// continuation below is told the DAMAGE amount, which the Solemnity
 	// ruling says was dealt however many counters land.
 	g.placeDamageResultCountersLocked(ev, t, CounterMinusOne, minusOne)
-	g.creditLifelinkLocked(t, ev.DamageSource, ev.DamageAmount)
+	g.creditLifelinkLocked(ev, t)
 	g.proliferateLinkLocked(t, ev.DamageSource, ev.DamageAmount)
 	return ev.DamageAmount, nil
 }
@@ -1196,13 +1203,21 @@ func (g *Game) markDealtCombatDamageLocked(source uuid.UUID) {
 // then replaced on its own terms, which is why a life doubler doubles
 // the gain without touching the damage.
 //
+// One source's damage to several recipients at once is ONE gain: while a
+// section of simultaneous damage is open, the credit is summed and paid
+// as it closes (lifelink_credit.go).
+//
 // An error here means the beneficiary is no longer seated. There is
 // nothing to gain and it is never a reason to fail the damage.
 //
 // Caller must hold g.mu.
-func (g *Game) creditLifelinkLocked(t *damageTail, sourceID uuid.UUID, amount int) {
-	if amount <= 0 || t.lifelinkTo == uuid.Nil {
+func (g *Game) creditLifelinkLocked(ev *ReplacementEvent, t *damageTail) {
+	if ev.DamageAmount <= 0 || t.lifelinkTo == uuid.Nil {
 		return
 	}
-	_ = g.ChangePlayerLifeForEffect(sourceID, t.lifelinkTo, amount)
+	// A lone damage event ends its own instance: nothing to sum it with.
+	if !t.endsInstance && g.oweLifelinkLocked(ev.DamageInstance, ev.DamageSource, t.lifelinkTo, ev.DamageAmount) {
+		return
+	}
+	_ = g.ChangePlayerLifeForEffect(ev.DamageSource, t.lifelinkTo, ev.DamageAmount)
 }

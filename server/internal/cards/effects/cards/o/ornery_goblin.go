@@ -25,9 +25,9 @@ func init() {
 		Name:         "Ornery Goblin",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventBlock, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
+			effects.PinBlockFoe(effects.On(game.EventBlock, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return effects.SkewerSlingerFoe(ev, source.InstanceID) != uuid.Nil
-			}, "Ornery Goblin — 1 damage to that creature", effects.SkewerSlingerPokes),
+			}, "Ornery Goblin — 1 damage to that creature", effects.SkewerSlingerPokes)),
 		},
 	})
 }

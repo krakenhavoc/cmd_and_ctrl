@@ -2651,6 +2651,10 @@ X separately:
 The flashback forms need `XMatters: true` and `CastableZones:
 []game.ZoneKind{game.ZoneGraveyard}`, and the spell reads `ctx.X()`. The
 exile form's effect reads the card with `ctx.Exiled()`.
+"The exiled card's power" is `ctx.ExiledCardPower()`, the power it last had in
+the graveyard, recorded as the cost was paid (Corpse Explosion, #9535); "this
+card's power" on a cost that exiles the card itself is `ctx.ExiledSourcePower()`
+(scavenge). Don't read it off the card in exile.
 
 ### A static whose effect outlives its source, and one set across layers (ADR 0067 amendment 2026-12-01, #5640)
 
@@ -3412,6 +3416,17 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   permanent's enters effect (Mulldrifter's `{Draws: 2}`, Wood Elves'
   `{Lands: 1}`). A modal spell declares per bullet, an overload on its
   offer, a split card on each half's Spec.
+- **A manifest or a cloak under your own control declares `FaceDown`**
+  (#7916), how many 2/2s it puts down: on the Spec for a spell or an enters
+  trigger (Ethereal Ambush 2, Temur War Shaman 1), on the row for an
+  activated ability, and with `Fires` for an upkeep or end-step row (Veiled
+  Ascension, Whisperwood Elemental). Add `FaceDownFromHand` when the cards
+  come from the hand (Scroll of Fate), and give that prompt
+  `Destination: game.ChooseManifest`, so the bot's pick and its price agree.
+  A `you_cast` row declares `Manifests` instead. Leave it out when another
+  player gets the creature, when it is conditional, or when the body gets
+  counters. `TestFaceDownBodiesMatchTheOracleText` fails a card that prints
+  either word and is in neither of its lists.
 - **A search for nothing but lands into the hand also declares
   `TutorsLandToHand`** (#7632), equal to its `Tutors`: Sylvan Scrying,
   Borderland Ranger, Cultivate's second land. "A creature or land card",
@@ -3437,6 +3452,17 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   declares `EnchantedPlayerDraws`, the cards each of the two draws on that
   player's turn (Tenuous Truce 1, #9072). A bot then puts it where the gift
   helps least, not on the table leader as it puts a Curse.
+- **An Aura that helps the player it enchants** declares `AuraBenefit` with
+  `EnchantedPlayerUpkeeps`, `EnchantedPlayerDraws` or both, for what it adds
+  to each of that player's turns (Paradox Haze, Shadow of the Second Sun,
+  #9157). A bot puts it on itself, or holds it when it adds nothing there.
+- **A spell that gives a target player something** declares it on the target's
+  entry, never on the card, where it reads as its controller's: `Draws`,
+  `LifeGain`, `ExtraTurns`, and for a counted gift `LifeGainPerX`,
+  `LifeGainPerCreature` or `UntapsBasics` (#9157). A trigger that gives a
+  target opponent something declares it the same way (`TriggerWithPurpose`;
+  Hunted Troll's `Tokens: 4`, Farsight Adept's `Draws: 1`), so the bot gives it
+  to the seat it helps least.
 - **A spell whose every target is "up to" or "any number", and whose
   whole effect is on what it picks, declares `EmptyWhen:
   game.EmptyWithoutTargets`** (#8414, #8689), so the bot doesn't cast it
@@ -3496,6 +3522,14 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   `Draws` or `Tokens`, set `Targets: game.ForTargets(...)` in the literal.
   `TestActivatedFixedDamageRowsDeclareIt` holds activated rows to it, and
   `TestUndeclaredFixedDamageTriggersOnlyFall` counts the triggers left.
+- **"It deals that much damage"** to a target, where the amount is the
+  triggering event's (Boros Reckoner, #9418), is
+  `effects.ForTargets(effects.ThatMuchDamageToTarget(slot))` on the triggered
+  row. The prompt for the target then carries the amount, and the bot prices
+  the pick by it.
+- **A steal until end of turn** is `effects.ForTargets(effects.ThreatensTarget(slot))`.
+  A row whose clauses are built as it triggers, one for each opponent
+  (Hideous Taskmaster, #9417), declares it once, for slot 0.
 - **A plain amount for a target player** is declared the same way (#8571):
   `effects.ForTargets(game.TargetPurpose{Slot: 0, Discards: 2})` for "target
   player discards two cards", and likewise `Draws`, `LifeLoss`, `LifeGain`,
@@ -3565,6 +3599,13 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   counters (an untap beside them is left unsaid), with a printed number of
   them; one that also pumps until end of turn declares `BenefitUntilEOT`.
   `TestLastingPumpsMatchTheirWords` holds it to the oracle fixture.
+- **An activated row that helps any creature** ("target creature", not
+  "target creature you control") marks its clause `Beneficial`: Renew's and
+  Scavenge's counters, Explorer's Cache's moved counter, Tawnos's Weaponry's
+  pump. Without it the bot prices an opponent's creature as removed, and pays
+  to grow it ([#9522](https://github.com/krakenhavoc/cmd_and_ctrl/issues/9522)).
+  `TestCounterRowsOffTheBattlefieldAreBeneficial` holds the graveyard and hand
+  rows to it.
 - **-1/-1 counters put on one target** are `LastingShrink(slot, n)`, a
   lasting harm whose Pump is −n/−n: Yawgmoth, Thran Physician's "put a
   -1/-1 counter on up to one target creature" is
@@ -3627,6 +3668,12 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   controller ([#8206](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8206)),
   so its `AppliesTo` must match no draw of its controller's
   (`TestOpponentDrawRowsMatchOnlyTheirFilter`, `effects/tests/to`).
+  "Whenever a creature an opponent controls enters, [you may have] that
+  player lose 1 life" is `game.Purpose{Fires: game.FiresOpponentCreatureEnters,
+  EntererLosesLife: 1}` (Blood Seeker), and "whenever another creature
+  enters, its controller loses 1 life" adds `EntererAnyPlayer` (Poisonbelly
+  Ogre). Damage to that player is declared the same way
+  ([#9415](https://github.com/krakenhavoc/cmd_and_ctrl/issues/9415)).
   Likewise a `FiresCountersOnSelf` row ("whenever one or more +1/+1
   counters are put on this creature", Exemplar of Light) is no reactor to
   a batch that puts counters only on other permanents
@@ -3966,7 +4013,9 @@ ModeWithPurpose(ModeDoing("Draw a card.", nil, draw), game.Purpose{Draws: 1, Ans
   its pick, a spell that can be copied onto new targets (storm), and a
   spell with a rider that can answer the window by itself: life for you, a
   creature token, a free cast, damage, life loss or a forced draw for an
-  opponent. A removal spell that returns something to
+  opponent. An activated row that only counters its pick declares it the same
+  way (`TestActivatedCountersDeclareCounters`); its costs are read for you. A
+  removal spell that returns something to
   the controller (Swords to Plowshares, Generous Gift) is still `remove`.
 - Protection for your own permanents is `survive` (indestructible, phase
   out), `protect` (hexproof, protection from a colour) or both, and a
@@ -3992,6 +4041,16 @@ seat, and count in combat otherwise
 ([ADR 0009 amendment #3555](decisions/0009-smart-priority-autopass.md#amendment-a-free-answer-stops-you-only-for-a-threat-3555)).
 Don't declare `value` or a combat answer to keep a row from stopping
 players.
+
+An activated `survive` or `protect` row whose body saves only its own
+source ("Regenerate this creature", "This creature gains hexproof",
+"Return this creature to its owner's hand") also sets
+`SurvivesSourceOnly: true`, so it doesn't stop a player for removal aimed
+at something else (#8243). Leave it off a row that also covers a host, a
+class, a chosen permanent or what is attached to it. A spell, mode or
+ability that has a target and also takes permanents it doesn't target
+declares a `Sweep`, or `HitsUntargetedPermanents` where no sweep class
+fits. Tests fail on a row that gets either wrong.
 
 **A declaration is matched to the window (#4734).** Every cast,
 activation and mana move that declares something other than `value` or
@@ -4481,6 +4540,11 @@ any `reveal_pick`.
   watching `EventCounterSpell` and `EventFizzle` with `ev.CardID ==
   source.InstanceID`; copy it with `g.CopyLastKnownSpellForEffect`. See
   `trial_and_error.go`.
+- **"Copy that ability"** (it isn't targeted) sets `CopyAbility.FromLastKnown`, so
+  an ability countered in response is still copied (CR 608.2h, #9429); "copy
+  target ability" leaves it off. `CopyTheTriggeringAbility` sets it. And only a
+  card that prints "You may choose new targets for the copy" sets
+  `ChooseNewTargets` (CR 707.10c). See `rings_of_brighthearth.go`.
 - **"That spell gains mobilize N"** (any triggered keyword) is the trigger in
   a `Spec.Grants` bundle given by `ThatPermanentSpellGainsBundle(key)`; it is
   carried to the permanent (CR 400.7a). See `waystones_guidance.go`.
@@ -6201,12 +6265,17 @@ bring counters, damage, status, or any other layer's effect. See
 **"Becomes a copy … until end of turn" is a different primitive.** A
 permanent that is ALREADY on the battlefield becoming a copy (Mirage
 Mirror, Cytoshape, Mirrorweave, Unstable Shapeshifter, Lazav) is
-`BecomeCopy{Targets, Of, Indefinite, Except}` in
+`BecomeCopy{Targets, Of, Duration, Except}` in
 [become_copy.go](../server/internal/cards/effects/become_copy.go) — a
 duration copy with a timestamp of its own that ENDS, putting the
 permanent back to its entry copy or to itself (#1593, ADR 0043's
 2026-09-28 amendment). The except clause takes the same
 `PrintedValues` edits, plus `AddKeyword` for "except it has haste".
+When the text copies a PERMANENT the ability already knows ("a copy of
+this creature", "a copy of that creature" in a trigger), set `OfObject` to
+that object (`ctx.SourceRef()`, `ctx.Trigger().Object.Ref()`): if it has
+left, it is copied as it last existed (CR 608.2h, #9424). `Of` alone reads
+the card where it is now, which is right for "a copy of that card".
 "As this enters … until end of turn" (Cursed Mirror) is
 `EntersAsCopyOfUntilEndOfTurn`. "Until the next end step" (Niko, Light of
 Hope's Shards) is `Duration: CopyUntilNextEndStep`, the game kind
@@ -13417,7 +13486,9 @@ by its copiable values (CR 707.2: a Clone copying a dragon is the
 dragon, a face-down permanent a nameless 2/2), and a permanent that has
 left the battlefield and not moved since by its last-known ones (CR
 608.2h, #4794); a card that has moved on is copied as the card it now
-is (`game.TokenCopySourceForEffect`). The copied card's
+is (`game.TokenCopySourceForEffect`). "A copy of that **card**" (Feldon of
+the Third Path on a creature card in a graveyard) sets `AsCard`: the card
+is copied, not the permanent it was before it died. The copied card's
 oracle ID rides onto the token, so its triggered / static / mana /
 activated abilities all come along for free — every one of those hooks
 does a catalog lookup rather than reading a field. Since #762 the token
@@ -13427,6 +13498,24 @@ as well as its `Triggered` `EventETB` abilities. One thing worth knowing:
 per-instance state (counters, `ExilePlay`, the cached characteristic) is
 deliberately not copied — CR 707.2. "Enters as a copy" for a real card
 (Clone) is a different thing: see "Adding a copy effect" above.
+
+What the card says next about the tokens ("It gains haste. Sacrifice it at
+the beginning of the next end step.") goes in `Then`, never on the line after
+the creation: a copy of a riot creature asks a question as it enters, and
+until it is answered there is no token to find, in the event log or in
+`CreateTokensForEffect`'s result (#9428). `CreateToken` has the same `Then`,
+because Esix, Fractal Bloom asks about any token.
+
+```go
+CreateTokenCopy{Controller: item.Controller, Copy: cardID, N: 1,
+    Then: WithTheTokens{Card: "Mishra, Eminent One", Gain: []string{"haste"}, UntilEOT: true, Sacrifice: true}.
+        Then(ctx, item.Controller)}.Apply(ctx)
+```
+
+`WithTheTokens` is told every token that entered, a doubler's extra ones
+included. For any other sentence register a `CardTail` and read `o.IDs`.
+"It gains haste" is `Gain`, not an exception and not a `TokenEntryOptions`
+keyword: a copy of that token has no haste (CR 707.2, #9431).
 
 An exception that provides a colour ("except it's a 4/4 black Zombie")
 must set it with `t.SetCopyExceptionColors("B")`, never `t.Colors = ...`
@@ -13462,6 +13551,7 @@ devoid either.
 | "Whenever you lose a coin flip" | `EventFlipCoin` | `YouLostACoinFlip` / `WheneverYouLoseACoinFlip` (#4063, ADR 0054 amendment 2026-10-19) — `!ev.Won`, a `ev.Call` (only a called flip can be lost; a face-only flip has none) and `ev.Actor == source.Controller`. "Cumulative upkeep—Flip a coin" is `CumulativeUpkeepPaying(label, FlipCoinsPayment(1), "", "")`: yes flips one coin per age counter under one call, no sacrifices (Karplusan Minotaur) |
 | "At the beginning of your end step" | `EventBeginEndStep` | `ev.Actor == source.Controller` — drop the check for "the beginning of the end step" (any player's) |
 | "Whenever you become the monarch" / "Whenever an opponent becomes the monarch" | `EventMonarchChanged` | `YouBecameTheMonarch` (Custodi Lich, via `WheneverYouBecomeTheMonarch`) / `AnOpponentBecameTheMonarch` (Knights of the Black Rose). Actor is the new monarch, `uuid.Nil` when the crown was cleared; emitted only on a real change of holder, so "become" never fires for a player already wearing it. "You become the monarch" itself is `BecomeTheMonarch{}` / `WhenThisEntersYouBecomeTheMonarch(name)`; "if you're the monarch" is `YoureTheMonarch(g, you)` ([ADR 0096](decisions/0096-the-monarch-from-a-card-effect.md)) |
+| "At the beginning of combat on each opponent's turn, … that player …" (or "they", "them") | `EventStepBegan` and `EventTeammateBeginCombat` | `AtBeginningOfThatPlayersCombat(ByAnOpponent, …)` (`AnyPlayer` for "each player's turn"). Read the player off the event: `TriggeringActor(item)`, or `ControlledByThatEventActor(...)` for a target. It triggers once per active player (CR 805.4d, ADR 0248); "each combat" is `AtBeginningOfEachCombat` |
 | "At the beginning of combat on your turn" / "your postcombat main phase" / "end of combat" (any step without a kind of its own) | `EventStepBegan` | `StepBegan(game.StepBeginCombat, true)` — or the constructors `AtBeginningOfYourCombat`, `AtYourPostcombatMain`, `AtEndOfYourCombat`, `AtYourStep(step, …)`, `AtEachStep(step, …)` (#588) |
 | "Whenever you cast a creature spell" | `EventCast` | `ev.Actor == source.Controller` + `g.LookupCardForEffect(ev.CardID)` for the spell's type |
 | "Whenever an opponent casts their first noncreature spell each turn" | `EventCast` | `g.CastTallyFor(ev.Actor).Noncreature == 1` (tally is bumped before the event fires) |
@@ -13705,8 +13795,9 @@ third chapter). A prompt whose words name a card in a hidden zone sets
 **A "you may cast / play that card" offer is keyed the same way** (#4361). Register
 the answer with `game.RegisterMayCastThen("may-cast/<name>", fn)` and queue it with
 `QueueMayCastKeyedForEffect(game.MayCastPrompt{...}, key, carry)`; the answer is
-handed the chooser, the source, the offered card and `Accepted` (Malcolm, Alluring
-Scoundrel's free cast, hideaway's land, Ziatora's Envoy's land). There is no
+handed the chooser, the source, the offered card and `Accepted` (hideaway's land,
+Ziatora's Envoy's land). A free cast is offered with `resolution_cast` instead, never
+as a yes/no and a later cast (#9256). There is no
 closure form: `QueueMayCastForEffect` and `MayCastPrompt.OnAccept` / `OnDecline`
 are gone.
 
@@ -15261,6 +15352,10 @@ predicates. The only read surfaces that see one are
 card should need neither. `FindCardZoneForEffect` deliberately answers
 `nil`.
 
+**An ability whose source phased out in response** reads it as it last
+existed (CR 608.2h), like one whose source left: `ctx.SourcePermanent()`
+answers with `Left` set.
+
 **The KEYWORD needs no `Spec` at all.** "Phasing" is in
 `canonicalKeywords`, so the deck importer stamps it from Scryfall and
 a printed-phasing permanent phases in and out on its own. A card that
@@ -15436,8 +15531,9 @@ Activated: []ActivatedAbility{{ …, Effect: func(g *game.Game, item *game.Stack
 
 `Hideaway` looks, asks for the one card, exiles it face down as
 `FaceDownHidden` linked to the permanent OBJECT and bottoms the rest at
-random; `PlayHiddenCard` grants the free play of the card THAT object
-hid. The link is an object reference, so a triggered payoff captures
+random; `PlayHiddenCard` offers the free play of the card THAT object
+hid, while the ability resolves: a spell is cast then or stays hidden,
+and so is a land (#9082). The link is an object reference, so a triggered payoff captures
 `game.ObjectRefOf(*source)` in its `Build` (Rabble Rousing) rather than
 re-reading the source at resolution. The three Lorwyn lands are a table
 in `hideaway_lands.go`; a new land of the same shape is a row.
@@ -15697,6 +15793,14 @@ supertypes and other subtypes stay (CR 205.1a). Put the card's other
 changes in the same record, one timestamp (Polymorphist's Jest,
 Frodo, Sauron's Bane). Don't use `SetTypesMod` for this: it sets the
 card types too, so an artifact creature would stop being an artifact.
+
+**"Becomes an artifact creature"** and **"becomes a 4/4 Angel artifact
+creature"** take no card type away, with or without "in addition" (CR
+205.1b), so they are not `SetTypesMod` either. Put
+`effects.ArtifactCreatureMods(ctx.TextSubtypes("Angel")...)` in the
+record: it adds both card types and, when creature types are named,
+replaces the ones the object had. An "in addition to its other types"
+card keeps those too: `game.AddTypesMod` and `game.AddSubtypesMod`.
 
 **"…and isn't a Human"** is `game.LoseSubtypesMod(ctx.TextSubtype("Human"))`
 in the same kind of record (#4072, layer 4, CR 613.1d): it removes the
@@ -18374,12 +18478,12 @@ the Impossible does (a pair with different names, then an opponent's
 {20}, Wish; #3955, [ADR
 0198](decisions/0198-outside-the-game-is-the-card-database-without-a-sideboard.md)
 amendment of 2026-10-16) is two primitives in `effects/play_from_outside.go`,
-the cast half of the same seam. The cast itself is a `cast_spell` with
-`from_zone: "outside"` from the sideboard tab.
+the cast half of the same seam.
 
 ```go
-// a free cast of cards PICKED now: a pass-closed {0} permission per card
-// (game.FreeCastFromOutsidePermission); the cards not cast stay outside
+// a free cast of cards PICKED now, made during the resolution: the pick is
+// followed by a resolution_cast prompt (OfferFreeCastsFromOutside, #9256);
+// the cards not cast then stay outside
 PlayFromOutside{Pick: spawnsireOfUlamogCast, Word: ctx.TextSubtype("Eldrazi"),
     Clause: "any number of Eldrazi cards"}
 // with, in the card's file (keyed, #4256):
@@ -18965,7 +19069,15 @@ EntryRestrictions: []game.EntryRestriction{CardsInZonesCantEnter(…)}          
   the chooser can produce, then paid through the ordinary "you may pay" prompt. Paying 0 is declining.
 - **A "then" that must see the NEW permanent** goes through `ReturnFromGraveyardToBattlefieldKeyedForEffect` (ADR 0154): the suspect of It Doesn't Add Up
   lands even when the returned creature first asks a question (a Clone's copy pick).
-- **A copy "except it's an artifact"** replaces the types (`SetCardTypes`); `AddCardType` is the "in addition" form. The
+- **"As this creature enters, it becomes your choice of a 3/3 creature, a 2/2 creature with flying, …"**
+  (Primal Clay, #9427) is `ChooseOptionAsEnters` with one `EntryForms` row per word (power and toughness,
+  keywords, subtypes, granted bundles). Never a gated 7b static: what the ability determines is copiable
+  (CR 208.2b, 613.2a). A coin, a roll or a random number calls `Game.BecomeEntryFormForEffect`, and
+  `EntersWithBasePT` and `EntryRoll.BasePT` go through it already. An anchor word that sets no size stays
+  `WhenChosen` / `StaticWhenChosen`.
+- **A copy "except it's an artifact"** replaces the types (`SetCardTypes`), keeping the subtypes of a type
+  it keeps (CR 205.1a: a Food Golem is still a Food); `AddCardType` is the "in addition" form, and
+  `SetTypesAndSubtypes` is for text that names the subtypes too ("it's a Vehicle artifact", Imposter Mech). The
   Effigy's extra "{T}: Add {U}" is a registered mana grant the copy takes with `GrantAbility`.
 - **A token's own power and toughness** is a layer 7a static on its template, not a static of the card that makes it, so it
   survives that card leaving.

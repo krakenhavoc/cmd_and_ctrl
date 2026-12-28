@@ -20,6 +20,7 @@ func TestAbilityCopyCarriesEveryObjectTheCostMoved(t *testing.T) {
 	p := PaidCost{
 		Discarded:         []uuid.UUID{discarded},
 		Exiled:            []uuid.UUID{exiled},
+		ExiledPowers:      []PaidExile{{ID: exiled, Power: 3}},
 		Sacrificed:        2,
 		SacrificedObjects: []ObjectRef{sacA, sacB},
 		ReturnedAttacking: attacked,
@@ -48,6 +49,16 @@ func TestAbilityCopyCarriesEveryObjectTheCostMoved(t *testing.T) {
 	}
 	if len(c.Exiled) != 1 || c.Exiled[0] != exiled {
 		t.Errorf("copy's Exiled = %v, want [%v]", c.Exiled, exiled)
+	}
+	// #9535: and the power it had in the graveyard, in every copy.
+	for name, rec := range map[string]PaidCost{"copy": c, "clone": cl} {
+		if len(rec.ExiledPowers) != 1 || rec.ExiledPowers[0] != (PaidExile{ID: exiled, Power: 3}) {
+			t.Fatalf("%s's ExiledPowers = %v", name, rec.ExiledPowers)
+		}
+		rec.ExiledPowers[0].Power = 9
+	}
+	if p.ExiledPowers[0].Power != 3 {
+		t.Error("the copy's exiled powers alias the original's")
 	}
 	if c.Sacrificed != 2 || c.ReturnedAttacking != attacked || c.CountersRemoved != 3 {
 		t.Errorf("copy's counts = %+v", c)

@@ -192,7 +192,7 @@ describe("the linger", () => {
     expect(g.closest("[aria-hidden='true']")).not.toBeNull();
     // Never inside a labelled region: the stack's label stays gone.
     expect(g.closest("[aria-label]")).toBeNull();
-    expect(announcer(r.container)).toBe("Lightning Bolt resolved");
+    expect(announcer(r.container)).toBe("Bot 2's Lightning Bolt resolved");
   });
 
   it("names what countered it, and lingers a burst in resolution order", () => {
@@ -229,7 +229,7 @@ describe("the linger", () => {
     expect(first.querySelector(".badge")?.textContent).toContain("by Counterspell");
     expect(ghost(r.container, "cs")).toBeNull();
     expect(announcer(r.container)).toBe(
-      "Lightning Bolt was countered by Counterspell. Counterspell resolved",
+      "Bot 2's Lightning Bolt was countered by Counterspell. Counterspell resolved",
     );
     tick(LINGER_MS / 2);
     expect(ghost(r.container, "cs")?.dataset.lingerOutcome).toBe("resolved");
@@ -361,7 +361,7 @@ describe("the linger on a real board, in every stack style", () => {
       // The board-layout contract: no stack label on an empty stack.
       expect(board.querySelector('[aria-label^="stack: "]')).toBeNull();
       expect(b.container.querySelector("[data-stack-linger-announcer]")?.textContent?.trim()).toBe(
-        "Lightning Bolt resolved",
+        "Bot 2's Lightning Bolt resolved",
       );
     });
   }

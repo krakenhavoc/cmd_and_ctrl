@@ -56,17 +56,14 @@ type BattleSpec struct {
 const BattleSubtypeSiege = "Siege"
 
 // DefeatedTrigger declares a battle's "when this is defeated"
-// ability (CR 310.12b) — the last defense counter has come off and the
-// battle is about to leave the battlefield.
+// ability (CR 310.12b) — the last defense counter has come off.
 //
 // It is an ordinary triggered ability on an ordinary event, so it
-// uses the stack and can be responded to. What is NOT ordinary is
-// the timing: the engine announces the defeat from the state-based
-// action pass, immediately BEFORE the CR 704.5v/w move puts the battle
-// in the graveyard. So Build runs with the battle still on the
-// battlefield and the Effect runs after it has left — which is why
-// the effect must read the battle by id off the item rather than
-// assuming where it is.
+// uses the stack and can be responded to. The engine announces the
+// defeat from the state-based action pass. A Siege then stays on the
+// battlefield at zero defense until the trigger has left the stack
+// (CR 704.5v); a battle of any other type goes to its owner's graveyard
+// in that same pass (CR 704.5w).
 func DefeatedTrigger(label string, effect func(g *game.Game, item *game.StackItem) error) game.TriggeredAbility {
 	return On(game.EventBattleDefeated, Self, label, effect)
 }
@@ -125,23 +122,24 @@ func SiegeDefeated() func(g *game.Game, item *game.StackItem) error {
 		if battleID == uuid.Nil {
 			return nil
 		}
-		// A Siege with no imported back face — a fixture, a token, a
-		// demo-seed row — gets the exile and no grant. Granting one
-		// would be actively wrong rather than merely incomplete:
+		// The Siege waits on the battlefield for this trigger (CR
+		// 704.5v). One that was destroyed, bounced or blinked in
+		// response is a new object (CR 400.7), and nothing is exiled or
+		// cast.
+		if !OnBattlefield(g, battleID) || SourceIsNewObject(g, item) {
+			return nil
+		}
+		// A Siege with no imported back face — a fixture, a demo-seed
+		// row, a Clever Impersonator that copied one — gets the exile
+		// and no grant, and so does a token, which can't be cast.
+		// Granting one would be actively wrong rather than incomplete:
 		// SetFace clamps an out-of-range index to 0, so a grant for a
 		// face that does not exist would offer the BATTLE itself as a
 		// free cast out of exile. Exiling is the half that is right
 		// either way (#259).
-		if c, ok := g.LookupCardForEffect(battleID); !ok || c.FaceCount() <= SiegeBackFace {
+		if c, ok := g.LookupCardForEffect(battleID); !ok || c.IsToken() || c.FaceCount() <= SiegeBackFace {
 			return g.ExileCardForEffect(battleID)
 		}
-		// The battle is already in its owner's graveyard by the time
-		// this resolves: the defeat is announced from the SBA pass,
-		// and the CR 704.5v/w move runs in the same pass, before the
-		// trigger drains onto the stack. The exile helper finds it
-		// wherever it is, and drops the grant silently if a trigger
-		// off the move takes the card somewhere else first.
-		//
 		// The grant names the ability's controller, which is the
 		// battle's controller — the player who cast it, not the one
 		// who defeated it. A Siege is protected by an opponent and

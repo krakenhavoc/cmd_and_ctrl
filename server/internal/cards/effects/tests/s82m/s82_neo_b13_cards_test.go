@@ -166,8 +166,9 @@ func TestNeoB13SuitUpMakesACreatureAndAVehicleA4By5ArtifactCreatureAndDraws(t *t
 	hand := me.Hand.Size()
 	neoB13CastSuitUp(t, g, me, ench)
 	c, _ := effectstest.BattlefieldCard(g, ench)
-	if !c.IsArtifact() || !c.IsCreature() || c.IsEnchantment() {
-		t.Errorf("the Spirit is %v, want artifact creature only", c.Effective().Types)
+	// CR 205.1b: "becomes an artifact creature" keeps its other types.
+	if !c.IsArtifact() || !c.IsCreature() || !c.IsEnchantment() || !c.HasSubtype("Spirit") {
+		t.Errorf("the Spirit is %v %v, want an artifact enchantment creature that is still a Spirit", c.Effective().Types, c.Effective().Subtypes)
 	}
 	if p, tt := effectstest.PtOf(t, g, ench); p != 4 || tt != 5 {
 		t.Errorf("Spirit is %d/%d, want 4/5", p, tt)

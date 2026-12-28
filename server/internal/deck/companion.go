@@ -249,15 +249,12 @@ func companionViolations(list *List, spec game.FormatSpec, casual bool) []Violat
 	}
 	if len(list.Commanders) == 1 || len(list.Commanders) == 2 {
 		allowed := commanderAllowedIdentity(list) // CR 903.4b too
-		for _, sym := range c.ColorIdentity {
-			if _, ok := allowed[sym]; !ok {
-				vs = append(vs, Violation{
-					Code:    CodeCompanionColorIdentity,
-					Card:    c.Name,
-					Message: fmt.Sprintf("companion %q has color identity %v but commander allows %v", c.Name, c.ColorIdentity, commanderIdentityList(allowed)),
-				})
-				break
-			}
+		if off := offIdentity(*c, allowed); len(off) > 0 {
+			vs = append(vs, Violation{
+				Code:    CodeCompanionColorIdentity,
+				Card:    c.Name,
+				Message: "companion " + offIdentityMessage(*c, off, commanderIdentityList(allowed), "your commander's"),
+			})
 		}
 	}
 	cond, ok := companionConditions[c.OracleID.String()]

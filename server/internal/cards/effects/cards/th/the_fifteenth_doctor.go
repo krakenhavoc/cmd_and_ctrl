@@ -16,10 +16,10 @@ import (
 //	 activating mana abilities pays for {1}.)"
 //
 // One trigger for both events (WhenThisEntersOrAttacks), Ainok Wayfarer's
-// mill-then-take: only the cards this mill put into the graveyard are offered,
-// and only an artifact card with mana value 2 or 3 among them. The improvise
-// grant is Ironheart's GrantedTapCost, narrowed to the first nonartifact spell
-// its controller casts each turn: the cast tally counts every spell and the
+// mill-then-take: only the cards this mill moved are offered, and only an
+// artifact card with mana value 2 or 3 among them. The improvise grant is
+// Ironheart's GrantedTapCost, narrowed to the first nonartifact spell its
+// controller casts each turn: the cast tally counts every spell and the
 // artifact ones apart, and is bumped after the spell is priced (CR 601.2f), so
 // a tally with no nonartifact spell in it means this one is the first. An
 // artifact spell never has it and never spends it.

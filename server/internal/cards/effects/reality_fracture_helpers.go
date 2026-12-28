@@ -93,14 +93,11 @@ func SoulTetherResolve(_ *game.StackItem, ctx *Context) error {
 
 // castAPreparedSpell reports whether the spell the cast event named is a
 // "prepared spell": the copy of a prepare spell its controller cast out
-// of exile (CR 722.3c). Those are the only copies the cast path ever
-// puts on the stack, so a cast spell that is a copy is a prepared spell.
+// of exile (CR 722.3c). A copy of a card that was cast (CR 707.12) is not
+// one.
 func CastAPreparedSpell(g *game.Game, spellID uuid.UUID) bool {
-	if c, ok := g.LookupCardForEffect(spellID); ok && c.PrepareCopy {
-		return true
-	}
-	item := g.StackItemForEffect(spellID)
-	return item != nil && item.IsCopy
+	c, ok := g.LookupCardForEffect(spellID)
+	return ok && c.PrepareCopy
 }
 
 // returnTargetGraveyardCardToHand is the body of "return target <card>
@@ -206,24 +203,6 @@ func FrLoyaltyAbilityRemovedAtLeast(ev game.Event, g *game.Game, n int) bool {
 	return false
 }
 
-// frLethalDamage is the damage that would be lethal to a creature or
-// planeswalker as it stands: the toughness less damage already marked for a
-// creature, the loyalty for a planeswalker, and the larger of the two for
-// something that is both (CR 120.4a).
-func FrLethalDamage(c game.Card) int {
-	lethal := 0
-	if c.IsCreature() {
-		lethal = c.CurrentToughness() - c.DamageMarked
-	}
-	if c.IsPlaneswalker() && c.Counters[game.CounterLoyalty] > lethal {
-		lethal = c.Counters[game.CounterLoyalty]
-	}
-	if lethal < 0 {
-		lethal = 0
-	}
-	return lethal
-}
-
 // --- fra-planeswalker-a ---------------------------------------------
 
 // youControlAPlaneswalker is the Reality Fracture land condition —
@@ -256,7 +235,7 @@ func printedAjanisPridemateToken() TokenTemplate {
 			Colors:    []string{"W"},
 		},
 		Triggered: []game.TriggeredAbility{
-			WheneverYouGainLife("Ajani's Pridemate — put a +1/+1 counter on it", PutCounterOnSelf),
+			WheneverYouGainLife("Ajani's Pridemate — put a +1/+1 counter on it", Do(CounterOnThis{Kind: game.CounterPlusOne, N: 1})),
 		},
 		Text: "Whenever you gain life, put a +1/+1 counter on this token.",
 	}

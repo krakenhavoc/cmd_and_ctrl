@@ -60,14 +60,14 @@ func OldB643YourLandsAre22FirstStrikeCreatures(label string) []game.StaticAbilit
 	yours := func(target *game.Card, _ *game.Game, source *game.Card) bool {
 		return target.IsLand() && target.Controller == source.Controller
 	}
-	return []game.StaticAbility{
-		{
+	return OnePrintedEffect(label,
+		game.StaticAbility{
 			Label:     label,
 			Layer:     game.Layer4Type,
 			AppliesTo: yours,
 			Apply:     OldB643AddCreatureType,
 		},
-		{
+		game.StaticAbility{
 			Label:     label,
 			Layer:     game.Layer7PT,
 			SubLayer:  game.SubLayer7B_Set,
@@ -76,7 +76,7 @@ func OldB643YourLandsAre22FirstStrikeCreatures(label string) []game.StaticAbilit
 				c.Power, c.Toughness = 2, 2
 			},
 		},
-		{
+		game.StaticAbility{
 			Label:     label,
 			Layer:     game.Layer6Ability,
 			AppliesTo: yours,
@@ -84,7 +84,7 @@ func OldB643YourLandsAre22FirstStrikeCreatures(label string) []game.StaticAbilit
 				c.Abilities = game.AppendKeywordAbility(c.Abilities, source.TextKeyword("first strike"))
 			},
 		},
-	}
+	)
 }
 
 // OldB643AddCreatureType is a layer 4 Apply that adds the creature type and keeps

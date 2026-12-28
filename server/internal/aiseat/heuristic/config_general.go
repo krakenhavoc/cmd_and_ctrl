@@ -83,6 +83,21 @@ type GeneralConfig struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-without:EmperorAware`.
 	EmperorAware bool
+	// StarAware plays a Star table (ADR 0252 §6, #8524, star.go): the
+	// bot's two enemies (the players not beside it, whose departure wins
+	// it the game) count StarEnemyWeight times in ScoreEval and the
+	// threat ranking, its two allies StarAllyWeight, and an ally one
+	// departure from winning StarRacingAllyWeight. At any other table it
+	// changes nothing. On in DefaultConfig; off in BaselineConfig and the
+	// arena's `heuristic-without:StarAware`.
+	StarAware bool
+	// EmperorSweepRange prices a wipe at a table with limited ranges of
+	// influence by what it can reach (emperor_range.go, #8523): CR 801.10
+	// spares every permanent whose controller is out of the caster's
+	// range, so it is no part of the wipe's price. Inert at every other
+	// table. On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:EmperorSweepRange`.
+	EmperorSweepRange bool
 	// TeamLosses, with TeamAware, prices what a move costs the bot's
 	// teammate as a cost to the bot (team_losses.go, data119): removal,
 	// damage, a "you may destroy", a harmful counter and a shrink until
@@ -100,6 +115,16 @@ type GeneralConfig struct {
 	// only the other team's permanents. On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-without:TeamTriggerLosses`.
 	TeamTriggerLosses bool
+	// TeamMassGoad, with TeamAware, prices a mass goad at a team table
+	// (team_mass_goad.go, #8814): a goaded creature whose controller can
+	// attack only the bot's team turns no attack away from it, so it gets
+	// no second share; a teammate's creature is not goaded; and when the
+	// goaded power that can reach a teammate (inside its controller's
+	// range of influence, CR 801) is at least that teammate's life, the
+	// cast is priced as the heads-up forced attack is. At a free-for-all
+	// table it changes nothing. On in DefaultConfig; off in BaselineConfig
+	// and the arena's `heuristic-without:TeamMassGoad`.
+	TeamMassGoad bool
 	// XSearchWaits holds, in the bot's own turn, an X spell that searches
 	// the library for a card of mana value X or less (Green Sun's Zenith,
 	// Finale of Devastation) while next turn's X is at least twice this
@@ -249,7 +274,11 @@ type GeneralConfig struct {
 	// token a new source). It also declines a "you may pay" of the
 	// bot's own trigger once the stack holds optionalStackCap objects
 	// (#7049: Ulalek, Fused Atrocity's copies double the stack with
-	// each payment). On in DefaultConfig; off in BaselineConfig.
+	// each payment). And it accepts an opposing card's tap offer the bot
+	// has declined optionalLoopCap times this turn (#9254,
+	// tap_offer_loop.go): there the "no" is what goes round, with a
+	// Charismatic Conqueror on each side. On in DefaultConfig; off in
+	// BaselineConfig.
 	StopOptionalLoops bool
 	// StopTargetLoops prices a target pick of the bot's own below every
 	// other once the bot has picked that target for the same prompt
@@ -402,6 +431,10 @@ type GeneralConfig struct {
 	// `heuristic-without:BaitPassesWaitTest`) any cheaper cast is bait,
 	// and the commander was cast into 79% counter risk.
 	BaitPassesWaitTest bool
+	// BaitHoldsWholeCard skips every cast of a card when BaitPassesWaitTest
+	// skips one of them, so the weakest mode or target of a held modal
+	// spell is no bait for it (counter_wary_card.go, #8720).
+	BaitHoldsWholeCard bool
 	// FreeHandCastFirst casts a spell that lets the bot cast another card
 	// from its hand free before that card (free_hand_cast_first.go).
 	FreeHandCastFirst bool
@@ -459,6 +492,16 @@ type GeneralConfig struct {
 	ConcedeLife int
 
 	ConcedeTurns int
+	// ConcedeOtherClocks lets the concede heuristic count a bot whose next
+	// hit loses to poison or commander damage, whatever its life
+	// (concede.go, #9306). On in DefaultConfig; off in BaselineConfig and
+	// the arena's `heuristic-without:ConcedeOtherClocks`.
+	ConcedeOtherClocks bool
+	// ConcedeSparesTeammate keeps a bot at a Two-Headed Giant table from
+	// conceding while its teammate is in the game, since the team leaves
+	// together (concede.go). On in DefaultConfig; off in BaselineConfig and
+	// the arena's `heuristic-without:ConcedeSparesTeammate`.
+	ConcedeSparesTeammate bool
 	// PriceLastingMarks prices a pick whose clause declares a lasting
 	// change (TargetPurpose.Lasting) as one that removes nothing: a harm
 	// (Bounty Board's bounty counter) at an opponent's permanent is worth
@@ -640,12 +683,19 @@ func generalDefaults(c *GeneralConfig) {
 	c.ArchenemyTeam = true
 	c.TeamRace = true
 	c.EmperorAware = true
+	c.StarAware = true
+	// #8523: and a wipe is priced by what its range reaches.
+	c.EmperorSweepRange = true
 	// data119: and the teammate's losses are the bot's.
 	c.TeamLosses = true
 	// #8643: and so are those its own triggers cause.
 	c.TeamTriggerLosses = true
+	// #8814: and a mass goad sends the attacks at the bot's team.
+	c.TeamMassGoad = true
 	// #8142: and a key spell is no bait the wait rule would hold.
 	c.BaitPassesWaitTest = true
+	// #8720: and no other variant of a card it holds.
+	c.BaitHoldsWholeCard = true
 	c.FreeHandCastFirst = true
 	c.CommanderFreesHolds = true
 	c.SpecialActionValue = 1.00
@@ -663,6 +713,10 @@ func generalDefaults(c *GeneralConfig) {
 	c.Concede = true
 	c.ConcedeLife = 3
 	c.ConcedeTurns = 3
+	// #9306: poison and commander damage lose the game too.
+	c.ConcedeOtherClocks = true
+	// A Two-Headed Giant concession is the teammate's loss too.
+	c.ConcedeSparesTeammate = true
 	// #7270: a free cast of an opponent's card is priced as the card.
 	c.CastSeesOpponentCards = true
 	// #7711: a spent enters row does not make an engine.
@@ -756,9 +810,13 @@ func generalBaseline(c *GeneralConfig) {
 	c.ArchenemyTeam = false
 	c.TeamRace = false
 	c.EmperorAware = false
+	c.StarAware = false
+	c.EmperorSweepRange = false
 	c.TeamLosses = false
 	c.TeamTriggerLosses = false
+	c.TeamMassGoad = false
 	c.BaitPassesWaitTest = false
+	c.BaitHoldsWholeCard = false
 	c.FreeHandCastFirst = false
 	c.CommanderFreesHolds = false
 	// #4978: riders priced at nothing.
@@ -775,4 +833,7 @@ func generalBaseline(c *GeneralConfig) {
 	c.StopCastLoops = false
 	c.StopActivationLoops = false
 	c.CountLastOpponentOnce = false
+	// #9306
+	c.ConcedeOtherClocks = false
+	c.ConcedeSparesTeammate = false
 }

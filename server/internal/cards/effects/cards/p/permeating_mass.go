@@ -18,7 +18,7 @@ import (
 // came back, is not copied (CR 400.7). The copy has no stated duration
 // (CR 611.2a, 707.2): it lasts, and it takes the Mass's copiable values as
 // the trigger resolves, so a Mass that has left still gives them as it last
-// existed.
+// existed (CR 608.2h): a Bear that was a copy of the Mass spreads the Mass.
 //
 // No simplification.
 func init() {
@@ -46,12 +46,15 @@ func init() {
 				if z := g.FindCardZoneForEffect(ref.ID); z == nil || z.Kind != game.ZoneBattlefield {
 					return nil
 				}
+				ctx := effects.NewContext(g, item)
+				this, _ := ctx.SourceRef()
 				return effects.BecomeCopy{
 					Targets:  []uuid.UUID{ref.ID},
 					Of:       item.SourceCardID,
+					OfObject: this,
 					Duration: effects.CopyIndefinite,
 					Label:    label,
-				}.Apply(effects.NewContext(g, item))
+				}.Apply(ctx)
 			},
 		}},
 	})

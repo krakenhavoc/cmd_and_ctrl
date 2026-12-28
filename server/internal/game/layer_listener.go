@@ -794,6 +794,12 @@ func clearEffectiveCacheLocked(g *Game, cardID uuid.UUID) {
 	if c := findCardInNonBattlefieldZoneLocked(g, cardID); c != nil {
 		c.effective = nil
 		c.restorePrintedSelf()
+		// #9425, CR 712.8a, 718.4: MoveCard's face reset ran while the
+		// card still showed the copy's face, so the face the copier had up
+		// (a transformed back face, a prototype inset) is turned down here.
+		if rest := c.restingFace(); c.ActiveFace != rest && !c.PrepareCopy && !(g.Stack != nil && g.Stack.Contains(cardID)) {
+			c.SetFace(rest)
+		}
 	}
 }
 

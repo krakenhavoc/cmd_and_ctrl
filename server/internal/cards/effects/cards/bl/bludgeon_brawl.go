@@ -33,10 +33,10 @@ func init() {
 				Text: "Equipped creature gets +X/+0."},
 			{Key: equipGrant, Activated: []effects.ActivatedAbility{effects.EquipForItsManaValue()}, Text: "Equip {X}"},
 		},
-		Static: []game.StaticAbility{
+		Static: effects.OnePrintedEffect("Each noncreature, non-Equipment artifact is an Equipment with equip {X} and \"Equipped creature gets +X/+0,\" where X is that artifact's mana value.",
 			effects.AreAlsoEquipment("Each noncreature, non-Equipment artifact is an Equipment.", effects.NoncreatureNonEquipmentArtifacts),
 			effects.Labelled(effects.GrantAbilities(effects.NoncreatureNonEquipmentArtifactsGrantSet, pumpGrant, equipGrant),
 				"Each noncreature, non-Equipment artifact has equip {X} and \"Equipped creature gets +X/+0.\""),
-		},
+		),
 	})
 }

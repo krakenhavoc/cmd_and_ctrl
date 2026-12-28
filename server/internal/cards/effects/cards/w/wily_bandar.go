@@ -23,7 +23,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}{G}: This creature gains indestructible until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerSurvive},
+			Purpose: game.Purpose{Answers: game.AnswerSurvive, SurvivesSourceOnly: true},
 			Cost:    effects.ManaCost("{2}{G}"),
 			Effect:  effects.ThisGainsKeywordUntilEndOfTurn("indestructible", "Wily Bandar — indestructible until end of turn"),
 		}},

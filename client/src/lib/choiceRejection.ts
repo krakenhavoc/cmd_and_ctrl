@@ -17,6 +17,8 @@
 // error arrived after that answer went out. Anything older, or an
 // error while a different prompt is showing, stays the toast's.
 
+import { OFFLINE_ERROR_CODE } from "./connectionBanner";
+
 /** The modal's record of the last answer it sent. */
 export interface ChoiceSubmission {
   choiceID: string;
@@ -54,4 +56,13 @@ export function rejectionForPrompt(
   // earlier than its request. An equal millisecond is still a reply.
   if (err.at.getTime() < submission.sentAt) return null;
   return { code: err.code, message: err.message };
+}
+
+/**
+ * rejectionIsOver reports a "not connected" refusal once the table is live
+ * again (#9504): it is no longer true, and the answer can be sent. Every
+ * other refusal stays until the player answers again.
+ */
+export function rejectionIsOver(rejection: { code: string } | null, live: boolean): boolean {
+  return live && rejection?.code === OFFLINE_ERROR_CODE;
 }

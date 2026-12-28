@@ -19,7 +19,7 @@ func VowB04YouSacrificedBlood(ev game.Event, source *game.Card, _ game.Character
 		return false
 	}
 	c, ok := g.LookupCardForEffect(ev.CardID)
-	return ok && c.HasSubtypeWord("Blood")
+	return ok && c.IsToken() && c.HasSubtypeWord("Blood")
 }
 
 // vowB04BloodTokensControlledBy counts the Blood tokens `player` controls.

@@ -97,6 +97,7 @@
   } from "../../enlist";
   import { L } from "../../labels";
   import { bandProblem, hasBanding } from "../../banding";
+  import { zoomKey } from "../../touchInspect";
   import DockSheet from "./DockSheet.svelte";
   import AttackLifeStepper from "./AttackLifeStepper.svelte";
 
@@ -377,6 +378,7 @@
           <button
             type="button"
             class="prompt-opt"
+            use:zoomKey={c}
             class:on
             role="checkbox"
             aria-checked={on}

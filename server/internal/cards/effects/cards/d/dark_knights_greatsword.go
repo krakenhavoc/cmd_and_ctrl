@@ -29,10 +29,10 @@ func init() {
 		OracleID:     "eda09ed4-7509-4d1e-b169-2b7c1c87e936",
 		Name:         "Dark Knight's Greatsword",
 		Completeness: effects.CompletenessFull,
-		Static: []game.StaticAbility{
+		Static: effects.OnePrintedEffect("Equipped creature gets +3/+0 and is a Knight in addition to its other types.",
 			effects.PumpAttached(3, 0),
 			effects.AttachedIsAlso("Knight"),
-		},
+		),
 		Triggered: []game.TriggeredAbility{effects.JobSelect("Dark Knight's Greatsword")},
 		Activated: []effects.ActivatedAbility{equip},
 	})

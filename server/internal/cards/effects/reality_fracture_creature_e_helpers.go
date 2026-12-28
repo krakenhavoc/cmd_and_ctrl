@@ -1,8 +1,6 @@
 package effects
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
@@ -39,8 +37,8 @@ func RfCreatureEWeakOpposingBlocker(ev game.Event, source *game.Card, _ game.Cha
 // rfCreatureETetsukoPing deals 1 damage from the source to the
 // controller of the creature that blocked.
 func RfCreatureETetsukoPing(g *game.Game, item *game.StackItem) error {
-	victim := item.Trigger.Event.Actor
-	if victim == uuid.Nil {
+	victim, ok := TriggeringPermanentsController(g, item)
+	if !ok {
 		return nil
 	}
 	ctx := NewContext(g, item)

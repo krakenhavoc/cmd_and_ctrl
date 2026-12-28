@@ -737,7 +737,6 @@
 </script>
 
 <!-- ADR 0076 §2.5: a pointer-only hover signal for the tutorial; not a control. -->
-<!-- svelte-ignore a11y_no_static_element_interactions -->
 <div
   bind:this={handEl}
   class="hand"
@@ -746,7 +745,9 @@
   class:reordering
   class:scroll={fit.scroll}
   style:--hand-overlap={overlap}
+  role={isSelf ? "region" : undefined}
   aria-label={isSelf ? L.yourHand : "opponent hand"}
+  data-area={isSelf ? "" : undefined}
   onpointerenter={isSelf ? () => tutorialEmit("hand-hovered") : undefined}
 >
   <!-- ADR 0105 §2 (sub-PR 4): a hand card's pips (a star for
@@ -760,12 +761,16 @@
     {@const dim = isSelf && !leg.legal && ($playsHeld || !handHasAction(legalGate, c.instance_id))}
     {@const shift = gapShift(i, c)}
     {@const gapX = shift === 0 ? "" : `translateX(calc(var(--card-w, 80px) * ${shift * 0.3})) `}
+    <!-- #9271: seven cards that say only "face-down card" are the hand
+         count over again, so with the count shown they are for the eye. -->
     <!-- #1508: the pointer handler is the drag-to-cast gesture, a
          pointer-only enhancement. The Card inside is the button, and
          clicking or pressing Enter on it casts exactly as before. -->
-    <!-- svelte-ignore a11y_no_static_element_interactions -->
     <div
       class="hand-slot"
+      aria-hidden={!isSelf && c.known_by_you !== true && $settings.display.showOpponentHandCount
+        ? "true"
+        : undefined}
       class:timing-disabled={dim}
       class:draggable={dragEnabled}
       class:drag-source={dragging && dragCardID === c.instance_id}

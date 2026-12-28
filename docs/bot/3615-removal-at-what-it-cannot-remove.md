@@ -238,6 +238,13 @@ it, because each iteration is a new source and an answered prompt
 prompt's words. After 25 (the engine's `DefaultLoopThreshold`) it
 declines that prompt until the turn ends. `BaselineConfig` leaves it off.
 
+The same switch ends a loop that runs on the bot's "no" (#9254,
+`tap_offer_loop.go`). With a Charismatic Conqueror on each side, a declined
+tap makes a Vampire, and the Vampire has the other Conqueror ask its own
+controller. After 25 declines in a turn of one opponent's offers from cards
+of one name, the bot taps what it is asked about, which makes no token. The
+cap covers the bot's own answers only.
+
 With `Config.StopTargetLoops` (`target_loop.go`, #7392), the bot also
 ends a loop that runs through a mandatory trigger's target pick. A token
 copy of an opponent's Venser, Fervent Forger (Stolen Identity, Sakashima

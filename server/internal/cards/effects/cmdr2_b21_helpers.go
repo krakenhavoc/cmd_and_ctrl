@@ -33,26 +33,15 @@ func Cmdr2B21HandAtMostOneDiscount(q game.CostQuery) int {
 	return 2
 }
 
-// cmdr2B21EquippedCreature is "equipped creature" as an ability resolves: the
-// creature on the battlefield the Equipment `source` is attached to now. False
-// when the Equipment is gone, unattached, or its host is no longer a creature
-// on the battlefield.
-func Cmdr2B21EquippedCreature(g *game.Game, source uuid.UUID) (game.Card, bool) {
-	if !OnBattlefield(g, source) {
+// Cmdr2B21EquippedCreature is "equipped creature" in the resolving ability of
+// an Equipment (LastAttachedHost). False when there is none, or it is not a
+// creature any more.
+func Cmdr2B21EquippedCreature(g *game.Game, item *game.StackItem) (game.Card, bool) {
+	host := LastAttachedHost(g, item)
+	if host == nil || !host.IsCreature() {
 		return game.Card{}, false
 	}
-	eq, ok := g.LookupCardForEffect(source)
-	if !ok || eq.AttachedTo.Kind != game.TargetCard {
-		return game.Card{}, false
-	}
-	if !OnBattlefield(g, eq.AttachedTo.ID) {
-		return game.Card{}, false
-	}
-	host, ok := g.LookupCardForEffect(eq.AttachedTo.ID)
-	if !ok || !host.IsCreature() {
-		return game.Card{}, false
-	}
-	return host, true
+	return *host, true
 }
 
 // cmdr2B21BasePTCount counts the creatures `controller` controls whose base
@@ -108,7 +97,12 @@ func Cmdr2B21AnotherCreatureYouControlEntered(ev game.Event, source *game.Card, 
 // EventZoneMove before its EventETB. A created token has no such move, because
 // an effect puts it onto the battlefield from nowhere (CR 111.1) and it was
 // never a spell, so finding none reads as "wasn't cast" (#8131).
+// The token a copy that was cast becomes (CR 707.12, 608.3f) comes from no zone
+// either, and its cast record says it was cast.
 func Cmdr2B21EnteredWithoutBeingCast(g *game.Game, cardID uuid.UUID) bool {
+	if c, ok := g.LookupCardForEffect(cardID); ok && c.Provenance.Caster != uuid.Nil {
+		return false
+	}
 	for i := len(g.Events) - 1; i >= 0; i-- {
 		ev := g.Events[i]
 		if ev.Kind == game.EventZoneMove && ev.CardID == cardID && ev.NewZone == game.ZoneBattlefield {

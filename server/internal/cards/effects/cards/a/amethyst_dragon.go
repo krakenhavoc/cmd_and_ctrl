@@ -35,6 +35,7 @@ func init() {
 		OracleID:     oracleID + "#1",
 		Name:         "Explosive Crystal",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets}, // #8713: wholly on its optional targets
 		Targets:      effects.TargetAny().WithCount(0, 4).Dividing(effects.Divide(4)),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.DealDividedDamage(ctx)

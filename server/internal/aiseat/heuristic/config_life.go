@@ -60,12 +60,34 @@ type LifeConfig struct {
 	// (cast_punisher.go, #8273). On in DefaultConfig; off in BaselineConfig
 	// and the arena's `heuristic-without:PriceCastPunishers`.
 	PriceCastPunishers bool
+	// PriceTargetPunishers charges a cast, an activation or a trigger's
+	// pick the life the "becomes the target of a spell or ability" triggers
+	// of its targets take from the bot (Giggling Skitterspike, Bonecrusher
+	// Giant, Thunderbreak Regent), and refuses one that takes its last life
+	// (target_punish.go, #9045). On in DefaultConfig; off in BaselineConfig
+	// and the arena's `heuristic-without:PriceTargetPunishers`.
+	PriceTargetPunishers bool
+	// RefuseFatalEntries refuses a cast, a land drop or an activation whose
+	// creatures set off enough "whenever a creature an opponent controls
+	// enters" triggers to take the bot's last life (Blood Seeker, Suture
+	// Priest, Poisonbelly Ogre; entry_punisher.go, #9415). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:RefuseFatalEntries`.
+	RefuseFatalEntries bool
 	// PriceSylvanPick prices Sylvan Library's pick by what each card is
 	// worth to put back or buy at 4 life, a land past this turn's land drops
 	// at half, and declines to pay for such a land (sylvan_pick.go, #7302).
 	// On in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-sylvanflat`.
 	PriceSylvanPick bool
+	// ConfirmLifeReadsAttack charges the life a confirm's accept costs
+	// (Sylvan Library's "pay 4 life to keep it?") at the life the
+	// opposing board leaves, as DeclaredRowsPayLife does for an activated
+	// row (confirm_life_attack.go, #9036). Off, it is priced at the bot's
+	// life now, and the bot paid 12 into 8 facing a swing for 8. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:ConfirmLifeReadsAttack`.
+	ConfirmLifeReadsAttack bool
 	// CastDeathDrainByLife prices what the declared death drains take when
 	// a cast's cost sacrifices a creature (Deadly Dispute beside Cauldron
 	// of Essence) at the life each seat is on, when that is more than the
@@ -411,6 +433,8 @@ func lifeDefaults(c *LifeConfig) {
 	c.ChargeOwnCastLife = true
 	// #7302: Sylvan Library names the spare lands, not the spell.
 	c.PriceSylvanPick = true
+	// #9036: and its 4 life at the total the next attack leaves.
+	c.ConfirmLifeReadsAttack = true
 	// #7828: the upkeep's punisher cast goes at a far better pick.
 	c.PunisherPickAtBest = true
 	// #4976: PriceXPumps stays off (no gain in the arena);
@@ -436,6 +460,10 @@ func lifeDefaults(c *LifeConfig) {
 	c.FoodKeptAsFuel = true
 	// #8273: a cast under an opponent's Kaervek costs its mana value.
 	c.PriceCastPunishers = true
+	// #9045: and a pick its target's own trigger punishes, that damage.
+	c.PriceTargetPunishers = true
+	// #9415: nor a creature that is its last life under a Blood Seeker.
+	c.RefuseFatalEntries = true
 }
 
 // lifeBaseline turns off what BaselineConfig leaves out.
@@ -479,7 +507,10 @@ func lifeBaseline(c *LifeConfig) {
 	c.PricePlayerPickGains = false
 	c.ChargeOwnCastLife = false
 	c.PriceCastPunishers = false
+	c.PriceTargetPunishers = false
+	c.RefuseFatalEntries = false
 	c.PriceSylvanPick = false
+	c.ConfirmLifeReadsAttack = false
 	c.PunisherPickAtBest = false
 	c.OfferXLifeSteps = false
 	c.FoodFeedsLifePayoffs = false

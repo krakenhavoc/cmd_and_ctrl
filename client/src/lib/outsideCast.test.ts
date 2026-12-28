@@ -9,10 +9,10 @@ import { castableFromZone, outsideCastLabel } from "./zoneBrowser.logic";
 import { actionableCount, type LegalActions } from "./legalActions";
 import type { CardView, GameView, PendingChoiceView } from "./protocol";
 
-// #3955: casting or playing a card from outside the game. The pick (a
-// choose_cards over the sideboard, or an outside_collection over the
-// database) leaves a permission on each chosen card in the sideboard; the
-// client opens the sideboard tab, whose cards carry the cast buttons.
+// #3955: playing a card from outside the game. The pick (a choose_cards
+// over the sideboard, or an outside_collection over the database) leaves a
+// permission on the chosen card in the sideboard; the client opens the
+// sideboard tab, whose cards carry the cast buttons.
 
 const pick = (kind: string, dest?: string, chooser = "me"): PendingChoiceView =>
   ({ kind, choose_destination: dest, chooser }) as unknown as PendingChoiceView;
@@ -26,23 +26,28 @@ const side = (over: Partial<CardView> = {}): CardView =>
   }) as CardView;
 
 describe("isOutsideCastPick", () => {
-  it("is a sideboard or database pick that casts or plays what it names", () => {
-    expect(isOutsideCastPick(pick("choose_cards", CHOOSE_CAST_FREE_OUTSIDE))).toBe(true);
-    expect(isOutsideCastPick(pick("outside_collection", CHOOSE_CAST_FREE_OUTSIDE))).toBe(true);
+  it("is a sideboard or database pick that plays what it names", () => {
     expect(isOutsideCastPick(pick("choose_cards", CHOOSE_PLAY_OUTSIDE))).toBe(true);
+    expect(isOutsideCastPick(pick("outside_collection", CHOOSE_PLAY_OUTSIDE))).toBe(true);
+  });
+
+  // #9256: the casts are asked for by the prompt that follows.
+  it("is not Spawnsire's pick, whose casts the server asks for next", () => {
+    expect(isOutsideCastPick(pick("choose_cards", CHOOSE_CAST_FREE_OUTSIDE))).toBe(false);
+    expect(isOutsideCastPick(pick("outside_collection", CHOOSE_CAST_FREE_OUTSIDE))).toBe(false);
   });
 
   it("is not a plain take from outside the game, or another kind", () => {
     expect(isOutsideCastPick(pick("choose_cards", "outside"))).toBe(false);
     expect(isOutsideCastPick(pick("outside_collection", "outside"))).toBe(false);
-    expect(isOutsideCastPick(pick("may_cast", CHOOSE_CAST_FREE_OUTSIDE))).toBe(false);
+    expect(isOutsideCastPick(pick("may_cast", CHOOSE_PLAY_OUTSIDE))).toBe(false);
     expect(isOutsideCastPick(null)).toBe(false);
   });
 });
 
 describe("outsideCastReady", () => {
   it("waits while the viewer still owes the pick", () => {
-    const open = [pick("choose_cards", CHOOSE_CAST_FREE_OUTSIDE)];
+    const open = [pick("choose_cards", CHOOSE_PLAY_OUTSIDE)];
     expect(outsideCastReady(open, [side({ castable_here: true })], "me")).toBeUndefined();
   });
 
@@ -56,7 +61,7 @@ describe("outsideCastReady", () => {
   });
 
   it("does not wait on another seat's pick", () => {
-    const theirs = [pick("choose_cards", CHOOSE_CAST_FREE_OUTSIDE, "opp")];
+    const theirs = [pick("choose_cards", CHOOSE_PLAY_OUTSIDE, "opp")];
     expect(outsideCastReady(theirs, [side({ castable_here: true })], "me")).toBe(true);
   });
 });

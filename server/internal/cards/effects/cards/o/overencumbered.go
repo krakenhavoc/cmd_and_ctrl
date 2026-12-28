@@ -38,7 +38,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Overencumbered — enchanted opponent creates a Clue token, a Food token, and a Junk token",
 				func(g *game.Game, item *game.StackItem) error {
-					who := overencumberedEnchanted(g, item.SourceCardID)
+					who := overencumberedEnchanted(g, item)
 					if who == uuid.Nil {
 						return nil
 					}
@@ -53,7 +53,7 @@ func init() {
 					source.AttachedTo.Kind == game.TargetPlayer && effects.IsActivePlayer(g, source.AttachedTo.ID)
 			}, "Overencumbered — that player may pay {1} for each artifact they control; if they don't, creatures can't attack this combat",
 				func(g *game.Game, item *game.StackItem) error {
-					who := overencumberedEnchanted(g, item.SourceCardID)
+					who := overencumberedEnchanted(g, item)
 					if who == uuid.Nil {
 						return nil
 					}
@@ -77,9 +77,10 @@ func init() {
 	})
 }
 
-// overencumberedEnchanted is the player the Aura is attached to.
-func overencumberedEnchanted(g *game.Game, aura uuid.UUID) uuid.UUID {
-	c, ok := g.LookupCardForEffect(aura)
+// overencumberedEnchanted is the player the Aura is attached to, or was as it
+// left (CR 608.2h, #9113).
+func overencumberedEnchanted(g *game.Game, item *game.StackItem) uuid.UUID {
+	c, ok := effects.NewContext(g, item).SourcePermanent()
 	if !ok || c.AttachedTo.Kind != game.TargetPlayer {
 		return uuid.Nil
 	}

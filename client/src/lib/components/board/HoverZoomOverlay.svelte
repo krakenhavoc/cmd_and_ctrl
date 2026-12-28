@@ -301,6 +301,12 @@
       upType,
       livePT && `power and toughness ${livePT}`,
       upLoyalty && `loyalty ${upLoyalty}`,
+      // #9271: the panel's rows, without the zeroes.
+      cmdrHasDamage &&
+        `Commander damage dealt: ${cmdrRows
+          .filter((r) => r.amount > 0)
+          .map((r) => `${r.amount} to ${r.seat.name}`)
+          .join(", ")}`,
       card.text_box_from && `Has the text box of ${card.text_box_from}`,
       card.text_changes?.length && `Text changed: ${card.text_changes.join(", ")}`,
       upText,
@@ -900,6 +906,24 @@
   }
   .overlay.two-sided .info > .oracle {
     flex-shrink: 0;
+  }
+  /* A short window (a laptop at 150% or 200% zoom): the room above the
+     dock is less than the scan alone, so the rules text was cut away. The
+     panel stands left of the dock instead, as it does for a dock sheet,
+     at the board's full height, and the scan gives its height to the text. */
+  @media (min-width: 600px) and (max-height: 620px) {
+    .overlay {
+      right: max(var(--zoom-right, 10px), calc(var(--dock-w, 0px) + 25px));
+      width: min(var(--zoom-w), calc(100% - var(--dock-w, 0px) - 45px));
+      max-height: calc(100% - 20px);
+    }
+    .scan:not(.sideways),
+    .overlay.two-sided .scan:not(.sideways) {
+      width: clamp(110px, calc(52vh - 120px), 200px);
+    }
+    .oracle:not(.other-oracle) {
+      max-height: none;
+    }
   }
   img {
     width: 100%;

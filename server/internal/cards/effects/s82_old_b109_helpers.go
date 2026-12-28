@@ -41,11 +41,7 @@ func S82OldB109DestroyAttachedEquipment(ctx *Context, host uuid.UUID) error {
 			ids = append(ids, c.InstanceID)
 		}
 	}
-	for _, id := range ids {
-		if err := (DestroyTarget{Target: id}).Apply(ctx.AsGroupMember()); err != nil {
-			return err
-		}
-	}
+	ctx.Game.DestroyPermanentsForEffect(ids)
 	return nil
 }
 

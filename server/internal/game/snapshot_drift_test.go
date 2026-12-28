@@ -312,6 +312,9 @@ var gameFields = plan(
 	// invented it would read an attacker unblocked before the
 	// defender chose.
 	"blocksDeclared", carried, "",
+	// #9085: who has declared and waits for a teammate. A restore that
+	// dropped it would ask them to declare again.
+	"blocksHeld", carried, "",
 	// #2021: whether the declaration as a whole is over. Carried with
 	// blocksDeclared: a restore that dropped it would ask a player who
 	// became a defending player afterwards to declare.
@@ -353,7 +356,8 @@ var gameFields = plan(
 	// carried (GameSnapshot.LastKnownStack). Clone copies it for undo.
 	"lastKnownStack", carried, "GameSnapshot.LastKnownStack",
 	// S82 gap11 k016: CR 608.2h LKI for the abilities Goblin Blastronauts
-	// may copy (an ability that made a player roll, a visit ability).
+	// may copy (an ability that made a player roll, a visit ability), and
+	// for one that was countered ("copy that ability", #9429).
 	"lastKnownAbilities", carried, "GameSnapshot.LastKnownAbilities",
 	// ADR 0054: the key and the per-turn stream counters ARE the
 	// randomness. Clone copies them (undo rewinds) and rngSnapshot
@@ -413,6 +417,8 @@ var gameFields = plan(
 	// guard. Both are defer-cleared inside one mutation.
 	"stateTriggerHold", dropped, "not game state: it counts the open sections of one mutation the per-event check skips, defer-cleared, so it is zero between actions",
 	"stateTriggerChecking", dropped, "not game state: a re-entrancy guard for one check, defer-cleared, so it is false between actions",
+	"lifelinkHold", dropped, "not game state: it counts the open sections of simultaneous damage inside one mutation, defer-cleared, so it is zero between actions",
+	"lifelinkOwed", dropped, "not game state: the lifelink life those sections owe, paid as the outermost closes, so it is empty between actions",
 	"landingEntryCounters", dropped, "not game state: the permanent whose enters-with counters are landing inside one call, defer-cleared, so it is uuid.Nil between actions (#2123)",
 	"counterPlacerScope", dropped, "not game state: the players named as putting counters inside one mana ability or special action, pushed and popped around the call, so it is empty between actions (#3942)",
 	"entryView", dropped, "not game state: the entering card as the CR 614.12 dry run sees it while one entry window with an overwrite gathers its replacements, defer-cleared, so it is nil between actions (#4506, ADR 0210)",

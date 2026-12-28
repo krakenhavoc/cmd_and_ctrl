@@ -31,7 +31,7 @@ func init() {
 			},
 			{
 				Label:   "{R}: Return this Aura to its owner's hand.",
-				Purpose: game.Purpose{Answers: game.AnswerSurvive},
+				Purpose: game.Purpose{Answers: game.AnswerSurvive, SurvivesSourceOnly: true},
 				Cost:    effects.ManaCost("{R}"),
 				Effect:  effects.Do(effects.Instruction(effects.StdB9ReturnThisToHand)),
 			},

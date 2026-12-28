@@ -25,7 +25,7 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 // pactDraws is how many cards casting card gives the player it enchants,
 // 0 for any other card and with the switch off.
 func (p *Policy) pactDraws(card *protocol.CardView, targets []targetRef) int {
-	if !p.cfg.PactPicksWeakestSeat || !cursesPlayer(card, targets) || card.Purpose == nil {
+	if !p.cfg.PactPicksWeakestSeat || !cursesPlayer(card, targets) || card.Purpose == nil || card.Purpose.Aura == auraBenefit {
 		return 0
 	}
 	return card.Purpose.EnchantedPlayerDraws

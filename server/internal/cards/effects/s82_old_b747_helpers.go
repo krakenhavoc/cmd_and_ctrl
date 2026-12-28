@@ -99,6 +99,7 @@ func ThisIsDealtDamageReflected(key string, combatOnly bool) game.TriggeredAbili
 			return (!combatOnly || ev.Combat) && B35SelfWasDealtDamage(ev, source)
 		},
 		Targets:    TargetOpponentOrPlaneswalker(),
+		Purpose:    ForTargets(ThatMuchDamageToTarget(0)), // #9418
 		Key:        key,
 		AtBatchEnd: ThatMuchDamage(),
 		Effect:     DamagedCreatureReflectsChosenAmount,

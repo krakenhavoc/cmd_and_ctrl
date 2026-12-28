@@ -44,18 +44,6 @@ func B05ControlsSubtype(g *game.Game, controller uuid.UUID, subtype string) bool
 	return false
 }
 
-// b05ControlsCreatureOrPlaneswalker is Plaguecrafter's "each player who
-// can't" test: a player with no creature and no planeswalker cannot
-// sacrifice one and discards instead.
-func B05ControlsCreatureOrPlaneswalker(g *game.Game, player uuid.UUID) bool {
-	for _, c := range g.BattlefieldCardsForEffect() {
-		if c.Controller == player && (c.IsCreature() || c.IsPlaneswalker()) {
-			return true
-		}
-	}
-	return false
-}
-
 // b05OpponentControlsMoreLands is Knight of the White Orchid's
 // intervening-if: "if an opponent controls more lands than you".
 // Counts post-layer lands, so an animated or type-changed permanent

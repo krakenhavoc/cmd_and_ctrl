@@ -15,7 +15,9 @@ import "github.com/google/uuid"
 // player's blocks are legal, ignore any creatures attacking other
 // players and any blocking creatures controlled by other players." So
 // "alone" is counted among the blockers ONE defending player declares:
-// another player's blocker is no company.
+// another player's blocker is no company. Under shared team turns the
+// defending team has one combined block, "legal as a whole" (CR 805.10d,
+// #9159), so a teammate's blocker is company there.
 //
 // Nothing here forbids the creature; it forbids a declaration whose one
 // blocker it is. Two creatures that each can't block alone may block
@@ -40,6 +42,13 @@ import "github.com/google/uuid"
 //     defender completes would be illegal, so the creature is taken out
 //     of it before anything is announced, and the defender has declared
 //     no blocks.
+//
+// Under shared team turns the two players stage their halves one at a
+// time, so a lone blocker is accepted, and may be finished with, while a
+// teammate who is still declaring could give it the company it lacks
+// (blockCompanyMayComeLocked). When the last teammate who could finishes
+// without doing so, it is taken out; its controller, if they are still
+// declaring, may block some other way.
 
 // blockCompanionRuleLocked is the companion rule `c` prints (or has
 // been given through its catalog entry): "this creature can't block
@@ -90,8 +99,9 @@ func cantBlockAloneLocked(c *Card) bool {
 func CantBlockAlone(c *Card) bool { return cantBlockAloneLocked(c) }
 
 // blockCompanionsOfLocked counts the creatures other than `b` that
-// `b`'s controller blocks with in `assign` and that keep `b` company
-// under `r` (CR 802.4b: another player's blocker is no company).
+// `b`'s controller, or their teammate under shared team turns (CR
+// 805.10d), blocks with in `assign` and that keep `b` company under `r`
+// (CR 802.4b: another player's blocker is no company).
 //
 // Caller must hold g.mu (read or write). Reads only.
 func (g *Game) blockCompanionsOfLocked(b *Card, r companionRule, assign blockAssignment) int {
@@ -101,7 +111,7 @@ func (g *Game) blockCompanionsOfLocked(b *Card, r companionRule, assign blockAss
 			continue
 		}
 		c := findBattlefieldCard(g, id)
-		if c == nil || c.Controller != b.Controller {
+		if c == nil || !g.DefendsWith(b.Controller, c.Controller) {
 			continue
 		}
 		if r.countsAsCompanion(b, c) {
@@ -111,13 +121,76 @@ func (g *Game) blockCompanionsOfLocked(b *Card, r companionRule, assign blockAss
 	return n
 }
 
+// blockCompanyMayComeLocked reports whether teammates who are still
+// declaring could add the `missing` companions `b` lacks to `assign`
+// (CR 805.10d). `finishing` is a player to count as done. False at a
+// table without shared team turns. It reads each creature on its own, so
+// it can say yes to company that never comes; the completion settles that.
+//
+// Caller must hold g.mu with fresh layers. Reads only.
+func (g *Game) blockCompanyMayComeLocked(b *Card, r companionRule, assign blockAssignment, missing int, finishing uuid.UUID) bool {
+	if g.Turn.Step != StepDeclareBlockers {
+		return false
+	}
+	for _, q := range g.sharedTeammatesLocked(g.playerByIDLocked(b.Controller)) {
+		if q.Eliminated || q.ID == finishing || g.blockDeclarationDoneLocked(q.ID) {
+			continue
+		}
+		var free []*Card
+		for i := range g.Battlefield.Cards {
+			c := &g.Battlefield.Cards[i]
+			if len(assign[c.InstanceID]) == 0 && g.blockerEligibleLocked(c, q.ID) {
+				free = append(free, c)
+			}
+		}
+		attackers := g.defendedAttackersLocked(q.ID)
+		for _, c := range free {
+			if r.countsAsCompanion(b, c) && g.couldJoinBlockLocked(c, free, attackers, assign) {
+				if missing--; missing <= 0 {
+					return true
+				}
+			}
+		}
+	}
+	return false
+}
+
+// couldJoinBlockLocked reports whether `c`, with others of `free` where
+// the attacker takes more than one, could be added to `assign`.
+//
+// Caller must hold g.mu with fresh layers. Reads only.
+func (g *Game) couldJoinBlockLocked(c *Card, free, attackers []*Card, assign blockAssignment) bool {
+	counts := assign.blockerCounts()
+	for _, atk := range attackers {
+		if !g.CanBlockLocked(atk, c) {
+			continue
+		}
+		lo, _ := g.blockerBoundsLocked(atk)
+		decls := []BlockDeclaration{{Blocker: c.InstanceID, Attacker: atk.InstanceID}}
+		for _, o := range free {
+			if counts[atk.InstanceID]+len(decls) >= lo {
+				break
+			}
+			if o.InstanceID != c.InstanceID && g.CanBlockLocked(atk, o) {
+				decls = append(decls, BlockDeclaration{Blocker: o.InstanceID, Attacker: atk.InstanceID})
+			}
+		}
+		if g.blockCountRefusalLocked(atk, counts[atk.InstanceID]+len(decls), decls) == nil &&
+			g.blockLimitRefusalLocked(assign, withBlocks(assign, decls), decls) == nil {
+			return true
+		}
+	}
+	return false
+}
+
 // unmetBlockCompanionLocked is the first creature `seat` blocks with in
 // `assign`, in battlefield order, whose companion rule `assign` does
 // not meet, or nil: for "can't block alone", the one blocker of a
-// one-blocker declaration.
+// one-blocker declaration. A creature a teammate could still give company
+// is not one (blockCompanyMayComeLocked, which `finishing` is for).
 //
-// Caller must hold g.mu (read or write). Reads only.
-func (g *Game) unmetBlockCompanionLocked(seat uuid.UUID, assign blockAssignment) *Card {
+// Caller must hold g.mu (read or write) with fresh layers. Reads only.
+func (g *Game) unmetBlockCompanionLocked(seat uuid.UUID, assign blockAssignment, finishing uuid.UUID) *Card {
 	if g.Battlefield == nil {
 		return nil
 	}
@@ -130,7 +203,8 @@ func (g *Game) unmetBlockCompanionLocked(seat uuid.UUID, assign blockAssignment)
 		if !ok {
 			continue
 		}
-		if g.blockCompanionsOfLocked(c, r, assign) < r.need {
+		missing := r.need - g.blockCompanionsOfLocked(c, r, assign)
+		if missing > 0 && !g.blockCompanyMayComeLocked(c, r, assign, missing, finishing) {
 			return c
 		}
 	}
@@ -169,7 +243,7 @@ func (g *Game) blockAloneRefusalLocked(after blockAssignment, decls []BlockDecla
 			continue
 		}
 		seen = append(seen, b.Controller)
-		short := g.unmetBlockCompanionLocked(b.Controller, after)
+		short := g.unmetBlockCompanionLocked(b.Controller, after, uuid.Nil)
 		if short == nil {
 			continue
 		}
@@ -178,8 +252,12 @@ func (g *Game) blockAloneRefusalLocked(after blockAssignment, decls []BlockDecla
 			attacker = findBattlefieldCard(g, atks[0])
 		}
 		r, _ := blockCompanionRuleLocked(short)
+		label := blockCompanionLabel(r)
+		if label == "" && len(g.sharedTeammatesLocked(g.playerByIDLocked(short.Controller))) > 0 {
+			label = "another creature on your team also blocks"
+		}
 		return g.blockRefusedErrorLocked(attacker, short,
-			BlockRefusal{Reason: BlockReasonCantBlockAlone, Source: short.InstanceID, Label: blockCompanionLabel(r)})
+			BlockRefusal{Reason: BlockReasonCantBlockAlone, Source: short.InstanceID, Label: label})
 	}
 	return nil
 }
@@ -196,25 +274,84 @@ func blockCompanionLabel(r companionRule) string {
 	return ""
 }
 
-// takeOutLoneNotAloneBlockerLocked is the completion's half: while
-// `seat`'s staged declaration has a creature whose companion rule it
-// does not meet, that creature is taken out of combat before the
-// declaration is announced (CR 509.1b: the declaration it was in is
-// illegal). Taking one out can leave another short, so it repeats;
-// each pass removes a blocker, so it ends. Nothing was announced for
-// them yet, so nothing is taken back that anyone saw.
+// loneNotAloneBlockersLocked is the creatures in the staged block of
+// `seat` and, under shared team turns, of their teammate, whose companion
+// rule is not met once `seat` is done. Taking one out can leave another
+// short, so it repeats. A player whose blocks have been announced is left
+// alone.
+//
+// Caller must hold g.mu with fresh layers. Reads only.
+func (g *Game) loneNotAloneBlockersLocked(seat uuid.UUID) []uuid.UUID {
+	if CatalogBlockRules == nil || g.Battlefield == nil {
+		return nil
+	}
+	seats := []uuid.UUID{seat}
+	for _, q := range g.sharedTeammatesLocked(g.playerByIDLocked(seat)) {
+		if !g.blocksDeclared[q.ID] {
+			seats = append(seats, q.ID)
+		}
+	}
+	assign := g.currentBlockAssignmentLocked()
+	var out []uuid.UUID
+	for i := 0; i < len(seats); {
+		short := g.unmetBlockCompanionLocked(seats[i], assign, seat)
+		if short == nil {
+			i++
+			continue
+		}
+		left := assign[short.InstanceID]
+		out = append(out, short.InstanceID)
+		delete(assign, short.InstanceID)
+		if g.sharedTeamLocked() {
+			out = append(out, g.dropShortBlocksLocked(assign, left)...)
+		}
+		i = 0
+	}
+	return out
+}
+
+// dropShortBlocksLocked removes from `assign`, and returns, the creatures
+// blocking those of `attackers` left with fewer blockers than they need
+// (CR 509.1b): Orcish Conscripts and one other on a creature with menace,
+// once the Conscripts are out.
+//
+// Caller must hold g.mu with fresh layers. Reads only.
+func (g *Game) dropShortBlocksLocked(assign blockAssignment, attackers []uuid.UUID) []uuid.UUID {
+	var out []uuid.UUID
+	for _, atk := range attackers {
+		n := assign.blockerCounts()[atk]
+		if lo, _ := g.blockerBoundsLocked(findBattlefieldCard(g, atk)); n >= lo {
+			continue
+		}
+		for i := range g.Battlefield.Cards {
+			c := &g.Battlefield.Cards[i]
+			if assign.has(c.InstanceID, atk) && !g.blocksDeclared[c.Controller] {
+				out = append(out, c.InstanceID)
+				delete(assign, c.InstanceID)
+			}
+		}
+	}
+	return out
+}
+
+// takeOutLoneNotAloneBlockerLocked is the completion's half: as `seat`
+// finishes, each creature loneNotAloneBlockersLocked names is taken out of
+// combat before the declaration is announced (CR 509.1b: the declaration
+// it was in is illegal). `ownOnly` leaves a teammate's for the completion:
+// the finish verb runs it before pricing `seat`'s own blocks, and may
+// still be refused. Nothing was announced for them yet, so no event or
+// trigger is taken back.
 //
 // Caller must hold g.mu in write mode.
-func (g *Game) takeOutLoneNotAloneBlockerLocked(seat uuid.UUID) {
-	if CatalogBlockRules == nil || g.Battlefield == nil {
-		return
+func (g *Game) takeOutLoneNotAloneBlockerLocked(seat uuid.UUID, ownOnly bool) {
+	if g.sharedTeamLocked() {
+		// What a teammate could still block with reads the layers.
+		g.RecomputeLayersIfStaleLocked()
 	}
-	for {
-		short := g.unmetBlockCompanionLocked(seat, g.currentBlockAssignmentLocked())
-		if short == nil {
-			return
+	for _, id := range g.loneNotAloneBlockersLocked(seat) {
+		if c := findBattlefieldCard(g, id); c != nil && (!ownOnly || c.Controller == seat) {
+			g.removeFromCombatLocked(c)
 		}
-		g.removeFromCombatLocked(short)
 	}
 }
 

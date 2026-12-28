@@ -1,6 +1,12 @@
 import { get, type Writable } from "svelte/store";
 import { recordClientError } from "./clientErrors";
-import { OFFLINE_ERROR_CODE, offlineSendMessage, REWIND_NOTICE } from "./connectionBanner";
+import {
+  OFFLINE_ERROR_CODE,
+  offlineSendMessage,
+  REWIND_NOTICE,
+  UNANSWERED_ERROR_CODE,
+  UNANSWERED_MESSAGE,
+} from "./connectionBanner";
 import { describeThrown, guardedWritable } from "./guardedStore";
 import { redactSecrets, redactURL } from "./redact";
 import {
@@ -13,11 +19,13 @@ import {
   TABLE_ERROR_NOTICE,
 } from "./session";
 import {
+  CHAT_BOT_NOTICE,
   PROTOCOL_VERSION,
   uuid,
   type ActionType,
   type Frame,
   type PingPayload,
+  type SeatUsePayload,
   type VisibilityPayload,
   type PongPayload,
   type ErrorPayload,
@@ -58,13 +66,20 @@ import { shareUnchanged } from "./shareUnchanged";
 //     is now somebody else's: a guest's at another table, usually.
 //   - "seat_elsewhere": the person's seat is still theirs, but another
 //     tab took the shared session again after this one took it back.
+//   - "watch_lost", "admin_lost" (#9242): "no_seat" for someone who was
+//     watching, or viewing as an admin, and never had one.
 // retryNow still dials from any of them.
+//
+// "removed" (#9243) needs no question: the server's close says the host
+// removed this seat or watcher, and no dial will be accepted again.
 export type StoppedByServer =
   | "table_closed"
   | "table_missing"
   | "no_seat"
   | "seat_lost"
-  | "seat_elsewhere";
+  | "seat_elsewhere"
+  | "watch_lost"
+  | "admin_lost";
 
 export type ConnectionStatus =
   | "connecting"
@@ -72,6 +87,7 @@ export type ConnectionStatus =
   | "reconnecting"
   | "disconnected"
   | "session_ended"
+  | "removed"
   | StoppedByServer;
 
 export type LogDirection = "sent" | "received" | "error" | "info";
@@ -182,6 +198,11 @@ export const DEAD_SESSION_CHECK_AFTER_FAILURES = 3;
 export const CLOSE_NORMAL = 1000;
 export const CLOSE_GOING_AWAY = 1001;
 
+// SESSION_REVOKED_REASON is the server's reason on the 1000 it closes a
+// person's sockets with when they sign out everywhere or an admin revokes
+// their sessions (ws.SessionRevokedReason).
+export const SESSION_REVOKED_REASON = "session revoked";
+
 // isTerminalClose reports whether a server-initiated close means "stop
 // dialling" (ADR 0044 decision 2).
 //
@@ -202,6 +223,16 @@ export function isTerminalClose(code: number): boolean {
   return code === CLOSE_NORMAL;
 }
 
+// RESENT_ACTIONS are sent again by the client once it is back: a setting on
+// every connection, a sideboarding deck by its sheet (#9130), the play-or-draw choice by
+// PlayFirstPick (#9374). So a lost one is no news to the player.
+const RESENT_ACTIONS: ReadonlySet<ActionType> = new Set<ActionType>([
+  "set_auto_answers",
+  "set_trigger_order_preference",
+  "set_match_deck",
+  "choose_play_first",
+]);
+
 // CLOSE_ADMIN_MODE_CHANGED is the server's close when a person's admin
 // mode was switched (or lapsed) and this socket's admin bit is now wrong
 // (ADR 0112 §2 item 5, hub.RebindUserSessions). It is not terminal, but
@@ -219,6 +250,7 @@ export const CLOSE_ADMIN_MODE_CHANGED = 4001;
 // code keeps a local timeout on the ordinary retry path; 1000 is terminal.
 const HEARTBEAT_INTERVAL_MS = 5_000;
 const HEARTBEAT_TIMEOUT_MS = HEARTBEAT_INTERVAL_MS * 2;
+const HEARTBEAT_LATE_MS = 1_000;
 const CLOSE_HEARTBEAT_TIMEOUT = 4002;
 
 // DIAL_TIMEOUT_MS is how long one dial may go without opening before it
@@ -356,6 +388,15 @@ export class GameClient {
     // pickers). Absent for a client-side error (offline).
     replyTo?: string;
   } | null> = guardedWritable(null, "lastError");
+  // droppedFrames is published with the first snapshot after a reconnect:
+  // the ids of the action frames the old socket died without an answer to
+  // (no ack, no error). Each may or may not have reached the table. A new
+  // set every time, empty when nothing was in flight, and null before the
+  // first reconnect.
+  readonly droppedFrames: Writable<ReadonlySet<string> | null> = guardedWritable(
+    null,
+    "droppedFrames",
+  );
   // reconnectAttempt is how many automatic reconnects have been
   // scheduled since the last successful open, and 0 whenever the
   // socket is up or the client was torn down deliberately. The ladder
@@ -373,6 +414,16 @@ export class GameClient {
     null,
     "rewindNotice",
   );
+  // usedElsewhere is true while another tab or device of this seat is the
+  // one a person used last, so this one passes nothing by itself (#9317,
+  // seatUse.ts). False until the server says so.
+  readonly usedElsewhere: Writable<boolean> = guardedWritable(false, "usedElsewhere");
+  // tab names this page to the server, across its reconnects. It is kept
+  // nowhere else: a reload is a new name.
+  private readonly tab = uuid();
+  private usedAt: number | null = null;
+  // freshSocket is true from an open until its first snapshot.
+  private freshSocket = false;
   private errorClearTimer: ReturnType<typeof setTimeout> | null = null;
   private rewindNoticeClearTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -387,6 +438,10 @@ export class GameClient {
   // for good (#8777).
   private stopWake: (() => void) | null = null;
   private lastInboundAt = 0;
+  // pingUnanswered is whether a heartbeat ping went out with nothing back
+  // since, and lastBeatAt is when the heartbeat last ran.
+  private pingUnanswered = false;
+  private lastBeatAt = 0;
   // highestSeq tracks the largest `seq` seen so far, WITHIN the
   // current restore generation (#523, ADR 0044 decision 5). The
   // protocol guarantees seq is monotonically non-decreasing only
@@ -442,6 +497,12 @@ export class GameClient {
   // the ladder.
   private refusalCheck: RefusalCheck | null = null;
   private refusalCheckInFlight = false;
+  // unanswered holds the action frames sent on this socket that the server
+  // has neither acked nor refused, and whether losing one is worth telling
+  // the player. dropped is the last socket's, from the reconnect until its
+  // first snapshot.
+  private unanswered = new Map<string, { tell: boolean }>();
+  private dropped: Map<string, { tell: boolean }> | null = null;
   // actionsSent counts action frames that left the socket. A timed
   // bluff (#1307) reads it to tell whether the viewer did anything
   // while it was waiting, whichever of the many send paths they used.
@@ -574,11 +635,16 @@ export class GameClient {
     socket.addEventListener("open", () => {
       if (!isCurrent()) return;
       opened = true;
+      this.freshSocket = true;
       this.clearDialTimeout();
       this.status.set("connected");
       this.clearOfflineError();
       this.resetReconnectAttempts();
       this.startHeartbeat(socket);
+      if (this.generation !== null) {
+        this.dropped = new Map([...(this.dropped ?? []), ...this.unanswered]);
+        this.unanswered.clear();
+      }
       // ADR 0162 §2: once on connect, so the server knows from the
       // start whether this tab is in front.
       this.sendVisibility(socket);
@@ -610,6 +676,7 @@ export class GameClient {
       // Any inbound frame proves the connection is alive, even if its
       // contents are malformed or not a frame this client understands.
       this.lastInboundAt = Date.now();
+      this.pingUnanswered = false;
       this.handleMessage(ev.data);
     });
 
@@ -625,22 +692,31 @@ export class GameClient {
       // one, so it takes the retry ladder like any other drop.
       this.socket = null;
       if (isTerminalClose(ev.code)) {
-        // #2785: the host removed this seat. Say so, rather than leave a
-        // "disconnected" banner offering a reconnect that would be refused.
-        if (ev.reason === SEAT_REMOVED_MESSAGE) removedNotice.set(REMOVED_NOTICE);
-        // ADR 0244: the server closed this table after an error on it.
-        if (ev.reason === TABLE_ERROR_MESSAGE) removedNotice.set(TABLE_ERROR_NOTICE);
         this.append(
           "info",
           `socket closed by server (${ev.code}${ev.reason ? `: ${ev.reason}` : ""})`,
         );
+        switch (ev.reason) {
+          // #2785, #9243: the host removed this seat or this watcher.
+          case SEAT_REMOVED_MESSAGE:
+            removedNotice.set(REMOVED_NOTICE);
+            this.stopOn("removed");
+            return;
+          // ADR 0244: the server closed this table after an error on it,
+          // and answers for it as for any table it doesn't have loaded.
+          case TABLE_ERROR_MESSAGE:
+            removedNotice.set(TABLE_ERROR_NOTICE);
+            this.stopOn("table_missing");
+            return;
+          case SESSION_REVOKED_REASON:
+            this.stopOn("session_ended");
+            return;
+        }
         this.status.set("disconnected");
         // #5082: archiving a table closes its sockets with this same
         // 1000 as deleting one does. Ask which it was, so a closed table
         // says so instead of offering a Reconnect that would be refused.
-        if (ev.reason !== SEAT_REMOVED_MESSAGE && ev.reason !== TABLE_ERROR_MESSAGE) {
-          this.checkRefusal(false);
-        }
+        this.checkRefusal(false);
         return;
       }
       this.append("info", `socket closed (${ev.code}${ev.reason ? `: ${ev.reason}` : ""})`);
@@ -725,6 +801,7 @@ export class GameClient {
   private startHeartbeat(socket: WebSocket): void {
     this.stopHeartbeat();
     this.lastInboundAt = Date.now();
+    this.pingUnanswered = false;
 
     if (typeof document !== "undefined") {
       this.visibilityChangeHandler = () => {
@@ -770,6 +847,7 @@ export class GameClient {
     ) {
       return;
     }
+    this.lastBeatAt = Date.now();
     this.heartbeatTimer = setInterval(() => this.checkHeartbeat(socket), HEARTBEAT_INTERVAL_MS);
   }
 
@@ -784,8 +862,17 @@ export class GameClient {
       return;
     }
 
-    const silenceMs = Date.now() - this.lastInboundAt;
-    if (silenceMs >= HEARTBEAT_TIMEOUT_MS) {
+    const now = Date.now();
+    // A beat that ran late was held up by a busy page, and a pong may be
+    // waiting behind it, so it gives the ping one more beat.
+    const late = now - this.lastBeatAt > HEARTBEAT_INTERVAL_MS + HEARTBEAT_LATE_MS;
+    this.lastBeatAt = now;
+    const silenceMs = now - this.lastInboundAt;
+    // Silence alone proves nothing: a pong that lands just after a beat
+    // leaves the next one under the interval, with no ping sent, and the
+    // one after that at the timeout. Only an unanswered ping is a dead
+    // server.
+    if (silenceMs >= HEARTBEAT_TIMEOUT_MS && this.pingUnanswered && !late) {
       this.stopHeartbeat();
       this.socket = null;
       socket.close(CLOSE_HEARTBEAT_TIMEOUT, "heartbeat timeout");
@@ -794,6 +881,7 @@ export class GameClient {
       return;
     }
     if (silenceMs >= HEARTBEAT_INTERVAL_MS) {
+      this.pingUnanswered = true;
       this.sendPing("heartbeat");
     }
   }
@@ -915,7 +1003,7 @@ export class GameClient {
   // closes any live socket the same way disconnect() does, so a close
   // event that socket still delivers is ignored (isCurrent() is keyed off
   // `this.socket`) rather than scheduling one more reconnect.
-  private stopOn(status: StoppedByServer | "session_ended"): void {
+  private stopOn(status: StoppedByServer | "session_ended" | "removed"): void {
     this.cancelReconnect();
     this.clearDialTimeout();
     this.stopWatchingForWake();
@@ -999,6 +1087,28 @@ export class GameClient {
     this.snapshot.set(null);
     this.lastSeq.set(0);
     this.lastAck.set(null);
+    this.unanswered.clear();
+    this.dropped = null;
+    this.droppedFrames.set(null);
+  }
+
+  // awaitingAnswer reports whether the server has yet to answer this action
+  // frame. False once it is acked or refused, or given up as dropped.
+  awaitingAnswer(id: string): boolean {
+    return this.unanswered.has(id) || (this.dropped?.has(id) ?? false);
+  }
+
+  // settleDropped runs once the first snapshot after a reconnect is on
+  // screen. The board now shows which of the dropped actions landed.
+  private settleDropped(): void {
+    const dropped = this.dropped;
+    if (!dropped) return;
+    this.dropped = null;
+    this.droppedFrames.set(new Set(dropped.keys()));
+    const told = [...dropped].filter(([, d]) => d.tell).at(-1);
+    if (!told) return;
+    this.append("error", `${dropped.size} action(s) unanswered when the socket dropped`);
+    this.raiseError(UNANSWERED_ERROR_CODE, UNANSWERED_MESSAGE, { replyTo: told[0] });
   }
 
   disconnect(): void {
@@ -1035,6 +1145,12 @@ export class GameClient {
   private failSend(what: string, wire = what): void {
     this.append("error", `not connected: ${wire} not sent`);
     this.raiseError(OFFLINE_ERROR_CODE, offlineSendMessage(what));
+  }
+
+  // notSent says "your last action was not sent" for one the board stopped
+  // before it reached sendAction, because the table is not live (#9498).
+  notSent(): void {
+    this.failSend("last action");
   }
 
   // raiseError publishes to the toast store and (re)starts the
@@ -1100,11 +1216,29 @@ export class GameClient {
       v: PROTOCOL_VERSION,
       kind: "visibility",
       id: uuid(),
-      payload: { visible: !document.hidden },
+      payload: {
+        visible: !document.hidden,
+        tab: this.tab,
+        idle_ms: this.usedAt === null ? undefined : Math.max(0, Date.now() - this.usedAt),
+      },
     };
     const wire = JSON.stringify(frame);
     socket.send(wire);
     this.recordFrame("out", frame, wire);
+  }
+
+  // noteUse records that a person did something on this page (#9317). On a
+  // page that was not the one in use it tells the server and takes over at
+  // once, and returns true. The frame goes out ahead of whatever the click
+  // or key sends, on the same socket.
+  noteUse(): boolean {
+    this.usedAt = Date.now();
+    if (!get(this.usedElsewhere)) return false;
+    // Offline, the use is told with the next open.
+    if (!this.socket || this.socket.readyState !== WebSocket.OPEN) return false;
+    this.usedElsewhere.set(false);
+    this.sendVisibility(this.socket);
+    return true;
   }
 
   sendPing(msg: string): void {
@@ -1190,6 +1324,8 @@ export class GameClient {
     };
     const wire = JSON.stringify(frame);
     this.socket.send(wire);
+    // An automatic pass (ifSeq) is decided again after a reconnect.
+    this.unanswered.set(id, { tell: ifSeq === undefined && !RESENT_ACTIONS.has(type) });
     this.sentActions++;
     this.actionCount.set(this.sentActions);
     this.recordFrame("out", frame, wire);
@@ -1286,11 +1422,19 @@ export class GameClient {
         // client saw. `highestSeq` here is still the PRE-this-frame
         // watermark (it is not reset on open any more, see the "open"
         // listener above), so it is exactly "the highest seq this
-        // client held" the owner decision asks for.
-        if (generationChanged && p.seq < this.highestSeq) {
+        // client held" the owner decision asks for. It is compared with
+        // where the table came back, not where it is now: whoever
+        // reconnected first may have played on past it already.
+        if (generationChanged && (p.restored_seq ?? p.seq) < this.highestSeq) {
           this.raiseRewindNotice();
         }
         this.generation = p.generation;
+        // #9317: a new connection is the one in use until it is told
+        // otherwise, which follows this frame if it comes at all.
+        if (this.freshSocket) {
+          this.freshSocket = false;
+          this.usedElsewhere.set(false);
+        }
 
         // Log the frame BEFORE applying it. #266: with the log line
         // last, a frame whose application throws is never logged, so
@@ -1304,10 +1448,18 @@ export class GameClient {
           `snapshot seq=${p.seq} generation=${p.generation} turn=${p.game?.turn?.number} seat=${p.game?.turn?.active_seat} step=${p.game?.turn?.step}`,
         );
         this.highestSeq = p.seq;
+        // The next game of a match is at the same table. What was said
+        // about the last one, "any player can undo this" included, is over.
+        // A notice is about the seat, is sent once and still holds.
+        const played = get(this.snapshot)?.match?.game;
+        if (played && played !== p.game?.match?.game) {
+          this.chat.update((lines) => lines.filter((m) => m.kind === CHAT_BOT_NOTICE));
+        }
         // Unchanged cards, seats and log lines keep their identity, so only
         // what changed re-renders.
         this.snapshot.set(p.game ? shareUnchanged(get(this.snapshot), p.game) : p.game);
         this.lastSeq.set(p.seq);
+        this.settleDropped();
         break;
       }
       case "chat": {
@@ -1317,9 +1469,9 @@ export class GameClient {
           break;
         }
         const msg: ChatMessage = {
-          // A server that sends no id (#3619) must not give every line the
-          // same key: the chat feed is a keyed each.
-          id: frame.id || uuid(),
+          // The feed is a keyed each, and the id is the sender's own: none
+          // (#3619), or one it has used before, must not stop the board.
+          id: frame.id && !get(this.chat).some((m) => m.id === frame.id) ? frame.id : uuid(),
           authorID: p.author_id ?? "",
           authorName: p.author_name,
           text: p.text,
@@ -1340,6 +1492,7 @@ export class GameClient {
         // snapshot, so there is nothing to apply; the browser only
         // records it, so it is not an unknown kind.
         const p = frame.payload as AckPayload | undefined;
+        this.unanswered.delete(frame.id);
         if (p && typeof p.seq === "number" && frame.id) {
           this.lastAck.set({ id: frame.id, seq: p.seq });
         }
@@ -1349,8 +1502,19 @@ export class GameClient {
         );
         break;
       }
+      case "seat_use": {
+        const here = (frame.payload as SeatUsePayload | undefined)?.here;
+        if (typeof here !== "boolean") break;
+        this.append("info", here ? "auto-pass runs here" : "auto-pass runs on another device");
+        this.usedElsewhere.set(!here);
+        break;
+      }
       case "error": {
         const p = frame.payload as ErrorPayload | undefined;
+        // An error with no id (a contained server panic) names no frame, so
+        // nothing sent before it can be waited for.
+        if (frame.id) this.unanswered.delete(frame.id);
+        else this.unanswered.clear();
         const code = p?.code ?? "?";
         const message = p?.message ?? "?";
         // A newcomer turned away at the connection cap (ADR 0148): the

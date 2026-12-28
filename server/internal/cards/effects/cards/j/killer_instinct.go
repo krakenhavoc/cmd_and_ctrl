@@ -40,22 +40,28 @@ func init() {
 					if !ok || !c.IsCreature() {
 						return nil
 					}
-					entered, err := g.PutFromLibraryOntoBattlefieldForEffect(revealed[0], game.LibraryEntryOptions{Controller: ctx.Controller()})
-					if err != nil || entered == uuid.Nil {
-						return err
-					}
-					if err := (effects.GrantKeywordUntilEOT{Target: entered, Keywords: []string{"haste"},
-						Label: "Killer Instinct — the creature gains haste until end of turn"}).Apply(ctx); err != nil {
-						return err
-					}
-					return effects.ScheduleDelayedTrigger{
-						At:         game.StepEnd,
-						Controller: ctx.Controller(),
-						Label:      "Killer Instinct — sacrifice the creature",
-						Cards:      []uuid.UUID{entered},
-						Body:       effects.SacrificeListedCardsBody,
-					}.Apply(ctx)
+					return g.PutOntoBattlefieldTogetherKeyedForEffect([]game.BatchEntry{{CardID: revealed[0], From: game.ZoneLibrary}},
+						game.ZoneEntryOptions{Controller: ctx.Controller()}, ctx.ItemTail(killerInstinctEntered))
 				}),
 		},
 	})
 }
+
+// killerInstinctEntered gives the creature haste and schedules its sacrifice
+// once it has entered. An on-disk key.
+var killerInstinctEntered = effects.EnteredTail("killer-instinct/entered", func(ctx *effects.Context, entered uuid.UUID, _ game.TailOutcome) error {
+	if !effects.OnBattlefield(ctx.Game, entered) {
+		return nil
+	}
+	if err := (effects.GrantKeywordUntilEOT{Target: entered, Keywords: []string{"haste"},
+		Label: "Killer Instinct — the creature gains haste until end of turn"}).Apply(ctx); err != nil {
+		return err
+	}
+	return effects.ScheduleDelayedTrigger{
+		At:         game.StepEnd,
+		Controller: ctx.Controller(),
+		Label:      "Killer Instinct — sacrifice the creature",
+		Cards:      []uuid.UUID{entered},
+		Body:       effects.SacrificeListedCardsBody,
+	}.Apply(ctx)
+})

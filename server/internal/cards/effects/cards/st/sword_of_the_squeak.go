@@ -49,10 +49,8 @@ func init() {
 				}
 				return false
 			},
-			Key: "Sword of the Squeak — attach to the creature",
-			Effect: func(g *game.Game, item *game.StackItem) error {
-				return effects.AttachSourceTo(g, item, item.Trigger.Event.CardID)
-			},
+			Key:            "Sword of the Squeak — attach to the creature",
+			Effect:         effects.AttachThisToTheTriggeringCreature,
 			OptionalPrompt: &game.TriggerOptionalPrompt{Question: "Sword of the Squeak — attach it to the creature?"},
 		}},
 		Activated: []effects.ActivatedAbility{effects.EquipAbility("{2}")},

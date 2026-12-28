@@ -1,0 +1,2 @@
+date,tool,rev,table,seats,games,estimate,note
+2026-12-27T13:26:06Z,strength,feat/bot-r11-bot230-1@57859fbb794d,"esper-control,azorius-counters,mono-black-aristocrats,golgari-reanimator;mardu-vampires,otc-most-wanted,blc-peace-offering,esper-control",4,64,0,heuristic vs heuristic-without:SweepCommanderRecast+WipeReserveThinsOnBoards

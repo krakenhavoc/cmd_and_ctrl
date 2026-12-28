@@ -219,22 +219,22 @@ func B40DrainEachOpponent(n int) Effect {
 // The power check happens here, at RESOLUTION, because that is where
 // the printed text puts it — after the effect clause rather than as
 // an intervening-if. So Vincent can be pumped in response and the
-// spillover happens; a Vincent who has shrunk, or who has left the
-// battlefield and has no power to read at all, does nothing.
+// spillover happens, and a Vincent who has shrunk does nothing. Once he
+// has left the battlefield the power is the one he last had there
+// (CR 608.2h).
 //
-// CurrentPower(), not Effective().Power (#1281): the gate is "if its
-// power is 7 or greater", and Effective().Power excludes +1/+1 / -1/-1
+// Counters are in that power (#1281): the gate is "if its power is 7 or
+// greater", and Effective().Power excludes +1/+1 / -1/-1
 // counters, so a Vincent pumped by counters rather than by an anthem
 // never reached the threshold.
 func B40ChaosSpillover(g *game.Game, item *game.StackItem, hit uuid.UUID, amount, minPower int) error {
 	if amount <= 0 {
 		return nil
 	}
-	src, ok := g.LookupCardForEffect(item.SourceCardID)
-	if !ok || src.CurrentPower() < minPower {
+	ctx := NewContext(g, item)
+	if SourcePowerNow(ctx) < minPower {
 		return nil
 	}
-	ctx := NewContext(g, item)
 	return ctx.Game.DamageInstanceForEffect(func() error {
 		for _, opp := range ctx.Opponents() {
 			if opp == hit {

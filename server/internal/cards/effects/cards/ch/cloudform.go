@@ -18,6 +18,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "2b9384a0-db2d-49e2-b121-6b81a0d77722",
 		Name:         "Cloudform",
+		Purpose:      game.Purpose{FaceDown: 1},
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Cloudform — it becomes an Aura; manifest the top card of your library and attach it",

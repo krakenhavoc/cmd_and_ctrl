@@ -24,7 +24,9 @@
   import { chooseDelveForMe, delveLimit, delveOptionIDs } from "../../delve";
   import type { CardView } from "../../protocol";
   import { cancelAction, confirmAction } from "../../dock";
+  import { zoomKey } from "../../touchInspect";
   import DockSheet from "./DockSheet.svelte";
+  import PickDropNote from "./PickDropNote.svelte";
 
   interface Props {
     gameID: string;
@@ -119,6 +121,7 @@
     <p class="prompt-hint sub">
       Each card you exile from your graveyard pays for {"{1}"} of the generic mana.
     </p>
+    <PickDropNote bind:chosen {options} />
     {#if limit === 0}
       <p class="prompt-hint error">
         There is no generic mana left to delve — exile nothing and continue.
@@ -130,6 +133,7 @@
             <button
               type="button"
               class="prompt-opt"
+              use:zoomKey={c}
               class:on={chosen.includes(c.instance_id)}
               disabled={full && !chosen.includes(c.instance_id)}
               aria-pressed={chosen.includes(c.instance_id)}

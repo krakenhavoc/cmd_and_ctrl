@@ -1,6 +1,8 @@
 package cardshu
 
 import (
+	"github.com/google/uuid"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
@@ -31,14 +33,14 @@ func init() {
 			effects.ModeDoing("Return up to two target creatures to their owners' hands.",
 				effects.TargetCreature("up to two target creatures").WithCount(0, 2),
 				func(_ *game.StackItem, ctx *effects.Context, occ int) error {
+					var ids []uuid.UUID
 					for _, t := range ctx.ModeTargets(occ) {
 						if t.Kind != game.TargetCard {
 							continue
 						}
-						if err := (effects.BounceToHand{Target: t.ID}).Apply(ctx); err != nil {
-							return err
-						}
+						ids = append(ids, t.ID)
 					}
+					ctx.Game.BounceCardsToHandForEffect(ids)
 					return nil
 				}),
 			effects.ModeWithPurpose(effects.ModeDoing("Scry 2, then draw two cards.", nil,

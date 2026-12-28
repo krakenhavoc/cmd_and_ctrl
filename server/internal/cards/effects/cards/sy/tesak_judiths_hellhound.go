@@ -21,7 +21,10 @@ import (
 // twice (CR 113.2c). "Creatures you control with counters on them" is
 // any kind of counter, Tesak included. The mana is counted as the
 // trigger resolves, every attacking creature whoever controls it, and
-// empties with the pool at the end of the step (CR 106.4).
+// empties with the pool at the end of the step (CR 106.4). The row
+// declares that count (AddManaForEachAttacker), so a batch it sits in with
+// triggers that change no attacker goes on without a trigger-order prompt
+// (#8729).
 //
 // No simplification.
 func init() {
@@ -35,13 +38,7 @@ func init() {
 			effects.CreaturesYouControlWithCountersHave("", false, "haste"),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverThisAttacks("Tesak, Judith's Hellhound — add {R} for each attacking creature", func(g *game.Game, item *game.StackItem) error {
-				n := len(effects.B26AttackingCreatures(g))
-				if n == 0 {
-					return nil
-				}
-				return effects.AddMana{Player: item.Controller, Amount: effects.ManaN(n, "R")}.Apply(effects.NewContext(g, item))
-			}),
+			effects.WheneverThisAttacks("Tesak, Judith's Hellhound — add {R} for each attacking creature", effects.Do(effects.AddManaForEachAttacker{Color: "R"})),
 		},
 	})
 }

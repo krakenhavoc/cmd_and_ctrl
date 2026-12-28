@@ -33,6 +33,7 @@
   import {
     LONG_PRESS_MS,
     LONG_PRESS_SLOP_PX,
+    isZoomKey,
     isZoomPinned,
     pinZoom,
     togglePinnedZoom,
@@ -1064,7 +1065,7 @@
   function handleKeydown(ev: KeyboardEvent): void {
     // #3338: Z reads the focused card, the keyboard's way to the zoom a
     // mouse gets by resting on it. Z again, Escape, or a click closes it.
-    if ((ev.key === "z" || ev.key === "Z") && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {
+    if (isZoomKey(ev)) {
       if (ev.target !== ev.currentTarget || showBack) return;
       ev.preventDefault();
       ev.stopPropagation();
@@ -2430,7 +2431,7 @@
     top: auto;
     bottom: 3px;
     left: 3px;
-    color: var(--accent);
+    color: var(--accent-strong);
     background: rgba(60, 44, 0, 0.85);
     border: 1px solid rgba(200, 168, 106, 0.7);
   }
@@ -2929,5 +2930,28 @@
   .card:focus-visible {
     outline: 2px solid var(--accent-strong);
     outline-offset: 4px;
+  }
+  /* Forced colours drop every box-shadow above, so the state is drawn as a
+     border inside the frame, a different line for each: the outline is
+     already the ready, target-of-a-spell or focus ring. */
+  @media (forced-colors: active) {
+    .card:is(.selected, .targetable, .picked, .attacking, .blocking)::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      border-radius: inherit;
+      pointer-events: none;
+      border: 6px double CanvasText;
+    }
+    .card.blocking::after {
+      border: 5px dotted CanvasText;
+    }
+    .card.targetable::after {
+      border: 4px dashed Highlight;
+    }
+    .card:is(.selected, .picked)::after {
+      border: 5px solid Highlight;
+    }
   }
 </style>

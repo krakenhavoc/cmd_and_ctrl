@@ -13,15 +13,16 @@ import (
 //	 player gets an additional upkeep step after this step."
 //
 // "First upkeep each turn" is the step ordinal (the added upkeeps are
-// later ones, so the Haze does not feed on itself). The extra upkeep is
-// CR 500.10: a beginning phase of its own holding only the upkeep step,
-// and it is added only on that player's own turn (CR 500.10a, "that
-// player gets").
+// later ones, so the Haze does not feed on itself). "After this step" is
+// CR 500.9: the extra upkeep comes directly after this one, before the draw
+// step. The step in progress is that player's own upkeep, so the step is
+// always added to their turn.
 func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "daff0e7b-08f2-435f-97b9-9b000e94ffa8",
 		Name:         "Paradox Haze",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Aura: game.AuraBenefit, EnchantedPlayerUpkeeps: 1},
 		Targets:      effects.EnchantPlayer(),
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventBeginUpkeep, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
@@ -29,12 +30,7 @@ func init() {
 					g.IsFirstStepOfItsKindForEffect()
 			}, "Paradox Haze — that player gets an additional upkeep step after this step",
 				func(g *game.Game, item *game.StackItem) error {
-					if item.Trigger == nil {
-						return nil
-					}
-					player := item.Trigger.Event.Actor
-					g.AddUpkeepStepsAfterThisPhaseForEffect(item.SourceCardID, player, 1)
-					return nil
+					return effects.AddStepAfterThisStep{Step: game.StepUpkeep}.Apply(effects.NewContext(g, item))
 				}),
 		},
 	})

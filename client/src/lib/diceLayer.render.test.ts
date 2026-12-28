@@ -197,6 +197,20 @@ describe("the dice layer", () => {
     expect(groups(r.container)).toHaveLength(0);
   });
 
+  it("is still when only the device asks for less motion", () => {
+    vi.stubGlobal("matchMedia", (q: string) => ({ matches: q.includes("reduced-motion: reduce") }));
+    try {
+      const r = mountLayer([]);
+      r.setProps({ view: viewWith([roll(5, 1, [14])]) });
+      const [g] = groups(r.container);
+      expect(g.dataset.dicePhase).toBe("hold");
+      expect(g.querySelector(".die")?.getAttribute("data-face")).toBe("14");
+      expect(announcer(r.container).textContent).toContain("14");
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it("is still with the master switch off, even with the dice toggle on", () => {
     updateSettings("animations", "enabled", false);
     const r = mountLayer([]);

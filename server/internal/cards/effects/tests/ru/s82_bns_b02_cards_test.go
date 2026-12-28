@@ -65,7 +65,7 @@ func TestS82BnsB02JourneyToNowhereExilesAndReturnsOnLeaving(t *testing.T) {
 		t.Fatal("the creature is not exiled")
 	}
 	g.WithWriteLock(func() { _ = g.DestroyPermanentForEffect(journey) })
-	g.RunStateChecksForTest()
+	effectstest.PassPriorityAroundTable(t, g) // the return is a trigger
 	back := 0
 	g.ReadSnapshot(func() {
 		for _, c := range g.Battlefield.Cards {

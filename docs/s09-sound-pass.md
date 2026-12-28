@@ -101,6 +101,9 @@ Each existing GSAP / state seam fires one `play(...)` call:
 - Mute toggle (🔊/🔇) lives in the left `.toolbar-group` of
   `Game.svelte` — wired to the `audio.muted` setting
   (`toggleMutedSetting()` in `settings.ts`), which mutes the music too.
+- The mute and the volumes are one per browser, like every setting: a change in
+  one tab reaches the site's other open tabs at once (`followStored` in
+  `settings.ts`).
 
 ### Verification — ✅ done
 - Manual 2-player walkthrough confirmed cues fire on the correct

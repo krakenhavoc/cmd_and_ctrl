@@ -21,8 +21,8 @@ func init() {
 		OracleID:     "0df0503b-25e7-499b-a703-a867f2da790c",
 		Name:         "Nature's Revolt",
 		Completeness: effects.CompletenessFull,
-		Static: []game.StaticAbility{
-			{
+		Static: effects.OnePrintedEffect("All lands are 2/2 creatures that are still lands.",
+			game.StaticAbility{
 				Label:     "All lands are creatures that are still lands.",
 				Layer:     game.Layer4Type,
 				AppliesTo: naturesRevoltApplies,
@@ -32,7 +32,7 @@ func init() {
 					}
 				},
 			},
-			{
+			game.StaticAbility{
 				Label:     "All lands have base power and toughness 2/2.",
 				Layer:     game.Layer7PT,
 				SubLayer:  game.SubLayer7B_Set,
@@ -41,7 +41,7 @@ func init() {
 					c.Power, c.Toughness = 2, 2
 				},
 			},
-		},
+		),
 	})
 }
 

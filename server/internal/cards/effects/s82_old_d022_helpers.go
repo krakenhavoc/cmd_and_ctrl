@@ -9,10 +9,12 @@ import (
 // s82_old_d022_helpers.go — Odyssey, gap batch d022 (#5613): Spiritualize and
 // Steam Vines.
 
-// OldD022SpiritualizeCondition is "whenever target creature deals damage": the
+// Spiritualize's retired condition, kept with its body below for a delayed
+// trigger restored from an older save (GainThatMuchWheneverItDealsDamageThisTurn
+// replaced them): "whenever target creature deals damage", once per event. The
 // damage event's source is the creature named in the delayed trigger's
 // parameters as the object it was (CR 400.7), and the damage is more than zero.
-var OldD022SpiritualizeCondition = game.DelayedCondition("damage/old-d022-the-named-creature-deals-damage",
+var _ = game.DelayedCondition("damage/old-d022-the-named-creature-deals-damage",
 	func(ev game.Event, _ *game.DelayedTrigger, g *game.Game, p game.EffectParams) bool {
 		if ev.Kind != game.EventDealDamage || ev.Amount <= 0 || ev.Source != p.Object.ID {
 			return false
@@ -21,10 +23,10 @@ var OldD022SpiritualizeCondition = game.DelayedCondition("damage/old-d022-the-na
 		return ok && c.ObjectEpoch == p.Object.Epoch
 	})
 
-// OldD022SpiritualizeGain is "you gain that much life": the amount of the
+// Spiritualize's retired body: "you gain that much life": the amount of the
 // damage that was dealt, read off the event as the trigger fired, to the
 // controller of the delayed ability.
-var OldD022SpiritualizeGain = game.SimpleDelayedBody("old-d022/spiritualize-gain-that-much", func(g *game.Game, item *game.StackItem) error {
+var _ = game.SimpleDelayedBody("old-d022/spiritualize-gain-that-much", func(g *game.Game, item *game.StackItem) error {
 	if item.Trigger == nil || item.Trigger.Event.Amount <= 0 {
 		return nil
 	}

@@ -30,8 +30,8 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.CumulativeUpkeep("Heart of Bogardan — cumulative upkeep {2}", "{2}"),
-			effects.Targeting(effects.WhenCumulativeUpkeepIsNotPaid("Heart of Bogardan — it deals X damage to target player or planeswalker and each creature that player or that planeswalker's controller controls, where X is twice the number of age counters on it minus 2",
-				effects.S82OldB772HeartOfBogardanDamage), effects.TargetPlayerOrPlaneswalker()),
+			effects.TriggerHittingUntargetedPermanents(effects.Targeting(effects.WhenCumulativeUpkeepIsNotPaid("Heart of Bogardan — it deals X damage to target player or planeswalker and each creature that player or that planeswalker's controller controls, where X is twice the number of age counters on it minus 2",
+				effects.S82OldB772HeartOfBogardanDamage), effects.TargetPlayerOrPlaneswalker())),
 		},
 	})
 }

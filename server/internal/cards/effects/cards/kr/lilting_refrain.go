@@ -21,6 +21,7 @@ func init() {
 		Triggered:    []game.TriggeredAbility{effects.S82OldB724VerseUpkeep("Lilting Refrain")},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Sacrifice this enchantment: Counter target spell unless its controller pays {X}, where X is the number of verse counters on this enchantment.",
+			Purpose: effects.ForTargets(effects.CountersTarget(0)),
 			Cost:    effects.S82OldB724SacrificeCost(""),
 			Targets: effects.TargetSpell("target spell"),
 			Effect:  effects.S82OldB724CounterUnlessXPaid,

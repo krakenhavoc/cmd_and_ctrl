@@ -43,7 +43,7 @@ func warMachineBoost(g *game.Game, item *game.StackItem) error {
 	}
 	return effects.BoostUntilEOT{
 		Target: target,
-		Power:  effects.PowerNowOrLastKnown(g, item.SourceCardID),
+		Power:  effects.SourcePowerOrLastKnown(ctx),
 		Label:  "War Machine, Legacy of Iron — +X/+0",
 	}.Apply(ctx)
 }

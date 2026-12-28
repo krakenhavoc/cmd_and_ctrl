@@ -23,7 +23,7 @@ func init() {
 		Completeness:          effects.CompletenessFull,
 		UntapStepRestrictions: []game.UntapStepRestriction{effects.DoesntUntapDuringYourUntapStep()},
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverYouGainLife("Famished Paladin — untap it", effects.B31UntapSelf),
+			effects.WheneverYouGainLife("Famished Paladin — untap it", effects.Do(effects.UntapThis{})),
 		},
 	})
 }

@@ -42,8 +42,8 @@ func init() {
 		Name:            "Gideon Blackblade",
 		Completeness:    effects.CompletenessFull,
 		StartingLoyalty: 4,
-		Static: []game.StaticAbility{
-			{
+		Static: effects.OnePrintedEffect("During your turn, this is a 4/4 Human Soldier creature with indestructible that's still a planeswalker.",
+			game.StaticAbility{
 				Label: "During your turn, this is a Human Soldier creature in addition to its other types.",
 				Layer: game.Layer4Type,
 				// #7833.
@@ -64,7 +64,7 @@ func init() {
 				},
 			},
 			effects.Labelled(effects.KeywordGrant(gideonBlackbladeIsACreature, "indestructible"), "During your turn, this has indestructible."),
-			{
+			game.StaticAbility{
 				Label:    "During your turn, this is a 4/4.",
 				Layer:    game.Layer7PT,
 				SubLayer: game.SubLayer7B_Set,
@@ -75,7 +75,7 @@ func init() {
 					c.Power, c.Toughness = 4, 4
 				},
 			},
-		},
+		),
 		Replacements: []game.ReplacementEffect{{
 			Watches:     []game.EventKind{game.EventDealDamage},
 			Prevention:  true, // CR 615.1a — "prevent"; CR 615.12 reads it

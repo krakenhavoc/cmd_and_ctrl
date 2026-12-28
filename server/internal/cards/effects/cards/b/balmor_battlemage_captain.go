@@ -31,7 +31,7 @@ func init() {
 			effects.WheneverYouCast(effects.Or(effects.Instant(), effects.Sorcery()),
 				"Balmor, Battlemage Captain — creatures you control get +1/+0 and gain trample until end of turn",
 				effects.Do(
-					effects.BoostUntilEOT{Match: effects.And(effects.Creature(), effects.YouControl()), Power: 1, Label: "Balmor, Battlemage Captain — +1/+0"},
+					effects.PumpEachCreatureYouControl{Power: 1, Label: "Balmor, Battlemage Captain — +1/+0"},
 					effects.GrantKeywordUntilEOT{Match: effects.And(effects.Creature(), effects.YouControl()), Keywords: []string{"trample"},
 						Label: "Balmor, Battlemage Captain — trample"},
 				)),

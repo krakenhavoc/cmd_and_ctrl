@@ -24,7 +24,8 @@ import (
 // is not in the record. The ability's source counts as an artifact or a
 // creature if it was one as the ability was activated (CR 113.7a), so a
 // creature sacrificed to pay for its own ability still qualifies. The copy
-// is a copy of the ability on the stack and is created, not activated
+// is a copy of the ability on the stack, or as it last existed there if it
+// was countered in response (CR 608.2h), and is created, not activated
 // (CR 707.10), so it never triggers Ashnod again.
 //
 // No simplification.
@@ -43,6 +44,7 @@ func init() {
 						ItemID:           ctx.Trigger().Event.StackItemID,
 						Controller:       item.Controller,
 						ChooseNewTargets: true,
+						FromLastKnown:    true,
 					}.Apply(ctx)
 				}),
 				"Ashnod the Uncaring — copy that ability?"),

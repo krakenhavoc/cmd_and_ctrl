@@ -15,7 +15,7 @@ import (
 // binding every player except the Magistrate's controller. The command
 // zone is "anywhere other than their hands", so an opponent's commander
 // cannot be cast while the Magistrate is out (the point of the card in
-// Commander). Hand is the only exempt zone.
+// Commander). Their own hand is the only exempt zone.
 //
 // No simplification.
 func init() {
@@ -26,7 +26,7 @@ func init() {
 		CastRestrictions: []game.CastRestriction{{
 			Label: "Your opponents can't cast spells from anywhere other than their hands.",
 			Forbids: func(q game.CastQuery) bool {
-				return q.Game.IsOpponent(q.Controller, q.Source.Controller) && q.FromZone != game.ZoneHand
+				return q.Game.IsOpponent(q.Controller, q.Source.Controller) && !q.FromOwnHand()
 			},
 		}},
 	})

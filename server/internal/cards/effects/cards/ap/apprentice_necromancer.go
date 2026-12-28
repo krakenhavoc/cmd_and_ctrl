@@ -1,6 +1,8 @@
 package cardsap
 
 import (
+	"github.com/google/uuid"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -36,16 +38,23 @@ func init() {
 				if !ok || t.Kind != game.TargetCard {
 					return nil
 				}
-				obj, ok, err := effects.S82OldB233ReturnWithHaste(ctx, t.ID)
-				if err != nil || !ok {
-					return err
-				}
-				return effects.ScheduleDelayedTrigger{
-					Label:  "Apprentice Necromancer — sacrifice the returned creature",
-					Body:   effects.StdB66MeekAttackSacrifice,
-					Params: game.EffectParams{Object: obj},
-				}.Apply(ctx)
+				return effects.ReturnFromGraveyard{Target: t.ID, Dest: game.ZoneBattlefield,
+					ThenTail: ctx.ItemTail(apprenticeNecromancerEntered)}.Apply(ctx)
 			},
 		}},
 	})
 }
+
+// apprenticeNecromancerEntered is the returned creature's haste and its
+// sacrifice at the next end step. An on-disk key.
+var apprenticeNecromancerEntered = effects.EnteredTail("apprentice-necromancer/entered", func(ctx *effects.Context, entered uuid.UUID, _ game.TailOutcome) error {
+	obj, ok, err := effects.S82OldB233ReturnedGainsHaste(ctx, entered)
+	if err != nil || !ok {
+		return err
+	}
+	return effects.ScheduleDelayedTrigger{
+		Label:  "Apprentice Necromancer — sacrifice the returned creature",
+		Body:   effects.StdB66MeekAttackSacrifice,
+		Params: game.EffectParams{Object: obj},
+	}.Apply(ctx)
+})

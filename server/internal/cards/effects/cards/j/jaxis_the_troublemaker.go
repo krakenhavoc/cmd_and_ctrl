@@ -18,8 +18,8 @@ import (
 // activated ability: the token gets exactly what a blitzed creature
 // gets, through game.ApplyBlitzRidersForEffect — haste and the shared
 // draw bundle for as long as it is on the battlefield, and a delayed
-// sacrifice at the next end step. The token's ID is read back off
-// EventTokenCreated, Reflection of Kiki-Jiki's way.
+// sacrifice at the next end step. They are the creation's tail, so a
+// token that asks a question as it enters gets them too (#9428).
 //
 // No simplification.
 func init() {
@@ -45,14 +45,19 @@ func jaxisCopy(g *game.Game, item *game.StackItem) error {
 		if t.Kind != game.TargetCard {
 			continue
 		}
-		cursor := effects.B25LastEventSeq(g)
-		if err := (effects.CreateTokenCopy{Controller: item.Controller, Copy: t.ID, N: 1}).Apply(ctx); err != nil {
-			return err
-		}
-		for _, tok := range effects.B27TokensCreatedByAfter(g, item.Controller, cursor) {
-			g.ApplyBlitzRidersForEffect(tok, item.Controller, "Jaxis, the Troublemaker — sacrifice the token")
-		}
-		return nil
+		return effects.CreateTokenCopy{
+			Controller: item.Controller, Copy: t.ID, N: 1, Then: ctx.ItemTail(jaxisRiders),
+		}.Apply(ctx)
 	}
 	return nil
 }
+
+// jaxisRiders is "It gains haste and 'When this token dies, draw a card.'
+// Sacrifice it at the beginning of the next end step." An on-disk key: never
+// renamed, never reused.
+var jaxisRiders = effects.CardTail("jaxis-the-troublemaker/blitz-the-copy", func(ctx *effects.Context, o game.TailOutcome) error {
+	for _, tok := range o.IDs {
+		ctx.Game.ApplyBlitzRidersForEffect(tok, o.Tail.Player, "Jaxis, the Troublemaker — sacrifice the token")
+	}
+	return nil
+})

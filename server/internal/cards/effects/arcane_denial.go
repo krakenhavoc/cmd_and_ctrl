@@ -18,7 +18,7 @@ import (
 //
 // Both draws ride ONE CR 603.7 delayed trigger, scheduled for
 // StepUpkeep with no owner gate: "the next turn's upkeep" is the
-// very next upkeep at the table, whoever's it is. The card prints
+// next turn's upkeep, whoever's it is. The card prints
 // two abilities, but two simultaneous triggers under one controller
 // queue a CR 603.3b ordering prompt (S19 sub-PR 8) and the order of
 // two draws is unobservable — so one item, victim's draw first, is
@@ -64,10 +64,11 @@ func init() {
 				return err
 			}
 			return ScheduleDelayedTrigger{
-				At:     game.StepUpkeep,
-				Label:  "Arcane Denial — its controller draws two cards, you draw a card",
-				Body:   ArcaneDenialDrawsBody,
-				Params: game.EffectParams{Player: victim},
+				At:            game.StepUpkeep,
+				AfterThisTurn: true,
+				Label:         "Arcane Denial — its controller draws two cards, you draw a card",
+				Body:          ArcaneDenialDrawsBody,
+				Params:        game.EffectParams{Player: victim},
 			}.Apply(ctx)
 		},
 	})

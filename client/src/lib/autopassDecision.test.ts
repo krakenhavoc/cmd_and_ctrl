@@ -1552,3 +1552,134 @@ describe("the priority an undo gave back (#8909)", () => {
     );
   });
 });
+
+// #9315: the countdown passed under an open target prompt, and the server
+// refused the cast it was for.
+describe("autopassDecision — an open pick", () => {
+  it("holds in every mode, Skip to my turn included, until it closes", () => {
+    for (const over of [
+      {},
+      { stackEmpty: false },
+      { stackEmpty: false, ownsEveryStackItem: true },
+      { autopassToggle: true },
+      { stackEmpty: false, bluffInstant: true },
+    ]) {
+      expect(autopassDecision(gates(over))).not.toBe("hold");
+      expect(autopassDecision(gates({ ...over, picking: true }))).toBe("hold");
+    }
+  });
+});
+
+// #9316 (owner decision, 2026-12-27; ADR 0143 §2.5 rule 4): End turn is
+// Smart's passing for the rest of the viewer's own turn.
+describe("autopassDecision — End turn (#9316)", () => {
+  const ending = (o: Partial<AutopassGates> = {}) =>
+    gates({ endingTurn: true, viewerIsActive: true, step: "postcombat_main", ...o });
+  const theirs = { stackEmpty: false, ownsEveryStackItem: false };
+  const modes = ["smart", "careful", "manual"] as const;
+
+  it("passes an empty stack in every mode, ticked steps and held cards included", () => {
+    for (const passMode of modes) {
+      const g = ending({ passMode, stepStop: true, hasPlay: true, hasResponse: true });
+      expect(autopassDecision(g), passMode).toBe("pass");
+      expect(
+        autopassDecision({ ...g, combatWindow: true, matchedResponse: true }),
+        `${passMode}, combat`,
+      ).toBe("pass");
+    }
+  });
+
+  it("stops for an opponent's item the viewer can answer, in every mode", () => {
+    for (const passMode of modes) {
+      expect(autopassDecision(ending({ ...theirs, passMode, hasResponse: true })), passMode).toBe(
+        "hold",
+      );
+      expect(autopassDecision(ending({ ...theirs, passMode })), passMode).toBe("pass");
+    }
+  });
+
+  it("gives an opponent's item the verdict Smart gives it", () => {
+    const bools = [false, true];
+    for (const hasResponse of bools)
+      for (const matchedResponse of bools)
+        for (const topIsOwnTrigger of bools)
+          for (const autoPassOwnStack of bools)
+            for (const holdPriority of bools)
+              for (const bluffCounter of bools) {
+                const g = ending({
+                  ...theirs,
+                  hasResponse,
+                  matchedResponse,
+                  topIsOwnTrigger,
+                  autoPassOwnStack,
+                  holdPriority,
+                  bluffCounter,
+                });
+                expect(autopassDecision(g), JSON.stringify(g)).toEqual(
+                  autopassDecision({ ...g, endingTurn: false }),
+                );
+              }
+  });
+
+  it("never bluffs outside Smart", () => {
+    const g = ending({ ...theirs, bluffCounter: true, bluffInstant: true });
+    expect(isBluff(autopassDecision(g))).toBe(true);
+    expect(autopassDecision({ ...g, passMode: "careful" })).toBe("pass");
+    expect(autopassDecision({ ...g, passMode: "manual" })).toBe("pass");
+  });
+
+  it("stops at a pinned step, with auto-pass Off too", () => {
+    for (const passMode of modes) {
+      expect(autopassDecision(ending({ step: "end", manualStop: true, passMode }))).toBe("hold");
+    }
+  });
+
+  it("passes the viewer's own stack, until they press hold", () => {
+    const own = { stackEmpty: false, ownsEveryStackItem: true };
+    for (const o of [
+      {},
+      { autoPassOwnStack: false },
+      { topIsOwnTrigger: true, matchedResponse: true },
+    ]) {
+      expect(autopassDecision(ending({ ...own, ...o }))).toBe("pass");
+      expect(autopassDecision(ending({ ...own, ...o, holdPriority: true }))).toBe("hold");
+    }
+    // Hold is for a stack: an empty one still passes.
+    expect(autopassDecision(ending({ holdPriority: true }))).toBe("pass");
+  });
+
+  it("stops for a decision only the viewer can make", () => {
+    for (const o of [
+      { hasPendingChoice: true },
+      { owesAttackRequirement: true },
+      { owesFreeCast: true },
+      { owesMiracleCast: true },
+      { loopSuspended: true },
+      { undoneHere: true },
+    ]) {
+      expect(autopassDecision(ending(o)), JSON.stringify(o)).toBe("hold");
+    }
+  });
+
+  it("decides before a Skip to my turn that is on as well", () => {
+    const g = ending({ ...theirs, hasResponse: true, autopassToggle: true });
+    expect(autopassDecision(g)).toBe("hold");
+    expect(autopassDecision({ ...g, endingTurn: false })).toBe("pass");
+  });
+});
+
+// #9321 (owner decision, 2026-12-27).
+describe("autopassDecision — Skip to my turn in the viewer's own first main phase (#9321)", () => {
+  const main1 = (o: Partial<AutopassGates> = {}) =>
+    gates({ autopassToggle: true, step: "precombat_main", viewerIsActive: true, ...o });
+
+  it("runs on when it was pressed there", () => {
+    expect(autopassDecision(main1({ skipPressedHere: true }))).toBe("pass");
+    expect(autopassDecision(main1({ skipPressedHere: true, manualStop: true }))).toBe("hold");
+  });
+
+  it("still switches off when it was left on from before", () => {
+    expect(autopassDecision(main1())).toBe("clear-toggle");
+    expect(autopassDecision(main1({ skipPressedHere: false }))).toBe("clear-toggle");
+  });
+});

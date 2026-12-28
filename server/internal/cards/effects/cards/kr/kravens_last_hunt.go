@@ -100,7 +100,7 @@ func kravensGreatestGraveyardPower(g *game.Game, player uuid.UUID) int {
 		if !c.IsCreature() {
 			continue
 		}
-		if pw := c.PowerForComparison(); !found || pw > best {
+		if pw := g.PowerAnywhereForEffect(c); !found || pw > best {
 			best, found = pw, true
 		}
 	}

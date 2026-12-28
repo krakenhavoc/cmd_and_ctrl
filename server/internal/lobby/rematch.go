@@ -153,6 +153,7 @@ type rematchSeatSpec struct {
 	identity  DiscordIdentity
 	userID    uuid.UUID
 	deckName  string
+	deckLabel string
 	deckID    string
 	deckPower float64
 	cards     []game.Card
@@ -472,6 +473,7 @@ func seatSpecOf(s SeatInfo, cards []game.Card, host bool) rematchSeatSpec {
 		name:      s.Name,
 		userID:    parseUUIDOrNil(s.UserID),
 		deckName:  s.DeckName,
+		deckLabel: s.deckLabel,
 		deckID:    s.DeckID,
 		deckPower: s.DeckPower,
 		cards:     cards,
@@ -545,6 +547,7 @@ func (l *Lobby) seatRematch(id uuid.UUID, spec rematchSeatSpec) (uuid.UUID, erro
 		Name:         p.Name,
 		Seat:         p.Seat,
 		DeckName:     spec.deckName,
+		deckLabel:    spec.deckLabel,
 		DeckUploaded: true,
 		DeckID:       spec.deckID,
 		DeckPower:    spec.deckPower,

@@ -34,10 +34,12 @@ import {
   type AttackAllPlan,
   type BulkAttackRefusal,
 } from "./attackAll";
+import { defendingPlayerOf } from "./attackTargets";
 import type { DockAction, DockRefusal, DockRequest } from "./dock";
 import { L } from "./labels";
 import { ENLIST_NOTE, enlistOptionLabel, type EnlistOption } from "./enlist";
-import type { GameView, PlayerView } from "./protocol";
+import { nameList } from "./openingRoll";
+import type { CardView, GameView, PlayerView } from "./protocol";
 
 export interface AttackRowInput {
   view: GameView;
@@ -222,6 +224,89 @@ export function attackRowRequest(input: AttackRowInput): DockRequest {
   };
 }
 
+// ---- who attacks you (#9268) ---------------------------------------------
+
+// How many different names one list of attackers spells out.
+const ATTACKER_NAMES_MAX = 3;
+
+// countedName is "Raging Goblin" or "2 Raging Goblins". A name that takes
+// no plain plural ("Knight of Grace", "Krenko, Mob Boss", "Merfolk") is
+// left as it is printed after the number.
+export function countedName(name: string, n: number): string {
+  if (n === 1) return name;
+  if (/ (of|the|from) |,|\/|(s|folk|man)$/i.test(name) && !/(hu|sha)man$/i.test(name)) {
+    return `${n} ${name}`;
+  }
+  if (/lf$/.test(name)) return `${n} ${name.slice(0, -1)}ves`;
+  if (/[^aeiou]y$/.test(name)) return `${n} ${name.slice(0, -1)}ies`;
+  return `${n} ${name}${/(x|z|ch|sh)$/.test(name) ? "es" : "s"}`;
+}
+
+// attackerList is "2 Raging Goblins and Goblin Guide", cut off after
+// ATTACKER_NAMES_MAX names: "…, Hill Giant and 4 more".
+function attackerList(cards: readonly CardView[]): string {
+  const counts = new Map<string, number>();
+  for (const c of cards) {
+    // A face-down creature has no name.
+    const name = c.name || "face-down creature";
+    counts.set(name, (counts.get(name) ?? 0) + 1);
+  }
+  const shown = [...counts].slice(0, ATTACKER_NAMES_MAX);
+  const rest = cards.length - shown.reduce((sum, [, n]) => sum + n, 0);
+  const names = shown.map(([name, n]) => countedName(name, n));
+  return nameList(rest > 0 ? [...names, `${rest} more`] : names);
+}
+
+/**
+ * incomingAttackLine is who attacks `seatID` with what: "Mara attacks you
+ * with 2 Raging Goblins", or "" when nothing does. A planeswalker or battle
+ * attacked is named beside the player; from three targets on, the line gives
+ * the number of attackers and no names. In Two-Headed Giant either
+ * player may block for the team (ADR 0248 §7), so the line covers the
+ * teammate too, and says "your team" when both players are attacked.
+ */
+export function incomingAttackLine(view: GameView, seatID: string): string {
+  const seatOf = (id: string | undefined) => view.seats.find((s) => s.id === id);
+  const nameOf = (s: PlayerView | undefined) => s?.display_name || s?.name || "another player";
+  const me = seatOf(seatID);
+  const team =
+    view.turn.active_team !== undefined && me?.team !== undefined
+      ? view.seats.filter((s) => s.team === me.team).map((s) => s.id)
+      : [seatID];
+  const cards = view.battlefield?.cards ?? [];
+  const attackers = cards.filter((c) => team.includes(defendingPlayerOf(c) ?? ""));
+  if (attackers.length === 0) return "";
+
+  const players = attackers.filter((c) => seatOf(c.attacking_target));
+  const attacked = view.seats.filter((s) => players.some((c) => c.attacking_target === s.id));
+  const groups = new Map<string, CardView[]>();
+  if (attacked.length > 0) {
+    const you = attacked.length > 1 ? "your team" : attacked[0]!.id === seatID ? "you" : "";
+    groups.set(you || nameOf(attacked[0]), players);
+  }
+  for (const c of attackers) {
+    if (players.includes(c)) continue;
+    const at = cards.find((x) => x.instance_id === c.attacking_target);
+    const what = !at
+      ? "a permanent that has left combat"
+      : c.attacking_target_kind === "battle"
+        ? at.name
+        : at.controller === seatID
+          ? `your ${at.name}`
+          : `${nameOf(seatOf(at.controller))}'s ${at.name}`;
+    groups.set(what, [...(groups.get(what) ?? []), c]);
+  }
+
+  const who = view.seats.filter((s) => attackers.some((c) => c.controller === s.id)).map(nameOf);
+  const verb = who.length > 1 ? "attack" : "attacks";
+  const subject = `${nameList(who) || "Another player"} ${verb}`;
+  if (groups.size > 2) {
+    return `${subject} ${nameList([...groups.keys()])} with ${attackers.length} creatures`;
+  }
+  const parts = [...groups].map(([what, list]) => `${what} with ${attackerList(list)}`);
+  return `${subject} ${parts.join(", and ")}`;
+}
+
 // #1279: the viewer is a defender whose declaration is still open.
 // Whatever is staged is the declaration; nothing staged is "no blocks".
 //
@@ -242,11 +327,15 @@ export function attackRowRequest(input: AttackRowInput): DockRequest {
 // #5375 (ADR 0221): under a block tax (Archangel of Tithes attacking)
 // `taxNote` is blockTaxNote's sentence, shown in the detail, so the
 // price is on the staging dock before Done blocking pays it.
+//
+// #9268: `attack` is incomingAttackLine's sentence. The question starts with
+// it, so the player who has only heard "declare blockers" knows what for.
 export function blockRequest(
   staged: number,
   onFinish: () => void,
   onShowList?: () => void,
   taxNote = "",
+  attack = "",
 ): DockRequest {
   const done = staged > 0;
   const how = "click your creature, then the attacker it blocks";
@@ -259,7 +348,9 @@ export function blockRequest(
     question:
       staged > 0
         ? `${staged} ${staged === 1 ? "blocker" : "blockers"} declared`
-        : "Choose blockers, or declare none",
+        : attack
+          ? `${attack}. Declare blockers`
+          : "Choose blockers, or declare none",
     detail: taxNote ? `${how} — ${taxNote}` : how,
     focus: "dialog",
     secondary: onShowList
@@ -377,10 +468,26 @@ export interface ExertChoice {
 // the card's own reminder-text words.
 export const EXERT_NOTE = "An exerted creature won't untap during your next untap step.";
 
-function exertQuestion(cardName: string, exert: ExertChoice): string {
+const SEAT_ONLY = "an opponent's seat";
+
+// attackPlaces is what the attack prompt says to click: an opponent's seat,
+// and a planeswalker or a battle when one of `targets` is one (#9286).
+export function attackPlaces(
+  targets: readonly string[],
+  view: GameView | null | undefined,
+): string {
+  const kinds = new Set(
+    (view?.turn?.attack_targets ?? []).filter((t) => targets.includes(t.id)).map((t) => t.kind),
+  );
+  const walker = kinds.has("planeswalker") ? " or planeswalker" : "";
+  const battle = kinds.has("battle") ? `${walker ? "," : ""} or a battle` : "";
+  return `${SEAT_ONLY}${walker}${battle}`;
+}
+
+function exertQuestion(cardName: string, exert: ExertChoice, places: string): string {
   if (exert.chosen === null) return `Attack with ${cardName}: exert it as it attacks?`;
   const how = exert.chosen ? "Attacking and exerting" : "Attacking";
-  return `${how} with ${cardName} — click an opponent's seat to commit, or the creature again to cancel.`;
+  return `${how} with ${cardName} — click ${places} to commit, or the creature again to cancel.`;
 }
 
 function exertRow(exert: ExertChoice): DockAction[] {
@@ -414,11 +521,11 @@ export interface EnlistChoice {
   onChoose: (enlistID: string) => void;
 }
 
-function enlistQuestion(cardName: string, enlist: EnlistChoice): string {
+function enlistQuestion(cardName: string, enlist: EnlistChoice, places: string): string {
   if (enlist.chosen === null) return `Attack with ${cardName}: enlist a creature as it attacks?`;
   const picked = enlist.options.find((o) => o.id === enlist.chosen);
   const how = picked ? `Attacking and enlisting ${picked.name}` : "Attacking";
-  return `${how} with ${cardName} — click an opponent's seat to commit, or the creature again to cancel.`;
+  return `${how} with ${cardName} — click ${places} to commit, or the creature again to cancel.`;
 }
 
 function enlistRow(enlist: EnlistChoice): DockAction[] {
@@ -451,6 +558,8 @@ export function combatSelectionRequest(
   adds = false,
   // #5658: the enlist question, for an attacker with a creature to enlist.
   enlist: EnlistChoice | null = null,
+  // #9286: attackPlaces' "an opponent's seat or planeswalker".
+  places = SEAT_ONLY,
 ): DockRequest {
   const attacking = kind === "attacker";
   if (attacking && exert === null && enlist !== null) {
@@ -460,7 +569,7 @@ export function combatSelectionRequest(
       tag: "attack",
       tone: "danger",
       live: true,
-      question: enlistQuestion(cardName, enlist),
+      question: enlistQuestion(cardName, enlist, places),
       detail: ENLIST_NOTE,
       row: enlistRow(enlist),
       primary: null,
@@ -484,11 +593,11 @@ export function combatSelectionRequest(
     tone: "danger",
     live: true,
     question: asking
-      ? exertQuestion(cardName, exert)
+      ? exertQuestion(cardName, exert, places)
       : attacking && adds
-        ? `Attacking with ${cardName} — click an opponent's seat to commit, another creature to add it, or a selected one again to drop it.`
+        ? `Attacking with ${cardName} — click ${places} to commit, another creature to add it, or a selected one again to drop it.`
         : attacking
-          ? `Attacking with ${cardName} — click an opponent's seat to commit, or the creature again to cancel.`
+          ? `Attacking with ${cardName} — click ${places} to commit, or the creature again to cancel.`
           : `Blocking with ${cardName} — click an incoming attacker to commit, or the creature again to cancel.`,
     detail: asking ? EXERT_NOTE : undefined,
     row: asking ? exertRow(exert) : undefined,

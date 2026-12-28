@@ -11,10 +11,10 @@ import (
 //	"{U}: Mill a card. If a land card was milled this way, this creature can't
 //	 be blocked this turn."
 //
-// Loafing Giant's mill with a keyed tail that reads what landed (CR 701.17a):
-// a land card among the milled makes the Breaker unblockable until end of
-// turn, if it is still the same permanent (CR 400.7). An empty library mills
-// nothing and so grants nothing.
+// Loafing Giant's mill with a keyed tail that reads what was milled (CR
+// 701.17c): a land card among the milled makes the Breaker unblockable until
+// end of turn, if it is still the same permanent (CR 400.7). An empty library
+// mills nothing and so grants nothing.
 //
 // No simplification.
 func init() {

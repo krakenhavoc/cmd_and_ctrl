@@ -25,8 +25,11 @@ func init() {
 		Purpose:        game.Purpose{Draws: 1, Answers: game.AnswerValue},
 		SpecialActions: []game.SpecialAction{effects.Plot("{3}{U}")},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
-			others := max(0, ctx.Game.CastTallyFor(item.Controller).InstantSorcery-1)
-			return effects.DrawCards{Player: item.Controller, N: 1 + others}.Apply(ctx)
+			others := ctx.Game.CastTallyFor(item.Controller).InstantSorcery
+			if !item.IsCopy {
+				others-- // a copy was never cast (CR 707.10): every spell in the tally is another
+			}
+			return effects.DrawCards{Player: item.Controller, N: 1 + max(0, others)}.Apply(ctx)
 		},
 	})
 }

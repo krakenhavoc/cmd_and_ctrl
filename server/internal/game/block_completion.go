@@ -57,6 +57,12 @@ import "github.com/google/uuid"
 // pending defender who holds priority anyway: a restore point written
 // before #1501 mid-step.
 //
+// Under shared team turns the defending team declares as one (CR
+// 805.10d, #9085). Each of its players still completes their own part,
+// but the parts are announced together when the last one completes, and
+// an attacker is neither blocked nor unblocked until then
+// (teamBlocksDeclaredLocked, Game.blocksHeld).
+//
 // The declaration happens once (#2021). When every player defending at
 // that moment has completed theirs, the CR 509.1 action as a whole is
 // over and Game.blockDeclarationClosed records it. A player who becomes
@@ -123,7 +129,8 @@ func (g *Game) BlockDeclarationStatusLocked(seat uuid.UUID) BlockDeclarationStat
 }
 
 // blockDeclarationDoneLocked reports whether `seat` can no longer
-// declare blockers this combat: their own declaration is complete, or
+// declare blockers this combat: their own declaration is complete
+// (blocksHeld is one waiting for a teammate to be announced, #9085), or
 // the declaration as a whole is over (#2021) — which answers for a
 // player who became a defending player after it ended and so never
 // made one. Every "has this defender declared" question in the engine
@@ -131,7 +138,7 @@ func (g *Game) BlockDeclarationStatusLocked(seat uuid.UUID) BlockDeclarationStat
 //
 // Caller must hold g.mu (read or write).
 func (g *Game) blockDeclarationDoneLocked(seat uuid.UUID) bool {
-	return g.blockDeclarationClosed || g.blocksDeclared[seat]
+	return g.blockDeclarationClosed || g.blocksDeclared[seat] || g.blocksHeld[seat]
 }
 
 // noteBlockDeclarationClosedIfCompleteLocked records that the CR 509.1
@@ -242,7 +249,7 @@ func (g *Game) FinishBlocksWith(seat uuid.UUID, params DeclareBlockersParams) er
 	if !g.blockDeclarationDoneLocked(seat) {
 		// #5396: a lone creature that can't block alone leaves the
 		// declaration before it is priced, so it is never taxed.
-		g.takeOutLoneNotAloneBlockerLocked(seat)
+		g.takeOutLoneNotAloneBlockerLocked(seat, true)
 		if err := g.payBlockTaxLocked(seat, params); err != nil {
 			return err
 		}
@@ -344,7 +351,7 @@ func (g *Game) allBlockDeclarationsCompleteLocked() bool {
 		return true
 	}
 	for _, seat := range g.defendingSeatsAPNAPLocked() {
-		if !g.blocksDeclared[seat] {
+		if !g.blockDeclarationDoneLocked(seat) {
 			return false
 		}
 	}
@@ -353,9 +360,11 @@ func (g *Game) allBlockDeclarationsCompleteLocked() bool {
 
 // blockDeclarationCompleteForAttackerLocked reports whether the
 // declaration that decides `attacker`'s blocked-or-not has happened:
-// its defending player's, or — for an attacker no live player defends
-// — every defender's. Outside the declare-blockers step it answers the
-// step question alone (blockersDeclaredStepLocked).
+// its defending player's (and, under shared team turns, their
+// teammate's, who may block it too: CR 805.10d), or — for an attacker
+// no live player defends — every defender's. Outside the
+// declare-blockers step it answers the step question alone
+// (blockersDeclaredStepLocked).
 //
 // Caller must hold g.mu (read or write).
 func (g *Game) blockDeclarationCompleteForAttackerLocked(attacker *Card) bool {
@@ -366,27 +375,47 @@ func (g *Game) blockDeclarationCompleteForAttackerLocked(attacker *Card) bool {
 		return true
 	}
 	if d := g.defendingPlayerForAttackerLocked(attacker); d != uuid.Nil {
-		return g.blockDeclarationDoneLocked(d)
+		return g.teamBlocksDeclaredLocked(d)
 	}
 	return g.allBlockDeclarationsCompleteLocked()
 }
 
+// teamBlocksDeclaredLocked reports whether `seat` and, under shared team
+// turns, each teammate still in the game has completed their block
+// declaration: the defending team has one combined block (CR 805.10d).
+//
+// Caller must hold g.mu (read or write).
+func (g *Game) teamBlocksDeclaredLocked(seat uuid.UUID) bool {
+	if !g.blockDeclarationDoneLocked(seat) {
+		return false
+	}
+	for _, q := range g.sharedTeammatesLocked(g.playerByIDLocked(seat)) {
+		if !q.Eliminated && !g.blockDeclarationDoneLocked(q.ID) {
+			return false
+		}
+	}
+	return true
+}
+
 // blockAnnounceableLocked reports whether a block staged by `blocker`
 // may be announced by the lock-in: its controller's declaration is
-// complete. Outside the declare-blockers step nothing gates it (the
-// verb cannot stage there, and a block found there was built by hand).
+// complete, and so is their team's. Outside the declare-blockers step
+// nothing gates it (the verb cannot stage there, and a block found
+// there was built by hand).
 //
 // Caller must hold g.mu (read or write).
 func (g *Game) blockAnnounceableLocked(blocker *Card) bool {
 	if g.Turn.Step != StepDeclareBlockers {
 		return true
 	}
-	return g.blockDeclarationDoneLocked(blocker.Controller)
+	return g.teamBlocksDeclaredLocked(blocker.Controller)
 }
 
 // completeBlockDeclarationLocked completes `seat`'s block declaration:
 // marks it, locks in its staged blocks, and emits EventBlockersDeclared
-// with the number of creatures it blocked with. Reports whether it
+// with the number of creatures it blocked with. While a teammate is
+// still declaring under shared team turns the announcement is held, and
+// goes out with the teammate's (CR 805.10d). Reports whether it
 // completed anything — false outside the declare-blockers step, for a
 // seat that is not defending, for one already complete, and for one
 // who became a defending player after the declaration closed (#2021):
@@ -404,17 +433,43 @@ func (g *Game) completeBlockDeclarationLocked(seat uuid.UUID) bool {
 	if g.blockDeclarationDoneLocked(seat) || !g.isDefendingPlayerLocked(seat) {
 		return false
 	}
+	if g.blocksHeld == nil {
+		g.blocksHeld = map[uuid.UUID]bool{}
+	}
+	g.blocksHeld[seat] = true
+	// #5396: a creature left as the seat's only blocker that can't
+	// block alone is not part of the declaration it completes. Under
+	// shared team turns that is judged over the team, and one its
+	// teammate may still join stays (CR 805.10d, #9159).
+	g.takeOutLoneNotAloneBlockerLocked(seat, false)
+	if !g.teamBlocksDeclaredLocked(seat) {
+		return true
+	}
+	held := g.blocksHeld
+	g.blocksHeld = nil
 	if g.blocksDeclared == nil {
 		g.blocksDeclared = map[uuid.UUID]bool{}
 	}
-	g.blocksDeclared[seat] = true
-	// #5396: a creature left as the seat's only blocker that can't
-	// block alone is not part of the declaration it completes.
-	g.takeOutLoneNotAloneBlockerLocked(seat)
-	// The defender's staged blocks announce first, so the blocked
-	// record is written before anything reading EventBlockersDeclared
-	// asks it.
+	for s := range held {
+		g.blocksDeclared[s] = true
+	}
+	// The staged blocks announce first, so the blocked record is written
+	// before anything reading EventBlockersDeclared asks it.
 	g.commitBlockDeclarationLocked()
+	for _, s := range g.defendingSeatsAPNAPLocked() {
+		if held[s] {
+			g.announceBlockersDeclaredLocked(s)
+		}
+	}
+	g.noteBlockDeclarationClosedIfCompleteLocked()
+	return true
+}
+
+// announceBlockersDeclaredLocked emits `seat`'s EventBlockersDeclared,
+// then an EventAttacksUnblocked for each unblocked creature attacking it.
+//
+// Caller must hold g.mu in write mode.
+func (g *Game) announceBlockersDeclaredLocked(seat uuid.UUID) {
 	blockers := 0
 	for i := range g.Battlefield.Cards {
 		c := &g.Battlefield.Cards[i]
@@ -442,8 +497,6 @@ func (g *Game) completeBlockDeclarationLocked(seat uuid.UUID) bool {
 	for _, id := range unblocked {
 		g.EmitEvent(Event{Kind: EventAttacksUnblocked, Actor: seat, Source: id, CardID: id, Target: id})
 	}
-	g.noteBlockDeclarationClosedIfCompleteLocked()
-	return true
 }
 
 // completeAllBlockDeclarationsLocked completes every pending defender's
@@ -515,9 +568,14 @@ func (g *Game) beginBlockDeclarationLocked() {
 //
 // Caller must hold g.mu in write mode.
 func (g *Game) autoCompleteBlockDeclarationsLocked() {
-	for _, seat := range g.defendingSeatsAPNAPLocked() {
-		if len(g.blockOptionsLocked(seat, 1, 1)) == 0 {
-			g.completeBlockDeclarationLocked(seat)
+	for again := true; again; {
+		again = false
+		for _, seat := range g.defendingSeatsAPNAPLocked() {
+			if len(g.blockOptionsLocked(seat, 1, 1)) == 0 && g.completeBlockDeclarationLocked(seat) {
+				// #9159: a block that needed this player's company may
+				// be gone from their teammate's options.
+				again = g.sharedTeamLocked()
+			}
 		}
 	}
 }

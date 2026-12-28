@@ -74,6 +74,9 @@ type Policy struct {
 	// counted on, so one turn cannot count twice.
 	hopelessTurns int
 	hopelessTurn  int
+	// hopelessOwnTurn: one of those turns was the bot's own, past its
+	// draw (Config.ConcedeOtherClocks).
+	hopelessOwnTurn bool
 	// tail is the turn plan the last sorcery-speed window chose, kept
 	// for an opponent's tax prompt before the plan's next cast
 	// (Config.PlanWeighTaxes, tax.go).
@@ -118,6 +121,9 @@ type Policy struct {
 	// mayYesThisTurn is how often the policy answered yes to each "you
 	// may" trigger prompt this turn, by its words (optional_loop.go).
 	mayYesThisTurn *turnPickCounts
+	// tapNoThisTurn is how often the policy declined each opposing card's
+	// tap offer this turn (tap_offer_loop.go, #9254).
+	tapNoThisTurn *turnPickCounts
 	// loopPicksThisTurn is how often the policy picked each target of
 	// each pick_target prompt of its own this turn, by the prompt's words
 	// (target_loop.go).
@@ -188,7 +194,7 @@ func (p *Policy) Reset() {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	p.agg.reset()
-	p.hopelessTurns, p.hopelessTurn = 0, 0
+	p.hopelessTurns, p.hopelessTurn, p.hopelessOwnTurn = 0, 0, false
 	p.tail = nil
 	p.heldThisTurn = nil
 	p.cleanupKept = nil
@@ -211,6 +217,10 @@ func (p *Policy) Reset() {
 // under a millisecond on a four-player board, which is what keeps
 // the policy inside MaxThink with room to spare.
 type state struct {
+	// asked is the ID of the bot's own stack item a "you may" is being
+	// priced for: not yet an answer to what is under it
+	// (own_flicker_prompt.go, #8223).
+	asked string
 	// handRowPricing is set while handDiscardRowValue asks payoffOf for
 	// a hand row's price before its own (hand_discard_row.go, #8649).
 	handRowPricing bool
@@ -514,6 +524,8 @@ type state struct {
 	// doomSkipsCountered is Config.DoomSkipsCounteredSpells
 	// (doom_countered.go, #7855).
 	doomSkipsCountered bool
+	// doomWaitsForWard is Config.DoomWaitsForWard (doom_ward.go, #9176).
+	doomWaitsForWard bool
 	// passingControl is Config.PricePassingControl (passing_control.go,
 	// #6924).
 	passingControl bool
@@ -575,6 +587,9 @@ type state struct {
 	// firstStrikeHitCounters is Config.FirstStrikeHitCounters for
 	// lethalCombatWith (first_strike_counters.go, #6724).
 	firstStrikeHitCounters bool
+	// lifeSaves is lifeRowSaves' answer, once asked (#9177,
+	// life_save_rows.go).
+	lifeSaves map[string]bool
 	// startLife is the table's starting life when Config.ScaleLifeToStart
 	// is on and the view names one; 0 leaves the life bars as configured
 	// (start_life.go, #7192).
@@ -586,9 +601,18 @@ type state struct {
 	// stackDestroyRows is Config.StackDestroyRows for stackHarmTo
 	// (stack_destroy_rows.go, #7831).
 	stackDestroyRows bool
+	// stackEachExile is Config.StackDoomReadsEachExile for stackHarmTo, and
+	// sweptBefore what the original of the sweep being copied does, set
+	// only while the copy is priced (doomed_twice.go, #9182).
+	stackEachExile bool
+	sweptBefore    map[string]sweptBefore
 	// damageDoublers is Config.CountsDamageDoublers for damageToMeFactor
 	// (#8217).
 	damageDoublers bool
+	// sweepDoublers and pickDoublers are Config.SweepReadsDamageDoublers
+	// and Config.PickReadsDamageDoublers with a doubler on the battlefield
+	// (doubled_pick.go, #9175).
+	sweepDoublers, pickDoublers bool
 	// stackSelfSacrifice is Config.StackSelfSacrifice for stackHarmTo
 	// (self_sacrifice_doom.go, #7963).
 	stackSelfSacrifice bool
@@ -674,6 +698,8 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		goadEndsNoThreat: p.cfg.GoadEndsNoThreat,
 		// #7855 (doom_countered.go).
 		doomSkipsCountered: p.cfg.DoomSkipsCounteredSpells,
+		// #9176 (doom_ward.go).
+		doomWaitsForWard: p.cfg.DoomWaitsForWard,
 		// #6724 (own_attack_pumps.go).
 		ownAttackPumps: p.cfg.OwnAttackPumps,
 		// #7058 (activated_pumps_kill.go).
@@ -791,6 +817,10 @@ func (p *Policy) newState(in aiseat.Input) *state {
 	if p.cfg.EmperorAware {
 		st.evals = withEmperors(st.evals, v)
 	}
+	if p.cfg.StarAware {
+		// star.go (ADR 0252 §6): enemies first, allies of convenience.
+		st.evals = withStarWeights(st.evals, v, st.me)
+	}
 	st.opps = st.w.rankOpponents(st.evals, st.me, st.order, st.mates)
 	if len(st.opps) > 0 {
 		st.leader = st.opps[0].ID
@@ -809,7 +839,12 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		(st.step == "precombat_main" || st.step == "postcombat_main")
 	stackEmpty := len(v.Stack.Cards) == 0 && len(v.StackItems) == 0
 	st.stackDestroyRows = p.cfg.StackDestroyRows
+	st.stackEachExile = p.cfg.StackDoomReadsEachExile
 	st.damageDoublers = p.cfg.CountsDamageDoublers
+	if anyDoubler(v) {
+		st.sweepDoublers = p.cfg.SweepReadsDamageDoublers
+		st.pickDoublers = p.cfg.PickReadsDamageDoublers
+	}
 	st.stackSelfSacrifice = p.cfg.StackSelfSacrifice
 	// #8521: under shared team turns the next turn may be the team's.
 	ns := nextTurnSeat(v)
@@ -987,6 +1022,7 @@ func (p *Policy) decideAll(ctx context.Context, in aiseat.Input) (aiseat.Decisio
 		d := p.decideChoice(ctx, st, in.Moves)
 		p.noteBeneficialPick(st, in.Moves, d)
 		p.noteMayYes(st, in.Moves, d)
+		p.noteTapNo(st, in.Moves, d)
 		p.noteLoopPick(st, in.Moves, d)
 		p.noteOrderedTop(st, in.Moves, d)
 		return d, nil, nil
@@ -1234,6 +1270,11 @@ func (p *Policy) decideAll(ctx context.Context, in aiseat.Input) (aiseat.Decisio
 		// cast, which the next window offers again.
 		d, plan = d2, nil
 	}
+	if d2, ok := p.miracleBeforeHold(st, in.Moves, d); ok {
+		// #7970 (miracle_window.go): the hold's pass would end the
+		// miracle window.
+		d, plan = d2, nil
+	}
 	if d2, ok := p.rollSpareManaDie(st, in.Moves, d); ok {
 		// #8328 (planar_die_spare.go): a paid planar die with the mana
 		// the turn's last main phase would lose.
@@ -1297,6 +1338,9 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 	// heldDraw is the best draw instant held for the end step before the
 	// bot's turn (eot_draws.go).
 	heldDraw, heldDrawVal := -1, 0.0
+	// heldFuel is the best cast held for a later turn's cast payoff
+	// (cast_fuel_hold.go).
+	heldFuel, heldFuelVal := -1, 0.0
 	// heldFlash is the best flash creature held for the opponents' turns
 	// (flash_hold.go).
 	heldFlash, heldFlashVal := -1, 0.0
@@ -1368,14 +1412,20 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 			reason += fmt.Sprintf(" (lookahead %+.2f)", d)
 		}
 		vals[i] = v
-		isSink := p.cfg.SinkManaLast && (p.manaSink(st, moves[i]) || p.oneShotCrack(st, moves[i]))
+		isSink := p.cfg.SinkManaLast && (p.manaSink(st, moves[i]) || p.oneShotCrack(st, moves[i])) &&
+			// #9177 (life_save_rows.go): a life gain it dies without is not taken last.
+			!p.lifeRowSave(st, moves[i])
+		// #7848 (kill_sink.go): a sink priced at a kill is weighed
+		// against the casts, not after them.
+		killer := isSink && p.killSink(v)
 		// #7269 (once_offered.go): a cast offered once has no later
 		// window, so no hold below sets it aside.
 		// #6767 (stack_graveyard_kill.go): nor has an answer to what kills
 		// the bot as the stack resolves.
 		// #8506 (cast_punisher_hold.go): nor at a cast payoff hurting the
 		// bot in its controller's turn.
-		once := p.castOfferedOnce(st, moves[i]) || p.answersGraveyardKill(st, moves[i]) || p.answersFiringPunisher(st, moves[i])
+		once := p.castOfferedOnce(st, moves[i]) || p.answersGraveyardKill(st, moves[i]) || p.answersFiringPunisher(st, moves[i]) ||
+			p.lifeRowSave(st, moves[i]) // #9177
 		if !once && (p.holdsRemoval(st, moves[i]) || p.holdsThroughChip(st, moves[i], v) || p.weakPickWaits(st, moves[i], v)) {
 			// #6596 (hold_removal.go): instant removal that clears no
 			// blocker now waits for an opponent's turn. It is not this
@@ -1400,6 +1450,14 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 			}
 			continue
 		}
+		if !once && p.holdsFuel(st, moves, moves[i], v) {
+			// #9299 (cast_fuel_hold.go): so does a cast worth making only
+			// for the copy a later turn's trigger makes as well.
+			if v > threshold && (heldFuel < 0 || v > heldFuelVal) {
+				heldFuel, heldFuelVal = i, v
+			}
+			continue
+		}
 		if !once && p.holdsNinja(st, moves[i]) {
 			// #6879 (ninja_hold.go): a Ninja waits in hand for this
 			// turn's ninjutsu.
@@ -1418,7 +1476,7 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 		}
 		if p.waitsOffTurn(st, moves, moves[i]) || p.manaSourceWaits(st, moves, moves[i]) ||
 			p.activationWaitsForOwnStack(st, moves[i]) || p.activationWaitsForOwnPermanent(st, moves[i]) ||
-			p.faceUpTapWaits(st, moves[i]) {
+			p.tokenWaitsForSweep(st, moves[i]) || p.faceUpTapWaits(st, moves[i]) {
 			// #7217 (activation_wait.go): a free instant-speed activation
 			// that gives nothing usable this turn waits. #7624
 			// (mana_source_wait.go): so does one that spends a mana source.
@@ -1426,7 +1484,9 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 			// on the stack can only make better. #8350
 			// (activation_own_permanent.go): and one whose mana a planned
 			// cast after the bot's own permanent spell wants. #7644 (face_up_tapper.go):
-			// a face-down attacker is turned up after blocks.
+			// a face-down attacker is turned up after blocks. #9182
+			// (doomed_twice.go): and a token is made after a sweep on the
+			// stack that would take it.
 			if v > threshold && (heldAct < 0 || v > heldActVal) {
 				heldAct, heldActVal = i, v
 			}
@@ -1461,7 +1521,7 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 			}
 			continue
 		}
-		if (!isSink || p.oneShotCounters(st, moves[i]) || p.classLevelOneShot(st, moves[i])) && (best < 0 || v > bestVal) {
+		if (!isSink || killer || p.oneShotCounters(st, moves[i]) || p.classLevelOneShot(st, moves[i])) && (best < 0 || v > bestVal) {
 			best, bestVal, bestReason = i, v, reason
 		}
 		if isSink && p.beforeMain(st) {
@@ -1596,6 +1656,10 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 			// equip gives the target shroud or hexproof.
 			bar = p.cfg.PassThreshold
 			reason += ", last window before shroud"
+		} else if p.cfg.PassThreshold < threshold && v <= threshold && p.fuelDue(st, moves, moves[i], v) {
+			// #9299 (cast_fuel_hold.go): this turn's last window for its copy.
+			bar = p.cfg.PassThreshold
+			reason += ", this turn's cast trigger"
 		} else if p.cfg.LeftoverThreshold < threshold && v <= threshold && p.spareGrantSave(st, moves[i]) {
 			// #4312: a grant that keeps a permanent the stack would
 			// remove, with mana the rest of the turn does not need.
@@ -1604,7 +1668,7 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 		}
 		// #3615: monstrosity and adapt wait as sinks do, but are not
 		// taken last (mana_sink.go, oneShotCounters).
-		if isSink && !p.oneShotCounters(st, moves[i]) && !p.classLevelOneShot(st, moves[i]) {
+		if isSink && !killer && !p.oneShotCounters(st, moves[i]) && !p.classLevelOneShot(st, moves[i]) {
 			if anySink < 0 || v > anySinkVal {
 				anySink, anySinkVal, anySinkReason = i, v, reason
 			}
@@ -1739,7 +1803,7 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 		// #8190 (ninja_hold.go): so does a sink.
 		sink = -1
 	}
-	if take < 0 && sink >= 0 && p.sinkSpendsHeld(st, moves, sink, heldRem, heldDraw, heldFlash) {
+	if take < 0 && sink >= 0 && p.sinkSpendsHeld(st, moves, sink, heldRem, heldDraw, heldFlash, heldFuel) {
 		// #6770 (sink_hold.go): the sink's mana is a held card's.
 		sink = -1
 	}
@@ -1771,6 +1835,9 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 	}
 	if passIdx >= 0 && heldDraw >= 0 {
 		return aiseat.Decision{Index: passIdx, Reason: fmt.Sprintf("hold for the end step before my turn: %s (+%.2f)%s", moves[heldDraw].Label, heldDrawVal, xNote)}, nil
+	}
+	if passIdx >= 0 && heldFuel >= 0 {
+		return aiseat.Decision{Index: passIdx, Reason: fmt.Sprintf("hold for a later turn's cast trigger: %s (+%.2f)", moves[heldFuel].Label, heldFuelVal)}, nil
 	}
 	if passIdx >= 0 && laterAct >= 0 {
 		return aiseat.Decision{Index: passIdx, Reason: fmt.Sprintf("hold up: %d mana for %s (+%.2f) over %s (+%.2f)", laterFor.cost.total(), laterFor.card.Name, laterFor.chance*laterFor.value, moves[laterAct].Label, laterActVal)}, nil

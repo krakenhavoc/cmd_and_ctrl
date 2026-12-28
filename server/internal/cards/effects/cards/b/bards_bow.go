@@ -25,11 +25,11 @@ func init() {
 		OracleID:     "4aceb786-960d-4719-9de8-79dffd491a51",
 		Name:         "Bard's Bow",
 		Completeness: effects.CompletenessFull,
-		Static: []game.StaticAbility{
+		Static: effects.OnePrintedEffect("Equipped creature gets +2/+2, has reach, and is a Bard in addition to its other types.",
 			effects.PumpAttached(2, 2),
 			effects.GrantToAttached("reach"),
 			effects.AttachedIsAlso("Bard"),
-		},
+		),
 		Triggered: []game.TriggeredAbility{effects.JobSelect("Bard's Bow")},
 		Activated: []effects.ActivatedAbility{effects.EquipAbility("{6}")},
 	})

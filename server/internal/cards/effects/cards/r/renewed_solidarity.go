@@ -43,7 +43,7 @@ func init() {
 // renewedSolidarityCopyTokens copies every token of the chosen type
 // this controller controls that entered this turn.
 func renewedSolidarityCopyTokens(g *game.Game, item *game.StackItem) error {
-	src, ok := g.LookupCardForEffect(item.SourceCardID)
+	src, ok := effects.NewContext(g, item).SourcePermanent() // CR 608.2h, #9113
 	if !ok || src.NamedTribe == "" {
 		return nil
 	}

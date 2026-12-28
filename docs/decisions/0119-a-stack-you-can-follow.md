@@ -390,3 +390,9 @@ Each can be overturned in review:
 21. **The aura is a still, hard-banded colour-identity edge on the top item only,** in the site mark's language, not a soft animated halo (§C).
 22. **The arrival trace runs along the stack-arrow curve in the caster's seat colour,** about 320ms, with its own toggle (§D).
 23. **The badge shows loyalty and activated costs only;** a triggered ability and a spell have none (§E).
+
+---
+
+## Amendment: no Counter while a target is chosen (#9267)
+
+2026-12-27. `Counter` is on every item in every style (§1), also while a spell on the stack was being targeted. There it sat beside "Target Lightning Bolt", and it is the manual counter: it countered the spell at once, for nothing. It is now left out while a target is being chosen and comes back when the choice is made or cancelled. Its description says that it is a manual action and costs nothing. Its name and its place do not change.

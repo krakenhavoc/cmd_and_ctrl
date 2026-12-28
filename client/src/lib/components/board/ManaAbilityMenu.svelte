@@ -209,7 +209,7 @@
   // CR 119.4. Auto-tap never pays life, so this row is how a player
   // chooses it. The count is the server's `phyrexian_symbols`.
   function lifeCounts(a: ManaAbilityView): number[] {
-    const max = maxPhyrexianLife(a.phyrexian_symbols ?? 0, payerLife);
+    const max = maxPhyrexianLife(a.phyrexian_symbols ?? 0, payerLife, a.life_cost);
     return Array.from({ length: max }, (_, i) => i + 1);
   }
 
@@ -698,7 +698,6 @@
     font-size: 9px;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    opacity: 0.6;
   }
 
   .mana-menu {
@@ -765,7 +764,6 @@
   }
   .cost {
     font-weight: 700;
-    opacity: 0.75;
   }
   /* ADR 0130 §4: the exert chip, a word rather than a symbol. */
   .cost.exert {

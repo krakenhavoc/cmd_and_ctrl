@@ -46,20 +46,17 @@ func S82OldB810DestroyBlockPairFoeAtEndOfCombat(label string, ok func(foe game.C
 // S82OldB810PhaseOutWithBlockPairFoe is "Whenever this creature blocks or
 // becomes blocked by a creature, this creature and that creature phase out"
 // (Dream Fighter): both leave together, each skipped if it is no longer on
-// the battlefield (CR 608.2b).
+// the battlefield, or if this creature came back as a new object (CR 400.7).
 func S82OldB810PhaseOutWithBlockPairFoe(label string) game.TriggeredAbility {
-	return On(game.EventBlock, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+	return PinBlockFoe(On(game.EventBlock, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 		return S82OldB810BlockPairFoe(ev, source, g, func(game.Card) bool { return true })
 	}, label, func(g *game.Game, item *game.StackItem) error {
-		if item.Trigger == nil {
-			return nil
-		}
 		ids := []uuid.UUID{item.SourceCardID}
-		if foe := SkewerSlingerFoe(item.Trigger.Event, item.SourceCardID); foe != uuid.Nil {
+		if foe, ok := BlockFoeHere(g, item); ok {
 			ids = append(ids, foe)
 		}
-		return g.PhaseOutForEffect(item.SourceCardID, ids...)
-	})
+		return PhaseOut{Targets: ids}.Apply(NewContext(g, item))
+	}))
 }
 
 // S82OldB810DiesToTopOfLibraryInstead is "If this creature would die, put it

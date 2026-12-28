@@ -10,6 +10,15 @@
 // land drops, screw, flood and colour screw, its attacks against the
 // creatures that could have attacked, and the cards it held.
 //
+// Version 3 (#9021, #9022) reads a seat that was out before the end from
+// the last frame before it left, because its cards leave the game with
+// it: its commanders, deck hash, cast cards and commander damage dealt.
+// It also gives a game several players won at once a win kind.
+//
+// Version 4 (#9373) gives the draw to everyone who drew: both players of
+// a drawn match, and the players who went out together at the end of a
+// drawn game (draw.go).
+//
 // A record is computed, never entered: Compute reads the game's final
 // omniscient view and its whole log (protocol.FullLogOf at game end, or
 // a merge of the replay log's frames for an older game), the replay's
@@ -31,7 +40,7 @@ import (
 // Version is the version of the definitions below (ADR 0165 §1, ADR 0217
 // §1). Bump it when any of them changes, so the backfill computes older
 // records again.
-const Version = 2
+const Version = 4
 
 // Source says what a record was derived from.
 type Source string
@@ -109,8 +118,7 @@ type Seat struct {
 	Seat   int
 	Result Result
 	// Place is 1 for the winner, then by reverse elimination order;
-	// seats still standing in a draw share 1. Nil when the game has no
-	// outcome.
+	// the seats that drew share 1. Nil when the game has no outcome.
 	Place          *int
 	EliminatedTurn *int
 	Conceded       bool
@@ -142,8 +150,9 @@ type Seat struct {
 	// TurnPosition is 1–4, the seat's place in turn order from the
 	// starting seat; nil when the game had no first turn.
 	TurnPosition *int
-	// DeckHash is DeckHash over the cards the seat owned; "" without a
-	// card index.
+	// DeckHash is DeckHash over the cards the seat owned, at the end or,
+	// for a seat that was out earlier, in the last frame before it left.
+	// "" without a card index, or when that frame was not read whole.
 	DeckHash string
 	// OutKind is how the seat left, in the win kinds; "" if it did not.
 	// OutBySeat is the seat whose source dealt the last damage or loss
@@ -224,6 +233,20 @@ func Compute(in Input) Game {
 		seatOfPlayer[p.ID] = p.Seat
 	}
 	cards := cardsOf(v)
+
+	// The replay's frames (ADR 0217 §1, §4), read once and first: the
+	// cards of a seat that left early are in them alone (departed.go).
+	smp, gone := newSampler(in.Cards), &departures{}
+	if in.Frames != nil {
+		whole := in.Frames(func(v *protocol.GameView) bool {
+			smp.observe(v)
+			gone.observe(v)
+			return true
+		})
+		out.FramesComplete = whole && smp.frames > 0
+	}
+	partialDeck := gone.restore(players, cards)
+
 	// seatFor is the seat responsible for an entry: the one the log
 	// names, or else the controller of the card it is about.
 	seatFor := func(e protocol.LogEvent) (*Seat, int) {
@@ -371,6 +394,12 @@ func Compute(in Input) Game {
 			at[n].Commanders = append(at[n].Commanders, c.Name)
 		}
 	}
+	for _, p := range players {
+		// No frame had them: the names the seat's final board kept.
+		if s := at[p.Seat]; partialDeck[p.ID] && len(s.Commanders) == 0 && p.FinalBoard != nil {
+			s.Commanders = append(s.Commanders, p.FinalBoard.Commanders...)
+		}
+	}
 	for i := range out.Seats {
 		s := &out.Seats[i]
 		sort.Strings(s.Commanders)
@@ -383,7 +412,14 @@ func Compute(in Input) Game {
 		sort.Slice(s.Cards, func(a, b int) bool { return s.Cards[a].Name < s.Cards[b].Name })
 	}
 
-	placeAndResult(out.Seats, at, eliminated, in.Outcome, winnerSeatsOf(in))
+	winners := winnerSeatsOf(in)
+	nameOf := func(id string) string { return cards[id].Name }
+	facts := readLogFacts(in.Log, seatFor, nameOf)
+	if in.View.Match != nil && in.View.Match.BestOf > 1 {
+		matchPlaceAndResult(out.Seats, in.Outcome, winners)
+	} else {
+		placeAndResult(out.Seats, at, eliminated, in.Outcome, winners, drewSeats(players, eliminated, facts.exits, gone))
+	}
 
 	// ADR 0222 §3: the games of a best-of-three, from the final view,
 	// so a record computed from a replay keeps them too. The seats'
@@ -403,9 +439,7 @@ func Compute(in Input) Game {
 
 	// Version 2: how the game was won and how each seat left (ADR 0217
 	// §3), turn order, the deck hash and the spread across opponents.
-	nameOf := func(id string) string { return cards[id].Name }
-	facts := readLogFacts(in.Log, seatFor, nameOf)
-	out.WinKind, out.WinTurn, out.ComboRule = facts.winKind(in.Outcome, in.WinnerSeat)
+	out.WinKind, out.WinTurn, out.ComboRule = facts.winKind(in.Outcome, winners)
 	if out.WinKind == "" {
 		out.WinTurn, out.ComboRule = nil, ""
 	}
@@ -421,8 +455,10 @@ func Compute(in Input) Game {
 			// Turns pass in seat order, from the starting seat.
 			s.TurnPosition = ptr((i-first+len(players))%len(players) + 1)
 		}
-		s.DeckHash = seatDeckHash(p.ID, cards, in.Cards)
-		s.OutKind, s.OutBySeat = facts.outKind(p.Seat, in.WinnerSeat)
+		if !partialDeck[p.ID] {
+			s.DeckHash = seatDeckHash(p.ID, cards, in.Cards)
+		}
+		s.OutKind, s.OutBySeat = facts.outKind(p.Seat, winners)
 		s.Targets = []TargetStat{}
 		for _, q := range players {
 			if q.Seat == p.Seat {
@@ -436,33 +472,22 @@ func Compute(in Input) Game {
 		}
 	}
 
-	// The replay's frames (ADR 0217 §1, §4).
-	if in.Frames != nil {
-		smp := newSampler(in.Cards)
-		out.FramesComplete = in.Frames(func(v *protocol.GameView) bool {
-			smp.observe(v)
-			return true
-		})
-		if smp.frames > 0 {
-			seats := make([]int, len(players))
-			for i, p := range players {
-				seats[i] = p.Seat
-			}
-			plays := smp.play(seats, func(seat, turn int) (int, int) {
-				k := seatTurn{seat, turn}
-				return turnDamage[k], turnSpells[k]
-			}, cast)
-			for i := range out.Seats {
-				out.Seats[i].Play = plays[out.Seats[i].Seat]
-			}
-		} else {
-			out.FramesComplete = false
+	if smp.frames > 0 {
+		seats := make([]int, len(players))
+		for i, p := range players {
+			seats[i] = p.Seat
+		}
+		plays := smp.play(seats, func(seat, turn int) (int, int) {
+			k := seatTurn{seat, turn}
+			return turnDamage[k], turnSpells[k]
+		}, cast)
+		for i := range out.Seats {
+			out.Seats[i].Play = plays[out.Seats[i].Seat]
 		}
 	}
 	return out
 }
 
-// placeAndResult fills Result and Place (ADR 0165 §3).
 // winnerSeatsOf is the game's winning seats: games.winner_seat when
 // there is one, else every winner of a game several players won at once
 // (S8-16, the final view's outcome.winner_seats). Nil for none.
@@ -476,7 +501,9 @@ func winnerSeatsOf(in Input) []int {
 	return nil
 }
 
-func placeAndResult(seats []Seat, at map[int]*Seat, eliminated []int, outcome string, winners []int) {
+// placeAndResult fills Result and Place (ADR 0165 §3). drew is the seats
+// that are out and still drew a drawn game (drewSeats).
+func placeAndResult(seats []Seat, at map[int]*Seat, eliminated []int, outcome string, winners []int, drew map[int]bool) {
 	n := len(seats)
 	out := make(map[int]bool, len(eliminated))
 	for _, s := range eliminated {
@@ -507,7 +534,7 @@ func placeAndResult(seats []Seat, at map[int]*Seat, eliminated []int, outcome st
 		}
 	case outcome == "draw":
 		for i := range seats {
-			if s := &seats[i]; !out[s.Seat] {
+			if s := &seats[i]; !out[s.Seat] || drew[s.Seat] {
 				s.Result = ResultDraw
 				s.Place = ptr(1)
 			} else {
@@ -522,7 +549,7 @@ func placeAndResult(seats []Seat, at map[int]*Seat, eliminated []int, outcome st
 	}
 	// The first seat out places last, the next one place above it.
 	for i, s := range eliminated {
-		if at[s] != nil && at[s].Result != ResultWin {
+		if at[s] != nil && at[s].Result == ResultLoss {
 			at[s].Place = ptr(n - i)
 		}
 	}

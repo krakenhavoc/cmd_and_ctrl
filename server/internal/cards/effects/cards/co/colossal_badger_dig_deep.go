@@ -16,9 +16,8 @@ const colossalBadgerOracleID = "96aab05a-49bc-418a-9980-f3322955de1e"
 //	   that creature for each creature card milled this way."
 //
 // Dig Deep targets the creature (a hexproof creature can't be chosen). The
-// counters count the creature cards the mill really put into the graveyard,
-// read once the mill has settled, and go on the creature if it is still there
-// (CR 608.2b).
+// counters count the creature cards milled, read once the mill has settled,
+// and go on the creature if it is still there (CR 608.2b).
 func init() {
 	effects.Register(effects.Spec{
 		OracleID:     colossalBadgerOracleID,
@@ -39,7 +38,7 @@ func init() {
 			if _, ok := effects.B16FirstLegalTargetCard(ctx); !ok {
 				return nil
 			}
-			return ctx.Game.MillToZoneKeyedForEffect(ctx.Controller(), 4, game.ZoneGraveyard, game.MillUntil{}, ctx.ItemTail(digDeepMilled))
+			return ctx.Game.MillToZoneKeyedMovedForEffect(ctx.Controller(), 4, game.ZoneGraveyard, ctx.ItemTail(digDeepMilled))
 		},
 	})
 }

@@ -1576,8 +1576,8 @@
               {#if isFresh("accessibility.reduceMotion")}<span class="saved">✓ saved</span>{/if}
             </label>
             <p class="help">
-              Follows your OS <em>prefers-reduced-motion</em> setting by default. Flipping this here overrides
-              that for this site only.
+              Motion is always reduced when your device asks for it. Turn this on to reduce it on
+              this site only.
             </p>
 
             <label class="slider-row">
@@ -1918,13 +1918,26 @@
     outline: 2px solid var(--accent-strong);
     outline-offset: 2px;
   }
+  /* Forced colours drop the track's and the knob's fill: name system ones. */
+  @media (forced-colors: active) {
+    input[type="checkbox"]::after {
+      background: ButtonText;
+    }
+    input[type="checkbox"]:checked {
+      background: Highlight;
+    }
+    input[type="checkbox"]:checked::after {
+      background: HighlightText;
+    }
+  }
   input[type="range"] {
     flex: 0 0 180px;
     accent-color: var(--accent);
     margin: 0;
   }
+  /* Shrinks: a long option must not push the panel sideways. */
   select {
-    flex: 0 0 auto;
+    flex: 0 1 auto;
     min-width: 160px;
     padding: 6px 10px;
     font-size: 12.5px;

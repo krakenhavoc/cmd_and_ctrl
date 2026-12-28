@@ -190,9 +190,9 @@ const (
 	// ManaRestrictNotFromHand is a NEGATIVE clause — "this mana can't be
 	// spent to cast spells from your hand" (Heartwood Crafter, #2811).
 	// It admits any payment that is not a cast, and a cast whose spend
-	// context names a zone other than the hand (a graveyard, exile, the
-	// command zone, a library top). A cast whose zone is not known is
-	// refused: weaker than printed, never stronger.
+	// context names a zone other than the payer's hand (a graveyard, exile,
+	// the command zone, a library top, another player's hand). A cast whose
+	// zone is not known is refused: weaker than printed, never stronger.
 	ManaRestrictNotFromHand = "not:cast-from-hand"
 	// ManaRestrictNotCast is a NEGATIVE clause — "this mana can't be spent
 	// to cast spells" (Thran Turbine). It admits an activated ability's
@@ -1261,7 +1261,7 @@ func (ctx ManaSpendContext) matchesRestriction(r string) bool {
 		case SpendPurposeActivate, SpendPurposeUnlock, SpendPurposeTurnFaceUp, SpendPurposeForetell, SpendPurposeCumulativeUpkeep, SpendPurposeEffectCost:
 			return true
 		case SpendPurposeCast:
-			return ctx.CastFrom != "" && ctx.CastFrom != ZoneHand
+			return ctx.CastFrom != "" && !FromOwnHand(ctx.Payer, ctx.SpellOwner, ctx.CastFrom)
 		}
 		return false
 	case ManaRestrictCastFromExile:

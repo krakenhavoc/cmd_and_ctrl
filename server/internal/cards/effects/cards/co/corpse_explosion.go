@@ -15,9 +15,9 @@ import (
 //
 // The cost is ExileFromGraveyardCost with a creature-card match (Draconic
 // Intervention's shape): the caster names the card as exile_ids, it is exiled
-// with the spell on the stack, and ctx.Exiled() hands it back at resolution.
-// The power is read from the card where the cost left it, in exile (its
-// printed power; a power of 0 or less deals nothing, CR 120.8). The damage is
+// with the spell on the stack, and ctx.ExiledCardPower() is its power as it
+// last existed in the graveyard (2022-04-29 ruling), a * by its own ability
+// (CR 208.2a); a power of 0 or less deals nothing (CR 120.8). The damage is
 // one simultaneous instance to every creature and planeswalker, the spell
 // being the source.
 //
@@ -32,13 +32,7 @@ func init() {
 			return c.IsCreature()
 		}),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
-			power := 0
-			for _, id := range ctx.Exiled() {
-				if c, ok := ctx.Game.LookupCardForEffect(id); ok {
-					power = c.CurrentPower()
-				}
-			}
-			return effects.DamageEachMatching(ctx, effects.Or(effects.Creature(), effects.Planeswalker()), power)
+			return effects.DamageEachMatching(ctx, effects.Or(effects.Creature(), effects.Planeswalker()), ctx.ExiledCardPower())
 		},
 	})
 }

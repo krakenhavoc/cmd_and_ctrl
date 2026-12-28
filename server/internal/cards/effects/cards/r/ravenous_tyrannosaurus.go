@@ -13,9 +13,7 @@ import (
 // damage is dealt to that creature's controller instead."
 //
 // Devour is devour.go's. The attack trigger splits the damage at CR
-// 120.4a's lethal line: the creature takes what it still needed to die
-// (toughness less damage already marked, floored at zero) and the rest
-// goes to its controller. Power is read as the trigger resolves,
+// 120.4a's lethal line (DamageExcessToControllerInstead). Power is read as the trigger resolves,
 // as it last was if the Tyrannosaurus has left (CR 608.2h). No simplifications.
 func init() {
 	effects.Register(effects.Spec{
@@ -37,26 +35,8 @@ func init() {
 				if !ok {
 					return nil
 				}
-				victim, ok := g.LookupCardForEffect(id)
-				if !ok {
-					return nil
-				}
-				power := effects.SourcePowerOrLastKnown(ctx)
-				if power <= 0 {
-					return nil
-				}
-				lethal := victim.CurrentToughness() - victim.DamageMarked
-				if lethal < 0 {
-					lethal = 0
-				}
-				toCreature, excess := power, 0
-				if power > lethal {
-					toCreature, excess = lethal, power-lethal
-				}
-				if err := (effects.DealDamage{Source: item.SourceCardID, Target: id, Amount: toCreature}).Apply(ctx); err != nil {
-					return err
-				}
-				return effects.DealDamage{Source: item.SourceCardID, Target: victim.Controller, Amount: excess}.Apply(ctx)
+				_, err := effects.DamageExcessToControllerInstead(ctx, item.SourceCardID, id, effects.SourcePowerOrLastKnown(ctx))
+				return err
 			},
 		}},
 	})

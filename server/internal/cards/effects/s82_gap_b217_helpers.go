@@ -40,8 +40,8 @@ func AtYourEndStepIfTotalPowerAtLeast(n int, label string, effect Effect) game.T
 
 // GapB217GreatestDragonPower is Skanos Dragonheart's X: the greatest power
 // among OTHER Dragons `controller` controls (read live through the layers,
-// CR 208.3) and Dragon cards in their graveyard (printed power, there being
-// no layers in a graveyard). `dragon` is the creature type word as the source's
+// CR 208.3) and Dragon cards in their graveyard (printed power, or what a
+// * card's own ability says, CR 208.2a). `dragon` is the creature type word as the source's
 // text reads it (CR 612.2). Zero when there are none.
 func GapB217GreatestDragonPower(g *game.Game, controller, except uuid.UUID, dragon string) int {
 	best := 0
@@ -53,7 +53,7 @@ func GapB217GreatestDragonPower(g *game.Game, controller, except uuid.UUID, drag
 	if p := g.PlayerByIDForEffect(controller); p != nil {
 		for _, c := range p.Graveyard.Cards {
 			if c.HasSubtype(dragon) {
-				best = max(best, c.Power)
+				best = max(best, g.PowerAnywhereForEffect(c))
 			}
 		}
 	}

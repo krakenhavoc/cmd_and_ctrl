@@ -62,11 +62,8 @@ var s82OldB779GainControlOfBlockerBody = game.SimpleDelayedBody("s82-old-b779/ga
 // at the beginning of this combat's end of combat step (CR 511.2).
 func S82OldB779GainControlOfTheBlockerAtEndOfCombat(label string) Effect {
 	return func(g *game.Game, item *game.StackItem) error {
-		if item.Trigger == nil || item.Trigger.Event.CardID == uuid.Nil {
-			return nil
-		}
-		blocker := item.Trigger.Event.CardID
-		if !OnBattlefield(g, blocker) {
+		blocker, ok := TriggeringPermanentHere(g, item)
+		if !ok {
 			return nil
 		}
 		return ScheduleDelayedTrigger{
@@ -300,12 +297,12 @@ var S82OldB779DestroyTargetsTail = CardTail("s82-old-b779/destroy-the-two-target
 	if !OneWentThisWay(o) {
 		return nil
 	}
+	var ids []uuid.UUID
 	for slot := 0; slot < 2; slot++ {
 		if t, ok := ctx.ClauseTarget(slot); ok && t.Kind == game.TargetCard && ctx.IsTargetLegal(t) {
-			if err := (DestroyTarget{Target: t.ID}).Apply(ctx); err != nil {
-				return err
-			}
+			ids = append(ids, t.ID)
 		}
 	}
+	ctx.Game.DestroyPermanentsForEffect(ids)
 	return nil
 })

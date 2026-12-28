@@ -18,9 +18,9 @@ import (
 // made as the creature enters and before anything can respond), and its Then
 // reads the sacrificed creatures' last-known power and toughness (CR 608.2h) and
 // asks the landing for them as a base size that never ends
-// (ReplacementEvent.EntersWithBasePT, added with this card): a layer 7b set
-// effect pinned to the permanent before it is seen on the battlefield, which a
-// later +1/+0 or counter lands on top of. The pump is the card's own
+// (ReplacementEvent.EntersWithBasePT, added with this card), written onto the
+// permanent's copiable values (CR 707.2, 613.2a) before it is seen on the
+// battlefield, which a later +1/+0 or counter lands on top of. The pump is the card's own
 // activated ability. Sacrificing nothing makes a 0/0 that dies as a state-based
 // action (CR 704.5f).
 //

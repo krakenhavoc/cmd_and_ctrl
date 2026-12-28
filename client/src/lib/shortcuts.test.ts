@@ -371,6 +371,16 @@ describe("availability", () => {
     expect(shortcutAvailability("toggleMute", ctx).enabled).toBe(true);
   });
 
+  it("withholds the priority toggles from a spectator, who holds no priority", () => {
+    for (const id of ["holdPriority", "toggleAutopass", "toggleBluff"] as const) {
+      expect(shortcutAvailability(id, liveContext({ spectator: true }))).toEqual({
+        enabled: false,
+        reason: "spectating — read-only",
+      });
+      expect(shortcutAvailability(id, liveContext()).enabled).toBe(true);
+    }
+  });
+
   it("withholds live actions while the dev scrubber shows a past frame", () => {
     // Every control in the command bar is withheld while replaying,
     // for the same reason: they mutate the LIVE game.
@@ -435,6 +445,28 @@ describe("dispatchShortcut", () => {
         skipped: "typing",
       });
     }
+  });
+
+  it("refuses Space and T while a choice of the player's own is open (#9266)", () => {
+    const openChoice = "Finish or cancel the open choice first";
+    for (const chord of ["Space", "t"]) {
+      const res = dispatchShortcut(
+        input({ chord, ctx: liveContext({ openChoice, attackToSend: true }) }),
+      );
+      expect(res.action).toBeNull();
+      expect(res.availability?.reason).toBe(openChoice);
+    }
+    // The rest of the keymap goes on: Undo backs out of the choice.
+    expect(dispatchShortcut(input({ chord: "u", ctx: liveContext({ openChoice }) })).action).toBe(
+      "undo",
+    );
+  });
+
+  it("sends a forced attack, though the server offers no pass (#9266)", () => {
+    const ctx = liveContext({ passLegal: false, attackToSend: true });
+    expect(dispatchShortcut(input({ ctx })).action).toBe("passPriority");
+    const waiting = { ...ctx, tableWait: "waiting for Dev to choose" };
+    expect(dispatchShortcut(input({ ctx: waiting })).action).toBeNull();
   });
 
   it("stands down entirely while a modal is open", () => {

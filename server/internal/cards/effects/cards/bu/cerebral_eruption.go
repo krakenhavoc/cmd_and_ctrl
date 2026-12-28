@@ -26,6 +26,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "8143642e-ce93-47f1-a601-3a4f5731e1d7",
 		Name:         "Cerebral Eruption",
+		Purpose:      game.Purpose{HitsUntargetedPermanents: true},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPlayer("target opponent", effects.Opponent()),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

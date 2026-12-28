@@ -28,7 +28,7 @@ func init() {
 		OracleID:     "fc73bd1b-c713-4825-9f2d-f6ae95dddf09",
 		Name:         "Venomous Breath",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, HitsUntargetedPermanents: true},
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			id, ok := effects.B16FirstLegalTargetCard(ctx)
@@ -84,13 +84,13 @@ var venomousBreathBody = game.DelayedBody("venomous-breath/destroy-blockers-and-
 			}
 		}
 		ctx := effects.NewContext(g, item)
+		var ids []uuid.UUID
 		for _, id := range victims {
 			if !effects.OnBattlefield(g, id) {
 				continue
 			}
-			if err := (effects.DestroyTarget{Target: id}).Apply(ctx); err != nil {
-				return err
-			}
+			ids = append(ids, id)
 		}
+		ctx.Game.DestroyPermanentsForEffect(ids)
 		return nil
 	})

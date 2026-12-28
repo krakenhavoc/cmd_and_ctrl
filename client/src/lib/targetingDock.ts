@@ -23,6 +23,7 @@
 // the buttons keep "Done", "Cancel", "Auto-tap & cast", "Cast anyway".
 
 import { seatColor } from "./colors";
+import { divideAmount } from "./divideUnit";
 import type { DockAction, DockRequest } from "./dock";
 import { L } from "./labels";
 import type { GameView } from "./protocol";
@@ -121,16 +122,16 @@ function targetingQuestion(state: TargetingState, batch: BatchPosition | null = 
 }
 
 // #1659: the CURRENT step's divided amount, so a player sees "divide 4
-// among up to 3 targets" while still picking. It does not say 4 of what
-// (#8889): the clause carries only the number, and a card may divide
-// damage, the damage it prevents, or counters (Verdurous Gearhulk).
+// damage among up to 3 targets" while still picking. The clause carries
+// only the number; what it counts is read from the card (divideUnit.ts).
 // X-based amounts show the announced X when the walk resolved it;
 // divideFromXUnresolved is the defensive fallback, so this never prints
 // the 0 an unresolved X would otherwise resolve to.
-function divideText(state: TargetingState): string {
+function divideLine(state: TargetingState, text: string | undefined): string {
   if (state.divide === undefined) return "";
   const amount =
-    (state.divideUpTo ? "up to " : "") + (state.divideFromXUnresolved ? "X" : `${state.divide}`);
+    (state.divideUpTo ? "up to " : "") +
+    divideAmount(state.divideFromXUnresolved ? "X" : state.divide, text);
   const targets =
     state.max > 0
       ? `up to ${state.max} target${state.max === 1 ? "" : "s"}`
@@ -178,8 +179,13 @@ export function lifeTaxLine(state: TargetingState, view: GameView | null | undef
 // targetingDetail is everything after the sentence, " · "-separated:
 // where the walk is, how many targets are legal, the set rules, the
 // doubler, the division, the pick tally and the price.
-export function targetingDetail(state: TargetingState, view?: GameView | null): string {
+export function targetingDetail(
+  state: TargetingState,
+  view?: GameView | null,
+  text?: string,
+): string {
   const parts: string[] = [];
+  if (state.dropped?.length) parts.push(L.picksGone(...state.dropped));
   // #3817: which of a batch of the same trigger this prompt answers.
   const batch = view ? batchPosition(view, state.choiceID) : null;
   if (batch) parts.push(`trigger ${batch.index} of ${batch.total}`);
@@ -201,7 +207,7 @@ export function targetingDetail(state: TargetingState, view?: GameView | null): 
   }
   const doubled = doubledTriggerLabel(state.doubledBy, state.doubledByName);
   if (doubled) parts.push(doubled);
-  const divide = divideText(state);
+  const divide = divideLine(state, text);
   if (divide) parts.push(divide);
   // S20 sub-PR 5: a pick list shows its tally (and has a Done).
   if (isMultiPick(state)) {
@@ -216,8 +222,12 @@ export function targetingDetail(state: TargetingState, view?: GameView | null): 
 }
 
 export interface TargetingHandlers {
+  // #9288: the card's text while its clause divides an amount (divideUnit.ts).
+  divideText?: string;
   onDone: () => void;
   onCancel: () => void;
+  // #9286: reopens the walk's previous step.
+  onBack?: () => void;
   // #2394: a card-set pick answered on the board offers the same
   // choice as the list. Called with the choice's ID.
   onShowList?: (choiceID: string) => void;
@@ -332,22 +342,24 @@ export function targetingRequest(
   const cardSet = isCardSetPick(state);
   // A single pick completes on the click, so it has no Done (as the
   // banner had none): the corner stays empty, like a combat selection.
-  const primary: DockAction | null = multi
-    ? {
-        id: "done",
-        label: "Done",
-        disabled: !confirmable,
-        title:
-          state.min > 0 && state.picked.length < state.min
-            ? `pick at least ${state.min}`
-            : cardSet
-              ? "confirm your choice"
-              : "confirm targets",
-        keyShortcuts: "Enter",
-        cap: "⏎",
-        onPress: h.onDone,
-      }
-    : null;
+  // Reopened with Back, its pick is still chosen, and Done keeps it (#9286).
+  const primary: DockAction | null =
+    multi || state.picked.length > 0
+      ? {
+          id: "done",
+          label: "Done",
+          disabled: !confirmable,
+          title:
+            state.min > 0 && state.picked.length < state.min
+              ? `pick at least ${state.min}`
+              : cardSet
+                ? "confirm your choice"
+                : "confirm targets",
+          keyShortcuts: "Enter",
+          cap: "⏎",
+          onPress: h.onDone,
+        }
+      : null;
   // A pending choice's target cannot be refused: the trigger needs one.
   // A card-set pick offers its list instead (#2394): the same question,
   // in the modal's grid, for a player who would rather read names.
@@ -376,15 +388,28 @@ export function targetingRequest(
           cap: "Esc",
           onPress: h.onCancel,
         },
+        // #9286: from the second step on. No key: Escape and Undo back
+        // out of the whole cast (#8909).
+        ...(state.prev && h.onBack
+          ? [
+              {
+                id: "back",
+                label: L.targetBack,
+                title: "go back to the target before this one",
+                onPress: h.onBack,
+              },
+            ]
+          : []),
       ];
   return {
     rank: state.choiceID ? "choice" : "flow",
+    key: state.choiceID,
     label: cardSet ? L.chooseOnBoard(state.card.name) : L.selectTarget(state.card.name),
     tag: cardSet ? "choose" : "target",
     tone: "gold",
     live: true,
     question: targetingQuestion(state, view ? batchPosition(view, state.choiceID) : null),
-    detail: targetingDetail(state, view) || undefined,
+    detail: targetingDetail(state, view, h.divideText) || undefined,
     primary,
     secondary,
     ...(rowOf.length > 0 ? { row: rowOf } : {}),

@@ -866,11 +866,30 @@ lasts the session TTL.
 - `name` is optional, at most 80 bytes, and goes through the name filter
   (400 `name_not_allowed`, as on `POST /games`). Blank gets a generated
   name, like a table.
+- `replace` is optional: the id of the caller's own unfinished draft that
+  this one may end although other people are in it (below). It is ignored
+  from a visitor. 400 when it is not an id.
 
 Who may create:
 
 - **A signed-in person** gets a draft with an invite link, and is its host.
-  They may hold one unfinished draft at a time; a new one closes the old.
+  They may hold one unfinished draft at a time; a new one closes the old,
+  for everyone in it. When a person other than the creator holds a seat in
+  the old one (connected or not; a bot is nobody), the create is refused
+  first (#9237):
+
+  ```json
+  { "error": "you already have a draft going with other people in it, and creating another ends it",
+    "code": "draft_running",
+    "running": { "id": "...", "name": "Friday draft", "others": 2 } }
+  ```
+
+  That is a **409**, and nothing has ended. The page asks the person, and
+  confirms by sending the create again with `replace` set to `running.id`.
+  Any other id is refused the same way, so an answer given about one draft
+  never ends another. A draft nobody else is in is replaced without asking,
+  and one whose rounds are over is never touched. A create the server
+  refuses for any reason leaves the old draft running.
 - **Anyone else** (a visitor) gets a **solo** draft: `solo: true`, no
   invite, and every other seat is a bot. Nobody can join it. This is the
   same line `POST /games` draws: a visitor plays against bots, and a table
@@ -895,7 +914,11 @@ they are dealt, and it is what a signed-in drafter's
 
 What an invite page shows before joining. Needs the invite (or a seat
 token of that draft). 404 for an unknown draft or a wrong invite, the same
-answer for both.
+answer for both. One 404 says more, and only to a seat token of the draft
+asked about that is older than the running server: `code:
+"draft_lost_in_restart"` (#9238). A draft is in memory only, so the restart
+since then ended it if nothing had before. The page asks this route when its
+socket cannot reconnect, because a browser cannot read a refused upgrade.
 
 ```json
 { "id": "...", "name": "Friday draft", "set": "blb", "set_name": "Bloomburrow",
@@ -1016,7 +1039,7 @@ being built, its match is over, or it sits this round out. 401, 403 and
   connected. A visitor's draft still in its lobby closes after 15 minutes
   with its page closed, so an abandoned one does not hold a table's weight
   for a day. A draft nobody is left in closes at once. Its sockets get close
-  code 1000, reason `draft closed`. There is no warning first: a draft has
+  code 1000, reason `draft idle`. There is no warning first: a draft has
   no chat to post one in.
 - **Images.** `GET /draft/image/{scryfall_id}` (`?size=`, `?face=`, as
   `/catalog/image/{id}`) serves the art of the cards a draft hands out. It
@@ -1131,7 +1154,8 @@ A pasted list may name at most 2,000 cards in total (400 past that).
   reason to file a deck request.
 - `cards` is sorted by bucket in the order above, then by name.
 - `unknown` is the names the card index could not resolve; they are in
-  no bucket.
+  no bucket. `suggestions`, when there are any, maps one of them to the
+  card it was probably meant to be (the first twelve names are looked up).
 - `violations` is `deck.Validate`'s answer. It is informational and
   never blocks a report: a 60-card list still gets its buckets.
 - `source` is `moxfield`, `archidekt` or `text`. `source_url` is absent
@@ -1174,6 +1198,11 @@ the typed code, and the same `violations[]` shape a deck upload uses:
 | 422 | `unreadable_deck` | The deck was fetched but is not a list the importer can read |
 | 424 | `upstream_blocked` | The deck site's CDN is blocking this server |
 | 424 | `external_api_unavailable` | The deck site did not answer |
+
+The violation's `message` is the same sentence as `error`; the raw fetch
+error is never sent. A `text` that is only one deck link, with or without
+`https://` or words around it, is read as that link; two links are a 400,
+and so is a text with no card in it.
 
 The upstream failures are 424 (Failed Dependency): the caller's link was
 fine, and a dependency failed. Not 502: Cloudflare, in front of both
@@ -1299,6 +1328,20 @@ answers 400 (`emperor is not offered on this server yet`), and its client
 does not draw the box. Six seats weigh more under the capacity caps (ADR 0148,
 ADR 0250 §10), but no new limit applies.
 
+`star` is optional. `true` makes the table a Star table (#8524,
+[ADR 0252](decisions/0252-star-as-a-table-option.md)): five seats, each
+player's enemies the two players not beside them, and a player wins once both
+have left. It raises the table's `max_seats` to 5 and is applied through the
+engine's settings exactly as `PATCH /games/{id}/settings` with
+`{"star": true}` would. It needs a multiplayer format (400, `star needs a
+multiplayer format`), can't be turned off while more seats are taken than the
+format has (422), can't sit beside Emperor (409), and `start` refuses it
+without exactly five seats or beside Archenemy, Two-Headed Giant or Emperor
+(409). A refused create deletes the table. `GET /config` reports whether the
+server offers it (`features.star`, `game.StarOffered`, on). Five seats weigh
+`2 + 5 × seat weight` under the capacity caps (ADR 0148, ADR 0252 §7); no new
+limit applies.
+
 `casual` is optional. `true` turns on the **Casual: any card** option (seam
 S7-32, #8042), applied through the engine's settings exactly as `PATCH
 /games/{id}/settings` with `{"casual": true}` would, before any deck is
@@ -1401,7 +1444,9 @@ Every table has at most one **host**: the seat that may manage the table
   ([ADR 0060](decisions/0060-leaving-the-game.md)), hosting passes to the
   next human seat in turn order, skipping bots, agents and departed seats and
   wrapping around the table. If no human is left, nobody hosts and only the
-  admin can manage the table. The pass is permanent: an undo that brings the
+  admin can manage the table. Losing or drawing a game of a best-of-three
+  passes nothing on while the match continues; conceding the match does.
+  The pass is permanent: an undo that brings the
   old host back does not hand the table back.
 
 `GameMeta.host_player_id` is the host's player ID. When there is no host it
@@ -2077,7 +2122,12 @@ seats (a player session of this table, or a signed-in person holding a
 seat here through another session), its spectators, its creator and the
 admin, before the game starts and after. Every other caller of `GET
 /games` and `GET /games/{id}` still gets `deck_name` and `deck_power`,
-but no commander. They go out only through the redaction every listed
+but no commander. A pasted list has no name of its own, so its seat is
+named as the deck library names it, after its commanders, or after one
+card for a format without them (#9023, `deck_label.go`). That name would
+say who the commanders are, so `deck_name` carries it only for the seat's
+own player and for a caller who is sent that seat's `commander_cards`;
+anyone else sees `deck_uploaded` with no `deck_name`. They go out only through the redaction every listed
 meta passes (`redactMetaFor`), so the routes that answer with a table
 without it never carry them: the invite preview (`GET
 /games/{id}/preview`, read before a session exists), the join, spectate
@@ -2111,7 +2161,9 @@ this route.
 ### `POST /games/{id}/start`
 
 Transition the game from `lobby` → `active`. Only admins and players
-seated in the game may call this. The game opens with the **opening roll**
+seated in the game may call this. The client offers it to the host and the
+creator, and to every seat once every deck has been in for a minute (#9527). The
+game opens with the **opening roll**
 ([ADR 0121](decisions/0121-animated-dice.md) §1, since S61): `GameView.opening_roll`
 is present, nothing is shuffled or dealt, and each seat rolls its own d20
 (`roll_opening`; a bot rolls on its own clock, and the host may `host_roll_remaining`).
@@ -2349,7 +2401,7 @@ non-whitespace bytes of `source`:
 
 | Prefix | Detected format |
 |---|---|
-| `http://` / `https://` | `url` (S06.5+) |
+| `http://` / `https://`, or one deck link and no list (`archidekt.com/decks/123`, "my deck: https://…") | `url` (S06.5+) |
 | `{` | `moxfield` (JSON paste) |
 | anything else | `text` |
 
@@ -2427,7 +2479,7 @@ mechanics) share the same response shape. A response with fatals in
 
 ```json
 {
-  "error": "deck has validation errors",
+  "error": "This deck can't be played here yet. One thing to fix:",
   "violations": [
     { "code": "color_identity_violation", "card": "Lightning Bolt", "message": "..." }
   ],
@@ -2436,6 +2488,10 @@ mechanics) share the same response shape. A response with fatals in
   ]
 }
 ```
+
+Each violation is listed once, however many copies of the card earn it, and
+its `message` is written for the player: which card, what is wrong, what to
+change. It names the card itself, so a client need not put `card` in front.
 
 Violation codes (stable strings, keyable by the client):
 
@@ -2462,7 +2518,7 @@ Violation codes (stable strings, keyable by the client):
   `1 Cryptic Spires {choice: W, U}`, and the message says what that card
   wants. Fatal
 - `unknown_card` — decklist name that did not resolve against the
-  Scryfall index (carries `card`)
+  Scryfall index (carries `card`); the message suggests the nearest name
 - `invalid_partner_pair` — two commanders that no partner ability pairs,
   when at least one has one or is a Background: a "Partner with" card
   naming another card, a Choose a Background commander beside a card
@@ -3032,18 +3088,16 @@ bot's id sent here is refused rather than handled under this gate.
 | Status | Reason |
 |---|---|
 | 401 | no session, or an expired / revoked one |
-| 403 | caller is not the host, the creator or an admin; or `player_id` is not a seat here |
+| 403 | caller is not the host, the creator or an admin, and the seat is not their own; or `player_id` is not a seat here |
 | 404 | game not found |
 | 409 | the game has started and the caller is not an admin; or the game has ended |
 | 422 | the seat is the host's and someone else asked (transfer the host first, `POST /games/{id}/host`), or a bot's (use the bot route) |
 
-**Leaving your own seat** (#3494). On an unstarted table a caller who may
-use this route may also remove their **own** seat, the host's included:
-a host who sat down by default and meant only to run the table. It never
-blocks. The seat goes as above, and the answer adds `session`: for a
+**Leaving your own seat** (#3494, #9528). On an unstarted table any seat may
+remove **itself**, the host's included. It never blocks. The seat goes as above, and the answer adds `session`: for a
 signed-in person, an identity-only session (the shape a Discord sign-in
 gives, expiring with the seat session it replaces), with the cookie set
-to it, since the seat session stops validating. A guest gets no `session`.
+to it, since the seat session stops validating. A guest gets no `session`, and the cookie is cleared.
 
 Hosting afterwards: when the leaving host is the table's **creator**, the
 table is held for them. No seat hosts, their Discord identity becomes the
@@ -3735,6 +3789,14 @@ authenticated, you are just not a person.
   when unknown, for a table that has not ended, one an admin closed,
   and any game that ended before `games.outcome` existed (migration
   0007, [ADR 0057](decisions/0057-win-and-lose-by-effect.md) Decision 7).
+- `winner_seats` (omitempty) is every winning seat, lowest first, of a
+  game several players won at once: a Two-Headed Giant team's win, or an
+  effect that names more than one winner. `outcome` is then `"win"` and
+  `winner_seat` is `null` (#9022). It comes from the engine while the
+  table is live and from the game's statistics record afterwards, so such
+  a game with no record leaves it out and reads as just ended. Tables ›
+  History says "You won" to each winner and names the winners to everyone
+  else ("Cleo and Dov won"), and shows a draw as "Draw".
 - `seat` is the caller's seat. `others` is every other seat in seat
   order. A seat's `name` is its user's current display name when it
   has one, so a friend who renamed themselves on Discord reads
@@ -5994,8 +6056,9 @@ pod was made.
   first. `turn_order` is the first-turn effect over sharing members' seats
   at four-seat pod games (a rate needs 3 games, `Rate`'s rule).
 - `head_to_head` has one row per pair of **visible, sharing** members who
-  sat together: wins in the games both sat in; `others` are games a third
-  seat won, or a draw.
+  sat together: how often each won a game the other did not; `others` are
+  the rest, which a third seat won, nobody won, or the two won together as
+  a team (#9022).
 
 **`/leaderboard` response 200**
 
@@ -6076,7 +6139,8 @@ with the same answer, `This table can't take your reservation` (**403**).
 **Doors-open** (§1). The table is created as the host's (its creator, and
 its named host until they sit down), with the plan's name and create
 options: Planechase, Vanguard, Rank cards, Casual, the last setup's settings (not its bots: the
-seats are held), the voice room, #lfg and results. Nobody is seated, the host
+seats are held; the setup is read now, and one of a format other than Commander is
+skipped, since a scheduled table is a Commander table), the voice room, #lfg and results. Nobody is seated, the host
 included. Opening skips the open-table cap and the create rate limit but
 not the load cap: a full server is tried every minute until the grace
 ends, and then the plan is `missed`. After a restart, a plan more than an

@@ -13,11 +13,19 @@ func (g *Game) TokenCopyTemplateForObjectForEffect(ref ObjectRef) (Card, bool) {
 	if !ok || info.Copiable == nil {
 		return Card{}, false
 	}
-	values := info.Copiable.Clone()
-	values.MakeToken()
+	return TokenOfCopiableValues(*info.Copiable), true
+}
+
+// TokenOfCopiableValues is a token whose copiable values are v (CR 707.2):
+// every one of them, the second set of characteristics a flip card or a
+// preparation card has included (CR 710.2, 722.2b), so a new copiable field
+// reaches token copies with no list to extend. Every face is marked a token
+// (a token that flips or transforms stays one). The card-carried ability
+// slices are the caller's.
+func TokenOfCopiableValues(v PrintedValues) Card {
 	var token Card
-	token.setPrintedValues(values)
-	return token, true
+	token.setPrintedValues(v.withTokenStatus(true))
+	return token
 }
 
 // TokenCopySourceForEffect is the card `cardID` as a token copy of it
@@ -46,11 +54,15 @@ func (g *Game) TokenCopyTemplateForObjectForEffect(ref ObjectRef) (Card, bool) {
 // identity has no catalog key (a copy of a token copying a token). A
 // face-down body has no text, so it carries none.
 //
-// False when no card has that ID. Caller must hold g.mu in write mode.
+//   - Nowhere, for a token that left and ceased to exist (CR 111.7): its
+//     last-known copiable values, as for any permanent that left.
+//
+// False when no card and no departed token has that ID. Caller must hold
+// g.mu in write mode.
 func (g *Game) TokenCopySourceForEffect(cardID uuid.UUID) (Card, bool) {
 	src, ok := g.LookupCardForEffect(cardID)
 	if !ok {
-		return Card{}, false
+		return g.departedTokenCopySourceLocked(cardID)
 	}
 	var values *PrintedValues
 	if live := findBattlefieldCard(g, cardID); live != nil {
@@ -75,6 +87,27 @@ func (g *Game) TokenCopySourceForEffect(cardID uuid.UUID) (Card, bool) {
 	if faceDown {
 		src.ManaAbilities = nil
 		src.ActivatedAbilities = nil
+	}
+	return src, true
+}
+
+// departedTokenCopySourceLocked is TokenCopySourceForEffect for a token no
+// zone holds any more. One the catalog has no entry for is left out: the record
+// keeps no abilities the token itself carried, and a copy without them
+// would not be a copy. Caller must hold g.mu.
+func (g *Game) departedTokenCopySourceLocked(cardID uuid.UUID) (Card, bool) {
+	recs := g.lastKnownPermanents[cardID]
+	if len(recs) == 0 {
+		return Card{}, false
+	}
+	rec := recs[len(recs)-1]
+	if rec.Copiable == nil {
+		return Card{}, false
+	}
+	src := Card{InstanceID: cardID, Controller: rec.Controller}
+	src.setPrintedValues(rec.Copiable.Clone())
+	if CatalogKey(src) == "" {
+		return Card{}, false
 	}
 	return src, true
 }

@@ -46,11 +46,7 @@ func init() {
 				ids = append(ids, t.ID)
 				controllers = append(controllers, c.Controller)
 			}
-			for _, id := range ids {
-				if err := (effects.ExileTarget{Target: id}).Apply(ctx); err != nil {
-					return err
-				}
-			}
+			ctx.Game.ExileCardsForEffect(ids)
 			for _, p := range controllers {
 				run, hit := effects.RevealUntil(ctx, p, func(c game.Card) bool { return c.IsCreature() },
 					"Divergent Transformations — reveal until a creature card")

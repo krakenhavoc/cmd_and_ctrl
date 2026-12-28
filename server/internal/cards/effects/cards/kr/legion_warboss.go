@@ -1,8 +1,6 @@
 package cardskr
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -49,27 +47,12 @@ func init() {
 }
 
 // legionWarbossToken creates the 1/1 red Goblin and pins the printed
-// clause to that ONE token: haste and "attacks this combat if able",
+// clause to that token, or to each one a doubler made: haste and "attacks this combat if able",
 // both until end of turn (ScopedEffectFor, not a static — see the
 // card comment).
 func legionWarbossToken(g *game.Game, item *game.StackItem) error {
 	ctx := effects.NewContext(g, item)
-	cursor := effects.B25LastEventSeq(g)
-	if err := (effects.CreateToken{Template: effects.RedGoblinToken(), N: 1}).Apply(ctx); err != nil {
-		return err
-	}
-	tokens := effects.B27TokensCreatedByAfter(g, item.Controller, cursor)
-	if len(tokens) == 0 {
-		return nil
-	}
-	token := tokens[0]
-	if err := (effects.ScopedEffectFor{
-		Target:   token,
-		Mods:     []game.Mod{game.AddKeywordsMod("haste"), game.AddAttackRequirementMod(uuid.Nil)},
-		Duration: effects.DurationUntilEndOfTurn(ctx),
-		Label:    "Legion Warboss — the token has haste and attacks this combat if able",
-	}).Apply(ctx); err != nil {
-		return err
-	}
-	return nil
+	return effects.CreateToken{Template: effects.RedGoblinToken(), N: 1, Then: effects.WithTheTokens{
+		Card: "Legion Warboss", Gain: []string{"haste"}, UntilEOT: true, AttacksIfAble: true,
+	}.Then(ctx, item.Controller)}.Apply(ctx)
 }

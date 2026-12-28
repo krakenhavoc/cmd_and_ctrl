@@ -17,6 +17,14 @@ type StackConfig struct {
 	// BaselineConfig and the arena's
 	// `heuristic-without:CastPunisherReleasesHold`.
 	CastPunisherReleasesHold bool
+	// ReadsManaValueCounters declines a cast that a permanent on the
+	// battlefield counters for its mana value, whoever controls it
+	// (Chalice of the Void), and charges a Chalice's X the bot's own cards
+	// at that mana value, in hand and in the command zone
+	// (chalice_counters.go, #9047). On in DefaultConfig; off in
+	// BaselineConfig and the arena's
+	// `heuristic-without:ReadsManaValueCounters`.
+	ReadsManaValueCounters bool
 	// CounterGuardsKill holds a counterspell at KillGuardValue, at the
 	// chance an opponent facing its death casts an answer, while the
 	// bot's next swing already kills the one opponent left
@@ -180,6 +188,12 @@ type StackConfig struct {
 	// off in BaselineConfig and the arena's
 	// `heuristic-without:StackDestroyRows`.
 	StackDestroyRows bool
+	// StackDoomReadsEachExile extends it to an enters trigger that exiles
+	// up to one permanent of each opponent (doomed_twice.go, #9182):
+	// Bronzebeak Foragers, Grasp of Fate. Off (the baseline and
+	// `heuristic-without:StackDoomReadsEachExile`), the bot aimed Path to
+	// Exile at a creature its own Foragers trigger was exiling.
+	StackDoomReadsEachExile bool
 	// StackSelfSacrifice extends PriceStackDoom's read of the stack to a
 	// permanent's own trigger that sacrifices it because its controller
 	// can't pay (self_sacrifice_doom.go, #7963): Eldrazi Monument's
@@ -197,6 +211,12 @@ type StackConfig struct {
 	// under a Chalice trigger dooms its target, and the bot sacrificed
 	// Drowner of Hope "dying anyway" to a Swords the Chalice countered.
 	DoomSkipsCounteredSpells bool
+	// DoomWaitsForWard leaves out of the same read a spell or ability that
+	// a ward trigger still above it may counter (its counters_item names
+	// it), until that trigger has left the stack (doom_ward.go, #9176).
+	// On in DefaultConfig; off in BaselineConfig and as the arena's
+	// `heuristic-without:DoomWaitsForWard`.
+	DoomWaitsForWard bool
 	// RemovalPastCounter casts held removal while its pick's controller
 	// can't pay for a counter ability it has on the battlefield.
 	RemovalPastCounter bool
@@ -308,17 +328,23 @@ func stackDefaults(c *StackConfig) {
 	c.RestacksAcrossCopies = true
 	// #7831: a loyalty destroy and an enters destroy on the stack.
 	c.StackDestroyRows = true
+	// #9182: and an enters exile of each opponent's permanent.
+	c.StackDoomReadsEachExile = true
 	// #7963: a permanent its own upkeep trigger sacrifices.
 	c.StackSelfSacrifice = true
 	// #3615: undeclared removal on the stack counts.
 	c.PriceStackRemoval = true
 	// #7855: a spell a Chalice trigger counters dooms nothing.
 	c.DoomSkipsCounteredSpells = true
+	// #9176: nor, for now, one a ward trigger may counter.
+	c.DoomWaitsForWard = true
 	// #6691: an opponent's stack item releases it only when the item
 	// targets its pick.
 	c.HoldRemovalThroughStack = true
 	// #8506: not from Guttersnipe pinging the bot in its own turn.
 	c.CastPunisherReleasesHold = true
+	// #9047: a one-drop under a Chalice of the Void on one is countered.
+	c.ReadsManaValueCounters = true
 	// #6770: a counterspell guards a kill set up for next turn.
 	c.CounterGuardsKill = true
 	c.KillGuardValue = 8.0
@@ -368,10 +394,13 @@ func stackBaseline(c *StackConfig) {
 	c.GrantsOnStack = false
 	c.RestacksAcrossCopies = false
 	c.StackDestroyRows = false
+	c.StackDoomReadsEachExile = false
 	c.StackSelfSacrifice = false
 	c.DoomSkipsCounteredSpells = false
+	c.DoomWaitsForWard = false
 	c.HoldRemovalThroughStack = false
 	c.CastPunisherReleasesHold = false
+	c.ReadsManaValueCounters = false
 	c.CounterGuardsKill = false
 	c.CounterGuardsLife = false
 	c.CounterReanimations = false

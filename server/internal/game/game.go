@@ -22,10 +22,11 @@ const (
 	MaxPlayers = 4
 )
 
-// MaxTableSeats is the most seats any table has: an Emperor table's six
-// (CR 809.1, ADR 0250 §1). Every other table stays within MaxPlayers.
-// A per-seat array is sized by this.
-const MaxTableSeats = EmperorSeats
+// MaxTableSeats is the most seats any table has: an Emperor table's, six
+// by default (CR 809.1, ADR 0250 §1) and up to EmperorMaxSeats with
+// larger teams (CR 809.6, §12). Every other table stays within
+// MaxPlayers. A per-seat array is sized by this.
+const MaxTableSeats = EmperorMaxSeats
 
 // State is the lifecycle state of a game.
 type State string
@@ -862,6 +863,13 @@ type Game struct {
 	// declaration whose triggers have already fired.
 	blocksDeclared map[uuid.UUID]bool
 
+	// blocksHeld is the players whose declaration is complete but not
+	// announced, because a teammate is still declaring under shared team
+	// turns (CR 805.10d, #9085). They move to blocksDeclared when it is
+	// announced. Cleared and carried as blocksDeclared is; empty at any
+	// other table.
+	blocksHeld map[uuid.UUID]bool
+
 	// blockDeclarationClosed is whether this combat's CR 509.1
 	// declaration AS A WHOLE is over (#2021, ADR 0045 Decision 74):
 	// set the moment every player defending at that moment has
@@ -1013,8 +1021,9 @@ type Game struct {
 
 	// lastKnownAbilities is CR 608.2h last-known information for the
 	// activated and triggered abilities a copy may name after they have
-	// left the stack (S82 gap11 k016, roll_cause.go): an ability that made
-	// a player roll, and a visit ability. Held as each item's on-disk
+	// left the stack (S82 gap11 k016, roll_cause.go): an ability that was
+	// countered ("copy that ability", #9429), one that made a player roll,
+	// and a visit ability. Held as each item's on-disk
 	// mirror, so it is data and a restore rebuilds it from its catalog
 	// row. Keyed by stack item ID; cleared at the turn boundary with
 	// lastKnownStack.
@@ -1056,6 +1065,14 @@ type Game struct {
 	// zero between actions, so neither is snapshotted or cloned.
 	stateTriggerHold     int
 	stateTriggerChecking bool
+
+	// lifelinkHold counts the open sections of simultaneous damage, and
+	// lifelinkOwed is the lifelink life their sources owe so far, paid
+	// as one gain per source when the outermost closes
+	// (lifelink_credit.go). Both are empty between actions, so neither is
+	// snapshotted or cloned.
+	lifelinkHold int
+	lifelinkOwed []lifelinkCredit
 
 	// landingEntryCounters is the permanent whose "enters with"
 	// counters applyEntryCountersLocked is putting on right now. Those
@@ -1817,6 +1834,10 @@ func (g *Game) start(key *[32]byte, mode startMode) error {
 	if len(g.Seats) < MinPlayers {
 		return ErrNotEnoughPlayers
 	}
+	// ADR 0252 §1: a Star table is five seats, and no other variant.
+	if err := g.checkStarStartLocked(); err != nil {
+		return err
+	}
 	// ADR 0250 §1: an Emperor table is two teams of three, and seats
 	// the table its own way, so it is asked first.
 	if err := g.checkEmperorStartLocked(); err != nil {
@@ -2553,6 +2574,21 @@ type CastTally struct {
 	// through CastFlyingCreatureSpellWithout. Additive within the
 	// snapshot version.
 	FlyingCreatureSubtypes string `json:"flyingCreatureSubtypes,omitempty"`
+	// CreatureSubtypes is FlyingCreatureSubtypes over every creature spell
+	// the player cast this turn, in the same form: Torgal, A Fine Hound's
+	// "your first Human creature spell each turn". Read through
+	// CreatureSpellsCastOfSubtype. Additive within the snapshot version.
+	CreatureSubtypes string `json:"creatureSubtypes,omitempty"`
+	// Outlaw, Historic and NonlegendaryArtifact count the outlaw spells
+	// (an Assassin, Mercenary, Pirate, Rogue or Warlock), the historic
+	// spells (an artifact, a legendary or a Saga, CR 700.6) and the
+	// artifact spells that are not legendary the player cast this turn,
+	// read as each spell became cast like Artifact (CR 601.2i): Discreet
+	// Retreat, Peri Brown, Ashad, the Lone Cyberman. Additive within the
+	// snapshot version.
+	Outlaw               int `json:"outlaw,omitempty"`
+	Historic             int `json:"historic,omitempty"`
+	NonlegendaryArtifact int `json:"nonlegendaryArtifact,omitempty"`
 	// NotFromHand counts the spells the player cast this turn from
 	// anywhere but their hand (#5235): a graveyard, exile, the command
 	// zone, the top of a library, outside the game. The zone is the one
@@ -2622,15 +2658,47 @@ func (t CastTally) CastFlyingCreatureSpellWithout(subtype string) bool {
 // withFlyingCreatureSpell records one creature spell with flying and the
 // characteristics it had as it became cast.
 func (t CastTally) withFlyingCreatureSpell(ch *Characteristic) CastTally {
+	t.FlyingCreatureSubtypes = appendSpellSubtypes(t.FlyingCreatureSubtypes, ch)
+	return t
+}
+
+// withCreatureSpell records one creature spell and the subtypes it had as
+// it became cast.
+func (t CastTally) withCreatureSpell(ch *Characteristic) CastTally {
+	t.CreatureSubtypes = appendSpellSubtypes(t.CreatureSubtypes, ch)
+	return t
+}
+
+// appendSpellSubtypes adds one spell's entry to a list of the
+// FlyingCreatureSubtypes form.
+func appendSpellSubtypes(list string, ch *Characteristic) string {
 	entry := strings.Join(ch.Subtypes, ",")
 	if ch.AllCreatureTypes {
 		entry = "*"
 	}
-	if t.FlyingCreatureSubtypes != "" {
-		t.FlyingCreatureSubtypes += ";"
+	if list != "" {
+		list += ";"
 	}
-	t.FlyingCreatureSubtypes += entry
-	return t
+	return list + entry
+}
+
+// CreatureSpellsCastOfSubtype is how many creature spells with the creature
+// type `sub` the player cast this turn, as each was when it became cast.
+func (t CastTally) CreatureSpellsCastOfSubtype(sub string) int {
+	n := 0
+	for _, entry := range strings.Split(t.CreatureSubtypes, ";") {
+		if entry == "*" && IsCreatureType(sub) {
+			n++
+			continue
+		}
+		for _, have := range strings.Split(entry, ",") {
+			if have != "" && strings.EqualFold(have, sub) {
+				n++
+				break
+			}
+		}
+	}
+	return n
 }
 
 // Expended reports whether the spell just cast spent the player's Nth
@@ -3068,6 +3136,9 @@ func (g *Game) finishStepEntryLocked(canceled bool) {
 			Label:  string(g.Turn.Step),
 			Step:   g.Turn.Step,
 		})
+		if g.Turn.Step == StepBeginCombat {
+			g.emitTeammatesBeginCombatLocked()
+		}
 	}
 	// S22: CR 603.7 delayed triggered abilities fire on ENTRY to the
 	// step they name. Draining here — before the per-step turn-based

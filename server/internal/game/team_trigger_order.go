@@ -110,13 +110,27 @@ func (g *Game) pendingTriggersOfSeatsLocked(seats map[int]bool) []*StackItem {
 	return out
 }
 
-// teamTriggerOrdererLocked is the seat that orders a team's triggers: the
-// team's primary player (CR 805.2) while they are in the game, else the
-// first seat of the team that has a trigger. The drain has already
-// dropped every trigger of a player who has left (CR 800.4a).
+// teamTriggerOrdererLocked is the seat that orders a team's triggers.
+// When only one of the team's players has a trigger it is that player, as
+// at any other table (#8931): the team chooses the order (CR 805.7), and
+// the player whose abilities they all are is the one who knows them. A
+// batch both players have triggers in goes to the team's primary player
+// (CR 805.2) while they are in the game, else the first seat of the team
+// that has a trigger. The drain has already dropped every trigger of a
+// player who has left (CR 800.4a).
 //
 // Caller must hold g.mu.
 func (g *Game) teamTriggerOrdererLocked(seats []int, bySeat map[int][]*StackItem) int {
+	only, with := -1, 0
+	for _, s := range seats {
+		if len(bySeat[s]) > 0 {
+			only = s
+			with++
+		}
+	}
+	if with == 1 {
+		return only
+	}
 	primary := g.PrimaryPlayerLocked(g.Seats[seats[0]].Team)
 	for _, s := range seats {
 		if p := g.Seats[s]; p.ID == primary && !p.Eliminated {

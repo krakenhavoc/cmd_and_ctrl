@@ -240,7 +240,8 @@
             <li class="suggestion">
               <span class="who">
                 <span class="faces" aria-hidden="true">
-                  {#each sg.people as person (person.display_name)}
+                  <!-- By place: two people can have the same name (#9165). -->
+                  {#each sg.people as person, i (i)}
                     {#if person.avatar_url}
                       <img class="avatar" src={person.avatar_url} alt="" width="32" height="32" />
                     {:else}

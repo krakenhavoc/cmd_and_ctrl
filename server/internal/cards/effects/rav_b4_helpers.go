@@ -15,7 +15,7 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 // trigger resolves gets nothing (CR 608.2b). `token` is a tokens_table.go
 // key.
 func RavB4TargetOpponentCreates(label, token string, n int) game.TriggeredAbility {
-	return Targeting(
+	return TriggerWithPurpose(Targeting(
 		WhenThisEnters(label, func(g *game.Game, item *game.StackItem) error {
 			ctx := NewContext(g, item)
 			for _, t := range ctx.LegalTargets() {
@@ -25,5 +25,5 @@ func RavB4TargetOpponentCreates(label, token string, n int) game.TriggeredAbilit
 			}
 			return nil
 		}),
-		TargetPlayer("target opponent", Opponent()))
+		TargetPlayer("target opponent", Opponent())), ForTargets(game.TargetPurpose{Slot: 0, Tokens: n}))
 }

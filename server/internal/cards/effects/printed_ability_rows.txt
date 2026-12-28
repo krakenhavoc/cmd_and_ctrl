@@ -1756,7 +1756,7 @@
 53ec394a-5aaa-4d83-82ec-f00e99902c0d	fOptionalCosts | fEntersWithCountersFromCast	Shalai's Acolyte
 5401439c-4068-4490-8d53-8ffd0026dd7d	t0 | t1	Valgavoth, Harrower of Souls
 540693f3-985c-4a4a-945c-c957c5aad395	fAdditionalCost | t0	Arbiter of Woe
-540c5225-845e-4498-baae-0fbb836c1f38	s0.s1.s2.s3.s4.fAsEnters	Primal Plasma
+540c5225-845e-4498-baae-0fbb836c1f38	s0.s1.s2.s3.s4.fAsEnters.fEntryForms	Primal Plasma
 540e1371-baa9-412f-a17a-22ea833ea3e8	s0 | fBlockRules	Goblin Mutant
 54175132-2c44-4749-8dfd-d08dcc63e4b3	fBlockRules	Elusive Otter
 54250eb8-6e77-437e-b8af-94690352c8d9	a0 | fAugmentActivated | a1	Zombified	hand
@@ -1913,7 +1913,7 @@
 5c179fae-f767-4246-88d3-aa38da5bf6f4	fFlashIf	Hungering Yeti
 5c26c30b-bc4a-4d20-8406-ef9022256e0d	fAlternativeCosts | t0	Crabomination
 5c367b7d-3cb4-45db-b836-dad953efce15	fUntapStepRestrictions | t0	Nettle Sentinel
-5c4cbf1c-95ee-4555-8351-ea962e17ae1f	s0.s1.s2.s3.s4.s5.fAsEnters	Corrupted Shapeshifter
+5c4cbf1c-95ee-4555-8351-ea962e17ae1f	s0.s1.s2.s3.s4.s5.fAsEnters.fEntryForms	Corrupted Shapeshifter
 5c5bfbb2-0e63-4e43-b441-c4878983288f	fFlashIf | s0 | t0	Bard's Company
 5c6ce876-781b-437d-b20e-db0b6e2769f4	t0 | s0 | t1	Colonel Autumn
 5c820811-1775-4ea4-b003-721750a4d90f	t0 | fLegendRuleExemptions | s0.s1	Brothers Yamazaki
@@ -2934,7 +2934,7 @@
 8e5ea773-a60b-4502-9db5-ce93fa61cc89	fSelfCostModifiers | s0	Ghalta the Unstoppable	hand
 8e638c52-e7b9-445b-adcf-77b58e06c2ba	fExertOnAttack | t0	Rohirrim Chargers
 8e69b322-4e66-4d5b-ab46-f002c40a913f	fUntapStepRestrictions | t0	Goblin Dirigible
-8e720216-a980-4a34-8aef-62ac3ef15a6e	t0 | t0.u	Leonin Relic-Warder	hand
+8e720216-a980-4a34-8aef-62ac3ef15a6e	t0 | t1	Leonin Relic-Warder
 8e8479e2-c073-46bd-ad58-f19f7cfa1f49	fAsEnters | a0 | t0	Hangman
 8eaa8833-ab9e-4bd8-92de-63e195b8d912	t0 | t1	Klaw, Master of Sound
 8ecdaf4b-4442-42da-9714-4257a83faf50	r0 | fLegendRuleExemptions	Sakashima of a Thousand Faces
@@ -3078,7 +3078,7 @@
 9640225a-8f31-495f-b9de-53ed348ff24b	m0 | m1	Arbor Adherent
 9649a8ed-0151-40ed-8423-e3234a81300b	t0 | t1	Thayan Evokers
 9660b7c4-7b04-4ec3-b867-299c141f77e6	a0 | t0	Garza's Assassin
-9681be84-240c-4ea9-9aa0-5563c7933ceb	s1.s3.s4.s5.fAsEnters | s0 | t0.t1.t2.t3 | s2	Catch of the Day
+9681be84-240c-4ea9-9aa0-5563c7933ceb	s1.s3.s4.s5.fAsEnters.fEntryForms | s0 | t0.t1.t2.t3 | s2	Catch of the Day
 969233f8-a644-4297-a2bf-b1ca7a58bb0b	fBlockRules	Barrenton Cragtreads
 96b611e9-38cc-4326-bb38-73084e99e6f5	s0.s1	Frightcrawler
 96b87445-6362-4a17-91b2-cbf203fd03fd	fCostModifiers	Etherium Sculptor
@@ -4527,7 +4527,7 @@ dca25245-523a-4587-a059-a14ee2ef908d	t0 | a0	Armored Armadillo
 dcb9337b-d5fd-4cd2-a41f-900d170a5ded	t0 | t1 | t2	The Most Dangerous Gamer
 dcb9c2a7-ae54-4ddc-a567-640bf4bf4366	t0 | fAlternativeCosts	Solitude
 dcbb6b0e-2219-4ba4-9720-3e58b59b4328	s0 | s1	Eladamri, Lord of Leaves
-dccf2ca8-8c87-41c9-8373-351859396d05	s0.s1.s2.s3.s4.s5.fAsEnters	Primal Clay
+dccf2ca8-8c87-41c9-8373-351859396d05	s0.s1.s2.s3.s4.s5.fAsEnters.fEntryForms	Primal Clay
 dccf9497-cc7b-42df-9b46-f5ffea0c7474	s0	Wolfir Silverheart
 dcd13eab-7ed7-4e95-bdae-d140c1ff84df	t0 | t1	Piru, the Volatile
 dcd91d2b-8cf2-411b-8fa1-e199590c8838	t0 | t1	Marshland Hordemaster
@@ -4846,7 +4846,7 @@ ed15a3c4-110e-4f08-bf09-fabbf5b4eeb9	a0 | x	Sivriss, Nightmare Speaker
 ed202f1d-3511-45f4-bfbc-e6b76d4311d1	fOpponentsFaceVillainousChoicesAgain | fExtraVote	The Valeyard
 ed416ae3-9291-4e1e-ad83-2f14138e9e47	fBlockRules	Haunting Figment
 ed43f1f9-ef96-47bc-8a54-e59154319f9d	t0 | t1	Alpharael, Stonechosen
-ed47dd31-f7cd-4ecb-960f-470cb8f4ed3c	s0.s1.fAsEnters | fAlternativeCosts	Aquamorph Entity
+ed47dd31-f7cd-4ecb-960f-470cb8f4ed3c	s0.s1.fAsEnters.fEntryForms | fAlternativeCosts	Aquamorph Entity
 ed5889c9-e524-40c1-9011-7559a992bb1b	t0 | t1	Screeching Scorchbeast
 ed58a617-cf86-4c2e-8044-1af37b1a1465	fEntersWithCountersFromCast | t0.t1	Sporocyst
 ed69b907-272c-4a87-a943-06aaad976fb1	fAnyColorSpend | t0	Nathan Drake, Treasure Hunter

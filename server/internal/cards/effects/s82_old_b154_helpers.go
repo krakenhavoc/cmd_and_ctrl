@@ -91,15 +91,16 @@ func YouActivateAChandraLoyaltyAbility(ev game.Event, source *game.Card, _ game.
 }
 
 // oldB154RegulatorPaid is the paid half of Chandra's Regulator's trigger: copy
-// the activation named by the triggering event, still on the stack beneath the
-// trigger, with the new-targets offer (CR 707.10c). An on-disk key: never
-// renamed, never reused.
+// the activation named by the triggering event, from last-known information if
+// it was countered in response (CR 608.2h), with the new-targets offer (CR
+// 707.10c). An on-disk key: never renamed, never reused.
 var oldB154RegulatorPaid = PayUnlessBranches("pay-unless/chandras-regulator-copy-ability",
 	func(ctx *Context, _ game.PayUnlessAnswer) error {
 		return CopyAbility{
 			ItemID:           ctx.Trigger().Event.StackItemID,
 			Controller:       ctx.Controller(),
 			ChooseNewTargets: true,
+			FromLastKnown:    true,
 		}.Apply(ctx)
 	}, nil)
 
@@ -188,7 +189,7 @@ var oldB154LockboxNamed = CardTail("then/diviners-lockbox-named", func(ctx *Cont
 	if !ok || !game.CardNameMatches(top, o.Tail.Word) {
 		return nil
 	}
-	if OnBattlefield(ctx.Game, ctx.Source()) && !ctx.IsNewSourceObject(ctx.Source()) {
+	if OnBattlefield(ctx.Game, ctx.Source()) && !ctx.IsNewSourceObject(ctx.Source()) && !ctx.SourceControlledByAnother(ctx.Source()) {
 		if err := ctx.Game.SacrificePermanentForEffect(ctx.Source()); err != nil {
 			return err
 		}

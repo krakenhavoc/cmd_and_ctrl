@@ -208,6 +208,10 @@ type GameMeta struct {
 	// with its emperor in the middle. A cache of the engine's table
 	// settings, like Format.
 	Emperor bool `json:"emperor,omitempty"`
+	// Star is whether the table plays the Star variant (#8524, ADR
+	// 0252): five seats, each player's enemies the two not beside them.
+	// A cache of the engine's table settings, like Format.
+	Star bool `json:"star,omitempty"`
 	// MaxSeats is how many seats the table has: its format's, or the
 	// plan's players at a smaller scheduled table. Omitted at a four-seat
 	// table.
@@ -247,6 +251,10 @@ type SeatInfo struct {
 	// when the seat is still using the placeholder deck handed out
 	// at join time.
 	DeckName string `json:"deck_name,omitempty"`
+	// deckLabel is the name made from the list of a deck that has none
+	// of its own; DeckName is then empty here, and redactMetaFor fills it
+	// in for a viewer who may know the list (deck_label.go).
+	deckLabel string
 	// DeckPower is the seated library deck's estimated power level on
 	// the Commander Bracket scale, 1 to 5 in half steps, or 0 (omitted)
 	// when the deck is unrated or did not come from a library (#3671,
@@ -423,6 +431,12 @@ type Lobby struct {
 	// draftWatchers counts the goroutines watching a draft
 	// (watchDraft), so CloseDrafts can wait for every one to return.
 	draftWatchers sync.WaitGroup
+	// draftCreate serialises signed-in people's draft creates, which
+	// close the creator's earlier draft (CreateDraft). Taken before mu.
+	draftCreate sync.Mutex
+	// started is when this lobby began, in the whole milliseconds a
+	// session's IssuedAt has. No draft is older (DraftLostInRestart).
+	started time.Time
 	// draftRecorder keeps a signed-in person's finished drafts
 	// (draft_matches.go); nil keeps nothing.
 	draftRecorder DraftRecorder
@@ -718,6 +732,7 @@ func NewLobbyWithStore(mgr *ws.RoomManager, store Store) *Lobby {
 		mgr:      mgr,
 		reclaims: make(map[[sha256.Size]byte]reclaimEntry),
 		store:    store,
+		started:  time.Now().Truncate(time.Millisecond),
 	}
 	if mgr != nil {
 		mgr.SetPanicCloseHandler(l.dropAfterPanic)
@@ -1510,6 +1525,10 @@ var ErrDeckNotUploaded = errors.New("lobby: not every seat has uploaded a deck")
 // Marks the seat's DeckUploaded flag so Start can refuse to
 // transition until every seat has a real deck.
 func (l *Lobby) SetDeck(gameID, playerID uuid.UUID, deckName string, cards []game.Card) (GameMeta, error) {
+	return l.setDeck(gameID, playerID, deckName, "", cards)
+}
+
+func (l *Lobby) setDeck(gameID, playerID uuid.UUID, deckName, deckLabel string, cards []game.Card) (GameMeta, error) {
 	// Registered before the lock defer so it runs after l.mu is
 	// released — see applyLocked.
 	var broadcast func()
@@ -1556,7 +1575,7 @@ func (l *Lobby) SetDeck(gameID, playerID uuid.UUID, deckName string, cards []gam
 		return GameMeta{}, err
 	}
 
-	seat.DeckName = deckName
+	seat.DeckName, seat.deckLabel = deckName, deckLabel
 	seat.DeckUploaded = true
 	// ADR 0212 phase B2: the new deck's commanders replace the old
 	// deck's, or clear them when this one has none the index knows.

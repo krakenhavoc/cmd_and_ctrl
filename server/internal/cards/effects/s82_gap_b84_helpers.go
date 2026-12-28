@@ -15,17 +15,5 @@ import (
 // has cast no nonlegendary artifact spell yet this turn (a legendary artifact
 // spell cast earlier does not count).
 func GapB84FirstNonlegendaryArtifactSpell(g *game.Game, caster uuid.UUID, spell game.Card) bool {
-	if !spell.IsArtifact() || spell.IsLegendary() {
-		return false
-	}
-	for _, ev := range g.EventsThisTurn() {
-		if ev.Kind != game.EventCast || ev.Actor != caster || ev.CardID == spell.InstanceID {
-			continue
-		}
-		prior, ok := g.LookupCardForEffect(ev.CardID)
-		if ok && prior.IsArtifact() && !prior.IsLegendary() {
-			return false
-		}
-	}
-	return true
+	return spell.IsArtifact() && !spell.IsLegendary() && g.CastTallyFor(caster).NonlegendaryArtifact == 0
 }

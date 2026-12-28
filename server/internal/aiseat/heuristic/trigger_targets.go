@@ -47,7 +47,7 @@ func (p *Policy) triggerTargetValue(st *state, ch *protocol.PendingChoiceView, t
 	}
 	// #7022: a steal from the opponent the attack kills this turn
 	// (owner_leaves.go).
-	if triggerSteals(src, ch.SharedTargetKey) && p.onlyDoomedSteals(st, targets) {
+	if triggerSteals(src, ch.SharedTargetKey) && !p.declaredThreaten(src, ch.SharedTargetKey) && p.onlyDoomedSteals(st, targets) {
 		return 0, true
 	}
 	pu := triggerRowTargets(src, ch.SharedTargetKey)
@@ -93,9 +93,12 @@ func (p *Policy) triggerTargetValue(st *state, ch *protocol.PendingChoiceView, t
 		return p.countedLossEntry(st, e)
 	}
 	v, priced := p.pricedTargetsValue(st, targets, entryOf, nil, src)
+	// #9157 (gift_to_player.go): of the opponents a gift costs the bot the
+	// same at, the least threat.
+	v -= p.giftTieBreak(st, targets, entryOf)
 	// #6699: the life the trigger takes for the card it returns
 	// (return_aftermath.go).
-	return v + p.recastKill(st, src, pu, targets) - p.returnLifeLoss(st, pu, targets), priced
+	return v + p.recastKill(st, src, pu, targets) + p.flickerUntaps(st, targets, entryOf) - p.returnLifeLoss(st, pu, targets), priced
 }
 
 // triggerRowTargets is the purpose of src's triggered row with declared

@@ -194,11 +194,15 @@ func withEmperors(evals map[string]*SeatEval, v *protocol.GameView) map[string]*
 	return out
 }
 
-// emperorScale is how much e's strength and threat count (EmperorWeight
-// for an emperor, 1 otherwise).
+// emperorScale is how much e's strength and threat count: EmperorWeight
+// for an emperor, its Star weight at a Star table (star.go), 1
+// otherwise.
 func emperorScale(e *SeatEval) float64 {
 	if e != nil && e.Emperor {
 		return EmperorWeight
+	}
+	if e != nil && e.StarWeight > 0 {
+		return e.StarWeight
 	}
 	return 1
 }

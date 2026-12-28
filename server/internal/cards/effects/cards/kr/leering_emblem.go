@@ -23,7 +23,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.WheneverYouCast(nil, "Leering Emblem — equipped creature gets +2/+2 until end of turn",
 				func(g *game.Game, item *game.StackItem) error {
-					id, ok := effects.B43AttachedCreature(g, item.SourceCardID)
+					id, ok := effects.B43AttachedCreature(g, item)
 					if !ok {
 						return nil
 					}

@@ -34,7 +34,7 @@
   import { onDestroy, untrack } from "svelte";
   import { get } from "svelte/store";
   import type { CardView, GameView } from "../../protocol";
-  import { settings } from "../../settings";
+  import { reducedMotion, settings } from "../../settings";
   import { cardAnchors, findCardAnchor, findSeatAnchor, hasSize } from "../../boardAnchor";
   import { boardExpandLayout } from "../../boardExpand";
   import { cardImageURL } from "../../cardImage";
@@ -244,7 +244,7 @@
       !combatMotion({
         enabled: s.animations.enabled,
         combat: s.animations.combat,
-        reduceMotion: s.accessibility.reduceMotion,
+        reduceMotion: reducedMotion(s),
       })
     ) {
       return;

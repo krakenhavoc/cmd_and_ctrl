@@ -52,10 +52,11 @@ var zeroPointBalladReturn = effects.MassTailOf("mass/zero-point-ballad-return", 
 	}
 	var candidates []uuid.UUID
 	for _, c := range swept {
-		if effects.IsToken(c) || !c.IsCreature() {
+		if z := ctx.Game.FindCardZoneForEffect(c.InstanceID); z == nil || z.Kind != game.ZoneGraveyard {
 			continue
 		}
-		if z := ctx.Game.FindCardZoneForEffect(c.InstanceID); z != nil && z.Kind == game.ZoneGraveyard {
+		// The card in the graveyard, not the permanent that died (#9117).
+		if card, ok := ctx.Game.LookupCardForEffect(c.InstanceID); ok && !card.IsToken() && card.IsCreature() {
 			candidates = append(candidates, c.InstanceID)
 		}
 	}

@@ -36,7 +36,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:        "Sacrifice two Blood tokens: Transform this creature. Activate only as a sorcery.",
-			Cost:         effects.SacrificeN(2, "two Blood tokens", effects.HasSubtype("Blood")),
+			Cost:         effects.SacrificeN(2, "two Blood tokens", effects.HasSubtype("Blood"), effects.IsTokenPredicate()),
 			SorcerySpeed: true,
 			Effect:       effects.Do(effects.TransformThis{}),
 		}},

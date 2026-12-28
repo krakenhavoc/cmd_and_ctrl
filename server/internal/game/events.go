@@ -1430,7 +1430,8 @@ const (
 	// trigger event for every step: "at the beginning of combat",
 	// "at the beginning of your postcombat main phase", "at end of
 	// combat" watch this kind with a predicate on Step
-	// (effects.StepBegan). The older per-step kinds — EventBeginUpkeep,
+	// (effects.StepBegan). It names the active seat's player only: see
+	// EventTeammateBeginCombat for their teammates. The older per-step kinds — EventBeginUpkeep,
 	// EventBeginDrawStep, EventBeginPrecombatMain, EventBeginEndStep —
 	// are emitted a little later in the hook, after that step's
 	// turn-based action, and stay for the cards that depend on that
@@ -1438,6 +1439,14 @@ const (
 	//
 	// Added in S31 sub-PR 0; opened to the harvester in #588.
 	EventStepBegan EventKind = "step_began"
+	// EventTeammateBeginCombat — under shared team turns only, the
+	// beginning of combat step is a teammate's of the active seat too.
+	// Actor is that teammate; one event for each active player after the
+	// first, straight after the step's EventStepBegan, which names the
+	// first. Never emitted at a table without shared team turns. A combat
+	// trigger that refers to "that player" watches both kinds (CR 805.4d,
+	// effects.AtBeginningOfThatPlayersCombat, #9037).
+	EventTeammateBeginCombat EventKind = "teammate_begin_combat"
 
 	// EventBeginGame — the game begins: every hand is final (the mulligan
 	// window has closed) and the opening-hand actions have been offered,
@@ -1519,7 +1528,9 @@ const (
 	// Emitted by completeBlockDeclarationLocked (block_completion.go),
 	// AFTER that defender's EventBlock / EventBecomesBlocked in the same
 	// batch, so the blocked record is written by the time the harvester
-	// asks it. It is the trigger point for CR 509.3's "whenever ~
+	// asks it. Under shared team turns both teammates' blocks, then both
+	// of these, go out when the second of them completes (CR 805.10d,
+	// #9085). It is the trigger point for CR 509.3's "whenever ~
 	// attacks and isn't blocked": such an ability watches this kind and
 	// asks whether its creature is attacking Actor and unblocked
 	// (effects.attacksAndIsNotBlocked). A creature put onto the
@@ -1547,14 +1558,10 @@ const (
 	// (CR 310.12b). Source / Target / CardID = the battle, Actor = its
 	// controller.
 	//
-	// Emitted from the state-based-action pass IMMEDIATELY BEFORE the
-	// CR 704.5v/w move that puts the battle in the graveyard, so a
-	// defeated trigger's source is still findable on the battlefield
-	// when the harvester walks it. A dies-trigger shape (EventLTB
-	// plus the LKI snapshot) would also work and would be lossier:
-	// the point of a Siege's defeated trigger is to reach a card that
-	// has just left, and the fewer hops between "defeated" and the
-	// exile-and-cast that follows, the better. Added in S27.
+	// Emitted once per removal, from the state-based-action pass, before
+	// CR 704.5v/w is read: a Siege then stays on the battlefield until
+	// its defeated trigger has left the stack, and any other battle goes
+	// to the graveyard in the same pass. Added in S27.
 	EventBattleDefeated EventKind = "battle_defeated"
 
 	// EventTransform — CardID was turned over to its other face on the
@@ -1562,7 +1569,9 @@ const (
 	// face index it turned TO, and Label is the name of the face it
 	// turned FROM — which is the only place that name survives, since
 	// the card's own Name is already the new face by the time anything
-	// reads the event.
+	// reads the event. Under a copy effect the permanent shows the copied
+	// text both before and after, and Amount is the face of THAT text
+	// (own_face.go).
 	//
 	// NOT a zone change and deliberately not shaped like one (CR
 	// 712.18: the permanent doesn't become a new object). Nothing

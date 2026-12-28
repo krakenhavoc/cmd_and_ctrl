@@ -63,7 +63,7 @@ func (p *Policy) walkerAttackValue(st *state, atk, w *protocol.CardView) (float6
 			}
 		}
 	}
-	if left <= 0 {
+	if left <= 0 || p.walkerDoomed(st, atk, w) {
 		return 0, "the planeswalker is already dead", true
 	}
 	share := 1.0
@@ -72,6 +72,15 @@ func (p *Policy) walkerAttackValue(st *state, atk, w *protocol.CardView) (float6
 	}
 	value := st.permanentValue(w)
 	kill := st.commanderRemovalValue(p.cfg, w, value) * p.cfg.RemovalConfidence * st.leaderBoost(p.cfg, w.Controller)
+	// #9180: a trampler no block stops (attack_walker_trample.go).
+	if up, ok := p.certainWalkerKill(st, atk, w, blockers); ok && (len(blockers) > 0 || share < 1) {
+		v := p.certainWalkerKillValue(st, atk, up, blockers, kill)
+		// A block may still kill it: other attackers may share the kill.
+		if gv, why, ok := p.walkerGangValue(st, atk, w, blockers, free, kill); ok && gv > v {
+			return gv, why, true
+		}
+		return v, fmt.Sprintf("attack planeswalker: kills %s past %d blocker(s)", w.Name, len(blockers)), true
+	}
 	if share >= 1 {
 		value = st.commanderRemovalValue(p.cfg, w, value)
 	}
@@ -88,7 +97,7 @@ func (p *Policy) walkerAttackValue(st *state, atk, w *protocol.CardView) (float6
 	if len(blockers) == 0 || len(blockers) <= declared && !hasKeyword(atk, "menace") && !p.holderExposed(st, atk, blockers) {
 		return v, "attack planeswalker: " + reason + ", undefended", true
 	}
-	killed := max(st.w.CombatValue(atk), st.permanentValue(atk)) + p.commanderDeath(atk) + st.ownHeldValue(p.cfg, atk)
+	killed := max(st.w.CombatValue(atk), st.permanentValue(atk)) + p.commanderDeath(st, atk) + st.ownHeldValue(p.cfg, atk)
 	worst := 0.0
 	for _, b := range blockers {
 		gain := v

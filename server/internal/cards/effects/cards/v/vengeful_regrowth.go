@@ -1,6 +1,8 @@
 package cardsv
 
 import (
+	"github.com/google/uuid"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
@@ -13,7 +15,7 @@ import (
 //	 tokens with reach.
 //	 Flashback {6}{G}{G}"
 //
-// Each target still legal as it resolves returns (CR 608.2b); the tokens
+// The targets still legal as it resolves return together (CR 608.2b); the tokens
 // are counted from the lands that actually entered, so a land a
 // replacement effect kept out makes no token. Flashback is the shared
 // alternative cost.
@@ -29,22 +31,20 @@ func init() {
 		AlternativeCosts: []game.AlternativeCost{effects.Flashback("{6}{G}{G}")},
 		Targets:          effects.TargetCardInGraveyard("up to three target land cards from your graveyard", effects.YouOwn(), effects.Land()).WithCount(0, 3),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
-			returned := 0
-			for _, t := range ctx.LegalTargets() {
-				if t.Kind != game.TargetCard {
-					continue
-				}
-				if err := (effects.ReturnFromGraveyard{Target: t.ID, Dest: game.ZoneBattlefield, Tapped: true}).Apply(ctx); err != nil {
-					return err
-				}
-				if z := ctx.Game.FindCardZoneForEffect(t.ID); z != nil && z.Kind == game.ZoneBattlefield {
-					returned++
-				}
-			}
-			if returned == 0 {
-				return nil
-			}
-			return effects.CreateToken{Template: effects.TokenCard("4/2 green Plant Warrior with reach"), N: returned}.Apply(ctx)
+			return effects.ReturnFromGraveyardTogether{
+				Targets:  effects.LegalTargetCardIDs(ctx),
+				Tapped:   true,
+				ThenTail: vengefulRegrowthTokens,
+			}.Apply(ctx)
 		},
 	})
 }
+
+// vengefulRegrowthTokens is "create that many", one for each land that
+// entered. An on-disk key.
+var vengefulRegrowthTokens = effects.TogetherTail("vengeful-regrowth/tokens", func(ctx *effects.Context, entered []uuid.UUID, _ int) error {
+	if len(entered) == 0 {
+		return nil
+	}
+	return effects.CreateToken{Template: effects.TokenCard("4/2 green Plant Warrior with reach"), N: len(entered)}.Apply(ctx)
+})

@@ -32,9 +32,9 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventBlock, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
+			effects.PinBlockFoe(effects.On(game.EventBlock, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return effects.SkewerSlingerFoe(ev, source.InstanceID) != uuid.Nil
-			}, label, effects.S82OldB614DestroyTheFoeAtEndOfCombat(label)),
+			}, label, effects.S82OldB614DestroyTheFoeAtEndOfCombat(label))),
 		},
 	})
 }

@@ -1,8 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from "vitest";
 import { get } from "svelte/store";
 
-import { CLOSE_NORMAL, GameClient, type RefusalCheck } from "./ws";
-import { SEAT_REMOVED_MESSAGE } from "./session";
+import { CLOSE_NORMAL, GameClient, SESSION_REVOKED_REASON, type RefusalCheck } from "./ws";
+import {
+  REMOVED_NOTICE,
+  SEAT_REMOVED_MESSAGE,
+  TABLE_ERROR_MESSAGE,
+  removedNotice,
+} from "./session";
 
 // #5082, ADR 0211 §4 on the client: an archived table refuses every
 // non-admin WebSocket upgrade with 409 (#5042). A browser never sees
@@ -163,17 +168,28 @@ describe("#5082 — a seat whose table was closed", () => {
     expect(get(client.status)).toBe("disconnected");
   });
 
-  it("does not ask about a removed seat, which has its own notice", async () => {
+  // #9243: these closes say why themselves, and none of them leaves a
+  // Reconnect behind that the server would refuse.
+  it.each([
+    [SEAT_REMOVED_MESSAGE, "removed"],
+    [SESSION_REVOKED_REASON, "session_ended"],
+    [TABLE_ERROR_MESSAGE, "table_missing"],
+  ])("does not ask about a close for %s", async (reason, status) => {
     const client = new GameClient(WS_URL);
     const check = vi.fn(async () => "table_closed" as const);
     client.setRefusalCheck(check);
     client.connect();
     await settle();
 
-    lastSocket().emit("close", { code: CLOSE_NORMAL, reason: SEAT_REMOVED_MESSAGE });
+    lastSocket().emit("close", { code: CLOSE_NORMAL, reason });
     await settle();
     expect(check).not.toHaveBeenCalled();
-    expect(get(client.status)).toBe("disconnected");
+    expect(get(client.status)).toBe(status);
+    expect(get(removedNotice) === REMOVED_NOTICE).toBe(status === "removed");
+    const dials = FakeSocket.opened.length;
+    await vi.advanceTimersByTimeAsync(HALF_AN_HOUR);
+    expect(FakeSocket.opened).toHaveLength(dials);
+    removedNotice.set("");
   });
 });
 
@@ -268,27 +284,31 @@ describe("#5082 — a table that is still open", () => {
 
 // #8860: the other answers stop the ladder the same way.
 describe("a table that would not have this client", () => {
-  it.each(["table_missing", "no_seat", "seat_lost", "seat_elsewhere"] as const)(
-    "stops on %s, and dials again when asked",
-    async (why) => {
-      FakeSocket.server = () => "refuse";
-      const client = new GameClient(WS_URL);
-      const check = vi.fn(async () => why);
-      client.setRefusalCheck(check);
-      client.connect();
-      await settle();
-      expect(check).toHaveBeenCalledWith(true);
-      expect(get(client.status)).toBe(why);
-      const dials = FakeSocket.opened.length;
-      await vi.advanceTimersByTimeAsync(HALF_AN_HOUR);
-      expect(FakeSocket.opened).toHaveLength(dials);
+  it.each([
+    "table_missing",
+    "no_seat",
+    "seat_lost",
+    "seat_elsewhere",
+    "watch_lost",
+    "admin_lost",
+  ] as const)("stops on %s, and dials again when asked", async (why) => {
+    FakeSocket.server = () => "refuse";
+    const client = new GameClient(WS_URL);
+    const check = vi.fn(async () => why);
+    client.setRefusalCheck(check);
+    client.connect();
+    await settle();
+    expect(check).toHaveBeenCalledWith(true);
+    expect(get(client.status)).toBe(why);
+    const dials = FakeSocket.opened.length;
+    await vi.advanceTimersByTimeAsync(HALF_AN_HOUR);
+    expect(FakeSocket.opened).toHaveLength(dials);
 
-      FakeSocket.server = () => "accept";
-      client.retryNow();
-      await settle();
-      expect(get(client.status)).toBe("connected");
-    },
-  );
+    FakeSocket.server = () => "accept";
+    client.retryNow();
+    await settle();
+    expect(get(client.status)).toBe("connected");
+  });
 
   it("says so when the table is deleted under a live socket", async () => {
     const client = new GameClient(WS_URL);

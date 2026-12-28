@@ -34,8 +34,9 @@ func init() {
 				effects.Do(effects.GrantKeywordUntilEOT{Match: effects.And(effects.Creature(), effects.YouControl()), Keywords: []string{"indestructible"}, Label: "Frontline Medic — indestructible"})),
 		},
 		Activated: []effects.ActivatedAbility{{
-			Label: "Sacrifice this creature: Counter target spell with {X} in its mana cost unless its controller pays {3}.",
-			Cost:  effects.SacrificeThis(),
+			Label:   "Sacrifice this creature: Counter target spell with {X} in its mana cost unless its controller pays {3}.",
+			Purpose: effects.ForTargets(effects.CountersTarget(0)),
+			Cost:    effects.SacrificeThis(),
 			Targets: effects.TargetSpell("target spell with {X} in its mana cost", func(g *game.Game, _ uuid.UUID, c game.Card) bool {
 				return effects.SocB9HasXInManaCost(g, c.InstanceID)
 			}),

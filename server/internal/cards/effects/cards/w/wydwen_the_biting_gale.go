@@ -24,7 +24,7 @@ func init() {
 		PrintedKeywords: []string{"flash", "flying"},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{U}{B}, Pay 1 life: Return Wydwen to its owner's hand.",
-			Purpose: game.Purpose{Answers: game.AnswerSurvive},
+			Purpose: game.Purpose{Answers: game.AnswerSurvive, SurvivesSourceOnly: true},
 			Cost:    effects.Plus(effects.ManaCost("{U}{B}"), effects.PayLife(1)),
 			Effect:  effects.ReturnThisPermanentToOwnersHand,
 		}},

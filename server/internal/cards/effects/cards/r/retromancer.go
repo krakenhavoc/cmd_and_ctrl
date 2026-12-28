@@ -18,7 +18,7 @@ func init() {
 		Name:         "Retromancer",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventBecomesTarget, effects.Self, "Retromancer — 3 damage to that spell or ability's controller", effects.S82OldB723DamageThatPlayer(3)),
+			effects.TriggerWithPurpose(effects.On(game.EventBecomesTarget, effects.Self, "Retromancer — 3 damage to that spell or ability's controller", effects.S82OldB723DamageThatPlayer(3)), game.Purpose{TargetPunish: &game.TargetPunish{Damage: 3, Hits: game.PunishTargeter}}),
 		},
 	})
 }

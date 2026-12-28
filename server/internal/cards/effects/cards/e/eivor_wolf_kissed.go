@@ -16,10 +16,10 @@ import (
 //	 the battlefield."
 //
 // The amount is the combat damage the event carries. Bristlebud Farmer's
-// mill-then-take: only cards this mill put into the graveyard (and still
-// there) are offered, in one optional pick of up to two cards, at most one
-// Saga card and at most one land card (a set rule, so a pick of two Sagas is
-// refused), each put onto the battlefield untapped under your control.
+// mill-then-take: only cards this mill moved are offered, in one optional
+// pick of up to two cards, at most one Saga card and at most one land card
+// (a set rule, so a pick of two Sagas is refused), each put onto the
+// battlefield untapped under your control.
 //
 // No simplification.
 func init() {
@@ -44,13 +44,12 @@ func eivorSagaOrLand(c game.Card) (saga, land bool) {
 	return c.HasSubtype("Saga"), c.IsLand()
 }
 
-// eivorMilled is the tail told every card the mill put into a graveyard.
+// eivorMilled is the tail told every card milled.
 // An on-disk key.
 var eivorMilled = effects.CardTail("eivor-wolf-kissed/after-mill", func(ctx *effects.Context, o game.TailOutcome) error {
 	var candidates []uuid.UUID
 	for _, id := range o.IDs {
-		z := ctx.Game.FindCardZoneForEffect(id)
-		if z == nil || z.Kind != game.ZoneGraveyard {
+		if !effects.StillFindableMilled(ctx.Game, id) {
 			continue
 		}
 		if c, ok := ctx.Game.LookupCardForEffect(id); ok {
@@ -96,13 +95,5 @@ var eivorPicked = effects.AskedPickRule("choose-cards/eivor-wolf-kissed-put",
 		return sagas <= 1 && lands <= 1
 	},
 	func(ctx *effects.Context, r game.CardsChosen) error {
-		for _, id := range r.Picked {
-			if z := ctx.Game.FindCardZoneForEffect(id); z == nil || z.Kind != game.ZoneGraveyard {
-				continue
-			}
-			if err := (effects.ReturnFromGraveyard{Target: id, Dest: game.ZoneBattlefield, Controller: ctx.Controller()}).Apply(ctx); err != nil {
-				return err
-			}
-		}
-		return nil
+		return effects.PutMilledTogether(ctx, r.Picked, game.ZoneEntryOptions{Controller: ctx.Controller()}, game.TailRef{})
 	})

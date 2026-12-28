@@ -156,6 +156,7 @@ func TestOldB793ZebraUnicornGainsLifeEqualToAnyDamageItDeals(t *testing.T) {
 	u := effectstest.BlbB1Push(g, me.ID, "Zebra Unicorn", "Creature — Unicorn", oldB793Unicorn, 2, 2)
 	before := effectstest.LifeOf(g, me.ID)
 	effectstest.P2Ping(t, g, u, opp.ID, 3)
+	g.RunStateChecksForTest()
 	effectstest.PassPriorityAroundTable(t, g)
 	if got := effectstest.LifeOf(g, me.ID); got != before+3 {
 		t.Errorf("life %d, want %d", got, before+3)

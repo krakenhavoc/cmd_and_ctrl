@@ -33,7 +33,7 @@ func init() {
 		Name:         "Dusk Legion Zealot",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisEnters("Dusk Legion Zealot — draw a card, lose 1 life", effects.DrawACardAndLoseALife),
+			effects.WhenThisEnters("Dusk Legion Zealot — draw a card, lose 1 life", effects.Do(effects.DrawCards{N: 1}, effects.GainLife{Amount: -1})),
 		},
 	})
 }

@@ -17,9 +17,10 @@ import (
 // The discount is Dragonlord's Servant's. The trigger is Lazav's shape with
 // a duration of until end of turn (CR 611.2): a "you may" with the Dragon as
 // the shown subject, and a copy of the entered permanent's copiable values
-// (CR 707.2) with the name and legendary exceptions (CR 707.9). While it is
-// a copy Sarkhan has the Dragon's abilities and not his own, which is what
-// the printed copy does; at end of turn he is himself again.
+// (CR 707.2) with the name and legendary exceptions (CR 707.9). A Dragon that
+// has left by then is copied as it last existed (CR 608.2h). While it is a
+// copy Sarkhan has the Dragon's abilities and not his own, which is what the
+// printed copy does; at end of turn he is himself again.
 //
 // No simplification.
 func init() {
@@ -49,6 +50,7 @@ func init() {
 				return effects.BecomeCopy{
 					Targets:  []uuid.UUID{ctx.Source()},
 					Of:       item.Params.Object.ID,
+					OfObject: ctx.Trigger().Object.Ref(),
 					Duration: effects.CopyUntilEndOfTurn,
 					Except: func(v *game.PrintedValues) {
 						v.SetName("Sarkhan, Soul Aflame")

@@ -30,8 +30,9 @@ func init() {
 		Name:         "Whisperwood Elemental",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventBeginEndStep, effects.ByYou, "Whisperwood Elemental — manifest the top card of your library",
+			effects.TriggerWithPurpose(effects.On(game.EventBeginEndStep, effects.ByYou, "Whisperwood Elemental — manifest the top card of your library",
 				effects.Do(effects.Manifest{N: 1})),
+				game.Purpose{Fires: game.FiresYourEndStep, FaceDown: 1}),
 		},
 		Grants: []effects.AbilityGrant{{
 			Key: effects.Cmdr2S37WhisperwoodDiesManifest,

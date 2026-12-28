@@ -386,3 +386,77 @@ describe("the folded pile tab", () => {
     expect(r.container.querySelector(".reset-pos")).not.toBeNull();
   });
 });
+
+// #9269: a spell's effect text comes from the /cards cache a moment after the
+// spell, and used to have the whole line read twice.
+describe("the stack's line, read out", () => {
+  const bolt = (id: string, sf: string) =>
+    ({
+      instance_id: id,
+      scryfall_id: sf,
+      name: "Lightning Bolt",
+      controller: "opp",
+      owner: "opp",
+      known_by_you: true,
+    }) as unknown as CardView;
+  const cast = (id: string, sf: string): GameView => ({
+    ...view,
+    stack: zone("stack", undefined, [bolt(id, sf)]) as GameView["stack"],
+    stack_items: [
+      {
+        id,
+        kind: "spell",
+        controller: "opp",
+        owner: "opp",
+        source_card_id: id,
+        targets: [{ kind: "player", id: "me" }],
+      } as StackItemView,
+    ],
+  });
+  const empty: GameView = { ...view, stack_items: [] };
+
+  /** Every text the region held, with the card's text answered after `ms`. */
+  async function heard(id: string, ms: number): Promise<string[]> {
+    vi.useFakeTimers();
+    try {
+      const card = { oracle_text: "Lightning Bolt deals 3 damage to any target." };
+      vi.stubGlobal("fetch", async () => {
+        await new Promise((r) => setTimeout(r, ms));
+        return { ok: true, json: async () => card };
+      });
+      const r = render(StackLaneHost, {
+        view: empty,
+        viewerID: "me",
+        boardEl: null,
+        style: "pile",
+      } as never);
+      const region = r.container.querySelector("[data-stack-lane-announcer]")!;
+      const out: string[] = [];
+      r.setProps({ view: cast(id, `sf-${id}`) } as never);
+      for (let t = 0; t < 2000; t += 50) {
+        const text = region.textContent ?? "";
+        if (text && text !== out.at(-1)) out.push(text);
+        await vi.advanceTimersByTimeAsync(50);
+        flushSync();
+      }
+      expect(r.container.querySelector(".summary")?.textContent?.trim()).toBe(
+        "Lightning Bolt resolves next — 3 damage to you",
+      );
+      return out;
+    } finally {
+      vi.useRealTimers();
+    }
+  }
+
+  it("waits for the effect, names the caster, and is read once", async () => {
+    expect(await heard("quick", 100)).toEqual([
+      "Bot 2's Lightning Bolt resolves next — 3 damage to you",
+    ]);
+  });
+
+  it("isn't read again when the effect is late", async () => {
+    expect(await heard("late", 1000)).toEqual([
+      "Bot 2's Lightning Bolt resolves next, targeting you",
+    ]);
+  });
+});

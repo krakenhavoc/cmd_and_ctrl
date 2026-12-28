@@ -62,6 +62,8 @@ export type ShortcutID =
   | "sortHand"
   | "toggleMute"
   | "openSettings"
+  | "nextArea"
+  | "previousArea"
   | "focusTip"
   | "toggleHelp";
 
@@ -221,6 +223,26 @@ export const SHORTCUTS: readonly ShortcutDef[] = [
     defaultBinding: ",",
     kind: "view",
     scope: "global",
+  },
+  {
+    // #9510: tableAreas.ts. Not F6, the usual key for this: no default is
+    // a function key (above).
+    id: "nextArea",
+    label: "Go to the next area",
+    hint: "Move focus to the next part of the table: each player, your board, your hand, the actions.",
+    group: "interface",
+    defaultBinding: "g",
+    kind: "view",
+    scope: "game",
+  },
+  {
+    id: "previousArea",
+    label: "Go to the previous area",
+    hint: "Move focus back to the part of the table before this one.",
+    group: "interface",
+    defaultBinding: "Shift+g",
+    kind: "view",
+    scope: "game",
   },
   {
     // ADR 0125 §3.6: a first-use hint never takes focus, so this is how
@@ -591,6 +613,13 @@ export interface ShortcutContext {
   // #8786: who the table is waiting for while a prompt is open
   // (tableWaitLine), when every pass and End turn is refused; "" otherwise.
   tableWait?: string;
+  // #9266: why a pass has to wait while the player is part-way through a
+  // cast or a selection of their own (dock.ts, flowOpen); "" otherwise.
+  openChoice?: string;
+  // #9266: the dock's primary has an attack to send ("Attack with 1"), or
+  // sends the pass the server refuses by naming the creature that must
+  // attack. The server offers no `pass` move in either case.
+  attackToSend?: boolean;
   // Undos the seat has left this turn. `null` means unlimited (admin).
   undosRemaining: number | null;
   // What an attack-with-all would declare right now, and how many
@@ -651,11 +680,21 @@ export function shortcutAvailability(id: ShortcutID, ctx: ShortcutContext): Avai
       // The server's answer, not ours. `undefined` is "no move list on
       // this frame" — permissive, per the asymmetry in ADR 0009 §3.
       if (ctx.tableWait) return unavailable(ctx.tableWait);
+      if (ctx.openChoice) return unavailable(ctx.openChoice);
+      if (ctx.attackToSend) return AVAILABLE;
       if (ctx.passLegal === false) return unavailable("you don't hold priority");
       return AVAILABLE;
     case "passTurn":
       if (!ctx.activePlayer) return unavailable("not your turn");
       if (ctx.tableWait) return unavailable(ctx.tableWait);
+      if (ctx.openChoice) return unavailable(ctx.openChoice);
+      return AVAILABLE;
+    case "holdPriority":
+    case "toggleAutopass":
+    case "toggleBluff":
+      // Views, because they send no action frame, but each is about the
+      // viewer's own priority and a spectator has none.
+      if (ctx.spectator) return unavailable("spectating — read-only");
       return AVAILABLE;
     case "sortHand":
       // A view, so not the action gates above, but a spectator holds

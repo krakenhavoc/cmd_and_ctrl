@@ -104,16 +104,14 @@ export const GRANTED_COST_KEY = "granted-cost";
 // and the viewer's library), not to the hand request.
 export const CHOOSE_CAST_FREE_LIBRARY = "cast_free_library";
 
-// #3955 (ADR 0198's 2026-10-16 amendment): "cast any number of Eldrazi
-// cards you own from outside the game without paying their mana costs"
-// (Spawnsire of Ulamog) and "you may play a card you own from outside the
-// game this turn" (Wish). The pick is a choose_cards over the viewer's
-// sideboard, or an outside_collection over the card database, and its
-// answer leaves the picked cards in the sideboard with a cast permission
-// on each. A database pick names cards that have no instance id until
-// the server creates them, so the request is a flag rather than an id:
-// once the answer lands, Board opens the sideboard tab, where every
-// granted card carries its cast button.
+// #3955 (ADR 0198's 2026-10-16 amendment): "you may play a card you own
+// from outside the game this turn" (Wish). The pick is a choose_cards over
+// the viewer's sideboard, or an outside_collection over the card database,
+// and its answer leaves the picked card in the sideboard with a permission
+// on it. A database pick names a card that has no instance id until the
+// server creates it, so the request is a flag rather than an id: once the
+// answer lands, Board opens the sideboard tab, where the card carries its
+// cast button.
 export const outsideCastRequest = guardedWritable<boolean>(false, "outsideCastRequest");
 
 // CHOOSE_CAST_FREE_OUTSIDE and CHOOSE_PLAY_OUTSIDE are the pick prompts'
@@ -121,15 +119,13 @@ export const outsideCastRequest = guardedWritable<boolean>(false, "outsideCastRe
 export const CHOOSE_CAST_FREE_OUTSIDE = "cast_free_outside";
 export const CHOOSE_PLAY_OUTSIDE = "play_outside";
 
-// isOutsideCastPick is the prompt whose answer opens a cast or a play from
-// outside the game.
+// isOutsideCastPick is the prompt whose answer opens a play from outside the
+// game later on. Spawnsire's pick (CHOOSE_CAST_FREE_OUTSIDE) is not one: the
+// server asks for its casts right after it, with a prompt (#9256).
 export function isOutsideCastPick(choice: PendingChoiceView | null | undefined): boolean {
   if (!choice) return false;
   if (choice.kind !== "choose_cards" && choice.kind !== "outside_collection") return false;
-  return (
-    choice.choose_destination === CHOOSE_CAST_FREE_OUTSIDE ||
-    choice.choose_destination === CHOOSE_PLAY_OUTSIDE
-  );
+  return choice.choose_destination === CHOOSE_PLAY_OUTSIDE;
 }
 
 // outsideCastReady is Board's half: the request is ready to act on once

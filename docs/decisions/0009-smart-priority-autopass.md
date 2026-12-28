@@ -580,7 +580,9 @@ non-boolean falls back to the default (on).
 
 ## Amendment: pass turn walks the turn (#2881)
 
-**Status:** Accepted · 2026-10-09 · Sprint S59
+**Status:** Accepted · 2026-10-09 · Sprint S59. The dock's End turn no longer
+sends `end_turn`: see
+[the amendment of 2026-12-27](#amendment-of-2026-12-27-9316-9321-end-turn-stops-when-you-can-answer).
 
 Decision 6 calls `pass turn` an "active-player-only whole-turn skip". It was
 built as one: the server jumped the cursor to the next seat's untap step, so
@@ -5183,6 +5185,18 @@ as before.
 **Tests.** `TestStalePassIsRefused` (internal/ws) and
 `tests-e2e/tests/two-devices-8774.spec.ts`.
 
+**After a reconnect the client decides again.** It passes a frame once, and a
+pass that dies with the socket brings no newer frame, so the table waited on
+a seat that said it had passed. The first snapshot after a reconnect clears
+that memory. If the pass had landed after all, `if_seq` refuses the second.
+Test: `tests-e2e/tests/dropped-action.spec.ts`.
+
+**A press on Next waits for the last pass's answer.** Until the server
+answers, the screen shows a window already passed, so the client drops a
+second press instead of sending it into the next window. The press after the
+answer is sent as before (owner decision, 2026-12-27). Test:
+`tests-e2e/tests/double-pass.spec.ts`.
+
 ### Amendment of 2026-12-27 (#8909): the priority an undo gives back is the player's
 
 Undoing an automatic pass did nothing: the undo made a new frame, the client
@@ -5305,7 +5319,8 @@ These keep the verdict they had:
   can't be countered;
 - an announcement that answers anything besides `remove` and `value`;
 - a move with any target that can be countered, or that isn't on the stack;
-- a modal spell, and an activation (Glen Elendra Archmage's row);
+- a modal spell. An activation (Glen Elendra Archmage's row) kept it here
+  too; the amendment on activated counters below reads it;
 - Flusterstorm, left undeclared: its storm copies may choose new targets;
 - a cast whose payment gives up a permanent an opponent's item targets, or
   any permanent where `sac_outlet` matches otherwise (`paymentAnswers`):
@@ -5402,3 +5417,285 @@ keeps those off the list. `answer_window_counter_sweep_test.go`
 (internal/legal): Mana Leak, Familiar's Ruse, Double Negative, and Stifle at
 an ability under Spider-Punk or under the seat's own Voidslime fail without
 the change.
+
+### Amendment of 2026-12-27 (#8243): a save of its own source alone waits for a threat to that source
+
+**The problem.** A row that only saves its own source (Mondrak's
+indestructible counter, "Regenerate this creature") stopped the seat under
+an opponent's removal aimed at a different permanent, where it does
+nothing. `Purpose.SurvivesSourceOnly` narrowed 104 such rows whose bodies
+are the shared regenerate and indestructible-counter ones. Rows with other
+bodies, and every `protect` row (shroud, hexproof, protection on the source
+itself), still stopped.
+
+**The rule.** One flag covers both kinds, since it describes the whole body
+of the row: it saves its source and changes nothing else. On a row that
+declares it, `survive` and `protect` match an opponent's item aimed at a
+permanent of the seat's only when that item
+
+- targets the source, whatever it does to it;
+- targets what the source is attached to;
+- targets a permanent with the source's name (Maelstrom Pulse);
+- targets a permanent the move's own payment gives up, so a sacrifice row
+  that declares no `sac_outlet` still answers with that payment.
+
+Everything else keeps the stop, for each kind on its own (`surviveWide`,
+`protectWide`): a sweep, an edict, a combat that involves the seat, the
+seat's own sweeping trigger, an item aimed at the seat or at its stack
+items. The row's other kinds are not read differently.
+
+**A targeted item can hit more than its target.** Star of Extinction aimed
+at your land also deals 20 damage to each creature. The window read such an
+item by its targets alone, which already lost Selfless Spirit's stop there.
+Now an item whose card, chosen mode or row declares a `Sweep` the seat has
+something of counts as a sweep for these narrowings. Where no `Sweep` can
+say it, `Purpose.HitsUntargetedPermanents` does: radiance (Cleansing Beam),
+"target player and each creature that player controls" (Chandra Nalaar),
+Mists of Lórien. It adds no kind to the window; it only keeps a save from
+being read against the targets alone. An item with no catalog row is read
+by its targets, as before.
+
+**Left unmarked.** A phase out takes the source's Auras and Equipment along,
+so it can answer removal aimed at one of those. A save of a host, a class or
+a chosen permanent keeps its stop, and so do a source whose leaving changes
+other permanents (Crovax, Ascendant Hero), Deadeye Navigator's grant, Vortex
+Elemental, and Icebreaker Kraken and Consecrated by Blood, whose payment of
+several permanents is offered once.
+
+**Tests.** `TestSourceOnlySavesDeclareSurvivesSourceOnly` (internal/decks)
+resolves the body of every untargeted `survive` and `protect` row on a board
+with other permanents, attached both ways, and fails on a row that declares
+the flag and does more, or that saves only its source and doesn't declare
+it. `TestHitsOnUntargetedPermanentsAreDeclared` (internal/cards/coverage)
+finds the cards that hit past their target. The verdicts are in
+`answer_window_saves_source_only_test.go` (internal/legal), whose "a Murder
+at your other creature" cases fail without the change. Server-side only: no
+wire or snapshot change.
+
+### Amendment of 2026-12-27 (#7787): an activated counter that would do nothing holds no stop
+
+**The problem.** #7787 and #7805 read casts only. Glen Elendra Archmage or
+Disruptive Student still stopped its controller at a spell that can't be
+countered, or that their own counter already targets.
+
+**Decision.** An activation goes through `counterVerdict` too
+(`counterActivationVerdict`, `answer_window_counter_activation.go`), on the
+same terms: no verdict yet, not modal, and every target picked by a clause
+declared `Counters`. Its row declares it. An activation's payment can be
+worth making whatever the counter does, so these keep the verdict:
+
+- a permanent it sacrifices, returns or exiles, its own source included,
+  that `paymentAnswers` says could answer the window. That now includes one
+  given up under a targeted spell that also hits what it doesn't target
+  (Star of Extinction), for casts as well;
+- a source that sacrifices itself while blocking or blocked (owner answer 4
+  of ADR 0142);
+- a discard, when a permanent of the seat's or a card in its hand triggers
+  on one (madness, Glint-Horn Buccaneer);
+- a tapped creature at beginning of combat or declare attackers, where it
+  escapes a goad or a lure, and any tap a permanent of the seat's triggers on;
+- a removed counter that does something by itself (-1/-1, stun, shield);
+- a cost of any other kind, until someone reads it.
+
+**Channel** needs no rule of its own: Mirrorshell Crab discards only itself,
+from the hand, so only a discard trigger keeps its stop. The seat's own end
+step with too many cards in hand still offers it (#7543).
+
+**The seat's own activated counter counts** as its counter spell does in
+#7805 (`ownCounterAims`). An ability leaves the stack the same way whatever
+becomes of its source, and every player gets priority before the next item
+resolves, so the later window is the same. Another player's item
+above it still keeps the stop.
+
+**Declared** on 66 cards, three of which grant the ability (Equinox, Psychic
+Trance, Sunken Field). Left out: Goblin Artisans (it may draw instead), Ouphe
+Vandals (it also destroys the artifact), Glen Elendra Guardian (a forced
+draw), and three whose declared answers give them a verdict already, which
+this only fills in: Ertai, the Corrupted and Voidmage Prodigy (`sac_outlet`)
+and Vodalian Mage (`restrict`).
+
+**Tests.** `answer_window_counter_activation_test.go` (internal/legal), whose
+`false` cases fail without the call; one plays the later window through the
+engine from every seat. `TestActivatedCountersDeclareCounters`
+(internal/decks) fails on a row that declares it and does more, and on a
+plain one that doesn't declare it. Server-side only: no wire or snapshot
+change, and the smart-pass agreement fixture is unchanged.
+
+### Amendment of 2026-12-27 (#9315, #9318, #9319): a pick stops the countdown, and hold and pins end when they should
+
+**A pick in progress (#9315).** The countdown ran on while the player chose a
+target, passed, and the server refused the cast. Now no mode passes while the
+viewer is choosing something for a move they have not sent, Skip to my turn
+included (`picking`, among rule 1's holds). It counts every request the player
+opened in the dock (targets, X, modes, costs, mana, a combat selection), a
+card's ability popover, mana source picker and right-click menu, and attackers
+staged for **Attack with N** (`pickOpen.ts`).
+
+When the pick is cancelled, the pass waits a whole two seconds at any table
+pace, with the usual countdown and **wait**. When it is sent, that frame is
+never passed; the next one is decided as usual.
+
+There is no limit on how long a pick may stay open. In a response window the
+others see "Considering…", as for any hold; on the viewer's own turn with an
+empty stack they see only whose turn it is.
+
+**Hold (#9318, narrows #2853).** Hold switched on over a live stack is on for
+that stack, even when the next frame is empty. An undo that empties the stack,
+anyone's, does not end it: the log's highest `seq` falls only on an undo.
+
+**Pins, hold and Skip to my turn (#9319)** end with their game: a rematch, or
+the next game of a match, starts with none of them. A reconnect to the same game keeps them.
+
+**Tests.** `pickOpen.test.ts`, `holdPriority.test.ts`, `priorityStops.test.ts`
+and `targetingDock.render.test.ts`.
+
+### Amendment of 2026-12-27 (#9316, #9321): End turn stops when you can answer
+
+**The problem.** The #2881 amendment made End turn a standing pass on the
+server, "every time they would hold it". ADR 0143 §2.5 rule 4 and §4.2 say it
+stops for an opponent's item you can answer and at a pin. The server's pass did
+neither: pins, the hold toggle and what counts as a response are known only to
+the client. An opponent's removal resolved past a counterspell in hand.
+
+**Decision (owner, 2026-12-27).** ADR 0143 is right. End turn keeps passing for
+the active player to the end of their turn, and stops for an opponent's spell or
+ability they can answer and at a step they pinned.
+
+**The client drives it,** as it does Skip to my turn. The dock sends one
+`pass_priority` per window, and `autopassDecision` decides each:
+
+- **Nothing of an opponent's on the stack:** pass, whatever the pass mode and
+  the ticked steps. The hold toggle keeps the player's own stack.
+- **An opponent's item:** Smart's own rule 6 in every mode, so there is no
+  second verdict. It waits out the stack hold, as Smart does.
+- **Rule 1, a pin, or a miracle the player may cast:** hold.
+
+A stop does not end it. Once the player answers or passes, it runs on. It ends
+with the turn, when pressed again, on the player's Undo, when they press Skip to
+my turn, and on a reload, which also loses the pins it obeys. The press is
+itself the pass for the window it is made in, pinned or not, and is not marked
+`automatic`, so Undo takes back End turn and not the move before it (#8909).
+
+**What #2881 promised still holds.** The passes are ordinary ones, so each step
+begins, its triggers resolve and the cleanup discard happens.
+
+**Rejected: the server pausing its standing pass.** It would need the player's
+pins, hold and response settings on the wire and kept up to date, or a second
+verdict of its own.
+
+**What it costs.** One round trip per step, and an End turn pressed just before
+the connection drops waits for the player, as any other automatic pass does.
+
+**`end_turn` is unchanged** for scripts, e2e specs and older clients: it passes
+every window and stops for neither.
+
+**Skip to my turn (#9321, owner, 2026-12-27).** Pressed in the player's own
+first main phase, it runs to their next turn's. The client remembers the turn it
+was pressed in, and rule 2 clears the toggle in any other. An Undo in the same
+turn switches it off.
+
+**Tests.** `autopassDecision.test.ts`, `turnMark.test.ts` and
+`tests-e2e/tests/end-turn-9316.spec.ts`.
+
+### Amendment of 2026-12-27 (#9320): the dock says why auto-pass stopped you
+
+**The problem.** #3343 gave each automatic pass a reason, and a stop none. A
+player stopped on an opponent's spell read "Passed for you: no stop set for
+Draw" for the rest of its six seconds, and nothing named what had stopped them.
+
+**Decision.** The moment auto-pass stops the viewer, the pass line goes, and its
+place in the dock says why for as long as they are stopped: "Stopped: your End
+step pin", "Stopped: you can use Counterspell", "End turn paused: hold is on".
+No verdict changes.
+
+- **One walk.** `autopassDecision` and `autopassStop` read the same function,
+  which names the gate at each hold. `passReason.ts` words every gate or records
+  why it is silent, and a new gate does not compile until it does.
+- **Silent on purpose,** though the old line still goes: an open prompt, opening
+  hands and a finished game, a loop notice and a bluff (the status line has
+  them), the viewer's own main phase with something to play, and Off, which
+  stops at every window. A pick the viewer opened is not a new stop. The attack
+  row and the block request are never covered.
+- **One line.** A line is at most 44 characters, which fits the narrowest dock.
+  One or two cards are named; more, or longer names, read "you can respond".
+- **Spoken once per stop,** politely: not again when a pick over it closes or
+  the reason changes in place. Every stop is spoken, unlike passes, because the
+  table is waiting for the player.
+- **Private.** The reason is worked out in the viewer's own client. It is not
+  sent, and not written to the client log.
+
+**Tests.** `passReason.test.ts`, `autoPassNotice.render.test.ts` and
+`stopLine.render.test.ts`.
+
+### Amendment of 2026-12-27 (#9317): only the device used last passes
+
+**The problem.** With one seat open in two tabs or devices, both auto-passed.
+A pin, a hold and an undone pass live in the page they were made in, so the
+other page passed through them, about 30 ms after an undo.
+
+**Decision (owner, 2026-12-27).** Only the tab or device used last auto-passes
+for the seat. If it closes, another takes over.
+
+**"Used"** is a click, a tap or a key press on the page. Nothing the client
+does by itself counts, so two pages cannot take turns.
+
+**The server picks,** because the devices may be on different machines. Each
+page names itself and says how long ago it was used on its `visibility`
+frames; the hub (`ws/seat_use.go`) tells a page when the answer changes, with
+a `seat_use` frame. A page is the one until told otherwise. So a seat open once
+is sent nothing and waits for nothing, and an older client or server behaves
+as before.
+
+- **A use elsewhere** moves it at once. The page it left cancels a pass that
+  was waiting there, and Skip to my turn and End turn go off, so they can't
+  start again under a later click.
+- **The priority it was taken over with is the player's** until they act, as
+  after an undo (#8909): the other page was holding it, or about to pass it,
+  for reasons this one can't see.
+- **Closed, hidden or silent for 10 s,** it gives way to a page that is none
+  of these. The server looks every 2 s, and pings the pages of a seat open
+  more than once, so a phone that lost its network is noticed after 10 to 14 s
+  and not the usual minute. A page that takes over this way decides the window
+  by its own settings. The pins and the hold of the one that left are not
+  known to it, and the table must not wait on them.
+- **A dropped socket or a reload** keeps its place for those 10 s. A page keeps
+  its name across its own reconnects. A reloaded page has a new name, and
+  takes the place of the one that has just closed.
+- **Back again,** it is once more the one used last, unless another page was
+  used meanwhile.
+- **All of them hidden:** the one used last goes on passing, as one hidden tab
+  does.
+- **A page opened second,** and not yet clicked, leaves the passing to the
+  first.
+- **A server restart** forgets all this. Each page says how long ago it was
+  used when it reconnects, so the same one is picked once both are back. Until
+  then the first one back passes.
+
+**What it covers:** every pass no click asked for. That is all of
+`autopassDecision` (Smart, Skip to my turn, End turn, a timed bluff and the
+stack hold) and the "attack with nothing" setting, whose pass now carries
+`if_seq` too. "Auto-assign combat damage" also answers only there. The pass
+after **Attack with N** or **No blocks** follows a click and goes with it.
+
+**The server refuses too.** A pass with an `if_seq` from another page of the
+seat gets `used_elsewhere`. The client alone would not do: a page just opened
+gets its first frame before it can be told, and a pass may already be on its
+way when the other page is clicked. `if_seq` catches neither, since a pin or a
+hold moves no `seq`.
+
+**What it doesn't know.** An admin who opens a player's seat is another person
+and takes nothing over; both pass, as before. Nothing is stored, on the server
+or in the browser.
+
+**The dock** of the other pages says "auto-pass runs in your other tab or
+device" where the countdown and the pass hint are, and gives no reason for a
+stop (#9320): nothing passes there. The page taken over with priority says
+"Stopped: you switched to this device".
+
+**Rejected.** The pages agreeing among themselves (`BroadcastChannel`) can't
+reach another machine. Sharing the pins, the hold and the undo through the
+server would put three more kinds of client state on the wire and still leave
+two pages deciding.
+
+**Tests.** `seat_use_test.go` (internal/ws), `ws.reconnect.test.ts`,
+`seatUse.render.test.ts` and `tests-e2e/tests/two-devices-8774.spec.ts`.

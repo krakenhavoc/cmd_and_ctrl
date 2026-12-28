@@ -22,12 +22,8 @@ func init() {
 		Name:         "Kalastria Nightwatch",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverYouGainLife("Kalastria Nightwatch — gains flying until end of turn", func(g *game.Game, item *game.StackItem) error {
-				if !effects.OnBattlefield(g, item.SourceCardID) {
-					return nil
-				}
-				return effects.ThisGainsKeywordUntilEndOfTurn("flying", "Kalastria Nightwatch — flying until end of turn")(g, item)
-			}),
+			effects.WheneverYouGainLife("Kalastria Nightwatch — gains flying until end of turn",
+				effects.Do(effects.ThisKeywordsUntilEOT{Keywords: []string{"flying"}, Label: "Kalastria Nightwatch — flying until end of turn"})),
 		},
 	})
 }

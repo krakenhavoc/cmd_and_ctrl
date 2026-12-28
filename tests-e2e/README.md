@@ -26,6 +26,7 @@ tests-e2e/
     ├── discard-x-6145.spec.ts # #6145: Channeled Force's "discard X cards": X is asked first although the mana cost has none, then the discard picker asks for exactly X cards; on the stack with X = 2 and two cards in the graveyard
     ├── dock-avatar-4069.spec.ts # #4069: at four seats the tall declare-attackers dock leaves your avatar and life visible at 1024x768, 1366x768 and 1920x1080; opening an opponent's expanded board logs no "ResizeObserver loop" error
     ├── emperor-8605.spec.ts   # #8605, ADR 0250 §7: an Emperor table made in the create form, six seats filled and started; on the row and quadrant layouts at 820 and 1440 px every one of the six avatars is on screen and clear of the dock and each other, and each opponent wears its range mark (Can attack, In range, Out of range) against the viewer (CR 801.2, 809.3c)
+    ├── star-8524.spec.ts      # #8524, ADR 0252 §5: a Star table made in the create form, five seats filled and started; on the row and quadrant layouts at 820 and 1440 px every one of the five avatars is on screen and clear of the dock and each other, each seat's star_enemies are the two seats not beside it, and each opponent wears Enemy or Ally against the viewer
     ├── entry.spec.ts          # invite page: table preview, full table, spectator link
     ├── env.ts                 # shared constants (admin token, etc.)
     ├── final-board-4912.spec.ts # #4912: a departed seat's tombstone carries a Final board button, on screen and not covered, that opens the read-only final board (battlefield, hand, graveyard, command zone) at 2, 3 and 4 seats and 1280x720, 1366x768 and 1920x1080, and again after a reload
@@ -44,6 +45,9 @@ tests-e2e/
     ├── mulligan.spec.ts       # keep / mulligan dialog + the opening-hand roll call
     ├── oathbreaker-8522.spec.ts # #8522, ADR 0249: an Oathbreaker table made in the create form; a pasted Commander list gets the one "isn't an Oathbreaker deck" message, the Oathbreaker list seats; the signature spell cast from the castable strip goes home with its own "+2" tax chip
     ├── opp-clip-2961.spec.ts  # #2961: an opponent's creatures keep their P/T badge inside their panel at 1280x720 and 1600x900
+    ├── two-headed-block-9340.spec.ts # #9340: at a Two-Headed Giant table a defender blocks a creature attacking their teammate from the page, one creature by clicking the board and one from Show as list
+    ├── two-headed-second-seat-9322.spec.ts # #9322: at a Two-Headed Giant table the team's second player, on default settings, is stopped in their main phase and attack: they play a land and attack from the page while the first player attacks with nothing; both teammates wear the turn bar and the log's turn line names both
+    ├── two-headed-team-turn-9339.spec.ts # #9339: one shared Two-Headed Giant turn from both teammates' browsers: the first player attacks, their teammate joins the attack, nothing is announced until both have declared, and both hits land on the other team's shared life
     ├── type-groups-4087.spec.ts # #4087: a labelled group per permanent type (creatures, lands, planeswalkers, battles, artifacts, enchantments); walkers and battles never overlap, show a readable loyalty pip and (#4946) sit inside their row on both sides, an across-table seat's included, at 2, 3 and 4 seats and 1920x1080, 1366x768 and 1280x720
     ├── playmat-shape-3934.spec.ts # #3934, ADR 0128 §12: a playmat is shown whole (contain, centred) over a blurred backdrop that is its seat's battlefield box, at 2, 3 and 4 seats and three viewports
     ├── outside-game-3833.spec.ts # #3833, #4054, #4109: a seated sideboard has no pile in the rail but a read-only Sideboard tab in its owner's zone browser (none for a seat without one); hovering an adventurer lists the creature and its Adventure with no ?face=1 scan
@@ -61,7 +65,7 @@ tests-e2e/
 ├── stack-divide-4114.spec.ts # #4114: a divided effect (Arc Lightning 2 and 1 at two players) names each target's share on the stack row and on a badge on each targeted player
     ├── stack-hold-2204.spec.ts # ADR 0119 §2: an opponent's item stays up for the stack hold
     ├── target-player-reach-4435.spec.ts # #4435: with Lightning Bolt's prompt open at four seats, in all three table layouts and three sizes, every legal player (a hand-covered avatar included) is a button in the prompt; pressing one casts the Bolt at them
-    ├── two-devices-8774.spec.ts # #8774, #8775: one seat on two devices, the second one slow and with another trigger-order setting: the turn still stops in main, and the setting is sent once
+    ├── two-devices-8774.spec.ts # #8774, #8775, #9317: one seat on two devices, the second one slow and with another trigger-order setting: the turn still stops in main, and the setting is sent once; #9317: only the device used last passes, so the other leaves its pin alone
     └── zone-browser.spec.ts   # graveyard / exile modal behind the pile chips
 ```
 

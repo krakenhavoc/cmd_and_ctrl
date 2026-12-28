@@ -36,9 +36,9 @@ func init() {
 
 func tilonallisCrownPing(g *game.Game, item *game.StackItem) error {
 	ctx := effects.NewContext(g, item)
-	src, ok := g.LookupCardForEffect(item.SourceCardID)
-	if !ok || src.AttachedTo.Kind != game.TargetCard {
+	host := effects.LastAttachedHost(g, item)
+	if host == nil {
 		return nil
 	}
-	return effects.DealDamage{Source: item.SourceCardID, Target: src.AttachedTo.ID, Amount: 1}.Apply(ctx)
+	return effects.DealDamage{Source: item.SourceCardID, Target: host.InstanceID, Amount: 1}.Apply(ctx)
 }

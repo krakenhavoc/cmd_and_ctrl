@@ -12,12 +12,11 @@ import (
 //	 damage to that permanent or player equal to the greatest mana value among
 //	 the milled cards."
 //
-// The target is chosen as the ability is activated (CR 602.2b), before the mill.
-// The mill is the keyed mill, so the damage waits for a replacement's prompt and
-// counts only cards that actually reached the graveyard (CR 400.7); the greatest
-// mana value is read as the cards were in the library (CR 608.2h). A target that
-// is no longer legal as the ability resolves takes no damage, but the mill still
-// happens (CR 608.2b).
+// The target is chosen as the ability is activated (CR 602.2b), before the
+// mill. The mill is the keyed mill, so the damage waits for a replacement's
+// prompt and counts every card milled, wherever it went (CR 701.17c). A target
+// that is no longer legal as the ability resolves takes no damage, but the mill
+// still happens (CR 608.2b).
 //
 // No simplification.
 func init() {

@@ -2573,6 +2573,17 @@ type Spec struct {
 	// owner's (CR 404.2). Zero for every other card.
 	GraveyardManaValue int
 
+	// EntryForms are what each answer of the card's "as this creature
+	// enters, it becomes your choice of a 3/3 creature, a 2/2 creature with
+	// flying, ..." makes it (Primal Clay, #9427): power and toughness,
+	// keywords, subtypes and granted bundles, written onto the permanent's
+	// copiable values as the answer lands (CR 208.2b, 613.2a,
+	// game/entry_form.go). Word is the prompt's word, asked with
+	// ChooseOptionAsEnters or NoteOptionsAsEnters. Only for a clause that
+	// sets power and toughness: an anchor word is not copiable. Nil for
+	// every other card.
+	EntryForms []game.EntryForm
+
 	// Grants are the ability bundles this card's COPY effect can give
 	// the copy — "except … it has '<ability>'" (CR 707.9a). Nil for
 	// every card that grants none, which is nearly all of them.

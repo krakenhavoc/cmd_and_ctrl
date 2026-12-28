@@ -215,7 +215,7 @@ func (gr CounterShieldGrant) covers(you uuid.UUID, item *StackItem, spell Card) 
 		if caster == uuid.Nil {
 			caster = item.Controller
 		}
-		if item.IsCopy || caster != you {
+		if !item.WasCast() || caster != you {
 			return false
 		}
 	case CounterShieldAnyPlayer:
@@ -228,6 +228,24 @@ func (gr CounterShieldGrant) covers(you uuid.UUID, item *StackItem, spell Card) 
 	return gr.Filter.Matches(spell)
 }
 
+// counterShieldPromisedLocked reports whether an unspent one-use promise of
+// the item's controller would cover this spell once cast (#9047). Reads
+// only: spendCounterShieldPromisesLocked is what spends it. Caller must
+// hold g.mu.
+func (g *Game) counterShieldPromisedLocked(item *StackItem, spell Card) bool {
+	p := g.playerByIDLocked(item.Controller)
+	if p == nil {
+		return false
+	}
+	for _, s := range p.Statics {
+		gr := s.CantBeCountered
+		if gr.Active && gr.NextOnly && gr.ByColors == "" && !g.durationExpiredLocked(s.Duration, false) && gr.Filter.Matches(spell) {
+			return true
+		}
+	}
+	return false
+}
+
 // spendCounterShieldPromisesLocked is CR 601.2i for the one-use
 // promise: the spell `spellID` has just become cast by `caster`, so
 // every live promise of the caster's whose filter it matches is taken
@@ -235,8 +253,8 @@ func (gr CounterShieldGrant) covers(you uuid.UUID, item *StackItem, spell Card) 
 // spell that matches none changes nothing.
 //
 // Called from castSpellLocked just before EventCast, and from nowhere
-// else: that is the one place a spell becomes cast, so a copy (CR
-// 707.10) and a land (CR 305.1) never get here.
+// else: that is the one place a spell becomes cast, so a copy put onto the
+// stack (CR 707.10) and a land (CR 305.1) never get here.
 //
 // Replaces the statics slice rather than compacting it, and the mark
 // slice rather than appending into it, for the reason
@@ -248,7 +266,7 @@ func (g *Game) spendCounterShieldPromisesLocked(caster, spellID uuid.UUID) {
 	p := g.playerByIDLocked(caster)
 	item := g.StackMeta[spellID]
 	spell := g.spellCardOnStackLocked(spellID)
-	if p == nil || item == nil || spell == nil || item.IsCopy {
+	if p == nil || item == nil || spell == nil || !item.WasCast() {
 		return
 	}
 	var (

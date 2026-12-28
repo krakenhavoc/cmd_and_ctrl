@@ -345,6 +345,17 @@ type LethalConfig struct {
 	// lethal that OneDrawFromLethal prices at the full lethal-threat
 	// level.
 	OneDrawLethalShare float64
+	// OneDrawFromTrackLethal is OneDrawFromLethal on the other two ways
+	// the bot dies (one_draw_tracks.go, #8923): an opposing commander
+	// whose next hit past the bot's blockers reaches lethal commander
+	// damage, and a creature without which its seat's infect and toxic
+	// swing no longer reaches the poison limit, are priced at least
+	// LethalClockFloor; one pump short, at LethalClockFloor times
+	// min(1, chance / OneDrawLethalShare), with the chance of a pump read
+	// from public information only. Off (the baseline and
+	// `heuristic-without:OneDrawFromTrackLethal`) a commander was priced
+	// only once its unblocked hit was lethal, and poison not at all.
+	OneDrawFromTrackLethal bool
 	// TrimLethalPush aims an all-in swing at one seat and stops adding
 	// attackers once the ones declared at it kill it on their own
 	// (lethal_push.go, #3615): the bot sent its whole team at a seat
@@ -382,6 +393,14 @@ type LethalConfig struct {
 	// behind three chump blockers, Deekah (3/3) went where a 1/1 would
 	// do, and the seat on 8 the rest would have killed lived. On in DefaultConfig; off in BaselineConfig.
 	PushSparesPower bool
+	// PushSparesHome keeps home a creature with a {T} ability that the
+	// all-in kill doesn't need: with it and the other such creatures
+	// tapped, lethalPush still kills the seat. Such a spare is priced at
+	// its push price less LethalBonus, less its crack-back and mana
+	// charges (push_spares.go, #8733). Off, a Delighted Halfling went into
+	// six blockers at +25.00 beside the swing that killed the seat. On in
+	// DefaultConfig; off in BaselineConfig.
+	PushSparesHome bool
 	// DrainLoopLethal reads an opponent holding both halves of a life
 	// drain loop (Sanguine Bond and Exquisite Blood, drain_loop.go,
 	// #8011): a sweep whose deaths make anyone but that seat lose life
@@ -657,6 +676,8 @@ func lethalDefaults(c *LethalConfig) {
 	// card short, from public information.
 	c.OneDrawFromLethal = true
 	c.OneDrawLethalShare = oneDrawLethalShare
+	// #8923: and on the commander-damage and poison tracks.
+	c.OneDrawFromTrackLethal = true
 	// #6773: the least power that makes the kill.
 	c.PushLeastPower = true
 	c.PushOverkill = 0.05
@@ -664,6 +685,8 @@ func lethalDefaults(c *LethalConfig) {
 	c.PushOverkillCapped = true
 	// #8500: and the fodder for the kill is the least power.
 	c.PushSparesPower = true
+	// #8733: and the creatures the kill doesn't need stay home.
+	c.PushSparesHome = true
 	// #3615: one all-in kill at a time, and no overkill.
 	c.TrimLethalPush = true
 	// #8011: an assembled Sanguine Bond loop is the game.
@@ -785,11 +808,13 @@ func lethalBaseline(c *LethalConfig) {
 	c.CommanderSwingLethal = false
 	c.OneDrawFromLethal = false
 	c.OneDrawLethalShare = 0
+	c.OneDrawFromTrackLethal = false
 	c.TrimLethalPush = false
 	c.PushLeastPower = false
 	c.PushOverkill = 0
 	c.PushOverkillCapped = false
 	c.PushSparesPower = false
+	c.PushSparesHome = false
 	c.DrainLoopLethal = false
 	c.OneDrawFromLoop = false
 	c.OneDrawWinShare = 0

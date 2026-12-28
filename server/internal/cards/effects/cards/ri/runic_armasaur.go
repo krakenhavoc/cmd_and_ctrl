@@ -1,8 +1,6 @@
 package cardsri
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -48,11 +46,11 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.OptionalDraw(
-				effects.WheneverAnOpponentActivates(
+				effects.WheneverAnOpponentActivatesDo(
 					"Runic Armasaur — draw a card",
 					effects.SourceOfType("Creature", "Land"),
 					false,
-					func(uuid.UUID) effects.Effect { return effects.Do(effects.DrawCards{N: 1}) }),
+					effects.Do(effects.DrawCards{N: 1})),
 				"Runic Armasaur — draw a card?", 1),
 		},
 	})

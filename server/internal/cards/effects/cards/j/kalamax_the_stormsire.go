@@ -1,8 +1,6 @@
 package cardsj
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -19,7 +17,7 @@ import (
 // the cast event (so 1 means this spell is the first). "If Kalamax is
 // tapped" is an intervening "if" (CR 603.4): checked as the spell is cast and
 // again as the trigger resolves, so untapping in response removes the copy
-// and a Kalamax that has left the battlefield is not tapped. The copy is made
+// and a Kalamax that left while tapped still makes it. The copy is made
 // under your control from last-known information (CR 608.2h) with the
 // new-targets choice (CR 707.10c).
 //
@@ -35,7 +33,8 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.InterveningIf(effects.CondBoard{Name: "Kalamax is tapped", Test: func(ctx *effects.Context) bool {
-				return kalamaxIsTapped(ctx.Game, ctx.Item.SourceCardID)
+				self, ok := ctx.SourcePermanent() // CR 608.2h, #9113
+				return ok && self.Tapped
 			}}, effects.On(game.EventCast,
 				func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					if ev.Kind != game.EventCast || ev.Actor != source.Controller || !source.Tapped {
@@ -58,15 +57,4 @@ func init() {
 				effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1})),
 		},
 	})
-}
-
-// kalamaxIsTapped is "Kalamax is tapped" as the trigger resolves: on the
-// battlefield and tapped.
-func kalamaxIsTapped(g *game.Game, id uuid.UUID) bool {
-	z := g.FindCardZoneForEffect(id)
-	if z == nil || z.Kind != game.ZoneBattlefield {
-		return false
-	}
-	c, ok := g.LookupCardForEffect(id)
-	return ok && c.Tapped
 }

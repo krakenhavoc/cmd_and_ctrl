@@ -158,10 +158,15 @@ func (g *Game) CopiableValuesOfSpellForEffect(spellID uuid.UUID) (PrintedValues,
 // keeping it would only grow the snapshot by one PrintedValues per
 // creature an Unstable Shapeshifter ever saw enter.
 //
+// Values with two faces are cut to the face that is up (CR 707.8, #9425):
+// a caller may hand over a permanent's last-known values or a card's own,
+// and a copy never gains a face to turn over to (CR 712.9).
+//
 // Reports false, having done nothing, when no target is on the
 // battlefield. Caller must hold g.mu (write); effects call it from the
 // resolution frame, which does.
 func (g *Game) BecomeCopyForEffect(sourceID, copied uuid.UUID, targets []uuid.UUID, v PrintedValues, d Duration, label string) bool {
+	v = v.singleFaced()
 	affected := g.PinnedObjectsLocked(targets...)
 	if len(affected) == 0 {
 		return false
@@ -321,6 +326,9 @@ func (g *Game) materialiseDurationCopyOnLocked(c *Card, records []*ScopedEffect)
 	}
 	// #4296: the copier's own token status, not the copied object's.
 	want = want.withTokenStatus(IsTokenPtr(c))
+	// CR 709.5: a copied Room shows the halves the copier's own doors
+	// unlock, not the whole card.
+	want = want.withDoorsOf(c)
 	// ADR 0151: a flipped copier shows a copied flip card's
 	// flipped half, so compare against what the write would leave.
 	if reflect.DeepEqual(printedValuesOf(*c), want.withFlipStatus(c.Flipped)) {
@@ -337,7 +345,9 @@ func (g *Game) materialiseDurationCopyOnLocked(c *Card, records []*ScopedEffect)
 // at all, so PrintedSelf goes too.
 func (c *Card) revertDurationCopy() {
 	base := *c.DurationCopyBase
-	c.setPrintedValues(base)
+	// A Room whose doors changed while it was a copy of another Room comes
+	// back as its doors now leave it (CR 709.5).
+	c.setPrintedValues(base.withDoorsOf(c))
 	c.clearCarriedAbilitySlices()
 	if c.PrintedSelf != nil && reflect.DeepEqual(*c.PrintedSelf, base) {
 		c.PrintedSelf = nil

@@ -26,11 +26,11 @@ func init() {
 		OracleID:     "9b8b5812-73bd-453e-bdff-aad1fafa9226",
 		Name:         "Samurai's Katana",
 		Completeness: effects.CompletenessFull,
-		Static: []game.StaticAbility{
+		Static: effects.OnePrintedEffect("Equipped creature gets +2/+2, has trample and haste, and is a Samurai in addition to its other types.",
 			effects.PumpAttached(2, 2),
 			effects.GrantToAttached("trample", "haste"),
 			effects.AttachedIsAlso("Samurai"),
-		},
+		),
 		Triggered: []game.TriggeredAbility{effects.JobSelect("Samurai's Katana")},
 		Activated: []effects.ActivatedAbility{effects.EquipAbility("{5}")},
 	})

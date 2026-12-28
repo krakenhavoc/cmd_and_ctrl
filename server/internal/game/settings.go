@@ -172,6 +172,19 @@ type TableSettings struct {
 	// is active: Start seats the teams. omitempty keeps every other
 	// table's snapshot byte-identical.
 	Emperor bool `json:"emperor,omitempty"`
+	// Star plays the game as the Star variant (ADR 0252): five seats,
+	// and a player wins once the two players not beside them have both
+	// left. Fixed once the game is active. omitempty keeps every other
+	// table's snapshot byte-identical.
+	Star bool `json:"star,omitempty"`
+	// EmperorTeamSize and EmperorTeams are an Emperor table's layout (CR
+	// 809.6, ADR 0250 §12): players a team and how many teams. Read them
+	// through EffectiveEmperorTeamSize and EffectiveEmperorTeams: the
+	// stored zero is CR 809.1's two teams of three, which is what every
+	// snapshot written before the fields existed holds, and omitempty
+	// keeps those snapshots byte-identical. Fixed once the game is active.
+	EmperorTeamSize int `json:"emperorTeamSize,omitempty"`
+	EmperorTeams    int `json:"emperorTeams,omitempty"`
 	// Format is the table's format (ADR 0222 §1, format.go). Read it
 	// only through EffectiveFormat or FormatSpec: the stored zero value
 	// is Commander, which is what a snapshot written before the field
@@ -249,6 +262,16 @@ type SettingsPatch struct {
 	// Emperor is refused after Start (ErrEmperorLocked), and on a table
 	// whose format seats two (ErrEmperorFormat).
 	Emperor *bool `json:"emperor,omitempty"`
+	// Star is refused after Start (ErrStarLocked), on a table whose
+	// format seats two (ErrStarFormat), and beside Emperor
+	// (ErrStarVariant).
+	Star *bool `json:"star,omitempty"`
+	// EmperorTeamSize and EmperorTeams set an Emperor table's layout (CR
+	// 809.6). Refused after Start (ErrEmperorLocked), and outside ADR 0250
+	// §12's layouts (ErrEmperorLayout). The lobby offers only the default
+	// while EmperorLayoutOffered is false.
+	EmperorTeamSize *int `json:"emperor_team_size,omitempty"`
+	EmperorTeams    *int `json:"emperor_teams,omitempty"`
 	// Format is refused after Start (ErrFormatLocked), and when more
 	// seats are taken than the format has (ErrFormatSeats). A change
 	// with no StartingLife beside it also sets the format's own
@@ -294,6 +317,12 @@ func (p SettingsPatch) Validate() error {
 	if p.FreeMulligans != nil && (*p.FreeMulligans < FreeMulligansUnlimited || *p.FreeMulligans > MaxFreeMulligans) {
 		return fmt.Errorf("%w: %s %d (want %d for unlimited, or 0..%d)",
 			ErrInvalidSetting, SettingFreeMulligans, *p.FreeMulligans, FreeMulligansUnlimited, MaxFreeMulligans)
+	}
+	if p.EmperorTeamSize != nil && (*p.EmperorTeamSize < EmperorMinTeamSize || *p.EmperorTeamSize > EmperorMaxTeamSize) {
+		return fmt.Errorf("%w: %s %d (want %d..%d)", ErrEmperorLayout, SettingEmperorTeamSize, *p.EmperorTeamSize, EmperorMinTeamSize, EmperorMaxTeamSize)
+	}
+	if p.EmperorTeams != nil && (*p.EmperorTeams < 2 || *p.EmperorTeams > EmperorMaxTeams) {
+		return fmt.Errorf("%w: %s %d (want 2..%d)", ErrEmperorLayout, SettingEmperorTeams, *p.EmperorTeams, EmperorMaxTeams)
 	}
 	if p.AwayAfter != nil && (*p.AwayAfter < 0 || *p.AwayAfter > MaxAwayAfter) {
 		return fmt.Errorf("%w: %s %d (want 0 for never, or 1..%d minutes)",
@@ -380,6 +409,13 @@ func (g *Game) updateSettingsLocked(actor uuid.UUID, patch SettingsPatch) error 
 	if patch.Emperor != nil && *patch.Emperor != g.Settings.Emperor && g.State != StateLobby {
 		return ErrEmperorLocked
 	}
+	if patch.Star != nil && *patch.Star != g.Settings.Star && g.State != StateLobby {
+		return ErrStarLocked
+	}
+	if g.State != StateLobby && ((patch.EmperorTeamSize != nil && *patch.EmperorTeamSize != g.Settings.EffectiveEmperorTeamSize()) ||
+		(patch.EmperorTeams != nil && *patch.EmperorTeams != g.Settings.EffectiveEmperorTeams())) {
+		return ErrEmperorLocked
+	}
 	old := g.Settings
 	next := old
 	if patch.Format != nil {
@@ -393,7 +429,7 @@ func (g *Game) updateSettingsLocked(actor uuid.UUID, patch SettingsPatch) error 
 			if spec.DraftOnly || old.FormatSpec().DraftOnly {
 				return fmt.Errorf("%w: %s %q is set by a draft, not chosen", ErrInvalidSetting, SettingFormat, FormatLimited)
 			}
-			if probe := (TableSettings{Format: storedFormat(spec.Format), Emperor: old.Emperor}); len(g.Seats) > probe.SeatCap() {
+			if probe := (TableSettings{Format: storedFormat(spec.Format), Emperor: old.Emperor, Star: old.Star, EmperorTeamSize: old.EmperorTeamSize, EmperorTeams: old.EmperorTeams}); len(g.Seats) > probe.SeatCap() {
 				return ErrFormatSeats
 			}
 			next.Format = storedFormat(spec.Format)
@@ -458,10 +494,38 @@ func (g *Game) updateSettingsLocked(actor uuid.UUID, patch SettingsPatch) error 
 	if patch.Emperor != nil {
 		next.Emperor = *patch.Emperor
 	}
+	if patch.Star != nil {
+		next.Star = *patch.Star
+	}
+	// CR 809.6 (ADR 0250 §12): the default layout is stored as zero, so a
+	// table that names it keeps a byte-identical snapshot.
+	if patch.EmperorTeamSize != nil {
+		next.EmperorTeamSize = *patch.EmperorTeamSize
+		if next.EmperorTeamSize == EmperorTeamSize {
+			next.EmperorTeamSize = 0
+		}
+	}
+	if patch.EmperorTeams != nil {
+		next.EmperorTeams = *patch.EmperorTeams
+		if next.EmperorTeams == EmperorTeamCount {
+			next.EmperorTeams = 0
+		}
+	}
+	if !validEmperorLayout(next.EffectiveEmperorTeamSize(), next.EffectiveEmperorTeams()) {
+		return fmt.Errorf("%w: %d teams of %d", ErrEmperorLayout, next.EffectiveEmperorTeams(), next.EffectiveEmperorTeamSize())
+	}
 	// ADR 0250 §1: six seats need a multiplayer format, and turning the
 	// option off must not leave more seats than the format has.
 	if next.Emperor && next.FormatSpec().MaxSeats < MaxPlayers {
 		return ErrEmperorFormat
+	}
+	// ADR 0252 §1: five seats need a multiplayer format, and Star and
+	// Emperor seat the table two ways.
+	if next.Star && next.FormatSpec().MaxSeats < MaxPlayers {
+		return ErrStarFormat
+	}
+	if next.Star && next.Emperor {
+		return ErrStarVariant
 	}
 	if len(g.Seats) > next.SeatCap() {
 		return ErrFormatSeats
@@ -520,6 +584,9 @@ func (g *Game) updateSettingsLocked(actor uuid.UUID, patch SettingsPatch) error 
 	emit(SettingArchenemy, strconv.Itoa(old.Archenemy), strconv.Itoa(next.Archenemy))
 	emit(SettingTwoHeadedGiant, strconv.FormatBool(old.TwoHeadedGiant), strconv.FormatBool(next.TwoHeadedGiant))
 	emit(SettingEmperor, strconv.FormatBool(old.Emperor), strconv.FormatBool(next.Emperor))
+	emit(SettingStar, strconv.FormatBool(old.Star), strconv.FormatBool(next.Star))
+	emit(SettingEmperorTeamSize, strconv.Itoa(old.EffectiveEmperorTeamSize()), strconv.Itoa(next.EffectiveEmperorTeamSize()))
+	emit(SettingEmperorTeams, strconv.Itoa(old.EffectiveEmperorTeams()), strconv.Itoa(next.EffectiveEmperorTeams()))
 	return nil
 }
 

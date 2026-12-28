@@ -97,14 +97,37 @@ func EnchantedCreatureAttacksAndIsNotBlocked(ev game.Event, source *game.Card, _
 	return g.UnblockedAttackerForEffect(host)
 }
 
-// enchantedCreatureOf is the creature the resolving Aura's source is
-// attached to, or uuid.Nil if the Aura has left or is unattached.
+// EnchantedCreatureOf is "enchanted creature" in the resolving ability of an
+// Aura: the permanent it is attached to, or was attached to as it left
+// (CR 608.2h, #9113), while that permanent is still there. uuid.Nil
+// otherwise.
 func EnchantedCreatureOf(ctx *Context) uuid.UUID {
-	aura, ok := ctx.Game.LookupCardForEffect(ctx.Source())
-	if !ok || aura.AttachedTo.Kind != game.TargetCard {
-		return uuid.Nil
+	return LastAttachedHostID(ctx.Game, ctx.Item)
+}
+
+// NamingTheEnchantedCreature is the Build of an Aura's "whenever enchanted
+// creature attacks and isn't blocked, … it": the event is a whole block
+// declaration and names no creature, so the item records the one the Aura
+// enchants as the ability triggers. "It" stays that creature when the Aura is
+// moved or leaves before the ability resolves.
+func NamingTheEnchantedCreature(label string) func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) *game.StackItem {
+	return func(_ game.Event, source *game.Card, _ game.Characteristic, g *game.Game) *game.StackItem {
+		item := game.NewTriggeredItem(source, label)
+		item.Params.Object, _ = g.PermanentRefForEffect(source.AttachedTo.ID)
+		return item
 	}
-	return aura.AttachedTo.ID
+}
+
+// NamedEnchantedCreature is the "it" NamingTheEnchantedCreature recorded, while
+// it is on the battlefield as the same object (CR 400.7). An item saved before
+// the record existed means the creature the Aura enchants now.
+func NamedEnchantedCreature(ctx *Context) (game.ObjectRef, bool) {
+	ref := ctx.Item.Params.Object
+	if ref.ID == uuid.Nil {
+		ref, _ = ctx.Game.PermanentRefForEffect(EnchantedCreatureOf(ctx))
+	}
+	info, ok := ctx.Game.PermanentForEffect(ref)
+	return ref, ok && !info.Left
 }
 
 // enchantedAssignsNoCombatDamage is "<the enchanted creature> assigns no
@@ -125,8 +148,13 @@ func FirstLegalCardTarget(ctx *Context) uuid.UUID {
 }
 
 // sourcePowerNow is "its power" for the resolving ability's source: its
-// current power on the battlefield, else its last known power (CR 608.2h).
+// current power on the battlefield, else its last known power (CR 608.2h),
+// never below zero. A card that has left and come back is a new object, so
+// its power is not read (CR 400.7).
 func SourcePowerNow(ctx *Context) int {
+	if info, ok := ctx.SourcePermanent(); ok {
+		return max(info.Power, 0)
+	}
 	id := ctx.Source()
 	if OnBattlefield(ctx.Game, id) {
 		return B31CurrentPowerOf(ctx.Game, id)

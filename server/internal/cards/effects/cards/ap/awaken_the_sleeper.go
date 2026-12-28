@@ -72,10 +72,6 @@ var awakenTheSleeperDestroyEquipment = effects.MayYes("confirm/awaken-the-sleepe
 			equipment = append(equipment, c.InstanceID)
 		}
 	}
-	for _, id := range equipment {
-		if err := (effects.DestroyTarget{Target: id}).Apply(ctx.AsGroupMember()); err != nil {
-			return err
-		}
-	}
+	ctx.Game.DestroyPermanentsForEffect(equipment)
 	return nil
 })

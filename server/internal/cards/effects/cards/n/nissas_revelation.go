@@ -42,8 +42,10 @@ var nissasRevelationReveal = effects.CardTail("nissas-revelation/reveal", func(c
 	if !ok || !top.IsCreature() {
 		return nil
 	}
-	if err := (effects.DrawCards{Player: you, N: top.CurrentPower()}).Apply(ctx); err != nil {
+	// Both as the card is revealed, before the draw moves it (CR 608.2h).
+	power, toughness := max(g.PowerAnywhereForEffect(top), 0), g.ToughnessAnywhereForEffect(top)
+	if err := (effects.DrawCards{Player: you, N: power}).Apply(ctx); err != nil {
 		return err
 	}
-	return effects.GainLife{Player: you, Amount: top.CurrentToughness()}.Apply(ctx)
+	return effects.GainLife{Player: you, Amount: toughness}.Apply(ctx)
 })

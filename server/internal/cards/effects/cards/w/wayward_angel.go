@@ -27,10 +27,10 @@ func init() {
 		Name:            "Wayward Angel",
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying", "vigilance"},
-		Static: []game.StaticAbility{
+		Static: effects.OnePrintedEffect("Threshold — As long as there are seven or more cards in your graveyard, this creature gets +3/+3, is black, has trample, and has \"At the beginning of your upkeep, sacrifice a creature.\"",
 			effects.FraThresholdSelfPT(3, 3),
 			effects.FraThresholdSelfKeywords("trample"),
-			{
+			game.StaticAbility{
 				Label: "Threshold — This creature is black while there are seven or more cards in your graveyard.",
 				Layer: game.Layer5Color,
 				AppliesTo: func(target *game.Card, g *game.Game, source *game.Card) bool {
@@ -40,7 +40,7 @@ func init() {
 					c.Colors = []string{source.TextColor("B")}
 				},
 			},
-		},
+		),
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventBeginUpkeep, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
 				return effects.ByYou(ev, source, lki, g) && effects.FraThresholdMet(g, source.Controller)

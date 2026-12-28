@@ -45,6 +45,10 @@ func init() {
 					return nil
 				}
 				power, life := evra.CurrentPower(), p.Life
+				// CR 701.12g: life that can't move that way stops the whole exchange.
+				if !g.LifeTotalCanBecomeLocked(p, power) {
+					return nil
+				}
 				if err := (effects.ScopedEffectFor{
 					Target:   item.SourceCardID,
 					Mods:     []game.Mod{game.SetBasePowerMod(life)},

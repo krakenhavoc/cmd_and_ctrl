@@ -27,7 +27,7 @@ func init() {
 		PrintedKeywords: []string{"flying"},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{S}{S}: This creature gains shroud until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerProtect},
+			Purpose: game.Purpose{Answers: game.AnswerProtect, SurvivesSourceOnly: true},
 			Cost:    effects.ManaCost("{S}{S}"),
 			Effect:  effects.ThisGainsKeywordUntilEndOfTurn("shroud", "Frost Raptor — shroud"),
 		}},

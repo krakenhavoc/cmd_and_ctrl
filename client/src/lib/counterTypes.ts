@@ -128,6 +128,17 @@ export function counterStyle(name: string): CounterStyle {
   return { ...NEUTRAL_STYLE, abbr: name.slice(0, 3) };
 }
 
+// pipInk is the letters' colour on a pip: black or white, whichever has
+// the higher contrast on `color`. One of the two is always 4.5:1.
+export function pipInk(color: string): string {
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const c = parseInt(color.slice(i, i + 2), 16) / 255;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  const l = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  return (l + 0.05) / 0.05 >= 1.05 / (l + 0.05) ? "#000000" : "#ffffff";
+}
+
 // PINNED_PLAYER_COUNTERS is the ordered list of counters that the
 // player-counter panel (PlayerIdentity) renders as always-visible
 // rows. Other counters appear only when non-zero.

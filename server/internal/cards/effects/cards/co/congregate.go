@@ -12,8 +12,7 @@ import (
 //
 // Fog of War's count (every creature on the battlefield, whoever controls
 // it), read once as the spell resolves (CR 608.2h), doubled, and given to
-// the target player if they are still a legal target (CR 608.2b). The
-// amount is counted at resolution, so the Purpose declares none.
+// the target player if they are still a legal target (CR 608.2b).
 //
 // No simplification.
 func init() {
@@ -21,7 +20,7 @@ func init() {
 		OracleID:     "d139294c-36bb-4a1e-800d-50c4a4ae9877",
 		Name:         "Congregate",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerValue},
+		Purpose:      effects.WithAnswers(effects.ForTargets(game.TargetPurpose{Slot: 0, LifeGainPerCreature: 2}), game.AnswerValue),
 		Targets:      effects.TargetPlayer("target player"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			for _, t := range ctx.LegalTargets() {

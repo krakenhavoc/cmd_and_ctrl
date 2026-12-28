@@ -20,7 +20,8 @@ import (
 // an "up to one" clause, so no Equipment is a legal choice. The attack
 // trigger counts at resolution: the equipped attackers still attacking
 // then, Cloud included when he is equipped. His power is read as the
-// ability resolves, after the draw, as printed.
+// ability resolves, after the draw, as printed; once he has left, it is
+// the power he last had (CR 608.2h).
 //
 // No simplification.
 func init() {
@@ -42,10 +43,8 @@ func init() {
 						return effects.DrawCards{N: n}.Apply(ctx)
 					}),
 					effects.Instruction(func(ctx *effects.Context) error {
-						item := ctx.Item
-						cloud, ok := ctx.Game.LookupCardForEffect(item.SourceCardID)
-						power := effects.B31CurrentPowerOf(ctx.Game, item.SourceCardID)
-						if !ok || !cloud.IsCreature() || power < 7 {
+						cloud, ok := ctx.SourcePermanent()
+						if !ok || !effects.HasFold(cloud.Characteristic.Types, "creature") || cloud.Power < 7 {
 							return nil
 						}
 						return effects.CreateToken{Template: effects.TreasureToken(), N: 2}.Apply(ctx)

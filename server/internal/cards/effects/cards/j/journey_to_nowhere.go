@@ -12,9 +12,9 @@ import (
 //	 When this enchantment leaves the battlefield, return the exiled
 //	 card to the battlefield under its owner's control."
 //
-// Oblivion Ring's shape over any creature: the return is CR 610.3's
-// one-shot recorded by ExileUntil, and if the enchantment leaves before
-// the trigger resolves nothing is exiled (CR 610.3b).
+// Oblivion Ring's two linked triggers over any creature (CR 607.2a): a
+// Journey that leaves before its entry trigger resolves finds nothing to
+// return, and the creature is then exiled for good (the printed ruling).
 //
 // No simplification.
 func init() {
@@ -28,9 +28,9 @@ func init() {
 				AppliesTo: effects.Self,
 				Targets:   effects.TargetCreature("target creature"),
 				Key:       journeyToNowhereExileLabel,
-				Effect:    effects.ExileChosenTargetUntilThisLeaves("Journey to Nowhere — the exiled card returns when Journey to Nowhere leaves the battlefield"),
+				Effect:    effects.ExileLinkedTargetsEffect,
 			},
-			effects.UntilThisLeavesLegacyReturn("Journey to Nowhere — return the exiled card", journeyToNowhereExileLabel),
+			effects.On(game.EventLTB, effects.Self, "Journey to Nowhere — return the exiled card", effects.B41ReturnCardsExiledWithToTheBattlefield(journeyToNowhereExileLabel)),
 		},
 	})
 }

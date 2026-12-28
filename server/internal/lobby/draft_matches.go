@@ -484,7 +484,7 @@ func (l *Lobby) watchDraftMatch(entry *gameEntry, limits DraftMatchLimits) {
 			// Nobody is at this table, at another, or on the draft's
 			// page: closing the draft saves what its people drafted
 			// and takes this table with it.
-			l.closeDraft(entry.draftMatch.draft)
+			l.closeDraft(entry.draftMatch.draft, draft.IdleReason)
 			return
 		default:
 			l.reportDraftMatch(entry, matchAbandoned)

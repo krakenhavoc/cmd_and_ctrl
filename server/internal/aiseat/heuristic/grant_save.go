@@ -127,11 +127,12 @@ func (st *state) threatsShareAColor(c *protocol.CardView, top int) bool {
 }
 
 // answeredFor reports whether the bot already has an item on the stack
-// above index top that targets permanent id: the save it made.
+// above index top that targets permanent id: the save it made. The item a
+// "you may" is being asked about (state.asked) is not one yet.
 func (st *state) answeredFor(id string, top int) bool {
 	for i := top + 1; i < len(st.view.StackItems); i++ {
 		it := &st.view.StackItems[i]
-		if it.Controller == st.me && targetsCard(it, id) {
+		if it.Controller == st.me && it.ID != st.asked && targetsCard(it, id) {
 			return true
 		}
 	}

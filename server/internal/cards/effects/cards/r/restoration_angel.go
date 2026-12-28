@@ -22,8 +22,8 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.Optional(
 				effects.Targeting(
-					effects.WhenThisEnters("Restoration Angel — exile target non-Angel creature you control, then return it to the battlefield",
-						effects.FlickerFirstLegalTarget),
+					effects.FlickersItsTarget(effects.WhenThisEnters("Restoration Angel — exile target non-Angel creature you control, then return it to the battlefield",
+						effects.FlickerFirstLegalTarget)),
 					effects.TargetCreature("target non-Angel creature you control", effects.YouControl(), effects.Not(effects.OfCreatureType("Angel")))),
 				"Restoration Angel — exile a non-Angel creature you control, then return it to the battlefield?"),
 		},

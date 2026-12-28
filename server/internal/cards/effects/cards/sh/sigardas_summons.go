@@ -23,33 +23,37 @@ func init() {
 		OracleID:     "7fd06710-0721-4e3e-90ed-d0ccecb1919a",
 		Name:         "Sigarda's Summons",
 		Completeness: effects.CompletenessFull,
-		Static: []game.StaticAbility{{
-			Label:     "Creatures you control with +1/+1 counters on them are Angels in addition to their other types.",
-			Layer:     game.Layer4Type,
-			AppliesTo: sigardasSummonsCreature,
-			Apply: func(c *game.Characteristic, _ *game.Card, _ *game.Game, source *game.Card) {
-				angel := source.TextSubtype("Angel")
-				if !effects.EotHasType(c.Subtypes, angel) {
-					c.Subtypes = append(c.Subtypes, angel)
-				}
+		Static: effects.OnePrintedEffect("Creatures you control with +1/+1 counters on them have base power and toughness 4/4, have flying, and are Angels in addition to their other types.",
+			game.StaticAbility{
+				Label:     "Creatures you control with +1/+1 counters on them are Angels in addition to their other types.",
+				Layer:     game.Layer4Type,
+				AppliesTo: sigardasSummonsCreature,
+				Apply: func(c *game.Characteristic, _ *game.Card, _ *game.Game, source *game.Card) {
+					angel := source.TextSubtype("Angel")
+					if !effects.EotHasType(c.Subtypes, angel) {
+						c.Subtypes = append(c.Subtypes, angel)
+					}
+				},
 			},
-		}, {
-			Label:     "Creatures you control with +1/+1 counters on them have flying.",
-			Layer:     game.Layer6Ability,
-			AppliesTo: sigardasSummonsCreature,
-			Apply: func(c *game.Characteristic, _ *game.Card, _ *game.Game, _ *game.Card) {
-				c.Abilities = game.AppendKeywordAbility(c.Abilities, "flying")
+			game.StaticAbility{
+				Label:     "Creatures you control with +1/+1 counters on them have flying.",
+				Layer:     game.Layer6Ability,
+				AppliesTo: sigardasSummonsCreature,
+				Apply: func(c *game.Characteristic, _ *game.Card, _ *game.Game, _ *game.Card) {
+					c.Abilities = game.AppendKeywordAbility(c.Abilities, "flying")
+				},
 			},
-		}, {
-			Label:     "Creatures you control with +1/+1 counters on them have base power and toughness 4/4.",
-			Layer:     game.Layer7PT,
-			SubLayer:  game.SubLayer7B_Set,
-			AppliesTo: sigardasSummonsCreature,
-			Apply: func(c *game.Characteristic, _ *game.Card, _ *game.Game, _ *game.Card) {
-				c.Power = 4
-				c.Toughness = 4
+			game.StaticAbility{
+				Label:     "Creatures you control with +1/+1 counters on them have base power and toughness 4/4.",
+				Layer:     game.Layer7PT,
+				SubLayer:  game.SubLayer7B_Set,
+				AppliesTo: sigardasSummonsCreature,
+				Apply: func(c *game.Characteristic, _ *game.Card, _ *game.Game, _ *game.Card) {
+					c.Power = 4
+					c.Toughness = 4
+				},
 			},
-		}},
+		),
 	})
 }
 

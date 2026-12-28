@@ -1,8 +1,6 @@
 package effects
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
@@ -37,19 +35,10 @@ func AttachThisToTheEnteringCreature(name string) game.TriggeredAbility {
 			c, ok := EnteredUnderYourControl(ev, source, g, false)
 			return ok && c.IsCreature() && ev.CardID != source.InstanceID
 		},
-		Key: name + " — you may attach this Equipment to the creature that entered",
-		Effect: func(g *game.Game, item *game.StackItem) error {
-			return attachSourceToEntered(g, item.SourceCardID, item.Trigger.Event.CardID)
-		},
+		Key:    name + " — you may attach this Equipment to the creature that entered",
+		Effect: AttachThisToTheTriggeringCreature,
 		OptionalPrompt: &game.TriggerOptionalPrompt{
 			Question: name + " — attach this Equipment to the creature that entered?",
 		},
 	}
-}
-
-func attachSourceToEntered(g *game.Game, equipment, entered uuid.UUID) error {
-	if !OnBattlefield(g, equipment) || !OnBattlefield(g, entered) {
-		return nil
-	}
-	return g.AttachForEffect(equipment, game.TargetRef{Kind: game.TargetCard, ID: entered})
 }

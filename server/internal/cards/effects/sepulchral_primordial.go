@@ -63,13 +63,5 @@ func sepulchralPrimordialClauses(tc game.TriggerContext, source *game.Card, g *g
 // battlefield under the controller's control.
 func SepulchralPrimordialEffect(g *game.Game, item *game.StackItem) error {
 	ctx := NewContext(g, item)
-	for _, t := range ctx.LegalTargets() {
-		if t.Kind != game.TargetCard {
-			continue
-		}
-		if err := (ReturnFromGraveyard{Target: t.ID, Dest: game.ZoneBattlefield, Controller: ctx.Controller()}).Apply(ctx); err != nil {
-			return err
-		}
-	}
-	return nil
+	return ReturnFromGraveyardTogether{Targets: LegalTargetCardIDs(ctx), Controller: ctx.Controller()}.Apply(ctx)
 }

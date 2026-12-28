@@ -102,6 +102,13 @@ describe("maxPhyrexianLife", () => {
   it("reads a missing life total as nothing to spend, not as no limit", () => {
     expect(maxPhyrexianLife(2, undefined)).toBe(0);
   });
+
+  // #9403: Toxic Deluge for X = 3 at 4 life leaves 1, which buys no symbol.
+  it("leaves out the life the rest of the cost takes", () => {
+    expect(maxPhyrexianLife(1, 4, 3)).toBe(0);
+    expect(maxPhyrexianLife(1, 5, 3)).toBe(1);
+    expect(maxPhyrexianLife(2, 3, 5)).toBe(0);
+  });
 });
 
 describe("clampPhyrexianLife", () => {

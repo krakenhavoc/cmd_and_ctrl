@@ -21,7 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "aa1d8bfa-729a-4e10-8069-57a1d4f4392b",
 		Name:            "Growing Dread",
-		Purpose:         game.Purpose{Answers: game.AnswerPump | game.AnswerMakesBlocker},
+		Purpose:         game.Purpose{Answers: game.AnswerPump | game.AnswerMakesBlocker, FaceDown: 1},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Triggered: []game.TriggeredAbility{

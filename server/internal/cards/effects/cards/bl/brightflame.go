@@ -28,6 +28,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "6473eac1-6786-47dd-8124-9f1c4b790ddf",
 		Name:         "Brightflame",
+		Purpose:      game.Purpose{HitsUntargetedPermanents: true},
 		Completeness: effects.CompletenessFull,
 		XMatters:     true,
 		Targets:      effects.TargetCreature("target creature"),

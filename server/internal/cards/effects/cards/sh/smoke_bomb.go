@@ -43,7 +43,7 @@ func init() {
 func smokeBombUpkeep(g *game.Game, item *game.StackItem) error {
 	ctx := effects.NewContext(g, item)
 	source := ctx.Source()
-	if source == uuid.Nil || ctx.IsNewSourceObjectAsThis(source) {
+	if source == uuid.Nil || ctx.IsNewSourceObjectAsThis(source) || ctx.SourceControlledByAnother(source) {
 		return nil
 	}
 	if z := g.FindCardZoneForEffect(source); z == nil || z.Kind != game.ZoneBattlefield {

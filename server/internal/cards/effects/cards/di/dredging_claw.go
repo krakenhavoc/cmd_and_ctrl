@@ -31,12 +31,10 @@ func init() {
 			effects.GrantToAttached("menace"),
 		},
 		Triggered: []game.TriggeredAbility{{
-			Watches:   []game.EventKind{game.EventETB},
-			AppliesTo: effects.S82Bro13CreatureEnteredFromYourGraveyard,
-			Key:       "Dredging Claw — attach to the creature that entered from your graveyard",
-			Effect: func(g *game.Game, item *game.StackItem) error {
-				return g.AttachSourceForEffect(item, game.TargetRef{Kind: game.TargetCard, ID: item.Trigger.Event.CardID})
-			},
+			Watches:        []game.EventKind{game.EventETB},
+			AppliesTo:      effects.S82Bro13CreatureEnteredFromYourGraveyard,
+			Key:            "Dredging Claw — attach to the creature that entered from your graveyard",
+			Effect:         effects.AttachThisToTheTriggeringCreature,
 			OptionalPrompt: &game.TriggerOptionalPrompt{Question: "Dredging Claw — attach to it?"},
 		}},
 		Activated: []effects.ActivatedAbility{effects.EquipAbility("{1}{B}")},

@@ -62,11 +62,11 @@ func moorlandRescuerDies(g *game.Game, item *game.StackItem) error {
 	if x > 0 {
 		for _, id := range effects.GraveyardCardIDs(ctx, ctx.Controller(), func(c game.Card) bool { return c.IsCreature() && c.InstanceID != src }) {
 			c, ok := g.LookupCardForEffect(id)
-			if !ok || c.PowerForComparison() > x {
+			if !ok || g.PowerAnywhereForEffect(c) > x {
 				continue
 			}
 			cands = append(cands, id)
-			sum += max(c.PowerForComparison(), 0)
+			sum += max(g.PowerAnywhereForEffect(c), 0)
 		}
 	}
 	if len(cands) == 0 {

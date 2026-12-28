@@ -17,8 +17,12 @@ const KEYWORD_ONLY = /^[A-Z][a-z]/;
 
 // costPickHint is "Sacrifice a creature to cast Village Rites." for a
 // spell, and "Sacrifice a creature to pay for this ability." with no
-// castName.
+// castName. Attach and Copy are no cost but what a permanent may do as it
+// is turned face up (Gift of Doom, Vesuvan Shapeshifter), so nothing is
+// paid with the pick (#9286).
 export function costPickHint(verb: string, label: string, castName?: string): string {
+  if (verb === "Attach") return `Attach it to ${label}.`;
+  if (verb === "Copy") return `Copy ${label}.`;
   const pays = castName ? `to cast ${castName}.` : "to pay for this ability.";
   const clause = CLAUSE.exec(label)?.[1];
   if (clause) return `${clause.charAt(0).toUpperCase()}${clause.slice(1)} ${pays}`;

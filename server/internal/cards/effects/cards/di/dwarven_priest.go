@@ -21,7 +21,7 @@ func init() {
 		Name:         "Dwarven Priest",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisEnters("Dwarven Priest — you gain 1 life for each creature you control", effects.Cmdr2S37GainLifePerCreature),
+			effects.WhenThisEnters("Dwarven Priest — you gain 1 life for each creature you control", effects.Do(effects.GainLifeForEachCreatureYouControl())),
 		},
 	})
 }

@@ -29,7 +29,9 @@
   import { L } from "../../labels";
   import { countedPower, crewAvailablePower, crewPower, crewSatisfied } from "../../crew";
   import { cancelAction, confirmAction } from "../../dock";
+  import { zoomKey } from "../../touchInspect";
   import DockSheet from "./DockSheet.svelte";
+  import PickDropNote from "./PickDropNote.svelte";
 
   interface Props {
     // The Vehicle being crewed; null closes the modal.
@@ -133,6 +135,7 @@
       Tap any number of {saddle || tapPower ? "other " : ""}untapped creatures you control with
       total power {need} or more.
     </p>
+    <PickDropNote bind:chosen {options} />
     {#if options.length === 0}
       <p class="prompt-hint error">You control no untapped creatures to tap.</p>
     {:else if available < need}
@@ -147,6 +150,7 @@
             <button
               type="button"
               class="prompt-opt"
+              use:zoomKey={c}
               class:on={chosen.includes(c.instance_id)}
               aria-pressed={chosen.includes(c.instance_id)}
               onclick={() => toggle(c.instance_id)}

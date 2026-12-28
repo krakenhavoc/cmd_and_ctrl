@@ -43,7 +43,7 @@ func init() {
 // shadowOfTheGoblinPlayedFromOutsideHand is "you play a land or cast a spell
 // from anywhere other than your hand".
 func shadowOfTheGoblinPlayedFromOutsideHand(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-	if ev.Actor != source.Controller || ev.OldZone == "" || ev.OldZone == game.ZoneHand {
+	if ev.Actor != source.Controller || !g.PlayedFromElsewhereForEffect(ev) {
 		return false
 	}
 	return ev.Kind == game.EventCast || effects.B20LandPlayed(ev, g)

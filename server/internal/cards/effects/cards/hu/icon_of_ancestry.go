@@ -34,7 +34,7 @@ func init() {
 
 func iconOfAncestryLook(g *game.Game, item *game.StackItem) error {
 	ctx := effects.NewContext(g, item)
-	tribe := g.NamedTribeOf(item.SourceCardID)
+	tribe := effects.TheChosenType(ctx)
 	player := item.Controller
 	return effects.TakeFromLibraryToHand{
 		Player: player,

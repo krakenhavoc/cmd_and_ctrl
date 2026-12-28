@@ -42,9 +42,9 @@
 
   import { commanderPortraitID } from "../../commanderPortrait";
   import { commanderDamageBadges } from "../../commanderDamageMark";
-  import { influenceMark, inRangeNames } from "../../teams";
+  import { influenceMark, inRangeNames, starEnemyNames, starMark } from "../../teams";
   import type { ActionPayload, ActionType, CardView, GameView, PlayerView } from "../../protocol";
-  import { defendingPlayerOf } from "../../attackTargets";
+  import { defendsAgainst } from "../../attackTargets";
   import { NO_LEGAL_ACTIONS, attackTargetOpen, type LegalActions } from "../../legalActions";
   import { buildSeatSummary, manaGroupTitle, manaLabel, MANA_ORDER } from "../../seatSummary";
   import ManaSymbol from "./ManaSymbol.svelte";
@@ -243,7 +243,7 @@
   // this only asks.
   function handlePipClick(c: CardView): void {
     if (onTargetCard?.(c)) return;
-    if (combatMode === "block" && defendingPlayerOf(c) === viewerID) {
+    if (combatMode === "block" && viewerID && defendsAgainst(view, c, viewerID)) {
       onDeclareBlock(c.instance_id);
       return;
     }
@@ -268,6 +268,8 @@
     influence={influenceMark(view.seats, viewerID, seat)}
     rangeNames={inRangeNames(view.seats, seat)}
     damageMark={commanderDamageBadges(seat, view)}
+    star={starMark(view.seats, viewerID, seat)}
+    starEnemies={starEnemyNames(view.seats, seat)}
   />
 {/snippet}
 
@@ -343,8 +345,10 @@
     class:seat-turn={isActive}
     role="region"
     aria-label={L.seatBoard(seat.name)}
+    data-area
     data-seat-stand-in={seat.id}
   >
+    <h2 class="sr-only">{L.seatBoard(seat.name)}</h2>
     <div class="card-head">
       {#if turnChip && !summary.eliminated}
         <span class="turn-chip" class:next={turnChip === L.reflowNextUp} title={turnChip}
@@ -441,7 +445,9 @@
     class:seat-turn={isActive}
     role="region"
     aria-label={L.seatBoard(seat.name)}
+    data-area
   >
+    <h2 class="sr-only">{L.seatBoard(seat.name)}</h2>
     <div class="top">
       {@render identity()}
       <!-- #2349: the seat's commander, face up with its tax, as it sits

@@ -27,7 +27,7 @@ func init() {
 			Key: clotSliverGrant,
 			Activated: []effects.ActivatedAbility{{
 				Label:   "{2}: Regenerate this permanent.",
-				Purpose: game.Purpose{Answers: game.AnswerSurvive},
+				Purpose: game.Purpose{Answers: game.AnswerSurvive, SurvivesSourceOnly: true},
 				Cost:    effects.ManaCost("{2}"),
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					return effects.Regenerate{Target: item.SourceCardID}.Apply(effects.NewContext(g, item))

@@ -65,6 +65,9 @@ func TestTheWipeThatSavesItIsCast(t *testing.T) {
 	cfg.HeldSweepChargesBody = false
 	// #8116's CountLastOpponentOnce also passes it heads-up; off too.
 	cfg.CountLastOpponentOnce = false
+	// #8512's SweepCommanderRecast also casts it: Kynaios, swept, costs
+	// his recast. Off too.
+	cfg.SweepCommanderRecast = false
 	for _, r := range Run(ctx, positions, heuristic.NewWithConfig(cfg), RunOptions{}).Results {
 		if r.ID == "judged-f855b256-1803-s3" && r.Outcome == OutcomeAgree {
 			t.Errorf("%s: with PlanSweepsPaidFirst off the plan still casts the Act first; the switch is not what fixes it", r.ID)

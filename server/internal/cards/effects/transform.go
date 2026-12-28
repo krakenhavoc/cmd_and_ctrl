@@ -122,8 +122,12 @@ func (e ExileAndReturnTransformed) Apply(ctx *Context) error {
 // but a flip card is single-faced (CR 710.1) and flipping is not
 // transforming. Nor is a prototyped permanent (CR 718, #5656): a
 // prototype card is single-faced too.
+//
+// It asks about the card, so a double-faced permanent with its back face up
+// is one whatever it is a copy of (CR 712.9, game.OwnFaces).
 func TransformedPermanent(c game.Card) bool {
-	return c.ActiveFace != 0 && len(c.Faces) > 1 && c.Layout != game.LayoutFlip && c.Layout != game.LayoutPrototype
+	layout, faces, active := game.OwnFaces(c)
+	return active != 0 && len(faces) > 1 && layout != game.LayoutFlip && layout != game.LayoutPrototype
 }
 
 // TransformPicked turns over every permanent a resolution-time pick

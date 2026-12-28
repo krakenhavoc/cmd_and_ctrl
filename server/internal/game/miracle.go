@@ -225,7 +225,11 @@ func GrantedMiracleTrigger(cost string) TriggeredAbility {
 			// in a hand is, epoch -1.
 			card := *source
 			ref := ObjectRef{ID: ev.CardID, Epoch: -1}
+			price := cost
 			if c := g.grantedMiracleCardLocked(source, ev, cost); c != nil {
+				// A price read off the card (Aminatou, Veil Piercer) is fixed
+				// here too, while the permanent that sets it is there to ask.
+				price = g.grantedMiraclePriceLocked(source, ev.Actor, *c)
 				ref = ObjectRef{ID: c.InstanceID, Epoch: c.ObjectEpoch}
 				g.RevealForEffect(RevealSpec{
 					Player: c.Owner,
@@ -237,7 +241,7 @@ func GrantedMiracleTrigger(cost string) TriggeredAbility {
 				card.Controller = card.Owner
 			}
 			return NewKeyedTriggeredItem(&card, GrantedMiracleTriggerLabel, miracleGrantedOfferBody,
-				EffectParams{Cost: cost, Object: ref})
+				EffectParams{Cost: price, Object: ref})
 		},
 	}
 }
@@ -299,12 +303,28 @@ func (g *Game) grantedMiracleQuestionLocked(source *Card, ev Event) string {
 	if card == nil {
 		return ""
 	}
-	for _, gr := range CatalogGrantedAlternativeCosts(catalogAbilityKeyOf(source)) {
+	cost := g.grantedMiraclePriceLocked(source, ev.Actor, *card)
+	if cost == "" {
+		return ""
+	}
+	return "Reveal " + card.Name + " for its miracle cost " + cost + "?"
+}
+
+// grantedMiraclePriceLocked is what `source`'s granted miracle costs for
+// `card` in `playerID`'s hand: the price it names, or the card's own mana
+// cost less the grant's reduction. "" when no grant of source's reaches the
+// card. Caller must hold g.mu.
+func (g *Game) grantedMiraclePriceLocked(source *Card, playerID uuid.UUID, card Card) string {
+	key := catalogAbilityKeyOf(source)
+	if key == "" {
+		key = CatalogKey(*source)
+	}
+	for _, gr := range CatalogGrantedAlternativeCosts(key) {
 		if gr.Offer.Key != AltCostKeyGrantedMiracle {
 			continue
 		}
 		gr.Spells = gr.Spells.ThroughTextOf(source)
-		if !gr.reaches(ZoneHand) || !gr.covers(g, ev.Actor, *card) {
+		if !gr.reaches(ZoneHand) || !gr.covers(g, playerID, card) {
 			continue
 		}
 		cost := gr.Offer.ManaCost
@@ -317,7 +337,7 @@ func (g *Game) grantedMiracleQuestionLocked(source *Card, ev Event) string {
 		if cost == "" {
 			cost = "{0}"
 		}
-		return "Reveal " + card.Name + " for its miracle cost " + cost + "?"
+		return cost
 	}
 	return ""
 }

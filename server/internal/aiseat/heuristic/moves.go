@@ -54,6 +54,17 @@ const suicideValue = eliminatedStrength
 // inside each branch of the switch would be four copies of the same
 // arithmetic and a fifth one forgotten.
 func (p *Policy) valueOf(st *state, m legal.Move) (float64, string) {
+	v, reason := p.valueBeforePunish(st, m)
+	// #9045 (target_punish.go): and what its targets' own "becomes the
+	// target" triggers take from the bot.
+	v, reason = p.chargeTargetPunish(st, m, v, reason)
+	// #9415 (entry_punisher.go): and a creature whose entering is the bot's
+	// last life under an opponent's Blood Seeker.
+	return p.refuseFatalEntry(st, m, v, reason)
+}
+
+// valueBeforePunish is valueOf before the life the move's targets charge.
+func (p *Policy) valueBeforePunish(st *state, m legal.Move) (float64, string) {
 	// #8307 (held_steals.go): a pick this move only changes stays, so a
 	// Sower it changes keeps what it holds.
 	defer st.keepsTargets(m.Label)()
@@ -416,6 +427,9 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 		// #8273: and the life an opponent's Kaervek may take for it
 		// (cast_punisher.go).
 		v, reason = p.chargeCastPunishers(st, m, v, reason)
+		// #9047 (chalice_counters.go): and the bot's own cards a Chalice
+		// of the Void at this X would counter.
+		v, reason = p.chargeChaliceLockout(st, m, v, reason)
 		// #4324: haste that lets a fresh creature use its {T} ability
 		// (haste_tap.go).
 		if g := p.hasteTapGain(st, m); g > 0 {
@@ -866,9 +880,24 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			if bsrc == nil {
 				bsrc = st.graveyard[cp.SourceCardID]
 			}
+			if bsrc == nil {
+				// #9522: reinforce, activated from the hand.
+				bsrc = st.handCard(cp.SourceCardID)
+			}
 			var opposing []targetRef
 			rowTargets, opposing = st.splitBeneficialOpposing(p.cfg, bsrc, cp.AbilityIndex, rowTargets)
 			benefitV = st.beneficialPickValue(p.cfg, opposing, nil)
+			// #9522: a row whose every pick is an opponent's permanent it
+			// helps, and that does nothing else priced. The flat gift
+			// charge is less than ActivateBase for a small creature, so
+			// leftover mana still bought it.
+			if st.onlyGifts(cp.Targets, opposing) {
+				var ps purposeSet
+				ps.add(rowPurpose(bsrc, cp.AbilityIndex))
+				if !p.purposePriced(ps) {
+					return emptyActivation, "activate: it only helps an opponent's permanent"
+				}
+			}
 		}
 		// #7448: a prevention shield's pick of an opponent's permanent, or
 		// of an opponent, helps that opponent (prevent_shield_pick.go).
@@ -920,7 +949,7 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			// exile row's pick of the bot's own permanent.
 			return rowHarmful(src, cp.AbilityIndex, t) || p.removalRowHarmsOwn(src, cp.AbilityIndex, t)
 		}, func(t targetRef) *protocol.TargetPurposeView {
-			return p.countedLossEntry(st, entryAtDrawsX(entryAtX(rowEntryFor(src, cp.AbilityIndex, t), cp.XValue, p.cfg.PriceXPumps), cp.XValue, p.cfg.PriceTargetDrawsX))
+			return p.countedLossEntry(st, entryAtDrawsX(entryAtX(p.giftEntry(st, rowEntryFor(src, cp.AbilityIndex, t), cp.XValue), cp.XValue, p.cfg.PriceXPumps), cp.XValue, p.cfg.PriceTargetDrawsX))
 		}, nil, src)
 		st.grantPay, st.moveDraws = nil, 0
 		targetV += benefitV + tapV + pmV + animV + fightV + dblV - keptWaste
@@ -1029,6 +1058,9 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			}
 			if p.purposePriced(ps) {
 				v, reason, purposed = p.purposeValue(st, ps, cp.XValue, nil, false), "activate (declared purpose)", true
+				// #9043 (activated_sweep_net.go): a partial wipe at half of
+				// the whole wipe's price.
+				v -= p.activatedSweepExcess(st, ps, cp.XValue)
 				// #7632 (searched_land_drop.go): a landcycling's land is
 				// this turn's drop. Only a declared one: Knight of the
 				// Reliquary's row declares `lands` and `tutors` for one land.
@@ -1047,6 +1079,14 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 						return suicideValue, "activate declined: the death drains it sets off would kill the bot"
 					}
 					v -= dv
+					// #9044 (sweep_life_joined.go): with the life the row costs.
+					if p.cfg.PriceSweepDrains {
+						dv, refuse = p.joinedSweepLife(st, []int{moveLife(m)}, []int{st.sweepDrainLoss(ps.sweeps, cp.XValue, ps.sweepSpares, p.cfg.DrainOthersOnly)})
+						if refuse {
+							return suicideValue, "activate declined: the life it pays and its deaths' drains would take it below the floor"
+						}
+						v -= dv
+					}
 				}
 				// #8368 (sweep_stops_kill.go): at low life, the wipe that
 				// stops the attack that kills the bot next, as a cast one.
@@ -1676,6 +1716,10 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 	if castSacrificesAll(card) {
 		return sacrificeAllDeclined, "cast declined: its cost sacrifices everything (#2097)"
 	}
+	// #9047 (chalice_counters.go): a Chalice of the Void counters it.
+	if p.castCounteredByMV(st, card, cp) {
+		return chaliceCountered, "cast declined: a permanent counters each spell of its mana value (#9047)"
+	}
 	// #3712: cast now, it is sacrificed at cleanup before it does anything.
 	if p.holdsFlashSacrifice(st, card, cp) {
 		return flashSacrificeDeclined, "cast declined: sacrificed at cleanup, held for the main phase (#3712)"
@@ -1723,6 +1767,10 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 	// permanent of the bot's (OwnPermanentTarget), and it does not make
 	// an untargeted spell a targeted one (SpellFloor).
 	targets := spellTargets(card, cp)
+	// #9174: our lands as copies of a legend we control (land_copies.go).
+	if p.landCopiesWasted(st, card, targets) {
+		return tapsNoneDeclined, "cast declined: the legend rule takes the lands it copies onto"
+	}
 	// #7022: a steal from the opponent the attack kills this turn
 	// (owner_leaves.go).
 	if card != nil && card.Purpose != nil && card.Purpose.Steals && p.onlyDoomedSteals(st, targets) {
@@ -1747,7 +1795,12 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 	castEntry := func(t targetRef) *protocol.TargetPurposeView {
 		// #7575 (copy_held_legend.go): a declared token copy is read only
 		// where the legend rule takes it.
-		return p.copyEntry(st, t, entryAtTapped(entryAtEvenSplit(entryAtDrawsX(entryAtX(entryAtKicker(castEntryFor(card, cp, t), cp, p.cfg.PriceKickedDamage), cp.XValue, p.cfg.PriceXPumps), cp.XValue, p.cfg.PriceTargetDrawsX), picksFor(targets, t), p.cfg.PriceEvenSplitDamage), len(cp.TeamworkIDs)))
+		return p.copyEntry(st, t, entryAtTapped(entryAtEvenSplit(entryAtDrawsX(entryAtX(entryAtKicker(p.giftEntry(st, castEntryFor(card, cp, t), cp.XValue), cp, p.cfg.PriceKickedDamage), cp.XValue, p.cfg.PriceXPumps), cp.XValue, p.cfg.PriceTargetDrawsX), picksFor(targets, t), p.cfg.PriceEvenSplitDamage), len(cp.TeamworkIDs)))
+	}
+	// #9157: a gift that gives the bot nothing is kept for later, not
+	// aimed at somebody else (gift_to_player.go).
+	if why := p.idleGift(st, card, targets, castEntry); why != "" {
+		return tapsNoneDeclined, why
 	}
 	// #7960: Fireball's X split among more picks than X deals nothing
 	// (even_split_damage.go).
@@ -1758,6 +1811,11 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 	// (ward_cast.go).
 	if p.castWardCountered(st, m, cp, targets) {
 		return wardCountered, "cast declined: its target's ward would counter it"
+	}
+	// #9414: nor its pick's ward, which the bot would not pay
+	// (ward_agrees.go).
+	if p.castWardDeclined(st, m, card, targets) {
+		return wardCountered, "cast declined: its target's ward asks for more life than it is worth"
 	}
 	// #7027: a counter at a spell that can't be countered (uncounterable.go).
 	if p.uncounterableDeclined(st, targets, castEntry) {
@@ -1839,7 +1897,7 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 	// a creature it removes (bestow.go).
 	if p.isBestowCast(cp) {
 		targetV, targetsPriced = p.bestowTargetsValue(st, card, targets), false
-	} else if a := auraPurposeOf(card); a != "" && p.cfg.PriceAuraPurpose && !targetsPriced {
+	} else if a := auraPurposeOf(card); a != "" && p.cfg.PriceAuraPurpose && !targetsPriced && !helpsEnchantedPlayer(card, targets) {
 		// #3309: an Aura that declares a buff or a curse (aura_host.go).
 		targetV = st.auraTargetsValue(p.cfg, a, targets)
 		// #7205: a buff Aura is charged what the best of the bot's
@@ -1852,6 +1910,10 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 	// (pact_player.go).
 	if pv, ok := p.pactTargetsValue(st, card, targets); ok {
 		targetV = pv
+	}
+	// #9157: nor is an Aura that helps its player (gift_to_player.go).
+	if gv, ok := p.playerAuraValue(st, card, targets); ok {
+		targetV = gv
 	}
 	var v float64
 	// effectV is what the resolved spell itself is worth, which each
@@ -1878,6 +1940,8 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		// #7081: a land put from the hand needs one there.
 		st.handLands(p.cfg, &ps, card)
 		ps.targetsPriced = targetsPriced
+		// #8300 (extra_combat_one_target.go): Seize the Day's one untap.
+		ps.untapTarget = oneUntapTarget(ps, targets)
 		// #7461: a creature the bot's own entering damage kills as it
 		// enters keeps no body (doomed_cast_body.go).
 		// #7617: nor one that its own state trigger sacrifices as it
@@ -2078,7 +2142,8 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		// #8470 (wipe_outs.go): and less again, the likelier the bot's
 		// own library gives it another wipe. #8588: and none of it
 		// when a second wipe, or a tutor for one, is in its hand.
-		v -= st.wipeReserve(p.cfg, ps.sweeps) * st.wipeReserveShare(p.cfg, ps.sweeps, cp.XValue, ps.sweepSpares) * st.wipeOutsShare(p.cfg) * st.wipeHandOutShare(p.cfg, cp.InstanceID)
+		// #8512 (sweep_commander.go): and less for a real board.
+		v -= st.wipeReserve(p.cfg, ps.sweeps) * st.wipeReserveShare(p.cfg, ps.sweeps, cp.XValue, ps.sweepSpares) * st.wipeOutsShare(p.cfg) * st.wipeHandOutShare(p.cfg, cp.InstanceID) * st.wipeBoardShare(p.cfg, ps.sweeps, cp.XValue, ps.sweepSpares)
 		// #6712 (sweep_drains.go): and what the deaths drain from the bot.
 		if p.cfg.PriceSweeps && len(ps.sweeps) > 0 {
 			if dv, refuse := p.sweepDrainCost(st, ps.sweeps, cp.XValue, ps.sweepSpares); refuse {
@@ -2095,6 +2160,13 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 			} else {
 				v -= dv
 			}
+		}
+		// #9044 (sweep_life_joined.go): and both come out of the life the
+		// cast leaves, not out of the bot's full life.
+		if life, refuse := p.castSweepLife(st, m, card, cp, ps); refuse {
+			return suicideValue, "cast declined: the life it pays and its deaths' drains would take it below the floor"
+		} else {
+			v -= life
 		}
 		// #8305 (sweep_opposing_tokens.go): nor one whose deaths give an
 		// opponent the tokens that kill the bot next.
@@ -2195,7 +2267,7 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 	// What such a cast really spends is the card in the graveyard,
 	// which since #1013 is the alternative cost's own price below
 	// rather than a gap.
-	if (cp.FromZone == "" || cp.FromZone == "hand" || cp.FromZone == "command") && !(p.cfg.PriceOneShotCasts && oneShotCard(card)) {
+	if (cp.FromZone == "" || cp.FromZone == "hand" || cp.FromZone == "command") && !(p.cfg.PriceOneShotCasts && p.oneShotCast(card)) {
 		// #6666 (one_shot_cast.go): a one-shot permanent's card does
 		// nothing in hand, and cast it keeps its use.
 		v -= st.w.Hand

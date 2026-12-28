@@ -19,7 +19,9 @@ import (
 // legal target at all and a second pick is refused at announce rather
 // than silently ignored. The step cannot change between cast and
 // resolution (a step ends only with an empty stack), so the same test
-// at resolution (CR 608.2b) agrees.
+// at resolution (CR 608.2b) agrees. A copy made on the stack inherits both
+// targets but wasn't cast (CR 707.10), so it exiles only the first, as the
+// card's ruling says; a copy of a card that was cast (CR 707.12) exiles both.
 func init() {
 	mainPhaseOnly := func(g *game.Game, caster uuid.UUID, _ game.Card) bool {
 		return effects.B14InYourMainPhase(g, caster)
@@ -35,7 +37,12 @@ func init() {
 				effects.And(effects.Or(effects.Artifact(), effects.Enchantment()), mainPhaseOnly)).WithCount(0, 1)),
 		),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
-			for _, t := range item.Targets {
+			for i, t := range item.Targets {
+				if i > 0 && item.IsCopy {
+					if c, ok := ctx.Game.LookupCardForEffect(item.SourceCardID); !ok || !c.CardCopy {
+						break
+					}
+				}
 				if t.Kind != game.TargetCard || !ctx.IsTargetLegal(t) {
 					continue
 				}

@@ -22,6 +22,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Sacrifice this creature: Counter target instant or sorcery spell unless its controller pays {1}.",
+			Purpose: effects.ForTargets(effects.CountersTarget(0)),
 			Cost:    effects.SacrificeThis(),
 			Targets: effects.TargetInstantOrSorcerySpell("target instant or sorcery spell"),
 			Effect:  effects.CounterTheTargetSpellUnlessPaid("Cursecatcher", "{1}"),

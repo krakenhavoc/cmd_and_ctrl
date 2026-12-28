@@ -37,14 +37,14 @@ func init() {
 		PrintedKeywords: []string{"haste"},
 		Static:          []game.StaticAbility{trample},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventBecomesTarget, effects.SelfTargetedByASpell,
+			effects.TriggerWithPurpose(effects.On(game.EventBecomesTarget, effects.SelfTargetedByASpell,
 				"The Howling Abomination — it gets +2/+2 until end of turn and deals 2 damage to each opponent",
 				func(g *game.Game, item *game.StackItem) error {
 					if err := effects.ThisGetsUntilEndOfTurn(2, 2, "The Howling Abomination — +2/+2 until end of turn")(g, item); err != nil {
 						return err
 					}
 					return effects.DamageToEachOpponent(g, item, 2)
-				}),
+				}), game.Purpose{TargetPunish: &game.TargetPunish{Damage: 2, Hits: game.PunishEachOpponent, SpellsOnly: true}}),
 		},
 	})
 }

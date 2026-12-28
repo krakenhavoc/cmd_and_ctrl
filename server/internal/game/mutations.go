@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log/slog"
 	"math/bits"
+	"slices"
 	"strings"
 	"sync"
 
@@ -89,6 +90,10 @@ func (g *Game) DrawCard(playerID uuid.UUID) error {
 	defer g.mu.Unlock()
 	if g.State != StateActive {
 		return ErrGameNotActive
+	}
+	// #9501: a player who has left the game only watches it.
+	if p := g.playerByIDLocked(playerID); p != nil && p.Eliminated {
+		return ErrPlayerEliminated
 	}
 	if g.Turn.Step == StepDraw && g.IsActiveTeamPlayerLocked(playerID) {
 		return nil
@@ -1824,29 +1829,21 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 	// Phyrexian symbols, by the function the auto-tap preview reads too
 	// (CastLifeOwed), for CR 119.4 and the auto-tap's pain budget.
 	params.lifeOwed = castLifeOwed(commanderLife, targetTax, costPlan, params.XValue, alt)
-	if commanderLife > 0 {
-		owed := params.lifeOwed + params.PhyrexianLife*PhyrexianLifePerSymbol
-		if !g.CanPayLifeToCastOrActivateLocked(p, owed) {
-			slog.Warn("cast_spell rejected: can't pay the commander tax in life",
-				"card_name", card.Name,
-				"oracle_id", card.OracleID,
-				"tax_life", commanderLife,
-				"owed", owed,
-			)
-			return ErrInvalidParam
-		}
-	}
-	if targetTax > 0 {
-		owed := params.lifeOwed + params.PhyrexianLife*PhyrexianLifePerSymbol
-		if !g.CanPayLifeToCastOrActivateLocked(p, owed) {
-			slog.Warn("cast_spell rejected: can't pay the targeting tax",
-				"card_name", card.Name,
-				"oracle_id", card.OracleID,
-				"tax", targetTax,
-				"owed", owed,
-			)
+	// #9403: checked here for every cast, before anything is paid. The
+	// checks above each saw one life cost alone.
+	if err := g.announcedLifeRefusalLocked(p, card.Name, params.lifeOwed, params.PhyrexianLife); err != nil {
+		slog.Warn("cast_spell rejected: can't pay the cast's whole life cost",
+			"card_name", card.Name,
+			"oracle_id", card.OracleID,
+			"commander_tax_life", commanderLife,
+			"target_tax", targetTax,
+			"life_owed", params.lifeOwed,
+			"phyrexian_life", params.PhyrexianLife,
+		)
+		if targetTax > 0 {
 			return targetTaxRefusal(targetTaxLines, targetTax)
 		}
+		return err
 	}
 	// #1727, CR 118.3: one permanent pays one sacrifice. The
 	// alternative cost's sacrifice (AltCostIDs) and the additional
@@ -2840,6 +2837,11 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 			// (Greatest Show in the Multiverse) come in to exile.
 			err = g.payOutsideExileCostLocked(playerID, cardID, params.ExileIDs, link)
 		} else {
+			// #9535: "the exiled card's power" is its power in the
+			// graveyard, read before the payment moves it.
+			if item := g.StackMeta[cardID]; item != nil {
+				item.Paid.ExiledPowers = g.graveyardPowersLocked(params.ExileIDs)
+			}
 			err = g.payExileCardsCostToLocked(playerID, cardID, params.ExileIDs, params.commanderAnswers, link)
 		}
 		if err != nil {
@@ -3064,7 +3066,7 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 	// #5235: "if you haven't cast a spell from your hand this turn".
 	// src is the zone the card was found in before CR 601.2a moved it to
 	// the stack, the zone CastFromZone records on the item.
-	if src.Kind != ZoneHand {
+	if !FromOwnHand(playerID, card.Owner, src.Kind) {
 		tally.NotFromHand++
 	}
 	if src.Kind == ZoneExile {
@@ -6204,6 +6206,8 @@ func clearKnownInZoneLocked(zone *Zone) {
 //     owner's graveyard
 //   - 704.5v/w: a battle with 0 defense counters is moved to its
 //     owner's graveyard
+//   - 704.5x/y: a battle with no player in the game protecting it, or
+//     one who can't be its protector, has a new protector chosen
 //   - 704.5q: +1/+1 and -1/-1 counters on the same creature
 //     cancel out — remove min(N, M) of each
 //   - 704.5s: a saga whose final-chapter lore counter is set is
@@ -6285,6 +6289,15 @@ func (g *Game) stateBasedActionsLocked() (fired, left bool) {
 		g.RecomputeLayersIfStaleLocked()
 	}
 
+	// CR 702.145c, d, f, g, ADR 0132 amendment 2026-12-27: daybound and
+	// nightbound hold "any time", so a werewolf that gets its abilities
+	// back at night, or one left behind when it stops being day or night,
+	// is put right here. Not a state-based action either, so it does not
+	// count toward `fired`.
+	if g.settleDayNightLocked() {
+		g.RecomputeLayersIfStaleLocked()
+	}
+
 	// S24 / CR 704.5m + 704.5n: an Equipment attached to something
 	// that is no longer a creature becomes unattached; an Aura
 	// attached to something it can no longer legally enchant is put
@@ -6340,23 +6353,10 @@ func (g *Game) stateBasedActionsLocked() (fired, left bool) {
 			losers = append(losers, lossEntry{p: p, cause: cause})
 		}
 	}
-	for _, l := range losers {
-		if g.leaveGameLocked(l.p, l.cause, uuid.Nil) {
-			left = true
-			fired = true
-		}
-	}
-	// ADR 0057 Decision 3: an active player who lost by an effect in
-	// the middle of a resolution has already left; the game-over
-	// check and the rotation were deferred to this pass.
-	if g.ActiveSeatLeftPending {
-		g.ActiveSeatLeftPending = false
-		left = true
-		fired = true
-	}
-	if left {
-		g.checkGameOverLocked()
-	}
+	// The losers leave below, once this pass's dying permanents have: CR
+	// 704.3 makes both one event, so a creature with lethal damage dies
+	// although its owner loses in the same check, and a survivor's "whenever
+	// a creature dies" sees it.
 
 	// CR 800.4c (#769) — a permanent whose controller has left the
 	// game is exiled. The departure itself already swept the board it
@@ -6366,6 +6366,13 @@ func (g *Game) stateBasedActionsLocked() (fired, left bool) {
 	if g.exileGhostControlledLocked() > 0 {
 		fired = true
 	}
+
+	// S27 / CR 310.12b: a battle that lost its last defense counter is
+	// DEFEATED. Announced before the doomed set is collected, so a
+	// Siege's defeated trigger is waiting by the time CR 704.5v is read,
+	// and that Siege stays on the battlefield until the trigger has left
+	// the stack (battle.go).
+	g.announceDefeatedBattlesLocked()
 
 	// Permanent + counter destruction SBAs. Collect doomed instance
 	// IDs in a pre-pass to avoid mutating the slice while iterating.
@@ -6473,8 +6480,9 @@ func (g *Game) stateBasedActionsLocked() (fired, left bool) {
 				doom, destruction = true, false
 			}
 		}
-		// 704.5v/w — battle with 0 defense counters.
-		if c.IsBattle() && (c.Counters == nil || c.Counters[CounterDefense] <= 0) {
+		// 704.5v/w — battle with 0 defense counters, except a Siege with
+		// a triggered ability of its own still to leave the stack.
+		if c.IsBattle() && c.Counters[CounterDefense] <= 0 && !g.battleAtZeroStaysLocked(&c) {
 			doom, destruction = true, false
 		}
 		if doom {
@@ -6500,16 +6508,16 @@ func (g *Game) stateBasedActionsLocked() (fired, left bool) {
 			doomed = append(doomed, doomedPermanent{id: id})
 		}
 	}
-	// S27 / CR 310.12b: a battle at zero defense is DEFEATED, and the
-	// defeated trigger has to see it on the battlefield. Announced
-	// here — after the doomed set is collected and before any of it
-	// moves — so the harvester finds a live source, and so a Siege's
-	// "exile it, then cast it transformed" reads a card that still
-	// exists. The battle is in `doomed` already via the 704.5v/w arm
-	// above; this only adds the announcement.
-	for _, c := range g.Battlefield.Cards {
-		if c.IsBattle() && c.Counters[CounterDefense] <= 0 {
-			g.emitBattleDefeatedLocked(c.InstanceID)
+	// CR 704.5x/y — a battle whose protector has left the game or can't
+	// protect it: its controller chooses another, and with nobody to
+	// choose the battle joins this pass's sweep (battle.go).
+	protectorQueued, unprotected := g.battleProtectorSBALocked()
+	if protectorQueued {
+		fired = true
+	}
+	for _, id := range unprotected {
+		if !slices.ContainsFunc(doomed, func(d doomedPermanent) bool { return d.id == id }) {
+			doomed = append(doomed, doomedPermanent{id: id})
 		}
 	}
 	// S23: one SBA pass is ONE event (CR 704.3 — all applicable
@@ -6520,7 +6528,36 @@ func (g *Game) stateBasedActionsLocked() (fired, left bool) {
 	// Artist that Pyroclasm or Toxic Deluge killed alongside the rest
 	// of the board still sees every one of those deaths. See
 	// simultaneous.go.
+	//
+	// With a player losing too, the exit stays open across the departures:
+	// a permanent that dies in the same check still sees a player lose.
+	closeExit := func() {}
+	if len(losers) > 0 {
+		ids := make([]uuid.UUID, 0, len(doomed))
+		for _, d := range doomed {
+			ids = append(ids, d.id)
+		}
+		closeExit = g.beginSimultaneousExitLocked(ids)
+	}
 	g.sweepDoomedPermanentsLocked(doomed)
+	for _, l := range losers {
+		if g.leaveGameLocked(l.p, l.cause, uuid.Nil) {
+			left = true
+			fired = true
+		}
+	}
+	closeExit()
+	// ADR 0057 Decision 3: an active player who lost by an effect in
+	// the middle of a resolution has already left; the game-over
+	// check and the rotation were deferred to this pass.
+	if g.ActiveSeatLeftPending {
+		g.ActiveSeatLeftPending = false
+		left = true
+		fired = true
+	}
+	if left {
+		g.checkGameOverLocked()
+	}
 	// CR 704.5h counts deathtouch damage dealt "since the last time
 	// state-based actions were checked", so this pass has consumed the
 	// mark (#2319). DamageMarked stays: CR 704.5g counts it to cleanup.
@@ -8042,13 +8079,15 @@ func (g *Game) drainPendingTriggersAPNAPLocked() bool {
 // seat's batch in: APNAP, the active player first and then the others in
 // turn order (CR 101.4, 603.3b).
 //
-// At a team table (ADR 0248) it is the active team first and then the
-// other team (CR 805.7), each team's seats in the order the turn-order
+// Under shared team turns (Two-Headed Giant, ADR 0248) it is the active
+// team first and then the other team (CR 805.7), each team's seats in the
+// order the turn-order
 // walk from the active seat meets them. Teammates sit side by side (CR
 // 805.1), so with the default turn order this is the plain walk; once the
 // turn order is reversed the walk from the primary seat meets the other
 // team before the teammate, which would put the other team's triggers
-// between the active team's.
+// between the active team's. An Emperor table has teams but no shared
+// turns (CR 809.4, ADR 0250 §2), so it keeps the plain walk (#8924).
 //
 // Caller must hold g.mu.
 func (g *Game) triggerDrainSeatsLocked() []int {
@@ -8057,7 +8096,7 @@ func (g *Game) triggerDrainSeatsLocked() []int {
 	for offset := 0; offset < n; offset++ {
 		walk = append(walk, g.SeatInTurnOrderForEffect(g.Turn.ActiveSeat, offset))
 	}
-	if !g.teamsInPlayLocked() {
+	if !g.sharedTeamLocked() {
 		return walk
 	}
 	out := make([]int, 0, n)
@@ -8780,7 +8819,7 @@ func (g *Game) moveCardByRefLocked(src, dst ZoneRef, cardID uuid.UUID, asCommand
 		// the destination zone to pull its Scryfall ID.
 		for _, c := range dstZone.Cards {
 			if c.InstanceID == cardID {
-				g.fireETBHookLocked(cardID, CatalogKey(c), nil)
+				g.fireETBHookLocked(cardID, CatalogKey(c), out)
 				break
 			}
 		}
@@ -11113,8 +11152,12 @@ func (g *Game) UntapAll(playerID uuid.UUID) error {
 	if g.State != StateActive {
 		return ErrGameNotActive
 	}
-	if g.playerByIDLocked(playerID) == nil {
+	p := g.playerByIDLocked(playerID)
+	if p == nil {
 		return ErrPlayerNotFound
+	}
+	if p.Eliminated {
+		return ErrPlayerEliminated
 	}
 	if g.Turn.Step == StepUntap && g.IsActiveTeamPlayerLocked(playerID) {
 		return nil
@@ -11248,17 +11291,15 @@ func (g *Game) passPriorityLocked() error {
 	// and priority coming back round in the step asks nothing again.
 	// A table with no requirement on the board never gets past the
 	// fast path. See attack_requirements.go.
-	// CR 805.10b (ADR 0248 §7, #8618): under shared team turns the active
-	// team has one combined attack, so the active seat's pass hands the
-	// declaration to its teammate instead of ending it, and the
-	// teammate's pass is the one that ends it. The active seat's own
-	// requirements are still judged at its pass: the teammate cannot
-	// meet them for it.
-	if g.attackDeclarationHandsToTeammateLocked() {
+	// CR 805.10b (ADR 0248 §7, #8618, #9339): under shared team turns the
+	// active team has one combined attack, so the active seat's pass hands
+	// the declaration to a teammate who has an attack to make instead of
+	// ending it (team_attack_declaration.go).
+	if g.teamAttackOpenLocked() {
 		g.RecomputeLayersIfStaleLocked()
-		if e := g.attackRequirementsUnmetLocked(); e != nil {
-			return e
-		}
+	}
+	if next := g.attackDeclarationNextSeatLocked(); next >= 0 {
+		return g.handAttackDeclarationLocked(next)
 	} else if g.Turn.Step == StepDeclareAttackers && g.attackDeclarationEndsOnPassLocked() {
 		if err := g.attackCheckpointLocked(); err != nil {
 			return err
@@ -11577,6 +11618,11 @@ func (g *Game) DeclareAttackerDeclWith(one AttackDeclaration, params DeclareAtta
 			if !CanAttack(card) {
 				return ErrCantAttack
 			}
+			// #9339: a player who handed the team's declaration to
+			// their teammate is done declaring.
+			if g.attackHalfDoneLocked(card.Controller) && !g.announcedAttacks[attackerID] {
+				return ErrAttackersAlreadyDeclared
+			}
 			// CR 508.1h, ADR 0080: the attack tax. Priced against the
 			// one attack this verb declares, and paid BEFORE anything
 			// is staged, so a refusal leaves the creature untapped,
@@ -11658,6 +11704,7 @@ func (g *Game) DeclareAttackerDeclWith(one AttackDeclaration, params DeclareAtta
 			// player, for CR 506.4c's "it may be blocked" after the
 			// planeswalker or battle it attacks has left.
 			g.setAttackTargetLocked(card, targetPlayerID)
+			g.reopenTeamAttackLocked()
 			// CR 508.1f: declaring an attacker taps it, unless the
 			// attacker has vigilance (CR 702.20). Vigilance is the
 			// one keyword whose job is specifically to skip this
@@ -11847,6 +11894,11 @@ func (g *Game) DeclareAttackersWith(decls []AttackDeclaration, params DeclareAtt
 		if !AttackerEligible(card, card.Controller) {
 			continue
 		}
+		// #9339: a player who handed the team's declaration to their
+		// teammate is done declaring.
+		if g.attackHalfDoneLocked(card.Controller) {
+			return nil, ErrAttackersAlreadyDeclared
+		}
 		// #4154: a creature whose cost to attack was declined this
 		// combat can't be chosen again.
 		if g.attackDeclinedLocked(card.InstanceID) {
@@ -11966,11 +12018,18 @@ func (g *Game) DeclareAttackersWith(decls []AttackDeclaration, params DeclareAtt
 	}
 	// ADR 0224: the bands are announced with the attacks (CR 508.1e).
 	g.stageBandsLocked(eligible)
+	g.reopenTeamAttackLocked()
 	// One lock-in and one drain for the whole declaration — see the
 	// CR 508.2 note in the doc comment. runStateChecksLocked's first
 	// act is commitAttackDeclarationLocked, which announces every
 	// creature staged above in one event batch.
 	g.runStateChecksLocked()
+	// CR 508.2 (#9339): the active player gets priority over the triggers
+	// of a team's attack, whichever of its players finished declaring it.
+	if g.teammateDeclaringAttackersLocked() != uuid.Nil && g.attackDeclarationOverLocked() &&
+		(g.stackHasItemsLocked() || g.blockingChoiceLocked() != nil) {
+		g.grantPriorityLocked(g.Turn.ActiveSeat)
+	}
 	return declared, nil
 }
 
@@ -12310,6 +12369,8 @@ func (g *Game) assignAndDealCombatDamageLocked(step string) {
 	// taken half of it is not a game state, so the per-event CR 603.8
 	// check waits until every assignment here has been dealt.
 	defer g.holdStateTriggersLocked()()
+	// One lifelink gain per source for the step (lifelink_credit.go).
+	defer g.holdLifelinkLocked()()
 	// ADR 0108 §7 decision 6, CR 615.7: while a charged shield is live,
 	// the step's damage is collected and dealt all at once as the loop
 	// ends, once each shield it meets more of than it can cover has
@@ -12377,44 +12438,7 @@ func (g *Game) assignAndDealCombatDamageLocked(step string) {
 	// walk. With no prompt the marks are dealt at once, in this order;
 	// with one they are held until the last prompt is answered
 	// (combat_damage_hold.go).
-	var marks []heldCombatMark
-	var prompts []func()
-	mark := func(target, source uuid.UUID, amount int) {
-		if amount > 0 {
-			marks = append(marks, heldCombatMark{source: source, target: target, amount: amount})
-		}
-	}
-	assignedTo := func(id uuid.UUID) int {
-		n := 0
-		for _, m := range marks {
-			if m.target == id && !m.toAttackTarget {
-				n += m.amount
-			}
-		}
-		return n
-	}
-	markAttackTarget := func(target, source uuid.UUID, amount int) {
-		if amount > 0 {
-			marks = append(marks, heldCombatMark{source: source, target: target, amount: amount, toAttackTarget: true})
-		}
-	}
-	// overWalker assigns an attacker's damage to what it attacks, and,
-	// for trample over planeswalkers (#5501, CR 702.19c), what the
-	// planeswalker's loyalty doesn't need to its controller. "Take into
-	// account damage from other creatures that's being assigned during
-	// the same combat damage step": every mark on the walker so far.
-	overWalker := func(atk *Card, amount int) {
-		walker := atk.AttackingTarget
-		onWalker := 0
-		for _, m := range marks {
-			if m.target == walker {
-				onWalker += m.amount
-			}
-		}
-		toTarget, toPlayer, player := g.trampleOverPlaneswalkersLocked(atk.InstanceID, HasKeyword(atk, KeywordTrampleOverPlaneswalkers), walker, amount, onWalker)
-		markAttackTarget(walker, atk.InstanceID, toTarget)
-		markAttackTarget(player, atk.InstanceID, toPlayer)
-	}
+	a := &combatAssignment{g: g, step: step}
 
 	for _, atkID := range attackerIDs {
 		atk := findBattlefieldCard(g, atkID)
@@ -12444,135 +12468,7 @@ func (g *Game) assignAndDealCombatDamageLocked(step string) {
 		// the first-strike step), skip the whole attacker-side
 		// branch but fall through to blocker damage below.
 		if atkParticipates {
-			// #6192: Defensive Formation hands this attacker's division
-			// to the player it attacks, as banding would.
-			assigner, assignerBy := g.defenderAssignsByLocked(atk)
-			if atkPower > 0 && atk.mustAssignAsThoughUnblocked() && g.attackerBlockedLocked(atkID) {
-				// CR 510.1c, Outmaneuver: told to assign its combat damage
-				// as though it weren't blocked, a blocked attacker assigns
-				// all of it to the player, planeswalker or battle it is
-				// attacking. Nothing is asked and no blocker is owed lethal
-				// damage; it needs no trample and wins over the optional
-				// "you may" and the banding division.
-				markAttackTarget(atk.AttackingTarget, atkID, atkPower)
-			} else if len(liveBlockers) > 0 && (assigner != uuid.Nil || g.anyHasBandingLocked(liveBlockers)) {
-				// ADR 0224, CR 702.22j: blocked by a creature with banding,
-				// the attacker's damage is divided by the DEFENDING player
-				// among the creatures blocking it — among them only, so
-				// trample puts nothing on the player and "as though it
-				// weren't blocked" is not offered. With one blocker there
-				// is nothing to divide.
-				if atkPower > 0 && len(liveBlockers) == 1 {
-					mark(liveBlockers[0], atkID, atkPower)
-				} else if atkPower > 0 {
-					atk, blockers, p, by := atk, liveBlockers, atkPower, assignerBy
-					chooser := assigner
-					if chooser == uuid.Nil {
-						chooser = g.bandingDefenderLocked(atk, blockers)
-					}
-					prompts = append(prompts, func() {
-						g.queueBandingAssignmentPromptLocked(atk, blockers, p, step, chooser, by)
-					})
-				}
-			} else if frame := g.amongDefenderFrameLocked(atk, liveBlockers, atkPower, step); frame != nil {
-				// S10-19, Butcher Orgg: its controller may divide its
-				// damage among the defending player and their creatures,
-				// blocked or not; the damage it would assign anyway is one
-				// of the answers (divide_among_defender.go).
-				atk, frame := atk, frame
-				prompts = append(prompts, func() {
-					g.queueAmongDefenderPromptLocked(atk, frame)
-				})
-			} else if len(liveBlockers) == 0 {
-				// Nothing is blocking it now — but that is not the
-				// same question as whether it is BLOCKED (CR 509.1h).
-				// A blocked attacker with no blockers left assigns no
-				// combat damage at all (CR 510.1c); a TRAMPLING one
-				// assigns all of it to the player or planeswalker it
-				// is attacking (CR 702.19d/e). An attacker that was
-				// never blocked deals its damage to what it attacked,
-				// as it always did.
-				blocked := g.attackerBlockedLocked(atkID)
-				if atkPower > 0 && blocked && !tramples(atk) && atk.assignsAsThoughUnblocked() {
-					// Wolverine, Claws Out: "you may have [it] assign its
-					// combat damage as though it weren't blocked" is a
-					// choice even with no blocker left, so it is asked
-					// (nothing else could be assigned, so the answer is
-					// all of it or none).
-					atk, p := atk, atkPower
-					prompts = append(prompts, func() {
-						g.queueDamageAssignmentPromptLocked(atk, nil, p, step)
-					})
-				} else if creatures := g.unblockedCreatureTargetsLocked(atk); atkPower > 0 && !blocked && len(creatures) > 0 {
-					// #6192, Cunning Giant: "If this creature is unblocked,
-					// you may have it assign its combat damage to a creature
-					// defending player controls" — asked, with what it
-					// attacks as the other answer.
-					atk, p := atk, atkPower
-					prompts = append(prompts, func() {
-						g.queueOneCreatureAssignmentPromptLocked(atk, creatures, p, step)
-					})
-				} else if atkPower > 0 && (!blocked || tramples(atk)) {
-					// #5501, CR 702.19c/e: trample over planeswalkers
-					// sends what the planeswalker's loyalty doesn't need
-					// to its controller.
-					overWalker(atk, atkPower)
-				}
-			} else if atkPower > 0 && atk.assignsAsThoughUnblocked() {
-				// CR 510.1c: the choice between dividing the damage among
-				// the blockers and assigning it as though unblocked. It is
-				// the controller's, so it is a prompt even for one blocker.
-				atk, blockers, p := atk, liveBlockers, atkPower
-				prompts = append(prompts, func() {
-					g.queueDamageAssignmentPromptLocked(atk, blockers, p, step)
-				})
-			} else if len(liveBlockers) == 1 {
-				// Single blocker: attacker assigns all power. Trample
-				// overflows to the defending player if the blocker
-				// gets at-least-lethal (CR 702.19b).
-				blkID := liveBlockers[0]
-				blk := findBattlefieldCard(g, blkID)
-				if blk != nil && atkPower > 0 {
-					// CR 702.19b: lethal counts the damage other
-					// attackers have already been assigned to it in
-					// this step, which is not marked yet (#3665).
-					lethalThreshold := blk.LethalDamageThreshold() - blk.DamageMarked - assignedTo(blkID)
-					if HasKeyword(atk, "deathtouch") && lethalThreshold > 1 {
-						lethalThreshold = 1
-					}
-					if lethalThreshold < 0 {
-						lethalThreshold = 0
-					}
-					toBlocker := atkPower
-					toPlayer := 0
-					if tramples(atk) && atkPower > lethalThreshold {
-						toBlocker = lethalThreshold
-						toPlayer = atkPower - lethalThreshold
-					}
-					if toBlocker > 0 {
-						mark(blkID, atkID, toBlocker)
-					}
-					if toPlayer > 0 {
-						overWalker(atk, toPlayer)
-					}
-				}
-			} else if atkPower > 0 {
-				// A multi-blocked attacker that assigns 0 has nothing to
-				// divide (CR 510.1a), so it queues no prompt.
-				// Multi-blocker → a damage-assignment prompt. The
-				// prompt blocks the table (choice_gate.go), so the
-				// cursor cannot leave this damage step until it is
-				// answered — which is what stops a first-strike
-				// assignment being overtaken by the regular step
-				// (#702). The blockers' damage back is assigned below
-				// as usual, but held with the rest of the step's until
-				// the answer (#3665): nothing is dealt, and nothing
-				// dies, while an assignment is still open.
-				atk, blockers, p := atk, liveBlockers, atkPower
-				prompts = append(prompts, func() {
-					g.queueDamageAssignmentPromptLocked(atk, blockers, p, step)
-				})
-			}
+			a.assignAttacker(atk, liveBlockers, atkPower, false)
 		}
 
 		// Blockers assign damage to the attacker simultaneously
@@ -12594,12 +12490,12 @@ func (g *Game) assignAndDealCombatDamageLocked(step string) {
 				continue
 			}
 			// S82 #6479: tantrum is trample for a blocker (tantrum.go).
-			if split, over, player, ok := g.tantrumSplitLocked(blk, []uuid.UUID{atkID}, blkPower, assignedTo); ok {
-				mark(atkID, blkID, split[atkID])
-				markAttackTarget(player, blkID, over)
+			if split, over, player, ok := g.tantrumSplitLocked(blk, []uuid.UUID{atkID}, blkPower, a.assignedTo); ok {
+				a.mark(atkID, blkID, split[atkID])
+				a.markAttackTarget(player, blkID, over)
 				continue
 			}
-			mark(atkID, blkID, blkPower)
+			a.mark(atkID, blkID, blkPower)
 		}
 	}
 
@@ -12613,29 +12509,7 @@ func (g *Game) assignAndDealCombatDamageLocked(step string) {
 		if blk == nil || !g.participatesInStepLocked(blk, step) || power[blkID] <= 0 {
 			continue
 		}
-		if live := g.liveBlockedAttackersLocked(blk); len(live) >= 2 {
-			p := power[blkID]
-			// S82 #6479: a tantrum blocker that can assign lethal
-			// damage to every creature it blocks sends the rest to the
-			// attacking player (tantrum.go).
-			if split, over, player, ok := g.tantrumSplitLocked(blk, live, p, assignedTo); ok {
-				for _, a := range live {
-					mark(a, blkID, split[a])
-				}
-				markAttackTarget(player, blkID, over)
-				continue
-			}
-			prompts = append(prompts, func() {
-				g.queueBlockerDamageDivisionLocked(blk, live, p, step)
-			})
-		} else if len(live) == 1 {
-			if split, over, player, ok := g.tantrumSplitLocked(blk, live, power[blkID], assignedTo); ok {
-				mark(live[0], blkID, split[live[0]])
-				markAttackTarget(player, blkID, over)
-				continue
-			}
-			mark(live[0], blkID, power[blkID])
-		}
+		a.assignDividingBlocker(blk, power[blkID])
 	}
 
 	// S82 #6479, the CR 702.19d analogue: a blocker with tantrum that
@@ -12647,11 +12521,11 @@ func (g *Game) assignAndDealCombatDamageLocked(step string) {
 			!g.participatesInStepLocked(blk, step) || len(g.liveBlockedAttackersLocked(blk)) > 0 {
 			continue
 		}
-		markAttackTarget(g.activePlayerIDLocked(), blk.InstanceID, power[blk.InstanceID])
+		a.markAttackTarget(g.activePlayerIDLocked(), blk.InstanceID, power[blk.InstanceID])
 	}
 
-	if len(prompts) == 0 {
-		for _, m := range marks {
+	if len(a.prompts) == 0 {
+		for _, m := range a.marks {
 			g.dealCombatMarkLocked(m, step)
 		}
 		return
@@ -12659,8 +12533,8 @@ func (g *Game) assignAndDealCombatDamageLocked(step string) {
 	// #3665: hold the step's damage before the prompts open, so the
 	// state checks the step runs next find nothing dealt and nothing
 	// to settle. The last answer deals it all (combat_damage_hold.go).
-	g.heldCombatDamage = &heldCombatDamage{step: step, marks: marks}
-	for _, q := range prompts {
+	g.heldCombatDamage = &heldCombatDamage{step: step, marks: a.marks}
+	for _, q := range a.prompts {
 		q()
 	}
 }
@@ -12729,6 +12603,7 @@ func attackerDamageFrame(atk *Card, blockerIDs []uuid.UUID, atkPower int, step s
 	frame := &DamageAssignmentFrame{
 		AttackerID:    atk.InstanceID,
 		BlockerIDs:    append([]uuid.UUID(nil), blockerIDs...),
+		AttackTarget:  atk.AttackingTarget,
 		AttackerPower: atkPower,
 		AllowTrample:  tramples(atk),
 		// #5501: the excess of a trample over planeswalkers past the
@@ -13014,6 +12889,9 @@ func (g *Game) concedeLocked(p *Player) {
 	// check as an SBA-driven loss. eliminatePlayerLocked leaves with
 	// LossConcede and reads no gate.
 	g.eliminatePlayerLocked(p)
+	// An attack declaration the active player was still making goes on,
+	// without what it had pointed at the player who left.
+	declaring := g.unstageDepartedAttacksLocked()
 	// #1289: the departure may have dropped the last prompt a paused
 	// resolution was waiting on (ADR 0018 §6's departure table), which
 	// finishes that resolution. Its CR 704.3 boundary is owed now.
@@ -13040,7 +12918,10 @@ func (g *Game) concedeLocked(p *Player) {
 	// turn has no other, and the trigger waited for the next step or
 	// for the stack's top item to resolve first. Not while a prompt is
 	// open or nobody has priority: answering it, or the grant, runs it.
-	if g.State == StateActive && !g.MulligansOpen && !g.TurnChangePending &&
+	// Nor while the active player is part-way through declaring attackers:
+	// the boundary would lock in what they have so far (CR 508.2), and the
+	// lock-in runs it.
+	if g.State == StateActive && !g.MulligansOpen && !g.TurnChangePending && !declaring &&
 		g.Turn.PriorityHolder >= 0 && g.blockingChoiceLocked() == nil {
 		g.runStateChecksLocked()
 	}
@@ -13128,6 +13009,9 @@ func (g *Game) Mulligan(playerID uuid.UUID, newHandSize int) error {
 		// while a Backup Plan's hands wait to be chosen among ("Before
 		// taking mulligans", its 2026-11-30 amendment).
 		return ErrDealPending
+	}
+	if p := g.playerByIDLocked(playerID); p != nil && p.Eliminated {
+		return ErrPlayerEliminated
 	}
 	if newHandSize < 0 {
 		return ErrInvalidParam
@@ -13247,6 +13131,9 @@ func (g *Game) ShuffleLibrary(playerID uuid.UUID) error {
 	p := g.playerByIDLocked(playerID)
 	if p == nil {
 		return ErrPlayerNotFound
+	}
+	if p.Eliminated {
+		return ErrPlayerEliminated
 	}
 	g.shuffleLibraryLocked(p, ShuffleByAction)
 	// #1335: a plain shuffle is always the player's own library.
@@ -14076,6 +13963,10 @@ func (g *Game) castTargetsACreatureLocked(targets []TargetRef) bool {
 	return false
 }
 
+// outlawSubtypes is the five creature types that make a card an outlaw, as
+// the reminder text of Outlaws of Thunder Junction lists them.
+var outlawSubtypes = []string{"Assassin", "Mercenary", "Pirate", "Rogue", "Warlock"}
+
 // tallyCastSpellLocked is `tally` with spell `sc`, cast from zone `src`,
 // counted by its characteristics (CR 601.2i): its colours, card types and
 // subtypes, and its mana value. mv is that mana value, when it can be
@@ -14146,6 +14037,23 @@ func (g *Game) tallyCastSpellLocked(tally CastTally, sc *Card, src ZoneKind) (_ 
 	// Serah Farron's "first legendary creature spell you cast each turn".
 	if characteristicHasType(ch, "Creature") && characteristicHasSupertype(ch, "Legendary") {
 		tally.LegendaryCreature++
+	}
+	// Torgal, A Fine Hound's "first Human creature spell each turn".
+	if characteristicHasType(ch, "Creature") {
+		tally = tally.withCreatureSpell(ch)
+	}
+	// Discreet Retreat's "first outlaw spell each turn".
+	if slices.ContainsFunc(outlawSubtypes, func(s string) bool { return characteristicHasSubtype(ch, s) }) {
+		tally.Outlaw++
+	}
+	// Peri Brown's "first historic spell you cast each turn" (CR 700.6)
+	// and Ashad's "first nonlegendary artifact spell".
+	artifact, legendary := characteristicHasType(ch, "Artifact"), characteristicHasSupertype(ch, "Legendary")
+	if artifact || legendary || characteristicHasSubtype(ch, "Saga") {
+		tally.Historic++
+	}
+	if artifact && !legendary {
+		tally.NonlegendaryArtifact++
 	}
 	// Momo, Friendly Flier's "first non-Lemur creature spell with
 	// flying" (#5075).

@@ -56,9 +56,21 @@ func (p *Policy) massGoadValue(st *state, c *protocol.CardView) (v float64, why 
 		}
 	}
 	share := tapAttackShare * p.cfg.RemovalConfidence
+	team := p.cfg.TeamMassGoad && len(st.mates) > 0
+	var atMates map[string]int
 	n, atMe := 0, 0
 	for _, o := range st.bf {
 		if o == nil || o.Controller == st.me || !isCreature(o) || hasKeyword(o, "defender") || st.goadedAwayFromMe(o) {
+			continue
+		}
+		// #8814 (team_mass_goad.go): a team table reads the goad by who
+		// the creature can attack.
+		if team {
+			if st.mate(o.Controller) {
+				continue
+			}
+			n++
+			v += st.teamGoadValue(p.cfg, o, share, &atMe, &atMates)
 			continue
 		}
 		n++
@@ -82,6 +94,9 @@ func (p *Policy) massGoadValue(st *state, c *protocol.CardView) (v float64, why 
 	}
 	if me := st.evals[st.me]; atMe > 0 && me != nil && !me.CantLoseLife && atMe >= me.Life {
 		return idleForcedAttack, " (mass goad: the goaded attackers could kill the bot)", true
+	}
+	if st.goadKillsMate(atMates) {
+		return idleForcedAttack, " (mass goad: the goaded attackers could kill my teammate)", true
 	}
 	return v, " (mass goad)", true
 }

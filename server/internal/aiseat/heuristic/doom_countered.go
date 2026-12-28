@@ -1,7 +1,5 @@
 package heuristic
 
-import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
-
 // doom_countered.go is Config.DoomSkipsCounteredSpells (#7855): a spell
 // that a pending trigger above it will counter dooms nothing.
 //
@@ -35,19 +33,6 @@ func (st *state) counteredOnStack(i int) bool {
 	for j := i + 1; j < len(st.view.StackItems); j++ {
 		if c := st.view.StackItems[j].CountersSpell; c != "" && (c == it.ID || c == it.SourceCardID) {
 			return true
-		}
-	}
-	return false
-}
-
-// counteredItem is counteredOnStack for the view's item it.
-func (st *state) counteredItem(it *protocol.StackItemView) bool {
-	if !st.doomSkipsCountered || st.view == nil {
-		return false
-	}
-	for i := range st.view.StackItems {
-		if &st.view.StackItems[i] == it {
-			return st.counteredOnStack(i)
 		}
 	}
 	return false

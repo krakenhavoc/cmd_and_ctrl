@@ -49,34 +49,36 @@ func init() {
 var kheruLichLordPaid = effects.PayUnlessBranches("pay-unless/s82-old-b352-kheru-lich-lord-return",
 	func(ctx *effects.Context, _ game.PayUnlessAnswer) error {
 		g := ctx.Game
-		controller := ctx.Controller()
-		ids := effects.GraveyardIDs(g, controller, func(c game.Card) bool { return c.IsCreature() })
+		ids := effects.GraveyardIDs(g, ctx.Controller(), func(c game.Card) bool { return c.IsCreature() })
 		pick := g.ChooseAtRandomForEffect(effects.RandomDraw(ctx), ids, 1)
 		if len(pick) == 0 {
 			return nil
 		}
-		id := pick[0]
-		if err := (effects.ReturnFromGraveyard{Target: id, Dest: game.ZoneBattlefield}).Apply(ctx); err != nil {
-			return err
-		}
-		if z := g.FindCardZoneForEffect(id); z == nil || z.Kind != game.ZoneBattlefield {
-			return nil
-		}
-		if err := (effects.ScopedEffectFor{
-			Target:   id,
-			Mods:     []game.Mod{game.AddKeywordsMod("flying", "trample", "haste")},
-			Duration: g.PinnedTo(game.IndefiniteDuration(), id),
-			Label:    "Kheru Lich Lord — the returned creature has flying, trample and haste",
-		}).Apply(ctx); err != nil {
-			return err
-		}
-		if err := (effects.ScheduleDelayedTrigger{
-			Label: "Kheru Lich Lord — exile the returned creature",
-			Cards: []uuid.UUID{id},
-			Body:  effects.ExileListedCardsBody,
-		}).Apply(ctx); err != nil {
-			return err
-		}
-		effects.ExileInsteadOfLeavingBattlefield(g, id, controller, "Kheru Lich Lord: if it would leave the battlefield, exile it instead")
-		return nil
+		return effects.ReturnFromGraveyard{Target: pick[0], Dest: game.ZoneBattlefield,
+			ThenTail: ctx.ItemTail(kheruLichLordEntered)}.Apply(ctx)
 	}, nil)
+
+// kheruLichLordEntered is what the returned creature gains. An on-disk key.
+var kheruLichLordEntered = effects.EnteredTail("kheru-lich-lord/entered", func(ctx *effects.Context, entered uuid.UUID, _ game.TailOutcome) error {
+	if !effects.OnBattlefield(ctx.Game, entered) {
+		return nil
+	}
+	if err := (effects.ScopedEffectFor{
+		Target:   entered,
+		Mods:     []game.Mod{game.AddKeywordsMod("flying", "trample", "haste")},
+		Duration: ctx.Game.PinnedTo(game.IndefiniteDuration(), entered),
+		Label:    "Kheru Lich Lord — the returned creature has flying, trample and haste",
+	}).Apply(ctx); err != nil {
+		return err
+	}
+	if err := (effects.ScheduleDelayedTrigger{
+		Label: "Kheru Lich Lord — exile the returned creature",
+		Cards: []uuid.UUID{entered},
+		Body:  effects.ExileListedCardsBody,
+	}).Apply(ctx); err != nil {
+		return err
+	}
+	effects.ExileInsteadOfLeavingBattlefield(ctx.Game, entered, ctx.Controller(),
+		"Kheru Lich Lord: if it would leave the battlefield, exile it instead")
+	return nil
+})

@@ -994,7 +994,9 @@ type LogEvent struct {
 	Call       string `json:"call,omitempty"`
 	Wins       int    `json:"wins,omitempty"`
 	// Seats are the seats a LogOpeningRoll entry names: the seats that
-	// tied, or the seats the host rolled for (ADR 0121 §3).
+	// tied, or the seats the host rolled for (ADR 0121 §3). On a LogStep
+	// entry they are the two teammates whose shared turn it is (CR
+	// 805.4a), absent at a table without shared team turns.
 	Seats []int `json:"seats,omitempty"`
 	// Votes are what each seat in Seats voted for, on a LogVotesRevealed
 	// entry (ADR 0180): a word, or the name of a permanent or player.
@@ -2061,6 +2063,8 @@ func projectEvent(ev game.Event, seatOf func(uuid.UUID) int, turn *int, step *st
 		base.CardID = uuidStringOrEmpty(ev.CardID)
 		// S8-16: the seats of a game several players won at once.
 		base.Seats = append([]int(nil), ev.Seats...)
+		// #9378: who conceded a match between its games.
+		base.setTarget(ev.Target, seatOf)
 		return base, true
 
 	case game.EventWinPrevented:
@@ -3031,7 +3035,10 @@ func addLogWanted(wanted map[string]bool, e *LogEvent) {
 // logNameResolver is resolveLogNames' lookup over one view: the seats'
 // names, and the view's cards that some entry names.
 type logNameResolver struct {
-	v         *GameView
+	v *GameView
+	// turnSeats are the seats that take each seat's turns, in seat order,
+	// under shared team turns (CR 805.4a); nil at any other table.
+	turnSeats [][]int
 	seatNames []string
 	cards     map[string]*CardView
 }
@@ -3056,7 +3063,26 @@ func newLogNameResolver(v *GameView, wanted map[string]bool) logNameResolver {
 			}
 		}
 	}
-	return logNameResolver{v: v, seatNames: seatNames, cards: cards}
+	return logNameResolver{v: v, turnSeats: turnSeatsOf(v), seatNames: seatNames, cards: cards}
+}
+
+// turnSeatsOf is logNameResolver.turnSeats: every seat's team, at a table
+// whose teams share their turns (GameView.teams is set only there).
+func turnSeatsOf(v *GameView) [][]int {
+	if len(v.Teams) == 0 {
+		return nil
+	}
+	byTeam := map[int][]int{}
+	for i, s := range v.Seats {
+		if s.Team != 0 {
+			byTeam[s.Team] = append(byTeam[s.Team], i)
+		}
+	}
+	out := make([][]int, len(v.Seats))
+	for i, s := range v.Seats {
+		out[i] = byTeam[s.Team]
+	}
+	return out
 }
 
 func (r *logNameResolver) nameOfSeat(i int) string {
@@ -3073,6 +3099,10 @@ func (r *logNameResolver) resolve(e *LogEvent) {
 	e.actorName = r.nameOfSeat(e.Seat)
 	if e.TargetSeat != nil {
 		e.targetSeatName = r.nameOfSeat(*e.TargetSeat)
+	}
+	// #9322: a step of a team's shared turn belongs to both teammates.
+	if e.Kind == LogStep && e.Seat >= 0 && e.Seat < len(r.turnSeats) {
+		e.Seats = r.turnSeats[e.Seat]
 	}
 	if len(e.Seats) > 0 {
 		e.seatNames = make([]string, len(e.Seats))
@@ -3154,6 +3184,7 @@ func logStillResolves(ring *logRing, finished []LogEvent, v *GameView) bool {
 func sameLogResolution(a, b *LogEvent) bool {
 	return a.actorName == b.actorName &&
 		a.targetSeatName == b.targetSeatName &&
+		slices.Equal(a.Seats, b.Seats) &&
 		slices.Equal(a.seatNames, b.seatNames) &&
 		a.cardName == b.cardName &&
 		a.cardFound == b.cardFound &&
@@ -3515,6 +3546,11 @@ func renderLogTextOf(e *LogEvent, cardName, targetName string) string {
 	case LogTableRoll:
 		return renderTableRollLogText(*e, actor)
 	case LogStep:
+		// #9322: under shared team turns the turn is both teammates' (CR
+		// 805.4a), named as the board's turn line names them.
+		if len(e.seatNames) > 1 {
+			actor = strings.Join(e.seatNames, " & ")
+		}
 		// "Turn" counts turns and the round rides beside it, the same
 		// two numbers in the same words as the agent's board header,
 		// "TURN 3 (round 2)" (#2790). Printing the round as "Turn 2"
@@ -3646,6 +3682,20 @@ func renderLogTextOf(e *LogEvent, cardName, targetName string) string {
 				return fmt.Sprintf("%s won the game (%s)", actor, cardName)
 			}
 			return fmt.Sprintf("%s won the game", actor)
+		case game.OutcomeCauseMatchConceded:
+			// #9378: no game was in play. A log from before the entry
+			// named the conceder has no target.
+			if e.TargetSeat != nil {
+				return fmt.Sprintf("%s won the match: %s conceded it", actor, target)
+			}
+			return fmt.Sprintf("%s won the match: their opponent conceded it", actor)
+		}
+		if e.Cause == game.OutcomeCauseStarEnemiesOut {
+			// ADR 0252 §3: both of the winner's enemies have left.
+			if len(e.seatNames) > 1 {
+				return fmt.Sprintf("%s won the game: both of their enemies are out", naturalList(e.seatNames))
+			}
+			return fmt.Sprintf("%s won the game: both of their enemies are out", actor)
 		}
 		return fmt.Sprintf("%s won the game: last player standing", actor)
 	case LogWinPrevented:
@@ -4118,6 +4168,12 @@ func renderSettingsText(e LogEvent) string {
 			return fmt.Sprintf("%s turned on Planechase", who)
 		}
 		return fmt.Sprintf("%s turned off Planechase", who)
+	case game.SettingStar:
+		// ADR 0252 §1.
+		if e.Choice == "true" {
+			return fmt.Sprintf("%s turned on Star", who)
+		}
+		return fmt.Sprintf("%s turned off Star", who)
 	case game.SettingVanguard:
 		// ADR 0232 §1.
 		if e.Choice == "true" {

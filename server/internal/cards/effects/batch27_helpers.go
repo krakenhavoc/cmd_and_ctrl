@@ -379,32 +379,6 @@ func B27LookAtRandomCardInHand(ctx *Context, viewer, player uuid.UUID) {
 	}
 }
 
-// b27DealDamageWithExcess is Hell to Pay's damage: `amount` from the
-// source to the creature `target`, returning how much of it was
-// EXCESS — CR 120.4a's "more than lethal": what landed minus the
-// damage the creature still needed to die (toughness less damage
-// already marked, floored at zero). Read after the damage lands so a
-// prevention shield reduces the excess along with the damage.
-func B27DealDamageWithExcess(ctx *Context, target uuid.UUID, amount int) (int, error) {
-	c, ok := ctx.Game.LookupCardForEffect(target)
-	if !ok || amount <= 0 {
-		return 0, nil
-	}
-	lethal := c.CurrentToughness() - c.DamageMarked
-	if lethal < 0 {
-		lethal = 0
-	}
-	cursor := B25LastEventSeq(ctx.Game)
-	if err := (DealDamage{Source: ctx.Source(), Target: target, Amount: amount}).Apply(ctx); err != nil {
-		return 0, err
-	}
-	excess := B27DamageDealtToAfter(ctx.Game, ctx.Source(), target, cursor) - lethal
-	if excess < 0 {
-		excess = 0
-	}
-	return excess, nil
-}
-
 // b27ExileTopUntilTotalManaValueThen is Tasha's Hideous Laughter for one
 // player: exile cards from the top of their library until the exiled
 // cards' total mana value reaches `threshold`. An unbounded run (N
@@ -597,8 +571,8 @@ func B27OtherArtifactCreaturesYouControl(target *game.Card, _ *game.Game, source
 // Not a CDA — the ability is conditional (CR 604.3a) — so counters
 // and anthems still apply on top.
 func B27DuplicantStatics() []game.StaticAbility {
-	return []game.StaticAbility{
-		{
+	return OnePrintedEffect("As long as a card exiled with this creature is a creature card, this creature has the power, toughness, and creature types of the last creature card exiled with it. It's still a Shapeshifter.",
+		game.StaticAbility{
 			Label:     "This creature has the creature types of the last creature card exiled with it, and is still a Shapeshifter.",
 			Layer:     game.Layer4Type,
 			AppliesTo: SelfOnly,
@@ -607,11 +581,11 @@ func B27DuplicantStatics() []game.StaticAbility {
 			DependsOnExile: true,
 			Apply: func(c *game.Characteristic, _ *game.Card, g *game.Game, source *game.Card) {
 				if exiled, ok := B27LastCreatureCardExiledWith(g, source); ok {
-					c.SetSubtypes(b27CreatureTypesPlusShapeshifter(exiled, source.TextSubtype("Shapeshifter")))
+					c.SetCreatureTypes(b27CreatureTypesPlusShapeshifter(exiled, source.TextSubtype("Shapeshifter")))
 				}
 			},
 		},
-		{
+		game.StaticAbility{
 			Label:     "This creature has the power and toughness of the last creature card exiled with it.",
 			Layer:     game.Layer7PT,
 			SubLayer:  game.SubLayer7B_Set,
@@ -625,5 +599,5 @@ func B27DuplicantStatics() []game.StaticAbility {
 				}
 			},
 		},
-	}
+	)
 }

@@ -36,7 +36,7 @@ func init() {
 			Purpose: game.Purpose{Answers: game.AnswerMakesBlocker},
 			Cost:    effects.Plus(effects.ManaCost("{5}"), effects.TapCost()),
 			Effect: func(g *game.Game, item *game.StackItem) error {
-				src, ok := g.LookupCardForEffect(item.SourceCardID)
+				src, ok := effects.NewContext(g, item).SourcePermanent() // CR 608.2h, #9113
 				if !ok || src.ChosenColor == "" || src.NamedTribe == "" {
 					return nil
 				}

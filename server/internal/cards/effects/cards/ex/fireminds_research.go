@@ -25,7 +25,7 @@ func init() {
 		Name:         "Firemind's Research",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverYouCast(effects.Or(effects.Instant(), effects.Sorcery()), "Firemind's Research — put a charge counter on it", effects.PutACounterOnThis(game.CounterCharge)),
+			effects.WheneverYouCast(effects.Or(effects.Instant(), effects.Sorcery()), "Firemind's Research — put a charge counter on it", effects.Do(effects.CounterOnThis{Kind: game.CounterCharge, N: 1})),
 		},
 		Activated: []effects.ActivatedAbility{
 			{

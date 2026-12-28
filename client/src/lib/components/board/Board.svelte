@@ -49,7 +49,7 @@
   } from "../../cardTypes";
   import { gameFinished } from "../../match";
   import { consideringDelayMs, isResponseWindowFor, responseWindowKey } from "../../considering";
-  import { activeSeatID as activeSeatOf, prioritySeatID as prioritySeatOf } from "../../turnSeats";
+  import { activeSeatIDs, prioritySeatID as prioritySeatOf } from "../../turnSeats";
   import { tableWaitShort } from "../../tableWait";
   import PlayerPanel from "./PlayerPanel.svelte";
   import SeatSummary from "./SeatSummary.svelte";
@@ -79,6 +79,7 @@
   import StackOverlay from "./StackOverlay.svelte";
   import StackLaneHost from "./StackLaneHost.svelte";
   import StackLinger from "./StackLinger.svelte";
+  import TableNews from "./TableNews.svelte";
   import FieldMotion from "./FieldMotion.svelte";
   import CastFlight from "./CastFlight.svelte";
   import StackArrival from "./StackArrival.svelte";
@@ -135,8 +136,16 @@
   } from "../../boardExpand";
   import { seatSelector } from "../../boardAnchor";
   import { currentDockRequest, dockKeyFor, playsHeld } from "../../dock";
+  import {
+    judge,
+    PLACE_OF,
+    placeOf,
+    withoutLeftPlayers,
+    type Announcement,
+    type Places,
+  } from "../../pendingAnnouncement";
   import { foreignModalOpen } from "../../modalLayers";
-  import { onDestroy, tick, untrack } from "svelte";
+  import { onDestroy, setContext, tick, untrack } from "svelte";
   import { get } from "svelte/store";
   import { provideCombatCues } from "../../combatCues.svelte";
   import { manaColorParams } from "../../manaSource";
@@ -158,6 +167,7 @@
     begin as beginTargeting,
     cancel as cancelTargeting,
     beginChoice as beginTargetingChoice,
+    followChoice,
     beginForAbility as beginTargetingForAbility,
     beginForModes as beginTargetingForModes,
     beginSpliceOnly,
@@ -256,6 +266,7 @@
   import XCostModal from "./XCostModal.svelte";
   import ManaChosenPlayerModal from "./ManaChosenPlayerModal.svelte";
   import DivideDamageModal from "./DivideDamageModal.svelte";
+  import { divideText } from "../../divideUnit";
   import DivideKeywordsModal from "./DivideKeywordsModal.svelte";
   import SacrificeCostModal from "./SacrificeCostModal.svelte";
   import CrewCostModal from "./CrewCostModal.svelte";
@@ -263,6 +274,7 @@
   import { chargedCost } from "../../castStrip";
   import {
     autoCounterChoice,
+    counterChoices,
     counterCostNeedsPrompt,
     additionalCostAsksCounters,
     counterPaymentParams,
@@ -337,7 +349,7 @@
   import DelveCostModal from "./DelveCostModal.svelte";
   import { delveOptionIDs, hasDelveChoice } from "../../delve";
   import LoyaltyPayModal from "./LoyaltyPayModal.svelte";
-  import { hasLoyaltyChoice } from "../../loyaltyPay";
+  import { hasLoyaltyChoice, loyaltyWalkers } from "../../loyaltyPay";
   import type { LoyaltyPaymentChoice } from "../../targeting";
   import { shouldAskAbilityWaterbend, waterbendLimit } from "../../waterbend";
   import PhyrexianCostModal from "./PhyrexianCostModal.svelte";
@@ -381,6 +393,9 @@
     // card affordance into a no-op instead of a click that silently
     // goes nowhere while the connection is down.
     disabled?: boolean;
+    // #9498: called when the player finishes something while `disabled`, to
+    // say that it was not sent. What they had open stays open.
+    onNotSent?: () => void;
     // ADR 0111 §4: Game.svelte has mounted the action dock over the
     // board's bottom-right corner, so the viewer's own panel keeps that
     // corner clear. See PlayerPanel's prop of the same name.
@@ -429,6 +444,7 @@
     onDeclareAttackers,
     onUnstageAttackers,
     disabled = false,
+    onNotSent,
     docked = false,
     coached = false,
     attention,
@@ -437,19 +453,27 @@
     legalGate = NO_LEGAL_ACTIONS,
   }: Props = $props();
 
+  // #9498: every confirm in the chains below asks this before it closes its
+  // prompt. While the table is not live the prompt stays, picks and all, with
+  // the usual "not sent" message, and the player presses again once it is.
+  function tableNotLive(): boolean {
+    if (disabled) onNotSent?.();
+    return disabled;
+  }
+
   // #519: every action this component initiates funnels through here
   // rather than through `sendAction` directly, so a card, an ability
   // row or a context-menu entry stops being clickable the instant the
   // socket goes down — instead of dispatching into a queue nothing is
-  // reading. `sendAction` itself still refuses offline sends on its
-  // own (see connectionBanner.ts's offlineSendMessage), so a call that
-  // slips past this guard is surfaced, not swallowed.
+  // reading. The refusal is said, not swallowed (#9498).
   const guardedSendAction: ActionSender = (type, params, player) => {
-    if (disabled) return;
+    if (tableNotLive()) return;
     // #5249 (CR 107.3d): a special action whose cost has an {X} asks
     // for X first, whichever menu sent it; the picker's confirm sends
     // the payload with x_value.
     if (type === "special_action") {
+      // Not the cast or activation this card's place was last noted for.
+      announced = null;
       const needsX = specialActionNeedsX(view, params);
       if (needsX) {
         xSpecialPrompt = { ...needsX, params, player };
@@ -531,9 +555,10 @@
       : [],
   );
   function confirmMorphCost(ids: string[]): void {
+    if (tableNotLive()) return;
     const p = morphCostPrompt;
     morphCostPrompt = null;
-    if (!p || disabled) return;
+    if (!p) return;
     if (p.stage === "discard") {
       if (ids.length !== 1) return;
       guardedSendAction("special_action", withDiscard(p.params, ids[0]), p.player);
@@ -568,9 +593,10 @@
       : [],
   );
   function confirmSpecialMorph(ids: string[]): void {
+    if (tableNotLive()) return;
     const p = morphSpecialPrompt;
     morphSpecialPrompt = null;
-    if (!p || disabled) return;
+    if (!p) return;
     if (p.stage === "sacrifice") {
       if (ids.length !== 1) return;
       guardedSendAction("special_action", withSacrifice(p.params, ids[0]), p.player);
@@ -587,9 +613,10 @@
     revealSpecialPrompt ? revealOptionCards(view, viewerID, revealSpecialPrompt.row) : [],
   );
   function confirmSpecialReveal(ids: string[]): void {
+    if (tableNotLive()) return;
     const p = revealSpecialPrompt;
     revealSpecialPrompt = null;
-    if (!p || disabled || ids.length !== 1) return;
+    if (!p || ids.length !== 1) return;
     sendAction("special_action", withReveal(p.params, ids[0]), p.player);
   }
 
@@ -598,9 +625,10 @@
     (SpecialActionXRow & { params: ActionPayload["params"]; player?: string }) | null
   >(null);
   function confirmSpecialX(x: number): void {
+    if (tableNotLive()) return;
     const p = xSpecialPrompt;
     xSpecialPrompt = null;
-    if (!p || disabled) return;
+    if (!p) return;
     sendAction("special_action", withX(p.params, x), p.player);
   }
 
@@ -745,7 +773,8 @@
   // while a prompt is open shrinks its ceiling.
   const viewerLife = $derived(view.seats.find((s) => s.id === viewerID)?.life ?? 0);
 
-  const activeSeatID = $derived(activeSeatOf(view));
+  // The seats taking the turn: both teammates on a shared team turn (#9322).
+  const turnSeatIDs = $derived(activeSeatIDs(view));
   // #8974: nobody has priority once the game is finished, though the view
   // keeps its last holder; a bot would read "thinking…" for good.
   const prioritySeatID = $derived(gameFinished(view) ? null : prioritySeatOf(view));
@@ -853,6 +882,7 @@
   // template has to see it change when the prompt opens.
   let xPromptChoices = $state<CastChoices>({});
   function confirmX(x: number): void {
+    if (tableNotLive()) return;
     const card = xPromptCard;
     const choices = xPromptChoices;
     xPromptCard = null;
@@ -886,6 +916,7 @@
     // the life to, last so the arguments before it keep their places.
     altCostOpponent?: string,
   ): void {
+    if (tableNotLive()) return;
     const card = altCostPromptCard;
     const choices = altCostPromptChoices;
     altCostPromptCard = null;
@@ -987,6 +1018,7 @@
   }
 
   function confirmSplicePick(ids: string[]): void {
+    if (tableNotLive()) return;
     const p = splicePrompt;
     splicePrompt = null;
     if (!p) return;
@@ -1032,6 +1064,7 @@
   });
 
   function confirmDiscardCost(ids: string[]): void {
+    if (tableNotLive()) return;
     const card = discardPromptCard;
     const choices = discardPromptChoices;
     discardPromptCard = null;
@@ -1076,6 +1109,7 @@
   const castSacrificeBounds = $derived(castSacrificeRange(sacrificePromptClause));
 
   function confirmSacrificeCost(instanceIDs: string[]): void {
+    if (tableNotLive()) return;
     const card = sacrificePromptCard;
     const choices = sacrificePromptChoices;
     const clause = sacrificePromptClause;
@@ -1174,6 +1208,7 @@
   );
 
   function confirmExilePermanent(ids: string[]): void {
+    if (tableNotLive()) return;
     const p = exilePrompt;
     exilePrompt = null;
     if (!p) return;
@@ -1198,6 +1233,7 @@
   );
 
   function confirmReturnPermanent(ids: string[]): void {
+    if (tableNotLive()) return;
     const p = returnPrompt;
     returnPrompt = null;
     if (!p) return;
@@ -1228,6 +1264,7 @@
   );
 
   function confirmAddTap(ids: string[]): void {
+    if (tableNotLive()) return;
     const p = addTapPrompt;
     addTapPrompt = null;
     if (!p) return;
@@ -1251,6 +1288,7 @@
   });
 
   function confirmHandExile(ids: string[]): void {
+    if (tableNotLive()) return;
     const p = handExilePrompt;
     handExilePrompt = null;
     if (!p) return;
@@ -1286,6 +1324,7 @@
   });
 
   function confirmExileCards(ids: string[]): void {
+    if (tableNotLive()) return;
     const p = exileCardsPrompt;
     exileCardsPrompt = null;
     if (!p) return;
@@ -1314,6 +1353,7 @@
   );
 
   function confirmReductionColor(picked: number[]): void {
+    if (tableNotLive()) return;
     const p = reductionColorPrompt;
     reductionColorPrompt = null;
     if (!p) return;
@@ -1323,6 +1363,7 @@
   }
 
   function confirmCastType(type: string): void {
+    if (tableNotLive()) return;
     const p = castTypePrompt;
     castTypePrompt = null;
     if (!p) return;
@@ -1330,6 +1371,7 @@
   }
 
   function confirmBeholdType(type: string): void {
+    if (tableNotLive()) return;
     const p = beholdTypePrompt;
     beholdTypePrompt = null;
     if (!p) return;
@@ -1337,6 +1379,7 @@
   }
 
   function confirmReveal(ids: string[]): void {
+    if (tableNotLive()) return;
     const p = revealPrompt;
     revealPrompt = null;
     if (!p) return;
@@ -1490,6 +1533,7 @@
   }
 
   function confirmTeamwork(ids: string[]): void {
+    if (tableNotLive()) return;
     const p = teamworkPrompt;
     teamworkPrompt = null;
     if (!p) return;
@@ -1497,6 +1541,7 @@
   }
 
   function confirmBlight(ids: string[]): void {
+    if (tableNotLive()) return;
     const p = blightPrompt;
     blightPrompt = null;
     if (!p) return;
@@ -1509,7 +1554,7 @@
   // and before targeting, because paying is what makes the spell
   // castable at all. Tapping nothing is always a legal answer.
   let tapPromptCard = $state<CardView | null>(null);
-  let tapPromptChoices: CastChoices = {};
+  let tapPromptChoices = $state<CastChoices>({});
 
   const tapCostOptions = $derived.by(() => {
     const card = tapPromptCard;
@@ -1531,6 +1576,7 @@
   });
 
   function confirmTapCost(ids: string[]): void {
+    if (tableNotLive()) return;
     const card = tapPromptCard;
     const choices = tapPromptChoices;
     tapPromptCard = null;
@@ -1568,6 +1614,7 @@
   }
 
   function confirmDelve(ids: string[]): void {
+    if (tableNotLive()) return;
     const card = delvePromptCard;
     const choices = delvePromptChoices;
     delvePromptCard = null;
@@ -1594,6 +1641,7 @@
   }
 
   function confirmLoyalty(payments: LoyaltyPaymentChoice[]): void {
+    if (tableNotLive()) return;
     const card = loyaltyPromptCard;
     const choices = loyaltyPromptChoices;
     loyaltyPromptCard = null;
@@ -1636,6 +1684,7 @@
   });
 
   function confirmAltPay(instanceIDs: string[]): void {
+    if (tableNotLive()) return;
     const card = altPayPromptCard;
     const choices = altPayPromptChoices;
     // #3175: a pitch bound to X (Shining Shoal's "a white card with mana
@@ -1671,6 +1720,7 @@
   const altSacBounds = $derived(castSacrificeRange(altSacPromptClause));
 
   function confirmAltSacrifice(instanceIDs: string[]): void {
+    if (tableNotLive()) return;
     const card = altSacPromptCard;
     const choices = altSacPromptChoices;
     const clause = altSacPromptClause;
@@ -1706,6 +1756,7 @@
   const altTapBounds = $derived(altCostTapRange(altTapPromptClause));
 
   function confirmAltTap(instanceIDs: string[]): void {
+    if (tableNotLive()) return;
     const card = altTapPromptCard;
     const choices = altTapPromptChoices;
     altTapPromptCard = null;
@@ -1733,6 +1784,7 @@
   } | null>(null);
 
   function confirmCastCounterCost(picks: CounterChoice[]): void {
+    if (tableNotLive()) return;
     const p = castCounterPrompt;
     castCounterPrompt = null;
     if (!p) return;
@@ -2000,6 +2052,7 @@
   } | null>(null);
 
   function confirmPhyrexianLife(n: number): void {
+    if (tableNotLive()) return;
     const p = phyrexianPrompt;
     phyrexianPrompt = null;
     if (!p) return;
@@ -2022,6 +2075,7 @@
   // the picker re-reads it — which halves it offers depends on it.
   let facePromptZone = $state<CastSourceZone | undefined>(undefined);
   function confirmFace(face: number, fused = false): void {
+    if (tableNotLive()) return;
     const card = facePromptCard;
     const base = facePromptBase;
     facePromptCard = null;
@@ -2058,6 +2112,7 @@
   let permissionTypePromptCard = $state<CardView | null>(null);
   let permissionTypePromptChoices: CastChoices = {};
   function confirmPermissionType(permissionType: string): void {
+    if (tableNotLive()) return;
     const card = permissionTypePromptCard;
     const choices = permissionTypePromptChoices;
     permissionTypePromptCard = null;
@@ -2144,6 +2199,7 @@
     forceCast = false,
     askPhyrexianLife = false,
   ): void {
+    startedFrom(card.instance_id);
     const base = castChoicesBase(fromZone, viaDrag, forceCast, askPhyrexianLife);
     if (face !== undefined) {
       afterFace(cardAsFace(card, face), { ...base, face });
@@ -2261,11 +2317,9 @@
     if (target) startHandFreeCast(target.card, target.key);
   });
 
-  // #3955: "cast any number of Eldrazi cards you own from outside the game
-  // without paying their mana costs" (Spawnsire of Ulamog) and "you may
-  // play a card you own from outside the game this turn" (Wish). Answering
-  // the pick left a permission on each chosen card in the viewer's
-  // sideboard; once the frame carrying them arrives, the sideboard tab
+  // #3955: "you may play a card you own from outside the game this turn"
+  // (Wish). Answering the pick left a permission on the chosen card in the
+  // viewer's sideboard; once the frame carrying them arrives, the sideboard tab
   // opens, where each granted card has its cast button (which hands off to
   // the ordinary cast chain). Nothing granted, nothing opens.
   $effect(() => {
@@ -2288,6 +2342,7 @@
   // through the ordinary chain with the free offer preselected, so no
   // choice is skipped; every other card goes straight to targets.
   function startHandFreeCast(card: CardView, key: string): void {
+    startedFrom(card.instance_id);
     const base = castChoicesBase(undefined, false, false, false);
     const asks =
       needsFacePicker(card) ||
@@ -2316,6 +2371,7 @@
   // took the FIRST targeted option and dropped the rest, which is
   // why Kolaghan's Command could not be cast.
   function confirmModes(modes: number[]): void {
+    if (tableNotLive()) return;
     const card = modePromptCard;
     const choices = modePromptChoices;
     modePromptCard = null;
@@ -2383,6 +2439,7 @@
   });
 
   function confirmEscalate(ids: string[]): void {
+    if (tableNotLive()) return;
     const p = escalatePrompt;
     escalatePrompt = null;
     if (!p) return;
@@ -2483,10 +2540,12 @@
       targeting.set(togglePick(state, ref));
       return;
     }
+    if (tableNotLive()) return;
     stepOrFire({ ...state, picked: [ref] });
   }
 
   function confirmTargets(): void {
+    if (tableNotLive()) return;
     const state = $targeting;
     if (!state || !canConfirm(state)) return;
     stepOrFire(state);
@@ -2500,12 +2559,15 @@
   // #1563: a divided step with two or more picks asks for the shares
   // first (CR 601.2d — the division is announced with the targets),
   // and the walk carries on from confirmDivision.
-  function stepOrFire(state: TargetingState): void {
+  //
+  // #9286: `prev` is the step Back returns to from the next one: this
+  // step, or for a step answered for the player the one before it.
+  function stepOrFire(state: TargetingState, prev: TargetingState | null = state): void {
     if (needsDivision(state)) {
       dividePrompt = state;
       return;
     }
-    continueWalk(state);
+    continueWalk(state, prev);
   }
 
   // dividePrompt is the walk paused on a divided step's shares; the
@@ -2525,10 +2587,11 @@
     if (!$targeting && dividePrompt) dividePrompt = null;
   });
   function confirmDivision(dist: Record<string, number>): void {
+    if (tableNotLive()) return;
     const state = dividePrompt;
     dividePrompt = null;
     if (!state) return;
-    continueWalk(withDivision(state, dist));
+    continueWalk(withDivision(state, dist), state);
   }
 
   // S82 GAP12: the walk paused on dividing a sacrificed creature's
@@ -2566,6 +2629,7 @@
     return row.divide_keywords[sacrificed] ?? [];
   }
   function confirmKeywordDivision(division: Record<string, string>): void {
+    if (tableNotLive()) return;
     const p = keywordDividePrompt;
     keywordDividePrompt = null;
     if (!p) return;
@@ -2573,8 +2637,8 @@
     fireTargets(p.state, p.targets);
   }
 
-  function continueWalk(state: TargetingState): void {
-    const next = advance(state);
+  function continueWalk(state: TargetingState, prev: TargetingState | null): void {
+    const next = advance(state, prev);
     if (next) {
       targeting.set(next);
       return;
@@ -2607,6 +2671,12 @@
   $effect(() => {
     const t = $targeting;
     if (!t || t === autoPicked || dividePrompt) return;
+    // #9498: nothing is answered for the player while the table is not live,
+    // and an ability they start then is not sent for them once it is.
+    if (disabled) {
+      if (t.ability) autoPicked = t;
+      return;
+    }
     if (t.choiceID && autoAnswered.has(t.choiceID)) return;
     // #7492: undoing the server's automatic pick asks by hand.
     if (t.undone) return;
@@ -2614,7 +2684,7 @@
     if (!ref) return;
     autoPicked = t;
     if (t.choiceID) autoAnswered.add(t.choiceID);
-    stepOrFire({ ...t, picked: [ref] });
+    stepOrFire({ ...t, picked: [ref] }, t.prev ?? null);
   });
   // The kept target is forgotten once no prompt could use it.
   $effect(() => {
@@ -3011,6 +3081,7 @@
       : null,
   );
   function confirmAbilityBranch(modes: number[]): void {
+    if (tableNotLive()) return;
     const p = abilityBranchPrompt;
     abilityBranchPrompt = null;
     if (!p || modes.length !== 1) return;
@@ -3041,39 +3112,6 @@
     const ids = new Set(p.ability.reveal_cost_options ?? []);
     const me = view.seats.find((s) => s.id === viewerID);
     return (me?.hand.cards ?? []).filter((c) => ids.has(c.instance_id));
-  });
-
-  // #4043: a spell's own stack ability (Lightning Storm) is announced
-  // while the spell is on the stack (CR 113.6). If the spell resolves or
-  // is countered while the player is still choosing the land to discard,
-  // the engine would refuse the activation, so the picker closes with a
-  // short notice. The effect remembers that the prompt's source was seen
-  // on the stack, so a hand ability's picker is never touched.
-  let stackPromptSource: string | null = null;
-  let stackGoneTimer: ReturnType<typeof setTimeout> | null = null;
-  let stackGoneNotice = $state<string | null>(null);
-  $effect(() => {
-    const p = abilityDiscardPrompt;
-    const onStack = new Set((view.stack.cards ?? []).map((c) => c.instance_id));
-    if (!p) {
-      stackPromptSource = null;
-      return;
-    }
-    const id = p.card.instance_id;
-    if (onStack.has(id)) {
-      stackPromptSource = id;
-      return;
-    }
-    if (stackPromptSource !== id) return;
-    stackPromptSource = null;
-    abilityDiscardPrompt = null;
-    abilityDiscardIDs = [];
-    stackGoneNotice = L.stackAbilityGone(p.card.name);
-    if (stackGoneTimer) clearTimeout(stackGoneTimer);
-    stackGoneTimer = setTimeout(() => (stackGoneNotice = null), 5000);
-  });
-  onDestroy(() => {
-    if (stackGoneTimer) clearTimeout(stackGoneTimer);
   });
 
   // The cards the clause admits, resolved out of the seat's hand. The
@@ -3176,15 +3214,8 @@
     // #1310: a fresh announcement asks its own waterbend question; a
     // pick left over from one the player backed out of must not ride
     // along with this one.
-    abilityWaterbendIDs = undefined;
-    abilitySacrificeX = undefined;
-    abilityDiscardX = undefined;
-    abilityExileX = undefined;
-    abilityExileCardX = undefined;
-    abilityTapX = undefined;
-    abilityRevealIDs = [];
-    abilityRevealX = undefined;
-    abilityCostBranch = undefined;
+    startedFrom(card.instance_id);
+    resetAbilityPicks();
     // #4566: an either/or cost asks which branch first. One payable
     // branch is the answer, so it is taken without a question; none means
     // the row can't be paid (CR 118.3) and nothing is sent.
@@ -3199,6 +3230,28 @@
       return;
     }
     startAbilityCosts(card, ability);
+  }
+
+  // The picks of an activation, carried on the side until it is sent.
+  function resetAbilityPicks(): void {
+    abilityWaterbendIDs = undefined;
+    abilitySacrificeX = undefined;
+    abilityDiscardX = undefined;
+    abilityExileX = undefined;
+    abilityExileCardX = undefined;
+    abilityTapX = undefined;
+    abilityRevealIDs = [];
+    abilityRevealX = undefined;
+    abilityDiscardIDs = [];
+    abilityExileIDs = [];
+    abilityTopIDs = [];
+    abilityReturnIDs = [];
+    abilityExilePermanentIDs = [];
+    abilityUnattachIDs = [];
+    abilityBlightIDs = [];
+    abilityTapIDs = [];
+    abilityCostBranch = undefined;
+    abilityKeywordDivision = undefined;
   }
 
   // startAbilityCosts is the head of the announce chain once any
@@ -3230,6 +3283,7 @@
   }
 
   function confirmAbilityRevealCost(ids: string[]): void {
+    if (tableNotLive()) return;
     const p = abilityRevealPrompt;
     abilityRevealPrompt = null;
     if (!p) return;
@@ -3331,6 +3385,7 @@
   }
 
   function confirmAbilityExileCost(ids: string[]): void {
+    if (tableNotLive()) return;
     const p = abilityExilePrompt;
     abilityExilePrompt = null;
     if (!p) return;
@@ -3366,6 +3421,7 @@
   }
 
   function confirmAbilityTopCost(ids: string[]): void {
+    if (tableNotLive()) return;
     const p = abilityTopPrompt;
     abilityTopPrompt = null;
     if (!p) return;
@@ -3388,6 +3444,7 @@
   }
 
   function confirmAbilityCostConfirm(): void {
+    if (tableNotLive()) return;
     const p = abilityCostConfirmPrompt;
     abilityCostConfirmPrompt = null;
     if (!p) return;
@@ -3443,6 +3500,7 @@
   }
 
   function confirmAbilityExilePermanentCost(ids: string[]): void {
+    if (tableNotLive()) return;
     const p = abilityExilePermanentPrompt;
     abilityExilePermanentPrompt = null;
     if (!p) return;
@@ -3470,6 +3528,7 @@
   }
 
   function confirmAbilityUnattachCost(ids: string[]): void {
+    if (tableNotLive()) return;
     const p = abilityUnattachPrompt;
     abilityUnattachPrompt = null;
     if (!p) return;
@@ -3493,6 +3552,7 @@
   }
 
   function confirmAbilityBlightCost(ids: string[]): void {
+    if (tableNotLive()) return;
     const p = abilityBlightPrompt;
     abilityBlightPrompt = null;
     if (!p) return;
@@ -3538,6 +3598,7 @@
   }
 
   function confirmAbilityTapCost(ids: string[]): void {
+    if (tableNotLive()) return;
     const p = abilityTapPrompt;
     abilityTapPrompt = null;
     if (!p) return;
@@ -3547,6 +3608,7 @@
   }
 
   function confirmAbilityDiscardCost(ids: string[]): void {
+    if (tableNotLive()) return;
     const p = abilityDiscardPrompt;
     abilityDiscardPrompt = null;
     if (!p) return;
@@ -3556,6 +3618,7 @@
   // #1213: the return pick answered. The discard picks are already on
   // the side, so the chain resumes at the sacrifice picker.
   function confirmAbilityReturnCost(ids: string[]): void {
+    if (tableNotLive()) return;
     const p = abilityReturnPrompt;
     abilityReturnPrompt = null;
     if (!p) return;
@@ -3589,6 +3652,7 @@
   }
 
   function confirmCounterCost(choices: CounterChoice[]): void {
+    if (tableNotLive()) return;
     const p = counterPrompt;
     const m = manaCounterPrompt;
     counterPrompt = null;
@@ -3612,6 +3676,7 @@
   }
 
   function confirmCrew(instanceIDs: string[]): void {
+    if (tableNotLive()) return;
     const p = crewPrompt;
     crewPrompt = null;
     if (!p) return;
@@ -3619,6 +3684,7 @@
   }
 
   function confirmAbilityX(x: number): void {
+    if (tableNotLive()) return;
     const p = xAbilityPrompt;
     xAbilityPrompt = null;
     if (!p) return;
@@ -3637,9 +3703,9 @@
     // #1443: the colour the anchored picker already has, held for the
     // one action at the end of the chain. Set at the chain's start, so
     // a chain that was cancelled cannot leak its colour into the next.
+    startedFrom(card.instance_id);
+    resetManaCostPayment();
     manaColors = colors;
-    manaCostBranch = undefined;
-    manaChosenPlayer = undefined;
     // #5397: an either/or cost (forage, Thornvault Forager) asks which
     // way to pay first, through the branch picker the CR 602 chain uses.
     // One payable branch is the answer and is taken without a question;
@@ -3663,6 +3729,7 @@
   let manaXPrompt = $state<{ card: CardView; ability: ManaAbilityView } | null>(null);
   let manaXValue: number | undefined = undefined;
   function confirmManaX(x: number): void {
+    if (tableNotLive()) return;
     const p = manaXPrompt;
     manaXPrompt = null;
     if (!p) return;
@@ -3687,6 +3754,7 @@
       : null,
   );
   function confirmManaBranch(modes: number[]): void {
+    if (tableNotLive()) return;
     const p = manaBranchPrompt;
     manaBranchPrompt = null;
     if (!p || modes.length !== 1) return;
@@ -3733,6 +3801,7 @@
   let manaChosenPlayer: string | undefined = undefined;
   const manaPlayerOptions = $derived(chosenPlayerOptions(view.seats, viewerID ?? undefined));
   function confirmManaChosenPlayer(id: string): void {
+    if (tableNotLive()) return;
     const p = manaPlayerPrompt;
     manaPlayerPrompt = null;
     if (!p) return;
@@ -3757,6 +3826,7 @@
   });
 
   function confirmManaRevealCost(ids: string[]): void {
+    if (tableNotLive()) return;
     const p = manaRevealPrompt;
     manaRevealPrompt = null;
     if (!p) return;
@@ -3828,6 +3898,7 @@
   }
 
   function confirmManaExilePermanentCost(ids: string[]): void {
+    if (tableNotLive()) return;
     const p = manaExilePermanentPrompt;
     manaExilePermanentPrompt = null;
     if (!p) return;
@@ -3850,6 +3921,7 @@
   }
 
   function confirmManaTapCost(ids: string[]): void {
+    if (tableNotLive()) return;
     const p = manaTapPrompt;
     manaTapPrompt = null;
     if (!p) return;
@@ -3883,6 +3955,7 @@
   });
 
   function confirmManaExileCost(ids: string[]): void {
+    if (tableNotLive()) return;
     const p = manaExilePrompt;
     manaExilePrompt = null;
     if (!p) return;
@@ -3911,6 +3984,7 @@
   });
 
   function confirmManaDiscardCost(ids: string[]): void {
+    if (tableNotLive()) return;
     const p = manaDiscardPrompt;
     manaDiscardPrompt = null;
     if (!p) return;
@@ -4028,6 +4102,7 @@
   }
 
   function confirmSacrifice(instanceIDs: string[]): void {
+    if (tableNotLive()) return;
     const p = sacrificePrompt;
     sacrificePrompt = null;
     if (!p) return;
@@ -4268,6 +4343,7 @@
   } | null>(null);
 
   function confirmAbilityPhyrexianLife(n: number): void {
+    if (tableNotLive()) return;
     const p = phyrexianAbilityPrompt;
     phyrexianAbilityPrompt = null;
     if (!p) return;
@@ -4307,6 +4383,7 @@
   });
 
   function confirmAbilityWaterbend(ids: string[]): void {
+    if (tableNotLive()) return;
     const p = abilityWaterbendPrompt;
     abilityWaterbendPrompt = null;
     if (!p) return;
@@ -4344,6 +4421,7 @@
       : null,
   );
   function confirmAbilityModes(modes: number[]): void {
+    if (tableNotLive()) return;
     const p = abilityModePrompt;
     abilityModePrompt = null;
     if (!p) return;
@@ -4402,6 +4480,291 @@
     } else if (cur?.choiceID) {
       targeting.set(null);
     }
+  });
+
+  // ---- Is what the player has open still good? (#9500, #9503) --------
+  //
+  // Every prompt above holds a copy of its card and picks. Each new frame is
+  // held up to them (lib/pendingAnnouncement.ts): the prompts close when the
+  // card has left the place it was announced from, or when something already
+  // chosen to pay is gone; a target that is gone drops out of the targets and
+  // the rest stay. A new prompt goes in this list, or it is not watched
+  // (pendingAnnouncement.test.ts reads it).
+
+  // openPrompt is the prompt on screen: its card, the answers so far, and the
+  // cards it offers from a list the server sent with the card.
+  function openPrompt(): (Announcement & { name: string }) | null {
+    const of = (
+      card: CardView | undefined | null,
+      answers: unknown,
+      rest?: Partial<Announcement>,
+    ) => (card ? { source: card.instance_id, name: card.name, answers, ...rest } : null);
+
+    const cast = [
+      [facePromptCard, null],
+      [permissionTypePromptCard, permissionTypePromptChoices],
+      [altCostPromptCard, altCostPromptChoices],
+      [altPayPromptCard, altPayPromptChoices],
+      [altSacPromptCard, altSacPromptChoices],
+      [altTapPromptCard, altTapPromptChoices],
+      [discardPromptCard, discardPromptChoices],
+      [sacrificePromptCard, sacrificePromptChoices],
+      [xPromptCard, xPromptChoices],
+      [tapPromptCard, tapPromptChoices],
+      [delvePromptCard, delvePromptChoices],
+      [modePromptCard, modePromptChoices],
+    ] as const;
+    for (const [card, choices] of cast) if (card) return of(card, choices);
+    if (loyaltyPromptCard) {
+      return of(loyaltyPromptCard, loyaltyPromptChoices, {
+        offered: loyaltyWalkers(loyaltyPromptCard).map((w) => w.id),
+      });
+    }
+    if (exileCardsPrompt?.afterTargets) {
+      const p = exileCardsPrompt;
+      return of(p.card, p.choices, { targeting: exileCardsPrompt.afterTargets.state });
+    }
+    const casting =
+      splicePrompt ??
+      teamworkPrompt ??
+      blightPrompt ??
+      castTypePrompt ??
+      beholdTypePrompt ??
+      revealPrompt ??
+      exilePrompt ??
+      returnPrompt ??
+      addTapPrompt ??
+      handExilePrompt ??
+      exileCardsPrompt ??
+      reductionColorPrompt ??
+      phyrexianPrompt ??
+      escalatePrompt;
+    if (casting) return of(casting.card, casting.choices);
+    if (castCounterPrompt) {
+      const p = castCounterPrompt;
+      return of(p.card, p.choices, { offered: counterChoices(p.offer).map((c) => c.cardID) });
+    }
+
+    const mana =
+      manaXPrompt ??
+      manaBranchPrompt ??
+      manaPlayerPrompt ??
+      manaRevealPrompt ??
+      manaDiscardPrompt ??
+      manaExilePrompt ??
+      manaExilePermanentPrompt ??
+      manaTapPrompt ??
+      manaCounterPrompt ??
+      (sacrificePrompt?.kind === "mana" ? sacrificePrompt : null);
+    if (mana) {
+      const picks = [
+        manaChosenPlayer,
+        manaRevealIDs,
+        manaDiscardIDs,
+        manaExileIDs,
+        manaExilePermanentIDs,
+        manaTapIDs,
+        manaCounterPrompt?.sacrificeIDs,
+      ];
+      return of(mana.card, picks, {
+        offered: manaCounterPrompt
+          ? counterChoices(manaCounterPrompt.ability).map((c) => c.cardID)
+          : [],
+      });
+    }
+
+    const special = xSpecialPrompt ?? morphCostPrompt ?? morphSpecialPrompt ?? revealSpecialPrompt;
+    if (special) return of(special.card, special.params);
+
+    // A pending choice's own prompt closes with the choice; only its picks
+    // are looked at. The stack or battlefield object asking may be long gone.
+    const t = $targeting;
+    if (t?.choiceID) return { source: "", name: t.card.name, answers: null, targeting: t };
+    if (t && !t.ability) return of(t.card, t.choices, { targeting: t });
+
+    const late =
+      xAbilityPrompt ??
+      counterPrompt ??
+      phyrexianAbilityPrompt ??
+      abilityWaterbendPrompt ??
+      abilityModePrompt;
+    const early =
+      abilityBranchPrompt ??
+      abilityRevealPrompt ??
+      abilityDiscardPrompt ??
+      abilityExilePrompt ??
+      abilityTopPrompt ??
+      abilityCostConfirmPrompt ??
+      abilityReturnPrompt ??
+      abilityExilePermanentPrompt ??
+      abilityUnattachPrompt ??
+      abilityBlightPrompt ??
+      abilityTapPrompt ??
+      crewPrompt ??
+      sacrificePrompt;
+    const activation = late ?? early ?? t;
+    if (!activation) return null;
+    const held = late ?? t?.ability;
+    const picks = [
+      abilityRevealIDs,
+      abilityDiscardIDs,
+      abilityExileIDs,
+      abilityTopIDs,
+      abilityReturnIDs,
+      abilityExilePermanentIDs,
+      abilityUnattachIDs,
+      abilityBlightIDs,
+      abilityTapIDs,
+      abilityWaterbendIDs,
+      held?.sacrificeIDs,
+      held?.crewIDs,
+      held && "counter" in held ? held.counter : undefined,
+    ];
+    return of(activation.card, picks, {
+      targeting: t ?? undefined,
+      offered: counterPrompt ? counterChoices(counterPrompt.ability).map((c) => c.cardID) : [],
+    });
+  }
+
+  function closePrompts(): void {
+    facePromptCard = null;
+    permissionTypePromptCard = null;
+    altCostPromptCard = null;
+    altCostPromptPrefer = undefined;
+    altPayPromptCard = null;
+    altSacPromptCard = null;
+    altTapPromptCard = null;
+    discardPromptCard = null;
+    discardPromptAfterX = false;
+    sacrificePromptCard = null;
+    xPromptCard = null;
+    tapPromptCard = null;
+    delvePromptCard = null;
+    modePromptCard = null;
+    loyaltyPromptCard = null;
+    splicePrompt = null;
+    teamworkPrompt = null;
+    blightPrompt = null;
+    castTypePrompt = null;
+    beholdTypePrompt = null;
+    revealPrompt = null;
+    exilePrompt = null;
+    returnPrompt = null;
+    addTapPrompt = null;
+    handExilePrompt = null;
+    exileCardsPrompt = null;
+    reductionColorPrompt = null;
+    phyrexianPrompt = null;
+    escalatePrompt = null;
+    castCounterPrompt = null;
+    manaXPrompt = null;
+    manaBranchPrompt = null;
+    manaPlayerPrompt = null;
+    manaRevealPrompt = null;
+    manaDiscardPrompt = null;
+    manaExilePrompt = null;
+    manaExilePermanentPrompt = null;
+    manaTapPrompt = null;
+    manaCounterPrompt = null;
+    sacrificePrompt = null;
+    xSpecialPrompt = null;
+    morphCostPrompt = null;
+    morphSpecialPrompt = null;
+    revealSpecialPrompt = null;
+    xAbilityPrompt = null;
+    counterPrompt = null;
+    phyrexianAbilityPrompt = null;
+    abilityWaterbendPrompt = null;
+    abilityModePrompt = null;
+    abilityBranchPrompt = null;
+    abilityRevealPrompt = null;
+    abilityDiscardPrompt = null;
+    abilityExilePrompt = null;
+    abilityTopPrompt = null;
+    abilityCostConfirmPrompt = null;
+    abilityReturnPrompt = null;
+    abilityExilePermanentPrompt = null;
+    abilityUnattachPrompt = null;
+    abilityBlightPrompt = null;
+    abilityTapPrompt = null;
+    crewPrompt = null;
+    dividePrompt = null;
+    keywordDividePrompt = null;
+    cancelTargeting();
+    resetManaCostPayment();
+    resetAbilityPicks();
+  }
+
+  setContext(PLACE_OF, (id: string) => placeOf(view, id));
+
+  // Where the card was when its announcement started: between two prompts the
+  // chain can wait on the server, and the card can move meanwhile.
+  let announced: { id: string; at: ReturnType<typeof placeOf> } | null = null;
+  function startedFrom(id: string): void {
+    announced = { id, at: placeOf(view, id) };
+  }
+  let seen: Places = new Map();
+  let seenFor: string | null = null;
+  // What the open prompt offers that is gone.
+  let goneOffers = $state.raw<ReadonlySet<string>>(new Set());
+  let closedNotice = $state<string | null>(null);
+  let closedTimer: ReturnType<typeof setTimeout> | null = null;
+  $effect(() => {
+    const open = openPrompt();
+    const key = open && (open.source || (open.targeting?.choiceID ?? ""));
+    if (key !== seenFor) {
+      seenFor = key;
+      seen = new Map();
+      goneOffers = new Set();
+      if (open && announced?.id === open.source && announced.at)
+        seen.set(open.source, announced.at);
+    }
+    if (!open) return;
+    const verdict = judge(open, seen, view);
+    switch (verdict.kind) {
+      case "keep":
+        if (verdict.gone.size !== untrack(() => goneOffers).size) goneOffers = verdict.gone;
+        return;
+      case "targetsGone":
+        // The prompt that asked something about the picks goes back to them.
+        if (verdict.names.length > 0) {
+          dividePrompt = null;
+          keywordDividePrompt = null;
+          exileCardsPrompt = null;
+        }
+        // One legal target left after a loss is still the player's to pick.
+        autoPicked = verdict.state;
+        if (!exileCardsPrompt) targeting.set(verdict.state);
+        return;
+      case "moved":
+        closePrompts();
+        sayClosed(
+          verdict.from.zone === "stack" ? L.stackAbilityGone(open.name) : L.pendingMoved(open.name),
+        );
+        return;
+      case "pickGone":
+        closePrompts();
+        sayClosed(L.pendingPickGone(verdict.name, open.name));
+    }
+  });
+  // A choice the server trimmed asks for less than when it opened. After the
+  // effect above, which says what has gone.
+  $effect(() => {
+    const t = $targeting;
+    if (!t?.choiceID || dividePrompt) return;
+    const choice = (view.pending_choices ?? []).find((c) => c.id === t.choiceID);
+    const next = choice && followChoice(t, choice);
+    if (!next) return;
+    autoPicked = next;
+    targeting.set(next);
+  });
+  function sayClosed(text: string): void {
+    closedNotice = text.charAt(0).toUpperCase() + text.slice(1);
+    if (closedTimer) clearTimeout(closedTimer);
+    closedTimer = setTimeout(() => (closedNotice = null), 5000);
+  }
+  onDestroy(() => {
+    if (closedTimer) clearTimeout(closedTimer);
   });
 
   function findCardAnywhere(id: string | undefined): CardView | undefined {
@@ -4474,7 +4837,8 @@
     const controlled = cardsByController.get(seat.id) ?? [];
     return {
       isSelf: pos === "self",
-      isActiveSeat: seat.id === activeSeatID,
+      // On the viewer's own turn no other seat grows, a teammate included.
+      isActiveSeat: turnSeatIDs.has(seat.id) && !turnSeatIDs.has(viewerID ?? ""),
       controlsLegalTarget:
         seatControlsLegalTarget($targeting, seat.id, controlled) ||
         controlled.some((c) => isBoardPickable($boardChoicePick, c.instance_id)),
@@ -4619,11 +4983,18 @@
   function onPhone(): boolean {
     return typeof matchMedia === "function" && matchMedia("(max-width: 599px)").matches;
   }
+  // A desktop at 200% zoom: no room beside or under an avatar, so an
+  // expanded board takes the board's full height, left of the dock. It lies
+  // over the avatars there, so a hover never opens it: it would land under
+  // the pointer of someone about to click that player.
+  function onShortWindow(): boolean {
+    return typeof matchMedia === "function" && matchMedia("(max-height: 620px)").matches;
+  }
   // Without a hover-capable pointer nothing peeks (ADR 0120 §1). jsdom
   // has no matchMedia; that counts as a mouse, so a test can hover.
   function canPeek(): boolean {
     if (typeof matchMedia !== "function") return true;
-    return matchMedia("(hover: hover)").matches && !onPhone();
+    return matchMedia("(hover: hover)").matches && !onPhone() && !onShortWindow();
   }
 
   // The avatar's reports (PlayerIdentity.svelte), through context so the
@@ -4724,7 +5095,7 @@
   }
   function measureOverlay(): void {
     const e = expanded;
-    if (!e || !boardEl || onPhone()) {
+    if (!e || !boardEl || onPhone() || onShortWindow()) {
       overlaySpan = null;
       return;
     }
@@ -4895,11 +5266,14 @@
     floatingStackStyle !== null && stackLaneLive(view.stack_items, view.pending_triggers),
   );
 
-  // Countering a stack item, from either surface.
+  // Countering a stack item, from either surface. #9267: not while a target
+  // is being chosen, where Counter sat beside "Target <spell>" and countered
+  // it for nothing. A spectator has none (#8825).
   function counterStackItem(item: StackItemView): void {
     const verb = item.kind === "spell" ? "counter_spell" : "counter_ability";
     guardedSendAction(verb, { instance_id: item.id });
   }
+  const onCounterItem = $derived(isSpectator || $targeting ? undefined : counterStackItem);
 </script>
 
 <svelte:window onkeydown={onExpandKey} />
@@ -4916,7 +5290,7 @@
       spectator={true}
       {expanded}
       turnChip={expanded ? (reflowChips.get(seat.id) ?? null) : null}
-      isActive={seat.id === activeSeatID}
+      isActive={turnSeatIDs.has(seat.id)}
       hasPriority={seat.id === prioritySeatID}
       {viewerID}
       {isAdmin}
@@ -4946,7 +5320,7 @@
       flipped={seatIsFlipped(pos, opponentCount, opponentsInARow($settings.display.tableLayout))}
       {expanded}
       turnChip={expanded ? (reflowChips.get(seat.id) ?? null) : null}
-      isActive={seat.id === activeSeatID}
+      isActive={turnSeatIDs.has(seat.id)}
       hasPriority={seat.id === prioritySeatID}
       {viewerID}
       {isAdmin}
@@ -5033,7 +5407,7 @@
               {view}
               {viewerID}
               controlledCards={cardsByController.get(seat.id) ?? []}
-              isActive={seat.id === activeSeatID}
+              isActive={turnSeatIDs.has(seat.id)}
               hasPriority={seat.id === prioritySeatID}
               isMonarch={seat.id === monarchID}
               isInitiative={seat.id === initiativeID}
@@ -5188,7 +5562,7 @@
       {boardEl}
       style={floatingStackStyle}
       considering={consideringSeatID !== null && consideringSeatID === prioritySeatID}
-      onCounter={isSpectator ? undefined : counterStackItem}
+      onCounter={onCounterItem}
       onTargetStackItem={(item) => completeTargetedCast("card", item.id)}
       onActivateAbility={isSpectator ? undefined : handleActivateAbility}
       position={savedStackPosition(view, viewerID)}
@@ -5216,7 +5590,7 @@
           consideringSeatID === prioritySeatID}
         waitingFor={tableWaitShort(view, viewerID)}
         splitSecondActive={view.split_second_active === true}
-        onCounter={isSpectator ? undefined : counterStackItem}
+        onCounter={onCounterItem}
         onTargetStackItem={(item) => completeTargetedCast("card", item.id)}
         onActivateAbility={isSpectator ? undefined : handleActivateAbility}
         {boardEl}
@@ -5232,6 +5606,9 @@
        went. One overlay for every style, aria-hidden and outside the
        labelled regions above. -->
   <StackLinger {view} {viewerID} {boardEl} {beatsPrimeKey} />
+  <!-- #9270: an attack on you, your permanents leaving, a player leaving and
+       a new monarch, read out. Drawn nowhere. -->
+  <TableNews {view} {viewerID} {beatsPrimeKey} />
   <!-- A permanent leaving the battlefield flies to where it went, and
        one new on someone else's board is ringed (fieldMotion.ts). -->
   <FieldMotion {view} {viewerID} {boardEl} {beatsPrimeKey} />
@@ -5411,6 +5788,7 @@
     onCancel={() => (handExilePrompt = null)}
   />
   <CounterCostModal
+    gone={goneOffers}
     card={counterPrompt?.card ?? manaCounterPrompt?.card ?? null}
     ability={counterPrompt?.ability ?? manaCounterPrompt?.ability ?? null}
     board={counterCostBoard}
@@ -5436,7 +5814,7 @@
     }}
   />
   <AlternativeCostModal
-    card={altCostPromptCard}
+    card={altCostPromptCard && withoutLeftPlayers(altCostPromptCard, view.seats)}
     gameID={view.id}
     castChoices={altCostPromptChoices}
     seats={view.seats}
@@ -5484,6 +5862,7 @@
        creatures you control" is the ability's counter picker; the
        payment rides cast_spell's counter fields. -->
   <CounterCostModal
+    gone={goneOffers}
     card={castCounterPrompt?.card ?? null}
     ability={castCounterPrompt ? { ...castCounterPrompt.offer, index: -1 } : null}
     board={view.battlefield.cards}
@@ -5547,8 +5926,8 @@
       abilityRevealX = undefined;
     }}
   />
-  {#if stackGoneNotice}
-    <p class="stack-gone" role="status">{stackGoneNotice}</p>
+  {#if closedNotice}
+    <p class="closed-notice" role="status">{closedNotice}</p>
   {/if}
   <!-- #660: the same picker, one cost site over — an activated
        ability's "Discard a creature card" (CR 602.2b). -->
@@ -5836,6 +6215,7 @@
     sourceName={dividePrompt ? dividePrompt.card.name : null}
     targets={divideTargets}
     total={dividePrompt?.divide ?? 0}
+    text={$divideText}
     upTo={dividePrompt?.divideUpTo === true}
     rank={dividePrompt?.choiceID ? "choice" : "flow"}
     onConfirm={confirmDivision}
@@ -5913,9 +6293,7 @@
        "you may attach it to a creature" as it turns face up. -->
   <SacrificeCostModal
     source={morphSpecialPrompt?.card ?? null}
-    label={morphSpecialPrompt?.stage === "attach"
-      ? "a creature to attach it to"
-      : "another creature"}
+    label={morphSpecialPrompt?.stage === "attach" ? "a creature" : "another creature"}
     options={morphSpecialOptions}
     count={1}
     min={morphSpecialPrompt?.stage === "attach" ? 0 : 1}
@@ -5928,9 +6306,9 @@
   <SacrificeCostModal
     source={morphCostPrompt && morphCostPrompt.stage !== "discard" ? morphCostPrompt.card : null}
     label={morphCostPrompt?.stage === "copy"
-      ? "a creature to become a copy of"
+      ? "another creature"
       : morphCostPrompt?.row.return_sacrifices
-        ? "permanents you control to sacrifice"
+        ? "permanents you control"
         : "Islands you control"}
     options={morphCostOptions}
     count={morphCostPrompt?.stage === "return" ? (morphCostPrompt.row.return_count ?? 1) : 1}
@@ -6029,6 +6407,7 @@
   <!-- S82 GAP12: loyalty spent as mana of any colour, capped by the
        server's loyalty_budget for the announcement so far. -->
   <LoyaltyPayModal
+    gone={goneOffers}
     gameID={view.id}
     card={loyaltyPromptCard}
     permanents={view.battlefield.cards}
@@ -6329,6 +6708,13 @@
     opacity: 0;
     transition: opacity 120ms ease;
   }
+  /* A short window (200% zoom): the dock is as tall as your half, so your
+     own button stands left of it. */
+  @media (min-width: 600px) and (max-height: 620px) {
+    .slot[data-pos="self"] > .expand-board {
+      right: calc(var(--dock-w, 0px) + 16px);
+    }
+  }
   .slot:hover > .expand-board,
   .expand-board:focus-visible {
     opacity: 1;
@@ -6366,6 +6752,16 @@
   .board-expanded.fill {
     left: 6px;
     right: 6px;
+  }
+  /* A short window (200% zoom): above the dock there is room for little
+     more than the header, so it stands left of the dock instead. */
+  @media (min-width: 600px) and (max-height: 620px) {
+    .board-expanded {
+      bottom: 10px;
+    }
+    .board-expanded.fill {
+      right: calc(var(--dock-w, 0px) + 25px);
+    }
   }
   /* §4: a 120 ms fade in, from 0.98, only with animations on and motion
      not reduced. */
@@ -6669,16 +7065,19 @@
     grid-template-columns: 1fr 1fr 1fr;
     grid-template-rows: 1fr 1fr;
   }
-  /* #4043: the short notice after the discard picker closes because its
-     spell left the stack. */
-  .stack-gone {
+  /* The short notice after an open choice closes because its card moved, or a
+     pick already made for it is gone (#4043, #9500, #9503). Beside the dock,
+     and above it where the two would not fit side by side. */
+  .closed-notice {
+    --beside-dock: calc(100vw - var(--dock-w, 0px) - 2 * var(--dock-inset, 0px));
     position: fixed;
-    left: 50%;
+    left: calc(var(--beside-dock) / 2);
     bottom: calc(max(1rem, env(safe-area-inset-bottom)) + 4.25rem);
     transform: translateX(-50%);
     z-index: 900;
     margin: 0;
-    max-width: min(28rem, calc(100vw - 2rem));
+    width: max-content;
+    max-width: min(28rem, calc(var(--beside-dock) - 2rem));
     padding: 0.5rem 0.85rem;
     font-size: 0.8rem;
     color: var(--fg);
@@ -6686,5 +7085,12 @@
     border: 1px solid var(--border-strong);
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-lg);
+  }
+  @media (max-width: 1023px) {
+    .closed-notice {
+      left: 50%;
+      bottom: calc(var(--dock-h, 0px) + var(--dock-inset, 0px) + 0.75rem);
+      max-width: min(28rem, calc(100vw - 2rem));
+    }
   }
 </style>

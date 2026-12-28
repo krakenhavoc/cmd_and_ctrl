@@ -65,13 +65,21 @@ func othersCantGainControlLocked(target *Card, gainer uuid.UUID) bool {
 // controlChangeBarredLocked reports whether a scoped record about to be
 // registered hands control of a barred permanent to another player: one
 // of its mods is a setController and one of its affected objects is a
-// battlefield permanent that player can't gain control of.
+// battlefield permanent that player can't gain control of, or that player
+// has left the game.
 //
 // Caller must hold g.mu with fresh layers.
 func (g *Game) controlChangeBarredLocked(affected []AffectedObject, mods []Mod) bool {
 	for _, m := range mods {
 		if m.Kind != ModSetController {
 			continue
+		}
+		// CR 800.4b: nothing changes to the control of a player who has
+		// left. The permanent stays with whoever has it; letting the
+		// record stand would leave it to a ghost, and the next state
+		// check would exile it.
+		if p := g.playerByIDLocked(m.Player); p != nil && p.Eliminated {
+			return true
 		}
 		for _, a := range affected {
 			if a.OnStack {

@@ -1,6 +1,8 @@
 package cardsch
 
 import (
+	"github.com/google/uuid"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -25,12 +27,18 @@ func init() {
 		Targets:      effects.EnchantCreature(),
 		Purpose:      game.Purpose{Aura: game.AuraBenefit, Answers: game.AnswerRemove},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, charismaDamagedACreature,
-				"Charisma — gain control of the other creature for as long as this Aura remains on the battlefield",
-				charismaGainControl),
+			{
+				Watches:   []game.EventKind{game.EventDealDamage},
+				AppliesTo: charismaDamagedACreature,
+				Key:       charismaLabel,
+				Build:     effects.BuildPinnedToEventTarget(charismaLabel),
+				Effect:    charismaGainControl,
+			},
 		},
 	})
 }
+
+const charismaLabel = "Charisma — gain control of the other creature for as long as this Aura remains on the battlefield"
 
 // charismaDamagedACreature is "whenever enchanted creature deals damage to a
 // creature": any damage from the creature the Aura is attached to, to a creature
@@ -43,9 +51,13 @@ func charismaDamagedACreature(ev game.Event, source *game.Card, _ game.Character
 	return ok && c.IsCreature() && effects.OnBattlefield(g, ev.Target)
 }
 
-// charismaGainControl takes the damaged creature for as long as this Aura stays.
+// charismaGainControl takes the damaged creature for as long as this Aura
+// stays, unless it has become a new object (CR 400.7).
 func charismaGainControl(g *game.Game, item *game.StackItem) error {
 	if item.Trigger == nil || !effects.OnBattlefield(g, item.Trigger.Event.Target) {
+		return nil
+	}
+	if ref := item.Params.Object; ref.ID != uuid.Nil && g.ObjectEpochForEffect(ref.ID) != ref.Epoch {
 		return nil
 	}
 	ctx := effects.NewContext(g, item)

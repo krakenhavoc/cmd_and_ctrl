@@ -16,10 +16,10 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantCreature(),
 		Purpose:      game.Purpose{Aura: game.AuraHarm},
-		Static: []game.StaticAbility{
+		Static: effects.OnePrintedEffect("Enchanted creature gets -1/-1 and is a black Zombie in addition to its other colors and types.",
 			effects.PumpAttached(-1, -1),
 			effects.AddAttachedSubtypes("Zombie"),
 			effects.AddAttachedColors("B"),
-		},
+		),
 	})
 }

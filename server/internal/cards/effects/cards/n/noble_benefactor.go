@@ -27,7 +27,7 @@ func init() {
 			effects.WhenThisDies("Noble Benefactor — each player may search their library for a card and put it into their hand",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
-					players := append([]uuid.UUID{item.Controller}, effects.OpponentsInTurnOrder(g, item.Controller)...)
+					players := append([]uuid.UUID{item.Controller}, effects.OtherPlayersInTurnOrder(g, item.Controller)...)
 					for _, p := range players {
 						if err := (effects.SearchLibrary{
 							Player:   p,

@@ -27,12 +27,14 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 
 // cardEnteredTransformed reports whether c, read as the entry event is
 // harvested, entered the battlefield on the back face of a transform
-// card without having been converted to it.
+// card without having been converted to it. It asks about the card, whatever
+// the permanent entered as a copy of (game.OwnFaces).
 func CardEnteredTransformed(c game.Card) bool {
-	if c.Layout != game.LayoutTransform || c.ActiveFace != 1 || len(c.Faces) < 2 {
+	layout, faces, active := game.OwnFaces(c)
+	if layout != game.LayoutTransform || active != 1 || len(faces) < 2 {
 		return false
 	}
-	for _, k := range c.Faces[0].Keywords {
+	for _, k := range faces[0].Keywords {
 		if k == "more than meets the eye" {
 			return false
 		}

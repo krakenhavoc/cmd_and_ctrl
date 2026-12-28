@@ -33,11 +33,11 @@ func init() {
 			Triggered: []game.TriggeredAbility{draw},
 			Text:      "Whenever this creature deals combat damage to a player, draw a card.",
 		}},
-		Static: []game.StaticAbility{
+		Static: effects.OnePrintedEffect("Equipped creature gets +1/+1, has \"Whenever this creature deals combat damage to a player, draw a card,\" and is a Rogue in addition to its other types.",
 			effects.PumpAttached(1, 1),
 			effects.GrantAbilitiesToAttached(grantKey),
 			effects.AttachedIsAlso("Rogue"),
-		},
+		),
 		Triggered: []game.TriggeredAbility{effects.JobSelect("Thief's Knife")},
 		Activated: []effects.ActivatedAbility{effects.EquipAbility("{4}")},
 	})

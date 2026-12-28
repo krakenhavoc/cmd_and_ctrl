@@ -189,7 +189,10 @@ func (g *Game) harvestSimultaneousExitLocked(pass *harvestPass) {
 	// sacrifice's tail, inside its batch, so the creature that was
 	// sacrificed still sees it.
 	exploited := ev.Kind == EventExploited
-	if !isBattlefieldExitEvent(ev) && !exploited {
+	// A player losing in the same state-based check as the exits is part of
+	// the same event (CR 704.3), so a watcher that died in it sees the loss.
+	lost := ev.Kind == EventPlayerEliminated
+	if !isBattlefieldExitEvent(ev) && !exploited && !lost {
 		return
 	}
 	// Snapshot the batch header: dispatching a trigger can open a
@@ -204,6 +207,11 @@ func (g *Game) harvestSimultaneousExitLocked(pass *harvestPass) {
 			continue
 		}
 		if findCardOnBattlefield(g, card.InstanceID) >= 0 {
+			continue
+		}
+		// Two players losing at once: one who has already left controls no
+		// ability (CR 800.4a).
+		if p := g.playerByIDLocked(card.Controller); lost && (p == nil || p.Eliminated) {
 			continue
 		}
 		// TriggersForCard, and it answers off the copy the batch
@@ -259,7 +267,9 @@ func (g *Game) harvestSimultaneousExitLocked(pass *harvestPass) {
 //
 // Caller must hold g.mu in write mode (resolution frame).
 func (g *Game) DestroyPermanentsForEffect(ids []uuid.UUID, opts ...DestroyOptions) int {
-	return g.destroyPermanentsLocked(g.hostsBeforeAttachmentsLocked(g.DestructibleForEffect(ids)), firstDestroyOptions(opts))
+	// CR 801.10 (ADR 0250 §3, #8523): nothing out of the resolving
+	// controller's range of influence, as the keyed batch.
+	return g.destroyPermanentsLocked(g.hostsBeforeAttachmentsLocked(g.DestructibleForEffect(g.effectReachesAllLocked(ids))), firstDestroyOptions(opts))
 }
 
 // destroyedThisWayLocked reports whether a settled destruction of
@@ -788,7 +798,7 @@ func (g *Game) sweepDoomedPermanentsLocked(doomed []doomedPermanent) {
 //
 // Caller must hold g.mu in write mode.
 func (g *Game) ExileCardsForEffect(ids []uuid.UUID) int {
-	return g.routeAllLocked(exileRoute, ids)
+	return g.routeAllLocked(exileRoute, g.effectReachesAllLocked(ids)) // CR 801.10
 }
 
 // SacrificeAllForEffect is the FIRE-AND-FORGET batch: "each player
@@ -808,7 +818,7 @@ func (g *Game) ExileCardsForEffect(ids []uuid.UUID) int {
 //
 // Caller must hold g.mu in write mode.
 func (g *Game) SacrificeAllForEffect(source uuid.UUID, ids []uuid.UUID) int {
-	return g.routeAllLocked(sacrificeRoute(source), g.sacrificeableLocked(g.unprotectedFromSacrificeLocked(ids)))
+	return g.routeAllLocked(sacrificeRoute(source), g.sacrificeableLocked(g.unprotectedFromSacrificeLocked(g.effectReachesAllLocked(ids)))) // CR 801.10
 }
 
 // BounceCardsToHandForEffect returns every card in `ids` to its
@@ -822,5 +832,5 @@ func (g *Game) SacrificeAllForEffect(source uuid.UUID, ids []uuid.UUID) int {
 //
 // Caller must hold g.mu in write mode.
 func (g *Game) BounceCardsToHandForEffect(ids []uuid.UUID) int {
-	return g.routeAllLocked(bounceRoute, ids)
+	return g.routeAllLocked(bounceRoute, g.effectReachesAllLocked(ids)) // CR 801.10
 }

@@ -30,7 +30,7 @@ func init() {
 					return false
 				}
 				c, ok := g.LookupCardForEffect(ev.CardID)
-				return ok && c.IsLand() && c.Controller != source.Controller && c.HasSubtype(source.TextSubtype("Island"))
+				return ok && c.IsLand() && g.IsOpponent(source.Controller, c.Controller) && c.HasSubtype(source.TextSubtype("Island"))
 			}, "Thoughtleech — you may gain 1 life", effects.Do(effects.GainLife{Amount: 1})),
 		},
 	})

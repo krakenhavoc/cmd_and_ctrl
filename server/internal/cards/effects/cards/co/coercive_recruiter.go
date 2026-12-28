@@ -21,10 +21,10 @@ import (
 // turn.
 //
 // The trigger condition is "this creature or another Pirate you
-// control enters" — and the Recruiter is itself a Pirate, so that is
-// exactly enteredUnderYourControl (Corsair Captain's helper, #236)
-// with `another` false, filtered by isPirate: a card entering under
-// your control that is a Pirate, the Recruiter's own entry included.
+// control enters": EnteredUnderYourControl (Corsair Captain's helper,
+// #236) with `another` false, taking the Recruiter's own entry whatever
+// it is (a Croaking Counterpart copy is a Frog and no Pirate, #9117)
+// and any other permanent that is a Pirate.
 //
 // The four printed sentences are Act of Treason's three primitives
 // (#756) plus one more:
@@ -52,7 +52,7 @@ func init() {
 			// #7317: each Pirate that enters is another theft.
 			effects.CreatureEnterPaying(effects.TriggerWithPurpose(effects.Targeting(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
-				return ok && effects.IsPirate(game.ThroughTextOf(source, c))
+				return ok && (c.InstanceID == source.InstanceID || effects.IsPirate(game.ThroughTextOf(source, c)))
 			}, "Coercive Recruiter — gain control of target creature until end of turn",
 				coerciveRecruiterEffect), effects.TargetCreature("target creature")), effects.ForTargets(effects.ThreatensTarget(0))),
 				game.CreatureEnterPayoff{CreatureSubtype: "Pirate"}),

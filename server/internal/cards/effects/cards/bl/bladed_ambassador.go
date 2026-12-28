@@ -25,7 +25,7 @@ func init() {
 		Replacements: []game.ReplacementEffect{effects.B10EntersWithCounters(effects.OilCounter, 1, "Bladed Ambassador: enters with an oil counter on it")},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}, Remove an oil counter from this creature: This creature gains indestructible until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerSurvive},
+			Purpose: game.Purpose{Answers: game.AnswerSurvive, SurvivesSourceOnly: true},
 			Cost:    effects.Plus(effects.ManaCost("{1}"), effects.RemoveCountersFromThis(effects.OilCounter, 1)),
 			Effect:  effects.ThisGainsKeywordUntilEndOfTurn("indestructible", "Bladed Ambassador — indestructible until end of turn"),
 		}},

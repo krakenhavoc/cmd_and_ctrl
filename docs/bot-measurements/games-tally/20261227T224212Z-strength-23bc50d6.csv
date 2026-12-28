@@ -1,0 +1,2 @@
+date,tool,rev,table,seats,games,estimate,note
+2026-12-27T22:42:12Z,strength,71d1c70e8cbb,"otc-desert-bloom,jund-landfall,otc-desert-bloom,jund-landfall",4,48,0,heuristic vs heuristic-without:LandfallSpendCountsKicks

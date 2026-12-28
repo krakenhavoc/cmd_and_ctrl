@@ -464,6 +464,12 @@ func pieceReach(k *killPiece, b lethalBoard) int {
 
 // killPieceOf reads one cast move, nil when it adds nothing to a kill.
 func (p *Policy) killPieceOf(st *state, index int, m legal.Move, card *protocol.CardView, cp castParams, cost manaCost, b lethalBoard) *killPiece {
+	// #9047: a spell a Chalice counters adds nothing. #9045: and one whose
+	// target's trigger takes the bot's last life never resolves. #9415: and
+	// a creature that kills the bot as it enters attacks nobody.
+	if p.castCounteredByMV(st, card, cp) || p.targetPunishLethal(st, m) || p.entryPunishLethal(st, m) {
+		return nil
+	}
 	k := &killPiece{
 		index:    index,
 		move:     m,

@@ -113,8 +113,16 @@ func (g *Game) leaveGameObjectsLocked(playerID uuid.UUID) {
 	// ADR 0227: a deal that waited on this seat's hidden agenda goes on
 	// without it.
 	g.dealIfAgendasChosenLocked()
+	// #9502: a combat damage prompt can name a blocker, an attacker or an
+	// attacked player that has just gone. Ahead of the guard too: a player
+	// who owned nothing can still be the one attacked, or have controlled
+	// a creature step 4 exiled.
+	g.settleDepartedDamageChoicesLocked()
+	// And every other prompt that lists what has gone and that the prunes
+	// below don't cover (departed_prompts.go).
+	g.settleDepartedPromptsLocked(removed)
 
-	if removed == 0 {
+	if len(removed) == 0 {
 		return
 	}
 	// Two more prompt families can be left asking about objects that
@@ -130,6 +138,10 @@ func (g *Game) leaveGameObjectsLocked(playerID uuid.UUID) {
 	// have been naming them (Thoughtseize's pick at the hand that has
 	// just left). reassignChoiceLocked prunes the prompts that CHANGE
 	// HANDS; this is the rest of them.
+	//
+	// #9497: a revealed-hand pick keeps its candidates in a list of its
+	// own, and so does the legend rule's prompt over permanents the
+	// departed player owned. The same sweep covers them.
 	g.pruneCardSetChoicesLocked()
 	g.pruneStaleZoneChangeChoicesLocked()
 }
@@ -184,8 +196,8 @@ func (g *Game) handOnPlanarControllerLocked(leaving uuid.UUID) {
 // names, so ownership is the test here.
 //
 // Caller must hold g.mu.
-func (g *Game) removeObjectsOwnedByLocked(playerID uuid.UUID) int {
-	removed := 0
+func (g *Game) removeObjectsOwnedByLocked(playerID uuid.UUID) map[uuid.UUID]bool {
+	removed := map[uuid.UUID]bool{}
 	sweep := func(z *Zone) {
 		if z == nil || len(z.Cards) == 0 {
 			return
@@ -193,7 +205,7 @@ func (g *Game) removeObjectsOwnedByLocked(playerID uuid.UUID) int {
 		kept := make([]Card, 0, len(z.Cards))
 		for _, c := range z.Cards {
 			if c.Owner == playerID {
-				removed++
+				removed[c.InstanceID] = true
 				g.forgetObjectLocked(c.InstanceID)
 				continue
 			}
@@ -244,7 +256,7 @@ func (g *Game) removeObjectsOwnedByLocked(playerID uuid.UUID) int {
 		// went with Emblems above).
 		sweep(p.SchemeDeck)
 	}
-	if removed > 0 {
+	if len(removed) > 0 {
 		g.recomputeSplitSecondLocked()
 	}
 	return removed
@@ -582,12 +594,10 @@ var choiceDepartureDecisions = map[PendingChoiceKind]choiceDepartureRule{
 	// over its own frame so a leg is never settled twice.
 	PendingChoiceChooseCards:     {reassign: true, onDrop: dropDefault},
 	PendingChoiceDiscardFromHand: {reassign: true},
-	// #2115: the same pick with a variant, and the same answer. A
-	// dropped one takes its continuation with it, as the plain pick
-	// takes its discard: the departure drops it only when its chooser
-	// was picking from their own hand, and CR 800.4a takes that hand
-	// out of the game with them.
-	PendingChoiceRevealedHandPick: {reassign: true},
+	// #2115: the same pick with a variant. Its continuation is the rest
+	// of the card ("if you don't, ..."), so a dropped one runs it with
+	// nothing chosen (#9497), as an empty hand does when it is asked.
+	PendingChoiceRevealedHandPick: {reassign: true, onDrop: dropDefault},
 	// ADR 0166 §6: CR 800.4a ends the control when its controller
 	// leaves, and the card leaves with a controlled player who does.
 	// Either way the forced play is over.

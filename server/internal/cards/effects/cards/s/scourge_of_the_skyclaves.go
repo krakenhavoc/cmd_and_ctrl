@@ -20,6 +20,7 @@ import (
 // the spell is countered. The size is a layer 7a characteristic-defining
 // ability (CR 604.3, 613.4a) and can be negative, which the engine reads as
 // 0 for combat and as lethal for state-based actions (CR 704.5f).
+// DependsOnLifeTotal keeps it current as life totals change.
 //
 // No simplification.
 func init() {
@@ -30,9 +31,10 @@ func init() {
 		OptionalCosts: []game.AdditionalCost{effects.Kicker("{4}{B}")},
 		Triggered:     []game.TriggeredAbility{scourgeOfTheSkyclavesTrigger()},
 		Static: []game.StaticAbility{{
-			Label:    "Power and toughness are each equal to 20 minus the highest life total among players.",
-			Layer:    game.Layer7PT,
-			SubLayer: game.SubLayer7A_CDA,
+			Label:              "Power and toughness are each equal to 20 minus the highest life total among players.",
+			Layer:              game.Layer7PT,
+			SubLayer:           game.SubLayer7A_CDA,
+			DependsOnLifeTotal: true,
 			AppliesTo: func(target *game.Card, _ *game.Game, source *game.Card) bool {
 				return target.InstanceID == source.InstanceID
 			},

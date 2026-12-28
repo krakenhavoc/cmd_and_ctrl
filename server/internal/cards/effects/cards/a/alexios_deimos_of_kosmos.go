@@ -47,6 +47,15 @@ func alexiosUpkeep(g *game.Game, item *game.StackItem) error {
 	if ctx.IsNewSourceObject(alexios) || !effects.OnBattlefield(g, alexios) {
 		return nil
 	}
+	if !effects.VoterStillIn(g, item.Trigger.Event.Actor) {
+		// That player has left: nobody gains control of it, untaps it or
+		// puts the counter on it.
+		return effects.GrantKeywordUntilEOT{
+			Target:   alexios,
+			Keywords: []string{"haste"},
+			Label:    "Alexios, Deimos of Kosmos — gains haste until end of turn",
+		}.Apply(ctx)
+	}
 	if err := (effects.GainControl{
 		Target:     alexios,
 		Controller: item.Trigger.Event.Actor,

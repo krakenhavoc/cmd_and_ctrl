@@ -16,7 +16,7 @@ const GrantedAltCostDreamHalls = "granted-dream-halls"
 // DiscardAColorSharingCardForEverySpell is Dream Halls' static (#6214, CR
 // 118.9): "Rather than pay the mana cost for a spell, its controller may
 // discard a card that shares a color with that spell." Every player's spells,
-// not only the grantor's (EveryPlayer), from hand, and the discard is one card
+// not only the grantor's (EveryPlayer), from any zone, and the discard is one card
 // that shares a colour with the spell being cast (DiscardSharesColorWithSpell),
 // so a colourless spell can't be cast this way.
 func DiscardAColorSharingCardForEverySpell() game.GrantedAlternativeCost {
@@ -27,7 +27,6 @@ func DiscardAColorSharingCardForEverySpell() game.GrantedAlternativeCost {
 			DiscardFromHand:             &game.TargetSpec{},
 			DiscardSharesColorWithSpell: true,
 		},
-		Zones:       []game.ZoneKind{game.ZoneHand},
 		EveryPlayer: true,
 	}
 }

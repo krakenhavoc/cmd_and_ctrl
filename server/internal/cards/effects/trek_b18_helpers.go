@@ -75,25 +75,14 @@ func TrekB18BeamMeUp(cost string) game.AlternativeCost {
 // has just exiled the card, so the token copies the card as it is in
 // exile (its copiable values, CR 707.2), and one delayed trigger
 // sacrifices it at the beginning of the next end step (CR 603.7).
-func TrekB18TokenCopyOfThisSacrificedAtNextEndStep(label string) Effect {
+func TrekB18TokenCopyOfThisSacrificedAtNextEndStep(card string) Effect {
 	return func(g *game.Game, item *game.StackItem) error {
 		ctx := NewContext(g, item)
-		cursor := B25LastEventSeq(g)
-		if err := (CreateTokenCopy{
+		return CreateTokenCopy{
 			Controller: item.Controller,
 			Copy:       item.SourceCardID,
 			N:          1,
-		}).Apply(ctx); err != nil {
-			return err
-		}
-		tokens := B27TokensCreatedByAfter(g, item.Controller, cursor)
-		if len(tokens) == 0 {
-			return nil
-		}
-		return ScheduleDelayedTrigger{
-			Label: label,
-			Cards: tokens,
-			Body:  SacrificeListedCardsBody,
+			Then:       WithTheTokens{Card: card, Sacrifice: true}.Then(ctx, item.Controller),
 		}.Apply(ctx)
 	}
 }
@@ -169,14 +158,14 @@ var trekB18SacrificeListedObjectsBody = game.DelayedBody("sacrifice/listed-objec
 
 func trekB18SacrificeListedObjects(g *game.Game, item *game.StackItem, p game.EffectParams) error {
 	ctx := NewContext(g, item)
+	var ids []uuid.UUID
 	for _, ref := range p.Objects {
 		c, ok := g.LookupCardForEffect(ref.ID)
 		if !ok || c.ObjectEpoch != ref.Epoch || !OnBattlefield(g, ref.ID) || c.Controller != item.Controller {
 			continue
 		}
-		if err := (SacrificePermanent{Target: ref.ID}).Apply(ctx); err != nil {
-			return err
-		}
+		ids = append(ids, ref.ID)
 	}
+	ctx.Game.SacrificeAllForEffect(uuid.Nil, ids)
 	return nil
 }

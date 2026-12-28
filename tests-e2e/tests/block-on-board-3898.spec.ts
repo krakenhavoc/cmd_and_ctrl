@@ -173,7 +173,7 @@ test.describe("#3898 blocking on the board", () => {
       const page = defender.page;
       const dock = page.getByRole("region", { name: "actions", exact: true });
       const blockGroup = dock.getByRole("group", { name: L.declareBlockers });
-      await expect(blockGroup).toContainText("Choose blockers, or declare none", {
+      await expect(blockGroup).toContainText(/attacks you with .+\. Declare blockers/, {
         timeout: 20_000,
       });
 

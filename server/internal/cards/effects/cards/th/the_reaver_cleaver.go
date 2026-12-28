@@ -13,19 +13,10 @@ import (
 //	 that many Treasure tokens.'
 //	 Equip {3}"
 //
-// The granted triggered ability is modelled the Sword-of-Fire-and-Ice
-// way: the trigger lives on the EQUIPMENT, watching for the creature
-// it is currently attached to dealing combat damage, rather than
-// being written onto the creature's own ability list. The two are
-// observably identical here — nothing cares whether the source of the
-// treasure-creation is "the Equipment" or "the creature's granted
-// ability" — and keeping it on the Equipment means the trigger goes
-// away the instant the Cleaver is unattached or destroyed, with no
-// separate bookkeeping.
-//
-// "A player or planeswalker" is wider than any Sword's "a player", so
-// it gets its own condition (dealtCombatDamageToPlayerOrPlaneswalkerByAttached)
-// rather than reusing attachedCreatureDealtCombatDamageToPlayer.
+// The trigger is the equipped creature's own (ADR 0093), so its
+// controller makes the Treasures (CR 113.8), which is somebody else's
+// when the Equipment sits on a creature its controller doesn't control,
+// and it goes when the creature loses its abilities.
 //
 // The Treasure count reads ctx.Trigger().Event.Amount at RESOLUTION —
 // the damage amount, as the trigger-context doc comment names it —
@@ -34,24 +25,33 @@ import (
 // however many Treasures actually land.
 //
 // No simplification.
+const theReaverCleaverGrant = "the-reaver-cleaver/treasures"
+
 func init() {
+	const label = "The Reaver Cleaver — create that many Treasure tokens"
 	effects.Register(effects.Spec{
 		OracleID:     "37a2a31d-51e6-4c07-b4c2-b206ad40eb42",
 		Name:         "The Reaver Cleaver",
 		Completeness: effects.CompletenessFull,
+		Grants: []effects.AbilityGrant{{
+			Key: theReaverCleaverGrant,
+			Triggered: []game.TriggeredAbility{
+				effects.OnCombatDamage(effects.ThisDealtCombatDamageToAPlayerOrPlaneswalker, label, theReaverCleaverCreateTreasures),
+			},
+			Text: "Whenever this creature deals combat damage to a player or planeswalker, create that many Treasure tokens.",
+		}},
 		Static: []game.StaticAbility{
 			effects.PumpAttached(1, 1),
 			effects.GrantToAttached("trample"),
+			effects.GrantAbilitiesToAttached(theReaverCleaverGrant),
 		},
-		Triggered: []game.TriggeredAbility{{
-			Watches:     []game.EventKind{game.EventDealDamage},
-			DamageWatch: game.DamageWatch{CombatOnly: true},
-			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				return effects.DealtCombatDamageToPlayerOrPlaneswalkerByAttached(ev, source, g)
-			},
-			Key:    "The Reaver Cleaver — create that many Treasure tokens",
-			Effect: theReaverCleaverCreateTreasures,
-		}},
+		Triggered: []game.TriggeredAbility{
+			// Retired: the trigger was the Equipment's own. A saved game may
+			// hold one on the stack, which names this row by key and index
+			// (ADR 0041 P9), so the row stays and never triggers.
+			effects.NotHostTrigger(effects.OnCombatDamage(func(game.Event, *game.Card, game.Characteristic, *game.Game) bool { return false },
+				label, theReaverCleaverCreateTreasures)),
+		},
 		Activated: []effects.ActivatedAbility{
 			effects.EquipAbility("{3}"),
 		},

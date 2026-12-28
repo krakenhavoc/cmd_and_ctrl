@@ -16,12 +16,16 @@ func init() {
 		Name:            "Wall of Frost",
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"defender"},
-		Triggered: []game.TriggeredAbility{{
+		Triggered: []game.TriggeredAbility{effects.PinBlockFoe(game.TriggeredAbility{
 			Watches:   []game.EventKind{game.EventBlock},
 			Key:       "Wall of Frost — attacking creature doesn't untap",
 			AppliesTo: effects.Self,
 			Effect: func(g *game.Game, item *game.StackItem) error {
-				return (effects.DoesntUntapNextUntapStep{Targets: []uuid.UUID{item.Trigger.Event.Target}, Label: "Wall of Frost"}).Apply(effects.NewContext(g, item))
-			}}},
+				attacker, ok := effects.BlockFoeHere(g, item)
+				if !ok {
+					return nil
+				}
+				return (effects.DoesntUntapNextUntapStep{Targets: []uuid.UUID{attacker}, Label: "Wall of Frost"}).Apply(effects.NewContext(g, item))
+			}})},
 	})
 }

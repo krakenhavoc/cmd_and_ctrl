@@ -46,11 +46,12 @@ func init() {
 			effects.On(game.EventBecomesBlocked, seiferBlockedByTwoOrMore,
 				"Seifer, Balamb Rival — that attacking creature gains deathtouch until end of turn",
 				func(g *game.Game, item *game.StackItem) error {
-					if item.Trigger == nil || !effects.OnBattlefield(g, item.Trigger.Event.Target) {
+					attacker, ok := effects.TriggeringPermanentHere(g, item)
+					if !ok {
 						return nil
 					}
 					return effects.GrantKeywordUntilEOT{
-						Target:   item.Trigger.Event.Target,
+						Target:   attacker,
 						Keywords: []string{"deathtouch"},
 						Label:    "Seifer, Balamb Rival — deathtouch until end of turn",
 					}.Apply(effects.NewContext(g, item))

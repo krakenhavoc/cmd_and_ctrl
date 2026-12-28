@@ -463,7 +463,7 @@ func (g *Game) spendNextSpellPromisesLocked(caster, spellID uuid.UUID) []spentPr
 	p := g.playerByIDLocked(caster)
 	item := g.StackMeta[spellID]
 	spell := g.spellCardOnStackLocked(spellID)
-	if p == nil || item == nil || spell == nil || item.IsCopy {
+	if p == nil || item == nil || spell == nil || !item.WasCast() {
 		return nil
 	}
 	var (
@@ -474,7 +474,7 @@ func (g *Game) spendNextSpellPromisesLocked(caster, spellID uuid.UUID) []spentPr
 	for _, s := range p.Statics {
 		if g.livePromise(s) && !s.NextSpell.EveryMatchingSpell && s.NextSpell.Matches(*spell) &&
 			(!s.NextSpell.ManaCostAnyType || manaCostPromiseReaches(*spell, item.AltCost == "")) &&
-			(!s.NextSpell.FromHandOnly || item.CastFromZone == ZoneHand) {
+			(!s.NextSpell.FromHandOnly || FromOwnHand(caster, spell.Owner, item.CastFromZone)) {
 			spent = append(spent, s)
 			continue
 		}

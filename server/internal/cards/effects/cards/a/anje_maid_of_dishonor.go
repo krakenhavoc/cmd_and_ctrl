@@ -40,7 +40,7 @@ func init() {
 			Purpose: game.Purpose{Answers: game.AnswerSacOutlet, LifeGain: 2},
 			Cost: effects.Plus(effects.ManaCost("{2}"), game.AbilityCost{
 				SacrificeOther: effects.Another(effects.SacrificeSpec("another creature or a Blood token",
-					effects.Or(effects.Creature(), effects.HasSubtype("Blood")))),
+					effects.Or(effects.Creature(), effects.And(effects.IsTokenPredicate(), effects.HasSubtype("Blood"))))),
 			}),
 			Effect: effects.Do(effects.EachOpponentLosesLife{N: 2}, effects.GainLife{Amount: 2}),
 		}},

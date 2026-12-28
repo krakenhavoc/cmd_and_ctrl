@@ -476,6 +476,18 @@ These supersede the "still open" list this ADR was drafted with.
 8. **Scryfall Tagger tags:** check Scryfall's API terms before slice 4. If the terms don't allow this use, the roles come from C2's own tagging (catalog `Purpose` plus a hand-curated table) instead. **Checked 2026-11-04 (slice 4): allowed**; see §7 "Slice 4 outcome".
 9. **Screen sizes:** PC and tablet are the primary targets and must look good there. Phones are supported too: the pages must work at 390 px, with the one-column layout below 819 px.
 
+## Amendment 2026-12-27: version 3 (#9021, #9022)
+
+- **A seat out before the end.** Its cards leave the game with it (CR 800.4a), so the final view has none of them, and version 2 stored such a seat with no commanders, no deck hash, no cast cards and no commander damage dealt. Version 3 reads that seat's cards from the last replay frame before it left, live and in the backfill alike. The deck hash is stored only when that frame lists the seat's whole library. A seat still holding its cards at the end is read as before, so its hash does not change.
+- **A shared win.** `win_kind` and `out_kind` take every winner, so a team's win has a kind. In a pod's head to head, a game two members won or lost together counts under `others`.
+- **The backfill keeps what a replay cannot give** (`gamestats.Recomputed`): a combo found by the loop breaker, and a live record's counts when the replay's log has a hole.
+
+## Amendment 2026-12-27: version 4, who drew (#9373)
+
+- **A drawn match** (ADR 0222 §3) is a draw for both players, each in place 1. Until version 4 a player who was out in its last game had a loss. A match's loser is always second.
+- **A drawn game nobody survived** is a draw, in place 1, for the players who went out together at the end (CR 104.4a). Anyone out earlier keeps a loss and their place. Together means one event batch in the log and one frame of the replay.
+- **Old records.** A log from before entries carried a batch is told apart by the replay's frames alone. With no frames either, everyone who went out on the last turn has the draw, because a record that can't tell never makes a loss of a draw.
+
 ## Sprint
 
 Outside the numbered sprints' scope. The active sprint is S79 — Card coverage: every Standard set, newest first, and this is an owner request (Ian, 2026-11-03, #4880) outside its card scope, as ADR 0165 was. It touches no engine rules. The slices are tracked on #4880.

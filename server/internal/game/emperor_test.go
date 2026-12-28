@@ -675,6 +675,103 @@ func TestEmperorLoopDrawIsForThePlayersInRange(t *testing.T) {
 	}
 }
 
+// CR 809.7: "Teammates can't manipulate each other's cards or
+// permanents." A general can't tap their emperor's land for mana, cast a
+// card from the emperor's hand, or block for the emperor (only the
+// attacked player blocks, CR 802.4a), and the emperor can still do the
+// first itself. Deploying a creature (CR 804.2) is the variant's one way
+// to hand a permanent over, and it is the owner's own activation.
+func TestEmperorTeammatesCantManipulateEachOthersCards(t *testing.T) {
+	g := newEmperorGame(t)
+	general, emperor := g.Seats[0], g.Seats[1]
+	if !g.AreTeammates(general.ID, emperor.ID) || !g.IsEmperorLocked(emperor) {
+		t.Fatal("seats 0 and 1 are not a general and their emperor")
+	}
+	var forest, spell uuid.UUID
+	g.WithWriteLock(func() {
+		forest = pushLandFor(g, emperor, "Forest", "Basic Land — Forest")
+		c := NewCard("Grizzly Bears", emperor.ID)
+		c.TypeLine = "Creature — Bear"
+		c.ManaCost = "{1}{G}"
+		emperor.Hand.PushTop(c)
+		spell = c.InstanceID
+	})
+	if err := g.ActivateManaAbility(general.ID, forest, 0, ManaAbilityParams{}); err == nil {
+		t.Error("the general tapped the emperor's land for mana")
+	}
+	if c, ok := battlefieldCardByID(g, forest); !ok || c.Tapped {
+		t.Error("a refused activation tapped the emperor's land")
+	}
+	if general.ManaPool.Total() != 0 {
+		t.Error("the general's pool holds the emperor's mana")
+	}
+	if err := g.CastSpell(general.ID, spell, CastSpellParams{}); err == nil {
+		t.Error("the general cast a card from the emperor's hand")
+	}
+	if !slices.ContainsFunc(emperor.Hand.Cards, func(c Card) bool { return c.InstanceID == spell }) {
+		t.Error("the emperor's card left their hand")
+	}
+	if g.DefendsWith(emperor.ID, general.ID) {
+		t.Error("the general may block for the emperor")
+	}
+	if err := g.ActivateManaAbility(emperor.ID, forest, 0, ManaAbilityParams{}); err != nil {
+		t.Errorf("the emperor can't tap their own land: %v", err)
+	}
+}
+
+// CR 801.16 with a loop between two players' permanents: "the game is a
+// draw for each player who controls an object that's involved in that
+// loop, as well as for each player within the range of influence of any
+// of those players". Seat 3's ability names the notice, and seat 5's
+// is the loop's other half. Seat 3 reaches 2–4 and seat 5 reaches 4, 5
+// and 0, so seat 0 draws too (it used to play on, read for seat 3 alone),
+// and seat 4's draw takes its team (CR 809.5c). Seat 1, the other emperor,
+// is out of both ranges and is left: its team wins.
+func TestEmperorLoopDrawIsForEveryControllerInTheLoop(t *testing.T) {
+	g := newEmperorGame(t)
+	g.WithWriteLock(func() {
+		a := pushReadyAttackerForTest(g, g.Seats[3].ID, "Looping Engine", 0)
+		b := pushReadyAttackerForTest(g, g.Seats[5].ID, "Other Half", 0)
+		at := g.loopThresholdLocked()
+		g.TurnTally.LoopRun = map[string]int{
+			TallyKey(a, "Looping Engine — loop"): at + 3,
+			TallyKey(b, "Other Half — loop"):     at + 2,
+		}
+		g.LoopNotice = &LoopNotice{Source: a, Controller: g.Seats[3].ID, Mandatory: true}
+		g.declareLoopDrawLocked(Event{Kind: EventResolve, Source: a})
+	})
+	for _, s := range []int{0, 2, 3, 4, 5} {
+		if p := g.Seats[s]; !p.Eliminated || p.LossCause != LeftInADraw {
+			t.Errorf("seat %d: eliminated %v, cause %q, want a draw", s, p.Eliminated, p.LossCause)
+		}
+	}
+	if g.Seats[1].Eliminated {
+		t.Error("seat 1, out of every involved player's range, left the game")
+	}
+	if g.State != StateEnded || g.Outcome == nil || g.Outcome.Kind != OutcomeWin {
+		t.Errorf("state %s, outcome %+v: the last team standing wins", g.State, g.Outcome)
+	}
+}
+
+// A run below the threshold is not part of the loop: an ability that
+// resolved once on the way in doesn't make its controller involved.
+func TestEmperorLoopDrawLeavesOutAnAbilityBelowTheThreshold(t *testing.T) {
+	g := newEmperorGame(t)
+	g.WithWriteLock(func() {
+		a := pushReadyAttackerForTest(g, g.Seats[3].ID, "Looping Engine", 0)
+		b := pushReadyAttackerForTest(g, g.Seats[5].ID, "Bystander", 0)
+		g.TurnTally.LoopRun = map[string]int{
+			TallyKey(a, "Looping Engine — loop"): g.loopThresholdLocked(),
+			TallyKey(b, "Bystander — once"):      1,
+		}
+		g.LoopNotice = &LoopNotice{Source: a, Controller: g.Seats[3].ID, Mandatory: true}
+		g.declareLoopDrawLocked(Event{Kind: EventResolve, Source: a})
+	})
+	if g.Seats[0].Eliminated {
+		t.Error("seat 0 drew for an ability that resolved once")
+	}
+}
+
 // CR 801.17: an effect that restarts the game (CR 727) is exempt from
 // the limited range of influence, so every player in the game is in the
 // new one. A general's Karn Liberated restarts all six seats, on the same

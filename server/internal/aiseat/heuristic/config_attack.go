@@ -386,6 +386,13 @@ type AttackConfig struct {
 	// (attack_walker_sure.go, #7611). The plan prices only seats. Off (the
 	// baseline) the plan comes first.
 	WalkerKillBeforeAttrition bool
+	// TramplersKillWalkers reads an attack at an opponent's planeswalker
+	// by a trampler whose power, after its own attack trigger, kills it
+	// past every creature that could block (attack_walker_trample.go,
+	// #9180) as a certain kill, not one any block stops. Off (the
+	// baseline and the arena's `heuristic-without:TramplersKillWalkers`)
+	// a block keeps all the loyalty.
+	TramplersKillWalkers bool
 	// RaceSpareKillsWalker lets a committed race or attrition plan, once
 	// its swing is declared, send an attacker outside it that certainly
 	// kills an opponent's planeswalker (sureWalkerKill), while no
@@ -462,6 +469,17 @@ type AttackConfig struct {
 	// mana-value proxy and SpellFloor. On in DefaultConfig; off in
 	// BaselineConfig.
 	PriceEachCombatUntaps bool
+	// PriceOneTargetUntaps prices a spell whose added combat follows an
+	// untap of one target creature (`one_target`, Seize the Day's "Untap
+	// target creature. After this main phase, there is an additional
+	// combat phase"; extra_combat_one_target.go, #8300) by the attacks of
+	// the creatures still untapped plus the one the cast untaps, after
+	// combat, with LethalBonus when they kill a seat. Before combat it is
+	// worth nothing. Off, the arena's
+	// `heuristic-without:PriceOneTargetUntaps`, the cast keeps the
+	// mana-value proxy and SpellFloor. On in DefaultConfig; off in
+	// BaselineConfig.
+	PriceOneTargetUntaps bool
 	// PriceExtraCombatPayments answers the bot's own "you may pay … for an
 	// additional combat" prompt by the attacks that combat adds, when the
 	// prompt's source row declares who attacks in it (#8300,
@@ -519,6 +537,15 @@ type AttackConfig struct {
 	// Off, the arena's `heuristic-nomassgoad`, the cast keeps the flat
 	// proxy. On in DefaultConfig; off in BaselineConfig.
 	PriceMassGoad bool
+	// GoadBufferSeat keeps alive this turn the one of two opponents left
+	// whose death would turn the other's army, goaded by the bot, at the
+	// bot (goad_buffer.go, #8697): no push or margin at it, no attack that
+	// brings it to lethal, and a modal trigger's damage-to-each-opponent
+	// bullet that would kill it is charged LethalBonus. On in
+	// DefaultConfig; off (the baseline and
+	// `heuristic-without:GoadBufferSeat`) such a seat is attacked like any
+	// other.
+	GoadBufferSeat bool
 	// GoadedReturnNeedsTwo declines a spell that returns an opponent's
 	// creature to them goaded and unable to attack the bot
 	// (Purpose.ReturnsGoadedToOpponent, Immortal Obligation) when only one
@@ -675,6 +702,13 @@ type AttackConfig struct {
 	// now + 23 next" when 8 + 23 already raced). On in DefaultConfig; off
 	// in BaselineConfig and `heuristic-without:RaceKeepsTappersHome`.
 	RaceKeepsTappersHome bool
+	// RaceKeepsFreebiesHome keeps an attacker the defender's free blocks
+	// kill out of a two-turn race when the swing without it still races as
+	// soon and gives away less than the damage it loses is worth
+	// (race_freebie_home.go, #9019: Junk Winder 5/6 into an 8/8 for a race
+	// that never counted its damage). On in DefaultConfig; off in
+	// BaselineConfig and `heuristic-without:RaceKeepsFreebiesHome`.
+	RaceKeepsFreebiesHome bool
 	// PriceAttackSacrifices prices the optional sacrifice a creature's own
 	// attack trigger offers (Purpose.SacrificePayoff on a self_attacks
 	// row) at its best answer, and counts what a card of the bot's makes
@@ -741,11 +775,18 @@ type AttackConfig struct {
 	// attacker with one blocker take a second one (attack_wide_gang.go,
 	// race_gang.go, #8490): menace needs two blockers (CR 702.111b), and
 	// the cheapest other blocker that can block it joins. The race's
-	// gangs (raceGangs) do not read it yet. Off (the baseline and
+	// gangs read RaceMenaceGangJoins. Off (the baseline and
 	// `heuristic-without:MenaceGangJoins`) such a gang was dropped, so a
 	// menace attacker that any one blocker kills was priced unblockable:
 	// Satya 3/5 went at two Oblivion Sowers 5/8 as "6 through".
 	MenaceGangJoins bool
+	// RaceMenaceGangJoins is MenaceGangJoins for the race's and the
+	// attrition search's model of the defender (gangTheBest, race_gang.go,
+	// #8490's second half): a menace attacker that one blocker kills is
+	// gangable by that blocker and the cheapest other one. Off (the
+	// baseline and `heuristic-without:RaceMenaceGangJoins`) the race
+	// priced such an attacker as one no gang could kill.
+	RaceMenaceGangJoins bool
 	// AttackOpenSeats sends an attacker that has a legal seat with
 	// nothing able to block it only at such a seat, unless the whole
 	// swing kills the other seat this turn, and points an attack a
@@ -1133,6 +1174,21 @@ type AttackConfig struct {
 	// by the blocker it taps and the attack it turns away (goad_rows.go,
 	// #7627). Off (the baseline) it is priced as removal of the creature.
 	PriceGoadRows bool
+	// AttackCopyEntry adds to AttackBounceOff's attack triggers what a
+	// self_attacks row's token copy deals as it enters (attack_copy_entry.go,
+	// #8699): Satya, Aetherflux Genius copying a Pyrogoyf of power 5 sets
+	// off both Pyrogoyfs, 10 damage at the table, whatever blocks, and the
+	// flat reserve no longer keeps her home unpriced. On in DefaultConfig;
+	// off (the baseline and `heuristic-without:AttackCopyEntry`) only
+	// AttackCopyKill reads the copy, and only for a kill.
+	AttackCopyEntry bool
+	// AttackChargesCommanderRecast charges a commander attacker that dies
+	// what attackerWorth charges it in the race: one CommanderTax for
+	// this death and one for each cast already made (CR 903.8), not one
+	// whatever its tax (combat.go commanderDeath, #8815). Off (the
+	// baseline and `heuristic-without:AttackChargesCommanderRecast`) a
+	// commander cast four times dies attacking for the price of one cast.
+	AttackChargesCommanderRecast bool
 }
 
 // attackDefaults sets the shipped values.
@@ -1212,6 +1268,8 @@ func attackDefaults(c *AttackConfig) {
 	c.GrantsNeedAnAttack = true
 	// #7611: attacks that can't go wrong, at the right target.
 	c.WalkerKillBeforeAttrition = true
+	// #9180: a trampler kills a planeswalker past its blockers.
+	c.TramplersKillWalkers = true
 	// #8017: a race's leftover attacker kills a planeswalker.
 	c.RaceSpareKillsWalker = true
 	c.WideKeepsOpenSeats = true
@@ -1229,6 +1287,8 @@ func attackDefaults(c *AttackConfig) {
 	c.PriceExtraCombatRows = true
 	// #8300: and Full Throttle's, whose combats each untap the attackers.
 	c.PriceEachCombatUntaps = true
+	// #8300: and Seize the Day's, whose combat follows one untap.
+	c.PriceOneTargetUntaps = true
 	// #8300: and Hellkite Charger's payment.
 	c.PriceExtraCombatPayments = true
 	c.HasteNeedsOpenAttack = true
@@ -1242,6 +1302,8 @@ func attackDefaults(c *AttackConfig) {
 	c.HoldForcedAttackMana = true
 	// #7154 (mass_goad.go).
 	c.PriceMassGoad = true
+	// #8697: the seat that soaks the goaded army stays alive.
+	c.GoadBufferSeat = true
 	// judged62: Immortal Obligation heads-up is a gift.
 	c.GoadedReturnNeedsTwo = true
 	// #7535: "the goad ends" is no threat.
@@ -1315,6 +1377,7 @@ func attackDefaults(c *AttackConfig) {
 	// bot62: first strikers that kill it together, none alone.
 	c.RaceFirstStrikeGang = true
 	c.MenaceGangJoins = true
+	c.RaceMenaceGangJoins = true
 	// #6609: an attacker goes at a seat it connects with.
 	c.AttackOpenSeats = true
 	// #6608: an attacker is worth what it blocks next turn.
@@ -1410,6 +1473,8 @@ func attackDefaults(c *AttackConfig) {
 	c.RaceSendsForcingExtras = true
 	// #8744: a race that holds without a mana creature keeps it home.
 	c.RaceKeepsTappersHome = true
+	// #9019: and an attacker a free block eats.
+	c.RaceKeepsFreebiesHome = true
 	// #8698: Yuma's land for a card and a Plant.
 	c.PriceAttackSacrifices = true
 	c.RaceSendsTriggerExtras = true
@@ -1418,6 +1483,10 @@ func attackDefaults(c *AttackConfig) {
 	c.PriceEntryAttacks = true
 	c.StripAttackerShield = true
 	c.PriceGoadRows = true
+	// #8699: Satya's copy of Pyrogoyf deals its power twice.
+	c.AttackCopyEntry = true
+	// #8815: a commander that dies attacking costs each {2} its recast adds.
+	c.AttackChargesCommanderRecast = true
 }
 
 // attackBaseline turns off what BaselineConfig leaves out.
@@ -1450,6 +1519,7 @@ func attackBaseline(c *AttackConfig) {
 	c.RaceFindsGangKill = false
 	c.RaceFirstStrikeGang = false
 	c.MenaceGangJoins = false
+	c.RaceMenaceGangJoins = false
 	c.AttackOpenSeats = false
 	c.AttackKeepsBlockers = false
 	c.AttackKeepsCastMana = false
@@ -1518,6 +1588,7 @@ func attackBaseline(c *AttackConfig) {
 	c.GrantsNeedAnAttack = false
 	c.TapStopsAttackers = false
 	c.WalkerKillBeforeAttrition = false
+	c.TramplersKillWalkers = false
 	c.RaceSpareKillsWalker = false
 	c.WideKeepsOpenSeats = false
 	c.WidePricesPunishers = false
@@ -1528,12 +1599,14 @@ func attackBaseline(c *AttackConfig) {
 	c.PriceExtraCombatCasts = false
 	c.PriceExtraCombatRows = false
 	c.PriceEachCombatUntaps = false
+	c.PriceOneTargetUntaps = false
 	c.PriceExtraCombatPayments = false
 	c.HasteNeedsOpenAttack = false
 	c.PriceAttackTaxRelief = false
 	c.PriceForcedAttacks = false
 	c.HoldForcedAttackMana = false
 	c.PriceMassGoad = false
+	c.GoadBufferSeat = false
 	c.GoadedReturnNeedsTwo = false
 	c.GoadEndsNoThreat = false
 	c.AttackTaxKeepsRemoval = false
@@ -1567,9 +1640,12 @@ func attackBaseline(c *AttackConfig) {
 	c.LeaveForRecursion = false
 	c.RaceSendsForcingExtras = false
 	c.RaceKeepsTappersHome = false
+	c.RaceKeepsFreebiesHome = false
 	c.PriceAttackSacrifices = false
 	c.RaceSendsTriggerExtras = false
 	c.PriceEntryAttacks = false
 	c.StripAttackerShield = false
 	c.PriceGoadRows = false
+	c.AttackCopyEntry = false
+	c.AttackChargesCommanderRecast = false
 }

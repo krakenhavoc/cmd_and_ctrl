@@ -1,8 +1,6 @@
 package cardsn
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -41,15 +39,6 @@ func netherbornAltarResolve(g *game.Game, item *game.StackItem) error {
 	if err := effects.PutCommanderIntoHand(g, item, "Netherborn Altar", true); err != nil {
 		return err
 	}
-	n := c20CountersOnSourceOrLastKnown(g, item.SourceCardID, C20SoulCounter)
-	return effects.GainLife{Amount: -3 * n}.Apply(effects.NewContext(g, item))
-}
-
-// c20CountersOnSourceOrLastKnown is the number of `kind` counters on the
-// permanent now, or as it last existed on the battlefield once it has left.
-func c20CountersOnSourceOrLastKnown(g *game.Game, id uuid.UUID, kind string) int {
-	if effects.OnBattlefield(g, id) {
-		return effects.B39CountersOn(g, id, kind)
-	}
-	return g.LastKnownCountersForEffect(id)[kind]
+	ctx := effects.NewContext(g, item)
+	return effects.GainLife{Amount: -3 * effects.SourceCounters(ctx, C20SoulCounter)}.Apply(ctx)
 }

@@ -72,8 +72,9 @@ func (p *Policy) tapKeepExtra(st *state, tapped []*protocol.CardView, charged fl
 		return 0
 	}
 	without = append(without, made...)
-	eqIn, killIn := p.crackBackThreatSkip(st, home, skip)
-	eqOut, killOut := p.crackBackThreatSkip(st, without, skip)
+	// #9254: each read once for each set of blockers (tap_keep_memo.go).
+	eqIn, killIn := p.crackBackKept(st, home, skip)
+	eqOut, killOut := p.crackBackKept(st, without, skip)
 	keep := p.crackCost(st, eqOut, killOut) - p.crackCost(st, eqIn, killIn)
 	return max(keep-charged, 0)
 }

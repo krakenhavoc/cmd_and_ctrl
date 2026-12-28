@@ -22,6 +22,9 @@ package ws
 //     restorable state within the interval;
 //   - at once when the game has ended (#2919: the final state is the
 //     one a boot must bring back);
+//   - at once while the table has not started: the lobby has already
+//     written the seat change to the database, and a crash must not
+//     bring the game back with other seats than the table lists;
 //   - on FlushRestorePoint, which shutdown runs for every room before
 //     the shutdown census and again after the last commit can land.
 //
@@ -173,7 +176,7 @@ func (r *Room) noteCapturedLocked(p pendingRestorePoint, ok bool) {
 		return
 	}
 	r.restorePending = &p
-	if r.restoreEvery <= 0 || p.snap.State == game.StateEnded ||
+	if r.restoreEvery <= 0 || p.snap.State == game.StateEnded || p.snap.State == game.StateLobby ||
 		time.Since(r.restoreLastWrite) >= r.restoreEvery {
 		r.flushRestorePointLocked()
 		return

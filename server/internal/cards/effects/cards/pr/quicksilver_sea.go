@@ -14,9 +14,10 @@ import (
 //
 // A plane (ADR 0216 slice 4); "you" is the planar controller. The chaos
 // ability reveals the top card and offers it during the resolution
-// (RevealTopMayPlayFree, S8-27): a land as a land play only while the
-// player could play one (CR 305.2b, 305.3), any other card as a free cast
-// (CR 608.2g). A card not played stays on top of the library.
+// (RevealTopMayPlayFree, S8-27): a card with a spell face as a free cast
+// (CR 608.2g), then, if it isn't cast, a card with a land face as a land
+// play of either land face (CR 712.12), only while the player could play a
+// land (CR 305.2b, 305.3). A card not played stays on top of the library.
 func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "53517dbf-7b32-423a-af76-afd39b876a1a",

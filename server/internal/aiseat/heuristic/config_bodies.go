@@ -308,6 +308,15 @@ type BodyConfig struct {
 	// On in DefaultConfig; off in BaselineConfig, where the row keeps
 	// that flat price.
 	PriceFaceDownBodies bool
+	// PriceFaceDownEntries prices the face-down 2/2s PriceFaceDownBodies
+	// did not reach (#7916, face_down_body.go): those a spell or an enters
+	// trigger puts down (Ethereal Ambush, Temur War Shaman), one for each
+	// firing of an upkeep or end-step row (Veiled Ascension, Whisperwood
+	// Elemental), and those taken from the bot's hand, less what the card
+	// it would pick there is worth (Scroll of Fate). Needs
+	// PriceFaceDownBodies. On in DefaultConfig. Off (BaselineConfig), each
+	// is priced as if the card declared no face-down 2/2.
+	PriceFaceDownEntries bool
 	// TokenBodyShare is the share of a creature's value a token of the
 	// same body is worth (#7011): it dies to the same removal and a
 	// bounce ends it (CR 111.7), and it has no card behind it.
@@ -451,6 +460,11 @@ type BodyConfig struct {
 	// and an ability on the stack at nothing, so neither copy is made. On
 	// in DefaultConfig; off in BaselineConfig.
 	PriceCopies bool
+	// CopyCountsOriginalSweep prices the copy of a sweep by what it takes
+	// of the board the original leaves (doomed_twice.go, #9182). Off (the
+	// baseline and `heuristic-without:CopyCountsOriginalSweep`), the copy
+	// was paid for every creature the original kills.
+	CopyCountsOriginalSweep bool
 	// PriceCopiedTeamCounters prices a copy of the bot's own triggered
 	// row that declares team counters (Hakbal of the Surging Soul's
 	// explore on each Merfolk, #6809, copy_value.go) by the counters it
@@ -497,6 +511,12 @@ type BodyConfig struct {
 	// #7532). On in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-copypaysblind`.
 	CopyPaymentReadsTargets bool
+	// EnergyBuysUsableJumpStart declines a may-pay of the bot's own energy
+	// that gives a graveyard card jump-start (Filigree Racer) when its hand
+	// is empty or it has the mana for no such card this turn
+	// (idle_energy_payment.go, #9416). Off (the baseline and the arena's
+	// `heuristic-without:EnergyBuysUsableJumpStart`) it always pays.
+	EnergyBuysUsableJumpStart bool
 	// SuspectSkipsSuspected prices a suspect pick (Nelly Borca) at an
 	// opposing creature that is already suspected at nothing: it can't
 	// become suspected again (CR 701.60d) (ward_targets.go, #7534). On in
@@ -1037,6 +1057,7 @@ func bodyDefaults(c *BodyConfig) {
 	c.TokenBodyShare = 0.80
 	// #7916: and a face-down 2/2 a row declares it puts down.
 	c.PriceFaceDownBodies = true
+	c.PriceFaceDownEntries = true
 	// #6665: so is a sorcery-speed row (outlast), which has no end
 	// step to wait for.
 	c.PriceSorcerySourceCounters = true
@@ -1071,6 +1092,7 @@ func bodyDefaults(c *BodyConfig) {
 	c.PriceEngineGrowth = true
 	// #6758, #6667: a copy is priced by what it does.
 	c.PriceCopies = true
+	c.CopyCountsOriginalSweep = true // #9182
 	// #8192: a granted death payoff to the creature cheapest to lose.
 	c.DeathGrantOnCheapest = true
 	// #7098: an undeclared +1/+1 counter pick goes to its own.
@@ -1083,6 +1105,8 @@ func bodyDefaults(c *BodyConfig) {
 	c.CommanderCapCounters = true
 	// #7532: no copy payment with nothing worth copying.
 	c.CopyPaymentReadsTargets = true
+	// #9416: no energy for a jump-start it can't use.
+	c.EnergyBuysUsableJumpStart = true
 	// #7534: no suspect at a creature already suspected.
 	c.SuspectSkipsSuspected = true
 	// #6665: Twitching Doll's Spiders by their size.
@@ -1280,6 +1304,7 @@ func bodyBaseline(c *BodyConfig) {
 	c.PriceTokenBodies = false
 	c.TokenBodyShare = 0
 	c.PriceFaceDownBodies = false
+	c.PriceFaceDownEntries = false
 	c.PriceSorcerySourceCounters = false
 	// #4320: a team pump was the flat ActivateBase in every window.
 	c.PriceTeamPumps = false
@@ -1301,12 +1326,14 @@ func bodyBaseline(c *BodyConfig) {
 	c.PriceTokenDoublers = false
 	c.PriceEngineGrowth = false
 	c.PriceCopies = false
+	c.CopyCountsOriginalSweep = false
 	c.DeathGrantOnCheapest = false
 	c.PriceUndeclaredCounterPicks = false
 	c.BeneficialSkipsHeldCounters = false
 	c.PriceCopyRetargets = false
 	c.CommanderCapCounters = false
 	c.CopyPaymentReadsTargets = false
+	c.EnergyBuysUsableJumpStart = false
 	c.SuspectSkipsSuspected = false
 	c.PriceCountedTokens = false
 	c.SacrificeReadsCountedTokens = false

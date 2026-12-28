@@ -45,6 +45,7 @@
   import { answeredOnBoard, listFallback } from "../../boardAnsweredChoice";
   import ModalLayer from "../ModalLayer.svelte";
   import DockRequest from "./DockRequest.svelte";
+  import { zoomKey } from "../../touchInspect";
   import DockSheet from "./DockSheet.svelte";
   import { confirmAction, type DockAction } from "../../dock";
   import { onDestroy, untrack } from "svelte";
@@ -111,8 +112,10 @@
     triggerRuns,
     type TriggerRun,
   } from "../../triggerOrderGroups";
+  import { doubledRunLabel } from "../../triggerDoubling";
   import {
     rejectionForPrompt,
+    rejectionIsOver,
     type ChoiceRejection,
     type ChoiceSubmission,
     type ServerErrorLike,
@@ -139,7 +142,7 @@
     payAmountResource,
     payAmountStart,
   } from "../../payEnergy";
-  import { keepListFocus } from "../../keepFocus";
+  import { keepListFocus, keepStepFocus } from "../../keepFocus";
   import { L } from "../../labels";
   import {
     searchCreatureNames,
@@ -208,13 +211,23 @@
     // here instead (#624). Optional so a caller with no error feed
     // still mounts the modal.
     lastError?: ServerErrorLike | null;
+    // Whether answers reach the table. A "not connected" refusal goes once
+    // they do again (#9504).
+    live?: boolean;
     // ADR 0111 PR 5: the action dock is on screen (Game.svelte's
     // dockShown). An inline kind is drawn there, so without a dock (the
     // dev replay scrubber's past frame) it is not drawn at all.
     docked?: boolean;
   }
 
-  const { snap, viewerID, sendAction, lastError = null, docked = true }: Props = $props();
+  const {
+    snap,
+    viewerID,
+    sendAction,
+    lastError = null,
+    live = true,
+    docked = true,
+  }: Props = $props();
 
   // First choice addressed to the viewer. Queue ordering: front of
   // list is "what the chooser sees next." One modal at a time; when
@@ -390,10 +403,14 @@
   // The shown rejection is latched rather than derived: lastError
   // clears itself after a few seconds, and a player reading the card's
   // text again should not lose the reason halfway. It clears when they
-  // send another answer or the prompt changes.
+  // send another answer or the prompt changes, and a "not connected" one
+  // when the table is live again.
   $effect(() => {
     const hit = rejectionForPrompt(submission, active?.id ?? null, lastError);
-    if (hit) {
+    if (rejectionIsOver(hit ?? rejection, live)) {
+      rejection = null;
+      inlineRefusal.set(null);
+    } else if (hit) {
       rejection = hit;
       // ADR 0111 PR 5 / PR 6: an inline prompt or a sheet shows the
       // refusal in the dock, beside the board, so the strip's toast
@@ -757,9 +774,8 @@
     if (isLibraryFreeCastPick(active) && selected.size > 0) {
       freeCastRequest.set(Array.from(selected)[0] ?? null);
     }
-    // #3955: the same for cards owned outside the game (Spawnsire of
-    // Ulamog's free cast, Wish's play): Board opens the sideboard tab,
-    // where every granted card carries its cast button.
+    // #3955: the same for a card owned outside the game (Wish's play):
+    // Board opens the sideboard tab, where it carries its cast button.
     if (isOutsideCastPick(active) && selected.size > 0) outsideCastRequest.set(true);
     answer({ card_ids: Array.from(selected) });
   }
@@ -1271,7 +1287,7 @@
 
   function takeCollection(): void {
     if (!canTakeCollection(collectionPicked, collectionMin, collectionMax)) return;
-    // #3955: a pick that casts or plays what it names (see submit).
+    // #3955: a pick that plays what it names (see submit).
     if (isOutsideCastPick(active)) outsideCastRequest.set(true);
     answer({ card_names: collectionPicked });
   }
@@ -1995,9 +2011,11 @@
     scryBottom = next;
   }
 
+  function optionCard(id: string): CardView | undefined {
+    return (active?.options ?? []).find((o) => o.instance_id === id);
+  }
   function scryCardName(id: string): string {
-    const c = (active?.options ?? []).find((o) => o.instance_id === id);
-    return c?.name || "card";
+    return optionCard(id)?.name || "card";
   }
 
   // Each member of the family answers on its own destination key.
@@ -2361,6 +2379,14 @@
     if (!active || !viewerID || !damageFrame) return;
     if (!canSubmitAssignment) return;
     answer({ ...toAnswer(damageFrame, damageShares) });
+  }
+
+  // #9286: Enter in a damage field deals the damage, as it does elsewhere
+  // in the sheet, once "Deal damage" is enabled.
+  function onDamageFieldKey(e: KeyboardEvent): void {
+    if (e.key !== "Enter" || !canSubmitAssignment) return;
+    e.preventDefault();
+    submitDamageAssignment();
   }
 
   // ADR 0108 §7 divide_shield — CR 615.7: a charged shield ("prevent
@@ -3091,7 +3117,10 @@
         class="pay-amount-step"
         aria-label={payAmountLess}
         disabled={payAmountValue <= payAmountFloor(payAmountView)}
-        onclick={() => stepPayAmount(-1)}>−</button
+        onclick={(e) => {
+          keepStepFocus(e);
+          stepPayAmount(-1);
+        }}>−</button
       >
       <input
         type="number"
@@ -3112,7 +3141,10 @@
         class="pay-amount-step"
         aria-label={payAmountMore}
         disabled={payAmountValue >= payAmountView.max}
-        onclick={() => stepPayAmount(1)}>+</button
+        onclick={(e) => {
+          keepStepFocus(e);
+          stepPayAmount(1);
+        }}>+</button
       >
       {#if payAmountUnit === "energy"}
         <span class="pay-amount-of">of {viewerEnergy} {"{E}"}</span>
@@ -3238,6 +3270,7 @@
             <button
               type="button"
               class="search-cast-button"
+              use:zoomKey={card}
               onclick={() => castWhileScrying(card.instance_id)}
             >
               {L.castWhileScrying(card.name)}
@@ -3257,7 +3290,7 @@
           {:else}
             <ol class="scry-list">
               {#each scryTop as id, i (id)}
-                <li data-row={id}>
+                <li data-row={id} use:zoomKey={optionCard(id)}>
                   <span class="prompt-num">{i + 1}</span>
                   <span class="scry-name">{scryCardName(id)}</span>
                   <button
@@ -3300,7 +3333,7 @@
           {:else}
             <ol class="scry-list">
               {#each scryBottom as id, i (id)}
-                <li data-row={id}>
+                <li data-row={id} use:zoomKey={optionCard(id)}>
                   {#if !isSurveil}
                     <span class="prompt-num">{i + 1}</span>
                   {/if}
@@ -3669,7 +3702,12 @@
             ? optionOwnerNote(active, i, viewerID, snap.seats, snap.battlefield?.cards)
             : undefined}
           <li>
-            <button type="button" class="pick-option" onclick={() => answerOptionPick(i)}>
+            <button
+              type="button"
+              class="pick-option"
+              use:zoomKey={opt.cards?.length === 1 ? opt.cards[0] : undefined}
+              onclick={() => answerOptionPick(i)}
+            >
               <span class="pick-label">{opt.label}{whose ? ` (${whose})` : ""}</span>
               {#if active && ballotNote(active, i) !== undefined}
                 <!-- ADR 0146: a ballot shows each option's votes so far. -->
@@ -3851,6 +3889,7 @@
                 <button
                   type="button"
                   class="prompt-opt"
+                  use:zoomKey={c}
                   class:on={payCardPicks.includes(c.instance_id)}
                   disabled={payCardsFull(payCards, payCardPicks) &&
                     !payCardPicks.includes(c.instance_id)}
@@ -3918,6 +3957,7 @@
                 <button
                   type="button"
                   class="prompt-opt"
+                  use:zoomKey={c}
                   class:on={payTaps.includes(c.instance_id)}
                   disabled={payTaps.length >= payTapLimit && !payTaps.includes(c.instance_id)}
                   aria-pressed={payTaps.includes(c.instance_id)}
@@ -4040,7 +4080,10 @@
                 class="step-btn"
                 aria-label={L.removeDamage(blockerName(id))}
                 disabled={amount <= 0}
-                onclick={() => stepDamage(id, -1)}>−</button
+                onclick={(e) => {
+                  keepStepFocus(e);
+                  stepDamage(id, -1);
+                }}>−</button
               >
               <label class="assign-input">
                 <span class="sr-only">damage to {blockerName(id)}</span>
@@ -4050,6 +4093,7 @@
                   max={damageFrame.attacker_power}
                   value={amount}
                   oninput={(e) => setDamageAmount(id, (e.currentTarget as HTMLInputElement).value)}
+                  onkeydown={onDamageFieldKey}
                 />
               </label>
               <button
@@ -4057,7 +4101,10 @@
                 class="step-btn"
                 aria-label={L.addDamage(blockerName(id))}
                 disabled={assignedDamage >= damageFrame.attacker_power && damageShares.trample <= 0}
-                onclick={() => stepDamage(id, 1)}>+</button
+                onclick={(e) => {
+                  keepStepFocus(e);
+                  stepDamage(id, 1);
+                }}>+</button
               >
             </span>
           </li>
@@ -4079,7 +4126,10 @@
                 class="step-btn"
                 aria-label={L.removeDamage("the defending player")}
                 disabled={damageShares.trample <= 0}
-                onclick={() => stepTrampleDamage(-1)}>−</button
+                onclick={(e) => {
+                  keepStepFocus(e);
+                  stepTrampleDamage(-1);
+                }}>−</button
               >
               <label class="assign-input">
                 <span class="sr-only">trample damage to defending player</span>
@@ -4089,6 +4139,7 @@
                   max={damageFrame.attacker_power}
                   value={damageShares.trample}
                   oninput={(e) => setTrampleAmount((e.currentTarget as HTMLInputElement).value)}
+                  onkeydown={onDamageFieldKey}
                 />
               </label>
               <button
@@ -4096,7 +4147,10 @@
                 class="step-btn"
                 aria-label={L.addDamage("the defending player")}
                 disabled={assignedDamage >= damageFrame.attacker_power}
-                onclick={() => stepTrampleDamage(1)}>+</button
+                onclick={(e) => {
+                  keepStepFocus(e);
+                  stepTrampleDamage(1);
+                }}>+</button
               >
             </span>
           </li>
@@ -4197,6 +4251,9 @@
           {#each triggerRunList as run (`${run.placed ? "p" : "w"}${run.ids[0]}`)}
             {@const name = runName(run)}
             {@const front = isAtFront(run)}
+            {@const doubled = doubledRunLabel(
+              replacementOptions.filter((o) => run.ids.includes(o.id)),
+            )}
             <li class="trigger-run">
               <button
                 type="button"
@@ -4207,7 +4264,7 @@
                   ordered = toggleRun(ordered, run);
                 }}
                 aria-pressed={run.placed}
-                aria-label={`${run.placed ? "deselect" : "select"} ${run.ids.length > 1 ? `all ${run.ids.length} ` : ""}${name}`}
+                aria-label={`${run.placed ? "deselect" : "select"} ${run.ids.length > 1 ? `all ${run.ids.length} ` : ""}${name}${doubled ? `, ${doubled}` : ""}`}
               >
                 <span class="prompt-num run-num">{runPosition(run)}</span>
                 <span class="order-label">
@@ -4217,6 +4274,9 @@
                       >{/if}</strong
                   >
                   {#if run.source}<span class="order-src">{run.source}</span>{/if}
+                  {#if doubled}<span class="order-doubled" class:several={run.ids.length > 1}
+                      >{doubled}</span
+                    >{/if}
                 </span>
               </button>
               <div class="run-moves">
@@ -4253,6 +4313,7 @@
           {#each replacementOptions as opt (opt.id)}
             {@const pos = positionFor(opt.id)}
             {@const src = sourceCardName(opt)}
+            {@const doubled = doubledRunLabel([opt])}
             <li>
               <button
                 type="button"
@@ -4260,12 +4321,13 @@
                 class:on={pos > 0}
                 onclick={() => toggleReplacement(opt.id)}
                 aria-pressed={pos > 0}
-                aria-label={`${pos > 0 ? "deselect" : "select"} ${opt.label || "effect"}`}
+                aria-label={`${pos > 0 ? "deselect" : "select"} ${opt.label || "effect"}${doubled ? `, ${doubled}` : ""}`}
               >
                 <span class="prompt-num">{pos > 0 ? pos : "·"}</span>
                 <span class="order-label">
                   <strong>{opt.label || "Replacement effect"}</strong>
                   {#if src}<span class="order-src">{src}</span>{/if}
+                  {#if doubled}<span class="order-doubled">{doubled}</span>{/if}
                 </span>
               </button>
             </li>
@@ -4435,9 +4497,9 @@
             the same time, once every player has chosen.
           {:else if active.choose_destination === "cast_free_outside"}
             <!-- #3955: Spawnsire of Ulamog's {20}. -->
-            These are the cards you own outside the game: your sideboard. Each one you pick can be cast
-            from your sideboard without paying its mana cost, until you next pass priority; the ones you
-            leave stay outside the game.
+            These are the cards you own outside the game: your sideboard. You cast the ones you pick next,
+            one at a time, without paying their mana costs. A card you don't cast then stays outside the
+            game.
           {:else if active.choose_destination === "play_outside"}
             <!-- #3955: Wish. -->
             These are the cards you own outside the game: your sideboard. The one you pick can be played
@@ -4551,6 +4613,7 @@
             <button
               type="button"
               class="search-cast-button"
+              use:zoomKey={card}
               onclick={() => castWhileSearching(card.instance_id)}
             >
               {L.castWhileSearching(card.name)}
@@ -4633,6 +4696,7 @@
             <button
               type="button"
               class="card-pick"
+              use:zoomKey={group[0]}
               class:selected={picked > 0}
               disabled={picked === 0 && selected.size >= pickMax}
               onclick={() => toggleGroup(group)}
@@ -4653,6 +4717,7 @@
             <button
               type="button"
               class="card-pick"
+              use:zoomKey={c}
               class:selected={selected.has(c.instance_id)}
               disabled={!isEligible(c.instance_id) ||
                 (!selected.has(c.instance_id) && selected.size >= pickMax)}
@@ -5096,6 +5161,23 @@
   .order-src {
     color: var(--fg-muted);
     font-size: 11.5px;
+  }
+  /* #9103: which doubler made this trigger, as the stack's flag chip
+     (StackOverlay.svelte) says it. A row of several can name several
+     doublers and wrap, so its note is a plain line, not a pill. */
+  .order-doubled {
+    align-self: flex-start;
+    color: var(--accent-strong);
+    font-size: 11.5px;
+  }
+  .order-doubled:not(.several) {
+    border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+    border-radius: 999px;
+    padding: 1px 8px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
   }
   /* #8084: a grouped trigger row — the row's toggle, then its moves,
      in fixed columns so every row's toggle is the same width. */

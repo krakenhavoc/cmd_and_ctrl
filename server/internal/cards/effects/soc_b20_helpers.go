@@ -25,28 +25,6 @@ func SocB20UntappedCreaturesYouControl(g *game.Game, player uuid.UUID) []uuid.UU
 	return out
 }
 
-// socB20DealDamageWithExcess is b27DealDamageWithExcess with CR 120.4a's
-// deathtouch clause: damage from a source with deathtouch needs only 1 to be
-// lethal, so every point beyond the first is excess (the ruling on
-// Archaic's Agony, "in some unusual cases ... may have deathtouch"). The
-// source's deathtouch is read off the resolving spell the way the damage
-// itself reads it (CR 702.2). It returns the excess that landed.
-func SocB20DealDamageWithExcess(ctx *Context, target uuid.UUID, amount int) (int, error) {
-	c, ok := ctx.Game.LookupCardForEffect(target)
-	if !ok || amount <= 0 {
-		return 0, nil
-	}
-	lethal := max(c.CurrentToughness()-c.DamageMarked, 0)
-	if src, found := ctx.Game.LookupCardForEffect(ctx.Source()); found && game.HasKeyword(&src, "deathtouch") && lethal > 1 {
-		lethal = 1
-	}
-	cursor := B25LastEventSeq(ctx.Game)
-	if err := (DealDamage{Source: ctx.Source(), Target: target, Amount: amount}).Apply(ctx); err != nil {
-		return 0, err
-	}
-	return max(B27DamageDealtToAfter(ctx.Game, ctx.Source(), target, cursor)-lethal, 0), nil
-}
-
 // socB20SmallCreatureYouControlDied is "a creature you control with power
 // or toughness 1 or less dies" (Arnyn, Deathbloom Botanist): a creature
 // went to the graveyard from the battlefield under your control, and its

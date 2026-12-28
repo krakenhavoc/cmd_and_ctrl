@@ -99,17 +99,10 @@ var journeyTable = effects.CardTail("journey-to-the-lost-city/table", func(ctx *
 				creatures++
 			}
 		}
-		cursor := effects.B25LastEventSeq(g)
-		if err := (effects.CreateToken{Template: effects.TokenCard("2/2 green Wolf"), N: 1}).Apply(ctx); err != nil {
-			return err
-		}
-		if creatures == 0 {
-			return nil
-		}
-		for _, token := range effects.B27TokensCreatedByAfter(g, you, cursor) {
-			return effects.AddCounter{Target: token, Kind: game.CounterPlusOne, N: creatures}.Apply(ctx)
-		}
-		return nil
+		return effects.CreateToken{
+			Template: effects.TokenCard("2/2 green Wolf"), N: 1,
+			Then: effects.WithTheTokens{Card: "Journey to the Lost City", Counters: creatures}.Then(ctx, you),
+		}.Apply(ctx)
 	case roll == 20:
 		var permanents []uuid.UUID
 		for _, id := range effects.B27ExiledWith(g, ctx.Source(), journeyLabel) {

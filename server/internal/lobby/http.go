@@ -1428,6 +1428,11 @@ type createGameRequest struct {
 	// /games/{id}/settings with {"emperor": true} would. A refusal (the
 	// option not offered yet) deletes the table, as for Two-Headed Giant.
 	Emperor bool `json:"emperor,omitempty"`
+	// Star makes the table a Star table (#8524, ADR 0252), applied
+	// through the engine's UpdateSettings exactly as PATCH
+	// /games/{id}/settings with {"star": true} would. A refusal deletes
+	// the table, as for Emperor.
+	Star bool `json:"star,omitempty"`
 	// Casual turns on the "Casual: any card" option (seam S7-32,
 	// #8042), applied through the engine's UpdateSettings exactly as
 	// PATCH /games/{id}/settings with {"casual": true} would. A refusal
@@ -1767,6 +1772,19 @@ func createGameWith(limit, ipLimit *ratelimit.Limiter) lobbyHandler {
 			}
 			out.Emperor = true
 			out.MaxSeats = game.EmperorSeats
+		}
+		if body.Star {
+			actor := uuid.Nil
+			if out.Seat != nil {
+				actor = out.Seat.PlayerID
+			}
+			on := true
+			if _, serr := c.Lobby.UpdateSettings(meta.ID, actor, game.SettingsPatch{Star: &on}); serr != nil {
+				_ = c.Lobby.Delete(meta.ID)
+				return serr
+			}
+			out.Star = true
+			out.MaxSeats = game.StarSeats
 		}
 		if body.Casual {
 			// Seam S7-32 (#8042): before any deck is uploaded, so the
@@ -2437,6 +2455,7 @@ func redactMetaFor(p auth.Principal, admin bool, id uuid.UUID, meta GameMeta) Ga
 	meta.CreatedBy = uuid.Nil
 	meta = withSeatCommanders(meta, tablesOwnPeople(p, admin, meta.IsCreator, id, meta))
 	meta = withSecretCommanders(meta, p, id)
+	meta = withDeckLabels(meta, p, id)
 	// The game's creator keeps both invites wherever they are (ADR
 	// 0110 §5 item 4): sharing them is what a creator is for, and
 	// rotating them (CanRotateInvites) would hand over fresh ones
@@ -3060,7 +3079,8 @@ func autoTapPreview(c Config, w http.ResponseWriter, r *http.Request) error {
 		// the plan's pain budget, as ActivateCatalogAbility's auto-tap
 		// plans it (#7937), so the preview never lists a City of Brass
 		// the click then refuses.
-		spend = spend.WithLifeOwed(g.ActivationLifeOwed(p.PlayerID, cardID, price.Ability.Cost, xValue) + phyrexianLife)
+		lifeOwed := g.ActivationLifeOwed(p.PlayerID, cardID, price.Ability.Cost, xValue)
+		spend = spend.WithLifeOwed(lifeOwed + phyrexianLife)
 		// #1212: no source wish for an ability. "If mana from a
 		// Treasure was spent to activate this ability" (Forsworn
 		// Paladin, Jetmir's Fixer) is real printed text and is
@@ -3080,7 +3100,7 @@ func autoTapPreview(c Config, w http.ResponseWriter, r *http.Request) error {
 		// `cost` stays the printed string, as on the cast branch: the
 		// modifiers are generic, and plan / missing carry the total.
 		return writeAutoTapPreview(g, p.PlayerID, cost, xValue, excluded,
-			price.Ability.Cost.Mana, spend, 0, 0, 0, nil, xBest, nil, w)
+			price.Ability.Cost.Mana, spend, 0, 0, 0, lifeOwed, nil, xBest, nil, w)
 	}
 	// #696: the whole of the cast's price, from the engine's one
 	// pricer. The alternative cost claimed at announce, a granted
@@ -3128,7 +3148,8 @@ func autoTapPreview(c Config, w http.ResponseWriter, r *http.Request) error {
 	// paid in life, a target's life tax, the Phyrexian life claimed)
 	// comes off the plan's pain budget, as CastSpell's auto-tap plans it
 	// (tap71, #8664), read by the function castSpellLocked charges with.
-	spend = spend.WithLifeOwed(g.CastLifeOwed(p.PlayerID, card, params) + phyrexianLife)
+	lifeOwed := g.CastLifeOwed(p.PlayerID, card, params)
+	spend = spend.WithLifeOwed(lifeOwed + phyrexianLife)
 	// The cost string reported back is the one this cast PAYS, not
 	// the one in the card's corner — a flashed-back Think Twice reads
 	// "{2}{U}" and an airbent permanent reads "{2}". The commander tax
@@ -3177,7 +3198,7 @@ func autoTapPreview(c Config, w http.ResponseWriter, r *http.Request) error {
 		optionalBest = optionalBestViews(g.AutoTapLargestOptionalPayments(p.PlayerID, card, params, excluded, phyrexian))
 	}
 	return writeAutoTapPreview(g, p.PlayerID, cost, xValue, excluded,
-		price.Paid, spend, prefer, price.DelveBudget, price.LoyaltyBudget, xMax, xBest, optionalBest, w)
+		price.Paid, spend, prefer, price.DelveBudget, price.LoyaltyBudget, lifeOwed, xMax, xBest, optionalBest, w)
 }
 
 // optionalBestView is one optional cost's entry in the auto-tap
@@ -3496,6 +3517,7 @@ func writeAutoTapPreview(
 	prefer game.ManaSourceKinds,
 	delveBudget int,
 	loyaltyBudget int,
+	lifeOwed int,
 	xMax *int,
 	xBest *int,
 	optionalBest []optionalBestView,
@@ -3547,6 +3569,10 @@ func writeAutoTapPreview(
 		// for a cast whose permission grants none and on the ability
 		// branch.
 		LoyaltyBudget int `json:"loyalty_budget,omitempty"`
+		// LifeOwed is the life the announcement pays besides its mana and
+		// its Phyrexian symbols (#9403): what the Phyrexian picker leaves
+		// out of the life it may claim (CR 119.4).
+		LifeOwed int `json:"life_owed,omitempty"`
 		// XMax is the spell's printed "X can't be greater than
 		// <count>", read now for the caster (#2581) — the largest X
 		// the cast may announce. Absent for a card with no ceiling and
@@ -3567,7 +3593,7 @@ func writeAutoTapPreview(
 		// when the cast can't be funded even without it.
 		OptionalBest []optionalBestView `json:"optional_best,omitempty"`
 	}
-	body := response{OK: ok, Cost: costStr, DelveBudget: delveBudget, LoyaltyBudget: loyaltyBudget, XMax: xMax, XBest: xBest, OptionalBest: optionalBest}
+	body := response{OK: ok, Cost: costStr, DelveBudget: delveBudget, LoyaltyBudget: loyaltyBudget, LifeOwed: lifeOwed, XMax: xMax, XBest: xBest, OptionalBest: optionalBest}
 	if ok {
 		body.Plan = make([]string, len(plan))
 		body.Sources = make([]source, len(plan))
@@ -3786,12 +3812,13 @@ func startGame(c Config, w http.ResponseWriter, r *http.Request) error {
 	}
 	// Require that the caller be either an admin or a seated player
 	// in this game. Anyone else with a stray session cookie shouldn't
-	// be able to yank a game to "active".
+	// be able to yank a game to "active", and a spectator's session
+	// carries this game's ID too.
 	p, ok := auth.PrincipalFromContext(r.Context())
 	if !ok {
 		return httpError(http.StatusInternalServerError, "missing principal")
 	}
-	if !c.isAdmin(p) && p.GameID != id {
+	if !c.isAdmin(p) && (p.GameID != id || p.Role != auth.RolePlayer || p.PlayerID == uuid.Nil) {
 		return httpError(http.StatusForbidden, "not a seat in this game")
 	}
 	// ADR 0215 §3: {"without_held": true} is the host's confirm to start
@@ -3978,6 +4005,31 @@ func detectDeckFormat(source string) string {
 	}
 }
 
+// readDeckSource is a pasted deck's format, and the deck to read: the paste
+// as it is, or the one deck link in it (deck.LinkIn).
+func readDeckSource(source string) (format, text string, err error) {
+	format = detectDeckFormat(source)
+	if format == "moxfield" {
+		return format, source, nil
+	}
+	link, ok, err := deck.LinkIn(source)
+	if err != nil {
+		return "", "", httpError(http.StatusBadRequest, manyLinksMessage)
+	}
+	if ok {
+		return "url", link, nil
+	}
+	return format, source, nil
+}
+
+// refusalSummary heads the list of what is wrong with a deck.
+func refusalSummary(n int) string {
+	if n == 1 {
+		return "This deck can't be played here yet. One thing to fix:"
+	}
+	return fmt.Sprintf("This deck can't be played here yet. %d things to fix:", n)
+}
+
 // resolveDeckSource is the shared parse → resolve → validate pipeline
 // behind POST /games/{id}/decks and POST /games/{id}/seats/bot. It
 // returns the installed-ready list and any non-fatal warnings. When
@@ -3987,9 +4039,11 @@ func detectDeckFormat(source string) string {
 // table is the table the deck is for: the deck is checked against its
 // format's rules (ADR 0222 §2), Commander's when empty, and a Casual
 // table (seam S7-32) accepts any card.
-func resolveDeckSource(ctx context.Context, c Config, w http.ResponseWriter, table deck.Table, format, source string) (*deck.List, []deck.Violation, bool, error) {
+func resolveDeckSource(ctx context.Context, c Config, w http.ResponseWriter, table deck.Table, format, source string) (list *deck.List, warnings []deck.Violation, written bool, err error) {
 	if format == "" {
-		format = detectDeckFormat(source)
+		if format, source, err = readDeckSource(source); err != nil {
+			return nil, nil, false, err
+		}
 	}
 
 	var (
@@ -4022,7 +4076,7 @@ func resolveDeckSource(ctx context.Context, c Config, w http.ResponseWriter, tab
 			if v, ok := deck.FetchViolation(strings.TrimSpace(source), perr); ok {
 				var fe *deckFetchError
 				if errors.As(newDeckFetchError(strings.TrimSpace(source), perr), &fe) {
-					body := map[string]any{"error": fe.msg, "code": v.Code, "violations": []deck.Violation{v}}
+					body := map[string]any{"error": fe.msg, "code": v.Code, "violations": []deck.Violation{fe.violation}}
 					if fe.hint != "" {
 						body["hint"] = fe.hint
 					}
@@ -4043,15 +4097,18 @@ func resolveDeckSource(ctx context.Context, c Config, w http.ResponseWriter, tab
 	// ADR 0222 §2: a constructed list's unheaded last block is its
 	// sideboard, not the commander a Commander export puts there.
 	entries = deck.EntriesFor(table.Format, entries)
+	if format == "text" && !holdsCard(entries) {
+		return nil, nil, false, httpError(http.StatusBadRequest, noCardsMessage)
+	}
 
-	list, err := deck.Resolve(c.Cards, deckName, entries)
+	list, err = deck.Resolve(c.Cards, deckName, entries)
 	if err != nil {
 		// Resolve failures that carry a per-card Violation list are
 		// surfaced with the same 422 `{"error", "violations"}` shape
 		// the validator uses, so the client has one schema to handle.
 		var uce *deck.UnknownCardError
 		if errors.As(err, &uce) {
-			return nil, nil, true, writeDeckViolations(w, err.Error(), uce.Violations(), nil)
+			return nil, nil, true, writeDeckViolations(w, uce.Summary(), uce.Violations(), nil)
 		}
 		return nil, nil, false, httpError(http.StatusBadRequest, err.Error())
 	}
@@ -4069,7 +4126,6 @@ func resolveDeckSource(ctx context.Context, c Config, w http.ResponseWriter, tab
 	// server doesn't require a restart. Any non-empty value counts
 	// as "on" — defer to shell truthiness. NEVER set this in
 	// production.
-	var warnings []deck.Violation
 	var fatal []deck.Violation
 	if os.Getenv("CMDCTRL_DEV_SKIP_DECK_VALIDATION") != "" {
 		warnings = append(warnings, deck.Violation{
@@ -4107,7 +4163,7 @@ func resolveDeckSource(ctx context.Context, c Config, w http.ResponseWriter, tab
 				fatal = append(fatal, v)
 			}
 			if len(fatal) > 0 {
-				return nil, nil, true, writeDeckViolations(w, "deck has validation errors", fatal, warnings)
+				return nil, nil, true, writeDeckViolations(w, refusalSummary(len(fatal)), fatal, warnings)
 			}
 		} else {
 			return nil, nil, false, verr
@@ -4214,7 +4270,11 @@ func uploadDeck(c Config, w http.ResponseWriter, r *http.Request) error {
 	}
 
 	gameCards := list.ToGameCards()
-	meta, err := c.Lobby.SetDeck(id, body.PlayerID, list.Name, gameCards)
+	setDeck, deckName := c.Lobby.SetDeck, list.Name
+	if deckName == "" {
+		setDeck, deckName = c.Lobby.SetUnnamedDeck, fallbackDeckName(list, table.Format)
+	}
+	meta, err := setDeck(id, body.PlayerID, deckName, gameCards)
 	if err != nil {
 		return err
 	}
@@ -4318,7 +4378,9 @@ func saveToLibrary(ctx context.Context, c Config, p auth.Principal, gameID, play
 	}
 	resolvedFormat := format
 	if resolvedFormat == "" {
-		resolvedFormat = detectDeckFormat(source)
+		if resolvedFormat, source, err = readDeckSource(source); err != nil {
+			return "", "", err
+		}
 	}
 	name := list.Name
 	if name == "" {
@@ -4814,7 +4876,7 @@ func libraryCommanderPrintings(idx *cards.Index, d decklibrary.Deck) map[string]
 		// The row stores the card's printed name, which can differ from
 		// the name a list used (a double-faced commander's front face).
 		if idx != nil {
-			if card, ok := idx.FindByName(e.Name); ok {
+			if card, ok := e.Find(idx); ok {
 				out[strings.ToLower(strings.TrimSpace(card.Name))] = e
 			}
 		}
@@ -5521,6 +5583,10 @@ func writeLobbyError(w http.ResponseWriter, err error) {
 		// 809.1) and no other seating variant.
 		errors.Is(err, game.ErrEmperorSeats),
 		errors.Is(err, game.ErrEmperorVariant),
+		// ADR 0252: a Star table starts with exactly five seats and no
+		// other seating variant.
+		errors.Is(err, game.ErrStarSeats),
+		errors.Is(err, game.ErrStarVariant),
 		// ADR 0216 §2: a Planechase table whose communal planar deck
 		// the server cannot build does not start.
 		errors.Is(err, game.ErrNoPlanarCards),
@@ -5575,11 +5641,14 @@ func writeLobbyError(w http.ResponseWriter, err error) {
 	case errors.Is(err, game.ErrInvalidSetting),
 		errors.Is(err, game.ErrArchenemyNotOffered), errors.Is(err, game.ErrBestOfFormat),
 		errors.Is(err, game.ErrTwoHeadedGiantNotOffered),
-		errors.Is(err, game.ErrEmperorNotOffered), errors.Is(err, game.ErrEmperorFormat):
+		errors.Is(err, game.ErrEmperorNotOffered), errors.Is(err, game.ErrEmperorFormat),
+		errors.Is(err, game.ErrStarNotOffered), errors.Is(err, game.ErrStarFormat),
+		errors.Is(err, game.ErrEmperorLayoutNotOffered), errors.Is(err, game.ErrEmperorLayout):
 		status = http.StatusBadRequest
 	case errors.Is(err, game.ErrStartingLifeLocked), errors.Is(err, game.ErrFreeMulliganLocked),
 		errors.Is(err, game.ErrPlanechaseLocked), errors.Is(err, game.ErrVanguardLocked), errors.Is(err, game.ErrRanksLocked), errors.Is(err, game.ErrArchenemyLocked),
 		errors.Is(err, game.ErrTwoHeadedGiantLocked), errors.Is(err, game.ErrEmperorLocked),
+		errors.Is(err, game.ErrStarLocked),
 		// ADR 0222 §1: a format change the table's state refuses.
 		errors.Is(err, game.ErrFormatLocked), errors.Is(err, game.ErrFormatSeats),
 		errors.Is(err, game.ErrBestOfLocked),

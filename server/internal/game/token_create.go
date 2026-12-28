@@ -415,6 +415,13 @@ func (g *Game) createTokensWithTailLocked(spec TokenCreation, tail *tokenTail) e
 //
 // Caller must hold g.mu.
 func (g *Game) createTokensLocked(ev *ReplacementEvent) error {
+	if p := g.playerByIDLocked(ev.TokenController); p != nil && p.Eliminated {
+		// CR 800.4b: no token is created for a player who has left, so
+		// nothing replaces the creation, nothing sees one enter, and the
+		// caller's continuation hears that none was made.
+		g.clearReplacementEventLocked(ev.ID)
+		return g.abandonTokenCreationLocked(ev)
+	}
 	out, err := g.applyReplacementsLocked(ev)
 	if errors.Is(err, errReplacementPending) {
 		// A prompt is queued and the resume owns the creation now.
@@ -590,6 +597,7 @@ func (g *Game) mintTokenLocked(grp TokenGroup, controller uuid.UUID) Card {
 	// #1997: assigned, not inherited — a copy of a linked token is not
 	// linked, since the template is the copied token.
 	tok.CreatedWith = grp.CreatedWith
+	tok.settleRoomToken()
 	if grp.Entry.Tapped {
 		// Additive, not an assignment: a caller that pre-stamped
 		// Tapped on the template (the older idiom — Mary Read's
@@ -608,6 +616,7 @@ func (g *Game) mintTokenLocked(grp TokenGroup, controller uuid.UUID) Card {
 		kw = append(kw, grp.Entry.Keywords...)
 		tok.Keywords = kw
 	}
+	tok.spreadCopyExceptions()
 	for _, seat := range g.Seats {
 		tok.AddKnower(seat.ID)
 	}

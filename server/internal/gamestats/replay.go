@@ -18,28 +18,46 @@ import (
 // Each frame it yields carries only what the turn sampler reads: the
 // game's id, state and turn, the newest log Seq, each seat's hand, land
 // plays and elimination, and the battlefield's cards with their types,
-// costs, tap and combat state and mana abilities. Libraries, graveyards,
-// card text and the rest are skipped while decoding, which is most of a
-// frame's bytes (a four-seat game's replay is 150 MB or more).
+// costs, tap and combat state and mana abilities. Card text and the rest
+// are skipped while decoding, which is most of a frame's bytes (a
+// four-seat game's replay is 150 MB or more).
+//
+// The last frame before a seat leaves the game also carries every other
+// zone, libraries included: the only place that seat's whole deck can
+// still be read (departed.go). Those zones are kept undecoded for one
+// frame, until the next one says whether anyone left.
 func ReplayFrames(r io.Reader, gameID string) Frames {
 	return func(yield func(*protocol.GameView) bool) bool {
 		dec := json.NewDecoder(r)
-		var last string
-		n := 0
+		var (
+			last string
+			held *protocol.GameView // read, not yet yielded
+			rest leanView           // held's undecoded zones
+		)
+		flush := func() bool {
+			v := held
+			held = nil
+			return v == nil || yield(v)
+		}
 		for {
 			var snap leanSnapshot
 			if err := dec.Decode(&snap); err != nil {
-				return errors.Is(err, io.EOF) && n > 0 && last == "ended"
+				read := held != nil
+				return flush() && errors.Is(err, io.EOF) && read && last == "ended"
 			}
 			if gameID != "" && snap.Game.ID != gameID {
+				flush()
 				return false
 			}
-			n++
 			last = snap.Game.State
 			v := snap.Game.view()
-			if !yield(&v) {
+			if held != nil && len(leavers(held, &v)) > 0 {
+				rest.fill(held)
+			}
+			if !flush() {
 				return false
 			}
+			held, rest = &v, snap.Game
 		}
 	}
 }
@@ -74,6 +92,10 @@ type leanView struct {
 	Battlefield leanZone     `json:"battlefield"`
 	Turn        leanTurn     `json:"turn"`
 	Log         []leanLog    `json:"log"`
+
+	Stack     json.RawMessage `json:"stack"`
+	Exile     json.RawMessage `json:"exile"`
+	PhasedOut json.RawMessage `json:"phased_out"`
 }
 
 type leanTurn struct {
@@ -97,9 +119,14 @@ type leanPlayer struct {
 	Hand                leanZone `json:"hand"`
 	LandsPlayedThisTurn int      `json:"lands_played_this_turn"`
 	CantPlayLands       string   `json:"cant_play_lands"`
+
+	Library   json.RawMessage `json:"library"`
+	Graveyard json.RawMessage `json:"graveyard"`
+	Command   json.RawMessage `json:"command"`
 }
 
 type leanZone struct {
+	Count int        `json:"count"`
 	Cards []leanCard `json:"cards"`
 }
 
@@ -110,6 +137,9 @@ type leanCard struct {
 	Controller      string     `json:"controller"`
 	ScryfallID      string     `json:"scryfall_id"`
 	IsToken         bool       `json:"is_token"`
+	TokenCopy       bool       `json:"token_copy"`
+	IsCommander     bool       `json:"is_commander"`
+	IsCompanion     bool       `json:"is_companion"`
 	TypeLine        string     `json:"type_line"`
 	Tapped          bool       `json:"tapped"`
 	PhasedOut       bool       `json:"phased_out"`
@@ -154,11 +184,32 @@ func (v *leanView) view() protocol.GameView {
 	return out
 }
 
+// fill decodes the zones view left out onto out, which view made. A zone
+// that does not decode counts as cards the view does not list.
+func (v *leanView) fill(out *protocol.GameView) {
+	zone := func(raw json.RawMessage) protocol.ZoneView {
+		var z leanZone
+		if len(raw) == 0 {
+			return protocol.ZoneView{}
+		}
+		if err := json.Unmarshal(raw, &z); err != nil {
+			return protocol.ZoneView{Count: 1}
+		}
+		return protocol.ZoneView{Count: z.Count, Cards: cardViews(z.Cards)}
+	}
+	out.Stack, out.Exile, out.PhasedOut = zone(v.Stack), zone(v.Exile), zone(v.PhasedOut)
+	for i := range v.Seats {
+		p, o := &v.Seats[i], &out.Seats[i]
+		o.Library, o.Graveyard, o.Command = zone(p.Library), zone(p.Graveyard), zone(p.Command)
+	}
+}
+
 func cardViews(in []leanCard) []protocol.CardView {
 	out := make([]protocol.CardView, len(in))
 	for i, c := range in {
 		out[i] = protocol.CardView{InstanceID: c.InstanceID, Name: c.Name, Owner: c.Owner, Controller: c.Controller,
-			ScryfallID: c.ScryfallID, IsToken: c.IsToken, TypeLine: c.TypeLine, Tapped: c.Tapped, PhasedOut: c.PhasedOut,
+			ScryfallID: c.ScryfallID, IsToken: c.IsToken, TokenCopy: c.TokenCopy,
+			IsCommander: c.IsCommander, IsCompanion: c.IsCompanion, TypeLine: c.TypeLine, Tapped: c.Tapped, PhasedOut: c.PhasedOut,
 			SummoningSick: c.SummoningSick, AttackingTarget: c.AttackingTarget, ManaCost: c.ManaCost}
 		for _, m := range c.ManaAbilities {
 			out[i].ManaAbilities = append(out[i].ManaAbilities,

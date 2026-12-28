@@ -30,7 +30,8 @@ func init() {
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.DamageEachMatching(ctx, effects.Creature(), 4)
 		},
-		Activated: []effects.ActivatedAbility{effects.Cycling("{2}{R}")},
+		// #8705: the cycling row declares its cycle trigger's 1 damage to each creature too.
+		Activated: []effects.ActivatedAbility{effects.CycledPayoff(effects.Cycling("{2}{R}"), game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 1}})},
 		Triggered: []game.TriggeredAbility{
 			effects.Optional(
 				effects.InGraveyard(effects.On(game.EventCycle, effects.Self, "Slice and Dice — cycled: you may have it deal 1 damage to each creature",

@@ -10,8 +10,9 @@ import (
 // AllZonesSelfStatics are the card's statics on itself for the record: one
 // row a layer (a name in layer 3, keywords in layer 6, a base power and
 // toughness in layer 7b), each applying while the condition holds. They are
-// the card's own abilities, so the layer pass orders them by its timestamp
-// and a removal of its abilities (CR 613.1f) takes them.
+// the card's own abilities, so the layer pass orders them by its timestamp.
+// The record is one printed sentence, so a removal of its abilities (CR 613.1f)
+// leaves the parts in later layers than the first (CR 613.6, #9116).
 func AllZonesSelfStatics(s *game.AllZonesSelf) []game.StaticAbility {
 	self := func(target *game.Card, _ *game.Game, source *game.Card) bool {
 		return target.InstanceID == source.InstanceID && s.Holds(target)
@@ -53,5 +54,5 @@ func AllZonesSelfStatics(s *game.AllZonesSelf) []game.StaticAbility {
 			},
 		})
 	}
-	return out
+	return OnePrintedEffect(s.Text, out...)
 }

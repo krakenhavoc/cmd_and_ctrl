@@ -197,6 +197,8 @@ type crackMemoState struct {
 	// (opened_attack_memo.go).
 	openedBases []*openedBaseEntry
 	opened      []openedEntry
+	// tapKeeps is the crack-backs tapKeepExtra compares (tap_keep_memo.go).
+	tapKeeps *tapKeepMemo
 }
 
 // crackMemoInputs is what an answer reads besides its cards.

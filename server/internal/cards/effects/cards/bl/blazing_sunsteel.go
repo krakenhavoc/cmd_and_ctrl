@@ -53,6 +53,7 @@ func init() {
 			},
 			Targets:    effects.TargetAny(),
 			Key:        label,
+			Purpose:    effects.ForTargets(effects.ThatMuchDamageToTarget(0)), // #9418
 			AtBatchEnd: effects.ThatMuchDamage(),
 			Effect:     blazingSunsteelReflect,
 		}},

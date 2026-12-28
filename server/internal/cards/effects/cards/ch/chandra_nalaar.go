@@ -61,7 +61,7 @@ func init() {
 				Label:   "−8: Chandra Nalaar deals 10 damage to target player or planeswalker and each creature that player or that planeswalker's controller controls.",
 				Cost:    effects.LoyaltyCost(-8),
 				Targets: effects.TargetPlayerOrPlaneswalker(),
-				Purpose: effects.ForTargets(effects.DamageToTarget(0, 10)),
+				Purpose: effects.HittingUntargetedPermanents(effects.ForTargets(effects.DamageToTarget(0, 10))),
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
 					t, ok := effects.FirstLegalTarget(ctx)

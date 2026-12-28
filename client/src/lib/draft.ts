@@ -385,12 +385,29 @@ export interface CreateDraftInput {
   build_untimed?: boolean;
   /** The length of the draft's matches: 1 (the default) or 3. */
   best_of?: number;
+  /**
+   * The caller's own running draft this one may end although other people
+   * are in it: the id a `draft_running` refusal named, once they agreed.
+   */
+  replace?: string;
+}
+
+/** The running draft a refused create would have ended (#9237). */
+export interface DraftRunning {
+  id: string;
+  name: string;
+  /** How many people besides its creator are in it. */
+  others: number;
 }
 
 // ---- HTTP ----
 
 export const SERVER_FULL_CODE = "server_full";
 export const SET_NOT_DRAFTABLE_CODE = "set_not_draftable";
+/** A create that would end the caller's draft with other people in it. */
+export const DRAFT_RUNNING_CODE = "draft_running";
+/** The seat was good, and its draft went when the server restarted (#9238). */
+export const DRAFT_LOST_IN_RESTART_CODE = "draft_lost_in_restart";
 
 /** A refused draft request: the server's sentence, its status and its code. */
 export class DraftApiError extends Error {
@@ -398,6 +415,8 @@ export class DraftApiError extends Error {
     public status: number,
     message: string,
     public code?: string,
+    /** With DRAFT_RUNNING_CODE: the draft the create would have ended. */
+    public running?: DraftRunning,
   ) {
     super(message);
     this.name = "DraftApiError";
@@ -443,14 +462,16 @@ async function draftFetch(
   if (res.ok) return res;
   let message = `${res.status} ${res.statusText}`.trim();
   let code: string | undefined;
+  let running: DraftRunning | undefined;
   try {
-    const body = (await res.json()) as { error?: unknown; code?: unknown };
+    const body = (await res.json()) as { error?: unknown; code?: unknown; running?: DraftRunning };
     if (typeof body.error === "string" && body.error) message = body.error;
     if (typeof body.code === "string") code = body.code;
+    if (code === DRAFT_RUNNING_CODE && typeof body.running?.id === "string") running = body.running;
   } catch {
     // not JSON — keep the status line
   }
-  throw new DraftApiError(res.status, message, code);
+  throw new DraftApiError(res.status, message, code, running);
 }
 
 /** The caller's own session token, if they have one: who is asking. */
@@ -475,6 +496,7 @@ export async function createDraft(input: CreateDraftInput): Promise<DraftSession
   if (input.build_untimed) body.build_untimed = true;
   else if (input.build_seconds !== undefined) body.build_seconds = input.build_seconds;
   if (input.best_of === 3) body.best_of = 3;
+  if (input.replace) body.replace = input.replace;
   const res = await draftFetch("/draft", { method: "POST", body, token: signedInBearer() });
   return (await res.json()) as DraftSession;
 }

@@ -39,18 +39,12 @@ const edictDeathCap = 3
 // edictEngineCost is what an opponent's permanent spell c, cast by
 // caster, costs the bot in creatures through its edict-per-death rows.
 // Zero when c has none, the caster has no creature to die or the bot
-// has no creature to lose.
+// has no creature to lose. The bot's own is own_edict_engine.go.
 func (st *state) edictEngineCost(c *protocol.CardView, caster string) float64 {
 	if c == nil || c.Unimplemented || caster == st.me {
 		return 0
 	}
-	rows := 0
-	for i := range c.AbilityRows {
-		r := &c.AbilityRows[i]
-		if pp := r.Purpose; r.Kind == "triggered" && pp != nil && pp.DeathPayoff && isEdict(pp) {
-			rows++
-		}
-	}
+	rows := len(edictRows(c))
 	if rows == 0 {
 		return 0
 	}
@@ -70,14 +64,32 @@ func (st *state) edictEngineCost(c *protocol.CardView, caster string) float64 {
 			mine = append(mine, st.permanentValue(b))
 		}
 	}
-	n := rows * min(fodder, edictDeathCap) * (1 + extra)
-	if n == 0 || len(mine) == 0 {
-		return 0
-	}
 	sort.Float64s(mine)
+	return cheapestFrom(mine, 0, rows*min(fodder, edictDeathCap)*(1+extra))
+}
+
+// edictRows is the purposes of c's edict-per-death rows: triggered, a death
+// payoff and an untargeted removal (isEdict). None for an unimplemented card.
+func edictRows(c *protocol.CardView) []*protocol.PurposeView {
+	if c == nil || c.Unimplemented {
+		return nil
+	}
+	var out []*protocol.PurposeView
+	for i := range c.AbilityRows {
+		r := &c.AbilityRows[i]
+		if pp := r.Purpose; r.Kind == "triggered" && pp != nil && pp.DeathPayoff && isEdict(pp) {
+			out = append(out, pp)
+		}
+	}
+	return out
+}
+
+// cheapestFrom is what n edicts take from a seat whose creatures are worth
+// vals, cheapest first, once from edicts have taken theirs.
+func cheapestFrom(vals []float64, from, n int) float64 {
 	var v float64
-	for i := 0; i < n && i < len(mine); i++ {
-		v += mine[i]
+	for i := from; i < from+n && i < len(vals); i++ {
+		v += vals[i]
 	}
 	return v
 }

@@ -18,7 +18,7 @@ var OldB034DiscerningTasteTake = RegisterTake("choose-cards/old-b034-discerning-
 // oldB034DiscerningTasteRest is "put the rest into your graveyard. You gain
 // life equal to the greatest power among creature cards put into your
 // graveyard this way": the creature cards that reached the graveyard are
-// counted, by the power they print.
+// counted, by the power they print or a `*`'s own ability gives (CR 208.2a).
 func oldB034DiscerningTasteRest(g *game.Game, res TakeFromLibraryResult) error {
 	if err := RestIntoGraveyard(g, res.Rest); err != nil {
 		return err
@@ -33,9 +33,7 @@ func oldB034DiscerningTasteRest(g *game.Game, res TakeFromLibraryResult) error {
 		if !ok || !c.IsCreature() || IsToken(c) {
 			continue
 		}
-		if c.Power > greatest {
-			greatest = c.Power
-		}
+		greatest = max(greatest, g.PowerAnywhereForEffect(c))
 	}
 	if greatest <= 0 {
 		return nil

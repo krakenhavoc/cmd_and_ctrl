@@ -71,3 +71,19 @@ func TestRankPodOrdersByWinRateThenPlaceThenGames(t *testing.T) {
 		t.Errorf("unranked %+v, want close (4 games) first", rest)
 	}
 }
+
+// #9022: two members who won together, or lost together, did not beat
+// each other, whoever's id comes first.
+func TestHeadToHeadNeverCountsAGameWonOrLostTogether(t *testing.T) {
+	got := FoldPod([]string{"a", "b"}, []PodSeat{
+		podSeat("g1", "a", ResultWin, 1, 4, 1, KindConcession), podSeat("g1", "b", ResultWin, 1, 4, 3, KindConcession),
+		podSeat("g2", "a", ResultLoss, 3, 4, 1, KindConcession), podSeat("g2", "b", ResultLoss, 3, 4, 3, KindConcession),
+		podSeat("g3", "a", ResultLoss, 2, 4, 1, KindConcession), podSeat("g3", "b", ResultWin, 1, 4, 2, KindConcession),
+	})
+	if len(got.HeadToHead) != 1 {
+		t.Fatalf("head to head %+v", got.HeadToHead)
+	}
+	if h := got.HeadToHead[0]; h.Games != 3 || h.AWins != 0 || h.BWins != 1 || h.Others != 2 {
+		t.Errorf("head to head %+v, want 3 games, b ahead 1 to 0, 2 others", h)
+	}
+}

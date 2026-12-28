@@ -32,7 +32,15 @@ export interface SetupBot {
  * body. A setup saved before a setting existed leaves it out: one with no
  * `format` is a Commander setup (ADR 0222 §1).
  */
-export type SetupSettings = Partial<TableSettingsView>;
+export type SetupSettings = Partial<TableSettingsView> & {
+  /**
+   * An Emperor table's layout (CR 809.6, ADR 0250 §12). The server saves
+   * it in every setup but the lobby offers only two teams of three, so a
+   * table's view does not carry it.
+   */
+  emperor_team_size?: number;
+  emperor_teams?: number;
+};
 
 /** A remembered setup, as GET /me/setup serves it. */
 export interface TableSetup {
@@ -95,7 +103,7 @@ type SettingLine = "quiet" | { group: "options" | "rules"; say: (s: SetupSetting
 const option = (say: (s: SetupSettings) => string): SettingLine => ({ group: "options", say });
 const rule = (say: (s: SetupSettings) => string): SettingLine => ({ group: "rules", say });
 
-export const SETUP_LINES: Record<keyof TableSettingsView, SettingLine> = {
+export const SETUP_LINES: Record<keyof Required<SetupSettings>, SettingLine> = {
   // ADR 0222 §1: a setup of another format says so first, and its
   // starting life is compared with that format's.
   format: option((s) => {
@@ -105,6 +113,7 @@ export const SETUP_LINES: Record<keyof TableSettingsView, SettingLine> = {
   best_of: option((s) => matchLengthChip(s.best_of)),
   two_headed_giant: option((s) => (s.two_headed_giant ? L.twoHeadedGiantSetting : "")),
   emperor: option((s) => (s.emperor ? L.emperorSetting : "")),
+  star: option((s) => (s.star ? L.starSetting : "")),
   planechase: option((s) => (s.planechase ? L.planechaseSetting : "")),
   archenemy: option((s) => (s.archenemy ? L.archenemySetting : "")),
   vanguard: option((s) => (s.vanguard ? L.vanguardSetting : "")),
@@ -131,6 +140,10 @@ export const SETUP_LINES: Record<keyof TableSettingsView, SettingLine> = {
     const n = s.free_mulligans ?? 0;
     return n > 0 ? `${n} free mulligan${n === 1 ? "" : "s"}` : "";
   }),
+  // ADR 0250 §12: larger Emperor teams aren't offered yet, so a setup
+  // holds only the default layout, which says nothing.
+  emperor_team_size: "quiet",
+  emperor_teams: "quiet",
   undo_limit: "quiet",
   undo_scope: "quiet",
   away_after: "quiet",

@@ -35,8 +35,8 @@ func init() {
 		OracleID:     "d4e2b541-31b6-4bcb-a28a-d897deb91484",
 		Name:         "Ezio, Brash Novice",
 		Completeness: effects.CompletenessFull,
-		Static: []game.StaticAbility{
-			{
+		Static: effects.OnePrintedEffect("As long as Ezio has two or more counters on it, it has first strike and is an Assassin in addition to its other types.",
+			game.StaticAbility{
 				Label:     "As long as Ezio has two or more counters on it, it has first strike.",
 				Layer:     game.Layer6Ability,
 				AppliesTo: twoCounters,
@@ -44,7 +44,7 @@ func init() {
 					effects.AppendKeywordsTo(c, []string{"first strike"})
 				},
 			},
-			{
+			game.StaticAbility{
 				Label:     "As long as Ezio has two or more counters on it, it is an Assassin in addition to its other types.",
 				Layer:     game.Layer4Type,
 				AppliesTo: twoCounters,
@@ -54,7 +54,7 @@ func init() {
 					}
 				},
 			},
-		},
+		),
 		Triggered: []game.TriggeredAbility{
 			effects.WheneverThisAttacks("Ezio, Brash Novice — put a +1/+1 counter on it",
 				effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1})),

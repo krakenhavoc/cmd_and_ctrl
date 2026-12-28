@@ -26,6 +26,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "93a04ce0-9b8e-4d69-82bf-d4c89a9856a9",
 		Name:         "Killer's Mask",
+		Purpose:      game.Purpose{FaceDown: 1},
 		Completeness: effects.CompletenessFull,
 		Static:       []game.StaticAbility{effects.GrantToAttached("menace")},
 		Triggered: []game.TriggeredAbility{

@@ -18,7 +18,7 @@ import {
   TABLE_ERROR_NOTICE,
   type Session,
 } from "./session";
-import { REWIND_NOTICE } from "./connectionBanner";
+import { REWIND_NOTICE, UNANSWERED_ERROR_CODE, UNANSWERED_MESSAGE } from "./connectionBanner";
 import { PROTOCOL_VERSION } from "./protocol";
 
 // Cover for #518: a deploy must not disconnect the table permanently.
@@ -334,6 +334,45 @@ describe("#3047 — dead server heartbeat", () => {
     expect(get(client.status)).toBe("connected");
   });
 
+  it("never drops a quiet socket it has not pinged, however the timer lands", () => {
+    const { socket } = connected();
+    const pong = () => socket.emit("message", { data: JSON.stringify({ kind: "activity" }) });
+
+    // A frame just after the connection opens: the first beat is a hair
+    // under the interval, so it sends nothing.
+    vi.advanceTimersByTime(2);
+    pong();
+    vi.advanceTimersByTime(4_998);
+    expect(pings(socket)).toHaveLength(0);
+    // The second runs a few milliseconds late, ten seconds after the frame.
+    vi.setSystemTime(Date.now() + 5);
+    vi.advanceTimersByTime(5_000);
+    expect(socket.closeCode).toBeNull();
+    expect(pings(socket)).toHaveLength(1);
+
+    // The server is gone: the unanswered ping still ends it a beat later.
+    vi.advanceTimersByTime(5_000);
+    expect(socket.closeCode).toBe(4002);
+  });
+
+  it("gives the pong another beat when a busy page held the heartbeat up", () => {
+    const { socket } = connected();
+    vi.advanceTimersByTime(5_000);
+    expect(pings(socket)).toHaveLength(1);
+
+    // The page was blocked for three seconds, and the pong is still in the queue.
+    vi.setSystemTime(Date.now() + 3_000);
+    vi.advanceTimersByTime(5_000);
+    expect(socket.closeCode).toBeNull();
+    socket.emit("message", { data: JSON.stringify({ kind: "activity" }) });
+    vi.advanceTimersByTime(5_000);
+    expect(socket.closeCode).toBeNull();
+
+    // With no pong at all it is dropped on the next beat that is on time.
+    vi.advanceTimersByTime(10_000);
+    expect(socket.closeCode).toBe(4002);
+  });
+
   it("keeps heartbeat ping and pong traffic out of the protocol log", () => {
     const { client, socket } = connected();
 
@@ -421,7 +460,7 @@ describe("#518 — close 1000 stays terminal", () => {
 
     vi.advanceTimersByTime(LADDER_MS);
     expect(FakeSocket.opened).toHaveLength(1);
-    expect(get(client.status)).toBe("disconnected");
+    expect(get(client.status)).toBe("session_ended");
   });
 });
 
@@ -432,7 +471,7 @@ describe('#2785 — close 1000 "removed from table"', () => {
     closeFrom(socket, CLOSE_NORMAL, "removed from table");
 
     expect(get(removedNotice)).toBe(REMOVED_NOTICE);
-    expect(get(client.status)).toBe("disconnected");
+    expect(get(client.status)).toBe("removed");
     vi.advanceTimersByTime(LADDER_MS);
     expect(FakeSocket.opened).toHaveLength(1);
   });
@@ -452,7 +491,7 @@ describe("ADR 0244 — close 1000 after a server error at the table", () => {
     closeFrom(socket, CLOSE_NORMAL, "table closed after a server error");
 
     expect(get(removedNotice)).toBe(TABLE_ERROR_NOTICE);
-    expect(get(client.status)).toBe("disconnected");
+    expect(get(client.status)).toBe("table_missing");
     vi.advanceTimersByTime(LADDER_MS);
     expect(FakeSocket.opened).toHaveLength(1);
     removedNotice.set("");
@@ -749,6 +788,89 @@ describe("#8774: a pass names the snapshot it was decided on", () => {
   });
 });
 
+describe("an action the socket died with", () => {
+  const snap = (seq: number, generation = 1): { data: string } => ({
+    data: JSON.stringify({
+      v: PROTOCOL_VERSION,
+      kind: "snapshot",
+      id: "s",
+      payload: { seq, generation, game: minimalView(1) },
+    }),
+  });
+  const reply = (kind: string, id: string, payload: unknown): { data: string } => ({
+    data: JSON.stringify({ v: PROTOCOL_VERSION, kind, id, payload }),
+  });
+  // seated is a client with a board on screen, at seq 7.
+  function seated(): { client: GameClient; socket: FakeSocket } {
+    const c = connected();
+    c.socket.emit("message", snap(7));
+    return c;
+  }
+  function reconnect(socket: FakeSocket): FakeSocket {
+    closeFrom(socket, CLOSE_ABNORMAL);
+    vi.advanceTimersByTime(1_000);
+    const next = lastSocket();
+    expect(next).not.toBe(socket);
+    next.emit("open", {});
+    return next;
+  }
+
+  it("is named with the first snapshot after the reconnect, and the player is told", () => {
+    const { client, socket } = seated();
+    const id = client.sendAction("draw_card")!;
+    const next = reconnect(socket);
+    expect(get(client.droppedFrames)).toBeNull();
+    expect(client.awaitingAnswer(id)).toBe(true);
+    next.emit("message", snap(7));
+    expect([...get(client.droppedFrames)!]).toEqual([id]);
+    expect(client.awaitingAnswer(id)).toBe(false);
+    expect(get(client.lastError)).toMatchObject({
+      code: UNANSWERED_ERROR_CODE,
+      message: UNANSWERED_MESSAGE,
+      replyTo: id,
+    });
+    client.disconnect();
+  });
+
+  it("says nothing about one the server acked or refused", () => {
+    const { client, socket } = seated();
+    const acked = client.sendAction("draw_card")!;
+    const refused = client.sendAction("cast_spell")!;
+    socket.emit("message", snap(8));
+    socket.emit("message", reply("ack", acked, { seq: 8, generation: 1 }));
+    socket.emit("message", reply("error", refused, { code: "bad_request", message: "no" }));
+    client.lastError.set(null);
+    reconnect(socket).emit("message", snap(8));
+    expect(get(client.droppedFrames)!.size).toBe(0);
+    expect(get(client.lastError)).toBeNull();
+    client.disconnect();
+  });
+
+  it("names what the client sends again by itself without telling the player", () => {
+    const { client, socket } = seated();
+    const pass = client.sendAction("pass_priority", "p-1", undefined, "why", 7)!;
+    const pref = client.sendAction("set_auto_answers", "p-1", { rules: [] })!;
+    const deck = client.sendAction("set_match_deck", "p-1", { main: [] })!;
+    const first = client.sendAction("choose_play_first", "p-1", { play_first: false })!;
+    reconnect(socket).emit("message", snap(7));
+    expect([...get(client.droppedFrames)!]).toEqual([pass, pref, deck, first]);
+    expect(get(client.lastError)).toBeNull();
+    client.disconnect();
+  });
+
+  it("keeps it through a socket that dropped before its first snapshot", () => {
+    const { client, socket } = seated();
+    const id = client.sendAction("draw_card")!;
+    const second = reconnect(socket);
+    closeFrom(second, CLOSE_ABNORMAL);
+    vi.advanceTimersByTime(2_000);
+    lastSocket().emit("open", {});
+    lastSocket().emit("message", snap(7));
+    expect([...get(client.droppedFrames)!]).toEqual([id]);
+    client.disconnect();
+  });
+});
+
 // minimalView is just enough of a GameView for the "did it get
 // rendered" checks below to read something back — the shape of the
 // board is not what #523 is about. Untyped on purpose (mirrors
@@ -822,6 +944,28 @@ describe("#523 — restore generation", () => {
     socket.emit("message", { data: snapshotFrame(75, 2) });
 
     expect(get(client.lastSeq)).toBe(75);
+    expect(get(client.rewindNotice)).toBeNull();
+  });
+
+  it("fires the toast when others have played past the seq this client held", () => {
+    const { client, socket } = connected();
+    const frame = (seq: number, generation: number, restored_seq: number) =>
+      JSON.stringify({
+        v: PROTOCOL_VERSION,
+        kind: "snapshot",
+        id: "frame-" + seq,
+        payload: { seq, generation, restored_seq, game: minimalView(seq) },
+      });
+
+    // Held 50; the server came back at 45 and is at 60 by now.
+    socket.emit("message", { data: snapshotFrame(50, 1) });
+    socket.emit("message", { data: frame(60, 2, 45) });
+    expect(get(client.lastSeq)).toBe(60);
+    expect(get(client.rewindNotice)?.message).toBe(REWIND_NOTICE);
+
+    // Came back at exactly what this client had: nothing was lost.
+    client.rewindNotice.set(null);
+    socket.emit("message", { data: frame(70, 3, 60) });
     expect(get(client.rewindNotice)).toBeNull();
   });
 
@@ -900,5 +1044,70 @@ describe("ADR 0162 — the visibility frame", () => {
     const next = lastSocket();
     next.emit("open", {});
     expect(visibility(next)).toEqual([false]);
+  });
+});
+
+describe("#9317: the page that passes for a seat open more than once", () => {
+  const said = (socket: FakeSocket) =>
+    socket.sent
+      .map((wire) => JSON.parse(wire))
+      .filter((f) => f.kind === "visibility")
+      .map((f) => f.payload);
+  const seatUse = (here: boolean) => ({
+    data: JSON.stringify({ v: PROTOCOL_VERSION, kind: "seat_use", id: "", payload: { here } }),
+  });
+
+  it("passes until told otherwise, and sends nothing more for its clicks", () => {
+    stubDocument();
+    const { client, socket } = connected();
+    expect(get(client.usedElsewhere)).toBe(false);
+    expect(client.noteUse()).toBe(false);
+    const frames = said(socket);
+    expect(frames).toHaveLength(1);
+    expect(frames[0].tab).toBeTruthy();
+    // Nobody had used the page when it connected.
+    expect(frames[0]).not.toHaveProperty("idle_ms");
+  });
+
+  it("stops when told, and takes over at once on a click or key", () => {
+    stubDocument();
+    const { client, socket } = connected();
+    socket.emit("message", seatUse(false));
+    expect(get(client.usedElsewhere)).toBe(true);
+
+    expect(client.noteUse()).toBe(true);
+    expect(get(client.usedElsewhere)).toBe(false);
+    client.sendAction("pass_priority");
+    const last = socket.sent.slice(-2).map((wire) => JSON.parse(wire));
+    expect(last.map((f) => f.kind)).toEqual(["visibility", "action"]);
+    expect(last[0].payload).toMatchObject({ visible: true, idle_ms: 0 });
+    expect(client.noteUse()).toBe(false);
+  });
+
+  it("redials under the same name, says how long ago it was used, and starts as the one", () => {
+    stubDocument();
+    const { client, socket } = connected();
+    socket.emit("message", { data: snapshotFrame(5, 1) });
+    client.noteUse();
+    vi.advanceTimersByTime(3_000);
+    socket.emit("message", seatUse(false));
+    closeFrom(socket, CLOSE_ABNORMAL);
+    vi.advanceTimersByTime(LADDER_MS);
+    const next = lastSocket();
+    next.emit("open", {});
+    const [frame] = said(next);
+    expect(frame.tab).toBe(said(socket)[0].tab);
+    expect(frame.idle_ms).toBeGreaterThanOrEqual(3_000);
+    // The old answer stands until the board is live again: the server
+    // sends nothing to a page that is the only one left.
+    expect(get(client.usedElsewhere)).toBe(true);
+    next.emit("message", { data: snapshotFrame(6, 1) });
+    expect(get(client.usedElsewhere)).toBe(false);
+  });
+
+  it("gives each page its own name", () => {
+    stubDocument();
+    const a = said(connected().socket)[0].tab;
+    expect(said(connected().socket)[0].tab).not.toBe(a);
   });
 });

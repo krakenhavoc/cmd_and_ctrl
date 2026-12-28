@@ -153,7 +153,7 @@ func OldB621ExileTargetCreatureCardItDealsItsPower(g *game.Game, item *game.Stac
 	}
 	power := 0
 	if c, found := g.LookupCardForEffect(id); found {
-		power = c.CurrentPower()
+		power = max(g.PowerAnywhereForEffect(c), 0)
 	}
 	if err := (ExileTarget{Target: id}).Apply(ctx); err != nil {
 		return err

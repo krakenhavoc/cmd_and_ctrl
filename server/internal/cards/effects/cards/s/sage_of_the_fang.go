@@ -33,7 +33,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{
 			effects.Renew("{3}{G}", "Put a +1/+1 counter on target creature, then double the number of +1/+1 counters on that creature.",
-				effects.TargetCreature("target creature"), func(g *game.Game, item *game.StackItem) error {
+				effects.Beneficial(effects.TargetCreature("target creature")), func(g *game.Game, item *game.StackItem) error {
 					return effects.B34PutCounterThenDoubleCounters(effects.NewContext(g, item))
 				}),
 		},

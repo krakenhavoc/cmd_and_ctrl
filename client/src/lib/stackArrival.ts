@@ -86,7 +86,8 @@ export interface ArrivalInput {
   log?: readonly { seq: number }[] | undefined;
 }
 
-function highestSeq(log: readonly { seq: number }[] | undefined): number {
+/** The log's highest seq. It falls only when an undo puts back an earlier state. */
+export function highestSeq(log: readonly { seq: number }[] | undefined): number {
   let top = 0;
   for (const e of log ?? []) if (e.seq > top) top = e.seq;
   return top;

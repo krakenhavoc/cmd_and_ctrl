@@ -30,6 +30,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}, {T}, Discard your hand: Counter target noncreature spell.",
+			Purpose: effects.ForTargets(effects.CountersTarget(0)),
 			Cost:    effects.Plus(effects.ManaCost("{2}"), effects.TapCost(), effects.DiscardYourHand()),
 			Targets: effects.TargetSpell("target noncreature spell", effects.Noncreature()),
 			Effect: func(g *game.Game, item *game.StackItem) error {

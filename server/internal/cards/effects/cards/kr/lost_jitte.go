@@ -83,7 +83,7 @@ func init() {
 					effects.ModeDoing("Put a +1/+1 counter on equipped creature.",
 						nil,
 						func(item *game.StackItem, ctx *effects.Context, _ int) error {
-							host, ok := effects.B43AttachedCreature(ctx.Game, item.SourceCardID)
+							host, ok := effects.B43AttachedCreature(ctx.Game, item)
 							if !ok {
 								return nil
 							}

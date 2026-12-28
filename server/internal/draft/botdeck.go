@@ -1,6 +1,7 @@
 package draft
 
 import (
+	"slices"
 	"sort"
 	"strings"
 )
@@ -192,7 +193,7 @@ func fillSplash(chosen, rest []rated, x, y, splash int) ([]rated, int) {
 			if splash < 0 || taken >= SplashCards || len(chosen) >= DeckSpells {
 				break
 			}
-			if !inDeck[c.c.ID] && onlyIn(c, x, y, splash) && pips(c.c.ManaCost)[splash] <= 1 && c.r >= RatingPlayable {
+			if !inDeck[c.c.ID] && onlyIn(c, x, y, splash) && pips(c.c.ManaCost, x, y, splash)[splash] <= 1 && c.r >= RatingPlayable {
 				chosen = append(chosen, c)
 				taken++
 			}
@@ -204,8 +205,13 @@ func fillSplash(chosen, rest []rated, x, y, splash int) ([]rated, int) {
 	return chosen, splash
 }
 
-// onlyIn reports whether every colour of the card is one of these.
+// onlyIn reports whether a deck of these colours can cast the card: every
+// colour of it is one of them, or its cost is hybrid and they pay each
+// symbol (#9450).
 func onlyIn(c rated, allowed ...int) bool {
+	if len(c.colours) > 1 && hybridPaidBy(c.c.ManaCost, allowed) {
+		return true
+	}
 	for _, col := range c.colours {
 		ok := false
 		for _, a := range allowed {
@@ -231,11 +237,7 @@ func bestColours(sorted []rated) (int, int) {
 			var cands []rated
 			coloured := false
 			for _, c := range sorted {
-				ok := true
-				for _, col := range c.colours {
-					ok = ok && (col == x || col == y)
-				}
-				if ok && c.r >= RatingPlayable {
+				if onlyIn(c, x, y) && c.r >= RatingPlayable {
 					cands = append(cands, c)
 					coloured = coloured || len(c.colours) > 0
 				}
@@ -289,7 +291,7 @@ func creatureSplash(rest []rated, x, y, n int) (int, []rated) {
 			if len(cards) == n {
 				break
 			}
-			if len(c.colours) > 0 && onlyIn(c, x, y, z) && c.body() && pips(c.c.ManaCost)[z] <= 1 && c.r >= RatingPlayable {
+			if len(c.colours) > 0 && onlyIn(c, x, y, z) && c.body() && pips(c.c.ManaCost, x, y, z)[z] <= 1 && c.r >= RatingPlayable {
 				cards = append(cards, c)
 				total += c.r
 			}
@@ -313,11 +315,7 @@ func bestSplash(rest []rated, x, y int) int {
 			if n == SplashCards {
 				break
 			}
-			only := len(c.colours) > 0
-			for _, col := range c.colours {
-				only = only && (col == x || col == y || col == z)
-			}
-			if only && pips(c.c.ManaCost)[z] <= 1 && c.r >= RatingPlayable {
+			if len(c.colours) > 0 && onlyIn(c, x, y, z) && pips(c.c.ManaCost, x, y, z)[z] <= 1 && c.r >= RatingPlayable {
 				total += c.r
 				n++
 			}
@@ -409,10 +407,17 @@ func averageManaValue(cs []rated) float64 {
 	return float64(total) / float64(len(cs))
 }
 
-// pips counts the coloured mana symbols of a printed cost, by colour. A
-// hybrid symbol counts half for each of its colours.
-func pips(cost string) [5]float64 {
-	var out [5]float64
+// costSymbol is one mana symbol of a printed cost that names a colour.
+type costSymbol struct {
+	// colours are the ones that pay it: two for a hybrid symbol.
+	colours []int
+	// generic reports a {2/W}, which two generic mana also pays.
+	generic bool
+}
+
+// costSymbols is the coloured symbols of a printed cost, in order.
+func costSymbols(cost string) []costSymbol {
+	var out []costSymbol
 	for {
 		open := strings.IndexByte(cost, '{')
 		if open < 0 {
@@ -422,17 +427,60 @@ func pips(cost string) [5]float64 {
 		if end < 0 {
 			return out
 		}
-		var cols []int
+		var sym costSymbol
 		for _, part := range strings.Split(cost[open+1:open+end], "/") {
 			if i := colourIndex(part); i >= 0 {
-				cols = append(cols, i)
+				sym.colours = append(sym.colours, i)
+			} else if part == "2" {
+				sym.generic = true
 			}
 		}
-		for _, i := range cols {
-			out[i] += 1 / float64(len(cols))
+		if len(sym.colours) > 0 {
+			out = append(out, sym)
 		}
 		cost = cost[open+end+1:]
 	}
+}
+
+// hybridPaidBy reports whether a cost has a hybrid symbol and mana of
+// these colours pays every coloured symbol of it (CR 107.4e). One {2/W}
+// may go to generic mana, a mana dearer; with two the card costs too much
+// more to count as castable.
+func hybridPaidBy(cost string, allowed []int) bool {
+	hybrid, dear := false, 0
+	for _, sym := range costSymbols(cost) {
+		hybrid = hybrid || sym.generic || len(sym.colours) > 1
+		switch {
+		case slices.ContainsFunc(sym.colours, func(i int) bool { return slices.Contains(allowed, i) }):
+		case sym.generic:
+			dear++
+		default:
+			return false
+		}
+	}
+	return hybrid && dear <= 1
+}
+
+// pips counts the coloured mana symbols of a printed cost, by colour. A
+// hybrid symbol counts for the colours of `deck` that pay it, in equal
+// parts, or for each of its colours when the deck has none of them.
+func pips(cost string, deck ...int) [5]float64 {
+	var out [5]float64
+	for _, sym := range costSymbols(cost) {
+		var paid []int
+		for _, i := range sym.colours {
+			if slices.Contains(deck, i) {
+				paid = append(paid, i)
+			}
+		}
+		if len(paid) == 0 {
+			paid = sym.colours
+		}
+		for _, i := range paid {
+			out[i] += 1 / float64(len(paid))
+		}
+	}
+	return out
 }
 
 // splitLands divides n basic lands between the deck's colours by the
@@ -442,7 +490,7 @@ func pips(cost string) [5]float64 {
 func splitLands(chosen []rated, n int, basics BasicLands, x, y, splash int) map[string]int {
 	var weight [5]float64
 	for _, c := range chosen {
-		p := pips(c.c.ManaCost)
+		p := pips(c.c.ManaCost, x, y, splash)
 		for i := range 5 {
 			weight[i] += p[i]
 		}

@@ -372,6 +372,13 @@ type ManaConfig struct {
 	// arena's `heuristic-nooneshotcasts`, Lotus Petal's cast is below a
 	// pass. On in DefaultConfig; off in BaselineConfig.
 	PriceOneShotCasts bool
+	// PriceExiledOneShots widens PriceOneShotCasts to a mana ability
+	// that exiles its source and to a card whose only static row says it
+	// enters tapped (one_shot_exile.go, #8839): Abyssal Lotus. Off, the
+	// arena's `heuristic-without:PriceExiledOneShots`, its cast is charged
+	// the card and stays below a pass. On in DefaultConfig; off in
+	// BaselineConfig.
+	PriceExiledOneShots bool
 	// PriceResolutionMana prices an activation of a row of the bot's own
 	// that declares the mana it adds on one numbered resolution this turn
 	// (Purpose.ResolutionMana, #4980, resolution_mana.go): Soulbright
@@ -578,6 +585,15 @@ type ManaConfig struct {
 	// `heuristic-without:SinkBeforeXSpell`) Stonecoil Serpent for X=8
 	// took the mana of Bristly Bill's doubling of the team's counters.
 	SinkBeforeXSpell bool
+	// KillSinkFirst lets a mana sink priced at LethalBonus or more
+	// compete with the window's other moves on equal terms instead of
+	// waiting until nothing else clears its bar (SinkManaLast), and puts
+	// it in the best single move the turn plan must beat. Off (the
+	// baseline and `heuristic-without:KillSinkFirst`) Thassa's
+	// unblockable on a lethal Hakbal (+50) lost to a Genesis Hydra (+5)
+	// that spent the mana, and Captivating Crew's steal waited behind an
+	// Arcane Signet (kill_sink.go, #7848, judged59).
+	KillSinkFirst bool
 }
 
 // manaDefaults sets the shipped values.
@@ -666,6 +682,8 @@ func manaDefaults(c *ManaConfig) {
 	c.CrackOneShots = true
 	// #6666: a one-shot permanent's cast keeps its card.
 	c.PriceOneShotCasts = true
+	// #8839: and one whose mana ability exiles it (Abyssal Lotus).
+	c.PriceExiledOneShots = true
 	// #4980: Soulbright Seeker's third resolution, priced by the
 	// mana it returns when the hand can spend it.
 	c.PriceResolutionMana = true
@@ -718,6 +736,8 @@ func manaDefaults(c *ManaConfig) {
 	c.TakeKeepsCrackMana = true
 	// data114: a sink worth more goes before the X spell.
 	c.SinkBeforeXSpell = true
+	// #7848: a sink priced at a kill is not taken last.
+	c.KillSinkFirst = true
 }
 
 // manaBaseline turns off what BaselineConfig leaves out.
@@ -777,6 +797,7 @@ func manaBaseline(c *ManaConfig) {
 	c.CleanupRockKeepsHold = false
 	c.CrackOneShots = false
 	c.PriceOneShotCasts = false
+	c.PriceExiledOneShots = false
 	// #4980: a row's mana on its nth resolution was not priced.
 	c.PriceResolutionMana = false
 	// #5085: every sacrificed mana rock cost its board value.
@@ -802,4 +823,5 @@ func manaBaseline(c *ManaConfig) {
 	c.IdleRockPaysKicker = false
 	c.TakeKeepsCrackMana = false
 	c.SinkBeforeXSpell = false
+	c.KillSinkFirst = false
 }

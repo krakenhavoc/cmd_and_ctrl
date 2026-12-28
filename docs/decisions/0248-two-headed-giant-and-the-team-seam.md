@@ -103,8 +103,22 @@ Priority still passes seat by seat in turn order. All four seats passing in succ
 In combat:
 - A teammate is never a legal attack target, and nor are their planeswalkers or the battles they protect (`canAttackTargetLocked`, `AttackTargetsForEffect`; CR 805.10a).
 - The teammate's creatures join the active seat's declaration. The declaration verb has always taken each creature's own controller, so the team has one combined attack (805.10b).
-- The active seat's pass in declare attackers hands the open declaration to its teammate, who is offered its own creatures' attacks; the teammate's pass ends it, with the checkpoint and the lock-in (805.10b, #8618, `attackDeclarationHandsToTeammateLocked`). The active seat's own attack requirements are still judged at its pass. Before #8618 the active seat's pass ended the declaration, so once it had attacked, its teammate could not.
+- The active seat's pass in declare attackers hands the open declaration to its teammate, who is offered its own creatures' attacks (805.10b, #8618). Before #8618 the active seat's pass ended the declaration, so once it had attacked, its teammate could not.
+- *(#9339)* The combined attack is announced once, when both players have declared (805.10b, 508.2b; `team_attack_declaration.go`). #8618 covered only attackers declared one at a time: the page sends the whole attack as one `declare_attackers`, which was announced, and so closed, on the spot.
+  - While a teammate still has an attack to make, the first player's attackers are staged: tapped and attacking, attack tax paid, but with no `EventAttack`, no trigger, and exert and enlist not yet paid. Until they pass, the first player may add attackers or take one back. After it, their half is done.
+  - The teammate's `declare_attackers`, or their pass, ends the declaration. Both players' attacks go out in one batch, and the active seat gets priority over the triggers (508.2). "Attacks alone" (506.5) and the attack limits count both players' creatures.
+  - A teammate with no attack to make (nothing untapped, or Silent Arbiter's one slot is used) isn't waited for: the first player's attack is announced at once.
+  - **Why not announce the first player's attack early and let the teammate add to it?** The first player's triggers would resolve, and the other team could respond, before the teammate had declared. Exalted would also trigger for an attack that turns out not to be alone.
+  - Each player's own requirements (508.1d) and "can't attack with an odd number" are judged at their own pass. "Can't attack alone" is judged over the team at the end. A first player's lone creature that no teammate joins is taken out, as a lone blocker is (#9159), and the teammate isn't made to attack for it.
+  - The hand-over finds the teammate by team. With the turn order reversed the next seat is an opponent, so the teammate used to be passed over.
+  - Nothing new is stored. Who is still to declare follows from the priority holder and the board, so a restore point or an undo half-way resumes there.
+  - Under Master Warcraft's kind of effect (`declaration_control.go`) the declaration still covers the active seat's creatures only.
 - Either defending player may block a creature attacking either of them, or a planeswalker or battle of theirs (805.10d, `defendsAgainstLocked`). The same predicate decides who still owes a block declaration and what a "must block" requirement reads.
+- *(#9085)* The team's blocks are announced together (805.10d). A defending player who finishes first can't block any more, but their blocks, `EventBlockersDeclared` and `EventAttacksUnblocked` wait in `Game.blocksHeld` until their teammate finishes. Until then no attacker reads as blocked or unblocked, so Coveted Jewel doesn't trigger on an attacker the teammate goes on to block. Both players' blocks are announced first, then each player's events, still naming that player.
+- *(#9159)* The combined block is legal, or not, as a whole (805.10d, 509.1b). A teammate's blocker is company for "can't block alone", Orcish Conscripts and Okk (`block_not_alone.go`).
+  - A creature short of company may be declared, and its controller may finish, while a teammate who is still declaring has a creature that could supply it. When that teammate finishes without doing so, the creature is taken out before anything is announced. If its controller is still declaring, they may block some other way.
+  - A lone blocker about to be taken out obeys no requirement, so the last player to finish may owe the block instead.
+  - Not covered: one creature from each player on a menace attacker. The first is refused with `too_few_blockers`, because an incomplete count is never staged.
 - "The defending player" of an attacker stays the player it attacks (805.10e), which is what `defendingPlayerForAttackerLocked` already returns.
 
 **Slice 2c** *(amendment, 2026-12-27, lane var2hg8, #8521)*. It closes the gaps this section used to list:
@@ -113,11 +127,13 @@ In combat:
   - A teammate's "at the beginning of your upkeep" now triggers. So do suspend's tick, the initiative, the monarch's draw, rad counters and a delayed "your next upkeep", and every active player's `UpkeepsBegun` rises.
   - On a repeat event, an ability that already triggered on an earlier event of the same step does not trigger again. The exception is an ability whose "each player's" or "each opponent's" paragraph refers to "that player" or "that opponent", read from its rules text. So Howling Mine triggers once for each player of the active team, and Baleful Force triggers once.
   - `EventStepBegan` is still announced once. `StepBegan(step, true)` ("at the beginning of combat on your turn") matches any active-team player's source.
+  - *(#9037)* The beginning of combat is announced for the active seat by `EventStepBegan`, and for each other active player by `EventTeammateBeginCombat`, straight after it. The second event exists only under shared team turns; free-for-all and Emperor tables log nothing new. `effects.AtBeginningOfThatPlayersCombat` watches both, for "at the beginning of combat on each player's / each opponent's turn" abilities that refer to that player: Sentinel of the Eternal Watch, Citadel Siege (Dragons), Peace in Our Time, Web of Inertia, Champions of Minas Tirith, Fight or Flight, Jace, Multiverse Architect, Zinnia, Born for the Stage and Kitt Kanto, Mayhem Diva. "Combat on your turn" and "each combat" stay on `EventStepBegan` alone.
 - **CR 502.3: untapping.** Each active player decides which of their own permanents untap, the active seat first, under their own caps and opt-outs (`team_untap.go`). The team's permanents untap together after the last answer.
   - While a teammate is still to be asked, the prompt uses the continuation `choose-cards/untap-choice-team` and carries that teammate's permanents. The paused step is still a restore point.
   - A free-for-all table's prompt is unchanged.
 - **CR 805.7: trigger order.** The trigger drain orders and places one group at a time (`team_trigger_order.go`). Under shared team turns a group is a whole team.
   - One trigger-order prompt covers both teammates' triggers. It goes to the team's primary player (CR 805.2), who may interleave them.
+  - A batch whose triggers are all one player's goes to that player, with their own ordering preference ([#8931](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8931)). The team still chooses the order (805.7); the primary player's tiebreak is needed only when both players' triggers are in it.
   - The active team's group is placed first, so the nonactive team's triggers resolve first.
 - **CR 805.8: extra turns and skips.**
   - An extra turn given to either teammate is queued on the team's primary seat (`teamTurnSeatLocked`), so `Turn.ActiveSeat` stays the primary player.
@@ -147,7 +163,12 @@ In combat:
 - **Attacks stay their controller's.** Both teammates pass the "are you an active player" gate now, so the counts behind it ("creatures you attacked with", "opponents you attacked", "during their last turn") take only the attacks of creatures that player controlled (`attackIsPlayersLocked`).
 - An Emperor table is unchanged: each player takes their own turn there (CR 809.4).
 
-**Known limits, not rules gaps in this slice:** Sentinel of the Eternal Watch's "at the beginning of combat on each opponent's turn ... that player" still triggers once per team turn and targets the active seat's creatures. CR 805.4d would trigger it once for each active player, because the beginning-of-combat event is announced once.
+**Slice 2f** *(amendment, 2026-12-27, #9322)*. The client, and the verbs it sends, read the turn as the team's too. Before this the second player's main phases and attack were passed for them on default settings, because the client asked only whether they held `active_seat`.
+
+- **One client question.** `isActivePlayer(view, playerID)` (`client/src/lib/turnSeats.ts`) is true for every member of `turn.active_team`, and at a table without it for `active_seat` alone. Auto-pass, the response windows, attack mode, the dock and the board's turn marker all ask it. What stays on the active seat is what the engine keeps there: turn order, and choosing the targets of an attack another player declared (`attack_handoff`).
+- **End turn is each teammate's own.** `end_turn` keeps a standing pass for the player who sent it (`EndTurnByPassingFor`). The other teammate still gets each of their priority windows, so neither can end the other's turn. `pass_turn`, the sandbox jump, is either teammate's and does end it.
+- **The log's step lines** name both teammates.
+- *(#9340)* **Blocks.** `defendsAgainst` (`client/src/lib/attackTargets.ts`) mirrors the server's `DefendsWith`: where `turn.active_team` is sent, an attacker aimed at the viewer's teammate, or at that teammate's planeswalker or battle, is one the viewer may block (805.10d). The board clicks, the block list and the card menu all read it. At an Emperor table the attacked player still blocks alone (802.4a).
 
 ### 8. Wire
 

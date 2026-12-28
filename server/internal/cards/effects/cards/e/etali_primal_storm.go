@@ -14,14 +14,11 @@ import (
 //	 library, then you may cast any number of spells from among
 //	 those cards without paying their mana costs."
 //
-// Impulse exile (`Game.ExileTopWithPermissionForEffect`, S21 sub-PR
-// 6), the same primitive Bloodbraid Elf's cascade and Ragavan's
-// impulse both ride, called once per seat, one library at a time in
-// APNAP order, with the permission handed
-// to ETALI'S CONTROLLER rather than to each library's owner —
-// exactly Ragavan's asymmetry ("usually NOT the owner"). `CastOnly`
-// strands an exiled land, which is the printed sentence: it names
-// SPELLS.
+// Each library's top card is exiled in APNAP order (CR 101.4), one library at
+// a time. Etali's controller then casts any number of the spells among them
+// while the ability resolves (CR 608.2g, #9256): the resolution_cast prompt
+// over the cards, whatever each card's own timing, until they stop. A card not
+// cast then stays exiled for good, and a land among them is never offered.
 //
 // No simplification.
 func init() {
@@ -36,9 +33,9 @@ func init() {
 	})
 }
 
-// etaliExileAndOfferCasts is the trigger body: exile the top card of
+// EtaliExileAndOfferCasts is the trigger body: exile the top card of
 // every seat's library, one library at a time in APNAP order (CR 101.4,
-// #4268), and let Etali's controller cast any of them for free.
+// #4268), then offer the casts.
 func EtaliExileAndOfferCasts(g *game.Game, item *game.StackItem) error {
 	var seats []uuid.UUID
 	for _, p := range g.Seats {
@@ -46,6 +43,14 @@ func EtaliExileAndOfferCasts(g *game.Game, item *game.StackItem) error {
 			seats = append(seats, p.ID)
 		}
 	}
-	return effects.ExileTopEachPlayerInTurn(effects.NewContext(g, item), seats,
-		effects.ExileTopWithPermission{GrantTo: item.Controller, N: 1, CastOnly: true, Free: true}, game.KeyedTail{})
+	ctx := effects.NewContext(g, item)
+	return effects.ExileTopEachPlayerThen(ctx, seats, 1, ctx.ItemTail(etaliPrimalStormExiled))
 }
+
+// etaliPrimalStormExiled offers the casts once every library has been exiled
+// from. An on-disk key: never renamed, never reused.
+var etaliPrimalStormExiled = effects.CardTail("etali-primal-storm/offer-casts", func(ctx *effects.Context, o game.TailOutcome) error {
+	effects.GrantFreeCasts(ctx.Game, ctx.Controller(), ctx.Source(), "Etali, Primal Storm",
+		game.TimingFlash, game.LapseStaysInExile, o.IDs)
+	return nil
+})

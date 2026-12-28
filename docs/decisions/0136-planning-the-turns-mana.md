@@ -1351,6 +1351,28 @@ Left out: a land face (played, not cast), a fused cast (CR 702.102, both halves 
 
 **Back-out** is in `tests/t/tap_counter_before_mana_left_test.go`: without the key, `TestTapCounterSparedBesideATwoManaCreature` fails on all five boards. `TestTapCounterStillPaysForAHeldCard` is the guard and passes both ways.
 
+### Amendment 2026-12-27: a held-cards swap may give up a spend rider for a held card ([#8730](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8730))
+
+**Why.** tap74's probe (48 real deck lists, two of a deck's spells on a random board of its own lands and rocks) found Forger's Foundry left untapped for a creature's `{U}`. Its rider fires only for a cheap instant or sorcery, so the planner holds it back (`RiderRank` +1, #3853). The swap step (`swapHeldLocked`) kept every alternative to the first plan's rider count, so the swap that pays with the Foundry was refused. On the Quick Draw precon's board, Training Center's `{R}` paid for Stella Lee, Wild Card and stranded a held Mass Mutiny `{3}{R}{R}`.
+
+**What changes.** A swap that leaves strictly more held cards payable may spend more rider sources than the first plan (`swapSpendsNoDearer`). This is #6954's rule for the climb and #7366's "one more mana beats a rider kept for a later spell". Every other bound stands: no more life, dear sources, energy, frozen sources or taps. Once a swap gives up riders, later swaps are bounded by its count. A swap that leaves as many cards payable keeps every rider, so with nothing at stake the Foundry still waits for its instant.
+
+**Never weaker or stronger.** Ordering only: the same cost from the same candidates, carried out on a clone first. Manual tapping and the preview's locks are unchanged.
+
+**Back-out** is in `tests/a/autotap_tap74_rider_swap_test.go`. Reverting `swapSpendsNoDearer` to `noDearerThan(first)` fails `TestAutoTapGivesUpAHeldBackRiderForAHeldCard`. `TestAutoTapStillHoldsForgersFoundryBackWithNothingAtStake` is the guard and passes both ways.
+
+### Amendment 2026-12-27: one more tap may float a two-mana source's spare for a held card ([#8734](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8734))
+
+**Why.** tap74's probe found bounce lands paying a two-mana cost exactly and stranding a held card. On the Jump Scare precon's board, Simic Growth Chamber paid Stratus Dancer's `{1}{U}` with its `{G}`, beside Mind Stone, and a held Elvish Mystic was never offered. The Chamber and Mind Stone pay `{1}{U}` and float the `{G}`. #7905 counts floating mana toward a held card cast in the same step, and #7038 allows one more tap, but neither step could reach that plan: the climb only leaves sources out, and the solver never overpays.
+
+**What changes.** After `oneMoreTapLocked`, `floatOneMoreLocked` (`autotap_held_float_more.go`) solves once for each held card that can be cast before the pool empties (`heldCard.now`). It solves for the payment's cost plus that card's coloured pips, and judges the plan against the payment's own cost. It takes the plan only when it leaves strictly more held cards payable with the floating mana spent (`floatPayable`), and no fewer from the untapped sources. It is held to #7038's bound: one permanent more than the first plan, and nothing else dearer. It books only plain sources. It books no restricted source, because `floatAfter` reads what a source makes and not what its mana may be spent on: Ancient Ziggurat's mana would float toward a held Lightning Bolt. It books no dear source either (energy, life, a sacrifice, a once-a-turn ability), which stays a last resort (#6933).
+
+**Not covered.** A costed source's spare (a filter land funded by a land, a Signet chain) goes through the costed planner, and `floatAfter` doesn't read it. #8734 stays open for those rows.
+
+**Never weaker or stronger.** Ordering only: the payment still pays the cost it was asked for, from the same candidates, carried out on a clone first. With nothing held, or a held card for a later step, nothing changes.
+
+**Back-out** is in `tests/a/autotap_tap74_float_more_test.go`. Dropping the step fails `TestAutoTapFloatsABounceLandsSpareForAHeldCard` and `TestAutoTapFloatsARotFarmsGreenForAHeldCreature`. `TestAutoTapPaysWithABounceLandAloneWithNothingHeld` and the two `TestAutoTapFloatsNothing...` tests are guards and pass both ways.
+
 ## Measurements
 
 PRs 4c and 5 add their rows under PR 2's baseline, and PR 6 records the exit run against P1–P7. PRs 4, 4b and 4d reported theirs in their pull requests (#2752, #2776, #2778).
