@@ -4568,6 +4568,23 @@ stamped in the command zone; whether a commander can be cast now is the
 legal-move digest's answer (`legal_actions`, zone `"command"`), as it
 was before.
 
+## `cast_prices` on a hand card a cost modifier moves (#9666, 2026-12-28)
+
+Additive, `v` unmoved. A card in a seat's own **hand** carries
+`cast_prices` when a CR 601.2f cost modifier moves the price of its
+printed path (the entry with no `alternative_cost`) off the printed
+cost. Examples are an opponent's Thalia, Guardian of Thraben, a Sphere
+of Resistance or the seat's own Medallion. Same shape and meaning as in
+exile and the command zone: what `game.PriceCastForEffect` will charge,
+cheapest first, priced with no targets and X = 0. With no such modifier
+the field is absent, so a board with none gets the same frame as before.
+A land never carries it.
+
+Per viewer, like the command zone's: the hand's owner gets it, and
+nobody else does, a knower of a revealed card included. It is for the
+bot seat, which holds a counterspell up before any cast of it is on
+offer. The client draws nothing from it yet.
+
 ## A land's `castable_here` is the land-play rule in every zone (#1407, 2026-09-24)
 
 A narrowing, no new field, `v` unmoved. #1389 answered a LAND in exile

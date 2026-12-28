@@ -69,7 +69,7 @@ func (st *state) rockRampTargets(mm manaModel) (map[string][]manaUnit, []keepRam
 		if isType(c, "instant") || costHasX(c.ManaCost) {
 			continue
 		}
-		if cost := parseManaCost(c.ManaCost, 0); cost.total() > 0 {
+		if cost := st.heldManaCost(c); cost.total() > 0 {
 			ramps = append(ramps, keepRamp{id: c.InstanceID, cost: cost})
 		}
 	}
@@ -81,8 +81,7 @@ func (st *state) rockRampTargets(mm manaModel) (map[string][]manaUnit, []keepRam
 		if !c.IsCommander || c.ManaCost == "" || costHasX(c.ManaCost) {
 			continue
 		}
-		cost := parseManaCost(c.ManaCost, 0)
-		cost.generic += 2 * st.seat.CommanderCasts[c.InstanceID]
+		cost := st.commanderManaCost(c)
 		ramps = append(ramps, keepRamp{id: c.InstanceID, cost: cost, commander: true})
 	}
 	sort.SliceStable(ramps, func(i, j int) bool {
