@@ -26,6 +26,11 @@ import (
 // for Ponder's "may shuffle" (#7410). A top worse than the library's
 // average is a credit, so a dead land at 27 lands is shuffled away.
 //
+// The charge is capped at a card in hand (Weights.Hand) either way. The
+// top is the next draw, not a card lost: whatever it is, a card takes its
+// place. Uncapped, drawValue's price of a seven-drop (Benthic Anomaly at
+// 9) kept Mystic Forge from ever exiling it.
+//
 // A move shuffles the library when it is:
 //
 //   - an activation of the bot's own whose row searches "your library"
@@ -150,7 +155,8 @@ func (p *Policy) shuffledTopCost(st *state, m legal.Move) (cost float64, top *pr
 	}
 	fresh := *top
 	fresh.Tapped, fresh.SummoningSick, fresh.Restrictions = false, false, nil
-	return st.topWorth(p.cfg, st.me, &fresh) - p.libraryMean(st, st.me), top, verb, true
+	cost = st.topWorth(p.cfg, st.me, &fresh) - p.libraryMean(st, st.me)
+	return min(max(cost, -st.w.Hand), st.w.Hand), top, verb, true
 }
 
 // chargeShuffledTop takes shuffledTopCost off v.
