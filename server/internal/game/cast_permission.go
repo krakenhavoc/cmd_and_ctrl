@@ -2038,6 +2038,13 @@ func (p *CastPermission) NamesPrice() bool {
 	return p != nil && (p.Cost != "" || p.WaterbendManaValue)
 }
 
+// chargesManaCost reports whether a cast through the permission pays the
+// card's own mana cost, whatever else it pays with it: no price of its own,
+// and nothing paid "rather than" the mana cost. Nil-safe: nil is false.
+func (p *CastPermission) chargesManaCost() bool {
+	return p != nil && !p.NamesPrice() && !p.LifeEqualToManaValue && !p.EnergyEqualToManaValue && !p.DiscardCard
+}
+
 // atPrintedCost reports whether the permission opens its zone at the
 // card's printed cost (Yawgmoth's Will, Muldrotha, an impulse exile): no
 // claimable offer of its own and no price. Such a permission lets the
@@ -2127,6 +2134,12 @@ func (p *CastPermission) AlternativeCostFor(card Card) *AlternativeCost {
 	}
 	if p.Cost != "" {
 		out.ManaCost = p.Cost
+	}
+	// CR 118.6: a price that is the card's mana cost is unpayable for a card
+	// that has none, so Snapcaster Mage's flashback, Underworld Breach's
+	// escape and a granted retrace offer nothing on Ancestral Vision.
+	if p.chargesManaCost() && HasNoManaCost(card) {
+		return nil
 	}
 	if p.AltCostKey == AltCostKeyStickerGraveyard {
 		// An ability sticker's "by paying N life in addition to paying its
