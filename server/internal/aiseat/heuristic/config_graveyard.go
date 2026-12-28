@@ -248,6 +248,18 @@ type GraveyardConfig struct {
 	// the bot. On in DefaultConfig; off in BaselineConfig and
 	// `heuristic-without:GraveyardExilePaysPayoffs`.
 	GraveyardExilePaysPayoffs bool
+	// PriceGraveyardLock prices the cast of a permanent that exiles all
+	// graveyards as it enters, or whose static exiles the bot's own
+	// creatures instead of letting them die (Rest in Peace), by what it
+	// does to the bot (graveyard_lock.go, #9679, bot276): the opponents'
+	// graveyards in graveyardHateValue's units, less the bot's own and
+	// graveyardLockDeathCost for each death payoff of the bot's on the
+	// battlefield. A net below zero ranks below passing. Rest in Peace had
+	// been a flat +1.10, and was cast into the bot's own five-card
+	// graveyard beside its Blood Artist and Zulaport Cutthroat. Off (the
+	// baseline and `heuristic-without:PriceGraveyardLock`) it is a plain
+	// permanent.
+	PriceGraveyardLock bool
 	// PriceMillCost prices a "Mill N cards" cost (#3870,
 	// legal.MoveCost.Mill; mill_cost.go): each milled card at what a
 	// dredge already pays for one (millValue, the graveyard's fuel
@@ -531,6 +543,8 @@ func graveyardDefaults(c *GraveyardConfig) {
 	// #4559: a mana sink spent last, an exile priced by what it takes.
 	c.PriceGraveyardExile = true
 	c.GraveyardExilePaysPayoffs = true
+	// #9679: Rest in Peace is priced by the graveyards and deaths it takes.
+	c.PriceGraveyardLock = true
 	// #3870: a mill cost priced like the dredge's mill.
 	c.PriceMillCost = true
 	// data50: Spirit-Sister's Call's sacrifice buys its target back.
@@ -669,6 +683,7 @@ func graveyardBaseline(c *GraveyardConfig) {
 	c.ModeGraveyardExileReadsYard = false
 	c.PriceGraveyardExile = false
 	c.GraveyardExilePaysPayoffs = false
+	c.PriceGraveyardLock = false
 	// #3161: a reanimation target priced as the permanent it becomes.
 	c.PriceReanimation = false
 	c.ReanimateLeavesWithOwner = false
