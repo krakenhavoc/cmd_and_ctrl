@@ -135,6 +135,9 @@
     // wearing the red attacking ring, which `ready` yields to, so this
     // draws the ready ring OUTSIDE it and both read.
     combatTarget?: boolean;
+    // #9653: a click on this card declares an attack on it, so a press on
+    // one of its ability chips is a press on the card.
+    attackAim?: boolean;
     // ADR 0105 §2 (sub-PR 3): the pips on a card: a bolt for live
     // activated abilities (with a count from two up), a drop for a
     // mana ability worth marking (§4), and (sub-PR 4) a star for a
@@ -381,6 +384,7 @@
     ready = false,
     idleHint,
     combatTarget = false,
+    attackAim = false,
     pips = NO_PIPS,
     readyZone = "battlefield",
     combatPip = null,
@@ -1346,6 +1350,7 @@
       protection={card.protection}
       riotHaste={card.riot_haste}
       abilityRows={artTile ? card.ability_rows : null}
+      chipsPassThrough={attackAim}
       cornerChars={badgeCornerChars}
     />
     {#if damage}

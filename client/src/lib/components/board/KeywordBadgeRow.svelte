@@ -76,6 +76,8 @@
     // #2219: the server's non-keyword ability rows, for an art tile's
     // ⚡ / ◆ / ↻ chips. Absent everywhere else.
     abilityRows?: AbilityRowView[] | null;
+    // AbilityKindChips' passThrough.
+    chipsPassThrough?: boolean;
     // The characters printed in the card's bottom-right badge (its P/T):
     // the row's last line leaves room for it. 0: no badge there.
     cornerChars?: number;
@@ -95,6 +97,7 @@
     protection = [],
     riotHaste = false,
     abilityRows = null,
+    chipsPassThrough = false,
     cornerChars = 0,
   }: Props = $props();
 
@@ -247,7 +250,7 @@
       {/if}
     {/each}
     {#if abilityRows && abilityRows.length > 0}
-      <AbilityKindChips rows={abilityRows} />
+      <AbilityKindChips rows={abilityRows} passThrough={chipsPassThrough} />
     {/if}
   </div>
 {/if}

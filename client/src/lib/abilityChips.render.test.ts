@@ -175,6 +175,37 @@ describe("ability chips on an art tile (#2219)", () => {
     expect(cardClicks).toBe(0);
   });
 
+  it("#9653: a press on a chip presses the card while the card is an attack target", () => {
+    setArt(true);
+    const clicked: string[] = [];
+    const { container } = render(
+      BattlefieldRow as never,
+      {
+        label: "planeswalkers",
+        cards: [titan()],
+        viewerID: "me",
+        attachmentsByHost: {},
+        attackAims: () => true,
+        onCardClick: (c: CardView) => clicked.push(c.instance_id),
+      } as never,
+    );
+    const chip = chipButtons(container)[2];
+    // detail 1: a mouse click or a tap. A key press's click has 0.
+    const press = (detail: number) => {
+      chip.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, detail }));
+      flushSync();
+    };
+    press(1);
+    expect(clicked).toEqual([titan().instance_id]);
+    expect(list()).toBeNull();
+    // From the keyboard the chip still opens its list.
+    press(0);
+    expect(clicked).toHaveLength(1);
+    expect(list()?.dataset.abilityList).toBe("activated");
+    press(0);
+    expect(list()).toBeNull();
+  });
+
   it("shows no chips on a full card, or for a card with no rows", () => {
     setArt(false);
     let r = row([titan()]);

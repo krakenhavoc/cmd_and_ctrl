@@ -906,6 +906,15 @@
       ),
   );
 
+  // attackAims is a planeswalker or a battle the selected attacker may
+  // attack: a click anywhere on it declares that attack.
+  function attackAims(card: CardView): boolean {
+    return (
+      combatMode === "attack" &&
+      attackTargetListed(legalGate, selectedCombatCardID, card.instance_id)
+    );
+  }
+
   function handleCardClick(card: CardView, ev?: MouseEvent): void {
     // The S17 sub-PR 5 Shift+click / Shift+Alt+click +1/+1 debug
     // chord used to live here. #170 retired it: the right-click
@@ -943,10 +952,7 @@
     // (CR 508.1d). It is the card the ready ring is on, and a ring
     // that pointed at nothing would be worse than none. Only what the
     // server lists: with no list the click stays what it was.
-    if (
-      combatMode === "attack" &&
-      attackTargetListed(legalGate, selectedCombatCardID, card.instance_id)
-    ) {
+    if (attackAims(card)) {
       onDeclareAttack(card.instance_id);
       return;
     }
@@ -1010,10 +1016,7 @@
     ) {
       return false;
     }
-    if (
-      combatMode === "attack" &&
-      attackTargetListed(legalGate, selectedCombatCardID, card.instance_id)
-    ) {
+    if (attackAims(card)) {
       return false;
     }
     if (combatMode === "block" && viewerID && defendsAgainst(view, card, viewerID)) return false;
@@ -1186,6 +1189,7 @@
       onRawTap={activateManaAbility ? onTapToggle : undefined}
       {view}
       {clickInert}
+      {attackAims}
       {onActivateAbility}
       sorcerySpeedBlocked={rowTimingWords}
       {payerLife}
@@ -1226,6 +1230,7 @@
         onRawTap={activateManaAbility ? onTapToggle : undefined}
         {view}
         {clickInert}
+        {attackAims}
         {onActivateAbility}
         sorcerySpeedBlocked={rowTimingWords}
         {payerLife}
@@ -1282,6 +1287,7 @@
       onRawTap={activateManaAbility ? onTapToggle : undefined}
       {view}
       {clickInert}
+      {attackAims}
       {onActivateAbility}
       sorcerySpeedBlocked={rowTimingWords}
       {payerLife}

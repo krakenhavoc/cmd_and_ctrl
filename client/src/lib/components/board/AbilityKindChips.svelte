@@ -17,7 +17,8 @@
   // How a chip opens its list, as EmblemLevelChip's card does:
   //   - a mouse resting on it, or keyboard focus, shows it while it lasts;
   //   - a click, a tap or a long-press pins it open; a second press,
-  //     Escape or a press anywhere else closes it.
+  //     Escape or a press anywhere else closes it. Not while the card is an
+  //     attack target (`passThrough`): then the press attacks it.
   // The chip's name says the count and the kind ("2 triggered
   // abilities") and its description is every label, so a screen reader
   // needs nothing opened. The list is portalled to <body> with
@@ -32,8 +33,12 @@
 
   interface Props {
     rows?: AbilityRowView[] | null;
+    // #9653: the card is what the selected attacker may attack, so a mouse
+    // or a finger on a chip presses the card. Hover and the keyboard still
+    // open the list.
+    passThrough?: boolean;
   }
-  const { rows = null }: Props = $props();
+  const { rows = null, passThrough = false }: Props = $props();
 
   const chips = $derived(abilityChips(rows));
   const uid = $props.id();
@@ -111,14 +116,18 @@
   // targets it, and inside a hand slot that starts a drag on
   // pointerdown: none of that is what pressing the chip means.
   function onPointerDown(e: PointerEvent): void {
+    if (passThrough) return;
     e.stopPropagation();
   }
   function onClick(e: MouseEvent, kind: AbilityRowKind): void {
+    // `detail` is 0 for the click a key press makes: that is the chip's.
+    if (passThrough && e.detail > 0) return;
     e.preventDefault();
     e.stopPropagation();
     pinned = pinned === kind ? null : kind;
   }
   function onContextMenu(e: MouseEvent, kind: AbilityRowKind): void {
+    if (passThrough) return;
     // A long-press on a touch screen raises the context menu: open the
     // list instead of the card's menu or the browser's.
     e.preventDefault();

@@ -82,6 +82,8 @@
     // card then drops its pointer affordance. Undefined: every card
     // keeps it.
     clickInert?: (card: CardView) => boolean;
+    // #9653: whether a click on a card declares an attack on it.
+    attackAims?: (card: CardView) => boolean;
     // S21 sub-PR 2: CR 602 activated abilities, same menu.
     onActivateAbility?: (card: CardView, abilityIndex: number) => void;
     // S31: why the CR 307.1 sorcery-speed window is shut, or "" when
@@ -195,6 +197,7 @@
     onRawTap,
     view,
     clickInert,
+    attackAims,
     onActivateAbility,
     sorcerySpeedBlocked = "",
     payerLife,
@@ -540,6 +543,7 @@
                   card={c}
                   ready={ringFor(c, cPips) || cTarget || anyIn(combat.candidates, c, memberIDs)}
                   combatTarget={cTarget}
+                  attackAim={attackAims?.(c) ?? false}
                   combatPip={combatPipFor(legal, combat, memberIDs ?? [c.instance_id])}
                   pips={cPips}
                   onSpecialAction={specialFor(c)}

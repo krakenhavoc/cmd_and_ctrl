@@ -350,3 +350,7 @@ The state machine is pure and unit-tested (`blockPick.test.ts`). The board's dra
 - **The move takes the partner out first**, as removing a block already did (point 4): `remove_from_combat` for both, then the new block. With enough blockers left behind it is still a plain re-point. A group collected for a second menace attacker does the same when it is sent.
 - **`block_refusals` judges the new block with those partners out** (`game.LoneBlockRefusalsForEffect`), so an attacker the creature can't block still says its own reason. The wire shape is unchanged. The verb and the check on Finish are unchanged too: a lone re-point is still refused.
 - **The player is told** whenever a move or a removal takes another creature's block out: "Wolf no longer blocks Boggart Brute, which needs 2 blockers". It is an alert in the block request, or in the list while that is open.
+
+## Amendment: a tap anywhere on a planeswalker or battle attacks it (#9653, 2026-12-28)
+
+The art tile's ability chips (#2219) are buttons on the card. On a tablet they cover the middle of a small planeswalker's tile, so a tap meant to attack it opened the chip's list. While the selected attacker may attack the card, a mouse click or a tap on a chip is a click on the card. Resting the mouse on a chip still shows its list, and so does the keyboard. At any other time a chip opens its list as before.

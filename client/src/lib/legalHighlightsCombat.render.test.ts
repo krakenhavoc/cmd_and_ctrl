@@ -30,7 +30,8 @@ import {
   type LegalActions,
 } from "./legalActions";
 import type { CardView, GameView, LegalActionsView, PlayerView } from "./protocol";
-import { render, cleanup } from "./test/render.svelte";
+import { defaultSettings, settings } from "./settings";
+import { render, cleanup, flushSync } from "./test/render.svelte";
 
 afterEach(() => {
   cleanup();
@@ -240,6 +241,46 @@ describe("declare attackers", () => {
     opp.tile("walker").click();
     expect(onDeclareAttack).toHaveBeenCalledWith("walker");
   });
+
+  it.each(["Legendary Planeswalker — Jace", "Battle — Siege"])(
+    "#9653: a tap on an ability chip of a lit %s declares the attack, and opens the list otherwise",
+    (typeLine) => {
+      settings.update((x) => ({ ...x, display: { ...x.display, battlefieldArt: true } }));
+      const v = attackView();
+      v.battlefield.cards = v.battlefield.cards.map((c) =>
+        c.instance_id === "walker"
+          ? {
+              ...c,
+              type_line: typeLine,
+              // An art tile needs art; a card with none is drawn in full.
+              scryfall_id: "11111111-1111-1111-1111-111111111111",
+              ability_rows: [{ kind: "activated", label: "Draw a card." }],
+            }
+          : c,
+      );
+      const tap = (selected: string | null, props = on(v)) => {
+        const onDeclareAttack = vi.fn();
+        const opp = mountPanel(v, {
+          seatID: OPP,
+          mode: "attack",
+          selected,
+          onDeclareAttack,
+          ...props,
+        });
+        const chip = opp.tile("walker").querySelector<HTMLElement>(".ability-chip")!;
+        chip.dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 1 }));
+        flushSync();
+        const listed = document.querySelector(".ability-list") !== null;
+        cleanup();
+        return { attacks: onDeclareAttack.mock.calls, listed };
+      };
+      expect(tap("bear")).toEqual({ attacks: [["walker"]], listed: false });
+      // The highlight setting opens or shuts nothing.
+      expect(tap("bear", off(v))).toEqual({ attacks: [["walker"]], listed: false });
+      expect(tap(null)).toEqual({ attacks: [], listed: true });
+      settings.set(defaultSettings());
+    },
+  );
 
   it("re-pointing an attacker already declared keeps every opponent open", () => {
     const v = attackView();
