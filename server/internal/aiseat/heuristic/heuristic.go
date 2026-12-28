@@ -342,6 +342,10 @@ type state struct {
 	// priced sacrifices for its alternative cost (alt_cost_sacrifice.go,
 	// #7976). Nil outside that pricing.
 	altPaid map[string]bool
+	// bounced is the picks of the move being priced that it only returns
+	// to their owners' hands (bounce_price.go, #9477). Nil outside that
+	// pricing.
+	bounced map[string]bool
 	// secondCasts is Policy.secondCasts' counts as this decision began:
 	// the casts each seat has made of a card declaring a second_cast win,
 	// by "seat|name" (alt_win.go, #8277). Read only.

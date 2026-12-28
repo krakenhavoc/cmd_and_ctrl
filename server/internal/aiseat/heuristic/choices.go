@@ -439,6 +439,8 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 		if cp.Target != nil {
 			targets = append(append([]targetRef(nil), targets...), *cp.Target)
 		}
+		// #9464, #9477 (bounce_price.go): the picks it returns to hand.
+		defer p.markTriggerBounces(st, ch, targets)()
 		// #7651: "up to one target" answered with none (decline_up_to.go).
 		if v, why, ok := p.noTargetValue(ch, targets); ok {
 			return v, why
