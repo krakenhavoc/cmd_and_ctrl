@@ -23,8 +23,9 @@ import (
 // The row declares DeathPayoff (ADR 0126 §6), as Mirkwood Bats' token
 // sacrifice does, so the bot keeps it in play and sacrifices tokens
 // around it (#4990). The bot adds a death payoff to every creature it
-// sacrifices, and only a token's sacrifice pays here; the same reading
-// Mirkwood Bats already takes.
+// sacrifices, and only a token's sacrifice pays here, so the row also
+// declares DeathPayoffTokensOnly (#9480): a nontoken creature's death
+// is not counted for it. Mirkwood Bats' row says the same.
 //
 // No simplification.
 func init() {
@@ -36,7 +37,7 @@ func init() {
 			effects.TriggerWithPurpose(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				c, ok := g.LookupCardForEffect(ev.CardID)
 				return ok && effects.IsToken(c) && effects.LeftUnderControlOf(ev, c) == source.Controller
-			}, "Nadier's Nightblade — each opponent loses 1, you gain 1", effects.Do(effects.EachOpponentLosesLife{N: 1}, effects.GainLife{Amount: 1})), game.Purpose{DeathPayoff: true}),
+			}, "Nadier's Nightblade — each opponent loses 1, you gain 1", effects.Do(effects.EachOpponentLosesLife{N: 1}, effects.GainLife{Amount: 1})), game.Purpose{DeathPayoff: true, DeathPayoffTokensOnly: true}),
 		},
 	})
 }

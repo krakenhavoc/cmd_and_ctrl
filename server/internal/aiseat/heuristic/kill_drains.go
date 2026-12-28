@@ -52,6 +52,9 @@ func (st *state) killDrainLoss(victim *protocol.CardView, othersOnly bool) int {
 				// #6918: "whenever another creature dies" (Syr Konrad).
 				continue
 			}
+			if st.drainTokensOnly(r) && !victim.IsToken {
+				continue // #9480: a token-only row (Nadier's Nightblade)
+			}
 			per := r.each
 			if r.target > 0 && st.closestToDeadFor(c.Controller, st.me) {
 				per += r.target

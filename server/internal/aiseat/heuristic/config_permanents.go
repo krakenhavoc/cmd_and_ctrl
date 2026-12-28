@@ -542,6 +542,15 @@ type PermanentConfig struct {
 	// Karlov's Nadier's Nightblade went to an edict over the two Spirit
 	// tokens it drains for (seed 2600301, round 5).
 	EdictKeepsDeathPayoff bool
+	// DeathPayoffTokensOnly counts a death_payoff row declared
+	// death_payoff_tokens_only (Nadier's Nightblade, Mirkwood Bats) for a
+	// token's death alone: in the sacrifice cost, an edict's pick, a kept
+	// payoff's fodder, the death count and a drain's cast value
+	// (death_payoff_tokens.go, #9480). Off (the baseline and
+	// `heuristic-without:DeathPayoffTokensOnly`) such a row is counted for
+	// every creature's death, so an edict kept the Nightblade over Woe
+	// Strider beside no token (seed 26296304, round 10).
+	DeathPayoffTokensOnly bool
 	// OwnFlickerRepeatsEnters prices a declared flicker of the bot's own
 	// nontoken permanent with an enters trigger by what that trigger
 	// does again (entersValue of its declared purpose), so Ghostly
@@ -699,6 +708,8 @@ func permanentDefaults(c *PermanentConfig) {
 	// #9118: a death payoff is not an outlet's fodder.
 	c.KeepDeathPayoff = true
 	c.EdictKeepsDeathPayoff = true
+	// #9480: a token-only payoff is not paid by a nontoken's death.
+	c.DeathPayoffTokensOnly = true
 	// #8028: a flicker that hands its pick's enters trigger back is no
 	// removal.
 	c.FlickerSparesEntersPicks = true
@@ -790,6 +801,7 @@ func permanentBaseline(c *PermanentConfig) {
 	c.EdictKeepsLastOutlet = false
 	c.KeepDeathPayoff = false
 	c.EdictKeepsDeathPayoff = false
+	c.DeathPayoffTokensOnly = false
 	c.FlickerSparesEntersPicks = false
 	c.PriceDelayedFlickers = false
 	c.OwnFlickerRepeatsEnters = false

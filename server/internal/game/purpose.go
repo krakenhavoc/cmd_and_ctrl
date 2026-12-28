@@ -948,6 +948,12 @@ type Purpose struct {
 	// creature card into its controller's graveyard (Entomb) pays it.
 	// Refused without DeathPayoff.
 	DeathPayoffCreatureCards bool
+	// DeathPayoffTokensOnly: a DeathPayoff row that fires only when a
+	// token dies or leaves, "whenever a token you control leaves the
+	// battlefield" (#9480): Nadier's Nightblade, Mirkwood Bats' "sacrifice
+	// a token". A nontoken creature's death does not pay it. Refused
+	// without DeathPayoff.
+	DeathPayoffTokensOnly bool
 	// GraveyardLeavePayoff is set on a TRIGGERED row that hurts each
 	// opponent whenever cards leave its controller's graveyard (#6767):
 	// Syr Konrad, the Grim's "or a creature card leaves your graveyard",
@@ -4156,6 +4162,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		DeathPayoffAnyCreature:      p.DeathPayoffAnyCreature || o.DeathPayoffAnyCreature,
 		DeathPayoffOthersOnly:       p.DeathPayoffOthersOnly || o.DeathPayoffOthersOnly,
 		DeathPayoffCreatureCards:    p.DeathPayoffCreatureCards || o.DeathPayoffCreatureCards,
+		DeathPayoffTokensOnly:       p.DeathPayoffTokensOnly || o.DeathPayoffTokensOnly,
 		GraveyardLeavePayoff:        cmp.Or(p.GraveyardLeavePayoff, o.GraveyardLeavePayoff),
 		ExilesTargetGraveyard:       p.ExilesTargetGraveyard || o.ExilesTargetGraveyard,
 		ReturnsGraveyardCreatures:   p.ReturnsGraveyardCreatures || o.ReturnsGraveyardCreatures,

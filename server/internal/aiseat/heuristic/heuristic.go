@@ -258,6 +258,9 @@ type state struct {
 	// partialSweepDeaths is Config.CountPartialSweepDeaths, for the readers
 	// of a sweep's deaths (sweep_partial_deaths.go, #9144).
 	partialSweepDeaths bool
+	// tokenOnlyPayoffs is Config.DeathPayoffTokensOnly, for the readers of
+	// a death payoff's deaths (death_payoff_tokens.go, #9480).
+	tokenOnlyPayoffs bool
 	// menaceTwo is Config.MenaceNeedsTwo, for lethalCombatWith (#6724).
 	menaceTwo bool
 	// trimLethal is Config.TrimCountsLethalCombat under SearchLethal,
@@ -652,6 +655,7 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		sweepSparesKeyword: p.cfg.SweepSparesKeyword,
 		sweepSparesCounter: p.cfg.SweepSparesCounter,
 		partialSweepDeaths: p.cfg.CountPartialSweepDeaths,
+		tokenOnlyPayoffs:   p.cfg.DeathPayoffTokensOnly,
 		menaceTwo:          p.cfg.MenaceNeedsTwo,
 		// #7150
 		trimLethal:   p.cfg.SearchLethal && p.cfg.TrimCountsLethalCombat,

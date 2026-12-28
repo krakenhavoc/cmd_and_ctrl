@@ -36,17 +36,13 @@ func (p *Policy) keptPayoffCost(st *state, c *protocol.CardView, ids []string) f
 	if !p.cfg.KeepDeathPayoff || p.cfg.DeathPayoff == 0 || c == nil || c.Controller != st.me || c.Unimplemented {
 		return 0
 	}
-	rows := 0
-	for i := range c.AbilityRows {
-		if r := &c.AbilityRows[i]; r.Kind == "triggered" && r.Purpose != nil && r.Purpose.DeathPayoff {
-			rows++
-		}
-	}
-	if rows == 0 {
+	// #9480: a token-only row drains for the tokens that stay alone.
+	rows, tokenRows := st.payoffRowsOf(c)
+	if rows+tokenRows == 0 {
 		return 0
 	}
 	outlet := false
-	fodder, triggers := 0, 1
+	fodder, tokens, triggers := 0, 0, 1
 	for _, b := range st.bf {
 		if b.Controller != st.me || b.InstanceID == c.InstanceID || slices.Contains(ids, b.InstanceID) {
 			continue
@@ -57,10 +53,13 @@ func (p *Policy) keptPayoffCost(st *state, c *protocol.CardView, ids []string) f
 		triggers += deathExtraTriggers(b)
 		if isCreature(b) {
 			fodder++
+			if b.IsToken {
+				tokens++
+			}
 		}
 	}
 	if !outlet {
 		return 0
 	}
-	return p.cfg.DeathPayoff * float64(rows*triggers*min(fodder, outletFodderCap))
+	return p.cfg.DeathPayoff * float64(triggers*(rows*min(fodder, outletFodderCap)+tokenRows*min(tokens, outletFodderCap)))
 }

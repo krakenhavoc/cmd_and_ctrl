@@ -361,6 +361,11 @@ func (st *state) playDrain(bodies []winBody, lifeCost int) (first *winBody, deat
 				if r.othersOnly && x == b {
 					continue
 				}
+				// #9480: a token-only row sees a made token (b nil) and a
+				// token's body.
+				if st.drainTokensOnly(r) && b != nil && !b.card.IsToken {
+					continue
+				}
 				each += mult * r.each
 				target += mult * r.target
 			}

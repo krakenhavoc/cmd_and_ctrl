@@ -122,8 +122,8 @@ import (
 //     row or an activated row of the controller's own (#6767), or on a
 //     row with no target;
 //   - DeathPayoffAnyCreature without DeathPayoff (#6595), or
-//     DeathPayoffOthersOnly or DeathPayoffCreatureCards without it
-//     (#6918, #7566);
+//     DeathPayoffOthersOnly, DeathPayoffCreatureCards or
+//     DeathPayoffTokensOnly without it (#6918, #7566, #9480);
 //   - SizeCounts off the card or naming none of game.SizeCounts*, and
 //     TargetsSpell at all, which is derived (#6699);
 //   - EntersDrawsWith or EntersTreasuresPer off the card, or naming a
@@ -449,6 +449,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	}
 	if p.DeathPayoffCreatureCards && !p.DeathPayoff {
 		fail("sets DeathPayoffCreatureCards without DeathPayoff — it widens a death payoff to creature cards put into a graveyard (#7566)")
+	}
+	if p.DeathPayoffTokensOnly && !p.DeathPayoff {
+		fail("sets DeathPayoffTokensOnly without DeathPayoff — it narrows a death payoff to tokens leaving (#9480)")
 	}
 	if p.SizeCounts != "" && (slot != PurposeOnCard || (p.SizeCounts != game.SizeCountsLands && p.SizeCounts != game.SizeCountsArtifacts && p.SizeCounts != game.SizeCountsGraveyardCreatures && p.SizeCounts != game.SizeCountsAllGraveyardCreatures && p.SizeCounts != game.SizeCountsHand && p.SizeCounts != game.SizeCountsLandsAndGraveyardLands)) {
 		fail(fmt.Sprintf("sets SizeCounts %q off the card, or naming none of lands, artifacts, graveyard creature cards and the hand (#6699, #7730, #7617)", p.SizeCounts))

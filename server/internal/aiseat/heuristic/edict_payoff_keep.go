@@ -44,13 +44,9 @@ func (p *Policy) edictPayoffCost(st *state, c *protocol.CardView, ids []string) 
 	if c == nil || c.Controller != st.me || c.Unimplemented {
 		return 0
 	}
-	rows := 0
-	for i := range c.AbilityRows {
-		if r := &c.AbilityRows[i]; r.Kind == "triggered" && r.Purpose != nil && r.Purpose.DeathPayoff {
-			rows++
-		}
-	}
-	if rows == 0 {
+	// #9480: a token-only row drains for the tokens that stay alone.
+	rows, tokenRows := st.payoffRowsOf(c)
+	if rows+tokenRows == 0 {
 		return 0
 	}
 	outlet := false
@@ -77,5 +73,5 @@ func (p *Policy) edictPayoffCost(st *state, c *protocol.CardView, ids []string) 
 	// One of the fodder is the edict's other pick, whose death now
 	// sacrificePickPayoffs already credits: only the rest are deaths the
 	// payoff would see later.
-	return p.cfg.DeathPayoff * float64(rows*triggers*min(max(fodder-1, 0), outletFodderCap))
+	return p.cfg.DeathPayoff * float64(triggers*(rows*min(max(fodder-1, 0), outletFodderCap)+tokenRows*min(max(tokens-1, 0), outletFodderCap)))
 }

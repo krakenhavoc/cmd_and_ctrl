@@ -58,10 +58,11 @@ func sacrificeGain(st *state, defender string) int {
 			creature: isCreature(c) && !st.deathStopped(c),
 			extra:    deathExtraTriggers(c),
 			outlet:   hasSacrificeOutlet(c),
+			token:    c.IsToken,
 		}
-		for _, r := range deathDrainRows(c) {
+		for _, r := range st.tokenRowsRead(deathDrainRows(c)) {
 			if r.gain > 0 {
-				b.rows = append(b.rows, drainRow{gain: r.gain, othersOnly: r.othersOnly})
+				b.rows = append(b.rows, drainRow{gain: r.gain, othersOnly: r.othersOnly, tokensOnly: r.tokensOnly})
 			}
 		}
 		if !b.creature && len(b.rows) == 0 && b.extra == 0 && !b.outlet {
@@ -84,6 +85,9 @@ func sacrificeGain(st *state, defender string) int {
 			}
 			for _, r := range bodies[i].rows {
 				if r.othersOnly && i == d {
+					continue
+				}
+				if r.tokensOnly && !bodies[d].token { // #9480
 					continue
 				}
 				gain += mult * r.gain
