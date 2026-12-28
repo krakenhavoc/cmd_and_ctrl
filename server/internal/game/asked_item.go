@@ -55,9 +55,6 @@ type AskedItem struct {
 	// the answers before it, as Gluntch, the Bestower's "a second player"
 	// does.
 	Payload []TargetRef `json:"payload,omitempty"`
-	// TargetObjects is the object each card target was as it was chosen,
-	// which a target re-check reads.
-	TargetObjects []ObjectRef `json:"targetObjects,omitempty"`
 	// IllegalTargets are the targets that were illegal as the item began
 	// to resolve. The target clauses are not carried, so without this a
 	// re-check here would only ask whether the card still exists.
@@ -89,7 +86,6 @@ func NewAskedItem(item *StackItem) *AskedItem {
 		XValue:          item.XValue,
 		Modes:           copyInts(item.Modes),
 		Payload:         copyTargetRefs(item.Payload),
-		TargetObjects:   cloneObjectRefs(item.TargetObjects),
 		IllegalTargets:  copyTargetRefs(item.IllegalTargets),
 		Distribution:    copyDistribution(item.Distribution),
 	}
@@ -129,7 +125,6 @@ func (a *AskedItem) StackItem() *StackItem {
 		XValue:          a.XValue,
 		Modes:           copyInts(a.Modes),
 		Payload:         copyTargetRefs(a.Payload),
-		TargetObjects:   cloneObjectRefs(a.TargetObjects),
 		IllegalTargets:  copyTargetRefs(a.IllegalTargets),
 		Distribution:    copyDistribution(a.Distribution),
 	}
@@ -150,7 +145,6 @@ func copyAskedItem(a *AskedItem) *AskedItem {
 	out.Trigger = cloneTriggerContext(a.Trigger)
 	out.Modes = copyInts(a.Modes)
 	out.Payload = copyTargetRefs(a.Payload)
-	out.TargetObjects = cloneObjectRefs(a.TargetObjects)
 	out.IllegalTargets = copyTargetRefs(a.IllegalTargets)
 	return &out
 }

@@ -2255,7 +2255,7 @@ type stackItemSnapshot struct {
 	// omitted when empty; without it a target is known by its card alone.
 	TargetObjects []ObjectRef `json:"targetObjects,omitempty"`
 	// IllegalTargets is StackItem.IllegalTargets: the targets that were
-	// illegal as the ability began to resolve. Additive within the schema
+	// illegal as the item began to resolve. Additive within the schema
 	// version and omitted when empty.
 	IllegalTargets []TargetRef `json:"illegalTargets,omitempty"`
 	HoldPriority   bool        `json:"holdPriority"`

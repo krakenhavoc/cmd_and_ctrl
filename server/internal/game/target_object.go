@@ -75,17 +75,34 @@ func targetsNameCard(targets []TargetRef, id uuid.UUID) bool {
 	return false
 }
 
-// noteIllegalTargetsLocked records which of an ability's targets are
-// illegal as it begins to resolve (CR 608.2b), for the steps that run after
-// a prompt or a replaced move. Caller must hold g.mu.
-func (g *Game) noteIllegalTargetsLocked(item *StackItem) {
+// settleSpellTargetsLocked and settleAbilityTargetsLocked decide, as an item
+// begins to resolve, which of its targets are illegal (CR 608.2b), and drop
+// the record of the objects they were. From here on only the resolution
+// itself moves them, and a permanent it exiles and returns is still the one
+// its later instructions mean.
+//
+// A spell keeps its target clauses for as long as it resolves, so only the
+// targets that are new objects are noted; an ability's later step may have
+// lost them (AskedItem), so every illegal target is. Caller must hold g.mu.
+func (g *Game) settleSpellTargetsLocked(item *StackItem) {
+	g.settleTargetsLocked(item, g.targetIsNewObjectLocked)
+}
+
+func (g *Game) settleAbilityTargetsLocked(item *StackItem) {
+	g.settleTargetsLocked(item, func(item *StackItem, t TargetRef) bool {
+		return !g.TargetStillLegalForEffect(item, t)
+	})
+}
+
+func (g *Game) settleTargetsLocked(item *StackItem, illegal func(*StackItem, TargetRef) bool) {
 	var out []TargetRef
 	for _, t := range item.Targets {
-		if !g.TargetStillLegalForEffect(item, t) {
+		if illegal(item, t) {
 			out = append(out, t)
 		}
 	}
 	item.IllegalTargets = out
+	item.TargetObjects = nil
 }
 
 // targetWasIllegal reports whether the ref was already illegal as the item

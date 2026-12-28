@@ -5160,6 +5160,7 @@ func (g *Game) resolveTopOfStackLocked() error {
 		Source: top.InstanceID,
 		CardID: top.InstanceID,
 	})
+	g.settleSpellTargetsLocked(item)
 	resolveSeq := g.eventSeq
 	// S14: run the catalog's OnResolve hook between target re-check
 	// and zone routing. Non-catalog cards return nil (no-op); catalog
@@ -5598,7 +5599,7 @@ func (g *Game) resolveAbilityItemLocked(top *StackItem) {
 		})
 		return
 	}
-	g.noteIllegalTargetsLocked(top)
+	g.settleAbilityTargetsLocked(top)
 	// CR 603.4 before CR 603.5 (#3907): an optional trigger whose
 	// intervening "if" no longer holds is removed and does nothing, so
 	// its "you may" is never asked.
