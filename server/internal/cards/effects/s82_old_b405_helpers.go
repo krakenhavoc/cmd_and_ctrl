@@ -57,12 +57,9 @@ func S82OldB405MillUntilFourLands(ctx *Context, player uuid.UUID) error {
 func S82OldB405EnchantedAttacksOrBlocksLoseLife(label string, n int) game.TriggeredAbility {
 	return OnAny([]game.EventKind{game.EventAttack, game.EventBlock}, OldB484EnchantedAttacksOrBlocks, label,
 		func(g *game.Game, item *game.StackItem) error {
-			ev := item.Trigger.Event
-			loser := ev.Actor
-			if c, ok := g.LookupCardForEffect(ev.CardID); ok && OnBattlefield(g, ev.CardID) {
-				loser = c.Controller
-			} else if info, ok := g.LastKnownPermanentForEffect(ev.CardID); ok {
-				loser = info.Controller
+			loser, ok := TriggeringPermanentsController(g, item)
+			if !ok {
+				return nil
 			}
 			return g.ChangePlayerLifeForEffect(item.SourceCardID, loser, -n)
 		})
