@@ -289,6 +289,10 @@ func (g *Game) cloneLocked() *Game {
 			if len(c.ColorOptions) > 0 {
 				cloned.ColorOptions = append([]string(nil), c.ColorOptions...)
 			}
+			// #9827: a sacrifice ward's payers, a hint on the wire.
+			if len(c.AcceptSacrifices) > 0 {
+				cloned.AcceptSacrifices = append([]uuid.UUID(nil), c.AcceptSacrifices...)
+			}
 			// S32 mana pipeline (#352): the spend restrictions a
 			// PendingChoiceMana will stamp onto the token it mints.
 			// New game state, so it needs its own backing array for

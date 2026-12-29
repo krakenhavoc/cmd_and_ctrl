@@ -41,7 +41,8 @@ func (st *state) wantedRockKeep(cfg Config, c *protocol.CardView, v float64) flo
 	if sources >= cfg.LandsWanted || st.manaShort(cfg, c, sources, "") > 1 || !st.rockReaches(c, sources) {
 		return v
 	}
-	return max(v, cfg.DiscardLandFloor*wantedRockKeepShare)
+	// #9952 (discard_rock_reach.go): and what its mana brings the hand.
+	return max(v, cfg.DiscardLandFloor*wantedRockKeepShare, st.rockReachKeep(cfg, c, sources))
 }
 
 // rockReaches reports whether the bot's hand holds a nonland card, other

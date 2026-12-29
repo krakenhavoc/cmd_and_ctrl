@@ -27,9 +27,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventETB, effects.GapB126ThisOrAnotherEntered("Human"), erkenbrandLabel,
-				func(g *game.Game, item *game.StackItem) error {
-					return effects.BoostUntilEOT{Match: effects.And(effects.Creature(), effects.YouControl()), Power: 1, Label: "Erkenbrand, Lord of Westfold — +1/+0"}.Apply(effects.NewContext(g, item))
-				}),
+				effects.Do(effects.PumpEachCreatureYouControl{Power: 1, Label: "Erkenbrand, Lord of Westfold — +1/+0"})),
 		},
 	})
 }

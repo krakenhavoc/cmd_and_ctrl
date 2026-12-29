@@ -73,13 +73,9 @@ func nellyBorcaAccuseTrigger() game.TriggeredAbility {
 }
 
 // nellyBorcaAccuse suspects the target, then goads every suspected
-// creature.
-func nellyBorcaAccuse(g *game.Game, item *game.StackItem) error {
-	if err := effects.SuspectEachLegalTarget(g, item); err != nil {
-		return err
-	}
-	return effects.GoadAllMatching(effects.NewContext(g, item), func(_ *game.Game, c game.Card) bool { return c.Suspected })
-}
+// creature. It is an effects.Do of one declared step (#8686), so the row
+// has a footprint for the trigger-order check.
+var nellyBorcaAccuse = effects.Do(effects.SuspectTargetThenGoadSuspected{})
 
 // nellyBorcaBothDraw draws a card for Nelly's controller and one for
 // the player whose creatures dealt the damage, read off the carried

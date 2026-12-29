@@ -9776,7 +9776,13 @@ value N or greater" (Simulacrum Synthesizer, #8531). A row that sees only creatu
 Chaplain) declares `EntryWatch.Keyword` beside `Creature` (#8990): the
 check sets it aside beside tokens whose template lacks the keyword while
 no static could grant it. `TestEntryWatchKeywordRowsMatchOnlyTheirKeyword`
-probes every such row.
+probes every such row. Constellation ("whenever an enchantment you control
+enters") gets `EntryWatch.Enchantment` from the registry when its condition
+is `EnchantmentEnteredUnderYourControl`, and `effects.Eerie` declares it.
+A closure around that condition wraps itself in
+`effects.WithEntryEnchantment(row)` (#9961; Setessan Champion, Grim
+Guardian). The check then sets it aside beside a Zombie or a Treasure, and
+`TestEntryWatchRowsMatchOnlyTheirFilter` probes every such row.
 
 A row that sees only creatures leave the battlefield ("whenever a creature
 with a coin counter on it dies or is put into exile", Athreos,

@@ -27,9 +27,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Hero of the Nyxborn — create a 1/1 white Human Soldier creature token",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 white Human Soldier"), N: 1})),
-			effects.Heroic(label, func(g *game.Game, item *game.StackItem) error {
-				return effects.BoostUntilEOT{Match: effects.And(effects.Creature(), effects.YouControl()), Power: 1, Label: label}.Apply(effects.NewContext(g, item))
-			}),
+			effects.Heroic(label, effects.Do(effects.PumpEachCreatureYouControl{Power: 1, Label: label})),
 		},
 	})
 }

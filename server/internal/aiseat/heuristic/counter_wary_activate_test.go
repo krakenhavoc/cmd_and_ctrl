@@ -38,13 +38,15 @@ func TestCounterHoldUsesTheWalkerFirst(t *testing.T) {
 		Cost:   &legal.MoveCost{Loyalty: 1},
 	})
 
-	off := heuristic.DefaultConfig()
+	on := heuristic.DefaultConfig()
+	on.CounterRiskSpent = false // the held chance is the risk here
+	off := on
 	off.CounterHoldActivatesLoyalty = false
 	d := decide(t, heuristic.NewWithConfig(off), in)
 	if got := chose(t, in, d); got != "Pass priority" {
 		t.Fatalf("without the switch the heuristic chose %q (%s), want the hold's pass: the test shows nothing", got, d.Reason)
 	}
-	d = decide(t, heuristic.New(), in)
+	d = decide(t, heuristic.NewWithConfig(on), in)
 	if got := chose(t, in, d); got != walkerPlus {
 		t.Errorf("the heuristic chose %q (%s), want the walker's +1 before the hold's pass", got, d.Reason)
 	}

@@ -26,7 +26,8 @@ func init() {
 		Name:         "Setessan Champion",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			// #9961: the filter as data, for the trigger-order check.
+			effects.WithEntryEnchantment(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
 				return ok && c.IsEnchantment()
 			}, "Setessan Champion — a +1/+1 counter and a card (constellation)", effects.Do(
@@ -38,7 +39,7 @@ func init() {
 					return effects.AddCounter{Target: ctx.Item.SourceCardID, Kind: "+1/+1", N: 1}.Apply(ctx)
 				}),
 				effects.DrawCards{N: 1},
-			)),
+			))),
 		},
 	})
 }

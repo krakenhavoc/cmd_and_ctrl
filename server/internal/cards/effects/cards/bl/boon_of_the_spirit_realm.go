@@ -47,7 +47,8 @@ func init() {
 		Name:         "Boon of the Spirit Realm",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			// #9961: the filter as data, for the trigger-order check.
+			effects.WithEntryEnchantment(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
 				return ok && c.IsEnchantment()
 			}, "Boon of the Spirit Realm — a blessing counter (constellation)", func(g *game.Game, item *game.StackItem) error {
@@ -55,7 +56,7 @@ func init() {
 					return nil
 				}
 				return effects.AddCounter{Target: item.SourceCardID, Kind: "blessing", N: 1}.Apply(effects.NewContext(g, item))
-			}),
+			})),
 		},
 		Static: []game.StaticAbility{{
 			Label:    "Creatures you control get +1/+1 for each blessing counter on this enchantment.",

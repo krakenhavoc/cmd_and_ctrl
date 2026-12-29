@@ -36,9 +36,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventPlayerCounterPlaced, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
 				return effects.YouGotEnergy(ev, source, lki, g) && effects.IsYourTurn(g, source.Controller)
-			}, label, func(g *game.Game, item *game.StackItem) error {
-				return effects.BoostUntilEOT{Match: effects.And(effects.Creature(), effects.YouControl()), Power: 1, Toughness: 1, Label: label}.Apply(effects.NewContext(g, item))
-			}),
+			}, label, effects.Do(effects.PumpEachCreatureYouControl{Power: 1, Toughness: 1, Label: label})),
 		},
 	})
 }

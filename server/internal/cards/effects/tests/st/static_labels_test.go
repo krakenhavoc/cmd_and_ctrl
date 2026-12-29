@@ -43,6 +43,14 @@ func TestFamilyConstructorLabels(t *testing.T) {
 		{"RemoveFromAttached", effects.RemoveFromAttached("flying").Label, "Attached creature loses flying."},
 		{"RestrictAttached", effects.RestrictAttached(game.CantAttack | game.CantBlock).Label, "Attached creature can't attack or block."},
 		{"RestrictAttached unblockable", effects.RestrictAttached(game.CantBeBlocked).Label, "Attached creature can't be blocked."},
+		// #9478: Arrest's and Faith's Fetters' activation bits (CR 602.5).
+		{"RestrictAttached Arrest", effects.RestrictAttached(game.CantAttackOrBlock | game.CantActivate | game.CantActivateMana).Label, "Attached creature can't attack or block, and its activated abilities can't be activated."},
+		{"RestrictAttached Faith's Fetters", effects.RestrictAttached(game.CantAttackOrBlock | game.CantActivate).Label, "Attached creature can't attack or block, and its activated abilities can't be activated unless they're mana abilities."},
+		{"RestrictAttached activation only", effects.RestrictAttached(game.CantActivate | game.CantActivateMana).Label, "Attached creature's activated abilities can't be activated."},
+		{"RestrictAttached Demotion", effects.RestrictAttached(game.CantBlock | game.CantActivate | game.CantActivateMana).Label, "Attached creature can't block, and its activated abilities can't be activated."},
+		{"RestrictAttachedExtra Intercessor's Arrest", effects.RestrictAttachedExtra(game.CantAttackOrBlock|game.CantActivate, game.CantCrew).Label, "Attached creature can't attack, block, or crew Vehicles, and its activated abilities can't be activated unless they're mana abilities."},
+		{"RestrictAttached mana abilities alone", effects.RestrictAttached(game.CantActivateMana).Label, ""},
+		{"RestrictSelf activation only", effects.RestrictSelf(game.CantActivate | game.CantActivateMana).Label, "Its activated abilities can't be activated."},
 		{"RestrictSelf", effects.RestrictSelf(game.CantBlock).Label, "Can't block."},
 		{"RestrictSelf pair", effects.RestrictSelf(game.CantAttack | game.CantBlock).Label, "Can't attack or block."},
 		{"LoseKeywords", effects.LoseKeywords(nil, "flying").Label, "Affected creatures lose flying."},
@@ -397,5 +405,44 @@ func TestFamilyConstructorsCarryALabel(t *testing.T) {
 	sort.Strings(unlabelled)
 	for _, u := range unlabelled {
 		t.Errorf("%s returns a static / replacement with no Label or RowLabel: give it player-facing wording, or list it in familyLabelExemptions with a reason", u)
+	}
+}
+
+// TestArrestFamilyRowsReadAsTheirEffect is #9478: Arrest's row reached the
+// wire as the generic "Ability-changing effect", because the restriction
+// wording stopped at attack, block and crew. A player hovering it learnt
+// nothing, and nothing reading the row could tell an Arrest from a Pacifism.
+func TestArrestFamilyRowsReadAsTheirEffect(t *testing.T) {
+	want := map[string]string{
+		"Arrest":               "Attached creature can't attack or block, and its activated abilities can't be activated.",
+		"Faith's Fetters":      "Attached creature can't attack or block, and its activated abilities can't be activated unless they're mana abilities.",
+		"Detainment Spell":     "Attached creature's activated abilities can't be activated.",
+		"Demotion":             "Attached creature can't block, and its activated abilities can't be activated.",
+		"Intercessor's Arrest": "Attached creature can't attack, block, or crew Vehicles, and its activated abilities can't be activated unless they're mana abilities.",
+	}
+	seen := map[string]bool{}
+	for _, packed := range effects.Registry {
+		spec := packed.Spec()
+		w, ok := want[spec.Name]
+		if !ok {
+			continue
+		}
+		seen[spec.Name] = true
+		var labels []string
+		found := false
+		for _, s := range spec.Static {
+			labels = append(labels, s.Label)
+			if s.Label == w {
+				found = true
+			}
+		}
+		if !found {
+			t.Errorf("%s: no static row reads %q; rows: %q", spec.Name, w, labels)
+		}
+	}
+	for name := range want {
+		if !seen[name] {
+			t.Errorf("%s is not in the registry", name)
+		}
 	}
 }

@@ -32,9 +32,10 @@ func init() {
 		Name:         "Ondu Spiritdancer",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Optional(effects.On(game.EventETB, anEnchantmentEnteredUnderYourControl,
+			// #9961: the filter as data, for the trigger-order check.
+			effects.WithEntryEnchantment(effects.Optional(effects.On(game.EventETB, anEnchantmentEnteredUnderYourControl,
 				onduSpiritdancerLabel, ondusCopyTheEnchantment),
-				"Ondu Spiritdancer — create a token that's a copy of the enchantment?"),
+				"Ondu Spiritdancer — create a token that's a copy of the enchantment?")),
 		},
 	})
 }

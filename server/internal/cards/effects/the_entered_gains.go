@@ -132,6 +132,11 @@ func (s UntapTheEntered) Footprint() (game.FootprintStep, bool) {
 type TheAttackerGainsUntilEOT struct {
 	Keywords []string
 	Label    string
+	// Lone is set on an "attacks alone" row (AlaB1LoneAttackerGains,
+	// #8693): its footprint names the keywords, so a grant of combat-only
+	// ones is read as #8089's keyword grants are and commutes with a pump
+	// or a +1/+1 counter of the same attacker (exalted's).
+	Lone bool
 }
 
 func (s TheAttackerGainsUntilEOT) Apply(ctx *Context) error {
@@ -146,8 +151,12 @@ func (s TheAttackerGainsUntilEOT) Apply(ctx *Context) error {
 	return GrantKeywordUntilEOT{Target: id, Keywords: s.Keywords, Label: s.Label}.Apply(ctx)
 }
 
-// Footprint: a write of the attacker; a row with no keyword or label
-// declares none.
+// Footprint: a write of the attacker (on a Lone row, naming the keywords);
+// a row with no keyword or label declares none.
 func (s TheAttackerGainsUntilEOT) Footprint() (game.FootprintStep, bool) {
-	return game.FootprintStep{Kind: game.FootprintKeywordOnSubject, PlainKeywords: game.PlainDamageKeywords(s.Keywords)}, len(s.Keywords) > 0 && s.Label != ""
+	step := game.FootprintStep{Kind: game.FootprintKeywordOnSubject, PlainKeywords: game.PlainDamageKeywords(s.Keywords)}
+	if s.Lone {
+		step.Keywords = s.Keywords
+	}
+	return step, len(s.Keywords) > 0 && s.Label != ""
 }

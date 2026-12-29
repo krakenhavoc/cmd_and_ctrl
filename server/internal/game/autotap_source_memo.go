@@ -95,6 +95,11 @@ type manaSourceMemoKey struct {
 	// wished is the wish's own switches, zero for a neutral wish. Only a
 	// cast memo keeps an entry with it set.
 	wished wishKey
+	// afterArtifact is set for a payment for an artifact's own ability
+	// (#9960, artifactActivationsAheadLocked): its gather offers no source
+	// free by a first-activation discount, so it is not another
+	// activation's gather.
+	afterArtifact bool
 }
 
 // wishKey is what tells two wishes of one cast apart (#7005): every wish
@@ -230,7 +235,8 @@ func (g *Game) restrictedSourceListsLocked(controller uuid.UUID) [][]string {
 // gatherInto is gatherSourcesInto through the memo: written into buf's
 // array when it has the room (perf9), else into a new slice.
 func (m *ManaSourceMemo) gatherInto(buf []tapSource, g *Game, controller uuid.UUID, excluded map[uuid.UUID]bool, wish *autoTapWish, costed bool) []tapSource {
-	key := manaSourceMemoKey{controller: controller, costed: costed, triggers: wish.countsTriggerMana(), wished: wish.key()}
+	key := manaSourceMemoKey{controller: controller, costed: costed, triggers: wish.countsTriggerMana(), wished: wish.key(),
+		afterArtifact: g.artifactActivationsAheadLocked(wish.paymentSpend()) > 0}
 	if key.wished == (wishKey{}) && m.parent != nil {
 		return m.parent.gatherInto(buf, g, controller, excluded, wish, costed)
 	}

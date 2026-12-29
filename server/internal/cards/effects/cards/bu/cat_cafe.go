@@ -1,8 +1,6 @@
 package cardsbu
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -30,17 +28,11 @@ func init() {
 	gain := effects.Targeting(
 		effects.WhenYouGainLifeOnly(effects.On(game.EventChangeLife, effects.YouGainedLife,
 			"Cat Café — put that many +1/+1 counters on target creature you control; it gains trample until end of turn",
-			func(g *game.Game, item *game.StackItem) error {
-				ctx := effects.NewContext(g, item)
-				id := effects.FirstLegalBattlefieldTarget(ctx)
-				if id == uuid.Nil {
-					return nil
-				}
-				if err := (effects.AddCounter{Target: id, Kind: game.CounterPlusOne, N: ctx.Trigger().Event.Amount}).Apply(ctx); err != nil {
-					return err
-				}
-				return effects.GrantKeywordUntilEOT{Target: id, Keywords: []string{"trample"}, Label: "Cat Café — trample"}.Apply(ctx)
-			})),
+			effects.Do(effects.CounterThenKeywordsOnChosenTarget{
+				Kind: game.CounterPlusOne, ThatMany: true,
+				Keywords: []string{"trample"},
+				Label:    "Cat Café — trample",
+			}))),
 		effects.TargetCreature("target creature you control", effects.YouControl()))
 	chaos := effects.WheneverChaosEnsues("Cat Café — create an X/X red Cat creature token with haste, where X is the greatest number of counters on a permanent you control",
 		func(g *game.Game, item *game.StackItem) error {

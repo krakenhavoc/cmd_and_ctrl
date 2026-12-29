@@ -32,43 +32,46 @@ import (
 
 // DeckCard is one distinct card of a seat's own deck: its name as the
 // view shows it, whether it is a land, its mana value, whether it is a
-// wipe, and how many copies the deck holds.
+// wipe, and how many copies the deck holds. A strength-suite position
+// may carry a seat's list as JSON (suite.Position.OwnDeck, #8457);
+// nothing else serialises it.
 type DeckCard struct {
-	Name      string
-	Land      bool
-	ManaValue int
+	Name      string `json:"name"`
+	Land      bool   `json:"land,omitempty"`
+	ManaValue int    `json:"mana_value,omitempty"`
 	// Wipe is set when the card, or one of its modes, declares a sweep
 	// (ADR 0126 §4) that is not of attacking creatures only (#8470): a
 	// card the deck's builder knows clears a board. It is read off the
 	// card's own catalog row, the text a player knows of their own deck.
-	Wipe bool
+	Wipe bool `json:"wipe,omitempty"`
 	// TutorsAnyCard is set when the card declares a search for any card
 	// into its controller's hand or onto the top of their library
 	// (game.Purpose.TutorsAnyCard, #8588): Demonic Tutor. Read off the
 	// card's own catalog row, as Wipe is.
-	TutorsAnyCard bool
+	TutorsAnyCard bool `json:"tutors_any_card,omitempty"`
 	// Miracle is the card's printed miracle cost (CR 702.94a), "" for a
 	// card without one (#9590): Terminus's {W}. A player knows what their
 	// own deck's miracles cost, and orders the top of their library to
 	// draw one first. Read off the card's own catalog row, as Wipe is. A
 	// miracle another card of the deck grants is in MiracleBy.
-	Miracle string
+	Miracle string `json:"miracle,omitempty"`
 	// MiracleBy is the miracle cost each card of the seat's own deck that
 	// grants miracle to the cards in its controller's hand would give this
 	// one, by the granting card's name (#9590): Aminatou, Veil Piercer's
 	// "{U}{U}" for Archetype of Imagination. Read off the granting card's
 	// catalog row (game.GrantedMiraclePriceForEffect); nil when none does.
-	MiracleBy map[string]string
+	MiracleBy map[string]string `json:"miracle_by,omitempty"`
 	// Creature is set for a creature card one of the deck's own spells
 	// could return from its owner's graveyard (#8549), with its printed
 	// body: what a player who built a reanimator deck knows its targets
 	// are worth. ReturnedBy names those spells, sorted
 	// (game.ReanimationsAmongForEffect).
-	Creature         bool
-	Power, Toughness int
-	Keywords         []string
-	ReturnedBy       []string
-	Count            int
+	Creature   bool     `json:"creature,omitempty"`
+	Power      int      `json:"power,omitempty"`
+	Toughness  int      `json:"toughness,omitempty"`
+	Keywords   []string `json:"keywords,omitempty"`
+	ReturnedBy []string `json:"returned_by,omitempty"`
+	Count      int      `json:"count"`
 }
 
 // OwnDeckReader is an optional Policy extension (ADR 0247 §1): a policy

@@ -247,6 +247,12 @@ type AttackConfig struct {
 	// (hold_chip_attack.go, #7608). Off, any attacker at the bot lets the
 	// removal go. On in DefaultConfig; off in BaselineConfig.
 	HoldThroughChip bool
+	// ChipBarHeldGap raises HoldThroughChip's bar to holdRemovalShare of
+	// the gap between the card's best held pick and the attacker's price,
+	// when that is more than PassThreshold (chip_bar_held_gap.go, #9955).
+	// Off, the bar is PassThreshold. On in DefaultConfig; off in
+	// BaselineConfig.
+	ChipBarHeldGap bool
 	// BestPickBlockers extends BestPickInCombat to a pick released
 	// because it blocks one of the bot's attackers: the blocker is priced
 	// with what removing it saves this combat (the attacker it would
@@ -1336,6 +1342,8 @@ func attackDefaults(c *AttackConfig) {
 	c.BestPickInCombat = true
 	// #7608: a 1/1's attack at 40 life lets no held removal go.
 	c.HoldThroughChip = true
+	// #9955: and a hit worth less than the card's better held pick is too.
+	c.ChipBarHeldGap = true
 	// #6767: so is a blocker's.
 	c.BestPickBlockers = true
 	// #8935: and a blocker whose removal saves nothing needs no ratio.
@@ -1703,6 +1711,7 @@ func attackBaseline(c *AttackConfig) {
 	c.KeepBestPick = false
 	c.BestPickInCombat = false
 	c.HoldThroughChip = false
+	c.ChipBarHeldGap = false
 	c.BestPickBlockers = false
 	c.BestPickIdleBlocker = false
 	c.BestPickAtWalkers = false

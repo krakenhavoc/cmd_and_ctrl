@@ -2832,8 +2832,9 @@ const (
 	CombatStepLastStrike = "last_strike"
 )
 
-// emitBecameTargetLocked fans one EventBecomesTarget out per target
-// slot in `targets`. Called from every site that finishes choosing
+// emitBecameTargetLocked fans one EventBecomesTarget out per object or
+// player in `targets`: a slot that names one already named is folded
+// into it (#9959, below). Called from every site that finishes choosing
 // targets for a spell or ability: the cast path, the catalog
 // activation (activated.go), the manual sandbox activation
 // (mutations.go), a copy's creation (spell_copy.go, ability_copy.go),
@@ -2882,7 +2883,34 @@ func (g *Game) emitBecameTargetLocked(actor, source, itemID uuid.UUID, targets [
 			ability = &ref
 		}
 	}
+	// #9959: an object or player becomes the target of one spell or
+	// ability once, however many of its instances of the word "target"
+	// name it. That is one trigger event, and an ability triggers once
+	// for it (CR 603.2c): an Eldrazi Confluence copy with three +3/-3
+	// modes at one warded creature triggers its ward once, not three
+	// times. Each distinct object still gets its own event. A crime
+	// announced on a repeated slot rides on that object's one event.
+	type targeted struct {
+		kind TargetRefKind
+		id   uuid.UUID
+	}
+	first := make(map[targeted]int, len(targets))
+	crimeOn := -1
 	for i, t := range targets {
+		k := targeted{t.Kind, t.ID}
+		j, seen := first[k]
+		if !seen {
+			first[k] = i
+			j = i
+		}
+		if i == crimeSlot {
+			crimeOn = j
+		}
+	}
+	for i, t := range targets {
+		if first[targeted{t.Kind, t.ID}] != i {
+			continue
+		}
 		switch t.Kind {
 		case TargetCard:
 			g.EmitEvent(Event{
@@ -2895,7 +2923,7 @@ func (g *Game) emitBecameTargetLocked(actor, source, itemID uuid.UUID, targets [
 				TargeterAbility: ability,
 				Target:          t.ID,
 				CardID:          t.ID,
-				CrimeCommitted:  i == crimeSlot,
+				CrimeCommitted:  i == crimeOn,
 			})
 		case TargetPlayer:
 			g.EmitEvent(Event{
@@ -2906,7 +2934,7 @@ func (g *Game) emitBecameTargetLocked(actor, source, itemID uuid.UUID, targets [
 				TargeterKind:    kind,
 				TargeterKeyword: keyword,
 				Target:          t.ID,
-				CrimeCommitted:  i == crimeSlot,
+				CrimeCommitted:  i == crimeOn,
 			})
 		}
 	}

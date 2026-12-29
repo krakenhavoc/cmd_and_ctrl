@@ -62,12 +62,24 @@ func init() {
 				// #7588: the Food this trigger makes gains them too.
 				Purpose: effects.ForTargets(effects.ExilesAndLends(0, "", game.ExileLends{Cards: "creature", To: game.ExileLendsToFoods, New: 1})),
 				Effect:  b21BrewmasterExileAndFood,
+				// #9970: "whenever this creature enters or attacks"; its
+				// entry half is its own entry alone.
+				OwnEntry: true,
 			},
-			effects.OnAny([]game.EventKind{game.EventETB, game.EventAttack}, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				return effects.B21SelfEnteredOrAttacked(ev, source) && !effects.B21AnyGraveyardHasACard(g)
-			}, b21BrewmasterLabel, b21BrewmasterExileAndFood),
+			b21BrewmasterNoTargetRow(),
 		},
 	})
+}
+
+// b21BrewmasterNoTargetRow is the same printed trigger with no graveyard
+// card to target: it still makes the Food. Its entry half is its own
+// entry alone (#9970).
+func b21BrewmasterNoTargetRow() game.TriggeredAbility {
+	t := effects.OnAny([]game.EventKind{game.EventETB, game.EventAttack}, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+		return effects.B21SelfEnteredOrAttacked(ev, source) && !effects.B21AnyGraveyardHasACard(g)
+	}, b21BrewmasterLabel, b21BrewmasterExileAndFood)
+	t.OwnEntry = true
+	return t
 }
 
 // b21BrewmasterLabel is the stack label both declarations share —

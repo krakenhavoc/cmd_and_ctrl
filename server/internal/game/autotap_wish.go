@@ -471,6 +471,17 @@ func (w *autoTapWish) paidCard() uuid.UUID {
 	return w.spend.spellCard
 }
 
+// paymentSpend is the spend context this wish was built from, nil for no
+// wish. Unlike restrictedSpend it is answered for the costed planner too:
+// what it is read for (artifactActivationsAheadLocked, #9960) is a fact
+// about the payment, not a candidate it admits.
+func (w *autoTapWish) paymentSpend() *ManaSpendContext {
+	if w == nil {
+		return nil
+	}
+	return &w.spend
+}
+
 // targets is the permanents the spell or ability being paid for targets
 // (#7562), nil for no wish.
 func (w *autoTapWish) targets() []uuid.UUID {

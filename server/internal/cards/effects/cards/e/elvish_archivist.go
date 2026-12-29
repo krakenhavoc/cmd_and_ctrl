@@ -36,11 +36,12 @@ func init() {
 					c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
 					return ok && c.IsArtifact()
 				}, counterLabel, effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 2})))),
-			effects.TriggersOnlyOnceEachTurn(effects.OncePerBatch(effects.On(game.EventETB,
+			// #9961: the filter as data, for the trigger-order check.
+			effects.WithEntryEnchantment(effects.TriggersOnlyOnceEachTurn(effects.OncePerBatch(effects.On(game.EventETB,
 				func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
 					return ok && c.IsEnchantment()
-				}, drawLabel, effects.Do(effects.DrawCards{N: 1})))),
+				}, drawLabel, effects.Do(effects.DrawCards{N: 1}))))),
 		},
 	})
 }

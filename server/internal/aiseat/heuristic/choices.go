@@ -1278,6 +1278,11 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 				// declining is how the ruling ends it.
 				return 0.25, "confirm: decline, to end the loop"
 			}
+			// #9827 (ward_sacrifice_confirm.go): a sacrifice ward is paid
+			// for what its answer does, at the cheapest that could pay it.
+			if v, why, ok := p.wardSacrificeValue(st, ch, true); ok {
+				return v, why
+			}
 			if m.Cost != nil {
 				// survive1 (ward_survive.go): a ward's life paid below the
 				// floor when the removal it guards keeps the bot alive.

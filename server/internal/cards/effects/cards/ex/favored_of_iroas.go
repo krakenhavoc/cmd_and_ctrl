@@ -23,12 +23,13 @@ func init() {
 		Name:         "Favored of Iroas",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.TriggerWithPurpose(
+			// #9961: the filter as data, for the trigger-order check.
+			effects.WithEntryEnchantment(effects.TriggerWithPurpose(
 				effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
 					return ok && c.IsEnchantment()
 				}, label, effects.ThisCreatureUntilEOT(label, 0, 0, "double strike")),
-				game.Purpose{Pump: &game.Pump{Keywords: []string{"double strike"}}}),
+				game.Purpose{Pump: &game.Pump{Keywords: []string{"double strike"}}})),
 		},
 	})
 }

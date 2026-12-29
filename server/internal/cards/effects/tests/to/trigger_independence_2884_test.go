@@ -187,22 +187,42 @@ func TestDamageTriggersAskWhenTheBoardReactsToLifeChanges(t *testing.T) {
 	}
 }
 
-// Damage from a lifelink source gains its controller life as it is
-// dealt: not on the list, so the batch asks.
-func TestDamageFromALifelinkSourceAsks(t *testing.T) {
-	g := effectstest.NewCatalogGame(t)
-	me := g.Seats[0]
-	effectstest.PushCatalogPermanent(g, me.ID, "Guttersnipe", "Creature — Goblin Shaman", effectstest.B03GuttersnipeOracle, false)
-	archer := effectstest.PushCatalogPermanent(g, me.ID, "Firebrand Archer", "Creature — Human Archer", effectstest.FirebrandArcherOracle, false)
-	for i := range g.Battlefield.Cards {
-		if g.Battlefield.Cards[i].InstanceID == archer {
-			g.Battlefield.Cards[i].Keywords = append(g.Battlefield.Cards[i].Keywords, "lifelink")
+// Damage from a lifelink source gains its controller life as it is dealt
+// (CR 702.15b). The gain is declared (#8726), so beside Guttersnipe the
+// batch doesn't ask, and the opponents lose and I gain the same either
+// way. With Ajani's Pridemate watching gains it still asks: the gain's
+// amount is not known, so the Pridemate's triggers are not read as more
+// items of the batch.
+func TestDamageFromALifelinkSourceAsksOnlyBesideAGainWatcher(t *testing.T) {
+	for _, watcher := range []bool{false, true} {
+		g := effectstest.NewCatalogGame(t)
+		me := g.Seats[0]
+		if watcher {
+			effectstest.PushCatalogPermanent(g, me.ID, "Ajani's Pridemate", "Creature — Cat Soldier", effectstest.B24AjanisPridemateOracle, false)
 		}
-	}
-
-	effectstest.CastCatalogSpell(t, g, "Sandbox Instant", "Instant", "", nil)
-	if ch := effectstest.SettleUntilOrderPrompt(t, g); ch == nil {
-		t.Fatal("damage from a lifelink source must keep the prompt")
+		effectstest.PushCatalogPermanent(g, me.ID, "Guttersnipe", "Creature — Goblin Shaman", effectstest.B03GuttersnipeOracle, false)
+		archer := effectstest.PushCatalogPermanent(g, me.ID, "Firebrand Archer", "Creature — Human Archer", effectstest.FirebrandArcherOracle, false)
+		for i := range g.Battlefield.Cards {
+			if g.Battlefield.Cards[i].InstanceID == archer {
+				g.Battlefield.Cards[i].Keywords = append(g.Battlefield.Cards[i].Keywords, "lifelink")
+			}
+		}
+		life := me.Life
+		effectstest.CastCatalogSpell(t, g, "Sandbox Instant", "Instant", "", nil)
+		ch := effectstest.SettleUntilOrderPrompt(t, g)
+		if watcher {
+			if ch == nil {
+				t.Error("a gain watcher beside lifelink damage must keep the prompt")
+			}
+			continue
+		}
+		if ch != nil {
+			t.Fatalf("asked: %q", ch.TriggerOrderWhy)
+		}
+		effectstest.SettleWithoutPrompts(t, g)
+		if me.Life != life+3 {
+			t.Errorf("life %d, want %d after the Archer's 1 to each of three opponents", me.Life, life+3)
+		}
 	}
 }
 

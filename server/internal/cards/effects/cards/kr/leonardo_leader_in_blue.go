@@ -31,12 +31,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEntersIf(effects.AllOf(effects.TmtB11EnteredSneaked),
 				"Leonardo, Leader in Blue — creatures you control get +2/+0 until end of turn",
-				func(g *game.Game, item *game.StackItem) error {
-					return effects.BoostUntilEOT{
-						Match: effects.And(effects.Creature(), effects.YouControl()), Power: 2,
-						Label: "Leonardo, Leader in Blue — creatures you control get +2/+0",
-					}.Apply(effects.NewContext(g, item))
-				}),
+				effects.Do(effects.PumpEachCreatureYouControl{Power: 2, Label: "Leonardo, Leader in Blue — creatures you control get +2/+0"})),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}{W}: Leonardo gains first strike until end of turn.",

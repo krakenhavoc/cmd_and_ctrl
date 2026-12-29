@@ -44,9 +44,7 @@ func init() {
 				Triggered: []game.TriggeredAbility{
 					effects.On(game.EventETB, effects.CreatureEnteredUnderYourControl,
 						"Familiar Beeble Mascot sticker — creatures you control get +1/+1 until end of turn",
-						func(g *game.Game, item *game.StackItem) error {
-							return effects.BoostUntilEOT{Match: effects.And(effects.Creature(), effects.YouControl()), Power: 1, Toughness: 1, Label: "Familiar Beeble Mascot sticker — +1/+1"}.Apply(effects.NewContext(g, item))
-						}),
+						effects.Do(effects.PumpEachCreatureYouControl{Power: 1, Toughness: 1, Label: "Familiar Beeble Mascot sticker — +1/+1"})),
 				},
 				Text: "Whenever a creature enters under your control, creatures you control get +1/+1 until end of turn.",
 			},

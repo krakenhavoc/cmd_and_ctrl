@@ -29,9 +29,7 @@ func init() {
 				effects.Do(effects.CreateToken{Template: effects.GapB104SatyrCantBlockToken(), N: 1})),
 			effects.On(game.EventCast, effects.YouCastASpellThatTargetsThis,
 				"Heroes of the Revel — creatures you control get +1/+0 until end of turn",
-				func(g *game.Game, item *game.StackItem) error {
-					return effects.BoostUntilEOT{Match: effects.And(effects.Creature(), effects.YouControl()), Power: 1, Label: "Heroes of the Revel — +1/+0"}.Apply(effects.NewContext(g, item))
-				}),
+				effects.Do(effects.PumpEachCreatureYouControl{Power: 1, Label: "Heroes of the Revel — +1/+0"})),
 		},
 	})
 }

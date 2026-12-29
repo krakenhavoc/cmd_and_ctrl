@@ -47,10 +47,11 @@ func init() {
 			},
 		}},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			// #9961: the filter as data, for the trigger-order check.
+			effects.WithEntryEnchantment(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
 				return ok && c.IsEnchantment()
-			}, "Archon of Sun's Grace — create a 2/2 Pegasus with flying (constellation)", effects.Do(effects.CreateToken{Template: effects.TokenCard("2/2 white Pegasus with flying"), N: 1})),
+			}, "Archon of Sun's Grace — create a 2/2 Pegasus with flying (constellation)", effects.Do(effects.CreateToken{Template: effects.TokenCard("2/2 white Pegasus with flying"), N: 1}))),
 		},
 	})
 }

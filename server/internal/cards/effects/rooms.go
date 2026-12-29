@@ -202,14 +202,18 @@ func EnchantmentEnteredUnderYourControl(ev game.Event, source *game.Card, _ game
 // Eerie is the Duskmourn ability word's shared first line, one printed
 // ability with two trigger conditions: "Whenever an enchantment you
 // control enters and whenever you fully unlock a Room, …".
+//
+// Its entry half declares its filter as data (#9961): the trigger-order
+// check reads the row as seeing only an enchantment you control entering,
+// and keeps it whenever the batch could fully unlock a Room.
 func Eerie(label string, effect Effect) game.TriggeredAbility {
-	return OnAny([]game.EventKind{game.EventETB, game.EventRoomFullyUnlocked},
+	return WithEntryEnchantment(OnAny([]game.EventKind{game.EventETB, game.EventRoomFullyUnlocked},
 		func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
 			if ev.Kind == game.EventRoomFullyUnlocked {
 				return YouFullyUnlockedARoom(ev, source, lki, g)
 			}
 			return EnchantmentEnteredUnderYourControl(ev, source, lki, g)
-		}, label, effect)
+		}, label, effect))
 }
 
 // --- readers ----------------------------------------------------------

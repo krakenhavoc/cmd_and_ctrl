@@ -361,12 +361,14 @@ func (c WardCost) validate() {
 //     permanent>.Controller`. Your own Giant Growth on your own
 //     warded creature does not trigger it, which is the difference
 //     between ward and shroud.
-//   - The trigger fires per target INSTANCE, because
-//     EventBecomesTarget is emitted per target slot (CR 115.3). A
-//     spell that targets the same warded creature twice triggers
-//     ward twice, and the controller pays twice or the spell is
-//     countered. That is correct and it falls out of the event
-//     shape rather than needing anything here.
+//   - The trigger fires once per targeting spell or ability, because
+//     EventBecomesTarget is emitted once per object it targets, not
+//     per target slot (#9959). A permanent becomes the target of one
+//     spell once, however many of its instances of the word "target"
+//     name it, and that is one trigger event (CR 603.2c): an Eldrazi
+//     Confluence with three +3/-3 modes at one warded creature asks
+//     for one payment. It falls out of the event shape rather than
+//     needing anything here.
 //
 // The Effect reads the targeting spell off the event's StackItemID
 // rather than its Source, because for an activated or triggered
@@ -880,7 +882,8 @@ func wardSacrificeConfirmLeg(sac WardSacrificeCost, n int, pick game.ChooseCards
 // all, so the spell is countered with no prompt rather than offering
 // a payment that cannot be completed.
 func wardSacrificeOrCounter(g *game.Game, source, payer uuid.UUID, sac WardSacrificeCost, targetingItem uuid.UUID) error {
-	if len(wardSacrificeCandidates(g, payer, sac)) < sac.SacrificeCount() {
+	candidates := wardSacrificeCandidates(g, payer, sac)
+	if len(candidates) < sac.SacrificeCount() {
 		return WardCounter(g, targetingItem)
 	}
 	_, err := g.QueueConfirmKeyedForEffect(game.ConfirmPrompt{
@@ -889,6 +892,10 @@ func wardSacrificeOrCounter(g *game.Game, source, payer uuid.UUID, sac WardSacri
 		Question:     "Ward — sacrifice " + sac.Label + ", or it is countered",
 		AcceptLabel:  "Sacrifice " + sac.Label,
 		DeclineLabel: "Let it be countered",
+		// #9827: what a "yes" could give up, so a bot weighs the
+		// cheapest of it against the item the "no" lets be countered.
+		AcceptSacrifices:     candidates,
+		AcceptSacrificeCount: sac.SacrificeCount(),
 	}, WardSacrificeKeysFor(sac).Confirm, []uuid.UUID{targetingItem})
 	return err
 }

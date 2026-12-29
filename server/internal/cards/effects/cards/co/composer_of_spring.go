@@ -31,9 +31,10 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{Lands: 1},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, gapB102EnchantmentEnteredUnderYourControl,
+			// #9961: the filter as data, for the trigger-order check.
+			effects.WithEntryEnchantment(effects.On(game.EventETB, gapB102EnchantmentEnteredUnderYourControl,
 				"Composer of Spring — you may put a land card (or, with six enchantments, a creature or land card) from your hand onto the battlefield tapped",
-				gapB102ComposerPut),
+				gapB102ComposerPut)),
 		},
 	})
 }

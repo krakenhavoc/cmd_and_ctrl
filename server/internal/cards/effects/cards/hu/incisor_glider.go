@@ -27,14 +27,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.InterveningIf(effects.CondCorrupted{}, effects.On(game.EventAttack, effects.AllOf(effects.ThisAttacked, effects.YouAreCorrupted),
 				"Corrupted — Incisor Glider — creatures you control get +1/+1 until end of turn",
-				func(g *game.Game, item *game.StackItem) error {
-					return effects.BoostUntilEOT{
-						Match:     effects.And(effects.Creature(), effects.YouControl()),
-						Power:     1,
-						Toughness: 1,
-						Label:     "Incisor Glider — +1/+1",
-					}.Apply(effects.NewContext(g, item))
-				})),
+				effects.Do(effects.PumpEachCreatureYouControl{Power: 1, Toughness: 1, Label: "Incisor Glider — +1/+1"}))),
 		},
 	})
 }

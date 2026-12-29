@@ -1,6 +1,7 @@
 package testsu
 
 import (
+	"slices"
 	"testing"
 
 	"github.com/google/uuid"
@@ -140,6 +141,11 @@ func TestSacrificeWardPaidSacrificesTheCastersCreature(t *testing.T) {
 	}
 	if prompt.LifeCost != 0 {
 		t.Errorf("a sacrifice ward declared LifeCost %d", prompt.LifeCost)
+	}
+	// #9827: the confirm declares what could pay it, the caster's creature
+	// only, and how many go.
+	if !slices.Equal(prompt.AcceptSacrifices, []uuid.UUID{bear}) || prompt.AcceptSacrificeCount != 1 {
+		t.Errorf("declared AcceptSacrifices %v (count %d), want [%v] (1)", prompt.AcceptSacrifices, prompt.AcceptSacrificeCount, bear)
 	}
 	if err := g.ResolveConfirm(prompt.ID, opp.ID, true); err != nil {
 		t.Fatalf("ResolveConfirm: %v", err)

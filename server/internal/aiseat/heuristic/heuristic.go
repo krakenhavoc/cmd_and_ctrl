@@ -522,6 +522,9 @@ type state struct {
 	// blockReads is decideBlock's read of its window (#7962,
 	// block_reads.go). Nil outside it.
 	blockReads *blockReads
+	// handKeeps is handKeepValue's memories of this state's hand
+	// (hand_keep_memo.go, #9948).
+	handKeeps *handKeepMemos
 	// protectionEvades is Config.ProtectionEvasion (#6723): couldBlock
 	// reads an attacker's protection as the blockers it shuts out.
 	protectionEvades bool
@@ -708,6 +711,9 @@ type state struct {
 	// only while the copy is priced (doomed_twice.go, #9182).
 	stackEachExile bool
 	sweptBefore    map[string]sweptBefore
+	// eachExileWaitsForWard is Config.EachExileWaitsForWard for
+	// stackHarmTo (doomed_twice.go, #9971).
+	eachExileWaitsForWard bool
 	// damageDoublers is Config.CountsDamageDoublers for damageToMeFactor
 	// (#8217).
 	damageDoublers bool
@@ -970,6 +976,7 @@ func (p *Policy) newState(in aiseat.Input) *state {
 	stackEmpty := len(v.Stack.Cards) == 0 && len(v.StackItems) == 0
 	st.stackDestroyRows = p.cfg.StackDestroyRows
 	st.stackEachExile = p.cfg.StackDoomReadsEachExile
+	st.eachExileWaitsForWard = p.cfg.EachExileWaitsForWard
 	st.stackActivatedRemoval = p.cfg.StackActivatedRemoval
 	st.mateCombatRemoval = p.cfg.MateCombatRemoval
 	st.readsPendingAnswers = p.cfg.ReadsPendingAnswers
