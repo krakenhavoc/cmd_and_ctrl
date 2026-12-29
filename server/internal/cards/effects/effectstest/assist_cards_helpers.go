@@ -67,8 +67,10 @@ func AssistCardSettle(t *testing.T, g *game.Game, chooser uuid.UUID, pick *game.
 	t.Helper()
 	for i := 0; i < 16; i++ {
 		// A trigger waiting on its target is off the stack but still
-		// open, so the open prompts are checked before the stack.
-		if p := LatestPickTarget(g, chooser); p != nil {
+		// open, so the open prompts are checked before the stack. One
+		// that waits (game.ChoiceWaitsFor: a resolution's own prompt is
+		// still open, CR 603.3) is asked after it, so it is left alone.
+		if p := LatestPickTarget(g, chooser); p != nil && g.ChoiceWaitsFor(p) == uuid.Nil {
 			if pick == nil {
 				t.Fatalf("an unexpected pick_target prompt is open for %s", chooser)
 			}
