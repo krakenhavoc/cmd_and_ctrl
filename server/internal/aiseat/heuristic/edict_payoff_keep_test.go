@@ -78,3 +78,14 @@ func TestAnEdictPricesAPayoffWithNothingToFeedItAtItsBody9296(t *testing.T) {
 		t.Errorf("gave up %q, want the Nightblade, which has no token to drain for", got)
 	}
 }
+
+// The issue's own board (seed 2600301, round 5): under Teysa Karlov the
+// edict gives up a Spirit token, not the Nightblade that drains for it. A
+// regression pin: develop `333636bd1` already keeps it with the switch
+// off, so the window that needs the switch is the logged one in
+// edict_payoff_keep_internal_test.go.
+func TestAnEdictKeepsNightbladeBesideItsSpirits9296(t *testing.T) {
+	if got := payoffEdict(t, "choose_cards", true, nightbladeBoard(false)); got != "Spirit" {
+		t.Errorf("gave up %q, want a Spirit token", got)
+	}
+}
