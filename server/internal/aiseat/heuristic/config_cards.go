@@ -108,6 +108,14 @@ type CardFlowConfig struct {
 	// (library_pick_answer.go, #7623). Needs LibraryPicksByHand. On in
 	// DefaultConfig; off in BaselineConfig.
 	LookPicksPriceAnswers bool
+	// TutorAnswersLethal prices creature removal a search puts into hand
+	// at TutorLethalAnswer more when the bot is dead to the swings before
+	// it untaps and that card stops it (tutor_lethal_answer.go, #9142).
+	// Off in BaselineConfig and `heuristic-without:TutorAnswersLethal`.
+	TutorAnswersLethal bool
+	// TutorLethalAnswer is TutorAnswersLethal's lift: above any card's
+	// worth on a board the bot won't live to use.
+	TutorLethalAnswer float64
 	// LookWantsAnswer prices a removal spell taken from a library look into
 	// hand by the best permanent it could remove, while the hand holds no
 	// removal for it (look_answer.go, #7147). On in DefaultConfig; off in
@@ -784,6 +792,9 @@ func cardFlowDefaults(c *CardFlowConfig) {
 	c.TutorPicksSkipTutors = true
 	// #7623: removal picked into hand is worth what it removes.
 	c.LookPicksPriceAnswers = true
+	// #9142: and a searched answer that keeps the bot alive to its turn.
+	c.TutorAnswersLethal = true
+	c.TutorLethalAnswer = tutorLethalAnswer
 	// #7147: a looked-at removal is worth what it would remove.
 	c.LookWantsAnswer = true
 	// #7411: a tutor's pick reads the board.
@@ -907,6 +918,7 @@ func cardFlowBaseline(c *CardFlowConfig) {
 	c.TutorLandUnlocksHand = false
 	c.TutorPicksSkipTutors = false
 	c.LookPicksPriceAnswers = false
+	c.TutorAnswersLethal = false
 	c.LookWantsAnswer = false
 	c.TutorReadsBoard = false
 	c.TutorSeesWipeKills = false
