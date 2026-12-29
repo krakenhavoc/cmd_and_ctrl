@@ -23,11 +23,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventCycle, effects.AnyPlayer, "Fleeting Aven — return it to its owner's hand",
-				func(g *game.Game, item *game.StackItem) error {
-					ctx := effects.NewContext(g, item)
-					return effects.BounceToHand{Target: ctx.Source()}.Apply(ctx)
-				}),
+			effects.On(game.EventCycle, effects.AnyPlayer, "Fleeting Aven — return it to its owner's hand", effects.Do(effects.ReturnThisToHand{})),
 		},
 	})
 }

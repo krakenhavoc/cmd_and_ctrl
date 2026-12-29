@@ -50,7 +50,7 @@ func init() {
 		PrintedKeywords: []string{"skulk"},
 		Triggered: []game.TriggeredAbility{
 			effects.WheneverThisDealsCombatDamageToAPlayer("Persistent Nightmare — return it to its owner's hand",
-				effects.ReturnThisPermanentToOwnersHand),
+				effects.Do(effects.ReturnThisToHand{})),
 		},
 	})
 }

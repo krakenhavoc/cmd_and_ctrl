@@ -25,10 +25,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventBlock, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return effects.SelfBlocksOnce(ev, source)
-			}, "Zephyr Spirit — return it to its owner's hand",
-				func(g *game.Game, item *game.StackItem) error {
-					return effects.BounceToHand{Target: item.SourceCardID}.Apply(effects.NewContext(g, item))
-				}),
+			}, "Zephyr Spirit — return it to its owner's hand", effects.Do(effects.ReturnThisToHand{})),
 		},
 	})
 }
