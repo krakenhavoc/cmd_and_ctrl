@@ -326,6 +326,7 @@
   import { shouldSignal, showTurnSignal } from "../lib/turnSignal";
   import {
     autopassDecision,
+    noInteractionCovers,
     isBluff,
     stepStopFor,
     type AutopassGates,
@@ -738,6 +739,9 @@
   // reads and owns the two side effects (send the pass, disarm the
   // toggle); the module decides.
   let autopassEnabled = $state(false);
+  // #10109: No interaction, rule 4b. On until the player presses it again:
+  // no turn ends it, only a new game or another device taking over.
+  let noInteraction = $state(false);
   // #9321: the first main phase Skip to my turn was pressed in, if it was.
   // In the viewer's own, rule 2 must not switch it straight back off.
   let skipPressedIn = $state<TurnMark | null>(null);
@@ -870,6 +874,7 @@
     if ($usedElsewhere) {
       untrack(() => {
         autopassEnabled = false;
+        noInteraction = false;
         endTurnRun = null;
       });
     } else {
@@ -1033,6 +1038,7 @@
       picking: viewerPicking,
       step,
       autopassToggle: autopassEnabled,
+      noInteraction,
       skipPressedHere: inMarkedTurn(skipPressedIn, view),
       endingTurn: endTurnLive && endTurnRun?.player === viewerID,
       viewerIsActive,
@@ -1108,6 +1114,7 @@
   $effect(() => {
     if ($snapshot && noteGameForStops(`${gameID}/${$snapshot.match?.game ?? 1}`)) {
       autopassEnabled = false;
+      noInteraction = false;
       endTurnRun = null;
     }
     if (noteStackForHold(stackIsLive(view), highestSeq(view?.log))) sayToggle("Hold off");
@@ -1143,7 +1150,10 @@
       return;
     }
     const pickWait = pickWaitMs(pickMark, pick);
-    const wait = Math.max(gates.autopassToggle && !gates.endingTurn ? 0 : hold, pickWait);
+    // #10109: No interaction does not wait either: the wait is when hold
+    // can still be pressed, and the player asked to be passed through.
+    const skips = (gates.autopassToggle && !gates.endingTurn) || noInteractionCovers(gates);
+    const wait = Math.max(skips ? 0 : hold, pickWait);
     if (pickWait === Infinity && (verdict === "pass" || (isBluff(verdict) && !verdict.manual))) {
       cancelPendingPass();
       return;
@@ -1219,6 +1229,14 @@
     skipPressedIn = view?.turn?.step === "precombat_main" ? markTurn(view) : null;
     // The later press wins: Skip to my turn passes what End turn stops for.
     if (autopassEnabled) endTurnRun = null;
+  }
+
+  function toggleNoInteraction(): boolean {
+    // Like Skip to my turn, pressing it is the player asking for passes.
+    undoneAt = null;
+    pickMark = null;
+    noInteraction = !noInteraction;
+    return noInteraction;
   }
 
   // S13.6: consume manual one-time stops. When the snapshot step
@@ -3321,6 +3339,9 @@
         sayToggle(toggleHoldPriority() ? "Hold on" : "Hold off");
       },
       toggleAutopass,
+      toggleNoInteraction: () => {
+        sayToggle(toggleNoInteraction() ? `${L.noInteraction} on` : `${L.noInteraction} off`);
+      },
       toggleBluff: () => {
         const on = pressBluff();
         if ($settings.gameplay.passMode !== "smart") {
@@ -4651,6 +4672,8 @@
           onPassPriority={pressPrimary}
           onPassTurn={passTurn}
           onToggleAutopass={toggleAutopass}
+          {noInteraction}
+          onToggleNoInteraction={toggleNoInteraction}
           undosLeft={viewerSeat?.undos_remaining ?? 0}
           canUndo={undoBlocked === null}
           undoBlockedReason={undoBlocked}

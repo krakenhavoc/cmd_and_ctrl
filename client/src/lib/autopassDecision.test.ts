@@ -1,6 +1,13 @@
 import { describe, it, expect } from "vitest";
 
-import { autopassDecision, isBluff, stepStopFor, type AutopassGates } from "./autopassDecision";
+import {
+  autopassDecision,
+  autopassStop,
+  isBluff,
+  noInteractionCovers,
+  stepStopFor,
+  type AutopassGates,
+} from "./autopassDecision";
 import { defaultSettings } from "./settings";
 import { ownsEveryStackItem, topIsOwnTrigger } from "./holdPriority";
 import type { CardView, GameView, LegalMoveView, PlayerView, StackItemView } from "./protocol";
@@ -1681,5 +1688,156 @@ describe("autopassDecision — Skip to my turn in the viewer's own first main ph
   it("still switches off when it was left on from before", () => {
     expect(autopassDecision(main1())).toBe("clear-toggle");
     expect(autopassDecision(main1({ skipPressedHere: false }))).toBe("clear-toggle");
+  });
+});
+
+describe("autopassDecision — No interaction (#10109)", () => {
+  // Bob, an opponent, has a spell on the stack in his own main phase, and
+  // the viewer holds removal that answers it.
+  const oppSpell: Partial<AutopassGates> = {
+    step: "precombat_main",
+    viewerIsActive: false,
+    stackEmpty: false,
+    ownsEveryStackItem: false,
+    hasResponse: true,
+    matchedResponse: true,
+  };
+
+  it("passes an opponent's spell while the viewer holds removal for it", () => {
+    expect(autopassDecision(gates(oppSpell))).toBe("hold");
+    expect(autopassStop(gates(oppSpell))).toBe("response");
+    expect(autopassDecision(gates({ ...oppSpell, noInteraction: true }))).toBe("pass");
+  });
+
+  it("passes in Careful and Manual too, and never bluffs", () => {
+    for (const passMode of ["careful", "manual"] as const) {
+      expect(autopassDecision(gates({ ...oppSpell, passMode, noInteraction: true }))).toBe("pass");
+    }
+    const bluffing = {
+      ...oppSpell,
+      hasResponse: false,
+      matchedResponse: false,
+      bluffCounter: true,
+    };
+    expect(isBluff(autopassDecision(gates(bluffing)))).toBe(true);
+    expect(autopassDecision(gates({ ...bluffing, noInteraction: true }))).toBe("pass");
+  });
+
+  it("passes an opponent's key windows, matched answers and ticked steps", () => {
+    const windows: Partial<AutopassGates>[] = [
+      { step: "declare_attackers", combatWindow: true, hasResponse: true },
+      { step: "end", oppEndWindow: true, hasResponse: true },
+      { step: "upkeep", matchedResponse: true },
+      { step: "draw", stepStop: true, hasPlay: true },
+    ];
+    for (const w of windows) {
+      expect(autopassDecision(gates(w)), JSON.stringify(w)).toBe("hold");
+      expect(autopassDecision(gates({ ...w, noInteraction: true })), JSON.stringify(w)).toBe(
+        "pass",
+      );
+    }
+  });
+
+  it("still stops for blockers and every other choice the viewer owes", () => {
+    const owed: Partial<AutopassGates>[] = [
+      { step: "declare_blockers", owesBlockDecision: true },
+      { hasPendingChoice: true },
+      { owesAttackRequirement: true },
+      { owesFreeCast: true },
+      { picking: true },
+      { loopSuspended: true },
+    ];
+    for (const o of owed) {
+      expect(autopassDecision(gates({ ...o, noInteraction: true })), JSON.stringify(o)).toBe(
+        "hold",
+      );
+    }
+    expect(
+      autopassStop(
+        gates({ step: "declare_blockers", owesBlockDecision: true, noInteraction: true }),
+      ),
+    ).toBe("blocks");
+  });
+
+  it("a pin or the hold toggle wins", () => {
+    const on = { ...oppSpell, noInteraction: true };
+    expect(autopassDecision(gates({ ...on, manualStop: true }))).toBe("hold");
+    expect(autopassStop(gates({ ...on, manualStop: true }))).toBe("pin");
+    expect(autopassDecision(gates({ ...on, holdPriority: true }))).toBe("hold");
+    expect(autopassStop(gates({ ...on, holdPriority: true }))).toBe("hold-on");
+    // Hold only ever holds a stack; an empty window still passes.
+    expect(
+      autopassDecision(gates({ step: "upkeep", holdPriority: true, noInteraction: true })),
+    ).toBe("pass");
+  });
+
+  it("leaves the viewer's own turn alone, but passes an opponent's item on it", () => {
+    const ownMain = { step: "precombat_main", viewerIsActive: true, stepStop: true, hasPlay: true };
+    expect(autopassDecision(gates({ ...ownMain, noInteraction: true }))).toBe("hold");
+    expect(autopassStop(gates({ ...ownMain, noInteraction: true }))).toBe("step-stop");
+    // The viewer's own spell on the stack: the #323 carve-out as before.
+    const ownStack = {
+      ...ownMain,
+      stackEmpty: false,
+      ownsEveryStackItem: true,
+      autoPassOwnStack: false,
+    };
+    expect(autopassStop(gates({ ...ownStack, noInteraction: true }))).toBe("own-stack");
+    // An opponent's instant in response, with an answer in hand: passed.
+    const oppResponse = {
+      ...ownMain,
+      stackEmpty: false,
+      ownsEveryStackItem: false,
+      hasResponse: true,
+    };
+    expect(autopassDecision(gates(oppResponse))).toBe("hold");
+    expect(autopassDecision(gates({ ...oppResponse, noInteraction: true }))).toBe("pass");
+    // The viewer's own combat key window: as with the toggle off.
+    const ownCombat = {
+      step: "declare_blockers",
+      viewerIsActive: true,
+      combatWindow: true,
+      hasResponse: true,
+    };
+    expect(autopassDecision(gates({ ...ownCombat, noInteraction: true }))).toBe("hold");
+  });
+
+  it("persists across turns: it never clears itself, unlike Skip to my turn", () => {
+    const turns: Partial<AutopassGates>[] = [
+      oppSpell, // turn 1, Bob's
+      { step: "end", viewerIsActive: false, oppEndWindow: true, hasResponse: true },
+      { step: "precombat_main", viewerIsActive: true, stepStop: true, hasPlay: true }, // the viewer's turn
+      { step: "upkeep", viewerIsActive: false, matchedResponse: true }, // turn 3, Carol's
+      oppSpell,
+    ];
+    const verdicts = turns.map((t) => autopassDecision(gates({ ...t, noInteraction: true })));
+    expect(verdicts).toEqual(["pass", "pass", "hold", "pass", "pass"]);
+    expect(verdicts).not.toContain("clear-toggle");
+    // Skip to my turn, by contrast, clears at the viewer's own main phase.
+    expect(autopassDecision(gates({ ...turns[2], autopassToggle: true }))).toBe("clear-toggle");
+  });
+
+  it("off restores smart passing", () => {
+    for (const w of [oppSpell, { step: "end", oppEndWindow: true, hasResponse: true }]) {
+      expect(autopassDecision(gates({ ...w, noInteraction: false }))).toBe(
+        autopassDecision(gates(w)),
+      );
+      expect(autopassDecision(gates({ ...w, noInteraction: false }))).toBe("hold");
+    }
+  });
+
+  it("holds a revealed miracle the viewer may cast", () => {
+    expect(autopassStop(gates({ step: "draw", owesMiracleCast: true, noInteraction: true }))).toBe(
+      "miracle",
+    );
+  });
+
+  it("says where it speaks", () => {
+    expect(noInteractionCovers(gates({ noInteraction: true }))).toBe(true);
+    expect(noInteractionCovers(gates({ noInteraction: true, viewerIsActive: true }))).toBe(false);
+    expect(
+      noInteractionCovers(gates({ ...oppSpell, viewerIsActive: true, noInteraction: true })),
+    ).toBe(true);
+    expect(noInteractionCovers(gates(oppSpell))).toBe(false);
   });
 });

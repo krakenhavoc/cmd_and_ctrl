@@ -221,6 +221,10 @@
           only for a choice you have to make or a step you pinned.
         </li>
         <li>
+          <span class="ui">{L.noInteraction}</span> passes everything opponents do, answers in hand or
+          not, until you press it again. Your own turn plays as usual, and you are still asked for blockers.
+        </li>
+        <li>
           Misclicked? <span class="ui">Undo</span> (the curved arrow) takes back your last action, unless
           someone has acted since. You get one, back again when your turn starts, unless the host allows
           more.

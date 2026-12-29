@@ -13,6 +13,7 @@ import {
 import {
   BLUFF_PASS_REASON,
   HOLD_PASS_REASON,
+  NO_INTERACTION_PASS_REASON,
   OWN_TRIGGER_FIRST_PASS_REASON,
   STOP_LINE_MAX,
   UNMATCHED_ANSWER_PASS_REASON,
@@ -68,6 +69,18 @@ function gates(overrides: Partial<AutopassGates> = {}): AutopassGates {
 describe("autopassReason — worded from the branch that passed", () => {
   it("names Skip to my turn", () => {
     expect(autopassReason(gates({ autopassToggle: true }))).toBe("skipping to your turn");
+  });
+
+  it("#10109: names No interaction where it passed, and its pause where it stopped", () => {
+    const g = gates({ noInteraction: true, stackEmpty: false, hasResponse: true });
+    expect(autopassReason(g)).toBe(NO_INTERACTION_PASS_REASON);
+    expect(autopassStopLine({ ...g, manualStop: true })).toMatch(
+      new RegExp(`^${L.noInteraction} paused: `),
+    );
+    // The viewer's own turn with nothing of an opponent's: the usual words.
+    expect(autopassReason(gates({ noInteraction: true, viewerIsActive: true }))).toBe(
+      "no stop set for Upkeep",
+    );
   });
 
   it("#9316: names End turn, and says Smart's reason for an opponent's item", () => {

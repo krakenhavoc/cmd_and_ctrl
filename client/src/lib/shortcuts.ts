@@ -56,6 +56,7 @@ export type ShortcutID =
   | "attackAll"
   | "holdPriority"
   | "toggleAutopass"
+  | "toggleNoInteraction"
   | "toggleBluff"
   | "toggleGameLog"
   | "drawCard"
@@ -143,6 +144,16 @@ export const SHORTCUTS: readonly ShortcutDef[] = [
     hint: "Pass and resolve everything until your next main phase, stopping only for a choice you have to make.",
     group: "priority",
     defaultBinding: "Shift+p",
+    kind: "view",
+    scope: "game",
+  },
+  {
+    // #10109: the dock's No interaction toggle.
+    id: "toggleNoInteraction",
+    label: L.noInteraction,
+    hint: "Pass through everything opponents do, answers in hand or not, until you press it again. Your own turn and your choices still stop.",
+    group: "priority",
+    defaultBinding: "n",
     kind: "view",
     scope: "game",
   },
@@ -691,6 +702,7 @@ export function shortcutAvailability(id: ShortcutID, ctx: ShortcutContext): Avai
       return AVAILABLE;
     case "holdPriority":
     case "toggleAutopass":
+    case "toggleNoInteraction":
     case "toggleBluff":
       // Views, because they send no action frame, but each is about the
       // viewer's own priority and a spectator has none.
