@@ -101,7 +101,7 @@ func TestAnUndeclaredLeaveClosureBesideANoncreatureLeavingStillAsks(t *testing.T
 
 // leaveWatchFloorTrig156 is how many catalog rows declared
 // LeaveWatch.Creature after #10050. It may only rise.
-const leaveWatchFloorTrig156 = 354
+const leaveWatchFloorTrig156 = 362
 
 const tribalTrig156 = "Zombie Mutant Elf Goblin Human Vampire Rat Soldier Berserker God Angel Spirit Orc Army Dwarf Merfolk Wizard Knight Dragon Demon Saproling Sliver Horror Ninja Villain Hero Cleric Warrior Rogue Phyrexian"
 
@@ -173,4 +173,35 @@ func TestLeaveWatchRowsMatchNoOtherNoncreature(t *testing.T) {
 		t.Errorf("%d rows declare LeaveWatch.Creature, want at least %d: a row lost its declaration", seen, leaveWatchFloorTrig156)
 	}
 	t.Logf("%d rows declare LeaveWatch.Creature", seen)
+}
+
+// "Whenever this creature or another creature dies": the source's own
+// half is a death too, so it fires only if the source left the battlefield
+// as a creature (CR 700.4). Cordial Vampire made a noncreature (an
+// Enchantment) and destroyed doesn't trigger; as a creature it does. The
+// shared helpers read it that way since #10050, so those rows can declare
+// LeaveWatch.Creature.
+func TestSelfOrAnotherCreatureDiesSeesOnlyTheSourceDyingAsACreature(t *testing.T) {
+	for _, c := range []struct {
+		typeLine string
+		want     bool
+	}{
+		{"Creature — Vampire", true},
+		{"Enchantment", false},
+	} {
+		t.Run(c.typeLine, func(t *testing.T) {
+			g := effectstest.NewCatalogGame(t)
+			me := g.Seats[0]
+			id := effectstest.PushCatalogPermanent(g, me.ID, "Cordial Vampire", c.typeLine, effectstest.OracleByName("Cordial Vampire"), false)
+			g.WithWriteLock(func() {
+				if err := g.DestroyPermanentForEffect(id); err != nil {
+					t.Fatal(err)
+				}
+			})
+			fired := len(g.PendingTriggers) > 0 || len(g.StackMeta) > 0
+			if fired != c.want {
+				t.Errorf("as %q: triggered %v, want %v", c.typeLine, fired, c.want)
+			}
+		})
+	}
 }

@@ -28,7 +28,7 @@ func init() {
 		Name:         "Undead Augur",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B17SelfOrZombieYouControlDied(ev, source, g)
 			}, "Undead Augur — draw a card and lose 1 life", effects.Do(
 				// The life loss waits for a prompt the draw asks (CR 608.2c, #4155).
@@ -36,7 +36,7 @@ func init() {
 				effects.Instruction(func(ctx *effects.Context) error {
 					return ctx.Game.ChangePlayerLifeForEffect(ctx.Item.SourceCardID, ctx.Controller(), -1)
 				}),
-			)),
+			))),
 		},
 	})
 }
