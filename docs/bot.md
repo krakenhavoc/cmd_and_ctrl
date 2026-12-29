@@ -1355,7 +1355,8 @@ game.
     more casts (the decision log's `trace.plan`). After the seat makes a
     plan's first move, its next main-phase window with an empty stack in
     the same phase in which it holds priority (not a prompt the first
-    move raised as it resolved) is `checked`, unless another seat made a move other
+    move raised as it resolved, and not a window in which it plays a
+    land the next cast waits for, #10023) is `checked`, unless another seat made a move other
     than a pass in between; a `plan miss` is a checked window in which
     the plan's next cast (skipping members held for the end step) is not
     offered. `miss % of planned` is P6's measure, held under 5%.
