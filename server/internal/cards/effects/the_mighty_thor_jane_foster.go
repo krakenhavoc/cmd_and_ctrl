@@ -36,10 +36,10 @@ func init() {
 				TargetPermanent("up to one target nontoken artifact or creature",
 					Or(Artifact(), Creature()), Not(IsTokenPredicate())).WithCount(0, 1),
 			),
-			On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			WithEntryArtifact(On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				c, ok := EnteredUnderYourControl(ev, source, g, false)
 				return ok && c.HasSubtype("Equipment")
-			}, "The Mighty Thor — draw a card (an Equipment entered)", Do(DrawCards{N: 1})),
+			}, "The Mighty Thor — draw a card (an Equipment entered)", Do(DrawCards{N: 1})), true),
 		},
 	})
 }

@@ -24,9 +24,9 @@ func init() {
 		Completeness:          effects.CompletenessFull,
 		UntapStepRestrictions: []game.UntapStepRestriction{effects.DoesntUntapDuringYourUntapStep()},
 		Triggered: []game.TriggeredAbility{
-			effects.Optional(effects.On(game.EventETB, func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WithEntryArtifact(effects.Optional(effects.On(game.EventETB, func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B20ArtifactEntered(ev, g)
-			}, "Battered Golem — untap", effects.B31UntapSelf), "Battered Golem — untap it?"),
+			}, "Battered Golem — untap", effects.B31UntapSelf), "Battered Golem — untap it?"), false),
 		},
 	})
 }

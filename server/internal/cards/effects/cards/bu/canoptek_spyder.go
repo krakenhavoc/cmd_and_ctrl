@@ -24,7 +24,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WithEntryArtifact(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				if ev.CardID == source.InstanceID {
 					return false
 				}
@@ -33,7 +33,7 @@ func init() {
 					return false
 				}
 				return (c.IsArtifact() && c.IsCreature()) || c.HasSubtype("Vehicle")
-			}, "Canoptek Spyder — draw a card", effects.Do(effects.DrawCards{N: 1})),
+			}, "Canoptek Spyder — draw a card", effects.Do(effects.DrawCards{N: 1})), true),
 		},
 	})
 }

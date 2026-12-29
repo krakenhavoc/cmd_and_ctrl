@@ -30,11 +30,11 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"reach"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WithEntryArtifact(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
 				return ok && c.HasSubtype("Equipment")
 			}, "Barret, Avalanche Leader — Avalanche!: create a 2/2 red Rebel creature token",
-				effects.Do(effects.CreateToken{Template: effects.TokenCard("2/2 red Rebel"), N: 1})),
+				effects.Do(effects.CreateToken{Template: effects.TokenCard("2/2 red Rebel"), N: 1})), true),
 			effects.Targeting(
 				effects.AtBeginningOfYourCombat("Barret, Avalanche Leader — attach up to one target Equipment you control to target Rebel you control",
 					effects.AttachClauseTargets),

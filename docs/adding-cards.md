@@ -9771,7 +9771,13 @@ around it (#8340). The check then sets it aside beside a Treasure, Food
 or Clue. `ArtifactEnteredUnderYourControl` and
 `AnotherArtifactEnteredUnderYourControl` (Reckless Fireweaver) get
 `EntryWatch.Artifact` the same way, and `MinManaValue` is "with mana
-value N or greater" (Simulacrum Synthesizer, #8531). A row that sees only creatures with a keyword entering
+value N or greater" (Simulacrum Synthesizer, #8531). A closure that sees
+only artifacts entering ("whenever another artifact you control enters",
+Tezzeret, Cruel Captain; "whenever an Equipment you control enters")
+wraps itself in `effects.WithEntryArtifact(row, yourControl)` (trig154).
+`TestArtifactOnlyEntryRowsDeclareTheirFilterTrig154` fails on a closure
+that matches an artifact entering and no other permanent but declares
+nothing. A row that sees only creatures with a keyword entering
 ("whenever another creature you control with defender enters", Wingmantle
 Chaplain) declares `EntryWatch.Keyword` beside `Creature` (#8990): the
 check sets it aside beside tokens whose template lacks the keyword while

@@ -23,9 +23,9 @@ func init() {
 		Name:         "Vermiculos",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WithEntryArtifact(effects.On(game.EventETB, func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B20ArtifactEntered(ev, g)
-			}, label, effects.ThisGetsUntilEndOfTurn(4, 4, label)),
+			}, label, effects.ThisGetsUntilEndOfTurn(4, 4, label)), false),
 		},
 	})
 }

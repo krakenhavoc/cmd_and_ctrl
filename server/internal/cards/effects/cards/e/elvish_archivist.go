@@ -31,11 +31,11 @@ func init() {
 		Name:         "Elvish Archivist",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.TriggersOnlyOnceEachTurn(effects.OncePerBatch(effects.On(game.EventETB,
+			effects.WithEntryArtifact(effects.TriggersOnlyOnceEachTurn(effects.OncePerBatch(effects.On(game.EventETB,
 				func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
 					return ok && c.IsArtifact()
-				}, counterLabel, effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 2})))),
+				}, counterLabel, effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 2})))), true),
 			effects.TriggersOnlyOnceEachTurn(effects.OncePerBatch(effects.On(game.EventETB,
 				func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					c, ok := effects.EnteredUnderYourControl(ev, source, g, false)

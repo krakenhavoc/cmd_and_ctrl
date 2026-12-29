@@ -839,6 +839,21 @@ func WithEntryCreature(t game.TriggeredAbility, yourControl bool) game.Triggered
 	return t
 }
 
+// WithEntryArtifact declares t's entry filter as data (game.EntryWatch.
+// Artifact, trig154): t triggers only as an artifact enters, under its
+// controller's control when yourControl is set ("whenever another
+// artifact you control enters", Tezzeret, Cruel Captain; "whenever an
+// Equipment you control enters"). It is for a row whose condition is its
+// own closure. The filter may be wider than the closure, never narrower:
+// TestEntryWatchRowsMatchOnlyTheirFilter holds every declared row to it,
+// and TestArtifactOnlyEntryRowsDeclareTheirFilterTrig154 finds a closure
+// row that sees only artifacts and declares nothing.
+func WithEntryArtifact(t game.TriggeredAbility, yourControl bool) game.TriggeredAbility {
+	t.EntryWatch.Artifact = true
+	t.EntryWatch.YourControl = yourControl
+	return t
+}
+
 // WithEntryNontoken declares that t sees only a nontoken permanent
 // entering (game.EntryWatch.Nontoken, #8494): "whenever a nontoken
 // creature you control enters" (Guardian Project). The probe in

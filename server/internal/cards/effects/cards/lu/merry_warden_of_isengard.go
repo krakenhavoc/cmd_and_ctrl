@@ -28,12 +28,12 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.PartnerWith("Merry, Warden of Isengard", "Pippin, Warden of Isengard"),
-			effects.TriggersOnlyOnceEachTurn(effects.OncePerBatch(effects.On(game.EventETB,
+			effects.WithEntryArtifact(effects.TriggersOnlyOnceEachTurn(effects.OncePerBatch(effects.On(game.EventETB,
 				func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
 					return ok && c.IsArtifact()
 				}, "Merry, Warden of Isengard — create a 1/1 white Soldier creature token with lifelink",
-				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 white Soldier with lifelink"), N: 1})))),
+				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 white Soldier with lifelink"), N: 1})))), true),
 		},
 	})
 }

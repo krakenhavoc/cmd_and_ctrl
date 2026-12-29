@@ -35,11 +35,11 @@ func init() {
 				}, "Sokka and Suki — attach up to one target Equipment you control to that creature",
 					sokkaAndSukiAttachToTheEnteringCreature),
 				effects.TargetPermanent("up to one target Equipment you control", effects.HasSubtype("Equipment"), effects.YouControl()).WithCount(0, 1)),
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WithEntryArtifact(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
 				return ok && c.HasSubtype("Equipment")
 			}, "Sokka and Suki — create a 1/1 white Ally creature token",
-				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 white Ally"), N: 1})),
+				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 white Ally"), N: 1})), true),
 		},
 	})
 }

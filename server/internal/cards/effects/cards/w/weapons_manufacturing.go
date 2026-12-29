@@ -33,9 +33,9 @@ func init() {
 		Name:         "Weapons Manufacturing",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WithEntryArtifact(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B31NontokenArtifactYouControlEntered(ev, source, g)
-			}, "Weapons Manufacturing — create a Munitions token", effects.Do(effects.CreateToken{Template: effects.MunitionsToken(), N: 1})),
+			}, "Weapons Manufacturing — create a Munitions token", effects.Do(effects.CreateToken{Template: effects.MunitionsToken(), N: 1})), true),
 		},
 	})
 }

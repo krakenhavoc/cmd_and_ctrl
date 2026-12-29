@@ -26,7 +26,7 @@ func init() {
 			effects.TribalKeywordGrant(effects.TribeFilter{YoursOnly: true}, "trample"),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.OncePerBatch(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WithEntryArtifact(effects.OncePerBatch(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
 				return ok && c.IsArtifact() && !c.IsToken()
 			}, "Legion of Clay — creatures you control perpetually get +1/+1", func(g *game.Game, item *game.StackItem) error {
@@ -37,7 +37,7 @@ func init() {
 					}
 				}
 				return nil
-			})),
+			})), true),
 		},
 	})
 }
