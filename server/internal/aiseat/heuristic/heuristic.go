@@ -1329,6 +1329,11 @@ func (p *Policy) decideAll(ctx context.Context, in aiseat.Input) (aiseat.Decisio
 		// does nothing yet.
 		d, plan = d2, nil
 	}
+	if d2, ok := p.grantSwingPick(st, in.Moves, d); ok {
+		// #10081 (grant_swing_pick.go): the attack coming kills the bot,
+		// and the card at its keyword grant's source lets less through.
+		d, plan = d2, nil
+	}
 	if d2, ok := p.equipBeforeEquipmentCast(st, in.Moves, d); ok {
 		// #8189 (equip_before_equipment_cast.go): the Equipment in play
 		// is equipped before another Equipment is cast.
