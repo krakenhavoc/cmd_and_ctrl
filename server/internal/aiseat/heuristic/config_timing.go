@@ -208,6 +208,13 @@ type TimingConfig struct {
 	// (flash_hold.go, #6680). On in DefaultConfig; off in BaselineConfig
 	// and the arena's `heuristic-noflashhold`.
 	HoldFlashCreatures bool
+	// HoldXTokenInstants lets HoldFlashCreatures hold an instant that
+	// makes X creature tokens (Secure the Wastes, Grand Crescendo) as it
+	// holds one with a printed count: castPurpose leaves the count at
+	// zero until the move's X is priced, so the hold never saw them
+	// (flash_hold_x_tokens.go, #10115). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-without:HoldXTokenInstants`.
+	HoldXTokenInstants bool
 	// FlashHoldCastsTheRest casts the best other sorcery-speed cast on
 	// offer, priced above PassThreshold, in place of the pass
 	// HoldFlashCreatures makes of the bot's own main phase: the held card
@@ -647,6 +654,8 @@ func timingDefaults(c *TimingConfig) {
 	c.HoldSelectionForEndStep = true
 	// #6680: a flash creature waits for the opponents' turns.
 	c.HoldFlashCreatures = true
+	// #10115: X token instants too.
+	c.HoldXTokenInstants = true
 	// #7733: and its pass keeps the sorcery-speed casts.
 	c.FlashHoldCastsTheRest = true
 	// #7970: a miracle cast's window closes when the bot passes.
@@ -778,6 +787,7 @@ func timingBaseline(c *TimingConfig) {
 	c.EndStepDrawKeepsAnswers = false
 	c.EndStepDrawEdge = 0
 	c.HoldFlashCreatures = false
+	c.HoldXTokenInstants = false
 	c.FlashHoldCastsTheRest = false
 	c.MiracleWindowCloses = false
 	c.FlashHoldRestKeepsMana = false
