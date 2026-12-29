@@ -66,6 +66,11 @@ func (st *state) ownDiesCredit(cfg Config, c *protocol.CardView) float64 {
 			v += float64(n) * st.w.Hand
 			continue
 		}
+		if t := st.diesTokensCredit(cfg, c, r); t > 0 {
+			// #8527 (dies_tokens_credit.go): Wurmcoil's two Wurms.
+			v += t
+			continue
+		}
 		v += cfg.DeathPayoff
 	}
 	return v

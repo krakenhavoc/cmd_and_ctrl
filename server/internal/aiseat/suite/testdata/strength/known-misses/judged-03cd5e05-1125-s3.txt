@@ -1,0 +1,1 @@
+judged (choice): Fleshbag Marauder's edict should take the spent 3/1 Marauder, a Zombie whose death Plague Belcher drains for, but this frozen view's Belcher row is a bare "Each opponent loses 1 life" with no purpose; with #8527's DiesTokensCredit, Wurmcoil Engine's two declared 3/3 Wurms make it the cheaper sacrifice; chose "Sacrifice a creature: choose Wurmcoil Engine"
