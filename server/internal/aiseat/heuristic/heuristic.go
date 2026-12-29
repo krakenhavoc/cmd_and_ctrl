@@ -624,6 +624,9 @@ type state struct {
 	// doomReadsCounters is Config.DoomReadsTargetedCounters
 	// (doom_targeted_counter.go).
 	doomReadsCounters bool
+	// doomReadsOwnPasser is Config.DoomReadsOwnPasser
+	// (salvage_pending.go, #10085).
+	doomReadsOwnPasser bool
 	// passingControl is Config.PricePassingControl (passing_control.go,
 	// #6924).
 	passingControl bool
@@ -840,6 +843,8 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		// #9176 (doom_ward.go).
 		doomWaitsForWard:  p.cfg.DoomWaitsForWard,
 		doomReadsCounters: p.cfg.DoomReadsTargetedCounters,
+		// #10085 (salvage_pending.go).
+		doomReadsOwnPasser: p.cfg.DoomReadsOwnPasser,
 		// #6724 (own_attack_pumps.go).
 		ownAttackPumps: p.cfg.OwnAttackPumps,
 		// look25 (own_attack_doubling.go).

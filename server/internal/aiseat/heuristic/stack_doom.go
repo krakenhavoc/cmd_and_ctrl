@@ -83,7 +83,7 @@ func (st *state) stackHarmToBesides(c *protocol.CardView, removals, abilities bo
 			h.removed, found = true, true
 			continue
 		}
-		if it.Controller == c.Controller || (except != "" && it.SourceCardID == except) {
+		if (it.Controller == c.Controller && !st.ownItemDooms(c)) || (except != "" && it.SourceCardID == except) {
 			continue
 		}
 		if st.doomReadsCounters && i < len(items) && st.targetCountered(i) {
