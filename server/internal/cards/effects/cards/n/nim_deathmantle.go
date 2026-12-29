@@ -37,7 +37,7 @@ func init() {
 			effects.SetAttachedCreatureTypes("Zombie"),
 			effects.SetAttachedColors("B"),
 		),
-		Triggered: []game.TriggeredAbility{revive},
+		Triggered: []game.TriggeredAbility{effects.WatchingCreaturesLeave(revive)},
 		Activated: []effects.ActivatedAbility{effects.EquipAbility("{4}")},
 	})
 }

@@ -31,8 +31,8 @@ func init() {
 			}, "The Swarmlord: enters with two +1/+1 counters for each time you've cast your commander from the command zone this game"),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, effects.GapB193ACreatureWithACounterYouControlDied,
-				"The Swarmlord — draw a card", effects.Do(effects.DrawCards{N: 1})),
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, effects.GapB193ACreatureWithACounterYouControlDied,
+				"The Swarmlord — draw a card", effects.Do(effects.DrawCards{N: 1}))),
 		},
 	})
 }

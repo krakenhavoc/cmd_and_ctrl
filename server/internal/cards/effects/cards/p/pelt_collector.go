@@ -29,12 +29,12 @@ func init() {
 			peltCollectorTrample(),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.InterveningIf(peltCollectorOutpowers{}, effects.OnAny([]game.EventKind{game.EventETB, game.EventLTB},
+			effects.WatchingCreaturesLeave(effects.InterveningIf(peltCollectorOutpowers{}, effects.OnAny([]game.EventKind{game.EventETB, game.EventLTB},
 				func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					return effects.B16AnotherCreatureYouControlEnteredOrDied(ev, source, g)
 				},
 				"Pelt Collector — put a +1/+1 counter on it",
-				effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1}))),
+				effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1})))),
 		},
 	})
 }

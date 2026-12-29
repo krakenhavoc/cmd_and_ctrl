@@ -52,7 +52,7 @@ func init() {
 			}},
 		}},
 		Triggered: []game.TriggeredAbility{
-			effects.Cmdr2S47ExileThenCopyTrigger(
+			effects.WatchingCreaturesLeave(effects.Cmdr2S47ExileThenCopyTrigger(
 				"Brenard, Ginger Sculptor — exile it; if you do, create a 1/1 Food Golem token copy",
 				"Brenard, Ginger Sculptor — exile that creature and create a 1/1 Food Golem token copy of it?",
 				"brenard-ginger-sculptor/copy",
@@ -65,7 +65,7 @@ func init() {
 					t.TypeLine = v.TypeLine
 					t.GrantedAbilities = v.GrantedAbilities
 					t.SetCopyExceptionPT(1, 1)
-				}),
+				})),
 		},
 	})
 }

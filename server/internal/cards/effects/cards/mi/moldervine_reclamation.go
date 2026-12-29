@@ -24,11 +24,11 @@ func init() {
 		Name:         "Moldervine Reclamation",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverACreatureYouControlDies("Moldervine Reclamation — gain 1 life and draw a card", effects.Do(
+			effects.WatchingCreaturesLeave(effects.WheneverACreatureYouControlDies("Moldervine Reclamation — gain 1 life and draw a card", effects.Do(
 				// The draw waits for a prompt the life gain asks (CR 608.2c, #4155).
 				effects.GainLife{Amount: 1},
 				effects.DrawCards{N: 1},
-			)),
+			))),
 		},
 	})
 }

@@ -23,9 +23,9 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{Tokens: 1},
 		Triggered: []game.TriggeredAbility{
-			effects.TriggerWithPurpose(effects.On(game.EventLTB, effects.AllOf(effects.AnotherCreatureDied, effects.ACreatureYouControlDied, gapB101NontokenCreatureDied),
+			effects.WatchingCreaturesLeave(effects.TriggerWithPurpose(effects.On(game.EventLTB, effects.AllOf(effects.AnotherCreatureDied, effects.ACreatureYouControlDied, gapB101NontokenCreatureDied),
 				"Sek'Kuar, Deathkeeper — create a 3/1 black and red Graveborn creature token with haste",
-				effects.Do(effects.CreateToken{Template: effects.TokenCard("3/1 black and red Graveborn with haste"), N: 1})), game.Purpose{DeathPayoff: true, DeathPayoffOthersOnly: true}),
+				effects.Do(effects.CreateToken{Template: effects.TokenCard("3/1 black and red Graveborn with haste"), N: 1})), game.Purpose{DeathPayoff: true, DeathPayoffOthersOnly: true})),
 		},
 	})
 }

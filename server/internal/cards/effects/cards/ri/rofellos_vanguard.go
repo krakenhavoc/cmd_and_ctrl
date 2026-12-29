@@ -19,8 +19,8 @@ func init() {
 		Name:         "Rofellos",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, effects.ACreatureYouControlDied,
-				"Rofellos — draw a card", effects.Do(effects.DrawCards{N: 1})),
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, effects.ACreatureYouControlDied,
+				"Rofellos — draw a card", effects.Do(effects.DrawCards{N: 1}))),
 		},
 	})
 }

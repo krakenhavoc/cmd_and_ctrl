@@ -26,13 +26,13 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying", game.KeywordDoubleTeam},
 		Triggered: []game.TriggeredAbility{
-			effects.TriggersOnlyOnceEachTurn(effects.On(game.EventLTB,
+			effects.WatchingCreaturesLeave(effects.TriggersOnlyOnceEachTurn(effects.On(game.EventLTB,
 				func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
 					_, ok := effects.DiedCreature(ev, g)
 					return ok
 				},
 				"Terrors of the Track — each opponent loses 1 life and you gain 1 life",
-				effects.Do(effects.EachOpponentLosesLife{N: 1}, effects.GainLife{Amount: 1}))),
+				effects.Do(effects.EachOpponentLosesLife{N: 1}, effects.GainLife{Amount: 1})))),
 		},
 	})
 }

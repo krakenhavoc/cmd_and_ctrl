@@ -126,10 +126,10 @@ func (st *state) hittingSeat(seat string) bool {
 // expected damage, not out of the death chance (crack_sure_killer.go,
 // #9937).
 func (p *Policy) crackFocusCost(st *state, home []*protocol.CardView, skip map[string]bool) float64 {
-	r := p.crackBackRead(st, home, nil)
+	r := p.crackBackReadKept(st, home, nil)
 	eq := r.eq
 	if len(skip) > 0 {
-		eq = p.crackBackRead(st, home, skip).eq
+		eq = p.crackBackReadKept(st, home, skip).eq
 	}
 	lowest := st.botIsLowest()
 	chance := make([]float64, len(r.swings))

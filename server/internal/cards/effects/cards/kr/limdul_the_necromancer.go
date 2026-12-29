@@ -30,7 +30,7 @@ func init() {
 		Name:         "Lim-Dûl the Necromancer",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, effects.B33OpponentsCreatureDiedWhen,
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, effects.B33OpponentsCreatureDiedWhen,
 				"Lim-Dûl the Necromancer — you may pay {1}{B}: return that card to the battlefield under your control as a Zombie in addition",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.MayPay{
@@ -39,7 +39,7 @@ func init() {
 						Question: "Pay {1}{B}: return the creature that died to the battlefield under your control?",
 						Then:     limDulPaid,
 					}.Apply(effects.NewContext(g, item))
-				}),
+				})),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}{B}: Regenerate target Zombie.",

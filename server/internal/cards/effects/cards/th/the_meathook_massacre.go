@@ -60,17 +60,17 @@ func init() {
 					}.Apply(effects.NewContext(g, item))
 				},
 			},
-			effects.TriggerWithPurpose(
+			effects.WatchingCreaturesLeave(effects.TriggerWithPurpose(
 				effects.WheneverACreatureYouControlDies("The Meathook Massacre — each opponent loses 1 life",
 					effects.Do(effects.EachOpponentLosesLife{N: 1})),
-				game.Purpose{DeathPayoff: true}),
-			effects.TriggerWithPurpose(
+				game.Purpose{DeathPayoff: true})),
+			effects.WatchingCreaturesLeave(effects.TriggerWithPurpose(
 				effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					dead, ok := effects.DiedCreature(ev, g)
 					return ok && g.IsOpponent(source.Controller, effects.LeftUnderControlOf(ev, dead))
 				}, "The Meathook Massacre — you gain 1 life", effects.Do(effects.GainLife{Amount: 1})),
 				// Not a DeathPayoff: its controller's own creatures don't fire it.
-				game.Purpose{Fires: game.FiresOpponentCreatureDies, LifeGain: 1}),
+				game.Purpose{Fires: game.FiresOpponentCreatureDies, LifeGain: 1})),
 		},
 	})
 }

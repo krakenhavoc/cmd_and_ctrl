@@ -32,7 +32,7 @@ func init() {
 		Targets:         effects.EnchantCreature(effects.YouControl()),
 		Purpose:         game.Purpose{Aura: game.AuraBenefit, Answers: game.AnswerMakesBlocker},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, oneWithTheKamiTriggers,
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, oneWithTheKamiTriggers,
 				"One with the Kami — create X 1/1 colorless Spirit creature tokens, where X is that creature's power",
 				func(g *game.Game, item *game.StackItem) error {
 					if item.Trigger == nil {
@@ -43,7 +43,7 @@ func init() {
 						return nil
 					}
 					return effects.CreateToken{Controller: item.Controller, Template: effects.TokenCard("1/1 colorless Spirit"), N: x}.Apply(effects.NewContext(g, item))
-				}),
+				})),
 		},
 	})
 }

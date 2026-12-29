@@ -33,8 +33,8 @@ func init() {
 				"You may cast creature spells as though they had flash."),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.TriggersOnlyOnceEachTurn(effects.OncePerBatch(effects.On(game.EventLTB, sallySparrowAnotherCreatureLeft,
-				"Sally Sparrow — investigate", effects.Do(effects.Investigate{N: 1})))),
+			effects.WatchingCreaturesLeave(effects.TriggersOnlyOnceEachTurn(effects.OncePerBatch(effects.On(game.EventLTB, sallySparrowAnotherCreatureLeft,
+				"Sally Sparrow — investigate", effects.Do(effects.Investigate{N: 1}))))),
 		},
 	})
 }

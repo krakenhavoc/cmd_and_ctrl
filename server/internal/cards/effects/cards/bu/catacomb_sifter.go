@@ -27,10 +27,10 @@ func init() {
 			effects.TriggerWithPurpose(effects.WhenThisEnters("Catacomb Sifter — create a 1/1 colorless Eldrazi Scion",
 				effects.Do(effects.CreateToken{Template: effects.B28EldraziScionToken(), N: 1})),
 				game.Purpose{Tokens: 1}),
-			effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B39AnotherCreatureYouControlDied(ev, source, g)
 			},
-				"Catacomb Sifter — scry 1", effects.Do(effects.Scry{N: 1})),
+				"Catacomb Sifter — scry 1", effects.Do(effects.Scry{N: 1}))),
 		},
 	})
 }

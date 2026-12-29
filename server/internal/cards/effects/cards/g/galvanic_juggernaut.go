@@ -27,12 +27,12 @@ func init() {
 		Static:                []game.StaticAbility{effects.AttacksEachCombat()},
 		UntapStepRestrictions: []game.UntapStepRestriction{effects.DoesntUntapDuringYourUntapStep()},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				_, died := effects.DiedCreature(ev, g)
 				return died && ev.CardID != source.InstanceID
 			}, "Galvanic Juggernaut — untap this creature", func(g *game.Game, item *game.StackItem) error {
 				return effects.UntapTarget{Target: item.SourceCardID}.Apply(effects.NewContext(g, item))
-			}),
+			})),
 		},
 	})
 }

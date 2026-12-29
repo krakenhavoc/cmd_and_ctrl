@@ -25,10 +25,10 @@ func init() {
 		Targets:      effects.EnchantCreature(),
 		Purpose:      game.Purpose{Aura: game.AuraHarm},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
 				_, ok := effects.DiedCreature(ev, g)
 				return ok
-			}, "Yoke of the Damned — destroy enchanted creature", effects.DestroyEnchantedPermanent),
+			}, "Yoke of the Damned — destroy enchanted creature", effects.DestroyEnchantedPermanent)),
 		},
 	})
 }

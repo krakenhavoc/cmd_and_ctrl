@@ -92,5 +92,5 @@ func (p *Policy) crackSureKillers(st *state, home []*protocol.CardView) map[stri
 // killers are read once, against home, and left out of both sides.
 func (p *Policy) crackFocusDelta(out *state, without []*protocol.CardView, in *state, home []*protocol.CardView) float64 {
 	skip := p.crackSureKillers(in, home)
-	return p.crackFocusCost(out, without, skip) - p.crackFocusCost(in, home, skip)
+	return p.crackFocusCostOf(out, without, skip) - p.crackFocusCostOf(in, home, skip)
 }

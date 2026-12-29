@@ -22,10 +22,10 @@ func init() {
 		Name:         "Rotlung Reanimator",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.TriggerWithPurpose(effects.On(game.EventLTB, effects.ThisOrAnotherSubtypeDied("Cleric"),
+			effects.WatchingCreaturesLeave(effects.TriggerWithPurpose(effects.On(game.EventLTB, effects.ThisOrAnotherSubtypeDied("Cleric"),
 				"Rotlung Reanimator — create a 2/2 black Zombie creature token",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("2/2 black Zombie"), N: 1})),
-				game.Purpose{Tokens: 1, CreatureTokens: 1}),
+				game.Purpose{Tokens: 1, CreatureTokens: 1})),
 		},
 	})
 }

@@ -28,8 +28,8 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{Draws: 1},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, effects.GapZombieOrMutantDiedWithOddPower,
-				"Jason Bright, Glowing Prophet — draw a card", effects.Do(effects.DrawCards{N: 1})),
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, effects.GapZombieOrMutantDiedWithOddPower,
+				"Jason Bright, Glowing Prophet — draw a card", effects.Do(effects.DrawCards{N: 1}))),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Come Fly With Me — {2}, Sacrifice a creature: Put a +1/+1 counter on target creature you control. It gains flying until end of turn.",

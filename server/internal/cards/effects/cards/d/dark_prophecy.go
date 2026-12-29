@@ -41,9 +41,9 @@ func init() {
 		Name:         "Dark Prophecy",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverACreatureYouControlDies("Dark Prophecy — draw a card, lose 1 life",
+			effects.WatchingCreaturesLeave(effects.WheneverACreatureYouControlDies("Dark Prophecy — draw a card, lose 1 life",
 				// The life loss waits for a prompt the draw asks (CR 608.2c, #4155).
-				effects.Do(effects.DrawCards{N: 1}, effects.GainLife{Amount: -1})),
+				effects.Do(effects.DrawCards{N: 1}, effects.GainLife{Amount: -1}))),
 		},
 	})
 }

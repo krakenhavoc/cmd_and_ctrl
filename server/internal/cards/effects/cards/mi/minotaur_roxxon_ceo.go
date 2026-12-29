@@ -24,11 +24,11 @@ func init() {
 		Name:         "Minotaur, Roxxon CEO",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
 				dead, ok := effects.DiedCreature(ev, g)
 				return ok && !effects.IsToken(dead)
 			}, "Minotaur, Roxxon CEO — create a 2/1 black Villain creature token with menace",
-				effects.Do(effects.CreateToken{Template: effects.TokenCard("2/1 black Villain with menace"), N: 1})),
+				effects.Do(effects.CreateToken{Template: effects.TokenCard("2/1 black Villain with menace"), N: 1}))),
 		},
 	})
 }

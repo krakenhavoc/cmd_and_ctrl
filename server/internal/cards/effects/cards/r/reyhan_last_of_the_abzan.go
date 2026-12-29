@@ -47,7 +47,8 @@ func init() {
 			EntryOnly: true,
 		}},
 		Triggered: []game.TriggeredAbility{{
-			Watches: []game.EventKind{game.EventLTB},
+			Watches:    []game.EventKind{game.EventLTB},
+			LeaveWatch: game.LeaveWatch{Creature: true},
 			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				if ev.Kind != game.EventLTB || (ev.NewZone != game.ZoneGraveyard && ev.NewZone != game.ZoneCommand) {
 					return false

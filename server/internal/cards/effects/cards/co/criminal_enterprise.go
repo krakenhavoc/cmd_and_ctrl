@@ -29,9 +29,9 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Criminal Enterprise — create a 2/1 black Villain creature token with menace",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("2/1 black Villain with menace"), N: 1})),
-			effects.On(game.EventLTB, msc5AVillainYouControlDied,
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, msc5AVillainYouControlDied,
 				"Criminal Enterprise — 1 damage to each opponent and you gain 1 life",
-				effects.Do(effects.Instruction(effects.BoomerangPingAndGain))),
+				effects.Do(effects.Instruction(effects.BoomerangPingAndGain)))),
 		},
 	})
 }

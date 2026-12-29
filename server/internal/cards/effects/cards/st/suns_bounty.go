@@ -21,6 +21,6 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		OnResolve:    effects.ResolveSteps(effects.GainLife{Amount: 4}),
-		Triggered:    []game.TriggeredAbility{effects.S82OldB564Recover("Sun's Bounty", "{1}{W}")},
+		Triggered:    []game.TriggeredAbility{effects.WatchingCreaturesLeave(effects.S82OldB564Recover("Sun's Bounty", "{1}{W}"))},
 	})
 }

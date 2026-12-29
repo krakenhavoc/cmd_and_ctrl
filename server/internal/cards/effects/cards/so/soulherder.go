@@ -30,14 +30,14 @@ func init() {
 		Name:         "Soulherder",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
 				if ev.Kind != game.EventLTB || ev.NewZone != game.ZoneExile {
 					return false
 				}
 				c, ok := g.LookupCardForEffect(ev.CardID)
 				return ok && effects.LeftAsType(ev, c, "creature")
 			}, "Soulherder — put a +1/+1 counter on it",
-				effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1})),
+				effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1}))),
 			effects.Optional(
 				effects.Targeting(
 					effects.FlickersItsTarget(effects.AtYourEndStep("Soulherder — exile another target creature you control, then return that card to the battlefield under its owner's control",

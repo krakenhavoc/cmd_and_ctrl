@@ -23,7 +23,7 @@ func init() {
 		Name:         "Gristle Grinner",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
 				_, died := effects.DiedCreature(ev, g)
 				return died
 			}, label, func(g *game.Game, item *game.StackItem) error {
@@ -31,7 +31,7 @@ func init() {
 					return nil
 				}
 				return effects.BoostUntilEOT{Target: item.SourceCardID, Power: 2, Toughness: 2, Label: label}.Apply(effects.NewContext(g, item))
-			}),
+			})),
 		},
 	})
 }

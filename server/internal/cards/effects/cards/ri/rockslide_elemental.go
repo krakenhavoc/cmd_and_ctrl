@@ -21,6 +21,6 @@ func init() {
 		Name:            "Rockslide Elemental",
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"first strike"},
-		Triggered:       []game.TriggeredAbility{effects.OldB514AnotherCreatureDiedMayCounter("Rockslide Elemental")},
+		Triggered:       []game.TriggeredAbility{effects.WatchingCreaturesLeave(effects.OldB514AnotherCreatureDiedMayCounter("Rockslide Elemental"))},
 	})
 }

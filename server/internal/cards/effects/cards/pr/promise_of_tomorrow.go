@@ -32,8 +32,8 @@ func init() {
 		Name:         "Promise of Tomorrow",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, effects.ACreatureYouControlDied,
-				"Promise of Tomorrow — exile it", promiseOfTomorrowExile),
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, effects.ACreatureYouControlDied,
+				"Promise of Tomorrow — exile it", promiseOfTomorrowExile)),
 			effects.InterveningIf(effects.CondBoard{
 				Name: "you control no creatures",
 				Test: promiseOfTomorrowNoCreatures,

@@ -29,11 +29,11 @@ func init() {
 			effects.TribalKeywordGrant(yours, "trample"),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverACreatureYouControlDies("The Very Soil Shall Shake — abandon this scheme",
+			effects.WatchingCreaturesLeave(effects.WheneverACreatureYouControlDies("The Very Soil Shall Shake — abandon this scheme",
 				func(g *game.Game, item *game.StackItem) error {
 					effects.AbandonThisScheme(g, item)
 					return nil
-				}),
+				})),
 		},
 	})
 }

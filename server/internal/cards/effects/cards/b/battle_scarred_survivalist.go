@@ -26,14 +26,14 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"menace"},
 		Triggered: []game.TriggeredAbility{
-			effects.OncePerBatch(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.OncePerBatch(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
 				return effects.AnotherCreatureDied(ev, source, lki, g) && !effects.B11TriggeredThisTurn(g, source.InstanceID, label)
 			}, label, func(g *game.Game, item *game.StackItem) error {
 				if !effects.SourceIsStillThisPermanent(g, item) {
 					return nil
 				}
 				return effects.PlusOneCountersOnThis(1)(g, item)
-			})),
+			}))),
 		},
 	})
 }

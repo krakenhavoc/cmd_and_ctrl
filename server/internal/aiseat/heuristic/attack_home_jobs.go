@@ -87,34 +87,58 @@ func (p *Policy) homeAttackers(st *state, o *SeatEval) []*protocol.CardView {
 // walkerGuardValue is the bot's planeswalkers' board value times how much
 // likelier each is to die with only `without` at home.
 func (p *Policy) walkerGuardValue(st *state, home, without []*protocol.CardView) float64 {
+	// #9997 (walker_guard_memo.go): each home's chances are read once per
+	// state.
+	alive, bare := p.walkerAliveKept(st, home), p.walkerAliveKept(st, without)
 	total := 0.0
-	share := 1 / float64(len(st.opps))
-	power := func(c *protocol.CardView) float64 { return float64(combatPower(c)) }
+	for i, w := range st.guardedWalkers() {
+		total += max(alive[i]-bare[i], 0) * st.permanentValue(w)
+	}
+	return total
+}
+
+// guardedWalkers is the bot's planeswalkers with loyalty, in board order.
+func (st *state) guardedWalkers() []*protocol.CardView {
+	var out []*protocol.CardView
 	for i := range st.view.Battlefield.Cards {
 		w := &st.view.Battlefield.Cards[i]
-		loyalty := w.Counters["loyalty"]
-		if w.Controller != st.me || !isType(w, "planeswalker") || loyalty <= 0 {
-			continue
+		if w.Controller == st.me && isType(w, "planeswalker") && w.Counters["loyalty"] > 0 {
+			out = append(out, w)
 		}
-		// The chance the planeswalker lives through every opponent's turn.
-		alive, bare := 1.0, 1.0
-		for _, o := range st.opps {
+	}
+	return out
+}
+
+// walkerAlive is, for each of guardedWalkers, the chance it lives through
+// every opponent's turn with home at home.
+func (p *Policy) walkerAlive(st *state, home []*protocol.CardView) []float64 {
+	share := 1 / float64(len(st.opps))
+	power := func(c *protocol.CardView) float64 { return float64(combatPower(c)) }
+	walkers := st.guardedWalkers()
+	alive := make([]float64, len(walkers))
+	if len(walkers) == 0 {
+		return alive
+	}
+	theirs := make([][]*protocol.CardView, len(st.opps))
+	for j, o := range st.opps {
+		theirs[j] = p.homeAttackers(st, o)
+	}
+	for i, w := range walkers {
+		loyalty := w.Counters["loyalty"]
+		alive[i] = 1
+		for j := range st.opps {
 			var swing []*protocol.CardView
-			for _, c := range p.homeAttackers(st, o) {
+			for _, c := range theirs[j] {
 				if !protectedFrom(w, c) {
 					swing = append(swing, c)
 				}
 			}
 			if dealtBy(crackUnblocked(st, swing, home, power)) >= loyalty {
-				alive *= 1 - share
-			}
-			if dealtBy(crackUnblocked(st, swing, without, power)) >= loyalty {
-				bare *= 1 - share
+				alive[i] *= 1 - share
 			}
 		}
-		total += max(alive-bare, 0) * st.permanentValue(w)
 	}
-	return total
+	return alive
 }
 
 // dealtBy is the combat damage unblocked attackers deal.

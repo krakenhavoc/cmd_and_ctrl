@@ -55,6 +55,12 @@ type tapKeepRead struct {
 // were asked with.
 type tapKeepMemo struct {
 	reads map[tapKeepKey]tapKeepRead
+	// focusReads is crackBackRead with nothing skipped, for crackFocusCost
+	// (crack_focus_memo.go, #9997).
+	focusReads map[tapKeepKey]crackRead
+	// spareKills is crackKills of one opponent's swing, for needsSpare
+	// (spare_kills_memo.go, #9997).
+	spareKills map[spareKillsKey]bool
 	// kinds is one of each kind (blockerKind), and kindOf the kind of each
 	// of the view's cards already looked at.
 	kinds  []protocol.CardView
@@ -67,10 +73,7 @@ func (p *Policy) crackBackKept(st *state, blockers []*protocol.CardView, skip ma
 	if m == nil || len(st.opps) == 0 {
 		return p.crackBackThreatSkip(st, blockers, skip)
 	}
-	if m.tapKeeps == nil {
-		m.tapKeeps = &tapKeepMemo{reads: map[tapKeepKey]tapKeepRead{}, kindOf: map[*protocol.CardView]int{}}
-	}
-	k := m.tapKeeps
+	k := m.tapKeepMemory()
 	key := tapKeepKey{
 		p: p, opps: &st.opps[0], nopps: len(st.opps), myTurn: st.myTurn,
 		blockers: k.count(st, blockers), skip: skipKey(skip),
@@ -81,6 +84,14 @@ func (p *Policy) crackBackKept(st *state, blockers []*protocol.CardView, skip ma
 	eq, killers = p.crackBackThreatSkip(st, blockers, skip)
 	k.reads[key] = tapKeepRead{eq: eq, killers: killers}
 	return eq, killers
+}
+
+// tapKeepMemory is m's tapKeepMemo, made when it has none.
+func (m *crackMemoState) tapKeepMemory() *tapKeepMemo {
+	if m.tapKeeps == nil {
+		m.tapKeeps = &tapKeepMemo{reads: map[tapKeepKey]tapKeepRead{}, kindOf: map[*protocol.CardView]int{}}
+	}
+	return m.tapKeeps
 }
 
 // count names how many of each kind there are in blockers.

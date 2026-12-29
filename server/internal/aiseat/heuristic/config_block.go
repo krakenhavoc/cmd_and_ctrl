@@ -927,6 +927,17 @@ type BlockConfig struct {
 	// `heuristic-without:BlockTrickReadsSeenHand`) the risk reads the
 	// board and the hand count only.
 	BlockTrickReadsSeenHand bool
+	// BlockChumpsHalvers prices the life a block saves from a halving
+	// attacker (Shredder, Shadow Master's copies) at the desperate rate,
+	// at any life, when the block stops its hit and saves at least
+	// BlockHalverChumpShare of the bot's life, and no blocker it adds is
+	// the bot's commander (block_halving_chump.go, #10137). Off in
+	// DefaultConfig until the owner rules on #10137; the arena's
+	// `heuristic-with:BlockChumpsHalvers` seats it.
+	BlockChumpsHalvers bool
+	// BlockHalverChumpShare is the share of the bot's life the block
+	// must save.
+	BlockHalverChumpShare float64
 }
 
 // blockDefaults sets the shipped values.
@@ -1178,6 +1189,8 @@ func blockDefaults(c *BlockConfig) {
 	c.BlockNextAttackTrampleWaits = true
 	// #9257: the trick risk reads a hand the bot has seen.
 	c.BlockTrickReadsSeenHand = true
+	// #10137: off until the owner rules; the share is the one measured.
+	c.BlockHalverChumpShare = 0.4
 }
 
 // blockBaseline turns off what BaselineConfig leaves out.
@@ -1316,4 +1329,5 @@ func blockBaseline(c *BlockConfig) {
 	c.BlockChargesCommanderRecast = false
 	c.BlockNextAttackTrampleWaits = false
 	c.BlockTrickReadsSeenHand = false
+	c.BlockChumpsHalvers = false
 }

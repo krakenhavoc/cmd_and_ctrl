@@ -50,16 +50,16 @@ func init() {
 				effects.ChapterExileAndReturnTransformed),
 		},
 	})
-	egg := effects.OnAny([]game.EventKind{game.EventLTB},
+	egg := effects.WatchingCreaturesLeave(effects.OnAny([]game.EventKind{game.EventLTB},
 		func(ev game.Event, source *game.Card, ch game.Characteristic, g *game.Game) bool {
-			if effects.ThisDied(ev, source, ch, g) {
+			if effects.ThisDiedAsCreature(ev, source, ch, g) {
 				return true
 			}
 			dead, ok := effects.DiedCreature(ev, g)
 			return ok && effects.LeftAsSubtype(ev, dead, source.TextSubtype("Dragon")) && effects.LeftUnderControlOf(ev, dead) == source.Controller
 		},
 		"Dragon-Kami's Egg — you may cast a creature spell from among cards you own in exile with hatching counters on them without paying its mana cost",
-		dragonKamisEggCast)
+		dragonKamisEggCast))
 	egg.OptionalPrompt = &game.TriggerOptionalPrompt{Question: "Dragon-Kami's Egg — cast a creature spell from among your exiled cards with hatching counters without paying its mana cost?"}
 	effects.Register(effects.Spec{
 		OracleID:     TheDragonKamiRebornOracleID + "#1",

@@ -29,9 +29,9 @@ func init() {
 			effects.B10EntersWithCounters(game.CounterPlusOne, 2, "Swarm of Bloodflies: enters with two +1/+1 counters"),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B15AnotherCreatureDied(ev, source, g)
-			}, "Swarm of Bloodflies — put a +1/+1 counter on it", effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1})),
+			}, "Swarm of Bloodflies — put a +1/+1 counter on it", effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1}))),
 		},
 	})
 }

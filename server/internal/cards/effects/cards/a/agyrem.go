@@ -39,8 +39,8 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventLTB, agyremCreatureDied(true), "Agyrem — return the white creature to the battlefield at the beginning of the next end step",
 				effects.Do(effects.ScheduleForTheDeadCard{Label: "Agyrem — return the white creature to the battlefield", Body: AgyremReturnToBattlefieldBody})),
-			effects.On(game.EventLTB, agyremCreatureDied(false), "Agyrem — return the nonwhite creature to its owner's hand at the beginning of the next end step",
-				effects.Do(effects.ScheduleForTheDeadCard{Label: "Agyrem — return the nonwhite creature to its owner's hand", Body: AgyremReturnToHandBody})),
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, agyremCreatureDied(false), "Agyrem — return the nonwhite creature to its owner's hand at the beginning of the next end step",
+				effects.Do(effects.ScheduleForTheDeadCard{Label: "Agyrem — return the nonwhite creature to its owner's hand", Body: AgyremReturnToHandBody}))),
 			effects.WheneverChaosEnsues("Agyrem — creatures can't attack you until a player planeswalks",
 				func(g *game.Game, item *game.StackItem) error {
 					g.GrantCreaturesCantAttackYouUntilPlaneswalkForEffect(item.Controller, item.SourceCardID,

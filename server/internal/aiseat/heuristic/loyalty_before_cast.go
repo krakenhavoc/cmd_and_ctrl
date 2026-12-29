@@ -2,9 +2,12 @@ package heuristic
 
 import (
 	"fmt"
+	"reflect"
+	"strings"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 )
 
 // loyalty_before_cast.go is Config.LoyaltyBeforeCast (#7088's follow-on
@@ -40,6 +43,22 @@ import (
 // ranking then makes that ability or the cast, and the next window
 // still offers the other.
 
+// #9994 part 2: a permanent spell goes after a self-contained plus
+// when an opponent holds open mana. Seed 12910106, round 9: Ugin, Eye
+// of the Storms's +2 (3 life and a card, +2.00) waited behind Liliana,
+// Dreadhorde General (+5.40), and Beast Within on Ugin in Liliana's
+// window lost the +2. A plus whose purpose only draws, loots, scries or
+// moves life, and that targets nothing, does the same whatever enters
+// next, so making it first loses the cast nothing; an opponent with
+// open mana is the one who can take the walker before the next window.
+// The exceptions stay with the ordinary ranking: a plus that targets,
+// makes tokens or puts counters (Ajani's counter on the new creature,
+// Anointed Procession before Elspeth's Soldiers), and a permanent whose
+// text reads loyalty abilities or a draw or life gain (Oath of Teferi,
+// a "whenever you draw" or "whenever you gain life" payoff), which
+// wants to be there first. With no opponent holding open mana nothing
+// can answer the walker in between, so the ranking is left alone.
+
 // loyaltyBeforeCast returns the plus loyalty ability to activate before
 // the cast d, and true, or d and false.
 func (p *Policy) loyaltyBeforeCast(st *state, moves []legal.Move, d aiseat.Decision) (aiseat.Decision, bool) {
@@ -48,7 +67,11 @@ func (p *Policy) loyaltyBeforeCast(st *state, moves []legal.Move, d aiseat.Decis
 	}
 	cp := decode[castParams](moves[d.Index].Params)
 	card := st.castSource(cp.InstanceID)
-	if card == nil || isPermanentSpell(card) || len(castPurpose(card, cp).sweeps) > 0 {
+	if card == nil || len(castPurpose(card, cp).sweeps) > 0 {
+		return d, false
+	}
+	permanent := isPermanentSpell(card)
+	if permanent && (!p.loyaltyBeforePermanentCast() || !st.opponentHoldsOpenMana() || castReadsLoyalty(card)) {
 		return d, false
 	}
 	vals := st.generalVals
@@ -58,6 +81,11 @@ func (p *Policy) loyaltyBeforeCast(st *state, moves []legal.Move, d aiseat.Decis
 	best := -1
 	for i, m := range moves {
 		if vals[i] <= p.cfg.PassThreshold || m.Cost == nil || m.Cost.Loyalty <= 0 || !st.loyaltyNoMana(m) {
+			continue
+		}
+		if permanent && !st.loyaltySelfContained(m) {
+			// #9994: a +1 that targets, makes tokens or puts counters
+			// may want the permanent on the battlefield first.
 			continue
 		}
 		if p.cfg.BeforeCastYieldsToOwnLoyalty && st.ownLoyaltyOutbids(moves, vals, i) {
@@ -96,6 +124,76 @@ func (st *state) ownLoyaltyOutbids(moves []legal.Move, vals []float64, i int) bo
 			continue
 		}
 		if row := rowAt(st.bf[src], cp.AbilityIndex); row != nil && (row.LoyaltyCost != nil || row.LoyaltyCostX) {
+			return true
+		}
+	}
+	return false
+}
+
+// loyaltyBeforePermanentCast reports whether a self-contained plus goes
+// before a permanent spell too (#9994). It reads LoyaltyBeforeCast; a
+// switch of its own is posted on #9994 for the config lane.
+func (p *Policy) loyaltyBeforePermanentCast() bool {
+	return p.cfg.LoyaltyBeforeCast
+}
+
+// opponentHoldsOpenMana reports whether a live opponent (not a
+// teammate) has a card in hand and mana open to cast it.
+func (st *state) opponentHoldsOpenMana() bool {
+	for _, o := range st.opps {
+		if o.Eliminated || o.Teammate || o.Hand == 0 {
+			continue
+		}
+		if st.openManaOf(o.ID) > 0 {
+			return true
+		}
+	}
+	return false
+}
+
+// selfContainedPurpose zeroes the purpose fields a self-contained plus
+// may declare: its draws, discards, looks and life. Anything left over
+// (tokens, counters, targets' effects, mana, lands) can depend on what
+// enters next.
+func selfContainedPurpose(pv protocol.PurposeView) bool {
+	pv.Draws, pv.DrawLosesLife, pv.ControllerLosesLife = 0, false, 0
+	pv.Discards, pv.DiscardPayoff, pv.DrawsIfDiscards = 0, nil, false
+	pv.SelfMills, pv.Scry, pv.Surveil = 0, 0, 0
+	pv.LifeGain, pv.LoseLifeEachOpponent = 0, 0
+	return reflect.ValueOf(pv).IsZero()
+}
+
+// loyaltySelfContained reports whether m activates a loyalty ability
+// that targets nothing and whose declared purpose is self-contained.
+// A row that declares no purpose is not: the bot can't tell what it does.
+func (st *state) loyaltySelfContained(m legal.Move) bool {
+	ap := decode[activateParams](m.Params)
+	if len(ap.Targets) > 0 {
+		return false
+	}
+	row := rowAt(st.bf[ap.SourceCardID], ap.AbilityIndex)
+	if row == nil || row.Purpose == nil || row.TargetMode != "" || row.LegalTargets != nil || row.Modes != nil {
+		return false
+	}
+	return selfContainedPurpose(*row.Purpose)
+}
+
+// castReadsLoyalty reports whether card's text reads a loyalty
+// ability, a draw or a life gain, so it wants to enter before a
+// self-contained plus.
+func castReadsLoyalty(card *protocol.CardView) bool {
+	var b strings.Builder
+	for i := range card.AbilityRows {
+		b.WriteString(strings.ToLower(card.AbilityRows[i].Label))
+		b.WriteByte('\n')
+	}
+	for _, a := range card.Abilities {
+		b.WriteString(strings.ToLower(a))
+		b.WriteByte('\n')
+	}
+	t := b.String()
+	for _, w := range []string{"loyalty abilit", "whenever you draw", "whenever you gain life", "whenever you discard", "whenever you scry", "whenever you surveil"} {
+		if strings.Contains(t, w) {
 			return true
 		}
 	}

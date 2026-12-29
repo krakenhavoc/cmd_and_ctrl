@@ -35,21 +35,16 @@ func init() {
 				DamageWatch: game.DamageWatch{CombatOnly: true},
 				Key:         drawKey,
 				AppliesTo: func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
-					if ev.Kind != game.EventDealDamage || !ev.Combat || ev.Amount <= 0 || g.PlayerByIDForEffect(ev.Target) == nil {
+					if ev.Kind != game.EventDealDamage || !ev.Combat || ev.Amount <= 0 || ev.Actor == uuid.Nil || g.PlayerByIDForEffect(ev.Target) == nil {
 						return false
 					}
 					src, ok := g.LookupCardForEffect(ev.Source)
 					return ok && src.IsCreature()
 				},
-				Build: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) *game.StackItem {
-					if ev.Actor == uuid.Nil {
-						return nil
-					}
-					return game.NewTriggeredItem(source, drawKey)
-				},
-				Effect: func(g *game.Game, item *game.StackItem) error {
-					return effects.DrawCards{Player: item.Trigger.Event.Actor, N: 1}.Apply(effects.NewContext(g, item))
-				},
+				// The damaging creature's controller (the event's Actor)
+				// draws: a declared step, so the trigger-order check can
+				// read it (#8089).
+				Effect: effects.Do(effects.TheDamagerControllerDraws{N: 1}),
 				OptionalPrompt: &game.TriggerOptionalPrompt{
 					Question: "Undercity Reaches — draw a card?",
 					Chooser: func(ev game.Event, _ *game.Card, _ *game.Game) uuid.UUID {

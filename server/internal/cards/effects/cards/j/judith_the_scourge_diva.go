@@ -29,7 +29,7 @@ func init() {
 			effects.TribalAnthem(effects.TribeFilter{Others: true, YoursOnly: true}, 1, 0),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.TriggerWithPurpose(effects.Targeting(game.TriggeredAbility{
+			effects.WatchingCreaturesLeave(effects.TriggerWithPurpose(effects.Targeting(game.TriggeredAbility{
 				Watches: []game.EventKind{game.EventLTB},
 				AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					dead, ok := effects.DiedCreature(ev, g)
@@ -37,7 +37,7 @@ func init() {
 				},
 				Key:    "Judith, the Scourge Diva — 1 damage to any target",
 				Effect: effects.SourceDealsDamageToEachLegalTarget(1),
-			}, effects.TargetAny()), effects.ForTargets(effects.DamageToTarget(0, 1))),
+			}, effects.TargetAny()), effects.ForTargets(effects.DamageToTarget(0, 1)))),
 		},
 	})
 }

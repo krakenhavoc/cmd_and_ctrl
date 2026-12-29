@@ -40,8 +40,10 @@ func init() {
 			effects.TribalAbilityGrant(effects.TribeFilter{Tribes: []string{"Sliver"}, YoursOnly: true}, lazotepSliverAfflictGrant),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, lazotepSliverNontokenSliverDied,
-				"Lazotep Sliver — amass Slivers 2", effects.Do(effects.Amass{Subtype: "Sliver", N: 2})),
+			// #10050: a Sliver dies only as a creature (DiedCreature), so a
+			// Kindred Sliver leaving is not one.
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, lazotepSliverNontokenSliverDied,
+				"Lazotep Sliver — amass Slivers 2", effects.Do(effects.Amass{Subtype: "Sliver", N: 2}))),
 		},
 	})
 }

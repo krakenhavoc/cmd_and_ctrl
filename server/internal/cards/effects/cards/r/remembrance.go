@@ -22,9 +22,9 @@ func init() {
 		Name:         "Remembrance",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.TriggerWithPurpose(effects.On(game.EventLTB, effects.S82OldB722YourNontokenCreatureDied,
+			effects.WatchingCreaturesLeave(effects.TriggerWithPurpose(effects.On(game.EventLTB, effects.S82OldB722YourNontokenCreatureDied,
 				"Remembrance — you may search for a card with the same name", effects.S82OldB722SearchForTheSameName),
-				game.Purpose{Tutors: 1, DeathPayoff: true}),
+				game.Purpose{Tutors: 1, DeathPayoff: true})),
 		},
 	})
 }

@@ -22,9 +22,9 @@ func init() {
 		Name:         "Haruspex",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
 				return effects.AnotherCreatureDied(ev, source, lki, g)
-			}, "Haruspex — put a +1/+1 counter on this creature", effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1})),
+			}, "Haruspex — put a +1/+1 counter on this creature", effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1}))),
 		},
 		ManaAbilities: []effects.ManaAbility{{
 			Cost: effects.ManaAbilityCost{

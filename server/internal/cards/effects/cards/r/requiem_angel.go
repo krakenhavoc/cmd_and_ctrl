@@ -22,7 +22,7 @@ func init() {
 		PrintedKeywords: []string{"flying"},
 		Purpose:         game.Purpose{Tokens: 1},
 		Triggered: []game.TriggeredAbility{
-			effects.TriggerWithPurpose(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.TriggerWithPurpose(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				if ev.CardID == source.InstanceID {
 					return false
 				}
@@ -30,7 +30,7 @@ func init() {
 				return ok && effects.LeftUnderControlOf(ev, dead) == source.Controller && !effects.LeftAsSubtype(ev, dead, source.TextSubtype("Spirit"))
 			}, "Requiem Angel — create a 1/1 white Spirit creature token with flying",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 white Spirit with flying"), N: 1})),
-				game.Purpose{DeathPayoff: true, DeathPayoffOthersOnly: true, Tokens: 1}),
+				game.Purpose{DeathPayoff: true, DeathPayoffOthersOnly: true, Tokens: 1})),
 		},
 	})
 }

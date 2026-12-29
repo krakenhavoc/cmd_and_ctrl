@@ -44,8 +44,8 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"haste", "shadow"},
 		Triggered: []game.TriggeredAbility{
-			effects.InGraveyard(effects.On(game.EventLTB, netherTraitorSeesACreatureArrive,
-				"Nether Traitor — you may pay {B} to return it to the battlefield", netherTraitorMayPay)),
+			effects.WatchingCreaturesLeave(effects.InGraveyard(effects.On(game.EventLTB, netherTraitorSeesACreatureArrive,
+				"Nether Traitor — you may pay {B} to return it to the battlefield", netherTraitorMayPay))),
 		},
 	})
 }

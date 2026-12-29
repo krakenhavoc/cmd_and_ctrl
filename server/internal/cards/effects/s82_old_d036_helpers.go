@@ -64,7 +64,7 @@ func OldD036TurnFaceUpThenSacrificeAtEnd(g *game.Game, item *game.StackItem) err
 // (Skirk Drill Sergeant): the source itself, or any other Goblin, whoever controls
 // it, as it last existed on the battlefield (CR 603.10a).
 func OldD036AGoblinDied(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-	if CardDied(ev, source) {
+	if selfDiedAsCreature(ev, source, g) {
 		return true
 	}
 	dead, ok := DiedCreature(ev, g)

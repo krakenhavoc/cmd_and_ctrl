@@ -28,7 +28,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"shroud", "flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				dead, ok := effects.DiedCreature(ev, g)
 				return ok && g.IsOpponent(source.Controller, effects.LeftUnderControlOf(ev, dead))
 			}, "Autumn Willow and Baron Sengir — put a +2/+2 counter on each Vampire you control that dealt damage to that creature this turn",
@@ -46,7 +46,7 @@ func init() {
 						}
 					}
 					return nil
-				}),
+				})),
 		},
 	})
 }

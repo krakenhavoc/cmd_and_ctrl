@@ -30,8 +30,9 @@ func init() {
 		Name:         "Vengeful Bloodwitch",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{{
-			Watches: []game.EventKind{game.EventLTB},
-			Key:     "Vengeful Bloodwitch — target opponent loses 1 life and you gain 1 life",
+			Watches:    []game.EventKind{game.EventLTB},
+			LeaveWatch: game.LeaveWatch{Creature: true},
+			Key:        "Vengeful Bloodwitch — target opponent loses 1 life and you gain 1 life",
 			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B16SelfOrAnotherCreatureYouControlDied(ev, source, g)
 			},

@@ -31,10 +31,10 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B18OpponentsCreatureDied(ev, source, g)
 			}, "Moonstone Eulogist — create a Blood token",
-				effects.Do(effects.CreateToken{Template: effects.BloodToken(), N: 1})),
+				effects.Do(effects.CreateToken{Template: effects.BloodToken(), N: 1}))),
 			effects.On(game.EventSacrifice, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B12YouSacrificedAnArtifact(ev, source, g)
 			}, "Moonstone Eulogist — put a +1/+1 counter on it and gain 1 life",

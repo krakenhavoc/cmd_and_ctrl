@@ -29,10 +29,10 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.Optional(effects.Targeting(effects.On(game.EventLTB, anotherCreatureLeftTheBattlefield,
+			effects.WatchingCreaturesLeave(effects.Optional(effects.Targeting(effects.On(game.EventLTB, anotherCreatureLeftTheBattlefield,
 				"Extractor Demon — target player mills two cards",
 				effects.TargetPlayerMillsTwo), effects.TargetPlayer("target player")),
-				"Extractor Demon — have target player mill two cards?"),
+				"Extractor Demon — have target player mill two cards?")),
 		},
 		Activated: []effects.ActivatedAbility{effects.Unearth("{2}{B}")},
 	})

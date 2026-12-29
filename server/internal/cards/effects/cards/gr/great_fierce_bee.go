@@ -25,7 +25,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.OncePerBatch(effects.On(game.EventLTB, effects.AnotherCreatureDied, "Great Fierce Bee — scry 1", effects.Do(effects.Scry{N: 1}))),
+			effects.WatchingCreaturesLeave(effects.OncePerBatch(effects.On(game.EventLTB, effects.AnotherCreatureDied, "Great Fierce Bee — scry 1", effects.Do(effects.Scry{N: 1})))),
 		},
 	})
 }

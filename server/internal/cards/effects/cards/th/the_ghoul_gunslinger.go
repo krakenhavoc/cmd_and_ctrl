@@ -39,9 +39,9 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"first strike"},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.On(game.EventLTB, ghoulGunslingerCondition,
+			effects.Targeting(effects.WatchingCreaturesLeave(effects.On(game.EventLTB, ghoulGunslingerCondition,
 				"The Ghoul, Gunslinger — target player gets two rad counters; if you, create a Treasure",
-				ghoulGunslingerResolve), effects.TargetPlayer("target player")),
+				ghoulGunslingerResolve)), effects.TargetPlayer("target player")),
 		},
 	})
 }
@@ -49,7 +49,7 @@ func init() {
 // ghoulGunslingerCondition is "The Ghoul or another nontoken Zombie or
 // Mutant you control dies".
 func ghoulGunslingerCondition(ev game.Event, source *game.Card, ch game.Characteristic, g *game.Game) bool {
-	if effects.ThisDied(ev, source, ch, g) {
+	if effects.ThisDiedAsCreature(ev, source, ch, g) {
 		return true
 	}
 	if ev.CardID == source.InstanceID {

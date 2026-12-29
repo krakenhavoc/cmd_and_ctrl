@@ -33,8 +33,8 @@ func init() {
 		Name:         "Gardens of Tranquil Repose",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, anyCreatureDied, "Suspended Animation — Gardens of Tranquil Repose exiles the creature; its controller scries 1",
-				gardensOfTranquilReposeExile),
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, anyCreatureDied, "Suspended Animation — Gardens of Tranquil Repose exiles the creature; its controller scries 1",
+				gardensOfTranquilReposeExile)),
 			effects.WheneverChaosEnsues("Gardens of Tranquil Repose — create X 3/3 Daleks with menace (X = one plus the cards exiled with it)",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)

@@ -19,10 +19,10 @@ func init() {
 		Name:         "Odric's Outrider",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(
+			effects.WatchingCreaturesLeave(effects.Targeting(
 				effects.WheneverACreatureYouControlDies("Odric's Outrider — put a +1/+1 counter on target creature you control",
 					effects.PutPlusOneCounterOnEachLegalTarget),
-				effects.TargetCreature("target creature you control", effects.YouControl())),
+				effects.TargetCreature("target creature you control", effects.YouControl()))),
 		},
 	})
 }

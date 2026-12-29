@@ -29,11 +29,11 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"menace"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				left, ok := effects.TmcB2LeftCreature(ev, g)
 				return ok && effects.LeftUnderControlOf(ev, left) == source.Controller &&
 					(left.InstanceID == source.InstanceID || !effects.IsToken(left))
-			}, "Rat King — create a 1/1 black Rat creature token", effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 black Rat"), N: 1})),
+			}, "Rat King — create a 1/1 black Rat creature token", effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 black Rat"), N: 1}))),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}, Sacrifice a token: Draw a card.",

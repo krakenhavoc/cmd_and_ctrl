@@ -33,7 +33,7 @@ func init() {
 			effects.B10EntersWithCounters(game.CounterPlusOne, 5, "Slurrk: enters with five +1/+1 counters"),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B16SelfOrAnotherCreatureYouControlDied(ev, source, g) &&
 					g.LastKnownCountersForEffect(ev.CardID)[game.CounterPlusOne] > 0
 			}, "Slurrk — put a +1/+1 counter on each creature you control that has a +1/+1 counter on it",
@@ -51,7 +51,7 @@ func init() {
 						}
 					}
 					return nil
-				}),
+				})),
 		},
 	})
 }

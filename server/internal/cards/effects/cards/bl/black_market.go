@@ -30,10 +30,10 @@ func init() {
 		Name:         "Black Market",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
 				_, ok := effects.DiedCreature(ev, g)
 				return ok
-			}, "Black Market — put a charge counter", effects.Do(effects.CounterOnThis{Kind: game.CounterCharge, N: 1})),
+			}, "Black Market — put a charge counter", effects.Do(effects.CounterOnThis{Kind: game.CounterCharge, N: 1}))),
 			effects.AtYourPrecombatMain("Black Market — add {B} for each charge counter", func(g *game.Game, item *game.StackItem) error {
 				n := effects.SourceCounters(effects.NewContext(g, item), game.CounterCharge)
 				if n <= 0 {

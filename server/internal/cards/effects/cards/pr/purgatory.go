@@ -27,10 +27,10 @@ func init() {
 		Name:         "Purgatory",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				dead, ok := effects.DiedCreature(ev, g)
 				return ok && !dead.IsToken() && dead.Owner == source.Controller
-			}, "Purgatory — exile that card", effects.ExileTheDeadLinked),
+			}, "Purgatory — exile that card", effects.ExileTheDeadLinked)),
 			effects.AtYourUpkeep("Purgatory — you may pay {4} and 2 life; if you do, return a card exiled with this enchantment to the battlefield",
 				purgatoryUpkeepOffer),
 		},

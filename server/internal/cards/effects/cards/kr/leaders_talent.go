@@ -46,13 +46,13 @@ func init() {
 				}, "Leader's Talent — put a +1/+1 counter on target attacking creature",
 					effects.Do(effects.Instruction(effects.CounterOnFirstCreatureTarget))),
 				effects.TargetCreature("target attacking creature", effects.AttackingCreature()))),
-			effects.AtLevel(2, effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.AtLevel(2, effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				if !effects.B14PermanentYouControlLeft(ev, source, g) {
 					return false
 				}
 				c, ok := g.LookupCardForEffect(ev.CardID)
 				return ok && effects.LeftAsType(ev, c, "creature")
-			}, "Leader's Talent — you gain 2 life", effects.Do(effects.GainLife{Amount: 2}))),
+			}, "Leader's Talent — you gain 2 life", effects.Do(effects.GainLife{Amount: 2})))),
 			// #7080: a +1/+1 counter on each of its controller's
 			// creatures for each spell its controller casts.
 			effects.TriggerWithPurpose(effects.AtLevel(3, effects.WheneverYouCast(nil, "Leader's Talent — put a +1/+1 counter on each creature you control",

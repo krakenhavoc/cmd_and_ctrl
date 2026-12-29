@@ -33,7 +33,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.Mobilize("Zurgo Stormrender", 1),
-			effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				c, ok := g.LookupCardForEffect(ev.CardID)
 				return ok && effects.IsToken(c) && effects.LeftAsType(ev, c, "Creature") && effects.LeftUnderControlOf(ev, c) == source.Controller
 			}, "Zurgo Stormrender — draw a card if it was attacking, otherwise each opponent loses 1 life",
@@ -43,7 +43,7 @@ func init() {
 						return effects.DrawCards{N: 1}.Apply(ctx)
 					}
 					return effects.EachOpponentLosesLife{N: 1}.Apply(ctx)
-				}),
+				})),
 		},
 	})
 }

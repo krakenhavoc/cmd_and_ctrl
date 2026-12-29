@@ -30,11 +30,11 @@ func init() {
 		Name:         "Grave Pact",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.TriggerWithPurpose(effects.WheneverACreatureYouControlDies("Grave Pact — each other player sacrifices a creature", effects.Do(effects.EachPlayerSacrifices{
+			effects.WatchingCreaturesLeave(effects.TriggerWithPurpose(effects.WheneverACreatureYouControlDies("Grave Pact — each other player sacrifices a creature", effects.Do(effects.EachPlayerSacrifices{
 				ExceptController: true,
 				Match:            effects.Creature(),
 				Label:            "a creature",
-			})), game.Purpose{DeathPayoff: true, Answers: game.AnswerRemove, EdictPlayer: game.EdictOpponents}),
+			})), game.Purpose{DeathPayoff: true, Answers: game.AnswerRemove, EdictPlayer: game.EdictOpponents})),
 		},
 	})
 }

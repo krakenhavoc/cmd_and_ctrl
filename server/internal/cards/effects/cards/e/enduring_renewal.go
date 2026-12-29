@@ -53,10 +53,10 @@ func init() {
 			Label: "Enduring Renewal: reveal the top card of your library instead of drawing",
 		}},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				dead, ok := effects.DiedCreature(ev, g)
 				return ok && !dead.IsToken() && dead.Owner == source.Controller
-			}, "Enduring Renewal — return that creature card to your hand", effects.OldB595ReturnThatCardToItsOwnersHand),
+			}, "Enduring Renewal — return that creature card to your hand", effects.OldB595ReturnThatCardToItsOwnersHand)),
 		},
 	})
 }

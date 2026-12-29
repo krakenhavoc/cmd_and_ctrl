@@ -25,7 +25,7 @@ func init() {
 		Name:         "Crop Sigil",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Optional(effects.AtYourUpkeep("Crop Sigil — mill a card", effects.Do(effects.MillCards{N: 1})),
+			effects.Optional(effects.TriggerWithPurpose(effects.AtYourUpkeep("Crop Sigil — mill a card", effects.Do(effects.MillCards{N: 1})), game.Purpose{SelfMills: 1}),
 				"Crop Sigil — mill a card?"),
 		},
 		Activated: []effects.ActivatedAbility{{

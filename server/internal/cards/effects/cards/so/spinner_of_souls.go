@@ -29,11 +29,11 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"reach"},
 		Triggered: []game.TriggeredAbility{
-			effects.TriggerWithPurpose(effects.Optional(effects.On(game.EventLTB, effects.SifterOfSkullsCondition,
+			effects.WatchingCreaturesLeave(effects.TriggerWithPurpose(effects.Optional(effects.On(game.EventLTB, effects.SifterOfSkullsCondition,
 				"Spinner of Souls — reveal until a creature card and put it into your hand",
 				effects.SocB30RevealUntilToHandRestBottom("Spinner of Souls", game.Card.IsCreature)),
 				"Spinner of Souls — reveal cards until you reveal a creature card?"),
-				game.Purpose{DeathPayoff: true, DeathPayoffOthersOnly: true}),
+				game.Purpose{DeathPayoff: true, DeathPayoffOthersOnly: true})),
 		},
 	})
 }

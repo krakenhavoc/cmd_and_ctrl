@@ -18,8 +18,8 @@ func init() {
 		Name:         "Sultai Flayer",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, effects.OldB348YourCreatureWithToughnessFourOrMoreDied,
-				"Sultai Flayer — you gain 4 life", effects.Do(effects.GainLife{Amount: 4})),
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, effects.OldB348YourCreatureWithToughnessFourOrMoreDied,
+				"Sultai Flayer — you gain 4 life", effects.Do(effects.GainLife{Amount: 4}))),
 		},
 	})
 }

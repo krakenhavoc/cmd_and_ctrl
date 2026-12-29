@@ -28,10 +28,10 @@ func init() {
 		Name:         "Archghoul of Thraben",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B17SelfOrZombieYouControlDied(ev, source, g)
 			}, "Archghoul of Thraben — look at the top card of your library; if it's a Zombie card, you may reveal it and put it into your hand, otherwise you may put it into your graveyard",
-				archghoulLook),
+				archghoulLook)),
 		},
 	})
 }

@@ -1462,6 +1462,13 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 				return v, why
 			}
 		}
+		// #7175: an optional trigger's "you may mill" on a short library
+		// (Titania, Nature's Force), as for a confirm (self_mill.go).
+		if kind == choiceTriggerPrompt {
+			if v, why, ok := p.mayMillAnswer(st, ch, cp.Apply != nil && *cp.Apply); ok {
+				return v, why
+			}
+		}
 		if kind == choiceTriggerPrompt && ch.TradeFor != "" {
 			if !st.tradeIsWorthIt(ch.TradeFor) {
 				if cp.Apply != nil && *cp.Apply {

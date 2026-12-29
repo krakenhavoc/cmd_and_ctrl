@@ -35,9 +35,9 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"vigilance", "menace"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, stdB3AnotherCreatureYouControlDiedOrExiled,
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, stdB3AnotherCreatureYouControlDiedOrExiled,
 				"Syr Vondam, Sunstar Exemplar — put a +1/+1 counter on Syr Vondam and gain 1 life",
-				effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1}, effects.GainLife{Amount: 1})),
+				effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1}, effects.GainLife{Amount: 1}))),
 			effects.Targeting(
 				effects.On(game.EventLTB, stdB3SyrVondamLeftWithPower4,
 					"Syr Vondam, Sunstar Exemplar — destroy up to one target nonland permanent",

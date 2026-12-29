@@ -31,7 +31,7 @@ func init() {
 				Question: "Earthlink — pay {2} or sacrifice this enchantment?",
 				Else:     effects.UpkeepSacrificeSource,
 			})),
-			effects.On(game.EventLTB, func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
 				_, ok := effects.DiedCreature(ev, g)
 				return ok
 			}, "Earthlink — that creature's controller sacrifices a land of their choice",
@@ -50,7 +50,7 @@ func init() {
 						return nil
 					}
 					return effects.SacrificeChoice{Player: info.Controller, Candidates: lands, Question: "Earthlink — sacrifice a land"}.Apply(ctx)
-				}),
+				})),
 		},
 	})
 }

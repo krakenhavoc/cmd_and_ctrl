@@ -44,10 +44,10 @@ func init() {
 			},
 			// #8305: a Zombie for each opposing nontoken death, which a
 			// sweep's price gives this seat.
-			effects.TriggerWithPurpose(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.TriggerWithPurpose(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B33OpponentsNontokenCreatureDied(ev, source, g)
 			}, "Overseer of the Damned — create a tapped 2/2 black Zombie", effects.Do(effects.CreateTokenAdvanced{Spec: effects.Token(effects.BlackZombieToken()).EntersTapped(), N: 1})),
-				game.Purpose{Fires: game.FiresOpponentNontokenCreatureDies, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 2, CreatureTokenToughness: 2}),
+				game.Purpose{Fires: game.FiresOpponentNontokenCreatureDies, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 2, CreatureTokenToughness: 2})),
 		},
 	})
 }

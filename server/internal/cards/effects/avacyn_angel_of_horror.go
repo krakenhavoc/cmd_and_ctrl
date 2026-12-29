@@ -34,8 +34,10 @@ func init() {
 		PrintedKeywords: []string{"flying", "deathtouch"},
 		Triggered: []game.TriggeredAbility{{
 			Watches: []game.EventKind{game.EventLTB},
+			// #10050: only a creature dies (CR 700.4).
+			LeaveWatch: game.LeaveWatch{Creature: true},
 			AppliesTo: func(ev game.Event, source *game.Card, ch game.Characteristic, g *game.Game) bool {
-				return ThisDied(ev, source, ch, g) || B19AnotherNontokenCreatureYouControlDied(ev, source, g)
+				return ThisDiedAsCreature(ev, source, ch, g) || B19AnotherNontokenCreatureYouControlDied(ev, source, g)
 			},
 			Key:    "Avacyn, Angel of Horror — return that card to the battlefield at the beginning of the next end step",
 			Effect: avacynScheduleReturn,

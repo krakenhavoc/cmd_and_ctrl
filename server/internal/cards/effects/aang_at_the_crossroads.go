@@ -45,7 +45,7 @@ func init() {
 						ThenTail: PutRestOnBottomInRandomOrderTail,
 					}.Apply(ctx)
 				}),
-			On(game.EventLTB, AnotherCreatureYouControlLeft,
+			WatchingCreaturesLeave(On(game.EventLTB, AnotherCreatureYouControlLeft,
 				"Aang, at the Crossroads — transform Aang at the beginning of the next upkeep",
 				func(g *game.Game, item *game.StackItem) error {
 					return ScheduleDelayedTrigger{
@@ -53,7 +53,7 @@ func init() {
 						Label: "Aang, at the Crossroads — transform Aang",
 						Body:  aangAtTheCrossroadsTransformBody,
 					}.Apply(NewContext(g, item))
-				}),
+				})),
 		},
 	})
 }

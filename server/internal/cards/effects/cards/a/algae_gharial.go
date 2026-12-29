@@ -22,6 +22,6 @@ func init() {
 		Name:            "Algae Gharial",
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"shroud"},
-		Triggered:       []game.TriggeredAbility{effects.OldB514AnotherCreatureDiedMayCounter("Algae Gharial")},
+		Triggered:       []game.TriggeredAbility{effects.WatchingCreaturesLeave(effects.OldB514AnotherCreatureDiedMayCounter("Algae Gharial"))},
 	})
 }
