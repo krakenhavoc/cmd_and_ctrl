@@ -10436,6 +10436,9 @@ func Run(ctx context.Context, cfg Config, sink func(GameResult)) (Summary, error
 	if cfg.TwoHeadedGiant {
 		acc.twoHeadedGiant()
 	}
+	if cfg.Emperor {
+		acc.emperor(cfg.emperorSettings().EffectiveEmperorTeams())
+	}
 	if cfg.Star {
 		acc.star()
 	}
