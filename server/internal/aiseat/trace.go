@@ -2,6 +2,7 @@ package aiseat
 
 import (
 	"context"
+	"encoding/json"
 	"io"
 	"time"
 
@@ -279,6 +280,11 @@ type DecisionEvent struct {
 	Index  int    `json:"index"`
 	Label  string `json:"label,omitempty"`
 	Reason string `json:"reason,omitempty"`
+	// Params is the dispatched move's params. They differ from
+	// Input.Moves[Index].Params when the runner re-paid a cast with the
+	// policy's KeepPrices (repaid, plan_keep.go, #8821): its locked
+	// sources were chosen again after the decision (#10149).
+	Params json.RawMessage `json:"params,omitempty"`
 	// Latency is the whole Decide call, deadline included.
 	Latency time.Duration `json:"latency_ns"`
 	// Applied is whether the dispatcher took the move; RejectErr is

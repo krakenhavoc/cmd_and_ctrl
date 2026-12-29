@@ -1074,6 +1074,7 @@ func (r *Runner) observe(in Input, out outcome, mv *legal.Move, seq uint64, appl
 	}
 	if mv != nil {
 		ev.Label = mv.Label
+		ev.Params = mv.Params
 	}
 	obs.Observe(ev)
 }
