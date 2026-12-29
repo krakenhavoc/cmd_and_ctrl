@@ -329,6 +329,12 @@ type PlanConfig struct {
 	// casts weighed, never add a lead of their own: today's price
 	// already counts the cards a draw draws (lookahead.go, #9920).
 	LookaheadChannelsOffset bool
+	// LookaheadKeepsCommander keeps a cast of the bot's own commander
+	// from the command zone out of the lookahead's re-ranking (with
+	// LookaheadKeepPrices), unless another cast stops a lethal
+	// crack-back: the forecast reads a body's power, not the engine a
+	// commander is (lookahead_commander.go, #10180).
+	LookaheadKeepsCommander bool
 	// PlanRockFundsSet prices a mana rock below zero (a late rock, no
 	// open deficit) at fundingRockPrice inside a turn-plan set whose
 	// other members spend its mana this turn (plan_rock_funds.go,
