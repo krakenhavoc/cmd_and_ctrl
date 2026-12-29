@@ -1007,6 +1007,12 @@ out the windows and skips the rest, so a reader that was counting
 decisions counts the same number it always did; `decisionlog.ScanAll`
 is the way in when you want the spend line.
 
+It also carries **one `{"kind":"own_deck", ...}` line per seat whose
+policy was told its decklist** (#9968, ADR 0247 §1): the list the
+runner gave it, written once, just before that seat's first window, and
+joined to its windows by `game` and `seat`. `suite harvest` reads it
+into each position it takes from that seat (`own_deck`).
+
 ---
 
 ## Per-game model spend (#735)
@@ -1413,8 +1419,9 @@ position on its own, after the others, telling the policy the list just
 before and clearing it just after, so nothing else is asked while the
 list is known. Without it the policy is told no deck, so a price that
 reads the own-library model (a tutor's find, a draw's outs) is at its
-floor. `suite harvest` can't fill it in, because decision logs don't
-record the list. `testdata/owndeck` holds the seam's fixture.
+floor. `suite harvest` fills it in from the decision log's `own_deck`
+line for the window's seat (#9968); a log written before that line
+existed gives none. `testdata/owndeck` holds the seam's fixture.
 
 Each position also carries `gate`: the policy names for which a miss
 **fails `go test`**. `aiseat/suite`'s own test runs the `heuristic`

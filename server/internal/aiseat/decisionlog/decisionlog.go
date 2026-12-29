@@ -224,12 +224,23 @@ type Record struct {
 	// summing the per-window usage in this file would silently
 	// undercount every seat that improvised.
 	Spend *aiseat.GameSpend `json:"spend,omitempty"`
+
+	// OwnDeck is set on the KindOwnDeck record and nowhere else: the
+	// decklist the runner told Seat's policy (ADR 0247 §1), written once
+	// per game and seat, before that seat's first window (#9968). A seat
+	// whose policy is not told a list has no such record. suite harvest
+	// reads it back into each position it takes from that seat, so the
+	// position is asked with what the seat knew.
+	OwnDeck []aiseat.DeckCard `json:"own_deck,omitempty"`
 }
 
 // Record kinds. Empty is a decision window; see Record.Kind.
 const (
 	// KindSpend is the one end-of-game model-spend record (#735).
 	KindSpend = "spend"
+	// KindOwnDeck is one seat's told decklist, once per game and seat
+	// (#9968): Game, Seat, SeatIndex and OwnDeck are set.
+	KindOwnDeck = "own_deck"
 )
 
 // Escalated reports whether this window left Layer A — the windows a
@@ -605,6 +616,50 @@ func (g *GameLog) ObserveSpend(gs aiseat.GameSpend) {
 	}
 }
 
+// Compile-time assertion: a game log takes the told decklist.
+var _ aiseat.OwnDeckObserver = (*GameLog)(nil)
+
+// ObserveOwnDeck writes one seat's told decklist (#9968, ADR 0247 §1).
+//
+// The runner calls it once per game and seat, on that seat's goroutine,
+// just before its first decision, so the line comes before every window
+// of that seat. Like every record it is dropped rather than blocking.
+// The seat index is not known here (no view is passed), so it is -1;
+// a reader joins on Game and Seat.
+func (g *GameLog) ObserveOwnDeck(game, seat uuid.UUID, deck []aiseat.DeckCard) {
+	rec := Record{
+		V:          RecordVersion,
+		Kind:       KindOwnDeck,
+		Game:       game.String(),
+		Seat:       seat.String(),
+		SeatIndex:  -1,
+		ActiveSeat: -1,
+		Priority:   -1,
+		OwnDeck:    deck,
+	}
+	if rec.OwnDeck == nil {
+		rec.OwnDeck = []aiseat.DeckCard{}
+	}
+	line, err := json.Marshal(rec)
+	if err != nil {
+		g.drop(&g.dropped.err, "bot decision log: an own-deck record would not marshal; it was dropped")
+		return
+	}
+	line = append(line, '\n')
+
+	g.sendMu.RLock()
+	defer g.sendMu.RUnlock()
+	if g.sendsShut {
+		g.drop(&g.dropped.queue, "")
+		return
+	}
+	select {
+	case g.queue <- line:
+	default:
+		g.drop(&g.dropped.queue, "bot decision log cannot keep up with the table; a seat's own-deck record was DROPPED")
+	}
+}
+
 // drop counts one lost record and logs at most one WARN per game.
 func (g *GameLog) drop(counter *int64, warn string) {
 	g.mu.Lock()
@@ -733,7 +788,8 @@ func (g *GameLog) Close() error {
 // stops the scan and Scan returns it.
 //
 // Records that are not decision windows — the one end-of-game spend
-// record (#735), and whatever a later version adds beside it — are
+// record (#735), each seat's told decklist (#9968), and whatever a later
+// version adds beside them — are
 // skipped, so a reader that counts windows, harvests positions or
 // replays a game keeps counting exactly what it counted before. Use
 // ScanAll to see every line.

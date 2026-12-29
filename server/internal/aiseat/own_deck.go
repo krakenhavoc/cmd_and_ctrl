@@ -220,5 +220,24 @@ func (r *Runner) giveOwnDeck() {
 	if !ok || r.room == nil {
 		return
 	}
-	reader.SetOwnDeck(r.seat, OwnDeckOf(r.room.Game, r.seat))
+	deck := OwnDeckOf(r.room.Game, r.seat)
+	reader.SetOwnDeck(r.seat, deck)
+	if o, ok := r.cfg.Observer.(OwnDeckObserver); ok {
+		o.ObserveOwnDeck(r.room.ID(), r.seat, deck)
+	}
+}
+
+// OwnDeckObserver is an optional DecisionObserver extension (#9968): an
+// observer that implements it is handed the decklist the runner told its
+// policy, once per game and seat, just before that seat's first
+// decision. The decision log writes it as one own_deck record, so a
+// position harvested from the log can be asked with the list the seat
+// was told (suite.Position.OwnDeck).
+//
+// It is called only when the policy is an OwnDeckReader: a seat that
+// was told no list has none recorded. Optional, and asserted rather
+// than added to DecisionObserver, for SpendObserver's reason: widening
+// that interface would break every observer that implements it.
+type OwnDeckObserver interface {
+	ObserveOwnDeck(game, seat uuid.UUID, deck []DeckCard)
 }
