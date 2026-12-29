@@ -80,4 +80,15 @@ for move (the Phoenix seat dies at −1 in round 17).
 
 ## Measurements
 
-MEASUREMENTS
+| measurement | develop `b5ca92bf4` | branch |
+|---|---|---|
+| strength suite | 2817 / 3004, 0 new (the two new positions miss) | **2819 / 3006, 0 new misses** |
+| `boteval strength --tables curated --seeds 4` against pin `7f9090ce8b6f` | 17 / 24, 70.8% (50.8–85.1%), Elo +154, pairs 5 / 0 / 7 | the same 24 games (winners, seatings and turns) |
+| head to head `heuristic` vs `heuristic-without:PriceFaceUpSelfDamage`, `mkc-deadly-disguise` against `blc-animated-army` (seeds 13520000–031) and against `dimir-ninjas` (13520100–131), every deal in both seatings | | 64 / 128, 50.0% (41.5–58.5): on 0, off 0, 64 split, and all 64 deals played the same in both seatings (the window didn't come up) |
+| replay of seed 13510102 | the Phoenix seat flips at 7 and at 3 and dies at −1 in round 17 | the flips at 7 and at 3 price −3.23, and the Phoenix seat **wins** in round 20 at 12 life |
+
+**Games: 198 in all.** That's the 20 judged games, 2 × 64 head-to-head games,
+2 replays of seed 13510102 (switch off and on), and 2 × 24 strength games
+against the pin. An earlier branch run against the pin was cut short when the
+machine ran out of memory, and it isn't counted. The arena runs used
+`--no-tally`, and the strength run's tally file was not kept.
