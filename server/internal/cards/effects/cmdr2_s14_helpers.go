@@ -26,7 +26,9 @@ func Cmdr2S14LandCardsInYourGraveyard(q game.CostQuery) int {
 
 // cmdr2S14SubtypeLandEntersUnderYourControl builds "a [subtype] you
 // control enters" for a land of that subtype, read through the layered
-// view.
+// view. A row whose condition it is declares the same filter as data,
+// effects.WithEntrySubtypes(row, true, subtype), so the trigger-order
+// check doesn't read it as watching every permanent entering (#10087).
 func Cmdr2S14SubtypeLandEntersUnderYourControl(subtype string) When {
 	return func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 		c, ok := EnteredUnderYourControl(ev, source, g, false)

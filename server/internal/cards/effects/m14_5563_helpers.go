@@ -12,13 +12,16 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 func M14StaffOfTheMagus(name, color, landType string) game.TriggeredAbility {
 	cast := YouCast(OfColor(color))
 	land := Cmdr2S14SubtypeLandEntersUnderYourControl(landType)
-	return OnAny([]game.EventKind{game.EventCast, game.EventETB},
+	// The entry half sees only a land of that type entering under the
+	// Staff's controller (EntryWatch, #8203), so a batch making a Treasure
+	// doesn't ask beside it.
+	return WithEntrySubtypes(OnAny([]game.EventKind{game.EventCast, game.EventETB},
 		func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
 			if ev.Kind == game.EventETB {
 				return land(ev, source, lki, g)
 			}
 			return cast(ev, source, lki, g)
-		}, name+" — you gain 1 life", Do(GainLife{Amount: 1}))
+		}, name+" — you gain 1 life", Do(GainLife{Amount: 1})), true, landType)
 }
 
 // m14ThisOrAnotherHumanYouControlDied is Xathrid Necromancer's "this creature
