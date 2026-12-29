@@ -99,6 +99,7 @@ type arenaFlags struct {
 	out       string
 	decLog    bool
 	decMode   string
+	decMaxMiB int64
 	replays   bool
 	dump      string
 	note      string
@@ -166,6 +167,7 @@ func parseArenaFlags(args []string, out io.Writer) (*arenaFlags, error) {
 	out2 := fs.String("out", "", "directory for the run's artifacts; empty prints the report and writes nothing")
 	decLog := fs.Bool("decision-log", false, "write a per-game decision log under <out>/decisions (operator-only: see docs/bot.md)")
 	decMode := fs.String("decision-log-mode", "", "escalated (default) | all | model")
+	decMaxMiB := fs.Int64("decision-log-max-mib", 0, "cap on one game's decision log in MiB: 0 is the default 256, a negative value lifts the cap (a long big-board game's last turns, its slowest, are what the default drops)")
 	replays := fs.Bool("replays", false, "write per-game replays under <out>: replays/<id>.jsonl (~320 MiB per four-seat game) plus games/<id>.json, a full authoritative-state marshal rewritten on every committed move, and restore/<id>.json while a game is live")
 	blockGrace := fs.Duration("block-grace", aiseat.DefaultConfig().BlockGrace, "how long an attacking bot holds its pass in declare-blockers while a defender is still declaring blockers; 0 or less turns it off, which is faster and (since #1279) loses no blocks")
 	temperature := fs.String("temperature", "", "the model seats' sampling temperature, 0 to 2 (default: $CMDCTRL_BOT_TEMPERATURE, else none is sent)")
@@ -208,7 +210,7 @@ func parseArenaFlags(args []string, out io.Writer) (*arenaFlags, error) {
 	a := &arenaFlags{
 		games: *games, seed: *seed, rotate: *rotate, lockstep: *lockstep, turns: *turns, life: *startLife, wall: *wall,
 		stall: *stall, maxThink: *maxThink, think: *think, maxTokens: *maxTokens, blockGrace: *blockGrace, minThink: *minThink, out: *out2,
-		decLog: *decLog, decMode: *decMode,
+		decLog: *decLog, decMode: *decMode, decMaxMiB: *decMaxMiB,
 		replays: *replays, note: *note, printMD: *printMD, printJSON: *printJSON, autopass: *autopass, pressure: *pressure, oracleText: *oracleText,
 		planechase: *planechase, format: *format, twoHeadedGiant: *twoHeadedGiant, archenemy: *archenemy, emperor: *emperor, star: *star,
 		emperorTeamSize: *emperorTeamSize, emperorTeams: *emperorTeams,
@@ -509,7 +511,7 @@ func runArena(args []string) int {
 
 	var dl *decisionlog.Logger
 	if a.decLog {
-		dl, err = decisionlog.New(decisionlog.Options{Dir: filepath.Join(runDir, "decisions"), Mode: decisionlog.Mode(a.decMode)})
+		dl, err = decisionlog.New(decisionlog.Options{Dir: filepath.Join(runDir, "decisions"), Mode: decisionlog.Mode(a.decMode), MaxBytesPerGame: decisionLogMaxBytes(a.decMaxMiB)})
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "boteval arena: %v\n", err)
 			return 1
@@ -717,4 +719,14 @@ func onOff(b bool) string {
 		return "on"
 	}
 	return "off"
+}
+
+// decisionLogMaxBytes turns --decision-log-max-mib into the logger's
+// per-game byte cap: 0 keeps decisionlog's default, a negative value
+// lifts the cap.
+func decisionLogMaxBytes(mib int64) int64 {
+	if mib < 0 {
+		return -1
+	}
+	return mib << 20
 }

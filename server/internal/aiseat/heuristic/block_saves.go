@@ -43,22 +43,18 @@ func (p *Policy) killSaveCap(st *state, atk *protocol.CardView) (float64, bool) 
 // keptPickPrice (destroy_kept_picks.go, #8222) for a destroy.
 func (p *Policy) freeSaveCost(st *state, atk *protocol.CardView, self bool) (float64, bool) {
 	best, found := 0.0, false
-	for _, c := range st.bf {
-		if c.Controller != atk.Controller || c.Unimplemented || c.InstanceID == atk.InstanceID {
+	// The rows are found once a state (block_save_rows.go, data159).
+	for _, s := range st.freeSaveRows(atk.Controller) {
+		c, r := s.src, s.row
+		if c.InstanceID == atk.InstanceID || !sweepClassHolds(atk, r.Purpose.Saves.Matches) {
 			continue
 		}
-		for i := range c.ActivatedAbilities {
-			r := &c.ActivatedAbilities[i]
-			if !freeSaveRow(c, r) || !sweepClassHolds(atk, r.Purpose.Saves.Matches) {
-				continue
-			}
-			v := 0.0
-			if r.SacrificeSelf {
-				v = p.tradeKillBase(st, c)
-			}
-			if !found || v < best {
-				best, found = v, true
-			}
+		v := 0.0
+		if r.SacrificeSelf {
+			v = p.tradeKillBase(st, c)
+		}
+		if !found || v < best {
+			best, found = v, true
 		}
 	}
 	// With self (Config.BlockSelfSaves for a block): atk's own free save.
