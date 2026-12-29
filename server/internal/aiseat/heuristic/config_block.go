@@ -479,6 +479,15 @@ type BlockConfig struct {
 	// exchanges (cmdr_crack.go, #7055). On in DefaultConfig; off in
 	// BaselineConfig.
 	CrackBackCommanderDamage bool
+	// CrackBackCommanderTrack weighs an opposing commander's hit short
+	// of lethal commander damage by its share of what is left of the
+	// commander-damage track, scaled to the bot's life, when that is more
+	// than its damage and at most half the bot's life is left of the
+	// track (cmdr_track_crack.go, #10015), as the crack-back
+	// already weighs a poison counter. On in DefaultConfig; off in
+	// BaselineConfig and the arena's
+	// `heuristic-without:CrackBackCommanderTrack`.
+	CrackBackCommanderTrack bool
 	// CrackBackDoubleStrike reads an opposing double striker's unblocked
 	// hit as twice its power (CR 702.4b): in the crack-back's life and
 	// poison tally and its weights, in cmdrKills (the commander-damage
@@ -1008,6 +1017,8 @@ func blockDefaults(c *BlockConfig) {
 	c.BlockCommanderDamage = true
 	c.CommanderChumpWaits = true
 	c.CrackBackCommanderDamage = true
+	// #10015: and a commander's hit on the way to 21.
+	c.CrackBackCommanderTrack = true
 	// crack_double_strike.go: a double striker hits twice.
 	c.CrackBackDoubleStrike = true
 	// cmdr_damage_amps.go: a doubled commander hit.
@@ -1161,6 +1172,7 @@ func blockBaseline(c *BlockConfig) {
 	c.BlockCommanderDamage = false
 	c.CommanderChumpWaits = false
 	c.CrackBackCommanderDamage = false
+	c.CrackBackCommanderTrack = false
 	c.CrackBackDoubleStrike = false
 	c.CommanderDamageAmps = false
 	c.CrackBackAnswered = false
