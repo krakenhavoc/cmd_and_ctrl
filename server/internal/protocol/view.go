@@ -12598,6 +12598,10 @@ func stampCombatCosts(g *game.Game, view *ZoneView) {
 	if g == nil || g.Battlefield == nil || view == nil {
 		return
 	}
+	// #10072: a controller's attack targets do not depend on the
+	// creature, and each list walks the battlefield, so it is read once
+	// per controller for the frame instead of once per creature.
+	targetsOf := map[uuid.UUID][]game.AttackTargetRef{}
 	for i := range view.Cards {
 		if i >= len(g.Battlefield.Cards) {
 			break
@@ -12609,7 +12613,11 @@ func stampCombatCosts(g *game.Game, view *ZoneView) {
 		if demands := g.BlockCostDemandsForEffect(card); len(demands) > 0 {
 			view.Cards[i].BlockCost = combatCostDemandViews(demands)
 		}
-		targets := g.AttackTargetsForEffect(card.Controller)
+		targets, ok := targetsOf[card.Controller]
+		if !ok {
+			targets = g.AttackTargetsForEffect(card.Controller)
+			targetsOf[card.Controller] = targets
+		}
 		if len(targets) == 0 {
 			continue
 		}
