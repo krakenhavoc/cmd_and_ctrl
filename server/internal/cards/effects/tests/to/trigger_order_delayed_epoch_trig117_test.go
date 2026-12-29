@@ -61,25 +61,8 @@ func TestDashEndStepReturnBesideStatueDoesNotAsk(t *testing.T) {
 	}
 }
 
-// The blitz sacrifice is now described, so beside the Statue it no longer
-// asks "can't yet compare". It still asks, for the blitzed creature's own
-// granted "when this creature dies, draw a card", which the sacrifice
-// triggers partway through the batch (left for a later change).
-func TestBlitzEndStepSacrificeIsDescribedButItsOwnDrawStillAsks(t *testing.T) {
-	g := effectstest.NewCatalogGame(t)
-	me := g.Seats[0]
-	effectstest.AdvanceToMain(t, g)
-	effectstest.PushCatalogPermanent(g, me.ID, "God-Pharaoh's Statue", "Legendary Artifact", godPharaohsStatueOracle, false)
-	blitzBear(t, g, me)
-	effectstest.AdvanceTo(t, g, game.StepEnd)
-	ch := effectstest.SettleUntilOrderPrompt(t, g)
-	if ch == nil {
-		t.Fatal("no prompt: the blitzed Bear's own dies trigger reacts to the sacrifice")
-	}
-	if want := "Bear watches permanents leaving the battlefield."; ch.TriggerOrderWhy != want {
-		t.Errorf("why = %q, want %q", ch.TriggerOrderWhy, want)
-	}
-}
+// The blitz sacrifice beside the Statue, and the blitzed creature's own
+// dies draw, are in trigger_order_blitz_own_death_9121_test.go.
 
 // What can show keeps the prompt: Zulaport Cutthroat sees the blitzed
 // creature die, and Platoon Dispenser's "if you control two or more other

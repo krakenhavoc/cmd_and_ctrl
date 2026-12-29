@@ -7639,6 +7639,53 @@ Visions asked its controller to order its own damage and extra draw on every dra
 
 **Back-out.** Returning nil from `inducedDrawItemsLocked` brings the prompts back.
 
+## Amendment 2026-12-28 (hundred and twenty-ninth) — a "When this dies" row of a permanent the batch writes, read as an item of the batch (#9121) · Accepted · S75
+
+The hundred and twenty-seventh amendment described blitz's end-step sacrifice, but a blitz batch still asked: the
+blitzed creature's own granted "When this creature dies, draw a card" (CR 702.152a) watches that sacrifice, and the
+reactor rule saw a row watching a permanent the batch writes leave the battlefield. Beside God-Pharaoh's Statue the
+order can't show: the death sets off the draw, which goes on the stack above the items still waiting, and a draw that
+commutes with each of them gives the same game wherever it lands.
+
+### Decision
+
+`inducedOwnDeathItemsLocked` (`game/induced_own_death_9121.go`) reads such a row the way the fifty-eighth amendment
+reads a draw watcher (#8152) and #8553 reads a gain watcher: its item, built as the harvester would build it from a
+death event, is one more item of the batch and is held to the same test as every other. It is read once, since its
+object dies at most once (CR 400.7), and before the draw and gain watchers, so that what it does feeds theirs. The row
+is then set aside by the reactor rule. A row qualifies only when:
+
+1. it fires only on its own death (`tokenRowOnlyOwnDeath`), with no "you may", target, mode, `Build` or intervening
+   "if", and declares a plain footprint;
+2. its permanent is one an item of the batch writes. A permanent no item touches stays `ownDeathSetAsideLocked`'s
+   question (#8572), with the answer it had;
+3. no item of the batch emits an entry or a control change, or returns a card: a permanent that comes back is a new
+   object with the row again, and a controller who changes before the death changes whose item it is (CR 603.3a);
+4. its own item emits no departure, entry or control change.
+
+Anything else keeps the reactor rule's prompt. To be readable, blitz's shared grant (`effects/blitz.go`) now declares
+its draw as `Do(DrawCards{N: 1})` instead of a closure; what it does is unchanged. So a blitzed creature's two dies
+triggers, its own and the draw (Riveteers Requisitioner's Treasure), are now both described and commute: they no longer
+ask either.
+
+No snapshot, wire or closure-field change.
+
+### What still asks, on purpose
+
+- A watcher of the death itself (Zulaport Cutthroat, Blood Artist): the reactor rule, as before.
+- An item that reads the hand the draw adds to, such as an intervening "if you have no cards in hand": the
+  `condition` reason for an "if" checked again as it resolves.
+
+### Tests
+
+- `effects/tests/to/trigger_order_blitz_own_death_9121_test.go`: a blitzed Bear's end step beside God-Pharaoh's Statue
+  doesn't ask and ends with the same game in both orders (always-ask, answered each way), with the drain and the draw
+  both made; beside Zulaport Cutthroat, and beside a described hellbent "if" with an empty hand, it still asks, for
+  those reasons.
+- `effects/tests/av/blitz_cards_test.go`: the blitzed Requisitioner's Treasure and draw settle without a prompt.
+
+**Back-out.** Dropping the `inducedOwnDeathItemsLocked` call in `triggerOrderConflictLocked` brings the prompt back.
+
 ## Amendment 2026-12-26 (fifty-ninth) — ward {N} described by its declared tax (#8342) · Accepted · S75
 
 Ward (`effects.Ward`, `WardGranted`) declared no footprint, so any other trigger of the warded player's on the same
@@ -10541,14 +10588,15 @@ No snapshot, wire or closure-field change; the two test accessors are functions.
 ### What still asks, on purpose
 
 - A blitzed creature's own granted "when this creature dies, draw a card" reacts to the sacrifice, so a blitz batch
-  still asks, now as a reactor ("Bear watches permanents leaving the battlefield") rather than as undescribed.
+  still asks, now as a reactor ("Bear watches permanents leaving the battlefield") rather than as undescribed. (The
+  hundred and twenty-ninth amendment, #9121, reads that draw as an item of the batch.)
 - A watcher of the sacrifice (Zulaport Cutthroat), and an intervening "if" that counts the creature (Platoon Dispenser).
 - `warp/exile`, which also grants a cast permission and emits `EventWarpExiled`, is not declared.
 
 ### Tests
 
 - `effects/tests/to/trigger_order_delayed_epoch_trig117_test.go`: a dashed Treetop Ambusher beside God-Pharaoh's
-  Statue doesn't ask and goes back to hand; a blitzed Bear asks for its own draw; Zulaport and Platoon Dispenser still ask.
+  Statue doesn't ask and goes back to hand; Zulaport and Platoon Dispenser still ask.
 - `effects/tests/to/trigger_order_upkeep_draw_trig117_test.go`: the Bauble's draw beside Bitterblossom, and beside a
   second delayed draw, doesn't ask; at 1 life or with an empty library it still asks (a player can leave the game).
 - `effects/tests/ex/footprint_conformance_delayed_test.go` has an epoch-keyed case for blitz and dash, and a case for

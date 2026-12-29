@@ -123,11 +123,10 @@ func TestRiveteersRequisitionerBlitzedLeavesATreasureAndACard(t *testing.T) {
 	if effectstest.OnBattlefieldByID(g, id) {
 		t.Fatal("the blitzed Requisitioner is sacrificed")
 	}
-	// Two dies triggers of one controller at once: CR 603.3b ordering.
-	if !effectstest.AnswerAnyTriggerOrderPrompt(t, g, me.ID) {
-		t.Fatal("the two dies triggers are ordered by their controller")
-	}
-	effectstest.PassPriorityAroundTable(t, g)
+	// Two dies triggers of one controller at once (CR 603.3b), the
+	// Treasure and the blitz draw. Both are declared and commute, so the
+	// order isn't asked for (#9121).
+	effectstest.SettleWithoutPrompts(t, g)
 	if effectstest.DgTreasuresOf(g, me.ID) != 1 || len(me.Hand.Cards) != hand+1 {
 		t.Errorf("Treasures %d want 1, hand %d want %d", effectstest.DgTreasuresOf(g, me.ID), len(me.Hand.Cards), hand+1)
 	}

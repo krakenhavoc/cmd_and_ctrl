@@ -28,9 +28,9 @@ func init() {
 	registerSharedGrant("blitz", AbilityGrant{
 		Key: game.BlitzDrawGrant,
 		Triggered: []game.TriggeredAbility{
-			WhenThisDies("Blitz — draw a card", func(g *game.Game, item *game.StackItem) error {
-				return DrawCards{Player: item.Controller, N: 1}.Apply(NewContext(g, item))
-			}),
+			// Declared, so the trigger-order check can read it as an
+			// item of the batch that sacrifices the creature (#9121).
+			WhenThisDies("Blitz — draw a card", Do(DrawCards{N: 1})),
 		},
 		Text: "When this creature dies, draw a card.",
 	})
