@@ -38,6 +38,7 @@ func init() {
 		OracleID:     "339a7418-9a29-4eae-a3c2-ea590d175936",
 		Name:         "Imprisoned in the Moon",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Aura: game.AuraHarm},
 		Targets: effects.TargetPermanent("enchant creature, land, or planeswalker",
 			effects.Or(effects.Creature(), effects.Land(), effects.Planeswalker())),
 		Grants: []effects.AbilityGrant{

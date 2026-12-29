@@ -44,6 +44,7 @@ func init() {
 		OracleID:     "a492a323-df8a-40fd-bff0-50091baa7700",
 		Name:         "Kenrith's Transformation",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Aura: game.AuraHarm},
 		Targets:      effects.EnchantCreature(),
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Kenrith's Transformation — draw a card", effects.Do(effects.DrawCards{N: 1})),

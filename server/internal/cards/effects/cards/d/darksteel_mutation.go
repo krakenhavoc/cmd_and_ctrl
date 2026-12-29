@@ -51,6 +51,7 @@ func init() {
 		OracleID:     "05a4f8ff-49da-42af-add5-6248c4b0644b",
 		Name:         "Darksteel Mutation",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Aura: game.AuraHarm},
 		Targets:      effects.EnchantCreature(),
 		Static: []game.StaticAbility{
 			effects.SetAttachedTypes([]string{"Artifact", "Creature"}, []string{"Insect"}),

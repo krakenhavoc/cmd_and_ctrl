@@ -25,6 +25,7 @@ func init() {
 		OracleID:     "63625b26-3a19-4c3c-b18a-91247bb2a40c",
 		Name:         "Lignify",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Aura: game.AuraHarm},
 		Targets:      effects.EnchantCreature(),
 		Static: []game.StaticAbility{
 			effects.SetAttachedCreatureTypes("Treefolk"),
