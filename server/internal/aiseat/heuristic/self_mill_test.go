@@ -103,3 +103,42 @@ func TestSelfMillRowKeepsTheLibrary(t *testing.T) {
 		t.Errorf("at 40 cards the row is %+v, want %+v as with the switch off", on, off)
 	}
 }
+
+const onyxLookPlus = "Professor Onyx: +1: You lose 1 life. Look at the top three cards of your library. Put one of them into your hand and the rest into your graveyard."
+
+// onyxLookWindow is seat 0's main phase with Professor Onyx on 5 loyalty, its
+// +1 declaring the two cards it bins (Purpose.SelfMills 2), `library`
+// cards left.
+func onyxLookWindow(t *testing.T, library int) aiseat.Input {
+	w := walkerView(cardID(1), 0, 5)
+	w.Name, w.StartingLoyalty = "Professor Onyx", 5
+	w.ActivatedAbilities = []protocol.ActivatedAbilityView{{
+		Index: 0, Ref: "own:0", Label: strings.TrimPrefix(onyxLookPlus, "Professor Onyx: "), SorcerySpeed: true,
+		LoyaltyCost: loyaltyp(1), Purpose: &protocol.PurposeView{SelfMills: 2},
+	}}
+	v := newView([]protocol.PlayerView{newSeat(0, withLife(55), withLibraryCount(library)), newSeat(1)},
+		withBattlefield(w), withTurn(14, 0, "precombat_main"))
+	return input(0, v, passMove(0), walkerRow(t, w, 0, 1, onyxLookPlus))
+}
+
+// #10152, seeds 16801006 (4 cards) and 16801016 (5 cards): dsc-death-toll
+// fired Onyx's +1 on a nearly empty library and lost to an empty draw at
+// 55 and 30 life. At a deep library the +1 is priced as before.
+func TestOnyxPlusKeepsTheLibrary(t *testing.T) {
+	for _, library := range []int{4, 5} {
+		in := onyxLookWindow(t, library)
+		if got := chose(t, in, decide(t, heuristic.New(), in)); got == onyxLookPlus {
+			t.Errorf("at %d cards chose %q, want to keep the library", library, got)
+		}
+		if got := chose(t, in, decide(t, millsFree(), in)); got != onyxLookPlus {
+			t.Errorf("at %d cards with MillsKeepLibrary off chose %q; the test no longer shows the difference", library, got)
+		}
+	}
+	in := onyxLookWindow(t, 40)
+	if got := chose(t, in, decide(t, heuristic.New(), in)); got != onyxLookPlus {
+		t.Errorf("at 40 cards chose %q, want the +1", got)
+	}
+	if on, off := rankValue(t, heuristic.New(), in, onyxLookPlus), rankValue(t, millsFree(), in, onyxLookPlus); on != off {
+		t.Errorf("at 40 cards the +1 is %.3f, want %.3f as with the switch off", on, off)
+	}
+}
