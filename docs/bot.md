@@ -1233,7 +1233,12 @@ while a seat holds":
 - **Stalls are exact, not timed.** A full round in which no seat
   committed anything is a table nothing will move again, so the game is
   marked stalled then and there; `--stall` is ignored. The dump says
-  `no move in a full lockstep round`.
+  `no move in a full lockstep round`. A table whose moves all apply but
+  whose game never moves (every pass commits while the stack never
+  resolves) is a stall too, after 200 such rounds: the game's
+  fingerprint (turn, step, zone sizes, stack, prompts, life) read after
+  each round has not changed. That dump says `moves applied but the game
+  did not move` and lists the stack (#10043).
 - **Nothing the policy computes may depend on an ID's value.** Seat and
   card IDs are fresh UUIDs in every game, so a sort, a tie-break or a
   float sum keyed by ID is a different order in every run. `ScoreEval`
