@@ -27,10 +27,10 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.AtYourEndStep("Measure of Wickedness — sacrifice this enchantment and you lose 8 life", effects.OldB586SacrificeThisAndLose(8)),
-			effects.Targeting(effects.OnAny([]game.EventKind{game.EventZoneMove}, effects.OldB586AnotherCardPutIntoYourGraveyard,
+			effects.GraveyardMovesOnly(effects.Targeting(effects.OnAny([]game.EventKind{game.EventZoneMove}, effects.OldB586AnotherCardPutIntoYourGraveyard,
 				"Measure of Wickedness — target opponent gains control of this enchantment",
 				effects.OldB586TargetOpponentGainsControlOfThis("Measure of Wickedness — target opponent gains control of it")),
-				effects.TargetPlayer("target opponent", effects.Opponent())),
+				effects.TargetPlayer("target opponent", effects.Opponent()))),
 		},
 	})
 }

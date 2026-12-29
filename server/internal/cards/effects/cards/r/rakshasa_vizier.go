@@ -18,7 +18,7 @@ func init() {
 		Name:         "Rakshasa Vizier",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.OncePerBatch(effects.On(game.EventZoneMove, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.GraveyardMovesOnly(effects.OncePerBatch(effects.On(game.EventZoneMove, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.OldB346CardExiledFromYourGraveyard(ev, source, g)
 			}, "Rakshasa Vizier — put that many +1/+1 counters on this creature", func(g *game.Game, item *game.StackItem) error {
 				n := effects.OldB346CardsExiledFromYourGraveyard(g, item)
@@ -26,7 +26,7 @@ func init() {
 					return nil
 				}
 				return effects.CounterOnThis{Kind: game.CounterPlusOne, N: n}.Apply(effects.NewContext(g, item))
-			})),
+			}))),
 		},
 	})
 }

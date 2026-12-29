@@ -21,9 +21,9 @@ func init() {
 		Name:         "The Dark Barony",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.OnAny(effects.S82OldB721CardPutIntoYourGraveyardEvents, theDarkBaronyNonblackCardArrived,
+			effects.GraveyardMovesOnly(effects.OnAny(effects.S82OldB721CardPutIntoYourGraveyardEvents, theDarkBaronyNonblackCardArrived,
 				"The Dark Barony — that player loses 1 life",
-				effects.TheCardsOwnerLosesLife(1)),
+				effects.TheCardsOwnerLosesLife(1))),
 			effects.WheneverChaosEnsues("The Dark Barony — each opponent discards a card", effects.EachOpponentDiscardsOne),
 		},
 	})

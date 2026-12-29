@@ -28,11 +28,11 @@ func init() {
 		Name:         "Imotekh the Stormlord",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.OncePerBatch(effects.OnAny(effects.LeftGraveyardEvents, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.GraveyardMovesOnly(effects.OncePerBatch(effects.OnAny(effects.LeftGraveyardEvents, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				c, ok := effects.CardThatLeftYourGraveyard(ev, source, g)
 				return ok && effects.WasCardInAGraveyard(c, game.Card.IsArtifact)
 			}, "Imotekh the Stormlord — create two 2/2 black Necron Warrior artifact creature tokens",
-				effects.Do(effects.CreateToken{Template: effects.TokenCard("2/2 black Necron Warrior artifact"), N: 2}))),
+				effects.Do(effects.CreateToken{Template: effects.TokenCard("2/2 black Necron Warrior artifact"), N: 2})))),
 			effects.Targeting(effects.AtBeginningOfYourCombat("Imotekh the Stormlord — another target artifact creature you control gets +2/+2 and gains menace until end of turn",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)

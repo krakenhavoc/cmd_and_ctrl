@@ -126,6 +126,9 @@ func (st *state) readPendingTriggerTraits(id string) (protocol.TriggerTraits, bo
 				t.Graveyard = protocol.ZoneSize(&st.seat.Graveyard)
 				t.HandEmpty = protocol.ZoneSize(&st.seat.Hand) == 0
 			}
+			if st.myTurn {
+				t.OnOwnUpkeep()
+			}
 			return t, true
 		}
 	}

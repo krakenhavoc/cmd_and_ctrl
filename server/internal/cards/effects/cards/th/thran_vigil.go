@@ -26,10 +26,10 @@ func init() {
 		Name:         "Thran Vigil",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.OncePerBatch(effects.OnAny(effects.LeftGraveyardEvents, effects.S82Bro13ArtifactOrCreatureCardLeftYourGraveyard,
+			effects.GraveyardMovesOnly(effects.Targeting(effects.OncePerBatch(effects.OnAny(effects.LeftGraveyardEvents, effects.S82Bro13ArtifactOrCreatureCardLeftYourGraveyard,
 				"Thran Vigil — put a +1/+1 counter on target creature you control",
 				effects.Cmdr2S46PlusOneCounterOnClauseTarget)),
-				effects.TargetCreature("target creature you control", effects.YouControl())),
+				effects.TargetCreature("target creature you control", effects.YouControl()))),
 		},
 	})
 }

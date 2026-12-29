@@ -37,9 +37,9 @@ func init() {
 			Effect:  effects.ThisCreatureUntilEOT(lifelinkLabel, 0, 0, "lifelink"),
 		}},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.SocB26CardsLeaveYourGraveyard("Hardened Academic — a +1/+1 counter on target creature you control",
+			effects.GraveyardMovesOnly(effects.Targeting(effects.SocB26CardsLeaveYourGraveyard("Hardened Academic — a +1/+1 counter on target creature you control",
 				effects.PlusOneCounterOnTheTarget),
-				effects.TargetCreature("target creature you control", effects.YouControl())),
+				effects.TargetCreature("target creature you control", effects.YouControl()))),
 		},
 	})
 }

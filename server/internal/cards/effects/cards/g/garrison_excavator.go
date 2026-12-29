@@ -26,8 +26,8 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"menace"},
 		Triggered: []game.TriggeredAbility{
-			effects.SocB26CardsLeaveYourGraveyard("Garrison Excavator — create a 2/2 red and white Spirit creature token",
-				effects.Do(effects.CreateToken{Template: effects.TokenCard("2/2 red and white Spirit"), N: 1})),
+			effects.GraveyardMovesOnly(effects.SocB26CardsLeaveYourGraveyard("Garrison Excavator — create a 2/2 red and white Spirit creature token",
+				effects.Do(effects.CreateToken{Template: effects.TokenCard("2/2 red and white Spirit"), N: 1}))),
 		},
 	})
 }

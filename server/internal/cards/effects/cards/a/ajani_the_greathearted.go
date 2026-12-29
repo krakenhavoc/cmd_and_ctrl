@@ -73,9 +73,10 @@ func init() {
 				Effect: effects.Do(effects.GainLife{Amount: 3}),
 			},
 			{
-				Label:  "−2: Put a +1/+1 counter on each creature you control and a loyalty counter on each other planeswalker you control.",
-				Cost:   effects.LoyaltyCost(-2),
-				Effect: b39AjaniMinusTwo,
+				Label:   "−2: Put a +1/+1 counter on each creature you control and a loyalty counter on each other planeswalker you control.",
+				Cost:    effects.LoyaltyCost(-2),
+				Purpose: game.Purpose{TeamCounters: 1},
+				Effect:  b39AjaniMinusTwo,
 			},
 		},
 	})

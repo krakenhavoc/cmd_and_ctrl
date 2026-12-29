@@ -29,7 +29,7 @@ func init() {
 		Name:         "Sefris of the Hidden Ways",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.TriggerWithPurpose(effects.OnAny([]game.EventKind{game.EventZoneMove, game.EventMill, game.EventLTB},
+			effects.GraveyardMovesOnly(effects.TriggerWithPurpose(effects.OnAny([]game.EventKind{game.EventZoneMove, game.EventMill, game.EventLTB},
 				func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					if source == nil || ev.NewZone != game.ZoneGraveyard {
 						return false
@@ -40,7 +40,7 @@ func init() {
 					c, ok := g.LookupCardForEffect(ev.CardID)
 					return ok && !effects.IsToken(c) && c.IsCreature() && c.Owner == source.Controller
 				}, label, effects.Venture),
-				game.Purpose{Fires: game.FiresYourCreatureCardBinned, OncePerTurn: true, Ventures: 1}),
+				game.Purpose{Fires: game.FiresYourCreatureCardBinned, OncePerTurn: true, Ventures: 1})),
 			effects.Targeting(effects.WheneverYouCompleteADungeon("Create Undead — return target creature card from your graveyard to the battlefield",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)

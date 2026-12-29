@@ -34,7 +34,7 @@ func init() {
 			Text:     "You have no maximum hand size. Whenever a card is put into your graveyard from anywhere, you may return it to your hand.",
 			HandSize: []game.HandSizeStatic{{Players: game.HandSizeYou, Kind: game.HandSizeNoMaximum}},
 			Triggered: []game.TriggeredAbility{
-				effects.Optional(
+				effects.GraveyardMovesOnly(effects.Optional(
 					effects.OnAny(effects.GraveyardArrivalKinds, effects.GraveyardArrivals{}.When(),
 						"Tamiyo, the Moon Sage emblem — return that card to your hand",
 						func(g *game.Game, item *game.StackItem) error {
@@ -44,7 +44,7 @@ func init() {
 							ctx := effects.NewContext(g, item)
 							return effects.ReturnFromGraveyard{Target: item.Trigger.Event.CardID, Dest: game.ZoneHand}.Apply(ctx)
 						}),
-					"Return that card to your hand?"),
+					"Return that card to your hand?")),
 			},
 		},
 		Activated: []effects.ActivatedAbility{

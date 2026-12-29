@@ -61,13 +61,13 @@ func init() {
 		Completeness:    CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			OncePerBatch(OnAny(
+			GraveyardMovesOnly(OncePerBatch(OnAny(
 				[]game.EventKind{game.EventZoneMove, game.EventDiscardCard, game.EventMill, game.EventCounterSpell},
 				func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					return CreatureCardPutIntoAGraveyard(ev, g) &&
 						!B11TriggeredThisTurn(g, source.InstanceID, dennickInvestigateLabel)
 				},
-				dennickInvestigateLabel, Do(Investigate{N: 1}))),
+				dennickInvestigateLabel, Do(Investigate{N: 1})))),
 		},
 		Replacements: []game.ReplacementEffect{DisturbedExile("Dennick, Pious Apparition")},
 	})

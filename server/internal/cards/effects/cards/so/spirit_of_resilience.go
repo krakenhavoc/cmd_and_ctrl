@@ -36,9 +36,9 @@ func init() {
 		Name:         "Spirit of Resilience",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.OncePerBatch(effects.OnAny(effects.LeftGraveyardEvents, effects.WhenCardsLeaveYourGraveyard,
+			effects.GraveyardMovesOnly(effects.OncePerBatch(effects.OnAny(effects.LeftGraveyardEvents, effects.WhenCardsLeaveYourGraveyard,
 				"Spirit of Resilience — put a +1/+1 counter on this creature, then you may have it become a copy of an artifact or creature card that left your graveyard until end of turn",
-				spiritOfResilienceResolve)),
+				spiritOfResilienceResolve))),
 		},
 	})
 }

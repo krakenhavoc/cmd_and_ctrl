@@ -46,9 +46,9 @@ func init() {
 			effects.On(game.EventAttack, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return effects.AttackDeclared(ev, source)
 			}, effects.B25TevalAttackLabel, effects.B25MillThreeThenMayReturnLandTapped),
-			effects.OncePerBatch(effects.OnAny([]game.EventKind{game.EventZoneMove, game.EventCast}, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.GraveyardMovesOnly(effects.OncePerBatch(effects.OnAny([]game.EventKind{game.EventZoneMove, game.EventCast}, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.CardLeftYourGraveyard(ev, source, g)
-			}, effects.B25TevalLeftGraveyardLabel, effects.Do(effects.CreateToken{Template: effects.TokenCard("2/2 black Zombie Druid"), N: 1}))),
+			}, effects.B25TevalLeftGraveyardLabel, effects.Do(effects.CreateToken{Template: effects.TokenCard("2/2 black Zombie Druid"), N: 1})))),
 		},
 	})
 }

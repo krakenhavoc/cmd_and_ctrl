@@ -26,9 +26,9 @@ func init() {
 		Name:         "Quest for Ancient Secrets",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Optional(effects.OnAny(effects.GraveyardArrivalKinds, effects.GraveyardArrivals{}.When(),
+			effects.GraveyardMovesOnly(effects.Optional(effects.OnAny(effects.GraveyardArrivalKinds, effects.GraveyardArrivals{}.When(),
 				"Quest for Ancient Secrets — put a quest counter",
-				effects.Do(effects.CounterOnThis{Kind: "quest", N: 1})), "Quest for Ancient Secrets — put a quest counter on it?"),
+				effects.Do(effects.CounterOnThis{Kind: "quest", N: 1})), "Quest for Ancient Secrets — put a quest counter on it?")),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Remove five quest counters from this enchantment and sacrifice it: Target player shuffles their graveyard into their library.",

@@ -46,7 +46,7 @@ func init() {
 		PrintedKeywords: []string{"flying", "lifelink"},
 		Triggered: []game.TriggeredAbility{
 			effects.WheneverThisAttacks(name+" — defending player discards a card", effects.AttackDefenderDiscardsACard),
-			hauntOfHightowerGrow,
+			effects.GraveyardMovesOnly(hauntOfHightowerGrow),
 		},
 	})
 }

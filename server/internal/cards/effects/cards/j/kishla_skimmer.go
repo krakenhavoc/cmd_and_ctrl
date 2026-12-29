@@ -28,9 +28,9 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.TriggersOnlyOnceEachTurn(effects.OncePerBatch(effects.OnAny(effects.LeftGraveyardEvents, effects.WhenCardsLeaveYourGraveyardDuringYourTurn,
+			effects.GraveyardMovesOnly(effects.TriggersOnlyOnceEachTurn(effects.OncePerBatch(effects.OnAny(effects.LeftGraveyardEvents, effects.WhenCardsLeaveYourGraveyardDuringYourTurn,
 				"Kishla Skimmer — draw a card",
-				effects.Do(effects.DrawCards{N: 1})))),
+				effects.Do(effects.DrawCards{N: 1}))))),
 		},
 	})
 }

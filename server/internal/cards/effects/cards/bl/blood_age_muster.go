@@ -26,9 +26,9 @@ func init() {
 		Name:         "Blood Age Muster",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.TriggersOnlyOnceEachTurn(effects.OncePerBatch(effects.OnAny(effects.LeftGraveyardEvents, effects.WhenCardsLeaveYourGraveyard,
+			effects.GraveyardMovesOnly(effects.TriggersOnlyOnceEachTurn(effects.OncePerBatch(effects.OnAny(effects.LeftGraveyardEvents, effects.WhenCardsLeaveYourGraveyard,
 				"Blood Age Muster — conjure a random card from Blood Age Muster's spellbook onto the battlefield; its base power and toughness perpetually become 2/2",
-				effects.Do(effects.CheckConjure("Blood Age Muster", effects.Conjure{Names: effects.Spellbook(book), AtRandom: true, Zone: game.ZoneBattlefield, ThenTail: bloodAgeMusterTwoTwo}))))),
+				effects.Do(effects.CheckConjure("Blood Age Muster", effects.Conjure{Names: effects.Spellbook(book), AtRandom: true, Zone: game.ZoneBattlefield, ThenTail: bloodAgeMusterTwoTwo})))))),
 		},
 	})
 }

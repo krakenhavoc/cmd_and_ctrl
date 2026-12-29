@@ -423,6 +423,16 @@ type AttackConfig struct {
 	// baseline and the arena's `heuristic-without:TramplersKillWalkers`)
 	// a block keeps all the loyalty.
 	TramplersKillWalkers bool
+	// UltimateDelayNeedsDamage withholds AttackUltimates' premium (the
+	// walker's worth again, for the ultimate an attack puts back) from an
+	// attack the walker's controller has a free creature to block: the
+	// block keeps the loyalty, so the ultimate is not put back
+	// (attack_ultimate_block.go). The attack is still priced as any walker
+	// attack is. Off (the baseline and the arena's
+	// `heuristic-without:UltimateDelayNeedsDamage`) a Beast went at
+	// Elspeth, Knight-Errant on 6 to 9 four turns running, chumped by her
+	// Soldier each time, and Merciless Executioner into a 5/3 Beast.
+	UltimateDelayNeedsDamage bool
 	// RaceSpareKillsWalker lets a committed race or attrition plan, once
 	// its swing is declared, send an attacker outside it that certainly
 	// kills an opponent's planeswalker (sureWalkerKill), while no
@@ -1374,6 +1384,8 @@ func attackDefaults(c *AttackConfig) {
 	c.WalkerKillBeforeAttrition = true
 	// #9180: a trampler kills a planeswalker past its blockers.
 	c.TramplersKillWalkers = true
+	// bot286: a block keeps an ultimate where it is.
+	c.UltimateDelayNeedsDamage = true
 	// #8017: a race's leftover attacker kills a planeswalker.
 	c.RaceSpareKillsWalker = true
 	c.WideKeepsOpenSeats = true
@@ -1716,6 +1728,7 @@ func attackBaseline(c *AttackConfig) {
 	c.TapStopsAttackers = false
 	c.WalkerKillBeforeAttrition = false
 	c.TramplersKillWalkers = false
+	c.UltimateDelayNeedsDamage = false
 	c.RaceSpareKillsWalker = false
 	c.WideKeepsOpenSeats = false
 	c.WidePricesPunishers = false

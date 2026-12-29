@@ -26,10 +26,10 @@ func init() {
 		Purpose:         game.Purpose{MillPlan: true},
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.OnAny(append([]game.EventKind{game.EventCounterSpell}, effects.GraveyardArrivalKinds...),
+			effects.GraveyardMovesOnly(effects.OnAny(append([]game.EventKind{game.EventCounterSpell}, effects.GraveyardArrivalKinds...),
 				effects.S82OldB256CardPutIntoAnOpponentsGraveyard,
 				"Vulturous Zombie — put a +1/+1 counter on this creature",
-				effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1})),
+				effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1}))),
 		},
 	})
 }

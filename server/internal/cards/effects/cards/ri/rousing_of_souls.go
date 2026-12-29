@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "e5e42293-ce01-4872-be2a-a79ff4312992",
 		Name:         "Rousing of Souls",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 1, Tokens: 1},
+		Purpose:      game.Purpose{EachPlayerDraws: 1, Tokens: 1}, // each player draws (#9890)
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.Cmdr2S49Parley(ctx.Game, ctx.Source(), label, func(nonland int) error {
 				if nonland == 0 {
