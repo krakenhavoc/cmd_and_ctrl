@@ -799,7 +799,18 @@ func (e *enumerator) choiceMoves() bool {
 			if c.PickTargetMin == 0 {
 				p := base()
 				p.Targets = []targetWire{}
-				e.addChoice(c, reason+": leave the target unchanged", p)
+				// #10009: the decline is the answer the runner falls back
+				// on when the engine refuses its picks, so it is marked
+				// AlwaysLegal wherever ResolveRetarget takes an empty
+				// answer unconditionally: a plain, pinned or change-all
+				// prompt. The relation walk (RetargetNext without
+				// change-all) re-checks the rest of the list on a
+				// decline too, so it is not promised there.
+				if c.RetargetNext == nil || c.RetargetPolicy == game.RetargetChangeAll {
+					e.addAlwaysLegalChoice(c, reason+": leave the target unchanged", p)
+				} else {
+					e.addChoice(c, reason+": leave the target unchanged", p)
+				}
 			}
 			for _, t := range cands {
 				p := base()
