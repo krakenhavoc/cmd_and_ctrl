@@ -1016,6 +1016,20 @@ runner gave it, written once, just before that seat's first window, and
 joined to its windows by `game` and `seat`. `suite harvest` reads it
 into each position it takes from that seat (`own_deck`).
 
+**Re-deciding a logged window (#10096).** The heuristic remembers things
+between windows: the library clock's marks (#6790), the turn's holds, the
+plan's tail. So a logged window re-decided with a fresh `heuristic.New()`
+can pick a different move from the game's. On data163's seed 16303013, a
+fresh policy casts the Shamanic Revelation that the game passed on.
+`boteval redecide --log <game>.decisions.jsonl --seq S [--seat N]` first
+feeds the seat's earlier logged windows through one policy. Layer A windows
+never reach the heuristic, and an `escalated` or `all` log keeps the Input
+of every window that does. It then prints window S's ranking and decision,
+and lists each fed window that decided differently from the log. Build it
+at the commit the games were played on, or every heuristic change since
+then shows up as a divergence. Use it to explain or check a logged
+decision. Use a fresh policy only to time a window.
+
 ---
 
 ## Per-game model spend (#735)

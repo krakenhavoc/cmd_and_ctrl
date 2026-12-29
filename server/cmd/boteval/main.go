@@ -70,6 +70,8 @@ func main() {
 		os.Exit(runPressure(os.Args[2:]))
 	case "tally":
 		os.Exit(runTally(os.Args[2:]))
+	case "redecide":
+		os.Exit(runRedecide(os.Args[2:]))
 	case "-h", "--help", "help":
 		usage()
 		os.Exit(0)
@@ -161,5 +163,15 @@ subcommands:
           CMDCTRL_GAMES_TALLY=off). pressure plays none and adds none.
 
           boteval tally [--dir DIR] [--md] [--json] [--backfill [--write]]
+
+  redecide  decide one logged window of a heuristic seat again, with
+          the seat's history (#10096): its earlier logged windows are
+          fed through one policy first, so the per-game memory (the
+          library clock, the turn's holds) is the game's. Prints the
+          window's ranking and decision, and every fed window that
+          decided differently from the log. Needs a log written with
+          --decision-log-mode escalated or all.
+
+          boteval redecide --log <game>.decisions.jsonl --seq S [--seat N] [--top 15]
 `)
 }
