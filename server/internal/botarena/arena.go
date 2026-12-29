@@ -7454,6 +7454,30 @@ func (f fanOut) ObserveOwnDeck(game, seat uuid.UUID, deck []aiseat.DeckCard) {
 	}
 }
 
+// seatMaxThink is the think deadline a seat's runner gets: the caller's
+// Runner.MaxThink when set, else the tier's.
+//
+// #10077: a lockstep game's moves may not depend on how busy the
+// machine is. The heuristic reads its window's deadline in its plan,
+// rank and lookahead loops and returns a partial pick once it passes, so
+// a window that a loaded box stretched past the tier's two seconds
+// chose from part of its list, and one deal played two games (an
+// Emperor deal at seed 20293202, and seed 156000 under load ~26). So in
+// lockstep a seat that needs no model gets the game's wall clock, as
+// #7387 gave every `boteval strength` seat (strengthBase): a game that
+// reaches it is stopped, not played differently. A model seat keeps its
+// tier's deadline, which is how long its endpoint is given, and a
+// concurrent game keeps production's, races included.
+func seatMaxThink(cfg Config, spec SeatSpec) time.Duration {
+	if cfg.Runner.MaxThink > 0 {
+		return cfg.Runner.MaxThink
+	}
+	if cfg.Lockstep && !spec.Tier.NeedsModel() {
+		return cfg.withDefaults().Wall
+	}
+	return spec.Tier.RunnerConfigWith(cfg.MaxThink).MaxThink
+}
+
 // Play plays one game and returns what happened.
 //
 // It is aiseat's playCatalogGame with the stall RETURNED rather than
@@ -7585,9 +7609,7 @@ func Play(ctx context.Context, cfg Config, seed uint64, order []int) (GameResult
 		raw := &samples{}
 		tally := newCardTally()
 		rc := cfg.Runner
-		if rc.MaxThink <= 0 {
-			rc.MaxThink = spec.Tier.RunnerConfigWith(cfg.MaxThink).MaxThink
-		}
+		rc.MaxThink = seatMaxThink(cfg, spec)
 		// Built by appending rather than as a literal: a nil
 		// *decisionlog.GameLog in an interface slot is a non-nil
 		// interface holding a nil pointer, and calling Observe on it
