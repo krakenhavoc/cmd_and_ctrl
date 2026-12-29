@@ -25,13 +25,15 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.LandfallPaying("Koth of the Homestead — you gain 1 life", game.LandfallPayoff{LifeGain: 1}, effects.Do(effects.GainLife{Amount: 1})),
-			effects.Targeting(
+			// #9992: a Plains you control is a land you control, declared
+			// for the trigger-order check.
+			effects.WithEntryLand(effects.Targeting(
 				effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
 					return ok && c.IsLand() && c.HasSubtype(source.TextSubtype("Plains"))
 				}, "Koth of the Homestead — a +1/+1 counter on target creature",
 					effects.PutACounterOnTheTarget(game.CounterPlusOne)),
-				effects.TargetCreature("target creature")),
+				effects.TargetCreature("target creature")), true),
 		},
 	})
 }
