@@ -649,6 +649,7 @@ var footprintConformanceCases = map[string]conformanceCase{
 	"If:the triggering spell's mana value": {castCost: "{1}{W}", step: effects.If{Cond: effects.TriggeringSpellMVAtLeast{N: 2},
 		Then: []effects.Applier{effects.DrawCards{N: 1}}}},
 	"DamageTheCaster":                    {step: effects.DamageTheCaster{N: 2}, cast: true},
+	"DamageTheCasterEqualToItsPower":     {step: effects.DamageTheCasterEqualToItsPower{}, cast: true, stamped: true},
 	"TheCasterLosesLife":                 {step: effects.TheCasterLosesLife{N: 2}, cast: true},
 	"TheTargetGetsUntilEOT":              {step: effects.TheTargetGetsUntilEOT{Power: 2, Toughness: 1, Label: "probe pump"}, target: true, ptTarget: true},
 	"TheTargetGetsUntilEOT:haste":        {step: effects.TheTargetGetsUntilEOT{Power: 1, Keywords: []string{"haste"}, Label: "probe pump"}, target: true, ptTarget: true},
