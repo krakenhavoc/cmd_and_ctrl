@@ -157,6 +157,9 @@ func catalogAbilityKeyOf(c *Card) string {
 	if len(c.effective.GrantedAbilities) == 0 {
 		return own
 	}
+	if key, ok := c.abilityKey.answer(own, c.effective.GrantedAbilities); ok {
+		return key
+	}
 	return composeAbilityKey(own, c.effective.GrantedAbilities)
 }
 
