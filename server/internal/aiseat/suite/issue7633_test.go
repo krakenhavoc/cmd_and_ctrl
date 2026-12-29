@@ -67,6 +67,9 @@ func TestPongifyTakesTheCrawlerThatKills7633(t *testing.T) {
 	}
 	off := heuristic.DefaultConfig()
 	off.PriceLethalDrawPunisher = false
+	// #10034 (seen_drain_lethal.go): the log shows the Crawler's drains
+	// too, which fixes the unstamped position on its own.
+	off.SeenDrainKills = false
 	if r := play(off); r.Outcome == OutcomeAgree {
 		t.Error("with PriceLethalDrawPunisher off it still agrees; the switch is not what fixes it")
 	}

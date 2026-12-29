@@ -45,6 +45,9 @@ func TestADoomedBotSkipsTheCommanderFloor(t *testing.T) {
 		t.Errorf("chose %q, want the runaway leader's board or a player", r.Label)
 	}
 	cfg.EnterDoomSkipsClock = false
+	// #10034 (seen_drain_lethal.go): the log's drains at the bot on 2 reach
+	// the same pick another way.
+	cfg.SeenDrainKills = false
 	if r := runWith7213(t, cfg, "judged-c43c79b5-1427-s0"); r.Outcome == OutcomeAgree {
 		t.Errorf("with EnterDoomSkipsClock off it still chose %q; the test no longer shows the difference", r.Label)
 	}
