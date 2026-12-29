@@ -209,6 +209,11 @@ type DamageWatch struct {
 	// players deals it none. TestDealtToSelfDamageRowsMatchOnlyTheirObject
 	// probes every catalog row that declares it.
 	DealtToSelfOnly bool
+	// BySelf: only damage the row's own object deals ("whenever this
+	// creature deals damage", Exalted Angel), whatever else the row asks
+	// (trig151). The check sets such a row aside for a batch whose items
+	// have only other objects deal damage.
+	BySelf bool
 }
 
 // CounterWatch declares what a row that watches counters sees, so the

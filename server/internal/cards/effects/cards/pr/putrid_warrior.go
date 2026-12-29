@@ -27,11 +27,12 @@ func init() {
 		Name:         "Putrid Warrior",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{{
-			Watches:    []game.EventKind{game.EventDealDamage},
-			AppliesTo:  effects.ThisDealtDamage,
-			Key:        "Putrid Warrior — each player loses 1 life, or each player gains 1 life",
-			AtBatchEnd: effects.ThatMuchDamageDealtAtLeast(1),
-			Effect:     func(*game.Game, *game.StackItem) error { return nil },
+			Watches:     []game.EventKind{game.EventDealDamage},
+			AppliesTo:   effects.ThisDealtDamage,
+			Key:         "Putrid Warrior — each player loses 1 life, or each player gains 1 life",
+			DamageWatch: game.DamageWatch{BySelf: true},
+			AtBatchEnd:  effects.ThatMuchDamageDealtAtLeast(1),
+			Effect:      func(*game.Game, *game.StackItem) error { return nil },
 			Modes: effects.ChooseOne(
 				effects.ModeDoing("Each player loses 1 life.", nil,
 					func(_ *game.StackItem, ctx *effects.Context, _ int) error {

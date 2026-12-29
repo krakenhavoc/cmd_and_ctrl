@@ -9760,6 +9760,19 @@ only `EventDealDamage`, matches some combat damage and none of the same
 events as noncombat damage, but declares nothing. Don't declare it on
 "deals damage" rows.
 
+**A row that watches only its own object's damage declares it (trig151).**
+"Whenever this creature deals damage" (Exalted Angel) and "whenever this
+creature deals damage to an opponent" (Hypnotic Specter) see no damage
+another object deals. A row whose condition is `ThisDealtDamage`,
+`ThisDealtDamageToACreature`, `ThisDealtDamageToAnOpponent` or
+`ThisDealtDamageToAPlayer` gets `DamageWatch.BySelf` from the registry
+(`damage_by_self_rows.go`). A row you write as a closure that matches only
+`ev.Source == source.InstanceID` sets
+`DamageWatch: game.DamageWatch{BySelf: true}`: the trigger-order check
+then sets it aside for a batch whose items have only other objects deal
+damage. `TestDamageBySelfRowsMatchOnlyTheirOwnDamage` fails on a row that
+declares it and matches damage another object deals.
+
 A watcher of permanents entering is read as reacting to every batch
 that puts something onto the battlefield, unless it declares its filter
 as data in `TriggeredAbility.EntryWatch`. `effects.Landfall` declares
