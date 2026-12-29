@@ -17,8 +17,9 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 // saves at least BlockHalverChumpShare of the bot's life is priced at
 // the desperate rate (desperateSaved), as a chump to survive is. The
 // bot's commander is never spent this way: its recast tax and the
-// commander's own value are what the ordinary price weighs. Whether to
-// ship it on is the owner's call on #10137.
+// commander's own value are what the ordinary price weighs. The owner
+// chose this rule on #10137 (option (b), "chump big halves"), so it is
+// on in DefaultConfig.
 
 // halverChumpPays reports whether a block of atk by gang, where have
 // blocked it before and adding are the creatures it adds, saves enough
