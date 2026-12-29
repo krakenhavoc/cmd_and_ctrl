@@ -1,6 +1,10 @@
 package heuristic
 
-import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
+import (
+	"reflect"
+
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
+)
 
 // goad_rows.go is #7627's Config.PriceGoadRows: an activated ability that
 // only goads its target is worth what the goad stops.
@@ -26,6 +30,17 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 // nothing loses that too. goad_regoad.go still drops a creature the bot has
 // goaded already.
 
+// #10163 (data170): roll-up 168 (#10148) declared Laurine's row a
+// sac_outlet answer (ADR 0142). That says what the row's cost lets the bot
+// do, not what its goad does. goadRowPicks read any declared purpose as a
+// row that isn't a goad, so her goad went back to targetsValue: the bot's
+// own creature at OwnPermanentTarget's +0.40 plus the flat ActivateBase, an
+// opponent's as a removal pick. She paid {2} and a Blood, a Treasure or an
+// Equipment to goad the bot's own Nighthawk Scavenger, Kamber, Olivia and
+// herself (seeds 17002009, 17002012, 17002015, 17002016), and goaded one
+// Vampire Demon four times in a main phase (17002015, turn 12).
+// goadRowUndeclared reads a purpose that names only that answer as none.
+
 // goadFullPower is the power whose attack a goad turns away for its whole
 // share: a tenth of a starting life.
 const goadFullPower = 4
@@ -40,7 +55,7 @@ func (p *Policy) goadRowPicks(st *state, row *protocol.ActivatedAbilityView, mod
 	if !p.cfg.PriceGoadRows || row == nil {
 		return 0, false
 	}
-	if (row.Purpose != nil || !goadOnlyLabel(row.Label)) && !p.goadModeChosen(row, modes) {
+	if (!goadRowUndeclared(row.Purpose) || !goadOnlyLabel(row.Label)) && !p.goadModeChosen(row, modes) {
 		return 0, false
 	}
 	for _, t := range targets {
@@ -100,4 +115,24 @@ func (p *Policy) goadPickValue(st *state, c *protocol.CardView) float64 {
 		v += share * float64(min(power, goadFullPower)) / goadFullPower
 	}
 	return v
+}
+
+// goadRowUndeclared reports whether purpose declares nothing about what the
+// row does: none at all, or only the sac_outlet answer its sacrifice cost
+// gives (#10163).
+func goadRowUndeclared(purpose *protocol.PurposeView) bool {
+	if purpose == nil {
+		return true
+	}
+	if purpose.Answers == nil || len(*purpose.Answers) == 0 {
+		return false
+	}
+	for _, a := range *purpose.Answers {
+		if a != "sac_outlet" {
+			return false
+		}
+	}
+	rest := *purpose
+	rest.Answers = nil
+	return reflect.DeepEqual(rest, protocol.PurposeView{})
 }
