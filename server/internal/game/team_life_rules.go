@@ -102,7 +102,9 @@ func (g *Game) CanPayLifeTogetherLocked(pays []JointLifePayment) bool {
 		if !g.CanPayLifeLocked(p, pay.Amount) {
 			return false
 		}
-		if p.Team != 0 && g.teamsInPlayLocked() {
+		// Only a shared life total caps the team (CR 810.9b): an Emperor
+		// or Archenemy team pays from each player's own.
+		if p.Team != 0 && g.sharedTeamLocked() {
 			byTeam[p.Team] += pay.Amount
 		}
 	}

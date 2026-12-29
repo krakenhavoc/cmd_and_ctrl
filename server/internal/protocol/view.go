@@ -15097,9 +15097,11 @@ func FilterViewFor(v GameView, viewerID string) GameView {
 		// shroud, protection and "target opponent" all narrow by who
 		// is asking.
 		// CR 810.5 (ADR 0248 §6): teammates may review each other's
-		// hands, so a teammate sees the hand as its owner does.
+		// hands, so a teammate sees the hand as its owner does. An
+		// Archenemy team has no such rule (ADR 0231 slice 2b): its
+		// members' hands stay their own.
 		handKnower := isKnower
-		if teammateViewer(v.Seats, viewerID, p) {
+		if v.Archenemy == nil && teammateViewer(v.Seats, viewerID, p) {
 			owner := p.ID
 			handKnower = func(c CardView) bool { return isKnower(c) || c.knowers[owner] }
 		}

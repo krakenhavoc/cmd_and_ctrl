@@ -49,8 +49,9 @@ func (l *Lobby) UpdateSettings(id, actor uuid.UUID, patch game.SettingsPatch) (g
 			broadcast()
 		}
 	}()
-	// ADR 0231: the Archenemy option is built in the engine but not
-	// offered at a table until its team map and client slices land.
+	// ADR 0231: the Archenemy option is built in the engine (its team
+	// map since slice 2b, #10028) but not offered at a table until its
+	// client slice lands.
 	if patch.TurnsOnArchenemy() {
 		return game.TableSettings{}, game.ErrArchenemyNotOffered
 	}

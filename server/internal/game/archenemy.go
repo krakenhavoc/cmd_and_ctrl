@@ -72,9 +72,11 @@ import (
 //     needs no special case. IsScheme tells it apart; EmblemsForPlayer
 //     skips it and SchemesOf reads it.
 //
-// The team map (ADR 0231 §6, owner answer Q4(b)) is not in this slice:
-// every scheme is the archenemy's, and the archenemy's opponents are
-// every other player under either reading, so no scheme card needs it.
+// The team map (ADR 0231 §6, owner answer Q4(b)) is slice 2b (#10028):
+// assignTeamsLocked seats the archenemy as team 1 and everyone else as
+// team 2 (team.go), so IsOpponent, the attack targets and the game's end
+// read it. Every scheme is the archenemy's, and the archenemy's opponents
+// are every other player under either reading, so no scheme card needs it.
 
 // ArchenemyRandom is TableSettings.Archenemy's "the archenemy is chosen
 // at random as the game starts". 0 is the option off; 1..MaxPlayers names
@@ -583,7 +585,8 @@ func (g *Game) AddCounterToSchemeForEffect(id uuid.UUID, kind string, n int) boo
 // InstallSchemeDeckForTest makes `player` the archenemy of a started game
 // with a scheme deck of these templates, the first on top, unshuffled and
 // unfiltered (the card tests' harness, effectstest.NewSchemeGame). The
-// table's option is set to that seat so the CR 704.6e check runs.
+// table's option is set to that seat so the CR 704.6e check runs, and the
+// teams are seated as Start seats them (ADR 0231 slice 2b).
 func (g *Game) InstallSchemeDeckForTest(player uuid.UUID, templates []Card) {
 	g.mu.Lock()
 	defer g.mu.Unlock()
@@ -603,4 +606,6 @@ func (g *Game) InstallSchemeDeckForTest(player uuid.UUID, templates []Card) {
 	}
 	p.Archenemy = true
 	p.SchemeDeck = deck
+	// ADR 0231 slice 2b: and the teams, as Start seats them.
+	g.assignTeamsLocked()
 }
