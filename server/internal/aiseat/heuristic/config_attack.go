@@ -1222,6 +1222,15 @@ type AttackConfig struct {
 	// ultimate cannot be used on the turn between (race_sturdy.go,
 	// #6724). Off (the baseline) the planeswalker comes first.
 	RaceBeforeUltimate bool
+	// RaceSurvivesSecondCrack refuses a two-turn race that is not a kill
+	// this turn when another opponent outlives the defender and the
+	// crack-back plus those opponents' second one, after the bot's kill
+	// swing, reaches the bot's life (race_second_crack.go, #10112). Off
+	// (the baseline and the arena's
+	// `heuristic-without:RaceSurvivesSecondCrack`) one crack-back is the
+	// whole check, and a race on 3 life to spare kills its seat and loses
+	// the game to the next.
+	RaceSurvivesSecondCrack bool
 	// LeaveForRecursion charges a creature card picked from the graveyard
 	// for the bot's hand what leaving it is worth when a permanent of the
 	// bot's can return it to the battlefield (Meren, within its
@@ -1611,6 +1620,8 @@ func attackDefaults(c *AttackConfig) {
 	c.RaceSturdySeat = true
 	// #6724: the last opponent dies before Tezzeret's emblem matters.
 	c.RaceBeforeUltimate = true
+	// #10112: a race lives through the other seats' second crack-back.
+	c.RaceSurvivesSecondCrack = true
 	// #6699: the second pass.
 	c.LeaveForRecursion = true
 	// judged47: a race sends an attacker that forces a block it survives.
@@ -1806,6 +1817,7 @@ func attackBaseline(c *AttackConfig) {
 	c.MenaceNeedsTwo = false
 	c.RaceSturdySeat = false
 	c.RaceBeforeUltimate = false
+	c.RaceSurvivesSecondCrack = false
 	c.LeaveForRecursion = false
 	c.RaceSendsForcingExtras = false
 	c.RaceKeepsTappersHome = false
