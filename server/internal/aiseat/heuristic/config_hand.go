@@ -142,6 +142,14 @@ type HandConfig struct {
 	// `heuristic-without:DiscardKeepsCheaperTwin`) the cheaper card keeps
 	// its mana value and is the one discarded.
 	DiscardKeepsCheaperTwin bool
+	// DiscardTwinCountsRefund, with DiscardKeepsCheaperTwin, reads a
+	// counterspell's refund (Purpose.CounterRefundsMana) when it compares
+	// twins (#9983, discard_twin.go): Mana Drain does what Counterspell
+	// does and pays the mana back, so it is kept over Counterspell, and
+	// over any counter Counterspell is kept over. Off (BaselineConfig and
+	// `heuristic-without:DiscardTwinCountsRefund`) the refund makes Mana
+	// Drain no one's twin and it keeps its mana value.
+	DiscardTwinCountsRefund bool
 	// DiscardSeesReturn credits FuelRecast of a card's keep value to its
 	// discard when it declares that it returns itself from the graveyard
 	// (Purpose.SelfReturn) for a price the bot can pay (#7242,
@@ -583,6 +591,8 @@ func handDefaults(c *HandConfig) {
 	c.DiscardKeepsAnswers = true
 	// #9669: and the cheaper of two spells that do the same thing.
 	c.DiscardKeepsCheaperTwin = true
+	// #9983: and a counter that refunds over its plain twin.
+	c.DiscardTwinCountsRefund = true
 	// #7242: and a card that returns itself costs little.
 	c.DiscardSeesReturn = true
 	// #7242: and an incarnation works from the graveyard.
@@ -711,6 +721,7 @@ func handBaseline(c *HandConfig) {
 	c.DiscardSeesUncastable = false
 	c.DiscardKeepsAnswers = false
 	c.DiscardKeepsCheaperTwin = false
+	c.DiscardTwinCountsRefund = false
 	c.DiscardSeesReturn = false
 	c.DiscardSeesIncarnation = false
 	c.DiscardKeepsEntryPayoffs = false
