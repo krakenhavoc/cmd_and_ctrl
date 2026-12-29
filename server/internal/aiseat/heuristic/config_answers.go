@@ -654,6 +654,13 @@ type AnswerConfig struct {
 	// longer taps out around it. On in DefaultConfig; off in BaselineConfig
 	// and the arena's `heuristic-without:HoldRemovalEveryPick`.
 	HoldRemovalEveryPick bool
+	// ReleasePunisherKill does not hold instant removal (hold_removal.go)
+	// whose pick is an opposing attack-count punisher (Aurelia, the Law
+	// Above) whose trigger, with the others an opponent's next attack sets
+	// off, kills the bot, and without it doesn't (punisher_kill_hold.go,
+	// #10146). On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:ReleasePunisherKill`.
+	ReleasePunisherKill bool
 	// HoldTakesCheapestCast keeps, of two casts of one held card worth the
 	// same, the one that charges less mana (holdup.go's holdCards, #8230):
 	// Deadly Rollick beside the bot's commander costs {0}, and the hold
@@ -1538,6 +1545,8 @@ func answerDefaults(c *AnswerConfig) {
 	c.HoldRemovalMana = true
 	// #8045: and so does held removal with several picks.
 	c.HoldRemovalEveryPick = true
+	// #10146: nor removal at an attack trigger that kills the bot.
+	c.ReleasePunisherKill = true
 	c.HoldTakesCheapestCast = true
 	c.KeepWipeReserve = keepWipeReserve
 	// #8130: the wipe reserve shrinks with the threat it takes.
@@ -1934,6 +1943,7 @@ func answerBaseline(c *AnswerConfig) {
 	c.ReleaseMarkedKills = false
 	c.HoldRemovalMana = false
 	c.HoldRemovalEveryPick = false
+	c.ReleasePunisherKill = false
 	c.HoldTakesCheapestCast = false
 	c.KeepWipeReserve = 0
 	c.WipeReserveUnderPressure = false
