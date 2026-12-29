@@ -1239,6 +1239,11 @@ func (p *Policy) decideAll(ctx context.Context, in aiseat.Input) (aiseat.Decisio
 	if d, ok := p.pingFinish(st, in.Moves); ok {
 		return d, nil, nil
 	}
+	// #6610: an activation on offer whose declared loss kills, mana-cost
+	// rows included (activation_kill.go).
+	if d, ok := p.activationKill(st, in.Moves); ok {
+		return d, nil, nil
+	}
 
 	// #6610: a kill this turn across several cards and the attack is
 	// cast before anything the ordinary scoring prefers
