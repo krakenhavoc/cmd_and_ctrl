@@ -1104,16 +1104,6 @@ type AnswerConfig struct {
 	// row that says "is dealt damage" is a payoff, and with one every
 	// such fight keeps the flat price.
 	FightRowsReadEnrage bool
-	// FightPayoffNeedsFighter (own_fight_row.go, #9898, data146) counts a
-	// damage payoff of the bot's for a fight only when the fight can set
-	// it off: a row that fires when its own creature is dealt damage
-	// ("Whenever this creature is dealt damage", "Enrage: …") pays only
-	// when that creature is one of the two fighters, and a row about any
-	// creature of the bot's ("whenever a creature you control is dealt
-	// damage") pays for every fight. Off (the baseline) any such row on
-	// the board pays for every fight, so Wayta fought the bot's own
-	// Pantlaza at the flat price beside Ranging Raptors.
-	FightPayoffNeedsFighter bool
 	// FightRowsReadOutcome prices an activated fight row whose victim is
 	// an opponent's creature (Wayta, Trainer Prodigy; Domri, Anarch of
 	// Bolas's -2) by what the fight does, fightValue, in place of the
@@ -1588,7 +1578,6 @@ func answerDefaults(c *AnswerConfig) {
 	c.WalkerBounceOff = true
 	c.FightRowsHarmOwn = true
 	c.FightRowsReadEnrage = true
-	c.FightPayoffNeedsFighter = true
 	c.FightRowsReadOutcome = true
 	c.FightPayoffReadsOutcome = true
 	c.FightDeathReadsOutcome = true
@@ -1905,7 +1894,6 @@ func answerBaseline(c *AnswerConfig) {
 	c.WalkerBounceOff = false
 	c.FightRowsHarmOwn = false
 	c.FightRowsReadEnrage = false
-	c.FightPayoffNeedsFighter = false
 	c.FightRowsReadOutcome = false
 	c.FightPayoffReadsOutcome = false
 	c.FightDeathReadsOutcome = false
