@@ -1909,6 +1909,14 @@ type Card struct {
 	// object's (CR 400.7).
 	zoneLayered *Characteristic
 
+	// abilityKey is the composite ability key (own key plus layered
+	// grants) the layer pass worked out for this permanent once its
+	// grants were final (#10098, ability_key_stamp.go). A derived cache
+	// like `effective`: never snapshotted, and checked on every read, so
+	// catalogAbilityKeyOf answers from it only while the own key and the
+	// grant list it was built from are still the ones asked about.
+	abilityKey abilityKeyStamp
+
 	// --- bools --------------------------------------------------------
 	//
 	// Every bool on Card lives here, together, rather than beside the

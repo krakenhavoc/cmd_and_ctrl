@@ -1719,6 +1719,9 @@ func (g *Game) layerPassWithLocked(extra []ContinuousEffect) {
 	// S82 S9-20: "modified" (Louvaq, the Aberrant), read off the
 	// finished characteristics (modified.go).
 	g.foldModifiedLocked()
+	// #10098: each permanent's composite ability key, once its grants
+	// are final (ability_key_stamp.go). Last, after every fold.
+	g.stampAbilityKeysLocked()
 }
 
 // recordBasePowerLocked stamps every permanent's power as it stands
