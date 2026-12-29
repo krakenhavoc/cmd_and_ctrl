@@ -41,6 +41,13 @@ import (
 // and each candidate's adjustment is its forecast less the forecast of
 // today's best cast, so the best cast's price is unchanged.
 //
+// #9920 found that version still flipped casts and passes: a cast it
+// raised above today's best beat a hold-up, and the channels counted a
+// draw's cards a second time. With LookaheadKeepPrices the forecast only
+// re-ranks the casts weighed, handing out today's prices in its order;
+// with LookaheadChannelsOffset the mana, cards and drain channels only
+// make up the best body's lead in the combat channel.
+//
 // The work is deterministic, never a wall clock, so lockstep tables
 // replay: at most LookaheadWidth forecasts per decision, none on a
 // battlefield bigger than LookaheadMaxCards.
@@ -54,6 +61,8 @@ func LookaheadConfig() Config {
 	c.Lookahead = true
 	c.LookaheadSurvival = true
 	c.LookaheadChannels = true
+	c.LookaheadKeepPrices = true
+	c.LookaheadChannelsOffset = true
 	return c
 }
 
@@ -251,6 +260,14 @@ func (p *Policy) afterCast(st *state, m legal.Move) (outlook, bool) {
 // cards and drain channels, all discounted by LookaheadNextTurn for
 // what the opponents do before the bot uses them.
 func (p *Policy) outlookValue(st *state, o outlook) float64 {
+	combat, channels := p.outlookParts(st, o)
+	return combat + channels
+}
+
+// outlookParts is outlookValue in its two parts: the combat channel on
+// the battlefield o leaves, and the mana, cards and drain channels,
+// discounted by LookaheadNextTurn.
+func (p *Policy) outlookParts(st *state, o outlook) (combat, channels float64) {
 	var lifeDown map[string]int
 	extra := 0.0
 	if o.drain > 0 {
@@ -270,7 +287,7 @@ func (p *Policy) outlookValue(st *state, o outlook) float64 {
 		extra += p.rampFor(st, o.card, o.mana)
 	}
 	extra += st.w.Hand * o.drawn
-	return p.forecast(st, o.cards, lifeDown, true) + p.cfg.LookaheadNextTurn*extra
+	return p.forecast(st, o.cards, lifeDown, true), p.cfg.LookaheadNextTurn * extra
 }
 
 // lookaheadCasts is the forecast's adjustment to the best modelled
@@ -282,6 +299,8 @@ func (p *Policy) lookaheadCasts(st *state, cands []lookCand) map[int]float64 {
 	}
 	top := topCands(cands, p.cfg.LookaheadWidth)
 	fore := make([]float64, len(top))
+	combat := make([]float64, len(top))
+	channels := make([]float64, len(top))
 	modelled := make([]bool, len(top))
 	for k, c := range top {
 		o, ok := p.afterCast(st, c.move)
@@ -291,7 +310,24 @@ func (p *Policy) lookaheadCasts(st *state, cands []lookCand) map[int]float64 {
 			}
 			continue
 		}
-		fore[k], modelled[k] = p.outlookValue(st, o), true
+		combat[k], channels[k] = p.outlookParts(st, o)
+		fore[k], modelled[k] = combat[k]+channels[k], true
+	}
+	if p.cfg.LookaheadChannelsOffset {
+		// #9920: today's price already counts what a cast draws, ramps
+		// and drains, so the channels only make up a body's lead in the
+		// combat channel; they never give a cast a lead of their own.
+		lead, seen := 0.0, false
+		for k := range top {
+			if modelled[k] && (!seen || combat[k] > lead) {
+				lead, seen = combat[k], true
+			}
+		}
+		for k := range top {
+			if modelled[k] {
+				fore[k] = combat[k] + min(channels[k], max(0, lead-combat[k]))
+			}
+		}
 	}
 	out := map[int]float64{}
 	for k := 1; k < len(top); k++ {
@@ -378,6 +414,48 @@ func (p *Policy) lookaheadPrices(ctx context.Context, st *state, moves []legal.M
 	}
 	for i, d := range p.lookaheadSurvival(st, cands) {
 		out[i] += d
+	}
+	if p.cfg.LookaheadKeepPrices {
+		// A flash cast held for an opponent's turn keeps its own price
+		// and lends it to no other cast: the pass it becomes is
+		// compared against that price (flashToEndStep).
+		var free []lookCand
+		for _, c := range cands {
+			if p.planHoldsFlash(st, c.move) {
+				delete(out, c.index)
+				continue
+			}
+			free = append(free, c)
+		}
+		return keepPrices(free, out)
+	}
+	return out
+}
+
+// keepPrices turns the forecast's adjustments into a re-ranking (#9920):
+// the casts weighed keep between them the prices today's model gave
+// them, the highest going to the best by price plus adjustment. A cast
+// moves only by swapping prices with another, so the best cast's price,
+// which a hold-up and the pass bar compare against, is today's.
+func keepPrices(cands []lookCand, adj map[int]float64) map[int]float64 {
+	if len(adj) == 0 {
+		return adj
+	}
+	byPrice := append([]lookCand(nil), cands...)
+	sort.SliceStable(byPrice, func(i, j int) bool { return byPrice[i].value > byPrice[j].value })
+	byScore := append([]lookCand(nil), cands...)
+	sort.SliceStable(byScore, func(i, j int) bool {
+		si, sj := byScore[i].value+adj[byScore[i].index], byScore[j].value+adj[byScore[j].index]
+		if si != sj {
+			return si > sj
+		}
+		return byScore[i].value > byScore[j].value
+	})
+	out := map[int]float64{}
+	for k, c := range byScore {
+		if d := byPrice[k].value - c.value; d != 0 {
+			out[c.index] = d
+		}
 	}
 	return out
 }
