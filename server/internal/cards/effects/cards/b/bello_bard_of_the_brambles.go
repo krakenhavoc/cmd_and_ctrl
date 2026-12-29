@@ -32,5 +32,8 @@ func init() {
 			Text: "Whenever this creature deals combat damage to a player, draw a card.",
 		}},
 		Static: effects.Cmdr2S18BelloStatics(grantKey),
+		// #10156: what the statics make of his controller's artifacts and
+		// enchantments on that controller's turn, for a crack-back read.
+		Purpose: game.Purpose{OwnTurnAnimates: &game.OwnTurnAnimation{MinManaValue: 4, Power: 4, Toughness: 4, Keywords: []string{"indestructible", "haste"}}},
 	})
 }

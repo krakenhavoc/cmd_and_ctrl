@@ -5785,6 +5785,10 @@ export interface PurposeView {
   // permanent of this lowercase type that player controls (Generous
   // Plunderer "artifact").
   damage_defender_per_type?: string;
+  // #10156: a self_attacks row deals any one target one for each permanent
+  // of this lowercase subtype its controller controls, the creature tokens
+  // it makes first included (Rolling Hamsphere "hamster").
+  damage_any_target_per_type?: string;
   // #7011: each creature token's keyword abilities, comma separated and
   // lowercase ("flying"), beside its declared power and toughness.
   creature_token_keywords?: string;

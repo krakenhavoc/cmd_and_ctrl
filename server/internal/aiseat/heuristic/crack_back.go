@@ -179,6 +179,9 @@ func (p *Policy) crackBackSwings(st *state, home []*protocol.CardView, skip map[
 // through, and whether it kills.
 func (p *Policy) crackSwingOf(st *state, theirs, home []*protocol.CardView, weight func(*protocol.CardView) float64, life, budget int, cantLose bool) (crackSwing, bool) {
 	s := p.crackTally(st, crackUnblocked(st, theirs, home, weight), cantLose)
+	if !cantLose {
+		s.lost += st.attackTriggerCrack(theirs) // #10156 (crack_own_turn.go)
+	}
 	if s.kills(life, budget, cantLose) {
 		// #8707 (crack_kills_menace.go): two blockers stop a menace attacker.
 		s = p.menacePairedSwing(st, theirs, home, weight, s, life, budget, cantLose)
