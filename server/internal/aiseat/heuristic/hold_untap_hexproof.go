@@ -21,7 +21,11 @@ import (
 //
 // With the switch a held cast is released on the bot's own turn when a pick
 // is tapped, its controller takes the next turn, and one of its static rows
-// grants it hexproof (or shroud) only while it is untapped.
+// grants it hexproof (or shroud) only while it is untapped. KeepBestPick
+// (held_pick.go) then leaves that cast at its pick: the card's other, held
+// picks can still be answered on the turn the hold waits for, and this one
+// can't. judged27's judged-7ee8ed43-1859-s0 (Path to Exile at a tapped
+// Ojutai, not at High Fae Trickster) is the case.
 
 // untapHexproofLosesWindow reports whether cast m picks such a permanent.
 func (p *Policy) untapHexproofLosesWindow(st *state, m legal.Move) bool {
