@@ -1623,8 +1623,11 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 		// the bot as the stack resolves.
 		// #8506 (cast_punisher_hold.go): nor at a cast payoff hurting the
 		// bot in its controller's turn.
+		// #10060 (stack_fight_reflect.go): nor at a fighter whose fight on
+		// the stack reflects damage at the bot.
 		once := p.castOfferedOnce(st, moves[i]) || p.answersGraveyardKill(st, moves[i]) || p.answersFiringPunisher(st, moves[i]) ||
-			p.lifeRowSave(st, moves[i]) // #9177
+			p.lifeRowSave(st, moves[i]) || // #9177
+			p.answersReflectFight(st, moves[i])
 		if !once && (p.holdsRemoval(st, moves[i]) || p.holdsThroughChip(st, moves[i], v) || p.weakPickWaits(st, moves[i], v)) {
 			// #6596 (hold_removal.go): instant removal that clears no
 			// blocker now waits for an opponent's turn. It is not this
