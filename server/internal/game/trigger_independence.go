@@ -6179,8 +6179,12 @@ func (g *Game) inducedGainItemsLocked(accs []triggerAccess) ([]*StackItem, []tri
 //     while a draw watcher's items are already being read as part of the
 //     batch (drawRowsInduced), it is refused: those were counted without
 //     its draw;
-//   - a batch that lowers the life of two or more players, or of a player
-//     it doesn't name, keeps the reactor rule's prompt.
+//   - whatever the batch does, the row can't trigger when the active
+//     player isn't an opponent of its controller or has already lost life
+//     this turn, nor when every item says whose life it changes and none
+//     lowers the active player's (#9953): it is set aside with no item;
+//   - otherwise a batch that lowers the life of two or more players, or
+//     of a player it doesn't name, keeps the reactor rule's prompt.
 //
 // It returns the items, their accesses, and the rows the reactor rule
 // sets aside.
@@ -6190,25 +6194,32 @@ func (g *Game) inducedFirstLossItemsLocked(accs []triggerAccess, drawRowsInduced
 	if g.Battlefield == nil {
 		return nil, nil, nil
 	}
+	var active uuid.UUID
+	if s := g.Turn.ActiveSeat; s >= 0 && s < len(g.Seats) && g.Seats[s] != nil {
+		active = g.Seats[s].ID
+	}
+	// opaque: an item changes a life total without saying whose. many:
+	// the batch lowers the life of two or more players. activeLoses: one
+	// of them is the active player (#9953).
 	var loser uuid.UUID
+	opaque, many, activeLoses := false, false, false
 	for i := range accs {
 		a := &accs[i]
 		if a.emits[EventChangeLife] && len(a.life) == 0 {
-			return nil, nil, nil
+			opaque = true
 		}
 		for p, dir := range a.life {
 			if dir&lifeDown == 0 {
 				continue
 			}
+			if p == active {
+				activeLoses = true
+			}
 			if loser != uuid.Nil && loser != p {
-				return nil, nil, nil
+				many = true
 			}
 			loser = p
 		}
-	}
-	var active uuid.UUID
-	if s := g.Turn.ActiveSeat; s >= 0 && s < len(g.Seats) && g.Seats[s] != nil {
-		active = g.Seats[s].ID
 	}
 	var items []*StackItem
 	var out []triggerAccess
@@ -6220,11 +6231,23 @@ func (g *Game) inducedFirstLossItemsLocked(accs []triggerAccess, drawRowsInduced
 				continue
 			}
 			row := inducedRow{c.InstanceID, t.Key}
-			if loser == uuid.Nil || loser != active || !g.IsOpponent(c.Controller, loser) || g.TurnTallyFor(loser).LifeLost > 0 {
+			// The row sees only the active player's first loss this turn,
+			// and only if that player is its controller's opponent. When
+			// that can't happen, whatever the batch does, or when every
+			// loss the batch says it causes falls on someone else, the row
+			// can't trigger (#9953: Valgavoth on its controller's own turn).
+			cannot := active == uuid.Nil || !g.IsOpponent(c.Controller, active) || g.TurnTallyFor(active).LifeLost > 0
+			if cannot || (!opaque && !activeLoses) {
 				if rows == nil {
 					rows = map[inducedRow]bool{}
 				}
 				rows[row] = true
+				continue
+			}
+			// The active opponent loses life beside another loss, or an
+			// item doesn't say whose life it changes: where the row's item
+			// lands can depend on the order, so the reactor rule asks.
+			if opaque || many {
 				continue
 			}
 			if t.State != "" || t.OptionalPrompt != nil || t.Targets != nil || t.TargetsFrom != nil || t.TargetsFromReadsBoard ||
