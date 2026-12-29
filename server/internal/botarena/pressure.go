@@ -67,6 +67,11 @@ type PressureTurn struct {
 	Removed         [][]int `json:"removed"`
 	RemovedTargeted [][]int `json:"removed_targeted"`
 	Targeted        [][]int `json:"targeted"`
+	// Creatures is the creatures each position controlled as the turn's
+	// first decision saw them, tapped or not (#10048): the board the
+	// round's attackers chose between. Records written before it was
+	// added have none.
+	Creatures []int `json:"creatures,omitempty"`
 }
 
 // PressureReport is one game's Config.Pressure record.
@@ -176,6 +181,13 @@ func (pw *pressureWatch) Observe(ev aiseat.DecisionEvent) {
 	}
 	t.Round = v.Turn.Number
 	t.Active = v.Turn.ActiveSeat
+	t.Creatures = make([]int, pw.n)
+	for i := range v.Battlefield.Cards {
+		c := &v.Battlefield.Cards[i]
+		if p, ok := pw.pos[c.Controller]; ok && strings.Contains(c.TypeLine, "Creature") {
+			t.Creatures[p]++
+		}
+	}
 	evals := pw.w.Evaluate(*v)
 	table := pw.w.Table.AssessTable(v, evals, "")
 	best := -1.0
