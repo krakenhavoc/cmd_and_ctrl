@@ -1,7 +1,10 @@
 package heuristic
 
 import (
+	"strings"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 )
 
 // held_graveyard_target.go is Config.TakeKeepsHeldGraveyardTarget
@@ -74,4 +77,30 @@ func (p *Policy) takeTakesHeldGraveyardTarget(st *state, moves []legal.Move, tak
 		}
 	}
 	return false
+}
+
+// Config.RefuseSameCopy (#10145) is the other half of the same window.
+// With the Reaper's take dropped, Lazav's copy at Copy Catchers was made
+// in the replay of seed 14010402, round 8, and then again three more
+// times in the same main phase at {2} each: Lazav was a copy of Copy
+// Catchers already, before the first of them. The row's "under_own_copy"
+// (empty_when.go) saw only a copy still on the stack. A source whose
+// type line (less the "Legendary" Lazav's copy adds), mana cost, power
+// and toughness are its graveyard pick's is a copy of it already, and
+// becoming it again changes nothing. A pumped copy fails the match and
+// keeps its price, the side that costs only {X}.
+
+// copiesAlready reports that src already has the copiable values of
+// its one graveyard pick, the name and supertype its row keeps aside.
+func (st *state) copiesAlready(src *protocol.CardView, targets []targetRef) bool {
+	if len(targets) != 1 {
+		return false
+	}
+	pick := st.graveyard[targets[0].ID]
+	if pick == nil || pick.Name == src.Name {
+		return false
+	}
+	plain := func(t string) string { return strings.TrimPrefix(t, "Legendary ") }
+	return pick.ManaCost != "" && pick.ManaCost == src.ManaCost && plain(pick.TypeLine) == plain(src.TypeLine) &&
+		pick.Power == src.Power && pick.Toughness == src.Toughness
 }

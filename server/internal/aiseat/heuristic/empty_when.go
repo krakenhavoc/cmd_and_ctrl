@@ -32,6 +32,10 @@ func (st *state) emptyRow(cfg Config, src *protocol.CardView, row *protocol.Acti
 	case "without_combat":
 		return "activate: the creature it makes can't fight this turn", st.animatesForNothing(src, cp.XValue)
 	case "under_own_copy":
+		if cfg.RefuseSameCopy && st.copiesAlready(src, cp.Targets) {
+			// #10145 (held_graveyard_target.go).
+			return "activate: it is a copy of that card already", true
+		}
 		return "activate: an earlier copy on the stack takes over", st.rowOnStack(src, row)
 	case "on_noncreature":
 		return "activate: +1/+1 counters on a noncreature", st.onlyNoncreaturePicks(cp.Targets)
