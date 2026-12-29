@@ -314,6 +314,9 @@ type state struct {
 	// keySkipsUncounterable is Config.CounterWarySkipsUncounterable
 	// (#9589, counter_wary_uncounterable.go).
 	keySkipsUncounterable bool
+	// rowEachLoss is Config.StackRowsLoseEachOpponent (#10030,
+	// stack_row_loss.go).
+	rowLossEach bool
 	// castsTheirCards is Config.CastSeesOpponentCards (#7270).
 	castsTheirCards bool
 	// splitHalfCasts is Config.SplitHalfCasts (#7879, split_half.go).
@@ -823,6 +826,8 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		doomSkipsCountered: p.cfg.DoomSkipsCounteredSpells,
 		// #9589 (counter_wary_uncounterable.go).
 		keySkipsUncounterable: p.cfg.CounterWarySkipsUncounterable,
+		// #10030 (stack_row_loss.go).
+		rowLossEach: p.cfg.StackRowsLoseEachOpponent,
 		// #9176 (doom_ward.go).
 		doomWaitsForWard:  p.cfg.DoomWaitsForWard,
 		doomReadsCounters: p.cfg.DoomReadsTargetedCounters,

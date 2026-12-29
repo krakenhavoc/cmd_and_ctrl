@@ -67,6 +67,14 @@ type StackConfig struct {
 	// (stack_life_save.go, #7087). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-nostacklifesave`.
 	LifeSaveReadsStack bool
+	// StackRowsLoseEachOpponent counts the damage and life loss to each
+	// opponent that an opponent's triggered or activated item on the
+	// stack declares (Aurelia, the Law Above's 3 at five attackers) in
+	// the life the stack takes from the bot, as a spell's already is
+	// (stack_row_loss.go, #10030). On in DefaultConfig; off in
+	// BaselineConfig and the arena's
+	// `heuristic-without:StackRowsLoseEachOpponent`.
+	StackRowsLoseEachOpponent bool
 	// PriceStackDoom prices removal at a permanent the stack already
 	// removes at nothing, and counts damage already on its way toward a
 	// damage pick's kill (stack_doom.go, #3615): the second Lightning
@@ -440,6 +448,8 @@ func stackDefaults(c *StackConfig) {
 	c.CounterOpposingShields = true
 	// #7087: and against a burn spell or drain on the stack.
 	c.LifeSaveReadsStack = true
+	// #10030: and a trigger's damage to each opponent.
+	c.StackRowsLoseEachOpponent = true
 	c.RemovalPastCounter = true
 	// #7587: an activation waits for the bot's own cheaper copy of it.
 	c.AnswerWaitsForOwnCopy = true
@@ -501,6 +511,7 @@ func stackBaseline(c *StackConfig) {
 	c.SalvageYieldsToOwnAnswer = false
 	c.CounterOpposingShields = false
 	c.LifeSaveReadsStack = false
+	c.StackRowsLoseEachOpponent = false
 	c.RemovalPastCounter = false
 	c.AnswerWaitsForOwnCopy = false
 	c.CounterReadsYield = false
