@@ -1,0 +1,147 @@
+package heuristic
+
+import (
+	"strings"
+
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
+)
+
+// stack_pain.go is #9987: the damage already on the stack at the bot,
+// read by a cast whose mana hurts it (Config.CastPainReadsStack) and by a
+// held shield before blockers (Config.ShieldReadsStackDamage).
+//
+// look24's seed 2424100 (curated table 2), turn 27, heuristic1's declare
+// attackers step: the bot was on 4 life, seven creatures attacked it, and
+// Aurelia, the Law Above's "3 damage to each opponent" was on the stack.
+// It cast Utter End at Adeline (+11.20) through City of Brass, its only
+// black source: the 1 life took it to 3 and the trigger took the rest.
+// Teferi's Protection was ranked last, "a shield with nothing to save",
+// because shieldSave reads combat damage only once blockers are declared.
+//
+//   - CastPainReadsStack: payMana pays the cast's cost from the bot's
+//     untapped sources painless first, as the auto-tapper does; each
+//     painful unit it must spend is a life (a painland's or Mana
+//     Confluence's row, or a land whose tap trigger deals damage to the
+//     bot, as City of Brass's does). When that life, with stackLossAtMe,
+//     is all the bot's life, the cast is refused like any other suicide.
+//     Which source the auto-tapper picks is its lane's; this only reads
+//     what the bot's sources leave it.
+//   - ShieldReadsStackDamage: a shield that declares `prevent` and
+//     SurvivePhasesOut (Teferi's Protection: its controller's life can't
+//     change, its permanents phase out) stops the stack's damage too.
+//     Before blockers, with the stack's damage at the bot and every
+//     attacker's combat damage at it lethal, it is worth shieldLethalSave
+//     now. A fog that declares only `prevent` may be combat-only (Holy
+//     Day; PreventsCombatDamageOnly is not on the wire), so it keeps
+//     attack_shield_hold.go's reading.
+
+// painUnits is the bot's untapped mana as payMana reads it, with every
+// unit of a source that hurts the bot marked manaPain: a row with a life
+// cost or "damage to you" (manaSourceOf), or a land with a triggered row
+// that deals damage to the bot when tapped (painfulMana's reading). A
+// source that needs mana in (a filter land) is left out.
+func (st *state) painUnits(mm manaModel) []manaUnit {
+	var out []manaUnit
+	for i := range st.view.Battlefield.Cards {
+		c := &st.view.Battlefield.Cards[i]
+		if c.Controller != st.me || c.Tapped {
+			continue
+		}
+		src, ok := manaSourceOf(c, mm)
+		if !ok || src.input > 0 || (isCreature(c) && c.ActivationSick()) {
+			continue
+		}
+		hurts := false
+		for _, r := range c.AbilityRows {
+			hurts = hurts || isLand(c) && r.Kind == "triggered" && strings.Contains(strings.ToLower(r.Label), "damage to you")
+		}
+		for _, u := range src.units {
+			if hurts {
+				u |= manaPain
+			}
+			out = append(out, u)
+		}
+	}
+	return out
+}
+
+func painCount(units []manaUnit) int {
+	n := 0
+	for _, u := range units {
+		if u&manaPain != 0 {
+			n++
+		}
+	}
+	return n
+}
+
+// castPainLoss is the life m's mana costs the bot: the painful units
+// payMana must spend on its cost. Zero when the switch is off, when the
+// cost can't be read, or when the bot's sources can't pay it.
+func (p *Policy) castPainLoss(st *state, m legal.Move) int {
+	if !p.cfg.CastPainReadsStack || m.Kind != legal.KindCast || st.view == nil || st.myEval == nil || st.myEval.CantLoseLife {
+		return 0
+	}
+	cp := decode[castParams](m.Params)
+	card := st.castCard(cp)
+	if card == nil {
+		return 0
+	}
+	cost, ok := st.planCastCost(m, card, cp)
+	if !ok || cost.total() == 0 {
+		return 0
+	}
+	units := st.painUnits(p.manaModel(st))
+	before := painCount(units)
+	if before == 0 {
+		return 0
+	}
+	left, ok := payMana(units, cost, nil)
+	if !ok {
+		return 0
+	}
+	return before - painCount(left)
+}
+
+// chargeCastPainOnStack refuses m's cast when the life its mana costs,
+// with the damage to the bot already on the stack, is all the bot's life.
+func (p *Policy) chargeCastPainOnStack(st *state, m legal.Move, v float64, reason string) (float64, string) {
+	n := p.castPainLoss(st, m)
+	if n <= 0 {
+		return v, reason
+	}
+	if n+st.stackLossAtMe() >= st.myEval.Life {
+		return suicideValue, "cast declined: the life its mana costs, with the damage on the stack, takes the bot's last life"
+	}
+	return v, reason
+}
+
+// shieldStackLethal is what a shield that stops all damage to the bot
+// saves before blockers when the stack's damage at the bot and the
+// attack as declared kill it: shieldLethalSave, less what shieldSave has
+// already counted. Zero otherwise.
+func (p *Policy) shieldStackLethal(st *state, pv *protocol.PurposeView, saved float64) (float64, string) {
+	if !p.cfg.ShieldReadsStackDamage || pv == nil || !pv.Declares("prevent") || !pv.SurvivePhasesOut ||
+		saved >= shieldLethalSave || st.myEval == nil || st.myEval.CantLoseLife {
+		return 0, ""
+	}
+	loss := st.stackLossAtMe()
+	if loss <= 0 {
+		return 0, ""
+	}
+	dmg := 0
+	if !st.myTurn {
+		twice := st.damageToMeFactor()
+		for i := range st.view.Battlefield.Cards {
+			a := &st.view.Battlefield.Cards[i]
+			if st.atUs(a.AttackingTarget) {
+				dmg += max(combatDamage(a), 0) * twice
+			}
+		}
+	}
+	if loss+dmg < st.myEval.Life {
+		return 0, ""
+	}
+	return shieldLethalSave - saved, ", shield: the damage on the stack and the attack kill me"
+}

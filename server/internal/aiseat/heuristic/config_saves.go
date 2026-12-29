@@ -9,6 +9,13 @@ type SaveConfig struct {
 	// value. On in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-noholdup`.
 	PriceShieldSaves bool
+	// ShieldReadsStackDamage prices a shield that declares `prevent` and
+	// SurvivePhasesOut (Teferi's Protection) at shieldLethalSave before
+	// blockers when the damage to the bot on the stack, with the
+	// attack's combat damage as declared, kills it (stack_pain.go,
+	// #9987). On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:ShieldReadsStackDamage`.
+	ShieldReadsStackDamage bool
 	// ShieldSavesCombatDeaths prices a shield spell that declares
 	// `survive`, once blockers are declared, by the bot's creatures the
 	// combat damage would kill (shield_combat_deaths.go, #8204). On in
@@ -467,6 +474,8 @@ func saveDefaults(c *SaveConfig) {
 	// #6596: a shield is priced by its save, and the main phase keeps
 	// mana open for an instant worth more on the opponents' turns.
 	c.PriceShieldSaves = true
+	// #9987: and before blockers, by the stack's damage and the attack.
+	c.ShieldReadsStackDamage = true
 	// #8204: and by the creatures combat would kill.
 	c.ShieldSavesCombatDeaths = true
 	c.SaveRowsSaveCombatDeaths = true
@@ -551,6 +560,7 @@ func saveBaseline(c *SaveConfig) {
 	c.WardReadsLostGrant = false
 	c.ShieldsStand = false
 	c.PriceShieldSaves = false
+	c.ShieldReadsStackDamage = false
 	c.ShieldSavesCombatDeaths = false
 	c.SaveRowsSaveCombatDeaths = false
 	c.ShieldsTakeTeamTricks = false

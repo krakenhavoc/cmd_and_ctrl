@@ -178,6 +178,12 @@ func (p *Policy) shieldSave(st *state, card *protocol.CardView, cp castParams) (
 			}
 		}
 	}
+	// #9987 (stack_pain.go): before blockers, the stack's damage and the
+	// attack as declared.
+	if sv, w := p.shieldStackLethal(st, pv, saved); sv > 0 {
+		saved += sv
+		why += w
+	}
 	return saved, why
 }
 
