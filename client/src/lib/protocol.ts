@@ -1799,6 +1799,11 @@ export interface LogEvent {
   target?: string;
   // Signed / counting payload: life delta, damage dealt, cards drawn.
   amount?: number;
+  // #10167: on an `eliminated` entry, the life the player ended on,
+  // negative included (CR 119.3), the team's shared total at a Two-Headed
+  // Giant table. Present at 0 too; absent on an entry from a server that
+  // predates the field.
+  final_life?: number;
   // #4442: on a `counters` entry, the signed change (+2 for two put on,
   // -1 for one taken off), where `amount` is the count after it. Redacted
   // with `amount`. Absent (0) on every other kind, and on an entry from a

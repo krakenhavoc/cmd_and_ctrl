@@ -20,6 +20,7 @@
 // stone on the panel.
 
 import type { FinalBoardView, GameView, LogEvent, PlayerView } from "./protocol";
+import { sharesTeamLife } from "./teams";
 
 // ---- Which seats left ----
 
@@ -223,4 +224,31 @@ export function tombstoneCommanders(view: GameView, seat: PlayerView): string[] 
 /** The commanders as one line: "A", "A & B". */
 export function commanderLine(names: readonly string[]): string {
   return names.join(" & ");
+}
+
+// ---- The life they ended on (#10167) ----
+
+/**
+ * A life total for a player to read: a negative one with a true minus
+ * sign (U+2212), "−7", as the server's log line writes it.
+ */
+export function formatLife(n: number): string {
+  return n < 0 ? `\u2212${-n}` : String(n);
+}
+
+/**
+ * The life an eliminated seat ended on, negative included: life can go
+ * below 0 (CR 119.3) and the player loses when the state-based actions
+ * next look (CR 704.5a), so a hit for 10 at 3 life ends them on −7. The
+ * server keeps that number on the seat. At a Two-Headed Giant table it is
+ * the team's shared total (CR 810.4). Null for a seat still in the game,
+ * whose life is the live chip's.
+ */
+export function finalLife(view: Pick<GameView, "teams">, seat: PlayerView): number | null {
+  if (seat.eliminated !== true) return null;
+  if (sharesTeamLife(view.teams, seat)) {
+    const t = view.teams?.find((tv) => tv.team === seat.team);
+    if (t) return t.life;
+  }
+  return typeof seat.life === "number" ? seat.life : null;
 }

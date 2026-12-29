@@ -52,6 +52,7 @@
   import { presenceChip, standInSinceText } from "../../away";
   import { voiceSeatBadge, voiceSeats } from "../../voiceRoom";
   import { L } from "../../labels";
+  import { formatLife } from "../../elimination";
   import { teamColor, type InfluenceMark, type StarMark } from "../../teams";
   import { freeStickerCount, sheetsTitle, ticketCostText } from "../../stickers";
 
@@ -618,6 +619,17 @@
                 changeLife(1);
               }}>+</button
             >
+          </span>
+        {:else if seat.eliminated}
+          <!-- #10167: the life they ended on, negative included, set apart
+               as final. -->
+          <span
+            class="life-chip readonly final"
+            class:below={seat.life < 0}
+            title={L.finalLife(formatLife(seat.life))}
+            data-final-life={seat.life}
+          >
+            <span class="life">{formatLife(seat.life)}</span>
           </span>
         {:else}
           <span class="life-chip readonly">
@@ -1259,6 +1271,17 @@
       rgba(6, 10, 22, 0.92);
     border: 1px solid rgba(255, 255, 255, 0.1);
     box-shadow: 0 3px 10px rgba(0, 0, 0, 0.5);
+  }
+  /* #10167: an eliminated seat's life is the number it ended on: dimmed
+     as no longer live, below zero in the damage red. */
+  .life-chip.final {
+    opacity: 0.85;
+  }
+  .life-chip.final .life {
+    color: var(--fg-muted);
+  }
+  .life-chip.final.below .life {
+    color: var(--danger);
   }
   .life-chip.readonly {
     padding: 2px 10px;

@@ -2753,6 +2753,7 @@ delayedTriggers[].copiesSpell.item.trigger.Event.exiled_with_ability.name	string
 delayedTriggers[].copiesSpell.item.trigger.Event.exiled_with_ability.ref	string
 delayedTriggers[].copiesSpell.item.trigger.Event.exiled_with_ability.slot	string
 delayedTriggers[].copiesSpell.item.trigger.Event.explore_revealed	custom(uuid.UUID)
+delayedTriggers[].copiesSpell.item.trigger.Event.final_life	number:int
 delayedTriggers[].copiesSpell.item.trigger.Event.from_radiation	bool
 delayedTriggers[].copiesSpell.item.trigger.Event.kind	string
 delayedTriggers[].copiesSpell.item.trigger.Event.label	string
@@ -4170,6 +4171,7 @@ events[].exiled_with_ability.name	string
 events[].exiled_with_ability.ref	string
 events[].exiled_with_ability.slot	string
 events[].explore_revealed	custom(uuid.UUID)
+events[].final_life	number:int
 events[].from_radiation	bool
 events[].kind	string
 events[].label	string
@@ -5858,6 +5860,7 @@ followUpParks[].then.asked.trigger.Event.exiled_with_ability.name	string
 followUpParks[].then.asked.trigger.Event.exiled_with_ability.ref	string
 followUpParks[].then.asked.trigger.Event.exiled_with_ability.slot	string
 followUpParks[].then.asked.trigger.Event.explore_revealed	custom(uuid.UUID)
+followUpParks[].then.asked.trigger.Event.final_life	number:int
 followUpParks[].then.asked.trigger.Event.from_radiation	bool
 followUpParks[].then.asked.trigger.Event.kind	string
 followUpParks[].then.asked.trigger.Event.label	string
@@ -6754,6 +6757,7 @@ frozenEntries[].event.counterTail.then.asked.trigger.Event.exiled_with_ability.n
 frozenEntries[].event.counterTail.then.asked.trigger.Event.exiled_with_ability.ref	string
 frozenEntries[].event.counterTail.then.asked.trigger.Event.exiled_with_ability.slot	string
 frozenEntries[].event.counterTail.then.asked.trigger.Event.explore_revealed	custom(uuid.UUID)
+frozenEntries[].event.counterTail.then.asked.trigger.Event.final_life	number:int
 frozenEntries[].event.counterTail.then.asked.trigger.Event.from_radiation	bool
 frozenEntries[].event.counterTail.then.asked.trigger.Event.kind	string
 frozenEntries[].event.counterTail.then.asked.trigger.Event.label	string
@@ -7621,6 +7625,7 @@ frozenEntries[].event.damageTail.each.each.asked.trigger.Event.exiled_with_abili
 frozenEntries[].event.damageTail.each.each.asked.trigger.Event.exiled_with_ability.ref	string
 frozenEntries[].event.damageTail.each.each.asked.trigger.Event.exiled_with_ability.slot	string
 frozenEntries[].event.damageTail.each.each.asked.trigger.Event.explore_revealed	custom(uuid.UUID)
+frozenEntries[].event.damageTail.each.each.asked.trigger.Event.final_life	number:int
 frozenEntries[].event.damageTail.each.each.asked.trigger.Event.from_radiation	bool
 frozenEntries[].event.damageTail.each.each.asked.trigger.Event.kind	string
 frozenEntries[].event.damageTail.each.each.asked.trigger.Event.label	string
@@ -8479,6 +8484,7 @@ frozenEntries[].event.damageTail.each.then.asked.trigger.Event.exiled_with_abili
 frozenEntries[].event.damageTail.each.then.asked.trigger.Event.exiled_with_ability.ref	string
 frozenEntries[].event.damageTail.each.then.asked.trigger.Event.exiled_with_ability.slot	string
 frozenEntries[].event.damageTail.each.then.asked.trigger.Event.explore_revealed	custom(uuid.UUID)
+frozenEntries[].event.damageTail.each.then.asked.trigger.Event.final_life	number:int
 frozenEntries[].event.damageTail.each.then.asked.trigger.Event.from_radiation	bool
 frozenEntries[].event.damageTail.each.then.asked.trigger.Event.kind	string
 frozenEntries[].event.damageTail.each.then.asked.trigger.Event.label	string
@@ -9751,6 +9757,7 @@ frozenEntries[].event.damageTail.then.asked.trigger.Event.exiled_with_ability.na
 frozenEntries[].event.damageTail.then.asked.trigger.Event.exiled_with_ability.ref	string
 frozenEntries[].event.damageTail.then.asked.trigger.Event.exiled_with_ability.slot	string
 frozenEntries[].event.damageTail.then.asked.trigger.Event.explore_revealed	custom(uuid.UUID)
+frozenEntries[].event.damageTail.then.asked.trigger.Event.final_life	number:int
 frozenEntries[].event.damageTail.then.asked.trigger.Event.from_radiation	bool
 frozenEntries[].event.damageTail.then.asked.trigger.Event.kind	string
 frozenEntries[].event.damageTail.then.asked.trigger.Event.label	string
@@ -10793,6 +10800,7 @@ frozenEntries[].event.entryTail.batch.discard.legs.then.asked.trigger.Event.exil
 frozenEntries[].event.entryTail.batch.discard.legs.then.asked.trigger.Event.exiled_with_ability.ref	string
 frozenEntries[].event.entryTail.batch.discard.legs.then.asked.trigger.Event.exiled_with_ability.slot	string
 frozenEntries[].event.entryTail.batch.discard.legs.then.asked.trigger.Event.explore_revealed	custom(uuid.UUID)
+frozenEntries[].event.entryTail.batch.discard.legs.then.asked.trigger.Event.final_life	number:int
 frozenEntries[].event.entryTail.batch.discard.legs.then.asked.trigger.Event.from_radiation	bool
 frozenEntries[].event.entryTail.batch.discard.legs.then.asked.trigger.Event.kind	string
 frozenEntries[].event.entryTail.batch.discard.legs.then.asked.trigger.Event.label	string
@@ -11746,6 +11754,7 @@ frozenEntries[].event.entryTail.batch.then.asked.trigger.Event.exiled_with_abili
 frozenEntries[].event.entryTail.batch.then.asked.trigger.Event.exiled_with_ability.ref	string
 frozenEntries[].event.entryTail.batch.then.asked.trigger.Event.exiled_with_ability.slot	string
 frozenEntries[].event.entryTail.batch.then.asked.trigger.Event.explore_revealed	custom(uuid.UUID)
+frozenEntries[].event.entryTail.batch.then.asked.trigger.Event.final_life	number:int
 frozenEntries[].event.entryTail.batch.then.asked.trigger.Event.from_radiation	bool
 frozenEntries[].event.entryTail.batch.then.asked.trigger.Event.kind	string
 frozenEntries[].event.entryTail.batch.then.asked.trigger.Event.label	string
@@ -12604,6 +12613,7 @@ frozenEntries[].event.entryTail.keyed.asked.trigger.Event.exiled_with_ability.na
 frozenEntries[].event.entryTail.keyed.asked.trigger.Event.exiled_with_ability.ref	string
 frozenEntries[].event.entryTail.keyed.asked.trigger.Event.exiled_with_ability.slot	string
 frozenEntries[].event.entryTail.keyed.asked.trigger.Event.explore_revealed	custom(uuid.UUID)
+frozenEntries[].event.entryTail.keyed.asked.trigger.Event.final_life	number:int
 frozenEntries[].event.entryTail.keyed.asked.trigger.Event.from_radiation	bool
 frozenEntries[].event.entryTail.keyed.asked.trigger.Event.kind	string
 frozenEntries[].event.entryTail.keyed.asked.trigger.Event.label	string
@@ -13500,6 +13510,7 @@ frozenEntries[].event.entryTail.search.spec.thenTail.asked.trigger.Event.exiled_
 frozenEntries[].event.entryTail.search.spec.thenTail.asked.trigger.Event.exiled_with_ability.ref	string
 frozenEntries[].event.entryTail.search.spec.thenTail.asked.trigger.Event.exiled_with_ability.slot	string
 frozenEntries[].event.entryTail.search.spec.thenTail.asked.trigger.Event.explore_revealed	custom(uuid.UUID)
+frozenEntries[].event.entryTail.search.spec.thenTail.asked.trigger.Event.final_life	number:int
 frozenEntries[].event.entryTail.search.spec.thenTail.asked.trigger.Event.from_radiation	bool
 frozenEntries[].event.entryTail.search.spec.thenTail.asked.trigger.Event.kind	string
 frozenEntries[].event.entryTail.search.spec.thenTail.asked.trigger.Event.label	string
@@ -14380,6 +14391,7 @@ frozenEntries[].event.entryTail.tokens.then.asked.trigger.Event.exiled_with_abil
 frozenEntries[].event.entryTail.tokens.then.asked.trigger.Event.exiled_with_ability.ref	string
 frozenEntries[].event.entryTail.tokens.then.asked.trigger.Event.exiled_with_ability.slot	string
 frozenEntries[].event.entryTail.tokens.then.asked.trigger.Event.explore_revealed	custom(uuid.UUID)
+frozenEntries[].event.entryTail.tokens.then.asked.trigger.Event.final_life	number:int
 frozenEntries[].event.entryTail.tokens.then.asked.trigger.Event.from_radiation	bool
 frozenEntries[].event.entryTail.tokens.then.asked.trigger.Event.kind	string
 frozenEntries[].event.entryTail.tokens.then.asked.trigger.Event.label	string
@@ -16427,6 +16439,7 @@ frozenEntries[].event.keywordActionTail.then.asked.trigger.Event.exiled_with_abi
 frozenEntries[].event.keywordActionTail.then.asked.trigger.Event.exiled_with_ability.ref	string
 frozenEntries[].event.keywordActionTail.then.asked.trigger.Event.exiled_with_ability.slot	string
 frozenEntries[].event.keywordActionTail.then.asked.trigger.Event.explore_revealed	custom(uuid.UUID)
+frozenEntries[].event.keywordActionTail.then.asked.trigger.Event.final_life	number:int
 frozenEntries[].event.keywordActionTail.then.asked.trigger.Event.from_radiation	bool
 frozenEntries[].event.keywordActionTail.then.asked.trigger.Event.kind	string
 frozenEntries[].event.keywordActionTail.then.asked.trigger.Event.label	string
@@ -17314,6 +17327,7 @@ frozenEntries[].event.lifeTail.each.then.asked.trigger.Event.exiled_with_ability
 frozenEntries[].event.lifeTail.each.then.asked.trigger.Event.exiled_with_ability.ref	string
 frozenEntries[].event.lifeTail.each.then.asked.trigger.Event.exiled_with_ability.slot	string
 frozenEntries[].event.lifeTail.each.then.asked.trigger.Event.explore_revealed	custom(uuid.UUID)
+frozenEntries[].event.lifeTail.each.then.asked.trigger.Event.final_life	number:int
 frozenEntries[].event.lifeTail.each.then.asked.trigger.Event.from_radiation	bool
 frozenEntries[].event.lifeTail.each.then.asked.trigger.Event.kind	string
 frozenEntries[].event.lifeTail.each.then.asked.trigger.Event.label	string
@@ -18175,6 +18189,7 @@ frozenEntries[].event.lifeTail.then.asked.trigger.Event.exiled_with_ability.name
 frozenEntries[].event.lifeTail.then.asked.trigger.Event.exiled_with_ability.ref	string
 frozenEntries[].event.lifeTail.then.asked.trigger.Event.exiled_with_ability.slot	string
 frozenEntries[].event.lifeTail.then.asked.trigger.Event.explore_revealed	custom(uuid.UUID)
+frozenEntries[].event.lifeTail.then.asked.trigger.Event.final_life	number:int
 frozenEntries[].event.lifeTail.then.asked.trigger.Event.from_radiation	bool
 frozenEntries[].event.lifeTail.then.asked.trigger.Event.kind	string
 frozenEntries[].event.lifeTail.then.asked.trigger.Event.label	string
@@ -21334,6 +21349,7 @@ frozenEntries[].event.millTail.run.then.asked.trigger.Event.exiled_with_ability.
 frozenEntries[].event.millTail.run.then.asked.trigger.Event.exiled_with_ability.ref	string
 frozenEntries[].event.millTail.run.then.asked.trigger.Event.exiled_with_ability.slot	string
 frozenEntries[].event.millTail.run.then.asked.trigger.Event.explore_revealed	custom(uuid.UUID)
+frozenEntries[].event.millTail.run.then.asked.trigger.Event.final_life	number:int
 frozenEntries[].event.millTail.run.then.asked.trigger.Event.from_radiation	bool
 frozenEntries[].event.millTail.run.then.asked.trigger.Event.kind	string
 frozenEntries[].event.millTail.run.then.asked.trigger.Event.label	string
@@ -22190,6 +22206,7 @@ frozenEntries[].event.millTail.then.asked.trigger.Event.exiled_with_ability.name
 frozenEntries[].event.millTail.then.asked.trigger.Event.exiled_with_ability.ref	string
 frozenEntries[].event.millTail.then.asked.trigger.Event.exiled_with_ability.slot	string
 frozenEntries[].event.millTail.then.asked.trigger.Event.explore_revealed	custom(uuid.UUID)
+frozenEntries[].event.millTail.then.asked.trigger.Event.final_life	number:int
 frozenEntries[].event.millTail.then.asked.trigger.Event.from_radiation	bool
 frozenEntries[].event.millTail.then.asked.trigger.Event.kind	string
 frozenEntries[].event.millTail.then.asked.trigger.Event.label	string
@@ -23718,6 +23735,7 @@ frozenEntries[].event.stackItem.trigger.Event.exiled_with_ability.name	string
 frozenEntries[].event.stackItem.trigger.Event.exiled_with_ability.ref	string
 frozenEntries[].event.stackItem.trigger.Event.exiled_with_ability.slot	string
 frozenEntries[].event.stackItem.trigger.Event.explore_revealed	custom(uuid.UUID)
+frozenEntries[].event.stackItem.trigger.Event.final_life	number:int
 frozenEntries[].event.stackItem.trigger.Event.from_radiation	bool
 frozenEntries[].event.stackItem.trigger.Event.kind	string
 frozenEntries[].event.stackItem.trigger.Event.label	string
@@ -25113,6 +25131,7 @@ frozenEntries[].event.tokenTail.then.asked.trigger.Event.exiled_with_ability.nam
 frozenEntries[].event.tokenTail.then.asked.trigger.Event.exiled_with_ability.ref	string
 frozenEntries[].event.tokenTail.then.asked.trigger.Event.exiled_with_ability.slot	string
 frozenEntries[].event.tokenTail.then.asked.trigger.Event.explore_revealed	custom(uuid.UUID)
+frozenEntries[].event.tokenTail.then.asked.trigger.Event.final_life	number:int
 frozenEntries[].event.tokenTail.then.asked.trigger.Event.from_radiation	bool
 frozenEntries[].event.tokenTail.then.asked.trigger.Event.kind	string
 frozenEntries[].event.tokenTail.then.asked.trigger.Event.label	string
@@ -29448,6 +29467,7 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.exiled_w
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.exiled_with_ability.ref	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.exiled_with_ability.slot	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.explore_revealed	custom(uuid.UUID)
+frozenEntries[].event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.final_life	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.from_radiation	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.kind	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.label	string
@@ -30344,6 +30364,7 @@ frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.ex
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.exiled_with_ability.ref	string
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.exiled_with_ability.slot	string
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.explore_revealed	custom(uuid.UUID)
+frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.final_life	number:int
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.from_radiation	bool
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.kind	string
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.label	string
@@ -31200,6 +31221,7 @@ frozenEntries[].event.zoneRoute.batchLegs.then.asked.trigger.Event.exiled_with_a
 frozenEntries[].event.zoneRoute.batchLegs.then.asked.trigger.Event.exiled_with_ability.ref	string
 frozenEntries[].event.zoneRoute.batchLegs.then.asked.trigger.Event.exiled_with_ability.slot	string
 frozenEntries[].event.zoneRoute.batchLegs.then.asked.trigger.Event.explore_revealed	custom(uuid.UUID)
+frozenEntries[].event.zoneRoute.batchLegs.then.asked.trigger.Event.final_life	number:int
 frozenEntries[].event.zoneRoute.batchLegs.then.asked.trigger.Event.from_radiation	bool
 frozenEntries[].event.zoneRoute.batchLegs.then.asked.trigger.Event.kind	string
 frozenEntries[].event.zoneRoute.batchLegs.then.asked.trigger.Event.label	string
@@ -32076,6 +32098,7 @@ frozenEntries[].event.zoneRoute.discardLegs.then.asked.trigger.Event.exiled_with
 frozenEntries[].event.zoneRoute.discardLegs.then.asked.trigger.Event.exiled_with_ability.ref	string
 frozenEntries[].event.zoneRoute.discardLegs.then.asked.trigger.Event.exiled_with_ability.slot	string
 frozenEntries[].event.zoneRoute.discardLegs.then.asked.trigger.Event.explore_revealed	custom(uuid.UUID)
+frozenEntries[].event.zoneRoute.discardLegs.then.asked.trigger.Event.final_life	number:int
 frozenEntries[].event.zoneRoute.discardLegs.then.asked.trigger.Event.from_radiation	bool
 frozenEntries[].event.zoneRoute.discardLegs.then.asked.trigger.Event.kind	string
 frozenEntries[].event.zoneRoute.discardLegs.then.asked.trigger.Event.label	string
@@ -33056,6 +33079,7 @@ frozenEntries[].event.zoneRoute.faceDownLegs.then.asked.trigger.Event.exiled_wit
 frozenEntries[].event.zoneRoute.faceDownLegs.then.asked.trigger.Event.exiled_with_ability.ref	string
 frozenEntries[].event.zoneRoute.faceDownLegs.then.asked.trigger.Event.exiled_with_ability.slot	string
 frozenEntries[].event.zoneRoute.faceDownLegs.then.asked.trigger.Event.explore_revealed	custom(uuid.UUID)
+frozenEntries[].event.zoneRoute.faceDownLegs.then.asked.trigger.Event.final_life	number:int
 frozenEntries[].event.zoneRoute.faceDownLegs.then.asked.trigger.Event.from_radiation	bool
 frozenEntries[].event.zoneRoute.faceDownLegs.then.asked.trigger.Event.kind	string
 frozenEntries[].event.zoneRoute.faceDownLegs.then.asked.trigger.Event.label	string
@@ -35748,6 +35772,7 @@ lastKnownAbilities[].item.trigger.Event.exiled_with_ability.name	string
 lastKnownAbilities[].item.trigger.Event.exiled_with_ability.ref	string
 lastKnownAbilities[].item.trigger.Event.exiled_with_ability.slot	string
 lastKnownAbilities[].item.trigger.Event.explore_revealed	custom(uuid.UUID)
+lastKnownAbilities[].item.trigger.Event.final_life	number:int
 lastKnownAbilities[].item.trigger.Event.from_radiation	bool
 lastKnownAbilities[].item.trigger.Event.kind	string
 lastKnownAbilities[].item.trigger.Event.label	string
@@ -38317,6 +38342,7 @@ lastKnownStack[].item.trigger.Event.exiled_with_ability.name	string
 lastKnownStack[].item.trigger.Event.exiled_with_ability.ref	string
 lastKnownStack[].item.trigger.Event.exiled_with_ability.slot	string
 lastKnownStack[].item.trigger.Event.explore_revealed	custom(uuid.UUID)
+lastKnownStack[].item.trigger.Event.final_life	number:int
 lastKnownStack[].item.trigger.Event.from_radiation	bool
 lastKnownStack[].item.trigger.Event.kind	string
 lastKnownStack[].item.trigger.Event.label	string
@@ -42187,6 +42213,7 @@ movesAwaitingTokens[].counterTail.then.asked.trigger.Event.exiled_with_ability.n
 movesAwaitingTokens[].counterTail.then.asked.trigger.Event.exiled_with_ability.ref	string
 movesAwaitingTokens[].counterTail.then.asked.trigger.Event.exiled_with_ability.slot	string
 movesAwaitingTokens[].counterTail.then.asked.trigger.Event.explore_revealed	custom(uuid.UUID)
+movesAwaitingTokens[].counterTail.then.asked.trigger.Event.final_life	number:int
 movesAwaitingTokens[].counterTail.then.asked.trigger.Event.from_radiation	bool
 movesAwaitingTokens[].counterTail.then.asked.trigger.Event.kind	string
 movesAwaitingTokens[].counterTail.then.asked.trigger.Event.label	string
@@ -43054,6 +43081,7 @@ movesAwaitingTokens[].damageTail.each.each.asked.trigger.Event.exiled_with_abili
 movesAwaitingTokens[].damageTail.each.each.asked.trigger.Event.exiled_with_ability.ref	string
 movesAwaitingTokens[].damageTail.each.each.asked.trigger.Event.exiled_with_ability.slot	string
 movesAwaitingTokens[].damageTail.each.each.asked.trigger.Event.explore_revealed	custom(uuid.UUID)
+movesAwaitingTokens[].damageTail.each.each.asked.trigger.Event.final_life	number:int
 movesAwaitingTokens[].damageTail.each.each.asked.trigger.Event.from_radiation	bool
 movesAwaitingTokens[].damageTail.each.each.asked.trigger.Event.kind	string
 movesAwaitingTokens[].damageTail.each.each.asked.trigger.Event.label	string
@@ -43912,6 +43940,7 @@ movesAwaitingTokens[].damageTail.each.then.asked.trigger.Event.exiled_with_abili
 movesAwaitingTokens[].damageTail.each.then.asked.trigger.Event.exiled_with_ability.ref	string
 movesAwaitingTokens[].damageTail.each.then.asked.trigger.Event.exiled_with_ability.slot	string
 movesAwaitingTokens[].damageTail.each.then.asked.trigger.Event.explore_revealed	custom(uuid.UUID)
+movesAwaitingTokens[].damageTail.each.then.asked.trigger.Event.final_life	number:int
 movesAwaitingTokens[].damageTail.each.then.asked.trigger.Event.from_radiation	bool
 movesAwaitingTokens[].damageTail.each.then.asked.trigger.Event.kind	string
 movesAwaitingTokens[].damageTail.each.then.asked.trigger.Event.label	string
@@ -45184,6 +45213,7 @@ movesAwaitingTokens[].damageTail.then.asked.trigger.Event.exiled_with_ability.na
 movesAwaitingTokens[].damageTail.then.asked.trigger.Event.exiled_with_ability.ref	string
 movesAwaitingTokens[].damageTail.then.asked.trigger.Event.exiled_with_ability.slot	string
 movesAwaitingTokens[].damageTail.then.asked.trigger.Event.explore_revealed	custom(uuid.UUID)
+movesAwaitingTokens[].damageTail.then.asked.trigger.Event.final_life	number:int
 movesAwaitingTokens[].damageTail.then.asked.trigger.Event.from_radiation	bool
 movesAwaitingTokens[].damageTail.then.asked.trigger.Event.kind	string
 movesAwaitingTokens[].damageTail.then.asked.trigger.Event.label	string
@@ -46226,6 +46256,7 @@ movesAwaitingTokens[].entryTail.batch.discard.legs.then.asked.trigger.Event.exil
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.asked.trigger.Event.exiled_with_ability.ref	string
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.asked.trigger.Event.exiled_with_ability.slot	string
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.asked.trigger.Event.explore_revealed	custom(uuid.UUID)
+movesAwaitingTokens[].entryTail.batch.discard.legs.then.asked.trigger.Event.final_life	number:int
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.asked.trigger.Event.from_radiation	bool
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.asked.trigger.Event.kind	string
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.asked.trigger.Event.label	string
@@ -47179,6 +47210,7 @@ movesAwaitingTokens[].entryTail.batch.then.asked.trigger.Event.exiled_with_abili
 movesAwaitingTokens[].entryTail.batch.then.asked.trigger.Event.exiled_with_ability.ref	string
 movesAwaitingTokens[].entryTail.batch.then.asked.trigger.Event.exiled_with_ability.slot	string
 movesAwaitingTokens[].entryTail.batch.then.asked.trigger.Event.explore_revealed	custom(uuid.UUID)
+movesAwaitingTokens[].entryTail.batch.then.asked.trigger.Event.final_life	number:int
 movesAwaitingTokens[].entryTail.batch.then.asked.trigger.Event.from_radiation	bool
 movesAwaitingTokens[].entryTail.batch.then.asked.trigger.Event.kind	string
 movesAwaitingTokens[].entryTail.batch.then.asked.trigger.Event.label	string
@@ -48037,6 +48069,7 @@ movesAwaitingTokens[].entryTail.keyed.asked.trigger.Event.exiled_with_ability.na
 movesAwaitingTokens[].entryTail.keyed.asked.trigger.Event.exiled_with_ability.ref	string
 movesAwaitingTokens[].entryTail.keyed.asked.trigger.Event.exiled_with_ability.slot	string
 movesAwaitingTokens[].entryTail.keyed.asked.trigger.Event.explore_revealed	custom(uuid.UUID)
+movesAwaitingTokens[].entryTail.keyed.asked.trigger.Event.final_life	number:int
 movesAwaitingTokens[].entryTail.keyed.asked.trigger.Event.from_radiation	bool
 movesAwaitingTokens[].entryTail.keyed.asked.trigger.Event.kind	string
 movesAwaitingTokens[].entryTail.keyed.asked.trigger.Event.label	string
@@ -48933,6 +48966,7 @@ movesAwaitingTokens[].entryTail.search.spec.thenTail.asked.trigger.Event.exiled_
 movesAwaitingTokens[].entryTail.search.spec.thenTail.asked.trigger.Event.exiled_with_ability.ref	string
 movesAwaitingTokens[].entryTail.search.spec.thenTail.asked.trigger.Event.exiled_with_ability.slot	string
 movesAwaitingTokens[].entryTail.search.spec.thenTail.asked.trigger.Event.explore_revealed	custom(uuid.UUID)
+movesAwaitingTokens[].entryTail.search.spec.thenTail.asked.trigger.Event.final_life	number:int
 movesAwaitingTokens[].entryTail.search.spec.thenTail.asked.trigger.Event.from_radiation	bool
 movesAwaitingTokens[].entryTail.search.spec.thenTail.asked.trigger.Event.kind	string
 movesAwaitingTokens[].entryTail.search.spec.thenTail.asked.trigger.Event.label	string
@@ -49813,6 +49847,7 @@ movesAwaitingTokens[].entryTail.tokens.then.asked.trigger.Event.exiled_with_abil
 movesAwaitingTokens[].entryTail.tokens.then.asked.trigger.Event.exiled_with_ability.ref	string
 movesAwaitingTokens[].entryTail.tokens.then.asked.trigger.Event.exiled_with_ability.slot	string
 movesAwaitingTokens[].entryTail.tokens.then.asked.trigger.Event.explore_revealed	custom(uuid.UUID)
+movesAwaitingTokens[].entryTail.tokens.then.asked.trigger.Event.final_life	number:int
 movesAwaitingTokens[].entryTail.tokens.then.asked.trigger.Event.from_radiation	bool
 movesAwaitingTokens[].entryTail.tokens.then.asked.trigger.Event.kind	string
 movesAwaitingTokens[].entryTail.tokens.then.asked.trigger.Event.label	string
@@ -51860,6 +51895,7 @@ movesAwaitingTokens[].keywordActionTail.then.asked.trigger.Event.exiled_with_abi
 movesAwaitingTokens[].keywordActionTail.then.asked.trigger.Event.exiled_with_ability.ref	string
 movesAwaitingTokens[].keywordActionTail.then.asked.trigger.Event.exiled_with_ability.slot	string
 movesAwaitingTokens[].keywordActionTail.then.asked.trigger.Event.explore_revealed	custom(uuid.UUID)
+movesAwaitingTokens[].keywordActionTail.then.asked.trigger.Event.final_life	number:int
 movesAwaitingTokens[].keywordActionTail.then.asked.trigger.Event.from_radiation	bool
 movesAwaitingTokens[].keywordActionTail.then.asked.trigger.Event.kind	string
 movesAwaitingTokens[].keywordActionTail.then.asked.trigger.Event.label	string
@@ -52747,6 +52783,7 @@ movesAwaitingTokens[].lifeTail.each.then.asked.trigger.Event.exiled_with_ability
 movesAwaitingTokens[].lifeTail.each.then.asked.trigger.Event.exiled_with_ability.ref	string
 movesAwaitingTokens[].lifeTail.each.then.asked.trigger.Event.exiled_with_ability.slot	string
 movesAwaitingTokens[].lifeTail.each.then.asked.trigger.Event.explore_revealed	custom(uuid.UUID)
+movesAwaitingTokens[].lifeTail.each.then.asked.trigger.Event.final_life	number:int
 movesAwaitingTokens[].lifeTail.each.then.asked.trigger.Event.from_radiation	bool
 movesAwaitingTokens[].lifeTail.each.then.asked.trigger.Event.kind	string
 movesAwaitingTokens[].lifeTail.each.then.asked.trigger.Event.label	string
@@ -53608,6 +53645,7 @@ movesAwaitingTokens[].lifeTail.then.asked.trigger.Event.exiled_with_ability.name
 movesAwaitingTokens[].lifeTail.then.asked.trigger.Event.exiled_with_ability.ref	string
 movesAwaitingTokens[].lifeTail.then.asked.trigger.Event.exiled_with_ability.slot	string
 movesAwaitingTokens[].lifeTail.then.asked.trigger.Event.explore_revealed	custom(uuid.UUID)
+movesAwaitingTokens[].lifeTail.then.asked.trigger.Event.final_life	number:int
 movesAwaitingTokens[].lifeTail.then.asked.trigger.Event.from_radiation	bool
 movesAwaitingTokens[].lifeTail.then.asked.trigger.Event.kind	string
 movesAwaitingTokens[].lifeTail.then.asked.trigger.Event.label	string
@@ -56767,6 +56805,7 @@ movesAwaitingTokens[].millTail.run.then.asked.trigger.Event.exiled_with_ability.
 movesAwaitingTokens[].millTail.run.then.asked.trigger.Event.exiled_with_ability.ref	string
 movesAwaitingTokens[].millTail.run.then.asked.trigger.Event.exiled_with_ability.slot	string
 movesAwaitingTokens[].millTail.run.then.asked.trigger.Event.explore_revealed	custom(uuid.UUID)
+movesAwaitingTokens[].millTail.run.then.asked.trigger.Event.final_life	number:int
 movesAwaitingTokens[].millTail.run.then.asked.trigger.Event.from_radiation	bool
 movesAwaitingTokens[].millTail.run.then.asked.trigger.Event.kind	string
 movesAwaitingTokens[].millTail.run.then.asked.trigger.Event.label	string
@@ -57623,6 +57662,7 @@ movesAwaitingTokens[].millTail.then.asked.trigger.Event.exiled_with_ability.name
 movesAwaitingTokens[].millTail.then.asked.trigger.Event.exiled_with_ability.ref	string
 movesAwaitingTokens[].millTail.then.asked.trigger.Event.exiled_with_ability.slot	string
 movesAwaitingTokens[].millTail.then.asked.trigger.Event.explore_revealed	custom(uuid.UUID)
+movesAwaitingTokens[].millTail.then.asked.trigger.Event.final_life	number:int
 movesAwaitingTokens[].millTail.then.asked.trigger.Event.from_radiation	bool
 movesAwaitingTokens[].millTail.then.asked.trigger.Event.kind	string
 movesAwaitingTokens[].millTail.then.asked.trigger.Event.label	string
@@ -59151,6 +59191,7 @@ movesAwaitingTokens[].stackItem.trigger.Event.exiled_with_ability.name	string
 movesAwaitingTokens[].stackItem.trigger.Event.exiled_with_ability.ref	string
 movesAwaitingTokens[].stackItem.trigger.Event.exiled_with_ability.slot	string
 movesAwaitingTokens[].stackItem.trigger.Event.explore_revealed	custom(uuid.UUID)
+movesAwaitingTokens[].stackItem.trigger.Event.final_life	number:int
 movesAwaitingTokens[].stackItem.trigger.Event.from_radiation	bool
 movesAwaitingTokens[].stackItem.trigger.Event.kind	string
 movesAwaitingTokens[].stackItem.trigger.Event.label	string
@@ -60546,6 +60587,7 @@ movesAwaitingTokens[].tokenTail.then.asked.trigger.Event.exiled_with_ability.nam
 movesAwaitingTokens[].tokenTail.then.asked.trigger.Event.exiled_with_ability.ref	string
 movesAwaitingTokens[].tokenTail.then.asked.trigger.Event.exiled_with_ability.slot	string
 movesAwaitingTokens[].tokenTail.then.asked.trigger.Event.explore_revealed	custom(uuid.UUID)
+movesAwaitingTokens[].tokenTail.then.asked.trigger.Event.final_life	number:int
 movesAwaitingTokens[].tokenTail.then.asked.trigger.Event.from_radiation	bool
 movesAwaitingTokens[].tokenTail.then.asked.trigger.Event.kind	string
 movesAwaitingTokens[].tokenTail.then.asked.trigger.Event.label	string
@@ -64881,6 +64923,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.asked.trigger.Event.exiled_w
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.asked.trigger.Event.exiled_with_ability.ref	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.asked.trigger.Event.exiled_with_ability.slot	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.asked.trigger.Event.explore_revealed	custom(uuid.UUID)
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.asked.trigger.Event.final_life	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.asked.trigger.Event.from_radiation	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.asked.trigger.Event.kind	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.asked.trigger.Event.label	string
@@ -65777,6 +65820,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.ex
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.exiled_with_ability.ref	string
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.exiled_with_ability.slot	string
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.explore_revealed	custom(uuid.UUID)
+movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.final_life	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.from_radiation	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.kind	string
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.label	string
@@ -66633,6 +66677,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.then.asked.trigger.Event.exiled_with_a
 movesAwaitingTokens[].zoneRoute.batchLegs.then.asked.trigger.Event.exiled_with_ability.ref	string
 movesAwaitingTokens[].zoneRoute.batchLegs.then.asked.trigger.Event.exiled_with_ability.slot	string
 movesAwaitingTokens[].zoneRoute.batchLegs.then.asked.trigger.Event.explore_revealed	custom(uuid.UUID)
+movesAwaitingTokens[].zoneRoute.batchLegs.then.asked.trigger.Event.final_life	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.then.asked.trigger.Event.from_radiation	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.then.asked.trigger.Event.kind	string
 movesAwaitingTokens[].zoneRoute.batchLegs.then.asked.trigger.Event.label	string
@@ -67509,6 +67554,7 @@ movesAwaitingTokens[].zoneRoute.discardLegs.then.asked.trigger.Event.exiled_with
 movesAwaitingTokens[].zoneRoute.discardLegs.then.asked.trigger.Event.exiled_with_ability.ref	string
 movesAwaitingTokens[].zoneRoute.discardLegs.then.asked.trigger.Event.exiled_with_ability.slot	string
 movesAwaitingTokens[].zoneRoute.discardLegs.then.asked.trigger.Event.explore_revealed	custom(uuid.UUID)
+movesAwaitingTokens[].zoneRoute.discardLegs.then.asked.trigger.Event.final_life	number:int
 movesAwaitingTokens[].zoneRoute.discardLegs.then.asked.trigger.Event.from_radiation	bool
 movesAwaitingTokens[].zoneRoute.discardLegs.then.asked.trigger.Event.kind	string
 movesAwaitingTokens[].zoneRoute.discardLegs.then.asked.trigger.Event.label	string
@@ -68489,6 +68535,7 @@ movesAwaitingTokens[].zoneRoute.faceDownLegs.then.asked.trigger.Event.exiled_wit
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.asked.trigger.Event.exiled_with_ability.ref	string
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.asked.trigger.Event.exiled_with_ability.slot	string
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.asked.trigger.Event.explore_revealed	custom(uuid.UUID)
+movesAwaitingTokens[].zoneRoute.faceDownLegs.then.asked.trigger.Event.final_life	number:int
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.asked.trigger.Event.from_radiation	bool
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.asked.trigger.Event.kind	string
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.asked.trigger.Event.label	string
@@ -70809,6 +70856,7 @@ pausedModeWalk.item.trigger.Event.exiled_with_ability.name	string
 pausedModeWalk.item.trigger.Event.exiled_with_ability.ref	string
 pausedModeWalk.item.trigger.Event.exiled_with_ability.slot	string
 pausedModeWalk.item.trigger.Event.explore_revealed	custom(uuid.UUID)
+pausedModeWalk.item.trigger.Event.final_life	number:int
 pausedModeWalk.item.trigger.Event.from_radiation	bool
 pausedModeWalk.item.trigger.Event.kind	string
 pausedModeWalk.item.trigger.Event.label	string
@@ -71271,6 +71319,7 @@ pausedResolutionTail.item.trigger.Event.exiled_with_ability.name	string
 pausedResolutionTail.item.trigger.Event.exiled_with_ability.ref	string
 pausedResolutionTail.item.trigger.Event.exiled_with_ability.slot	string
 pausedResolutionTail.item.trigger.Event.explore_revealed	custom(uuid.UUID)
+pausedResolutionTail.item.trigger.Event.final_life	number:int
 pausedResolutionTail.item.trigger.Event.from_radiation	bool
 pausedResolutionTail.item.trigger.Event.kind	string
 pausedResolutionTail.item.trigger.Event.label	string
@@ -71726,6 +71775,7 @@ pausedStepWalk.item.trigger.Event.exiled_with_ability.name	string
 pausedStepWalk.item.trigger.Event.exiled_with_ability.ref	string
 pausedStepWalk.item.trigger.Event.exiled_with_ability.slot	string
 pausedStepWalk.item.trigger.Event.explore_revealed	custom(uuid.UUID)
+pausedStepWalk.item.trigger.Event.final_life	number:int
 pausedStepWalk.item.trigger.Event.from_radiation	bool
 pausedStepWalk.item.trigger.Event.kind	string
 pausedStepWalk.item.trigger.Event.label	string
@@ -71984,6 +72034,7 @@ pendingChoices[].asked.trigger.Event.exiled_with_ability.name	string
 pendingChoices[].asked.trigger.Event.exiled_with_ability.ref	string
 pendingChoices[].asked.trigger.Event.exiled_with_ability.slot	string
 pendingChoices[].asked.trigger.Event.explore_revealed	custom(uuid.UUID)
+pendingChoices[].asked.trigger.Event.final_life	number:int
 pendingChoices[].asked.trigger.Event.from_radiation	bool
 pendingChoices[].asked.trigger.Event.kind	string
 pendingChoices[].asked.trigger.Event.label	string
@@ -74748,6 +74799,7 @@ pendingChoices[].attackSplit.tail.asked.trigger.Event.exiled_with_ability.name	s
 pendingChoices[].attackSplit.tail.asked.trigger.Event.exiled_with_ability.ref	string
 pendingChoices[].attackSplit.tail.asked.trigger.Event.exiled_with_ability.slot	string
 pendingChoices[].attackSplit.tail.asked.trigger.Event.explore_revealed	custom(uuid.UUID)
+pendingChoices[].attackSplit.tail.asked.trigger.Event.final_life	number:int
 pendingChoices[].attackSplit.tail.asked.trigger.Event.from_radiation	bool
 pendingChoices[].attackSplit.tail.asked.trigger.Event.kind	string
 pendingChoices[].attackSplit.tail.asked.trigger.Event.label	string
@@ -77022,6 +77074,7 @@ pendingChoices[].copyWalk.item.trigger.Event.exiled_with_ability.name	string
 pendingChoices[].copyWalk.item.trigger.Event.exiled_with_ability.ref	string
 pendingChoices[].copyWalk.item.trigger.Event.exiled_with_ability.slot	string
 pendingChoices[].copyWalk.item.trigger.Event.explore_revealed	custom(uuid.UUID)
+pendingChoices[].copyWalk.item.trigger.Event.final_life	number:int
 pendingChoices[].copyWalk.item.trigger.Event.from_radiation	bool
 pendingChoices[].copyWalk.item.trigger.Event.kind	string
 pendingChoices[].copyWalk.item.trigger.Event.label	string
@@ -78927,6 +78980,7 @@ pendingChoices[].diceRoll.coin.asked.trigger.Event.exiled_with_ability.name	stri
 pendingChoices[].diceRoll.coin.asked.trigger.Event.exiled_with_ability.ref	string
 pendingChoices[].diceRoll.coin.asked.trigger.Event.exiled_with_ability.slot	string
 pendingChoices[].diceRoll.coin.asked.trigger.Event.explore_revealed	custom(uuid.UUID)
+pendingChoices[].diceRoll.coin.asked.trigger.Event.final_life	number:int
 pendingChoices[].diceRoll.coin.asked.trigger.Event.from_radiation	bool
 pendingChoices[].diceRoll.coin.asked.trigger.Event.kind	string
 pendingChoices[].diceRoll.coin.asked.trigger.Event.label	string
@@ -79169,6 +79223,7 @@ pendingChoices[].diceRoll.coin.then.asked.trigger.Event.exiled_with_ability.name
 pendingChoices[].diceRoll.coin.then.asked.trigger.Event.exiled_with_ability.ref	string
 pendingChoices[].diceRoll.coin.then.asked.trigger.Event.exiled_with_ability.slot	string
 pendingChoices[].diceRoll.coin.then.asked.trigger.Event.explore_revealed	custom(uuid.UUID)
+pendingChoices[].diceRoll.coin.then.asked.trigger.Event.final_life	number:int
 pendingChoices[].diceRoll.coin.then.asked.trigger.Event.from_radiation	bool
 pendingChoices[].diceRoll.coin.then.asked.trigger.Event.kind	string
 pendingChoices[].diceRoll.coin.then.asked.trigger.Event.label	string
@@ -80053,6 +80108,7 @@ pendingChoices[].diceRoll.resumeCoin.asked.trigger.Event.exiled_with_ability.nam
 pendingChoices[].diceRoll.resumeCoin.asked.trigger.Event.exiled_with_ability.ref	string
 pendingChoices[].diceRoll.resumeCoin.asked.trigger.Event.exiled_with_ability.slot	string
 pendingChoices[].diceRoll.resumeCoin.asked.trigger.Event.explore_revealed	custom(uuid.UUID)
+pendingChoices[].diceRoll.resumeCoin.asked.trigger.Event.final_life	number:int
 pendingChoices[].diceRoll.resumeCoin.asked.trigger.Event.from_radiation	bool
 pendingChoices[].diceRoll.resumeCoin.asked.trigger.Event.kind	string
 pendingChoices[].diceRoll.resumeCoin.asked.trigger.Event.label	string
@@ -80295,6 +80351,7 @@ pendingChoices[].diceRoll.resumeCoin.then.asked.trigger.Event.exiled_with_abilit
 pendingChoices[].diceRoll.resumeCoin.then.asked.trigger.Event.exiled_with_ability.ref	string
 pendingChoices[].diceRoll.resumeCoin.then.asked.trigger.Event.exiled_with_ability.slot	string
 pendingChoices[].diceRoll.resumeCoin.then.asked.trigger.Event.explore_revealed	custom(uuid.UUID)
+pendingChoices[].diceRoll.resumeCoin.then.asked.trigger.Event.final_life	number:int
 pendingChoices[].diceRoll.resumeCoin.then.asked.trigger.Event.from_radiation	bool
 pendingChoices[].diceRoll.resumeCoin.then.asked.trigger.Event.kind	string
 pendingChoices[].diceRoll.resumeCoin.then.asked.trigger.Event.label	string
@@ -81165,6 +81222,7 @@ pendingChoices[].diceRoll.then.asked.trigger.Event.exiled_with_ability.name	stri
 pendingChoices[].diceRoll.then.asked.trigger.Event.exiled_with_ability.ref	string
 pendingChoices[].diceRoll.then.asked.trigger.Event.exiled_with_ability.slot	string
 pendingChoices[].diceRoll.then.asked.trigger.Event.explore_revealed	custom(uuid.UUID)
+pendingChoices[].diceRoll.then.asked.trigger.Event.final_life	number:int
 pendingChoices[].diceRoll.then.asked.trigger.Event.from_radiation	bool
 pendingChoices[].diceRoll.then.asked.trigger.Event.kind	string
 pendingChoices[].diceRoll.then.asked.trigger.Event.label	string
@@ -82888,6 +82946,7 @@ pendingChoices[].divideShield.walk.each.asked.trigger.Event.exiled_with_ability.
 pendingChoices[].divideShield.walk.each.asked.trigger.Event.exiled_with_ability.ref	string
 pendingChoices[].divideShield.walk.each.asked.trigger.Event.exiled_with_ability.slot	string
 pendingChoices[].divideShield.walk.each.asked.trigger.Event.explore_revealed	custom(uuid.UUID)
+pendingChoices[].divideShield.walk.each.asked.trigger.Event.final_life	number:int
 pendingChoices[].divideShield.walk.each.asked.trigger.Event.from_radiation	bool
 pendingChoices[].divideShield.walk.each.asked.trigger.Event.kind	string
 pendingChoices[].divideShield.walk.each.asked.trigger.Event.label	string
@@ -83746,6 +83805,7 @@ pendingChoices[].divideShield.walk.then.asked.trigger.Event.exiled_with_ability.
 pendingChoices[].divideShield.walk.then.asked.trigger.Event.exiled_with_ability.ref	string
 pendingChoices[].divideShield.walk.then.asked.trigger.Event.exiled_with_ability.slot	string
 pendingChoices[].divideShield.walk.then.asked.trigger.Event.explore_revealed	custom(uuid.UUID)
+pendingChoices[].divideShield.walk.then.asked.trigger.Event.final_life	number:int
 pendingChoices[].divideShield.walk.then.asked.trigger.Event.from_radiation	bool
 pendingChoices[].divideShield.walk.then.asked.trigger.Event.kind	string
 pendingChoices[].divideShield.walk.then.asked.trigger.Event.label	string
@@ -84611,6 +84671,7 @@ pendingChoices[].libraryOrder.then.asked.trigger.Event.exiled_with_ability.name	
 pendingChoices[].libraryOrder.then.asked.trigger.Event.exiled_with_ability.ref	string
 pendingChoices[].libraryOrder.then.asked.trigger.Event.exiled_with_ability.slot	string
 pendingChoices[].libraryOrder.then.asked.trigger.Event.explore_revealed	custom(uuid.UUID)
+pendingChoices[].libraryOrder.then.asked.trigger.Event.final_life	number:int
 pendingChoices[].libraryOrder.then.asked.trigger.Event.from_radiation	bool
 pendingChoices[].libraryOrder.then.asked.trigger.Event.kind	string
 pendingChoices[].libraryOrder.then.asked.trigger.Event.label	string
@@ -85539,6 +85600,7 @@ pendingChoices[].nameThen.asked.trigger.Event.exiled_with_ability.name	string
 pendingChoices[].nameThen.asked.trigger.Event.exiled_with_ability.ref	string
 pendingChoices[].nameThen.asked.trigger.Event.exiled_with_ability.slot	string
 pendingChoices[].nameThen.asked.trigger.Event.explore_revealed	custom(uuid.UUID)
+pendingChoices[].nameThen.asked.trigger.Event.final_life	number:int
 pendingChoices[].nameThen.asked.trigger.Event.from_radiation	bool
 pendingChoices[].nameThen.asked.trigger.Event.kind	string
 pendingChoices[].nameThen.asked.trigger.Event.label	string
@@ -86409,6 +86471,7 @@ pendingChoices[].ordered.asked.trigger.Event.exiled_with_ability.name	string
 pendingChoices[].ordered.asked.trigger.Event.exiled_with_ability.ref	string
 pendingChoices[].ordered.asked.trigger.Event.exiled_with_ability.slot	string
 pendingChoices[].ordered.asked.trigger.Event.explore_revealed	custom(uuid.UUID)
+pendingChoices[].ordered.asked.trigger.Event.final_life	number:int
 pendingChoices[].ordered.asked.trigger.Event.from_radiation	bool
 pendingChoices[].ordered.asked.trigger.Event.kind	string
 pendingChoices[].ordered.asked.trigger.Event.label	string
@@ -87022,6 +87085,7 @@ pendingChoices[].pickTail.asked.trigger.Event.exiled_with_ability.name	string
 pendingChoices[].pickTail.asked.trigger.Event.exiled_with_ability.ref	string
 pendingChoices[].pickTail.asked.trigger.Event.exiled_with_ability.slot	string
 pendingChoices[].pickTail.asked.trigger.Event.explore_revealed	custom(uuid.UUID)
+pendingChoices[].pickTail.asked.trigger.Event.final_life	number:int
 pendingChoices[].pickTail.asked.trigger.Event.from_radiation	bool
 pendingChoices[].pickTail.asked.trigger.Event.kind	string
 pendingChoices[].pickTail.asked.trigger.Event.label	string
@@ -87934,6 +87998,7 @@ pendingChoices[].replacementResume.event.counterTail.then.asked.trigger.Event.ex
 pendingChoices[].replacementResume.event.counterTail.then.asked.trigger.Event.exiled_with_ability.ref	string
 pendingChoices[].replacementResume.event.counterTail.then.asked.trigger.Event.exiled_with_ability.slot	string
 pendingChoices[].replacementResume.event.counterTail.then.asked.trigger.Event.explore_revealed	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.counterTail.then.asked.trigger.Event.final_life	number:int
 pendingChoices[].replacementResume.event.counterTail.then.asked.trigger.Event.from_radiation	bool
 pendingChoices[].replacementResume.event.counterTail.then.asked.trigger.Event.kind	string
 pendingChoices[].replacementResume.event.counterTail.then.asked.trigger.Event.label	string
@@ -88801,6 +88866,7 @@ pendingChoices[].replacementResume.event.damageTail.each.each.asked.trigger.Even
 pendingChoices[].replacementResume.event.damageTail.each.each.asked.trigger.Event.exiled_with_ability.ref	string
 pendingChoices[].replacementResume.event.damageTail.each.each.asked.trigger.Event.exiled_with_ability.slot	string
 pendingChoices[].replacementResume.event.damageTail.each.each.asked.trigger.Event.explore_revealed	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.damageTail.each.each.asked.trigger.Event.final_life	number:int
 pendingChoices[].replacementResume.event.damageTail.each.each.asked.trigger.Event.from_radiation	bool
 pendingChoices[].replacementResume.event.damageTail.each.each.asked.trigger.Event.kind	string
 pendingChoices[].replacementResume.event.damageTail.each.each.asked.trigger.Event.label	string
@@ -89659,6 +89725,7 @@ pendingChoices[].replacementResume.event.damageTail.each.then.asked.trigger.Even
 pendingChoices[].replacementResume.event.damageTail.each.then.asked.trigger.Event.exiled_with_ability.ref	string
 pendingChoices[].replacementResume.event.damageTail.each.then.asked.trigger.Event.exiled_with_ability.slot	string
 pendingChoices[].replacementResume.event.damageTail.each.then.asked.trigger.Event.explore_revealed	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.damageTail.each.then.asked.trigger.Event.final_life	number:int
 pendingChoices[].replacementResume.event.damageTail.each.then.asked.trigger.Event.from_radiation	bool
 pendingChoices[].replacementResume.event.damageTail.each.then.asked.trigger.Event.kind	string
 pendingChoices[].replacementResume.event.damageTail.each.then.asked.trigger.Event.label	string
@@ -90931,6 +90998,7 @@ pendingChoices[].replacementResume.event.damageTail.then.asked.trigger.Event.exi
 pendingChoices[].replacementResume.event.damageTail.then.asked.trigger.Event.exiled_with_ability.ref	string
 pendingChoices[].replacementResume.event.damageTail.then.asked.trigger.Event.exiled_with_ability.slot	string
 pendingChoices[].replacementResume.event.damageTail.then.asked.trigger.Event.explore_revealed	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.damageTail.then.asked.trigger.Event.final_life	number:int
 pendingChoices[].replacementResume.event.damageTail.then.asked.trigger.Event.from_radiation	bool
 pendingChoices[].replacementResume.event.damageTail.then.asked.trigger.Event.kind	string
 pendingChoices[].replacementResume.event.damageTail.then.asked.trigger.Event.label	string
@@ -91973,6 +92041,7 @@ pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.asked
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.asked.trigger.Event.exiled_with_ability.ref	string
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.asked.trigger.Event.exiled_with_ability.slot	string
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.asked.trigger.Event.explore_revealed	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.asked.trigger.Event.final_life	number:int
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.asked.trigger.Event.from_radiation	bool
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.asked.trigger.Event.kind	string
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.asked.trigger.Event.label	string
@@ -92926,6 +92995,7 @@ pendingChoices[].replacementResume.event.entryTail.batch.then.asked.trigger.Even
 pendingChoices[].replacementResume.event.entryTail.batch.then.asked.trigger.Event.exiled_with_ability.ref	string
 pendingChoices[].replacementResume.event.entryTail.batch.then.asked.trigger.Event.exiled_with_ability.slot	string
 pendingChoices[].replacementResume.event.entryTail.batch.then.asked.trigger.Event.explore_revealed	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.entryTail.batch.then.asked.trigger.Event.final_life	number:int
 pendingChoices[].replacementResume.event.entryTail.batch.then.asked.trigger.Event.from_radiation	bool
 pendingChoices[].replacementResume.event.entryTail.batch.then.asked.trigger.Event.kind	string
 pendingChoices[].replacementResume.event.entryTail.batch.then.asked.trigger.Event.label	string
@@ -93784,6 +93854,7 @@ pendingChoices[].replacementResume.event.entryTail.keyed.asked.trigger.Event.exi
 pendingChoices[].replacementResume.event.entryTail.keyed.asked.trigger.Event.exiled_with_ability.ref	string
 pendingChoices[].replacementResume.event.entryTail.keyed.asked.trigger.Event.exiled_with_ability.slot	string
 pendingChoices[].replacementResume.event.entryTail.keyed.asked.trigger.Event.explore_revealed	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.entryTail.keyed.asked.trigger.Event.final_life	number:int
 pendingChoices[].replacementResume.event.entryTail.keyed.asked.trigger.Event.from_radiation	bool
 pendingChoices[].replacementResume.event.entryTail.keyed.asked.trigger.Event.kind	string
 pendingChoices[].replacementResume.event.entryTail.keyed.asked.trigger.Event.label	string
@@ -94680,6 +94751,7 @@ pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.asked.tr
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.asked.trigger.Event.exiled_with_ability.ref	string
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.asked.trigger.Event.exiled_with_ability.slot	string
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.asked.trigger.Event.explore_revealed	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.asked.trigger.Event.final_life	number:int
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.asked.trigger.Event.from_radiation	bool
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.asked.trigger.Event.kind	string
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.asked.trigger.Event.label	string
@@ -95560,6 +95632,7 @@ pendingChoices[].replacementResume.event.entryTail.tokens.then.asked.trigger.Eve
 pendingChoices[].replacementResume.event.entryTail.tokens.then.asked.trigger.Event.exiled_with_ability.ref	string
 pendingChoices[].replacementResume.event.entryTail.tokens.then.asked.trigger.Event.exiled_with_ability.slot	string
 pendingChoices[].replacementResume.event.entryTail.tokens.then.asked.trigger.Event.explore_revealed	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.entryTail.tokens.then.asked.trigger.Event.final_life	number:int
 pendingChoices[].replacementResume.event.entryTail.tokens.then.asked.trigger.Event.from_radiation	bool
 pendingChoices[].replacementResume.event.entryTail.tokens.then.asked.trigger.Event.kind	string
 pendingChoices[].replacementResume.event.entryTail.tokens.then.asked.trigger.Event.label	string
@@ -97607,6 +97680,7 @@ pendingChoices[].replacementResume.event.keywordActionTail.then.asked.trigger.Ev
 pendingChoices[].replacementResume.event.keywordActionTail.then.asked.trigger.Event.exiled_with_ability.ref	string
 pendingChoices[].replacementResume.event.keywordActionTail.then.asked.trigger.Event.exiled_with_ability.slot	string
 pendingChoices[].replacementResume.event.keywordActionTail.then.asked.trigger.Event.explore_revealed	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.keywordActionTail.then.asked.trigger.Event.final_life	number:int
 pendingChoices[].replacementResume.event.keywordActionTail.then.asked.trigger.Event.from_radiation	bool
 pendingChoices[].replacementResume.event.keywordActionTail.then.asked.trigger.Event.kind	string
 pendingChoices[].replacementResume.event.keywordActionTail.then.asked.trigger.Event.label	string
@@ -98494,6 +98568,7 @@ pendingChoices[].replacementResume.event.lifeTail.each.then.asked.trigger.Event.
 pendingChoices[].replacementResume.event.lifeTail.each.then.asked.trigger.Event.exiled_with_ability.ref	string
 pendingChoices[].replacementResume.event.lifeTail.each.then.asked.trigger.Event.exiled_with_ability.slot	string
 pendingChoices[].replacementResume.event.lifeTail.each.then.asked.trigger.Event.explore_revealed	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.lifeTail.each.then.asked.trigger.Event.final_life	number:int
 pendingChoices[].replacementResume.event.lifeTail.each.then.asked.trigger.Event.from_radiation	bool
 pendingChoices[].replacementResume.event.lifeTail.each.then.asked.trigger.Event.kind	string
 pendingChoices[].replacementResume.event.lifeTail.each.then.asked.trigger.Event.label	string
@@ -99355,6 +99430,7 @@ pendingChoices[].replacementResume.event.lifeTail.then.asked.trigger.Event.exile
 pendingChoices[].replacementResume.event.lifeTail.then.asked.trigger.Event.exiled_with_ability.ref	string
 pendingChoices[].replacementResume.event.lifeTail.then.asked.trigger.Event.exiled_with_ability.slot	string
 pendingChoices[].replacementResume.event.lifeTail.then.asked.trigger.Event.explore_revealed	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.lifeTail.then.asked.trigger.Event.final_life	number:int
 pendingChoices[].replacementResume.event.lifeTail.then.asked.trigger.Event.from_radiation	bool
 pendingChoices[].replacementResume.event.lifeTail.then.asked.trigger.Event.kind	string
 pendingChoices[].replacementResume.event.lifeTail.then.asked.trigger.Event.label	string
@@ -102514,6 +102590,7 @@ pendingChoices[].replacementResume.event.millTail.run.then.asked.trigger.Event.e
 pendingChoices[].replacementResume.event.millTail.run.then.asked.trigger.Event.exiled_with_ability.ref	string
 pendingChoices[].replacementResume.event.millTail.run.then.asked.trigger.Event.exiled_with_ability.slot	string
 pendingChoices[].replacementResume.event.millTail.run.then.asked.trigger.Event.explore_revealed	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.millTail.run.then.asked.trigger.Event.final_life	number:int
 pendingChoices[].replacementResume.event.millTail.run.then.asked.trigger.Event.from_radiation	bool
 pendingChoices[].replacementResume.event.millTail.run.then.asked.trigger.Event.kind	string
 pendingChoices[].replacementResume.event.millTail.run.then.asked.trigger.Event.label	string
@@ -103370,6 +103447,7 @@ pendingChoices[].replacementResume.event.millTail.then.asked.trigger.Event.exile
 pendingChoices[].replacementResume.event.millTail.then.asked.trigger.Event.exiled_with_ability.ref	string
 pendingChoices[].replacementResume.event.millTail.then.asked.trigger.Event.exiled_with_ability.slot	string
 pendingChoices[].replacementResume.event.millTail.then.asked.trigger.Event.explore_revealed	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.millTail.then.asked.trigger.Event.final_life	number:int
 pendingChoices[].replacementResume.event.millTail.then.asked.trigger.Event.from_radiation	bool
 pendingChoices[].replacementResume.event.millTail.then.asked.trigger.Event.kind	string
 pendingChoices[].replacementResume.event.millTail.then.asked.trigger.Event.label	string
@@ -104898,6 +104976,7 @@ pendingChoices[].replacementResume.event.stackItem.trigger.Event.exiled_with_abi
 pendingChoices[].replacementResume.event.stackItem.trigger.Event.exiled_with_ability.ref	string
 pendingChoices[].replacementResume.event.stackItem.trigger.Event.exiled_with_ability.slot	string
 pendingChoices[].replacementResume.event.stackItem.trigger.Event.explore_revealed	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.stackItem.trigger.Event.final_life	number:int
 pendingChoices[].replacementResume.event.stackItem.trigger.Event.from_radiation	bool
 pendingChoices[].replacementResume.event.stackItem.trigger.Event.kind	string
 pendingChoices[].replacementResume.event.stackItem.trigger.Event.label	string
@@ -106293,6 +106372,7 @@ pendingChoices[].replacementResume.event.tokenTail.then.asked.trigger.Event.exil
 pendingChoices[].replacementResume.event.tokenTail.then.asked.trigger.Event.exiled_with_ability.ref	string
 pendingChoices[].replacementResume.event.tokenTail.then.asked.trigger.Event.exiled_with_ability.slot	string
 pendingChoices[].replacementResume.event.tokenTail.then.asked.trigger.Event.explore_revealed	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.tokenTail.then.asked.trigger.Event.final_life	number:int
 pendingChoices[].replacementResume.event.tokenTail.then.asked.trigger.Event.from_radiation	bool
 pendingChoices[].replacementResume.event.tokenTail.then.asked.trigger.Event.kind	string
 pendingChoices[].replacementResume.event.tokenTail.then.asked.trigger.Event.label	string
@@ -110628,6 +110708,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.asked.tri
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.exiled_with_ability.ref	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.exiled_with_ability.slot	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.explore_revealed	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.final_life	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.from_radiation	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.kind	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.label	string
@@ -111524,6 +111605,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.ask
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.exiled_with_ability.ref	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.exiled_with_ability.slot	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.explore_revealed	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.final_life	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.from_radiation	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.kind	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.label	string
@@ -112380,6 +112462,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.asked.trigger.
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.asked.trigger.Event.exiled_with_ability.ref	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.asked.trigger.Event.exiled_with_ability.slot	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.asked.trigger.Event.explore_revealed	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.asked.trigger.Event.final_life	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.asked.trigger.Event.from_radiation	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.asked.trigger.Event.kind	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.asked.trigger.Event.label	string
@@ -113256,6 +113339,7 @@ pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.asked.trigge
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.asked.trigger.Event.exiled_with_ability.ref	string
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.asked.trigger.Event.exiled_with_ability.slot	string
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.asked.trigger.Event.explore_revealed	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.asked.trigger.Event.final_life	number:int
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.asked.trigger.Event.from_radiation	bool
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.asked.trigger.Event.kind	string
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.asked.trigger.Event.label	string
@@ -114236,6 +114320,7 @@ pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.asked.trigg
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.asked.trigger.Event.exiled_with_ability.ref	string
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.asked.trigger.Event.exiled_with_ability.slot	string
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.asked.trigger.Event.explore_revealed	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.asked.trigger.Event.final_life	number:int
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.asked.trigger.Event.from_radiation	bool
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.asked.trigger.Event.kind	string
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.asked.trigger.Event.label	string
@@ -116274,6 +116359,7 @@ pendingChoices[].scryThen.asked.trigger.Event.exiled_with_ability.name	string
 pendingChoices[].scryThen.asked.trigger.Event.exiled_with_ability.ref	string
 pendingChoices[].scryThen.asked.trigger.Event.exiled_with_ability.slot	string
 pendingChoices[].scryThen.asked.trigger.Event.explore_revealed	custom(uuid.UUID)
+pendingChoices[].scryThen.asked.trigger.Event.final_life	number:int
 pendingChoices[].scryThen.asked.trigger.Event.from_radiation	bool
 pendingChoices[].scryThen.asked.trigger.Event.kind	string
 pendingChoices[].scryThen.asked.trigger.Event.label	string
@@ -117189,6 +117275,7 @@ pendingChoices[].searchPrompt.spec.thenTail.asked.trigger.Event.exiled_with_abil
 pendingChoices[].searchPrompt.spec.thenTail.asked.trigger.Event.exiled_with_ability.ref	string
 pendingChoices[].searchPrompt.spec.thenTail.asked.trigger.Event.exiled_with_ability.slot	string
 pendingChoices[].searchPrompt.spec.thenTail.asked.trigger.Event.explore_revealed	custom(uuid.UUID)
+pendingChoices[].searchPrompt.spec.thenTail.asked.trigger.Event.final_life	number:int
 pendingChoices[].searchPrompt.spec.thenTail.asked.trigger.Event.from_radiation	bool
 pendingChoices[].searchPrompt.spec.thenTail.asked.trigger.Event.kind	string
 pendingChoices[].searchPrompt.spec.thenTail.asked.trigger.Event.label	string
@@ -120000,6 +120087,7 @@ pendingChoices[].targetWalk.frame.trigger.Event.exiled_with_ability.name	string
 pendingChoices[].targetWalk.frame.trigger.Event.exiled_with_ability.ref	string
 pendingChoices[].targetWalk.frame.trigger.Event.exiled_with_ability.slot	string
 pendingChoices[].targetWalk.frame.trigger.Event.explore_revealed	custom(uuid.UUID)
+pendingChoices[].targetWalk.frame.trigger.Event.final_life	number:int
 pendingChoices[].targetWalk.frame.trigger.Event.from_radiation	bool
 pendingChoices[].targetWalk.frame.trigger.Event.kind	string
 pendingChoices[].targetWalk.frame.trigger.Event.label	string
@@ -121783,6 +121871,7 @@ pendingChoices[].triggerExtra.trigger.Event.exiled_with_ability.name	string
 pendingChoices[].triggerExtra.trigger.Event.exiled_with_ability.ref	string
 pendingChoices[].triggerExtra.trigger.Event.exiled_with_ability.slot	string
 pendingChoices[].triggerExtra.trigger.Event.explore_revealed	custom(uuid.UUID)
+pendingChoices[].triggerExtra.trigger.Event.final_life	number:int
 pendingChoices[].triggerExtra.trigger.Event.from_radiation	bool
 pendingChoices[].triggerExtra.trigger.Event.kind	string
 pendingChoices[].triggerExtra.trigger.Event.label	string
@@ -123553,6 +123642,7 @@ pendingChoices[].triggerFrame.trigger.Event.exiled_with_ability.name	string
 pendingChoices[].triggerFrame.trigger.Event.exiled_with_ability.ref	string
 pendingChoices[].triggerFrame.trigger.Event.exiled_with_ability.slot	string
 pendingChoices[].triggerFrame.trigger.Event.explore_revealed	custom(uuid.UUID)
+pendingChoices[].triggerFrame.trigger.Event.final_life	number:int
 pendingChoices[].triggerFrame.trigger.Event.from_radiation	bool
 pendingChoices[].triggerFrame.trigger.Event.kind	string
 pendingChoices[].triggerFrame.trigger.Event.label	string
@@ -124023,6 +124113,7 @@ pendingTriggers[].trigger.Event.exiled_with_ability.name	string
 pendingTriggers[].trigger.Event.exiled_with_ability.ref	string
 pendingTriggers[].trigger.Event.exiled_with_ability.slot	string
 pendingTriggers[].trigger.Event.explore_revealed	custom(uuid.UUID)
+pendingTriggers[].trigger.Event.final_life	number:int
 pendingTriggers[].trigger.Event.from_radiation	bool
 pendingTriggers[].trigger.Event.kind	string
 pendingTriggers[].trigger.Event.label	string
@@ -128095,6 +128186,7 @@ promptRuns[].asked.trigger.Event.exiled_with_ability.name	string
 promptRuns[].asked.trigger.Event.exiled_with_ability.ref	string
 promptRuns[].asked.trigger.Event.exiled_with_ability.slot	string
 promptRuns[].asked.trigger.Event.explore_revealed	custom(uuid.UUID)
+promptRuns[].asked.trigger.Event.final_life	number:int
 promptRuns[].asked.trigger.Event.from_radiation	bool
 promptRuns[].asked.trigger.Event.kind	string
 promptRuns[].asked.trigger.Event.label	string
@@ -129722,6 +129814,7 @@ resolving.item.trigger.Event.exiled_with_ability.name	string
 resolving.item.trigger.Event.exiled_with_ability.ref	string
 resolving.item.trigger.Event.exiled_with_ability.slot	string
 resolving.item.trigger.Event.explore_revealed	custom(uuid.UUID)
+resolving.item.trigger.Event.final_life	number:int
 resolving.item.trigger.Event.from_radiation	bool
 resolving.item.trigger.Event.kind	string
 resolving.item.trigger.Event.label	string
@@ -147626,6 +147719,7 @@ stackMeta[].trigger.Event.exiled_with_ability.name	string
 stackMeta[].trigger.Event.exiled_with_ability.ref	string
 stackMeta[].trigger.Event.exiled_with_ability.slot	string
 stackMeta[].trigger.Event.explore_revealed	custom(uuid.UUID)
+stackMeta[].trigger.Event.final_life	number:int
 stackMeta[].trigger.Event.from_radiation	bool
 stackMeta[].trigger.Event.kind	string
 stackMeta[].trigger.Event.label	string
@@ -147810,6 +147904,7 @@ stagedBatchTriggers[].event.exiled_with_ability.name	string
 stagedBatchTriggers[].event.exiled_with_ability.ref	string
 stagedBatchTriggers[].event.exiled_with_ability.slot	string
 stagedBatchTriggers[].event.explore_revealed	custom(uuid.UUID)
+stagedBatchTriggers[].event.final_life	number:int
 stagedBatchTriggers[].event.from_radiation	bool
 stagedBatchTriggers[].event.kind	string
 stagedBatchTriggers[].event.label	string

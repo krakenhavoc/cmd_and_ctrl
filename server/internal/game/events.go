@@ -2449,6 +2449,14 @@ type Event struct {
 	// version.
 	PoisonLethal int `json:"poison_lethal,omitempty"`
 
+	// FinalLife is, on an EventPlayerEliminated, the player's life total
+	// as they left the game (#10167): below zero when damage or life loss
+	// took them past it (CR 119.3, 704.5a), and at a Two-Headed Giant
+	// table the team's shared total (CR 810.4). A pointer, since 0 is a
+	// real final total; nil on every other event and on one written
+	// before it. Additive within the snapshot version.
+	FinalLife *int `json:"final_life,omitempty"`
+
 	// ErrorMsg carries the failure reason on EventEffectError.
 	ErrorMsg string `json:"error_msg,omitempty"`
 

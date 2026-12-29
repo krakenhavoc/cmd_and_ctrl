@@ -181,6 +181,21 @@ export const LABEL_SPECS = {
     owners: [`${BOARD}Tombstone.svelte`],
     doc: "#4449: the tombstone on an eliminated player's panel; its text is the player's name, their commander and the epitaph",
   }),
+  finalLife: dynamicLabel({
+    stem: "Ended at ",
+    match: "prefix",
+    shape: "Ended at <life> life",
+    make: (life: string) => `Ended at ${life} life`,
+    example: ["\u22127"],
+    kind: "text",
+    role: "generic",
+    owners: [
+      `${BOARD}Tombstone.svelte`,
+      `${BOARD}FinalBoardModal.svelte`,
+      `${BOARD}PlayerIdentity.svelte`,
+    ],
+    doc: "#10167: the life an eliminated player ended on, negative included (\u22127), on their tombstone and their final board; at a Two-Headed Giant table the team's shared total",
+  }),
   finalBoard: label({
     name: "Final board",
     kind: "text",

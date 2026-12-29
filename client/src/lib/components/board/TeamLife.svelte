@@ -5,6 +5,7 @@
   // it is (CR 805.4a) is marked. Nothing is drawn at a table without
   // teams, which sends no GameView.teams.
   import { L } from "../../labels";
+  import { formatLife } from "../../elimination";
   import type { PlayerView, TeamView } from "../../protocol";
   import { teamReadouts } from "../../teams";
 
@@ -30,6 +31,10 @@
       <span class="name">{L.teamName(t.team)}</span>
       {#if t.lost}
         <span class="value">{L.teamLost}</span>
+        <!-- #10167: the shared total the team ended on, negative included. -->
+        <span class="final-life" class:below={t.life < 0} data-final-life={t.life}
+          >{formatLife(t.life)}</span
+        >
       {:else}
         <span class="value" aria-label={`${t.life} shared life`}>{t.life}</span>
         {#if t.poison > 0}
@@ -43,6 +48,13 @@
 </span>
 
 <style>
+  .final-life {
+    color: var(--fg-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .final-life.below {
+    color: var(--danger);
+  }
   .team-life {
     display: inline-flex;
     align-items: baseline;
