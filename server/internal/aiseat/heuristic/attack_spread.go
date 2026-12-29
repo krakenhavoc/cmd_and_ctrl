@@ -1,7 +1,5 @@
 package heuristic
 
-import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
-
 // attack_spread.go: spread the table's pressure across its seats (#7943,
 // Config.SpreadAttacks; owner decision 2026-12-25).
 //
@@ -142,71 +140,4 @@ func (p *Policy) spreadRaceKey(st *state, plan *racePlan) swingKey {
 // line at def (Config.SpreadSkipsPlans): it was hit hard this round.
 func (p *Policy) spreadSkips(st *state, def string) bool {
 	return p.cfg.SpreadSkipsPlans && p.hitHard(st, def)
-}
-
-// spreadsChips reports whether an attrition step is a chip
-// (Config.SpreadAttritionChips, #7943): it trades nothing (no creature
-// dies on either side) and starts no line already under way. pile3's
-// decision logs (96 four-seat games, develop fbb733bd6) found nearly
-// every attrition line at the seat with the fewest blockers was such a
-// chip, "0 of mine for 0 of theirs and 10 sure now", sent there because
-// openSeatsFirst tries an open seat first. In rounds where no seat fell,
-// the attrition plan was the largest source of attackers past an even
-// split at that seat, while the per-attacker price, which weighs the
-// seat's threat, sent fewer there than an even split.
-func (p *Policy) spreadsChips(committed []*protocol.CardView, step *attritionStep) bool {
-	return p.cfg.SpreadAttritionChips && len(committed) == 0 && step.x.mine == 0 && step.x.theirs == 0
-}
-
-// chipScale is what a point of a chip's damage is worth at def: the
-// threat scale (ThreatWeightedAttacks) times this round's spread
-// (spreadScale), as the per-attacker price weighs a point there.
-func (p *Policy) chipScale(st *state, def string) float64 {
-	scale := p.spreadScale(st, def)
-	if p.cfg.ThreatWeightedAttacks {
-		scale *= st.threatDamageScale(def)
-	}
-	return scale
-}
-
-// chipLeftToPrice reports whether the attrition plan sends nothing when
-// its first line is a chip at def, leaving the attackers to the
-// per-attacker price, which sends each where it is worth most (the
-// open-seat rules included), or keeps it home: def is far
-// behind the table (a point of damage there is worth chipFarBehind or
-// less, chipScale), and no attacker in the swing has a trigger of its
-// own on hitting a player, which the chip's sure damage leaves unpriced (#7351's Yuriko,
-// judged-02a5dffd-1664-s1). A seat merely trailing keeps its chip: at
-// 0.66 and 0.79 the judged suite still wants the free damage at the
-// open seat (judged-7e6d0215-503-s2, judged-322a3ea8-997-s3).
-func (p *Policy) chipLeftToPrice(st *state, def string, step *attritionStep) bool {
-	if step.x.sure <= 0 || p.chipScale(st, def) > chipFarBehind {
-		return false
-	}
-	for _, c := range step.swing {
-		if swingHitTrigger(c) {
-			return false
-		}
-	}
-	return true
-}
-
-// chipFarBehind is the threat-and-spread scale at or below which a chip
-// is left to the per-attacker price: half a level seat's, the floor
-// threatDamageScale had before #8030 widened it.
-const chipFarBehind = 0.5
-
-// swingHitTrigger reports whether c has a "deals combat damage to a
-// player" trigger of its own (as hitTriggerValue reads one), a Ninja's
-// included.
-func swingHitTrigger(c *protocol.CardView) bool {
-	if hitTriggers(c) > 0 {
-		return true
-	}
-	for _, r := range c.AbilityRows {
-		if r.Kind == "triggered" && r.Purpose != nil && r.Purpose.Fires == "combat_damage_to_player" {
-			return true
-		}
-	}
-	return false
 }
