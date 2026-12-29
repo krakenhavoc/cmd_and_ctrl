@@ -10587,3 +10587,53 @@ four-seat table unchanged) and `effects/tests/to/trigger_order_star_trig127_test
 asks with an enemy and an ally at 1 life and an enemy out; doesn't with nobody out, or with nobody at 1 life).
 
 **Back-out.** Removing the two `starDepartureOrderLocked` calls brings the old answer back.
+
+## Amendment 2026-12-28 — the attacking opponent's half of a Curse, Octomancer's copy of its target, and Vengeful Ancestor's own entry (#8498) · Accepted · S75
+
+Three rows kept a batch asking where the order can't change the result (data108, seeds 10810300 and 10810602).
+
+**The Curse family's "Each opponent attacking that player does the same."** `CurseYouAndEachAttackingOpponent`'s live
+row was `Do(curseStep, curseStep)` over a closure, so Curse of Opulence beside Vengeful Ancestor's ping asked "can't yet
+compare" every combat. `CurseYouAndEachAttackingOpponentDo` now builds the live row from two declared steps, the
+controller's own and the attacking opponent's. The retired rows (#7466) still run the closure. The attacking
+opponent's steps are new (`effects/footprint_curse_8498.go`) and do nothing when there is no attacking opponent: the
+Curse's controller attacked, or the attacker has left the game (`TheAttackingOpponent`).
+
+- `TheAttackingOpponentDraws` declares `FootprintAttackingOpponentDraws`, and `TheAttackingOpponentGainsLife` declares
+  `FootprintAttackingOpponentGainsLife` (`game/attacking_opponent_footprint.go`). Each is the draw or gain of the
+  attack's Actor, one player fixed by the triggering event before the batch exists, as `FootprintCasterDraws`'s
+  drawer is. Each is refused with no attack event or with the attacker out of the game, and declares nothing when the
+  attacker is the item's controller.
+- `TheAttackingOpponentCreates` declares the existing `FootprintCreateToken` with `TokenForAttacker` (#8537). When the
+  controller attacked, that step still declares the token it doesn't make. One extra declared entry only adds a
+  conflict.
+
+Curse of Opulence, Verbosity, Vitality and Disturbance use it. Curse of Bounty's "untap all nonland permanents" for the
+attacking opponent isn't described: `FootprintUntapNonlandYouControl`'s set read is the item controller's
+(`nonlandUntapReads`), so Bounty keeps asking.
+
+**Octomancer.** "Create a token that's a copy of target creature token that entered the battlefield this turn" is
+now `CopyTheChosenToken`. It declares `FootprintCreateTokenCopyOfTarget` without `TokenAttacking`. That step needed
+`TokenAttacking` before. Now, without it, the copy enters attacking nothing and no attack choice is read. Otherwise it is
+read as Satya's copy is: the target and its copiable values, and the copy's own definition through
+`addTokenCopyOfLocked`. The target is chosen as the trigger goes on the stack (CR 603.3d), so a Storm Crow that
+Murmuration makes later in the batch can't become it. The copy's entry is still an entry, so a watcher such as Soul
+Warden keeps the batch asking.
+
+**Vengeful Ancestor's "Whenever this creature enters or attacks"** was hand-built with `Self` over `EventETB` and
+`EventAttack`, and didn't set `OwnEntry` the way `WhenThisEntersOrAttacks` does. Its row now sets it, so a Gold token
+entering beside it isn't read as one it reacts to. `TestEntersRowsMatchOnlyTheirOwnEntry` probes it.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_curses_8498_test.go`: Vengeful Ancestor beside Curse of Opulence, Verbosity
+  and Vitality doesn't ask, and each player gets their half. On develop each asked "can't yet compare". At 1 life the
+  ping beside Vitality still asks, for elimination. Curse of Disturbance beside Soul Warden still asks. With the
+  controller attacking, the three steps do nothing.
+- `effects/tests/to/trigger_independence_octomancer_8498_test.go`: Octomancer beside Murmuration and the monarch's
+  draw doesn't ask (on develop it asked "can't yet compare"), and makes its copy. Beside Soul Warden it still asks.
+- `effects/tests/ex/footprint_conformance_test.go` has a case for each new step, with an attack by an opponent
+  (`attackedByOpp`).
+
+**Back-out.** Putting the closures back on the four Curses and Octomancer, and dropping `OwnEntry` from Vengeful
+Ancestor, brings the prompts back.

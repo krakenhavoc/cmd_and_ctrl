@@ -25,11 +25,13 @@ func init() {
 		Name:         "Curse of Disturbance",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantPlayer(),
-		Triggered: effects.C17CurseWhenAttacked("Curse of Disturbance — create a 2/2 black Zombie; the attacking opponent does the same",
+		Triggered: effects.CurseYouAndEachAttackingOpponentDo("Curse of Disturbance — create a 2/2 black Zombie; the attacking opponent does the same",
 			"Curse of Disturbance — create a 2/2 black Zombie",
 			"Curse of Disturbance — the attacking opponent creates a 2/2 black Zombie",
 			func(ctx *effects.Context, player uuid.UUID) error {
 				return effects.CreateToken{Template: effects.TokenCard("2/2 black Zombie"), N: 1, Controller: player}.Apply(ctx)
-			}),
+			},
+			effects.CreateToken{Template: effects.TokenCard("2/2 black Zombie"), N: 1},
+			effects.TheAttackingOpponentCreates{Template: effects.TokenCard("2/2 black Zombie"), N: 1}),
 	})
 }
