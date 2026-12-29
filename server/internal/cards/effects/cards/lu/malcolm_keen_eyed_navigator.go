@@ -1,8 +1,6 @@
 package cardslu
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -37,11 +35,29 @@ func init() {
 		Name:            "Malcolm, Keen-Eyed Navigator",
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
-		Triggered: []game.TriggeredAbility{
-			effects.OneOrMoreDamagedYourOpponents("Malcolm — create a Treasure", effects.Cmdr2B05PirateDealtDamageToAPlayer,
-				func(ctx *effects.Context, opponents []uuid.UUID) error {
-					return effects.CreateToken{Template: effects.TreasureToken(), N: len(opponents)}.Apply(ctx)
-				}),
-		},
+		Triggered:       []game.TriggeredAbility{malcolmTreasures()},
 	})
+}
+
+// malcolmTreasures is the damage row with its count frozen on the item
+// as it is put on the stack: one Treasure for each opponent
+// OneOrMoreDamagedYourOpponents lists. Created
+// through CreateTokensForItemAmount, whose footprint reads the count off
+// the item, so a batch beside it asks only when the order can show
+// (ADR 0018, #9986). An item saved before the count was frozen counts
+// its list as it resolves (OrItemPlayers).
+func malcolmTreasures() game.TriggeredAbility {
+	t := effects.OneOrMoreDamagedYourOpponents("Malcolm — create a Treasure", effects.Cmdr2B05PirateDealtDamageToAPlayer, nil)
+	build := t.Build
+	t.Build = func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) *game.StackItem {
+		item := build(ev, source, lki, g)
+		if item != nil {
+			// The count replaces the list: the footprint check reads an
+			// item that carries only its frozen amount.
+			item.Params.Amount, item.Params.Objects = len(item.Params.Objects), nil
+		}
+		return item
+	}
+	t.Effect = effects.Do(effects.CreateTokensForItemAmount{Template: effects.TreasureToken(), OrItemPlayers: true})
+	return t
 }
