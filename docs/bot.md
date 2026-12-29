@@ -1422,6 +1422,12 @@ reads the own-library model (a tutor's find, a draw's outs) is at its
 floor. `suite harvest` fills it in from the decision log's `own_deck`
 line for the window's seat (#9968); a log written before that line
 existed gives none. `testdata/owndeck` holds the seam's fixture.
+A model tier's deck block is the list too (#9999): `suite render` shows
+the position's `own_deck` (names, copy counts, and oracle text from the
+dump) in place of the `--deck` profile, and `suite run` asks such a
+position with a policy of the same tier built on that list
+(`RunOptions.PolicyFor`). `--deck` is used only for a position without
+one.
 
 Each position also carries `gate`: the policy names for which a miss
 **fails `go test`**. `aiseat/suite`'s own test runs the `heuristic`
