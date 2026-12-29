@@ -257,6 +257,9 @@ type state struct {
 	// stormCopy is, per storm spell priced this decision, what one more
 	// copy adds to its cast (storm_copies.go, #8334), for the turn plan.
 	stormCopy map[string]float64
+	// shortMemo is manaShort's answers this decision, keyed by the hand
+	// and the card asked about (mana_short_memo.go, #10055).
+	shortMemo map[manaShortKey]int
 	// heldPricing is set while heldReturnValue prices the card a holder
 	// gives back, so a held card that itself holds one is not followed
 	// (held_steals.go, #8307).

@@ -319,6 +319,24 @@ func (st *state) manaSources() int {
 // and the colour gap (each colour's pips less the sources and lands in
 // hand that make it), a {C} pip counted too with DiscardSeesUncastable.
 func (st *state) manaShort(cfg Config, c *protocol.CardView, sources int, without string) int {
+	// #10055 (mana_short_memo.go): asked again with the same hand, the same answer.
+	k, ok := st.manaShortKeyFor(cfg, c, sources, without)
+	if ok {
+		if v, hit := st.shortMemo[k]; hit {
+			return v
+		}
+	}
+	v := st.manaShortUncached(cfg, c, sources, without)
+	if ok {
+		if st.shortMemo == nil {
+			st.shortMemo = map[manaShortKey]int{}
+		}
+		st.shortMemo[k] = v
+	}
+	return v
+}
+
+func (st *state) manaShortUncached(cfg Config, c *protocol.CardView, sources int, without string) int {
 	landsInHand := 0
 	handColors := map[string]int{}
 	hand := st.seatHand()
