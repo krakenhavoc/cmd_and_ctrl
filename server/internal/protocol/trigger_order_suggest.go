@@ -97,6 +97,8 @@ import (
 //     what reads that creature's toughness or power as it resolves
 //     (#7101: Pantlaza, Sun-Favored's discover X, Trostani), and
 //     evolve's comparison of that creature with its own (#7157);
+//   - the entering creature's own counters on itself (Whiptongue Hydra)
+//     before evolve's comparison with it (#10175);
 //   - a permanent card put onto the battlefield, or a token copy of one,
 //     before what counts its controller's devotion (#7096: Metamorphosis
 //     Fanatic's reanimation before Gray Merchant of Asphodel's drain).
@@ -618,6 +620,16 @@ type TriggerTraits struct {
 	PowerFloorAny   bool
 	PowerFloorTotal bool
 	TokenPower      int
+	// TokenToughness is the printed toughness of that token, and
+	// TokenSized says the maker prints the token's size at all (#10174:
+	// a 1/1 Servo is one Angelic Aberration can take, a 4/4 is not).
+	TokenToughness int
+	TokenSized     bool
+	// SacrificesBaseSmall narrows SacrificesChosen to creatures "each
+	// with base power or toughness N or less" (Angelic Aberration,
+	// #10174), and SacrificeBaseMax is that N.
+	SacrificesBaseSmall bool
+	SacrificeBaseMax    int
 	// ChecksOpponentMore is the count an "if" compares with an
 	// opponent's, checked again as it resolves (CR 603.4): "creatures"
 	// for Keeper of the Accord's "if that player controls more creatures
@@ -651,6 +663,10 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 		t.CausesDeaths = pu.Sweep != nil
 	}
 	text := strings.ToLower(item.Label + " " + withoutQuotedAbilities(triggerEffectText(item.AbilityText)))
+	// #10174: a pending fabricate trigger's view carries only its label,
+	// "Cayth, Famed Mechanist — fabricate 1", which names no Servo. Read
+	// it with its reminder (CR 702.123a), as the printed keyword is read.
+	text += fabricateReminder(item)
 	has := func(s ...string) bool {
 		for _, x := range s {
 			if !strings.Contains(text, x) {
@@ -1152,8 +1168,12 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 	if t.MakesCreatures {
 		if m := tokenPower.FindStringSubmatch(t.Creates); m != nil {
 			t.TokenPower = atoiSafe(m[1])
+			t.TokenToughness = atoiSafe(m[2])
+			t.TokenSized = true
 		}
 	}
+	t.SacrificeBaseMax, t.SacrificesBaseSmall = sacrificeBaseMax(withoutReminder(text))
+	t.SacrificesBaseSmall = t.SacrificesBaseSmall && t.SacrificesChosen
 	t.ReturnsExiled = returnsExiled(withoutReminder(text))
 
 	// #7394: exploit's only text is its reminder, "(When this creature
@@ -2245,7 +2265,42 @@ var powerFloorNumber = regexp.MustCompile(`(\d+) or greater$`)
 
 // tokenPower is the printed power of a created creature token, "create
 // a 4/1 black Skeleton", "create two 3/3 …" (#7433).
-var tokenPower = regexp.MustCompile(`^create (?:a|an|one|two|three|four|five|\d+) (?:tapped )?(\d+)/\d+ `)
+var tokenPower = regexp.MustCompile(`^create (?:a|an|one|two|three|four|five|\d+) (?:tapped )?(\d+)/(\d+) `)
+
+// fabricateReminder is fabricate N's reminder text, lower-cased, for a
+// trigger labelled "<name> — fabricate N" whose view prints no ability
+// text with it (#10174), and "" otherwise. Plain string search, so the
+// file's regexp count does not grow.
+func fabricateReminder(item *StackItemView) string {
+	label := strings.ToLower(item.Label)
+	_, n, ok := strings.Cut(label, " — fabricate ")
+	if !ok || strings.Contains(strings.ToLower(item.AbilityText), "fabricate") {
+		return ""
+	}
+	if n = strings.TrimSpace(n); n == "" || strings.Trim(n, "0123456789") != "" {
+		return ""
+	}
+	if n == "1" {
+		return " (when this creature enters, put a +1/+1 counter on it or create a 1/1 colorless servo artifact creature token.)"
+	}
+	return " (when this creature enters, put " + n + " +1/+1 counters on it or create " + n + " 1/1 colorless servo artifact creature tokens.)"
+}
+
+// sacrificeBaseMax reads the N of a sacrifice of "creatures each with
+// base power or toughness N or less" (Angelic Aberration, #10174): only
+// a creature that small can be chosen (CR 208.4b reads the base size).
+func sacrificeBaseMax(text string) (int, bool) {
+	const key = "each with base power or toughness "
+	_, rest, ok := strings.Cut(text, key)
+	if !ok {
+		return 0, false
+	}
+	n, _, ok := strings.Cut(rest, " or less")
+	if !ok || n == "" || strings.Trim(n, "0123456789") != "" {
+		return 0, false
+	}
+	return atoiSafe(n), true
+}
 
 // effectClause is a printed trigger's effect, lower-cased, without its
 // quoted abilities, its trigger condition or an ability word before
@@ -3078,6 +3133,13 @@ var triggerOrderRules = []triggerOrderRule{
 		return b2f(a.AttacksOthers && b.CountsAttackedPlayers && !a.CountsAttackedPlayers)
 	}},
 	{"tokens before what counts them", func(a, b TriggerTraits, _ int) float64 {
+		if b.SacrificesBaseSmall {
+			// #10174: Angelic Aberration's "create that many" counts the
+			// creatures it sacrifices, not the board, so only a token
+			// small enough to be sacrificed matters: "tokens before a
+			// sacrifice of your choice" weighs that pair.
+			return 0
+		}
 		if b.CountsAttacking && !a.MakesAttackers {
 			// #7181: Orochi Soul-Reaver's Treasure and manifest are not
 			// attacking, so Drana's "each attacking creature" misses
@@ -3632,6 +3694,18 @@ var triggerOrderRules = []triggerOrderRule{
 		// source reaches both, and keeps its place.
 		return b2f(a.EvolvesFor != "" && b.BoostsOthers && b.SourceName == a.EvolvesFor)
 	}},
+	{"the entering creature's own counters before evolve compares with it", func(a, b TriggerTraits, _ int) float64 {
+		// #10175: Whiptongue Hydra's "put a +1/+1 counter on this
+		// creature for each creature destroyed this way" before another
+		// creature's "Evolve — Whiptongue Hydra entered" (seed 170204,
+		// turn 10). Evolve compares the two as it resolves (CR 702.100a,
+		// an intervening "if", CR 603.4), so the entering creature made
+		// bigger first can only pass the comparison. If the Hydra's
+		// destroy takes the evolving creature, its counter is lost in
+		// either order. Another creature's own boost keeps its place.
+		grows := a.BoostsSelf && (a.RaisesPower || a.PumpsOwnToughness) && a.EvolvesFor == ""
+		return b2f(grows && b.EvolvesFor != "" && a.SourceName == b.EvolvesFor)
+	}},
 	{"a token big enough for a power check before it", func(a, b TriggerTraits, _ int) float64 {
 		// #7433: Gut, True-Soul Zealot's 4/1 Skeleton before Scalestorm
 		// Summoner's "create a 3/1 red Dinosaur if you control a creature
@@ -3659,6 +3733,15 @@ var triggerOrderRules = []triggerOrderRule{
 		// creature of their choice" is its controller's choice too
 		// (#7580: Doomed Dissenter's Zombie before Fleshbag Marauder).
 		maker := a.MakesTokens && !a.TokensForOthers && !a.SacrificesChosen && !a.CountsDeaths && !a.CountsGraveyard
+		// #10174: Angelic Aberration sacrifices only creatures "each
+		// with base power or toughness 1 or less". Cayth's granted
+		// fabricate's 1/1 Servo first is one more it can trade for a
+		// 4/4 Angel; a 4/4 token, a Treasure or a token of no printed
+		// size can't be chosen, and keeps its place.
+		if b.SacrificesBaseSmall {
+			maker = maker && a.MakesCreatures && a.TokenSized &&
+				(a.TokenPower <= b.SacrificeBaseMax || a.TokenToughness <= b.SacrificeBaseMax)
+		}
 		return b2f(maker && b.SacrificesChosen)
 	}},
 	{"a sacrifice of your choice before your forced sacrifice", func(a, b TriggerTraits, _ int) float64 {
