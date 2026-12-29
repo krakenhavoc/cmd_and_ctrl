@@ -2746,6 +2746,10 @@ export interface PendingChoiceView {
   // tokens a "no" gives the player who asks (Charismatic Conqueror).
   accept_taps?: string;
   decline_tokens?: number;
+  // #9827: the chooser's own permanents that could pay a sacrifice ward's
+  // "yes", and how many of them it sacrifices (Ulamog's Dreadsire).
+  accept_sacrifices?: string[];
+  accept_sacrifice_count?: number;
   // ADR 0099 §7: populated for kind "may_cast". The rule the offer is
   // asked under ("play_or_hand", "play_or_exile" for Djinn of Wishes,
   // #6091, or absent for an offer that is only its card's text; every

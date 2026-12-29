@@ -271,6 +271,15 @@ type SaveConfig struct {
 	// On in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-without:WardPaysForHarm`.
 	WardPaysForHarm bool
+	// WardSacrificeWeighed prices a sacrifice ward's "yes" by the cheapest
+	// permanents the prompt says could pay it (edictPickLoss) against what
+	// the bot's own answer at the ward's source does, nothing unless the
+	// stack reads it as removing the source (ward_sacrifice_confirm.go,
+	// #9827). Off, the arena's `heuristic-without:WardSacrificeWeighed`,
+	// the "yes" is the flat 1.0 against 0.5, so three seats paid Ulamog's
+	// Dreadsire's ward eleven times, with two commanders, for copies that
+	// couldn't kill it. On in DefaultConfig; off in BaselineConfig.
+	WardSacrificeWeighed bool
 	// CastReadsWardAnswer declines a cast at a permanent whose ward asks for
 	// life the bot would then not pay (ward_agrees.go, #9414). On in
 	// DefaultConfig; off in BaselineConfig and the arena's
@@ -418,6 +427,8 @@ func saveDefaults(c *SaveConfig) {
 	c.WardPaysForRemoval = true
 	// #9414 (ward_agrees.go).
 	c.WardPaysForHarm = true
+	// #9827 (ward_sacrifice_confirm.go).
+	c.WardSacrificeWeighed = true
 	c.CastReadsWardAnswer = true
 	// #7099: a face-down disguised or cloaked permanent has ward {2}.
 	c.FaceDownWard = true
@@ -508,6 +519,7 @@ func saveBaseline(c *SaveConfig) {
 	c.WardPaysToSurvive = false
 	c.WardPaysForRemoval = false
 	c.WardPaysForHarm = false
+	c.WardSacrificeWeighed = false
 	c.CastReadsWardAnswer = false
 	c.FaceDownWard = false
 	c.ProtectionReadsCombat = false

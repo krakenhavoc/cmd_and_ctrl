@@ -1299,6 +1299,14 @@ type PendingChoice struct {
 	// wire, like AcceptMills (#7617): a policy weighs one against the other.
 	AcceptTaps    uuid.UUID
 	DeclineTokens int
+	// AcceptSacrifices are the chooser's own permanents that could pay a
+	// "yes" that sacrifices AcceptSacrificeCount of them (a sacrifice ward,
+	// "sacrifice a permanent, or it is countered"). The pick of which comes
+	// after the "yes". Nil and zero when the prompt declares none. Hints on
+	// the wire, like AcceptTaps (#9827): a policy weighs the cheapest it
+	// could give up against what the "no" loses.
+	AcceptSacrifices     []uuid.UUID
+	AcceptSacrificeCount int
 	// AcceptExilesHand says a "yes" exiles the chooser's whole hand before
 	// it draws AcceptDraws cards (Wheel of Potential, Herigast, Erupting
 	// Nullkite). A hint on the wire, like AcceptMills (#7530): a policy

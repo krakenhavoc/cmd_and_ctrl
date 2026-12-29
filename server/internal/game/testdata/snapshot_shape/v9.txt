@@ -71783,6 +71783,9 @@ pendingChoices[].acceptExilesHand	bool
 pendingChoices[].acceptKeepsCard	bool
 pendingChoices[].acceptLabel	string
 pendingChoices[].acceptMills	number:int
+pendingChoices[].acceptSacrificeCount	number:int
+pendingChoices[].acceptSacrifices	array
+pendingChoices[].acceptSacrifices[]	custom(uuid.UUID)
 pendingChoices[].acceptShufflesOrderedTop	bool
 pendingChoices[].acceptTaps	custom(uuid.UUID)
 pendingChoices[].anyPlayerOffer	object
