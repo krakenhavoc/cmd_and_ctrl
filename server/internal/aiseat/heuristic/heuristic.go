@@ -418,6 +418,9 @@ type state struct {
 
 	seat   *protocol.PlayerView
 	myEval *SeatEval
+	// seenLoss is what each source took from the bot outside combat over
+	// the last round, read off the log once (seen_drain_lethal.go, #10034).
+	seenLoss map[string]int
 	// heldPriceNow is Config.HeldPriceNow (held_price.go, #9666).
 	heldPriceNow bool
 	// blockSweep is the sweeps of the sweeper the bot casts on its next
@@ -612,6 +615,9 @@ type state struct {
 	// ownAttackPumps is Config.OwnAttackPumps for lethalCombatWith
 	// (own_attack_pumps.go, #6724).
 	ownAttackPumps bool
+	// ownAttackDoubling is Config.OwnAttackDoubling for lethalCombatWith
+	// (own_attack_doubling.go, look25).
+	ownAttackDoubling bool
 	// activatedPumpsInKill is Config.ActivatedPumpsInKill
 	// (activated_pumps_kill.go, #7058).
 	activatedPumpsInKill bool
@@ -629,6 +635,8 @@ type state struct {
 	crackSpare bool
 	// readGoad is Config.CrackBackReadsGoad (goad_crack.go, #7170).
 	readGoad bool
+	// readLeaving is Config.HomeSkipsLeaving (leaving_home.go, #9988).
+	readLeaving bool
 	// coordinate is Config.TeamCoordination (teams_play.go, #8521).
 	coordinate bool
 	// teamRace is Config.TeamRace (team_race.go, #8521).
@@ -808,6 +816,8 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		doomReadsCounters: p.cfg.DoomReadsTargetedCounters,
 		// #6724 (own_attack_pumps.go).
 		ownAttackPumps: p.cfg.OwnAttackPumps,
+		// look25 (own_attack_doubling.go).
+		ownAttackDoubling: p.cfg.OwnAttackDoubling,
 		// #7058 (activated_pumps_kill.go).
 		activatedPumpsInKill: p.cfg.ActivatedPumpsInKill,
 		raceNeedsPower:       p.cfg.RaceNeedsPower,
@@ -817,6 +827,7 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		crackAnswered:        p.cfg.CrackBackAnswered,
 		crackSpare:           p.cfg.CrackBackSpare,
 		readGoad:             p.cfg.CrackBackReadsGoad,
+		readLeaving:          p.cfg.HomeSkipsLeaving,
 		coordinate:           p.cfg.TeamCoordination,
 		teamRace:             p.cfg.TeamRace,
 		teamEachLoss:         p.cfg.TeamEachLoss,

@@ -73,12 +73,13 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(
+			// #9829: the filter as data, for the trigger-order check.
+			effects.WithEntrySubtypes(effects.Targeting(
 				effects.On(game.EventETB, maralenOrAnotherElfOrFaerieEntered,
 					"Maralen, Fae Ascendant — exile the top two cards of target opponent's library",
 					maralenFaeAscendantExileTopTwo),
 				effects.TargetPlayer("target opponent", effects.Opponent()),
-			),
+			), true, "Elf", "Faerie"),
 		},
 		GatedCastPermissions: []game.CastPermissionGate{{
 			Condition: func(g *game.Game, _, source uuid.UUID) bool {

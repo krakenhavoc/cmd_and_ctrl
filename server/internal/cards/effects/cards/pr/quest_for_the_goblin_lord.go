@@ -24,11 +24,12 @@ func init() {
 		Name:         "Quest for the Goblin Lord",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Optional(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			// #9829: the filter as data, for the trigger-order check.
+			effects.WithEntrySubtypes(effects.Optional(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
 				return ok && c.HasSubtype(source.TextSubtype("Goblin"))
 			}, "Quest for the Goblin Lord — put a quest counter", effects.Do(effects.CounterOnThis{Kind: "quest", N: 1})),
-				"Quest for the Goblin Lord — put a quest counter on it?"),
+				"Quest for the Goblin Lord — put a quest counter on it?"), true, "Goblin"),
 		},
 		Static: []game.StaticAbility{
 			effects.S82OldB487QuestAnthem("Creatures you control get +2/+0 while this has five or more quest counters.", 5, 2, 0),

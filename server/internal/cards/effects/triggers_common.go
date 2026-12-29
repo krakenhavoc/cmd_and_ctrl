@@ -858,6 +858,16 @@ func WithEntryMinPower(t game.TriggeredAbility, n int) game.TriggeredAbility {
 	return t
 }
 
+// WithEntryKeyword declares that t sees only a permanent with keyword kw
+// entering (game.EntryWatch.Keyword, #8990): Swooping Pteranodon's
+// "another Dinosaur you control with flying" (#9829). kw is a canonical
+// lowercase token. The probe in TestEntryWatchSubtypeRowsMatchOnlyTheirFilter
+// holds a row declared beside Subtypes to it.
+func WithEntryKeyword(t game.TriggeredAbility, kw string) game.TriggeredAbility {
+	t.EntryWatch.Keyword = kw
+	return t
+}
+
 // WheneverAnotherCreatureEntersUnderYourControl — "Whenever another
 // creature you control enters".
 func WheneverAnotherCreatureEntersUnderYourControl(label string, effect Effect) game.TriggeredAbility {

@@ -35,9 +35,10 @@ func init() {
 					}
 					return effects.B40DrainEachOpponent(shrines)(g, item)
 				}),
-			effects.On(game.EventETB, northernAirTempleAnotherShrineEntered,
+			// #9829: the filter as data, for the trigger-order check.
+			effects.WithEntrySubtypes(effects.On(game.EventETB, northernAirTempleAnotherShrineEntered,
 				"Northern Air Temple — each opponent loses 1 life and you gain 1 life",
-				effects.Do(effects.EachOpponentLosesLife{N: 1}, effects.GainLife{Amount: 1})),
+				effects.Do(effects.EachOpponentLosesLife{N: 1}, effects.GainLife{Amount: 1})), true, "Shrine"),
 		},
 	})
 }

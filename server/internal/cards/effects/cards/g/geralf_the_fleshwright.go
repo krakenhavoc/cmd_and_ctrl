@@ -35,7 +35,8 @@ func init() {
 			effects.On(game.EventCast, youCastANonFirstSpellOnYourTurn,
 				"Geralf, the Fleshwright — create a 2/2 Zombie Rogue",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("2/2 blue and black Zombie Rogue"), N: 1})),
-			effects.On(game.EventETB, aZombieEnteredUnderYourControl,
+			// #9829: the filter as data, for the trigger-order check.
+			effects.WithEntrySubtypes(effects.On(game.EventETB, aZombieEnteredUnderYourControl,
 				"Geralf, the Fleshwright — put a +1/+1 counter on it for each other Zombie that entered this turn",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
@@ -48,7 +49,7 @@ func init() {
 						return nil
 					}
 					return effects.AddCounter{Target: ctx.Trigger().Object.ID, Kind: game.CounterPlusOne, N: n}.Apply(ctx)
-				}),
+				}), true, "Zombie"),
 		},
 	})
 }

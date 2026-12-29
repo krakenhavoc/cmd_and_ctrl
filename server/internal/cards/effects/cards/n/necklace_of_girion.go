@@ -26,10 +26,11 @@ func init() {
 	green := effects.WheneverYouCast(effects.OfColor("G"), "Necklace of Girion — "+counter+" (you cast a green spell)",
 		effects.Do(effects.CounterOnChosenTarget{Kind: game.CounterPlusOne, N: 1}))
 	green.Targets = effects.TargetCreature("target creature you control", effects.YouControl())
-	forest := effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+	// #9829: the filter as data, for the trigger-order check.
+	forest := effects.WithEntrySubtypes(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 		c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
 		return ok && c.IsLand() && c.HasSubtype(source.TextSubtype("Forest"))
-	}, "Necklace of Girion — "+counter+" (a Forest entered)", effects.Do(effects.CounterOnChosenTarget{Kind: game.CounterPlusOne, N: 1}))
+	}, "Necklace of Girion — "+counter+" (a Forest entered)", effects.Do(effects.CounterOnChosenTarget{Kind: game.CounterPlusOne, N: 1})), true, "Forest")
 	forest.Targets = effects.TargetCreature("target creature you control", effects.YouControl())
 	effects.Register(effects.Spec{
 		OracleID:     "9f970385-e7c6-40bf-999e-7015693c2250",

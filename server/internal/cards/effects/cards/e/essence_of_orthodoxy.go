@@ -27,11 +27,12 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			// #9829: the filter as data, for the trigger-order check.
+			effects.WithEntrySubtypes(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
 				// "Phyrexian" is a word of the source's text (CR 612.2, #3984).
 				return ok && (ev.CardID == source.InstanceID || c.HasSubtype(source.TextSubtype("Phyrexian")))
-			}, "Essence of Orthodoxy — incubate 2", effects.Do(effects.Incubate{N: 2})),
+			}, "Essence of Orthodoxy — incubate 2", effects.Do(effects.Incubate{N: 2})), true, "Phyrexian"),
 		},
 	})
 }

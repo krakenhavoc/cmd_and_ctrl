@@ -27,12 +27,13 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			// #9829: the filter as data, for the trigger-order check.
+			effects.WithEntrySubtypes(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
 				return ok && (c.InstanceID == source.InstanceID || c.HasSubtype(source.TextSubtype("Rogue")))
 			}, "Thieves' Guild Enforcer — each opponent mills two cards", func(g *game.Game, item *game.StackItem) error {
 				return effects.B12EachOpponentMills(g, item, 2)
-			}),
+			}), true, "Rogue"),
 		},
 		Static: thievesGuildEnforcerStatics(),
 	})

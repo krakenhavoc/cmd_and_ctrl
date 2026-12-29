@@ -29,11 +29,12 @@ func init() {
 		Name:         "Shellfish Scholar",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			// #9829: the filter as data, for the trigger-order check.
+			effects.WithEntrySubtypes(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
 				return ok && (c.InstanceID == source.InstanceID || c.HasSubtype(source.TextSubtype("Rat")))
 			}, "Shellfish Scholar — conjure a card named Think Twice into your graveyard",
-				effects.Do(effects.CheckConjure("Shellfish Scholar", effects.Conjure{Names: []string{"Think Twice"}, Zone: game.ZoneGraveyard}))),
+				effects.Do(effects.CheckConjure("Shellfish Scholar", effects.Conjure{Names: []string{"Think Twice"}, Zone: game.ZoneGraveyard}))), true, "Rat"),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Threshold — {T}: Spells you cast from your graveyard this turn cost {2} less to cast. Activate only if seven or more cards are in your graveyard.",

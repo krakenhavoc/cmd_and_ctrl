@@ -52,7 +52,14 @@ func TestWillOfTheSultaiStamped8447(t *testing.T) {
 	if stamped != 1 {
 		t.Fatalf("stamped %d cards, want 1", stamped)
 	}
-	if ok, chose := agrees7652(pos, heuristic.DefaultConfig()); !ok {
+	// look25 (#10020): heads-up against the seat on 5, Thassa making Vorel
+	// unblockable is a kill (Vorel's 4 and the Drake Nightmare Shepherd
+	// can't block) once Metamorphosis Fanatic's lifelink isn't handed a
+	// ground attacker to block, so Config.PushStarvesLifelink takes it.
+	// This test is the Will's bullet, so it is read without that kill.
+	cfg := heuristic.DefaultConfig()
+	cfg.PushStarvesLifelink = false
+	if ok, chose := agrees7652(pos, cfg); !ok {
 		t.Errorf("today's heuristic chose %s", chose)
 	}
 }

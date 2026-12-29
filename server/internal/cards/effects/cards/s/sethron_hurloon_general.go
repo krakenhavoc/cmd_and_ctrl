@@ -25,14 +25,15 @@ func init() {
 		Name:         "Sethron, Hurloon General",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			// #9829: the filter as data, for the trigger-order check.
+			effects.WithEntrySubtypes(effects.WithEntryNontoken(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				if ev.Kind == game.EventETB && ev.CardID == source.InstanceID {
 					return true
 				}
 				c, ok := effects.EnteredUnderYourControl(ev, source, g, true)
 				return ok && !effects.IsToken(c) && c.HasSubtype(source.TextSubtype("Minotaur"))
 			}, "Sethron, Hurloon General — create a 2/3 red Minotaur creature token",
-				effects.Do(effects.CreateToken{Template: effects.TokenCard("2/3 red Minotaur"), N: 1})),
+				effects.Do(effects.CreateToken{Template: effects.TokenCard("2/3 red Minotaur"), N: 1}))), true, "Minotaur"),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}{B/R}: Minotaurs you control get +1/+0 and gain menace and haste until end of turn.",

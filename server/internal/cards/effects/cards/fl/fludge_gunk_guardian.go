@@ -28,9 +28,10 @@ func init() {
 		Name:         "Fludge, Gunk Guardian",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, fludgeOrAnotherGunkCreatureEntered,
+			// #9829: the filter as data, for the trigger-order check.
+			effects.WithEntrySubtypes(effects.On(game.EventETB, fludgeOrAnotherGunkCreatureEntered,
 				"Fludge, Gunk Guardian — each opponent shuffles three Gunk cards into their library",
-				effects.ShuffleThreeGunkIntoEachOpponentsLibrary),
+				effects.ShuffleThreeGunkIntoEachOpponentsLibrary), true, "Slug", "Ooze", "Fungus", "Mutant"),
 		},
 	})
 }
