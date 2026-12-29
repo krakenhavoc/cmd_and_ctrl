@@ -63,3 +63,12 @@ choice that weighs it. The change is kept as a clearly wrong count removed
 with no regression. The unit positions in
 `death_payoff_tokens_internal_test.go` show each reader changing with the
 switch.
+
+## Measurement of the standalone rebuild (stale2)
+
+On `feat/bot-r11-stale2-4`, develop `6a22a272c` (roll-up 170), the same dump.
+
+| run | result |
+|---|---|
+| `boteval strength --current heuristic --baseline heuristic-without:DeathPayoffTokensOnly`, seeds 94810000–011, both seatings, on `dsc-death-toll, orzhov-aristocrats, mono-black-aristocrats, blc-peace-offering` and `mono-black-aristocrats, orzhov-aristocrats, mardu-vampires, lcc-blood-rites` | **25 / 48, 52.1% (Wilson 38.3–65.5%), Elo +14**. Same policy won both seatings: on 1, off 0, split 23 |
+| strength suite | 2841 / 3028, judged 2417 / 2604, 0 new misses (develop: 2841 / 3028) |
