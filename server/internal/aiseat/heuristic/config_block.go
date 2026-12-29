@@ -938,6 +938,23 @@ type BlockConfig struct {
 	// BlockHalverChumpShare is the share of the bot's life the block
 	// must save.
 	BlockHalverChumpShare float64
+	// BlockGangRemovalRisk charges a block that completes a gang whose
+	// kill needs every member a share of what removing one member after
+	// blocks costs: the kill, and the damage the rest then take
+	// (block_gang_removal.go, #10154: two Beasts lost to Void Rend under
+	// Sheoldred). Only when the attacker's controller has a card in hand
+	// and mana open. Off (the baseline and
+	// `heuristic-without:BlockGangRemovalRisk`) the gang is a sure kill.
+	BlockGangRemovalRisk bool
+	// BlockGangRemovalPerCard is the chance that one card in the
+	// attacker's controller's hand is an instant-speed removal it can cast
+	// (about six in a 99-card deck); BlockGangRemovalRisk's share is the
+	// chance that at least one card that hand could cast is.
+	BlockGangRemovalPerCard float64
+	// BlockGangRemovalMinHand is the fewest cards that could be such a
+	// removal (the hand less the cards the bot has seen that can't be)
+	// before BlockGangRemovalRisk charges anything.
+	BlockGangRemovalMinHand int
 }
 
 // blockDefaults sets the shipped values.
@@ -1191,6 +1208,10 @@ func blockDefaults(c *BlockConfig) {
 	c.BlockTrickReadsSeenHand = true
 	// #10137: off until the owner rules; the share is the one measured.
 	c.BlockHalverChumpShare = 0.4
+	// #10154: a gang's kill can be broken by removal after blocks.
+	c.BlockGangRemovalRisk = true
+	c.BlockGangRemovalPerCard = 0.06
+	c.BlockGangRemovalMinHand = 6
 }
 
 // blockBaseline turns off what BaselineConfig leaves out.
@@ -1330,4 +1351,5 @@ func blockBaseline(c *BlockConfig) {
 	c.BlockNextAttackTrampleWaits = false
 	c.BlockTrickReadsSeenHand = false
 	c.BlockChumpsHalvers = false
+	c.BlockGangRemovalRisk = false
 }

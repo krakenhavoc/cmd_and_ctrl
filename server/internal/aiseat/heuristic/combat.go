@@ -1923,6 +1923,9 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 				v += p.tradeKillValue(st, atk)
 				// #6701: the attacking player's death triggers.
 				v -= p.attackerDeathCost(st, atk, deaths == nil)
+				// #10154 (Config.BlockGangRemovalRisk): a member removed
+				// after blocks (block_gang_removal.go).
+				v -= p.gangRemovalRisk(st, atk, gang, desperate)
 				if len(have) > 0 {
 					reason = "gang block to kill"
 				}
@@ -2045,6 +2048,9 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 					// costs the partner's own block is charged when it
 					// completes the pair (block_pair_costs.go).
 					v -= p.pairTradeCost(st, atk, have, adding[0], pair, desperate)
+					// #10154 (Config.BlockGangRemovalRisk): and the removal
+					// of one of the pair after blocks.
+					v -= p.gangRemovalRisk(st, atk, pair, desperate)
 					// #8435 (Config.BlockPairDeathCosts): and the
 					// opposing death triggers its deaths set off.
 					if p.cfg.BlockPairDeathCosts && !fogCovers {
