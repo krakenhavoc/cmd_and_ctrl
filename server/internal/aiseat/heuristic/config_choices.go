@@ -221,6 +221,13 @@ type ChoiceConfig struct {
 	// `heuristic-without:DeclaredCursePicksLastingSeat`), such a Curse
 	// goes back to the seat closest to dying.
 	DeclaredCursePicksLastingSeat bool
+	// CurseSparesTeammate declines a Curse at the bot's teammate at a team
+	// table as CursePicksLastingSeat declines one at the bot itself
+	// (curse_team.go, #10040, data158: Curse of Opulence went on the
+	// teammate at Two-Headed Giant, over both opponents). Off (the baseline
+	// and `heuristic-without:CurseSparesTeammate`), the teammate is priced
+	// as an opponent.
+	CurseSparesTeammate bool
 	// OrderDamageReplacements answers a CR 616.1 replacement-order prompt
 	// whose options all modify damage (double, triple, prevent half,
 	// prevent N, prevent all) with the order that leaves the least damage
@@ -422,6 +429,8 @@ func choiceDefaults(c *ChoiceConfig) {
 	c.GiftsPickWhoGains = true
 	// #9050: and one that declares its Aura purpose.
 	c.DeclaredCursePicksLastingSeat = true
+	// #10040: and not on the teammate.
+	c.CurseSparesTeammate = true
 	// #7460: damage replacements in the order that leaves the least.
 	c.OrderDamageReplacements = true
 	// judged37: a keep-one-of-each sweep takes all but the kept set.
@@ -494,6 +503,7 @@ func choiceBaseline(c *ChoiceConfig) {
 	c.PactPicksWeakestSeat = false
 	c.GiftsPickWhoGains = false
 	c.DeclaredCursePicksLastingSeat = false
+	c.CurseSparesTeammate = false
 	c.OrderDamageReplacements = false
 	c.PriceKeepOneOfEach = false
 	c.PickCountsTargetsPermanents = false

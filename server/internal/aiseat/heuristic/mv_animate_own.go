@@ -21,5 +21,5 @@ func (st *state) killsOwnManaValueZero(t targetRef) bool {
 		return false
 	}
 	c := st.bf[t.ID]
-	return c != nil && c.Controller == st.me && !isCreature(c) && manaValueOnBattlefield(c) == 0
+	return c != nil && st.animateOwnSide(c) && !isCreature(c) && manaValueOnBattlefield(c) == 0
 }
