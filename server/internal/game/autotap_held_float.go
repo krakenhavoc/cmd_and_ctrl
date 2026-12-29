@@ -40,12 +40,21 @@ import (
 // tap78 (#8987): for a cast, `keep` is the colours its held cards need
 // (keepFromHeld), which the pool's spend pays the generic part with
 // last, as spendGenericKeeping does.
-func floatAfter(plan tapPlan, sources []tapSource, cost ParsedCost, keep [5]int) [][]string {
-	out := floatAfterAsPrinted(plan, sources, cost, keep)
+//
+// tap120 (#9947): and `keepC`, the {C} its held cards need
+// (keepColourlessFromHeld), held back the same way after the kept
+// colours, so a plan floating {C} and {W} that pays {1} leaves the {C}
+// for a held Eldritch Immunity, as the pool does (#9822). `kept` is the
+// payer's step-end forecast (ManaSpendContext.poolKeeps, #9877): within
+// each of those groups the generic part, and a hybrid pip among mana of
+// as many options, takes mana the step's end empties before mana that
+// lasts (spendGenericLasting, hybridLasting). Nil reads nothing lasts.
+func floatAfter(plan tapPlan, sources []tapSource, cost ParsedCost, keep [5]int, keepC int, kept *stepEndKeep) [][]string {
+	out := floatAfterAsPrinted(plan, sources, cost, keep, keepC, kept)
 	// tap80 (#9052): the pool may pay a twobrid pip as two generic to
 	// keep its colour for a held card; the judge reads the same choice.
 	if alt, ok := twobridKeptAsGeneric(cost, keep); ok {
-		if f := floatAfterAsPrinted(plan, sources, alt, keep); f != nil && floatKeepCoverage(f, keep) > floatKeepCoverage(out, keep) {
+		if f := floatAfterAsPrinted(plan, sources, alt, keep, keepC, kept); f != nil && floatKeepCoverage(f, keep) > floatKeepCoverage(out, keep) {
 			return f
 		}
 	}
@@ -54,7 +63,7 @@ func floatAfter(plan tapPlan, sources []tapSource, cost ParsedCost, keep [5]int)
 
 // floatAfterAsPrinted is floatAfter with each twobrid pip paid in its
 // colour.
-func floatAfterAsPrinted(plan tapPlan, sources []tapSource, cost ParsedCost, keep [5]int) [][]string {
+func floatAfterAsPrinted(plan tapPlan, sources []tapSource, cost ParsedCost, keep [5]int, keepC int, kept *stepEndKeep) [][]string {
 	costed := false
 	for _, e := range plan {
 		costed = costed || e.Costed
@@ -111,6 +120,12 @@ func floatAfterAsPrinted(plan tapPlan, sources []tapSource, cost ParsedCost, kee
 		k := strings.Index("WUBRG", opts[0])
 		return len(opts) == 1 && len(opts[0]) == 1 && k >= 0 && keep[k] > 0
 	}
+	// tap120 (#9947): mana of one colour the payer's pool keeps past this
+	// step's end. A plan's fresh mana carries no mark, so its colour
+	// decides, as sweepToken reads an unmarked token.
+	lasts := func(opts []string) bool {
+		return kept != nil && len(opts) == 1 && kept.lasts(ManaToken{Color: opts[0]})
+	}
 	for _, r := range reqs {
 		hybrid := !r.AnyMana && len(r.Options) > 1
 		pick := -1
@@ -119,7 +134,11 @@ func floatAfterAsPrinted(plan tapPlan, sources []tapSource, cost ParsedCost, kee
 				continue
 			}
 			if pick < 0 || len(opts) < len(made[pick]) ||
-				(hybrid && len(opts) == len(made[pick]) && keeps(made[pick]) && !keeps(opts)) {
+				(hybrid && len(opts) == len(made[pick]) && keeps(made[pick]) && !keeps(opts)) ||
+				// tap120 (#9947): then, as the pool's hybridLasting, mana
+				// that empties before mana that lasts, never at the cost
+				// of a held colour.
+				(hybrid && len(opts) == len(made[pick]) && keeps(made[pick]) == keeps(opts) && lasts(made[pick]) && !lasts(opts)) {
 				pick = i
 			}
 		}
@@ -137,24 +156,40 @@ func floatAfterAsPrinted(plan tapPlan, sources []tapSource, cost ParsedCost, kee
 	// mana the executor may still make in more than one colour last. The
 	// first mana met used to pay it, so the judge read Thran Dynamo's {C}
 	// as floating where the pool spends it first and floats the colour.
+	//
+	// tap120 (#9947): as spendGenericKeeping, the held-back mana goes in
+	// two groups after the rest: the kept colours, then the kept {C}; and
+	// inside each group mana that lasts past the step goes after mana
+	// that empties (spendGenericLasting).
 	var left [5]int
+	leftC := 0
 	rank := func(opts []string) int {
 		if len(opts) != 1 {
-			return 20
+			return 100
 		}
-		if opts[0] == "C" {
-			return 0
+		group, base := 0, 0
+		if k := strings.Index("WUBRG", opts[0]); opts[0] != "C" {
+			base = 1 + k
+			if k >= 0 && left[k] <= keep[k] {
+				group = 20
+			}
+		} else if leftC <= keepC {
+			group = 40
 		}
-		k := strings.Index("WUBRG", opts[0])
-		if k >= 0 && left[k] <= keep[k] {
-			return 11 + k
+		if lasts(opts) {
+			base += 6
 		}
-		return 1 + k
+		return group + base
 	}
 	for n := generic; n > 0; n-- {
-		left = [5]int{}
+		left, leftC = [5]int{}, 0
 		for i, opts := range made {
-			if k := strings.Index("WUBRG", opts[0]); !taken[i] && len(opts) == 1 && k >= 0 && len(opts[0]) == 1 {
+			if taken[i] || len(opts) != 1 {
+				continue
+			}
+			if opts[0] == "C" {
+				leftC++
+			} else if k := strings.Index("WUBRG", opts[0]); k >= 0 && len(opts[0]) == 1 {
 				left[k]++
 			}
 		}

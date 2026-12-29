@@ -534,7 +534,12 @@ func (g *Game) fullerPlanLocked(controller uuid.UUID, plan tapPlan, short Parsed
 		}
 		sc, th := j.judge(alt, sources)
 		if moreTaps && th.taps > firstThrift.taps {
-			if sc.payable < bestScore.payable || sc.keep > bestScore.keep || sc.left <= bestScore.left {
+			// tap120 (#9947): and only by that. A plan of more taps that
+			// leaves more held cards payable is #7038's one more tap,
+			// bounded by the first plan's taps (oneMoreTapLocked,
+			// floatOneMoreLocked); the plan here may already be that one
+			// more, so taking it again would tap two more.
+			if sc.payable != bestScore.payable || sc.keep > bestScore.keep || sc.left <= bestScore.left {
 				return
 			}
 			th.taps = firstThrift.taps
