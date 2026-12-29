@@ -49,7 +49,7 @@ func init() {
 						}},
 					}, game.KeyedTail{})
 				}),
-			effects.On(game.EventCounterPlaced, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.CountersOnSelfOnly(effects.On(game.EventCounterPlaced, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return ev.Target == source.InstanceID && ev.Label != "" && effects.B33CountersPlacedDelta(ev, ev.Label, g) > 0
 			}, "Yuma, Plant Parent — put that many of those counters on Kirri",
 				func(g *game.Game, item *game.StackItem) error {
@@ -69,7 +69,7 @@ func init() {
 						}
 					}
 					return nil
-				}),
+				})),
 			effects.Targeting(effects.Landfall("Yuma, Plant Parent — landfall: put a +1/+1 counter on target creature",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)

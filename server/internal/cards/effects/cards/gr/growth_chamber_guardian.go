@@ -32,7 +32,7 @@ func init() {
 			Effect:  func(g *game.Game, item *game.StackItem) error { return effects.AdaptN(g, item, 2) },
 		}},
 		Triggered: []game.TriggeredAbility{
-			effects.Optional(effects.On(game.EventCounterPlaced, effects.GapB51CountersPlacedOnThis,
+			effects.Optional(effects.CountersOnSelfOnly(effects.On(game.EventCounterPlaced, effects.GapB51CountersPlacedOnThis,
 				name+" — you may search your library for a card named "+name,
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.SearchLibrary{
@@ -45,7 +45,7 @@ func init() {
 						Source:    item.SourceCardID,
 						Reason:    name + " — search for a card named " + name,
 					}.Apply(effects.NewContext(g, item))
-				}),
+				})),
 				name+" — search for a card named "+name+"?"),
 		},
 	})

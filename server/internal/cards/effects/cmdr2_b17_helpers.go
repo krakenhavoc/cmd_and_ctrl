@@ -77,5 +77,6 @@ func Cmdr2B17VanishingTriggers() []game.TriggeredAbility {
 		return ev.Target == source.InstanceID && ev.Label == game.CounterTime &&
 			ev.Amount == 0 && g.CounterCountBeforeForEffect(ev) > 0
 	}, "Vanishing — sacrifice it (last time counter removed)", SacrificeThisIfStillOnBattlefield)
-	return []game.TriggeredAbility{upkeep, last}
+	// It reads only its own time counters (trig157).
+	return []game.TriggeredAbility{upkeep, CountersOnSelfOnly(last)}
 }

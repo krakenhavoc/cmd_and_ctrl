@@ -29,10 +29,10 @@ func init() {
 			Effect:  func(g *game.Game, item *game.StackItem) error { return effects.AdaptN(g, item, 1) },
 		}},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventCounterPlaced, effects.GapB49CountersPlacedOnThis, label,
+			effects.CountersOnSelfOnly(effects.On(game.EventCounterPlaced, effects.GapB49CountersPlacedOnThis, label,
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.GrantKeywordUntilEOT{Target: item.SourceCardID, Keywords: []string{"menace"}, Label: label}.Apply(effects.NewContext(g, item))
-				}),
+				})),
 		},
 	})
 }
