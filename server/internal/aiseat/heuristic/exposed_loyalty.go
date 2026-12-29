@@ -2,6 +2,7 @@ package heuristic
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 )
 
 // exposed_loyalty.go is Config.PriceExposedLoyalty (#7720): a minus
@@ -64,7 +65,7 @@ func (p *Policy) exposedLoyaltyCost(st *state, m legal.Move) float64 {
 		return 0
 	}
 	src := st.bf[m.Source.String()]
-	if src == nil || src.Controller != st.me || !isType(src, "planeswalker") {
+	if src == nil || src.Controller != st.me || !loyaltyPermanent(src) {
 		return 0
 	}
 	have := src.Counters["loyalty"]
@@ -110,6 +111,18 @@ func (p *Policy) exposedLoyaltyCost(st *state, m legal.Move) float64 {
 		return 0
 	}
 	return risk * worth
+}
+
+// loyaltyPermanent reports whether c is a planeswalker, or a permanent
+// with loyalty counters and a loyalty ability (#10150). Kaito, Bane of
+// Nightmares "is a 3/4 Ninja creature" on its controller's turn, which
+// replaces its card types (CR 205.1b), so it is no planeswalker in the
+// window where its loyalty abilities are priced. On the opponents' turns
+// it is one again, on the loyalty its −2 left, and the attackers the
+// charge counts take it: three −2s from 4 in bot331's 32 games, each
+// Kaito gone before its controller's next turn.
+func loyaltyPermanent(c *protocol.CardView) bool {
+	return isType(c, "planeswalker") || (c.Counters["loyalty"] > 0 && hasLoyaltyRow(c))
 }
 
 // biggestHit is the greatest power among seat's creatures that can attack,
