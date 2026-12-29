@@ -59,6 +59,7 @@ func init() {
 			},
 			{
 				Label:   "{2}{G}: Destroy target artifact or enchantment.",
+				Purpose: game.Purpose{Answers: game.AnswerRemove, DestroysTarget: true},
 				Cost:    effects.ManaCost("{2}{G}"),
 				Targets: effects.TargetPermanent("target artifact or enchantment", effects.Or(effects.Artifact(), effects.Enchantment())),
 				Effect:  effects.DestroyFirstLegalTarget,

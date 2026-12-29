@@ -2,6 +2,7 @@ package cardsbl
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Brine Seer — Creature — Human Wizard {3}{U}, 1/1 (Urza's Destiny, S82 #5621):
@@ -20,7 +21,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}{U}, {T}: Reveal any number of blue cards in your hand. Counter target spell unless its controller pays {1} for each card revealed this way.",
-			Purpose: effects.ForTargets(effects.CountersTarget(0)),
+			Purpose: effects.WithAnswers(effects.ForTargets(effects.CountersTarget(0)), game.AnswerRemove),
 			Cost:    effects.Plus(effects.ManaCost("{2}{U}"), effects.TapCost()),
 			Targets: effects.TargetSpell("target spell"),
 			Effect:  effects.OldB706AsEffect(effects.OldB706RevealAnyNumber("Brine Seer", "U", "choose-cards/s82-old-b706-brine-seer", effects.OldB706CounterUnlessPaysPerRevealed("Brine Seer"))),

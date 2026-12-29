@@ -2,6 +2,7 @@ package cardsex
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Felidar Cub — Creature — Cat Beast {1}{W}, 2/2 (Foundations, #4465):
@@ -20,6 +21,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Sacrifice this creature: Destroy target enchantment.",
+			Purpose: game.Purpose{Answers: game.AnswerRemove, DestroysTarget: true},
 			Cost:    effects.SacrificeThis(),
 			Targets: effects.TargetPermanent("target enchantment", effects.Enchantment()),
 			Effect:  effects.DestroyFirstLegalTarget,

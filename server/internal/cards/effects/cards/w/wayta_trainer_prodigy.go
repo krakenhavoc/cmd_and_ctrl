@@ -34,8 +34,9 @@ func init() {
 		PrintedKeywords: []string{"haste"},
 		TriggerDoublers: []game.TriggerDoubler{effects.Cmdr2B08CreatureYouControlDealtDamageDoubler()},
 		Activated: []effects.ActivatedAbility{{
-			Label: "{2}{G}, {T}: Target creature you control fights another target creature.",
-			Cost:  effects.Plus(effects.ManaCost("{2}{G}"), effects.TapCost()),
+			Label:   "{2}{G}, {T}: Target creature you control fights another target creature.",
+			Purpose: game.Purpose{Answers: game.AnswerRemove},
+			Cost:    effects.Plus(effects.ManaCost("{2}{G}"), effects.TapCost()),
 			Targets: effects.Clauses(
 				effects.TargetCreature("target creature you control", effects.YouControl()),
 				effects.Distinct(effects.TargetCreature("another target creature")),

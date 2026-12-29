@@ -26,7 +26,7 @@ func init() {
 			},
 			{
 				Label:   "{B}, {T}: Target creature gets -1/-1 until end of turn.",
-				Purpose: effects.ForTargets(effects.HarmUntilEOT(0, -1, -1)),
+				Purpose: effects.WithAnswers(effects.ForTargets(effects.HarmUntilEOT(0, -1, -1)), game.AnswerRemove),
 				Cost:    effects.Plus(effects.ManaCost("{B}"), effects.TapCost()),
 				Targets: effects.TargetCreature("target creature"),
 				Effect:  effects.BoostTargetUntilEOT("Esper Battlemage — -1/-1 until end of turn", -1, -1),

@@ -26,8 +26,9 @@ func init() {
 		Name:         "Gauntlets of Chaos",
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
-			Label: "{5}, Sacrifice this artifact: Exchange control of target artifact, creature, or land you control and target permanent an opponent controls that shares one of those types with it. If those permanents are exchanged this way, destroy all Auras attached to them.",
-			Cost:  effects.Plus(effects.ManaCost("{5}"), effects.SacrificeThis()),
+			Label:   "{5}, Sacrifice this artifact: Exchange control of target artifact, creature, or land you control and target permanent an opponent controls that shares one of those types with it. If those permanents are exchanged this way, destroy all Auras attached to them.",
+			Purpose: game.Purpose{Answers: game.AnswerRemove},
+			Cost:    effects.Plus(effects.ManaCost("{5}"), effects.SacrificeThis()),
 			Targets: effects.Clauses(
 				effects.TargetPermanent("target artifact, creature, or land you control", effects.And(kinds, effects.YouControl())),
 				effects.SharesAnArtifactCreatureOrLandTypeWithTarget(

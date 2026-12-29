@@ -57,7 +57,7 @@ const targetedAnswersFile = "../../testdata/targeted_answers_undeclared.txt"
 
 // targetedAnswersCeiling is the most lines the list may hold. It only
 // falls: each sweep PR sets it to the new length.
-const targetedAnswersCeiling = 1807
+const targetedAnswersCeiling = 1784
 
 // wantTargetedAnswersLines is every catalog row in scope that declares no
 // answer kind.
