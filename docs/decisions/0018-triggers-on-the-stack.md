@@ -5784,6 +5784,24 @@ squad, soulbond and battlebond build, literals over `AllOf(Self, …)`, and a ba
 Highland Runner and The Gunky Runner also watch the first upkeep, so they set `OwnEntry` instead.
 `TestOwnEntryRowsDeclareEnters` (`cards/coverage`) reads the source and fails on a new one. It has no exceptions.
 
+### Note 2026-12-28 (#9969): the registry sets `OwnEntry` on a literal "enters or …" row
+
+`IsWhenThisEntersRow` reads only rows that watch EventETB alone, so a "whenever ~ enters or attacks" row spelled as a
+literal (`Watches` EventETB beside another kind, `AppliesTo` `effects.Self` or `effects.B06SelfETB`) declared neither
+flag, and once its permanent was in play every token a batch made asked (Skysovereign, Consul Flagship beside a
+Treasure, data151). `classifyEnters` now also sets `OwnEntry` on such a row (`effects.IsWhenThisEntersOrRow`): a `Self`
+condition matches only the row's own object, whatever the event, so its entry half is its own entry, which is what
+`OwnEntry` declares (#8498). 23 catalog rows gain it (Skysovereign, Archon of Cruelty, Sun Titan, Vengeful Ancestor,
+Korvold, five Lae'zels). A row whose condition is a closure is not read, and never loses a flag its card file set.
+`TestEntersRowsMatchOnlyTheirOwnEntry` probes these rows too. Tests:
+`effects/tests/to/trigger_independence_self_enters_or_9969_test.go`.
+
+The same reading covers the two shared "When this enters and at the beginning of your …" conditions,
+`effects.ThisEntersOrYourUpkeep` and `effects.ThisEntersOrYourFirstMain`, whose entry half is `Self` (15 rows:
+Unshakable Tail, Grenzo, Crack in Time, Võx). Stitcher's Supplier, Hazel's Brewmaster and Rendmaw, Creaking Nest, whose
+conditions are closures, set `OwnEntry` in their card files (#9970). The other closure rows #9970 lists still need
+reading one by one. Tests: `effects/tests/to/trigger_independence_enters_or_closures_9970_test.go`.
+
 ## Amendment 2026-12-24 (eighth) — "Whenever you gain life" reacts only to its controller's gain (#7820) · Accepted · S83
 
 ### What was wrong
