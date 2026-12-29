@@ -10327,6 +10327,7 @@ func stepTable(ctx context.Context, room *ws.Room, g *game.Game, runners []*aise
 	// on — a concession. A concurrent runner's loop ends there, so a
 	// stepped one is not stepped again either.
 	retired := make([]bool, len(runners))
+	var watch progressWatch
 	for {
 		snap := g.Snapshot()
 		if snap.State != game.StateActive || snap.Turn.Round > cfg.TurnBudget {
@@ -10354,6 +10355,15 @@ func stepTable(ctx context.Context, room *ws.Room, g *game.Game, runners []*aise
 		if room.Seq() == before {
 			res.Stalled = true
 			res.StallDump = stallDump(g, g.Snapshot().Turn, "no move in a full lockstep round")
+			return
+		}
+		// #10043: moves applied, but the game did not move. Every pass
+		// commits, so the sequence check above never sees a table whose
+		// passes all apply while the stack never resolves.
+		if watch.round(g) {
+			res.Stalled = true
+			res.StallDump = stallDump(g, g.Snapshot().Turn,
+				fmt.Sprintf("moves applied but the game did not move in %d lockstep rounds", idleRoundLimit))
 			return
 		}
 	}
@@ -10414,6 +10424,22 @@ func describeSeats(g *game.Game) string {
 				continue
 			}
 			fmt.Fprintf(&b, "  pending %s chooser=%s reason=%q\n", c.Kind, c.Chooser, c.Reason)
+		}
+		// #10043: what is waiting to resolve, newest first, so a stack
+		// that never resolves names the item it is stuck under.
+		items := make([]*game.StackItem, 0, len(g.StackMeta))
+		for _, it := range g.StackMeta {
+			if it != nil {
+				items = append(items, it)
+			}
+		}
+		sort.Slice(items, func(i, j int) bool { return items[i].Seq > items[j].Seq })
+		for i, it := range items {
+			if i == 12 {
+				fmt.Fprintf(&b, "  stack: %d more\n", len(items)-i)
+				break
+			}
+			fmt.Fprintf(&b, "  stack seq=%d kind=%s label=%q source=%s\n", it.Seq, it.Kind, it.Label, it.SourceCardID)
 		}
 	})
 	return b.String()
