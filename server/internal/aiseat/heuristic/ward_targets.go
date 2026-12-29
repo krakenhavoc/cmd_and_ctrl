@@ -209,6 +209,12 @@ func (st *state) goadTargetsValue(cfg Config, targets []targetRef, goads, suspec
 		if goads && cfg.GoadSkipsGoaded && t.Kind == "card" && c != nil && c.Controller != st.me && st.goadedByMe(t.ID) {
 			continue
 		}
+		// #10118 (goad_team_cost.go): at a team table, the team's own
+		// creature is a cost, not targetsValue's pump plus.
+		if cost, ok := st.teamGoadPickCost(cfg, t, goads, suspects); ok {
+			v -= cost
+			continue
+		}
 		if t.Kind != "card" || c == nil || !isCreature(c) || c.Controller == st.me || st.goadSparesMate(cfg, c) {
 			v += st.targetsValue(cfg, []targetRef{t})
 			continue
