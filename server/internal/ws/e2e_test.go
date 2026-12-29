@@ -214,6 +214,7 @@ func (n *normalizer) game(v protocol.GameView) protocol.GameView {
 	}
 	out.LoopNotice = n.loopNotice(v.LoopNotice)
 	out.LoopRecording = n.loopRecording(v.LoopRecording)
+	out.LoopCycle = n.loopCycle(v.LoopCycle)
 	out.PlayerControls = n.playerControls(v.PlayerControls)
 	out.ScheduledPlayerControls = n.scheduledPlayerControls(v.ScheduledPlayerControls)
 	out.DeclarationControls = n.declarationControls(v.DeclarationControls)
@@ -534,6 +535,16 @@ func (n *normalizer) attackHandoff(v *protocol.AttackHandoffView) *protocol.Atta
 	return &out
 }
 
+// loopCycle normalises ADR 0253's view: the controller is a seat ID.
+func (n *normalizer) loopCycle(v *protocol.LoopCycleView) *protocol.LoopCycleView {
+	if v == nil {
+		return nil
+	}
+	out := *v
+	out.Controller = n.id(v.Controller)
+	return &out
+}
+
 // loopRecording normalises ADR 0193's view: the recorder and the seat that
 // shortened are seat IDs.
 func (n *normalizer) loopRecording(v *protocol.LoopRecordingView) *protocol.LoopRecordingView {
@@ -844,6 +855,7 @@ func everyFieldGameViewForNormalizer() protocol.GameView {
 
 		LoopNotice:              &protocol.LoopNoticeView{Source: ownerID, Label: "loop", Controller: ownerID, Count: 3},
 		LoopRecording:           &protocol.LoopRecordingView{Recorder: ownerID, Status: "ready", Steps: 4, MaxIterations: 1000},
+		LoopCycle:               &protocol.LoopCycleView{Kind: "mandatory", Outcome: "runs", Controller: ownerID, Iterations: 3},
 		PlayerControls:          []protocol.PlayerControlView{{Controller: ownerID, Controlled: ownerID, Source: ownerID, Until: "turn"}},
 		ScheduledPlayerControls: []protocol.ScheduledPlayerControlView{{Controller: ownerID, Controlled: oppID, SourceName: "Emrakul, the Promised End"}},
 		DeclarationControls:     []protocol.DeclarationControlView{{Declarer: ownerID, SourceName: "Master Warcraft", Attackers: true, Scope: "turn"}},

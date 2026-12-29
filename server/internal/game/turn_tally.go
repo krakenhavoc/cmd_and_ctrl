@@ -743,6 +743,12 @@ type TurnTally struct {
 	// what makes a mandatory loop CR 732.4's draw (#2506, ADR 0055's
 	// 2026-10-15 amendment). Cleared with the runs.
 	LoopRepeat map[string]string `json:"loopRepeat,omitempty"`
+	// LoopBeats is the loop cycle detector's history this turn (ADR
+	// 0253, #10139): a beat per resolution and per player decision, the
+	// last few dozen only. Not cleared by a decision: a decision is a
+	// beat of an optional loop. Additive: an older snapshot reads back
+	// as no history.
+	LoopBeats []LoopBeat `json:"loopBeats,omitempty"`
 	// Casts is every spell cast this turn, TABLE-WIDE, in cast order:
 	// the instance ID of each spell as it went on the stack. Read
 	// through Game.SpellsCastBeforeThisTurn.
@@ -2729,6 +2735,7 @@ func cloneTurnTally(t TurnTally) TurnTally {
 	out.LoopActLow, out.LoopActLowSet = t.LoopActLow, t.LoopActLowSet
 	out.LoopProgressed = t.LoopProgressed
 	out.LoopRepeat = maps.Clone(t.LoopRepeat)
+	out.LoopBeats = cloneLoopBeats(t.LoopBeats)
 	out.ModesChosen = copyModesChosen(t.ModesChosen)
 	out.GrantedAltCostsClaimed = copyStringIntMap(t.GrantedAltCostsClaimed)
 	out.ReplacementsApplied = copyStringIntMap(t.ReplacementsApplied)

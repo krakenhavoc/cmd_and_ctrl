@@ -203,6 +203,8 @@ var gameFields = plan(
 	"LoopThreshold", carried, "",
 	// ADR 0193: a restore mid-recording or mid-proposal resumes it.
 	"LoopRecording", carried, "",
+	"LoopCycle", carried, "",
+	"noLoopCycle", dropped, "test-only: a knob that turns the cycle detector off so a test can exercise ADR 0055's breaker alone; never set in production (ADR 0253)",
 	"loopReplaying", dropped, "not game state between commits: set and cleared inside one hold of the room lock by ws.Room's loop replay (ADR 0193 §5)",
 	"DiscardPending", carried, "",
 	"Promises", carried, "",

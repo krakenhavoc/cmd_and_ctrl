@@ -7356,6 +7356,10 @@ type GameResult struct {
 	// table's star_enemies_out, last_standing, effect, ...), empty when
 	// the game did not end.
 	Cause string `json:"cause,omitempty"`
+	// Loops is every loop the server's cycle detector announced in the
+	// game (ADR 0253, #10139), as "<kind>/<outcome>: <log line>", so a
+	// run can be read for false positives. Empty in an ordinary game.
+	Loops []string `json:"loops,omitempty"`
 	// TeamSize is an Emperor game's players a team (ADR 0250 §12), so a
 	// position's team is position/TeamSize + 1. Zero at every other
 	// table.
@@ -7663,6 +7667,7 @@ func Play(ctx context.Context, cfg Config, seed uint64, order []int) (GameResult
 		if g.Outcome != nil {
 			res.Cause = g.Outcome.Cause
 		}
+		res.Loops = detectedLoops(g)
 	})
 	for i := range seats {
 		seats[i].Runner = runners[i].Stats()
@@ -10560,4 +10565,16 @@ func finishSummary(sum *Summary, acc *runAcc, cfg Config, started time.Time) {
 		sum.Config.Chairs = EmperorChairCountsOf(played, cfg.Rotate, es.EffectiveEmperorTeamSize(), es.EffectiveEmperorTeams())
 	}
 	sum.Config.ChairWarning = ChairBalanceWarning(len(cfg.Seats), played, cfg.Rotate)
+}
+
+// detectedLoops is the cycle detector's announcements in g's event log
+// (ADR 0253). Caller holds the read lock.
+func detectedLoops(g *game.Game) []string {
+	var out []string
+	for _, ev := range g.Events {
+		if ev.Kind == game.EventLoopRecording && ev.Call == game.LoopPhaseDetected {
+			out = append(out, fmt.Sprintf("seq %d: %s", ev.Seq, ev.Label))
+		}
+	}
+	return out
 }
