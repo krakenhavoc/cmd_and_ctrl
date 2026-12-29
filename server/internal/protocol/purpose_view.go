@@ -1672,6 +1672,12 @@ type TargetPurposeView struct {
 	// then carries no amount on that side.
 	PumpPowerIsX     bool `json:"pump_power_is_x,omitempty"`
 	PumpToughnessIsX bool `json:"pump_toughness_is_x,omitempty"`
+	// PumpToughnessIsMinusX: beside a "benefit", the toughness the change
+	// adds is minus the announced X (#10157): Chatterfang, Squirrel
+	// General's +X/-X sends it beside pump_power_is_x. `pump` then
+	// carries no toughness. Picked at an opposing creature, an X of its
+	// toughness or more kills it.
+	PumpToughnessIsMinusX bool `json:"pump_toughness_is_minus_x,omitempty"`
 	// Lasting is "benefit" or "harm": which way a change that does not
 	// end with the turn (a counter, a type) cuts for the picked
 	// permanent's controller (#6757). Absent when the entry declares none.
@@ -2604,6 +2610,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 			}
 			// #4976: a pump of the announced X.
 			out[i].PumpPowerIsX, out[i].PumpToughnessIsX = t.PumpPowerIsX, t.PumpToughnessIsX
+			out[i].PumpToughnessIsMinusX = t.PumpToughnessIsMinusX
 			if r := t.Returns; !r.IsZero() {
 				out[i].Returns = &TargetReturnView{
 					CreatureTokens: r.CreatureTokens, TokenPower: r.TokenPower, TokenToughness: r.TokenToughness,

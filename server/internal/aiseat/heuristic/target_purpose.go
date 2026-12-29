@@ -150,10 +150,14 @@ func entryAtX(e *protocol.TargetPurposeView, x int, pumpX bool) *protocol.Target
 		if e.PumpToughnessIsX {
 			pm.Toughness += max(x, 0)
 		}
+		if e.PumpToughnessIsMinusX {
+			// #10157 (minus_x_pick.go): Chatterfang's +X/-X.
+			pm.Toughness -= max(x, 0)
+		}
 		if pm.Power != 0 || pm.Toughness != 0 || e.Pump != nil {
 			out.Pump = &pm
 		}
-		out.PumpPowerIsX, out.PumpToughnessIsX = false, false
+		out.PumpPowerIsX, out.PumpToughnessIsX, out.PumpToughnessIsMinusX = false, false, false
 	}
 	return &out
 }
@@ -161,7 +165,7 @@ func entryAtX(e *protocol.TargetPurposeView, x int, pumpX bool) *protocol.Target
 // declaresPumpX reports whether e is a benefit whose power or toughness
 // is the announced X (#4976).
 func declaresPumpX(e *protocol.TargetPurposeView) bool {
-	return e != nil && (e.PumpPowerIsX || e.PumpToughnessIsX)
+	return e != nil && (e.PumpPowerIsX || e.PumpToughnessIsX || e.PumpToughnessIsMinusX)
 }
 
 // entryAtTapped is a target entry with its tap count resolved (#3961): an

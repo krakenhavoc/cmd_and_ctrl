@@ -47,7 +47,9 @@ func TestPumpXDeclarationsMatchThePrintedCard(t *testing.T) {
 			words := text[loc[0]:loc[1]]
 			power, toughness := text[loc[2]:loc[3]], text[loc[4]:loc[5]]
 			powerX, toughnessX := power == "+X", toughness == "+X"
-			if !powerX && !toughnessX || strings.HasPrefix(power, "-") || strings.HasPrefix(toughness, "-") {
+			// #10157: Chatterfang's "+X/-X" declares the -X beside the +X.
+			minusX := powerX && (toughness == "-X" || toughness == "−X")
+			if !powerX && !toughnessX || strings.HasPrefix(power, "-") || strings.HasPrefix(toughness, "-") && !minusX {
 				// No X, or a -X/-X harm, which declares no X (#4976
 				// leaves the harm its removal price).
 				continue
@@ -81,8 +83,8 @@ func TestPumpXDeclarationsMatchThePrintedCard(t *testing.T) {
 				t.Errorf("%s prints %q and declares nothing for it (#4976)", key, words)
 				continue
 			}
-			if e.PumpPowerIsX != powerX || e.PumpToughnessIsX != toughnessX {
-				t.Errorf("%s prints %q and declares power X %v, toughness X %v (#4976)", key, words, e.PumpPowerIsX, e.PumpToughnessIsX)
+			if e.PumpPowerIsX != powerX || e.PumpToughnessIsX != toughnessX || e.PumpToughnessIsMinusX != minusX {
+				t.Errorf("%s prints %q and declares power X %v, toughness X %v, toughness minus X %v (#4976, #10157)", key, words, e.PumpPowerIsX, e.PumpToughnessIsX, e.PumpToughnessIsMinusX)
 			}
 			if e.UntilEndOfTurn != game.TargetBenefit {
 				t.Errorf("%s prints %q and declares %q, want a benefit", key, words, e.UntilEndOfTurn)
@@ -91,7 +93,7 @@ func TestPumpXDeclarationsMatchThePrintedCard(t *testing.T) {
 	}
 	declared := func(where string, p game.Purpose) {
 		for _, e := range p.Targets.List() {
-			if (e.PumpPowerIsX || e.PumpToughnessIsX) && !matched[fmt.Sprintf("%s slot %d", where, e.Slot)] {
+			if (e.PumpPowerIsX || e.PumpToughnessIsX || e.PumpToughnessIsMinusX) && !matched[fmt.Sprintf("%s slot %d", where, e.Slot)] {
 				t.Errorf("%s slot %d declares a pump of X its printed words do not give (#4976)", where, e.Slot)
 			}
 		}
