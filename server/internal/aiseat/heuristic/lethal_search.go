@@ -144,6 +144,10 @@ type killPiece struct {
 	sick      *protocol.CardView
 	hastes    int
 	hasteHost string
+	// siblings are every option of the same card, before killPieces keeps
+	// lethalMaxOptions of them (Config.KillPicksBestTarget,
+	// lethal_free_pick.go).
+	siblings []*killPiece
 }
 
 // lethalPlan is the line lethalLine chose.
@@ -385,6 +389,12 @@ func (p *Policy) killPieces(st *state, moves []legal.Move, b lethalBoard) [][]*k
 			opts = spareOwnFace(opts, b)
 		}
 		sort.SliceStable(opts, func(i, j int) bool { return pieceReach(opts[i], b) > pieceReach(opts[j], b) })
+		if p.cfg.KillPicksBestTarget && len(opts) > 1 {
+			all := slices.Clone(opts)
+			for _, k := range all {
+				k.siblings = all
+			}
+		}
 		if len(opts) > lethalMaxOptions {
 			opts = opts[:lethalMaxOptions]
 		}
@@ -915,6 +925,8 @@ func (p *Policy) searchKill(st *state, b lethalBoard, cards [][]*killPiece) (let
 	if found {
 		// #7631 (lethal_spare.go): an instant the kill does not need.
 		best = p.withoutSpareInstants(best, price)
+		// lethal_free_pick.go: the first piece at its card's best pick.
+		best = p.bestFreePick(st, best, price)
 	}
 	return best, found
 }

@@ -179,6 +179,12 @@ type LethalConfig struct {
 	// (lethal_search.go, #7059, #7062). On in DefaultConfig; off in
 	// BaselineConfig.
 	KillCountsRemovalLife bool
+	// KillPicksBestTarget casts a kill line's first piece at its card's
+	// best-priced target among those that make the same kill, not the
+	// first one the move list offered (lethal_free_pick.go, bot321's
+	// removal-target audit: Mortify at a Plant token over Avenger of
+	// Zendikar). On in DefaultConfig; off in BaselineConfig.
+	KillPicksBestTarget bool
 	// KillEquipsHaste lets the kill search give haste from an Equipment
 	// (Swiftfoot Boots, Lightning Greaves): cast from hand and equipped,
 	// or equipped from the battlefield, onto a creature that cannot
@@ -738,6 +744,7 @@ func lethalDefaults(c *LethalConfig) {
 	// #6699: removing a blocker opens a kill.
 	c.KillRemovesBlockers = true
 	c.KillCountsRemovalLife = true
+	c.KillPicksBestTarget = true
 	// #7736: Swiftfoot Boots hastes the Kami that makes the kill.
 	c.KillEquipsHaste = true
 	// #6724: Reality Shift's manifest blocks in its place.
@@ -927,6 +934,7 @@ func lethalBaseline(c *LethalConfig) {
 	c.CantBlockSpells = false
 	c.KillRemovesBlockers = false
 	c.KillCountsRemovalLife = false
+	c.KillPicksBestTarget = false
 	c.KillEquipsHaste = false
 	c.KillCountsFaceDown = false
 	c.SweepAfterKill = false
