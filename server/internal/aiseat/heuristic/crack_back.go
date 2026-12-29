@@ -459,7 +459,7 @@ func (p *Policy) keepValue(st *state, home []*protocol.CardView, atk *protocol.C
 	if p.cfg.CrackBackFocus {
 		// #8135 (crack_focus.go): each opponent by its chance of swinging
 		// at the bot.
-		return max(p.crackFocusCost(out, without)-p.crackFocusCost(st, home), p.homeJobs(st, home, without, []*protocol.CardView{atk}))
+		return max(p.crackFocusCostOf(out, without)-p.crackFocusCostOf(st, home), p.homeJobs(st, home, without, []*protocol.CardView{atk}))
 	}
 	eqIn, killIn := p.crackBackThreat(st, home)
 	eqOut, killOut := p.crackBackThreat(out, without)

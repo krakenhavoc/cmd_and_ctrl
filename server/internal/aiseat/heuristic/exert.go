@@ -1,6 +1,7 @@
 package heuristic
 
 import (
+	"bytes"
 	"fmt"
 	"slices"
 
@@ -37,7 +38,25 @@ import (
 // exertMove reports whether m is the twin attack move that exerts its
 // attacker.
 func exertMove(m legal.Move) bool {
-	return m.Kind == legal.KindAttack && decode[attackParams](m.Params).Exert
+	return m.Kind == legal.KindAttack && mayNameExert(m.Params) && decode[attackParams](m.Params).Exert
+}
+
+// mayNameExert reports whether raw could hold an "exert" key, so that a
+// plain attack's params need not be decoded to find it has none (#9997:
+// exertTwin looks through every move for each one it prices). encoding/json
+// matches a key without regard to case, and none of e, x, r and t folds to
+// a rune outside ASCII, so a key that matches holds "xert" in some case, or
+// an escape.
+func mayNameExert(raw []byte) bool {
+	if bytes.IndexByte(raw, '\\') >= 0 {
+		return true
+	}
+	for i := 0; i+4 <= len(raw); i++ {
+		if raw[i]|0x20 == 'x' && raw[i+1]|0x20 == 'e' && raw[i+2]|0x20 == 'r' && raw[i+3]|0x20 == 't' {
+			return true
+		}
+	}
+	return false
 }
 
 // exertRows are the rows an exert of `atk` would trigger for the bot:

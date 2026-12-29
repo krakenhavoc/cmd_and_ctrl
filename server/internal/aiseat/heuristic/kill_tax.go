@@ -168,6 +168,8 @@ func (p *Policy) noteAttackOffers(st *state, moves []legal.Move) {
 	if m := st.crackMemory; m != nil {
 		// #8623: the kill they remember read the offers before these.
 		m.openedBases, m.opened = nil, nil
+		// #9997: and so may the crack-backs keepValue remembers.
+		m.focus = nil
 	}
 }
 

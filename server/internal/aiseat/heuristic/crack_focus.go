@@ -124,7 +124,7 @@ func (st *state) hittingSeat(seat string) bool {
 // answer (#6791) adds one more lethal opponent, at the chance of one with
 // no signal of its own.
 func (p *Policy) crackFocusCost(st *state, home []*protocol.CardView) float64 {
-	r := p.crackBackRead(st, home, nil)
+	r := p.crackBackReadKept(st, home)
 	lowest := st.botIsLowest()
 	chance := make([]float64, len(r.swings))
 	for i := range r.swings {
