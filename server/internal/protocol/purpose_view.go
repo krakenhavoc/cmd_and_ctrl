@@ -483,6 +483,9 @@ type PurposeView struct {
 	// creature card is put into a graveyard from anywhere other than the
 	// battlefield (#7566): Syr Konrad. Entomb's pick reads it.
 	DeathPayoffCreatureCards bool `json:"death_payoff_creature_cards,omitempty"`
+	// DeathPayoffTokensOnly: the death_payoff row fires only on a token's
+	// death or leaving (#9480): Nadier's Nightblade, Mirkwood Bats.
+	DeathPayoffTokensOnly bool `json:"death_payoff_tokens_only,omitempty"`
 	// GraveyardLeavePayoff is present on a triggered row that hurts each
 	// opponent whenever cards leave its controller's graveyard (#6767:
 	// Syr Konrad, the Grim).
@@ -1219,7 +1222,7 @@ func (p *PurposeView) Priced() bool {
 	// (#6767, stack_graveyard_kill.go).
 	q.GraveyardLeavePayoff, q.ExilesTargetGraveyard = nil, false
 	// Whose creatures a death payoff sees widens DeathPayoff.
-	q.DeathPayoffAnyCreature, q.DeathPayoffOthersOnly, q.DeathPayoffCreatureCards = false, false, false
+	q.DeathPayoffAnyCreature, q.DeathPayoffOthersOnly, q.DeathPayoffCreatureCards, q.DeathPayoffTokensOnly = false, false, false, false
 	// A creature token's size qualifies CreatureTokens (#6851).
 	q.CreatureTokenPower, q.CreatureTokenToughness, q.CreatureTokenKeywords = 0, 0, ""
 	// So does an X/X token's size, and that a cycling row's payoff is its
@@ -2314,6 +2317,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		DeathPayoffAnyCreature:      p.DeathPayoffAnyCreature,
 		DeathPayoffOthersOnly:       p.DeathPayoffOthersOnly,
 		DeathPayoffCreatureCards:    p.DeathPayoffCreatureCards,
+		DeathPayoffTokensOnly:       p.DeathPayoffTokensOnly,
 		ExilesTargetGraveyard:       p.ExilesTargetGraveyard,
 		ReturnsGraveyardCreatures:   p.ReturnsGraveyardCreatures,
 		ReturnsOwnGraveyard:         string(p.ReturnsOwnGraveyard),

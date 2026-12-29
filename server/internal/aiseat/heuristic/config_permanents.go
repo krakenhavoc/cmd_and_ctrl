@@ -593,6 +593,14 @@ type PermanentConfig struct {
 	// edict beside Syr Konrad over a spent Accursed Marauder
 	// (last_outlet.go, #9261, judged114).
 	EdictKeepsLastOutlet bool
+	// DeathPayoffTokensOnly counts a death_payoff row declared
+	// death_payoff_tokens_only (Nadier's Nightblade, Mirkwood Bats) for a
+	// token's death alone: in the sacrifice cost, an edict's pick, the
+	// death count and a drain's cast value
+	// (death_payoff_tokens.go, #9480). Off (the baseline and
+	// `heuristic-without:DeathPayoffTokensOnly`) such a row is counted for
+	// every creature's death.
+	DeathPayoffTokensOnly bool
 	// OwnFlickerRepeatsEnters prices a declared flicker of the bot's own
 	// nontoken permanent with an enters trigger by what that trigger
 	// does again (entersValue of its declared purpose), so Ghostly
@@ -774,6 +782,8 @@ func permanentDefaults(c *PermanentConfig) {
 	c.KeepLastOutlet = true
 	// #9261: and under an edict.
 	c.EdictKeepsLastOutlet = true
+	// #9480: a token-only payoff is not paid by a nontoken's death.
+	c.DeathPayoffTokensOnly = true
 	// #8028: a flicker that hands its pick's enters trigger back is no
 	// removal.
 	c.FlickerSparesEntersPicks = true
@@ -873,6 +883,7 @@ func permanentBaseline(c *PermanentConfig) {
 	c.OutletSacrificesLast = false
 	c.KeepLastOutlet = false
 	c.EdictKeepsLastOutlet = false
+	c.DeathPayoffTokensOnly = false
 	c.FlickerSparesEntersPicks = false
 	c.PriceDelayedFlickers = false
 	c.OwnFlickerRepeatsEnters = false

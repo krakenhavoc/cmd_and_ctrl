@@ -28,6 +28,9 @@ import (
 //
 // Life loss, not damage: no prevention or damage doubling applies.
 //
+// The row declares DeathPayoff with DeathPayoffTokensOnly (#9480): a
+// nontoken creature's sacrifice does not pay it.
+//
 // No simplification.
 func init() {
 	effects.Register(effects.Spec{
@@ -48,7 +51,7 @@ func init() {
 					return ok && effects.IsToken(c)
 				}
 				return false
-			}, "Mirkwood Bats — each opponent loses 1 life", effects.Do(effects.EachOpponentLosesLife{N: 1})), game.Purpose{DeathPayoff: true}),
+			}, "Mirkwood Bats — each opponent loses 1 life", effects.Do(effects.EachOpponentLosesLife{N: 1})), game.Purpose{DeathPayoff: true, DeathPayoffTokensOnly: true}),
 		},
 	})
 }

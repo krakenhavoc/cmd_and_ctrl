@@ -62,6 +62,9 @@ type drainRow struct {
 	// othersOnly is a row that does not fire on its own source's death,
 	// "whenever another creature dies" (Syr Konrad, #6918).
 	othersOnly bool
+	// tokensOnly is a row that fires on a token's death alone (Nadier's
+	// Nightblade, #9480); read with Config.DeathPayoffTokensOnly.
+	tokensOnly bool
 }
 
 // deathDrainRows is the death_payoff rows of c that drain or gain life,
@@ -77,7 +80,7 @@ func deathDrainRows(c *protocol.CardView) []drainRow {
 		if r.Kind != "triggered" || pp == nil || !pp.DeathPayoff {
 			continue
 		}
-		d := drainRow{each: pp.LoseLifeEachOpponent + pp.DamageEachOpponent, gain: pp.LifeGain, any: pp.DeathPayoffAnyCreature, othersOnly: pp.DeathPayoffOthersOnly}
+		d := drainRow{each: pp.LoseLifeEachOpponent + pp.DamageEachOpponent, gain: pp.LifeGain, any: pp.DeathPayoffAnyCreature, othersOnly: pp.DeathPayoffOthersOnly, tokensOnly: pp.DeathPayoffTokensOnly}
 		if e := entryAt(pp, 0); e != nil {
 			d.target = e.LifeLoss + e.Damage
 		}
@@ -115,9 +118,12 @@ func hasSacrificeOutlet(c *protocol.CardView) bool {
 type drainBody struct {
 	id       string
 	creature bool
-	rows     []drainRow
-	extra    int
-	outlet   bool
+	// token is a token's body: a token-only row is counted for its death
+	// (#9480).
+	token  bool
+	rows   []drainRow
+	extra  int
+	outlet bool
 	// ping is what one sacrifice to it deals its target, for an outlet
 	// that pings (Goblin Bombardment, pinger.go).
 	ping int
@@ -188,7 +194,8 @@ func (st *state) bodyOf(c *protocol.CardView) drainBody {
 	return drainBody{
 		id:        c.InstanceID,
 		creature:  isCreature(c),
-		rows:      deathDrainRows(c),
+		token:     c.IsToken,
+		rows:      st.tokenRowsRead(deathDrainRows(c)),
 		extra:     deathExtraTriggers(c),
 		outlet:    hasSacrificeOutlet(c),
 		ping:      outletPing(c),
@@ -254,6 +261,11 @@ func drainRunInOrder(bodies []drainBody, order []int, after func(each, target, d
 			}
 			for _, r := range bodies[i].rows {
 				if r.othersOnly && i == d {
+					continue
+				}
+				// #9480: a token-only row sees the made tokens (d -1) and a
+				// token's body.
+				if r.tokensOnly && d >= 0 && !bodies[d].token {
 					continue
 				}
 				e += mult * r.each
@@ -720,6 +732,11 @@ func (st *state) deathDrainYield(cfg Config, c *protocol.CardView) float64 {
 			once += float64(r.gain) * st.w.MarginalLife(st.myEval.Life)
 		}
 		deaths := st.rowDeaths(cfg, r, own, mult)
+		if st.drainTokensOnly(r) {
+			// #9480: the token deaths alone; a sweep's are left out.
+			v += once * st.rowDeaths(cfg, r, st.expectedTokenDeaths(c), mult)
+			continue
+		}
 		if n := r.sweepDeaths(sweepOwn, sweepAll, sweepSelf); n > 0 {
 			deaths = max(deaths, float64(n*mult))
 		}
@@ -739,6 +756,9 @@ func (st *state) deathLifeGain(cfg Config, c *protocol.CardView) (events, life f
 		for _, r := range deathDrainRows(src) {
 			if r.gain > 0 {
 				deaths := st.rowDeaths(cfg, r, own, mult)
+				if st.drainTokensOnly(r) {
+					deaths = st.rowDeaths(cfg, r, st.expectedTokenDeaths(c), mult) // #9480
+				}
 				events += deaths
 				life += deaths * float64(r.gain)
 			}

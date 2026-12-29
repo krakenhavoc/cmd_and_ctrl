@@ -63,9 +63,14 @@ func (st *state) deathDrainsAimed(loser, source string, dead map[string]bool, ot
 		return !st.sameLife(c.Controller, loser) && (source == "" || c.Controller == source)
 	}
 	dies, extra := map[string]int{}, map[string]int{}
+	tokenDies, tokens := map[string]int{}, 0
 	for _, c := range st.bf {
 		if dead[c.InstanceID] {
 			dies[c.Controller]++
+			if c.IsToken {
+				tokenDies[c.Controller]++
+				tokens++
+			}
 		}
 		if counts(c) {
 			extra[c.Controller] += deathExtraTriggers(c)
@@ -83,9 +88,17 @@ func (st *state) deathDrainsAimed(loser, source string, dead map[string]bool, ot
 			if r.any {
 				n = len(dead)
 			}
+			// #9480: a token-only row sees the tokens' deaths alone.
+			tokenRow := st.drainTokensOnly(r)
+			if tokenRow {
+				n = tokenDies[c.Controller]
+				if r.any {
+					n = tokens
+				}
+			}
 			// #6918: an "another creature" row does not see its own
 			// source's death.
-			if othersOnly && r.othersOnly && killed {
+			if othersOnly && r.othersOnly && killed && (!tokenRow || c.IsToken) {
 				n--
 			}
 			per := r.each * times

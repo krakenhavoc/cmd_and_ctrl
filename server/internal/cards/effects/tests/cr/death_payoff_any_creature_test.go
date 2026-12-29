@@ -76,3 +76,33 @@ func TestDeathPayoffsSayWhetherCreatureCardsPayThem(t *testing.T) {
 		}
 	}
 }
+
+// #9480: a drain that only a token's leaving pays says so, so the bot
+// does not count a nontoken creature's death for it; a drain any creature
+// pays does not.
+func TestDeathPayoffsSayWhetherOnlyTokensPayThem(t *testing.T) {
+	cases := []struct {
+		name, oracle string
+		tokens       bool
+	}{
+		{"Nadier's Nightblade", "391978f6-0bbc-41e8-9246-f7d0e21c7900", true},
+		{"Mirkwood Bats", "0636b6c3-0662-420a-b30d-f0a14e7c512d", true},
+		{"Blood Artist", "310f141c-7f37-4729-aed6-dd9c09db448d", false},
+		{"Syr Konrad, the Grim", "14c3ff84-1e82-4606-a433-869fc52cc382", false},
+	}
+	for _, c := range cases {
+		seen := false
+		for _, r := range game.AbilityRowsOf(game.Card{OracleID: c.oracle}) {
+			if !r.Purpose.DeathPayoff {
+				continue
+			}
+			seen = true
+			if r.Purpose.DeathPayoffTokensOnly != c.tokens {
+				t.Errorf("%s: death_payoff_tokens_only = %v, want %v", c.name, r.Purpose.DeathPayoffTokensOnly, c.tokens)
+			}
+		}
+		if !seen {
+			t.Errorf("%s: no death_payoff row", c.name)
+		}
+	}
+}

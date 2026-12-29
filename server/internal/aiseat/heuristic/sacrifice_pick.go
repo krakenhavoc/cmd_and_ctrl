@@ -29,15 +29,17 @@ func (p *Policy) sacrificePickPayoffs(st *state, ids []string) float64 {
 	if !p.cfg.SacrificePickPayoffs || p.cfg.DeathPayoff == 0 {
 		return 0
 	}
-	creatures := 0
+	creatures, rows := 0, 0
 	for _, id := range ids {
 		if c := st.bf[id]; c != nil && c.Controller == st.me && isCreature(c) {
 			creatures++
+			// #9480: a token-only payoff counts for a token alone.
+			rows += st.deathPayoffRowsOn(ids, c)
 		}
 	}
 	if creatures == 0 {
 		return 0
 	}
 	// #7615: and a creature card fuels a kept dies return (dies_returns.go).
-	return p.cfg.DeathPayoff*float64(creatures*st.deathPayoffRows(ids)) + st.returnFuel(p.cfg, ids)
+	return p.cfg.DeathPayoff*float64(rows) + st.returnFuel(p.cfg, ids)
 }

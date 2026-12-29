@@ -53,7 +53,6 @@ import (
 // mana rock (#5085, Config.PriceSpareManaSources) spareManaCost.
 func (p *Policy) sacrificeCost(st *state, ids []string) float64 {
 	var v float64
-	payoffs := -1
 	for _, id := range ids {
 		c := st.bf[id]
 		if c == nil {
@@ -101,10 +100,8 @@ func (p *Policy) sacrificeCost(st *state, ids []string) float64 {
 		lost += p.lastOutletKeep(st, c, ids)
 		v += keep * lost
 		if p.cfg.DeathPayoff != 0 && isCreature(c) {
-			if payoffs < 0 {
-				payoffs = st.deathPayoffRows(ids)
-			}
-			v -= p.cfg.DeathPayoff * float64(payoffs)
+			// #9480: a token-only payoff counts for a token alone.
+			v -= p.cfg.DeathPayoff * float64(st.deathPayoffRowsOn(ids, c))
 		}
 	}
 	return v

@@ -5785,6 +5785,20 @@ and the heuristic prices the latter below passing so a Monolith is not
 untapped in a loop (#2500). The client does not read it. Public with the
 row.
 
+## A death payoff that only tokens pay (#9480, 2026-12-28)
+
+One additive field. A client that ignores it behaves exactly as it did.
+
+- **`PurposeView.death_payoff_tokens_only`** (bool, omitted when false)
+  marks a `death_payoff` row that fires only when a token dies or leaves
+  the battlefield: Nadier's Nightblade ("whenever a token you control
+  leaves the battlefield"), Mirkwood Bats' "sacrifice a token". A nontoken
+  creature's death does not pay it.
+
+The heuristic bot reads it when it counts the deaths a payoff pays for
+(`Config.DeathPayoffTokensOnly`, `aiseat/heuristic/death_payoff_tokens.go`). Computed on every view,
+never stored, so no snapshot change.
+
 ## Schema evolution rules
 
 - **Breaking changes** bump `v` and require updating both server and client
