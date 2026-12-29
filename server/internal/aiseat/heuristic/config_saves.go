@@ -92,6 +92,15 @@ type SaveConfig struct {
 	// answered Chaos Warp at Adeline and phased out a lethal attack (seed
 	// 10550302, round 7). On in DefaultConfig; off in BaselineConfig.
 	PhaseShieldKeepsKill bool
+	// LifeKeepsShield pays the life a confirm asks to keep a card
+	// (Sylvan Library's "pay 4 life to keep it?") when the card is an
+	// instant-speed shield against combat damage that the bot's mana pays
+	// for and the next attack is lethal: put back, it is drawn after that
+	// attack (life_keeps_shield.go, #9985). Off, the arena's
+	// `heuristic-without:LifeKeepsShield`, Teferi's Protection went back
+	// on top at 8 life and the bot died to the next swing (seed 2424100,
+	// round 7). On in DefaultConfig; off in BaselineConfig.
+	LifeKeepsShield bool
 	// FogSavesHalfLife casts such a fog against an attack that isn't lethal
 	// and costs the bot half its life, and keeps its mana for one, also when
 	// the card can't be cast in the bot's own main phase (half_life_fog.go,
@@ -450,6 +459,8 @@ func saveDefaults(c *SaveConfig) {
 	c.ShieldSweepSkipsHexproof = true
 	// #8672: nor a phasing one that would phase out the bot's own kill.
 	c.PhaseShieldKeepsKill = true
+	// #9985: and a shield Sylvan Library offers is kept against lethal.
+	c.LifeKeepsShield = true
 	// #6770: and against half the bot's life, not only all of it.
 	c.FogSavesHalfLife = true
 	// #8274: and its blockers are the ones that stay home.
@@ -520,6 +531,7 @@ func saveBaseline(c *SaveConfig) {
 	c.ShieldSkipsExile = false
 	c.ShieldSweepSkipsHexproof = false
 	c.PhaseShieldKeepsKill = false
+	c.LifeKeepsShield = false
 	c.FogSavesHalfLife = false
 	c.FogHoldSkipsAttackers = false
 	c.ShieldSpendTieBreak = false
