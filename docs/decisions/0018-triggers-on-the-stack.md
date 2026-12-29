@@ -11023,3 +11023,66 @@ No snapshot, wire or closure-field change.
   `CounterOnEachCreatureYouControl:that-many`.
 
 **Back-out.** Putting the closure back on Nykthos Paragon brings the prompt back.
+
+## Amendment 2026-12-29 (hundred and thirty-ninth) — a finality permanent beside a self-only CDA or an anthem it survives without (#10123) · Accepted · S75
+
+trig162's team audit found a finality counter (CR 122.1h) asking for batches that only pumped, drew, milled, exiled
+the top of a library or made tokens, on a board where nothing could put that permanent into a graveyard. The batch
+spared every permanent it didn't write (`sparesUntouched`), but `boardPropsLocked` reported the board `open`: some
+layer-7 static on it didn't declare what it reaches, so `staysOnBattlefieldLocked` couldn't vouch for the finality
+permanent's toughness.
+
+On the precon tables the open statics include characteristic-defining abilities that set their own source's power and
+nothing else: Smoldering Stagecoach's "power is equal to the number of instant and sorcery cards in your graveyard"
+(Quick Draw, one of the decks Dire Fleet Daredevil is in) and Nighthawk Scavenger's "1 plus the number of card types among
+cards in your opponents' graveyards" (Most Wanted). Neither declared `StaticAbility.SelfOnly`, so each was read as a
+static that might lower any permanent's toughness. So do the tribal lords of Ahoy Mateys, the deck whose Admiral Brass
+puts the finality counters on the Pirates it returns: Merrow Reejerey's "other Merfolk you control get +1/+1" and the
+like. trig162's shuffled tables weren't committed, so the 162450 board couldn't be replayed exactly; these are the
+open statics of the decks it names.
+
+A local replay names more. Six Emperor games (seeds 166050–166055) on a table of the four decks that make finality
+counters (Ahoy Mateys, Quick Draw, Revenant Recon, Death Toll) plus Most Wanted and Desert Bloom gave five finality
+refusals: Nightmare Shepherd under Dune Chanter's "are Deserts in addition to their other types" (read as a card-type
+change), twice; Demolisher Spawn, the issue's 162150 permanent, under Marshal's Anthem (a +1/+1 that declares no
+`Anthem`) and with an attachment's fixed bonus on it, twice; and Malcolm, a legend, while something entered. None of
+those is settled here (see "Still open").
+
+1. **The registry declares it** (`effects.classifySelfOnly`, run by `FileDef`). A static whose `AppliesTo` is
+   `effects.SelfOnly` itself (compared by code pointer, as `classifyKeywordBlind` and `classifyFixedPT` compare theirs)
+   applies to no object but its own source, which is what `SelfOnly` declares. The filed def's slice is copied; the
+   card file's own is untouched. Every reader of `SelfOnly` (`reachesOnlyItsSource`, `enteringToughnessStaticLocked`,
+   `boardTypeChangesLocked`, `staticReachesRuleSource`, evolve's `staticsReadByLocked`, the entry-grant and devotion
+   reads) asks only whether the static can reach another object, so the declaration is true for all of them.
+2. **Nighthawk Scavenger** declares `SelfOnly` by hand: its `AppliesTo` is its own closure.
+   `TestSelfOnlyStaticsApplyToTheirSourceOnly` holds it.
+3. **An anthem is bounded, not refused.** `boardPropsLocked` sets aside a declared anthem that gives a fixed +P/+T with
+   a toughness of 0 or more (`StaticAbility.Anthem`, CR 613.4c; `raisesToughnessOnly`) and adds its toughness to
+   `boardProps.anthemToughness`. Such a static can lower a permanent's toughness only by ceasing to apply to it, and
+   then by its own amount at most; applying to more only raises it. So `staysOnBattlefieldLocked` vouches for a
+   permanent whose toughness, less every such anthem's on the board, is still more than the damage marked on it: the
+   bound `staticReachesRuleSource` already puts on a rule source (#8616's `sturdy`). One the anthems keep alive is
+   refused, as before.
+4. **Still open, on purpose.** A static that reaches other permanents and doesn't declare a fixed amount (`FixedPT`)
+   and isn't such an anthem still opens the board: "-1/-1 for each …" can lower a finality permanent's toughness when
+   the batch changes its count. So does a static of the finality permanent's own (`ownStaticsMayKill`), a lord with a
+   finality counter included. Reading which counts a batch changes needs a declaration no static has yet. Two
+   declarations the replay points at are left out on purpose: `SubtypesOnly` on Dune Chanter's Deserts breaks
+   `TestSubtypesOnlyStaticsGiveOnlyLandTypes` (its readers take such a static to give basic land types only), and
+   `Anthem` on Marshal's Anthem changes what the bot casts first (`TestAKickedCastPutsCobraAheadOfTheLand7995`), a
+   heuristic question for another lane.
+
+No snapshot, wire or closure-field change.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_finality_open_static_10123_test.go`: Uro's pair beside Smoldering Stagecoach
+  or Nighthawk Scavenger and a 3/3 with a finality counter doesn't ask, and both orders end alike (each asked once on
+  develop). Beside Night of Souls' Betrayal it still asks. A 1/1 Merfolk with a finality counter under Merrow Reejerey doesn't ask (asked on develop); with 1 damage marked, so that the anthem keeps it alive, it asks. The Stagecoach's filed static is `SelfOnly` and its card
+  file's isn't changed; Night of Souls' Betrayal's isn't `SelfOnly`.
+
+- The replay above, on develop and on this change: the same 52 records (40 asked, 12 automatic), and the same five
+  finality refusals, since none of its five has a self-only CDA or a declared anthem as its cause.
+
+**Back-out.** Removing `classifySelfOnly` from `FileDef`, the Scavenger's declaration and the anthem skip in
+`boardPropsLocked` brings the prompts back.
