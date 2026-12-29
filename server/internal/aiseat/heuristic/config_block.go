@@ -519,6 +519,14 @@ type BlockConfig struct {
 	// On in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-without:CrackBackLifeDoublers`.
 	CrackBackLifeDoublers bool
+	// CrackBackRelief credits, in the bot's own main phase, an answer
+	// on offer (a sorcery-speed cast or an activation whose picks kill or exile an
+	// opposing creature) with the drop in the crack-back's cost when the
+	// crack-back at everything the bot keeps home kills it and, without
+	// that creature, has fewer killers (crack_relief.go, #10143). Off,
+	// `heuristic-without:CrackBackRelief`, the answer keeps its own
+	// price. On in DefaultConfig; off in BaselineConfig.
+	CrackBackRelief bool
 	// CrackBackDoubleStrike reads an opposing double striker's unblocked
 	// hit as twice its power (CR 702.4b): in the crack-back's life and
 	// poison tally and its weights, in cmdrKills (the commander-damage
@@ -1057,6 +1065,7 @@ func blockDefaults(c *BlockConfig) {
 	c.CrackBackCommanderTrack = true
 	// #10114: and an opponent's own-turn life doublers and lifelink drains.
 	c.CrackBackLifeDoublers = true
+	c.CrackBackRelief = true
 	// crack_double_strike.go: a double striker hits twice.
 	c.CrackBackDoubleStrike = true
 	// cmdr_damage_amps.go: a doubled commander hit.
@@ -1214,6 +1223,7 @@ func blockBaseline(c *BlockConfig) {
 	c.CrackBackCommanderDamage = false
 	c.CrackBackCommanderTrack = false
 	c.CrackBackLifeDoublers = false
+	c.CrackBackRelief = false
 	c.CrackBackDoubleStrike = false
 	c.CommanderDamageAmps = false
 	c.CrackBackAnswered = false

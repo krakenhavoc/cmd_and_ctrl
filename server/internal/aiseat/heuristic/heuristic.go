@@ -1305,6 +1305,11 @@ func (p *Policy) decideAll(ctx context.Context, in aiseat.Input) (aiseat.Decisio
 		// #7616 (main_phase_casts.go): waiting gains nothing here.
 		d, plan = d2, nil
 	}
+	if d2, ok := p.crackRelief(st, in.Moves, d); ok {
+		// #10143 (crack_relief.go): the answer that leaves a lethal
+		// crack-back short of the bot's life.
+		d, plan = d2, nil
+	}
 	if p.cfg.HoldRemovalMana {
 		// #6770: the hold below weighs held removal's mana against the
 		// line the decision starts, so that line casts a removal card at
