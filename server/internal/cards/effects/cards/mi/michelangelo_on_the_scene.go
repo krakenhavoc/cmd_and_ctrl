@@ -34,7 +34,7 @@ func init() {
 			}, "Michelangelo, On the Scene: enters with a +1/+1 counter per land you control"),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisDies("Michelangelo, On the Scene — return this card to your hand", effects.ReturnSelfFromGraveyardToHand),
+			effects.WhenThisDies("Michelangelo, On the Scene — return this card to your hand", effects.Do(effects.ReturnDiedThisToHand{})),
 		},
 	})
 }

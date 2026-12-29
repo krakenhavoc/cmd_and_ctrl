@@ -9652,6 +9652,9 @@ value is N or greater",
 spell; Pyrostatic Pillar, Soot Imp, #8833),
 `SacrificeThisPermanent`, `ReturnThisToHand` and `TapThis` (the row's own
 source: Illusory Demon, Jackalope Herd, Ogre Recluse, #8833),
+`ReturnDiedThisToHand` ("when this dies, return it to its owner's hand";
+Eye of Nidhogg, Endless Cockroaches, #10063: the order check reads a card
+in a graveyard with only the abilities that function there, CR 113.6),
 `Loot` ("draw N cards, then discard a card"; Gale, Temporal Conduit),
 `MayPutALandFromHandOrDraw` (Hakbal, #8838),
 `CounterOnChosenTarget` and `CountersOnEachChosenTarget` ("put a +1/+1

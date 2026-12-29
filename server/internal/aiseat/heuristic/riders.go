@@ -36,6 +36,9 @@ type riderSet struct {
 	populate, proliferate int
 	// discovers is how many discovers, discoverMana the sum of their N.
 	discovers, discoverMana int
+	// damageEachPlayer is a turned-face-up trigger's damage to each
+	// player, the bot among them (#10078, face_up_self_damage.go).
+	damageEachPlayer int
 }
 
 // add folds one declared purpose's riders in.
@@ -50,12 +53,13 @@ func (r *riderSet) add(p *protocol.PurposeView) {
 		r.discovers++
 		r.discoverMana += p.Discover
 	}
+	r.damageEachPlayer += p.DamageEachPlayer
 }
 
 // any reports whether a rider is declared.
 func (r riderSet) any() bool {
 	return r.scry != 0 || r.learn != 0 || r.amass != 0 || r.ringTempts != 0 || r.discovers != 0 ||
-		r.populate != 0 || r.proliferate != 0
+		r.populate != 0 || r.proliferate != 0 || r.damageEachPlayer != 0
 }
 
 // riderValue is what the declared riders are worth to the bot. `self`
@@ -87,6 +91,8 @@ func (p *Policy) riderValue(st *state, r riderSet, self *protocol.CardView) floa
 		v += t
 	}
 	v += p.populateProliferateValue(st, r)
+	// #10078: and the damage a turn-up deals each player, the bot too.
+	v += p.faceUpSelfDamageValue(st, r.damageEachPlayer)
 	return v
 }
 

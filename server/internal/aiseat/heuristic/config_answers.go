@@ -146,6 +146,13 @@ type AnswerConfig struct {
 	// in DefaultConfig; off in BaselineConfig and
 	// `heuristic-without:SalvageNetsAbilityReturn`.
 	SalvageNetsAbilityReturn bool
+	// SalvageReadsOwnSalvage prices a removal pick of the bot's own
+	// permanent at nothing while a spell of the bot's on the stack already
+	// removes it with a declared return: Rapid Hybridization above the
+	// bot's own Pongify at the same creature only fizzles the Pongify
+	// (salvage_pending.go, #10085). On in DefaultConfig; off in
+	// BaselineConfig and `heuristic-without:SalvageReadsOwnSalvage`.
+	SalvageReadsOwnSalvage bool
 	// OwnLossUntapped charges removal at the bot's own tapped land or rock
 	// (a harmful pick, or one with a declared return) what the permanent is
 	// worth untapped, since it untaps in the bot's next untap step and the
@@ -1720,6 +1727,8 @@ func answerDefaults(c *AnswerConfig) {
 	c.SalvageNetsDoomReturn = true
 	// #9880: and not under a trigger or activation that gives as much back.
 	c.SalvageNetsAbilityReturn = true
+	// #10085: and not a second time over its own salvage on the stack.
+	c.SalvageReadsOwnSalvage = true
 	// #7749: a tapped land it destroys is lost untapped.
 	c.OwnLossUntapped = true
 	// data70: an opponent's tapped rock is removed untapped too.
@@ -2014,6 +2023,7 @@ func answerBaseline(c *AnswerConfig) {
 	c.SalvageDoomedOwn = false
 	c.SalvageNetsDoomReturn = false
 	c.SalvageNetsAbilityReturn = false
+	c.SalvageReadsOwnSalvage = false
 	c.OwnLossUntapped = false
 	c.OpposingLossUntapped = false
 	c.LaterActivationsKeepAnswer = false

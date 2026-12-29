@@ -33,9 +33,9 @@ func init() {
 			Label:  "Play a Forest from your graveyard (Titania, Nature's Force)",
 		}},
 		Triggered: []game.TriggeredAbility{
-			effects.TriggerWithPurpose(effects.On(game.EventETB, effects.Cmdr2S14SubtypeLandEntersUnderYourControl("Forest"),
+			effects.TriggerWithPurpose(effects.WithEntrySubtypes(effects.On(game.EventETB, effects.Cmdr2S14SubtypeLandEntersUnderYourControl("Forest"),
 				"Titania, Nature's Force — create a 5/3 green Elemental creature token",
-				effects.Do(effects.CreateToken{Template: effects.TokenCard("5/3 green Elemental"), N: 1})),
+				effects.Do(effects.CreateToken{Template: effects.TokenCard("5/3 green Elemental"), N: 1})), true, "Forest"),
 				game.Purpose{LandfallPayoff: &game.LandfallPayoff{Tokens: 1, TokenPower: 5, TokenToughness: 3, LandSubtype: "Forest"}}),
 			effects.Optional(effects.On(game.EventLTB, effects.Cmdr2S14ElementalYouControlDied,
 				"Titania, Nature's Force — you may mill three cards",

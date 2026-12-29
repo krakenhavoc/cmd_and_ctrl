@@ -98,12 +98,14 @@ PurposeView.cycled_payoff
 PurposeView.damage_bonus
 PurposeView.damage_defender
 PurposeView.damage_each_opponent_cast_mv
+PurposeView.damage_each_player
 PurposeView.damages_controller
 PurposeView.destroys_target
 PurposeView.devotion_drain
 PurposeView.discard_payoff
 PurposeView.discover_counted
 PurposeView.doubles_plus_one_counters
+PurposeView.doubles_turned_face_up_triggers
 PurposeView.drawer_any_player
 PurposeView.drawer_loses_life
 PurposeView.draws_at_power

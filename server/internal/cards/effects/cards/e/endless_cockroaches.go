@@ -26,7 +26,7 @@ func init() {
 		Name:         "Endless Cockroaches",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisDies("Endless Cockroaches — return it to its owner's hand", effects.ReturnSelfFromGraveyardToHand),
+			effects.WhenThisDies("Endless Cockroaches — return it to its owner's hand", effects.Do(effects.ReturnDiedThisToHand{})),
 		},
 	})
 }

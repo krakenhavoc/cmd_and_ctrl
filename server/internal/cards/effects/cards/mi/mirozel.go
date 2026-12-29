@@ -26,7 +26,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventBecomesTarget, effects.Self,
 				"Mirozel — return this creature to its owner's hand",
-				effects.ReturnThisPermanentToOwnersHand),
+				effects.Do(effects.ReturnThisToHand{})),
 		},
 	})
 }

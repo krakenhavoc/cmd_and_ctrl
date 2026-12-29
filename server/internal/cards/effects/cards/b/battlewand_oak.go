@@ -26,8 +26,8 @@ func init() {
 		Name:         "Battlewand Oak",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, effects.Cmdr2S14SubtypeLandEntersUnderYourControl("Forest"),
-				"Battlewand Oak — this creature gets +2/+2 until end of turn", effects.S82OldB550ThisGetsPlusTwo("Battlewand Oak")),
+			effects.WithEntrySubtypes(effects.On(game.EventETB, effects.Cmdr2S14SubtypeLandEntersUnderYourControl("Forest"),
+				"Battlewand Oak — this creature gets +2/+2 until end of turn", effects.S82OldB550ThisGetsPlusTwo("Battlewand Oak")), true, "Forest"),
 			effects.On(game.EventCast, effects.YouCast(effects.OfSubtype("Treefolk")),
 				"Battlewand Oak — this creature gets +2/+2 until end of turn", effects.S82OldB550ThisGetsPlusTwo("Battlewand Oak")),
 		},

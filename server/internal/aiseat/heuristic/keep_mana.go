@@ -2,6 +2,7 @@ package heuristic
 
 import (
 	"math/bits"
+	"slices"
 	"sort"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat"
@@ -350,21 +351,15 @@ func (k *manaKeep) payWithOrder(cost manaCost, taken map[int]bool, spare manaUni
 	colored := append([]manaUnit(nil), cost.colored...)
 	sort.SliceStable(colored, func(i, j int) bool { return payers(colored[i]) < payers(colored[j]) })
 	var picks []keepPick
-	extra := 0
+	// leftover is the mana of sources already picked that no symbol has
+	// taken yet, unit by unit: a bounce land's {G}{U} that paid a {G}
+	// has only its {U} to spare (#10068).
+	var leftover []manaUnit
 	for _, sym := range colored {
 		// A source already picked with mana to spare pays it first.
-		if extra > 0 {
-			paid := false
-			for _, p := range picks {
-				if k.sources[p.idx].makes(sym) && len(k.sources[p.idx].units) > 1 {
-					extra--
-					paid = true
-					break
-				}
-			}
-			if paid {
-				continue
-			}
+		if j := unitPaying(leftover, sym); j >= 0 {
+			leftover = slices.Delete(leftover, j, j+1)
+			continue
 		}
 		best := -1
 		for i := range k.sources {
@@ -380,9 +375,11 @@ func (k *manaKeep) payWithOrder(cost manaCost, taken map[int]bool, spare manaUni
 		}
 		used[best] = true
 		picks = append(picks, keepPick{idx: best})
-		extra += len(k.sources[best].units) - 1
+		units := slices.Clone(k.sources[best].units)
+		j := unitPaying(units, sym)
+		leftover = append(leftover, slices.Delete(units, j, j+1)...)
 	}
-	need := cost.generic - extra
+	need := cost.generic - len(leftover)
 	generic := 0
 	for need > 0 {
 		generic++
@@ -422,6 +419,21 @@ func (k *manaKeep) giveBackSpill(picks []keepPick, from, spill int) []keepPick {
 		}
 	}
 	return picks
+}
+
+// unitPaying is the index of the least flexible unit in units that pays
+// sym, or -1 when none does.
+func unitPaying(units []manaUnit, sym manaUnit) int {
+	best := -1
+	for i, u := range units {
+		if u&sym&manaAny == 0 {
+			continue
+		}
+		if best < 0 || bits.OnesCount32(uint32(u&manaAny)) < bits.OnesCount32(uint32(units[best]&manaAny)) {
+			best = i
+		}
+	}
+	return best
 }
 
 // makes reports whether any of the source's mana pays sym.

@@ -280,6 +280,14 @@ type StackConfig struct {
 	// `heuristic-without:DoomReadsTargetedCounters`) a countered spell
 	// still takes its pick.
 	DoomReadsTargetedCounters bool
+	// DoomReadsOwnPasser counts the bot's own items on the stack in
+	// stackHarmTo for a permanent it controls whose control passes on at
+	// the next upkeep (passesAway, #6924): removal it has already cast at
+	// its Alexios dooms it, so a second removal at it is priced at nothing
+	// (salvage_pending.go, #10085: Path to Exile, then Swords to
+	// Plowshares, at one Alexios). On in DefaultConfig; off in
+	// BaselineConfig and `heuristic-without:DoomReadsOwnPasser`.
+	DoomReadsOwnPasser bool
 	// RemovalPastCounter casts held removal while its pick's controller
 	// can't pay for a counter ability it has on the battlefield.
 	RemovalPastCounter bool
@@ -429,6 +437,8 @@ func stackDefaults(c *StackConfig) {
 	// #9176: nor, for now, one a ward trigger may counter.
 	c.DoomWaitsForWard = true
 	c.DoomReadsTargetedCounters = true
+	// #10085: and its own removal at an Alexios it holds.
+	c.DoomReadsOwnPasser = true
 	// #6691: an opponent's stack item releases it only when the item
 	// targets its pick.
 	c.HoldRemovalThroughStack = true
@@ -502,6 +512,7 @@ func stackBaseline(c *StackConfig) {
 	c.DoomSkipsCounteredSpells = false
 	c.DoomWaitsForWard = false
 	c.DoomReadsTargetedCounters = false
+	c.DoomReadsOwnPasser = false
 	c.HoldRemovalThroughStack = false
 	c.CastPunisherReleasesHold = false
 	c.ReadsManaValueCounters = false

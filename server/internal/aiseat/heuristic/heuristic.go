@@ -624,6 +624,9 @@ type state struct {
 	// doomReadsCounters is Config.DoomReadsTargetedCounters
 	// (doom_targeted_counter.go).
 	doomReadsCounters bool
+	// doomReadsOwnPasser is Config.DoomReadsOwnPasser
+	// (salvage_pending.go, #10085).
+	doomReadsOwnPasser bool
 	// passingControl is Config.PricePassingControl (passing_control.go,
 	// #6924).
 	passingControl bool
@@ -840,6 +843,8 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		// #9176 (doom_ward.go).
 		doomWaitsForWard:  p.cfg.DoomWaitsForWard,
 		doomReadsCounters: p.cfg.DoomReadsTargetedCounters,
+		// #10085 (salvage_pending.go).
+		doomReadsOwnPasser: p.cfg.DoomReadsOwnPasser,
 		// #6724 (own_attack_pumps.go).
 		ownAttackPumps: p.cfg.OwnAttackPumps,
 		// look25 (own_attack_doubling.go).
@@ -1336,6 +1341,8 @@ func (p *Policy) decideAll(ctx context.Context, in aiseat.Input) (aiseat.Decisio
 		}
 	}
 	d, plan = p.atBestPick(st, in.Moves, d, plan)
+	// chip_held_pick.go: nor below the pick the chip hold kept.
+	d, plan = p.atChipHeldBest(st, in.Moves, d, plan)
 	// #7828 (punisher_pick.go): nor at a draw punisher in the upkeep.
 	d, plan = p.atPunisherBest(st, in.Moves, d, plan)
 	if d2, ok := p.lethalSwingKeeps(st, in.Moves, d); ok {

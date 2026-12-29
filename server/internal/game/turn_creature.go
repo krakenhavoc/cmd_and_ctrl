@@ -32,32 +32,22 @@ func (g *Game) CreatureOnlyThisTurnForEffect(c *Card) bool {
 	if g == nil || c == nil || c.faceDownPermanent() {
 		return false
 	}
+	return g.TurnEffectsLocked().CreatureOnlyThisTurn(c)
+}
+
+// CreatureOnlyThisTurn is Game.CreatureOnlyThisTurnForEffect for c, read
+// from effects prepared once (turn_effects_view.go, #10072).
+func (t *TurnEffects) CreatureOnlyThisTurn(c *Card) bool {
+	if t == nil || t.g == nil || c == nil || c.faceDownPermanent() {
+		return false
+	}
+	g := t.g
 	if !containsFold(effectiveOf(c).Types, "Creature") || containsFold(printedShared(c).Types, "Creature") {
 		return false
 	}
-	temporary := false
-	for i := range g.ScopedEffects {
-		e := &g.ScopedEffects[i]
-		adds := false
-		for _, m := range e.Mods {
-			if m.Kind == ModAddTypes && containsFold(m.Types, "Creature") {
-				adds = true
-			}
-		}
-		if !adds {
-			continue
-		}
-		applies := affectedPredicate(e.Affected)
-		if e.Scope != ScopeNone {
-			applies = scopePredicate(e.Scope, e.Controller)
-		}
-		if !applies(c, g, &Card{InstanceID: e.Source.ID, Name: e.SourceName, Controller: e.Controller}) {
-			continue
-		}
-		if e.Duration.Kind != UntilEndOfTurn || !g.durationExpiredLocked(e.Duration, true) {
-			return false
-		}
-		temporary = true
+	temporary, lasting := t.creatureOnlyThisTurnFromEffects(c)
+	if lasting {
+		return false
 	}
 	for i := range c.Perpetual {
 		if m := c.Perpetual[i].Mod; m.Kind == ModAddTypes && containsFold(m.Types, "Creature") {
