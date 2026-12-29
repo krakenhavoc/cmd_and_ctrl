@@ -263,6 +263,15 @@ func abilityActivatableNowLocked(g *Game, controller uuid.UUID, c *Card, ab Acti
 	if ab.Targets == nil || ab.Targets.Min <= 0 || ab.Modes != nil {
 		return true
 	}
+	// tap100 (#9909): a row whose whole use is an attack (Labyrinth of
+	// Skophos's "Remove target attacking or blocking creature from
+	// combat") has no target outside combat, but a source tapped now stays
+	// tapped through every opponent's combat before its controller's next
+	// untap step, and those combats are when it is used. At instant speed
+	// it counts as having one.
+	if (ab.Purpose.RemovesAttacker || ab.Purpose.NeedsAttackers) && !ab.SorcerySpeed {
+		return true
+	}
 	lt := g.legalTargetsLocked(SourceActivating(controller, c), ab.Targets)
 	return len(lt.Players) > 0 || len(lt.Cards) > 0
 }
