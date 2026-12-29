@@ -74,14 +74,31 @@ func (p *Policy) blockLifelinkGain(st *state, atk *protocol.CardView, gang, addi
 }
 
 // lifelinkGainPrice prices gain points of life gained in this combat.
-// While the bot is desperate it pays the desperate price, the same as
-// damage saved. That holds only when the gain lands no later than the
-// damage that would kill it: a lifelinker without first strike gains in
-// the regular step, after a first-striking attacker's damage. So with a
-// first striker coming at the bot, such a lifelinker's gain gets the
-// marginal price.
+// through is the damage still getting through once this block is made
+// (#10038). While the bot is desperate it pays the desperate price, the
+// same as damage saved. That holds only when the gain lands no later
+// than the damage that would kill it: a lifelinker without first strike
+// gains in the regular step, after a first-striking attacker's damage.
+// So with a first striker coming at the bot, such a lifelinker's gain
+// gets the marginal price.
+//
+// With the life curve on (Config.BlockLifeCurve) the desperate price is
+// the curve's worth of the gain on top of the life the combat leaves:
+// Weights.LifeCostValue of losing gain points from life-through+gain. It
+// takes no flat DesperateDamage floor, which is for damage that decides
+// whether the bot lives. A gain that is what keeps it alive (life-through
+// at or below 0) is still dear on the curve. Before #10038 the gain was
+// priced against the damage before the block, so a chump that already
+// stopped the hit was paid again for its lifelink life, as the points
+// just above death. Olivia, Opulent Outlaw, the bot's commander, then
+// chumped a 5/4 trampler at 26 life over a spare Rogue token (bot316,
+// seed 31610300 game 27b5299c turn 10). At 5 life a lifelink commander
+// chumped a lone 5/5 that a 1/1 Spirit token could chump as well.
 func (p *Policy) lifelinkGainPrice(st *state, incoming map[string]*protocol.CardView, adding []*protocol.CardView, life, through, gain int, desperate bool) float64 {
 	if desperate && (allFirstStrike(adding) || !anyFirstStriker(incoming)) {
+		if p.cfg.BlockLifeCurve {
+			return st.w.LifeCostValue(life-through+gain, gain)
+		}
 		return p.desperateSaved(st, life, through, gain)
 	}
 	return float64(gain) * st.w.MarginalLife(life)
