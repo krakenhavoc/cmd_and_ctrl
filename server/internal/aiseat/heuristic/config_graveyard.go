@@ -426,6 +426,14 @@ type GraveyardConfig struct {
 	// (dies_returns.go, #7615). Off (the baseline), the row pays
 	// DeathPayoff whatever the graveyard holds.
 	DeathsReadReturns bool
+	// DiesTokensCredit credits the bot's own creature's dies row that
+	// declares creature tokens of a declared size (Wurmcoil Engine's two
+	// 3/3 Wurms) with those tokens at the board's price of summoning-sick
+	// creatures, the price a kill of an opponent's Wurmcoil already
+	// charges for them (dies_tokens_credit.go, #8527). Off (the baseline
+	// and `heuristic-without:DiesTokensCredit`) the row pays the flat
+	// DeathPayoff, so an edict gave up Falkenrath Noble over Wurmcoil.
+	DiesTokensCredit bool
 	// PriceMassReturns prices a spell that returns every player's
 	// graveyard creatures (ReturnsGraveyardCreatures: Living Death) by
 	// each seat's returned board and the damage the opponents' declared
@@ -640,6 +648,8 @@ func graveyardDefaults(c *GraveyardConfig) {
 	c.PriceDeckingMills = true
 	// #7615: and Undead Butler's death by what it would return.
 	c.DeathsReadReturns = true
+	// #8527: and Wurmcoil's death by the Wurms it makes.
+	c.DiesTokensCredit = true
 	// #6923: Living Death by whose creatures come back.
 	c.PriceMassReturns = true
 	// #7071: a reanimated blocker in front of a lethal commander.
@@ -783,6 +793,7 @@ func graveyardBaseline(c *GraveyardConfig) {
 	c.MillNeedsPlan = false
 	c.PriceDeckingMills = false
 	c.DeathsReadReturns = false
+	c.DiesTokensCredit = false
 	c.PriceMassReturns = false
 	c.ReanimateBlocksLethal = false
 	c.PriceReanimatingEngines = false
