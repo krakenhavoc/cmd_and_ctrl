@@ -560,6 +560,15 @@ type ManaConfig struct {
 	// each counter costs Weights.Energy, and Stone Idol Generator's 6/12
 	// stayed unmade.
 	IdleEnergyFree bool
+	// FloatingManaIsFree prices mana already in the pool, which empties at
+	// the end of the step (CR 500.4), as free when nothing else could spend
+	// it (#10089): a one-shot source whose row that mana pays entirely is
+	// cracked with it (floating_crack.go), and a bigger X whose extra cost
+	// only uses mana the smaller X's payment would float is charged nothing
+	// more (payment_float.go, stealXWaste). Off (the baseline) Wayfarer's
+	// Bauble waited with {C}{C} floating, and Thieving Skydiver was kicked
+	// for X=1 where X=2 tapped the same Island and Thran Dynamo.
+	FloatingManaIsFree bool
 	// SpecialYieldsToRamp prices a special action that costs mana (suspend,
 	// foretell, plot) just below a mana source cast on offer that the
 	// turn's mana cannot pay beside it (special_yield.go, #3615 judged46).
@@ -776,6 +785,8 @@ func manaDefaults(c *ManaConfig) {
 	// #7150: a cost nothing else can use is no cost.
 	c.IdleManaNow = true
 	c.IdleEnergyFree = true
+	// #10089: floating mana nothing else can spend is free.
+	c.FloatingManaIsFree = true
 	// judged46: a suspend waits for the mana rock it can't be paid beside.
 	c.SpecialYieldsToRamp = true
 	// data57: Selective Obliteration names the colour that keeps the most.
@@ -878,6 +889,7 @@ func manaBaseline(c *ManaConfig) {
 	c.IdleUntapPayments = false
 	c.IdleManaNow = false
 	c.IdleEnergyFree = false
+	c.FloatingManaIsFree = false
 	c.SpecialYieldsToRamp = false
 	c.PriceColorKeep = false
 	c.LastManaTapKept = false

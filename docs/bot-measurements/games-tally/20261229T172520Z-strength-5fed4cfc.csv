@@ -1,0 +1,2 @@
+date,tool,rev,table,seats,games,estimate,note
+2026-12-29T17:25:20Z,strength,feat/bot-r11-bot330-1@217896c649fd,precon,4,144,0,heuristic vs heuristic-without:FloatingManaIsFree

@@ -1,10 +1,12 @@
 package heuristic_test
 
 import (
+	"fmt"
 	"testing"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat/heuristic"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 )
 
@@ -47,7 +49,7 @@ func TestBaubleIsCrackedWithFloatingManaNothingElseUses(t *testing.T) {
 		t.Errorf("the heuristic chose %q (%s) (Bauble %.2f, %s; pass %.2f), want the Bauble cracked with the floating {C}{C}", got, d.Reason, act, why, pass)
 	}
 	cfg := heuristic.DefaultConfig()
-	cfg.IdleManaNow = false
+	cfg.FloatingManaIsFree = false
 	if got := chose(t, in, decide(t, heuristic.NewWithConfig(cfg), in)); got != "Pass priority" {
 		t.Errorf("with the switch off the heuristic chose %q, want a pass", got)
 	}
@@ -71,5 +73,62 @@ func TestBaubleWaitsWhenTheFloatingManaHasAUse(t *testing.T) {
 		if got := chose(t, in, decide(t, heuristic.New(), in)); got != "Pass priority" {
 			t.Errorf("%s: the heuristic chose %q (Bauble %.2f, %s), want a pass", name, got, act, why)
 		}
+	}
+}
+
+// skydiverFloatBoard is #10089's seed 11210108, T4 seq 551: an Island and
+// Thran Dynamo are the bot's untapped sources, and an opponent controls a
+// Thopter token, Amulet of Vigor and Simic Signet. Kicked for X=1
+// ({2}{U}) the Skydiver taps both and floats a {C}; X=2 ({3}{U}) taps the
+// same two with nothing left over. The enumerator offers X=2 first.
+func skydiverFloatBoard(t *testing.T, dynamo bool) aiseat.Input {
+	t.Helper()
+	id := cardID(stealXThief)
+	thief := creature(id, 0, "Thieving Skydiver", 2, 1)
+	thief.ManaCost = "{1}{U}"
+	thief.Purpose = &protocol.PurposeView{Kicked: &protocol.PurposeView{EntersSteals: "artifact", EntersStealsUpToX: true}}
+	thopter := oppGolem(30, "", 1)
+	thopter.Name, thopter.TypeLine, thopter.Abilities = "Thopter", "Token Artifact Creature — Thopter", []string{"flying"}
+	isl := basicLand(cardID(50), "Island", "Island", "{U}")
+	bf := []protocol.CardView{thopter, oppArtifact(31, "{1}"), oppArtifact(32, "{2}"), isl}
+	if dynamo {
+		bf = append(bf, rock(cardID(51), 0, "Thran Dynamo", "{4}", protocol.ManaAbilityView{TapCost: true, Produced: "{C}{C}{C}"}))
+	} else {
+		for i := range 3 {
+			bf = append(bf, basicLand(cardID(52+i), "Wastes", "Wastes", "{C}"))
+		}
+	}
+	me := newSeat(0, withHand(thief))
+	me.LandDropsPerTurn, me.LandsPlayedThisTurn = 1, 1
+	v := newView([]protocol.PlayerView{me, newSeat(1)}, withBattlefield(bf...), withTurn(4, 0, "precombat_main"))
+	lo, hi := 1, 2
+	moves := []legal.Move{passMove(0)}
+	for _, x := range []int{2, 1} {
+		m := stampedCast(t, id, fmt.Sprintf("X=%d", x), fmt.Sprintf("{%d}{U}", x+1))
+		m.Params = mustJSON(t, map[string]any{"instance_id": id, "from_zone": "hand", "optional_costs": []int{0}, "x_value": x})
+		m.Value = &legal.MoveValue{Kind: legal.ValueX, Min: &lo, Max: &hi}
+		moves = append(moves, m)
+	}
+	return input(0, v, moves...)
+}
+
+// #10089: X=2 spends the {C} X=1 would float and lose, so it costs no
+// more and the bot kicks for X=2. With four one-mana lands X=2 taps one
+// more land, and the cheaper X is still taken.
+func TestSkydiverKickedForTheXItsSourcesPayAnyway(t *testing.T) {
+	on := heuristic.DefaultConfig()
+	off := on
+	off.FloatingManaIsFree = false
+	in := skydiverFloatBoard(t, true)
+	if got, _ := stealXPick(t, on, in); got != "X=2" {
+		t.Errorf("the bot chose %s (X=2 %.3f, X=1 %.3f), want X=2: X=1 floats a {C}", got,
+			rankValue(t, heuristic.NewWithConfig(on), in, "X=2"), rankValue(t, heuristic.NewWithConfig(on), in, "X=1"))
+	}
+	if got, _ := stealXPick(t, off, in); got != "X=1" {
+		t.Errorf("with the switch off the bot chose %s, want X=1", got)
+	}
+	lands := skydiverFloatBoard(t, false)
+	if got, _ := stealXPick(t, on, lands); got != "X=1" {
+		t.Errorf("with one-mana lands the bot chose %s, want X=1", got)
 	}
 }

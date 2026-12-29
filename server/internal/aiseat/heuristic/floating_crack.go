@@ -27,11 +27,10 @@ import (
 // land still to play makes nothing idle, as in idleAfter. The stack is
 // empty, so no answer the bot might want is waiting.
 //
-// It rides on Config.IdleManaNow until the lane that holds config_*
-// adds its own switch (#10089).
+// Config.FloatingManaIsFree is the switch.
 
 // floatingCrackOn is the switch floatingCrack reads.
-func (p *Policy) floatingCrackOn() bool { return p.cfg.IdleManaNow }
+func (p *Policy) floatingCrackOn() bool { return p.cfg.FloatingManaIsFree }
 
 // emptyingPool is the mana in the bot's pool that empties at the end of
 // the step and may pay for anything, by colour ("C" for colourless).
