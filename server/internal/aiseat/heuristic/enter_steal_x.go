@@ -95,6 +95,11 @@ func (p *Policy) stealXWaste(st *state, m legal.Move, card *protocol.CardView, c
 	if len(xs) == 0 {
 		return 0
 	}
+	if p.cfg.FloatingManaIsFree {
+		// #10089 (payment_float.go): an X paid with mana the smaller X's
+		// payment floats and loses costs nothing more.
+		return stealXWasteWeight * float64(p.xSpentPast(st, m, card, cp, xs[len(xs)-1]))
+	}
 	return stealXWasteWeight * float64(cp.XValue-xs[len(xs)-1])
 }
 
