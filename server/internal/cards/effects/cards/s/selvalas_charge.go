@@ -23,7 +23,7 @@ func init() {
 		OracleID:     "7e6478c1-e5b3-4641-baa7-7cdeab042569",
 		Name:         "Selvala's Charge",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 1, Tokens: 1},
+		Purpose:      game.Purpose{EachPlayerDraws: 1, Tokens: 1}, // each player draws (#9890)
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.Cmdr2S49Parley(ctx.Game, ctx.Source(), label, func(nonland int) error {
 				if nonland == 0 {

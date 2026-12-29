@@ -29,7 +29,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{{
 			Label:   selvalaLabel,
 			Cost:    effects.TapCost(),
-			Purpose: game.Purpose{Draws: 1, LifeGain: 1, Answers: game.AnswerValue}, // ADR 0142: mana, life and a draw answer nothing
+			Purpose: game.Purpose{EachPlayerDraws: 1, LifeGain: 1, Answers: game.AnswerValue}, // ADR 0142: mana, life and a draw answer nothing; each player draws (#9890)
 			Effect:  selvalaParley,
 		}},
 	})
