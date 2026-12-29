@@ -931,9 +931,10 @@ type BlockConfig struct {
 	// attacker (Shredder, Shadow Master's copies) at the desperate rate,
 	// at any life, when the block stops its hit and saves at least
 	// BlockHalverChumpShare of the bot's life, and no blocker it adds is
-	// the bot's commander (block_halving_chump.go, #10137). Off in
-	// DefaultConfig until the owner rules on #10137; the arena's
-	// `heuristic-with:BlockChumpsHalvers` seats it.
+	// the bot's commander (block_halving_chump.go, #10137). On in
+	// DefaultConfig since the owner chose it on #10137 ("chump big
+	// halves"); the arena's `heuristic-without:BlockChumpsHalvers` seats
+	// today's bot without it.
 	BlockChumpsHalvers bool
 	// BlockHalverChumpShare is the share of the bot's life the block
 	// must save.
@@ -1206,7 +1207,9 @@ func blockDefaults(c *BlockConfig) {
 	c.BlockNextAttackTrampleWaits = true
 	// #9257: the trick risk reads a hand the bot has seen.
 	c.BlockTrickReadsSeenHand = true
-	// #10137: off until the owner rules; the share is the one measured.
+	// #10137 (owner decision, option (b)): chump a halving attacker whose
+	// hit takes about 0.4 or more of the bot's life.
+	c.BlockChumpsHalvers = true
 	c.BlockHalverChumpShare = 0.4
 	// #10154: a gang's kill can be broken by removal after blocks.
 	c.BlockGangRemovalRisk = true
