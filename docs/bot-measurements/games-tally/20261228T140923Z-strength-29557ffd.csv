@@ -1,0 +1,2 @@
+date,tool,rev,table,seats,games,estimate,note
+2026-12-28T14:09:23Z,strength,feat/bot-r11-data147-1@86e0720c42de,"mkc-blame-game,mkc-deadly-disguise,mkc-deep-clue-sea,mkc-revenant-recon;mkc-blame-game,otc-most-wanted,dsc-death-toll,lcc-blood-rites;mkc-deadly-disguise,m3c-eldrazi-incursion,blc-animated-army,otc-quick-draw;mkc-blame-game,blc-peace-offering,lcc-veloci-ramp-tor,m3c-creative-energy",4,96,0,heuristic vs heuristic-without:HeldFogReadsFullShields

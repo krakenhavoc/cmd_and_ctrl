@@ -40,7 +40,7 @@ func (ctx ManaSpendContext) WithSourceLeaving(ab ActivatedAbilityShape, zone Zon
 // the spell it casts left out, and the card its ability moves out of the
 // hand (leavingCard).
 func heldCardsForWish(g *Game, controller uuid.UUID, wish *autoTapWish) []heldCard {
-	held := heldCardsFor(g, controller, wish.paidCard())
+	held := wish.withoutSpentHeld(heldCardsFor(g, controller, wish.paidCard()))
 	leaving := wish.leavingCard()
 	if leaving == uuid.Nil {
 		return held

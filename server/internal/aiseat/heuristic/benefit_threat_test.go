@@ -33,9 +33,13 @@ func omoTrigger(target string, declared bool) (protocol.CardView, protocol.Stack
 // Seed 32022's Mortivore: Omo's everything counter on the bot's
 // regenerating creature is no reason to regenerate it. Undeclared, the
 // trigger is still presumed removal, and with the switch off a declared
-// one is too.
+// one is too. Those two read without IndestructibleReadsItemText (#9886):
+// its text says neither destroy nor damage, so with it a regeneration
+// shield, which only replaces destruction, answers it either way.
 func TestABenefitAimedAtTheBotsCreatureIsNoThreat(t *testing.T) {
-	off := heuristic.DefaultConfig()
+	noText := heuristic.DefaultConfig()
+	noText.IndestructibleReadsItemText = false
+	off := noText
 	off.BenefitsNoThreat = false
 	for _, tc := range []struct {
 		name     string
@@ -44,7 +48,8 @@ func TestABenefitAimedAtTheBotsCreatureIsNoThreat(t *testing.T) {
 		want     string
 	}{
 		{"declared a benefit", true, heuristic.New(), "Pass priority"},
-		{"declares nothing", false, heuristic.New(), "Regenerate"},
+		{"declares nothing", false, heuristic.NewWithConfig(noText), "Regenerate"},
+		{"declares nothing, text read", false, heuristic.New(), "Pass priority"},
 		{"declared, switch off", true, heuristic.NewWithConfig(off), "Regenerate"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

@@ -44,7 +44,7 @@ func (g *Game) disjointHeldLocked(controller uuid.UUID, plan tapPlan, short Pars
 		return plan
 	}
 	sources := gatherWishedSources(g, controller, excluded, wish)
-	j := &heldJudge{g: g, wish: wish, controller: controller, held: held, lands: landDropColors(g, controller), base: excluded,
+	j := &heldJudge{g: g, wish: wish, controller: controller, held: held, lands: wish.landDropColors(g, controller), base: excluded,
 		sources: heldSourceMemo(g, wish), paid: &short}
 	score, spent := j.judge(plan, sources)
 	if score.payable >= len(held) && score.together >= score.payable {

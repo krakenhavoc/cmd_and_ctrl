@@ -61,7 +61,7 @@ func (g *Game) heldSubsetLocked(p *Player, plan tapPlan, cost ParsedCost, xValue
 	costed := netPositiveCosted(gatherSources(g, p.ID, excluded, wish.withoutRestricted(), true))
 	ordinary := gatherWishedSources(g, p.ID, excluded, wish)
 	all := append(append([]tapSource(nil), ordinary...), costed...)
-	j := &heldJudge{g: g, wish: wish, controller: p.ID, held: held, lands: landDropColors(g, p.ID), base: excluded, paid: paidWithX(cost, xValue),
+	j := &heldJudge{g: g, wish: wish, controller: p.ID, held: held, lands: wish.landDropColors(g, p.ID), base: excluded, paid: paidWithX(cost, xValue),
 		sources: heldSourceMemo(g, wish)}
 	bestScore, first := j.judge(plan, all)
 	if bestScore.payable == len(held) {

@@ -168,6 +168,19 @@ Three switches, each `heuristic-without:<Switch>`:
 `Config.MateCombatRemoval` (#9574) counts a teammate's Labyrinth of Skophos on
 the stack as the bot's own ([3615](3615-removal-the-stack-already-makes.md)).
 
+## One opponent's boost (#9871)
+
+**`Config.TeamDuelBoost`** (`team_duel_boost.go`; without it:
+`heuristic-without:TeamDuelBoost`). `LeaderBoost` and #7213's graded removal
+boost single out the free-for-all opponent closest to winning, since what the
+bot spends on a seat behind helps the seat ahead. At 2HG there is no seat to
+help: the opposing players share one life and one result (CR 810.1, 810.9). So
+both now get the duel's `LeaderBoost` in `leaderBoost` and `removalBoost`, and
+the runaway raise of an engine-kill floor is left off. Before, a trailing
+teammate's permanents drew removal at up to half the price of the leading
+teammate's, and Ruinous Intrusion took Thassa over Chimil, the Inner Sun.
+[Measurement](../bot-measurements/9871-one-opponents-boost.md).
+
 ## The teammate's losses (data119, #8595, #8596, #8597)
 
 **`Config.TeamLosses`** (`aiseat/heuristic/team_losses.go`; without it:

@@ -161,7 +161,9 @@ func (p *Policy) pingFinish(st *state, moves []legal.Move) (aiseat.Decision, boo
 	var target *SeatEval
 	need := 0
 	for _, o := range st.opps {
-		if o.Eliminated || o.Life <= 0 || o.CantLoseLife {
+		// #9869 (star_ally_face.go): no ping kill at a Star ally of
+		// convenience.
+		if o.Eliminated || o.Life <= 0 || o.CantLoseLife || st.starSparesFace(p.cfg, o.ID) {
 			continue
 		}
 		n := o.Life

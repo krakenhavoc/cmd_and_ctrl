@@ -49,7 +49,7 @@ import (
 // Caller must hold g.mu.
 func (g *Game) emptyKeepLocked(p *Player, plan tapPlan, cost ParsedCost, xValue int, ctx ManaSpendContext,
 	excluded map[uuid.UUID]bool, wish *autoTapWish) (tapPlan, ParsedCost, *autoTapWish, bool) {
-	if p == nil || len(plan) == 0 || p.ManaPool.Total() > 0 || len(landDropColors(g, p.ID)) > 0 {
+	if p == nil || len(plan) == 0 || p.ManaPool.Total() > 0 || len(wish.landDropColors(g, p.ID)) > 0 {
 		return nil, ParsedCost{}, nil, false
 	}
 	// Each round ranks plain the futile sources of the plan before it.
@@ -164,7 +164,7 @@ func (g *Game) futileKeepsLocked(p *Player, plan tapPlan, excluded map[uuid.UUID
 func (g *Game) emptyKeepNoWorseLocked(p *Player, plan, alt tapPlan, excluded map[uuid.UUID]bool, wish *autoTapWish) bool {
 	costed := netPositiveCosted(gatherSources(g, p.ID, excluded, wish.withoutRestricted(), true))
 	all := append(append([]tapSource(nil), gatherWishedSources(g, p.ID, excluded, wish)...), costed...)
-	j := &heldJudge{g: g, wish: wish, controller: p.ID, held: heldCardsForWish(g, p.ID, wish), lands: landDropColors(g, p.ID), base: excluded,
+	j := &heldJudge{g: g, wish: wish, controller: p.ID, held: heldCardsForWish(g, p.ID, wish), lands: wish.landDropColors(g, p.ID), base: excluded,
 		sources: heldSourceMemo(g, wish)}
 	before, bt := j.judge(plan, all)
 	after, at := j.judge(alt, all)

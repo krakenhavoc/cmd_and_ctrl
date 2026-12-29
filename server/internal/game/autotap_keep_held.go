@@ -55,7 +55,7 @@ func (g *Game) keepRetryKeepsHeldLocked(p *Player, plan, cplan tapPlan, paid *Pa
 	}
 	costed := netPositiveCosted(gatherSources(g, p.ID, excluded, wish.withoutRestricted(), true))
 	all := append(append([]tapSource(nil), gatherWishedSources(g, p.ID, excluded, wish)...), costed...)
-	j := &heldJudge{g: g, wish: wish, controller: p.ID, held: held, lands: landDropColors(g, p.ID), base: excluded,
+	j := &heldJudge{g: g, wish: wish, controller: p.ID, held: held, lands: wish.landDropColors(g, p.ID), base: excluded,
 		paid: paid, sources: heldSourceMemo(g, wish)}
 	before, _ := j.judge(plan, all)
 	after, _ := j.judge(cplan, all)

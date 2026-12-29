@@ -46,6 +46,10 @@ func (st *state) removalBoost(cfg Config, c *protocol.CardView) float64 {
 
 // removalSeatBoost is removalBoost for a pick controlled by seat.
 func (st *state) removalSeatBoost(cfg Config, seat string) float64 {
+	if b, ok := st.teamDuelBoost(cfg, seat); ok {
+		// #9871 (team_duel_boost.go): a 2HG team is one opponent.
+		return b
+	}
 	if !cfg.RemovalByThreat {
 		return st.leaderBoost(cfg, seat)
 	}
@@ -209,7 +213,7 @@ func (st *state) threatRemovalValue(cfg Config, c *protocol.CardView, full float
 		// #6719 (token_engine_lethal.go): Krenko beside Purphoros.
 		// #7633 (draw_punisher_lethal.go): Scrawling Crawler at 4 life.
 		floor := share * tokenEngineFloor * cfg.LethalClockFloor
-		if cfg.GradeLeaderBoost && cfg.LeaderBoost > 0 {
+		if _, team := st.teamDuelBoost(cfg, c.Controller); cfg.GradeLeaderBoost && cfg.LeaderBoost > 0 && !team {
 			// #7213 raises the price of everything a runaway leader has.
 			// What kills the bot next turn keeps its place above that,
 			// whichever seat controls it.

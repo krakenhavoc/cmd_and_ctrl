@@ -107,6 +107,9 @@ type wishKey struct {
 	sourceOnly     ManaSourceKinds
 	costSourceOnly ManaSourceKinds
 	paid           uuid.UUID
+	// spent is the cards the cast's costs spend (tap98, spentKey): the
+	// generic recruit keeps no colour for them.
+	spent string
 	// admits is the restriction lists an activation's context satisfies, a
 	// bit for each entry of ManaSourceMemo.restricted (#7847). Zero for a
 	// cast, whose context the cast memo's lifetime fixes.
@@ -154,6 +157,7 @@ func (w *autoTapWish) key() wishKey {
 		sourceOnly:     w.spend.SourceOnly,
 		costSourceOnly: w.spend.costSourceOnly,
 		paid:           w.paidCard(),
+		spent:          w.spentKey(),
 	}
 }
 

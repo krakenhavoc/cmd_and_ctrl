@@ -69,7 +69,7 @@ func (g *Game) heldRankedShortfallsLocked(p *Player, shorts []ParsedCost, cost P
 		}
 		plan = g.keepHeldCardsLocked(p.ID, plan, short, excluded, wish)
 		s := short
-		j := &heldJudge{g: g, wish: wish, controller: p.ID, held: held, lands: landDropColors(g, p.ID), base: excluded,
+		j := &heldJudge{g: g, wish: wish, controller: p.ID, held: held, lands: wish.landDropColors(g, p.ID), base: excluded,
 			sources: heldSourceMemo(g, wish), paid: &s}
 		sc, _ := j.judge(plan, sources)
 		if bestAt < 0 || sc.heldAboveKeep(best) {
