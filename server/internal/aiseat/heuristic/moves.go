@@ -1877,7 +1877,7 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 	castEntry := func(t targetRef) *protocol.TargetPurposeView {
 		// #7575 (copy_held_legend.go): a declared token copy is read only
 		// where the legend rule takes it.
-		return p.copyEntry(st, t, entryAtTapped(entryAtEvenSplit(entryAtDrawsX(entryAtX(entryAtKicker(p.giftEntry(st, p.spellTapEntry(castEntryFor(card, cp, t)), cp.XValue), cp, p.cfg.PriceKickedDamage), cp.XValue, p.cfg.PriceXPumps), cp.XValue, p.cfg.PriceTargetDrawsX), picksFor(targets, t), p.cfg.PriceEvenSplitDamage), len(cp.TeamworkIDs)))
+		return p.copyEntry(st, t, entryAtTapped(entryAtEvenSplit(entryAtDrawsX(entryAtX(entryAtKicker(p.giftEntry(st, p.spellTapEntry(st, t, castEntryFor(card, cp, t)), cp.XValue), cp, p.cfg.PriceKickedDamage), cp.XValue, p.cfg.PriceXPumps), cp.XValue, p.cfg.PriceTargetDrawsX), picksFor(targets, t), p.cfg.PriceEvenSplitDamage), len(cp.TeamworkIDs)))
 	}
 	// #9157: a gift that gives the bot nothing is kept for later, not
 	// aimed at somebody else (gift_to_player.go).

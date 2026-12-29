@@ -39,7 +39,7 @@ func tapSpellInput(t *testing.T, active int, step string, draws int, seats []pro
 }
 
 func tapSpellPolicies() (on, off *heuristic.Policy) {
-	return withConfig(func(c *heuristic.Config) { c.PriceTapSpells = true }), heuristic.New()
+	return withConfig(func(c *heuristic.Config) { c.PriceTapSpells = true }), withConfig(func(c *heuristic.Config) { c.TapSpellsByTurn = false })
 }
 
 func moveValue(t *testing.T, p *heuristic.Policy, in aiseat.Input, i int) float64 {

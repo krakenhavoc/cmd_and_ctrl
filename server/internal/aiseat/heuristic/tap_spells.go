@@ -48,18 +48,53 @@ import (
 // is the better answer to the same creature.
 const tapSaveCap = 0.75
 
-// spellTapEntry is e, or nil when it only taps and the switch is off.
-func (p *Policy) spellTapEntry(e *protocol.TargetPurposeView) *protocol.TargetPurposeView {
-	if e != nil && e.Taps != "" && !p.cfg.PriceTapSpells {
+// Config.TapSpellsByTurn is the third version (#9479). In the head to head
+// the removal price was right where it cast these spells most, on the bot's
+// own turn before combat (471 of 477 casts): the tap opens the attack there,
+// and the lower attack price held the cards. It was wrong at a creature
+// already tapped (102 of the 477) and at a creature that can't block, where
+// it stops nothing, and on another player's turn, where it ignored the bot's
+// life. So the removal price is kept only for an untapped opposing creature
+// that could block, on the bot's turn before blocks (removalPricedTap); every
+// other pick is priced as PriceTapSpells prices it.
+
+// spellTapEntry is e, or nil when its pick t is priced as removal: e only
+// taps and neither switch is on, or TapSpellsByTurn keeps the removal price
+// for t (removalPricedTap).
+func (p *Policy) spellTapEntry(st *state, t targetRef, e *protocol.TargetPurposeView) *protocol.TargetPurposeView {
+	if e == nil || e.Taps == "" || p.cfg.PriceTapSpells {
+		return e
+	}
+	if !p.cfg.TapSpellsByTurn || p.removalPricedTap(st, t, e) {
 		return nil
 	}
 	return e
 }
 
+// removalPricedTap reports whether TapSpellsByTurn keeps the removal price
+// for a tap of pick t: an untapped opposing creature, not already the pick of
+// the team's own tap on the stack, that could block, on the bot's turn before
+// blockers are declared.
+func (p *Policy) removalPricedTap(st *state, t targetRef, e *protocol.TargetPurposeView) bool {
+	if !st.myTurn || e.Taps != "tap" || t.Kind == "player" {
+		return false
+	}
+	switch st.step {
+	case "untap", "upkeep", "draw", "precombat_main", "begin_combat", "declare_attackers":
+	default:
+		return false
+	}
+	c := st.bf[t.ID]
+	if c == nil || c.Tapped || st.ally(c.Controller) || !isCreature(c) || hasRestriction(c, "cant_block") {
+		return false
+	}
+	return !st.pendingTaps()[c.InstanceID]
+}
+
 // tapSpellDelta is what tapStops gives a cast's tapped picks over the
 // freeTapValue pricedTargetsGross gave them.
 func (p *Policy) tapSpellDelta(st *state, targets []targetRef, entryOf func(targetRef) *protocol.TargetPurposeView) float64 {
-	if !p.cfg.PriceTapSpells || !p.cfg.PriceTargetPurposes {
+	if !p.cfg.PriceTapSpells && !p.cfg.TapSpellsByTurn || !p.cfg.PriceTargetPurposes {
 		return 0
 	}
 	var priced, opposing []*protocol.CardView
