@@ -21,10 +21,10 @@ func init() {
 		Name:         "Xathrid Necromancer",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.TriggerWithPurpose(effects.On(game.EventLTB, effects.M14ThisOrAnotherHumanYouControlDied,
+			effects.WatchingCreaturesLeave(effects.TriggerWithPurpose(effects.On(game.EventLTB, effects.M14ThisOrAnotherHumanYouControlDied,
 				"Xathrid Necromancer — create a tapped 2/2 black Zombie creature token",
 				effects.Do(effects.CreateTokenAdvanced{Spec: effects.Token(effects.TokenCard("2/2 black Zombie")).EntersTapped(), N: 1})),
-				game.Purpose{Tokens: 1, CreatureTokens: 1}),
+				game.Purpose{Tokens: 1, CreatureTokens: 1})),
 		},
 	})
 }

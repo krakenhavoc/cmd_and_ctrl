@@ -22,10 +22,10 @@ func init() {
 		Name:         "Dingus Staff",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
 				_, ok := effects.DiedCreature(ev, g)
 				return ok
-			}, "Dingus Staff — it deals 2 damage to that creature's controller", effects.S82OldB771DamageTheDiedCreaturesController),
+			}, "Dingus Staff — it deals 2 damage to that creature's controller", effects.S82OldB771DamageTheDiedCreaturesController)),
 		},
 	})
 }

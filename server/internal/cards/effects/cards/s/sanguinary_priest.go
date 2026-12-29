@@ -25,10 +25,10 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"lifelink"},
 		Triggered: []game.TriggeredAbility{
-			effects.TriggerWithPurpose(effects.Targeting(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.TriggerWithPurpose(effects.Targeting(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.AnotherCreatureYouControlDied(ev, source, g)
 			}, "Sanguinary Priest — 1 damage to any target", effects.DealDamageToTheTarget(1)), effects.TargetAny()),
-				game.Purpose{DeathPayoff: true, DeathPayoffOthersOnly: true}),
+				game.Purpose{DeathPayoff: true, DeathPayoffOthersOnly: true})),
 		},
 	})
 }

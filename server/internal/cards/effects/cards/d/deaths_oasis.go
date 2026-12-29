@@ -40,7 +40,7 @@ func init() {
 		OracleID:     "b10f6915-96b6-4e87-8171-4d3e96bfd48c",
 		Name:         "Death's Oasis",
 		Completeness: effects.CompletenessFull,
-		Triggered:    []game.TriggeredAbility{effects.TriggerWithPurpose(trigger, game.Purpose{DeathPayoff: true})},
+		Triggered:    []game.TriggeredAbility{effects.WatchingCreaturesLeave(effects.TriggerWithPurpose(trigger, game.Purpose{DeathPayoff: true}))},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}, Sacrifice this enchantment: You gain life equal to the greatest mana value among creatures you control.",
 			Purpose: game.Purpose{Answers: game.AnswerValue},

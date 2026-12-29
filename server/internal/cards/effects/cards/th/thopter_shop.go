@@ -24,9 +24,9 @@ func init() {
 		Name:         "Thopter Shop",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.TriggersOnlyOnceEachTurn(effects.OncePerBatch(effects.On(game.EventLTB, thopterShopArtifactCreatureYouControlDied,
+			effects.WatchingCreaturesLeave(effects.TriggersOnlyOnceEachTurn(effects.OncePerBatch(effects.On(game.EventLTB, thopterShopArtifactCreatureYouControlDied,
 				"Thopter Shop — draw a card",
-				effects.Do(effects.DrawCards{N: 1})))),
+				effects.Do(effects.DrawCards{N: 1}))))),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}{W}, {T}: Create a 1/1 colorless Thopter artifact creature token with flying.",

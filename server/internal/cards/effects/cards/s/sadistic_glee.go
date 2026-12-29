@@ -27,10 +27,10 @@ func init() {
 		Targets:      effects.EnchantCreature(),
 		Purpose:      game.Purpose{Aura: game.AuraBenefit},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
 				_, died := effects.DiedCreature(ev, g)
 				return died
-			}, name+" — put a +1/+1 counter on enchanted creature", effects.LevelUpAuraEnters),
+			}, name+" — put a +1/+1 counter on enchanted creature", effects.LevelUpAuraEnters)),
 		},
 	})
 }

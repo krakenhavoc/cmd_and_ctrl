@@ -24,14 +24,14 @@ func init() {
 		Name:         "Field of Souls",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				if ev.Kind != game.EventLTB || ev.NewZone != game.ZoneGraveyard {
 					return false
 				}
 				c, ok := g.LookupCardForEffect(ev.CardID)
 				return ok && !c.IsToken() && c.Owner == source.Controller && effects.LeftAsType(ev, c, "creature")
 			}, "Field of Souls — create a 1/1 white Spirit creature token with flying",
-				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 white Spirit with flying"), N: 1})),
+				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 white Spirit with flying"), N: 1}))),
 		},
 	})
 }

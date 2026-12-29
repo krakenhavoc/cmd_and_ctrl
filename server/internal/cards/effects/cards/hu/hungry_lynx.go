@@ -43,8 +43,8 @@ func init() {
 					return nil
 				}),
 				effects.TargetPlayer("target opponent", effects.Opponent())),
-			effects.On(game.EventLTB, effects.C17ARatDied, "Hungry Lynx — put a +1/+1 counter on each Cat you control",
-				effects.AvB30aPutCounterOnEachOfSubtypeYouControl("Cat")),
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, effects.C17ARatDied, "Hungry Lynx — put a +1/+1 counter on each Cat you control",
+				effects.AvB30aPutCounterOnEachOfSubtypeYouControl("Cat"))),
 		},
 	})
 }

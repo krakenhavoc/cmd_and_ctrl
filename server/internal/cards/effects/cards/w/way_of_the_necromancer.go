@@ -24,8 +24,8 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Way of the Necromancer — empower Jace 2", effects.Do(effects.EmpowerJace{N: 2})),
-			effects.WheneverACreatureYouControlDies("Way of the Necromancer — a loyalty counter on each planeswalker you control",
-				effects.FrPutLoyaltyCounterOnEachPlaneswalkerYouControl),
+			effects.WatchingCreaturesLeave(effects.WheneverACreatureYouControlDies("Way of the Necromancer — a loyalty counter on each planeswalker you control",
+				effects.FrPutLoyaltyCounterOnEachPlaneswalkerYouControl)),
 		},
 	})
 }

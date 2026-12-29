@@ -22,6 +22,6 @@ func init() {
 		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Targets:      effects.TargetPermanent("target artifact or land", effects.Or(effects.Artifact(), effects.Land())),
 		OnResolve:    effects.DestroyTheTargetPermanent,
-		Triggered:    []game.TriggeredAbility{effects.S82OldB564Recover("Icefall", "{R}{R}")},
+		Triggered:    []game.TriggeredAbility{effects.WatchingCreaturesLeave(effects.S82OldB564Recover("Icefall", "{R}{R}"))},
 	})
 }

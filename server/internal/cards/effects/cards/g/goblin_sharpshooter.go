@@ -24,7 +24,8 @@ func init() {
 			Effect:  effects.SourceDealsOneToFirstTarget,
 		}},
 		Triggered: []game.TriggeredAbility{{
-			Watches: []game.EventKind{game.EventLTB},
+			Watches:    []game.EventKind{game.EventLTB},
+			LeaveWatch: game.LeaveWatch{Creature: true},
 			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				_, died := effects.DiedCreature(ev, g)
 				return died

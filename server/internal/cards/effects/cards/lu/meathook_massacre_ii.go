@@ -60,17 +60,17 @@ func init() {
 				},
 				Effect: meathookMassacreIIEdict,
 			},
-			effects.TriggerWithPurpose(
+			effects.WatchingCreaturesLeave(effects.TriggerWithPurpose(
 				effects.WheneverACreatureYouControlDies("Meathook Massacre II — you may pay 3 life; if you do, return that card under your control with a finality counter on it",
 					meathookMassacreIIYou),
-				game.Purpose{DeathPayoff: true}),
-			effects.TriggerWithPurpose(
+				game.Purpose{DeathPayoff: true})),
+			effects.WatchingCreaturesLeave(effects.TriggerWithPurpose(
 				effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					dead, ok := effects.DiedCreature(ev, g)
 					return ok && g.IsOpponent(source.Controller, effects.LeftUnderControlOf(ev, dead))
 				}, "Meathook Massacre II — that creature's controller may pay 3 life; if they don't, return that card under your control with a finality counter on it",
 					meathookMassacreIIOpponent),
-				game.Purpose{DeathPayoff: true}),
+				game.Purpose{DeathPayoff: true})),
 		},
 	})
 }

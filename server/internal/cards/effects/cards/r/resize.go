@@ -22,6 +22,6 @@ func init() {
 		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 3, 3)), game.AnswerPump),
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve:    effects.BoostTheTargetUntilEOT(3, 3, "Resize — +3/+3 until end of turn"),
-		Triggered:    []game.TriggeredAbility{effects.S82OldB564Recover("Resize", "{1}{G}")},
+		Triggered:    []game.TriggeredAbility{effects.WatchingCreaturesLeave(effects.S82OldB564Recover("Resize", "{1}{G}"))},
 	})
 }

@@ -31,12 +31,12 @@ func init() {
 		Name:         "Pitiless Plunderer",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.TriggerWithPurpose(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.TriggerWithPurpose(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.AnotherCreatureYouControlDied(ev, source, g)
 			}, "Pitiless Plunderer — create a Treasure", effects.Do(effects.CreateToken{
 				Template: effects.TreasureToken(),
 				N:        1,
-			})), game.Purpose{Tokens: 1, DeathPayoff: true, DeathPayoffOthersOnly: true}),
+			})), game.Purpose{Tokens: 1, DeathPayoff: true, DeathPayoffOthersOnly: true})),
 		},
 	})
 }

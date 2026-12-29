@@ -40,14 +40,14 @@ func init() {
 			}, "Dual Nature — its controller creates a token that's a copy of that creature", dualNatureCopy),
 				game.Purpose{Tokens: 1, CreatureTokens: 1}),
 			// ADR 0126 §6: the tokens named like the creature that left, a partial sweep.
-			effects.TriggerWithPurpose(effects.On(game.EventLTB, func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.TriggerWithPurpose(effects.On(game.EventLTB, func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
 				if ev.Kind != game.EventLTB {
 					return false
 				}
 				c, ok := g.LookupCardForEffect(ev.CardID)
 				return ok && !effects.IsToken(c) && effects.LeftAsType(ev, c, "creature")
 			}, "Dual Nature — exile all tokens with the same name as that creature", dualNatureExileSameName),
-				game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepExile, Partial: true}}),
+				game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepExile, Partial: true}})),
 			effects.WhenThisLeaves("Dual Nature — exile all tokens created with this enchantment", dualNatureExileCreated),
 		},
 	})

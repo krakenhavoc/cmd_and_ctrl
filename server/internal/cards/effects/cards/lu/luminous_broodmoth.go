@@ -37,9 +37,9 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.TriggerWithPurpose(effects.On(game.EventLTB, aCreatureYouControlWithoutFlyingDied,
+			effects.WatchingCreaturesLeave(effects.TriggerWithPurpose(effects.On(game.EventLTB, aCreatureYouControlWithoutFlyingDied,
 				"Luminous Broodmoth — return it to the battlefield with a flying counter",
-				effects.Do(effects.ReturnTheDeadCardWithCounter{Counter: game.CounterFlying})), game.Purpose{ReturnsDying: game.ReturnsDyingNonflying}),
+				effects.Do(effects.ReturnTheDeadCardWithCounter{Counter: game.CounterFlying})), game.Purpose{ReturnsDying: game.ReturnsDyingNonflying})),
 		},
 	})
 }

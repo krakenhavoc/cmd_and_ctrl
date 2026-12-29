@@ -33,8 +33,8 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, mshB11VillainYouControlDied,
-				"Thunderbolts Conspiracy — return it with a finality counter, as a Hero too", mshB11ThunderboltsReturn),
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, mshB11VillainYouControlDied,
+				"Thunderbolts Conspiracy — return it with a finality counter, as a Hero too", mshB11ThunderboltsReturn)),
 		},
 	})
 }

@@ -35,10 +35,10 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.WhenYouPlaneswalkToThisAndAtYourUpkeep(jacesCapennaName+" — create a 3/3 white Angel creature token with flying",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("3/3 white Angel with flying"), N: 1})),
-			effects.Targeting(
+			effects.WatchingCreaturesLeave(effects.Targeting(
 				effects.On(game.EventLTB, effects.ACreatureOfTypeDied("Angel"), jacesCapennaName+" — its controller chooses up to one target noncreature permanent; destroy it",
 					effects.DestroyFirstLegalTarget),
-				effects.OfThatPlayersChoice(effects.UpToOneTargetPermanent("up to one target noncreature permanent", effects.Noncreature()))),
+				effects.OfThatPlayersChoice(effects.UpToOneTargetPermanent("up to one target noncreature permanent", effects.Noncreature())))),
 			effects.WheneverChaosEnsues(jacesCapennaName+" — create a 3/3 white Angel for each time the planar die was rolled this turn",
 				func(g *game.Game, item *game.StackItem) error {
 					n := g.PlanarDieRolledThisTurnForEffect()

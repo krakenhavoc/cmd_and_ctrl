@@ -25,9 +25,9 @@ func init() {
 		Name:         "Gardenize",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverACreatureYouControlDies("Gardenize — put a charge counter on this enchantment", func(g *game.Game, item *game.StackItem) error {
+			effects.WatchingCreaturesLeave(effects.WheneverACreatureYouControlDies("Gardenize — put a charge counter on this enchantment", func(g *game.Game, item *game.StackItem) error {
 				return effects.AddCounter{Target: item.SourceCardID, Kind: game.CounterCharge, N: 1}.Apply(effects.NewContext(g, item))
-			}),
+			})),
 			effects.AtYourPrecombatMain("Gardenize — add {G} for each charge counter on this enchantment", func(g *game.Game, item *game.StackItem) error {
 				n := effects.ChargeCountersOn(g, item.Controller, item.SourceCardID)
 				if n <= 0 {

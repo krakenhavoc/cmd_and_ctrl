@@ -25,7 +25,7 @@ func init() {
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
 			effects.Mentor("Felisa, Fang of Silverquill — mentor"),
-			effects.On(game.EventLTB, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
 				if !effects.ACreatureYouControlDied(ev, source, lki, g) {
 					return false
 				}
@@ -50,7 +50,7 @@ func init() {
 					tmpl := effects.TokenCard("2/1 white and black Inkling with flying")
 					tmpl.Tapped = true
 					return effects.CreateToken{Template: tmpl, N: x}.Apply(effects.NewContext(g, item))
-				}),
+				})),
 		},
 	})
 }

@@ -22,10 +22,10 @@ func init() {
 		Name:         "Burning Sands",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
 				_, ok := effects.DiedCreature(ev, g)
 				return ok
-			}, "Burning Sands — that creature's controller sacrifices a land of their choice", effects.OldD011BurningSandsSacrifice),
+			}, "Burning Sands — that creature's controller sacrifices a land of their choice", effects.OldD011BurningSandsSacrifice)),
 		},
 	})
 }

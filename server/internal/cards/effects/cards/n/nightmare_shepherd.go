@@ -29,7 +29,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.Cmdr2S47ExileThenCopyTrigger(
+			effects.WatchingCreaturesLeave(effects.Cmdr2S47ExileThenCopyTrigger(
 				"Nightmare Shepherd — exile it; if you do, create a 1/1 Nightmare token copy",
 				"Nightmare Shepherd — exile that creature and create a 1/1 token copy of it?",
 				"nightmare-shepherd/copy",
@@ -38,7 +38,7 @@ func init() {
 					v.AddSubtype("Nightmare")
 					t.TypeLine = v.TypeLine
 					t.SetCopyExceptionPT(1, 1)
-				}),
+				})),
 		},
 	})
 }

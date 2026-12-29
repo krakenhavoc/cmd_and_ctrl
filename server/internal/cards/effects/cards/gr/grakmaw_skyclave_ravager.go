@@ -32,10 +32,10 @@ func init() {
 			effects.B10EntersWithCounters(game.CounterPlusOne, 3, "Grakmaw enters with three +1/+1 counters on it"),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.S82OldB097AnotherCreatureWithAPlusOneCounterYouControlDied(ev, source, g)
 			}, "Grakmaw, Skyclave Ravager — put a +1/+1 counter on Grakmaw",
-				effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1})),
+				effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1}))),
 			effects.WhenThisDies("Grakmaw, Skyclave Ravager — create an X/X black and green Hydra, X being the +1/+1 counters on Grakmaw",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)

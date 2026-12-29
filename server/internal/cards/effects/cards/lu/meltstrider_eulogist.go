@@ -27,9 +27,9 @@ func init() {
 		Name:         "Meltstrider Eulogist",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.TriggerWithPurpose(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, ch game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.TriggerWithPurpose(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, ch game.Characteristic, g *game.Game) bool {
 				return effects.ACreatureYouControlDied(ev, source, ch, g) && g.LastKnownCountersForEffect(ev.CardID)[game.CounterPlusOne] > 0
-			}, "Meltstrider Eulogist — draw a card", effects.Do(effects.DrawCards{N: 1})), game.Purpose{DeathPayoff: true}),
+			}, "Meltstrider Eulogist — draw a card", effects.Do(effects.DrawCards{N: 1})), game.Purpose{DeathPayoff: true})),
 		},
 	})
 }

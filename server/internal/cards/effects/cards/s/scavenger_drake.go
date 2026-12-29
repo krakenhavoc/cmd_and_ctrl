@@ -23,6 +23,6 @@ func init() {
 		Name:            "Scavenger Drake",
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
-		Triggered:       []game.TriggeredAbility{effects.OldB514AnotherCreatureDiedMayCounter("Scavenger Drake")},
+		Triggered:       []game.TriggeredAbility{effects.WatchingCreaturesLeave(effects.OldB514AnotherCreatureDiedMayCounter("Scavenger Drake"))},
 	})
 }

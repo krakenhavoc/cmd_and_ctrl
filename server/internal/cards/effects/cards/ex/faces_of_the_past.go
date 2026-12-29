@@ -28,7 +28,7 @@ func init() {
 		Name:         "Faces of the Past",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
 				_, ok := effects.DiedCreature(ev, g)
 				return ok
 			}, label, func(g *game.Game, item *game.StackItem) error {
@@ -38,7 +38,7 @@ func init() {
 					NoLabel:  "Untap all tapped creatures that share a type",
 					Then:     facesOfThePastAnswer,
 				}.Apply(effects.NewContext(g, item))
-			}),
+			})),
 		},
 	})
 }

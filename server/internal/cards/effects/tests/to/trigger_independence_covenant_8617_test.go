@@ -47,6 +47,17 @@ func TestLeaveWatchRowsMatchOnlyTheirFilter(t *testing.T) {
 		t.Fatal("TestMain did not capture the production catalog keys")
 	}
 	seen, matched := 0, 0
+	// The probe is registered once: a row's AppliesTo is asked from
+	// inside a real exit, while the engine still knows the permanent as
+	// it last existed.
+	var cur game.TriggeredAbility
+	saw, got := false, false
+	effectstest.RegisterForTest(t, effects.Spec{OracleID: leaveProbe8617, Name: "Leave Probe", Triggered: []game.TriggeredAbility{
+		effects.On(game.EventLTB, func(ev game.Event, source *game.Card, ch game.Characteristic, g *game.Game) bool {
+			saw, got = true, cur.AppliesTo(ev, source, ch, g)
+			return false
+		}, "Leave Probe", effects.Do(effects.GainLife{Amount: 1})),
+	}})
 	for _, key := range effectstest.ProductionDefKeys {
 		d := effects.Defs[key]
 		if d == nil {
@@ -61,15 +72,7 @@ func TestLeaveWatchRowsMatchOnlyTheirFilter(t *testing.T) {
 				t.Errorf("%s row %d: a leave watch with no AppliesTo matches everything", key, i)
 				continue
 			}
-			// The row is asked from inside a real exit, while the engine
-			// still knows the permanent as it last existed.
-			saw, got := false, false
-			effectstest.RegisterForTest(t, effects.Spec{OracleID: leaveProbe8617, Name: "Leave Probe", Triggered: []game.TriggeredAbility{
-				effects.On(game.EventLTB, func(ev game.Event, source *game.Card, ch game.Characteristic, g *game.Game) bool {
-					saw, got = true, r.AppliesTo(ev, source, ch, g)
-					return false
-				}, "Leave Probe", effects.Do(effects.GainLife{Amount: 1})),
-			}})
+			cur = r
 			for _, exile := range []bool{false, true} {
 				for _, typeLine := range []string{"Enchantment", "Artifact", "Creature — Bear"} {
 					g := effectstest.NewCatalogGame(t)

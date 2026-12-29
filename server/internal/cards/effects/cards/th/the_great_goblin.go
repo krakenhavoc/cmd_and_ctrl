@@ -41,9 +41,9 @@ func init() {
 			effects.Targeting(hobA9PerPermanent(effects.On(game.EventCounterPlaced, hobA9CountersOnYourGoblinOrcOrArmy,
 				"The Great Goblin — 2 damage to target opponent", effects.SourceDealsDamageToEachLegalTarget(2))),
 				effects.TargetPlayer("target opponent", effects.Opponent())),
-			effects.On(game.EventLTB, hobA9AnotherGoblinOrcOrArmyYouControlDied,
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, hobA9AnotherGoblinOrcOrArmyYouControlDied,
 				"The Great Goblin — exile the top card of your library; you may play it until the end of your next turn",
-				effects.B20ExileTopUntilEndOfNextTurn),
+				effects.B20ExileTopUntilEndOfNextTurn)),
 		},
 	})
 }

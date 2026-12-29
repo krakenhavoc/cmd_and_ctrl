@@ -24,12 +24,12 @@ func init() {
 		Name:         "Mycoid Shepherd",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Optional(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.Optional(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
 				if !effects.ACreatureYouControlDied(ev, source, lki, g) {
 					return false
 				}
 				return effects.B13LastKnownPower(g, ev.CardID, lki) >= 5
-			}, label, effects.Do(effects.GainLife{Amount: 5})), "Mycoid Shepherd — gain 5 life?"),
+			}, label, effects.Do(effects.GainLife{Amount: 5})), "Mycoid Shepherd — gain 5 life?")),
 		},
 	})
 }

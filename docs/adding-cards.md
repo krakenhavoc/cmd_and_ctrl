@@ -9783,7 +9783,14 @@ with a coin counter on it dies or is put into exile", Athreos,
 Shroud-Veiled) can be wrapped in `effects.WatchingCreaturesLeave(row)`
 (#8617). The check then sets it aside beside a noncreature permanent that
 sacrifices itself. `TestLeaveWatchRowsMatchOnlyTheirFilter` fails on a row
-that declares it and matches a noncreature.
+that declares it and matches a noncreature. A row written as a composite
+literal declares `LeaveWatch: game.LeaveWatch{Creature: true}` instead (#10050).
+`TestLeaveWatchRowsMatchNoOtherNoncreature` also tries a land, a planeswalker,
+a battle, a Vehicle and a Kindred noncreature, and holds a floor on how many
+rows declare it. Leave a row undeclared when its text can see a noncreature
+leave ("creature or planeswalker", "permanent", a creature type that a Kindred
+card has: "whenever a Goblin is put into a graveyard"), or when its "this
+creature" clause matches its source whatever its types.
 
 A token whose power and toughness are defined by the cards in graveyards
 (Disa the Restless' Tarmogoyf) declares `GraveyardCDA: true` on that static,

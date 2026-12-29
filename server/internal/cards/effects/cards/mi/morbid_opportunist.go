@@ -34,12 +34,12 @@ func init() {
 		Name:         "Morbid Opportunist",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.TriggerWithPurpose(effects.OncePerBatch(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, ch game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.TriggerWithPurpose(effects.OncePerBatch(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, ch game.Characteristic, g *game.Game) bool {
 				if !effects.AnotherCreatureDied(ev, source, ch, g) {
 					return false
 				}
 				return !effects.B11TriggeredThisTurn(g, source.InstanceID, morbidOpportunistDrawLabel)
-			}, morbidOpportunistDrawLabel, effects.Do(effects.DrawCards{N: 1}))), game.Purpose{Draws: 1, DeathPayoff: true, DeathPayoffOthersOnly: true}),
+			}, morbidOpportunistDrawLabel, effects.Do(effects.DrawCards{N: 1}))), game.Purpose{Draws: 1, DeathPayoff: true, DeathPayoffOthersOnly: true})),
 		},
 	})
 }

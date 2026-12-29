@@ -22,6 +22,6 @@ func init() {
 		Purpose:      game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.CountersTarget(0))},
 		Targets:      effects.TargetSpell("target spell"),
 		OnResolve:    effects.CounterTheTargetSpell,
-		Triggered:    []game.TriggeredAbility{effects.S82OldB564Recover("Controvert", "{2}{U}{U}")},
+		Triggered:    []game.TriggeredAbility{effects.WatchingCreaturesLeave(effects.S82OldB564Recover("Controvert", "{2}{U}{U}"))},
 	})
 }

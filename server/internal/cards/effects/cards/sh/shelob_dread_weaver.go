@@ -38,8 +38,9 @@ func init() {
 		Name:         "Shelob, Dread Weaver",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{{
-			Watches: []game.EventKind{game.EventLTB},
-			Key:     shelobDiesLabel,
+			Watches:    []game.EventKind{game.EventLTB},
+			LeaveWatch: game.LeaveWatch{Creature: true},
+			Key:        shelobDiesLabel,
 			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B33OpponentsNontokenCreatureDied(ev, source, g)
 			},

@@ -40,7 +40,7 @@ func init() {
 		Name:            "Boneyard Scourge",
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
-		Triggered:       []game.TriggeredAbility{effects.InGraveyard(t)},
+		Triggered:       []game.TriggeredAbility{effects.WatchingCreaturesLeave(effects.InGraveyard(t))},
 	})
 }
 

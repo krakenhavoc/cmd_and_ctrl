@@ -32,13 +32,13 @@ func init() {
 			// #8441: what one death costs its controller, so a sweep is
 			// charged the life the deaths it sets off take (the Treasure
 			// is left undeclared).
-			effects.TriggerWithPurpose(effects.On(game.EventLTB, func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.TriggerWithPurpose(effects.On(game.EventLTB, func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
 				dead, ok := effects.DiedCreature(ev, g)
 				return ok && !effects.IsToken(dead)
 			}, "Life Insurance — lose 1 life, create a Treasure", effects.Do(
 				effects.GainLife{Amount: -1},
 				effects.CreateToken{Template: effects.TreasureToken(), N: 1},
-			)), game.Purpose{Fires: game.FiresNontokenCreatureDies, ControllerLosesLife: 1}),
+			)), game.Purpose{Fires: game.FiresNontokenCreatureDies, ControllerLosesLife: 1})),
 		},
 	})
 }

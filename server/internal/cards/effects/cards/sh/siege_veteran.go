@@ -29,9 +29,9 @@ func init() {
 			effects.Targeting(
 				effects.AtBeginningOfYourCombat("Siege Veteran — a +1/+1 counter on target creature you control", effects.PlusOneCounterOnTheTarget),
 				effects.TargetCreature("target creature you control", effects.YouControl())),
-			effects.On(game.EventLTB, effects.BroB05NontokenSoldierYouControlDied,
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, effects.BroB05NontokenSoldierYouControlDied,
 				"Siege Veteran — a 1/1 Soldier artifact creature",
-				effects.Do(effects.CreateToken{Template: effects.TokenCard(effects.BroB05SoldierToken), N: 1})),
+				effects.Do(effects.CreateToken{Template: effects.TokenCard(effects.BroB05SoldierToken), N: 1}))),
 		},
 	})
 }

@@ -51,7 +51,7 @@ func init() {
 		Name:         "Kratos, Stoic Father",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			exp,
+			effects.WatchingCreaturesLeave(exp),
 			effects.Targeting(effects.AtYourEndStep("Kratos, Stoic Father — put +1/+1 counters on target creature equal to your experience counters",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)

@@ -32,12 +32,12 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "first strike"},
 		Triggered: []game.TriggeredAbility{
-			effects.TriggerWithPurpose(effects.On(game.EventLTB, effects.SifterOfSkullsCondition,
+			effects.WatchingCreaturesLeave(effects.TriggerWithPurpose(effects.On(game.EventLTB, effects.SifterOfSkullsCondition,
 				"Anafenza, Unyielding Lineage — Anafenza endures 2",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.EndureN(effects.NewContext(g, item), item.SourceCardID, 2, "Anafenza, Unyielding Lineage")
 				}),
-				game.Purpose{DeathPayoff: true, DeathPayoffOthersOnly: true}),
+				game.Purpose{DeathPayoff: true, DeathPayoffOthersOnly: true})),
 		},
 	})
 }

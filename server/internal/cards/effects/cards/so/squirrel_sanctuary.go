@@ -25,9 +25,9 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Squirrel Sanctuary — create a 1/1 green Squirrel creature token",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 green Squirrel"), N: 1})),
-			effects.On(game.EventLTB, effects.Cmdr2S30NontokenCreatureYouControlDied,
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, effects.Cmdr2S30NontokenCreatureYouControlDied,
 				"Squirrel Sanctuary — you may pay {1}; if you do, return this enchantment to its owner's hand",
-				effects.OldB033SquirrelSanctuaryAsk),
+				effects.OldB033SquirrelSanctuaryAsk)),
 		},
 	})
 }

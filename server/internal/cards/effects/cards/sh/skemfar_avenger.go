@@ -22,9 +22,9 @@ func init() {
 		Name:         "Skemfar Avenger",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, effects.S82OldB061NontokenElfOrBerserkerYouControlDied,
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, effects.S82OldB061NontokenElfOrBerserkerYouControlDied,
 				"Skemfar Avenger — you draw a card and you lose 1 life",
-				effects.Do(effects.DrawCards{N: 1}, effects.YouLoseLife(1))),
+				effects.Do(effects.DrawCards{N: 1}, effects.YouLoseLife(1)))),
 		},
 	})
 }

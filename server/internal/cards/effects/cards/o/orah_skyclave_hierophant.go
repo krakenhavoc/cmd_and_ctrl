@@ -44,6 +44,6 @@ func init() {
 		Name:            "Orah, Skyclave Hierophant",
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"lifelink"},
-		Triggered:       []game.TriggeredAbility{trigger},
+		Triggered:       []game.TriggeredAbility{effects.WatchingCreaturesLeave(trigger)},
 	})
 }

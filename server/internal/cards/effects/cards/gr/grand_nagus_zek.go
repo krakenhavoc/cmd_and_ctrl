@@ -45,7 +45,7 @@ func init() {
 			},
 		}},
 		Triggered: []game.TriggeredAbility{
-			effects.OncePerBatch(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.OncePerBatch(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				if ev.CardID == source.InstanceID {
 					return false
 				}
@@ -53,7 +53,7 @@ func init() {
 					return false
 				}
 				return !effects.B11TriggeredThisTurn(g, source.InstanceID, label)
-			}, label, effects.Do(effects.CreateToken{Template: effects.TreasureToken(), N: 1}))),
+			}, label, effects.Do(effects.CreateToken{Template: effects.TreasureToken(), N: 1})))),
 		},
 	})
 }

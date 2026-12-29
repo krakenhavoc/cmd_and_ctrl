@@ -35,10 +35,10 @@ func init() {
 		Purpose:      game.Purpose{Scry: 1},
 		Replacements: []game.ReplacementEffect{effects.SelfEntersTapped()},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
 				return ev.NewZone != game.ZoneGraveyard && effects.AnotherCreatureYouControlLeft(ev, source, lki, g)
 			}, "Taeko — scry 1 and put a +1/+1 counter on her (a creature left without dying)",
-				effects.Do(effects.Scry{N: 1}, effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1})),
+				effects.Do(effects.Scry{N: 1}, effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1}))),
 			effects.WheneverThisAttacks("Taeko — you may pay {U/B}; when you do, target attacking creature can't be blocked this turn",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.MayPay{

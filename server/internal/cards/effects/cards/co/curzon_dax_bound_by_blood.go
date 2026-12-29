@@ -30,9 +30,9 @@ func init() {
 		Name:         "Curzon Dax, Bound by Blood",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, effects.TrekB39AnotherKlingonOrWarriorYouControlDied,
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, effects.TrekB39AnotherKlingonOrWarriorYouControlDied,
 				"Curzon Dax, Bound by Blood — 1 damage to each opponent",
-				effects.Do(effects.DamageEachOpponent{N: 1})),
+				effects.Do(effects.DamageEachOpponent{N: 1}))),
 			effects.WhenThisDies("Curzon Dax, Bound by Blood — you may put a creature card with mana value 3 or less from your hand onto the battlefield",
 				effects.Do(effects.PutFromHandOntoBattlefield{
 					Match:    effects.And(effects.Creature(), effects.ManaValueLE(3)),

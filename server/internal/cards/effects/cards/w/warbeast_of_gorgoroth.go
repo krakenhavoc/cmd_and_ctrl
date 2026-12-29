@@ -26,13 +26,13 @@ func init() {
 		Purpose:      game.Purpose{Amass: 2},
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				dead, ok := effects.DiedCreature(ev, g)
 				if !ok || effects.LeftUnderControlOf(ev, dead) != source.Controller {
 					return false
 				}
 				return effects.B29PowerAsItLastStood(g, dead.InstanceID) >= 4
-			}, "Warbeast of Gorgoroth — amass Orcs 2", effects.Do(effects.Amass{Subtype: "Orc", N: 2})),
+			}, "Warbeast of Gorgoroth — amass Orcs 2", effects.Do(effects.Amass{Subtype: "Orc", N: 2}))),
 		},
 	})
 }

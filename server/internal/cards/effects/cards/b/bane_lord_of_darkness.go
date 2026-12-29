@@ -27,11 +27,11 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Static:       []game.StaticAbility{effects.GapB214SelfIndestructibleAtHalfLife("Bane")},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(
+			effects.WatchingCreaturesLeave(effects.Targeting(
 				effects.On(game.EventLTB, effects.HofriGhostforgeAnotherNontokenCreatureDied,
 					"Bane, Lord of Darkness — target opponent may have you draw a card; if they don't, you may put a creature card with equal or lesser toughness from your hand onto the battlefield",
 					baneAsk),
-				effects.TargetPlayer("target opponent", effects.Opponent())),
+				effects.TargetPlayer("target opponent", effects.Opponent()))),
 		},
 	})
 }

@@ -41,8 +41,8 @@ func init() {
 						Label:     "Demon of Dark Schemes — -2/-2",
 					}.Apply(ctx)
 				}),
-			effects.TriggerWithPurpose(effects.On(game.EventLTB, effects.AnotherCreatureDied,
-				"Demon of Dark Schemes — you get {E}", effects.Do(effects.GetEnergy{N: 1})), game.Purpose{Energy: 1}),
+			effects.WatchingCreaturesLeave(effects.TriggerWithPurpose(effects.On(game.EventLTB, effects.AnotherCreatureDied,
+				"Demon of Dark Schemes — you get {E}", effects.Do(effects.GetEnergy{N: 1})), game.Purpose{Energy: 1})),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}{B}, Pay {E}{E}{E}{E}: Put target creature card from a graveyard onto the battlefield tapped under your control.",

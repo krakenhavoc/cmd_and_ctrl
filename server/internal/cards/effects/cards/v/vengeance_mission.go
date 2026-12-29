@@ -34,7 +34,7 @@ func init() {
 		OracleID:     "eae07535-487b-48ac-b99e-b4b62286254c",
 		Name:         "Vengeance Mission",
 		Completeness: effects.CompletenessFull,
-		Triggered:    []game.TriggeredAbility{t},
+		Triggered:    []game.TriggeredAbility{effects.WatchingCreaturesLeave(t)},
 	})
 }
 

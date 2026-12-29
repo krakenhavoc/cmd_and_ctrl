@@ -23,9 +23,9 @@ func init() {
 		Name:         "Flaming Fist Officer",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, effects.AnotherCreatureYouControlLeft,
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, effects.AnotherCreatureYouControlLeft,
 				"Flaming Fist Officer — put a +1/+1 counter on this creature",
-				effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1})),
+				effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1}))),
 		},
 	})
 }

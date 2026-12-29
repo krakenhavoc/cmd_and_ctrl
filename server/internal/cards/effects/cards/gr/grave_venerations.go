@@ -41,8 +41,8 @@ func init() {
 						return effects.ReturnTargetCardToHand(g, item)
 					})),
 				effects.TargetCardInGraveyard("up to one target creature card from your graveyard", effects.YouOwn(), effects.Creature()).WithCount(0, 1)),
-			effects.TriggerWithPurpose(effects.WheneverACreatureYouControlDies("Grave Venerations — each opponent loses 1 life and you gain 1 life",
-				effects.Do(effects.EachOpponentLosesLife{N: 1}, effects.GainLife{Amount: 1})), game.Purpose{DeathPayoff: true}),
+			effects.WatchingCreaturesLeave(effects.TriggerWithPurpose(effects.WheneverACreatureYouControlDies("Grave Venerations — each opponent loses 1 life and you gain 1 life",
+				effects.Do(effects.EachOpponentLosesLife{N: 1}, effects.GainLife{Amount: 1})), game.Purpose{DeathPayoff: true})),
 		},
 	})
 }

@@ -30,9 +30,9 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"vigilance"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
 				return effects.ACreatureYouControlDied(ev, source, lki, g) && effects.Msc17WasModified(g, ev.CardID)
-			}, "Guardian of the Forgotten — manifest the top card of your library", effects.Do(effects.Manifest{N: 1})),
+			}, "Guardian of the Forgotten — manifest the top card of your library", effects.Do(effects.Manifest{N: 1}))),
 		},
 	})
 }

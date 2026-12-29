@@ -20,9 +20,9 @@ func init() {
 		Name:         "Grinning Demon Avatar",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.TriggerWithPurpose(effects.Targeting(effects.On(game.EventLTB, effects.ANontokenCreatureYouControlDied,
+			effects.WatchingCreaturesLeave(effects.TriggerWithPurpose(effects.Targeting(effects.On(game.EventLTB, effects.ANontokenCreatureYouControlDied,
 				"Grinning Demon Avatar — target opponent discards a card", effects.TargetOpponentDiscards(1)),
-				effects.TargetPlayer("target opponent", effects.Opponent())), game.Purpose{DeathPayoff: true}),
+				effects.TargetPlayer("target opponent", effects.Opponent())), game.Purpose{DeathPayoff: true})),
 		},
 	})
 }

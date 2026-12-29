@@ -19,12 +19,12 @@ func init() {
 		Name:         "Quest for the Gravelord",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Optional(effects.On(game.EventLTB, func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.Optional(effects.On(game.EventLTB, func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
 				_, died := effects.DiedCreature(ev, g)
 				return died
 			}, "Quest for the Gravelord — put a quest counter", func(g *game.Game, item *game.StackItem) error {
 				return effects.AddCounter{Target: item.SourceCardID, Kind: "quest", N: 1}.Apply(effects.NewContext(g, item))
-			}), "Quest for the Gravelord — put a quest counter on it?"),
+			}), "Quest for the Gravelord — put a quest counter on it?")),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Remove three quest counters from this enchantment and sacrifice it: Create a 5/5 black Zombie Giant creature token.",

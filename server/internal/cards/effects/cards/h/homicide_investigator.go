@@ -28,9 +28,9 @@ func init() {
 		Name:         "Homicide Investigator",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.TriggersOnlyOnceEachTurn(effects.OncePerBatch(effects.On(game.EventLTB, effects.SkullsporeNontokenCreatureYouControlDied,
+			effects.WatchingCreaturesLeave(effects.TriggersOnlyOnceEachTurn(effects.OncePerBatch(effects.On(game.EventLTB, effects.SkullsporeNontokenCreatureYouControlDied,
 				"Homicide Investigator — investigate (nontoken creatures you control died)",
-				effects.Do(effects.Investigate{N: 1})))),
+				effects.Do(effects.Investigate{N: 1}))))),
 		},
 	})
 }

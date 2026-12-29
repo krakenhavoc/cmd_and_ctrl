@@ -27,12 +27,12 @@ func init() {
 		Name:         "Magus of the Bridge",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, effects.OldB033NontokenCreatureToYourGraveyard,
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, effects.OldB033NontokenCreatureToYourGraveyard,
 				"Magus of the Bridge — create a 2/2 black Zombie creature token",
-				effects.Do(effects.CreateToken{Template: effects.TokenCard("2/2 black Zombie"), N: 1})),
-			effects.On(game.EventLTB, effects.OldB033CreatureToAnOpponentsGraveyard,
+				effects.Do(effects.CreateToken{Template: effects.TokenCard("2/2 black Zombie"), N: 1}))),
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, effects.OldB033CreatureToAnOpponentsGraveyard,
 				"Magus of the Bridge — exile this creature",
-				effects.OldB814ExileThisCreature),
+				effects.OldB814ExileThisCreature)),
 		},
 	})
 }

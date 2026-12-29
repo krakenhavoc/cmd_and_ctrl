@@ -22,9 +22,9 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"lifelink"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, effects.AnotherCreatureDied,
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, effects.AnotherCreatureDied,
 				"Thanos — put a +1/+1 counter on Thanos",
-				effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1})),
+				effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1}))),
 		},
 	})
 }

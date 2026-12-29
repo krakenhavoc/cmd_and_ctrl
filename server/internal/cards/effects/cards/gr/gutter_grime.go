@@ -24,10 +24,10 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{Tokens: 1, CreatureTokens: 1},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				dead, ok := effects.DiedCreature(ev, g)
 				return ok && !dead.IsToken() && effects.LeftUnderControlOf(ev, dead) == source.Controller
-			}, "Gutter Grime — put a slime counter on this enchantment, then create an Ooze token sized by it", effects.GutterGrimeCreate),
+			}, "Gutter Grime — put a slime counter on this enchantment, then create an Ooze token sized by it", effects.GutterGrimeCreate)),
 		},
 	})
 }

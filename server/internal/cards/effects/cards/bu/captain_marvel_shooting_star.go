@@ -37,9 +37,9 @@ func init() {
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
 			exile,
-			effects.On(game.EventLTB, effects.Msc10CreatureExiledFromTheBattlefield,
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, effects.Msc10CreatureExiledFromTheBattlefield,
 				"Captain Marvel — you gain life equal to its power",
-				effects.Do(effects.GainLifeEqualToSubject{Stat: effects.SubjectPower})),
+				effects.Do(effects.GainLifeEqualToSubject{Stat: effects.SubjectPower}))),
 		},
 	})
 }

@@ -28,9 +28,9 @@ func init() {
 		Name:         "Vengeful Townsfolk",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.OncePerBatch(effects.On(game.EventLTB, vengefulTownsfolkOtherCreatureDied,
+			effects.WatchingCreaturesLeave(effects.OncePerBatch(effects.On(game.EventLTB, vengefulTownsfolkOtherCreatureDied,
 				"Vengeful Townsfolk — put a +1/+1 counter on this creature",
-				effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1}))),
+				effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1})))),
 		},
 	})
 }

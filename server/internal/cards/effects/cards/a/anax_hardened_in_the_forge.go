@@ -56,7 +56,7 @@ func init() {
 				c.Power = effects.DevotionTo(g, source.Controller, source.TextColor("R"))
 			},
 		}},
-		Triggered: []game.TriggeredAbility{t},
+		Triggered: []game.TriggeredAbility{effects.WatchingCreaturesLeave(t)},
 	})
 }
 

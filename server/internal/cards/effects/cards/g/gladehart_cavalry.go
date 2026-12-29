@@ -26,11 +26,11 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEntersSupport("Gladehart Cavalry", 6, true),
-			effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				dead, ok := effects.DiedCreature(ev, g)
 				return ok && effects.LeftUnderControlOf(ev, dead) == source.Controller &&
 					g.LastKnownCountersForEffect(ev.CardID)[game.CounterPlusOne] > 0
-			}, "Gladehart Cavalry — you gain 2 life", effects.Do(effects.GainLife{Amount: 2})),
+			}, "Gladehart Cavalry — you gain 2 life", effects.Do(effects.GainLife{Amount: 2}))),
 		},
 	})
 }

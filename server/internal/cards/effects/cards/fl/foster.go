@@ -25,7 +25,7 @@ func init() {
 		Name:         "Foster",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.TriggerWithPurpose(effects.WheneverACreatureYouControlDies("Foster — you may pay {1}; if you do, reveal until a creature card, put it into your hand and the rest into your graveyard",
+			effects.WatchingCreaturesLeave(effects.TriggerWithPurpose(effects.WheneverACreatureYouControlDies("Foster — you may pay {1}; if you do, reveal until a creature card, put it into your hand and the rest into your graveyard",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.MayPay{
 						Chooser:  item.Controller,
@@ -33,7 +33,7 @@ func init() {
 						Question: "Foster — pay {1} to reveal cards until a creature card?",
 						Then:     fosterPaid,
 					}.Apply(effects.NewContext(g, item))
-				}), game.Purpose{DeathPayoff: true}),
+				}), game.Purpose{DeathPayoff: true})),
 		},
 	})
 }
