@@ -32,9 +32,9 @@ func TrekB41PumpAndGrantEachTarget(power, toughness int, label string, keywords 
 // which fires once a turn, on the second draw). Seek out is an ability
 // word with no rules meaning.
 func TrekB41SeekOut(label string, effect Effect) game.TriggeredAbility {
-	return On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+	return WhenYouDrawOnly(On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 		return B41DrewYourSecondCardThisTurn(ev, source, g)
-	}, label, effect)
+	}, label, effect))
 }
 
 // trekB41ReturnTheObjectFromGraveyardToItsOwnerBody is "return that card

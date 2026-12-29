@@ -20,10 +20,10 @@ func init() {
 		Name:         "Irencrag Pyromancer",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.Targeting(effects.WhenYouDrawOnly(effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B41DrewYourSecondCardThisTurn(ev, source, g)
 			}, "Irencrag Pyromancer — this creature deals 3 damage to any target",
-				effects.DamageToFirstTarget(3)), effects.TargetAny()),
+				effects.DamageToFirstTarget(3))), effects.TargetAny()),
 		},
 	})
 }

@@ -16,7 +16,7 @@ import (
 // No simplification.
 func init() {
 	erasure := effects.Optional(
-		effects.On(game.EventDrawCard, effects.ByYou, "Jace's Erasure — target player mills a card", effects.TargetPlayerMills(1)),
+		effects.WhenYouDrawOnly(effects.On(game.EventDrawCard, effects.ByYou, "Jace's Erasure — target player mills a card", effects.TargetPlayerMills(1))),
 		"Jace's Erasure — have target player mill a card?")
 	erasure.Targets = effects.TargetPlayer("target player")
 	effects.Register(effects.Spec{

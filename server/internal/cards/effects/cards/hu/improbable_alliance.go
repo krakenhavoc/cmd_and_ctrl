@@ -23,10 +23,10 @@ func init() {
 		Name:         "Improbable Alliance",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WhenYouDrawOnly(effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B41DrewYourSecondCardThisTurn(ev, source, g)
 			}, "Improbable Alliance — create a 1/1 blue Faerie creature token with flying",
-				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 blue Faerie with flying"), N: 1})),
+				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 blue Faerie with flying"), N: 1}))),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{4}{U}{R}: Draw a card, then discard a card.",

@@ -34,10 +34,10 @@ func init() {
 		Name:         "Minn, Wily Illusionist",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WhenYouDrawOnly(effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B41DrewYourSecondCardThisTurn(ev, source, g)
 			}, "Minn — create a 1/1 blue Illusion creature token with \"This token gets +1/+0 for each other Illusion you control.\"",
-				effects.Do(effects.CreateToken{Template: effects.AfrB15IllusionToken(), N: 1})),
+				effects.Do(effects.CreateToken{Template: effects.AfrB15IllusionToken(), N: 1}))),
 			effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				dead, ok := effects.DiedCreature(ev, g)
 				return ok && effects.LeftUnderControlOf(ev, dead) == source.Controller &&

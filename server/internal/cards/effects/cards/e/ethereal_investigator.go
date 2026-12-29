@@ -34,10 +34,10 @@ func init() {
 					Name:  "the number of opponents you have",
 					Count: func(ctx *effects.Context) int { return len(ctx.Opponents()) },
 				})),
-			effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WhenYouDrawOnly(effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B41DrewYourSecondCardThisTurn(ev, source, g)
 			}, "Ethereal Investigator — create a 1/1 white Spirit creature token with flying",
-				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 white Spirit with flying"), N: 1})),
+				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 white Spirit with flying"), N: 1}))),
 		},
 	})
 }

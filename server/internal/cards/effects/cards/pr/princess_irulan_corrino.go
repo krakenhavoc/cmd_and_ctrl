@@ -25,9 +25,9 @@ func init() {
 		Name:         "Princess Irulan Corrino",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WhenYouDrawOnly(effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B41DrewYourSecondCardThisTurn(ev, source, g)
-			}, "Princess Irulan Corrino — you gain 2 life", effects.Do(effects.GainLife{Amount: 2})),
+			}, "Princess Irulan Corrino — you gain 2 life", effects.Do(effects.GainLife{Amount: 2}))),
 			effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.OpponentDrewTheirSecondCardThisTurn(ev, source, g)
 			}, "Princess Irulan Corrino — that player loses 2 life", func(g *game.Game, item *game.StackItem) error {

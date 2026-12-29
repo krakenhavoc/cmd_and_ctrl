@@ -27,10 +27,10 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{game.KeywordDevoid, "flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WhenYouDrawOnly(effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B41DrewYourSecondCardThisTurn(ev, source, g)
 			}, "Emrakul's Messenger — create a 0/1 colorless Eldrazi Spawn",
-				effects.Do(effects.CreateToken{Template: effects.EldraziSpawnToken(), N: 1})),
+				effects.Do(effects.CreateToken{Template: effects.EldraziSpawnToken(), N: 1}))),
 		},
 	})
 }

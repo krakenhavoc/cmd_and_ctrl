@@ -25,10 +25,10 @@ func init() {
 		Name:         "Daughter of the Deep",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WhenYouDrawOnly(effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B41DrewYourSecondCardThisTurn(ev, source, g)
 			}, "Daughter of the Deep — create a 1/1 blue Merfolk token",
-				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 blue Merfolk"), N: 1})),
+				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 blue Merfolk"), N: 1}))),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{U}, {T}: Target Merfolk can't be blocked this turn.",

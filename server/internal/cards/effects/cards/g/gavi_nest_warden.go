@@ -39,10 +39,10 @@ func init() {
 			},
 		}},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WhenYouDrawOnly(effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return source != nil && ev.Actor == source.Controller && g.TurnTallyFor(source.Controller).CardsDrawn == 2
 			}, "Gavi, Nest Warden — create a 2/2 red and white Dinosaur Cat creature token",
-				effects.Do(effects.CreateToken{Template: effects.TokenCard("2/2 red and white Dinosaur Cat"), N: 1})),
+				effects.Do(effects.CreateToken{Template: effects.TokenCard("2/2 red and white Dinosaur Cat"), N: 1}))),
 		},
 	})
 }

@@ -27,9 +27,9 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.WheneverThisDealsCombatDamageToAPlayer("Emerald Collector — draw a card", effects.Do(effects.DrawCards{N: 1})),
-			effects.TriggersOnlyOnce(effects.On(game.EventDrawCard, YouDrawYourThirdCardInATurn,
+			effects.TriggersOnlyOnce(effects.WhenYouDrawOnly(effects.On(game.EventDrawCard, YouDrawYourThirdCardInATurn,
 				"Emerald Collector — conjure a card named Mox Emerald into your hand",
-				effects.Do(effects.CheckConjure("Emerald Collector", effects.Conjure{Names: []string{"Mox Emerald"}, Zone: game.ZoneHand})))),
+				effects.Do(effects.CheckConjure("Emerald Collector", effects.Conjure{Names: []string{"Mox Emerald"}, Zone: game.ZoneHand}))))),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}{G}: This creature has base power and toughness 4/4 until end of turn.",

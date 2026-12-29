@@ -21,9 +21,9 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.InGraveyard(effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.InGraveyard(effects.WhenYouDrawOnly(effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return ev.Actor == source.Controller && g.TurnTallyFor(source.Controller).CardsDrawn == 3
-			}, "Sneaky Snacker — return it from your graveyard to the battlefield tapped", effects.ReturnThisFromGraveyardTapped)),
+			}, "Sneaky Snacker — return it from your graveyard to the battlefield tapped", effects.ReturnThisFromGraveyardTapped))),
 		},
 	})
 }

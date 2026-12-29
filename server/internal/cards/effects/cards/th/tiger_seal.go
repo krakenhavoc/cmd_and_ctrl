@@ -32,11 +32,11 @@ func init() {
 			effects.AtYourUpkeep("Tiger-Seal — tap this creature", func(g *game.Game, item *game.StackItem) error {
 				return effects.TapTarget{Target: item.SourceCardID}.Apply(effects.NewContext(g, item))
 			}),
-			effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WhenYouDrawOnly(effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B41DrewYourSecondCardThisTurn(ev, source, g)
 			}, "Tiger-Seal — untap this creature", func(g *game.Game, item *game.StackItem) error {
 				return effects.UntapTarget{Target: item.SourceCardID}.Apply(effects.NewContext(g, item))
-			}),
+			})),
 		},
 	})
 }

@@ -31,10 +31,10 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.PartnerWith("Toothy, Imaginary Friend", "Pir, Imaginative Rascal"),
-			effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
+			effects.WhenYouDrawOnly(effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return ev.Actor == source.Controller
 			}, "Toothy, Imaginary Friend — put a +1/+1 counter on Toothy",
-				effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1})),
+				effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1}))),
 			effects.WhenThisLeaves("Toothy, Imaginary Friend — draw a card for each +1/+1 counter on it",
 				effects.Cmdr2B09DrawForEachCounterOnIt),
 		},

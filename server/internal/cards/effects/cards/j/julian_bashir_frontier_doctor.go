@@ -30,10 +30,10 @@ func init() {
 		Name:         "Julian Bashir, Frontier Doctor",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WhenYouDrawOnly(effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B41DrewYourSecondCardThisTurn(ev, source, g)
 			}, "Julian Bashir — seek out: put a +1/+1 counter on Julian Bashir",
-				effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1})),
+				effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1}))),
 			effects.Targeting(
 				effects.On(game.EventAttack, effects.ThisAttacked,
 					"Julian Bashir — return target creature card with mana value X or less from your graveyard to the battlefield, where X is his power",

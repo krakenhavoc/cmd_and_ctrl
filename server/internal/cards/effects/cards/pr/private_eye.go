@@ -31,7 +31,7 @@ func init() {
 		},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(
-				effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+				effects.WhenYouDrawOnly(effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					return effects.B41DrewYourSecondCardThisTurn(ev, source, g)
 				}, "Private Eye — target Detective can't be blocked this turn",
 					func(g *game.Game, item *game.StackItem) error {
@@ -47,7 +47,7 @@ func init() {
 							}.Apply(ctx)
 						}
 						return nil
-					}),
+					})),
 				effects.TargetCreature("target Detective", effects.HasSubtype("Detective"))),
 		},
 	})

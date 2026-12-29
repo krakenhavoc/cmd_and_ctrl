@@ -15,7 +15,7 @@ import (
 // revealed card qualifies. The extra draw is the turn's second.
 func RevealFirstDrawThenDrawIf(name string, drawsAnother func(c game.Card) bool) game.TriggeredAbility {
 	label := name + " — reveal the first card you draw each turn"
-	return On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+	return WhenYouDrawOnly(On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 		return ev.Actor == source.Controller && g.TurnTallyFor(source.Controller).CardsDrawn == 1
 	}, label, func(g *game.Game, item *game.StackItem) error {
 		ctx := NewContext(g, item)
@@ -31,5 +31,5 @@ func RevealFirstDrawThenDrawIf(name string, drawsAnother func(c game.Card) bool)
 			return DrawCards{N: 1}.Apply(ctx)
 		}
 		return nil
-	})
+	}))
 }

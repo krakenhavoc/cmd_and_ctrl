@@ -42,10 +42,10 @@ func init() {
 			CantBeBlockedWhile(yourDetectives, YouHaveTheCitysBlessingCast),
 		},
 		Triggered: []game.TriggeredAbility{
-			On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			WhenYouDrawOnly(On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return B41DrewYourSecondCardThisTurn(ev, source, g)
 			}, "Detective of the Month — create a 2/2 Detective",
-				Do(CreateToken{Template: TokenCard("2/2 white and blue Detective"), N: 1})),
+				Do(CreateToken{Template: TokenCard("2/2 white and blue Detective"), N: 1}))),
 		},
 	})
 }

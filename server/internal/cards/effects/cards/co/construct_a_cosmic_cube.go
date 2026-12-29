@@ -35,10 +35,10 @@ func init() {
 		Name:         "Construct a Cosmic Cube",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WhenYouDrawOnly(effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B41DrewYourSecondCardThisTurn(ev, source, g)
 			}, "Construct a Cosmic Cube — create a 2/1 Villain with menace and put a plan counter on this enchantment",
-				cosmicCubeVillainAndCounter),
+				cosmicCubeVillainAndCounter)),
 			effects.On(game.EventCounterPlaced, cosmicCubeSeventhPlan,
 				"Construct a Cosmic Cube — sacrifice it", cosmicCubeSacrifice),
 		},

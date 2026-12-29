@@ -192,6 +192,17 @@ type GraveyardWatch struct {
 	GraveyardMovesOnly bool
 }
 
+// DrawWatch declares what a row that watches cards being drawn sees, so
+// the trigger-order check can read its filter without calling AppliesTo
+// (trig161).
+type DrawWatch struct {
+	// YouDraw: only a card its controller draws ("whenever you draw your
+	// second card each turn", On the Trail; "whenever you draw a card",
+	// Niv-Mizzet), whatever else the row asks. Another player's draw
+	// never triggers it.
+	YouDraw bool
+}
+
 // LeaveWatch declares what a row that watches permanents leaving the
 // battlefield sees, so the trigger-order check can read its filter
 // without calling AppliesTo (#8617).
@@ -313,6 +324,15 @@ type TriggeredAbility struct {
 	// TestLandPlaysOnlyRowsMatchOnlyLandPlays probes for every catalog row
 	// that declares one.
 	ZoneMoveWatch ZoneMoveWatch
+
+	// DrawWatch is the filter of a row that watches cards being drawn,
+	// declared as data beside its AppliesTo (trig161). The zero value
+	// declares nothing. effects.WhenYouDrawOnly sets it. It is a promise
+	// the trigger-order check relies on (inducedDrawItemsLocked,
+	// reactorLocked): AppliesTo matches no EventDrawCard of another
+	// player, which TestDrawWatchRowsMatchOnlyTheirControllersDraws
+	// probes for every catalog row that declares one.
+	DrawWatch DrawWatch
 
 	// DamageWatch is the filter of a row that watches damage being dealt,
 	// declared as data beside its AppliesTo (ADR 0018's amendment of

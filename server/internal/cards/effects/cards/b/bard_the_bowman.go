@@ -24,10 +24,10 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"reach"},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.Targeting(effects.WhenYouDrawOnly(effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B41DrewYourSecondCardThisTurn(ev, source, g)
 			}, "Bard the Bowman — put a +1/+1 counter on target creature; it gains lifelink until end of turn",
-				effects.Do(effects.Instruction(bardCounterAndLifelink))),
+				effects.Do(effects.Instruction(bardCounterAndLifelink)))),
 				effects.TargetCreature("target creature")),
 		},
 	})

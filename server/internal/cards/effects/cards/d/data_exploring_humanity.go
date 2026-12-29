@@ -25,9 +25,9 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Discovers:    true,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WhenYouDrawOnly(effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B41DrewYourSecondCardThisTurn(ev, source, g)
-			}, "Data, Exploring Humanity — discover 4", effects.DiscoverN(4)),
+			}, "Data, Exploring Humanity — discover 4", effects.DiscoverN(4))),
 		},
 	})
 }

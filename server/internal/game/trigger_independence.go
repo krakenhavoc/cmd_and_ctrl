@@ -6180,6 +6180,8 @@ type inducedRow struct {
 // where they land depends on the order. Read as items of the batch, they
 // are held to the same test as every other item: they must commute with
 // all of them, and their life loss counts toward who could leave the game.
+// A row that sees only its controller's draws (DrawWatch.YouDraw,
+// trig161) is read for its controller's draws only.
 // An item emits EventDrawCard without naming the drawer (drawers.unknown),
 // or a row that can't be read, keeps the reactor rule's prompt.
 //
@@ -6221,6 +6223,13 @@ func (g *Game) inducedDrawItemsLocked(accs []triggerAccess, drawers batchDraws) 
 			var as []triggerAccess
 			ok := true
 			for _, p := range sortedIDs(drawers.drawers) {
+				// A row that sees only its controller's draws
+				// (DrawWatch.YouDraw, trig161) triggers on no other
+				// player's: an opponent's On the Trail is no item of
+				// Skullclamp's draw.
+				if t.DrawWatch.YouDraw && p != c.Controller {
+					continue
+				}
 				// The item the harvester would build (buildTriggerItemBodyLocked).
 				item := NewTriggeredItem(c, t.Key)
 				item.Body, item.Params.Ability = CatalogTriggeredBodyKey, ref
@@ -6856,6 +6865,9 @@ var knownBuiltinReplacementLabels = map[string]bool{
 //     (DamageWatch.BySelf, trig151) does not react to a batch whose
 //     items name every object they have deal damage, none of them it
 //     (damageBySelfSetAside).
+//   - a drawer filter (TriggeredAbility.DrawWatch.YouDraw, trig161): a
+//     row that sees only its controller's draws does not react to a batch
+//     whose items make only other players draw (yourDrawSetAside).
 //   - a miracle trigger, printed on a card in hand or granted by a
 //     permanent (#10037): it sees only its player's first card drawn
 //     each turn, so it does not react to a batch whose draws are all
@@ -6937,6 +6949,9 @@ func (g *Game) reactorLocked(emits map[EventKind]bool, entries batchEntries, liv
 						continue
 					}
 					if opponentDrawSetAside(t, c.Controller, emits, drawers) {
+						continue
+					}
+					if yourDrawSetAside(t, c.Controller, emits, drawers) {
 						continue
 					}
 					// A granted miracle (Aminatou, Veil Piercer) sees only
@@ -7600,6 +7615,25 @@ func opponentDrawSetAside(t TriggeredAbility, controller uuid.UUID, emits map[Ev
 		}
 	}
 	return true
+}
+
+// yourDrawSetAside reports whether the trigger row t, which watches an
+// event kind the batch causes, can be set aside because it sees only its
+// controller's draws (TriggeredAbility.DrawWatch.YouDraw, trig161): a card
+// being drawn is the only kind it watches that the batch causes, every
+// item says who draws, and none of them is its controller. Detective of
+// the Month's "whenever you draw your second card each turn" doesn't see
+// an opponent's Skullclamp draw.
+func yourDrawSetAside(t TriggeredAbility, controller uuid.UUID, emits map[EventKind]bool, drawers batchDraws) bool {
+	if !t.DrawWatch.YouDraw || drawers.unknown {
+		return false
+	}
+	for _, k := range t.Watches {
+		if emits[k] && k != EventDrawCard {
+			return false
+		}
+	}
+	return !drawers.drawers[controller]
 }
 
 // miracleDrawsSetAsideLocked reports whether a miracle trigger that
