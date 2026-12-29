@@ -58,6 +58,9 @@ func (p *Policy) valueOf(st *state, m legal.Move) (float64, string) {
 	// #9045 (target_punish.go): and what its targets' own "becomes the
 	// target" triggers take from the bot.
 	v, reason = p.chargeTargetPunish(st, m, v, reason)
+	// #10060 (stack_fight_reflect.go): and the damage an opponent's fight
+	// on the stack would reflect at the bot, which removing a fighter stops.
+	v, reason = p.creditStoppedFightReflect(st, m, v, reason)
 	// #9776 (shuffle_known_top.go): and the known top card its shuffle
 	// gives up (valueOfChoice charges a choice's).
 	if m.Kind != legal.KindChoice {

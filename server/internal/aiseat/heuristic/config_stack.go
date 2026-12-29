@@ -17,6 +17,14 @@ type StackConfig struct {
 	// BaselineConfig and the arena's
 	// `heuristic-without:CastPunisherReleasesHold`.
 	CastPunisherReleasesHold bool
+	// StackFightReflectAnswer credits removal at a fighter in an
+	// opponent's fight on the stack with the damage the fight would
+	// reflect at the bot (Brash Taunter), lets the hold go and keeps
+	// KeepBestPick from moving it to a pick worth less than
+	// InCombatPickRatio times as much (stack_fight_reflect.go, #10060). On
+	// in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:StackFightReflectAnswer`.
+	StackFightReflectAnswer bool
 	// ReadsManaValueCounters declines a cast that a permanent on the
 	// battlefield counters for its mana value, whoever controls it
 	// (Chalice of the Void), and charges a Chalice's X the bot's own cards
@@ -426,6 +434,8 @@ func stackDefaults(c *StackConfig) {
 	c.HoldRemovalThroughStack = true
 	// #8506: not from Guttersnipe pinging the bot in its own turn.
 	c.CastPunisherReleasesHold = true
+	// #10060: nor from an opponent's Brash Taunter fight aimed back at it.
+	c.StackFightReflectAnswer = true
 	// #9047: a one-drop under a Chalice of the Void on one is countered.
 	c.ReadsManaValueCounters = true
 	// #6770: a counterspell guards a kill set up for next turn.
@@ -494,6 +504,7 @@ func stackBaseline(c *StackConfig) {
 	c.DoomReadsTargetedCounters = false
 	c.HoldRemovalThroughStack = false
 	c.CastPunisherReleasesHold = false
+	c.StackFightReflectAnswer = false
 	c.ReadsManaValueCounters = false
 	c.CounterGuardsKill = false
 	c.CounterGuardsLife = false
