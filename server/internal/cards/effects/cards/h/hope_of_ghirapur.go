@@ -29,7 +29,7 @@ func init() {
 		PrintedKeywords: []string{"flying"},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Sacrifice Hope of Ghirapur: Until your next turn, target player who was dealt combat damage by Hope of Ghirapur this turn can't cast noncreature spells.",
-			Purpose: game.Purpose{Answers: game.AnswerRestrict},
+			Purpose: game.Purpose{Answers: game.AnswerRestrict, CastBan: true},
 			Cost:    effects.SacrificeThis(),
 			Targets: effects.DealtCombatDamageBySource(effects.TargetPlayer("target player who was dealt combat damage by Hope of Ghirapur this turn")),
 			Effect: func(g *game.Game, item *game.StackItem) error {
