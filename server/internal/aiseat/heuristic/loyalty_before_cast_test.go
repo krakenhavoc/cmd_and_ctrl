@@ -5,6 +5,7 @@ import (
 
 	"github.com/google/uuid"
 
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat/heuristic"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
@@ -101,5 +102,72 @@ func TestBeforeCastYieldsToOwnLoyalty8186(t *testing.T) {
 	c.BeforeCastYieldsToOwnLoyalty = false
 	if got := chose(t, in, decide(t, heuristic.NewWithConfig(c), in)); got != onyxPlus {
 		t.Errorf("with BeforeCastYieldsToOwnLoyalty off the heuristic chose %q; the test no longer shows the difference", got)
+	}
+}
+
+// #9994 part 2: seed 12910106, round 9, in small. Ugin, Eye of the
+// Storms's +2 (3 life and a card) waited behind Liliana, Dreadhorde
+// General, and an opponent's Beast Within on Ugin lost it. With an
+// opponent holding open mana the self-contained +2 goes first; tapped
+// out, or with a +1 that makes tokens, the ranking keeps the cast.
+func TestSelfContainedPlusBeforeAPermanentCast9994(t *testing.T) {
+	const (
+		uginPlus   = "Ugin, Eye of the Storms: +2: You gain 3 life and draw a card."
+		tokenPlus  = "Ugin, Eye of the Storms: +2: Create a 2/2 Spirit creature token."
+		castLabel  = "Cast Liliana, Dreadhorde General"
+		lilianaTxt = "Whenever a creature you control dies, draw a card."
+	)
+	build := func(oppOpen bool, plus protocol.PurposeView, label string) (aiseat.Input, legal.Move) {
+		ugin := protocol.CardView{
+			InstanceID: cardID(1), Name: "Ugin, Eye of the Storms",
+			Owner: seatID(0).String(), Controller: seatID(0).String(),
+			TypeLine: "Legendary Planeswalker — Ugin", ManaCost: "{7}",
+			KnownByYou: true, Counters: map[string]int{"loyalty": 7}, StartingLoyalty: 7,
+			ActivatedAbilities: []protocol.ActivatedAbilityView{
+				{Index: 0, Ref: "own:0", Label: label[len("Ugin, Eye of the Storms: "):], SorcerySpeed: true, LoyaltyCost: loyaltyp(2), Purpose: &plus},
+			},
+		}
+		lili := spell(cardID(20), 0, "Liliana, Dreadhorde General", "{4}{B}{B}")
+		lili.TypeLine = "Legendary Planeswalker — Liliana"
+		lili.AbilityRows = []protocol.AbilityRowView{{Kind: "triggered", Label: lilianaTxt}}
+		opp := manaLands(3, 1, 200)
+		if !oppOpen {
+			for i := range opp {
+				opp[i].Tapped = true
+			}
+		}
+		board := append([]protocol.CardView{ugin}, manaLands(6, 0, 100)...)
+		v := newView(
+			[]protocol.PlayerView{newSeat(0, withHand(lili)), newSeat(1, withHandCount(3))},
+			withBattlefield(append(board, opp...)...),
+			withTurn(9, 0, "precombat_main"),
+		)
+		v.Turn.PriorityHolder = 0
+		plusMove := legal.Move{
+			Type: legal.TypeActivateAbility, Player: seatID(0), Kind: legal.KindActivate,
+			Label: label, Source: uuid.MustParse(ugin.InstanceID),
+			Params: mustJSON(t, map[string]any{"source_card_id": ugin.InstanceID, "ability_index": 0}),
+			Cost:   &legal.MoveCost{Loyalty: 2},
+		}
+		return input(0, v, passMove(0), plusMove, castMove(t, 0, lili.InstanceID, castLabel)), plusMove
+	}
+	draw := protocol.PurposeView{Draws: 1, LifeGain: 3}
+
+	in, _ := build(true, draw, uginPlus)
+	if got := chose(t, in, decide(t, heuristic.New(), in)); got != uginPlus {
+		t.Errorf("with an opponent's mana open the heuristic chose %q, want Ugin's +2 first", got)
+	}
+	c := heuristic.DefaultConfig()
+	c.LoyaltyBeforeCast = false
+	if got := chose(t, in, decide(t, heuristic.NewWithConfig(c), in)); got != castLabel {
+		t.Errorf("with LoyaltyBeforeCast off the heuristic chose %q; the test no longer shows the difference", got)
+	}
+	in, _ = build(false, draw, uginPlus)
+	if got := chose(t, in, decide(t, heuristic.New(), in)); got != castLabel {
+		t.Errorf("with the opponent tapped out the heuristic chose %q, want the ranking's cast", got)
+	}
+	in, _ = build(true, protocol.PurposeView{Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 2, CreatureTokenToughness: 2}, tokenPlus)
+	if got := chose(t, in, decide(t, heuristic.New(), in)); got != castLabel {
+		t.Errorf("with a token-making +2 the heuristic chose %q, want the ranking's cast", got)
 	}
 }
