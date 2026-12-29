@@ -315,6 +315,9 @@ type state struct {
 	faceCastPurpose bool
 	// wardReadsRow is Config.WardCostReadsRow (#7534, ward_targets.go).
 	wardReadsRow bool
+	// cfgWardEntersExile is Config.WardPaysForEntersExile (#10005,
+	// ward_enters_exile.go).
+	cfgWardEntersExile bool
 	// cleanupKept is the card this turn's cleanup discard keeps, or ""
 	// (cleanup_keeps_answer.go, #7608).
 	cleanupKept string
@@ -833,6 +836,7 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		// #7270 (opponent_cards.go).
 		castsTheirCards:    p.cfg.CastSeesOpponentCards,
 		wardReadsRow:       p.cfg.WardCostReadsRow,
+		cfgWardEntersExile: p.cfg.WardPaysForEntersExile,
 		wardReadsAttached:  p.cfg.WardReadsAttached,
 		wardReadsLostGrant: p.cfg.WardReadsLostGrant,
 		// #7879 (split_half.go).

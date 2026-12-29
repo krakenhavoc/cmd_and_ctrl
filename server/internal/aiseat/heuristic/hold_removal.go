@@ -67,6 +67,11 @@ func (p *Policy) holdsRemovalUnless(st *state, m legal.Move, fights func(id stri
 		// hold waits for.
 		return false
 	}
+	if p.untapHexproofLosesWindow(st, m) {
+		// #10007 (hold_untap_hexproof.go): the pick's hexproof comes back
+		// at its controller's untap, before the turn the hold waits for.
+		return false
+	}
 	if p.signatureSpellLosesItsWindow(st, m) {
 		// #8647 (signature_spell_rescue.go): the stack takes the
 		// Oathbreaker it needs before that turn.

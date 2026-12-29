@@ -57,7 +57,8 @@ func (st *state) myHarmTargets(src *protocol.CardView) bool {
 				return true
 			}
 		case "triggered":
-			if by := st.bf[it.SourceCardID]; by != nil && by.Purpose != nil && st.entersItem(it, by) && entersAnswer(by.Purpose, src) {
+			if by := st.bf[it.SourceCardID]; by != nil && by.Purpose != nil && st.entersItem(it, by) &&
+				(entersAnswer(by.Purpose, src) || st.cfgWardEntersExile && entersExilesAnswer(by.Purpose, src)) {
 				return true
 			}
 		}

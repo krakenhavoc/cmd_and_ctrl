@@ -262,6 +262,13 @@ type SaveConfig struct {
 	// On in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-without:WardPaysForHarm`.
 	WardPaysForHarm bool
+	// WardPaysForEntersExile adds the enters trigger of a permanent that
+	// declares enters_exiles_each_opponent (Bronzebeak Foragers) to
+	// WardPaysForHarm's answers (ward_enters_exile.go, #10005: Valgavoth's
+	// 2 life declined at 16, the 6/6 flier kept, the game lost). It needs
+	// WardPaysForHarm. On in DefaultConfig; off in BaselineConfig and the
+	// arena's `heuristic-without:WardPaysForEntersExile`.
+	WardPaysForEntersExile bool
 	// CastReadsWardAnswer declines a cast at a permanent whose ward asks for
 	// life the bot would then not pay (ward_agrees.go, #9414). On in
 	// DefaultConfig; off in BaselineConfig and the arena's
@@ -409,6 +416,8 @@ func saveDefaults(c *SaveConfig) {
 	c.WardPaysForRemoval = true
 	// #9414 (ward_agrees.go).
 	c.WardPaysForHarm = true
+	// #10005 (ward_enters_exile.go).
+	c.WardPaysForEntersExile = true
 	c.CastReadsWardAnswer = true
 	// #7099: a face-down disguised or cloaked permanent has ward {2}.
 	c.FaceDownWard = true
@@ -497,6 +506,7 @@ func saveBaseline(c *SaveConfig) {
 	c.WardPaysToSurvive = false
 	c.WardPaysForRemoval = false
 	c.WardPaysForHarm = false
+	c.WardPaysForEntersExile = false
 	c.CastReadsWardAnswer = false
 	c.FaceDownWard = false
 	c.ProtectionReadsCombat = false

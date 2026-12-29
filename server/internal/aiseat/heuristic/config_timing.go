@@ -106,6 +106,13 @@ type TimingConfig struct {
 	// Dispersal held for an opponent's turn). Off (BaselineConfig and
 	// `heuristic-without:TurnGrantsSkipHolds`) they hold it as before.
 	TurnGrantsSkipHolds bool
+	// UntapHexproofReleasesHold keeps held removal off a pick that is
+	// tapped on the bot's own turn and has hexproof as long as it's
+	// untapped, when its controller takes the next turn
+	// (hold_untap_hexproof.go, #10007: Generous Gift held past the window
+	// a tapped Dragonlord Ojutai could be targeted in). Off (BaselineConfig
+	// and `heuristic-without:UntapHexproofReleasesHold`) it holds as before.
+	UntapHexproofReleasesHold bool
 	// HoldThroughEquip keeps it held through an opponent's Equip at its
 	// pick as well, unless the Equipment shields the pick or has a
 	// triggered ability a death could set off (pick_by_outcome.go, #6719).
@@ -588,6 +595,8 @@ func timingDefaults(c *TimingConfig) {
 	c.OnceOfferedCastsSkipHolds = true
 	// #8253: nor one whose grant ends this turn, on the bot's own turn.
 	c.TurnGrantsSkipHolds = true
+	// #10007: nor one whose pick's hexproof returns at its untap.
+	c.UntapHexproofReleasesHold = true
 	// #6719: nor does an Equip that does not shield it.
 	c.HoldThroughEquip = true
 	c.HoldUpMana = true
@@ -726,6 +735,7 @@ func timingBaseline(c *TimingConfig) {
 	c.PriceEndStepDiscover = false
 	c.OnceOfferedCastsSkipHolds = false
 	c.TurnGrantsSkipHolds = false
+	c.UntapHexproofReleasesHold = false
 	c.HoldThroughEquip = false
 	c.HoldUpMana = false
 	c.HoldDrawsForEndStep = false
