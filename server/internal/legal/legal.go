@@ -957,6 +957,20 @@ type TargetCandidate struct {
 	// spell's and an activated ability's clauses; false for a retarget
 	// and for every other hook.
 	Beneficial bool
+	// Helps is true when the clause is a chosen mode's whose declared
+	// purpose only gives the player it picks something: a token, cards
+	// drawn (no more discarded), life or an extra turn, and nothing taken
+	// (Prismari Command's "Target player creates a Treasure token",
+	// bot281). The catalog seldom declares those clauses Beneficial, and a
+	// policy that orders players by threat sent each of the capped offers'
+	// Treasures to an opponent. Set for a modal cast's clauses only.
+	Helps bool
+	// Damage is the fixed damage the clause's chosen mode declares it
+	// deals to its pick (Kolaghan's Command's "deals 2 damage to any
+	// target", bot281), so a policy can put the creatures it kills ahead
+	// of the players' faces. Zero for anything else, and for a modal
+	// cast's damage that isn't a fixed number.
+	Damage int
 	// Tap is true when a CostFuelOrder is asked about a permanent the
 	// cost would TAP rather than spend (ADR 0135 §1: a tap alternative
 	// cost). The policy prices tapping it, not losing it.

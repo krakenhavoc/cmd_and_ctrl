@@ -2858,6 +2858,13 @@ type TargetPurpose struct {
 	// prices the pick by what it does for that player this turn, not as
 	// removal. Declared only on a clause that picks a permanent.
 	Threatens bool
+	// Goads is set when the clause's whole effect on the picked creature is
+	// to goad it, suspect it, or both (CR 701.15, 701.60; #9789): Nelly
+	// Borca's "suspect target creature, then goad all suspected
+	// creatures". The creature stays, under its controller: a reader does
+	// not count the pick as removal. Declared only on a clause that picks a
+	// creature.
+	Goads bool
 	// ToHand is set when the clause puts the picked graveyard card, or a
 	// duplicate of it, into the row's controller's hand (#7071): Bind to
 	// Secrecy's second mode. A reader
@@ -3045,7 +3052,7 @@ func (r TargetReturn) IsZero() bool { return r == TargetReturn{} }
 func (t TargetPurpose) IsZero() bool {
 	return !t.HasPlayerAmount() && t.Damage == 0 && !t.DamageIsX && t.DamagePerTapped == 0 && !t.DamageIsCastMV && !t.DamageIsEnteredPower && !t.DamageIsEventAmount && t.Returns.IsZero() && !t.Reanimates &&
 		!t.Exiles && t.ExileGrows == "" && t.ExileCounterAt == 0 && t.ExileLends == nil && t.UntilEndOfTurn == "" && t.Pump == nil &&
-		!t.PumpPowerIsX && !t.PumpToughnessIsX && t.Lasting == "" && t.CountersPerControlled == "" && !t.Bites && t.BiterCounters == 0 && !t.PhasesOut && !t.Flickers && !t.FlickersLater && !t.MakesTokenCopy && t.Taps == "" && t.Sacrifices == "" && !t.Copies && !t.Animates && !t.Redirects && !t.Counters && !t.Threatens && !t.MovesGraveyardCard()
+		!t.PumpPowerIsX && !t.PumpToughnessIsX && t.Lasting == "" && t.CountersPerControlled == "" && !t.Bites && t.BiterCounters == 0 && !t.PhasesOut && !t.Flickers && !t.FlickersLater && !t.MakesTokenCopy && t.Taps == "" && t.Sacrifices == "" && !t.Copies && !t.Animates && !t.Redirects && !t.Counters && !t.Threatens && !t.Goads && !t.MovesGraveyardCard()
 }
 
 // HasPlayerAmount reports whether the entry names an amount only a

@@ -220,6 +220,26 @@ func (r Rejection) MarshalJSON() ([]byte, error) {
 	return json.Marshal(out)
 }
 
+// UnmarshalJSON reads what MarshalJSON wrote, its Err string back as an
+// error, so a games.jsonl with a rejected move in it still loads into
+// botarena.GameResult (`boteval pressure`, `boteval tally` and the rest
+// failed on one before: "cannot unmarshal string into ... of type error").
+func (r *Rejection) UnmarshalJSON(b []byte) error {
+	var in struct {
+		Type  string `json:"type"`
+		Label string `json:"label"`
+		Err   string `json:"err"`
+	}
+	if err := json.Unmarshal(b, &in); err != nil {
+		return err
+	}
+	*r = Rejection{Type: in.Type, Label: in.Label}
+	if in.Err != "" {
+		r.Err = errors.New(in.Err)
+	}
+	return nil
+}
+
 // Runner drives one bot seat. Start it with Start; it exits when ctx
 // is cancelled or the game leaves StateActive.
 type Runner struct {

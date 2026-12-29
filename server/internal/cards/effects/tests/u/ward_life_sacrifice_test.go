@@ -154,6 +154,11 @@ func TestSacrificeWardPaidSacrificesTheCastersCreature(t *testing.T) {
 	if pick.ChooseMin != 1 || pick.ChooseMax != 1 {
 		t.Errorf("pick bounds %d..%d, want exactly one", pick.ChooseMin, pick.ChooseMax)
 	}
+	// #9788: the pick declares that it sacrifices, so the bot gives up
+	// the least and the client says what happens to it.
+	if pick.ChooseDestination != game.ChooseSacrifice {
+		t.Errorf("the ward's pick declares destination %q, want %q", pick.ChooseDestination, game.ChooseSacrifice)
+	}
 	if err := g.ResolveChooseCards(pick.ID, opp.ID, []uuid.UUID{bear}); err != nil {
 		t.Fatalf("ResolveChooseCards: %v", err)
 	}

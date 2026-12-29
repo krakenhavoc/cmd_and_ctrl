@@ -3016,6 +3016,10 @@ export interface ReplacementOptionView {
   // CR 805.4d (#9448): the player this trigger is for, where the ability
   // triggered once for each player of the active team. Absent otherwise.
   about_player?: string;
+  // #9686: at a Star table, on a trigger_order prompt, the players this
+  // trigger can take out of the game while the batch resolves. The
+  // server's suggested order already reads it.
+  takes_out?: string[];
 }
 
 // DamageAssignmentView mirrors protocol.DamageAssignmentView — the
@@ -3219,6 +3223,10 @@ export interface StackItemView {
   // for anyone deciding whether to respond: an overloaded Cyclonic
   // Rift is a one-sided wipe, a hard-cast one is a single bounce.
   alt_cost?: string;
+  // tap99: that cost's clause as the caster was shown it in the cost
+  // picker ("Overload {6}{U}", "Evoke {2}{U}"). Absent when alt_cost is,
+  // and on an item restored from before the field existed.
+  alt_cost_label?: string;
   // CR 702.174 (#1267): the player the gift was promised to. Absent
   // when no gift was promised, which includes every spell without
   // one. Public — the promise is announced at CR 601.2b, and whether
@@ -3376,6 +3384,11 @@ export interface ManaPoolRun {
   color: string;
   count: number;
   restrictions?: string[];
+  // #9866: the run's mana is not lost as the current step ends (a
+  // Birgi or firebending mark, a colour Upwelling or Leyline Tyrant
+  // keeps, or Kruphix's conversion). The server's forecast; absent for
+  // mana that empties. A run never mixes the two.
+  keeps?: boolean;
 }
 
 // IgnorableEffectView is one CR 116.2d special action a seat may take

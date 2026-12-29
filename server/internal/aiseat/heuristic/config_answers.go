@@ -581,6 +581,16 @@ type AnswerConfig struct {
 	// `heuristic-nolordanthems`, a lord is priced as its body, as
 	// before. On in DefaultConfig; off in BaselineConfig.
 	PriceLordAnthems bool
+	// LordAnthemTargetOrder ranks an opposing permanent, in the order that
+	// decides which candidate targets survive the enumerator's cap
+	// (target_order.go), by its board value plus what its declared
+	// anthems give the creatures they reach (anthemLoss, #9787). Ranked by
+	// board value alone, a 1/4 Stridehangar Automaton fell below each of
+	// the four 2/2 Thopters it pumps, so Abrade's destroy-artifact mode
+	// was offered the Thopters and never the lord. Needs PriceLordAnthems.
+	// On in DefaultConfig; off in BaselineConfig and
+	// `heuristic-without:LordAnthemTargetOrder`.
+	LordAnthemTargetOrder bool
 	// ReleaseMarkedKills casts instant damage now, not held for an
 	// opponent's turn, when it kills its pick only with the damage
 	// already marked on it, which cleanup removes (marked_damage.go,
@@ -1421,6 +1431,8 @@ func answerDefaults(c *AnswerConfig) {
 	c.RemovalByThreat = true
 	// #7214: a lord is worth what its anthem gives.
 	c.PriceLordAnthems = true
+	// #9787: and the target cap keeps the lord.
+	c.LordAnthemTargetOrder = true
 	// #7213: Kaervek's damage is the cast spell's mana value.
 	c.PriceCastMVDamage = true
 	c.EnterDoomSkipsClock = true
@@ -1796,6 +1808,7 @@ func answerBaseline(c *AnswerConfig) {
 	c.RemovalNetsFaceDown = false
 	c.RemovalByThreat = false
 	c.PriceLordAnthems = false
+	c.LordAnthemTargetOrder = false
 	c.PriceCastMVDamage = false
 	c.EnterDoomSkipsClock = false
 	c.ReleaseMarkedKills = false

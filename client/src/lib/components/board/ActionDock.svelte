@@ -87,7 +87,13 @@
   import { settings } from "../../settings";
   import { ariaKeyshortcuts, effectiveBindings, formatChord, isMacLike } from "../../shortcuts";
   import type { PlayingAsBannerModel } from "../../playingAs";
-  import { passHint, primaryKind, primaryTitle, type PrimaryKind } from "../../dockHint";
+  import {
+    passHint,
+    poolLossNote,
+    primaryKind,
+    primaryTitle,
+    type PrimaryKind,
+  } from "../../dockHint";
   import { tableHeld, tableWaitLine } from "../../tableWait";
   import { L } from "../../labels";
   import LoopControl from "./LoopControl.svelte";
@@ -1133,7 +1139,7 @@
         onclick={onPassPriority}
         onkeydown={(e) => enterPresses(e, canPass, onPassPriority)}
         title={canPass
-          ? `${primaryTitle(primary, view)}${keyHint(keys.passPriority)}`
+          ? `${primaryTitle(primary, view)}${poolLossNote(primary, view, viewerID)}${keyHint(keys.passPriority)}`
           : held
             ? tableWaitLine(view)
             : "you don't hold priority"}

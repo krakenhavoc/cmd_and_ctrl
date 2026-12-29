@@ -152,6 +152,8 @@ S70, S75 and S77 to S81 was brought up to date.
 
 On 2026-11-23 (the docs sync) the plan was checked against `develop`, the issues and the merged PRs again. S82 moved from `planned` to `in progress`, as its own Status already said; it is the **active sprint**, and almost every PR merged since 2026-11-19 belongs to it. No sprint after S82 is planned. S79 has only its tracker open and S81 has only its two epics open, so whether to close them is the owner's call. Six checklist boxes whose work is on `develop` were ticked (S29's theme-deck test, ADR 0118 PRs 2, 5 and 6 under S59, and S63's uptime watcher and monitoring docs).
 
+On 2026-12-28 (the docs audit, [#9912](https://github.com/krakenhavoc/cmd_and_ctrl/issues/9912)) the paragraph above was out of date in two places. S82 is no longer the active sprint: its row reads `**done**` and its milestone has no open issue. S83 was planned after it, so a sprint after S82 does exist. The **active sprint** is S75, which more PRs merged in December name than any other sprint (S70 is next); S70, S77 and S83 are also `in progress`.
+
 ### How to read the status column
 
 `**done**` means the sprint's own **exit criteria** are met, not that every checklist box is ticked

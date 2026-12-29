@@ -30,10 +30,44 @@ func endsOnlyExpiredGoads(it *protocol.StackItemView) bool {
 
 // opposingThreat reports whether it is another player's item whose
 // targets the bot reads as aimed at its permanents. With
-// Config.GoadEndsNoThreat, "the goad ends" is not.
+// Config.GoadEndsNoThreat, "the goad ends" is not. With
+// Config.GoadItemsNoThreat (#9789), nor is an item that only goads or
+// suspects its target.
 func (st *state) opposingThreat(it *protocol.StackItemView) bool {
 	if it.Controller == st.me {
 		return false
 	}
+	if st.goadItemsNoThreat && st.goadsOnlyItem(it) {
+		return false
+	}
 	return !st.goadEndsNoThreat || !endsOnlyExpiredGoads(it)
+}
+
+// #9789 (judged121, seed 12110200 round 8): Nelly Borca's attack trigger,
+// "suspect target creature, then goad all suspected creatures", targeted
+// a tapped Sheoldred, Whispering One. dyingAnyway read every opposing item
+// that targets a permanent as removal at RemovalConfidence, so Sheoldred
+// was priced at a fifth of her value and sacrificed to Deadly Dispute in
+// response. A goaded creature must attack each combat, and not the
+// goading player if it can (CR 701.15b); a suspected one has menace and
+// can't block (CR 701.60c). Neither takes the creature away. The row now
+// declares it (TargetPurpose.Goads), and an item is no threat when every
+// target it names is declared that way.
+
+// goadsOnlyItem reports a stack item whose source row declares, for every
+// target the item names, only a goad or a suspicion (TargetPurpose.Goads).
+func (st *state) goadsOnlyItem(it *protocol.StackItemView) bool {
+	if it == nil || len(it.Targets) == 0 || it.Kind == "spell" {
+		return false
+	}
+	p := stackRowPurpose(st.bf[it.SourceCardID], it.Kind, it.Label)
+	if p == nil {
+		return false
+	}
+	for _, ref := range it.Targets {
+		if e := entryAt(p, ref.Slot); e == nil || !e.Goads {
+			return false
+		}
+	}
+	return true
 }
