@@ -3642,7 +3642,15 @@ func (g *Game) materializePlanInLocked(p *Player, plan tapPlan, cost ParsedCost,
 	keep := spend.keepColors()
 	identity := commanderIdentityFor(g, p)
 	plan = g.sacrificesLastLocked(p.ID, plan, spend)
-	for _, planned := range plan {
+	// #9681: the entry a first-activation discount pays for counts as the
+	// turn's first artifact activation (autotap_first_artifact.go).
+	artNotes := g.firstArtifactDeferralLocked(p, plan, spend)
+	defer artNotes.flush(g, p.ID)
+	// #9960: paying for an artifact's own ability, every artifact mana
+	// ability activated here comes after it, so none is priced as the
+	// turn's first.
+	artAhead := g.artifactActivationsAheadLocked(&spend)
+	for planIdx, planned := range plan {
 		cardID := planned.CardID
 		var card *Card
 		for i := range g.Battlefield.Cards {
@@ -3817,7 +3825,7 @@ func (g *Game) materializePlanInLocked(p *Player, plan tapPlan, cost ParsedCost,
 		// made. A cost the pool can no longer pay drops the entry before
 		// anything of it is paid.
 		if planned.Costed {
-			spent, ok := g.payPlannedManaCostLocked(p, *card, ab, planned.FundedBy)
+			spent, ok := g.payPlannedManaCostLocked(p, *card, ab, planned.FundedBy, artAhead)
 			if !ok {
 				continue
 			}
@@ -3850,7 +3858,7 @@ func (g *Game) materializePlanInLocked(p *Player, plan tapPlan, cost ParsedCost,
 		// activation. autoTapAbilityFor has already refused a spent
 		// ability, so this only ever writes a first use.
 		g.noteAbilityActivationLocked(g.activationTallyKeyLocked(cardID, ab.Label))
-		g.noteArtifactActivationLocked(p.ID, g.isArtifactOnBattlefieldLocked(cardID))
+		artNotes.note(g, p.ID, planIdx, g.isArtifactOnBattlefieldLocked(cardID))
 		// #1242: the tap is a COMPONENT of the cost, paid only when the
 		// ability prints one — the same `if ab.TapCost` ActivateManaAbility
 		// has always had. A Gold token or an Eldrazi Spawn is cracked, not
@@ -4236,7 +4244,9 @@ func (g *Game) materializeExiledManaSourceLocked(
 	// Signet's {1}. A cost the pool can no longer pay drops the entry
 	// with the card still in its zone.
 	if planned.Costed {
-		spent, ok := g.payPlannedManaCostLocked(p, *card, ab, planned.FundedBy)
+		// #9960: a card in a hand or a graveyard is no artifact's
+		// activation, so nothing is ahead of it.
+		spent, ok := g.payPlannedManaCostLocked(p, *card, ab, planned.FundedBy, 0)
 		if !ok {
 			return
 		}

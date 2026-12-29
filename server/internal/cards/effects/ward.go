@@ -880,7 +880,8 @@ func wardSacrificeConfirmLeg(sac WardSacrificeCost, n int, pick game.ChooseCards
 // all, so the spell is countered with no prompt rather than offering
 // a payment that cannot be completed.
 func wardSacrificeOrCounter(g *game.Game, source, payer uuid.UUID, sac WardSacrificeCost, targetingItem uuid.UUID) error {
-	if len(wardSacrificeCandidates(g, payer, sac)) < sac.SacrificeCount() {
+	candidates := wardSacrificeCandidates(g, payer, sac)
+	if len(candidates) < sac.SacrificeCount() {
 		return WardCounter(g, targetingItem)
 	}
 	_, err := g.QueueConfirmKeyedForEffect(game.ConfirmPrompt{
@@ -889,6 +890,10 @@ func wardSacrificeOrCounter(g *game.Game, source, payer uuid.UUID, sac WardSacri
 		Question:     "Ward — sacrifice " + sac.Label + ", or it is countered",
 		AcceptLabel:  "Sacrifice " + sac.Label,
 		DeclineLabel: "Let it be countered",
+		// #9827: what a "yes" could give up, so a bot weighs the
+		// cheapest of it against the item the "no" lets be countered.
+		AcceptSacrifices:     candidates,
+		AcceptSacrificeCount: sac.SacrificeCount(),
 	}, WardSacrificeKeysFor(sac).Confirm, []uuid.UUID{targetingItem})
 	return err
 }

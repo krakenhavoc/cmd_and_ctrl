@@ -30,10 +30,11 @@ func init() {
 		Name:         "Ajani's Chosen",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			// #9961: the filter as data, for the trigger-order check.
+			effects.WithEntryEnchantment(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
 				return ok && c.IsEnchantment()
-			}, "Ajani's Chosen — create a 2/2 white Cat; you may attach an Aura to it", ajanisChosenCat),
+			}, "Ajani's Chosen — create a 2/2 white Cat; you may attach an Aura to it", ajanisChosenCat)),
 		},
 	})
 }

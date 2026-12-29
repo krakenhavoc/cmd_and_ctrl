@@ -15,6 +15,7 @@ import (
 func uncounterablePolicy(on bool) *heuristic.Policy {
 	c := heuristic.DefaultConfig()
 	c.CounterWarySkipsUncounterable = on
+	c.CounterRiskSpent = false // the held chance is the risk here (#9957)
 	return heuristic.NewWithConfig(c)
 }
 

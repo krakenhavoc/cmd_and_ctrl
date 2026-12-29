@@ -433,6 +433,28 @@ type CostQuery struct {
 	// activeCostModifiersLocked shows a special action's modifiers
 	// only special actions.
 	SpecialAction *SpecialActionCostSubject
+
+	// ArtifactActivationsBefore is how many abilities of artifacts the
+	// activator is taken to activate in this payment before the one
+	// priced, on top of the turn's record (#9681). Zero for every query
+	// but the auto-tapper's costed picker's, which prices an artifact's
+	// mana ability as if another artifact's had gone first: a plan
+	// activates several, and Tezzeret, Betrayer of Flesh's "the first
+	// activated ability of an artifact you activate each turn" is one of
+	// them at most. Read through ArtifactActivationsThisTurn.
+	ArtifactActivationsBefore int
+}
+
+// ArtifactActivationsThisTurn is how many abilities of artifacts the
+// activator has activated this turn before the one being priced: the
+// record (Game.ArtifactActivationsThisTurn) plus the ones the query
+// assumes (ArtifactActivationsBefore). Zero means the one being priced
+// is the turn's first. Zero when the query has no game.
+func (q CostQuery) ArtifactActivationsThisTurn() int {
+	if q.Game == nil {
+		return 0
+	}
+	return q.Game.ArtifactActivationsThisTurn(q.Controller) + q.ArtifactActivationsBefore
 }
 
 // AbilityCostSubject is the ability an activation-pricing CostQuery
@@ -1784,11 +1806,21 @@ func (g *Game) manaAbilityCostQueryLocked(activator uuid.UUID, source Card, ab M
 //
 // Caller must hold g.mu (read or write).
 func (g *Game) ManaAbilityManaCostForEffect(activator uuid.UUID, source Card, ab ManaAbilityShape) (ParsedCost, error) {
+	return g.manaAbilityManaCostAfterLocked(activator, source, ab, 0)
+}
+
+// manaAbilityManaCostAfterLocked is ManaAbilityManaCostForEffect with
+// `before` artifact activations assumed ahead of this one in the same
+// payment (CostQuery.ArtifactActivationsBefore, #9681).
+//
+// Caller must hold g.mu (read or write).
+func (g *Game) manaAbilityManaCostAfterLocked(activator uuid.UUID, source Card, ab ManaAbilityShape, before int) (ParsedCost, error) {
 	base, err := ParseCost(ab.ManaCost)
 	if err != nil {
 		return ParsedCost{}, err
 	}
 	q := g.manaAbilityCostQueryLocked(activator, source, ab)
+	q.ArtifactActivationsBefore = before
 	if ab.ManaCost == "" && !g.costIncreaseApplicableLocked(q) {
 		// Nothing to discount, exactly as the CR 602 twin: a tap-only
 		// mana ability has no generic mana for a reduction to take off,

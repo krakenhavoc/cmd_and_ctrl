@@ -22,7 +22,8 @@ import (
 // item (the spell may be gone by resolution). The intervening "if"
 // (CR 603.4) is the shortfall being above zero when it triggers; the
 // number cannot change afterwards (CR 601.2h). The Cellarspawn's own
-// discount makes a Horror it discounts trigger it, as printed. Like
+// discount makes a Horror it discounts trigger it, as printed. The drain
+// is TargetPlayerLosesItemAmount, a declared step (#9958). Like
 // Roiling Vortex it declares ReadsYourCasts so a waived payment asks what
 // was paid.
 //
@@ -49,15 +50,10 @@ func init() {
 				item.Params.Amount = effects.Cmdr2S50ManaSpentShortfall(g, ev.CardID)
 				return item
 			},
-			Effect: func(g *game.Game, item *game.StackItem) error {
-				ctx := effects.NewContext(g, item)
-				for _, t := range ctx.LegalTargets() {
-					if t.Kind == game.TargetPlayer && item.Params.Amount > 0 {
-						return g.ChangePlayerLifeForEffect(item.SourceCardID, t.ID, -item.Params.Amount)
-					}
-				}
-				return nil
-			},
+			// #9958: #8064's declared step (the first legal player target
+			// loses the item's frozen Params.Amount), so the trigger-order
+			// check can compare it with the rest of its batch.
+			Effect: effects.Do(effects.TargetPlayerLosesItemAmount{}),
 		}},
 	})
 }

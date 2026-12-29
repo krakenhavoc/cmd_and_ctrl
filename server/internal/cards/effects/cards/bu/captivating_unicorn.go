@@ -24,13 +24,14 @@ func init() {
 		Name:         "Captivating Unicorn",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(
+			// #9961: the filter as data, for the trigger-order check.
+			effects.WithEntryEnchantment(effects.Targeting(
 				effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
 					return ok && c.IsEnchantment()
 				}, "Captivating Unicorn — tap target creature an opponent controls (constellation)", effects.TapChosenPermanent),
 				effects.TargetCreature("target creature an opponent controls", effects.OpponentControls()),
-			),
+			)),
 		},
 	})
 }

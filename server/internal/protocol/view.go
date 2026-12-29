@@ -1034,6 +1034,14 @@ type PendingChoiceView struct {
 	// when none is declared.
 	AcceptTaps    string `json:"accept_taps,omitempty"`
 	DeclineTokens int    `json:"decline_tokens,omitempty"`
+	// AcceptSacrifices are the chooser's own permanents that could pay a
+	// "yes" that sacrifices AcceptSacrificeCount of them, on a sacrifice
+	// ward's "sacrifice …, or it is countered" (#9827: Ulamog's
+	// Dreadsire). Which of them goes is the pick after the "yes". Hints: a
+	// bot weighs the cheapest against what its countered item would have
+	// done. Absent when none is declared.
+	AcceptSacrifices     []string `json:"accept_sacrifices,omitempty"`
+	AcceptSacrificeCount int      `json:"accept_sacrifice_count,omitempty"`
 	// AcceptExilesHand says a "yes" exiles the chooser's whole hand
 	// before it draws AcceptDraws cards (#7530: Wheel of Potential,
 	// Herigast, Erupting Nullkite). A hint: a bot weighs the hand it
@@ -13461,6 +13469,11 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 				v.AcceptTaps = c.AcceptTaps.String()
 			}
 			v.DeclineTokens = c.DeclineTokens
+			// #9827: and a sacrifice ward what could pay it.
+			for _, id := range c.AcceptSacrifices {
+				v.AcceptSacrifices = append(v.AcceptSacrifices, id.String())
+			}
+			v.AcceptSacrificeCount = c.AcceptSacrificeCount
 		}
 		// ADR 0115 decision 2: the one computed fact a CR 903.9a
 		// question carries. We are inside ViewOfGame's ReadSnapshot,

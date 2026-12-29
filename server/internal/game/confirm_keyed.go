@@ -166,12 +166,15 @@ func (g *Game) QueueConfirmKeyedForEffect(p ConfirmPrompt, then ConfirmThen, car
 		AcceptMills:     p.AcceptMills,
 		AcceptTaps:      p.AcceptTaps,
 		DeclineTokens:   p.DeclineTokens,
-		GuessShown:      p.GuessShown,
-		PickThen:        then.key,
-		OptionCarry:     copyUUIDs(carry),
-		PickMatchArg:    p.Word,
-		OptionObjects:   cloneObjectRefs(p.Objects),
-		Asked:           copyAskedItem(p.Asked),
+
+		AcceptSacrifices:     copyUUIDs(p.AcceptSacrifices),
+		AcceptSacrificeCount: p.AcceptSacrificeCount,
+		GuessShown:           p.GuessShown,
+		PickThen:             then.key,
+		OptionCarry:          copyUUIDs(carry),
+		PickMatchArg:         p.Word,
+		OptionObjects:        cloneObjectRefs(p.Objects),
+		Asked:                copyAskedItem(p.Asked),
 
 		AcceptExilesHand: p.AcceptExilesHand,
 

@@ -1012,11 +1012,17 @@ func TestNoDraftFrameCarriesAnotherSeatsCards(t *testing.T) {
 		t.Fatalf("the walk saw %d cards, want %d", len(all), 4*3*14)
 	}
 
-	frames := 0
+	// The walk went through the whole draft: three packs of 14, one pick
+	// each per seat. This counts picks, not frames. A feed's frames are its
+	// state, and one the socket has not written yet is replaced by the next
+	// (#5698), so how many frames a seat reads depends on timing: a floor of
+	// 150 failed 58 of 60 runs with GOMAXPROCS=1 (#9956).
+	if n != 3*14 {
+		t.Fatalf("the walk made %d picks per seat, want %d", n, 3*14)
+	}
 	for i, c := range conns {
 		sent := append(httpBodies[i], c.raw...)
 		for _, raw := range sent {
-			frames++
 			// A card's rating names its source ("c2", the in-house kind), which is
 			// no card ID: the rating object holds no card (docs/protocol.md).
 			text := strings.ReplaceAll(string(raw), `"source":"c2"`, `"source":"house"`)
@@ -1044,9 +1050,6 @@ func TestNoDraftFrameCarriesAnotherSeatsCards(t *testing.T) {
 				}
 			}
 		}
-	}
-	if frames < 150 {
-		t.Fatalf("only %d messages were walked", frames)
 	}
 }
 

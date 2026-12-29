@@ -98,10 +98,12 @@ func Cmdr2S51ArtifactAbilityYouActivate() CostPredicate {
 // not yet activated any artifact's ability this turn (Tezzeret, Betrayer of
 // Flesh). Reads Game.ArtifactActivationsThisTurn, written when an
 // activation is announced (a countered one still counts, a refused one
-// never does), and counted per activator across every artifact.
+// never does), and counted per activator across every artifact, through
+// the query, so an auto-tap plan that activates several artifacts can
+// price all but one of them as not the first (#9681).
 func Cmdr2S51FirstArtifactActivationThisTurn() CostPredicate {
 	return func(q game.CostQuery) bool {
-		return q.Game != nil && q.Game.ArtifactActivationsThisTurn(q.Controller) == 0
+		return q.Game != nil && q.ArtifactActivationsThisTurn() == 0
 	}
 }
 

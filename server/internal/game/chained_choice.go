@@ -223,6 +223,11 @@ type ConfirmPrompt struct {
 	// player who asks.
 	AcceptTaps    uuid.UUID
 	DeclineTokens int
+	// AcceptSacrifices and AcceptSacrificeCount are PendingChoice's
+	// (#9827): the chooser's permanents that could pay a "sacrifice …, or
+	// it is countered" ward, and how many a "yes" sacrifices.
+	AcceptSacrifices     []uuid.UUID
+	AcceptSacrificeCount int
 	// AcceptExilesHand is PendingChoice.AcceptExilesHand (#7530):
 	// accepting exiles the chooser's hand before the draw.
 	AcceptExilesHand bool

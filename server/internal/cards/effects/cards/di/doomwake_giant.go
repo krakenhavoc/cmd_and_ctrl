@@ -26,7 +26,8 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepMinus, Amount: 1, OpponentsOnly: true}},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			// #9961: the filter as data, for the trigger-order check.
+			effects.WithEntryEnchantment(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B30SelfOrAnotherEnchantmentYouControlEntered(ev, source, g)
 			}, "Doomwake Giant — creatures your opponents control get -1/-1 until end of turn (constellation)",
 				effects.Do(effects.BoostUntilEOT{
@@ -34,7 +35,7 @@ func init() {
 					Power:     -1,
 					Toughness: -1,
 					Label:     "Doomwake Giant — -1/-1 until end of turn",
-				})),
+				}))),
 		},
 	})
 }

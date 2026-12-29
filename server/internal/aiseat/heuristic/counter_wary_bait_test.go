@@ -31,6 +31,7 @@ func counterBaitTable(t *testing.T) aiseat.Input {
 func baitPolicy(on bool) *heuristic.Policy {
 	c := heuristic.DefaultConfig()
 	c.BaitPassesWaitTest = on
+	c.CounterRiskSpent = false // the held chance is the risk here
 	return heuristic.NewWithConfig(c)
 }
 

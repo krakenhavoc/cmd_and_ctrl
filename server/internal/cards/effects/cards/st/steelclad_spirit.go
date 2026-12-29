@@ -27,11 +27,12 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"defender"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			// #9961: the filter as data, for the trigger-order check.
+			effects.WithEntryEnchantment(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
 				return ok && c.IsEnchantment()
 			}, "Steelclad Spirit — can attack this turn as though it didn't have defender",
-				effects.CanAttackThisTurnAsThoughNoDefender("Steelclad Spirit — can attack this turn as though it didn't have defender")),
+				effects.CanAttackThisTurnAsThoughNoDefender("Steelclad Spirit — can attack this turn as though it didn't have defender"))),
 		},
 	})
 }

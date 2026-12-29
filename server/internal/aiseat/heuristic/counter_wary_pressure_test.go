@@ -42,6 +42,7 @@ func pressureWipeWindow(t *testing.T, life, bodies, power int, on bool) string {
 	in := input(0, v, passMove(0), castMove(t, 0, wipe.InstanceID, "Cast Day of Judgment"))
 	cfg := heuristic.DefaultConfig()
 	cfg.CounterWaryWipeUnderPressure = on
+	cfg.CounterRiskSpent = false // the held chance is the risk here (#9957)
 	d := decide(t, heuristic.NewWithConfig(cfg), in)
 	got := chose(t, in, d)
 	t.Logf("life %d, %d×%d/%d, switch %v: %q (%s)", life, bodies, power, power, on, got, d.Reason)

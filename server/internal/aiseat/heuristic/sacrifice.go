@@ -91,6 +91,9 @@ func (p *Policy) sacrificeCost(st *state, ids []string) float64 {
 		lost += p.countedTokensBank(st, c)
 		// #8144: a permanent that returns itself (sacrifice_self_return.go).
 		lost *= st.sacrificeReturnKeep(p.cfg, c)
+		// #9899: the mana it grants the bot's other permanents
+		// (granted_mana.go).
+		lost += p.grantedManaCost(st, c, ids)
 		// #9468: what it holds in exile goes back (freed_exiles.go).
 		lost += st.freedExiles(p.cfg, c)
 		// bot192 (last_outlet.go): the last free outlet, the deaths it

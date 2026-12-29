@@ -1431,6 +1431,10 @@ type triggerAccess struct {
 	// step other than one that damages only players (playerDamageSteps,
 	// #9896). playerDamageStep is set while such a step is read.
 	permanentDamage, playerDamageStep bool
+	// suspectedSetReads is set when a FootprintSuspectTargetsGoadSuspected
+	// step goads every suspected creature as it resolves, and suspects when
+	// the item makes a creature suspected (#8686).
+	suspectedSetReads, suspects bool
 	// damageTargets are the cards a FootprintDamageTargetPlayer step
 	// damages (#8838).
 	damageTargets map[uuid.UUID]bool
@@ -1764,6 +1768,15 @@ func (e footprintEntry) mayBeArtifact(typesChange bool) bool {
 	return Card{TypeLine: e.typeLine}.IsArtifact()
 }
 
+// mayBeEnchantment is mayBeCreature for an enchantment (#9961): a Role,
+// a Shard or a Background token is one, and a Zombie or a Treasure is not.
+func (e footprintEntry) mayBeEnchantment(typesChange bool) bool {
+	if e.typeLine == "" || typesChange {
+		return true
+	}
+	return Card{TypeLine: e.typeLine}.IsEnchantment()
+}
+
 // batchEntries is what a batch's footprints say about the permanents
 // they put onto the battlefield, for a watcher that declares an entry
 // filter (TriggeredAbility.EntryWatch, #3556), and whether they put a
@@ -1814,8 +1827,9 @@ func (b batchEntries) mayLetALandEnter(controller uuid.UUID, underOnly, typesCha
 // sees: under controller when w.YourControl is set, a land when w.Land
 // is, and one with a subtype of w.Subtypes when it lists any (#8203), a
 // nontoken one when w.Nontoken is, one with power w.MinPower or more
-// when it is set (#8494), an artifact when w.Artifact is, and one with
-// mana value w.MinManaValue or more when it is set (#8531). powerChanges
+// when it is set (#8494), an artifact when w.Artifact is, one with
+// mana value w.MinManaValue or more when it is set (#8531), and an
+// enchantment when w.Enchantment is (#9961). powerChanges
 // is whether a static or an entry replacement on the board could change
 // an entering token's power: then its printed power is not read.
 // manaValueChanges is the same for its mana value.
@@ -1846,6 +1860,9 @@ func (b batchEntries) mayMatch(controller uuid.UUID, w EntryWatch, tc boardTypeC
 			continue
 		}
 		if w.Artifact && !e.mayBeArtifact(tc.cardTypes) {
+			continue
+		}
+		if w.Enchantment && !e.mayBeEnchantment(tc.cardTypes) {
 			continue
 		}
 		if w.MinManaValue > 0 && e.manaValueKnown && !manaValueChanges && e.manaValue < w.MinManaValue {
@@ -2588,6 +2605,11 @@ func (g *Game) accessesConflictLocked(a, b *triggerAccess, eliminable map[uuid.U
 		if a.mayAddAttackTarget() {
 			return triggerOrderWhy{reason: TriggerOrderReasonReactor, card: g.whyCardNameLocked(b.source), event: EventETB}
 		}
+	}
+	// b goads every suspected creature as it resolves, and a suspects one
+	// (#8686).
+	if suspectedSetConflict(a, b) {
+		return triggerOrderWhy{reason: TriggerOrderReasonCondition, card: g.whyCardNameLocked(b.source), counts: "the suspected creatures"}
 	}
 	// b reads the lands its controller controls, and a changes one.
 	if b.landReads && g.changesLandsOfLocked(a, b.controller) {
@@ -3623,7 +3645,7 @@ func (a *triggerAccess) reveals() bool {
 // optional item's batch asking until it is classified here.
 func footprintReveals(steps []FootprintStep) bool {
 	for _, s := range steps {
-		if upkeepRowKind(s.Kind) || diesMoveKind(s.Kind) || s.Kind == FootprintWarpExile {
+		if upkeepRowKind(s.Kind) || diesMoveKind(s.Kind) || suspectGoadKind(s.Kind) || s.Kind == FootprintWarpExile {
 			// #9494, #8743; and a face-up permanent's exile, which shows
 			// nothing hidden and leaves nothing to a player (#9122).
 			continue
@@ -3695,7 +3717,7 @@ func footprintPaysEnergy(steps []FootprintStep) bool {
 // counts.
 func footprintDecides(steps []FootprintStep) bool {
 	for _, s := range steps {
-		if upkeepRowKind(s.Kind) || diesMoveKind(s.Kind) || s.Kind == FootprintWarpExile {
+		if upkeepRowKind(s.Kind) || diesMoveKind(s.Kind) || suspectGoadKind(s.Kind) || s.Kind == FootprintWarpExile {
 			// #9494, #8743; and a face-up permanent's exile, which shows
 			// nothing hidden and leaves nothing to a player (#9122).
 			continue
@@ -4165,6 +4187,9 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 	if diesMoveKind(s.Kind) {
 		return g.addDiesMoveStepLocked(a, t, s)
 	}
+	if suspectGoadKind(s.Kind) {
+		return g.addSuspectTargetsGoadSuspectedLocked(a, targets)
+	}
 	switch s.Kind {
 	case FootprintGainLife:
 		if s.AmountFromSubject {
@@ -4270,6 +4295,20 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		want := EventDrawCard
 		if s.Kind == FootprintDamageCaster || s.Kind == FootprintCasterLosesLife {
 			want = EventCast
+		}
+		if s.AmountFromSourcePower {
+			// "Damage equal to its power to that player" (Gleeful
+			// Arsonist, #8680): the source's power through the layers as
+			// the item resolves, read as FootprintDamageEachOpponent's.
+			// Only the damage step reads it; a source that has left or is
+			// another object now is refused.
+			if s.Kind != FootprintDamageCaster {
+				return false
+			}
+			var ok bool
+			if s.N, ok = g.footprintSourcePowerLocked(a, t); !ok {
+				return false
+			}
 		}
 		if s.N <= 0 || t.Trigger == nil || t.Trigger.Event.Kind != want {
 			return false
@@ -6179,8 +6218,12 @@ func (g *Game) inducedGainItemsLocked(accs []triggerAccess) ([]*StackItem, []tri
 //     while a draw watcher's items are already being read as part of the
 //     batch (drawRowsInduced), it is refused: those were counted without
 //     its draw;
-//   - a batch that lowers the life of two or more players, or of a player
-//     it doesn't name, keeps the reactor rule's prompt.
+//   - whatever the batch does, the row can't trigger when the active
+//     player isn't an opponent of its controller or has already lost life
+//     this turn, nor when every item says whose life it changes and none
+//     lowers the active player's (#9953): it is set aside with no item;
+//   - otherwise a batch that lowers the life of two or more players, or
+//     of a player it doesn't name, keeps the reactor rule's prompt.
 //
 // It returns the items, their accesses, and the rows the reactor rule
 // sets aside.
@@ -6190,25 +6233,32 @@ func (g *Game) inducedFirstLossItemsLocked(accs []triggerAccess, drawRowsInduced
 	if g.Battlefield == nil {
 		return nil, nil, nil
 	}
+	var active uuid.UUID
+	if s := g.Turn.ActiveSeat; s >= 0 && s < len(g.Seats) && g.Seats[s] != nil {
+		active = g.Seats[s].ID
+	}
+	// opaque: an item changes a life total without saying whose. many:
+	// the batch lowers the life of two or more players. activeLoses: one
+	// of them is the active player (#9953).
 	var loser uuid.UUID
+	opaque, many, activeLoses := false, false, false
 	for i := range accs {
 		a := &accs[i]
 		if a.emits[EventChangeLife] && len(a.life) == 0 {
-			return nil, nil, nil
+			opaque = true
 		}
 		for p, dir := range a.life {
 			if dir&lifeDown == 0 {
 				continue
 			}
+			if p == active {
+				activeLoses = true
+			}
 			if loser != uuid.Nil && loser != p {
-				return nil, nil, nil
+				many = true
 			}
 			loser = p
 		}
-	}
-	var active uuid.UUID
-	if s := g.Turn.ActiveSeat; s >= 0 && s < len(g.Seats) && g.Seats[s] != nil {
-		active = g.Seats[s].ID
 	}
 	var items []*StackItem
 	var out []triggerAccess
@@ -6220,11 +6270,23 @@ func (g *Game) inducedFirstLossItemsLocked(accs []triggerAccess, drawRowsInduced
 				continue
 			}
 			row := inducedRow{c.InstanceID, t.Key}
-			if loser == uuid.Nil || loser != active || !g.IsOpponent(c.Controller, loser) || g.TurnTallyFor(loser).LifeLost > 0 {
+			// The row sees only the active player's first loss this turn,
+			// and only if that player is its controller's opponent. When
+			// that can't happen, whatever the batch does, or when every
+			// loss the batch says it causes falls on someone else, the row
+			// can't trigger (#9953: Valgavoth on its controller's own turn).
+			cannot := active == uuid.Nil || !g.IsOpponent(c.Controller, active) || g.TurnTallyFor(active).LifeLost > 0
+			if cannot || (!opaque && !activeLoses) {
 				if rows == nil {
 					rows = map[inducedRow]bool{}
 				}
 				rows[row] = true
+				continue
+			}
+			// The active opponent loses life beside another loss, or an
+			// item doesn't say whose life it changes: where the row's item
+			// lands can depend on the order, so the reactor rule asks.
+			if opaque || many {
 				continue
 			}
 			if t.State != "" || t.OptionalPrompt != nil || t.Targets != nil || t.TargetsFrom != nil || t.TargetsFromReadsBoard ||
@@ -6873,7 +6935,7 @@ func suspendLastCounterSetAside(t TriggeredAbility, c Card, counters batchCounte
 // Caller must hold g.mu.
 func (g *Game) entryWatchSetAsideLocked(t TriggeredAbility, c *Card, emits map[EventKind]bool, entries batchEntries, typesChange **boardTypeChange) bool {
 	if !t.EntryWatch.Land && len(t.EntryWatch.Subtypes) == 0 && !t.EntryWatch.Creature && !t.EntryWatch.Nontoken && t.EntryWatch.MinPower == 0 &&
-		!t.EntryWatch.Tapped && t.EntryWatch.Keyword == "" && !t.EntryWatch.Artifact && t.EntryWatch.MinManaValue == 0 {
+		!t.EntryWatch.Tapped && t.EntryWatch.Keyword == "" && !t.EntryWatch.Artifact && t.EntryWatch.MinManaValue == 0 && !t.EntryWatch.Enchantment {
 		return false
 	}
 	// A subtype filter reads the row's words, which a text change can

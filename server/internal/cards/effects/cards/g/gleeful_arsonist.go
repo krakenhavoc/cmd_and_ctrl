@@ -1,8 +1,6 @@
 package cardsg
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -41,19 +39,8 @@ func init() {
 			Watches:   []game.EventKind{game.EventCast},
 			AppliesTo: effects.AnOpponentCast(effects.Noncreature()),
 			Key:       "Gleeful Arsonist — damage equal to its power to that player",
-			Effect: func(g *game.Game, item *game.StackItem) error {
-				ctx := effects.NewContext(g, item)
-				caster := ctx.Trigger().Event.Actor
-				ref, ok := ctx.SourceRef()
-				if !ok || caster == uuid.Nil {
-					return nil
-				}
-				arsonist, ok := ctx.SourcePermanent()
-				if !ok || arsonist.Power <= 0 {
-					return nil
-				}
-				return effects.DealDamage{SourceObject: &ref, Target: caster, Amount: arsonist.Power}.Apply(ctx)
-			},
+			// A declared step (#8680), so the row has a footprint.
+			Effect: effects.Do(effects.DamageTheCasterEqualToItsPower{}),
 		}},
 	})
 }

@@ -33,13 +33,14 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Static:       []game.StaticAbility{grant("lifelink"), grant("indestructible")},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			// #9961: the filter as data, for the trigger-order check.
+			effects.WithEntryEnchantment(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				if ev.CardID == source.InstanceID {
 					return false
 				}
 				c, ok := effects.EnteredUnderYourControl(ev, source, g, true)
 				return ok && c.IsEnchantment()
-			}, "Ephara, Ever-Sheltering — draw a card", effects.Do(effects.DrawCards{N: 1})),
+			}, "Ephara, Ever-Sheltering — draw a card", effects.Do(effects.DrawCards{N: 1}))),
 		},
 	})
 }

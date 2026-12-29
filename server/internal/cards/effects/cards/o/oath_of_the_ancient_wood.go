@@ -24,11 +24,12 @@ func init() {
 		Name:         "Oath of the Ancient Wood",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Optional(effects.Targeting(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			// #9961: the filter as data, for the trigger-order check.
+			effects.WithEntryEnchantment(effects.Optional(effects.Targeting(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B30SelfOrAnotherEnchantmentYouControlEntered(ev, source, g)
 			}, "Oath of the Ancient Wood — put a +1/+1 counter on target creature", effects.B36CounterOnChosenAnimal),
 				effects.TargetCreature("target creature")),
-				"Oath of the Ancient Wood — put a +1/+1 counter on the target creature?"),
+				"Oath of the Ancient Wood — put a +1/+1 counter on the target creature?")),
 		},
 	})
 }
