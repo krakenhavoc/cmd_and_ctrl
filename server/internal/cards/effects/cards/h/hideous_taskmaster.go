@@ -69,16 +69,8 @@ func hideousTaskmasterClauses(tc game.TriggerContext, source *game.Card, g *game
 }
 
 // hideousTaskmasterSteal takes each still-legal pick until end of turn,
-// untaps it and gives it trample, haste and annihilator 1.
-func hideousTaskmasterSteal(g *game.Game, item *game.StackItem) error {
-	ctx := effects.NewContext(g, item)
-	for _, t := range ctx.LegalTargets() {
-		if t.Kind != game.TargetCard {
-			continue
-		}
-		if err := effects.ThreatenAndGrant(ctx, t.ID, "Hideous Taskmaster", "trample", "haste", "annihilator 1"); err != nil {
-			return err
-		}
-	}
-	return nil
-}
+// untaps it and gives it trample, haste and annihilator 1. It declares
+// those steps (ThreatenEachTarget, #9958), so its trigger beside one that
+// can't touch the stolen creatures asks for no order.
+var hideousTaskmasterSteal = effects.Do(effects.ThreatenEachTarget{
+	Name: "Hideous Taskmaster", Keywords: []string{"trample", "haste", "annihilator 1"}})

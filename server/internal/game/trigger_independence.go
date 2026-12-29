@@ -375,6 +375,12 @@ const (
 	FootprintTapSource          FootprintKind = "tap_source"
 	// FootprintUntapTargets: each of the item's targets untaps.
 	FootprintUntapTargets FootprintKind = "untap_targets"
+	// FootprintGainControlTargets: the item's controller gains control of
+	// each of its targets still on the battlefield (Hideous Taskmaster's
+	// "gain control of up to one target creature each opponent controls
+	// until end of turn", #9958). addGainControlTargetsLocked says what is
+	// refused.
+	FootprintGainControlTargets FootprintKind = "gain_control_targets"
 	// FootprintTapOrUntapTargets: the controller taps or untaps each of the
 	// item's targets, choosing which as it resolves (Merrow Reejerey,
 	// #8838). A choice, so read as a "you may".
@@ -3724,7 +3730,7 @@ func footprintReveals(steps []FootprintStep) bool {
 			FootprintInvestigate, FootprintMonarch, FootprintHeadChef, FootprintPumpSource, FootprintPumpObject,
 			FootprintScheduleForEventCard, FootprintScheduleForObject, FootprintKeywordOnSubject, FootprintUntapSource, FootprintRestrictSource, FootprintKeywordOnSource, FootprintTapTargets, FootprintCondition,
 			FootprintUntapLandsYouControl, FootprintUntapCounteredYouControl, FootprintUntapNonlandYouControl, FootprintDamageTargetPlayer, FootprintDamageCaster, FootprintCasterLosesLife,
-			FootprintPumpTargets, FootprintUntapTargets, FootprintTapOrUntapTargets, FootprintAlterTargets, FootprintReturnSourceToHand, FootprintTapSource, FootprintExileDeadCardWithSource, FootprintExileDiscardedCard, FootprintExileEventAttacker,
+			FootprintPumpTargets, FootprintUntapTargets, FootprintTapOrUntapTargets, FootprintAlterTargets, FootprintGainControlTargets, FootprintReturnSourceToHand, FootprintTapSource, FootprintExileDeadCardWithSource, FootprintExileDiscardedCard, FootprintExileEventAttacker,
 			FootprintWardTax, FootprintAddMana, FootprintEventAttackerDamagesController, FootprintProliferate,
 			FootprintPayerMayPayTax,
 			FootprintPumpOtherAttackers, FootprintPumpEachCreature, FootprintSubjectDamagesTarget,
@@ -3796,7 +3802,7 @@ func footprintDecides(steps []FootprintStep) bool {
 			FootprintPumpSource, FootprintPumpObject, FootprintScheduleForEventCard, FootprintScheduleForObject, FootprintKeywordOnSubject,
 			FootprintManifest, FootprintImpulseExile, FootprintUntapSource, FootprintRestrictSource, FootprintKeywordOnSource, FootprintTapTargets, FootprintCondition,
 			FootprintUntapLandsYouControl, FootprintUntapCounteredYouControl, FootprintUntapNonlandYouControl, FootprintDamageTargetPlayer, FootprintDamageCaster, FootprintCasterLosesLife,
-			FootprintPumpTargets, FootprintUntapTargets, FootprintTapOrUntapTargets, FootprintAlterTargets, FootprintReturnSourceToHand, FootprintTapSource, FootprintExileDeadCardWithSource, FootprintExileDiscardedCard, FootprintDamagedPlayerMills,
+			FootprintPumpTargets, FootprintUntapTargets, FootprintTapOrUntapTargets, FootprintAlterTargets, FootprintGainControlTargets, FootprintReturnSourceToHand, FootprintTapSource, FootprintExileDeadCardWithSource, FootprintExileDiscardedCard, FootprintDamagedPlayerMills,
 			FootprintExileEventAttacker, FootprintEventAttackerDamagesController, FootprintExileBottomEachOpponent,
 			FootprintPumpOtherAttackers, FootprintPumpEachCreature, FootprintSubjectDamagesTarget,
 			FootprintSwitchTargetsPT, FootprintBasePTTargets, FootprintExileDeadCard,
@@ -4191,9 +4197,12 @@ var builtItemPlainFields = map[string]bool{
 
 // builtItemIsPlain reports whether an item a row's Build made sets only
 // builtItemPlainFields, and targets only through the row's declared
-// target clause.
+// target clause: its Targets, or a TargetsFrom that reads only its trigger
+// context (Hideous Taskmaster's one clause per opponent of the caster,
+// #9958), which is fixed as the item is put on the stack as a printed
+// clause is (#8536).
 func builtItemIsPlain(t *StackItem, row TriggeredAbility) bool {
-	if len(t.Targets) > 0 && row.Targets == nil {
+	if len(t.Targets) > 0 && row.Targets == nil && (row.TargetsFrom == nil || row.TargetsFromReadsBoard) {
 		return false
 	}
 	v := reflect.ValueOf(t).Elem()
@@ -4630,6 +4639,8 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		return g.addTargetDamageLocked(a, t, s.N, targets)
 	case FootprintPumpTargets, FootprintUntapTargets, FootprintTapOrUntapTargets, FootprintAlterTargets:
 		return g.addTargetsLocked(a, s, targets)
+	case FootprintGainControlTargets:
+		return g.addGainControlTargetsLocked(a, you, targets)
 	case FootprintReturnSourceToHand, FootprintTapSource:
 		s.Kind = map[FootprintKind]FootprintKind{
 			FootprintReturnSourceToHand: FootprintReturnToHandTargets, FootprintTapSource: FootprintTapTargets}[s.Kind]

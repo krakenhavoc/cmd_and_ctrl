@@ -203,3 +203,32 @@ func ThreatenAndGrant(ctx *Context, target uuid.UUID, name string, keywords ...s
 		Label:    name + " — keywords until end of turn",
 	}.Apply(ctx)
 }
+
+// ThreatenEachTarget is ThreatenAndGrant for each of the item's card
+// targets still legal as it resolves (CR 608.2b): gain control of it until
+// end of turn, untap it, and give it Keywords until end of turn (Hideous
+// Taskmaster). Its footprint is those three steps (#9958).
+type ThreatenEachTarget struct {
+	Name     string
+	Keywords []string
+}
+
+func (s ThreatenEachTarget) Apply(ctx *Context) error {
+	for _, t := range ctx.LegalTargets() {
+		if t.Kind != game.TargetCard {
+			continue
+		}
+		if err := ThreatenAndGrant(ctx, t.ID, s.Name, s.Keywords...); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func (s ThreatenEachTarget) footprints() ([]game.FootprintStep, bool) {
+	out := []game.FootprintStep{{Kind: game.FootprintGainControlTargets}, {Kind: game.FootprintUntapTargets}}
+	if len(s.Keywords) > 0 {
+		out = append(out, game.FootprintStep{Kind: game.FootprintAlterTargets, PlainKeywords: game.PlainDamageKeywords(s.Keywords)})
+	}
+	return out, true
+}
