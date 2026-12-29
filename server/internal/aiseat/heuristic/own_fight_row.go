@@ -81,7 +81,7 @@ func (p *Policy) ownFightRowValue(st *state, cp activateParams) (float64, string
 		// #7892: the fight pays back at an opponent (fight_reflect.go).
 		return 0, "", false
 	}
-	payoff := st.ownDamagePayoff(p.cfg.FightRowsReadEnrage)
+	payoff := p.fightDamagePayoff(st, fighter, victim)
 	if payoff && !p.cfg.FightRowsReadEnrage {
 		return 0, "", false
 	}
@@ -102,6 +102,68 @@ func (p *Policy) ownFightRowValue(st *state, cp activateParams) (float64, string
 	return idleEquipMove + min(v, 0), "fight between its own creatures, with no payoff for the damage", true
 }
 
+// fightDamagePayoff is ownDamagePayoff for one fight between fighter and
+// victim. With Config.FightPayoffNeedsFighter (#9898, data146) a row that
+// fires only when its own creature is dealt damage counts only when that
+// creature is one of the two: in seed 14610400 T8 Ranging Raptors'
+// "Enrage: search for a basic land card" made Wayta's fight between Wayta
+// and the bot's own Pantlaza, which damages neither the Raptors nor
+// anything else that pays, worth the row's flat +0.70.
+func (p *Policy) fightDamagePayoff(st *state, fighter, victim *protocol.CardView) bool {
+	if !p.cfg.FightPayoffNeedsFighter {
+		return st.ownDamagePayoff(p.cfg.FightRowsReadEnrage)
+	}
+	keyword := p.cfg.FightRowsReadEnrage
+	for _, c := range st.bf {
+		if c.Controller != st.me {
+			continue
+		}
+		fights := c.InstanceID == fighter.InstanceID || c.InstanceID == victim.InstanceID
+		for i := range c.AbilityRows {
+			r := &c.AbilityRows[i]
+			if r.Kind != "triggered" || !damagePayoffRow(r.Label, keyword) {
+				continue
+			}
+			if fights || !selfDamageRow(c.Name, r.Label, keyword) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// selfDamageRow reports a damage payoff row that fires only when its own
+// creature is dealt damage: an enrage row labelled by its ability word,
+// "this creature is dealt damage", or the card's own name ("whenever
+// Boros Reckoner is dealt damage"). Anything else ("a creature you
+// control", "one or more creatures") is read as about any creature, the
+// direction that keeps the fight's price.
+func selfDamageRow(name, label string, keyword bool) bool {
+	if keyword && enrageKeyword.MatchString(label) {
+		return true
+	}
+	l := strings.ToLower(label)
+	if i := strings.Index(l, " — "); i >= 0 && strings.HasPrefix(l, strings.ToLower(name)) {
+		l = l[i+len(" — "):]
+	}
+	if selfDamagedRow.MatchString(l) {
+		return true
+	}
+	n := strings.ToLower(name)
+	return n != "" && strings.Contains(l, n+" is dealt damage")
+}
+
+// selfDamagedRow is "whenever this creature (or it) is dealt damage".
+var selfDamagedRow = regexp.MustCompile(`\b(?:this creature|it) (?:is|was) dealt damage\b`)
+
+// damagePayoffRow is ownDamagePayoff's test for one triggered row.
+func damagePayoffRow(label string, keyword bool) bool {
+	if enrageRow.MatchString(label) && !strings.Contains(strings.ToLower(label), "combat damage to a player") {
+		return true
+	}
+	return keyword && enrageKeyword.MatchString(label)
+}
+
 // ownDamagePayoff reports whether a permanent of the bot's has a
 // triggered row that fires when a creature is dealt damage (enrage).
 // keyword also reads a row labelled by the ability word alone
@@ -113,13 +175,7 @@ func (st *state) ownDamagePayoff(keyword bool) bool {
 		}
 		for i := range c.AbilityRows {
 			r := &c.AbilityRows[i]
-			if r.Kind != "triggered" {
-				continue
-			}
-			if enrageRow.MatchString(r.Label) && !strings.Contains(strings.ToLower(r.Label), "combat damage to a player") {
-				return true
-			}
-			if keyword && enrageKeyword.MatchString(r.Label) {
+			if r.Kind == "triggered" && damagePayoffRow(r.Label, keyword) {
 				return true
 			}
 		}
@@ -196,7 +252,7 @@ func (p *Policy) opposingFightPicks(st *state, cp activateParams, rowTargets []t
 		fighter.Controller != st.me || victim.Controller == st.me {
 		return rowTargets, 0, false
 	}
-	payoff := st.ownDamagePayoff(p.cfg.FightRowsReadEnrage)
+	payoff := p.fightDamagePayoff(st, fighter, victim)
 	if payoff && !p.cfg.FightPayoffReadsOutcome {
 		return rowTargets, 0, false
 	}
