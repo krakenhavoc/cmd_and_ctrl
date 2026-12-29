@@ -214,8 +214,9 @@ import (
 //     CastBan without AnswerRestrict (#10011),
 //     GoadsOpponents anywhere but the card (#7154),
 //     ReturnsGoadedToOpponent anywhere but the card (#7939), and
-//     CounterRefundsMana or CounterUnlessPays anywhere but the card
-//     (#6657, #6717), and a CounterUnlessPays below zero;
+//     CounterRefundsMana anywhere but the card (#6657),
+//     CounterUnlessPays anywhere but the card or a spell's mode (#6717,
+//     #9119), and a CounterUnlessPays below zero;
 //   - ResolutionMana anywhere but an activated row of the controller's
 //     own, or one with no resolution or no fixed mana (#4980);
 //   - a Sweep with an unknown class or verb, an amount on a verb that
@@ -880,8 +881,8 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	if p.CounterRefundsMana && slot != PurposeOnCard {
 		fail("sets CounterRefundsMana off the card — it is the refund of a counterspell (#6657)")
 	}
-	if p.CounterUnlessPays != 0 && slot != PurposeOnCard {
-		fail("sets CounterUnlessPays off the card — it is the tax of a pay-unless counterspell (#6717)")
+	if p.CounterUnlessPays != 0 && slot != PurposeOnCard && slot != PurposeOnSpellMode {
+		fail("sets CounterUnlessPays off the card or a spell's mode — it is the tax of a pay-unless counterspell (#6717, #9119)")
 	}
 	if p.CounterUnlessPays < 0 {
 		fail("sets CounterUnlessPays below zero — it is the generic mana the countered spell's controller pays (#6717)")

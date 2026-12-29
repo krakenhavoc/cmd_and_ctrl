@@ -32,7 +32,7 @@ func init() {
 				func(item *game.StackItem, ctx *effects.Context, occ int) error {
 					return effects.CreateToken{Template: effects.TokenCard("2/2 white Spirit with flying"), N: 1}.Apply(ctx)
 				}),
-			effects.SpreeModeDoing("Counter target spell unless its controller pays {2}.", "{1}",
+			effects.ModeWithPurpose(effects.SpreeModeDoing("Counter target spell unless its controller pays {2}.", "{1}",
 				effects.TargetSpell("target spell"),
 				func(item *game.StackItem, ctx *effects.Context, occ int) error {
 					t, ok := effects.ModeTarget(ctx, occ)
@@ -44,7 +44,7 @@ func init() {
 						Cost:     "{2}",
 						Question: "Phantom Interference — pay {2} or your spell is countered",
 					}.Apply(ctx)
-				}),
+				}), game.Purpose{Answers: game.AnswerRemove, CounterUnlessPays: 2}),
 		),
 	})
 }

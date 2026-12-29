@@ -30,8 +30,8 @@ func init() {
 		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
-			effects.Mode("Counter target noncreature spell unless its controller pays {2}.",
-				effects.TargetSpell("target noncreature spell", effects.Noncreature())),
+			effects.ModeWithPurpose(effects.Mode("Counter target noncreature spell unless its controller pays {2}.",
+				effects.TargetSpell("target noncreature spell", effects.Noncreature())), game.Purpose{Answers: game.AnswerRemove, CounterUnlessPays: 2}),
 			effects.ModeWithPurpose(effects.Mode("Izzet Charm deals 2 damage to target creature.",
 				effects.TargetCreature("target creature")), effects.ForTargets(effects.DamageToTarget(0, 2))),
 			effects.ModeWithPurpose(effects.Mode("Draw two cards, then discard two cards."), game.Purpose{Draws: 2, Discards: 2}),

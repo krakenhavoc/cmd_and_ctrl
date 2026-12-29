@@ -1901,7 +1901,7 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		return tapsNoneDeclined, "cast declined: its target can't be countered"
 	}
 	// #9114: a pay-unless counter at a caster who can pay (payable_tax.go).
-	if p.payableTaxDeclined(st, card, targets) {
+	if p.payableTaxDeclined(st, card, cp, targets) {
 		return tapsNoneDeclined, "cast declined: its target's controller can pay the tax (#9114)"
 	}
 	st.moveDraws = castPurpose(card, cp).draws // own_draw_triggers.go
@@ -1912,7 +1912,9 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		// #6566: removal at its own permanent (own_removal.go).
 		return castHarmful(card, cp, t) || p.castRemovesOwn(st, card, cp, t)
 	}
-	targetV, targetsPriced := p.pricedTargetsHarm(st, targets, castHarms, castEntry, card, card)
+	// #9119 (payable_tax.go): less a pay-unless mode's picks at a caster
+	// who can pay.
+	targetV, targetsPriced := p.pricedTargetsHarm(st, p.untaxedPicks(st, card, cp, targets), castHarms, castEntry, card, card)
 	st.moveDraws, st.altPaid = 0, nil
 	// #9989 (unknown_own_pick.go): an undeclared spell's pick of its own
 	// team's permanent.
