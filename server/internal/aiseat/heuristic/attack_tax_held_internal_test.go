@@ -29,6 +29,9 @@ func TestAnAttackTaxKeepsTheHeldRemovalsMana(t *testing.T) {
 	in := loadStrengthPosition(t, attackTaxHeldPos)
 	off := DefaultConfig()
 	off.AttackTaxKeepsRemoval = false
+	// The swing's model would otherwise see the gang that kills Yuma
+	// (gang_without_survivor.go, #9786) and keep it home on its own.
+	off.GangWithoutSurvivor = false
 	if got, why := taxHeldDecision(t, off, in); !strings.HasPrefix(got, "Attack heuristic2 with Yuma") {
 		t.Fatalf("switch off: chose %q (%s); the position no longer shows the miss", got, why)
 	}

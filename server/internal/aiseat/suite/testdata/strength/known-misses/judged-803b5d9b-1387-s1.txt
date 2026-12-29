@@ -1,0 +1,1 @@
+judged (attack): The judge read only single blocks, but four untapped 1/1 Myr gang-kill Satoru Umezawa (2/4) for two of them and Yuriko (1/3) for one, and the swing's model now sees that gang (GangWithoutSurvivor), so no attack is sent. A judgement call to revisit with ninjutsu priced. [#9786]; chose "Pass priority"

@@ -1,0 +1,2 @@
+date,tool,rev,table,seats,games,estimate,note
+2026-12-28T11:05:44Z,strength,feat/bot-r11-data143-1@b0e0ebc8f43f,"dsc-endless-punishment,blc-family-matters,blc-animated-army,dsc-miracle-worker;dsc-death-toll,dsc-miracle-worker,blc-peace-offering,otc-quick-draw;m3c-eldrazi-incursion,blc-squirreled-away,lcc-ahoy-mateys,mkc-revenant-recon;blc-squirreled-away,otc-desert-bloom,lcc-blood-rites,lcc-veloci-ramp-tor",4,64,0,heuristic vs heuristic-without:GangWithoutSurvivor

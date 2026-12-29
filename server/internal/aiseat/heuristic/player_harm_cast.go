@@ -76,7 +76,7 @@ func (p *Policy) playerHarmValue(st *state, seat *SeatEval, id string, e *protoc
 	if e.LifeLoss == 0 && e.Damage == 0 && e.Sacrifices == "" {
 		share = min(1, float64(st.handCount(id))/float64(e.Discards))
 	}
-	value = share * p.cfg.DamageToPlayer * st.leaderBoost(p.cfg, id)
+	value = share*p.cfg.DamageToPlayer*st.leaderBoost(p.cfg, id) + st.playerPickRank(p.cfg, id)
 	if loss := e.LifeLoss + e.Damage; loss > 0 && !seat.CantLoseLife {
 		switch {
 		case loss >= seat.Life:

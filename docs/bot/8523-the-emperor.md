@@ -17,6 +17,14 @@ limited range of influence.
   teammate who has an opponent beside it. Any other deploy is dropped from the
   moves (`withoutDeployMoves`), with or without the switch, so the bot never passes
   a creature back and forth.
+- **The deploy goes to the general who needs it (#9792; `Config.EmperorDeployByNeed`,
+  `emperor_flank.go`).** Each creature has a deploy move per general, and
+  `deployMove` used to keep the first one listed. So team 1's emperor armed only
+  seat 0 and team 2's only seat 3. In judged122's 18 games, 220 deploys went to
+  those two seats and none to seats 2 or 5. The unarmed general was the first
+  player out in 12 of the games. Now the creature goes to the general whose
+  opponents beside it bring the most creature power against its own board, with
+  the lower life breaking a tie. Off is `heuristic-without:EmperorDeployByNeed`.
 - **No shared life or turns (CR 809.7).** `st.sharedTeam` is false at an Emperor
   table. `TeamAware`'s reads that assume Two-Headed Giant's shared life and turns
   (an attacker at the teammate as one at the bot, the teammate's blockers, the

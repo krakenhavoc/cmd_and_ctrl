@@ -278,6 +278,13 @@ type AttackConfig struct {
 	// the leader gets LeaderBoost however small or large its lead, as
 	// before. On in DefaultConfig; off in BaselineConfig.
 	GradeLeaderBoost bool
+	// PlayerPickRanksOpponents breaks a tie between opponents for a harmful
+	// player pick the bot can't size by their place in the threat ranking
+	// (player_pick_rank.go): the next most threatening opponent, not the
+	// lowest seat. Off (the baseline and
+	// `heuristic-without:PlayerPickRanksOpponents`) the tie goes to the
+	// enumerator's first.
+	PlayerPickRanksOpponents bool
 	// LeaderTieRatio is the leader's Score over the second opponent's
 	// below which GradeLeaderBoost counts the seats near-tied. 1 or less
 	// turns that half off.
@@ -1310,6 +1317,8 @@ func attackDefaults(c *AttackConfig) {
 	c.BestPickAtWalkers = true
 	// #7213: the leader's boost grows with its lead.
 	c.GradeLeaderBoost = true
+	// player_pick_rank.go: a tie between opponents goes by threat.
+	c.PlayerPickRanksOpponents = true
 	c.LeaderTieRatio = 1.1
 	c.LeaderRunawayRatio = 2.0
 	c.LeaderBoostMax = 2.0
@@ -1665,6 +1674,7 @@ func attackBaseline(c *AttackConfig) {
 	c.BestPickIdleBlocker = false
 	c.BestPickAtWalkers = false
 	c.GradeLeaderBoost = false
+	c.PlayerPickRanksOpponents = false
 	c.PriceAttackDoubling = false
 	c.PriceCrownCasts = false
 	c.PriceInitiativeCasts = false

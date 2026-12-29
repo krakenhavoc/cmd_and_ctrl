@@ -32,12 +32,23 @@ import "github.com/google/uuid"
 // the same cost from the same candidates, and the caller carries it out
 // on a clone first (planFundsLocked). The affordability probe skips it.
 
+// tap91 (#9599): and with what each plan floats. Mind Stone and Dimir
+// Aqueduct paid a {1}{B} beside a held {U}, the Stone's {C} and the
+// Aqueduct's {B}, and the {U} floated for the held card. The retry's plain
+// plan, the Aqueduct alone, pays the {1}{B} with its {U}, and the judge,
+// told no cost, counted no floating mana for either plan, so it took the
+// swap and stranded the {U}. The judge is now told the cost both plans
+// pay (keepRetryPaid), from an empty pool only, where it is the cost each
+// plan pays alone, and the swap is refused when the ordinary plan's float
+// keeps more held cards castable in this step.
+
 // keepRetryKeepsHeldLocked reports whether the Keep retry's costed plan
 // `cplan` leaves `p`'s held cards as well placed as the ordinary plan
-// `plan` it would replace, on every count ranked above keep.
+// `plan` it would replace, on every count ranked above keep. `paid` is
+// the cost both pay (keepRetryPaid), or nil to count no floating mana.
 //
 // Caller must hold g.mu.
-func (g *Game) keepRetryKeepsHeldLocked(p *Player, plan, cplan tapPlan, excluded map[uuid.UUID]bool, wish *autoTapWish) bool {
+func (g *Game) keepRetryKeepsHeldLocked(p *Player, plan, cplan tapPlan, paid *ParsedCost, excluded map[uuid.UUID]bool, wish *autoTapWish) bool {
 	held := wish.heldCardsRead(g, p.ID)
 	if len(held) == 0 {
 		return true
@@ -45,7 +56,7 @@ func (g *Game) keepRetryKeepsHeldLocked(p *Player, plan, cplan tapPlan, excluded
 	costed := netPositiveCosted(gatherSources(g, p.ID, excluded, wish.withoutRestricted(), true))
 	all := append(append([]tapSource(nil), gatherWishedSources(g, p.ID, excluded, wish)...), costed...)
 	j := &heldJudge{g: g, wish: wish, controller: p.ID, held: held, lands: landDropColors(g, p.ID), base: excluded,
-		sources: heldSourceMemo(g, wish)}
+		paid: paid, sources: heldSourceMemo(g, wish)}
 	before, _ := j.judge(plan, all)
 	after, _ := j.judge(cplan, all)
 	return !before.heldAboveKeep(after)
@@ -61,4 +72,16 @@ func (a heldScore) heldAboveKeep(b heldScore) bool {
 		}
 	}
 	return false
+}
+
+// keepRetryPaid is the cost the Keep retry's two plans both pay, for the
+// judge's float (tap91, #9599): the cost with X settled, from an empty
+// pool only. With mana floating, the ordinary plan pays the shortfall and
+// the costed plan the whole cost, so neither float is the other's, and
+// nil keeps the judge counting none, as before.
+func keepRetryPaid(p *Player, cost ParsedCost, xValue int) *ParsedCost {
+	if p == nil || p.ManaPool.Total() != 0 {
+		return nil
+	}
+	return paidWithX(cost, xValue)
 }

@@ -3552,7 +3552,8 @@ func writeAutoTapPreview(
 		OncePerTurn bool `json:"once_per_turn,omitempty"`
 		// #2392: life the payment pays as part of the cost (Mana
 		// Confluence), and damage its rider deals the player after the
-		// mana (a painland's coloured half, Ancient Tomb).
+		// mana (a painland's coloured half, Ancient Tomb), City of Brass's
+		// tap trigger included, and a toll another permanent takes (tap96).
 		Life   int `json:"life,omitempty"`
 		Damage int `json:"damage,omitempty"`
 		// ADR 0129 §5: energy the payment pays as part of the cost

@@ -15,6 +15,8 @@ import {
   pushDockRequest,
   SHEET_HAND_WIDTH,
   SHEET_MAX_WIDTH,
+  sheetMaxHeight,
+  sheetPlacement,
   sheetWidth,
   takesBar,
   type DockRank,
@@ -139,5 +141,35 @@ describe("sheetWidth", () => {
   });
   it("lets the opening hand ask for the wide sheet (#2200)", () => {
     expect(sheetWidth(sheet(SHEET_HAND_WIDTH))).toBe(SHEET_HAND_WIDTH);
+  });
+});
+
+// #9796: a short screen held landscape opens a sheet beside the dock.
+describe("sheetPlacement", () => {
+  it("keeps a sheet above the dock where there is room (tablet, desktop)", () => {
+    // 1024x768: a 723px play area over a 225px dock leaves 474px.
+    expect(sheetPlacement(723, 225, 629, false)).toEqual({
+      beside: false,
+      maxH: sheetMaxHeight(723, 225, false),
+      maxW: 0,
+    });
+    expect(sheetPlacement(1135, 225, 425, false).beside).toBe(false);
+  });
+
+  it("opens beside the dock when the room above is short and the left is wide", () => {
+    // 1024x600: 555px over a 225px dock leaves 306 - 24 = 282px above.
+    expect(sheetPlacement(555, 249, 629, false)).toEqual({ beside: true, maxH: 531, maxW: 609 });
+    // 844x390: 345px over a 225px dock; the old ceiling was the 120px floor.
+    expect(sheetMaxHeight(345, 225, false)).toBe(120);
+    expect(sheetPlacement(345, 225, 529, false)).toEqual({ beside: true, maxH: 321, maxW: 509 });
+  });
+
+  it("stays above when the dock leaves no room to its left", () => {
+    expect(sheetPlacement(345, 225, 300, false).beside).toBe(false);
+  });
+
+  it("never moves a phone's bottom sheet, nor an unmeasured one", () => {
+    expect(sheetPlacement(345, 225, 6, true).beside).toBe(false);
+    expect(sheetPlacement(0, 0, 0, false)).toEqual({ beside: false, maxH: 0, maxW: 0 });
   });
 });

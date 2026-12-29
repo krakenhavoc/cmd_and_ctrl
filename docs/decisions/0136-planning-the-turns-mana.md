@@ -1512,6 +1512,32 @@ Left out: a land face (played, not cast), a fused cast (CR 702.102, both halves 
 
 **Back-out** is in `tests/a/autotap_tap88_unplanned_test.go`. Reverting fails `TestTap88TurfFundsMossfireForAHeldW` and `TestTap88GarrisonFundsTheSignetForAHeldW`. `TestTap88BounceLandBoardsTapOneWithNothingHeld` is a guard and passes both ways.
 
+### Amendment 2026-12-28 (tap91): the Keep retry sees the float, and a chain's funding moves twice ([#9599](https://github.com/krakenhavoc/cmd_and_ctrl/issues/9599))
+
+**Why.** tap88's probe left 4 held cards stranded that a wider bound did not clear. Two causes.
+
+1. **The Keep retry counted no floating mana.** Mind Stone and Dimir Aqueduct paid a `{1}{B}` beside a held `{U}`: the Stone's `{C}`, the Aqueduct's `{B}`, and the `{U}` floated. The plan taps a Keep source (#6690), so the Keep retry (#6834) offered the Aqueduct alone, which pays the `{1}{B}` with its `{U}`. `keepRetryKeepsHeldLocked` judged both plans with no cost named, so it counted no float for either and took the swap. Mind Stone beside Golgari Rot Farm for a held `{B}`, and the `{2}{W}` board with a Plains, are the same.
+2. **A chain member's funding could move only to a slot made before it that was free.** Two Orzhov Signets and Gruul Turf paid `{B}{B}` beside a held `{1}{R}`. The Turf's `{R}` funded the first Signet and its `{G}` the second, and `{W}{W}` floated. Only the Turf is made before the first Signet, and its `{G}` was booked, so tap80's `keepFunding` left the `{R}` where it was. And a `{C}` slot never counted as spare: Boros Garrison's `{W}` funded Dimir Signet beside a held `{W}` when Sol Ring's spare `{C}` could.
+
+**What changes.**
+- `autotap_keep_held.go`: the retry's judge is told the cost both plans pay (`keepRetryPaid`, from an empty pool only), so it reads what each floats. A swap that leaves fewer held cards castable in this step with the float is refused, as one that leaves fewer payable already was.
+- `autotap_costed_keep_funding.go`: when no spare slot is made before a member, `freeEarlierSlot` first moves a later member's funding off a slot made before this one, onto a spare slot made before that later member, and only when the freed colour then floats more than the held cards need. The first move then finds the freed slot. `spareFreeSlot` also takes an open `{C}` slot, which is always spare.
+- `autotap_held_float_costed.go`: tap88's ask, which leaves out a one-mana source to pay a held card's symbol, now plans under a wish that keeps one less of that colour (`keepingLess`). Without it the deeper re-book stranded a board the audit found: Forest, Simic Signet, Simic Growth Chamber and Dimir Signet pay `{2}{G}` beside a held `{G}{B}`. With the Forest left out for the `{G}`, `keepFunding` still kept a `{G}` and moved the Chamber's `{G}` off Simic Signet's funding, so a `{G}` floated and the `{B}` did not.
+
+**Never weaker or stronger.** Ordering only. The same sources are tapped or the plan is one the retry already offered. Every member is still funded by mana made before it, a generic mana is paid by any colour, and nothing changes with nothing held (`keep` is zero, `keepRetryKeepsHeldLocked` returns early).
+
+**Measured.** The probe is now committed (`tests/a/autotap_tap91_probe_test.go`, off unless `CMDCTRL_TAP91_PROBE=3x6000`): its own random deals of 3–4 sources from tap88's pool, a spell A and a held B, kept when the move list offers A + B as one card. Against `feat/bot-r11-tap88-2`, with 0 casts refused anywhere:
+
+| deal | kept | stranded on tap88-2 | here | newly stranded |
+|---|---:|---:|---:|---:|
+| seeds 1–3 × 6,000, 3–4 sources | 4,414 | 117 | 111 | 0 |
+| seeds 21–23 × 6,000, 3–4 sources (audit) | 4,364 | 120 | 119 | 0 |
+| seeds 11–13 × 4,000, 4–5 sources (audit) | 4,963 | 98 | 93 | 0 |
+
+On the first deal, run with the bound widened to two more taps (test run only), 3 of the 112 stranded before `keepingLess` stayed stranded. Each needs all four sources tapped for the first spell, three more than its one. So what is left is past #7038's bound (#9539).
+
+**Back-out** is in `tests/a/autotap_tap91_keep_held_test.go`. Reverting the Keep retry's float fails the three Mind Stone tests; reverting `freeEarlierSlot` fails `TestTap91TwoOrzhovSignetsAndTurfForAHeld1R`, the `{C}` spare `TestTap91SolRingFundsTheSignetForAHeldW`, and `keepingLess` `TestTap91ForestPaysTheHeldGAndTheChainFloatsB`. `TestTap91BoardsTapAsBeforeWithNothingHeld` is a guard and passes both ways.
+
 ## Measurements
 
 PRs 4c and 5 add their rows under PR 2's baseline, and PR 6 records the exit run against P1–P7. PRs 4, 4b and 4d reported theirs in their pull requests (#2752, #2776, #2778).

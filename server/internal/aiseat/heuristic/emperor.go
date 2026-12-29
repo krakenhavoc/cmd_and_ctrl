@@ -105,8 +105,10 @@ func hasAdjacentOpponent(v *protocol.GameView, i int) bool {
 // creature of a bot that has no opponent beside it, to a teammate who
 // has one (the emperor arming a general). It reads the moves the engine
 // offers, so timing (sorcery speed), the {T} cost and the target's range
-// are already the engine's.
-func deployMove(in aiseat.Input) int {
+// are already the engine's. byNeed (Config.EmperorDeployByNeed,
+// emperor_flank.go) sends that creature to the general who needs it most;
+// without it the first general the moves list gets it.
+func deployMove(in aiseat.Input, byNeed bool) int {
 	v := &in.View
 	me := in.Seat.String()
 	mi := -1
@@ -146,6 +148,9 @@ func deployMove(in aiseat.Input) int {
 		if pw := power[p.SourceCardID]; pw > bestPower {
 			best, bestPower = i, pw
 		}
+	}
+	if best >= 0 && byNeed {
+		best = neediestFlank(in, best)
 	}
 	return best
 }

@@ -1,6 +1,10 @@
 package game
 
-import "github.com/google/uuid"
+import (
+	"strings"
+
+	"github.com/google/uuid"
+)
 
 // autotap_held_float_costed.go — tap76, #8734's costed rows. tap74's
 // floatOneMoreLocked taps one more source so that a bounce land's spare
@@ -98,10 +102,10 @@ func (g *Game) floatCostedOneMoreLocked(p *Player, plan tapPlan, cost ParsedCost
 		}
 		next, nextScore, nextThrift, nextNow = alt, sc, th, n
 	}
-	// weigh is the costed planner's plan for `want` with `ex` left out, and
-	// betterCostedLocked's climb of it.
-	weigh := func(want ParsedCost, ex map[uuid.UUID]bool) {
-		alt, ok := g.autoTapCostedLocked(p, want, xValue, ex, wish)
+	// weighAs is the costed planner's plan for `want` with `ex` left out,
+	// and betterCostedLocked's climb of it, under the wish `w`.
+	weighAs := func(want ParsedCost, ex map[uuid.UUID]bool, w *autoTapWish) {
+		alt, ok := g.autoTapCostedLocked(p, want, xValue, ex, w)
 		if !ok {
 			return
 		}
@@ -109,10 +113,11 @@ func (g *Game) floatCostedOneMoreLocked(p *Player, plan tapPlan, cost ParsedCost
 		// The costed planner funds the chain from whichever source its
 		// order meets first (Sol Ring for the {1}, floating a {C} too);
 		// betterCostedLocked's climb over the bigger cost may leave it.
-		if better, bok := g.betterCostedLocked(p, alt, want, xValue, ex, wish); bok {
+		if better, bok := g.betterCostedLocked(p, alt, want, xValue, ex, w); bok {
 			consider(better)
 		}
 	}
+	weigh := func(want ParsedCost, ex map[uuid.UUID]bool) { weighAs(want, ex, wish) }
 	// leaveOut is `ex` with one more permanent left out.
 	leaveOut := func(ex map[uuid.UUID]bool, id uuid.UUID) map[uuid.UUID]bool {
 		out := make(map[uuid.UUID]bool, len(ex)+1)
@@ -174,7 +179,9 @@ func (g *Game) floatCostedOneMoreLocked(p *Player, plan tapPlan, cost ParsedCost
 			want := cost
 			want.Generic += rest.Generic
 			want.Required = append(append([]ColorRequirement(nil), cost.Required...), rest.Required...)
-			weigh(want, leaveOut(excluded, src.CardID))
+			// tap91 (#9599): the source left out pays that symbol, so the
+			// chain's funding need not keep its colour (keepFunding).
+			weighAs(want, leaveOut(excluded, src.CardID), wish.keepingLess(heldStruckColour(h.cost, src.Slots[0].Options)))
 		}
 	}
 	// tap82: the float may pay a held card's generic, not its pips. Dimir
@@ -248,4 +255,43 @@ func heldLessOneMana(cost ParsedCost, options []string) (ParsedCost, bool) {
 		return out, len(out.Required) > 0 || out.Generic > 0
 	}
 	return cost, false
+}
+
+// heldStruckColour is the colour index (W U B R G) of the symbol
+// heldLessOneMana strikes from `cost` for a source of `options`, or -1
+// when it strikes a generic mana or nothing (tap91, #9599).
+func heldStruckColour(cost ParsedCost, options []string) int {
+	for _, req := range cost.Required {
+		if req.SourceOnly() || req.Phyrexian {
+			continue
+		}
+		for _, o := range options {
+			if matchColor(o, req.Options) {
+				if c := strings.Index("WUBRG", o); len(o) == 1 && c >= 0 {
+					return c
+				}
+				return -1
+			}
+		}
+	}
+	return -1
+}
+
+// keepingLess is the wish with one less of colour c kept for the held
+// cards (spendWish.keep), for a plan asked with the source that pays it
+// left out (tap91, #9599). Forest, Simic Signet, Simic Growth Chamber and
+// Dimir Signet paid {2}{G} beside a held {G}{B}: tap88's ask leaves the
+// Forest out for the {G}, and keepFunding, still keeping a {G}, moved the
+// Chamber's {G} off Simic Signet's funding, so a {G} floated where the
+// Chamber's {U} had and the {B} did not. The wish is w itself when c is
+// -1 or nothing of c is kept.
+func (w *autoTapWish) keepingLess(c int) *autoTapWish {
+	if w == nil || c < 0 || w.spend.wish == nil || w.spend.wish.keep[c] == 0 {
+		return w
+	}
+	sw := *w.spend.wish
+	sw.keep[c]--
+	out := *w
+	out.spend.wish = &sw
+	return &out
 }

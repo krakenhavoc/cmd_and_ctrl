@@ -1,0 +1,2 @@
+date,tool,rev,table,seats,games,estimate,note
+2026-12-28T11:32:58Z,strength,feat/bot-r11-bot282-1@a6f7cf290aec,"mono-red-aggro,simic-ramp,esper-control,mono-black-aristocrats;mono-green-stompy,mono-white-weenie,boros-voltron,wubrg-dragons",4,96,0,heuristic vs heuristic-without:TapDrawCreaturesWait+EvasionGrantsWaitForCombat
