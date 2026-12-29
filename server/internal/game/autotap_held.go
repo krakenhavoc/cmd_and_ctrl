@@ -631,7 +631,12 @@ type heldScore struct {
 	// in favour of the one that keeps the held card castable in its
 	// place. Zero for a payment with no locks.
 	locked int
-	left   int // mana the untapped sources can still make (#6933)
+	// lockedBoard is locked counted with no land drop (tap108, #10045):
+	// Rites of Flourishing kept payable beside the locks by Cinder Glade
+	// rather than by City of Brass in hand. Equal to locked with no land
+	// to play.
+	lockedBoard int
+	left        int // mana the untapped sources can still make (#6933)
 	// restricted is the mana the untapped sources could add only to some
 	// spells (Ancient Ziggurat's, tap17 #7325): it breaks a tie in left.
 	restricted int
@@ -683,6 +688,9 @@ func (a heldScore) better(b heldScore) bool {
 	}
 	if a.locked != b.locked {
 		return a.locked > b.locked
+	}
+	if a.lockedBoard != b.lockedBoard {
+		return a.lockedBoard > b.lockedBoard
 	}
 	if a.left != b.left {
 		return a.left > b.left
@@ -872,6 +880,11 @@ func (j *heldJudge) judge(plan tapPlan, sources []tapSource) (heldScore, heldThr
 	sc.free = j.heldFreeCount(alone, out, sources, sc.painless)
 	sc.faces = j.facesPayable(out)
 	sc.locked = j.lockedPayable(out)
+	// tap108 (#10045): and again with no land drop.
+	sc.lockedBoard = sc.locked
+	if len(j.lands) > 0 && sc.locked > 0 {
+		sc.lockedBoard = j.withoutLandDrop(func() int { return j.lockedPayable(out) })
+	}
 	counted := map[uuid.UUID]bool{}
 	var makes [5]int
 	byColor := map[uuid.UUID][5]bool{}
