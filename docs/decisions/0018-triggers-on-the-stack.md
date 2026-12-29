@@ -10708,3 +10708,48 @@ No snapshot, wire or closure-field change: the row's on-disk key is its label, u
   fingerprint now records `Suspected` and the goads, so an undeclared suspect or goad fails it.
 
 **Back-out.** Making Nelly's row a closure again brings the prompt back.
+
+## Amendment 2026-12-28 (hundred and thirty-first) — lifelink's gain is declared beside a damage step, and a counter step can count the triggering event (#8726, #8817) · Accepted · S75
+
+#8726 and #8817 list death and lifegain payoffs that still asked *"The game can't yet compare X's trigger with the
+others"* beside Blood Artist or Ajani's Pridemate. Four are settled here.
+
+1. **Three rows become Do steps that already exist.** Fleshmad Steed's "tap this creature" is `TapThis`
+   (`FootprintTapSource`). Sanguinary Priest's "1 damage to any target" is `DamageChosenTargets{1}`
+   (`FootprintDamageTargetPlayer`). Fallen Angel Avatar's "target opponent loses 1 life and you gain 1 life" is Blood
+   Artist's `TargetPlayerLosesLife{1}`, `GainLife{1}`.
+2. **Lifelink's gain is declared.** `footprintDamageSourceLocked` and `footprintDamagePermanentSourceLocked` refused a
+   source with lifelink, because its damage also gains life (CR 702.15b). They now declare that gain instead
+   (`footprintLifelinkLocked`). The gaining player's life goes up, `EventChangeLife` is emitted, and the gain is listed
+   with an unknown amount (-1), since prevention can make it smaller than the step's N. Infect, wither and toxic are
+   still refused. A watcher of gains is still the reactor rule's. Because the amount is unknown, #8553's induced
+   gain items are not built for it, so Ajani's Pridemate beside lifelink damage still asks. Sanguinary Priest has
+   lifelink, so without this its row would always ask.
+3. **`FootprintStep.AmountFromEvent`.** A step whose amount is the triggering event's own `Amount` ("put that many
+   +1/+1 counters", after a life gain). `addFootprintStepLocked` reads `Trigger.Event.Amount` into N. It refuses an
+   item with no trigger event or an amount below 1. Steps that fold a token's or a returning card's entry rows refuse
+   it, because they read no event of their own. `CounterThenKeywordsOnChosenTarget.ThatMany` declares it, and Cat
+   Café's life-gain row now uses that step: that many +1/+1 counters, then trample, on the target.
+
+No snapshot, wire or closure-field change.
+
+### What still asks, on purpose
+
+- **Nykthos Paragon.** Its "you may … Do this only once each turn" is a turn tally that the item writes as it
+  resolves. Which of two Paragon triggers puts the counters depends on the order, and no step declares that tally yet.
+- Sanguinary Priest or another lifelink source beside a gain watcher, as above. A Priest that targets a creature is
+  read by #8487's damage-to-a-permanent rules.
+- Cat Café's counters on a Voice of the Blessed that is about to cross its counter threshold.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_payoffs_trig146_test.go`: Fleshmad Steed, Sanguinary Priest, Fallen Angel
+  Avatar and Cat Café beside Blood Artist or Ajani's Pridemate don't ask, and both orders end alike. The Priest beside
+  a Pridemate, and Cat Café on a Voice at three counters, still ask. Cat Café puts three counters and trample.
+- Pins that lifelink always asked now separate a lifelink source with nothing reading it, which doesn't ask, from one
+  beside a gain watcher, which does: `TestDamageFromALifelinkSourceAsksOnlyBesideAGainWatcher`,
+  `TestADepartedLifelinkSourceAsksOnlyBesideAGainWatcher`, and Cinder Giant's "a lifelink grant" case. The two
+  upkeep-row conformance cases with lifelink are now described.
+- `effects/tests/ex/footprint_conformance_test.go`: `CounterThenKeywordsOnChosenTarget:that-many`.
+
+**Back-out.** Restoring the `lifelinkTo` refusal and the three closures brings the prompts back.

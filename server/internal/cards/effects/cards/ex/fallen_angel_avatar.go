@@ -20,7 +20,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.TriggerWithPurpose(effects.Targeting(effects.WheneverACreatureYouControlDies("Fallen Angel Avatar — target opponent loses 1 life, you gain 1",
-				effects.Do(effects.Instruction(func(ctx *effects.Context) error { return effects.TargetPlayerLosesLifeYouGain(1)(ctx.Item, ctx) }))),
+				effects.Do(effects.TargetPlayerLosesLife{N: 1}, effects.GainLife{Amount: 1})),
 				effects.TargetPlayer("target opponent", effects.Opponent())), game.Purpose{DeathPayoff: true}),
 		},
 	})

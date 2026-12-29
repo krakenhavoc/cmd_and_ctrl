@@ -939,6 +939,10 @@ var footprintConformanceCases = map[string]conformanceCase{
 	"CounterThenKeywordsOnChosenTarget": {step: effects.CounterThenKeywordsOnChosenTarget{
 		Kind: game.CounterPlusOne, N: 1, Keywords: []string{"indestructible"}, Label: "Conformance",
 	}, target: true},
+	// Cat Café's "that many": the triggering event's amount (#8817).
+	"CounterThenKeywordsOnChosenTarget:that-many": {step: effects.CounterThenKeywordsOnChosenTarget{
+		Kind: game.CounterPlusOne, ThatMany: true, Keywords: []string{"trample"}, Label: "Conformance",
+	}, target: true, damaged: true},
 	"CounterOnEachChosenTarget":         {step: effects.CounterOnEachChosenTarget{Kind: game.CounterPlusOne, N: 1}, target: true},
 	"PlusCountersOnChosenTargetByParty": {step: effects.PlusCountersOnChosenTargetByParty{N: 1, FullParty: 3}, target: true},
 	"PlusCountersOnChosenTargetByParty:full": {step: effects.PlusCountersOnChosenTargetByParty{N: 1, FullParty: 3}, target: true,

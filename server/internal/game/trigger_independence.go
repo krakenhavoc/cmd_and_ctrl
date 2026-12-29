@@ -225,8 +225,8 @@ const (
 	// (footprintDamageMayKillLocked) it destroys the object as
 	// state-based actions follow (CR 704.5g, CR 704.5h), so the step
 	// also emits that departure's kinds and touches its owner's cards. The source is read as a
-	// damage step's source is, and damage that does more than mark
-	// damage (lifelink, infect, wither) is refused. So is a subject with
+	// damage step's source is: damage that does more than mark damage
+	// (infect, wither) is refused, and lifelink's gain is declared. So is a subject with
 	// a regeneration shield. The subject's characteristics are read
 	// through the layers (charReads): its toughness says whether it
 	// dies, and a rider may read its types.
@@ -1051,6 +1051,12 @@ type FootprintStep struct {
 	// step reads: all of it for a FootprintCondPlayers, and besides the
 	// battlefield for a FootprintCondBoard (#7660).
 	PlayerReads []FootprintPlayerRead
+	// AmountFromEvent marks a step whose amount is the triggering event's
+	// own Amount, fixed as the trigger was put on the stack ("put that
+	// many +1/+1 counters on target creature you control" on a life gain:
+	// Cat Café, #8817). N is unused: the check reads Trigger.Event.Amount,
+	// and an item with no trigger event, or none to count, is refused.
+	AmountFromEvent bool
 	// AmountFromItem marks a FootprintLoseLifeEachOpponent,
 	// FootprintTargetPlayerLosesLife or FootprintCreateToken step whose
 	// amount is the item's own Params.Amount, frozen as the trigger was
@@ -4195,6 +4201,14 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 			return false
 		}
 	}
+	if s.AmountFromEvent {
+		// The event's amount was fixed when the trigger was made, so no
+		// other item of the batch can change it.
+		if t.Trigger == nil || t.Trigger.Event.Amount <= 0 {
+			return false
+		}
+		s.N = t.Trigger.Event.Amount
+	}
 	if upkeepRowKind(s.Kind) {
 		return g.addUpkeepRowStepLocked(a, t, s)
 	}
@@ -5415,34 +5429,56 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 // departed source's traits cannot change, but another item that moves
 // the card again (back to the battlefield) changes which object deals the
 // damage, so the source is a read either way. Damage that does more than
-// cost life — lifelink (CR 702.15b), infect, wither, toxic — is not on
-// the list.
+// cost life — infect, wither, toxic — is not on the list. Lifelink's gain
+// (CR 702.15b) is, declared by footprintLifelinkLocked (#8726).
 //
 // Caller must hold g.mu.
 func (g *Game) footprintDamageSourceLocked(a *triggerAccess, source uuid.UUID) bool {
 	tail := g.effectDamageTailLocked(damageTailPlayer, source, nil)
-	if tail.lifelinkTo != uuid.Nil || tail.result != (DamageResultSource{}) {
+	if tail.result != (DamageResultSource{}) {
 		return false
 	}
 	a.reads[source] = true
 	a.traitReads = true
+	g.footprintLifelinkLocked(a, tail.lifelinkTo)
 	return true
+}
+
+// footprintLifelinkLocked declares the life a lifelink source's damage
+// gains its controller (CR 702.15b): a gain of an amount the check does not
+// know, since prevention can make it less than the step's N. A watcher of
+// that gain is the reactor rule's, as for any FootprintGainLife step
+// (Sanguinary Priest beside Ajani's Pridemate still asks, #8726).
+//
+// Caller must hold g.mu.
+func (g *Game) footprintLifelinkLocked(a *triggerAccess, to uuid.UUID) {
+	if to == uuid.Nil {
+		return
+	}
+	a.life[to] |= lifeUp
+	if a.gains == nil {
+		a.gains = map[uuid.UUID][]int{}
+	}
+	a.gains[to] = append(a.gains[to], -1)
+	a.emit(EventChangeLife)
 }
 
 // footprintDamagePermanentSourceLocked is footprintDamageSourceLocked
 // for damage to a permanent (#8487): the source's traits as the damage
 // tail to a permanent reads them. Deathtouch only destroys, which the
-// step declares; lifelink gains life and infect or wither puts -1/-1
-// counters, which it does not, so those are refused.
+// step declares; lifelink gains life, declared as footprintLifelinkLocked
+// declares it; infect or wither puts -1/-1 counters, which the step does
+// not declare, so those are refused.
 //
 // Caller must hold g.mu.
 func (g *Game) footprintDamagePermanentSourceLocked(a *triggerAccess, source uuid.UUID) (deathtouch, ok bool) {
 	tail := g.effectDamageTailLocked(damageTailPermanent, source, nil)
-	if tail.lifelinkTo != uuid.Nil || tail.result.Infect || tail.result.Wither {
+	if tail.result.Infect || tail.result.Wither {
 		return false, false
 	}
 	a.reads[source] = true
 	a.traitReads = true
+	g.footprintLifelinkLocked(a, tail.lifelinkTo)
 	return tail.deathtouch, true
 }
 
@@ -7979,7 +8015,7 @@ func staticsBesidesUnattachedPumps(src Card, statics []StaticAbility) []StaticAb
 // same thing resolved against the maker's item: one about its controller
 // alone.
 func foldableTokenEntryStep(s FootprintStep) bool {
-	if s.AmountFromItem || s.AmountFromSubject || s.AmountFromDefendersYouControl || s.AmountFromBoard || s.AmountFromSourcePower || s.AmountFromCast != "" || s.TokenSizeFromCast != "" || len(s.Options) > 0 {
+	if s.AmountFromItem || s.AmountFromEvent || s.AmountFromSubject || s.AmountFromDefendersYouControl || s.AmountFromBoard || s.AmountFromSourcePower || s.AmountFromCast != "" || s.TokenSizeFromCast != "" || len(s.Options) > 0 {
 		return false
 	}
 	switch s.Kind {
