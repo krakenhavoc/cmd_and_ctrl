@@ -286,6 +286,13 @@ func (p *Policy) shieldCastValue(st *state, card *protocol.CardView, cp castPara
 		return shieldIdle, "cast declined: a shield with nothing to save (#6596)", true
 	}
 	if cp.FromZone == "" || cp.FromZone == "hand" || cp.FromZone == "command" {
+		// #9908 (shield_option.go): or what it would save from a sweep.
+		if opt := p.shieldOption(st, card, saved); opt > st.w.Hand {
+			if saved <= opt {
+				return saved - opt, "cast declined: the shield is kept for a sweep (#9908)", true
+			}
+			return saved - opt, "cast shield" + why + ", over what it would save from a sweep (#9908)", true
+		}
 		saved -= st.w.Hand
 	}
 	return saved, "cast shield" + why, true
