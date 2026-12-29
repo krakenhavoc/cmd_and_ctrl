@@ -41,7 +41,7 @@ func (p *Policy) atChipHeldBest(st *state, moves []legal.Move, d aiseat.Decision
 	for _, t := range cp.Targets {
 		// A pick in combat with the bot is weighed by atBestPick's ratio
 		// (BestPickInCombat), unless it is a chip attacker itself.
-		if t.Kind == "card" && st.inCombatWithMe(t.ID) && !p.chipAttacker(st, t.ID) {
+		if t.Kind == "card" && st.inCombatWithMe(t.ID) && !p.chipAttacker(st, t.ID, p.cfg.PassThreshold) {
 			return d, plan
 		}
 	}
