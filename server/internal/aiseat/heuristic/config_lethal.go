@@ -503,6 +503,14 @@ type LethalConfig struct {
 	// `heuristic-without:SweepKeepsDeclaredKill`) such a sweep is priced
 	// by the boards it takes alone.
 	SweepKeepsDeclaredKill bool
+	// SweepKeepsTeamKill charges a sweep at a team table that takes the
+	// creatures the team's next swing needs to kill the last opposing
+	// team (an emperor, or a player of a team that shares its life): its
+	// sweepValue, when positive, plus LethalBonus (sweep_team_kill.go,
+	// #10054). Off (the baseline and `heuristic-without:SweepKeepsTeamKill`)
+	// such a sweep is priced by the boards it takes, at EmperorWeight for
+	// an emperor's.
+	SweepKeepsTeamKill bool
 	// SweepStopsKillAnyLife lifts SweepStopsNextKill's DangerLife gate
 	// (sweep_stops_kill.go, #9910, bot287): the bonus goes to a sweep
 	// that stops the next lethal attack at any life that attack is
@@ -818,6 +826,7 @@ func lethalDefaults(c *LethalConfig) {
 	c.ActivatedSweepStopsNextKill = true
 	// #9876: and no sweep in its own combat that undoes its declared kill.
 	c.SweepKeepsDeclaredKill = true
+	c.SweepKeepsTeamKill = true
 	// #9910: at any life the attack it stops is lethal to.
 	c.SweepStopsKillAnyLife = true
 	// #6724: a fodder drain kill comes before the swing.
@@ -964,6 +973,7 @@ func lethalBaseline(c *LethalConfig) {
 	c.SweepStopsNextKill = false
 	c.ActivatedSweepStopsNextKill = false
 	c.SweepKeepsDeclaredKill = false
+	c.SweepKeepsTeamKill = false
 	c.SweepStopsKillAnyLife = false
 	c.DrainBeforeSwing = false
 	c.DrainWinsNow = false
