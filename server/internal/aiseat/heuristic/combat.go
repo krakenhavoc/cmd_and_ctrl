@@ -1794,6 +1794,9 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 				switch {
 				case fogCovers:
 					// No life to save: the Fog prevents it.
+				case desperate && p.chumpWaitsForSwing(st, atk, gang, adding, life, through, saved):
+					// #10052: kept home for a seat before my untap.
+					reason = "kept home for the swing before my untap"
 				case desperate:
 					sv = p.desperateSaved(st, life, through, saved)
 					// #7502 (Config.BlockCalmTrade).
