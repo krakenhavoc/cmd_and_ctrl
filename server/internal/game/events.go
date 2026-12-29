@@ -820,7 +820,10 @@ const (
 	// all-prowess batch, a pairwise-independent batch) or
 	// TriggersOrderedNever (the seat's trigger-order mode is "never").
 	// A batch the seat ordered, by hand or by a remembered order, emits
-	// none. Projected to the public log as LogTriggersOrdered. It names
+	// none. Under shared team turns a team's batch can hold its other
+	// player's triggers too (CR 805.7); Target is then that player, and
+	// uuid.Nil otherwise (#10041). Projected to the public log as
+	// LogTriggersOrdered. It names
 	// no card, so nothing on it is redacted.
 	EventTriggersOrdered EventKind = "triggers_ordered"
 

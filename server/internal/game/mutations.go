@@ -8110,7 +8110,11 @@ func (g *Game) drainPendingTriggersAPNAPLocked() bool {
 				if pref == TriggerOrderNever {
 					call = TriggersOrderedNever
 				}
-				selfOrdered = append(selfOrdered, Event{Kind: EventTriggersOrdered, Actor: p.ID, Amount: open, Call: call})
+				ev := Event{Kind: EventTriggersOrdered, Actor: p.ID, Amount: open, Call: call}
+				// CR 805.7: a team's batch can hold its other player's
+				// triggers too, and the line names them (#10041).
+				ev.Target = otherUnorderedController(items, p.ID)
+				selfOrdered = append(selfOrdered, ev)
 			}
 			continue
 		}
@@ -8233,6 +8237,18 @@ func (g *Game) triggerDrainSeatsLocked() []int {
 }
 
 // unorderedCount is how many of items no ordering answer has placed.
+// otherUnorderedController is the controller of the first item of items
+// not yet ordered that isn't controlled by orderer, or uuid.Nil. Only a
+// team's batch under shared team turns (CR 805.7) holds one.
+func otherUnorderedController(items []*StackItem, orderer uuid.UUID) uuid.UUID {
+	for _, t := range items {
+		if !t.Ordered && t.Controller != orderer {
+			return t.Controller
+		}
+	}
+	return uuid.Nil
+}
+
 func unorderedCount(items []*StackItem) int {
 	n := 0
 	for _, t := range items {

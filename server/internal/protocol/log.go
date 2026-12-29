@@ -2590,6 +2590,8 @@ func projectEvent(ev game.Event, seatOf func(uuid.UUID) int, turn *int, step *st
 		base.Kind = LogTriggersOrdered
 		base.Amount = ev.Amount
 		base.Call = ev.Call
+		// #10041: a Two-Headed Giant team's batch names its other player.
+		base.setTarget(ev.Target, seatOf)
 		return base, true
 
 	case game.EventCycle:
@@ -4903,12 +4905,21 @@ func logNameOf(c *CardView) string {
 //
 //	Alice's 2 triggers went on the stack in the order they triggered: their order can't change the game (automatic)
 //	Alice's 2 triggers went on the stack in the order they triggered: Alice chose not to order triggers (automatic)
+//	Alice and Bob's 2 triggers went on the stack in the order they triggered: their order can't change the game (automatic)
+//
+// The last is a Two-Headed Giant team's batch, which holds both
+// teammates' triggers (CR 805.7, #10041). "Chose not to order" stays the
+// player who was asked.
 func renderTriggersOrderedText(e LogEvent, actor string) string {
 	why := "their order can't change the game"
 	if e.Call == game.TriggersOrderedNever {
 		why = actor + " chose not to order triggers"
 	}
-	return fmt.Sprintf("%s's %d triggers went on the stack in the order they triggered: %s (automatic)", actor, e.Amount, why)
+	whose := actor
+	if e.TargetSeat != nil && e.targetSeatName != "" {
+		whose = actor + " and " + e.targetSeatName
+	}
+	return fmt.Sprintf("%s's %d triggers went on the stack in the order they triggered: %s (automatic)", whose, e.Amount, why)
 }
 
 // renderAutoAnswerText writes a LogAutoAnswer line (ADR 0127 §6, owner
