@@ -79,6 +79,11 @@ func (st *state) yieldFor(cfg Config, c *protocol.CardView, seat string) float64
 			v += st.opposingPayoffYield(cfg, pp)
 			continue
 		}
+		if pp.Fires == "you_cast" {
+			// #10033 (opposing_cast_engines.go): Third Path Iconoclast.
+			v += st.opposingCastYield(cfg, pp, seat)
+			continue
+		}
 		once := st.firingValue(cfg, pp)
 		if pp.PerOpponent {
 			once *= float64(st.liveOpponentsOf(seat))
@@ -120,6 +125,8 @@ func (st *state) yieldFor(cfg Config, c *protocol.CardView, seat string) float64
 		// as the bot's own is priced (engineYieldValue).
 		v += float64(c.Purpose.CreatureEntryCounters*engineCreatureCastsPerTurn*engineTurns) * (st.w.Power + st.w.Toughness)
 	}
+	// #10033 (opposing_cast_engines.go): Veyran's extra firings.
+	v += st.doublerYield(cfg, c, seat)
 	return v * opposingYieldShare
 }
 
