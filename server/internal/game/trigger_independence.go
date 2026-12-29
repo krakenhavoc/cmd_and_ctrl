@@ -1534,6 +1534,10 @@ type triggerAccess struct {
 	// controller controls: a checkland it may put onto the battlefield,
 	// Field of the Dead's "if", a land it picks to return (#8572).
 	landReads bool
+	// artifactValueReads is set when what the item does depends on the
+	// artifacts its controller controls and their mana values
+	// (FootprintCondArtifacts, #9883).
+	artifactValueReads bool
 	// handPick is set when the item's controller picks one of their cards
 	// or lands as it resolves (#8572): a card another item adds to that
 	// hand, or shows them, can change the pick.
@@ -2060,6 +2064,9 @@ func (g *Game) entryJoinsReadSetLocked(a, b *triggerAccess) bool {
 			return true
 		}
 		if b.artifactCreatureSetReads && (e.mayBeCreature(changes().cardTypes) || e.mayBeArtifact(changes().cardTypes)) {
+			return true
+		}
+		if b.artifactValueReads && e.mayBeArtifact(changes().cardTypes) {
 			return true
 		}
 		if b.attackingSetReads && e.attacking && e.mayBeCreature(changes().cardTypes) {
@@ -2776,6 +2783,11 @@ func (g *Game) accessesConflictLocked(a, b *triggerAccess, eliminable map[uuid.U
 	if b.landReads && g.changesLandsOfLocked(a, b.controller) {
 		return triggerOrderWhy{reason: TriggerOrderReasonCondition, card: g.whyCardNameLocked(b.source)}
 	}
+	// b reads the artifacts its controller controls, and a changes one
+	// (#9883).
+	if b.artifactValueReads && g.changesArtifactsOfLocked(a, b.controller, statics) {
+		return triggerOrderWhy{reason: TriggerOrderReasonCondition, card: g.whyCardNameLocked(b.source)}
+	}
 	// b counts the creatures of a type as it resolves, and a gives a
 	// permanent a type.
 	if a.grantsTypes && len(b.subtypeReads) > 0 {
@@ -2788,7 +2800,7 @@ func (g *Game) accessesConflictLocked(a, b *triggerAccess, eliminable map[uuid.U
 	// place is read as anyone's, and one it does not type as anything;
 	// a typed token outside b's set (a Clue beside Avenger of Zendikar's
 	// Plants) is set aside (#8475).
-	if (len(b.subtypeReads) > 0 || b.creatureSetReads || b.artifactCreatureSetReads || b.landSetReads || b.landReads || b.attackingSetReads) && a.entersUnder(b.controller) && g.entryJoinsReadSetLocked(a, b) {
+	if (len(b.subtypeReads) > 0 || b.creatureSetReads || b.artifactCreatureSetReads || b.landSetReads || b.landReads || b.artifactValueReads || b.attackingSetReads) && a.entersUnder(b.controller) && g.entryJoinsReadSetLocked(a, b) {
 		return triggerOrderWhy{reason: TriggerOrderReasonReactor, card: g.whyCardNameLocked(b.source), event: EventETB}
 	}
 	// b untaps its controller's permanents with counters on them (#8741),
@@ -2956,7 +2968,7 @@ func (g *Game) accessesConflictLocked(a, b *triggerAccess, eliminable map[uuid.U
 		// 800.4a), which a board condition sees, and is no longer one
 		// of the players a life or hand condition compares.
 		if b.life[p]&lifeUp != 0 || b.cards[p] || b.playerReads[p] || b.boardReads || b.nameReads || b.readsOwnedSet() || b.graveyardReads || b.graveyardGrowOnly || b.counterSetReads ||
-			b.landReads || b.attackPick || b.lifeReads[p] != 0 || b.handReads[p] != 0 {
+			b.landReads || b.artifactValueReads || b.attackPick || b.lifeReads[p] != 0 || b.handReads[p] != 0 {
 			return triggerOrderWhy{reason: TriggerOrderReasonElimination, player: p}
 		}
 		if g.touchesObjectsOfLocked(b, p) {
@@ -3334,6 +3346,8 @@ func (g *Game) addConditionReadLocked(a *triggerAccess, t *StackItem, s Footprin
 		return g.addPowerComparisonLocked(a, t)
 	case FootprintCondLands:
 		a.landReads = true
+	case FootprintCondArtifacts:
+		g.addArtifactReadLocked(a)
 	case FootprintCondDevotion:
 		a.devotionReads = true
 	case FootprintCondGraveyard:
