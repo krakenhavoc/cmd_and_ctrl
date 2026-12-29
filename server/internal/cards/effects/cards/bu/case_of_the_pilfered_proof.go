@@ -44,8 +44,9 @@ func init() {
 			effects.ToSolve("Case of the Pilfered Proof — to solve: you control three or more Detectives", youControlThreeOrMoreDetectives),
 		},
 		Replacements: []game.ReplacementEffect{{
-			ActiveWhen: effects.Solved(),
-			Watches:    []game.EventKind{game.EventTokenCreated},
+			ActiveWhen:                effects.Solved(),
+			Watches:                   []game.EventKind{game.EventTokenCreated},
+			TokensUnderControllerOnly: true, // #10130
 			AppliesTo: func(ev *game.ReplacementEvent, _ *game.Game, src *game.Card) bool {
 				return ev.Kind == game.RepEventCreateTokens && ev.TokenCount() > 0 && ev.TokenController == src.Controller
 			},
