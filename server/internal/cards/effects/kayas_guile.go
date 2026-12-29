@@ -33,7 +33,7 @@ func init() {
 		Modes: Entwining(ChooseN("Choose two", 2, 2,
 			ModeDoing("Each opponent sacrifices a creature of their choice.", nil,
 				func(_ *game.StackItem, ctx *Context, _ int) error {
-					return EachPlayerSacrifices{ExceptController: true, Match: Creature(), Label: "a creature"}.Apply(ctx)
+					return EachPlayerSacrifices{OpponentsOnly: true, Match: Creature(), Label: "a creature"}.Apply(ctx)
 				}),
 			ModeDoing("Exile all opponents' graveyards.", nil,
 				func(item *game.StackItem, ctx *Context, _ int) error {

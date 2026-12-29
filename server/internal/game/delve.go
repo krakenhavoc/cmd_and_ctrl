@@ -249,6 +249,25 @@ func (g *Game) DelveOptionsForEffect(caster, castID uuid.UUID) []uuid.UUID {
 	return g.delvePaymentOrderLocked(p, out)
 }
 
+// GraveyardCostOrderForEffect sorts cards in `caster`'s graveyard into
+// delve's policy-neutral payment order (delvePaymentOrderLocked): lands,
+// then cards with no graveyard use, then cards the owner can still use
+// from there (CR 113.6: flashback, escape, unearth, Bloodghast), oldest
+// first within each. #9889: the view ships an escape's "exile N other
+// cards from your graveyard" options in this order, so the picker's
+// "Choose for me" keeps the same cards delve's does. An ID that is not
+// in that graveyard keeps its place after the rest are sorted around it,
+// as a card with no graveyard use.
+//
+// The *ForEffect surface: caller must hold g.mu.
+func (g *Game) GraveyardCostOrderForEffect(caster uuid.UUID, ids []uuid.UUID) []uuid.UUID {
+	p := g.playerByIDLocked(caster)
+	if p == nil || p.Graveyard == nil || len(ids) < 2 {
+		return ids
+	}
+	return g.delvePaymentOrderLocked(p, ids)
+}
+
 // delvePaymentOrderLocked sorts delve candidates into the order a
 // payment takes them from. The order is policy-neutral on purpose, as
 // SacrificePaymentOrderForEffect's is: the enumerator re-sorts it by

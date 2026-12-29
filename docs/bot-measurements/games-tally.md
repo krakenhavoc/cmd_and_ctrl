@@ -7,14 +7,14 @@ played games.
 
 <!-- games-tally:begin (boteval tally --md rewrites this block) -->
 
-**88,288 games** as of 2026-12-29: 30,599 measured in 1647 runs, and an estimated 57,689 from the write-ups made before the tally existed.
+**89,536 games** as of 2026-12-29: 31,847 measured in 1715 runs, and an estimated 57,689 from the write-ups made before the tally existed.
 
 | tool | games |
 |---|---:|
 | backfill | 57,689 |
-| strength | 17,472 |
-| arena | 8,745 |
-| arena-pressure | 4,382 |
+| strength | 18,144 |
+| arena | 9,129 |
+| arena-pressure | 4,574 |
 
 <!-- games-tally:end -->
 

@@ -29,20 +29,26 @@ type spendBudget struct {
 // autoTapSpendBudget is the budget a plan for `controller` starts with.
 // #7937: the life the payment's own cost takes (the wish's lifeOwed)
 // comes off the pain budget first, so Greed's "Pay 2 life" at 3 life
-// leaves nothing for City of Brass.
+// leaves nothing for City of Brass. #9906: the energy it takes (the
+// wish's energyOwed) comes off the energy budget the same way.
 //
 // Caller must hold g.mu.
 func autoTapSpendBudget(g *Game, controller uuid.UUID, wish *autoTapWish) spendBudget {
 	life := painBudgetFor(g, controller)
+	energy := PlayerEnergy(g.playerByIDLocked(controller))
 	if wish != nil {
 		life = max(0, life-wish.spend.lifeOwed)
 		if wish.painless {
 			life = 0
 		}
+		// #9906: and the energy the cost pays besides its mana comes off
+		// the energy budget, so Sphinx of the Revelation's "Pay X {E}" is
+		// not spent on Conversion Apparatus's mana first.
+		energy = max(0, energy-wish.spend.energyOwed)
 	}
 	return spendBudget{
 		life:   life,
-		energy: PlayerEnergy(g.playerByIDLocked(controller)),
+		energy: energy,
 	}
 }
 

@@ -34,10 +34,10 @@ func init() {
 				effects.TriggerEdict(effects.WhenYouCastThisSpell("This spell — each opponent sacrifices a creature; each who can't discards a card",
 					func(g *game.Game, item *game.StackItem) error {
 						return effects.EachPlayerSacrifices{
-							ExceptController: true,
-							Match:            effects.Creature(),
-							Label:            "a creature",
-							Keyed:            lurkingSpinecrawlerEdicted,
+							OpponentsOnly: true,
+							Match:         effects.Creature(),
+							Label:         "a creature",
+							Keyed:         lurkingSpinecrawlerEdicted,
 						}.Apply(effects.NewContext(g, item))
 					})),
 			},

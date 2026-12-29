@@ -39,6 +39,17 @@ func TestSameTapOfOneTargetNeedsOneAbilityOneControllerAndOneTarget(t *testing.T
 		{"another body", func(it *StackItem, _ *triggerAccess) { it.Body = "probe" }, false},
 		{"a second step", func(_ *StackItem, a *triggerAccess) { a.steps = []FootprintStep{tap, drawOne} }, false},
 		{"another step", func(_ *StackItem, a *triggerAccess) { a.steps = []FootprintStep{{Kind: FootprintDestroyTargets}} }, false},
+		// #9892: Fear of Sleep Paralysis' tap and stun counter: true on
+		// both (below), false beside a plain tap.
+		{"a tap and a stun counter", func(_ *StackItem, a *triggerAccess) {
+			a.steps = []FootprintStep{tap, {Kind: FootprintCounterOnTargets, N: 1, Counter: CounterStun}}
+		}, false},
+		{"a tap and a counter read off the board", func(_ *StackItem, a *triggerAccess) {
+			a.steps = []FootprintStep{tap, {Kind: FootprintCounterOnTargets, Counter: CounterStun, AmountFromSpeed: true}}
+		}, false},
+		{"a counter, then a tap", func(_ *StackItem, a *triggerAccess) {
+			a.steps = []FootprintStep{{Kind: FootprintCounterOnTargets, N: 1, Counter: CounterStun}, tap}
+		}, false},
 		{"a you may", func(_ *StackItem, a *triggerAccess) { a.optional = true }, false},
 	} {
 		a, b := item(), item()
@@ -56,6 +67,12 @@ func TestSameTapOfOneTargetNeedsOneAbilityOneControllerAndOneTarget(t *testing.T
 		}
 		if got := sameTapOfOneTarget(b, a, &ba, &aa); got != c.want {
 			t.Errorf("%s, the other way round: %v, want %v", c.name, got, c.want)
+		}
+		if c.name == "a tap and a stun counter" {
+			c.change(a, &aa)
+			if !sameTapOfOneTarget(a, b, &aa, &ba) {
+				t.Error("a tap and a stun counter on both: false, want true")
+			}
 		}
 	}
 }

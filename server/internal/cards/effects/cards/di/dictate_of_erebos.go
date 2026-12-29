@@ -17,10 +17,9 @@ import (
 // happy with costs them the rest of their board.
 //
 // "Each opponent" rather than Grave Pact's "each other player" — the
-// same set in a normal game; they diverge only under an effect that
-// makes a player not your opponent (Rules-wise, Two-Headed Giant and
-// friends), which this sandbox has no notion of. Same machinery either
-// way: ExceptController skips you.
+// same set in a free-for-all game. At a Two-Headed Giant or Emperor table
+// a teammate is not an opponent (CR 102.3), so OpponentsOnly skips your
+// teammates as well as you (#9940).
 func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "7c777a41-e40a-4b40-96bf-8ddd5c12924c",
@@ -30,9 +29,9 @@ func init() {
 		PrintedKeywords: []string{"flash"},
 		Triggered: []game.TriggeredAbility{
 			effects.TriggerWithPurpose(effects.WheneverACreatureYouControlDies("Dictate of Erebos — each opponent sacrifices a creature", effects.Do(effects.EachPlayerSacrifices{
-				ExceptController: true,
-				Match:            effects.Creature(),
-				Label:            "a creature",
+				OpponentsOnly: true,
+				Match:         effects.Creature(),
+				Label:         "a creature",
 			})), game.Purpose{DeathPayoff: true, Answers: game.AnswerRemove, EdictPlayer: game.EdictOpponents}),
 		},
 	})

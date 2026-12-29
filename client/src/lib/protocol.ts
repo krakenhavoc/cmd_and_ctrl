@@ -4541,6 +4541,12 @@ export interface AlternativeCostView {
   // #6084: each `pay_options` card's card types as the engine counts them
   // for `card_types_at_least`, keyed by instance ID.
   pay_card_types?: Record<string, string[]>;
+  // #9889: `pay_options` are already in the engine's policy-neutral
+  // payment order and the count is fixed (escape's "exile N other cards
+  // from your graveyard"; cards with a graveyard use, such as flashback
+  // or unearth, last), so the picker offers "Choose for me", which fills
+  // in the first `min` of them and never confirms.
+  pay_ordered?: boolean;
   // ADR 0135 §1: the cost's card-shaped half when it TAPS permanents —
   // Orim's Cure's "tap an untapped creature you control", Battle
   // Screech's three white creatures. The untapped permanents you

@@ -217,6 +217,7 @@
     xCeilingFor,
     castTargetOverride,
     modesUnderChoices,
+    altCostPayCards,
     altCostPayOptions,
     altCostSacrificeClause,
     altCostTapClause,
@@ -1706,15 +1707,14 @@
 
   const altPayOptions = $derived.by(() => {
     if (!altPayPromptCard || !viewerID) return [];
-    const ids = new Set(altCostPayOptions(altPayOffer) ?? []);
-    if (ids.size === 0) return [];
     const me = view.seats.find((s) => s.id === viewerID);
-    const pool = [
+    // #9889: in the server's order, which for escape's graveyard exile
+    // is the engine's payment order (cards with a graveyard use last).
+    return altCostPayCards(altPayOffer, [
       ...(me?.hand.cards ?? []),
       ...(me?.graveyard.cards ?? []),
       ...view.battlefield.cards,
-    ];
-    return pool.filter((c) => ids.has(c.instance_id));
+    ]);
   });
 
   function confirmAltPay(instanceIDs: string[]): void {

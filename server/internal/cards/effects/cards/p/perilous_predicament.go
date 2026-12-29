@@ -26,16 +26,16 @@ func init() {
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error {
 				return effects.EachPlayerSacrifices{
-					ExceptController: true,
-					Match:            effects.And(effects.Creature(), effects.Artifact()),
-					Label:            "an artifact creature",
+					OpponentsOnly: true,
+					Match:         effects.And(effects.Creature(), effects.Artifact()),
+					Label:         "an artifact creature",
 				}.Apply(ctx)
 			}),
 			effects.Instruction(func(ctx *effects.Context) error {
 				return effects.EachPlayerSacrifices{
-					ExceptController: true,
-					Match:            effects.And(effects.Creature(), effects.Not(effects.Artifact())),
-					Label:            "a nonartifact creature",
+					OpponentsOnly: true,
+					Match:         effects.And(effects.Creature(), effects.Not(effects.Artifact())),
+					Label:         "a nonartifact creature",
 				}.Apply(ctx)
 			}),
 		),

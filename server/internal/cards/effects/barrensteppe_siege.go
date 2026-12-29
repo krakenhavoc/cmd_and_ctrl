@@ -53,5 +53,5 @@ func barrensteppeSiegeEdict(g *game.Game, item *game.StackItem) error {
 	if !aCreatureDiedUnderYourControlThisTurn(g, item.Controller) {
 		return nil
 	}
-	return EachPlayerSacrifices{ExceptController: true, Match: Creature(), Label: "a creature"}.Apply(NewContext(g, item))
+	return EachPlayerSacrifices{OpponentsOnly: true, Match: Creature(), Label: "a creature"}.Apply(NewContext(g, item))
 }

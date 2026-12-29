@@ -22,7 +22,7 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 // A card with no mana cost cannot be cast for one and does not count;
 // an X spell counts at X = 0, as manaShort reads it.
 func (p *Policy) castableSoon(hand []protocol.CardView, lands int) bool {
-	return castableByLands(hand, lands+p.cfg.KeepCastReach, p.cfg.KeepCountsManaLands, p.cfg.KeepCountsFilterLands, p.cfg.KeepReadsSplitHalves)
+	return castableByLandsRead(hand, lands+p.cfg.KeepCastReach, p.cfg.KeepCountsManaLands, p.cfg.KeepCountsFilterLands, p.cfg.KeepReadsSplitHalves, p.cfg.KeepReadsFetchTypes)
 }
 
 // keepFloodTurn is the turn by which a hand at the land ceiling must
@@ -38,7 +38,7 @@ const keepFloodTurn = 4
 // Only the hand counts: that deck's commander, Goreclaw, costs four, and
 // one cast on turn four does not make the hand a keep.
 func (p *Policy) castableByTurn(hand []protocol.CardView, lands, turn int) bool {
-	return castableByLands(hand, min(lands, turn), p.cfg.KeepCountsManaLands, p.cfg.KeepCountsFilterLands, p.cfg.KeepReadsSplitHalves)
+	return castableByLandsRead(hand, min(lands, turn), p.cfg.KeepCountsManaLands, p.cfg.KeepCountsFilterLands, p.cfg.KeepReadsSplitHalves, p.cfg.KeepReadsFetchTypes)
 }
 
 // castableAtAll reports whether the hand's lands can pay the coloured
@@ -49,7 +49,7 @@ func (p *Policy) castableByTurn(hand []protocol.CardView, lands, turn int) bool 
 // casts nothing until it draws a black source, and the lands it draws
 // are no more likely to be black than the deck's share.
 func (p *Policy) castableAtAll(hand []protocol.CardView) bool {
-	return castableByLands(hand, -1, p.cfg.KeepCountsManaLands, p.cfg.KeepCountsFilterLands, p.cfg.KeepReadsSplitHalves)
+	return castableByLandsRead(hand, -1, p.cfg.KeepCountsManaLands, p.cfg.KeepCountsFilterLands, p.cfg.KeepReadsSplitHalves, p.cfg.KeepReadsFetchTypes)
 }
 
 // castableBy is castableSoon's test with the mana-value cap explicit:
@@ -65,6 +65,12 @@ func castableBy(hand []protocol.CardView, maxMV int, manaOnly bool) bool {
 // land the hand can pay counts too (filter_lands.go, data35). With
 // halves, a split card is cast as one of its halves (mulligan_split.go).
 func castableByLands(hand []protocol.CardView, maxMV int, manaOnly, filters, halves bool) bool {
+	return castableByLandsRead(hand, maxMV, manaOnly, filters, halves, false)
+}
+
+// castableByLandsRead is castableByLands with fetches: a fetch that names
+// its land types counts as their colours only (mulligan_fetch_types.go).
+func castableByLandsRead(hand []protocol.CardView, maxMV int, manaOnly, filters, halves, fetches bool) bool {
 	have := map[string]int{}
 	wild := 0
 	for i := range hand {
@@ -72,14 +78,12 @@ func castableByLands(hand []protocol.CardView, maxMV int, manaOnly, filters, hal
 		if !isLand(c) || (manaOnly && !handLandMakesMana(hand, c, filters)) {
 			continue
 		}
-		colors := producedColors(c)
-		switch {
-		case len(colors) > 0:
-			for k := range colors {
-				have[k]++
-			}
-		case !colorlessOnly(c):
+		colors, anyColour := handLandColours(c, fetches)
+		if anyColour {
 			wild++
+		}
+		for k := range colors {
+			have[k]++
 		}
 	}
 	for i := range hand {

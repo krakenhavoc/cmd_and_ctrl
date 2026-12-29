@@ -1007,7 +1007,10 @@ type FootprintStep struct {
 	// template ("" for one with no entry), and TokenManual whether the
 	// template carries printed text the engine leaves to the table. A
 	// key, not the template, so the step is plain data.
-	TokenKey    string
+	TokenKey string
+	// TokenName is a token step's template name (#9901), for a condition
+	// that compares names. Empty when the template has none.
+	TokenName   string
 	TokenManual bool
 	// TokenKeywords are the template's own keywords. A keyword the
 	// engine turns into a trigger (evolve, exalted, prowess…) gives the
@@ -1238,7 +1241,7 @@ func FootprintTokenStep(kind FootprintKind, n int, tmpl Card) FootprintStep {
 	return FootprintStep{
 		Kind: kind, N: n, TokenKey: key, TokenManual: manual, TokenKeywords: keywords,
 		TokenNonland:  footprintTemplateNonland(tmpl),
-		TokenTypeLine: tmpl.TypeLine, TokenChangeling: templateHasChangeling(tmpl),
+		TokenTypeLine: tmpl.TypeLine, TokenChangeling: templateHasChangeling(tmpl), TokenName: tmpl.Name,
 		TokenPower: tmpl.Power, TokenPowerKnown: templatePowerKnown(tmpl),
 		TokenUntapped: !tmpl.Tapped, TokenNoManaCost: tmpl.ManaCost == "",
 		TokenManaValue: mv, TokenManaValueKnown: mvKnown,
@@ -1424,6 +1427,10 @@ type triggerAccess struct {
 	// nonlandUntapReads is the same for a FootprintUntapNonlandYouControl
 	// step (#8833).
 	nonlandUntapReads bool
+	// permanentDamage is set when the item emits EventDealDamage from any
+	// step other than one that damages only players (playerDamageSteps,
+	// #9896). playerDamageStep is set while such a step is read.
+	permanentDamage, playerDamageStep bool
 	// damageTargets are the cards a FootprintDamageTargetPlayer step
 	// damages (#8838).
 	damageTargets map[uuid.UUID]bool
@@ -1628,6 +1635,12 @@ type triggerAccess struct {
 	// into a graveyard or take one out (#9874). libraryExileStep is set
 	// while such an exile emits.
 	graveyardSideMove, libraryExileStep bool
+	// nameReads marks an intervening "if" that compares the name of the
+	// creature that entered with its controller's other creatures and
+	// the creature cards in their graveyard (Guardian Project, #9901), and
+	// nameEntered is that creature as the check found it.
+	nameReads   bool
+	nameEntered Card
 	// diesMoves is what a card's move out of the graveyard it died into
 	// touches (dies_move_footprints_8743.go).
 	diesMoves diesMoveAccess
@@ -1669,6 +1682,9 @@ type footprintEntry struct {
 	// footprint doesn't type: it might have any subtype (#8203).
 	typeLine   string
 	changeling bool
+	// name is the entering token's template name (#9901). Empty for a
+	// card, or a token whose name the footprint doesn't know.
+	name string
 	// token marks a token entering (#8494): a token step's, or a token
 	// adder's. False for a card the footprint returns or puts onto the
 	// battlefield, which is never a token.
@@ -1767,6 +1783,11 @@ type batchEntries struct {
 	// than a token's creation (#8403) or a library-to-exile move (#9874):
 	// triggerAccess.graveyardSideMove.
 	cardMoves bool
+	// damageOnlyToPlayers is set when the batch is read step by step and
+	// no item deals damage from a step other than one that damages only
+	// players (triggerAccess.permanentDamage, #9896). Unset, damage may
+	// reach a permanent.
+	damageOnlyToPlayers bool
 	// creatureLeaves is set when an item can make a creature leave the
 	// battlefield (triggerAccess.creatureMayLeave, #8617), or when the
 	// batch is not read step by step.
@@ -2079,6 +2100,9 @@ func (a *triggerAccess) emit(kinds ...EventKind) {
 			a.nonTokenZoneMove = true
 			a.graveyardSideMove = a.graveyardSideMove || !a.libraryExileStep
 		}
+		if k == EventDealDamage && !a.playerDamageStep {
+			a.permanentDamage = true
+		}
 		if k == EventLTB && !a.leaverNotCreature {
 			a.creatureMayLeave = true
 		}
@@ -2351,7 +2375,9 @@ func (g *Game) triggerOrderConflictLocked(items []*StackItem) triggerOrderWhy {
 	var lives batchLives
 	var drawers batchDraws
 	var counters batchCounters
+	entries.damageOnlyToPlayers = true
 	for _, a := range accs {
+		entries.damageOnlyToPlayers = entries.damageOnlyToPlayers && !a.permanentDamage
 		lives.add(&a)
 		drawers.add(&a)
 		counters.add(&a)
@@ -2664,6 +2690,9 @@ func (g *Game) accessesConflictLocked(a, b *triggerAccess, eliminable map[uuid.U
 	if a.monarch && b.monarchRead {
 		return triggerOrderWhy{reason: TriggerOrderReasonCondition, card: g.whyCardNameLocked(b.source)}
 	}
+	if b.nameReads && nameConditionSees(a, b) {
+		return triggerOrderWhy{reason: TriggerOrderReasonCondition, card: g.whyCardNameLocked(b.source)}
+	}
 	if (b.boardReads && boardConditionSees(a, statics)) || g.upkeepRowConflictLocked(a, b, statics) {
 		return triggerOrderWhy{reason: TriggerOrderReasonCondition, card: g.whyCardNameLocked(b.source)}
 	}
@@ -2735,7 +2764,7 @@ func (g *Game) accessesConflictLocked(a, b *triggerAccess, eliminable map[uuid.U
 		// A player who leaves takes their permanents with them (CR
 		// 800.4a), which a board condition sees, and is no longer one
 		// of the players a life or hand condition compares.
-		if b.life[p]&lifeUp != 0 || b.cards[p] || b.playerReads[p] || b.boardReads || b.readsOwnedSet() || b.graveyardReads || b.graveyardGrowOnly || b.counterSetReads ||
+		if b.life[p]&lifeUp != 0 || b.cards[p] || b.playerReads[p] || b.boardReads || b.nameReads || b.readsOwnedSet() || b.graveyardReads || b.graveyardGrowOnly || b.counterSetReads ||
 			b.landReads || b.attackPick || b.lifeReads[p] != 0 || b.handReads[p] != 0 {
 			return triggerOrderWhy{reason: TriggerOrderReasonElimination, player: p}
 		}
@@ -3101,6 +3130,8 @@ func (g *Game) addConditionReadLocked(a *triggerAccess, t *StackItem, s Footprin
 		a.boardReads = a.boardReads || g.boardChangesTypesLocked()
 	case FootprintCondBoard:
 		a.boardReads = true
+	case FootprintCondEnteredNameUnshared:
+		return g.addEnteredNameReadLocked(a, t)
 	case FootprintCondSubjectOutpowersSource:
 		return g.addPowerComparisonLocked(a, t)
 	case FootprintCondLands:
@@ -3890,7 +3921,7 @@ func entersTappedUnder(a *triggerAccess, p uuid.UUID) bool {
 // neither is covered. What another item reads of the target is that
 // pair's own conflict.
 func sameTapOfOneTarget(a, b *StackItem, aa, ba *triggerAccess) bool {
-	return tapsOnly(aa) && tapsOnly(ba) &&
+	return tapsOnly(aa) && tapsOnly(ba) && reflect.DeepEqual(aa.steps, ba.steps) &&
 		a.Body == CatalogTriggeredBodyKey && a.Body == b.Body &&
 		a.Controller == b.Controller && a.Label == b.Label &&
 		len(a.Targets) == 1 && reflect.DeepEqual(a.Targets, b.Targets) &&
@@ -3990,9 +4021,22 @@ func sameTriggerSubject(a, b *TriggerContext) bool {
 }
 
 // tapsOnly reports an item whose whole footprint is one
-// FootprintTapTargets step it resolves without a decision.
+// FootprintTapTargets step it resolves without a decision, or that step
+// followed by a fixed number of counters of one kind on the same target
+// (Fear of Sleep Paralysis' "tap up to one target creature and put a stun
+// counter on it", #9892). Two such items of one ability on one target
+// leave it tapped with twice the counters in either order: the second tap
+// finds it tapped, and the counters add.
 func tapsOnly(a *triggerAccess) bool {
-	return !a.optional && len(a.steps) == 1 && a.steps[0].Kind == FootprintTapTargets
+	if a.optional || len(a.steps) == 0 || len(a.steps) > 2 || a.steps[0].Kind != FootprintTapTargets {
+		return false
+	}
+	if len(a.steps) == 1 {
+		return true
+	}
+	c := a.steps[1]
+	return c.N > 0 && c.Counter != "" &&
+		reflect.DeepEqual(c, FootprintStep{Kind: FootprintCounterOnTargets, N: c.N, Counter: c.Counter})
 }
 
 // keyedTriggerAccessLocked resolves an engine keyword trigger's item
@@ -4097,6 +4141,11 @@ func builtItemIsPlain(t *StackItem, row TriggeredAbility) bool {
 // addFootprintStepLocked adds one step's reads, writes and events.
 func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s FootprintStep, targets []uuid.UUID) bool {
 	you := t.Controller
+	// #9896: a step that damages only players says so to emit, so a
+	// "whenever this creature is dealt damage" row isn't read as reacting.
+	prevPlayerDamage := a.playerDamageStep
+	a.playerDamageStep = playerDamageSteps[s.Kind]
+	defer func() { a.playerDamageStep = prevPlayerDamage }()
 	if s.TokenSizeFromCast != "" || (s.AmountFromCast != "" && s.AmountFromCast != CastAmountSpellsYouCast) {
 		// The amount is the triggering spell's or its caster's.
 		a.ownReads = true
@@ -4928,6 +4977,8 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		a.emit(EventMill, EventZoneMove)
 	case FootprintDigToHand, FootprintMaySearchToHand, FootprintExileTopEachPlayer, FootprintMayDrawDiscardUnlessEntered:
 		return g.addLibraryRowStepLocked(a, t, s)
+	case FootprintMaySearchBasicLandTapped:
+		return g.addSearchBasicLandTappedLocked(a, t)
 	case FootprintImpulseExile:
 		// The cards leave the library face up for exile, as a mill's go
 		// to the graveyard (#8129).
@@ -5053,7 +5104,7 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 				creator = p.ID
 			}
 		}
-		a.entries = append(a.entries, footprintEntry{controller: creator, nonland: s.TokenNonland, typeLine: s.TokenTypeLine, changeling: s.TokenChangeling,
+		a.entries = append(a.entries, footprintEntry{controller: creator, nonland: s.TokenNonland, typeLine: s.TokenTypeLine, changeling: s.TokenChangeling, name: s.TokenName,
 			token: true, power: s.TokenPower, powerKnown: s.TokenPowerKnown, untapped: s.TokenUntapped, attacking: s.TokenAttacking, noManaCost: s.TokenNoManaCost,
 			keywordsKnown: !s.TokenManual, keywords: s.TokenKeywords, manaValue: s.TokenManaValue, manaValueKnown: s.TokenManaValueKnown})
 		a.tokenStep = true
@@ -6541,6 +6592,8 @@ var knownBuiltinReplacementLabels = map[string]bool{
 //   - a damage filter (TriggeredAbility.DamageWatch, #8177): a row that
 //     sees only combat damage does not react to the damage a batch's
 //     items deal, which is never combat damage (damageWatchSetAside).
+//     A row that sees only damage dealt to its own object does not react
+//     to a batch whose items damage only players (#9896).
 //
 // Caller must hold g.mu.
 func (g *Game) reactorLocked(emits map[EventKind]bool, entries batchEntries, lives batchLives, drawers batchDraws, counters batchCounters, induced map[inducedRow]bool) (card string, kind EventKind, reacts bool) {
@@ -6601,7 +6654,7 @@ func (g *Game) reactorLocked(emits map[EventKind]bool, entries batchEntries, liv
 					if leaveWatchSetAside(t, emits, entries) {
 						continue
 					}
-					if damageWatchSetAside(t, emits) {
+					if damageWatchSetAside(t, emits, entries) {
 						continue
 					}
 					if opponentDrawSetAside(t, c.Controller, emits, drawers) {
@@ -7052,6 +7105,17 @@ func graveyardMovesSetAside(t TriggeredAbility, emits map[EventKind]bool, entrie
 	return true
 }
 
+// playerDamageSteps are the footprint steps whose damage is dealt only to
+// a player (#9896): each opponent, the item's controller, the player
+// attacked, the player who drew or cast, a target the step reads only
+// while it is a player, and an attacker's controller. Each refuses an
+// item whose recipient isn't a player still in the game.
+var playerDamageSteps = map[FootprintKind]bool{
+	FootprintDamageEachOpponent: true, FootprintDamageController: true, FootprintDamageAttackedPlayer: true,
+	FootprintDamageDrawer: true, FootprintDamageCaster: true, FootprintDamageTargetPlayer: true,
+	FootprintEventAttackerDamagesController: true,
+}
+
 // damageWatchSetAside reports whether the trigger row t, which watches
 // an event kind the batch causes, can be set aside because its damage
 // filter excludes everything the batch does (TriggeredAbility.
@@ -7059,8 +7123,12 @@ func graveyardMovesSetAside(t TriggeredAbility, emits map[EventKind]bool, entrie
 // dealt is the only kind it watches that the batch causes. Combat damage
 // is dealt only as a combat damage step's turn-based action (CR 510.2);
 // a batch item resolving deals noncombat damage, whatever it is.
-func damageWatchSetAside(t TriggeredAbility, emits map[EventKind]bool) bool {
-	if !t.DamageWatch.CombatOnly {
+//
+// #9896: or it sees only damage dealt to its own object
+// (DamageWatch.DealtToSelfOnly), and every item of the batch deals its
+// damage only to players (batchEntries.damageOnlyToPlayers).
+func damageWatchSetAside(t TriggeredAbility, emits map[EventKind]bool, entries batchEntries) bool {
+	if !t.DamageWatch.CombatOnly && !(t.DamageWatch.DealtToSelfOnly && entries.damageOnlyToPlayers) {
 		return false
 	}
 	for _, k := range t.Watches {

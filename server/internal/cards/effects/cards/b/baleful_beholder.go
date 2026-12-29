@@ -17,7 +17,7 @@ func init() {
 	beholder.Modes = effects.ChooseOne(
 		effects.ModeDoing("Antimagic Cone — Each opponent sacrifices an enchantment of their choice.", nil,
 			func(_ *game.StackItem, ctx *effects.Context, _ int) error {
-				return effects.EachPlayerSacrifices{ExceptController: true, Match: effects.Enchantment(), Label: "an enchantment"}.Apply(ctx)
+				return effects.EachPlayerSacrifices{OpponentsOnly: true, Match: effects.Enchantment(), Label: "an enchantment"}.Apply(ctx)
 			}),
 		effects.ModeDoing("Fear Ray — Creatures you control gain menace until end of turn.", nil,
 			func(_ *game.StackItem, ctx *effects.Context, _ int) error {

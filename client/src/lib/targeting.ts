@@ -2512,6 +2512,39 @@ export function altCostTapClause(
   return offer?.tap_options;
 }
 
+// altCostPayCards finds the CardView behind each of the offer's
+// `pay_options`, in the order the server sent them (#9889: escape's
+// options come in the engine's payment order, dead cards first), from
+// `pool`, the cards in every zone an option can sit in. An ID with no
+// card in the pool is dropped.
+export function altCostPayCards(
+  offer: AlternativeCostView | undefined,
+  pool: readonly CardView[],
+): CardView[] {
+  const ids = altCostPayOptions(offer) ?? [];
+  if (ids.length === 0) return [];
+  const byID = new Map(pool.map((c) => [c.instance_id, c]));
+  return ids.flatMap((id) => {
+    const c = byID.get(id);
+    return c ? [c] : [];
+  });
+}
+
+// altCostChooseForMe is the alternative-cost picker's "Choose for me"
+// (#9889), as delve's is (ADR 0100 owner decision 2): on an offer whose
+// options come in the engine's payment order (`pay_ordered`), the first
+// `count` of `optionIDs`, which the picker lists in that order. Empty
+// for any other offer, which then shows no button. It fills the picker
+// and never confirms for the player.
+export function altCostChooseForMe(
+  offer: AlternativeCostView | undefined,
+  optionIDs: readonly string[],
+): string[] {
+  if (!offer?.pay_ordered) return [];
+  const n = altCostPayCount(offer);
+  return optionIDs.length >= n ? optionIDs.slice(0, n) : [];
+}
+
 // altCostPayCount is how many cards the offer's card-shaped half
 // demands. One for every S28 shape — Force of Will pitches a card,
 // Daze bounces an Island — and N for S29's escape, whose cost is

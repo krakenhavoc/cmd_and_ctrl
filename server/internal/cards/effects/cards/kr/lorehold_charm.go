@@ -34,9 +34,9 @@ func init() {
 			effects.ModeDoing("Each opponent sacrifices a nontoken artifact of their choice.", nil,
 				func(_ *game.StackItem, ctx *effects.Context, _ int) error {
 					return effects.EachPlayerSacrifices{
-						ExceptController: true,
-						Match:            effects.And(effects.Artifact(), effects.Not(effects.IsTokenPredicate())),
-						Label:            "a nontoken artifact",
+						OpponentsOnly: true,
+						Match:         effects.And(effects.Artifact(), effects.Not(effects.IsTokenPredicate())),
+						Label:         "a nontoken artifact",
 					}.Apply(ctx)
 				}),
 			effects.ModeDoing("Return target artifact or creature card with mana value 2 or less from your graveyard to the battlefield.",

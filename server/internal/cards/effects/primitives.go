@@ -1676,6 +1676,13 @@ type EachPlayerSacrifices struct {
 	// Fleshbag Marauder ("each player", you included).
 	ExceptController bool
 
+	// OpponentsOnly is "each opponent sacrifices": the controller and
+	// every player who isn't their opponent are skipped (CR 102.3, a
+	// teammate at a Two-Headed Giant or Emperor table is not an opponent;
+	// ADR 0248 §6, #9940). At a free-for-all table it asks the same
+	// players ExceptController does. It implies ExceptController.
+	OpponentsOnly bool
+
 	// Match narrows what may be chosen. Nil means any permanent.
 	Match CardPredicate
 
@@ -1717,6 +1724,15 @@ func (e EachPlayerSacrifices) Apply(ctx *Context) error {
 	label := e.Label
 	if label == "" {
 		label = "a permanent"
+	}
+	if e.OpponentsOnly {
+		// The collector asks them in APNAP order whatever order they come in.
+		opponents := OpponentsInTurnOrder(ctx.Game, ctx.Controller())
+		if !e.Keyed.Run.Valid() {
+			ctx.Game.PlayersSacrificeForEffect(ctx.Source(), opponents, spec, "Sacrifice "+label)
+			return nil
+		}
+		return ctx.Game.PlayersSacrificeThenKeyedForEffect(ctx.Source(), opponents, spec, "Sacrifice "+label, e.Keyed.Run, ctx.RunData(nil))
 	}
 	if !e.Keyed.Run.Valid() {
 		ctx.Game.EachPlayerSacrificesForEffect(ctx.Source(), except, spec, "Sacrifice "+label)

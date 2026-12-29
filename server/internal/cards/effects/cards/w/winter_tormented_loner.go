@@ -64,7 +64,7 @@ func winterGraveyardCount(g *game.Game, player uuid.UUID) int {
 // their choice".
 var winterEdictBody = game.ReflexiveBody("winter-tormented-loner/edict",
 	effects.SimpleBody(func(g *game.Game, item *game.StackItem) error {
-		return effects.EachPlayerSacrifices{ExceptController: true, Match: effects.Creature(), Label: "a creature"}.Apply(effects.NewContext(g, item))
+		return effects.EachPlayerSacrifices{OpponentsOnly: true, Match: effects.Creature(), Label: "a creature"}.Apply(effects.NewContext(g, item))
 	}), nil)
 
 // winterMaySacrifice offers the sacrifice; a decline (or nothing to

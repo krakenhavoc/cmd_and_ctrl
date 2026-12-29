@@ -29,7 +29,7 @@ func init() {
 		Purpose:       game.Purpose{Answers: game.AnswerRemove},
 		OptionalCosts: []game.AdditionalCost{effects.OptionalCollectEvidence(6)},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
-			edict := effects.EachPlayerSacrifices{ExceptController: true, Match: effects.Creature(), Label: "a creature"}
+			edict := effects.EachPlayerSacrifices{OpponentsOnly: true, Match: effects.Creature(), Label: "a creature"}
 			if ctx.EvidenceCollected() {
 				edict.Match = effects.GreatestPowerYouControl()
 				edict.Label = "a creature with the greatest power among creatures you control"

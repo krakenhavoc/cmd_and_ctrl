@@ -2,6 +2,8 @@ import { describe, it, expect } from "vitest";
 import { get } from "svelte/store";
 
 import {
+  altCostChooseForMe,
+  altCostPayCards,
   altCostPayCount,
   altCostPayOptions,
   altCostSacrificeClause,
@@ -414,5 +416,42 @@ describe("harmonize's optional tap", () => {
     const offer = alternativeCostByKey(fire, "harmonize");
     expect(offer?.reduces_by_power).toBe(true);
     expect(offer?.tap_prices?.giant).toEqual({ power: 5, price: "{R}{R}" });
+  });
+});
+
+// #9889: escape's options are shown in the server's order (the engine's
+// payment order), and Choose for me takes the first N of them only on an
+// offer the server marks `pay_ordered`.
+describe("altCostPayCards and altCostChooseForMe", () => {
+  const offer = {
+    key: "escape",
+    pay_options: { cards: ["land", "dead", "fb"], min: 2, max: 2 },
+    pay_ordered: true,
+  };
+  const pool = [
+    card({ instance_id: "fb" }),
+    card({ instance_id: "dead" }),
+    card({ instance_id: "land" }),
+  ];
+
+  it("lists the options in the server's order, not the zone's", () => {
+    expect(altCostPayCards(offer, pool).map((c) => c.instance_id)).toEqual(["land", "dead", "fb"]);
+  });
+
+  it("drops an option with no card in view, and is empty for an offer that charges no cards", () => {
+    expect(altCostPayCards(offer, pool.slice(0, 2)).map((c) => c.instance_id)).toEqual([
+      "dead",
+      "fb",
+    ]);
+    expect(altCostPayCards({ key: "overload" }, pool)).toEqual([]);
+  });
+
+  it("Choose for me takes the first N on a pay_ordered offer, and nothing otherwise", () => {
+    expect(altCostChooseForMe(offer, ["land", "dead", "fb"])).toEqual(["land", "dead"]);
+    expect(altCostChooseForMe({ ...offer, pay_ordered: false }, ["land", "dead", "fb"])).toEqual(
+      [],
+    );
+    expect(altCostChooseForMe(offer, ["land"])).toEqual([]);
+    expect(altCostChooseForMe(undefined, ["land"])).toEqual([]);
   });
 });

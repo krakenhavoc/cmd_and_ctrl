@@ -32,10 +32,10 @@ func init() {
 			effects.TriggerEdictOf(game.EdictOpponents, effects.WhenThisEnters("Momentum Breaker — each opponent sacrifices a creature or Vehicle; each who can't discards a card",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.EachPlayerSacrifices{
-						ExceptController: true,
-						Match:            effects.Or(effects.Creature(), effects.OfSubtype("Vehicle")),
-						Label:            "a creature or Vehicle",
-						Keyed:            momentumBreakerEdicted,
+						OpponentsOnly: true,
+						Match:         effects.Or(effects.Creature(), effects.OfSubtype("Vehicle")),
+						Label:         "a creature or Vehicle",
+						Keyed:         momentumBreakerEdicted,
 					}.Apply(effects.NewContext(g, item))
 				})),
 		},

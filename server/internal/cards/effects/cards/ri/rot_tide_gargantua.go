@@ -34,5 +34,5 @@ func init() {
 // each opponent sacrifices a creature of their choice." An on-disk key:
 // never renamed, never reused.
 var rotTideGargantuaEdictBody = game.ReflexiveBody("rot-tide-gargantua/edict", effects.SimpleBody(func(g *game.Game, item *game.StackItem) error {
-	return effects.EachPlayerSacrifices{ExceptController: true, Match: effects.Creature(), Label: "a creature"}.Apply(effects.NewContext(g, item))
+	return effects.EachPlayerSacrifices{OpponentsOnly: true, Match: effects.Creature(), Label: "a creature"}.Apply(effects.NewContext(g, item))
 }), nil)

@@ -48,8 +48,12 @@
   // types among them") is the same any-number pick, ready once the card
   // types among the picks (`pay_card_types`, the server's count) reach the
   // N, with the running count and each card's types shown.
+  //
+  // #9889: an offer whose options come in the engine's payment order
+  // (`pay_ordered`, escape's graveyard exile) is listed in that order,
+  // cards with a graveyard use last, and has "Choose for me".
   import type { AlternativeCostView, CardView } from "../../protocol";
-  import { altCostPayCount, altCostPayCountIsX } from "../../targeting";
+  import { altCostChooseForMe, altCostPayCount, altCostPayCountIsX } from "../../targeting";
   import { canFillEachOf, fillsEachOf } from "../../sacrificeCost";
   import { cardTypesAmong, exileCostManaValueTotal } from "../../exileCost";
   import { cancelAction, confirmAction } from "../../dock";
@@ -155,6 +159,16 @@
     chosen = [...chosen, instanceID];
   }
 
+  // #9889: escape's "exile N other cards from your graveyard" lists its
+  // options in the engine's payment order (`pay_ordered`), so "Choose for
+  // me" fills in the first N, as delve's picker does. It never confirms.
+  const forMe = $derived(
+    altCostChooseForMe(
+      offer ?? undefined,
+      options.map((c) => c.instance_id),
+    ),
+  );
+
   function confirm(): void {
     if (!ready) return;
     onConfirm(chosen);
@@ -168,7 +182,12 @@
     width={560}
     sheetKey={`altpay:${card.instance_id}:${offer.key}`}
     primary={confirmAction(verb, confirm, { disabled: !ready })}
-    secondary={[cancelAction(onCancel)]}
+    secondary={[
+      ...(forMe.length > 0
+        ? [{ id: "choose-for-me", label: "Choose for me", onPress: () => (chosen = [...forMe]) }]
+        : []),
+      cancelAction(onCancel),
+    ]}
   >
     <p class="prompt-hint">
       {offer.label ?? offer.key}. Choose {offer.pay_label ?? "a card"}{purpose}.
