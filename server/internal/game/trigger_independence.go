@@ -900,6 +900,18 @@ const (
 	// the guarded steps alone. It reads the source as
 	// FootprintCondOwnResolutions does.
 	FootprintCondOwnResolutionsAtMost FootprintCond = "own_resolutions_at_most"
+	// FootprintCondOnceEachTurn: the item's source's controller has not
+	// yet taken the item's once-each-turn action this turn (CR 603.2h's
+	// "Do this only once each turn": Nykthos Paragon, #9977). The steps
+	// after it are what the item does while the tally is unset; the item
+	// writes the tally as it takes them. The tally is the engine's
+	// per-object one (Game.InstructionDoneThisTurn), keyed on the object
+	// the item came from and its stack label, so only another item of
+	// the same row of the same object reads or writes it: two of those in
+	// one batch tie (onceEachTurnTieLocked), and one beside other items
+	// reads nothing they can change. A tally already set makes the item
+	// do nothing in every order, which the described steps overstate.
+	FootprintCondOnceEachTurn FootprintCond = "once_each_turn"
 	// FootprintCondAttacked: the item's controller declared an attacker
 	// this turn (raid: Fire Nation Raider).
 	FootprintCondAttacked FootprintCond = "attacked"
@@ -1581,6 +1593,10 @@ type triggerAccess struct {
 	// N: the item is described only while every item of its row in the
 	// batch resolves within the first N this turn (#8534). Zero: none.
 	ownResolutionsAtMost int
+	// onceEachTurn is set by a FootprintCondOnceEachTurn step: the item
+	// reads and writes its row's once-each-turn tally on its source
+	// object (#9977).
+	onceEachTurn bool
 	// boardReads is set when the item's intervening "if" reads the
 	// battlefield (FootprintCondBoard): another item that changes a
 	// permanent, puts one onto or off the battlefield, or changes what a
@@ -2417,6 +2433,9 @@ func (g *Game) triggerOrderConflictLocked(items []*StackItem) triggerOrderWhy {
 	if i, past := g.ownResolutionsPastLocked(items, accs); past {
 		return triggerOrderWhy{reason: TriggerOrderReasonUndescribed, card: g.whyCardNameLocked(items[i].SourceCardID)}
 	}
+	if i, tie := onceEachTurnTie(items, accs); tie {
+		return triggerOrderWhy{reason: TriggerOrderReasonCondition, card: g.whyCardNameLocked(items[i].SourceCardID), counts: "its once-each-turn use"}
+	}
 	if id, taken := g.lastCounterTakenLocked(accs); taken {
 		return triggerOrderWhy{reason: TriggerOrderReasonRules, card: g.whyCardNameLocked(id)}
 	}
@@ -3000,7 +3019,14 @@ func plusCounterOnlyAccess(a *triggerAccess) bool {
 		return false
 	}
 	for _, s := range a.steps {
-		if !plusCounterSteps[s.Kind] || s.Counter != CounterPlusOne || s.N <= 0 {
+		if s.Kind == FootprintCondition && s.Cond == FootprintCondOnceEachTurn {
+			// The turn's tally decides whether the counters go on or
+			// nothing happens (#9977); nothing commutes with anything.
+			continue
+		}
+		// An amount from the event was read as at least 1
+		// (addFootprintStepLocked) and kept unsettled in steps.
+		if !plusCounterSteps[s.Kind] || s.Counter != CounterPlusOne || (s.N <= 0 && !s.AmountFromEvent) {
 			return false
 		}
 	}
@@ -3328,6 +3354,8 @@ func (g *Game) addConditionReadLocked(a *triggerAccess, t *StackItem, s Footprin
 		}
 		a.reads[t.SourceCardID] = true
 		a.ownResolutionsAtMost = s.N
+	case FootprintCondOnceEachTurn:
+		a.onceEachTurn = true
 	default:
 		return false
 	}
@@ -3493,6 +3521,11 @@ func (g *Game) identicalBatchOrderShowsLocked(items []*StackItem, mode TriggerOr
 	}
 	if id, differ := thresholdAmountsDiffer(items, accs); differ {
 		return triggerOrderWhy{reason: TriggerOrderReasonObjectTie, card: g.whyCardNameLocked(id), both: true}, true
+	}
+	// Two of one Nykthos Paragon's triggers after gains of different sizes:
+	// the first to resolve takes the turn's counters (#9977).
+	if i, tie := onceEachTurnTie(items, accs); tie {
+		return triggerOrderWhy{reason: TriggerOrderReasonCondition, card: g.whyCardNameLocked(items[i].SourceCardID), counts: "its once-each-turn use"}, true
 	}
 	// Star (trig127): copies of one trigger aimed at different players.
 	if w, shows := g.starDepartureOrderLocked(items, accs); shows {
@@ -5471,7 +5504,7 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		// interchangeableItems compares, and a count of the row's own
 		// resolutions reads nothing of the event (#8534); any other may
 		// read the event.
-		a.ownReads = a.ownReads || (s.Cond != FootprintCondSourceSize && s.Cond != FootprintCondOwnResolutions && s.Cond != FootprintCondOwnResolutionsAtMost)
+		a.ownReads = a.ownReads || (s.Cond != FootprintCondSourceSize && s.Cond != FootprintCondOwnResolutions && s.Cond != FootprintCondOwnResolutionsAtMost && s.Cond != FootprintCondOnceEachTurn)
 		return g.addConditionReadLocked(a, t, s)
 	case FootprintKeywordOnSubject:
 		// The object that entered, from the triggering event. No entry,
