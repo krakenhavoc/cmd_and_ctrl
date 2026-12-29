@@ -5631,6 +5631,7 @@
       position={savedStackPosition(view, viewerID)}
       onSave={isSpectator ? undefined : (pos) => saveStackPosition(view.id, pos)}
       onReset={isSpectator ? undefined : () => clearStackPosition(view.id)}
+      runControls={!isSpectator}
     />
   {/if}
   <!-- ADR 0111 §4 / §10 (PR 4): the attention strip is `region
@@ -5660,6 +5661,7 @@
         position={savedStackPosition(view, viewerID)}
         onSave={isSpectator ? undefined : (pos) => saveStackPosition(view.id, pos)}
         onReset={isSpectator ? undefined : () => clearStackPosition(view.id)}
+        runControls={!isSpectator}
       />
     {/if}
     {@render attention?.()}
