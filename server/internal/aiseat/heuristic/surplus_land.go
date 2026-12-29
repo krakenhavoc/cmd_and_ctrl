@@ -23,7 +23,13 @@ func (st *state) landsCoverCap(cfg Config, c *protocol.CardView, sources int) bo
 	if !cfg.LandFloorCountsHand {
 		return false
 	}
-	n := sources
+	return sources+st.handSourcesBesides(cfg, c, sources) >= cfg.RampWantCap
+}
+
+// handSourcesBesides counts the mana sources in the bot's hand other than
+// c: its lands, and with Config.RockCoversLand a rock its sources cast.
+func (st *state) handSourcesBesides(cfg Config, c *protocol.CardView, sources int) int {
+	n := 0
 	for _, h := range st.seatHand() {
 		switch {
 		case h.InstanceID == c.InstanceID:
@@ -35,7 +41,7 @@ func (st *state) landsCoverCap(cfg Config, c *protocol.CardView, sources int) bo
 			n++
 		}
 	}
-	return n >= cfg.RampWantCap
+	return n
 }
 
 // castableRock reports whether hand card h is a mana rock (a noncreature,

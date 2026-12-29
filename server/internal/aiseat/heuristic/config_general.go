@@ -136,6 +136,15 @@ type GeneralConfig struct {
 	// line, lethal line or lethal attack at them. On in DefaultConfig; off
 	// in BaselineConfig and the arena's `heuristic-without:StarSparesAllies`.
 	StarSparesAllies bool
+	// EmperorDeployByNeed sends an emperor's deploy (CR 804.2) to the
+	// general who needs it most (emperor_flank.go, judged122, #9792): the one
+	// whose opponents beside it bring the most power against its own,
+	// the lower life on a tie. Before, the first general the moves listed
+	// got every creature, and the other flank's general, unarmed, died
+	// first and left the emperor open (CR 809.3c). Needs EmperorAware.
+	// On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:EmperorDeployByNeed`.
+	EmperorDeployByNeed bool
 	// TeamLosses, with TeamAware, prices what a move costs the bot's
 	// teammate as a cost to the bot (team_losses.go, data119): removal,
 	// damage, a "you may destroy", a harmful counter and a shrink until
@@ -766,6 +775,7 @@ func generalDefaults(c *GeneralConfig) {
 	c.EmperorSweepRange = true
 	c.StarKingmakerSeat = true
 	c.StarSparesAllies = true
+	c.EmperorDeployByNeed = true
 	// data119: and the teammate's losses are the bot's.
 	c.TeamLosses = true
 	// #8643: and so are those its own triggers cause.
@@ -905,6 +915,7 @@ func generalBaseline(c *GeneralConfig) {
 	c.EmperorSweepRange = false
 	c.StarKingmakerSeat = false
 	c.StarSparesAllies = false
+	c.EmperorDeployByNeed = false
 	c.TeamLosses = false
 	c.TeamTriggerLosses = false
 	c.TeamMassGoad = false

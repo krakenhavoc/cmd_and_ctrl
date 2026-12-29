@@ -274,14 +274,15 @@ func rogueGranter(id string) protocol.CardView {
 // TestUnblockableGrantIsWorthItsAttackBeforeCombat: the bot's 3/3 can
 // attack, and the opponent's untapped 4/4 would block it. "Can't be
 // blocked this turn" before attacks is three damage through, so the bot
-// makes the grant in its first main phase. With the evasion pricing off,
+// makes the grant in the beginning of combat (its first main phase holds
+// it for there, #9784). With the evasion pricing off,
 // or with nothing that could block, it is worth nothing.
 func TestUnblockableGrantIsWorthItsAttackBeforeCombat(t *testing.T) {
 	src, mine := cardID(1), cardID(3)
 	walled := withBattlefield(append(twoPlains(), rogueGranter(src), creature(mine, 0, "Bear", 3, 3),
 		creature(cardID(2), 1, "Their Wall", 4, 4))...)
 	moves := []legal.Move{passMove(0), grantMove(t, src, mine)}
-	v := newView([]protocol.PlayerView{newSeat(0), newSeat(1)}, walled, withTurn(3, 0, "precombat_main"))
+	v := newView([]protocol.PlayerView{newSeat(0), newSeat(1)}, walled, withTurn(3, 0, "begin_combat"))
 	if i, why := decideOn(t, heuristic.New(), v, moves...); i != 1 {
 		t.Errorf("picked %d (%s), want the grant on the creature about to attack", i, why)
 	}
@@ -290,7 +291,7 @@ func TestUnblockableGrantIsWorthItsAttackBeforeCombat(t *testing.T) {
 		t.Errorf("with PriceEvasionGrants off the grant is meant to be worth nothing before combat: %s", why)
 	}
 	open := newView([]protocol.PlayerView{newSeat(0), newSeat(1)},
-		withBattlefield(append(twoPlains(), rogueGranter(src), creature(mine, 0, "Bear", 3, 3))...), withTurn(3, 0, "precombat_main"))
+		withBattlefield(append(twoPlains(), rogueGranter(src), creature(mine, 0, "Bear", 3, 3))...), withTurn(3, 0, "begin_combat"))
 	if i, why := decideOn(t, heuristic.New(), open, moves...); i != 0 {
 		t.Errorf("the bot made a creature unblockable with nothing to block it: %s", why)
 	}

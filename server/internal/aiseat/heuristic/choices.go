@@ -842,7 +842,8 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 			// return of the card itself is read; the draw keeps its
 			// price.
 			plain := func(id string) *protocol.CardView { return withoutRows(lookup(id)) }
-			v := st.surveilValue(p.cfg, cp.Graveyard, plain)
+			// #9814 (look_lands_fill.go): and the lands it keeps on top.
+			v := st.surveilValue(p.cfg, cp.Graveyard, plain, p.lookSurplus(st, ch, cp.Graveyard))
 			if ch != nil {
 				// #7331: and a creature a free return brings back
 				// (binned_returns.go), or a card that returns itself
@@ -867,9 +868,11 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 		// Bottom what the bot does not want. Everything not named in
 		// Bottom stays on top in the order offered.
 		var v float64
+		// #9814 (look_lands_fill.go): and the lands it keeps on top.
+		surplus := p.lookSurplus(st, ch, cp.Bottom)
 		for _, id := range cp.Bottom {
 			// #3615: priced as the next draw (scry_value.go).
-			v += p.cfg.ScryKeep - st.drawValue(p.cfg, lookup(id))
+			v += st.lookAwayValue(p.cfg, lookup(id), surplus)
 		}
 		// #9141: and the card the kept order draws next (scry_rank.go).
 		v += p.scryTopValue(st, cp.TopOrder, lookup)

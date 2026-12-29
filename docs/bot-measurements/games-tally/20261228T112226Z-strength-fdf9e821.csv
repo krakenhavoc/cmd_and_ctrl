@@ -1,0 +1,2 @@
+date,tool,rev,table,seats,games,estimate,note
+2026-12-28T11:22:26Z,strength,feat/bot-r11-bot282-1@a6f7cf290aec,curated,4,48,0,heuristic vs heuristic-without:TapDrawCreaturesWait+EvasionGrantsWaitForCombat

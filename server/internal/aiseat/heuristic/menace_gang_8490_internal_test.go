@@ -35,7 +35,7 @@ func TestMenaceGangJoinsASecondBlocker(t *testing.T) {
 		if !hasKeyword(menace, "menace") {
 			t.Fatal("Satya has no menace in the swing")
 		}
-		gang := p.anchoredGang(st, def, menace, sowers, on)
+		gang := p.anchoredGang(st, def, menace, sowers, on, false)
 		if on && len(gang) != 2 {
 			t.Errorf("on: gang %v, want both Sowers", gang)
 		}

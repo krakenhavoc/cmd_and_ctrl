@@ -55,7 +55,7 @@ func (p *Policy) wideGangs(st *state, def *SeatEval, swing, unpumped, blockers [
 		}
 		// #8490 (Config.MenaceGangJoins): a menace attacker one blocker
 		// kills gets a second.
-		gang := p.anchoredGang(st, def, a, free, p.cfg.MenaceGangJoins)
+		gang := p.anchoredGang(st, def, a, free, p.cfg.MenaceGangJoins, p.cfg.GangWithoutSurvivor)
 		if len(gang) < 2 {
 			// One blocker alone is the one-to-one matching's.
 			continue

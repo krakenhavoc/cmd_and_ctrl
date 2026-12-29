@@ -9,7 +9,9 @@ import (
 )
 
 // grant_reach_test.go is Config.GrantsNeedAnAttack, from the endgame1
-// games: an attack grant bought for a creature that cannot attack.
+// games: an attack grant bought for a creature that cannot attack. The
+// windows are the beginning of combat, where an evasion grant is made
+// (Config.EvasionGrantsWaitForCombat, #9784).
 
 func grantsAnywhere() *heuristic.Policy {
 	return withConfig(func(c *heuristic.Config) { c.GrantsNeedAnAttack = false })
@@ -25,7 +27,7 @@ func TestTheBotDoesNotTapASovereignToMakeItselfUnblockable(t *testing.T) {
 		Purpose: &protocol.PurposeView{Targets: &[]protocol.TargetPurposeView{{Slot: 0, UntilEndOfTurn: "benefit", Pump: &protocol.PumpView{CantBeBlocked: true}}}},
 	}}
 	v := newView([]protocol.PlayerView{newSeat(0), newSeat(1, withLife(9))},
-		withBattlefield(sov, creature(cardID(2), 1, "Their Wall", 4, 4)), withTurn(8, 0, "precombat_main"))
+		withBattlefield(sov, creature(cardID(2), 1, "Their Wall", 4, 4)), withTurn(8, 0, "begin_combat"))
 	moves := []legal.Move{passMove(0), activateMove(t, 0, sov.InstanceID, "Merfolk Sovereign: unblockable targeting Merfolk Sovereign", &legal.MoveCost{}, cardTarget(sov.InstanceID))}
 	if i, why := decideOn(t, heuristic.New(), v, moves...); i != 0 {
 		t.Errorf("picked %d (%s), want the pass: the {T} taps the Sovereign it makes unblockable", i, why)
@@ -43,7 +45,7 @@ func TestTheBotDoesNotMakeABarredCreatureUnblockable(t *testing.T) {
 	bear.AttackTargetRestrictions = []protocol.AttackTargetRestrictionView{{Player: seatID(1).String(), Planeswalkers: true, Source: "Orzhov Advokist"}}
 	v := newView([]protocol.PlayerView{newSeat(0), newSeat(1)},
 		withBattlefield(append(twoPlains(), rogueGranter(src), bear, creature(cardID(2), 1, "Their Wall", 4, 4))...),
-		withTurn(21, 0, "precombat_main"))
+		withTurn(21, 0, "begin_combat"))
 	moves := []legal.Move{passMove(0), grantMove(t, src, mine)}
 	if i, why := decideOn(t, heuristic.New(), v, moves...); i != 0 {
 		t.Errorf("picked %d (%s), want the pass: the creature can't attack the one opponent", i, why)
@@ -71,7 +73,7 @@ func TestTheBotDoesNotBuyAGrantItsAttackTaxThenBlocks(t *testing.T) {
 		return newView([]protocol.PlayerView{newSeat(0), newSeat(1)},
 			withBattlefield(append(lands, rogueGranter(src), creature(mine, 0, "Bear", 3, 3),
 				creature(cardID(2), 1, "Their Wall", 4, 4), taxer(cardID(4)))...),
-			withTurn(15, 0, "precombat_main"))
+			withTurn(15, 0, "begin_combat"))
 	}
 	moves := []legal.Move{passMove(0), grantMove(t, src, mine)}
 	poor := board(twoPlains())

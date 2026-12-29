@@ -211,6 +211,11 @@ func (st *state) handKeepValue(cfg Config, c *protocol.CardView) float64 {
 		// after the bot has tapped out, and kept a 25th land over a
 		// spell (scry_value.go reads the next draw the same way).
 		base = st.landWantedValue(cfg, sources)
+		if cfg.LandWantCountsHand && cfg.LandFloorCountsHand {
+			// #9729 (surplus_land.go): and by the other sources in hand,
+			// which come down before it.
+			base = st.landWantedValue(cfg, sources+st.handSourcesBesides(cfg, c, sources))
+		}
 	}
 	v := max(base, st.landKeepValue(cfg, c, sources))
 	if sources < cfg.RampWantCap && !st.landsCoverCap(cfg, c, sources) && !st.spareLandDrop(cfg, c, sources) {

@@ -550,6 +550,14 @@ type LethalConfig struct {
 	// off (the baseline and `heuristic-without:WideGangBeforeBlocks`) the
 	// one-to-one blocks always go first.
 	WideGangBeforeBlocks bool
+	// GangWithoutSurvivor lets WideFindsGangKill's model of the defender
+	// block an attacker with a gang in which every blocker dies to it
+	// alone: three 2/2 tokens on a 2/4 commander, one of them lost
+	// (gang_without_survivor.go, #9786). The race's model is unchanged.
+	// On in DefaultConfig; off (the baseline and
+	// `heuristic-without:GangWithoutSurvivor`) a gang needs a blocker that
+	// lives through the attacker's damage.
+	GangWithoutSurvivor bool
 	// AssignSeparateKills declares the attackers no blocker can stop as
 	// the assignment that kills the most seats this turn, when that is two
 	// or more (lethal_assign.go, #3615 judged99): three flying Demons of 29,
@@ -583,6 +591,12 @@ type LethalConfig struct {
 	CastSetsUpKill bool
 	// SetUpKillBonus is what such a cast adds.
 	SetUpKillBonus float64
+	// NextKillFirst keeps NextKillBonus off a seat that an opponent taking
+	// a turn before the bot's next can already finish once this attack
+	// lands: that kill is the other seat's, not the bot's
+	// (attack_next_kill_first.go, #9813). On in DefaultConfig; off in
+	// BaselineConfig and `heuristic-without:NextKillFirst`.
+	NextKillFirst bool
 	// CommanderTrackFocus keeps the bot's commander hitting the open seat
 	// that already carries its damage: the attacker's focus bonus goes to
 	// the open seat needing the fewest of its hits, and a hit at a seat
@@ -773,6 +787,8 @@ func lethalDefaults(c *LethalConfig) {
 	c.WideFindsGangKill = true
 	// #8497: and makes them before a cheap one-to-one block.
 	c.WideGangBeforeBlocks = true
+	// data143: and gangs whose every member dies to the attacker alone.
+	c.GangWithoutSurvivor = true
 	c.AssignSeparateKills = true
 	// #7381: an attack trigger's token copy whose entry kills a seat.
 	c.AttackCopyKill = true
@@ -783,6 +799,8 @@ func lethalDefaults(c *LethalConfig) {
 	// #9879: and the creature cast that completes it.
 	c.CastSetsUpKill = true
 	c.SetUpKillBonus = 6.0
+	// #9813: and not a kill another seat takes first.
+	c.NextKillFirst = true
 	// #8551: the commander keeps hitting the seat with its damage.
 	c.CommanderTrackFocus = true
 	c.CommanderTrackHits = 6
@@ -804,11 +822,13 @@ func lethalBaseline(c *LethalConfig) {
 	c.OwedJoinsKill = false
 	c.WideFindsGangKill = false
 	c.WideGangBeforeBlocks = false
+	c.GangWithoutSurvivor = false
 	c.AssignSeparateKills = false
 	c.AttackCopyKill = false
 	c.SwingAtLethalBurn = false
 	c.AttackTowardKill = false
 	c.CastSetsUpKill = false
+	c.NextKillFirst = false
 	c.CommanderTrackFocus = false
 	c.PunisherKill = false
 	c.PriceFinishers = false

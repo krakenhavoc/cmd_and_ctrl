@@ -12,11 +12,12 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 // below ScryKeep goes (scry_value.go).
 
 // surveilValue prices one surveil answer by the cards it puts into the
-// graveyard.
-func (st *state) surveilValue(cfg Config, graveyard []string, lookup func(string) *protocol.CardView) float64 {
+// graveyard; surplus prices a land among them as a late one, the answer
+// keeping the lands the hand needs on top (#9814, look_lands_fill.go).
+func (st *state) surveilValue(cfg Config, graveyard []string, lookup func(string) *protocol.CardView, surplus bool) float64 {
 	var v float64
 	for _, id := range graveyard {
-		v += cfg.ScryKeep - st.drawValue(cfg, lookup(id))
+		v += st.lookAwayValue(cfg, lookup(id), surplus)
 	}
 	return v
 }

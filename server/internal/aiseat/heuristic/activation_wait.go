@@ -48,7 +48,11 @@ import (
 
 // ActivationsWaitOffTurn's effect clauses: a card-flow row's effect is a
 // run of these sentences and nothing else.
-var cardFlowClause = regexp.MustCompile(`^(?:(?:you |each player )?(?:scry|surveil) (?:\d+|x)|(?:you |each player )?draws? (?:a card|\w+ cards))$`)
+//
+// #9785 (tap_draw_wait.go): "you and target opponent each draw a card"
+// (Loran of the Third Path) is card flow too. waitsOffTurn still leaves
+// out every row with a target.
+var cardFlowClause = regexp.MustCompile(`^(?:(?:you |each player )?(?:scry|surveil) (?:\d+|x)|(?:you |each player |you and target (?:opponent|player) each )?draws? (?:a card|\w+ cards))$`)
 
 // cardFlowEffect reports whether row's effect, the text after its cost,
 // only scries, surveils or draws.

@@ -989,6 +989,26 @@ describe("the order kinds are sheets", () => {
     expect(sent[0].params).toEqual({ choice_id: "choice-1", order: ["t2", "t1"] });
   });
 
+  // #9798: an order row is the badge, then the name filling the rest, so
+  // the badges make one column down the list (the global button rule
+  // centres a button's content, and it used to centre these).
+  it("trigger_order and replacement_order: each row is badge first, then the name, left-aligned", () => {
+    for (const choice of [
+      { kind: "trigger_order", trigger_options: opts },
+      { kind: "replacement_order", replacement_options: opts },
+    ] as const) {
+      mount(snap(choice));
+      const rows = inSheet("button.prompt-opt");
+      expect(rows).toHaveLength(2);
+      for (const row of rows) {
+        expect(row.classList.contains("order-opt")).toBe(true);
+        const kids = [...row.children].map((c) => c.className.split(" ")[0]);
+        expect(kids).toEqual(["prompt-num", "order-label"]);
+      }
+      cleanup();
+    }
+  });
+
   // #6689: the game's suggested order is placed when the prompt opens.
   it("trigger_order: opens on the suggested order, one click accepts it", () => {
     const { sent } = mount(
@@ -1059,6 +1079,13 @@ describe("the order kinds are sheets", () => {
       inSheet("li.trigger-run").map((li) =>
         (li.querySelector(".prompt-opt")!.textContent ?? "").replace(/\s+/g, " ").trim(),
       );
+
+    it("a grouped row's toggle is an order row too (#9798)", () => {
+      grouped();
+      for (const li of inSheet("li.trigger-run")) {
+        expect(li.querySelector(".prompt-opt")!.classList.contains("order-opt")).toBe(true);
+      }
+    });
 
     it("shows one row per run of identical triggers, with a count", () => {
       grouped();
