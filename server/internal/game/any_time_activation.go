@@ -76,6 +76,11 @@ func (g *Game) ActivateAnyTime(playerID, cardID uuid.UUID, index int, params Act
 	if !g.anyTimeRowLocked(cardID, index, params.Ref) {
 		return ErrNotAnyTime
 	}
+	// #9885: an AnyTime row needs no priority, but it still uses the
+	// stack, and the waiting triggers go on it first (CR 117.5).
+	if err := g.refuseWhileTriggersWaitLocked(); err != nil {
+		return err
+	}
 	_, from := g.findCardAndZoneLocked(cardID)
 	if err := g.activateCatalogAbilityLocked(playerID, cardID, index, params); err != nil {
 		return err
