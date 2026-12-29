@@ -1293,6 +1293,15 @@ type enumerator struct {
 	// keepSwapped counts the lock lists it derived.
 	noKeepSwap  bool
 	keepSwapped int
+	// noKeepInert turns off the reuse of a lock list across payments that
+	// differ only in permanents the payment can't use (#9830,
+	// keepLocksByInert), for the test that compares the two; keepInert
+	// counts the lock lists it reused. othersMana caches, once per pass,
+	// whether a mana ability of the seat taps or sacrifices another
+	// permanent: 0 not asked yet, 1 yes, 2 no.
+	noKeepInert bool
+	keepInert   int
+	othersMana  int8
 	// cheapMana is the pass's answer to "can no plan for the seat spend a
 	// dear source?" (#9916, game.ManaSourcesAllCheapForEffect), asked once
 	// on first use by paymentDear: 0 not asked yet, 1 yes, 2 no.

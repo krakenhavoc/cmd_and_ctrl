@@ -10981,3 +10981,197 @@ Fisher's Talent's level-gated rows aren't declared: the conformance probe can't 
   one Treasure and no Squirrel, and the opponent loses 1. Under my own control it still asks and adds a Squirrel.
 
 **Back-out.** Dropping the field from the rows brings the prompts back.
+
+## Amendment 2026-12-29 (hundred and thirty-eighth) — "Do this only once each turn" declares its tally (#9977) · Accepted · S75
+
+The hundred and thirty-first amendment left Nykthos Paragon asking beside Ajani's Pridemate: *"Whenever you gain life,
+you may put that many +1/+1 counters on each creature you control. Do this only once each turn."* Its body was a
+closure that read and wrote a per-turn tally, so no footprint described it.
+
+1. **`FootprintCondOnceEachTurn`.** A condition step: the item's source's controller has not yet taken the item's
+   once-each-turn action this turn (CR 603.2h). The steps after it are what the item does while the tally is unset,
+   and the item writes the tally as it takes them. The tally is the engine's per-object one
+   (`Game.InstructionDoneThisTurn`), keyed on the object the item came from, so only another item of the same row of
+   the same object reads or writes it. The step adds no object read and doesn't set `ownReads`.
+2. **Two items of the row tie** (`onceEachTurnTie`). Two items of one row of one object in a batch ask, as a
+   `condition` reason ("Nykthos Paragon's trigger counts its once-each-turn use as it resolves…"), when their events
+   carry different amounts or either reads its own event. Two that are the same take the same action whichever
+   resolves first, so they don't ask. The tie is read for a mixed batch and for an identical one
+   (`identicalBatchOrderShowsLocked`), which before this skipped two Paragon triggers from gains of 3 and 2.
+3. **A tally already set** makes the item do nothing in every order. The described steps overstate it, which only
+   costs a prompt.
+4. **Plus-counter batches.** `plusCounterOnlyAccess` passes over a `FootprintCondOnceEachTurn` step (doing nothing
+   commutes with anything) and accepts a counter step whose amount is `AmountFromEvent` (read as at least 1). So the
+   Paragon's counters on Ajani's Pridemate commute with the Pridemate's own counter.
+5. **Steps.** `effects.OnceEachTurn{Done, Then}` declares the condition and then each `Then` step.
+   `CounterOnEachCreatureYouControl.ThatMany` is "that many" counters, the event's amount (`AmountFromEvent`). The
+   "you may" stays the row's `OptionalPrompt` (CR 603.5): a "no" never reaches the step and leaves the tally alone,
+   as before. Nykthos Paragon's body is now `Do(OnceEachTurn{…, CounterOnEachCreatureYouControl{ThatMany: true}})`;
+   its `AppliesTo` still reads the tally, so no trigger is made once the counters are down.
+
+No snapshot, wire or closure-field change.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_paragon_9977_test.go`: the Paragon beside Ajani's Pridemate after a gain of 3
+  doesn't ask, and both orders end alike (it asked on develop). Two Paragon triggers from gains of 3 and 2 ask, with
+  or without the Pridemate, and the two orders give different games. Two from gains of 2 and 2 don't ask. A second
+  gain later in the turn makes no trigger.
+- `game/once_each_turn_footprint_test.go`: the step reads nothing else, and the tie table (one item, one size, two
+  sizes, beside another row, two source objects).
+- `effects/tests/ex/footprint_conformance_once_each_turn_9977_test.go`: `OnceEachTurn` and
+  `CounterOnEachCreatureYouControl:that-many`.
+
+**Back-out.** Putting the closure back on Nykthos Paragon brings the prompt back.
+
+## Amendment 2026-12-29 (hundred and thirty-ninth) — a finality permanent beside a self-only CDA or an anthem it survives without (#10123) · Accepted · S75
+
+trig162's team audit found a finality counter (CR 122.1h) asking for batches that only pumped, drew, milled, exiled
+the top of a library or made tokens, on a board where nothing could put that permanent into a graveyard. The batch
+spared every permanent it didn't write (`sparesUntouched`), but `boardPropsLocked` reported the board `open`: some
+layer-7 static on it didn't declare what it reaches, so `staysOnBattlefieldLocked` couldn't vouch for the finality
+permanent's toughness.
+
+On the precon tables the open statics include characteristic-defining abilities that set their own source's power and
+nothing else: Smoldering Stagecoach's "power is equal to the number of instant and sorcery cards in your graveyard"
+(Quick Draw, one of the decks Dire Fleet Daredevil is in) and Nighthawk Scavenger's "1 plus the number of card types among
+cards in your opponents' graveyards" (Most Wanted). Neither declared `StaticAbility.SelfOnly`, so each was read as a
+static that might lower any permanent's toughness. So do the tribal lords of Ahoy Mateys, the deck whose Admiral Brass
+puts the finality counters on the Pirates it returns: Merrow Reejerey's "other Merfolk you control get +1/+1" and the
+like. trig162's shuffled tables weren't committed, so the 162450 board couldn't be replayed exactly; these are the
+open statics of the decks it names.
+
+A local replay names more. Six Emperor games (seeds 166050–166055) on a table of the four decks that make finality
+counters (Ahoy Mateys, Quick Draw, Revenant Recon, Death Toll) plus Most Wanted and Desert Bloom gave five finality
+refusals: Nightmare Shepherd under Dune Chanter's "are Deserts in addition to their other types" (read as a card-type
+change), twice; Demolisher Spawn, the issue's 162150 permanent, under Marshal's Anthem (a +1/+1 that declares no
+`Anthem`) and with an attachment's fixed bonus on it, twice; and Malcolm, a legend, while something entered. None of
+those is settled here (see "Still open").
+
+1. **The registry declares it** (`effects.classifySelfOnly`, run by `FileDef`). A static whose `AppliesTo` is
+   `effects.SelfOnly` itself (compared by code pointer, as `classifyKeywordBlind` and `classifyFixedPT` compare theirs)
+   applies to no object but its own source, which is what `SelfOnly` declares. The filed def's slice is copied; the
+   card file's own is untouched. Every reader of `SelfOnly` (`reachesOnlyItsSource`, `enteringToughnessStaticLocked`,
+   `boardTypeChangesLocked`, `staticReachesRuleSource`, evolve's `staticsReadByLocked`, the entry-grant and devotion
+   reads) asks only whether the static can reach another object, so the declaration is true for all of them.
+2. **Nighthawk Scavenger** declares `SelfOnly` by hand: its `AppliesTo` is its own closure.
+   `TestSelfOnlyStaticsApplyToTheirSourceOnly` holds it.
+3. **An anthem is bounded, not refused.** `boardPropsLocked` sets aside a declared anthem that gives a fixed +P/+T with
+   a toughness of 0 or more (`StaticAbility.Anthem`, CR 613.4c; `raisesToughnessOnly`) and adds its toughness to
+   `boardProps.anthemToughness`. Such a static can lower a permanent's toughness only by ceasing to apply to it, and
+   then by its own amount at most; applying to more only raises it. So `staysOnBattlefieldLocked` vouches for a
+   permanent whose toughness, less every such anthem's on the board, is still more than the damage marked on it: the
+   bound `staticReachesRuleSource` already puts on a rule source (#8616's `sturdy`). One the anthems keep alive is
+   refused, as before.
+4. **Still open, on purpose.** A static that reaches other permanents and doesn't declare a fixed amount (`FixedPT`)
+   and isn't such an anthem still opens the board: "-1/-1 for each …" can lower a finality permanent's toughness when
+   the batch changes its count. So does a static of the finality permanent's own (`ownStaticsMayKill`), a lord with a
+   finality counter included. Reading which counts a batch changes needs a declaration no static has yet. Two
+   declarations the replay points at are left out on purpose: `SubtypesOnly` on Dune Chanter's Deserts breaks
+   `TestSubtypesOnlyStaticsGiveOnlyLandTypes` (its readers take such a static to give basic land types only), and
+   `Anthem` on Marshal's Anthem changes what the bot casts first (`TestAKickedCastPutsCobraAheadOfTheLand7995`), a
+   heuristic question for another lane.
+
+No snapshot, wire or closure-field change.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_finality_open_static_10123_test.go`: Uro's pair beside Smoldering Stagecoach
+  or Nighthawk Scavenger and a 3/3 with a finality counter doesn't ask, and both orders end alike (each asked once on
+  develop). Beside Night of Souls' Betrayal it still asks. A 1/1 Merfolk with a finality counter under Merrow Reejerey doesn't ask (asked on develop); with 1 damage marked, so that the anthem keeps it alive, it asks. The Stagecoach's filed static is `SelfOnly` and its card
+  file's isn't changed; Night of Souls' Betrayal's isn't `SelfOnly`.
+
+- The replay above, on develop and on this change: the same 52 records (40 asked, 12 automatic), and the same five
+  finality refusals, since none of its five has a self-only CDA or a declared anthem as its cause.
+
+**Back-out.** Removing `classifySelfOnly` from `FileDef`, the Scavenger's declaration and the anthem skip in
+`boardPropsLocked` brings the prompts back.
+
+## Amendment 2026-12-29 (hundred and fortieth) — cumulative upkeep, echo and fading declare their steps (#9493) · Accepted · S75
+
+trig118's upkeep audit (#9311) found the keyword upkeeps asking "The game can't yet compare" in batches whose orders
+gave the same board: Mystic Remora 34 times, Fyndhorn Pollen 29, Tombstone Stairwell 12 (cumulative upkeep, CR
+702.24a), Saproling Burst 33 (fading, CR 702.32a) and Basalt Gargoyle 23 (echo, CR 702.30a). Each was a hand-written
+closure.
+
+**Cumulative upkeep and echo** are now Do steps (`effects.CumulativeUpkeepStep`, `effects.EchoStep`) whose footprints are
+steps the check already reads, the shape of #9282's "sacrifice it unless you pay" rows: the age counter
+(`FootprintCounterOnSource`, cumulative upkeep only), the payment (`FootprintMayPayMana`, which makes the item one its
+controller decides), and the sacrifice a decline makes (`FootprintSacrificeSource`). The payment is declared at the
+printed cost per counter: what the check reads of a payment is whether the payer's mana can change, not how much is
+owed. Two new steps say what each keyword announces as it is answered, for the rows that watch it:
+`FootprintAnnounceCumulativeUpkeep` (paid or not paid, with the age count: Balduvian Fallen, Heart of Bogardan) and
+`FootprintAnnounceEchoPaid` (Shah of Naar Isle). Only a payment of mana alone is declared: Thought Lash's library exile,
+a sacrifice, a discard, life, a coin flip, Braid of Fire's added mana and an echo whose cost is worked out as it
+resolves (`EchoX`, `EchoPayment`) keep their prompt. The intervening "if" of echo reads the source's control history,
+which only a step that writes the source can change, and the sacrifice already reads it.
+
+**Fading** has its own step, `FootprintRemoveFadeCounterOrSacrificeSource` (`effects.FadingUpkeepStep`), rather than a
+wider `FootprintRemoveCounterFromSource`: `inertCounterKind` still refuses a fade counter for the generic step. The step
+reads and writes the source and its counters. With a fade counter on the source it is the removal alone, because only
+another item that writes the source could take that counter first, and that ties anyway; with none, it is
+`FootprintSacrificeSource`. It is refused while a permanent linked to the source is on the battlefield (Saproling
+Burst's Saprolings, CR 607.1d, whose size is its fade counters) and while the source has a static ability of its own.
+
+None of the three steps shows a hidden card or leaves a choice to a player, so `footprintReveals` and
+`footprintDecides` count none of them; the one decision is the payment's.
+
+### What still asks, on purpose
+
+- A cumulative upkeep or echo beside a draw or a scry (#7821: a card shown first can change the answer), beside another
+  payment or a Treasure, or beside a permanent entering under its payer (#8508's mana rule).
+- Fyndhorn Pollen: its "All creatures get -1/-0" leaves with it when its upkeep is declined.
+- Saproling Burst with its Saprolings out, and Saproling Burst at its last upkeep, where its own "leaves the
+  battlefield" row watches the sacrifice.
+- Tombstone Stairwell: its other upkeep row, the Tombspawn maker, is still a closure.
+
+### Tests
+
+- `effects/tests/ex/footprint_conformance_keyword_upkeeps_9493_test.go`: each step paid and declined, or with a counter
+  and without, does only what it declares. The fading step refuses a source with a linked Saproling.
+- `effects/tests/to/trigger_independence_keyword_upkeeps_9493_test.go`: Mystic Remora, Saproling Burst and Basalt
+  Gargoyle beside each neighbour on #9494's table. The quiet batches asked on develop and now open no prompt, with one
+  final state in both orders; the batches above still ask.
+
+**Back-out.** Putting the closures back as the rows' effects brings the prompts back.
+
+## Amendment 2026-12-29 (hundred and forty-first) — a read of the artifacts you control, past pumps (#9883) · Accepted · S75
+
+The data144 lane's games (#9883) asked "The game can't yet compare Pyreswipe Hawk's trigger with the others" five times:
+three Hawks attacking together at 14411801, two at 14411803, and a Hawk beside Hermes, Overseer of Elpis' scry 2 at
+14410500. "Whenever this creature attacks, it gets +X/+0 until end of turn, where X is the greatest mana value among
+artifacts you control" was a closure. Each Hawk pumps only itself, and none of the batch touches an artifact, so the
+order can't show.
+
+**`FootprintCondArtifacts`** is a narrower `FootprintCondBoard`, as `FootprintCondLands` is for lands (#8572): a fact
+about the artifacts the item's controller controls, which they are and their mana values, read through the layers as
+the item resolves. It sets `triggerAccess.artifactValueReads`. Another item conflicts with it when
+`changesArtifactsOfLocked` says it can change that set:
+
+- a subtype grant, or anything `countMayChangeLocked` (#9494) counts as changing a count of permanents that reads card
+  types: a write to a permanent, a counter, a permanent leaving, a change of control, an entry the footprint doesn't
+  type, a legendary token, or a static that could carry an arrival to a permanent already there;
+- with one widening. An item whose every step is a pump until end of turn or a condition changes no card type and no
+  mana value (CR 613.4c), so its pumps are read past unless one is of an artifact the reader's controller controls, or
+  of an object the check can't find. `markRulesLocked` has already counted each pumped object as written, which is why
+  the item must be pumps alone. A pump of a rules-bearing creature (`pumpRules`) isn't read past.
+
+An entry that may be an artifact under the reader's controller (a Treasure, a Clue, an untyped entry) is
+`entryJoinsReadSetLocked`'s, and a player who can be eliminated takes the set along, as for `landReads`.
+`artifactReads` (#9494's count of artifacts, for upkeep mana rows) is left as it was.
+
+**`effects.ThisGetsGreatestArtifactManaValueUntilEOT`** is Pyreswipe Hawk's attack trigger as a step. It declares
+`CondStep(FootprintCondArtifacts, 0)` and then `FootprintPumpSource`. +X/+0 never lowers toughness.
+
+### Tests
+
+- `game/artifact_reads_footprint_test.go`: two artifact readers pumping non-artifacts don't conflict, and neither does a
+  pump of another creature. A pump of an artifact creature, a counter on an artifact and a Treasure entering under the
+  reader's controller each still conflict.
+- `effects/tests/to/trigger_independence_pyreswipe_hawk_9883_test.go`: two Hawks attacking with a {3} artifact don't ask
+  (on develop they asked "can't yet compare Pyreswipe Hawk's trigger"), and each ends at 7 power. A Hawk beside Hermes'
+  scry doesn't ask. Beside Goldspan Dragon's Treasure it still asks.
+- `effects/tests/ex/footprint_conformance_artifact_pump_9883_test.go`: the step's conformance case, with a {3} artifact
+  on the board.
+
+**Back-out.** Putting the closure back on Pyreswipe Hawk brings the prompts back.

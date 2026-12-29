@@ -804,6 +804,61 @@ describe("an alternative-cost graveyard exile in payment order", () => {
   });
 });
 
+// #9954: collect evidence N as the price and Nethergoyf's card-type floor
+// list their options in the engine's payment order, and Choose for me
+// fills in the server's sufficient set (`pay_default`) and waits.
+describe("an alternative-cost graveyard exile up to a floor", () => {
+  const evidence = (calls: Calls, preset: boolean) => ({
+    component: AltCostPaymentModal as never,
+    props: {
+      card: card("unraveled", "Dead Weight"),
+      offer: {
+        key: "collect_evidence",
+        label: "Collect evidence 4",
+        collect_evidence: 4,
+        pay_label: "cards from your graveyard with total mana value 4 or more",
+        pay_options: { cards: ["dead1", "dead2", "dead3", "fb"], min: 1, max: 4 },
+        ...(preset ? { pay_default: ["dead1", "dead2"] } : {}),
+      },
+      options: [
+        card("dead1", "Opt", { mana_cost: "{U}" }),
+        card("dead2", "Divination", { mana_cost: "{2}{U}" }),
+        card("dead3", "Ponder", { mana_cost: "{U}" }),
+        card("fb", "Deep Analysis", { mana_cost: "{3}{U}" }),
+      ],
+      onConfirm: (ids: string[]) => calls.confirmed.push([ids]),
+      onCancel: () => calls.cancelled++,
+    },
+  });
+
+  it("lists the options in the server's order and Choose for me fills in pay_default without confirming", () => {
+    const calls: Calls = { confirmed: [], cancelled: 0 };
+    render(DockHarness as never, evidence(calls, true) as never);
+    flushSync();
+    const names = [...sheetPanel()!.querySelectorAll<HTMLElement>(".prompt-opt .name")].map(
+      (e) => e.textContent,
+    );
+    expect(names).toEqual(["Opt", "Divination", "Ponder", "Deep Analysis"]);
+    const forMe = barSecondaries().find((b) => nameOf(b) === "Choose for me")!;
+    expect(forMe).toBeTruthy();
+    click(forMe);
+    expect(calls.confirmed).toEqual([]);
+    const on = [...sheetPanel()!.querySelectorAll<HTMLElement>(".prompt-opt.on .name")].map(
+      (e) => e.textContent,
+    );
+    expect(on).toEqual(["Opt", "Divination"]);
+    click(barPrimary()!);
+    expect(calls.confirmed).toEqual([[["dead1", "dead2"]]]);
+  });
+
+  it("an offer with no pay_default has no Choose for me", () => {
+    const calls: Calls = { confirmed: [], cancelled: 0 };
+    render(DockHarness as never, evidence(calls, false) as never);
+    flushSync();
+    expect(barSecondaries().map(nameOf)).not.toContain("Choose for me");
+  });
+});
+
 // ADR 0135 §1: the tap picker paying a SPELL's alternative cost names the
 // spell, not "this ability", and is shown even when the board offers
 // exactly the one creature the cost needs.

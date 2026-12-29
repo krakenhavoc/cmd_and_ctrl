@@ -14,7 +14,8 @@ import (
 //	 Whenever you expend 6, gain control of up to one target artifact for
 //	 as long as you control this creature."
 //
-// X is read as the attack trigger resolves. The control change lasts while
+// X is read as the attack trigger resolves, and the step declares that
+// read of your artifacts (#9883). The control change lasts while
 // the same Hawk stays under its controller's control (CR 611.2b).
 func init() {
 	effects.Register(effects.Spec{
@@ -25,14 +26,7 @@ func init() {
 		PrintedKeywords: []string{"flying", "haste"},
 		Triggered: []game.TriggeredAbility{
 			effects.WheneverThisAttacks("Pyreswipe Hawk — gets +X/+0 until end of turn, X the greatest mana value among artifacts you control",
-				func(g *game.Game, item *game.StackItem) error {
-					ctx := effects.NewContext(g, item)
-					x := effects.Cmdr2S18GreatestArtifactManaValue(g, ctx.Controller())
-					if x <= 0 {
-						return nil
-					}
-					return effects.BoostUntilEOT{Target: item.SourceCardID, Power: x, Label: "Pyreswipe Hawk — +X/+0"}.Apply(ctx)
-				}),
+				effects.Do(effects.ThisGetsGreatestArtifactManaValueUntilEOT{Label: "Pyreswipe Hawk — +X/+0"})),
 			effects.Targeting(effects.WheneverYouExpend(6, "Pyreswipe Hawk — gain control of up to one target artifact for as long as you control it",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)

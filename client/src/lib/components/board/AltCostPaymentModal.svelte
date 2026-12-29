@@ -52,6 +52,10 @@
   // #9889: an offer whose options come in the engine's payment order
   // (`pay_ordered`, escape's graveyard exile) is listed in that order,
   // cards with a graveyard use last, and has "Choose for me".
+  //
+  // #9954: collect evidence and the card-type floor list theirs in that
+  // order too, and their "Choose for me" fills in the server's sufficient
+  // set (`pay_default`).
   import type { AlternativeCostView, CardView } from "../../protocol";
   import { altCostChooseForMe, altCostPayCount, altCostPayCountIsX } from "../../targeting";
   import { canFillEachOf, fillsEachOf } from "../../sacrificeCost";
@@ -162,6 +166,7 @@
   // #9889: escape's "exile N other cards from your graveyard" lists its
   // options in the engine's payment order (`pay_ordered`), so "Choose for
   // me" fills in the first N, as delve's picker does. It never confirms.
+  // #9954: an any-number floor fills in `pay_default` instead.
   const forMe = $derived(
     altCostChooseForMe(
       offer ?? undefined,

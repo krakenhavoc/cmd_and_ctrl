@@ -1122,6 +1122,7 @@ func cloneStackItem(s *StackItem) *StackItem {
 		SourceObject:         s.SourceObject,
 		SourceTurnOvers:      s.SourceTurnOvers,
 		SourceUntapped:       s.SourceUntapped,
+		TargetsAreObjects:    s.TargetsAreObjects,
 		GrantedBy:            s.GrantedBy,
 		Label:                s.Label,
 		DoubledBy:            s.DoubledBy,

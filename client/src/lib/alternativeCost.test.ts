@@ -454,4 +454,21 @@ describe("altCostPayCards and altCostChooseForMe", () => {
     expect(altCostChooseForMe(offer, ["land"])).toEqual([]);
     expect(altCostChooseForMe(undefined, ["land"])).toEqual([]);
   });
+
+  // #9954: collect evidence and Nethergoyf's floor have no fixed count;
+  // the server's `pay_default` is the set.
+  it("Choose for me takes pay_default on an any-number floor, and nothing if a card is missing", () => {
+    const evidence = {
+      key: "collect_evidence",
+      collect_evidence: 4,
+      pay_options: { cards: ["dead1", "dead2", "dead3", "fb"], min: 1, max: 4 },
+      pay_default: ["dead1", "dead2"],
+    };
+    expect(altCostChooseForMe(evidence, ["dead1", "dead2", "dead3", "fb"])).toEqual([
+      "dead1",
+      "dead2",
+    ]);
+    expect(altCostChooseForMe(evidence, ["dead2", "dead3", "fb"])).toEqual([]);
+    expect(altCostChooseForMe({ ...evidence, pay_default: undefined }, ["dead1"])).toEqual([]);
+  });
 });
