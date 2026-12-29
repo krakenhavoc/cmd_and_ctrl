@@ -38,13 +38,14 @@ func init() {
 					}
 					return effects.CreateToken{Template: effects.TokenCard("1/1 black Bat with flying"), N: n}.Apply(ctx)
 				}),
-			effects.Targeting(
+			// #9829: the filter as data, for the trigger-order check.
+			effects.WithEntrySubtypes(effects.Targeting(
 				effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
 					return ok && c.HasSubtype(source.TextSubtype("Cave"))
 				}, "Bat Colony — put a +1/+1 counter on target creature you control",
 					effects.Cmdr2S46PlusOneCounterOnClauseTarget),
-				effects.TargetCreature("target creature you control", effects.YouControl())),
+				effects.TargetCreature("target creature you control", effects.YouControl())), true, "Cave"),
 		},
 	})
 }

@@ -28,18 +28,20 @@ func init() {
 		Name:         "Sokka and Suki",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(
+			// #9829: the filter as data, for the trigger-order check.
+			effects.WithEntrySubtypes(effects.Targeting(
 				effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
 					return ok && (c.InstanceID == source.InstanceID || c.HasSubtype(source.TextSubtype("Ally")))
 				}, "Sokka and Suki — attach up to one target Equipment you control to that creature",
 					sokkaAndSukiAttachToTheEnteringCreature),
-				effects.TargetPermanent("up to one target Equipment you control", effects.HasSubtype("Equipment"), effects.YouControl()).WithCount(0, 1)),
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+				effects.TargetPermanent("up to one target Equipment you control", effects.HasSubtype("Equipment"), effects.YouControl()).WithCount(0, 1)), true, "Ally"),
+			// #9829: the filter as data, for the trigger-order check.
+			effects.WithEntrySubtypes(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
 				return ok && c.HasSubtype("Equipment")
 			}, "Sokka and Suki — create a 1/1 white Ally creature token",
-				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 white Ally"), N: 1})),
+				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 white Ally"), N: 1})), true, "Equipment"),
 		},
 	})
 }

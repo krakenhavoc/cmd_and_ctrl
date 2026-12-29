@@ -33,7 +33,8 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying", "haste"},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(
+			// #9829: the filter as data, for the trigger-order check.
+			effects.WithEntryKeyword(effects.WithEntrySubtypes(effects.Targeting(
 				effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					if ev.Kind == game.EventETB && ev.CardID == source.InstanceID {
 						return true
@@ -45,7 +46,7 @@ func init() {
 				effects.Clauses(
 					effects.TargetCreature("target creature an opponent controls", effects.OpponentControls()),
 					effects.TargetPermanent("target land", effects.Land()),
-				)),
+				)), true, "Dinosaur"), "flying"),
 		},
 	})
 }

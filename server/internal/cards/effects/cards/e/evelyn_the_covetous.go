@@ -55,9 +55,10 @@ func init() {
 		Purpose:         game.Purpose{Answers: game.AnswerMakesBlocker},
 		PrintedKeywords: []string{"flash"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, evelynOrAnotherVampireEntered,
+			// #9829: the filter as data, for the trigger-order check.
+			effects.WithEntrySubtypes(effects.On(game.EventETB, evelynOrAnotherVampireEntered,
 				"Evelyn, the Covetous — exile the top card of each player's library with a collection counter on it",
-				evelynExileTopOfEachLibrary),
+				evelynExileTopOfEachLibrary), true, "Vampire"),
 		},
 		CastPermissions: []game.CastPermission{{
 			Zone: game.ZoneExile,

@@ -40,10 +40,11 @@ func init() {
 			Boon:      true,
 			BoonTimes: 3,
 			Triggered: []game.TriggeredAbility{
-				effects.OncePerBatch(effects.Targeting(
+				// #9829: the filter as data, for the trigger-order check.
+				effects.WithEntrySubtypes(effects.OncePerBatch(effects.Targeting(
 					effects.On(game.EventETB, merfolkEntered,
 						"Merfolk Tunnel-Guide boon — target Merfolk creature you control explores", effects.TargetCreatureYouControlExplores),
-					effects.TargetCreature("target Merfolk creature you control", effects.YouControl(), effects.OfSubtype("Merfolk")))),
+					effects.TargetCreature("target Merfolk creature you control", effects.YouControl(), effects.OfSubtype("Merfolk")))), true, "Merfolk"),
 			},
 		},
 	})

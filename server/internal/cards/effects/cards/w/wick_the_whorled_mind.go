@@ -33,9 +33,10 @@ func init() {
 		Name:         "Wick, the Whorled Mind",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, wickRatYouControlEntered,
+			// #9829: the filter as data, for the trigger-order check.
+			effects.WithEntrySubtypes(effects.On(game.EventETB, wickRatYouControlEntered,
 				"Wick, the Whorled Mind — create a 1/1 black Snail token if you don't control a Snail; otherwise put a +1/+1 counter on a Snail you control",
-				wickSnail),
+				wickSnail), true, "Rat"),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{U}{B}{R}, Sacrifice a Snail: Wick deals damage equal to the sacrificed creature's power to each opponent. Then draw cards equal to the sacrificed creature's power.",

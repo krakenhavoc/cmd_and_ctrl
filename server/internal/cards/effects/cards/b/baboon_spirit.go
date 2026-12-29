@@ -33,9 +33,10 @@ func init() {
 		Name:         "Baboon Spirit",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, avB30dAnotherNontokenSpiritYouControlEntered,
+			// #9829: the filter as data, for the trigger-order check.
+			effects.WithEntrySubtypes(effects.WithEntryNontoken(effects.On(game.EventETB, avB30dAnotherNontokenSpiritYouControlEntered,
 				"Baboon Spirit — create a 1/1 colorless Spirit",
-				effects.Do(effects.CreateToken{Template: effects.KurukSpiritToken(), N: 1})),
+				effects.Do(effects.CreateToken{Template: effects.KurukSpiritToken(), N: 1}))), true, "Spirit"),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{3}{U}: Exile another target creature you control. Return it to the battlefield under its owner's control at the beginning of the next end step.",

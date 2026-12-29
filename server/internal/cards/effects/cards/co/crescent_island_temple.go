@@ -35,9 +35,10 @@ func init() {
 					}
 					return effects.CreateToken{Template: effects.TokenCard("1/1 red Monk with prowess"), N: shrines}.Apply(effects.NewContext(g, item))
 				}),
-			effects.On(game.EventETB, crescentIslandTempleAnotherShrineEntered,
+			// #9829: the filter as data, for the trigger-order check.
+			effects.WithEntrySubtypes(effects.On(game.EventETB, crescentIslandTempleAnotherShrineEntered,
 				"Crescent Island Temple — create a 1/1 red Monk creature token with prowess",
-				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 red Monk with prowess"), N: 1})),
+				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 red Monk with prowess"), N: 1})), true, "Shrine"),
 		},
 	})
 }

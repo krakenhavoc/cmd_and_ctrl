@@ -21,11 +21,12 @@ import (
 // No simplification.
 func init() {
 	const label = "Hawkeye, Trick Shot — the Hero deals damage equal to the number of Heroes you control to any target"
-	t := effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+	// #9829: the filter as data, for the trigger-order check.
+	t := effects.WithEntrySubtypes(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 		c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
 		// "Hero" is a word of the source's text (CR 612.2).
 		return ok && c.HasSubtype(source.TextSubtype("Hero"))
-	}, label, msc12HeroDamage)
+	}, label, msc12HeroDamage), true, "Hero")
 	t.Targets = effects.TargetAny()
 	effects.Register(effects.Spec{
 		OracleID:        "ead2aee3-4f95-4ff1-8be9-ea9619e2386e",

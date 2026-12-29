@@ -31,11 +31,12 @@ func init() {
 		PrintedKeywords: []string{"flying"},
 		Static:          []game.StaticAbility{vanguardOfTheRestlessAnthem()},
 		Triggered: []game.TriggeredAbility{
-			effects.InGraveyard(effects.On(game.EventETB, vanguardOfTheRestlessSeesASpirit,
+			// #9829: the filter as data, for the trigger-order check.
+			effects.WithEntrySubtypes(effects.InGraveyard(effects.On(game.EventETB, vanguardOfTheRestlessSeesASpirit,
 				"Vanguard of the Restless — you may pay {2}{W} to return it to the battlefield",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.MayPayForGraveyardReturn(g, item, "{2}{W}", "Vanguard of the Restless — pay {2}{W} to return it to the battlefield?")
-				})),
+				})), true, "Spirit"),
 		},
 	})
 }

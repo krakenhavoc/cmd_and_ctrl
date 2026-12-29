@@ -33,12 +33,13 @@ func init() {
 		Name:         "Last Light of Durin's Day",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			// #9829: the filter as data, for the trigger-order check.
+			effects.WithEntrySubtypes(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
 				// "Mountain" is a word of the source's text (CR 612.2).
 				return ok && c.HasSubtype(source.TextSubtype("Mountain"))
 			}, "Last Light of Durin's Day — put a quest counter on it; with six or more, sacrifice it and search your hand and/or library for a Dragon card",
-				lastLightQuest),
+				lastLightQuest), true, "Mountain"),
 		},
 		Activated: []effects.ActivatedAbility{
 			effects.Typecycling("Mountaincycling", "{2}", "a Mountain card", effects.IsLandWithSubtype("Mountain")),

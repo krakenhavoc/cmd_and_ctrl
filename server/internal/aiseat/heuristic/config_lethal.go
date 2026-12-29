@@ -31,6 +31,14 @@ type LethalConfig struct {
 	// double striker counted once and the rest of the team piled on. On in
 	// DefaultConfig; off in BaselineConfig.
 	TrimCountsLethalCombat bool
+	// OwnAttackDoubling counts the bot's own "whenever this attacks,
+	// double the +1/+1 counters on each creature you control" rows
+	// (Kalonian Hydra: Purpose.DoublesTeamCounters on a self_attacks row)
+	// in every check that asks what its swing deals, while the swing is
+	// still to be declared (own_attack_doubling.go, look25). So the
+	// all-in push stops once the doubled swing kills, and keeps the rest
+	// home for the crack-back. On in DefaultConfig; off in BaselineConfig.
+	OwnAttackDoubling bool
 	// SacrificeKills (#6610, sac_kill.go) makes death_drain.go's drain kill
 	// count the creature tokens its deaths make (Elenda, the Dusk Rose), and
 	// refuses it where the drains don't reach a seat, the creatures would not
@@ -377,6 +385,12 @@ type LethalConfig struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-nolethaltrim`.
 	TrimLethalPush bool
+	// PushStarvesLifelink asks a push that does not kill again without the
+	// undeclared attackers one of the seat's lifelink blockers could
+	// block (Wurmcoil Engine), and sends those attackers elsewhere when
+	// the rest kill (lifelink_starve.go, look25). Needs SearchLethal. On
+	// in DefaultConfig; off in BaselineConfig.
+	PushStarvesLifelink bool
 	// PushLeastPower credits an attacker in the push only with the
 	// damage the seat still needs, less PushOverkill per point past it,
 	// and gives it no focus bonus, so the smallest attacker that makes
@@ -762,6 +776,8 @@ func lethalDefaults(c *LethalConfig) {
 	c.PushSparesHome = true
 	// #3615: one all-in kill at a time, and no overkill.
 	c.TrimLethalPush = true
+	// look25: and a kill that leaves a lifelink blocker nothing to block.
+	c.PushStarvesLifelink = true
 	// #8011: an assembled Sanguine Bond loop is the game.
 	c.DrainLoopLethal = true
 	// #8587: and one piece from it, from public information.
@@ -805,6 +821,8 @@ func lethalDefaults(c *LethalConfig) {
 	c.EquipSplitsKill = true
 	// #7150: a double striker's kill is counted when the push is trimmed.
 	c.TrimCountsLethalCombat = true
+	// look25: and the bot's own Kalonian Hydra doubling in the swing.
+	c.OwnAttackDoubling = true
 	c.SacrificeKills = true
 	// #6719: a commander two or three hits from killing the bot is priced
 	// nearer its full value.
@@ -903,6 +921,7 @@ func lethalBaseline(c *LethalConfig) {
 	c.OneDrawLethalShare = 0
 	c.OneDrawFromTrackLethal = false
 	c.TrimLethalPush = false
+	c.PushStarvesLifelink = false
 	c.PushLeastPower = false
 	c.PushOverkill = 0
 	c.PushOverkillCapped = false
@@ -931,6 +950,7 @@ func lethalBaseline(c *LethalConfig) {
 	c.DuelOpeningDorkKill = false
 	c.EquipSplitsKill = false
 	c.TrimCountsLethalCombat = false
+	c.OwnAttackDoubling = false
 	c.SacrificeKills = false
 	c.PriceCommanderClock = false
 	c.PriceTapXHits = false

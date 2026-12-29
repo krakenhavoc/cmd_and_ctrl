@@ -1,6 +1,7 @@
 package teststo
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/google/uuid"
@@ -171,9 +172,12 @@ func TestEntryWatchKeywordRowsMatchOnlyTheirKeyword(t *testing.T) {
 				})
 				return out
 			}
-			with := effectstest.PushBattlefieldCardWithTimestamp(g, game.Card{InstanceID: uuid.New(), Name: "With", TypeLine: "Creature — Wall",
+			// #9829: a row that also declares subtypes (Swooping Pteranodon's
+			// "another Dinosaur you control with flying") is probed with them.
+			subs := strings.Join(r.EntryWatch.Subtypes, " ")
+			with := effectstest.PushBattlefieldCardWithTimestamp(g, game.Card{InstanceID: uuid.New(), Name: "With", TypeLine: strings.TrimSpace("Creature — Wall " + subs),
 				Power: 0, Toughness: 4, Keywords: []string{kw}, Owner: me.ID, Controller: me.ID})
-			without := effectstest.B21Push(g, me.ID, "Without", "Creature — Bird", "", 1, 1)
+			without := effectstest.B21Push(g, me.ID, "Without", strings.TrimSpace("Creature — Bird "+subs), "", 1, 1)
 			if !applies(with) {
 				t.Errorf("%s row %d matches no creature with %s entering: the probe's events are wrong", key, i, kw)
 			}

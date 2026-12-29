@@ -27,8 +27,9 @@ func init() {
 		Name:         "Mary Jane Watson",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, maryJaneSpiderEntered(label), label,
-				effects.Do(effects.DrawCards{N: 1})),
+			// #9829: the filter as data, for the trigger-order check.
+			effects.WithEntrySubtypes(effects.On(game.EventETB, maryJaneSpiderEntered(label), label,
+				effects.Do(effects.DrawCards{N: 1})), true, "Spider"),
 		},
 	})
 }

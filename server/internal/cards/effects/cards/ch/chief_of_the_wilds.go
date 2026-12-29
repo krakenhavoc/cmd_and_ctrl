@@ -35,8 +35,9 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"menace"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, chiefOfTheWildsWolfEntered, "Chief of the Wilds — two +1/+1 counters",
-				effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 2})),
+			// #9829: the filter as data, for the trigger-order check.
+			effects.WithEntrySubtypes(effects.On(game.EventETB, chiefOfTheWildsWolfEntered, "Chief of the Wilds — two +1/+1 counters",
+				effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 2})), true, "Wolf"),
 		},
 		TriggerDoublers: []game.TriggerDoubler{doubler},
 	})
