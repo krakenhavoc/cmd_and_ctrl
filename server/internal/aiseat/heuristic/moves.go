@@ -2310,6 +2310,11 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		if untargetedEmptyCast(p.cfg, card, cp) {
 			return emptyReturnValue, "cast declined: with no target it does nothing"
 		}
+		// #9783 (x_bound_cast.go): the X past what its targets' mana
+		// values need.
+		if !p.purposePriced(ps) {
+			v -= p.boundXWaste(card, cp)
+		}
 		// #8012 (own_return_value.go): and the creatures it returns.
 		if rv, ok := p.ownReturnCreaturesValue(st, card); ok && rv != 0 {
 			v += rv
