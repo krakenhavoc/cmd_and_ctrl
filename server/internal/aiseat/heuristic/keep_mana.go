@@ -83,12 +83,12 @@ func (p *Policy) ManaKeep(in aiseat.Input) legal.ManaKeepOrder {
 		return nil
 	}
 	k.noSpill = p.cfg.KeepReserveNoSpill
-	if p.cfg.KeepCountsFilters {
-		k.countFilters() // #9941: a Signet fed beside it
-	}
 	// #8513 (keep_mana_worth.go): of two held of one cost, the worthier first.
 	p.orderHeldByWorth(st, k)
 	k.creatureFirst = p.cfg.ReserveTakesCreature
+	if p.cfg.KeepCountsFilters {
+		k.countFilters() // #9941: a Signet fed beside it
+	}
 	p.keepForcedAttackMana(st, k)
 	if p.cfg.PlanLandRefunds {
 		k.landsPay, k.nonland = st.landRefundSpells(), st.nonlandManaSources()
@@ -149,12 +149,12 @@ type manaKeep struct {
 	// creatureFirst is Config.ReserveTakesCreature (keep_mana_creature.go,
 	// #9602): a reserve takes a mana creature before a land.
 	creatureFirst bool
-	// noSpill is Config.KeepReserveNoSpill: payWith gives back a generic
-	// pick the reserve does not need (#9907).
-	noSpill bool
 	// filters are the filters newManaKeep set aside, which
 	// Config.KeepCountsFilters adds to the sources (keep_mana_filter.go).
 	filters []keepSource
+	// noSpill is Config.KeepReserveNoSpill: payWith gives back a generic
+	// pick the reserve does not need (#9907).
+	noSpill bool
 }
 
 // newManaKeep reads the bot's untapped sources and the cards in hand

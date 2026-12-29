@@ -130,8 +130,9 @@ func TestKeepNeverReservesASignetWithoutAFeeder(t *testing.T) {
 	}
 	// Nor is a reserve made for a held card that strands the cast: the
 	// Signet's {U} needs the Plains the cast's {W} pays.
-	if pick, ok := k.sparePick(blue, parseManaCost("{W}", 0), manaW, map[int]bool{}); ok {
-		t.Errorf("{U} beside a {W} cast: %v, want none", pick)
+	k.held = []keepHeld{{id: "held", cost: blue, instant: true}}
+	if out := k.reserve("cast", parseManaCost("{W}", 0)); len(out) > 0 {
+		t.Errorf("{U} beside a {W} cast: %v, want no reserve", out)
 	}
 }
 

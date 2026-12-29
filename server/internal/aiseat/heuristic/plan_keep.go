@@ -49,11 +49,11 @@ func (p *Policy) planKeepPrices(in aiseat.Input, d aiseat.Decision, plan []aisea
 	if k == nil || card == nil {
 		return nil
 	}
-	k.creatureFirst = p.cfg.ReserveTakesCreature
-	k.noSpill = p.cfg.KeepReserveNoSpill
 	if p.cfg.KeepCountsFilters {
 		k.countFilters() // #9941 (keep_mana_filter.go)
 	}
+	k.creatureFirst = p.cfg.ReserveTakesCreature
+	k.noSpill = p.cfg.KeepReserveNoSpill
 	if p.cfg.PlanLandRefunds && st.landRefundSpells()[first.InstanceID] {
 		// Its payment is its own: lands, which it untaps (#6767).
 		return nil
