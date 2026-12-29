@@ -1976,6 +1976,11 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 		// #8268 (flash_hold_take.go): or the held flash creature's.
 		take = -1
 	}
+	if p.takeCastsHeldRemovalCard(moves, take, takeVal, heldRemAll, heldRemAllVals) {
+		// #10111 (held_removal_same_card.go): nor is a held removal card
+		// cast at another face for less.
+		take = -1
+	}
 	if p.takeCastsHeldFlashCard(moves, take, takeVal, heldFlash, heldFlashVal) {
 		// #9887 (flash_hold_same_card.go): nor is the held card cast at
 		// a worse price.

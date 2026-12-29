@@ -324,6 +324,14 @@ type TimingConfig struct {
 	// commander at its own beginning of combat. On in DefaultConfig; off in
 	// BaselineConfig.
 	FlashHoldKeepsOtherCasts bool
+	// HeldRemovalKeepsOtherCasts makes a cast of a card the window holds
+	// as instant removal (hold_removal.go), at another face or price worth
+	// less than the held cast, wait with it (held_removal_same_card.go,
+	// #10111). Off, `heuristic-without:HeldRemovalKeepsOtherCasts`, the bot
+	// held Swift End for Atraxa and cast Murderous Rider as a creature in
+	// the same main phase, losing the adventure. On in DefaultConfig; off
+	// in BaselineConfig.
+	HeldRemovalKeepsOtherCasts bool
 	// InstantKeepsHeldX makes an instant-speed cast, activation or mana
 	// sink wait when it would shrink the X of a draw held for the end step
 	// before the bot's turn (Pull from Tomorrow) by more than it is worth
@@ -685,6 +693,8 @@ func timingDefaults(c *TimingConfig) {
 	c.TakeKeepsFlashMana = true
 	// #9887: and a cheaper cast of the held flash card waits with it.
 	c.FlashHoldKeepsOtherCasts = true
+	// #10111: and a cheaper cast of a held removal card waits with it.
+	c.HeldRemovalKeepsOtherCasts = true
 	// #6770: an instant-speed spend keeps a held X draw's X.
 	c.InstantKeepsHeldX = true
 	// #7115: a special action does not spend a held answer's mana.
@@ -803,6 +813,7 @@ func timingBaseline(c *TimingConfig) {
 	c.HeldRemovalBeforeSacrifice = false
 	c.TakeKeepsFlashMana = false
 	c.FlashHoldKeepsOtherCasts = false
+	c.HeldRemovalKeepsOtherCasts = false
 	c.InstantKeepsHeldX = false
 	c.HoldUpChargesSpecials = false
 	c.FetchForEndStepDraw = false
