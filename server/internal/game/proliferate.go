@@ -108,7 +108,10 @@ func (g *Game) ProliferateCandidatesForEffect() (cards []uuid.UUID, players []uu
 // ProliferateSuggestionForEffect is the pick a proliferate should
 // default to on `controller`'s behalf: everything they control whose
 // counters all help, plus every other permanent whose counters all
-// hurt, and the same test applied to each player's own counters.
+// hurt, and the same test applied to each player's own counters. A
+// teammate (CR 102.3) is on the controller's side, so at a Two-Headed
+// Giant or Emperor table a teammate's -1/-1 or poison counters are left
+// out and their +1/+1 counters are taken (#9980).
 //
 // It is a SUGGESTION and nothing more now (#2525): the prompt
 // pre-selects it, the enumerator always offers it and the bot answers
@@ -129,7 +132,7 @@ func (g *Game) ProliferateSuggestionForEffect(controller uuid.UUID) (cards []uui
 		if c.IsBattle() && !IsControlPoint(&c) {
 			harmful = harmfulBattleCounter
 		}
-		if wantsMoreCounters(c.Counters, harmful, c.Controller == controller) {
+		if wantsMoreCounters(c.Counters, harmful, g.onSideOfLocked(controller, c.Controller)) {
 			cards = append(cards, c.InstanceID)
 		}
 	}
@@ -137,11 +140,18 @@ func (g *Game) ProliferateSuggestionForEffect(controller uuid.UUID) (cards []uui
 		if p == nil || p.Eliminated || len(p.Counters) == 0 {
 			continue
 		}
-		if wantsMoreCounters(p.Counters, func(name string) bool { return harmfulPlayerCounters[name] }, p.ID == controller) {
+		if wantsMoreCounters(p.Counters, func(name string) bool { return harmfulPlayerCounters[name] }, g.onSideOfLocked(controller, p.ID)) {
 			players = append(players, p.ID)
 		}
 	}
 	return cards, players
+}
+
+// onSideOfLocked reports whether player is controller or a teammate of
+// theirs (CR 102.3): whose counters a suggestion should grow rather than
+// shrink. Caller must hold g.mu (read or write).
+func (g *Game) onSideOfLocked(controller, player uuid.UUID) bool {
+	return player == controller || g.AreTeammates(controller, player)
 }
 
 // wantsMoreCounters is the shared test both halves of the pick use.

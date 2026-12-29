@@ -85,6 +85,12 @@ export default defineConfig({
         // mint many sessions (S19 spins up a fresh 2-player game per
         // test) don't have to sleep between tests. Dev/test only.
         CMDCTRL_DEV_RELAX_RATE_LIMITS: "1",
+        // No table-load cap (ADR 0148). A shard runs every spec against
+        // one server and no spec ends its tables, so they add up: the
+        // prod default of 180 refused shard 1's 59th table with
+        // `server_full` on the night of 2026-12-28 (#9962). The cap's
+        // own tests are Go tests in internal/capacity and internal/lobby.
+        CMDCTRL_MAX_TABLE_LOAD: "0",
       },
     },
     {

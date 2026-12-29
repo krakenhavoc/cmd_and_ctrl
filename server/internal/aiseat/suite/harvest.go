@@ -90,7 +90,18 @@ func Harvest(paths []string, filter HarvestFilter, outDir string) (HarvestReport
 	var candidates []Position
 
 	for _, path := range paths {
-		err := decisionlog.Scan(path, func(rec decisionlog.Record) error {
+		// Each seat's told decklist (#9968) comes before that seat's
+		// first window, so a window's position is given the list as it
+		// is read. A log written before the record existed has none.
+		decks := map[string][]aiseat.DeckCard{}
+		err := decisionlog.ScanAll(path, func(rec decisionlog.Record) error {
+			if rec.Kind == decisionlog.KindOwnDeck {
+				decks[rec.Game+"/"+rec.Seat] = rec.OwnDeck
+				return nil
+			}
+			if rec.Kind != "" {
+				return nil
+			}
 			rep.Records++
 			if rec.Input == nil || len(rec.Input.Moves) == 0 {
 				// A compact record (escalated mode's forced passes)
@@ -102,7 +113,9 @@ func Harvest(paths []string, filter HarvestFilter, outDir string) (HarvestReport
 			if !keep(rec, filter) {
 				return nil
 			}
-			candidates = append(candidates, positionFrom(rec, path))
+			pos := positionFrom(rec, path)
+			pos.OwnDeck = decks[rec.Game+"/"+rec.Seat]
+			candidates = append(candidates, pos)
 			return nil
 		})
 		if err != nil {

@@ -22,6 +22,7 @@ func init() {
 		OracleID:     "cb102767-f8d8-4477-9a24-07686870bda7",
 		Name:         "Irresistible Prey",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Draws: 1}, // #7983: the printed "Draw a card."
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			for _, t := range ctx.LegalTargets() {

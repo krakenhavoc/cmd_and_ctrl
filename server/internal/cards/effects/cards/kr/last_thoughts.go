@@ -24,6 +24,7 @@ func init() {
 		OracleID:        "649d983a-e861-4893-8ae8-fb0a22cfad0a",
 		Name:            "Last Thoughts",
 		Completeness:    effects.CompletenessFull,
+		Purpose:         game.Purpose{Draws: 1}, // #7983: the printed "Draw a card."
 		PrintedKeywords: []string{game.KeywordCipher},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.DrawCards{Player: ctx.Controller(), N: 1}.Apply(ctx)

@@ -137,6 +137,13 @@ type LethalConfig struct {
 	// at a seat on 8 (ping_body.go, #7362). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-pingsspendbody`.
 	PingsKeepTheBody bool
+	// ActivationKills takes an activation on offer whose declared damage
+	// or life loss, counted from the board where the row declares a count
+	// (Ishkanah's 1 for each Spider), reaches an opponent's life, before
+	// anything a plan or a price prefers (activation_kill.go, #6610). On
+	// in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:ActivationKills`.
+	ActivationKills bool
 	// DamageAmplifiers counts a damage amplifier's declared bonus
 	// (Purpose.DamageBonus: Torbran's +2 for a red source, Fiery
 	// Emancipation's triple) in every check that asks what a swing or a
@@ -698,6 +705,8 @@ func lethalDefaults(c *LethalConfig) {
 	c.PingKills = true
 	// #7362: no counter pings at a player short of a kill.
 	c.PingsKeepTheBody = true
+	// #6610: an activation whose declared loss kills is taken first.
+	c.ActivationKills = true
 	// #6638: Torbran's bonus counts in the swing and the kill.
 	c.DamageAmplifiers = true
 	// #6610: Taunt from the Rampart opens a kill.
@@ -886,6 +895,7 @@ func lethalBaseline(c *LethalConfig) {
 	c.KillPaysAttackTax = false
 	c.PingKills = false
 	c.PingsKeepTheBody = false
+	c.ActivationKills = false
 	c.DamageAmplifiers = false
 	c.CantBlockSpells = false
 	c.KillRemovesBlockers = false

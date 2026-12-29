@@ -20,6 +20,7 @@ func init() {
 		OracleID:     "129b41cf-8327-42f0-b186-1111b42c08ab",
 		Name:         "Artifist Acumen",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Draws: 1}, // #7983: the printed "Draw a card."
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			if err := (effects.GrantKeywordUntilEOT{
 				Match:    effects.And(effects.Creature(), effects.YouControl()),
