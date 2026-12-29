@@ -43,13 +43,18 @@ func (p *Policy) tapsEntry(e *protocol.TargetPurposeView) bool {
 
 // tapEntryPick prices a pick of an entry that only taps. creature is the
 // opposing creature to price with tapPicksValue, nil when v is the whole
-// price.
+// price. With Config.TapsSpareTeammate a teammate's permanent is priced
+// as the bot's own (#10134): at Emperor, seed 16720303 turn 7, the
+// emperor's Laser Screwdriver ("{1}, {T}: Tap target artifact.",
+// declared as a tap) tapped its teammate's Giggling Skitterspike in that
+// teammate's upkeep at +1.51. The row isn't tap-only text, so tapsOwn
+// (#10044) never saw it.
 func (p *Policy) tapEntryPick(st *state, t targetRef, e *protocol.TargetPurposeView) (creature *protocol.CardView, v float64) {
 	c := st.bf[t.ID]
 	switch {
 	case t.Kind == "player" || c == nil:
 		return nil, 0
-	case c.Controller != st.me:
+	case c.Controller != st.me && !st.tapsMateCard(c):
 		if isCreature(c) {
 			return c, 0
 		}

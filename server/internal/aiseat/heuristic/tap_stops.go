@@ -91,3 +91,10 @@ func (st *state) tapsOwn(targets []targetRef) bool {
 	}
 	return false
 }
+
+// tapsMateCard reports whether c is the bot's teammate's permanent, read
+// under Config.TapsSpareTeammate (#10134): a tap of it stops nothing of
+// an opponent's.
+func (st *state) tapsMateCard(c *protocol.CardView) bool {
+	return st.tapsMates && st.mateCard(c)
+}

@@ -67,10 +67,14 @@ func (st *state) splitTapPicks(targets []targetRef) (rest []targetRef, picks []*
 }
 
 // tapPicksValue is what tapping picks, opposing creatures, stops now.
+// With Config.TapsSpareTeammate a teammate's creature stops nothing
+// (#10134): it is left out, so every row that prices its picks here (a
+// row or mode that declares it only taps, a stun, a trigger's pick)
+// gives it nothing, as tapsOwn already refuses a tap-only row's.
 func (p *Policy) tapPicksValue(st *state, picks []*protocol.CardView) float64 {
 	var untapped []*protocol.CardView
 	for _, c := range picks {
-		if !c.Tapped {
+		if !c.Tapped && !st.tapsMateCard(c) {
 			untapped = append(untapped, c)
 		}
 	}
