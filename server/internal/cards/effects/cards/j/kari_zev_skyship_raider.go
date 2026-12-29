@@ -30,17 +30,14 @@ func init() {
 		PrintedKeywords: []string{"first strike", "menace"},
 		Triggered: []game.TriggeredAbility{
 			effects.WheneverThisAttacks("Kari Zev — create Ragavan, tapped and attacking",
-				func(g *game.Game, item *game.StackItem) error {
-					return effects.CreateTokensAttackingYourChoice{
-						Controller: item.Controller,
-						Template:   effects.TokenCard("2/1 red Legendary Monkey named Ragavan"),
-						N:          1,
-						Tapped:     true,
-						Prefer:     effects.TriggerAttackTarget(item),
-						Label:      "Kari Zev",
-						Tail:       game.KeyedTail{Ref: kariZevExileRagavan},
-					}.Apply(effects.NewContext(g, item))
-				}),
+				// #10099: a declared step, so the trigger-order check can
+				// read it.
+				effects.Do(effects.TappedAttackingTokensExiledAtEndOfCombat{
+					Template: effects.TokenCard("2/1 red Legendary Monkey named Ragavan"),
+					N:        1,
+					Label:    "Kari Zev",
+					Exile:    kariZevExileRagavan,
+				})),
 		},
 	})
 }
