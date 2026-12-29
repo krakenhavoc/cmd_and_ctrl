@@ -50,3 +50,14 @@ func (st *state) ownSalvagePending(c *protocol.CardView) bool {
 	}
 	return false
 }
+
+// ownItemDooms reports whether stackHarmTo counts the bot's own items at
+// permanent c (Config.DoomReadsOwnPasser): c is one it holds now whose
+// control passes on (passesAway), so removal it has already cast at c is
+// harm the next removal need not repeat. Seed 16105023 turn 6 (data161):
+// dimir-ninjas cast Path to Exile at the Alexios it held, then Swords to
+// Plowshares at it above the Path; seed 16105025 turn 10, Reality Shift
+// then Infernal Grasp.
+func (st *state) ownItemDooms(c *protocol.CardView) bool {
+	return st.doomReadsOwnPasser && st.passesAway(c)
+}

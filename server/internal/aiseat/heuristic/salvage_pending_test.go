@@ -64,3 +64,52 @@ func TestFirstSalvageStillAnswersTheRemoval(t *testing.T) {
 		t.Errorf("Murder at Acidic Slime: the heuristic chose %q, want the salvage", got)
 	}
 }
+
+// alexiosDoomTable is seed 16105023, turn 6 (data161): the bot holds an
+// opponent's 7/7 Alexios, which passes on at the next upkeep, and has cast
+// Path to Exile at it (#6924). With path the Path is on the stack; the bot
+// still holds Swords to Plowshares.
+func alexiosDoomTable(t *testing.T, path bool) aiseat.Input {
+	t.Helper()
+	alexios := creature(cardID(1), 0, "Alexios, Deimos of Kosmos", 7, 7, keywords("trample"))
+	alexios.Owner = seatID(2).String()
+	alexios.Purpose = &protocol.PurposeView{ControlPassesEachUpkeep: true}
+	answers := []string{"remove"}
+	swords := spell(cardID(20), 0, "Swords to Plowshares", "{W}")
+	swords.TypeLine = "Instant"
+	swords.Purpose = &protocol.PurposeView{Answers: &answers}
+	opts := []viewOpt{withBattlefield(append([]protocol.CardView{alexios}, manaLands(3, 0, 100)...)...), withTurn(6, 0, "precombat_main")}
+	if path {
+		p := spell(cardID(21), 0, "Path to Exile", "{W}")
+		p.TypeLine = "Instant"
+		p.Purpose = &protocol.PurposeView{Answers: &answers}
+		opts = append(opts, withStack(p), withStackItems(protocol.StackItemView{ID: p.InstanceID, Kind: "spell", Controller: p.Controller,
+			SourceCardID: p.InstanceID, Targets: []protocol.TargetRefView{{Kind: "card", ID: alexios.InstanceID}}}))
+	}
+	v := newView(
+		[]protocol.PlayerView{newSeat(0, withLife(30), withHand(swords)), newSeat(1, withLife(30)), newSeat(2, withLife(30)), newSeat(3, withLife(30))},
+		opts...,
+	)
+	return input(0, v, passMove(0), castMove(t, 0, swords.InstanceID, "Swords on Alexios", cardTarget(alexios.InstanceID)))
+}
+
+// The bot's Path already exiles the Alexios it would lose at the next
+// upkeep; Swords above it only spends a card.
+func TestSecondRemovalWaitsForTheBotsOwnAtItsAlexios(t *testing.T) {
+	in := alexiosDoomTable(t, true)
+	if got := chose(t, in, decide(t, heuristic.New(), in)); got != "Pass priority" {
+		t.Fatalf("own Path at Alexios on the stack: the heuristic chose %q, want the pass", got)
+	}
+	off := withConfig(func(c *heuristic.Config) { c.DoomReadsOwnPasser = false })
+	if got := chose(t, in, decide(t, off, in)); got != "Swords on Alexios" {
+		t.Errorf("with DoomReadsOwnPasser off it chose %q, want Swords at Alexios, the miss", got)
+	}
+}
+
+// With nothing on the stack, #6924's removal of the Alexios still goes.
+func TestFirstRemovalStillTakesTheAlexios(t *testing.T) {
+	in := alexiosDoomTable(t, false)
+	if got := chose(t, in, decide(t, heuristic.New(), in)); got != "Swords on Alexios" {
+		t.Errorf("Alexios passing on: the heuristic chose %q, want Swords at it", got)
+	}
+}
