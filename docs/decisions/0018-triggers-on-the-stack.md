@@ -10981,3 +10981,44 @@ Fisher's Talent's level-gated rows aren't declared: the conformance probe can't 
   one Treasure and no Squirrel, and the opponent loses 1. Under my own control it still asks and adds a Squirrel.
 
 **Back-out.** Dropping the field from the rows brings the prompts back.
+
+## Amendment 2026-12-29 (hundred and thirty-eighth) — a read of the artifacts you control, past pumps (#9883) · Accepted · S75
+
+The data144 lane's games (#9883) asked "The game can't yet compare Pyreswipe Hawk's trigger with the others" five times:
+three Hawks attacking together at 14411801, two at 14411803, and a Hawk beside Hermes, Overseer of Elpis' scry 2 at
+14410500. "Whenever this creature attacks, it gets +X/+0 until end of turn, where X is the greatest mana value among
+artifacts you control" was a closure. Each Hawk pumps only itself, and none of the batch touches an artifact, so the
+order can't show.
+
+**`FootprintCondArtifacts`** is a narrower `FootprintCondBoard`, as `FootprintCondLands` is for lands (#8572): a fact
+about the artifacts the item's controller controls, which they are and their mana values, read through the layers as
+the item resolves. It sets `triggerAccess.artifactValueReads`. Another item conflicts with it when
+`changesArtifactsOfLocked` says it can change that set:
+
+- a subtype grant, or anything `countMayChangeLocked` (#9494) counts as changing a count of permanents that reads card
+  types: a write to a permanent, a counter, a permanent leaving, a change of control, an entry the footprint doesn't
+  type, a legendary token, or a static that could carry an arrival to a permanent already there;
+- with one widening. An item whose every step is a pump until end of turn or a condition changes no card type and no
+  mana value (CR 613.4c), so its pumps are read past unless one is of an artifact the reader's controller controls, or
+  of an object the check can't find. `markRulesLocked` has already counted each pumped object as written, which is why
+  the item must be pumps alone. A pump of a rules-bearing creature (`pumpRules`) isn't read past.
+
+An entry that may be an artifact under the reader's controller (a Treasure, a Clue, an untyped entry) is
+`entryJoinsReadSetLocked`'s, and a player who can be eliminated takes the set along, as for `landReads`.
+`artifactReads` (#9494's count of artifacts, for upkeep mana rows) is left as it was.
+
+**`effects.ThisGetsGreatestArtifactManaValueUntilEOT`** is Pyreswipe Hawk's attack trigger as a step. It declares
+`CondStep(FootprintCondArtifacts, 0)` and then `FootprintPumpSource`. +X/+0 never lowers toughness.
+
+### Tests
+
+- `game/artifact_reads_footprint_test.go`: two artifact readers pumping non-artifacts don't conflict, and neither does a
+  pump of another creature. A pump of an artifact creature, a counter on an artifact and a Treasure entering under the
+  reader's controller each still conflict.
+- `effects/tests/to/trigger_independence_pyreswipe_hawk_9883_test.go`: two Hawks attacking with a {3} artifact don't ask
+  (on develop they asked "can't yet compare Pyreswipe Hawk's trigger"), and each ends at 7 power. A Hawk beside Hermes'
+  scry doesn't ask. Beside Goldspan Dragon's Treasure it still asks.
+- `effects/tests/ex/footprint_conformance_artifact_pump_9883_test.go`: the step's conformance case, with a {3} artifact
+  on the board.
+
+**Back-out.** Putting the closure back on Pyreswipe Hawk brings the prompts back.
