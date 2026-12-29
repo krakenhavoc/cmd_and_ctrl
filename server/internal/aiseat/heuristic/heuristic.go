@@ -243,6 +243,10 @@ type state struct {
 	// handRowPricing is set while handDiscardRowValue asks payoffOf for
 	// a hand row's price before its own (hand_discard_row.go, #8649).
 	handRowPricing bool
+	// xWaitPricing is set while xSpellWaits prices a cast at another X,
+	// so the prices it asks for are not held themselves (x_spell_wait.go,
+	// #9775).
+	xWaitPricing bool
 	// searchPicked is set while a multi-card search pick is priced: the
 	// lands before the one being priced, which colorSources counts as
 	// the bot's own (search_pick_sources.go, #8412).

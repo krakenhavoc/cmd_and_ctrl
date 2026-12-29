@@ -1785,6 +1785,11 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 	if p.xSearchWaits(st, card, cp) {
 		return xSearchDeclined, "cast declined: next turn's X searches for much more (#8076)"
 	}
+	// #9775 (x_spell_wait.go): any X spell at a small X, held for next
+	// turn's X when that is worth much more.
+	if p.xSpellWaits(st, card, m, cp) {
+		return xSearchDeclined, "cast declined: next turn's X is worth much more (#9775)"
+	}
 	// #8375 (enters_self_mill.go): a permanent whose enters trigger mills
 	// the library under the floor. Face down it has no such trigger.
 	if !castFaceDown(cp) && p.castMillsShort(st, card) {
