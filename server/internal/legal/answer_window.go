@@ -46,7 +46,11 @@ import (
 //   - a move that declares `remove`, which keeps today's windows (Q1),
 //     but for one whose only answer is `remove` under an opponent's
 //     ability that does nothing to the seat, which is false (#10010,
-//     q1_narrow.go, the owner's option (b) of 2026-12-28);
+//     q1_narrow.go, the owner's option (b) of 2026-12-28), above an
+//     opponent's spell too (#10092). There a move that declares `remove`
+//     with other kinds is true when one of them matches and false when
+//     none does (#10094), and one aimed at a permanent such an ability
+//     equips or protects is true (#10095, removeTargetVerdict);
 //   - a move that declares animate or combat_grant, at the seat's own
 //     beginning of combat with no opponent's item on the stack, when none
 //     of its answers matches (the owner's decision of 2026-10-31, below).
@@ -510,6 +514,10 @@ type answerWindow struct {
 	// active opponent controls is on the stack (#10011, q1_narrow.go): the
 	// only windows a move whose only answer is a cast ban matches.
 	castBanNow bool
+	// contested is, under oppAbilityIdle, every permanent an opponent's
+	// ability on the stack targets that the ability's controller
+	// controls (#10095, q1_narrow.go): a removal aimed at one stops.
+	contested map[uuid.UUID]bool
 }
 
 // answerWindow is the enumerator's window, read on first use.
@@ -2089,7 +2097,7 @@ func powerOnlyPump(p game.Purpose) bool {
 // verdictMatching is verdict against a given set of matched kinds.
 func (w *answerWindow) verdictMatching(matched, answers game.Answers, targetsStack bool, self *game.Card) *bool {
 	// #10010: under an opponent's ability that does nothing to the seat.
-	if v, ok := w.removeOnlyVerdict(answers, targetsStack); ok {
+	if v, ok := w.removeOnlyVerdict(matched, answers, targetsStack, self); ok {
 		return v
 	}
 	if answers == 0 || answers == game.AnswerValue || answers.HasAny(game.AnswerRemove) {
