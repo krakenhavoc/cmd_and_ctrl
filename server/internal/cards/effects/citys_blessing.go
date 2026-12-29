@@ -126,3 +126,18 @@ func CantBlockUnlessYouHaveTheCitysBlessing() game.BlockRule {
 	return CantBlockUnless(YouHaveTheCitysBlessing,
 		"it can't block unless its controller has the city's blessing")
 }
+
+// DeliriumSelfPump is "Delirium — This creature gets +p/+t as long as
+// there are four or more card types among cards in your graveyard"
+// (CR 207.2c): Gnarlwood Dryad's static, which declares the count it
+// reads and what it adds on the card's purpose (#9163).
+func DeliriumSelfPump(label string, power, toughness int) game.StaticAbility {
+	return game.StaticAbility{
+		Label:          label,
+		Layer:          game.Layer7PT,
+		SubLayer:       game.SubLayer7C_Modify,
+		AppliesTo:      WhileYouHave(DrcDeliriumMet, SelfCreature),
+		Apply:          PumpBy(power, toughness),
+		GraveyardCount: game.GraveyardCount{CardTypes: 4, Power: power, Toughness: toughness},
+	}
+}

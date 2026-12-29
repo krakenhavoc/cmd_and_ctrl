@@ -126,6 +126,11 @@ type Purpose struct {
 	// library (CR 401.5, #8393): Mystic Forge, Future Sight, Courser of
 	// Kruphix. Nil for every other card, and never declared.
 	TopOfLibraryPlay *TopOfLibraryPlay
+	// GraveyardCount is projected from the card's own static that reads
+	// its controller's graveyard (#9163): delirium's card types,
+	// threshold's cards, and the P/T it adds once met. Nil for every
+	// other card, and never declared on a purpose.
+	GraveyardCount *GraveyardCount
 	// EquipCost is projected from the card's own equip ability (CR 702.6a,
 	// #7736): its mana cost ("{1}" on Swiftfoot Boots), so a reader can
 	// price casting and equipping an Equipment still in hand. Empty for
@@ -4129,6 +4134,7 @@ func CardPurposeOfPtr(c *Card) Purpose {
 		}
 	}
 	p.TopOfLibraryPlay = topOfLibraryPlayOf(d)
+	p.GraveyardCount = graveyardCountOf(d)
 	for i := range d.Activated {
 		if a := &d.Activated[i]; a.Equip && p.EquipCost == "" {
 			p.EquipCost = a.Cost.Mana

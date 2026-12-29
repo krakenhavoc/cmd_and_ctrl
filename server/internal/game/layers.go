@@ -233,6 +233,16 @@ type StaticAbility struct {
 	// every declaration to it.
 	GraveyardCDA bool
 
+	// GraveyardCount is printed metadata for an ability word that reads
+	// its controller's own graveyard (#9163): delirium's four card types
+	// (CR 207.2c), threshold's seven cards. The shared constructors set
+	// it (effects.DeliriumSelfPump, FraThresholdSelfPT), with the P/T the
+	// static adds once the count is met. Read by the card-purpose
+	// projection only; AppliesTo is what runs. TestGraveyardCountStatics
+	// (cards/effects) pins the delirium and threshold statics still
+	// undeclared, a count that may only fall.
+	GraveyardCount GraveyardCount
+
 	// GrowsWithGraveyards declares a layer-7 static that applies to no
 	// object but its own source, reads nothing else but the cards in
 	// graveyards, and never lowers power or toughness when a card is

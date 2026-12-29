@@ -1040,6 +1040,9 @@ func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
 	if p.ExtraPlusOneCounters < 0 {
 		fail("has a negative ExtraPlusOneCounters")
 	}
+	if p.GraveyardCount != nil {
+		fail("declares GraveyardCount — it is projected from the card's own graveyard-count static, never declared (#9163)")
+	}
 	if p.TopOfLibraryPlay != nil {
 		fail("declares TopOfLibraryPlay — it is projected from the card's top-of-library permission, never declared (#8393)")
 	}

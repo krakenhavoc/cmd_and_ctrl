@@ -28,12 +28,6 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Foul Watcher — surveil 1", effects.Do(effects.Surveil{N: 1})),
 		},
-		Static: []game.StaticAbility{{
-			Label:     "Delirium — This creature gets +1/+0 as long as there are four or more card types among cards in your graveyard.",
-			Layer:     game.Layer7PT,
-			SubLayer:  game.SubLayer7C_Modify,
-			AppliesTo: effects.WhileYouHave(effects.DrcDeliriumMet, effects.SelfCreature),
-			Apply:     effects.PumpBy(1, 0),
-		}},
+		Static: []game.StaticAbility{effects.DeliriumSelfPump("Delirium — This creature gets +1/+0 as long as there are four or more card types among cards in your graveyard.", 1, 0)},
 	})
 }

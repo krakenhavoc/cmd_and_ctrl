@@ -20,13 +20,7 @@ import (
 // No simplification.
 func init() {
 	const delirium = " as long as there are four or more card types among cards in your graveyard."
-	pump := game.StaticAbility{
-		Label:     "Delirium — Gets +1/+0" + delirium,
-		Layer:     game.Layer7PT,
-		SubLayer:  game.SubLayer7C_Modify,
-		AppliesTo: effects.WhileYouHave(effects.DrcDeliriumMet, effects.SelfCreature),
-		Apply:     effects.PumpBy(1, 0),
-	}
+	pump := effects.DeliriumSelfPump("Delirium — Gets +1/+0"+delirium, 1, 0)
 	vigilance := effects.KeywordGrant(effects.WhileYouHave(effects.DrcDeliriumMet, effects.SelfCreature), "vigilance")
 	vigilance.Label = "Delirium — Has vigilance" + delirium
 	effects.Register(effects.Spec{
