@@ -768,6 +768,11 @@ type PurposeView struct {
 	// the defending player's control are the damage a self_attacks row
 	// deals that player (#8234): Generous Plunderer "artifact".
 	DamageDefenderPerType string `json:"damage_defender_per_type,omitempty"`
+	// DamageAnyTargetPerType is the lowercase subtype whose permanents
+	// under its controller's control are the damage a self_attacks row
+	// deals to any one target as it resolves, the creature tokens the row
+	// makes first included (#10156): Rolling Hamsphere's "hamster".
+	DamageAnyTargetPerType string `json:"damage_any_target_per_type,omitempty"`
 	// DamageDefender is the damage one firing of a creature_attacks row
 	// deals the player the attacking creature attacks (#6724):
 	// Hellrider's 1.
@@ -781,6 +786,13 @@ type PurposeView struct {
 	// abilities give its controller's creatures (#6724): Echoing Assault's
 	// {pump: {keywords: [menace]}, tokens_only: true}.
 	StandingGrant *StandingGrantView `json:"standing_grant,omitempty"`
+	// OwnTurnAnimates, on a card: during its controller's turn, each
+	// non-Equipment artifact and non-Aura enchantment that controller
+	// controls with mana value min_mana_value or greater is a creature of
+	// this base size with these keywords (#10156): Bello, Bard of the
+	// Brambles's {min_mana_value: 4, power: 4, toughness: 4, keywords:
+	// [indestructible, haste]}.
+	OwnTurnAnimates *OwnTurnAnimationView `json:"own_turn_animates,omitempty"`
 	// CommanderGrant, on a card: what a Background gives each commander
 	// creature its controller owns (#8402, ADR 0251). It does nothing
 	// without one, so a reader counts it for the creatures it reaches.
@@ -1131,6 +1143,9 @@ func (p *PurposeView) Priced() bool {
 	// And an attack trigger's counted damage, by the attack it adds to
 	// (#7638, attack_counted_damage.go).
 	q.DamageEachOpponentPerType, q.DamageDefenderPerType = "", ""
+	// Nor the counted damage to any target an attack trigger deals, which
+	// the crack-back reads (#10156, crack_own_turn.go).
+	q.DamageAnyTargetPerType = ""
 	// Nor is a manifest, which castFiring reads (#7331, cast_engines.go).
 	q.Manifests = 0
 	// What only a Class level's price reads (#7080, class_level_board.go).
@@ -1365,6 +1380,9 @@ func (p *PurposeView) Priced() bool {
 	// A standing grant, by the kill it makes (#6724, standing_grants.go):
 	// the card's cast is priced as before.
 	q.StandingGrant = nil
+	// An own-turn animation, by the crack-back it adds to (#10156,
+	// crack_own_turn.go): the card's cast is priced as before.
+	q.OwnTurnAnimates = nil
 	// A Background's grant, by the commander creature it reaches (#8402,
 	// commander_grant.go): the card's cast keeps the price it had, and
 	// the grant is added.
@@ -1798,6 +1816,14 @@ type StandingGrantView struct {
 	Pump                PumpView `json:"pump"`
 	TokensOnly          bool     `json:"tokens_only,omitempty"`
 	OpponentsLoseFlying bool     `json:"opponents_lose_flying,omitempty"`
+}
+
+// OwnTurnAnimationView is PurposeView.OwnTurnAnimates (#10156).
+type OwnTurnAnimationView struct {
+	MinManaValue int      `json:"min_mana_value"`
+	Power        int      `json:"power"`
+	Toughness    int      `json:"toughness"`
+	Keywords     []string `json:"keywords,omitempty"`
 }
 
 // CommanderGrantView is PurposeView.CommanderGrant (#8402, ADR 0251).
@@ -2342,6 +2368,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		DamageDefender:              p.DamageDefender,
 		DamageEachOpponentPerType:   p.DamageEachOpponentPerType,
 		DamageDefenderPerType:       p.DamageDefenderPerType,
+		DamageAnyTargetPerType:      p.DamageAnyTargetPerType,
 		HalvesLife:                  p.HalvesLife,
 		LoseLifeEachOpponentCounted: string(p.LoseLifeEachOpponentCounted),
 		AttackerCounters:            p.AttackerCounters,
@@ -2472,6 +2499,9 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		v.CounterAnthem = &CounterAnthemView{Kind: ca.Kind, Threshold: ca.Threshold, Pump: PumpView{Power: ca.Pump.Power, Toughness: ca.Pump.Toughness, Keywords: append([]string(nil), ca.Pump.Keywords...)}}
 	}
 	v.StandingGrant = viewOfStandingGrant(p.StandingGrant)
+	if an := p.OwnTurnAnimates; an != nil {
+		v.OwnTurnAnimates = &OwnTurnAnimationView{MinManaValue: an.MinManaValue, Power: an.Power, Toughness: an.Toughness, Keywords: append([]string(nil), an.Keywords...)}
+	}
 	if cg := p.CommanderGrant; cg != nil {
 		v.CommanderGrant = &CommanderGrantView{Team: viewOfStandingGrant(cg.Team), Does: viewOfPurpose(derefPurpose(cg.Does)), AsItEnters: cg.AsItEnters}
 		if pm := cg.Pump; pm.Power != 0 || pm.Toughness != 0 || len(pm.Keywords) > 0 {

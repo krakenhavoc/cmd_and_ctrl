@@ -1396,6 +1396,14 @@ type Purpose struct {
 	// control" is "artifact". Refused on any other row, and beside a
 	// damage to each opponent.
 	DamageDefenderPerType string
+	// DamageAnyTargetPerType is a counted amount (#10156): the lowercase
+	// subtype whose permanents under its controller's control are the
+	// damage a self_attacks row deals to any one target, counted as the
+	// row resolves: Rolling Hamsphere's "hamster". The creature tokens the
+	// same row makes first (CreatureTokens) are of that subtype, so a
+	// reader counts them too. Refused on any other row, and beside a
+	// printed or another counted attack damage.
+	DamageAnyTargetPerType string
 	// DamageDefender is the damage one firing of a creature_attacks row
 	// deals the player or planeswalker the attacking creature attacks
 	// (#6724): Hellrider's 1. Refused on any other row.
@@ -1414,6 +1422,15 @@ type Purpose struct {
 	// condition, a count or another subset of creatures declares nothing.
 	// Declared on the card only.
 	StandingGrant *StandingGrant
+	// OwnTurnAnimates is what a permanent's static abilities make of its
+	// controller's other noncreature permanents during that controller's
+	// own turn (#10156): Bello, Bard of the Brambles's non-Equipment
+	// artifacts and non-Aura enchantments of mana value 4 or greater, 4/4
+	// Elemental creatures with indestructible and haste. They are not
+	// creatures on any other turn, so a reader that asks what the
+	// controller attacks with on its next turn counts them from the view.
+	// Declared on the card only. A pointer so Purpose stays comparable.
+	OwnTurnAnimates *OwnTurnAnimation
 	// CommanderGrant is what a Background gives each commander creature
 	// its controller owns (#8402, ADR 0251): Noble Heritage's counters
 	// each upkeep, Tavern Brawler's impulse, Inspiring Leader's anthem.
@@ -3446,6 +3463,18 @@ type StandingGrant struct {
 	// OpponentsLoseFlying: the opponents' creatures lose flying and can't
 	// have it (Archetype of Imagination).
 	OpponentsLoseFlying bool
+}
+
+// OwnTurnAnimation is Purpose.OwnTurnAnimates (#10156): during its
+// controller's turn, each non-Equipment artifact and non-Aura enchantment
+// that controller controls with mana value MinManaValue or greater is a
+// Power/Toughness creature with Keywords. Printed amounts; the base power
+// and toughness are set in layer 7b, so a pump on the permanent still
+// adds to them.
+type OwnTurnAnimation struct {
+	MinManaValue     int
+	Power, Toughness int
+	Keywords         []string
 }
 
 // CommanderGrant is Purpose.CommanderGrant (#8402, ADR 0251): what

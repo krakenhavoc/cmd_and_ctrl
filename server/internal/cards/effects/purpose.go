@@ -895,6 +895,14 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 			fail("sets StandingGrant without a pump that only adds (#6724)")
 		}
 	}
+	if an := p.OwnTurnAnimates; an != nil {
+		if slot != PurposeOnCard {
+			fail("sets OwnTurnAnimates off the card — it is what a permanent's static abilities make of its controller's other permanents on that controller's turn (#10156)")
+		}
+		if an.MinManaValue < 0 || an.Power <= 0 || an.Toughness <= 0 {
+			fail("sets OwnTurnAnimates without a positive base power and toughness (#10156)")
+		}
+	}
 	if cg := p.CommanderGrant; cg != nil {
 		checkCommanderGrant(name, where, slot, cg, fail)
 	}
@@ -1056,6 +1064,17 @@ func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
 		}
 		if t := p.DamageEachOpponentPerType; t != strings.ToLower(t) || strings.ContainsAny(t, " \t—") {
 			fail("names a DamageEachOpponentPerType subtype that is not one lowercase word (#7638)")
+		}
+	}
+	if p.DamageAnyTargetPerType != "" {
+		if slot != PurposeOnTriggered || p.Fires != game.FiresSelfAttacks {
+			fail("sets DamageAnyTargetPerType on a row that does not fire on its source attacking (#10156)")
+		}
+		if p.DamageEachOpponent != 0 || p.DamageEachOpponentPower || p.DamageEachOpponentPerType != "" || p.DamageDefenderPerType != "" || p.DamageDefender != 0 {
+			fail("counts the damage to any target beside a printed or another counted attack damage (#10156)")
+		}
+		if t := p.DamageAnyTargetPerType; t != strings.ToLower(t) || strings.ContainsAny(t, " \t—") {
+			fail("names a DamageAnyTargetPerType subtype that is not one lowercase word (#10156)")
 		}
 	}
 	if p.DamageDefenderPerType != "" {
