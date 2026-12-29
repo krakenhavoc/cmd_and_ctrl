@@ -378,6 +378,10 @@ func (p *Policy) idleRock(st *state, moves []legal.Move, vals []float64) int {
 			continue
 		}
 		if p.isIdleRock(st, moves[i]) {
+			if idleRockLoses(vals[i]) {
+				// data166 (idle_rock_suicide.go): its cast loses the game.
+				continue
+			}
 			rocks = append(rocks, i)
 			continue
 		}
