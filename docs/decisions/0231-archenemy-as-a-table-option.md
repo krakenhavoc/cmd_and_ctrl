@@ -73,7 +73,7 @@ Slice 5. The bot as archenemy needs no choice beyond the schemes' own prompts, w
 ## Slices
 
 1. Option, state, deck, set in motion, the bottom, abandon, the wire: **this ADR's PR** (with the scheme cards of batches f214 and f215 on the same branch).
-2. (2b) The team map, then the option offered.
+2. (2b) The team map (done, amendment 2026-12-29), then the option offered with the client.
 3. The client.
 4. The other scheme batches (f216–f224), each Full or skipped with its clause.
 5. The bot.
@@ -93,3 +93,15 @@ The scheme half of S7-23 ("cross-mode references"), for batch f216: abilities th
 - A face-up scheme's "you may play an additional land on each of your turns" counts for its controller (CR 314.4, 314.5) through the catalog's `AdditionalLandPlays` (`game/archenemy_sources_f216.go`).
 
 The wire does not change: a pending replacement is not shown. The other S7-23 references (the interplanar battlefield, The Archenemy's Charm setting a scheme in motion at a table with no archenemy, conspiracies, the Unknown Event's plane effects) are GAP7 batch f245, which also waits on seam S7-22, and are not built here.
+
+## Amendment 2026-12-29: the team map (slice 2b, #10028)
+
+Owner answer Q4(b) is built on ADR 0248's team seam, the way Emperor (ADR 0250) uses it. No new seam, no new route from `Game` and no census count moves: `Player.Team` is plain data.
+
+- **Teams.** `assignTeamsLocked` seats the archenemy as team 1 (`ArchenemyTeamID`), alone, and every other player as team 2 (`ArchenemyOpponentsTeamID`), at `Start` and on a restart, once the archenemy is chosen. `teamsInPlayLocked` is true at an Archenemy table under way, so `IsOpponent`, `AreTeammates` and every reader ADR 0248 slice 2b moved onto them follow CR 102.3: a team member's only opponent is the archenemy. `InstallSchemeDeckForTest` seats them too.
+- **Nothing is shared.** `Game.Teams` stays empty, so the teams share no life, poison, turns or trigger ordering (`sharedTeamLocked` is false), and §6's life stands: the archenemy at 60, the team at the table's starting life each. CR 904.13b's shared 60-life team total is still not built. A team member's hand is not shown to their teammates: CR 810.5's and 809.7's hand review are Two-Headed Giant's and Emperor's.
+- **Attacks.** `mayAttackPlayerLocked` already refuses a teammate (CR 102.3), so a team member's attack targets are the archenemy and its planeswalkers and battles. A creature the archenemy goaded must attack a player other than the archenemy if able (CR 701.15b); it isn't able, so it attacks the archenemy.
+- **The end of the game.** Each player loses alone (CR 800.4a): `teamLeavesWithLocked` takes no teammate out, as for an Emperor general. The game ends when one side is left (`lastTeamStandingLocked`): when the archenemy leaves, the whole team wins, a member who had already lost included (CR 104.2c); when the last team member leaves, the archenemy wins. The departure that ends the game keeps the board (ADR 0060 Decision 5), so an archenemy who leaves no longer takes the schemes with them: the game is over. A card that says a team member wins the game makes that player alone the winner, as at a free-for-all table.
+- **Wire.** `PlayerView.team` is sent at an Archenemy table; `GameView.teams` and `TurnView.active_team` are not. The bot reads the wire's teams as unshared ones (`tableTeams`).
+
+The option stays unoffered (§1) until the client slice (3) lands.

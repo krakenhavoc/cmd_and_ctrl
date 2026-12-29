@@ -62,14 +62,16 @@ func matesIn(teams map[string]int, me string) map[string]bool {
 // answer Q4(b) to ADR 0231 makes the archenemy a team member's only
 // opponent: the other players play as one team against the archenemy.
 // Nil at a table that is not playing Archenemy, or
-// one whose wire already carries teams (PlayerView.Team), which win.
+// one whose wire already carries teams (PlayerView.Team), which win:
+// the engine seats an Archenemy table's teams (ADR 0231 slice 2b,
+// #10028), so this is the reading for a view without them.
 //
 // These teams share no life and no turns (ADR 0231 §6 builds neither),
 // so st.sharedTeams stays false and only the opponent relation moves:
 // the archenemy's opponents never attack, burn or target one another
 // with harm, and rank, race and plan against the archenemy alone. The
-// engine still offers an attack at a teammate until ADR 0231's team map
-// (slice 2b) lands; withoutTeamAttackMoves drops it.
+// engine no longer offers an attack at a teammate (slice 2b);
+// withoutTeamAttackMoves still drops one if it ever did.
 func archenemyTeams(v *protocol.GameView) map[string]int {
 	if v == nil || v.Archenemy == nil || v.Archenemy.Archenemy == "" {
 		return nil
@@ -99,11 +101,14 @@ func archenemyTeams(v *protocol.GameView) map[string]int {
 
 // tableTeams is the team map the bot plays by: the wire's
 // PlayerView.Team (Two-Headed Giant, with shared life and turns, so
-// shared is true), else, with archenemy set, an Archenemy table's
+// shared is true; an Archenemy table's, which share nothing), else, with
+// archenemy set, an Archenemy table's read off GameView.archenemy
 // (archenemyTeams, shared false). Nil at a free-for-all table.
 func tableTeams(v *protocol.GameView, archenemy bool) (teams map[string]int, shared bool) {
 	if t := seatTeams(v); t != nil {
-		return t, true
+		// An Archenemy table's wire carries its teams once the engine
+		// seats them (ADR 0231 slice 2b, #10028); they share nothing.
+		return t, v.Archenemy == nil
 	}
 	if archenemy {
 		return archenemyTeams(v), false

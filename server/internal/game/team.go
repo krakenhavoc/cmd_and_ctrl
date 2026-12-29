@@ -8,7 +8,7 @@ import (
 
 // team.go is the team seam (ADR 0248): the Two-Headed Giant table option
 // (CR 810) and the shared life total and poison counters it gives a team.
-// Emperor (#8523) is the next variant to reuse it.
+// Emperor (#8523) and Archenemy (ADR 0231 slice 2b, #10028) reuse it.
 //
 // The rules, from the pinned text (CR 2026-09-25):
 //
@@ -97,10 +97,33 @@ type TeamTotals struct {
 func teamOfSeat(seat int) int { return seat/2 + 1 }
 
 // teamsInPlayLocked reports whether this game has teams: a Two-Headed
-// Giant table (ADR 0248) or an Emperor table (ADR 0250).
+// Giant table (ADR 0248), an Emperor table (ADR 0250) or an Archenemy
+// table (ADR 0231 slice 2b).
 //
 // Caller must hold g.mu.
-func (g *Game) teamsInPlayLocked() bool { return g.sharedTeamLocked() || g.emperorInPlayLocked() }
+func (g *Game) teamsInPlayLocked() bool {
+	return g.sharedTeamLocked() || g.emperorInPlayLocked() || g.archenemyTeamsInPlayLocked()
+}
+
+// Archenemy teams (ADR 0231 slice 2b, #10028; owner answer Q4(b)). The
+// archenemy is team ArchenemyTeamID, alone, and every other player is on
+// ArchenemyOpponentsTeamID, so the archenemy is a team member's only
+// opponent (CR 102.3). The teams share no life, poison or turns (ADR 0231
+// §6), and each player loses alone (CR 800.4a): the team leaves only when
+// its last member does. So the game ends when the archenemy loses (the
+// team wins, CR 104.2c) or when every team member has lost.
+const (
+	ArchenemyTeamID          = 1
+	ArchenemyOpponentsTeamID = 2
+)
+
+// archenemyTeamsInPlayLocked reports whether this is an Archenemy game
+// under way: the option is on and Start has seated the teams.
+//
+// Caller must hold g.mu.
+func (g *Game) archenemyTeamsInPlayLocked() bool {
+	return g.Settings.Archenemy != 0 && g.State != StateLobby
+}
 
 // sharedTeamLocked reports whether this game's teams share a life total,
 // poison counters and turns (Two-Headed Giant, CR 810.2, 810.4, 810.10;
@@ -215,8 +238,8 @@ func (g *Game) PrimaryPlayerLocked(team int) uuid.UUID {
 	return uuid.Nil
 }
 
-// assignTeamsLocked seats the teams as a Two-Headed Giant game starts, and
-// clears them at any other table. Start has already refused a table of the
+// assignTeamsLocked seats the teams as a Two-Headed Giant, Emperor or
+// Archenemy game starts, and clears them at any other table. Start has already refused a table of the
 // wrong size.
 //
 // Caller must hold g.mu.
@@ -234,6 +257,13 @@ func (g *Game) assignTeamsLocked() {
 			// ADR 0250 §2: three seats a team (or the table's larger
 			// teams, §12), the emperor in the middle.
 			p.Team = g.Settings.emperorTeamOfSeat(i)
+		case g.Settings.Archenemy != 0:
+			// ADR 0231 slice 2b: the archenemy against one team of
+			// everyone else. Start has picked the archenemy already.
+			p.Team = ArchenemyOpponentsTeamID
+			if p.Archenemy {
+				p.Team = ArchenemyTeamID
+			}
 		}
 	}
 	if !g.Settings.TwoHeadedGiant {
