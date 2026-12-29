@@ -100,7 +100,7 @@ func (p *Policy) landLootFirst(st *state, moves []legal.Move, d aiseat.Decision)
 			best, bestVal = i, st.generalVals[i]
 		}
 	}
-	if best < 0 || !p.landLootTakesLand(st) || st.landfallPayoff(p.cfg) != 0 {
+	if best < 0 || !p.landLootTakesLand(st) || !p.landLootKeepsLandfall(st) {
 		return d, false
 	}
 	return aiseat.Decision{Index: best, Reason: fmt.Sprintf("loot a spare land before the land drop (+%.2f); %s", bestVal, d.Reason)}, true
@@ -137,4 +137,25 @@ func (p *Policy) landLootTakesLand(st *state) bool {
 		}
 	}
 	return land >= 0 && (other < 0 || landKeep < otherKeep)
+}
+
+// landLootDraws is what the loot draws when it discards a land: one, and
+// one more for the land.
+const landLootDraws = 2
+
+// landLootKeepsLandfall reports whether looting the land away first is
+// worth what it may cost the bot's landfall payoffs. The drop stays for a
+// land the loot draws, so with Config.LandLootRisksLandfall (#9991) the
+// payoff is lost only when neither card drawn is a land, and the loot
+// goes first when that expected loss is below the extra card. Without the
+// switch any landfall payoff keeps the land on the battlefield.
+func (p *Policy) landLootKeepsLandfall(st *state) bool {
+	payoff := st.landfallPayoff(p.cfg)
+	if payoff == 0 {
+		return true
+	}
+	if !p.cfg.LandLootRisksLandfall {
+		return false
+	}
+	return payoff*(1-st.drawFindsLand(landLootDraws)) < p.landLootCard(st)
 }
