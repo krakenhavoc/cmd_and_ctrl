@@ -208,6 +208,7 @@ import (
 //     zero or on a card with no Static (#7150), OpponentsCantBlock
 //     anywhere but the card (#6610),
 //     ForcesOpponentsAttack anywhere but an activated row (#7041),
+//     CastBan without AnswerRestrict (#10011),
 //     GoadsOpponents anywhere but the card (#7154),
 //     ReturnsGoadedToOpponent anywhere but the card (#7939), and
 //     CounterRefundsMana or CounterUnlessPays anywhere but the card
@@ -857,6 +858,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	}
 	if p.ReturnsGoadedToOpponent && slot != PurposeOnCard {
 		fail("sets ReturnsGoadedToOpponent off the card — it is a spell's return of an opponent's creature to them, goaded (#7939)")
+	}
+	if p.CastBan && !p.Answers.Has(game.AnswerRestrict) {
+		fail("sets CastBan without AnswerRestrict — it narrows where a restrict row's cast ban matches (#10011)")
 	}
 	if p.ForcesOpponentsAttack && slot != PurposeOnActivated {
 		fail("sets ForcesOpponentsAttack off an activated row — it is Bident of Thassa's row's requirement on the opponents' creatures (#7041)")
