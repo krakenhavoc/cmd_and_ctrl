@@ -28,6 +28,7 @@ func init() {
 		OracleID:              "666b34b5-a0c2-43e3-befd-7c3979313682",
 		Name:                  "Infinite Coursework",
 		Completeness:          effects.CompletenessFull,
+		Purpose:               game.Purpose{Aura: game.AuraHarm},
 		Targets:               effects.EnchantCreature(),
 		UntapStepRestrictions: []game.UntapStepRestriction{effects.EnchantedDoesntUntap()},
 		Static:                []game.StaticAbility{effects.LoseAllAbilities()},

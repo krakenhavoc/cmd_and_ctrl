@@ -28,6 +28,7 @@ func init() {
 		OracleID:     "0a5e6223-ca31-4605-9c33-9ce492aaf556",
 		Name:         "Minimus Containment",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Aura: game.AuraHarm},
 		Targets:      effects.TargetPermanent("enchant nonland permanent", effects.Nonland()),
 		Grants: []effects.AbilityGrant{{
 			Key: minimusContainmentTreasure,

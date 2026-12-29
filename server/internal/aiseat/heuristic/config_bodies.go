@@ -130,6 +130,13 @@ type BodyConfig struct {
 	// declares itself a curse is never put on the bot's own. Off (the
 	// baseline) prices every Aura's host as a target to hit.
 	PriceAuraPurpose bool
+	// HarmAuraSparesTeammate prices a harmful Aura (Purpose.Aura harm:
+	// Kenrith's Transformation, Pacifism) on the bot's teammate's
+	// permanent as one on the bot's own, at the host's worth lost, not
+	// the flat OwnPermanentTarget (aura_host.go, #10136). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:HarmAuraSparesTeammate`.
+	HarmAuraSparesTeammate bool
 	// ShareAuraBenefit prices a buff Aura on the bot's own creature at
 	// auraBenefitShare of the host's worth, not all of it (aura_host.go,
 	// #6612): +1/+1 on a creature does not add a second creature. On in
@@ -1050,6 +1057,8 @@ type BodyConfig struct {
 // bodyDefaults sets the shipped values.
 func bodyDefaults(c *BodyConfig) {
 	c.PriceAuraPurpose = true
+	// #10136: and a curse spares the teammate's permanents too.
+	c.HarmAuraSparesTeammate = true
 	c.TokenWeight = 0.50
 	c.BestowShare = 0.25
 	// #3802, #3776: a body that leaves this turn, and a flip that wins.
@@ -1314,6 +1323,7 @@ func bodyDefaults(c *BodyConfig) {
 func bodyBaseline(c *BodyConfig) {
 	// #3309: an Aura's host priced by what the Aura does to it.
 	c.PriceAuraPurpose = false
+	c.HarmAuraSparesTeammate = false
 	c.ShareAuraBenefit = false
 	c.PriceTemporaryBodies = false
 	c.PriceFaceUpPump = false

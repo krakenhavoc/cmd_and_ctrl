@@ -29,6 +29,16 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 // own (at a share of its value, auraBenefitShare) and costs its value on
 // an opponent's, a curse costs the value of the bot's own permanent. An Aura that declares nothing keeps the
 // reading above, so an undeclared buff is still priced as a harmful one.
+//
+// #10136 (Config.HarmAuraSparesTeammate): a curse on the bot's
+// teammate's permanent costs its worth, as one on the bot's own does. At
+// Two-Headed Giant (seed 16710501, turn 2) Kenrith's Transformation went
+// on the teammate's Birds of Paradise at +1.50, the flat
+// OwnPermanentTarget, with no opposing creature in play. The card now
+// declares its harm too, as do the catalog's other neutralising Auras
+// (Lignify, Darksteel Mutation, Witness Protection, Unable to Scream,
+// Infinite Coursework, Imprisoned in the Moon, Minimus Containment), so
+// at an opponent's creature it is priced as removal.
 
 // The wire names of game.AuraPurpose.
 const (
@@ -57,6 +67,11 @@ func (st *state) auraHostPrice(cfg Config, purpose string, t targetRef) (float64
 		return 0, false
 	}
 	mine := c.Controller == st.me
+	if purpose == auraHarm && cfg.HarmAuraSparesTeammate && st.mateCard(c) {
+		// #10136: the teammate's permanent is the bot's side of the
+		// table (teams.go): a curse there costs its worth too.
+		mine = true
+	}
 	if mine == (purpose == auraHarm) {
 		// A buff on an opponent's permanent, a curse on our own.
 		return -st.hostWorth(cfg, c), true
