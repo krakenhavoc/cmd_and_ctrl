@@ -101,7 +101,9 @@ func (p *Policy) killDrainCost(st *state, killed []targetRef) (float64, bool) {
 // (stackedShrinks). A shrink to toughness 0 is no destruction, so an
 // indestructible creature dies to it too (CR 704.5f, 702.12b). With the
 // switch on a creature is named once, however many picks kill it: it dies
-// once. Only a harm is read as a shrink, so a pump is never a kill.
+// once. Only a harm is read as a shrink, so a pump is never a kill; with
+// Config.PriceMinusXPumps a benefit that takes toughness (Chatterfang's
+// +X/-X at its X, minus_x_pick.go) is one too.
 func (p *Policy) killedPicks(st *state, targets []targetRef, entryOf func(targetRef) *protocol.TargetPurposeView, source *protocol.CardView) []targetRef {
 	var stacked map[string]int
 	var seen map[string]bool
@@ -122,7 +124,8 @@ func (p *Policy) killedPicks(st *state, targets []targetRef, entryOf func(target
 		dies := entryKills(e, c, source)
 		// #8557: and -1/-1 counters that stay (lasting_shrinks.go).
 		if !dies && p.cfg.ShrinksAreDeaths && e != nil && e.Pump != nil &&
-			(e.UntilEndOfTurn == targetHarm || (p.cfg.PriceLastingShrinks && lastingShrink(e) != nil)) {
+			(e.UntilEndOfTurn == targetHarm || (p.cfg.PriceLastingShrinks && lastingShrink(e) != nil) ||
+				p.minusXShrink(e)) {
 			pump := *e.Pump
 			if total, ok := stacked[t.ID]; ok {
 				pump.Toughness = total
