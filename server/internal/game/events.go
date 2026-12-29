@@ -2005,7 +2005,7 @@ type Event struct {
 	// permanent. Actor stays the controller, which ward and "an
 	// opponent controls" read. Nil on an announcement and on a change
 	// the controller chose. The arena's pressure record credits the
-	// aim to the chooser (#10113). Additive within schema v8.
+	// aim to the chooser (#10113). Additive within schema v9.
 	TargetChooser uuid.UUID `json:"target_chooser,omitempty"`
 
 	// ResolvedStackItemID names the item that left the stack, on an

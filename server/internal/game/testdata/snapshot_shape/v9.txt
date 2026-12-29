@@ -2819,6 +2819,7 @@ delayedTriggers[].copiesSpell.item.trigger.Event.tap_cost	bool
 delayedTriggers[].copiesSpell.item.trigger.Event.tap_symbol	bool
 delayedTriggers[].copiesSpell.item.trigger.Event.tapped_by	custom(uuid.UUID)
 delayedTriggers[].copiesSpell.item.trigger.Event.target	custom(uuid.UUID)
+delayedTriggers[].copiesSpell.item.trigger.Event.target_chooser	custom(uuid.UUID)
 delayedTriggers[].copiesSpell.item.trigger.Event.targeter_ability	object
 delayedTriggers[].copiesSpell.item.trigger.Event.targeter_ability.key	string
 delayedTriggers[].copiesSpell.item.trigger.Event.targeter_ability.name	string
@@ -4235,6 +4236,7 @@ events[].tap_cost	bool
 events[].tap_symbol	bool
 events[].tapped_by	custom(uuid.UUID)
 events[].target	custom(uuid.UUID)
+events[].target_chooser	custom(uuid.UUID)
 events[].targeter_ability	object
 events[].targeter_ability.key	string
 events[].targeter_ability.name	string
@@ -5922,6 +5924,7 @@ followUpParks[].then.asked.trigger.Event.tap_cost	bool
 followUpParks[].then.asked.trigger.Event.tap_symbol	bool
 followUpParks[].then.asked.trigger.Event.tapped_by	custom(uuid.UUID)
 followUpParks[].then.asked.trigger.Event.target	custom(uuid.UUID)
+followUpParks[].then.asked.trigger.Event.target_chooser	custom(uuid.UUID)
 followUpParks[].then.asked.trigger.Event.targeter_ability	object
 followUpParks[].then.asked.trigger.Event.targeter_ability.key	string
 followUpParks[].then.asked.trigger.Event.targeter_ability.name	string
@@ -6817,6 +6820,7 @@ frozenEntries[].event.counterTail.then.asked.trigger.Event.tap_cost	bool
 frozenEntries[].event.counterTail.then.asked.trigger.Event.tap_symbol	bool
 frozenEntries[].event.counterTail.then.asked.trigger.Event.tapped_by	custom(uuid.UUID)
 frozenEntries[].event.counterTail.then.asked.trigger.Event.target	custom(uuid.UUID)
+frozenEntries[].event.counterTail.then.asked.trigger.Event.target_chooser	custom(uuid.UUID)
 frozenEntries[].event.counterTail.then.asked.trigger.Event.targeter_ability	object
 frozenEntries[].event.counterTail.then.asked.trigger.Event.targeter_ability.key	string
 frozenEntries[].event.counterTail.then.asked.trigger.Event.targeter_ability.name	string
@@ -7683,6 +7687,7 @@ frozenEntries[].event.damageTail.each.each.asked.trigger.Event.tap_cost	bool
 frozenEntries[].event.damageTail.each.each.asked.trigger.Event.tap_symbol	bool
 frozenEntries[].event.damageTail.each.each.asked.trigger.Event.tapped_by	custom(uuid.UUID)
 frozenEntries[].event.damageTail.each.each.asked.trigger.Event.target	custom(uuid.UUID)
+frozenEntries[].event.damageTail.each.each.asked.trigger.Event.target_chooser	custom(uuid.UUID)
 frozenEntries[].event.damageTail.each.each.asked.trigger.Event.targeter_ability	object
 frozenEntries[].event.damageTail.each.each.asked.trigger.Event.targeter_ability.key	string
 frozenEntries[].event.damageTail.each.each.asked.trigger.Event.targeter_ability.name	string
@@ -8540,6 +8545,7 @@ frozenEntries[].event.damageTail.each.then.asked.trigger.Event.tap_cost	bool
 frozenEntries[].event.damageTail.each.then.asked.trigger.Event.tap_symbol	bool
 frozenEntries[].event.damageTail.each.then.asked.trigger.Event.tapped_by	custom(uuid.UUID)
 frozenEntries[].event.damageTail.each.then.asked.trigger.Event.target	custom(uuid.UUID)
+frozenEntries[].event.damageTail.each.then.asked.trigger.Event.target_chooser	custom(uuid.UUID)
 frozenEntries[].event.damageTail.each.then.asked.trigger.Event.targeter_ability	object
 frozenEntries[].event.damageTail.each.then.asked.trigger.Event.targeter_ability.key	string
 frozenEntries[].event.damageTail.each.then.asked.trigger.Event.targeter_ability.name	string
@@ -9811,6 +9817,7 @@ frozenEntries[].event.damageTail.then.asked.trigger.Event.tap_cost	bool
 frozenEntries[].event.damageTail.then.asked.trigger.Event.tap_symbol	bool
 frozenEntries[].event.damageTail.then.asked.trigger.Event.tapped_by	custom(uuid.UUID)
 frozenEntries[].event.damageTail.then.asked.trigger.Event.target	custom(uuid.UUID)
+frozenEntries[].event.damageTail.then.asked.trigger.Event.target_chooser	custom(uuid.UUID)
 frozenEntries[].event.damageTail.then.asked.trigger.Event.targeter_ability	object
 frozenEntries[].event.damageTail.then.asked.trigger.Event.targeter_ability.key	string
 frozenEntries[].event.damageTail.then.asked.trigger.Event.targeter_ability.name	string
@@ -10852,6 +10859,7 @@ frozenEntries[].event.entryTail.batch.discard.legs.then.asked.trigger.Event.tap_
 frozenEntries[].event.entryTail.batch.discard.legs.then.asked.trigger.Event.tap_symbol	bool
 frozenEntries[].event.entryTail.batch.discard.legs.then.asked.trigger.Event.tapped_by	custom(uuid.UUID)
 frozenEntries[].event.entryTail.batch.discard.legs.then.asked.trigger.Event.target	custom(uuid.UUID)
+frozenEntries[].event.entryTail.batch.discard.legs.then.asked.trigger.Event.target_chooser	custom(uuid.UUID)
 frozenEntries[].event.entryTail.batch.discard.legs.then.asked.trigger.Event.targeter_ability	object
 frozenEntries[].event.entryTail.batch.discard.legs.then.asked.trigger.Event.targeter_ability.key	string
 frozenEntries[].event.entryTail.batch.discard.legs.then.asked.trigger.Event.targeter_ability.name	string
@@ -11804,6 +11812,7 @@ frozenEntries[].event.entryTail.batch.then.asked.trigger.Event.tap_cost	bool
 frozenEntries[].event.entryTail.batch.then.asked.trigger.Event.tap_symbol	bool
 frozenEntries[].event.entryTail.batch.then.asked.trigger.Event.tapped_by	custom(uuid.UUID)
 frozenEntries[].event.entryTail.batch.then.asked.trigger.Event.target	custom(uuid.UUID)
+frozenEntries[].event.entryTail.batch.then.asked.trigger.Event.target_chooser	custom(uuid.UUID)
 frozenEntries[].event.entryTail.batch.then.asked.trigger.Event.targeter_ability	object
 frozenEntries[].event.entryTail.batch.then.asked.trigger.Event.targeter_ability.key	string
 frozenEntries[].event.entryTail.batch.then.asked.trigger.Event.targeter_ability.name	string
@@ -12661,6 +12670,7 @@ frozenEntries[].event.entryTail.keyed.asked.trigger.Event.tap_cost	bool
 frozenEntries[].event.entryTail.keyed.asked.trigger.Event.tap_symbol	bool
 frozenEntries[].event.entryTail.keyed.asked.trigger.Event.tapped_by	custom(uuid.UUID)
 frozenEntries[].event.entryTail.keyed.asked.trigger.Event.target	custom(uuid.UUID)
+frozenEntries[].event.entryTail.keyed.asked.trigger.Event.target_chooser	custom(uuid.UUID)
 frozenEntries[].event.entryTail.keyed.asked.trigger.Event.targeter_ability	object
 frozenEntries[].event.entryTail.keyed.asked.trigger.Event.targeter_ability.key	string
 frozenEntries[].event.entryTail.keyed.asked.trigger.Event.targeter_ability.name	string
@@ -13556,6 +13566,7 @@ frozenEntries[].event.entryTail.search.spec.thenTail.asked.trigger.Event.tap_cos
 frozenEntries[].event.entryTail.search.spec.thenTail.asked.trigger.Event.tap_symbol	bool
 frozenEntries[].event.entryTail.search.spec.thenTail.asked.trigger.Event.tapped_by	custom(uuid.UUID)
 frozenEntries[].event.entryTail.search.spec.thenTail.asked.trigger.Event.target	custom(uuid.UUID)
+frozenEntries[].event.entryTail.search.spec.thenTail.asked.trigger.Event.target_chooser	custom(uuid.UUID)
 frozenEntries[].event.entryTail.search.spec.thenTail.asked.trigger.Event.targeter_ability	object
 frozenEntries[].event.entryTail.search.spec.thenTail.asked.trigger.Event.targeter_ability.key	string
 frozenEntries[].event.entryTail.search.spec.thenTail.asked.trigger.Event.targeter_ability.name	string
@@ -14435,6 +14446,7 @@ frozenEntries[].event.entryTail.tokens.then.asked.trigger.Event.tap_cost	bool
 frozenEntries[].event.entryTail.tokens.then.asked.trigger.Event.tap_symbol	bool
 frozenEntries[].event.entryTail.tokens.then.asked.trigger.Event.tapped_by	custom(uuid.UUID)
 frozenEntries[].event.entryTail.tokens.then.asked.trigger.Event.target	custom(uuid.UUID)
+frozenEntries[].event.entryTail.tokens.then.asked.trigger.Event.target_chooser	custom(uuid.UUID)
 frozenEntries[].event.entryTail.tokens.then.asked.trigger.Event.targeter_ability	object
 frozenEntries[].event.entryTail.tokens.then.asked.trigger.Event.targeter_ability.key	string
 frozenEntries[].event.entryTail.tokens.then.asked.trigger.Event.targeter_ability.name	string
@@ -16481,6 +16493,7 @@ frozenEntries[].event.keywordActionTail.then.asked.trigger.Event.tap_cost	bool
 frozenEntries[].event.keywordActionTail.then.asked.trigger.Event.tap_symbol	bool
 frozenEntries[].event.keywordActionTail.then.asked.trigger.Event.tapped_by	custom(uuid.UUID)
 frozenEntries[].event.keywordActionTail.then.asked.trigger.Event.target	custom(uuid.UUID)
+frozenEntries[].event.keywordActionTail.then.asked.trigger.Event.target_chooser	custom(uuid.UUID)
 frozenEntries[].event.keywordActionTail.then.asked.trigger.Event.targeter_ability	object
 frozenEntries[].event.keywordActionTail.then.asked.trigger.Event.targeter_ability.key	string
 frozenEntries[].event.keywordActionTail.then.asked.trigger.Event.targeter_ability.name	string
@@ -17367,6 +17380,7 @@ frozenEntries[].event.lifeTail.each.then.asked.trigger.Event.tap_cost	bool
 frozenEntries[].event.lifeTail.each.then.asked.trigger.Event.tap_symbol	bool
 frozenEntries[].event.lifeTail.each.then.asked.trigger.Event.tapped_by	custom(uuid.UUID)
 frozenEntries[].event.lifeTail.each.then.asked.trigger.Event.target	custom(uuid.UUID)
+frozenEntries[].event.lifeTail.each.then.asked.trigger.Event.target_chooser	custom(uuid.UUID)
 frozenEntries[].event.lifeTail.each.then.asked.trigger.Event.targeter_ability	object
 frozenEntries[].event.lifeTail.each.then.asked.trigger.Event.targeter_ability.key	string
 frozenEntries[].event.lifeTail.each.then.asked.trigger.Event.targeter_ability.name	string
@@ -18227,6 +18241,7 @@ frozenEntries[].event.lifeTail.then.asked.trigger.Event.tap_cost	bool
 frozenEntries[].event.lifeTail.then.asked.trigger.Event.tap_symbol	bool
 frozenEntries[].event.lifeTail.then.asked.trigger.Event.tapped_by	custom(uuid.UUID)
 frozenEntries[].event.lifeTail.then.asked.trigger.Event.target	custom(uuid.UUID)
+frozenEntries[].event.lifeTail.then.asked.trigger.Event.target_chooser	custom(uuid.UUID)
 frozenEntries[].event.lifeTail.then.asked.trigger.Event.targeter_ability	object
 frozenEntries[].event.lifeTail.then.asked.trigger.Event.targeter_ability.key	string
 frozenEntries[].event.lifeTail.then.asked.trigger.Event.targeter_ability.name	string
@@ -21385,6 +21400,7 @@ frozenEntries[].event.millTail.run.then.asked.trigger.Event.tap_cost	bool
 frozenEntries[].event.millTail.run.then.asked.trigger.Event.tap_symbol	bool
 frozenEntries[].event.millTail.run.then.asked.trigger.Event.tapped_by	custom(uuid.UUID)
 frozenEntries[].event.millTail.run.then.asked.trigger.Event.target	custom(uuid.UUID)
+frozenEntries[].event.millTail.run.then.asked.trigger.Event.target_chooser	custom(uuid.UUID)
 frozenEntries[].event.millTail.run.then.asked.trigger.Event.targeter_ability	object
 frozenEntries[].event.millTail.run.then.asked.trigger.Event.targeter_ability.key	string
 frozenEntries[].event.millTail.run.then.asked.trigger.Event.targeter_ability.name	string
@@ -22240,6 +22256,7 @@ frozenEntries[].event.millTail.then.asked.trigger.Event.tap_cost	bool
 frozenEntries[].event.millTail.then.asked.trigger.Event.tap_symbol	bool
 frozenEntries[].event.millTail.then.asked.trigger.Event.tapped_by	custom(uuid.UUID)
 frozenEntries[].event.millTail.then.asked.trigger.Event.target	custom(uuid.UUID)
+frozenEntries[].event.millTail.then.asked.trigger.Event.target_chooser	custom(uuid.UUID)
 frozenEntries[].event.millTail.then.asked.trigger.Event.targeter_ability	object
 frozenEntries[].event.millTail.then.asked.trigger.Event.targeter_ability.key	string
 frozenEntries[].event.millTail.then.asked.trigger.Event.targeter_ability.name	string
@@ -23766,6 +23783,7 @@ frozenEntries[].event.stackItem.trigger.Event.tap_cost	bool
 frozenEntries[].event.stackItem.trigger.Event.tap_symbol	bool
 frozenEntries[].event.stackItem.trigger.Event.tapped_by	custom(uuid.UUID)
 frozenEntries[].event.stackItem.trigger.Event.target	custom(uuid.UUID)
+frozenEntries[].event.stackItem.trigger.Event.target_chooser	custom(uuid.UUID)
 frozenEntries[].event.stackItem.trigger.Event.targeter_ability	object
 frozenEntries[].event.stackItem.trigger.Event.targeter_ability.key	string
 frozenEntries[].event.stackItem.trigger.Event.targeter_ability.name	string
@@ -25160,6 +25178,7 @@ frozenEntries[].event.tokenTail.then.asked.trigger.Event.tap_cost	bool
 frozenEntries[].event.tokenTail.then.asked.trigger.Event.tap_symbol	bool
 frozenEntries[].event.tokenTail.then.asked.trigger.Event.tapped_by	custom(uuid.UUID)
 frozenEntries[].event.tokenTail.then.asked.trigger.Event.target	custom(uuid.UUID)
+frozenEntries[].event.tokenTail.then.asked.trigger.Event.target_chooser	custom(uuid.UUID)
 frozenEntries[].event.tokenTail.then.asked.trigger.Event.targeter_ability	object
 frozenEntries[].event.tokenTail.then.asked.trigger.Event.targeter_ability.key	string
 frozenEntries[].event.tokenTail.then.asked.trigger.Event.targeter_ability.name	string
@@ -29494,6 +29513,7 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.tap_cost
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.tap_symbol	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.tapped_by	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.target	custom(uuid.UUID)
+frozenEntries[].event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.target_chooser	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.targeter_ability	object
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.targeter_ability.key	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.targeter_ability.name	string
@@ -30389,6 +30409,7 @@ frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.ta
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.tap_symbol	bool
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.tapped_by	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.target	custom(uuid.UUID)
+frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.target_chooser	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.targeter_ability	object
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.targeter_ability.key	string
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.targeter_ability.name	string
@@ -31244,6 +31265,7 @@ frozenEntries[].event.zoneRoute.batchLegs.then.asked.trigger.Event.tap_cost	bool
 frozenEntries[].event.zoneRoute.batchLegs.then.asked.trigger.Event.tap_symbol	bool
 frozenEntries[].event.zoneRoute.batchLegs.then.asked.trigger.Event.tapped_by	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.batchLegs.then.asked.trigger.Event.target	custom(uuid.UUID)
+frozenEntries[].event.zoneRoute.batchLegs.then.asked.trigger.Event.target_chooser	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.batchLegs.then.asked.trigger.Event.targeter_ability	object
 frozenEntries[].event.zoneRoute.batchLegs.then.asked.trigger.Event.targeter_ability.key	string
 frozenEntries[].event.zoneRoute.batchLegs.then.asked.trigger.Event.targeter_ability.name	string
@@ -32119,6 +32141,7 @@ frozenEntries[].event.zoneRoute.discardLegs.then.asked.trigger.Event.tap_cost	bo
 frozenEntries[].event.zoneRoute.discardLegs.then.asked.trigger.Event.tap_symbol	bool
 frozenEntries[].event.zoneRoute.discardLegs.then.asked.trigger.Event.tapped_by	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.discardLegs.then.asked.trigger.Event.target	custom(uuid.UUID)
+frozenEntries[].event.zoneRoute.discardLegs.then.asked.trigger.Event.target_chooser	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.discardLegs.then.asked.trigger.Event.targeter_ability	object
 frozenEntries[].event.zoneRoute.discardLegs.then.asked.trigger.Event.targeter_ability.key	string
 frozenEntries[].event.zoneRoute.discardLegs.then.asked.trigger.Event.targeter_ability.name	string
@@ -33098,6 +33121,7 @@ frozenEntries[].event.zoneRoute.faceDownLegs.then.asked.trigger.Event.tap_cost	b
 frozenEntries[].event.zoneRoute.faceDownLegs.then.asked.trigger.Event.tap_symbol	bool
 frozenEntries[].event.zoneRoute.faceDownLegs.then.asked.trigger.Event.tapped_by	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.faceDownLegs.then.asked.trigger.Event.target	custom(uuid.UUID)
+frozenEntries[].event.zoneRoute.faceDownLegs.then.asked.trigger.Event.target_chooser	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.faceDownLegs.then.asked.trigger.Event.targeter_ability	object
 frozenEntries[].event.zoneRoute.faceDownLegs.then.asked.trigger.Event.targeter_ability.key	string
 frozenEntries[].event.zoneRoute.faceDownLegs.then.asked.trigger.Event.targeter_ability.name	string
@@ -35788,6 +35812,7 @@ lastKnownAbilities[].item.trigger.Event.tap_cost	bool
 lastKnownAbilities[].item.trigger.Event.tap_symbol	bool
 lastKnownAbilities[].item.trigger.Event.tapped_by	custom(uuid.UUID)
 lastKnownAbilities[].item.trigger.Event.target	custom(uuid.UUID)
+lastKnownAbilities[].item.trigger.Event.target_chooser	custom(uuid.UUID)
 lastKnownAbilities[].item.trigger.Event.targeter_ability	object
 lastKnownAbilities[].item.trigger.Event.targeter_ability.key	string
 lastKnownAbilities[].item.trigger.Event.targeter_ability.name	string
@@ -38355,6 +38380,7 @@ lastKnownStack[].item.trigger.Event.tap_cost	bool
 lastKnownStack[].item.trigger.Event.tap_symbol	bool
 lastKnownStack[].item.trigger.Event.tapped_by	custom(uuid.UUID)
 lastKnownStack[].item.trigger.Event.target	custom(uuid.UUID)
+lastKnownStack[].item.trigger.Event.target_chooser	custom(uuid.UUID)
 lastKnownStack[].item.trigger.Event.targeter_ability	object
 lastKnownStack[].item.trigger.Event.targeter_ability.key	string
 lastKnownStack[].item.trigger.Event.targeter_ability.name	string
@@ -42209,6 +42235,7 @@ movesAwaitingTokens[].counterTail.then.asked.trigger.Event.tap_cost	bool
 movesAwaitingTokens[].counterTail.then.asked.trigger.Event.tap_symbol	bool
 movesAwaitingTokens[].counterTail.then.asked.trigger.Event.tapped_by	custom(uuid.UUID)
 movesAwaitingTokens[].counterTail.then.asked.trigger.Event.target	custom(uuid.UUID)
+movesAwaitingTokens[].counterTail.then.asked.trigger.Event.target_chooser	custom(uuid.UUID)
 movesAwaitingTokens[].counterTail.then.asked.trigger.Event.targeter_ability	object
 movesAwaitingTokens[].counterTail.then.asked.trigger.Event.targeter_ability.key	string
 movesAwaitingTokens[].counterTail.then.asked.trigger.Event.targeter_ability.name	string
@@ -43075,6 +43102,7 @@ movesAwaitingTokens[].damageTail.each.each.asked.trigger.Event.tap_cost	bool
 movesAwaitingTokens[].damageTail.each.each.asked.trigger.Event.tap_symbol	bool
 movesAwaitingTokens[].damageTail.each.each.asked.trigger.Event.tapped_by	custom(uuid.UUID)
 movesAwaitingTokens[].damageTail.each.each.asked.trigger.Event.target	custom(uuid.UUID)
+movesAwaitingTokens[].damageTail.each.each.asked.trigger.Event.target_chooser	custom(uuid.UUID)
 movesAwaitingTokens[].damageTail.each.each.asked.trigger.Event.targeter_ability	object
 movesAwaitingTokens[].damageTail.each.each.asked.trigger.Event.targeter_ability.key	string
 movesAwaitingTokens[].damageTail.each.each.asked.trigger.Event.targeter_ability.name	string
@@ -43932,6 +43960,7 @@ movesAwaitingTokens[].damageTail.each.then.asked.trigger.Event.tap_cost	bool
 movesAwaitingTokens[].damageTail.each.then.asked.trigger.Event.tap_symbol	bool
 movesAwaitingTokens[].damageTail.each.then.asked.trigger.Event.tapped_by	custom(uuid.UUID)
 movesAwaitingTokens[].damageTail.each.then.asked.trigger.Event.target	custom(uuid.UUID)
+movesAwaitingTokens[].damageTail.each.then.asked.trigger.Event.target_chooser	custom(uuid.UUID)
 movesAwaitingTokens[].damageTail.each.then.asked.trigger.Event.targeter_ability	object
 movesAwaitingTokens[].damageTail.each.then.asked.trigger.Event.targeter_ability.key	string
 movesAwaitingTokens[].damageTail.each.then.asked.trigger.Event.targeter_ability.name	string
@@ -45203,6 +45232,7 @@ movesAwaitingTokens[].damageTail.then.asked.trigger.Event.tap_cost	bool
 movesAwaitingTokens[].damageTail.then.asked.trigger.Event.tap_symbol	bool
 movesAwaitingTokens[].damageTail.then.asked.trigger.Event.tapped_by	custom(uuid.UUID)
 movesAwaitingTokens[].damageTail.then.asked.trigger.Event.target	custom(uuid.UUID)
+movesAwaitingTokens[].damageTail.then.asked.trigger.Event.target_chooser	custom(uuid.UUID)
 movesAwaitingTokens[].damageTail.then.asked.trigger.Event.targeter_ability	object
 movesAwaitingTokens[].damageTail.then.asked.trigger.Event.targeter_ability.key	string
 movesAwaitingTokens[].damageTail.then.asked.trigger.Event.targeter_ability.name	string
@@ -46244,6 +46274,7 @@ movesAwaitingTokens[].entryTail.batch.discard.legs.then.asked.trigger.Event.tap_
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.asked.trigger.Event.tap_symbol	bool
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.asked.trigger.Event.tapped_by	custom(uuid.UUID)
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.asked.trigger.Event.target	custom(uuid.UUID)
+movesAwaitingTokens[].entryTail.batch.discard.legs.then.asked.trigger.Event.target_chooser	custom(uuid.UUID)
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.asked.trigger.Event.targeter_ability	object
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.asked.trigger.Event.targeter_ability.key	string
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.asked.trigger.Event.targeter_ability.name	string
@@ -47196,6 +47227,7 @@ movesAwaitingTokens[].entryTail.batch.then.asked.trigger.Event.tap_cost	bool
 movesAwaitingTokens[].entryTail.batch.then.asked.trigger.Event.tap_symbol	bool
 movesAwaitingTokens[].entryTail.batch.then.asked.trigger.Event.tapped_by	custom(uuid.UUID)
 movesAwaitingTokens[].entryTail.batch.then.asked.trigger.Event.target	custom(uuid.UUID)
+movesAwaitingTokens[].entryTail.batch.then.asked.trigger.Event.target_chooser	custom(uuid.UUID)
 movesAwaitingTokens[].entryTail.batch.then.asked.trigger.Event.targeter_ability	object
 movesAwaitingTokens[].entryTail.batch.then.asked.trigger.Event.targeter_ability.key	string
 movesAwaitingTokens[].entryTail.batch.then.asked.trigger.Event.targeter_ability.name	string
@@ -48053,6 +48085,7 @@ movesAwaitingTokens[].entryTail.keyed.asked.trigger.Event.tap_cost	bool
 movesAwaitingTokens[].entryTail.keyed.asked.trigger.Event.tap_symbol	bool
 movesAwaitingTokens[].entryTail.keyed.asked.trigger.Event.tapped_by	custom(uuid.UUID)
 movesAwaitingTokens[].entryTail.keyed.asked.trigger.Event.target	custom(uuid.UUID)
+movesAwaitingTokens[].entryTail.keyed.asked.trigger.Event.target_chooser	custom(uuid.UUID)
 movesAwaitingTokens[].entryTail.keyed.asked.trigger.Event.targeter_ability	object
 movesAwaitingTokens[].entryTail.keyed.asked.trigger.Event.targeter_ability.key	string
 movesAwaitingTokens[].entryTail.keyed.asked.trigger.Event.targeter_ability.name	string
@@ -48948,6 +48981,7 @@ movesAwaitingTokens[].entryTail.search.spec.thenTail.asked.trigger.Event.tap_cos
 movesAwaitingTokens[].entryTail.search.spec.thenTail.asked.trigger.Event.tap_symbol	bool
 movesAwaitingTokens[].entryTail.search.spec.thenTail.asked.trigger.Event.tapped_by	custom(uuid.UUID)
 movesAwaitingTokens[].entryTail.search.spec.thenTail.asked.trigger.Event.target	custom(uuid.UUID)
+movesAwaitingTokens[].entryTail.search.spec.thenTail.asked.trigger.Event.target_chooser	custom(uuid.UUID)
 movesAwaitingTokens[].entryTail.search.spec.thenTail.asked.trigger.Event.targeter_ability	object
 movesAwaitingTokens[].entryTail.search.spec.thenTail.asked.trigger.Event.targeter_ability.key	string
 movesAwaitingTokens[].entryTail.search.spec.thenTail.asked.trigger.Event.targeter_ability.name	string
@@ -49827,6 +49861,7 @@ movesAwaitingTokens[].entryTail.tokens.then.asked.trigger.Event.tap_cost	bool
 movesAwaitingTokens[].entryTail.tokens.then.asked.trigger.Event.tap_symbol	bool
 movesAwaitingTokens[].entryTail.tokens.then.asked.trigger.Event.tapped_by	custom(uuid.UUID)
 movesAwaitingTokens[].entryTail.tokens.then.asked.trigger.Event.target	custom(uuid.UUID)
+movesAwaitingTokens[].entryTail.tokens.then.asked.trigger.Event.target_chooser	custom(uuid.UUID)
 movesAwaitingTokens[].entryTail.tokens.then.asked.trigger.Event.targeter_ability	object
 movesAwaitingTokens[].entryTail.tokens.then.asked.trigger.Event.targeter_ability.key	string
 movesAwaitingTokens[].entryTail.tokens.then.asked.trigger.Event.targeter_ability.name	string
@@ -51873,6 +51908,7 @@ movesAwaitingTokens[].keywordActionTail.then.asked.trigger.Event.tap_cost	bool
 movesAwaitingTokens[].keywordActionTail.then.asked.trigger.Event.tap_symbol	bool
 movesAwaitingTokens[].keywordActionTail.then.asked.trigger.Event.tapped_by	custom(uuid.UUID)
 movesAwaitingTokens[].keywordActionTail.then.asked.trigger.Event.target	custom(uuid.UUID)
+movesAwaitingTokens[].keywordActionTail.then.asked.trigger.Event.target_chooser	custom(uuid.UUID)
 movesAwaitingTokens[].keywordActionTail.then.asked.trigger.Event.targeter_ability	object
 movesAwaitingTokens[].keywordActionTail.then.asked.trigger.Event.targeter_ability.key	string
 movesAwaitingTokens[].keywordActionTail.then.asked.trigger.Event.targeter_ability.name	string
@@ -52759,6 +52795,7 @@ movesAwaitingTokens[].lifeTail.each.then.asked.trigger.Event.tap_cost	bool
 movesAwaitingTokens[].lifeTail.each.then.asked.trigger.Event.tap_symbol	bool
 movesAwaitingTokens[].lifeTail.each.then.asked.trigger.Event.tapped_by	custom(uuid.UUID)
 movesAwaitingTokens[].lifeTail.each.then.asked.trigger.Event.target	custom(uuid.UUID)
+movesAwaitingTokens[].lifeTail.each.then.asked.trigger.Event.target_chooser	custom(uuid.UUID)
 movesAwaitingTokens[].lifeTail.each.then.asked.trigger.Event.targeter_ability	object
 movesAwaitingTokens[].lifeTail.each.then.asked.trigger.Event.targeter_ability.key	string
 movesAwaitingTokens[].lifeTail.each.then.asked.trigger.Event.targeter_ability.name	string
@@ -53619,6 +53656,7 @@ movesAwaitingTokens[].lifeTail.then.asked.trigger.Event.tap_cost	bool
 movesAwaitingTokens[].lifeTail.then.asked.trigger.Event.tap_symbol	bool
 movesAwaitingTokens[].lifeTail.then.asked.trigger.Event.tapped_by	custom(uuid.UUID)
 movesAwaitingTokens[].lifeTail.then.asked.trigger.Event.target	custom(uuid.UUID)
+movesAwaitingTokens[].lifeTail.then.asked.trigger.Event.target_chooser	custom(uuid.UUID)
 movesAwaitingTokens[].lifeTail.then.asked.trigger.Event.targeter_ability	object
 movesAwaitingTokens[].lifeTail.then.asked.trigger.Event.targeter_ability.key	string
 movesAwaitingTokens[].lifeTail.then.asked.trigger.Event.targeter_ability.name	string
@@ -56777,6 +56815,7 @@ movesAwaitingTokens[].millTail.run.then.asked.trigger.Event.tap_cost	bool
 movesAwaitingTokens[].millTail.run.then.asked.trigger.Event.tap_symbol	bool
 movesAwaitingTokens[].millTail.run.then.asked.trigger.Event.tapped_by	custom(uuid.UUID)
 movesAwaitingTokens[].millTail.run.then.asked.trigger.Event.target	custom(uuid.UUID)
+movesAwaitingTokens[].millTail.run.then.asked.trigger.Event.target_chooser	custom(uuid.UUID)
 movesAwaitingTokens[].millTail.run.then.asked.trigger.Event.targeter_ability	object
 movesAwaitingTokens[].millTail.run.then.asked.trigger.Event.targeter_ability.key	string
 movesAwaitingTokens[].millTail.run.then.asked.trigger.Event.targeter_ability.name	string
@@ -57632,6 +57671,7 @@ movesAwaitingTokens[].millTail.then.asked.trigger.Event.tap_cost	bool
 movesAwaitingTokens[].millTail.then.asked.trigger.Event.tap_symbol	bool
 movesAwaitingTokens[].millTail.then.asked.trigger.Event.tapped_by	custom(uuid.UUID)
 movesAwaitingTokens[].millTail.then.asked.trigger.Event.target	custom(uuid.UUID)
+movesAwaitingTokens[].millTail.then.asked.trigger.Event.target_chooser	custom(uuid.UUID)
 movesAwaitingTokens[].millTail.then.asked.trigger.Event.targeter_ability	object
 movesAwaitingTokens[].millTail.then.asked.trigger.Event.targeter_ability.key	string
 movesAwaitingTokens[].millTail.then.asked.trigger.Event.targeter_ability.name	string
@@ -59158,6 +59198,7 @@ movesAwaitingTokens[].stackItem.trigger.Event.tap_cost	bool
 movesAwaitingTokens[].stackItem.trigger.Event.tap_symbol	bool
 movesAwaitingTokens[].stackItem.trigger.Event.tapped_by	custom(uuid.UUID)
 movesAwaitingTokens[].stackItem.trigger.Event.target	custom(uuid.UUID)
+movesAwaitingTokens[].stackItem.trigger.Event.target_chooser	custom(uuid.UUID)
 movesAwaitingTokens[].stackItem.trigger.Event.targeter_ability	object
 movesAwaitingTokens[].stackItem.trigger.Event.targeter_ability.key	string
 movesAwaitingTokens[].stackItem.trigger.Event.targeter_ability.name	string
@@ -60552,6 +60593,7 @@ movesAwaitingTokens[].tokenTail.then.asked.trigger.Event.tap_cost	bool
 movesAwaitingTokens[].tokenTail.then.asked.trigger.Event.tap_symbol	bool
 movesAwaitingTokens[].tokenTail.then.asked.trigger.Event.tapped_by	custom(uuid.UUID)
 movesAwaitingTokens[].tokenTail.then.asked.trigger.Event.target	custom(uuid.UUID)
+movesAwaitingTokens[].tokenTail.then.asked.trigger.Event.target_chooser	custom(uuid.UUID)
 movesAwaitingTokens[].tokenTail.then.asked.trigger.Event.targeter_ability	object
 movesAwaitingTokens[].tokenTail.then.asked.trigger.Event.targeter_ability.key	string
 movesAwaitingTokens[].tokenTail.then.asked.trigger.Event.targeter_ability.name	string
@@ -64886,6 +64928,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.asked.trigger.Event.tap_cost
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.asked.trigger.Event.tap_symbol	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.asked.trigger.Event.tapped_by	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.asked.trigger.Event.target	custom(uuid.UUID)
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.asked.trigger.Event.target_chooser	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.asked.trigger.Event.targeter_ability	object
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.asked.trigger.Event.targeter_ability.key	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.asked.trigger.Event.targeter_ability.name	string
@@ -65781,6 +65824,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.ta
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.tap_symbol	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.tapped_by	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.target	custom(uuid.UUID)
+movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.target_chooser	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.targeter_ability	object
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.targeter_ability.key	string
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.targeter_ability.name	string
@@ -66636,6 +66680,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.then.asked.trigger.Event.tap_cost	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.then.asked.trigger.Event.tap_symbol	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.then.asked.trigger.Event.tapped_by	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.batchLegs.then.asked.trigger.Event.target	custom(uuid.UUID)
+movesAwaitingTokens[].zoneRoute.batchLegs.then.asked.trigger.Event.target_chooser	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.batchLegs.then.asked.trigger.Event.targeter_ability	object
 movesAwaitingTokens[].zoneRoute.batchLegs.then.asked.trigger.Event.targeter_ability.key	string
 movesAwaitingTokens[].zoneRoute.batchLegs.then.asked.trigger.Event.targeter_ability.name	string
@@ -67511,6 +67556,7 @@ movesAwaitingTokens[].zoneRoute.discardLegs.then.asked.trigger.Event.tap_cost	bo
 movesAwaitingTokens[].zoneRoute.discardLegs.then.asked.trigger.Event.tap_symbol	bool
 movesAwaitingTokens[].zoneRoute.discardLegs.then.asked.trigger.Event.tapped_by	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.discardLegs.then.asked.trigger.Event.target	custom(uuid.UUID)
+movesAwaitingTokens[].zoneRoute.discardLegs.then.asked.trigger.Event.target_chooser	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.discardLegs.then.asked.trigger.Event.targeter_ability	object
 movesAwaitingTokens[].zoneRoute.discardLegs.then.asked.trigger.Event.targeter_ability.key	string
 movesAwaitingTokens[].zoneRoute.discardLegs.then.asked.trigger.Event.targeter_ability.name	string
@@ -68490,6 +68536,7 @@ movesAwaitingTokens[].zoneRoute.faceDownLegs.then.asked.trigger.Event.tap_cost	b
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.asked.trigger.Event.tap_symbol	bool
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.asked.trigger.Event.tapped_by	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.asked.trigger.Event.target	custom(uuid.UUID)
+movesAwaitingTokens[].zoneRoute.faceDownLegs.then.asked.trigger.Event.target_chooser	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.asked.trigger.Event.targeter_ability	object
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.asked.trigger.Event.targeter_ability.key	string
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.asked.trigger.Event.targeter_ability.name	string
@@ -70808,6 +70855,7 @@ pausedModeWalk.item.trigger.Event.tap_cost	bool
 pausedModeWalk.item.trigger.Event.tap_symbol	bool
 pausedModeWalk.item.trigger.Event.tapped_by	custom(uuid.UUID)
 pausedModeWalk.item.trigger.Event.target	custom(uuid.UUID)
+pausedModeWalk.item.trigger.Event.target_chooser	custom(uuid.UUID)
 pausedModeWalk.item.trigger.Event.targeter_ability	object
 pausedModeWalk.item.trigger.Event.targeter_ability.key	string
 pausedModeWalk.item.trigger.Event.targeter_ability.name	string
@@ -71268,6 +71316,7 @@ pausedResolutionTail.item.trigger.Event.tap_cost	bool
 pausedResolutionTail.item.trigger.Event.tap_symbol	bool
 pausedResolutionTail.item.trigger.Event.tapped_by	custom(uuid.UUID)
 pausedResolutionTail.item.trigger.Event.target	custom(uuid.UUID)
+pausedResolutionTail.item.trigger.Event.target_chooser	custom(uuid.UUID)
 pausedResolutionTail.item.trigger.Event.targeter_ability	object
 pausedResolutionTail.item.trigger.Event.targeter_ability.key	string
 pausedResolutionTail.item.trigger.Event.targeter_ability.name	string
@@ -71721,6 +71770,7 @@ pausedStepWalk.item.trigger.Event.tap_cost	bool
 pausedStepWalk.item.trigger.Event.tap_symbol	bool
 pausedStepWalk.item.trigger.Event.tapped_by	custom(uuid.UUID)
 pausedStepWalk.item.trigger.Event.target	custom(uuid.UUID)
+pausedStepWalk.item.trigger.Event.target_chooser	custom(uuid.UUID)
 pausedStepWalk.item.trigger.Event.targeter_ability	object
 pausedStepWalk.item.trigger.Event.targeter_ability.key	string
 pausedStepWalk.item.trigger.Event.targeter_ability.name	string
@@ -71978,6 +72028,7 @@ pendingChoices[].asked.trigger.Event.tap_cost	bool
 pendingChoices[].asked.trigger.Event.tap_symbol	bool
 pendingChoices[].asked.trigger.Event.tapped_by	custom(uuid.UUID)
 pendingChoices[].asked.trigger.Event.target	custom(uuid.UUID)
+pendingChoices[].asked.trigger.Event.target_chooser	custom(uuid.UUID)
 pendingChoices[].asked.trigger.Event.targeter_ability	object
 pendingChoices[].asked.trigger.Event.targeter_ability.key	string
 pendingChoices[].asked.trigger.Event.targeter_ability.name	string
@@ -74741,6 +74792,7 @@ pendingChoices[].attackSplit.tail.asked.trigger.Event.tap_cost	bool
 pendingChoices[].attackSplit.tail.asked.trigger.Event.tap_symbol	bool
 pendingChoices[].attackSplit.tail.asked.trigger.Event.tapped_by	custom(uuid.UUID)
 pendingChoices[].attackSplit.tail.asked.trigger.Event.target	custom(uuid.UUID)
+pendingChoices[].attackSplit.tail.asked.trigger.Event.target_chooser	custom(uuid.UUID)
 pendingChoices[].attackSplit.tail.asked.trigger.Event.targeter_ability	object
 pendingChoices[].attackSplit.tail.asked.trigger.Event.targeter_ability.key	string
 pendingChoices[].attackSplit.tail.asked.trigger.Event.targeter_ability.name	string
@@ -77013,6 +77065,7 @@ pendingChoices[].copyWalk.item.trigger.Event.tap_cost	bool
 pendingChoices[].copyWalk.item.trigger.Event.tap_symbol	bool
 pendingChoices[].copyWalk.item.trigger.Event.tapped_by	custom(uuid.UUID)
 pendingChoices[].copyWalk.item.trigger.Event.target	custom(uuid.UUID)
+pendingChoices[].copyWalk.item.trigger.Event.target_chooser	custom(uuid.UUID)
 pendingChoices[].copyWalk.item.trigger.Event.targeter_ability	object
 pendingChoices[].copyWalk.item.trigger.Event.targeter_ability.key	string
 pendingChoices[].copyWalk.item.trigger.Event.targeter_ability.name	string
@@ -78917,6 +78970,7 @@ pendingChoices[].diceRoll.coin.asked.trigger.Event.tap_cost	bool
 pendingChoices[].diceRoll.coin.asked.trigger.Event.tap_symbol	bool
 pendingChoices[].diceRoll.coin.asked.trigger.Event.tapped_by	custom(uuid.UUID)
 pendingChoices[].diceRoll.coin.asked.trigger.Event.target	custom(uuid.UUID)
+pendingChoices[].diceRoll.coin.asked.trigger.Event.target_chooser	custom(uuid.UUID)
 pendingChoices[].diceRoll.coin.asked.trigger.Event.targeter_ability	object
 pendingChoices[].diceRoll.coin.asked.trigger.Event.targeter_ability.key	string
 pendingChoices[].diceRoll.coin.asked.trigger.Event.targeter_ability.name	string
@@ -79158,6 +79212,7 @@ pendingChoices[].diceRoll.coin.then.asked.trigger.Event.tap_cost	bool
 pendingChoices[].diceRoll.coin.then.asked.trigger.Event.tap_symbol	bool
 pendingChoices[].diceRoll.coin.then.asked.trigger.Event.tapped_by	custom(uuid.UUID)
 pendingChoices[].diceRoll.coin.then.asked.trigger.Event.target	custom(uuid.UUID)
+pendingChoices[].diceRoll.coin.then.asked.trigger.Event.target_chooser	custom(uuid.UUID)
 pendingChoices[].diceRoll.coin.then.asked.trigger.Event.targeter_ability	object
 pendingChoices[].diceRoll.coin.then.asked.trigger.Event.targeter_ability.key	string
 pendingChoices[].diceRoll.coin.then.asked.trigger.Event.targeter_ability.name	string
@@ -80041,6 +80096,7 @@ pendingChoices[].diceRoll.resumeCoin.asked.trigger.Event.tap_cost	bool
 pendingChoices[].diceRoll.resumeCoin.asked.trigger.Event.tap_symbol	bool
 pendingChoices[].diceRoll.resumeCoin.asked.trigger.Event.tapped_by	custom(uuid.UUID)
 pendingChoices[].diceRoll.resumeCoin.asked.trigger.Event.target	custom(uuid.UUID)
+pendingChoices[].diceRoll.resumeCoin.asked.trigger.Event.target_chooser	custom(uuid.UUID)
 pendingChoices[].diceRoll.resumeCoin.asked.trigger.Event.targeter_ability	object
 pendingChoices[].diceRoll.resumeCoin.asked.trigger.Event.targeter_ability.key	string
 pendingChoices[].diceRoll.resumeCoin.asked.trigger.Event.targeter_ability.name	string
@@ -80282,6 +80338,7 @@ pendingChoices[].diceRoll.resumeCoin.then.asked.trigger.Event.tap_cost	bool
 pendingChoices[].diceRoll.resumeCoin.then.asked.trigger.Event.tap_symbol	bool
 pendingChoices[].diceRoll.resumeCoin.then.asked.trigger.Event.tapped_by	custom(uuid.UUID)
 pendingChoices[].diceRoll.resumeCoin.then.asked.trigger.Event.target	custom(uuid.UUID)
+pendingChoices[].diceRoll.resumeCoin.then.asked.trigger.Event.target_chooser	custom(uuid.UUID)
 pendingChoices[].diceRoll.resumeCoin.then.asked.trigger.Event.targeter_ability	object
 pendingChoices[].diceRoll.resumeCoin.then.asked.trigger.Event.targeter_ability.key	string
 pendingChoices[].diceRoll.resumeCoin.then.asked.trigger.Event.targeter_ability.name	string
@@ -81151,6 +81208,7 @@ pendingChoices[].diceRoll.then.asked.trigger.Event.tap_cost	bool
 pendingChoices[].diceRoll.then.asked.trigger.Event.tap_symbol	bool
 pendingChoices[].diceRoll.then.asked.trigger.Event.tapped_by	custom(uuid.UUID)
 pendingChoices[].diceRoll.then.asked.trigger.Event.target	custom(uuid.UUID)
+pendingChoices[].diceRoll.then.asked.trigger.Event.target_chooser	custom(uuid.UUID)
 pendingChoices[].diceRoll.then.asked.trigger.Event.targeter_ability	object
 pendingChoices[].diceRoll.then.asked.trigger.Event.targeter_ability.key	string
 pendingChoices[].diceRoll.then.asked.trigger.Event.targeter_ability.name	string
@@ -82873,6 +82931,7 @@ pendingChoices[].divideShield.walk.each.asked.trigger.Event.tap_cost	bool
 pendingChoices[].divideShield.walk.each.asked.trigger.Event.tap_symbol	bool
 pendingChoices[].divideShield.walk.each.asked.trigger.Event.tapped_by	custom(uuid.UUID)
 pendingChoices[].divideShield.walk.each.asked.trigger.Event.target	custom(uuid.UUID)
+pendingChoices[].divideShield.walk.each.asked.trigger.Event.target_chooser	custom(uuid.UUID)
 pendingChoices[].divideShield.walk.each.asked.trigger.Event.targeter_ability	object
 pendingChoices[].divideShield.walk.each.asked.trigger.Event.targeter_ability.key	string
 pendingChoices[].divideShield.walk.each.asked.trigger.Event.targeter_ability.name	string
@@ -83730,6 +83789,7 @@ pendingChoices[].divideShield.walk.then.asked.trigger.Event.tap_cost	bool
 pendingChoices[].divideShield.walk.then.asked.trigger.Event.tap_symbol	bool
 pendingChoices[].divideShield.walk.then.asked.trigger.Event.tapped_by	custom(uuid.UUID)
 pendingChoices[].divideShield.walk.then.asked.trigger.Event.target	custom(uuid.UUID)
+pendingChoices[].divideShield.walk.then.asked.trigger.Event.target_chooser	custom(uuid.UUID)
 pendingChoices[].divideShield.walk.then.asked.trigger.Event.targeter_ability	object
 pendingChoices[].divideShield.walk.then.asked.trigger.Event.targeter_ability.key	string
 pendingChoices[].divideShield.walk.then.asked.trigger.Event.targeter_ability.name	string
@@ -84594,6 +84654,7 @@ pendingChoices[].libraryOrder.then.asked.trigger.Event.tap_cost	bool
 pendingChoices[].libraryOrder.then.asked.trigger.Event.tap_symbol	bool
 pendingChoices[].libraryOrder.then.asked.trigger.Event.tapped_by	custom(uuid.UUID)
 pendingChoices[].libraryOrder.then.asked.trigger.Event.target	custom(uuid.UUID)
+pendingChoices[].libraryOrder.then.asked.trigger.Event.target_chooser	custom(uuid.UUID)
 pendingChoices[].libraryOrder.then.asked.trigger.Event.targeter_ability	object
 pendingChoices[].libraryOrder.then.asked.trigger.Event.targeter_ability.key	string
 pendingChoices[].libraryOrder.then.asked.trigger.Event.targeter_ability.name	string
@@ -85521,6 +85582,7 @@ pendingChoices[].nameThen.asked.trigger.Event.tap_cost	bool
 pendingChoices[].nameThen.asked.trigger.Event.tap_symbol	bool
 pendingChoices[].nameThen.asked.trigger.Event.tapped_by	custom(uuid.UUID)
 pendingChoices[].nameThen.asked.trigger.Event.target	custom(uuid.UUID)
+pendingChoices[].nameThen.asked.trigger.Event.target_chooser	custom(uuid.UUID)
 pendingChoices[].nameThen.asked.trigger.Event.targeter_ability	object
 pendingChoices[].nameThen.asked.trigger.Event.targeter_ability.key	string
 pendingChoices[].nameThen.asked.trigger.Event.targeter_ability.name	string
@@ -86390,6 +86452,7 @@ pendingChoices[].ordered.asked.trigger.Event.tap_cost	bool
 pendingChoices[].ordered.asked.trigger.Event.tap_symbol	bool
 pendingChoices[].ordered.asked.trigger.Event.tapped_by	custom(uuid.UUID)
 pendingChoices[].ordered.asked.trigger.Event.target	custom(uuid.UUID)
+pendingChoices[].ordered.asked.trigger.Event.target_chooser	custom(uuid.UUID)
 pendingChoices[].ordered.asked.trigger.Event.targeter_ability	object
 pendingChoices[].ordered.asked.trigger.Event.targeter_ability.key	string
 pendingChoices[].ordered.asked.trigger.Event.targeter_ability.name	string
@@ -87002,6 +87065,7 @@ pendingChoices[].pickTail.asked.trigger.Event.tap_cost	bool
 pendingChoices[].pickTail.asked.trigger.Event.tap_symbol	bool
 pendingChoices[].pickTail.asked.trigger.Event.tapped_by	custom(uuid.UUID)
 pendingChoices[].pickTail.asked.trigger.Event.target	custom(uuid.UUID)
+pendingChoices[].pickTail.asked.trigger.Event.target_chooser	custom(uuid.UUID)
 pendingChoices[].pickTail.asked.trigger.Event.targeter_ability	object
 pendingChoices[].pickTail.asked.trigger.Event.targeter_ability.key	string
 pendingChoices[].pickTail.asked.trigger.Event.targeter_ability.name	string
@@ -87913,6 +87977,7 @@ pendingChoices[].replacementResume.event.counterTail.then.asked.trigger.Event.ta
 pendingChoices[].replacementResume.event.counterTail.then.asked.trigger.Event.tap_symbol	bool
 pendingChoices[].replacementResume.event.counterTail.then.asked.trigger.Event.tapped_by	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.counterTail.then.asked.trigger.Event.target	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.counterTail.then.asked.trigger.Event.target_chooser	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.counterTail.then.asked.trigger.Event.targeter_ability	object
 pendingChoices[].replacementResume.event.counterTail.then.asked.trigger.Event.targeter_ability.key	string
 pendingChoices[].replacementResume.event.counterTail.then.asked.trigger.Event.targeter_ability.name	string
@@ -88779,6 +88844,7 @@ pendingChoices[].replacementResume.event.damageTail.each.each.asked.trigger.Even
 pendingChoices[].replacementResume.event.damageTail.each.each.asked.trigger.Event.tap_symbol	bool
 pendingChoices[].replacementResume.event.damageTail.each.each.asked.trigger.Event.tapped_by	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.damageTail.each.each.asked.trigger.Event.target	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.damageTail.each.each.asked.trigger.Event.target_chooser	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.damageTail.each.each.asked.trigger.Event.targeter_ability	object
 pendingChoices[].replacementResume.event.damageTail.each.each.asked.trigger.Event.targeter_ability.key	string
 pendingChoices[].replacementResume.event.damageTail.each.each.asked.trigger.Event.targeter_ability.name	string
@@ -89636,6 +89702,7 @@ pendingChoices[].replacementResume.event.damageTail.each.then.asked.trigger.Even
 pendingChoices[].replacementResume.event.damageTail.each.then.asked.trigger.Event.tap_symbol	bool
 pendingChoices[].replacementResume.event.damageTail.each.then.asked.trigger.Event.tapped_by	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.damageTail.each.then.asked.trigger.Event.target	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.damageTail.each.then.asked.trigger.Event.target_chooser	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.damageTail.each.then.asked.trigger.Event.targeter_ability	object
 pendingChoices[].replacementResume.event.damageTail.each.then.asked.trigger.Event.targeter_ability.key	string
 pendingChoices[].replacementResume.event.damageTail.each.then.asked.trigger.Event.targeter_ability.name	string
@@ -90907,6 +90974,7 @@ pendingChoices[].replacementResume.event.damageTail.then.asked.trigger.Event.tap
 pendingChoices[].replacementResume.event.damageTail.then.asked.trigger.Event.tap_symbol	bool
 pendingChoices[].replacementResume.event.damageTail.then.asked.trigger.Event.tapped_by	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.damageTail.then.asked.trigger.Event.target	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.damageTail.then.asked.trigger.Event.target_chooser	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.damageTail.then.asked.trigger.Event.targeter_ability	object
 pendingChoices[].replacementResume.event.damageTail.then.asked.trigger.Event.targeter_ability.key	string
 pendingChoices[].replacementResume.event.damageTail.then.asked.trigger.Event.targeter_ability.name	string
@@ -91948,6 +92016,7 @@ pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.asked
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.asked.trigger.Event.tap_symbol	bool
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.asked.trigger.Event.tapped_by	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.asked.trigger.Event.target	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.asked.trigger.Event.target_chooser	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.asked.trigger.Event.targeter_ability	object
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.asked.trigger.Event.targeter_ability.key	string
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.asked.trigger.Event.targeter_ability.name	string
@@ -92900,6 +92969,7 @@ pendingChoices[].replacementResume.event.entryTail.batch.then.asked.trigger.Even
 pendingChoices[].replacementResume.event.entryTail.batch.then.asked.trigger.Event.tap_symbol	bool
 pendingChoices[].replacementResume.event.entryTail.batch.then.asked.trigger.Event.tapped_by	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.entryTail.batch.then.asked.trigger.Event.target	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.entryTail.batch.then.asked.trigger.Event.target_chooser	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.entryTail.batch.then.asked.trigger.Event.targeter_ability	object
 pendingChoices[].replacementResume.event.entryTail.batch.then.asked.trigger.Event.targeter_ability.key	string
 pendingChoices[].replacementResume.event.entryTail.batch.then.asked.trigger.Event.targeter_ability.name	string
@@ -93757,6 +93827,7 @@ pendingChoices[].replacementResume.event.entryTail.keyed.asked.trigger.Event.tap
 pendingChoices[].replacementResume.event.entryTail.keyed.asked.trigger.Event.tap_symbol	bool
 pendingChoices[].replacementResume.event.entryTail.keyed.asked.trigger.Event.tapped_by	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.entryTail.keyed.asked.trigger.Event.target	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.entryTail.keyed.asked.trigger.Event.target_chooser	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.entryTail.keyed.asked.trigger.Event.targeter_ability	object
 pendingChoices[].replacementResume.event.entryTail.keyed.asked.trigger.Event.targeter_ability.key	string
 pendingChoices[].replacementResume.event.entryTail.keyed.asked.trigger.Event.targeter_ability.name	string
@@ -94652,6 +94723,7 @@ pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.asked.tr
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.asked.trigger.Event.tap_symbol	bool
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.asked.trigger.Event.tapped_by	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.asked.trigger.Event.target	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.asked.trigger.Event.target_chooser	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.asked.trigger.Event.targeter_ability	object
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.asked.trigger.Event.targeter_ability.key	string
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.asked.trigger.Event.targeter_ability.name	string
@@ -95531,6 +95603,7 @@ pendingChoices[].replacementResume.event.entryTail.tokens.then.asked.trigger.Eve
 pendingChoices[].replacementResume.event.entryTail.tokens.then.asked.trigger.Event.tap_symbol	bool
 pendingChoices[].replacementResume.event.entryTail.tokens.then.asked.trigger.Event.tapped_by	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.entryTail.tokens.then.asked.trigger.Event.target	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.entryTail.tokens.then.asked.trigger.Event.target_chooser	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.entryTail.tokens.then.asked.trigger.Event.targeter_ability	object
 pendingChoices[].replacementResume.event.entryTail.tokens.then.asked.trigger.Event.targeter_ability.key	string
 pendingChoices[].replacementResume.event.entryTail.tokens.then.asked.trigger.Event.targeter_ability.name	string
@@ -97577,6 +97650,7 @@ pendingChoices[].replacementResume.event.keywordActionTail.then.asked.trigger.Ev
 pendingChoices[].replacementResume.event.keywordActionTail.then.asked.trigger.Event.tap_symbol	bool
 pendingChoices[].replacementResume.event.keywordActionTail.then.asked.trigger.Event.tapped_by	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.keywordActionTail.then.asked.trigger.Event.target	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.keywordActionTail.then.asked.trigger.Event.target_chooser	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.keywordActionTail.then.asked.trigger.Event.targeter_ability	object
 pendingChoices[].replacementResume.event.keywordActionTail.then.asked.trigger.Event.targeter_ability.key	string
 pendingChoices[].replacementResume.event.keywordActionTail.then.asked.trigger.Event.targeter_ability.name	string
@@ -98463,6 +98537,7 @@ pendingChoices[].replacementResume.event.lifeTail.each.then.asked.trigger.Event.
 pendingChoices[].replacementResume.event.lifeTail.each.then.asked.trigger.Event.tap_symbol	bool
 pendingChoices[].replacementResume.event.lifeTail.each.then.asked.trigger.Event.tapped_by	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.lifeTail.each.then.asked.trigger.Event.target	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.lifeTail.each.then.asked.trigger.Event.target_chooser	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.lifeTail.each.then.asked.trigger.Event.targeter_ability	object
 pendingChoices[].replacementResume.event.lifeTail.each.then.asked.trigger.Event.targeter_ability.key	string
 pendingChoices[].replacementResume.event.lifeTail.each.then.asked.trigger.Event.targeter_ability.name	string
@@ -99323,6 +99398,7 @@ pendingChoices[].replacementResume.event.lifeTail.then.asked.trigger.Event.tap_c
 pendingChoices[].replacementResume.event.lifeTail.then.asked.trigger.Event.tap_symbol	bool
 pendingChoices[].replacementResume.event.lifeTail.then.asked.trigger.Event.tapped_by	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.lifeTail.then.asked.trigger.Event.target	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.lifeTail.then.asked.trigger.Event.target_chooser	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.lifeTail.then.asked.trigger.Event.targeter_ability	object
 pendingChoices[].replacementResume.event.lifeTail.then.asked.trigger.Event.targeter_ability.key	string
 pendingChoices[].replacementResume.event.lifeTail.then.asked.trigger.Event.targeter_ability.name	string
@@ -102481,6 +102557,7 @@ pendingChoices[].replacementResume.event.millTail.run.then.asked.trigger.Event.t
 pendingChoices[].replacementResume.event.millTail.run.then.asked.trigger.Event.tap_symbol	bool
 pendingChoices[].replacementResume.event.millTail.run.then.asked.trigger.Event.tapped_by	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.millTail.run.then.asked.trigger.Event.target	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.millTail.run.then.asked.trigger.Event.target_chooser	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.millTail.run.then.asked.trigger.Event.targeter_ability	object
 pendingChoices[].replacementResume.event.millTail.run.then.asked.trigger.Event.targeter_ability.key	string
 pendingChoices[].replacementResume.event.millTail.run.then.asked.trigger.Event.targeter_ability.name	string
@@ -103336,6 +103413,7 @@ pendingChoices[].replacementResume.event.millTail.then.asked.trigger.Event.tap_c
 pendingChoices[].replacementResume.event.millTail.then.asked.trigger.Event.tap_symbol	bool
 pendingChoices[].replacementResume.event.millTail.then.asked.trigger.Event.tapped_by	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.millTail.then.asked.trigger.Event.target	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.millTail.then.asked.trigger.Event.target_chooser	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.millTail.then.asked.trigger.Event.targeter_ability	object
 pendingChoices[].replacementResume.event.millTail.then.asked.trigger.Event.targeter_ability.key	string
 pendingChoices[].replacementResume.event.millTail.then.asked.trigger.Event.targeter_ability.name	string
@@ -104862,6 +104940,7 @@ pendingChoices[].replacementResume.event.stackItem.trigger.Event.tap_cost	bool
 pendingChoices[].replacementResume.event.stackItem.trigger.Event.tap_symbol	bool
 pendingChoices[].replacementResume.event.stackItem.trigger.Event.tapped_by	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.stackItem.trigger.Event.target	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.stackItem.trigger.Event.target_chooser	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.stackItem.trigger.Event.targeter_ability	object
 pendingChoices[].replacementResume.event.stackItem.trigger.Event.targeter_ability.key	string
 pendingChoices[].replacementResume.event.stackItem.trigger.Event.targeter_ability.name	string
@@ -106256,6 +106335,7 @@ pendingChoices[].replacementResume.event.tokenTail.then.asked.trigger.Event.tap_
 pendingChoices[].replacementResume.event.tokenTail.then.asked.trigger.Event.tap_symbol	bool
 pendingChoices[].replacementResume.event.tokenTail.then.asked.trigger.Event.tapped_by	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.tokenTail.then.asked.trigger.Event.target	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.tokenTail.then.asked.trigger.Event.target_chooser	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.tokenTail.then.asked.trigger.Event.targeter_ability	object
 pendingChoices[].replacementResume.event.tokenTail.then.asked.trigger.Event.targeter_ability.key	string
 pendingChoices[].replacementResume.event.tokenTail.then.asked.trigger.Event.targeter_ability.name	string
@@ -110590,6 +110670,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.asked.tri
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.tap_symbol	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.tapped_by	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.target	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.target_chooser	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.targeter_ability	object
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.targeter_ability.key	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.targeter_ability.name	string
@@ -111485,6 +111566,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.ask
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.tap_symbol	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.tapped_by	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.target	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.target_chooser	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.targeter_ability	object
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.targeter_ability.key	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.targeter_ability.name	string
@@ -112340,6 +112422,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.asked.trigger.
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.asked.trigger.Event.tap_symbol	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.asked.trigger.Event.tapped_by	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.asked.trigger.Event.target	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.asked.trigger.Event.target_chooser	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.asked.trigger.Event.targeter_ability	object
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.asked.trigger.Event.targeter_ability.key	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.asked.trigger.Event.targeter_ability.name	string
@@ -113215,6 +113298,7 @@ pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.asked.trigge
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.asked.trigger.Event.tap_symbol	bool
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.asked.trigger.Event.tapped_by	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.asked.trigger.Event.target	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.asked.trigger.Event.target_chooser	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.asked.trigger.Event.targeter_ability	object
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.asked.trigger.Event.targeter_ability.key	string
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.asked.trigger.Event.targeter_ability.name	string
@@ -114194,6 +114278,7 @@ pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.asked.trigg
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.asked.trigger.Event.tap_symbol	bool
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.asked.trigger.Event.tapped_by	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.asked.trigger.Event.target	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.asked.trigger.Event.target_chooser	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.asked.trigger.Event.targeter_ability	object
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.asked.trigger.Event.targeter_ability.key	string
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.asked.trigger.Event.targeter_ability.name	string
@@ -116231,6 +116316,7 @@ pendingChoices[].scryThen.asked.trigger.Event.tap_cost	bool
 pendingChoices[].scryThen.asked.trigger.Event.tap_symbol	bool
 pendingChoices[].scryThen.asked.trigger.Event.tapped_by	custom(uuid.UUID)
 pendingChoices[].scryThen.asked.trigger.Event.target	custom(uuid.UUID)
+pendingChoices[].scryThen.asked.trigger.Event.target_chooser	custom(uuid.UUID)
 pendingChoices[].scryThen.asked.trigger.Event.targeter_ability	object
 pendingChoices[].scryThen.asked.trigger.Event.targeter_ability.key	string
 pendingChoices[].scryThen.asked.trigger.Event.targeter_ability.name	string
@@ -117145,6 +117231,7 @@ pendingChoices[].searchPrompt.spec.thenTail.asked.trigger.Event.tap_cost	bool
 pendingChoices[].searchPrompt.spec.thenTail.asked.trigger.Event.tap_symbol	bool
 pendingChoices[].searchPrompt.spec.thenTail.asked.trigger.Event.tapped_by	custom(uuid.UUID)
 pendingChoices[].searchPrompt.spec.thenTail.asked.trigger.Event.target	custom(uuid.UUID)
+pendingChoices[].searchPrompt.spec.thenTail.asked.trigger.Event.target_chooser	custom(uuid.UUID)
 pendingChoices[].searchPrompt.spec.thenTail.asked.trigger.Event.targeter_ability	object
 pendingChoices[].searchPrompt.spec.thenTail.asked.trigger.Event.targeter_ability.key	string
 pendingChoices[].searchPrompt.spec.thenTail.asked.trigger.Event.targeter_ability.name	string
@@ -119955,6 +120042,7 @@ pendingChoices[].targetWalk.frame.trigger.Event.tap_cost	bool
 pendingChoices[].targetWalk.frame.trigger.Event.tap_symbol	bool
 pendingChoices[].targetWalk.frame.trigger.Event.tapped_by	custom(uuid.UUID)
 pendingChoices[].targetWalk.frame.trigger.Event.target	custom(uuid.UUID)
+pendingChoices[].targetWalk.frame.trigger.Event.target_chooser	custom(uuid.UUID)
 pendingChoices[].targetWalk.frame.trigger.Event.targeter_ability	object
 pendingChoices[].targetWalk.frame.trigger.Event.targeter_ability.key	string
 pendingChoices[].targetWalk.frame.trigger.Event.targeter_ability.name	string
@@ -121737,6 +121825,7 @@ pendingChoices[].triggerExtra.trigger.Event.tap_cost	bool
 pendingChoices[].triggerExtra.trigger.Event.tap_symbol	bool
 pendingChoices[].triggerExtra.trigger.Event.tapped_by	custom(uuid.UUID)
 pendingChoices[].triggerExtra.trigger.Event.target	custom(uuid.UUID)
+pendingChoices[].triggerExtra.trigger.Event.target_chooser	custom(uuid.UUID)
 pendingChoices[].triggerExtra.trigger.Event.targeter_ability	object
 pendingChoices[].triggerExtra.trigger.Event.targeter_ability.key	string
 pendingChoices[].triggerExtra.trigger.Event.targeter_ability.name	string
@@ -123506,6 +123595,7 @@ pendingChoices[].triggerFrame.trigger.Event.tap_cost	bool
 pendingChoices[].triggerFrame.trigger.Event.tap_symbol	bool
 pendingChoices[].triggerFrame.trigger.Event.tapped_by	custom(uuid.UUID)
 pendingChoices[].triggerFrame.trigger.Event.target	custom(uuid.UUID)
+pendingChoices[].triggerFrame.trigger.Event.target_chooser	custom(uuid.UUID)
 pendingChoices[].triggerFrame.trigger.Event.targeter_ability	object
 pendingChoices[].triggerFrame.trigger.Event.targeter_ability.key	string
 pendingChoices[].triggerFrame.trigger.Event.targeter_ability.name	string
@@ -123974,6 +124064,7 @@ pendingTriggers[].trigger.Event.tap_cost	bool
 pendingTriggers[].trigger.Event.tap_symbol	bool
 pendingTriggers[].trigger.Event.tapped_by	custom(uuid.UUID)
 pendingTriggers[].trigger.Event.target	custom(uuid.UUID)
+pendingTriggers[].trigger.Event.target_chooser	custom(uuid.UUID)
 pendingTriggers[].trigger.Event.targeter_ability	object
 pendingTriggers[].trigger.Event.targeter_ability.key	string
 pendingTriggers[].trigger.Event.targeter_ability.name	string
@@ -128045,6 +128136,7 @@ promptRuns[].asked.trigger.Event.tap_cost	bool
 promptRuns[].asked.trigger.Event.tap_symbol	bool
 promptRuns[].asked.trigger.Event.tapped_by	custom(uuid.UUID)
 promptRuns[].asked.trigger.Event.target	custom(uuid.UUID)
+promptRuns[].asked.trigger.Event.target_chooser	custom(uuid.UUID)
 promptRuns[].asked.trigger.Event.targeter_ability	object
 promptRuns[].asked.trigger.Event.targeter_ability.key	string
 promptRuns[].asked.trigger.Event.targeter_ability.name	string
@@ -129670,6 +129762,7 @@ resolving.item.trigger.Event.tap_cost	bool
 resolving.item.trigger.Event.tap_symbol	bool
 resolving.item.trigger.Event.tapped_by	custom(uuid.UUID)
 resolving.item.trigger.Event.target	custom(uuid.UUID)
+resolving.item.trigger.Event.target_chooser	custom(uuid.UUID)
 resolving.item.trigger.Event.targeter_ability	object
 resolving.item.trigger.Event.targeter_ability.key	string
 resolving.item.trigger.Event.targeter_ability.name	string
@@ -147572,6 +147665,7 @@ stackMeta[].trigger.Event.tap_cost	bool
 stackMeta[].trigger.Event.tap_symbol	bool
 stackMeta[].trigger.Event.tapped_by	custom(uuid.UUID)
 stackMeta[].trigger.Event.target	custom(uuid.UUID)
+stackMeta[].trigger.Event.target_chooser	custom(uuid.UUID)
 stackMeta[].trigger.Event.targeter_ability	object
 stackMeta[].trigger.Event.targeter_ability.key	string
 stackMeta[].trigger.Event.targeter_ability.name	string
@@ -147755,6 +147849,7 @@ stagedBatchTriggers[].event.tap_cost	bool
 stagedBatchTriggers[].event.tap_symbol	bool
 stagedBatchTriggers[].event.tapped_by	custom(uuid.UUID)
 stagedBatchTriggers[].event.target	custom(uuid.UUID)
+stagedBatchTriggers[].event.target_chooser	custom(uuid.UUID)
 stagedBatchTriggers[].event.targeter_ability	object
 stagedBatchTriggers[].event.targeter_ability.key	string
 stagedBatchTriggers[].event.targeter_ability.name	string
