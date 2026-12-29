@@ -95,3 +95,22 @@ func TestHedronCrabBesideLifeAndLimbStillAsks(t *testing.T) {
 		t.Fatal("no prompt beside Life and Limb, want one: its type change can make an entering token a land")
 	}
 }
+
+// #9992 section 2: Summon: Yojimbo's chapter I ("exile target artifact,
+// enchantment, or tapped creature an opponent controls") was a closure, so
+// beside its own evolve or offspring (248500 T4, 248504 T6) the batch said
+// "can't yet compare". It is ExileChosenTarget now, which declares
+// exile_targets.
+func TestSummonYojimboChapterOneDeclaresItsExile(t *testing.T) {
+	rows := game.CatalogTriggers(effectstest.OracleByName("Summon: Yojimbo"))
+	for _, r := range rows {
+		if r.Chapter != 1 {
+			continue
+		}
+		if len(r.Footprint) != 1 || r.Footprint[0].Kind != game.FootprintExileTargets {
+			t.Fatalf("chapter I footprint %+v, want one exile_targets step", r.Footprint)
+		}
+		return
+	}
+	t.Fatal("no chapter I row")
+}

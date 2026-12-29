@@ -48,14 +48,9 @@ func init() {
 				effects.TargetPermanent("target artifact, enchantment, or tapped creature an opponent controls",
 					effects.OpponentControls(),
 					effects.Or(effects.Artifact(), effects.Enchantment(), effects.And(effects.Creature(), yojimboTapped()))),
-				func(g *game.Game, item *game.StackItem) error {
-					ctx := effects.NewContext(g, item)
-					t, ok := ctx.ClauseTarget(0)
-					if !ok {
-						return nil
-					}
-					return effects.ExileTarget{Target: t.ID}.Apply(ctx)
-				}),
+				// #9992: a Do step, so the row declares its footprint
+				// (exile_targets) and the trigger-order check can compare it.
+				effects.Do(effects.ExileChosenTarget{})),
 			effects.ChapterTrigger(2, effects.SagaChapterLabel(name, 2, taxText), tax),
 			effects.ChapterTrigger(3, effects.SagaChapterLabel(name, 3, taxText), tax),
 			// No footprint, so a batch with this chapter asks: the finished
