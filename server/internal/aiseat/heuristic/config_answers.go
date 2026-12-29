@@ -347,6 +347,12 @@ type AnswerConfig struct {
 	// off in BaselineConfig and the arena's
 	// `heuristic-without:PriceLethalDrawPunisher`.
 	PriceLethalDrawPunisher bool
+	// SeenDrainKills prices an opposing permanent that took the bot's life
+	// or more outside combat over the last round, as the log shows, as what
+	// kills the bot, and does not hold instant removal at it
+	// (seen_drain_lethal.go, #10034). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-without:SeenDrainKills`.
+	SeenDrainKills bool
 	// AnswerGraveyardKill prices an opposing permanent that kills the bot as
 	// the stack exiles its controller's graveyard (Syr Konrad under a Bojuka
 	// Bog trigger) as what kills the bot, and does not hold instant removal
@@ -1707,6 +1713,8 @@ func answerDefaults(c *AnswerConfig) {
 	c.PriceLethalTokenEngine = true
 	// #7633: so is Scrawling Crawler when the next draws kill the bot.
 	c.PriceLethalDrawPunisher = true
+	// #10034: and Mirkwood Bats when last round's drains were the bot's life.
+	c.SeenDrainKills = true
 	// #6767: Syr Konrad under a Bojuka Bog trigger at 1 life is answered.
 	c.AnswerGraveyardKill = true
 	c.RemovalConfidence = 0.80
@@ -1966,6 +1974,7 @@ func answerBaseline(c *AnswerConfig) {
 	c.DoomedTapRows = false
 	c.PriceLethalTokenEngine = false
 	c.PriceLethalDrawPunisher = false
+	c.SeenDrainKills = false
 	c.AnswerGraveyardKill = false
 	c.RemovalBeforeShroud = false
 	c.DestroyLabelSkipsCost = false

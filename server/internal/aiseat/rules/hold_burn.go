@@ -35,7 +35,9 @@ const (
 //     is never taken. It releases one for a creature in combat with the
 //     bot, one whose marked damage makes the kill, and a token maker
 //     about to win through a creature-enters payoff. Any attacker or
-//     blocker, marked damage on a target, and any such payoff escalate.
+//     blocker, marked damage on a target, and any such payoff escalate,
+//     and so does a permanent whose drains outside combat took the seat's
+//     life over the last round (#10034).
 //   - Burn at an opponent's face is worth DamageToOpponent a point,
 //     weighed by the opposition weights, less the card. Below
 //     HoldBurnMaxDamage points that is under the bar for an instant at
@@ -87,10 +89,16 @@ func holdBurn(in aiseat.Input) bool {
 	if seats[me] == nil {
 		return false
 	}
+	// #10034 (aiseat/seen_loss.go): a permanent whose drains took the
+	// seat's life last round is one the heuristic releases a held kill at.
+	seen := aiseat.SeenLossBySource(v, seats[me].Seat)
 	bf := make(map[string]*protocol.CardView, len(v.Battlefield.Cards))
 	for i := range v.Battlefield.Cards {
 		c := &v.Battlefield.Cards[i]
 		if c.AttackingTarget != "" || c.BlockingTarget != "" || len(c.BlockingTargets) > 0 || paysOnCreatureEnter(c) {
+			return false
+		}
+		if c.Controller != me && seats[me].Life > 0 && seen[c.InstanceID] >= seats[me].Life {
 			return false
 		}
 		bf[c.InstanceID] = c

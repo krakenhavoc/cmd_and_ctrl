@@ -153,6 +153,11 @@ func (p *Policy) holdsRemovalUnless(st *state, m legal.Move, fights func(id stri
 			// draw_punisher_lethal.go (#7633): nor this, for the same reason.
 			return false
 		}
+		if st.seenDrainLethal(p.cfg, bc) {
+			// seen_drain_lethal.go (#10034): its drains last round were the
+			// bot's life, and the hold waits through the next round's.
+			return false
+		}
 		if p.pickOutgrowsDamage(st, card, cp, t, bc) {
 			// outgrow_hold.go (#8065): a land or a team pump grows it out
 			// of the damage before the window the hold waits for.

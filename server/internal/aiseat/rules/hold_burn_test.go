@@ -162,6 +162,15 @@ func TestHoldBurnEscalates(t *testing.T) {
 			v.Battlefield.Cards[1].AbilityRows = []protocol.AbilityRowView{{Kind: "triggered",
 				Purpose: &protocol.PurposeView{CreatureEnterPayoff: &protocol.CreatureEnterPayoffView{DamageEachOpponent: 1}}}}
 		}},
+		{name: "a creature whose drains took the bot's life last round", casts: true, change: func(v *protocol.GameView) {
+			// #10034: Mirkwood Bats beside a Treasure engine, the bot on 2.
+			v.Seats[0].Life = 2
+			bats := v.Battlefield.Cards[1].InstanceID
+			v.Log = []protocol.LogEvent{
+				{Seq: 1, Kind: protocol.LogLife, Turn: 7, Seat: 0, CardID: bats, Amount: -1},
+				{Seq: 2, Kind: protocol.LogLife, Turn: 9, Seat: 0, CardID: bats, Amount: -1},
+			}
+		}},
 		{name: "a planeswalker to burn", change: func(v *protocol.GameView) {
 			v.Battlefield.Cards[1].TypeLine = "Legendary Planeswalker — Chandra"
 			v.Battlefield.Cards[1].Counters = map[string]int{"loyalty": 3}
