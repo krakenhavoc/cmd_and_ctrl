@@ -1287,7 +1287,8 @@ type PendingChoice struct {
 
 	// AcceptMills is how many cards a "yes" mills from the chooser's own
 	// library, on a "you may mill" confirm (MayChoice.Mills: Cemetery
-	// Tampering's upkeep). Zero when the prompt declares none. A hint on
+	// Tampering's upkeep) or an optional trigger whose row declares
+	// Purpose.SelfMills (Titania, Nature's Force). Zero when the prompt declares none. A hint on
 	// the wire, like AcceptDraws (#7175): a policy refuses a mill its
 	// library can't spare.
 	AcceptMills int

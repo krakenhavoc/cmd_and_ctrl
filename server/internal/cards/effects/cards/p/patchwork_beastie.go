@@ -39,7 +39,7 @@ func init() {
 			},
 		}},
 		Triggered: []game.TriggeredAbility{
-			effects.Optional(effects.AtYourUpkeep("Patchwork Beastie — mill a card", effects.Do(effects.MillCards{N: 1})),
+			effects.Optional(effects.TriggerWithPurpose(effects.AtYourUpkeep("Patchwork Beastie — mill a card", effects.Do(effects.MillCards{N: 1})), game.Purpose{SelfMills: 1}),
 				"Patchwork Beastie — mill a card?"),
 		},
 	})

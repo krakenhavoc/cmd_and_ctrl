@@ -13468,9 +13468,12 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 		if c.Kind == game.PendingChoiceConfirm || c.Kind == game.PendingChoiceTriggerPrompt || c.Kind == game.PendingChoicePayUnless {
 			v.AcceptDraws = c.AcceptDraws
 		}
-		// #7175: a "you may mill" says how many it mills.
-		if c.Kind == game.PendingChoiceConfirm {
+		// #7175: a "you may mill" says how many it mills, a confirm's or
+		// an optional trigger's (Titania, Nature's Force).
+		if c.Kind == game.PendingChoiceConfirm || c.Kind == game.PendingChoiceTriggerPrompt {
 			v.AcceptMills = c.AcceptMills
+		}
+		if c.Kind == game.PendingChoiceConfirm {
 			// #7530: a "you may exile your hand and draw" says so.
 			v.AcceptExilesHand = c.AcceptExilesHand
 			// #7410: a "may shuffle" says it undoes the order just set.
