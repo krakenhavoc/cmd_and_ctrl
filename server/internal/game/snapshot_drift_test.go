@@ -1193,6 +1193,10 @@ var stackItemFields = plan(
 	// v9; a restore that lost it would let a Preacher untapped and
 	// tapped again in response keep the creature.
 	"SourceUntapped", carried, "",
+	// #10158: Targets are a delayed trigger's objects, not targets (CR
+	// 603.7c). Additive in v9; an older file restores false and keeps the
+	// CR 608.2b re-check it had.
+	"TargetsAreObjects", carried, "",
 	// ADR 0109 §2: the object that granted an activated ability, so a
 	// restored Teferi's Talent −12 still makes the Talent's emblem.
 	// Carried: the grant may be gone from the restored board.

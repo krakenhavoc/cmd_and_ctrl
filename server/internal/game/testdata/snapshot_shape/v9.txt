@@ -2682,6 +2682,7 @@ delayedTriggers[].copiesSpell.item.targetObjects[].epoch	number:int
 delayedTriggers[].copiesSpell.item.targetObjects[].id	custom(uuid.UUID)
 delayedTriggers[].copiesSpell.item.targets	array
 delayedTriggers[].copiesSpell.item.targetsAnnouncePending	bool
+delayedTriggers[].copiesSpell.item.targetsAreObjects	bool
 delayedTriggers[].copiesSpell.item.targets[]	object
 delayedTriggers[].copiesSpell.item.targets[].ID	custom(uuid.UUID)
 delayedTriggers[].copiesSpell.item.targets[].Kind	string
@@ -23646,6 +23647,7 @@ frozenEntries[].event.stackItem.targetObjects[].epoch	number:int
 frozenEntries[].event.stackItem.targetObjects[].id	custom(uuid.UUID)
 frozenEntries[].event.stackItem.targets	array
 frozenEntries[].event.stackItem.targetsAnnouncePending	bool
+frozenEntries[].event.stackItem.targetsAreObjects	bool
 frozenEntries[].event.stackItem.targets[]	object
 frozenEntries[].event.stackItem.targets[].ID	custom(uuid.UUID)
 frozenEntries[].event.stackItem.targets[].Kind	string
@@ -35675,6 +35677,7 @@ lastKnownAbilities[].item.targetObjects[].epoch	number:int
 lastKnownAbilities[].item.targetObjects[].id	custom(uuid.UUID)
 lastKnownAbilities[].item.targets	array
 lastKnownAbilities[].item.targetsAnnouncePending	bool
+lastKnownAbilities[].item.targetsAreObjects	bool
 lastKnownAbilities[].item.targets[]	object
 lastKnownAbilities[].item.targets[].ID	custom(uuid.UUID)
 lastKnownAbilities[].item.targets[].Kind	string
@@ -38243,6 +38246,7 @@ lastKnownStack[].item.targetObjects[].epoch	number:int
 lastKnownStack[].item.targetObjects[].id	custom(uuid.UUID)
 lastKnownStack[].item.targets	array
 lastKnownStack[].item.targetsAnnouncePending	bool
+lastKnownStack[].item.targetsAreObjects	bool
 lastKnownStack[].item.targets[]	object
 lastKnownStack[].item.targets[].ID	custom(uuid.UUID)
 lastKnownStack[].item.targets[].Kind	string
@@ -59061,6 +59065,7 @@ movesAwaitingTokens[].stackItem.targetObjects[].epoch	number:int
 movesAwaitingTokens[].stackItem.targetObjects[].id	custom(uuid.UUID)
 movesAwaitingTokens[].stackItem.targets	array
 movesAwaitingTokens[].stackItem.targetsAnnouncePending	bool
+movesAwaitingTokens[].stackItem.targetsAreObjects	bool
 movesAwaitingTokens[].stackItem.targets[]	object
 movesAwaitingTokens[].stackItem.targets[].ID	custom(uuid.UUID)
 movesAwaitingTokens[].stackItem.targets[].Kind	string
@@ -70718,6 +70723,7 @@ pausedModeWalk.item.targetObjects[].epoch	number:int
 pausedModeWalk.item.targetObjects[].id	custom(uuid.UUID)
 pausedModeWalk.item.targets	array
 pausedModeWalk.item.targetsAnnouncePending	bool
+pausedModeWalk.item.targetsAreObjects	bool
 pausedModeWalk.item.targets[]	object
 pausedModeWalk.item.targets[].ID	custom(uuid.UUID)
 pausedModeWalk.item.targets[].Kind	string
@@ -71179,6 +71185,7 @@ pausedResolutionTail.item.targetObjects[].epoch	number:int
 pausedResolutionTail.item.targetObjects[].id	custom(uuid.UUID)
 pausedResolutionTail.item.targets	array
 pausedResolutionTail.item.targetsAnnouncePending	bool
+pausedResolutionTail.item.targetsAreObjects	bool
 pausedResolutionTail.item.targets[]	object
 pausedResolutionTail.item.targets[].ID	custom(uuid.UUID)
 pausedResolutionTail.item.targets[].Kind	string
@@ -71633,6 +71640,7 @@ pausedStepWalk.item.targetObjects[].epoch	number:int
 pausedStepWalk.item.targetObjects[].id	custom(uuid.UUID)
 pausedStepWalk.item.targets	array
 pausedStepWalk.item.targetsAnnouncePending	bool
+pausedStepWalk.item.targetsAreObjects	bool
 pausedStepWalk.item.targets[]	object
 pausedStepWalk.item.targets[].ID	custom(uuid.UUID)
 pausedStepWalk.item.targets[].Kind	string
@@ -76928,6 +76936,7 @@ pendingChoices[].copyWalk.item.targetObjects[].epoch	number:int
 pendingChoices[].copyWalk.item.targetObjects[].id	custom(uuid.UUID)
 pendingChoices[].copyWalk.item.targets	array
 pendingChoices[].copyWalk.item.targetsAnnouncePending	bool
+pendingChoices[].copyWalk.item.targetsAreObjects	bool
 pendingChoices[].copyWalk.item.targets[]	object
 pendingChoices[].copyWalk.item.targets[].ID	custom(uuid.UUID)
 pendingChoices[].copyWalk.item.targets[].Kind	string
@@ -104803,6 +104812,7 @@ pendingChoices[].replacementResume.event.stackItem.targetObjects[].epoch	number:
 pendingChoices[].replacementResume.event.stackItem.targetObjects[].id	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.stackItem.targets	array
 pendingChoices[].replacementResume.event.stackItem.targetsAnnouncePending	bool
+pendingChoices[].replacementResume.event.stackItem.targetsAreObjects	bool
 pendingChoices[].replacementResume.event.stackItem.targets[]	object
 pendingChoices[].replacementResume.event.stackItem.targets[].ID	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.stackItem.targets[].Kind	string
@@ -123927,6 +123937,7 @@ pendingTriggers[].targetObjects[].epoch	number:int
 pendingTriggers[].targetObjects[].id	custom(uuid.UUID)
 pendingTriggers[].targets	array
 pendingTriggers[].targetsAnnouncePending	bool
+pendingTriggers[].targetsAreObjects	bool
 pendingTriggers[].targets[]	object
 pendingTriggers[].targets[].ID	custom(uuid.UUID)
 pendingTriggers[].targets[].Kind	string
@@ -129625,6 +129636,7 @@ resolving.item.targetObjects[].epoch	number:int
 resolving.item.targetObjects[].id	custom(uuid.UUID)
 resolving.item.targets	array
 resolving.item.targetsAnnouncePending	bool
+resolving.item.targetsAreObjects	bool
 resolving.item.targets[]	object
 resolving.item.targets[].ID	custom(uuid.UUID)
 resolving.item.targets[].Kind	string
@@ -147528,6 +147540,7 @@ stackMeta[].targetObjects[].epoch	number:int
 stackMeta[].targetObjects[].id	custom(uuid.UUID)
 stackMeta[].targets	array
 stackMeta[].targetsAnnouncePending	bool
+stackMeta[].targetsAreObjects	bool
 stackMeta[].targets[]	object
 stackMeta[].targets[].ID	custom(uuid.UUID)
 stackMeta[].targets[].Kind	string
