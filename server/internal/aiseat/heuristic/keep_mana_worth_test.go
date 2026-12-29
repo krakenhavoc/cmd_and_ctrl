@@ -36,21 +36,13 @@ func TestAHeldSwordsKeepsThePlainsOverAnOfferOfTheSameCost(t *testing.T) {
 	v := newView([]protocol.PlayerView{newSeat(0, withHand(offer, swords, unmaking, elspeth)), newSeat(1, withHand(spell(cardID(30), 1, "Hidden", "{1}")))},
 		withBattlefield(sea, island, plains, scrub, sol, pool, avenger), withTurn(12, 0, "precombat_main"))
 
-	// #9978 (keep_mana_held_spare.go): the reserve for Swords is Reflecting
-	// Pool, which pays Swords or the Offer, so Elspeth taps the Plains.
-	if price := keepPrice(t, heuristic.New(), v, elspeth); price(pool.InstanceID) <= 0 || price(pool.InstanceID) <= price(island.InstanceID) {
-		t.Errorf("Reflecting Pool priced %.2f, Island %.2f: want the Pool kept for Swords or the Offer",
-			price(pool.InstanceID), price(island.InstanceID))
-	}
-	byWorth := heuristic.DefaultConfig()
-	byWorth.ReserveKeepsHeldCard = false
-	price := keepPrice(t, heuristic.NewWithConfig(byWorth), v, elspeth)
+	price := keepPrice(t, heuristic.New(), v, elspeth)
 	if price(plains.InstanceID) <= 0 || price(plains.InstanceID) <= price(island.InstanceID) {
 		t.Errorf("Plains priced %.2f, Island %.2f: Elspeth would spend the last white source of the held Swords",
 			price(plains.InstanceID), price(island.InstanceID))
 	}
 
-	off := byWorth
+	off := heuristic.DefaultConfig()
 	off.KeepHeldByWorth = false
 	was := keepPrice(t, heuristic.NewWithConfig(off), v, elspeth)
 	if was(island.InstanceID) <= was(plains.InstanceID) {

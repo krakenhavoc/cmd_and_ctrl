@@ -72,9 +72,6 @@ func cardNames(cards []protocol.CardView, ids map[string]bool) []string {
 func offRampTarget() *heuristic.Policy {
 	cfg := heuristic.DefaultConfig()
 	cfg.RockKeepsRampTarget = false
-	// #9978's reserve keeps a held card payable too, and on these boards
-	// spares the ramp target's colour by itself.
-	cfg.ReserveKeepsHeldCard = false
 	return heuristic.NewWithConfig(cfg)
 }
 
