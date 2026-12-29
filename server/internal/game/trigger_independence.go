@@ -1431,6 +1431,10 @@ type triggerAccess struct {
 	// step other than one that damages only players (playerDamageSteps,
 	// #9896). playerDamageStep is set while such a step is read.
 	permanentDamage, playerDamageStep bool
+	// suspectedSetReads is set when a FootprintSuspectTargetsGoadSuspected
+	// step goads every suspected creature as it resolves, and suspects when
+	// the item makes a creature suspected (#8686).
+	suspectedSetReads, suspects bool
 	// damageTargets are the cards a FootprintDamageTargetPlayer step
 	// damages (#8838).
 	damageTargets map[uuid.UUID]bool
@@ -2589,6 +2593,11 @@ func (g *Game) accessesConflictLocked(a, b *triggerAccess, eliminable map[uuid.U
 			return triggerOrderWhy{reason: TriggerOrderReasonReactor, card: g.whyCardNameLocked(b.source), event: EventETB}
 		}
 	}
+	// b goads every suspected creature as it resolves, and a suspects one
+	// (#8686).
+	if suspectedSetConflict(a, b) {
+		return triggerOrderWhy{reason: TriggerOrderReasonCondition, card: g.whyCardNameLocked(b.source), counts: "the suspected creatures"}
+	}
 	// b reads the lands its controller controls, and a changes one.
 	if b.landReads && g.changesLandsOfLocked(a, b.controller) {
 		return triggerOrderWhy{reason: TriggerOrderReasonCondition, card: g.whyCardNameLocked(b.source)}
@@ -3623,7 +3632,7 @@ func (a *triggerAccess) reveals() bool {
 // optional item's batch asking until it is classified here.
 func footprintReveals(steps []FootprintStep) bool {
 	for _, s := range steps {
-		if upkeepRowKind(s.Kind) || diesMoveKind(s.Kind) || s.Kind == FootprintWarpExile {
+		if upkeepRowKind(s.Kind) || diesMoveKind(s.Kind) || suspectGoadKind(s.Kind) || s.Kind == FootprintWarpExile {
 			// #9494, #8743; and a face-up permanent's exile, which shows
 			// nothing hidden and leaves nothing to a player (#9122).
 			continue
@@ -3695,7 +3704,7 @@ func footprintPaysEnergy(steps []FootprintStep) bool {
 // counts.
 func footprintDecides(steps []FootprintStep) bool {
 	for _, s := range steps {
-		if upkeepRowKind(s.Kind) || diesMoveKind(s.Kind) || s.Kind == FootprintWarpExile {
+		if upkeepRowKind(s.Kind) || diesMoveKind(s.Kind) || suspectGoadKind(s.Kind) || s.Kind == FootprintWarpExile {
 			// #9494, #8743; and a face-up permanent's exile, which shows
 			// nothing hidden and leaves nothing to a player (#9122).
 			continue
@@ -4164,6 +4173,9 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 	}
 	if diesMoveKind(s.Kind) {
 		return g.addDiesMoveStepLocked(a, t, s)
+	}
+	if suspectGoadKind(s.Kind) {
+		return g.addSuspectTargetsGoadSuspectedLocked(a, targets)
 	}
 	switch s.Kind {
 	case FootprintGainLife:

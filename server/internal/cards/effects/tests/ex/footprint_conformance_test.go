@@ -147,6 +147,8 @@ type conformanceCase struct {
 	// board seeds permanents before the probe, outside the write lock
 	// (the seeding helpers take it): Cordial Vampire's Vampires (#8298).
 	board func(g *game.Game, me *game.Player)
+	// suspects marks a suspect-and-goad step, which emits nothing (#8686).
+	suspects bool
 	// setup arranges the board before the probe, under the write lock:
 	// an If's condition made to hold (#3033).
 	setup func(t *testing.T, g *game.Game, me *game.Player, src uuid.UUID)
@@ -1077,8 +1079,10 @@ func captureConformance(g *game.Game) confState {
 		}
 		for i := range z.Cards {
 			c := &z.Cards[i]
-			s.objects[c.InstanceID] = fmt.Sprintf("%s|%s|%s|%s|%v|%d|%v|%v",
-				zone, holder, c.Controller, countersKey(c.Counters), c.Tapped, c.DamageMarked, c.AttachedTo, c.FaceDown)
+			// Suspected and the goads are records on the object (#8686).
+			// FaceDown stays last: the manifest exemption reads it there.
+			s.objects[c.InstanceID] = fmt.Sprintf("%s|%s|%s|%s|%v|%d|%v|%v|%v|%v",
+				zone, holder, c.Controller, countersKey(c.Counters), c.Tapped, c.DamageMarked, c.AttachedTo, c.Suspected, c.Goads, c.FaceDown)
 		}
 	}
 	add(g.Battlefield, "battlefield", uuid.Nil)
@@ -1613,6 +1617,17 @@ func TestFootprintStepsDoOnlyWhatTheyDeclare(t *testing.T) {
 				}
 				if !decl.Writes[item.Targets[0].ID] {
 					t.Error("the step changes its target and does not declare it written")
+				}
+			case c.suspects:
+				// A suspect and a goad are records on the permanents and
+				// emit nothing (#8686): the probe proves itself by the
+				// target, suspected and goaded by the item's controller.
+				if len(emitted) > 0 {
+					t.Errorf("a suspect-and-goad emitted %v", emitted)
+				}
+				target, ok := effectstest.BattlefieldCard(g, item.Targets[0].ID)
+				if !ok || !target.Suspected || !slices.Contains(target.AllGoaders(), me.ID) {
+					t.Error("the target is not suspected and goaded: the probe did nothing, so it proves nothing")
 				}
 			case c.promises:
 				if len(emitted) > 0 {
