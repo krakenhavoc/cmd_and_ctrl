@@ -288,6 +288,32 @@ func TestPressureChargesARedirectToItsChooser(t *testing.T) {
 	}
 }
 
+// #10113: damage is charged to the player who controlled its source
+// when it was dealt. On Emperor table emp-02 (seed 16520200, round 7) an
+// opponent attacked with Alexios, Deimos of Kosmos, which changes hands
+// each upkeep, and its 8 damage was read as Alexios's owner hitting its
+// own teammate.
+func TestPressureChargesDamageToTheSourcesController(t *testing.T) {
+	g := game.NewGame()
+	for _, name := range []string{"A", "B", "C"} {
+		if _, err := g.AddPlayer(name, []game.Card{game.NewCard("basic-filler", uuid.Nil)}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	a, b, c := g.Seats[0], g.Seats[1], g.Seats[2]
+	alexios := uuid.New()
+	a.Graveyard.Cards = append(a.Graveyard.Cards, game.Card{InstanceID: alexios, Owner: a.ID})
+	g.Events = []game.Event{
+		{Kind: game.EventTurnBegan, Amount: 1},
+		{Kind: game.EventControlChanged, Actor: c.ID, Target: a.ID, CardID: alexios},
+		{Kind: game.EventDealDamage, Source: alexios, Target: b.ID, Amount: 8},
+	}
+	tr := newPressureWatch([]uuid.UUID{a.ID, b.ID, c.ID}).report(g).Turns[0]
+	if tr.Damage[0][1] != 0 || tr.Damage[2][1] != 8 {
+		t.Errorf("Damage %v; want C (its controller) at B 8, A (its owner) at B 0", tr.Damage)
+	}
+}
+
 // #9048: a permanent that entered the battlefield under another
 // player's control (Rise of the Dark Realms puts every graveyard's
 // creatures onto the battlefield under its caster's) is charged to the
