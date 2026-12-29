@@ -525,6 +525,15 @@ type LethalConfig struct {
 	// 16 flying power, Cataclysmic Prospecting for 8 (−0.77) was held for
 	// a commander cast and the bot died that round.
 	SweepStopsKillAnyLife bool
+	// SweepStopsKillKeepsBlockers reads each seat stopsNextKill passes
+	// before the first killing one against the blockers a sweep leaves
+	// (sweep_kill_blockers.go, #10079, judged134): a sweep that takes the
+	// bot's own blockers and opens an earlier seat's kill stops nothing.
+	// Off (the baseline and
+	// `heuristic-without:SweepStopsKillKeepsBlockers`), at 8 life
+	// Starstorm for 8 took the bot's two chump blockers to stop a later
+	// seat's swing, and the next seat's 9/9 eliminated it.
+	SweepStopsKillKeepsBlockers bool
 	// DrainBeforeSwing starts a drain kill from the fodder's deaths
 	// alone (creatures with no drain row, not the commander) when it
 	// kills at least one seat and as many as the all-in swing alone,
@@ -836,6 +845,8 @@ func lethalDefaults(c *LethalConfig) {
 	c.SweepKeepsTeamKill = true
 	// #9910: at any life the attack it stops is lethal to.
 	c.SweepStopsKillAnyLife = true
+	// #10079: and not one that opens an earlier seat's kill.
+	c.SweepStopsKillKeepsBlockers = true
 	// #6724: a fodder drain kill comes before the swing.
 	c.DrainBeforeSwing = true
 	// #6610: a drain that wins the game starts at any window.
@@ -983,6 +994,7 @@ func lethalBaseline(c *LethalConfig) {
 	c.SweepKeepsDeclaredKill = false
 	c.SweepKeepsTeamKill = false
 	c.SweepStopsKillAnyLife = false
+	c.SweepStopsKillKeepsBlockers = false
 	c.DrainBeforeSwing = false
 	c.DrainWinsNow = false
 	c.DamageByKills = false
