@@ -223,6 +223,17 @@ func (p *Policy) attachHostGain(st *state, g attachGrant, host *protocol.CardVie
 	return max(now, 0) + st.lastingOn(p.cfg, host, st.attachLastingGain(n, host)) + p.hostTriggerGain(st, g, host)
 }
 
+// attachStaysWithHost is the part of attachHostGain that is not the body
+// the grant adds for good: this turn's attack and the host's triggers.
+func (p *Policy) attachStaysWithHost(st *state, g attachGrant, host *protocol.CardView) float64 {
+	n := g.newOn(host)
+	now, _ := p.pumpAttackGain(st, host, &n.pump)
+	if p.cfg.AttachHostsLastTheTurn && host.CreatureThisTurnOnly {
+		return max(now, 0)
+	}
+	return max(now, 0) + p.hostTriggerGain(st, g, host)
+}
+
 // attachLastingGain is attachHostGain without this turn's attack or g's triggers: what
 // grant n, already less what host has (newOn), adds to host for good.
 func (st *state) attachLastingGain(n attachGrant, host *protocol.CardView) float64 {
@@ -361,6 +372,16 @@ func (p *Policy) attachRestShortfall(st *state, src *protocol.CardView, row *pro
 		gain := p.attachHostGain(st, g, h)
 		if st.equipRestsOn(p.cfg, src, g, h, hosts) {
 			return gain, true
+		}
+		// #9313: the body it adds goes on to the creature the move takes it
+		// to, so it is worth no more than it is there; this turn's attack
+		// and the host's triggers stay with h, as the move rule's trigger
+		// hold keeps them (Config.FirstEquipCountsTheMove).
+		if p.cfg.FirstEquipCountsTheMove {
+			if to := st.equipMovesTo(p.cfg, src, g, h, hosts); to != nil {
+				keep := p.attachStaysWithHost(st, g, h)
+				gain = keep + min(gain-keep, p.attachHostGain(st, g, to)-p.attachStaysWithHost(st, g, to))
+			}
 		}
 		return gain - again, false
 	}

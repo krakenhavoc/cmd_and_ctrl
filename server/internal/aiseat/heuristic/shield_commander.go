@@ -27,6 +27,14 @@ import (
 // on which of them wears the Equipment: a move that pays can't pay back,
 // and the Equipment comes to rest (equip_move.go's guarantee, #2449).
 //
+// With Config.ShieldHostsLastTheTurn (#9295, bot258) neither phase moves the
+// Equipment off a creature that keeps it onto one that is a creature this
+// turn only: in seed 25800016 turns 7 and 8, after combat, Swiftfoot Boots
+// went from Bello, Bard of the Brambles to the Alchemist's Talent Bello
+// animates, for {1} each time. They fell off as the turn ended and Bello
+// spent the opponents' turns without hexproof. equip_move.go's
+// AttachHostsLastTheTurn refuses that move, but this rule judged it first.
+//
 // The first main phase, a first equip, a move between two creatures that are
 // not the commander, and an Equipment that grants anything else keep their
 // rules.
@@ -91,6 +99,11 @@ func (p *Policy) shieldAfterCombat(st *state, src *protocol.CardView, cp activat
 	g, ok := shieldOnlyGrant(src)
 	if !ok {
 		return false, false
+	}
+	// A creature for this turn only drops the Equipment as the turn ends
+	// (CR 301.5c): the shield it would get lasts through no opponent's turn.
+	if p.cfg.ShieldHostsLastTheTurn && target.CreatureThisTurnOnly && !host.CreatureThisTurnOnly {
+		return false, true
 	}
 	// A target with a shield of its own is attachAddsNothing's to refuse.
 	if !g.newOn(target).shields(target) {
