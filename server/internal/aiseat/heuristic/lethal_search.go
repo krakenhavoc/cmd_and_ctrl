@@ -1264,6 +1264,9 @@ func lethalCombatWith(st *state, defender string, attackers, blockers []*protoco
 	// would order the triggers so Goreclaw reads the bigger power
 	// (counter_anthem.go).
 	attackers = counterAnthemPumped(st, attackers)
+	// look25: Kalonian Hydra's doubling before the pumps read power
+	// (own_attack_doubling.go).
+	attackers = ownAttackDoubled(st, attackers)
 	attackers = ownAttackPumped(st, attackers)
 	// #6724: Drana's first-strike hit puts its counters on the rest
 	// before the regular damage step (first_strike_counters.go).
