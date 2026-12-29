@@ -2042,6 +2042,18 @@ type ReplacementEffect struct {
 	// checks every declaration.
 	PreventsAll bool
 
+	// TokensUnderControllerOnly declares that this effect watches only
+	// token creations (Watches is exactly EventTokenCreated) and that
+	// AppliesTo is false for a creation whose tokens are created under
+	// any player but the source's controller: Chatterfang's "If one or
+	// more tokens would be created under your control" (#10130). The
+	// trigger-order check then reads past it as a reactor for a batch
+	// whose footprints create no token under that player
+	// (tokenReplacementSetAsideLocked). Leaving it unset is always safe
+	// and costs a prompt. TestTokensUnderControllerOnlyDeclarations
+	// (cards/effects) holds every declaration to it.
+	TokensUnderControllerOnly bool
+
 	// ScalesOnly declares that this effect only scales the amount of one
 	// kind of event (ScaledCounterPlacement, ScaledTokenCreation,
 	// ScaledLifeGain), or adds counters to an entry (ScaledEntryCounters,
@@ -2234,6 +2246,15 @@ type ReplacementEffect struct {
 	// TestEntryOnlyReplacementsApplyOnlyToTheirOwnEntry (cards/effects)
 	// holds every catalog row to.
 	EntryOnly bool
+
+	// ReadsOnlySourceController marks a replacement whose AppliesTo,
+	// Replace and Controller read nothing of their source but who
+	// controls it (Strong, the Brutish Thespian's "You gain life rather
+	// than lose life from radiation", #10099). The replacement pipeline
+	// never reads it. The trigger-order check does (markRulesLocked): a
+	// trigger that only puts +1/+1 counters on such a permanent doesn't
+	// change what the replacement does, so it isn't a rules change.
+	ReadsOnlySourceController bool
 
 	// RowLabel is the replacement's wording on the art tile's ◆ chip
 	// ("Enters tapped."), in the Caveats tone: a sentence a player

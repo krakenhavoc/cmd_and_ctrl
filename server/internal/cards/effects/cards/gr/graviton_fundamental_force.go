@@ -25,8 +25,9 @@ func init() {
 		Name:         "Graviton, Fundamental Force",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{{
-			Watches: []game.EventKind{game.EventDrawCard},
-			Key:     label,
+			Watches:   []game.EventKind{game.EventDrawCard},
+			DrawWatch: game.DrawWatch{YouDraw: true},
+			Key:       label,
 			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B41DrewYourSecondCardThisTurn(ev, source, g)
 			},

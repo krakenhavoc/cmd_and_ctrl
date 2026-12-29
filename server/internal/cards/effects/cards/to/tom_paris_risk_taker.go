@@ -26,14 +26,14 @@ func init() {
 		Name:         "Tom Paris, Risk-Taker",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WhenYouDrawOnly(effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B41DrewYourSecondCardThisTurn(ev, source, g)
 			}, "Tom Paris, Risk-Taker — creatures you control gain flying, double strike, vigilance, and haste until end of turn",
 				effects.Do(effects.GrantKeywordUntilEOT{
 					Match:    effects.And(effects.Creature(), effects.YouControl()),
 					Keywords: []string{"flying", "double strike", "vigilance", "haste"},
 					Label:    "Tom Paris, Risk-Taker — seek out",
-				})),
+				}))),
 		},
 	})
 }

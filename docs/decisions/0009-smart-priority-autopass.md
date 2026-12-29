@@ -72,6 +72,14 @@ default; foretell, suspend, plot, unlock and the other special actions no
 longer do (owner decision, 2026-10-30). Settings schema v32. See
 "Amendment: turning face up is the special action that stops you (#2861)"
 below.
+**Amended by:** S75 (#10109), 2026-12-29 — a dock toggle, **No interaction**,
+adds rule 4b to the precedence list: while it is on, auto-pass passes every
+window of an opponent's turn, and on your own turn every stack with an
+opponent's item on it, whatever you hold and whatever the pass mode. It stays
+on until pressed again. Rule 1's choices, a pin, the hold toggle on a stack and
+a revealed miracle still stop it. The rule is in
+[ADR 0143 §4.2's amendment of 2026-12-29](0143-gameplay-settings-overhaul.md#4-the-in-game-controls)
+and in "Precedence, strongest first" below.
 **Input changed by:** [ADR 0142](0142-declared-answers-on-catalog-abilities.md),
 2026-10-09 — `interacts` reads what the ability row declares it answers
 (`Purpose.Answers`) before the printed-text read, and `combat_interacts`
@@ -213,6 +221,12 @@ Quiet steps (an opponent's upkeep with an empty stack, say) still pass.
 3. A manual pin (§5, #526) → hold.
 4. The autopass toggle: stackOpp with a response → hold; stackOpp with a bluff
    armed → bluff; otherwise pass.
+   4b. No interaction (#10109, 2026-12-29), on an opponent's turn or under an
+   opponent's item on the stack: hold-priority on a non-empty stack → hold; a
+   revealed miracle the viewer may cast (#6859) → hold; otherwise pass. It
+   reads no response, matched answer, key window, ticked step, bluff or pass
+   mode. Your own turn with nothing of an opponent's on the stack falls through
+   to rule 5. See ADR 0143 §4.2's amendment of 2026-12-29.
 5. `autoPassPriority` off → hold.
 6. A non-empty stack: hold-priority → hold; entirely the viewer's own → #323
    (`autoPassOwnStack` ? pass : hold), except that the viewer's own trigger
@@ -1276,7 +1290,9 @@ owner answer 3):
   cards (below), Flawless Maneuver among them;
 - a row carried on a card instance, and a sorcery-speed row;
 - a targeted activated row that declares nothing. From slice 7 such a row
-  may declare, but need not (Q2);
+  may declare, but need not (Q2). Since #10093 (the owner's option (b),
+  2026-12-29) the catalog's are swept, and a new one must declare
+  ([ADR 0142's amendment of 2026-12-29](0142-declared-answers-on-catalog-abilities.md#amendment-2026-12-29--targeted-rows-must-declare-10093--accepted));
 - a move that declares `remove` (Q1);
 - a move whose only declared answer is `value`. #2877's `value_only` covers
   it.

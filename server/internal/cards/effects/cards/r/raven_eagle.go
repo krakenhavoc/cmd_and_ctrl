@@ -49,10 +49,10 @@ func init() {
 					}),
 				effects.TargetCardInGraveyard("up to one target card from a graveyard").WithCount(0, 1),
 			),
-			effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WhenYouDrawOnly(effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B41DrewYourSecondCardThisTurn(ev, source, g)
 			}, "Raven Eagle — each opponent loses 1 life and you gain 1 life",
-				effects.Do(effects.EachOpponentLosesLife{N: 1}, effects.GainLife{Amount: 1})),
+				effects.Do(effects.EachOpponentLosesLife{N: 1}, effects.GainLife{Amount: 1}))),
 		},
 	})
 }

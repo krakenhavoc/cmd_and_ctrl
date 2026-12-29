@@ -24,9 +24,9 @@ func init() {
 		Static:       []game.StaticAbility{effects.PumpAttached(1, 2)},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(
-				effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+				effects.WhenYouDrawOnly(effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					return effects.B41DrewYourSecondCardThisTurn(ev, source, g)
-				}, "Mantle of Tides — attach this Equipment to target creature you control", effects.AttachSourceToTarget),
+				}, "Mantle of Tides — attach this Equipment to target creature you control", effects.AttachSourceToTarget)),
 				effects.PermanentYouControl("target creature you control", effects.Creature()),
 			),
 		},

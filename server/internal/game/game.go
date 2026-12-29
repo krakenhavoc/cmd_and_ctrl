@@ -3547,6 +3547,20 @@ func (g *Game) PlayerByID(id uuid.UUID) *Player {
 	return g.playerByIDLocked(id)
 }
 
+// PlayerNameByID returns the Name of the seat with this ID, read under
+// the game's read lock, and false when no seat has it. Unlike reading
+// Name off PlayerByID's pointer, it cannot race a write to the seat
+// (AnonymisePlayer) or an undo's RestoreFrom (#10107).
+func (g *Game) PlayerNameByID(id uuid.UUID) (string, bool) {
+	g.mu.RLock()
+	defer g.mu.RUnlock()
+	p := g.playerByIDLocked(id)
+	if p == nil {
+		return "", false
+	}
+	return p.Name, true
+}
+
 // ControllerOfCard returns the current controller of the card with the
 // given instance ID, scanning every zone (battlefield, stack, exile,
 // and each player's library / hand / graveyard / command). The second

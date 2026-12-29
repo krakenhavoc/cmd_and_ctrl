@@ -25511,7 +25511,10 @@
                       "max": 1
                     },
                     "purpose": {
-                      "removes_by_bounce": true
+                      "removes_by_bounce": true,
+                      "answers": [
+                        "remove"
+                      ]
                     }
                   }
                 ],
@@ -25529,7 +25532,10 @@
                     "kind": "activated",
                     "label": "Channel — {3}{U}, Discard this card: Return target artifact, creature, enchantment, or planeswalker to its owner's hand",
                     "purpose": {
-                      "removes_by_bounce": true
+                      "removes_by_bounce": true,
+                      "answers": [
+                        "remove"
+                      ]
                     }
                   }
                 ],
@@ -26907,6 +26913,9 @@
                         "cant_be_blocked": true
                       }
                     }
+                  ],
+                  "answers": [
+                    "combat_grant"
                   ]
                 }
               }
@@ -26928,6 +26937,9 @@
                         "cant_be_blocked": true
                       }
                     }
+                  ],
+                  "answers": [
+                    "combat_grant"
                   ]
                 }
               }
@@ -38253,6 +38265,9 @@
                       "slot": 0,
                       "phases_out": true
                     }
+                  ],
+                  "answers": [
+                    "remove"
                   ]
                 }
               },
@@ -38295,6 +38310,9 @@
                       "slot": 0,
                       "phases_out": true
                     }
+                  ],
+                  "answers": [
+                    "remove"
                   ]
                 }
               },
@@ -38879,6 +38897,9 @@
                       "slot": 0,
                       "phases_out": true
                     }
+                  ],
+                  "answers": [
+                    "remove"
                   ]
                 }
               },
@@ -38921,6 +38942,9 @@
                       "slot": 0,
                       "phases_out": true
                     }
+                  ],
+                  "answers": [
+                    "remove"
                   ]
                 }
               },

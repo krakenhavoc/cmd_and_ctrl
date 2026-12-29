@@ -81,5 +81,8 @@ func youGainLifeRatherThanLoseLifeFromRadiation(label string) game.ReplacementEf
 			return src.Controller
 		},
 		Label: label,
+		// #10099: it reads only who controls Strong, so the trigger-order
+		// check knows Strong's own +1/+1 counters change nothing it does.
+		ReadsOnlySourceController: true,
 	}
 }

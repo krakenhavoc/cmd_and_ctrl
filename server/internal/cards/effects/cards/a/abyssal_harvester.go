@@ -39,7 +39,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{T}: Exile target creature card from a graveyard that was put there this turn. Create a token that's a copy of it, except it's a Nightmare in addition to its other types. Then exile all other Nightmare tokens you control.",
-			Purpose: game.Purpose{Tokens: 1, CreatureTokens: 1},
+			Purpose: game.Purpose{Answers: game.AnswerGraveyard | game.AnswerMakesBlocker, Tokens: 1, CreatureTokens: 1},
 			Cost:    effects.TapCost(),
 			Targets: effects.TargetCardInGraveyard("target creature card from a graveyard that was put there this turn",
 				effects.Creature(), effects.PutIntoAGraveyardThisTurn()),

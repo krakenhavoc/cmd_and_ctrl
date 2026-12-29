@@ -17,10 +17,10 @@ func init() {
 		Name:         "Vodalian Wave-Knight",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
+			effects.WhenYouDrawOnly(effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return ev.Actor == source.Controller
 			}, "Vodalian Wave-Knight — +1/+1 counter on each other Merfolk and/or Knight you control",
-				effects.S82Mom09CounterOnEachOtherMerfolkOrKnight),
+				effects.S82Mom09CounterOnEachOtherMerfolkOrKnight)),
 		},
 	})
 }

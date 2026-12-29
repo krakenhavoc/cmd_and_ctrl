@@ -2,6 +2,7 @@ package cardsv
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Vorel of the Hull Clade — Legendary Creature — Human Merfolk
@@ -26,6 +27,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{G}{U}, {T}: Double the number of each kind of counter on target artifact, creature, or land",
+			Purpose: game.Purpose{Answers: game.AnswerPump},
 			Cost:    effects.Plus(effects.ManaCost("{G}{U}"), effects.TapCost()),
 			Targets: effects.TargetPermanent("target artifact, creature, or land", effects.Or(effects.Artifact(), effects.Creature(), effects.Land())),
 			Effect:  effects.B30DoubleCountersOnFirstLegalTarget,

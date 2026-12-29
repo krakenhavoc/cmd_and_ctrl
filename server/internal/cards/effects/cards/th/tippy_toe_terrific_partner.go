@@ -30,7 +30,8 @@ func init() {
 		Name:         "Tippy-Toe, Terrific Partner",
 		Completeness: effects.CompletenessFull,
 		Replacements: []game.ReplacementEffect{{
-			Watches: []game.EventKind{game.EventTokenCreated},
+			Watches:                   []game.EventKind{game.EventTokenCreated},
+			TokensUnderControllerOnly: true, // #10130
 			AppliesTo: func(ev *game.ReplacementEvent, _ *game.Game, src *game.Card) bool {
 				return ev.Kind == game.RepEventCreateTokens && ev.TokenCount() > 0 &&
 					ev.TokenController == src.Controller

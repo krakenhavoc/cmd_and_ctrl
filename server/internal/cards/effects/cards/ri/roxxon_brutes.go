@@ -27,9 +27,9 @@ func init() {
 		PrintedKeywords: []string{"menace"},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(
-				effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+				effects.WhenYouDrawOnly(effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					return effects.B41DrewYourSecondCardThisTurn(ev, source, g)
-				}, "Roxxon Brutes — put a +1/+1 counter on target creature", effects.PlusOneCounterOnTheTarget),
+				}, "Roxxon Brutes — put a +1/+1 counter on target creature", effects.PlusOneCounterOnTheTarget)),
 				effects.TargetCreature("target creature")),
 		},
 		Activated: []effects.ActivatedAbility{effects.BasicLandcycling("{2}")},

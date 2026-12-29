@@ -46,6 +46,35 @@ type triggerOrderWhy struct {
 	// pick is set when a decision is a card picked as the item resolves
 	// rather than a "you may" (#8742).
 	pick bool
+	// counter is, for a reactor reason, the counter whose rule is what
+	// reacts (CounterFinality, CounterShield), with card the permanent
+	// it is on; delayed marks a reactor that is a delayed trigger, with
+	// card its source (#10120).
+	counter string
+	delayed bool
+}
+
+// reactorName is what reactorLocked says reacts to a batch: the card
+// it is, or is on, and for a counter's rule or a delayed trigger which
+// of those it is (#10120). The zero value names nothing.
+type reactorName struct {
+	card    string
+	counter string
+	delayed bool
+}
+
+// why is the reactor reason for an event kind the reactor watches.
+func (r reactorName) why(kind EventKind) triggerOrderWhy {
+	return triggerOrderWhy{reason: TriggerOrderReasonReactor, card: r.card, event: kind, counter: r.counter, delayed: r.delayed}
+}
+
+// sentenceStart capitalizes a name that opens a sentence: whyCardName's
+// "a face-down permanent" (CR 708.2) begins in lower case.
+func sentenceStart(name string) string {
+	if name == "" {
+		return name
+	}
+	return strings.ToUpper(name[:1]) + name[1:]
 }
 
 // possessive is "Riders'" for a name ending in s and "Marwyn's" for
@@ -142,6 +171,15 @@ func (g *Game) triggerOrderSentenceLocked(w triggerOrderWhy, chooser uuid.UUID) 
 	case TriggerOrderReasonReactor:
 		what := eventFamily(w.event)
 		switch {
+		case w.counter == CounterFinality && w.card != "":
+			// #10120: CR 122.1h's replacement, named by the permanent
+			// it is on, not as a watcher of zone changes.
+			return sentenceStart(w.card) + " has a finality counter, and the game can't rule out that one of these triggers puts it into a graveyard."
+		case w.counter == CounterShield && w.card != "":
+			// #10120: CR 122.1c's replacement.
+			return sentenceStart(w.card) + " has a shield counter, which changes what happens if one of these triggers damages or destroys it."
+		case w.delayed && w.card != "":
+			return "A delayed trigger from " + w.card + " watches " + what + "."
 		case w.token:
 			return "A token these triggers create watches " + what + "."
 		case w.card != "":

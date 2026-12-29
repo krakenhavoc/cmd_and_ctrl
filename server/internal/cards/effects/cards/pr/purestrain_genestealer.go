@@ -24,50 +24,11 @@ func init() {
 			effects.B10EntersWithCounters("+1/+1", 2, "Purestrain Genestealer: enters with two +1/+1 counters"),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.TriggerWithPurpose(effects.WheneverThisAttacks("Purestrain Genestealer — you may remove a +1/+1 counter from it; if you do, search for a basic land", purestrainGenestealerAsk),
+			effects.TriggerWithPurpose(effects.WheneverThisAttacks("Purestrain Genestealer — you may remove a +1/+1 counter from it; if you do, search for a basic land",
+				// #10099: a declared step, so the trigger-order check can
+				// read it.
+				effects.Do(effects.MayRemoveAPlusOneCounterToSearchBasicLand{})),
 				game.Purpose{Lands: 1}),
 		},
 	})
 }
-
-// purestrainGenestealerHasCounter reports whether "it" still has a counter
-// to remove: a Genestealer that left and came back is another object (CR
-// 400.7).
-func purestrainGenestealerHasCounter(ctx *effects.Context) bool {
-	id := ctx.Source()
-	c, ok := ctx.Game.LookupCardForEffect(id)
-	return ok && !ctx.IsNewSourceObject(id) && effects.OnBattlefield(ctx.Game, id) && c.Counters[game.CounterPlusOne] > 0
-}
-
-func purestrainGenestealerAsk(g *game.Game, item *game.StackItem) error {
-	ctx := effects.NewContext(g, item)
-	if !purestrainGenestealerHasCounter(ctx) {
-		return nil
-	}
-	return effects.MayChoice{
-		Question: "Purestrain Genestealer — remove a +1/+1 counter to search for a basic land?",
-		YesLabel: "Remove a counter",
-		NoLabel:  "Do not",
-		Then:     purestrainGenestealerAnswer,
-	}.Apply(ctx)
-}
-
-var purestrainGenestealerAnswer = effects.MayYes("confirm/purestrain-genestealer-remove-counter", func(ctx *effects.Context, _ game.ConfirmAnswer) error {
-	id := ctx.Source()
-	if !purestrainGenestealerHasCounter(ctx) {
-		return nil
-	}
-	if err := ctx.Game.AddCounterForEffect(id, game.CounterPlusOne, -1); err != nil {
-		return err
-	}
-	return effects.SearchLibrary{
-		Player:        ctx.Controller(),
-		Predicate:     effects.IsBasicLand,
-		Dest:          game.ZoneBattlefield,
-		Limit:         1,
-		Shuffle:       true,
-		TappedOnEntry: true,
-		Source:        id,
-		Reason:        "Purestrain Genestealer — search for a basic land card",
-	}.Apply(ctx)
-})

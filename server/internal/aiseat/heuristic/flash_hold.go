@@ -50,7 +50,7 @@ import (
 
 // isFlashHold reports whether m casts a card held for the opponents'
 // turns (see the file comment).
-func isFlashHold(st *state, m legal.Move) (*protocol.CardView, bool) {
+func (p *Policy) isFlashHold(st *state, m legal.Move) (*protocol.CardView, bool) {
 	if m.Kind != legal.KindCast || !planEligible(m) {
 		return nil, false
 	}
@@ -67,7 +67,8 @@ func isFlashHold(st *state, m legal.Move) (*protocol.CardView, bool) {
 		return card, true
 	case isType(card, "instant") && !isPermanentSpell(card):
 		ps := castPurpose(card, cp)
-		if ps.creatureTokens > 0 && !ps.drawsAny() && ps.lands == 0 && len(ps.sweeps) == 0 {
+		makesTokens := ps.creatureTokens > 0 || p.holdsXTokenInstant(ps)
+		if makesTokens && !ps.drawsAny() && ps.lands == 0 && len(ps.sweeps) == 0 {
 			return card, true
 		}
 	}
@@ -84,7 +85,7 @@ func (p *Policy) holdsFlash(st *state, m legal.Move) bool {
 		// #8253 (turn_grant_hold.go): its grant ends first.
 		return false
 	}
-	card, ok := isFlashHold(st, m)
+	card, ok := p.isFlashHold(st, m)
 	if !ok || p.discardedAtCleanup(st, m) {
 		// #6969 (cleanup_release.go): not held into a cleanup discard.
 		return false
@@ -121,7 +122,7 @@ func (p *Policy) planHoldsFlash(st *state, m legal.Move) bool {
 	if !p.cfg.HoldFlashCreatures {
 		return false
 	}
-	card, ok := isFlashHold(st, m)
+	card, ok := p.isFlashHold(st, m)
 	return ok && !(attackAhead(st.step) && hasKeyword(card, "haste"))
 }
 

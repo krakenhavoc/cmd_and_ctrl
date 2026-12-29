@@ -387,7 +387,7 @@ func (r *Runner) improvise(ctx context.Context, in Input, started time.Time, min
 	// is atomic with the change even if the chat frame is dropped.
 	r.announce(protocol.ChatKindBotImprovisation, text, im.Reason)
 	if r.bc != nil {
-		r.bc.BroadcastState(r.room.Game.ID, seq, view)
+		r.bc.BroadcastState(r.room.ID(), seq, view)
 	}
 	return true
 }
@@ -434,7 +434,7 @@ func (r *Runner) announce(kind, text, reason string) {
 	if !ok {
 		return
 	}
-	a.BroadcastChat(r.room.Game.ID, protocol.ChatPayload{
+	a.BroadcastChat(r.room.ID(), protocol.ChatPayload{
 		AuthorID: r.seat.String(),
 		// The seat's own name, not a "[BOT]" prefix: `kind` already
 		// marks the line as a bot's, it cannot be spoofed by a player
@@ -476,8 +476,8 @@ func (r *Runner) postNotice() {
 // seatName resolves this seat's display name, or the short seat ID if
 // the player has gone (conceded and been reaped, say).
 func (r *Runner) seatName() string {
-	if p := r.room.Game.PlayerByID(r.seat); p != nil && p.Name != "" {
-		return p.Name
+	if name, ok := r.room.Game.PlayerNameByID(r.seat); ok && name != "" {
+		return name
 	}
 	return r.seat.String()[:8]
 }

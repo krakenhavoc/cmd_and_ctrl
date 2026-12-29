@@ -35,27 +35,13 @@ func init() {
 			effects.GrowsWheneverYouSurveil("Mirko, Obsessive Theorist — put a +1/+1 counter on Mirko"),
 			effects.TriggerWithPurpose(effects.Optional(effects.Targeting(
 				effects.AtYourEndStep("Mirko, Obsessive Theorist — you may return target creature card with power less than Mirko's from your graveyard to the battlefield with a finality counter on it",
-					cmdr2B27MirkoReturn),
+					// #10099: a declared step, so the trigger-order check
+					// can read it.
+					effects.Do(effects.ReturnTargetWithACounter{Counter: game.CounterFinality})),
 				effects.RelativeToSource(effects.TargetCardInGraveyard("target creature card with power less than Mirko's power from your graveyard",
 					effects.Creature(), effects.YouOwn()), effects.LesserPower())),
 				"Return a creature card from your graveyard to the battlefield with a finality counter on it?"),
 				game.Purpose{Fires: game.FiresYourEndStep, Targets: game.ForTargets(effects.ReanimatesLesserPower(0))}),
 		},
 	})
-}
-
-// cmdr2B27MirkoReturn is the end-step trigger's effect: the target returns
-// with a finality counter, if it is still a legal target in your graveyard.
-func cmdr2B27MirkoReturn(g *game.Game, item *game.StackItem) error {
-	ctx := effects.NewContext(g, item)
-	legal := ctx.LegalTargets()
-	if len(legal) == 0 {
-		return nil
-	}
-	id := legal[0].ID
-	if z := g.FindCardZoneForEffect(id); z == nil || z.Kind != game.ZoneGraveyard {
-		return nil
-	}
-	return g.ReturnFromGraveyardWithCountersKeyedForEffect(id, item.Controller, false,
-		map[string]int{game.CounterFinality: 1}, game.KeyedTail{})
 }

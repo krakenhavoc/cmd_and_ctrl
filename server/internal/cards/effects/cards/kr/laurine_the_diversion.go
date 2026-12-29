@@ -34,6 +34,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}, Sacrifice an artifact or creature: Goad target creature.",
+			Purpose: game.Purpose{Answers: game.AnswerSacOutlet},
 			Cost:    effects.Plus(effects.ManaCost("{2}"), effects.SacrificeN(1, "an artifact or creature", effects.Or(effects.Artifact(), effects.Creature()))),
 			Targets: effects.TargetCreature("target creature"),
 			Effect:  effects.GoadTarget,

@@ -39,9 +39,9 @@ func init() {
 			},
 		}},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.Targeting(effects.WhenYouDrawOnly(effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B41DrewYourSecondCardThisTurn(ev, source, g)
-			}, "Master's Councillors — target player mills three cards", effects.TargetPlayerMills(3)),
+			}, "Master's Councillors — target player mills three cards", effects.TargetPlayerMills(3))),
 				effects.TargetPlayer("target player")),
 		},
 	})

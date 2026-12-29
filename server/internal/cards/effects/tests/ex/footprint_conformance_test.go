@@ -1,6 +1,7 @@
 package testsex
 
 import (
+	"errors"
 	"fmt"
 	"go/ast"
 	"go/parser"
@@ -1210,7 +1211,8 @@ func answerConformancePrompts(t *testing.T, g *game.Game) {
 			err = g.ResolvePutInLibrary(c.ID, c.Chooser, c.ScryCards, nil)
 		case game.PendingChoiceSearchLibrary:
 			// A "you may search" (#8742): search, and take the first match.
-			if err = g.BeginSearchLibrary(c.ID, c.Chooser); err == nil {
+			// A search that isn't a "may" has begun already (#10099).
+			if err = g.BeginSearchLibrary(c.ID, c.Chooser); err == nil || errors.Is(err, game.ErrInvalidParam) {
 				err = g.ResolveSearchLibrary(c.ID, c.Chooser, g.PendingChoices[0].SearchCards[:1])
 			}
 		case game.PendingChoiceOptionPick:

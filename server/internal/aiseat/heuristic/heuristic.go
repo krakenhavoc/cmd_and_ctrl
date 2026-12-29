@@ -578,6 +578,9 @@ type state struct {
 	// lifeAmps is Config.OwnTurnLifeDoublers for the same (life_amps.go,
 	// #7841).
 	lifeAmps bool
+	// crackLifeX is Config.CrackBackLifeDoublers for the crack-back's
+	// free functions (crack_life_doublers.go, #10114).
+	crackLifeX bool
 	// exileRemovalKnown is Config.SurviveSavesByThreat for threatsTo: a
 	// targeted spell that declares RemovesByExile is no destroy (#6789).
 	exileRemovalKnown bool
@@ -815,6 +818,8 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		counterAmps: p.cfg.CounterDamageDoublers,
 		// #7841 (life_amps.go).
 		lifeAmps: p.cfg.OwnTurnLifeDoublers,
+		// #10114 (crack_life_doublers.go).
+		crackLifeX: p.cfg.CrackBackLifeDoublers,
 		// #6770 (shield_save.go).
 		// #6789 (answers.go): a declared exile is no destroy.
 		exileRemovalKnown:  p.cfg.SurviveSavesByThreat,
@@ -1623,8 +1628,11 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 		// the bot as the stack resolves.
 		// #8506 (cast_punisher_hold.go): nor at a cast payoff hurting the
 		// bot in its controller's turn.
+		// #10060 (stack_fight_reflect.go): nor at a fighter whose fight on
+		// the stack reflects damage at the bot.
 		once := p.castOfferedOnce(st, moves[i]) || p.answersGraveyardKill(st, moves[i]) || p.answersFiringPunisher(st, moves[i]) ||
-			p.lifeRowSave(st, moves[i]) // #9177
+			p.lifeRowSave(st, moves[i]) || // #9177
+			p.answersReflectFight(st, moves[i])
 		if !once && (p.holdsRemoval(st, moves[i]) || p.holdsThroughChip(st, moves[i], v) || p.weakPickWaits(st, moves[i], v)) {
 			// #6596 (hold_removal.go): instant removal that clears no
 			// blocker now waits for an opponent's turn. It is not this
@@ -1724,7 +1732,7 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 			}
 			continue
 		}
-		if (!isSink || killer || p.oneShotCounters(st, moves[i]) || p.classLevelOneShot(st, moves[i])) && (best < 0 || v > bestVal) {
+		if (!isSink || killer || p.oneShotCounters(st, moves[i]) || p.classLevelOneShot(st, moves[i]) || p.hostExileOneShot(st, moves[i])) && (best < 0 || v > bestVal) {
 			best, bestVal, bestReason = i, v, reason
 		}
 		if isSink && p.beforeMain(st) {
@@ -1805,6 +1813,11 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 			// lost at cleanup, and a plus ability spends nothing.
 			bar = p.cfg.LeftoverThreshold
 			reason += ", loyalty activation this turn"
+		} else if p.cfg.LeftoverThreshold < threshold && v <= threshold && p.boastUseOrLose(st, moves[i]) {
+			// data164 (boast_eot.go): the attack's boast is lost at
+			// cleanup, or with its creature in this combat.
+			bar = p.cfg.LeftoverThreshold
+			reason += ", boast this turn or never"
 		} else if p.cfg.LeftoverThreshold < threshold && v <= threshold && p.copyUseOrLose(st, moves[i]) {
 			// #6758 (copy_value.go): a copy is made while its pick is on
 			// the stack or not at all.
@@ -1881,7 +1894,7 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 		}
 		// #3615: monstrosity and adapt wait as sinks do, but are not
 		// taken last (mana_sink.go, oneShotCounters).
-		if isSink && !killer && !p.oneShotCounters(st, moves[i]) && !p.classLevelOneShot(st, moves[i]) {
+		if isSink && !killer && !p.oneShotCounters(st, moves[i]) && !p.classLevelOneShot(st, moves[i]) && !p.hostExileOneShot(st, moves[i]) {
 			if anySink < 0 || v > anySinkVal {
 				anySink, anySinkVal, anySinkReason = i, v, reason
 			}
@@ -1969,6 +1982,11 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 	}
 	if p.takeSpendsFlashHold(st, moves, take, takeVal, heldFlash, heldFlashVal) {
 		// #8268 (flash_hold_take.go): or the held flash creature's.
+		take = -1
+	}
+	if p.takeCastsHeldRemovalCard(moves, take, takeVal, heldRemAll, heldRemAllVals) {
+		// #10111 (held_removal_same_card.go): nor is a held removal card
+		// cast at another face for less.
 		take = -1
 	}
 	if p.takeCastsHeldFlashCard(moves, take, takeVal, heldFlash, heldFlashVal) {

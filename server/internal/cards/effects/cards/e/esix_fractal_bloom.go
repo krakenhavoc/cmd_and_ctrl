@@ -42,8 +42,9 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Replacements: []game.ReplacementEffect{{
-			RowLabel: "The first time you would create tokens during each of your turns, you may create copies of a creature instead.",
-			Watches:  []game.EventKind{game.EventTokenCreated},
+			RowLabel:                  "The first time you would create tokens during each of your turns, you may create copies of a creature instead.",
+			Watches:                   []game.EventKind{game.EventTokenCreated},
+			TokensUnderControllerOnly: true, // #10130
 			AppliesTo: func(ev *game.ReplacementEvent, g *game.Game, src *game.Card) bool {
 				if ev.Kind != game.RepEventCreateTokens || ev.TokenCount() <= 0 || ev.TokenController != src.Controller {
 					return false

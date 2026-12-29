@@ -25,6 +25,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{G}, Sacrifice this creature: Counter target activated ability from an artifact source and destroy that artifact if it's on the battlefield.",
+			Purpose: game.Purpose{Answers: game.AnswerRemove},
 			Cost:    effects.Plus(effects.ManaCost("{G}"), effects.SacrificeThis()),
 			Targets: effects.TargetSpellOrAbility("target activated ability from an artifact source", effects.AnActivatedAbilityItem(), effects.OldB607FromAnArtifactSource()),
 			Effect:  oupheVandalsResolve,

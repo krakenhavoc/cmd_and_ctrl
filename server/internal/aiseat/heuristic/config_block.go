@@ -91,6 +91,12 @@ type BlockConfig struct {
 	// (block_chump_before_untap.go, #8175). On in DefaultConfig; off in
 	// BaselineConfig.
 	BlockChumpBeforeUntap bool
+	// BlockChumpWaitsForSwing keeps a desperate chump home when spending
+	// the blocker leaves the bot dead to a seat that swings before it
+	// untaps and keeping it home doesn't (block_chump_waits.go, #10052).
+	// On in DefaultConfig; off in BaselineConfig and
+	// `heuristic-without:BlockChumpWaitsForSwing`.
+	BlockChumpWaitsForSwing bool
 	// BlockEvasiveSwing reads the next swing's evasion before a creature card
 	// is kept home from a chump: a body that can't block a flier does not stop
 	// one (block_evasive_swing.go, #6791). On in DefaultConfig; off in
@@ -504,6 +510,15 @@ type BlockConfig struct {
 	// BaselineConfig and the arena's
 	// `heuristic-without:CrackBackCommanderTrack`.
 	CrackBackCommanderTrack bool
+	// CrackBackLifeDoublers reads an opponent's crack-back swing at the
+	// life it costs the bot on that opponent's turn: its own-turn life
+	// doublers (Bloodletter of Aclazotz) and, for its lifelink attackers,
+	// its "whenever you gain life, target opponent loses that much life"
+	// rows (Vito, Sanguine Bond), in crackSwingOf, the crack-back's
+	// weights and the race's raceCrack (crack_life_doublers.go, #10114).
+	// On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:CrackBackLifeDoublers`.
+	CrackBackLifeDoublers bool
 	// CrackBackDoubleStrike reads an opposing double striker's unblocked
 	// hit as twice its power (CR 702.4b): in the crack-back's life and
 	// poison tally and its weights, in cmdrKills (the commander-damage
@@ -968,6 +983,7 @@ func blockDefaults(c *BlockConfig) {
 	c.BlockChumpNow = true
 	// #8175: and with two or more opponents, the seats before my untap.
 	c.BlockChumpBeforeUntap = true
+	c.BlockChumpWaitsForSwing = true // #10052
 	// #6791: ground bodies do not stop the next swing's fliers.
 	c.BlockEvasiveSwing = true
 	// #6791: a spare token chumps a hit that kills in three.
@@ -1039,6 +1055,8 @@ func blockDefaults(c *BlockConfig) {
 	c.CrackBackCommanderDamage = true
 	// #10015: and a commander's hit on the way to 21.
 	c.CrackBackCommanderTrack = true
+	// #10114: and an opponent's own-turn life doublers and lifelink drains.
+	c.CrackBackLifeDoublers = true
 	// crack_double_strike.go: a double striker hits twice.
 	c.CrackBackDoubleStrike = true
 	// cmdr_damage_amps.go: a doubled commander hit.
@@ -1195,6 +1213,7 @@ func blockBaseline(c *BlockConfig) {
 	c.CommanderChumpWaits = false
 	c.CrackBackCommanderDamage = false
 	c.CrackBackCommanderTrack = false
+	c.CrackBackLifeDoublers = false
 	c.CrackBackDoubleStrike = false
 	c.CommanderDamageAmps = false
 	c.CrackBackAnswered = false
@@ -1264,6 +1283,7 @@ func blockBaseline(c *BlockConfig) {
 	c.BlockDeathTriggers = false
 	c.BlockChumpNow = false
 	c.BlockChumpBeforeUntap = false
+	c.BlockChumpWaitsForSwing = false
 	c.BlockEvasiveSwing = false
 	c.BlockSpareToken = false
 	c.BlockCalmTrade = false

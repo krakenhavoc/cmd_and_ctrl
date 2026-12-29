@@ -21,10 +21,10 @@ func init() {
 		Name:         "Bloodhaze Wolverine",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WhenYouDrawOnly(effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B41DrewYourSecondCardThisTurn(ev, source, g)
 			}, "Bloodhaze Wolverine — +1/+1 and first strike until end of turn",
-				effects.ThisCreatureUntilEOT("Bloodhaze Wolverine — +1/+1 and first strike", 1, 1, "first strike")),
+				effects.ThisCreatureUntilEOT("Bloodhaze Wolverine — +1/+1 and first strike", 1, 1, "first strike"))),
 		},
 	})
 }

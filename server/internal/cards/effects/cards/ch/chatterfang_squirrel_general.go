@@ -34,6 +34,8 @@ func init() {
 		XMatters:        true,
 		Replacements: []game.ReplacementEffect{{
 			Watches: []game.EventKind{game.EventTokenCreated},
+			// Only tokens created under Chatterfang's controller (#10130).
+			TokensUnderControllerOnly: true,
 			AppliesTo: func(ev *game.ReplacementEvent, _ *game.Game, src *game.Card) bool {
 				return ev.Kind == game.RepEventCreateTokens &&
 					ev.TokenController == src.Controller && ev.TokenCount() > 0
@@ -49,7 +51,7 @@ func init() {
 		}},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{B}, Sacrifice X Squirrels: Target creature gets +X/-X until end of turn.",
-			Purpose: effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0)),
+			Purpose: effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0)), game.AnswerSacOutlet|game.AnswerPump|game.AnswerRemove),
 			Cost:    effects.Plus(effects.ManaCost("{B}"), effects.SacrificeX("X Squirrels", effects.HasSubtype("Squirrel"))),
 			Targets: effects.TargetCreature("target creature"),
 			Effect: func(g *game.Game, item *game.StackItem) error {

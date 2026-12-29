@@ -128,7 +128,8 @@ func (p *Policy) crackBackSwings(st *state, home []*protocol.CardView, skip map[
 		if cantLose {
 			return w
 		}
-		return w + float64(st.threatHit(a))
+		// #10114 (crack_life_doublers.go): its controller's drains and doublers.
+		return w + float64(st.threatHit(a)*st.crackHitTimes(a))
 	}
 	// #8521 (teams_play.go): the opposing team swings once, together, at
 	// both teammates' blockers.
@@ -198,6 +199,7 @@ func (p *Policy) crackTally(st *state, unblocked []*protocol.CardView, cantLose 
 		}
 		s.poison += toxic(a)
 	}
+	s.lost = st.crackLifeLoss(unblocked, s.lost) // #10114 (crack_life_doublers.go)
 	if cantLose {
 		s.lost = 0
 	}

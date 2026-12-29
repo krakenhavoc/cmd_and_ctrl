@@ -254,6 +254,66 @@ func TestPressureRemovedTargetedAndHeld(t *testing.T) {
 	}
 }
 
+// #10113: a change of targets another player chose is that player's
+// aim. On 2HG table 2hg-06 (seed 16510600, round 7) an opponent's
+// Deflecting Swat turned heuristic2's Terminate on its teammate's Savvy
+// Trader, and TeamFire read it as heuristic2's targeted removal of its
+// teammate. The Terminate's controller still destroyed it (Removed), but
+// the aim (Targeted, RemovedTargeted) is the Swat's caster's.
+func TestPressureChargesARedirectToItsChooser(t *testing.T) {
+	g := game.NewGame()
+	for _, name := range []string{"A", "B", "C"} {
+		if _, err := g.AddPlayer(name, []game.Card{game.NewCard("basic-filler", uuid.Nil)}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	a, b, c := g.Seats[0], g.Seats[1], g.Seats[2]
+	aimed, moved := uuid.New(), uuid.New()
+	c.Graveyard.Cards = append(c.Graveyard.Cards, game.Card{InstanceID: aimed, Owner: c.ID})
+	b.Graveyard.Cards = append(b.Graveyard.Cards, game.Card{InstanceID: moved, Owner: b.ID})
+	terminate := uuid.New()
+	g.Events = []game.Event{
+		{Kind: game.EventTurnBegan, Amount: 1},
+		{Kind: game.EventBecomesTarget, Actor: a.ID, StackItemID: terminate, Target: aimed},
+		{Kind: game.EventBecomesTarget, Actor: a.ID, StackItemID: terminate, Target: moved, TargetChooser: c.ID},
+		{Kind: game.EventZoneMove, CardID: moved, OldZone: game.ZoneBattlefield, NewZone: game.ZoneGraveyard,
+			LeaveCause: game.LeaveCauseDestroy, LeaveController: a.ID},
+	}
+	tr := newPressureWatch([]uuid.UUID{a.ID, b.ID, c.ID}).report(g).Turns[0]
+	if tr.Targeted[0][2] != 1 || tr.Targeted[0][1] != 0 || tr.Targeted[2][1] != 1 {
+		t.Errorf("Targeted %v; want A at C once, C (the chooser) at B once, A at B never", tr.Targeted)
+	}
+	if tr.Removed[0][1] != 1 || tr.RemovedTargeted[0][1] != 0 {
+		t.Errorf("Removed[0][1] %d, RemovedTargeted[0][1] %d; want 1 and 0: A's spell destroyed it where C aimed it", tr.Removed[0][1], tr.RemovedTargeted[0][1])
+	}
+}
+
+// #10113: damage is charged to the player who controlled its source
+// when it was dealt. On Emperor table emp-02 (seed 16520200, round 7) an
+// opponent attacked with Alexios, Deimos of Kosmos, which changes hands
+// each upkeep, and its 8 damage was read as Alexios's owner hitting its
+// own teammate.
+func TestPressureChargesDamageToTheSourcesController(t *testing.T) {
+	g := game.NewGame()
+	for _, name := range []string{"A", "B", "C"} {
+		if _, err := g.AddPlayer(name, []game.Card{game.NewCard("basic-filler", uuid.Nil)}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	a, b, c := g.Seats[0], g.Seats[1], g.Seats[2]
+	alexios := uuid.New()
+	a.Graveyard.Cards = append(a.Graveyard.Cards, game.Card{InstanceID: alexios, Owner: a.ID})
+	g.Events = []game.Event{
+		{Kind: game.EventTurnBegan, Amount: 1},
+		{Kind: game.EventControlChanged, Actor: c.ID, Target: a.ID, CardID: alexios},
+		{Kind: game.EventDealDamage, Source: alexios, Target: b.ID, Amount: 8},
+	}
+	tr := newPressureWatch([]uuid.UUID{a.ID, b.ID, c.ID}).report(g).Turns[0]
+	if tr.Damage[0][1] != 0 || tr.Damage[2][1] != 8 {
+		t.Errorf("Damage %v; want C (its controller) at B 8, A (its owner) at B 0", tr.Damage)
+	}
+}
+
 // #9048: a permanent that entered the battlefield under another
 // player's control (Rise of the Dark Realms puts every graveyard's
 // creatures onto the battlefield under its caster's) is charged to the

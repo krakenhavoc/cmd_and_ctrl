@@ -36,6 +36,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}{W}{B}: Exile target card from an opponent's graveyard. If it was a creature card, you create a 1/1 white and black Spirit creature token with flying.",
+			Purpose: game.Purpose{Answers: game.AnswerGraveyard | game.AnswerMakesBlocker},
 			Cost:    effects.ManaCost("{2}{W}{B}"),
 			Targets: effects.TargetCardInGraveyard("target card from an opponent's graveyard", effects.Not(effects.YouOwn())),
 			Effect: func(g *game.Game, item *game.StackItem) error {

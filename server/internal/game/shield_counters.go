@@ -120,18 +120,19 @@ func (g *Game) shieldCounterPreventsDamageLocked(ev *ReplacementEvent) bool {
 	return c != nil && c.Counters[CounterShield] > 0
 }
 
-// anyShieldCounterLocked reports whether any permanent has a shield
-// counter on it: the only board on which CR 122.1c's effects can apply.
+// firstShieldCounterLocked is the first permanent, in battlefield order,
+// with a shield counter on it, or nil: CR 122.1c's effects can apply only
+// on a board with one. The trigger-order sentence names it (#10120).
 //
 // Caller must hold g.mu.
-func (g *Game) anyShieldCounterLocked() bool {
+func (g *Game) firstShieldCounterLocked() *Card {
 	if g.Battlefield == nil {
-		return false
+		return nil
 	}
 	for i := range g.Battlefield.Cards {
 		if g.Battlefield.Cards[i].Counters[CounterShield] > 0 {
-			return true
+			return &g.Battlefield.Cards[i]
 		}
 	}
-	return false
+	return nil
 }

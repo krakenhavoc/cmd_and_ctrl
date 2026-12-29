@@ -102,6 +102,11 @@ func (p *Policy) holdsRemovalUnless(st *state, m legal.Move, fights func(id stri
 		// hurt the bot before the window the hold waits for.
 		return false
 	}
+	if p.answersReflectFight(st, m) {
+		// #10060 (stack_fight_reflect.go): the fight on the stack reflects
+		// damage at the bot before the window the hold waits for.
+		return false
+	}
 	if p.keepsAnswer(st, m, fights) {
 		// #6626 (keep_answers.go): the only answer, kept for a real threat.
 		return true

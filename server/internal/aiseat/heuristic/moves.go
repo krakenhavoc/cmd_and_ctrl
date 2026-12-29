@@ -58,6 +58,9 @@ func (p *Policy) valueOf(st *state, m legal.Move) (float64, string) {
 	// #9045 (target_punish.go): and what its targets' own "becomes the
 	// target" triggers take from the bot.
 	v, reason = p.chargeTargetPunish(st, m, v, reason)
+	// #10060 (stack_fight_reflect.go): and the damage an opponent's fight
+	// on the stack would reflect at the bot, which removing a fighter stops.
+	v, reason = p.creditStoppedFightReflect(st, m, v, reason)
 	// #9776 (shuffle_known_top.go): and the known top card its shuffle
 	// gives up (valueOfChoice charges a choice's).
 	if m.Kind != legal.KindChoice {
@@ -162,6 +165,11 @@ func (p *Policy) valueBeforePunish(st *state, m legal.Move) (float64, string) {
 	if x := p.exposedLoyaltyCost(st, m); x > 0 {
 		c -= x
 		reason += " (leaves the planeswalker in reach)"
+	}
+	// #10065 (own_pick_counter_row.go): a -1/-1 counter does not pay for
+	// destroying the team's own permanent.
+	if ov, ok := p.ownPickCounterRowValue(st, m); ok && ov < v+c {
+		return ov, "destroys the team's own permanent for a -1/-1 counter"
 	}
 	return v + c, reason
 }

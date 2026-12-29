@@ -38,6 +38,17 @@
 //     passing whatever the pass mode: an empty stack or one that is all
 //     the viewer's passes, ticked steps included, unless hold is on; an
 //     opponent's item goes to rule 6, read as Smart reads it.
+//  4b. No interaction (#10109, ADR 0143 §4.2's 2026-12-29 amendment),
+//     the dock toggle that stays on until it is pressed again → pass
+//     every window on an opponent's turn, and on the viewer's own turn
+//     every stack with an opponent's item on it, whatever the viewer
+//     holds and whatever the pass mode: no response, matched answer,
+//     key window, ticked step or bluff stops it. Rule 1's choices and
+//     rule 3's pin still do, as for Skip to my turn, and so do two
+//     narrower instructions: the hold toggle on a non-empty stack, and
+//     a revealed miracle's cast (#6859). The viewer's own turn with
+//     nothing of an opponent's on the stack falls through to the rules
+//     below, so they can still cast and attack.
 //  5. passMode "manual" → hold (ADR 0143 §2.1).
 //  6. A non-empty stack: hold-priority armed → hold; entirely the
 //     viewer's own → the #323 carve-out, which passes unless the top
@@ -162,6 +173,9 @@ export interface AutopassGates {
   // #9316: End turn is running for the viewer, on their own turn. Absent
   // is false.
   endingTurn?: boolean;
+  // #10109: the dock's No interaction toggle is on (rule 4b). Absent is
+  // false.
+  noInteraction?: boolean;
   // The viewer is the active player.
   viewerIsActive: boolean;
   // A manual one-time stop is pinned on `step`.
@@ -313,6 +327,19 @@ export function autopassStop(g: AutopassGates): AutopassStop | null {
   return d.manual ? "bluff" : null;
 }
 
+/**
+ * noInteractionCovers says whether rule 4b (#10109) speaks for this
+ * window: No interaction is on, and it is an opponent's turn or the
+ * stack holds something that is not the viewer's own. On the viewer's
+ * own turn otherwise the rules below it decide, as with the toggle off.
+ */
+export function noInteractionCovers(
+  g: Pick<AutopassGates, "noInteraction" | "viewerIsActive" | "stackEmpty" | "ownsEveryStackItem">,
+): boolean {
+  if (!g.noInteraction) return false;
+  return !g.viewerIsActive || (!g.stackEmpty && !g.ownsEveryStackItem);
+}
+
 function decide(g: AutopassGates): Exclude<AutopassVerdict, "hold"> | Stop {
   // 1. Blocks nothing can out-vote.
   if (!g.viewerHasPriority) return stop("no-priority");
@@ -362,6 +389,19 @@ function decide(g: AutopassGates): Exclude<AutopassVerdict, "hold"> | Stop {
   // End turn (#9316) is the narrower of the two while it runs, so it
   // decides first when both are on.
   if (g.autopassToggle && !g.endingTurn) return "pass";
+
+  // 4b. No interaction (#10109): Ian asked to "just say, hey, ignore any
+  // of it" and to turn that on and off quickly. Unlike Skip to my turn it
+  // does not end at the viewer's turn, and it leaves that turn alone:
+  // only what opponents do is passed through. It sits above the pass
+  // mode, so Manual and Careful pass there too, and above every held
+  // answer. The hold toggle is a later, narrower press, so it still
+  // holds a stack; a revealed miracle is the viewer's own card asking.
+  if (noInteractionCovers(g)) {
+    if (!g.stackEmpty && g.holdPriority) return stop("hold-on");
+    if (g.owesMiracleCast) return stop("miracle");
+    return "pass";
+  }
 
   // 5. Manual: every priority window waits for a click, except the ones
   // End turn was pressed to pass.

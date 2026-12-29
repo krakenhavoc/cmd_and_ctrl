@@ -6,10 +6,10 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 // turn, put a +1/+1 counter on this creature." (Lat-Nam Adept, Thopter
 // Mechanic, Gurgling Anointer).
 func S82BroB07SecondDrawCounter(name string) game.TriggeredAbility {
-	return On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+	return WhenYouDrawOnly(On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 		return B41DrewYourSecondCardThisTurn(ev, source, g)
 	}, name+" — put a +1/+1 counter on this creature",
-		Do(CounterOnThis{Kind: game.CounterPlusOne, N: 1}))
+		Do(CounterOnThis{Kind: game.CounterPlusOne, N: 1})))
 }
 
 // s82BroB07PumpSelfOnArtifact is "Whenever an artifact you control enters,

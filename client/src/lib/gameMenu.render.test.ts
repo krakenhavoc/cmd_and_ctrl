@@ -764,6 +764,7 @@ describe("the ⋯ menu at the table", () => {
     expect(chips.map(accessibleName)).toEqual([
       "hold",
       "Skip to my turn",
+      "No interaction",
       "bluff",
       "Undo (1 left)",
       "more actions",

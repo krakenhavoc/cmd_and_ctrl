@@ -35,6 +35,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}{U}, Remove a counter from this creature: Counter target noncreature spell. Its controller draws a card.",
+			Purpose: game.Purpose{Answers: game.AnswerRemove},
 			Cost:    effects.Plus(effects.ManaCost("{1}{U}"), effects.RemoveCountersFromThis("", 1)),
 			Targets: effects.TargetSpell("target noncreature spell", effects.Noncreature()),
 			Effect:  glenElendraGuardianCounter,

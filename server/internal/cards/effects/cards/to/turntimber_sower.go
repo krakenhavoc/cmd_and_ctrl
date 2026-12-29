@@ -29,6 +29,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{G}, Sacrifice three creatures: Return target land card from your graveyard to your hand.",
+			Purpose: game.Purpose{Answers: game.AnswerSacOutlet},
 			Cost:    effects.Plus(effects.ManaCost("{G}"), effects.SacrificeN(3, "three creatures", effects.Creature())),
 			Targets: effects.TargetCardInGraveyard("target land card in your graveyard", effects.YouOwn(), effects.Land()),
 			Effect: effects.Do(effects.OnTheTargetCard(func(ctx *effects.Context, id uuid.UUID) error {

@@ -26,10 +26,10 @@ func init() {
 		Name:         "Otter-Penguin",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WhenYouDrawOnly(effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B41DrewYourSecondCardThisTurn(ev, source, g)
 			}, "Otter-Penguin — gets +1/+2 until end of turn and can't be blocked this turn",
-				effects.AvatarB6BoostAndUnblockableSelf("Otter-Penguin", 1, 2)),
+				effects.AvatarB6BoostAndUnblockableSelf("Otter-Penguin", 1, 2))),
 		},
 	})
 }

@@ -28,7 +28,7 @@ func init() {
 		Name:         "Moon Girl and Devil Dinosaur",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WhenYouDrawOnly(effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B41DrewYourSecondCardThisTurn(ev, source, g)
 			}, "Moon Girl and Devil Dinosaur — base power and toughness 6/6 and trample until end of turn",
 				func(g *game.Game, item *game.StackItem) error {
@@ -39,7 +39,7 @@ func init() {
 					return effects.UntilEndOfTurn(ctx, ctx.Source(), nil,
 						"Moon Girl and Devil Dinosaur — base 6/6 and trample until end of turn",
 						game.SetBasePowerMod(6), game.SetBaseToughnessMod(6), game.AddKeywordsMod("trample"))
-				}),
+				})),
 			effects.WithEntryArtifact(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
 				return ok && c.IsArtifact() && !effects.B11TriggeredThisTurn(g, source.InstanceID, moonGirlDrawLabel)

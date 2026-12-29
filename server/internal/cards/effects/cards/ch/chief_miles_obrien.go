@@ -28,10 +28,10 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(
-				effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+				effects.WhenYouDrawOnly(effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					return effects.B41DrewYourSecondCardThisTurn(ev, source, g)
 				}, "Chief Miles O'Brien — double the number of each kind of counter on target artifact or creature you control",
-					effects.B30DoubleCountersOnFirstLegalTarget),
+					effects.B30DoubleCountersOnFirstLegalTarget)),
 				effects.TargetPermanent("target artifact or creature you control", effects.Or(effects.Artifact(), effects.Creature()), effects.YouControl())),
 		},
 	})

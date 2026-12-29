@@ -28,9 +28,9 @@ func init() {
 		Purpose:      game.Purpose{Tokens: 1},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Loxodon Eavesdropper — investigate", effects.Do(effects.Investigate{N: 1})),
-			effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WhenYouDrawOnly(effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B41DrewYourSecondCardThisTurn(ev, source, g)
-			}, "Loxodon Eavesdropper — +1/+1 and vigilance until end of turn", loxodonEavesdropperPump),
+			}, "Loxodon Eavesdropper — +1/+1 and vigilance until end of turn", loxodonEavesdropperPump)),
 		},
 	})
 }

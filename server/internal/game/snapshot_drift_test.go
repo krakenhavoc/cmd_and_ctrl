@@ -923,6 +923,7 @@ var cardFields = plan(
 	"stackGranted", rebuilt, "the keywords the stack step gave a spell (ADR 0107 §3); rebuilt from the ScopedEffect records and battlefield statics by the recompute restore forces",
 	"zoneGranted", rebuilt, "the ability bundles a battlefield static gave this card in a hand, graveyard or exile (ADR 0093 amendment 2026-10-13); rebuilt from the battlefield statics by the recompute restore forces",
 	"zoneLayered", rebuilt, "the types and colours a battlefield static gave this object off the battlefield (#3862, zone_layers.go); rebuilt from the battlefield statics by the recompute restore forces",
+	"abilityKey", rebuilt, "the composite ability key the layer pass stamps on a permanent with a layered grant (#10098, ability_key_stamp.go); derived and checked on every read, rebuilt by the recompute restore forces",
 )
 
 var playerFields = plan(

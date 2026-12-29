@@ -1067,6 +1067,14 @@
                 </div>
                 <p class="help">{PASS_MODE_HELP[$settings.gameplay.passMode]}</p>
               </fieldset>
+              <!-- #10109: the table's one-tap override lives in the dock, not
+                   here, but this is where a player looks for it. -->
+              <p class="help no-interaction-note">
+                At the table, <strong>{L.noInteraction}</strong> in the action dock{#if liveBindings.toggleNoInteraction}
+                  (<kbd>{formatChord(liveBindings.toggleNoInteraction, mac)}</kbd>){/if} passes everything
+                opponents do, answers in hand or not, until you press it again, whatever is chosen above.
+                Your own turn plays as set here, and you are still asked for blockers and other choices.
+              </p>
 
               <fieldset class="step-stops">
                 <legend>Stop at these steps</legend>

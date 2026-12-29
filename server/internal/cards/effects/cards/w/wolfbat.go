@@ -35,7 +35,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.InGraveyard(effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.InGraveyard(effects.WhenYouDrawOnly(effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B41DrewYourSecondCardThisTurn(ev, source, g)
 			}, "Wolfbat — you may pay {B} to return it from your graveyard with a finality counter",
 				func(g *game.Game, item *game.StackItem) error {
@@ -45,7 +45,7 @@ func init() {
 						Question: "Wolfbat — pay {B} to return it from your graveyard to the battlefield with a finality counter?",
 						Then:     wolfbatPaid,
 					}.Apply(effects.NewContext(g, item))
-				})),
+				}))),
 		},
 	})
 }

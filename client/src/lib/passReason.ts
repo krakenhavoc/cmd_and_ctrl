@@ -35,7 +35,7 @@
 import type { DockRequest } from "./dock";
 import { L } from "./labels";
 import type { AutopassGates, AutopassStop, AutopassVerdict } from "./autopassDecision";
-import { autopassStop, isBluff } from "./autopassDecision";
+import { autopassStop, isBluff, noInteractionCovers } from "./autopassDecision";
 import { findCardView } from "./commanderReturn";
 import type { GameView, PlayerView } from "./protocol";
 import { hasMatchedResponse, hasResponse, type ResponseCategories } from "./responseWindow";
@@ -80,6 +80,9 @@ export const NO_ATTACKS_PASS_REASON = "no attacks, by your setting";
 /** The reason a direct click (Next, the key) logs. */
 export const MANUAL_PASS_REASON = "you passed";
 
+/** #10109: a pass No interaction made on an opponent's turn or item. */
+export const NO_INTERACTION_PASS_REASON = "no interaction is on";
+
 /** #9316: End turn's passes, the press itself and the ones that follow. */
 export const END_TURN_PASS_REASON = "ending your turn";
 
@@ -93,6 +96,7 @@ export function autopassReason(g: AutopassGates): string {
   // turn past an opponent's item is worded as Smart's pass, below.
   if (g.endingTurn && (g.stackEmpty || g.ownsEveryStackItem)) return END_TURN_PASS_REASON;
   if (g.autopassToggle && !g.endingTurn) return "skipping to your turn";
+  if (noInteractionCovers(g)) return NO_INTERACTION_PASS_REASON;
   if (!g.stackEmpty) {
     if (g.ownsEveryStackItem) return "everything on the stack is yours";
     if (g.topIsOwnTrigger) return OWN_TRIGGER_FIRST_PASS_REASON;
@@ -132,7 +136,8 @@ export function timedPassReason(
     kind === "hold" &&
     !g.stackEmpty &&
     !g.ownsEveryStackItem &&
-    (!g.autopassToggle || g.endingTurn)
+    (!g.autopassToggle || g.endingTurn) &&
+    !noInteractionCovers(g)
   ) {
     if (g.heldUnmatchedAnswer) return `stack hold ended, ${UNMATCHED_ANSWER_PASS_REASON}`;
     return g.heldValueInstant ? `stack hold ended, ${VALUE_INSTANT_PASS_REASON}` : HOLD_PASS_REASON;
@@ -245,7 +250,13 @@ export function autopassStopLine(
   if ("silent" in words) return "";
   // The passes the player asked for go on once this is dealt with. End turn
   // decides first when both are on.
-  const lead = g.endingTurn ? "End turn paused" : g.autopassToggle ? "Skip paused" : "Stopped";
+  const lead = g.endingTurn
+    ? "End turn paused"
+    : g.autopassToggle
+      ? "Skip paused"
+      : noInteractionCovers(g)
+        ? `${L.noInteraction} paused`
+        : "Stopped";
   const lines = words.map((w) => `${lead}: ${w}`);
   return lines.find((l) => l.length <= STOP_LINE_MAX) ?? lines[lines.length - 1]!;
 }

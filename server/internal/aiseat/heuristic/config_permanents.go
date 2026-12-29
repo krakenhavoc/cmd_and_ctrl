@@ -216,6 +216,15 @@ type PermanentConfig struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-noclasseffects`.
 	ClassLevelsNotSinks bool
+	// HostExileNotSink keeps an Aura's "exile enchanted creature" row
+	// (Purpose.ExilesHost: Redemption Arc, Cooped Up) from being taken last
+	// as SinkManaLast takes a mana sink (host_exile_sink.go, #10111's
+	// sibling #10121): the host and the Aura leave together, so the row is
+	// used once and competes with the turn's other moves on its price. Off,
+	// `heuristic-without:HostExileNotSink`, Redemption Arc's exile of a 6/6
+	// (+11.96) lost its last {1}{W} to a 0.50 surveil, and the 6/6 swung
+	// for the kill. On in DefaultConfig; off in BaselineConfig.
+	HostExileNotSink bool
 	// BeforeCastYieldsToOwnLoyalty keeps LoyaltyBeforeCast from firing a
 	// plus ability when another loyalty ability of the same planeswalker
 	// is priced higher (loyalty_before_cast.go, #8186): the plus spends
@@ -663,6 +672,8 @@ func permanentDefaults(c *PermanentConfig) {
 	c.PriceClassLevelCasts = true
 	c.PriceClassLevelBoard = true
 	c.ClassLevelsNotSinks = true
+	// #10121: and an Aura's exile of its host.
+	c.HostExileNotSink = true
 	// #8186: but not over the same walker's dearer ability.
 	c.BeforeCastYieldsToOwnLoyalty = true
 	// #8051: and one that damages an opposing creature.
@@ -811,6 +822,7 @@ func permanentBaseline(c *PermanentConfig) {
 	c.PriceClassLevelCasts = false
 	c.PriceClassLevelBoard = false
 	c.ClassLevelsNotSinks = false
+	c.HostExileNotSink = false
 	c.BeforeCastYieldsToOwnLoyalty = false
 	c.PriceEnterDamage = false
 	c.PriceOpposingYield = false

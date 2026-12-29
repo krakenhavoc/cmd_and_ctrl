@@ -12,7 +12,9 @@ import (
 // flier across the table to stop it. It is no part of the reserve, so it
 // attacks. Off, the plan keeps it home, as before. Config.
 // RaceDefenderTradesSpares (#7544) finds the attack too, by another plan,
-// so it is off in the switch's own comparison.
+// so it is off in the switch's own comparison. So is
+// Config.RaceSurvivesSecondCrack (#10112): it refuses the plan that keeps
+// Phoenix home, and the attack comes from the plain attack price instead.
 func TestRaceSendsAFreeAttackerThatCantBlock(t *testing.T) {
 	in := loadStrengthInput(t, "judged-3062907e-1217-s3")
 	pick := func(cfg Config) string {
@@ -28,6 +30,7 @@ func TestRaceSendsAFreeAttackerThatCantBlock(t *testing.T) {
 	}
 	alone := DefaultConfig()
 	alone.RaceDefenderTradesSpares = false
+	alone.RaceSurvivesSecondCrack = false
 	if got := pick(alone); !strings.Contains(got, "with Phoenix of Ash") {
 		t.Errorf("RaceDefenderTradesSpares off: chose %q, want Phoenix of Ash to attack", got)
 	}
