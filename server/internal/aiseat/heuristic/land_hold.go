@@ -99,6 +99,13 @@ func (p *Policy) biggerXIsWorse(st *state, m legal.Move, land *protocol.CardView
 	if !p.cfg.LandBeforeXPricesX || land == nil {
 		return false
 	}
+	mm := p.manaModel(st)
+	return p.biggerXIsWorseBy(st, m, len(st.withUntappedLand(land).manaAvailable(mm))-len(st.manaAvailable(mm)))
+}
+
+// biggerXIsWorseBy is biggerXIsWorse for gain more mana, at least one,
+// from any source: a land drop, or a rock's net mana (rock_before_x.go).
+func (p *Policy) biggerXIsWorseBy(st *state, m legal.Move, gain int) bool {
 	cp := decode[castParams](m.Params)
 	xs := 1
 	card := st.castSource(cp.InstanceID)
@@ -109,8 +116,7 @@ func (p *Policy) biggerXIsWorse(st *state, m legal.Move, land *protocol.CardView
 	if card != nil {
 		xs = max(strings.Count(strings.ToUpper(card.ManaCost), "{X}"), 1)
 	}
-	mm := p.manaModel(st)
-	gain := max(len(st.withUntappedLand(land).manaAvailable(mm))-len(st.manaAvailable(mm)), 1)
+	gain = max(gain, 1)
 	bigger, ok := withXValue(m, cp.XValue+(gain+xs-1)/xs)
 	if !ok {
 		return false

@@ -594,6 +594,14 @@ type ManaConfig struct {
 	// `heuristic-without:SinkBeforeXSpell`) Stonecoil Serpent for X=8
 	// took the mana of Bristly Bill's doubling of the team's counters.
 	SinkBeforeXSpell bool
+	// RockBeforeX (#9984, rock_before_x.go) casts a mana rock that
+	// enters untapped and makes more mana than it costs before an X
+	// spell, as LandBeforeX plays the land drop first: the enumerator
+	// offers the X spell at the most X the mana pays, so the rock's net
+	// mana goes into X. Off (the baseline and
+	// `heuristic-without:RockBeforeX`) Old Stickfingers was cast for X=2
+	// with Sol Ring in hand, and Sol Ring was discarded at cleanup.
+	RockBeforeX bool
 	// KillSinkFirst lets a mana sink priced at LethalBonus or more
 	// compete with the window's other moves on equal terms instead of
 	// waiting until nothing else clears its bar (SinkManaLast), and puts
@@ -757,6 +765,8 @@ func manaDefaults(c *ManaConfig) {
 	c.TakeKeepsCrackMana = true
 	// data114: a sink worth more goes before the X spell.
 	c.SinkBeforeXSpell = true
+	// #9984: a rock that nets mana goes before the X spell.
+	c.RockBeforeX = true
 	// #7848: a sink priced at a kill is not taken last.
 	c.KillSinkFirst = true
 	// #9666: a held card costs what the engine says it costs now.
@@ -847,6 +857,7 @@ func manaBaseline(c *ManaConfig) {
 	c.IdleRockPaysKicker = false
 	c.TakeKeepsCrackMana = false
 	c.SinkBeforeXSpell = false
+	c.RockBeforeX = false
 	c.KillSinkFirst = false
 	c.HeldPriceNow = false
 }

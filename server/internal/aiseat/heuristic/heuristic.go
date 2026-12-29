@@ -1327,6 +1327,9 @@ func (p *Policy) decideAll(ctx context.Context, in aiseat.Input) (aiseat.Decisio
 	} else if d2, ok := p.landBeforeX(st, in.Moves, d); ok {
 		// #6902 (land_hold.go): an X spell's X counts the land drop.
 		d, plan = d2, nil
+	} else if d2, ok := p.rockBeforeX(st, in.Moves, d); ok {
+		// #9984 (rock_before_x.go): and a rock's net mana.
+		d, plan = d2, nil
 	} else if d2, ok := p.fetchBeforeCast(st, in.Moves, d); ok {
 		// #6903 (fetch_first.go): the fetched land's mana is on offer.
 		d, plan = d2, nil
