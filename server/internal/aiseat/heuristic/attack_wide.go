@@ -290,7 +290,7 @@ func (p *Policy) swingHomeCost(st *state, members []*protocol.CardView) float64 
 	}
 	if p.cfg.CrackBackFocus {
 		// #8135 (crack_focus.go).
-		return max(p.crackFocusCost(st, without)-p.crackFocusCost(st, home), p.homeJobs(st, home, without, left))
+		return max(p.crackFocusDelta(st, without, st, home), p.homeJobs(st, home, without, left))
 	}
 	eqIn, killIn := p.crackBackThreat(st, home)
 	eqOut, killOut := p.crackBackThreat(st, without)
