@@ -26,6 +26,9 @@ func init() {
 		c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
 		return ok && c.IsLand() && c.HasSubtype(source.TextSubtype("Swamp"))
 	}, "Dread Presence — a Swamp you control entered: choose one", func(*game.Game, *game.StackItem) error { return nil }), true, "Swamp")
+	// #9992: a Swamp you control is a land you control, declared for the
+	// trigger-order check.
+	trig = effects.WithEntryLand(trig, true)
 	trig.Modes = effects.ChooseOne(
 		effects.ModeDoing("You draw a card and you lose 1 life.", nil,
 			effects.DrawACardAndLoseOneLifeMode),
