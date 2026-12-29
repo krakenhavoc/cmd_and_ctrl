@@ -54,6 +54,7 @@ var handKeepMemoSkip = map[string]bool{
 	"pairs":          true,
 	"blockReads":     true,
 	"handKeeps":      true,
+	"cleanupPrices":  true,
 }
 
 // handKeepLayout is where in a state the skipped fields and the maps lie.
