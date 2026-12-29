@@ -1,7 +1,9 @@
 package aiseat_test
 
 import (
+	"bytes"
 	"context"
+	"encoding/json"
 	"slices"
 	"strings"
 	"sync"
@@ -10,6 +12,7 @@ import (
 	"github.com/google/uuid"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat/decisionlog"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat/heuristic"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/ws"
@@ -43,8 +46,9 @@ func TestARunnerPaysAPlansFirstCastSoTheNextStaysCastable(t *testing.T) {
 
 // castLog keeps the casts one seat made.
 type castLog struct {
-	mu    sync.Mutex
-	casts []string
+	mu     sync.Mutex
+	casts  []string
+	events []aiseat.DecisionEvent
 }
 
 func (c *castLog) all() []string {
@@ -56,6 +60,16 @@ func (c *castLog) all() []string {
 // planKeepTurn plays the board out with a bot in every seat and returns
 // the active seat's casts of that turn.
 func planKeepTurn(t *testing.T, cfg heuristic.Config) []string {
+	t.Helper()
+	var out []string
+	for _, e := range planKeepCasts(t, cfg) {
+		out = append(out, e.Label)
+	}
+	return out
+}
+
+// planKeepCasts is planKeepTurn's casts as the runner reported them.
+func planKeepCasts(t *testing.T, cfg heuristic.Config) []aiseat.DecisionEvent {
 	t.Helper()
 	g := newSettledTable(t, 8821)
 	advanceToStep(t, g, game.StepPrecombatMain)
@@ -101,6 +115,7 @@ func planKeepTurn(t *testing.T, cfg heuristic.Config) []string {
 				if e.Applied && strings.HasPrefix(e.Label, "Cast ") && e.Input.View.Turn.Seq == turn {
 					log.mu.Lock()
 					log.casts = append(log.casts, e.Label)
+					log.events = append(log.events, e)
 					log.mu.Unlock()
 				}
 			})
@@ -110,5 +125,45 @@ func planKeepTurn(t *testing.T, cfg heuristic.Config) []string {
 	waitFor(t, "the turn to end", func() bool {
 		return room.ViewFor(me.ID.String()).Turn.Seq > turn
 	})
-	return log.all()
+	log.mu.Lock()
+	defer log.mu.Unlock()
+	return slices.Clone(log.events)
+}
+
+// #10149: the event names the params the runner dispatched, and the
+// decision log keeps them when they are not the listed move's. The plan's
+// first cast, Kinjalli's Sunwing, is re-paid with the decision's
+// KeepPrices (#8821), so its locks are chosen again after the decision;
+// the log read them off the move list, from before the re-pay.
+func TestTheDecisionLogKeepsTheLocksOfARepaidCast(t *testing.T) {
+	type params struct {
+		Locked []string `json:"locked_sources"`
+	}
+	repaid := false
+	for _, e := range planKeepCasts(t, heuristic.DefaultConfig()) {
+		listed := e.Input.Moves[e.Index].Params
+		rec := decisionlog.FromEvent(e, decisionlog.ModeAll)
+		if bytes.Equal(listed, e.Params) {
+			if rec.Final.Params != nil {
+				t.Errorf("%s: final.params = %s, want none for the listed move's params", e.Label, rec.Final.Params)
+			}
+			continue
+		}
+		repaid = true
+		if !bytes.Equal(rec.Final.Params, e.Params) {
+			t.Errorf("%s: final.params = %s, want the dispatched %s", e.Label, rec.Final.Params, e.Params)
+		}
+		var p params
+		if err := json.Unmarshal(rec.Final.Params, &p); err != nil {
+			t.Fatalf("%s: final.params: %v", e.Label, err)
+		}
+		for _, id := range p.Locked {
+			if e.Decision.KeepPrices[id] <= 0 {
+				t.Errorf("%s: dispatched lock %s has no keep price (%v)", e.Label, id, e.Decision.KeepPrices)
+			}
+		}
+	}
+	if !repaid {
+		t.Error("no cast was re-paid: the board no longer exercises the re-pay (#8821)")
+	}
 }
