@@ -22,10 +22,10 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
+			effects.WhenYouDrawOnly(effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return ev.Actor == source.Controller
 			}, "Oneirophage — put a +1/+1 counter on this creature",
-				effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1})),
+				effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1}))),
 		},
 	})
 }

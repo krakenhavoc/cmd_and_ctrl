@@ -805,7 +805,7 @@ func WheneverYouCast(spell CardPredicate, label string, effect Effect) game.Trig
 
 // WheneverYouDraw — "Whenever you draw a card" (once per card).
 func WheneverYouDraw(label string, effect Effect) game.TriggeredAbility {
-	return On(game.EventDrawCard, ByYou, label, effect)
+	return WhenYouDrawOnly(On(game.EventDrawCard, ByYou, label, effect))
 }
 
 // WheneverAnOpponentDraws — "Whenever an opponent draws a card".
@@ -1028,6 +1028,17 @@ func WhenYouGainLifeOnly(t game.TriggeredAbility) game.TriggeredAbility {
 // declares it.
 func LandPlaysOnly(t game.TriggeredAbility) game.TriggeredAbility {
 	t.ZoneMoveWatch.LandPlaysOnly = true
+	return t
+}
+
+// WhenYouDrawOnly declares, as data the trigger-order check reads
+// (game.DrawWatch, trig161), that the row matches no card drawn but one
+// its controller draws: "whenever you draw a card", "whenever you draw
+// your second card each turn". Never for a row that also sees another
+// player's draw. TestDrawWatchRowsMatchOnlyTheirControllersDraws holds
+// every row that declares it.
+func WhenYouDrawOnly(t game.TriggeredAbility) game.TriggeredAbility {
+	t.DrawWatch.YouDraw = true
 	return t
 }
 

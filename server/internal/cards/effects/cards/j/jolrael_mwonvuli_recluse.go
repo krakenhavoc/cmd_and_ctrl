@@ -25,10 +25,10 @@ func init() {
 		Name:         "Jolrael, Mwonvuli Recluse",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WhenYouDrawOnly(effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B41DrewYourSecondCardThisTurn(ev, source, g)
 			}, "Jolrael — create a 2/2 green Cat creature token",
-				effects.Do(effects.CreateToken{Template: effects.TokenCard("2/2 green Cat"), N: 1})),
+				effects.Do(effects.CreateToken{Template: effects.TokenCard("2/2 green Cat"), N: 1}))),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label: "{4}{G}{G}: Until end of turn, creatures you control have base power and toughness X/X, where X is the number of cards in your hand.",

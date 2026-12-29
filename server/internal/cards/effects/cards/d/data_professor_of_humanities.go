@@ -23,10 +23,10 @@ func init() {
 		Name:         "Data, Professor of Humanities",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WhenYouDrawOnly(effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B41DrewYourSecondCardThisTurn(ev, source, g)
 			}, "Data, Professor of Humanities — create two 1/1 blue Faerie tokens with flying",
-				effects.Do(effects.CreateToken{Template: effects.TokenCard(effects.TrekB46FaerieToken), N: 2})),
+				effects.Do(effects.CreateToken{Template: effects.TokenCard(effects.TrekB46FaerieToken), N: 2}))),
 		},
 	})
 }

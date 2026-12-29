@@ -10913,3 +10913,35 @@ No snapshot, wire or closure-field change. Purestrain Genestealer's "yes" keeps 
 - `effects/tests/ex/footprint_conformance_trig160_test.go`: the four steps.
 
 **Back-out.** Restoring the four closures and the flag brings the prompts back.
+
+## Amendment 2026-12-29 (hundred and thirty-sixth) — a "whenever you draw" row is read for its controller's draws only (#10122) · Accepted · S75
+
+trig161's audit (seed 161372, turns 11 and 12) asked "Sand Scout watches cards changing zones" six times, beside
+Skullclamp's draw and Pitiless Plunderer's Treasure. The check reads a plain draw-watching row as more items of a
+batch that makes players draw (#8152, `inducedDrawItemsLocked`), once for each card each drawer draws. It read every
+such row for every drawer, so a third player's On the Trail ("whenever you draw your second card each turn, you may put
+a land card from your hand onto the battlefield tapped") became an item of my draw. Its land entry read as a card move,
+and Sand Scout's `GraveyardMovesOnly` filter (#8403) couldn't set it aside.
+
+**`TriggeredAbility.DrawWatch{YouDraw}`** declares, as data beside `AppliesTo`, that a row sees only cards its
+controller draws, as `LifeWatch.YouGain` does for gains (#7820). `effects.WhenYouDrawOnly` sets it, and
+`effects.WheneverYouDraw` and the shared second-draw, seek-out and first-draw helpers use it. The check reads it twice:
+
+- `inducedDrawItemsLocked` builds such a row's items for its controller's draws only. A row with no item left is still
+  one the reactor rule sets aside: it triggers on nothing the batch does.
+- `reactorLocked` sets such a row aside (`yourDrawSetAside`) when a draw is the only kind it watches that the batch
+  causes, every item says who draws, and its controller isn't one of them. That covers rows the induced read refuses: a
+  target (Niv-Mizzet), a "you may", an intervening "if".
+
+119 catalog rows declare it. `TestYouDrawOnlyRowsDeclareDrawWatch` fails on a row that watches only draws, matches its
+controller's and no other player's, and doesn't declare it. `TestDrawWatchRowsMatchOnlyTheirControllersDraws` fails on
+a declared row that matches another player's draw, or none of its controller's. The probe draws for each player with
+one to six cards drawn this turn, on either player's turn, every player at max speed.
+
+### Tests
+
+`effects/tests/to/trigger_independence_you_draw_trig161_test.go`: Skullclamp's draw and Pitiless Plunderer's Treasure
+beside an opponent's On the Trail and Sand Scout don't ask, and beside an opponent's Niv-Mizzet, Parun don't ask. Both
+asked on develop. Beside my own On the Trail or my own Niv-Mizzet the batch still asks.
+
+**Back-out.** Dropping the two reads brings the prompts back. The declarations then do nothing.

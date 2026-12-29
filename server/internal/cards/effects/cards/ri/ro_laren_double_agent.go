@@ -26,9 +26,9 @@ func init() {
 		Name:         "Ro Laren, Double Agent",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WhenYouDrawOnly(effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B41DrewYourSecondCardThisTurn(ev, source, g)
-			}, "Ro Laren, Double Agent — Seek out: 2 damage to each opponent", effects.Do(effects.DamageEachOpponent{N: 2})),
+			}, "Ro Laren, Double Agent — Seek out: 2 damage to each opponent", effects.Do(effects.DamageEachOpponent{N: 2}))),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}, {T}, Discard a card: Draw a card.",

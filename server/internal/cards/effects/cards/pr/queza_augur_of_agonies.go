@@ -26,9 +26,9 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(
-				effects.On(game.EventDrawCard, effects.ByYou,
+				effects.WhenYouDrawOnly(effects.On(game.EventDrawCard, effects.ByYou,
 					"Queza, Augur of Agonies — target opponent loses 1 life and you gain 1 life",
-					effects.Do(effects.TargetPlayerLosesYouGain{N: 1})),
+					effects.Do(effects.TargetPlayerLosesYouGain{N: 1}))),
 				effects.TargetPlayer("target opponent", effects.Opponent())),
 		},
 	})

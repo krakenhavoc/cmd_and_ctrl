@@ -27,9 +27,9 @@ func init() {
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(
-				effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+				effects.WhenYouDrawOnly(effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					return effects.B41DrewYourSecondCardThisTurn(ev, source, g)
-				}, "M.O.D.O.K. — target opponent sacrifices a nontoken creature of their choice", modokEdict),
+				}, "M.O.D.O.K. — target opponent sacrifices a nontoken creature of their choice", modokEdict)),
 				effects.TargetPlayer("target opponent", effects.Opponent()),
 			),
 		},

@@ -27,10 +27,10 @@ func init() {
 		Static:       []game.StaticAbility{effects.RestrictSelf(game.CantBeBlocked)},
 		Triggered: []game.TriggeredAbility{
 			effects.Ward(effects.WardMana("{2}"), "Red Ghost — ward {2}"),
-			effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WhenYouDrawOnly(effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B41DrewYourSecondCardThisTurn(ev, source, g)
 			}, "Red Ghost — create a 3/3 red Ape Villain creature token with haste",
-				effects.Do(effects.CreateToken{Template: effects.TokenCard("3/3 red Ape Villain with haste"), N: 1})),
+				effects.Do(effects.CreateToken{Template: effects.TokenCard("3/3 red Ape Villain with haste"), N: 1}))),
 		},
 	})
 }

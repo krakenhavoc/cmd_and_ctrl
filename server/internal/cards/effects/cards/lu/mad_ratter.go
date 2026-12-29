@@ -20,10 +20,10 @@ func init() {
 		Name:         "Mad Ratter",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WhenYouDrawOnly(effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B41DrewYourSecondCardThisTurn(ev, source, g)
 			}, "Mad Ratter — create two 1/1 black Rat creature tokens",
-				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 black Rat"), N: 2})),
+				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 black Rat"), N: 2}))),
 		},
 	})
 }
