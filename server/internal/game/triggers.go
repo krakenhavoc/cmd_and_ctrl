@@ -138,11 +138,21 @@ type EntryWatch struct {
 	// you control enters", constellation, #9961): Setessan Champion,
 	// Archon of Sun's Grace, Nessian Wanderer.
 	Enchantment bool
+	// Untapped: only a permanent that enters untapped (Charismatic
+	// Conqueror's "whenever an artifact or creature an opponent controls
+	// enters untapped", #10018). A token the batch is known to create
+	// tapped is not seen, unless a replacement on the board that declares
+	// no modification, and isn't entry-only, could change how it enters.
+	Untapped bool
+	// Opponent: only a permanent entering under an opponent of the row's
+	// controller (CR 102.3; the Conqueror's "an opponent controls").
+	Opponent bool
 }
 
 // Declared reports whether the row declares any entry filter.
 func (w EntryWatch) Declared() bool {
-	return w.Land || w.YourControl || len(w.Subtypes) > 0 || w.Creature || w.Nontoken || w.MinPower > 0 || w.Tapped || w.Keyword != "" || w.Artifact || w.MinManaValue > 0 || w.Enchantment
+	return w.Land || w.YourControl || len(w.Subtypes) > 0 || w.Creature || w.Nontoken || w.MinPower > 0 || w.Tapped || w.Keyword != "" || w.Artifact || w.MinManaValue > 0 || w.Enchantment ||
+		w.Untapped || w.Opponent
 }
 
 // LifeWatch declares what a row that watches life totals changing sees,
