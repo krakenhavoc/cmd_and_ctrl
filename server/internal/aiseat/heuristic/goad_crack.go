@@ -32,7 +32,8 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 // player's again by then.
 func (st *state) leavesHome(c *protocol.CardView) bool {
 	// #7640 (home_worth.go): nor one that goes back to its owner first.
-	return st.borrowed[c.InstanceID] || (st.readGoad && c.MustAttack && !hasKeyword(c, "vigilance"))
+	// #9988 (leaving_home.go): nor one a delayed trigger removes first.
+	return st.borrowed[c.InstanceID] || (st.readGoad && c.MustAttack && !hasKeyword(c, "vigilance")) || st.leavesBeforeBlocks(c)
 }
 
 // goadedAway reports whether c, an opposing creature, is goaded by the
