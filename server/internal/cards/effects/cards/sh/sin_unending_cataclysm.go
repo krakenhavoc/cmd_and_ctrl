@@ -142,11 +142,14 @@ func sinRemoveAllCounters(g *game.Game, ev *game.ReplacementEvent, picked []uuid
 // an opponent controls (their counters go, and Sin grows by two for
 // each), and those of its own whose counters all hurt it (a -1/-1 or a
 // stun counter: removing them is a gain twice over). A permanent of its
-// own with a counter it wants is left alone.
+// own with a counter it wants is left alone. A teammate's permanents are
+// read as its own (CR 102.3, #9981): at a Two-Headed Giant or Emperor
+// table the suggestion does not strip a teammate's +1/+1 counters.
 func sinSuggest(g *game.Game, chooser uuid.UUID, candidates []uuid.UUID) []uuid.UUID {
 	var out []uuid.UUID
 	for _, c := range effects.CardsStillHere(g, candidates) {
-		if c.Controller != chooser || allCountersHarmful(c.Counters) {
+		ours := c.Controller == chooser || g.AreTeammates(chooser, c.Controller)
+		if !ours || allCountersHarmful(c.Counters) {
 			out = append(out, c.InstanceID)
 		}
 	}
