@@ -237,6 +237,11 @@ func (p *Policy) lethalLine(st *state, moves []legal.Move) (aiseat.Decision, boo
 	if !ok {
 		return aiseat.Decision{}, false
 	}
+	// #10083 (kill_yields_wipe.go): a kill that leaves the game going
+	// gives way to the bigger wipe it can't pay for too.
+	if p.killYieldsToWipe(st, moves, plan) {
+		return aiseat.Decision{}, false
+	}
 	first := plan.pieces[0]
 	names := make([]string, len(plan.pieces))
 	for i, k := range plan.pieces {
