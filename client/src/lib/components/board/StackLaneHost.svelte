@@ -86,6 +86,13 @@
   import { targeting, isLegalCardTarget } from "../../targeting";
   import { metaFor } from "../../cardMetaCache";
   import { L } from "../../labels";
+  import {
+    RESOLVE_ALL_MIN,
+    resolveAllRun,
+    stackStops,
+    toggleResolveAll,
+    toggleStackStop,
+  } from "../../stackRunState";
   import Icon from "../Icon.svelte";
   import StackLanePile from "./StackLanePile.svelte";
   import StackLaneFan from "./StackLaneFan.svelte";
@@ -111,6 +118,9 @@
     position?: StackPositionView | null;
     onSave?: (pos: StackPositionView) => void | Promise<void>;
     onReset?: () => void | Promise<void>;
+    // #10138: Resolve all and Stop here. False for a spectator, who has no
+    // priority to pass.
+    runControls?: boolean;
   }
 
   const {
@@ -125,6 +135,7 @@
     position = null,
     onSave,
     onReset,
+    runControls = false,
   }: Props = $props();
 
   // A design is a component taking StackLaneStyleProps; adding one is
@@ -253,6 +264,11 @@
           if (card) onActivateAbility(card, abilityIndex);
         }
       : undefined,
+    // #10138: the viewer's own marks; nothing is sent.
+    stopHere: runControls
+      ? (id: string) => void toggleStackStop(id, view.stack_items ?? [])
+      : undefined,
+    stopMarked: (id: string) => $stackStops.ids.has(id),
   });
 
   // ---- position --------------------------------------------------------
@@ -522,6 +538,24 @@
               {/if}
             </span>
           {/if}
+          <!-- #10138 §1: Resolve all, from 2 items. It passes for the viewer,
+               so it is the one pass control on the lane (an owner request
+               that amends ADR 0111 §7 for tall stacks, ADR 0143 §4.2). -->
+          {#if runControls && (stackCount >= RESOLVE_ALL_MIN || $resolveAllRun)}
+            <button
+              type="button"
+              class="resolve-all"
+              class:on={$resolveAllRun !== null}
+              aria-pressed={$resolveAllRun !== null}
+              title={$resolveAllRun
+                ? "Resolving the stack for you. Click to stop."
+                : "Pass on everything on the stack, and whatever triggers as it resolves, until it is empty"}
+              onpointerdown={(e) => e.stopPropagation()}
+              onclick={() => toggleResolveAll(view.stack_items ?? [])}
+            >
+              {L.resolveAll}
+            </button>
+          {/if}
           <!-- ADR 0111 §7: no hold or Pass on the lane. Both live in the
              action dock (bottom right), and its `next` is the one pass
              button. -->
@@ -704,6 +738,33 @@
     border-color: var(--border-strong);
   }
   .reset-pos + .collapse {
+    margin-left: 0;
+  }
+  /* #10138: Resolve all leads the header's buttons. */
+  .resolve-all {
+    flex: 0 0 auto;
+    margin-left: auto;
+    height: 24px;
+    padding: 0 10px;
+    font-size: 11.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    border-radius: 6px;
+    border: 1px solid var(--accent-line, var(--border));
+    background: var(--surface-raised);
+    color: var(--fg);
+    cursor: pointer;
+  }
+  .resolve-all:hover,
+  .resolve-all:focus-visible {
+    border-color: var(--accent);
+  }
+  .resolve-all.on {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+  }
+  .resolve-all + .reset-pos,
+  .resolve-all + .collapse {
     margin-left: 0;
   }
   .collapse {

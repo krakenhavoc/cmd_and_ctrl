@@ -66,6 +66,14 @@
   import { createStackHover } from "../../stackHover";
   import { L } from "../../labels";
   import StackAbilityButtons from "./StackAbilityButtons.svelte";
+  import StackStopButton from "./StackStopButton.svelte";
+  import {
+    RESOLVE_ALL_MIN,
+    resolveAllRun,
+    stackStops,
+    toggleResolveAll,
+    toggleStackStop,
+  } from "../../stackRunState";
 
   interface Props {
     stack: ZoneView;
@@ -104,6 +112,8 @@
     position?: StackPositionView | null;
     onSave?: (pos: StackPositionView) => void | Promise<void>;
     onReset?: () => void | Promise<void>;
+    // #10138: Resolve all and Stop here. False for a spectator.
+    runControls?: boolean;
   }
 
   const {
@@ -126,6 +136,7 @@
     position = null,
     onSave,
     onReset,
+    runControls = false,
   }: Props = $props();
 
   // The docked card never says "your", so it needs no viewer; the
@@ -314,6 +325,23 @@
           <Icon name="undo" size={12} />
         </button>
       {/if}
+      <!-- #10138 §1: Resolve all, from 2 items (ADR 0143 §4.2's amendment
+           of ADR 0111 §7 for tall stacks). -->
+      {#if runControls && (stackItems.length >= RESOLVE_ALL_MIN || $resolveAllRun)}
+        <button
+          type="button"
+          class="resolve-all"
+          class:on={$resolveAllRun !== null}
+          aria-pressed={$resolveAllRun !== null}
+          title={$resolveAllRun
+            ? "Resolving the stack for you. Click to stop."
+            : "Pass on everything on the stack, and whatever triggers as it resolves, until it is empty"}
+          onpointerdown={(e) => e.stopPropagation()}
+          onclick={() => toggleResolveAll(stackItems)}
+        >
+          {L.resolveAll}
+        </button>
+      {/if}
       <!-- ADR 0111 §7: no hold or Pass here. Both live in the action
            dock (bottom right), and its `next` is the one pass button. -->
     </header>
@@ -384,6 +412,11 @@
             </div>
           </div>
           <StackAbilityButtons {item} enabled={viewerHasPriority} onActivate={activateOn} />
+          <StackStopButton
+            {item}
+            marked={$stackStops.ids.has(item.id)}
+            onToggle={runControls ? (id) => void toggleStackStop(id, stackItems) : undefined}
+          />
           {#if onCounter}
             <button
               type="button"
@@ -476,6 +509,32 @@
   .reset-pos:focus-visible {
     color: var(--fg);
     border-color: var(--border-strong);
+  }
+  /* #10138 */
+  .resolve-all {
+    flex: 0 0 auto;
+    margin-left: auto;
+    height: 22px;
+    padding: 0 9px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface-raised);
+    color: var(--fg);
+    cursor: pointer;
+  }
+  .reset-pos + .resolve-all {
+    margin-left: 0;
+  }
+  .resolve-all:hover,
+  .resolve-all:focus-visible {
+    border-color: var(--accent);
+  }
+  .resolve-all.on {
+    background: var(--accent-soft);
+    border-color: var(--accent);
   }
   .stack-head {
     display: flex;

@@ -78,6 +78,7 @@
   import { boardExpandLayout } from "../../boardExpand";
   import Icon from "../Icon.svelte";
   import StackAbilityButtons from "./StackAbilityButtons.svelte";
+  import StackStopButton from "./StackStopButton.svelte";
   import StackAbilityCard from "./StackAbilityCard.svelte";
 
   interface Props extends StackLaneStyleProps {
@@ -257,6 +258,15 @@
 
 <svelte:window onkeydown={onWindowKey} />
 
+{#snippet stopButton(item: StackLaneItem, compact: boolean)}
+  <StackStopButton
+    {item}
+    {compact}
+    marked={controls.stopMarked?.(item.id) ?? false}
+    onToggle={controls.stopHere}
+  />
+{/snippet}
+
 {#snippet counterButton(item: StackLaneItem, small: boolean)}
   {#if controls.counter}
     <button
@@ -399,6 +409,7 @@
               <span class="peek-caster">{whoOf(item)}</span>
             </span>
             {@render abilityButtons(item, true)}
+            {@render stopButton(item, true)}
             {@render counterButton(item, true)}
           </span>
         </div>
@@ -456,6 +467,7 @@
         <span class="seat-dot"></span>
         <span class="caster">{whoOf(top)}</span>
         <span class="grow"></span>
+        {@render stopButton(top, false)}
         {@render counterButton(top, false)}
       </div>
       {#if top.abilities.length > 0}
@@ -520,6 +532,7 @@
             >
           {/if}
           {@render abilityButtons(item, true)}
+          {@render stopButton(item, true)}
           {@render counterButton(item, true)}
         </li>
       {/each}

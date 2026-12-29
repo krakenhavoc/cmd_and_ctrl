@@ -80,6 +80,16 @@ on until pressed again. Rule 1's choices, a pin, the hold toggle on a stack and
 a revealed miracle still stop it. The rule is in
 [ADR 0143 §4.2's amendment of 2026-12-29](0143-gameplay-settings-overhaul.md#4-the-in-game-controls)
 and in "Precedence, strongest first" below.
+**Amended by:** S75 (#10138), 2026-12-29 — tall stacks. Three controls join
+the precedence list: **Stop here** on a stack item (rule 3b, a pin on one item:
+hold when it is on top); **Resolve all** on the stack panel, and the pile above
+a Stop here mark (rule 4c: pass every stack window, until an opponent casts or
+activates something new); and, in Smart, the 3rd and later repeat of one
+trigger (same source, same ability) in one resolution chain passes without a
+stop unless it targets you or your permanent while you hold a response (rule
+6). The rules are in
+[ADR 0143 §4.2's second amendment of 2026-12-29](0143-gameplay-settings-overhaul.md#4-the-in-game-controls)
+and in "Precedence, strongest first" below.
 **Input changed by:** [ADR 0142](0142-declared-answers-on-catalog-abilities.md),
 2026-10-09 — `interacts` reads what the ability row declares it answers
 (`Purpose.Answers`) before the printed-text read, and `combat_interacts`
@@ -219,6 +229,10 @@ Quiet steps (an opponent's upkeep with an empty stack, say) still pass.
    choice, an owed block (#328), the loop breaker (#628), no step → hold.
 2. The safety belt (§7) → clear-toggle.
 3. A manual pin (§5, #526) → hold.
+   3b. Stop here (#10138, 2026-12-29): a stack item the viewer marked is on top
+   → hold, before it resolves. It beats every pass below, Skip to my turn,
+   No interaction and Resolve all included. The mark goes when the item leaves
+   the stack.
 4. The autopass toggle: stackOpp with a response → hold; stackOpp with a bluff
    armed → bluff; otherwise pass.
    4b. No interaction (#10109, 2026-12-29), on an opponent's turn or under an
@@ -227,13 +241,29 @@ Quiet steps (an opponent's upkeep with an empty stack, say) still pass.
    reads no response, matched answer, key window, ticked step, bluff or pass
    mode. Your own turn with nothing of an opponent's on the stack falls through
    to rule 5. See ADR 0143 §4.2's amendment of 2026-12-29.
+   4c. Resolve all, or a Stop here mark below the top item (#10138,
+   2026-12-29), on a non-empty stack: hold-priority → hold; a revealed miracle
+   → hold; otherwise pass, in every pass mode and whatever the viewer holds.
+   An opponent's spell or activated ability that was not on the stack when
+   Resolve all was pressed (or the mark set) suspends it: Resolve all turns
+   off, and the pile above a mark waits until that item has resolved. Triggers,
+   anyone's, and the viewer's own moves are part of the pile. An empty stack
+   ends Resolve all and falls through.
 5. `autoPassPriority` off → hold.
 6. A non-empty stack: hold-priority → hold; entirely the viewer's own → #323
    (`autoPassOwnStack` ? pass : hold), except that the viewer's own trigger
    on top holds for a move the server marks `answers_now: true` (#6523, and
    the amendment of 2026-12-19, #6999); smart autopass off or
-   `alwaysStopOpponentStack` on → hold; a response → hold; a bluff armed →
-   bluff; otherwise pass.
+   `alwaysStopOpponentStack` on → hold; in Smart, the 3rd or later repeat of
+   one trigger in this resolution chain → pass, unless it targets the viewer or
+   a permanent they control and they hold a response (#10138, 2026-12-29); a
+   response → hold; a bluff armed → bluff; otherwise pass. "One trigger" is
+   the same source card and the same ability (`source_card_id`, `label`,
+   `ability_text`); a chain runs from the stack becoming non-empty to its
+   emptying; and the repeat does not pass once a card that had no item on the
+   stack when that trigger first went on it has joined the chain (a creature's
+   own death trigger, an opponent's spell). Infinite loops stay ADR 0193's and
+   CR 732's.
 7. An empty stack with smart autopass on, in a combat or oppEnd window: a
    response → hold; an instant bluff armed → bluff; otherwise fall through.
 8. A ticked step: hold if `smartAutoPass ? hasPlay || engineMayMissMana : true`.

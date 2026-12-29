@@ -12,6 +12,7 @@
     type StackLaneStyleProps,
   } from "../../stackLane";
   import StackAbilityButtons from "./StackAbilityButtons.svelte";
+  import StackStopButton from "./StackStopButton.svelte";
   import { cardImageURL } from "../../cardImage";
   import { cardArt } from "../../cardArt";
   import Icon from "../Icon.svelte";
@@ -111,6 +112,12 @@
           {item}
           enabled={model.priority.viewerHolds}
           onActivate={controls.activate}
+        />
+        <StackStopButton
+          {item}
+          compact
+          marked={controls.stopMarked?.(item.id) ?? false}
+          onToggle={controls.stopHere}
         />
         {#if controls.counter}
           <button

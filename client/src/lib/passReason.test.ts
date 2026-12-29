@@ -247,6 +247,7 @@ describe("autopassStopLine — why auto-pass stopped the viewer (#9320)", () => 
     picking: [{ picking: true }, ""],
     "no-step": [{ step: null }, ""],
     pin: [{ manualStop: true, step: "end" }, "Stopped: your End step pin"],
+    "stack-stop": [{ ...oppItem, stackStopOnTop: true }, "Stopped: your Stop here mark"],
     off: [{ passMode: "manual" }, ""],
     miracle: [{ owesMiracleCast: true }, "Stopped: you can cast your miracle card"],
     "hold-on": [{ ...oppItem, holdPriority: true }, "Stopped: hold is on"],
@@ -527,5 +528,26 @@ describe("the chip", () => {
     expect(row[0].ariaLabel).not.toMatch(/^Undo/);
     row[0].onPress?.();
     expect(onUndo).toHaveBeenCalledOnce();
+  });
+});
+
+describe("the tall-stack passes say why (#10138)", () => {
+  const oppItem = { stackEmpty: false, ownsEveryStackItem: false };
+
+  it("names Resolve all, the pile above a Stop here, and a repeated trigger", () => {
+    expect(autopassReason(gates({ ...oppItem, resolvingThrough: true, resolveAll: true }))).toBe(
+      "resolving the stack",
+    );
+    expect(autopassReason(gates({ ...oppItem, resolvingThrough: true }))).toBe(
+      "resolving down to your Stop here",
+    );
+    expect(autopassReason(gates({ ...oppItem, repeatTrigger: true }))).toBe(
+      "the same trigger again",
+    );
+  });
+
+  it("says Resolve all paused where something stops it", () => {
+    const g = gates({ ...oppItem, resolvingThrough: true, resolveAll: true, owesFreeCast: true });
+    expect(autopassStopLine(g)).toBe("Resolve all paused: you have a free cast to use");
   });
 });

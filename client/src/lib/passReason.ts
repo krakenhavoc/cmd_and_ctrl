@@ -35,7 +35,7 @@
 import type { DockRequest } from "./dock";
 import { L } from "./labels";
 import type { AutopassGates, AutopassStop, AutopassVerdict } from "./autopassDecision";
-import { autopassStop, isBluff, noInteractionCovers } from "./autopassDecision";
+import { autopassStop, isBluff, noInteractionCovers, repeatPasses } from "./autopassDecision";
 import { findCardView } from "./commanderReturn";
 import type { GameView, PlayerView } from "./protocol";
 import { hasMatchedResponse, hasResponse, type ResponseCategories } from "./responseWindow";
@@ -83,6 +83,13 @@ export const MANUAL_PASS_REASON = "you passed";
 /** #10109: a pass No interaction made on an opponent's turn or item. */
 export const NO_INTERACTION_PASS_REASON = "no interaction is on";
 
+/** #10138: a pass Resolve all, or the pile above a Stop here mark, made. */
+export const RESOLVE_ALL_PASS_REASON = "resolving the stack";
+export const STOP_HERE_PASS_REASON = "resolving down to your Stop here";
+
+/** #10138: a pass Smart made on the 3rd or later repeat of one trigger. */
+export const REPEAT_TRIGGER_PASS_REASON = "the same trigger again";
+
 /** #9316: End turn's passes, the press itself and the ones that follow. */
 export const END_TURN_PASS_REASON = "ending your turn";
 
@@ -97,9 +104,13 @@ export function autopassReason(g: AutopassGates): string {
   if (g.endingTurn && (g.stackEmpty || g.ownsEveryStackItem)) return END_TURN_PASS_REASON;
   if (g.autopassToggle && !g.endingTurn) return "skipping to your turn";
   if (noInteractionCovers(g)) return NO_INTERACTION_PASS_REASON;
+  if (g.resolvingThrough && !g.stackEmpty) {
+    return g.resolveAll ? RESOLVE_ALL_PASS_REASON : STOP_HERE_PASS_REASON;
+  }
   if (!g.stackEmpty) {
     if (g.ownsEveryStackItem) return "everything on the stack is yours";
     if (g.topIsOwnTrigger) return OWN_TRIGGER_FIRST_PASS_REASON;
+    if (repeatPasses(g)) return REPEAT_TRIGGER_PASS_REASON;
     if (g.heldUnmatchedAnswer) return UNMATCHED_ANSWER_PASS_REASON;
     return g.heldValueInstant ? VALUE_INSTANT_PASS_REASON : "nothing to respond with";
   }
@@ -137,7 +148,9 @@ export function timedPassReason(
     !g.stackEmpty &&
     !g.ownsEveryStackItem &&
     (!g.autopassToggle || g.endingTurn) &&
-    !noInteractionCovers(g)
+    !noInteractionCovers(g) &&
+    !g.resolvingThrough &&
+    !repeatPasses(g)
   ) {
     if (g.heldUnmatchedAnswer) return `stack hold ended, ${UNMATCHED_ANSWER_PASS_REASON}`;
     return g.heldValueInstant ? `stack hold ended, ${VALUE_INSTANT_PASS_REASON}` : HOLD_PASS_REASON;
@@ -210,6 +223,8 @@ function stopWords(why: AutopassStop, g: AutopassGates, cards: readonly string[]
         : ["you switched to this device"];
     case "pin":
       return [`your ${at} pin`];
+    case "stack-stop":
+      return ["your Stop here mark"];
     case "hold-on":
       return ["hold is on"];
     case "own-stack":
@@ -256,7 +271,9 @@ export function autopassStopLine(
       ? "Skip paused"
       : noInteractionCovers(g)
         ? `${L.noInteraction} paused`
-        : "Stopped";
+        : g.resolveAll
+          ? `${L.resolveAll} paused`
+          : "Stopped";
   const lines = words.map((w) => `${lead}: ${w}`);
   return lines.find((l) => l.length <= STOP_LINE_MAX) ?? lines[lines.length - 1]!;
 }
