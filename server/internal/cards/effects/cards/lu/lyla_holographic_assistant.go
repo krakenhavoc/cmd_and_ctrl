@@ -22,9 +22,9 @@ func init() {
 		Name:         "Lyla, Holographic Assistant",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.On(game.EventDrawCard, effects.ByYou,
+			effects.Targeting(effects.WhenYouDrawOnly(effects.On(game.EventDrawCard, effects.ByYou,
 				"Lyla, Holographic Assistant — put a +1/+1 counter on target creature",
-				effects.PlusOneCounterOnTheTarget),
+				effects.PlusOneCounterOnTheTarget)),
 				effects.TargetCreature("target creature")),
 		},
 	})

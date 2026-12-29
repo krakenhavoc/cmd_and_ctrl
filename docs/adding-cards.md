@@ -9664,6 +9664,14 @@ counter on [each of up to two] target creature[s]"; the bodies
 of them, #9069),
 `ReturnChosenGraveyardCardsToHand` (Spawnbed Protector, #8741) and
 `Manifest` for the item's own controller (Primordial Mist, #8741),
+`TappedAttackingTokensExiledAtEndOfCombat` ("create <token>s tapped and
+attacking; exile them at end of combat"; Kari Zev, Skyship Raider, #10099),
+`ReturnTargetWithACounter` ("return target creature card ... with a
+finality counter on it"; Mirko, Obsessive Theorist, #10099),
+`MayRemoveAPlusOneCounterToSearchBasicLand` (Purestrain Genestealer,
+#10099), `YouGetRadCounters` (Strong, the Brutish Thespian; a replacement
+that reads only who controls its source sets `ReadsOnlySourceController`,
+#10099),
 `CreateTokensForEachDefenderYouControl` ("create a <token> for each
 creature with defender you control"; Wingmantle Chaplain, #8990),
 `MillEachOpponent` ("each opponent mills N cards", each in turn through

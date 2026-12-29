@@ -115,7 +115,7 @@ func (r *Runner) playWith(ctx context.Context, pol Policy, moves []legal.Move, s
 	}
 	r.log.Debug("bot move for a controlled seat", "move", mv.Label, "player", mv.Player, "reason", d.Reason, "seq", seq)
 	if r.bc != nil {
-		r.bc.BroadcastState(r.room.Game.ID, seq, view)
+		r.bc.BroadcastState(r.room.ID(), seq, view)
 	}
 	return true, true
 }

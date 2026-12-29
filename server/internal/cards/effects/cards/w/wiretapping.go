@@ -35,7 +35,8 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.Hideaway("Wiretapping", 5),
 			{
-				Watches: []game.EventKind{game.EventDrawCard},
+				Watches:   []game.EventKind{game.EventDrawCard},
+				DrawWatch: game.DrawWatch{YouDraw: true},
 				AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					return ev.Actor == source.Controller && g.FirstCompletedDrawInOwnDrawStepForEffect(ev.Actor)
 				},

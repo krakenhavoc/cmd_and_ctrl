@@ -25,10 +25,10 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WhenYouDrawOnly(effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B41DrewYourSecondCardThisTurn(ev, source, g)
 			}, "Mischievous Mystic — create a 1/1 blue Faerie with flying",
-				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 blue Faerie with flying"), N: 1})),
+				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 blue Faerie with flying"), N: 1}))),
 		},
 	})
 }

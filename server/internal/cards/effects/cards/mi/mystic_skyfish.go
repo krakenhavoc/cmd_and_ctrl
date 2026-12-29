@@ -21,12 +21,12 @@ func init() {
 		Name:         "Mystic Skyfish",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WhenYouDrawOnly(effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B41DrewYourSecondCardThisTurn(ev, source, g)
 			}, "Mystic Skyfish — gains flying until end of turn",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.GrantKeywordUntilEOT{Target: item.SourceCardID, Keywords: []string{"flying"}, Label: "Mystic Skyfish — flying"}.Apply(effects.NewContext(g, item))
-				}),
+				})),
 		},
 	})
 }

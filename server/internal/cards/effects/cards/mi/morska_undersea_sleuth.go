@@ -27,10 +27,10 @@ func init() {
 		NoMaxHandSize: true,
 		Triggered: []game.TriggeredAbility{
 			effects.AtYourUpkeep("Morska, Undersea Sleuth — investigate", effects.Do(effects.Investigate{N: 1})),
-			effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WhenYouDrawOnly(effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B41DrewYourSecondCardThisTurn(ev, source, g)
 			}, "Morska, Undersea Sleuth — put two +1/+1 counters on Morska",
-				effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 2})),
+				effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 2}))),
 		},
 	})
 }

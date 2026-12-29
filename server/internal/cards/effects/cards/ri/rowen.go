@@ -24,7 +24,7 @@ func init() {
 		Name:         "Rowen",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WhenYouDrawOnly(effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return ev.Actor == source.Controller && g.TurnTallyFor(source.Controller).CardsDrawn == 1
 			}, "Rowen — reveal the first card you draw each turn", func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
@@ -40,7 +40,7 @@ func init() {
 					return effects.DrawCards{N: 1}.Apply(ctx)
 				}
 				return nil
-			}),
+			})),
 		},
 	})
 }

@@ -105,7 +105,7 @@ func (r *Runner) concede(ctx context.Context, in Input) bool {
 	r.applied.Add(1)
 	r.log.Info("bot conceded")
 	if r.bc != nil {
-		r.bc.BroadcastState(r.room.Game.ID, seq, view)
+		r.bc.BroadcastState(r.room.ID(), seq, view)
 	}
 	return true
 }

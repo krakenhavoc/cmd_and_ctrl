@@ -22,10 +22,10 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WhenYouDrawOnly(effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B41DrewYourSecondCardThisTurn(ev, source, g)
 			}, "Steelgaze Griffin — +2/+0 until end of turn",
-				effects.ThisCreatureUntilEOT("Steelgaze Griffin — +2/+0", 2, 0)),
+				effects.ThisCreatureUntilEOT("Steelgaze Griffin — +2/+0", 2, 0))),
 		},
 	})
 }

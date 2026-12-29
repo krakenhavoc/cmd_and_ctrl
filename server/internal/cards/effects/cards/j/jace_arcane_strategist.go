@@ -27,10 +27,10 @@ func init() {
 		StartingLoyalty: 4,
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(
-				effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+				effects.WhenYouDrawOnly(effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					return effects.B41DrewYourSecondCardThisTurn(ev, source, g)
 				}, "Jace, Arcane Strategist — put a +1/+1 counter on target creature you control",
-					effects.PlusOneCounterOnFirstLegalTarget),
+					effects.PlusOneCounterOnFirstLegalTarget)),
 				effects.TargetCreature("target creature you control", effects.YouControl())),
 		},
 		Activated: []effects.ActivatedAbility{

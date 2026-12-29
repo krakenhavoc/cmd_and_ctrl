@@ -10870,3 +10870,78 @@ entering beside it isn't read as one it reacts to. `TestEntersRowsMatchOnlyTheir
 
 **Back-out.** Putting the closures back on the five Curses and Octomancer, and dropping `OwnEntry` from Vengeful
 Ancestor, brings the prompts back.
+
+## Amendment 2026-12-29 (hundred and thirty-fifth) — Kari Zev's Ragavan, Strong's enrage, Mirko's return and Purestrain Genestealer's counter declare their steps (#10099) · Accepted · S75
+
+trig158's trigger-order audit (seeds 158000–158403) found four rows that asked "can't compare" where the order can't
+matter. Each is now a `Do` step with a declared footprint, and four seams are extended for them.
+
+1. **`FootprintStep.TokenAttackPick`** on a `FootprintCreateToken` step: the tokens enter tapped and attacking what
+   their creator chooses as the item resolves (CR 508.4). It is read as `attackPick`, as Satya's
+   `FootprintCreateTokenCopyOfTarget` is (#9067): an item that shows its controller something first, or could add a
+   thing to attack, keeps the batch asking. `effects.TappedAttackingTokensExiledAtEndOfCombat` declares it, with a
+   `FootprintScheduleForObject` for the end-of-combat exile. Kari Zev, Skyship Raider uses it.
+2. **Counter-blind permanents.** `ReplacementEffect.ReadsOnlySourceController` marks a replacement that reads nothing
+   of its source but who controls it. An item whose every step puts +1/+1 counters on permanents or counters on a
+   player (`plusCountersOnly`) doesn't make a rules change by writing a permanent whose only rules are such
+   replacements (`counterBlindLocked`). Strong, the Brutish Thespian's "gain life rather than lose life from
+   radiation" sets it, and `YouGetRadCounters` declares `FootprintPlayerCounter` (rad counters do nothing until their
+   owner's precombat main phase, CR 728.1). Any other write to Strong, a destroy or damage, is a rules change as before.
+3. **`FootprintReturnFromGraveyard` with a `Counter`**: each card enters with a counter of that kind
+   (`effects.ReturnTargetWithACounter`, Mirko, Obsessive Theorist's finality counter). A target clause described
+   relative to its source (`TargetSpec.RelativeToSource`, "power less than Mirko's") now reads the source through the
+   layers, since the comparison is made again as the item resolves (CR 608.2b).
+4. **`FootprintRemoveCounterFromSource` of +1/+1 counters**, refused unless the source survives losing them
+   (`plusCountersTakenSpareLocked`). `effects.MayRemoveAPlusOneCounterToSearchBasicLand` declares it, then
+   `FootprintMaySearchBasicLandTapped`, for Purestrain Genestealer.
+
+No snapshot, wire or closure-field change. Purestrain Genestealer's "yes" keeps its on-disk key
+(`confirm/purestrain-genestealer-remove-counter`), now registered in `effects`.
+
+### What still asks, on purpose
+
+- Mirko's "you may" beside the monarch's draw (the audit's own batch): the drawn card is what Mirko's controller knows
+  when deciding (#7821). Beside a Thrull it doesn't ask.
+- Kari Zev's Ragavan and Purestrain Genestealer beside a draw for their controller, for the same reason.
+- A Genestealer that would die once its counter is gone.
+- Purestrain Genestealer beside Hakbal (#8461), whose own row is still a closure.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_trig160_10099_test.go`: each row beside a trigger it can't affect doesn't
+  ask (all four fail on develop), with the board each order leaves; each has a case that still asks.
+- `effects/tests/ex/footprint_conformance_trig160_test.go`: the four steps.
+
+**Back-out.** Restoring the four closures and the flag brings the prompts back.
+
+## Amendment 2026-12-29 (hundred and thirty-sixth) — a "whenever you draw" row is read for its controller's draws only (#10122) · Accepted · S75
+
+trig161's audit (seed 161372, turns 11 and 12) asked "Sand Scout watches cards changing zones" six times, beside
+Skullclamp's draw and Pitiless Plunderer's Treasure. The check reads a plain draw-watching row as more items of a
+batch that makes players draw (#8152, `inducedDrawItemsLocked`), once for each card each drawer draws. It read every
+such row for every drawer, so a third player's On the Trail ("whenever you draw your second card each turn, you may put
+a land card from your hand onto the battlefield tapped") became an item of my draw. Its land entry read as a card move,
+and Sand Scout's `GraveyardMovesOnly` filter (#8403) couldn't set it aside.
+
+**`TriggeredAbility.DrawWatch{YouDraw}`** declares, as data beside `AppliesTo`, that a row sees only cards its
+controller draws, as `LifeWatch.YouGain` does for gains (#7820). `effects.WhenYouDrawOnly` sets it, and
+`effects.WheneverYouDraw` and the shared second-draw, seek-out and first-draw helpers use it. The check reads it twice:
+
+- `inducedDrawItemsLocked` builds such a row's items for its controller's draws only. A row with no item left is still
+  one the reactor rule sets aside: it triggers on nothing the batch does.
+- `reactorLocked` sets such a row aside (`yourDrawSetAside`) when a draw is the only kind it watches that the batch
+  causes, every item says who draws, and its controller isn't one of them. That covers rows the induced read refuses: a
+  target (Niv-Mizzet), a "you may", an intervening "if".
+
+119 catalog rows declare it. `TestYouDrawOnlyRowsDeclareDrawWatch` fails on a row that watches only draws, matches its
+controller's and no other player's, and doesn't declare it. `TestDrawWatchRowsMatchOnlyTheirControllersDraws` fails on
+a declared row that matches another player's draw, or none of its controller's. The probe draws for each player with
+one to six cards drawn this turn, on either player's turn, every player at max speed.
+
+### Tests
+
+`effects/tests/to/trigger_independence_you_draw_trig161_test.go`: Skullclamp's draw and Pitiless Plunderer's Treasure
+beside an opponent's On the Trail and Sand Scout don't ask, and beside an opponent's Niv-Mizzet, Parun don't ask. Both
+asked on develop. Beside my own On the Trail or my own Niv-Mizzet the batch still asks.
+
+**Back-out.** Dropping the two reads brings the prompts back. The declarations then do nothing.

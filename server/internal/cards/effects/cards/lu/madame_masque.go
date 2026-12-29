@@ -30,10 +30,10 @@ func init() {
 			effects.WhenThisEnters("Madame Masque — she connives", func(g *game.Game, item *game.StackItem) error {
 				return effects.ConniveEach{Controller: item.Controller, Creatures: []uuid.UUID{item.SourceCardID}}.Apply(effects.NewContext(g, item))
 			}),
-			effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WhenYouDrawOnly(effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B41DrewYourSecondCardThisTurn(ev, source, g)
 			}, "Madame Masque — create a 2/1 black Villain creature token with menace",
-				effects.Do(effects.CreateToken{Template: effects.TokenCard("2/1 black Villain with menace"), N: 1})),
+				effects.Do(effects.CreateToken{Template: effects.TokenCard("2/1 black Villain with menace"), N: 1}))),
 		},
 	})
 }

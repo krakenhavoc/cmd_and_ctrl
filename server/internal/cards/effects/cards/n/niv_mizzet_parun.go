@@ -35,6 +35,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			{
 				Watches:   []game.EventKind{game.EventDrawCard},
+				DrawWatch: game.DrawWatch{YouDraw: true},
 				AppliesTo: effects.ByYou,
 				Targets:   effects.TargetAny(),
 				Purpose:   game.Purpose{Fires: game.FiresYouDraw, Targets: game.ForTargets(effects.DamageToTarget(0, 1))},

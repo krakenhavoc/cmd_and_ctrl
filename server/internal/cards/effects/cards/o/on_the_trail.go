@@ -25,10 +25,10 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{Lands: 1},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WhenYouDrawOnly(effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B41DrewYourSecondCardThisTurn(ev, source, g)
 			}, "On the Trail — you may put a land card from your hand onto the battlefield tapped",
-				effects.Do(effects.MayPutALandFromHandTapped("On the Trail"))),
+				effects.Do(effects.MayPutALandFromHandTapped("On the Trail")))),
 		},
 	})
 }

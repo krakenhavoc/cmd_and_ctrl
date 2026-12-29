@@ -40,7 +40,8 @@ func init() {
 			},
 		}},
 		Triggered: []game.TriggeredAbility{{
-			Watches: []game.EventKind{game.EventDrawCard},
+			Watches:   []game.EventKind{game.EventDrawCard},
+			DrawWatch: game.DrawWatch{YouDraw: true},
 			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return ev.Actor == source.Controller
 			},

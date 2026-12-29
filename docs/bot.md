@@ -1269,8 +1269,14 @@ while a seat holds":
   removes the scheduler, not the model's own sampling, and a decision
   that overruns `--max-think` falls back — the one place wall clock
   still reaches a lockstep game. A heuristic window reads its deadline
-  too (plan, rank and lookahead stop early once it has passed), so
-  `boteval strength` sets it to the game's wall clock (#7387).
+  too (plan, rank and lookahead stop early once it has passed), so in
+  lockstep every seat that needs no model gets the game's wall clock as
+  its deadline unless the caller set `Runner.MaxThink`: `boteval
+  strength` since #7387, every lockstep `botarena.Play` since #10077,
+  where a window a loaded machine held past the tier's two seconds
+  forked a deal. A live table keeps the tier's deadline, so a lockstep
+  game does not play the cut-short pick a slow live window would; the
+  report's per-seat latency still shows those windows.
 - **It is not how a live table runs.** Use it to reproduce and to
   compare two policies move for move; keep the default for a run whose
   numbers should reflect production's scheduling, races included. The

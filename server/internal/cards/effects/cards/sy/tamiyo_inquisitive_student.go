@@ -44,12 +44,12 @@ func init() {
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
 			effects.WheneverThisAttacks("Tamiyo, Inquisitive Student — investigate", effects.Do(effects.Investigate{N: 1})),
-			effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WhenYouDrawOnly(effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return ev.Actor == source.Controller && g.TurnTallyFor(source.Controller).CardsDrawn == 3
 			}, "Tamiyo, Inquisitive Student — exile her, then return her transformed",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.ExileAndReturnTransformed{Target: item.SourceCardID}.Apply(effects.NewContext(g, item))
-				}),
+				})),
 		},
 	})
 

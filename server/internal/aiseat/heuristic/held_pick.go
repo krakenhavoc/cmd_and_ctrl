@@ -100,6 +100,12 @@ func (p *Policy) bestPickOf(st *state, m legal.Move, v float64) (int, bool) {
 	if !ok || best.value <= v+HeldPickMargin || p.holdsRemoval(st, m) {
 		return 0, false
 	}
+	// #10060 (stack_fight_reflect.go): a pick whose removal stops an
+	// opponent's fight reflecting damage at the bot is compared as an
+	// attacker in combat with it is (its price already holds the damage).
+	if best.value <= InCombatPickRatio*v && p.answersReflectFight(st, m) {
+		return 0, false
+	}
 	for _, t := range cp.Targets {
 		if t.Kind != "card" || !st.inCombatWithMe(t.ID) {
 			continue

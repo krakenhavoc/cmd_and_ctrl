@@ -25,7 +25,7 @@ import (
 //
 // No simplification.
 func init() {
-	seek := effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+	seek := effects.WhenYouDrawOnly(effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 		return effects.B41DrewYourSecondCardThisTurn(ev, source, g)
 	}, "Reg Barclay, Fidgety Fantasist — create a hasty Illusion artifact token copy of another target creature you control",
 		func(g *game.Game, item *game.StackItem) error {
@@ -36,7 +36,7 @@ func init() {
 			}
 			return effects.TrekB40CreateCopyExiledAtNextEndStep(ctx, item.Controller, id, effects.TrekB40IllusionArtifactExcept,
 				"Reg Barclay, Fidgety Fantasist — exile the token")
-		})
+		}))
 	seek.Targets = effects.Another(effects.TargetCreature("another target creature you control", effects.YouControl()))
 	effects.Register(effects.Spec{
 		OracleID:     "adcf571f-c465-44c6-8941-48313810e732",

@@ -84,7 +84,7 @@ func (p *Policy) activationWaits(st *state, moves []legal.Move, i int, v float64
 		free = free && left == 0 && indexOfKind(moves, legal.KindLand) < 0 && !st.landDropFindable(moves)
 		return free, free
 	}
-	if p.manaSink(st, moves[i]) && !p.oneShotCounters(st, moves[i]) && !p.classLevelOneShot(st, moves[i]) {
+	if p.manaSink(st, moves[i]) && !p.oneShotCounters(st, moves[i]) && !p.classLevelOneShot(st, moves[i]) && !p.hostExileOneShot(st, moves[i]) {
 		// sinkSpendsReserve weighs a sink, once nothing else is taken.
 		return free, free
 	}
