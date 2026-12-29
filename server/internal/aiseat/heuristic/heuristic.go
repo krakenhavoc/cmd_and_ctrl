@@ -612,6 +612,9 @@ type state struct {
 	// ownAttackPumps is Config.OwnAttackPumps for lethalCombatWith
 	// (own_attack_pumps.go, #6724).
 	ownAttackPumps bool
+	// ownAttackDoubling is Config.OwnAttackDoubling for lethalCombatWith
+	// (own_attack_doubling.go, look25).
+	ownAttackDoubling bool
 	// activatedPumpsInKill is Config.ActivatedPumpsInKill
 	// (activated_pumps_kill.go, #7058).
 	activatedPumpsInKill bool
@@ -810,6 +813,8 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		doomReadsCounters: p.cfg.DoomReadsTargetedCounters,
 		// #6724 (own_attack_pumps.go).
 		ownAttackPumps: p.cfg.OwnAttackPumps,
+		// look25 (own_attack_doubling.go).
+		ownAttackDoubling: p.cfg.OwnAttackDoubling,
 		// #7058 (activated_pumps_kill.go).
 		activatedPumpsInKill: p.cfg.ActivatedPumpsInKill,
 		raceNeedsPower:       p.cfg.RaceNeedsPower,
