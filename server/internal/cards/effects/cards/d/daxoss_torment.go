@@ -26,7 +26,8 @@ func init() {
 		Name:         "Daxos's Torment",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			// #9961: the filter as data, for the trigger-order check.
+			effects.WithEntryEnchantment(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B30SelfOrAnotherEnchantmentYouControlEntered(ev, source, g)
 			}, "Daxos's Torment — becomes a 5/5 Demon creature with flying and haste until end of turn (constellation)",
 				func(g *game.Game, item *game.StackItem) error {
@@ -49,7 +50,7 @@ func init() {
 						Keywords: []string{"flying", "haste"},
 						Label:    "Daxos's Torment — flying and haste until end of turn",
 					}.Apply(ctx)
-				}),
+				})),
 		},
 	})
 }

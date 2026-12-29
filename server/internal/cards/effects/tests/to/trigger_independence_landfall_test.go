@@ -96,6 +96,11 @@ func TestEntryWatchRowsMatchOnlyTheirFilter(t *testing.T) {
 		})
 	}
 	artifactRows, matchedArtifact, matchedValue := 0, 0, 0
+	// #9961: enchantments, an opponent's, and an enchantment token.
+	myEnchantment := effectstest.PushCatalogPermanent(g, me.ID, "Pacifism", "Enchantment — Aura", "", false)
+	theirEnchantment := effectstest.PushCatalogPermanent(g, opp.ID, "Pacifism", "Enchantment — Aura", "", false)
+	myEnchantmentToken := effectstest.PushCatalogPermanent(g, me.ID, "Shard", "Token Enchantment — Shard", "", false)
+	enchantmentRows, matchedEnchantment := 0, 0
 	seen, matchedOwn, creatureRows, matchedCreature, matchedPower := 0, 0, 0, 0, 0
 	for _, key := range effectstest.ProductionDefKeys {
 		d := effects.Defs[key]
@@ -176,6 +181,29 @@ func TestEntryWatchRowsMatchOnlyTheirFilter(t *testing.T) {
 				}
 				continue
 			}
+			if r.EntryWatch.Enchantment {
+				// #9961: "an enchantment you control enters" sees no
+				// creature, artifact or land that isn't one, "you control"
+				// no opponent's enchantment, and "nontoken" no enchantment
+				// token.
+				enchantmentRows++
+				if r.EntryWatch.Land || r.EntryWatch.Artifact || r.EntryWatch.Creature {
+					t.Errorf("%s row %d declares Enchantment beside Land, Artifact or Creature, which the probes do not read together", key, i)
+				}
+				if applies(creature) || applies(artifact) || applies(myLand) {
+					t.Errorf("%s row %d declares an enchantment watch but matches a nonenchantment entering", key, i)
+				}
+				if r.EntryWatch.YourControl && applies(theirEnchantment) {
+					t.Errorf("%s row %d declares \"you control\" but matches an opponent's enchantment entering", key, i)
+				}
+				if r.EntryWatch.Nontoken && applies(myEnchantmentToken) {
+					t.Errorf("%s row %d declares \"nontoken\" but matches an enchantment token entering", key, i)
+				}
+				if applies(myEnchantment) {
+					matchedEnchantment++
+				}
+				continue
+			}
 			if r.EntryWatch.Artifact {
 				// #8531: "an artifact enters" sees no creature or land that
 				// isn't one, "you control" no opponent's artifact, and "mana
@@ -240,6 +268,9 @@ func TestEntryWatchRowsMatchOnlyTheirFilter(t *testing.T) {
 	}
 	if artifactRows == 0 || matchedArtifact == 0 || matchedValue == 0 {
 		t.Fatalf("%d artifact entry watches, %d matched an artifact entering, %d a costly one: the registry no longer classifies them (#8531)", artifactRows, matchedArtifact, matchedValue)
+	}
+	if enchantmentRows < 20 || matchedEnchantment == 0 {
+		t.Fatalf("%d enchantment entry watches, %d matched an enchantment entering: the registry no longer classifies them (#9961)", enchantmentRows, matchedEnchantment)
 	}
 	if creatureRows < 100 || matchedCreature == 0 {
 		t.Fatalf("%d creature entry watches, %d matched a creature entering: the registry no longer classifies them (#8340)", creatureRows, matchedCreature)

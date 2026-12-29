@@ -1768,6 +1768,15 @@ func (e footprintEntry) mayBeArtifact(typesChange bool) bool {
 	return Card{TypeLine: e.typeLine}.IsArtifact()
 }
 
+// mayBeEnchantment is mayBeCreature for an enchantment (#9961): a Role,
+// a Shard or a Background token is one, and a Zombie or a Treasure is not.
+func (e footprintEntry) mayBeEnchantment(typesChange bool) bool {
+	if e.typeLine == "" || typesChange {
+		return true
+	}
+	return Card{TypeLine: e.typeLine}.IsEnchantment()
+}
+
 // batchEntries is what a batch's footprints say about the permanents
 // they put onto the battlefield, for a watcher that declares an entry
 // filter (TriggeredAbility.EntryWatch, #3556), and whether they put a
@@ -1818,8 +1827,9 @@ func (b batchEntries) mayLetALandEnter(controller uuid.UUID, underOnly, typesCha
 // sees: under controller when w.YourControl is set, a land when w.Land
 // is, and one with a subtype of w.Subtypes when it lists any (#8203), a
 // nontoken one when w.Nontoken is, one with power w.MinPower or more
-// when it is set (#8494), an artifact when w.Artifact is, and one with
-// mana value w.MinManaValue or more when it is set (#8531). powerChanges
+// when it is set (#8494), an artifact when w.Artifact is, one with
+// mana value w.MinManaValue or more when it is set (#8531), and an
+// enchantment when w.Enchantment is (#9961). powerChanges
 // is whether a static or an entry replacement on the board could change
 // an entering token's power: then its printed power is not read.
 // manaValueChanges is the same for its mana value.
@@ -1850,6 +1860,9 @@ func (b batchEntries) mayMatch(controller uuid.UUID, w EntryWatch, tc boardTypeC
 			continue
 		}
 		if w.Artifact && !e.mayBeArtifact(tc.cardTypes) {
+			continue
+		}
+		if w.Enchantment && !e.mayBeEnchantment(tc.cardTypes) {
 			continue
 		}
 		if w.MinManaValue > 0 && e.manaValueKnown && !manaValueChanges && e.manaValue < w.MinManaValue {
@@ -6922,7 +6935,7 @@ func suspendLastCounterSetAside(t TriggeredAbility, c Card, counters batchCounte
 // Caller must hold g.mu.
 func (g *Game) entryWatchSetAsideLocked(t TriggeredAbility, c *Card, emits map[EventKind]bool, entries batchEntries, typesChange **boardTypeChange) bool {
 	if !t.EntryWatch.Land && len(t.EntryWatch.Subtypes) == 0 && !t.EntryWatch.Creature && !t.EntryWatch.Nontoken && t.EntryWatch.MinPower == 0 &&
-		!t.EntryWatch.Tapped && t.EntryWatch.Keyword == "" && !t.EntryWatch.Artifact && t.EntryWatch.MinManaValue == 0 {
+		!t.EntryWatch.Tapped && t.EntryWatch.Keyword == "" && !t.EntryWatch.Artifact && t.EntryWatch.MinManaValue == 0 && !t.EntryWatch.Enchantment {
 		return false
 	}
 	// A subtype filter reads the row's words, which a text change can

@@ -134,11 +134,15 @@ type EntryWatch struct {
 	// for one with none (CR 202.3a), unless a copy effect could give it
 	// another (CR 707.2).
 	MinManaValue int
+	// Enchantment: only an enchantment entering ("whenever an enchantment
+	// you control enters", constellation, #9961): Setessan Champion,
+	// Archon of Sun's Grace, Nessian Wanderer.
+	Enchantment bool
 }
 
 // Declared reports whether the row declares any entry filter.
 func (w EntryWatch) Declared() bool {
-	return w.Land || w.YourControl || len(w.Subtypes) > 0 || w.Creature || w.Nontoken || w.MinPower > 0 || w.Tapped || w.Keyword != "" || w.Artifact || w.MinManaValue > 0
+	return w.Land || w.YourControl || len(w.Subtypes) > 0 || w.Creature || w.Nontoken || w.MinPower > 0 || w.Tapped || w.Keyword != "" || w.Artifact || w.MinManaValue > 0 || w.Enchantment
 }
 
 // LifeWatch declares what a row that watches life totals changing sees,

@@ -31,8 +31,9 @@ func init() {
 		Name:         "Historian's Boon",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, historiansBoonEnchantmentEntered, "Historian's Boon — create a 1/1 white Soldier",
-				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 white Soldier"), N: 1})),
+			// #9961: the filter as data, for the trigger-order check.
+			effects.WithEntryNontoken(effects.WithEntryEnchantment(effects.On(game.EventETB, historiansBoonEnchantmentEntered, "Historian's Boon — create a 1/1 white Soldier",
+				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 white Soldier"), N: 1})))),
 			effects.On(game.EventSagaChapter, historiansBoonFinalChapter, "Historian's Boon — create a 4/4 white Angel with flying and vigilance",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("4/4 white Angel with flying and vigilance"), N: 1})),
 		},
