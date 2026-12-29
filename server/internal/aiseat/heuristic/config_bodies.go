@@ -689,6 +689,13 @@ type BodyConfig struct {
 	// in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-without:WaryOfOpenCounters`.
 	WaryOfOpenCounters bool
+	// CounterWaryReadsLethal skips the counter play-around (counterWary's
+	// wait and bait) when the opponents' next attack is lethal against
+	// the blockers that will be home (heldLethalReach), since there is no
+	// later turn to wait for (counter_wary_lethal.go, #10016). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:CounterWaryReadsLethal`.
+	CounterWaryReadsLethal bool
 	// ReadKnownCounters counts a counter the bot knows is in an
 	// opponent's hand, castable with that seat's open mana, as at least a
 	// high share of WaryOfOpenCounters' risk for a noncreature key spell
@@ -1227,6 +1234,8 @@ func bodyDefaults(c *BodyConfig) {
 	c.PriceTeamBaseXHand = true
 	// #7978: a key spell plays around open counter mana.
 	c.WaryOfOpenCounters = true
+	// #10016: not while the next attack kills it.
+	c.CounterWaryReadsLethal = true
 	// #8425: and reads the counters it knows are in a hand.
 	c.ReadKnownCounters = true
 	// #9957: and an unseen counter is priced at the share that is spent.
@@ -1429,6 +1438,7 @@ func bodyBaseline(c *BodyConfig) {
 	c.PriceTeamBaseX = false
 	c.PriceTeamBaseXHand = false
 	c.WaryOfOpenCounters = false
+	c.CounterWaryReadsLethal = false
 	c.ReadKnownCounters = false
 	c.CounterRiskSpent = false
 	c.CounterWaitCountsQueue = false
