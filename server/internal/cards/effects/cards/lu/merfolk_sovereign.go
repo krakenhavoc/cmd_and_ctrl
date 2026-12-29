@@ -50,7 +50,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{T}: Target Merfolk creature can't be blocked this turn.",
-			Purpose: effects.ForTargets(effects.CantBeBlockedUntilEOT(0, 0, 0)),
+			Purpose: effects.WithAnswers(effects.ForTargets(effects.CantBeBlockedUntilEOT(0, 0, 0)), game.AnswerCombatGrant),
 			Cost:    effects.TapCost(),
 			Targets: effects.TargetCreature("target Merfolk creature", effects.HasSubtype("Merfolk")),
 			Effect:  effects.Msc17CantBeBlockedTheTarget("Merfolk Sovereign — can't be blocked"),

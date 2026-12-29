@@ -40,7 +40,7 @@ func init() {
 			effects.Ninjutsu("{2}{U}{U}"),
 			{
 				Label:   "{2}: Target Ninja creature can't be blocked this turn.",
-				Purpose: effects.ForTargets(effects.CantBeBlockedUntilEOT(0, 0, 0)),
+				Purpose: effects.WithAnswers(effects.ForTargets(effects.CantBeBlockedUntilEOT(0, 0, 0)), game.AnswerCombatGrant),
 				Cost:    effects.ManaCost("{2}"),
 				Targets: effects.TargetCreature("target Ninja creature", effects.Subtype("Ninja")),
 				Effect: func(g *game.Game, item *game.StackItem) error {

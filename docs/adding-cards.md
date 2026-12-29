@@ -3877,14 +3877,20 @@ cost sacrifices another permanent, which declares `ManaAbility.Answers`.
 An "up to" row is announced both ways, so declare it too; its
 targeted moves still carry `has_targets`.
 
-**A row that must name a target may declare** (#4734 slice 7, ADR 0009's
-amendment Q2 (a)), and is not required to. Undeclared, its move carries
+**A row that must name a target declares too** (#4734 slice 7, ADR 0009's
+amendment Q2 (a); required since #10093). Undeclared, its move carries
 `has_targets` and stops you at every opponent item and key window.
+`TestTargetedRowsDeclareAnswers` fails on a new undeclared one. A row that
+answers nothing (an untap, a regrowth, a tutor) can't declare `value`
+here, so it goes on `testdata/targeted_answers_undeclared.txt` with
+`targetedAnswersCeiling` raised by one, and the PR says why.
 Declared, smart autopass matches it by its kind, like any other row: Mother
 of Runes (`protect`) stops you when an opponent's item targets a creature
 of yours, and not at an empty end step. Declare a protective, pump or
-prevent row when you add or touch it; besides those, only a row that does
-nothing but tap a target creature needs a declaration (below). Declare the
+prevent row when you add or touch it, and every other kind the same way:
+damage, destroy, exile or a shrink is `remove`, a graveyard exile
+`graveyard`, a keyword or evasion grant `combat_grant`. A row that does
+nothing but tap a target creature declares `TapsCreature` (below). Declare the
 union of what it gives its target, and never `value`, which no reader
 acts on there (the guard refuses it):
 

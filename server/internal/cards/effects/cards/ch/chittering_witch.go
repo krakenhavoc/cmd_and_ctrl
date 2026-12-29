@@ -31,7 +31,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}{B}, Sacrifice a creature: Target creature gets -2/-2 until end of turn.",
-			Purpose: effects.ForTargets(effects.HarmUntilEOT(0, -2, -2)),
+			Purpose: effects.WithAnswers(effects.ForTargets(effects.HarmUntilEOT(0, -2, -2)), game.AnswerSacOutlet|game.AnswerRemove),
 			Cost:    effects.Plus(effects.ManaCost("{1}{B}"), effects.SacrificeACreature()),
 			Targets: effects.TargetCreature("target creature"),
 			Effect:  effects.BoostTargetUntilEOT("Chittering Witch — -2/-2", -2, -2),

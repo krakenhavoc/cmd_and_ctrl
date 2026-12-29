@@ -80,7 +80,7 @@ func init() {
 				Cost:  effects.LoyaltyCost(-3),
 				// #6788: a phase-out, not removal; the creature phases in
 				// on its controller's next untap step.
-				Purpose: effects.ForTargets(effects.PhasesOutTarget(0)),
+				Purpose: effects.WithAnswers(effects.ForTargets(effects.PhasesOutTarget(0)), game.AnswerRemove),
 				Targets: effects.TargetCreature("target creature you don't control",
 					effects.YouDontControl()),
 				Effect: func(g *game.Game, item *game.StackItem) error {

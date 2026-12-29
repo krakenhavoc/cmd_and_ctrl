@@ -1290,7 +1290,9 @@ owner answer 3):
   cards (below), Flawless Maneuver among them;
 - a row carried on a card instance, and a sorcery-speed row;
 - a targeted activated row that declares nothing. From slice 7 such a row
-  may declare, but need not (Q2);
+  may declare, but need not (Q2). Since #10093 (the owner's option (b),
+  2026-12-29) the catalog's are swept, and a new one must declare
+  ([ADR 0142's amendment of 2026-12-29](0142-declared-answers-on-catalog-abilities.md#amendment-2026-12-29--targeted-rows-must-declare-10093--accepted));
 - a move that declares `remove` (Q1);
 - a move whose only declared answer is `value`. #2877's `value_only` covers
   it.

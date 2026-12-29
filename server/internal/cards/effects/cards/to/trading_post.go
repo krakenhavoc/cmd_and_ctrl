@@ -46,6 +46,7 @@ func init() {
 			},
 			{
 				Label:   "{1}, {T}, Sacrifice a creature: Return target artifact card from your graveyard to your hand",
+				Purpose: game.Purpose{Answers: game.AnswerSacOutlet},
 				Cost:    effects.Plus(postCost, effects.SacrificeACreature()),
 				Targets: effects.TargetCardInGraveyard("target artifact card in your graveyard", effects.Artifact(), effects.YouOwn()),
 				Effect:  effects.S82Mom16ReturnTargetToHand,

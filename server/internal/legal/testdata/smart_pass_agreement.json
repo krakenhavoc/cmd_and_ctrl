@@ -26907,6 +26907,9 @@
                         "cant_be_blocked": true
                       }
                     }
+                  ],
+                  "answers": [
+                    "combat_grant"
                   ]
                 }
               }
@@ -26928,6 +26931,9 @@
                         "cant_be_blocked": true
                       }
                     }
+                  ],
+                  "answers": [
+                    "combat_grant"
                   ]
                 }
               }
@@ -38253,6 +38259,9 @@
                       "slot": 0,
                       "phases_out": true
                     }
+                  ],
+                  "answers": [
+                    "remove"
                   ]
                 }
               },
@@ -38295,6 +38304,9 @@
                       "slot": 0,
                       "phases_out": true
                     }
+                  ],
+                  "answers": [
+                    "remove"
                   ]
                 }
               },
@@ -38879,6 +38891,9 @@
                       "slot": 0,
                       "phases_out": true
                     }
+                  ],
+                  "answers": [
+                    "remove"
                   ]
                 }
               },
@@ -38921,6 +38936,9 @@
                       "slot": 0,
                       "phases_out": true
                     }
+                  ],
+                  "answers": [
+                    "remove"
                   ]
                 }
               },

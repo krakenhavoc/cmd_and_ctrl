@@ -54,7 +54,7 @@ func init() {
 		}},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{4}, {T}: Target creature can't be blocked this turn",
-			Purpose: effects.ForTargets(effects.CantBeBlockedUntilEOT(0, 0, 0)),
+			Purpose: effects.WithAnswers(effects.ForTargets(effects.CantBeBlockedUntilEOT(0, 0, 0)), game.AnswerCombatGrant),
 			Cost:    effects.Plus(effects.ManaCost("{4}"), effects.TapCost()),
 			Targets: effects.TargetCreature("target creature"),
 			Effect: func(g *game.Game, item *game.StackItem) error {

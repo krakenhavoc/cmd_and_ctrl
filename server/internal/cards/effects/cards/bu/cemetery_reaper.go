@@ -32,6 +32,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}{B}, {T}: Exile target creature card from a graveyard. Create a 2/2 black Zombie",
+			Purpose: game.Purpose{Answers: game.AnswerGraveyard | game.AnswerMakesBlocker},
 			Cost:    effects.Plus(effects.ManaCost("{2}{B}"), effects.TapCost()),
 			Targets: effects.TargetCreatureInAnyGraveyard(),
 			Effect: func(g *game.Game, item *game.StackItem) error {
