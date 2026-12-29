@@ -38,20 +38,21 @@ func (p *Policy) holdsThroughChip(st *state, m legal.Move, v float64) bool {
 	if _, better := p.bestPickOf(st, m, v); better {
 		return false
 	}
+	bar := p.chipBar(st, m, v)
 	return p.holdsRemovalUnless(st, m, func(id string) bool {
-		return st.inCombatWithMe(id) && !p.chipAttacker(st, id)
+		return st.inCombatWithMe(id) && !p.chipAttacker(st, id, bar)
 	})
 }
 
 // chipAttacker reports whether id attacks the bot itself and its hit costs
-// the bot no more than PassThreshold.
-func (p *Policy) chipAttacker(st *state, id string) bool {
+// the bot no more than bar (chipBar).
+func (p *Policy) chipAttacker(st *state, id string, bar float64) bool {
 	atk := st.bf[id]
 	if atk == nil || len(blockersOn(st, id)) > 0 || hitDoesMore(st, atk) {
 		return false
 	}
 	saved, ok := p.attackerSaved(st, id)
-	return ok && saved <= p.cfg.PassThreshold
+	return ok && saved <= bar
 }
 
 // hitDoesMore reports whether atk's combat damage to a player does, or may
