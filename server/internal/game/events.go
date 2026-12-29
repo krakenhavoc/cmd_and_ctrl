@@ -1998,6 +1998,16 @@ type Event struct {
 	// other event.
 	TargeterAbility *AbilityRef `json:"targeter_ability,omitempty"`
 
+	// TargetChooser is the player who chose this target, on an
+	// EventBecomesTarget a change of targets emits (CR 115.7) when that
+	// player is not the spell's or ability's controller: Deflecting
+	// Swat's caster turning an opponent's Terminate on a third
+	// permanent. Actor stays the controller, which ward and "an
+	// opponent controls" read. Nil on an announcement and on a change
+	// the controller chose. The arena's pressure record credits the
+	// aim to the chooser (#10113). Additive within schema v9.
+	TargetChooser uuid.UUID `json:"target_chooser,omitempty"`
+
 	// ResolvedStackItemID names the item that left the stack, on an
 	// ABILITY's EventResolve / EventFizzle (ADR 0119 §3), so the public
 	// log can say which item it was. A separate field from StackItemID
@@ -2867,6 +2877,16 @@ const (
 // event lands on PendingTriggers above the thing that targeted.
 // Caller must hold g.mu.
 func (g *Game) emitBecameTargetLocked(actor, source, itemID uuid.UUID, targets []TargetRef, announcedCrimeSlot ...int) {
+	g.emitBecameTargetChosenByLocked(actor, uuid.Nil, source, itemID, targets, announcedCrimeSlot...)
+}
+
+// emitBecameTargetChosenByLocked is emitBecameTargetLocked for a change
+// of targets: `chooser`, when it is not uuid.Nil or `actor`, rides on
+// each event as TargetChooser. Caller must hold g.mu.
+func (g *Game) emitBecameTargetChosenByLocked(actor, chooser, source, itemID uuid.UUID, targets []TargetRef, announcedCrimeSlot ...int) {
+	if chooser == actor {
+		chooser = uuid.Nil
+	}
 	g.recordTargetObjectsLocked(itemID, targets)
 	crimeSlot := -1
 	if len(announcedCrimeSlot) > 0 {
@@ -2927,6 +2947,7 @@ func (g *Game) emitBecameTargetLocked(actor, source, itemID uuid.UUID, targets [
 				Target:          t.ID,
 				CardID:          t.ID,
 				CrimeCommitted:  i == crimeOn,
+				TargetChooser:   chooser,
 			})
 		case TargetPlayer:
 			g.EmitEvent(Event{
@@ -2938,6 +2959,7 @@ func (g *Game) emitBecameTargetLocked(actor, source, itemID uuid.UUID, targets [
 				TargeterKeyword: keyword,
 				Target:          t.ID,
 				CrimeCommitted:  i == crimeOn,
+				TargetChooser:   chooser,
 			})
 		}
 	}

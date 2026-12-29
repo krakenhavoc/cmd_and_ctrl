@@ -185,6 +185,49 @@ func TestRetargetMovesTheSpellToTheNewTarget(t *testing.T) {
 			if ev.Actor != me.ID {
 				t.Errorf("EventBecomesTarget actor = %v, want the spell's controller", ev.Actor)
 			}
+			// #10113: and it names the opponent who chose it, so the
+			// arena's pressure record charges the aim to them.
+			if ev.TargetChooser != opp.ID {
+				t.Errorf("EventBecomesTarget chooser = %v, want the retargeting seat %v", ev.TargetChooser, opp.ID)
+			}
+		}
+		// The announcement was the caster's own choice: no chooser.
+		if ev.Kind == EventBecomesTarget && ev.Target == first && ev.TargetChooser != uuid.Nil {
+			t.Errorf("the cast's EventBecomesTarget names chooser %v, want none", ev.TargetChooser)
+		}
+	}
+	if !saw {
+		t.Error("no EventBecomesTarget for the new target")
+	}
+}
+
+// #10113: a change of targets the spell's own controller chooses (a copy
+// "may choose new targets", Bolt Bend on its own Bolt) names no chooser:
+// the aim is already the Actor's.
+func TestRetargetByTheControllerNamesNoChooser(t *testing.T) {
+	g := newActiveGame(t)
+	retargetSpecs(t)
+	advanceTo(t, g, StepPrecombatMain)
+	me, opp := g.Seats[0], g.Seats[1]
+	first := pushRetargetCreature(g, opp, "First")
+	second := pushRetargetCreature(g, opp, "Second")
+	item := castTargeted(t, g, me, retargetBoltOracle,
+		[]TargetRef{{Kind: TargetCard, ID: first}})
+	var err error
+	g.WithWriteLock(func() {
+		err = g.RetargetStackItemForEffect(item.ID, me.ID, RetargetChangeOne,
+			[]TargetRef{{Kind: TargetCard, ID: second}})
+	})
+	if err != nil {
+		t.Fatalf("RetargetStackItemForEffect: %v", err)
+	}
+	var saw bool
+	for _, ev := range g.Events {
+		if ev.Kind == EventBecomesTarget && ev.Target == second {
+			saw = true
+			if ev.Actor != me.ID || ev.TargetChooser != uuid.Nil {
+				t.Errorf("actor %v chooser %v; want the controller %v and no chooser", ev.Actor, ev.TargetChooser, me.ID)
+			}
 		}
 	}
 	if !saw {

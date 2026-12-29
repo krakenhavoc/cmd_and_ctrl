@@ -296,7 +296,8 @@ func (g *Game) retargetStackItemLocked(itemID, chooser, cause uuid.UUID, policy 
 	// what a ward trigger or Monk Gyatso reads ("a spell or ability
 	// an opponent controls"). The objects that were already targeted
 	// and stayed do not become targets a second time.
-	g.emitBecameTargetLocked(item.Controller, item.SourceCardID, item.ID, changed)
+	// #10113: the chooser rides on the event when it is someone else.
+	g.emitBecameTargetChosenByLocked(item.Controller, chooser, item.SourceCardID, item.ID, changed)
 	// #6228: and the chooser has chosen targets for it.
 	g.emitTargetsChosenLocked(chooser, item.SourceCardID, item.ID, changed, g.objectNameLocked(cause))
 	return nil
