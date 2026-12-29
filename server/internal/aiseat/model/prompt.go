@@ -57,6 +57,11 @@ type DeckCard struct {
 	Cost   string
 	Type   string
 	Oracle string
+	// Count is how many copies the list holds, printed as "N× " only
+	// when it is more than one (#9999: a seat's own decklist, whose
+	// basics come in tens). Zero and one print nothing, so a curated
+	// profile's prompt is byte for byte what it was.
+	Count int
 }
 
 // DeckProfile is the bot's deck and plan — ADR 0033 §5's "decklist
@@ -147,6 +152,9 @@ func (d DeckProfile) staticBlocks() []Block {
 		b.WriteString("\nDECKLIST (oracle text)\n")
 		for _, c := range cards {
 			b.WriteString("- ")
+			if c.Count > 1 {
+				fmt.Fprintf(&b, "%d× ", c.Count)
+			}
 			b.WriteString(c.Name)
 			if c.Cost != "" {
 				b.WriteString(" " + c.Cost)

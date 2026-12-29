@@ -1355,6 +1355,11 @@ type triggerAccess struct {
 	keywordOne bool
 	// countersOn are the objects the item puts counters on (#8208).
 	countersOn map[uuid.UUID]bool
+	// damageDealers are the objects the item's steps have deal damage
+	// (footprintDamageSourceLocked, footprintDamagePermanentSourceLocked),
+	// for a reactor that sees only damage its own object deals
+	// (DamageWatch.BySelf, trig151).
+	damageDealers map[uuid.UUID]bool
 	// gains lists, by player, the amount of each life gain the item's
 	// FootprintGainLife steps make, one per gain event, -1 for an amount
 	// read off another object (#8553).
@@ -2457,11 +2462,13 @@ func (g *Game) triggerOrderConflictLocked(items []*StackItem) triggerOrderWhy {
 	var drawers batchDraws
 	var counters batchCounters
 	entries.damageOnlyToPlayers = true
+	var dealers batchDealers
 	for _, a := range accs {
 		entries.damageOnlyToPlayers = entries.damageOnlyToPlayers && !a.permanentDamage
 		lives.add(&a)
 		drawers.add(&a)
 		counters.add(&a)
+		dealers.add(&a)
 		if a.emits[EventETB] && len(a.entries) == 0 {
 			entries.unknown = true
 		}
@@ -2485,7 +2492,7 @@ func (g *Game) triggerOrderConflictLocked(items []*StackItem) triggerOrderWhy {
 		emits[EventCounterPlaced] = true
 		counters.unknown = true
 	}
-	if card, kind, reacts := g.reactorLocked(emits, entries, lives, drawers, counters, induced); reacts {
+	if card, kind, reacts := g.reactorLocked(emits, entries, lives, drawers, counters, dealers, induced); reacts {
 		return triggerOrderWhy{reason: TriggerOrderReasonReactor, card: card, event: kind}
 	}
 	// A token the batch creates with a keyword trigger that watches an
@@ -5531,6 +5538,7 @@ func (g *Game) footprintDamageSourceLocked(a *triggerAccess, source uuid.UUID) b
 		return false
 	}
 	a.reads[source] = true
+	a.dealsDamageFrom(source)
 	a.traitReads = true
 	g.footprintLifelinkLocked(a, tail.lifelinkTo)
 	return true
@@ -5569,6 +5577,7 @@ func (g *Game) footprintDamagePermanentSourceLocked(a *triggerAccess, source uui
 		return false, false
 	}
 	a.reads[source] = true
+	a.dealsDamageFrom(source)
 	a.traitReads = true
 	g.footprintLifelinkLocked(a, tail.lifelinkTo)
 	return tail.deathtouch, true
@@ -6802,9 +6811,13 @@ var knownBuiltinReplacementLabels = map[string]bool{
 //     items deal, which is never combat damage (damageWatchSetAside).
 //     A row that sees only damage dealt to its own object does not react
 //     to a batch whose items damage only players (#9896).
+//     A row that sees only damage its own object deals
+//     (DamageWatch.BySelf, trig151) does not react to a batch whose
+//     items name every object they have deal damage, none of them it
+//     (damageBySelfSetAside).
 //
 // Caller must hold g.mu.
-func (g *Game) reactorLocked(emits map[EventKind]bool, entries batchEntries, lives batchLives, drawers batchDraws, counters batchCounters, induced map[inducedRow]bool) (card string, kind EventKind, reacts bool) {
+func (g *Game) reactorLocked(emits map[EventKind]bool, entries batchEntries, lives batchLives, drawers batchDraws, counters batchCounters, dealers batchDealers, induced map[inducedRow]bool) (card string, kind EventKind, reacts bool) {
 	watches := func(kinds []EventKind) (EventKind, bool) {
 		for _, k := range kinds {
 			if emits[k] {
@@ -6863,6 +6876,9 @@ func (g *Game) reactorLocked(emits map[EventKind]bool, entries batchEntries, liv
 						continue
 					}
 					if damageWatchSetAside(t, emits, entries) {
+						continue
+					}
+					if z == g.Battlefield && damageBySelfSetAside(t, c.InstanceID, emits, dealers) {
 						continue
 					}
 					if opponentDrawSetAside(t, c.Controller, emits, drawers) {
@@ -7360,6 +7376,57 @@ var playerDamageSteps = map[FootprintKind]bool{
 // damage only to players (batchEntries.damageOnlyToPlayers).
 func damageWatchSetAside(t TriggeredAbility, emits map[EventKind]bool, entries batchEntries) bool {
 	if !t.DamageWatch.CombatOnly && !(t.DamageWatch.DealtToSelfOnly && entries.damageOnlyToPlayers) {
+		return false
+	}
+	for _, k := range t.Watches {
+		if emits[k] && k != EventDealDamage {
+			return false
+		}
+	}
+	return true
+}
+
+// batchDealers is which objects a batch's items have deal damage, as
+// their footprints describe it (trig151).
+type batchDealers struct {
+	// unknown is set when an item emits EventDealDamage without naming
+	// the object that deals it.
+	unknown bool
+	by      map[uuid.UUID]bool
+}
+
+// dealsDamageFrom records that one of the item's steps has source deal
+// damage.
+func (a *triggerAccess) dealsDamageFrom(source uuid.UUID) {
+	if a.damageDealers == nil {
+		a.damageDealers = map[uuid.UUID]bool{}
+	}
+	a.damageDealers[source] = true
+}
+
+// add records which objects one item has deal damage.
+func (b *batchDealers) add(a *triggerAccess) {
+	if a.emits[EventDealDamage] && len(a.damageDealers) == 0 {
+		b.unknown = true
+	}
+	for id := range a.damageDealers {
+		if b.by == nil {
+			b.by = map[uuid.UUID]bool{}
+		}
+		b.by[id] = true
+	}
+}
+
+// damageBySelfSetAside reports whether the trigger row t of the permanent
+// self, which watches an event kind the batch causes, can be set aside
+// because it sees only damage self deals (DamageWatch.BySelf: Exalted
+// Angel's "whenever this creature deals damage, you gain that much
+// life"; trig151): damage is the only kind it watches that the batch
+// causes, every item that deals damage names the objects that deal it,
+// and none of them is self. The batch then deals no damage the row sees,
+// in any order.
+func damageBySelfSetAside(t TriggeredAbility, self uuid.UUID, emits map[EventKind]bool, dealers batchDealers) bool {
+	if !t.DamageWatch.BySelf || dealers.unknown || dealers.by[self] {
 		return false
 	}
 	for _, k := range t.Watches {

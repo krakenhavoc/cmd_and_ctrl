@@ -13,10 +13,12 @@ import (
 	"time"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat/deckprofile"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat/model"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat/pinned"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat/suite"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat/tiers"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards"
 )
 
 // suite.go is `boteval suite`: run a labelled position suite against
@@ -169,15 +171,16 @@ func runSuiteRun(args []string) int {
 		return 1
 	}
 
-	pol, note, err := buildSuitePolicy(out, o)
+	pol, note, policyFor, err := buildSuitePolicyFor(out, o)
 	if err != nil {
 		say(os.Stderr, "%v\n", err)
 		return 1
 	}
 
 	rep := suite.Run(context.Background(), positions, pol, suite.RunOptions{
-		MaxThink: o.MaxThink,
-		Parallel: o.Parallel,
+		MaxThink:  o.MaxThink,
+		Parallel:  o.Parallel,
+		PolicyFor: policyFor,
 	})
 	rep.Note = note
 
@@ -218,26 +221,38 @@ func runSuiteRun(args []string) int {
 // same reason: a report labelled `assisted` that measured the
 // heuristic is a false measurement.
 func buildSuitePolicy(out *os.File, o suiteRunOpts) (aiseat.Policy, string, error) {
+	pol, note, _, err := buildSuitePolicyFor(out, o)
+	return pol, note, err
+}
+
+// buildSuitePolicyFor is buildSuitePolicy plus, for a model tier, the
+// suite.RunOptions.PolicyFor that asks a position carrying its seat's
+// decklist (Position.OwnDeck) with a policy of the same tier whose deck
+// block is that list, oracle text from the dump, not the --deck
+// profile's (#9999). Nil for the other tiers: their prompt has no deck
+// block, and an OwnDeckReader is told the list by suite.Run itself.
+func buildSuitePolicyFor(out *os.File, o suiteRunOpts) (aiseat.Policy, string, func(suite.Position) aiseat.Policy, error) {
 	if o.Policy == pinned.Name {
 		// The heuristic frozen at pinned.Commit (#3615).
-		return pinned.New().Policy, "pinned at " + pinned.Commit, nil
+		return pinned.New().Policy, "pinned at " + pinned.Commit, nil, nil
 	}
 	tier, err := tiers.Parse(o.Policy)
 	if err != nil {
-		return nil, "", err
+		return nil, "", nil, err
 	}
 	opt := tiers.Options{MaxThink: o.MaxThink, Think: o.Think, MaxTokens: o.MaxTokens, Temperature: o.Temperature}
 	notes := []string{}
+	var idx *cards.Index
 	if tier.NeedsModel() {
 		client, url := buildClient("")
 		if client == nil {
-			return nil, "", fmt.Errorf("tier %q needs a model: set CMDCTRL_OPENAI_ENDPOINT to a local LLM (Ollama, LM Studio, llama.cpp, vLLM) or CMDCTRL_ANTHROPIC_API_KEY to a hosted one, then re-run", tier)
+			return nil, "", nil, fmt.Errorf("tier %q needs a model: set CMDCTRL_OPENAI_ENDPOINT to a local LLM (Ollama, LM Studio, llama.cpp, vLLM) or CMDCTRL_ANTHROPIC_API_KEY to a hosted one, then re-run", tier)
 		}
 		id := strings.TrimSpace(os.Getenv("CMDCTRL_BOT_MODEL"))
 		if id == "" {
-			return nil, "", fmt.Errorf("tier %q needs a model id: set CMDCTRL_BOT_MODEL", tier)
+			return nil, "", nil, fmt.Errorf("tier %q needs a model id: set CMDCTRL_BOT_MODEL", tier)
 		}
-		idx := loadIndex(out, o.Dump)
+		idx = loadIndex(out, o.Dump)
 		profile, source := buildProfile(idx, o.Deck)
 		say(out, "endpoint %s · model %s · deck profile %s\n", url, id, source)
 		if t := thinkingNote(o.Think, o.MaxTokens); t != "" {
@@ -260,7 +275,19 @@ func buildSuitePolicy(out *os.File, o suiteRunOpts) (aiseat.Policy, string, erro
 		notes = append(notes, strings.TrimSpace(o.Note))
 	}
 	pol, err := tiers.New(tier, opt)
-	return pol, strings.Join(notes, " · "), err
+	var policyFor func(suite.Position) aiseat.Policy
+	if tier.NeedsModel() {
+		policyFor = func(p suite.Position) aiseat.Policy {
+			own := opt
+			own.Deck = deckprofile.FromOwnDeck(idx, p.OwnDeck)
+			q, err := tiers.New(tier, own)
+			if err != nil {
+				return nil
+			}
+			return q
+		}
+	}
+	return pol, strings.Join(notes, " · "), policyFor, err
 }
 
 func printSuiteReport(out *os.File, rep suite.Report) {
@@ -469,14 +496,25 @@ func runSuiteRender(args []string) int {
 	}
 	out := os.Stdout
 	idx := loadIndex(out, o.Dump)
-	profile, _ := buildProfile(idx, o.Deck)
 	cfg := model.DefaultConfig()
-	cfg.Deck = profile
+	cfg.Deck = renderProfile(idx, p, o.Deck)
 	if err := suite.Render(out, p, cfg); err != nil {
 		say(os.Stderr, "render: %v\n", err)
 		return 1
 	}
 	return 0
+}
+
+// renderProfile is the deck block `suite render` shows for p: the seat's
+// own decklist when the position carries one (#9999), so a judge reading
+// a harvested window sees the library that seat was told, else the
+// --deck profile.
+func renderProfile(idx *cards.Index, p suite.Position, deck string) model.DeckProfile {
+	if len(p.OwnDeck) > 0 {
+		return deckprofile.FromOwnDeck(idx, p.OwnDeck)
+	}
+	profile, _ := buildProfile(idx, deck)
+	return profile
 }
 
 func envDuration(name string) time.Duration {

@@ -381,6 +381,13 @@ type ManaConfig struct {
 	// unused (one_shot.go, #6759). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-keeponeshots`.
 	CrackOneShots bool
+	// OneShotKeepsBestRow charges an untargeted bullet of a one-shot's own
+	// sacrifice row (Ransom Note's draw or cloak; its spent enters trigger
+	// allowed) what keeping the source is worth, the same bullet next turn
+	// at PlanNextTurnDiscount, rather than its board value, in the bot's
+	// main phase with mana no held instant needs (one_shot_kept.go,
+	// #9993). On in DefaultConfig; off in BaselineConfig.
+	OneShotKeepsBestRow bool
 	// PriceOneShotCasts does not charge the cast of a one-shot permanent
 	// (Lotus Petal, Lion's Eye Diamond, Wayfarer's Bauble: every row
 	// sacrifices it, no other row) the card it spends (one_shot_cast.go,
@@ -724,6 +731,8 @@ func manaDefaults(c *ManaConfig) {
 	// #8505: and the cleanup's rock too, and a summoning-sick dork makes nothing.
 	c.CleanupRockKeepsHold = true
 	c.CrackOneShots = true
+	// #9993: and a spent one-shot's untargeted bullet pays the bullet next turn.
+	c.OneShotKeepsBestRow = true
 	// #6666: a one-shot permanent's cast keeps its card.
 	c.PriceOneShotCasts = true
 	// #8839: and one whose mana ability exiles it (Abyssal Lotus).
@@ -848,6 +857,7 @@ func manaBaseline(c *ManaConfig) {
 	c.RockKeepsHoldColours = false
 	c.CleanupRockKeepsHold = false
 	c.CrackOneShots = false
+	c.OneShotKeepsBestRow = false
 	c.PriceOneShotCasts = false
 	c.PriceExiledOneShots = false
 	// #4980: a row's mana on its nth resolution was not priced.

@@ -451,6 +451,20 @@ type HandConfig struct {
 	// short. On in DefaultConfig; off in BaselineConfig and
 	// `heuristic-without:OpeningBottomKeepsColours`.
 	OpeningBottomKeepsColours bool
+	// OpeningBottomKeepsDuals breaks a tie in the London mulligan's
+	// bottom pick between lands by the colours the kept lands make
+	// (opening_bottom.go, bot312): every land a keep holds past what it
+	// is short of prices the same, so the first one went, a dual as
+	// readily as a basic another land duplicates. Seed 31200302
+	// (blc-squirreled-away, two mulligans) bottomed Woodland Cemetery
+	// from Woodland Cemetery, Forest, Swamp, Festering Thicket, Forest,
+	// Plaguecrafter and Eldrazi Confluence. With it on, each colour past
+	// its first that a bottomed land makes costs openingDualTieBreak,
+	// far below any price, so only a tie moves, and a basic costs
+	// nothing, so a tie with a spell goes as before. On in
+	// DefaultConfig; off in BaselineConfig and
+	// `heuristic-without:OpeningBottomKeepsDuals`.
+	OpeningBottomKeepsDuals bool
 	// OpeningRampByMana prices kept ramp in the London mulligan's bottom
 	// pick by the mana it makes each turn (opening_ramp_mana.go, #3615
 	// bot28): Sol Ring keeps two land drops' price where a Talisman keeps
@@ -717,6 +731,8 @@ func handDefaults(c *HandConfig) {
 	c.OpeningLandsWithoutCommander = true
 	// #9506: a keep with its lands still reads its spells' colours.
 	c.OpeningBottomKeepsColours = true
+	// bot312: and a tie between lands keeps the one with more colours.
+	c.OpeningBottomKeepsDuals = true
 	// bot28: Sol Ring over a Talisman in the bottom pick.
 	c.OpeningRampByMana = true
 	// #3615: a dead extra land is discarded before a spell.
@@ -830,6 +846,7 @@ func handBaseline(c *HandConfig) {
 	c.OpeningRampCoversLand = false
 	c.OpeningLandsWithoutCommander = false
 	c.OpeningBottomKeepsColours = false
+	c.OpeningBottomKeepsDuals = false
 	c.OpeningRampByMana = false
 	c.IncarnationDiscardKill = false
 	// #2693: the mulligan counted lands only.

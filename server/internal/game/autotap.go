@@ -1878,7 +1878,14 @@ func gatherSourcesRaw(g *Game, controller uuid.UUID, excluded map[uuid.UUID]bool
 			// leaves with nothing to add is not a mana source, wished-for
 			// or not, and tapping a land for no mana is worse than not
 			// tapping it.
-			slots, printed := manaPlannableSlotsShapeLocked(g, controller, c, picked, identity, priceProduction, true)
+			//
+			// #9995: priced as a tap for mana only when the ability
+			// prints {T}. An Eldrazi Scion or a Treasure is cracked, not
+			// tapped (the executor's `tapped := ab.TapCost`), so Mana
+			// Reflection's "if you tap a permanent for mana" leaves its
+			// {C} single. Pricing it doubled booked one Scion for two and
+			// the executor came up a mana short.
+			slots, printed := manaPlannableSlotsShapeLocked(g, controller, c, picked, identity, priceProduction, picked.TapCost)
 			if len(slots) == 0 {
 				continue
 			}

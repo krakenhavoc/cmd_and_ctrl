@@ -152,7 +152,7 @@ func (g *Game) taxBatchWhyLocked(items []*StackItem) (why triggerOrderWhy, isTax
 		emits[EventCounterSpell] = true
 		emits[EventZoneMove] = true
 	}
-	if card, kind, reacts := g.reactorLocked(emits, entries, lives, drawers, batchCounters{unknown: true}, nil); reacts {
+	if card, kind, reacts := g.reactorLocked(emits, entries, lives, drawers, batchCounters{unknown: true}, batchDealers{unknown: true}, nil); reacts {
 		return triggerOrderWhy{reason: TriggerOrderReasonReactor, card: card, event: kind}, true
 	}
 	if g.writtenObjectsRippleLocked(guarded) {

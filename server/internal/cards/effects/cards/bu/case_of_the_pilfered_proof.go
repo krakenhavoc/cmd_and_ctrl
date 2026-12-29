@@ -37,9 +37,10 @@ func init() {
 		Name:         "Case of the Pilfered Proof",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.OnAny([]game.EventKind{game.EventETB, game.EventTurnedFaceUp}, pilferedProofDetectiveArrived,
+			// #10025: it sees only a Detective you control entering, as data.
+			effects.WithEntrySubtypes(effects.OnAny([]game.EventKind{game.EventETB, game.EventTurnedFaceUp}, pilferedProofDetectiveArrived,
 				"Case of the Pilfered Proof — put a +1/+1 counter on that Detective",
-				effects.PutPlusOneCounterOnEventCreature),
+				effects.PutPlusOneCounterOnEventCreature), true, "Detective"),
 			effects.ToSolve("Case of the Pilfered Proof — to solve: you control three or more Detectives", youControlThreeOrMoreDetectives),
 		},
 		Replacements: []game.ReplacementEffect{{

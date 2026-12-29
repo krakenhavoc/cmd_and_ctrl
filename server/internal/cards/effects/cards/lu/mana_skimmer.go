@@ -25,10 +25,11 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{{
-			Watches:   []game.EventKind{game.EventDealDamage},
-			AppliesTo: effects.ThisDealtDamageToAPlayer,
-			Key:       "Mana Skimmer — tap target land that player controls; it doesn't untap during its controller's next untap step",
-			Targets:   effects.ControlledByThatPlayer(effects.TargetPermanent("target land that player controls", effects.Land())),
+			Watches:     []game.EventKind{game.EventDealDamage},
+			AppliesTo:   effects.ThisDealtDamageToAPlayer,
+			Key:         "Mana Skimmer — tap target land that player controls; it doesn't untap during its controller's next untap step",
+			DamageWatch: game.DamageWatch{BySelf: true},
+			Targets:     effects.ControlledByThatPlayer(effects.TargetPermanent("target land that player controls", effects.Land())),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
 				return effects.TapAndFreeze{Targets: effects.HoldTargetIDs(ctx), Label: "Mana Skimmer — it doesn't untap during its controller's next untap step"}.Apply(ctx)

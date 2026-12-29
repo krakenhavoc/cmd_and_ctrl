@@ -17,6 +17,9 @@ func bottomColours(t *testing.T, on bool, hand []protocol.CardView) string {
 	t.Helper()
 	cfg := heuristic.DefaultConfig()
 	cfg.OpeningBottomKeepsColours = on
+	// bot312's dual tie-break is the next step; off here, so "off"
+	// is the window as it was.
+	cfg.OpeningBottomKeepsDuals = false
 	in := bottomInputSeat(t, hand, false)
 	return chose(t, in, decide(t, heuristic.NewWithConfig(cfg), in))
 }
