@@ -43,9 +43,8 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Static:       []game.StaticAbility{effects.PumpAttached(1, -1)},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-				return effects.EquippedCreatureDied(ev, source)
-			}, "Skullclamp — draw two cards", effects.Do(effects.DrawCards{N: 2})),
+			// #10017: a creature-only death watch (game.LeaveWatch).
+			effects.WheneverEquippedCreatureDies("Skullclamp — draw two cards", effects.Do(effects.DrawCards{N: 2})),
 		},
 		Activated: []effects.ActivatedAbility{
 			effects.EquipAbility("{1}"),

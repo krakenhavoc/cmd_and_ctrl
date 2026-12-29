@@ -26,9 +26,10 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.Mentor("Tributary Instructor — mentor"),
-			effects.TriggerWithPurpose(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, ch game.Characteristic, g *game.Game) bool {
+			// #10017: a creature dying only (game.LeaveWatch).
+			effects.TriggerWithPurpose(effects.WatchingCreaturesLeave(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, ch game.Characteristic, g *game.Game) bool {
 				return effects.ACreatureYouControlDied(ev, source, ch, g) && g.LastKnownCountersForEffect(ev.CardID)[game.CounterPlusOne] > 0
-			}, "Tributary Instructor — draw a card", effects.Do(effects.DrawCards{N: 1})), game.Purpose{DeathPayoff: true}),
+			}, "Tributary Instructor — draw a card", effects.Do(effects.DrawCards{N: 1}))), game.Purpose{DeathPayoff: true}),
 		},
 	})
 }

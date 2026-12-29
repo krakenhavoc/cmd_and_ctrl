@@ -47,6 +47,18 @@ func TestLeaveWatchRowsMatchOnlyTheirFilter(t *testing.T) {
 		t.Fatal("TestMain did not capture the production catalog keys")
 	}
 	seen, matched := 0, 0
+	// The row is asked from inside a real exit, while the engine still
+	// knows the permanent as it last existed. One probe reads whichever
+	// row is under test.
+	var probe func(ev game.Event, source *game.Card, ch game.Characteristic, g *game.Game)
+	effectstest.RegisterForTest(t, effects.Spec{OracleID: leaveProbe8617, Name: "Leave Probe", Triggered: []game.TriggeredAbility{
+		effects.On(game.EventLTB, func(ev game.Event, source *game.Card, ch game.Characteristic, g *game.Game) bool {
+			if probe != nil {
+				probe(ev, source, ch, g)
+			}
+			return false
+		}, "Leave Probe", effects.Do(effects.GainLife{Amount: 1})),
+	}})
 	for _, key := range effectstest.ProductionDefKeys {
 		d := effects.Defs[key]
 		if d == nil {
@@ -61,15 +73,10 @@ func TestLeaveWatchRowsMatchOnlyTheirFilter(t *testing.T) {
 				t.Errorf("%s row %d: a leave watch with no AppliesTo matches everything", key, i)
 				continue
 			}
-			// The row is asked from inside a real exit, while the engine
-			// still knows the permanent as it last existed.
 			saw, got := false, false
-			effectstest.RegisterForTest(t, effects.Spec{OracleID: leaveProbe8617, Name: "Leave Probe", Triggered: []game.TriggeredAbility{
-				effects.On(game.EventLTB, func(ev game.Event, source *game.Card, ch game.Characteristic, g *game.Game) bool {
-					saw, got = true, r.AppliesTo(ev, source, ch, g)
-					return false
-				}, "Leave Probe", effects.Do(effects.GainLife{Amount: 1})),
-			}})
+			probe = func(ev game.Event, source *game.Card, ch game.Characteristic, g *game.Game) {
+				saw, got = true, r.AppliesTo(ev, source, ch, g)
+			}
 			for _, exile := range []bool{false, true} {
 				for _, typeLine := range []string{"Enchantment", "Artifact", "Creature — Bear"} {
 					g := effectstest.NewCatalogGame(t)
@@ -105,8 +112,10 @@ func TestLeaveWatchRowsMatchOnlyTheirFilter(t *testing.T) {
 			}
 		}
 	}
-	if seen == 0 {
-		t.Fatal("no leave watch in the catalog: the probe reads the wrong registry")
+	t.Logf("%d rows declare a creature leave watch, %d matched a creature leaving", seen, matched)
+	// #10017: the registry's "a creature dies" rows and the card files'.
+	if seen < 70 {
+		t.Fatalf("%d creature leave watches in the catalog, want the registry's and the card files'", seen)
 	}
 	if matched == 0 {
 		t.Fatal("no leave-watch row matched a creature with a coin counter dying: the probe's events are wrong")

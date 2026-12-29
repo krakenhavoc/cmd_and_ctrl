@@ -43,6 +43,9 @@ func init() {
 		Static: []game.StaticAbility{{
 			Label: "Isn't a creature unless you control three or more permanents you don't own.",
 			Layer: game.Layer4Type,
+			// #10017: it types only Arvinox, so the trigger-order check
+			// knows it makes no other permanent a creature.
+			SelfOnly: true,
 			AppliesTo: func(target *game.Card, g *game.Game, source *game.Card) bool {
 				return target.InstanceID == source.InstanceID &&
 					effects.PermanentsYouControlButDontOwn(g, source.Controller) < 3
