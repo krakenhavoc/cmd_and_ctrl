@@ -27,13 +27,13 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.CombatDamageOnly(effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				if !effects.CombatDamageToPlayerBy(ev, source.Controller, g) {
 					return false
 				}
 				dealer, ok := g.LookupCardForEffect(ev.Source)
 				return ok && dealer.IsArtifact()
-			}, "Research Thief — draw a card", effects.Do(effects.DrawCards{N: 1})),
+			}, "Research Thief — draw a card", effects.Do(effects.DrawCards{N: 1}))),
 		},
 	})
 }
