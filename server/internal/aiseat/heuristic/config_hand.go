@@ -238,6 +238,12 @@ type HandConfig struct {
 	// plays by the end of its next turn loses DiscardLandFloor when those
 	// cast everything it holds. Off (the zero value) reads none of them.
 	DiscardSeesDeadCards bool
+	// SpareRampSeesLandTutors reads DiscardSeesDeadCards' spare ramp for a
+	// spell that also puts a land into the hand (Cultivate, Kodama's
+	// Reach): the land to hand is ramp past the need too (#9965,
+	// spare_land_tutor.go). Off (the baseline) such a spell is priced
+	// by its mana value however many sources the bot has.
+	SpareRampSeesLandTutors bool
 	// DiscardSeesGains prices a discard the bot picks by what it gets
 	// (#7242, discard_gains.go): the extra card Lord Windgrace's +2 draws
 	// for a land, a land it can still play or return from its graveyard,
@@ -655,6 +661,8 @@ func handDefaults(c *HandConfig) {
 	c.DiscardKeepsLastLand = true
 	// #7242: and a dead spell, spare ramp and a land with no drop.
 	c.DiscardSeesDeadCards = true
+	// #9965: a spare Cultivate.
+	c.SpareRampSeesLandTutors = true
 	// #6768: a flashback cheaper than the hand cast saves its mana.
 	c.DiscardSeesCheapFlashback = true
 	// #7242: and what the discard gets.
@@ -783,6 +791,7 @@ func handBaseline(c *HandConfig) {
 	c.DiscardColorGapWeighs = false
 	c.DiscardKeepsLastLand = false
 	c.DiscardSeesDeadCards = false
+	c.SpareRampSeesLandTutors = false
 	c.DiscardSeesDeadSacrifices = false
 	c.DiscardSeesGains = false
 	c.DiscardCostSeesGains = false
