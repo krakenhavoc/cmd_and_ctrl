@@ -69,19 +69,3 @@ func (g *Game) finalityCounterExilesLocked(ev *ReplacementEvent) bool {
 	c := findBattlefieldCard(g, ev.CardID)
 	return c != nil && c.Counters[CounterFinality] > 0
 }
-
-// anyFinalityCounterLocked reports whether any permanent has a finality
-// counter on it: the only board on which CR 122.1h's effect can apply.
-//
-// Caller must hold g.mu.
-func (g *Game) anyFinalityCounterLocked() bool {
-	if g.Battlefield == nil {
-		return false
-	}
-	for i := range g.Battlefield.Cards {
-		if g.Battlefield.Cards[i].Counters[CounterFinality] > 0 {
-			return true
-		}
-	}
-	return false
-}

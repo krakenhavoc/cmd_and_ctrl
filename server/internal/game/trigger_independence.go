@@ -2562,8 +2562,8 @@ func (g *Game) triggerOrderConflictLocked(items []*StackItem) triggerOrderWhy {
 		emits[EventCounterPlaced] = true
 		counters.unknown = true
 	}
-	if card, kind, reacts := g.reactorLocked(emits, entries, lives, drawers, counters, dealers, induced); reacts {
-		return triggerOrderWhy{reason: TriggerOrderReasonReactor, card: card, event: kind}
+	if who, kind, reacts := g.reactorLocked(emits, entries, lives, drawers, counters, dealers, induced); reacts {
+		return who.why(kind)
 	}
 	// A token the batch creates with a keyword trigger that watches an
 	// event the batch causes (evolve watches entering) reacts to the
@@ -7031,7 +7031,7 @@ var knownBuiltinReplacementLabels = map[string]bool{
 //     (miracleDrawsSetAsideLocked).
 //
 // Caller must hold g.mu.
-func (g *Game) reactorLocked(emits map[EventKind]bool, entries batchEntries, lives batchLives, drawers batchDraws, counters batchCounters, dealers batchDealers, induced map[inducedRow]bool) (card string, kind EventKind, reacts bool) {
+func (g *Game) reactorLocked(emits map[EventKind]bool, entries batchEntries, lives batchLives, drawers batchDraws, counters batchCounters, dealers batchDealers, induced map[inducedRow]bool) (who reactorName, kind EventKind, reacts bool) {
 	watches := func(kinds []EventKind) (EventKind, bool) {
 		for _, k := range kinds {
 			if emits[k] {
@@ -7121,7 +7121,7 @@ func (g *Game) reactorLocked(emits map[EventKind]bool, entries batchEntries, liv
 					if sacrificeWatchSetAside(t, emits, entries) {
 						continue
 					}
-					return whyCardName(*c), k, true
+					return reactorName{card: whyCardName(*c)}, k, true
 				}
 			}
 			if CatalogReplacements == nil {
@@ -7152,7 +7152,7 @@ func (g *Game) reactorLocked(emits map[EventKind]bool, entries batchEntries, liv
 				}
 				k, ok := watches(r.Watches)
 				if len(r.Watches) == 0 || ok {
-					return whyCardName(*c), k, true
+					return reactorName{card: whyCardName(*c)}, k, true
 				}
 			}
 		}
@@ -7164,7 +7164,7 @@ func (g *Game) reactorLocked(emits map[EventKind]bool, entries batchEntries, liv
 					if triggerZones.declares(CatalogKey(z.Cards[i])) && declaredZoneRowWatches(z.Cards[i], zk, k, counters) &&
 						!g.zoneEntryWatchSetAsideLocked(z.Cards[i], zk, k, emits, entries, &typesChange) &&
 						!g.miracleInHandSetAsideLocked(z.Cards[i], zk, k, emits, drawers) {
-						return whyCardName(z.Cards[i]), k, true
+						return reactorName{card: whyCardName(z.Cards[i])}, k, true
 					}
 				}
 			}
@@ -7178,7 +7178,7 @@ func (g *Game) reactorLocked(emits map[EventKind]bool, entries batchEntries, liv
 			for _, r := range CatalogReplacements(catalogAbilityKeyOf(&p.Graveyard.Cards[i])) {
 				k, ok := watches(r.Watches)
 				if r.FromGraveyard && (len(r.Watches) == 0 || ok) {
-					return whyCardName(p.Graveyard.Cards[i]), k, true
+					return reactorName{card: whyCardName(p.Graveyard.Cards[i])}, k, true
 				}
 			}
 		}
@@ -7188,7 +7188,7 @@ func (g *Game) reactorLocked(emits map[EventKind]bool, entries batchEntries, liv
 			continue
 		}
 		if k, ok := watches(dt.On); ok {
-			return "", k, true
+			return reactorName{card: g.whyCardNameLocked(dt.SourceCardID), delayed: true}, k, true
 		}
 	}
 	for i := range g.BuiltinReplacements {
@@ -7198,8 +7198,8 @@ func (g *Game) reactorLocked(emits map[EventKind]bool, entries batchEntries, liv
 			// CR 122.1c's effects apply only to a permanent with a
 			// shield counter on it (#2000, ADR 0173): set aside on a
 			// board with none.
-			if ok && g.anyShieldCounterLocked() {
-				return "", k, true
+			if c := g.firstShieldCounterLocked(); ok && c != nil {
+				return reactorName{card: whyCardName(*c), counter: CounterShield}, k, true
 			}
 			continue
 		}
@@ -7208,13 +7208,13 @@ func (g *Game) reactorLocked(emits map[EventKind]bool, entries batchEntries, liv
 			// finality counter on it (#4575): set aside on a board
 			// with none, and for a batch that can move none of them
 			// (#8508).
-			if ok && g.anyFinalityCounterLocked() && !g.finalityCountersUntouchedLocked(entries) {
-				return "", k, true
+			if c := g.finalityCounterAtRiskLocked(entries); ok && c != nil {
+				return reactorName{card: whyCardName(*c), counter: CounterFinality}, k, true
 			}
 			continue
 		}
 		if !knownBuiltinReplacementLabels[r.Label] && (len(r.Watches) == 0 || ok) {
-			return "", k, true
+			return reactorName{}, k, true
 		}
 	}
 	// CR 702.179d: the active player's speed goes up when an opponent
@@ -7222,12 +7222,12 @@ func (g *Game) reactorLocked(emits map[EventKind]bool, entries batchEntries, liv
 	if emits[EventChangeLife] || emits[EventDealDamage] {
 		if a := g.Turn.ActiveSeat; a >= 0 && a < len(g.Seats) && g.Seats[a] != nil && g.Seats[a].Speed > 0 {
 			if emits[EventChangeLife] {
-				return "", EventChangeLife, true
+				return reactorName{}, EventChangeLife, true
 			}
-			return "", EventDealDamage, true
+			return reactorName{}, EventDealDamage, true
 		}
 	}
-	return "", "", false
+	return reactorName{}, "", false
 }
 
 // zoneEntryWatchSetAsideLocked reports whether every row of the card c,
