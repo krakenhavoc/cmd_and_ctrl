@@ -207,6 +207,15 @@ type TriggerTraits struct {
 	// ordered: like Graveyard, the caller fills it from the view.
 	DrawsOnEmptyHand bool
 	HandEmpty        bool
+	// DiscardsForNothing is a discard its controller must make that
+	// gives nothing for the card: Rotting Regisaur's "discard a card",
+	// Ultimate Green Goblin's "discard a card, then create a Treasure
+	// token" (trig135). With an empty hand it discards nothing, so a draw
+	// before it only gives it a card. A discard its controller may
+	// decline, one that reads what it discarded ("If you discard a
+	// creature card this way", Aether Rift), and one that draws too (a
+	// loot, Shadow of the Goblin's "If you do, draw a card") are not one.
+	DiscardsForNothing bool
 	// CountsOwnHand is an amount its controller's hand sets as the
 	// trigger resolves (CR 608.2h), "you gain 1 life for each card in
 	// your hand" (Sword of War and Peace), so a draw first adds to it.
@@ -764,6 +773,9 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 		t.DiscardsHand = true
 	}
 	t.RefillsHand = has("draw that many") || has("draws that many")
+	t.DiscardsForNothing = t.Discards && !t.Draws && !t.DiscardsHand && !has("may") && !has("this way") &&
+		!has("if you do") && !has("if you discard") && !has("when you discard") && !has("whenever you discard") &&
+		!has("discarded")
 	t.CountsOwnHand = has("for each card in your hand") || has("number of cards in your hand")
 	t.CountsOpponentHand = !has("each player") && (has("number of cards in their hand") ||
 		has("number of cards in that player's hand") || has("for each card in that player's hand") ||
@@ -3084,7 +3096,20 @@ var triggerOrderRules = []triggerOrderRule{
 			// #7661: Flubs, the Fool draws only while the hand is empty.
 			return 0
 		}
+		if b.DiscardsForNothing && b.HandEmpty {
+			// trig135: with no cards in hand, Rotting Regisaur's discard
+			// would take the card a draw first gives it.
+			return 0
+		}
 		return b2f(a.Draws && (b.Discards || b.LandFromHand))
+	}},
+	{"a discard before your draws while your hand is empty", func(a, b TriggerTraits, _ int) float64 {
+		// trig135: with no cards in hand, Rotting Regisaur's "discard a
+		// card" before Phyrexian Arena's draw discards nothing, and the
+		// card drawn is kept; the other way round it is discarded. With a
+		// card in hand the draw goes first, as before any discard, for
+		// the wider choice. A loot or a hand discard keeps its place.
+		return b2f(a.DiscardsForNothing && a.HandEmpty && b.Draws && !b.DiscardsHand && (!b.Discards || b.DrawsOnEmptyHand))
 	}},
 	{"a draw that needs an empty hand before your other draws", func(a, b TriggerTraits, _ int) float64 {
 		// #7661: with no cards in hand, Flubs, the Fool's "draw a card if
@@ -3567,6 +3592,19 @@ var triggerOrderRules = []triggerOrderRule{
 		// (#7580: Doomed Dissenter's Zombie before Fleshbag Marauder).
 		maker := a.MakesTokens && !a.TokensForOthers && !a.SacrificesChosen && !a.CountsDeaths && !a.CountsGraveyard
 		return b2f(maker && b.SacrificesChosen)
+	}},
+	{"a sacrifice of your choice before your forced sacrifice", func(a, b TriggerTraits, _ int) float64 {
+		// trig135: Promise of Aclazotz's "you may sacrifice a non-Demon
+		// creature. If you do, populate" before Encore's "sacrifice the
+		// tokens" at the same end step (lcc-blood-rites, seeds 13513600–607).
+		// The forced sacrifice takes its creatures either way, so the
+		// choice first can spend one of them, and populate can still copy
+		// one; after it, the choice must spend a creature that would have
+		// lived. A choice that counts deaths or the graveyard the forced
+		// sacrifice feeds keeps its place, as does a batch where either
+		// trigger is both.
+		choice := a.SacrificesChosen && !a.SacrificesOwn && !a.CountsDeaths && !a.CountsGraveyard
+		return b2f(choice && b.SacrificesOwn && !b.SacrificesChosen)
 	}},
 	{"your exiled cards back before a sacrifice of your choice", func(a, b TriggerTraits, _ int) float64 {
 		// #7403: Ghostway's "return the exiled creatures" before Birthing
