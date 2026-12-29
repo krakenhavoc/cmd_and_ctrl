@@ -19,10 +19,18 @@ type CreaturesYouControlGainUntilEOT struct {
 	// Keywords are canonical lowercase tokens, as GrantKeywordUntilEOT's.
 	Keywords []string
 	Label    string
+	// Others leaves the item's source out: "other creatures you control
+	// gain ..." (Rumbleweed, #9903). The footprint is the same: it
+	// declares the source keyworded too, which can only ask more.
+	Others bool
 }
 
 func (s CreaturesYouControlGainUntilEOT) Apply(ctx *Context) error {
-	return GrantKeywordUntilEOT{Match: And(Creature(), YouControl()), Keywords: s.Keywords, Label: s.Label}.Apply(ctx)
+	match := And(Creature(), YouControl())
+	if s.Others {
+		match = And(match, OtherThan(ctx.Source()))
+	}
+	return GrantKeywordUntilEOT{Match: match, Keywords: s.Keywords, Label: s.Label}.Apply(ctx)
 }
 
 // Footprint: a keyword grant to the controller's creatures; a row with no

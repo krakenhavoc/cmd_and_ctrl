@@ -124,6 +124,11 @@ func keywordBlindSteps(steps []FootprintStep) bool {
 			}
 		case FootprintLoseLife, FootprintLoseLifeEachOpponent, FootprintDraw, FootprintDrawEachPlayer, FootprintScry,
 			FootprintEnergy, FootprintCreateToken, FootprintInvestigate, FootprintMonarch:
+		case FootprintCondition:
+			// A name check reads no keyword (Guardian Project, #9901).
+			if s.Cond != FootprintCondEnteredNameUnshared {
+				return false
+			}
 		default:
 			if !keywordTieSteps(steps[i : i+1]) {
 				return false

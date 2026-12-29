@@ -49,6 +49,10 @@ func init() {
 			Layer:          game.Layer6Ability,
 			Label:          "Creatures you control have trample.",
 			GrantsKeywords: []string{"trample"}, // #7498, ADR 0242
+			// #9903: it applies by type and controller and gives trample,
+			// reading no keyword, so a batch that grants keywords beside it
+			// (Rumbleweed's trample) isn't left asking.
+			KeywordBlind: true,
 			AppliesTo: func(target *game.Card, _ *game.Game, source *game.Card) bool {
 				return target.IsCreature() && target.Controller == source.Controller
 			},
