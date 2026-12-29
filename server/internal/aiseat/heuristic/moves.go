@@ -2272,6 +2272,12 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 			v += sv
 			finisherWhy += why
 		}
+		// #9876 (sweep_breaks_kill.go): nor one in its own combat that
+		// kills an attacker its declared kill needs.
+		if bc, why := p.sweepBreaksKillCost(st, ps.sweeps, cp.XValue, ps.sweepSpares); bc > 0 {
+			v -= bc
+			finisherWhy += why
+		}
 		// #6699 (own_sweep_drains.go): and what they drain for the bot.
 		if len(ps.sweeps) > 0 {
 			dv, why := p.ownSweepDrainValue(st, ps.sweeps, cp.XValue, ps.sweepSpares)
@@ -2309,6 +2315,11 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		// #8414 (empty_cast.go): an "up to" spell cast with no target.
 		if untargetedEmptyCast(p.cfg, card, cp) {
 			return emptyReturnValue, "cast declined: with no target it does nothing"
+		}
+		// #9783 (x_bound_cast.go): the X past what its targets' mana
+		// values need.
+		if !p.purposePriced(ps) {
+			v -= p.boundXWaste(card, cp)
 		}
 		// #8012 (own_return_value.go): and the creatures it returns.
 		if rv, ok := p.ownReturnCreaturesValue(st, card); ok && rv != 0 {
@@ -2902,6 +2913,9 @@ func (st *state) targetsValue(cfg Config, targets []targetRef) float64 {
 				// ADR 0057 Decision 6: nothing finishes a seat that
 				// can't lose to its life total, so no finishing bonus
 				// and no danger premium — just the base damage value.
+			case st.starSparesFace(cfg, t.ID):
+				// #9869 (star_ally_face.go): nor a Star ally of
+				// convenience, whose departure wins the bot nothing.
 			case e.Life <= cfg.FinishLife:
 				// The bot cannot read how much damage the spell
 				// deals — no oracle text reaches a policy — so this
@@ -3092,6 +3106,10 @@ func (st *state) cardTargetValue(cfg Config, id string) float64 {
 // the table's biggest threat is worth hitting more than the seat
 // that has done nothing all game. Returns 1 for a non-leader.
 func (st *state) leaderBoost(cfg Config, seat string) float64 {
+	if b, ok := st.teamDuelBoost(cfg, seat); ok {
+		// #9871 (team_duel_boost.go): a 2HG team is one opponent.
+		return b
+	}
 	if seat == st.leader && seat != st.me {
 		return cfg.LeaderBoost
 	}

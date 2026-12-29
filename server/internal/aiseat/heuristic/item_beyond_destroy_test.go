@@ -14,7 +14,8 @@ import (
 const castManeuver = "Cast Flawless Maneuver"
 
 func itemRemovalOff() *heuristic.Policy {
-	return withConfig(func(c *heuristic.Config) { c.ThreatReadsItemRemoval = false })
+	// IndestructibleReadsItemText (#9886) reads the same trigger's text.
+	return withConfig(func(c *heuristic.Config) { c.ThreatReadsItemRemoval, c.IndestructibleReadsItemText = false, false })
 }
 
 func maneuverBoard() []protocol.CardView {
@@ -61,11 +62,15 @@ func TestIndestructibleShieldDoesNotAnswerAnExileTrigger(t *testing.T) {
 		t.Errorf("under Bronzebeak Foragers' exile chose %q, want the shield kept", got)
 	}
 	// The same trigger from a card that declares no exile is read as a
-	// destroy, and the shield still answers it.
+	// destroy by its declarations, and the shield still answers it there;
+	// its text says exile, which IndestructibleReadsItemText (#9886) reads.
 	v = foragerWindow(t, false)
 	in = input(0, v, passMove(0), castMove(t, 0, cardID(20), castManeuver))
-	if got := chose(t, in, decide(t, heuristic.New(), in)); got != castManeuver {
+	if got := chose(t, in, decide(t, itemTextOff(), in)); got != castManeuver {
 		t.Errorf("under an undeclared trigger chose %q, want the shield cast", got)
+	}
+	if got := chose(t, in, decide(t, heuristic.New(), in)); got != "Pass priority" {
+		t.Errorf("under an undeclared exile trigger chose %q, want the shield kept by its text", got)
 	}
 }
 

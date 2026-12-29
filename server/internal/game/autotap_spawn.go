@@ -211,7 +211,7 @@ func (g *Game) keepsColorlessCardsLocked(controller uuid.UUID, plan, alt tapPlan
 	if len(held) == 0 {
 		return true
 	}
-	j := &heldJudge{g: g, wish: wish, controller: controller, held: held, lands: landDropColors(g, controller), base: excluded,
+	j := &heldJudge{g: g, wish: wish, controller: controller, held: held, lands: wish.landDropColors(g, controller), base: excluded,
 		sources: heldSourceMemo(g, wish)}
 	was, _ := j.judge(plan, sources)
 	now, _ := j.judge(alt, sources)

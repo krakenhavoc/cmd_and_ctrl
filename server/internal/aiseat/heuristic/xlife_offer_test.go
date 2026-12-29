@@ -71,6 +71,7 @@ func TestTheDelugeIsCastAtTheSmallestXThatDoesTheJob(t *testing.T) {
 	off.OfferXLifeSteps = false
 	off.PriceCastEdictX = false    // and #8951's, the hook's third
 	off.PriceCycledPayoffs = false // and #8753's, its fourth
+	off.PriceBoundX = false        // and #9783's, its fifth
 	// #8259: the hook also serves StealAtCheapestX, so with this switch
 	// alone off it is there and names nothing for the Deluge.
 	if offer := heuristic.NewWithConfig(off).XOffer(input(0, v)); offer == nil || offer(uuid.MustParse(cardID(1)), 1, 33) != nil {

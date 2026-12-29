@@ -196,7 +196,7 @@ func (st *state) threatsTo(c *protocol.CardView, conf float64) (threats, bool) {
 					if it.Kind == "spell" && card != nil && card.Purpose != nil && card.Purpose.RemovesByExile && st.exileRemovalKnown {
 						t.beyondDestroy = true
 					}
-					if st.itemBeyondDestroy(it, ref.Slot, ref.Mode, card) {
+					if st.itemBeyondDestroy(it, ref.Slot, ref.Mode, card) || st.itemTextBeyondDestroy(it) {
 						// #8196 (item_beyond_destroy.go): a trigger's, an
 						// activation's or a mode's exile or bounce.
 						t.beyondDestroy = true
@@ -567,6 +567,11 @@ func (p *Policy) valueWaits(st *state, src *protocol.CardView, row *protocol.Act
 	// #7303 (doomed_tap.go): a row that taps a source the stack is
 	// about to destroy has nothing to wait for.
 	if p.doomedTapRow(st, src, row) {
+		return false
+	}
+	// trig134 (fetch_before_scry.go): a fetch resolves before the bot's
+	// own scry, so it does not wait for it.
+	if p.fetchRowBeforeOwnScry(st, src, row) {
 		return false
 	}
 	for _, ids := range [][]string{cp.SacrificeIDs, cp.ExilePermanentIDs} {

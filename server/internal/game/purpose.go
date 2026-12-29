@@ -535,6 +535,12 @@ type Purpose struct {
 	// Calling. Its find grows with X, so the bot weighs this turn's X
 	// against next turn's. Declared on the card only. Not an amount.
 	SearchesForX bool
+	// MoreAtX is N on a spell with {X} in its cost that does more once X
+	// is N or more: "If X is 10 or more, copy each of those spells twice"
+	// (Finale of Promise, #9783). The bot prices an X past what the
+	// spell's targets need as wasted below N, and not from N up. Declared
+	// on the card only. Not an amount.
+	MoreAtX int
 	// EntersReanimates is set on a creature card whose "When this
 	// enters" trigger returns one target card from its controller's
 	// graveyard to the battlefield (#7900): the card types it can return,
@@ -4184,6 +4190,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		EntersTreasuresPer:          cmp.Or(p.EntersTreasuresPer, o.EntersTreasuresPer),
 		SearchesLibrary:             p.SearchesLibrary || o.SearchesLibrary,
 		SearchesForX:                p.SearchesForX || o.SearchesForX,
+		MoreAtX:                     max(p.MoreAtX, o.MoreAtX),
 		EntersReanimates:            cmp.Or(p.EntersReanimates, o.EntersReanimates),
 		EntersReanimatesLosesLife:   p.EntersReanimatesLosesLife || o.EntersReanimatesLosesLife,
 		EntersDestroys:              cmp.Or(p.EntersDestroys, o.EntersDestroys),

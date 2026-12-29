@@ -468,6 +468,14 @@ type LethalConfig struct {
 	// (the baseline and `heuristic-without:ActivatedSweepStopsNextKill`)
 	// only a cast sweep is priced by the lethal attack it stops.
 	ActivatedSweepStopsNextKill bool
+	// SweepKeepsDeclaredKill charges a sweep cast in the bot's own
+	// combat, after its attack is declared and before damage,
+	// LethalBonus for each seat the declared attack kills as the board
+	// stands and no longer kills once the sweep's deaths are gone
+	// (sweep_breaks_kill.go, #9876, data145). Off (the baseline and
+	// `heuristic-without:SweepKeepsDeclaredKill`) such a sweep is priced
+	// by the boards it takes alone.
+	SweepKeepsDeclaredKill bool
 	// DrainBeforeSwing starts a drain kill from the fodder's deaths
 	// alone (creatures with no drain row, not the commander) when it
 	// kills at least one seat and as many as the all-in swing alone,
@@ -625,6 +633,13 @@ type LethalConfig struct {
 	// FinishLife is the life total at or below which the bot treats
 	// "point something at that player" as a kill attempt.
 	FinishLife int
+	// StarSparesAllyFace, with StarAware, pays neither LethalBonus nor
+	// the danger premium for damage or life loss aimed at a Star ally of
+	// convenience, and plans no ping kill at one (star_ally_face.go,
+	// #9869): taking that ally out wins the bot nothing. A racing ally
+	// and every other table are unchanged. On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-without:StarSparesAllyFace`.
+	StarSparesAllyFace bool
 	// PriceTapXHits prices Myr Battlesphere's "tap X untapped Myr you
 	// control" attack pick by the damage and power each tapped Myr adds,
 	// less the blocker it costs (tap_x_hit.go, #7365). Off (the baseline and
@@ -752,6 +767,8 @@ func lethalDefaults(c *LethalConfig) {
 	c.SweepStopsNextKill = true
 	// #8368: and an activated one.
 	c.ActivatedSweepStopsNextKill = true
+	// #9876: and no sweep in its own combat that undoes its declared kill.
+	c.SweepKeepsDeclaredKill = true
 	// #6724: a fodder drain kill comes before the swing.
 	c.DrainBeforeSwing = true
 	// #6610: a drain that wins the game starts at any window.
@@ -807,6 +824,8 @@ func lethalDefaults(c *LethalConfig) {
 	c.CommanderTrackThreat = 0.75
 	c.LethalBonus = 25.00
 	c.FinishLife = 3
+	// #9869: no finishing premium at a Star ally of convenience.
+	c.StarSparesAllyFace = true
 	// #7365: Myr Battlesphere taps its Myr for the damage.
 	c.PriceTapXHits = true
 	// #6724: an enchantment that gives the team menace makes the kill.
@@ -887,6 +906,7 @@ func lethalBaseline(c *LethalConfig) {
 	c.AltWinMetFloor = 0
 	c.SweepStopsNextKill = false
 	c.ActivatedSweepStopsNextKill = false
+	c.SweepKeepsDeclaredKill = false
 	c.DrainBeforeSwing = false
 	c.DrainWinsNow = false
 	c.DamageByKills = false
@@ -905,4 +925,5 @@ func lethalBaseline(c *LethalConfig) {
 	c.PriceTapXHits = false
 	c.KillCountsStandingGrants = false
 	c.KillLineTracks = false
+	c.StarSparesAllyFace = false
 }
