@@ -41,12 +41,14 @@ func init() {
 			// artifact creatures connect with.
 			effects.TriggerWithPurpose(effects.On(game.EventBeginUpkeep, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return ev.Actor == source.Controller && effects.B03ArtifactsControlled(g, source.Controller) > 0
-			}, "Thopter Spy Network — create a 1/1 Thopter", func(g *game.Game, item *game.StackItem) error {
-				if effects.B03ArtifactsControlled(g, item.Controller) == 0 {
-					return nil
-				}
-				return effects.CreateToken{Controller: item.Controller, Template: effects.TokenCard("1/1 colorless Thopter artifact with flying"), N: 1}.Apply(effects.NewContext(g, item))
-			}), game.Purpose{Fires: game.FiresYourUpkeep, Tokens: 1, CreatureTokens: 1}),
+			}, "Thopter Spy Network — create a 1/1 Thopter", effects.Do(effects.If{
+				// #10049: the intervening "if" re-checked as it resolves,
+				// declared, so the row has a footprint.
+				Cond: effects.CondBoard{Name: "you control an artifact", Test: func(ctx *effects.Context) bool {
+					return effects.B03ArtifactsControlled(ctx.Game, ctx.Controller()) > 0
+				}},
+				Then: []effects.Applier{effects.CreateToken{Template: effects.TokenCard("1/1 colorless Thopter artifact with flying"), N: 1}},
+			})), game.Purpose{Fires: game.FiresYourUpkeep, Tokens: 1, CreatureTokens: 1}),
 			effects.TriggerWithPurpose(effects.WheneverOneOrMoreCreaturesYouControlDealCombatDamageToAPlayer(effects.Artifact(),
 				"Thopter Spy Network — draw a card", effects.Do(effects.DrawCards{N: 1})),
 				game.Purpose{Fires: game.FiresCombatDamageToPlayer, Draws: 1}),

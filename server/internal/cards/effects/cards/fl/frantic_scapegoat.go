@@ -40,9 +40,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"haste"},
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisEnters("Frantic Scapegoat — suspect it", func(g *game.Game, item *game.StackItem) error {
-				return effects.Suspect{Target: item.SourceCardID}.Apply(effects.NewContext(g, item))
-			}),
+			effects.WhenThisEnters("Frantic Scapegoat — suspect it", effects.Do(effects.SuspectThis{})),
 			effects.OncePerBatch(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				c, ok := effects.EnteredUnderYourControl(ev, source, g, true)
 				return ok && c.IsCreature() && source.Suspected

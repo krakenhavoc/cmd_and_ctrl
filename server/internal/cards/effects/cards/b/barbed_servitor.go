@@ -37,9 +37,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"indestructible"},
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisEnters("Barbed Servitor — suspect it", func(g *game.Game, item *game.StackItem) error {
-				return effects.Suspect{Target: item.SourceCardID}.Apply(effects.NewContext(g, item))
-			}),
+			effects.WhenThisEnters("Barbed Servitor — suspect it", effects.Do(effects.SuspectThis{})),
 			effects.WheneverThisDealsCombatDamageToAPlayer("Barbed Servitor — you draw a card and you lose 1 life", effects.B36DrawAndLoseOne),
 			{
 				Watches:       []game.EventKind{game.EventDealDamage},
