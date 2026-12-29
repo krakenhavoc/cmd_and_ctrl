@@ -58512,7 +58512,8 @@
                   "landfall_payoff": {
                     "tokens": 1
                   }
-                }
+                },
+                "landfall": true
               },
               {
                 "kind": "triggered",
