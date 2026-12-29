@@ -472,6 +472,16 @@ func TestB10EzurisPredationMakesABeastPerOpposingCreatureAndFightsEach(t *testin
 	}
 }
 
+// #10170: the card declares what it removes, an opponents-only damage
+// sweep of 4 (each Beast deals 4 to its creature), so the bot charges it
+// the opponents' death drains as it does any wipe.
+func TestB10EzurisPredationDeclaresItsSweep(t *testing.T) {
+	want := game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 4, OpponentsOnly: true}
+	if got := effectstest.SpecNamed(t, "Ezuri's Predation").Purpose.Sweep; got != want {
+		t.Errorf("Ezuri's Predation's sweep = %+v, want %+v", got, want)
+	}
+}
+
 func TestB10EzurisPredationDoesNothingWithNoOpposingCreatures(t *testing.T) {
 	g := effectstest.NewCatalogGame(t)
 	me := g.Seats[0]
