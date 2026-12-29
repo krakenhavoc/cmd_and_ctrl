@@ -163,6 +163,11 @@ func (p *Policy) valueBeforePunish(st *state, m legal.Move) (float64, string) {
 		c -= x
 		reason += " (leaves the planeswalker in reach)"
 	}
+	// #10065 (own_pick_counter_row.go): a -1/-1 counter does not pay for
+	// destroying the team's own permanent.
+	if ov, ok := p.ownPickCounterRowValue(st, m); ok && ov < v+c {
+		return ov, "destroys the team's own permanent for a -1/-1 counter"
+	}
 	return v + c, reason
 }
 
