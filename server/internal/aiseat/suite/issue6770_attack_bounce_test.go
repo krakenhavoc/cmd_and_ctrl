@@ -14,7 +14,9 @@ import (
 // twenty-odd creatures, most of them tokens. That board cannot kill the
 // bot, but Aetherize returns it whoever it attacks, so the mana stays open
 // and Fact or Fiction waits for the end step. Without the switch the hold
-// needs a lethal attack and the draw is cast now.
+// needs a lethal attack and the draw is cast now, unless
+// Config.EndStepDrawKeepsAnswers (#9911) holds it: Fact or Fiction would
+// leave too little mana for Aetherize, so either switch alone keeps it.
 func TestAetherizeIsHeldOverFactOrFiction(t *testing.T) {
 	var positions []Position
 	for _, p := range loadStrength(t) {
@@ -38,8 +40,14 @@ func TestAetherizeIsHeldOverFactOrFiction(t *testing.T) {
 	cfg := heuristic.DefaultConfig()
 	cfg.AttackBounceSweepsBoard = false
 	for _, r := range Run(ctx, positions, heuristic.NewWithConfig(cfg), RunOptions{}).Results {
+		if r.Outcome != OutcomeAgree {
+			t.Errorf("%s: with only AttackBounceSweepsBoard off, EndStepDrawKeepsAnswers should still hold the draw; chose %q", r.ID, r.Label)
+		}
+	}
+	cfg.EndStepDrawKeepsAnswers = false
+	for _, r := range Run(ctx, positions, heuristic.NewWithConfig(cfg), RunOptions{}).Results {
 		if r.Outcome == OutcomeAgree {
-			t.Errorf("%s: with the switch off it still agrees; it is not what fixes it", r.ID)
+			t.Errorf("%s: with both switches off it still agrees; they are not what fixes it", r.ID)
 		}
 	}
 }
