@@ -10981,3 +10981,45 @@ Fisher's Talent's level-gated rows aren't declared: the conformance probe can't 
   one Treasure and no Squirrel, and the opponent loses 1. Under my own control it still asks and adds a Squirrel.
 
 **Back-out.** Dropping the field from the rows brings the prompts back.
+
+## Amendment 2026-12-29 (hundred and thirty-eighth) — "Do this only once each turn" declares its tally (#9977) · Accepted · S75
+
+The hundred and thirty-first amendment left Nykthos Paragon asking beside Ajani's Pridemate: *"Whenever you gain life,
+you may put that many +1/+1 counters on each creature you control. Do this only once each turn."* Its body was a
+closure that read and wrote a per-turn tally, so no footprint described it.
+
+1. **`FootprintCondOnceEachTurn`.** A condition step: the item's source's controller has not yet taken the item's
+   once-each-turn action this turn (CR 603.2h). The steps after it are what the item does while the tally is unset,
+   and the item writes the tally as it takes them. The tally is the engine's per-object one
+   (`Game.InstructionDoneThisTurn`), keyed on the object the item came from, so only another item of the same row of
+   the same object reads or writes it. The step adds no object read and doesn't set `ownReads`.
+2. **Two items of the row tie** (`onceEachTurnTie`). Two items of one row of one object in a batch ask, as a
+   `condition` reason ("Nykthos Paragon's trigger counts its once-each-turn use as it resolves…"), when their events
+   carry different amounts or either reads its own event. Two that are the same take the same action whichever
+   resolves first, so they don't ask. The tie is read for a mixed batch and for an identical one
+   (`identicalBatchOrderShowsLocked`), which before this skipped two Paragon triggers from gains of 3 and 2.
+3. **A tally already set** makes the item do nothing in every order. The described steps overstate it, which only
+   costs a prompt.
+4. **Plus-counter batches.** `plusCounterOnlyAccess` passes over a `FootprintCondOnceEachTurn` step (doing nothing
+   commutes with anything) and accepts a counter step whose amount is `AmountFromEvent` (read as at least 1). So the
+   Paragon's counters on Ajani's Pridemate commute with the Pridemate's own counter.
+5. **Steps.** `effects.OnceEachTurn{Done, Then}` declares the condition and then each `Then` step.
+   `CounterOnEachCreatureYouControl.ThatMany` is "that many" counters, the event's amount (`AmountFromEvent`). The
+   "you may" stays the row's `OptionalPrompt` (CR 603.5): a "no" never reaches the step and leaves the tally alone,
+   as before. Nykthos Paragon's body is now `Do(OnceEachTurn{…, CounterOnEachCreatureYouControl{ThatMany: true}})`;
+   its `AppliesTo` still reads the tally, so no trigger is made once the counters are down.
+
+No snapshot, wire or closure-field change.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_paragon_9977_test.go`: the Paragon beside Ajani's Pridemate after a gain of 3
+  doesn't ask, and both orders end alike (it asked on develop). Two Paragon triggers from gains of 3 and 2 ask, with
+  or without the Pridemate, and the two orders give different games. Two from gains of 2 and 2 don't ask. A second
+  gain later in the turn makes no trigger.
+- `game/once_each_turn_footprint_test.go`: the step reads nothing else, and the tie table (one item, one size, two
+  sizes, beside another row, two source objects).
+- `effects/tests/ex/footprint_conformance_once_each_turn_9977_test.go`: `OnceEachTurn` and
+  `CounterOnEachCreatureYouControl:that-many`.
+
+**Back-out.** Putting the closure back on Nykthos Paragon brings the prompt back.
