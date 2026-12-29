@@ -225,7 +225,10 @@ type Purpose struct {
 	// empty library cannot spare. A mill paid as a cost is MoveCost.Mill.
 	// An enters trigger that mills its controller declares it too (#8375):
 	// Deadbridge Chant's "When this enchantment enters, mill ten cards." 10,
-	// which a cast sets off.
+	// which a cast sets off. So does a recurring trigger that mills its
+	// controller each turn (#10127): Demonic Covenant's "at the beginning
+	// of your end step, create a 5/5 black Demon ..., then mill two
+	// cards." 2, with Fires your_end_step.
 	SelfMills int
 	// SelfMillsCounted is set when the cards a triggered row mills its
 	// controller are a count taken as it resolves, and names what is

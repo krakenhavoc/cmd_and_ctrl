@@ -175,7 +175,8 @@ type PurposeView struct {
 	UntapGrowsArtifactCreature bool `json:"untap_grows_artifact_creature,omitempty"`
 	// SelfMills: an activated row whose effect mills its controller's own
 	// library that many cards (#7175, Skola Grovedancer), or an enters
-	// trigger that does (#8375, Deadbridge Chant).
+	// trigger that does (#8375, Deadbridge Chant), or an upkeep or end-step
+	// row that does each turn (#10127, Demonic Covenant).
 	SelfMills int `json:"self_mills,omitempty"`
 	// SelfMillsCounted: the cards a self_attacks row mills its controller
 	// are counted as it resolves (#8706): "source_power", The Sabertooth
