@@ -70,7 +70,7 @@ const (
 // whose source is the returned creature as it is by then (its lifelink or
 // deathtouch), and a token whose number or counters are read off the game.
 func foldableDiesReturnEntryStep(s FootprintStep) bool {
-	if s.AmountFromItem || s.AmountFromSubject || s.AmountFromNontokenDeaths || s.AmountFromCastCount || len(s.Options) > 0 ||
+	if s.AmountFromItem || s.AmountFromEvent || s.AmountFromSubject || s.AmountFromNontokenDeaths || s.AmountFromCastCount || len(s.Options) > 0 ||
 		s.TokenAttacking || s.TokenForAttacker || s.TokenPlusOneCounters != 0 || s.TokenCountersFromSpellMV {
 		return false
 	}

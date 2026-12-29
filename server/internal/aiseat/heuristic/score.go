@@ -392,7 +392,58 @@ func isType(c *protocol.CardView, t string) bool {
 // unicode.ToLower, an invalid byte to U+FFFD) into a stack buffer that a
 // type line fits. isCreature and isLand ran this for every card of every state the
 // policy builds, and the lowered copies were 2% of a big board's CPU.
+//
+// An ASCII sub, which every caller passes, is found without lowering s
+// (#9944, perf1): its bytes can only match ASCII bytes of the lowered s,
+// and those are s's own ASCII bytes, lowered, unless s holds one of the
+// runes outside ASCII that lower into it (lowersIntoASCII: İ and the
+// Kelvin sign). Then, and for any other sub, s is lowered as before.
 func containsLowered(s, sub string) bool {
+	if !isASCIIString(sub) || strings.Contains(s, "\u0130") || strings.Contains(s, "\u212A") {
+		return containsLoweredSlow(s, sub)
+	}
+	return containsFoldedASCII(s, sub)
+}
+
+// lowersIntoASCII is every rune outside ASCII that unicode.ToLower makes
+// an ASCII one, the two containsLowered looks for
+// (TestOnlyTwoRunesLowerIntoASCII).
+const lowersIntoASCII = "\u0130\u212A"
+
+func isASCIIString(s string) bool {
+	for i := 0; i < len(s); i++ {
+		if s[i] >= utf8.RuneSelf {
+			return false
+		}
+	}
+	return true
+}
+
+// containsFoldedASCII reports whether sub is in s with s's ASCII capitals
+// lowered: sub's bytes against s's, byte by byte.
+func containsFoldedASCII(s, sub string) bool {
+	n := len(sub)
+	for i := 0; i+n <= len(s); i++ {
+		j := 0
+		for ; j < n; j++ {
+			c := s[i+j]
+			if 'A' <= c && c <= 'Z' {
+				c += 'a' - 'A'
+			}
+			if c != sub[j] {
+				break
+			}
+		}
+		if j == n {
+			return true
+		}
+	}
+	return false
+}
+
+// containsLoweredSlow is containsLowered for any sub: s lowered into a
+// stack buffer, then searched.
+func containsLoweredSlow(s, sub string) bool {
 	var buf [128]byte
 	b := buf[:0]
 	for i := 0; i < len(s); {

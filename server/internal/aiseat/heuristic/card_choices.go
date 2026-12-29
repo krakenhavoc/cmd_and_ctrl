@@ -177,7 +177,10 @@ func (st *state) searchValue(cfg Config, c *protocol.CardView) float64 {
 // With SelfReplacingDiscards on, a nonland card that can turn itself
 // into a card (cycling) is worth less to keep, by the mana a discard
 // spares cycling it (self_replacing.go, #2457).
-func (st *state) handKeepValue(cfg Config, c *protocol.CardView) float64 {
+//
+// handKeepValueNow works it out afresh; handKeepValue (hand_keep_memo.go)
+// remembers it for one state.
+func (st *state) handKeepValueNow(cfg Config, c *protocol.CardView) float64 {
 	if c == nil {
 		return st.cardValue(cfg, c)
 	}

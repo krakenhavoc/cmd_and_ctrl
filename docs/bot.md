@@ -1406,6 +1406,16 @@ source to keep is priced above 0 and above the cheapest source in
 every source. Load refuses a keep label beside an accept list, and one
 naming a source the seat does not have untapped.
 
+A position may carry its seat's own decklist (`own_deck`, #8457): the
+`aiseat.DeckCard` list a table's runner tells an `aiseat.OwnDeckReader`
+policy at its first decision (ADR 0247, amendment 7). `Run` asks such a
+position on its own, after the others, telling the policy the list just
+before and clearing it just after, so nothing else is asked while the
+list is known. Without it the policy is told no deck, so a price that
+reads the own-library model (a tutor's find, a draw's outs) is at its
+floor. `suite harvest` can't fill it in, because decision logs don't
+record the list. `testdata/owndeck` holds the seam's fixture.
+
 Each position also carries `gate`: the policy names for which a miss
 **fails `go test`**. `aiseat/suite`'s own test runs the `heuristic`
 tier over the whole suite on **every CI run** — it is pure computation

@@ -5784,6 +5784,24 @@ squad, soulbond and battlebond build, literals over `AllOf(Self, …)`, and a ba
 Highland Runner and The Gunky Runner also watch the first upkeep, so they set `OwnEntry` instead.
 `TestOwnEntryRowsDeclareEnters` (`cards/coverage`) reads the source and fails on a new one. It has no exceptions.
 
+### Note 2026-12-28 (#9969): the registry sets `OwnEntry` on a literal "enters or …" row
+
+`IsWhenThisEntersRow` reads only rows that watch EventETB alone, so a "whenever ~ enters or attacks" row spelled as a
+literal (`Watches` EventETB beside another kind, `AppliesTo` `effects.Self` or `effects.B06SelfETB`) declared neither
+flag, and once its permanent was in play every token a batch made asked (Skysovereign, Consul Flagship beside a
+Treasure, data151). `classifyEnters` now also sets `OwnEntry` on such a row (`effects.IsWhenThisEntersOrRow`): a `Self`
+condition matches only the row's own object, whatever the event, so its entry half is its own entry, which is what
+`OwnEntry` declares (#8498). 23 catalog rows gain it (Skysovereign, Archon of Cruelty, Sun Titan, Vengeful Ancestor,
+Korvold, five Lae'zels). A row whose condition is a closure is not read, and never loses a flag its card file set.
+`TestEntersRowsMatchOnlyTheirOwnEntry` probes these rows too. Tests:
+`effects/tests/to/trigger_independence_self_enters_or_9969_test.go`.
+
+The same reading covers the two shared "When this enters and at the beginning of your …" conditions,
+`effects.ThisEntersOrYourUpkeep` and `effects.ThisEntersOrYourFirstMain`, whose entry half is `Self` (15 rows:
+Unshakable Tail, Grenzo, Crack in Time, Võx). Stitcher's Supplier, Hazel's Brewmaster and Rendmaw, Creaking Nest, whose
+conditions are closures, set `OwnEntry` in their card files (#9970). The other closure rows #9970 lists still need
+reading one by one. Tests: `effects/tests/to/trigger_independence_enters_or_closures_9970_test.go`.
+
 ## Amendment 2026-12-24 (eighth) — "Whenever you gain life" reacts only to its controller's gain (#7820) · Accepted · S83
 
 ### What was wrong
@@ -7639,6 +7657,53 @@ Visions asked its controller to order its own damage and extra draw on every dra
 
 **Back-out.** Returning nil from `inducedDrawItemsLocked` brings the prompts back.
 
+## Amendment 2026-12-28 (hundred and thirty-second) — a "When this dies" row of a permanent the batch writes, read as an item of the batch (#9121) · Accepted · S75
+
+The hundred and twenty-seventh amendment described blitz's end-step sacrifice, but a blitz batch still asked: the
+blitzed creature's own granted "When this creature dies, draw a card" (CR 702.152a) watches that sacrifice, and the
+reactor rule saw a row watching a permanent the batch writes leave the battlefield. Beside God-Pharaoh's Statue the
+order can't show: the death sets off the draw, which goes on the stack above the items still waiting, and a draw that
+commutes with each of them gives the same game wherever it lands.
+
+### Decision
+
+`inducedOwnDeathItemsLocked` (`game/induced_own_death_9121.go`) reads such a row the way the fifty-eighth amendment
+reads a draw watcher (#8152) and #8553 reads a gain watcher: its item, built as the harvester would build it from a
+death event, is one more item of the batch and is held to the same test as every other. It is read once, since its
+object dies at most once (CR 400.7), and before the draw and gain watchers, so that what it does feeds theirs. The row
+is then set aside by the reactor rule. A row qualifies only when:
+
+1. it fires only on its own death (`tokenRowOnlyOwnDeath`), with no "you may", target, mode, `Build` or intervening
+   "if", and declares a plain footprint;
+2. its permanent is one an item of the batch writes. A permanent no item touches stays `ownDeathSetAsideLocked`'s
+   question (#8572), with the answer it had;
+3. no item of the batch emits an entry or a control change, or returns a card: a permanent that comes back is a new
+   object with the row again, and a controller who changes before the death changes whose item it is (CR 603.3a);
+4. its own item emits no departure, entry or control change.
+
+Anything else keeps the reactor rule's prompt. To be readable, blitz's shared grant (`effects/blitz.go`) now declares
+its draw as `Do(DrawCards{N: 1})` instead of a closure; what it does is unchanged. So a blitzed creature's two dies
+triggers, its own and the draw (Riveteers Requisitioner's Treasure), are now both described and commute: they no longer
+ask either.
+
+No snapshot, wire or closure-field change.
+
+### What still asks, on purpose
+
+- A watcher of the death itself (Zulaport Cutthroat, Blood Artist): the reactor rule, as before.
+- An item that reads the hand the draw adds to, such as an intervening "if you have no cards in hand": the
+  `condition` reason for an "if" checked again as it resolves.
+
+### Tests
+
+- `effects/tests/to/trigger_order_blitz_own_death_9121_test.go`: a blitzed Bear's end step beside God-Pharaoh's Statue
+  doesn't ask and ends with the same game in both orders (always-ask, answered each way), with the drain and the draw
+  both made; beside Zulaport Cutthroat, and beside a described hellbent "if" with an empty hand, it still asks, for
+  those reasons.
+- `effects/tests/av/blitz_cards_test.go`: the blitzed Requisitioner's Treasure and draw settle without a prompt.
+
+**Back-out.** Dropping the `inducedOwnDeathItemsLocked` call in `triggerOrderConflictLocked` brings the prompt back.
+
 ## Amendment 2026-12-26 (fifty-ninth) — ward {N} described by its declared tax (#8342) · Accepted · S75
 
 Ward (`effects.Ward`, `WardGranted`) declared no footprint, so any other trigger of the warded player's on the same
@@ -8295,6 +8360,56 @@ steps were closures, and its row builds its clause from the upkeep's player (`Ta
   -1/-1 counter.
 
 **Back-out.** Restoring the two closures in Persistent Constrictor's file brings the prompts back.
+
+## Amendment 2026-12-28 (hundred and thirty-third) — afflict's "defending player loses N life", and Rafiq's double strike for a lone attacker (#8693) · Accepted · S75
+
+#8693 lists the combat rows the trig97 audit found still undescribed after #8683. One of them is afflict (CR 702.130a,
+"Whenever this creature becomes blocked, defending player loses N life": Frontline Devastator, and Vedalken Ghoul's
+printed twin) and the bodies that reuse it (Neheb, the Eternal, Cyberman Patrol). The row was a closure, so a block
+that set it off beside another described block trigger asked "can't yet compare".
+
+### Decision
+
+`FootprintBlockedDefenderLosesLife` is the loss of one player fixed by the triggering event: the Actor of the item's
+`EventBecomesBlocked`, the attacker's defending player. It is read the way `FootprintUpkeepPlayerLosesLife` (#8536) is,
+and shares its case: another event, a missing Actor or a player who has left the game is refused. It is life loss
+named to no damage source. `effects.AfflictDefenderLoses` is now `Do(TheBlockedDefenderLosesLife{N})`; what it does is
+unchanged.
+
+Rafiq of the Many's "Whenever a creature you control attacks alone, it gains double strike until end of turn"
+(`effects.AlaB1LoneAttackerGains`, also Battlegrace Angel's lifelink) was a closure. It is now
+`Do(TheAttackerGainsUntilEOT{…, Lone: true})`, Frontier Warmonger's step (#8579) on the attacker its event names.
+With `Lone` the step names its keywords, and when every one is a combat-only keyword (`combatOnlyGrantKeywords`) the
+attacker is read as #8089's team grants read their creatures: `keyworded`, not written, and `keywordOne` sets
+`givesKeywords`, so `keywordGrantConflictLocked` still refuses a board that could read a keyword and an item whose steps
+aren't keyword-blind. `keywordTieSteps` accepts the step for such a grant, so it commutes with exalted's pump of the
+same attacker (CR 613.1f and 613.4c: a layer-6 and a layer-7c record, neither read between them). Warmonger's own
+rows don't set `Lone` and are read as before.
+
+No snapshot, wire or closure-field change.
+
+### What still asks, on purpose
+
+- An item whose "if" reads that player's life the loss can turn (`condition`), and everything the loss already ties
+  with (a gain for the same player, a player it can take out of the game beside items that touch them).
+- Battlegrace Angel's lifelink beside its exalted: lifelink is read by damage a step deals, so it is not combat-only
+  and the grant still writes the attacker.
+- The other rows of #8693 (myriad, tokens entering attacking, rampage, flanking, the other becomes-blocked closures)
+  are not described here.
+
+### Tests
+
+- `effects/tests/to/trigger_order_afflict_8693_test.go`: two afflicts on one block, and afflict beside Kitsune
+  Blademaster's or Numai Outcast's pump, don't ask (each asked on develop) and the defending player loses the sum; the
+  step is refused off a becomes-blocked event or without a defender; beside a described "if an opponent has 3 or more
+  life" with the defender at 3 it still asks, for that reason.
+- `effects/tests/to/trigger_order_lone_attacker_8693_test.go`: a lone attacker under Rafiq, alone and beside Sigiled
+  Behemoth's exalted, doesn't ask and ends the same in both orders with double strike and each +1/+1 (it asked on
+  develop); Battlegrace Angel still asks ("both change").
+- `effects/tests/ex/footprint_conformance_test.go`: conformance cases for `TheBlockedDefenderLosesLife` and a `Lone`
+  `TheAttackerGainsUntilEOT`.
+
+**Back-out.** Restoring the closures in `AfflictDefenderLoses` and `AlaB1LoneAttackerGains` brings the prompts back.
 
 ## Amendment 2026-12-26 (seventy-eighth) — an entry-counter replacement is not a reactor (#8535) · Accepted · S75
 
@@ -10541,14 +10656,15 @@ No snapshot, wire or closure-field change; the two test accessors are functions.
 ### What still asks, on purpose
 
 - A blitzed creature's own granted "when this creature dies, draw a card" reacts to the sacrifice, so a blitz batch
-  still asks, now as a reactor ("Bear watches permanents leaving the battlefield") rather than as undescribed.
+  still asks, now as a reactor ("Bear watches permanents leaving the battlefield") rather than as undescribed. (The
+  hundred and twenty-ninth amendment, #9121, reads that draw as an item of the batch.)
 - A watcher of the sacrifice (Zulaport Cutthroat), and an intervening "if" that counts the creature (Platoon Dispenser).
 - `warp/exile`, which also grants a cast permission and emits `EventWarpExiled`, is not declared.
 
 ### Tests
 
 - `effects/tests/to/trigger_order_delayed_epoch_trig117_test.go`: a dashed Treetop Ambusher beside God-Pharaoh's
-  Statue doesn't ask and goes back to hand; a blitzed Bear asks for its own draw; Zulaport and Platoon Dispenser still ask.
+  Statue doesn't ask and goes back to hand; Zulaport and Platoon Dispenser still ask.
 - `effects/tests/to/trigger_order_upkeep_draw_trig117_test.go`: the Bauble's draw beside Bitterblossom, and beside a
   second delayed draw, doesn't ask; at 1 life or with an empty library it still asks (a player can leave the game).
 - `effects/tests/ex/footprint_conformance_delayed_test.go` has an epoch-keyed case for blitz and dash, and a case for
@@ -10642,3 +10758,48 @@ No snapshot, wire or closure-field change: the row's on-disk key is its label, u
   fingerprint now records `Suspected` and the goads, so an undeclared suspect or goad fails it.
 
 **Back-out.** Making Nelly's row a closure again brings the prompt back.
+
+## Amendment 2026-12-28 (hundred and thirty-first) — lifelink's gain is declared beside a damage step, and a counter step can count the triggering event (#8726, #8817) · Accepted · S75
+
+#8726 and #8817 list death and lifegain payoffs that still asked *"The game can't yet compare X's trigger with the
+others"* beside Blood Artist or Ajani's Pridemate. Four are settled here.
+
+1. **Three rows become Do steps that already exist.** Fleshmad Steed's "tap this creature" is `TapThis`
+   (`FootprintTapSource`). Sanguinary Priest's "1 damage to any target" is `DamageChosenTargets{1}`
+   (`FootprintDamageTargetPlayer`). Fallen Angel Avatar's "target opponent loses 1 life and you gain 1 life" is Blood
+   Artist's `TargetPlayerLosesLife{1}`, `GainLife{1}`.
+2. **Lifelink's gain is declared.** `footprintDamageSourceLocked` and `footprintDamagePermanentSourceLocked` refused a
+   source with lifelink, because its damage also gains life (CR 702.15b). They now declare that gain instead
+   (`footprintLifelinkLocked`). The gaining player's life goes up, `EventChangeLife` is emitted, and the gain is listed
+   with an unknown amount (-1), since prevention can make it smaller than the step's N. Infect, wither and toxic are
+   still refused. A watcher of gains is still the reactor rule's. Because the amount is unknown, #8553's induced
+   gain items are not built for it, so Ajani's Pridemate beside lifelink damage still asks. Sanguinary Priest has
+   lifelink, so without this its row would always ask.
+3. **`FootprintStep.AmountFromEvent`.** A step whose amount is the triggering event's own `Amount` ("put that many
+   +1/+1 counters", after a life gain). `addFootprintStepLocked` reads `Trigger.Event.Amount` into N. It refuses an
+   item with no trigger event or an amount below 1. Steps that fold a token's or a returning card's entry rows refuse
+   it, because they read no event of their own. `CounterThenKeywordsOnChosenTarget.ThatMany` declares it, and Cat
+   Café's life-gain row now uses that step: that many +1/+1 counters, then trample, on the target.
+
+No snapshot, wire or closure-field change.
+
+### What still asks, on purpose
+
+- **Nykthos Paragon.** Its "you may … Do this only once each turn" is a turn tally that the item writes as it
+  resolves. Which of two Paragon triggers puts the counters depends on the order, and no step declares that tally yet.
+- Sanguinary Priest or another lifelink source beside a gain watcher, as above. A Priest that targets a creature is
+  read by #8487's damage-to-a-permanent rules.
+- Cat Café's counters on a Voice of the Blessed that is about to cross its counter threshold.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_payoffs_trig146_test.go`: Fleshmad Steed, Sanguinary Priest, Fallen Angel
+  Avatar and Cat Café beside Blood Artist or Ajani's Pridemate don't ask, and both orders end alike. The Priest beside
+  a Pridemate, and Cat Café on a Voice at three counters, still ask. Cat Café puts three counters and trample.
+- Pins that lifelink always asked now separate a lifelink source with nothing reading it, which doesn't ask, from one
+  beside a gain watcher, which does: `TestDamageFromALifelinkSourceAsksOnlyBesideAGainWatcher`,
+  `TestADepartedLifelinkSourceAsksOnlyBesideAGainWatcher`, and Cinder Giant's "a lifelink grant" case. The two
+  upkeep-row conformance cases with lifelink are now described.
+- `effects/tests/ex/footprint_conformance_test.go`: `CounterThenKeywordsOnChosenTarget:that-many`.
+
+**Back-out.** Restoring the `lifelinkTo` refusal and the three closures brings the prompts back.

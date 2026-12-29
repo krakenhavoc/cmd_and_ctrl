@@ -104,3 +104,12 @@ Amendment 3 left a per-card price out of the list. A reanimation deck needs one:
 5. **What it can't tell.** The body is the printed one, so an enters trigger or a static ability is worth nothing in the library. The target on offer is priced with its triggers. Both err toward casting now.
 6. **Fairness.** `aiseat/own_deck_test.go` (`TestOwnDeckOfMarksWhatTheSeatsSpellsReturn`) holds that another seat's creature is not listed and another seat's reanimation spell marks nothing. An opponent's library is never read (§3).
 7. **Measured**, off in `BaselineConfig` and as `heuristic-without:ReanimationWaitsForSetup`. The measurement is [8549-a-reanimation-waits-for-its-setup.md](../bot-measurements/8549-a-reanimation-waits-for-its-setup.md).
+
+## Amendment 7 (2026-12-28, #8457): a suite position may carry the list
+
+Amendment 3's price could not be tested in the strength suite. A position stored only `aiseat.Input`, so the policy was told no deck and every tutor in the suite was at its flat price, with the switch on or off.
+
+1. **A position may carry `own_deck`.** It is the seat's `[]aiseat.DeckCard`, the same list §1 gives a policy at a table, in JSON (`aiseat.DeckCard` gains JSON tags; nothing else serialises it). The field is optional and additive, so every existing position loads unchanged and is still asked with no deck.
+2. **It is told for that position alone.** `suite.Run` asks the positions that carry a list one at a time, after the rest. It calls `SetOwnDeck` with the position's seat and list just before, and with no list just after. A policy that is not an `OwnDeckReader` is asked as before.
+3. **§1 and §3 hold.** The list is the seat's own cards, as a table's runner would give it. A labeller who writes one by hand must not add another seat's cards.
+4. **Harvest doesn't fill it.** A decision log doesn't record the list, so `suite harvest` writes positions without one. Recording it there would change the decision-log schema and is left for later.

@@ -23,8 +23,9 @@ import (
 // order, then the caster draws a card per vote they received.
 //
 // The bots' hints: the caster wants every vote on an opponent; an
-// opponent wants the votes on another opponent rather than on the
-// caster, whom a vote only gives a card.
+// opponent wants the votes on another opponent, or at a team table on
+// the caster's teammate (where a vote does nothing, #9966), rather than
+// on the caster, whom a vote only gives a card.
 //
 // Its purpose (#7777) is a damage sweep decided by the votes
 // (Sweep.ByVote): 2 damage to each creature an opponent controls for
@@ -46,8 +47,15 @@ func init() {
 			forController := make([]int, len(opts))
 			forOpponents := make([]int, len(opts))
 			for i, o := range opts {
-				if ctx.Game.IsOpponent(ctx.Controller(), o.Player) {
+				switch {
+				case ctx.Game.IsOpponent(ctx.Controller(), o.Player):
 					forController[i], forOpponents[i] = 2, 1
+				case o.Player != ctx.Controller():
+					// The caster's teammate (#9966): a vote there
+					// does nothing, as good to an opponent as a vote
+					// on another opponent and better than the
+					// caster's card.
+					forOpponents[i] = 1
 				}
 			}
 			return effects.Vote{

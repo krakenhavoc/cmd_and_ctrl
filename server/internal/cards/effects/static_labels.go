@@ -85,7 +85,9 @@ func (f TribeFilter) subject() string {
 
 // restrictionClause names the bits of a restriction set a player reads
 // on a card: "can't attack", "can't attack or block", "can't attack,
-// block, or crew Vehicles". `x` is the second set (game.ExtraRestriction).
+// block, or crew Vehicles", "can't attack or block, and its activated
+// abilities can't be activated". `x` is the second set
+// (game.ExtraRestriction).
 // Empty when either set holds a bit this wording does not cover, so the
 // row falls back to its kind rather than saying half of it.
 func restrictionClause(r game.Restriction, x game.ExtraRestriction) string {
@@ -116,10 +118,31 @@ func restrictionClause(r game.Restriction, x game.ExtraRestriction) string {
 		clauses = append(clauses, "can't be blocked")
 		rest &^= game.CantBeBlocked
 	}
-	if rest != 0 || restX != 0 || len(clauses) == 0 {
+	// #9478: Arrest's "its activated abilities can't be activated" and
+	// Faith's Fetters' "… unless they're mana abilities" (CR 602.5). A
+	// set holding CantActivateMana without CantActivate prints nothing
+	// a card says, so it stays unworded.
+	var activation string
+	switch rest & (game.CantActivate | game.CantActivateMana) {
+	case game.CantActivate | game.CantActivateMana:
+		activation = "its activated abilities can't be activated"
+	case game.CantActivate:
+		activation = "its activated abilities can't be activated unless they're mana abilities"
+	}
+	if activation != "" {
+		rest &^= game.CantActivate | game.CantActivateMana
+	}
+	if rest != 0 || restX != 0 || (len(clauses) == 0 && activation == "") {
 		return ""
 	}
-	return strings.Join(clauses, " and ")
+	clause := strings.Join(clauses, " and ")
+	switch {
+	case activation == "":
+		return clause
+	case clause == "":
+		return activation
+	}
+	return clause + ", and " + activation
 }
 
 // joinOrSerial is "attack", "attack or block", "attack, block, or crew

@@ -16,17 +16,9 @@ import (
 func AlaB1LoneAttackerGains(name, keyword string) game.TriggeredAbility {
 	return On(game.EventAttack, MshB1YouAttackAlone,
 		name+" — the lone attacker gains "+keyword+" until end of turn",
-		func(g *game.Game, item *game.StackItem) error {
-			attacker := item.Trigger.Event.CardID
-			if !OnBattlefield(g, attacker) {
-				return nil
-			}
-			return GrantKeywordUntilEOT{
-				Target:   attacker,
-				Keywords: []string{keyword},
-				Label:    name + " — " + keyword,
-			}.Apply(NewContext(g, item))
-		})
+		// The attacker the event names, declared so the trigger-order
+		// check can read the grant (#8693).
+		Do(TheAttackerGainsUntilEOT{Keywords: []string{keyword}, Label: name + " — " + keyword, Lone: true}))
 }
 
 // alaB1PowerFiveOrGreater is the Naya cards' "if you control a creature

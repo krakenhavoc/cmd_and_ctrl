@@ -357,15 +357,17 @@ func TestCinderGiantAsksOnlyWhereItsCreaturesCanChange(t *testing.T) {
 		"a drain, as a creature dies":    giant(u9494Drain).with(small),
 		"a Treasure, as a creature dies": giant(u9494Rock).with(small),
 		"Descent into Avernus":           giant(effectstest.OracleByName("Descent into Avernus")).with(small),
+		// Lifelink's gain is declared (#8726): nothing here reads it.
+		"a lifelink grant": giant(u9494Life, u9494Lifelink),
 	}, map[string]u9494Asks{
-		"a creature token":                {b: giant(u9494Spirit), differs: true},
-		"a counter that saves a creature": {b: giant(u9494Counter).at("Small").with(small), differs: true},
-		"a counter on each creature":      {b: giant(u9494Team).with(small), differs: true},
-		"a second Cinder Giant":           {b: giant(effectstest.OracleByName("Cinder Giant"))},
-		"your own mill, as one dies":      {b: giant(u9494Mill).with(small)},
-		"a watcher of deaths":             {b: giant(u9494Life, u9494DeathWatch).with(small)},
-		"a lifelink grant":                {b: giant(u9494Life, u9494Lifelink)},
-		"a trigger the check can't read":  {b: giant(u9494Closure)},
+		"a creature token":                    {b: giant(u9494Spirit), differs: true},
+		"a counter that saves a creature":     {b: giant(u9494Counter).at("Small").with(small), differs: true},
+		"a counter on each creature":          {b: giant(u9494Team).with(small), differs: true},
+		"a second Cinder Giant":               {b: giant(effectstest.OracleByName("Cinder Giant"))},
+		"your own mill, as one dies":          {b: giant(u9494Mill).with(small)},
+		"a watcher of deaths":                 {b: giant(u9494Life, u9494DeathWatch).with(small)},
+		"a lifelink grant and a gain watcher": {b: giant(u9494Life, u9494Lifelink, effectstest.B24AjanisPridemateOracle)},
+		"a trigger the check can't read":      {b: giant(u9494Closure)},
 		"a commander that would die": {b: giant(u9494Life).with(func(_ *testing.T, g *game.Game, me *game.Player) {
 			u9494Set(g, effectstest.PushVanillaCreature(g, me.ID, "Boss", 2, 2), func(c *game.Card) { c.IsCommander = true })
 		})},
