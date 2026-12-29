@@ -34,7 +34,7 @@ func init() {
 						Cost:     "{4}",
 						Question: "Soul Read — pay {4} or your spell is countered",
 					}.Apply(ctx)
-				}), game.Purpose{Answers: game.AnswerRemove}),
+				}), game.Purpose{Answers: game.AnswerRemove, CounterUnlessPays: 4}), // #9119
 			effects.ModeWithPurpose(effects.ModeDoing("Draw two cards.", nil,
 				func(_ *game.StackItem, ctx *effects.Context, _ int) error {
 					return effects.DrawCards{N: 2}.Apply(ctx)

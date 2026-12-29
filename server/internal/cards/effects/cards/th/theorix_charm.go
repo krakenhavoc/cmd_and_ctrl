@@ -23,8 +23,8 @@ func init() {
 		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
-			effects.ModeDoing("Counter target noncreature spell unless its controller pays {2}.",
-				effects.TargetSpell("target noncreature spell", effects.Noncreature()), effects.RfSpellBCounterNoncreatureUnlessPays),
+			effects.ModeWithPurpose(effects.ModeDoing("Counter target noncreature spell unless its controller pays {2}.",
+				effects.TargetSpell("target noncreature spell", effects.Noncreature()), effects.RfSpellBCounterNoncreatureUnlessPays), game.Purpose{Answers: game.AnswerRemove, CounterUnlessPays: 2}),
 			effects.ModeWithPurpose(effects.ModeDoing("Target creature gets -2/-2 until end of turn.",
 				effects.TargetCreature("target creature"), effects.BoostTheModesTarget(-2, -2, "Theorix Charm — -2/-2")), effects.ForTargets(effects.HarmUntilEOT(0, -2, -2))),
 			effects.ModeDoing("Mill three cards, then draw a card.", nil,

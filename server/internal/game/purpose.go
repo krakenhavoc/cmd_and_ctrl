@@ -1595,8 +1595,10 @@ type Purpose struct {
 	// unless that spell's controller pays {N} (#6717): Spell Pierce's 2,
 	// Mana Leak's 3. It is a hard counter only while the caster cannot
 	// pay, so the heuristic spends it then rather than keeping it for a
-	// later spell its caster will have the mana to save. Refused off the
-	// card, and below zero.
+	// later spell its caster will have the mana to save. Declared on the
+	// card, or on a modal spell's counter mode (#9119: Mystic Confluence's
+	// "counter target spell unless its controller pays {3}"); refused
+	// anywhere else, and below zero.
 	CounterUnlessPays int
 
 	// AwakenLand is the N of "Awaken N—[cost]" (CR 702.113a, ADR 0135

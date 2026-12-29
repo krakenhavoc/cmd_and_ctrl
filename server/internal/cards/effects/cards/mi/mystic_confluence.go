@@ -32,7 +32,9 @@ func init() {
 		Name:         "Mystic Confluence",
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseNRepeating("Choose three (you may choose the same mode more than once)", 3, 3,
-			effects.ModeDoing("Counter target spell unless its controller pays {3}.",
+			// #9119: the {3} is declared, so a reader prices the
+			// counter at nothing while the caster can pay it.
+			effects.ModeWithPurpose(effects.ModeDoing("Counter target spell unless its controller pays {3}.",
 				effects.TargetSpell("target spell"),
 				func(item *game.StackItem, ctx *effects.Context, occ int) error {
 					t, ok := effects.ModeTarget(ctx, occ)
@@ -44,7 +46,7 @@ func init() {
 						Cost:     "{3}",
 						Question: "Mystic Confluence — pay {3} or your spell is countered",
 					}.Apply(ctx)
-				}),
+				}), game.Purpose{Answers: game.AnswerRemove, CounterUnlessPays: 3}),
 			// #6610: a bounce answers a creature, so a pick of the
 			// caster's own is priced as the loss it is.
 			effects.ModeWithPurpose(effects.ModeDoing("Return target creature to its owner's hand.",

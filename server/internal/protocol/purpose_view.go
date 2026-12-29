@@ -1014,7 +1014,8 @@ type PurposeView struct {
 	// mana equal to the countered spell's mana value (#6657): Mana Drain.
 	CounterRefundsMana bool `json:"counter_refunds_mana,omitempty"`
 	// CounterUnlessPays: on a counterspell, the {N} the countered spell's
-	// controller may pay to keep it (#6717): Spell Pierce 2.
+	// controller may pay to keep it (#6717): Spell Pierce 2. Also on a
+	// modal spell's counter mode (#9119): Mystic Confluence's 3.
 	CounterUnlessPays int `json:"counter_unless_pays,omitempty"`
 	// ResolutionMana is the mana an activated row of the controller's
 	// own adds on one numbered resolution of it this turn (#4980):
