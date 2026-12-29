@@ -29,7 +29,7 @@ func init() {
 		Grants: []effects.AbilityGrant{{
 			Key: verdantRebirthGrant,
 			Triggered: []game.TriggeredAbility{
-				effects.WhenThisDies("Verdant Rebirth — return it to its owner's hand", effects.ReturnSelfFromGraveyardToHand),
+				effects.WhenThisDies("Verdant Rebirth — return it to its owner's hand", effects.Do(effects.ReturnDiedThisToHand{})),
 			},
 			Text: "When this creature dies, return it to its owner's hand.",
 		}},

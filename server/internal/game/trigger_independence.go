@@ -5658,6 +5658,9 @@ func (g *Game) objectInertLocked(id uuid.UUID) bool {
 		rest.Replacements = nil
 		d = &rest
 	}
+	if z := g.findCardZoneLocked(id); z != nil && z.Kind == ZoneGraveyard {
+		d = graveyardFunctioningDef(d)
+	}
 	if len(d.Static) > 0 && allReachOnlyTheirSource(d.Static) {
 		rest := *d
 		rest.Static = nil
@@ -5665,6 +5668,36 @@ func (g *Game) objectInertLocked(id uuid.UUID) bool {
 	}
 	global, own := defBearsRules(d)
 	return !global && !own
+}
+
+// graveyardFunctioningDef is d as it stands for a card in a graveyard: a
+// static, triggered or replacement ability functions only from the
+// battlefield unless it says otherwise (CR 113.6), so only the ones that
+// declare the graveyard are kept (StaticZones, TriggerZones,
+// ReplacementEffect.FromGraveyard). Moving such a card out of the graveyard
+// (Eye of Nidhogg's "return it to its owner's hand", #10063) changes no
+// rule the others resolve under. Every other field is kept as it is.
+func graveyardFunctioningDef(d *CardDef) *CardDef {
+	rest := *d
+	rest.Static = nil
+	for _, st := range d.Static {
+		if StaticFunctionsFromZone(st, ZoneGraveyard) {
+			rest.Static = append(rest.Static, st)
+		}
+	}
+	rest.Triggered = nil
+	for _, t := range d.Triggered {
+		if TriggerWatchesFromZone(t, ZoneGraveyard) {
+			rest.Triggered = append(rest.Triggered, t)
+		}
+	}
+	rest.Replacements = nil
+	for _, r := range d.Replacements {
+		if r.FromGraveyard {
+			rest.Replacements = append(rest.Replacements, r)
+		}
+	}
+	return &rest
 }
 
 // pumpInertLocked reports an object a pump can't reach past: one

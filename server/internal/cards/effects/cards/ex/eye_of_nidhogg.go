@@ -50,7 +50,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return effects.CardDied(ev, source)
-			}, "Eye of Nidhogg — return it to its owner's hand", effects.ReturnSelfFromGraveyardToHand),
+			}, "Eye of Nidhogg — return it to its owner's hand", effects.Do(effects.ReturnDiedThisToHand{})),
 		},
 	})
 }
