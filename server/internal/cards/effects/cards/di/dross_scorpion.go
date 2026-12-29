@@ -28,13 +28,13 @@ func init() {
 		Name:         "Dross Scorpion",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Optional(effects.Targeting(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
-				if effects.ThisDied(ev, source, lki, g) {
+			effects.Optional(effects.Targeting(effects.WatchingCreaturesLeave(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
+				if effects.ThisDiedAsCreature(ev, source, lki, g) {
 					return true
 				}
 				dead, ok := effects.DiedCreature(ev, g)
 				return ok && effects.LeftAsType(ev, dead, "artifact")
-			}, "Dross Scorpion — untap target artifact", effects.UntapFirstLegalTarget),
+			}, "Dross Scorpion — untap target artifact", effects.UntapFirstLegalTarget)),
 				effects.TargetPermanent("target artifact", effects.Artifact())),
 				"Untap target artifact with Dross Scorpion?"),
 		},

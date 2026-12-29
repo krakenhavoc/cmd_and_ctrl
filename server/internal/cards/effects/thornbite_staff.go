@@ -57,10 +57,10 @@ func init() {
 			{
 				Key: thornbiteStaffUntap,
 				Triggered: []game.TriggeredAbility{
-					On(game.EventLTB, func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
+					WatchingCreaturesLeave(On(game.EventLTB, func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
 						_, died := DiedCreature(ev, g)
 						return died
-					}, "Thornbite Staff — untap this creature", B31UntapSelf),
+					}, "Thornbite Staff — untap this creature", B31UntapSelf)),
 				},
 				Text: "Whenever a creature dies, untap this creature.",
 			},

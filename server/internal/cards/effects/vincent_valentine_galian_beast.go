@@ -38,9 +38,9 @@ func init() {
 		Name:         "Vincent Valentine",
 		Completeness: CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			On(game.EventLTB, B33OpponentsCreatureDiedWhen,
+			WatchingCreaturesLeave(On(game.EventLTB, B33OpponentsCreatureDiedWhen,
 				"Vincent Valentine — put +1/+1 counters equal to that creature's power on it",
-				vincentValentineGrowFromThePower),
+				vincentValentineGrowFromThePower)),
 			Optional(
 				On(game.EventAttack, ThisAttacked, "Vincent Valentine — you may transform it", vincentValentineTransform),
 				"Vincent Valentine — transform it?"),

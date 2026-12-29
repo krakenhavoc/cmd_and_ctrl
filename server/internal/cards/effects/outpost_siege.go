@@ -31,8 +31,8 @@ func init() {
 			WhenChosen("Khans", AtYourUpkeep("Outpost Siege — exile the top card of your library; you may play it this turn",
 				OutpostSiegeImpulse)),
 			WhenChosen("Dragons", TriggerWithPurpose(Targeting(
-				On(game.EventLTB, ACreatureYouControlLeft, "Outpost Siege — 1 damage to any target",
-					B33DamageChosenTargetFromSource(1)),
+				WatchingCreaturesLeave(On(game.EventLTB, ACreatureYouControlLeft, "Outpost Siege — 1 damage to any target",
+					B33DamageChosenTargetFromSource(1))),
 				TargetAny()), ForTargets(DamageToTarget(0, 1)))),
 		},
 	})

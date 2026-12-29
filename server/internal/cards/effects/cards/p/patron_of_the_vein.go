@@ -47,13 +47,15 @@ func init() {
 				Effect:    effects.DestroyFirstLegalTarget,
 			},
 			{
-				Watches:    []game.EventKind{game.EventLTB},
-				LeaveWatch: game.LeaveWatch{Creature: true},
+				Watches: []game.EventKind{game.EventLTB},
 				AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					return effects.B33OpponentsCreatureDied(ev, source, g)
 				},
 				Key:    "Patron of the Vein — exile the creature and put a +1/+1 counter on each Vampire you control",
 				Effect: effects.Do(effects.ExileTheDeadCard{}, effects.CounterOnEachOfTypeYouControl{Subtype: "Vampire"}),
+
+				// #10050: only a creature dies (CR 700.4).
+				LeaveWatch: game.LeaveWatch{Creature: true},
 			},
 		},
 	})

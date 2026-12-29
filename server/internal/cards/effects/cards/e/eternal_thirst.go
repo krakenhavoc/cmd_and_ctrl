@@ -31,9 +31,9 @@ func init() {
 		Grants: []effects.AbilityGrant{{
 			Key: eternalThirstGrant,
 			Triggered: []game.TriggeredAbility{
-				effects.On(game.EventLTB, effects.S82OldB100OpponentsCreatureDied,
+				effects.WatchingCreaturesLeave(effects.On(game.EventLTB, effects.S82OldB100OpponentsCreatureDied,
 					"Eternal Thirst — put a +1/+1 counter on this creature",
-					effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1})),
+					effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1}))),
 			},
 			Text: "Whenever a creature an opponent controls dies, put a +1/+1 counter on this creature.",
 		}},

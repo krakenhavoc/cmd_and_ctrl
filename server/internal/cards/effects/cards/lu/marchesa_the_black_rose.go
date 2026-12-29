@@ -45,11 +45,11 @@ func init() {
 		}, grantKey), "Other creatures you control have dethrone.")},
 		Triggered: []game.TriggeredAbility{
 			effects.GapB201Dethrone("Marchesa, the Black Rose — dethrone: put a +1/+1 counter on it"),
-			effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				dead, ok := effects.DiedCreature(ev, g)
 				return ok && !dead.IsToken() && effects.LeftUnderControlOf(ev, dead) == source.Controller &&
 					g.LastKnownCountersForEffect(ev.CardID)[game.CounterPlusOne] > 0
-			}, "Marchesa, the Black Rose — return that card to the battlefield at the beginning of the next end step", marchesaScheduleReturn),
+			}, "Marchesa, the Black Rose — return that card to the battlefield at the beginning of the next end step", marchesaScheduleReturn)),
 		},
 	})
 }

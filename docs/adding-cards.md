@@ -9844,6 +9844,10 @@ creature" clause matches its source whatever its types. The shared "this
 creature or another … dies" helpers (`B16SelfOrAnotherCreatureYouControlDied`,
 `B17SelfOrZombieYouControlDied`, `B17SelfOrAnotherCreatureDied`,
 `OldD036AGoblinDied`) see the source's own death only as a creature's (CR 700.4).
+A card's own closure does the same through `effects.ThisDiedAsCreature`
+(Totentanz, Headless Rider, Omnath, Locus of Rage). A row whose text names
+the card rather than "this creature" and says "leaves" (Splinter, the Mentor)
+sees its source leave whatever its types, so it stays undeclared.
 
 A token whose power and toughness are defined by the cards in graveyards
 (Disa the Restless' Tarmogoyf) declares `GraveyardCDA: true` on that static,

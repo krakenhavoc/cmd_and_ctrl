@@ -31,10 +31,10 @@ func init() {
 			BlightMoundAttackingPests(AttackingCreaturesHave("", nil, "menace"), "Attacking Pests you control have menace."),
 		},
 		Triggered: []game.TriggeredAbility{
-			On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			WatchingCreaturesLeave(On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				dead, ok := DiedCreature(ev, g)
 				return ok && LeftUnderControlOf(ev, dead) == source.Controller && !IsToken(dead)
-			}, "Blight Mound — create a Pest", Do(CreateToken{Template: PestToken(), N: 1})),
+			}, "Blight Mound — create a Pest", Do(CreateToken{Template: PestToken(), N: 1}))),
 		},
 	})
 }

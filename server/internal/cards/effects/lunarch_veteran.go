@@ -44,7 +44,7 @@ func init() {
 		Completeness:    CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			On(game.EventLTB, AnotherCreatureYouControlLeft, "Luminous Phantom — you gain 1 life", Do(GainLife{Amount: 1})),
+			WatchingCreaturesLeave(On(game.EventLTB, AnotherCreatureYouControlLeft, "Luminous Phantom — you gain 1 life", Do(GainLife{Amount: 1}))),
 		},
 		Replacements: []game.ReplacementEffect{DisturbedExile("Luminous Phantom")},
 	})

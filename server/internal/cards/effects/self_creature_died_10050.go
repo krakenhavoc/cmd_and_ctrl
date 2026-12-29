@@ -17,3 +17,12 @@ func selfDiedAsCreature(ev game.Event, source *game.Card, g *game.Game) bool {
 	c, ok := g.LookupCardForEffect(ev.CardID)
 	return ok && LeftAsType(ev, c, "creature")
 }
+
+// ThisDiedAsCreature is "this creature dies" (#10050, trig165): ThisDied,
+// for a source that went to a graveyard as a creature as it last existed
+// (CR 700.4, CR 603.10a). The "this creature" half of a closure that also
+// watches other creatures dying reads it, so the row can declare
+// LeaveWatch.Creature.
+func ThisDiedAsCreature(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+	return selfDiedAsCreature(ev, source, g)
+}

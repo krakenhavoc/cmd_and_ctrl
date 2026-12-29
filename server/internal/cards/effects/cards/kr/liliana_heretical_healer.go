@@ -73,7 +73,7 @@ func init() {
 			Label: "Liliana, Defiant Necromancer emblem",
 			Text:  "Whenever a creature dies, return it to the battlefield under your control at the beginning of the next end step.",
 			Triggered: []game.TriggeredAbility{
-				effects.On(game.EventLTB, func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
+				effects.WatchingCreaturesLeave(effects.On(game.EventLTB, func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
 					_, ok := effects.DiedCreature(ev, g)
 					return ok
 				}, "Liliana, Defiant Necromancer emblem — return it to the battlefield under your control at the beginning of the next end step",
@@ -83,7 +83,7 @@ func init() {
 							Cards: []uuid.UUID{item.Trigger.Event.CardID},
 							Body:  effects.GapB45DesertWarfareReturnBody,
 						}.Apply(effects.NewContext(g, item))
-					}),
+					})),
 			},
 		},
 		Activated: []effects.ActivatedAbility{

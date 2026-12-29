@@ -63,9 +63,9 @@ func init() {
 				},
 				Effect: AirbendOtherTarget,
 			},
-			OncePerBatch(On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			WatchingCreaturesLeave(OncePerBatch(On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return CreatureYouControlLeftWithoutDying(ev, source, g)
-			}, expLabel, GetAnExperienceCounter)),
+			}, expLabel, GetAnExperienceCounter))),
 			AtYourUpkeep(upkeepLabel, func(g *game.Game, item *game.StackItem) error {
 				n := ExperienceCounters(g, item.Controller)
 				return CreateToken{Controller: item.Controller, Template: TokenCard("1/1 white Ally"), N: n}.
