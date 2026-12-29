@@ -418,6 +418,9 @@ type state struct {
 
 	seat   *protocol.PlayerView
 	myEval *SeatEval
+	// seenLoss is what each source took from the bot outside combat over
+	// the last round, read off the log once (seen_drain_lethal.go, #10034).
+	seenLoss map[string]int
 	// heldPriceNow is Config.HeldPriceNow (held_price.go, #9666).
 	heldPriceNow bool
 	// blockSweep is the sweeps of the sweeper the bot casts on its next
