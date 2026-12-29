@@ -201,6 +201,9 @@ type crackMemoState struct {
 	tapKeeps *tapKeepMemo
 	// focus is the crack-backs keepValue compares (crack_focus_memo.go).
 	focus map[crackFocusKey][]crackFocusEntry
+	// walkerGuards is the planeswalker guards homeJobs compares
+	// (walker_guard_memo.go).
+	walkerGuards map[tapKeepKey][]float64
 }
 
 // crackMemoInputs is what an answer reads besides its cards.

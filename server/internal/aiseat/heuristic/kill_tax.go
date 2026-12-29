@@ -170,6 +170,7 @@ func (p *Policy) noteAttackOffers(st *state, moves []legal.Move) {
 		m.openedBases, m.opened = nil, nil
 		// #9997: and so may the crack-backs keepValue remembers.
 		m.focus = nil
+		m.walkerGuards = nil
 	}
 }
 
