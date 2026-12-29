@@ -1850,7 +1850,9 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 			// #9600 (Config.BlockLifelinkGain): the life my lifelink
 			// blockers gain (block_lifelink_gain.go). None under a Fog.
 			if g := p.blockLifelinkGain(st, atk, gang, adding, desperate); g > 0 && !fogCovers {
-				v += p.lifelinkGainPrice(st, incoming, adding, life, through, g, desperate)
+				// #10038: from the life the block's own saved damage leaves.
+				left := through - max(p.lifeThrough(atk, have)-p.lifeThrough(atk, gang)+bandSaved, 0)
+				v += p.lifelinkGainPrice(st, incoming, adding, life, max(left, 0), g, desperate)
 			}
 			// #7142 (Config.BlockToxicPoison): the poison counters the
 			// block keeps off the bot.
