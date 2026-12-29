@@ -1861,6 +1861,13 @@ Section 4 has the pool spend restricted mana first. Two orders were missing.
   held card castable in this step needs as {C} (Eldritch Immunity), as it holds back the held cards' colours
   (`spendWish.keepC`). With Mind Stone's {C} and a Plains's {W} floating, a {1} spends the {W}. With no such card,
   colourless still goes first.
+- **Marks across colours (#9931).** Which mana stays past the step's end is read token by token from `sweepToken`, the
+  rule the sweep runs (`stepEndKeep`), not by colour. So a Karn-style {C} marked "until end of turn" beside an unmarked
+  {G} pays {1} with the {G}, and in combat a firebending {R} marked "until end of combat" goes after an unmarked colour.
+  In the end step (or at the end of combat) such a mark ends with the step and the old order holds. Where a held colour
+  (#9303) and the remake count (tap86, #9323) both apply, mana that empties is spent before mana that lasts, and only then
+  is the remake count read. Restricted mana is still spent before unrestricted mana, whatever lasts: whether "lasts" should
+  beat "restricted" (Leyline Tyrant's kept {R} that pays only for artifacts, beside a {G}) is not decided.
 
 What a spell reads from its payment (#3853) still goes first. Which costs can be paid doesn't change. The auto-tapper's own
 guess at the mana a plan leaves floating (`floatAfter`) isn't changed: it orders plans and never decides whether a cost can

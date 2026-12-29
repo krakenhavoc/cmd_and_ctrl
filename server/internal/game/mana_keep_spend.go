@@ -15,81 +15,94 @@ import "github.com/google/uuid"
 // lost at the next step.
 //
 // The fix is an ORDER, never a test: the generic pass walks the same runs,
-// within one restriction tier, mana of a colour the pool rules don't keep
-// before mana of a colour they do. Payability is unchanged (ADR 0136).
-// Colourless-first still holds among mana that empties alike, and a pool
-// the rules keep whole (Upwelling) or not at all is walked as before.
+// within one restriction tier, mana that this step's end takes before mana
+// that stays. Payability is unchanged (ADR 0136). Colourless-first still
+// holds among mana that empties alike, and a pool kept whole (Upwelling)
+// or not at all is walked as before.
+//
+// tap118 (#9931): which mana stays is read per token from sweepToken, the
+// sweep's own rule, not by colour, so a mark across colours counts too: a
+// Karn {C} marked "until end of turn" beside an unmarked {G} pays {1} with
+// the {G}, and in combat a firebending {R} marked "until end of combat"
+// goes after an unmarked colour. Restricted mana still goes before
+// unrestricted mana whatever it keeps (ADR 0040 §4); whether "lasts"
+// should beat "restricted" is an open decision (#9931 case 2).
 
-// poolKeepBits is a set of the colours a player's pool rules keep, one bit
-// per symbol of keptColorSymbols.
-type poolKeepBits uint8
+// stepEndKeep is the forecast of the sweep that runs when the current
+// step ends, for one payer (tap118, #9931): which mana stays and which
+// is lost. Each token is classified by sweepToken, the rule the sweep
+// itself runs, so a mark on the mana (Karn's "until end of turn",
+// firebending's "until end of combat") counts as a static's colour does.
+// Nil is no forecast: every pass walks its old order.
+type stepEndKeep struct {
+	rules               manaPoolRules
+	endOfTurn, inCombat bool
+}
 
-// keptColorSymbols are the symbols poolKeepBits has a bit for, in bit order.
-const keptColorSymbols = "WUBRGC"
+// lasts reports whether `t` stays in the pool past this step's end. A
+// conversion (Kruphix, Ozai) counts as staying: nothing is lost.
+func (k *stepEndKeep) lasts(t ManaToken) bool {
+	if k == nil {
+		return false
+	}
+	_, ok := sweepToken(t, k.rules, k.endOfTurn, k.inCombat)
+	return ok
+}
 
-// bitFor is the bit of a mana symbol, 0 for one it has none for.
-func (poolKeepBits) bitFor(color string) poolKeepBits {
-	for i := 0; i < len(keptColorSymbols); i++ {
-		if keptColorSymbols[i:i+1] == color {
-			return 1 << i
+// splits reports whether the forecast tells some of `order`'s runs apart
+// from others: one stays and one is lost. Only then does a pass move.
+func (k *stepEndKeep) splits(pool ManaPool, order []int) bool {
+	if k == nil {
+		return false
+	}
+	stays, goes := false, false
+	for _, i := range order {
+		if k.lasts(pool[i]) {
+			stays = true
+		} else {
+			goes = true
+		}
+		if stays && goes {
+			return true
 		}
 	}
-	return 0
+	return false
 }
 
-// has reports whether mana of `color` is kept.
-func (b poolKeepBits) has(color string) bool {
-	bit := b.bitFor(color)
-	return bit != 0 && b&bit != 0
-}
-
-// splits reports whether the set tells some mana apart from other mana:
-// it keeps some symbols and not all of them.
-func (b poolKeepBits) splits() bool {
-	const all = 1<<len(keptColorSymbols) - 1
-	return b != 0 && b != all
-}
-
-// keepBits is the set of colours these rules keep as the current step
-// ends. Conversions (Kruphix, Ozai) are not keeps: the mana stays, but as
-// another colour, so nothing is lost either way.
-func (r manaPoolRules) keepBits() poolKeepBits {
-	var b poolKeepBits
-	for i := 0; i < len(keptColorSymbols); i++ {
-		if c := keptColorSymbols[i : i+1]; r.keeps(c) {
-			b |= 1 << i
-		}
+// stepEndKeepLocked is the forecast for `p` of the sweep at the end of
+// the current step, taking the next step to be the ordinary one, as
+// ManaKeptAtStepEndLocked (the pool view) does. Caller must hold g.mu.
+func (g *Game) stepEndKeepLocked(p *Player) *stepEndKeep {
+	next := ordinaryNextStep(g.Turn.Step)
+	endOfTurn := next == StepCleanup || next == StepUntap
+	return &stepEndKeep{
+		rules:     g.manaPoolRulesLocked(p, endOfTurn),
+		endOfTurn: endOfTurn,
+		inCombat:  stepPhase[next] == PhaseCombat,
 	}
-	return b
 }
 
-// withPoolKeepsLocked is ctx with the colours `payer`'s statics and grants
-// keep as this step ends, so the generic pass spends them after the mana
-// that empties. A payer whose rules keep nothing, or everything, gets ctx
-// back as it came. Caller must hold g.mu.
+// withPoolKeepsLocked is ctx with the forecast of what `payer`'s pool
+// keeps as this step ends (stepEndKeep), so the generic pass spends the
+// mana that empties first. Caller must hold g.mu.
 func (g *Game) withPoolKeepsLocked(ctx ManaSpendContext, payer uuid.UUID) ManaSpendContext {
 	p := g.playerByIDLocked(payer)
-	// The pool is not read: an auto-paid cost stamps this before its
-	// plan's mana lands in it.
+	// The pool is not read here: an auto-paid cost stamps this before its
+	// plan's mana lands in it, and each pass classifies the tokens it
+	// walks.
 	if p == nil {
 		return ctx
 	}
-	// The boundary this step ends at: from the end step it is cleanup,
-	// which ends "until end of turn" grants (The Last Agni Kai's).
-	endOfTurn := g.Turn.Step == StepEnd || g.Turn.Step == StepCleanup
-	b := g.manaPoolRulesLocked(p, endOfTurn).keepBits()
-	if !b.splits() {
-		return ctx
-	}
-	ctx.poolKeeps = b
+	ctx.poolKeeps = g.stepEndKeepLocked(p)
 	return ctx
 }
 
 // spendGenericLasting is spendGeneric with, inside each restriction tier,
-// the mana of a colour in `kept` spent after the rest (#9877). With
-// nothing kept it is spendGeneric.
-func spendGenericLasting(pool ManaPool, used []int, order []int, need int, kept poolKeepBits) int {
-	if need <= 0 || !kept.splits() {
+// the mana `kept` forecasts to stay past this step's end spent after the
+// rest (#9877; per token since #9931). When the forecast does not split
+// `order`, it is spendGeneric.
+func spendGenericLasting(pool ManaPool, used []int, order []int, need int, kept *stepEndKeep) int {
+	if need <= 0 || !kept.splits(pool, order) {
 		return spendGeneric(pool, used, order, need)
 	}
 	for _, restricted := range [...]bool{true, false} {
@@ -98,7 +111,7 @@ func spendGenericLasting(pool ManaPool, used []int, order []int, need int, kept 
 			if (len(pool[i].Restrictions) > 0) != restricted {
 				continue
 			}
-			if kept.has(pool[i].Color) {
+			if kept.lasts(pool[i]) {
 				lasts = append(lasts, i)
 			} else {
 				empties = append(empties, i)
@@ -125,11 +138,11 @@ func spendGenericLasting(pool ManaPool, used []int, order []int, need int, kept 
 // hybrid pip is the player's choice under CR 601.2h.
 func (p ManaPool) hybridLasting(cost ParsedCost, xValue int, ctx ManaSpendContext, strategy ManaSpendStrategy, used, xUsed []int) ([]int, []int) {
 	kept := ctx.poolKeeps
-	if !kept.splits() || !hasHybridPip(cost) {
+	if kept == nil || !hasHybridPip(cost) {
 		return used, xUsed
 	}
 	order := tierLastOrder(p, spendOrder(p, ctx.narrowedBy(cost)), func(i int) bool {
-		return kept.has(p[i].Color)
+		return kept.lasts(p[i])
 	})
 	if order == nil {
 		return used, xUsed
@@ -147,10 +160,10 @@ func (p ManaPool) hybridLasting(cost ParsedCost, xValue int, ctx ManaSpendContex
 
 // keptLeft is how much mana of a colour in `kept` the pool still holds
 // once `used` is spent.
-func (p ManaPool) keptLeft(used []int, kept poolKeepBits) int {
+func (p ManaPool) keptLeft(used []int, kept *stepEndKeep) int {
 	n := 0
 	for i, tok := range p {
-		if kept.has(tok.Color) {
+		if kept.lasts(tok) {
 			n += tok.N() - used[i]
 		}
 	}
