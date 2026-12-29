@@ -284,6 +284,14 @@ type PermanentConfig struct {
 	// `heuristic-nopayoffengines`, they are priced as the body, as before.
 	// On in DefaultConfig; off in BaselineConfig.
 	PriceOpposingPayoffs bool
+	// PriceOpposingCastEngines adds to PriceOpposingYield an opposing
+	// permanent's "whenever you cast" rows, at what they make over the
+	// engine window, and a trigger doubler's extra firings of them
+	// (opposing_cast_engines.go, #10033): Third Path Iconoclast's Soldier
+	// a spell, twice beside Veyran, Voice of Duality. Off, they are
+	// priced as the body, as before. On in DefaultConfig; off in
+	// BaselineConfig.
+	PriceOpposingCastEngines bool
 	// SacrificeDiesCredit prices a sacrificed creature with a dies row
 	// at its body less what the row pays, and a land at a mana source
 	// more while the hand or command zone waits on mana
@@ -658,6 +666,8 @@ func permanentDefaults(c *PermanentConfig) {
 	c.PriceSagaChapters = true
 	// #7211: an opposing damage payoff, Purphoros, is an engine.
 	c.PriceOpposingPayoffs = true
+	// #10033: and Third Path Iconoclast, doubled by Veyran.
+	c.PriceOpposingCastEngines = true
 	// #6901: Solemn's draw, the lord's kill, Food at low life.
 	c.SacrificeDiesCredit = true
 	// #6764: Currency Converter's pick by the token it makes.
@@ -796,6 +806,7 @@ func permanentBaseline(c *PermanentConfig) {
 	c.PriceFlickers = false
 	c.PriceSagaChapters = false
 	c.PriceOpposingPayoffs = false
+	c.PriceOpposingCastEngines = false
 	c.SacrificeDiesCredit = false
 	c.PriceConvertPicks = false
 	c.SacrificePickPayoffs = false
