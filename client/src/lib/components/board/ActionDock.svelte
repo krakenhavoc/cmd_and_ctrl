@@ -118,6 +118,9 @@
     // quiet. While it is non-empty NOTHING passes automatically — the
     // autopass toggle is suspended rather than switched off.
     loopNotice?: string;
+    // ADR 0253 (#10139): the line for a loop the server noticed by itself
+    // (loopCycleText), or "".
+    loopCycleLine?: string;
     // ADR 0105 §7: the header's "N actions available" count.
     readyActions?: number;
     // How many of the viewer's creatures could attack right now: 0
@@ -193,6 +196,7 @@
     endingTurn = false,
     passesElsewhere = false,
     loopNotice = "",
+    loopCycleLine = "",
     readyActions = 0,
     attackersReady = 0,
     attackersStaged = 0,
@@ -734,12 +738,19 @@
            working" is the only question it answers, so it sits right
            above the toggle it is talking about. -->
       <div class="loop-notice" role="status" aria-live="polite">
-        <span class="loop-label">loop detected</span>
-        <span class="loop-text">{loopNotice} Autopass paused.</span>
+        <span class="loop-label">{L.loopDetected}</span>
+        <span class="loop-text">{loopCycleLine || loopNotice} Autopass paused.</span>
       </div>
     {:else if loop && loop.state.mode !== "none"}
       <!-- ADR 0193 §9: a loop being recorded or proposed, for every seat. -->
       <LoopControl {...loop} />
+    {:else if loopCycleLine}
+      <!-- ADR 0253 (#10139): a loop the server noticed by itself: one it
+           runs to its end, or an optional one being repeated. -->
+      <div class="loop-notice" role="status" aria-live="polite">
+        <span class="loop-label">{L.loopDetected}</span>
+        <span class="loop-text">{loopCycleLine}</span>
+      </div>
     {:else if bluffLine}
       <!-- Only the viewer sees this line. -->
       <span class="bluff-status" role="status">{bluffLine}</span>

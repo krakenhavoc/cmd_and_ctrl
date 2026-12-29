@@ -1205,6 +1205,13 @@ export const LABEL_SPECS = {
     owners: [`${BOARD}GameMenu.svelte`],
     doc: "the ⋯ menu entry (ADR 0193 first amendment, CR 732.2a), never hidden (2026-10-30 amendment, #4736): any seat in an active game may start one, partway through a resolution too, and it begins at their next priority with nothing open; every action from then on, any seat's, is one iteration of a loop. Disabled with a one-line reason for a spectator, a game not active, or a loop already standing; once recording, Stop and Cancel are the dock's status line",
   }),
+  loopDetected: label({
+    name: "loop detected",
+    kind: "text",
+    role: "status",
+    owners: [`${BOARD}ActionDock.svelte`],
+    doc: "the dock status line's tag for a loop: ADR 0055's breaker pausing autopass, or one the server noticed by itself after three identical iterations (ADR 0253, #10139) — a mandatory loop that is a draw if it comes round once more (CR 104.4b), one it runs to its end with everyone passing, or an optional one whose shortcut opens for its controller (CR 732.2a)",
+  }),
   stopLoop: label({
     name: "Stop recording the loop",
     kind: "aria",

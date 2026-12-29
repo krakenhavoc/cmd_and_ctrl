@@ -268,6 +268,8 @@
     blockDeclarationPending,
     holdCombatWindow,
     loopNoticeText,
+    loopCycleRunning,
+    loopCycleText,
     owesBlockDecision,
     owesAttackRequirement,
     owesChosenDeclaration,
@@ -1029,6 +1031,8 @@
         !!view?.loop_recording &&
         view.loop_recording.recorder === realViewerID &&
         view.loop_recording.status !== "proposed",
+      // ADR 0253 (#10139): a mandatory loop the server runs to its end.
+      loopRunning: loopCycleRunning(view),
       undoneHere:
         undoneAt !== null &&
         $actionCount === undoneAt.sent &&
@@ -1699,6 +1703,8 @@
   // toggle.
   const loopSuspended = $derived(autopassSuspended(view));
   const loopNotice = $derived(loopNoticeText(view));
+  // ADR 0253 (#10139): the loop the server noticed, for the dock's line.
+  const loopCycleLine = $derived(loopCycleText(view, viewerID));
   // ADR 0193 (CR 732.2): demonstrate a loop. The dock's control, the
   // recorder's propose sheet (opened once when the loop closes), and the
   // answer to another player's proposal. Only for the viewer's own seat,
@@ -4665,6 +4671,7 @@
           {endingTurn}
           passesElsewhere={$usedElsewhere && $settings.gameplay.passMode !== "manual"}
           {loopNotice}
+          {loopCycleLine}
           {toggleNews}
           {readyActions}
           attackersReady={attackAllReady ? attackPlan.eligible.length : 0}
