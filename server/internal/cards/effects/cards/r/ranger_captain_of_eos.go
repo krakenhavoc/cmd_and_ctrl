@@ -47,7 +47,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Sacrifice this creature: Your opponents can't cast noncreature spells this turn.",
-			Purpose: game.Purpose{Answers: game.AnswerRestrict},
+			Purpose: game.Purpose{Answers: game.AnswerRestrict, CastBan: true},
 			Cost:    effects.SacrificeThis(),
 			Effect:  rangerCaptainOfEosBanNoncreatureSpells,
 		}},
