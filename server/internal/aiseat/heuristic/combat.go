@@ -647,6 +647,11 @@ func (p *Policy) decideAttackAny(st *state, moves []legal.Move) (aiseat.Decision
 			// from everything.
 			continue
 		}
+		// look25 (lifelink_starve.go): a kill that needs a lifelink
+		// blocker left with nothing to block doesn't send it a body.
+		if push[ap.Target] && p.feedsStarvedKill(st, def, atk) {
+			continue
+		}
 		// #6985: a runaway leader is priced even while a seat is open.
 		pressed := false
 		// #8370 (damage_doubler.go): and a seat the bot's own doubler chose.
@@ -971,6 +976,12 @@ func (st *state) sharePushes() (done func()) {
 // of the same instance ID (a flip that pumps it, face_up_pump.go). A nil
 // `as` is the board as it is.
 func (p *Policy) lethalPushAs(st *state, def *SeatEval, as *protocol.CardView) bool {
+	return p.lethalPushFrom(st, def, as, p.cfg.PushStarvesLifelink)
+}
+
+// lethalPushFrom is lethalPushAs, trying the swing without the attackers
+// a lifelink blocker could block when starve is set (lifelink_starve.go).
+func (p *Policy) lethalPushFrom(st *state, def *SeatEval, as *protocol.CardView, starve bool) bool {
 	if def.Life <= 0 || def.NoDamage {
 		return false
 	}
@@ -1069,6 +1080,15 @@ func (p *Policy) lethalPushAs(st *state, def *SeatEval, as *protocol.CardView) b
 		}
 		if unblockedPower(st, def.ID, sw, blockers) >= def.Life {
 			return true
+		}
+	}
+	// look25 (lifelink_starve.go): the kill without the attackers that
+	// hand a lifelink blocker its block.
+	if starve && p.cfg.SearchLethal {
+		for _, sw := range swings {
+			if starved, ok := starveLifelink(st, def.ID, sw, blockers); ok && lethalCombat(st, def.ID, slices.Concat(starved, elsewhere), blockers) >= def.Life {
+				return true
+			}
 		}
 	}
 	return false
