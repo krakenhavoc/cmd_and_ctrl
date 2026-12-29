@@ -23,8 +23,10 @@ func init() {
 		Name:         "Clever Lumimancer",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Magecraft("Clever Lumimancer — gets +2/+2 until end of turn",
+			// #10067: the pump on the wire, so an attacker reads it.
+			effects.TriggerWithPurpose(effects.Magecraft("Clever Lumimancer — gets +2/+2 until end of turn",
 				effects.ThisGetsUntilEndOfTurn(2, 2, "Clever Lumimancer — magecraft pump")),
+				game.Purpose{Fires: game.FiresYouCast, CastSpells: game.CastPayoffInstantOrSorcery, Pump: &game.Pump{Power: 2, Toughness: 2}}),
 		},
 	})
 }

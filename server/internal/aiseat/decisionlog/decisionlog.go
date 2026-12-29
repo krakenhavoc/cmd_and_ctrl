@@ -165,6 +165,11 @@ type Final struct {
 	Forced    string `json:"forced,omitempty"`
 	Applied   bool   `json:"applied"`
 	RejectErr string `json:"reject_err,omitempty"`
+	// Params is the dispatched move's params, set only when they differ
+	// from the listed move's (#10149): the runner re-pays a cast with
+	// the decision's KeepPrices (aiseat plan_keep.go, #8821), so the
+	// locked_sources the engine got are not the ones in the move list.
+	Params json.RawMessage `json:"params,omitempty"`
 }
 
 // Record is one decision window on disk.
@@ -280,6 +285,7 @@ func FromEvent(ev aiseat.DecisionEvent, mode Mode) Record {
 			Forced:         ev.Forced,
 			Applied:        ev.Applied,
 			RejectErr:      errText(ev.RejectErr),
+			Params:         dispatchedParams(ev),
 		},
 		SystemHash: SystemHash(ev.Trace.Prompt),
 		LatencyMS:  float64(ev.Latency) / float64(time.Millisecond),
@@ -292,6 +298,18 @@ func FromEvent(ev aiseat.DecisionEvent, mode Mode) Record {
 		rec.Moves = ev.Input.Moves
 	}
 	return rec
+}
+
+// dispatchedParams is the dispatched move's params when they are not
+// the listed move's (#10149), nil otherwise.
+func dispatchedParams(ev aiseat.DecisionEvent) json.RawMessage {
+	if len(ev.Params) == 0 {
+		return nil
+	}
+	if ev.Index >= 0 && ev.Index < len(ev.Input.Moves) && bytes.Equal(ev.Input.Moves[ev.Index].Params, ev.Params) {
+		return nil
+	}
+	return ev.Params
 }
 
 // SystemHash identifies a static system block by content. Empty for a

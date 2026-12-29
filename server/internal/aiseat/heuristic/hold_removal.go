@@ -97,6 +97,11 @@ func (p *Policy) holdsRemovalUnless(st *state, m legal.Move, fights func(id stri
 		// #6767 (stack_graveyard_kill.go): it kills the bot otherwise.
 		return false
 	}
+	if p.releasesLethalAmp(st, m) {
+		// #10135 (amp_lethal_release.go): its pick doubles the combat
+		// damage that kills the bot.
+		return false
+	}
 	if p.answersFiringPunisher(st, m) {
 		// #8506 (cast_punisher_hold.go): its controller's casts this turn
 		// hurt the bot before the window the hold waits for.
@@ -169,6 +174,12 @@ func (p *Policy) holdsRemovalUnless(st *state, m legal.Move, fights func(id stri
 		if st.seenDrainLethal(p.cfg, bc) {
 			// seen_drain_lethal.go (#10034): its drains last round were the
 			// bot's life, and the hold waits through the next round's.
+			return false
+		}
+		if st.punisherKillPick(p.cfg, bc.InstanceID) {
+			// punisher_kill_hold.go (#10146): its attack trigger kills the
+			// bot when attackers are declared, before the window the hold
+			// waits for.
 			return false
 		}
 		if p.pickOutgrowsDamage(st, card, cp, t, bc) {

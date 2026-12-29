@@ -5,6 +5,7 @@ import {
   autopassStop,
   isBluff,
   noInteractionCovers,
+  passesWithoutWait,
   stepStopFor,
   type AutopassGates,
 } from "./autopassDecision";
@@ -1839,5 +1840,110 @@ describe("autopassDecision — No interaction (#10109)", () => {
       noInteractionCovers(gates({ ...oppSpell, viewerIsActive: true, noInteraction: true })),
     ).toBe(true);
     expect(noInteractionCovers(gates(oppSpell))).toBe(false);
+  });
+});
+
+describe("autopassDecision — tall stacks (#10138)", () => {
+  // An opponent's item on top, and the viewer holds an answer to it.
+  const oppItem: Partial<AutopassGates> = {
+    step: "postcombat_main",
+    stackEmpty: false,
+    ownsEveryStackItem: false,
+    hasResponse: true,
+  };
+
+  describe("Resolve all (rule 4c)", () => {
+    const on = { ...oppItem, resolvingThrough: true, resolveAll: true };
+
+    it("passes every stack window, an answer in hand or not, in every pass mode", () => {
+      expect(autopassDecision(gates(oppItem))).toBe("hold");
+      for (const passMode of ["smart", "careful", "manual"] as const) {
+        expect(autopassDecision(gates({ ...on, passMode }))).toBe("pass");
+      }
+      expect(autopassDecision(gates({ ...on, matchedResponse: true, bluffCounter: true }))).toBe(
+        "pass",
+      );
+      expect(passesWithoutWait(gates(on))).toBe(true);
+    });
+
+    it("stops for a choice, then carries on", () => {
+      const owed: Partial<AutopassGates>[] = [
+        { hasPendingChoice: true },
+        { owesFreeCast: true },
+        { picking: true },
+        { loopSuspended: true },
+      ];
+      for (const o of owed) {
+        expect(autopassDecision(gates({ ...on, ...o })), JSON.stringify(o)).toBe("hold");
+      }
+      expect(autopassDecision(gates(on))).toBe("pass");
+    });
+
+    it("hold, a pin and a revealed miracle beat it", () => {
+      expect(autopassStop(gates({ ...on, holdPriority: true }))).toBe("hold-on");
+      expect(autopassStop(gates({ ...on, manualStop: true }))).toBe("pin");
+      expect(autopassStop(gates({ ...on, owesMiracleCast: true }))).toBe("miracle");
+    });
+
+    it("an empty stack falls through: the run is over", () => {
+      const empty = { step: "end", oppEndWindow: true, hasResponse: true };
+      expect(autopassStop(gates({ ...empty, resolvingThrough: true }))).toBe("response");
+    });
+  });
+
+  describe("Stop here (rule 3b, and the pile above it in rule 4c)", () => {
+    it("holds when the marked item is on top, whatever passes otherwise", () => {
+      const top = { ...oppItem, hasResponse: false, stackStopOnTop: true };
+      expect(autopassStop(gates(top))).toBe("stack-stop");
+      for (const extra of [
+        { autopassToggle: true },
+        { noInteraction: true },
+        { resolvingThrough: true, resolveAll: true },
+        { ownsEveryStackItem: true },
+        { repeatTrigger: true },
+      ]) {
+        expect(autopassStop(gates({ ...top, ...extra })), JSON.stringify(extra)).toBe("stack-stop");
+      }
+    });
+
+    it("passes what is above a mark: the caller sets resolvingThrough", () => {
+      const above = { ...oppItem, resolvingThrough: true, resolveAll: false };
+      expect(autopassDecision(gates(above))).toBe("pass");
+    });
+
+    it("a pin on the step still wins over the mark", () => {
+      expect(autopassStop(gates({ ...oppItem, stackStopOnTop: true, manualStop: true }))).toBe(
+        "pin",
+      );
+    });
+  });
+
+  describe("repeated triggers (rule 6)", () => {
+    const repeat = { ...oppItem, hasResponse: false, repeatTrigger: true };
+
+    it("Smart passes the 3rd and later repeat without the stack hold", () => {
+      expect(autopassDecision(gates(repeat))).toBe("pass");
+      expect(passesWithoutWait(gates(repeat))).toBe(true);
+      expect(passesWithoutWait(gates({ ...repeat, repeatTrigger: false }))).toBe(false);
+    });
+
+    it("passes it with an answer in hand, unless the trigger aims at the viewer", () => {
+      expect(autopassDecision(gates({ ...repeat, hasResponse: true }))).toBe("pass");
+      expect(autopassStop(gates({ ...repeat, hasResponse: true, topTargetsViewer: true }))).toBe(
+        "response",
+      );
+      // Aimed at the viewer with nothing to answer: nothing to stop for.
+      expect(autopassDecision(gates({ ...repeat, topTargetsViewer: true }))).toBe("pass");
+    });
+
+    it("is Smart's: Careful and Manual still stop, and hold still holds", () => {
+      expect(autopassStop(gates({ ...repeat, passMode: "careful" }))).toBe("careful");
+      expect(autopassStop(gates({ ...repeat, passMode: "manual" }))).toBe("off");
+      expect(autopassStop(gates({ ...repeat, holdPriority: true }))).toBe("hold-on");
+    });
+
+    it("does not bluff at a repeat", () => {
+      expect(autopassDecision(gates({ ...repeat, bluffCounter: true }))).toBe("pass");
+    });
   });
 });

@@ -71,8 +71,10 @@ A player who wants a stop at an opponent's upkeep or beginning of combat ticks i
 1. Hard blocks (unchanged): no priority, the table busy, a pending choice, an owed block or attack, the loop breaker.
 2. A running **Skip to my turn** (§4.2) clears itself at the start of your own main 1 and holds. There is no setting that keeps it on.
 3. A manual phase pin holds (unchanged, #526).
+   - 3b. **Stop here** (§4.2's second amendment of 2026-12-29, #10138): a stack item you marked is on top → hold, before it resolves.
 4. A running **End turn** or **Skip to my turn** passes. It still holds for an opponent's item you can answer, or bluffs there if bluffing is armed.
    - 4b. **No interaction** (§4.2's amendment of 2026-12-29, #10109), on an opponent's turn or under an opponent's item on the stack: `hold` armed on a non-empty stack → hold; a revealed miracle you may cast (#6859) → hold; otherwise → pass. Nothing below it is read there.
+   - 4c. **Resolve all**, or a **Stop here** mark below the top item (§4.2's second amendment of 2026-12-29, #10138), on a non-empty stack: `hold` armed → hold; a revealed miracle you may cast → hold; otherwise → pass, in every mode. An opponent's new spell or activated ability suspends it.
 5. Manual mode holds.
 6. A non-empty stack:
    - `hold` armed → hold.
@@ -178,6 +180,8 @@ The tutorial forces Manual (it forced `autoPassPriority` off) and restores the p
 | **End turn** (active player only) | `t` | until your turn ends | Smart's passing, for the rest of your turn |
 | **Skip to my turn** (replaces `autopass`) | Shift+P | until your next main 1 | Smart's passing, until you are next active |
 | **No interaction** (#10109, 2026-12-29) | `n` | until pressed again | Off, for everything opponents do |
+| **Resolve all** (#10138, 2026-12-29), on the stack panel | `r` | until the stack is empty, or an opponent casts or activates something | Off, for this stack |
+| **Stop here** on a stack item (#10138) | — | until the item leaves the stack | Off above the item, then one stop |
 | `bluff` chip | `b` | the game | the Advanced bluffing settings |
 | phase-icon pin | — | the next time that step comes | one stop |
 
@@ -202,6 +206,13 @@ The tutorial forces Manual (it forced `autoPassPriority` off) and restores the p
 - **With Skip to my turn.** Skip decides first (rule 4) and still clears at your own main 1; No interaction stays on through it. Turning No interaction off restores whatever the pass mode says.
 - It ends with the game it was set in (#9319), and goes off on a tab or device that stops being the one passing (#9317). It is session state, like the other two, and is not persisted.
 - Settings → Gameplay → Passing priority says where it is. The label is registered (`L.noInteraction`), with a first-use hint, `table.no-interaction`, from your second turn.
+
+**Second amendment (#10138, owner, 2026-12-29): tall stacks.** Ian: "We need a way when there are a ton of triggers on the stack and I have to keep passing I need a resolve all or a select on the stack a specific trigger and be able to put a stop there and allow the rest to resolve. Also I need c2 to be smart enough to realize an infinite loop or a repetition of triggers at least and just allow resolve with no stopping asking to pass." Three controls, all in the client (`client/src/lib/stackRun.ts`, `stackRunState.ts`, `autopassDecision.ts`); the server is unchanged, and bots never read them.
+
+- **Resolve all (§2.5 rule 4c).** A button on the stack panel's header (the floating lane in every style, and the docked card) once the stack holds 2 or more items, and the key `r`. It passes for you on every item now on the stack and on whatever triggers while they resolve, in every pass mode, and does not wait out the stack hold (§2.6). It turns off when the stack empties, when an opponent casts a spell or activates an ability that was not on the stack when you pressed it (a new action, not part of the pile), and when pressed again. Rule 1's choices (targets, modes, an order prompt for your own triggers) stop it and it carries on once you have answered; a pin, a Stop here, `hold` and a revealed miracle beat it. This puts one pass control on the stack panel, which ADR 0111 §7 kept to the dock: Resolve all is about the stack itself, not one priority window, and the dock's `next` stays the one button that passes a single window.
+- **Stop here (§2.5 rules 3b and 4c).** Every stack item has a Stop here button (⏹), pressed while set (`aria-pressed`, the accent fill, "Stop set"). You may set several. Auto-pass resolves everything above a marked item without asking, as Resolve all would, then stops you when the item is on top, before it resolves. The mark goes when the item leaves the stack. An opponent's new spell or ability on top is not passed through: the ordinary rules decide it, and the pass-through resumes once it has resolved. Resolve all respects the marks.
+- **Repeated triggers (§2.5 rule 6, Smart only).** In one resolution chain (from the stack becoming non-empty to its emptying), the 3rd and later item of the same trigger (same source card and same ability) is passed for you without a stop and without the stack hold: Blood Artist chains, Impact Tremors, a token-doubling cascade. Smart has asked about the first two. It still stops on a Stop here; where the trigger targets you or a permanent you control and you hold a response (ADR 0009's rule 6); in Careful and Manual; under `hold`; and once a card that had no item in the chain when that trigger began joins it (another creature's own death trigger, an opponent's spell). Detecting an infinite loop (CR 104.4b, CR 732) is a separate issue; ADR 0193's tools are unchanged.
+- All three are session state, like the other yields: they end with the game (#9319) and go off on a tab or device that stops being the one passing (#9317). Labels: `L.resolveAll`, `L.stopHere`, with a first-use hint, `table.tall-stack`, once the stack holds 3 or more items.
 
 **4.3 The bluff chip** is disabled in Manual and in Careful, with the title "bluffing needs Smart auto-pass: in {mode} you stop anyway, so a pause gives nothing away". This replaces today's "needs smart auto-pass" condition.
 

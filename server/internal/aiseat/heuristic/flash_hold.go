@@ -59,11 +59,14 @@ func (p *Policy) isFlashHold(st *state, m legal.Move) (*protocol.CardView, bool)
 		return nil, false
 	}
 	card := st.castCard(cp)
-	if card == nil || len(spellTargets(card, cp)) > 0 || printsFlashSacrifice(card) {
+	if card == nil || (len(spellTargets(card, cp)) > 0 && !st.playerTargetTokens(card, cp)) || printsFlashSacrifice(card) {
 		return nil, false
 	}
 	switch {
 	case isCreature(card) && hasKeyword(card, "flash"):
+		return card, true
+	case st.playerTargetTokens(card, cp):
+		// #10117 (flash_hold_player_targets.go): Call the Coppercoats.
 		return card, true
 	case isType(card, "instant") && !isPermanentSpell(card):
 		ps := castPurpose(card, cp)

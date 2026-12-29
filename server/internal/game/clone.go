@@ -125,6 +125,8 @@ func (g *Game) cloneLocked() *Game {
 		// ADR 0193: the demonstrated loop is plain data and rewinds
 		// with an undo (which then discards it, ws.Room.undo).
 		LoopRecording: cloneLoopRecording(g.LoopRecording),
+		// ADR 0253: the detected loop rewinds with an undo too.
+		LoopCycle: cloneLoopCycle(g.LoopCycle),
 		// The randomness is copied, not shared: the key by value
 		// (an array) and the counters deeply, because randForLocked
 		// increments the live map in place. The clone therefore
@@ -1612,6 +1614,7 @@ func (g *Game) RestoreFrom(src *Game) {
 	g.LoopNotice = src.LoopNotice
 	g.LoopThreshold = src.LoopThreshold
 	g.LoopRecording = cloneLoopRecording(src.LoopRecording)
+	g.LoopCycle = cloneLoopCycle(src.LoopCycle)
 	g.DiscardPending = src.DiscardPending
 	g.Promises = src.Promises
 	g.Vote = src.Vote

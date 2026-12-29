@@ -54,6 +54,7 @@
     type StackLaneStyleProps,
   } from "../../stackLane";
   import StackAbilityButtons from "./StackAbilityButtons.svelte";
+  import StackStopButton from "./StackStopButton.svelte";
   import {
     TOP_ARROW_COLOR,
     curvePath,
@@ -300,6 +301,11 @@
         {item}
         enabled={model.priority.viewerHolds}
         onActivate={controls.activate}
+      />
+      <StackStopButton
+        {item}
+        marked={controls.stopMarked?.(item.id) ?? false}
+        onToggle={controls.stopHere}
       />
       {#if controls.counter}
         <button

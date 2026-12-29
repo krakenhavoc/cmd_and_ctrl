@@ -523,6 +523,10 @@ type GameSnapshot struct {
 	// embedded by value. Additive within this schema version (#522).
 	LoopRecording *LoopRecording `json:"loopRecording,omitempty"`
 
+	// LoopCycle is ADR 0253's detected loop: plain data, additive
+	// within this schema version (#522).
+	LoopCycle *LoopCycle `json:"loopCycle,omitempty"`
+
 	DiscardPending map[uuid.UUID]int `json:"discardPending,omitempty"`
 
 	// Promises is a slice because its live form is keyed by a
@@ -3349,6 +3353,7 @@ func (g *Game) captureSnapshotEventsLocked(copyEvents bool) *GameSnapshot {
 	s.LoopNotice = cloneLoopNotice(g.LoopNotice)
 	s.LoopThreshold = g.LoopThreshold
 	s.LoopRecording = cloneLoopRecording(g.LoopRecording)
+	s.LoopCycle = cloneLoopCycle(g.LoopCycle)
 	s.DiscardPending = copyIntMap(g.DiscardPending)
 
 	if len(g.Promises) > 0 {
@@ -4934,6 +4939,7 @@ func (s *GameSnapshot) restoreGame() *Game {
 	g.LoopNotice = cloneLoopNotice(s.LoopNotice)
 	g.LoopThreshold = s.LoopThreshold
 	g.LoopRecording = cloneLoopRecording(s.LoopRecording)
+	g.LoopCycle = cloneLoopCycle(s.LoopCycle)
 	g.LandsPlayedThisTurn = copyIntMap(s.LandsPlayedThisTurn)
 	g.ExtraLandDropsThisTurn = copyIntMap(s.ExtraLandDropsThisTurn)
 	g.DrawnThisTurn = copyUUIDListMap(s.DrawnThisTurn)

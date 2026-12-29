@@ -107,6 +107,14 @@ type AttackConfig struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-noattackersave`.
 	CreditAttackerRemoval bool
+	// AmpLethalRelease casts held removal at an opposing damage amplifier
+	// (Purpose.DamageBonus: a third seat's Gisela) once the blocks are
+	// known, when the combat damage coming at the bot kills it with the
+	// amplifiers and not without the ones it picks (amp_lethal_release.go,
+	// #10135). Off, such removal is held like any pick not in combat. On in
+	// DefaultConfig; off in BaselineConfig and
+	// `heuristic-without:AmpLethalRelease`.
+	AmpLethalRelease bool
 	// EvasiveAttackSave reads the combat damage coming at the bot in an
 	// opponent's declare attackers step when the bot's untapped
 	// creatures can block none of the attackers (fliers against a
@@ -1339,6 +1347,14 @@ type AttackConfig struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-without:AttackReadsDefenderGrants`.
 	AttackReadsDefenderGrants bool
+	// AttackReadsCastPumps prices a blocker whose own trigger pumps it
+	// when its controller casts an instant (a you_cast row with a Pump,
+	// or prowess) as pumped once, times its controller's trigger
+	// doublers, when the controller has a card in hand and mana open
+	// (attack_cast_pump.go, #10067): Veyran, Voice of Duality. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:AttackReadsCastPumps`.
+	AttackReadsCastPumps bool
 }
 
 // attackDefaults sets the shipped values.
@@ -1491,6 +1507,9 @@ func attackDefaults(c *AttackConfig) {
 	c.EquipTakesCheaperRow = true
 	// #7089: removal at an attacker is credited with the kill it stops.
 	c.CreditAttackerRemoval = true
+	// #10135: and removal at the amplifier that makes the combat lethal
+	// is not held.
+	c.AmpLethalRelease = true
 	c.EvasiveAttackSave = true
 	// #8147: and so does "the goad ends", which does nothing.
 	c.WaitPastGoadEnds = true
@@ -1675,6 +1694,8 @@ func attackDefaults(c *AttackConfig) {
 	c.AttackTrickSeenMax = 3
 	// #10066: a defender's Mother of Runes saves its blocker.
 	c.AttackReadsDefenderGrants = true
+	// #10067: a Veyran that magecraft pumps blocks as one.
+	c.AttackReadsCastPumps = true
 }
 
 // attackBaseline turns off what BaselineConfig leaves out.
@@ -1817,6 +1838,7 @@ func attackBaseline(c *AttackConfig) {
 	c.EquipStaysOnAttacker = false
 	c.EquipTakesCheaperRow = false
 	c.CreditAttackerRemoval = false
+	c.AmpLethalRelease = false
 	c.EvasiveAttackSave = false
 	c.WaitPastGoadEnds = false
 	c.PriceCrewAttacks = false
@@ -1854,4 +1876,5 @@ func attackBaseline(c *AttackConfig) {
 	c.AttackTrickRisk = false
 	c.AttackTrickSeen = false
 	c.AttackReadsDefenderGrants = false
+	c.AttackReadsCastPumps = false
 }

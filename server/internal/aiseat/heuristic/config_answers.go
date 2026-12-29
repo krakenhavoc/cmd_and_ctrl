@@ -251,6 +251,20 @@ type AnswerConfig struct {
 	// baseline and `heuristic-without:GoadSparesTeammate`), the
 	// teammate's creature is priced by its whole body, as an opponent's.
 	GoadSparesTeammate bool
+	// TeamGoadPickCost prices a goad or suspect trigger's pick at a
+	// creature of the bot's own team as a cost, its body at home, at a
+	// team table (goad_team_cost.go, #10118): a goaded one must attack
+	// (CR 701.15b), a suspected one can't block (CR 701.60c). Off (the
+	// baseline and `heuristic-without:TeamGoadPickCost`), such a pick
+	// pays the flat OwnPermanentTarget, a pump's plus.
+	TeamGoadPickCost bool
+	// OwnGoadPickCost is TeamGoadPickCost at a free-for-all table
+	// (goad_team_cost.go, #10151): a goad or suspect trigger's pick at the
+	// bot's own creature costs its body at home there too. It reads only
+	// with TeamGoadPickCost on. Off (the baseline and
+	// `heuristic-without:OwnGoadPickCost`), a free-for-all pick of the
+	// bot's own creature pays the flat OwnPermanentTarget.
+	OwnGoadPickCost bool
 	// OpenedAttackBeatsOthers counts a tap or a "can't block" before attacks
 	// only for what the attack it opens is worth over the best attack the
 	// bot already has at another player (cant_block.go, #7627). Off (the
@@ -647,6 +661,13 @@ type AnswerConfig struct {
 	// longer taps out around it. On in DefaultConfig; off in BaselineConfig
 	// and the arena's `heuristic-without:HoldRemovalEveryPick`.
 	HoldRemovalEveryPick bool
+	// ReleasePunisherKill does not hold instant removal (hold_removal.go)
+	// whose pick is an opposing attack-count punisher (Aurelia, the Law
+	// Above) whose trigger, with the others an opponent's next attack sets
+	// off, kills the bot, and without it doesn't (punisher_kill_hold.go,
+	// #10146). On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:ReleasePunisherKill`.
+	ReleasePunisherKill bool
 	// HoldTakesCheapestCast keeps, of two casts of one held card worth the
 	// same, the one that charges less mana (holdup.go's holdCards, #8230):
 	// Deadly Rollick beside the bot's commander costs {0}, and the hold
@@ -1531,6 +1552,8 @@ func answerDefaults(c *AnswerConfig) {
 	c.HoldRemovalMana = true
 	// #8045: and so does held removal with several picks.
 	c.HoldRemovalEveryPick = true
+	// #10146: nor removal at an attack trigger that kills the bot.
+	c.ReleasePunisherKill = true
 	c.HoldTakesCheapestCast = true
 	c.KeepWipeReserve = keepWipeReserve
 	// #8130: the wipe reserve shrinks with the threat it takes.
@@ -1779,6 +1802,10 @@ func answerDefaults(c *AnswerConfig) {
 	c.HeadsUpGoadPicks = true
 	// #8731: and never at the teammate's biggest body.
 	c.GoadSparesTeammate = true
+	// #10118: and a pick of the team's own creature is a cost.
+	c.TeamGoadPickCost = true
+	// #10151: and at a free-for-all table, of the bot's own creature.
+	c.OwnGoadPickCost = true
 	c.OpenedAttackBeatsOthers = true
 	c.PriceEdictEntries = true
 	c.SealsKeepForCreatures = true
@@ -1925,6 +1952,7 @@ func answerBaseline(c *AnswerConfig) {
 	c.ReleaseMarkedKills = false
 	c.HoldRemovalMana = false
 	c.HoldRemovalEveryPick = false
+	c.ReleasePunisherKill = false
 	c.HoldTakesCheapestCast = false
 	c.KeepWipeReserve = 0
 	c.WipeReserveUnderPressure = false
@@ -2059,6 +2087,8 @@ func answerBaseline(c *AnswerConfig) {
 	c.HeadsUpGoadNeedsHold = false
 	c.HeadsUpGoadPicks = false
 	c.GoadSparesTeammate = false
+	c.TeamGoadPickCost = false
+	c.OwnGoadPickCost = false
 	c.OpenedAttackBeatsOthers = false
 	c.PriceEdictEntries = false
 	c.SealsKeepForCreatures = false

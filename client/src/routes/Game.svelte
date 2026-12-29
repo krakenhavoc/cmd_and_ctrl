@@ -255,7 +255,7 @@
     shareTargetScope,
     targeting,
   } from "../lib/targeting";
-  import type { ActionType, PlayerView } from "../lib/protocol";
+  import type { ActionType, GameView, PlayerView } from "../lib/protocol";
   import { attackersDefendedBy } from "../lib/attackTargets";
   import type { StepID } from "../lib/turn";
   import { armAudioOnFirstGesture, play } from "../lib/sounds";
@@ -268,6 +268,8 @@
     blockDeclarationPending,
     holdCombatWindow,
     loopNoticeText,
+    loopCycleRunning,
+    loopCycleText,
     owesBlockDecision,
     owesAttackRequirement,
     owesChosenDeclaration,
@@ -326,11 +328,27 @@
   import { shouldSignal, showTurnSignal } from "../lib/turnSignal";
   import {
     autopassDecision,
-    noInteractionCovers,
     isBluff,
+    passesWithoutWait,
     stepStopFor,
     type AutopassGates,
   } from "../lib/autopassDecision";
+  import {
+    EMPTY_CHAIN,
+    noteChain,
+    opponentActedSince,
+    repeatOnTop,
+    stopHereOn,
+    topTargetsViewer,
+    type StackChain,
+  } from "../lib/stackRun";
+  import {
+    clearStackRun,
+    resolveAllRun,
+    stackStops,
+    syncStackRun,
+    toggleResolveAll,
+  } from "../lib/stackRunState";
   import {
     actionableCount,
     attackTargetOpen,
@@ -742,6 +760,10 @@
   // #10109: No interaction, rule 4b. On until the player presses it again:
   // no turn ends it, only a new game or another device taking over.
   let noInteraction = $state(false);
+  // #10138: the resolution chain so far, for rule 6's repeated triggers.
+  // Folded from every frame's stack before the gates are read ($effect.pre
+  // below); raw, since it is replaced whole and never mutated.
+  let stackChain = $state.raw<StackChain>(EMPTY_CHAIN);
   // #9321: the first main phase Skip to my turn was pressed in, if it was.
   // In the viewer's own, rule 2 must not switch it straight back off.
   let skipPressedIn = $state<TurnMark | null>(null);
@@ -876,6 +898,7 @@
         autopassEnabled = false;
         noInteraction = false;
         endTurnRun = null;
+        clearStackRun();
       });
     } else {
       lastAutoPassedSeq = -1;
@@ -1029,6 +1052,8 @@
         !!view?.loop_recording &&
         view.loop_recording.recorder === realViewerID &&
         view.loop_recording.status !== "proposed",
+      // ADR 0253 (#10139): a mandatory loop the server runs to its end.
+      loopRunning: loopCycleRunning(view),
       undoneHere:
         undoneAt !== null &&
         $actionCount === undoneAt.sent &&
@@ -1039,6 +1064,9 @@
       step,
       autopassToggle: autopassEnabled,
       noInteraction,
+      // #10138: Stop here (rule 3b), Resolve all and the pile above a
+      // Stop here mark (rule 4c), and repeated triggers (rule 6).
+      ...stackRunGates(view, viewerID),
       skipPressedHere: inMarkedTurn(skipPressedIn, view),
       endingTurn: endTurnLive && endTurnRun?.player === viewerID,
       viewerIsActive,
@@ -1087,6 +1115,32 @@
     };
   });
   const autopassVerdict = $derived(autopassDecision(autopassGates));
+
+  // #10138: the gates the tall-stack controls add. A pass-through stops
+  // for an opponent's new spell or ability (stackRun.ts opponentActedSince):
+  // Resolve all turns off for it (syncStackRun), and the pile above a Stop
+  // here mark waits until it has resolved.
+  function stackRunGates(
+    v: GameView | null | undefined,
+    viewerID: string | null,
+  ): Pick<
+    AutopassGates,
+    "stackStopOnTop" | "resolvingThrough" | "resolveAll" | "repeatTrigger" | "topTargetsViewer"
+  > {
+    const items = v?.stack_items ?? [];
+    const marks = stopHereOn($stackStops.ids, items);
+    const run = $resolveAllRun;
+    const resolveAll = !!run && !opponentActedSince(run.baseline, items, viewerID);
+    const toStop = marks.below && !opponentActedSince($stackStops.baseline, items, viewerID);
+    return {
+      stackStopOnTop: marks.onTop,
+      resolvingThrough: resolveAll || toStop,
+      resolveAll,
+      repeatTrigger: repeatOnTop(stackChain, items),
+      topTargetsViewer: topTargetsViewer(v, viewerID),
+    };
+  }
+
   // The client passes this window with no press: at once, or when a timed
   // bluff or a stack hold ends. The background-tab signal stays off for it.
   const willPassItself = $derived(
@@ -1116,6 +1170,8 @@
       autopassEnabled = false;
       noInteraction = false;
       endTurnRun = null;
+      clearStackRun();
+      stackChain = EMPTY_CHAIN;
     }
     if (noteStackForHold(stackIsLive(view), highestSeq(view?.log))) sayToggle("Hold off");
   });
@@ -1152,7 +1208,8 @@
     const pickWait = pickWaitMs(pickMark, pick);
     // #10109: No interaction does not wait either: the wait is when hold
     // can still be pressed, and the player asked to be passed through.
-    const skips = (gates.autopassToggle && !gates.endingTurn) || noInteractionCovers(gates);
+    // #10138: nor do Resolve all and a repeated trigger.
+    const skips = passesWithoutWait(gates);
     const wait = Math.max(skips ? 0 : hold, pickWait);
     if (pickWait === Infinity && (verdict === "pass" || (isBluff(verdict) && !verdict.manual))) {
       cancelPendingPass();
@@ -1230,6 +1287,25 @@
     // The later press wins: Skip to my turn passes what End turn stops for.
     if (autopassEnabled) endTurnRun = null;
   }
+
+  // #10138: Resolve all, from its key; the stack panel presses the store
+  // itself (stackRunState.ts).
+  function pressResolveAll(): boolean {
+    return toggleResolveAll(autopassView?.stack_items ?? []);
+  }
+  // Like Skip to my turn, turning it on is the player asking for passes,
+  // from the key or the panel.
+  let resolveAllWasOn = false;
+  $effect(() => {
+    const on = $resolveAllRun !== null;
+    if (on && !resolveAllWasOn) {
+      untrack(() => {
+        undoneAt = null;
+        pickMark = null;
+      });
+    }
+    resolveAllWasOn = on;
+  });
 
   function toggleNoInteraction(): boolean {
     // Like Skip to my turn, pressing it is the player asking for passes.
@@ -1585,6 +1661,21 @@
     autopassSeatID !== null && autopassSeatID !== viewerID ? autopassSeatID : undefined,
   );
   const autopassView = $derived(view ? viewForSeat(view, autopassSeatID, viewerID) : view);
+
+  // #10138: fold this frame's stack into the chain, and keep Resolve all
+  // and the Stop here marks in step with it. A pre effect, so it runs before
+  // the auto-pass effect (above) reads the gates on the same frame.
+  $effect.pre(() => {
+    const items = autopassView?.stack_items ?? [];
+    const viewerID = autopassSeatID;
+    untrack(() => {
+      stackChain = noteChain(stackChain, items);
+      if (syncStackRun(items, viewerID) === "opponent") {
+        sayToggle(`${L.resolveAll} off: an opponent acted`);
+      }
+    });
+  });
+
   const autopassHasPriority = $derived(
     autopassSeatID !== null && !controlledBy && priorityPlayer?.id === autopassSeatID,
   );
@@ -1699,6 +1790,8 @@
   // toggle.
   const loopSuspended = $derived(autopassSuspended(view));
   const loopNotice = $derived(loopNoticeText(view));
+  // ADR 0253 (#10139): the loop the server noticed, for the dock's line.
+  const loopCycleLine = $derived(loopCycleText(view, viewerID));
   // ADR 0193 (CR 732.2): demonstrate a loop. The dock's control, the
   // recorder's propose sheet (opened once when the loop closes), and the
   // answer to another player's proposal. Only for the viewer's own seat,
@@ -3342,6 +3435,14 @@
       toggleNoInteraction: () => {
         sayToggle(toggleNoInteraction() ? `${L.noInteraction} on` : `${L.noInteraction} off`);
       },
+      // #10138: the stack panel's Resolve all.
+      resolveAll: () => {
+        const wasOn = $resolveAllRun !== null;
+        const on = pressResolveAll();
+        sayToggle(
+          on || wasOn ? `${L.resolveAll} ${on ? "on" : "off"}` : "Nothing to resolve all of",
+        );
+      },
       toggleBluff: () => {
         const on = pressBluff();
         if ($settings.gameplay.passMode !== "smart") {
@@ -4665,6 +4766,7 @@
           {endingTurn}
           passesElsewhere={$usedElsewhere && $settings.gameplay.passMode !== "manual"}
           {loopNotice}
+          {loopCycleLine}
           {toggleNews}
           {readyActions}
           attackersReady={attackAllReady ? attackPlan.eligible.length : 0}

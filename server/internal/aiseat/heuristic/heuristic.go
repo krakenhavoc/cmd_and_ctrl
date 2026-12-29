@@ -328,6 +328,9 @@ type state struct {
 	// cfgWardEntersExile is Config.WardPaysForEntersExile (#10005,
 	// ward_enters_exile.go).
 	cfgWardEntersExile bool
+	// holdPlayerTargetTokens is Config.HoldPlayerTargetTokens (#10117,
+	// flash_hold_player_targets.go).
+	holdPlayerTargetTokens bool
 	// cleanupKept is the card this turn's cleanup discard keeps, or ""
 	// (cleanup_keeps_answer.go, #7608).
 	cleanupKept string
@@ -900,8 +903,10 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		castsTheirCards:    p.cfg.CastSeesOpponentCards,
 		wardReadsRow:       p.cfg.WardCostReadsRow,
 		cfgWardEntersExile: p.cfg.WardPaysForEntersExile,
-		wardReadsAttached:  p.cfg.WardReadsAttached,
-		wardReadsLostGrant: p.cfg.WardReadsLostGrant,
+		// #10117 (flash_hold_player_targets.go).
+		holdPlayerTargetTokens: p.cfg.HoldPlayerTargetTokens,
+		wardReadsAttached:      p.cfg.WardReadsAttached,
+		wardReadsLostGrant:     p.cfg.WardReadsLostGrant,
 		// #7879 (split_half.go).
 		splitHalfCasts:  p.cfg.SplitHalfCasts,
 		faceCastPurpose: p.cfg.FaceCastReadsPurpose,
@@ -1296,6 +1301,11 @@ func (p *Policy) decideAll(ctx context.Context, in aiseat.Input) (aiseat.Decisio
 	}
 
 	d, plan := p.decideGeneral(ctx, st, in.Moves)
+	if d2, ok := p.saveKeepingLife(st, in.Moves, d); ok {
+		// #10022 (lethal_save_life.go): of the casts that survive a
+		// lethal attack, the one that leaves the most life.
+		d, plan = d2, nil
+	}
 	if d2, ok := p.signatureBeforeExit(st, in.Moves, d, plan); ok {
 		// #8690 (oathbreaker_guard.go): the signature spell before its
 		// Oathbreaker's last loyalty locks it.
@@ -1303,6 +1313,11 @@ func (p *Policy) decideAll(ctx context.Context, in aiseat.Input) (aiseat.Decisio
 	}
 	if d2, ok := p.mainPhaseCast(st, in.Moves, d); ok {
 		// #7616 (main_phase_casts.go): waiting gains nothing here.
+		d, plan = d2, nil
+	}
+	if d2, ok := p.crackRelief(st, in.Moves, d); ok {
+		// #10143 (crack_relief.go): the answer that leaves a lethal
+		// crack-back short of the bot's life.
 		d, plan = d2, nil
 	}
 	if p.cfg.HoldRemovalMana {
@@ -2019,6 +2034,11 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 		// better {T} row waits for a later window.
 		take = -1
 	}
+	if p.takeTakesHeldGraveyardTarget(st, moves, take, takeVal, []int{waited, heldAct, heldRem, sink}, []float64{waitedVal, heldActVal, heldRemVal, sinkVal}) {
+		// #10145 (held_graveyard_target.go): nor takes the graveyard card
+		// such a move, or the sink taken last, worth more targets.
+		take = -1
+	}
 	if p.takeSpendsSinkForX(st, moves, take, takeVal, sink, sinkVal) {
 		// data114 (sink_before_x.go): an X spell leaves nothing for a
 		// sink worth more; the sink goes first.
@@ -2058,6 +2078,10 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 	}
 	if take < 0 && sink >= 0 && p.takeTapsWaitingRow(st, moves, sink, sinkVal, []int{waited, heldAct}, []float64{waitedVal, heldActVal}) {
 		// #8428 (tap_row_wait.go): nor a sink.
+		sink = -1
+	}
+	if take < 0 && sink >= 0 && p.takeTakesHeldGraveyardTarget(st, moves, sink, sinkVal, []int{waited, heldAct, heldRem}, []float64{waitedVal, heldActVal, heldRemVal}) {
+		// #10145 (held_graveyard_target.go): nor a sink.
 		sink = -1
 	}
 	if take < 0 && sink >= 0 {

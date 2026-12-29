@@ -41,6 +41,7 @@ func init() {
 		OracleID:     "3d240726-5214-4493-8537-29bf65db1e4b",
 		Name:         "Unable to Scream",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Aura: game.AuraHarm},
 		Targets:      effects.EnchantCreature(),
 		Static: []game.StaticAbility{
 			{

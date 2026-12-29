@@ -1266,7 +1266,86 @@ func buildSmartPassFrames(t *testing.T) []smartPassFrame {
 		givePriority(s.g, s.seat)
 		out = append(out, frameOf(t, s.g, s.seat, c.frame, c.note, declared{rc: {verdict(c.ownTurn), moveWhy}}, c.ownTurn, why))
 	}
+	// #10092 (the amendment's second part, 2026-12-29): a removal held under
+	// an opponent's cast trigger above their spell is false; the spell's
+	// own window comes back once the trigger resolves.
+	{
+		s := newSmall("krakenhavoc")
+		clearHand(s.seat)
+		lands(s.g, s.seat, "Plains", "Plains", 1)
+		id := handCard(s.seat, game.Card{Name: "Swords to Plowshares", TypeLine: "Instant", ManaCost: "{W}", OracleID: oracleSwordsAW})
+		advanceTo(t, s.g, game.StepPrecombatMain)
+		pushSpellAW(s.g, s.active, game.Card{Name: "Grizzly Bears", TypeLine: "Creature — Bear", ManaCost: "{1}{G}", Power: 2, Toughness: 2})
+		rhystic := game.Card{Name: "Rhystic Study", TypeLine: "Enchantment", ManaCost: "{2}{U}", OracleID: oracleRhysticStudyAP3}
+		pushTriggerQ1(t, s.g, s.other, rhystic, "draw unless caster pays")
+		givePriority(s.g, s.seat)
+		out = append(out, frameOf(t, s.g, s.seat, "opponent_cast_trigger_above_spell_remove_only",
+			"the active opponent's Grizzly Bears is on the stack in their first main phase, and another opponent's Rhystic Study trigger above it; the seat holds Swords to Plowshares and a Plains",
+			declared{id: {verdict(false), "its only answer is remove, and every item above the opponent's spell is an opponent's ability that does nothing to the seat: the spell's own window comes back once the trigger resolves (CR 117.3b, #10092)"}},
+			false, "nothing the seat holds matches"))
+	}
+	// #10094 (the same part): Yawgmoth, Thran Physician declares sac_outlet
+	// | remove. Under an opponent's ability that does nothing to the seat
+	// neither kind matches, so it is false.
+	{
+		s := newSmall("krakenhavoc")
+		clearHand(s.seat)
+		yawg := battlefieldCard(s.g, s.seat, game.Card{Name: "Yawgmoth, Thran Physician", TypeLine: "Legendary Creature — Human Cleric",
+			ManaCost: "{2}{B}{B}", OracleID: oracleYawgmothAP3, Power: 2, Toughness: 4})
+		advanceTo(t, s.g, game.StepPrecombatMain)
+		pushTriggerQ1(t, s.g, s.active, trackerQ1(), "investigate")
+		givePriority(s.g, s.seat)
+		out = append(out, frameOf(t, s.g, s.seat, "opponent_idle_ability_remove_and_sac_outlet",
+			"an opponent's Tireless Tracker landfall trigger is on the stack in their first main phase; the seat controls Yawgmoth, Thran Physician and a creature to sacrifice",
+			declared{yawg: {verdict(false), "it declares sac_outlet and remove: the trigger does nothing to the seat, so remove is false there (#10010) and sac_outlet matches nothing (#10094, ADR 0142 sweep ruling 4's union)"}},
+			false, "nothing the seat holds matches"))
+	}
+	// #10095 (the owner's "make it smart"): under an opponent's Swiftfoot
+	// Boots equip, a removal the seat can afford that can target the
+	// creature being equipped stops: once the equip resolves the creature
+	// has hexproof (CR 702.11b).
+	{
+		s := newSmall("krakenhavoc")
+		clearHand(s.seat)
+		lands(s.g, s.seat, "Plains", "Plains", 1)
+		id := handCard(s.seat, game.Card{Name: "Swords to Plowshares", TypeLine: "Instant", ManaCost: "{W}", OracleID: oracleSwordsAW})
+		// The commander is the only creature Swords can target, so the
+		// frame's one Swords move is the one aimed at it.
+		leaveBattlefieldAP3(s.g, s.bear, s.otherBear)
+		cmdr := battlefieldCard(s.g, s.active, creature("Their Commander", "{2}{G}", 4, 4))
+		boots := game.Card{Name: "Swiftfoot Boots", TypeLine: "Artifact — Equipment", ManaCost: "{2}", OracleID: oracleSwiftfootBootsQ1}
+		src := battlefieldCard(s.g, s.active, boots)
+		advanceTo(t, s.g, game.StepPrecombatMain)
+		pushActivatedQ1(t, s.g, s.active, src, boots, "Equip", game.TargetRef{Kind: game.TargetCard, ID: cmdr})
+		givePriority(s.g, s.seat)
+		out = append(out, frameOf(t, s.g, s.seat, "opponent_boots_equip_removal_at_target",
+			"an opponent's Swiftfoot Boots equip targeting their commander is on the stack in their first main phase; the seat holds Swords to Plowshares and a Plains",
+			declared{id: {verdict(true), "a removal the seat can afford, aimed at the creature the Boots are equipping: once the equip resolves the creature has hexproof, so this window is the last (CR 702.11b, #10095)"}},
+			true, "a matched answer under an opponent's item holds"))
+	}
 	return out
+}
+
+const (
+	oracleRhysticStudyAP3 = "53236dd7-845a-444c-96d5-f41ed7325d8f"
+	oracleYawgmothAP3     = "a1e232c0-dc38-47be-a5a0-f68bc1d86a29"
+)
+
+// leaveBattlefieldAP3 takes the cards with these ids off the battlefield.
+func leaveBattlefieldAP3(g *game.Game, ids ...uuid.UUID) {
+	drop := map[uuid.UUID]bool{}
+	for _, id := range ids {
+		drop[id] = true
+	}
+	g.WithWriteLock(func() {
+		kept := g.Battlefield.Cards[:0]
+		for _, c := range g.Battlefield.Cards {
+			if !drop[c.InstanceID] {
+				kept = append(kept, c)
+			}
+		}
+		g.Battlefield.Cards = kept
+	})
 }
 
 // TestSmartPassAgreement asserts every frame's moves carry the declared

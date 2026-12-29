@@ -27,8 +27,12 @@ func init() {
 		OracleID:     "73d8c33d-916a-4220-96ae-9622aad36210",
 		Name:         "Call the Coppercoats",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets, Answers: game.AnswerMakesBlocker}, // #4734: creature tokens at instant speed
-		Targets:      effects.TargetPlayer("any number of target opponents", effects.Opponent()).WithCount(0, 0),
+		// #4734: creature tokens at instant speed. #10117: a 1/1 for each
+		// creature its target opponents control, so the bot's flash hold
+		// sees the tokens.
+		Purpose: game.Purpose{EmptyWhen: game.EmptyWithoutTargets, Answers: game.AnswerMakesBlocker,
+			TokensCounted: game.TokenCountTargetOpponentsCreatures, CreatureTokenPower: 1, CreatureTokenToughness: 1},
+		Targets: effects.TargetPlayer("any number of target opponents", effects.Opponent()).WithCount(0, 0),
 		SelfCostModifiers: []game.CostModifier{
 			effects.CostsMorePerTargetBeyondFirst("{1}{W}", "Strive — This spell costs {1}{W} more to cast for each target beyond the first."),
 		},

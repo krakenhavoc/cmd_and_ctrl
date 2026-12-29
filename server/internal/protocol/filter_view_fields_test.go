@@ -148,6 +148,7 @@ func everyFieldGameView(ownerID, oppID string) GameView {
 
 		LoopNotice:              &LoopNoticeView{Source: ownerID, Label: "loop", Controller: ownerID, Count: 3},
 		LoopRecording:           &LoopRecordingView{Recorder: ownerID, Status: "ready", Steps: 4, MaxIterations: 1000},
+		LoopCycle:               &LoopCycleView{Kind: "mandatory", Outcome: "runs", Controller: ownerID, Iterations: 3},
 		PlayerControls:          []PlayerControlView{{Controller: ownerID, Controlled: ownerID, Source: ownerID, Until: "turn"}},
 		ScheduledPlayerControls: []ScheduledPlayerControlView{{Controller: ownerID, Controlled: oppID, SourceName: "Emrakul, the Promised End"}},
 		DeclarationControls:     []DeclarationControlView{{Declarer: ownerID, SourceName: "Master Warcraft", Attackers: true, Blockers: true, Scope: "turn"}},

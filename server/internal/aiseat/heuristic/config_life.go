@@ -60,6 +60,12 @@ type LifeConfig struct {
 	// (cast_punisher.go, #8273). On in DefaultConfig; off in BaselineConfig
 	// and the arena's `heuristic-without:PriceCastPunishers`.
 	PriceCastPunishers bool
+	// CastPainReadsStack refuses a cast whose mana costs the bot life (City
+	// of Brass, Mana Confluence, a painland), when that life with the
+	// damage to the bot already on the stack would leave it at 0 or less
+	// (stack_pain.go, #9987). On in DefaultConfig; off in BaselineConfig
+	// and the arena's `heuristic-without:CastPainReadsStack`.
+	CastPainReadsStack bool
 	// DeclineExtraTurnLoss refuses a cast that gives the bot an extra turn
 	// and loses it the game at that turn's end step (Chance for Glory,
 	// Final Fortune), unless the bot's creatures' power covers every open
@@ -370,6 +376,14 @@ type LifeConfig struct {
 	// the Food is eaten at the flat price. On in DefaultConfig; off in
 	// BaselineConfig.
 	FoodKeptAsFuel bool
+	// LethalSaveKeepsLife takes, from the casts that save the bot from
+	// lethal combat damage (a life gain that outlives it, removal of
+	// attackers, an attackers-only sweep), the one that leaves the most
+	// life after combat (lethal_save_life.go, #10022): Aetherize over
+	// Sphinx's Revelation for X=4 at 5 life against 7. Off,
+	// `heuristic-without:LethalSaveKeepsLife`, the best-priced save is
+	// cast. On in DefaultConfig; off in BaselineConfig.
+	LethalSaveKeepsLife bool
 }
 
 // lifeDefaults sets the shipped values.
@@ -467,12 +481,16 @@ func lifeDefaults(c *LifeConfig) {
 	c.FoodKeptAsFuel = true
 	// #8273: a cast under an opponent's Kaervek costs its mana value.
 	c.PriceCastPunishers = true
+	// #9987: and one whose pain, with the stack's damage, kills the bot.
+	c.CastPainReadsStack = true
 	// #9676: and one whose extra turn ends in the bot's loss.
 	c.DeclineExtraTurnLoss = true
 	// #9045: and a pick its target's own trigger punishes, that damage.
 	c.PriceTargetPunishers = true
 	// #9415: nor a creature that is its last life under a Blood Seeker.
 	c.RefuseFatalEntries = true
+	// #10022: the lethal save that leaves the most life.
+	c.LethalSaveKeepsLife = true
 }
 
 // lifeBaseline turns off what BaselineConfig leaves out.
@@ -516,6 +534,7 @@ func lifeBaseline(c *LifeConfig) {
 	c.PricePlayerPickGains = false
 	c.ChargeOwnCastLife = false
 	c.PriceCastPunishers = false
+	c.CastPainReadsStack = false
 	c.DeclineExtraTurnLoss = false
 	c.PriceTargetPunishers = false
 	c.RefuseFatalEntries = false
@@ -528,4 +547,5 @@ func lifeBaseline(c *LifeConfig) {
 	c.DrainCountsOutletDeath = false
 	c.TokenRowsPayLife = false
 	c.FoodKeptAsFuel = false
+	c.LethalSaveKeepsLife = false
 }

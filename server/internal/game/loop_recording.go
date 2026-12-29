@@ -138,6 +138,11 @@ type LoopRecording struct {
 	Net []LoopDelta `json:"net,omitempty"`
 	// Proposal is the outstanding CR 732.2a proposal, once made.
 	Proposal *LoopProposal `json:"proposal,omitempty"`
+	// Auto marks a recording the server armed because it noticed an
+	// optional loop (ADR 0253): it closes by itself the first time the
+	// recorder holds priority on the board it started from, and the
+	// client opens the proposal then.
+	Auto bool `json:"auto,omitempty"`
 }
 
 // LoopStep is one recorded action. Params is the action's JSON params
@@ -914,6 +919,8 @@ const (
 	LoopPhaseProposed  = "proposed"
 	LoopPhaseAccepted  = "accepted"
 	LoopPhaseShortened = "shortened"
+	// LoopPhaseDetected: the server noticed a loop by itself (ADR 0253).
+	LoopPhaseDetected = "detected"
 )
 
 // requireLoopSeatLocked checks player is still in an active game past
@@ -1274,6 +1281,19 @@ func (g *Game) TendLoopRecording() {
 		g.closeLoopRecordingLocked(r)
 		return
 	}
+	if r.Auto && r.Status == LoopStatusRecording {
+		// ADR 0253: the server's own recording stops where the loop comes
+		// back to its start, and gives up if it never does.
+		switch {
+		case len(r.Steps) > loopCycleAutoStepCap:
+			g.discardLoopRecordingLocked("the loop did not come round")
+			return
+		case len(r.Steps) > 0 && g.loopQuietPriorityLocked(r.Recorder) &&
+			g.compareLoopSignaturesLocked(r.Start, g.loopSignatureLocked(), r.Recorder) == "":
+			g.closeLoopRecordingLocked(r)
+			return
+		}
+	}
 	g.askNextLoopSeatLocked()
 }
 
@@ -1292,6 +1312,10 @@ func (g *Game) BeginLoopReplay() (*LoopRecording, error) {
 		return nil, ErrLoopNoRecording
 	}
 	g.loopReplaying = true
+	// ADR 0253: the replay is the shortcut for any loop the detector
+	// saw; it starts counting afresh after it.
+	g.LoopCycle = nil
+	g.TurnTally.LoopBeats = nil
 	g.EmitEvent(Event{Kind: EventLoopReplayBegin, Actor: r.Recorder})
 	return cloneLoopRecording(r), nil
 }

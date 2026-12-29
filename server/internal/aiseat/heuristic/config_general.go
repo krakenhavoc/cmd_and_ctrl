@@ -447,6 +447,12 @@ type GeneralConfig struct {
 	// stack, +1/+1 counters on a noncreature, a loot with no hand. Off
 	// (the baseline) such a row keeps its price.
 	RefuseEmptyWhen bool
+	// RefuseSameCopy extends RefuseEmptyWhen's "under_own_copy" to a
+	// source that already is a copy of the pick (#10145,
+	// held_graveyard_target.go): Lazav, the Multifarious became Copy
+	// Catchers four times in one main phase. Off in BaselineConfig and
+	// `heuristic-without:RefuseSameCopy`.
+	RefuseSameCopy bool
 	// RefuseUntargetedEmptyCast prices below the pass the cast of a spell
 	// that declares it does nothing with no target (Purpose.EmptyWhen
 	// "without_targets": Finale of Promise) when the cast picks none
@@ -750,6 +756,7 @@ func generalDefaults(c *GeneralConfig) {
 	// #7613: no activation that does nothing on this board, and no
 	// mana for a mill without a plan.
 	c.RefuseEmptyWhen = true
+	c.RefuseSameCopy = true
 	// #8414: nor a spell cast with no target when it does nothing then.
 	c.RefuseUntargetedEmptyCast = true
 	// #7643: a cast that is the turn's last costs the best it bars.
@@ -912,6 +919,7 @@ func generalBaseline(c *GeneralConfig) {
 	c.RefuseEmptyActivations = false
 	c.RefuseEmptyCopyRows = false
 	c.RefuseEmptyWhen = false
+	c.RefuseSameCopy = false
 	c.RefuseUntargetedEmptyCast = false
 	c.PriceCastLockout = false
 	c.IdleCombatRows = false

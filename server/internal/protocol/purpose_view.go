@@ -175,7 +175,8 @@ type PurposeView struct {
 	UntapGrowsArtifactCreature bool `json:"untap_grows_artifact_creature,omitempty"`
 	// SelfMills: an activated row whose effect mills its controller's own
 	// library that many cards (#7175, Skola Grovedancer), or an enters
-	// trigger that does (#8375, Deadbridge Chant).
+	// trigger that does (#8375, Deadbridge Chant), or an upkeep or end-step
+	// row that does each turn (#10127, Demonic Covenant).
 	SelfMills int `json:"self_mills,omitempty"`
 	// SelfMillsCounted: the cards a self_attacks row mills its controller
 	// are counted as it resolves (#8706): "source_power", The Sabertooth
@@ -447,7 +448,9 @@ type PurposeView struct {
 	// Zendikar's enters Plants, on the card itself, #8079), "x" (the
 	// X its spell was cast with, on the card itself: Secure the Wastes,
 	// #8015), "paid_x" (the {X} its cycle trigger's controller pays as it
-	// resolves, on a cycling row: Decree of Justice, #8753).
+	// resolves, on a cycling row: Decree of Justice, #8753),
+	// "target_opponents_creatures" (the creatures its target opponents
+	// control, on the card itself: Call the Coppercoats, #10117).
 	TokensCounted string `json:"tokens_counted,omitempty"`
 	// Energy is the energy counters it gives its controller (ADR 0129
 	// §7).

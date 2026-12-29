@@ -2,6 +2,7 @@
 
 **Status:** Accepted · 2026-09-17 · Post-S30 — Rolling deck-driven catalog growth
 **Issue:** [#628](https://github.com/krakenhavoc/cmd_and_ctrl/issues/628)
+**Amended by:** [ADR 0253](0253-the-server-notices-a-loop.md) (2026-12-29): a cycle detector finds a loop after three identical iterations; the breaker steps aside for a mandatory loop it has in hand (announced as a draw, or running to its end).
 **Related:** [ADR 0009](0009-smart-priority-autopass.md) (autopass lives in the
 client), [ADR 0018](0018-triggers-on-the-stack.md) (triggers use the stack),
 [ADR 0033](0033-ai-bot-seat.md) (bot seats)

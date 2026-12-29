@@ -41,10 +41,12 @@ func pushTriggerQ1(t *testing.T, g *game.Game, by *game.Player, c game.Card, lab
 // TestAnswersNowRemoveOnlyUnderAnOpponentsAbility10010 is #10010: Swords
 // to Plowshares and a free row declaring `remove` alone are false under
 // an opponent's trigger that does nothing to the seat, and keep no
-// verdict wherever the ability reaches the seat, a spell is on the
-// stack, a combat involves the seat, or the ability can't be read. A row
-// that also declares sac_outlet (Yawgmoth, Thran Physician) keeps none
-// anywhere.
+// verdict wherever the ability reaches the seat, a spell is on top of
+// the stack, a combat involves the seat, or the ability can't be read.
+// Since #10092 a trigger above an opponent's spell is such a window too,
+// and since #10094 a row that also declares sac_outlet (Yawgmoth, Thran
+// Physician) follows the same verdict, its sac_outlet matching none of
+// these windows.
 func TestAnswersNowRemoveOnlyUnderAnOpponentsAbility10010(t *testing.T) {
 	bears := game.Card{Name: "Grizzly Bears", TypeLine: "Creature — Bear", ManaCost: "{1}{G}", Power: 2, Toughness: 2}
 	for _, c := range []struct {
@@ -74,7 +76,7 @@ func TestAnswersNowRemoveOnlyUnderAnOpponentsAbility10010(t *testing.T) {
 		{"the landfall trigger above an opponent's spell", func(t *testing.T, b *kindBoard) {
 			pushSpellAW(b.g, b.active, bears)
 			pushTriggerQ1(t, b.g, b.active, trackerQ1(), "investigate")
-		}, nil},
+		}, verdict(false)}, // #10092: the spell's own window comes back.
 		{"the landfall trigger in an attack on you", func(t *testing.T, b *kindBoard) {
 			b.attack(t, battlefieldCard(b.g, b.active, creature("Attacker", "{2}{G}", 3, 3)), b.seat.ID)
 			pushTriggerQ1(t, b.g, b.active, trackerQ1(), "investigate")
@@ -96,7 +98,8 @@ func TestAnswersNowRemoveOnlyUnderAnOpponentsAbility10010(t *testing.T) {
 			moves := legal.EnumerateFor(b.g, b.seat.ID)
 			wantVerdict(t, moves, "remove row", remove, legal.KindActivate, c.want)
 			wantVerdict(t, moves, "Swords to Plowshares", swords, legal.KindCast, c.want)
-			wantVerdict(t, moves, "remove and sac_outlet row", removeSac, legal.KindActivate, nil)
+			// #10094: sac_outlet matches none of these windows.
+			wantVerdict(t, moves, "remove and sac_outlet row", removeSac, legal.KindActivate, c.want)
 		})
 	}
 }

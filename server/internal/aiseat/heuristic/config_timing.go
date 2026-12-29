@@ -69,6 +69,13 @@ type TimingConfig struct {
 	// Endbringer pinged a player in its own upkeep (+3.90) while its
 	// can't-block row at Drakuseth (+13.23) waited for the main phase.
 	TapRowKeepsHeldTapRow bool
+	// TakeKeepsHeldGraveyardTarget (#10145, held_graveyard_target.go)
+	// drops a take or sink that targets a graveyard card a move set aside
+	// for a later window, and worth more, also targets. Off (the baseline
+	// and `heuristic-without:TakeKeepsHeldGraveyardTarget`), Cemetery
+	// Reaper exiled the Ethereal Investigator (+6.25) that Lazav's copy
+	// (+8.65) waited for.
+	TakeKeepsHeldGraveyardTarget bool
 	// WaitForMainFromHand extends WaitForMain to the plays from hand that
 	// cost mana and that it did not see (waitmain_hand.go, #6700): a cast
 	// another permanent lets the bot make at instant speed, and cycling
@@ -398,6 +405,15 @@ type TimingConfig struct {
 	// main phase unless it earns its keep before cleanup. Off (the
 	// baseline) prices it like any other cast.
 	HoldFlashSacrifice bool
+	// HoldPlayerTargetTokens lets HoldFlashCreatures hold a token instant
+	// whose only targets are players and whose tokens are counted from
+	// them (Call the Coppercoats' 1/1 for each creature its target
+	// opponents control, TokensCounted target_opponents_creatures): a
+	// player stays a legal target until the end step, so the hold that
+	// skips a targeted cast need not skip it (flash_hold_player_targets.go,
+	// #10117). On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:HoldPlayerTargetTokens`.
+	HoldPlayerTargetTokens bool
 	// RollDieBeforeHold rolls the free ({0}) planar die before a hold
 	// turns the bot's own main phase into a pass (planar_die_hold.go,
 	// #8102): the roll spends none of the held mana, and the turn's free
@@ -604,6 +620,8 @@ func timingDefaults(c *TimingConfig) {
 	c.TapByTiming = true
 	c.WaitForMain = true
 	c.HoldFlashSacrifice = true
+	// #10117: and a token instant aimed only at players waits too.
+	c.HoldPlayerTargetTokens = true
 	// #8102: and the free planar die is rolled before a hold.
 	c.RollDieBeforeHold = true
 	// #8328: and a paid roll with the mana the turn would lose.
@@ -717,6 +735,8 @@ func timingDefaults(c *TimingConfig) {
 	c.FaceUpWaitsForMain = true
 	c.LeftoverFaceUp = true
 	c.TapRowKeepsHeldTapRow = true
+	// #10145: nor takes a held move's graveyard target.
+	c.TakeKeepsHeldGraveyardTarget = true
 	// #6700: so do cycling and a cast another permanent gives flash.
 	c.WaitForMainFromHand = true
 	// data98: and a graveyard card's instant-speed activation.
@@ -763,6 +783,7 @@ func timingBaseline(c *TimingConfig) {
 	c.WaitForMain = false
 	// #3712: a flash-with-cleanup-sacrifice card held for the main phase.
 	c.HoldFlashSacrifice = false
+	c.HoldPlayerTargetTokens = false
 	c.HoldTeamPumps = false
 	c.HoldInstantPumps = false
 	c.HoldInstantPumpsCountPayment = false
@@ -826,6 +847,7 @@ func timingBaseline(c *TimingConfig) {
 	c.FaceUpWaitsForMain = false
 	c.LeftoverFaceUp = false
 	c.TapRowKeepsHeldTapRow = false
+	c.TakeKeepsHeldGraveyardTarget = false
 	c.WaitForMainFromHand = false
 	c.WaitForMainFromGraveyard = false
 	c.WaitPastTriggers = false

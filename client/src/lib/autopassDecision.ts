@@ -25,12 +25,18 @@
 //     (#1571), an owed free cast (#3490), the CR 732 loop breaker (#628),
 //     the viewer's own loop demonstration (ADR 0193, #4736), a pick the
 //     viewer has open (#9315). None of these can be out-voted by any toggle.
+//  1b. A mandatory loop the server is running to its end (ADR 0253) →
+//     pass, unless the hold toggle is on or a stop is pinned.
 //  2. The safety belt (ADR 0009 §7, always on since ADR 0143 §4.2): entering the viewer's
 //     own precombat_main clears Skip to my turn instead of passing,
 //     unless they pressed it in that main phase (#9321): then it runs to
 //     their next turn's.
 //  3. A manual one-time stop on this step → hold (#526). Beats the
 //     autopass toggle, the stops grid, and the pass mode.
+//  3b. Stop here (#10138, ADR 0009's 2026-12-29 amendment): a stack item
+//     the viewer marked is on top → hold, before it resolves. Like the
+//     pin it beats every pass below, Skip to my turn, No interaction and
+//     Resolve all included; the mark goes when the item leaves the stack.
 //  4. Skip to my turn (the session toggle) → pass. Every priority
 //     window, answer in hand or not, and no bluffs (#3316). Only rule
 //     1's choices and rule 3's pin stop it. End turn (#9316), while it
@@ -49,6 +55,15 @@
 //     a revealed miracle's cast (#6859). The viewer's own turn with
 //     nothing of an opponent's on the stack falls through to the rules
 //     below, so they can still cast and attack.
+//  4c. Resolve all, and a Stop here mark below the top (#10138, ADR 0143
+//     §4.2's second 2026-12-29 amendment) → pass every window while the
+//     stack is not empty, whatever the pass mode and whatever the viewer
+//     holds. It covers the pile it was pressed on and whatever triggers as
+//     that resolves; an opponent's new spell or activated ability is not
+//     part of it, and the caller drops this gate while one is on the stack
+//     (stackRun.ts opponentActedSince) and turns Resolve all off. Rule 1's
+//     choices, the pins (3, 3b), the hold toggle and a revealed miracle
+//     still stop it. An empty stack falls through: the run is over.
 //  5. passMode "manual" → hold (ADR 0143 §2.1).
 //  6. A non-empty stack: hold-priority armed → hold; entirely the
 //     viewer's own → the #323 carve-out, which passes unless the top
@@ -56,7 +71,10 @@
 //     (#6523), and which Smart also applies with the viewer's own
 //     trigger on top of an opponent's item (#7859); passMode "careful"
 //     → hold; a response → hold; a bluff if armed (Smart only); else pass
-//     (#1307).
+//     (#1307). In Smart, before the response check, the 3rd and later
+//     repeat of one trigger in one resolution chain passes (#10138,
+//     stackRun.ts repeatOnTop), unless it targets the viewer or their
+//     permanent while they hold a response.
 //  7. Empty stack, a combat or opponent's-end-step key window: a
 //     response → hold; an instant bluff (Smart only) → bluff; else
 //     fall through. ADR 0143 §2.2: this runs in Smart and Careful
@@ -152,6 +170,11 @@ export interface AutopassGates {
   // propose (CR 732.2a), so nothing passes it away for them. Absent is
   // false.
   loopDemo?: boolean;
+  // ADR 0253 (#10139): the server is running a mandatory loop that ends
+  // (GameView.loop_cycle.outcome "runs"). Nobody has a choice in it, so
+  // the viewer passes through it whatever their pass mode, unless the
+  // hold toggle is on or a stop is pinned on the step. Absent is false.
+  loopRunning?: boolean;
   // #8909: the viewer's last action was an undo, and it gave them this
   // priority back. Passing it again would spend their undo for nothing.
   // Absent is false.
@@ -176,6 +199,24 @@ export interface AutopassGates {
   // #10109: the dock's No interaction toggle is on (rule 4b). Absent is
   // false.
   noInteraction?: boolean;
+  // #10138: a stack item the viewer marked Stop here is on top (rule 3b).
+  // Absent is false.
+  stackStopOnTop?: boolean;
+  // #10138: Resolve all is on, or a Stop here mark stands below the top,
+  // and no opponent has cast or activated anything since (rule 4c).
+  // Absent is false.
+  resolvingThrough?: boolean;
+  // #10138: of resolvingThrough, Resolve all is the one on (the rest is a
+  // Stop here mark). Only passReason.ts reads it. Absent is false.
+  resolveAll?: boolean;
+  // #10138: the top item is the 3rd or later repeat of one trigger in this
+  // resolution chain, with no new card joined (stackRun.ts repeatOnTop).
+  // Absent is false.
+  repeatTrigger?: boolean;
+  // #10138: the top item targets the viewer or a permanent they control
+  // (stackRun.ts topTargetsViewer). With hasResponse it keeps the stop a
+  // repeated trigger would otherwise pass. Absent is false.
+  topTargetsViewer?: boolean;
   // The viewer is the active player.
   viewerIsActive: boolean;
   // A manual one-time stop is pinned on `step`.
@@ -287,6 +328,8 @@ export type AutopassStop =
   | "picking"
   | "no-step"
   | "pin"
+  // #10138: a Stop here mark on the top item.
+  | "stack-stop"
   | "off"
   | "miracle"
   | "hold-on"
@@ -340,6 +383,37 @@ export function noInteractionCovers(
   return !g.viewerIsActive || (!g.stackEmpty && !g.ownsEveryStackItem);
 }
 
+/**
+ * repeatPasses is rule 6's #10138 clause on its own: Smart, a repeated
+ * trigger on top, and no response to something aimed at the viewer.
+ */
+export function repeatPasses(
+  g: Pick<
+    AutopassGates,
+    "passMode" | "repeatTrigger" | "topTargetsViewer" | "hasResponse" | "stackEmpty"
+  >,
+): boolean {
+  return (
+    g.passMode === "smart" &&
+    !g.stackEmpty &&
+    !!g.repeatTrigger &&
+    !(g.topTargetsViewer && g.hasResponse)
+  );
+}
+
+/**
+ * passesWithoutWait says whether this window's pass skips ADR 0119 §2's
+ * stack hold: Skip to my turn, No interaction, Resolve all and a repeated
+ * trigger were each pressed or chosen to get through the stack fast. The
+ * caller reads it only once the verdict is "pass".
+ */
+export function passesWithoutWait(g: AutopassGates): boolean {
+  if (g.autopassToggle && !g.endingTurn) return true;
+  if (noInteractionCovers(g)) return true;
+  if (g.resolvingThrough && !g.stackEmpty) return true;
+  return !g.ownsEveryStackItem && repeatPasses(g);
+}
+
 function decide(g: AutopassGates): Exclude<AutopassVerdict, "hold"> | Stop {
   // 1. Blocks nothing can out-vote.
   if (!g.viewerHasPriority) return stop("no-priority");
@@ -353,6 +427,15 @@ function decide(g: AutopassGates): Exclude<AutopassVerdict, "hold"> | Stop {
   if (g.undoneHere) return stop(g.tookOver ? "took-over" : "undone");
   if (g.picking) return stop("picking");
   if (!g.step) return stop("no-step");
+
+  // 1b. ADR 0253 (#10139): a mandatory loop the server saw will end. It
+  // runs through, everyone passing, without stops; the hold toggle and
+  // a pinned stop are the two ways a player keeps the cursor anyway.
+  if (g.loopRunning) {
+    if (g.manualStop) return stop("pin");
+    if (g.holdPriority) return stop("hold-on");
+    return "pass";
+  }
 
   // 2. The safety belt (ADR 0009 §7), built in since ADR 0143 §4.2:
   // Skip to my turn ends at the viewer's own precombat main. There is no
@@ -369,6 +452,10 @@ function decide(g: AutopassGates): Exclude<AutopassVerdict, "hold"> | Stop {
   // on the next step transition, so autopass resumes on its own
   // immediately afterwards without another click.
   if (g.manualStop) return stop("pin");
+
+  // 3b. #10138: Stop here. The viewer marked this item to look at it
+  // before it resolves, a later and narrower instruction than any toggle.
+  if (!g.stackEmpty && g.stackStopOnTop) return stop("stack-stop");
 
   const bluff: BluffVerdict = { kind: "bluff", manual: g.bluffManual };
   // ADR 0143 §4.3: only Smart bluffs, under the toggle as well. The
@@ -399,6 +486,16 @@ function decide(g: AutopassGates): Exclude<AutopassVerdict, "hold"> | Stop {
   // holds a stack; a revealed miracle is the viewer's own card asking.
   if (noInteractionCovers(g)) {
     if (!g.stackEmpty && g.holdPriority) return stop("hold-on");
+    if (g.owesMiracleCast) return stop("miracle");
+    return "pass";
+  }
+
+  // 4c. #10138: Resolve all, or the pile above a Stop here mark. Ian asked
+  // for "a resolve all" when "there are a ton of triggers on the stack and
+  // I have to keep passing". The hold toggle is a later press, so it holds;
+  // a revealed miracle is the viewer's own card asking.
+  if (g.resolvingThrough && !g.stackEmpty) {
+    if (g.holdPriority) return stop("hold-on");
     if (g.owesMiracleCast) return stop("miracle");
     return "pass";
   }
@@ -456,6 +553,11 @@ function decide(g: AutopassGates): Exclude<AutopassVerdict, "hold"> | Stop {
     // Something an opponent put up. Careful sees every one; Smart
     // holds only when there is an answer (#1307).
     if (g.passMode === "careful" && !g.endingTurn) return stop("careful");
+    // #10138: the 3rd and later repeat of one trigger in one chain (Blood
+    // Artist, Impact Tremors). Smart asked about the first two; the rest is
+    // the same question. It still stops where ADR 0009 says an answer
+    // matters most: the trigger aims at the viewer or their permanent.
+    if (repeatPasses(g)) return "pass";
     if (g.hasResponse) return stop("response");
     if (smart && (g.bluffCounter || g.bluffInstant)) return bluff;
     return "pass";

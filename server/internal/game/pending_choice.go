@@ -2411,8 +2411,14 @@ func (g *Game) dequeueChoiceLocked(idx int) {
 	if idx < 0 || idx >= len(g.PendingChoices) {
 		return
 	}
+	// ADR 0253: a target picked for an ability is a choice inside the
+	// ability, not an optional action that could stop a loop.
+	beat := loopBeatDecision
+	if c := g.PendingChoices[idx]; c != nil && c.Kind == PendingChoicePickTarget {
+		beat = loopBeatTarget
+	}
 	g.removeChoiceAtLocked(idx)
-	g.notePlayerDecisionLocked()
+	g.notePlayerDecisionAsLocked(beat)
 }
 
 // dropChoiceLocked is the engine WITHDRAWING a prompt nobody answered
