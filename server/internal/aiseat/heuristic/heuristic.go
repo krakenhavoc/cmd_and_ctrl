@@ -1762,6 +1762,11 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 			// lost at cleanup, and a plus ability spends nothing.
 			bar = p.cfg.LeftoverThreshold
 			reason += ", loyalty activation this turn"
+		} else if p.cfg.LeftoverThreshold < threshold && v <= threshold && p.boastUseOrLose(st, moves[i]) {
+			// data164 (boast_eot.go): the attack's boast is lost at
+			// cleanup, or with its creature in this combat.
+			bar = p.cfg.LeftoverThreshold
+			reason += ", boast this turn or never"
 		} else if p.cfg.LeftoverThreshold < threshold && v <= threshold && p.copyUseOrLose(st, moves[i]) {
 			// #6758 (copy_value.go): a copy is made while its pick is on
 			// the stack or not at all.
