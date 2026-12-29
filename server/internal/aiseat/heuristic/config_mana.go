@@ -333,6 +333,16 @@ type ManaConfig struct {
 	// (#9907, seed 14711702). On in DefaultConfig; off in BaselineConfig
 	// and `heuristic-without:KeepReserveNoSpill`.
 	KeepReserveNoSpill bool
+	// ReserveKeepsHeldCard makes a mana keep's reserve (keep_mana.go,
+	// keep_mana_held_spare.go) take, of the source sets that pay a
+	// reserved card, the one whose remainder after the cast still pays
+	// another held card (#9978, #10000). Off, the arena's
+	// `heuristic-without:ReserveKeepsHeldCard`, the reserve took the
+	// narrowest sources: Kamber's two Swamps were locked for Predators'
+	// Hour, Kamber tapped Spectator Seating and Isolated Chapel, and the
+	// held Thrilling Discovery {R}{W} was stranded. On in DefaultConfig;
+	// off in BaselineConfig.
+	ReserveKeepsHeldCard bool
 	// DropOpaqueRiderMana reads a mana row of the bot's own that the
 	// auto-tapper never plans (`auto_tap_skips`) as one that adds no mana
 	// (opaque_rider_mana.go, #8121). Off, the arena's
@@ -720,6 +730,8 @@ func manaDefaults(c *ManaConfig) {
 	c.ReserveTakesCreature = true
 	// #9907: a reserve takes no mana its cost does not need.
 	c.KeepReserveNoSpill = true
+	// #9978/#10000: a reserve leaves a held card payable where it can.
+	c.ReserveKeepsHeldCard = true
 	// #8121: a row auto-pay never plans is no mana.
 	c.DropOpaqueRiderMana = true
 	// #8513: the worthier held instant of one cost is kept first.
@@ -851,6 +863,7 @@ func manaBaseline(c *ManaConfig) {
 	c.PlanCastKeepsNext = false
 	c.ReserveTakesCreature = false
 	c.KeepReserveNoSpill = false
+	c.ReserveKeepsHeldCard = false
 	c.DropOpaqueRiderMana = false
 	c.KeepHeldByWorth = false
 	c.RockTieColours = false
