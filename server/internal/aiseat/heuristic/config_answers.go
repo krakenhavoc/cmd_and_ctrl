@@ -1131,6 +1131,13 @@ type AnswerConfig struct {
 	// keeps the flat OwnPermanentTarget, so the row is spent on the
 	// bot's own Arcane Signet as a mana sink.
 	RemovalRowsHarmOwn bool
+	// OwnPickCounterRow prices a destroy or exile row whose cost removes a
+	// -1/-1 counter from its source (Wickerbough Elder), at a pick of the
+	// team's own destructible permanent, at that permanent's loss alone:
+	// no ActivateBase and no gain for the counter (own_pick_counter_row.go,
+	// #10065). Off (the baseline) the counter and the base outweighed a
+	// mana rock, so the bot destroyed its own Signet for one +1/+1.
+	OwnPickCounterRow bool
 	// WalkerBounceOff prices a vigilant attack at an opponent's
 	// planeswalker that bounces off its controller's blockers as
 	// AttackBounceOff prices one at a player, plus the share of loyalty it
@@ -1646,6 +1653,8 @@ func answerDefaults(c *AnswerConfig) {
 	c.PriceSweepOpponentDamage = true
 	c.DestroyAnotherOnly = true
 	c.RemovalRowsHarmOwn = true
+	// #10065: nor for a -1/-1 counter its cost removes.
+	c.OwnPickCounterRow = true
 	// #7611: a vigilant bounce-off goes at the planeswalker.
 	c.WalkerBounceOff = true
 	c.FightRowsHarmOwn = true
@@ -1976,6 +1985,7 @@ func answerBaseline(c *AnswerConfig) {
 	c.PriceSweepOpponentDamage = false
 	c.DestroyAnotherOnly = false
 	c.RemovalRowsHarmOwn = false
+	c.OwnPickCounterRow = false
 	c.WalkerBounceOff = false
 	c.FightRowsHarmOwn = false
 	c.FightRowsReadEnrage = false
