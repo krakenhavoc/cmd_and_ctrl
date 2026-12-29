@@ -290,6 +290,43 @@ export function loopNoticeText(snap: GameView | null | undefined): string {
   return `${line} Nothing can stop it: if everyone passes again, the game is a draw.`;
 }
 
+// loopCycleRunning reports whether the server is running a mandatory
+// loop that ends (ADR 0253, #10139): every seat passes through it
+// automatically until it ends. Nobody has a choice in it, so a pass is
+// all anyone could do; the hold toggle and a pinned stop still keep the
+// cursor (autopassDecision).
+export function loopCycleRunning(snap: GameView | null | undefined): boolean {
+  return snap?.loop_cycle?.outcome === "runs";
+}
+
+// loopCycleText renders the dock's line for a loop the server noticed
+// (ADR 0253), or "" when there is none. `viewerID` decides "you".
+export function loopCycleText(
+  snap: GameView | null | undefined,
+  viewerID: string | null | undefined,
+): string {
+  const c = snap?.loop_cycle;
+  if (!c) return "";
+  const name = c.name || "A loop";
+  const who =
+    c.controller && c.controller === viewerID
+      ? "You"
+      : (snap?.seats?.find((s) => s.id === c.controller)?.name ?? "A player");
+  const net = c.net && c.net !== "no net change" ? ` Each time: ${c.net}.` : "";
+  switch (c.outcome) {
+    case "draw":
+      return `${name} has come round ${c.iterations} times unchanged, and nothing can stop it. If everyone passes again, the game is a draw.`;
+    case "runs":
+      return `${name} is a loop nobody can stop, and it ends the game.${net} Passing for everyone until it ends.`;
+    case "proposal":
+      return who === "You"
+        ? `You have repeated ${name} ${c.iterations} times. Play it once more and you can repeat it as often as you like.${net}`
+        : `${who} is repeating ${name}. They can propose to repeat it, and you can accept or stop it.${net}`;
+    default:
+      return `${who} is repeating ${name}.${net}`;
+  }
+}
+
 // Testing hook: retained as a no-op. The memo cache it used to clear
 // went away with the card walk, but vitest teardowns still call it
 // and a missing export is a worse failure than a no-op.

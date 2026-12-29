@@ -25,6 +25,8 @@
 //     (#1571), an owed free cast (#3490), the CR 732 loop breaker (#628),
 //     the viewer's own loop demonstration (ADR 0193, #4736), a pick the
 //     viewer has open (#9315). None of these can be out-voted by any toggle.
+//  1b. A mandatory loop the server is running to its end (ADR 0253) →
+//     pass, unless the hold toggle is on or a stop is pinned.
 //  2. The safety belt (ADR 0009 §7, always on since ADR 0143 §4.2): entering the viewer's
 //     own precombat_main clears Skip to my turn instead of passing,
 //     unless they pressed it in that main phase (#9321): then it runs to
@@ -168,6 +170,11 @@ export interface AutopassGates {
   // propose (CR 732.2a), so nothing passes it away for them. Absent is
   // false.
   loopDemo?: boolean;
+  // ADR 0253 (#10139): the server is running a mandatory loop that ends
+  // (GameView.loop_cycle.outcome "runs"). Nobody has a choice in it, so
+  // the viewer passes through it whatever their pass mode, unless the
+  // hold toggle is on or a stop is pinned on the step. Absent is false.
+  loopRunning?: boolean;
   // #8909: the viewer's last action was an undo, and it gave them this
   // priority back. Passing it again would spend their undo for nothing.
   // Absent is false.
@@ -420,6 +427,15 @@ function decide(g: AutopassGates): Exclude<AutopassVerdict, "hold"> | Stop {
   if (g.undoneHere) return stop(g.tookOver ? "took-over" : "undone");
   if (g.picking) return stop("picking");
   if (!g.step) return stop("no-step");
+
+  // 1b. ADR 0253 (#10139): a mandatory loop the server saw will end. It
+  // runs through, everyone passing, without stops; the hold toggle and
+  // a pinned stop are the two ways a player keeps the cursor anyway.
+  if (g.loopRunning) {
+    if (g.manualStop) return stop("pin");
+    if (g.holdPriority) return stop("hold-on");
+    return "pass";
+  }
 
   // 2. The safety belt (ADR 0009 §7), built in since ADR 0143 §4.2:
   // Skip to my turn ends at the viewer's own precombat main. There is no

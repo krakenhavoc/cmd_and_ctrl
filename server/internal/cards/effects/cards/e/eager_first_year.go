@@ -21,8 +21,10 @@ func init() {
 		Name:         "Eager First-Year",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Magecraft("Eager First-Year — gets +1/+0 until end of turn",
+			// #10067: the pump on the wire, so an attacker reads it.
+			effects.TriggerWithPurpose(effects.Magecraft("Eager First-Year — gets +1/+0 until end of turn",
 				effects.ThisGetsUntilEndOfTurn(1, 0, "Eager First-Year — magecraft pump")),
+				game.Purpose{Fires: game.FiresYouCast, CastSpells: game.CastPayoffInstantOrSorcery, Pump: &game.Pump{Power: 1, Toughness: 0}}),
 		},
 	})
 }

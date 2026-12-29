@@ -176,6 +176,12 @@ func (p *Policy) holdsRemovalUnless(st *state, m legal.Move, fights func(id stri
 			// bot's life, and the hold waits through the next round's.
 			return false
 		}
+		if st.punisherKillPick(p.cfg, bc.InstanceID) {
+			// punisher_kill_hold.go (#10146): its attack trigger kills the
+			// bot when attackers are declared, before the window the hold
+			// waits for.
+			return false
+		}
 		if p.pickOutgrowsDamage(st, card, cp, t, bc) {
 			// outgrow_hold.go (#8065): a land or a team pump grows it out
 			// of the damage before the window the hold waits for.

@@ -69,6 +69,13 @@ type TimingConfig struct {
 	// Endbringer pinged a player in its own upkeep (+3.90) while its
 	// can't-block row at Drakuseth (+13.23) waited for the main phase.
 	TapRowKeepsHeldTapRow bool
+	// TakeKeepsHeldGraveyardTarget (#10145, held_graveyard_target.go)
+	// drops a take or sink that targets a graveyard card a move set aside
+	// for a later window, and worth more, also targets. Off (the baseline
+	// and `heuristic-without:TakeKeepsHeldGraveyardTarget`), Cemetery
+	// Reaper exiled the Ethereal Investigator (+6.25) that Lazav's copy
+	// (+8.65) waited for.
+	TakeKeepsHeldGraveyardTarget bool
 	// WaitForMainFromHand extends WaitForMain to the plays from hand that
 	// cost mana and that it did not see (waitmain_hand.go, #6700): a cast
 	// another permanent lets the bot make at instant speed, and cycling
@@ -728,6 +735,8 @@ func timingDefaults(c *TimingConfig) {
 	c.FaceUpWaitsForMain = true
 	c.LeftoverFaceUp = true
 	c.TapRowKeepsHeldTapRow = true
+	// #10145: nor takes a held move's graveyard target.
+	c.TakeKeepsHeldGraveyardTarget = true
 	// #6700: so do cycling and a cast another permanent gives flash.
 	c.WaitForMainFromHand = true
 	// data98: and a graveyard card's instant-speed activation.
@@ -838,6 +847,7 @@ func timingBaseline(c *TimingConfig) {
 	c.FaceUpWaitsForMain = false
 	c.LeftoverFaceUp = false
 	c.TapRowKeepsHeldTapRow = false
+	c.TakeKeepsHeldGraveyardTarget = false
 	c.WaitForMainFromHand = false
 	c.WaitForMainFromGraveyard = false
 	c.WaitPastTriggers = false

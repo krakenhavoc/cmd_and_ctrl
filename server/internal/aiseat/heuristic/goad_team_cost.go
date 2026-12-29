@@ -22,18 +22,33 @@ package heuristic
 // a pick costs the creature's combat value at home: a redundant pick at an
 // opponent's creature (0) beats it, and where every pick is the team's the
 // cheapest body is taken. A creature the pick already marks (suspected
-// again, or goaded by the bot again) costs nothing more. A free-for-all
-// table (no teammates on the wire) is unchanged.
+// again, or goaded by the bot again) costs nothing more.
+//
+// #10151 (bot332, Config.OwnGoadPickCost): the same holds for the bot's
+// own creature at a free-for-all table. In seed 3320302, round 11, seq
+// 1682, heuristic0 on 1 life had Nelly Borca's trigger suspect its own
+// untapped, vigilant Nelly (+0.40) over four creatures of a seat leaving
+// the game that combat (0): a suspected creature stays one that can't
+// block, and the next attacker at it had to be chumped with two.
 
 // teamGoadPickCost is what a goad or suspect pick t of the bot's own
-// team's creature costs. False when t is not one, the table has no
-// teams, or the switch is off.
+// team's creature costs. False when t is not one or the switch is off.
+// At a free-for-all table the team is the bot alone (OwnGoadPickCost).
 func (st *state) teamGoadPickCost(cfg Config, t targetRef, goads, suspects bool) (float64, bool) {
-	if !cfg.TeamGoadPickCost || !cfg.TeamLosses || len(st.mates) == 0 || t.Kind != "card" {
+	if !cfg.TeamGoadPickCost || t.Kind != "card" {
 		return 0, false
 	}
 	c := st.bf[t.ID]
-	if c == nil || !isCreature(c) || (c.Controller != st.me && !st.goadSparesMate(cfg, c)) {
+	if c == nil || !isCreature(c) {
+		return 0, false
+	}
+	switch {
+	case len(st.mates) > 0:
+		if !cfg.TeamLosses || (c.Controller != st.me && !st.goadSparesMate(cfg, c)) {
+			return 0, false
+		}
+	// #10151: at a free-for-all table, the bot's own creature.
+	case !cfg.OwnGoadPickCost || c.Controller != st.me:
 		return 0, false
 	}
 	if (suspects && c.Suspected) || (goads && !suspects && st.goadedByMe(t.ID)) {

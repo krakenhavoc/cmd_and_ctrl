@@ -344,6 +344,9 @@ func TestAStandingAnswerBreaksTheRepeat(t *testing.T) {
 func TestAStepThroughNoticeTurnsMandatoryOnceTheLoopSettles(t *testing.T) {
 	g := newActiveGame(t)
 	g.LoopThreshold = 3
+	// ADR 0055's breaker alone: the cycle detector (ADR 0253) would
+	// announce this loop itself before the notice is tampered with.
+	g.noLoopCycle = true
 	_, flow := seedPingPong(t, g)
 	drawPassUntil(t, g, 200, func() bool { return g.LoopNotice != nil })
 	// Pretend the notice went up before the loop settled.

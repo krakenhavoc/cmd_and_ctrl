@@ -32,6 +32,7 @@ func init() {
 		OracleID:     "a5f5e71e-83a7-468d-829a-6392b764c76e",
 		Name:         "Witness Protection",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Aura: game.AuraHarm},
 		Targets:      effects.EnchantCreature(),
 		Static: []game.StaticAbility{
 			effects.AvB4SetAttachedName("Legitimate Businessperson"),

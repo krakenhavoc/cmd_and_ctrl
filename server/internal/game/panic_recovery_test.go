@@ -28,6 +28,7 @@ func TestRestoreAfterPanicAccountsForEveryField(t *testing.T) {
 		"calendarHourWatch":      "re-armed by the layer pass RestoreFrom forces",
 		"recomputeCount":         "a test instrument",
 		"testReplacements":       "a test hook",
+		"noLoopCycle":            "a test knob, never set in production (ADR 0253)",
 		"nextReplacementEventID": "an id mint; a gap is harmless",
 	}
 	src, err := os.ReadFile("clone.go")

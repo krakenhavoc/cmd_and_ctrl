@@ -18,6 +18,9 @@ func noRemovalThreat() *heuristic.Policy {
 	// lethal commander damage on its own path: off too, so these tests
 	// still pin RemovalByThreat.
 	c.OneDrawFromTrackLethal = false
+	// #10143's CrackBackRelief removes it for the lethal hit it stops:
+	// off too.
+	c.CrackBackRelief = false
 	return heuristic.NewWithConfig(c)
 }
 

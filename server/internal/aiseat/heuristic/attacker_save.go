@@ -130,6 +130,16 @@ func (p *Policy) attackerRemovalSave(st *state, targets []targetRef, entryOf fun
 	if !p.cfg.CreditAttackerRemoval || !st.blocksKnown(p.cfg.EvasiveAttackSave) {
 		return 0
 	}
+	if p.attackerRemovalSkip(st, targets, entryOf, source) == nil {
+		return 0
+	}
+	return shieldLethalSave
+}
+
+// attackerRemovalSkip is the set of attackers at the bot the picks
+// remove from combat when that turns lethal combat damage into damage
+// the bot survives, and nil otherwise.
+func (p *Policy) attackerRemovalSkip(st *state, targets []targetRef, entryOf func(targetRef) *protocol.TargetPurposeView, source *protocol.CardView) map[string]bool {
 	dead := map[string]bool{}
 	for _, t := range p.killedPicks(st, targets, entryOf, source) {
 		dead[t.ID] = true
@@ -148,12 +158,12 @@ func (p *Policy) attackerRemovalSave(st *state, targets []targetRef, entryOf fun
 		}
 	}
 	if len(skip) == 0 {
-		return 0
+		return nil
 	}
 	if !st.combatKills(nil, 0) || st.combatKills(skip, 0) {
-		return 0
+		return nil
 	}
-	return shieldLethalSave
+	return skip
 }
 
 // Config.DrawSavesFromLethal (#7087): a draw instant held for the end

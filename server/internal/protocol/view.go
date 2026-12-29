@@ -399,6 +399,9 @@ type GameView struct {
 	// there is none. Public, like the loop notice: every seat sees the
 	// shortcut being built (CR 732.1a).
 	LoopRecording *LoopRecordingView `json:"loop_recording,omitempty"`
+	// LoopCycle is a loop the server noticed by itself (ADR 0253,
+	// #10139); absent when there is none. Public, like the loop notice.
+	LoopCycle *LoopCycleView `json:"loop_cycle,omitempty"`
 	// Outcome is the result of an ended game: who won, or a draw, and
 	// why (ADR 0057 Decisions 5 and 7). Absent while the game is
 	// active and for a table an admin ended with no result. The client
@@ -7897,6 +7900,7 @@ func viewOfGameLocked(g *game.Game) GameView {
 			PlayerControls:        viewOfPlayerControls(g),
 			LoopNotice:            viewOfLoopNotice(g.LoopNotice),
 			LoopRecording:         viewOfLoopRecording(g),
+			LoopCycle:             viewOfLoopCycle(g),
 		}
 		// #1279: where each defender's block declaration stands.
 		view.Turn.BlockPendingSeats, view.Turn.BlocksDeclaredSeats = g.BlockDeclarationSeatsLocked()
@@ -15383,6 +15387,8 @@ func FilterViewFor(v GameView, viewerID string) GameView {
 		LoopNotice: v.LoopNotice,
 		// ADR 0193: public, and identical for every seat.
 		LoopRecording: v.LoopRecording,
+		// ADR 0253: public, and identical for every seat.
+		LoopCycle: v.LoopCycle,
 		// ADR 0166: public, and identical for every seat: who is making
 		// whose decisions. What it lets the controller see is applied
 		// through isKnower above.

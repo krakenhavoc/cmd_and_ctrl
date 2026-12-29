@@ -35,8 +35,10 @@ func init() {
 		// #6610: the doubler below, for the heuristic's cast payoffs.
 		Purpose: game.Purpose{InstantSorceryExtraTriggers: 1},
 		Triggered: []game.TriggeredAbility{
-			effects.Magecraft("Veyran, Voice of Duality — gets +1/+1 until end of turn",
+			// #10067: the pump on the wire, so an attacker reads it.
+			effects.TriggerWithPurpose(effects.Magecraft("Veyran, Voice of Duality — gets +1/+1 until end of turn",
 				effects.ThisGetsUntilEndOfTurn(1, 1, "Veyran, Voice of Duality — magecraft pump")),
+				game.Purpose{Fires: game.FiresYouCast, CastSpells: game.CastPayoffInstantOrSorcery, Pump: &game.Pump{Power: 1, Toughness: 1}}),
 		},
 		TriggerDoublers: []game.TriggerDoubler{{
 			Label:    "Veyran, Voice of Duality",

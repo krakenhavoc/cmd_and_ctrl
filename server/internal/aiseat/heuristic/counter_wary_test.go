@@ -24,6 +24,8 @@ type waryTable struct {
 	bait          bool
 	seen          int
 	life          int
+	// oppBodies is how many 6/6s the opposing seat has (#10016).
+	oppBodies int
 }
 
 func (tc waryTable) input(t *testing.T) aiseat.Input {
@@ -68,6 +70,9 @@ func (tc waryTable) input(t *testing.T) aiseat.Input {
 	for i := range tc.tappedIslands {
 		bf = append(bf, island(cardID(70+i), true))
 	}
+	for i := range tc.oppBodies {
+		bf = append(bf, creature(cardID(80+i), 1, "Opposing Giant", 6, 6))
+	}
 	vopts := []viewOpt{withBattlefield(bf...), withTurn(4, 0, "precombat_main")}
 	if tc.seen > 0 {
 		var log []protocol.LogEvent
@@ -106,6 +111,10 @@ func TestCommanderWaitsOutOpenCounterMana(t *testing.T) {
 		{"empty hand", waryTable{openIslands: 3, oppHand: 0, oppBlue: true, seen: 1}, "Cast Lord Windgrace", "Cast Lord Windgrace"},
 		{"no blue commander", waryTable{openIslands: 3, oppHand: 6}, "Cast Lord Windgrace", "Cast Lord Windgrace"},
 		{"the bot at 8 life", waryTable{openIslands: 3, oppHand: 6, oppBlue: true, seen: 1, life: 8}, "Cast Lord Windgrace", "Cast Lord Windgrace"},
+		// #10016: at 14 life facing 24 power, nothing waits for a later turn.
+		{"facing a lethal attack", waryTable{openIslands: 3, oppHand: 6, oppBlue: true, seen: 1, life: 14, oppBodies: 4}, "Cast Lord Windgrace", "Cast Lord Windgrace"},
+		{"facing a lethal attack with a bait", waryTable{openIslands: 3, oppHand: 6, oppBlue: true, seen: 1, life: 14, oppBodies: 4, bait: true}, "Cast Lord Windgrace", ""},
+		{"facing a small attack with a bait", waryTable{openIslands: 3, oppHand: 6, oppBlue: true, seen: 1, life: 14, oppBodies: 1, bait: true}, "Cast Grizzly Bears", ""},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			in := tc.tab.input(t)
@@ -156,4 +165,39 @@ func orPass(s string) string {
 		return "the pass"
 	}
 	return s
+}
+
+// #10016: the lethal read is its own switch. Off, the bot at 14 facing
+// 24 power still baits with the Bears, as on develop.
+func TestCounterWaryLethalSwitch(t *testing.T) {
+	c := heuristic.DefaultConfig()
+	c.CounterWaryReadsLethal = false
+	c.CounterRiskSpent = false // the held chance is the risk here (#9957)
+	in := waryTable{openIslands: 3, oppHand: 6, oppBlue: true, seen: 1, life: 14, oppBodies: 4, bait: true}.input(t)
+	d := decide(t, heuristic.NewWithConfig(c), in)
+	if got := chose(t, in, d); got != "Cast Grizzly Bears" {
+		t.Errorf("with CounterWaryReadsLethal off chose %q (%s), want the bait", got, d.Reason)
+	}
+	if heuristic.BaselineConfig().CounterWaryReadsLethal || !heuristic.DefaultConfig().CounterWaryReadsLethal {
+		t.Error("want CounterWaryReadsLethal on in DefaultConfig and off in BaselineConfig")
+	}
+}
+
+// #10016's first measurement, seed 13110210 turn 8, in small: facing a
+// lethal attack, a bait that is an answer is still cast first.
+func TestCounterWaryLethalKeepsAnAnswerFirst(t *testing.T) {
+	tab := waryTable{openIslands: 3, oppHand: 6, oppBlue: true, seen: 1, life: 14, oppBodies: 4, bait: true}
+	in := tab.input(t)
+	// The bait is a removal spell now.
+	for i := range in.View.Seats[0].Hand.Cards {
+		if c := &in.View.Seats[0].Hand.Cards[i]; c.Name == "Grizzly Bears" {
+			c.Purpose = &protocol.PurposeView{Answers: &[]string{"remove"}}
+		}
+	}
+	c := heuristic.DefaultConfig()
+	c.CounterRiskSpent = false // the held chance is the risk here (#9957)
+	d := decide(t, heuristic.NewWithConfig(c), in)
+	if got := chose(t, in, d); got != "Cast Grizzly Bears" {
+		t.Errorf("chose %q (%s), want the answer first", got, d.Reason)
+	}
 }

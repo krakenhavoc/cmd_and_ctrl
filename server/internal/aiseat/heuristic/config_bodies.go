@@ -130,6 +130,13 @@ type BodyConfig struct {
 	// declares itself a curse is never put on the bot's own. Off (the
 	// baseline) prices every Aura's host as a target to hit.
 	PriceAuraPurpose bool
+	// HarmAuraSparesTeammate prices a harmful Aura (Purpose.Aura harm:
+	// Kenrith's Transformation, Pacifism) on the bot's teammate's
+	// permanent as one on the bot's own, at the host's worth lost, not
+	// the flat OwnPermanentTarget (aura_host.go, #10136). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:HarmAuraSparesTeammate`.
+	HarmAuraSparesTeammate bool
 	// ShareAuraBenefit prices a buff Aura on the bot's own creature at
 	// auraBenefitShare of the host's worth, not all of it (aura_host.go,
 	// #6612): +1/+1 on a creature does not add a second creature. On in
@@ -682,6 +689,13 @@ type BodyConfig struct {
 	// in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-without:WaryOfOpenCounters`.
 	WaryOfOpenCounters bool
+	// CounterWaryReadsLethal skips the counter play-around (counterWary's
+	// wait and bait) when the opponents' next attack is lethal against
+	// the blockers that will be home (heldLethalReach), since there is no
+	// later turn to wait for (counter_wary_lethal.go, #10016). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:CounterWaryReadsLethal`.
+	CounterWaryReadsLethal bool
 	// ReadKnownCounters counts a counter the bot knows is in an
 	// opponent's hand, castable with that seat's open mana, as at least a
 	// high share of WaryOfOpenCounters' risk for a noncreature key spell
@@ -1050,6 +1064,8 @@ type BodyConfig struct {
 // bodyDefaults sets the shipped values.
 func bodyDefaults(c *BodyConfig) {
 	c.PriceAuraPurpose = true
+	// #10136: and a curse spares the teammate's permanents too.
+	c.HarmAuraSparesTeammate = true
 	c.TokenWeight = 0.50
 	c.BestowShare = 0.25
 	// #3802, #3776: a body that leaves this turn, and a flip that wins.
@@ -1218,6 +1234,8 @@ func bodyDefaults(c *BodyConfig) {
 	c.PriceTeamBaseXHand = true
 	// #7978: a key spell plays around open counter mana.
 	c.WaryOfOpenCounters = true
+	// #10016: not while the next attack kills it.
+	c.CounterWaryReadsLethal = true
 	// #8425: and reads the counters it knows are in a hand.
 	c.ReadKnownCounters = true
 	// #9957: and an unseen counter is priced at the share that is spent.
@@ -1314,6 +1332,7 @@ func bodyDefaults(c *BodyConfig) {
 func bodyBaseline(c *BodyConfig) {
 	// #3309: an Aura's host priced by what the Aura does to it.
 	c.PriceAuraPurpose = false
+	c.HarmAuraSparesTeammate = false
 	c.ShareAuraBenefit = false
 	c.PriceTemporaryBodies = false
 	c.PriceFaceUpPump = false
@@ -1419,6 +1438,7 @@ func bodyBaseline(c *BodyConfig) {
 	c.PriceTeamBaseX = false
 	c.PriceTeamBaseXHand = false
 	c.WaryOfOpenCounters = false
+	c.CounterWaryReadsLethal = false
 	c.ReadKnownCounters = false
 	c.CounterRiskSpent = false
 	c.CounterWaitCountsQueue = false
