@@ -48,11 +48,21 @@ func myForests(n int) []protocol.CardView {
 // `card` (drawn this turn), asked whether to pay 4 life to keep it.
 func sylvanKeep(t *testing.T, cfg heuristic.Config, life, sources int, card protocol.CardView) string {
 	t.Helper()
+	return sylvanKeepFacing(t, cfg, life, sources, 0, card)
+}
+
+// sylvanKeepFacing is sylvanKeep with `attackers` 4/4s on seat 1's side.
+func sylvanKeepFacing(t *testing.T, cfg heuristic.Config, life, sources, attackers int, card protocol.CardView) string {
+	t.Helper()
 	const id = "sylvan-keep"
 	seat := newSeat(0, withLife(life), withHand(card, handForest(cardID(399))))
 	seat.LandDropsPerTurn = 1
+	bf := myForests(sources)
+	for i := range attackers {
+		bf = append(bf, creature(cardID(600+i), 1, "Beast", 4, 4))
+	}
 	v := newView([]protocol.PlayerView{seat, newSeat(1), newSeat(2), newSeat(3)},
-		withTurn(9, 0, "draw"), withBattlefield(myForests(sources)...),
+		withTurn(9, 0, "draw"), withBattlefield(bf...),
 		withChoice(protocol.PendingChoiceView{
 			ID: id, Kind: "confirm", Chooser: seatID(0).String(), FromPlayer: seatID(0).String(), Count: 1,
 			Reason:      fmt.Sprintf("Sylvan Library — %s: pay 4 life to keep it?", card.Name),
@@ -85,6 +95,32 @@ func TestSylvanLibraryKeepsByTheCard(t *testing.T) {
 		{"Llanowar Elves at 20, switch off", sylvanKeepFlat(), 20, llanowarElves(cardID(303), 0), "Pay 4 life"},
 	} {
 		if got := sylvanKeep(t, tc.cfg, tc.life, 6, tc.card); got != tc.want {
+			t.Errorf("%s: chose %q, want %q", tc.name, got, tc.want)
+		}
+	}
+}
+
+// TestSylvanKeepReadsTheAttackComing pins how #9039's keep price and
+// #9036's Config.ConfirmLifeReadsAttack combine: the attack read is added
+// to the life's price first, and the card is weighed against that. At 16
+// life a castable Avenger of Zendikar is bought with nothing to attack
+// and put back facing a reach of 8; at 30 it is bought either way. With
+// the attack read off it is bought at 16 facing the same board.
+func TestSylvanKeepReadsTheAttackComing(t *testing.T) {
+	noAttack := heuristic.DefaultConfig()
+	noAttack.ConfirmLifeReadsAttack = false
+	for _, tc := range []struct {
+		name            string
+		cfg             heuristic.Config
+		life, attackers int
+		want            string
+	}{
+		{"16 life, nothing to attack", heuristic.DefaultConfig(), 16, 0, "Pay 4 life"},
+		{"16 life, a board that reaches 8", heuristic.DefaultConfig(), 16, 2, "Put it on top"},
+		{"30 life, the same board", heuristic.DefaultConfig(), 30, 2, "Pay 4 life"},
+		{"16 life, the same board, attack read off", noAttack, 16, 2, "Pay 4 life"},
+	} {
+		if got := sylvanKeepFacing(t, tc.cfg, tc.life, 6, tc.attackers, avenger(cardID(302))); got != tc.want {
 			t.Errorf("%s: chose %q, want %q", tc.name, got, tc.want)
 		}
 	}
