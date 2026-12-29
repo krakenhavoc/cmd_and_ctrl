@@ -29,9 +29,9 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.Optional(effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.CombatDamageOnly(effects.Optional(effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B36ArtifactCreatureYouControlDealtCombatDamageToPlayer(ev, source, g)
-			}, "Sharding Sphinx — create a 1/1 blue Thopter with flying", effects.B34CreateTokens(effects.B36BlueThopterToken, 1)), "Sharding Sphinx — create a 1/1 blue Thopter with flying?"),
+			}, "Sharding Sphinx — create a 1/1 blue Thopter with flying", effects.B34CreateTokens(effects.B36BlueThopterToken, 1)), "Sharding Sphinx — create a 1/1 blue Thopter with flying?")),
 		},
 	})
 }

@@ -27,11 +27,11 @@ func init() {
 		Name:         "Jurati, Cordial Queen",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(
+			effects.CombatDamageOnly(effects.Targeting(
 				effects.OncePerBatchPerPlayer(effects.On(game.EventDealDamage, effects.TrekB39ArtifactCreaturesHitAPlayer,
 					"Jurati, Cordial Queen — create a token that's a copy of target artifact token you control",
 					effects.TrekB39TokenCopyOfTheTarget)),
-				effects.TargetPermanent("target artifact token you control", effects.Artifact(), effects.IsTokenPredicate(), effects.YouControl())),
+				effects.TargetPermanent("target artifact token you control", effects.Artifact(), effects.IsTokenPredicate(), effects.YouControl()))),
 		},
 	})
 }

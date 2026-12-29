@@ -26,14 +26,14 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"menace", "lifelink"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.CombatDamageOnly(effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				if !effects.CombatDamageToPlayerBy(ev, source.Controller, g) {
 					return false
 				}
 				dealer, ok := g.LookupCardForEffect(ev.Source)
 				return ok && effects.B09IsHistoric(dealer)
 			}, "Aya of Alexandria — create a 1/1 black Assassin creature token with menace",
-				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 black Assassin with menace"), N: 1})),
+				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 black Assassin with menace"), N: 1}))),
 		},
 	})
 }
