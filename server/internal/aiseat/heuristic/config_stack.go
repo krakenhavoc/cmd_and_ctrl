@@ -318,7 +318,8 @@ type StackConfig struct {
 	// CounterCommanderAtTax prices a counter at an opposing commander spell
 	// as the bot's removal prices that commander once landed: its body
 	// capped by commanderRemovalValue (counter_commander_tax.go, #9128).
-	// Off in BaselineConfig and `heuristic-without:CounterCommanderAtTax`.
+	// Off in DefaultConfig and BaselineConfig: 48 blue-table games against
+	// it off were 23 / 48 (docs/bot-measurements/9128-counter-commander-at-tax.md).
 	CounterCommanderAtTax bool
 	// CounterOneShotByEffect prices a noncreature permanent spell whose
 	// every ability row is activated and sacrifices it (the row's
@@ -480,8 +481,8 @@ func stackDefaults(c *StackConfig) {
 	c.AnswerWaitsForOwnCopy = true
 	// #7204: a counter saves an engine's yield, not its body alone.
 	c.CounterReadsYield = true
-	// #9128: a commander spell countered at its tax, as removal prices it.
-	c.CounterCommanderAtTax = true
+	// #9128: off until the owner decides; `heuristic-with:CounterCommanderAtTax`.
+	c.CounterCommanderAtTax = false
 	// #8495: a one-shot "sacrifice this" permanent by what it does.
 	c.CounterOneShotByEffect = true
 	// #8571: and a Gitaxian Probe naming the bot by its mana value.

@@ -16,9 +16,9 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 // such a commander to min(body, 2 × CommanderTax + DamageToOpponent ×
 // power + one engine turn); the counter had no cap.
 //
-// The decision recorded on #9128: a counter at a commander spell and a
-// kill spell at the same commander on the battlefield are one answer, so
-// they share one price and one bar. With the switch on:
+// The rule proposed on #9128: a counter at a commander spell and a kill
+// spell at the same commander on the battlefield are one answer, so they
+// share one price and one bar. With the switch on:
 //
 //   - the body (permanentValue, plus an Aura's grant, an edict engine's
 //     take and, under Config.CounterReadsYield, what its rows would yield
@@ -29,6 +29,10 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 //     removal price applies removalSeatBoost (the same boost), so the
 //     table leader's commander is still the first one answered;
 //   - KeepCounterThreat's bar is unchanged: it is KeepAnswerThreat's 4.0.
+//
+// It is off in DefaultConfig: 48 blue-table games against it off were
+// 23 / 48 (34.5–61.7%), deals 1 for it and 2 against, so it is left for
+// the owner's call on the issue.
 //
 // The caster's mana for the turn is not credited: every counter takes it,
 // and counterThreatOf credits it for no other spell. A commander the bot

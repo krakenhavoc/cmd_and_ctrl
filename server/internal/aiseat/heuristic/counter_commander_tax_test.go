@@ -11,7 +11,7 @@ import (
 // (#9128): a counter at an opposing commander spell is priced as removal
 // prices the landed commander, capped at its tax and one turn.
 
-var counterCommanderUncapped = func(c *heuristic.Config) { c.CounterCommanderAtTax = false }
+var counterCommanderAtTax = func(c *heuristic.Config) { c.CounterCommanderAtTax = true }
 
 func opposingCommanderSpell(name string, p, t int, cost string, opts ...func(*protocol.CardView)) protocol.CardView {
 	c := spell(cardID(30), 1, name, cost)
@@ -30,11 +30,11 @@ func TestACounterAtACommanderSpellIsPricedAtItsTax(t *testing.T) {
 	// full hands, its tax-and-one-hit price does not.
 	big := opposingCommanderSpell("Big Commander", 5, 5, "{3}{G}{G}")
 	in := threatTable(t, big, nil)
-	checkPick(t, in, withConfig(counterCommanderUncapped), counter)
-	checkPick(t, in, heuristic.New(), keep)
+	checkPick(t, in, heuristic.New(), counter)
+	checkPick(t, in, withConfig(counterCommanderAtTax), keep)
 
 	// The same body that is not a commander is still countered.
 	plain := big
 	plain.IsCommander = false
-	checkPick(t, threatTable(t, plain, nil), heuristic.New(), counter)
+	checkPick(t, threatTable(t, plain, nil), withConfig(counterCommanderAtTax), counter)
 }
