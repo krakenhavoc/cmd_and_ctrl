@@ -34,15 +34,8 @@ func init() {
 			},
 			Key:        "Hornet Nest — create that many 1/1 green Insect creature tokens with flying and deathtouch",
 			AtBatchEnd: effects.ThatMuchDamage(),
-			Effect: func(g *game.Game, item *game.StackItem) error {
-				if item.Trigger == nil || item.Trigger.Event.Amount <= 0 {
-					return nil
-				}
-				return effects.CreateToken{
-					Template: effects.TokenCard("1/1 green Insect with flying and deathtouch"),
-					N:        item.Trigger.Event.Amount,
-				}.Apply(effects.NewContext(g, item))
-			},
+			// #10105: a declared step, so the trigger-order check can read it.
+			Effect: effects.Do(effects.CreateThatManyTokens{Template: effects.TokenCard("1/1 green Insect with flying and deathtouch")}),
 		}},
 	})
 }
