@@ -20,7 +20,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
-			return effects.EachPlayerSacrifices{ExceptController: true, Match: effects.Land(), Label: "a land"}.Apply(ctx)
+			return effects.EachPlayerSacrifices{OpponentsOnly: true, Match: effects.Land(), Label: "a land"}.Apply(ctx)
 		},
 	})
 }

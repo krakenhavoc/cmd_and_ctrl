@@ -30,7 +30,7 @@ func init() {
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
 			effects.TriggerWithPurpose(effects.WheneverThisAttacks("Shard of the Void Dragon — each opponent sacrifices a nonland permanent",
-				effects.Do(effects.EachPlayerSacrifices{ExceptController: true, Match: effects.Nonland(), Label: "a nonland permanent"})),
+				effects.Do(effects.EachPlayerSacrifices{OpponentsOnly: true, Match: effects.Nonland(), Label: "a nonland permanent"})),
 				game.Purpose{Answers: game.AnswerRemove, EdictPlayer: game.EdictOpponents}),
 			effects.On(game.EventLTB, func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.GapB189ArtifactLeftBattlefieldToGraveyardOrExile(ev, g)

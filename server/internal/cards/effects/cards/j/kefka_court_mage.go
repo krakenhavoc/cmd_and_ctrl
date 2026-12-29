@@ -59,7 +59,7 @@ func init() {
 			Cost:         effects.ManaCost("{8}"),
 			SorcerySpeed: true,
 			Effect: func(g *game.Game, item *game.StackItem) error {
-				return effects.EachPlayerSacrifices{ExceptController: true, Label: "a permanent", Keyed: kefkaTransform}.Apply(effects.NewContext(g, item))
+				return effects.EachPlayerSacrifices{OpponentsOnly: true, Label: "a permanent", Keyed: kefkaTransform}.Apply(effects.NewContext(g, item))
 			},
 		}},
 	})

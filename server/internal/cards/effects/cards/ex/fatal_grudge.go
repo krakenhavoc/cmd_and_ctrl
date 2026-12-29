@@ -35,8 +35,8 @@ func init() {
 				return effects.DrawCards{N: 1}.Apply(ctx)
 			}
 			return effects.EachPlayerSacrifices{
-				ExceptController: true,
-				Label:            "a permanent that shares a card type with the sacrificed permanent",
+				OpponentsOnly: true,
+				Label:         "a permanent that shares a card type with the sacrificed permanent",
 				Match: func(_ *game.Game, _ uuid.UUID, c game.Card) bool {
 					return effects.SharesACardTypeWith(info, c)
 				},

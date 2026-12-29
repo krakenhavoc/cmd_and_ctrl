@@ -40,7 +40,7 @@ func init() {
 
 var tyrantsChoiceVoted = effects.VoteResultThen("vote/tyrants-choice", func(ctx *effects.Context, r game.VoteResult) error {
 	if r.MoreVotes(0, 1) {
-		return effects.EachPlayerSacrifices{ExceptController: true, Match: effects.Creature(), Label: "a creature"}.Apply(ctx)
+		return effects.EachPlayerSacrifices{OpponentsOnly: true, Match: effects.Creature(), Label: "a creature"}.Apply(ctx)
 	}
 	return effects.EachOpponentLosesLife{N: 4}.Apply(ctx)
 })

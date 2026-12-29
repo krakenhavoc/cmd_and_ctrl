@@ -36,11 +36,11 @@ func init() {
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			switch {
 			case ctx.HasMode(0):
-				return effects.EachPlayerSacrifices{ExceptController: true, Match: effects.Artifact(), Label: "an artifact"}.Apply(ctx)
+				return effects.EachPlayerSacrifices{OpponentsOnly: true, Match: effects.Artifact(), Label: "an artifact"}.Apply(ctx)
 			case ctx.HasMode(1):
-				return effects.EachPlayerSacrifices{ExceptController: true, Match: effects.Enchantment(), Label: "an enchantment"}.Apply(ctx)
+				return effects.EachPlayerSacrifices{OpponentsOnly: true, Match: effects.Enchantment(), Label: "an enchantment"}.Apply(ctx)
 			case ctx.HasMode(2):
-				return effects.EachPlayerSacrifices{ExceptController: true, Match: effects.And(effects.Creature(), effects.HasKeyword("flying")), Label: "a creature with flying"}.Apply(ctx)
+				return effects.EachPlayerSacrifices{OpponentsOnly: true, Match: effects.And(effects.Creature(), effects.HasKeyword("flying")), Label: "a creature with flying"}.Apply(ctx)
 			}
 			return nil
 		},

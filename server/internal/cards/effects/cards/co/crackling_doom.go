@@ -32,9 +32,9 @@ func init() {
 				return err
 			}
 			return effects.EachPlayerSacrifices{
-				ExceptController: true,
-				Match:            effects.GreatestPowerYouControl(),
-				Label:            "a creature with the greatest power among creatures you control",
+				OpponentsOnly: true,
+				Match:         effects.GreatestPowerYouControl(),
+				Label:         "a creature with the greatest power among creatures you control",
 			}.Apply(ctx)
 		},
 	})

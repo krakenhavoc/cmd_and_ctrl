@@ -39,7 +39,7 @@ func init() {
 						types = append(types, strings.ToLower(t))
 					}
 					return effects.EachPlayerSacrifices{
-						ExceptController: true,
+						OpponentsOnly: true,
 						Match: func(_ *game.Game, _ uuid.UUID, c game.Card) bool {
 							return effects.CardSharesATypeWithAny(types)(c)
 						},

@@ -33,10 +33,10 @@ func init() {
 		},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.EachPlayerSacrifices{
-				ExceptController: true,
-				Match:            effects.Creature(),
-				Label:            "a creature",
-				Keyed:            skullStormEdicted,
+				OpponentsOnly: true,
+				Match:         effects.Creature(),
+				Label:         "a creature",
+				Keyed:         skullStormEdicted,
 			}.Apply(ctx)
 		},
 	})

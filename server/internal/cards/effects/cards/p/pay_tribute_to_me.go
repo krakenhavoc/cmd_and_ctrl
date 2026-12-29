@@ -27,10 +27,10 @@ func init() {
 			effects.TriggerEdictOf(game.EdictOpponents, effects.WhenYouSetThisSchemeInMotion("Pay Tribute to Me — each opponent sacrifices a creature; if you control six or more lands, each sacrifices another",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.EachPlayerSacrifices{
-						ExceptController: true,
-						Match:            effects.Creature(),
-						Label:            "a creature",
-						Keyed:            payTributeToMeSecond,
+						OpponentsOnly: true,
+						Match:         effects.Creature(),
+						Label:         "a creature",
+						Keyed:         payTributeToMeSecond,
 					}.Apply(effects.NewContext(g, item))
 				})),
 		},
@@ -44,8 +44,8 @@ var payTributeToMeSecond = effects.RegisterEdictThen("prompt-run/pay-tribute-to-
 		return nil
 	}
 	return effects.EachPlayerSacrifices{
-		ExceptController: true,
-		Match:            effects.Creature(),
-		Label:            "another creature",
+		OpponentsOnly: true,
+		Match:         effects.Creature(),
+		Label:         "another creature",
 	}.Apply(ctx)
 })

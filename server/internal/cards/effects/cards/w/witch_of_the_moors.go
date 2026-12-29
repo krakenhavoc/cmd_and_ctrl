@@ -70,7 +70,7 @@ func b24WitchOfTheMoorsEdictAndReturn(g *game.Game, item *game.StackItem) error 
 		return nil
 	}
 	ctx := effects.NewContext(g, item)
-	if err := (effects.EachPlayerSacrifices{ExceptController: true, Match: effects.Creature(), Label: "a creature"}).Apply(ctx); err != nil {
+	if err := (effects.EachPlayerSacrifices{OpponentsOnly: true, Match: effects.Creature(), Label: "a creature"}).Apply(ctx); err != nil {
 		return err
 	}
 	for _, t := range ctx.LegalTargets() {
