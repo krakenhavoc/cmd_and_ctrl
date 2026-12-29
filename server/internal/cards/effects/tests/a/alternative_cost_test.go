@@ -234,10 +234,12 @@ func TestMulldrifterEvokeStillDrawsTwo(t *testing.T) {
 	// main phase — and any draw for turn along the way — is behind us
 	// and the only cards left to arrive are the trigger's two.
 	before := len(caster.Hand.Cards)
-	if !effectstest.AnswerAnyTriggerOrderPrompt(t, g, caster.ID) {
-		t.Fatal("evoked Mulldrifter should queue two triggers and ask for an order")
+	// Its enters trigger and its evoke sacrifice can't change each other,
+	// so "when it matters" asks for no order (#9881).
+	if ch := effectstest.SettleUntilOrderPrompt(t, g); ch != nil {
+		t.Fatalf("evoked Mulldrifter asked for an order: %q", ch.TriggerOrderWhy)
 	}
-	effectstest.PassPriorityAroundTable(t, g)
+	effectstest.SettleWithoutPrompts(t, g)
 
 	if got := len(caster.Hand.Cards); got != before+2 {
 		t.Errorf("hand %d, want %d (evoked Mulldrifter still draws two)", got, before+2)

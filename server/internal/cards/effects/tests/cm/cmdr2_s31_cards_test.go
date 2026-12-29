@@ -147,10 +147,12 @@ func TestCmdr2S31WavesifterEvokedStillInvestigatesThenIsSacrificed(t *testing.T)
 		t.Fatalf("Wavesifter's evoke is %+v", ac)
 	}
 	id := effectstest.CastWithAltCost(t, g, "Wavesifter", "Creature — Elemental", cmdr2S31WaveOracle, "evoke")
-	if !effectstest.AnswerAnyTriggerOrderPrompt(t, g, me.ID) {
-		t.Fatal("evoked Wavesifter should queue two triggers and ask for an order")
+	// Its enters trigger and its evoke sacrifice can't change each other,
+	// so "when it matters" asks for no order (#9881).
+	if ch := effectstest.SettleUntilOrderPrompt(t, g); ch != nil {
+		t.Fatalf("evoked Wavesifter asked for an order: %q", ch.TriggerOrderWhy)
 	}
-	effectstest.PassPriorityAroundTable(t, g)
+	effectstest.SettleWithoutPrompts(t, g)
 	if g.Battlefield.Contains(id) || !me.Graveyard.Contains(id) {
 		t.Error("the evoked Wavesifter was not sacrificed")
 	}
