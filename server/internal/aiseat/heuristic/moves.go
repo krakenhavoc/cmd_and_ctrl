@@ -1436,7 +1436,14 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			// for it as well (granted_sacrifice.go), and so does a
 			// nontoken creature's own (creature_self_sacrifice.go).
 			if row != nil && row.SacrificeSelf && (purposed || len(cp.Targets) > 0 || answerOnly || rider > 0 || p.grantedSacrificeCharged(src, row) || p.ownCreatureSacrificeCharged(src, row)) {
-				v -= p.selfSacrificeCost(st, src)
+				charge := p.selfSacrificeCost(st, src)
+				// #9993 (one_shot_kept.go): a spent one-shot's untargeted
+				// bullet pays what keeping it is worth.
+				if kept, ok := p.keptOneShotCost(st, src, row, m, len(cp.Targets), v); ok && kept < charge {
+					charge = kept
+					reason += " (a one-shot's use kept for later)"
+				}
+				v -= charge
 			}
 			// #7421 (mode_player_pick.go): a chosen undeclared bullet
 			// that sacrifices its source in its words pays for it too.
