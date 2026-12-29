@@ -30,28 +30,53 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 // the damage its sources deal the bot or the bot's permanents.
 func (st *state) incomingAmps() map[string][]*protocol.DamageBonusView {
 	out := map[string][]*protocol.DamageBonusView{}
+	by := st.ampsByController()
+	if len(by) == 0 {
+		return out
+	}
 	for i := range st.view.Seats {
 		src := st.view.Seats[i].ID
 		if src == st.me {
 			continue
 		}
-		amps := damageOnlyAmps(st.ampsOf(src))
-		for j := range st.view.Seats {
-			ctrl := st.view.Seats[j].ID
-			if ctrl == st.me || ctrl == src || st.sameTeam(ctrl, st.me) {
-				continue
-			}
-			for _, a := range damageOnlyAmps(st.ampsOf(ctrl)) {
-				if a.AnySource {
-					amps = append(amps[:len(amps):len(amps)], a)
-				}
-			}
-		}
-		if len(amps) > 0 {
+		if amps := st.incomingAmpsFrom(src, by); len(amps) > 0 {
 			out[src] = amps
 		}
 	}
 	return out
+}
+
+// incomingAmpsOf is incomingAmps()[src], without building the other
+// seats' entries (cmdrHit asks for one attacker's controller).
+func (st *state) incomingAmpsOf(src string) []*protocol.DamageBonusView {
+	if src == st.me {
+		return nil
+	}
+	by := st.ampsByController()
+	if len(by) == 0 {
+		return nil
+	}
+	return st.incomingAmpsFrom(src, by)
+}
+
+// incomingAmpsFrom is src's entry of incomingAmps, read off by
+// (ampsByController): src's own amplifiers, then every AnySource one a
+// third seat that is neither the bot's nor a teammate's controls, in
+// seat order.
+func (st *state) incomingAmpsFrom(src string, by map[string][]*protocol.DamageBonusView) []*protocol.DamageBonusView {
+	amps := damageOnlyAmps(by[src])
+	for j := range st.view.Seats {
+		ctrl := st.view.Seats[j].ID
+		if ctrl == st.me || ctrl == src || st.sameTeam(ctrl, st.me) {
+			continue
+		}
+		for _, a := range damageOnlyAmps(by[ctrl]) {
+			if a.AnySource {
+				amps = append(amps[:len(amps):len(amps)], a)
+			}
+		}
+	}
+	return amps
 }
 
 // incomingDamage is d damage from attacker c at the bot, with amps on it
