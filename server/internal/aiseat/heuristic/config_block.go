@@ -284,6 +284,15 @@ type BlockConfig struct {
 	// not attack the bot. On in DefaultConfig; off in BaselineConfig and
 	// the arena's `heuristic-blindgoad`.
 	CrackBackReadsGoad bool
+	// HomeSkipsLeaving reads a waiting delayed trigger into the same
+	// crack-back (leaving_home.go, #9988): a creature of the bot's that
+	// the trigger removes this turn (unearth's exile, a sacrifice at the
+	// end step) is not a blocker at home, so the reserve and keepValue
+	// don't hold it back. Off, the arena's
+	// `heuristic-without:HomeSkipsLeaving`, an unearthed Molten Gatekeeper
+	// stayed home at 3 life (seed 2424000, round 8). On in DefaultConfig;
+	// off in BaselineConfig.
+	HomeSkipsLeaving bool
 	// CrackBackTeamGrowth reads each opponent's attackers in the
 	// crack-back as big as its own activated team rows (TeamCounters,
 	// TeamPump) can make them on its next turn, with the mana and the
@@ -963,6 +972,8 @@ func blockDefaults(c *BlockConfig) {
 	c.CrackBackFocus = true
 	// #7170 (goad_crack.go).
 	c.CrackBackReadsGoad = true
+	// #9988 (leaving_home.go).
+	c.HomeSkipsLeaving = true
 	// #7546 (crack_back_growth.go).
 	c.CrackBackTeamGrowth = true
 	// #9811 (crack_back_equips.go).
@@ -1132,6 +1143,7 @@ func blockBaseline(c *BlockConfig) {
 	c.CrackBackTapRows = false
 	c.CrackBackFocus = false
 	c.CrackBackReadsGoad = false
+	c.HomeSkipsLeaving = false
 	c.CrackBackTeamGrowth = false
 	c.CrackBackEquips = false
 	c.CrackBackCombatCounters = false
