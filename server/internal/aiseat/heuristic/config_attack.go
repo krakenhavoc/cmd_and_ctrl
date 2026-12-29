@@ -664,26 +664,6 @@ type AttackConfig struct {
 	// On in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-without:TeamSpread`.
 	TeamSpread bool
-	// SpreadAttritionChips has the attrition plan send no line that
-	// trades nothing (no creature dies on either side) at a seat far
-	// behind the table: a point of damage there worth half a level
-	// seat's or less at the threat scale and this round's spread. Such
-	// a chip is left to the per-attacker price, which weighs the seat's
-	// threat, unless an attacker in it has a hit trigger of its own
-	// (attack_spread.go, #7943): the plan sends nothing, and each attacker
-	// goes where its price, the open-seat rules included, sends it. A
-	// line that trades, or one already under way, is taken as before.
-	// Off in BaselineConfig and the arena's
-	// `heuristic-without:SpreadAttritionChips`.
-	SpreadAttritionChips bool
-	// SpreadFarBehindRaces has planRace, weighing the races across
-	// seats, send an as-fast, as-sturdy race at another seat before one
-	// at a seat far behind the table (the attrition chips' test: a point
-	// of damage there worth half a level seat's or less), ahead of the
-	// sure damage (swingKey.behind; attack_spread.go, #7943). A faster
-	// or sturdier race there, and the only race, are sent as before. Off in BaselineConfig and the arena's
-	// `heuristic-without:SpreadFarBehindRaces`.
-	SpreadFarBehindRaces bool
 	// AttackStrikeOrder reads each blocker an attack could meet the way
 	// combat damage is dealt, first strike, double strike and deathtouch
 	// included (strike_order.go, #3615), where attackValue read power
@@ -1511,8 +1491,6 @@ func attackDefaults(c *AttackConfig) {
 	c.SpreadSkipsPlans = true
 	// #9588: and per team where the team's life is one.
 	c.TeamSpread = true
-	c.SpreadAttritionChips = true
-	c.SpreadFarBehindRaces = true
 	// #3615: an attack meets its blockers in damage-step order.
 	c.AttackStrikeOrder = true
 	c.DamageToOpponent = 0.30
@@ -1827,8 +1805,6 @@ func attackBaseline(c *AttackConfig) {
 	c.SpreadAttacks = false
 	c.SpreadSkipsPlans = false
 	c.TeamSpread = false
-	c.SpreadAttritionChips = false
-	c.SpreadFarBehindRaces = false
 	c.AttackStrikeOrder = false
 	c.HoldNinjasPastBlockers = false
 	c.LoneAttackGrants = false

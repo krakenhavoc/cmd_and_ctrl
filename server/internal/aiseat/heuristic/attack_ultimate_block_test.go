@@ -53,16 +53,11 @@ func ultimateGuardBoard(t *testing.T, atk protocol.CardView, theirs ...protocol.
 func TestUltimatePremiumNeedsTheDamageToLand(t *testing.T) {
 	in := ultimateGuardBoard(t, creature(cardID(1), 0, "Beast", 5, 5),
 		creature(cardID(901), 1, "Soldier", 1, 1))
-	// The board's open seats are far behind, so Config.SpreadAttritionChips
-	// (#7943) leaves the attrition chip at them to the per-attacker price,
-	// and that price's attack at Elspeth is what the fixture's comment
-	// rules out. It is off on both sides: what this pins is the premium.
-	noChips := func(c *heuristic.Config) { c.SpreadAttritionChips = false }
-	d := decideWith(t, in, noChips)
+	d := decideWith(t, in, nil)
 	if got := chose(t, in, d); strings.Contains(got, "Elspeth") || strings.Contains(d.Reason, "ultimate back") {
 		t.Fatalf("decided %q (%s); want no premium attack into a chump that keeps her loyalty", got, d.Reason)
 	}
-	off := decideWith(t, in, func(c *heuristic.Config) { noChips(c); c.UltimateDelayNeedsDamage = false })
+	off := decideWith(t, in, func(c *heuristic.Config) { c.UltimateDelayNeedsDamage = false })
 	if got := chose(t, in, off); !strings.Contains(got, "Elspeth") || !strings.Contains(off.Reason, "ultimate back") {
 		t.Fatalf("switch off: decided %q (%s); want the old premium attack at Elspeth", got, off.Reason)
 	}

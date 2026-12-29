@@ -88,9 +88,6 @@ type PressureReport struct {
 	// gives no reason (random) counts under "none".
 	AttackReasons map[string][]int `json:"attack_reasons,omitempty"`
 	AttackTags    map[string][]int `json:"attack_tags,omitempty"`
-	// Choices is every declared attacker with the seats it could have
-	// gone at and their boards (pressure_choice.go, #7943).
-	Choices []AttackChoice `json:"choices,omitempty"`
 }
 
 // attackReason is the head of an attack decision's reason: the words
@@ -130,7 +127,6 @@ type pressureWatch struct {
 	turns map[int]*PressureTurn
 	// reasons and tags are PressureReport.AttackReasons / AttackTags.
 	reasons, tags map[string][]int
-	choices       []AttackChoice
 }
 
 func newPressureWatch(seats []uuid.UUID) *pressureWatch {
@@ -178,7 +174,6 @@ func (pw *pressureWatch) Observe(ev aiseat.DecisionEvent) {
 	defer pw.mu.Unlock()
 	if m, ok := dispatchedMove(ev); ok && m.Kind == legal.KindAttack {
 		pw.noteAttack(m, ev.Reason)
-		pw.noteChoice(ev, m)
 	}
 	t := pw.turn(v.Turn.Seq)
 	if t.TableLeader >= 0 {
@@ -273,7 +268,7 @@ func (pw *pressureWatch) noteAttack(m legal.Move, reason string) {
 func (pw *pressureWatch) report(g *game.Game) *PressureReport {
 	pw.mu.Lock()
 	defer pw.mu.Unlock()
-	rep := &PressureReport{AttackReasons: pw.reasons, AttackTags: pw.tags, Choices: pw.choices}
+	rep := &PressureReport{AttackReasons: pw.reasons, AttackTags: pw.tags}
 	g.ReadSnapshot(func() {
 		owner := map[uuid.UUID]int{}
 		seatOf := func(id uuid.UUID) (int, bool) {
