@@ -1,4 +1,4 @@
-package testsr
+package testsbr
 
 import (
 	"testing"
