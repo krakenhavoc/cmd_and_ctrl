@@ -225,8 +225,8 @@ func (p *Policy) openingKeepValue(st *state, lands, spells []*protocol.CardView)
 		if !makesManaAlone(l) {
 			continue
 		}
-		colors := producedColors(l)
-		if len(colors) == 0 && !colorlessOnly(l) {
+		colors, anyColour := handLandColours(l, cfg.KeepReadsFetchTypes)
+		if anyColour {
 			wild = true
 		}
 		for k := range colors {

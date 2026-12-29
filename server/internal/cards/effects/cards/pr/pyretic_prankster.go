@@ -38,7 +38,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.TriggerEdictOf(game.EdictOpponents, effects.WhenThisDies("Glistening Goremonger — each opponent sacrifices an artifact or creature of their choice",
-				effects.Do(effects.EachPlayerSacrifices{ExceptController: true, Match: effects.Or(effects.Artifact(), effects.Creature()), Label: "an artifact or creature"}))),
+				effects.Do(effects.EachPlayerSacrifices{OpponentsOnly: true, Match: effects.Or(effects.Artifact(), effects.Creature()), Label: "an artifact or creature"}))),
 		},
 	})
 }

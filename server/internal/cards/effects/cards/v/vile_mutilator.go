@@ -39,10 +39,10 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.TriggerEdictOf(game.EdictOpponents, effects.WhenThisEnters("Vile Mutilator — each opponent sacrifices a nontoken enchantment, then a nontoken creature",
 				effects.Do(effects.EachPlayerSacrifices{
-					ExceptController: true,
-					Match:            effects.And(effects.Enchantment(), effects.Not(effects.IsTokenPredicate())),
-					Label:            "a nontoken enchantment",
-					Keyed:            vileMutilatorCreatures,
+					OpponentsOnly: true,
+					Match:         effects.And(effects.Enchantment(), effects.Not(effects.IsTokenPredicate())),
+					Label:         "a nontoken enchantment",
+					Keyed:         vileMutilatorCreatures,
 				}))),
 		},
 	})
@@ -52,8 +52,8 @@ func init() {
 // choice", once every enchantment chosen has gone. An on-disk key.
 var vileMutilatorCreatures = effects.RegisterEdictThen("prompt-run/vile-mutilator-sacrifice-creatures", func(ctx *effects.Context, _ game.PromptedSacrifices) error {
 	return effects.EachPlayerSacrifices{
-		ExceptController: true,
-		Match:            effects.B04NontokenCreature,
-		Label:            "a nontoken creature",
+		OpponentsOnly: true,
+		Match:         effects.B04NontokenCreature,
+		Label:         "a nontoken creature",
 	}.Apply(ctx)
 })

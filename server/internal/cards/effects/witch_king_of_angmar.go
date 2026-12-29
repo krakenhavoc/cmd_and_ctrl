@@ -69,10 +69,10 @@ func witchKingEdict(g *game.Game, item *game.StackItem) error {
 	ctx := NewContext(g, item)
 	you := item.Controller
 	return EachPlayerSacrifices{
-		ExceptController: true,
-		Match:            And(Creature(), dealtCombatDamageToPlayerThisTurn(you)),
-		Label:            "a creature that dealt combat damage to you this turn",
-		Keyed:            witchKingEdicted,
+		OpponentsOnly: true,
+		Match:         And(Creature(), dealtCombatDamageToPlayerThisTurn(you)),
+		Label:         "a creature that dealt combat damage to you this turn",
+		Keyed:         witchKingEdicted,
 	}.Apply(ctx)
 }
 

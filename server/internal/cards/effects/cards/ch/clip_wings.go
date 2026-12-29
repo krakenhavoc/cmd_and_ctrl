@@ -21,9 +21,9 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.EachPlayerSacrifices{
-				ExceptController: true,
-				Match:            effects.And(effects.Creature(), effects.HasKeyword("flying")),
-				Label:            "a creature with flying",
+				OpponentsOnly: true,
+				Match:         effects.And(effects.Creature(), effects.HasKeyword("flying")),
+				Label:         "a creature with flying",
 			}.Apply(ctx)
 		},
 	})

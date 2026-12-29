@@ -51,6 +51,29 @@ func capEnergyX(pay abilityManaPayment, cost game.AbilityCost, ceiling, floor in
 	return pay, true
 }
 
+// capEnergyXByMana lowers a "Pay X {E}" activation's X until its mana
+// can be paid with the X's energy (and the printed energy) held back, the
+// budget ActivateCatalogAbility's auto-tap plans with (#9906): Sphinx of
+// the Revelation's {W}{U}{U} paid by Conversion Apparatus spends three of
+// the energy X would. False when no X at or above the floor is left. A
+// cost with an {X} of its own, or with Phyrexian life, keeps the X it
+// was solved with: its mana X and its energy X are one number, which
+// this walk does not search.
+func (e *enumerator) capEnergyXByMana(source *game.Card, ab game.ActivatedAbilityShape, pay abilityManaPayment, floor int) (abilityManaPayment, bool) {
+	if ab.Cost.XSlots() > 0 || pay.phyrexianLife > 0 || len(pay.waterbendIDs) > 0 {
+		return pay, true
+	}
+	reserved, _ := e.g.AbilityLifeCostLocked(e.seat, source.InstanceID, ab.Cost)
+	spend := e.abilitySpend(source).WithLifeOwed(reserved)
+	for x := pay.xValue; x >= floor; x-- {
+		if e.canPayExcluding(pay.mana, 0, spend.WithEnergyOwed(game.AbilityEnergyCost(ab.Cost, x)), pay.excluded) {
+			pay.xValue = x
+			return pay, true
+		}
+	}
+	return pay, false
+}
+
 // payAmountOffers is what a pay_amount prompt (ADR 0129 §3) is offered
 // as: nothing (a payment may always be declined), the smallest answer,
 // the card's own threshold when it names one, the card's other marks

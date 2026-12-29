@@ -42,9 +42,10 @@ func TestParkedAnnouncementParamsAreCarriedInFull(t *testing.T) {
 		// at a park (parkedAnnouncement.snapshot leaves such a cast to the
 		// census); loyaltyVariant (S82 GAP12): never set at a park either,
 		// since castSpellLocked chooses it after every question it parks on;
-		// lifeOwed (tap71, #8664): castSpellLocked sets it afresh on every
-		// run, a resumed one included, from the announcement's own params.
-		{reflect.TypeOf(CastSpellParams{}), []string{"assistPaid", "commanderAnswers", "engineDiscards", "lifeOwed", "loyaltyVariant", "opponentMode", "opponentPicks", "splicedRefs"}},
+		// lifeOwed (tap71, #8664) and energyOwed (#9906): castSpellLocked
+		// sets them afresh on every run, a resumed one included, from the
+		// announcement's own params.
+		{reflect.TypeOf(CastSpellParams{}), []string{"assistPaid", "commanderAnswers", "energyOwed", "engineDiscards", "lifeOwed", "loyaltyVariant", "opponentMode", "opponentPicks", "splicedRefs"}},
 		// all four: ActivateAnnounce.
 		{reflect.TypeOf(ActivateAbilityParams{}), []string{"commanderAnswers", "opponentPicks", "randomDiscards", "randomTargets"}},
 	} {

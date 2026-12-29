@@ -277,6 +277,13 @@ type BlockConfig struct {
 	// combat, in place of 1/len(opps) (crack_focus.go, #8135). On in
 	// DefaultConfig; off in BaselineConfig.
 	CrackBackFocus bool
+	// CrackSkipsSureKillers leaves out of that crack-back's expected
+	// damage the attackers of an opponent whose swing alone kills the bot
+	// whatever stays home: the death chance already prices them
+	// (crack_sure_killer.go, #9937). Needs CrackBackFocus. On in
+	// DefaultConfig; off in BaselineConfig and as
+	// `heuristic-without:CrackSkipsSureKillers`.
+	CrackSkipsSureKillers bool
 	// CrackBackReadsGoad reads goad into that crack-back (goad_crack.go,
 	// #7170): a creature of the bot's that owes an attack this combat
 	// (MustAttack) is not a blocker at home, and an opponent's creature
@@ -961,6 +968,8 @@ func blockDefaults(c *BlockConfig) {
 	// #8716: and a blocker an opponent can tap first doesn't block.
 	c.CrackBackTapRows = true
 	c.CrackBackFocus = true
+	// #9937 (crack_sure_killer.go).
+	c.CrackSkipsSureKillers = true
 	// #7170 (goad_crack.go).
 	c.CrackBackReadsGoad = true
 	// #7546 (crack_back_growth.go).
@@ -1131,6 +1140,7 @@ func blockBaseline(c *BlockConfig) {
 	c.CrackKillsMenacePairs = false
 	c.CrackBackTapRows = false
 	c.CrackBackFocus = false
+	c.CrackSkipsSureKillers = false
 	c.CrackBackReadsGoad = false
 	c.CrackBackTeamGrowth = false
 	c.CrackBackEquips = false

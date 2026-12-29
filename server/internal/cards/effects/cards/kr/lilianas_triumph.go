@@ -44,9 +44,9 @@ func init() {
 		OnResolve: effects.ResolveSteps(
 			// The discards wait for the sacrifices' prompts (CR 608.2c, #4155).
 			effects.EachPlayerSacrifices{
-				ExceptController: true,
-				Match:            effects.Creature(),
-				Label:            "a creature",
+				OpponentsOnly: true,
+				Match:         effects.Creature(),
+				Label:         "a creature",
 			},
 			effects.Instruction(func(ctx *effects.Context) error {
 				if !effects.B42ControlsPlaneswalkerNamed(ctx.Game, ctx.Controller(), "Liliana") {

@@ -22,10 +22,10 @@ func init() {
 		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.EachPlayerSacrifices{
-				ExceptController: true,
-				Match:            effects.Or(effects.Creature(), effects.Planeswalker()),
-				Label:            "a creature or planeswalker",
-				Keyed:            effects.S82OneB04Edicted,
+				OpponentsOnly: true,
+				Match:         effects.Or(effects.Creature(), effects.Planeswalker()),
+				Label:         "a creature or planeswalker",
+				Keyed:         effects.S82OneB04Edicted,
 			}.Apply(ctx)
 		},
 	})

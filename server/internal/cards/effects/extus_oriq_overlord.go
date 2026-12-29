@@ -60,10 +60,10 @@ func init() {
 		Purpose: game.Purpose{Tokens: 1},
 		OnResolve: func(_ *game.StackItem, ctx *Context) error {
 			return EachPlayerSacrifices{
-				ExceptController: true,
-				Match:            Creature(),
-				Label:            "a creature",
-				Keyed:            extusEdicted,
+				OpponentsOnly: true,
+				Match:         Creature(),
+				Label:         "a creature",
+				Keyed:         extusEdicted,
 			}.Apply(ctx)
 		},
 	})

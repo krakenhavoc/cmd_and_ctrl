@@ -30,9 +30,9 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.EachPlayerSacrifices{
-				ExceptController: true,
-				Match:            effects.B10GreatestManaValueCreatureOrPlaneswalkerYouControl(),
-				Label:            "a creature or planeswalker with the greatest mana value",
+				OpponentsOnly: true,
+				Match:         effects.B10GreatestManaValueCreatureOrPlaneswalkerYouControl(),
+				Label:         "a creature or planeswalker with the greatest mana value",
 			}.Apply(ctx)
 		},
 	})

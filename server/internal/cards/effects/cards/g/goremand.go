@@ -29,9 +29,9 @@ func init() {
 		PrintedKeywords: []string{"flying", "trample"},
 		Triggered: []game.TriggeredAbility{
 			effects.TriggerEdictOf(game.EdictOpponents, effects.WhenThisEnters("Goremand — each opponent sacrifices a creature", effects.Do(effects.EachPlayerSacrifices{
-				ExceptController: true,
-				Match:            effects.Creature(),
-				Label:            "a creature",
+				OpponentsOnly: true,
+				Match:         effects.Creature(),
+				Label:         "a creature",
 			}))),
 		},
 	})

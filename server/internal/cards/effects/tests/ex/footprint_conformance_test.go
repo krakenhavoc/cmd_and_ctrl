@@ -579,8 +579,10 @@ var footprintConformanceCases = map[string]conformanceCase{
 	"DamagedPlayerExilesTopToPlay": {step: effects.DamagedPlayerExilesTopToPlay{}, damaged: true},
 	// #8742: library and hand rows. The Hacker's source is probed both ways:
 	// the harness' creature entered this turn, or an earlier one.
-	"LookAtTopTakeOneRestOnBottom":      {step: effects.LookAtTopTakeOneRestOnBottom{N: 3, Label: "Footprint conformance — take one"}},
-	"MaySearchForSubtypeToHand":         {step: effects.MaySearchForSubtypeToHand{Subtype: "Ninja", Reason: "Footprint conformance — a Ninja card"}, setup: conformanceNinjaInLibrary},
+	"LookAtTopTakeOneRestOnBottom": {step: effects.LookAtTopTakeOneRestOnBottom{N: 3, Label: "Footprint conformance — take one"}},
+	"MaySearchForSubtypeToHand":    {step: effects.MaySearchForSubtypeToHand{Subtype: "Ninja", Reason: "Footprint conformance — a Ninja card"}, setup: conformanceNinjaInLibrary},
+	// #9891: Sword of the Animist's search, with a Forest to find.
+	"MaySearchBasicLandTapped":          {step: effects.MaySearchBasicLandTapped{Reason: "Footprint conformance — a basic land card"}, setup: conformanceForestInLibrary},
 	"DamagedPlayerExilesTopPlayFree":    {step: effects.DamagedPlayerExilesTopPlayFree{N: 2}, damaged: true},
 	"EachPlayerExilesTopPlayOneForLife": {step: effects.EachPlayerExilesTopPlayOneForLife{SourceName: "Footprint conformance", AltCostKey: "nashi_moon_sages_scion", Label: "Footprint conformance"}},
 	"MayDrawThenDiscardUnlessEntered": {step: effects.MayDrawThenDiscardUnlessEntered{Question: "Draw a card?"},
@@ -1126,6 +1128,10 @@ var conformancePaidCopy = effects.MayPayStep("test/footprint-conformance-paid-co
 // conformanceNinjaInLibrary gives me a Ninja to find.
 func conformanceNinjaInLibrary(_ *testing.T, _ *game.Game, me *game.Player, _ uuid.UUID) {
 	effectstest.PushLibraryCardForTest(me, game.Card{Name: "Conformance Ninja", TypeLine: "Creature — Human Ninja"})
+}
+
+func conformanceForestInLibrary(_ *testing.T, _ *game.Game, me *game.Player, _ uuid.UUID) {
+	effectstest.PushLibraryCardForTest(me, game.Card{Name: "Conformance Forest", TypeLine: "Basic Land — Forest"})
 }
 
 // conformanceReanimate is Ink-Eyes' "yes" under a test's own key.
@@ -1770,6 +1776,14 @@ func TestFootprintStepsDoOnlyWhatTheyDeclare(t *testing.T) {
 				// a step that declares the entry (#8572).
 				if h := cardZoneHolder(b); h != uuid.Nil && decl.Cards[h] && still && confZoneOf(b) == "hand" &&
 					confZoneOf(a) == "battlefield" && decl.Emits[game.EventETB] &&
+					slices.ContainsFunc(decl.Entries, func(e game.FootprintEntryDeclaration) bool { return e.Controller == h && !e.Nonland }) {
+					continue
+				}
+				// A land searched out of a declared library onto the
+				// battlefield, by a step that declares the entry under
+				// that player (#9891, Sword of the Animist).
+				if h := cardZoneHolder(b); h != uuid.Nil && decl.Cards[h] && still && confZoneOf(b) == "library" &&
+					confZoneOf(a) == "battlefield" && decl.Emits[game.EventETB] && decl.Emits[game.EventSearchLibrary] &&
 					slices.ContainsFunc(decl.Entries, func(e game.FootprintEntryDeclaration) bool { return e.Controller == h && !e.Nonland }) {
 					continue
 				}

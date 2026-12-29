@@ -31,7 +31,7 @@ func variableSolutionsConjure(ctx *effects.Context) error {
 
 func init() {
 	seek := effects.Seek{N: 1, Match: func(c game.Card) bool { return c.IsLand() && c.HasSupertype("basic") }, Dest: game.ZoneBattlefield, Tapped: true}
-	edict := effects.EachPlayerSacrifices{ExceptController: true, Match: effects.Artifact(), Label: "an artifact"}
+	edict := effects.EachPlayerSacrifices{OpponentsOnly: true, Match: effects.Artifact(), Label: "an artifact"}
 	effects.Register(effects.Spec{
 		OracleID:     "aa0ddcaa-3cf3-4c9f-bba9-20ad69caccda",
 		Name:         "Variable Solutions",

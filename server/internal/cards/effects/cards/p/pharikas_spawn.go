@@ -49,9 +49,9 @@ func init() {
 					return nil
 				}
 				return effects.EachPlayerSacrifices{
-					ExceptController: true,
-					Match:            effects.And(effects.Creature(), effects.Not(effects.OfSubtype("Gorgon"))),
-					Label:            "a non-Gorgon creature",
+					OpponentsOnly: true,
+					Match:         effects.And(effects.Creature(), effects.Not(effects.OfSubtype("Gorgon"))),
+					Label:         "a non-Gorgon creature",
 				}.Apply(ctx)
 			}),
 		},

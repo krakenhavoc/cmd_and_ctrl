@@ -41,9 +41,9 @@ func init() {
 
 func EachOpponentSacrificesACreatureOrPlaneswalker(g *game.Game, item *game.StackItem) error {
 	return EachPlayerSacrifices{
-		ExceptController: true,
-		Match:            Or(Creature(), Planeswalker()),
-		Label:            "a creature or planeswalker",
+		OpponentsOnly: true,
+		Match:         Or(Creature(), Planeswalker()),
+		Label:         "a creature or planeswalker",
 	}.Apply(NewContext(g, item))
 }
 
