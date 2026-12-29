@@ -43,7 +43,8 @@ func init() {
 			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return ev.Amount > 0 && ev.Source == source.InstanceID
 			},
-			Key: "Cecil, Dark Knight — Darkness: you lose that much life; then if your life total is half your starting life total or less, untap Cecil and transform it",
+			Key:         "Cecil, Dark Knight — Darkness: you lose that much life; then if your life total is half your starting life total or less, untap Cecil and transform it",
+			DamageWatch: game.DamageWatch{BySelf: true},
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				if item.Trigger == nil {
 					return nil

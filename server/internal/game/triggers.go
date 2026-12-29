@@ -199,6 +199,11 @@ type DamageWatch struct {
 	// dealt only in a combat damage step (CR 510.2), never by a spell or
 	// ability resolving.
 	CombatOnly bool
+	// BySelf: only damage the row's own object deals ("whenever this
+	// creature deals damage", Exalted Angel), whatever else the row asks
+	// (trig151). The check sets such a row aside for a batch whose items
+	// have only other objects deal damage.
+	BySelf bool
 }
 
 // CounterWatch declares what a row that watches counters sees, so the
