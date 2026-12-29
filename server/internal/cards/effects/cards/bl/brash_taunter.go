@@ -51,6 +51,7 @@ func init() {
 		}},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}{R}, {T}: This creature fights another target creature.",
+			Purpose: game.Purpose{Answers: game.AnswerRemove},
 			Cost:    effects.Plus(effects.ManaCost("{2}{R}"), effects.TapCost()),
 			Targets: effects.Another(effects.TargetCreature("another target creature")),
 			Effect:  effects.B30SourceFightsFirstLegalTarget,

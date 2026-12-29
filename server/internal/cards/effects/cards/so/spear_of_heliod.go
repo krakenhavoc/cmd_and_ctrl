@@ -35,6 +35,7 @@ func init() {
 		}},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}{W}{W}, {T}: Destroy target creature that dealt damage to you this turn",
+			Purpose: game.Purpose{Answers: game.AnswerRemove, DestroysTarget: true},
 			Cost:    effects.Plus(effects.ManaCost("{1}{W}{W}"), effects.TapCost()),
 			Targets: effects.TargetCreature("target creature that dealt damage to you this turn", effects.DealtDamageToYouThisTurn()),
 			Effect:  effects.DestroyFirstLegalTarget,

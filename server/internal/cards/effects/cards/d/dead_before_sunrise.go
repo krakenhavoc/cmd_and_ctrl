@@ -34,6 +34,7 @@ func init() {
 			Key: deadBeforeSunriseGrant,
 			Activated: []effects.ActivatedAbility{{
 				Label:   "{T}: This creature deals damage equal to its power to target creature.",
+				Purpose: game.Purpose{Answers: game.AnswerRemove},
 				Cost:    effects.TapCost(),
 				Targets: effects.TargetCreature("target creature"),
 				Effect:  effects.SourceDealsDamageEqualToItsPowerToTarget,

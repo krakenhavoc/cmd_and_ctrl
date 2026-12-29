@@ -35,6 +35,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Tap five untapped Vampires you control: Gain control of target creature. It becomes a Vampire in addition to its other types.",
+			Purpose: game.Purpose{Answers: game.AnswerRemove},
 			Cost:    effects.TapFiveUntapped("five untapped Vampires you control", "Vampire"),
 			Targets: effects.TargetCreature("target creature"),
 			Effect:  gapB08StealAndMakeAVampire,

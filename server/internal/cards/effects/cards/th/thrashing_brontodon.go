@@ -2,6 +2,7 @@ package cardsth
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Thrashing Brontodon — Creature — Dinosaur {1}{G}{G}, 3/4 (EDHREC
@@ -26,6 +27,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}, Sacrifice this creature: Destroy target artifact or enchantment.",
+			Purpose: game.Purpose{Answers: game.AnswerRemove, DestroysTarget: true},
 			Cost:    effects.Plus(effects.ManaCost("{1}"), effects.SacrificeThis()),
 			Targets: effects.TargetPermanent("target artifact or enchantment", effects.Or(effects.Artifact(), effects.Enchantment())),
 			Effect:  effects.DestroyFirstLegalTarget,

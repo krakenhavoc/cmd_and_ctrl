@@ -28,6 +28,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{G}, Remove a -1/-1 counter from this creature: Destroy target artifact or enchantment.",
+			Purpose: game.Purpose{Answers: game.AnswerRemove, DestroysTarget: true},
 			Cost:    effects.Plus(effects.ManaCost("{G}"), effects.RemoveCountersFromThis(game.CounterMinusOne, 1)),
 			Targets: effects.TargetPermanent("target artifact or enchantment", effects.Or(effects.Artifact(), effects.Enchantment())),
 			Effect: func(g *game.Game, item *game.StackItem) error {

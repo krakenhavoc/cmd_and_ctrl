@@ -36,6 +36,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{3}{W}, Exile this creature: Exile target creature.",
+			Purpose: game.Purpose{Answers: game.AnswerRemove, RemovesByExile: true},
 			Cost:    effects.Plus(effects.ManaCost("{3}{W}"), effects.ExileThis()),
 			Targets: effects.TargetCreature("target creature"),
 			Effect:  effects.ExileFirstLegalCardTarget,
