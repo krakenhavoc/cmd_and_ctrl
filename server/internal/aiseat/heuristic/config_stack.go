@@ -315,6 +315,11 @@ type StackConfig struct {
 	// board value alone, and Consecrated Sphinx was a 4/6 flier not worth
 	// a pitched Force of Negation.
 	CounterReadsYield bool
+	// CounterCommanderAtTax prices a counter at an opposing commander spell
+	// as the bot's removal prices that commander once landed: its body
+	// capped by commanderRemovalValue (counter_commander_tax.go, #9128).
+	// Off in BaselineConfig and `heuristic-without:CounterCommanderAtTax`.
+	CounterCommanderAtTax bool
 	// CounterOneShotByEffect prices a noncreature permanent spell whose
 	// every ability row is activated and sacrifices it (the row's
 	// `sacrifice_self`) as a counter target like a nonpermanent spell of
@@ -475,6 +480,8 @@ func stackDefaults(c *StackConfig) {
 	c.AnswerWaitsForOwnCopy = true
 	// #7204: a counter saves an engine's yield, not its body alone.
 	c.CounterReadsYield = true
+	// #9128: a commander spell countered at its tax, as removal prices it.
+	c.CounterCommanderAtTax = true
 	// #8495: a one-shot "sacrifice this" permanent by what it does.
 	c.CounterOneShotByEffect = true
 	// #8571: and a Gitaxian Probe naming the bot by its mana value.
@@ -537,6 +544,7 @@ func stackBaseline(c *StackConfig) {
 	c.RemovalPastCounter = false
 	c.AnswerWaitsForOwnCopy = false
 	c.CounterReadsYield = false
+	c.CounterCommanderAtTax = false
 	c.CounterOneShotByEffect = false
 	c.CounterPlayerTargetByHarm = false
 	c.CounterPricesLifeLoss = false
