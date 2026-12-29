@@ -758,6 +758,15 @@ type LandConfig struct {
 	// (the baseline) the land is played first and the loot then has no
 	// land to throw.
 	LandLootBeforeDrop bool
+	// LandLootRisksLandfall, with LandLootBeforeDrop, lets the loot go
+	// before the drop beside a landfall payoff (#9991, land_loot.go): the
+	// drop stays for a land the loot draws, so the payoff is lost only
+	// when neither of the two cards is a land, and the loot goes first
+	// when that expected loss is below the extra card. Off (BaselineConfig
+	// and `heuristic-without:LandLootRisksLandfall`) any landfall payoff
+	// keeps the land drop first: with Earthbender Ascension out the bot
+	// played its 13th land over Lord Windgrace's +2 for two cards.
+	LandLootRisksLandfall bool
 	// LandLootAwaitsFetch casts a spell that searches a land into the
 	// hand (Cultivate) before such a loot when the hand holds no land
 	// the loot would throw (land_fetch_loot.go, #7888). Off (the
@@ -979,6 +988,8 @@ func landDefaults(c *LandConfig) {
 	// #7652: a spare land goes to the loot that draws two for it.
 	c.CreditLandLoot = true
 	c.LandLootBeforeDrop = true
+	// #9991: and beside a landfall payoff, when a land drawn likely keeps it.
+	c.LandLootRisksLandfall = true
 	// #7888: Cultivate before Windgrace's +2.
 	c.LandLootAwaitsFetch = true
 	// #6764: a dredged Life from the Loam brings lands back.
@@ -1106,6 +1117,7 @@ func landBaseline(c *LandConfig) {
 	c.ReturnBounceLand = false
 	c.CreditLandLoot = false
 	c.LandLootBeforeDrop = false
+	c.LandLootRisksLandfall = false
 	c.LandLootAwaitsFetch = false
 	c.DredgeCountsReturnedLands = false
 	c.CastPickCountsLandDrop = false

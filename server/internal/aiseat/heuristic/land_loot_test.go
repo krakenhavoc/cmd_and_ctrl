@@ -44,6 +44,10 @@ func TestASpareLandIsLootedBeforeTheLandDrop(t *testing.T) {
 		c.AbilityRows = []protocol.AbilityRowView{{Kind: "triggered", Label: "Create a Treasure (landfall)",
 			Purpose: &protocol.PurposeView{LandfallPayoff: &protocol.LandfallPayoffView{Tokens: 1}}}}
 	})
+	bigLandfall := creature(cardID(6), 0, "Archive Keeper", 2, 2, func(c *protocol.CardView) {
+		c.AbilityRows = []protocol.AbilityRowView{{Kind: "triggered", Label: "Draw five cards (landfall)",
+			Purpose: &protocol.PurposeView{LandfallPayoff: &protocol.LandfallPayoffView{Draws: 5}}}}
+	})
 	for _, tc := range []struct {
 		name string
 		in   aiseat.Input
@@ -52,7 +56,12 @@ func TestASpareLandIsLootedBeforeTheLandDrop(t *testing.T) {
 		{"eleven lands and a spare one", landLootTable(t, 11, nil), windgracePlus},
 		{"five lands", landLootTable(t, 5, nil), drop},
 		{"the land casts the spell in hand", landLootTable(t, 11, nil, eight), drop},
-		{"a landfall payoff is out", landLootTable(t, 11, []protocol.CardView{provisioner}), drop},
+		// #9991: the loot's two draws keep the drop for a land, so a
+		// Treasure's landfall is worth less than the extra card...
+		{"a small landfall payoff is out", landLootTable(t, 11, []protocol.CardView{provisioner}), windgracePlus},
+		// ...and five cards a land are not: they outweigh one card at the
+		// two draws' chance of finding no land.
+		{"a big landfall payoff is out", landLootTable(t, 11, []protocol.CardView{bigLandfall}), drop},
 	} {
 		if got := chose(t, tc.in, decide(t, heuristic.New(), tc.in)); got != tc.want {
 			t.Errorf("%s: the heuristic chose %q, want %q", tc.name, got, tc.want)
@@ -60,6 +69,21 @@ func TestASpareLandIsLootedBeforeTheLandDrop(t *testing.T) {
 		if got := chose(t, tc.in, decide(t, heuristic.NewWithConfig(off), tc.in)); got != drop {
 			t.Errorf("%s: with LandLootBeforeDrop off the heuristic chose %q, want the land drop", tc.name, got)
 		}
+	}
+}
+
+// Config.LandLootRisksLandfall (#9991) off: any landfall payoff keeps the
+// land drop first, as before.
+func TestLandLootBesideLandfallNeedsTheSwitch(t *testing.T) {
+	provisioner := creature(cardID(5), 0, "Tireless Provisioner", 3, 2, func(c *protocol.CardView) {
+		c.AbilityRows = []protocol.AbilityRowView{{Kind: "triggered", Label: "Create a Treasure (landfall)",
+			Purpose: &protocol.PurposeView{LandfallPayoff: &protocol.LandfallPayoffView{Tokens: 1}}}}
+	})
+	in := landLootTable(t, 11, []protocol.CardView{provisioner})
+	off := heuristic.DefaultConfig()
+	off.LandLootRisksLandfall = false
+	if got := chose(t, in, decide(t, heuristic.NewWithConfig(off), in)); got != "Play Mountain" {
+		t.Errorf("with LandLootRisksLandfall off the heuristic chose %q, want the land drop", got)
 	}
 }
 
