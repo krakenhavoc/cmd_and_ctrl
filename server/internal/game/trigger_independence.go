@@ -1597,6 +1597,12 @@ type triggerAccess struct {
 	// but one that says the permanent leaving isn't a creature, which
 	// sets leaverNotCreature while it emits (#8617).
 	creatureMayLeave, leaverNotCreature bool
+	// tokenSacrificeMay is set when the item emits EventSacrifice from any
+	// step but one that says each permanent it sacrifices is a creature or
+	// a nontoken, which sets sacrificedNotNoncreatureToken while it emits
+	// (#9896): a row that sees only noncreature tokens sacrificed
+	// (Purpose.SacrificedNoncreatureToken) never matches those.
+	tokenSacrificeMay, sacrificedNotNoncreatureToken bool
 	// graveyardCDA is set when the item creates a token whose power and
 	// toughness are defined by the cards in graveyards
 	// (StaticAbility.GraveyardCDA, #8617). The token reads graveyards for
@@ -1823,6 +1829,10 @@ type batchEntries struct {
 	// battlefield (triggerAccess.creatureMayLeave, #8617), or when the
 	// batch is not read step by step.
 	creatureLeaves bool
+	// noncreatureTokenSacrificed is set when an item can sacrifice a
+	// noncreature token (triggerAccess.tokenSacrificeMay, #9896), or when
+	// the batch is not read step by step.
+	noncreatureTokenSacrificed bool
 	// written is every object an item of the batch writes, and
 	// sparesUntouched is batchSparesUntouched's answer. props is the board
 	// staysOnBattlefieldLocked reads, filled in the first time it asks
@@ -2131,6 +2141,9 @@ func (a *triggerAccess) emitLibraryExile() {
 func (a *triggerAccess) emit(kinds ...EventKind) {
 	for _, k := range kinds {
 		a.emits[k] = true
+		if k == EventSacrifice && !a.sacrificedNotNoncreatureToken {
+			a.tokenSacrificeMay = true
+		}
 		if k == EventZoneMove && !a.tokenStep {
 			a.nonTokenZoneMove = true
 			a.graveyardSideMove = a.graveyardSideMove || !a.libraryExileStep
@@ -2437,6 +2450,7 @@ func (g *Game) triggerOrderConflictLocked(items []*StackItem) triggerOrderWhy {
 		entries.graveyard = entries.graveyard || a.graveyardFeed
 		entries.cardMoves = entries.cardMoves || a.graveyardSideMove
 		entries.creatureLeaves = entries.creatureLeaves || a.creatureMayLeave
+		entries.noncreatureTokenSacrificed = entries.noncreatureTokenSacrificed || a.tokenSacrificeMay
 	}
 	// Who might leave the game while the batch resolves (CR 104.3b and
 	// 104.3c, state-based losses checked between the resolutions): a player
@@ -4868,6 +4882,10 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		// takes leaves for a graveyard: the event kinds of a zone move
 		// off the battlefield, the sacrifice itself, and a nontoken
 		// card added to its owner's graveyard.
+		// Each one a creature, or a nontoken, that no static on the board
+		// could make a noncreature says so, for a row that sees only
+		// noncreature tokens sacrificed (#9896).
+		notNoncreatureToken := true
 		for _, id := range targets {
 			c, ok := g.LookupCardForEffect(id)
 			if !ok || c.Controller != you {
@@ -4879,9 +4897,13 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 			a.writes[id] = true
 			if !c.IsToken() {
 				a.cards[c.Owner] = true
+			} else if !c.IsCreature() {
+				notNoncreatureToken = false
 			}
 		}
+		a.sacrificedNotNoncreatureToken = notNoncreatureToken && !g.boardTypeChangesLocked().cardTypes
 		a.emit(EventSacrifice, EventZoneMove, EventLTB, EventUnattach)
+		a.sacrificedNotNoncreatureToken = false
 	case FootprintSacrificeSource:
 		// CR 701.21a: only a permanent its controller controls. Its
 		// events are FootprintSacrificeTargets'. A source that is no
@@ -6729,6 +6751,10 @@ var knownBuiltinReplacementLabels = map[string]bool{
 //   - a leaving filter (TriggeredAbility.LeaveWatch, #8617): a row that
 //     sees only creatures leaving the battlefield does not react to a
 //     batch that takes none off it (leaveWatchSetAside).
+//   - a sacrifice filter (Purpose.SacrificedNoncreatureToken, #9896): a
+//     row that sees only noncreature tokens sacrificed does not react to
+//     a batch that sacrifices only creatures and nontokens
+//     (sacrificeWatchSetAside).
 //   - a damage filter (TriggeredAbility.DamageWatch, #8177): a row that
 //     sees only combat damage does not react to the damage a batch's
 //     items deal, which is never combat damage (damageWatchSetAside).
@@ -6801,6 +6827,9 @@ func (g *Game) reactorLocked(emits map[EventKind]bool, entries batchEntries, liv
 						continue
 					}
 					if z == g.Battlefield && countersOnSelfSetAside(t, c.InstanceID, emits, counters) {
+						continue
+					}
+					if sacrificeWatchSetAside(t, emits, entries) {
 						continue
 					}
 					return whyCardName(*c), k, true
@@ -7219,6 +7248,26 @@ func leaveWatchSetAside(t TriggeredAbility, emits map[EventKind]bool, entries ba
 	}
 	for _, k := range t.Watches {
 		if emits[k] && k != EventLTB {
+			return false
+		}
+	}
+	return true
+}
+
+// sacrificeWatchSetAside reports whether the trigger row t, which watches
+// an event kind the batch causes, can be set aside because its sacrifice
+// filter excludes everything the batch does (#9896): it sees only a
+// noncreature token being sacrificed (Purpose.SacrificedNoncreatureToken,
+// Bloodroot Apothecary), a sacrifice is the only kind it watches that the
+// batch causes, and every permanent the batch's items can sacrifice is
+// known to be a creature or a nontoken. Two Echoing Assault "sacrifice the
+// token" items each sacrifice a creature token, whatever the order.
+func sacrificeWatchSetAside(t TriggeredAbility, emits map[EventKind]bool, entries batchEntries) bool {
+	if !t.Purpose.SacrificedNoncreatureToken || entries.noncreatureTokenSacrificed {
+		return false
+	}
+	for _, k := range t.Watches {
+		if emits[k] && k != EventSacrifice {
 			return false
 		}
 	}
