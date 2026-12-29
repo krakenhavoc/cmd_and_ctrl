@@ -24,13 +24,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Scourge Devil — creatures you control get +1/+0 until end of turn",
-				func(g *game.Game, item *game.StackItem) error {
-					return effects.BoostUntilEOT{
-						Match: effects.And(effects.Creature(), effects.YouControl()),
-						Power: 1,
-						Label: "Scourge Devil — creatures you control get +1/+0",
-					}.Apply(effects.NewContext(g, item))
-				}),
+				effects.Do(effects.PumpEachCreatureYouControl{Power: 1, Label: "Scourge Devil — creatures you control get +1/+0"})),
 		},
 		Activated: []effects.ActivatedAbility{effects.Unearth("{2}{R}")},
 	})

@@ -52,9 +52,7 @@ func init() {
 				Key: stickyKavuDaredevilPump,
 				Triggered: []game.TriggeredAbility{
 					effects.WheneverThisAttacks("Sticky Kavu Daredevil sticker — creatures you control get +1/+1 until end of turn",
-						func(g *game.Game, item *game.StackItem) error {
-							return effects.BoostUntilEOT{Match: effects.And(effects.Creature(), effects.YouControl()), Power: 1, Toughness: 1, Label: "Sticky Kavu Daredevil sticker — +1/+1"}.Apply(effects.NewContext(g, item))
-						}),
+						effects.Do(effects.PumpEachCreatureYouControl{Power: 1, Toughness: 1, Label: "Sticky Kavu Daredevil sticker — +1/+1"})),
 				},
 				Text: "Whenever this creature attacks, creatures you control get +1/+1 until end of turn.",
 			},

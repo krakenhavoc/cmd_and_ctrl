@@ -24,9 +24,7 @@ func init() {
 		Completeness:     effects.CompletenessFull,
 		AlternativeCosts: []game.AlternativeCost{effects.Morph("{W}{W}")},
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisIsTurnedFaceUp("Defender of the Order — creatures you control get +0/+2 until end of turn", func(g *game.Game, item *game.StackItem) error {
-				return effects.BoostUntilEOT{Match: effects.And(effects.Creature(), effects.YouControl()), Power: 0, Toughness: 2, Label: "Defender of the Order — +0/+2"}.Apply(effects.NewContext(g, item))
-			}),
+			effects.WhenThisIsTurnedFaceUp("Defender of the Order — creatures you control get +0/+2 until end of turn", effects.Do(effects.PumpEachCreatureYouControl{Toughness: 2, Label: "Defender of the Order — +0/+2"})),
 		},
 	})
 }

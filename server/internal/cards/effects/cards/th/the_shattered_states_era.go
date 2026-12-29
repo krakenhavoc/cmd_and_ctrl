@@ -49,9 +49,7 @@ func init() {
 					return effects.GrantKeywordUntilEOT{Target: target, Keywords: []string{"haste"}, Label: name + " — haste"}.Apply(ctx)
 				}),
 			effects.ChapterTrigger(2, effects.SagaChapterLabel(name, 2, "creatures you control get +1/+0"),
-				func(g *game.Game, item *game.StackItem) error {
-					return effects.BoostUntilEOT{Match: effects.And(effects.Creature(), effects.YouControl()), Power: 1, Label: name + " — +1/+0"}.Apply(effects.NewContext(g, item))
-				}),
+				effects.Do(effects.PumpEachCreatureYouControl{Power: 1, Label: name + " — +1/+0"})),
 			effects.ChapterTrigger(3, effects.SagaChapterLabel(name, 3, "exile it, then return it transformed"),
 				effects.ChapterExileAndReturnTransformed),
 		},

@@ -28,9 +28,7 @@ func init() {
 		PrintedKeywords: []string{"flying"},
 		ExertOnAttack:   effects.ExertAsItAttacks(),
 		Triggered: []game.TriggeredAbility{
-			effects.WhenExerted(label, func(g *game.Game, item *game.StackItem) error {
-				return effects.BoostUntilEOT{Match: effects.And(effects.Creature(), effects.YouControl()), Power: 1, Toughness: 1, Label: label}.Apply(effects.NewContext(g, item))
-			}),
+			effects.WhenExerted(label, effects.Do(effects.PumpEachCreatureYouControl{Power: 1, Toughness: 1, Label: label})),
 		},
 	})
 }
