@@ -34,9 +34,9 @@ func init() {
 			Text: "When this creature enters, draw a card.",
 		}},
 		Triggered: []game.TriggeredAbility{
-			effects.OnAny([]game.EventKind{game.EventETB, game.EventCast}, Gap7F128JessieTriggers,
+			effects.WithOwnEntry(effects.OnAny([]game.EventKind{game.EventETB, game.EventCast}, Gap7F128JessieTriggers,
 				"Jessie Zane — conjure a card named Ambush Viper into the top six cards of your library at random; it perpetually gains \"When this creature enters, draw a card.\"",
-				effects.Do(effects.CheckConjure("Jessie Zane, Fangbringer", effects.Conjure{Names: []string{"Ambush Viper"}, Zone: game.ZoneLibrary, RandomTopN: 6, ThenTail: jessieZaneVipers}))),
+				effects.Do(effects.CheckConjure("Jessie Zane, Fangbringer", effects.Conjure{Names: []string{"Ambush Viper"}, Zone: game.ZoneLibrary, RandomTopN: 6, ThenTail: jessieZaneVipers})))),
 		},
 	})
 }

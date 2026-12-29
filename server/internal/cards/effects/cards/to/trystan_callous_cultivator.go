@@ -36,12 +36,12 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"deathtouch"},
 		Triggered: []game.TriggeredAbility{
-			effects.OnAny([]game.EventKind{game.EventETB, game.EventTransform}, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
+			effects.WithOwnEntry(effects.OnAny([]game.EventKind{game.EventETB, game.EventTransform}, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
 				return (ev.Kind == game.EventETB && ev.CardID == source.InstanceID) || effects.ThisTransformedInto(0)(ev, source, lki, g)
 			}, trystanCultivatorLabel, func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
 				return g.MillToZoneKeyedForEffect(item.Controller, 3, game.ZoneGraveyard, game.MillUntil{}, ctx.ItemTail(trystanCultivatorMilled))
-			}),
+			})),
 			effects.AtYourPrecombatMain("Trystan, Callous Cultivator — you may pay {B} to transform Trystan", func(g *game.Game, item *game.StackItem) error {
 				return effects.MayPay{
 					Chooser:  item.Controller,

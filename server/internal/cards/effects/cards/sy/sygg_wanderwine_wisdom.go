@@ -55,9 +55,9 @@ func init() {
 		}},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(
-				effects.OnAny([]game.EventKind{game.EventETB, game.EventTransform}, effects.ThisEntersOrTransformsInto(0),
+				effects.WithOwnEntry(effects.OnAny([]game.EventKind{game.EventETB, game.EventTransform}, effects.ThisEntersOrTransformsInto(0),
 					"Sygg, Wanderwine Wisdom — target creature gains \"draw a card on combat damage\" until end of turn",
-					syggWanderwineGrantToTarget),
+					syggWanderwineGrantToTarget)),
 				effects.TargetCreature("target creature")),
 			effects.PayToTransformAtYourFirstMain("Sygg, Wanderwine Wisdom", "Sygg", "{W}"),
 		},

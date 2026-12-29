@@ -36,7 +36,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.OnAny([]game.EventKind{game.EventETB, game.EventBeginUpkeep},
+			effects.WithOwnEntry(effects.OnAny([]game.EventKind{game.EventETB, game.EventBeginUpkeep},
 				func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
 					if ev.Kind == game.EventETB {
 						return effects.Self(ev, source, lki, g)
@@ -47,7 +47,7 @@ func init() {
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 white Human"), N: 1}, effects.Instruction(func(ctx *effects.Context) error {
 					n := effects.CountYouControl(ctx, effects.Creature())
 					return effects.RollDice{Sides: 20, N: 1, Modifier: n, Then: kharisCharismaCheck}.Apply(ctx)
-				}))),
+				})))),
 		},
 	})
 }

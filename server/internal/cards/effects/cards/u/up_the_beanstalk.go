@@ -26,12 +26,12 @@ func init() {
 		Name:         "Up the Beanstalk",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.OnAny([]game.EventKind{game.EventETB, game.EventCast}, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WithOwnEntry(effects.OnAny([]game.EventKind{game.EventETB, game.EventCast}, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				if ev.Kind == game.EventETB {
 					return ev.CardID == source.InstanceID
 				}
 				return effects.B09SpellCastByYouWithManaValueAtLeast(ev, source, g, 5)
-			}, "Up the Beanstalk — draw a card", effects.Do(effects.DrawCards{N: 1})),
+			}, "Up the Beanstalk — draw a card", effects.Do(effects.DrawCards{N: 1}))),
 		},
 	})
 }
