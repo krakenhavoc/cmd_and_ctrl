@@ -24,6 +24,9 @@ func init() {
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{{
 			Watches: []game.EventKind{game.EventETB},
+			// Only a land entering is seen (#10057); the opponent half of
+			// the filter is left to AppliesTo, which the probes hold.
+			EntryWatch: game.EntryWatch{Land: true},
 			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				_, ok := effects.B43ALandAnOpponentControlsEntered(ev, source, g)
 				return ok
