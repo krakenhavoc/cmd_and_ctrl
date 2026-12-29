@@ -45,6 +45,11 @@ const spareLethalAttackers = 2
 // that, and one that then loses a blocker it needs must pay the kill on
 // top, not in its place.
 func (st *state) needsSpare(theirs, home []*protocol.CardView) bool {
+	return st.needsSpareBy(theirs, home, func(home []*protocol.CardView) bool { return st.crackKills(theirs, home) })
+}
+
+// needsSpareBy is needsSpare with kills as its crackKills of theirs.
+func (st *state) needsSpareBy(theirs, home []*protocol.CardView, kills func(home []*protocol.CardView) bool) bool {
 	lethal := 0
 	for _, a := range theirs {
 		if st.crackKills([]*protocol.CardView{a}, nil) {
@@ -54,11 +59,11 @@ func (st *state) needsSpare(theirs, home []*protocol.CardView) bool {
 	if lethal < spareLethalAttackers {
 		return false
 	}
-	if st.crackKills(theirs, home) {
+	if kills(home) {
 		return true
 	}
 	for _, b := range home {
-		if st.crackKills(theirs, withoutCard(home, b)) {
+		if kills(withoutCard(home, b)) {
 			return true
 		}
 	}
