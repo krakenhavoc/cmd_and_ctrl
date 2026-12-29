@@ -60,3 +60,30 @@ func TestCaptivatingVampireDoesNotStealTheTeammatesCreature(t *testing.T) {
 		t.Errorf("Captivating Vampire at an opponent's Morska scored %.2f, want a steal worth making", got)
 	}
 }
+
+// The trigger half: data162's seed 16210203, turn 6. A kicked Thieving
+// Skydiver's steal took the teammate's Arcane Signet at +0.40, tied with
+// the bot's own Sword of the Animist (which the Skydiver would carry) and
+// ahead of it in move order; the opponents' artifacts were worth nothing,
+// their owners being dead that turn.
+func TestSkydiverDoesNotStealTheTeammatesArtifact(t *testing.T) {
+	skydiver := creature(cardID(60), 0, "Thieving Skydiver", 2, 1)
+	label := "Thieving Skydiver — gain control of target artifact with mana value X or less. If that artifact is an Equipment, attach it to this creature"
+	skydiver.AbilityRows = []protocol.AbilityRowView{{Kind: "triggered", Label: label}}
+	signet := artifact(cardID(70), 1, "Arcane Signet")
+	signet.ManaCost = "{2}"
+	sword := protocol.CardView{InstanceID: cardID(71), Name: "Sword of the Animist", TypeLine: "Legendary Artifact — Equipment",
+		ManaCost: "{2}", Owner: seatID(0).String(), Controller: seatID(0).String()}
+	key := "skydiver|triggered|0|" + label + "|step0"
+	in := batchPickInput(t, skydiver, key, false, []protocol.CardView{signet, sword}, nil)
+	twoHeadedGiant(&in.View)
+	if got := chose(t, in, decide(t, heuristic.New(), in)); got != sword.Name {
+		t.Errorf("the steal took %q, want its own Sword of the Animist (carried) over the teammate's Arcane Signet", got)
+	}
+	// At a free-for-all table seat 1 is an opponent: its Signet is still
+	// worth taking.
+	in = batchPickInput(t, skydiver, key, false, []protocol.CardView{signet, sword}, nil)
+	if got := chose(t, in, decide(t, heuristic.New(), in)); got != signet.Name {
+		t.Errorf("free-for-all: the steal took %q, want the opponent's Arcane Signet", got)
+	}
+}

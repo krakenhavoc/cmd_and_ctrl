@@ -66,3 +66,31 @@ func (p *Policy) stealRowOnlyOwn(st *state, row *protocol.ActivatedAbilityView, 
 	}
 	return true
 }
+
+// alliedStealPick is the price of a steal trigger's pick that takes only
+// what the bot's team already controls: below "choose no target" and
+// below any steal from an opponent.
+const alliedStealPick = -1.0
+
+// stealPickOnlyAllied is #10091's trigger half, on Config.StealOwnDeclined:
+// a lasting steal trigger's pick (triggerSteals) whose every target is the
+// bot's or its teammate's permanent. In the data162 round (seed 16210203,
+// turn 6) a kicked Thieving Skydiver took its Two-Headed Giant teammate's
+// Arcane Signet at +0.40, tied with the opponent's Sword of the Animist
+// and ahead of it in move order. An Equipment pick is left alone: the
+// Skydiver attaches the Equipment it takes, which is worth something even
+// from the team's own side.
+func (p *Policy) stealPickOnlyAllied(st *state, targets []targetRef) bool {
+	if !p.cfg.StealOwnDeclined || len(targets) == 0 {
+		return false
+	}
+	for _, t := range targets {
+		if t.Kind == "player" {
+			return false
+		}
+		if c := st.bf[t.ID]; c == nil || !st.ally(c.Controller) || isEquipment(c) {
+			return false
+		}
+	}
+	return true
+}
