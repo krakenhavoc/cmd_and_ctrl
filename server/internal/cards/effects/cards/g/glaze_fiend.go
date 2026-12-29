@@ -25,13 +25,13 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WithEntryArtifact(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				c, ok := effects.EnteredUnderYourControl(ev, source, g, true)
 				return ok && c.IsArtifact()
 			}, "Glaze Fiend — this creature gets +2/+2 until end of turn", func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
 				return effects.BoostUntilEOT{Target: item.SourceCardID, Power: 2, Toughness: 2, Label: "Glaze Fiend — +2/+2 until end of turn"}.Apply(ctx)
-			}),
+			}), true),
 		},
 	})
 }

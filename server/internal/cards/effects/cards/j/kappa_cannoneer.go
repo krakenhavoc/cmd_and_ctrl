@@ -27,7 +27,7 @@ func init() {
 		TapCost:      effects.Improvise(),
 		Triggered: []game.TriggeredAbility{
 			effects.Ward(effects.WardMana("{4}"), "Kappa Cannoneer — ward {4}"),
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WithEntryArtifact(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				if ev.CardID == source.InstanceID {
 					return true
 				}
@@ -45,7 +45,7 @@ func init() {
 						Label:        "Kappa Cannoneer — can't be blocked",
 					}.Apply(ctx)
 				}),
-			)),
+			)), true),
 		},
 	})
 }

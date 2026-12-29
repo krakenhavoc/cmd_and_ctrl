@@ -43,7 +43,7 @@ func init() {
 			}, "haste"),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, firionNontokenEquipmentEntered,
+			effects.WithEntryArtifact(effects.On(game.EventETB, firionNontokenEquipmentEntered,
 				"Firion, Wild Rose Warrior — create a token copy of that Equipment, sacrificed at the beginning of the next upkeep",
 				func(g *game.Game, item *game.StackItem) error {
 					if item.Trigger == nil || item.Trigger.Event.CardID == uuid.Nil {
@@ -56,7 +56,7 @@ func init() {
 						Except:     func(t *game.Card) { effects.TokenCopyGainsAbility(t, firionEquipCostGrant) },
 						Then:       ctx.ItemTail(firionSacrificeTheCopy),
 					}.Apply(ctx)
-				}),
+				}), true),
 		},
 	})
 }

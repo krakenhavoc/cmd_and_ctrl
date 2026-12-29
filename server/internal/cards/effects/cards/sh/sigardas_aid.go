@@ -40,8 +40,10 @@ func init() {
 				c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
 				return ok && c.HasSubtype("Equipment")
 			},
-			Key:     "Sigarda's Aid — attach that Equipment to target creature you control",
-			Targets: effects.TargetCreature("target creature you control", effects.YouControl()),
+			Key: "Sigarda's Aid — attach that Equipment to target creature you control",
+			// It sees only an artifact of yours entering (trig154).
+			EntryWatch: game.EntryWatch{Artifact: true, YourControl: true},
+			Targets:    effects.TargetCreature("target creature you control", effects.YouControl()),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				return effects.HammerOfNazahnAttachEnteringEquipment(g, item)
 			},

@@ -24,10 +24,10 @@ func init() {
 		Name:         "Towashi Songshaper",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WithEntryArtifact(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				c, ok := effects.EnteredUnderYourControl(ev, source, g, true)
 				return ok && c.IsArtifact()
-			}, label, effects.ThisGetsUntilEndOfTurn(1, 0, label)),
+			}, label, effects.ThisGetsUntilEndOfTurn(1, 0, label)), true),
 		},
 	})
 }

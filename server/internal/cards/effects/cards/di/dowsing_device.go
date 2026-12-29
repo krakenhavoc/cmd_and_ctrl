@@ -41,12 +41,12 @@ func init() {
 		Name:         "Dowsing Device",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WithEntryArtifact(effects.Targeting(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
 				return ok && c.IsArtifact()
 			}, "Dowsing Device — up to one target creature you control gets +1/+0 and gains haste until end of turn; transform it if you control four or more artifacts",
 				dowsingDeviceResolve),
-				effects.TargetPermanent("up to one target creature you control", effects.Creature(), effects.YouControl()).WithCount(0, 1)),
+				effects.TargetPermanent("up to one target creature you control", effects.Creature(), effects.YouControl()).WithCount(0, 1)), true),
 		},
 	})
 	effects.Register(effects.Spec{

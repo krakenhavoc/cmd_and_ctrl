@@ -25,7 +25,7 @@ func init() {
 		Name:         "Transplant Theorist",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WithEntryArtifact(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
 				return ok && c.IsArtifact()
 			}, "Transplant Theorist — you may draw a card; if you do, discard a card",
@@ -37,7 +37,7 @@ func init() {
 						NoLabel:  "Decline",
 						Then:     effects.CelestusAnswer,
 					}.Apply(effects.NewContext(g, item))
-				}),
+				}), true),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}: Put target card from your graveyard on the bottom of your library.",

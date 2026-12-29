@@ -46,8 +46,10 @@ func init() {
 				c, ok := EnteredUnderYourControl(ev, source, g, false)
 				return ok && c.HasSubtype("Equipment")
 			},
-			Key:     "Hammer of Nazahn — attach that Equipment to target creature you control",
-			Targets: TargetCreature("target creature you control", YouControl()),
+			Key: "Hammer of Nazahn — attach that Equipment to target creature you control",
+			// It sees only an artifact of yours entering (trig154).
+			EntryWatch: game.EntryWatch{Artifact: true, YourControl: true},
+			Targets:    TargetCreature("target creature you control", YouControl()),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				return HammerOfNazahnAttachEnteringEquipment(g, item)
 			},
