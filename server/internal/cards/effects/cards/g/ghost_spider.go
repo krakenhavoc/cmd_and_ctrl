@@ -38,9 +38,9 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying", "vigilance", "haste"},
 		Triggered: []game.TriggeredAbility{
-			effects.OnAny([]game.EventKind{game.EventCast, game.EventZoneMove}, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.LandPlaysOnly(effects.OnAny([]game.EventKind{game.EventCast, game.EventZoneMove}, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B20PlayedACardFromExile(ev, source, g)
-			}, "Ghost-Spider — put a +1/+1 counter on Ghost-Spider", effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1})),
+			}, "Ghost-Spider — put a +1/+1 counter on Ghost-Spider", effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1}))),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Remove two counters from Ghost-Spider: Exile the top card of your library. You may play that card this turn.",

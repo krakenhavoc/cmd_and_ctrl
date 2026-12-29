@@ -33,9 +33,9 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.AtYourPrecombatMain("Shadow of the Goblin — discard a card; if you do, draw a card",
 				effects.DiscardACardIfYouDoDraw),
-			effects.OnAny([]game.EventKind{game.EventCast, game.EventZoneMove},
+			effects.LandPlaysOnly(effects.OnAny([]game.EventKind{game.EventCast, game.EventZoneMove},
 				shadowOfTheGoblinPlayedFromOutsideHand,
-				"Shadow of the Goblin — 1 damage to each opponent", effects.Do(effects.DamageEachOpponent{N: 1})),
+				"Shadow of the Goblin — 1 damage to each opponent", effects.Do(effects.DamageEachOpponent{N: 1}))),
 		},
 	})
 }

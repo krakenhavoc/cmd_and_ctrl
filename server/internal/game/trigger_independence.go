@@ -6806,6 +6806,10 @@ var knownBuiltinReplacementLabels = map[string]bool{
 //     row that sees only noncreature tokens sacrificed does not react to
 //     a batch that sacrifices only creatures and nontokens
 //     (sacrificeWatchSetAside).
+//   - a land-play filter (TriggeredAbility.ZoneMoveWatch, trig154): a row
+//     that sees only lands being played does not react to a batch's zone
+//     moves, which no described step makes a land play
+//     (landPlayWatchSetAside).
 //   - a damage filter (TriggeredAbility.DamageWatch, #8177): a row that
 //     sees only combat damage does not react to the damage a batch's
 //     items deal, which is never combat damage (damageWatchSetAside).
@@ -6884,6 +6888,9 @@ func (g *Game) reactorLocked(emits map[EventKind]bool, entries batchEntries, liv
 						continue
 					}
 					if leaveWatchSetAside(t, emits, entries) {
+						continue
+					}
+					if landPlayWatchSetAside(t, emits) {
 						continue
 					}
 					if damageWatchSetAside(t, emits, entries) {
@@ -7285,6 +7292,28 @@ func lifeWatchSetAside(t TriggeredAbility, controller uuid.UUID, emits map[Event
 	}
 	for _, k := range t.Watches {
 		if emits[k] && k != EventChangeLife {
+			return false
+		}
+	}
+	return true
+}
+
+// landPlayWatchSetAside reports whether the trigger row t, which watches
+// an event kind the batch causes, can be set aside because its zone-move
+// filter excludes everything the batch does (TriggeredAbility.
+// ZoneMoveWatch, trig154): it sees only lands being played, and a zone
+// move is the only kind it watches that the batch causes. No footprint
+// step plays a land. A land played as an item resolves (hideaway,
+// PlayLandDuringResolutionForEffect) is written as a closure, which
+// leaves the item undescribed and the batch asking before this check
+// runs. An impulse exile's "you may play it this turn" plays the card
+// later, as a special action of its own, not while the item resolves.
+func landPlayWatchSetAside(t TriggeredAbility, emits map[EventKind]bool) bool {
+	if !t.ZoneMoveWatch.LandPlaysOnly {
+		return false
+	}
+	for _, k := range t.Watches {
+		if emits[k] && k != EventZoneMove {
 			return false
 		}
 	}

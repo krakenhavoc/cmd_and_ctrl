@@ -35,6 +35,9 @@ func init() {
 			},
 			Key:    "Horn of Greed — that player draws a card",
 			Effect: effects.Do(effects.TheLandPlayerDraws{N: 1}),
+			// It sees only lands being played, which no item resolving
+			// does (trig154).
+			ZoneMoveWatch: game.ZoneMoveWatch{LandPlaysOnly: true},
 		}},
 	})
 }
