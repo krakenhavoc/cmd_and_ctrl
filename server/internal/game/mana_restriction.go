@@ -859,6 +859,23 @@ type ManaSpendContext struct {
 	// click pays. A BUDGET input, read while the payment is planned and
 	// never stored, like targets.
 	lifeOwed int
+
+	// energyOwed is the energy this payment's own cost takes besides its
+	// mana (#9906): an activation's "Pay {E}{E}" and the announced X of
+	// "Pay X {E}", which ActivateCatalogAbility pays after the mana. The
+	// auto-tapper's energy budget (autoTapSpendBudget) leaves it out, so
+	// an energy-paying mana source (Conversion Apparatus) never spends the
+	// energy the same click pays. A BUDGET input, like lifeOwed.
+	energyOwed int
+}
+
+// WithEnergyOwed is the context with n more energy owed by the payment's
+// own cost (#9906).
+func (ctx ManaSpendContext) WithEnergyOwed(n int) ManaSpendContext {
+	if n > 0 {
+		ctx.energyOwed += n
+	}
+	return ctx
 }
 
 // WithLifeOwed is the context with n more life owed by the payment's own
