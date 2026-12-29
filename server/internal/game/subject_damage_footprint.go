@@ -50,7 +50,7 @@ func (g *Game) addSubjectDamagesTargetLocked(a *triggerAccess, t *StackItem) boo
 	target := t.Targets[0]
 	if target.Kind == TargetPlayer {
 		victim := g.playerByIDLocked(target.ID)
-		if victim == nil || victim.Eliminated || !g.footprintDamageSourceLocked(a, subject.ID) {
+		if victim == nil || victim.Eliminated || !g.footprintDamageSourceLocked(a, t, subject.ID) {
 			return false
 		}
 		a.playerReads[target.ID] = true
@@ -66,7 +66,7 @@ func (g *Game) addSubjectDamagesTargetLocked(a *triggerAccess, t *StackItem) boo
 	if hit == nil || !hit.IsCreature() || hit.IsPlaneswalker() || hit.IsBattle() || !g.footprintDestroyableLocked(target.ID) {
 		return false
 	}
-	deathtouch, ok := g.footprintDamagePermanentSourceLocked(a, subject.ID)
+	deathtouch, ok := g.footprintDamagePermanentSourceLocked(a, t, subject.ID)
 	if !ok {
 		return false
 	}

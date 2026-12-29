@@ -1289,3 +1289,70 @@ were renamed so their v9 fixtures stay as written and the new history is
 written beside them (the #2494 precedent). A counter event restored from
 an older file keeps its Nil actor and is credited to nobody, the weaker
 direction.
+
+## Amendment 2026-12-28 — an ability finds its own departed source (#9753) · Accepted · S70
+
+A commander Brion Stoutarm killed in response to his own ability gained his
+controller no life once he was put into the command zone. Decision 10's
+instance-ID rule answers only while the card has moved exactly once, and
+graveyard then command zone is twice.
+
+**The rules.** (September 25, 2026)
+
+- CR 113.7a: "Once activated or triggered, an ability exists on the stack
+  independently of its source. ... if the source is no longer in the zone it's
+  expected to be in at that time, its last known information is used. The
+  source can still perform the action even though it no longer exists."
+- CR 608.2h: "If the effect requires information from a specific object,
+  including the source of the ability itself, the effect uses the current
+  information of that object if it's in the public zone it was expected to be
+  in; if it's no longer in that zone, ... the effect uses the object's last
+  known information."
+- CR 702.15c (702.2e says the same of deathtouch): "If an object is no longer
+  in the zone it's expected to be in as an effect causes it to deal damage, its
+  last known information is used to determine whether it had lifelink."
+
+None of them asks where the card went next.
+
+### Decision 15. A resolving ability names its own source as an object
+
+Decision 10 could not tell which object a bare instance ID meant. Since #1418
+an ability can: `StackItem.SourceObject`. So while an ability is resolving and
+the damage names that ability's source by ID, and that object has left the
+battlefield, the damage tail reads that object's record
+(`abilitySourceObjectLocked`), as if the caller had named it. A card back on
+the battlefield is a new object and is no longer read for the old one's
+damage. The trigger-order check, which predicts the same tail, asks the same
+way.
+
+**No longer follows Decision 10's instance-ID rule:** the resolving ability's
+own source.
+
+**Still follows it:**
+
+- damage that names an object, which was already exact;
+- a bare ID with no ability resolving, or naming some other card: it answers
+  only while the card has moved exactly once
+  (`TestBareDamageSourceThatMovedOnHasNoKeywords`). Damage dealt from the
+  answer to a prompt, after the resolution has closed, is one of these;
+- an ability whose source was never a permanent (a card in a hand or
+  graveyard, an emblem), and one restored without `SourceObject`.
+
+The characteristics come from the same record, as Decision 12 says, so a blue
+creature whose red card is in the command zone deals blue damage.
+
+No snapshot change for this decision.
+
+### Decision 16. A spell's own "when you do" is dealt by the spell (#9754)
+
+Soulfire Grand Master gives Foray of Orcs lifelink, and its reflexive trigger
+deals the damage after the spell has left the stack. CR 702.15c and 702.15d
+ask what the spell last was there. When a resolving spell creates a reflexive
+trigger, the engine keeps the spell in `lastKnownStack`, where a countered
+spell already goes, and the trigger's `SourceObject` is the spell. The damage
+tail reads that record for the trigger, wherever the card has gone. An ability
+of the same card that did not come from the spell still reads nothing from it.
+
+The record now carries the keywords the spell was given
+(`lastKnownStack[].granted`, additive), because a restore can't work them out
+again for a spell that is no longer on the stack.

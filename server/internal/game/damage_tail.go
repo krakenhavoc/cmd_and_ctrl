@@ -385,13 +385,17 @@ func (t *damageTail) adoptSourceTraits(tr damageSourceTraits, controller uuid.UU
 // trigger about the creature that entered, via its ObjectSnapshot.
 // With obj set, a live permanent of a different epoch is a new object
 // and is never read: the record for obj is. Nil for every caller that
-// has only an instance ID.
+// has only an instance ID; while an ability is resolving, its own source
+// is still found as the object it was (abilitySourceObjectLocked).
 //
 // Caller must hold g.mu.
 func (g *Game) effectDamageTailLocked(kind damageTailKind, sourceID uuid.UUID, obj *ObjectRef) *damageTail {
 	t := &damageTail{kind: kind}
 	if sourceID == uuid.Nil {
 		return t
+	}
+	if obj == nil && g.resolutionOpen && g.resolving != nil {
+		obj = g.abilitySourceObjectLocked(g.resolving.item, sourceID)
 	}
 	// #662: the LKI starts from WHATEVER ZONE holds the source. A
 	// Lightning Bolt is on the stack while it deals its damage and has
@@ -454,6 +458,26 @@ func (g *Game) effectDamageTailLocked(kind damageTailKind, sourceID uuid.UUID, o
 	return t
 }
 
+// abilitySourceObjectLocked is the permanent `item`'s ability came from
+// (StackItem.SourceObject), when that is the source `sourceID` names and it
+// has left the battlefield. An ability knows its own source, so the damage is
+// dealt by that object as it last existed, wherever its card has gone since:
+// a commander on to the command zone, or back as a new object (CR 113.7a,
+// 608.2h; ADR 0056 Decision 15). Nil for a source still there, for another
+// source, for a spell, and for an ability whose source was no permanent.
+//
+// Caller must hold g.mu.
+func (g *Game) abilitySourceObjectLocked(item *StackItem, sourceID uuid.UUID) *ObjectRef {
+	if item == nil || item.Kind == StackItemSpell || item.SourceCardID != sourceID || item.SourceObject.ID != sourceID {
+		return nil
+	}
+	if _, ok := g.lastKnownPermanentLocked(item.SourceObject); !ok {
+		return nil
+	}
+	ref := item.SourceObject
+	return &ref
+}
+
 // departedDamageSourceLocked is the last-known record of the permanent
 // a damage source names once that permanent has left the battlefield
 // (#1396, CR 608.2h), or false when there is none to read.
@@ -493,21 +517,25 @@ func (g *Game) departedDamageSourceLocked(sourceID uuid.UUID, obj *ObjectRef) (P
 }
 
 // departedSpellSourceLocked is the last-known record of the SPELL a damage
-// source names once that spell has left the stack without resolving (CR
-// 608.2h): Sorcerer Class's "that spell deals damage to each opponent" after
-// the spell was countered still gains its lifelink. Like
-// departedDamageSourceLocked it answers only while the card has not moved
-// since. An ability of that very card, wherever the card is now, is not the
-// spell's damage and reads nothing here.
+// source names once that spell has left the stack (CR 608.2h): Sorcerer
+// Class's "that spell deals damage to each opponent" after the spell was
+// countered still gains its lifelink. Like departedDamageSourceLocked it
+// answers only while the card has not moved since. An ability of that very
+// card reads it only when the spell is what the ability came from, its own
+// "when you do" (#9754), and then wherever the card is; any other ability of
+// the card is not the spell's damage.
 //
 // Caller must hold g.mu.
 func (g *Game) departedSpellSourceLocked(sourceID uuid.UUID) (Card, *StackItem, bool) {
-	if r := g.resolving; r != nil && r.item != nil && r.item.SourceCardID == sourceID {
-		return Card{}, nil, false
-	}
 	card, item, ok := g.lastKnownSpellLocked(sourceID)
 	if !ok {
 		return Card{}, nil, false
+	}
+	if r := g.resolving; r != nil && r.item != nil && r.item.SourceCardID == sourceID {
+		if r.item.SourceObject != (ObjectRef{ID: sourceID, Epoch: card.ObjectEpoch}) {
+			return Card{}, nil, false
+		}
+		return card, item, true
 	}
 	if now := g.cardObjectEpochLocked(sourceID); now != -1 && now != card.ObjectEpoch+1 {
 		return Card{}, nil, false

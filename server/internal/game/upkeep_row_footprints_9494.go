@@ -120,7 +120,7 @@ func (g *Game) addDamageEachOtherCreatureLocked(a *triggerAccess, t *StackItem, 
 	if s.N <= 0 || g.Battlefield == nil {
 		return false
 	}
-	deathtouch, ok := g.footprintDamagePermanentSourceLocked(a, t.SourceCardID)
+	deathtouch, ok := g.footprintDamagePermanentSourceLocked(a, t, t.SourceCardID)
 	if !ok {
 		return false
 	}
@@ -188,7 +188,7 @@ func (g *Game) addEachPlayerTokensAndDamageLocked(a *triggerAccess, t *StackItem
 	if x <= 0 {
 		return true
 	}
-	if !g.footprintDamageSourceLocked(a, t.SourceCardID) {
+	if !g.footprintDamageSourceLocked(a, t, t.SourceCardID) {
 		return false
 	}
 	token := s

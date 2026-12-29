@@ -212,6 +212,10 @@ func (g *Game) CopyLastKnownSpellForEffect(spellID, controller uuid.UUID, mayCho
 type lastKnownSpellSnapshot struct {
 	Card cardSnapshot      `json:"card"`
 	Item stackItemSnapshot `json:"item"`
+	// Granted is Card.stackGranted: the keywords an effect gave the spell
+	// (#9754, Soulfire Grand Master's lifelink). A spell on the stack gets
+	// them again from the layers after a restore; one that has left can't.
+	Granted []string `json:"granted,omitempty"`
 }
 
 // snapshotLastKnownStack is the capture half, sorted by card ID so two
@@ -233,8 +237,9 @@ func snapshotLastKnownStack(m map[uuid.UUID]lastKnownSpell, cen *ContinuationCen
 		rec := m[id]
 		item := rec.item
 		out = append(out, lastKnownSpellSnapshot{
-			Card: snapshotCard(rec.card, cen),
-			Item: snapshotStackItemAs(&item, rec.card.OracleID, cen),
+			Card:    snapshotCard(rec.card, cen),
+			Item:    snapshotStackItemAs(&item, rec.card.OracleID, cen),
+			Granted: copyStrings(rec.card.stackGranted),
 		})
 	}
 	return out
@@ -249,6 +254,7 @@ func restoreLastKnownStack(in []lastKnownSpellSnapshot) map[uuid.UUID]lastKnownS
 	out := make(map[uuid.UUID]lastKnownSpell, len(in))
 	for i := range in {
 		card := restoreCard(&in[i].Card)
+		card.stackGranted = copyStrings(in[i].Granted)
 		// A spell is never a stamped ability, so the Q3 flag the
 		// second result carries cannot be set here.
 		item, _ := restoreStackItem(&in[i].Item)

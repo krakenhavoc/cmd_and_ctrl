@@ -4076,7 +4076,7 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		case s.SubjectDealsByPower:
 			dealer, n, ok = g.footprintSubjectPowerLocked(a, t)
 		}
-		if !ok || !g.footprintDamageSourceLocked(a, dealer) {
+		if !ok || !g.footprintDamageSourceLocked(a, t, dealer) {
 			return false
 		}
 		// A teammate is counted too, here and in the other each-opponent
@@ -4091,7 +4091,7 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		}
 		a.emit(EventDealDamage, EventChangeLife)
 	case FootprintDamageController:
-		if !g.footprintDamageSourceLocked(a, t.SourceCardID) {
+		if !g.footprintDamageSourceLocked(a, t, t.SourceCardID) {
 			return false
 		}
 		a.life[you] |= lifeDown
@@ -4116,7 +4116,7 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		if victim == nil || victim.Eliminated {
 			return false
 		}
-		if !g.footprintDamageSourceLocked(a, attacker) {
+		if !g.footprintDamageSourceLocked(a, t, attacker) {
 			return false
 		}
 		a.ownReads = true
@@ -4133,7 +4133,7 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		if defender == nil || defender.Eliminated {
 			return false
 		}
-		if !g.footprintDamageSourceLocked(a, t.SourceCardID) {
+		if !g.footprintDamageSourceLocked(a, t, t.SourceCardID) {
 			return false
 		}
 		a.life[defender.ID] |= lifeDown
@@ -4155,7 +4155,7 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 			return false
 		}
 		if s.Kind == FootprintDamageDrawer || s.Kind == FootprintDamageCaster {
-			if !g.footprintDamageSourceLocked(a, t.SourceCardID) {
+			if !g.footprintDamageSourceLocked(a, t, t.SourceCardID) {
 				return false
 			}
 			a.emit(EventDealDamage)
@@ -4627,7 +4627,7 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		if z := g.findCardZoneLocked(subject.ID); z == nil || z.Kind != ZoneBattlefield {
 			break
 		}
-		deathtouch, ok := g.footprintDamagePermanentSourceLocked(a, t.SourceCardID)
+		deathtouch, ok := g.footprintDamagePermanentSourceLocked(a, t, t.SourceCardID)
 		if !ok || !g.footprintDestroyableLocked(subject.ID) {
 			return false
 		}
@@ -5225,14 +5225,14 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 }
 
 // footprintDamageSourceLocked is the read a damage step makes of its
-// source, the item's source card, or false when the check cannot say
+// source, for the item t, or false when the check cannot say
 // what that damage does. It asks the damage tail the step will build
 // (effectDamageTailLocked, as dealDamageToPlayerLocked does), so the two
 // cannot disagree about the source's traits: the permanent's while it is
-// on the battlefield, its last-known record once it has left (CR 608.2h),
-// and none once the card has moved on and no record matches. The last
-// two are the aristocrats case: Syr Konrad dies in the wipe whose deaths
-// he triggers on, and as a commander goes on to the command zone. A
+// on the battlefield, and its last-known record once it has left (CR
+// 608.2h), wherever the card has gone since when it is t's own source. That
+// is the aristocrats case: Syr Konrad dies in the wipe whose deaths he
+// triggers on, and as a commander goes on to the command zone. A
 // departed source's traits cannot change, but another item that moves
 // the card again (back to the battlefield) changes which object deals the
 // damage, so the source is a read either way. Damage that does more than
@@ -5240,8 +5240,8 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 // the list.
 //
 // Caller must hold g.mu.
-func (g *Game) footprintDamageSourceLocked(a *triggerAccess, source uuid.UUID) bool {
-	tail := g.effectDamageTailLocked(damageTailPlayer, source, nil)
+func (g *Game) footprintDamageSourceLocked(a *triggerAccess, t *StackItem, source uuid.UUID) bool {
+	tail := g.effectDamageTailLocked(damageTailPlayer, source, g.abilitySourceObjectLocked(t, source))
 	if tail.lifelinkTo != uuid.Nil || tail.result != (DamageResultSource{}) {
 		return false
 	}
@@ -5257,8 +5257,8 @@ func (g *Game) footprintDamageSourceLocked(a *triggerAccess, source uuid.UUID) b
 // counters, which it does not, so those are refused.
 //
 // Caller must hold g.mu.
-func (g *Game) footprintDamagePermanentSourceLocked(a *triggerAccess, source uuid.UUID) (deathtouch, ok bool) {
-	tail := g.effectDamageTailLocked(damageTailPermanent, source, nil)
+func (g *Game) footprintDamagePermanentSourceLocked(a *triggerAccess, t *StackItem, source uuid.UUID) (deathtouch, ok bool) {
+	tail := g.effectDamageTailLocked(damageTailPermanent, source, g.abilitySourceObjectLocked(t, source))
 	if tail.lifelinkTo != uuid.Nil || tail.result.Infect || tail.result.Wither {
 		return false, false
 	}

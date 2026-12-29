@@ -37949,6 +37949,8 @@ lastKnownStack[].card.unlocked	number:uint8
 lastKnownStack[].card.untappedAsTurnBeganSeq	number:int
 lastKnownStack[].card.variableToughness	bool
 lastKnownStack[].card.warpText	number:uint8
+lastKnownStack[].granted	array
+lastKnownStack[].granted[]	string
 lastKnownStack[].item	object
 lastKnownStack[].item.altCost	string
 lastKnownStack[].item.altCostExiles	bool
