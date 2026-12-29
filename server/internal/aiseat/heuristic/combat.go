@@ -1071,14 +1071,14 @@ func (p *Policy) lethalPushFrom(st *state, def *SeatEval, as *protocol.CardView,
 	}
 	for _, sw := range swings {
 		sw = slices.Concat(sw, elsewhere)
+		dealt := func(set []*protocol.CardView) int { return unblockedPower(st, def.ID, set, blockers) }
 		if p.cfg.SearchLethal {
 			// #6610: double strike and protection count (lethal_search.go).
-			if lethalCombat(st, def.ID, sw, blockers) >= def.Life {
-				return true
-			}
-			continue
+			dealt = func(set []*protocol.CardView) int { return lethalCombat(st, def.ID, set, blockers) }
 		}
-		if unblockedPower(st, def.ID, sw, blockers) >= def.Life {
+		// bot315: less the defender's own attack-count life gain
+		// (push_punisher_gain.go).
+		if through := dealt(sw); through >= def.Life && !p.pushGainShort(st, def, sw, through, dealt) {
 			return true
 		}
 	}
