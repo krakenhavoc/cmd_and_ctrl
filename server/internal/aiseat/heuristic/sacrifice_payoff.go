@@ -25,7 +25,7 @@ import (
 // sacrificePayoffRow is the SacrificePayoff the prompt's source declares
 // on a triggered row, nil when it declares none or is gone.
 func (st *state) sacrificePayoffRow(ch *protocol.PendingChoiceView) (*protocol.SacrificePayoffView, *protocol.CardView) {
-	if ch == nil || ch.ChooseMin != 0 || ch.ChooseMax != 1 {
+	if ch == nil || ch.ChooseMin != 0 || ch.ChooseMax < 1 {
 		return nil, nil
 	}
 	src := st.bf[ch.Source]
@@ -34,6 +34,11 @@ func (st *state) sacrificePayoffRow(ch *protocol.PendingChoiceView) (*protocol.S
 	}
 	for _, r := range src.AbilityRows {
 		if r.Kind == "triggered" && r.Purpose != nil && r.Purpose.SacrificePayoff != nil {
+			// #9900: a pick of more than one is a row that pays for
+			// each (sacrifice_each_payoff.go).
+			if ch.ChooseMax > 1 && !r.Purpose.SacrificePayoff.Each {
+				return nil, nil
+			}
 			return r.Purpose.SacrificePayoff, src
 		}
 	}
@@ -59,6 +64,13 @@ func (p *Policy) sacrificePayoffValue(st *state, ch *protocol.PendingChoiceView,
 	}
 	if sp == nil {
 		return 0, false
+	}
+	if sp.Each {
+		// #9900: any number, each paid for (sacrifice_each_payoff.go).
+		if !p.cfg.PriceEachSacrificePayoff {
+			return 0, true
+		}
+		return p.eachSacrificePayoff(st, sp, src, named), true
 	}
 	if len(named) != 1 {
 		return 0, true
@@ -124,7 +136,7 @@ func (p *Policy) sacrificePayoffGain(st *state, sp *protocol.SacrificePayoffView
 	}
 	v += p.namedPayoffGain(st, sp, src, gone) // #7668
 	v += p.binnedCardValue(st, gone)          // #8698
-	v += p.cfg.TokenWeight * float64(sp.Tokens)
+	v += p.sacrificePayoffTokens(st, sp)      // #9900
 	v += st.w.Hand * float64(sp.Draws)
 	if sp.DrawsAtPower && p.cfg.SacrificePickReadsPayoff {
 		// #7804: Altar of the Wretched (sacrifice_power_payoff.go).

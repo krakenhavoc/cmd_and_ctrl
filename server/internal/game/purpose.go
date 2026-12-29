@@ -3184,6 +3184,19 @@ type SacrificePayoff struct {
 	// Tokens is the tokens it creates for its controller (Ziatora's
 	// three Treasures).
 	Tokens int
+	// TokenPower and TokenToughness are each token's printed power and
+	// toughness, when every token is a creature with that one body, and
+	// TokenKeywords its keyword abilities, comma separated and lowercase
+	// (#9900: Angelic Aberration's 4/4 "flying,vigilance" Angel). Absent,
+	// the tokens have no declared body. Set only with Tokens.
+	TokenPower     int
+	TokenToughness int
+	TokenKeywords  string
+	// Each: the row asks for any number of permanents and pays the payoff
+	// once for each one sacrificed (#9900: Angelic Aberration's "sacrifice
+	// any number of creatures … Create that many" Angels). Without it the
+	// row asks for at most one.
+	Each bool
 	// Populate is how many times it populates (Promise of Aclazotz 1):
 	// a copy of a creature token its controller controls.
 	Populate int

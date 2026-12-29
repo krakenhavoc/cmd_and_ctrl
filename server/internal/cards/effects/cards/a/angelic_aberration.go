@@ -30,8 +30,11 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{game.KeywordDevoid, "flying", "vigilance"},
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisEnters("Angelic Aberration — sacrifice any number of creatures each with base power or toughness 1 or less, then create that many 4/4 Eldrazi Angels",
+			// #9900: each creature sacrificed buys one 4/4 flying,
+			// vigilant Angel, so the bot weighs each against the token.
+			effects.WithSacrificePayoff(effects.WhenThisEnters("Angelic Aberration — sacrifice any number of creatures each with base power or toughness 1 or less, then create that many 4/4 Eldrazi Angels",
 				angelicAberrationSacrifice),
+				game.SacrificePayoff{Tokens: 1, TokenPower: 4, TokenToughness: 4, TokenKeywords: "flying,vigilance", Each: true, Of: game.SacrificeOfCreature}),
 		},
 	})
 }
