@@ -27,14 +27,14 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"trample"},
 		Triggered: []game.TriggeredAbility{
-			effects.OnAny([]game.EventKind{game.EventETB, game.EventDealDamage},
+			effects.WithOwnEntry(effects.OnAny([]game.EventKind{game.EventETB, game.EventDealDamage},
 				func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
 					if ev.Kind == game.EventETB {
 						return effects.Self(ev, source, lki, g)
 					}
 					return effects.ThisDealtCombatDamageToAPlayer(ev, source, lki, g)
 				},
-				"Ivora, Insatiable Heir — create a Blood token", effects.Do(effects.CreateToken{Template: effects.BloodToken(), N: 1})),
+				"Ivora, Insatiable Heir — create a Blood token", effects.Do(effects.CreateToken{Template: effects.BloodToken(), N: 1}))),
 			effects.On(game.EventDiscardCard, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return effects.DiscardedByYou(ev, source)
 			}, "Ivora, Insatiable Heir — put a +1/+1 counter on it", effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1})),

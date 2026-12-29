@@ -47,12 +47,12 @@ func init() {
 		Name:         "Ashling, Rekindled",
 		Completeness: CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			OnAny([]game.EventKind{game.EventETB, game.EventTransform}, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
+			WithOwnEntry(OnAny([]game.EventKind{game.EventETB, game.EventTransform}, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
 				return (ev.Kind == game.EventETB && ev.CardID == source.InstanceID) || ThisTransformedInto(0)(ev, source, lki, g)
 			}, ashlingRekindledRummageLabel, func(g *game.Game, item *game.StackItem) error {
 				return B39MayDiscardThenDraw(1, false, ashlingRekindledRummageLabel,
 					DrawAsManyAsDiscarded)(NewContext(g, item))
-			}),
+			})),
 			AtYourPrecombatMain(ashlingRekindledTransformLabel, func(g *game.Game, item *game.StackItem) error {
 				return MayPay{
 					Chooser:  item.Controller,

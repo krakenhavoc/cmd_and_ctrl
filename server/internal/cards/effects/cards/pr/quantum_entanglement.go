@@ -29,8 +29,8 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Triggered: []game.TriggeredAbility{
-			effects.OnAny([]game.EventKind{game.EventETB, game.EventBeginEndStep}, quantumEntanglementWhen,
-				quantumEntanglementLabel, quantumEntanglementPayOffer),
+			effects.WithOwnEntry(effects.OnAny([]game.EventKind{game.EventETB, game.EventBeginEndStep}, quantumEntanglementWhen,
+				quantumEntanglementLabel, quantumEntanglementPayOffer)),
 		},
 	})
 }

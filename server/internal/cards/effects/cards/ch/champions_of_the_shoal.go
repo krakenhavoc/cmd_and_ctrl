@@ -36,11 +36,11 @@ func init() {
 		Completeness:   effects.CompletenessFull,
 		AdditionalCost: effects.BeholdAndExileCost("a", "Merfolk"),
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.OnAny([]game.EventKind{game.EventETB, game.EventTapCard, game.EventAttack},
+			effects.Targeting(effects.WithOwnEntry(effects.OnAny([]game.EventKind{game.EventETB, game.EventTapCard, game.EventAttack},
 				func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
 					return (ev.Kind == game.EventETB && ev.CardID == source.InstanceID) || effects.ThisBecameTapped(ev, source, lki, g)
 				}, "Champions of the Shoal — tap up to one target creature and put a stun counter on it",
-				effects.TapTargetAndStunIt),
+				effects.TapTargetAndStunIt)),
 				effects.TargetCreature("up to one target creature").WithCount(0, 1)),
 			effects.ReturnTheExiledCardToHand("Champions of the Shoal"),
 		},

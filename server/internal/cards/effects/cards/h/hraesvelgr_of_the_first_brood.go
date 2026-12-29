@@ -21,7 +21,7 @@ import (
 //
 // No simplification.
 func init() {
-	shivasAid := effects.OnAny([]game.EventKind{game.EventETB, game.EventCast},
+	shivasAid := effects.WithOwnEntry(effects.OnAny([]game.EventKind{game.EventETB, game.EventCast},
 		func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
 			if ev.Kind == game.EventETB {
 				return ev.CardID == source.InstanceID
@@ -31,7 +31,7 @@ func init() {
 		"Hraesvelgr of the First Brood — Shiva's Aid: target creature gets +1/+0 and can't be blocked this turn",
 		effects.Do(
 			effects.TheTargetGetsUntilEOT{Power: 1, Label: "Shiva's Aid — +1/+0"},
-			effects.TheTargetGetsUntilEOT{Restrict: game.CantBeBlocked, Label: "Shiva's Aid — can't be blocked"}))
+			effects.TheTargetGetsUntilEOT{Restrict: game.CantBeBlocked, Label: "Shiva's Aid — can't be blocked"})))
 	shivasAid.Targets = effects.TargetCreature("target creature")
 	effects.Register(effects.Spec{
 		OracleID:        "44cbf70c-61cf-473e-901d-039956ced642",

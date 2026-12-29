@@ -26,12 +26,12 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"deathtouch", "lifelink"},
 		Triggered: []game.TriggeredAbility{
-			effects.OnAny([]game.EventKind{game.EventETB, game.EventDealDamage},
+			effects.WithOwnEntry(effects.OnAny([]game.EventKind{game.EventETB, game.EventDealDamage},
 				func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					return effects.B26SelfEnteredOrDealtCombatDamageToPlayer(ev, source, g)
 				},
 				"Tomebound Lich — draw a card, then discard a card",
-				func(g *game.Game, item *game.StackItem) error { return effects.B16DrawThenDiscard(g, item, 1) }),
+				func(g *game.Game, item *game.StackItem) error { return effects.B16DrawThenDiscard(g, item, 1) })),
 		},
 	})
 }

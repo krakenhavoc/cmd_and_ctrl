@@ -31,7 +31,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.OnAny([]game.EventKind{game.EventETB, game.EventAttack},
+			effects.WithOwnEntry(effects.OnAny([]game.EventKind{game.EventETB, game.EventAttack},
 				func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 					return effects.B21SelfEnteredOrAttacked(ev, source)
 				},
@@ -46,7 +46,7 @@ func init() {
 						"Sigarda's Vanguard — choose any number of creatures with different powers; they gain double strike until end of turn",
 						sigardasVanguardPick)
 					return nil
-				}),
+				})),
 		},
 	})
 }

@@ -753,6 +753,17 @@ func WhenThisEntersOrLeaves(label string, effect Effect) game.TriggeredAbility {
 	return t
 }
 
+// WithOwnEntry declares that t's entry condition is its own object
+// entering alone (game.TriggeredAbility.OwnEntry, #8498): a row that
+// watches EventETB beside other kinds and spells "when(ever) ~ enters
+// or …" or "when ~ enters and whenever …" as a closure, which
+// IsWhenThisEntersOrRow can't read (#9970). TestEntersRowsMatchOnlyTheirOwnEntry
+// probes every row that sets it.
+func WithOwnEntry(t game.TriggeredAbility) game.TriggeredAbility {
+	t.OwnEntry = true
+	return t
+}
+
 // WhenThisLeaves — "When ~ leaves the battlefield": any exit, not only
 // dying (Firemaw Kavu).
 func WhenThisLeaves(label string, effect Effect) game.TriggeredAbility {

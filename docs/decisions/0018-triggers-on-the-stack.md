@@ -5802,6 +5802,18 @@ Unshakable Tail, Grenzo, Crack in Time, Võx). Stitcher's Supplier, Hazel's Brew
 conditions are closures, set `OwnEntry` in their card files (#9970). The other closure rows #9970 lists still need
 reading one by one. Tests: `effects/tests/to/trigger_independence_enters_or_closures_9970_test.go`.
 
+### Note 2026-12-29 (#9970): the closure "enters or …" rows declare `OwnEntry` through `effects.WithOwnEntry`
+
+The rest of #9970's rows were read one by one, and 68 declare `OwnEntry` in their card files: `effects.WithOwnEntry`
+wraps 55 `OnAny` rows (as `effects.NotHostTrigger` and `WithEntryCreature` wrap theirs), and six literals set the
+field. `effects.WhenThisEntersOrTheCreatureItHauntsDies` sets it for the seven haunt rows (Absolver Thrull, Orzhov
+Pontiff). Among the rest: Inferno Titan, Orcish Bowmasters, Patron of the Arts, Sidisi, the "enters or transforms
+into" faces, and Redemption Choir and Omnivorous Flytrap, whose intervening condition is narrower than their own entry.
+Projektor Inspector's "this creature or another Detective you control enters" is not its own entry alone and is left
+out. `TestEntersOrClosureRowsDeclareOwnEntry` repeats the census #9970 was found with and fails on a new closure row
+that matches only its own plain entry without the flag, apart from a listed exception. Tests:
+`effects/tests/to/trigger_independence_enters_or_closures_trig150_test.go`.
+
 ## Amendment 2026-12-24 (eighth) — "Whenever you gain life" reacts only to its controller's gain (#7820) · Accepted · S83
 
 ### What was wrong

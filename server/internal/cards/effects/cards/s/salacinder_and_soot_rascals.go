@@ -19,7 +19,7 @@ import (
 //
 // No simplification.
 func init() {
-	t := effects.OnAny([]game.EventKind{game.EventETB, game.EventCast},
+	t := effects.WithOwnEntry(effects.OnAny([]game.EventKind{game.EventETB, game.EventCast},
 		func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
 			if ev.Kind == game.EventETB {
 				return effects.Self(ev, source, lki, g)
@@ -29,7 +29,7 @@ func init() {
 			}
 			c, ok := g.LookupCardForEffect(ev.CardID)
 			return ok && c.HasSubtype(source.TextSubtype("Elemental"))
-		}, "Salacinder and Soot — choose one", func(*game.Game, *game.StackItem) error { return nil })
+		}, "Salacinder and Soot — choose one", func(*game.Game, *game.StackItem) error { return nil }))
 	t.Modes = effects.ChooseOne(
 		effects.ModeDoing("Conjure a card named Rite of Flame into your hand.", nil,
 			func(_ *game.StackItem, ctx *effects.Context, _ int) error {

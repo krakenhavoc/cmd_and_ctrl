@@ -36,7 +36,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(
 				effects.InterveningIf(effects.B25CondGraveyardTypes{AtLeast: 4},
-					effects.OnAny([]game.EventKind{game.EventETB, game.EventAttack},
+					effects.WithOwnEntry(effects.OnAny([]game.EventKind{game.EventETB, game.EventAttack},
 						effects.AllOf(effects.Self, effects.B25YourGraveyardTypesAtLeast(4)),
 						"Omnivorous Flytrap — distribute two +1/+1 counters among one or two target creatures; then with six or more card types, double them",
 						effects.Do(
@@ -57,7 +57,7 @@ func init() {
 								}
 								return nil
 							}),
-						))),
+						)))),
 				effects.TargetCreature("one or two target creatures").WithCount(1, 2).Dividing(effects.Divide(2)),
 			),
 		},

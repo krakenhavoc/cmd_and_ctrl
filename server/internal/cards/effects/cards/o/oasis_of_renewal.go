@@ -23,14 +23,14 @@ import (
 func init() {
 	watches := append([]game.EventKind{game.EventETB}, effects.LeftGraveyardEvents...)
 	ability := func(land bool, label string) game.TriggeredAbility {
-		return effects.TriggersOnlyOnceEachTurn(effects.OnAny(watches,
+		return effects.TriggersOnlyOnceEachTurn(effects.WithOwnEntry(effects.OnAny(watches,
 			func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
 				if effects.Self(ev, source, lki, g) {
 					return true
 				}
 				c, ok := effects.CardThatLeftYourGraveyard(ev, source, g)
 				return ok && effects.WasCardInAGraveyard(c, func(x game.Card) bool { return x.IsLand() == land })
-			}, label, effects.Do(effects.Seek{N: 1, Match: effects.S82F112LandOrNonland(land)})))
+			}, label, effects.Do(effects.Seek{N: 1, Match: effects.S82F112LandOrNonland(land)}))))
 	}
 	effects.Register(effects.Spec{
 		OracleID:     "934b3918-2105-46a7-a8d8-5c4d880d67fd",

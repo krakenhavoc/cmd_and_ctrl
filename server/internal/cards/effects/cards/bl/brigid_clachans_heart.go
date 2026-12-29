@@ -42,10 +42,10 @@ func init() {
 		Name:         "Brigid, Clachan's Heart",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.OnAny([]game.EventKind{game.EventETB, game.EventTransform}, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
+			effects.WithOwnEntry(effects.OnAny([]game.EventKind{game.EventETB, game.EventTransform}, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
 				return (ev.Kind == game.EventETB && ev.CardID == source.InstanceID) || effects.ThisTransformedInto(0)(ev, source, lki, g)
 			}, "Brigid, Clachan's Heart — create a 1/1 green and white Kithkin creature token",
-				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 green and white Kithkin"), N: 1})),
+				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 green and white Kithkin"), N: 1}))),
 			effects.AtYourPrecombatMain("Brigid, Clachan's Heart — you may pay {G} to transform Brigid", func(g *game.Game, item *game.StackItem) error {
 				return effects.MayPay{
 					Chooser:  item.Controller,

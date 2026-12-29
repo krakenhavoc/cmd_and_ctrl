@@ -28,14 +28,14 @@ func init() {
 		Name:         "Flaring Cinder",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.OnAny([]game.EventKind{game.EventETB, game.EventCast}, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
+			effects.WithOwnEntry(effects.OnAny([]game.EventKind{game.EventETB, game.EventCast}, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
 				if ev.Kind == game.EventETB {
 					return ev.CardID == source.InstanceID
 				}
 				return bigSpell(ev, source, lki, g)
 			}, label, func(g *game.Game, item *game.StackItem) error {
 				return effects.B39MayDiscardThenDraw(1, false, label, effects.DrawOneIfDiscarded)(effects.NewContext(g, item))
-			}),
+			})),
 		},
 	})
 }

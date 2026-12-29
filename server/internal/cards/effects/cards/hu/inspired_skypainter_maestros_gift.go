@@ -42,7 +42,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.OncePerBatchPerPlayer(effects.OnAny([]game.EventKind{game.EventETB, game.EventDealDamage},
+			effects.OncePerBatchPerPlayer(effects.WithOwnEntry(effects.OnAny([]game.EventKind{game.EventETB, game.EventDealDamage},
 				func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
 					if ev.Kind == game.EventETB {
 						return effects.Self(ev, source, lki, g)
@@ -51,7 +51,7 @@ func init() {
 				}, "Inspired Skypainter — this creature becomes prepared",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.BecomePrepared{Target: item.SourceCardID}.Apply(effects.NewContext(g, item))
-				})),
+				}))),
 		},
 	})
 	effects.Register(effects.Spec{

@@ -37,12 +37,12 @@ func init() {
 		Name:         "Patron of the Arts",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.OnAny([]game.EventKind{game.EventETB, game.EventLTB}, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
+			effects.WithOwnEntry(effects.OnAny([]game.EventKind{game.EventETB, game.EventLTB}, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				if ev.Kind == game.EventETB {
 					return ev.CardID == source.InstanceID
 				}
 				return effects.CardDied(ev, source)
-			}, "Patron of the Arts — create a Treasure token", effects.Do(effects.CreateToken{Template: effects.TreasureToken(), N: 1})),
+			}, "Patron of the Arts — create a Treasure token", effects.Do(effects.CreateToken{Template: effects.TreasureToken(), N: 1}))),
 		},
 	})
 }

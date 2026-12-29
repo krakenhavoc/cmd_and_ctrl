@@ -22,7 +22,7 @@ import (
 //
 // No simplification.
 func init() {
-	t := effects.OncePerBatchPerPlayer(effects.OnAny([]game.EventKind{game.EventETB, game.EventDealDamage},
+	t := effects.OncePerBatchPerPlayer(effects.WithOwnEntry(effects.OnAny([]game.EventKind{game.EventETB, game.EventDealDamage},
 		func(ev game.Event, source *game.Card, ch game.Characteristic, g *game.Game) bool {
 			switch ev.Kind {
 			case game.EventETB:
@@ -35,7 +35,7 @@ func init() {
 				return ok && effects.HasSubtype("Assassin")(g, source.Controller, game.ThroughTextOf(source, dealer))
 			}
 			return false
-		}, "Layla Hassan — return target historic card from your graveyard to your hand", effects.ReturnTargetCardToHand))
+		}, "Layla Hassan — return target historic card from your graveyard to your hand", effects.ReturnTargetCardToHand)))
 	effects.Register(effects.Spec{
 		OracleID:        "e27feb69-3120-4e8d-8ee6-0f87b58e2ae3",
 		Name:            "Layla Hassan",

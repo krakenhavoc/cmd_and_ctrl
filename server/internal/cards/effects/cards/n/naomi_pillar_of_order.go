@@ -24,9 +24,9 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.InterveningIf(effects.NeoB08CondArtifactAndEnchantment,
-				effects.OnAny([]game.EventKind{game.EventETB, game.EventAttack}, effects.AllOf(effects.Self, effects.NeoB08WhenArtifactAndEnchantment),
+				effects.WithOwnEntry(effects.OnAny([]game.EventKind{game.EventETB, game.EventAttack}, effects.AllOf(effects.Self, effects.NeoB08WhenArtifactAndEnchantment),
 					"Naomi — create a 2/2 white Samurai creature token with vigilance",
-					effects.Do(effects.CreateToken{Template: effects.NeoB08SamuraiToken(), N: 1}))),
+					effects.Do(effects.CreateToken{Template: effects.NeoB08SamuraiToken(), N: 1})))),
 		},
 	})
 }

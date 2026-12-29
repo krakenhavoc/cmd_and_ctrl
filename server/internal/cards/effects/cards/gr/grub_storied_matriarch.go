@@ -51,9 +51,9 @@ func init() {
 		PrintedKeywords: []string{"menace"},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(
-				effects.OnAny([]game.EventKind{game.EventETB, game.EventTransform}, effects.ThisEntersOrTransformsInto(0),
+				effects.WithOwnEntry(effects.OnAny([]game.EventKind{game.EventETB, game.EventTransform}, effects.ThisEntersOrTransformsInto(0),
 					"Grub, Storied Matriarch — return up to one target Goblin card from your graveyard to your hand",
-					effects.ReturnFirstLegalGraveyardTargetToHand),
+					effects.ReturnFirstLegalGraveyardTargetToHand)),
 				effects.TargetCardInGraveyard("up to one target Goblin card from your graveyard", effects.YouOwn(), effects.HasSubtype("Goblin")).WithCount(0, 1)),
 			effects.PayToTransformAtYourFirstMain("Grub, Storied Matriarch", "Grub", "{R}"),
 		},

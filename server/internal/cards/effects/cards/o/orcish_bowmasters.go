@@ -50,10 +50,10 @@ func init() {
 		PrintedKeywords: []string{"flash"},
 		Triggered: []game.TriggeredAbility{
 			effects.TriggerWithPurpose(effects.Targeting(
-				effects.OnAny([]game.EventKind{game.EventETB, game.EventDrawCard},
+				effects.WithOwnEntry(effects.OnAny([]game.EventKind{game.EventETB, game.EventDrawCard},
 					orcishBowmastersFires,
 					"Orcish Bowmasters — 1 damage to any target, then amass Orcs 1",
-					orcishBowmastersShoot),
+					orcishBowmastersShoot)),
 				effects.TargetAny()), shot),
 		},
 	})

@@ -63,7 +63,7 @@ func init() {
 				g.SetChosenOptionForEffect(item.SourceCardID, item.Controller, nextSeason(g.ChosenOptionOf(item.SourceCardID)))
 				return nil
 			}),
-			effects.OnAny([]game.EventKind{game.EventETB, game.EventAttack}, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
+			effects.WithOwnEntry(effects.OnAny([]game.EventKind{game.EventETB, game.EventAttack}, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				// Entering is always in spring: "as it enters, it becomes spring" is
 				// done before anything can see it, though the engine announces the
 				// entry first, so the entry reads no stored season.
@@ -74,7 +74,7 @@ func init() {
 			}, "Spring — The Underworld Fantasy Queen — you may sacrifice another creature; if you do, draw a card",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.MaySacrificeOne(g, item, "The Underworld Fantasy Queen — sacrifice another creature to draw a card?", effects.Creature(), true, underworldQueenSacrificed)
-				}),
+				})),
 			effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				if !summer(source) {
 					return false
