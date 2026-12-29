@@ -520,6 +520,8 @@ func everyFieldCastSurface(lt *LegalTargetsView) CastSurfaceView {
 			PayCardTypes:     map[string][]string{"x": {"Artifact", "Creature"}},
 			// #9889.
 			PayOrdered: true,
+			// #9954.
+			PayDefault: []string{"x"},
 			// #5390: never all set on a real offer, but the redaction
 			// table has to see each one filled.
 			CounterCostN: 6, CounterCostKind: "+1/+1", CounterCostSelf: true, CounterCostLabel: "creatures you control",
@@ -1132,6 +1134,8 @@ var alternativeCostScopes = map[string]castSurfaceScope{
 	// engine's payment order follows from the printed cost; the options
 	// themselves stay private (PayOptions).
 	"PayOrdered": surfacePublicPile,
+	// #9954: the default pick is out of the caster's own options.
+	"PayDefault": surfacePrivate,
 	// #5390: a counter-removal price's count, kind, clause and shape are
 	// printed; the options are "the creatures YOU control" and the
 	// ceiling is what YOU could remove.
