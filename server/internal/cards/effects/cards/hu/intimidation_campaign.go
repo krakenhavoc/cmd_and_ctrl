@@ -33,9 +33,7 @@ func init() {
 				effects.Do(effects.EachOpponentLosesLife{N: 1}, effects.GainLife{Amount: 1}, effects.DrawCards{N: 1})),
 			effects.Optional(effects.On(game.EventBecomesTarget, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return effects.YouCommittedCrime(ev, source)
-			}, crime, func(g *game.Game, item *game.StackItem) error {
-				return effects.BounceToHand{Target: item.SourceCardID}.Apply(effects.NewContext(g, item))
-			}), "Intimidation Campaign — return it to its owner's hand?"),
+			}, crime, effects.Do(effects.ReturnThisToHand{})), "Intimidation Campaign — return it to its owner's hand?"),
 		},
 	})
 }

@@ -26,13 +26,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.OldB306IfYouControlNoOtherColorless(
 				effects.On(game.EventBeginEndStep, effects.AnyPlayer,
-					"Dust Stalker — return this creature to its owner's hand",
-					func(g *game.Game, item *game.StackItem) error {
-						if !effects.OnBattlefield(g, item.SourceCardID) || effects.SourceIsNewObject(g, item) {
-							return nil
-						}
-						return effects.BounceToHand{Target: item.SourceCardID}.Apply(effects.NewContext(g, item))
-					})),
+					"Dust Stalker — return this creature to its owner's hand", effects.Do(effects.ReturnThisToHand{}))),
 		},
 	})
 }
