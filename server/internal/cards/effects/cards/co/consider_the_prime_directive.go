@@ -27,7 +27,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{Answers: game.AnswerRemove | game.AnswerRestrict},
 		Modes: effects.ChooseOne(
-			effects.ModeDoing("Interfere — Counter target spell unless its controller pays {3}.",
+			effects.ModeWithPurpose(effects.ModeDoing("Interfere — Counter target spell unless its controller pays {3}.",
 				effects.TargetSpell("target spell"),
 				func(_ *game.StackItem, ctx *effects.Context, occ int) error {
 					t, ok := effects.ModeTarget(ctx, occ)
@@ -39,7 +39,7 @@ func init() {
 						Cost:     "{3}",
 						Question: "Consider the Prime Directive — pay {3} or your spell is countered",
 					}.Apply(ctx)
-				}),
+				}), game.Purpose{Answers: game.AnswerRemove, CounterUnlessPays: 3}),
 			effects.ModeWithPurpose(effects.ModeDoing("Observe — Tap up to one target creature and put a stun counter on it. Draw a card.",
 				effects.UpToOneTargetCreature("up to one target creature"),
 				func(item *game.StackItem, ctx *effects.Context, occ int) error {

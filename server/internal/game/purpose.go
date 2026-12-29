@@ -1396,6 +1396,14 @@ type Purpose struct {
 	// control" is "artifact". Refused on any other row, and beside a
 	// damage to each opponent.
 	DamageDefenderPerType string
+	// DamageAnyTargetPerType is a counted amount (#10156): the lowercase
+	// subtype whose permanents under its controller's control are the
+	// damage a self_attacks row deals to any one target, counted as the
+	// row resolves: Rolling Hamsphere's "hamster". The creature tokens the
+	// same row makes first (CreatureTokens) are of that subtype, so a
+	// reader counts them too. Refused on any other row, and beside a
+	// printed or another counted attack damage.
+	DamageAnyTargetPerType string
 	// DamageDefender is the damage one firing of a creature_attacks row
 	// deals the player or planeswalker the attacking creature attacks
 	// (#6724): Hellrider's 1. Refused on any other row.
@@ -1414,6 +1422,15 @@ type Purpose struct {
 	// condition, a count or another subset of creatures declares nothing.
 	// Declared on the card only.
 	StandingGrant *StandingGrant
+	// OwnTurnAnimates is what a permanent's static abilities make of its
+	// controller's other noncreature permanents during that controller's
+	// own turn (#10156): Bello, Bard of the Brambles's non-Equipment
+	// artifacts and non-Aura enchantments of mana value 4 or greater, 4/4
+	// Elemental creatures with indestructible and haste. They are not
+	// creatures on any other turn, so a reader that asks what the
+	// controller attacks with on its next turn counts them from the view.
+	// Declared on the card only. A pointer so Purpose stays comparable.
+	OwnTurnAnimates *OwnTurnAnimation
 	// CommanderGrant is what a Background gives each commander creature
 	// its controller owns (#8402, ADR 0251): Noble Heritage's counters
 	// each upkeep, Tavern Brawler's impulse, Inspiring Leader's anthem.
@@ -1595,8 +1612,10 @@ type Purpose struct {
 	// unless that spell's controller pays {N} (#6717): Spell Pierce's 2,
 	// Mana Leak's 3. It is a hard counter only while the caster cannot
 	// pay, so the heuristic spends it then rather than keeping it for a
-	// later spell its caster will have the mana to save. Refused off the
-	// card, and below zero.
+	// later spell its caster will have the mana to save. Declared on the
+	// card, or on a modal spell's counter mode (#9119: Mystic Confluence's
+	// "counter target spell unless its controller pays {3}"); refused
+	// anywhere else, and below zero.
 	CounterUnlessPays int
 
 	// AwakenLand is the N of "Awaken N—[cost]" (CR 702.113a, ADR 0135
@@ -2767,6 +2786,14 @@ type TargetPurpose struct {
 	// TargetBenefit.
 	PumpPowerIsX     bool
 	PumpToughnessIsX bool
+	// PumpToughnessIsMinusX is set when the toughness a benefit until end
+	// of turn changes by is minus the announced X (#10157): Chatterfang,
+	// Squirrel General's "target creature gets +X/-X" sets it beside
+	// PumpPowerIsX. Pump then prints no toughness. The entry stays a
+	// benefit, as its +X side is; a reader that sees the -X kill an
+	// opposing pick reads that pick as a harm. Declared only beside a
+	// TargetBenefit, and never beside PumpToughnessIsX.
+	PumpToughnessIsMinusX bool
 	// Lasting is which way a change to the picked permanent that does
 	// not end with the turn cuts for its controller (#6757): a counter
 	// that helps (Omo, Queen of Vesuva's everything counter, a +1/+1
@@ -3091,7 +3118,7 @@ func (r TargetReturn) IsZero() bool { return r == TargetReturn{} }
 func (t TargetPurpose) IsZero() bool {
 	return !t.HasPlayerAmount() && t.Damage == 0 && !t.DamageIsX && t.DamagePerTapped == 0 && !t.DamageIsCastMV && !t.DamageIsEnteredPower && !t.DamageIsEventAmount && t.Returns.IsZero() && !t.Reanimates &&
 		!t.Exiles && t.ExileGrows == "" && t.ExileCounterAt == 0 && t.ExileLends == nil && t.UntilEndOfTurn == "" && t.Pump == nil &&
-		!t.PumpPowerIsX && !t.PumpToughnessIsX && t.Lasting == "" && t.CountersPerControlled == "" && !t.Bites && t.BiterCounters == 0 && !t.PhasesOut && !t.Flickers && !t.FlickersLater && !t.MakesTokenCopy && t.Taps == "" && t.Sacrifices == "" && !t.Copies && !t.Animates && !t.Redirects && !t.Counters && !t.Threatens && !t.Goads && !t.MovesGraveyardCard()
+		!t.PumpPowerIsX && !t.PumpToughnessIsX && !t.PumpToughnessIsMinusX && t.Lasting == "" && t.CountersPerControlled == "" && !t.Bites && t.BiterCounters == 0 && !t.PhasesOut && !t.Flickers && !t.FlickersLater && !t.MakesTokenCopy && t.Taps == "" && t.Sacrifices == "" && !t.Copies && !t.Animates && !t.Redirects && !t.Counters && !t.Threatens && !t.Goads && !t.MovesGraveyardCard()
 }
 
 // HasPlayerAmount reports whether the entry names an amount only a
@@ -3436,6 +3463,18 @@ type StandingGrant struct {
 	// OpponentsLoseFlying: the opponents' creatures lose flying and can't
 	// have it (Archetype of Imagination).
 	OpponentsLoseFlying bool
+}
+
+// OwnTurnAnimation is Purpose.OwnTurnAnimates (#10156): during its
+// controller's turn, each non-Equipment artifact and non-Aura enchantment
+// that controller controls with mana value MinManaValue or greater is a
+// Power/Toughness creature with Keywords. Printed amounts; the base power
+// and toughness are set in layer 7b, so a pump on the permanent still
+// adds to them.
+type OwnTurnAnimation struct {
+	MinManaValue     int
+	Power, Toughness int
+	Keywords         []string
 }
 
 // CommanderGrant is Purpose.CommanderGrant (#8402, ADR 0251): what

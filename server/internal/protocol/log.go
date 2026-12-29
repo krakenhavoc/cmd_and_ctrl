@@ -950,6 +950,13 @@ type LogEvent struct {
 	// kind, and on an elimination recorded before the engine named its
 	// cause.
 	Cause string `json:"cause,omitempty"`
+	// FinalLife is, on a LogEliminated entry, the player's life total as
+	// they left the game (#10167): negative when they were taken past
+	// zero, the team's shared total at a Two-Headed Giant table. Public,
+	// like every life total. A pointer, since 0 is a real total; absent
+	// on every other kind and on an elimination recorded before the
+	// field.
+	FinalLife *int `json:"final_life,omitempty"`
 	// LookedAt is the SIZE of a LogScry / LogSurveil entry's keyword
 	// action — the "2" in "scry 2" — where Amount is how many cards
 	// the table then watched move. Zero on every other kind, and
@@ -2079,6 +2086,10 @@ func projectEvent(ev game.Event, seatOf func(uuid.UUID) int, turn *int, step *st
 		}
 		if ev.PoisonLethal != 0 {
 			base.Amount = ev.PoisonLethal
+		}
+		if ev.FinalLife != nil {
+			life := *ev.FinalLife
+			base.FinalLife = &life
 		}
 		base.setTarget(ev.Target, seatOf)
 		base.CardID = uuidStringOrEmpty(ev.CardID)
@@ -3330,6 +3341,10 @@ func renderEliminatedText(e LogEvent, actor, cardName string) string {
 	why := ""
 	switch game.LossCause(e.Cause) {
 	case game.LossLife:
+		// #10167: the life they ended on, when the entry recorded it.
+		if e.FinalLife != nil {
+			return fmt.Sprintf("%s lost the game at %s life", actor, signedLife(*e.FinalLife))
+		}
 		why = "0 or less life"
 	case game.LossEmptyDraw:
 		why = "drew from an empty library"
@@ -5086,4 +5101,13 @@ func renderStickerPlacedText(e LogEvent, actor, card string) string {
 		out += fmt.Sprintf(" (%d tickets)", e.Amount)
 	}
 	return out
+}
+
+// signedLife writes a life total for a player to read: a negative one
+// with a true minus sign (U+2212), "−7", as the client draws it (#10167).
+func signedLife(n int) string {
+	if n < 0 {
+		return "\u2212" + strconv.Itoa(-n)
+	}
+	return strconv.Itoa(n)
 }

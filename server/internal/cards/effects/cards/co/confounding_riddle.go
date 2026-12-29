@@ -40,7 +40,7 @@ func init() {
 					}.Apply(ctx)
 				}),
 				game.Purpose{Draws: 1, Answers: game.AnswerValue}), // #8074
-			effects.ModeDoing("Counter target spell unless its controller pays {4}.",
+			effects.ModeWithPurpose(effects.ModeDoing("Counter target spell unless its controller pays {4}.",
 				effects.TargetSpell("target spell"),
 				func(_ *game.StackItem, ctx *effects.Context, occ int) error {
 					t, ok := effects.ModeTarget(ctx, occ)
@@ -52,7 +52,7 @@ func init() {
 						Cost:     "{4}",
 						Question: "Confounding Riddle — pay {4} or your spell is countered",
 					}.Apply(ctx)
-				}),
+				}), game.Purpose{Answers: game.AnswerRemove, CounterUnlessPays: 4}),
 		),
 	})
 }

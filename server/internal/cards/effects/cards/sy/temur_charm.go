@@ -45,7 +45,7 @@ func init() {
 					}
 					return effects.FightTheModesTargets(item, ctx, occ)
 				}), effects.ForTargets(effects.BenefitUntilEOT(0, 1, 1))),
-			effects.ModeDoing("Counter target spell unless its controller pays {3}.",
+			effects.ModeWithPurpose(effects.ModeDoing("Counter target spell unless its controller pays {3}.",
 				effects.TargetSpell("target spell"),
 				func(_ *game.StackItem, ctx *effects.Context, occ int) error {
 					t, ok := effects.ModeTarget(ctx, occ)
@@ -57,7 +57,7 @@ func init() {
 						Cost:     "{3}",
 						Question: "Temur Charm — pay {3} or your spell is countered",
 					}.Apply(ctx)
-				}),
+				}), game.Purpose{Answers: game.AnswerRemove, CounterUnlessPays: 3}),
 			effects.ModeDoing("Creatures with power 3 or less can't block this turn.", nil,
 				func(_ *game.StackItem, ctx *effects.Context, _ int) error {
 					return effects.RestrictUntilEOT{Scope: game.ScopeCreaturesPowerThreeOrLess, Restrictions: game.CantBlock,

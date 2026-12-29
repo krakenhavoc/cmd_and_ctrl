@@ -328,6 +328,38 @@ describe("the tombstone", () => {
     expect(el.querySelector(".rip")?.textContent).toBe("R. I. P.");
   });
 
+  it("#10167: shows the negative life the player ended on", () => {
+    const v = gameView([1]);
+    (v.seats[1] as { life: number }).life = -7;
+    mount(v, 1);
+    flushSync();
+    const line = stone()!.querySelector<HTMLElement>(".final-life")!;
+    expect(line.textContent).toBe(L.finalLife("\u22127"));
+    expect(line.textContent).toBe("Ended at \u22127 life");
+    expect(line.dataset.finalLife).toBe("-7");
+    expect(line.classList.contains("below")).toBe(true);
+  });
+
+  it("#10167: shows a final life of exactly 0 too, in the small stone as well", () => {
+    const v = gameView([1]);
+    mount(v, 1, true);
+    flushSync();
+    expect(stone()!.querySelector(".final-life")?.textContent).toBe(L.finalLife("0"));
+  });
+
+  it("#10167: at a Two-Headed Giant table it is the team's shared total", () => {
+    const v = gameView([0, 1]);
+    for (const s of v.seats) (s as { team?: number }).team = s.seat < 2 ? 1 : 2;
+    (v.seats[1] as { life: number }).life = 5; // a stale member field
+    v.teams = [
+      { team: 1, players: ["me", "bob"], life: -4, lost: true },
+      { team: 2, players: ["cat", "dee"], life: 30 },
+    ];
+    mount(v, 1);
+    flushSync();
+    expect(stone()!.querySelector(".final-life")?.textContent).toBe(L.finalLife("\u22124"));
+  });
+
   it("prefers a Discord display name", () => {
     const v = gameView([1]);
     (v.seats[1] as { display_name?: string }).display_name = "Robert";

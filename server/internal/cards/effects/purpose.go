@@ -214,8 +214,9 @@ import (
 //     CastBan without AnswerRestrict (#10011),
 //     GoadsOpponents anywhere but the card (#7154),
 //     ReturnsGoadedToOpponent anywhere but the card (#7939), and
-//     CounterRefundsMana or CounterUnlessPays anywhere but the card
-//     (#6657, #6717), and a CounterUnlessPays below zero;
+//     CounterRefundsMana anywhere but the card (#6657),
+//     CounterUnlessPays anywhere but the card or a spell's mode (#6717,
+//     #9119), and a CounterUnlessPays below zero;
 //   - ResolutionMana anywhere but an activated row of the controller's
 //     own, or one with no resolution or no fixed mana (#4980);
 //   - a Sweep with an unknown class or verb, an amount on a verb that
@@ -880,8 +881,8 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	if p.CounterRefundsMana && slot != PurposeOnCard {
 		fail("sets CounterRefundsMana off the card — it is the refund of a counterspell (#6657)")
 	}
-	if p.CounterUnlessPays != 0 && slot != PurposeOnCard {
-		fail("sets CounterUnlessPays off the card — it is the tax of a pay-unless counterspell (#6717)")
+	if p.CounterUnlessPays != 0 && slot != PurposeOnCard && slot != PurposeOnSpellMode {
+		fail("sets CounterUnlessPays off the card or a spell's mode — it is the tax of a pay-unless counterspell (#6717, #9119)")
 	}
 	if p.CounterUnlessPays < 0 {
 		fail("sets CounterUnlessPays below zero — it is the generic mana the countered spell's controller pays (#6717)")
@@ -892,6 +893,14 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 		}
 		if sg.Pump.Power < 0 || sg.Pump.Toughness < 0 || (sg.Pump.Power == 0 && sg.Pump.Toughness == 0 && len(sg.Pump.Keywords) == 0) {
 			fail("sets StandingGrant without a pump that only adds (#6724)")
+		}
+	}
+	if an := p.OwnTurnAnimates; an != nil {
+		if slot != PurposeOnCard {
+			fail("sets OwnTurnAnimates off the card — it is what a permanent's static abilities make of its controller's other permanents on that controller's turn (#10156)")
+		}
+		if an.MinManaValue < 0 || an.Power <= 0 || an.Toughness <= 0 {
+			fail("sets OwnTurnAnimates without a positive base power and toughness (#10156)")
 		}
 	}
 	if cg := p.CommanderGrant; cg != nil {
@@ -1055,6 +1064,17 @@ func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
 		}
 		if t := p.DamageEachOpponentPerType; t != strings.ToLower(t) || strings.ContainsAny(t, " \t—") {
 			fail("names a DamageEachOpponentPerType subtype that is not one lowercase word (#7638)")
+		}
+	}
+	if p.DamageAnyTargetPerType != "" {
+		if slot != PurposeOnTriggered || p.Fires != game.FiresSelfAttacks {
+			fail("sets DamageAnyTargetPerType on a row that does not fire on its source attacking (#10156)")
+		}
+		if p.DamageEachOpponent != 0 || p.DamageEachOpponentPower || p.DamageEachOpponentPerType != "" || p.DamageDefenderPerType != "" || p.DamageDefender != 0 {
+			fail("counts the damage to any target beside a printed or another counted attack damage (#10156)")
+		}
+		if t := p.DamageAnyTargetPerType; t != strings.ToLower(t) || strings.ContainsAny(t, " \t—") {
+			fail("names a DamageAnyTargetPerType subtype that is not one lowercase word (#10156)")
 		}
 	}
 	if p.DamageDefenderPerType != "" {
@@ -2347,8 +2367,12 @@ func checkBites(e game.TargetPurpose, clause *game.TargetClause, clauses int, fa
 // (#4976): only on a benefit, and with no printed amount on the side the
 // X fills, as DamageIsX is refused beside Damage.
 func checkPumpX(e game.TargetPurpose, fail func(string)) {
-	if !e.PumpPowerIsX && !e.PumpToughnessIsX {
+	if !e.PumpPowerIsX && !e.PumpToughnessIsX && !e.PumpToughnessIsMinusX {
 		return
+	}
+	// #10157: a toughness of minus X, beside no other X on that side.
+	if e.PumpToughnessIsMinusX && (e.PumpToughnessIsX || e.Pump != nil && e.Pump.Toughness != 0) {
+		fail(fmt.Sprintf("declares a toughness of minus X on slot %d beside another toughness (#10157)", e.Slot))
 	}
 	if e.UntilEndOfTurn != game.TargetBenefit {
 		fail(fmt.Sprintf("declares a pump of X on slot %d that is not a benefit until end of turn (#4976)", e.Slot))
@@ -2375,6 +2399,16 @@ func PumpXUntilEOT(slot int, keywords ...string) game.TargetPurpose {
 func PowerXUntilEOT(slot int, keywords ...string) game.TargetPurpose {
 	e := BenefitUntilEOT(slot, 0, 0, keywords...)
 	e.PumpPowerIsX = true
+	return e
+}
+
+// PowerXMinusXUntilEOT is PowerXUntilEOT for "+X/-X" (#10157):
+// Chatterfang, Squirrel General's "target creature gets +X/-X until end
+// of turn" is PowerXMinusXUntilEOT(0). It stays a benefit, as its +X side
+// is; the bot reads a pick the -X kills as a harm.
+func PowerXMinusXUntilEOT(slot int) game.TargetPurpose {
+	e := PowerXUntilEOT(slot)
+	e.PumpToughnessIsMinusX = true
 	return e
 }
 

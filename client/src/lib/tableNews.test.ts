@@ -163,6 +163,13 @@ describe("what is said", () => {
     expect(out("poison", 0)).toBe("You are out of the game: 10 poison counters.");
   });
 
+  it("#10167: says the life they ended on, negative included", () => {
+    const out = (final_life: number) =>
+      said(view([entry("eliminated", { seat: 3, cause: "life", final_life })], FIELD, [3]));
+    expect(out(-7)).toBe("Dev is out of the game: ended at \u22127 life.");
+    expect(out(0)).toBe("Dev is out of the game: ended at 0 life.");
+  });
+
   it("says who is the monarch, the last of a frame", () => {
     expect(said(view([entry("monarch", { seat: 2 }), entry("monarch")]))).toBe(
       "Mara is the monarch.",

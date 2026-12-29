@@ -45,6 +45,10 @@ func TestBlockChumpsAHalvingCopyAtHighLife(t *testing.T) {
 		if got := c.table.decide(t, chumpsHalvers(true)); got != c.want {
 			t.Errorf("%s: chose %q; want %q", c.name, got, c.want)
 		}
+		// The owner chose this rule on #10137: DefaultConfig ships it.
+		if got := c.table.decide(t, nil); got != c.want {
+			t.Errorf("%s, DefaultConfig: chose %q; want %q", c.name, got, c.want)
+		}
 		if got := c.table.decide(t, chumpsHalvers(false)); got == c.want {
 			t.Errorf("%s, switch off: chose %q; want today's price, which keeps the blocker", c.name, got)
 		}

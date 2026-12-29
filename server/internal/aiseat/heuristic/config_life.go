@@ -101,6 +101,12 @@ type LifeConfig struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-without:ConfirmLifeReadsAttack`.
 	ConfirmLifeReadsAttack bool
+	// PriceSylvanKeep prices Sylvan Library's "pay 4 life to keep it?"
+	// with room in the hand by the card kept, at sylvanKeepShare of its
+	// keep value, against the life scaled by the share of the starting
+	// life left (sylvan_keep.go, #9039). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-without:PriceSylvanKeep`.
+	PriceSylvanKeep bool
 	// CastDeathDrainByLife prices what the declared death drains take when
 	// a cast's cost sacrifices a creature (Deadly Dispute beside Cauldron
 	// of Essence) at the life each seat is on, when that is more than the
@@ -456,6 +462,8 @@ func lifeDefaults(c *LifeConfig) {
 	c.PriceSylvanPick = true
 	// #9036: and its 4 life at the total the next attack leaves.
 	c.ConfirmLifeReadsAttack = true
+	// #9039: and buys a card for what the card is worth.
+	c.PriceSylvanKeep = true
 	// #7828: the upkeep's punisher cast goes at a far better pick.
 	c.PunisherPickAtBest = true
 	// #4976: PriceXPumps stays off (no gain in the arena);
@@ -540,6 +548,7 @@ func lifeBaseline(c *LifeConfig) {
 	c.RefuseFatalEntries = false
 	c.PriceSylvanPick = false
 	c.ConfirmLifeReadsAttack = false
+	c.PriceSylvanKeep = false
 	c.PunisherPickAtBest = false
 	c.OfferXLifeSteps = false
 	c.FoodFeedsLifePayoffs = false

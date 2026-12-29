@@ -22,7 +22,7 @@ func init() {
 		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
-			effects.Mode("Counter target spell unless its controller pays {3}.", effects.TargetSpell("target spell")),
+			effects.ModeWithPurpose(effects.Mode("Counter target spell unless its controller pays {3}.", effects.TargetSpell("target spell")), game.Purpose{Answers: game.AnswerRemove, CounterUnlessPays: 3}),
 			effects.ModeWithPurpose(effects.ModeDoing("Look at the top four cards of your library. Put one of them into your hand and the rest on the bottom of your library in any order.", nil,
 				func(item *game.StackItem, ctx *effects.Context, _ int) error {
 					return effects.LookAtTopThenTakeOneRestOnBottom(4, "Supreme Will — put one of those cards into your hand")(ctx.Game, item)

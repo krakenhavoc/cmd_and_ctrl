@@ -51,7 +51,7 @@ func init() {
 		}},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{B}, Sacrifice X Squirrels: Target creature gets +X/-X until end of turn.",
-			Purpose: effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0)), game.AnswerSacOutlet|game.AnswerPump|game.AnswerRemove),
+			Purpose: effects.WithAnswers(effects.ForTargets(effects.PowerXMinusXUntilEOT(0)), game.AnswerSacOutlet|game.AnswerPump|game.AnswerRemove),
 			Cost:    effects.Plus(effects.ManaCost("{B}"), effects.SacrificeX("X Squirrels", effects.HasSubtype("Squirrel"))),
 			Targets: effects.TargetCreature("target creature"),
 			Effect: func(g *game.Game, item *game.StackItem) error {
