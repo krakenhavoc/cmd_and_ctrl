@@ -674,6 +674,15 @@ type LethalConfig struct {
 	// menace", Archetype of Imagination, an anthem. Off (the baseline)
 	// only a declared team pump (Overrun, Craterhoof) is read.
 	KillCountsStandingGrants bool
+	// LethalSwingAimsAtGrant (#10081, grant_swing_pick.go): in an
+	// opponent's turn before its attackers are declared, when the creatures
+	// that seat could attack with kill the bot and the removal card's pick
+	// leaves them lethal, the card goes at the permanent whose keyword
+	// grants (Archetype of Imagination's flying) reach that swing, when the
+	// swing without it and the keywords only it gives lets less through.
+	// Off (the baseline and `heuristic-without:LethalSwingAimsAtGrant`) the
+	// pick is the decision's.
+	LethalSwingAimsAtGrant bool
 	// KillLineTracks lets the kill search count a kill by poison or
 	// commander damage (kill_line_tracks.go, #6724): Overrun on an infect
 	// creature at an open seat. Off (the baseline) only a life total
@@ -858,6 +867,7 @@ func lethalDefaults(c *LethalConfig) {
 	c.PriceTapXHits = true
 	// #6724: an enchantment that gives the team menace makes the kill.
 	c.KillCountsStandingGrants = true
+	c.LethalSwingAimsAtGrant = true
 	// #6724: Overrun on an infect creature is a kill.
 	c.KillLineTracks = true
 }
@@ -955,6 +965,7 @@ func lethalBaseline(c *LethalConfig) {
 	c.PriceCommanderClock = false
 	c.PriceTapXHits = false
 	c.KillCountsStandingGrants = false
+	c.LethalSwingAimsAtGrant = false
 	c.KillLineTracks = false
 	c.StarSparesAllyFace = false
 }
