@@ -358,6 +358,15 @@ type ChoiceConfig struct {
 	// baseline and `heuristic-without:BounceTriggerSparesOwn`) every own
 	// pick is the flat OwnPermanentTarget and the first listed goes.
 	BounceTriggerSparesOwn bool
+	// VoteSparesTeammate, with TeamAware, reads a player ballot at a team
+	// table (Mob Verdict) by teams (vote_team.go, #9966): a seat on the
+	// ballot controller's team reads the controller's hints, and a seat on
+	// the other team never votes for its own teammate, whom the card's
+	// hints rate as one more opponent of the controller. On in
+	// DefaultConfig; off (the baseline and
+	// `heuristic-without:VoteSparesTeammate`) every seat but the
+	// controller reads ForOpponents, as at a free-for-all table.
+	VoteSparesTeammate bool
 }
 
 // choiceDefaults sets the shipped values.
@@ -458,6 +467,8 @@ func choiceDefaults(c *ChoiceConfig) {
 	// #8313: Ripples of Potential phases out what is threatened.
 	c.PricePhaseOutPicks = true
 	c.BounceTriggerSparesOwn = true
+	// #9966: a team table's ballot is read by teams.
+	c.VoteSparesTeammate = true
 }
 
 // choiceBaseline turns off what BaselineConfig leaves out.
@@ -466,6 +477,7 @@ func choiceBaseline(c *ChoiceConfig) {
 	// #4674: mode_pick answers.
 	c.PriceModePicks = false
 	c.VoteByResult = false
+	c.VoteSparesTeammate = false
 	c.PriceTriggerTargets = false
 	c.OwnSeatLast = false
 	c.BeneficialOrdersOwnFirst = false
