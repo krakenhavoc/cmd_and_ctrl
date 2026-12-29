@@ -1291,6 +1291,11 @@ func (p *Policy) decideAll(ctx context.Context, in aiseat.Input) (aiseat.Decisio
 	}
 
 	d, plan := p.decideGeneral(ctx, st, in.Moves)
+	if d2, ok := p.saveKeepingLife(st, in.Moves, d); ok {
+		// #10022 (lethal_save_life.go): of the casts that survive a
+		// lethal attack, the one that leaves the most life.
+		d, plan = d2, nil
+	}
 	if d2, ok := p.signatureBeforeExit(st, in.Moves, d, plan); ok {
 		// #8690 (oathbreaker_guard.go): the signature spell before its
 		// Oathbreaker's last loyalty locks it.

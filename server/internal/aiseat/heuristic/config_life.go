@@ -370,6 +370,14 @@ type LifeConfig struct {
 	// the Food is eaten at the flat price. On in DefaultConfig; off in
 	// BaselineConfig.
 	FoodKeptAsFuel bool
+	// LethalSaveKeepsLife takes, from the casts that save the bot from
+	// lethal combat damage (a life gain that outlives it, removal of
+	// attackers, an attackers-only sweep), the one that leaves the most
+	// life after combat (lethal_save_life.go, #10022): Aetherize over
+	// Sphinx's Revelation for X=4 at 5 life against 7. Off,
+	// `heuristic-without:LethalSaveKeepsLife`, the best-priced save is
+	// cast. On in DefaultConfig; off in BaselineConfig.
+	LethalSaveKeepsLife bool
 }
 
 // lifeDefaults sets the shipped values.
@@ -473,6 +481,8 @@ func lifeDefaults(c *LifeConfig) {
 	c.PriceTargetPunishers = true
 	// #9415: nor a creature that is its last life under a Blood Seeker.
 	c.RefuseFatalEntries = true
+	// #10022: the lethal save that leaves the most life.
+	c.LethalSaveKeepsLife = true
 }
 
 // lifeBaseline turns off what BaselineConfig leaves out.
@@ -528,4 +538,5 @@ func lifeBaseline(c *LifeConfig) {
 	c.DrainCountsOutletDeath = false
 	c.TokenRowsPayLife = false
 	c.FoodKeptAsFuel = false
+	c.LethalSaveKeepsLife = false
 }
