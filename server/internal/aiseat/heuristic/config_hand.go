@@ -259,6 +259,12 @@ type HandConfig struct {
 	// the loot can throw away the creature the bot could have cast first.
 	// On in DefaultConfig; off in BaselineConfig.
 	CastBeforeLoot bool
+	// LootSkipsDeclinedCasts counts a card as castable first, for
+	// CastBeforeLoot, only when one of its casts in the window is priced
+	// above passing (loot_declined_cast.go, #9994): Lord Windgrace's +2
+	// with only a held Heroic Intervention to discard. On in
+	// DefaultConfig; off in BaselineConfig.
+	LootSkipsDeclinedCasts bool
 	// DiscardKeepsHeldPick charges a spell's additional-cost discard of
 	// an instant removal card the window holds for an opponent's turn
 	// what its best held cast is worth, not its flat card value
@@ -622,6 +628,8 @@ func handDefaults(c *HandConfig) {
 	c.PriceOpponentDiscards = true
 	// #6788: cast before a loot, and a phase-out is not removal.
 	c.CastBeforeLoot = true
+	// #9994: and only a cast the bot would make is a cast first.
+	c.LootSkipsDeclinedCasts = true
 	// #7177: a held removal card is no free discard.
 	c.DiscardKeepsHeldPick = true
 	// #9120: nor the card this turn's hold-up keeps mana for.
@@ -740,6 +748,7 @@ func handBaseline(c *HandConfig) {
 	c.LandFloorCountsHand = false
 	c.LandWantCountsHand = false
 	c.CastBeforeLoot = false
+	c.LootSkipsDeclinedCasts = false
 	c.DiscardKeepsHeldPick = false
 	c.DiscardKeepsHeldUp = false
 	c.ReleaseBeforeCleanup = false
