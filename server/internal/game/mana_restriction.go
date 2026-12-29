@@ -859,6 +859,14 @@ type ManaSpendContext struct {
 	// click pays. A BUDGET input, read while the payment is planned and
 	// never stored, like targets.
 	lifeOwed int
+
+	// locked is the cast's LockedSources (#9973, tap105): the sources the
+	// caller asked the auto-tapper to leave alone, which stay untapped
+	// after the payment. An ORDERING input like targets: the held-card
+	// judge breaks a tie by what a held card could pay with them too
+	// (heldJudge.lockedPayable). Unexported, read while the payment is
+	// planned and never stored.
+	locked []uuid.UUID
 }
 
 // WithLifeOwed is the context with n more life owed by the payment's own
