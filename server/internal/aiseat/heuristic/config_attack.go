@@ -1339,6 +1339,14 @@ type AttackConfig struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-without:AttackReadsDefenderGrants`.
 	AttackReadsDefenderGrants bool
+	// AttackReadsCastPumps prices a blocker whose own trigger pumps it
+	// when its controller casts an instant (a you_cast row with a Pump,
+	// or prowess) as pumped once, times its controller's trigger
+	// doublers, when the controller has a card in hand and mana open
+	// (attack_cast_pump.go, #10067): Veyran, Voice of Duality. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:AttackReadsCastPumps`.
+	AttackReadsCastPumps bool
 }
 
 // attackDefaults sets the shipped values.
@@ -1675,6 +1683,8 @@ func attackDefaults(c *AttackConfig) {
 	c.AttackTrickSeenMax = 3
 	// #10066: a defender's Mother of Runes saves its blocker.
 	c.AttackReadsDefenderGrants = true
+	// #10067: a Veyran that magecraft pumps blocks as one.
+	c.AttackReadsCastPumps = true
 }
 
 // attackBaseline turns off what BaselineConfig leaves out.
@@ -1854,4 +1864,5 @@ func attackBaseline(c *AttackConfig) {
 	c.AttackTrickRisk = false
 	c.AttackTrickSeen = false
 	c.AttackReadsDefenderGrants = false
+	c.AttackReadsCastPumps = false
 }

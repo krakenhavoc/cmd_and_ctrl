@@ -1369,6 +1369,8 @@ func (p *Policy) attackValueOf(st *state, atk *protocol.CardView, def *SeatEval,
 	// the blocker, for a defender that holds one.
 	pumped := 0.0
 	for _, b := range blockers {
+		// #10067 (attack_cast_pump.go): its own cast trigger's pump.
+		b = p.castPumped(st, b, def)
 		gain := blockGain(b)
 		if gain > worst {
 			worst = gain
