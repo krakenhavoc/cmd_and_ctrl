@@ -229,6 +229,11 @@ func (p *Policy) payoffFirstSpend(st *state, moves []legal.Move, m legal.Move, l
 func (st *state) paysOnLandfall(cfg Config, c *protocol.CardView) bool {
 	found := false
 	for _, r := range c.AbilityRows {
+		if landfallCombatRow(cfg, &r) {
+			// #8300 (landfall_combat.go): Moraug's added combat.
+			found = true
+			continue
+		}
 		if r.Kind != "triggered" || r.Purpose == nil || !landfallRowRead(cfg, r.Purpose.LandfallPayoff) {
 			continue
 		}
