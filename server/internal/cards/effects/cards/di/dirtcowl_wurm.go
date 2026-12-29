@@ -23,10 +23,10 @@ func init() {
 		Name:         "Dirtcowl Wurm",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventZoneMove, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.LandPlaysOnly(effects.On(game.EventZoneMove, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return source != nil && effects.B20LandPlayed(ev, g) && g.IsOpponent(source.Controller, ev.Actor)
 			}, "Dirtcowl Wurm — put a +1/+1 counter on this creature",
-				effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1})),
+				effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1}))),
 		},
 	})
 }

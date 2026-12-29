@@ -32,14 +32,14 @@ func init() {
 		PrintedKeywords: []string{"flying", "trample"},
 		Replacements:    []game.ReplacementEffect{effects.SkipYourDrawStep()},
 		Triggered: []game.TriggeredAbility{
-			effects.TriggerWithPurpose(
+			effects.LandPlaysOnly(effects.TriggerWithPurpose(
 				effects.OnAny([]game.EventKind{game.EventZoneMove, game.EventCast},
 					func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 						return effects.B31YouPlayedALandOrCastASpell(ev, source, g)
 					},
 					"Infernal Sovereign — you draw a card and you lose 1 life",
 					effects.Do(effects.DrawCards{N: 1}, effects.GainLife{Amount: -1})),
-				game.Purpose{Draws: 1, DeathPayoff: true}),
+				game.Purpose{Draws: 1, DeathPayoff: true})),
 		},
 	})
 }

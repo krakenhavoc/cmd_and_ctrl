@@ -37,9 +37,9 @@ func init() {
 		PrintedKeywords: []string{"deathtouch"},
 		Triggered: []game.TriggeredAbility{
 			effects.AtYourEndStep("Prosper, Tome-Bound — exile the top card of your library; you may play it until the end of your next turn", effects.B20ExileTopUntilEndOfNextTurn),
-			effects.OnAny([]game.EventKind{game.EventCast, game.EventZoneMove}, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.LandPlaysOnly(effects.OnAny([]game.EventKind{game.EventCast, game.EventZoneMove}, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B20PlayedACardFromExile(ev, source, g)
-			}, "Prosper, Tome-Bound — create a Treasure", effects.Do(effects.CreateToken{Template: effects.TreasureToken(), N: 1})),
+			}, "Prosper, Tome-Bound — create a Treasure", effects.Do(effects.CreateToken{Template: effects.TreasureToken(), N: 1}))),
 		},
 	})
 }

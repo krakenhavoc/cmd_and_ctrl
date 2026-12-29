@@ -42,10 +42,10 @@ func init() {
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.EachPlayerExilesTopAndMayPlay(effects.NewContext(g, item), 1, g.UntilYourNextEndStepDuration(item.Controller), game.KeyedTail{})
 				}),
-			effects.Targeting(effects.OnAny([]game.EventKind{game.EventCast, game.EventZoneMove}, func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.LandPlaysOnly(effects.Targeting(effects.OnAny([]game.EventKind{game.EventCast, game.EventZoneMove}, func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.ACardWasPlayedFromExile(ev, g)
 			}, "Rocco, Street Chef — put a +1/+1 counter on target creature and create a Food", roccoCounterAndFood),
-				effects.TargetCreature("target creature")),
+				effects.TargetCreature("target creature"))),
 		},
 	})
 }

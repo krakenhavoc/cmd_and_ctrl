@@ -22,10 +22,10 @@ func init() {
 		Name:         "Burgeoning",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventZoneMove, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.LandPlaysOnly(effects.On(game.EventZoneMove, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return source != nil && effects.B20LandPlayed(ev, g) && g.IsOpponent(source.Controller, ev.Actor)
 			}, "Burgeoning — you may put a land card from your hand onto the battlefield",
-				effects.Do(effects.MayPutALandFromHand("Burgeoning"))),
+				effects.Do(effects.MayPutALandFromHand("Burgeoning")))),
 		},
 	})
 }

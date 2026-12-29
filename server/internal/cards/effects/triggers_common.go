@@ -983,6 +983,18 @@ func WhenYouGainLifeOnly(t game.TriggeredAbility) game.TriggeredAbility {
 	return t
 }
 
+// LandPlaysOnly declares that the zone moves the row t sees are only
+// lands being played (game.ZoneMoveWatch.LandPlaysOnly, trig154): its
+// AppliesTo matches no EventZoneMove without Played set, as B20LandPlayed
+// reads it. The trigger-order check then sets the row aside for a batch,
+// whose described steps never play a land.
+// TestLandPlaysOnlyRowsMatchOnlyLandPlays probes every catalog row that
+// declares it.
+func LandPlaysOnly(t game.TriggeredAbility) game.TriggeredAbility {
+	t.ZoneMoveWatch.LandPlaysOnly = true
+	return t
+}
+
 // CombatDamageOnly declares that the row t sees only combat damage
 // (game.DamageWatch.CombatOnly, #8177): its AppliesTo matches no
 // EventDealDamage without Combat set, as CombatDamageToPlayerBy and every
@@ -1580,7 +1592,8 @@ func YouPlayedACard(ev game.Event, source *game.Card, _ game.Characteristic, g *
 
 // WheneverYouPlayACard — "Whenever you play a card".
 func WheneverYouPlayACard(label string, effect Effect) game.TriggeredAbility {
-	return OnAny([]game.EventKind{game.EventCast, game.EventZoneMove}, YouPlayedACard, label, effect)
+	// Its zone moves are lands being played (trig154).
+	return LandPlaysOnly(OnAny([]game.EventKind{game.EventCast, game.EventZoneMove}, YouPlayedACard, label, effect))
 }
 
 // AtEachOpponentsUpkeep — "At the beginning of each opponent's
