@@ -350,6 +350,13 @@ type HandConfig struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-without:CleanupKeepsDangerAnswer`.
 	CleanupKeepsDangerAnswer bool
+	// DiscardKeepsLiveRemoval keeps, at a discard, a lasting removal
+	// spell the bot can cast now at a live target above every nonland
+	// card in hand three or more mana short (discard_far_removal.go,
+	// #9965). On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:DiscardKeepsLiveRemoval`, which price it by its
+	// mana value alone, as before.
+	DiscardKeepsLiveRemoval bool
 	// LeftoverDiscardCasts lets a cast whose only cost besides mana is a
 	// discard take LeftoverThreshold in a leftover window (ADR 0126 §5)
 	// when DiscardCostByCard already charges the discarded card in its
@@ -729,6 +736,7 @@ func handDefaults(c *HandConfig) {
 	c.CleanupPriceOnce = true
 	// #10021: and an answer it needs before its next turn.
 	c.CleanupKeepsDangerAnswer = true
+	c.DiscardKeepsLiveRemoval = true
 	// #6756.
 	c.LeftoverDiscardCasts = true
 	c.LeftoverSpareRockCasts = true
@@ -852,6 +860,7 @@ func handBaseline(c *HandConfig) {
 	c.CleanupKeepsAnswer = false
 	c.CleanupPriceOnce = false
 	c.CleanupKeepsDangerAnswer = false
+	c.DiscardKeepsLiveRemoval = false
 	c.LeftoverDiscardCasts = false
 	c.LeftoverSpareRockCasts = false
 	c.OrderDiscards = false
