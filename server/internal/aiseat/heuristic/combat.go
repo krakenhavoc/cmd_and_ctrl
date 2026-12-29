@@ -1295,10 +1295,14 @@ func (p *Policy) attackValueOf(st *state, atk *protocol.CardView, def *SeatEval,
 		}
 		free = len(blockers) - len(blockable)
 	}
+	// #10003 (attack_exchange_amps.go): who a block kills, with the
+	// damage amplifiers on both creatures.
+	amps := p.attackExchangeAmps(st, def.ID)
 	exposed := false
 	if free <= 0 && p.cfg.PriceOutnumberLoss {
 		for _, b := range blockers {
-			if bk, ak := st.soloExchange(atk, b, p.cfg.AttackStrikeOrder); bk && !ak {
+			ax, bx := amps.pair(st, atk, b)
+			if bk, ak := st.soloExchange(ax, bx, p.cfg.AttackStrikeOrder); bk && !ak {
 				exposed = true
 				break
 			} else if bk && p.tradeExposes(st, atk, b) {
@@ -1348,7 +1352,8 @@ func (p *Policy) attackValueOf(st *state, atk *protocol.CardView, def *SeatEval,
 	worst := 0.0
 	blockGain := func(b *protocol.CardView) float64 {
 		gain := 0.0
-		blockerKills, attackerKills := st.soloExchange(atk, b, p.cfg.AttackStrikeOrder)
+		ax, bx := amps.pair(st, atk, b)
+		blockerKills, attackerKills := st.soloExchange(ax, bx, p.cfg.AttackStrikeOrder)
 		// #10066 (attack_defender_grant.go): a grant the defender can
 		// give b after blocks saves it.
 		if attackerKills && p.defenderGrantSaves(st, def, atk, b) {

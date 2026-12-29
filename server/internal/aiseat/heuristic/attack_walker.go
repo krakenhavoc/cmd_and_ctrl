@@ -189,9 +189,18 @@ func (p *Policy) walkerLoyaltyValue(st *state, w *protocol.CardView, power, left
 func (p *Policy) walkerBestBlock(st *state, atk *protocol.CardView, blockers []*protocol.CardView, v, charge float64) float64 {
 	killed := max(st.w.CombatValue(atk), st.permanentValue(atk)) + p.commanderDeath(st, atk) + st.ownHeldValue(p.cfg, atk) - charge
 	worst := 0.0
+	// #10003 (attack_exchange_amps.go): who a block kills, with the damage
+	// amplifiers on both creatures, read for each blocker's controller.
+	amps := map[string]*exchangeAmps{}
 	for _, b := range blockers {
 		gain := v
-		blockerKills, attackerKills := st.soloExchange(atk, b, p.cfg.AttackStrikeOrder)
+		x, ok := amps[b.Controller]
+		if !ok {
+			x = p.attackExchangeAmps(st, b.Controller)
+			amps[b.Controller] = x
+		}
+		ax, bx := x.pair(st, atk, b)
+		blockerKills, attackerKills := st.soloExchange(ax, bx, p.cfg.AttackStrikeOrder)
 		if blockerKills {
 			gain += killed
 		}
