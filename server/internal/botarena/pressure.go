@@ -436,7 +436,15 @@ func (pw *pressureWatch) report(g *game.Game) *PressureReport {
 					}
 				}
 			case game.EventBecomesTarget:
+				// #10113: a change of targets another player chose
+				// (Deflecting Swat turning an opponent's Terminate on
+				// the caster's teammate) is the chooser's aim, not the
+				// controller's: TeamFire counts only the bot's own
+				// choices.
 				src, ok1 = seatOf(ev.Actor)
+				if ev.TargetChooser != uuid.Nil {
+					src, ok1 = seatOf(ev.TargetChooser)
+				}
 				dst, ok2 = controllerOf(ev.Target)
 				if ok1 && ok2 && src != dst {
 					pw.turn(seq).Targeted[src][dst]++
