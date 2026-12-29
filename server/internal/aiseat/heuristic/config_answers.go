@@ -1092,6 +1092,12 @@ type AnswerConfig struct {
 	// and counts it in the kill search (sweep_opponent_damage.go, #7655).
 	// Off in BaselineConfig.
 	PriceSweepOpponentDamage bool
+	// SweepEmperorBoardOnce counts the permanents a wipe takes from an
+	// emperor once, as a general's are, though ScoreEval counts the
+	// emperor's strength EmperorWeight times (sweep_emperor_board.go,
+	// #10064). Off (the baseline) a general's wipe traded its own team's
+	// board for half as much of the other emperor's.
+	SweepEmperorBoardOnce bool
 	// DestroyAnotherOnly reads "destroy another target" as a destroy and
 	// nothing else (destroy_targets.go, #3615 judged23), so
 	// PriceDestroyIndestructible drops an indestructible pick of Noxious
@@ -1603,6 +1609,8 @@ func answerDefaults(c *AnswerConfig) {
 	// #6764: Deflecting Swat's new target, Merrow Reejerey's tap.
 	c.PriceRedirectChoices = true
 	c.PriceSweepOpponentDamage = true
+	// #10064: an emperor's swept board counts once.
+	c.SweepEmperorBoardOnce = true
 	c.DestroyAnotherOnly = true
 	c.RemovalRowsHarmOwn = true
 	// #7611: a vigilant bounce-off goes at the planeswalker.
@@ -1927,6 +1935,7 @@ func answerBaseline(c *AnswerConfig) {
 	c.PriceVictimCards = false
 	c.PriceRedirectChoices = false
 	c.PriceSweepOpponentDamage = false
+	c.SweepEmperorBoardOnce = false
 	c.DestroyAnotherOnly = false
 	c.RemovalRowsHarmOwn = false
 	c.WalkerBounceOff = false
