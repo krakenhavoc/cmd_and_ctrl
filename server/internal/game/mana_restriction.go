@@ -867,6 +867,14 @@ type ManaSpendContext struct {
 	// an energy-paying mana source (Conversion Apparatus) never spends the
 	// energy the same click pays. A BUDGET input, like lifeOwed.
 	energyOwed int
+
+	// locked is the cast's LockedSources (#9973, tap105): the sources the
+	// caller asked the auto-tapper to leave alone, which stay untapped
+	// after the payment. An ORDERING input like targets: the held-card
+	// judge breaks a tie by what a held card could pay with them too
+	// (heldJudge.lockedPayable). Unexported, read while the payment is
+	// planned and never stored.
+	locked []uuid.UUID
 }
 
 // WithEnergyOwed is the context with n more energy owed by the payment's

@@ -28,10 +28,16 @@ func TestARunnerPaysAPlansFirstCastSoTheNextStaysCastable(t *testing.T) {
 	if i < 0 || j < i {
 		t.Errorf("the bot cast %v, want Kinjalli's Sunwing and then Wayta", got)
 	}
+	// tap105 (#9973): with PlanCastKeepsNext off, the reserve is the held
+	// Courageous Resolve's, and the auto-tapper's held-card judge now
+	// breaks the tie between its splits by what a held card could pay
+	// with the locked sources too: a Mountain stays for Wayta's {R}.
+	// Before it, the bot cast Sunwing and never Wayta here.
 	off := on
 	off.PlanCastKeepsNext = false
-	if got := planKeepTurn(t, off); !slices.Contains(got, sunwing) || slices.Contains(got, wayta) {
-		t.Errorf("with PlanCastKeepsNext off the bot cast %v; this board no longer shows the problem", got)
+	got = planKeepTurn(t, off)
+	if i, j := slices.Index(got, sunwing), slices.Index(got, wayta); i < 0 || j < i {
+		t.Errorf("with PlanCastKeepsNext off the bot cast %v, want Kinjalli's Sunwing and then Wayta", got)
 	}
 }
 
