@@ -391,6 +391,14 @@ type SaveConfig struct {
 	// `heuristic-without:OwnFlickerSaves`) Ephemerate under Path to
 	// Exile keeps the flat own-permanent price and is never cast.
 	OwnFlickerSaves bool
+	// FlickerFightSaves, with OwnFlickerSaves, prices a flicker of an
+	// opponent's creature that an opposing fight on the stack has picked
+	// as its fighter with the save of the creature of the bot's team it
+	// would fight (flicker_fight_save.go, #10044): the fight does nothing
+	// (CR 701.14b). Off (the baseline and
+	// `heuristic-without:FlickerFightSaves`) Eldrazi Displacer flickers
+	// the victim, which loses its counters, over the fighter.
+	FlickerFightSaves bool
 	// BlinkSurvivesTargetsOnly prices a `survive` row that exiles its
 	// own source and returns it at once (SurviveBlinksSelf: Aethergeode
 	// Miner) by what it does: a new object (CR 400.7) that an item
@@ -509,6 +517,7 @@ func saveDefaults(c *SaveConfig) {
 	c.GiftPicksSaveNothing = true
 	// #8027: a flicker of its own creature saves it from removal.
 	c.OwnFlickerSaves = true
+	c.FlickerFightSaves = true
 	// #8241: a blink of its own source doesn't outlast a sweep.
 	c.BlinkSurvivesTargetsOnly = true
 	c.FatefulHourSaves = true
@@ -567,6 +576,7 @@ func saveBaseline(c *SaveConfig) {
 	c.CombatReadsPrevention = false
 	c.GiftPicksSaveNothing = false
 	c.OwnFlickerSaves = false
+	c.FlickerFightSaves = false
 	c.BlinkSurvivesTargetsOnly = false
 	c.FatefulHourSaves = false
 }

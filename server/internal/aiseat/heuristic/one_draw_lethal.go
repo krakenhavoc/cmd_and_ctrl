@@ -182,11 +182,9 @@ func (st *state) oneDrawLethalChance(seat string, gap, attackers int) (chance fl
 	return 1 - math.Pow(1-d, float64(n)), oneDrawReach
 }
 
-// oneDrawSwing is opposing seat's next all-in swing at the bot, with and
-// without the creatures in gone, and how many creatures make it, as
-// commanderMakesSwingLethal counts it.
-func (st *state) oneDrawSwing(seat string, gone map[string]bool) (with, without, attackers int) {
-	var theirs, left, mine []*protocol.CardView
+// oneDrawSides is the bot's creatures and opposing seat's that could
+// swing at it next turn: theirs, and left, theirs outside gone.
+func (st *state) oneDrawSides(seat string, gone map[string]bool) (theirs, left, mine []*protocol.CardView) {
 	for i := range st.view.Battlefield.Cards {
 		x := &st.view.Battlefield.Cards[i]
 		if !isCreature(x) {
@@ -202,15 +200,20 @@ func (st *state) oneDrawSwing(seat string, gone map[string]bool) (with, without,
 			}
 		}
 	}
+	return theirs, left, mine
+}
+
+// oneDrawWithout is opposing seat's next all-in swing at the bot without
+// the creatures in gone, as commanderMakesSwingLethal counts it: 0 when
+// seat has no creature to swing.
+func (st *state) oneDrawWithout(seat string, gone map[string]bool) int {
+	theirs, left, mine := st.oneDrawSides(seat, gone)
 	if len(theirs) == 0 {
-		return 0, 0, 0
+		return 0
 	}
-	theirs = st.grownTeam(seat, theirs)
 	left = st.grownTeam(seat, left, gone)
-	tokens := st.attackTokensOf(seat, st.me)
-	theirs = append(theirs, tokens...)
 	if len(left) > 0 {
-		for _, t := range tokens {
+		for _, t := range st.attackTokensOf(seat, st.me) {
 			keep := true
 			for id := range gone {
 				if strings.HasPrefix(t.InstanceID, "attack-token:"+id+":") {
@@ -222,7 +225,7 @@ func (st *state) oneDrawSwing(seat string, gone map[string]bool) (with, without,
 			}
 		}
 	}
-	return crackBackPower(st, theirs, mine), crackBackPower(st, left, mine), len(theirs)
+	return crackBackPower(st, left, mine)
 }
 
 // oneDrawLethalFloor is the least removal of opposing creature c is
@@ -242,12 +245,17 @@ func (st *state) oneDrawLethalFloor(cfg Config, c *protocol.CardView) float64 {
 	if life <= 0 || (st.myEval != nil && (st.myEval.CantLoseLife || st.myEval.NoDamage)) {
 		return 0
 	}
-	with, without, attackers := st.oneDrawSwing(seat, map[string]bool{c.InstanceID: true})
-	if with <= without {
+	// The swing with c is the same for every creature of seat's, so it
+	// is kept (one_draw_swing_memo.go); the one without c is asked only
+	// where the answer can still be more than 0.
+	with, attackers := st.oneDrawWith(seat)
+	if with <= 0 {
 		return 0
 	}
+	gone := map[string]bool{c.InstanceID: true}
 	if with >= life {
-		if without >= life {
+		without := st.oneDrawWithout(seat, gone)
+		if with <= without || without >= life {
 			// Lethal without it too: its removal saves nothing.
 			return 0
 		}
@@ -258,7 +266,8 @@ func (st *state) oneDrawLethalFloor(cfg Config, c *protocol.CardView) float64 {
 	if chance <= 0 {
 		return 0
 	}
-	if life-without <= reach {
+	without := st.oneDrawWithout(seat, gone)
+	if with <= without || life-without <= reach {
 		// Without c, the same card still finishes the bot.
 		return 0
 	}

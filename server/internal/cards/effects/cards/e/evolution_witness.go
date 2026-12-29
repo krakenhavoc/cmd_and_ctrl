@@ -32,9 +32,9 @@ func init() {
 			Effect:  effects.AdaptTwo,
 		}},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.On(game.EventCounterPlaced, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.Targeting(effects.CountersOnSelfOnly(effects.On(game.EventCounterPlaced, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return ev.Target == source.InstanceID && effects.B33CountersPlacedDelta(ev, game.CounterPlusOne, g) > 0
-			}, label, effects.ReturnTargetGraveyardCardToHand), effects.TargetCardInGraveyard("target permanent card from your graveyard", effects.Permanent(), effects.YouOwn())),
+			}, label, effects.ReturnTargetGraveyardCardToHand)), effects.TargetCardInGraveyard("target permanent card from your graveyard", effects.Permanent(), effects.YouOwn())),
 		},
 	})
 }

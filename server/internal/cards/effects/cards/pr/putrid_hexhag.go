@@ -36,9 +36,9 @@ func init() {
 			Text: "When this creature dies, you lose 2 life.",
 		}},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.On(game.EventCounterPlaced, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.Targeting(effects.CountersOnSelfOnly(effects.On(game.EventCounterPlaced, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return source != nil && ev.Target == source.InstanceID && effects.B33CountersPlacedDelta(ev, ev.Label, g) > 0
-			}, label, effects.Do(effects.PerpetuallyModify{Target: 0, Mods: []game.Mod{game.GrantAbilitiesMod(putridHexhagGrant)}})),
+			}, label, effects.Do(effects.PerpetuallyModify{Target: 0, Mods: []game.Mod{game.GrantAbilitiesMod(putridHexhagGrant)}}))),
 				effects.TargetCreature("target creature an opponent controls", effects.OpponentControls())),
 		},
 	})

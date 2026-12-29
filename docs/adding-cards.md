@@ -3693,7 +3693,11 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   a batch that puts counters only on other permanents
   ([#8208](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8208)), so its
   `AppliesTo` must match no counter put on another permanent
-  (`TestCountersOnSelfRowsMatchOnlyTheirFilter`).
+  (`TestCountersOnSelfRowsMatchOnlyTheirFilter`). A closure that sees
+  only counters put on or removed from its own object (Benthic Biomancer,
+  vanishing's last-counter row) is wrapped in `effects.CountersOnSelfOnly`;
+  `WheneverACounterIsPutOnThis` and its removal twin declare it already
+  (`TestUndeclaredCounterRowsAreNotSelfOnly` fails on one left out).
   "At the beginning of your first main phase" fires
   `game.FiresYourFirstMain`, and such a row may say what it costs with
   `ControllerLosesLife`: Black Market Connections declares all three of its
@@ -18285,12 +18289,17 @@ suspected creature has menace and can't block, and the engine applies both
 amendment 2026-10-08). A card file only says who gets suspected:
 
 ```go
-Suspect{Target: item.SourceCardID}.Apply(ctx)            // "suspect it" (Barbed Servitor, Person of Interest)
+Do(SuspectThis{})                                         // "suspect it" (Barbed Servitor, Person of Interest), footprinted
+Suspect{Target: item.SourceCardID}.Apply(ctx)            // the same, inside a hand-written effect
 Targeting(WhenThisEnters("…", SuspectEachLegalTarget),
     UpToOneTargetCreature("up to one target creature you control", YouControl()))  // "suspect up to one target creature"
 Unsuspect{Target: id}.Apply(ctx)                          // "it's no longer suspected"
 UnsuspectAll{Match: And(Creature(), OpponentControls())}  // "all suspected creatures are no longer suspected"
 ```
+
+A trigger that only suspects its own source, alone or with other footprinted
+steps, writes `Do(SuspectThis{}, …)`: it declares the source write
+`ThisKeywordsUntilEOT` does, so the trigger-order check can compare it (#10049).
 
 `Suspected()` and `NotSuspected()` are target predicates ("target suspected
 creature you control" is `Suspected(), YouControl()`), `SacrificeASuspectedCreature()`

@@ -35,9 +35,9 @@ func init() {
 		Grants: []effects.AbilityGrant{{
 			Key: key,
 			Triggered: []game.TriggeredAbility{
-				effects.On(game.EventCounterPlaced, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
+				effects.CountersOnSelfOnly(effects.On(game.EventCounterPlaced, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
 					return effects.GapB50CountersPlacedOnThis(ev, source, lki, g) && !effects.B11TriggeredThisTurn(g, source.InstanceID, label)
-				}, label, effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1})),
+				}, label, effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1}))),
 			},
 			Text: text,
 		}},

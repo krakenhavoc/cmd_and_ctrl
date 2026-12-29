@@ -162,6 +162,14 @@ type GeneralConfig struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-without:TeamLosses`.
 	TeamLosses bool
+	// TapsSpareTeammate, with TapStopsAttackers, reads a tap-only row's
+	// pick of the teammate's permanent as one of the bot's own (#10044,
+	// tap_stops.go): it stops nothing, so it is refused. Off, Drowner of
+	// Hope tapped the teammate's Valgavoth before the team's combat at
+	// the price of tapping an opponent's creature. On in DefaultConfig;
+	// off in BaselineConfig and the arena's
+	// `heuristic-without:TapsSpareTeammate`.
+	TapsSpareTeammate bool
 	// TeamTriggerLosses, with TeamLosses, carries it to the bot's own
 	// triggers and to the enters removal a cast is credited with
 	// (team_trigger_losses.go, #8643): a destroy, exile or stun trigger's
@@ -797,6 +805,8 @@ func generalDefaults(c *GeneralConfig) {
 	c.EmperorDeployByNeed = true
 	// data119: and the teammate's losses are the bot's.
 	c.TeamLosses = true
+	// #10044: and a tap-only row spares the teammate's permanents.
+	c.TapsSpareTeammate = true
 	// #8643: and so are those its own triggers cause.
 	c.TeamTriggerLosses = true
 	// #8814: and a mass goad sends the attacks at the bot's team.
@@ -938,6 +948,7 @@ func generalBaseline(c *GeneralConfig) {
 	c.StarSparesAllies = false
 	c.EmperorDeployByNeed = false
 	c.TeamLosses = false
+	c.TapsSpareTeammate = false
 	c.TeamTriggerLosses = false
 	c.TeamMassGoad = false
 	c.TeamEachLoss = false

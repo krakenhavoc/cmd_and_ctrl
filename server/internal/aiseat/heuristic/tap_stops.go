@@ -77,10 +77,15 @@ func (p *Policy) tapStopsSkip(st *state, src *protocol.CardView, cp activatePara
 	return skip
 }
 
-// tapsOwn reports whether a pick is a permanent the bot controls.
+// tapsOwn reports whether a pick is a permanent the bot controls, or,
+// with Config.TapsSpareTeammate (#10044), one its teammate controls. At
+// Two-Headed Giant, seed 15820902 turn 8, Drowner of Hope sacrificed a
+// Scion to tap the teammate's Valgavoth in the team's own precombat main
+// phase, at +0.20, the price of tapping an opponent's creature: the team
+// lost the attack. In the other team's turn it is a blocker lost.
 func (st *state) tapsOwn(targets []targetRef) bool {
 	for _, t := range targets {
-		if c := st.bf[t.ID]; t.Kind != "player" && c != nil && c.Controller == st.me {
+		if c := st.bf[t.ID]; t.Kind != "player" && c != nil && (c.Controller == st.me || st.tapsMates && st.mate(c.Controller)) {
 			return true
 		}
 	}
