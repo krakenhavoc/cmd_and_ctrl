@@ -7657,7 +7657,7 @@ Visions asked its controller to order its own damage and extra draw on every dra
 
 **Back-out.** Returning nil from `inducedDrawItemsLocked` brings the prompts back.
 
-## Amendment 2026-12-28 (hundred and twenty-ninth) — a "When this dies" row of a permanent the batch writes, read as an item of the batch (#9121) · Accepted · S75
+## Amendment 2026-12-28 (hundred and thirty-second) — a "When this dies" row of a permanent the batch writes, read as an item of the batch (#9121) · Accepted · S75
 
 The hundred and twenty-seventh amendment described blitz's end-step sacrifice, but a blitz batch still asked: the
 blitzed creature's own granted "When this creature dies, draw a card" (CR 702.152a) watches that sacrifice, and the
@@ -8361,7 +8361,7 @@ steps were closures, and its row builds its clause from the upkeep's player (`Ta
 
 **Back-out.** Restoring the two closures in Persistent Constrictor's file brings the prompts back.
 
-## Amendment 2026-12-28 (hundred and thirtieth) — afflict's "defending player loses N life", and Rafiq's double strike for a lone attacker (#8693) · Accepted · S75
+## Amendment 2026-12-28 (hundred and thirty-third) — afflict's "defending player loses N life", and Rafiq's double strike for a lone attacker (#8693) · Accepted · S75
 
 #8693 lists the combat rows the trig97 audit found still undescribed after #8683. One of them is afflict (CR 702.130a,
 "Whenever this creature becomes blocked, defending player loses N life": Frontline Devastator, and Vedalken Ghoul's
