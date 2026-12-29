@@ -24,10 +24,10 @@ func init() {
 		Name:         "Fuming Effigy",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.TriggerWithPurpose(effects.OncePerBatch(effects.OnAny(effects.LeftGraveyardEvents, effects.WhenCardsLeaveYourGraveyard,
+			effects.GraveyardMovesOnly(effects.TriggerWithPurpose(effects.OncePerBatch(effects.OnAny(effects.LeftGraveyardEvents, effects.WhenCardsLeaveYourGraveyard,
 				"Fuming Effigy — 1 damage to each opponent",
 				effects.Do(effects.DamageEachOpponent{N: 1}))),
-				game.Purpose{GraveyardLeavePayoff: &game.GraveyardLeavePayoff{OncePerBatch: true, DamageEachOpponent: 1}}),
+				game.Purpose{GraveyardLeavePayoff: &game.GraveyardLeavePayoff{OncePerBatch: true, DamageEachOpponent: 1}})),
 		},
 	})
 }

@@ -28,9 +28,9 @@ func init() {
 		Name:         "Tormod, the Desecrator",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.OncePerBatch(effects.OnAny([]game.EventKind{game.EventZoneMove, game.EventCast}, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.GraveyardMovesOnly(effects.OncePerBatch(effects.OnAny([]game.EventKind{game.EventZoneMove, game.EventCast}, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.CardLeftYourGraveyard(ev, source, g)
-			}, b34TormodLabel, effects.Do(effects.CreateTokenAdvanced{Spec: effects.Token(effects.BlackZombieToken()).EntersTapped(), N: 1}))),
+			}, b34TormodLabel, effects.Do(effects.CreateTokenAdvanced{Spec: effects.Token(effects.BlackZombieToken()).EntersTapped(), N: 1})))),
 		},
 	})
 }

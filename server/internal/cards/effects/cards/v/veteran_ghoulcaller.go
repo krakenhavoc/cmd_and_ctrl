@@ -40,7 +40,7 @@ func init() {
 		Name:            "Veteran Ghoulcaller",
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"menace"},
-		Triggered:       []game.TriggeredAbility{dup},
+		Triggered:       []game.TriggeredAbility{effects.GraveyardMovesOnly(dup)},
 	})
 }
 

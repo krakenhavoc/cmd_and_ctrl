@@ -27,13 +27,13 @@ func init() {
 		Name:         "Defiled Crypt // Cadaver Lab",
 		Completeness: effects.CompletenessFull,
 		Left: effects.Door{Triggered: []game.TriggeredAbility{
-			effects.OncePerBatch(effects.OnAny([]game.EventKind{game.EventZoneMove, game.EventCast},
+			effects.GraveyardMovesOnly(effects.OncePerBatch(effects.OnAny([]game.EventKind{game.EventZoneMove, game.EventCast},
 				func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
 					return effects.CardLeftYourGraveyard(ev, source, g) && effects.CuratorFirstThisTurn(crypt)(ev, source, lki, g)
 				}, crypt, effects.Do(effects.CreateToken{Template: game.Card{
 					Name: "Horror", TypeLine: "Token Enchantment Creature — Horror",
 					Power: 2, Toughness: 2, Colors: []string{"B"},
-				}, N: 1}))),
+				}, N: 1})))),
 		}},
 		Right: effects.Door{Triggered: []game.TriggeredAbility{
 			effects.Targeting(

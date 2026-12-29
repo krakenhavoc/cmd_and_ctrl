@@ -50,10 +50,10 @@ func init() {
 			effects.CountersPerDelved(game.CounterPlusOne, effects.B08IsInstantOrSorceryCard),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.OnAny([]game.EventKind{game.EventZoneMove, game.EventCast},
+			effects.GraveyardMovesOnly(effects.OnAny([]game.EventKind{game.EventZoneMove, game.EventCast},
 				murktideInstantOrSorceryLeftYourGraveyard,
 				"Murktide Regent — put a +1/+1 counter on this creature",
-				effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1})),
+				effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1}))),
 		},
 	})
 }

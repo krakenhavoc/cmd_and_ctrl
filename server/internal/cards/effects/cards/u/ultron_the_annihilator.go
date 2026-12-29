@@ -33,8 +33,8 @@ func init() {
 			effects.TriggerWithPurpose(effects.WhenThisEntersOrAttacks("Ultron the Annihilator — create a 2/2 Robot Villain artifact creature token",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("2/2 colorless Robot Villain artifact"), N: 1})),
 				game.Purpose{Fires: game.FiresSelfAttacks, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 2, CreatureTokenToughness: 2}),
-			effects.WhenAnotherArtifactIsPutIntoYourGraveyard("Ultron the Annihilator — each opponent loses 1 life",
-				effects.Do(effects.EachOpponentLosesLife{N: 1})),
+			effects.GraveyardMovesOnly(effects.WhenAnotherArtifactIsPutIntoYourGraveyard("Ultron the Annihilator — each opponent loses 1 life",
+				effects.Do(effects.EachOpponentLosesLife{N: 1}))),
 		},
 	})
 }

@@ -39,12 +39,12 @@ func init() {
 			},
 		}},
 		Triggered: []game.TriggeredAbility{
-			effects.OncePerBatch(effects.OnAny(effects.LibraryToGraveyardKinds, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.GraveyardMovesOnly(effects.OncePerBatch(effects.OnAny(effects.LibraryToGraveyardKinds, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.CardPutIntoYourGraveyardFromYourLibrary(ev, source, g, func(game.Card) bool { return true })
 			}, "Zimone the Calculating — becomes prepared",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.BecomePrepared{Target: item.SourceCardID}.Apply(effects.NewContext(g, item))
-				})),
+				}))),
 		},
 	})
 	effects.Register(effects.Spec{

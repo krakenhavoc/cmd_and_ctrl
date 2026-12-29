@@ -61,7 +61,7 @@ func init() {
 			},
 		}},
 		Triggered: []game.TriggeredAbility{
-			effects.OnAny(effects.GraveyardArrivalKinds, effects.CreatureCardsToYourGraveyard.When(),
+			effects.GraveyardMovesOnly(effects.OnAny(effects.GraveyardArrivalKinds, effects.CreatureCardsToYourGraveyard.When(),
 				"Soulcipher Board — remove an omen counter; if it has none, transform it",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
@@ -72,7 +72,7 @@ func init() {
 						return effects.TransformThis{}.Apply(ctx)
 					}
 					return nil
-				}),
+				})),
 		},
 	})
 	effects.Register(effects.Spec{

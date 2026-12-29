@@ -27,8 +27,8 @@ func init() {
 		Name:         "Fang, Fearless l'Cie",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.TriggersOnlyOnceEachTurn(effects.OncePerBatch(effects.OnAny(effects.LeftGraveyardEvents, effects.WhenCardsLeaveYourGraveyard,
-				"Fang, Fearless l'Cie — you draw a card and you lose 1 life", effects.B36DrawAndLoseOne))),
+			effects.GraveyardMovesOnly(effects.TriggersOnlyOnceEachTurn(effects.OncePerBatch(effects.OnAny(effects.LeftGraveyardEvents, effects.WhenCardsLeaveYourGraveyard,
+				"Fang, Fearless l'Cie — you draw a card and you lose 1 life", effects.B36DrawAndLoseOne)))),
 		},
 	})
 }

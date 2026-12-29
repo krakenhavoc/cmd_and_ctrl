@@ -28,12 +28,12 @@ func init() {
 		Name:         "Dredger's Insight",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.OncePerBatch(effects.OnAny(effects.LeftGraveyardEvents,
+			effects.GraveyardMovesOnly(effects.OncePerBatch(effects.OnAny(effects.LeftGraveyardEvents,
 				func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					return effects.ArtifactOrCreatureCardLeftYourGraveyard(ev, source, g)
 				},
 				"Dredger's Insight — you gain 1 life",
-				effects.Do(effects.GainLife{Amount: 1}))),
+				effects.Do(effects.GainLife{Amount: 1})))),
 			effects.WhenThisEnters("Dredger's Insight — mill four cards, then you may put an artifact, creature, or land card from among them into your hand",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)

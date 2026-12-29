@@ -26,8 +26,8 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"menace"},
 		Triggered: []game.TriggeredAbility{
-			effects.WhenAnotherArtifactIsPutIntoYourGraveyard("Ultron's Auxiliary — put a +1/+1 counter on it",
-				effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1})),
+			effects.GraveyardMovesOnly(effects.WhenAnotherArtifactIsPutIntoYourGraveyard("Ultron's Auxiliary — put a +1/+1 counter on it",
+				effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1}))),
 		},
 	})
 }

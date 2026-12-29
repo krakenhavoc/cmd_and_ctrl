@@ -26,10 +26,10 @@ func init() {
 		Name:         "Grim Reaper's Scythe",
 		Completeness: CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			OncePerBatch(OnAny(LeftGraveyardEvents, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			GraveyardMovesOnly(OncePerBatch(OnAny(LeftGraveyardEvents, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return CreatureCardLeftYourGraveyard(ev, source, g)
 			}, "Grim Reaper's Scythe — create a 2/2 black Zombie",
-				Do(CreateToken{Template: BlackZombieToken(), N: 1}))),
+				Do(CreateToken{Template: BlackZombieToken(), N: 1})))),
 		},
 		Activated: []ActivatedAbility{{
 			Label:        "{3}{B}, {T}, Sacrifice two creatures: Return target creature card from your graveyard to the battlefield with a finality counter on it. Activate only as a sorcery.",

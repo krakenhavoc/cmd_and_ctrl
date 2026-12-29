@@ -23,9 +23,9 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{Scry: 1},
 		Triggered: []game.TriggeredAbility{
-			effects.OncePerBatch(effects.OnAny(effects.LeftGraveyardEvents, effects.WhenCardsLeaveYourGraveyard,
+			effects.GraveyardMovesOnly(effects.OncePerBatch(effects.OnAny(effects.LeftGraveyardEvents, effects.WhenCardsLeaveYourGraveyard,
 				"Stonebound Mentor — scry 1",
-				effects.Do(effects.Scry{N: 1}))),
+				effects.Do(effects.Scry{N: 1})))),
 		},
 	})
 }

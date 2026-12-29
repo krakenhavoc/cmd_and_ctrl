@@ -20,7 +20,7 @@ func init() {
 		Name:         "Planar Void",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.OnAny([]game.EventKind{game.EventZoneMove, game.EventDiscardCard, game.EventMill, game.EventCounterSpell},
+			effects.GraveyardMovesOnly(effects.OnAny([]game.EventKind{game.EventZoneMove, game.EventDiscardCard, game.EventMill, game.EventCounterSpell},
 				func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					return ev.CardID != source.InstanceID && effects.OldB720CardPutIntoAGraveyard(ev, g)
 				}, "Planar Void — exile that card", func(g *game.Game, item *game.StackItem) error {
@@ -33,7 +33,7 @@ func init() {
 						return nil
 					}
 					return effects.ExileTarget{Target: id}.Apply(effects.NewContext(g, item))
-				}),
+				})),
 		},
 	})
 }

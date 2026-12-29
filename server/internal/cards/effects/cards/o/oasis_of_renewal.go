@@ -38,8 +38,8 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{Tutors: 2},
 		Triggered: []game.TriggeredAbility{
-			ability(true, "Oasis of Renewal — seek a land card"),
-			ability(false, "Oasis of Renewal — seek a nonland card"),
+			effects.GraveyardMovesOnly(ability(true, "Oasis of Renewal — seek a land card")),
+			effects.GraveyardMovesOnly(ability(false, "Oasis of Renewal — seek a nonland card")),
 		},
 	})
 }

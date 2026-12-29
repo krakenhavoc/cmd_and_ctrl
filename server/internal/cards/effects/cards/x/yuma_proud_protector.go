@@ -36,10 +36,10 @@ func init() {
 					return effects.MaySacrificeOne(g, item, "Yuma, Proud Protector — sacrifice a land to draw a card?",
 						effects.Land(), false, cmdr2S14YumaSacrificed)
 				}), game.SacrificePayoff{Draws: 1, Of: game.SacrificeOfLand}),
-			effects.TriggerWithPurpose(effects.OnAny(effects.Cmdr2S14GraveyardEvents, effects.Cmdr2S14DesertCardToYourGraveyard,
+			effects.GraveyardMovesOnly(effects.TriggerWithPurpose(effects.OnAny(effects.Cmdr2S14GraveyardEvents, effects.Cmdr2S14DesertCardToYourGraveyard,
 				"Yuma, Proud Protector — create a 4/2 green Plant Warrior creature token with reach",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("4/2 green Plant Warrior with reach"), N: 1})),
-				game.Purpose{Fires: game.FiresYourCardBinned, FiresSubtype: "Desert", Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 4, CreatureTokenToughness: 2, CreatureTokenKeywords: "reach"}),
+				game.Purpose{Fires: game.FiresYourCardBinned, FiresSubtype: "Desert", Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 4, CreatureTokenToughness: 2, CreatureTokenKeywords: "reach"})),
 		},
 	})
 }

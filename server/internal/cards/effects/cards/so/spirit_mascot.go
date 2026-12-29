@@ -26,9 +26,9 @@ func init() {
 		Name:         "Spirit Mascot",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.OncePerBatch(effects.OnAny(effects.LeftGraveyardEvents, effects.WhenCardsLeaveYourGraveyard,
+			effects.GraveyardMovesOnly(effects.OncePerBatch(effects.OnAny(effects.LeftGraveyardEvents, effects.WhenCardsLeaveYourGraveyard,
 				"Spirit Mascot — put a +1/+1 counter on it",
-				effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1}))),
+				effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1})))),
 		},
 	})
 }

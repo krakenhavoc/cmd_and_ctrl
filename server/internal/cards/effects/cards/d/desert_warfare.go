@@ -33,10 +33,10 @@ func init() {
 		Name:         "Desert Warfare",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.OnAny([]game.EventKind{game.EventSacrifice, game.EventDiscardCard, game.EventMill, game.EventZoneMove},
+			effects.GraveyardMovesOnly(effects.OnAny([]game.EventKind{game.EventSacrifice, game.EventDiscardCard, game.EventMill, game.EventZoneMove},
 				desertWarfareWhen,
 				"Desert Warfare — put that card onto the battlefield at the beginning of your next end step",
-				desertWarfareSchedule),
+				desertWarfareSchedule)),
 			desertWarfareCombat(),
 		},
 	})

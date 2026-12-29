@@ -35,12 +35,12 @@ func init() {
 						return effects.ExileTarget{Target: targets[0].ID}.Apply(ctx)
 					}),
 				effects.TargetCardInGraveyard("up to one target card from a graveyard").WithCount(0, 1)),
-			effects.OncePerBatch(effects.OnAny(effects.LeftGraveyardEvents, effects.WhenCardsLeaveYourGraveyard,
+			effects.GraveyardMovesOnly(effects.OncePerBatch(effects.OnAny(effects.LeftGraveyardEvents, effects.WhenCardsLeaveYourGraveyard,
 				"Sela, Tal Shiar Paradox — create a tapped 2/2 black Romulan",
 				effects.Do(effects.CreateTokenAdvanced{
 					Spec: effects.Token(effects.TokenCard("2/2 black Romulan")).EntersTapped(),
 					N:    1,
-				}))),
+				})))),
 		},
 	})
 }
