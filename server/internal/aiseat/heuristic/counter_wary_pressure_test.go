@@ -42,6 +42,11 @@ func pressureWipeWindow(t *testing.T, life, bodies, power int, on bool) string {
 	in := input(0, v, passMove(0), castMove(t, 0, wipe.InstanceID, "Cast Day of Judgment"))
 	cfg := heuristic.DefaultConfig()
 	cfg.CounterWaryWipeUnderPressure = on
+	if !on {
+		// #10016's CounterWaryReadsLethal also stands the wait down when
+		// the board swings for the bot's life, so the off arm needs both.
+		cfg.CounterWaryReadsLethal = false
+	}
 	d := decide(t, heuristic.NewWithConfig(cfg), in)
 	got := chose(t, in, d)
 	t.Logf("life %d, %d×%d/%d, switch %v: %q (%s)", life, bodies, power, power, on, got, d.Reason)
