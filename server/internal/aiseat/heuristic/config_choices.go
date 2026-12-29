@@ -20,6 +20,20 @@ type ChoiceConfig struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-switchpickflat`.
 	PriceSwitchPicks bool
+	// SwitchReadsPending prices a switch pick at a creature that the
+	// bot's own switches already pending (on the stack or in the trigger
+	// batch) leave switched as switching it back (switch_pick.go,
+	// #10014): two Inversion Behemoth triggers no longer cancel on one
+	// Behemoth. On in DefaultConfig; off in BaselineConfig and the
+	// arena's `heuristic-without:SwitchReadsPending`.
+	SwitchReadsPending bool
+	// SwitchReadsBlockers prices a switch that gains the bot's creature
+	// power for its attack as an idle one when an untapped opposing
+	// creature that could block it kills it at its new toughness
+	// (switch_pick.go, #10014). On in DefaultConfig; off in
+	// BaselineConfig and the arena's
+	// `heuristic-without:SwitchReadsBlockers`.
+	SwitchReadsBlockers bool
 	// PriceOpponentGifts prices a "target opponent" pick that hands the
 	// opponent something (a card, a token, life) as the gift it is, so it goes
 	// to the seat it helps least, not as harm to the seat the bot fears most
@@ -409,6 +423,10 @@ func choiceDefaults(c *ChoiceConfig) {
 	c.PickByOutcome = true
 	// #7295: a switch is priced by what it does to each creature.
 	c.PriceSwitchPicks = true
+	// #10014: and a second switch at the same creature undoes the first.
+	c.SwitchReadsPending = true
+	// #10014: and not into a blocker that kills it switched.
+	c.SwitchReadsBlockers = true
 	// #7148: a gift to a chosen opponent goes where it helps the bot's rivals
 	// least and pays the bot most.
 	c.PriceOpponentGifts = true
@@ -488,6 +506,8 @@ func choiceBaseline(c *ChoiceConfig) {
 	c.OwnSpellTakesPick = false
 	c.PickByOutcome = false
 	c.PriceSwitchPicks = false
+	c.SwitchReadsPending = false
+	c.SwitchReadsBlockers = false
 	c.PriceOpponentGifts = false
 	c.PlayerBulletHelpsPick = false
 	c.CursePicksLastingSeat = false
