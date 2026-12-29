@@ -1,6 +1,8 @@
 package heuristic
 
 import (
+	"sync"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
 )
@@ -33,16 +35,21 @@ func (p *Policy) DiscardPrice(in aiseat.Input) legal.DiscardOrder {
 	p.mu.Lock()
 	st := p.newState(in)
 	p.mu.Unlock()
-	// #8314 (cleanup_kept_hand.go): greedy elimination against the kept hand.
-	if order := p.keptHandOrder(st); order != nil {
-		return func(c legal.TargetCandidate) float64 {
-			if v, ok := order[c.ID.String()]; ok {
-				return v
-			}
-			return p.cleanupPrice(st, c.ID.String())
-		}
-	}
+	// #8314 (cleanup_kept_hand.go): greedy elimination against the kept
+	// hand. The runner asks for this order before every move it makes
+	// (aiseat's enumerationOrder), and only a discard reads it, so it is
+	// built on the first price asked for, not here (#10176): a hand two or
+	// more cards over its limit through a long main phase ran the whole
+	// elimination once per move.
+	var (
+		once  sync.Once
+		order map[string]float64
+	)
 	return func(c legal.TargetCandidate) float64 {
+		once.Do(func() { order = p.keptHandOrder(st) })
+		if v, ok := order[c.ID.String()]; ok {
+			return v
+		}
 		return p.cleanupPrice(st, c.ID.String())
 	}
 }
