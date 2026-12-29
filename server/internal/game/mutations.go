@@ -7171,6 +7171,10 @@ func (g *Game) leaveGameAsLocked(p *Player, d departure) bool {
 			poisonAt = n
 		}
 	}
+	// #10167: the life they leave on, negative included. The state-
+	// based actions sync a team's shared total before they read it, so
+	// at a Two-Headed Giant table this is the team's.
+	finalLife := p.Life
 	g.EmitEvent(Event{
 		Kind:         EventPlayerEliminated,
 		Actor:        p.ID,
@@ -7180,6 +7184,7 @@ func (g *Game) leaveGameAsLocked(p *Player, d departure) bool {
 		Label:        string(d.cause),
 		Amount:       asBegan,
 		PoisonLethal: poisonAt,
+		FinalLife:    &finalLife,
 		// The names the log keeps for what is about to go.
 		PublicNames: g.departingPublicNamesLocked(p),
 	})

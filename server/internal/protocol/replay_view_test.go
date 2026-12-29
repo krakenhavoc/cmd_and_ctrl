@@ -220,7 +220,7 @@ func init() {
 	for how, names := range map[string]string{
 		"public": "Seq Kind Turn Round Step Batch Seat TargetSeat LibrarySeat StackItemID Cause LookedAt OldZone NewZone " +
 			"Combat Converted CombatStep Unpaid PaperPaid PaperDeclared Sides Results Faces PlanarFace Call Wins Seats Votes " +
-			"RollID ActorIsHost CardIDs",
+			"RollID ActorIsHost CardIDs FinalLife",
 		"goes with the name":                 "CardID Target Amount Delta Choice Label Text",
 		"always dropped":                     "Source",
 		"the seat's own, by its seat number": "AutoAnswerKey",

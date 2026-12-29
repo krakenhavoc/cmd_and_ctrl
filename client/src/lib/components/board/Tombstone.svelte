@@ -47,6 +47,8 @@
     TOMBSTONE_DROP_MS,
     TOMBSTONE_FADE_MS,
     commanderLine,
+    finalLife,
+    formatLife,
     tombstoneCommanders,
   } from "../../elimination";
   import {
@@ -74,6 +76,9 @@
   );
   const name = $derived(seat.display_name ?? seat.name);
   const finalBoard = $derived(hasFinalBoard(seat));
+  // #10167: the life they ended on, negative included, whatever took
+  // them out; the team's at a Two-Headed Giant table.
+  const endedOn = $derived(finalLife(view, seat));
 
   // The commander line reads the seat's final board (#4547), so a stone
   // seen for the first time after the player left still names it.
@@ -205,6 +210,11 @@
       {#if commander}
         <span class="commander">{commander}</span>
       {/if}
+      {#if endedOn !== null}
+        <span class="final-life" class:below={endedOn < 0} data-final-life={endedOn}
+          >{L.finalLife(formatLife(endedOn))}</span
+        >
+      {/if}
       {#if finalBoard}
         <button
           type="button"
@@ -332,6 +342,24 @@
   }
   .compact .commander,
   .snug .commander {
+    font-size: 0.6rem;
+  }
+  /* #10167: the life they ended on, set in the mono numerals the life
+     chip uses; below zero in the damage red, since that is the overkill
+     the table dealt. */
+  .final-life {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--fg-muted);
+    white-space: nowrap;
+  }
+  .final-life.below {
+    color: var(--danger);
+  }
+  .compact .final-life,
+  .snug .final-life {
     font-size: 0.6rem;
   }
   /* #4912: the one control on the stone, so the one thing on it that

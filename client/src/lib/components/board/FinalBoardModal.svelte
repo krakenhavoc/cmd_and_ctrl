@@ -20,6 +20,7 @@
   import Icon from "../Icon.svelte";
   import ModalLayer from "../ModalLayer.svelte";
   import { L } from "../../labels";
+  import { formatLife } from "../../elimination";
   import {
     FINAL_ZONES,
     finalBattlefieldOrder,
@@ -32,10 +33,13 @@
 
   interface Props {
     seat: PlayerView;
+    // #10167: the life they ended on (elimination.ts finalLife), the
+    // team's at a Two-Headed Giant table; null to say none.
+    finalLife?: number | null;
     onClose: () => void;
   }
 
-  const { seat, onClose }: Props = $props();
+  const { seat, finalLife = null, onClose }: Props = $props();
 
   const name = $derived(seat.display_name || seat.name);
   const board = $derived(seat.final_board);
@@ -107,6 +111,13 @@
     <header class="fb-head">
       <h2>
         {name}<span class="sep">·</span><span class="zone">{L.finalBoard}</span>
+        {#if finalLife !== null}
+          <span class="sep">·</span><span
+            class="final-life"
+            class:below={finalLife < 0}
+            data-final-life={finalLife}>{L.finalLife(formatLife(finalLife))}</span
+          >
+        {/if}
       </h2>
       <button
         type="button"
@@ -183,6 +194,17 @@
     font-family: var(--font-mono);
     font-size: 11px;
     font-weight: 700;
+  }
+  /* #10167: the life they ended on; below zero in the damage red. */
+  .final-life {
+    color: var(--fg-muted);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .final-life.below {
+    color: var(--danger);
   }
   .close {
     width: 28px;

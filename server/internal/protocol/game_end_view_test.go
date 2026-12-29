@@ -126,7 +126,7 @@ func TestDrawOutcomeHasNoWinner(t *testing.T) {
 		t.Errorf("game_over lines %+v", over)
 	}
 	elim := logOfKind(v, LogEliminated)
-	if len(elim) != 2 || !strings.HasSuffix(elim[0].Text, "lost the game (0 or less life)") {
+	if len(elim) != 2 || !strings.HasSuffix(elim[0].Text, "lost the game at 0 life") {
 		t.Errorf("eliminated lines %+v", elim)
 	}
 }
