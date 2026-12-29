@@ -37,7 +37,10 @@ func init() {
 			}),
 			Key:     "Myr Retriever — return an artifact card to hand",
 			Purpose: game.Purpose{Targets: game.ForTargets(effects.ToHandTarget(0))}, // #6699
-			Effect:  effects.ReturnTargetedCardToHand,
+			// #10050: the row sees only its own death, so the trigger-order
+			// check sets it aside where nothing can kill it (#8572).
+			Dies:   true,
+			Effect: effects.ReturnTargetedCardToHand,
 		}},
 	})
 }

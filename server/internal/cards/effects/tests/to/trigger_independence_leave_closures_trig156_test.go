@@ -66,7 +66,7 @@ func tTrig156Covenant(t *testing.T, beside ...string) (why string, g *game.Game,
 }
 
 func TestCreatureDiesClosuresBesideANoncreatureLeavingDoNotAsk(t *testing.T) {
-	for _, name := range []string{"Blood Artist", "Morbid Opportunist", "Pitiless Plunderer", "Midnight Reaper", "Zulaport Cutthroat", "Falkenrath Noble", "Bastion of Remembrance", "Grave Pact", "Butcher of Malakir", "Vindictive Vampire"} {
+	for _, name := range []string{"Blood Artist", "Morbid Opportunist", "Pitiless Plunderer", "Midnight Reaper", "Zulaport Cutthroat", "Falkenrath Noble", "Bastion of Remembrance", "Grave Pact", "Butcher of Malakir", "Vindictive Vampire", "Lazotep Sliver", "Cemetery Puca", "Myr Retriever"} {
 		t.Run(name, func(t *testing.T) {
 			why, g, me := tTrig156Covenant(t, name)
 			if why != "" {
@@ -101,7 +101,7 @@ func TestAnUndeclaredLeaveClosureBesideANoncreatureLeavingStillAsks(t *testing.T
 
 // leaveWatchFloorTrig156 is how many catalog rows declared
 // LeaveWatch.Creature after #10050. It may only rise.
-const leaveWatchFloorTrig156 = 362
+const leaveWatchFloorTrig156 = 380
 
 const tribalTrig156 = "Zombie Mutant Elf Goblin Human Vampire Rat Soldier Berserker God Angel Spirit Orc Army Dwarf Merfolk Wizard Knight Dragon Demon Saproling Sliver Horror Ninja Villain Hero Cleric Warrior Rogue Phyrexian"
 
