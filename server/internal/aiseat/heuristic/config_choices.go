@@ -68,6 +68,30 @@ type ChoiceConfig struct {
 	// DefaultConfig; off in BaselineConfig and
 	// `heuristic-without:BeneficialOrdersOwnFirst`.
 	BeneficialOrdersOwnFirst bool
+	// HelpfulModesOrderOwnFirst does the same for a modal cast's clause
+	// whose bullet only gives its player something (legal.TargetCandidate.
+	// Helps, bot281): Prismari Command's Treasure, a Command's "target
+	// player draws". Every capped offer of Prismari Command's Treasure
+	// went to an opponent. On in DefaultConfig; off in BaselineConfig and
+	// `heuristic-without:HelpfulModesOrderOwnFirst`.
+	HelpfulModesOrderOwnFirst bool
+	// ModeDamageOrdersKills ranks, in the target order of a modal cast's
+	// damage bullet (legal.TargetCandidate.Damage, bot281), an opponent's
+	// creature the damage kills ahead of every player but one it kills,
+	// so the enumerator's cap keeps the kills: every "deals 2 damage to
+	// any target" of Kolaghan's and Prismari Command was offered at a
+	// face. On in DefaultConfig; off in BaselineConfig and
+	// `heuristic-without:ModeDamageOrdersKills`.
+	ModeDamageOrdersKills bool
+	// ModeProxyByManaPaid prices a modal instant's or sorcery's extra
+	// bullets bought with mana (entwine, escalate, spree) at the mana they
+	// cost, when the bullets declare nothing the policy prices
+	// (mode_paid_proxy.go, bot281): Promise of Power entwined for {4} more
+	// kept the proxy of its printed {2}{B}{B}{B}, tied with each bullet
+	// alone, and the tie cast "draw five" with nine lands up. Off (the
+	// baseline and `heuristic-without:ModeProxyByManaPaid`) the printed
+	// cost's proxy.
+	ModeProxyByManaPaid bool
 	// BeneficialClauseKeeps leaves a pick of the bot's own permanent in a
 	// cast's clause the card declares Beneficial out of PriceOwnRemoval's
 	// removal reading (beneficial_clause.go, #7818): Ruinous Intrusion's
@@ -348,6 +372,12 @@ func choiceDefaults(c *ChoiceConfig) {
 	c.OwnSeatLast = true
 	// #7854: a clause that helps its pick offers the bot's own first.
 	c.BeneficialOrdersOwnFirst = true
+	// bot281: so does a modal bullet that only gives its player something.
+	c.HelpfulModesOrderOwnFirst = true
+	// bot281: and a modal damage bullet offers the creatures it kills.
+	c.ModeDamageOrdersKills = true
+	// bot281: and extra bullets bought with mana are worth that mana.
+	c.ModeProxyByManaPaid = true
 	// #7818: a Beneficial clause's own pick is not removal.
 	c.BeneficialClauseKeeps = true
 	// #6572: a +1/+1 counter trigger goes on its own creature.
@@ -439,6 +469,9 @@ func choiceBaseline(c *ChoiceConfig) {
 	c.PriceTriggerTargets = false
 	c.OwnSeatLast = false
 	c.BeneficialOrdersOwnFirst = false
+	c.HelpfulModesOrderOwnFirst = false
+	c.ModeDamageOrdersKills = false
+	c.ModeProxyByManaPaid = false
 	c.BeneficialClauseKeeps = false
 	c.PriceBeneficialPicks = false
 	c.BeneficialLandsSkipCreatures = false

@@ -1944,7 +1944,11 @@ func gatherSourcesRaw(g *Game, controller uuid.UUID, excluded map[uuid.UUID]bool
 			// `tapped` bit). A Gold, an Eldrazi Spawn and Vivi's {0} get
 			// no trigger mana in the plan, as none fires in the pool.
 			if triggers && picked.TapCost {
+				start := len(out)
 				out = g.appendTriggeredTapSourceLocked(out, proto, slots, c, controller, priceProduction, printed)
+				// #9793: Wild Growth's {G} is the Aura's mana, which
+				// Imperiosaur can't spend.
+				g.dropUnqualifiedTriggerSlotsLocked(out[start:], wish.sourceOnly())
 				continue
 			}
 			out = appendTapSource(out, proto, slots)

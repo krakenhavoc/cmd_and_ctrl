@@ -185,6 +185,8 @@ func TestRootcastHelpsTheBotsOwnSide(t *testing.T) {
 			tb := newRootcastTable(t, seats)
 			off := heuristic.DefaultConfig()
 			off.BeneficialOrdersOwnFirst = false
+			// bot281: the Squirrel bullet's Tokens purpose would order it too.
+			off.HelpfulModesOrderOwnFirst = false
 			offers, pick, why := tb.decide(t, off)
 			for _, o := range offers {
 				if o.count(rootcastArtifactSac) < 3 && o.helps() {

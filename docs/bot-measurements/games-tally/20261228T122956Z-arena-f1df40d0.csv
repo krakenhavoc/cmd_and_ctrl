@@ -1,0 +1,2 @@
+date,tool,rev,table,seats,games,estimate,note
+2026-12-28T12:29:56Z,arena,feat/bot-r11-judged121-3@a7a706e1bcb5,commander,4,1,0,heuristic-without:GoadItemsNoThreat heuristic heuristic-without:GoadItemsNoThreat heuristic

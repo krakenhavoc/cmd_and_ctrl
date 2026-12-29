@@ -88,3 +88,22 @@ func TestNellyBorcasDrawBesidePuppetMasterUnderSmotheringTitheStillAsks(t *testi
 		t.Error("Nelly's draws beside Puppet Master's Treasure under Smothering Tithe did not ask")
 	}
 }
+
+// #9789: the attack trigger's pick declares a goad and a suspicion and
+// nothing else, so no reader counts the trigger as removal at it.
+func TestNellyBorcasAccuseDeclaresAGoad(t *testing.T) {
+	for _, r := range game.CatalogTriggers(nellyBorcaOracle) {
+		if r.Key != "Nelly Borca — suspect target creature, then goad all suspected creatures" {
+			continue
+		}
+		if r.Purpose.Targets == nil {
+			t.Fatal("the attack row declares no targets")
+		}
+		tg := *r.Purpose.Targets
+		if len(tg) != 1 || tg[0].Slot != 0 || !tg[0].Goads || tg[0].IsZero() {
+			t.Fatalf("targets %+v, want one goad entry on slot 0", tg)
+		}
+		return
+	}
+	t.Fatal("no attack row on Nelly Borca")
+}

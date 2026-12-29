@@ -36,6 +36,12 @@ type PlanConfig struct {
 	// baseline and the arena's `heuristic-notriggerorder`) takes the
 	// declared order, as before.
 	OrderTriggers bool
+	// StarTriggerOrder, at a Star table, resolves first the trigger that
+	// takes out a player whose leaving wins the bot the game and last one
+	// whose departure hands it to another seat (#9686, ADR 0252 §3), read
+	// from the prompt's takes_out. On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-without:StarTriggerOrder`.
+	StarTriggerOrder bool
 	// PlanKeepsSweeps keeps a declared sweep whole in the turn plan
 	// (plan_sweep.go, #6710): a creature the sweep would remove is cast
 	// after it, not before (Mulldrifter, then Damnation, killed the bot's
@@ -391,6 +397,8 @@ func planDefaults(c *PlanConfig) {
 	c.OneShotCastYields = true
 	// #6676: producers before what reads them.
 	c.OrderTriggers = true
+	// #9686: at a Star table, the winning hit first.
+	c.StarTriggerOrder = true
 	// #6710: a wipe before the bot's own bodies, and never deferred.
 	c.PlanKeepsSweeps = true
 	// #6722: and before a ramp body it would kill, when it is paid without it.
@@ -468,6 +476,7 @@ func planBaseline(c *PlanConfig) {
 	c.EquipBeforeEquipmentCast = false
 	c.OneShotCastYields = false
 	c.OrderTriggers = false
+	c.StarTriggerOrder = false
 	c.PlanKeepsSweeps = false
 	c.PlanSweepsPaidFirst = false
 	c.FreeBeforeHold = false

@@ -292,37 +292,85 @@ func (g *Game) sweepManaPoolLocked(p *Player) int {
 	lost := 0
 	inCombat := stepPhase[g.Turn.Step] == PhaseCombat
 	for _, t := range p.ManaPool {
-		if t.hasKeepUntilEndOfCombatMark() {
-			// "Until end of combat": kept while the new step is still in
-			// the combat phase, an ordinary token the moment it is not.
-			if inCombat {
-				kept = append(kept, t)
-				continue
-			}
-			t = t.withoutRider(ManaRiderKeepUntilEndOfCombat)
+		if out, ok := sweepToken(t, rules, endOfTurn, inCombat); ok {
+			kept = append(kept, out)
+			continue
 		}
-		if t.hasKeepMark() {
-			if !endOfTurn {
-				kept = append(kept, t)
-				continue
-			}
-			t = t.withoutKeepMark()
-		}
-		switch {
-		case rules.keeps(t.Color):
-			kept = append(kept, t)
-		case rules.convertTo != "":
-			t.Color = rules.convertTo
-			kept = append(kept, t)
-		default:
-			lost += t.N()
-		}
+		lost += t.N()
 	}
 	p.ManaPool = kept
 	// A sweep that only kept or converted emits no emptied event, but
 	// a conversion changes the colour counts a pool-reading static sees.
 	invalidateLayersForManaPoolLocked(g)
 	return lost
+}
+
+// sweepToken is one token's fate at a step boundary: the token as it
+// goes on (a mark expired, a colour converted) and true when it stays,
+// or false when it is lost. endOfTurn and inCombat describe the step
+// being entered. The sweep and ManaKeptAtStepEndLocked's forecast share
+// it, so the pool view can't promise what the sweep won't keep.
+func sweepToken(t ManaToken, rules manaPoolRules, endOfTurn, inCombat bool) (ManaToken, bool) {
+	if t.hasKeepUntilEndOfCombatMark() {
+		// "Until end of combat": kept while the new step is still in
+		// the combat phase, an ordinary token the moment it is not.
+		if inCombat {
+			return t, true
+		}
+		t = t.withoutRider(ManaRiderKeepUntilEndOfCombat)
+	}
+	if t.hasKeepMark() {
+		if !endOfTurn {
+			return t, true
+		}
+		t = t.withoutKeepMark()
+	}
+	switch {
+	case rules.keeps(t.Color):
+		return t, true
+	case rules.convertTo != "":
+		t.Color = rules.convertTo
+		return t, true
+	}
+	return t, false
+}
+
+// ManaKeptAtStepEndLocked forecasts the sweep that runs when the current
+// step ends (CR 106.4, CR 500.5): for each token of `player`'s pool, in
+// order, whether that mana stays (kept by a mark or a static, or
+// converted by Kruphix, Ozai or Omnath, Locus of All) rather than being
+// lost. It is what the pool view tells a player before passing (#9866).
+//
+// The forecast takes the next step to be the one that ordinarily follows
+// (turnSequence, the untap after the cleanup). A skipped or added step (an
+// extra combat, a skipped combat phase) can make it wrong for that one
+// boundary; the sweep itself never reads it. Nil for an empty pool or an
+// unknown player. Caller must hold g.mu (read).
+func (g *Game) ManaKeptAtStepEndLocked(player uuid.UUID) []bool {
+	p := g.playerByIDLocked(player)
+	if p == nil || len(p.ManaPool) == 0 {
+		return nil
+	}
+	next := ordinaryNextStep(g.Turn.Step)
+	endOfTurn := next == StepCleanup || next == StepUntap
+	inCombat := stepPhase[next] == PhaseCombat
+	rules := g.manaPoolRulesLocked(p, endOfTurn)
+	out := make([]bool, len(p.ManaPool))
+	for i, t := range p.ManaPool {
+		_, out[i] = sweepToken(t, rules, endOfTurn, inCombat)
+	}
+	return out
+}
+
+// ordinaryNextStep is the step turnSequence puts after `s`: the untap
+// after the cleanup, and the untap for a step it doesn't know.
+func ordinaryNextStep(s Step) Step {
+	for i, t := range turnSequence {
+		if t == s && i+1 < len(turnSequence) {
+			return turnSequence[i+1]
+		}
+	}
+	return StepUntap
 }
 
 // manaBurnLocked is ManaPoolLosesLife's effect: a player who lost `n`

@@ -1714,7 +1714,9 @@ modeLoop:
 		if xBound {
 			game.BindStepsXForEffect(steps, x)
 		}
-		targetSets := e.legalStepSets(castSrc, steps, budget)
+		// bot281: what each chosen bullet declares it does to its pick
+		// is told to the seat's order (mode_step_facts.go).
+		targetSets := e.legalStepSetsWith(castSrc, steps, budget, modeStepFactsOf(modeSpec, steps))
 		if len(targetSets) == 0 {
 			continue
 		}
@@ -3007,6 +3009,13 @@ func modeSelections(options []int, lo, hi int, repeatable bool, budget int, fits
 // caster. Under the budget nothing changes: every prefix keeps every
 // extension, in the same order.
 func (e *enumerator) legalStepSets(src game.TargetSource, steps []game.AnnouncedClause, budget int) [][]game.TargetRef {
+	return e.legalStepSetsWith(src, steps, budget, nil)
+}
+
+// legalStepSetsWith is legalStepSets with facts[i] told to the seat's
+// order for step i (TargetCandidate.Helps and Damage, bot281). Nil
+// tells nothing.
+func (e *enumerator) legalStepSetsWith(src game.TargetSource, steps []game.AnnouncedClause, budget int, facts []modeStepFacts) [][]game.TargetRef {
 	out := [][]game.TargetRef{nil}
 	for i := range steps {
 		clause := steps[i].Clause
@@ -3036,8 +3045,12 @@ func (e *enumerator) legalStepSets(src game.TargetSource, steps []game.Announced
 			out = kept
 			continue
 		}
+		var fact modeStepFacts
+		if i < len(facts) {
+			fact = facts[i]
+		}
 		lt := e.g.LegalTargetsForAnnouncedClauseForEffect(src, steps, i, nil)
-		picks := e.legalTargetSetsFrom(&clause, budget, lt)
+		picks := e.legalTargetSetsFrom(&clause, budget, lt, fact)
 		if len(picks) == 0 {
 			return nil
 		}
@@ -3046,7 +3059,7 @@ func (e *enumerator) legalStepSets(src game.TargetSource, steps []game.Announced
 			prefixPicks := picks
 			if clause.Relation != nil {
 				lt := e.g.LegalTargetsForAnnouncedClauseForEffect(src, steps, i, append([]game.TargetRef{}, prefix...))
-				prefixPicks = e.legalTargetSetsFrom(&clause, budget, lt)
+				prefixPicks = e.legalTargetSetsFrom(&clause, budget, lt, fact)
 			}
 			// #5628, CR 601.2b: a ceiling read off an earlier pick is
 			// bound from this prefix's anchor, as the cast path binds it.
@@ -3054,7 +3067,7 @@ func (e *enumerator) legalStepSets(src game.TargetSource, steps []game.Announced
 				bound := []game.AnnouncedClause{steps[i]}
 				e.g.BindPickCountsForEffect(bound, src.Controller, prefix)
 				lt := e.g.LegalTargetsForAnnouncedClauseForEffect(src, bound, 0, nil)
-				prefixPicks = e.legalTargetSetsFrom(&bound[0].Clause, budget, lt)
+				prefixPicks = e.legalTargetSetsFrom(&bound[0].Clause, budget, lt, fact)
 			}
 			for _, pick := range prefixPicks {
 				combined := append([]game.TargetRef(nil), prefix...)
@@ -3188,7 +3201,7 @@ func announcedXCount(steps []game.AnnouncedClause, xSteps []int, targets []game.
 // enumerator that passed only a seat would offer the bot a pro-red
 // creature as a target for its red spell and the server would then
 // refuse the move — the #347 / #544 failure mode.
-func (e *enumerator) legalTargetSetsFrom(spec *game.TargetSpec, budget int, lt game.LegalTargets) (out [][]game.TargetRef) {
+func (e *enumerator) legalTargetSetsFrom(spec *game.TargetSpec, budget int, lt game.LegalTargets, fact modeStepFacts) (out [][]game.TargetRef) {
 	cands := make([]game.TargetRef, 0, len(lt.Players))
 	for _, id := range lt.Players {
 		cands = append(cands, game.TargetRef{Kind: game.TargetPlayer, ID: id})
@@ -3196,7 +3209,7 @@ func (e *enumerator) legalTargetSetsFrom(spec *game.TargetSpec, budget int, lt g
 	for _, id := range lt.Cards {
 		cands = append(cands, game.TargetRef{Kind: game.TargetCard, ID: id})
 	}
-	e.orderCandidates(cands, spec.Beneficial)
+	e.orderCandidates(cands, spec.Beneficial, fact)
 	// #1559: a clause with a set rule ("each with a different mana
 	// value") never yields a set two of whose picks share a key — the
 	// engine refuses that set at announce, and offering it is #544.
@@ -3444,8 +3457,9 @@ func leavesSetKey(keys map[uuid.UUID]string, cur []game.TargetRef, cand game.Tar
 // A no-op without Options.OrderTargets, which is every caller but a
 // bot seat. Sorted STABLY, so the engine's order is the tiebreak and
 // two enumerations of one board agree. `beneficial` is the clause's own
-// flag, told to the hook (#7854).
-func (e *enumerator) orderCandidates(cands []game.TargetRef, beneficial bool) {
+// flag, told to the hook (#7854); `fact` is what its mode declares it
+// does to its pick (bot281, mode_step_facts.go).
+func (e *enumerator) orderCandidates(cands []game.TargetRef, beneficial bool, fact modeStepFacts) {
 	if e.opts.OrderTargets == nil || len(cands) < 2 {
 		return
 	}
@@ -3459,6 +3473,8 @@ func (e *enumerator) orderCandidates(cands []game.TargetRef, beneficial bool) {
 			Player:     c.Kind == game.TargetPlayer,
 			Source:     e.scope.source,
 			Beneficial: beneficial,
+			Helps:      fact.helps,
+			Damage:     fact.damage,
 		})
 	}
 	sort.SliceStable(cands, func(i, j int) bool {

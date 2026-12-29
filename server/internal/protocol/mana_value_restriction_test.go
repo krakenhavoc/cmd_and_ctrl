@@ -21,7 +21,7 @@ func TestManaPoolRunsKeepRestrictedManaApart(t *testing.T) {
 		{Color: "R"},
 		{Color: "G"},
 	}
-	got := manaPoolRunsOf(pool)
+	got := manaPoolRunsOf(pool, nil)
 	want := []ManaPoolRun{
 		{Color: "R", Count: 1},
 		{Color: "R", Count: 2, Restrictions: mv4},

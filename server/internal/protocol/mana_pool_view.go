@@ -17,10 +17,19 @@ import (
 // pool with them. Omitted for ordinary mana. A run never mixes mana with
 // different restrictions, so a reader that plans a payment (the bot's
 // mana model) can tell what may pay for what.
+//
+// Keeps (#9866) is set when the run's mana is not lost as the current
+// step ends: a mark keeps it (Birgi, firebending), a static keeps its
+// colour (Upwelling, Leyline Tyrant), or a static converts it (Kruphix).
+// Omitted for mana that empties, which is nearly all of it. It is the
+// engine's forecast (game.ManaKeptAtStepEndLocked), so the client can
+// say what passing priority will cost without knowing the statics. A run
+// never mixes kept mana with mana that empties.
 type ManaPoolRun struct {
 	Color        string   `json:"color"`
 	Count        int      `json:"count"`
 	Restrictions []string `json:"restrictions,omitempty"`
+	Keeps        bool     `json:"keeps,omitempty"`
 }
 
 // UnmarshalJSON also reads the pre-#3041 wire form, one bare symbol
@@ -64,17 +73,20 @@ func ManaPoolOf(colors ...string) []ManaPoolRun {
 }
 
 // manaPoolRunsOf projects an engine pool onto the wire: its runs in
-// order, with adjacent runs of the same colour and the same spend
-// restrictions folded together, since the wire tells mana apart by those
-// alone. Nil for an empty pool. It costs O(runs), not O(mana).
-func manaPoolRunsOf(pool game.ManaPool) []ManaPoolRun {
+// order, with adjacent runs of the same colour, the same spend
+// restrictions and the same fate at the step's end folded together,
+// since the wire tells mana apart by those alone. kept is
+// game.ManaKeptAtStepEndLocked's answer, token by token; nil keeps
+// nothing. Nil for an empty pool. It costs O(runs), not O(mana).
+func manaPoolRunsOf(pool game.ManaPool, kept []bool) []ManaPoolRun {
 	var out []ManaPoolRun
-	for _, t := range pool {
-		if n := len(out); n > 0 && out[n-1].Color == t.Color && slices.Equal(out[n-1].Restrictions, t.Restrictions) {
+	for i, t := range pool {
+		keeps := i < len(kept) && kept[i]
+		if n := len(out); n > 0 && out[n-1].Color == t.Color && out[n-1].Keeps == keeps && slices.Equal(out[n-1].Restrictions, t.Restrictions) {
 			out[n-1].Count += t.N()
 			continue
 		}
-		run := ManaPoolRun{Color: t.Color, Count: t.N()}
+		run := ManaPoolRun{Color: t.Color, Count: t.N(), Keeps: keeps}
 		if len(t.Restrictions) > 0 {
 			run.Restrictions = slices.Clone(t.Restrictions)
 		}

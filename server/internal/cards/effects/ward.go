@@ -844,6 +844,11 @@ func wardSacrificeConfirmLeg(sac WardSacrificeCost, n int, pick game.ChooseCards
 			Max:      n,
 			ThenKey:  pick,
 			Carry:    r.Carry,
+			// #9788: the named permanents are sacrificed, so the prompt says
+			// so. The client labels it a sacrifice and the bot prices it as
+			// an edict's pick, giving up the least. Undeclared, every
+			// candidate scored the same and the commander went first.
+			Destination: game.ChooseSacrifice,
 			// The pick is withdrawn, and the spell countered, if the payer's
 			// matching permanents leave the battlefield under it (#1225).
 			LiveZone: game.ZoneBattlefield,

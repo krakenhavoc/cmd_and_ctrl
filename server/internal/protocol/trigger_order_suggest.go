@@ -158,6 +158,15 @@ import (
 
 // TriggerTraits is what one pending trigger does and reads, for ordering.
 type TriggerTraits struct {
+	// StarWins is, at a Star table, a trigger that can take out a player
+	// whose leaving gives its controller both enemies out, which ends the
+	// game with its controller the winner (ADR 0252 §3, #9686).
+	// StarHandsWin is one that can take out a player whose leaving gives
+	// another player still in the game both enemies out: that player
+	// wins. Read from the prompt's takes_out and the seats' star_enemies
+	// (StarDepartureTraits), not from the trigger's text.
+	StarWins       bool
+	StarHandsWin   bool
 	MakesTokens    bool
 	MakesCreatures bool
 	MakesCounters  bool
@@ -198,6 +207,15 @@ type TriggerTraits struct {
 	// ordered: like Graveyard, the caller fills it from the view.
 	DrawsOnEmptyHand bool
 	HandEmpty        bool
+	// DiscardsForNothing is a discard its controller must make that
+	// gives nothing for the card: Rotting Regisaur's "discard a card",
+	// Ultimate Green Goblin's "discard a card, then create a Treasure
+	// token" (trig135). With an empty hand it discards nothing, so a draw
+	// before it only gives it a card. A discard its controller may
+	// decline, one that reads what it discarded ("If you discard a
+	// creature card this way", Aether Rift), and one that draws too (a
+	// loot, Shadow of the Goblin's "If you do, draw a card") are not one.
+	DiscardsForNothing bool
 	// CountsOwnHand is an amount its controller's hand sets as the
 	// trigger resolves (CR 608.2h), "you gain 1 life for each card in
 	// your hand" (Sword of War and Peace), so a draw first adds to it.
@@ -755,6 +773,9 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 		t.DiscardsHand = true
 	}
 	t.RefillsHand = has("draw that many") || has("draws that many")
+	t.DiscardsForNothing = t.Discards && !t.Draws && !t.DiscardsHand && !has("may") && !has("this way") &&
+		!has("if you do") && !has("if you discard") && !has("when you discard") && !has("whenever you discard") &&
+		!has("discarded")
 	t.CountsOwnHand = has("for each card in your hand") || has("number of cards in your hand")
 	t.CountsOpponentHand = !has("each player") && (has("number of cards in their hand") ||
 		has("number of cards in that player's hand") || has("for each card in that player's hand") ||
@@ -2979,6 +3000,20 @@ type triggerOrderRule struct {
 }
 
 var triggerOrderRules = []triggerOrderRule{
+	{"the hit that wins you the Star game first", func(a, b TriggerTraits, _ int) float64 {
+		// #9686: the first departure that leaves a player with both
+		// enemies out ends a Star game (ADR 0252 §3), and the state-based
+		// actions run between the resolutions (CR 704.3), so the rest of
+		// the batch never resolves. Weighed above every other rule: no
+		// token or card later in the batch is worth the game.
+		return 100 * b2f(a.StarWins && !b.StarWins)
+	}},
+	{"a hit that hands another player the Star game last", func(a, b TriggerTraits, _ int) float64 {
+		// #9686: Hellrider's ping at an ally whose departure completes
+		// another seat's pair goes after the ping at its controller's last
+		// enemy, or the other seat wins first.
+		return 100 * b2f(b.StarHandsWin && !a.StarHandsWin)
+	}},
 	{"a copy of every trigger before the triggers it copies", func(a, b TriggerTraits, _ int) float64 {
 		// #6862: whatever resolves before Ulalek's trigger is not
 		// there to copy. Weighed above the other rules: the copy
@@ -3061,7 +3096,20 @@ var triggerOrderRules = []triggerOrderRule{
 			// #7661: Flubs, the Fool draws only while the hand is empty.
 			return 0
 		}
+		if b.DiscardsForNothing && b.HandEmpty {
+			// trig135: with no cards in hand, Rotting Regisaur's discard
+			// would take the card a draw first gives it.
+			return 0
+		}
 		return b2f(a.Draws && (b.Discards || b.LandFromHand))
+	}},
+	{"a discard before your draws while your hand is empty", func(a, b TriggerTraits, _ int) float64 {
+		// trig135: with no cards in hand, Rotting Regisaur's "discard a
+		// card" before Phyrexian Arena's draw discards nothing, and the
+		// card drawn is kept; the other way round it is discarded. With a
+		// card in hand the draw goes first, as before any discard, for
+		// the wider choice. A loot or a hand discard keeps its place.
+		return b2f(a.DiscardsForNothing && a.HandEmpty && b.Draws && !b.DiscardsHand && (!b.Discards || b.DrawsOnEmptyHand))
 	}},
 	{"a draw that needs an empty hand before your other draws", func(a, b TriggerTraits, _ int) float64 {
 		// #7661: with no cards in hand, Flubs, the Fool's "draw a card if
@@ -3544,6 +3592,19 @@ var triggerOrderRules = []triggerOrderRule{
 		// (#7580: Doomed Dissenter's Zombie before Fleshbag Marauder).
 		maker := a.MakesTokens && !a.TokensForOthers && !a.SacrificesChosen && !a.CountsDeaths && !a.CountsGraveyard
 		return b2f(maker && b.SacrificesChosen)
+	}},
+	{"a sacrifice of your choice before your forced sacrifice", func(a, b TriggerTraits, _ int) float64 {
+		// trig135: Promise of Aclazotz's "you may sacrifice a non-Demon
+		// creature. If you do, populate" before Encore's "sacrifice the
+		// tokens" at the same end step (lcc-blood-rites, seeds 13513600–607).
+		// The forced sacrifice takes its creatures either way, so the
+		// choice first can spend one of them, and populate can still copy
+		// one; after it, the choice must spend a creature that would have
+		// lived. A choice that counts deaths or the graveyard the forced
+		// sacrifice feeds keeps its place, as does a batch where either
+		// trigger is both.
+		choice := a.SacrificesChosen && !a.SacrificesOwn && !a.CountsDeaths && !a.CountsGraveyard
+		return b2f(choice && b.SacrificesOwn && !b.SacrificesChosen)
 	}},
 	{"your exiled cards back before a sacrifice of your choice", func(a, b TriggerTraits, _ int) float64 {
 		// #7403: Ghostway's "return the exiled creatures" before Birthing
@@ -4031,6 +4092,7 @@ func stampTriggerOrderSuggestions(v *GameView) {
 			}
 			traits[i] = read.of(v, item)
 			traits[i].Graveyard, traits[i].HandEmpty = yard, handEmpty
+			StarDepartureTraits(v, owner, c.TriggerOptions[n-1-i].TakesOut, &traits[i])
 			items[i] = item
 		}
 		withinFirstResolutions(items, traits)
@@ -4055,6 +4117,63 @@ func stampTriggerOrderSuggestions(v *GameView) {
 			c.TriggerOrderSuggestedWhy = TriggerOrderSuggestedWhy(ordered, life)
 		}
 	}
+}
+
+// StarDepartureTraits sets t.StarWins and t.StarHandsWin from the
+// players a trigger can take out (its option's takes_out, #9686): a
+// player whose leaving, by itself, gives owner both enemies out is a win,
+// and one whose leaving gives another player still in the game both
+// enemies out hands that player the win (ADR 0252 §3). Both read the
+// seats' star_enemies and who has left, so at any other table, where
+// takes_out is absent, neither is set.
+func StarDepartureTraits(v *GameView, owner string, takesOut []string, t *TriggerTraits) {
+	if v == nil || len(takesOut) == 0 {
+		return
+	}
+	seat := map[string]*PlayerView{}
+	for i := range v.Seats {
+		seat[v.Seats[i].ID] = &v.Seats[i]
+	}
+	for _, p := range takesOut {
+		for i := range v.Seats {
+			w := &v.Seats[i]
+			if w.Eliminated || w.ID == p || len(w.StarEnemies) != 2 {
+				continue
+			}
+			e0, e1 := w.StarEnemies[0], w.StarEnemies[1]
+			if e1 == p {
+				e0, e1 = e1, e0
+			}
+			if e0 != p {
+				continue
+			}
+			if other := seat[e1]; other == nil || !other.Eliminated {
+				continue
+			}
+			if w.ID == owner {
+				t.StarWins = true
+			} else {
+				t.StarHandsWin = true
+			}
+		}
+	}
+}
+
+// TriggerOptionTakesOut is the takes_out of the trigger id on v's open
+// trigger-order prompt, or nil.
+func TriggerOptionTakesOut(v *GameView, id string) []string {
+	for ci := range v.PendingChoices {
+		c := &v.PendingChoices[ci]
+		if c.Kind != "trigger_order" {
+			continue
+		}
+		for i := range c.TriggerOptions {
+			if c.TriggerOptions[i].ID == id {
+				return c.TriggerOptions[i].TakesOut
+			}
+		}
+	}
+	return nil
 }
 
 // withinFirstResolutions reads a "the first or second time this ability

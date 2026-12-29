@@ -1,0 +1,2 @@
+date,tool,rev,table,seats,games,estimate,note
+2026-12-28T11:00:22Z,strength,feat/bot-r11-bot281-1@10ca2f872af2,"m3c-eldrazi-incursion,blc-family-matters,m3c-creative-energy,otc-quick-draw;mkc-revenant-recon,dsc-death-toll,m3c-tricky-terrain,m3c-graveyard-overdrive",4,48,0,heuristic vs heuristic-without:HelpfulModesOrderOwnFirst+ModeDamageOrdersKills

@@ -290,6 +290,23 @@ describe("stack lane items", () => {
     expect(plain.top?.chips.some((c) => c.label.startsWith("taken from"))).toBe(false);
   });
 
+  it("names the alternative cost paid in the card's words, not its wire key (tap99)", () => {
+    const rift = spell("rift", ME, { alt_cost: "overload", alt_cost_label: "Overload {6}{U}" });
+    const granted = spell("rift", ME, {
+      alt_cost: "granted-cost",
+      alt_cost_label: "Cast without paying its mana cost",
+    });
+    const chipOf = (it: typeof rift) =>
+      buildStackLane(
+        input({ stack: zone("stack", [card("rift", "Cyclonic Rift", ME)]), stackItems: [it] }),
+      ).top?.chips.find((c) => c.tone === "flag");
+    expect(chipOf(rift)?.label).toBe("Overload {6}{U}");
+    expect(chipOf(rift)?.title).toBe("cast for an alternative cost: Overload {6}{U}");
+    expect(chipOf(granted)?.label).toBe("Cast without paying its mana cost");
+    // An item restored from before the label existed still says which.
+    expect(chipOf(spell("rift", ME, { alt_cost: "evoke" }))?.label).toBe("evoke");
+  });
+
   it("builds the chips in the order the docked card always drew them", () => {
     const x = spell("bolt", ME, {
       x_value: 3,

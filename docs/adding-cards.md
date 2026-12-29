@@ -902,9 +902,8 @@ rewrite any old name it brought.
    `TestNonCatalogSpellStaysSandbox` canary should still pass — it's the
    opt-in invariant.
 
-8. **Manual smoke-test.** `CMDCTRL_DEV_SKIP_DECK_VALIDATION=1 make server-dev`
-   plus a small deck (`make dev-skip-validation` target on the top-level
-   Makefile) so the library is small enough to find your card quickly.
+8. **Manual smoke-test.** `make server-dev-skip-validation` (the top-level Makefile target
+   that sets `CMDCTRL_DEV_SKIP_DECK_VALIDATION=1`) plus a small deck so the library is small enough to find your card quickly.
    Cast it, verify the AUTO badge renders, verify the effect resolves.
 
 ### Random effects (#744)

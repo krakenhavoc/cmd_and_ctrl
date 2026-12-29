@@ -2535,6 +2535,14 @@ func RedirectsTarget(slot int) game.TargetPurpose {
 	return game.TargetPurpose{Slot: slot, Redirects: true}
 }
 
+// GoadsTarget is the target entry for a clause whose whole effect on its
+// pick is to goad it, suspect it, or both (CR 701.15, 701.60; #9789):
+// Nelly Borca's "suspect target creature, then goad all suspected
+// creatures". The pick is not removal.
+func GoadsTarget(slot int) game.TargetPurpose {
+	return game.TargetPurpose{Slot: slot, Goads: true}
+}
+
 // ForTargets is a Purpose that declares only what happens to the
 // statement's targets (ADR 0126's amendment of 2026-10-08), one entry
 // per target clause:

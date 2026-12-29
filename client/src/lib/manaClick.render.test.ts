@@ -492,4 +492,30 @@ describe("ManaPoolPips", () => {
     expect(pips[0].querySelector("svg")?.getAttribute("data-symbol")).toBe("G");
     expect(pips[1].querySelector("svg")?.getAttribute("data-symbol")).toBe("C");
   });
+
+  it("draws restricted and kept mana as their own pips (#9866)", () => {
+    const { container } = render(
+      ManaPoolPips as never,
+      {
+        pool: [
+          { color: "C", count: 2, restrictions: ["not:nonartifact-spell"] },
+          { color: "R", count: 1 },
+          { color: "C", count: 1 },
+          { color: "R", count: 2, keeps: true },
+        ],
+      } as never,
+    );
+    const pips = [...container.querySelectorAll(".pip")];
+    expect(pips.map((p) => p.getAttribute("aria-label"))).toEqual([
+      "1 red mana",
+      "2 red mana, kept when the step ends",
+      "1 colorless mana",
+      "2 colorless mana, restricted",
+    ]);
+    expect(pips[1].classList.contains("keeps")).toBe(true);
+    expect(pips[3].classList.contains("restricted")).toBe(true);
+    expect(pips[0].classList.contains("keeps") || pips[0].classList.contains("restricted")).toBe(
+      false,
+    );
+  });
 });

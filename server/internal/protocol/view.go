@@ -3176,6 +3176,15 @@ type ReplacementOptionView struct {
 	// triggered once for each player of the active team (CR 805.4d,
 	// #9448): the instances have one label. Absent otherwise.
 	AboutPlayer string `json:"about_player,omitempty"`
+	// TakesOut is, at a Star table, on a "trigger_order" prompt's option,
+	// the players this trigger can by itself take out of the game while
+	// the batch resolves: it makes them lose life or draw, and the batch
+	// can leave them at 0 life or drawing from an empty library (#9686).
+	// The suggestion reads it with each seat's star_enemies, since the
+	// first departure that completes a pair ends the game (ADR 0252 §3).
+	// Public, like the stack items it is read from. Absent at every other
+	// table and on every other kind.
+	TakesOut []string `json:"takes_out,omitempty"`
 
 	// hidden marks a row that names a card in a hidden zone (#7555);
 	// filterPendingChoices takes its words and card from everyone but the
@@ -3290,6 +3299,12 @@ type StackItemView struct {
 	// one-sided board wipe and a hard-cast one bounces a single
 	// permanent, so a responder needs to see which is on the stack.
 	AltCost string `json:"alt_cost,omitempty"`
+	// AltCostLabel is that cost's clause as the caster was shown it in
+	// the cost picker ("Overload {6}{U}", "Evoke {2}{U}"), so the stack
+	// says which cost was paid in the card's words rather than by its
+	// wire key (tap99). Absent when AltCost is, and for an item restored
+	// from before the field existed: the client shows the key then.
+	AltCostLabel string `json:"alt_cost_label,omitempty"`
 
 	// GiftTo is the player a gift was promised to (CR 702.174a/k, ADR
 	// 0089) — absent when the spell promised none. Public: the promise
@@ -13934,10 +13949,16 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 		if c.Kind == game.PendingChoiceTriggerOrder && len(c.TriggerOrderIDs) > 0 {
 			v.TriggerOptions = make([]ReplacementOptionView, 0, len(c.TriggerOrderIDs))
 			rows := g.TriggerOrderRowsLocked(c)
+			takesOut := g.TriggerOrderTakesOutLocked(c)
 			for i, id := range c.TriggerOrderIDs {
 				opt := ReplacementOptionView{ID: id.String()}
 				if i < len(rows) {
 					opt.Row = rows[i]
+				}
+				if i < len(takesOut) {
+					for _, p := range takesOut[i] {
+						opt.TakesOut = append(opt.TakesOut, p.String())
+					}
 				}
 				for _, t := range g.PendingTriggers {
 					if t != nil && t.ID == id {
@@ -14215,6 +14236,7 @@ func viewOfStackItem(it *game.StackItem) StackItemView {
 		HoldPriority: it.HoldPriority,
 		SplitSecond:  it.SplitSecond,
 		AltCost:      it.AltCost,
+		AltCostLabel: it.AltCostLabel,
 		IsCopy:       it.IsCopy,
 		// #761: what paid for it. Mana is spent face up, so this is
 		// public, and a responder to a converge spell needs it.
@@ -14355,7 +14377,7 @@ func viewOfPlayer(g *game.Game, p *game.Player, ids *idStrings) PlayerView {
 			Seq:      c.Seq,
 		}
 	}
-	manaPool := manaPoolRunsOf(p.ManaPool)
+	manaPool := manaPoolRunsOf(p.ManaPool, g.ManaKeptAtStepEndLocked(p.ID))
 	// #623 / CR 114. The label and text come from the catalog, so a
 	// game restored on a binary whose card file reworded the emblem
 	// shows the new wording.

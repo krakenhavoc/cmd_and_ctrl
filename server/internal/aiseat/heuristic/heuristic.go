@@ -243,6 +243,10 @@ type state struct {
 	// handRowPricing is set while handDiscardRowValue asks payoffOf for
 	// a hand row's price before its own (hand_discard_row.go, #8649).
 	handRowPricing bool
+	// xWaitPricing is set while xSpellWaits prices a cast at another X,
+	// so the prices it asks for are not held themselves (x_spell_wait.go,
+	// #9775).
+	xWaitPricing bool
 	// searchPicked is set while a multi-card search pick is priced: the
 	// lands before the one being priced, which colorSources counts as
 	// the bot's own (search_pick_sources.go, #8412).
@@ -576,6 +580,9 @@ type state struct {
 	// goadEndsNoThreat is Config.GoadEndsNoThreat for opposingThreat
 	// (goad_ends.go, #7535).
 	goadEndsNoThreat bool
+	// goadItemsNoThreat is Config.GoadItemsNoThreat for opposingThreat
+	// (goad_ends.go, #9789).
+	goadItemsNoThreat bool
 	// doomSkipsCountered is Config.DoomSkipsCounteredSpells
 	// (doom_countered.go, #7855).
 	doomSkipsCountered bool
@@ -780,6 +787,8 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		benefitsNoThreat: p.cfg.BenefitsNoThreat,
 		triggerSweeps:    p.cfg.StackTriggerSweeps,
 		goadEndsNoThreat: p.cfg.GoadEndsNoThreat,
+		// #9789 (goad_ends.go).
+		goadItemsNoThreat: p.cfg.GoadItemsNoThreat,
 		// #7855 (doom_countered.go).
 		doomSkipsCountered: p.cfg.DoomSkipsCounteredSpells,
 		// #9589 (counter_wary_uncounterable.go).
