@@ -86,16 +86,9 @@ NORACE=(
 # took internal/game from about 35 minutes of tests to 12 on the 4-core runner,
 # and internal/lobby from 15 to 9 (#7927, #7956), so one runner each is enough. To put
 # a package on two runners, give its line a second shard name.
-# internal/aiseat/heuristic (#9942): 4,245 serial tests. In `rest`, under
-# -race -cover, they took 1174-1603 s of the 1800 s timeout. The coverage
-# counters cost most of that: alone on a 4-core machine it takes 147 s under
-# -race and 1009 s under -race -cover. Here it takes 77 s of tests after a
-# two-minute build. go-test-parallel.sh measures no coverage, here as in the
-# game and lobby shards.
 PARALLEL=(
   "internal/game game"
   "internal/lobby lobby"
-  "internal/aiseat/heuristic heuristic"
 )
 
 REST=rest

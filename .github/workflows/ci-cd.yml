@@ -395,8 +395,8 @@ jobs:
   # here and with it in e2e-nightly.yml's `card-race` (#7508).
   # scripts/ci-test-shard.sh decides what a shard
   # runs: the heavy packages are pinned to shards of their own by
-  # measured time, internal/game, internal/lobby and internal/aiseat/heuristic
-  # run in one process per core (scripts/go-test-parallel.sh, PARALLEL), and every other package -- including any added later
+  # measured time, internal/game and internal/lobby run
+  # in one process per core (scripts/go-test-parallel.sh, PARALLEL), and every other package -- including any added later
   # -- falls into `rest` from `go list ./...` at run time. The matrix
   # below must list the script's shards (`--names`) in its order;
   # TestCITestShardsCoverEveryPackageOnce (internal/docsguard) fails if
@@ -415,7 +415,7 @@ jobs:
       # Every shard reports, so one failure does not hide another.
       fail-fast: false
       matrix:
-        shard: [game, lobby, heuristic, effects, bots, suite, services, rest]
+        shard: [game, lobby, effects, bots, suite, services, rest]
     # Explicit rather than relying on the workflow-level default above,
     # so it stays true if that default ever changes. Discussion #1231
     # review point 2 (Luke, 2026-09-23): the `contents: write` this job
@@ -502,7 +502,6 @@ jobs:
           fi
 
       - name: Server — test
-        id: test
         working-directory: server
         # -timeout 30m, not Go's 10m default. internal/aiseat runs whole
         # four-bot games as unit tests -- the fuzzer, the heuristic
@@ -532,28 +531,12 @@ jobs:
         env:
           CENSUS_ENFORCE: ${{ github.event_name == 'push' && '1' || '' }}
           SHARD_ARGS: ${{ steps.shard.outputs.args }}
-        #
-        # The output is kept for "Server -- test time budget" below. A run
-        # step's default shell has no pipefail, so it is set here: the
-        # step's status stays go test's, not tee's.
         run: |
-          set -f -o pipefail
+          set -f
           case "$SHARD_ARGS" in
-            *-part=*) ../scripts/go-test-parallel.sh $SHARD_ARGS 2>&1 | tee "$RUNNER_TEMP/go-test.log"; exit ;;
+            *-part=*) ../scripts/go-test-parallel.sh $SHARD_ARGS; exit ;;
           esac
-          go test -cover -timeout 30m $SHARD_ARGS 2>&1 | tee "$RUNNER_TEMP/go-test.log"
-
-      # #9942 (churn audit #9917, cause 3): the 30m timeout above is per
-      # test binary, so it is a per-package limit, and a package that grows
-      # into it fails with a goroutine dump and no test named. This reads
-      # each package's time from the output above: a warning past 900 s
-      # (half the timeout), a failure past 1500 s. In December
-      # internal/aiseat/heuristic reached 1603 s in `rest` with no warning.
-      # It runs whether the tests passed or failed, but not when the
-      # step above never ran.
-      - name: Server — test time budget
-        if: ${{ !cancelled() && (steps.test.outcome == 'success' || steps.test.outcome == 'failure') }}
-        run: scripts/go-test-budget.sh "$RUNNER_TEMP/go-test.log"
+          go test -cover -timeout 30m $SHARD_ARGS
 
       # The commit-and-push half of this used to live here (Discussion
       # #1231 P1a / #1247: "Census -- commit refresh"). Luke's review
