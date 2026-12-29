@@ -58,9 +58,11 @@ func entersSelfMills(c *protocol.CardView) int {
 }
 
 // castMillsShort reports whether casting c mills the bot's library under
-// the floor through c's own enters triggers.
+// the floor through c's own enters triggers, and with
+// CastRecurringMillsKeepLibrary its recurring ones (#10127).
 func (p *Policy) castMillsShort(st *state, c *protocol.CardView) bool {
-	return p.cfg.CastMillsKeepLibrary && p.selfMillShort(st, entersSelfMills(c))
+	// #10127 (recurring_self_mill.go): with its upkeep and end-step mills.
+	return p.cfg.CastMillsKeepLibrary && p.selfMillShort(st, p.castSelfMills(c))
 }
 
 // putMillsShort reports whether putting c onto the battlefield mills the

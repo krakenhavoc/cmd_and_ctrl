@@ -57,6 +57,7 @@ export type ShortcutID =
   | "holdPriority"
   | "toggleAutopass"
   | "toggleNoInteraction"
+  | "resolveAll"
   | "toggleBluff"
   | "toggleGameLog"
   | "drawCard"
@@ -154,6 +155,16 @@ export const SHORTCUTS: readonly ShortcutDef[] = [
     hint: "Pass through everything opponents do, answers in hand or not, until you press it again. Your own turn and your choices still stop.",
     group: "priority",
     defaultBinding: "n",
+    kind: "view",
+    scope: "game",
+  },
+  {
+    // #10138: the stack panel's Resolve all.
+    id: "resolveAll",
+    label: L.resolveAll,
+    hint: "Pass on everything on the stack, and whatever triggers as it resolves, until it is empty. An opponent's new spell or ability and your choices still stop it.",
+    group: "priority",
+    defaultBinding: "r",
     kind: "view",
     scope: "game",
   },
@@ -703,6 +714,7 @@ export function shortcutAvailability(id: ShortcutID, ctx: ShortcutContext): Avai
     case "holdPriority":
     case "toggleAutopass":
     case "toggleNoInteraction":
+    case "resolveAll":
     case "toggleBluff":
       // Views, because they send no action frame, but each is about the
       // viewer's own priority and a spectator has none.

@@ -343,6 +343,13 @@ export interface StackLaneControls {
   /** #322 hover preview: call on pointerenter / focusin and pointerleave / focusout. */
   hoverEnter(item: StackLaneItem): void;
   hoverLeave(item: StackLaneItem): void;
+  /**
+   * #10138: toggle the viewer's Stop here mark on a stack item, by id.
+   * Absent where there are no marks (a spectator's lane).
+   */
+  stopHere?(id: string): void;
+  /** #10138: the viewer's Stop here mark stands on this item. */
+  stopMarked?(id: string): boolean;
 }
 
 /**

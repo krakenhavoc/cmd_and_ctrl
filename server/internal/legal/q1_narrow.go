@@ -21,9 +21,13 @@ import (
 // sweep or an edict that reaches the seat (abilityReaches), or when it
 // deals damage to or drains each opponent, or each player
 // (abilityHarmsEachOpponent). Spells, end steps and combats keep the Q1
-// windows: an opponent's spell anywhere on the stack, a combat that
+// windows: an opponent's spell on top of the stack, a combat that
 // involves the seat, or the cleanup step (CR 514.3a: no window comes
-// back there) keeps the verdict off.
+// back there) keeps the verdict off. Since #10092 an opponent's spell
+// lower down does not, when only opponents' abilities sit above it. Since
+// #10094 a move that declares `remove` with other kinds is judged by
+// those kinds there, and since #10095 a removal aimed at a permanent an
+// opponent's ability equips or protects stops (readQ1Narrow).
 //
 // #10011: a move whose only answer is a cast ban (Purpose.CastBan:
 // Silence, Ranger-Captain of Eos's sacrifice) matches `restrict` at an
@@ -32,7 +36,23 @@ import (
 // ban stops only spells cast after it (CR 601.3), so under a spell cast
 // on another player's turn it no longer matches (castBanNow).
 
-// readQ1Narrow sets oppAbilityIdle and castBanNow. readCombat has run.
+// readQ1Narrow sets oppAbilityIdle, contested and castBanNow. readCombat
+// has run.
+//
+// #10092 (the owner's option (b) of 2026-12-29): an opponent's spell
+// lower on the stack no longer keeps Q1 when every item above the
+// topmost such spell is an opponent's ability that doesn't reach the
+// seat, as a cast trigger always sits above the spell that set it off
+// (City of Brass, Sai, Rhystic Study). The spell's own window, once the
+// abilities have resolved (CR 117.3b), stays a stop.
+//
+// #10095 (the owner's "make it smart" of 2026-12-29): under such an
+// ability, the permanents an opponent's ability targets that its
+// controller controls (Swiftfoot Boots' or Lightning Greaves' equip,
+// Mother of Runes' protection) are contested. A removal aimed at one
+// keeps its stop (removeTargetVerdict): once the equip or the grant
+// resolves, the permanent may have hexproof, shroud or protection, and
+// the window under the ability is the last one (CR 702.11b, 702.18a).
 func (w *answerWindow) readQ1Narrow(g *game.Game, seat uuid.UUID) {
 	entries := stackEntries(g)
 	active := g.Turn.ActiveSeat >= 0 && g.Turn.ActiveSeat < len(g.Seats) && g.Seats[g.Turn.ActiveSeat] != nil
@@ -41,7 +61,8 @@ func (w *answerWindow) readQ1Narrow(g *game.Game, seat uuid.UUID) {
 		activeID = g.Seats[g.Turn.ActiveSeat].ID
 	}
 	w.castBanNow = g.Turn.Step == game.StepUpkeep && !w.active
-	oppSpell := false
+	oppSpell, unplaced := false, false
+	var spellSeq uint64
 	for _, e := range entries {
 		if e.controller == seat || !e.spell() || (e.item != nil && e.item.EndsOnlyExpiredGoads()) {
 			continue
@@ -50,8 +71,14 @@ func (w *answerWindow) readQ1Narrow(g *game.Game, seat uuid.UUID) {
 		if active && e.controller == activeID {
 			w.castBanNow = true
 		}
+		if e.item == nil {
+			// A spell with no metadata can't be placed on the stack: Q1.
+			unplaced = true
+		} else if e.item.Seq > spellSeq {
+			spellSeq = e.item.Seq
+		}
 	}
-	if oppSpell || g.Turn.Step == game.StepCleanup || combatInvolves(g, seat) {
+	if unplaced || g.Turn.Step == game.StepCleanup || combatInvolves(g, seat) {
 		return
 	}
 	top, ok := stackTop(entries)
@@ -59,7 +86,14 @@ func (w *answerWindow) readQ1Narrow(g *game.Game, seat uuid.UUID) {
 		return
 	}
 	for _, e := range entries {
-		if e.controller == seat || e.item == nil || e.item.EndsOnlyExpiredGoads() {
+		if e.item == nil || e.item.EndsOnlyExpiredGoads() {
+			continue
+		}
+		if oppSpell && e.item.Seq > spellSeq && (e.controller == seat || e.spell()) {
+			// #10092: only opponents' abilities above the spell.
+			return
+		}
+		if e.controller == seat || e.spell() {
 			continue
 		}
 		if abilityReachesSeat(g, seat, e) {
@@ -67,6 +101,22 @@ func (w *answerWindow) readQ1Narrow(g *game.Game, seat uuid.UUID) {
 		}
 	}
 	w.oppAbilityIdle = true
+	for _, e := range entries {
+		if e.controller == seat || e.spell() || e.item == nil || e.item.EndsOnlyExpiredGoads() {
+			continue
+		}
+		for _, r := range e.item.Targets {
+			if r.Kind != game.TargetCard {
+				continue
+			}
+			if c := battlefieldCardByID(g, r.ID); c != nil && c.Controller == e.controller {
+				if w.contested == nil {
+					w.contested = map[uuid.UUID]bool{}
+				}
+				w.contested[r.ID] = true
+			}
+		}
+	}
 }
 
 // stackTop is the stack's top entry, the one with the highest Seq (CR
@@ -183,16 +233,38 @@ func combatInvolves(g *game.Game, seat uuid.UUID) bool {
 	return false
 }
 
-// removeOnlyVerdict is #10010's false for a move whose only declared
-// answer is `remove` and that targets no stack object, under an
-// opponent's ability that doesn't reach the seat (oppAbilityIdle). Every
-// other move keeps verdictMatching's answer.
-func (w *answerWindow) removeOnlyVerdict(answers game.Answers, targetsStack bool) (*bool, bool) {
-	if answers != game.AnswerRemove || targetsStack || !w.oppAbilityIdle {
+// removeOnlyVerdict is #10010's false for a move that declares `remove`
+// and targets no stack object, under an opponent's ability that doesn't
+// reach the seat (oppAbilityIdle). A move that declares `remove` with
+// other kinds (Yawgmoth, Thran Physician's sac_outlet | remove) is true
+// when one of the others matches the window and false when none does
+// (#10094, the owner's option (b) of 2026-12-29: ADR 0142 sweep ruling
+// 4's union). Every other move keeps verdictMatching's answer.
+func (w *answerWindow) removeOnlyVerdict(matched, answers game.Answers, targetsStack bool, self *game.Card) (*bool, bool) {
+	if !answers.Has(game.AnswerRemove) || targetsStack || !w.oppAbilityIdle {
 		return nil, false
 	}
-	no := false
-	return &no, true
+	now := (answers &^ game.AnswerRemove).HasAny(matched) || w.selfSacrificeMatches(self)
+	return &now, true
+}
+
+// removeTargetVerdict is #10095's stop for a move that declares `remove`
+// and is aimed at a permanent an opponent's ability is equipping,
+// enchanting or protecting (contested), under such an ability: the
+// window may be the last one in which the move can target it. The move
+// is enumerated per target, so it is legal and affordable now. Every
+// other move keeps v.
+func (w *answerWindow) removeTargetVerdict(targets []game.TargetRef, answers game.Answers, targetsStack bool, v *bool) *bool {
+	if !w.oppAbilityIdle || len(w.contested) == 0 || targetsStack || !answers.Has(game.AnswerRemove) {
+		return v
+	}
+	for _, r := range targets {
+		if r.Kind == game.TargetCard && w.contested[r.ID] {
+			now := true
+			return &now
+		}
+	}
+	return v
 }
 
 // castBanNarrow narrows `restrict` in matched for a move whose only

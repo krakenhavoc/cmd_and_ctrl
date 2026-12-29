@@ -80,6 +80,16 @@ on until pressed again. Rule 1's choices, a pin, the hold toggle on a stack and
 a revealed miracle still stop it. The rule is in
 [ADR 0143 §4.2's amendment of 2026-12-29](0143-gameplay-settings-overhaul.md#4-the-in-game-controls)
 and in "Precedence, strongest first" below.
+**Amended by:** S75 (#10138), 2026-12-29 — tall stacks. Three controls join
+the precedence list: **Stop here** on a stack item (rule 3b, a pin on one item:
+hold when it is on top); **Resolve all** on the stack panel, and the pile above
+a Stop here mark (rule 4c: pass every stack window, until an opponent casts or
+activates something new); and, in Smart, the 3rd and later repeat of one
+trigger (same source, same ability) in one resolution chain passes without a
+stop unless it targets you or your permanent while you hold a response (rule
+6). The rules are in
+[ADR 0143 §4.2's second amendment of 2026-12-29](0143-gameplay-settings-overhaul.md#4-the-in-game-controls)
+and in "Precedence, strongest first" below.
 **Input changed by:** [ADR 0142](0142-declared-answers-on-catalog-abilities.md),
 2026-10-09 — `interacts` reads what the ability row declares it answers
 (`Purpose.Answers`) before the printed-text read, and `combat_interacts`
@@ -219,6 +229,10 @@ Quiet steps (an opponent's upkeep with an empty stack, say) still pass.
    choice, an owed block (#328), the loop breaker (#628), no step → hold.
 2. The safety belt (§7) → clear-toggle.
 3. A manual pin (§5, #526) → hold.
+   3b. Stop here (#10138, 2026-12-29): a stack item the viewer marked is on top
+   → hold, before it resolves. It beats every pass below, Skip to my turn,
+   No interaction and Resolve all included. The mark goes when the item leaves
+   the stack.
 4. The autopass toggle: stackOpp with a response → hold; stackOpp with a bluff
    armed → bluff; otherwise pass.
    4b. No interaction (#10109, 2026-12-29), on an opponent's turn or under an
@@ -227,13 +241,29 @@ Quiet steps (an opponent's upkeep with an empty stack, say) still pass.
    reads no response, matched answer, key window, ticked step, bluff or pass
    mode. Your own turn with nothing of an opponent's on the stack falls through
    to rule 5. See ADR 0143 §4.2's amendment of 2026-12-29.
+   4c. Resolve all, or a Stop here mark below the top item (#10138,
+   2026-12-29), on a non-empty stack: hold-priority → hold; a revealed miracle
+   → hold; otherwise pass, in every pass mode and whatever the viewer holds.
+   An opponent's spell or activated ability that was not on the stack when
+   Resolve all was pressed (or the mark set) suspends it: Resolve all turns
+   off, and the pile above a mark waits until that item has resolved. Triggers,
+   anyone's, and the viewer's own moves are part of the pile. An empty stack
+   ends Resolve all and falls through.
 5. `autoPassPriority` off → hold.
 6. A non-empty stack: hold-priority → hold; entirely the viewer's own → #323
    (`autoPassOwnStack` ? pass : hold), except that the viewer's own trigger
    on top holds for a move the server marks `answers_now: true` (#6523, and
    the amendment of 2026-12-19, #6999); smart autopass off or
-   `alwaysStopOpponentStack` on → hold; a response → hold; a bluff armed →
-   bluff; otherwise pass.
+   `alwaysStopOpponentStack` on → hold; in Smart, the 3rd or later repeat of
+   one trigger in this resolution chain → pass, unless it targets the viewer or
+   a permanent they control and they hold a response (#10138, 2026-12-29); a
+   response → hold; a bluff armed → bluff; otherwise pass. "One trigger" is
+   the same source card and the same ability (`source_card_id`, `label`,
+   `ability_text`); a chain runs from the stack becoming non-empty to its
+   emptying; and the repeat does not pass once a card that had no item on the
+   stack when that trigger first went on it has joined the chain (a creature's
+   own death trigger, an opponent's spell). Infinite loops stay ADR 0193's and
+   CR 732's.
 7. An empty stack with smart autopass on, in a combat or oppEnd window: a
    response → hold; an instant bluff armed → bluff; otherwise fall through.
 8. A ticked step: hold if `smartAutoPass ? hasPlay || engineMayMissMana : true`.
@@ -1194,7 +1224,7 @@ card declares the union (ADR 0142 sweep ruling 4).
 | a counter (`targets_stack`) | an opponent's item is on the stack | owner decision; already true, unchanged |
 | `pump`, `prevent`, `sac_outlet` | as `protect` and `survive` | Q1 |
 | `combat_grant`, `animate`, `makes_blocker` | a combat involves you (the table below); never beginning of combat | Q1; the owner decision of 2026-10-31 |
-| `remove` | today's windows: an opponent's item on the stack, a declared attack, an opponent's end step. A move whose only answer is `remove` is false under an opponent's ability that does nothing to you (the amendment of 2026-12-29, #10010) | Q1; #10010 (b) |
+| `remove` | today's windows: an opponent's item on the stack, a declared attack, an opponent's end step. A move whose only answer is `remove` is false under an opponent's ability that does nothing to you (the amendment of 2026-12-29, #10010), also above an opponent's spell (#10092), and so is a move that declares `remove` with kinds none of which matches there (#10094); one aimed at a permanent such an ability equips or protects is true (#10095) | Q1; #10010 (b); #10092 (b); #10094 (b); #10095 |
 | `graveyard` (a new kind) | an opponent's spell is on the stack, or an opponent's item targets a card in a graveyard | Q5 |
 | `value` | unchanged: #2877 | — |
 
@@ -5805,3 +5835,82 @@ suite was 2,815 of 3,003 on both.
 `smart_pass_agreement.json`: `opponent_idle_ability_remove_only`,
 `opponent_drain_ability_remove_only`, `cast_ban_casters_own_turn` and
 `cast_ban_other_players_turn`.
+
+### Amendment of 2026-12-29, second part (#10092, #10094, #10095): above a spell, with other kinds, and at an equipped or protected permanent
+
+Three follow-ups to the part above, from ap2's re-measurement of it (120
+four-seat heuristic games: trig152's 80 seeds plus 8 per table at 15206000,
+15206100, 15206200, 15206300 and 15206400, on develop `b5ca92bf4` with that
+part merged).
+
+**The problems.**
+
+- **#10092.** The narrowing required that no opponent's spell be anywhere on
+  the stack. A cast trigger always sits above the spell that set it off (City
+  of Brass, Sai, Edgar Markov, Rhystic Study, Mystic Remora), so a held Path
+  to Exile still stopped you under each of them and then again under the
+  spell: 427 idle stops, 14 used, and in 417 of 441 windows the spell's own
+  stop came back in the same turn.
+- **#10094.** The narrowing took only a move whose answers are exactly
+  `remove`. About 405 rows declare `remove` with another kind; Yawgmoth, Thran
+  Physician's `sac_outlet | remove` alone held 376 idle stops, used once, with
+  bursts of 46 and 29 in one game.
+- **#10095.** The narrowing passed you through an opponent's Swiftfoot Boots or
+  Lightning Greaves equip. Once it resolves the creature has hexproof or
+  shroud (CR 702.11b, 702.18a), so that window was the last in which you could
+  remove it: the bot cast removal in 26 of the 60 stops under those equips on
+  develop, and the first part auto-passed all 26.
+
+**Owner decisions (Ian, 2026-12-29 04:50 ET).**
+
+- **#10092, option (b).** Extend the narrowing to cast triggers above an
+  opponent's spell. The stop under the spell itself stays.
+- **#10094, option (b).** Narrow a move that declares `remove` with other
+  kinds the same way: under the narrowing's windows it is false when none of
+  its other kinds matches, and keeps that kind's `true` when one does (ADR
+  0142 sweep ruling 4's union).
+- **#10095, "make it smart"** (replacing the issue's options (a)–(c)). Under an
+  opponent's ability that targets something (a Boots or Greaves equip, any
+  protection grant), stop only if you hold an answer that can deal with what
+  it targets: a removal or bounce you can afford that can legally target that
+  permanent now. Otherwise pass.
+
+**The rule (`internal/legal/q1_narrow.go`).**
+
+- `oppAbilityIdle` no longer needs the stack free of opponents' spells. With
+  one on the stack, every item above the topmost opponent's spell must be an
+  opponent's ability, and none of those abilities, nor any other opponent's
+  ability on the stack, may reach you (as above). The opponents' spells
+  themselves aren't read: their own window comes back once the abilities above
+  them resolve (CR 117.3b), and Q1 keeps it. A spell whose stack metadata is
+  missing can't be placed and keeps Q1. The top of the stack must still be an
+  opponent's ability; combats that involve you and cleanup still keep Q1.
+- Under `oppAbilityIdle`, a move that declares `remove` and targets no stack
+  object is `true` when one of its other declared kinds matches the window or
+  its sacrificed source is threatened (`selfSacrificeMatches`), and `false`
+  otherwise. A move whose only answer is `remove` is the case with no other
+  kind, so it is false as before.
+- `contested` is, under `oppAbilityIdle`, every permanent an opponent's
+  ability on the stack targets that the ability's controller controls: what an
+  equip or a protection grant (Mother of Runes, Giver of
+  Runes) is aimed at. A move that declares `remove`, targets no stack object
+  and targets a contested permanent is `true` (`removeTargetVerdict`, applied
+  to every cast and activation). Moves are enumerated per legal, affordable
+  target, so this is exactly "an answer you can afford that can legally
+  target that permanent now": the same Swords to Plowshares aimed elsewhere,
+  an untargeted removal, or one you can't pay for stays false. The rule
+  doesn't read what the ability grants, so it also stops you under a
+  Skullclamp equip when you hold removal for that creature; the decision
+  names Boots, Greaves and protection as examples of "targets something".
+  Abilities aimed at another player's permanents aren't contested: they are
+  already that player's problem, and an ability aimed at yours reaches you.
+
+**Measured** in the READY comment on #8661 for `feat/bot-r11-ap3-1` (ap2's
+120 seeds, develop with the first part against develop with both parts).
+
+**Tests.** `q1_narrow_ap3_test.go` (`TestAnswersNowRemoveAboveAnOpponentsSpell10092`,
+`TestAnswersNowRemoveWithOtherKinds10094`, `TestAnswersNowRemoveAtAContestedPermanent10095`),
+the updated `TestAnswersNowRemoveOnlyUnderAnOpponentsAbility10010`, and three
+frames in `smart_pass_agreement.json`: `opponent_cast_trigger_above_spell_remove_only`,
+`opponent_idle_ability_remove_and_sac_outlet` and
+`opponent_boots_equip_removal_at_target`.

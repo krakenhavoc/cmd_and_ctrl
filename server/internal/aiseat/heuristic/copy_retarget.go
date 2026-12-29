@@ -23,7 +23,8 @@ import (
 // When the copied spell on the stack declares that it harms its pick
 // (removal, an exile, or damage), a pick is worth:
 //
-//   - the bot's own permanent: what losing it costs (below nothing);
+//   - the bot's own permanent, or at a team table its teammate's
+//     (#10128): what losing it costs (below nothing);
 //   - an opposing creature or planeswalker the copy deals damage to:
 //     its removal price if the damage the stack already holds for it
 //     plus the copy's, and that of the copies still to be aimed, kills
@@ -95,7 +96,10 @@ func (p *Policy) copyRetargetValue(st *state, ch *protocol.PendingChoiceView, ta
 			rest = append(rest, t)
 			continue
 		}
-		if c.Controller == st.me {
+		// #10128: and the teammate's (team_losses.go), whose loss is
+		// the team's (CR 810.8a); before, it fell to targetsValue's flat
+		// OwnPermanentTarget, a pump's plus.
+		if c.Controller == st.me || p.teamLossCard(st, c) {
 			v += st.opponentsChoiceValue(cfg, st.me, []targetRef{t})
 			continue
 		}
