@@ -25,7 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "71d09e00-e526-4899-beb3-0ee6d9b87f44",
 		Name:         "Fantastic Bounce",
-		Purpose:      game.Purpose{RemovesByBounce: true},
+		Purpose:      game.Purpose{Draws: 1, RemovesByBounce: true},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPermanent("target nonland permanent", effects.Nonland()),
 		SelfCostModifiers: []game.CostModifier{

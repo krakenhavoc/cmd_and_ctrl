@@ -12,6 +12,7 @@ func init() {
 		OracleID:      "8843faa9-0cd5-4ef3-8e7b-b8833db9dc84",
 		Name:          "Rooftop Nuisance",
 		Completeness:  effects.CompletenessFull,
+		Purpose:       game.Purpose{Draws: 1}, // #7983: the printed "Draw a card."
 		OptionalCosts: []game.AdditionalCost{effects.Casualty(1)},
 		Targets:       effects.TargetCreature("target creature"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

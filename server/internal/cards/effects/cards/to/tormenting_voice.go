@@ -23,6 +23,7 @@ func init() {
 		OracleID:       "f307b5b4-e949-4f69-8dc7-856e33a45a16",
 		Name:           "Tormenting Voice",
 		Completeness:   effects.CompletenessFull,
+		Purpose:        game.Purpose{Draws: 2, Answers: game.AnswerValue}, // #7983: the printed "Draw two cards."
 		AdditionalCost: effects.DiscardCost(1),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.DrawCards{Player: item.Controller, N: 2}.Apply(ctx)

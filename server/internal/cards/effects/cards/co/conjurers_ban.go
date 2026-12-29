@@ -27,6 +27,7 @@ func init() {
 		OracleID:     "5e6cbe03-6d6a-413e-9f3c-2770d408cc79",
 		Name:         "Conjurer's Ban",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Draws: 1}, // #7983: the printed "Draw a card."
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			ctx.Game.QueueCardNameChoiceKeyedForEffect(ctx.Controller(), ctx.Source(),
 				"Conjurer's Ban — choose a card name",

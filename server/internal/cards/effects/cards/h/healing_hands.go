@@ -19,7 +19,7 @@ func init() {
 		OracleID:     "3cc48835-3ac0-4774-b380-f9b21d2dc974",
 		Name:         "Healing Hands",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(game.TargetPurpose{Slot: 0, LifeGain: 4}),
+		Purpose:      game.Purpose{Draws: 1, Targets: game.ForTargets(game.TargetPurpose{Slot: 0, LifeGain: 4})},
 		Targets:      effects.TargetPlayer("target player"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if err := effects.TargetPlayerGainsLife(4)(item, ctx); err != nil {
