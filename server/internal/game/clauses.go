@@ -109,6 +109,13 @@ func (g *Game) itemAnnouncedClauses(item *StackItem) []AnnouncedClause {
 	// the item's payment record (CR 608.2b), which a CR 707.10 copy
 	// carries too.
 	bindStepsBound(steps, AnnouncedBound{X: item.XValue, CountersRemoved: item.Paid.CountersRemoved})
+	// #10009: an X-counted clause ("up to X target …", CountFromX) is
+	// counted by the X the item was announced with, as the cast walk
+	// counts it, not by the printed 1/1. Without this every retarget or
+	// copy re-target of a spell announced with two or more targets fails
+	// the count gate, since a retarget (CR 115.7) changes targets one for
+	// one and keeps their number.
+	resolveStepCountsFromX(steps, item.XValue)
 	// #2055: "… they control" on an opponent's clause reads the opponent
 	// who chose it, at the re-check and at a retarget alike.
 	bindStepChoosers(steps, item.TargetChoosers)
