@@ -44,7 +44,8 @@ func init() {
 		CaveatIsReading: true,
 		PrintedKeywords: []string{"flying", "vigilance"},
 		Triggered: []game.TriggeredAbility{{
-			Watches: []game.EventKind{game.EventETB, game.EventDealDamage},
+			Watches:  []game.EventKind{game.EventETB, game.EventDealDamage},
+			OwnEntry: true, // its entry half is its own alone (#9970)
 			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B26SelfEnteredOrDealtCombatDamageToPlayer(ev, source, g)
 			},

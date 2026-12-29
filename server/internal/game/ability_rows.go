@@ -108,6 +108,11 @@ type AbilityRow struct {
 	// triggered row that "chaos ensues" triggers, read off what the row
 	// watches (IsChaosEnsuesRow), so no card declares it.
 	Chaos bool
+	// Landfall is true on a triggered row that triggers as a land enters
+	// under its controller's control ("landfall — whenever a land you
+	// control enters", #8300), read off the row's declared EntryWatch
+	// (IsLandfallRow), so no card declares it.
+	Landfall bool
 	// TapsArtifacts is a static row's ReplacementEffect.TapsArtifacts
 	// (#7871): whose artifacts, Treasures included, it makes enter tapped.
 	TapsArtifacts ArtifactTapWhose
@@ -204,7 +209,7 @@ func abilityRowsOf(c *Card, onBattlefield bool) []AbilityRow {
 			continue
 		}
 		label, generic := abilityRowText(t.Key, names, "Triggered ability")
-		out = append(out, AbilityRow{Kind: AbilityRowTriggered, Label: label, Generic: generic, Purpose: t.Purpose, Exert: t.Exert, Dies: t.Dies, DamagedPayoff: t.DamagedPayoff, Enters: t.Enters, OwnEntry: t.OwnEntry, Spent: onBattlefield && (t.Enters || t.TurnedUp || t.FromStack), HostTrigger: hostTriggerOf(c, &t), EntersTreasures: t.EntersTreasures, DeathTreasures: t.DeathTreasures, Chaos: IsChaosEnsuesRow(t, c), InGraveyard: zonesHaveGraveyard(t.Zones) && !t.OwnArrival})
+		out = append(out, AbilityRow{Kind: AbilityRowTriggered, Label: label, Generic: generic, Purpose: t.Purpose, Exert: t.Exert, Dies: t.Dies, DamagedPayoff: t.DamagedPayoff, Enters: t.Enters, OwnEntry: t.OwnEntry, Spent: onBattlefield && (t.Enters || t.TurnedUp || t.FromStack), HostTrigger: hostTriggerOf(c, &t), EntersTreasures: t.EntersTreasures, DeathTreasures: t.DeathTreasures, Chaos: IsChaosEnsuesRow(t, c), Landfall: IsLandfallRow(t), InGraveyard: zonesHaveGraveyard(t.Zones) && !t.OwnArrival})
 	}
 	out = appendStaticRows(out, c, names, onBattlefield)
 	for _, a := range activatedAbilitiesOf(c) {

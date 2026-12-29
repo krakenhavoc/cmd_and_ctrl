@@ -30,10 +30,10 @@ func init() {
 		Completeness:   effects.CompletenessFull,
 		LoyaltyCostAdd: 1,
 		Triggered: []game.TriggeredAbility{
-			effects.OnAny([]game.EventKind{game.EventETB, game.EventLTB}, carthEntersOrAPlaneswalkerDies,
+			effects.WithOwnEntry(effects.OnAny([]game.EventKind{game.EventETB, game.EventLTB}, carthEntersOrAPlaneswalkerDies,
 				"Carth the Lion — look at the top seven cards; you may reveal a planeswalker card and put it into your hand, the rest on the bottom in a random order",
 				effects.LookAtTopThenMayTakeToHand(7, effects.Planeswalker(), 1,
-					"Carth the Lion — you may reveal a planeswalker card and put it into your hand")),
+					"Carth the Lion — you may reveal a planeswalker card and put it into your hand"))),
 		},
 	})
 }

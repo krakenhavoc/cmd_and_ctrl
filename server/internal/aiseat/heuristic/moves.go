@@ -792,7 +792,7 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 		// #7253: a goad at a creature the bot already goaded does
 		// nothing (goad_regoad.go).
 		if p.cfg.GoadSkipsGoaded && !across && src != nil {
-			if row := rowAt(src, cp.AbilityIndex); row != nil && goadOnlyLabel(row.Label) {
+			if row := rowAt(src, cp.AbilityIndex); row != nil && (goadOnlyLabel(row.Label) || p.goadModeChosen(row, cp.Modes)) {
 				rowTargets = st.dropRegoads(rowTargets)
 			}
 		}
@@ -890,7 +890,7 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 		goadRow := false
 		if !across && src != nil {
 			var gv float64
-			if gv, goadRow = p.goadRowPicks(st, rowAt(src, cp.AbilityIndex), rowTargets); goadRow {
+			if gv, goadRow = p.goadRowPicks(st, rowAt(src, cp.AbilityIndex), cp.Modes, rowTargets); goadRow {
 				rowTargets = nil
 				tapV += gv
 			}
@@ -1099,6 +1099,11 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 					v += p.fetchOwnLandValue(st, src, row, ps)
 					reason = "activate fetch"
 				}
+				ps = purposeSet{}
+			}
+			// #9698 (goad_mode.go): a chosen goad bullet isn't the row's
+			// declared answer and draw.
+			if goadRow && p.goadModeChosen(row, cp.Modes) {
 				ps = purposeSet{}
 			}
 			if p.purposePriced(ps) {
@@ -1431,7 +1436,14 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			// for it as well (granted_sacrifice.go), and so does a
 			// nontoken creature's own (creature_self_sacrifice.go).
 			if row != nil && row.SacrificeSelf && (purposed || len(cp.Targets) > 0 || answerOnly || rider > 0 || p.grantedSacrificeCharged(src, row) || p.ownCreatureSacrificeCharged(src, row)) {
-				v -= p.selfSacrificeCost(st, src)
+				charge := p.selfSacrificeCost(st, src)
+				// #9993 (one_shot_kept.go): a spent one-shot's untargeted
+				// bullet pays what keeping it is worth.
+				if kept, ok := p.keptOneShotCost(st, src, row, m, len(cp.Targets), v); ok && kept < charge {
+					charge = kept
+					reason += " (a one-shot's use kept for later)"
+				}
+				v -= charge
 			}
 			// #7421 (mode_player_pick.go): a chosen undeclared bullet
 			// that sacrifices its source in its words pays for it too.
@@ -1894,6 +1906,10 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 	}
 	targetV, targetsPriced := p.pricedTargetsHarm(st, targets, castHarms, castEntry, card, card)
 	st.moveDraws, st.altPaid = 0, nil
+	// #9989 (unknown_own_pick.go): an undeclared spell's pick of its own
+	// team's permanent.
+	unknownV, unknownOnly := p.unknownOwnPicks(st, card, cp, targets)
+	targetV -= unknownV
 	// #9479 (tap_spells.go): a spell that only taps, by what the tap stops.
 	targetV += p.tapSpellDelta(st, targets, castEntry)
 	// #8571 (player_harm_cast.go): a cast that only makes a player discard
@@ -1917,8 +1933,9 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 	targetV -= waste
 	// #8222: nor one its controller keeps for free (destroy_kept_picks.go).
 	targetV -= p.keptPicksWaste(st, card, cp, targets, castEntry)
-	if p.onlyRemovesOwn(st, card, cp, targets) || p.removesNothing(card, cp, targets) {
+	if p.onlyRemovesOwn(st, card, cp, targets) || p.removesNothing(card, cp, targets) || unknownOnly {
 		// #7631 (own_removal.go, up_to_removal.go): it does nothing else.
+		// #9989 (unknown_own_pick.go): nor what it does to its own team.
 		idleProxy = 1
 	}
 	if onlyHarm {

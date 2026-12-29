@@ -143,7 +143,8 @@ func (p *Policy) landfallValue(st *state, n int) float64 {
 	if n <= 0 {
 		return 0
 	}
-	return float64(n) * st.landfallPayoff(p.cfg)
+	// #8300 (landfall_combat.go): and the combats Moraug's row adds.
+	return float64(n)*st.landfallPayoff(p.cfg) + p.landfallCombatValue(st, n)
 }
 
 // #3146: the three gaps #3072 left open.

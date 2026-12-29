@@ -2,6 +2,7 @@ package cardspr
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Price of Freedom — Sorcery — Lesson {1}{R}:
@@ -20,6 +21,7 @@ func init() {
 		OracleID:     "5e6faa98-cf55-430d-87ce-8085f68aa20a",
 		Name:         "Price of Freedom",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Draws: 1}, // #7983: the printed "Draw a card."
 		Targets:      effects.TargetPermanent("target artifact or land an opponent controls", effects.Or(effects.Artifact(), effects.Land()), effects.OpponentControls()),
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error {

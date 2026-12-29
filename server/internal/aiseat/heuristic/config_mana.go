@@ -381,6 +381,13 @@ type ManaConfig struct {
 	// unused (one_shot.go, #6759). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-keeponeshots`.
 	CrackOneShots bool
+	// OneShotKeepsBestRow charges an untargeted bullet of a one-shot's own
+	// sacrifice row (Ransom Note's draw or cloak; its spent enters trigger
+	// allowed) what keeping the source is worth, the same bullet next turn
+	// at PlanNextTurnDiscount, rather than its board value, in the bot's
+	// main phase with mana no held instant needs (one_shot_kept.go,
+	// #9993). On in DefaultConfig; off in BaselineConfig.
+	OneShotKeepsBestRow bool
 	// PriceOneShotCasts does not charge the cast of a one-shot permanent
 	// (Lotus Petal, Lion's Eye Diamond, Wayfarer's Bauble: every row
 	// sacrifices it, no other row) the card it spends (one_shot_cast.go,
@@ -607,6 +614,14 @@ type ManaConfig struct {
 	// `heuristic-without:SinkBeforeXSpell`) Stonecoil Serpent for X=8
 	// took the mana of Bristly Bill's doubling of the team's counters.
 	SinkBeforeXSpell bool
+	// RockBeforeX (#9984, rock_before_x.go) casts a mana rock that
+	// enters untapped and makes more mana than it costs before an X
+	// spell, as LandBeforeX plays the land drop first: the enumerator
+	// offers the X spell at the most X the mana pays, so the rock's net
+	// mana goes into X. Off (the baseline and
+	// `heuristic-without:RockBeforeX`) Old Stickfingers was cast for X=2
+	// with Sol Ring in hand, and Sol Ring was discarded at cleanup.
+	RockBeforeX bool
 	// KillSinkFirst lets a mana sink priced at LethalBonus or more
 	// compete with the window's other moves on equal terms instead of
 	// waiting until nothing else clears its bar (SinkManaLast), and puts
@@ -716,6 +731,8 @@ func manaDefaults(c *ManaConfig) {
 	// #8505: and the cleanup's rock too, and a summoning-sick dork makes nothing.
 	c.CleanupRockKeepsHold = true
 	c.CrackOneShots = true
+	// #9993: and a spent one-shot's untargeted bullet pays the bullet next turn.
+	c.OneShotKeepsBestRow = true
 	// #6666: a one-shot permanent's cast keeps its card.
 	c.PriceOneShotCasts = true
 	// #8839: and one whose mana ability exiles it (Abyssal Lotus).
@@ -774,6 +791,8 @@ func manaDefaults(c *ManaConfig) {
 	c.TakeKeepsCrackMana = true
 	// data114: a sink worth more goes before the X spell.
 	c.SinkBeforeXSpell = true
+	// #9984: a rock that nets mana goes before the X spell.
+	c.RockBeforeX = true
 	// #7848: a sink priced at a kill is not taken last.
 	c.KillSinkFirst = true
 	// #9666: a held card costs what the engine says it costs now.
@@ -838,6 +857,7 @@ func manaBaseline(c *ManaConfig) {
 	c.RockKeepsHoldColours = false
 	c.CleanupRockKeepsHold = false
 	c.CrackOneShots = false
+	c.OneShotKeepsBestRow = false
 	c.PriceOneShotCasts = false
 	c.PriceExiledOneShots = false
 	// #4980: a row's mana on its nth resolution was not priced.
@@ -866,6 +886,7 @@ func manaBaseline(c *ManaConfig) {
 	c.IdleRockPaysKicker = false
 	c.TakeKeepsCrackMana = false
 	c.SinkBeforeXSpell = false
+	c.RockBeforeX = false
 	c.KillSinkFirst = false
 	c.HeldPriceNow = false
 }

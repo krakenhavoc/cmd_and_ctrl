@@ -33,7 +33,7 @@ func init() {
 		Name:         "U.S.S. Enterprise-C, Time-Tossed",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.OnAny([]game.EventKind{game.EventETB, game.EventLTB},
+			effects.WithOwnEntry(effects.OnAny([]game.EventKind{game.EventETB, game.EventLTB},
 				func(ev game.Event, source *game.Card, lki game.Characteristic, _ *game.Game) bool {
 					if ev.Kind == game.EventETB {
 						return ev.CardID == source.InstanceID
@@ -46,7 +46,7 @@ func init() {
 						Question: "U.S.S. Enterprise-C — discard your hand? If you do, draw a card for each card discarded this way.",
 						Then:     effects.TrekB43EnterpriseCDiscardHand,
 					}.Apply(effects.NewContext(g, item))
-				}),
+				})),
 		},
 		Activated: []effects.ActivatedAbility{effects.Station()},
 		Static: append(

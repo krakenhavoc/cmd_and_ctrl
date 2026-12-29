@@ -978,12 +978,28 @@ type AnswerConfig struct {
 	// creature. On in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-noownremoval`.
 	PriceOwnRemoval bool
+	// UnknownOwnPickZero prices a pick of the bot's own or its teammate's
+	// permanent by an instant or sorcery that declares no purpose, no
+	// target entry and no Harmful or Beneficial clause at 0, not the flat
+	// OwnPermanentTarget (unknown_own_pick.go, #9989): Pest Infestation
+	// at its own team's Fellwar Stone and Lightning Greaves. On in
+	// DefaultConfig; off in BaselineConfig and
+	// `heuristic-without:UnknownOwnPickZero`.
+	UnknownOwnPickZero bool
 	// RemovalOrdersOwnLast ranks the bot's own permanents after every
 	// opponent's in the target order of a cast that declares removal, so
 	// the enumerator's cap keeps opponents' picks (target_order.go,
 	// #7781: Decimate's land was always its own). On in DefaultConfig;
 	// off in BaselineConfig and `heuristic-without:RemovalOrdersOwnLast`.
 	RemovalOrdersOwnLast bool
+	// ModeRemovalOrdersOwnLast reads a modal instant's or sorcery's modes
+	// for RemovalOrdersOwnLast too: a mode that declares removal ("remove",
+	// a bounce or an exile) puts the bot's own permanents last for the
+	// card (target_order.go, #10008: Cryptic Command's bounce mode had no
+	// card-level purpose, so its capped offers were all at the bot's own
+	// biggest creatures). On in DefaultConfig; off in BaselineConfig and
+	// `heuristic-without:ModeRemovalOrdersOwnLast`.
+	ModeRemovalOrdersOwnLast bool
 	// BareModesRemove reads a chosen mode that declares no purpose of its
 	// own with the card's purpose when PriceOwnRemoval asks whether a pick
 	// of the bot's own permanent removes it (own_removal.go, #6849):
@@ -1452,6 +1468,13 @@ type AnswerConfig struct {
 	// leader, the seat to point damage at, which counts the life a seat
 	// has already lost.
 	AnswersByThreat bool
+	// LethalSwingKeepsRemoval (#10059, lethal_swing_hold.go) keeps an
+	// instant removal card in an opponent's turn, before its attackers are
+	// declared, when the creatures that seat could attack with kill the bot
+	// and one of them removed would not: the card is not spent at a
+	// permanent that can't join that attack. Off (the baseline and
+	// `heuristic-without:LethalSwingKeepsRemoval`) it is cast as before.
+	LethalSwingKeepsRemoval bool
 }
 
 // answerDefaults sets the shipped values.
@@ -1574,8 +1597,12 @@ func answerDefaults(c *AnswerConfig) {
 	c.JoinSweepLifeLoss = true
 	// #6566: no removal at its own permanent.
 	c.PriceOwnRemoval = true
+	// #9989: and an undeclared spell's own-team pick is worth nothing.
+	c.UnknownOwnPickZero = true
 	// #7781: a removal cast's own picks come after opponents'.
 	c.RemovalOrdersOwnLast = true
+	// #10008: and a modal cast's removing mode counts.
+	c.ModeRemovalOrdersOwnLast = true
 	// #6849: and a bare modal mode reads the card's "remove".
 	c.BareModesRemove = true
 	// #6568: one-for-one removal at a token keeps half its price.
@@ -1819,6 +1846,7 @@ func answerDefaults(c *AnswerConfig) {
 	// #7823: a multikicker's payoff once for each kick.
 	c.PriceKickedEach = true
 	c.AnswersByThreat = true
+	c.LethalSwingKeepsRemoval = true
 }
 
 // answerBaseline turns off what BaselineConfig leaves out.
@@ -1912,7 +1940,9 @@ func answerBaseline(c *AnswerConfig) {
 	c.PriceSweepOwnDeathLoss = false
 	c.JoinSweepLifeLoss = false
 	c.PriceOwnRemoval = false
+	c.UnknownOwnPickZero = false
 	c.RemovalOrdersOwnLast = false
+	c.ModeRemovalOrdersOwnLast = false
 	c.BareModesRemove = false
 	c.TokenRemovalShare = 1
 	c.StunSkipsStunned = false
@@ -2027,4 +2057,5 @@ func answerBaseline(c *AnswerConfig) {
 	c.PriceSweepReturns = false
 	c.PriceKickedEach = false
 	c.AnswersByThreat = false
+	c.LethalSwingKeepsRemoval = false
 }

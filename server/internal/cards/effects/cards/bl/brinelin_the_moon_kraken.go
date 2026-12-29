@@ -26,7 +26,7 @@ func init() {
 		Name:         "Brinelin, the Moon Kraken",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.TriggerWithPurpose(effects.Targeting(effects.Optional(effects.OnAny([]game.EventKind{game.EventETB, game.EventCast},
+			effects.TriggerWithPurpose(effects.Targeting(effects.Optional(effects.WithOwnEntry(effects.OnAny([]game.EventKind{game.EventETB, game.EventCast},
 				func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 					if ev.Kind == game.EventETB {
 						return ev.CardID == source.InstanceID
@@ -34,7 +34,7 @@ func init() {
 					return ev.Kind == game.EventCast && ev.Actor == source.Controller && ev.Amount >= 6
 				},
 				"Brinelin, the Moon Kraken — you may return target nonland permanent to its owner's hand",
-				effects.BounceTheTargetToHand), "Brinelin, the Moon Kraken — return the target to its owner's hand?"),
+				effects.BounceTheTargetToHand)), "Brinelin, the Moon Kraken — return the target to its owner's hand?"),
 				effects.TargetPermanent("target nonland permanent", effects.Nonland())), game.Purpose{Answers: game.AnswerRemove, RemovesByBounce: true}),
 		},
 	})

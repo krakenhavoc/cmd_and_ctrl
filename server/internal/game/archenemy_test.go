@@ -425,16 +425,25 @@ func TestArchenemyStateSurvivesASnapshotAndAClone(t *testing.T) {
 	}
 }
 
-// CR 800.4a: an archenemy who leaves takes the scheme deck and the face-up
-// schemes with them.
-func TestALeavingArchenemyTakesTheSchemes(t *testing.T) {
+// An archenemy who leaves ends the game (ADR 0231 slice 2b, #10028): the
+// team is the only side left and wins (CR 104.2c). The departure that ends
+// the game keeps the final board (ADR 0060 Decision 5), so the schemes stay
+// where they were rather than leaving with the archenemy (CR 800.4a's
+// sweep is for a game that goes on).
+func TestALeavingArchenemyEndsTheGameAndKeepsTheSchemes(t *testing.T) {
 	resolved := 0
 	g, arch := archenemyGameSeats(t, testSchemes(12), &resolved, 3)
 	g.WithWriteLock(func() { g.SetSchemeInMotionForEffect(arch.ID) })
 	if err := g.Concede(arch.ID); err != nil {
 		t.Fatalf("Concede: %v", err)
 	}
-	if len(arch.SchemeDeckCards()) != 0 || len(g.SchemesOf(arch.ID)) != 0 {
-		t.Errorf("%d schemes in the deck and %d face up after the archenemy left", len(arch.SchemeDeckCards()), len(g.SchemesOf(arch.ID)))
+	if g.State != StateEnded || g.Outcome == nil {
+		t.Fatalf("state %s, want the game over once the archenemy left", g.State)
+	}
+	if got := g.Outcome.WinnerSeatList(); len(got) != 2 || slices.Contains(got, arch.Seat) {
+		t.Errorf("winners %v, want the two team members", got)
+	}
+	if len(arch.SchemeDeckCards()) != 11 || len(g.SchemesOf(arch.ID)) != 1 {
+		t.Errorf("%d schemes in the deck and %d face up after the game ended, want the board kept (11 and 1)", len(arch.SchemeDeckCards()), len(g.SchemesOf(arch.ID)))
 	}
 }

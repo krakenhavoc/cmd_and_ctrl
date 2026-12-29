@@ -50,13 +50,13 @@ func init() {
 
 func theFantasticFourTrigger() game.TriggeredAbility {
 	castAFour := effects.YouCast(spellWithAFour())
-	t := effects.OnAny([]game.EventKind{game.EventETB, game.EventCast},
+	t := effects.WithOwnEntry(effects.OnAny([]game.EventKind{game.EventETB, game.EventCast},
 		func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
 			if ev.Kind == game.EventETB {
 				return ev.CardID == source.InstanceID
 			}
 			return castAFour(ev, source, lki, g)
-		}, theFantasticFourLabel, func(_ *game.Game, _ *game.StackItem) error { return nil })
+		}, theFantasticFourLabel, func(_ *game.Game, _ *game.StackItem) error { return nil }))
 	t.Modes = effects.ChooseOneNotChosenThisTurn(
 		effects.ModeDoing("Create a 0/4 colorless Wall creature token with defender.", nil,
 			func(item *game.StackItem, ctx *effects.Context, _ int) error {

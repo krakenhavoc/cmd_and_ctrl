@@ -24,9 +24,10 @@ func init() {
 		Name:         "Curse of Bounty",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantPlayer(),
-		Triggered: effects.C17CurseWhenAttacked("Curse of Bounty — untap all nonland permanents you control; the attacking opponent does the same",
+		Triggered: effects.CurseYouAndEachAttackingOpponentDo("Curse of Bounty — untap all nonland permanents you control; the attacking opponent does the same",
 			"Curse of Bounty — untap all nonland permanents you control",
 			"Curse of Bounty — the attacking opponent untaps all nonland permanents they control",
-			effects.C17UntapAllNonlandYouControl),
+			effects.C17UntapAllNonlandYouControl,
+			effects.UntapNonlandPermanentsYouControl{}, effects.TheAttackingOpponentUntapsNonland{}),
 	})
 }

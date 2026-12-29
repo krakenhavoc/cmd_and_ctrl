@@ -26,6 +26,7 @@ func init() {
 		OracleID:     "518684d9-467a-4936-a3d9-17d23db4622c",
 		Name:         "Insist",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Draws: 1}, // #7983: the printed "Draw a card."
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			if err := (effects.GrantCounterShield{From: "Insist", Grant: effects.NextSpellYouCastCantBeCountered(
 				"The next creature spell you cast this turn can't be countered.",

@@ -27,12 +27,12 @@ func init() {
 		Name:         "Prized Statue",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.OnAny([]game.EventKind{game.EventETB, game.EventLTB}, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
+			effects.WithOwnEntry(effects.OnAny([]game.EventKind{game.EventETB, game.EventLTB}, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				if ev.Kind == game.EventETB {
 					return ev.CardID == source.InstanceID
 				}
 				return effects.CardDied(ev, source)
-			}, "Prized Statue — create a Treasure", effects.Do(effects.CreateToken{Template: effects.TreasureToken(), N: 1})),
+			}, "Prized Statue — create a Treasure", effects.Do(effects.CreateToken{Template: effects.TreasureToken(), N: 1}))),
 		},
 	})
 }

@@ -29,7 +29,7 @@ func init() {
 			effects.S82OilPump(1, 0, "This creature gets +1/+0 for each oil counter on it."),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.OnAny([]game.EventKind{game.EventETB, game.EventLTB},
+			effects.WithOwnEntry(effects.OnAny([]game.EventKind{game.EventETB, game.EventLTB},
 				func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
 					if ev.Kind == game.EventETB {
 						return effects.Self(ev, source, lki, g)
@@ -37,7 +37,7 @@ func init() {
 					return effects.S82OilOnDeparture(ev, source, lki, g)
 				},
 				"Exuberant Fuseling — put an oil counter on it",
-				effects.Do(effects.CounterOnThis{Kind: effects.S82OneOil, N: 1})),
+				effects.Do(effects.CounterOnThis{Kind: effects.S82OneOil, N: 1}))),
 		},
 	})
 }

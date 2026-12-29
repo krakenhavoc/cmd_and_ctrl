@@ -7444,6 +7444,16 @@ func (f fanOut) Observe(ev aiseat.DecisionEvent) {
 	}
 }
 
+// ObserveOwnDeck hands a seat's told decklist to each observer that
+// takes one (the decision log, #9968).
+func (f fanOut) ObserveOwnDeck(game, seat uuid.UUID, deck []aiseat.DeckCard) {
+	for _, o := range f {
+		if d, ok := o.(aiseat.OwnDeckObserver); ok {
+			d.ObserveOwnDeck(game, seat, deck)
+		}
+	}
+}
+
 // Play plays one game and returns what happened.
 //
 // It is aiseat's playCatalogGame with the stall RETURNED rather than
@@ -10435,6 +10445,9 @@ func Run(ctx context.Context, cfg Config, sink func(GameResult)) (Summary, error
 	acc := newRunAcc(len(cfg.Seats))
 	if cfg.TwoHeadedGiant {
 		acc.twoHeadedGiant()
+	}
+	if cfg.Emperor {
+		acc.emperor(cfg.emperorSettings().EffectiveEmperorTeams())
 	}
 	if cfg.Star {
 		acc.star()

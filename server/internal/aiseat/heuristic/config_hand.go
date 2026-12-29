@@ -155,6 +155,14 @@ type HandConfig struct {
 	// `heuristic-without:DiscardKeepsCheaperTwin`) the cheaper card keeps
 	// its mana value and is the one discarded.
 	DiscardKeepsCheaperTwin bool
+	// DiscardTwinCountsRefund, with DiscardKeepsCheaperTwin, reads a
+	// counterspell's refund (Purpose.CounterRefundsMana) when it compares
+	// twins (#9983, discard_twin.go): Mana Drain does what Counterspell
+	// does and pays the mana back, so it is kept over Counterspell, and
+	// over any counter Counterspell is kept over. Off (BaselineConfig and
+	// `heuristic-without:DiscardTwinCountsRefund`) the refund makes Mana
+	// Drain no one's twin and it keeps its mana value.
+	DiscardTwinCountsRefund bool
 	// DiscardSeesReturn credits FuelRecast of a card's keep value to its
 	// discard when it declares that it returns itself from the graveyard
 	// (Purpose.SelfReturn) for a price the bot can pay (#7242,
@@ -238,6 +246,12 @@ type HandConfig struct {
 	// plays by the end of its next turn loses DiscardLandFloor when those
 	// cast everything it holds. Off (the zero value) reads none of them.
 	DiscardSeesDeadCards bool
+	// SpareRampSeesLandTutors reads DiscardSeesDeadCards' spare ramp for a
+	// spell that also puts a land into the hand (Cultivate, Kodama's
+	// Reach): the land to hand is ramp past the need too (#9965,
+	// spare_land_tutor.go). Off (the baseline) such a spell is priced
+	// by its mana value however many sources the bot has.
+	SpareRampSeesLandTutors bool
 	// DiscardSeesGains prices a discard the bot picks by what it gets
 	// (#7242, discard_gains.go): the extra card Lord Windgrace's +2 draws
 	// for a land, a land it can still play or return from its graveyard,
@@ -272,6 +286,12 @@ type HandConfig struct {
 	// the loot can throw away the creature the bot could have cast first.
 	// On in DefaultConfig; off in BaselineConfig.
 	CastBeforeLoot bool
+	// LootSkipsDeclinedCasts counts a card as castable first, for
+	// CastBeforeLoot, only when one of its casts in the window is priced
+	// above passing (loot_declined_cast.go, #9994): Lord Windgrace's +2
+	// with only a held Heroic Intervention to discard. On in
+	// DefaultConfig; off in BaselineConfig.
+	LootSkipsDeclinedCasts bool
 	// DiscardKeepsHeldPick charges a spell's additional-cost discard of
 	// an instant removal card the window holds for an opponent's turn
 	// what its best held cast is worth, not its flat card value
@@ -437,6 +457,20 @@ type HandConfig struct {
 	// short. On in DefaultConfig; off in BaselineConfig and
 	// `heuristic-without:OpeningBottomKeepsColours`.
 	OpeningBottomKeepsColours bool
+	// OpeningBottomKeepsDuals breaks a tie in the London mulligan's
+	// bottom pick between lands by the colours the kept lands make
+	// (opening_bottom.go, bot312): every land a keep holds past what it
+	// is short of prices the same, so the first one went, a dual as
+	// readily as a basic another land duplicates. Seed 31200302
+	// (blc-squirreled-away, two mulligans) bottomed Woodland Cemetery
+	// from Woodland Cemetery, Forest, Swamp, Festering Thicket, Forest,
+	// Plaguecrafter and Eldrazi Confluence. With it on, each colour past
+	// its first that a bottomed land makes costs openingDualTieBreak,
+	// far below any price, so only a tie moves, and a basic costs
+	// nothing, so a tie with a spell goes as before. On in
+	// DefaultConfig; off in BaselineConfig and
+	// `heuristic-without:OpeningBottomKeepsDuals`.
+	OpeningBottomKeepsDuals bool
 	// OpeningRampByMana prices kept ramp in the London mulligan's bottom
 	// pick by the mana it makes each turn (opening_ramp_mana.go, #3615
 	// bot28): Sol Ring keeps two land drops' price where a Talisman keeps
@@ -633,6 +667,8 @@ func handDefaults(c *HandConfig) {
 	c.DiscardKeepsAnswers = true
 	// #9669: and the cheaper of two spells that do the same thing.
 	c.DiscardKeepsCheaperTwin = true
+	// #9983: and a counter that refunds over its plain twin.
+	c.DiscardTwinCountsRefund = true
 	// #7242: and a card that returns itself costs little.
 	c.DiscardSeesReturn = true
 	// #7242: and an incarnation works from the graveyard.
@@ -655,6 +691,8 @@ func handDefaults(c *HandConfig) {
 	c.DiscardKeepsLastLand = true
 	// #7242: and a dead spell, spare ramp and a land with no drop.
 	c.DiscardSeesDeadCards = true
+	// #9965: a spare Cultivate.
+	c.SpareRampSeesLandTutors = true
 	// #6768: a flashback cheaper than the hand cast saves its mana.
 	c.DiscardSeesCheapFlashback = true
 	// #7242: and what the discard gets.
@@ -665,6 +703,8 @@ func handDefaults(c *HandConfig) {
 	c.PriceOpponentDiscards = true
 	// #6788: cast before a loot, and a phase-out is not removal.
 	c.CastBeforeLoot = true
+	// #9994: and only a cast the bot would make is a cast first.
+	c.LootSkipsDeclinedCasts = true
 	// #7177: a held removal card is no free discard.
 	c.DiscardKeepsHeldPick = true
 	// #9120: nor the card this turn's hold-up keeps mana for.
@@ -699,6 +739,8 @@ func handDefaults(c *HandConfig) {
 	c.OpeningLandsWithoutCommander = true
 	// #9506: a keep with its lands still reads its spells' colours.
 	c.OpeningBottomKeepsColours = true
+	// bot312: and a tie between lands keeps the one with more colours.
+	c.OpeningBottomKeepsDuals = true
 	// bot28: Sol Ring over a Talisman in the bottom pick.
 	c.OpeningRampByMana = true
 	// #3615: a dead extra land is discarded before a spell.
@@ -770,6 +812,7 @@ func handBaseline(c *HandConfig) {
 	c.DiscardSeesUncastable = false
 	c.DiscardKeepsAnswers = false
 	c.DiscardKeepsCheaperTwin = false
+	c.DiscardTwinCountsRefund = false
 	c.DiscardSeesReturn = false
 	c.DiscardSeesIncarnation = false
 	c.DiscardKeepsEntryPayoffs = false
@@ -783,6 +826,7 @@ func handBaseline(c *HandConfig) {
 	c.DiscardColorGapWeighs = false
 	c.DiscardKeepsLastLand = false
 	c.DiscardSeesDeadCards = false
+	c.SpareRampSeesLandTutors = false
 	c.DiscardSeesDeadSacrifices = false
 	c.DiscardSeesGains = false
 	c.DiscardCostSeesGains = false
@@ -791,6 +835,7 @@ func handBaseline(c *HandConfig) {
 	c.LandFloorCountsHand = false
 	c.LandWantCountsHand = false
 	c.CastBeforeLoot = false
+	c.LootSkipsDeclinedCasts = false
 	c.DiscardKeepsHeldPick = false
 	c.DiscardKeepsHeldUp = false
 	c.ReleaseBeforeCleanup = false
@@ -810,6 +855,7 @@ func handBaseline(c *HandConfig) {
 	c.OpeningRampCoversLand = false
 	c.OpeningLandsWithoutCommander = false
 	c.OpeningBottomKeepsColours = false
+	c.OpeningBottomKeepsDuals = false
 	c.OpeningRampByMana = false
 	c.IncarnationDiscardKill = false
 	// #2693: the mulligan counted lands only.

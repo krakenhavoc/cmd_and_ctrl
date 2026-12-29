@@ -70,7 +70,7 @@ var graveyardOnlyGrows = map[FootprintKind]bool{
 	FootprintDraw: true, FootprintDrawEachPlayer: true, FootprintScry: true, FootprintGainLife: true, FootprintLoseLife: true,
 	FootprintLoseLifeEachOpponent: true, FootprintDamageEachOpponent: true, FootprintDamageController: true,
 	FootprintEnergy: true, FootprintPlayerCounter: true, FootprintMonarch: true, FootprintCounterOnSource: true,
-	FootprintCondition: true,
+	FootprintCondition: true, FootprintLeaverOpponentsDraw: true, FootprintLeaverOpponentsGainLife: true,
 }
 
 // graveyardMayShrinkLocked reports whether a can take a card out of you's

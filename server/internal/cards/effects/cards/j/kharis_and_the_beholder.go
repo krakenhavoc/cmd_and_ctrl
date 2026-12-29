@@ -9,11 +9,11 @@ import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
-// Kharis & The Beholder — Legendary Creature — Dragon Eye Wizard
+// Kharis & the Beholder — Legendary Creature — Dragon Eye Wizard
 // {1}{G}{G}{W}{W}, 1/20 (Unknown Event playtest, gap7 f045, #6479):
 //
 //	"Flying
-//	 When Kharis & The Beholder enters and at the beginning of your upkeep,
+//	 When Kharis & the Beholder enters and at the beginning of your upkeep,
 //	 create a 1/1 white Human creature token and make a charisma check.
 //	 (Roll a d20.)
 //	 • If the result plus the number of creatures you control is greater
@@ -32,22 +32,22 @@ import (
 func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "329f84dd-889c-4d03-a0bb-d96712ebcad8",
-		Name:            "Kharis & The Beholder",
+		Name:            "Kharis & the Beholder",
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.OnAny([]game.EventKind{game.EventETB, game.EventBeginUpkeep},
+			effects.WithOwnEntry(effects.OnAny([]game.EventKind{game.EventETB, game.EventBeginUpkeep},
 				func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
 					if ev.Kind == game.EventETB {
 						return effects.Self(ev, source, lki, g)
 					}
 					return effects.ByYou(ev, source, lki, g)
 				},
-				"Kharis & The Beholder — create a 1/1 white Human creature token and make a charisma check",
+				"Kharis & the Beholder — create a 1/1 white Human creature token and make a charisma check",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 white Human"), N: 1}, effects.Instruction(func(ctx *effects.Context) error {
 					n := effects.CountYouControl(ctx, effects.Creature())
 					return effects.RollDice{Sides: 20, N: 1, Modifier: n, Then: kharisCharismaCheck}.Apply(ctx)
-				}))),
+				})))),
 		},
 	})
 }

@@ -105,6 +105,14 @@ const (
 	// Dross's "its controller loses 2 life", #8295). Read only from a
 	// stamped exit and while that player is in the game.
 	FootprintLeaverControllerLosesLife FootprintKind = "leaver_controller_loses_life"
+	// FootprintLeaverOpponentsDraw and FootprintLeaverOpponentsGainLife:
+	// each opponent of that same player, the one who controlled the
+	// departing permanent as it last existed, draws N cards or gains N
+	// life (Bounty Board's "each of its controller's opponents draws a
+	// card and gains 2 life", #9897). Read only from a stamped exit and
+	// while that player is in the game.
+	FootprintLeaverOpponentsDraw     FootprintKind = "leaver_opponents_draw"
+	FootprintLeaverOpponentsGainLife FootprintKind = "leaver_opponents_gain_life"
 	// FootprintUpkeepPlayerLosesLife: the player whose upkeep triggered
 	// the item, its Trigger.Event.Actor on an EventBeginUpkeep, loses N
 	// life (Persistent Constrictor's "they lose 1 life", #8536). One
@@ -570,10 +578,11 @@ const (
 	// so does a legendary source.
 	FootprintCreateTokenCopyOfSource FootprintKind = "create_token_copy_of_source"
 	// FootprintCreateTokenCopyOfTarget: the controller creates one token
-	// that is a copy of the item's first card target, tapped and attacking
-	// what its controller chooses as it resolves (CR 508.4; Satya,
-	// Aetherflux Genius, #8489, #9067; TokenAttacking is required). The
-	// choice is read as attackPick. The copy is read exactly
+	// that is a copy of the item's first card target. With TokenAttacking
+	// it is tapped and attacking what its controller chooses as it
+	// resolves (CR 508.4; Satya, Aetherflux Genius, #8489, #9067), a
+	// choice read as attackPick. Without, it enters attacking nothing
+	// (Octomancer's end step, #8498). The copy is read exactly
 	// as FootprintCreateTokenCopyOfSource reads its own, off the target's
 	// copiable values, and refused for the same definitions; a target whose
 	// printed toughness is 0 or less is refused too, since the copy would
@@ -1346,6 +1355,11 @@ type triggerAccess struct {
 	keywordOne bool
 	// countersOn are the objects the item puts counters on (#8208).
 	countersOn map[uuid.UUID]bool
+	// damageDealers are the objects the item's steps have deal damage
+	// (footprintDamageSourceLocked, footprintDamagePermanentSourceLocked),
+	// for a reactor that sees only damage its own object deals
+	// (DamageWatch.BySelf, trig151).
+	damageDealers map[uuid.UUID]bool
 	// gains lists, by player, the amount of each life gain the item's
 	// FootprintGainLife steps make, one per gain event, -1 for an amount
 	// read off another object (#8553).
@@ -1459,6 +1473,10 @@ type triggerAccess struct {
 	// step goads every suspected creature as it resolves, and suspects when
 	// the item makes a creature suspected (#8686).
 	suspectedSetReads, suspects bool
+	// nonlandUntapOf are the other players whose nonland permanents the
+	// item untaps the same way: a Curse of Bounty's attacking opponent
+	// (FootprintAttackingOpponentUntapsNonland, #8498).
+	nonlandUntapOf []uuid.UUID
 	// damageTargets are the cards a FootprintDamageTargetPlayer step
 	// damages (#8838).
 	damageTargets map[uuid.UUID]bool
@@ -2444,11 +2462,13 @@ func (g *Game) triggerOrderConflictLocked(items []*StackItem) triggerOrderWhy {
 	var drawers batchDraws
 	var counters batchCounters
 	entries.damageOnlyToPlayers = true
+	var dealers batchDealers
 	for _, a := range accs {
 		entries.damageOnlyToPlayers = entries.damageOnlyToPlayers && !a.permanentDamage
 		lives.add(&a)
 		drawers.add(&a)
 		counters.add(&a)
+		dealers.add(&a)
 		if a.emits[EventETB] && len(a.entries) == 0 {
 			entries.unknown = true
 		}
@@ -2472,7 +2492,7 @@ func (g *Game) triggerOrderConflictLocked(items []*StackItem) triggerOrderWhy {
 		emits[EventCounterPlaced] = true
 		counters.unknown = true
 	}
-	if card, kind, reacts := g.reactorLocked(emits, entries, lives, drawers, counters, induced); reacts {
+	if card, kind, reacts := g.reactorLocked(emits, entries, lives, drawers, counters, dealers, induced); reacts {
 		return triggerOrderWhy{reason: TriggerOrderReasonReactor, card: card, event: kind}
 	}
 	// A token the batch creates with a keyword trigger that watches an
@@ -2687,6 +2707,11 @@ func (g *Game) accessesConflictLocked(a, b *triggerAccess, eliminable map[uuid.U
 	if b.counteredUntapReads && g.counteredSetMayGrowLocked(a, b.controller) || b.nonlandUntapReads && entersTappedUnder(a, b.controller) {
 		return triggerOrderWhy{reason: TriggerOrderReasonReactor, card: g.whyCardNameLocked(b.source), event: EventCounterPlaced}
 	}
+	for _, p := range b.nonlandUntapOf {
+		if entersTappedUnder(a, p) {
+			return triggerOrderWhy{reason: TriggerOrderReasonReactor, card: g.whyCardNameLocked(b.source), event: EventCounterPlaced}
+		}
+	}
 	// b counts the creatures that died this turn (#8741), and a takes a
 	// permanent off the battlefield, or puts a card onto it that a static
 	// could give 0 toughness (CR 704.5f). Every step that can kill a
@@ -2790,7 +2815,10 @@ func (g *Game) accessesConflictLocked(a, b *triggerAccess, eliminable map[uuid.U
 	// counter or pump writes every creature, and this runs for each pair
 	// of the batch (trig119).
 	if id, tie := firstIDWhere(a.writes, func(id uuid.UUID) bool {
-		if (a.keyworded[id] || b.keyworded[id]) && keywordTieSteps(a.steps) && keywordTieSteps(b.steps) {
+		// A grant that also pumps the creature counts it as written, not
+		// keyworded (foldKeyworded), so the grant is asked of the item
+		// too (Salvation Colossus beside Aetherstorm Roc's counter, #9903).
+		if (a.keyworded[id] || b.keyworded[id] || a.givesKeywords() || b.givesKeywords()) && keywordTieSteps(a.steps) && keywordTieSteps(b.steps) {
 			return false
 		}
 		if !b.writes[id] && !b.reads[id] {
@@ -3735,7 +3763,8 @@ func footprintReveals(steps []FootprintStep) bool {
 			FootprintPayerMayPayTax,
 			FootprintPumpOtherAttackers, FootprintPumpEachCreature, FootprintSubjectDamagesTarget,
 			FootprintSwitchTargetsPT, FootprintBasePTTargets, FootprintExileDeadCard,
-			FootprintRemoveCounterFromSource, FootprintCopyTriggeringSpell, FootprintCreateTokenCopyOfSource, FootprintAddPhases, FootprintIncreaseSpeed:
+			FootprintRemoveCounterFromSource, FootprintCopyTriggeringSpell, FootprintCreateTokenCopyOfSource, FootprintAddPhases, FootprintIncreaseSpeed,
+			FootprintLeaverOpponentsGainLife:
 			// A copied spell or creature is public; what its token's entry
 			// does is in the steps as folded.
 		case FootprintCreateTokenCopyOfTarget:
@@ -3807,7 +3836,7 @@ func footprintDecides(steps []FootprintStep) bool {
 			FootprintPumpOtherAttackers, FootprintPumpEachCreature, FootprintSubjectDamagesTarget,
 			FootprintSwitchTargetsPT, FootprintBasePTTargets, FootprintExileDeadCard,
 			FootprintDrawEachPlayer, FootprintDamagedPlayerExilesTop, FootprintExileTopEachPlayer, FootprintRemoveCounterFromSource, FootprintCopyTriggeringSpell, FootprintCreateTokenCopyOfSource, FootprintAddPhases,
-			FootprintIncreaseSpeed:
+			FootprintIncreaseSpeed, FootprintLeaverOpponentsDraw, FootprintLeaverOpponentsGainLife:
 		case FootprintNextSpellPromise:
 			// Nothing is picked as it resolves (#8746).
 		case FootprintAddMana:
@@ -3871,7 +3900,8 @@ func untapsOnly(a *triggerAccess) bool {
 		return false
 	}
 	for _, s := range a.steps {
-		if s.Kind != FootprintUntapLandsYouControl && s.Kind != FootprintUntapCounteredYouControl && s.Kind != FootprintUntapNonlandYouControl {
+		if s.Kind != FootprintUntapLandsYouControl && s.Kind != FootprintUntapCounteredYouControl && s.Kind != FootprintUntapNonlandYouControl &&
+			s.Kind != FootprintAttackingOpponentUntapsNonland {
 			return false
 		}
 	}
@@ -5054,6 +5084,10 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		a.life[who] |= lifeDown
 		a.lifeLoss[who] += s.N
 		a.emit(EventChangeLife)
+	case FootprintLeaverOpponentsDraw, FootprintLeaverOpponentsGainLife:
+		if !g.addLeaverOpponentsStepLocked(a, t, s) {
+			return false
+		}
 	case FootprintDamagedPlayerMills:
 		// FootprintDamagedPlayerDiscards' player: no damage event, a
 		// target that isn't a player, or one who has left: refused.
@@ -5269,9 +5303,6 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 			return false
 		}
 	case FootprintCreateTokenCopyOfTarget:
-		if !s.TokenAttacking {
-			return false
-		}
 		if len(targets) == 0 {
 			break
 		}
@@ -5282,8 +5313,13 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		if src, ok := g.TokenCopySourceForEffect(targets[0]); !ok || src.Toughness <= 0 {
 			return false
 		}
-		if !g.addTokenCopyOfLocked(a, t, targets[0], true) {
+		if !g.addTokenCopyOfLocked(a, t, targets[0], s.TokenAttacking) {
 			return false
+		}
+		if !s.TokenAttacking {
+			// Octomancer's copy enters under the controller, untapped and
+			// attacking nothing (#8498).
+			break
 		}
 		// What it attacks is chosen as it resolves (#9067), and with one
 		// thing to attack another item could still add a second.
@@ -5451,6 +5487,8 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		return g.addDamageRewardStepLocked(a, t, s, targets)
 	case FootprintIncreaseSpeed:
 		return g.addIncreaseSpeedLocked(a, you)
+	case FootprintAttackingOpponentDraws, FootprintAttackingOpponentGainsLife, FootprintAttackingOpponentUntapsNonland:
+		return g.addAttackingOpponentStepLocked(a, t, s)
 	case FootprintSwitchTargetsPT, FootprintBasePTTargets:
 		return g.addTargetPTLocked(a, s, targets)
 	case FootprintExileDeadCard:
@@ -5500,6 +5538,7 @@ func (g *Game) footprintDamageSourceLocked(a *triggerAccess, source uuid.UUID) b
 		return false
 	}
 	a.reads[source] = true
+	a.dealsDamageFrom(source)
 	a.traitReads = true
 	g.footprintLifelinkLocked(a, tail.lifelinkTo)
 	return true
@@ -5538,6 +5577,7 @@ func (g *Game) footprintDamagePermanentSourceLocked(a *triggerAccess, source uui
 		return false, false
 	}
 	a.reads[source] = true
+	a.dealsDamageFrom(source)
 	a.traitReads = true
 	g.footprintLifelinkLocked(a, tail.lifelinkTo)
 	return tail.deathtouch, true
@@ -6771,9 +6811,18 @@ var knownBuiltinReplacementLabels = map[string]bool{
 //     items deal, which is never combat damage (damageWatchSetAside).
 //     A row that sees only damage dealt to its own object does not react
 //     to a batch whose items damage only players (#9896).
+//     A row that sees only damage its own object deals
+//     (DamageWatch.BySelf, trig151) does not react to a batch whose
+//     items name every object they have deal damage, none of them it
+//     (damageBySelfSetAside).
+//   - a miracle trigger, printed on a card in hand or granted by a
+//     permanent (#10037): it sees only its player's first card drawn
+//     each turn, so it does not react to a batch whose draws are all
+//     other players' or come after its player's first draw this turn
+//     (miracleDrawsSetAsideLocked).
 //
 // Caller must hold g.mu.
-func (g *Game) reactorLocked(emits map[EventKind]bool, entries batchEntries, lives batchLives, drawers batchDraws, counters batchCounters, induced map[inducedRow]bool) (card string, kind EventKind, reacts bool) {
+func (g *Game) reactorLocked(emits map[EventKind]bool, entries batchEntries, lives batchLives, drawers batchDraws, counters batchCounters, dealers batchDealers, induced map[inducedRow]bool) (card string, kind EventKind, reacts bool) {
 	watches := func(kinds []EventKind) (EventKind, bool) {
 		for _, k := range kinds {
 			if emits[k] {
@@ -6798,6 +6847,12 @@ func (g *Game) reactorLocked(emits map[EventKind]bool, entries batchEntries, liv
 		for i := range z.Cards {
 			c := &z.Cards[i]
 			for _, t := range triggersOf(c) {
+				// A row that declared another zone doesn't fire from the
+				// battlefield (#925), as the harvest reads it: a miracle
+				// on a Metamorphosis Fanatic in play (#10037).
+				if z == g.Battlefield && !TriggerWatchesFromZone(t, ZoneBattlefield) {
+					continue
+				}
 				if k, ok := watches(t.Watches); ok {
 					if g.entryWatchSetAsideLocked(t, c, emits, entries, &typesChange) {
 						continue
@@ -6834,7 +6889,15 @@ func (g *Game) reactorLocked(emits map[EventKind]bool, entries batchEntries, liv
 					if damageWatchSetAside(t, emits, entries) {
 						continue
 					}
+					if z == g.Battlefield && damageBySelfSetAside(t, c.InstanceID, emits, dealers) {
+						continue
+					}
 					if opponentDrawSetAside(t, c.Controller, emits, drawers) {
+						continue
+					}
+					// A granted miracle (Aminatou, Veil Piercer) sees only
+					// the first card its controller draws each turn (#10037).
+					if z == g.Battlefield && t.Key == GrantedMiracleTriggerLabel && g.miracleDrawsSetAsideLocked(t.Watches, c.Controller, emits, drawers) {
 						continue
 					}
 					if z == g.Battlefield && countersOnSelfSetAside(t, c.InstanceID, emits, counters) {
@@ -6878,7 +6941,8 @@ func (g *Game) reactorLocked(emits map[EventKind]bool, entries batchEntries, liv
 			for _, z := range g.triggerZonesOfKindLocked(zk) {
 				for i := range z.Cards {
 					if triggerZones.declares(CatalogKey(z.Cards[i])) && declaredZoneRowWatches(z.Cards[i], zk, k, counters) &&
-						!g.zoneEntryWatchSetAsideLocked(z.Cards[i], zk, k, emits, entries, &typesChange) {
+						!g.zoneEntryWatchSetAsideLocked(z.Cards[i], zk, k, emits, entries, &typesChange) &&
+						!g.miracleInHandSetAsideLocked(z.Cards[i], zk, k, emits, drawers) {
 						return whyCardName(z.Cards[i]), k, true
 					}
 				}
@@ -7339,6 +7403,57 @@ func damageWatchSetAside(t TriggeredAbility, emits map[EventKind]bool, entries b
 	return true
 }
 
+// batchDealers is which objects a batch's items have deal damage, as
+// their footprints describe it (trig151).
+type batchDealers struct {
+	// unknown is set when an item emits EventDealDamage without naming
+	// the object that deals it.
+	unknown bool
+	by      map[uuid.UUID]bool
+}
+
+// dealsDamageFrom records that one of the item's steps has source deal
+// damage.
+func (a *triggerAccess) dealsDamageFrom(source uuid.UUID) {
+	if a.damageDealers == nil {
+		a.damageDealers = map[uuid.UUID]bool{}
+	}
+	a.damageDealers[source] = true
+}
+
+// add records which objects one item has deal damage.
+func (b *batchDealers) add(a *triggerAccess) {
+	if a.emits[EventDealDamage] && len(a.damageDealers) == 0 {
+		b.unknown = true
+	}
+	for id := range a.damageDealers {
+		if b.by == nil {
+			b.by = map[uuid.UUID]bool{}
+		}
+		b.by[id] = true
+	}
+}
+
+// damageBySelfSetAside reports whether the trigger row t of the permanent
+// self, which watches an event kind the batch causes, can be set aside
+// because it sees only damage self deals (DamageWatch.BySelf: Exalted
+// Angel's "whenever this creature deals damage, you gain that much
+// life"; trig151): damage is the only kind it watches that the batch
+// causes, every item that deals damage names the objects that deal it,
+// and none of them is self. The batch then deals no damage the row sees,
+// in any order.
+func damageBySelfSetAside(t TriggeredAbility, self uuid.UUID, emits map[EventKind]bool, dealers batchDealers) bool {
+	if !t.DamageWatch.BySelf || dealers.unknown || dealers.by[self] {
+		return false
+	}
+	for _, k := range t.Watches {
+		if emits[k] && k != EventDealDamage {
+			return false
+		}
+	}
+	return true
+}
+
 // batchDraws is who a batch makes draw, as its footprints describe it
 // (#8206).
 type batchDraws struct {
@@ -7391,6 +7506,65 @@ func opponentDrawSetAside(t TriggeredAbility, controller uuid.UUID, emits map[Ev
 		}
 	}
 	return true
+}
+
+// miracleDrawsSetAsideLocked reports whether a miracle trigger that
+// watches the kinds `watches` for `player`'s draws can be set aside for
+// a batch (#10037). Miracle triggers only on the first card a player
+// draws in a turn (CR 702.94a: "the first card you drew this turn"), so
+// a batch whose only watched event is a card being drawn, every item of
+// which says who draws, makes it trigger in no order when nobody draws
+// but players other than `player` and players who have already drawn
+// this turn. Spiteful Visions' extra draw on a draw step comes after the
+// step's own draw (CR 504.1), so it is never anyone's first.
+//
+// Caller must hold g.mu.
+func (g *Game) miracleDrawsSetAsideLocked(watches []EventKind, player uuid.UUID, emits map[EventKind]bool, drawers batchDraws) bool {
+	if drawers.unknown {
+		return false
+	}
+	for _, k := range watches {
+		if emits[k] && k != EventDrawCard {
+			return false
+		}
+	}
+	for p := range drawers.drawers {
+		if p == player && g.firstCardDrawnThisTurnLocked(p) == uuid.Nil {
+			return false
+		}
+	}
+	return true
+}
+
+// miracleInHandSetAsideLocked is miracleDrawsSetAsideLocked for a card in
+// a hand (Metamorphosis Fanatic's printed miracle, #10037): the hand row
+// that watches draws is only its miracle trigger, which is the owner's
+// (CR 108.4), so a batch whose draws none can be the owner's first card
+// this turn reaches no row of it. Any other hand row that watches draws
+// keeps the card a reactor.
+//
+// Caller must hold g.mu.
+func (g *Game) miracleInHandSetAsideLocked(c Card, zk ZoneKind, k EventKind, emits map[EventKind]bool, drawers batchDraws) bool {
+	if zk != ZoneHand || k != EventDrawCard {
+		return false
+	}
+	c.Controller = c.Owner
+	found := false
+	for _, t := range append(TriggersForCard(c), zoneGrantedTriggersOf(&c)...) {
+		if !TriggerWatchesFromZone(t, zk) {
+			continue
+		}
+		for _, w := range t.Watches {
+			if !emits[w] {
+				continue
+			}
+			if t.Key != MiracleTriggerLabel || !g.miracleDrawsSetAsideLocked(t.Watches, c.Owner, emits, drawers) {
+				return false
+			}
+			found = true
+		}
+	}
+	return found
 }
 
 // batchCounters is which objects a batch puts counters on, as its

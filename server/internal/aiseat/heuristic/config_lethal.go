@@ -78,6 +78,12 @@ type LethalConfig struct {
 	// Needs AttackPunishers. Off (the zero value) declares the kill's
 	// attackers in the push's own order.
 	PunisherKill bool
+	// PushReadsPunisherGain has the all-in kill count the life the
+	// defender's own attack-count trigger gains it (#3615 bot315,
+	// push_punisher_gain.go): five attackers at Aurelia's controller on 6
+	// must deal 9. Needs AttackPunishers. Off (the zero value) the push
+	// reads the life as it is.
+	PushReadsPunisherGain bool
 	// PriceFinishers prices a cast whose card declares a team pump
 	// (Overrun, Craterhoof Behemoth's enters effect) by the attack it
 	// makes this turn and by LethalBonus when the whole team pumped makes
@@ -137,6 +143,13 @@ type LethalConfig struct {
 	// at a seat on 8 (ping_body.go, #7362). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-pingsspendbody`.
 	PingsKeepTheBody bool
+	// ActivationKills takes an activation on offer whose declared damage
+	// or life loss, counted from the board where the row declares a count
+	// (Ishkanah's 1 for each Spider), reaches an opponent's life, before
+	// anything a plan or a price prefers (activation_kill.go, #6610). On
+	// in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:ActivationKills`.
+	ActivationKills bool
 	// DamageAmplifiers counts a damage amplifier's declared bonus
 	// (Purpose.DamageBonus: Torbran's +2 for a red source, Fiery
 	// Emancipation's triple) in every check that asks what a swing or a
@@ -674,6 +687,15 @@ type LethalConfig struct {
 	// menace", Archetype of Imagination, an anthem. Off (the baseline)
 	// only a declared team pump (Overrun, Craterhoof) is read.
 	KillCountsStandingGrants bool
+	// LethalSwingAimsAtGrant (#10081, grant_swing_pick.go): in an
+	// opponent's turn before its attackers are declared, when the creatures
+	// that seat could attack with kill the bot and the removal card's pick
+	// leaves them lethal, the card goes at the permanent whose keyword
+	// grants (Archetype of Imagination's flying) reach that swing, when the
+	// swing without it and the keywords only it gives lets less through.
+	// Off (the baseline and `heuristic-without:LethalSwingAimsAtGrant`) the
+	// pick is the decision's.
+	LethalSwingAimsAtGrant bool
 	// KillLineTracks lets the kill search count a kill by poison or
 	// commander damage (kill_line_tracks.go, #6724): Overrun on an infect
 	// creature at an open seat. Off (the baseline) only a life total
@@ -686,6 +708,7 @@ func lethalDefaults(c *LethalConfig) {
 	c.DamageByLethality = true
 	c.SweepFinishesDamage = true
 	c.PunisherKill = true
+	c.PushReadsPunisherGain = true
 	// #6594: Overrun and Craterhoof are priced by the kill they make.
 	c.PriceFinishers = true
 	// #7697: a team pump is priced once it is paid for.
@@ -698,6 +721,8 @@ func lethalDefaults(c *LethalConfig) {
 	c.PingKills = true
 	// #7362: no counter pings at a player short of a kill.
 	c.PingsKeepTheBody = true
+	// #6610: an activation whose declared loss kills is taken first.
+	c.ActivationKills = true
 	// #6638: Torbran's bonus counts in the swing and the kill.
 	c.DamageAmplifiers = true
 	// #6610: Taunt from the Rampart opens a kill.
@@ -858,6 +883,7 @@ func lethalDefaults(c *LethalConfig) {
 	c.PriceTapXHits = true
 	// #6724: an enchantment that gives the team menace makes the kill.
 	c.KillCountsStandingGrants = true
+	c.LethalSwingAimsAtGrant = true
 	// #6724: Overrun on an infect creature is a kill.
 	c.KillLineTracks = true
 }
@@ -878,6 +904,7 @@ func lethalBaseline(c *LethalConfig) {
 	c.NextKillFirst = false
 	c.CommanderTrackFocus = false
 	c.PunisherKill = false
+	c.PushReadsPunisherGain = false
 	c.PriceFinishers = false
 	// #7697: a team pump counted the creatures that paid for it.
 	c.FinishersCountPayment = false
@@ -886,6 +913,7 @@ func lethalBaseline(c *LethalConfig) {
 	c.KillPaysAttackTax = false
 	c.PingKills = false
 	c.PingsKeepTheBody = false
+	c.ActivationKills = false
 	c.DamageAmplifiers = false
 	c.CantBlockSpells = false
 	c.KillRemovesBlockers = false
@@ -955,6 +983,7 @@ func lethalBaseline(c *LethalConfig) {
 	c.PriceCommanderClock = false
 	c.PriceTapXHits = false
 	c.KillCountsStandingGrants = false
+	c.LethalSwingAimsAtGrant = false
 	c.KillLineTracks = false
 	c.StarSparesAllyFace = false
 }

@@ -400,3 +400,81 @@ func TestOwnDeckOfMarksWhatTheSeatsSpellsReturn(t *testing.T) {
 		t.Errorf("with only another seat's Unburial Rites, Big Wurm = %+v, want nothing marked", w)
 	}
 }
+
+// deckWatch is an observer that records the told decklist and whether it
+// came before the seat's first window (#9968).
+type deckWatch struct {
+	mu      sync.Mutex
+	windows int
+	decks   int
+	late    bool
+	game    uuid.UUID
+	seat    uuid.UUID
+	deck    []aiseat.DeckCard
+}
+
+func (w *deckWatch) Observe(aiseat.DecisionEvent) {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	w.windows++
+}
+
+func (w *deckWatch) ObserveOwnDeck(game, seat uuid.UUID, deck []aiseat.DeckCard) {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	w.decks++
+	w.late = w.windows > 0
+	w.game, w.seat, w.deck = game, seat, deck
+}
+
+// TestRunnerRecordsTheToldDeckOnce9968: the observer is handed the list
+// the policy was told, once, before the seat's first window; a policy
+// that is told no list has none recorded.
+func TestRunnerRecordsTheToldDeckOnce9968(t *testing.T) {
+	for _, reads := range []bool{true, false} {
+		room := newSecretRoom(t)
+		g := room.Game
+		bot := g.Seats[0]
+		sc := &scripted{prefer: []string{"Keep"}}
+		var pol aiseat.Policy = sc
+		var reader *deckReader
+		if reads {
+			reader = &deckReader{scripted: scripted{prefer: []string{"Keep"}}}
+			pol = wrapped{inner: reader}
+		}
+		watch := &deckWatch{}
+		ctx, cancel := context.WithCancel(context.Background())
+		startBot(t, ctx, room, bot.ID, pol, aiseat.Config{MaxThink: time.Second, Observer: watch}, nil, testLogger())
+		waitFor(t, "a window observed", func() bool {
+			watch.mu.Lock()
+			defer watch.mu.Unlock()
+			return watch.windows >= 1
+		})
+		waitFor(t, "the hand kept", func() bool { return handKept(g, bot.ID) })
+		cancel()
+		watch.mu.Lock()
+		if !reads {
+			if watch.decks != 0 {
+				t.Errorf("a policy told no list: %d own-deck records, want 0", watch.decks)
+			}
+			watch.mu.Unlock()
+			continue
+		}
+		if watch.decks != 1 {
+			t.Fatalf("%d own-deck records, want 1", watch.decks)
+		}
+		if watch.late {
+			t.Errorf("the own-deck record came after the seat's first window")
+		}
+		if watch.game != room.ID() || watch.seat != bot.ID {
+			t.Errorf("recorded game %s seat %s, want %s %s", watch.game, watch.seat, room.ID(), bot.ID)
+		}
+		checkOwnRedDeck(t, watch.deck)
+		reader.mu.Lock()
+		if !reflect.DeepEqual(reader.deck, watch.deck) {
+			t.Errorf("recorded %+v, the policy was told %+v", watch.deck, reader.deck)
+		}
+		reader.mu.Unlock()
+		watch.mu.Unlock()
+	}
+}

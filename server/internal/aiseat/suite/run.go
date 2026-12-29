@@ -212,6 +212,13 @@ type RunOptions struct {
 	Parallel int
 	// Log receives progress. Nil discards it.
 	Log *slog.Logger
+	// PolicyFor, when set, is asked for the policy that answers a
+	// position carrying its seat's decklist (Position.OwnDeck), in
+	// place of Run's policy; nil from it keeps Run's (#9999). A model
+	// tier's deck block is fixed when the policy is built, so `boteval
+	// suite run` builds one whose block is that position's own list,
+	// rather than telling the model the --deck profile's library.
+	PolicyFor func(Position) aiseat.Policy
 }
 
 // DefaultMaxThink is the per-position deadline when RunOptions does
@@ -239,7 +246,7 @@ func Run(ctx context.Context, positions []Position, policy aiseat.Policy, opt Ru
 		wg   sync.WaitGroup
 		work = make(chan int)
 	)
-	ask := func(i int) {
+	ask := func(i int, policy aiseat.Policy, tracer aiseat.Tracer) {
 		results[i] = decide(ctx, positions[i], policy, tracer, opt)
 		if opt.Log != nil {
 			opt.Log.Info("suite position",
@@ -252,7 +259,7 @@ func Run(ctx context.Context, positions []Position, policy aiseat.Policy, opt Ru
 		go func() {
 			defer wg.Done()
 			for i := range work {
-				ask(i)
+				ask(i, policy, tracer)
 			}
 		}()
 	}
@@ -270,12 +277,19 @@ func Run(ctx context.Context, positions []Position, policy aiseat.Policy, opt Ru
 	// the rest: telling the policy a deck changes what it knows for
 	// every decision after, so nothing else may run meanwhile, and the
 	// policy is told no deck again before the next one (#8457).
-	reader, _ := aiseat.Capability[aiseat.OwnDeckReader](policy)
 	for _, i := range told {
+		pol, tr := policy, tracer
+		if opt.PolicyFor != nil {
+			if q := opt.PolicyFor(positions[i]); q != nil {
+				pol = q
+				tr, _ = aiseat.Capability[aiseat.Tracer](q)
+			}
+		}
+		reader, _ := aiseat.Capability[aiseat.OwnDeckReader](pol)
 		if reader != nil {
 			reader.SetOwnDeck(positions[i].Input.Seat, positions[i].OwnDeck)
 		}
-		ask(i)
+		ask(i, pol, tr)
 		if reader != nil {
 			reader.SetOwnDeck(uuid.Nil, nil)
 		}

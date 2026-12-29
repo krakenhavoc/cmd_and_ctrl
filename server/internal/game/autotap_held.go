@@ -325,6 +325,11 @@ type heldJudge struct {
 	// painless is set while judge counts the payable held cards a third
 	// time, with no life to spend (heldScore.painless, tap48).
 	painless bool
+	// reserved is, by index into held, the held cards the payment's
+	// locked sources pay for on their own (tap105, #9973, reservedHeld),
+	// worked out on first ask.
+	reserved     []bool
+	reservedRead bool
 }
 
 // solveWish is the neutral wish a solve plans under, reading the memo.
@@ -618,7 +623,15 @@ type heldScore struct {
 	// later turn gets back, paid. It ranks below every held-card key, so
 	// a counter is still spent where a held card needs the creature.
 	counters int
-	left     int // mana the untapped sources can still make (#6933)
+	// locked is how many held cards the sources left could pay for with
+	// the caller's locked sources counted too (tap105, #9973,
+	// heldJudge.lockedPayable). A lock reserves its sources for the
+	// plan's next cast, so every count above leaves them out; this one
+	// only breaks a tie between plans that leave the reserve as payable,
+	// in favour of the one that keeps the held card castable in its
+	// place. Zero for a payment with no locks.
+	locked int
+	left   int // mana the untapped sources can still make (#6933)
 	// restricted is the mana the untapped sources could add only to some
 	// spells (Ancient Ziggurat's, tap17 #7325): it breaks a tie in left.
 	restricted int
@@ -667,6 +680,9 @@ func (a heldScore) better(b heldScore) bool {
 	}
 	if a.counters != b.counters {
 		return a.counters < b.counters
+	}
+	if a.locked != b.locked {
+		return a.locked > b.locked
 	}
 	if a.left != b.left {
 		return a.left > b.left
@@ -794,8 +810,11 @@ func (j *heldJudge) judge(plan tapPlan, sources []tapSource) (heldScore, heldThr
 	var pips [5]int
 	snowPips := 0
 	var alone []heldCard
-	for _, h := range j.held {
-		ok := j.payable(h, out)
+	reserved := j.reservedHeld(sources)
+	for i, h := range j.held {
+		// tap105 (#9973): a held card the locks alone pay for is the
+		// reserve's, payable whichever plan pays.
+		ok := (i < len(reserved) && reserved[i]) || j.payable(h, out)
 		if ok {
 			sc.payable++
 			alone = append(alone, h)
@@ -852,6 +871,7 @@ func (j *heldJudge) judge(plan tapPlan, sources []tapSource) (heldScore, heldThr
 	sc.painless = j.heldPainlessCount(alone, out, sources)
 	sc.free = j.heldFreeCount(alone, out, sources, sc.painless)
 	sc.faces = j.facesPayable(out)
+	sc.locked = j.lockedPayable(out)
 	counted := map[uuid.UUID]bool{}
 	var makes [5]int
 	byColor := map[uuid.UUID][5]bool{}

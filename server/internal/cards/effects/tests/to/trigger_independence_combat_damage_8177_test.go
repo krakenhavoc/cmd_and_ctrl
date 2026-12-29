@@ -46,6 +46,7 @@ func TestDamageWatchRowsMatchOnlyCombatDamage(t *testing.T) {
 			continue
 		}
 		for i, r := range d.Triggered {
+			// A BySelf-only row is trig151's probe's.
 			if !r.DamageWatch.CombatOnly {
 				continue
 			}

@@ -38,6 +38,9 @@ func init() {
 				Targets:   effects.TargetCreature("target creature"),
 				Key:       "Vengeful Ancestor — goad target creature",
 				Effect:    effects.GoadTarget,
+				// #8498: Self on EventETB is its own entry only, as
+				// WhenThisEntersOrAttacks declares.
+				OwnEntry: true,
 			},
 			{
 				Watches:   []game.EventKind{game.EventAttack},

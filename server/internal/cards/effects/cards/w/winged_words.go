@@ -18,6 +18,7 @@ func init() {
 		OracleID:     "c623aeb1-e6d4-48fe-bd2a-a7a6729aa4df",
 		Name:         "Winged Words",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Draws: 2, Answers: game.AnswerValue}, // #7983: the printed "Draw two cards."
 		SelfCostModifiers: []game.CostModifier{
 			effects.CostsLess(1, "This spell costs {1} less to cast if you control a creature with flying.",
 				effects.YouControlA(effects.And(effects.Creature(), effects.HasKeyword("flying")))),

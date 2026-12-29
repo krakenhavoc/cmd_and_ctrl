@@ -35,7 +35,8 @@ func conniveTable(t *testing.T, target protocol.CardView) (protocol.GameView, []
 func TestConniveNotCastAtTheBotsOwnCommander(t *testing.T) {
 	mirko := creature(cardID(10), 0, "Mirko, Obsessive Theorist", 1, 3)
 	v, moves := conniveTable(t, mirko)
-	off := withConfig(func(c *heuristic.Config) { c.StealOwnDeclined = false })
+	// #9989's UnknownOwnPickZero prices the pick at nothing too: off with it.
+	off := withConfig(func(c *heuristic.Config) { c.StealOwnDeclined, c.UnknownOwnPickZero = false, false })
 	if got := valueOf(t, off, v, 1, moves...); got <= 0 {
 		t.Fatalf("with StealOwnDeclined off Connive at its own Mirko scored %.2f; the miss was a positive price, so the test shows nothing", got)
 	}

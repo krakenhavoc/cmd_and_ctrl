@@ -57,6 +57,9 @@ func k8089Any(target *game.Card, _ *game.Game, source *game.Card) bool {
 var (
 	k8089Flying      = k8089Grant("Flying Grant Probe", "flying")
 	k8089CombatWords = k8089Grant("Combat Words Grant Probe", "reach", "menace", "vigilance", "trample", "first strike", "double strike", "haste")
+	// Registered once with the rest, so the test that seats it can run
+	// with -count above 1 (#9917's churn rule).
+	k8089Hexproof = k8089Grant("Hexproof Grant Probe", "hexproof")
 
 	k8089Counter       = k8089("Counter Probe", k8089Target("Counter Probe — a +1/+1 counter on target creature", effects.TargetCreature("target creature"), effects.CounterOnChosenTarget{Kind: game.CounterPlusOne, N: 1}))
 	k8089OnWalkers     = k8089("Grounded Counter Probe", k8089Target("Grounded Counter Probe — a +1/+1 counter on target creature without flying", effects.TargetCreature("target creature without flying", effects.WithoutKeyword("flying")), effects.CounterOnChosenTarget{Kind: game.CounterPlusOne, N: 1}))
@@ -317,9 +320,12 @@ func TestAKeywordGrantStillAsksWhereTheOrderCouldShow(t *testing.T) {
 
 // Only the listed keywords are described. Each of these is read between
 // two resolutions: by damage, destruction, targeting or state-based
-// actions, or because it is a triggered ability.
+// actions, or because it is a triggered ability. Indestructible is
+// described since #9903, but only beside items that destroy nothing and
+// deal no damage (Salvation Colossus beside Hellrider still asks:
+// trigger_independence_salvation_colossus_9903_test.go).
 func TestAGrantOfAnotherKeywordStillAsks(t *testing.T) {
-	for _, kw := range []string{"hexproof", "shroud", "indestructible", "lifelink", "deathtouch", "infect", "wither", "protection from red",
+	for _, kw := range []string{"hexproof", "shroud", "lifelink", "deathtouch", "infect", "wither", "protection from red",
 		"undying", "persist", "prowess", "changeling", "defender", "islandwalk", "Flying"} {
 		t.Run(kw, func(t *testing.T) {
 			g := effectstest.NewCatalogGame(t)
@@ -341,7 +347,7 @@ func TestAGrantOfAnotherKeywordStillAsks(t *testing.T) {
 			}
 		})
 	}
-	hexproof := k8089Grant("Hexproof Grant Probe", "hexproof")
+	hexproof := k8089Hexproof
 	if asked, _ := k8089Play(t, k8089Board{probes: []string{hexproof, k8089Counter}}, ""); !asked {
 		t.Error("a hexproof grant beside a targeted counter did not ask")
 	}

@@ -2,6 +2,7 @@ package cardsw
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Warlord's Fury — Sorcery {R} (Dominaria, #5530):
@@ -18,6 +19,7 @@ func init() {
 		OracleID:     "7340199d-60c7-4c27-9a0f-047790273db0",
 		Name:         "Warlord's Fury",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Draws: 1}, // #7983: the printed "Draw a card."
 		OnResolve: effects.ResolveSteps(
 			effects.GrantKeywordUntilEOT{
 				Match:    effects.And(effects.Creature(), effects.YouControl()),

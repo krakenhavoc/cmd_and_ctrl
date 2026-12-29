@@ -40,7 +40,8 @@ func init() {
 			},
 		}},
 		Triggered: []game.TriggeredAbility{{
-			Watches: []game.EventKind{game.EventETB, game.EventAttack},
+			Watches:  []game.EventKind{game.EventETB, game.EventAttack},
+			OwnEntry: true, // its entry half is its own alone (#9970)
 			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return effects.B21SelfEnteredOrAttacked(ev, source)
 			},

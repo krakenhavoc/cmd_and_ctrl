@@ -26,7 +26,8 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying", "lifelink"},
 		Triggered: []game.TriggeredAbility{
-			effects.OnAny([]game.EventKind{game.EventETB, game.EventTurnedFaceUp}, effects.ADetectiveEnteredOrWasTurnedFaceUp(false),
+			// #10025: it sees only a Detective you control entering, as data.
+			effects.WithEntrySubtypes(effects.OnAny([]game.EventKind{game.EventETB, game.EventTurnedFaceUp}, effects.ADetectiveEnteredOrWasTurnedFaceUp(false),
 				"Perimeter Enforcer — this creature gets +1/+1 until end of turn",
 				func(g *game.Game, item *game.StackItem) error {
 					if !effects.OnBattlefield(g, item.SourceCardID) || effects.SourceIsNewObject(g, item) {
@@ -38,7 +39,7 @@ func init() {
 						Toughness: 1,
 						Label:     "Perimeter Enforcer — +1/+1 until end of turn",
 					}.Apply(effects.NewContext(g, item))
-				}),
+				}), true, "Detective"),
 		},
 	})
 }

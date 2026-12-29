@@ -29,13 +29,13 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{Energy: 2},
 		Triggered: []game.TriggeredAbility{
-			effects.OncePerBatchPerPlayer(effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.CombatDamageOnly(effects.OncePerBatchPerPlayer(effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				if ev.Kind != game.EventDealDamage || !ev.Combat || ev.Amount <= 0 || g.PlayerByIDForEffect(ev.Target) == nil {
 					return false
 				}
 				dealer, ok := g.LookupCardForEffect(ev.Source)
 				return ok && dealer.Controller == source.Controller && dealer.IsCreature() && dealer.IsArtifact()
-			}, "Pia Nalaar, Chief Mechanic — you get {E}{E}", effects.Do(effects.GetEnergy{N: 2}))),
+			}, "Pia Nalaar, Chief Mechanic — you get {E}{E}", effects.Do(effects.GetEnergy{N: 2})))),
 			effects.AtYourEndStep("Pia Nalaar, Chief Mechanic — you may pay one or more {E}; if you do, create an X/X Vehicle token named Nalaar Aetherjet",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.PayEnergyAmount{

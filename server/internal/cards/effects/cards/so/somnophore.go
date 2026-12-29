@@ -20,10 +20,11 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{{
-			Watches:   []game.EventKind{game.EventDealDamage},
-			AppliesTo: effects.ThisDealtDamageToAPlayer,
-			Key:       "Somnophore — tap target creature that player controls; it doesn't untap while Somnophore remains on the battlefield",
-			Targets:   effects.ControlledByThatPlayer(effects.TargetCreature("target creature that player controls")),
+			Watches:     []game.EventKind{game.EventDealDamage},
+			AppliesTo:   effects.ThisDealtDamageToAPlayer,
+			Key:         "Somnophore — tap target creature that player controls; it doesn't untap while Somnophore remains on the battlefield",
+			DamageWatch: game.DamageWatch{BySelf: true},
+			Targets:     effects.ControlledByThatPlayer(effects.TargetCreature("target creature that player controls")),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
 				targets := effects.HoldTargetIDs(ctx)

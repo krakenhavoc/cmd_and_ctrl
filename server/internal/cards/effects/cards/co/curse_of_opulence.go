@@ -43,11 +43,13 @@ func init() {
 		Name:         "Curse of Opulence",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantPlayer(),
-		Triggered: effects.CurseYouAndEachAttackingOpponent("Curse of Opulence — create a Gold token; the attacking opponent does the same",
+		Triggered: effects.CurseYouAndEachAttackingOpponentDo("Curse of Opulence — create a Gold token; the attacking opponent does the same",
 			"Curse of Opulence — create a Gold token",
 			"Curse of Opulence — the attacking opponent creates a Gold token",
 			func(ctx *effects.Context, player uuid.UUID) error {
 				return effects.CreateToken{Template: effects.GoldToken(), N: 1, Controller: player}.Apply(ctx)
-			}),
+			},
+			effects.CreateToken{Template: effects.GoldToken(), N: 1},
+			effects.TheAttackingOpponentCreates{Template: effects.GoldToken(), N: 1}),
 	})
 }

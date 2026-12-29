@@ -27,7 +27,7 @@ func init() {
 		Name:         "Mycosynth Wellspring",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.OnAny([]game.EventKind{game.EventETB, game.EventLTB}, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
+			effects.WithOwnEntry(effects.OnAny([]game.EventKind{game.EventETB, game.EventLTB}, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return effects.B22SelfEnteredOrDied(ev, source)
 			}, "Mycosynth Wellspring — search for a basic land card", func(g *game.Game, item *game.StackItem) error {
 				return effects.SearchLibrary{
@@ -40,7 +40,7 @@ func init() {
 					Optional:  true,
 					Reason:    "Mycosynth Wellspring — a basic land card",
 				}.Apply(effects.NewContext(g, item))
-			}),
+			})),
 		},
 	})
 }

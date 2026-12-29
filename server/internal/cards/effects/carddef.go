@@ -58,6 +58,7 @@ func FileDef(key string, d *game.CardDef) {
 	classifyFixedPT(d)
 	classifyKeywordBlind(d)
 	classifyEntryWatch(d)
+	classifyDamageBySelf(d)
 	classifyEntersTreasures(d)
 	classifyOwnEntryRows(d)
 	Defs[key] = d

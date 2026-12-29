@@ -417,7 +417,10 @@ rewrite any old name it brought.
    you control", YouControl()))`), use `SacrificeAnotherN` for a
    "sacrifice another" cost, and `RemoveCountersAmongOthers` for "from
    among other permanents". `game.TargetSpec.ExcludeSource` is what they
-   set (#1738). "Up to X targets" is `CountFromX` plus `UpToX`.
+   set (#1738). "Up to X targets" is `CountFromX` plus `UpToX`. When the
+   X also does something the targets don't count (Pest Infestation's
+   twice X Pests), set `XBeyondTargets` on the card's own clause too, so
+   the bot is offered the largest X with no targets (#9974).
    "With lesser power" / "with power less than this creature's power"
    compares the target with the SOURCE, which a predicate never sees:
    wrap the clause in `RelativeToSource(spec, LesserPower())` (siblings
@@ -9601,6 +9604,9 @@ N cards", read off the triggering cast's caster; Coal Hill School,
 controls dies" row's "that player loses N life", read off the
 triggering exit's controller; Massacre Wurm, Archfiend of the Dross,
 #8295),
+`EachOpponentOfTheLeaverDrawsAndGains` (a death row's "each of its
+controller's opponents draws N cards and gains N life", read off the
+triggering exit's controller; Bounty Board, #9897),
 `CounterOnEachOfTypeYouControl` ("put a +1/+1 counter on each <type>
 you control", read as it resolves; Cordial Vampire, #8298),
 `CreateTokensForItemAmount` ("create X tokens" with X frozen into the
@@ -9753,6 +9759,19 @@ that declares it and matches noncombat damage, and
 only `EventDealDamage`, matches some combat damage and none of the same
 events as noncombat damage, but declares nothing. Don't declare it on
 "deals damage" rows.
+
+**A row that watches only its own object's damage declares it (trig151).**
+"Whenever this creature deals damage" (Exalted Angel) and "whenever this
+creature deals damage to an opponent" (Hypnotic Specter) see no damage
+another object deals. A row whose condition is `ThisDealtDamage`,
+`ThisDealtDamageToACreature`, `ThisDealtDamageToAnOpponent` or
+`ThisDealtDamageToAPlayer` gets `DamageWatch.BySelf` from the registry
+(`damage_by_self_rows.go`). A row you write as a closure that matches only
+`ev.Source == source.InstanceID` sets
+`DamageWatch: game.DamageWatch{BySelf: true}`: the trigger-order check
+then sets it aside for a batch whose items have only other objects deal
+damage. `TestDamageBySelfRowsMatchOnlyTheirOwnDamage` fails on a row that
+declares it and matches damage another object deals.
 
 A watcher of permanents entering is read as reacting to every batch
 that puts something onto the battlefield, unless it declares its filter

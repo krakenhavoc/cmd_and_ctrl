@@ -5,6 +5,7 @@ import (
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 )
 
 // target_order.go implements aiseat.TargetOrderer: the heuristic
@@ -34,7 +35,8 @@ import (
 // Two things it deliberately does NOT do.
 //
 // It does not know what the SPELL does, beyond two declared facts: a cast
-// that declares removal puts the bot's own permanents last (#7781), and a
+// that declares removal, at the card or in a mode (#10008), puts the bot's
+// own permanents last (#7781), and a
 // clause that declares itself Beneficial puts the bot's own side first
 // (#7854). For anything else the ordering is by IMPORTANCE — the biggest
 // objects on the table survive the cap, whoever controls them — and
@@ -169,9 +171,28 @@ func (p *Policy) removalCast(st *state, src uuid.UUID, seen map[uuid.UUID]bool) 
 	if r, ok := seen[src]; ok {
 		return r
 	}
-	r := declaresRemoval(st.castSource(src.String()))
+	c := st.castSource(src.String())
+	r := declaresRemoval(c) || p.cfg.ModeRemovalOrdersOwnLast && modeDeclaresRemoval(c)
 	seen[src] = r
 	return r
+}
+
+// modeDeclaresRemoval reports whether c is an instant or a sorcery with a
+// mode whose own purpose declares that it removes what it picks: "remove"
+// in its answers, or a bounce or an exile (#10008). Cryptic Command
+// declares nothing at the card, only "removes_by_bounce" on its "Return
+// target permanent" mode, so declaresRemoval missed it.
+func modeDeclaresRemoval(c *protocol.CardView) bool {
+	if c == nil || isPermanentSpell(c) || c.Modes == nil {
+		return false
+	}
+	for i := range c.Modes.Options {
+		pv := c.Modes.Options[i].Purpose
+		if pv != nil && (purposeRemoves(pv) || pv.RemovesByBounce || pv.RemovesByExile) {
+			return true
+		}
+	}
+	return false
 }
 
 // FullestTargetSets is aiseat.FullestSetsOfferer (#6716):

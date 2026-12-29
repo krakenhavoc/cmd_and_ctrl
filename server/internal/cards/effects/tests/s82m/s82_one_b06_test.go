@@ -324,7 +324,9 @@ func TestS82OneB06CacophonyScamp(t *testing.T) {
 		if g.Battlefield.Contains(scamp) {
 			t.Fatal("the Scamp was not sacrificed")
 		}
-		// the dies trigger asks for a target
+		// The sacrifice's proliferate finishes the resolution first; the
+		// dies trigger then asks for a target (CR 603.3).
+		effectstest.SettleAnsweringProliferate(t, g)
 		if p := effectstest.LatestPickTarget(g, me.ID); p != nil {
 			if err := g.ResolvePickTarget(p.ID, me.ID, game.TargetRef{Kind: game.TargetPlayer, ID: opp.ID}); err != nil {
 				t.Fatalf("pick target: %v", err)

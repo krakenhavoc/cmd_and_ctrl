@@ -26,7 +26,8 @@ import (
 //     (aiseat.Trace.Plan) named a next member that is not offered now,
 //     though no other seat acted in between. The next window is the
 //     seat's next one in which it holds priority: a prompt the first
-//     move raised as it resolved is not it, and a member the seat cast
+//     move raised as it resolved is not it, nor a window in which the
+//     seat plays a land the member waits for (#10023), and a member the seat cast
 //     itself before that window (at instant speed, with the first move
 //     still on the stack) is checked and found. P6 holds them under 5% of
 //     planned windows. It says how good the plan's mana model is: a
@@ -200,7 +201,13 @@ func (w *turnManaWatch) Observe(ev aiseat.DecisionEvent) {
 	// prompt the plan's first move raised as it resolved (a search, a
 	// "may", a trigger order) is answered first, in the same main phase
 	// with the stack empty, and offers no cast at all (ADR 0136 PR 4).
-	if p := s.pending; p != nil && main && offersPass(ev.Input.Moves) {
+	//
+	// A land the seat plays there comes first too (#10023): a plan that
+	// counts the turn's land drop (Cultivate's Forest, put into hand)
+	// can't have its next cast offered until the land is out, so the
+	// check moves to the seat's next window in the same step.
+	if p := s.pending; p != nil && main && offersPass(ev.Input.Moves) &&
+		!(ok && dispatched.Kind == legal.KindLand && !offersCast(ev.Input.Moves, p.source)) {
 		s.pending = nil
 		if p.turn == v.Turn.Seq && p.phase == v.Turn.PhaseID && p.step == v.Turn.Step && !p.interrupted {
 			s.checked++
@@ -444,5 +451,5 @@ func writeTurnMana(b *strings.Builder, s Summary) {
 	for _, t := range s.PerContestant {
 		row(t.Policy, orDash(t.Deck), t.TurnMana)
 	}
-	fmt.Fprintf(b, "\n*`own turns` are the turns a seat passed in its own main phase with an empty stack; the numbers are read at its last such pass. `stranded` is a turn that ended with %d or more mana it could still make and a cast on offer; `idle` is %d or more mana with or without one; `mean unspent` is the mana left at that pass, averaged over own turns. `planned windows` carried a turn plan of two or more casts; `checked` is the seat's next main-phase window in which it holds priority after making a plan's first move, with no other seat acting in between, and a `plan miss` is one where the plan's next cast was not offered.*\n", StrandedMana, StrandedMana)
+	fmt.Fprintf(b, "\n*`own turns` are the turns a seat passed in its own main phase with an empty stack; the numbers are read at its last such pass. `stranded` is a turn that ended with %d or more mana it could still make and a cast on offer; `idle` is %d or more mana with or without one; `mean unspent` is the mana left at that pass, averaged over own turns. `planned windows` carried a turn plan of two or more casts; `checked` is the seat's next main-phase window in which it holds priority after making a plan's first move (after any land it plays there), with no other seat acting in between, and a `plan miss` is one where the plan's next cast was not offered.*\n", StrandedMana, StrandedMana)
 }

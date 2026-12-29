@@ -73,6 +73,12 @@ var moraugExtraCombat = func() effects.Effect {
 // effects.Landfall does), so the trigger-order check reads that it
 // doesn't react to a token or a creature entering (#8721); the main-phase
 // "if" only narrows it further.
+//
+// #8300: it declares the combat it adds and who attacks in it, every
+// creature its controller controls, untapped as that combat begins
+// (ExtraCombatUntapped), so a bot prices a land played in a main phase
+// with Moraug out. Read on the row's own: the declaration says nothing
+// about whose main phase it is, which the bot reads off the turn.
 func moraugLandfall() game.TriggeredAbility {
 	t := effects.On(game.EventETB, effects.AllOf(effects.LandEnteredUnderYourControl, func(_ game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 		return source != nil && effects.B14InYourMainPhase(g, source.Controller)
@@ -80,5 +86,6 @@ func moraugLandfall() game.TriggeredAbility {
 		"Moraug, Fury of Akoum — additional combat phase, untap all creatures you control",
 		moraugExtraCombat)
 	t.EntryWatch = game.EntryWatch{Land: true, YourControl: true}
+	t.Purpose = game.Purpose{ExtraCombat: 1, ExtraCombatAttackers: game.ExtraCombatUntapped}
 	return t
 }

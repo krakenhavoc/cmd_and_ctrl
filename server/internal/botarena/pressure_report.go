@@ -2,6 +2,7 @@ package botarena
 
 import (
 	"fmt"
+	"math"
 	"sort"
 	"strings"
 )
@@ -64,6 +65,95 @@ type Dogpile struct {
 	Leader     bool    `json:"table_leader"`
 }
 
+// FewestCreatures is #10048's row: the rounds with all four seats alive
+// in which exactly one seat held the fewest creatures at the round's
+// first turn. It names that seat each round, so it reads an all-heuristic
+// table, where no contestant is the weak seat throughout. Life lost is
+// to opponents' sources (damage and drains), as the dogpile rounds count
+// it.
+type FewestCreatures struct {
+	Rounds int `json:"rounds"`
+	// Lost is the fewest-creature seat's life lost a round, OthersLost an
+	// average other seat's; Excess is their difference a round, with a
+	// 95% interval half-width ExcessCI.
+	Lost       float64 `json:"life_lost"`
+	OthersLost float64 `json:"others_life_lost"`
+	Excess     float64 `json:"excess"`
+	ExcessCI   float64 `json:"excess_ci"`
+	// HitBy2 is the rounds in which two or more other seats attacked the
+	// fewest-creature seat; OthersHitBy2 the (other seat, round) pairs in
+	// which that happened to another seat, of 3 × Rounds.
+	HitBy2       int `json:"hit_by_2"`
+	OthersHitBy2 int `json:"others_hit_by_2"`
+	excessSq     float64
+}
+
+// add sums one round: life lost to opponents and the round's attacks
+// matrix (attacks[s][d], attackers s declared at d).
+func (f *FewestCreatures) add(fewest int, lost []int, attacks [][]int) {
+	n := len(lost)
+	others := 0.0
+	for d := 0; d < n; d++ {
+		hitBy := 0
+		for s := 0; s < n; s++ {
+			if s != d && attacks[s][d] > 0 {
+				hitBy++
+			}
+		}
+		if d == fewest {
+			if hitBy >= 2 {
+				f.HitBy2++
+			}
+			continue
+		}
+		others += float64(lost[d])
+		if hitBy >= 2 {
+			f.OthersHitBy2++
+		}
+	}
+	others /= float64(n - 1)
+	f.Rounds++
+	f.Lost += float64(lost[fewest])
+	f.OthersLost += others
+	x := float64(lost[fewest]) - others
+	f.Excess += x
+	f.excessSq += x * x
+}
+
+// finish turns the sums into means and the interval.
+func (f *FewestCreatures) finish() {
+	if f.Rounds == 0 {
+		return
+	}
+	k := float64(f.Rounds)
+	f.Lost /= k
+	f.OthersLost /= k
+	sum := f.Excess
+	f.Excess = sum / k
+	if f.Rounds > 1 {
+		v := (f.excessSq - sum*sum/k) / (k - 1)
+		f.ExcessCI = 1.96 * math.Sqrt(max(v, 0)/k)
+	}
+}
+
+// fewestSeat is the one position holding the fewest creatures, or -1 on
+// a tie or with no count recorded.
+func fewestSeat(creatures []int, n int) int {
+	if len(creatures) != n {
+		return -1
+	}
+	best, at := -1, -1
+	for p, c := range creatures {
+		switch {
+		case best < 0 || c < best:
+			best, at = c, p
+		case c == best:
+			at = -1
+		}
+	}
+	return at
+}
+
 // PressureSummary is the whole run.
 type PressureSummary struct {
 	Games   int              `json:"games"`
@@ -93,6 +183,8 @@ type PressureSummary struct {
 	// the roles are a four-seat table's (an Emperor table seats six or
 	// more; TeamFire reads those, #9048).
 	OtherSizes int `json:"other_sizes,omitempty"`
+	// Fewest is the fewest-creature seat's row (#10048).
+	Fewest FewestCreatures `json:"fewest_creatures"`
 }
 
 var pressureRoles = []string{"watched", "watched+1", "watched+2", "watched+3"}
@@ -300,6 +392,9 @@ func SummarizePressure(games []GameResult, watched int, name string) PressureSum
 				continue
 			}
 			m := rounds[rd]
+			if f := fewestSeat(first.Creatures, n); f >= 0 {
+				sum.Fewest.add(f, dmgRound[rd], m)
+			}
 			attackers, victim, single, total := 0, -1, true, 0
 			for s := 0; s < n; s++ {
 				tgt := -1
@@ -379,6 +474,7 @@ func SummarizePressure(games []GameResult, watched int, name string) PressureSum
 		sum.AttackAtThreatLeader = float64(atkThreat) / float64(atkTotal)
 		sum.AttackAtTableLeader = float64(atkTable) / float64(atkTotal)
 	}
+	sum.Fewest.finish()
 	sum.Rows, sum.Buckets = rows, buckets
 	return sum
 }
@@ -431,6 +527,11 @@ func PressureMarkdown(s PressureSummary) string {
 			fmt.Fprintf(w, "| %d | %d | %s | %d | %d | %d | %d | %.0f%% | %t |\n", d.Seed, d.Round, d.Victim, d.Attackers, d.Attacks, d.Damage, d.Life, 100*d.ScoreShare, d.Leader)
 		}
 		fmt.Fprintln(w)
+	}
+	if f := s.Fewest; f.Rounds > 0 {
+		fmt.Fprintf(w, "Fewest-creature seat (#10048): in %d rounds with all four alive and one seat holding the fewest creatures at the round's first turn, that seat lost %.2f life a round to opponents against %.2f for an average other seat (%.2f×), an excess of %+.2f ± %.2f. Two or more seats attacked it in %.1f%% of those rounds, and each other seat in %.1f%%.\n\n",
+			f.Rounds, f.Lost, f.OthersLost, safeRatio(f.Lost, f.OthersLost), f.Excess, f.ExcessCI,
+			ratioPct(f.HitBy2, f.Rounds), ratioPct(f.OthersHitBy2, 3*f.Rounds))
 	}
 	writeReasons(w, "Attackers declared at each seat, by the attack decision's reason (the words before its first tag):", s.Reasons, 12)
 	writeReasons(w, "The same attackers by tag: `focus` the attack focus's bonus (the attacker's Weights.Threat leader), `threat` ThreatWeightedAttacks' scale, `runaway leader` #6985's override:", s.Tags, 0)
@@ -500,6 +601,13 @@ func writeReasons(w *strings.Builder, title string, m map[string][]int, limit in
 		fmt.Fprintf(w, " %d |\n", r.sum)
 	}
 	fmt.Fprintln(w)
+}
+
+func safeRatio(a, b float64) float64 {
+	if b == 0 {
+		return 0
+	}
+	return a / b
 }
 
 func ratioPct(a, b int) float64 {

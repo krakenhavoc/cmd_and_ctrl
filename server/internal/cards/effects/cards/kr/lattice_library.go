@@ -33,9 +33,9 @@ func init() {
 		XMatters:                   true,
 		EntersWithCountersFromCast: []game.EntryCountersFromCast{effects.XCounters("study")},
 		Triggered: []game.TriggeredAbility{
-			effects.OnAny([]game.EventKind{game.EventETB, game.EventCast}, latticeLibraryTriggers,
+			effects.WithOwnEntry(effects.OnAny([]game.EventKind{game.EventETB, game.EventCast}, latticeLibraryTriggers,
 				"Lattice Library — create a Fractal with a +1/+1 counter for each study counter",
-				effects.SocB8FractalWithCounters("lattice-library/before-fractal", effects.CountersOnThisAsItResolves("study"))),
+				effects.SocB8FractalWithCounters("lattice-library/before-fractal", effects.CountersOnThisAsItResolves("study")))),
 		},
 	})
 }

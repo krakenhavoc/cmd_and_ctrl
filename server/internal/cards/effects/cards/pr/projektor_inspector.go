@@ -24,7 +24,8 @@ func init() {
 		Name:         "Projektor Inspector",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.OnAny([]game.EventKind{game.EventETB, game.EventTurnedFaceUp}, effects.ADetectiveEnteredOrWasTurnedFaceUp(true),
+			// #10025: it sees only a Detective you control entering, as data.
+			effects.WithEntrySubtypes(effects.OnAny([]game.EventKind{game.EventETB, game.EventTurnedFaceUp}, effects.ADetectiveEnteredOrWasTurnedFaceUp(true),
 				"Projektor Inspector — you may draw a card; if you do, discard a card",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.MayChoice{
@@ -34,7 +35,7 @@ func init() {
 						NoLabel:  "Decline",
 						Then:     effects.CelestusAnswer,
 					}.Apply(effects.NewContext(g, item))
-				}),
+				}), true, "Detective"),
 		},
 	})
 }

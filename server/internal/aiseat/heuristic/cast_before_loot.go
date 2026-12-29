@@ -36,6 +36,9 @@ func (p *Policy) castableDiscardCost(st *state, discards int) float64 {
 		return 0
 	}
 	castable := st.castableFromHand()
+	// #9994 (loot_declined_cast.go): a cast the bot declines here is no
+	// cast first.
+	p.dropDeclinedCasts(st, castable)
 	if len(castable) == 0 {
 		return 0
 	}

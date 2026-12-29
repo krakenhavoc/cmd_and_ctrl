@@ -19,6 +19,9 @@ func TestOwnHolderIsNotSentPastABlockerThatKillsIt(t *testing.T) {
 	chose := func(on bool) string {
 		cfg := DefaultConfig()
 		cfg.PriceOwnHolders = on
+		// #10004's free-kill guard at a walker stops this attack too
+		// (Atraxa eats the Sower): off, so the test reads this switch.
+		cfg.WalkerOutnumberLoss = false
 		d, err := NewWithConfig(cfg).Decide(context.Background(), in)
 		if err != nil {
 			t.Fatal(err)

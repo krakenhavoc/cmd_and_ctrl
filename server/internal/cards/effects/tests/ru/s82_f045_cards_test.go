@@ -443,7 +443,7 @@ func f045KharisEnters(t *testing.T, natural int) (*game.Game, *game.Player, uuid
 	g := effectstest.D5681Table(t, id, natural)
 	me := g.Seats[0]
 	g.WithWriteLock(func() {
-		me.Hand.PushTop(game.Card{InstanceID: id, Name: "Kharis & The Beholder", TypeLine: "Legendary Creature — Dragon Eye Wizard",
+		me.Hand.PushTop(game.Card{InstanceID: id, Name: "Kharis & the Beholder", TypeLine: "Legendary Creature — Dragon Eye Wizard",
 			ManaCost: "{1}{G}{G}{W}{W}", OracleID: f045KharisOracle, Power: 1, Toughness: 20, Owner: me.ID, Controller: me.ID})
 	})
 	bear := effectstest.B12Creature(g, me.ID, "Bear", "Creature — Bear", 2, 2)

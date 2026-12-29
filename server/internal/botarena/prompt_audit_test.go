@@ -27,6 +27,8 @@ import (
 // file; it needs CMDCTRL_SCRYFALL_DUMP. CMDCTRL_PROMPT_AUDIT_GAMES is the
 // games per table (default 40, so 320 games).
 
+var auditSeedBase = 12000
+
 // auditPrompt is one prompt a seat owed.
 type auditPrompt struct {
 	Table, Game int
@@ -48,6 +50,8 @@ type auditPrompt struct {
 	Triggers  []auditTrigger `json:",omitempty"`
 	Suggested []int          `json:",omitempty"`
 	Why       string         `json:",omitempty"`
+	AskWhy    string         `json:",omitempty"`
+	Source    string         `json:",omitempty"`
 }
 
 type auditTrigger struct {
@@ -71,6 +75,12 @@ func TestPromptAudit(t *testing.T) {
 	oracletext.SetSource(oracletext.FromIndex(idx))
 	t.Cleanup(func() { oracletext.SetSource(nil) })
 	tables := append(append(append([][]string{}, DefaultStrengthTables...), WideStrengthTables...), PreconStrengthTables[:3]...)
+	if os.Getenv("CMDCTRL_PROMPT_AUDIT_PRECON") != "" {
+		tables = PreconStrengthTables
+	}
+	if n, err := strconv.Atoi(os.Getenv("CMDCTRL_PROMPT_AUDIT_SEED")); err == nil {
+		auditSeedBase = n
+	}
 
 	f, err := os.Create(out)
 	if err != nil {
@@ -88,7 +98,7 @@ func TestPromptAudit(t *testing.T) {
 		go func() {
 			defer wg.Done()
 			for j := range jobs {
-				seed := uint64(12000 + 100*j.table + j.game)
+				seed := uint64(auditSeedBase + 100*j.table + j.game)
 				var seenMu sync.Mutex
 				seen := map[string]bool{}
 				obs := aiseat.ObserverFunc(func(ev aiseat.DecisionEvent) {
@@ -153,7 +163,7 @@ func owedPrompts(ev aiseat.DecisionEvent, seen map[string]bool, mu *sync.Mutex) 
 		if dup {
 			continue
 		}
-		p := auditPrompt{Turn: v.Turn.Number, Kind: c.Kind, Reason: c.Reason, Moves: moves, StandingAnswer: c.AutoAnswerKey != ""}
+		p := auditPrompt{Source: c.Source, Turn: v.Turn.Number, Kind: c.Kind, Reason: c.Reason, Moves: moves, StandingAnswer: c.AutoAnswerKey != ""}
 		if c.PickTarget != nil {
 			p.Targets = len(c.PickTarget.Players) + len(c.PickTarget.Cards)
 			p.TargetMin, p.TargetMax = c.PickTarget.Min, c.PickTarget.Max
@@ -166,6 +176,7 @@ func owedPrompts(ev aiseat.DecisionEvent, seen map[string]bool, mu *sync.Mutex) 
 		if c.Kind == "trigger_order" {
 			p.Triggers, p.Suggested = auditBatch(v, c)
 			p.Why = c.TriggerOrderSuggestedWhy
+			p.AskWhy = c.TriggerOrderWhy
 		}
 		out = append(out, p)
 	}

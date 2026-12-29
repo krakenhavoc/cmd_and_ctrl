@@ -2,6 +2,7 @@ package botarena
 
 import (
 	"context"
+	"math"
 	"strings"
 	"testing"
 	"time"
@@ -102,6 +103,54 @@ func TestSummarizePressureSkipsOtherSizes(t *testing.T) {
 	}
 }
 
+// #10048: each round, the one seat with the fewest creatures at the
+// round's first turn is compared with the other three, whichever chair
+// it sits in; a tied round and a record with no counts are left out.
+func TestSummarizePressureNamesTheFewestCreatureSeat(t *testing.T) {
+	score := []float64{10, 10, 10, 10}
+	r1 := pressureTurn(1, 1, score, score)
+	r1.Creatures = []int{3, 1, 4, 2}
+	r1.Attacks[0][1], r1.Damage[0][1] = 1, 5
+	r1b := pressureTurn(2, 1, score, score)
+	r1b.Attacks[2][1], r1b.Damage[2][1] = 2, 3
+	r1b.Attacks[3][0], r1b.Damage[3][0] = 1, 2
+	r2 := pressureTurn(3, 2, score, score)
+	r2.Creatures = []int{2, 2, 3, 3} // a tie: no fewest seat
+	r2.Attacks[0][1], r2.Damage[0][1] = 1, 9
+	r3 := pressureTurn(4, 3, score, score)
+	r3.Creatures = []int{0, 5, 5, 5}
+	r3.Attacks[1][0], r3.LifeLoss[2][0] = 1, 4
+	r4 := pressureTurn(5, 4, score, score) // written before #10048: no counts
+	r4.Attacks[0][1], r4.Damage[0][1] = 1, 9
+	g := GameResult{Order: []int{0, 1, 2, 3}, Winner: -1, Pressure: &PressureReport{Turns: []PressureTurn{r1, r1b, r2, r3, r4}}}
+	f := SummarizePressure([]GameResult{g}, 0, "w").Fewest
+	// Round 1: the seat lost 8, the others 2, 0, 0. Round 3: 4 against 0.
+	if f.Rounds != 2 || f.Lost != 6 || f.HitBy2 != 1 || f.OthersHitBy2 != 0 {
+		t.Fatalf("fewest = %+v", f)
+	}
+	if want := (8 - 2.0/3) / 2; math.Abs(f.OthersLost-1.0/3) > 1e-9 || math.Abs(f.Excess-(want+2)) > 1e-9 {
+		t.Errorf("others lost %v, excess %v; want 1/3 and %v", f.OthersLost, f.Excess, want+2)
+	}
+	if f.ExcessCI <= 0 {
+		t.Errorf("ExcessCI = %v", f.ExcessCI)
+	}
+	s := SummarizePressure([]GameResult{g}, 0, "w")
+	if md := PressureMarkdown(s); !strings.Contains(md, "Fewest-creature seat (#10048): in 2 rounds") {
+		t.Errorf("markdown:\n%s", md)
+	}
+}
+
+func TestFewestSeatIsTheOnlyLowest(t *testing.T) {
+	for _, c := range []struct {
+		in   []int
+		want int
+	}{{[]int{3, 1, 2, 4}, 1}, {[]int{0, 0, 2, 4}, -1}, {[]int{5, 5, 5, 4}, 3}, {nil, -1}, {[]int{1, 2, 3}, -1}} {
+		if got := fewestSeat(c.in, 4); got != c.want {
+			t.Errorf("fewestSeat(%v) = %d, want %d", c.in, got, c.want)
+		}
+	}
+}
+
 // A short real game with the switch on records each turn with both
 // threat reads and some harm.
 func TestPlayRecordsPressure(t *testing.T) {
@@ -120,10 +169,13 @@ func TestPlayRecordsPressure(t *testing.T) {
 	if pr == nil || len(pr.Turns) < 8 {
 		t.Fatalf("Pressure = %+v", pr)
 	}
-	attacks := 0
+	attacks, creatures := 0, 0
 	for _, tn := range pr.Turns {
-		if tn.TableLeader < 0 || len(tn.ThreatLeader) != 4 {
+		if tn.TableLeader < 0 || len(tn.ThreatLeader) != 4 || len(tn.Creatures) != 4 {
 			t.Errorf("turn %d not sampled: %+v", tn.Seq, tn)
+		}
+		for _, c := range tn.Creatures {
+			creatures += c
 		}
 		for s := range tn.Attacks {
 			for d := range tn.Attacks[s] {
@@ -133,6 +185,9 @@ func TestPlayRecordsPressure(t *testing.T) {
 	}
 	if attacks == 0 {
 		t.Errorf("no attack recorded in %d turns", len(pr.Turns))
+	}
+	if creatures == 0 {
+		t.Errorf("no creature counted in %d turns", len(pr.Turns))
 	}
 }
 

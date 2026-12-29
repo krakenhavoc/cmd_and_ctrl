@@ -61,9 +61,9 @@ func init() {
 			},
 		}},
 		Triggered: []game.TriggeredAbility{
-			effects.OnAny([]game.EventKind{game.EventETB, game.EventAttack}, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
+			effects.WithOwnEntry(effects.OnAny([]game.EventKind{game.EventETB, game.EventAttack}, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return effects.B21SelfEnteredOrAttacked(ev, source)
-			}, effects.B31BlossomingTortoiseLabel, effects.B25MillThreeThenReturnLandTappedAlways),
+			}, effects.B31BlossomingTortoiseLabel, effects.B25MillThreeThenReturnLandTappedAlways)),
 		},
 	})
 }

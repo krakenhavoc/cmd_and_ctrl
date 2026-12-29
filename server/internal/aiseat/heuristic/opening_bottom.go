@@ -143,9 +143,13 @@ func (p *Policy) openingBottomValue(st *state, ch *protocol.PendingChoiceView, n
 		}
 	}
 	var lands, spells []*protocol.CardView
+	extra := 0.0
 	for i := range hand {
 		c := &hand[i]
 		if slices.Contains(named, c.InstanceID) {
+			if p.cfg.OpeningBottomKeepsDuals && isLand(c) {
+				extra += openingExtraColours(c)
+			}
 			continue
 		}
 		if isLand(c) {
@@ -154,7 +158,9 @@ func (p *Policy) openingBottomValue(st *state, ch *protocol.PendingChoiceView, n
 			spells = append(spells, c)
 		}
 	}
-	return p.openingKeepValue(st, lands, spells), true
+	// bot312 (Config.OpeningBottomKeepsDuals): a tie between lands
+	// bottoms the one that makes fewer colours.
+	return p.openingKeepValue(st, lands, spells) - extra*openingDualTieBreak, true
 }
 
 // openingKeepValue is the worth of keeping lands and spells as an
@@ -294,6 +300,28 @@ func (p *Policy) openingKeepValue(st *state, lands, spells []*protocol.CardView)
 		}
 	}
 	return v
+}
+
+// openingDualTieBreak is what each colour past its first that a
+// bottomed land makes costs the answer (Config.OpeningBottomKeepsDuals):
+// small enough that it only decides between answers whose prices tie.
+const openingDualTieBreak = 0.001
+
+// openingExtraColours is how many colours past the first land c makes
+// by itself: one for a dual, none for a basic or a colourless land, and
+// four for a land whose mana names no colour and is not colourless
+// only (Command Tower's "any colour"). A basic, the land a keep has the
+// most of, costs nothing to bottom, so a tie between it and a spell
+// goes as before.
+func openingExtraColours(c *protocol.CardView) float64 {
+	if !makesManaAlone(c) || len(c.ManaAbilities) == 0 {
+		return 0
+	}
+	k := len(producedColors(c))
+	if k == 0 && !colorlessOnly(c) {
+		k = 5
+	}
+	return float64(max(k-1, 0))
 }
 
 // openingRamp reports whether c is ramp the kept lands cast early: a

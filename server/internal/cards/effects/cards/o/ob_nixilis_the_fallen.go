@@ -39,31 +39,14 @@ func init() {
 			// One player's life loss has no field, so only the counters are
 			// declared (#7632).
 			Purpose: game.Purpose{LandfallPayoff: &game.LandfallPayoff{Counters: 3}},
+			// #9986: two footprinted steps, so a batch beside it asks only
+			// when the order can show (ADR 0018). The counters wait for a
+			// prompt the life loss asks (CR 608.2c, #4155): Do runs them
+			// after it. A single target that is no longer legal stops the
+			// whole ability (CR 608.2b), so there are no counters either.
 			Effect: effects.Do(
-				// The counters wait for a prompt the life loss asks (CR 608.2c, #4155).
-				effects.Instruction(func(ctx *effects.Context) error {
-					item := ctx.Item
-					if len(item.Targets) == 0 || item.Targets[0].Kind != game.TargetPlayer {
-						return nil
-					}
-					if p := ctx.PlayerByID(item.Targets[0].ID); p == nil || p.Eliminated {
-						return nil
-					}
-					return ctx.Game.ChangePlayerLifeForEffect(item.SourceCardID, item.Targets[0].ID, -3)
-				}),
-				effects.Instruction(func(ctx *effects.Context) error {
-					// The first step ended the ability early for a missing target; the
-					// target it just made lose life may now be out of the game, so this
-					// step reads only the target's kind and the source.
-					item := ctx.Item
-					if len(item.Targets) == 0 || item.Targets[0].Kind != game.TargetPlayer {
-						return nil
-					}
-					if !effects.B09SourceStillOnBattlefield(ctx.Game, item) {
-						return nil
-					}
-					return effects.AddCounter{Target: item.SourceCardID, Kind: "+1/+1", N: 3}.Apply(ctx)
-				}),
+				effects.TargetPlayerLosesLife{N: 3},
+				effects.CounterOnThis{Kind: game.CounterPlusOne, N: 3},
 			),
 		}},
 	})

@@ -27,14 +27,14 @@ func init() {
 			effects.CantBeBlockedBy(effects.OnSelf(), effects.And(effects.Creature(), effects.OfColor("R")), "red creatures"),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.OnAny([]game.EventKind{game.EventETB, game.EventBecomesTarget},
+			effects.WithOwnEntry(effects.OnAny([]game.EventKind{game.EventETB, game.EventBecomesTarget},
 				func(ev game.Event, source *game.Card, c game.Characteristic, g *game.Game) bool {
 					if ev.Kind == game.EventETB {
 						return ev.CardID == source.InstanceID
 					}
 					return effects.B24SelfTargetedByAnOpponentOnce(ev, source, c, g)
 				},
-				"Shield Mare — you gain 3 life", effects.Do(effects.GainLife{Amount: 3})),
+				"Shield Mare — you gain 3 life", effects.Do(effects.GainLife{Amount: 3}))),
 		},
 	})
 }

@@ -110,12 +110,8 @@ func (c curseStep) Apply(ctx *Context) error {
 	if !c.attacker {
 		return c.effect(ctx, ctx.Controller())
 	}
-	p := TheAttackingPlayer(ctx)
-	if p == ctx.Controller() {
-		// The Curse's controller attacking is no opponent attacking.
-		return nil
-	}
-	if pl := ctx.Game.PlayerByIDForEffect(p); pl == nil || pl.Eliminated {
+	p, ok := TheAttackingOpponent(ctx)
+	if !ok {
 		return nil
 	}
 	return c.effect(ctx, p)
@@ -133,11 +129,11 @@ func TheAttackingPlayer(ctx *Context) uuid.UUID {
 }
 
 // CurseOfVerbosityTriggers is the Curse's one ability (and its two retired
-// rows), CurseYouAndEachAttackingOpponent's draw.
+// rows), CurseYouAndEachAttackingOpponentDo's draw (#8498).
 func CurseOfVerbosityTriggers() []game.TriggeredAbility {
-	return CurseYouAndEachAttackingOpponent("Curse of Verbosity — you draw a card; the attacking opponent does the same",
+	return CurseYouAndEachAttackingOpponentDo("Curse of Verbosity — you draw a card; the attacking opponent does the same",
 		"Curse of Verbosity — you draw a card", "Curse of Verbosity — the attacking opponent draws a card",
 		func(ctx *Context, player uuid.UUID) error {
 			return DrawCards{N: 1, Player: player}.Apply(ctx)
-		})
+		}, DrawCards{N: 1}, TheAttackingOpponentDraws{N: 1})
 }

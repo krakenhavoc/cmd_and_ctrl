@@ -31,13 +31,13 @@ func init() {
 				return effects.AddCounter{Target: ts[0].ID, Kind: game.CounterStun, N: 1}.Apply(ctx)
 			},
 		}},
-		Triggered: []game.TriggeredAbility{effects.OnAny(
+		Triggered: []game.TriggeredAbility{effects.WithOwnEntry(effects.OnAny(
 			[]game.EventKind{game.EventETB, game.EventLTB},
 			func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return ev.CardID == source.InstanceID
 			},
 			"Cryogen Relic — draw a card",
 			effects.Do(effects.DrawCards{N: 1}),
-		)},
+		))},
 	})
 }

@@ -18,6 +18,11 @@ func rockFundsPick(t *testing.T, in aiseat.Input, on bool) string {
 	t.Helper()
 	cfg := DefaultConfig()
 	cfg.RockFundsActivation = on
+	// #9698: these boards pin the order of a rock and an activation worth
+	// paying for. Since PriceChosenGoadMode, Ransom Note's goad at
+	// Titania is priced as a goad, worth less than the Note, so the
+	// activation is left as it was priced when the window was captured.
+	cfg.PriceChosenGoadMode = false
 	d, err := NewWithConfig(cfg).Decide(context.Background(), in)
 	if err != nil {
 		t.Fatal(err)

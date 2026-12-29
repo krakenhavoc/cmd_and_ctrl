@@ -249,12 +249,39 @@ func TestPlanMissesCountOnlyTheModelsOwnMisses(t *testing.T) {
 		next("postcombat_main", f.other)
 	}
 
-	got := w.forSeat(f.me)
-	if got.Planned != 9 || got.Checked != 6 || got.Misses != 2 {
-		t.Errorf("planned %d, checked %d, misses %d; want 9, 6, 2", got.Planned, got.Checked, got.Misses)
+	// 12–14 (#10023). The seat plays a land in the window after the
+	// rock, as a plan that counts the turn's land drop does (Cultivate's
+	// Forest, put into hand). landFirst is that window: a pass, the land
+	// and the casts given, in which the seat plays the land.
+	land := uuid.New()
+	landFirst := func(sources ...uuid.UUID) {
+		v, _ := main("precombat_main", false)
+		m := append(f.moves(), legal.Move{Kind: legal.KindLand, Source: land, Label: "Play Forest"})
+		for _, s := range sources {
+			m = append(m, legal.Move{Kind: legal.KindCast, Source: s, Label: "Cast " + s.String()[:4]})
+		}
+		w.Observe(f.event(f.me, v, m, 1, true))
 	}
-	if got.MissShare() != 2.0/9 {
-		t.Errorf("MissShare = %v, want 2/9", got.MissShare())
+	// 12. The spell is offered once the land is out: checked, no miss.
+	planFirst("precombat_main")
+	landFirst()
+	next("precombat_main", f.spell)
+	// 13. It still isn't offered after the land: a miss.
+	planFirst("precombat_main")
+	landFirst()
+	next("precombat_main", f.other)
+	// 14. It is offered in the land's window already: checked there, no
+	//     miss, and the window after it looks for nothing.
+	planFirst("precombat_main")
+	landFirst(f.spell)
+	next("precombat_main", f.other)
+
+	got := w.forSeat(f.me)
+	if got.Planned != 12 || got.Checked != 9 || got.Misses != 3 {
+		t.Errorf("planned %d, checked %d, misses %d; want 12, 9, 3", got.Planned, got.Checked, got.Misses)
+	}
+	if got.MissShare() != 3.0/12 {
+		t.Errorf("MissShare = %v, want 3/12", got.MissShare())
 	}
 }
 

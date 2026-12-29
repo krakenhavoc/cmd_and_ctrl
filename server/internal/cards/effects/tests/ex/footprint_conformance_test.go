@@ -176,6 +176,10 @@ type conformanceCase struct {
 	// attacked gives the item a triggering attack event: its source
 	// attacking an opponent (DamageAttackedPlayer, #7754).
 	attacked bool
+	// attackedByOpp is attacked by an opponent instead: the event's Actor
+	// is that opponent, at the next seat after them (a Curse's "the
+	// attacking opponent does the same", #8498).
+	attackedByOpp bool
 	// pumps marks a step that registers a P/T record on its source and
 	// emits no event (ThisGetsUntilEOT, #7817): the probe proves it did
 	// something by the source's power instead, and it must emit nothing.
@@ -754,6 +758,13 @@ var footprintConformanceCases = map[string]conformanceCase{
 		step:     effects.CreateTokensAttackingThatPlayer{Template: effects.TokenCard("2/1 white and black Inkling with flying"), N: 2, ForAttacker: true},
 		attacked: true,
 	},
+	// #8498: a Curse's "the attacking opponent does the same".
+	"TheAttackingOpponentDraws":         {step: effects.TheAttackingOpponentDraws{N: 1}, attackedByOpp: true},
+	"TheAttackingOpponentGainsLife":     {step: effects.TheAttackingOpponentGainsLife{N: 2}, attackedByOpp: true},
+	"TheAttackingOpponentCreates":       {step: effects.TheAttackingOpponentCreates{Template: effects.GoldToken(), N: 1}, attackedByOpp: true},
+	"TheAttackingOpponentUntapsNonland": {step: effects.TheAttackingOpponentUntapsNonland{}, attackedByOpp: true, setup: conformanceTappedOppArtifact},
+	// #8498: Octomancer's copy of its target, attacking nothing.
+	"CopyTheChosenToken": {step: effects.CopyTheChosenToken{}, target: true},
 	"CreateTokenAdvanced:tapped": {
 		step: effects.CreateTokenAdvanced{Spec: effects.Token(effects.TreasureToken()).EntersTapped(), N: 2},
 	},
@@ -1320,6 +1331,11 @@ func TestFootprintStepsDoOnlyWhatTheyDeclare(t *testing.T) {
 			if c.attacked {
 				item.Trigger = &game.TriggerContext{
 					Event: game.Event{Kind: game.EventAttack, CardID: src, Actor: me.ID, Target: opp.ID},
+				}
+			}
+			if c.attackedByOpp {
+				item.Trigger = &game.TriggerContext{
+					Event: game.Event{Kind: game.EventAttack, CardID: uuid.New(), Actor: opp.ID, Target: g.Seats[2].ID},
 				}
 			}
 			if c.damaged {
@@ -2006,4 +2022,13 @@ func conformanceLopsidedTarget(g *game.Game, me *game.Player) {
 			}
 		}
 	})
+}
+
+// conformanceTappedOppArtifact is a tapped artifact under the second seat,
+// the attacking opponent of an attackedByOpp case, for the untap to untap
+// (#8498).
+func conformanceTappedOppArtifact(_ *testing.T, g *game.Game, _ *game.Player, _ uuid.UUID) {
+	opp := g.Seats[1]
+	g.Battlefield.Cards = append(g.Battlefield.Cards, game.Card{InstanceID: uuid.New(), Name: "Conformance Rock",
+		TypeLine: "Artifact", Owner: opp.ID, Controller: opp.ID, Tapped: true})
 }

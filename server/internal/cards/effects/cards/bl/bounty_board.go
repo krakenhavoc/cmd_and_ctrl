@@ -44,14 +44,7 @@ func init() {
 				}
 				return g.LastKnownCountersForEffect(ev.CardID)["bounty"] > 0
 			}, "Bounty Board — each of its controller's opponents draws a card and gains 2 life",
-				func(g *game.Game, item *game.StackItem) error {
-					ev := item.Trigger.Event
-					dead, ok := g.LookupCardForEffect(ev.CardID)
-					if !ok {
-						return nil
-					}
-					return effects.Cmdr2B01EachOpponentOfDrawsAndGains(g, item, effects.LeftUnderControlOf(ev, dead), 2)
-				}),
+				effects.Do(effects.EachOpponentOfTheLeaverDrawsAndGains{N: 1, Life: 2})),
 		},
 	})
 }

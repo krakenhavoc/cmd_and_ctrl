@@ -28,6 +28,7 @@ func init() {
 		OracleID:       "37114872-9804-4ee8-a443-21ea6eaddb0c",
 		Name:           "Fatal Grudge",
 		Completeness:   effects.CompletenessFull,
+		Purpose:        game.Purpose{Draws: 1}, // #7983: the printed "Draw a card."
 		AdditionalCost: effects.SacrificeCost("a nonland permanent", effects.Nonland()),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			info, ok := ctx.SacrificedPermanent()

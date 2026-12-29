@@ -719,6 +719,13 @@ type AttackConfig struct {
 	// when earlier declarations outnumber blockers. The exact lethal
 	// push still overrides that price. Off restores the free-damage price.
 	PriceOutnumberLoss bool
+	// WalkerOutnumberLoss is PriceOutnumberLoss at a planeswalker: an
+	// attack there is priced against its blocks, not as undefended, when
+	// a blocker kills it without dying, however many attackers are
+	// already declared at the seat (attack_walker_exposed.go, #10004).
+	// Off, `heuristic-without:WalkerOutnumberLoss`, declared attackers
+	// draw every block. On in DefaultConfig; off in BaselineConfig.
+	WalkerOutnumberLoss bool
 	// AttackOutnumberTrades extends PriceOutnumberLoss to a blocker that
 	// kills the attacker and dies, when the trade costs the bot more than
 	// the blocker costs its controller, and takes off a blocker's loss,
@@ -1256,6 +1263,12 @@ type AttackConfig struct {
 	// before the bot's next turn (goad_rows_team.go, #9601). Off (the
 	// baseline) the window is not read.
 	LateGoadRowsIdle bool
+	// PriceChosenGoadMode prices the goad bullet of a modal activated row
+	// (Ransom Note) by goadPickValue when the move chooses it, not by the
+	// purpose the row declares for all its modes (goad_mode.go, #9698).
+	// Off (the baseline) the chosen goad is priced as the row's answer
+	// and draw.
+	PriceChosenGoadMode bool
 	// AttackCopyEntry adds to AttackBounceOff's attack triggers what a
 	// self_attacks row's token copy deals as it enters (attack_copy_entry.go,
 	// #8699): Satya, Aetherflux Genius copying a Pyrogoyf of power 5 sets
@@ -1482,6 +1495,8 @@ func attackDefaults(c *AttackConfig) {
 	c.RaceNeedsPower = true
 	c.GangAwareAttacks = true
 	c.PriceOutnumberLoss = true
+	// #10004: and at a planeswalker.
+	c.WalkerOutnumberLoss = true
 	// #8501: fliers don't draw a ground board's blocks.
 	c.AttackGangPastDeclared = true
 	// #7851: and a trade the defender takes.
@@ -1615,6 +1630,8 @@ func attackDefaults(c *AttackConfig) {
 	// #9601: at a team table, and not after the last combat before ours.
 	c.TeamGoadRows = true
 	c.LateGoadRowsIdle = true
+	// #9698: Ransom Note's goad bullet is priced as a goad.
+	c.PriceChosenGoadMode = true
 	// #8699: Satya's copy of Pyrogoyf deals its power twice.
 	c.AttackCopyEntry = true
 	// #8815: a commander that dies attacking costs each {2} its recast adds.
@@ -1648,6 +1665,7 @@ func attackBaseline(c *AttackConfig) {
 	c.RaceNeedsPower = false
 	c.GangAwareAttacks = false
 	c.PriceOutnumberLoss = false
+	c.WalkerOutnumberLoss = false
 	c.AttackGangPastDeclared = false
 	c.AttackOutnumberTrades = false
 	// #2400: the race and the attrition horizon sent the smallest swing
@@ -1799,6 +1817,7 @@ func attackBaseline(c *AttackConfig) {
 	c.PriceGoadRows = false
 	c.TeamGoadRows = false
 	c.LateGoadRowsIdle = false
+	c.PriceChosenGoadMode = false
 	c.AttackCopyEntry = false
 	c.AttackChargesCommanderRecast = false
 	c.AttackTrickRisk = false

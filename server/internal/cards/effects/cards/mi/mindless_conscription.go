@@ -28,7 +28,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{Amass: 3},
 		Triggered: []game.TriggeredAbility{
-			effects.OnAny([]game.EventKind{game.EventETB, game.EventDrawCard},
+			effects.WithOwnEntry(effects.OnAny([]game.EventKind{game.EventETB, game.EventDrawCard},
 				func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					if ev.Kind == game.EventETB {
 						return ev.CardID == source.InstanceID
@@ -36,7 +36,7 @@ func init() {
 					return ev.Actor == source.Controller && g.TurnTallyFor(source.Controller).CardsDrawn == 3
 				},
 				"Mindless Conscription — amass Zombies 3",
-				effects.Do(effects.Amass{Subtype: "Zombie", N: 3})),
+				effects.Do(effects.Amass{Subtype: "Zombie", N: 3}))),
 		},
 	})
 }
