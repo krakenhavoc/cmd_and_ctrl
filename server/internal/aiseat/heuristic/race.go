@@ -283,6 +283,11 @@ func (p *Policy) raceWith(st *state, def *SeatEval, committed, joinable []*proto
 		if !ok {
 			return nil
 		}
+		// #10112: the other opponents swing again after the kill
+		// (race_second_crack.go).
+		if p.raceSecondCrackFails(st, def, swing, e) {
+			return nil
+		}
 		// #7413: a free kill that buys a next-turn kill one removal
 		// can't stop is not refused while the reserve is spare
 		// (race_spare_reserve.go); the free kills still rank it.
