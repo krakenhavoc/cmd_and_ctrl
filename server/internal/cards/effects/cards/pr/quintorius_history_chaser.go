@@ -33,7 +33,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		StartingLoyalty: 5,
 		Triggered: []game.TriggeredAbility{
-			effects.SocB11SpiritWhenCardsLeaveYourGraveyard("Quintorius, History Chaser"),
+			effects.GraveyardMovesOnly(effects.SocB11SpiritWhenCardsLeaveYourGraveyard("Quintorius, History Chaser")),
 		},
 		Activated: []effects.ActivatedAbility{
 			{

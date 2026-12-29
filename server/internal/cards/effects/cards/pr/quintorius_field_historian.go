@@ -28,7 +28,7 @@ func init() {
 			effects.TribalAnthem(effects.TribeFilter{Tribes: []string{"Spirit"}, YoursOnly: true}, 1, 0),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.SocB11SpiritWhenCardsLeaveYourGraveyard("Quintorius, Field Historian"),
+			effects.GraveyardMovesOnly(effects.SocB11SpiritWhenCardsLeaveYourGraveyard("Quintorius, Field Historian")),
 		},
 	})
 }

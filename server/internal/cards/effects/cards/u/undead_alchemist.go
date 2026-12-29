@@ -37,7 +37,7 @@ func init() {
 		Purpose:      game.Purpose{MillPlan: true},
 		Replacements: []game.ReplacementEffect{undeadAlchemistMillInstead()},
 		Triggered: []game.TriggeredAbility{
-			effects.OnAny([]game.EventKind{game.EventMill, game.EventZoneMove}, creatureCardMilledFromAnOpponent,
+			effects.GraveyardMovesOnly(effects.OnAny([]game.EventKind{game.EventMill, game.EventZoneMove}, creatureCardMilledFromAnOpponent,
 				"Undead Alchemist — exile that card and create a 2/2 Zombie",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
@@ -48,7 +48,7 @@ func init() {
 						}
 					}
 					return effects.CreateToken{Template: effects.TokenCard("2/2 black Zombie"), N: 1}.Apply(ctx)
-				}),
+				})),
 		},
 	})
 }

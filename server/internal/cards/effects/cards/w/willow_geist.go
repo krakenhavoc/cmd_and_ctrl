@@ -28,9 +28,9 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"trample"},
 		Triggered: []game.TriggeredAbility{
-			effects.OncePerBatch(effects.OnAny(effects.LeftGraveyardEvents, effects.WhenCardsLeaveYourGraveyard,
+			effects.GraveyardMovesOnly(effects.OncePerBatch(effects.OnAny(effects.LeftGraveyardEvents, effects.WhenCardsLeaveYourGraveyard,
 				"Willow Geist — put a +1/+1 counter on this creature",
-				effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1}))),
+				effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1})))),
 			effects.WhenThisDies("Willow Geist — gain life equal to its power",
 				effects.Do(effects.GainLifeEqualToSubject{Stat: effects.SubjectPower})),
 		},

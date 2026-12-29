@@ -20,6 +20,9 @@ import (
 // is made (the printed ruling). Encore is the shared keyword
 // (encore.go, CR 702.141a); each token copy has the enters trigger too.
 //
+// The trigger row declares its exile and the 4/3 it gives back (#9880),
+// so a salvage in response is priced against it.
+//
 // No simplification.
 func init() {
 	effects.Register(effects.Spec{
@@ -28,7 +31,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{EntersRemovesCreature: 1}, // #6699: its enters trigger, as #7040
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.WhenThisEnters("Amphin Mutineer — exile up to one target non-Salamander creature; its controller creates a 4/3 blue Salamander Warrior creature token",
+			effects.TriggerWithPurpose(effects.Targeting(effects.WhenThisEnters("Amphin Mutineer — exile up to one target non-Salamander creature; its controller creates a 4/3 blue Salamander Warrior creature token",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
 					for _, t := range ctx.LegalTargets() {
@@ -47,6 +50,13 @@ func init() {
 					return nil
 				}),
 				effects.TargetCreature("up to one target non-Salamander creature", effects.Not(effects.HasSubtype("Salamander"))).WithCount(0, 1)),
+				// #9880: what the trigger takes, and the 4/3 its target's
+				// controller gets back, as Cavalier of Dawn's row declares.
+				game.Purpose{
+					Targets:        game.ForTargets(effects.RemovalReturning(0, game.TargetReturn{CreatureTokens: 1, TokenPower: 4, TokenToughness: 3})),
+					Answers:        game.AnswerRemove,
+					RemovesByExile: true,
+				}),
 		},
 		Activated: []effects.ActivatedAbility{effects.Encore("{4}{U}{U}")},
 	})

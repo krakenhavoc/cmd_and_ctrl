@@ -27,7 +27,7 @@ func init() {
 		Name:         "Robot Domination",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.OncePerBatch(effects.OnAny(
+			effects.GraveyardMovesOnly(effects.OncePerBatch(effects.OnAny(
 				[]game.EventKind{game.EventZoneMove, game.EventDiscardCard, game.EventMill, game.EventCounterSpell},
 				func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					if !effects.CreatureCardPutIntoAGraveyard(ev, g) {
@@ -37,7 +37,7 @@ func init() {
 					return ok && c.Owner == source.Controller
 				},
 				"Robot Domination — you draw a card, lose 1 life, and put a plan counter on this enchantment",
-				mshB7RobotDominationPlan)),
+				mshB7RobotDominationPlan))),
 			effects.On(game.EventCounterPlaced, effects.MshB2PlanCounterReached(3),
 				"Robot Domination — sacrifice it and create three 2/2 colorless Robot Villain artifact creature tokens",
 				mshB7RobotDominationFinish),

@@ -24,7 +24,7 @@ func init() {
 		OracleID:     "8ee2dd43-cda2-4cb7-9e4b-1946d5b7467e",
 		Name:         "Selvala's Enforcer",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 1},
+		Purpose:      game.Purpose{EachPlayerDraws: 1}, // each player draws (#9890)
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters(label, func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)

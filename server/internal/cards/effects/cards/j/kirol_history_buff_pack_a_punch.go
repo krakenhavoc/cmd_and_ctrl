@@ -34,11 +34,11 @@ func init() {
 		Name:         "Kirol, History Buff",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.OncePerBatch(effects.OnAny(effects.LeftGraveyardEvents, effects.WhenCardsLeaveYourGraveyard,
+			effects.GraveyardMovesOnly(effects.OncePerBatch(effects.OnAny(effects.LeftGraveyardEvents, effects.WhenCardsLeaveYourGraveyard,
 				"Kirol, History Buff — becomes prepared",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.BecomePrepared{Target: item.SourceCardID}.Apply(effects.NewContext(g, item))
-				})),
+				}))),
 		},
 	})
 	effects.Register(effects.Spec{

@@ -28,9 +28,9 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.Optional(effects.AtYourUpkeep("Crawling Infestation — you may mill two cards", effects.Do(effects.MillCards{N: 2})),
 				"Crawling Infestation — mill two cards?"),
-			effects.TriggersOnlyOnceEachTurn(effects.OncePerBatch(effects.OnAny([]game.EventKind{game.EventZoneMove, game.EventLTB, game.EventMill}, vowCreatureCardToYourGraveyardOnYourTurn,
+			effects.GraveyardMovesOnly(effects.TriggersOnlyOnceEachTurn(effects.OncePerBatch(effects.OnAny([]game.EventKind{game.EventZoneMove, game.EventLTB, game.EventMill}, vowCreatureCardToYourGraveyardOnYourTurn,
 				"Crawling Infestation — create a 1/1 green Insect creature token",
-				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 green Insect"), N: 1})))),
+				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 green Insect"), N: 1}))))),
 		},
 	})
 }

@@ -1293,6 +1293,13 @@ type enumerator struct {
 	// keepSwapped counts the lock lists it derived.
 	noKeepSwap  bool
 	keepSwapped int
+	// cheapMana is the pass's answer to "can no plan for the seat spend a
+	// dear source?" (#9916, game.ManaSourcesAllCheapForEffect), asked once
+	// on first use by paymentDear: 0 not asked yet, 1 yes, 2 no.
+	// noCheapMana turns the shortcut off, for the test that compares the
+	// two.
+	cheapMana   int8
+	noCheapMana bool
 	// costBars is the pass's answer to the "players can't pay life or
 	// sacrifice …" world rules (#6753), asked once on first use: the
 	// enumeration asks it per activated ability, and each ask walked the

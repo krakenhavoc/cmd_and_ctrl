@@ -21,7 +21,7 @@ func init() {
 		Name:         "Pedantic Learning",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.OnAny([]game.EventKind{game.EventMill, game.EventZoneMove}, effects.LandCardMilledFromYourLibrary, label,
+			effects.GraveyardMovesOnly(effects.OnAny([]game.EventKind{game.EventMill, game.EventZoneMove}, effects.LandCardMilledFromYourLibrary, label,
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.MayPay{
 						Chooser:  item.Controller,
@@ -29,7 +29,7 @@ func init() {
 						Question: "Pedantic Learning — pay {1} to draw a card?",
 						Then:     pedanticLearningPaid,
 					}.Apply(effects.NewContext(g, item))
-				}),
+				})),
 		},
 	})
 }

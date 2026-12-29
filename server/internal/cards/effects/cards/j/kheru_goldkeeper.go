@@ -31,9 +31,9 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.OncePerBatch(effects.OnAny(effects.LeftGraveyardEvents, effects.WhenCardsLeaveYourGraveyardDuringYourTurn,
+			effects.GraveyardMovesOnly(effects.OncePerBatch(effects.OnAny(effects.LeftGraveyardEvents, effects.WhenCardsLeaveYourGraveyardDuringYourTurn,
 				"Kheru Goldkeeper — create a Treasure token",
-				effects.Do(effects.CreateToken{Template: effects.TreasureToken(), N: 1}))),
+				effects.Do(effects.CreateToken{Template: effects.TreasureToken(), N: 1})))),
 		},
 		Activated: []effects.ActivatedAbility{
 			effects.Renew("{2}{B}{G}{U}", "Put two +1/+1 counters and a flying counter on target creature.",

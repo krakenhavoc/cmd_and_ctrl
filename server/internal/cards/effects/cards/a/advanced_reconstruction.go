@@ -42,11 +42,11 @@ func init() {
 					ctx := effects.NewContext(g, item)
 					return effects.MillToZone{N: 1, ThenTail: ctx.ItemTail(advancedReconstructionExileRandom)}.Apply(ctx)
 				}),
-			effects.AtLevel(2, effects.OncePerBatch(effects.OnAny([]game.EventKind{game.EventZoneMove, game.EventCast},
+			effects.GraveyardMovesOnly(effects.AtLevel(2, effects.OncePerBatch(effects.OnAny([]game.EventKind{game.EventZoneMove, game.EventCast},
 				func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					return effects.CardLeftYourGraveyard(ev, source, g)
 				}, "Advanced Reconstruction — 2 damage to each opponent (cards left your graveyard)",
-				effects.Do(effects.DamageEachOpponent{N: 2})))),
+				effects.Do(effects.DamageEachOpponent{N: 2}))))),
 		},
 		Activated: []effects.ActivatedAbility{
 			effects.LevelUp(2, effects.ManaCost("{1}{R}")),

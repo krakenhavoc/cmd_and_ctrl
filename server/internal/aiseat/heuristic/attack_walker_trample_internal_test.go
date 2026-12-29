@@ -1,6 +1,7 @@
 package heuristic
 
 import (
+	"context"
 	"strings"
 	"testing"
 
@@ -67,14 +68,32 @@ func TestATramplerKillsAPlaneswalkerPastItsBlockers(t *testing.T) {
 			if _, got := p.certainWalkerKill(st, hydra, w, blockers); got != tc.kill {
 				t.Errorf("certain kill %v, want %v", got, tc.kill)
 			}
-			if got := choseWith(t, in, nil); (got == hydraKill) != tc.kill {
-				t.Errorf("chose %q, want the kill: %v", got, tc.kill)
+			// #9878: short of the kill, the Hydra may still go at Elspeth
+			// for the ultimate its excess puts back; that is not the kill.
+			if got, why := choseKill(t, in, nil); got != tc.kill {
+				t.Errorf("chose the kill %v (%s), want %v", got, why, tc.kill)
 			}
-			if got := choseWith(t, in, func(c *Config) { c.TramplersKillWalkers = false }); got == hydraKill {
-				t.Error("the kill is chosen with the switch off")
+			if got, why := choseKill(t, in, func(c *Config) { c.TramplersKillWalkers = false }); got {
+				t.Errorf("the kill is chosen with the switch off (%s)", why)
 			}
 		})
 	}
+}
+
+// choseKill reports whether the decision is the Hydra's attack at
+// Elspeth priced as her kill, and its reason.
+func choseKill(t *testing.T, in aiseat.Input, change func(*Config)) (bool, string) {
+	t.Helper()
+	cfg := DefaultConfig()
+	if change != nil {
+		change(&cfg)
+	}
+	d, err := NewWithConfig(cfg).Decide(context.Background(), in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	label := in.Moves[d.Index].Label
+	return label == hydraKill && strings.Contains(d.Reason, "kills "+championName), label + ": " + d.Reason
 }
 
 // stateCard is st's own card with this name.

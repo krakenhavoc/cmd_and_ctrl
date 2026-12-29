@@ -43,7 +43,7 @@ func init() {
 		Name:         "Teval's Judgment",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			tevalsJudgmentTrigger(),
+			effects.GraveyardMovesOnly(tevalsJudgmentTrigger()),
 		},
 	})
 }

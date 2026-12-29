@@ -81,10 +81,7 @@ func (p *Policy) walkerAttackValue(st *state, atk, w *protocol.CardView) (float6
 		}
 		return v, fmt.Sprintf("attack planeswalker: kills %s past %d blocker(s)", w.Name, len(blockers)), true
 	}
-	if share >= 1 {
-		value = st.commanderRemovalValue(p.cfg, w, value)
-	}
-	v := share * value * p.cfg.RemovalConfidence * st.leaderBoost(p.cfg, w.Controller)
+	v := p.walkerLoyaltyValue(st, w, power, left)
 	reason := fmt.Sprintf("%d of %s's %d loyalty", min(power, left), w.Name, left)
 	if share >= 1 {
 		reason = "kills " + w.Name
@@ -97,19 +94,7 @@ func (p *Policy) walkerAttackValue(st *state, atk, w *protocol.CardView) (float6
 	if len(blockers) == 0 || len(blockers) <= declared && !hasKeyword(atk, "menace") && !p.holderExposed(st, atk, blockers) {
 		return v, "attack planeswalker: " + reason + ", undefended", true
 	}
-	killed := max(st.w.CombatValue(atk), st.permanentValue(atk)) + p.commanderDeath(st, atk) + st.ownHeldValue(p.cfg, atk)
-	worst := 0.0
-	for _, b := range blockers {
-		gain := v
-		blockerKills, attackerKills := st.soloExchange(atk, b, p.cfg.AttackStrikeOrder)
-		if blockerKills {
-			gain += killed
-		}
-		if attackerKills {
-			gain -= st.w.CombatValue(b)
-		}
-		worst = max(worst, gain)
-	}
+	worst := p.walkerBestBlock(st, atk, blockers, v, 0)
 	if worst <= 0 {
 		return v, "attack planeswalker: " + reason + ", blockers can't profit", true
 	}
@@ -179,4 +164,40 @@ func (p *Policy) walkerAttack(st *state, m legal.Move, atk *protocol.CardView, h
 		reason += fmt.Sprintf(" (its hit triggers −%.2f)", k)
 	}
 	return v, reason, true
+}
+
+// walkerLoyaltyValue is what removing power of w's left loyalty is
+// worth: its share of the walker's value, all of it (and a commander's
+// removal) at or above the loyalty left.
+func (p *Policy) walkerLoyaltyValue(st *state, w *protocol.CardView, power, left int) float64 {
+	share := 1.0
+	if power < left {
+		share = float64(power) / float64(left)
+	}
+	value := st.permanentValue(w)
+	if share >= 1 {
+		value = st.commanderRemovalValue(p.cfg, w, value)
+	}
+	return share * value * p.cfg.RemovalConfidence * st.leaderBoost(p.cfg, w.Controller)
+}
+
+// walkerBestBlock is what the defender's best single block of atk gains
+// it, where v is the loyalty the block keeps: v, plus the attacker it
+// kills less charge (what that death gives the bot back), less the
+// blocker it loses. 0 when no block gains anything.
+func (p *Policy) walkerBestBlock(st *state, atk *protocol.CardView, blockers []*protocol.CardView, v, charge float64) float64 {
+	killed := max(st.w.CombatValue(atk), st.permanentValue(atk)) + p.commanderDeath(st, atk) + st.ownHeldValue(p.cfg, atk) - charge
+	worst := 0.0
+	for _, b := range blockers {
+		gain := v
+		blockerKills, attackerKills := st.soloExchange(atk, b, p.cfg.AttackStrikeOrder)
+		if blockerKills {
+			gain += killed
+		}
+		if attackerKills {
+			gain -= st.w.CombatValue(b)
+		}
+		worst = max(worst, gain)
+	}
+	return worst
 }

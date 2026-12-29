@@ -108,7 +108,7 @@ func (p *Policy) urgentWalkerAttack(st *state, moves []legal.Move, home []*proto
 			}
 		}
 		d := ultimateDelay(w, left, combatPower(atk))
-		if d <= 0 {
+		if d <= 0 || p.blockKeepsUltimate(st, atk, w, left) {
 			continue
 		}
 		v, reason, ok := p.walkerAttack(st, moves[i], atk, home, nil, nil, keepHome, available)

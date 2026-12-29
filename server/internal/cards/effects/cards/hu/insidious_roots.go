@@ -30,12 +30,12 @@ func init() {
 		Grants:       []effects.AbilityGrant{effects.AnyColorManaGrant(insidiousRootsGrant)},
 		Static:       []game.StaticAbility{effects.Labelled(effects.GrantAbilities(effects.CreatureTokensYouControl, insidiousRootsGrant), "Creature tokens you control have \"{T}: Add one mana of any color.\"")},
 		Triggered: []game.TriggeredAbility{
-			effects.OncePerBatch(effects.OnAny(effects.LeftGraveyardEvents,
+			effects.GraveyardMovesOnly(effects.OncePerBatch(effects.OnAny(effects.LeftGraveyardEvents,
 				func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					return effects.CreatureCardLeftYourGraveyard(ev, source, g)
 				},
 				"Insidious Roots — create a 0/1 Plant, then a +1/+1 counter on each Plant",
-				insidiousRootsGrow)),
+				insidiousRootsGrow))),
 		},
 	})
 }

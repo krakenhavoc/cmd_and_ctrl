@@ -34,8 +34,8 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.Optional(effects.WheneverThisAttacks("Hedge Shredder — mill two cards", effects.Do(effects.MillCards{N: 2})), "Hedge Shredder — mill two cards?"),
-			effects.OncePerBatch(effects.OnAny([]game.EventKind{game.EventMill, game.EventZoneMove}, effects.LandCardMilledFromYourLibrary,
-				"Hedge Shredder — put the land cards onto the battlefield tapped", hedgeShredderReturnLands)),
+			effects.GraveyardMovesOnly(effects.OncePerBatch(effects.OnAny([]game.EventKind{game.EventMill, game.EventZoneMove}, effects.LandCardMilledFromYourLibrary,
+				"Hedge Shredder — put the land cards onto the battlefield tapped", hedgeShredderReturnLands))),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Crew 1",

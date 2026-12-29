@@ -32,10 +32,10 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.AtYourUpkeep("Vash, Freelance Archaeologist — surveil 1", effects.Do(effects.Surveil{N: 1})),
-			effects.OncePerBatch(effects.OnAny(effects.LeftGraveyardEvents, effects.AllOf(
+			effects.GraveyardMovesOnly(effects.OncePerBatch(effects.OnAny(effects.LeftGraveyardEvents, effects.AllOf(
 				func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					return effects.CardLeftYourGraveyard(ev, source, g)
-				}, effects.CuratorFirstThisTurn(draw)), draw, effects.Do(effects.DrawCards{N: 1}))),
+				}, effects.CuratorFirstThisTurn(draw)), draw, effects.Do(effects.DrawCards{N: 1})))),
 		},
 	})
 }

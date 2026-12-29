@@ -30,7 +30,7 @@ func init() {
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Owlin Historian — surveil 1", effects.Do(effects.Surveil{N: 1})),
-			effects.OncePerBatch(effects.OnAny(effects.LeftGraveyardEvents, effects.WhenCardsLeaveYourGraveyard,
+			effects.GraveyardMovesOnly(effects.OncePerBatch(effects.OnAny(effects.LeftGraveyardEvents, effects.WhenCardsLeaveYourGraveyard,
 				"Owlin Historian — gets +1/+1 until end of turn",
 				func(g *game.Game, item *game.StackItem) error {
 					if !effects.SourceIsStillThisPermanent(g, item) {
@@ -42,7 +42,7 @@ func init() {
 						Toughness: 1,
 						Label:     "Owlin Historian — +1/+1 until end of turn",
 					}.Apply(effects.NewContext(g, item))
-				})),
+				}))),
 		},
 	})
 }

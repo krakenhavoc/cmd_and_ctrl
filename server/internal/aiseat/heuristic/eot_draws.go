@@ -3,6 +3,7 @@ package heuristic
 import (
 	"context"
 	"fmt"
+	"slices"
 
 	"encoding/json"
 	"strings"
@@ -157,15 +158,21 @@ func (p *Policy) endStepDraw(ctx context.Context, st *state, moves []legal.Move,
 	}
 	m := moves[d.Index]
 	card, cp, ok := isEndStepDraw(p.cfg, st, m)
-	if !ok || st.landDropFindable(moves) || p.castLosesMana(st, m) {
+	if !ok || p.castLosesMana(st, m) {
 		return d, false
 	}
 	cost, ok := st.planCastCost(m, card, cp)
 	if !ok {
 		return d, false
 	}
-	left, ok := payMana(st.manaAvailable(p.manaModel(st)), cost, nil)
-	if !ok || len(left) >= eotDrawSpare || p.drawPaysItself(st, card, cp, cost) {
+	open := st.manaAvailable(p.manaModel(st))
+	left, ok := payMana(slices.Clone(open), cost, nil)
+	if !ok || p.drawPaysItself(st, card, cp, cost) {
+		return d, false
+	}
+	// #9911 (eot_draw_answers.go): neither reason to draw now strands an
+	// answer in hand.
+	if (st.landDropFindable(moves) || len(left) >= eotDrawSpare) && !p.drawStrandsAnswer(st, card, open, left) {
 		return d, false
 	}
 	pass := passOrDecline(moves)

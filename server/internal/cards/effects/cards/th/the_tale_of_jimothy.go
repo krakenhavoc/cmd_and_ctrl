@@ -42,9 +42,9 @@ func init() {
 		Card: game.Card{Name: "Jimothy", TypeLine: "Legendary Token Creature — Raccoon", Power: 2, Toughness: 1, Colors: []string{"G"}},
 		Text: "Whenever a card is put into your graveyard from your library, put a +1/+1 counter on Jimothy.",
 		Triggered: []game.TriggeredAbility{
-			effects.OnAny(effects.LibraryToGraveyardKinds, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.GraveyardMovesOnly(effects.OnAny(effects.LibraryToGraveyardKinds, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.CardPutIntoYourGraveyardFromYourLibrary(ev, source, g, nil)
-			}, "Jimothy — put a +1/+1 counter on Jimothy", effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1})),
+			}, "Jimothy — put a +1/+1 counter on Jimothy", effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1}))),
 		},
 	})
 	surveil := effects.Do(effects.Surveil{N: 1})

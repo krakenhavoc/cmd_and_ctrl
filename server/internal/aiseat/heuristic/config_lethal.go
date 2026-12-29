@@ -476,6 +476,14 @@ type LethalConfig struct {
 	// `heuristic-without:SweepKeepsDeclaredKill`) such a sweep is priced
 	// by the boards it takes alone.
 	SweepKeepsDeclaredKill bool
+	// SweepStopsKillAnyLife lifts SweepStopsNextKill's DangerLife gate
+	// (sweep_stops_kill.go, #9910, bot287): the bonus goes to a sweep
+	// that stops the next lethal attack at any life that attack is
+	// lethal to, since stopsNextKill already asks that. Off (the baseline
+	// and `heuristic-without:SweepStopsKillAnyLife`), at 14 life against
+	// 16 flying power, Cataclysmic Prospecting for 8 (−0.77) was held for
+	// a commander cast and the bot died that round.
+	SweepStopsKillAnyLife bool
 	// DrainBeforeSwing starts a drain kill from the fodder's deaths
 	// alone (creatures with no drain row, not the commander) when it
 	// kills at least one seat and as many as the all-in swing alone,
@@ -769,6 +777,8 @@ func lethalDefaults(c *LethalConfig) {
 	c.ActivatedSweepStopsNextKill = true
 	// #9876: and no sweep in its own combat that undoes its declared kill.
 	c.SweepKeepsDeclaredKill = true
+	// #9910: at any life the attack it stops is lethal to.
+	c.SweepStopsKillAnyLife = true
 	// #6724: a fodder drain kill comes before the swing.
 	c.DrainBeforeSwing = true
 	// #6610: a drain that wins the game starts at any window.
@@ -907,6 +917,7 @@ func lethalBaseline(c *LethalConfig) {
 	c.SweepStopsNextKill = false
 	c.ActivatedSweepStopsNextKill = false
 	c.SweepKeepsDeclaredKill = false
+	c.SweepStopsKillAnyLife = false
 	c.DrainBeforeSwing = false
 	c.DrainWinsNow = false
 	c.DamageByKills = false

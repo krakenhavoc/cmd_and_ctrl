@@ -24,7 +24,7 @@ func init() {
 		Name:         "Devourer of Memory",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.OncePerBatch(effects.OnAny(effects.LibraryToGraveyardKinds, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.GraveyardMovesOnly(effects.OncePerBatch(effects.OnAny(effects.LibraryToGraveyardKinds, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.CardPutIntoYourGraveyardFromYourLibrary(ev, source, g, func(game.Card) bool { return true })
 			}, "Devourer of Memory — this creature gets +1/+1 until end of turn and can't be blocked this turn",
 				func(g *game.Game, item *game.StackItem) error {
@@ -33,7 +33,7 @@ func init() {
 						return err
 					}
 					return effects.RestrictUntilEOT{Target: item.SourceCardID, Restrictions: game.CantBeBlocked, Label: "Devourer of Memory — can't be blocked"}.Apply(ctx)
-				})),
+				}))),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}{U}{B}: Mill a card.",

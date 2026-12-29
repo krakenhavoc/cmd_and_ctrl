@@ -309,6 +309,13 @@ func (e *enumerator) paymentDear(cost game.ParsedCost, x int, spend game.ManaSpe
 	if e.noCastMemo {
 		memo = nil
 	}
+	// #9916: with no dear source anywhere the seat could pay from, every
+	// plan counts 0, so all that is left to ask is whether there is one.
+	// The probe says so without weighing the plan against the held cards,
+	// and its answer is the full planner's (autoTapTopUpMemoLocked).
+	if e.cheapManaOnly() {
+		return 0, e.g.AutoTapTopUpForEffectExcludingMemo(memo, e.seat, cost, x, spend, excluded)
+	}
 	plan, ok := e.g.AutoTapPlanToppingUpForEffectMemo(memo, e.seat, cost, x, spend, excluded)
 	if !ok {
 		return 0, false
@@ -320,4 +327,20 @@ func (e *enumerator) paymentDear(cost game.ParsedCost, x int, spend game.ManaSpe
 		}
 	}
 	return n, true
+}
+
+// cheapManaOnly reports, once per pass, that no plan for the seat can
+// spend a source paymentDear counts (#9916). The board is read-locked for
+// the whole pass, so the first answer holds for every payment in it.
+func (e *enumerator) cheapManaOnly() bool {
+	if e.noCheapMana {
+		return false
+	}
+	if e.cheapMana == 0 {
+		e.cheapMana = 2
+		if e.g.ManaSourcesAllCheapForEffect(e.seat) {
+			e.cheapMana = 1
+		}
+	}
+	return e.cheapMana == 1
 }

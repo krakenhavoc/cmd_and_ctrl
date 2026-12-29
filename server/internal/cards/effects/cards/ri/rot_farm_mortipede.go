@@ -25,7 +25,7 @@ func init() {
 		Name:         "Rot Farm Mortipede",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.OncePerBatch(effects.OnAny(effects.LeftGraveyardEvents, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.GraveyardMovesOnly(effects.OncePerBatch(effects.OnAny(effects.LeftGraveyardEvents, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.CreatureCardLeftYourGraveyard(ev, source, g)
 			}, "Rot Farm Mortipede — gets +1/+0 and gains menace and lifelink until end of turn",
 				effects.Do(effects.Instruction(func(ctx *effects.Context) error {
@@ -34,7 +34,7 @@ func init() {
 					}
 					return effects.GrantKeywordUntilEOT{Target: ctx.Source(), Keywords: []string{"menace", "lifelink"},
 						Label: "Rot Farm Mortipede — menace and lifelink"}.Apply(ctx)
-				})))),
+				}))))),
 		},
 	})
 }

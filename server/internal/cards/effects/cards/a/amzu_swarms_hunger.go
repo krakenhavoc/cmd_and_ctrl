@@ -39,7 +39,7 @@ func init() {
 			effects.TribalKeywordGrant(effects.TribeFilter{Tribes: []string{"Insect"}, Others: true, YoursOnly: true}, "menace"),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.Optional(effects.OncePerBatch(effects.OnAny(effects.LeftGraveyardEvents,
+			effects.GraveyardMovesOnly(effects.Optional(effects.OncePerBatch(effects.OnAny(effects.LeftGraveyardEvents,
 				func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
 					return source != nil && !effects.B28DoneThisTurn(g, source, done) &&
 						effects.WhenCardsLeaveYourGraveyard(ev, source, lki, g)
@@ -56,7 +56,7 @@ func init() {
 						Then: effects.WithTheTokens{Card: "Amzu, Swarm's Hunger", Counters: greatest}.Then(ctx, item.Controller),
 					}.Apply(ctx)
 				})),
-				"Amzu, Swarm's Hunger — create a 1/1 black and green Insect token with +1/+1 counters?"),
+				"Amzu, Swarm's Hunger — create a 1/1 black and green Insect token with +1/+1 counters?")),
 		},
 	})
 }

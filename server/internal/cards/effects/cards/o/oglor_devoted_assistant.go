@@ -53,11 +53,11 @@ func init() {
 		}},
 		Triggered: []game.TriggeredAbility{
 			effects.AtYourUpkeep(name+" — look at the top two cards of your library, then put one of them into your graveyard", oglorUpkeep),
-			effects.OnAny(effects.GraveyardArrivalKinds, effects.GraveyardArrivals{
+			effects.GraveyardMovesOnly(effects.OnAny(effects.GraveyardArrivalKinds, effects.GraveyardArrivals{
 				From:  []game.ZoneKind{game.ZoneLibrary, game.ZoneHand},
 				Match: effects.IsCreatureCard,
 			}.When(), name+" — that creature card perpetually gains \"When this card leaves your graveyard, create a tapped 2/2 black Zombie creature token.\"",
-				oglorGrant),
+				oglorGrant)),
 		},
 	})
 }

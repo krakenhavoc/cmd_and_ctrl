@@ -30,15 +30,26 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 // Deluge for 7 beside Cauldron of Essence saves nothing
 // (judged-94e1dc0d-1987-s0, judged-f7c3a541-1604-s1).
 
+// #9910 (Config.SweepStopsKillAnyLife, bot287): the DangerLife gate
+// left a wipe that stops a lethal swing above it unpriced. At 14 life,
+// heads-up against Valgavoth (10/10 flying) and Rakdos, Lord of Riots
+// (6/6 flying), Cataclysmic Prospecting for 8 kills Rakdos, so the swing
+// is 10; it was −0.77, a commander was cast instead, and the bot died
+// that round (seed 28700202, round 12). stopsNextKill already asks that
+// the swing reach the bot's life, so under the switch that is the gate.
+
 // sweepStopsKillValue is LethalBonus for sweeps that, at Weights.DangerLife
-// or less, leave the first opponent whose swing kills the bot unable to
-// kill it. Zero otherwise, and with the switch off.
+// or less (at any life under SweepStopsKillAnyLife), leave the first
+// opponent whose swing kills the bot unable to kill it. Zero otherwise,
+// and with the switch off.
 func (p *Policy) sweepStopsKillValue(st *state, card *protocol.CardView, sweeps []protocol.SweepView, x int, spares map[string]bool) (float64, string) {
 	if !p.cfg.SweepStopsNextKill || !p.cfg.PriceSweeps || len(sweeps) == 0 || st.view == nil {
 		return 0, ""
 	}
 	life := st.myLife()
-	if life <= 0 || life > st.w.DangerLife {
+	if life <= 0 || life > st.w.DangerLife && !p.cfg.SweepStopsKillAnyLife {
+		// #9910: under SweepStopsKillAnyLife, stopsNextKill's own test
+		// (the swing reaches the bot's life) is the only gate.
 		return 0, ""
 	}
 	if (x > 0 && card != nil && paysXLife(card)) || st.sweepDrainLoss(sweeps, x, spares, p.cfg.DrainOthersOnly) > 0 {

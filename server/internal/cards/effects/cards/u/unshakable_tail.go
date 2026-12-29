@@ -33,8 +33,9 @@ func init() {
 			effects.OnAny([]game.EventKind{game.EventETB, game.EventBeginUpkeep}, effects.ThisEntersOrYourUpkeep,
 				"Unshakable Tail — surveil 1", effects.Do(effects.Surveil{N: 1})),
 			{
-				OncePerBatch: true,
-				Watches:      effects.LibraryToGraveyardKinds,
+				OncePerBatch:   true,
+				GraveyardWatch: game.GraveyardWatch{GraveyardMovesOnly: true},
+				Watches:        effects.LibraryToGraveyardKinds,
 				AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					return effects.CardPutIntoYourGraveyardFromYourLibrary(ev, source, g, effects.IsCreatureCard)
 				},

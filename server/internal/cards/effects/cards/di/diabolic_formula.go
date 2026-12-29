@@ -24,12 +24,12 @@ func init() {
 		Name:         "Diabolic Formula",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverInstantsOrSorceriesLeaveYourGraveyard("Diabolic Formula — conjure a random creature card with mana value X onto the battlefield, where X is the greatest mana value among those cards",
+			effects.GraveyardMovesOnly(effects.WheneverInstantsOrSorceriesLeaveYourGraveyard("Diabolic Formula — conjure a random creature card with mana value X onto the battlefield, where X is the greatest mana value among those cards",
 				effects.Do(effects.Instruction(func(ctx *effects.Context) error {
 					_, err := effects.ConjureRandomCardFor(ctx, ctx.Controller(), game.ZoneBattlefield, false,
 						effects.RandomCreatureWithManaValue(effects.GreatestManaValueLeavingYourGraveyardInBatch(ctx)))
 					return err
-				}))),
+				})))),
 		},
 	})
 }

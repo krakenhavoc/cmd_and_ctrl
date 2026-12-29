@@ -31,9 +31,10 @@ func init() {
 				Effect:  effects.Do(effects.CreateToken{Template: effects.TokenCard("0/1 green Plant"), N: 1}),
 			},
 			{
-				Label:  "−2: Put a +1/+1 counter on each creature you control.",
-				Cost:   effects.LoyaltyCost(-2),
-				Effect: effects.Do(effects.Instruction(effects.PutAPlusOneCounterOnEachCreatureYouControlStep)),
+				Label:   "−2: Put a +1/+1 counter on each creature you control.",
+				Cost:    effects.LoyaltyCost(-2),
+				Purpose: game.Purpose{TeamCounters: 1},
+				Effect:  effects.Do(effects.Instruction(effects.PutAPlusOneCounterOnEachCreatureYouControlStep)),
 			},
 			{
 				Label:  "−7: You gain X life and draw X cards, where X is the number of lands you control.",

@@ -43,8 +43,8 @@ func init() {
 			}, "Voracious Brood: enters with a +1/+1 counter per creature card in your graveyard"),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.OncePerBatch(effects.OnAny(effects.GraveyardArrivalKinds, effects.CreatureCardsToYourGraveyard.When(), label,
-				effects.Do(effects.Instruction(voraciousBroodCounters)))),
+			effects.GraveyardMovesOnly(effects.OncePerBatch(effects.OnAny(effects.GraveyardArrivalKinds, effects.CreatureCardsToYourGraveyard.When(), label,
+				effects.Do(effects.Instruction(voraciousBroodCounters))))),
 		},
 	})
 }

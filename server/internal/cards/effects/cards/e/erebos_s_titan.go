@@ -32,9 +32,9 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Static:       []game.StaticAbility{grant},
 		Triggered: []game.TriggeredAbility{
-			effects.InGraveyard(effects.OnAny(effects.LeftGraveyardEvents, effects.OldB321CreatureCardLeftAnOpponentsGraveyard,
+			effects.GraveyardMovesOnly(effects.InGraveyard(effects.OnAny(effects.LeftGraveyardEvents, effects.OldB321CreatureCardLeftAnOpponentsGraveyard,
 				"Erebos's Titan — you may discard a card; if you do, return this card from your graveyard to your hand",
-				effects.OldB321ErebosDiscardReturn)),
+				effects.OldB321ErebosDiscardReturn))),
 		},
 	})
 }

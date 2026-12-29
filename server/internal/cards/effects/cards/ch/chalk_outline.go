@@ -25,7 +25,7 @@ func init() {
 		Name:         "Chalk Outline",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.OncePerBatch(effects.OnAny(effects.LeftGraveyardEvents,
+			effects.GraveyardMovesOnly(effects.OncePerBatch(effects.OnAny(effects.LeftGraveyardEvents,
 				func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					return effects.CreatureCardLeftYourGraveyard(ev, source, g)
 				},
@@ -33,7 +33,7 @@ func init() {
 				effects.Do(
 					effects.CreateToken{Template: effects.TokenCard("2/2 white and blue Detective"), N: 1},
 					effects.Investigate{N: 1},
-				))),
+				)))),
 		},
 	})
 }
