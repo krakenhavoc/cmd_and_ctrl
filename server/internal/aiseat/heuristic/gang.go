@@ -350,33 +350,10 @@ func (st *state) gangJoinUnder(a *protocol.CardView, have, cands []*protocol.Car
 			join, cost, ok = append([]int(nil), idx...), c, true
 		}
 	}
-	// rep[i] is the first candidate interchangeable with cands[i], so a
+	// The candidates fall into classes of interchangeable ones, so a
 	// board of identical Ogres is one single and one pair to try.
-	rep := make([]int, len(cands))
-	for i := range cands {
-		rep[i] = i
-		for j := 0; j < i; j++ {
-			if rep[j] == j && sameBlocker(cands[i], cands[j]) {
-				rep[i] = j
-				break
-			}
-		}
-	}
-	for i := range cands {
-		if rep[i] == i {
-			try([]int{i})
-		}
-	}
-	seenPair := map[[2]int]bool{}
-	for i := range cands {
-		for j := i + 1; j < len(cands); j++ {
-			key := [2]int{min(rep[i], rep[j]), max(rep[i], rep[j])}
-			if seenPair[key] {
-				continue
-			}
-			seenPair[key] = true
-			try([]int{i, j})
-		}
+	for _, idx := range blockerClassTries(cands) {
+		try(idx)
 	}
 	if !ok {
 		order := byPower(cands)
