@@ -1420,6 +1420,13 @@ type AnswerConfig struct {
 	// attacking (discounted_removal.go, #7627: Ephara's Dispersal). Off
 	// (the baseline) it is held while the pick attacks another player.
 	DiscountReleasesRemoval bool
+	// CombatOverHoldsRemoval keeps HoldInstantRemoval's combat release
+	// (a pick in combat with the bot) from letting the removal go once
+	// this combat's damage is dealt: the combat damage and end of combat
+	// steps with no damage step to come (combat_over_release.go, #10061).
+	// Off (the baseline and `heuristic-without:CombatOverHoldsRemoval`)
+	// an attacker still releases it after it has dealt its damage.
+	CombatOverHoldsRemoval bool
 	// PriceVoteSweeps prices a sweep the votes decide (Mob Verdict,
 	// game.Sweep.ByVote) by the votes it expects: each opponent's chance
 	// of each number of votes, the creatures and the life that many
@@ -1804,6 +1811,7 @@ func answerDefaults(c *AnswerConfig) {
 	c.StunReadsModeBullet = true
 	// #7627: removal while its pick makes it cheap.
 	c.DiscountReleasesRemoval = true
+	c.CombatOverHoldsRemoval = true
 	// #7777: Mob Verdict is priced by the votes it expects.
 	c.PriceVoteSweeps = true
 	// #7682: a sweep is priced net of what it gives back.
@@ -2014,6 +2022,7 @@ func answerBaseline(c *AnswerConfig) {
 	c.DoomedCastBodies = false
 	c.StunReadsModeBullet = false
 	c.DiscountReleasesRemoval = false
+	c.CombatOverHoldsRemoval = false
 	c.PriceVoteSweeps = false
 	c.PriceSweepReturns = false
 	c.PriceKickedEach = false
