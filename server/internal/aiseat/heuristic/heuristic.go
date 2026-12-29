@@ -1310,6 +1310,11 @@ func (p *Policy) decideAll(ctx context.Context, in aiseat.Input) (aiseat.Decisio
 	d, plan = p.atBestPick(st, in.Moves, d, plan)
 	// #7828 (punisher_pick.go): nor at a draw punisher in the upkeep.
 	d, plan = p.atPunisherBest(st, in.Moves, d, plan)
+	if d2, ok := p.lethalSwingKeeps(st, in.Moves, d); ok {
+		// #10059 (lethal_swing_hold.go): the attack coming kills the bot,
+		// and the card at one of its creatures would not let it.
+		d, plan = d2, nil
+	}
 	if d2, ok := p.rampFirst(st, in.Moves, d); ok {
 		// The owner's decision of 2026-12-21 (ramp_first.go): a rock or
 		// a ramp spell before a small creature on turns 2 and 3.
