@@ -58,7 +58,8 @@ func (st *state) splitManaValueAnimatePicks(targets []targetRef, sparesOwn, tapp
 			continue
 		}
 		c := st.bf[t.ID]
-		if t.Kind == "player" || c == nil || c.Controller == st.me || isCreature(c) {
+		// #10039 (mv_animate_team.go): the teammate's is the bot's own.
+		if t.Kind == "player" || c == nil || st.animateOwnSide(c) || isCreature(c) {
 			rest = append(rest, t)
 			continue
 		}

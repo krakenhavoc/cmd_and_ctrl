@@ -37,6 +37,8 @@ func init() {
 				return ok && c.IsArtifact()
 			},
 			Key: "Dragonspark Reactor — put a charge counter on it",
+			// It sees only an artifact of yours entering (trig154).
+			EntryWatch: game.EntryWatch{Artifact: true, YourControl: true},
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				return effects.AddCounter{Target: item.SourceCardID, Kind: game.CounterCharge, N: 1}.Apply(effects.NewContext(g, item))
 			},

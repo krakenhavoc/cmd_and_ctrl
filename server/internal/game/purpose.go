@@ -1539,6 +1539,17 @@ type Purpose struct {
 	// on its controller's own turn. The engine's requirement does it;
 	// this only says so.
 	ForcesOpponentsAttack bool
+	// CastBan is set beside AnswerRestrict when the row's restriction is a
+	// ban on players casting spells and nothing else (#10011, ADR 0009's
+	// restrict row): Silence, Orim's Chant, Ranger-Captain of Eos's
+	// sacrifice. A ban stops only spells cast after it resolves (CR
+	// 601.3), so smart auto-pass matches such a move at an opponent's
+	// upkeep and under a spell an opponent casts on their own turn, where
+	// it can stop the rest of that turn, and not under a spell cast on
+	// another player's turn. The engine's restriction does it; this only
+	// says so. Server-side only, not on the wire. Refused without
+	// AnswerRestrict.
+	CastBan bool
 	// GoadsOpponents is set on a spell that goads every creature its
 	// controller's opponents control as it resolves (#7154, CR 701.15):
 	// Disrupt Decorum's "goad all creatures you don't control". Until

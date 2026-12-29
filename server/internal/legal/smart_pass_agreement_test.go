@@ -1207,6 +1207,65 @@ func buildSmartPassFrames(t *testing.T) []smartPassFrame {
 			c.note+", the stack empty; the viewer is the team's second player and holds Raise the Alarm and two lands",
 			declared{id: {c.v, c.moveWhy}}, c.stop, c.why))
 	}
+	// #10010 (ADR 0009's amendment of 2026-12-29): a removal held under an
+	// opponent's ability that does nothing to the seat is false, and keeps
+	// no verdict under one that drains each opponent.
+	for _, c := range []struct {
+		frame, note string
+		card        game.Card
+		label       string
+		v           *bool
+		stop        bool
+		moveWhy     string
+		why         string
+	}{
+		{"opponent_idle_ability_remove_only",
+			"an opponent's Tireless Tracker landfall trigger is on the stack in their first main phase; the seat holds Swords to Plowshares and a Plains",
+			trackerQ1(), "investigate", verdict(false), false,
+			"its only answer is remove, and the trigger does nothing to the seat: removing its source doesn't stop it (CR 113.7a), and the seat gets priority again once it resolves (#10010)",
+			"nothing the seat holds matches"},
+		{"opponent_drain_ability_remove_only",
+			"an opponent's Zulaport Cutthroat trigger (each opponent loses 1 life) is on the stack in their first main phase; the seat holds Swords to Plowshares and a Plains",
+			zulaportQ1(), "each opponent loses", nil, true,
+			"the trigger drains each opponent, so it reaches the seat: remove keeps today's windows (Q1, #10010)",
+			"an instant with no verdict under an opponent's item is a response, as before"},
+	} {
+		s := newSmall("krakenhavoc")
+		clearHand(s.seat)
+		lands(s.g, s.seat, "Plains", "Plains", 1)
+		id := handCard(s.seat, game.Card{Name: "Swords to Plowshares", TypeLine: "Instant", ManaCost: "{W}", OracleID: oracleSwordsAW})
+		advanceTo(t, s.g, game.StepPrecombatMain)
+		pushTriggerQ1(t, s.g, s.active, c.card, c.label)
+		givePriority(s.g, s.seat)
+		out = append(out, frameOf(t, s.g, s.seat, c.frame, c.note, declared{id: {c.v, c.moveWhy}}, c.stop, c.why))
+	}
+	// #10011 (the same amendment): Ranger-Captain of Eos's cast ban matches
+	// a spell on its caster's own turn, and not one cast on another
+	// player's turn.
+	for _, c := range []struct {
+		frame, note string
+		ownTurn     bool
+	}{
+		{"cast_ban_casters_own_turn", "the active opponent's Lightning Bolt is on the stack in their first main phase; the seat holds Ranger-Captain of Eos", true},
+		{"cast_ban_other_players_turn", "a non-active opponent's Lightning Bolt is on the stack in the active opponent's first main phase; the seat holds Ranger-Captain of Eos", false},
+	} {
+		s := newSmall("krakenhavoc")
+		clearHand(s.seat)
+		rc := battlefieldCard(s.g, s.seat, game.Card{Name: "Ranger-Captain of Eos", TypeLine: "Creature — Human Soldier Ranger",
+			OracleID: oracleRangerCaptainAW, ManaCost: "{1}{W}{W}", Power: 3, Toughness: 3})
+		advanceTo(t, s.g, game.StepPrecombatMain)
+		caster := s.other
+		moveWhy := "a cast ban stops only spells cast after it (CR 601.3): under a spell cast on another player's turn it stops nothing of that turn (#10011)"
+		why := "nothing the seat holds matches"
+		if c.ownTurn {
+			caster = s.active
+			moveWhy = "a cast ban under a spell its caster casts on their own turn stops the rest of that turn (#10011)"
+			why = "a matched answer under an opponent's item holds"
+		}
+		pushSpellAW(s.g, caster, game.Card{Name: "Lightning Bolt", TypeLine: "Instant", ManaCost: "{R}", OracleID: oracleLightningBolt})
+		givePriority(s.g, s.seat)
+		out = append(out, frameOf(t, s.g, s.seat, c.frame, c.note, declared{rc: {verdict(c.ownTurn), moveWhy}}, c.ownTurn, why))
+	}
 	return out
 }
 

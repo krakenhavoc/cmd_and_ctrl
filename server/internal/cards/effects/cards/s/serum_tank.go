@@ -24,11 +24,11 @@ func init() {
 		Name:         "Serum Tank",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WithEntryArtifact(effects.On(game.EventETB, func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
 				c, ok := g.LookupCardForEffect(ev.CardID)
 				return ok && c.IsArtifact()
 			}, "Serum Tank — put a charge counter on this artifact",
-				effects.Do(effects.CounterOnThis{Kind: game.CounterCharge, N: 1})),
+				effects.Do(effects.CounterOnThis{Kind: game.CounterCharge, N: 1})), false),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{3}, {T}, Remove a charge counter from this artifact: Draw a card.",

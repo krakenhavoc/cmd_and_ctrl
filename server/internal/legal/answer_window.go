@@ -43,7 +43,10 @@ import (
 //     or nothing, but at that same last end step (#7758), and a value
 //     cast in the seat's own combat with an empty stack is false
 //     (own_combat_value.go, #7816);
-//   - a move that declares `remove`, which keeps today's windows (Q1);
+//   - a move that declares `remove`, which keeps today's windows (Q1),
+//     but for one whose only answer is `remove` under an opponent's
+//     ability that does nothing to the seat, which is false (#10010,
+//     q1_narrow.go, the owner's option (b) of 2026-12-28);
 //   - a move that declares animate or combat_grant, at the seat's own
 //     beginning of combat with no opponent's item on the stack, when none
 //     of its answers matches (the owner's decision of 2026-10-31, below).
@@ -76,7 +79,10 @@ import (
 //     that item has resolved (#7173, readStack);
 //   - restrict: an opponent's upkeep (the first step anyone gets
 //     priority in, CR 502.4 and 503.1), or an opponent's spell on the
-//     stack, a copy included (CR 707.10). Never an opponent's ability;
+//     stack, a copy included (CR 707.10). Never an opponent's ability.
+//     A move whose only answer is a cast ban (Purpose.CastBan) matches
+//     under an opponent's spell only on that opponent's own turn (#10011,
+//     q1_narrow.go, the owner's option (b) of 2026-12-28);
 //   - graveyard (Q5, split from restrict): an opponent's spell on the
 //     stack, or an opponent's item, spell or ability, that targets a card
 //     in a graveyard. A reanimation or regrowth trigger is such an item,
@@ -495,6 +501,15 @@ type answerWindow struct {
 	// items above them (#7906, buried_counter.go): a move aimed only at
 	// them waits until one is on top.
 	buriedTargets map[uuid.UUID]bool
+	// oppAbilityIdle is set when an opponent's ability is on top of the
+	// stack, no opponent's spell is on it, no opponent's item on it does
+	// anything to the seat, and no combat involves the seat (#10010,
+	// q1_narrow.go): a move whose only answer is `remove` is false there.
+	oppAbilityIdle bool
+	// castBanNow is set at an opponent's upkeep and while a spell the
+	// active opponent controls is on the stack (#10011, q1_narrow.go): the
+	// only windows a move whose only answer is a cast ban matches.
+	castBanNow bool
 }
 
 // answerWindow is the enumerator's window, read on first use.
@@ -531,6 +546,7 @@ func readAnswerWindow(g *game.Game, seat uuid.UUID) answerWindow {
 	fromStack := w.matched
 	w.matched = 0
 	w.readCombat(g, seat)
+	w.readQ1Narrow(g, seat)
 	for i := range g.Battlefield.Cards {
 		c := &g.Battlefield.Cards[i]
 		if c.Controller != seat && (c.AttackingTarget != uuid.Nil || c.BlockingTarget != uuid.Nil) {
@@ -1724,6 +1740,8 @@ func (w *answerWindow) activationVerdict(p game.Purpose, targetsStack bool, sour
 			matched &^= game.AnswerProtect
 		}
 	}
+	// #10011: a cast ban matches only where it can stop a spell to come.
+	matched = w.castBanNarrow(matched, p.Answers, p.CastBan)
 	return w.verdictMatching(matched, p.Answers, targetsStack, self)
 }
 
@@ -2070,6 +2088,10 @@ func powerOnlyPump(p game.Purpose) bool {
 
 // verdictMatching is verdict against a given set of matched kinds.
 func (w *answerWindow) verdictMatching(matched, answers game.Answers, targetsStack bool, self *game.Card) *bool {
+	// #10010: under an opponent's ability that does nothing to the seat.
+	if v, ok := w.removeOnlyVerdict(answers, targetsStack); ok {
+		return v
+	}
 	if answers == 0 || answers == game.AnswerValue || answers.HasAny(game.AnswerRemove) {
 		return nil
 	}
@@ -2154,5 +2176,10 @@ func (w *answerWindow) castAnswersNow(g *game.Game, card *game.Card, answers gam
 		now := true
 		return &now
 	}
-	return w.searchPunisherVerdict(card, w.verdictMatching(w.playerProtectNarrow(w.narrowPrevent(w.matched, combatOnly, youOnly), card), answers, targetsStack, nil))
+	matched := w.playerProtectNarrow(w.narrowPrevent(w.matched, combatOnly, youOnly), card)
+	if card != nil {
+		// #10011: a cast ban matches only where it can stop a spell to come.
+		matched = w.castBanNarrow(matched, answers, game.CardPurposeOfPtr(card).CastBan)
+	}
+	return w.searchPunisherVerdict(card, w.verdictMatching(matched, answers, targetsStack, nil))
 }

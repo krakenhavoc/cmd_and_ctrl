@@ -61,6 +61,8 @@ func (p *Policy) cleanupPrice(st *state, id string) float64 {
 func (st *state) discardKeepPrice(cfg Config, id string) float64 {
 	c := st.mine[id]
 	v := st.keepFromDiscard(cfg, c) - st.discardPayoff(cfg, c) + st.answerDiscardCost(cfg, c) - st.discardBackCredit(cfg, c)
+	// #10021 (cleanup_danger_answer.go): an answer needed before its next turn.
+	v = st.dangerAnswerKeep(cfg, c, v)
 	if id != "" && id == st.cleanupKept {
 		// #7608 (cleanup_keeps_answer.go): held through the end step for
 		// a card priced below this.

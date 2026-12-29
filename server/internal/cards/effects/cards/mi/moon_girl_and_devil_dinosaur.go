@@ -40,10 +40,10 @@ func init() {
 						"Moon Girl and Devil Dinosaur — base 6/6 and trample until end of turn",
 						game.SetBasePowerMod(6), game.SetBaseToughnessMod(6), game.AddKeywordsMod("trample"))
 				}),
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WithEntryArtifact(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
 				return ok && c.IsArtifact() && !effects.B11TriggeredThisTurn(g, source.InstanceID, moonGirlDrawLabel)
-			}, moonGirlDrawLabel, effects.Do(effects.DrawCards{N: 1})),
+			}, moonGirlDrawLabel, effects.Do(effects.DrawCards{N: 1})), true),
 		},
 	})
 }

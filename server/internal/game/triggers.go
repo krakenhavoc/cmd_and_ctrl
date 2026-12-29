@@ -138,11 +138,21 @@ type EntryWatch struct {
 	// you control enters", constellation, #9961): Setessan Champion,
 	// Archon of Sun's Grace, Nessian Wanderer.
 	Enchantment bool
+	// Untapped: only a permanent that enters untapped (Charismatic
+	// Conqueror's "whenever an artifact or creature an opponent controls
+	// enters untapped", #10018). A token the batch is known to create
+	// tapped is not seen, unless a replacement on the board that declares
+	// no modification, and isn't entry-only, could change how it enters.
+	Untapped bool
+	// Opponent: only a permanent entering under an opponent of the row's
+	// controller (CR 102.3; the Conqueror's "an opponent controls").
+	Opponent bool
 }
 
 // Declared reports whether the row declares any entry filter.
 func (w EntryWatch) Declared() bool {
-	return w.Land || w.YourControl || len(w.Subtypes) > 0 || w.Creature || w.Nontoken || w.MinPower > 0 || w.Tapped || w.Keyword != "" || w.Artifact || w.MinManaValue > 0 || w.Enchantment
+	return w.Land || w.YourControl || len(w.Subtypes) > 0 || w.Creature || w.Nontoken || w.MinPower > 0 || w.Tapped || w.Keyword != "" || w.Artifact || w.MinManaValue > 0 || w.Enchantment ||
+		w.Untapped || w.Opponent
 }
 
 // LifeWatch declares what a row that watches life totals changing sees,
@@ -191,6 +201,19 @@ type LeaveWatch struct {
 	// Athreos, Shroud-Veiled's "whenever a creature with a coin counter
 	// on it dies or is put into exile".
 	Creature bool
+}
+
+// ZoneMoveWatch declares what a row that watches zone moves sees, so the
+// trigger-order check can read its filter without calling AppliesTo
+// (trig154).
+type ZoneMoveWatch struct {
+	// LandPlaysOnly: the only zone moves the row sees are lands being
+	// played (Horn of Greed's "whenever a player plays a land", Burgeoning's
+	// "whenever an opponent plays a land"), the entries the engine stamps
+	// Event.Played on (CR 305.4's distinction, #1326), whatever else the
+	// row asks. A land put onto the battlefield, a card exiled or a token
+	// created is never one.
+	LandPlaysOnly bool
 }
 
 // DamageWatch declares what a row that watches damage being dealt sees,
@@ -281,6 +304,15 @@ type TriggeredAbility struct {
 	// excludes, which TestLeaveWatchRowsMatchOnlyTheirFilter probes for
 	// every catalog row that declares one.
 	LeaveWatch LeaveWatch
+
+	// ZoneMoveWatch is the filter of a row that watches zone moves,
+	// declared as data beside its AppliesTo (trig154). The zero value
+	// declares nothing. effects.LandPlaysOnly sets it. It is a promise the
+	// trigger-order check relies on (reactorLocked): AppliesTo matches no
+	// zone move that isn't a land being played, which
+	// TestLandPlaysOnlyRowsMatchOnlyLandPlays probes for every catalog row
+	// that declares one.
+	ZoneMoveWatch ZoneMoveWatch
 
 	// DamageWatch is the filter of a row that watches damage being dealt,
 	// declared as data beside its AppliesTo (ADR 0018's amendment of

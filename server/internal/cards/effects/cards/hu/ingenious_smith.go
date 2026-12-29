@@ -31,10 +31,10 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters(lookLabel,
 				effects.LookAtTopThenMayTakeToHand(4, effects.Artifact(), 1, "Ingenious Smith — reveal an artifact card and put it into your hand")),
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WithEntryArtifact(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
 				return ok && c.IsArtifact() && !effects.B11TriggeredThisTurn(g, source.InstanceID, counterLabel)
-			}, counterLabel, effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1})),
+			}, counterLabel, effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1})), true),
 		},
 	})
 }

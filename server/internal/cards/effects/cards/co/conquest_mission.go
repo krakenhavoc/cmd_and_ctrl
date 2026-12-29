@@ -26,7 +26,7 @@ func init() {
 		Name:         "Conquest Mission",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WithEntryArtifact(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B31NontokenArtifactYouControlEntered(ev, source, g)
 			}, "Conquest Mission — put a quest counter on it and create a Borg token", effects.Do(
 				effects.Instruction(func(ctx *effects.Context) error {
@@ -42,7 +42,7 @@ func init() {
 					}
 					return effects.CreateToken{Template: effects.TokenCard("1/1 colorless Borg artifact"), N: n}.Apply(ctx)
 				}),
-			)),
+			)), true),
 		},
 	})
 }

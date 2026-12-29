@@ -118,6 +118,13 @@ func (p *Policy) crackBackSwings(st *state, home []*protocol.CardView, skip map[
 			// #7055: its hit ends the game whatever the life total.
 			return w + float64(max(life, st.threatHit(a), 1))
 		}
+		if p.cfg.CrackBackCommanderTrack {
+			// #10015 (cmdr_track_crack.go): a commander's hit on its way
+			// to 21.
+			if cw := st.cmdrTrackWeight(a, life); cw > 0 && (cantLose || cw > float64(st.threatHit(a))) {
+				return w + cw
+			}
+		}
 		if cantLose {
 			return w
 		}

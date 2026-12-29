@@ -314,6 +314,9 @@ type state struct {
 	// keySkipsUncounterable is Config.CounterWarySkipsUncounterable
 	// (#9589, counter_wary_uncounterable.go).
 	keySkipsUncounterable bool
+	// rowEachLoss is Config.StackRowsLoseEachOpponent (#10030,
+	// stack_row_loss.go).
+	rowLossEach bool
 	// castsTheirCards is Config.CastSeesOpponentCards (#7270).
 	castsTheirCards bool
 	// splitHalfCasts is Config.SplitHalfCasts (#7879, split_half.go).
@@ -452,6 +455,9 @@ type state struct {
 	// (draw_room_spent.go): drawRoom counts the play left on the bot's
 	// own turn only when it can make one.
 	roomReadsSpentTurn bool
+	// animateMatesAsOwn is Config.ManaValueAnimateTeamAsOwn
+	// (mv_animate_team.go, #10039).
+	animateMatesAsOwn bool
 	// pricedAfterCombat prices a life-loss draw as it stands once this
 	// turn's attack is over (after_combat_rows.go).
 	pricedAfterCombat bool
@@ -820,6 +826,8 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		doomSkipsCountered: p.cfg.DoomSkipsCounteredSpells,
 		// #9589 (counter_wary_uncounterable.go).
 		keySkipsUncounterable: p.cfg.CounterWarySkipsUncounterable,
+		// #10030 (stack_row_loss.go).
+		rowLossEach: p.cfg.StackRowsLoseEachOpponent,
 		// #9176 (doom_ward.go).
 		doomWaitsForWard:  p.cfg.DoomWaitsForWard,
 		doomReadsCounters: p.cfg.DoomReadsTargetedCounters,
@@ -941,6 +949,7 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		st.myMana = st.myEval.UntappedMana
 	}
 	st.roomReadsSpentTurn = p.cfg.DrawRoomReadsSpentTurn
+	st.animateMatesAsOwn = p.cfg.ManaValueAnimateTeamAsOwn
 	if p.cfg.TeamAware {
 		teams, shared := tableTeams(v, p.cfg.ArchenemyTeam)
 		st.mates = matesIn(teams, st.me)

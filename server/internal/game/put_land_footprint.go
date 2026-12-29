@@ -264,6 +264,10 @@ func (g *Game) addReturnLandYouControlLocked(a *triggerAccess, you uuid.UUID) bo
 	a.handPick = true
 	a.cards[you] = true
 	a.beyondDraw[you] = true
+	// The land it returns is no creature when none of yours is one and no
+	// static on the board could make one, for a row that sees only
+	// creatures leave (TriggeredAbility.LeaveWatch, #10017).
+	noCreature := !g.boardTypeChangesLocked().cardTypes
 	if g.Battlefield != nil {
 		for i := range g.Battlefield.Cards {
 			c := &g.Battlefield.Cards[i]
@@ -272,6 +276,9 @@ func (g *Game) addReturnLandYouControlLocked(a *triggerAccess, you uuid.UUID) bo
 			}
 			a.reads[c.InstanceID] = true
 			a.writes[c.InstanceID] = true
+			if c.IsCreature() {
+				noCreature = false
+			}
 			if !c.IsToken() {
 				a.cards[c.Owner] = true
 				a.handMoves[c.Owner] |= lifeUp
@@ -279,7 +286,9 @@ func (g *Game) addReturnLandYouControlLocked(a *triggerAccess, you uuid.UUID) bo
 			}
 		}
 	}
+	a.leaverNotCreature = noCreature
 	a.emit(EventCardsChosen, EventZoneMove, EventLTB, EventUnattach)
+	a.leaverNotCreature = false
 	return true
 }
 

@@ -24,7 +24,7 @@ func init() {
 		Name:         "Mirrorworks",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, mirrorworksArtifactEntered,
+			effects.WithEntryArtifact(effects.On(game.EventETB, mirrorworksArtifactEntered,
 				"Mirrorworks — you may pay {2} to create a token copy of that artifact",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.MayPay{
@@ -33,7 +33,7 @@ func init() {
 						Question: "Mirrorworks — pay {2} to create a token that's a copy of that artifact?",
 						Then:     mirrorworksPaid,
 					}.Apply(effects.NewContext(g, item))
-				}),
+				}), true),
 		},
 	})
 }

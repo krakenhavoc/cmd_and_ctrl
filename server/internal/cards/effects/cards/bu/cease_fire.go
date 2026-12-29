@@ -21,7 +21,7 @@ func init() {
 		Name:         "Cease-Fire",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPlayer("target player"),
-		Purpose:      game.Purpose{Draws: 1, Answers: game.AnswerRestrict},
+		Purpose:      game.Purpose{Draws: 1, Answers: game.AnswerRestrict, CastBan: true},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			for _, t := range ctx.LegalTargets() {
 				if t.Kind != game.TargetPlayer {

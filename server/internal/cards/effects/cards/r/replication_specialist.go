@@ -27,7 +27,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WithEntryArtifact(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
 				return ok && c.IsArtifact() && !effects.IsToken(c)
 			}, "Replication Specialist — you may pay {1}{U}; if you do, create a token that's a copy of that artifact",
@@ -41,7 +41,7 @@ func init() {
 						Question: "Replication Specialist — pay {1}{U} to create a token that's a copy of that artifact?",
 						Then:     replicationSpecialistPaid,
 					}.Apply(effects.NewContext(g, item))
-				}),
+				}), true),
 		},
 	})
 }

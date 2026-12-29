@@ -32,13 +32,13 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WithEntryArtifact(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				if ev.CardID == source.InstanceID {
 					return false
 				}
 				c, ok := g.LookupCardForEffect(ev.CardID)
 				return ok && c.IsArtifact() && !c.IsToken() && c.Controller == source.Controller
-			}, "The Prydwen — create a 2/2 white Human Knight creature token", effects.Do(effects.CreateToken{Template: effects.GapB61HumanKnightToken(), N: 1})),
+			}, "The Prydwen — create a 2/2 white Human Knight creature token", effects.Do(effects.CreateToken{Template: effects.GapB61HumanKnightToken(), N: 1})), true),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Crew 2",

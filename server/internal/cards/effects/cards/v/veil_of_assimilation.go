@@ -22,7 +22,7 @@ func init() {
 		Name:         "Veil of Assimilation",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WithEntryArtifact(effects.Targeting(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
 				return ok && c.IsArtifact()
 			}, "Veil of Assimilation — target creature you control gets +1/+1 and gains vigilance until end of turn",
@@ -37,7 +37,7 @@ func init() {
 					}
 					return effects.GrantKeywordUntilEOT{Target: t.ID, Keywords: []string{"vigilance"}, Label: "Veil of Assimilation — vigilance"}.Apply(ctx)
 				}),
-				effects.TargetCreature("target creature you control", effects.YouControl())),
+				effects.TargetCreature("target creature you control", effects.YouControl())), true),
 		},
 	})
 }

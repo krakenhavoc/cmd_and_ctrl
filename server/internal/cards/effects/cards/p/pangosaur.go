@@ -21,10 +21,10 @@ func init() {
 		Name:         "Pangosaur",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventZoneMove, func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.LandPlaysOnly(effects.On(game.EventZoneMove, func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B20LandPlayed(ev, g)
 			}, "Pangosaur — return this creature to its owner's hand",
-				effects.Do(effects.Instruction(effects.StdB9ReturnThisToHand))),
+				effects.Do(effects.Instruction(effects.StdB9ReturnThisToHand)))),
 		},
 	})
 }

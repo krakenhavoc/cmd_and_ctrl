@@ -20,9 +20,9 @@ func init() {
 		Name:         "Leonin Elder",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Optional(effects.On(game.EventETB, func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WithEntryArtifact(effects.Optional(effects.On(game.EventETB, func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B20ArtifactEntered(ev, g)
-			}, "Leonin Elder — you may gain 1 life", effects.Do(effects.GainLife{Amount: 1})), "Leonin Elder — gain 1 life?"),
+			}, "Leonin Elder — you may gain 1 life", effects.Do(effects.GainLife{Amount: 1})), "Leonin Elder — gain 1 life?"), false),
 		},
 	})
 }

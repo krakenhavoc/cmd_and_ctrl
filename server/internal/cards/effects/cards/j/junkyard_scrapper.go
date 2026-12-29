@@ -61,7 +61,7 @@ func init() {
 		OracleID:     "4e5b0a2a-8fe2-459a-a9c9-12f612679146",
 		Name:         "Junkyard Scrapper",
 		Completeness: effects.CompletenessFull,
-		Triggered:    []game.TriggeredAbility{trigger},
+		Triggered:    []game.TriggeredAbility{effects.WithEntryArtifact(trigger, true)},
 	})
 }
 

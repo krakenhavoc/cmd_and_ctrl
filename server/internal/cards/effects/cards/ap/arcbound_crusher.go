@@ -29,8 +29,8 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"trample", "modular 1"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, anotherArtifactEntered, "Arcbound Crusher — put a +1/+1 counter on this creature",
-				effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1})),
+			effects.WithEntryArtifact(effects.On(game.EventETB, anotherArtifactEntered, "Arcbound Crusher — put a +1/+1 counter on this creature",
+				effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1})), false),
 		},
 	})
 }
