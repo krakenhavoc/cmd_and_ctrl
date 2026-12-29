@@ -1446,6 +1446,13 @@ type AnswerConfig struct {
 	// leader, the seat to point damage at, which counts the life a seat
 	// has already lost.
 	AnswersByThreat bool
+	// LethalSwingKeepsRemoval (#10059, lethal_swing_hold.go) keeps an
+	// instant removal card in an opponent's turn, before its attackers are
+	// declared, when the creatures that seat could attack with kill the bot
+	// and one of them removed would not: the card is not spent at a
+	// permanent that can't join that attack. Off (the baseline and
+	// `heuristic-without:LethalSwingKeepsRemoval`) it is cast as before.
+	LethalSwingKeepsRemoval bool
 }
 
 // answerDefaults sets the shipped values.
@@ -1811,6 +1818,7 @@ func answerDefaults(c *AnswerConfig) {
 	// #7823: a multikicker's payoff once for each kick.
 	c.PriceKickedEach = true
 	c.AnswersByThreat = true
+	c.LethalSwingKeepsRemoval = true
 }
 
 // answerBaseline turns off what BaselineConfig leaves out.
@@ -2018,4 +2026,5 @@ func answerBaseline(c *AnswerConfig) {
 	c.PriceSweepReturns = false
 	c.PriceKickedEach = false
 	c.AnswersByThreat = false
+	c.LethalSwingKeepsRemoval = false
 }
