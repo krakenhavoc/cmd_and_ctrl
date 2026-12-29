@@ -108,7 +108,7 @@ var cmdr2B09TimotharExiled = CardTail("cmdr2-b09-timothar/after-exile", func(ctx
 		Controller: ctx.Controller(),
 		Source:     ctx.Source(),
 		Groups: []game.TokenGroup{{
-			Template: ctx.TextToken(TokenCard("1/1 black Bat with flying")),
+			Template: ctx.TextToken(TokenCard(timotharBatToken)),
 			Count:    1,
 		}},
 	}, WithCarry(ctx.ItemTail(cmdr2B09TimotharBat), dead))
