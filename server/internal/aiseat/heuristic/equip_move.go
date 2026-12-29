@@ -139,16 +139,35 @@ func (st *state) equipRestsOn(cfg Config, src *protocol.CardView, g attachGrant,
 		grantsHaste(src) && (st.enteredThisTurn(h.InstanceID) || h.SummoningSick) && couldAttack(up) {
 		return true
 	}
+	return st.equipMovesTo(cfg, src, g, h, hosts) == nil
+}
+
+// equipMovesTo is the creature among hosts that idleEquip would move src
+// onto from h, once a first equip put it there with grant g: the one worth
+// most of those the move rule lets it go to, nil when there is none. The
+// haste hold is equipRestsOn's.
+func (st *state) equipMovesTo(cfg Config, src *protocol.CardView, g attachGrant, h *protocol.CardView, hosts []*protocol.CardView) *protocol.CardView {
+	up := g.with(h)
+	if grantsHaste(src) {
+		up.SummoningSick = false
+	}
 	v := st.w.CreatureValue(up)
+	var to *protocol.CardView
+	best := v
 	for _, y := range hosts {
 		if y.InstanceID == h.InstanceID {
 			continue
 		}
-		if st.w.CreatureValue(y) > v && !st.triggerHoldsHost(cfg, src, up, g.with(y)) {
-			return false
+		// #9313: idleEquip's #7833 check, which refuses the move onto a
+		// creature for this turn only.
+		if cfg.FirstEquipCountsTheMove && cfg.AttachHostsLastTheTurn && y.CreatureThisTurnOnly && !h.CreatureThisTurnOnly {
+			continue
+		}
+		if yv := st.w.CreatureValue(y); yv > best && !st.triggerHoldsHost(cfg, src, up, g.with(y)) {
+			to, best = y, yv
 		}
 	}
-	return true
+	return to
 }
 
 // triggerHoldsHost is the host-trigger half of Config.FirstEquipAtRest
