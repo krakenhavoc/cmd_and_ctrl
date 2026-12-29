@@ -5,7 +5,7 @@ import (
 )
 
 // block_chump_waits.go is the other direction of chumpsBeforeUntap (#10052,
-// under Config.BlockChumpBeforeUntap): a chump this combat doesn't need,
+// Config.BlockChumpWaitsForSwing): a chump this combat doesn't need,
 // whose blocker the seats before the bot untaps would need it to stop.
 //
 // A combat that leaves the bot at BlockChumpLife or less is desperate, and a
@@ -36,7 +36,7 @@ import (
 // chumpWaitsForSwing reports whether the creatures in adding are kept home
 // for a swing before the bot untaps rather than chump atk now.
 func (p *Policy) chumpWaitsForSwing(st *state, atk *protocol.CardView, gang, adding []*protocol.CardView, life, through, saved int) bool {
-	if !p.cfg.BlockChumpBeforeUntap || st.view == nil || len(st.opps) < 2 || saved <= 0 {
+	if !p.cfg.BlockChumpWaitsForSwing || st.view == nil || len(st.opps) < 2 || saved <= 0 {
 		return false
 	}
 	if life-through <= 0 || gangKills(atk, gang) {

@@ -1115,6 +1115,12 @@ type AnswerConfig struct {
 	// and counts it in the kill search (sweep_opponent_damage.go, #7655).
 	// Off in BaselineConfig.
 	PriceSweepOpponentDamage bool
+	// SweepEmperorBoardOnce counts the permanents a wipe takes from an
+	// emperor once, as a general's are, though ScoreEval counts the
+	// emperor's strength EmperorWeight times (sweep_emperor_board.go,
+	// #10064). Off (the baseline) a general's wipe traded its own team's
+	// board for half as much of the other emperor's.
+	SweepEmperorBoardOnce bool
 	// DestroyAnotherOnly reads "destroy another target" as a destroy and
 	// nothing else (destroy_targets.go, #3615 judged23), so
 	// PriceDestroyIndestructible drops an indestructible pick of Noxious
@@ -1131,6 +1137,13 @@ type AnswerConfig struct {
 	// keeps the flat OwnPermanentTarget, so the row is spent on the
 	// bot's own Arcane Signet as a mana sink.
 	RemovalRowsHarmOwn bool
+	// OwnPickCounterRow prices a destroy or exile row whose cost removes a
+	// -1/-1 counter from its source (Wickerbough Elder), at a pick of the
+	// team's own destructible permanent, at that permanent's loss alone:
+	// no ActivateBase and no gain for the counter (own_pick_counter_row.go,
+	// #10065). Off (the baseline) the counter and the base outweighed a
+	// mana rock, so the bot destroyed its own Signet for one +1/+1.
+	OwnPickCounterRow bool
 	// WalkerBounceOff prices a vigilant attack at an opponent's
 	// planeswalker that bounces off its controller's blockers as
 	// AttackBounceOff prices one at a player, plus the share of loyalty it
@@ -1644,8 +1657,12 @@ func answerDefaults(c *AnswerConfig) {
 	// #6764: Deflecting Swat's new target, Merrow Reejerey's tap.
 	c.PriceRedirectChoices = true
 	c.PriceSweepOpponentDamage = true
+	// #10064: an emperor's swept board counts once.
+	c.SweepEmperorBoardOnce = true
 	c.DestroyAnotherOnly = true
 	c.RemovalRowsHarmOwn = true
+	// #10065: nor for a -1/-1 counter its cost removes.
+	c.OwnPickCounterRow = true
 	// #7611: a vigilant bounce-off goes at the planeswalker.
 	c.WalkerBounceOff = true
 	c.FightRowsHarmOwn = true
@@ -1974,8 +1991,10 @@ func answerBaseline(c *AnswerConfig) {
 	c.PriceVictimCards = false
 	c.PriceRedirectChoices = false
 	c.PriceSweepOpponentDamage = false
+	c.SweepEmperorBoardOnce = false
 	c.DestroyAnotherOnly = false
 	c.RemovalRowsHarmOwn = false
+	c.OwnPickCounterRow = false
 	c.WalkerBounceOff = false
 	c.FightRowsHarmOwn = false
 	c.FightRowsReadEnrage = false

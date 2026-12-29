@@ -65,7 +65,9 @@ func resetComposedAbilityKeys() {
 // key may be empty: an object with no text of its own still has the
 // abilities other effects gave it (ADR 0093 Decision 2 §1), and the
 // composite "|grant:<a>" is what says so. A grant with no key adds
-// nothing. A repeat allocates nothing (see the file comment).
+// nothing. A repeat allocates nothing (see the file comment). A
+// permanent on the battlefield reaches it only when the layer pass's
+// stamp misses (ability_key_stamp.go, #10098).
 func composeAbilityKey(own string, grants []GrantedAbility) string {
 	if len(grants) == 0 {
 		return own

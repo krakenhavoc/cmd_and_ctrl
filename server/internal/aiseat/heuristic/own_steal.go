@@ -17,9 +17,18 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 // Jabari's Influence declare AnswerRemove, which own_removal.go already
 // charges at the bot's own pick, and Grip of Phyresis still makes a Germ
 // and attaches the Equipment it takes.
+//
+// #10091: with Config.TeamAware a teammate's permanent counts as the
+// bot's own here (st.ally). In the data162 round (seed 16210006, turn 5)
+// the bot cast Connive at its Two-Headed Giant teammate's Den Protector
+// at +1.60, while the same steal at its own Mirko was declined: the team
+// shares one life and plays as one (CR 810.4, 810.9), so the steal only
+// moves a creature between teammates. st.mates is nil without TeamAware
+// and at a free-for-all table, where nothing changes.
 
 // stealsOnlyOwn reports whether card is a steal with no other declared
-// answer whose every target is a permanent the bot controls.
+// answer whose every target is a permanent the bot or its teammate
+// controls.
 func (p *Policy) stealsOnlyOwn(st *state, card *protocol.CardView, targets []targetRef) bool {
 	if !p.cfg.StealOwnDeclined || card == nil || card.Purpose == nil || !card.Purpose.Steals || (card.Purpose.Answers != nil && len(*card.Purpose.Answers) > 0) || len(targets) == 0 {
 		return false
@@ -28,8 +37,7 @@ func (p *Policy) stealsOnlyOwn(st *state, card *protocol.CardView, targets []tar
 		if t.Kind == "player" {
 			return false
 		}
-		c := st.bf[t.ID]
-		if c == nil || c.Controller != st.me {
+		if c := st.bf[t.ID]; c == nil || !st.ally(c.Controller) {
 			return false
 		}
 	}
@@ -52,8 +60,35 @@ func (p *Policy) stealRowOnlyOwn(st *state, row *protocol.ActivatedAbilityView, 
 		if t.Kind == "player" {
 			return false
 		}
-		c := st.bf[t.ID]
-		if c == nil || c.Controller != st.me {
+		if c := st.bf[t.ID]; c == nil || !st.ally(c.Controller) {
+			return false
+		}
+	}
+	return true
+}
+
+// alliedStealPick is the price of a steal trigger's pick that takes only
+// what the bot's team already controls: below "choose no target" and
+// below any steal from an opponent.
+const alliedStealPick = -1.0
+
+// stealPickOnlyAllied is #10091's trigger half, on Config.StealOwnDeclined:
+// a lasting steal trigger's pick (triggerSteals) whose every target is the
+// bot's or its teammate's permanent. In the data162 round (seed 16210203,
+// turn 6) a kicked Thieving Skydiver took its Two-Headed Giant teammate's
+// Arcane Signet at +0.40, tied with the opponent's Sword of the Animist
+// and ahead of it in move order. An Equipment pick is left alone: the
+// Skydiver attaches the Equipment it takes, which is worth something even
+// from the team's own side.
+func (p *Policy) stealPickOnlyAllied(st *state, targets []targetRef) bool {
+	if !p.cfg.StealOwnDeclined || len(targets) == 0 {
+		return false
+	}
+	for _, t := range targets {
+		if t.Kind == "player" {
+			return false
+		}
+		if c := st.bf[t.ID]; c == nil || !st.ally(c.Controller) || isEquipment(c) {
 			return false
 		}
 	}

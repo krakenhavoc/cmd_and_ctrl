@@ -72,6 +72,7 @@ A player who wants a stop at an opponent's upkeep or beginning of combat ticks i
 2. A running **Skip to my turn** (§4.2) clears itself at the start of your own main 1 and holds. There is no setting that keeps it on.
 3. A manual phase pin holds (unchanged, #526).
 4. A running **End turn** or **Skip to my turn** passes. It still holds for an opponent's item you can answer, or bluffs there if bluffing is armed.
+   - 4b. **No interaction** (§4.2's amendment of 2026-12-29, #10109), on an opponent's turn or under an opponent's item on the stack: `hold` armed on a non-empty stack → hold; a revealed miracle you may cast (#6859) → hold; otherwise → pass. Nothing below it is read there.
 5. Manual mode holds.
 6. A non-empty stack:
    - `hold` armed → hold.
@@ -176,6 +177,7 @@ The tutorial forces Manual (it forced `autoPassPriority` off) and restores the p
 | `hold` / `wait` (one action, two places) | `h` | until the stack it held empties (#2853) | Careful, plus "don't pass my own stack", for one stack |
 | **End turn** (active player only) | `t` | until your turn ends | Smart's passing, for the rest of your turn |
 | **Skip to my turn** (replaces `autopass`) | Shift+P | until your next main 1 | Smart's passing, until you are next active |
+| **No interaction** (#10109, 2026-12-29) | `n` | until pressed again | Off, for everything opponents do |
 | `bluff` chip | `b` | the game | the Advanced bluffing settings |
 | phase-icon pin | — | the next time that step comes | one stop |
 
@@ -191,6 +193,15 @@ The tutorial forces Manual (it forced `autoPassPriority` off) and restores the p
 
 - **End turn does what §2.5 rule 4 says.** It passes for you to the end of your turn, and stops for an opponent's spell or ability you can answer and at a step you pinned. "Can answer" is Smart's verdict, in every pass mode, Off included. The dock had been sending `end_turn`, whose standing pass (#2881) stops for neither; [ADR 0009's amendment](0009-smart-priority-autopass.md#amendment-of-2026-12-27-9316-9321-end-turn-stops-when-you-can-answer) settles the two records and says how it runs. While it runs the button is pressed; pressed again, it stops.
 - **Skip to my turn pressed in your own first main phase runs to your next turn's.** "Clears itself at the start of your own main 1, always" was written for a toggle left on from before your turn, and still holds for one.
+
+**Amendment (#10109, owner, 2026-12-29): No interaction.** Ian, answering #10095: "I also want the ability to just say, hey, ignore any of it. And then be able to turn that on and off quickly. Not just in settings, but to be able to actually have like a button in the main menu or something." The dock gains a third yield, **No interaction**, beside Skip to my turn, with the key `n`. Unlike the other two it has no fixed end point: it is a standing instruction, on until pressed again, and the button shows it (`aria-pressed`, a ✓, the accent fill; ⏸ while a CR 732 loop suspends passing).
+
+- **What it passes (§2.5 rule 4b).** Every priority window on an opponent's turn, and on your own turn every stack that holds an opponent's item: their spells, triggers, abilities, end steps and attacks. It reads no response, no matched answer (`answers_now`), no key window, no ticked step and no pass mode, never bluffs, and does not wait out the stack hold (§2.6).
+- **What still stops it.** Rule 1's choices (blockers, an owed attack, a pending choice such as a discard, a sacrifice or a target for your own trigger, a free cast, the loop breaker, an open pick), a phase pin (rule 3), `hold` on a non-empty stack, and a revealed miracle's cast (#6859), the last two because each is a later, narrower press of your own.
+- **Your own turn plays normally.** With nothing of an opponent's on the stack, rules 5 to 9 decide as with the toggle off, so you can cast, attack and stop at your own ticked steps.
+- **With Skip to my turn.** Skip decides first (rule 4) and still clears at your own main 1; No interaction stays on through it. Turning No interaction off restores whatever the pass mode says.
+- It ends with the game it was set in (#9319), and goes off on a tab or device that stops being the one passing (#9317). It is session state, like the other two, and is not persisted.
+- Settings → Gameplay → Passing priority says where it is. The label is registered (`L.noInteraction`), with a first-use hint, `table.no-interaction`, from your second turn.
 
 **4.3 The bluff chip** is disabled in Manual and in Careful, with the title "bluffing needs Smart auto-pass: in {mode} you stop anyway, so a pause gives nothing away". This replaces today's "needs smart auto-pass" condition.
 

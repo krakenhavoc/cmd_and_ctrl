@@ -50,6 +50,11 @@ func (p *Policy) triggerTargetValue(st *state, ch *protocol.PendingChoiceView, t
 	if triggerSteals(src, ch.SharedTargetKey) && !p.declaredThreaten(src, ch.SharedTargetKey) && p.onlyDoomedSteals(st, targets) {
 		return 0, true
 	}
+	// #10091: a steal of what the bot or its teammate already controls
+	// (own_steal.go).
+	if triggerSteals(src, ch.SharedTargetKey) && !p.declaredThreaten(src, ch.SharedTargetKey) && p.stealPickOnlyAllied(st, targets) {
+		return alliedStealPick, true
+	}
 	pu := triggerRowTargets(src, ch.SharedTargetKey)
 	if pu == nil {
 		// #7381: an entering creature's power in damage

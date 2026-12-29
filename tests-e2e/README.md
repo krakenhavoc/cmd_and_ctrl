@@ -43,6 +43,7 @@ tests-e2e/
     ├── lobby-api.ts           # thin HTTP wrapper for test setup shortcuts
     ├── lobby.spec.ts          # admin lobby create / list / refresh / table cards
     ├── mulligan.spec.ts       # keep / mulligan dialog + the opening-hand roll call
+    ├── no-interaction-10109.spec.ts # #10109: the dock's No interaction toggle passes through an opponent's Think Twice with Counterspell in hand, stays pressed into the next turn, and the n key turns it off
     ├── oathbreaker-8522.spec.ts # #8522, ADR 0249: an Oathbreaker table made in the create form; a pasted Commander list gets the one "isn't an Oathbreaker deck" message, the Oathbreaker list seats; the signature spell cast from the castable strip goes home with its own "+2" tax chip
     ├── opp-clip-2961.spec.ts  # #2961: an opponent's creatures keep their P/T badge inside their panel at 1280x720 and 1600x900
     ├── two-headed-block-9340.spec.ts # #9340: at a Two-Headed Giant table a defender blocks a creature attacking their teammate from the page, one creature by clicking the board and one from Show as list

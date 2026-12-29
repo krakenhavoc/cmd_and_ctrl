@@ -63,6 +63,10 @@ func (p *Policy) gangTheBest(st *state, def *SeatEval, swing, blockers []*protoc
 	return d
 }
 
+// anchoredSkipsRepeats is off only in the test that checks the skip
+// changes no gang (#10073).
+var anchoredSkipsRepeats = true
+
 // anchoredGang is the cheapest group of blockers, by index, that kills a
 // for less than it is worth with one of them living through a's damage
 // alone, or with dying, also one in which none does
@@ -78,8 +82,14 @@ func (p *Policy) anchoredGang(st *state, def *SeatEval, a *protocol.CardView, bl
 	worth := st.attackerWorth(a)
 	var best []int
 	bestCost := 0.0
-	for _, bi := range could {
+	for k, bi := range could {
 		b := blockers[bi]
+		if anchoredSkipsRepeats && k > 0 && sameBlocker(b, blockers[could[k-1]]) {
+			// #10073: the one before it is the same blocker, so the
+			// others line up the same and this one prices its gang the
+			// same: no lower cost, no fewer blockers, never kept over it.
+			continue
+		}
 		if blockerDies(a, b) {
 			continue
 		}

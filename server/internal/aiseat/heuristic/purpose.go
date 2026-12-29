@@ -718,6 +718,8 @@ func (st *state) sweepValueFor(cfg Config, sweeps []protocol.SweepView, x int, s
 	after := make(map[string]*SeatEval, len(st.evals))
 	for id, e := range st.evals {
 		if l := loss[id]; l != 0 && !e.Eliminated {
+			// #10064 (sweep_emperor_board.go): an emperor's board once.
+			l = sweptBoardOnce(cfg, e, l)
 			cp := *e
 			cp.Board -= l
 			cp.Strength -= l
