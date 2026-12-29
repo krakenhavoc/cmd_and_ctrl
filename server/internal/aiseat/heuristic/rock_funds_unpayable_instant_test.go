@@ -31,6 +31,7 @@ func TestRockFundsPastAnInstantTheActivationStrands(t *testing.T) {
 		withHandInstant(&in, "beast", "Beast Within", "{2}{G}")
 		cfg := DefaultConfig()
 		cfg.RockFundsPastUnpayableInstants = on
+		cfg.PriceChosenGoadMode = false // #9698: see rockFundsPick
 		d, err := NewWithConfig(cfg).Decide(t.Context(), in)
 		if err != nil {
 			t.Fatal(err)
