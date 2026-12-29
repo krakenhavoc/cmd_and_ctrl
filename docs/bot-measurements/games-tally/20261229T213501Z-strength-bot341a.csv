@@ -1,0 +1,4 @@
+date,tool,rev,table,seats,games,estimate,note
+2026-12-29T21:35:01Z,strength,feat/bot-r11-bot341-1@cf963cb14ba3,all,4,120,0,heuristic vs heuristic-without:TutorAnswersLethal
+2026-12-29T21:19:53Z,strength,feat/bot-r11-bot341-1@c6644d656690,"mono-red-aggro,simic-ramp,esper-control,mono-black-aristocrats",4,48,0,heuristic vs heuristic-without:TutorAnswersLethal
+2026-12-29T21:48:12Z,strength,feat/bot-r11-bot341-1@c6644d656690,curated,4,48,0,heuristic vs heuristic-pinned
