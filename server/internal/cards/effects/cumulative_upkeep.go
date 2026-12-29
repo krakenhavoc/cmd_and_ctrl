@@ -78,32 +78,80 @@ func CumulativeUpkeep(label, cost string) game.TriggeredAbility {
 // The trigger carries game.KeywordCumulativeUpkeep (#3869), which is
 // how game.HasCumulativeUpkeep finds an instance, printed or granted.
 func CumulativeUpkeepPaying(label string, each UpkeepPayment, noun, plural string) game.TriggeredAbility {
-	return cumulativeUpkeepTrigger(label, cumulativeUpkeepTail(label, each, noun, plural))
+	ref := cumulativeUpkeepTail(label, each, noun, plural)
+	t := cumulativeUpkeepTrigger(label, ref)
+	if each.Mana != "" && each.Action == nil && each.Words == "" && each.Flips == 0 && each.Life == 0 {
+		// #9493: a payment of mana alone is one the trigger-order
+		// check can read (CumulativeUpkeepStep's footprint).
+		t.Effect = Do(CumulativeUpkeepStep{Tail: ref, Mana: each.Mana})
+	}
+	return t
 }
 
 // cumulativeUpkeepTrigger is the trigger every cumulative upkeep shares: age
 // counter on, then the tail `ref` charges for the counters that landed.
 func cumulativeUpkeepTrigger(label string, ref game.TailRef) game.TriggeredAbility {
 	t := AtYourUpkeep(label, func(g *game.Game, item *game.StackItem) error {
-		source := item.SourceCardID
-		// CR 702.24a's "if this permanent is on the battlefield": a
-		// permanent that left in response has nothing to age and
-		// nothing to sacrifice, and its controller is not billed.
-		// Left and came back is the same answer (#1432, CR 400.7).
-		if !OnBattlefield(g, source) || SourceIsNewObject(g, item) {
-			return nil
-		}
-		// #1290: what the rule charges for is the counters that are
-		// actually there once the placement LANDS, via
-		// AddCounterByKeyedForEffect's continuation — not on the next
-		// line. The counter may be replaced or doubled on the way in
-		// (a Doubling Season / Hardened Scales board), which can pause
-		// it on a CR 616 prompt; reading before that resumes would
-		// charge for the pre-placement age count.
-		return g.AddCounterByKeyedForEffect(uuid.Nil, source, game.CounterAge, 1, NewContext(g, item).ItemTail(ref))
+		return cumulativeUpkeepResolve(g, item, ref)
 	})
 	t.Keyword = game.KeywordCumulativeUpkeep
 	return t
+}
+
+// CumulativeUpkeepStep is a cumulative upkeep's resolution as a Do step
+// (#9493): an age counter on the source, then the tail Tail charges Mana
+// once for each age counter there, or sacrifices the source.
+//
+// Its footprint is the steps the trigger-order check already reads, as
+// #9282's "sacrifice it unless you pay" rows declare theirs: the age
+// counter (game.FootprintCounterOnSource), the payment
+// (game.FootprintMayPayMana, which makes the item one its controller
+// decides; the amount is the printed cost per counter, and what the check
+// reads of a payment is whether its controller's mana can change, not how
+// much), the sacrifice for a decline (game.FootprintSacrificeSource), and
+// the announcement either answer makes
+// (game.FootprintAnnounceCumulativeUpkeep). A cumulative upkeep's own
+// mana (Snowfall's, CR 106.6) is mana the payment can spend like any other.
+type CumulativeUpkeepStep struct {
+	Tail game.TailRef
+	Mana string
+}
+
+func (s CumulativeUpkeepStep) Apply(ctx *Context) error {
+	return cumulativeUpkeepResolve(ctx.Game, ctx.Item, s.Tail)
+}
+
+func (s CumulativeUpkeepStep) footprints() ([]game.FootprintStep, bool) {
+	if s.Mana == "" || s.Tail.Key() == "" {
+		return nil, false
+	}
+	return []game.FootprintStep{
+		{Kind: game.FootprintCounterOnSource, Counter: game.CounterAge, N: 1},
+		{Kind: game.FootprintMayPayMana, ManaCost: s.Mana},
+		{Kind: game.FootprintSacrificeSource},
+		{Kind: game.FootprintAnnounceCumulativeUpkeep},
+	}, true
+}
+
+// cumulativeUpkeepResolve is every cumulative upkeep's resolution: the age
+// counter, then the tail ref.
+func cumulativeUpkeepResolve(g *game.Game, item *game.StackItem, ref game.TailRef) error {
+	source := item.SourceCardID
+	// CR 702.24a's "if this permanent is on the battlefield": a
+	// permanent that left in response has nothing to age and
+	// nothing to sacrifice, and its controller is not billed.
+	// Left and came back is the same answer (#1432, CR 400.7).
+	if !OnBattlefield(g, source) || SourceIsNewObject(g, item) {
+		return nil
+	}
+	// #1290: what the rule charges for is the counters that are
+	// actually there once the placement LANDS, via
+	// AddCounterByKeyedForEffect's continuation — not on the next
+	// line. The counter may be replaced or doubled on the way in
+	// (a Doubling Season / Hardened Scales board), which can pause
+	// it on a CR 616 prompt; reading before that resumes would
+	// charge for the pre-placement age count.
+	return g.AddCounterByKeyedForEffect(uuid.Nil, source, game.CounterAge, 1, NewContext(g, item).ItemTail(ref))
 }
 
 // cumulativeUpkeepPrints is the payment each registered cumulative upkeep

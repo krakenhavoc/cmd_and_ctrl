@@ -3806,8 +3806,8 @@ func (a *triggerAccess) reveals() bool {
 // optional item's batch asking until it is classified here.
 func footprintReveals(steps []FootprintStep) bool {
 	for _, s := range steps {
-		if upkeepRowKind(s.Kind) || diesMoveKind(s.Kind) || suspectGoadKind(s.Kind) || s.Kind == FootprintWarpExile {
-			// #9494, #8743; and a face-up permanent's exile, which shows
+		if upkeepRowKind(s.Kind) || keywordUpkeepKind(s.Kind) || diesMoveKind(s.Kind) || suspectGoadKind(s.Kind) || s.Kind == FootprintWarpExile {
+			// #9494, #9493, #8743; and a face-up permanent's exile, which shows
 			// nothing hidden and leaves nothing to a player (#9122).
 			continue
 		}
@@ -3879,8 +3879,8 @@ func footprintPaysEnergy(steps []FootprintStep) bool {
 // counts.
 func footprintDecides(steps []FootprintStep) bool {
 	for _, s := range steps {
-		if upkeepRowKind(s.Kind) || diesMoveKind(s.Kind) || suspectGoadKind(s.Kind) || s.Kind == FootprintWarpExile {
-			// #9494, #8743; and a face-up permanent's exile, which shows
+		if upkeepRowKind(s.Kind) || keywordUpkeepKind(s.Kind) || diesMoveKind(s.Kind) || suspectGoadKind(s.Kind) || s.Kind == FootprintWarpExile {
+			// #9494, #9493, #8743; and a face-up permanent's exile, which shows
 			// nothing hidden and leaves nothing to a player (#9122).
 			continue
 		}
@@ -4361,6 +4361,9 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 	}
 	if upkeepRowKind(s.Kind) {
 		return g.addUpkeepRowStepLocked(a, t, s)
+	}
+	if keywordUpkeepKind(s.Kind) {
+		return g.addKeywordUpkeepStepLocked(a, t, s)
 	}
 	if diesMoveKind(s.Kind) {
 		return g.addDiesMoveStepLocked(a, t, s)

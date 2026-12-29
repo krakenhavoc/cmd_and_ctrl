@@ -176,7 +176,40 @@ func articleFor(noun string) string {
 // Echo is "Echo [cost]" for a mana cost on the card `name`:
 // Echo("Acridian", "{1}{G}").
 func Echo(name, cost string) game.TriggeredAbility {
-	return EchoPaying(name+" — echo "+cost, func(*Context) UpkeepPayment { return UpkeepPayment{Mana: cost} })
+	t := EchoPaying(name+" — echo "+cost, func(*Context) UpkeepPayment { return UpkeepPayment{Mana: cost} })
+	// #9493: a fixed mana cost is one the trigger-order check can read.
+	t.Effect = Do(EchoStep{Label: t.Key, Mana: cost})
+	return t
+}
+
+// EchoStep is a fixed-mana echo's resolution as a Do step (#9493): pay
+// Mana, or sacrifice the source.
+//
+// Its footprint is #9282's "sacrifice it unless you pay" shape: the
+// payment (game.FootprintMayPayMana), the sacrifice for a decline
+// (game.FootprintSacrificeSource, which reads the source, as the
+// intervening "if" over its control history does: only a step that
+// writes the source can change who has controlled it), and the
+// announcement a payment makes (game.FootprintAnnounceEchoPaid). Thick-
+// Skinned Goblin's {0} spends less than the printed cost, never more.
+type EchoStep struct {
+	Label string
+	Mana  string
+}
+
+func (s EchoStep) Apply(ctx *Context) error {
+	return echoResolve(ctx.Game, ctx.Item, s.Label, func(*Context) UpkeepPayment { return UpkeepPayment{Mana: s.Mana} })
+}
+
+func (s EchoStep) footprints() ([]game.FootprintStep, bool) {
+	if s.Mana == "" {
+		return nil, false
+	}
+	return []game.FootprintStep{
+		{Kind: game.FootprintMayPayMana, ManaCost: s.Mana},
+		{Kind: game.FootprintSacrificeSource},
+		{Kind: game.FootprintAnnounceEchoPaid},
+	}, true
 }
 
 // EchoPayment is "Echo—<payment>" for a fixed payment that is not mana:
@@ -215,29 +248,34 @@ func EchoPaying(label string, price func(ctx *Context) UpkeepPayment) game.Trigg
 				g.CameUnderControlSinceLastUpkeepForEffect(source.InstanceID, source.Controller)
 		},
 		Effect: func(g *game.Game, item *game.StackItem) error {
-			source := item.SourceCardID
-			// CR 603.4, again on resolution: the same object, still
-			// yours, still charged. One that left, came back as a new
-			// object (CR 400.7) or changed hands is not.
-			if SourceIsNewObject(g, item) || !g.CameUnderControlSinceLastUpkeepForEffect(source, item.Controller) {
-				return nil
-			}
-			ctx := NewContext(g, item)
-			payment := price(ctx)
-			if EchoCostWaived(g, item.Controller) {
-				// Thick-Skinned Goblin (#5596): "You may pay {0} rather than pay the echo cost".
-				payment = UpkeepPayment{Mana: "{0}"}
-			}
-			cost, action := payment.Prompt()
-			return UpkeepPayUnless{
-				Chooser:  item.Controller,
-				Cost:     cost,
-				Action:   action,
-				Question: label + ": pay it, or sacrifice it?",
-				Else:     EchoPaidOrSacrificed,
-			}.Apply(ctx)
+			return echoResolve(g, item, label, price)
 		},
 	}
+}
+
+// echoResolve is every echo trigger's resolution.
+func echoResolve(g *game.Game, item *game.StackItem, label string, price func(ctx *Context) UpkeepPayment) error {
+	source := item.SourceCardID
+	// CR 603.4, again on resolution: the same object, still
+	// yours, still charged. One that left, came back as a new
+	// object (CR 400.7) or changed hands is not.
+	if SourceIsNewObject(g, item) || !g.CameUnderControlSinceLastUpkeepForEffect(source, item.Controller) {
+		return nil
+	}
+	ctx := NewContext(g, item)
+	payment := price(ctx)
+	if EchoCostWaived(g, item.Controller) {
+		// Thick-Skinned Goblin (#5596): "You may pay {0} rather than pay the echo cost".
+		payment = UpkeepPayment{Mana: "{0}"}
+	}
+	cost, action := payment.Prompt()
+	return UpkeepPayUnless{
+		Chooser:  item.Controller,
+		Cost:     cost,
+		Action:   action,
+		Question: label + ": pay it, or sacrifice it?",
+		Else:     EchoPaidOrSacrificed,
+	}.Apply(ctx)
 }
 
 // WhenEchoIsPaid is "When this creature's echo cost is paid" (Shah of
