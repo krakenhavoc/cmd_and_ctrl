@@ -59,11 +59,11 @@ func (st *state) heldAltCosts(c *protocol.CardView, printed manaCost) []manaCost
 // sparePickAlt is sparePick for held card h: its printed cost first,
 // then each of its alternatives in turn.
 func (k *manaKeep) sparePickAlt(h keepHeld, cast manaCost, castColours manaUnit, taken map[int]bool) ([]keepPick, bool) {
-	if pick, ok := k.sparePick(h.cost, cast, castColours, taken); ok {
+	if pick, ok := k.sparePick(h.id, h.cost, cast, castColours, taken); ok {
 		return pick, true
 	}
 	for _, alt := range h.alts {
-		if pick, ok := k.sparePick(alt, cast, castColours, taken); ok {
+		if pick, ok := k.sparePick(h.id, alt, cast, castColours, taken); ok {
 			return pick, true
 		}
 	}
