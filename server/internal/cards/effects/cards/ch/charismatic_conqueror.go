@@ -49,8 +49,11 @@ func init() {
 			{
 				Watches:   []game.EventKind{game.EventETB},
 				AppliesTo: charismaticConquerorWatch,
-				Key:       charismaticConquerorLabel,
-				Effect:    charismaticConquerorEffect,
+				// #10018: an opponent's permanent entering untapped, so the
+				// trigger-order check sets it aside for tapped tokens.
+				EntryWatch: game.EntryWatch{Untapped: true, Opponent: true},
+				Key:        charismaticConquerorLabel,
+				Effect:     charismaticConquerorEffect,
 			},
 		},
 	})

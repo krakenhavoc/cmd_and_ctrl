@@ -83,6 +83,7 @@ func TestEntryWatchRowsMatchOnlyTheirFilter(t *testing.T) {
 		}
 	}
 	tappedRows, matchedTapped := 0, 0
+	untappedRows, matchedUntapped := 0, 0
 	weak := map[int]uuid.UUID{}
 	strong := map[int]uuid.UUID{}
 	// #8531: artifacts of a given mana value, an opponent's artifact.
@@ -123,6 +124,31 @@ func TestEntryWatchRowsMatchOnlyTheirFilter(t *testing.T) {
 					out = r.AppliesTo(game.Event{Kind: game.EventETB, CardID: id}, src, game.Characteristic{}, g)
 				})
 				return out
+			}
+			if r.EntryWatch.Untapped || r.EntryWatch.Opponent {
+				// #10018: "enters untapped" sees nothing entering tapped,
+				// and "an opponent controls" nothing of the row's
+				// controller's. Charismatic Conqueror sees an opponent's
+				// untapped creature.
+				untappedRows++
+				if r.EntryWatch.Untapped {
+					for name, id := range map[string]uuid.UUID{"my tapped land": myTapped, "an opponent's tapped land": theirTapped} {
+						if applies(id) {
+							t.Errorf("%s row %d declares an enters-untapped watch but matches %s entering", key, i, name)
+						}
+					}
+				}
+				if r.EntryWatch.Opponent {
+					for name, id := range map[string]uuid.UUID{"my artifact": artifact, "my creature": creature, "my land": myLand, "my token": myToken} {
+						if applies(id) {
+							t.Errorf("%s row %d declares \"an opponent controls\" but matches %s entering", key, i, name)
+						}
+					}
+				}
+				if applies(theirCreature) || applies(theirArtifact) {
+					matchedUntapped++
+				}
+				continue
 			}
 			if r.EntryWatch.Creature {
 				// #8340: "a creature enters" sees no artifact entering,
@@ -234,6 +260,9 @@ func TestEntryWatchRowsMatchOnlyTheirFilter(t *testing.T) {
 	}
 	if matchedOwn == 0 {
 		t.Fatal("no entry-watch row matched its own controller's land: the probe's events are wrong")
+	}
+	if untappedRows == 0 || matchedUntapped == 0 {
+		t.Fatalf("%d enters-untapped or opponent watches, %d matched an opponent's untapped permanent: Charismatic Conqueror's declaration is lost (#10018)", untappedRows, matchedUntapped)
 	}
 	if len(weak) > 0 && matchedPower == 0 {
 		t.Fatal("no power-filtered entry watch matched a creature of its power: the probe's creatures are wrong (#8494)")

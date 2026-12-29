@@ -85,7 +85,7 @@ func (s GainLifeEqualToSubject) Footprint() (game.FootprintStep, bool) {
 func (s CreateTokenAdvanced) Footprint() (game.FootprintStep, bool) {
 	step := game.FootprintTokenStep(game.FootprintCreateToken, s.N, s.Spec.Template)
 	if s.Spec.Tapped {
-		step.TokenUntapped = false
+		step.TokenUntapped, step.TokenTapped = false, true
 	}
 	return step, s.Controller == uuid.Nil && s.N > 0 && len(s.Spec.Counters) == 0 && len(s.Spec.Keywords) == 0
 }
