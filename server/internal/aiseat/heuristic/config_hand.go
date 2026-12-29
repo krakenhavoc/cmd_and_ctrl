@@ -308,6 +308,14 @@ type HandConfig struct {
 	// (cleanup_keeps_answer.go, #7608). Off, the removal is cast. On in
 	// DefaultConfig; off in BaselineConfig.
 	CleanupKeepsAnswer bool
+	// CleanupPriceOnce works out each card's cleanup-discard price
+	// (cleanupPrice) once a state, not once for each cast that asks
+	// whether the cleanup would discard it (cleanup_price_memo.go,
+	// #9914). It changes no decision, only how long one takes: an end
+	// step with a 22-card hand and 31 casts took 1.4 to 2.9 s. Off
+	// (BaselineConfig and `heuristic-without:CleanupPriceOnce`) every
+	// ask prices the whole hand again.
+	CleanupPriceOnce bool
 	// LeftoverDiscardCasts lets a cast whose only cost besides mana is a
 	// discard take LeftoverThreshold in a leftover window (ADR 0126 §5)
 	// when DiscardCostByCard already charges the discarded card in its
@@ -643,6 +651,8 @@ func handDefaults(c *HandConfig) {
 	c.LastMainKeepsDoomedHeld = true
 	// #7608: a spare card is discarded before held removal.
 	c.CleanupKeepsAnswer = true
+	// #9914: the cleanup prices, once a state.
+	c.CleanupPriceOnce = true
 	// #6756.
 	c.LeftoverDiscardCasts = true
 	c.LeftoverSpareRockCasts = true
@@ -754,6 +764,7 @@ func handBaseline(c *HandConfig) {
 	c.ReleaseBeforeCleanup = false
 	c.LastMainKeepsDoomedHeld = false
 	c.CleanupKeepsAnswer = false
+	c.CleanupPriceOnce = false
 	c.LeftoverDiscardCasts = false
 	c.LeftoverSpareRockCasts = false
 	c.OrderDiscards = false

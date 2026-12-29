@@ -79,13 +79,13 @@ func (p *Policy) cleanupDiscardsWithout(st *state, m legal.Move, gone string) bo
 	// hand goes first. The tie is broken by hand position, never by an
 	// ID's value: IDs are fresh UUIDs in every game, so a tie broken on
 	// them made one lockstep deal two different games (#7387).
-	keep := p.cleanupPrice(st, card.InstanceID)
+	keep := p.cleanupPriceOnce(st, card.InstanceID)
 	below := 0
 	for i := range st.seat.Hand.Cards {
 		if i == at || i == goneAt {
 			continue
 		}
-		if k := p.cleanupPrice(st, st.seat.Hand.Cards[i].InstanceID); k < keep || (k == keep && i < at) {
+		if k := p.cleanupPriceOnce(st, st.seat.Hand.Cards[i].InstanceID); k < keep || (k == keep && i < at) {
 			below++
 		}
 	}
