@@ -70,6 +70,12 @@ type LethalConfig struct {
 	// Needs AttackPunishers. Off (the zero value) declares the kill's
 	// attackers in the push's own order.
 	PunisherKill bool
+	// PushReadsPunisherGain has the all-in kill count the life the
+	// defender's own attack-count trigger gains it (#3615 bot315,
+	// push_punisher_gain.go): five attackers at Aurelia's controller on 6
+	// must deal 9. Needs AttackPunishers. Off (the zero value) the push
+	// reads the life as it is.
+	PushReadsPunisherGain bool
 	// PriceFinishers prices a cast whose card declares a team pump
 	// (Overrun, Craterhoof Behemoth's enters effect) by the attack it
 	// makes this turn and by LethalBonus when the whole team pumped makes
@@ -664,6 +670,7 @@ func lethalDefaults(c *LethalConfig) {
 	c.DamageByLethality = true
 	c.SweepFinishesDamage = true
 	c.PunisherKill = true
+	c.PushReadsPunisherGain = true
 	// #6594: Overrun and Craterhoof are priced by the kill they make.
 	c.PriceFinishers = true
 	// #7697: a team pump is priced once it is paid for.
@@ -850,6 +857,7 @@ func lethalBaseline(c *LethalConfig) {
 	c.NextKillFirst = false
 	c.CommanderTrackFocus = false
 	c.PunisherKill = false
+	c.PushReadsPunisherGain = false
 	c.PriceFinishers = false
 	// #7697: a team pump counted the creatures that paid for it.
 	c.FinishersCountPayment = false
