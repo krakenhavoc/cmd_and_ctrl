@@ -1,0 +1,2 @@
+date,tool,rev,table,seats,games,estimate,note
+2026-12-29T04:49:10Z,arena,feat/bot-r11-strength42-1@0f3e78b8489c,commander,2,32,0,heuristic-pinned heuristic
