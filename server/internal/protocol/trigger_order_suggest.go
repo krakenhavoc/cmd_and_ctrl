@@ -192,6 +192,12 @@ type TriggerTraits struct {
 	ReadsCounters bool
 	Draws         bool
 	Discards      bool
+	// CountsDiscardedThisTurn is a trigger whose result grows with the
+	// cards its controller has discarded this turn: Astonishing
+	// Spider-Man's "draw a card for each card you've discarded this
+	// turn" (#9904). Any discard of their own goes before it, Amber
+	// Gristle O'Maul's whole hand included.
+	CountsDiscardedThisTurn bool
 	// DiscardsHand is a discard of its controller's whole hand: "discard
 	// your hand" (Manabond, Ox of Agonas, Smellerbee), "discard all the
 	// cards in your hand" (Book Devourer), "each player discards their
@@ -794,6 +800,7 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 	if has("discard") && !has("opponent discards") && !has("player discards") && !has("each opponent") {
 		t.Discards = true
 	}
+	t.CountsDiscardedThisTurn = has("you've discarded this turn") || has("you discarded this turn")
 	if (has("discard your hand") || has("discard all the cards in your hand") || has("discard all cards in your hand") ||
 		has("each player discards their hand")) && !has("discarded this way") && !has("that many") {
 		t.DiscardsHand = true
@@ -3171,7 +3178,18 @@ var triggerOrderRules = []triggerOrderRule{
 	{"your hand discarded before you draw", func(a, b TriggerTraits, _ int) float64 {
 		// #7453: Manabond's "discard your hand" before April O'Neil's
 		// draw (seed 880507, turn 11), and before a loot's draw.
-		return b2f(a.DiscardsHand && b.Draws && !b.DiscardsHand && !b.RefillsHand)
+		// #9904: not a discard that draws back a card for every card
+		// discarded this turn (Astonishing Spider-Man): a card drawn
+		// before it comes back, and a loot's discard first adds one.
+		return b2f(a.DiscardsHand && !a.CountsDiscardedThisTurn && b.Draws && !b.DiscardsHand && !b.RefillsHand)
+	}},
+	{"your discards before what counts the cards you've discarded this turn", func(a, b TriggerTraits, _ int) float64 {
+		// #9904: Amber Gristle O'Maul's "discard your hand" before
+		// Astonishing Spider-Man's "draw a card for each card you've
+		// discarded this turn": nine cards back where Spider-Man first
+		// draws one. Whatever a discard takes first is counted with the
+		// hand Spider-Man discards, and nothing is lost by it.
+		return b2f(a.Discards && !a.CountsDiscardedThisTurn && b.CountsDiscardedThisTurn)
 	}},
 	{"a chosen discard before your hand is discarded", func(a, b TriggerTraits, _ int) float64 {
 		// #7453: Wolf of Devil's Breach discards one of the cards
