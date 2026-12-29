@@ -69,6 +69,9 @@ func tappedCard(c protocol.CardView) protocol.CardView {
 func noPunisherKill() *heuristic.Policy {
 	cfg := heuristic.DefaultConfig()
 	cfg.PunisherKill = false
+	// PushReadsPunisherGain (push_punisher_gain.go) would end a push
+	// whose order has already lost the kill under Aurelia's threshold.
+	cfg.PushReadsPunisherGain = false
 	return heuristic.NewWithConfig(cfg)
 }
 

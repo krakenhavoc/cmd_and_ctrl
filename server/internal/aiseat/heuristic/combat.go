@@ -1071,14 +1071,14 @@ func (p *Policy) lethalPushFrom(st *state, def *SeatEval, as *protocol.CardView,
 	}
 	for _, sw := range swings {
 		sw = slices.Concat(sw, elsewhere)
+		dealt := func(set []*protocol.CardView) int { return unblockedPower(st, def.ID, set, blockers) }
 		if p.cfg.SearchLethal {
 			// #6610: double strike and protection count (lethal_search.go).
-			if lethalCombat(st, def.ID, sw, blockers) >= def.Life {
-				return true
-			}
-			continue
+			dealt = func(set []*protocol.CardView) int { return lethalCombat(st, def.ID, set, blockers) }
 		}
-		if unblockedPower(st, def.ID, sw, blockers) >= def.Life {
+		// bot315: less the defender's own attack-count life gain
+		// (push_punisher_gain.go).
+		if through := dealt(sw); through >= def.Life && !p.pushGainShort(st, def, sw, through, dealt) {
 			return true
 		}
 	}
@@ -1793,6 +1793,7 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 			// #6791 (Config.BlockDeathTriggers): what the deaths this
 			// block adds cost, off the life it saves.
 			deathCost := deaths.added(atk, gang, deathLoss)
+			rawSaved := hv.saved(atk, have, gang, p.lifeThrough(atk, have)-p.lifeThrough(atk, gang)+bandSaved)
 			if wv, ok := p.walkerSaved(st, atk, have, gang); ok {
 				// #6899 (Config.BlockSavesWalkers): loyalty, not life.
 				if wv > 0 {
@@ -1800,7 +1801,7 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 					walker = true
 					reason = "block for my planeswalker"
 				}
-			} else if saved := netOfDeaths(hv.saved(atk, have, gang, p.lifeThrough(atk, have)-p.lifeThrough(atk, gang)+bandSaved), deathCost, life-through <= 0); saved > 0 && !shielded {
+			} else if saved := netOfDeaths(rawSaved, deathCost, life-through <= 0); saved > 0 && !shielded {
 				deathCost = 0
 				if fogCovers {
 					// The Fog comes only while the damage left is
@@ -1858,6 +1859,12 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 					reason = "block for commander damage"
 				}
 				v += sv
+			} else if rawSaved > 0 && !shielded && !fogCovers {
+				// #10046: the damage the block stops pays for that much of
+				// the deaths it adds. Only the rest is charged below:
+				// charging all of deathCost dropped the saved damage and
+				// counted the part it covered twice.
+				deathCost = max(deathCost-rawSaved, 0)
 			}
 			if deathCost > 0 {
 				// No life saved, or less than the deaths take.
@@ -1870,7 +1877,9 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 			// #9600 (Config.BlockLifelinkGain): the life my lifelink
 			// blockers gain (block_lifelink_gain.go). None under a Fog.
 			if g := p.blockLifelinkGain(st, atk, gang, adding, desperate); g > 0 && !fogCovers {
-				v += p.lifelinkGainPrice(st, incoming, adding, life, through, g, desperate)
+				// #10038: from the life the block's own saved damage leaves.
+				left := through - max(p.lifeThrough(atk, have)-p.lifeThrough(atk, gang)+bandSaved, 0)
+				v += p.lifelinkGainPrice(st, incoming, adding, life, max(left, 0), g, desperate)
 			}
 			// #7142 (Config.BlockToxicPoison): the poison counters the
 			// block keeps off the bot.

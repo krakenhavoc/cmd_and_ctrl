@@ -24,8 +24,8 @@ func init() {
 		Name:         "Virulent Silencer",
 		Completeness: CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			On(game.EventDealDamage, virulentSilencerConnects,
-				"Virulent Silencer — that player gets two poison counters", VirulentSilencerPoison),
+			CombatDamageOnly(On(game.EventDealDamage, virulentSilencerConnects,
+				"Virulent Silencer — that player gets two poison counters", VirulentSilencerPoison)),
 		},
 	})
 }

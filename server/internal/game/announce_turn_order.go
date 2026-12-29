@@ -97,7 +97,9 @@ func (g *Game) TriggerAnnouncers() []uuid.UUID {
 //
 // A target pick with nothing on offer yet (trigger_target_timing.go) waits
 // for whoever answers the prompt that holds the game before the boundary
-// that fills it in, who can be its own chooser. Caller must hold g.mu.
+// that fills it in, who can be its own chooser. So does any target pick
+// while a resolution waits on one of its own prompts: it is answered at
+// the boundary after it. Caller must hold g.mu.
 func (g *Game) ChoiceWaitsFor(c *PendingChoice) uuid.UUID {
 	mine, ok := c.triggerAnnouncer()
 	if !ok {
@@ -105,6 +107,19 @@ func (g *Game) ChoiceWaitsFor(c *PendingChoice) uuid.UUID {
 	}
 	if owner := g.commanderReturnChooserLocked(); owner != uuid.Nil {
 		return owner
+	}
+	// A trigger raised inside a resolution that is now paused on one of
+	// its own prompts is put on the stack, and its targets chosen, only
+	// at the boundary after that resolution ends (CR 603.3, 603.3d), and
+	// that boundary re-reads what the prompt offers (#809). Until then its
+	// list is the board as the trigger fired, which can still hold what
+	// left with it: Necromantic Selection's wipe pauses on its return
+	// pick, and a dying Perilous Myr's prompt offered the creatures that
+	// died beside it, which the dispatcher refused (data156).
+	if c.Kind == PendingChoicePickTarget && g.resolutionOpen {
+		if held := g.pausedResolutionChoiceLocked(); held != nil {
+			return held.Chooser
+		}
 	}
 	if c.Kind == PendingChoicePickTarget && len(c.PickTargetPlayers) == 0 && len(c.PickTargetCards) == 0 {
 		for _, open := range g.PendingChoices {

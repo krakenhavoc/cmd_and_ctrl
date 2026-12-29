@@ -40,6 +40,9 @@ func probeDamageRow8627(t *testing.T, g *game.Game, key string, r game.Triggered
 	mate := effectstest.PushCatalogPermanent(g, me.ID, "Mate", types, "", false)
 	foe := effectstest.PushCatalogPermanent(g, opp.ID, "Foe", types, "", false)
 	relic := effectstest.PushCatalogPermanent(g, me.ID, "Relic", "Artifact", "", false)
+	// An artifact creature of its controller's: "whenever an artifact
+	// creature you control deals combat damage" (Sharding Sphinx, trig154).
+	golem := effectstest.PushCatalogPermanent(g, me.ID, "Golem", "Artifact Creature — Golem Ninja Rogue Human Vampire Dragon Elemental", "", false)
 	spell := uuid.New()
 	g.Stack.PushTop(game.Card{InstanceID: spell, Name: "Bolt", TypeLine: "Instant", Owner: me.ID, Controller: me.ID})
 	src := effectstest.PushCatalogPermanent(g, me.ID, key, types, key, false)
@@ -52,7 +55,7 @@ func probeDamageRow8627(t *testing.T, g *game.Game, key string, r game.Triggered
 	})
 	card, _ := g.LookupCardForEffect(src)
 	card.AttachedTo = game.TargetRef{Kind: game.TargetCard, ID: host}
-	for _, from := range []uuid.UUID{src, host, mate, foe, relic, spell} {
+	for _, from := range []uuid.UUID{src, host, mate, foe, relic, golem, spell} {
 		actor := me.ID
 		if from == foe {
 			actor = opp.ID

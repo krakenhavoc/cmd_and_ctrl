@@ -41,7 +41,7 @@ func init() {
 						return effects.F080CreateAnimatedRole(ctx, id)
 					}),
 				effects.TargetPermanent("up to one target noncreature artifact you control", effects.Artifact(), effects.Noncreature(), effects.YouControl()).WithCount(0, 1)),
-			effects.OncePerBatchPerPlayer(effects.On(game.EventDealDamage,
+			effects.CombatDamageOnly(effects.OncePerBatchPerPlayer(effects.On(game.EventDealDamage,
 				func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					if !g.IsOpponent(source.Controller, ev.Target) || !effects.CombatDamageToPlayerBy(ev, source.Controller, g) {
 						return false
@@ -49,7 +49,7 @@ func init() {
 					c, ok := g.LookupCardForEffect(ev.Source)
 					return ok && c.IsArtifact()
 				},
-				"Wistful Puppeteer — draw a card", effects.Do(effects.DrawCards{N: 1}))),
+				"Wistful Puppeteer — draw a card", effects.Do(effects.DrawCards{N: 1})))),
 		},
 	})
 }

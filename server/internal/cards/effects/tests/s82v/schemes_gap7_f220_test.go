@@ -507,14 +507,17 @@ func TestF220ShieldsIsAbandonedAtEndOfCombatWhenFourAttack(t *testing.T) {
 	}
 }
 
+// A team member can't attack a teammate at an Archenemy table (ADR 0231
+// slice 2b, #10028), so the attack on someone else is the archenemy's own.
 func TestF220ShieldsIgnoresAttacksOnOtherPlayers(t *testing.T) {
 	g, arch := effectstest.NewSchemeGame(t, f220Shields)
 	effectstest.AdvanceToMain(t, g)
 	effectstest.PassPriorityAroundTable(t, g)
-	effectstest.EndTurn(t, g)
-	opp := g.Seats[g.Turn.ActiveSeat]
+	if g.Seats[g.Turn.ActiveSeat] != arch {
+		t.Fatal("not the archenemy's turn")
+	}
 	victim := f220Opp(g, arch, 2)
-	id := effectstest.PushVanillaCreature(g, opp.ID, "Raider", 2, 2)
+	id := effectstest.PushVanillaCreature(g, arch.ID, "Raider", 2, 2)
 	effectstest.AdvanceTo(t, g, game.StepDeclareAttackers)
 	if err := g.DeclareAttacker(id, victim.ID); err != nil {
 		t.Fatalf("DeclareAttacker: %v", err)

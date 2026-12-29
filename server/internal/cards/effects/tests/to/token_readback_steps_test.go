@@ -455,7 +455,7 @@ func TestReadbackKharisCountsTheNewHumans(t *testing.T) {
 	b := &trbTable{t: t, door: "order"}
 	b.use(effectstest.D5681Table(t, id, 7))
 	b.open()
-	effectstest.D5681Spell(b.g, b.me, id, "Kharis & The Beholder", "Legendary Creature — Dragon Eye Wizard", "", "329f84dd-889c-4d03-a0bb-d96712ebcad8")
+	effectstest.D5681Spell(b.g, b.me, id, "Kharis & the Beholder", "Legendary Creature — Dragon Eye Wizard", "", "329f84dd-889c-4d03-a0bb-d96712ebcad8")
 	if err := b.g.CastSpell(b.me.ID, id, game.CastSpellParams{}); err != nil {
 		t.Fatal(err)
 	}
