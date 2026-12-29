@@ -29,7 +29,7 @@ func init() {
 		Name:         "Crawling Sensation",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Optional(effects.AtYourUpkeep("Crawling Sensation — you may mill two cards", effects.Do(effects.MillCards{N: 2})),
+			effects.Optional(effects.TriggerWithPurpose(effects.AtYourUpkeep("Crawling Sensation — you may mill two cards", effects.Do(effects.MillCards{N: 2})), game.Purpose{SelfMills: 2}),
 				"Crawling Sensation — mill two cards?"),
 			// Its zone moves are land cards put into your graveyard (#8403).
 			effects.GraveyardMovesOnly(effects.TriggersOnlyOnceEachTurn(effects.OncePerBatch(effects.OnAny([]game.EventKind{game.EventZoneMove, game.EventLTB, game.EventMill}, effects.GitrogLandToGraveyard,

@@ -198,6 +198,7 @@ func (g *Game) askOptionalTriggerLocked(item *StackItem) {
 		NoLegalTarget:    g.optionalTriggerHasNoTargetLocked(item),
 		NoGain:           g.optionalNoGainLocked(item),
 		AcceptDraws:      g.optionalDrawsLocked(item),
+		AcceptMills:      g.optionalMillsLocked(item),
 		AutoAnswerKey:    o.AnswerKey,
 		AutoAnswerCard:   o.AnswerCard,
 		AutoAnswerPrompt: o.AnswerPrompt,
@@ -231,6 +232,24 @@ func (g *Game) optionalDrawsLocked(item *StackItem) int {
 		return 0
 	}
 	return max(CatalogOptionalDraws(row, g, item), 0)
+}
+
+// optionalMillsLocked is how many cards an optional item's row declares
+// its "yes" mills from its controller's library (Purpose.SelfMills:
+// Titania, Nature's Force's "you may mill three cards"), zero for an item
+// with no catalog row or a row that declares none. The prompt carries it
+// on the wire (PendingChoice.AcceptMills, #7175), as a "you may mill"
+// confirm already does, so a policy can refuse a mill its library can't
+// spare. It changes nothing the answer does. Caller must hold g.mu.
+func (g *Game) optionalMillsLocked(item *StackItem) int {
+	if item.Params.Ability == nil {
+		return 0
+	}
+	row, _, outcome := resolveTriggeredAbilityRef(*item.Params.Ability)
+	if outcome == abilityRefLost || row.OptionalPrompt == nil {
+		return 0
+	}
+	return max(row.Purpose.SelfMills, 0)
 }
 
 // FizzleCallCondition is Event.Call on the EventFizzle of an optional
