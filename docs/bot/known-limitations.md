@@ -428,6 +428,24 @@ A first equip, a haste Equipment onto a creature that needs the haste, and an
 Equipment that grants protection, "can't be blocked" or anything the grant
 reader does not know keep their rules.
 
+**One decision dry-runs a bounded number of equip moves**
+([#9944](https://github.com/krakenhavoc/cmd_and_ctrl/issues/9944),
+`Config.CapEquipDryRuns`, `equip_dry_run_cap.go`). The two rules above
+price each equip by a whole dry run of the attack planner, and a dry run
+asks the planner again before each of its up to 16 declarations. Swiftfoot
+Boots beside a dozen creatures made twelve such runs in one main-phase
+window (curated table 2, seed 15702006: 3.3 s on an idle core, 3.5–4.1 s
+under load, past the 2 s think limit). Now a decision makes as many moved
+runs as fit in 48 declarations at the cost of the base run (the attackers
+it sends, plus one), at least three and at most eight. A small board's runs
+are cheap and all of them are made. When a window offers more equip moves
+that need a run, the ones whose new host has the most combat power get one,
+ties in the moves' order. Each other haste move is not proven (the
+Equipment stays), and each other split is left to the equip rules above
+it, as when no kill is in reach. The cap is a count, not a clock, so the
+same game replays the same on any machine.
+`heuristic-without:CapEquipDryRuns` runs every move, as before.
+
 **A bot does not untap a Monolith for no net mana.** Basalt Monolith
 taps for {C}{C}{C} and untaps for {3}, and priced like any activation of
 the bot's own, "{3}: Untap Basalt Monolith" beat passing every time: tap

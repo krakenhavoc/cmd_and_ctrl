@@ -3,6 +3,15 @@ package heuristic
 // AttackConfig holds the switches and numbers for attacks, races and
 // what stays home. Config embeds it.
 type AttackConfig struct {
+	// CapEquipDryRuns bounds one decision's dry runs of the attack planner
+	// on a board after an equip move, for the haste moves
+	// (haste_equip_move.go) and the kill splits (equip_split.go) together
+	// (equip_dry_run_cap.go, #9944): as many as fit in three full runs at
+	// the base run's cost, at least three and at most eight. A window that
+	// asks for more runs them for the hardest-hitting new hosts and judges
+	// the rest as moves with no dry run. On in DefaultConfig; off in
+	// BaselineConfig and `heuristic-without:CapEquipDryRuns`.
+	CapEquipDryRuns bool
 	// WaitPastGoadEnds reads the legacy "goad — the goad ends" trigger
 	// (goad_ends.go, #7535) as a trigger that targets nothing for
 	// WaitPastTriggers (waitmain.go, #8147): it does nothing, and the
@@ -1359,6 +1368,7 @@ type AttackConfig struct {
 
 // attackDefaults sets the shipped values.
 func attackDefaults(c *AttackConfig) {
+	c.CapEquipDryRuns = true
 	// #7627: a can't-block on a creature that can't block is nothing.
 	c.CantBlockNeedsBlocker = true
 	// #8302: Labyrinth of Skophos only at an attacker aimed at the bot.
@@ -1700,6 +1710,7 @@ func attackDefaults(c *AttackConfig) {
 
 // attackBaseline turns off what BaselineConfig leaves out.
 func attackBaseline(c *AttackConfig) {
+	c.CapEquipDryRuns = false
 	c.CombatRemovalAimsAtMe = false
 	c.CombatRemovalSparesTheirBlocker = false
 	c.PendingCombatRemoval = false

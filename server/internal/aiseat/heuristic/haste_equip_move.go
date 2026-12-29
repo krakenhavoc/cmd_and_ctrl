@@ -103,42 +103,13 @@ type turnEquipMoves struct {
 // planner sends the new host for more damage, net of the shields moved
 // and, with Config.HasteMovePaysMana, of the mana the equip costs.
 func (p *Policy) hasteMoveByPlan(st *state, src *protocol.CardView, cp activateParams, mana int) (pays, ruled bool) {
-	if !p.cfg.MoveHasteByPlan || !p.cfg.EquipHasteToFresh || src == nil || src.Controller != st.me || st.view == nil || !st.myTurn {
-		return false, false
+	host, target, ruled, run := p.hasteMoveRun(st, src, cp)
+	if !run {
+		return false, ruled
 	}
-	if st.step != "precombat_main" && st.step != "begin_combat" {
-		return false, false
-	}
-	row := rowAt(src, cp.AbilityIndex)
-	if row == nil || !row.Equip {
-		return false, false
-	}
-	haste, shield := equipGrants(src)
-	if !haste {
-		return false, false
-	}
-	host := st.attach.hostOf(src)
-	if host == nil || host.Controller != st.me || !isCreature(host) {
-		return false, false
-	}
-	var target *protocol.CardView
-	for _, t := range cp.Targets {
-		if t.Kind != "player" {
-			target = st.bf[t.ID]
-			break
-		}
-	}
-	if target == nil || target.Controller != st.me || target.InstanceID == host.InstanceID {
-		return false, false
-	}
-	// From here the move is this rule's: what follows only says no.
-	if st.step != "precombat_main" || len(st.stack) > 0 {
-		return false, true
-	}
-	if h := p.hasteMoves; h != nil && h.seat == st.me && h.turn == st.turn && h.ids[src.InstanceID] {
-		return false, true
-	}
-	if !target.SummoningSick || target.Tapped || combatPower(target) <= 0 || hasKeyword(target, "defender") {
+	// #9944 (equip_dry_run_cap.go): past the decision's dry runs, the move
+	// is not proven.
+	if !p.equipRunAllowed(st, src, target) {
 		return false, true
 	}
 	before := p.hasteBase(st)
@@ -166,13 +137,58 @@ func (p *Policy) hasteMoveByPlan(st *state, src *protocol.CardView, cp activateP
 		return false, true
 	}
 	v := float64(gain) * p.cfg.DamageToOpponent
-	if shield {
+	if _, shield := equipGrants(src); shield {
 		v += p.shieldMoveValue(st, host, target)
 	}
 	if p.cfg.HasteMovePaysMana {
 		v -= float64(mana) * p.cfg.AttackTaxPenalty
 	}
 	return v > 0, true
+}
+
+// hasteMoveRun is hasteMoveByPlan's test of whether it judges the move
+// and, when it does, whether a dry run on the moved board is needed for
+// the answer: ruled as hasteMoveByPlan's, and run when the planner must
+// be asked, with the Equipment's host and its target.
+func (p *Policy) hasteMoveRun(st *state, src *protocol.CardView, cp activateParams) (host, target *protocol.CardView, ruled, run bool) {
+	if !p.cfg.MoveHasteByPlan || !p.cfg.EquipHasteToFresh || src == nil || src.Controller != st.me || st.view == nil || !st.myTurn {
+		return nil, nil, false, false
+	}
+	if st.step != "precombat_main" && st.step != "begin_combat" {
+		return nil, nil, false, false
+	}
+	row := rowAt(src, cp.AbilityIndex)
+	if row == nil || !row.Equip {
+		return nil, nil, false, false
+	}
+	haste, _ := equipGrants(src)
+	if !haste {
+		return nil, nil, false, false
+	}
+	host = st.attach.hostOf(src)
+	if host == nil || host.Controller != st.me || !isCreature(host) {
+		return nil, nil, false, false
+	}
+	for _, t := range cp.Targets {
+		if t.Kind != "player" {
+			target = st.bf[t.ID]
+			break
+		}
+	}
+	if target == nil || target.Controller != st.me || target.InstanceID == host.InstanceID {
+		return nil, nil, false, false
+	}
+	// From here the move is this rule's: what follows only says no.
+	if st.step != "precombat_main" || len(st.stack) > 0 {
+		return nil, nil, true, false
+	}
+	if h := p.hasteMoves; h != nil && h.seat == st.me && h.turn == st.turn && h.ids[src.InstanceID] {
+		return nil, nil, true, false
+	}
+	if !target.SummoningSick || target.Tapped || combatPower(target) <= 0 || hasKeyword(target, "defender") {
+		return nil, nil, true, false
+	}
+	return host, target, true, true
 }
 
 // shieldMoveValue is a shield Equipment's shield gained by target less the
