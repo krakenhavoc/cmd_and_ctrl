@@ -83,3 +83,15 @@ Inspiring Vantage, not a Plains, beside Sunspine Lynx and one Mountain.
 Now each kept spell is still discounted by the coloured pips its kept
 lands leave unmade, so both bottom the land of the colour the hand has
 enough of. The measurement is in [the measurement](../bot-measurements/9506-two-colour-standard-keeps.md).
+
+`Config.OpeningBottomKeepsDuals` (on; off in `BaselineConfig` and
+`heuristic-without:OpeningBottomKeepsDuals`, #10012) breaks the tie that
+is left when the keep's lands cover every colour its spells need: each
+land still kept the same price, so the first went, a dual as readily as a
+basic another land duplicates. Seed 31200302 (`blc-squirreled-away`, two
+mulligans) bottomed Woodland Cemetery from Woodland Cemetery, Forest,
+Swamp, Festering Thicket, Forest, Plaguecrafter and Eldrazi Confluence.
+Now each colour past its first that a bottomed land makes costs the
+answer 0.001 (four for an any-colour land such as Command Tower), so the
+Forest goes. A basic costs nothing, so a tie between a basic and a spell
+goes as before.
