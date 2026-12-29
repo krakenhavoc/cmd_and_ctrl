@@ -23,9 +23,14 @@ import (
 // opponents' cards in hand is a sweep (shieldSweepShare per card). The
 // shield is cast when the save now clears the larger of that and
 // Weights.Hand. So a big board facing full hands keeps it for small saves,
-// and a small board, or empty hands, spends it as before. It is not
-// charged under a sweep on the stack (the moment it was kept for), nor for
-// a lethal save, nor a shield cast from anywhere but hand or command zone.
+// and a small board, or empty hands, spends it as before.
+//
+// It prices only a save from combat damage, with the stack empty. A spell or
+// trigger on the stack aimed at the bot's side is a card already spent, and
+// the moment a shield is for: a sweep, Path to Exile at Titania (seed
+// 288204), or the suite's Dawn's Truce at a Patron trigger that would make
+// four Vampires lethal (judged-e13449ff-1808-s0). Nor is a lethal save
+// charged, nor a shield cast from anywhere but hand or command zone.
 
 // shieldSweepShare is the chance one unseen card in an opponent's hand is
 // a sweep the shield answers: a Commander deck plays three to six wipes
@@ -35,11 +40,11 @@ const shieldSweepShare = 0.07
 // shieldOption is what keeping the team shield for a sweep is worth: q ×
 // the bot's creatures, q the chance the opponents' hands hold a sweep.
 // Zero with the switch off, for a shield that neither protects nor makes
-// indestructible (a team pump answers no sweep), with a sweep already on
-// the stack, or with nothing in the opponents' hands.
+// indestructible (a team pump answers no sweep), with anything on the
+// stack, or with nothing in the opponents' hands.
 func (p *Policy) shieldOption(st *state, card *protocol.CardView, saved float64) float64 {
 	if !p.cfg.ShieldOptionValue || saved >= shieldLethalSave || card.Purpose == nil ||
-		!card.Purpose.Declares("survive") && !card.Purpose.Declares("protect") || p.sweepOnStack(st) {
+		!card.Purpose.Declares("survive") && !card.Purpose.Declares("protect") || len(st.view.StackItems) > 0 {
 		return 0
 	}
 	hand := 0
@@ -58,22 +63,4 @@ func (p *Policy) shieldOption(st *state, card *protocol.CardView, saved float64)
 	}
 	q := 1 - math.Pow(1-shieldSweepShare, float64(hand))
 	return q * stake
-}
-
-// sweepOnStack reports whether an item on the stack sweeps one of the
-// bot's creatures.
-func (p *Policy) sweepOnStack(st *state) bool {
-	if len(st.view.StackItems) == 0 {
-		return false
-	}
-	for i := range st.view.Battlefield.Cards {
-		c := &st.view.Battlefield.Cards[i]
-		if c.Controller != st.me || !isCreature(c) {
-			continue
-		}
-		if t, ok := st.threatsTo(c, p.cfg.RemovalConfidence); ok && t.sweep {
-			return true
-		}
-	}
-	return false
 }
