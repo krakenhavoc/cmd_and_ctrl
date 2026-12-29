@@ -76,6 +76,19 @@ func (p *Policy) helpfulCastDelta(st *state, card *protocol.CardView, cp castPar
 			// aura_host.go already charges the host.
 			continue
 		}
+		if goadV, gift, ok := p.headsUpGoadAuraPick(st, card, c); ok {
+			// judged143 (goad_aura_heads_up.go): heads-up its pump and goad
+			// send the creature at the bot; it is no removal.
+			gross, _ := p.pricedTargetsGross(st, []targetRef{t}, entryOf, card, card)
+			if gift {
+				tie := min(st.w.CreatureValue(c), 10) * p.cfg.OwnPermanentTarget / 20
+				delta += -p.cfg.OwnPermanentTarget - tie - gross
+			} else {
+				delta += goadV - gross
+				giftOnly = false
+			}
+			continue
+		}
 		if p.cfg.CastReadsBeneficialClause && castBeneficial(card, cp, t) && !p.isCounterBullet(card, cp, t, entryOf(t)) {
 			gross, _ := p.pricedTargetsGross(st, []targetRef{t}, entryOf, card, card)
 			delta += st.beneficialPickValue(p.cfg, []targetRef{t}, nil) - gross
