@@ -43,6 +43,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Sacrifice three white creatures: Exile target creature.",
+			Purpose: game.Purpose{Answers: game.AnswerSacOutlet | game.AnswerRemove, RemovesByExile: true},
 			Cost:    effects.SacrificeN(3, "three white creatures", effects.Creature(), effects.OfColor("W")),
 			Targets: effects.TargetCreature("target creature"),
 			Effect:  effects.ExileFirstLegalCardTarget,

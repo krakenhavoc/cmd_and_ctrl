@@ -21,7 +21,7 @@ func init() {
 		PrintedKeywords: []string{"flying"},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{3}, Return a land you control to its owner's hand: Target creature you control gains shroud until end of turn.",
-			Purpose: effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "shroud")),
+			Purpose: effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "shroud")), game.AnswerProtect),
 			Cost:    effects.Plus(effects.ManaCost("{3}"), effects.ReturnAPermanentToHand("a land you control", effects.Land())),
 			Targets: effects.TargetCreature("target creature you control", effects.YouControl()),
 			Effect: func(g *game.Game, item *game.StackItem) error {

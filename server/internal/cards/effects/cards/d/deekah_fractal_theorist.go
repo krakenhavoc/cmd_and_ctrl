@@ -50,7 +50,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{3}{U}: Target creature token can't be blocked this turn",
-			Purpose: effects.ForTargets(effects.CantBeBlockedUntilEOT(0, 0, 0)),
+			Purpose: effects.WithAnswers(effects.ForTargets(effects.CantBeBlockedUntilEOT(0, 0, 0)), game.AnswerCombatGrant),
 			Cost:    effects.ManaCost("{3}{U}"),
 			Targets: effects.TargetCreature("target creature token", effects.IsTokenPredicate()),
 			Effect:  effects.TargetCantBeBlockedThisTurn("Deekah, Fractal Theorist"),

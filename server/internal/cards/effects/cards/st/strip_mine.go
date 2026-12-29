@@ -2,6 +2,7 @@ package cardsst
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Strip Mine — Land (EDHREC rank 524):
@@ -27,6 +28,7 @@ func init() {
 		}},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{T}, Sacrifice this land: Destroy target land.",
+			Purpose: game.Purpose{Answers: game.AnswerRemove, DestroysTarget: true},
 			Cost:    effects.Plus(effects.TapCost(), effects.SacrificeThis()),
 			Targets: effects.TargetPermanent("target land", effects.Land()),
 			Effect:  effects.DestroyChosenPermanent,

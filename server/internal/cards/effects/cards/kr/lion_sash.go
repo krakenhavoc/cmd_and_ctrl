@@ -37,7 +37,7 @@ func init() {
 			Cost:    effects.ManaCost("{W}"),
 			Targets: effects.TargetCardInGraveyard("target card from a graveyard"),
 			// #4559: what the exile takes away and the counter it grows.
-			Purpose: effects.ForTargets(effects.ExilesFromGraveyard(0, game.ExileGrowsPermanent)),
+			Purpose: effects.WithAnswers(effects.ForTargets(effects.ExilesFromGraveyard(0, game.ExileGrowsPermanent)), game.AnswerGraveyard|game.AnswerPump),
 			Effect:  lionSashExile,
 		}}, effects.Reconfigure("{2}")...),
 	})

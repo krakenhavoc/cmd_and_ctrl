@@ -31,7 +31,7 @@ func init() {
 			Label:   "{T}: Target Dinosaur gains haste until end of turn.",
 			Cost:    effects.TapCost(),
 			Targets: effects.TargetCreature("target Dinosaur", effects.Subtype("Dinosaur")),
-			Purpose: effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "haste")),
+			Purpose: effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "haste")), game.AnswerCombatGrant),
 			Effect: effects.Do(effects.OnTheTargetCard(func(ctx *effects.Context, id uuid.UUID) error {
 				return effects.GrantKeywordUntilEOT{Target: id, Keywords: []string{"haste"}, Label: label}.Apply(ctx)
 			})),

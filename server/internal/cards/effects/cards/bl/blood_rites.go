@@ -2,6 +2,7 @@ package cardsbl
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Blood Rites — Enchantment {3}{R}{R} (Commander 2013, S82 gap batch c015,
@@ -24,7 +25,7 @@ func init() {
 			Label:   "{1}{R}, Sacrifice a creature: This enchantment deals 2 damage to any target.",
 			Cost:    effects.Plus(effects.ManaCost("{1}{R}"), effects.SacrificeACreature()),
 			Targets: effects.TargetAny(),
-			Purpose: effects.ForTargets(effects.DamageToTarget(0, 2)),
+			Purpose: effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 2)), game.AnswerSacOutlet|game.AnswerRemove),
 			Effect:  effects.DamageToFirstTarget(2),
 		}},
 	})
