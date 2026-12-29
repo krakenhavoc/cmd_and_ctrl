@@ -33,10 +33,10 @@ func init() {
 		Name:         "U.S.S. Enterprise-D, Galaxy-Class",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventCounterPlaced, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.CountersOnSelfOnly(effects.On(game.EventCounterPlaced, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.TrekB28FirstChargeCountersOnThisThisTurn(ev, source, g)
 			}, "U.S.S. Enterprise-D — exile the top card of your library; you may play it this turn",
-				effects.OutpostSiegeImpulse),
+				effects.OutpostSiegeImpulse)),
 		},
 		Activated: []effects.ActivatedAbility{effects.Station()},
 		Static: append(

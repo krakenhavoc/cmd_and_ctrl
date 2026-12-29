@@ -3693,7 +3693,11 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   a batch that puts counters only on other permanents
   ([#8208](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8208)), so its
   `AppliesTo` must match no counter put on another permanent
-  (`TestCountersOnSelfRowsMatchOnlyTheirFilter`).
+  (`TestCountersOnSelfRowsMatchOnlyTheirFilter`). A closure that sees
+  only counters put on or removed from its own object (Benthic Biomancer,
+  vanishing's last-counter row) is wrapped in `effects.CountersOnSelfOnly`;
+  `WheneverACounterIsPutOnThis` and its removal twin declare it already
+  (`TestUndeclaredCounterRowsAreNotSelfOnly` fails on one left out).
   "At the beginning of your first main phase" fires
   `game.FiresYourFirstMain`, and such a row may say what it costs with
   `ControllerLosesLife`: Black Market Connections declares all three of its

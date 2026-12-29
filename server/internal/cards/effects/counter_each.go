@@ -19,6 +19,19 @@ func WheneverACounterIsPutOnThis(kind, label string, effect Effect) game.Trigger
 		return source != nil && ev.Target == source.InstanceID && ev.Label == kind
 	}, label, effect)
 	t.PerCounter = kind
+	// It sees only counters put on its own object (trig157), as its
+	// removal twin below does (#8477).
+	return CountersOnSelfOnly(t)
+}
+
+// CountersOnSelfOnly declares that the row t sees only counters put on or
+// removed from its own object (game.CounterWatch.OnSelf, #8477): "whenever
+// one or more +1/+1 counters are put on this creature", vanishing's "when
+// the last is removed". The trigger-order check then sets it aside for a
+// batch whose counters all go elsewhere. TestCounterWatchRowsMatchOnlyTheirOwnObject
+// probes every row that declares it with a counter on another object.
+func CountersOnSelfOnly(t game.TriggeredAbility) game.TriggeredAbility {
+	t.CounterWatch = game.CounterWatch{OnSelf: true}
 	return t
 }
 

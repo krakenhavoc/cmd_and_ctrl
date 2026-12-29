@@ -34,10 +34,10 @@ func init() {
 			Effect:  func(g *game.Game, item *game.StackItem) error { return effects.AdaptN(g, item, 1) },
 		}},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.OncePerBatch(effects.On(game.EventCounterPlaced, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.Targeting(effects.OncePerBatch(effects.CountersOnSelfOnly(effects.On(game.EventCounterPlaced, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return source != nil && ev.Target == source.InstanceID && ev.Label == game.CounterPlusOne && effects.B39CountersPlacedOnThisObject(ev, g) > 0
 			}, "Sharktocrab — tap target creature an opponent controls; it doesn't untap during its controller's next untap step",
-				tapTargetAndItDoesntUntap("Sharktocrab"))),
+				tapTargetAndItDoesntUntap("Sharktocrab")))),
 				effects.TargetCreature("target creature an opponent controls", effects.OpponentControls())),
 		},
 	})
