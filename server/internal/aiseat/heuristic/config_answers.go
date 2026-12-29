@@ -929,6 +929,14 @@ type AnswerConfig struct {
 	// creature. On in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-noownremoval`.
 	PriceOwnRemoval bool
+	// UnknownOwnPickZero prices a pick of the bot's own or its teammate's
+	// permanent by an instant or sorcery that declares no purpose, no
+	// target entry and no Harmful or Beneficial clause at 0, not the flat
+	// OwnPermanentTarget (unknown_own_pick.go, #9989): Pest Infestation
+	// at its own team's Fellwar Stone and Lightning Greaves. On in
+	// DefaultConfig; off in BaselineConfig and
+	// `heuristic-without:UnknownOwnPickZero`.
+	UnknownOwnPickZero bool
 	// RemovalOrdersOwnLast ranks the bot's own permanents after every
 	// opponent's in the target order of a cast that declares removal, so
 	// the enumerator's cap keeps opponents' picks (target_order.go,
@@ -1519,6 +1527,8 @@ func answerDefaults(c *AnswerConfig) {
 	c.JoinSweepLifeLoss = true
 	// #6566: no removal at its own permanent.
 	c.PriceOwnRemoval = true
+	// #9989: and an undeclared spell's own-team pick is worth nothing.
+	c.UnknownOwnPickZero = true
 	// #7781: a removal cast's own picks come after opponents'.
 	c.RemovalOrdersOwnLast = true
 	// #6849: and a bare modal mode reads the card's "remove".
@@ -1848,6 +1858,7 @@ func answerBaseline(c *AnswerConfig) {
 	c.PriceSweepOwnDeathLoss = false
 	c.JoinSweepLifeLoss = false
 	c.PriceOwnRemoval = false
+	c.UnknownOwnPickZero = false
 	c.RemovalOrdersOwnLast = false
 	c.BareModesRemove = false
 	c.TokenRemovalShare = 1
