@@ -161,42 +161,167 @@ func (g *Game) ProducibleManaLocked(c Card) []string {
 }
 
 // producibleManaVisitingLocked is ProducibleManaLocked's real body,
-// carrying the set of instance IDs currently ON THE PATH from the
-// original top-level query (#1323). A card already on that path
-// contributes nothing — CR 106.7's "no type of mana can be defined
-// this way" — and everything else works exactly as
-// ProducibleManaLocked always did.
+// carrying the set of instance IDs that are already being asked what
+// they could produce (#1323). A card in that set contributes nothing:
+// CR 106.7's "no type of mana can be defined this way".
 //
-// The `defer` unmark keeps `visiting` an ANCESTOR path rather than
-// "every permanent this query has ever asked about" — the shape that
-// is correct by construction for a reachability walk with cycles,
-// rather than by an argument specific to this file's aggregation (see
-// the recursion-guard comment above the file's imports for why a
-// permanently-growing set would answer the same TOP-LEVEL question
-// here too, and why the ancestor-path version ships anyway).
+// #9446: the answer is a reachability walk over the "derives from"
+// graph, not a walk of every path through it. The first version kept
+// `visiting` as an ANCESTOR path and recursed into every derived
+// source not on it, which is every ORDERING of a board's derived
+// sources: ten Reflecting Pools were about 3.6 million walks per
+// question, and a table of copied Cactus Preserves stopped. The
+// ancestor-path walk's answer is exactly "every symbol some simple
+// path from c reaches a real (non-derived) source of, passing no
+// DerivedColorsOnly step that drops it", and a walk exists iff a simple
+// path does (cut the loop out of a walk and the endpoints stay, with no
+// more filters on it), so derivedReachLocked answers it by visiting
+// each permanent at most twice (with {C} still allowed, and without).
+// See derivedReachLocked for the one place the two can differ.
 //
 // Caller must hold g.mu.
 func (g *Game) producibleManaVisitingLocked(c Card, visiting map[uuid.UUID]bool) []string {
 	if visiting[c.InstanceID] {
 		return nil
 	}
-	visiting[c.InstanceID] = true
-	defer delete(visiting, c.InstanceID)
+	syms, derived := g.producibleOwnManaLocked(c, visiting)
+	if len(derived) == 0 {
+		return syms
+	}
+	seen := map[string]bool{}
+	for _, m := range syms {
+		seen[m] = true
+	}
+	for i := range derived {
+		// #1323: c itself is on the path of everything its derivation
+		// asks, so a loop back to it contributes nothing.
+		for _, m := range g.derivedManaLocked(c, &derived[i], visiting) {
+			seen[m] = true
+		}
+	}
+	return orderedManaSymbols(seen)
+}
 
+// derivedReachStart is a permanent derivedReachLocked starts from, and
+// whether {C} still counts on the way to it (false once a
+// DerivedColorsOnly step, Exotic Orchard's "any color", has been taken).
+type derivedReachStart struct {
+	card      Card
+	colorless bool
+}
+
+// derivedReachLocked is the CR 106.7 union for a set of starting
+// permanents, none of which may route through `blocked`: every symbol a
+// real ability of a permanent reachable from them through derived
+// abilities would produce (#9446). Each permanent is asked about its own
+// abilities once per colorless state, so a board of N derived sources
+// costs N battlefield scans instead of N!.
+//
+// A real ability's own payment can ask another permanent what it could
+// produce (maxManaPaymentVisitingLocked: Squandered Resources' "any type
+// the sacrificed land could produce", a Soldevi Adnate that may sacrifice
+// itself). That question is asked with blocked plus the permanent itself
+// rather than with the path the old walk took to reach it, so it ends on
+// every loop the same way. That is the one place a path could matter, and
+// it needs a sacrifice-for-mana source in the middle of a derived chain.
+//
+// Caller must hold g.mu.
+func (g *Game) derivedReachLocked(starts []derivedReachStart, blocked map[uuid.UUID]bool) []string {
+	seen := map[string]bool{}
+	// reached[id] is the best colorless state id has been queued in:
+	// absent, false (colors only), or true (which also covers false).
+	reached := map[uuid.UUID]bool{}
+	var queue []derivedReachStart
+	push := func(st derivedReachStart) {
+		if blocked[st.card.InstanceID] {
+			return
+		}
+		if prev, ok := reached[st.card.InstanceID]; ok && (prev || !st.colorless) {
+			return
+		}
+		reached[st.card.InstanceID] = st.colorless
+		queue = append(queue, st)
+	}
+	for _, st := range starts {
+		push(st)
+	}
+	// own caches each permanent's real symbols, which don't depend on
+	// the colorless state it was reached in.
+	own := map[uuid.UUID][]string{}
+	derived := map[uuid.UUID][]ManaAbilityShape{}
+	var cards []Card
+	scanned := false
+	for len(queue) > 0 {
+		st := queue[0]
+		queue = queue[1:]
+		id := st.card.InstanceID
+		syms, done := own[id]
+		if !done {
+			syms, derived[id] = g.producibleOwnManaLocked(st.card, blocked)
+			own[id] = syms
+		}
+		for _, m := range syms {
+			if m == "C" && !st.colorless {
+				continue
+			}
+			seen[m] = true
+		}
+		for i := range derived[id] {
+			ab := &derived[id][i]
+			if ab.DerivedMatch == nil {
+				continue
+			}
+			if !scanned {
+				// #3615 (perf3): the battlefield is walked in place, not
+				// through BattlefieldCardsForEffect's copy; nothing below
+				// writes it, and the one refresh that copy makes is made
+				// here first.
+				g.freshForEffectLocked()
+				if g.Battlefield != nil {
+					cards = g.Battlefield.Cards
+				}
+				scanned = true
+			}
+			colorless := st.colorless && !ab.DerivedColorsOnly
+			for j := range cards {
+				cand := cards[j]
+				if cand.InstanceID == id || blocked[cand.InstanceID] {
+					continue
+				}
+				if prev, ok := reached[cand.InstanceID]; ok && (prev || !colorless) {
+					continue
+				}
+				if !ab.DerivedMatch(g, cand, st.card.Controller) {
+					continue
+				}
+				push(derivedReachStart{card: cand, colorless: colorless})
+			}
+		}
+	}
+	return orderedManaSymbols(seen)
+}
+
+// producibleOwnManaLocked is what c's own abilities would produce, every
+// ability but its unspent DerivesFromOtherSources ones, which it returns
+// for the caller to follow. An imported card the engine knows only
+// through its Scryfall record answers with that record.
+//
+// Caller must hold g.mu.
+func (g *Game) producibleOwnManaLocked(c Card, blocked map[uuid.UUID]bool) ([]string, []ManaAbilityShape) {
 	abilities := ManaAbilitiesForCard(c)
 	if len(abilities) == 0 {
 		// Nothing in the catalog, no instance ability and no basic
 		// land type: an imported card the engine knows only through
 		// its Scryfall record.
-		return scryfallProducibleMana(c)
+		return scryfallProducibleMana(c), nil
 	}
 	// The identity is computed at most once per card, and only for a
 	// card that actually narrows — manaPickOptions only REORDERS an
-	// ordinary pipe, and a set has no order. A derivation walks every
-	// land on the battlefield, so the four narrowing cards should not
-	// make the other thirty-six re-scan a player's zones.
+	// ordinary pipe, and a set has no order.
 	var identity commanderIdentity
 	var haveIdentity bool
+	var derived []ManaAbilityShape
+	var payVisiting map[uuid.UUID]bool
 	seen := map[string]bool{}
 	for _, ab := range abilities {
 		// #1183: a SPENT exhaust ability. The one place this function
@@ -209,15 +334,15 @@ func (g *Game) producibleManaVisitingLocked(c Card, visiting map[uuid.UUID]bool)
 			continue
 		}
 		if ab.DerivesFromOtherSources {
-			// #1323: recurse through the SAME visiting set, rather
-			// than the blanket skip this used to be. A card already
-			// in `visiting` (the circular case) contributes nothing
-			// from inside derivedManaLocked; anything else is a
-			// one-way chain and resolves normally.
-			for _, m := range g.derivedManaLocked(c, &ab, visiting) {
-				seen[m] = true
-			}
+			derived = append(derived, ab)
 			continue
+		}
+		if payVisiting == nil {
+			payVisiting = make(map[uuid.UUID]bool, len(blocked)+1)
+			for id := range blocked {
+				payVisiting[id] = true
+			}
+			payVisiting[c.InstanceID] = true
 		}
 		// #789: an ability whose output depends on what its cost paid
 		// is asked with the LARGEST payment it could make right now.
@@ -227,7 +352,7 @@ func (g *Game) producibleManaVisitingLocked(c Card, visiting map[uuid.UUID]bool)
 		// Reflecting Pool next to it has to see the same answer the
 		// activation would give.
 		slots, err := manaAbilitySlotsLocked(g, c.Controller, c.InstanceID, &ab,
-			g.maxManaPaymentVisitingLocked(c.Controller, c.InstanceID, &ab, visiting))
+			g.maxManaPaymentVisitingLocked(c.Controller, c.InstanceID, &ab, payVisiting))
 		if err != nil {
 			continue
 		}
@@ -244,7 +369,7 @@ func (g *Game) producibleManaVisitingLocked(c Card, visiting map[uuid.UUID]bool)
 			}
 		}
 	}
-	return orderedManaSymbols(seen)
+	return orderedManaSymbols(seen), derived
 }
 
 // derivedManaLocked is the CR 106.7 union for a DerivesFromOtherSources
@@ -261,34 +386,27 @@ func (g *Game) derivedManaLocked(c Card, ab *ManaAbilityShape, visiting map[uuid
 	if ab.DerivedMatch == nil {
 		return nil
 	}
-	seen := map[string]bool{}
-	// #3615 (perf3): the battlefield is walked in place, not through
-	// BattlefieldCardsForEffect's copy. That copy is a whole-battlefield
-	// allocation per derivation, and a derivation runs per derived
-	// ability per question (the view's identity stamp, the enumerator,
-	// the auto-tapper), recursively through every other derived source:
-	// on a 200-permanent board it was most of the view's large
-	// allocations. The walk only reads: nothing below writes the
-	// battlefield, and the one refresh BattlefieldCardsForEffect makes
-	// is made here first, so each candidate is the card the copy held.
+	// #3615 (perf3): the battlefield is walked in place (see
+	// derivedReachLocked).
 	g.freshForEffectLocked()
 	var cards []Card
 	if g.Battlefield != nil {
 		cards = g.Battlefield.Cards
 	}
+	blocked := make(map[uuid.UUID]bool, len(visiting)+1)
+	for id := range visiting {
+		blocked[id] = true
+	}
+	blocked[c.InstanceID] = true
+	var starts []derivedReachStart
 	for i := range cards {
 		cand := cards[i]
-		if cand.InstanceID == c.InstanceID || !ab.DerivedMatch(g, cand, c.Controller) {
+		if blocked[cand.InstanceID] || !ab.DerivedMatch(g, cand, c.Controller) {
 			continue
 		}
-		for _, m := range g.producibleManaVisitingLocked(cand, visiting) {
-			if ab.DerivedColorsOnly && m == "C" {
-				continue
-			}
-			seen[m] = true
-		}
+		starts = append(starts, derivedReachStart{card: cand, colorless: !ab.DerivedColorsOnly})
 	}
-	return orderedManaSymbols(seen)
+	return g.derivedReachLocked(starts, blocked)
 }
 
 // pipeString renders a symbol set as a single produced-mana slot —
