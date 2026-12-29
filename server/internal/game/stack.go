@@ -262,6 +262,19 @@ type StackItem struct {
 	// built after the untap. Additive within v9: omitted when false.
 	SourceUntapped bool
 
+	// TargetsAreObjects records that Targets holds a delayed triggered
+	// ability's objects (DelayedTrigger.Cards: the myriad tokens, "the
+	// token" to sacrifice at end of turn) and not targets it chose
+	// (#10158). Such an ability "won't affect" an object that has left
+	// the zone it was expected in (CR 603.7c), but it still resolves: CR
+	// 608.2b's re-check applies only to a spell or ability that specifies
+	// targets, so it is never countered for its objects being gone.
+	// Stamped by the two delayed-trigger builds for a body registered
+	// with no target clause. Additive within v9: omitted when false, and
+	// an item restored from an earlier file reads false and keeps the
+	// re-check it had.
+	TargetsAreObjects bool
+
 	// GrantedBy is the object that GRANTED this ability, for an
 	// activated ability of a layer-6 grant (ADR 0093; ADR 0109 §2,
 	// owner decision 2): the Aura whose "Enchanted planeswalker has
