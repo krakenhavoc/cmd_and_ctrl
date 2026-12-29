@@ -3890,7 +3890,7 @@ func entersTappedUnder(a *triggerAccess, p uuid.UUID) bool {
 // neither is covered. What another item reads of the target is that
 // pair's own conflict.
 func sameTapOfOneTarget(a, b *StackItem, aa, ba *triggerAccess) bool {
-	return tapsOnly(aa) && tapsOnly(ba) &&
+	return tapsOnly(aa) && tapsOnly(ba) && reflect.DeepEqual(aa.steps, ba.steps) &&
 		a.Body == CatalogTriggeredBodyKey && a.Body == b.Body &&
 		a.Controller == b.Controller && a.Label == b.Label &&
 		len(a.Targets) == 1 && reflect.DeepEqual(a.Targets, b.Targets) &&
@@ -3990,9 +3990,22 @@ func sameTriggerSubject(a, b *TriggerContext) bool {
 }
 
 // tapsOnly reports an item whose whole footprint is one
-// FootprintTapTargets step it resolves without a decision.
+// FootprintTapTargets step it resolves without a decision, or that step
+// followed by a fixed number of counters of one kind on the same target
+// (Fear of Sleep Paralysis' "tap up to one target creature and put a stun
+// counter on it", #9892). Two such items of one ability on one target
+// leave it tapped with twice the counters in either order: the second tap
+// finds it tapped, and the counters add.
 func tapsOnly(a *triggerAccess) bool {
-	return !a.optional && len(a.steps) == 1 && a.steps[0].Kind == FootprintTapTargets
+	if a.optional || len(a.steps) == 0 || len(a.steps) > 2 || a.steps[0].Kind != FootprintTapTargets {
+		return false
+	}
+	if len(a.steps) == 1 {
+		return true
+	}
+	c := a.steps[1]
+	return c.N > 0 && c.Counter != "" &&
+		reflect.DeepEqual(c, FootprintStep{Kind: FootprintCounterOnTargets, N: c.N, Counter: c.Counter})
 }
 
 // keyedTriggerAccessLocked resolves an engine keyword trigger's item
@@ -4928,6 +4941,8 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		a.emit(EventMill, EventZoneMove)
 	case FootprintDigToHand, FootprintMaySearchToHand, FootprintExileTopEachPlayer, FootprintMayDrawDiscardUnlessEntered:
 		return g.addLibraryRowStepLocked(a, t, s)
+	case FootprintMaySearchBasicLandTapped:
+		return g.addSearchBasicLandTappedLocked(a, t)
 	case FootprintImpulseExile:
 		// The cards leave the library face up for exile, as a mill's go
 		// to the graveyard (#8129).
