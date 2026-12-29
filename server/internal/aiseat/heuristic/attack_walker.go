@@ -99,9 +99,12 @@ func (p *Policy) walkerAttackValue(st *state, atk, w *protocol.CardView) (float6
 	}
 	killed := max(st.w.CombatValue(atk), st.permanentValue(atk)) + p.commanderDeath(st, atk) + st.ownHeldValue(p.cfg, atk)
 	worst := 0.0
+	// #10003 (attack_exchange_amps.go).
+	amps := p.attackExchangeAmps(st, w.Controller)
 	for _, b := range blockers {
 		gain := v
-		blockerKills, attackerKills := st.soloExchange(atk, b, p.cfg.AttackStrikeOrder)
+		ax, bx := amps.pair(st, atk, b)
+		blockerKills, attackerKills := st.soloExchange(ax, bx, p.cfg.AttackStrikeOrder)
 		if blockerKills {
 			gain += killed
 		}

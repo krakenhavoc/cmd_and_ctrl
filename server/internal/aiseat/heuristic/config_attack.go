@@ -42,6 +42,15 @@ type AttackConfig struct {
 	// undoubled and the open-seat rule skips that seat. On in
 	// DefaultConfig; off in BaselineConfig.
 	AttackReadsDamageDoublers bool
+	// AttackReadsExchangeAmps has an attack's one-on-one exchange, at a
+	// seat and at a planeswalker, read the damage amplifiers on both
+	// creatures: the bot's own and a third seat's AnySource ones on the
+	// attacker, the defender's (and a third seat's AnySource ones) on its
+	// blocker, and either side's halving (Gisela) on what its creature is
+	// dealt (attack_exchange_amps.go, #10003). Needs DamageAmplifiers.
+	// Off, `heuristic-without:AttackReadsExchangeAmps`, the exchange reads
+	// printed power. On in DefaultConfig; off in BaselineConfig.
+	AttackReadsExchangeAmps bool
 	// HoldOpensAttackMin is what the attack a held removal's pick opens
 	// must gain for the bot to cast it in its own main phase anyway
 	// (hold_removal.go, #6719). DefaultConfig's 1.50 is five damage at
@@ -1282,6 +1291,8 @@ func attackDefaults(c *AttackConfig) {
 	c.PendingCombatRemoval = true
 	// #8370: a Sawhorn Nemesis's chosen seat takes double.
 	c.AttackReadsDamageDoublers = true
+	// #10003: Gisela's doubling and halving in an attack's exchange.
+	c.AttackReadsExchangeAmps = true
 	c.PriceExert = true
 	c.ExertCostWeight = 1.00
 	// #6922: Aurelia's five-attacker trigger.
@@ -1596,6 +1607,7 @@ func attackBaseline(c *AttackConfig) {
 	c.CombatRemovalSparesTheirBlocker = false
 	c.PendingCombatRemoval = false
 	c.AttackReadsDamageDoublers = false
+	c.AttackReadsExchangeAmps = false
 	// #4977: "can't block" was removal.
 	c.PriceCantBlock = false
 	c.CantBlockNeedsBlocker = false
