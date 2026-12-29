@@ -37,9 +37,9 @@ func init() {
 				"Titania, Nature's Force — create a 5/3 green Elemental creature token",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("5/3 green Elemental"), N: 1})), true, "Forest"),
 				game.Purpose{LandfallPayoff: &game.LandfallPayoff{Tokens: 1, TokenPower: 5, TokenToughness: 3, LandSubtype: "Forest"}}),
-			effects.Optional(effects.TriggerWithPurpose(effects.On(game.EventLTB, effects.Cmdr2S14ElementalYouControlDied,
+			effects.Optional(effects.WatchingCreaturesLeave(effects.TriggerWithPurpose(effects.On(game.EventLTB, effects.Cmdr2S14ElementalYouControlDied,
 				"Titania, Nature's Force — you may mill three cards",
-				effects.Do(effects.MillCards{N: 3})), game.Purpose{SelfMills: 3}),
+				effects.Do(effects.MillCards{N: 3})), game.Purpose{SelfMills: 3})),
 				"Titania, Nature's Force — mill three cards?"),
 		},
 	})

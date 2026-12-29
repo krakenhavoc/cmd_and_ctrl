@@ -28,7 +28,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"trample"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				dead, ok := effects.DiedCreature(ev, g)
 				if !ok || !effects.LeftAsSupertype(ev, dead, "legendary") {
 					return false
@@ -41,7 +41,7 @@ func init() {
 						return nil
 					}
 					return effects.PutIntoLibrary{Card: item.SourceCardID, ToBottom: true}.Apply(effects.NewContext(g, item))
-				}),
+				})),
 		},
 	})
 }

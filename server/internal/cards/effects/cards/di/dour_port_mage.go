@@ -45,9 +45,9 @@ func init() {
 		Name:         "Dour Port-Mage",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.OncePerBatch(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.OncePerBatch(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B13OtherCreatureYouControlLeftWithoutDying(ev, source, g)
-			}, label, effects.Do(effects.DrawCards{N: 1}))),
+			}, label, effects.Do(effects.DrawCards{N: 1})))),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}{U}, {T}: Return another target creature you control to its owner's hand.",

@@ -36,7 +36,7 @@ func init() {
 		OracleID:     "9a3d148c-e1bb-4e7a-a588-00a24041ebf7",
 		Name:         "Sifa Grent",
 		Completeness: effects.CompletenessFull,
-		Triggered:    []game.TriggeredAbility{dies},
+		Triggered:    []game.TriggeredAbility{effects.WatchingCreaturesLeave(dies)},
 		Activated: []effects.ActivatedAbility{
 			{
 				Label:   "+1: Goad up to two target creatures.",

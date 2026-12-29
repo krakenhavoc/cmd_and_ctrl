@@ -26,8 +26,8 @@ func init() {
 		Name:         "Jar of Eyeballs",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.TriggerWithPurpose(effects.WheneverACreatureYouControlDies("Jar of Eyeballs — put two eyeball counters on this artifact",
-				effects.Do(effects.CounterOnThis{Kind: "eyeball", N: 2})), game.Purpose{DeathPayoff: true}),
+			effects.WatchingCreaturesLeave(effects.TriggerWithPurpose(effects.WheneverACreatureYouControlDies("Jar of Eyeballs — put two eyeball counters on this artifact",
+				effects.Do(effects.CounterOnThis{Kind: "eyeball", N: 2})), game.Purpose{DeathPayoff: true})),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{3}, {T}, Remove all eyeball counters from this artifact: Look at the top X cards of your library, where X is the number of eyeball counters removed this way. Put one of them into your hand and the rest on the bottom of your library in any order.",

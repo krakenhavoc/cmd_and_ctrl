@@ -28,10 +28,10 @@ func init() {
 		PrintedKeywords: []string{"protection from white"},
 		Triggered: []game.TriggeredAbility{
 			effects.AtYourEndStep("Dross Harvester — you lose 4 life", effects.Do(effects.GainLife{Amount: -4})),
-			effects.TriggerWithPurpose(effects.On(game.EventLTB, func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.TriggerWithPurpose(effects.On(game.EventLTB, func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
 				_, ok := effects.DiedCreature(ev, g)
 				return ok
-			}, "Dross Harvester — you gain 2 life", effects.Do(effects.GainLife{Amount: 2})), game.Purpose{DeathPayoff: true}),
+			}, "Dross Harvester — you gain 2 life", effects.Do(effects.GainLife{Amount: 2})), game.Purpose{DeathPayoff: true})),
 		},
 	})
 }

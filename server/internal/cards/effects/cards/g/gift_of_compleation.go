@@ -25,8 +25,8 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Gift of Compleation — incubate 3", effects.Do(effects.Incubate{N: 3})),
-			effects.On(game.EventLTB, aPhyrexianYouControlDied,
-				"Gift of Compleation — surveil 1", effects.Do(effects.Surveil{N: 1})),
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, aPhyrexianYouControlDied,
+				"Gift of Compleation — surveil 1", effects.Do(effects.Surveil{N: 1}))),
 		},
 	})
 }

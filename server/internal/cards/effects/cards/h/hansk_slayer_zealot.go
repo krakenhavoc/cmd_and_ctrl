@@ -34,13 +34,13 @@ func init() {
 		Purpose:      game.Purpose{Draws: 1},
 		Triggered: []game.TriggeredAbility{
 			upkeep,
-			effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				if !effects.OldB11OpponentCreatureDied(ev, source, g) {
 					return false
 				}
 				c, _ := g.LookupCardForEffect(ev.CardID)
 				return effects.LeftAsSubtype(ev, c, source.TextSubtype("Zombie"))
-			}, "Hansk, Slayer Zealot — draw a card", effects.Do(effects.DrawCards{N: 1})),
+			}, "Hansk, Slayer Zealot — draw a card", effects.Do(effects.DrawCards{N: 1}))),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{T}: Hansk, Slayer Zealot deals 2 damage to target creature.",

@@ -67,6 +67,8 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			{
 				Watches: []game.EventKind{game.EventLTB},
+				// #10050: only a creature dies (CR 700.4).
+				LeaveWatch: game.LeaveWatch{Creature: true},
 				AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					left, ok := g.LookupCardForEffect(ev.CardID)
 					if !ok || !LeftAsType(ev, left, "creature") || LeftUnderControlOf(ev, left) != source.Controller {

@@ -31,8 +31,8 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"first strike"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, tokkaAndRahzarAnotherNontokenLeft, tokkaAndRahzarLabel,
-				effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1}, effects.CreateToken{Template: effects.TreasureToken(), N: 1})),
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, tokkaAndRahzarAnotherNontokenLeft, tokkaAndRahzarLabel,
+				effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1}, effects.CreateToken{Template: effects.TreasureToken(), N: 1}))),
 		},
 	})
 }

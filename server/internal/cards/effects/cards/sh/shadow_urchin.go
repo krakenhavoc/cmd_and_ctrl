@@ -27,7 +27,7 @@ func init() {
 			effects.WheneverThisAttacks("Shadow Urchin — blight 1", func(g *game.Game, item *game.StackItem) error {
 				return effects.Blight{N: 1}.Apply(effects.NewContext(g, item))
 			}),
-			effects.TriggerWithPurpose(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.TriggerWithPurpose(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
 				return effects.ACreatureYouControlDied(ev, source, lki, g) && shadowUrchinCounters(g, ev.CardID) > 0
 			}, "Shadow Urchin — exile that many cards from the top of your library; until your next end step, you may play them",
 				func(g *game.Game, item *game.StackItem) error {
@@ -47,7 +47,7 @@ func init() {
 					}
 					d := g.UntilYourNextEndStepDuration(item.Controller)
 					return effects.ExileTopWithPermission{From: item.Controller, GrantTo: item.Controller, N: n, Window: &d}.Apply(ctx)
-				}), game.Purpose{DeathPayoff: true}),
+				}), game.Purpose{DeathPayoff: true})),
 		},
 	})
 }

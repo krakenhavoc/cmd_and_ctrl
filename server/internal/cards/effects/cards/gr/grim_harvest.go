@@ -24,6 +24,6 @@ func init() {
 		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		Targets:      effects.TargetCreatureInYourGraveyard(),
 		OnResolve:    effects.ReturnTargetFromGraveyardToHand,
-		Triggered:    []game.TriggeredAbility{effects.S82OldB564Recover("Grim Harvest", "{2}{B}")},
+		Triggered:    []game.TriggeredAbility{effects.WatchingCreaturesLeave(effects.S82OldB564Recover("Grim Harvest", "{2}{B}"))},
 	})
 }

@@ -25,9 +25,9 @@ func init() {
 		Name:         "Vengeful Dead",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.TriggerWithPurpose(effects.On(game.EventLTB, thisOrAnotherZombieDied,
+			effects.WatchingCreaturesLeave(effects.TriggerWithPurpose(effects.On(game.EventLTB, thisOrAnotherZombieDied,
 				"Vengeful Dead — each opponent loses 1 life", effects.Do(effects.EachOpponentLosesLife{N: 1})),
-				game.Purpose{DeathPayoff: true}),
+				game.Purpose{DeathPayoff: true})),
 		},
 	})
 }

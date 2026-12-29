@@ -26,10 +26,10 @@ func init() {
 		PrintedKeywords: []string{"flying"},
 		Static:          []game.StaticAbility{grant},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				dead, ok := effects.DiedCreature(ev, g)
 				return ok && !effects.IsToken(dead) && effects.LeftUnderControlOf(ev, dead) == source.Controller
-			}, "Merchant of Truth — investigate", effects.Do(effects.CmdrB1Investigate())),
+			}, "Merchant of Truth — investigate", effects.Do(effects.CmdrB1Investigate()))),
 		},
 	})
 }

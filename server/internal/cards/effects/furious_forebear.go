@@ -39,7 +39,7 @@ func init() {
 		OracleID:     "4fb1d33f-a87d-46cf-a73e-882c3dbcb26f",
 		Name:         "Furious Forebear",
 		Completeness: CompletenessFull,
-		Triggered:    []game.TriggeredAbility{InGraveyard(t)},
+		Triggered:    []game.TriggeredAbility{WatchingCreaturesLeave(InGraveyard(t))},
 	})
 }
 

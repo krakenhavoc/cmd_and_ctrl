@@ -30,11 +30,11 @@ func init() {
 		Name:         "Spectacle of Destruction",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.OncePerBatch(effects.On(game.EventLTB, func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.OncePerBatch(effects.On(game.EventLTB, func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
 				_, ok := effects.DiedCreature(ev, g)
 				return ok
 			}, "Spectacle of Destruction — put a wreck counter on this enchantment",
-				effects.Do(effects.CounterOnThis{Kind: "wreck", N: 1}))),
+				effects.Do(effects.CounterOnThis{Kind: "wreck", N: 1})))),
 			effects.InterveningIf(effects.CondBoard{
 				Name: ifCounter,
 				Test: func(ctx *effects.Context) bool { return spectacleHasWreckCounter(ctx.Game, ctx.Item.SourceCardID) },

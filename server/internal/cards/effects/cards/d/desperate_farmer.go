@@ -25,8 +25,8 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"lifelink"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, effects.AllOf(effects.ACreatureYouControlDied, effects.AnotherCreatureDied),
-				"Desperate Farmer — transform this creature", effects.Do(effects.TransformThis{})),
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, effects.AllOf(effects.ACreatureYouControlDied, effects.AnotherCreatureDied),
+				"Desperate Farmer — transform this creature", effects.Do(effects.TransformThis{}))),
 		},
 	})
 	effects.Register(effects.Spec{

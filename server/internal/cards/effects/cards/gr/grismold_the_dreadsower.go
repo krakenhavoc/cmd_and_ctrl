@@ -30,9 +30,9 @@ func init() {
 		PrintedKeywords: []string{"trample"},
 		Triggered: []game.TriggeredAbility{
 			effects.AtYourEndStep("Grismold, the Dreadsower — each player creates a 1/1 green Plant", c19EachPlayerCreatesAPlant),
-			effects.On(game.EventLTB, c19ACreatureTokenDied,
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, c19ACreatureTokenDied,
 				"Grismold, the Dreadsower — put a +1/+1 counter on Grismold",
-				effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1})),
+				effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1}))),
 		},
 	})
 }

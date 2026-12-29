@@ -22,7 +22,7 @@ func init() {
 		Name:         "Ninth Bridge Patrol",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, effects.AnotherCreatureYouControlLeft, "Ninth Bridge Patrol — put a +1/+1 counter on this creature", effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1})),
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, effects.AnotherCreatureYouControlLeft, "Ninth Bridge Patrol — put a +1/+1 counter on this creature", effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1}))),
 		},
 	})
 }

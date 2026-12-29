@@ -23,15 +23,15 @@ func init() {
 		Name:         "Laid to Rest",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				dead, ok := effects.DiedCreature(ev, g)
 				return ok && effects.LeftUnderControlOf(ev, dead) == source.Controller && effects.LeftAsSubtype(ev, dead, source.TextSubtype("Human"))
-			}, "Laid to Rest — draw a card", effects.Do(effects.DrawCards{N: 1})),
-			effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			}, "Laid to Rest — draw a card", effects.Do(effects.DrawCards{N: 1}))),
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				dead, ok := effects.DiedCreature(ev, g)
 				return ok && effects.LeftUnderControlOf(ev, dead) == source.Controller &&
 					g.LastKnownCountersForEffect(ev.CardID)[game.CounterPlusOne] > 0
-			}, "Laid to Rest — you gain 2 life", effects.Do(effects.GainLife{Amount: 2})),
+			}, "Laid to Rest — you gain 2 life", effects.Do(effects.GainLife{Amount: 2}))),
 		},
 	})
 }

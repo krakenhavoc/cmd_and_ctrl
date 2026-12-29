@@ -26,10 +26,10 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{Scry: 1},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
 				_, ok := effects.DiedCreature(ev, g)
 				return ok
-			}, "Shadows of the Past — scry 1", effects.Do(effects.Scry{N: 1})),
+			}, "Shadows of the Past — scry 1", effects.Do(effects.Scry{N: 1}))),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:     "{4}{B}: Each opponent loses 2 life and you gain 2 life. Activate only if there are four or more creature cards in your graveyard.",

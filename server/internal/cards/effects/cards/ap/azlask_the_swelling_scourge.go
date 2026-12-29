@@ -34,8 +34,8 @@ func init() {
 		Name:         "Azlask, the Swelling Scourge",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, azlaskOrAnotherColorlessCreatureYouControlDied,
-				"Azlask, the Swelling Scourge — you get an experience counter", effects.GetAnExperienceCounter),
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, azlaskOrAnotherColorlessCreatureYouControlDied,
+				"Azlask, the Swelling Scourge — you get an experience counter", effects.GetAnExperienceCounter)),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{W}{U}{B}{R}{G}: Creatures you control get +X/+X until end of turn, where X is the number of experience counters you have. Scions and Spawns you control gain indestructible and annihilator 1 until end of turn.",
@@ -63,7 +63,7 @@ func init() {
 // azlaskOrAnotherColorlessCreatureYouControlDied is "Whenever ~ or
 // another colorless creature you control dies".
 func azlaskOrAnotherColorlessCreatureYouControlDied(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
-	if effects.ThisDied(ev, source, lki, g) {
+	if effects.ThisDiedAsCreature(ev, source, lki, g) {
 		return true
 	}
 	dead, ok := effects.DiedCreature(ev, g)

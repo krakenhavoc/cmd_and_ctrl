@@ -21,7 +21,7 @@ func init() {
 		Name:         "Proper Burial",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverACreatureYouControlDies("Proper Burial — gain life equal to its toughness", effects.Do(effects.GainLifeEqualToSubject{Stat: effects.SubjectToughness})),
+			effects.WatchingCreaturesLeave(effects.WheneverACreatureYouControlDies("Proper Burial — gain life equal to its toughness", effects.Do(effects.GainLifeEqualToSubject{Stat: effects.SubjectToughness}))),
 		},
 	})
 }

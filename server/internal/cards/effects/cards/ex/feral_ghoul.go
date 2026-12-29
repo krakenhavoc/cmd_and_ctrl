@@ -27,8 +27,8 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"menace"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, effects.AllOf(effects.AnotherCreatureDied, effects.ACreatureYouControlDied),
-				"Feral Ghoul — put a +1/+1 counter on it", effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1})),
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, effects.AllOf(effects.AnotherCreatureDied, effects.ACreatureYouControlDied),
+				"Feral Ghoul — put a +1/+1 counter on it", effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1}))),
 			effects.EerieDiesWithPower("Feral Ghoul — each opponent gets rad counters equal to its power", nil,
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.EachOpponentGetsRadCounters(g, item.Controller, item.Params.Amount)

@@ -20,13 +20,13 @@ func init() {
 		Name:         "Takenuma",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
 				if ev.Kind != game.EventLTB {
 					return false
 				}
 				c, ok := g.LookupCardForEffect(ev.CardID)
 				return ok && effects.LeftAsType(ev, c, "creature")
-			}, "Takenuma — its controller draws a card", effects.Do(effects.TheLeaverControllerDraws{N: 1})),
+			}, "Takenuma — its controller draws a card", effects.Do(effects.TheLeaverControllerDraws{N: 1}))),
 			effects.Targeting(effects.WheneverChaosEnsues("Takenuma — return target creature you control to its owner's hand", effects.BounceTheTargetToHand),
 				effects.TargetCreature("target creature you control", effects.YouControl())),
 		},

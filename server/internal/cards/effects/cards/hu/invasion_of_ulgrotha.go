@@ -46,10 +46,10 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			// #7477: a counter for each opposing creature that dies, which a
 			// block reads before regular damage when first strike kills it.
-			effects.TriggerWithPurpose(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.TriggerWithPurpose(effects.WatchingCreaturesLeave(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B18OpponentsCreatureDied(ev, source, g)
 			}, "Grandmother Ravi Sengir — a +1/+1 counter on Grandmother Ravi Sengir and you gain 1 life",
-				effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1}, effects.GainLife{Amount: 1})),
+				effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1}, effects.GainLife{Amount: 1}))),
 				game.Purpose{Fires: game.FiresOpponentCreatureDies, SourceCounters: 1, LifeGain: 1}),
 		},
 	})

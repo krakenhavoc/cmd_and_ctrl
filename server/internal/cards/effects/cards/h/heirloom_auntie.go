@@ -30,9 +30,9 @@ func init() {
 			effects.B10EntersWithCounters(game.CounterMinusOne, 2, "Heirloom Auntie: enters with two -1/-1 counters"),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B39AnotherCreatureYouControlDied(ev, source, g)
-			}, "Heirloom Auntie — surveil 1, then remove a -1/-1 counter from this creature", heirloomAuntieSurveil),
+			}, "Heirloom Auntie — surveil 1, then remove a -1/-1 counter from this creature", heirloomAuntieSurveil)),
 		},
 	})
 }

@@ -24,10 +24,10 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Static:       []game.StaticAbility{effects.KeywordGrant(effects.GapB158ThisOnYourTurn, "first strike")},
 		Triggered: []game.TriggeredAbility{
-			effects.TriggerWithPurpose(effects.Targeting(
+			effects.WatchingCreaturesLeave(effects.TriggerWithPurpose(effects.Targeting(
 				effects.On(game.EventLTB, effects.AnotherCreatureDied, "Spiteful Prankster — 1 damage to target player or planeswalker",
 					effects.SourceDealsDamageToEachLegalTarget(1)),
-				effects.TargetPlayerOrPlaneswalker()), effects.ForTargets(effects.DamageToTarget(0, 1))),
+				effects.TargetPlayerOrPlaneswalker()), effects.ForTargets(effects.DamageToTarget(0, 1)))),
 		},
 	})
 }

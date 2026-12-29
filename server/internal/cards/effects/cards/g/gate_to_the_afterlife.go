@@ -32,7 +32,7 @@ func init() {
 		Name:         "Gate to the Afterlife",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, effects.Cmdr2S30NontokenCreatureYouControlDied,
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, effects.Cmdr2S30NontokenCreatureYouControlDied,
 				"Gate to the Afterlife — you gain 1 life, then you may draw a card; if you do, discard a card",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
@@ -46,7 +46,7 @@ func init() {
 						NoLabel:  "Decline",
 						Then:     effects.CelestusAnswer,
 					}.Apply(ctx)
-				}),
+				})),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:     "{2}, {T}, Sacrifice this artifact: Search your graveyard, hand, and/or library for a card named God-Pharaoh's Gift and put it onto the battlefield. If you search your library this way, shuffle. Activate only if there are six or more creature cards in your graveyard.",

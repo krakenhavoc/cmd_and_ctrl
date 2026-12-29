@@ -30,9 +30,9 @@ func init() {
 		PrintedKeywords: []string{"intimidate"},
 		Static:          []game.StaticAbility{grant},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, effects.ACreatureYouControlLeft,
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, effects.ACreatureYouControlLeft,
 				"Vela the Night-Clad — each opponent loses 1 life",
-				effects.Do(effects.EachOpponentLosesLife{N: 1})),
+				effects.Do(effects.EachOpponentLosesLife{N: 1}))),
 		},
 	})
 }

@@ -243,7 +243,7 @@ func B17LastKnownPowerOffBattlefield(g *game.Game, cardID uuid.UUID) int {
 // changeling counts and so does a creature that was a Zombie only
 // through a grant (Maskwood Nexus).
 func B17SelfOrZombieYouControlDied(ev game.Event, source *game.Card, g *game.Game) bool {
-	if CardDied(ev, source) {
+	if selfDiedAsCreature(ev, source, g) {
 		return true
 	}
 	if ev.CardID == source.InstanceID {
@@ -256,7 +256,7 @@ func B17SelfOrZombieYouControlDied(ev game.Event, source *game.Card, g *game.Gam
 // b17SelfOrAnotherCreatureDied is Cordial Vampire's condition: any
 // creature death at the table, its own included.
 func B17SelfOrAnotherCreatureDied(ev game.Event, source *game.Card, g *game.Game) bool {
-	if CardDied(ev, source) {
+	if selfDiedAsCreature(ev, source, g) {
 		return true
 	}
 	_, died := DiedCreature(ev, g)

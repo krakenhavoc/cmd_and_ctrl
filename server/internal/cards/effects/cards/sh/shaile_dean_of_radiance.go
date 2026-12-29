@@ -72,11 +72,11 @@ func init() {
 			},
 		}},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				dead, ok := effects.DiedCreature(ev, g)
 				return ok && effects.LeftUnderControlOf(ev, dead) == source.Controller &&
 					g.LastKnownCountersForEffect(ev.CardID)[game.CounterPlusOne] > 0
-			}, "Embrose, Dean of Shadow — draw a card", effects.Do(effects.DrawCards{N: 1})),
+			}, "Embrose, Dean of Shadow — draw a card", effects.Do(effects.DrawCards{N: 1}))),
 		},
 	})
 }

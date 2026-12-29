@@ -22,7 +22,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{Scry: 1},
 		Triggered: []game.TriggeredAbility{
-			effects.TriggerWithPurpose(effects.WheneverACreatureYouControlDies("Warteye Witch — scry 1", effects.Do(effects.Scry{N: 1})), game.Purpose{DeathPayoff: true}),
+			effects.WatchingCreaturesLeave(effects.TriggerWithPurpose(effects.WheneverACreatureYouControlDies("Warteye Witch — scry 1", effects.Do(effects.Scry{N: 1})), game.Purpose{DeathPayoff: true})),
 		},
 	})
 }

@@ -25,12 +25,12 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"lifelink"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				dead, ok := effects.DiedCreature(ev, g)
 				return ok && dead.InstanceID != source.InstanceID &&
 					effects.LeftUnderControlOf(ev, dead) == source.Controller && effects.Msc17WasModified(g, dead.InstanceID)
 			}, "Ondu Knotmaster — put two +1/+1 counters on it",
-				effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 2})),
+				effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 2}))),
 		},
 	})
 	effects.Register(effects.Spec{

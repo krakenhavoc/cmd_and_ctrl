@@ -22,9 +22,9 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"menace"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, effects.S82Mom09NontokenKnightYouControlDied,
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, effects.S82Mom09NontokenKnightYouControlDied,
 				"Locthwain Lancer — each opponent loses 1 life and you draw a card",
-				effects.Do(effects.EachOpponentLosesLife{N: 1}, effects.DrawCards{N: 1})),
+				effects.Do(effects.EachOpponentLosesLife{N: 1}, effects.DrawCards{N: 1}))),
 		},
 	})
 }

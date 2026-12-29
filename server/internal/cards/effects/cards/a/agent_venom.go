@@ -28,10 +28,10 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "menace"},
 		Triggered: []game.TriggeredAbility{
-			effects.TriggerWithPurpose(effects.On(game.EventLTB, effects.SifterOfSkullsCondition,
+			effects.WatchingCreaturesLeave(effects.TriggerWithPurpose(effects.On(game.EventLTB, effects.SifterOfSkullsCondition,
 				"Agent Venom — you draw a card and lose 1 life",
 				effects.Do(effects.DrawCards{N: 1}, effects.GainLife{Amount: -1})),
-				game.Purpose{Draws: 1, DeathPayoff: true, DeathPayoffOthersOnly: true}),
+				game.Purpose{Draws: 1, DeathPayoff: true, DeathPayoffOthersOnly: true})),
 		},
 	})
 }

@@ -22,10 +22,10 @@ func init() {
 		Name:         "Golgari Germination",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				dead, ok := effects.DiedCreature(ev, g)
 				return ok && effects.LeftUnderControlOf(ev, dead) == source.Controller && !effects.IsToken(dead)
-			}, "Golgari Germination — create a 1/1 green Saproling", effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 green Saproling"), N: 1})),
+			}, "Golgari Germination — create a 1/1 green Saproling", effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 green Saproling"), N: 1}))),
 		},
 	})
 }

@@ -27,10 +27,10 @@ func init() {
 			Effect:  effects.SheoldredReanimate,
 		}},
 		Triggered: []game.TriggeredAbility{
-			effects.Optional(effects.On(game.EventLTB, func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.Optional(effects.On(game.EventLTB, func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
 				_, died := effects.DiedCreature(ev, g)
 				return died
-			}, "Salvaging Station — untap", effects.B33UntapSelf), "Salvaging Station — untap it?"),
+			}, "Salvaging Station — untap", effects.B33UntapSelf), "Salvaging Station — untap it?")),
 		},
 	})
 }

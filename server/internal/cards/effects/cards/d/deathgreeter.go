@@ -26,7 +26,7 @@ func init() {
 		Name:         "Deathgreeter",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, effects.AnotherCreatureDied, "Deathgreeter — you may gain 1 life", deathgreeterMayGain),
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, effects.AnotherCreatureDied, "Deathgreeter — you may gain 1 life", deathgreeterMayGain)),
 		},
 	})
 }

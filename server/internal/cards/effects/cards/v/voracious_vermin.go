@@ -29,8 +29,8 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Voracious Vermin — create a 1/1 black Rat creature token with \"This token can't block.\"",
 				effects.Do(effects.CreateToken{Template: effects.CantBlockRatToken(), N: 1})),
-			effects.On(game.EventLTB, effects.AllOf(effects.AnotherCreatureDied, effects.ACreatureYouControlDied),
-				"Voracious Vermin — put a +1/+1 counter on it", effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1})),
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, effects.AllOf(effects.AnotherCreatureDied, effects.ACreatureYouControlDied),
+				"Voracious Vermin — put a +1/+1 counter on it", effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1}))),
 		},
 	})
 }

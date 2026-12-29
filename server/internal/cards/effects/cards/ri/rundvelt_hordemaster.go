@@ -34,10 +34,10 @@ func init() {
 			effects.TribalAnthem(effects.TribeFilter{Tribes: []string{"Goblin"}, Others: true, YoursOnly: true}, 1, 1),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				return effects.CardDied(ev, source) || effects.B25AnotherGoblinYouControlDied(ev, source, g)
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+				return effects.ThisDiedAsCreature(ev, source, game.Characteristic{}, g) || effects.B25AnotherGoblinYouControlDied(ev, source, g)
 			}, "Rundvelt Hordemaster — exile the top card of your library; if it's a Goblin creature card, you may cast it until the end of your next turn",
-				rundveltHordemasterExile),
+				rundveltHordemasterExile)),
 		},
 	})
 }

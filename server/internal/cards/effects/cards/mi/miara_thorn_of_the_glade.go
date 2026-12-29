@@ -24,7 +24,7 @@ func init() {
 		Name:         "Miara, Thorn of the Glade",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.S82OldB074ElfYouControlDied(ev, source, g)
 			}, "Miara, Thorn of the Glade — you may pay {1} and 1 life; if you do, draw a card",
 				func(g *game.Game, item *game.StackItem) error {
@@ -35,7 +35,7 @@ func init() {
 						Question: "Miara — pay {1} and 1 life to draw a card?",
 						Then:     miaraPaid,
 					}.Apply(effects.NewContext(g, item))
-				}),
+				})),
 		},
 	})
 }

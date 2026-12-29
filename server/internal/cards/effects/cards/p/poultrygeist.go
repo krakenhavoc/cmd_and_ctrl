@@ -26,13 +26,13 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.Optional(effects.On(game.EventLTB, func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.Optional(effects.On(game.EventLTB, func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
 				_, died := effects.DiedCreature(ev, g)
 				return died
 			}, "Poultrygeist — you may roll a six-sided die: on a 1 sacrifice this creature, otherwise a +1/+1 counter",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.RollDice{Sides: 6, N: 1, Then: poultrygeistRolled}.Apply(effects.NewContext(g, item))
-				}), "Poultrygeist — roll a six-sided die?"),
+				}), "Poultrygeist — roll a six-sided die?")),
 		},
 	})
 }

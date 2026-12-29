@@ -25,9 +25,9 @@ func init() {
 		Name:         "Slimefoot, the Stowaway",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.TriggerWithPurpose(effects.On(game.EventLTB, gapB101SaprolingYouControlDied,
+			effects.WatchingCreaturesLeave(effects.TriggerWithPurpose(effects.On(game.EventLTB, gapB101SaprolingYouControlDied,
 				"Slimefoot, the Stowaway — 1 damage to each opponent; gain 1 life",
-				effects.Do(effects.DamageEachOpponent{N: 1}, effects.GainLife{Amount: 1})), game.Purpose{DeathPayoff: true}),
+				effects.Do(effects.DamageEachOpponent{N: 1}, effects.GainLife{Amount: 1})), game.Purpose{DeathPayoff: true})),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{4}: Create a 1/1 green Saproling creature token.",

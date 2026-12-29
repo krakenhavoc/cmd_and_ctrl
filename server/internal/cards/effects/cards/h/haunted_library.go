@@ -23,7 +23,7 @@ func init() {
 		Name:         "Haunted Library",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B18OpponentsCreatureDied(ev, source, g)
 			}, "Haunted Library — you may pay {1} to create a 1/1 white Spirit with flying",
 				func(g *game.Game, item *game.StackItem) error {
@@ -33,7 +33,7 @@ func init() {
 						Question: "Haunted Library — pay {1} to create a 1/1 white Spirit creature token with flying?",
 						Then:     hauntedLibraryPaid,
 					}.Apply(effects.NewContext(g, item))
-				}),
+				})),
 		},
 	})
 }

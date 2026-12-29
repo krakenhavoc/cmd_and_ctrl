@@ -30,9 +30,9 @@ func init() {
 		Completeness:    CompletenessFull,
 		PrintedKeywords: []string{game.KeywordDevoid},
 		Triggered: []game.TriggeredAbility{
-			TriggerWithPurpose(On(game.EventLTB, SifterOfSkullsCondition,
+			TriggerWithPurpose(WatchingCreaturesLeave(On(game.EventLTB, SifterOfSkullsCondition,
 				"Sifter of Skulls — create a 1/1 colorless Eldrazi Scion",
-				Do(CreateToken{Template: B28EldraziScionToken(), N: 1})),
+				Do(CreateToken{Template: B28EldraziScionToken(), N: 1}))),
 				game.Purpose{DeathPayoff: true, Tokens: 1}),
 		},
 	})

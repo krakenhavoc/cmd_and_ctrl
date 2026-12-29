@@ -37,8 +37,10 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{{
 			Watches: []game.EventKind{game.EventLTB},
+			// #10050: only a creature dies (CR 700.4).
+			LeaveWatch: game.LeaveWatch{Creature: true},
 			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				return effects.CardDied(ev, source) || effects.B25AnotherGoblinYouControlDied(ev, source, g)
+				return effects.ThisDiedAsCreature(ev, source, game.Characteristic{}, g) || effects.B25AnotherGoblinYouControlDied(ev, source, g)
 			},
 			Targets: effects.TargetAny(),
 			Purpose: effects.ForTargets(effects.DamageToTarget(0, 1)),

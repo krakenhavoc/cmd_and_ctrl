@@ -41,9 +41,9 @@ func init() {
 		Name:         "Jerren, Corrupted Bishop",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WithOwnEntry(effects.OnAny([]game.EventKind{game.EventETB, game.EventLTB}, jerrenEntersOrAnotherHumanDied,
+			effects.WatchingCreaturesLeave(effects.WithOwnEntry(effects.OnAny([]game.EventKind{game.EventETB, game.EventLTB}, jerrenEntersOrAnotherHumanDied,
 				"Jerren — you lose 1 life and create a 1/1 white Human creature token",
-				effects.Do(effects.GainLife{Amount: -1}, effects.CreateToken{Template: effects.TokenCard("1/1 white Human"), N: 1}))),
+				effects.Do(effects.GainLife{Amount: -1}, effects.CreateToken{Template: effects.TokenCard("1/1 white Human"), N: 1})))),
 			effects.On(game.EventBeginEndStep, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
 				return effects.ByYou(ev, source, lki, g) && jerrenHasExactly13Life(g, source.Controller)
 			}, "Jerren — you may pay {4}{B}{B}; if you do, transform Jerren", jerrenEndStep),

@@ -28,8 +28,8 @@ func init() {
 		Name:         "Lightning Coils",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, effects.OldB607NontokenCreatureYouControlDied,
-				"Lightning Coils — put a charge counter on this artifact", effects.B33PutChargeCounterOnSelf),
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, effects.OldB607NontokenCreatureYouControlDied,
+				"Lightning Coils — put a charge counter on this artifact", effects.B33PutChargeCounterOnSelf)),
 			effects.OldB607CoilsUpkeep("Lightning Coils — remove all charge counters and create that many 3/1 red Elemental creature tokens with haste; exile them at the beginning of the next end step"),
 		},
 	})

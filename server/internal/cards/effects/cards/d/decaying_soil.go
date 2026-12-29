@@ -32,7 +32,7 @@ func init() {
 		Grants: []effects.AbilityGrant{{
 			Key: key,
 			Triggered: []game.TriggeredAbility{
-				effects.On(game.EventLTB, effects.OldD012YourNontokenCreatureDied, "Decaying Soil — you may pay {1}; return that card to your hand", effects.OldD012DecayingSoilReturn),
+				effects.WatchingCreaturesLeave(effects.On(game.EventLTB, effects.OldD012YourNontokenCreatureDied, "Decaying Soil — you may pay {1}; return that card to your hand", effects.OldD012DecayingSoilReturn)),
 			},
 			Text: text,
 		}},

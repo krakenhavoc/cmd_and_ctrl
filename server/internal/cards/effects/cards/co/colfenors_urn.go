@@ -32,11 +32,11 @@ func init() {
 		Name:         "Colfenor's Urn",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Optional(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.Optional(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				c, ok := effects.DiedCreature(ev, g)
 				return ok && c.Owner == source.Controller && effects.B29LastKnownToughnessOffBattlefield(g, ev.CardID) >= 4
 			}, "Colfenor's Urn — you may exile the creature", colfenorsUrnExile),
-				"Colfenor's Urn — exile that creature?"),
+				"Colfenor's Urn — exile that creature?")),
 			effects.On(game.EventBeginEndStep, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B15EndStepBegan(ev) && len(g.ExiledWithForEffect(game.ObjectRefOf(*source))) >= 3
 			}, "Colfenor's Urn — if three or more cards have been exiled with it, sacrifice it and return those cards to the battlefield under their owners' control",
