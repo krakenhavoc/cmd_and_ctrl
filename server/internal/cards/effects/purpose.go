@@ -200,7 +200,9 @@ import (
 //     naming a letter outside WUBRG (#6724), SubtypeDrain anywhere but
 //     the card or beside DevotionDrain or LoseLifeEachOpponentX (#8385),
 //     EachPlayerLosesLifeShare
-//     anywhere but the card or below 2 (#8333), WinsGame anywhere but
+//     anywhere but the card or below 2 (#8333), DamageEachPlayer
+//     anywhere but inside FaceUp or below 0, DoublesTurnedFaceUpTriggers
+//     anywhere but the card (#10078), WinsGame anywhere but
 //     the card, of an unknown kind or without what its kind counts
 //     (#8277), a DamageBonus anywhere
 //     but the card, adding nothing or naming a letter outside WUBRG
@@ -818,6 +820,12 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	}
 	if n := p.EachPlayerLosesLifeShare; n != 0 && (slot != PurposeOnCard || n < 2) {
 		fail("sets EachPlayerLosesLifeShare off the card or below 2 — it is a permanent's enters loss of 1/N of each player's life (#8333)")
+	}
+	if n := p.DamageEachPlayer; n != 0 && (slot != PurposeOnFaceUp || n < 0) {
+		fail("sets DamageEachPlayer outside Purpose.FaceUp or below 0 — it is a turned-face-up trigger's damage to each player (#10078)")
+	}
+	if p.DoublesTurnedFaceUpTriggers && slot != PurposeOnCard {
+		fail("sets DoublesTurnedFaceUpTriggers off the card — it is a permanent's static (#10078)")
 	}
 	if w := p.WinsGame; w != nil {
 		if slot != PurposeOnCard {
