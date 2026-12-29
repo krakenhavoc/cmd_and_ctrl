@@ -895,6 +895,9 @@ export interface GameView {
   // ADR 0193 (CR 732.2): the loop a player is recording, has recorded or
   // has proposed. Table-wide and identical for every seat.
   loop_recording?: LoopRecordingView;
+  // ADR 0253 (#10139): a loop the server noticed by itself after three
+  // identical iterations. Table-wide and identical for every seat.
+  loop_cycle?: LoopCycleView;
   // ADR 0057 (#749): the result of an ended game — who won, or a draw,
   // and why. Absent while the game is active and for a table an admin
   // closed with no result. An effect win ends the game with the other
@@ -998,6 +1001,26 @@ export interface LoopRecordingView {
   count?: number;
   end?: LoopPointView;
   shortened_by?: string;
+  // ADR 0253: the server armed this recording itself because it noticed
+  // an optional loop; it closes on its own when the loop comes round.
+  auto?: boolean;
+}
+
+// ADR 0253 (#10139): GameView.loop_cycle, a loop the server noticed.
+// Mirrors `protocol.LoopCycleView`.
+export interface LoopCycleView {
+  // "mandatory": nobody has a choice in it. "optional": a player keeps
+  // choosing to go on.
+  kind: "mandatory" | "optional";
+  // "draw": mandatory and going nowhere; if it comes round once more the
+  // game is a draw (CR 104.4b). "runs": mandatory and it ends; every seat
+  // passes through it. "proposal": optional; the controller's shortcut
+  // recording is open (ADR 0193). "noted": optional, a bot's.
+  outcome: "draw" | "runs" | "proposal" | "noted";
+  controller?: string;
+  name?: string;
+  iterations: number;
+  net?: string;
 }
 
 // Before step `step` (0-based) of iteration `iteration` (1-based).

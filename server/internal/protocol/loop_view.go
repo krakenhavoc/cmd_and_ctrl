@@ -43,6 +43,10 @@ type LoopRecordingView struct {
 	// Iteration is the recorded steps, once the recording closed: what
 	// the recorder's propose modal lists.
 	Iteration []LoopStepView `json:"iteration,omitempty"`
+	// Auto marks a recording the server armed itself because it noticed
+	// an optional loop (ADR 0253): it closes on its own, and the client
+	// opens the proposal when it is ready.
+	Auto bool `json:"auto,omitempty"`
 }
 
 // LoopPointView is a place in a proposed sequence: before step `step`
@@ -87,6 +91,7 @@ func viewOfLoopRecording(g *game.Game) *LoopRecordingView {
 		Name:          r.Name(),
 		Stopping:      r.StopAtPriority,
 		MaxIterations: game.MaxLoopShortcutIterations,
+		Auto:          r.Auto,
 	}
 	if r.Status != game.LoopStatusRecording && r.Status != game.LoopStatusArmed {
 		v.Net = g.LoopNetTextLocked(r, 1)
@@ -126,4 +131,40 @@ func loopStepViews(r *game.LoopRecording) []LoopStepView {
 		out[i] = LoopStepView{Actor: uuidStringOrEmpty(s.Actor), Label: s.Label}
 	}
 	return out
+}
+
+// LoopCycleView is GameView.loop_cycle: a loop the server noticed by
+// itself (ADR 0253, #10139). Public and identical for every seat, like
+// the stack it was read from.
+type LoopCycleView struct {
+	// Kind is "mandatory" (no player has a choice in it) or "optional".
+	Kind string `json:"kind"`
+	// Outcome is "draw" (a mandatory loop going nowhere: the game is a
+	// draw if it comes round once more, CR 104.4b), "runs" (a mandatory
+	// loop that ends: every seat passes through it), "proposal" (an
+	// optional loop: the controller's shortcut recording is open) or
+	// "noted" (an optional loop a bot seat controls).
+	Outcome    string `json:"outcome"`
+	Controller string `json:"controller,omitempty"`
+	Name       string `json:"name,omitempty"`
+	Iterations int    `json:"iterations"`
+	// Net is one iteration's change ("Ann: life -1; Luke: life +1").
+	Net string `json:"net,omitempty"`
+}
+
+// viewOfLoopCycle projects the detected loop, or nil. Caller holds the
+// read lock ViewOfGame holds.
+func viewOfLoopCycle(g *game.Game) *LoopCycleView {
+	c := g.LoopCycleLocked()
+	if c == nil {
+		return nil
+	}
+	return &LoopCycleView{
+		Kind:       string(c.Kind),
+		Outcome:    string(c.Outcome),
+		Controller: uuidStringOrEmpty(c.Controller),
+		Name:       c.Name,
+		Iterations: c.Iterations,
+		Net:        g.LoopCycleNetTextLocked(c),
+	}
 }

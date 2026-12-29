@@ -149,6 +149,11 @@ func (g *Game) loopSuspectedLocked(key string) bool {
 	if g.loopReplaying {
 		return false
 	}
+	// ADR 0253: a mandatory loop the server saw will end runs through,
+	// with everyone passing; it is not a loop to stop.
+	if g.loopCycleRunningLocked() {
+		return false
+	}
 	return g.TurnTally.LoopRun[key] >= g.loopThresholdLocked()
 }
 
@@ -159,6 +164,12 @@ func (g *Game) loopSuspectedLocked(key string) bool {
 //
 // Caller must hold g.mu.
 func (g *Game) noteResolutionForLoopLocked(ev Event, key string) {
+	// ADR 0253: the cycle detector takes its beat first; it may end the
+	// game in CR 104.4b's draw.
+	g.noteLoopCycleLocked(ev)
+	if g.State != StateActive || g.loopCycleOwnsLocked() {
+		return
+	}
 	// #2450: a batch of triggers that is draining is not a loop.
 	// Measured before this resolution is counted, so a key that
 	// resolves at a new low starts its run again at one.
@@ -319,6 +330,15 @@ func (g *Game) grantLoopShortcutLocked(key string, at, iterations int) {
 //
 // Caller must hold g.mu.
 func (g *Game) notePlayerDecisionLocked() {
+	g.notePlayerDecisionAsLocked(loopBeatDecision)
+}
+
+// notePlayerDecisionAsLocked is notePlayerDecisionLocked with the beat
+// the cycle detector records for it (ADR 0253): loopBeatDecision for a
+// choice that makes a loop optional, loopBeatTarget for a target picked
+// for an ability, which does not. Caller must hold g.mu.
+func (g *Game) notePlayerDecisionAsLocked(beat string) {
+	g.noteLoopDecisionBeatLocked(beat)
 	g.TurnTally.LoopRun = nil
 	// #2450: the low is "since the last decision", and so is the
 	// activation whose run a draining batch leaves alone.
@@ -778,6 +798,7 @@ func (g *Game) loopControllersLocked(ctrl uuid.UUID) []uuid.UUID {
 // is somebody's choice standing in the loop, so the chain of repeated
 // positions starts again. Caller must hold g.mu.
 func (g *Game) noteLoopAutoAnswerLocked() {
+	g.noteLoopDecisionBeatLocked(loopBeatAuto)
 	g.TurnTally.LoopRepeat = nil
 }
 

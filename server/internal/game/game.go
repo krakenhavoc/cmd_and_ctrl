@@ -585,6 +585,17 @@ type Game struct {
 	// by Clone, RestoreFrom and the snapshot. See loop_recording.go.
 	LoopRecording *LoopRecording
 
+	// LoopCycle is a loop the server noticed by itself (ADR 0253,
+	// #10139): mandatory or optional, and what is being done about it.
+	// Nil when there is none. Plain data, carried by Clone, RestoreFrom
+	// and the snapshot. See loop_cycle.go.
+	LoopCycle *LoopCycle
+
+	// noLoopCycle turns the cycle detector off for one game: a test of
+	// ADR 0055's breaker alone sets it, as LoopThreshold lets a test
+	// trip the breaker early. Never set in production.
+	noLoopCycle bool
+
 	// loopReplaying is true while ws.Room replays an accepted loop
 	// proposal, under one hold of the room lock. The CR 732 breaker
 	// sits out while it is set (loopSuspectedLocked). Never true
