@@ -2235,6 +2235,15 @@ type ReplacementEffect struct {
 	// holds every catalog row to.
 	EntryOnly bool
 
+	// ReadsOnlySourceController marks a replacement whose AppliesTo,
+	// Replace and Controller read nothing of their source but who
+	// controls it (Strong, the Brutish Thespian's "You gain life rather
+	// than lose life from radiation", #10099). The replacement pipeline
+	// never reads it. The trigger-order check does (markRulesLocked): a
+	// trigger that only puts +1/+1 counters on such a permanent doesn't
+	// change what the replacement does, so it isn't a rules change.
+	ReadsOnlySourceController bool
+
 	// RowLabel is the replacement's wording on the art tile's ◆ chip
 	// ("Enters tapped."), in the Caveats tone: a sentence a player
 	// reads. Label stays the CR 616 prompt header and is only the chip's

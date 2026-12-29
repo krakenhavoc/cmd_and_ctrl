@@ -10870,3 +10870,46 @@ entering beside it isn't read as one it reacts to. `TestEntersRowsMatchOnlyTheir
 
 **Back-out.** Putting the closures back on the five Curses and Octomancer, and dropping `OwnEntry` from Vengeful
 Ancestor, brings the prompts back.
+
+## Amendment 2026-12-29 (hundred and thirty-fifth) — Kari Zev's Ragavan, Strong's enrage, Mirko's return and Purestrain Genestealer's counter declare their steps (#10099) · Accepted · S75
+
+trig158's trigger-order audit (seeds 158000–158403) found four rows that asked "can't compare" where the order can't
+matter. Each is now a `Do` step with a declared footprint, and four seams are extended for them.
+
+1. **`FootprintStep.TokenAttackPick`** on a `FootprintCreateToken` step: the tokens enter tapped and attacking what
+   their creator chooses as the item resolves (CR 508.4). It is read as `attackPick`, as Satya's
+   `FootprintCreateTokenCopyOfTarget` is (#9067): an item that shows its controller something first, or could add a
+   thing to attack, keeps the batch asking. `effects.TappedAttackingTokensExiledAtEndOfCombat` declares it, with a
+   `FootprintScheduleForObject` for the end-of-combat exile. Kari Zev, Skyship Raider uses it.
+2. **Counter-blind permanents.** `ReplacementEffect.ReadsOnlySourceController` marks a replacement that reads nothing
+   of its source but who controls it. An item whose every step puts +1/+1 counters on permanents or counters on a
+   player (`plusCountersOnly`) doesn't make a rules change by writing a permanent whose only rules are such
+   replacements (`counterBlindLocked`). Strong, the Brutish Thespian's "gain life rather than lose life from
+   radiation" sets it, and `YouGetRadCounters` declares `FootprintPlayerCounter` (rad counters do nothing until their
+   owner's precombat main phase, CR 728.1). Any other write to Strong, a destroy or damage, is a rules change as before.
+3. **`FootprintReturnFromGraveyard` with a `Counter`**: each card enters with a counter of that kind
+   (`effects.ReturnTargetWithACounter`, Mirko, Obsessive Theorist's finality counter). A target clause described
+   relative to its source (`TargetSpec.RelativeToSource`, "power less than Mirko's") now reads the source through the
+   layers, since the comparison is made again as the item resolves (CR 608.2b).
+4. **`FootprintRemoveCounterFromSource` of +1/+1 counters**, refused unless the source survives losing them
+   (`plusCountersTakenSpareLocked`). `effects.MayRemoveAPlusOneCounterToSearchBasicLand` declares it, then
+   `FootprintMaySearchBasicLandTapped`, for Purestrain Genestealer.
+
+No snapshot, wire or closure-field change. Purestrain Genestealer's "yes" keeps its on-disk key
+(`confirm/purestrain-genestealer-remove-counter`), now registered in `effects`.
+
+### What still asks, on purpose
+
+- Mirko's "you may" beside the monarch's draw (the audit's own batch): the drawn card is what Mirko's controller knows
+  when deciding (#7821). Beside a Thrull it doesn't ask.
+- Kari Zev's Ragavan and Purestrain Genestealer beside a draw for their controller, for the same reason.
+- A Genestealer that would die once its counter is gone.
+- Purestrain Genestealer beside Hakbal (#8461), whose own row is still a closure.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_trig160_10099_test.go`: each row beside a trigger it can't affect doesn't
+  ask (all four fail on develop), with the board each order leaves; each has a case that still asks.
+- `effects/tests/ex/footprint_conformance_trig160_test.go`: the four steps.
+
+**Back-out.** Restoring the four closures and the flag brings the prompts back.

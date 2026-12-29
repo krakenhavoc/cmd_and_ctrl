@@ -130,6 +130,17 @@ func (g *Game) returningCardRestInertLocked(c Card) (counters, ok bool) {
 //
 // Caller must hold g.mu.
 func (g *Game) addReturnFromGraveyardStepLocked(a *triggerAccess, targets []uuid.UUID) bool {
+	return g.addReturnFromGraveyardWithCounterLocked(a, targets, "")
+}
+
+// addReturnFromGraveyardWithCounterLocked is addReturnFromGraveyardStepLocked
+// for a step whose cards enter with a counter of the kind named (Mirko,
+// Obsessive Theorist's finality counter, #10099): each card that returns
+// carries counters as it enters, read as a card that enters with its own
+// counters is.
+//
+// Caller must hold g.mu.
+func (g *Game) addReturnFromGraveyardWithCounterLocked(a *triggerAccess, targets []uuid.UUID, counter string) bool {
 	seen := map[uuid.UUID]bool{}
 	legends := map[string]bool{}
 	entered := false
@@ -158,7 +169,7 @@ func (g *Game) addReturnFromGraveyardStepLocked(a *triggerAccess, targets []uuid
 			return false
 		}
 		legends[c.Name] = true
-		if withCounters || c.IsPlaneswalker() {
+		if withCounters || counter != "" || c.IsPlaneswalker() {
 			// It enters as a new object (CR 400.7) with counters of its
 			// own, as addReturnExiledStepLocked reads a planeswalker.
 			a.countersOn[id] = true

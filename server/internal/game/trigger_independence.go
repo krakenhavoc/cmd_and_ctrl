@@ -288,7 +288,9 @@ const (
 	// #8089). The card leaves its owner's graveyard, so the step touches
 	// that player's cards, and its entry is read as a flicker's return is
 	// (returningCardInertLocked): a card that brings anything another
-	// item can feel leaves the item undescribed.
+	// item can feel leaves the item undescribed. A Counter names a
+	// counter each card enters with (Mirko, Obsessive Theorist's
+	// finality counter, #10099).
 	FootprintReturnFromGraveyard FootprintKind = "return_from_graveyard"
 	// FootprintScheduleForEventCard: one delayed trigger is created
 	// naming the card the item's triggering EventLTB moved, if that card
@@ -612,7 +614,11 @@ const (
 	// removed from the item's source, if it is still on the battlefield
 	// (Arixmethes, Slumbering Isle's "you may remove a slumber counter
 	// from it", #8616). The source is read and its counters written.
-	// Refused for a counter with a rule of its own (inertCounterKind).
+	// Refused for a counter with a rule of its own (inertCounterKind),
+	// but for -1/-1 counters and +1/+1 counters (Purestrain Genestealer's
+	// "you may remove a +1/+1 counter from it", #10099): taking a +1/+1
+	// counter lowers the source's power and toughness by N, so it is
+	// refused unless the source would survive that (plusCountersTakenSpareLocked).
 	// Taking the last one of the kind can switch a static of the source's
 	// (StaticAbility.WhileOwnCounter), so a batch whose items could take
 	// it between them keeps asking (lastCounterTakenLocked).
@@ -1011,7 +1017,8 @@ type FootprintStep struct {
 	Kind FootprintKind
 	N    int
 	// Counter is the counter kind of a FootprintCounterOnSource or
-	// FootprintCounterOnEachSubtype step.
+	// FootprintCounterOnEachSubtype step, and the one each card of a
+	// FootprintReturnFromGraveyard step enters with (#10099).
 	Counter string
 	// Keywords are what a FootprintKeywordsOnYourCreatures step grants.
 	// On a FootprintGrantTargets step they mark one that gives its target
@@ -1135,6 +1142,13 @@ type FootprintStep struct {
 	// controller (Combat Calligrapher's "that attacking player creates",
 	// #8537).
 	TokenForAttacker bool
+	// TokenAttackPick marks a FootprintCreateToken step whose tokens enter
+	// tapped and attacking what their creator, the item's controller,
+	// chooses as it resolves (CR 508.4: Kari Zev, Skyship Raider's Ragavan,
+	// #10099). The choice is read as attackPick, as
+	// FootprintCreateTokenCopyOfTarget's is, and the tokens join the
+	// attacking creatures.
+	TokenAttackPick bool
 	// Paid is what a FootprintPayEnergy step does once the energy is paid:
 	// its "if you do".
 	Paid []FootprintStep
@@ -1360,6 +1374,11 @@ type triggerAccess struct {
 	// for a reactor that sees only damage its own object deals
 	// (DamageWatch.BySelf, trig151).
 	damageDealers map[uuid.UUID]bool
+	// plusCountersOnly is set on an item whose every step puts +1/+1
+	// counters on permanents (plusCounterSteps) or counters on a player:
+	// the only change it makes to any object is +1/+1 counters
+	// (markRulesLocked, #10099).
+	plusCountersOnly bool
 	// gains lists, by player, the amount of each life gain the item's
 	// FootprintGainLife steps make, one per gain event, -1 for an amount
 	// read off another object (#8553).
@@ -1710,6 +1729,20 @@ type triggerAccess struct {
 // spared.
 //
 // Caller must hold g.mu.
+// plusCountersTakenSpareLocked reports a source that can lose n +1/+1
+// counters and live (#10099): one off the battlefield, which loses none,
+// or one whose toughness stays above its damage once they are gone, as
+// for n -1/-1 counters (minusCountersSpareLocked). A source with fewer
+// than n loses what it has, which is less.
+//
+// Caller must hold g.mu.
+func (g *Game) plusCountersTakenSpareLocked(id uuid.UUID, n int) bool {
+	if z := g.findCardZoneLocked(id); z == nil || z.Kind != ZoneBattlefield {
+		return true
+	}
+	return g.minusCountersSpareLocked(id, n)
+}
+
 func (g *Game) minusCountersSpareLocked(id uuid.UUID, n int) bool {
 	c, ok := g.LookupCardForEffect(id)
 	if !ok {
@@ -3610,6 +3643,16 @@ func (g *Game) triggerAccessLocked(t *StackItem) (triggerAccess, bool) {
 		// CR 608.2b: a target's legality is read through the layers.
 		a.traitReads = true
 	}
+	if row.Targets != nil && len(row.Targets.RelativeToSource) > 0 {
+		// A clause described relative to its source ("with power less
+		// than Mirko's", #10099) is checked again against the source's
+		// effective power and toughness as the item resolves (CR 608.2b),
+		// last-known once it has left: the source is read through the
+		// layers, so a counter or pump on it ties.
+		a.reads[t.SourceCardID] = true
+		a.charReads = true
+		a.boardReads = a.boardReads || g.boardChangesTypesLocked()
+	}
 	for i, s := range footprint {
 		// The outermost "if" is the row's first step, and the one its
 		// declared condition answers for.
@@ -3618,6 +3661,7 @@ func (g *Game) triggerAccessLocked(t *StackItem) (triggerAccess, bool) {
 			return triggerAccess{}, false
 		}
 	}
+	a.plusCountersOnly = plusCountersOnlyFootprint(footprint)
 	g.markRulesLocked(&a)
 	a.steps = append(g.settledCastStepsLocked(t, footprint), a.folded...)
 	if a.readAs != nil && len(footprint) == 1 {
@@ -4190,9 +4234,13 @@ func stepsNameObject(steps []FootprintStep) bool {
 // abilities shape the rules the other items resolve under, and
 // pumpRules for one whose only change to such an object is a pump. It
 // then counts every pumped object as written.
+//
+// A permanent whose rules can't see a +1/+1 counter (counterBlindLocked) is
+// not a rules change for an item that only puts +1/+1 counters on objects
+// (#10099: Strong, the Brutish Thespian's own enrage counters).
 func (g *Game) markRulesLocked(a *triggerAccess) {
 	for id := range a.writes {
-		if id != a.returned && !a.diesMoves.returned[id] && !g.objectInertLocked(id) {
+		if id != a.returned && !a.diesMoves.returned[id] && !g.objectInertLocked(id) && !(a.plusCountersOnly && g.counterBlindLocked(id)) {
 			a.rules = true
 		}
 	}
@@ -4994,7 +5042,7 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 	case FootprintReturnSourceFromGraveyard:
 		return g.addReturnSourceFromGraveyardStepLocked(a, t, s)
 	case FootprintReturnFromGraveyard:
-		return g.addReturnFromGraveyardStepLocked(a, targets)
+		return g.addReturnFromGraveyardWithCounterLocked(a, targets, s.Counter)
 	case FootprintScheduleForEventCard:
 		// The card the triggering exit moved. No exit, or one that names
 		// no card: refused. Whether it is still in a graveyard is read as
@@ -5255,8 +5303,23 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 				creator = p.ID
 			}
 		}
+		if s.TokenAttackPick {
+			// What they attack is chosen as the item resolves (#10099), as
+			// for FootprintCreateTokenCopyOfTarget (#9067): another item
+			// that could add a thing to attack, or show the creator
+			// something first, keeps the batch asking.
+			if s.TokenAttacking || s.TokenForAttacker {
+				return false
+			}
+			a.attackPick = true
+			for _, ref := range g.AttackTargetsForEffect(you) {
+				if ref.Kind != AttackTargetPlayer {
+					a.reads[ref.ID] = true
+				}
+			}
+		}
 		a.entries = append(a.entries, footprintEntry{controller: creator, nonland: s.TokenNonland, typeLine: s.TokenTypeLine, changeling: s.TokenChangeling, name: s.TokenName,
-			token: true, power: s.TokenPower, powerKnown: s.TokenPowerKnown, untapped: s.TokenUntapped, attacking: s.TokenAttacking, noManaCost: s.TokenNoManaCost,
+			token: true, power: s.TokenPower, powerKnown: s.TokenPowerKnown, untapped: s.TokenUntapped, attacking: s.TokenAttacking || s.TokenAttackPick, noManaCost: s.TokenNoManaCost,
 			keywordsKnown: !s.TokenManual, keywords: s.TokenKeywords, manaValue: s.TokenManaValue, manaValueKnown: s.TokenManaValueKnown})
 		a.tokenStep = true
 		a.emit(EventTokenCreated, EventETB, EventZoneMove)
@@ -5281,7 +5344,10 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		a.countersOn[t.SourceCardID] = true
 		a.emit(EventCounterPlaced)
 	case FootprintRemoveCounterFromSource:
-		if s.N <= 0 || (!inertCounterKind(s.Counter) && s.Counter != CounterMinusOne) {
+		if s.N <= 0 || (!inertCounterKind(s.Counter) && s.Counter != CounterMinusOne && s.Counter != CounterPlusOne) {
+			return false
+		}
+		if s.Counter == CounterPlusOne && !g.plusCountersTakenSpareLocked(t.SourceCardID, s.N) {
 			return false
 		}
 		a.reads[t.SourceCardID] = true
@@ -5832,6 +5898,49 @@ func tokenRowOnlyOwnDeath(r *TriggeredAbility) bool {
 // reactorLocked sets it aside: the object has made that entry, and no
 // described step puts it onto the battlefield again (#7836).
 func (g *Game) objectInertLocked(id uuid.UUID) bool {
+	return g.objectInertSkippingLocked(id, nil)
+}
+
+// plusCountersOnlyFootprint reports a footprint whose every step puts
+// +1/+1 counters on permanents (plusCounterSteps) or counters on its
+// controller (FootprintPlayerCounter, never poison): the only change it
+// makes to an object is +1/+1 counters.
+func plusCountersOnlyFootprint(steps []FootprintStep) bool {
+	for _, s := range steps {
+		switch {
+		case plusCounterSteps[s.Kind] && s.Counter == CounterPlusOne && s.N > 0:
+		case s.Kind == FootprintPlayerCounter && s.Counter != CounterPoison:
+		default:
+			return false
+		}
+	}
+	return len(steps) > 0
+}
+
+// counterBlindLocked reports a permanent that objectInertLocked would call
+// inert once its replacements that read only their source's controller
+// (ReplacementEffect.ReadsOnlySourceController, #10099) are set aside:
+// none of its rules can see a +1/+1 counter put on it. Its triggers are
+// reactors, read apart (a counter being put is EventCounterPlaced).
+//
+// Caller must hold g.mu.
+func (g *Game) counterBlindLocked(id uuid.UUID) bool {
+	return g.objectInertSkippingLocked(id, func(r *ReplacementEffect) bool { return r.ReadsOnlySourceController })
+}
+
+// CounterBlindForTest reports counterBlindLocked for a test outside the
+// package.
+func (g *Game) CounterBlindForTest(id uuid.UUID) bool {
+	var out bool
+	g.WithWriteLock(func() { out = g.counterBlindLocked(id) })
+	return out
+}
+
+// objectInertSkippingLocked is objectInertLocked with the replacements
+// skip names set aside while the object is on the battlefield.
+//
+// Caller must hold g.mu.
+func (g *Game) objectInertSkippingLocked(id uuid.UUID, skip func(*ReplacementEffect) bool) bool {
 	c, ok := g.LookupCardForEffect(id)
 	if !ok || Unimplemented(c) || c.AttachedTo.ID != uuid.Nil {
 		return false
@@ -5843,7 +5952,7 @@ func (g *Game) objectInertLocked(id uuid.UUID) bool {
 	if d == nil {
 		return true
 	}
-	if g.Battlefield != nil && g.Battlefield.Contains(id) && len(d.Replacements) > 0 && allEntryOnly(d.Replacements) {
+	if g.Battlefield != nil && g.Battlefield.Contains(id) && len(d.Replacements) > 0 && allEntryOnlyOr(d.Replacements, skip) {
 		rest := *d
 		rest.Replacements = nil
 		d = &rest
@@ -5918,6 +6027,20 @@ func allReachOnlyTheirSource(sts []StaticAbility) bool {
 func allEntryOnly(rs []ReplacementEffect) bool {
 	for i := range rs {
 		if !rs[i].EntryOnly {
+			return false
+		}
+	}
+	return true
+}
+
+// allEntryOnlyOr is allEntryOnly that also lets through each replacement
+// skip names (nil names none).
+func allEntryOnlyOr(rs []ReplacementEffect, skip func(*ReplacementEffect) bool) bool {
+	if skip == nil {
+		return allEntryOnly(rs)
+	}
+	for i := range rs {
+		if !skip(&rs[i]) && !allEntryOnly(rs[i:i+1]) {
 			return false
 		}
 	}

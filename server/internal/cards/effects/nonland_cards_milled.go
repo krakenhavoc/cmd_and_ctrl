@@ -147,3 +147,10 @@ type YouGetRadCounters struct{ N int }
 func (s YouGetRadCounters) Apply(ctx *Context) error {
 	return PlayerGetsRadCounters(ctx.Game, ctx.Controller(), ctx.Controller(), s.N)
 }
+
+// Footprint: the controller gets N rad counters (#10099). They do nothing
+// until that player's next precombat main phase (CR 728.1), so no other
+// trigger in a batch can see them but by the counters being put.
+func (s YouGetRadCounters) Footprint() (game.FootprintStep, bool) {
+	return game.FootprintStep{Kind: game.FootprintPlayerCounter, N: s.N, Counter: game.CounterRad}, s.N > 0
+}
