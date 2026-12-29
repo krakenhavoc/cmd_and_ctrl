@@ -32,6 +32,14 @@ type GraveyardConfig struct {
 	// Chant at a library of 7). On in DefaultConfig; off in BaselineConfig
 	// and the arena's `heuristic-without:CastMillsKeepLibrary`.
 	CastMillsKeepLibrary bool
+	// CastRecurringMillsKeepLibrary, with CastMillsKeepLibrary, also holds
+	// a cast to the mills of the permanent's triggers that fire in each of
+	// the bot's turns (an upkeep or end-step row's Purpose.SelfMills), once
+	// for each turn the floor keeps (recurring_self_mill.go, #10127:
+	// Demonic Covenant at a library of 7 and of 12). On in DefaultConfig;
+	// off in BaselineConfig and the arena's
+	// `heuristic-without:CastRecurringMillsKeepLibrary`.
+	CastRecurringMillsKeepLibrary bool
 	// PutMillsKeepLibrary holds Winter, Cynical Opportunist's exile pick
 	// (exile_put.go) to the same floor: a set holding a permanent whose
 	// declared enters mill would leave the library under it is not exiled,
@@ -641,6 +649,8 @@ func graveyardDefaults(c *GraveyardConfig) {
 	c.MillsKeepLibrary = true
 	// #8375: and so does a cast whose enters trigger mills it.
 	c.CastMillsKeepLibrary = true
+	// #10127: with the mills it repeats each turn.
+	c.CastRecurringMillsKeepLibrary = true
 	// #8646: and so does a put of one onto the battlefield.
 	c.PutMillsKeepLibrary = true
 	// #6655: an enters trigger with nothing to return.
@@ -771,6 +781,7 @@ func graveyardBaseline(c *GraveyardConfig) {
 	c.GraveyardDrainFirst = false
 	c.MillsKeepLibrary = false
 	c.CastMillsKeepLibrary = false
+	c.CastRecurringMillsKeepLibrary = false
 	c.PutMillsKeepLibrary = false
 	c.ChargeIdleReturns = false
 	c.ChargeIdleReanimations = false

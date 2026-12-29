@@ -29,8 +29,8 @@ import (
 // sacrifice.
 //
 // The end-step row declares its token for the bot (#8070): one 5/5 flier
-// each end step. The mill and the sacrifice it may bring are not declared
-// there. For the trigger-order check it declares all three (#8617,
+// each end step, and its mill of two (#10127), which the bot's library
+// floor reads. The sacrifice it may bring is not declared there. For the trigger-order check it declares all three (#8617,
 // effects.CreateTokenThenMillMaySacrificeThis).
 //
 // No simplification.
@@ -50,8 +50,11 @@ func init() {
 					Template: effects.TokenCard("5/5 black Demon with flying"), Mill: 2, Then: demonicCovenantMill,
 				})),
 				// #8070: one 5/5 flier at each of its controller's end steps.
+				// #10127: and two cards milled off its controller's library
+				// each time, which a short library cannot spare.
 				game.Purpose{Fires: game.FiresYourEndStep, Tokens: 1, CreatureTokens: 1,
-					CreatureTokenPower: 5, CreatureTokenToughness: 5, CreatureTokenKeywords: "flying"}),
+					CreatureTokenPower: 5, CreatureTokenToughness: 5, CreatureTokenKeywords: "flying",
+					SelfMills: 2}),
 		},
 	})
 }
