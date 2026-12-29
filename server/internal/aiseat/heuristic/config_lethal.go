@@ -222,6 +222,13 @@ type LethalConfig struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-killwipefirst`.
 	KillWipeLast bool
+	// KillYieldsToWipe lets a kill line that leaves the game going give
+	// way to a castable wipe worth more than the kill, which the same
+	// mana can't also pay for (kill_yields_wipe.go, #10083: seed 3222002,
+	// a Y'shtola line killed a seat at 3 life over Farewell against 33
+	// power, and the bot died the next round). On in DefaultConfig; off
+	// in BaselineConfig and as `heuristic-without:KillYieldsToWipe`.
+	KillYieldsToWipe bool
 	// ForcedDrawKills counts, in a kill line, the life the draw punishers
 	// on the battlefield take from an opponent a cast makes draw
 	// (forced_draw_kill.go, #6610: Blood Pact at 4 life under Spiteful
@@ -721,6 +728,8 @@ func lethalDefaults(c *LethalConfig) {
 	c.OpensCommanderTrack = true
 	// #6610: a kill line's own wipe goes last.
 	c.KillWipeLast = true
+	// #10083: a kill that leaves the game going yields to a bigger wipe.
+	c.KillYieldsToWipe = true
 	// #6610: a forced draw's punishers, a blocked team's reflected
 	// damage, and the seat an attack-count trigger kills.
 	c.ForcedDrawKills = true
@@ -898,6 +907,7 @@ func lethalBaseline(c *LethalConfig) {
 	c.SweepAfterKillActivated = false
 	c.OpensCommanderTrack = false
 	c.KillWipeLast = false
+	c.KillYieldsToWipe = false
 	c.ForcedDrawKills = false
 	c.SpellKillFirst = false
 	c.ReflectedDamageKills = false
