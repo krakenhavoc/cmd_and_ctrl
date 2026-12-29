@@ -479,6 +479,15 @@ type HandConfig struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-keepflood`.
 	KeepFloodNeedsCast bool
+	// KeepMidNeedsCast checks a hand between the KeepMinLands floor and
+	// the KeepMaxLands ceiling (three or four lands in a seven) for a
+	// spell its lands' colours cast at mana value keepFloodTurn or less
+	// (mulligan_mid_cast.go, #9929). A hand without one (four Forests,
+	// two five-drops and Ghalta) is mulliganed when the mulligan is
+	// free, and kept as before when it would cost a card. Off keeps it on
+	// its land count; the baseline and the arena's
+	// `heuristic-without:KeepMidNeedsCast`.
+	KeepMidNeedsCast bool
 	// KeepNeedsColour mulligans a hand in the land range whose lands
 	// cannot pay the coloured pips of any spell in it (#6653,
 	// mulligan.go), when the mulligan leads to six cards or more, free
@@ -688,6 +697,8 @@ func handDefaults(c *HandConfig) {
 	c.KeepCastReach = 0
 	// #7480: and five lands keep only beside a spell for turn four.
 	c.KeepFloodNeedsCast = true
+	// #9929: and three or four lands keep only beside a spell by turn four.
+	c.KeepMidNeedsCast = true
 	// #6653: and a hand whose lands cast nothing is mulliganed.
 	c.KeepNeedsColour = true
 	// #6702: a land that makes no mana alone is no land drop, and a
@@ -785,6 +796,8 @@ func handBaseline(c *HandConfig) {
 	c.KeepCastReach = 0
 	// #7480: five lands were kept whatever the spells cost.
 	c.KeepFloodNeedsCast = false
+	// #9929: three or four lands were kept whatever the spells cost.
+	c.KeepMidNeedsCast = false
 	// #6653: a colour-screwed hand was kept when its mulligan cost a card.
 	c.KeepNeedsColour = false
 	// #6702: every land counted, and a no-land hand kept at six.
