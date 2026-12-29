@@ -26,6 +26,7 @@ package deckprofile
 import (
 	"strings"
 
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat/model"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/decks"
@@ -70,6 +71,27 @@ func Build(idx *cards.Index, id string) (model.DeckProfile, bool) {
 		p.Cards = append(p.Cards, deckCard(idx, c))
 	}
 	return p, true
+}
+
+// OwnDeckName is the profile name FromOwnDeck gives a seat's own list.
+const OwnDeckName = "the seat's own decklist"
+
+// FromOwnDeck is Build for a seat's own decklist (aiseat.DeckCard, ADR
+// 0247 §1) rather than a curated deck: one entry per distinct card,
+// with its copy count and, from the index, its printed text (#9999). A
+// strength-suite position that carries own_deck is rendered and asked
+// with this list, not with a --deck profile, which would tell a judge or
+// a model another deck's library. Like Build, a nil index or a card it
+// lacks yields the name alone. It has no plan: the list says what the
+// seat holds, not how the deck means to win.
+func FromOwnDeck(idx *cards.Index, deck []aiseat.DeckCard) model.DeckProfile {
+	p := model.DeckProfile{Name: OwnDeckName, Cards: make([]model.DeckCard, 0, len(deck))}
+	for _, c := range deck {
+		out := deckCard(idx, decks.Card{Name: c.Name})
+		out.Count = c.Count
+		p.Cards = append(p.Cards, out)
+	}
+	return p
 }
 
 // plan is the deck's archetype and summary as one short paragraph —
