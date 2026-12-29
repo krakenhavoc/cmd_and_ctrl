@@ -55,8 +55,9 @@ func init() {
 				Effect:  effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 white Soldier"), N: 1}),
 			},
 			{
-				Label: "0: Put a +1/+1 counter on each creature you control. Those creatures gain flying until your next turn.",
-				Cost:  effects.LoyaltyCost(0),
+				Label:   "0: Put a +1/+1 counter on each creature you control. Those creatures gain flying until your next turn.",
+				Cost:    effects.LoyaltyCost(0),
+				Purpose: game.Purpose{TeamCounters: 1},
 				Effect: effects.Do(
 					// The flying waits for a prompt the counters ask (CR 608.2c, #4155).
 					effects.Instruction(func(ctx *effects.Context) error {

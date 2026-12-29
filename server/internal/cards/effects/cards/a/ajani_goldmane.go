@@ -32,8 +32,9 @@ func init() {
 				Effect: effects.Do(effects.GainLife{Amount: 2}),
 			},
 			{
-				Label: "−1: Put a +1/+1 counter on each creature you control. Those creatures gain vigilance until end of turn.",
-				Cost:  effects.LoyaltyCost(-1),
+				Label:   "−1: Put a +1/+1 counter on each creature you control. Those creatures gain vigilance until end of turn.",
+				Cost:    effects.LoyaltyCost(-1),
+				Purpose: game.Purpose{TeamCounters: 1},
 				Effect: effects.Do(effects.Instruction(effects.PutAPlusOneCounterOnEachCreatureYouControlStep),
 					effects.Instruction(func(ctx *effects.Context) error {
 						return effects.GrantKeywordUntilEOT{Match: effects.And(effects.Creature(), effects.YouControl()), Keywords: []string{"vigilance"}, Label: "Ajani Goldmane — vigilance"}.Apply(ctx)
