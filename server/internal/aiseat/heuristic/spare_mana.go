@@ -54,7 +54,7 @@ func (p *Policy) manaRock(st *state, c *protocol.CardView) bool {
 // and commander want and Config.SpareManaKeep: spareManaSource's test,
 // for any source of the bot's (#7732 asks it of a mana creature).
 func (p *Policy) manaIsSpare(st *state, c *protocol.CardView, paid []string) bool {
-	others := st.otherMana(c, paid)
+	others := st.otherMana(c, paid, p.cfg.SacrificeReadsGrantedMana)
 	if p.cfg.SpareRockHandNeed && p.manaRockInHandFirst(st, c, others) {
 		return false
 	}
@@ -62,11 +62,18 @@ func (p *Policy) manaIsSpare(st *state, c *protocol.CardView, paid []string) boo
 }
 
 // otherMana is the mana a turn the bot's sources make, leaving out c and
-// every permanent in paid.
-func (st *state) otherMana(c *protocol.CardView, paid []string) int {
+// every permanent in paid. With grants (Config.SacrificeReadsGrantedMana,
+// granted_mana.go) a row that c or a permanent in paid grants is left out
+// too: it goes with its grantor.
+func (st *state) otherMana(c *protocol.CardView, paid []string, grants bool) int {
+	gone := func(id string) bool { return id == c.InstanceID || slices.Contains(paid, id) }
 	others := 0
 	for _, o := range st.bf {
-		if o.Controller != st.me || o.InstanceID == c.InstanceID || slices.Contains(paid, o.InstanceID) {
+		if o.Controller != st.me || gone(o.InstanceID) {
+			continue
+		}
+		if grants {
+			others += repeatableManaWithout(o, gone)
 			continue
 		}
 		others += repeatableMana(o)
