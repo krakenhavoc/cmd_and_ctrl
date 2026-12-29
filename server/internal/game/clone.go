@@ -1128,6 +1128,7 @@ func cloneStackItem(s *StackItem) *StackItem {
 		HoldPriority:         s.HoldPriority,
 		SplitSecond:          s.SplitSecond,
 		AltCost:              s.AltCost,
+		AltCostLabel:         s.AltCostLabel,
 		Foretold:             s.Foretold,
 		ForetoldOnTurnsBegun: s.ForetoldOnTurnsBegun,
 		OwnFlashCast:         s.OwnFlashCast,

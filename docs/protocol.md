@@ -4930,6 +4930,9 @@ alternative cost whose cast declares one, and nothing else: an
 overloaded Damn or Cyclonic Rift on the stack names its claimed cost in
 `stack_items[i].alt_cost`, and that offer's `purpose` is the wipe it
 does, which the card's own one-target `purpose` does not say.
+`stack_items[i].alt_cost_label` (tap99, additive) is that offer's clause as
+the caster was shown it ("Overload {6}{U}"), stamped at announce; the
+stack chip prints it, and the key only for an item restored from before it.
 A modal spell on the stack also carries `modes` (#8390): the prompt, the
 printed bounds and each option's `label` and `purpose`, with no legal
 sets, when at least one option declares a purpose. `stack_items[i].modes`

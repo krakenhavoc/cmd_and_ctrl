@@ -749,7 +749,15 @@ export function buildStackLane(input: StackLaneInput): StackLaneModel {
       }
     }
     // S22: an overloaded Rift wipes and a hard-cast one bounces one thing.
-    if (item.alt_cost) chips.push({ label: item.alt_cost, tone: "flag" });
+    // tap99: in the card's words ("Overload {6}{U}") where the server sent
+    // them, never a wire key like "granted-cost"; the key for an older item.
+    if (item.alt_cost) {
+      chips.push({
+        label: item.alt_cost_label || item.alt_cost,
+        tone: "flag",
+        title: `cast for an alternative cost: ${item.alt_cost_label || item.alt_cost}`,
+      });
+    }
     // #1267 (CR 702.174): a promised gift changes what the spell does,
     // and who gets it is public.
     if (item.gift_to) {

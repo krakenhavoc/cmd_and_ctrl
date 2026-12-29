@@ -1234,6 +1234,8 @@ var stackItemFields = plan(
 	// CR 601.2i: which spell this was this turn (Codespell Cleric).
 	"CastOrdinal", carried, "",
 	"AltCost", carried, "",
+	// tap99: the claimed offer's clause, for the stack chip.
+	"AltCostLabel", carried, "",
 	"MutateUnder", carried, "",
 	// CR 702.143c (#658). Carried: a restore that lost it would make
 	// "if this spell was foretold" false for a spell already on the

@@ -3223,6 +3223,10 @@ export interface StackItemView {
   // for anyone deciding whether to respond: an overloaded Cyclonic
   // Rift is a one-sided wipe, a hard-cast one is a single bounce.
   alt_cost?: string;
+  // tap99: that cost's clause as the caster was shown it in the cost
+  // picker ("Overload {6}{U}", "Evoke {2}{U}"). Absent when alt_cost is,
+  // and on an item restored from before the field existed.
+  alt_cost_label?: string;
   // CR 702.174 (#1267): the player the gift was promised to. Absent
   // when no gift was promised, which includes every spell without
   // one. Public — the promise is announced at CR 601.2b, and whether

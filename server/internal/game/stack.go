@@ -480,6 +480,15 @@ type StackItem struct {
 	// CR 608.2b re-check's choice of target clause. Added in S22.
 	AltCost string
 
+	// AltCostLabel is the claimed offer's clause as the caster was shown it
+	// ("Overload {6}{U}", "Dash {3}{R}", "If you control a commander, cast
+	// it without paying its mana cost"), stamped at announce from the offer
+	// AltCost names (tap99). Display only: nothing reads it back, and an
+	// item restored from a snapshot written before it existed shows the
+	// key, as it always did. Carried onto a copy with AltCost (CR 707.10).
+	// Additive within the snapshot version.
+	AltCostLabel string
+
 	// MutateUnder is a mutating creature spell's answer to CR
 	// 702.140c's question: true puts it under the creature it merges
 	// with, false (the default, and the answer of a chooser who left)
