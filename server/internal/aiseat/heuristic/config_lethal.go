@@ -31,6 +31,14 @@ type LethalConfig struct {
 	// double striker counted once and the rest of the team piled on. On in
 	// DefaultConfig; off in BaselineConfig.
 	TrimCountsLethalCombat bool
+	// OwnAttackDoubling counts the bot's own "whenever this attacks,
+	// double the +1/+1 counters on each creature you control" rows
+	// (Kalonian Hydra: Purpose.DoublesTeamCounters on a self_attacks row)
+	// in every check that asks what its swing deals, while the swing is
+	// still to be declared (own_attack_doubling.go, look25). So the
+	// all-in push stops once the doubled swing kills, and keeps the rest
+	// home for the crack-back. On in DefaultConfig; off in BaselineConfig.
+	OwnAttackDoubling bool
 	// SacrificeKills (#6610, sac_kill.go) makes death_drain.go's drain kill
 	// count the creature tokens its deaths make (Elenda, the Dusk Rose), and
 	// refuses it where the drains don't reach a seat, the creatures would not
@@ -805,6 +813,8 @@ func lethalDefaults(c *LethalConfig) {
 	c.EquipSplitsKill = true
 	// #7150: a double striker's kill is counted when the push is trimmed.
 	c.TrimCountsLethalCombat = true
+	// look25: and the bot's own Kalonian Hydra doubling in the swing.
+	c.OwnAttackDoubling = true
 	c.SacrificeKills = true
 	// #6719: a commander two or three hits from killing the bot is priced
 	// nearer its full value.
@@ -931,6 +941,7 @@ func lethalBaseline(c *LethalConfig) {
 	c.DuelOpeningDorkKill = false
 	c.EquipSplitsKill = false
 	c.TrimCountsLethalCombat = false
+	c.OwnAttackDoubling = false
 	c.SacrificeKills = false
 	c.PriceCommanderClock = false
 	c.PriceTapXHits = false
