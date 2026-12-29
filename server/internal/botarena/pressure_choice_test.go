@@ -98,3 +98,17 @@ func TestChoiceSkipsTheWatchedSeatsOwnAttackers(t *testing.T) {
 		t.Fatalf("attackers %d, want 0", c.Attackers)
 	}
 }
+
+// TestChoiceReasonKeyFoldsToThePlan: a planeswalker's name and a race's
+// card are folded away.
+func TestChoiceReasonKeyFoldsToThePlan(t *testing.T) {
+	for in, want := range map[string]string{
+		"attack planeswalker: kills Grist, the Hunger Tide, undefended": "attack planeswalker",
+		"the race's swing is declared; Ms. Bumbleflower":                "the race's swing is declared",
+		"two-turn race": "two-turn race",
+	} {
+		if got := choiceReasonKey(in); got != want {
+			t.Errorf("choiceReasonKey(%q) = %q, want %q", in, got, want)
+		}
+	}
+}

@@ -254,10 +254,11 @@ func summarizeChoices(games []choiceGame) PressureChoice {
 				got = 1
 			}
 			pow := float64(max(c.Power, 0))
-			cr := byReason[c.Reason]
+			rk := choiceReasonKey(c.Reason)
+			cr := byReason[rk]
 			if cr == nil {
-				cr = &ChoiceReason{Reason: c.Reason}
-				byReason[c.Reason] = cr
+				cr = &ChoiceReason{Reason: rk}
+				byReason[rk] = cr
 			}
 			cr.Attackers++
 			cr.Picked += int(got)
@@ -298,6 +299,20 @@ func summarizeChoices(games []choiceGame) PressureChoice {
 	}
 	return out
 }
+
+// choiceReasonKey folds a reason head to its plan: the words before its
+// first ':', ';' or ',' ("attack planeswalker: kills Grist, …" is
+// "attack planeswalker").
+func choiceReasonKey(r string) string {
+	if i := strings.IndexAny(r, ":;,"); i > 0 {
+		r = r[:i]
+	}
+	return strings.TrimSpace(r)
+}
+
+// choiceReasonRows is how many reasons writeChoice lists before it sums
+// the rest as "other".
+const choiceReasonRows = 10
 
 // ratioHalf95 is Σd / Σn and its 95% half-width, with games as clusters.
 func ratioHalf95(d, n []float64) (float64, float64) {
@@ -345,7 +360,17 @@ func writeChoice(w *strings.Builder, c PressureChoice) {
 	fmt.Fprintln(w)
 	fmt.Fprintln(w, "| reason | attackers | at watched | matched | past matched |")
 	fmt.Fprintln(w, "|---|---|---|---|---|")
-	for _, r := range c.ByReason {
+	rows := c.ByReason
+	if len(rows) > choiceReasonRows {
+		other := ChoiceReason{Reason: fmt.Sprintf("other (%d reasons)", len(rows)-choiceReasonRows)}
+		for _, r := range rows[choiceReasonRows:] {
+			other.Attackers += r.Attackers
+			other.Picked += r.Picked
+			other.Matched += r.Matched
+		}
+		rows = append(rows[:choiceReasonRows:choiceReasonRows], other)
+	}
+	for _, r := range rows {
 		fmt.Fprintf(w, "| %s | %d | %d | %.1f | %+.1f |\n", r.Reason, r.Attackers, r.Picked, r.Matched, float64(r.Picked)-r.Matched)
 	}
 	fmt.Fprintln(w)
