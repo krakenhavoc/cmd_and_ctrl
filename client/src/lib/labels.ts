@@ -1191,6 +1191,13 @@ export const LABEL_SPECS = {
     owners: [`${BOARD}ActionDock.svelte`],
     doc: "the dock's Skip to my turn toggle (ADR 0143 §4.2, formerly autopass; state in aria-pressed): passes for you until your next main phase; the tutorial's let-the-bot-play step anchors here, within actions",
   }),
+  noInteraction: label({
+    name: "No interaction",
+    kind: "aria",
+    role: "button",
+    owners: [`${BOARD}ActionDock.svelte`, "lib/components/Settings.svelte", "lib/passReason.ts"],
+    doc: "the dock's No interaction toggle beside Skip to my turn (#10109, ADR 0143 §4.2's 2026-12-29 amendment; state in aria-pressed): auto-pass passes everything opponents do, answers in hand or not, until you press it again; your own turn, your choices, a pin and hold still stop it",
+  }),
   recordLoop: label({
     name: "Record loop",
     kind: "text",

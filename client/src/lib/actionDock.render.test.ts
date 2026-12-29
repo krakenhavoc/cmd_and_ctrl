@@ -18,6 +18,7 @@ import { _resetForTests as resetDock, pushDockRequest } from "./dock";
 import { attackRowRequest, blockRequest, combatSelectionRequest } from "./combatDock";
 import type { AttackAllPlan } from "./attackAll";
 import { idleCloseNotice } from "./idleClose";
+import { L } from "./labels";
 import { defaultSettings, settings } from "./settings";
 import type { CardView, GameView, PlayerView, TurnView } from "./protocol";
 import { render, click, cleanup, flushSync } from "./test/render.svelte";
@@ -193,12 +194,20 @@ describe("ActionDock", () => {
     expect(dock.querySelectorAll(".turn-no")).toHaveLength(1);
     expect(dock.querySelectorAll(".step-label")).toHaveLength(1);
 
-    // The toggles row: hold, autopass, bluff and the one Undo, in that order.
+    // The toggles row: hold, autopass, No interaction (#10109), bluff and the
+    // one Undo, in that order.
     const toggles = dock.querySelector('[role="group"][aria-label="priority controls"]')!;
     const names = [...toggles.querySelectorAll("button")].map(
       (b) => b.getAttribute("aria-label") ?? accessibleName(b),
     );
-    expect(names).toEqual(["hold", "Skip to my turn", "bluff", "bluff options", "Undo (0 left)"]);
+    expect(names).toEqual([
+      "hold",
+      "Skip to my turn",
+      "No interaction",
+      "bluff",
+      "bluff options",
+      "Undo (0 left)",
+    ]);
     const autopass = toggles.querySelector<HTMLButtonElement>("button.action.skip-to-my-turn")!;
     expect(autopass.getAttribute("aria-pressed")).toBe("false");
 
@@ -352,6 +361,28 @@ describe("ActionDock", () => {
     d.setProps({ autopassEnabled: true } as never);
     expect(skip.textContent?.trim()).toBe("skip to my turn ✓");
     expect(skip.getAttribute("aria-pressed")).toBe("true");
+  });
+
+  it("#10109: draws No interaction beside Skip to my turn, pressed while on", () => {
+    let presses = 0;
+    const d = mountDock({ viewerIsActive: false, onToggleNoInteraction: () => presses++ });
+    const btn = d.q("button.action.no-interaction")!;
+    expect(btn.getAttribute("aria-label")).toBe(L.noInteraction);
+    expect(btn.getAttribute("aria-pressed")).toBe("false");
+    expect(btn.textContent?.trim()).toBe("no interaction");
+    expect(btn.previousElementSibling?.classList.contains("skip-to-my-turn")).toBe(true);
+    expect(btn.getAttribute("aria-keyshortcuts")).toBeTruthy();
+    click(btn);
+    expect(presses).toBe(1);
+    d.setProps({ noInteraction: true } as never);
+    expect(btn.getAttribute("aria-pressed")).toBe("true");
+    expect(btn.classList.contains("on")).toBe(true);
+    expect(btn.textContent?.trim()).toBe("no interaction ✓");
+    expect(btn.title).toMatch(/ON/);
+    // A CR 732 loop suspends it, as it does Skip to my turn.
+    d.setProps({ loopNotice: "loop detected" } as never);
+    expect(btn.classList.contains("paused")).toBe(true);
+    expect(btn.textContent?.trim()).toBe("no interaction ⏸");
   });
 
   it("wires next, Pass turn and autopass to their handlers", () => {

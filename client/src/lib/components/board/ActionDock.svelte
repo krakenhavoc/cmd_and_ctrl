@@ -128,6 +128,10 @@
     onPassPriority: () => void;
     onPassTurn: () => void;
     onToggleAutopass: () => void;
+    // #10109: the No interaction toggle (rule 4b of autopassDecision.ts),
+    // on until it is pressed again. Omitted, it shows off and does nothing.
+    noInteraction?: boolean;
+    onToggleNoInteraction?: () => void;
     // The one Undo (ADR 0111 §1, PR 3). `undosLeft` is the seat's
     // undos_remaining (-1 on a table with no limit); `canUndo` is the
     // server's budget rule as Game.svelte reads it (hasUndoBudget).
@@ -195,6 +199,8 @@
     onPassPriority,
     onPassTurn,
     onToggleAutopass,
+    noInteraction = false,
+    onToggleNoInteraction = () => {},
     undosLeft = 0,
     canUndo = false,
     undoBlockedReason = null,
@@ -224,6 +230,7 @@
     viewerID != null && !!view.seats.find((s) => s.id === viewerID)?.eliminated,
   );
   const skipping = $derived(autopassEnabled && !viewerOut);
+  const quiet = $derived(noInteraction && !viewerOut);
   const noTurn = $derived(preGame || viewerOut || sideboardingOf(view) !== null);
   // #8786: nor while the table waits for a prompt. The server refuses
   // every pass until it is answered, and End turn with it.
@@ -810,6 +817,29 @@
     >
       {autopassPaused ? "skip to my turn ⏸" : skipping ? "skip to my turn ✓" : "skip to my turn"}
     </button>
+    <!-- #10109: No interaction, beside Skip to my turn. It passes what
+         opponents do until pressed again, and leaves the viewer's own turn
+         alone. As with Skip, the name is fixed and the state is
+         aria-pressed plus the ✓ (or ⏸ under a CR 732 loop). -->
+    <button
+      type="button"
+      class="action no-interaction"
+      class:on={quiet && !autopassPaused}
+      class:paused={quiet && autopassPaused}
+      aria-label={L.noInteraction}
+      aria-pressed={quiet}
+      aria-keyshortcuts={ariaKeys(keys.toggleNoInteraction)}
+      disabled={noTurn}
+      onclick={onToggleNoInteraction}
+      title={(quiet && autopassPaused
+        ? "No interaction PAUSED — a loop is resolving (CR 732). Passing resumes on the next real play"
+        : quiet
+          ? "No interaction ON — passes everything opponents do, answers in hand or not, until you click again. Your own turn, your choices, a pinned phase and hold still stop it; click to turn off"
+          : "No interaction — pass everything opponents do, answers in hand or not, until you click again. Your own turn plays as usual, and you are still asked for blockers and other choices") +
+        keyHint(keys.toggleNoInteraction)}
+    >
+      {quiet && autopassPaused ? "no interaction ⏸" : quiet ? "no interaction ✓" : "no interaction"}
+    </button>
     <!-- ADR 0111 §5: always shown, set up or not. -->
     <BluffChip
       keyHint={keyHint(keys.toggleBluff)}
@@ -1350,6 +1380,7 @@
     border-color: var(--magenta);
   }
   .action.skip-to-my-turn.on,
+  .action.no-interaction.on,
   .dock-btn.end-turn.on {
     background: var(--accent-soft);
     color: var(--accent-strong);
@@ -1357,13 +1388,15 @@
     border-color: color-mix(in srgb, var(--accent) 55%, transparent);
   }
   .action.skip-to-my-turn.on:hover:not(:disabled),
+  .action.no-interaction.on:hover:not(:disabled),
   .dock-btn.end-turn.on:hover:not(:disabled) {
     background: color-mix(in srgb, var(--accent) 24%, transparent);
     border-color: var(--accent);
   }
   /* #628: suspended, not switched off — a distinct look from both
      `on` (gold) and `off` (flat). */
-  .action.skip-to-my-turn.paused {
+  .action.skip-to-my-turn.paused,
+  .action.no-interaction.paused {
     background: color-mix(in srgb, var(--danger) 14%, transparent);
     border-color: color-mix(in srgb, var(--danger) 50%, transparent);
     color: var(--danger);

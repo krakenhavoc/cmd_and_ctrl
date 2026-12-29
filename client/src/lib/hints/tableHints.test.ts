@@ -86,7 +86,7 @@ const withStack = (controller: string): GameView => {
 };
 
 describe("the table's hints", () => {
-  it("are the nine the ADR names, ADR 0130's exert, #3898's blocking and ADR 0216's Planechase, at their versions, under the ids the tutorial will teach", () => {
+  it("are the nine the ADR names, ADR 0130's exert, #3898's blocking, ADR 0216's Planechase and #10109's No interaction, at their versions, under the ids the tutorial will teach", () => {
     expect(TABLE.map((h) => h.id).sort()).toEqual(
       [
         "table.attention",
@@ -96,6 +96,7 @@ describe("the table's hints", () => {
         "table.exert",
         "table.expand",
         "table.more",
+        "table.no-interaction",
         "table.opening-roll",
         "table.planechase",
         "table.right-click",
