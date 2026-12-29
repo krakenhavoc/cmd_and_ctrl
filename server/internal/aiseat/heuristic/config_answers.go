@@ -984,6 +984,14 @@ type AnswerConfig struct {
 	// #7781: Decimate's land was always its own). On in DefaultConfig;
 	// off in BaselineConfig and `heuristic-without:RemovalOrdersOwnLast`.
 	RemovalOrdersOwnLast bool
+	// ModeRemovalOrdersOwnLast reads a modal instant's or sorcery's modes
+	// for RemovalOrdersOwnLast too: a mode that declares removal ("remove",
+	// a bounce or an exile) puts the bot's own permanents last for the
+	// card (target_order.go, #10008: Cryptic Command's bounce mode had no
+	// card-level purpose, so its capped offers were all at the bot's own
+	// biggest creatures). On in DefaultConfig; off in BaselineConfig and
+	// `heuristic-without:ModeRemovalOrdersOwnLast`.
+	ModeRemovalOrdersOwnLast bool
 	// BareModesRemove reads a chosen mode that declares no purpose of its
 	// own with the card's purpose when PriceOwnRemoval asks whether a pick
 	// of the bot's own permanent removes it (own_removal.go, #6849):
@@ -1583,6 +1591,8 @@ func answerDefaults(c *AnswerConfig) {
 	c.PriceOwnRemoval = true
 	// #7781: a removal cast's own picks come after opponents'.
 	c.RemovalOrdersOwnLast = true
+	// #10008: and a modal cast's removing mode counts.
+	c.ModeRemovalOrdersOwnLast = true
 	// #6849: and a bare modal mode reads the card's "remove".
 	c.BareModesRemove = true
 	// #6568: one-for-one removal at a token keeps half its price.
@@ -1921,6 +1931,7 @@ func answerBaseline(c *AnswerConfig) {
 	c.JoinSweepLifeLoss = false
 	c.PriceOwnRemoval = false
 	c.RemovalOrdersOwnLast = false
+	c.ModeRemovalOrdersOwnLast = false
 	c.BareModesRemove = false
 	c.TokenRemovalShare = 1
 	c.StunSkipsStunned = false
