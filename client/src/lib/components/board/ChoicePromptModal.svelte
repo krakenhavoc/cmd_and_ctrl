@@ -1912,6 +1912,16 @@
     next[row] = from;
     redistFrom = next;
   }
+  // #9982: the suggestion's tooltip names whose total it takes. The
+  // server picks the highest total an OPPONENT holds (never a teammate's
+  // at an Emperor table, CR 809.7), so the tooltip says so.
+  const redistSuggestTitle = $derived.by((): string | undefined => {
+    const s = active?.choose_suggested ?? [];
+    const row = redistPlayers.findIndex((id, i) => id === viewerID && s[i] && s[i] !== id);
+    if (row < 0) return undefined;
+    const from = redistSeat(s[row]);
+    return `Take ${from.name}'s ${from.life}, the highest total an opponent has`;
+  });
   function redistSuggest(): void {
     const s = active?.choose_suggested ?? [];
     if (s.length === redistPlayers.length) redistFrom = [...s];
@@ -2490,7 +2500,14 @@
         primary: confirmAction("Done", submitRedistribute),
         secondary:
           (c.choose_suggested ?? []).length === redistPlayers.length
-            ? [{ id: "suggest", label: "Take the highest total", onPress: redistSuggest }]
+            ? [
+                {
+                  id: "suggest",
+                  label: "Take the highest total",
+                  title: redistSuggestTitle,
+                  onPress: redistSuggest,
+                },
+              ]
             : [],
       };
     }

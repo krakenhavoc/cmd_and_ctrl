@@ -1747,3 +1747,36 @@ describe("a sacrifice picked on the board", () => {
     expect(get(boardChoicePick)).toBeNull();
   });
 });
+
+describe("redistribute life is a sheet", () => {
+  // #9982: the suggestion's tooltip names whose total it takes, which the
+  // server picks among the chooser's opponents only.
+  it("Take the highest total names the opponent whose total it takes", () => {
+    const view = snap({
+      kind: "redistribute_life",
+      reason: "Redistribute any number of players' life totals",
+      choose_players: ["me", "them"],
+      choose_suggested: ["them", "me"],
+    } as Partial<PendingChoiceView>);
+    view.seats[0].life = 12;
+    mount(view);
+    const take = barSecondaries().find((b) => nameOf(b) === "Take the highest total");
+    expect(take, "the suggestion button").toBeDefined();
+    expect(take!.getAttribute("title") ?? "").toContain(
+      "Take Them's 40, the highest total an opponent has",
+    );
+  });
+
+  it("no tooltip when the suggestion changes nothing", () => {
+    mount(
+      snap({
+        kind: "redistribute_life",
+        choose_players: ["me", "them"],
+        choose_suggested: ["me", "them"],
+      } as Partial<PendingChoiceView>),
+    );
+    const take = barSecondaries().find((b) => nameOf(b) === "Take the highest total");
+    expect(take, "the suggestion button").toBeDefined();
+    expect(take!.getAttribute("title") ?? "").not.toContain("the highest total an opponent has");
+  });
+});
