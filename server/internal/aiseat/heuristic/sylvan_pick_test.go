@@ -90,7 +90,7 @@ func TestSylvanLibraryPaysForOneLandDrop(t *testing.T) {
 	}{
 		{"two Forests", heuristic.DefaultConfig(), 2, "Put it on top"},
 		{"one Forest", heuristic.DefaultConfig(), 1, "Pay 4 life"},
-		{"two Forests, sylvanflat", sylvanFlat(), 2, "Pay 4 life"},
+		{"two Forests, sylvanflat", sylvanFlatKeep(), 2, "Pay 4 life"},
 	} {
 		var hand []protocol.CardView
 		for i := range tc.lands {

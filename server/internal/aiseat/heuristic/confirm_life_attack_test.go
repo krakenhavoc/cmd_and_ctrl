@@ -22,6 +22,17 @@ func sylvanUnderAttack(t *testing.T, life, attackers int) (protocol.GameView, []
 	return v, moves
 }
 
+// attackRead is DefaultConfig with #9039's Config.PriceSylvanKeep off, so
+// the Bear is taken at the life proxy and only the attack read moves the
+// answer. What the Bear itself is worth is #9039's question, and
+// sylvan_keep_test.go's TestSylvanKeepReadsTheAttackComing pins the two
+// rules together.
+func attackRead() heuristic.Config {
+	c := heuristic.DefaultConfig()
+	c.PriceSylvanKeep = false
+	return c
+}
+
 // look10's seed 1010000, round 8: Sylvan Library's 4 life paid at 12 with
 // a swing for 8 on the table, and the seat died at exactly 0.
 func TestSylvanLibraryLifeReadsTheAttackComing(t *testing.T) {
@@ -37,13 +48,13 @@ func TestSylvanLibraryLifeReadsTheAttackComing(t *testing.T) {
 	for _, tc := range cases {
 		v, moves := sylvanUnderAttack(t, tc.life, tc.attackers)
 		in := input(0, v, moves...)
-		got := chose(t, in, decide(t, heuristic.New(), in))
+		got := chose(t, in, decide(t, heuristic.NewWithConfig(attackRead()), in))
 		if (got == "Pay 4 life") != tc.want {
 			t.Errorf("%s: chose %q, want pay=%v", tc.name, got, tc.want)
 		}
 	}
 	// Off, the life was priced at 12 and paid.
-	off := heuristic.DefaultConfig()
+	off := attackRead()
 	off.ConfirmLifeReadsAttack = false
 	v, moves := sylvanUnderAttack(t, 12, 2)
 	in := input(0, v, moves...)
@@ -57,7 +68,7 @@ func TestSylvanLibraryLifeOnAnExtraTurnIsUnchanged(t *testing.T) {
 	v, moves := sylvanUnderAttack(t, 12, 2)
 	v.Turn.ExtraTurns = []int{0}
 	in := input(0, v, moves...)
-	if got := chose(t, in, decide(t, heuristic.New(), in)); got != "Pay 4 life" {
+	if got := chose(t, in, decide(t, heuristic.NewWithConfig(attackRead()), in)); got != "Pay 4 life" {
 		t.Errorf("with an extra turn next chose %q, want Pay 4 life", got)
 	}
 }
