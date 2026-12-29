@@ -51,7 +51,11 @@ func (p *Policy) killDrawsCharge(st *state, atk *protocol.CardView) float64 {
 	}
 	n := 0
 	for _, e := range st.bf {
-		if e.Controller != atk.Controller || !isEquipment(e) || e.AttachedTo == nil || e.AttachedTo.Kind == "player" || e.AttachedTo.ID != atk.InstanceID {
+		// #9921: what it is attached to first, and its type line last.
+		// The kill search asks this for every attacker of every block it
+		// tries, and reading each permanent's type line first was a fifth
+		// of a curated table's turn-6 decision.
+		if e.AttachedTo == nil || e.AttachedTo.ID != atk.InstanceID || e.AttachedTo.Kind == "player" || e.Controller != atk.Controller || !isEquipment(e) {
 			continue
 		}
 		if _, draws, ok := clampRows(e); ok {

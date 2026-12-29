@@ -187,6 +187,13 @@ func TestF048BobKeepsLoyaltyAndBeeblesEqual(t *testing.T) {
 	if l := effectstest.CountersOn(g, id, game.CounterLoyalty); l != 4 {
 		t.Fatalf("loyalty %d, want 4", l)
 	}
+	// #9885: the Beebles' triggers go on the stack (their order asked)
+	// before anyone has priority to activate (CR 117.5).
+	for i := 0; i < 20 && !effectstest.StackFullyEmpty(g); i++ {
+		if !effectstest.AnswerAnyTriggerOrderPrompt(t, g, me.ID) {
+			effectstest.PassPriorityAroundTable(t, g)
+		}
+	}
 	// +1: loyalty 5, so a fifth Beeble.
 	if err := g.ActivateCatalogAbility(me.ID, id, 0, game.ActivateAbilityParams{Strict: true}); err != nil {
 		t.Fatalf("+1: %v", err)

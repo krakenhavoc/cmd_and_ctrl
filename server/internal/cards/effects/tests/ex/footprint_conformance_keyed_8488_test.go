@@ -99,3 +99,38 @@ func TestSuspendTickFootprintDoesOnlyWhatItDeclares(t *testing.T) {
 		}
 	})
 }
+
+// Evoke's sacrifice (#9881), its real item on an evoked Mulldrifter: the
+// Mulldrifter's own "draw two" is resolved first, so only the sacrifice is
+// held to the declaration.
+func TestEvokeSacrificeFootprintDoesOnlyWhatItDeclares(t *testing.T) {
+	steps := game.KeyedBodyFootprint("evoke/sacrifice")
+	if len(steps) == 0 {
+		t.Fatal(`"evoke/sacrifice" declares no footprint`)
+	}
+	g := effectstest.NewCatalogGame(t)
+	me, opp := g.Seats[g.Turn.ActiveSeat], g.Seats[(g.Turn.ActiveSeat+1)%len(g.Seats)]
+	effectstest.PushVanillaCreature(g, opp.ID, "Bystander", 2, 2)
+	effectstest.PushLands(g, me.ID, 3)
+	id := effectstest.CastWithAltCost(t, g, "Mulldrifter", "Creature — Elemental", effectstest.MulldrifterOracle, "evoke")
+	var item *game.StackItem
+	for i := 0; i < 16 && item == nil; i++ {
+		for _, it := range g.StackMeta {
+			if it != nil && it.Body == "evoke/sacrifice" {
+				item = it
+			}
+		}
+		if item == nil {
+			if err := g.PassPriority(); err != nil {
+				t.Fatalf("PassPriority: %v", err)
+			}
+		}
+	}
+	if item == nil {
+		t.Fatal(`no "evoke/sacrifice" item on the stack`)
+	}
+	resolveWithinDeclaration(t, g, item, steps)
+	if !me.Graveyard.Contains(id) {
+		t.Fatal("the evoked Mulldrifter was not sacrificed")
+	}
+}

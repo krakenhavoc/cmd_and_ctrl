@@ -47,6 +47,15 @@ func (st *state) countedSweeps(sweeps []protocol.SweepView, targets []targetRef)
 				}
 			}
 		}
+		if s.AmountCounted == creaturesOnBattlefield {
+			// #9934 (sweep_count_creatures.go): read here whichever way
+			// the switch is set.
+			if out == nil {
+				out = append(make([]protocol.SweepView, 0, len(sweeps)), sweeps[:i]...)
+			}
+			out = append(out, *st.creatureCountRead(&s))
+			continue
+		}
 		if s.AmountCounted == "" {
 			if out != nil {
 				out = append(out, s)

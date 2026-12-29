@@ -290,6 +290,9 @@ type state struct {
 	// partialSweepDeaths is Config.CountPartialSweepDeaths, for the readers
 	// of a sweep's deaths (sweep_partial_deaths.go, #9144).
 	partialSweepDeaths bool
+	// countsCreatures is Config.SweepCountsCreatures, for sweepRemoves
+	// and countedSweeps (sweep_count_creatures.go, #9934).
+	countsCreatures bool
 	// menaceTwo is Config.MenaceNeedsTwo, for lethalCombatWith (#6724).
 	menaceTwo bool
 	// trimLethal is Config.TrimCountsLethalCombat under SearchLethal,
@@ -504,6 +507,9 @@ type state struct {
 	// crackMemory is answeredCrackKills' memory (#7962,
 	// crack_answered.go's crackMemoState).
 	crackMemory *crackMemoState
+	// cleanupPrices is the cleanup discard's price of each card in hand
+	// (#9914, cleanup_price_memo.go).
+	cleanupPrices *cleanupPriceMemo
 	// pushes is lethalPushNow's answers per seat while one price asks
 	// it for host after host (sharePushes, #7962); nil otherwise.
 	pushes *pushShare
@@ -962,6 +968,7 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		st.pickDoublers = p.cfg.PickReadsDamageDoublers
 	}
 	st.stackSelfSacrifice = p.cfg.StackSelfSacrifice
+	st.countsCreatures = p.cfg.SweepCountsCreatures
 	// #8521: under shared team turns the next turn may be the team's.
 	ns := nextTurnSeat(v)
 	st.beforeMyUntap = st.step == "end" && ns >= 0 && (v.Seats[ns].ID == st.me || st.shareTeam(v.Seats[ns].ID, st.me))
@@ -2124,6 +2131,13 @@ func (p *Policy) decideMulligan(st *state, moves []legal.Move) aiseat.Decision {
 		return aiseat.Decision{
 			Index:  mull,
 			Reason: fmt.Sprintf("mulligan: %d lands in %d and nothing castable by turn %d, free", lands, size, keepFloodTurn),
+		}
+	}
+	// #9929: and the land counts between them.
+	if p.cfg.KeepMidNeedsCast && manaLands > lo && lands-bottom < hi && next >= eff && !p.castableByFour(st.seat.Hand.Cards) {
+		return aiseat.Decision{
+			Index:  mull,
+			Reason: fmt.Sprintf("mulligan: %d lands in %d and nothing castable at %d mana, free", lands, size, keepFloodTurn),
 		}
 	}
 	if p.cfg.KeepTwoLandsNeedRamp && manaLands == lo && next >= eff && !hasRamp(st.seat.Hand.Cards, manaLands) {

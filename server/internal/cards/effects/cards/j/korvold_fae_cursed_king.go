@@ -59,10 +59,10 @@ func init() {
 				},
 			},
 			effects.On(game.EventSacrifice, effects.ByYou, "Korvold — +1/+1 counter and draw a card", effects.Do(
-				// The draw waits for a prompt the counter asks (CR 608.2c, #4155).
-				effects.Instruction(func(ctx *effects.Context) error {
-					return effects.AddCounter{Target: ctx.Source(), Kind: game.CounterPlusOne, N: 1}.Apply(ctx)
-				}),
+				// The draw waits for a prompt the counter asks (CR 608.2c,
+				// #4155). CounterOnThis and DrawCards declare their steps, so
+				// the trigger-order check can read this row (#9881).
+				effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1},
 				effects.DrawCards{N: 1},
 			)),
 		},

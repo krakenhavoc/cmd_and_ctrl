@@ -1,0 +1,2 @@
+date,tool,rev,table,seats,games,estimate,note
+2026-12-28T17:33:10Z,arena,feat/bot-r11-judged126-1@d18e715fc013,commander,4,16,0,heuristic heuristic-without:LandTradeShare heuristic heuristic-without:LandTradeShare

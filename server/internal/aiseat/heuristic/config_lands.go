@@ -714,6 +714,13 @@ type LandConfig struct {
 	// LandDropSpareAbility prefers a land with an activated ability once
 	// the bot has the mana it wants (land_choice.go, #6765).
 	LandDropSpareAbility bool
+	// LandTradeShare charges a row that sacrifices the bot's own land to
+	// destroy an opposing land that only makes mana (Strip Mine) the share
+	// of the target's price that misses the other live opponents
+	// (land_trade.go, #9926). Heads-up nothing changes. On in
+	// DefaultConfig; off in BaselineConfig and
+	// `heuristic-without:LandTradeShare`.
+	LandTradeShare bool
 	// LandDropNextTurnCasts breaks a tie between untapped land drops from
 	// hand by what each one casts over this turn and the next, with the
 	// best other land in hand played next turn: the commander sooner,
@@ -991,6 +998,8 @@ func landDefaults(c *LandConfig) {
 	c.LandBeforeXPricesX = true
 	// #9587: Evolution Sage's landfall proliferate.
 	c.LandfallProliferate = true
+	// #9926: a land for an opposing land, at a table of several.
+	c.LandTradeShare = true
 }
 
 // landBaseline turns off what BaselineConfig leaves out.
@@ -1112,4 +1121,5 @@ func landBaseline(c *LandConfig) {
 	c.PriceLandfallTokenBodies = false
 	c.LandBeforeXPricesX = false
 	c.LandfallProliferate = false
+	c.LandTradeShare = false
 }

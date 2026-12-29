@@ -213,6 +213,10 @@ func (p *Policy) leftoverEligible(st *state, m legal.Move) bool {
 		// #6696 (leftover_answers.go): the mana empties, the card keeps.
 		return false
 	}
+	if p.leftoverSpendsWipe(st, m) {
+		// #9933 (leftover_wipes.go): nor a wipe card.
+		return false
+	}
 	if p.leftoverCracksTreasure(st, m) {
 		// #3615 judged24 (leftover_treasure.go): a Treasure keeps.
 		return false

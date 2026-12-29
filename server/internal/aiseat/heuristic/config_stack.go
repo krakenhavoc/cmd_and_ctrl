@@ -80,6 +80,14 @@ type StackConfig struct {
 	// On in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-nostacksweeps`.
 	PriceStackSweeps bool
+	// SweepCountsCreatures reads a sweep whose amount is the number of
+	// creatures on the battlefield (game.SweepCountCreaturesOnBattlefield,
+	// Chain Reaction) at that count, for its cast and on the stack
+	// (sweep_count_creatures.go, #9934). Off, it is read as the partial
+	// destroy the card declared before: half of every creature. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:SweepCountsCreatures`.
+	SweepCountsCreatures bool
 	// PriceCounterRelevance prices countering an opponent's spell at
 	// nothing when a counter from another seat already targets it, or
 	// when its every target belongs to a seat that is neither the bot
@@ -374,6 +382,8 @@ func stackDefaults(c *StackConfig) {
 	c.CounterOfferBarsAttacks = true
 	// #7070: removal skips what a sweep on the stack already takes.
 	c.PriceStackSweeps = true
+	// #9934: Chain Reaction at the number of creatures it counts.
+	c.SweepCountsCreatures = true
 	// #7072: an Aura spell is countered by what it gives its host.
 	c.CounterPricesAuraGrant = true
 	// #6750: an activation is not stacked on one that already takes
@@ -455,6 +465,7 @@ func stackBaseline(c *StackConfig) {
 	c.StackShrinkPicks = false
 	c.CounterOfferBarsAttacks = false
 	c.PriceStackSweeps = false
+	c.SweepCountsCreatures = false
 	c.CounterPricesAuraGrant = false
 	c.PriceStackRemoval = false
 	c.AbilitiesOnStack = false

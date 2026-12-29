@@ -40,6 +40,15 @@ var keyedFootprintCases = map[string]func(g *Game, src *Card) *StackItem{
 	},
 }
 
+// TestEvokeFootprintKeyNamesItsBody pins keyedBodyFootprints' on-disk
+// "evoke/sacrifice" to the body evoke's sacrifice resolves through (#9881).
+func TestEvokeFootprintKeyNamesItsBody(t *testing.T) {
+	steps, ok := keyedBodyFootprints[evokeSacrificeBody.Key()]
+	if !ok || len(steps) != 1 || steps[0].Kind != FootprintSacrificeSource {
+		t.Errorf("%q: declared %+v, want one FootprintSacrificeSource step", evokeSacrificeBody.Key(), steps)
+	}
+}
+
 // keyedFootprintCasesElsewhere are the bodies whose conformance case
 // needs the catalog: undying's, persist's and oildying's return resolve
 // from a graveyard after a real death (#8284), in
@@ -53,6 +62,9 @@ var keyedFootprintCasesElsewhere = map[string]bool{
 	// #8648: evolve's counter needs a creature entering through the real
 	// entry path, in cards/effects/tests/ex/footprint_conformance_evolve_8648_test.go.
 	evolveGrowKey: true,
+	// #9881: evoke's sacrifice needs an evoked catalog creature, in
+	// cards/effects/tests/ex/footprint_conformance_keyed_8488_test.go.
+	"evoke/sacrifice": true,
 }
 
 func TestEveryKeyedFootprintBodyHasAConformanceCase(t *testing.T) {

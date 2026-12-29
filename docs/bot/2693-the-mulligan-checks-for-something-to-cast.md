@@ -26,6 +26,16 @@ no cast on the first three turns. The commander does not count (Goreclaw
 costs four there). Four lands with the same spells, five lands with a
 four-drop, and any mulligan that costs a card are kept as before.
 
+`KeepMidNeedsCast` (#9929, on; off in `BaselineConfig` and the arena's
+`heuristic-without:KeepMidNeedsCast`; `mulligan_mid_cast.go`) is the
+same bar for the counts between: three or four lands that make mana.
+Such a hand is kept on the free mulligan only beside a nonland spell of
+mana value four or less whose coloured pips its lands make; a
+three-land hand counts on its fourth land by turn four. bot298's audit
+kept four Forests beside Nested Shambler, Plaguecrafter and Kodama of
+the East Tree (seed 298002), and four Forests beside two five-drops and
+Ghalta (305003). A mulligan that costs a card is unchanged.
+
 `KeepNeedsColour` (#6653, on; off in `BaselineConfig` and the arena's
 `heuristic-keepscrewed`) mulligans a hand whose lands cannot pay the
 coloured pips of any spell in it, at any mana value, whatever the land

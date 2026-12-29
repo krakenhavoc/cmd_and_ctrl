@@ -80,6 +80,13 @@ type AnswerConfig struct {
 	// and `heuristic-without:LeftoverReadsBareModes`) Prismari Command's
 	// "Destroy target artifact." at a Mind Stone went on the leftover bar.
 	LeftoverReadsBareModes bool
+	// LeftoverKeepsWipes keeps a cast whose purpose is a sweep off the
+	// leftover-mana bar too (leftover_wipes.go, #9933): a wipe spends the
+	// card as well as the mana, and the card keeps. Not while an
+	// opponent's item is on the stack. Off (BaselineConfig and
+	// `heuristic-without:LeftoverKeepsWipes`) Toxic Deluge went at X=5 on
+	// turn 4 for a 1/1, a morph and a commander at +0.10.
+	LeftoverKeepsWipes bool
 	// KeepAnswers keeps the only instant answers in hand for a real
 	// threat (keep_answers.go, #6626): an instant that removes an opposing
 	// permanent priced below KeepAnswerThreat, shared among the instant
@@ -1655,6 +1662,8 @@ func answerDefaults(c *AnswerConfig) {
 	c.LeftoverKeepsAnswers = true
 	// #8612: and a bare modal bullet reads the card's "remove".
 	c.LeftoverReadsBareModes = true
+	// #9933: nor a wipe.
+	c.LeftoverKeepsWipes = true
 	c.KeepAnswers = true
 	c.KeepAnswerThreat = keepAnswerThreat
 	// #8227: and a sorcery answer too.
@@ -1950,6 +1959,7 @@ func answerBaseline(c *AnswerConfig) {
 	c.PriceTapSpells = false
 	c.LeftoverKeepsAnswers = false
 	c.LeftoverReadsBareModes = false
+	c.LeftoverKeepsWipes = false
 	c.KeepAnswers = false
 	c.KeepSorceryAnswers = false
 	c.KeepOverloadAnswers = false

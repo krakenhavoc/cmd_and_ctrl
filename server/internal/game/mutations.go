@@ -829,6 +829,11 @@ func (g *Game) CastSpell(playerID, cardID uuid.UUID, params CastSpellParams) err
 		if g.scryCastChoiceForCardLocked(playerID, cardID) {
 			return g.castWhileScryingLocked(playerID, cardID, params)
 		}
+		// #9885, CR 117.5: nobody casts or plays a land while triggers
+		// wait behind an open prompt (choice_gate.go).
+		if err := g.refuseWhileTriggersWaitLocked(); err != nil {
+			return err
+		}
 	}
 	if err := g.castSpellLocked(playerID, cardID, params); err != nil {
 		return err
@@ -5859,6 +5864,10 @@ func (g *Game) ActivateAbility(playerID, sourceCardID uuid.UUID, params AbilityP
 	if g.SplitSecondActive {
 		return ErrSplitSecondActive
 	}
+	// #9885: refused while triggers wait behind an open prompt.
+	if err := g.refuseWhileTriggersWaitLocked(); err != nil {
+		return err
+	}
 	if g.playerByIDLocked(playerID) == nil {
 		return ErrPlayerNotFound
 	}
@@ -5959,6 +5968,10 @@ func (g *Game) ActivateLoyalty(playerID, planeswalkerID uuid.UUID, label string,
 	g.RecomputeLayersIfStaleLocked()
 	if g.SplitSecondActive {
 		return ErrSplitSecondActive
+	}
+	// #9885: refused while triggers wait behind an open prompt.
+	if err := g.refuseWhileTriggersWaitLocked(); err != nil {
+		return err
 	}
 	if g.playerByIDLocked(playerID) == nil {
 		return ErrPlayerNotFound
