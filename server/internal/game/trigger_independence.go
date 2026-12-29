@@ -6815,6 +6815,11 @@ var knownBuiltinReplacementLabels = map[string]bool{
 //     (DamageWatch.BySelf, trig151) does not react to a batch whose
 //     items name every object they have deal damage, none of them it
 //     (damageBySelfSetAside).
+//   - a miracle trigger, printed on a card in hand or granted by a
+//     permanent (#10037): it sees only its player's first card drawn
+//     each turn, so it does not react to a batch whose draws are all
+//     other players' or come after its player's first draw this turn
+//     (miracleDrawsSetAsideLocked).
 //
 // Caller must hold g.mu.
 func (g *Game) reactorLocked(emits map[EventKind]bool, entries batchEntries, lives batchLives, drawers batchDraws, counters batchCounters, dealers batchDealers, induced map[inducedRow]bool) (card string, kind EventKind, reacts bool) {
@@ -6842,6 +6847,12 @@ func (g *Game) reactorLocked(emits map[EventKind]bool, entries batchEntries, liv
 		for i := range z.Cards {
 			c := &z.Cards[i]
 			for _, t := range triggersOf(c) {
+				// A row that declared another zone doesn't fire from the
+				// battlefield (#925), as the harvest reads it: a miracle
+				// on a Metamorphosis Fanatic in play (#10037).
+				if z == g.Battlefield && !TriggerWatchesFromZone(t, ZoneBattlefield) {
+					continue
+				}
 				if k, ok := watches(t.Watches); ok {
 					if g.entryWatchSetAsideLocked(t, c, emits, entries, &typesChange) {
 						continue
@@ -6882,6 +6893,11 @@ func (g *Game) reactorLocked(emits map[EventKind]bool, entries batchEntries, liv
 						continue
 					}
 					if opponentDrawSetAside(t, c.Controller, emits, drawers) {
+						continue
+					}
+					// A granted miracle (Aminatou, Veil Piercer) sees only
+					// the first card its controller draws each turn (#10037).
+					if z == g.Battlefield && t.Key == GrantedMiracleTriggerLabel && g.miracleDrawsSetAsideLocked(t.Watches, c.Controller, emits, drawers) {
 						continue
 					}
 					if z == g.Battlefield && countersOnSelfSetAside(t, c.InstanceID, emits, counters) {
@@ -6925,7 +6941,8 @@ func (g *Game) reactorLocked(emits map[EventKind]bool, entries batchEntries, liv
 			for _, z := range g.triggerZonesOfKindLocked(zk) {
 				for i := range z.Cards {
 					if triggerZones.declares(CatalogKey(z.Cards[i])) && declaredZoneRowWatches(z.Cards[i], zk, k, counters) &&
-						!g.zoneEntryWatchSetAsideLocked(z.Cards[i], zk, k, emits, entries, &typesChange) {
+						!g.zoneEntryWatchSetAsideLocked(z.Cards[i], zk, k, emits, entries, &typesChange) &&
+						!g.miracleInHandSetAsideLocked(z.Cards[i], zk, k, emits, drawers) {
 						return whyCardName(z.Cards[i]), k, true
 					}
 				}
@@ -7489,6 +7506,65 @@ func opponentDrawSetAside(t TriggeredAbility, controller uuid.UUID, emits map[Ev
 		}
 	}
 	return true
+}
+
+// miracleDrawsSetAsideLocked reports whether a miracle trigger that
+// watches the kinds `watches` for `player`'s draws can be set aside for
+// a batch (#10037). Miracle triggers only on the first card a player
+// draws in a turn (CR 702.94a: "the first card you drew this turn"), so
+// a batch whose only watched event is a card being drawn, every item of
+// which says who draws, makes it trigger in no order when nobody draws
+// but players other than `player` and players who have already drawn
+// this turn. Spiteful Visions' extra draw on a draw step comes after the
+// step's own draw (CR 504.1), so it is never anyone's first.
+//
+// Caller must hold g.mu.
+func (g *Game) miracleDrawsSetAsideLocked(watches []EventKind, player uuid.UUID, emits map[EventKind]bool, drawers batchDraws) bool {
+	if drawers.unknown {
+		return false
+	}
+	for _, k := range watches {
+		if emits[k] && k != EventDrawCard {
+			return false
+		}
+	}
+	for p := range drawers.drawers {
+		if p == player && g.firstCardDrawnThisTurnLocked(p) == uuid.Nil {
+			return false
+		}
+	}
+	return true
+}
+
+// miracleInHandSetAsideLocked is miracleDrawsSetAsideLocked for a card in
+// a hand (Metamorphosis Fanatic's printed miracle, #10037): the hand row
+// that watches draws is only its miracle trigger, which is the owner's
+// (CR 108.4), so a batch whose draws none can be the owner's first card
+// this turn reaches no row of it. Any other hand row that watches draws
+// keeps the card a reactor.
+//
+// Caller must hold g.mu.
+func (g *Game) miracleInHandSetAsideLocked(c Card, zk ZoneKind, k EventKind, emits map[EventKind]bool, drawers batchDraws) bool {
+	if zk != ZoneHand || k != EventDrawCard {
+		return false
+	}
+	c.Controller = c.Owner
+	found := false
+	for _, t := range append(TriggersForCard(c), zoneGrantedTriggersOf(&c)...) {
+		if !TriggerWatchesFromZone(t, zk) {
+			continue
+		}
+		for _, w := range t.Watches {
+			if !emits[w] {
+				continue
+			}
+			if t.Key != MiracleTriggerLabel || !g.miracleDrawsSetAsideLocked(t.Watches, c.Owner, emits, drawers) {
+				return false
+			}
+			found = true
+		}
+	}
+	return found
 }
 
 // batchCounters is which objects a batch puts counters on, as its
