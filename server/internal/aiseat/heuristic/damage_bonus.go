@@ -56,6 +56,30 @@ func (st *state) ampsOf(ctrl string) []*protocol.DamageBonusView {
 	return out
 }
 
+// ampsByController is ampsOf for every controller at once, from one
+// pass over the battlefield: ampsByController()[c] holds what ampsOf(c)
+// returns, in the same order. incomingAmps reads every seat's, and asked
+// ampsOf once per pair of seats, a full battlefield scan each: 36 at an
+// Emperor table, for every opposing commander's hit a crack-back sort
+// compares (data160).
+func (st *state) ampsByController() map[string][]*protocol.DamageBonusView {
+	if !st.damageAmps || st.view == nil {
+		return nil
+	}
+	var out map[string][]*protocol.DamageBonusView
+	for i := range st.view.Battlefield.Cards {
+		c := &st.view.Battlefield.Cards[i]
+		if c.Purpose != nil && c.Purpose.DamageBonus != nil && !c.Unimplemented &&
+			st.lifeAmpLive(c.Purpose.DamageBonus, c.Controller) {
+			if out == nil {
+				out = map[string][]*protocol.DamageBonusView{}
+			}
+			out[c.Controller] = append(out[c.Controller], c.Purpose.DamageBonus)
+		}
+	}
+	return out
+}
+
 // ampMatches reports whether amplifier a applies to a source of colours
 // cols. One that names its sources by their +1/+1 counters
 // (PlusOneCounterSources, #7729) never does here: only ampDamageOf sees

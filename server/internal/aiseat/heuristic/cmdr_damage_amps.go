@@ -38,7 +38,7 @@ func (st *state) cmdrHit(a *protocol.CardView, grow int) int {
 	if !st.cmdrAmps || a == nil || hit <= 0 {
 		return hit + grow
 	}
-	amps := st.incomingAmps()[a.Controller]
+	amps := st.incomingAmpsOf(a.Controller)
 	if len(amps) == 0 {
 		return hit + grow
 	}
