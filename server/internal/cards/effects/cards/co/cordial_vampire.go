@@ -34,10 +34,10 @@ func init() {
 		Name:         "Cordial Vampire",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.TriggerWithPurpose(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.TriggerWithPurpose(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B17SelfOrAnotherCreatureDied(ev, source, g)
 			}, "Cordial Vampire — a +1/+1 counter on each Vampire you control", effects.Do(effects.CounterOnEachOfTypeYouControl{Subtype: "Vampire"})),
-				game.Purpose{DeathPayoff: true, DeathPayoffAnyCreature: true, TeamCounters: 1, TeamSubtype: "Vampire"}),
+				game.Purpose{DeathPayoff: true, DeathPayoffAnyCreature: true, TeamCounters: 1, TeamSubtype: "Vampire"})),
 		},
 	})
 }

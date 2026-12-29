@@ -9790,7 +9790,10 @@ a battle, a Vehicle and a Kindred noncreature, and holds a floor on how many
 rows declare it. Leave a row undeclared when its text can see a noncreature
 leave ("creature or planeswalker", "permanent", a creature type that a Kindred
 card has: "whenever a Goblin is put into a graveyard"), or when its "this
-creature" clause matches its source whatever its types.
+creature" clause matches its source whatever its types. The shared "this
+creature or another … dies" helpers (`B16SelfOrAnotherCreatureYouControlDied`,
+`B17SelfOrZombieYouControlDied`, `B17SelfOrAnotherCreatureDied`,
+`OldD036AGoblinDied`) see the source's own death only as a creature's (CR 700.4).
 
 A token whose power and toughness are defined by the cards in graveyards
 (Disa the Restless' Tarmogoyf) declares `GraveyardCDA: true` on that static,

@@ -25,14 +25,14 @@ func init() {
 		Name:         "Skirk Drill Sergeant",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, effects.OldD036AGoblinDied, label, func(g *game.Game, item *game.StackItem) error {
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, effects.OldD036AGoblinDied, label, func(g *game.Game, item *game.StackItem) error {
 				return effects.MayPay{
 					Chooser:  item.Controller,
 					Cost:     "{2}{R}",
 					Question: "Skirk Drill Sergeant — pay {2}{R} to reveal the top card of your library?",
 					Then:     effects.OldD036DrillSergeantPaid,
 				}.Apply(effects.NewContext(g, item))
-			}),
+			})),
 		},
 	})
 }
