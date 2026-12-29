@@ -130,6 +130,9 @@ func (p *Policy) crackBackSwings(st *state, home []*protocol.CardView, skip map[
 		}
 		return w + float64(st.threatHit(a))
 	}
+	// #10114 (crack_life_doublers.go): each attacker's hit as it costs
+	// the bot on its controller's turn.
+	weight = st.crackLifeWeight(weight)
 	// #8521 (teams_play.go): the opposing team swings once, together, at
 	// both teammates' blockers.
 	team := st.teamOpponents()
@@ -177,13 +180,23 @@ func (p *Policy) crackBackSwings(st *state, home []*protocol.CardView, skip map[
 // crackSwingOf is one swing of theirs at the bot's home: what gets
 // through, and whether it kills.
 func (p *Policy) crackSwingOf(st *state, theirs, home []*protocol.CardView, weight func(*protocol.CardView) float64, life, budget int, cantLose bool) (crackSwing, bool) {
+	// #10114 (crack_life_doublers.go): the blocks are read at the printed
+	// damage, against the life that damage must reach once amplified.
+	times, drain := st.crackLifeAmp(theirs)
+	full := life
+	life = crackLife(life, times, drain)
 	s := p.crackTally(st, crackUnblocked(st, theirs, home, weight), cantLose)
 	if s.kills(life, budget, cantLose) {
 		// #8707 (crack_kills_menace.go): two blockers stop a menace attacker.
 		s = p.menacePairedSwing(st, theirs, home, weight, s, life, budget, cantLose)
 	}
 	s.lost = p.gangAbsorbedLoss(st, theirs, home, s.lost) // #8419
-	return s, s.kills(life, budget, cantLose)
+	kills := s.kills(life, budget, cantLose)
+	if !cantLose && (times > 1 || drain > 0) {
+		s.lost = s.lost*times + drain*times
+		kills = kills || s.lost >= full
+	}
+	return s, kills
 }
 
 // crackTally is what the unblocked attackers of one swing do to the bot.

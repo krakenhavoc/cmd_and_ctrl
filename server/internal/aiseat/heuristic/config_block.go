@@ -426,6 +426,15 @@ type BlockConfig struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-without:OwnTurnLifeDoublers`.
 	OwnTurnLifeDoublers bool
+	// CrackBackLifeDoublers reads an opposing seat's swing at the bot in
+	// the crack-back (crackSwingOf, raceCrack) under that seat's own-turn
+	// life doublers (Bloodletter of Aclazotz's ×2) and its lifelink
+	// attackers' "whenever you gain life, target opponent loses that much
+	// life" rows (Vito, Sanguine Bond): crack_life_doublers.go, #10114.
+	// On in DefaultConfig; off in BaselineConfig and
+	// `heuristic-without:CrackBackLifeDoublers`, where each attacker's
+	// damage costs the bot once.
+	CrackBackLifeDoublers bool
 	// BlockDeathPunish charges a block that kills the attacker for the
 	// attacking player's death triggers: its edicts (Grave Pact) and
 	// drains, doubled by Teysa Karlov (block_punish.go, #6701). On in
@@ -1021,6 +1030,8 @@ func blockDefaults(c *BlockConfig) {
 	c.CounterDamageDoublers = true
 	// #7841: Bloodletter doubles the life opponents lose in its turn.
 	c.OwnTurnLifeDoublers = true
+	// #10114: and in the crack-back, on the opponent's own turn.
+	c.CrackBackLifeDoublers = true
 	// #6701: a kill that sets off the attacker's Grave Pact.
 	c.BlockDeathPunish = true
 	c.BlockDeathGrowth = true
@@ -1185,6 +1196,7 @@ func blockBaseline(c *BlockConfig) {
 	c.TapSpendsDyingCreatures = false
 	c.CounterDamageDoublers = false
 	c.OwnTurnLifeDoublers = false
+	c.CrackBackLifeDoublers = false
 	c.BlockDeathPunish = false
 	c.BlockDeathGrowth = false
 	c.BlockLifeGainDrains = false

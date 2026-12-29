@@ -705,7 +705,10 @@ func (st *state) raceCrack(def *SeatEval, swing []*protocol.CardView, ans answer
 		} else {
 			theirs = st.grownTeam(o.ID, theirs)
 		}
-		crack += crackBackPower(st, theirs, home)
+		// #10114 (crack_life_doublers.go): on their turn, under their
+		// own-turn life doublers and lifelink drains.
+		times, drain := st.crackLifeAmp(theirs)
+		crack += crackBackPower(st, theirs, home)*times + drain*times
 		if st.myEval == nil || crack >= st.myEval.Life {
 			continue // already lethal: neither read below adds to it (#7962)
 		}
