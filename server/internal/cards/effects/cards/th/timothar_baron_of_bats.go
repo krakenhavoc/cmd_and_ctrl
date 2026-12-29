@@ -32,6 +32,9 @@ import (
 // stays in exile for good.
 //
 // No simplification.
+//
+// The death row is effects.TimotharPayToExileForABat, so it declares its
+// footprint: the {1}, the exile and the Bat (#10126, #10131).
 func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "82e03151-3990-451c-99cc-c7d386872df2",
@@ -52,7 +55,7 @@ func init() {
 				return ok && dead.InstanceID != source.InstanceID && !effects.IsToken(dead) &&
 					effects.LeftUnderControlOf(ev, dead) == source.Controller && effects.LeftAsSubtype(ev, dead, source.TextSubtype("Vampire"))
 			}, "Timothar, Baron of Bats — you may pay {1} and exile it; if you do, create a 1/1 Bat that returns it",
-				effects.Cmdr2B09TimotharOffer),
+				effects.Do(effects.TimotharPayToExileForABat{})),
 		},
 	})
 }

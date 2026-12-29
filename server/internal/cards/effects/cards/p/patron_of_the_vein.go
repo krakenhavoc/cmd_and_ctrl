@@ -30,7 +30,8 @@ import (
 //
 // The death row is effects.ExileTheDeadCard then
 // effects.CounterOnEachOfTypeYouControl{Subtype: "Vampire"}, so it declares
-// its footprint (#8657).
+// its footprint (#8657). The entry row is effects.DestroyChosenTarget, so
+// it declares its footprint too (#10126).
 func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "8dbc8fdb-36ce-4f30-b679-9c2029fcd9c6",
@@ -44,7 +45,7 @@ func init() {
 				AppliesTo: effects.B06SelfETB,
 				Targets:   effects.TargetCreature("target creature an opponent controls", effects.OpponentControls()),
 				Key:       "Patron of the Vein — destroy target creature an opponent controls",
-				Effect:    effects.DestroyFirstLegalTarget,
+				Effect:    effects.Do(effects.DestroyChosenTarget{}),
 			},
 			{
 				Watches: []game.EventKind{game.EventLTB},
