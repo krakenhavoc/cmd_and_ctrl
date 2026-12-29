@@ -30,6 +30,16 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 //
 // Off (the baseline and `heuristic-without:SalvageNetsDoomReturn`) the
 // salvage keeps #7206's price.
+//
+// Config.SalvageNetsAbilityReturn (#9880) reads a triggered or activated
+// item too, by its row's declared target entry. data144's seed 14410703,
+// round 9: Amphin Mutineer's enters trigger targeted the bot's commander
+// Gonti, which gives Gonti's controller a 4/3 Salamander. The bot cast
+// Pongify at its own Gonti (+3.15): Gonti went to the command zone either
+// way, the trigger fizzled, and the Ape replaced a bigger Salamander for a
+// card. The row is found as the other stack readers find it
+// (stackItemTrigger, stackItemRow); an ability whose row declares no
+// return still gives nothing back.
 
 // doomReturnValue is the most a spell on the stack that an opponent of
 // permanent c's controller controls, and that targets c, gives that
@@ -42,7 +52,13 @@ func (p *Policy) doomReturnValue(st *state, c *protocol.CardView) float64 {
 	best := 0.0
 	for i := range st.view.StackItems {
 		it := &st.view.StackItems[i]
-		if it.Kind != "spell" || it.Controller == c.Controller {
+		if it.Controller == c.Controller {
+			continue
+		}
+		if it.Kind != "spell" {
+			if p.cfg.SalvageNetsAbilityReturn {
+				best = max(best, p.abilityDoomReturn(st, it, c))
+			}
 			continue
 		}
 		card := st.stack[it.SourceCardID]
@@ -60,6 +76,36 @@ func (p *Policy) doomReturnValue(st *state, c *protocol.CardView) float64 {
 			}
 			best = max(best, st.returnValue(c, e.Returns)+p.ownFaceDownReturn(st, c, e.Returns))
 		}
+	}
+	return best
+}
+
+// abilityDoomReturn is what triggered or activated item it, targeting c,
+// gives c's controller back by its row's declared entry (#9880): Amphin
+// Mutineer's 4/3 Salamander. Zero for a row that declares no return.
+func (p *Policy) abilityDoomReturn(st *state, it *protocol.StackItemView, c *protocol.CardView) float64 {
+	var purpose *protocol.PurposeView
+	switch it.Kind {
+	case "triggered":
+		_, purpose = st.stackItemTrigger(it)
+	case "activated":
+		if _, row := st.stackItemRow(it); row != nil {
+			purpose = row.Purpose
+		}
+	}
+	if purpose == nil {
+		return 0
+	}
+	best := 0.0
+	for _, ref := range it.Targets {
+		if ref.ID != c.InstanceID {
+			continue
+		}
+		e := entryAt(purpose, ref.Slot)
+		if e == nil || e.Returns == nil {
+			continue
+		}
+		best = max(best, st.returnValue(c, e.Returns)+p.ownFaceDownReturn(st, c, e.Returns))
 	}
 	return best
 }

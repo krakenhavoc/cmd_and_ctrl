@@ -132,6 +132,13 @@ type AnswerConfig struct {
 	// (salvage_doom_return.go, data86). On in DefaultConfig; off in
 	// BaselineConfig and `heuristic-without:SalvageNetsDoomReturn`.
 	SalvageNetsDoomReturn bool
+	// SalvageNetsAbilityReturn extends SalvageNetsDoomReturn to a
+	// triggered or activated removal on the stack: its row's declared
+	// return is read as a spell's is (salvage_doom_return.go, #9880:
+	// Pongify at Gonti fizzled Amphin Mutineer's exile and its 4/3). On
+	// in DefaultConfig; off in BaselineConfig and
+	// `heuristic-without:SalvageNetsAbilityReturn`.
+	SalvageNetsAbilityReturn bool
 	// OwnLossUntapped charges removal at the bot's own tapped land or rock
 	// (a harmful pick, or one with a declared return) what the permanent is
 	// worth untapped, since it untaps in the bot's next untap step and the
@@ -1651,6 +1658,8 @@ func answerDefaults(c *AnswerConfig) {
 	c.SalvageDoomedOwn = true
 	// data86: and not under a removal that gives as much back.
 	c.SalvageNetsDoomReturn = true
+	// #9880: and not under a trigger or activation that gives as much back.
+	c.SalvageNetsAbilityReturn = true
 	// #7749: a tapped land it destroys is lost untapped.
 	c.OwnLossUntapped = true
 	// data70: an opponent's tapped rock is removed untapped too.
@@ -1936,6 +1945,7 @@ func answerBaseline(c *AnswerConfig) {
 	c.PriceEdictEngines = false
 	c.SalvageDoomedOwn = false
 	c.SalvageNetsDoomReturn = false
+	c.SalvageNetsAbilityReturn = false
 	c.OwnLossUntapped = false
 	c.OpposingLossUntapped = false
 	c.LaterActivationsKeepAnswer = false
