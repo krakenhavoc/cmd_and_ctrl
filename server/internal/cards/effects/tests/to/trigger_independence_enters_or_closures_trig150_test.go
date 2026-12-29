@@ -60,11 +60,11 @@ func TestATokenEnteringBesideInfernoTitanAndSoulWardenStillAsks(t *testing.T) {
 // beside another kind, match their own plain entry and none of the
 // probe's, and yet must not declare OwnEntry, because their entry half
 // sees other objects too.
-var trig150EntersOrExceptions = map[string]string{
-	// "Whenever this creature or another Detective you control enters":
-	// the probe has no Detective.
-	"Projektor Inspector — you may draw a card; if you do, discard a card": "another Detective",
-}
+//
+// None is left: Projektor Inspector's "this creature or another
+// Detective you control enters" now declares its subtype watch
+// (trig150-2, #10025), so the scan skips it.
+var trig150EntersOrExceptions = map[string]string{}
 
 // A new "enters or …" row written as a closure fails here until it
 // declares OwnEntry (effects.WithOwnEntry) or is listed above. The scan
