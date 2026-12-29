@@ -984,7 +984,10 @@ per-decision half of the prompt is always present.
 
 One game's file is capped at 256 MiB; past the cap records are dropped
 and counted, with a single WARN. A long four-seat game can reach that
-cap, so this is a real limit, not a theoretical one. Nothing rotates
+cap, so this is a real limit, not a theoretical one: a big board's last
+turns, often its slowest, are what it drops. `boteval arena
+--decision-log-max-mib N` sets it for a run (a negative N lifts it; data159).
+Nothing rotates
 these files — the operator who turns them on cleans them up. The
 directory is created `0700` and each file `0600`.
 

@@ -525,6 +525,12 @@ type state struct {
 	// cleanupPrices is the cleanup discard's price of each card in hand
 	// (#9914, cleanup_price_memo.go).
 	cleanupPrices *cleanupPriceMemo
+	// oneDrawSwings is oneDrawLethalFloor's swing with nothing gone, by
+	// seat (data159, one_draw_swing_memo.go).
+	oneDrawSwings *oneDrawSwingMemo
+	// freeSaves is freeSaveCost's free save rows, by controller (data159,
+	// block_save_rows.go).
+	freeSaves *freeSaveRowsMemo
 	// pushes is lethalPushNow's answers per seat while one price asks
 	// it for host after host (sharePushes, #7962); nil otherwise.
 	pushes *pushShare
