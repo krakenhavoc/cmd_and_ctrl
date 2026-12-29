@@ -1,0 +1,2 @@
+date,tool,rev,table,seats,games,estimate,note
+2026-12-28T14:32:43Z,arena,feat/bot-r11-bot286-1@e379fc4039eb,oathbreaker,4,24,0,heuristic-without:UltimateDelayNeedsDamage heuristic-without:UltimateDelayNeedsDamage heuristic heuristic
