@@ -314,6 +314,7 @@ func FraThresholdSelfPT(power, toughness int) game.StaticAbility {
 			c.Power += power
 			c.Toughness += toughness
 		},
+		GraveyardCount: game.GraveyardCount{Cards: 7, Power: power, Toughness: toughness}, // #9163
 	}
 }
 
@@ -324,6 +325,7 @@ func FraThresholdSelfKeywords(keywords ...string) game.StaticAbility {
 		return target.InstanceID == source.InstanceID && FraThresholdMet(g, source.Controller)
 	}, keywords...)
 	s.Label = "Has " + joinWords(keywords) + " while there are seven or more cards in your graveyard."
+	s.GraveyardCount = game.GraveyardCount{Cards: 7} // #9163
 	return s
 }
 

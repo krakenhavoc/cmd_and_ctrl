@@ -830,7 +830,8 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 			}
 		}
 		if sign < 0 {
-			v += p.discardGains(st, ch, cp.CardIDs) // #7242
+			v += p.discardGains(st, ch, cp.CardIDs)          // #7242
+			v += p.graveyardCountDiscard(st, ch, cp.CardIDs) // #9163
 		}
 		return v, reason
 
@@ -858,6 +859,9 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 				v += p.rareEngineLoss(st, binned)
 				// #9162: nor is a late 1/1 (late_small_body.go).
 				v += p.lateSmallBodies(st, binned)
+				// #9163: and the count a creature of the bot's waits
+				// for, which the binned cards close (graveyard_count.go).
+				v += p.graveyardCountGain(st, binned)
 			}
 			// #9141: and the card the kept order draws next (scry_rank.go).
 			v += p.scryTopValue(st, cp.TopOrder, lookup)
@@ -1059,7 +1063,8 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 			return v, "name what is cheapest to put back or pay for"
 		}
 		if v, ok := st.valueKeptInHand(p.cfg, ch, cp.CardIDs); ok {
-			v += p.discardGains(st, ch, cp.CardIDs) // #7242
+			v += p.discardGains(st, ch, cp.CardIDs)          // #7242
+			v += p.graveyardCountDiscard(st, ch, cp.CardIDs) // #9163
 			// #7652: a land thrown to a loot that draws one more for it
 			// (land_loot.go).
 			v += p.landLootCredit(st, ch, cp.CardIDs)

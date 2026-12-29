@@ -3381,3 +3381,26 @@ Mystic Forge ("you may cast artifact spells and colorless spells from the top of
 - The life Bolas's Citadel charges for each spell. Each cast from the top is priced when it is offered.
 - "Look at the top card any time" on its own, and an exile or mill row beside the permission (Mystic Forge's `{T}`, pay 1 life).
 - A permission over another player's library, and one a resolution grants for a turn (an impulse draw), which are not standing permissions of the card.
+
+## Amendment 2026-12-29 (#9163): a creature that reads its graveyard says the count it waits for
+
+**Status:** Accepted. The code is in the change that adds this section, behind one `Config` switch, `PriceGraveyardCount`, on in `DefaultConfig()` and off in `BaselineConfig()`; the arena's `heuristic-without:PriceGraveyardCount` is `DefaultConfig()` with it off.
+**Issue:** [#9163](https://github.com/krakenhavoc/cmd_and_ctrl/issues/9163). Sprint: S75 — Agents at the table: a current seat, quieter turns, sharper bots.
+**Amends:** §6 (a declared purpose).
+
+### The problem
+
+Seed 24920005, turn 3, an empty graveyard: Grim Flayer's surveil 3 showed Eternal Witness, a Forest and Demonic Covenant (a kindred enchantment). Binning the three turns delirium on (four card types, CR 207.2c), and Grim Flayer becomes a 4/4. The bot kept all three on top: a binned card was priced by its draw alone, and nothing on the view said a permanent of the bot's reads the graveyard's count. The condition is a Go func value (`effects.DrcDeliriumMet`, `FraThresholdMet`), which can't be read after the fact.
+
+### Decision
+
+1. **The static declares the count, through its constructor.** `StaticAbility.GraveyardCount` (`CardTypes`, `Cards`, and the `Power` and `Toughness` it adds its source once met) is printed metadata, like `DevotionGateThreshold`: read by the purpose projection only, while `AppliesTo` is what runs. The shared constructors set it, so a card declares nothing by hand: `effects.DeliriumSelfPump` (Gnarlwood Dryad's "gets +p/+t" with delirium, which twelve cards now use, Grim Flayer among them), `FraThresholdSelfPT` and `FraThresholdSelfKeywords`.
+2. **The purpose carries it, projected and never declared.** `Purpose.GraveyardCount` (`graveyard_count` on the wire) is the first declared count among the card's statics, with the P/T of each static declaring the same count summed (Battlewise Aven's +1/+1 and first strike). `effects.Register` refuses it declared on a purpose. `Priced` ignores it.
+3. **A ratchet for the rest.** `TestGraveyardCountStatics` (`cards/effects/tests/ex`) holds each declaration to the ability word its label names, and pins the delirium and threshold statics still undeclared (47 at this change: keyword grants and statics written as closures). The count may only fall.
+4. **A bin or a discard that closes the count is credited** (`aiseat/heuristic/graveyard_count.go`): for each creature of the bot's own whose count is not met now and is met with the binned or discarded cards added to its graveyard, the P/T it then gets, at the board's power and toughness weights. A discard is credited only when nothing the bot controls exiles its discards.
+
+### Not priced
+
+- A keyword grant, and an activated or triggered ability that waits for the count (Winter, Cynical Opportunist's end step): their statics or rows declare no P/T, or nothing.
+- A bin that only brings the count closer without closing it.
+- A mill choice, and a cost that mills: only the surveil and the discard prompts read it.

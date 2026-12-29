@@ -23,13 +23,7 @@ func init() {
 		OracleID:     "72e0f7f2-1d04-4ea8-a6e8-4d6a13aae9c7",
 		Name:         "Desperate Sentry",
 		Completeness: effects.CompletenessFull,
-		Static: []game.StaticAbility{{
-			Label:     "Delirium — Gets +3/+0 as long as there are four or more card types among cards in your graveyard.",
-			Layer:     game.Layer7PT,
-			SubLayer:  game.SubLayer7C_Modify,
-			AppliesTo: effects.WhileYouHave(effects.DrcDeliriumMet, effects.SelfCreature),
-			Apply:     effects.PumpBy(3, 0),
-		}},
+		Static:       []game.StaticAbility{effects.DeliriumSelfPump("Delirium — Gets +3/+0 as long as there are four or more card types among cards in your graveyard.", 3, 0)},
 		Triggered: []game.TriggeredAbility{
 			// #8834: the 3/2 it leaves is declared.
 			effects.TriggerWithPurpose(effects.WhenThisDies("Desperate Sentry — create a 3/2 colorless Eldrazi Horror creature token",

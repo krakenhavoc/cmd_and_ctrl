@@ -606,6 +606,14 @@ type GraveyardConfig struct {
 	// (BaselineConfig, the arena's `heuristic-without:ReturnPricesSaver`)
 	// the saver is priced as its body.
 	ReturnPricesSaver bool
+	// PriceGraveyardCount credits a surveil or a discard that closes the
+	// graveyard count one of the bot's own creatures waits for (delirium's
+	// four card types, threshold's seven cards, the card's
+	// `graveyard_count`) with the P/T that creature then gets
+	// (graveyard_count.go, #9163). Off (BaselineConfig, the arena's
+	// `heuristic-without:PriceGraveyardCount`) each binned card is priced
+	// by its draw alone.
+	PriceGraveyardCount bool
 }
 
 // graveyardDefaults sets the shipped values.
@@ -765,6 +773,8 @@ func graveyardDefaults(c *GraveyardConfig) {
 	c.ReturnPricesSaver = true
 	// #9677: an opposing graveyard exile is no reanimation to answer.
 	c.StackExileIsNoReanimation = true
+	// #9163: a surveil beside Grim Flayer bins what turns delirium on.
+	c.PriceGraveyardCount = true
 }
 
 // graveyardBaseline turns off what BaselineConfig leaves out.
@@ -849,4 +859,5 @@ func graveyardBaseline(c *GraveyardConfig) {
 	c.PriceLibraryTopReturns = false
 	c.ReturnPricesSaver = false
 	c.StackExileIsNoReanimation = false
+	c.PriceGraveyardCount = false
 }

@@ -5693,6 +5693,10 @@ export interface PurposeView {
   // library (CR 401.5), projected from its own permission. Bot data; the
   // client does not read it.
   top_of_library_play?: TopOfLibraryPlayView;
+  // #9163: the count of its controller's own graveyard one of the card's
+  // statics waits for (delirium, threshold), projected from the static.
+  // Bot data; the client does not read it.
+  graveyard_count?: GraveyardCountView;
   // An optional trigger's yes makes its chooser's spells cost this much
   // more generic mana this turn (#7574).
   yes_spell_tax?: number;
@@ -7824,6 +7828,16 @@ export interface AbilityRowView {
 
 // The generic mana an AbilityRowView.discounts row takes off each spell
 // its controller casts that has every part set here.
+// #9163: card_types (delirium, 4) or cards (threshold, 7) the card's
+// static waits for in its controller's graveyard, and the P/T it adds its
+// source once met. Bot data; the client does not read it.
+export interface GraveyardCountView {
+  card_types?: number;
+  cards?: number;
+  power?: number;
+  toughness?: number;
+}
+
 // #8393: what a card lets its controller play from the top of their
 // library (CR 401.5). Bot data; the client does not read it.
 export interface TopOfLibraryPlayView {

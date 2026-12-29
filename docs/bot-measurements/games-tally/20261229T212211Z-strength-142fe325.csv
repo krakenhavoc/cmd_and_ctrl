@@ -1,0 +1,2 @@
+date,tool,rev,table,seats,games,estimate,note
+2026-12-29T21:22:11Z,strength,feat/bot-r11-bot343-1@6a22a272cfec,"dsc-death-toll,m3c-graveyard-overdrive,mkc-revenant-recon,dsc-endless-punishment",4,32,0,heuristic vs heuristic-without:PriceGraveyardCount

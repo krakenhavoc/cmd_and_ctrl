@@ -18,6 +18,8 @@ import (
 //
 // No simplification.
 func init() {
+	delirium := effects.DeliriumSelfPump("Delirium — Gets +2/+2 as long as there are four or more card types among cards in your graveyard.", 2, 2)
+	delirium.GrowsWithGraveyards = true // #8848
 	effects.Register(effects.Spec{
 		OracleID:        "21254bdb-7b1f-4ac6-8fdd-f0ac2c35f47d",
 		Name:            "Grim Flayer",
@@ -26,14 +28,6 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.WheneverThisDealsCombatDamageToAPlayer("Grim Flayer — surveil 3", effects.Do(effects.Surveil{N: 3})),
 		},
-		Static: []game.StaticAbility{{
-			Label:     "Delirium — Gets +2/+2 as long as there are four or more card types among cards in your graveyard.",
-			Layer:     game.Layer7PT,
-			SubLayer:  game.SubLayer7C_Modify,
-			AppliesTo: effects.WhileYouHave(effects.DrcDeliriumMet, effects.SelfCreature),
-			Apply:     effects.PumpBy(2, 2),
-
-			GrowsWithGraveyards: true, // #8848
-		}},
+		Static: []game.StaticAbility{delirium},
 	})
 }

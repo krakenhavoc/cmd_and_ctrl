@@ -23,12 +23,6 @@ func init() {
 		OracleID:     "08adacab-96c3-4532-8ab3-0c8064fa4150",
 		Name:         "Thraben Foulbloods",
 		Completeness: effects.CompletenessFull,
-		Static: []game.StaticAbility{{
-			Label:     "Delirium — Gets +1/+1" + delirium,
-			Layer:     game.Layer7PT,
-			SubLayer:  game.SubLayer7C_Modify,
-			AppliesTo: effects.WhileYouHave(effects.DrcDeliriumMet, effects.SelfCreature),
-			Apply:     effects.PumpBy(1, 1),
-		}, menace},
+		Static:       []game.StaticAbility{effects.DeliriumSelfPump("Delirium — Gets +1/+1"+delirium, 1, 1), menace},
 	})
 }
