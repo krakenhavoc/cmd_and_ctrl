@@ -160,6 +160,9 @@ var delayedItemPlainFields = map[string]bool{
 	"ID": true, "Kind": true, "Controller": true, "Owner": true,
 	"SourceCardID": true, "SourceObject": true, "Label": true,
 	"Effect": true, "Body": true, "Targets": true, "Seq": true, "Ordered": true,
+	// #10158: it says the Targets are the trigger's listed cards, which is
+	// how the footprint below reads them already.
+	"TargetsAreObjects": true,
 }
 
 // delayedTriggerAccessLocked describes a delayed trigger's item by its

@@ -5510,6 +5510,11 @@ func spellAllTargetsIllegalLocked(g *Game, item *StackItem) bool {
 	if item == nil || len(item.Targets) == 0 {
 		return false
 	}
+	// #10158: a delayed trigger's objects are not targets. It resolves
+	// and doesn't affect one that is gone (CR 603.7c).
+	if item.TargetsAreObjects {
+		return false
+	}
 	// #2182: "This ability still resolves if its target becomes
 	// illegal." The clause the item was announced under says so; the
 	// effect then treats an illegal target as unaffected.

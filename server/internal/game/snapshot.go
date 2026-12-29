@@ -2219,6 +2219,10 @@ type stackItemSnapshot struct {
 	// untapped after the ability was put on the stack. Additive within
 	// v9: absent from earlier files, which restore it as false.
 	SourceUntapped bool `json:"sourceUntapped,omitempty"`
+	// TargetsAreObjects is StackItem.TargetsAreObjects (#10158): Targets
+	// are a delayed trigger's objects. Additive within v9: absent from
+	// earlier files, which restore it as false.
+	TargetsAreObjects bool `json:"targetsAreObjects,omitempty"`
 	// GrantedBy is StackItem.GrantedBy (ADR 0109 §2): the object that
 	// granted an activated ability. A pointer so it is omitted for every
 	// item that has no grantor — nearly all of them — and a binary that
@@ -4161,6 +4165,7 @@ func snapshotStackItemAs(s *StackItem, oracleID string, cen *ContinuationCensus)
 		SourceObject:         s.SourceObject.stamped(),
 		SourceTurnOvers:      s.SourceTurnOvers,
 		SourceUntapped:       s.SourceUntapped,
+		TargetsAreObjects:    s.TargetsAreObjects,
 		GrantedBy:            uuidPtrOrNil(s.GrantedBy),
 		Label:                s.Label,
 		DoubledBy:            s.DoubledBy,
@@ -5578,6 +5583,7 @@ func restoreStackItem(s *stackItemSnapshot) (*StackItem, bool) {
 		SourceObject:         s.SourceObject.value(),
 		SourceTurnOvers:      s.SourceTurnOvers,
 		SourceUntapped:       s.SourceUntapped,
+		TargetsAreObjects:    s.TargetsAreObjects,
 		GrantedBy:            uuidOrNil(s.GrantedBy),
 		Label:                s.Label,
 		DoubledBy:            s.DoubledBy,
