@@ -16,39 +16,11 @@ package game
 // amounts do not say what it will be. A temporary change of BASE power and
 // toughness ("becomes 0/1 until end of turn") is not read.
 // Caller must hold g.mu.
+// A view asking for every permanent builds one TurnEffects and asks it
+// (turn_effects_view.go, #10072).
 func (g *Game) TemporaryPTForEffect(c *Card) (power, toughness int) {
 	if g == nil || c == nil {
 		return 0, 0
 	}
-	for i := range g.ScopedEffects {
-		e := &g.ScopedEffects[i]
-		p, t, unreadable := 0, 0, false
-		for _, m := range e.Mods {
-			switch m.Kind {
-			case ModModifyPT:
-				p += m.Power
-				t += m.Toughness
-			case ModSwitchPT, ModLockPT:
-				unreadable = true
-			}
-		}
-		if p == 0 && t == 0 && !unreadable {
-			continue
-		}
-		applies := affectedPredicate(e.Affected)
-		if e.Scope != ScopeNone {
-			applies = scopePredicate(e.Scope, e.Controller)
-		}
-		if !applies(c, g, &Card{InstanceID: e.Source.ID, Name: e.SourceName, Controller: e.Controller}) {
-			continue
-		}
-		if unreadable {
-			return 0, 0
-		}
-		if e.Duration.Kind == UntilEndOfTurn && g.durationExpiredLocked(e.Duration, true) {
-			power += p
-			toughness += t
-		}
-	}
-	return power, toughness
+	return g.TurnEffectsLocked().TemporaryPT(c)
 }
