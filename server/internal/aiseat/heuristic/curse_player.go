@@ -42,7 +42,7 @@ func cursesPlayer(card *protocol.CardView, targets []targetRef) bool {
 
 // cursedSeatValue is what an Aura on player seat is worth to the bot.
 func (st *state) cursedSeatValue(cfg Config, seat string) float64 {
-	if seat == st.me {
+	if seat == st.me || st.curseOnTeam(cfg, seat) {
 		return tapsNoneDeclined
 	}
 	return cfg.DamageToPlayer*st.leaderBoost(cfg, seat)*st.lastingShare(seat) + st.playerPickRank(cfg, seat)
@@ -77,7 +77,8 @@ func (p *Policy) curseTargetDelta(st *state, card *protocol.CardView, targets []
 	return d
 }
 
-// curseAtSelf reports whether the cast puts an Aura on the bot itself.
+// curseAtSelf reports whether the cast puts an Aura on the bot itself
+// (or, with Config.CurseSparesTeammate, on its teammate).
 func (p *Policy) curseAtSelf(st *state, card *protocol.CardView, targets []targetRef) bool {
 	if !p.cfg.CursePicksLastingSeat || !cursesPlayer(card, targets) {
 		return false
@@ -86,7 +87,7 @@ func (p *Policy) curseAtSelf(st *state, card *protocol.CardView, targets []targe
 		return false // #9157: no Curse (gift_to_player.go)
 	}
 	for _, t := range targets {
-		if t.Kind == "player" && t.ID == st.me {
+		if t.Kind == "player" && (t.ID == st.me || st.curseOnTeam(p.cfg, t.ID)) {
 			return true
 		}
 	}

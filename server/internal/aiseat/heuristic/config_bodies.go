@@ -899,6 +899,13 @@ type BodyConfig struct {
 	// baseline and `heuristic-without:ManaValueAnimateTappedOwn`) it keeps
 	// the ordinary price.
 	ManaValueAnimateTappedOwn bool
+	// ManaValueAnimateTeamAsOwn reads a teammate's artifact as the bot's
+	// own for PriceManaValueAnimate and its two own-pick switches
+	// (mv_animate_team.go, #10039, data158): at Two-Headed Giant Karn's +1
+	// killed the teammate's Clue and Darkmoss Bridge as 0/0s, over no pick.
+	// Off (the baseline and `heuristic-without:ManaValueAnimateTeamAsOwn`)
+	// a teammate's pick is priced as an opponent's.
+	ManaValueAnimateTeamAsOwn bool
 	// EquipKeepsFreshHaste reads a move of a haste Equipment off a
 	// creature that entered this turn, before the bot's attack, onto one
 	// that did not as idle (equip_move.go's hostNeedsHaste, #3615
@@ -1258,6 +1265,8 @@ func bodyDefaults(c *BodyConfig) {
 	// #7583: Karn's +1 spares the bot's own mana value 0 artifact.
 	c.ManaValueAnimateSparesOwn = true
 	c.ManaValueAnimateTappedOwn = true
+	// #10039: and a teammate's artifact is the bot's own.
+	c.ManaValueAnimateTeamAsOwn = true
 	// judged33: a haste Equipment stays on the fresh creature it hastes.
 	c.EquipKeepsFreshHaste = true
 	// #7865: an attachment does not outlast a host that leaves.
@@ -1436,6 +1445,7 @@ func bodyBaseline(c *BodyConfig) {
 	c.PriceManaValueAnimate = false
 	c.ManaValueAnimateSparesOwn = false
 	c.ManaValueAnimateTappedOwn = false
+	c.ManaValueAnimateTeamAsOwn = false
 	c.EquipKeepsFreshHaste = false
 	c.PriceLeavingHosts = false
 	c.PriceCasualtyCopy = false

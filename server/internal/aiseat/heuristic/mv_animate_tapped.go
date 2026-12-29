@@ -18,5 +18,5 @@ func (st *state) animatesOwnTapped(t targetRef) bool {
 		return false
 	}
 	c := st.bf[t.ID]
-	return c != nil && c.Controller == st.me && c.Tapped && !isCreature(c)
+	return c != nil && st.animateOwnSide(c) && c.Tapped && !isCreature(c)
 }
