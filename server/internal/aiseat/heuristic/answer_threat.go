@@ -37,7 +37,7 @@ package heuristic
 // answerBoost is LeaderBoost for an answer at something seat controls.
 func (st *state) answerBoost(cfg Config, seat string) float64 {
 	if !cfg.AnswersByThreat {
-		return st.leaderBoost(cfg, seat)
+		return st.leaderBoost(cfg, seat) * st.starAllyShare(cfg, seat)
 	}
 	return st.removalSeatBoost(cfg, seat)
 }

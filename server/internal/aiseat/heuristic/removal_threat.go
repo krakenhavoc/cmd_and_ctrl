@@ -44,12 +44,18 @@ func (st *state) removalBoost(cfg Config, c *protocol.CardView) float64 {
 	return st.removalSeatBoost(cfg, c.Controller)
 }
 
-// removalSeatBoost is removalBoost for a pick controlled by seat.
+// removalSeatBoost is removalBoost for a pick controlled by seat, scaled
+// down at a Star table for an ally of convenience (star_removal.go).
 func (st *state) removalSeatBoost(cfg Config, seat string) float64 {
 	if b, ok := st.teamDuelBoost(cfg, seat); ok {
 		// #9871 (team_duel_boost.go): a 2HG team is one opponent.
 		return b
 	}
+	return st.removalLeaderBoost(cfg, seat) * st.starAllyShare(cfg, seat)
+}
+
+// removalLeaderBoost is LeaderBoost for a pick controlled by seat, or 1.
+func (st *state) removalLeaderBoost(cfg Config, seat string) float64 {
 	if !cfg.RemovalByThreat {
 		return st.leaderBoost(cfg, seat)
 	}

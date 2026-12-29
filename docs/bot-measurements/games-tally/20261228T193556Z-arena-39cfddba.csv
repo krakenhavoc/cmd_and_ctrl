@@ -1,0 +1,2 @@
+date,tool,rev,table,seats,games,estimate,note
+2026-12-28T19:35:56Z,arena,feat/bot-r11-bot294-1@fcc69280871b,star,5,20,0,heuristic-without:StarAllyRemoval heuristic heuristic-without:StarAllyRemoval heuristic heuristic-without:StarAllyRemoval
