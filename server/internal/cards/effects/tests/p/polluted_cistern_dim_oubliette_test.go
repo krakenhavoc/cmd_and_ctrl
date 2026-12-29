@@ -64,6 +64,9 @@ func TestPollutedCisternCountsTypesAmongMilledCards(t *testing.T) {
 			t.Fatal(err)
 		}
 	})
+	// The Cistern waits for its batch to settle (#10063), as play does
+	// once the mill's resolution is over.
+	g.RunStateChecksForTest()
 	effectstest.RoomsBSettle(t, g, me)
 	for _, s := range g.Seats {
 		want := lives[s.ID]
