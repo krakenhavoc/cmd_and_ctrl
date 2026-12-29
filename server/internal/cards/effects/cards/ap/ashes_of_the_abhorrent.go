@@ -33,10 +33,10 @@ func init() {
 			},
 		}},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
 				_, ok := effects.DiedCreature(ev, g)
 				return ok
-			}, "Ashes of the Abhorrent — you gain 1 life", effects.Do(effects.GainLife{Amount: 1})),
+			}, "Ashes of the Abhorrent — you gain 1 life", effects.Do(effects.GainLife{Amount: 1}))),
 		},
 	})
 }

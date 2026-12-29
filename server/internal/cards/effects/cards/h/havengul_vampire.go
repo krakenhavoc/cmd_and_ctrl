@@ -29,7 +29,8 @@ func init() {
 			effects.WheneverThisDealsCombatDamageToAPlayer("Havengul Vampire — put a +1/+1 counter on it",
 				effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1})),
 			{
-				Watches: []game.EventKind{game.EventLTB},
+				Watches:    []game.EventKind{game.EventLTB},
+				LeaveWatch: game.LeaveWatch{Creature: true},
 				AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					return effects.B15AnotherCreatureDied(ev, source, g)
 				},

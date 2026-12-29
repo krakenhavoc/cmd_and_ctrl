@@ -24,7 +24,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Static:       []game.StaticAbility{effects.GapB214SelfIndestructibleAtHalfLife("Bhaal")},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(
+			effects.WatchingCreaturesLeave(effects.Targeting(
 				effects.On(game.EventLTB, effects.HofriGhostforgeAnotherNontokenCreatureDied,
 					"Bhaal, Lord of Murder — put a +1/+1 counter on target creature and goad it",
 					func(g *game.Game, item *game.StackItem) error {
@@ -38,7 +38,7 @@ func init() {
 						}
 						return effects.GoadAndScheduleClear(ctx, []uuid.UUID{id})
 					}),
-				effects.TargetCreature("target creature")),
+				effects.TargetCreature("target creature"))),
 		},
 	})
 }

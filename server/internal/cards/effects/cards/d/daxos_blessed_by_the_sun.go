@@ -41,9 +41,9 @@ func init() {
 			},
 		}},
 		Triggered: []game.TriggeredAbility{
-			effects.OnAny([]game.EventKind{game.EventETB, game.EventLTB}, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.OnAny([]game.EventKind{game.EventETB, game.EventLTB}, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B16AnotherCreatureYouControlEnteredOrDied(ev, source, g)
-			}, "Daxos, Blessed by the Sun — you gain 1 life", effects.Do(effects.GainLife{Amount: 1})),
+			}, "Daxos, Blessed by the Sun — you gain 1 life", effects.Do(effects.GainLife{Amount: 1}))),
 		},
 	})
 }

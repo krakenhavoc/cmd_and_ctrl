@@ -24,7 +24,7 @@ func init() {
 		Name:         "Funeral Room // Awakening Hall",
 		Completeness: effects.CompletenessFull,
 		Left: effects.Door{Triggered: []game.TriggeredAbility{
-			effects.WheneverACreatureYouControlDies("Funeral Room — each opponent loses 1 life and you gain 1 life", effects.Do(effects.EachOpponentLosesLife{N: 1}, effects.GainLife{Amount: 1})),
+			effects.WatchingCreaturesLeave(effects.WheneverACreatureYouControlDies("Funeral Room — each opponent loses 1 life and you gain 1 life", effects.Do(effects.EachOpponentLosesLife{N: 1}, effects.GainLife{Amount: 1}))),
 		}},
 		Right: effects.Door{Triggered: []game.TriggeredAbility{
 			effects.WhenYouUnlockThisDoor(game.DoorRight, "Awakening Hall — return all creature cards from your graveyard to the battlefield",

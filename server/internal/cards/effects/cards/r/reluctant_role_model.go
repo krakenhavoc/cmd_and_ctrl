@@ -35,10 +35,10 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.Survival("Reluctant Role Model — put a flying, lifelink, or +1/+1 counter on it", effects.StdB26RoleModelPick),
-			effects.Targeting(
+			effects.WatchingCreaturesLeave(effects.Targeting(
 				effects.On(game.EventLTB, effects.StdB26RoleModelCreatureDied,
 					"Reluctant Role Model — put those counters on up to one target creature", effects.StdB26RoleModelMoveCounters),
-				effects.TargetCreature("up to one target creature").WithCount(0, 1)),
+				effects.TargetCreature("up to one target creature").WithCount(0, 1))),
 		},
 	})
 }

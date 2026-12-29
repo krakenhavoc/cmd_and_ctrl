@@ -21,7 +21,8 @@ func init() {
 		Name:         "Fleshmad Steed",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{{
-			Watches: []game.EventKind{game.EventLTB},
+			Watches:    []game.EventKind{game.EventLTB},
+			LeaveWatch: game.LeaveWatch{Creature: true},
 			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B15AnotherCreatureDied(ev, source, g)
 			},

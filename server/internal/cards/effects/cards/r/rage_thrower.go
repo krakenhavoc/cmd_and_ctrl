@@ -22,10 +22,10 @@ func init() {
 		Name:         "Rage Thrower",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.TriggerWithPurpose(effects.Targeting(
+			effects.WatchingCreaturesLeave(effects.TriggerWithPurpose(effects.Targeting(
 				effects.On(game.EventLTB, effects.AnotherCreatureDied, "Rage Thrower — 2 damage to target player or planeswalker",
 					effects.SourceDealsDamageToEachLegalTarget(2)),
-				effects.TargetPlayerOrPlaneswalker()), effects.ForTargets(effects.DamageToTarget(0, 2))),
+				effects.TargetPlayerOrPlaneswalker()), effects.ForTargets(effects.DamageToTarget(0, 2)))),
 		},
 	})
 }

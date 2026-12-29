@@ -33,10 +33,10 @@ func init() {
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
 			effects.Exploit("Silumgar Scavenger", game.BodyRef{}),
-			effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.AnotherCreatureYouControlDied(ev, source, g)
 			}, "Silumgar Scavenger — put a +1/+1 counter on it; it gains haste until end of turn if it exploited that creature",
-				silumgarScavengerDies),
+				silumgarScavengerDies)),
 		},
 	})
 }

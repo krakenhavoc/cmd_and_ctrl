@@ -25,7 +25,7 @@ func init() {
 		Name:         "Mortuary",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				dead, ok := effects.DiedCreature(ev, g)
 				return ok && !dead.IsToken() && dead.Owner == source.Controller
 			}, "Mortuary — put that card on top of your library", func(g *game.Game, item *game.StackItem) error {
@@ -38,7 +38,7 @@ func init() {
 					return nil
 				}
 				return g.TuckToLibraryForEffect(id, false)
-			}),
+			})),
 		},
 	})
 }

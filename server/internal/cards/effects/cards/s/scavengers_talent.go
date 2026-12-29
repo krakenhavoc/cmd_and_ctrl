@@ -48,9 +48,9 @@ func init() {
 		Name:         "Scavenger's Talent",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.TriggersOnlyOnceEachTurn(effects.OncePerBatch(effects.On(game.EventLTB, scavengersTalentCreatureYouControlDied,
+			effects.WatchingCreaturesLeave(effects.TriggersOnlyOnceEachTurn(effects.OncePerBatch(effects.On(game.EventLTB, scavengersTalentCreatureYouControlDied,
 				"Scavenger's Talent — create a Food token",
-				effects.Do(effects.CreateToken{Template: effects.FoodToken(), N: 1})))),
+				effects.Do(effects.CreateToken{Template: effects.FoodToken(), N: 1}))))),
 			effects.AtLevel(2, effects.Targeting(effects.On(game.EventSacrifice, scavengersTalentYouSacrificed,
 				"Scavenger's Talent — target player mills two cards",
 				effects.TargetPlayerMillsTwo), effects.TargetPlayer("target player"))),

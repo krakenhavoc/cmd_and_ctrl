@@ -27,12 +27,12 @@ func init() {
 		Name:            "Stalking Vengeance",
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"haste"},
-		Triggered: []game.TriggeredAbility{effects.Targeting(
+		Triggered: []game.TriggeredAbility{effects.WatchingCreaturesLeave(effects.Targeting(
 			effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.AnotherCreatureYouControlDied(ev, source, g)
 			}, "Stalking Vengeance — the creature deals damage equal to its power to target player or planeswalker",
 				stalkingVengeanceDamage),
-			effects.TargetPlayerOrPlaneswalker())},
+			effects.TargetPlayerOrPlaneswalker()))},
 	})
 }
 

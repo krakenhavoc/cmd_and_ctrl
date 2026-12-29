@@ -35,7 +35,7 @@ func init() {
 		PrintedKeywords: []string{"indestructible"},
 		Static:          []game.StaticAbility{effects.GodUnlessDevotionToColors(7, "W", "B")},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.Targeting(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				dead, ok := effects.DiedCreature(ev, g)
 				return ok && dead.InstanceID != source.InstanceID && dead.Owner == source.Controller && !dead.IsToken()
 			}, "Athreos, God of Passage — return it to your hand unless target opponent pays 3 life",
@@ -47,7 +47,7 @@ func init() {
 					}
 					return athreosAsk.Ask(ctx, victim, item.Trigger.Event.CardID)
 				}),
-				effects.TargetPlayer("target opponent", effects.Opponent())),
+				effects.TargetPlayer("target opponent", effects.Opponent()))),
 		},
 	})
 }

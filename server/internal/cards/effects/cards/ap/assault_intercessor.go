@@ -21,6 +21,6 @@ func init() {
 		Name:            "Assault Intercessor",
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"first strike", "menace"},
-		Triggered:       []game.TriggeredAbility{effects.S82GapB191OpponentCreatureDiesTrigger("Assault Intercessor — that player loses 2 life", 2)},
+		Triggered:       []game.TriggeredAbility{effects.WatchingCreaturesLeave(effects.S82GapB191OpponentCreatureDiesTrigger("Assault Intercessor — that player loses 2 life", 2))},
 	})
 }

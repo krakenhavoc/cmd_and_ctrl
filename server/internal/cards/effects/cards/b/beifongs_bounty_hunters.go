@@ -33,14 +33,14 @@ func init() {
 		Name:         "Beifong's Bounty Hunters",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.Targeting(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
 				if !effects.ACreatureYouControlDied(ev, source, lki, g) {
 					return false
 				}
 				dead, _ := g.LookupCardForEffect(ev.CardID)
 				return !effects.LeftAsType(ev, dead, "land")
 			}, "Beifong's Bounty Hunters — earthbend X, where X is that creature's power", beifongsBountyHuntersEarthbend),
-				effects.EarthbendTargets()),
+				effects.EarthbendTargets())),
 		},
 	})
 }

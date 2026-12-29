@@ -32,10 +32,10 @@ func init() {
 		PrintedKeywords: []string{"menace"},
 		Triggered: []game.TriggeredAbility{
 			effects.PartnerWith("Nikara, Lair Scavenger", "Yannik, Scavenging Sentinel"),
-			effects.On(game.EventLTB, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
 				return effects.AnotherCreatureYouControlLeft(ev, source, lki, g) && len(g.LastKnownCountersForEffect(ev.CardID)) > 0
 			}, "Nikara, Lair Scavenger — you draw a card and you lose 1 life",
-				effects.Do(effects.DrawCards{N: 1}, effects.GainLife{Amount: -1})),
+				effects.Do(effects.DrawCards{N: 1}, effects.GainLife{Amount: -1}))),
 		},
 	})
 }

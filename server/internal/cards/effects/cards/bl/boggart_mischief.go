@@ -28,9 +28,9 @@ func init() {
 			effects.WhenThisEnters("Boggart Mischief — you may blight 1; if you do, create two Goblin tokens", func(g *game.Game, item *game.StackItem) error {
 				return effects.Blight{N: 1, May: true, Then: boggartMischiefTokens}.Apply(effects.NewContext(g, item))
 			}),
-			effects.On(game.EventLTB, aGoblinCreatureYouControlDied,
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, aGoblinCreatureYouControlDied,
 				"Boggart Mischief — each opponent loses 1 life and you gain 1 life",
-				effects.Do(effects.EachOpponentLosesLife{N: 1}, effects.GainLife{Amount: 1})),
+				effects.Do(effects.EachOpponentLosesLife{N: 1}, effects.GainLife{Amount: 1}))),
 		},
 	})
 }

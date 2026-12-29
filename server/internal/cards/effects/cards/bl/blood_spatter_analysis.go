@@ -38,11 +38,11 @@ func init() {
 			effects.Targeting(effects.WhenThisEnters("Blood Spatter Analysis — 3 damage to target creature an opponent controls",
 				effects.DealDamageToTheTarget(3)),
 				effects.TargetCreature("target creature an opponent controls", effects.OpponentControls())),
-			effects.OncePerBatch(effects.On(game.EventLTB, func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.OncePerBatch(effects.On(game.EventLTB, func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
 				_, ok := effects.DiedCreature(ev, g)
 				return ok
 			}, "Blood Spatter Analysis — mill a card and put a bloodstain counter on it; at five, sacrifice it",
-				effects.Do(effects.MillCards{N: 1}, effects.CounterOnThis{Kind: bloodSpatterCounter, N: 1}, effects.Instruction(bloodSpatterSacrificeAtFive)))),
+				effects.Do(effects.MillCards{N: 1}, effects.CounterOnThis{Kind: bloodSpatterCounter, N: 1}, effects.Instruction(bloodSpatterSacrificeAtFive))))),
 		},
 	})
 }

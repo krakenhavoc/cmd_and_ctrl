@@ -24,12 +24,12 @@ func init() {
 		Name:         "Hissing Iguanar",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(
+			effects.WatchingCreaturesLeave(effects.Targeting(
 				effects.Optional(
 					effects.On(game.EventLTB, effects.AnotherCreatureDied,
 						"Hissing Iguanar — 1 damage to target player or planeswalker", effects.DamageToFirstTarget(1)),
 					"Hissing Iguanar — deal 1 damage to that player or planeswalker?"),
-				effects.TargetPlayerOrPlaneswalker()),
+				effects.TargetPlayerOrPlaneswalker())),
 		},
 	})
 }

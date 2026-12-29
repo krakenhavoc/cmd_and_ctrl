@@ -26,7 +26,7 @@ func init() {
 		Name:         "Blade of the Bloodchief",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
 				_, died := effects.DiedCreature(ev, g)
 				return died
 			}, "Blade of the Bloodchief — put a +1/+1 counter on equipped creature (two if it's a Vampire)",
@@ -41,7 +41,7 @@ func init() {
 						n = 2
 					}
 					return effects.AddCounter{Target: host.InstanceID, Kind: game.CounterPlusOne, N: n}.Apply(ctx)
-				}),
+				})),
 		},
 		Activated: []effects.ActivatedAbility{effects.EquipAbility("{1}")},
 	})

@@ -53,7 +53,7 @@ func init() {
 				return s
 			}(),
 		},
-		Triggered: []game.TriggeredAbility{t},
+		Triggered: []game.TriggeredAbility{effects.WatchingCreaturesLeave(t)},
 	})
 }
 

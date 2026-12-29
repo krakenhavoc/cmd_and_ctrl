@@ -31,8 +31,8 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Rakish Crew — create a 1/1 red Mercenary", effects.CreateAMercenary()),
-			effects.On(game.EventLTB, rakishCrewOutlawYouControlDied,
-				"Rakish Crew — an outlaw died: each opponent loses 1 life and you gain 1 life", effects.DrainEachOpponent),
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, rakishCrewOutlawYouControlDied,
+				"Rakish Crew — an outlaw died: each opponent loses 1 life and you gain 1 life", effects.DrainEachOpponent)),
 		},
 	})
 }

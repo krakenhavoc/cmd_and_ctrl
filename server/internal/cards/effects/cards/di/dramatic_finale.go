@@ -36,9 +36,9 @@ func init() {
 			},
 		}},
 		Triggered: []game.TriggeredAbility{
-			effects.TriggersOnlyOnceEachTurn(effects.OncePerBatch(effects.On(game.EventLTB, effects.SkullsporeNontokenCreatureYouControlDied,
+			effects.WatchingCreaturesLeave(effects.TriggersOnlyOnceEachTurn(effects.OncePerBatch(effects.On(game.EventLTB, effects.SkullsporeNontokenCreatureYouControlDied,
 				"Dramatic Finale — create a 2/1 white and black Inkling with flying",
-				effects.Do(effects.CreateToken{Template: effects.TokenCard("2/1 white and black Inkling with flying"), N: 1})))),
+				effects.Do(effects.CreateToken{Template: effects.TokenCard("2/1 white and black Inkling with flying"), N: 1}))))),
 		},
 	})
 }

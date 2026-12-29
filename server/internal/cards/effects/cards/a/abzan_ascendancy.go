@@ -19,11 +19,11 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Abzan Ascendancy — put a +1/+1 counter on each creature you control",
 				effects.B11PutCounterOnEachCreatureYouControl),
-			effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B19AnotherNontokenCreatureYouControlDied(ev, source, g)
 			},
 				"Abzan Ascendancy — create a 1/1 white Spirit creature token with flying",
-				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 white Spirit with flying"), N: 1})),
+				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 white Spirit with flying"), N: 1}))),
 		},
 	})
 }

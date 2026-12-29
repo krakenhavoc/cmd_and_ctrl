@@ -35,7 +35,7 @@ func init() {
 		Name:         "Ghost Lantern",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverACreatureYouControlDies("Ghost Lantern — put a +1/+1 counter on equipped creature",
+			effects.WatchingCreaturesLeave(effects.WheneverACreatureYouControlDies("Ghost Lantern — put a +1/+1 counter on equipped creature",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
 					host, ok := effects.Cmdr2B21EquippedCreature(g, item)
@@ -43,7 +43,7 @@ func init() {
 						return nil
 					}
 					return effects.AddCounter{Target: host.InstanceID, Kind: game.CounterPlusOne, N: 1}.Apply(ctx)
-				}),
+				})),
 		},
 		Activated: []effects.ActivatedAbility{effects.EquipAbility("{1}")},
 	})

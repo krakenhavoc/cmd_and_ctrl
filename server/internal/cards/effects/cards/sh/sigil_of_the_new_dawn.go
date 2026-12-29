@@ -23,7 +23,7 @@ func init() {
 		Name:         "Sigil of the New Dawn",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				c, ok := effects.DiedCreature(ev, g)
 				return ok && c.Owner == source.Controller
 			}, "Sigil of the New Dawn — you may pay {1}{W} to return that card to your hand",
@@ -34,7 +34,7 @@ func init() {
 						Question: "Sigil of the New Dawn — pay {1}{W} to return that card to your hand?",
 						Then:     sigilOfTheNewDawnPaid,
 					}.Apply(effects.NewContext(g, item))
-				}),
+				})),
 		},
 	})
 }

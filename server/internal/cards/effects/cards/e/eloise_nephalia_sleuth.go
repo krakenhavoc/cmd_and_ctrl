@@ -29,9 +29,9 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{Tokens: 1},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
 				return ev.CardID != source.InstanceID && effects.ACreatureYouControlDied(ev, source, lki, g)
-			}, "Eloise, Nephalia Sleuth — investigate", effects.Do(effects.Investigate{N: 1})),
+			}, "Eloise, Nephalia Sleuth — investigate", effects.Do(effects.Investigate{N: 1}))),
 			effects.On(game.EventSacrifice, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				if ev.Actor != source.Controller || ev.CardID == uuid.Nil {
 					return false

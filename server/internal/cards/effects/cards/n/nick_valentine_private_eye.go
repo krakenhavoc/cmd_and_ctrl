@@ -27,9 +27,9 @@ func init() {
 			effects.CantBeBlockedExceptBy(effects.OnSelf(), effects.Artifact(), "artifact creatures"),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.Optional(effects.On(game.EventLTB, effects.GapArtifactCreatureYouControlDied,
+			effects.WatchingCreaturesLeave(effects.Optional(effects.On(game.EventLTB, effects.GapArtifactCreatureYouControlDied,
 				"Nick Valentine, Private Eye — you may investigate",
-				effects.Do(effects.Investigate{N: 1})), "Investigate?"),
+				effects.Do(effects.Investigate{N: 1})), "Investigate?")),
 		},
 	})
 }

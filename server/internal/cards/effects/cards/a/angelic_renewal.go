@@ -21,7 +21,7 @@ func init() {
 		Name:         "Angelic Renewal",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				dead, ok := effects.DiedCreature(ev, g)
 				return ok && !dead.IsToken() && dead.Owner == source.Controller
 			}, "Angelic Renewal — you may sacrifice this enchantment; if you do, return that card to the battlefield",
@@ -30,7 +30,7 @@ func init() {
 					YesLabel: "Sacrifice",
 					NoLabel:  "Decline",
 					Then:     effects.S82OldB367SacrificeAuraAnswer("confirm/s82-old-b778-angelic-renewal-sacrifice", effects.S82OldB778ReturnTheDiedCardTail),
-				})),
+				}))),
 		},
 	})
 }

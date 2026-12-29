@@ -64,7 +64,7 @@ func init() {
 		Name:         "The Master, Gallifrey's End",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Optional(game.TriggeredAbility{
+			effects.WatchingCreaturesLeave(effects.Optional(game.TriggeredAbility{
 				Watches: []game.EventKind{game.EventLTB},
 				Key:     masterLabel,
 				AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
@@ -76,7 +76,7 @@ func init() {
 				},
 				Build:  effects.EventCardTriggerItem(masterLabel),
 				Effect: masterMakeThemPay,
-			}, "The Master — exile the artifact creature that died?"),
+			}, "The Master — exile the artifact creature that died?")),
 		},
 	})
 }

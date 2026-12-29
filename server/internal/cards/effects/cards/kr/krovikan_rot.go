@@ -23,6 +23,6 @@ func init() {
 		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Targets:      effects.TargetCreature("target creature with power 2 or less", effects.PowerLE(2)),
 		OnResolve:    effects.DestroyTheTargetPermanent,
-		Triggered:    []game.TriggeredAbility{effects.S82OldB564Recover("Krovikan Rot", "{1}{B}{B}")},
+		Triggered:    []game.TriggeredAbility{effects.WatchingCreaturesLeave(effects.S82OldB564Recover("Krovikan Rot", "{1}{B}{B}"))},
 	})
 }

@@ -27,9 +27,9 @@ func init() {
 		Name:         "Serpent's Soul-Jar",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.S82OldB074ElfYouControlDied(ev, source, g)
-			}, "Serpent's Soul-Jar — exile it", serpentsSoulJarExile),
+			}, "Serpent's Soul-Jar — exile it", serpentsSoulJarExile)),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{T}, Pay 2 life: Until end of turn, you may cast a creature spell from among cards exiled with this artifact.",

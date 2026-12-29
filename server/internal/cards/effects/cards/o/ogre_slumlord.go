@@ -28,12 +28,12 @@ func init() {
 		Name:         "Ogre Slumlord",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Optional(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.Optional(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B17AnotherNontokenCreatureDied(ev, source, g)
 			}, "Ogre Slumlord — create a Rat", effects.Do(effects.CreateToken{
 				Template: effects.TokenCard("1/1 black Rat"),
 				N:        1,
-			})), "Ogre Slumlord — create a 1/1 black Rat?"),
+			})), "Ogre Slumlord — create a 1/1 black Rat?")),
 		},
 		Static: []game.StaticAbility{
 			effects.TribalKeywordGrant(effects.TribeFilter{Tribes: []string{"Rat"}, YoursOnly: true}, "deathtouch"),

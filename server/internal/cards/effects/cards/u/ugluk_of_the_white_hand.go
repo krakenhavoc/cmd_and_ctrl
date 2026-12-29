@@ -27,7 +27,7 @@ func init() {
 		Name:         "Uglúk of the White Hand",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				dead, ok := effects.DiedCreature(ev, g)
 				return ok && dead.InstanceID != source.InstanceID && effects.LeftUnderControlOf(ev, dead) == source.Controller
 			}, "Uglúk of the White Hand — put a +1/+1 counter on Uglúk, or two if that creature was a Goblin or Orc",
@@ -43,7 +43,7 @@ func init() {
 						return nil
 					}
 					return effects.AddCounter{Target: item.SourceCardID, Kind: game.CounterPlusOne, N: n}.Apply(ctx)
-				}),
+				})),
 		},
 	})
 }

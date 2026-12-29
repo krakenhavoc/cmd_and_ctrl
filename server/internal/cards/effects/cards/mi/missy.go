@@ -84,8 +84,9 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			{
-				Watches: []game.EventKind{game.EventLTB},
-				Key:     missyReturnLabel,
+				Watches:    []game.EventKind{game.EventLTB},
+				LeaveWatch: game.LeaveWatch{Creature: true},
+				Key:        missyReturnLabel,
 				AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					if ev.CardID == source.InstanceID {
 						return false

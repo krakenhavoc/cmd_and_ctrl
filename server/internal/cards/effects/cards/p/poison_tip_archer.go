@@ -28,9 +28,9 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"reach", "deathtouch"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B15AnotherCreatureDied(ev, source, g)
-			}, "Poison-Tip Archer — each opponent loses 1 life", effects.Do(effects.EachOpponentLosesLife{N: 1})),
+			}, "Poison-Tip Archer — each opponent loses 1 life", effects.Do(effects.EachOpponentLosesLife{N: 1}))),
 		},
 	})
 }

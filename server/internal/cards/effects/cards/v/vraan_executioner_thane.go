@@ -48,7 +48,7 @@ func init() {
 		Name:         "Vraan, Executioner Thane",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.OncePerBatch(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.OncePerBatch(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				if ev.CardID == source.InstanceID {
 					return false
 				}
@@ -57,7 +57,7 @@ func init() {
 					return false
 				}
 				return !effects.B11TriggeredThisTurn(g, source.InstanceID, b40VraanLabel)
-			}, b40VraanLabel, effects.B40DrainEachOpponent(2))),
+			}, b40VraanLabel, effects.B40DrainEachOpponent(2)))),
 		},
 	})
 }

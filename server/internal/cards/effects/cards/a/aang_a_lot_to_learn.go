@@ -34,9 +34,9 @@ func init() {
 			}, "vigilance"), "Aang has vigilance as long as there's a Lesson card in your graveyard."),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.AnotherCreatureYouControlDied(ev, source, g)
-			}, "Aang, A Lot to Learn — put a +1/+1 counter on Aang", effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1})),
+			}, "Aang, A Lot to Learn — put a +1/+1 counter on Aang", effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1}))),
 		},
 	})
 }

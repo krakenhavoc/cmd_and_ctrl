@@ -39,9 +39,9 @@ func init() {
 						Then:     shriekPaid,
 					}.Apply(ctx)
 				}),
-			effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B18OpponentsCreatureDied(ev, source, g)
-			}, "Shriek, Treblemaker — Sonic Blast: 1 damage to that player", shriekSonicBlast),
+			}, "Shriek, Treblemaker — Sonic Blast: 1 damage to that player", shriekSonicBlast)),
 		},
 	})
 }

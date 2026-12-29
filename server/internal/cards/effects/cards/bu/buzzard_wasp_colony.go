@@ -39,9 +39,9 @@ func init() {
 					return effects.MaySacrificeOne(g, item, "Buzzard-Wasp Colony — sacrifice an artifact or creature to draw a card?",
 						effects.Or(effects.Artifact(), effects.Creature()), false, effects.AutomatedWarfareSystemDraw)
 				}), game.SacrificePayoff{Draws: 1}),
-			effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B39AnotherCreatureYouControlDied(ev, source, g) && len(g.LastKnownCountersForEffect(ev.CardID)) > 0
-			}, "Buzzard-Wasp Colony — put its counters on this creature", effects.OzolithCollectCounters),
+			}, "Buzzard-Wasp Colony — put its counters on this creature", effects.OzolithCollectCounters)),
 		},
 	})
 }

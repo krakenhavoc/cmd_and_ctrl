@@ -23,9 +23,9 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{Tokens: 1, WinsGame: &game.WinCondition{Kind: game.WinControlsAtLeast, N: 10, Type: "Treasure"}},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.OldB11OpponentCreatureDied(ev, source, g)
-			}, "Revel in Riches — create a Treasure token", effects.Do(effects.CreateToken{Template: effects.TreasureToken(), N: 1})),
+			}, "Revel in Riches — create a Treasure token", effects.Do(effects.CreateToken{Template: effects.TreasureToken(), N: 1}))),
 			effects.InterveningIfYou("you control ten or more Treasures", func(g *game.Game, you uuid.UUID) bool {
 				return effects.CountControlled(g, you, func(c game.Card) bool { return c.HasSubtype("Treasure") }) >= 10
 			}, effects.AtYourUpkeep("Revel in Riches — you win the game", func(g *game.Game, item *game.StackItem) error {

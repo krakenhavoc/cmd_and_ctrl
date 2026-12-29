@@ -32,13 +32,13 @@ func init() {
 				effects.WhenThisEnters("Basri's Lieutenant — put a +1/+1 counter on target creature you control",
 					effects.PlusOneCounterOnTheTarget),
 				effects.TargetCreature("target creature you control", effects.YouControl())),
-			effects.TriggerWithPurpose(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.TriggerWithPurpose(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				dead, ok := effects.DiedCreature(ev, g)
 				return ok && effects.LeftUnderControlOf(ev, dead) == source.Controller &&
 					g.LastKnownCountersForEffect(ev.CardID)[game.CounterPlusOne] > 0
 			}, "Basri's Lieutenant — create a 2/2 white Knight creature token with vigilance",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("2/2 white Knight with vigilance"), N: 1})),
-				game.Purpose{DeathPayoff: true, Tokens: 1}),
+				game.Purpose{DeathPayoff: true, Tokens: 1})),
 		},
 	})
 }

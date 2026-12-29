@@ -20,10 +20,10 @@ func init() {
 		Name:         "Moonlit Wake",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
 				_, ok := effects.DiedCreature(ev, g)
 				return ok
-			}, "Moonlit Wake — you gain 1 life", effects.Do(effects.GainLife{Amount: 1})),
+			}, "Moonlit Wake — you gain 1 life", effects.Do(effects.GainLife{Amount: 1}))),
 		},
 	})
 }

@@ -26,8 +26,8 @@ func init() {
 		Name:         "Famous Museum",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverACreatureYouControlDies("Famous Museum — put an art counter on this artifact",
-				effects.Do(effects.CounterOnThis{Kind: famousMuseumCounter, N: 1})),
+			effects.WatchingCreaturesLeave(effects.WheneverACreatureYouControlDies("Famous Museum — put an art counter on this artifact",
+				effects.Do(effects.CounterOnThis{Kind: famousMuseumCounter, N: 1}))),
 		},
 		ManaAbilities: []effects.ManaAbility{{
 			Cost: effects.ManaAbilityCost{Tap: true},

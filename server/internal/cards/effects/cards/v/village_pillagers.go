@@ -37,10 +37,10 @@ func init() {
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.DamageEachMatching(effects.NewContext(g, item), effects.And(effects.Creature(), effects.OpponentControls()), 1)
 				}),
-			effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.Cmdr2B25OpponentCreatureDiedWithACounter(ev, source, g, false)
 			}, "Village Pillagers — create a tapped Treasure token",
-				effects.Do(effects.CreateTokenAdvanced{Spec: effects.Token(effects.TreasureToken()).EntersTapped(), N: 1})),
+				effects.Do(effects.CreateTokenAdvanced{Spec: effects.Token(effects.TreasureToken()).EntersTapped(), N: 1}))),
 		},
 	})
 }

@@ -47,7 +47,8 @@ func init() {
 				Effect:    effects.DestroyFirstLegalTarget,
 			},
 			{
-				Watches: []game.EventKind{game.EventLTB},
+				Watches:    []game.EventKind{game.EventLTB},
+				LeaveWatch: game.LeaveWatch{Creature: true},
 				AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					return effects.B33OpponentsCreatureDied(ev, source, g)
 				},

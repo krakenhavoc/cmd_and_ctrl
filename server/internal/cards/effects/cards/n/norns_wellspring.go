@@ -24,7 +24,7 @@ func init() {
 		Name:         "Norn's Wellspring",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.TriggerWithPurpose(
+			effects.WatchingCreaturesLeave(effects.TriggerWithPurpose(
 				effects.WheneverACreatureYouControlDies("Norn's Wellspring — scry 1 and put an oil counter on it",
 					effects.Do(
 						effects.Instruction(func(ctx *effects.Context) error {
@@ -32,7 +32,7 @@ func init() {
 						}),
 						effects.CounterOnThis{Kind: effects.S82OneB12Oil, N: 1},
 					)),
-				game.Purpose{DeathPayoff: true}),
+				game.Purpose{DeathPayoff: true})),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}, {T}, Remove two oil counters from this artifact: Draw a card.",

@@ -25,7 +25,7 @@ func init() {
 		Name:         "Death's Presence",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(
+			effects.WatchingCreaturesLeave(effects.Targeting(
 				effects.WheneverACreatureYouControlDies("Death's Presence — put X +1/+1 counters on target creature you control",
 					effects.Do(effects.OnTheTargetCard(func(ctx *effects.Context, id uuid.UUID) error {
 						info, ok := ctx.TriggeringPermanent()
@@ -34,7 +34,7 @@ func init() {
 						}
 						return effects.AddCounter{Target: id, Kind: game.CounterPlusOne, N: info.Power}.Apply(ctx)
 					}))),
-				effects.TargetCreature("target creature you control", effects.YouControl())),
+				effects.TargetCreature("target creature you control", effects.YouControl()))),
 		},
 	})
 }

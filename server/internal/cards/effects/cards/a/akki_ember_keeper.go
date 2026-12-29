@@ -23,13 +23,13 @@ func init() {
 		Name:         "Akki Ember-Keeper",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.TriggerWithPurpose(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.TriggerWithPurpose(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				dead, ok := effects.DiedCreature(ev, g)
 				return ok && !effects.IsToken(dead) && effects.LeftUnderControlOf(ev, dead) == source.Controller &&
 					effects.Msc17WasModified(g, ev.CardID)
 			}, "Akki Ember-Keeper — create a 1/1 colorless Spirit creature token",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 colorless Spirit"), N: 1})),
-				game.Purpose{Tokens: 1, CreatureTokens: 1, DeathPayoff: true}),
+				game.Purpose{Tokens: 1, CreatureTokens: 1, DeathPayoff: true})),
 		},
 	})
 }

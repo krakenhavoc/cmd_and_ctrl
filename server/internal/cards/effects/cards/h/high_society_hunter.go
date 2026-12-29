@@ -52,7 +52,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.WheneverThisAttacks("High-Society Hunter — you may sacrifice another creature; if you do, put a +1/+1 counter on this creature",
 				hunterSacrifice),
-			effects.On(game.EventLTB,
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB,
 				func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
 					if !effects.AnotherCreatureDied(ev, source, lki, g) {
 						return false
@@ -61,7 +61,7 @@ func init() {
 					return ok && !effects.IsToken(dead)
 				},
 				"High-Society Hunter — draw a card",
-				effects.Do(effects.DrawCards{N: 1})),
+				effects.Do(effects.DrawCards{N: 1}))),
 		},
 	})
 }

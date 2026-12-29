@@ -50,9 +50,9 @@ func init() {
 			},
 		}},
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverACreatureYouControlDies(
+			effects.WatchingCreaturesLeave(effects.WheneverACreatureYouControlDies(
 				"Weatherlight Compleated — put a phyresis counter on it, then draw a card if it has seven or more, otherwise scry 1",
-				weatherlightCompleatedDies),
+				weatherlightCompleatedDies)),
 		},
 	})
 }

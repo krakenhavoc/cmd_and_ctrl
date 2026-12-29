@@ -32,9 +32,9 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"trample"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, kravenTheHunterGreatestPowerOpponentCreatureDied,
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, kravenTheHunterGreatestPowerOpponentCreatureDied,
 				"Kraven the Hunter — draw a card and put a +1/+1 counter on Kraven",
-				effects.Do(effects.DrawCards{N: 1}, effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1})),
+				effects.Do(effects.DrawCards{N: 1}, effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1}))),
 		},
 	})
 }

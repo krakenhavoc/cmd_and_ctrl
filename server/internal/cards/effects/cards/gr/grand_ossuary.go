@@ -43,13 +43,13 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepExile}},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(
+			effects.WatchingCreaturesLeave(effects.Targeting(
 				effects.On(game.EventLTB, effects.AnyCreatureDied, grandOssuaryName+" — its controller distributes +1/+1 counters equal to its power among any number of target creatures they control",
 					func(g *game.Game, item *game.StackItem) error {
 						return effects.PutDividedCounters(effects.NewContext(g, item), game.CounterPlusOne)
 					}),
 				effects.TheyControl(effects.OfThatPlayersChoice(
-					effects.TargetCreature("any number of target creatures they control").WithCount(0, 0).Dividing(effects.DivideBy(effects.DivideTriggerObjectPower))))),
+					effects.TargetCreature("any number of target creatures they control").WithCount(0, 0).Dividing(effects.DivideBy(effects.DivideTriggerObjectPower)))))),
 			effects.TriggerWithSweep(effects.WheneverChaosEnsues(grandOssuaryName+" — each player exiles all creatures they control and creates a Saproling for each power exiled; then planeswalk",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)

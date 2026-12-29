@@ -33,7 +33,7 @@ func init() {
 		OracleID:     "ffa64ac6-fe55-48b8-b015-849982cd7ad8",
 		Name:         "Fecundity",
 		Completeness: effects.CompletenessFull,
-		Triggered: []game.TriggeredAbility{effects.MayDraw(game.TriggeredAbility{
+		Triggered: []game.TriggeredAbility{effects.WatchingCreaturesLeave(effects.MayDraw(game.TriggeredAbility{
 			Watches: []game.EventKind{game.EventLTB},
 			AppliesTo: func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
 				_, ok := effects.DiedCreature(ev, g)
@@ -51,6 +51,6 @@ func init() {
 					return effects.LeftUnderControlOf(ev, dead)
 				},
 			},
-		}, 1)},
+		}, 1))},
 	})
 }

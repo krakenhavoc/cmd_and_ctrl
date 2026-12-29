@@ -28,7 +28,7 @@ func init() {
 		Name:         "Kresh the Bloodbraided",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Optional(game.TriggeredAbility{
+			effects.WatchingCreaturesLeave(effects.Optional(game.TriggeredAbility{
 				Watches: []game.EventKind{game.EventLTB},
 				AppliesTo: func(ev game.Event, source *game.Card, ch game.Characteristic, g *game.Game) bool {
 					return effects.AnotherCreatureDied(ev, source, ch, g)
@@ -46,7 +46,7 @@ func init() {
 					ctx := effects.NewContext(g, item)
 					return effects.AddCounter{Target: ctx.Source(), Kind: game.CounterPlusOne, N: item.Params.Amount}.Apply(ctx)
 				},
-			}, "Kresh the Bloodbraided — put +1/+1 counters on it?"),
+			}, "Kresh the Bloodbraided — put +1/+1 counters on it?")),
 		},
 	})
 }

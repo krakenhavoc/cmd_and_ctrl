@@ -30,10 +30,10 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.TriggerWithPurpose(effects.Optional(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.TriggerWithPurpose(effects.Optional(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B18OpponentsCreatureDied(ev, source, g)
 			}, "Sangromancer — gain 3 life (a creature died)", effects.Do(effects.GainLife{Amount: 3})), "Sangromancer — an opponent's creature died. Gain 3 life?"),
-				game.Purpose{Fires: game.FiresOpponentCreatureDies, LifeGain: 3}),
+				game.Purpose{Fires: game.FiresOpponentCreatureDies, LifeGain: 3})),
 			effects.Optional(effects.On(game.EventDiscardCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B18OpponentDiscarded(ev, source, g)
 			}, "Sangromancer — gain 3 life (a card was discarded)", effects.Do(effects.GainLife{Amount: 3})), "Sangromancer — an opponent discarded. Gain 3 life?"),
