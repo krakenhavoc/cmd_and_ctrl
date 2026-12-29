@@ -1854,6 +1854,10 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 				case !nextLethal && p.spareTokenBlock(st, atk, adding, incoming, life, saved):
 					sv = p.spareTokenSaved(saved)
 					reason = "chump with a spare token"
+				case p.halverChumpPays(hv, atk, have, gang, adding, life, saved):
+					// #10137 (block_halving_chump.go).
+					sv = p.desperateSaved(st, life, through, saved)
+					reason = "chump: its hit halves my life"
 				default:
 					sv = float64(saved) * st.w.MarginalLife(life)
 				}
