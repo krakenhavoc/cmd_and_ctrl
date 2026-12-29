@@ -18,14 +18,15 @@ import "github.com/google/uuid"
 // played, not cast, and a fused cast (CR 702.102) is both halves at once,
 // so neither is weighed. Nil for a single-faced card.
 //
+// xs is the X symbols each of them prints before X is taken as zero
+// (tap119, #10165, heldCard.xs).
+//
 // Caller must hold g.mu.
-func (g *Game) heldOtherFacesLocked(controller uuid.UUID, c *Card, zone ZoneKind) ([]ParsedCost, bool) {
+func (g *Game) heldOtherFacesLocked(controller uuid.UUID, c *Card, zone ZoneKind) (alts []ParsedCost, xs []int, now bool) {
 	faces := c.CastableFaces()
 	if len(faces) < 2 {
-		return nil, false
+		return nil, nil, false
 	}
-	var alts []ParsedCost
-	now := false
 	for _, i := range faces {
 		if i == 0 {
 			continue
@@ -40,11 +41,12 @@ func (g *Game) heldOtherFacesLocked(controller uuid.UUID, c *Card, zone ZoneKind
 			continue
 		}
 		cost := price.Total.unfolded()
+		xs = append(xs, cost.XSlots)
 		cost.XSlots = 0
 		alts = append(alts, cost)
 		now = now || g.heldNowLocked(controller, &face, zone)
 	}
-	return alts, now
+	return alts, xs, now
 }
 
 // heldColorPips is colorPips for a held card over every face it may be
