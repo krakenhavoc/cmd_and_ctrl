@@ -47,10 +47,24 @@ func keepLastOrder(p ManaPool, order []int, keep [5]int) []int {
 // tap86 #9323), so of two needed colours the one a land remakes is spent
 // first. Stable; a zero `remake` is keepLastOrder.
 func keepLastOrderBy(p ManaPool, order []int, keep, remake [5]int) []int {
-	kept := func(i int) bool {
+	return tierLastOrderBy(p, order, func(i int) bool {
 		k := strings.Index("WUBRG", p[i].Color)
 		return len(p[i].Color) == 1 && k >= 0 && keep[k] > 0
-	}
+	}, remake)
+}
+
+// tierLastOrder is `order` with each run `kept` names moved after the
+// other runs of its restriction tier, the order otherwise kept. Nil when
+// no run moves. keepLastOrder's walk, shared with #9930's
+// (hybridLasting).
+func tierLastOrder(p ManaPool, order []int, kept func(int) bool) []int {
+	return tierLastOrderBy(p, order, kept, [5]int{})
+}
+
+// tierLastOrderBy is tierLastOrder with the moved runs sorted by `remake`
+// (keepLastOrderBy). A non-zero `remake` needs every moved run to be one
+// of W U B R G.
+func tierLastOrderBy(p ManaPool, order []int, kept func(int) bool, remake [5]int) []int {
 	out := make([]int, 0, len(order))
 	moved := false
 	for start := 0; start < len(order); {

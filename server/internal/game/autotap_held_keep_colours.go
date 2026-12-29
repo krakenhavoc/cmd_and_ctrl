@@ -36,16 +36,9 @@ import (
 // funds no costed entry, so the plan pays what it paid. Manual payment is
 // untouched: only a cast sent with AutoTap names the held cards.
 
-// heldKeepColors is the most of each colour (W U B R G) that any one held
-// card `controller` can cast in this step asks for, by its single-colour
-// pips. A hybrid pip is left out: either colour pays it.
-//
-// Caller must hold g.mu.
-func heldKeepColors(g *Game, controller, paid uuid.UUID) [5]int {
-	return keepFromHeld(heldCardsFor(g, controller, paid))
-}
-
-// keepFromHeld is heldKeepColors over cards already read.
+// keepFromHeld is the most of each colour (W U B R G) that any one held
+// card the player can cast in this step asks for (heldCardsFor), by its
+// single-colour pips. A hybrid pip is left out: either colour pays it.
 func keepFromHeld(held []heldCard) [5]int {
 	var keep [5]int
 	for _, h := range held {
@@ -69,7 +62,7 @@ func keepFromHeld(held []heldCard) [5]int {
 }
 
 // withHeldKeepLocked is ctx with the colours `controller`'s held cards
-// need (heldKeepColors) on its wish, for an auto-paid cast. A context
+// need (keepFromHeld) on its wish, for an auto-paid cast. A context
 // with no wish (not a cast) is returned as it came, and so is one where
 // nothing held asks for a colour.
 //
@@ -78,12 +71,14 @@ func (g *Game) withHeldKeepLocked(ctx ManaSpendContext, controller uuid.UUID) Ma
 	if ctx.wish == nil {
 		return ctx
 	}
-	keep := heldKeepColors(g, controller, ctx.wish.paidID)
-	if keep == ([5]int{}) {
+	held := heldCardsFor(g, controller, ctx.wish.paidID)
+	keep, keepC := keepFromHeld(held), keepColourlessFromHeld(held)
+	if keep == ([5]int{}) && keepC == 0 {
 		return ctx
 	}
 	w := *ctx.wish
 	w.keep = keep
+	w.keepC = keepC
 	w.remake = remakeColors(g, controller)
 	ctx.wish = &w
 	return ctx
@@ -113,6 +108,28 @@ func remakeColors(g *Game, controller uuid.UUID) [5]int {
 	return out
 }
 
+// keepColourlessFromHeld is the most {C} pips any one held card the
+// player can cast in this step asks for (tap102, #9822): Eldritch
+// Immunity's {C}. Only {C} itself pays such a pip, so the generic pass
+// spends that much floating colourless mana last (spendGenericKeeping).
+// A hybrid pip is left out, as in keepFromHeld.
+func keepColourlessFromHeld(held []heldCard) int {
+	most := 0
+	for _, h := range held {
+		if !h.now {
+			continue
+		}
+		n := 0
+		for _, r := range h.cost.Required {
+			if len(r.Options) == 1 && r.Options[0] == "C" {
+				n++
+			}
+		}
+		most = max(most, n)
+	}
+	return most
+}
+
 // keepColors is the wish's held-card colours, zero with no wish.
 func (ctx ManaSpendContext) keepColors() [5]int {
 	if ctx.wish == nil {
@@ -131,12 +148,13 @@ func (ctx ManaSpendContext) remakeColors() [5]int {
 }
 
 // poolOffersColourChoice reports whether the pool's generic pass has a
-// colour to choose: two or more colours floating. Only then is reading
-// the held cards worth it.
+// colour to choose: two or more colours floating, colourless counted as
+// one of them (tap102, #9822: {C} beside a {W}). Only then is reading the
+// held cards worth it.
 func poolOffersColourChoice(p ManaPool) bool {
 	seen := ""
 	for _, tok := range p {
-		if !isColorSymbol(tok.Color) || tok.N() == 0 {
+		if (tok.Color != "C" && !isColorSymbol(tok.Color)) || tok.N() == 0 {
 			continue
 		}
 		if seen != "" && seen != tok.Color {
@@ -157,13 +175,22 @@ func poolOffersColourChoice(p ManaPool) bool {
 // restriction tier. {U}{W} floating beside an Island and a held {W}{U}
 // pays a {1} with the {U}: the Island makes it again, and nothing makes
 // the {W}. Equal counts keep `order`.
-func spendGenericKeeping(pool ManaPool, used []int, order []int, need int, keep, remake [5]int) int {
-	if need <= 0 || keep == ([5]int{}) {
-		return spendGeneric(pool, used, order, need)
+//
+// `kept` is the colours the payer's pool rules keep (#9877): each pass
+// spends them after the mana that empties (spendGenericLasting), and
+// among the held-back runs that beats `remake` (tap118): mana lost at
+// the step's end is a sure loss, a source's next tap only a likely one.
+//
+// `keepC` is the floating {C} the held cards need (tap102, #9822), held
+// back the same way, so a {1} paid beside a floating {W} leaves the {C}
+// for a held Eldritch Immunity.
+func spendGenericKeeping(pool ManaPool, used []int, order []int, need int, keep [5]int, keepC int, remake [5]int, kept *stepEndKeep) int {
+	if need <= 0 || (keep == ([5]int{}) && keepC <= 0) {
+		return spendGenericLasting(pool, used, order, need, kept)
 	}
 	held := make([]int, len(pool))
-	for k, n := range keep {
-		color := "WUBRG"[k : k+1]
+	for k, n := range append(keep[:], keepC) {
+		color := "WUBRGC"[k : k+1]
 		for j := len(order) - 1; j >= 0 && n > 0; j-- {
 			i := order[j]
 			if pool[i].Color != color || pool[i].noGeneric() {
@@ -179,24 +206,28 @@ func spendGenericKeeping(pool ManaPool, used []int, order []int, need int, keep,
 	for i := range used {
 		used[i] += held[i]
 	}
-	need = spendGeneric(pool, used, order, need)
+	need = spendGenericLasting(pool, used, order, need, kept)
 	for i := range used {
 		used[i] -= held[i]
 	}
-	need = spendHeldByRemake(pool, used, order, need, held, remake)
-	return spendGeneric(pool, used, order, need)
+	need = spendHeldByRemake(pool, used, order, need, held, remake, kept)
+	return spendGenericLasting(pool, used, order, need, kept)
 }
 
 // spendHeldByRemake spends the runs `held` held back, in `order`'s
 // restriction tiers and, inside each, the colour more untapped sources can
 // make again first (`remake`), ties in spendGeneric's colour order. What
 // it leaves of `need` is returned for spendGeneric to finish, so how much
-// is paid does not change.
-func spendHeldByRemake(pool ManaPool, used []int, order []int, need int, held []int, remake [5]int) int {
-	if need <= 0 || remake == ([5]int{}) {
+// is paid does not change. Inside a tier, a colour `kept` keeps goes
+// after one that empties, before `remake` is read.
+func spendHeldByRemake(pool ManaPool, used []int, order []int, need int, held []int, remake [5]int, kept *stepEndKeep) int {
+	if need <= 0 || (remake == ([5]int{}) && kept == nil) {
 		return need
 	}
-	type run struct{ i, tier, count, colour int }
+	type run struct {
+		i, tier, count, colour int
+		lasts                  bool
+	}
 	var runs []run
 	tier := 0
 	for j, i := range order {
@@ -207,11 +238,14 @@ func spendHeldByRemake(pool ManaPool, used []int, order []int, need int, held []
 		if held[i] == 0 || len(pool[i].Color) != 1 || k < 0 {
 			continue
 		}
-		runs = append(runs, run{i: i, tier: tier, count: remake[k], colour: slices.Index(genericColorOrder[:], pool[i].Color)})
+		runs = append(runs, run{i: i, tier: tier, count: remake[k], colour: slices.Index(genericColorOrder[:], pool[i].Color), lasts: kept.lasts(pool[i])})
 	}
 	sort.SliceStable(runs, func(a, b int) bool {
 		if runs[a].tier != runs[b].tier {
 			return runs[a].tier < runs[b].tier
+		}
+		if runs[a].lasts != runs[b].lasts {
+			return runs[b].lasts
 		}
 		if runs[a].count != runs[b].count {
 			return runs[a].count > runs[b].count
@@ -269,7 +303,7 @@ func keepRecolor(chosen string, options []string, keep *[5]int) string {
 }
 
 // castKeep is the colours the pool's spend keeps for this judge's
-// payment (heldKeepColors): its held cards' for a cast, nothing for an
+// payment (keepFromHeld): its held cards' for a cast, nothing for an
 // activation, whose spend reads no held card.
 func (j *heldJudge) castKeep() [5]int {
 	if j.wish == nil || j.wish.spend.wish == nil {

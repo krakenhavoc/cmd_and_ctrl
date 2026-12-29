@@ -17,7 +17,7 @@ import "strings"
 // colours last (spendGenericKeeping), so the solver's pick there is
 // bookkeeping. For each generic mana booked to a chain member in a
 // colour the held cards need more of than is open (spendWish.keep,
-// heldKeepColors), keepFunding moves the booking to an open single-colour
+// keepFromHeld), keepFunding moves the booking to an open single-colour
 // slot of a source already in the plan and made before that member (the
 // cycle rule), when that slot's colour is open more than the held cards
 // need. The freed slot becomes open, and takes over the spell-generic
