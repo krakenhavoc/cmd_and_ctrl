@@ -386,6 +386,9 @@ type state struct {
 	// flickerTaps is set while the picks of a row that returns what it
 	// exiles tapped are being priced (tapped_flicker.go).
 	flickerTaps bool
+	// tapsMates is Config.TapsSpareTeammate (tap_stops.go, #10044): a
+	// tap-only row's pick of the teammate's permanent is the bot's own.
+	tapsMates bool
 	// altPaid is the bot's permanents that the cast whose picks are being
 	// priced sacrifices for its alternative cost (alt_cost_sacrifice.go,
 	// #7976). Nil outside that pricing.
@@ -923,6 +926,7 @@ func (p *Policy) newState(in aiseat.Input) *state {
 	if p.cfg.TeamAware {
 		teams, shared := tableTeams(v, p.cfg.ArchenemyTeam)
 		st.mates = matesIn(teams, st.me)
+		st.tapsMates = p.cfg.TapsSpareTeammate
 		if st.mates != nil {
 			st.teams = teams
 			st.sharedTeams = shared
