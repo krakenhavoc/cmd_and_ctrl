@@ -1301,6 +1301,8 @@ func (p *Policy) decideAll(ctx context.Context, in aiseat.Input) (aiseat.Decisio
 		}
 	}
 	d, plan = p.atBestPick(st, in.Moves, d, plan)
+	// chip_held_pick.go: nor below the pick the chip hold kept.
+	d, plan = p.atChipHeldBest(st, in.Moves, d, plan)
 	// #7828 (punisher_pick.go): nor at a draw punisher in the upkeep.
 	d, plan = p.atPunisherBest(st, in.Moves, d, plan)
 	if d2, ok := p.rampFirst(st, in.Moves, d); ok {

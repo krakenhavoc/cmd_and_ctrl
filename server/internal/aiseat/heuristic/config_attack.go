@@ -264,6 +264,13 @@ type AttackConfig struct {
 	// such a blocker keeps the ratio. On in DefaultConfig; off in
 	// BaselineConfig.
 	BestPickIdleBlocker bool
+	// BestPickTakesChipHold moves a removal cast to the same card's pick
+	// that HoldThroughChip set aside when that pick is priced more than
+	// HeldPickMargin higher: the card is spent in the window either way
+	// (chip_held_pick.go, bot321's removal-target audit: Infernal Grasp at
+	// Walking Ballista over an attacking Chief of the Foundry). On in
+	// DefaultConfig; off in BaselineConfig.
+	BestPickTakesChipHold bool
 	// BestPickAtWalkers extends BestPickInCombat to a pick released because
 	// it attacks the bot's planeswalker: the attacker is priced with what
 	// the planeswalker loses to it (held_pick.go, #6767). Off, such an
@@ -1340,6 +1347,7 @@ func attackDefaults(c *AttackConfig) {
 	c.BestPickBlockers = true
 	// #8935: and a blocker whose removal saves nothing needs no ratio.
 	c.BestPickIdleBlocker = true
+	c.BestPickTakesChipHold = true
 	// #6767: and an attacker's at the bot's planeswalker.
 	c.BestPickAtWalkers = true
 	// #7213: the leader's boost grows with its lead.
@@ -1705,6 +1713,7 @@ func attackBaseline(c *AttackConfig) {
 	c.HoldThroughChip = false
 	c.BestPickBlockers = false
 	c.BestPickIdleBlocker = false
+	c.BestPickTakesChipHold = false
 	c.BestPickAtWalkers = false
 	c.GradeLeaderBoost = false
 	c.PlayerPickRanksOpponents = false
