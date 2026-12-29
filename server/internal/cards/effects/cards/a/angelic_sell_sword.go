@@ -32,8 +32,11 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying", "vigilance"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, effects.Cmdr2S33ThisOrAnotherNontokenCreatureYouControlEntered,
-				"Angelic Sell-Sword — create a 1/1 red Mercenary", effects.CreateAMercenary()),
+			// #9923: the filter as data, for the trigger-order check. The
+			// Sell-Sword in play can't enter again, so "this creature" adds
+			// nothing to "another nontoken creature you control".
+			effects.WithEntryNontoken(effects.WithEntryCreature(effects.On(game.EventETB, effects.Cmdr2S33ThisOrAnotherNontokenCreatureYouControlEntered,
+				"Angelic Sell-Sword — create a 1/1 red Mercenary", effects.CreateAMercenary()), true)),
 			effects.InterveningIf(effects.Cmdr2S33CondThisPowerAtLeast{N: 6},
 				effects.On(game.EventAttack, effects.ThisAttacked,
 					"Angelic Sell-Sword — draw a card", effects.Do(effects.DrawCards{N: 1}))),
