@@ -385,6 +385,11 @@ func (p *Policy) raceWith(st *state, def *SeatEval, committed, joinable []*proto
 // loss of any one attacker is sent.
 type swingKey struct {
 	turns, fragile, lost, sure int
+	// behind is 1 for a race at a seat far behind the table
+	// (Config.SpreadFarBehindRaces, attack_spread.go): of two races
+	// that end as soon, as sturdily and as cheaply, the one nearer the
+	// table's lead goes first. Only planRace's weighing sets it.
+	behind int
 }
 
 // beats reports whether k ranks strictly ahead of o.
@@ -397,6 +402,9 @@ func (k swingKey) beats(o swingKey) bool {
 	}
 	if k.lost != o.lost {
 		return k.lost < o.lost
+	}
+	if k.behind != o.behind {
+		return k.behind < o.behind
 	}
 	return k.sure > o.sure
 }
