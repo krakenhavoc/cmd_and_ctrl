@@ -37,14 +37,14 @@ func init() {
 			{
 				Label:   "+1: Create a 1/1 white Soldier creature token.",
 				Cost:    effects.LoyaltyCost(1),
-				Purpose: game.Purpose{Tokens: 1},
+				Purpose: game.Purpose{Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 1, CreatureTokenToughness: 1},
 				Effect:  effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 white Soldier"), N: 1}),
 			},
 			{
 				Label:   "+1: Target creature gets +3/+3 and gains flying until end of turn.",
 				Cost:    effects.LoyaltyCost(1),
 				Targets: effects.TargetCreature("target creature"),
-				Purpose: effects.ForTargets(game.TargetPurpose{Slot: 0, UntilEndOfTurn: game.TargetBenefit}),
+				Purpose: effects.ForTargets(game.TargetPurpose{Slot: 0, UntilEndOfTurn: game.TargetBenefit, Pump: &game.Pump{Power: 3, Toughness: 3, Keywords: []string{"flying"}}}),
 				Effect:  effects.PumpAndGrantFirstTarget(3, 3, "Elspeth, Knight-Errant — +3/+3 and flying", "flying"),
 			},
 			{

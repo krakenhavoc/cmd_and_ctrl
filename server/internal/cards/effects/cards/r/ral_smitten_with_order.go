@@ -42,7 +42,7 @@ func init() {
 				Label:   "+1: Target creature you control gets +1/+1 until end of turn. If that creature is Tomik, he gains double strike until end of turn.",
 				Cost:    effects.LoyaltyCost(1),
 				Targets: effects.TargetCreature("target creature you control", effects.YouControl()),
-				Purpose: effects.ForTargets(game.TargetPurpose{Slot: 0, UntilEndOfTurn: game.TargetBenefit}),
+				Purpose: effects.ForTargets(game.TargetPurpose{Slot: 0, UntilEndOfTurn: game.TargetBenefit, Pump: &game.Pump{Power: 1, Toughness: 1}}),
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
 					id, ok := effects.B16FirstLegalTargetCard(ctx)
