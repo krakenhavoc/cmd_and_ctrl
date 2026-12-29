@@ -26,10 +26,10 @@ func init() {
 		Completeness:      effects.CompletenessFull,
 		StartingIntensity: effects.Intensity(0),
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WithEntryArtifact(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				c, ok := effects.EnteredUnderYourControl(ev, source, g, true)
 				return ok && c.IsArtifact()
-			}, "Drix Interlacer — this artifact intensifies by 1", effects.Do(effects.IntensifySelf{N: 1})),
+			}, "Drix Interlacer — this artifact intensifies by 1", effects.Do(effects.IntensifySelf{N: 1})), true),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:        "{T}, Sacrifice this artifact: Draw X cards, where X is half this artifact's intensity, rounded down. Activate only as a sorcery.",

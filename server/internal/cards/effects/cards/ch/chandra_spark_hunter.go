@@ -57,12 +57,12 @@ func init() {
 			Label: "Chandra, Spark Hunter emblem",
 			Text:  "Whenever an artifact you control enters, this emblem deals 3 damage to any target.",
 			Triggered: []game.TriggeredAbility{
-				effects.Targeting(
+				effects.WithEntryArtifact(effects.Targeting(
 					effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 						c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
 						return ok && c.IsArtifact()
 					}, "Chandra, Spark Hunter emblem — 3 damage to any target", chandraSparkHunterEmblemDamage),
-					effects.TargetAny()),
+					effects.TargetAny()), true),
 			},
 		},
 		Activated: []effects.ActivatedAbility{

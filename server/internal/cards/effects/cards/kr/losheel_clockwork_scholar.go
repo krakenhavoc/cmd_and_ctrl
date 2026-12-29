@@ -62,13 +62,13 @@ func init() {
 			},
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.OncePerBatch(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WithEntryArtifact(effects.OncePerBatch(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				entering, ok := effects.EnteredUnderYourControl(ev, source, g, false)
 				if !ok || !entering.IsArtifact() || !entering.IsCreature() {
 					return false
 				}
 				return !effects.B11TriggeredThisTurn(g, source.InstanceID, losheelDrawLabel)
-			}, losheelDrawLabel, effects.Do(effects.DrawCards{N: 1}))),
+			}, losheelDrawLabel, effects.Do(effects.DrawCards{N: 1}))), true),
 		},
 	})
 }

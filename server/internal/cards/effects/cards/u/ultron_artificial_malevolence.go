@@ -33,10 +33,10 @@ func init() {
 		Name:         "Ultron, Artificial Malevolence",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WithEntryArtifact(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				c, ok := effects.EnteredUnderYourControl(ev, source, g, true)
 				return ok && c.IsArtifact() && !c.IsToken()
-			}, ultronLabel, ultronOffer),
+			}, ultronLabel, ultronOffer), true),
 		},
 	})
 }

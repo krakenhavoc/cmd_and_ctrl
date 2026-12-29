@@ -31,10 +31,10 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{Energy: 2},
 		Triggered: []game.TriggeredAbility{
-			effects.TriggerWithPurpose(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WithEntryArtifact(effects.TriggerWithPurpose(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
 				return ok && c.IsArtifact()
-			}, "Gonti's Aether Heart — you get {E}{E}", effects.Do(effects.GetEnergy{N: 2})), game.Purpose{Energy: 2}),
+			}, "Gonti's Aether Heart — you get {E}{E}", effects.Do(effects.GetEnergy{N: 2})), game.Purpose{Energy: 2}), true),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Pay eight {E}, Exile Gonti's Aether Heart: Take an extra turn after this one.",

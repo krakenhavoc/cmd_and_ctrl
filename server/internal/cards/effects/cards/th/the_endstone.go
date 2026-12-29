@@ -35,9 +35,9 @@ func init() {
 		Name:         "The Endstone",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.OnAny([]game.EventKind{game.EventZoneMove, game.EventCast}, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.LandPlaysOnly(effects.OnAny([]game.EventKind{game.EventZoneMove, game.EventCast}, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B31YouPlayedALandOrCastASpell(ev, source, g)
-			}, "The Endstone — draw a card", effects.Do(effects.DrawCards{N: 1})),
+			}, "The Endstone — draw a card", effects.Do(effects.DrawCards{N: 1}))),
 			effects.AtYourEndStep("The Endstone — your life total becomes half your starting life total", func(g *game.Game, item *game.StackItem) error {
 				return effects.B31LifeBecomes(effects.NewContext(g, item), item.Controller, (effects.StartingLifeFor(g, item.Controller)+1)/2)
 			}),

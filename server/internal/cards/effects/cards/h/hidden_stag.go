@@ -26,9 +26,9 @@ func init() {
 				return source.HasCardType("enchantment") && effects.OldB720AnOpponentPlayedALand(nil)(ev, source, ch, g)
 			}, "Hidden Stag — it becomes a 3/2 Elk Beast creature",
 				effects.OldB717BecomesACreature([]string{"Elk", "Beast"}, 3, 2, "Hidden Stag — a 3/2 Elk Beast creature")),
-			effects.On(game.EventZoneMove, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.LandPlaysOnly(effects.On(game.EventZoneMove, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return source.IsCreature() && effects.B20LandPlayed(ev, g) && ev.Actor == source.Controller
-			}, "Hidden Stag — it becomes an enchantment", hiddenStagBecomesAnEnchantment),
+			}, "Hidden Stag — it becomes an enchantment", hiddenStagBecomesAnEnchantment)),
 		},
 	})
 }

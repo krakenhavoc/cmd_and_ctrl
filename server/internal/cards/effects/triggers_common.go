@@ -850,6 +850,21 @@ func WithEntryCreature(t game.TriggeredAbility, yourControl bool) game.Triggered
 	return t
 }
 
+// WithEntryArtifact declares t's entry filter as data (game.EntryWatch.
+// Artifact, trig154): t triggers only as an artifact enters, under its
+// controller's control when yourControl is set ("whenever another
+// artifact you control enters", Tezzeret, Cruel Captain; "whenever an
+// Equipment you control enters"). It is for a row whose condition is its
+// own closure. The filter may be wider than the closure, never narrower:
+// TestEntryWatchRowsMatchOnlyTheirFilter holds every declared row to it,
+// and TestArtifactOnlyEntryRowsDeclareTheirFilterTrig154 finds a closure
+// row that sees only artifacts and declares nothing.
+func WithEntryArtifact(t game.TriggeredAbility, yourControl bool) game.TriggeredAbility {
+	t.EntryWatch.Artifact = true
+	t.EntryWatch.YourControl = yourControl
+	return t
+}
+
 // WithEntryNontoken declares that t sees only a nontoken permanent
 // entering (game.EntryWatch.Nontoken, #8494): "whenever a nontoken
 // creature you control enters" (Guardian Project). The probe in
@@ -1001,6 +1016,18 @@ func WheneverYouGainLife(label string, effect Effect) game.TriggeredAbility {
 // that also fires on losing life.
 func WhenYouGainLifeOnly(t game.TriggeredAbility) game.TriggeredAbility {
 	t.LifeWatch.YouGain = true
+	return t
+}
+
+// LandPlaysOnly declares that the zone moves the row t sees are only
+// lands being played (game.ZoneMoveWatch.LandPlaysOnly, trig154): its
+// AppliesTo matches no EventZoneMove without Played set, as B20LandPlayed
+// reads it. The trigger-order check then sets the row aside for a batch,
+// whose described steps never play a land.
+// TestLandPlaysOnlyRowsMatchOnlyLandPlays probes every catalog row that
+// declares it.
+func LandPlaysOnly(t game.TriggeredAbility) game.TriggeredAbility {
+	t.ZoneMoveWatch.LandPlaysOnly = true
 	return t
 }
 
@@ -1601,7 +1628,8 @@ func YouPlayedACard(ev game.Event, source *game.Card, _ game.Characteristic, g *
 
 // WheneverYouPlayACard — "Whenever you play a card".
 func WheneverYouPlayACard(label string, effect Effect) game.TriggeredAbility {
-	return OnAny([]game.EventKind{game.EventCast, game.EventZoneMove}, YouPlayedACard, label, effect)
+	// Its zone moves are lands being played (trig154).
+	return LandPlaysOnly(OnAny([]game.EventKind{game.EventCast, game.EventZoneMove}, YouPlayedACard, label, effect))
 }
 
 // AtEachOpponentsUpkeep — "At the beginning of each opponent's

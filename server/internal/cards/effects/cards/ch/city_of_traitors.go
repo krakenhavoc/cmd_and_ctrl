@@ -38,9 +38,9 @@ func init() {
 			Label:    "Add {C}{C}",
 		}},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventZoneMove, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.LandPlaysOnly(effects.On(game.EventZoneMove, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B10AnotherLandPlayedByYou(ev, source, g)
-			}, "City of Traitors — sacrifice it", effects.SacrificeThisIfStillOnBattlefield),
+			}, "City of Traitors — sacrifice it", effects.SacrificeThisIfStillOnBattlefield)),
 		},
 	})
 }

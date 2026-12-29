@@ -1119,6 +1119,13 @@ type FootprintStep struct {
 	// entering tapped (EntryWatch.Tapped) does not react to such a token
 	// (#8538).
 	TokenUntapped bool
+	// TokenTapped marks a FootprintCreateToken step whose tokens are known
+	// to enter tapped: the template is tapped, or the step enters it
+	// tapped ("create a tapped Treasure token"). False is the conservative
+	// value. A watcher that declares it sees only permanents entering
+	// untapped (EntryWatch.Untapped) does not react to such a token
+	// (#10018).
+	TokenTapped bool
 	// TokenNoManaCost marks a FootprintCreateToken step whose template has
 	// no mana cost, so its tokens add nothing to a devotion (CR 700.5,
 	// #9494). False is the conservative value.
@@ -1272,7 +1279,7 @@ func FootprintTokenStep(kind FootprintKind, n int, tmpl Card) FootprintStep {
 		TokenNonland:  footprintTemplateNonland(tmpl),
 		TokenTypeLine: tmpl.TypeLine, TokenChangeling: templateHasChangeling(tmpl), TokenName: tmpl.Name,
 		TokenPower: tmpl.Power, TokenPowerKnown: templatePowerKnown(tmpl),
-		TokenUntapped: !tmpl.Tapped, TokenNoManaCost: tmpl.ManaCost == "",
+		TokenUntapped: !tmpl.Tapped, TokenTapped: tmpl.Tapped, TokenNoManaCost: tmpl.ManaCost == "",
 		TokenManaValue: mv, TokenManaValueKnown: mvKnown,
 	}
 }
@@ -1749,6 +1756,9 @@ type footprintEntry struct {
 	// step's that declares TokenUntapped, or a token adder's untapped
 	// template.
 	untapped bool
+	// tapped marks a token known to enter tapped (#10018): a token step's
+	// that declares TokenTapped.
+	tapped bool
 	// attacking marks a token that enters attacking (#8537).
 	attacking bool
 	// keywordsKnown marks a token whose printed keywords are keywords,
@@ -1773,6 +1783,33 @@ func (b batchEntries) withoutUntapped() batchEntries {
 	out.entries = nil
 	for _, e := range b.entries {
 		if !e.untapped {
+			out.entries = append(out.entries, e)
+		}
+	}
+	return out
+}
+
+// withoutTapped is b without the entries known to enter tapped, for a
+// watcher that sees only permanents entering untapped (#10018).
+func (b batchEntries) withoutTapped() batchEntries {
+	out := b
+	out.entries = nil
+	for _, e := range b.entries {
+		if !e.tapped {
+			out.entries = append(out.entries, e)
+		}
+	}
+	return out
+}
+
+// withoutControllers is b without the entries under a player drop
+// reports, for a watcher that sees only permanents entering under an
+// opponent (#10018).
+func (b batchEntries) withoutControllers(drop func(uuid.UUID) bool) batchEntries {
+	out := b
+	out.entries = nil
+	for _, e := range b.entries {
+		if !drop(e.controller) {
 			out.entries = append(out.entries, e)
 		}
 	}
@@ -5256,7 +5293,7 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 			}
 		}
 		a.entries = append(a.entries, footprintEntry{controller: creator, nonland: s.TokenNonland, typeLine: s.TokenTypeLine, changeling: s.TokenChangeling, name: s.TokenName,
-			token: true, power: s.TokenPower, powerKnown: s.TokenPowerKnown, untapped: s.TokenUntapped, attacking: s.TokenAttacking, noManaCost: s.TokenNoManaCost,
+			token: true, power: s.TokenPower, powerKnown: s.TokenPowerKnown, untapped: s.TokenUntapped, tapped: s.TokenTapped, attacking: s.TokenAttacking, noManaCost: s.TokenNoManaCost,
 			keywordsKnown: !s.TokenManual, keywords: s.TokenKeywords, manaValue: s.TokenManaValue, manaValueKnown: s.TokenManaValueKnown})
 		a.tokenStep = true
 		a.emit(EventTokenCreated, EventETB, EventZoneMove)
@@ -6806,6 +6843,10 @@ var knownBuiltinReplacementLabels = map[string]bool{
 //     row that sees only noncreature tokens sacrificed does not react to
 //     a batch that sacrifices only creatures and nontokens
 //     (sacrificeWatchSetAside).
+//   - a land-play filter (TriggeredAbility.ZoneMoveWatch, trig154): a row
+//     that sees only lands being played does not react to a batch's zone
+//     moves, which no described step makes a land play
+//     (landPlayWatchSetAside).
 //   - a damage filter (TriggeredAbility.DamageWatch, #8177): a row that
 //     sees only combat damage does not react to the damage a batch's
 //     items deal, which is never combat damage (damageWatchSetAside).
@@ -6884,6 +6925,9 @@ func (g *Game) reactorLocked(emits map[EventKind]bool, entries batchEntries, liv
 						continue
 					}
 					if leaveWatchSetAside(t, emits, entries) {
+						continue
+					}
+					if landPlayWatchSetAside(t, emits) {
 						continue
 					}
 					if damageWatchSetAside(t, emits, entries) {
@@ -7117,7 +7161,8 @@ func suspendLastCounterSetAside(t TriggeredAbility, c Card, counters batchCounte
 // Caller must hold g.mu.
 func (g *Game) entryWatchSetAsideLocked(t TriggeredAbility, c *Card, emits map[EventKind]bool, entries batchEntries, typesChange **boardTypeChange) bool {
 	if !t.EntryWatch.Land && len(t.EntryWatch.Subtypes) == 0 && !t.EntryWatch.Creature && !t.EntryWatch.Nontoken && t.EntryWatch.MinPower == 0 &&
-		!t.EntryWatch.Tapped && t.EntryWatch.Keyword == "" && !t.EntryWatch.Artifact && t.EntryWatch.MinManaValue == 0 && !t.EntryWatch.Enchantment {
+		!t.EntryWatch.Tapped && t.EntryWatch.Keyword == "" && !t.EntryWatch.Artifact && t.EntryWatch.MinManaValue == 0 && !t.EntryWatch.Enchantment &&
+		!t.EntryWatch.Untapped && !t.EntryWatch.Opponent {
 		return false
 	}
 	// A subtype filter reads the row's words, which a text change can
@@ -7140,6 +7185,12 @@ func (g *Game) entryWatchSetAsideLocked(t TriggeredAbility, c *Card, emits map[E
 	}
 	if t.EntryWatch.Tapped && !g.boardMayTapEntriesLocked() {
 		entries = entries.withoutUntapped()
+	}
+	if t.EntryWatch.Untapped && !g.boardMayUntapEntriesLocked() {
+		entries = entries.withoutTapped()
+	}
+	if t.EntryWatch.Opponent {
+		entries = entries.withoutControllers(func(p uuid.UUID) bool { return !g.IsOpponent(c.Controller, p) })
 	}
 	manaValueChanges := false
 	if t.EntryWatch.MinManaValue > 0 {
@@ -7195,6 +7246,27 @@ func (g *Game) boardMayTapEntriesLocked() bool {
 				continue
 			}
 			if !r.Modification.Declared() || r.Modification.entersTapped() {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// boardMayUntapEntriesLocked reports whether a replacement on the
+// battlefield could make a permanent the batch creates tapped enter
+// untapped (#10018): one that declares no modification, other than an
+// entry-only one, which changes only its own object's entry (a tapland's
+// "This land enters tapped"). No declared modification untaps an entry.
+//
+// Caller must hold g.mu.
+func (g *Game) boardMayUntapEntriesLocked() bool {
+	if g.Battlefield == nil || CatalogReplacements == nil {
+		return false
+	}
+	for i := range g.Battlefield.Cards {
+		for _, r := range CatalogReplacements(catalogAbilityKeyOf(&g.Battlefield.Cards[i])) {
+			if !r.EntryOnly && !r.Modification.Declared() {
 				return true
 			}
 		}
@@ -7285,6 +7357,28 @@ func lifeWatchSetAside(t TriggeredAbility, controller uuid.UUID, emits map[Event
 	}
 	for _, k := range t.Watches {
 		if emits[k] && k != EventChangeLife {
+			return false
+		}
+	}
+	return true
+}
+
+// landPlayWatchSetAside reports whether the trigger row t, which watches
+// an event kind the batch causes, can be set aside because its zone-move
+// filter excludes everything the batch does (TriggeredAbility.
+// ZoneMoveWatch, trig154): it sees only lands being played, and a zone
+// move is the only kind it watches that the batch causes. No footprint
+// step plays a land. A land played as an item resolves (hideaway,
+// PlayLandDuringResolutionForEffect) is written as a closure, which
+// leaves the item undescribed and the batch asking before this check
+// runs. An impulse exile's "you may play it this turn" plays the card
+// later, as a special action of its own, not while the item resolves.
+func landPlayWatchSetAside(t TriggeredAbility, emits map[EventKind]bool) bool {
+	if !t.ZoneMoveWatch.LandPlaysOnly {
+		return false
+	}
+	for _, k := range t.Watches {
+		if emits[k] && k != EventZoneMove {
 			return false
 		}
 	}

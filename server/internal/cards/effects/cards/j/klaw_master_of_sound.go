@@ -32,10 +32,10 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"deathtouch"},
 		Triggered: []game.TriggeredAbility{
-			effects.OnAny([]game.EventKind{game.EventCast, game.EventZoneMove}, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.LandPlaysOnly(effects.OnAny([]game.EventKind{game.EventCast, game.EventZoneMove}, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B20PlayedACardFromExile(ev, source, g)
 			}, "Klaw, Master of Sound — Klaw gains indestructible until end of turn",
-				effects.ThisGainsKeywordUntilEndOfTurn("indestructible", "Klaw, Master of Sound — indestructible until end of turn")),
+				effects.ThisGainsKeywordUntilEndOfTurn("indestructible", "Klaw, Master of Sound — indestructible until end of turn"))),
 			effects.WheneverThisDealsCombatDamageToAPlayer("Klaw, Master of Sound — look at the top card of that player's library, then exile it face down; you may play it",
 				effects.Cmdr2S45ExileTopFaceDownToPlay),
 		},

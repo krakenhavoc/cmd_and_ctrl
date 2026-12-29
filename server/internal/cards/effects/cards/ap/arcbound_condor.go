@@ -30,7 +30,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying", "modular 3"},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.On(game.EventETB,
+			effects.WithEntryArtifact(effects.Targeting(effects.On(game.EventETB,
 				func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					c, ok := effects.EnteredUnderYourControl(ev, source, g, true)
 					return ok && c.IsArtifact()
@@ -45,7 +45,7 @@ func init() {
 					return effects.BoostUntilEOT{Target: id, Power: -1, Toughness: -1,
 						Label: "Arcbound Condor — -1/-1 until end of turn"}.Apply(ctx)
 				}),
-				effects.TargetCreature("target creature an opponent controls", effects.OpponentControls())),
+				effects.TargetCreature("target creature an opponent controls", effects.OpponentControls())), true),
 		},
 	})
 }

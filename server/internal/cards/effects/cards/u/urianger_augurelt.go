@@ -52,9 +52,9 @@ func init() {
 		Name:         "Urianger Augurelt",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.OnAny([]game.EventKind{game.EventCast, game.EventZoneMove}, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.LandPlaysOnly(effects.OnAny([]game.EventKind{game.EventCast, game.EventZoneMove}, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B20PlayedACardFromExile(ev, source, g)
-			}, "Urianger Augurelt — you gain 2 life", effects.Do(effects.GainLife{Amount: 2})),
+			}, "Urianger Augurelt — you gain 2 life", effects.Do(effects.GainLife{Amount: 2}))),
 		},
 		Activated: []effects.ActivatedAbility{
 			{

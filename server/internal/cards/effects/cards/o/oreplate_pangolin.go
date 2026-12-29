@@ -25,7 +25,7 @@ func init() {
 		Name:         "Oreplate Pangolin",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WithEntryArtifact(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				c, ok := effects.EnteredUnderYourControl(ev, source, g, true)
 				return ok && c.IsArtifact()
 			}, "Oreplate Pangolin — pay {1} to put a +1/+1 counter on it", func(g *game.Game, item *game.StackItem) error {
@@ -35,7 +35,7 @@ func init() {
 					Question: "Oreplate Pangolin — pay {1} to put a +1/+1 counter on it?",
 					Then:     oreplatePangolinPaid,
 				}.Apply(effects.NewContext(g, item))
-			}),
+			}), true),
 		},
 	})
 }

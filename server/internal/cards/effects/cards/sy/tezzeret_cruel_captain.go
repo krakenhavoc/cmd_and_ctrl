@@ -43,7 +43,7 @@ func init() {
 			},
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WithEntryArtifact(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
 				return ok && c.IsArtifact()
 			}, "Tezzeret, Cruel Captain — put a loyalty counter on Tezzeret",
@@ -52,7 +52,7 @@ func init() {
 						return nil
 					}
 					return effects.AddCounter{Target: item.SourceCardID, Kind: game.CounterLoyalty, N: 1}.Apply(effects.NewContext(g, item))
-				}),
+				}), true),
 		},
 		Activated: []effects.ActivatedAbility{
 			{

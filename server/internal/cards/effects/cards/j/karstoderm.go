@@ -27,7 +27,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Replacements: []game.ReplacementEffect{enters},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WithEntryArtifact(effects.On(game.EventETB, func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B20ArtifactEntered(ev, g)
 			}, "Karstoderm — remove a +1/+1 counter from this creature", func(g *game.Game, item *game.StackItem) error {
 				c, ok := g.LookupCardForEffect(item.SourceCardID)
@@ -35,7 +35,7 @@ func init() {
 					return nil
 				}
 				return effects.AddCounter{Target: item.SourceCardID, Kind: game.CounterPlusOne, N: -1}.Apply(effects.NewContext(g, item))
-			}),
+			}), false),
 		},
 	})
 }

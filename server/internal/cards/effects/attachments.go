@@ -572,6 +572,24 @@ func EquippedCreatureDied(ev game.Event, source *game.Card) bool {
 		source.IsAttachedTo(ev.CardID)
 }
 
+// EquippedCreatureDiedAsACreature is EquippedCreatureDied for a permanent
+// that was a creature as it last existed on the battlefield (CR 700.4,
+// CR 603.10a): "whenever equipped creature dies" (Skullclamp, #10017).
+func EquippedCreatureDiedAsACreature(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+	if !EquippedCreatureDied(ev, source) {
+		return false
+	}
+	_, creature := DiedCreature(ev, g)
+	return creature
+}
+
+// WheneverEquippedCreatureDies is "Whenever equipped creature dies" with
+// its creature-only leave watch declared (game.LeaveWatch, #10017), so the
+// trigger-order check sets it aside for a batch that takes no creature.
+func WheneverEquippedCreatureDies(label string, effect Effect) game.TriggeredAbility {
+	return WatchingCreaturesLeave(On(game.EventLTB, EquippedCreatureDiedAsACreature, label, effect))
+}
+
 // attachedCreatureDealtCombatDamageToPlayer is the Swords' trigger
 // condition: "Whenever equipped creature deals combat damage to a
 // player". The same EventDealDamage + ev.Combat shape Bident of

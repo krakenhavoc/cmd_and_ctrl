@@ -42,14 +42,14 @@ func init() {
 			},
 		}},
 		Triggered: []game.TriggeredAbility{
-			effects.Optional(effects.On(game.EventETB, func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WithEntryArtifact(effects.Optional(effects.On(game.EventETB, func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B20ArtifactEntered(ev, g)
 			}, "Grinding Station — untap", func(g *game.Game, item *game.StackItem) error {
 				if !effects.B15OnBattlefield(g, item.SourceCardID) {
 					return nil
 				}
 				return effects.UntapTarget{Target: item.SourceCardID}.Apply(effects.NewContext(g, item))
-			}), "Grinding Station — untap it?"),
+			}), "Grinding Station — untap it?"), false),
 		},
 	})
 }

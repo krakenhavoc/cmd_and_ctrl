@@ -38,6 +38,8 @@ func init() {
 		item.Params.Object = game.ObjectRef{ID: ev.CardID, Epoch: g.ObjectEpochForEffect(ev.CardID)}
 		return item
 	}
+	// It sees only cards played, a land among them (trig154).
+	play = effects.LandPlaysOnly(play)
 	effects.Register(effects.Spec{
 		OracleID:        "a1b05d3c-db3d-426f-ac00-c614d4e27c78",
 		Name:            "Scalesoul Gnome",

@@ -20,7 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "8aed54cb-d1bb-45ad-adbe-38e55d84ff31",
 		Name:         "Silence",
-		Purpose:      game.Purpose{Answers: game.AnswerRestrict},
+		Purpose:      game.Purpose{Answers: game.AnswerRestrict, CastBan: true},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			d := effects.DurationUntilEndOfTurn(ctx)

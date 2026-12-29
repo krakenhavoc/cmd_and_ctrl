@@ -1176,11 +1176,11 @@ card declares the union (ADR 0142 sweep ruling 4).
 | Kind | Matches when | From |
 |---|---|---|
 | `protect`, `survive` | an opponent's item on the stack threatens you or yours, or a combat involves you (both below) | owner decision |
-| `restrict` | it is an opponent's upkeep, or an opponent's spell is on the stack | owner decision |
+| `restrict` | it is an opponent's upkeep, or an opponent's spell is on the stack. A move whose only answer is a cast ban (`Purpose.CastBan`): an opponent's upkeep, or a spell on the stack that the active opponent controls, on their own turn (the amendment of 2026-12-29, #10011) | owner decision; #10011 (b) |
 | a counter (`targets_stack`) | an opponent's item is on the stack | owner decision; already true, unchanged |
 | `pump`, `prevent`, `sac_outlet` | as `protect` and `survive` | Q1 |
 | `combat_grant`, `animate`, `makes_blocker` | a combat involves you (the table below); never beginning of combat | Q1; the owner decision of 2026-10-31 |
-| `remove` | today's windows: an opponent's item on the stack, a declared attack, an opponent's end step | Q1 |
+| `remove` | today's windows: an opponent's item on the stack, a declared attack, an opponent's end step. A move whose only answer is `remove` is false under an opponent's ability that does nothing to you (the amendment of 2026-12-29, #10010) | Q1; #10010 (b) |
 | `graveyard` (a new kind) | an opponent's spell is on the stack, or an opponent's item targets a card in a graveyard | Q5 |
 | `value` | unchanged: #2877 | — |
 
@@ -5699,3 +5699,93 @@ two pages deciding.
 
 **Tests.** `seat_use_test.go` (internal/ws), `ws.reconnect.test.ts`,
 `seatUse.render.test.ts` and `tests-e2e/tests/two-devices-8774.spec.ts`.
+
+### Amendment of 2026-12-29 (#10010, #10011): held removal under a harmless ability, and a cast ban on another player's turn
+
+Two narrowings of the amendment of 2026-10-30's windows (Q1 and the `restrict`
+row), measured by trig152's audit (80 four-seat heuristic games on develop
+`9c5cdc3a52`, `boteval arena --autopass --oracle-text --lockstep --rotate`,
+seeds 15201000–15205009).
+
+**The problems.** A held removal carries no verdict (Q1), so it stopped you
+under every opponent's item on the stack. Under an opponent's triggered or
+activated ability that did nothing to you it was used 70 times in 2,120 stops
+(3.3%), with bursts of 33 to 50 stops in one turn. Removing an ability's
+source doesn't stop the ability (CR 113.7a), and you get priority again once
+it resolves (CR 117.3b). Ranger-Captain of Eos's "your opponents can't cast
+noncreature spells this turn" declares `restrict`, which matched every
+opponent's spell and upkeep: 62 stops in 5 games, used once. A cast ban stops
+only spells cast after it (CR 601.3), so under a spell cast on another
+player's turn it stops nothing of that turn.
+
+**Owner decision (Ian, 2026-12-28, option (b) on each):**
+
+- **#10010.** Under an opponent's ability, a move whose only declared answer
+  is `remove` gets `answers_now: false` unless the ability targets you or
+  something you control, declares a sweep or an edict that reaches you
+  (`abilityReaches`), or reaches you as each-opponent damage or life loss.
+  Spells, end steps and attacks keep the Q1 windows.
+- **#10011.** A move whose only answer is a cast ban matches an opponent's
+  upkeep and spells cast on that opponent's own turn, and no longer matches
+  their spells on other players' turns.
+
+**The rule (`internal/legal/q1_narrow.go`).**
+
+- `oppAbilityIdle` holds when the top of the stack is an opponent's ability,
+  no opponent's spell is anywhere on the stack, no combat involves you (a
+  creature of yours attacking or blocking, or an attack on you or a
+  permanent of yours), the step is not cleanup (CR 514.3a: no window comes
+  back there), and no opponent's item on the stack reaches you. An item
+  reaches you when it targets you, a permanent you control or a spell or
+  ability you control, counters one of your items without a target (ward),
+  declares a sweep or an edict that reaches you, or declares damage or life
+  loss to each opponent, each player, a player it doesn't target, the
+  defending player, or the drawer or enterer it fires on when that could be
+  you (`DamageEachOpponent`, `LoseLifeEachOpponent`, `DamagesUntargetedPlayer`,
+  `DrawerLosesLife` and their counted forms). An ability whose catalog row
+  can't be read, or whose source is face down, reaches you: a stop over a
+  missed window (§3). There a move whose answers are exactly `remove`, and
+  that targets no stack object, is false. A row that also declares another
+  kind (Yawgmoth, Thran Physician's `sac_outlet`) and a move that declares
+  nothing (Walking Ballista's and Siege-Gang Commander's pings) keep no
+  verdict, as the decision's text says.
+- `Purpose.CastBan` (new, server-side only, not on the wire) is declared
+  beside `restrict` on a row whose whole effect is a ban on casting:
+  Silence, Cease-Fire, Hope of Ghirapur and Ranger-Captain of Eos's
+  sacrifice. Rows whose restriction also does something else keep the
+  `restrict` row as it was: Orim's Chant (its kicker stops attacks),
+  Moonhold (lands), Abeyance (activations), Revel in Silence (loyalty
+  abilities), Mandate of Peace (it ends combat), and Bilbo's Gambit,
+  Aurelia's Fury and Calamity's Wake, which declare another kind. For a move
+  whose only answer is `restrict` and whose row declares `CastBan`, `restrict`
+  matches only at an opponent's upkeep or while a spell the active player
+  controls (an opponent of yours) is on the stack, buried or not.
+
+**Not decided here.** A drain or ping that a row performs but does not declare
+(Purphoros, God of the Forge's damage trigger, Nadier's Nightblade) reads as
+doing nothing to you, so a removal is false under it. That is a declaration
+gap in the catalog, not a window: declaring the row fixes it.
+
+**Measured** (trig152's 80 games re-played on develop `0f3e78b84` and on this
+change, same seeds and flags; all 80 games are the same move for move on both,
+since the heuristic never reads `answers_now`). Under an opponent's ability,
+stops fell from 2,306 to 1,214, and the stops where the seat then did nothing
+fell from 2,195 to 1,145 (6.9 to 3.6 a seat-game). Stops in other windows outside the seat's own main phases didn't
+change, except 5 fewer under opponents' spells (the cast ban). The rest under
+abilities are held by moves the decision leaves alone: Walking Ballista's
+ping (undeclared) and Yawgmoth's `sac_outlet` and `remove` row each still
+hold hundreds. `removed_acted` rose from 59 to 101. All 42 new ones are casts
+of a removal under an opponent's ability that did nothing to the seat (Path to
+Exile 7, Swords to Plowshares 4, Abrade 4, Reality Shift 4, Deadly Rollick 3,
+and 20 others), against the 55 the audit predicted. Ranger-Captain of Eos held
+58 stops where the seat didn't act on develop and 51 here. Most of its stops
+come under creature spells cast on their caster's own turn and in upkeeps,
+which (b) keeps. No use of it was lost. `boteval strength` against the pin
+(`--tables curated --seeds 4`) gave the same 24 games on both builds, and the
+suite was 2,815 of 3,003 on both.
+
+**Tests.** `q1_narrow_test.go` (`TestAnswersNowRemoveOnlyUnderAnOpponentsAbility10010`,
+`TestAnswersNowCastBanOnTheCastersOwnTurn10011`), and four frames in
+`smart_pass_agreement.json`: `opponent_idle_ability_remove_only`,
+`opponent_drain_ability_remove_only`, `cast_ban_casters_own_turn` and
+`cast_ban_other_players_turn`.

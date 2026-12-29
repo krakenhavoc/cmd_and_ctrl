@@ -68,10 +68,12 @@ func (st *state) itemLossAtMe(it *protocol.StackItemView) int {
 			return 0
 		}
 		entry = func(ref protocol.TargetRefView) *protocol.TargetPurposeView { return rowTargetEntry(row, ref.Slot) }
+		loss += times * st.rowEachLoss(it, []*protocol.PurposeView{row.Purpose})
 	case "triggered":
+		loss += times * st.rowEachLoss(it, st.triggerLossPurposes(it))
 		_, trig := st.stackItemTrigger(it)
 		if trig == nil {
-			return 0
+			return loss
 		}
 		entry = func(ref protocol.TargetRefView) *protocol.TargetPurposeView { return entryAt(trig, ref.Slot) }
 	default:
