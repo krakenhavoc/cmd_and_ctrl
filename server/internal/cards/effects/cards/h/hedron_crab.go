@@ -30,9 +30,7 @@ func init() {
 			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B13LandYouControlEntered(ev, source, g)
 			},
-			// #9992: a land you control, declared for the trigger-order check.
-			EntryWatch: game.EntryWatch{Land: true, YourControl: true},
-			Targets:    effects.TargetPlayer("target player"),
+			Targets: effects.TargetPlayer("target player"),
 			// #7614: declared, so a bot plays the Crab before its land.
 			Purpose: game.Purpose{LandfallPayoff: &game.LandfallPayoff{MillsOthers: 3}},
 			Key:     "Hedron Crab — target player mills three cards",

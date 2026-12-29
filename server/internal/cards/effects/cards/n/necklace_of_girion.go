@@ -32,9 +32,6 @@ func init() {
 		return ok && c.IsLand() && c.HasSubtype(source.TextSubtype("Forest"))
 	}, "Necklace of Girion — "+counter+" (a Forest entered)", effects.Do(effects.CounterOnChosenTarget{Kind: game.CounterPlusOne, N: 1})), true, "Forest")
 	forest.Targets = effects.TargetCreature("target creature you control", effects.YouControl())
-	// #9992: a Forest you control is a land you control, declared for the
-	// trigger-order check.
-	forest = effects.WithEntryLand(forest, true)
 	effects.Register(effects.Spec{
 		OracleID:     "9f970385-e7c6-40bf-999e-7015693c2250",
 		Name:         "Necklace of Girion",

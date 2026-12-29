@@ -826,19 +826,6 @@ func WithEntrySubtypes(t game.TriggeredAbility, yourControl bool, subtypes ...st
 	return t
 }
 
-// WithEntryLand declares t's entry filter as data (game.EntryWatch,
-// #9992): t triggers only as a land enters, under its controller's
-// control when yourControl is set. It is Landfall's declaration for a row
-// whose condition is its own closure ("a Plains you control enters",
-// Hedron Crab's hand-written landfall). The filter may be wider than the
-// closure, never narrower: TestEntryWatchRowsMatchOnlyTheirFilter holds
-// every declared row to it.
-func WithEntryLand(t game.TriggeredAbility, yourControl bool) game.TriggeredAbility {
-	t.EntryWatch.Land = true
-	t.EntryWatch.YourControl = yourControl
-	return t
-}
-
 // WithEntryCreature declares t's entry filter as data (game.EntryWatch,
 // #8452): t triggers only as a creature enters, under its controller's
 // control when yourControl is set ("whenever another creature you

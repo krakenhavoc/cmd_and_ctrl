@@ -38,11 +38,9 @@ func init() {
 				c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
 				return ok && c.IsLand()
 			},
-			// #9992: a land you control, declared for the trigger-order check.
-			EntryWatch: game.EntryWatch{Land: true, YourControl: true},
-			Targets:    effects.Beneficial(effects.TargetCreature("target creature")),
-			Key:        "Bristly Bill, Spine Sower — a +1/+1 counter on target creature",
-			Effect:     effects.Do(effects.CounterOnChosenTarget{Kind: game.CounterPlusOne, N: 1}),
+			Targets: effects.Beneficial(effects.TargetCreature("target creature")),
+			Key:     "Bristly Bill, Spine Sower — a +1/+1 counter on target creature",
+			Effect:  effects.Do(effects.CounterOnChosenTarget{Kind: game.CounterPlusOne, N: 1}),
 		}, game.Purpose{LandfallPayoff: &game.LandfallPayoff{TargetCounters: 1}})},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{3}{G}{G}: Double the number of +1/+1 counters on each creature you control.",
