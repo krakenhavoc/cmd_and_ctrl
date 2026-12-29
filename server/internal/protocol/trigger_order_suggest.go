@@ -93,6 +93,11 @@ import (
 //   - an optional take of a dying card (Mimic Vat) before another
 //     trigger's plain exile of it (#7100, Patron of the Vein), whose
 //     other effects do not depend on the exile;
+//   - another trigger's return of a dying card to the battlefield
+//     (Athreos, Shroud-Veiled) before a mandatory exile or move of that
+//     card (Mari, the Killing Quill's hit counter, Patron of the Vein,
+//     Murderous Rider's own "put it on the bottom"), #10173: once the
+//     card is gone the return finds nothing (CR 400.7);
 //   - a +1/+1 counter put on the creature that entered (a graft) before
 //     what reads that creature's toughness or power as it resolves
 //     (#7101: Pantlaza, Sun-Favored's discover X, Trostani), and
@@ -336,6 +341,11 @@ type TriggerTraits struct {
 	// Otherworldly Escort, Ashcloud Phoenix). A count of that graveyard
 	// resolving after it counts one card fewer.
 	ReturnsDyingSelf bool
+	// ReturnsDyingCard is another trigger's return of the card that died
+	// to the battlefield (trig170): Athreos, Shroud-Veiled's "dies or is
+	// put into exile, return that card to the battlefield under your
+	// control", Valkyrie's Call's "return that card to the battlefield".
+	ReturnsDyingCard bool
 	// CastsFound is a trigger that casts the card it finds as it
 	// resolves (discover, cascade), and CountsSpellsCast one that counts
 	// the spells its controller has cast this turn as it resolves
@@ -993,6 +1003,8 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 	t.OpponentsDyingCard = strings.Contains(strings.ToLower(item.AbilityText), "opponent controls dies")
 	t.ExilesItself = has("exile this card") || has("exile this creature")
 	t.ReturnsDyingSelf = returnsDyingSelf(item)
+	t.ReturnsDyingCard = !t.ReturnsDyingSelf &&
+		dyingCardReturn.MatchString(strings.ToLower(withoutQuotedAbilities(item.AbilityText)))
 	t.MakesEnergy, t.SpendsEnergy, t.CountsEnergy = energyUse(text)
 	t.SpendsHitCounter = has("remove a hit counter")
 	// Ravenloft Adventurer's "for each card they own in exile with a hit
@@ -2377,6 +2389,12 @@ var powerComparison = regexp.MustCompile(`\bless than (?:or equal to )?[a-z][a-z
 // exile found the card (CR 608.2c).
 var dyingCardExile = regexp.MustCompile(`\bdies, exile it(?: and\b|\.|$|, then\b)`)
 
+// dyingCardReturn matches a trigger that returns the card that died to
+// the battlefield (trig170): "dies or is put into exile, return that card
+// to the battlefield" (Athreos, Shroud-Veiled), "dies, return that card to
+// the battlefield" (Valkyrie's Call).
+var dyingCardReturn = regexp.MustCompile(`\bdies(?: or is put into exile)?, return (?:that card|it) to the battlefield\b`)
+
 // dyingCardTake matches an optional take of the dying card whose rest
 // needs it, "dies, you may exile it. If you do, …" and "dies, you may
 // pay {1} and exile it. If you do, …" (Nightmare Shepherd, Timothar,
@@ -3407,6 +3425,19 @@ var triggerOrderRules = []triggerOrderRule{
 		// counters are put on the Vampires all the same; the Vat's "may"
 		// lets the player decline.
 		return b2f(a.TakesDyingCard && !a.ExilesDyingCard && b.ExilesDyingCard)
+	}},
+	{"a return of a dying card before another trigger exiles it", func(a, b TriggerTraits, _ int) float64 {
+		// #10173 (trig170): Athreos, Shroud-Veiled returns a creature with a coin
+		// counter that died, and Mari, the Killing Quill exiles the same
+		// card with a hit counter (seed 170002, turn 9). Once Mari has
+		// it, Athreos's trigger finds no card to return (CR 400.7), and
+		// the creature on the battlefield is worth more than the hit
+		// counter. A dying card's own move (Murderous Rider's "put it on
+		// the bottom") and a plain exile (Patron of the Vein) lose it the
+		// same way. An optional take (Mimic Vat) can be declined, so it
+		// keeps its place.
+		return b2f(a.ReturnsDyingCard && !b.ReturnsDyingCard && !b.ReturnsDyingSelf &&
+			(b.ExilesDyingCard || b.MovesDyingCard || b.MakesHitCounter && b.OpponentsDyingCard))
 	}},
 	{"energy before what spends or counts it", func(a, b TriggerTraits, _ int) float64 {
 		// #6942: Razorfield Ripper both gets and counts energy; a plain

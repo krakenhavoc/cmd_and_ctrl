@@ -381,6 +381,13 @@ Curiosity's or Ashcloud Phoenix's return, and before Murderous Rider's
 "put it on the bottom" (#8739, trig105). The count moves none of those
 cards. The Spider keeps its place beside Mimic Vat, which could take the
 Spider's own card, and beside its own return.
+A return of the dying card to the battlefield by another trigger goes
+before a mandatory exile or move of that card: Athreos, Shroud-Veiled's
+"return that card to the battlefield under your control" before Mari,
+the Killing Quill's hit-counter exile, Patron of the Vein's exile or
+Murderous Rider's "put it on the bottom" (#10173, trig170, seed 170002).
+Once the card is exiled the return finds nothing (CR 400.7). Mimic Vat's
+"you may exile that card" keeps its place, since it can be declined.
 The
 expert check behind these is
 in [Trigger prompts a player
