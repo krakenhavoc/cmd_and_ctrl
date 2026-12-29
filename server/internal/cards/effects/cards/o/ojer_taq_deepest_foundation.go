@@ -35,7 +35,8 @@ func init() {
 		PrintedKeywords: []string{"vigilance"},
 		Triggered:       []game.TriggeredAbility{effects.OjerDiesReturnTransformed("Ojer Taq", nil)},
 		Replacements: []game.ReplacementEffect{{
-			Watches: []game.EventKind{game.EventTokenCreated},
+			Watches:                   []game.EventKind{game.EventTokenCreated},
+			TokensUnderControllerOnly: true, // #10130
 			AppliesTo: func(ev *game.ReplacementEvent, _ *game.Game, src *game.Card) bool {
 				if ev.Kind != game.RepEventCreateTokens || ev.TokenCount() <= 0 || ev.TokenController != src.Controller {
 					return false

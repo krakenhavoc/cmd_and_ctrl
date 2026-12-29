@@ -7150,6 +7150,13 @@ func (g *Game) reactorLocked(emits map[EventKind]bool, entries batchEntries, liv
 				if z == g.Battlefield && inactiveReplacementSetAside(&r, c, entries, counters) {
 					continue
 				}
+				// A replacement that sees only tokens created under its
+				// controller does nothing to a batch that creates none
+				// there (#10130: an opponent's Chatterfang beside a
+				// Treasure maker and a drain).
+				if z == g.Battlefield && tokenReplacementSetAside(&r, c.Controller, entries) {
+					continue
+				}
 				k, ok := watches(r.Watches)
 				if len(r.Watches) == 0 || ok {
 					return reactorName{card: whyCardName(*c)}, k, true

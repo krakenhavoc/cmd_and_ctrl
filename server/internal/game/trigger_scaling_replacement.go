@@ -1,5 +1,7 @@
 package game
 
+import "github.com/google/uuid"
+
 // trigger_scaling_replacement.go — #8095: a replacement effect that only
 // scales the amount of each event it applies to, with a filter that reads
 // only that event, is not a reactor to the trigger-order check.
@@ -181,4 +183,25 @@ func (g *Game) tokenAdderEntriesLocked(emits map[EventKind]bool) []footprintEntr
 		}
 	}
 	return out
+}
+
+// tokenReplacementSetAside reports a battlefield replacement the reactor
+// rule reads past for a batch (#10130): it declares
+// TokensUnderControllerOnly, watches only token creations, and the
+// batch's entries are all known and put no token onto the battlefield
+// under controller, the replacement's controller. Every token a step
+// creates is an entry with its controller, and so is a token adder's
+// (tokenAdderEntriesLocked), so a creation it could apply to is one of
+// them. A change of the source's controller partway through the batch is
+// the rules flag's, as for scalingReplacementSetAside.
+func tokenReplacementSetAside(r *ReplacementEffect, controller uuid.UUID, entries batchEntries) bool {
+	if !r.TokensUnderControllerOnly || len(r.Watches) != 1 || r.Watches[0] != EventTokenCreated || entries.unknown {
+		return false
+	}
+	for _, e := range entries.entries {
+		if e.token && e.controller == controller {
+			return false
+		}
+	}
+	return true
 }

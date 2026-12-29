@@ -34,6 +34,8 @@ func init() {
 		XMatters:        true,
 		Replacements: []game.ReplacementEffect{{
 			Watches: []game.EventKind{game.EventTokenCreated},
+			// Only tokens created under Chatterfang's controller (#10130).
+			TokensUnderControllerOnly: true,
 			AppliesTo: func(ev *game.ReplacementEvent, _ *game.Game, src *game.Card) bool {
 				return ev.Kind == game.RepEventCreateTokens &&
 					ev.TokenController == src.Controller && ev.TokenCount() > 0
