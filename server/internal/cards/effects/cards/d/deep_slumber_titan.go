@@ -27,6 +27,7 @@ func init() {
 		UntapStepRestrictions: []game.UntapStepRestriction{effects.DoesntUntapDuringYourUntapStep()},
 		Triggered: []game.TriggeredAbility{{
 			Watches:       []game.EventKind{game.EventDealDamage},
+			DamageWatch:   game.DamageWatch{DealtToSelfOnly: true}, // #9896
 			DamagedPayoff: true,
 			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return effects.B35SelfWasDealtDamage(ev, source)
