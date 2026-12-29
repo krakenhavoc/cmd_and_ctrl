@@ -11086,3 +11086,51 @@ No snapshot, wire or closure-field change.
 
 **Back-out.** Removing `classifySelfOnly` from `FileDef`, the Scavenger's declaration and the anthem skip in
 `boardPropsLocked` brings the prompts back.
+
+## Amendment 2026-12-29 (hundred and fortieth) — cumulative upkeep, echo and fading declare their steps (#9493) · Accepted · S75
+
+trig118's upkeep audit (#9311) found the keyword upkeeps asking "The game can't yet compare" in batches whose orders
+gave the same board: Mystic Remora 34 times, Fyndhorn Pollen 29, Tombstone Stairwell 12 (cumulative upkeep, CR
+702.24a), Saproling Burst 33 (fading, CR 702.32a) and Basalt Gargoyle 23 (echo, CR 702.30a). Each was a hand-written
+closure.
+
+**Cumulative upkeep and echo** are now Do steps (`effects.CumulativeUpkeepStep`, `effects.EchoStep`) whose footprints are
+steps the check already reads, the shape of #9282's "sacrifice it unless you pay" rows: the age counter
+(`FootprintCounterOnSource`, cumulative upkeep only), the payment (`FootprintMayPayMana`, which makes the item one its
+controller decides), and the sacrifice a decline makes (`FootprintSacrificeSource`). The payment is declared at the
+printed cost per counter: what the check reads of a payment is whether the payer's mana can change, not how much is
+owed. Two new steps say what each keyword announces as it is answered, for the rows that watch it:
+`FootprintAnnounceCumulativeUpkeep` (paid or not paid, with the age count: Balduvian Fallen, Heart of Bogardan) and
+`FootprintAnnounceEchoPaid` (Shah of Naar Isle). Only a payment of mana alone is declared: Thought Lash's library exile,
+a sacrifice, a discard, life, a coin flip, Braid of Fire's added mana and an echo whose cost is worked out as it
+resolves (`EchoX`, `EchoPayment`) keep their prompt. The intervening "if" of echo reads the source's control history,
+which only a step that writes the source can change, and the sacrifice already reads it.
+
+**Fading** has its own step, `FootprintRemoveFadeCounterOrSacrificeSource` (`effects.FadingUpkeepStep`), rather than a
+wider `FootprintRemoveCounterFromSource`: `inertCounterKind` still refuses a fade counter for the generic step. The step
+reads and writes the source and its counters. With a fade counter on the source it is the removal alone, because only
+another item that writes the source could take that counter first, and that ties anyway; with none, it is
+`FootprintSacrificeSource`. It is refused while a permanent linked to the source is on the battlefield (Saproling
+Burst's Saprolings, CR 607.1d, whose size is its fade counters) and while the source has a static ability of its own.
+
+None of the three steps shows a hidden card or leaves a choice to a player, so `footprintReveals` and
+`footprintDecides` count none of them; the one decision is the payment's.
+
+### What still asks, on purpose
+
+- A cumulative upkeep or echo beside a draw or a scry (#7821: a card shown first can change the answer), beside another
+  payment or a Treasure, or beside a permanent entering under its payer (#8508's mana rule).
+- Fyndhorn Pollen: its "All creatures get -1/-0" leaves with it when its upkeep is declined.
+- Saproling Burst with its Saprolings out, and Saproling Burst at its last upkeep, where its own "leaves the
+  battlefield" row watches the sacrifice.
+- Tombstone Stairwell: its other upkeep row, the Tombspawn maker, is still a closure.
+
+### Tests
+
+- `effects/tests/ex/footprint_conformance_keyword_upkeeps_9493_test.go`: each step paid and declined, or with a counter
+  and without, does only what it declares. The fading step refuses a source with a linked Saproling.
+- `effects/tests/to/trigger_independence_keyword_upkeeps_9493_test.go`: Mystic Remora, Saproling Burst and Basalt
+  Gargoyle beside each neighbour on #9494's table. The quiet batches asked on develop and now open no prompt, with one
+  final state in both orders; the batches above still ask.
+
+**Back-out.** Putting the closures back as the rows' effects brings the prompts back.

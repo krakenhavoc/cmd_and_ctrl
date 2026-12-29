@@ -82,7 +82,7 @@ func FadingEntersTapped(n int) game.ReplacementEffect {
 // upkeep, remove a fade counter from this permanent. If you can't,
 // sacrifice the permanent."
 func FadingUpkeep() game.TriggeredAbility {
-	t := AtYourUpkeep(fadingUpkeepLabel, fadingRemoveOrSacrifice)
+	t := AtYourUpkeep(fadingUpkeepLabel, Do(FadingUpkeepStep{}))
 	t.Keyword = KeywordFading
 	return t
 }
@@ -100,6 +100,18 @@ func fadingRemoveOrSacrifice(g *game.Game, item *game.StackItem) error {
 		return AddCounter{Target: item.SourceCardID, Kind: game.CounterFade, N: -1}.Apply(NewContext(g, item))
 	}
 	return SacrificeThisIfStillOnBattlefield(g, item)
+}
+
+// FadingUpkeepStep is fading's upkeep resolution as a Do step (#9493). Its
+// footprint is its own kind, game.FootprintRemoveFadeCounterOrSacrificeSource:
+// FootprintRemoveCounterFromSource refuses a fade counter, because a
+// permanent linked to the source can read it (Saproling Burst's Saprolings).
+type FadingUpkeepStep struct{}
+
+func (FadingUpkeepStep) Apply(ctx *Context) error { return fadingRemoveOrSacrifice(ctx.Game, ctx.Item) }
+
+func (FadingUpkeepStep) Footprint() (game.FootprintStep, bool) {
+	return game.FootprintStep{Kind: game.FootprintRemoveFadeCounterOrSacrificeSource}, true
 }
 
 // RemoveAFadeCounterFromThis is the "Remove a fade counter from this
