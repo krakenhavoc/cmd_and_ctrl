@@ -8,15 +8,11 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 // S82GapB118GwaihirAttack is "Whenever <name> attacks, target attacking
 // creature gains flying until end of turn." (Gwaihir and the Bird he makes).
 func S82GapB118GwaihirAttack(name string) game.TriggeredAbility {
+	// A described step (#10063): the target is chosen as the trigger goes
+	// on the stack (CR 603.3d), and the grant writes only that creature,
+	// so the order check can compare it with the rest of its batch.
 	return Targeting(WheneverThisAttacks(name+" — target attacking creature gains flying until end of turn",
-		func(g *game.Game, item *game.StackItem) error {
-			ctx := NewContext(g, item)
-			ts := ctx.LegalTargets()
-			if len(ts) == 0 || ts[0].Kind != game.TargetCard {
-				return nil
-			}
-			return GrantKeywordUntilEOT{Target: ts[0].ID, Keywords: []string{"flying"}, Label: name + " — flying"}.Apply(ctx)
-		}),
+		Do(TheTargetGetsUntilEOT{Keywords: []string{"flying"}, Label: name + " — flying"})),
 		TargetCreature("target attacking creature", AttackingCreature()))
 }
 

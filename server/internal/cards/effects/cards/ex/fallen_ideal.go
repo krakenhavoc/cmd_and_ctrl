@@ -50,7 +50,7 @@ func init() {
 			effects.GrantAbilitiesToAttached(fallenIdealGrant),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, effects.ThisDied, "Fallen Ideal — return it to its owner's hand", effects.ReturnSelfFromGraveyardToHand),
+			effects.On(game.EventLTB, effects.ThisDied, "Fallen Ideal — return it to its owner's hand", effects.Do(effects.ReturnDiedThisToHand{})),
 		},
 	})
 }

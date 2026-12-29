@@ -324,15 +324,22 @@ func TestHagOfScouredThoughtsAsksOnlyBesideOpponentsCards(t *testing.T) {
 		"your own mill":    hag(u9494Mill),
 		"a creature token": hag(u9494Spirit),
 		"a drain":          hag(u9494Drain),
+		// #10063: an anthem in a graveyard functions only from the
+		// battlefield (CR 113.6), so exiling it changes no rule.
+		"a battlefield anthem in a graveyard": hag(u9494Life).with(func(_ *testing.T, g *game.Game, me *game.Player) {
+			p := u9494SeatAfter(g, me.ID, 1)
+			p.Graveyard.PushTop(game.Card{InstanceID: uuid.New(), Name: "Lord Probe", OracleID: k8089Lord, TypeLine: "Creature — Bear", Owner: p.ID, Controller: p.ID})
+		}),
 	}, map[string]u9494Asks{
 		"another mill of theirs":         {b: hag(u9494MillOpp), differs: true},
 		"a watcher of milling":           {b: hag(u9494Life, u9494MillWatch)},
 		"a trigger the check can't read": {b: hag(u9494Closure)},
 		// Destroyed first, their creature's card is exiled with the rest.
 		"a creature of theirs destroyed": {b: hag(u9494Destroy).at("Theirs"), differs: true},
+		// Anger's haste works from its owner's graveyard (CR 113.6, #10063).
 		"a card that shapes the rules from a graveyard": {b: hag(u9494Life).with(func(_ *testing.T, g *game.Game, me *game.Player) {
 			p := u9494SeatAfter(g, me.ID, 1)
-			p.Graveyard.PushTop(game.Card{InstanceID: uuid.New(), Name: "Lord Probe", OracleID: k8089Lord, TypeLine: "Creature — Bear", Owner: p.ID, Controller: p.ID})
+			p.Graveyard.PushTop(game.Card{InstanceID: uuid.New(), Name: "Anger", OracleID: effectstest.OracleByName("Anger"), TypeLine: "Creature — Incarnation", Owner: p.ID, Controller: p.ID})
 		})},
 		"a commander in a graveyard": {b: hag(u9494Life).with(func(_ *testing.T, g *game.Game, me *game.Player) {
 			p := u9494SeatAfter(g, me.ID, 1)

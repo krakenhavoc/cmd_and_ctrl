@@ -20,7 +20,7 @@ func init() {
 		Name:         "Mortus Strider",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisDies("Mortus Strider — return it to its owner's hand", effects.ReturnSelfFromGraveyardToHand),
+			effects.WhenThisDies("Mortus Strider — return it to its owner's hand", effects.Do(effects.ReturnDiedThisToHand{})),
 		},
 	})
 }

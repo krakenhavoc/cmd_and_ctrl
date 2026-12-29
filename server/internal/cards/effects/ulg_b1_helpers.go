@@ -44,7 +44,7 @@ func UlgB1AuraReturnsToHand(name string) game.TriggeredAbility {
 // owner's hand." (Shivan Phoenix, Weatherseed Treefolk): Immortal
 // Phoenix's trigger.
 func UlgB1DiesReturnToHand(name string) game.TriggeredAbility {
-	return WhenThisDies(name+" — return it to its owner's hand", ReturnSelfFromGraveyardToHand)
+	return WhenThisDies(name+" — return it to its owner's hand", Do(ReturnDiedThisToHand{}))
 }
 
 // ulgB1ReturnAtEachEndStep is "At the beginning of the end step, return

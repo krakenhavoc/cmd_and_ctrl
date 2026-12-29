@@ -26,7 +26,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisDies("Immortal Phoenix — return it to its owner's hand", effects.ReturnSelfFromGraveyardToHand),
+			effects.WhenThisDies("Immortal Phoenix — return it to its owner's hand", effects.Do(effects.ReturnDiedThisToHand{})),
 		},
 	})
 }

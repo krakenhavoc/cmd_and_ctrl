@@ -25,7 +25,7 @@ func init() {
 		Grants: []effects.AbilityGrant{{
 			Key: flameWreathedPhoenixGrant,
 			Triggered: []game.TriggeredAbility{
-				effects.WhenThisDies("Flame-Wreathed Phoenix — return it to its owner's hand", effects.ReturnSelfFromGraveyardToHand),
+				effects.WhenThisDies("Flame-Wreathed Phoenix — return it to its owner's hand", effects.Do(effects.ReturnDiedThisToHand{})),
 			},
 			Text: "When this creature dies, return it to its owner's hand.",
 		}},
