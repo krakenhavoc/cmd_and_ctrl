@@ -56,13 +56,16 @@ func (st *state) oneShotSource(c *protocol.CardView) bool {
 
 // crackedFree reports whether giving up src to its own row costs nothing
 // here: a one-shot source in a leftover window (Config.CrackOneShots), or
-// wherever the mana it takes is idle (Config.IdleManaNow, idle_mana.go).
+// wherever the mana it takes is idle (Config.IdleManaNow, idle_mana.go,
+// floating_crack.go).
 func (p *Policy) crackedFree(st *state, src *protocol.CardView) bool {
 	if p.cfg.OneShotAnswersWait && st.oneShotAnswer(src) {
 		// #6719: an answer kept on the battlefield waits for its threat.
 		return false
 	}
-	return p.cfg.CrackOneShots && st.oneShotSource(src) && (st.leftover || p.idleCrack(st, src))
+	// #10089 (floating_crack.go): or with floating mana that empties
+	// unspent.
+	return p.cfg.CrackOneShots && st.oneShotSource(src) && (st.leftover || p.idleCrack(st, src) || p.floatingCrack(st, src))
 }
 
 // oneShotAnswer reports whether c's sacrifice-itself row is an answer: it
