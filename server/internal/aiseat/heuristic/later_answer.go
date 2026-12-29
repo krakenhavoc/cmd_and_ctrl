@@ -86,7 +86,7 @@ func (p *Policy) laterKeepsAnswer(st *state, m legal.Move, v float64, holds []ho
 		}
 		v *= laterEquipShare
 	case p.cfg.LaterCardFlowKeepsAnswer && p.sameInEndStep(st, m, v):
-	case row.SorcerySpeed || !p.manaSink(st, m) || p.oneShotCounters(st, m) || p.classLevelOneShot(st, m):
+	case row.SorcerySpeed || !p.manaSink(st, m) || p.oneShotCounters(st, m) || p.classLevelOneShot(st, m) || p.hostExileOneShot(st, m):
 		return nil
 	}
 	cost, ok := p.sinkCost(st, m)
