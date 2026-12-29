@@ -28,11 +28,11 @@ func init() {
 		Purpose:         game.Purpose{Answers: game.AnswerRemove}, // #4734: an edict when a creature dies, as its trigger declares
 		PrintedKeywords: []string{"flash"},
 		Triggered: []game.TriggeredAbility{
-			effects.TriggerWithPurpose(effects.WheneverACreatureYouControlDies("Dictate of Erebos — each opponent sacrifices a creature", effects.Do(effects.EachPlayerSacrifices{
+			effects.WatchingCreaturesLeave(effects.TriggerWithPurpose(effects.WheneverACreatureYouControlDies("Dictate of Erebos — each opponent sacrifices a creature", effects.Do(effects.EachPlayerSacrifices{
 				OpponentsOnly: true,
 				Match:         effects.Creature(),
 				Label:         "a creature",
-			})), game.Purpose{DeathPayoff: true, Answers: game.AnswerRemove, EdictPlayer: game.EdictOpponents}),
+			})), game.Purpose{DeathPayoff: true, Answers: game.AnswerRemove, EdictPlayer: game.EdictOpponents})),
 		},
 	})
 }

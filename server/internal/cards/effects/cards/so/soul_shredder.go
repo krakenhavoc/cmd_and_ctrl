@@ -41,7 +41,7 @@ func init() {
 		Name:            "Soul Shredder",
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"haste"},
-		Triggered:       []game.TriggeredAbility{onBattlefield, inGraveyard},
+		Triggered:       []game.TriggeredAbility{effects.WatchingCreaturesLeave(onBattlefield), effects.WatchingCreaturesLeave(inGraveyard)},
 		Activated: []effects.ActivatedAbility{{
 			Label:        "{1}, Sacrifice two creatures: Return Soul Shredder from your graveyard to the battlefield. Activate only as a sorcery.",
 			Cost:         effects.Plus(effects.ManaCost("{1}"), effects.SacrificeN(2, "two creatures", effects.Creature())),

@@ -51,9 +51,9 @@ func init() {
 				effects.WhenThisEnters(kohEntersKey, effects.ExileLinkedTargetsEffect),
 				effects.Another(effects.UpToOneTargetCreature("up to one other target creature")),
 			),
-			effects.Optional(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.Optional(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B17AnotherNontokenCreatureDied(ev, source, g)
-			}, kohDiesKey, kohExileTheDead), "Koh, the Face Stealer — exile the creature card that died?"),
+			}, kohDiesKey, kohExileTheDead), "Koh, the Face Stealer — exile the creature card that died?")),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:  "Pay 1 life: Choose a creature card exiled with Koh.",

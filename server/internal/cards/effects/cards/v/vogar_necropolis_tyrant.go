@@ -35,9 +35,9 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"menace"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, vogarAnotherCreatureDiedDuringYourTurn,
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, vogarAnotherCreatureDiedDuringYourTurn,
 				"Vogar, Necropolis Tyrant — put a +1/+1 counter on Vogar",
-				effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1})),
+				effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1}))),
 			effects.WhenThisDies("Vogar, Necropolis Tyrant — draw a card for each +1/+1 counter on it",
 				effects.Cmdr2B09DrawForEachCounterOnIt),
 		},

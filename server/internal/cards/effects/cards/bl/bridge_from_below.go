@@ -34,17 +34,17 @@ func init() {
 		Name:         "Bridge from Below",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.InterveningIf(effects.CondThisInYourGraveyard{}, effects.InGraveyard(effects.On(game.EventLTB, bridgeFromBelowYourNontokenCreatureDied,
+			effects.WatchingCreaturesLeave(effects.InterveningIf(effects.CondThisInYourGraveyard{}, effects.InGraveyard(effects.On(game.EventLTB, bridgeFromBelowYourNontokenCreatureDied,
 				"Bridge from Below — create a 2/2 black Zombie creature token",
-				effects.Do(effects.CreateToken{Template: effects.TokenCard("2/2 black Zombie"), N: 1})))),
-			effects.InterveningIf(effects.CondThisInYourGraveyard{}, effects.InGraveyard(effects.On(game.EventLTB, bridgeFromBelowOpponentsCreatureDied,
+				effects.Do(effects.CreateToken{Template: effects.TokenCard("2/2 black Zombie"), N: 1}))))),
+			effects.WatchingCreaturesLeave(effects.InterveningIf(effects.CondThisInYourGraveyard{}, effects.InGraveyard(effects.On(game.EventLTB, bridgeFromBelowOpponentsCreatureDied,
 				"Bridge from Below — exile this card",
 				func(g *game.Game, item *game.StackItem) error {
 					if effects.SourceIsNewObject(g, item) {
 						return nil
 					}
 					return g.ExileCardForEffect(item.SourceCardID)
-				}))),
+				})))),
 		},
 	})
 }

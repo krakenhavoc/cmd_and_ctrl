@@ -26,9 +26,9 @@ func init() {
 		Name:         "Meatsqueak, Hoard Lord",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.TriggersOnlyOnceEachTurn(effects.On(game.EventLTB, effects.AnotherCreatureDied,
+			effects.WatchingCreaturesLeave(effects.TriggersOnlyOnceEachTurn(effects.On(game.EventLTB, effects.AnotherCreatureDied,
 				"Meatsqueak, Hoard Lord — create a Food token",
-				effects.Do(effects.CreateToken{Template: effects.FoodToken(), N: 1}))),
+				effects.Do(effects.CreateToken{Template: effects.FoodToken(), N: 1})))),
 		},
 		Static: []game.StaticAbility{
 			effects.TribalScalingAnthem(effects.TribeFilter{Tribes: []string{"Squirrel"}, YoursOnly: true},

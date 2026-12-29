@@ -32,12 +32,12 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Drizzt — create Guenhwyvar, a legendary 4/1 green Cat creature token with trample",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard(effects.AfrB15GuenhwyvarToken), N: 1})),
-			effects.On(game.EventLTB,
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB,
 				func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					return effects.AfrB15CreatureDiedWithMorePower(ev, source, g)
 				},
 				"Drizzt — put +1/+1 counters on Drizzt equal to the difference in power",
-				drizztDoUrdenCounters),
+				drizztDoUrdenCounters)),
 		},
 	})
 }

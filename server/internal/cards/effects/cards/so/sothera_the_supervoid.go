@@ -47,7 +47,7 @@ func init() {
 		OracleID:     "760ede92-a826-4144-9de8-84ba9b8743d1",
 		Name:         "Sothera, the Supervoid",
 		Completeness: effects.CompletenessFull,
-		Triggered:    []game.TriggeredAbility{dies, endStep},
+		Triggered:    []game.TriggeredAbility{effects.WatchingCreaturesLeave(dies), endStep},
 	})
 }
 

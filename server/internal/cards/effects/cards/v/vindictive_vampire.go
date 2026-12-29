@@ -38,10 +38,10 @@ func init() {
 		Name:         "Vindictive Vampire",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.TriggerWithPurpose(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, c game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.TriggerWithPurpose(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, c game.Characteristic, g *game.Game) bool {
 				return effects.AnotherCreatureDied(ev, source, c, g) && effects.ACreatureYouControlDied(ev, source, c, g)
 			}, "Vindictive Vampire — 1 damage to each opponent, gain 1 life",
-				effects.Do(effects.DamageEachOpponent{N: 1}, effects.GainLife{Amount: 1})), game.Purpose{DeathPayoff: true, DeathPayoffOthersOnly: true, DamageEachOpponent: 1, LifeGain: 1}),
+				effects.Do(effects.DamageEachOpponent{N: 1}, effects.GainLife{Amount: 1})), game.Purpose{DeathPayoff: true, DeathPayoffOthersOnly: true, DamageEachOpponent: 1, LifeGain: 1})),
 		},
 	})
 }

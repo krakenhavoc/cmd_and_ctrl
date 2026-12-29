@@ -34,11 +34,11 @@ func init() {
 			effects.B10EntersWithCounters(game.CounterPlusOne, 2, "Host of the Hereafter: enters with two +1/+1 counters"),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, ch game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.Targeting(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, ch game.Characteristic, g *game.Game) bool {
 				return effects.ACreatureYouControlDied(ev, source, ch, g) && len(g.LastKnownCountersForEffect(ev.CardID)) > 0
 			}, "Host of the Hereafter — put its counters on up to one target creature you control",
 				effects.PutItsCountersOnTargetCreature),
-				effects.TargetCreature("up to one target creature you control", effects.YouControl()).WithCount(0, 1)),
+				effects.TargetCreature("up to one target creature you control", effects.YouControl()).WithCount(0, 1))),
 		},
 	})
 }

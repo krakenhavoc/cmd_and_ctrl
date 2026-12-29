@@ -26,12 +26,12 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"first strike", "deathtouch"},
 		Triggered: []game.TriggeredAbility{
-			effects.Optional(effects.Targeting(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.Optional(effects.Targeting(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				dead, ok := effects.DiedCreature(ev, g)
 				return ok && g.IsOpponent(source.Controller, effects.LeftUnderControlOf(ev, dead))
 			}, "Glissa, the Traitor — you may return target artifact card from your graveyard to your hand", effects.ReturnTargetedCardToHand),
 				effects.TargetCardInGraveyard("target artifact card from your graveyard", effects.Artifact(), effects.YouOwn())),
-				"Glissa, the Traitor — return the artifact card to your hand?"),
+				"Glissa, the Traitor — return the artifact card to your hand?")),
 		},
 	})
 }

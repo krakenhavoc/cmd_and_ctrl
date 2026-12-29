@@ -37,7 +37,7 @@ func init() {
 		// The owner's Q27 reading, not a gap in the card (docs/rulings/un-readings.md).
 		CaveatIsReading: true,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, effects.AnotherLegendaryCreatureYouControlDied,
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, effects.AnotherLegendaryCreatureYouControlDied,
 				"Barce, Friend Finder — you may put it into your command zone; it replaces one of your commanders",
 				func(g *game.Game, item *game.StackItem) error {
 					if item.Trigger == nil {
@@ -58,7 +58,7 @@ func init() {
 						Carry:    []uuid.UUID{dead},
 						Word:     strconv.Itoa(c.ObjectEpoch),
 					}.Apply(ctx)
-				}),
+				})),
 		},
 	})
 }

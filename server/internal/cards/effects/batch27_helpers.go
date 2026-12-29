@@ -81,7 +81,7 @@ func B27HasTapAbility() CardPredicate {
 // controller controlled did. b17SelfOrZombieYouControlDied without
 // the token half — the Rider's own 2/2 Zombies dying must not chain.
 func B27SelfOrNontokenZombieYouControlDied(ev game.Event, source *game.Card, g *game.Game) bool {
-	if CardDied(ev, source) {
+	if selfDiedAsCreature(ev, source, g) {
 		return true
 	}
 	if ev.CardID == source.InstanceID {

@@ -37,7 +37,7 @@ func init() {
 			effects.TribalAnthem(effects.TribeFilter{Others: true, YoursOnly: true}, 1, 0),
 		),
 		Triggered: []game.TriggeredAbility{
-			effects.InterveningIf(effects.CondBoard{
+			effects.WatchingCreaturesLeave(effects.InterveningIf(effects.CondBoard{
 				Name: "Sarcophagus isn't a creature",
 				Test: func(ctx *effects.Context) bool {
 					c, ok := ctx.Game.LookupCardForEffect(ctx.Source())
@@ -47,7 +47,7 @@ func init() {
 				_, died := effects.DiedCreature(ev, g)
 				return died && !source.IsCreature()
 			}, "Sarcophagus, Ship of the Dead — put a charge counter on it",
-				effects.Do(effects.CounterOnThis{Kind: game.CounterCharge, N: 1}))),
+				effects.Do(effects.CounterOnThis{Kind: game.CounterCharge, N: 1})))),
 		},
 	})
 }

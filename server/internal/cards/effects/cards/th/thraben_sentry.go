@@ -27,7 +27,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"vigilance"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.AnotherCreatureYouControlDied(ev, source, g)
 			}, "Thraben Sentry — you may transform this creature",
 				func(g *game.Game, item *game.StackItem) error {
@@ -35,7 +35,7 @@ func init() {
 						Question: "Thraben Sentry — transform it?",
 						Then:     thrabenSentryTransform,
 					}.Apply(effects.NewContext(g, item))
-				}),
+				})),
 		},
 	})
 	effects.Register(effects.Spec{

@@ -23,8 +23,8 @@ func init() {
 		Name:         "Village Cannibals",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, effects.S82OldB449AnotherSubtypeCreatureDied("Human"),
-				"Village Cannibals — put a +1/+1 counter on it", effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1})),
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, effects.S82OldB449AnotherSubtypeCreatureDied("Human"),
+				"Village Cannibals — put a +1/+1 counter on it", effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1}))),
 		},
 	})
 }

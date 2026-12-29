@@ -37,7 +37,9 @@ func init() {
 const cemeteryPucaGrant = "cemetery-puca/copy-ability"
 
 func cemeteryPucaTrigger() game.TriggeredAbility {
-	return effects.On(game.EventLTB, func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
+	// #10050: only a creature dies (DiedCreature), for the row it has and
+	// the one it grants.
+	return effects.WatchingCreaturesLeave(effects.On(game.EventLTB, func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
 		_, ok := effects.DiedCreature(ev, g)
 		return ok
 	}, "Cemetery Puca — you may pay {1}: this creature becomes a copy of that creature",
@@ -48,7 +50,7 @@ func cemeteryPucaTrigger() game.TriggeredAbility {
 				Question: "Pay {1}: Cemetery Puca becomes a copy of the creature that died?",
 				Then:     cemeteryPucaPaid,
 			}.Apply(effects.NewContext(g, item))
-		})
+		}))
 }
 
 // cemeteryPucaPaid is the paid half, keyed: the Puca becomes a copy of the

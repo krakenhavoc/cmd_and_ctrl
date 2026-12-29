@@ -18,7 +18,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"lifelink"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, effects.AnotherCreatureDied, "Venomcrawler — put a +1/+1 counter on this creature", effects.PlusOneCountersOnThis(1)),
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, effects.AnotherCreatureDied, "Venomcrawler — put a +1/+1 counter on this creature", effects.PlusOneCountersOnThis(1))),
 		},
 	})
 }

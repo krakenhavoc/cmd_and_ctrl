@@ -34,9 +34,9 @@ func init() {
 			effects.AffinityFor("Affinity for Spirits", effects.HasSubtype("Spirit")),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.OnAny([]game.EventKind{game.EventLTB, game.EventDealDamage}, millicentCondition,
+			effects.WatchingCreaturesLeave(effects.OnAny([]game.EventKind{game.EventLTB, game.EventDealDamage}, millicentCondition,
 				"Millicent — create a 1/1 white Spirit creature token with flying",
-				effects.Do(effects.VowB12SpiritToken())),
+				effects.Do(effects.VowB12SpiritToken()))),
 		},
 	})
 }

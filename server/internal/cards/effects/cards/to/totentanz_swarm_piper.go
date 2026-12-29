@@ -29,10 +29,10 @@ func init() {
 		Name:         "Totentanz, Swarm Piper",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, func(ev game.Event, source *game.Card, ch game.Characteristic, g *game.Game) bool {
-				return effects.ThisDied(ev, source, ch, g) || effects.B19AnotherNontokenCreatureYouControlDied(ev, source, g)
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, ch game.Characteristic, g *game.Game) bool {
+				return effects.ThisDiedAsCreature(ev, source, ch, g) || effects.B19AnotherNontokenCreatureYouControlDied(ev, source, g)
 			}, "Totentanz, Swarm Piper — create a 1/1 black Rat creature token with \"This token can't block.\"",
-				effects.Do(effects.CreateToken{Template: effects.CantBlockRatToken(), N: 1})),
+				effects.Do(effects.CreateToken{Template: effects.CantBlockRatToken(), N: 1}))),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}{B}: Target attacking Rat you control gains deathtouch until end of turn.",

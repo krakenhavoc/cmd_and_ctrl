@@ -51,8 +51,10 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			{
 				Watches: []game.EventKind{game.EventLTB},
+				// #10050: only a creature dies (CR 700.4).
+				LeaveWatch: game.LeaveWatch{Creature: true},
 				AppliesTo: func(ev game.Event, source *game.Card, ch game.Characteristic, g *game.Game) bool {
-					return effects.ThisDied(ev, source, ch, g) || effects.B19AnotherNontokenCreatureYouControlDied(ev, source, g)
+					return effects.ThisDiedAsCreature(ev, source, ch, g) || effects.B19AnotherNontokenCreatureYouControlDied(ev, source, g)
 				},
 				Key:    "Voldaren Bloodcaster — create a Blood token",
 				Effect: effects.Do(effects.CreateToken{Template: effects.BloodToken(), N: 1}),

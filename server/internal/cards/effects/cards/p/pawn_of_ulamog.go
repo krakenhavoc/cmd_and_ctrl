@@ -37,7 +37,7 @@ func init() {
 		Name:         "Pawn of Ulamog",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Optional(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.Optional(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				dead, ok := effects.DiedCreature(ev, g)
 				// "This creature OR another NONTOKEN creature": a token
 				// copy of Pawn dying is still "this creature".
@@ -46,7 +46,7 @@ func init() {
 			}, "Pawn of Ulamog — create a 0/1 Eldrazi Spawn", effects.Do(effects.CreateToken{
 				Template: effects.EldraziSpawnToken(),
 				N:        1,
-			})), "Pawn of Ulamog — create a 0/1 Eldrazi Spawn?"),
+			})), "Pawn of Ulamog — create a 0/1 Eldrazi Spawn?")),
 		},
 	})
 }

@@ -36,11 +36,11 @@ func init() {
 		Name:         "Part in Friendship",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				dead, ok := effects.DiedCreature(ev, g)
 				return ok && effects.LeftUnderControlOf(ev, dead) == source.Controller && !effects.IsToken(dead) &&
 					!effects.B11TriggeredThisTurn(g, source.InstanceID, partInFriendshipLabel)
-			}, partInFriendshipLabel, partInFriendshipReveal),
+			}, partInFriendshipLabel, partInFriendshipReveal)),
 		},
 	})
 }

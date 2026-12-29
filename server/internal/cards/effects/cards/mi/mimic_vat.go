@@ -31,7 +31,7 @@ func init() {
 		OracleID:     "6ebdc9f3-6b23-4716-8011-48f00d7e30c8",
 		Name:         "Mimic Vat",
 		Completeness: effects.CompletenessFull,
-		Triggered:    []game.TriggeredAbility{imprint},
+		Triggered:    []game.TriggeredAbility{effects.WatchingCreaturesLeave(imprint)},
 		Activated: []effects.ActivatedAbility{{
 			Label: "{3}, {T}: Create a token that's a copy of a card exiled with this artifact. It gains haste. Exile it at the beginning of the next end step.",
 			Cost:  effects.Plus(effects.ManaCost("{3}"), effects.TapCost()),

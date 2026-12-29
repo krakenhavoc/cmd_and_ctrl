@@ -35,7 +35,8 @@ func init() {
 				effects.AtBeginningOfYourCombat(jenovaCountersLabel, jenovaCounters),
 				effects.Another(effects.UpToOneTargetCreature("up to one other target creature"))),
 			{
-				Watches: []game.EventKind{game.EventLTB},
+				Watches:    []game.EventKind{game.EventLTB},
+				LeaveWatch: game.LeaveWatch{Creature: true},
 				AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					if ev.Kind != game.EventLTB || ev.NewZone != game.ZoneGraveyard || !effects.IsActivePlayer(g, source.Controller) {
 						return false

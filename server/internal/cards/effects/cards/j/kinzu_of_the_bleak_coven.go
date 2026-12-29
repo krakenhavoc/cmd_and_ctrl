@@ -33,7 +33,7 @@ func init() {
 		PrintedKeywords: []string{"flying"},
 		Purpose:         game.Purpose{Tokens: 1},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, effects.HofriGhostforgeAnotherNontokenCreatureDied,
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, effects.HofriGhostforgeAnotherNontokenCreatureDied,
 				"Kinzu of the Bleak Coven — pay 2 life and exile it; if you do, create a 1/1 toxic 1 token copy",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.MayPay{
@@ -42,7 +42,7 @@ func init() {
 						Question: "Kinzu of the Bleak Coven — pay 2 life and exile that creature to create a 1/1 token copy of it with toxic 1?",
 						Then:     kinzuPaid,
 					}.Apply(effects.NewContext(g, item))
-				}),
+				})),
 		},
 	})
 }

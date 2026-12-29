@@ -37,9 +37,9 @@ func init() {
 			effects.TriggerEdictOf(game.EdictEventActor, effects.On(game.EventSearchLibrary, effects.AnOpponentSearchesTheirOwnLibrary,
 				"Ob Nixilis, Unshackled — that player sacrifices a creature and loses 10 life",
 				obNixilisUnshackledPunish)),
-			effects.On(game.EventLTB, effects.AnotherCreatureDied,
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, effects.AnotherCreatureDied,
 				"Ob Nixilis, Unshackled — put a +1/+1 counter on Ob Nixilis",
-				effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1})),
+				effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1}))),
 		},
 	})
 }

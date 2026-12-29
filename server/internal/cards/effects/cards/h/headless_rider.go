@@ -29,9 +29,9 @@ func init() {
 		Name:         "Headless Rider",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B27SelfOrNontokenZombieYouControlDied(ev, source, g)
-			}, "Headless Rider — create a 2/2 black Zombie", effects.Do(effects.CreateToken{Template: effects.BlackZombieToken(), N: 1})),
+			}, "Headless Rider — create a 2/2 black Zombie", effects.Do(effects.CreateToken{Template: effects.BlackZombieToken(), N: 1}))),
 		},
 	})
 }

@@ -35,7 +35,7 @@ func init() {
 		},
 		Triggered: []game.TriggeredAbility{
 			effects.Ward(effects.WardMana("{2}"), "Ratadrabik of Urborg — ward {2}"),
-			effects.On(game.EventLTB, effects.AnotherLegendaryCreatureYouControlDied,
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, effects.AnotherLegendaryCreatureYouControlDied,
 				"Ratadrabik of Urborg — create a token that's a copy of that creature, except it's not legendary and it's a 2/2 black Zombie in addition to its other colors and types",
 				func(g *game.Game, item *game.StackItem) error {
 					if item.Trigger == nil {
@@ -48,7 +48,7 @@ func init() {
 						N:          1,
 						Except:     ratadrabikExceptionFor(ctx.TextReader()),
 					}.Apply(ctx)
-				}),
+				})),
 		},
 	})
 }

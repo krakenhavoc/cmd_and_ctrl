@@ -29,7 +29,7 @@ func init() {
 		Purpose:      game.Purpose{MillPlan: true},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Dreadhound — mill three cards", effects.Do(effects.MillCards{N: 3})),
-			effects.GraveyardMovesOnly(effects.TriggerWithPurpose(effects.OnAny([]game.EventKind{game.EventLTB, game.EventMill, game.EventZoneMove},
+			effects.WatchingCreaturesLeave(effects.GraveyardMovesOnly(effects.TriggerWithPurpose(effects.OnAny([]game.EventKind{game.EventLTB, game.EventMill, game.EventZoneMove},
 				func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
 					if ev.Kind == game.EventLTB {
 						_, died := effects.DiedCreature(ev, g)
@@ -41,7 +41,7 @@ func init() {
 					c, ok := g.LookupCardForEffect(ev.CardID)
 					return ok && c.IsCreature() && !c.IsToken()
 				}, "Dreadhound — each opponent loses 1 life", effects.Do(effects.EachOpponentLosesLife{N: 1})),
-				game.Purpose{DeathPayoff: true, LoseLifeEachOpponent: 1})),
+				game.Purpose{DeathPayoff: true, LoseLifeEachOpponent: 1}))),
 		},
 	})
 }

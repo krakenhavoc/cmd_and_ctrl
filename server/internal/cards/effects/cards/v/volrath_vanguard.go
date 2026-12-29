@@ -19,7 +19,7 @@ func init() {
 		Name:         "Volrath",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
 				if !effects.ACreatureYouControlDied(ev, source, lki, g) {
 					return false
 				}
@@ -37,7 +37,7 @@ func init() {
 						NoLabel:  "Leave it",
 						Then:     volrathAnswer,
 					}.Apply(ctx)
-				}),
+				})),
 		},
 	})
 }

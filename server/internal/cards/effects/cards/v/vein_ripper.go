@@ -36,9 +36,10 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.Ward(effects.WardSacrifice("a creature", effects.Creature()), "Vein Ripper — ward, sacrifice a creature"),
 			{
-				Watches: []game.EventKind{game.EventLTB},
-				Key:     "Vein Ripper — target opponent loses 2 life and you gain 2 life",
-				Purpose: game.Purpose{DeathPayoff: true, DeathPayoffAnyCreature: true, LifeGain: 2, Targets: &game.TargetPurposes{{Slot: 0, LifeLoss: 2}}},
+				Watches:    []game.EventKind{game.EventLTB},
+				LeaveWatch: game.LeaveWatch{Creature: true},
+				Key:        "Vein Ripper — target opponent loses 2 life and you gain 2 life",
+				Purpose:    game.Purpose{DeathPayoff: true, DeathPayoffAnyCreature: true, LifeGain: 2, Targets: &game.TargetPurposes{{Slot: 0, LifeLoss: 2}}},
 				AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					return effects.B17SelfOrAnotherCreatureDied(ev, source, g)
 				},

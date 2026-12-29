@@ -53,7 +53,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Ajani, Nacatl Pariah — create a 2/1 white Cat Warrior creature token",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("2/1 white Cat Warrior"), N: 1})),
-			flip,
+			effects.WatchingCreaturesLeave(flip),
 		},
 	})
 

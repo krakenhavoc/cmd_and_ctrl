@@ -35,10 +35,10 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(effects.WhenThisEnters("Chainsaw — 3 damage to up to one target creature", effects.DealDamageToTheTarget(3)),
 				effects.UpToOneTargetCreature("up to one target creature")),
-			effects.OncePerBatch(effects.On(game.EventLTB, func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.OncePerBatch(effects.On(game.EventLTB, func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
 				_, ok := effects.DiedCreature(ev, g)
 				return ok
-			}, "Chainsaw — put a rev counter on it", effects.Do(effects.CounterOnThis{Kind: rev, N: 1}))),
+			}, "Chainsaw — put a rev counter on it", effects.Do(effects.CounterOnThis{Kind: rev, N: 1})))),
 		},
 		Activated: []effects.ActivatedAbility{effects.EquipAbility("{3}")},
 	})

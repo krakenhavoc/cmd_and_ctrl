@@ -49,7 +49,7 @@ func (p *Policy) answeredKillers(st *state, home []*protocol.CardView) int {
 	n := 0
 	for _, o := range st.opps {
 		theirs := st.crackAttackers(o.ID)
-		if (p.cfg.CrackBackSpare && st.needsSpare(p.grownAttackers(st, o.ID, theirs), home)) ||
+		if (p.cfg.CrackBackSpare && p.needsSpareKept(st, o.ID, theirs, home)) ||
 			(p.cfg.CrackBackAnswered && !st.crackKills(theirs, home) && st.answeredCrackKills(o.ID, theirs, home)) {
 			n++
 		}
@@ -199,6 +199,11 @@ type crackMemoState struct {
 	opened      []openedEntry
 	// tapKeeps is the crack-backs tapKeepExtra compares (tap_keep_memo.go).
 	tapKeeps *tapKeepMemo
+	// focus is the crack-backs keepValue compares (crack_focus_memo.go).
+	focus map[crackFocusKey][]crackFocusEntry
+	// walkerGuards is the planeswalker guards homeJobs compares
+	// (walker_guard_memo.go).
+	walkerGuards map[tapKeepKey][]float64
 }
 
 // crackMemoInputs is what an answer reads besides its cards.

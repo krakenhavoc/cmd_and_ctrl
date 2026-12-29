@@ -26,9 +26,10 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"menace"},
 		Triggered: []game.TriggeredAbility{{
-			Watches:   []game.EventKind{game.EventLTB},
-			AppliesTo: effects.AnotherCreatureDied,
-			Key:       label,
+			Watches:    []game.EventKind{game.EventLTB},
+			LeaveWatch: game.LeaveWatch{Creature: true},
+			AppliesTo:  effects.AnotherCreatureDied,
+			Key:        label,
 			Build: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) *game.StackItem {
 				item := game.NewTriggeredItem(source, label)
 				if dead, ok := g.LookupCardForEffect(ev.CardID); ok && effects.LeftAsSubtype(ev, dead, source.TextSubtype("Villain")) {

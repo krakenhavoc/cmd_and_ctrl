@@ -46,7 +46,7 @@ func init() {
 						return err
 					}),
 				effects.TargetCardInGraveyard("target creature card with mana value 3 or less from your graveyard", effects.YouOwn(), effects.Creature(), effects.ManaValueLE(3)))),
-			effects.WhenChosen("Legion", effects.Targeting(
+			effects.WatchingCreaturesLeave(effects.WhenChosen("Legion", effects.Targeting(
 				effects.WheneverACreatureYouControlDies("Battle of Hoover Dam — put two +1/+1 counters on target creature you control",
 					func(g *game.Game, item *game.StackItem) error {
 						ctx := effects.NewContext(g, item)
@@ -56,7 +56,7 @@ func init() {
 						}
 						return effects.AddCounter{Target: t.ID, Kind: game.CounterPlusOne, N: 2}.Apply(ctx)
 					}),
-				effects.TargetCreature("target creature you control", effects.YouControl()))),
+				effects.TargetCreature("target creature you control", effects.YouControl())))),
 		},
 	})
 }

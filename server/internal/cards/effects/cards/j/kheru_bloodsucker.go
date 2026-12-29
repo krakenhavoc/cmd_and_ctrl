@@ -19,7 +19,7 @@ func init() {
 		Name:         "Kheru Bloodsucker",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, effects.OldB348YourCreatureWithToughnessFourOrMoreDied, "Kheru Bloodsucker — each opponent loses 2 life and you gain 2 life", effects.Do(effects.EachOpponentLosesLife{N: 2}, effects.GainLife{Amount: 2})),
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, effects.OldB348YourCreatureWithToughnessFourOrMoreDied, "Kheru Bloodsucker — each opponent loses 2 life and you gain 2 life", effects.Do(effects.EachOpponentLosesLife{N: 2}, effects.GainLife{Amount: 2}))),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}{B}, Sacrifice another creature: Put a +1/+1 counter on this creature.",

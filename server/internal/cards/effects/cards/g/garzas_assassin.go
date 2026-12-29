@@ -31,6 +31,6 @@ func init() {
 			Targets: effects.TargetCreature("target nonblack creature", effects.NonBlack()),
 			Effect:  effects.DestroyFirstLegalTarget,
 		}},
-		Triggered: []game.TriggeredAbility{effects.S82OldB564RecoverHalfLife("Garza's Assassin")},
+		Triggered: []game.TriggeredAbility{effects.WatchingCreaturesLeave(effects.S82OldB564RecoverHalfLife("Garza's Assassin"))},
 	})
 }

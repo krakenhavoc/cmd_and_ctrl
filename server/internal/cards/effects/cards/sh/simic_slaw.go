@@ -24,10 +24,10 @@ func init() {
 		Name:         "Simic Slaw",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.OncePerBatch(effects.On(game.EventLTB, func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.OncePerBatch(effects.On(game.EventLTB, func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
 				_, ok := effects.DiedCreature(ev, g)
 				return ok
-			}, "Simic Slaw — put a charge counter on it", effects.Do(effects.CounterOnThis{Kind: game.CounterCharge, N: 1}))),
+			}, "Simic Slaw — put a charge counter on it", effects.Do(effects.CounterOnThis{Kind: game.CounterCharge, N: 1})))),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}, Sacrifice Simic Slaw: Draw X cards and gain X life, where X is the number of charge counters on Simic Slaw.",

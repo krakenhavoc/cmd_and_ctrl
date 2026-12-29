@@ -27,9 +27,9 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"deathtouch"},
 		Triggered: []game.TriggeredAbility{
-			effects.OptionalDraw(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.OptionalDraw(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B17AnotherNontokenCreatureDied(ev, source, g)
-			}, "Harvester of Souls — draw a card", effects.Do(effects.DrawCards{N: 1})), "Harvester of Souls — draw a card?", 1),
+			}, "Harvester of Souls — draw a card", effects.Do(effects.DrawCards{N: 1})), "Harvester of Souls — draw a card?", 1)),
 		},
 	})
 }

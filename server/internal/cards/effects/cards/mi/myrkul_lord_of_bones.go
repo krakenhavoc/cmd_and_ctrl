@@ -25,7 +25,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Static:       []game.StaticAbility{effects.GapB214SelfIndestructibleAtHalfLife("Myrkul")},
 		Triggered: []game.TriggeredAbility{
-			effects.Cmdr2S47ExileThenCopyTrigger(
+			effects.WatchingCreaturesLeave(effects.Cmdr2S47ExileThenCopyTrigger(
 				"Myrkul, Lord of Bones — exile it; if you do, create a token copy that's an enchantment",
 				"Myrkul, Lord of Bones — exile that creature card and create a token copy of it that's an enchantment?",
 				"myrkul-lord-of-bones/copy",
@@ -34,7 +34,7 @@ func init() {
 					v.SetCardTypes("Enchantment")
 					t.TypeLine = v.TypeLine
 					t.GrantedAbilities = v.GrantedAbilities
-				}),
+				})),
 		},
 	})
 }

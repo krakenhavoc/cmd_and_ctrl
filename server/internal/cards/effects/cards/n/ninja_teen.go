@@ -44,8 +44,8 @@ func init() {
 			effects.LevelUp(3, effects.ManaCost("{B}")),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, effects.ACreatureYouControlLeft, "Ninja Teen — each opponent loses 1 life",
-				effects.Do(effects.EachOpponentLosesLife{N: 1})),
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, effects.ACreatureYouControlLeft, "Ninja Teen — each opponent loses 1 life",
+				effects.Do(effects.EachOpponentLosesLife{N: 1}))),
 		},
 		Static: []game.StaticAbility{
 			{

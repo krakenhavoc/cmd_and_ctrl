@@ -34,10 +34,10 @@ func init() {
 				effects.Do(effects.Instruction(func(ctx *effects.Context) error {
 					return effects.CreateToken{Template: effects.TokenCard("1/1 red Officer"), N: effects.SocB23DifferentlyNamedLands(ctx)}.Apply(ctx)
 				}))),
-			effects.TriggerWithPurpose(effects.Targeting(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.TriggerWithPurpose(effects.Targeting(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B16SelfOrAnotherCreatureYouControlDied(ev, source, g)
 			}, "Excalbian Gamemaster — put a +1/+1 counter on target creature you control", effects.PlusOneCounterOnTheTarget),
-				effects.TargetCreature("target creature you control", effects.YouControl())), game.Purpose{DeathPayoff: true}),
+				effects.TargetCreature("target creature you control", effects.YouControl())), game.Purpose{DeathPayoff: true})),
 		},
 	})
 }

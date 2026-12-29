@@ -34,14 +34,14 @@ func init() {
 			effects.Targeting(effects.WhenThisEnters("Rayblade Trooper — put a +1/+1 counter on target creature you control",
 				effects.PlusOneCounterOnChosenTarget),
 				effects.TargetCreature("target creature you control", effects.YouControl())),
-			effects.TriggerWithPurpose(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, ch game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.TriggerWithPurpose(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, ch game.Characteristic, g *game.Game) bool {
 				if !effects.ACreatureYouControlDied(ev, source, ch, g) {
 					return false
 				}
 				dead, ok := effects.DiedCreature(ev, g)
 				return ok && !effects.IsToken(dead) && g.LastKnownCountersForEffect(ev.CardID)[game.CounterPlusOne] > 0
 			}, "Rayblade Trooper — create a 1/1 white Human Soldier creature token",
-				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 white Human Soldier"), N: 1})), game.Purpose{DeathPayoff: true}),
+				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 white Human Soldier"), N: 1})), game.Purpose{DeathPayoff: true})),
 		},
 	})
 }

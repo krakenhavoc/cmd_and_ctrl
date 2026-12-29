@@ -25,12 +25,12 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.OncePerBatch(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, ch game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.OncePerBatch(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, ch game.Characteristic, g *game.Game) bool {
 				if !effects.AnotherCreatureDied(ev, source, ch, g) {
 					return false
 				}
 				return !effects.B11TriggeredThisTurn(g, source.InstanceID, sengirConnoisseurLabel)
-			}, sengirConnoisseurLabel, effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1}))),
+			}, sengirConnoisseurLabel, effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1})))),
 		},
 	})
 }

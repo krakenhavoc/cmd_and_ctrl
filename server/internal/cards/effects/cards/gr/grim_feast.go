@@ -26,9 +26,9 @@ func init() {
 			effects.AtYourUpkeep("Grim Feast — this enchantment deals 1 damage to you", func(g *game.Game, item *game.StackItem) error {
 				return effects.DealDamage{Source: item.SourceCardID, Target: item.Controller, Amount: 1}.Apply(effects.NewContext(g, item))
 			}),
-			effects.On(game.EventLTB, effects.OldB033CreatureToAnOpponentsGraveyard,
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, effects.OldB033CreatureToAnOpponentsGraveyard,
 				"Grim Feast — you gain life equal to its toughness",
-				effects.Do(effects.GainLifeEqualToSubject{Stat: effects.SubjectToughness})),
+				effects.Do(effects.GainLifeEqualToSubject{Stat: effects.SubjectToughness}))),
 		},
 	})
 }

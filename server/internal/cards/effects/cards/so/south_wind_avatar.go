@@ -29,9 +29,9 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"deathtouch"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B39AnotherCreatureYouControlDied(ev, source, g)
-			}, "South Wind Avatar — gain life equal to its toughness", effects.Do(effects.GainLifeEqualToSubject{Stat: effects.SubjectToughness})),
+			}, "South Wind Avatar — gain life equal to its toughness", effects.Do(effects.GainLifeEqualToSubject{Stat: effects.SubjectToughness}))),
 			effects.WheneverYouGainLife("South Wind Avatar — each opponent loses 1 life", effects.Do(effects.EachOpponentLosesLife{N: 1})),
 		},
 	})

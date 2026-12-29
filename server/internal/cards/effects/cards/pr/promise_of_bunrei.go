@@ -23,8 +23,8 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{Tokens: 4},
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverACreatureYouControlDies("Promise of Bunrei — sacrifice this enchantment; if you do, create four 1/1 Spirits",
-				promiseOfBunreiSacrifice),
+			effects.WatchingCreaturesLeave(effects.WheneverACreatureYouControlDies("Promise of Bunrei — sacrifice this enchantment; if you do, create four 1/1 Spirits",
+				promiseOfBunreiSacrifice)),
 		},
 	})
 }

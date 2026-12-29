@@ -41,10 +41,10 @@ func init() {
 			},
 		}},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B19AnotherNontokenCreatureYouControlDied(ev, source, g)
 			}, "Taborax — put a +1/+1 counter on it; if that creature was a Cleric, you may draw a card, and if you do, you lose 1 life",
-				taboraxCreatureDied),
+				taboraxCreatureDied)),
 		},
 	})
 }

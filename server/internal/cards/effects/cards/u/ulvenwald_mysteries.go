@@ -26,8 +26,8 @@ func init() {
 		Name:         "Ulvenwald Mysteries",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, effects.SifterOfSkullsCondition,
-				"Ulvenwald Mysteries — investigate", effects.Do(effects.Investigate{N: 1})),
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, effects.SifterOfSkullsCondition,
+				"Ulvenwald Mysteries — investigate", effects.Do(effects.Investigate{N: 1}))),
 			effects.On(game.EventSacrifice, effects.LonisYouSacrificedAClue,
 				"Ulvenwald Mysteries — create a 1/1 white Human Soldier creature token",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 white Human Soldier"), N: 1})),

@@ -41,11 +41,11 @@ func init() {
 			Effect:       SimicFluxmageMove,
 		}},
 		Triggered: []game.TriggeredAbility{
-			On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			WatchingCreaturesLeave(On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				c, ok := g.LookupCardForEffect(ev.CardID)
 				return ok && LeftAsType(ev, c, "creature") && LeftUnderControlOf(ev, c) == source.Controller &&
 					Msc17WasModified(g, ev.CardID)
-			}, "Costume Closet — put a +1/+1 counter on this artifact", Do(CounterOnThis{Kind: game.CounterPlusOne, N: 1})),
+			}, "Costume Closet — put a +1/+1 counter on this artifact", Do(CounterOnThis{Kind: game.CounterPlusOne, N: 1}))),
 		},
 	})
 }

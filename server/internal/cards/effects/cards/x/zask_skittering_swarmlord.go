@@ -40,14 +40,14 @@ func init() {
 			},
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				dead, ok := effects.DiedCreature(ev, g)
 				if !ok || ev.CardID == source.InstanceID || effects.LeftUnderControlOf(ev, dead) != source.Controller {
 					return false
 				}
 				return effects.LeftAsSubtype(ev, dead, source.TextSubtype("Insect"))
 			}, "Zask, Skittering Swarmlord — put it on the bottom of its owner's library, then mill two cards",
-				zaskTuckAndMill),
+				zaskTuckAndMill)),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}{B/G}: Target Insect gets +1/+0 and gains deathtouch until end of turn.",

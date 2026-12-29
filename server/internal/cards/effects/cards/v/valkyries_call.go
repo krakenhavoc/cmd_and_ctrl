@@ -28,11 +28,11 @@ func init() {
 		Name:         "Valkyrie's Call",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, stdB15NontokenNonAngelYouControlDied,
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, stdB15NontokenNonAngelYouControlDied,
 				"Valkyrie's Call — return it with a +1/+1 counter, with flying and as an Angel too",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.StdB15ReturnDiedWithCounters(g, item, map[string]int{game.CounterPlusOne: 1}, stdB15ValkyrieAngel)
-				}),
+				})),
 		},
 	})
 }

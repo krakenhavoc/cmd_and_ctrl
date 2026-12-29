@@ -80,7 +80,7 @@ func init() {
 			Apply: func(c *game.Characteristic, _ *game.Card, _ *game.Game, _ *game.Card) { effects.NotACreature(c) },
 		}},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B39AnotherCreatureYouControlDied(ev, source, g)
 			}, "Erebos, Bleak-Hearted — pay 2 life, draw a card", func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
@@ -95,7 +95,7 @@ func init() {
 					Then:     effects.MayPayLifeDraw,
 					Word:     "1",
 				}.Apply(ctx)
-			}),
+			})),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}{B}, Sacrifice another creature: Target creature gets -2/-1 until end of turn.",

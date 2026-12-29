@@ -32,9 +32,9 @@ func init() {
 		Name:         "Bereaved Survivor",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B39AnotherCreatureYouControlDied(ev, source, g)
-			}, "Bereaved Survivor — transform this creature", effects.Do(effects.TransformThis{})),
+			}, "Bereaved Survivor — transform this creature", effects.Do(effects.TransformThis{}))),
 		},
 	})
 	avenge := effects.WheneverThisAttacks("Dauntless Avenger — return target creature card with mana value 2 or less from your graveyard to the battlefield tapped and attacking",

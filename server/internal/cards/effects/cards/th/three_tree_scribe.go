@@ -28,10 +28,10 @@ func init() {
 		Name:         "Three Tree Scribe",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.Targeting(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.CreatureYouControlLeftWithoutDying(ev, source, g)
 			}, "Three Tree Scribe — put a +1/+1 counter on target creature you control", effects.PlusOneCounterOnTheTarget),
-				effects.TargetCreature("target creature you control", effects.YouControl())),
+				effects.TargetCreature("target creature you control", effects.YouControl()))),
 		},
 	})
 }

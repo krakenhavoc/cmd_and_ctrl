@@ -27,7 +27,7 @@ func init() {
 		Name:         "Uugguu, the Omniplasm",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, uugguuAnotherNontokenOozeYouControlDied,
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, uugguuAnotherNontokenOozeYouControlDied,
 				"Uugguu, the Omniplasm — create two tokens that are copies of that creature, except they're 2/2 and they aren't legendary",
 				func(g *game.Game, item *game.StackItem) error {
 					if item.Trigger == nil {
@@ -42,7 +42,7 @@ func init() {
 							t.SetCopyExceptionPT(2, 2)
 						},
 					}.Apply(effects.NewContext(g, item))
-				}),
+				})),
 		},
 	})
 }

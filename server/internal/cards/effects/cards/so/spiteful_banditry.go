@@ -67,10 +67,10 @@ func init() {
 					return effects.DamageEachMatching(effects.NewContext(g, item), effects.Creature(), item.Params.Amount)
 				},
 			},
-			effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B18OpponentsCreatureDied(ev, source, g) &&
 					!effects.B11TriggeredThisTurn(g, source.InstanceID, b21SpitefulBanditryLabel)
-			}, b21SpitefulBanditryLabel, effects.Do(effects.CreateToken{Template: effects.TreasureToken(), N: 1})),
+			}, b21SpitefulBanditryLabel, effects.Do(effects.CreateToken{Template: effects.TreasureToken(), N: 1}))),
 		},
 	})
 }

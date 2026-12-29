@@ -54,6 +54,9 @@ func init() {
 				},
 				Key:    "Patron of the Vein — exile the creature and put a +1/+1 counter on each Vampire you control",
 				Effect: effects.Do(effects.ExileTheDeadCard{}, effects.CounterOnEachOfTypeYouControl{Subtype: "Vampire"}),
+
+				// #10050: only a creature dies (CR 700.4).
+				LeaveWatch: game.LeaveWatch{Creature: true},
 			},
 		},
 	})

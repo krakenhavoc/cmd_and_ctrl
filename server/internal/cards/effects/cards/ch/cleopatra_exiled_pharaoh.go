@@ -37,7 +37,8 @@ func init() {
 				effects.PutPlusOneCounterOnEachLegalTarget),
 				effects.Another(effects.TargetCreature("up to two other target legendary creatures", effects.Legendary()).WithCount(0, 2))),
 			{
-				Watches: []game.EventKind{game.EventLTB},
+				Watches:    []game.EventKind{game.EventLTB},
+				LeaveWatch: game.LeaveWatch{Creature: true},
 				AppliesTo: func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
 					if _, ok := effects.DiedCreature(ev, g); !ok {
 						return false

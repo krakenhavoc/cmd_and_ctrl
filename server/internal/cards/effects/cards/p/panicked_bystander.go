@@ -35,7 +35,7 @@ func init() {
 		Name:         "Panicked Bystander",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			gain("Panicked Bystander"),
+			effects.WatchingCreaturesLeave(gain("Panicked Bystander")),
 			effects.On(game.EventBeginEndStep, effects.S82VowB14YourEndStepIf(gained3),
 				"Panicked Bystander — transform this creature", effects.S82VowB14TransformIf(gained3)),
 		},

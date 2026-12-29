@@ -27,7 +27,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"trample"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B18OpponentsCreatureDied(ev, source, g)
 			}, "Gimli, Counter of Kills — 1 damage to that creature's controller",
 				func(g *game.Game, item *game.StackItem) error {
@@ -40,7 +40,7 @@ func init() {
 						return nil
 					}
 					return effects.DealDamage{Source: item.SourceCardID, Target: effects.LeftUnderControlOf(ev, dead), Amount: 1}.Apply(effects.NewContext(g, item))
-				}),
+				})),
 		},
 	})
 }

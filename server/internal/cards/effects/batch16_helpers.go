@@ -174,7 +174,7 @@ func B16EnteredFromStack(g *game.Game, cardID uuid.UUID) bool {
 // controlled did. The source's own death arrives with the card
 // already in the graveyard, which cardDied reads by ID.
 func B16SelfOrAnotherCreatureYouControlDied(ev game.Event, source *game.Card, g *game.Game) bool {
-	if CardDied(ev, source) {
+	if selfDiedAsCreature(ev, source, g) {
 		return true
 	}
 	dead, ok := DiedCreature(ev, g)

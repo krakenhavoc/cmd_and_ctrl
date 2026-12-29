@@ -23,7 +23,7 @@ func init() {
 		Name:         "Vigil for the Lost",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverACreatureYouControlDies("Vigil for the Lost — pay {X} to gain X life",
+			effects.WatchingCreaturesLeave(effects.WheneverACreatureYouControlDies("Vigil for the Lost — pay {X} to gain X life",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.MayPayX{
 						Cost:  "{X}",
@@ -33,7 +33,7 @@ func init() {
 						Unit:  game.PayAmountOther,
 						Then:  vigilForTheLostPaid,
 					}.Apply(effects.NewContext(g, item))
-				}),
+				})),
 		},
 	})
 }

@@ -64,3 +64,32 @@ func TestExposedLoyaltyLeavesTheRestAlone(t *testing.T) {
 		}
 	}
 }
+
+// #10150: Kaito, Bane of Nightmares is a 3/4 Ninja creature on its
+// controller's turn, not a planeswalker (CR 205.1b), and its −2 from 4
+// still leaves it on 2 for the opponents' turns, when it is one again.
+// Seed 13310102 turn 6 in small: a 2/2 across the table takes it.
+func TestExposedLoyaltyReadsACreatureWalker10150(t *testing.T) {
+	const kaitoMinus = "−2: Tap target creature. Put two stun counters on it."
+	kaito := func(theirs ...protocol.CardView) aiseat.Input {
+		k := walkerView(cardID(1), 0, 4)
+		k.Name, k.TypeLine, k.Power, k.Toughness = "Kaito, Bane of Nightmares", "Legendary Creature — Ninja", 3, 4
+		k.Abilities = []string{"hexproof"}
+		k.ActivatedAbilities = []protocol.ActivatedAbilityView{
+			{Index: 0, Ref: "own:0", Label: kaitoMinus, SorcerySpeed: true, LoyaltyCost: loyaltyp(-2)},
+		}
+		target := creature(cardID(30), 1, "Elder", 1, 1)
+		v := newView([]protocol.PlayerView{newSeat(0), newSeat(1)},
+			withBattlefield(append([]protocol.CardView{k, target}, theirs...)...), withTurn(9, 0, "precombat_main"))
+		row := walkerRow(t, k, 0, -2, kaitoMinus, map[string]string{"kind": "card", "id": target.InstanceID})
+		return input(0, v, passMove(0), row)
+	}
+	in := kaito(creature(cardID(20), 1, "Bear", 2, 2))
+	if on, off := rankValue(t, heuristic.New(), in, kaitoMinus), rankValue(t, exposedOff(), in, kaitoMinus); on >= off-0.5 {
+		t.Errorf("Kaito's −2 to 2 next to a 2/2 is %.2f, with the switch off %.2f: want a charge", on, off)
+	}
+	in = kaito(creature(cardID(20), 1, "Squirrel", 1, 1))
+	if on, off := rankValue(t, heuristic.New(), in, kaitoMinus), rankValue(t, exposedOff(), in, kaitoMinus); !nearly(on, off) {
+		t.Errorf("Kaito's −2 to 2 next to a 1/1 is %.2f, want %.2f as with the switch off", on, off)
+	}
+}

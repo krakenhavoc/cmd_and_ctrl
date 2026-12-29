@@ -30,8 +30,8 @@ func init() {
 		Name:         "Gowron, Eager for Battle",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, effects.AnotherCreatureDied, "Gowron, Eager for Battle — put a +1/+1 counter on Gowron",
-				effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1})),
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, effects.AnotherCreatureDied, "Gowron, Eager for Battle — put a +1/+1 counter on Gowron",
+				effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1}))),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Sacrifice another creature: Gowron gains trample until end of turn. If you sacrificed a Klingon this way, you draw a card and lose 1 life.",

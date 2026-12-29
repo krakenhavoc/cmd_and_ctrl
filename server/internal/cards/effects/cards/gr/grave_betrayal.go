@@ -30,10 +30,10 @@ func init() {
 		Name:         "Grave Betrayal",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				dead, ok := effects.DiedCreature(ev, g)
 				return ok && !dead.IsToken() && effects.LeftUnderControlOf(ev, dead) != source.Controller
-			}, "Grave Betrayal — return it at the beginning of the next end step", graveBetrayalSchedule),
+			}, "Grave Betrayal — return it at the beginning of the next end step", graveBetrayalSchedule)),
 		},
 	})
 }

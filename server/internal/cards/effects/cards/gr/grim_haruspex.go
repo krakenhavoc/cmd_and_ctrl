@@ -24,10 +24,10 @@ func init() {
 		Completeness:     effects.CompletenessFull,
 		AlternativeCosts: []game.AlternativeCost{effects.Morph("{B}")},
 		Triggered: []game.TriggeredAbility{
-			effects.TriggerWithPurpose(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.TriggerWithPurpose(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B19AnotherNontokenCreatureYouControlDied(ev, source, g)
 			}, "Grim Haruspex — draw a card", effects.Do(effects.DrawCards{N: 1})),
-				game.Purpose{Draws: 1, DeathPayoff: true, DeathPayoffOthersOnly: true}),
+				game.Purpose{Draws: 1, DeathPayoff: true, DeathPayoffOthersOnly: true})),
 		},
 	})
 }

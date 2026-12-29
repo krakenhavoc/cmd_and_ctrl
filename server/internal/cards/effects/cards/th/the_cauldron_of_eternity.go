@@ -37,7 +37,7 @@ func init() {
 				"This spell costs {2} less to cast for each creature card in your graveyard."),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				dead, ok := effects.DiedCreature(ev, g)
 				return ok && effects.LeftUnderControlOf(ev, dead) == source.Controller
 			}, "The Cauldron of Eternity — put the creature on the bottom of its owner's library",
@@ -50,7 +50,7 @@ func init() {
 						return nil
 					}
 					return effects.PutIntoLibrary{Card: id, ToBottom: true}.Apply(effects.NewContext(g, item))
-				}),
+				})),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:        "{2}{B}, {T}, Pay 2 life: Return target creature card from your graveyard to the battlefield. Activate only as a sorcery.",
