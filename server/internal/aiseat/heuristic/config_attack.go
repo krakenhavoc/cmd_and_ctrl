@@ -686,6 +686,13 @@ type AttackConfig struct {
 	// when earlier declarations outnumber blockers. The exact lethal
 	// push still overrides that price. Off restores the free-damage price.
 	PriceOutnumberLoss bool
+	// WalkerOutnumberLoss is PriceOutnumberLoss at a planeswalker: an
+	// attack there is priced against its blocks, not as undefended, when
+	// a blocker kills it without dying, however many attackers are
+	// already declared at the seat (attack_walker_exposed.go, #10004).
+	// Off, `heuristic-without:WalkerOutnumberLoss`, declared attackers
+	// draw every block. On in DefaultConfig; off in BaselineConfig.
+	WalkerOutnumberLoss bool
 	// AttackOutnumberTrades extends PriceOutnumberLoss to a blocker that
 	// kills the attacker and dies, when the trade costs the bot more than
 	// the blocker costs its controller, and takes off a blocker's loss,
@@ -1441,6 +1448,8 @@ func attackDefaults(c *AttackConfig) {
 	c.RaceNeedsPower = true
 	c.GangAwareAttacks = true
 	c.PriceOutnumberLoss = true
+	// #10004: and at a planeswalker.
+	c.WalkerOutnumberLoss = true
 	// #8501: fliers don't draw a ground board's blocks.
 	c.AttackGangPastDeclared = true
 	// #7851: and a trade the defender takes.
@@ -1607,6 +1616,7 @@ func attackBaseline(c *AttackConfig) {
 	c.RaceNeedsPower = false
 	c.GangAwareAttacks = false
 	c.PriceOutnumberLoss = false
+	c.WalkerOutnumberLoss = false
 	c.AttackGangPastDeclared = false
 	c.AttackOutnumberTrades = false
 	// #2400: the race and the attrition horizon sent the smallest swing

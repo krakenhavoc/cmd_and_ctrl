@@ -94,7 +94,8 @@ func (p *Policy) walkerAttackValue(st *state, atk, w *protocol.CardView) (float6
 	// attacker it kills, less the blocker it loses.
 	// #8317 (held_steals.go): a Sower holding a card is worth a block,
 	// whatever the other attackers draw.
-	if len(blockers) == 0 || len(blockers) <= declared && !hasKeyword(atk, "menace") && !p.holderExposed(st, atk, blockers) {
+	// #10004 (attack_walker_exposed.go): nor a blocker that kills it free.
+	if len(blockers) == 0 || len(blockers) <= declared && !hasKeyword(atk, "menace") && !p.holderExposed(st, atk, blockers) && !p.walkerFreeKill(st, atk, blockers) {
 		return v, "attack planeswalker: " + reason + ", undefended", true
 	}
 	killed := max(st.w.CombatValue(atk), st.permanentValue(atk)) + p.commanderDeath(st, atk) + st.ownHeldValue(p.cfg, atk)
