@@ -46,14 +46,16 @@ func manaValueAnimateLabel(label string) bool {
 // value 0 is dropped too, for manaValueAnimateOwnLoss.
 //
 // With tappedOwn (#8037, mv_animate_tapped.go) the bot's own tapped pick
-// is dropped too, for manaValueAnimateGift.
+// is dropped too, for manaValueAnimateGift, and so is its attached
+// Equipment (#10153, mv_animate_equipment.go).
 func (st *state) splitManaValueAnimatePicks(targets []targetRef, sparesOwn, tappedOwn bool) (rest []targetRef, v float64) {
 	for _, t := range targets {
 		if sparesOwn && st.killsOwnManaValueZero(t) {
 			v -= manaValueAnimateOwnLoss
 			continue
 		}
-		if tappedOwn && st.animatesOwnTapped(t) {
+		// #10153 (mv_animate_equipment.go): and its attached Equipment.
+		if tappedOwn && (st.animatesOwnTapped(t) || st.animatesOwnAttached(t)) {
 			v -= manaValueAnimateGift
 			continue
 		}
