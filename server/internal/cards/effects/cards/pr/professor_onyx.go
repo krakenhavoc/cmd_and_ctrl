@@ -38,7 +38,11 @@ func init() {
 		Activated: []effects.ActivatedAbility{
 			{
 				Label: "+1: You lose 1 life. Look at the top three cards of your library. Put one of them into your hand and the rest into your graveyard.",
-				Cost:  effects.LoyaltyCost(1),
+				// The two cards that go to the graveyard leave the library
+				// as a mill would, so the bot's library floor reads them
+				// (#10152).
+				Purpose: game.Purpose{SelfMills: 2},
+				Cost:    effects.LoyaltyCost(1),
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
 					if err := g.ChangePlayerLifeForEffect(item.SourceCardID, item.Controller, -1); err != nil {
