@@ -135,7 +135,43 @@ func (p *Policy) spreadRaceKey(st *state, plan *racePlan) swingKey {
 	if k.turns >= 2 && p.hitHard(st, plan.target) {
 		k.turns++
 	}
+	if k.turns >= 2 && p.raceFarBehind(st, plan.target) {
+		k.behind = 1
+	}
 	return k
+}
+
+// raceFarBehind reports whether a two-turn race at def gives way to an
+// as-fast race elsewhere for being at a seat far behind the table
+// (Config.SpreadFarBehindRaces, #7943, pile4): a point of damage there
+// is worth chipFarBehind or less (chipScale), as the attrition plan's
+// chips are left to the price there (chipLeftToPrice). pile4's
+// attack-choice measure (pressure_choice.go, 576 split-B games) found
+// the two-turn race the largest source, after the attrition chips, of
+// attackers at the seat with the fewest blockers past what any seat on
+// its board drew. Of two races that end as soon, spend as few free kills
+// and are as sturdy (swingKey's turns, fragile and lost), the one at a
+// seat nearer the table's lead goes first (swingKey.behind), before the
+// sure damage decides. A surer or faster race at the seat far behind
+// still wins, the only race is still sent, so no kill next turn is
+// passed up, and a kill this turn never reaches planRace.
+//
+// Only with three or more live opponents: the pile-on is a four-seat
+// table's, where two other seats can take the same race at the seat far
+// behind. With two opponents the sure damage decides as before
+// (race_sturdy_test.go's judged-6574b032-1382-s1 and #6609's
+// TestRaceGoesAtTheSeatItConnectsWith want the open seat there).
+func (p *Policy) raceFarBehind(st *state, def string) bool {
+	if !p.cfg.SpreadFarBehindRaces || p.chipScale(st, def) > chipFarBehind {
+		return false
+	}
+	live := 0
+	for _, o := range st.opps {
+		if o.Life > 0 && !o.Eliminated {
+			live++
+		}
+	}
+	return live >= 3
 }
 
 // spreadSkips reports whether the race and attrition plans start no new

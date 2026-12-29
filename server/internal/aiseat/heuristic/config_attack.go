@@ -670,6 +670,14 @@ type AttackConfig struct {
 	// Off in BaselineConfig and the arena's
 	// `heuristic-without:SpreadAttritionChips`.
 	SpreadAttritionChips bool
+	// SpreadFarBehindRaces has planRace, weighing the races across
+	// seats, send an as-fast, as-sturdy race at another seat before one
+	// at a seat far behind the table (the attrition chips' test: a point
+	// of damage there worth half a level seat's or less), ahead of the
+	// sure damage (swingKey.behind; attack_spread.go, #7943). A faster
+	// or sturdier race there, and the only race, are sent as before. Off in BaselineConfig and the arena's
+	// `heuristic-without:SpreadFarBehindRaces`.
+	SpreadFarBehindRaces bool
 	// AttackStrikeOrder reads each blocker an attack could meet the way
 	// combat damage is dealt, first strike, double strike and deathtouch
 	// included (strike_order.go, #3615), where attackValue read power
@@ -1475,6 +1483,7 @@ func attackDefaults(c *AttackConfig) {
 	// #9588: and per team where the team's life is one.
 	c.TeamSpread = true
 	c.SpreadAttritionChips = true
+	c.SpreadFarBehindRaces = true
 	// #3615: an attack meets its blockers in damage-step order.
 	c.AttackStrikeOrder = true
 	c.DamageToOpponent = 0.30
@@ -1782,6 +1791,7 @@ func attackBaseline(c *AttackConfig) {
 	c.SpreadSkipsPlans = false
 	c.TeamSpread = false
 	c.SpreadAttritionChips = false
+	c.SpreadFarBehindRaces = false
 	c.AttackStrikeOrder = false
 	c.HoldNinjasPastBlockers = false
 	c.LoneAttackGrants = false
