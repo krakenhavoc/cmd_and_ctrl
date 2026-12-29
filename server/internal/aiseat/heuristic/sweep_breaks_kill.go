@@ -27,7 +27,20 @@ import (
 
 // sweepBreaksKillCost is LethalBonus for each seat the bot's declared
 // attack stops killing when sweeps resolve now, and the reason's note.
+//
+// #10079 (sweep_kill_blockers.go): it also carries LethalBonus for a sweep
+// that opens the next lethal swing at the bot by taking its blockers.
 func (p *Policy) sweepBreaksKillCost(st *state, sweeps []protocol.SweepView, x int, spares map[string]bool) (float64, string) {
+	cost, why := p.declaredKillCost(st, sweeps, x, spares)
+	if oc, owhy := p.sweepOpensKillCost(st, sweeps, x, spares); oc > 0 {
+		cost += oc
+		why += owhy
+	}
+	return cost, why
+}
+
+// declaredKillCost is sweepBreaksKillCost's own part (#9876).
+func (p *Policy) declaredKillCost(st *state, sweeps []protocol.SweepView, x int, spares map[string]bool) (float64, string) {
 	if !p.cfg.SweepKeepsDeclaredKill || !p.cfg.PriceSweeps || len(sweeps) == 0 || st.view == nil || !st.myTurn {
 		return 0, ""
 	}
