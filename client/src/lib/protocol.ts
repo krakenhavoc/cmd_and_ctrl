@@ -4574,6 +4574,13 @@ export interface AlternativeCostView {
   // or unearth, last), so the picker offers "Choose for me", which fills
   // in the first `min` of them and never confirms.
   pay_ordered?: boolean;
+  // #9954: the "Choose for me" set of an offer that exiles any number of
+  // graveyard cards up to a floor (`collect_evidence`,
+  // `card_types_at_least`): the engine's cheapest sufficient pick over
+  // `pay_options`, which then come in the same payment order as escape's.
+  // The picker fills it in and never confirms. Absent when the floor
+  // can't be reached.
+  pay_default?: string[];
   // ADR 0135 §1: the cost's card-shaped half when it TAPS permanents —
   // Orim's Cure's "tap an untapped creature you control", Battle
   // Screech's three white creatures. The untapped permanents you
