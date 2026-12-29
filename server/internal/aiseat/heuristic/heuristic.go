@@ -1766,6 +1766,11 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 			// before the bot's turn.
 			bar = p.cfg.PassThreshold
 			reason += ", fetch before my turn"
+		} else if p.cfg.PassThreshold < threshold && v <= threshold && p.fetchBeforeOwnScry(st, moves[i]) {
+			// trig134 (fetch_before_scry.go): the shuffle before the bot's
+			// own scry, not after it.
+			bar = p.cfg.PassThreshold
+			reason += ", fetch before my scry"
 		} else if p.cfg.PassThreshold < threshold && v <= threshold && p.storedCountersNow(st, moves, moves[i]) {
 			// #7150 (spent_counters.go): a token for counters and mana
 			// nothing else uses.

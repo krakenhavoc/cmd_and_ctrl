@@ -569,6 +569,11 @@ func (p *Policy) valueWaits(st *state, src *protocol.CardView, row *protocol.Act
 	if p.doomedTapRow(st, src, row) {
 		return false
 	}
+	// trig134 (fetch_before_scry.go): a fetch resolves before the bot's
+	// own scry, so it does not wait for it.
+	if p.fetchRowBeforeOwnScry(st, src, row) {
+		return false
+	}
 	for _, ids := range [][]string{cp.SacrificeIDs, cp.ExilePermanentIDs} {
 		for _, id := range ids {
 			if p.dyingAnyway(st, st.bf[id]) > 0 {
