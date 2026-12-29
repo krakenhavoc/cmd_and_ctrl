@@ -68,7 +68,9 @@ twice that ratio; below it the leader keeps 1.5, and a duel keeps 1.5.
 leader; it ships at 1 (off), because it lost
 `judged-7ddfb4db-1436-s1` (Kaervek's 3 at Veyran, whose seat leads by
 1%). `BaselineConfig()` turns it off; `heuristic-flatleaderboost` seats
-today's heuristic without it.
+today's heuristic without it. At a Two-Headed Giant table,
+`Config.TeamDuelBoost` (#9871) gives both opposing players the duel's 1.5
+instead: they share one life ([the teammate](8521-the-teammate.md)).
 
 **A lord's anthem (#7214).** A lord's static anthem was a label, so
 removal priced Chief of the Foundry as its 2/3 body and each Thopter it
