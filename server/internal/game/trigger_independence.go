@@ -1417,6 +1417,10 @@ type triggerAccess struct {
 	// nonlandUntapReads is the same for a FootprintUntapNonlandYouControl
 	// step (#8833).
 	nonlandUntapReads bool
+	// nonlandUntapOf are the other players whose nonland permanents the
+	// item untaps the same way: a Curse of Bounty's attacking opponent
+	// (FootprintAttackingOpponentUntapsNonland, #8498).
+	nonlandUntapOf []uuid.UUID
 	// damageTargets are the cards a FootprintDamageTargetPlayer step
 	// damages (#8838).
 	damageTargets map[uuid.UUID]bool
@@ -2558,6 +2562,11 @@ func (g *Game) accessesConflictLocked(a, b *triggerAccess, eliminable map[uuid.U
 	// and a can add one to them.
 	if b.counteredUntapReads && g.counteredSetMayGrowLocked(a, b.controller) || b.nonlandUntapReads && entersTappedUnder(a, b.controller) {
 		return triggerOrderWhy{reason: TriggerOrderReasonReactor, card: g.whyCardNameLocked(b.source), event: EventCounterPlaced}
+	}
+	for _, p := range b.nonlandUntapOf {
+		if entersTappedUnder(a, p) {
+			return triggerOrderWhy{reason: TriggerOrderReasonReactor, card: g.whyCardNameLocked(b.source), event: EventCounterPlaced}
+		}
 	}
 	// b counts the creatures that died this turn (#8741), and a takes a
 	// permanent off the battlefield, or puts a card onto it that a static
@@ -3738,7 +3747,8 @@ func untapsOnly(a *triggerAccess) bool {
 		return false
 	}
 	for _, s := range a.steps {
-		if s.Kind != FootprintUntapLandsYouControl && s.Kind != FootprintUntapCounteredYouControl && s.Kind != FootprintUntapNonlandYouControl {
+		if s.Kind != FootprintUntapLandsYouControl && s.Kind != FootprintUntapCounteredYouControl && s.Kind != FootprintUntapNonlandYouControl &&
+			s.Kind != FootprintAttackingOpponentUntapsNonland {
 			return false
 		}
 	}
@@ -5200,7 +5210,7 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		return g.addDamageRewardStepLocked(a, t, s, targets)
 	case FootprintIncreaseSpeed:
 		return g.addIncreaseSpeedLocked(a, you)
-	case FootprintAttackingOpponentDraws, FootprintAttackingOpponentGainsLife:
+	case FootprintAttackingOpponentDraws, FootprintAttackingOpponentGainsLife, FootprintAttackingOpponentUntapsNonland:
 		return g.addAttackingOpponentStepLocked(a, t, s)
 	case FootprintSwitchTargetsPT, FootprintBasePTTargets:
 		return g.addTargetPTLocked(a, s, targets)

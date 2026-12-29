@@ -19,6 +19,7 @@ import (
 // own (effects.TheAttackingOpponent*).
 
 const (
+	t147BountyOracle      = "b6689782-08d8-48e1-a05d-cd040dfe85bc"
 	t147VerbosityOracle   = "c6f76fa7-095e-4bfe-a38c-5c4531880880"
 	t147VitalityOracle    = "6d2eb412-e09b-4ab3-8653-b458e9f38eff"
 	t147DisturbanceOracle = "6cbd36d9-de47-41b0-9ef4-a72ca01adccd"
@@ -157,5 +158,43 @@ func TestTheAttackingOpponentStepsDoNothingForTheController(t *testing.T) {
 	})
 	if me.Hand.Size() != hand || me.Life != life || effectstest.TokensNamedControlledBy(g, "Gold", me.ID) != golds {
 		t.Errorf("the controller's attack did something: hand %d → %d, life %d → %d", hand, me.Hand.Size(), life, me.Life)
+	}
+}
+
+// Curse of Bounty's untaps and Curse of Opulence's Golds, both the
+// goader's on one player, touch nothing of each other's: a Gold enters
+// untapped.
+func TestCurseOfBountyBesideCurseOfOpulenceDoesNotAsk(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me := g.Seats[g.Turn.ActiveSeat]
+	cursor := g.Seats[(g.Turn.ActiveSeat+1)%len(g.Seats)]
+	victim := g.Seats[(g.Turn.ActiveSeat+2)%len(g.Seats)]
+	for _, p := range g.Seats {
+		p.TriggerOrder = game.TriggerOrderWhenItMatters
+	}
+	for _, c := range [][2]string{{"Curse of Bounty", t147BountyOracle}, {"Curse of Opulence", effectstest.CurseOpulenceOracle}} {
+		effectstest.PushBattlefieldCardWithTimestamp(g, game.Card{
+			InstanceID: uuid.New(), Name: c[0], TypeLine: effectstest.CurseAuraTypeLine, OracleID: c[1],
+			Owner: cursor.ID, Controller: cursor.ID, AttachedTo: game.TargetRef{Kind: game.TargetPlayer, ID: victim.ID},
+		})
+	}
+	rock := uuid.New()
+	g.Battlefield.Cards = append(g.Battlefield.Cards, game.Card{InstanceID: rock, Name: "Tapped Rock", TypeLine: "Artifact",
+		Owner: cursor.ID, Controller: cursor.ID, Tapped: true})
+	bear := effectstest.B21Push(g, me.ID, "Grizzly Bears", "Creature — Bear", "", 2, 2)
+	declareAt(t, g, map[uuid.UUID]uuid.UUID{bear: victim.ID})
+	if ch := effectstest.SettleUntilOrderPrompt(t, g); ch != nil {
+		t.Fatalf("asked for an order: %q", ch.TriggerOrderWhy)
+	}
+	effectstest.PassPriorityAroundTable(t, g)
+	for _, p := range []*game.Player{cursor, me} {
+		if n := effectstest.TokensNamedControlledBy(g, "Gold", p.ID); n != 1 {
+			t.Errorf("seat %d has %d Golds, want 1", p.Seat, n)
+		}
+	}
+	for _, c := range g.Battlefield.Cards {
+		if (c.InstanceID == rock || c.InstanceID == bear) && c.Tapped {
+			t.Errorf("%s is still tapped, want Curse of Bounty's untap", c.Name)
+		}
 	}
 }

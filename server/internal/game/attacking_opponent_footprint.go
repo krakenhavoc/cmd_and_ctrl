@@ -31,13 +31,21 @@ const (
 	// FootprintAttackingOpponentGainsLife: that player gains N life, on
 	// the same terms (Curse of Vitality, #8498).
 	FootprintAttackingOpponentGainsLife FootprintKind = "attacking_opponent_gains_life"
+	// FootprintAttackingOpponentUntapsNonland: that player untaps every
+	// nonland permanent they control, on the same terms (Curse of
+	// Bounty, #8498). Read as FootprintUntapNonlandYouControl is, for
+	// that player: each of their nonland permanents is read, a tapped one
+	// written, and a permanent that could enter tapped under them ties
+	// (triggerAccess.nonlandUntapOf).
+	FootprintAttackingOpponentUntapsNonland FootprintKind = "attacking_opponent_untaps_nonland"
 )
 
 // addAttackingOpponentStepLocked declares a FootprintAttackingOpponent*
-// step: FootprintDraw's or FootprintGainLife's access, for the attacking
-// opponent instead of the item's controller.
+// step: FootprintDraw's, FootprintGainLife's or
+// FootprintUntapNonlandYouControl's access, for the attacking opponent
+// instead of the item's controller.
 func (g *Game) addAttackingOpponentStepLocked(a *triggerAccess, t *StackItem, s FootprintStep) bool {
-	if s.N <= 0 || t.Trigger == nil || t.Trigger.Event.Kind != EventAttack {
+	if (s.N <= 0 && s.Kind != FootprintAttackingOpponentUntapsNonland) || t.Trigger == nil || t.Trigger.Event.Kind != EventAttack {
 		return false
 	}
 	p := g.playerByIDLocked(t.Trigger.Event.Actor)
@@ -60,6 +68,20 @@ func (g *Game) addAttackingOpponentStepLocked(a *triggerAccess, t *StackItem, s 
 		}
 		a.gains[p.ID] = append(a.gains[p.ID], s.N)
 		a.emit(EventChangeLife)
+	case FootprintAttackingOpponentUntapsNonland:
+		for i := range g.Battlefield.Cards {
+			c := &g.Battlefield.Cards[i]
+			if c.Controller != p.ID || c.IsLand() {
+				continue
+			}
+			a.reads[c.InstanceID] = true
+			if c.Tapped {
+				a.writes[c.InstanceID] = true
+				a.emit(EventUntapCard)
+			}
+		}
+		a.traitReads = true
+		a.nonlandUntapOf = append(a.nonlandUntapOf, p.ID)
 	default:
 		return false
 	}

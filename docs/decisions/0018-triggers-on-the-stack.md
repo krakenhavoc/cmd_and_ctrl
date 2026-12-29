@@ -10608,9 +10608,13 @@ Curse's controller attacked, or the attacker has left the game (`TheAttackingOpp
   controller attacked, that step still declares the token it doesn't make. One extra declared entry only adds a
   conflict.
 
-Curse of Opulence, Verbosity, Vitality and Disturbance use it. Curse of Bounty's "untap all nonland permanents" for the
-attacking opponent isn't described: `FootprintUntapNonlandYouControl`'s set read is the item controller's
-(`nonlandUntapReads`), so Bounty keeps asking.
+- `TheAttackingOpponentUntapsNonland` declares `FootprintAttackingOpponentUntapsNonland`, Paradox Engine's
+  `FootprintUntapNonlandYouControl` for that player. Each of their nonland permanents is read and a tapped one written.
+  Their player goes on `triggerAccess.nonlandUntapOf`, so an item that could put a permanent onto the battlefield
+  tapped under them ties, as `nonlandUntapReads` does for the controller. The step counts as an untap for
+  `untapsOnly`.
+
+All five Curses use it: Opulence, Verbosity, Vitality, Disturbance and Bounty.
 
 **Octomancer.** "Create a token that's a copy of target creature token that entered the battlefield this turn" is
 now `CopyTheChosenToken`. It declares `FootprintCreateTokenCopyOfTarget` without `TokenAttacking`. That step needed
@@ -10629,11 +10633,12 @@ entering beside it isn't read as one it reacts to. `TestEntersRowsMatchOnlyTheir
 - `effects/tests/to/trigger_independence_curses_8498_test.go`: Vengeful Ancestor beside Curse of Opulence, Verbosity
   and Vitality doesn't ask, and each player gets their half. On develop each asked "can't yet compare". At 1 life the
   ping beside Vitality still asks, for elimination. Curse of Disturbance beside Soul Warden still asks. With the
-  controller attacking, the three steps do nothing.
+  controller attacking, the steps do nothing. Curse of Bounty beside Curse of Opulence doesn't ask (on develop it
+  asked "can't yet compare"), and both untaps happen.
 - `effects/tests/to/trigger_independence_octomancer_8498_test.go`: Octomancer beside Murmuration and the monarch's
   draw doesn't ask (on develop it asked "can't yet compare"), and makes its copy. Beside Soul Warden it still asks.
 - `effects/tests/ex/footprint_conformance_test.go` has a case for each new step, with an attack by an opponent
   (`attackedByOpp`).
 
-**Back-out.** Putting the closures back on the four Curses and Octomancer, and dropping `OwnEntry` from Vengeful
+**Back-out.** Putting the closures back on the five Curses and Octomancer, and dropping `OwnEntry` from Vengeful
 Ancestor, brings the prompts back.

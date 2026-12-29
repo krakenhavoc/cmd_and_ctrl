@@ -83,6 +83,22 @@ func (s TheAttackingOpponentCreates) Footprint() (game.FootprintStep, bool) {
 	return step, s.N > 0
 }
 
+// TheAttackingOpponentUntapsNonland is "the attacking opponent untaps all
+// nonland permanents they control" (Curse of Bounty).
+type TheAttackingOpponentUntapsNonland struct{}
+
+func (TheAttackingOpponentUntapsNonland) Apply(ctx *Context) error {
+	p, ok := TheAttackingOpponent(ctx)
+	if !ok {
+		return nil
+	}
+	return C17UntapAllNonlandYouControl(ctx, p)
+}
+
+func (TheAttackingOpponentUntapsNonland) Footprint() (game.FootprintStep, bool) {
+	return game.FootprintStep{Kind: game.FootprintAttackingOpponentUntapsNonland}, true
+}
+
 // CurseYouAndEachAttackingOpponentDo is CurseYouAndEachAttackingOpponent
 // whose live ability is Do(mine, theirs): mine for the Curse's controller
 // and theirs for the attacking opponent, both steps that declare a
