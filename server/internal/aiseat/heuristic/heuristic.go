@@ -328,6 +328,9 @@ type state struct {
 	// cfgWardEntersExile is Config.WardPaysForEntersExile (#10005,
 	// ward_enters_exile.go).
 	cfgWardEntersExile bool
+	// holdPlayerTargetTokens is Config.HoldPlayerTargetTokens (#10117,
+	// flash_hold_player_targets.go).
+	holdPlayerTargetTokens bool
 	// cleanupKept is the card this turn's cleanup discard keeps, or ""
 	// (cleanup_keeps_answer.go, #7608).
 	cleanupKept string
@@ -890,8 +893,10 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		castsTheirCards:    p.cfg.CastSeesOpponentCards,
 		wardReadsRow:       p.cfg.WardCostReadsRow,
 		cfgWardEntersExile: p.cfg.WardPaysForEntersExile,
-		wardReadsAttached:  p.cfg.WardReadsAttached,
-		wardReadsLostGrant: p.cfg.WardReadsLostGrant,
+		// #10117 (flash_hold_player_targets.go).
+		holdPlayerTargetTokens: p.cfg.HoldPlayerTargetTokens,
+		wardReadsAttached:      p.cfg.WardReadsAttached,
+		wardReadsLostGrant:     p.cfg.WardReadsLostGrant,
 		// #7879 (split_half.go).
 		splitHalfCasts:  p.cfg.SplitHalfCasts,
 		faceCastPurpose: p.cfg.FaceCastReadsPurpose,

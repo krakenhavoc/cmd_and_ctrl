@@ -2425,12 +2425,18 @@ const (
 	// pay {X}. If you do, create X tokens" (#8753): Decree of Justice's
 	// cycle trigger. Only on a CycledPayoff row.
 	TokenCountPaidX TokenCount = "paid_x"
+	// TokenCountTargetOpponentsCreatures is the creatures the spell's
+	// target opponents control as it resolves (#10117): Call the
+	// Coppercoats' "create X 1/1 white Human Soldier creature tokens,
+	// where X is the number of creatures those opponents control". Only
+	// on the card itself.
+	TokenCountTargetOpponentsCreatures TokenCount = "target_opponents_creatures"
 )
 
 // Known reports whether c is one of the declared token counts.
 func (c TokenCount) Known() bool {
 	switch c {
-	case TokenCountSourcePlusOneCounters, TokenCountSourceCounters, TokenCountSourcePower, TokenCountLandsYouControl, TokenCountX, TokenCountPaidX:
+	case TokenCountSourcePlusOneCounters, TokenCountSourceCounters, TokenCountSourcePower, TokenCountLandsYouControl, TokenCountX, TokenCountPaidX, TokenCountTargetOpponentsCreatures:
 		return true
 	}
 	return false

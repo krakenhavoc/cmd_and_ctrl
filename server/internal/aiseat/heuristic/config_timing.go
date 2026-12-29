@@ -383,6 +383,15 @@ type TimingConfig struct {
 	// main phase unless it earns its keep before cleanup. Off (the
 	// baseline) prices it like any other cast.
 	HoldFlashSacrifice bool
+	// HoldPlayerTargetTokens lets HoldFlashCreatures hold a token instant
+	// whose only targets are players and whose tokens are counted from
+	// them (Call the Coppercoats' 1/1 for each creature its target
+	// opponents control, TokensCounted target_opponents_creatures): a
+	// player stays a legal target until the end step, so the hold that
+	// skips a targeted cast need not skip it (flash_hold_player_targets.go,
+	// #10117). On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:HoldPlayerTargetTokens`.
+	HoldPlayerTargetTokens bool
 	// RollDieBeforeHold rolls the free ({0}) planar die before a hold
 	// turns the bot's own main phase into a pass (planar_die_hold.go,
 	// #8102): the roll spends none of the held mana, and the turn's free
@@ -589,6 +598,8 @@ func timingDefaults(c *TimingConfig) {
 	c.TapByTiming = true
 	c.WaitForMain = true
 	c.HoldFlashSacrifice = true
+	// #10117: and a token instant aimed only at players waits too.
+	c.HoldPlayerTargetTokens = true
 	// #8102: and the free planar die is rolled before a hold.
 	c.RollDieBeforeHold = true
 	// #8328: and a paid roll with the mana the turn would lose.
@@ -744,6 +755,7 @@ func timingBaseline(c *TimingConfig) {
 	c.WaitForMain = false
 	// #3712: a flash-with-cleanup-sacrifice card held for the main phase.
 	c.HoldFlashSacrifice = false
+	c.HoldPlayerTargetTokens = false
 	c.HoldTeamPumps = false
 	c.HoldInstantPumps = false
 	c.HoldInstantPumpsCountPayment = false
