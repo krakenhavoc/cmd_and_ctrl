@@ -6973,6 +6973,12 @@ func (g *Game) reactorLocked(emits map[EventKind]bool, entries batchEntries, liv
 				if z == g.Battlefield && scalingReplacementSetAside(&r) {
 					continue
 				}
+				// A replacement whose designation gate is off doesn't
+				// exist (ADR 0071), and nothing the batch does can switch
+				// it on (#10026).
+				if z == g.Battlefield && inactiveReplacementSetAside(&r, c, entries, counters) {
+					continue
+				}
 				k, ok := watches(r.Watches)
 				if len(r.Watches) == 0 || ok {
 					return whyCardName(*c), k, true
@@ -7681,6 +7687,33 @@ func (b *batchCounters) add(a *triggerAccess) {
 		}
 		b.on[id] = true
 	}
+}
+
+// inactiveReplacementSetAside reports whether the replacement r of the
+// permanent c can be set aside because its designation gate
+// (ReplacementEffect.ActiveWhen, ADR 0071) is off and no item in the batch
+// can switch it on (#10026): an unsolved Case's "Solved —" replacement.
+// Every gate this reads is a fact about c itself, so an item that leaves
+// c unwritten leaves the gate as it is: no described step solves a Case,
+// unlocks a door, levels a Class or makes a permanent monstrous, renowned,
+// saddled or harnessed, and an item that does one of those (a Case's own
+// to-solve trigger) is undescribed, which the check answers before this.
+// A charge-counter gate also needs every counter the batch puts on c
+// known, and a Ring-tempted gate is never set aside: the Ring tempts a
+// player, not c. entries.written is nil for a batch that names no
+// written objects (a trigger tax), which sets nothing aside.
+func inactiveReplacementSetAside(r *ReplacementEffect, c *Card, entries batchEntries, counters batchCounters) bool {
+	gate := r.ActiveWhen
+	if gate.Kind == DesignationAlways || gate.Kind == DesignationRingTempted || gate.Active(*c) {
+		return false
+	}
+	if entries.written == nil || entries.written[c.InstanceID] {
+		return false
+	}
+	if gate.Kind == DesignationChargeCounters && (counters.unknown || counters.on[c.InstanceID]) {
+		return false
+	}
+	return true
 }
 
 // countersOnSelfSetAside reports whether the trigger row t of the
