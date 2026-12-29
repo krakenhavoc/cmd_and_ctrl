@@ -759,7 +759,7 @@ func (e *enumerator) choiceMoves() bool {
 			// engine's order: ranking would cut what the seat loses least.
 			// A prompt whose sets all fit is untouched.
 			if !c.PickTargetHarmful && subsetCount(len(cands), lo, hi) > e.opts.MaxExpansionPerSource {
-				e.orderCandidates(cands, c.PickTargetBeneficial)
+				e.orderCandidates(cands, c.PickTargetBeneficial, modeStepFacts{})
 			}
 			for _, set := range e.refCombos(cands, lo, hi, e.opts.MaxExpansionPerSource, setKeys) {
 				p := base()
@@ -795,7 +795,7 @@ func (e *enumerator) choiceMoves() bool {
 			for _, id := range c.PickTargetCards {
 				cands = append(cands, game.TargetRef{Kind: game.TargetCard, ID: id})
 			}
-			e.orderCandidates(cands, false)
+			e.orderCandidates(cands, false, modeStepFacts{})
 			if c.PickTargetMin == 0 {
 				p := base()
 				p.Targets = []targetWire{}
