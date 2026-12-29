@@ -120,6 +120,10 @@ func (st *state) landfallFiresFor(cfg Config, c, land *protocol.CardView, left i
 		return true
 	}
 	for _, r := range c.AbilityRows {
+		if landfallCombatRow(cfg, &r) {
+			// #8300: Moraug's landfall reads no subtype and costs nothing.
+			return true
+		}
 		if r.Kind != "triggered" || r.Purpose == nil || r.Purpose.LandfallPayoff == nil {
 			continue
 		}

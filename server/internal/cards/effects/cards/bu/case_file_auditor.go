@@ -32,7 +32,7 @@ func init() {
 		Name:         "Case File Auditor",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.OnAny([]game.EventKind{game.EventETB, game.EventCaseSolved},
+			effects.WithOwnEntry(effects.OnAny([]game.EventKind{game.EventETB, game.EventCaseSolved},
 				func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 					if ev.Kind == game.EventCaseSolved {
 						return ev.Actor == source.Controller
@@ -41,7 +41,7 @@ func init() {
 				},
 				"Case File Auditor — look at the top six cards; you may reveal an enchantment card and put it into your hand",
 				effects.LookAtTopThenMayTakeToHand(6, effects.Enchantment(), 1,
-					"Case File Auditor — reveal an enchantment card and put it into your hand")),
+					"Case File Auditor — reveal an enchantment card and put it into your hand"))),
 		},
 		AnyColorSpend: []game.AnyColorSpendStatic{{
 			Label: "You may spend mana as though it were mana of any color to cast Case spells.",

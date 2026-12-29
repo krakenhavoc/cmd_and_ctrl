@@ -22,9 +22,9 @@ func init() {
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(
-				effects.OnAny([]game.EventKind{game.EventETB, game.EventDealDamage}, effects.Cmdr2S52DereviTapOrUntapCause,
+				effects.WithOwnEntry(effects.OnAny([]game.EventKind{game.EventETB, game.EventDealDamage}, effects.Cmdr2S52DereviTapOrUntapCause,
 					"Derevi — you may tap or untap target permanent",
-					effects.B38TapOrUntapTarget("Derevi, Empyrial Tactician")),
+					effects.B38TapOrUntapTarget("Derevi, Empyrial Tactician"))),
 				effects.TargetPermanent("target permanent")),
 		},
 		Activated: []effects.ActivatedAbility{{

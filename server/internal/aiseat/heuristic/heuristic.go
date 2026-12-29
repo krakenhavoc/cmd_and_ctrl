@@ -322,6 +322,9 @@ type state struct {
 	faceCastPurpose bool
 	// wardReadsRow is Config.WardCostReadsRow (#7534, ward_targets.go).
 	wardReadsRow bool
+	// cfgWardEntersExile is Config.WardPaysForEntersExile (#10005,
+	// ward_enters_exile.go).
+	cfgWardEntersExile bool
 	// cleanupKept is the card this turn's cleanup discard keeps, or ""
 	// (cleanup_keeps_answer.go, #7608).
 	cleanupKept string
@@ -869,6 +872,7 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		// #7270 (opponent_cards.go).
 		castsTheirCards:    p.cfg.CastSeesOpponentCards,
 		wardReadsRow:       p.cfg.WardCostReadsRow,
+		cfgWardEntersExile: p.cfg.WardPaysForEntersExile,
 		wardReadsAttached:  p.cfg.WardReadsAttached,
 		wardReadsLostGrant: p.cfg.WardReadsLostGrant,
 		// #7879 (split_half.go).
@@ -1329,6 +1333,11 @@ func (p *Policy) decideAll(ctx context.Context, in aiseat.Input) (aiseat.Decisio
 		// does nothing yet.
 		d, plan = d2, nil
 	}
+	if d2, ok := p.grantSwingPick(st, in.Moves, d); ok {
+		// #10081 (grant_swing_pick.go): the attack coming kills the bot,
+		// and the card at its keyword grant's source lets less through.
+		d, plan = d2, nil
+	}
 	if d2, ok := p.equipBeforeEquipmentCast(st, in.Moves, d); ok {
 		// #8189 (equip_before_equipment_cast.go): the Equipment in play
 		// is equipped before another Equipment is cast.
@@ -1375,6 +1384,9 @@ func (p *Policy) decideAll(ctx context.Context, in aiseat.Input) (aiseat.Decisio
 	} else if d2, ok := p.landBeforeX(st, in.Moves, d); ok {
 		// #6902 (land_hold.go): an X spell's X counts the land drop.
 		d, plan = d2, nil
+	} else if d2, ok := p.rockBeforeX(st, in.Moves, d); ok {
+		// #9984 (rock_before_x.go): and a rock's net mana.
+		d, plan = d2, nil
 	} else if d2, ok := p.fetchBeforeCast(st, in.Moves, d); ok {
 		// #6903 (fetch_first.go): the fetched land's mana is on offer.
 		d, plan = d2, nil
@@ -1398,6 +1410,11 @@ func (p *Policy) decideAll(ctx context.Context, in aiseat.Input) (aiseat.Decisio
 		d, plan = d2, nil
 	} else if d2, ok := p.drawForLandFirst(st, in.Moves, d, plan); ok {
 		// #7654 (draw_for_land.go): a land it finds pays for the cast.
+		d, plan = d2, nil
+	}
+	if d2, ok := p.landfallCombatHoldsLand(st, in.Moves, d); ok {
+		// #8300 (landfall_combat.go): with Moraug out, the land drop
+		// waits for the postcombat main, where its combat untaps all.
 		d, plan = d2, nil
 	}
 	if d2, ok := p.clampKillBeforeCast(st, in.Moves, d, plan); ok {

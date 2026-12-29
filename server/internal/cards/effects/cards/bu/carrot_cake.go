@@ -29,10 +29,10 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{Scry: 1}, // the enters half of the Rabbit trigger
 		Triggered: []game.TriggeredAbility{
-			effects.OnAny([]game.EventKind{game.EventETB, game.EventSacrifice}, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
+			effects.WithOwnEntry(effects.OnAny([]game.EventKind{game.EventETB, game.EventSacrifice}, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return effects.B26SelfEnteredOrWasSacrificed(ev, source)
 			}, "Carrot Cake — create a 1/1 white Rabbit and scry 1",
-				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 white Rabbit"), N: 1}, effects.Scry{N: 1})),
+				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 white Rabbit"), N: 1}, effects.Scry{N: 1}))),
 		},
 		Activated: []effects.ActivatedAbility{effects.SamiFoodLifeAbility()},
 	})

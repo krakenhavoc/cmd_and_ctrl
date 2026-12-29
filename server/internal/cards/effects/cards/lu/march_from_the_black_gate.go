@@ -26,7 +26,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{Amass: 1},
 		Triggered: []game.TriggeredAbility{
-			effects.OnAny([]game.EventKind{game.EventETB, game.EventAttack},
+			effects.WithOwnEntry(effects.OnAny([]game.EventKind{game.EventETB, game.EventAttack},
 				func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					if ev.Kind == game.EventETB {
 						return ev.CardID == source.InstanceID
@@ -36,7 +36,7 @@ func init() {
 					}
 					c, ok := g.LookupCardForEffect(ev.CardID)
 					return ok && c.HasSubtypeWord("Army")
-				}, "March from the Black Gate — amass Orcs 1", effects.Do(effects.Amass{Subtype: "Orc", N: 1})),
+				}, "March from the Black Gate — amass Orcs 1", effects.Do(effects.Amass{Subtype: "Orc", N: 1}))),
 		},
 	})
 }

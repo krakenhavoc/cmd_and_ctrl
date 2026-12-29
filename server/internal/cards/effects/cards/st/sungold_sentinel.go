@@ -32,11 +32,11 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(
-				effects.OnAny([]game.EventKind{game.EventETB, game.EventAttack},
+				effects.WithOwnEntry(effects.OnAny([]game.EventKind{game.EventETB, game.EventAttack},
 					func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 						return effects.B21SelfEnteredOrAttacked(ev, source)
 					},
-					"Sungold Sentinel — exile up to one target card from a graveyard", effects.B27ExileChosenTarget),
+					"Sungold Sentinel — exile up to one target card from a graveyard", effects.B27ExileChosenTarget)),
 				effects.TargetCardInGraveyard("up to one target card from a graveyard").WithCount(0, 1)),
 		},
 		Activated: []effects.ActivatedAbility{{

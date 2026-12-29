@@ -309,6 +309,11 @@ func (p *Policy) atBestPick(st *state, moves []legal.Move, d aiseat.Decision, pl
 		return d, plan
 	}
 	j, ok := p.bestPickOf(st, moves[d.Index], st.generalVals[d.Index])
+	if ok && p.untapHexproofLosesWindow(st, moves[d.Index]) {
+		// #10007 (hold_untap_hexproof.go): the pick can be targeted only
+		// now; the held picks can be answered on the turn they wait for.
+		return d, plan
+	}
 	if !ok || p.redirectStrandsShield(st, moves, d.Index, j) {
 		// #8197 (attack_shield_hold.go): not off an attacker, onto a pick
 		// outside the combat, with a fog's mana.

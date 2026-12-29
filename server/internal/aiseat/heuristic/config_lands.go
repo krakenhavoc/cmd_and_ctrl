@@ -530,6 +530,28 @@ type LandConfig struct {
 	// land triggers it (landfall_first.go, #6765). On in DefaultConfig;
 	// off in BaselineConfig and the arena's `heuristic-landbeforepayoff`.
 	LandfallPayoffFirst bool
+	// LandfallCombatPayoffFirst lets LandfallPayoffFirst and
+	// LandfallPayoffBeforeRamp read a landfall row that adds a combat
+	// phase and declares who attacks in it (landfall_combat.go, #8300:
+	// Moraug, Fury of Akoum), so Moraug goes down before the land drop
+	// and the land adds its combat. Off, such a row is no landfall
+	// payoff, as before. On in DefaultConfig; off in BaselineConfig.
+	LandfallCombatPayoffFirst bool
+	// LandfallCombatHoldsLand keeps the land drop for the postcombat main
+	// when the bot controls such a row and the added combat's attacks
+	// clear the pass threshold: played there, the land adds a combat with
+	// every creature untapped, where in the precombat main the first one
+	// adds no attack (landfall_combat.go, #8300). Read only with
+	// LandfallCombatPayoffFirst. On in DefaultConfig; off in
+	// BaselineConfig.
+	LandfallCombatHoldsLand bool
+	// LandfallCombatPricesLands prices a land the bot puts onto the
+	// battlefield in its own main phase (Lord Windgrace's -3, Harrow, a
+	// fetch) by the combats such a row adds for it (landfallValue,
+	// landfall_combat.go, #8300). Read only with
+	// LandfallCombatPayoffFirst. On in DefaultConfig; off in
+	// BaselineConfig.
+	LandfallCombatPricesLands bool
 	// LandfallPayoffBeforeRamp casts a permanent with a declared landfall
 	// row before the bot's own spell that puts lands onto the battlefield
 	// (Three Visits before Tatyova, Benthic Druid), when the turn's mana
@@ -765,6 +787,15 @@ type LandConfig struct {
 	// (the baseline) the land is played first and the loot then has no
 	// land to throw.
 	LandLootBeforeDrop bool
+	// LandLootRisksLandfall, with LandLootBeforeDrop, lets the loot go
+	// before the drop beside a landfall payoff (#9991, land_loot.go): the
+	// drop stays for a land the loot draws, so the payoff is lost only
+	// when neither of the two cards is a land, and the loot goes first
+	// when that expected loss is below the extra card. Off (BaselineConfig
+	// and `heuristic-without:LandLootRisksLandfall`) any landfall payoff
+	// keeps the land drop first: with Earthbender Ascension out the bot
+	// played its 13th land over Lord Windgrace's +2 for two cards.
+	LandLootRisksLandfall bool
 	// LandLootAwaitsFetch casts a spell that searches a land into the
 	// hand (Cultivate) before such a loot when the hand holds no land
 	// the loot would throw (land_fetch_loot.go, #7888). Off (the
@@ -927,6 +958,10 @@ func landDefaults(c *LandConfig) {
 	c.RampFirstBeforeDraws = true
 	// #6765: a landfall payoff before the land drop.
 	c.LandfallPayoffFirst = true
+	// #8300: and a landfall row's added combat (Moraug).
+	c.LandfallCombatPayoffFirst = true
+	c.LandfallCombatHoldsLand = true
+	c.LandfallCombatPricesLands = true
 	c.LandfallPayoffBeforeRamp = true
 	// #7654: a draw for the land drop that pays for the other cast.
 	c.DrawForLandFirst = true
@@ -986,6 +1021,8 @@ func landDefaults(c *LandConfig) {
 	// #7652: a spare land goes to the loot that draws two for it.
 	c.CreditLandLoot = true
 	c.LandLootBeforeDrop = true
+	// #9991: and beside a landfall payoff, when a land drawn likely keeps it.
+	c.LandLootRisksLandfall = true
 	// #7888: Cultivate before Windgrace's +2.
 	c.LandLootAwaitsFetch = true
 	// #6764: a dredged Life from the Loam brings lands back.
@@ -1080,6 +1117,9 @@ func landBaseline(c *LandConfig) {
 	c.RampFirstRoundOne = false
 	c.RampFirstBeforeDraws = false
 	c.LandfallPayoffFirst = false
+	c.LandfallCombatPayoffFirst = false
+	c.LandfallCombatHoldsLand = false
+	c.LandfallCombatPricesLands = false
 	c.LandfallPayoffBeforeRamp = false
 	c.DrawForLandFirst = false
 	c.LandfallPayoffBySpend = false
@@ -1115,6 +1155,7 @@ func landBaseline(c *LandConfig) {
 	c.ReturnBounceLand = false
 	c.CreditLandLoot = false
 	c.LandLootBeforeDrop = false
+	c.LandLootRisksLandfall = false
 	c.LandLootAwaitsFetch = false
 	c.DredgeCountsReturnedLands = false
 	c.CastPickCountsLandDrop = false

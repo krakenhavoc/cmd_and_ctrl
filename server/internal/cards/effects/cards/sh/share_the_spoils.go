@@ -82,7 +82,7 @@ func init() {
 		Name:         shareTheSpoilsName,
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.OnAny([]game.EventKind{game.EventETB, game.EventPlayerEliminated},
+			effects.WithOwnEntry(effects.OnAny([]game.EventKind{game.EventETB, game.EventPlayerEliminated},
 				func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					if ev.Kind == game.EventETB {
 						return ev.CardID == source.InstanceID
@@ -90,7 +90,7 @@ func init() {
 					return effects.ActorIsAnOpponent(ev, source, g)
 				},
 				"Share the Spoils — exile the top card of each player's library",
-				shareTheSpoilsExileEachTop),
+				shareTheSpoilsExileEachTop)),
 		},
 		GatedCastPermissions: []game.CastPermissionGate{{
 			Condition: func(g *game.Game, holder, source uuid.UUID) bool {

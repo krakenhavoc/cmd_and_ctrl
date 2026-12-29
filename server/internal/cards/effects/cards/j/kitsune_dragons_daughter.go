@@ -38,7 +38,7 @@ func init() {
 
 // kitsuneTrigger is the enters-or-combat-damage trigger.
 func kitsuneTrigger() game.TriggeredAbility {
-	t := effects.OnAny([]game.EventKind{game.EventETB, game.EventDealDamage},
+	t := effects.WithOwnEntry(effects.OnAny([]game.EventKind{game.EventETB, game.EventDealDamage},
 		func(ev game.Event, source *game.Card, ch game.Characteristic, g *game.Game) bool {
 			if ev.Kind == game.EventETB {
 				return effects.Self(ev, source, ch, g)
@@ -46,7 +46,7 @@ func kitsuneTrigger() game.TriggeredAbility {
 			return effects.ThisDealtCombatDamageToAPlayer(ev, source, ch, g)
 		},
 		"Kitsune, Dragon's Daughter — you may exchange control of two other target creatures controlled by different players",
-		kitsuneExchange)
+		kitsuneExchange))
 	t.OptionalPrompt = &game.TriggerOptionalPrompt{
 		Question: "Kitsune, Dragon's Daughter — exchange control of the two creatures?",
 	}

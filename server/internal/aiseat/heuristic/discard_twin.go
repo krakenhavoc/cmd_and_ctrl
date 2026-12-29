@@ -55,21 +55,41 @@ func (st *state) cheaperTwinKeep(cfg Config, c *protocol.CardView, v float64) fl
 	if !in {
 		return v
 	}
-	sources := st.manaSources()
+	return st.twinRaise(cfg, c, v, st.manaSources(), 0)
+}
+
+// twinMaxDepth bounds twinRaise's chain of better twins: Mana Drain over
+// Counterspell over Force of Negation is two links.
+const twinMaxDepth = 3
+
+// twinRaise is cheaperTwinKeep's loop: v raised past every hand card c is
+// a better twin of. With Config.DiscardTwinCountsRefund (#9983) the card c
+// beats keeps what that card keeps after its own twins, so a chain of
+// better twins keeps its order; off, it is that card's flat keep value.
+func (st *state) twinRaise(cfg Config, c *protocol.CardView, v float64, sources, depth int) float64 {
+	hand := st.seatHand()
+	refund := cfg.DiscardTwinCountsRefund
 	for i := range hand {
 		h := &hand[i]
-		if h.InstanceID == c.InstanceID || !cheaperTwin(c, h) {
+		if h.InstanceID == c.InstanceID || !betterTwin(c, h, refund) {
 			continue
 		}
 		hv := st.spellKeepValue(cfg, h, sources, "") * st.colorGapKeep(cfg, h)
+		if refund && depth < twinMaxDepth {
+			hv = st.twinRaise(cfg, h, hv, sources, depth+1)
+		}
 		v = max(v, hv+twinKeepEdge)
 	}
 	return v
 }
 
-// cheaperTwin reports whether c does what h does for less (see the file
-// comment).
-func cheaperTwin(c, h *protocol.CardView) bool {
+// betterTwin reports whether c does what h does for less (see the file
+// comment). With refund (Config.DiscardTwinCountsRefund, #9983) a
+// counterspell's refund (Purpose.CounterRefundsMana) is read too: the two
+// purposes are compared without it, c must refund if h does, and a refund
+// h lacks makes c the better card at the same cost and speed. Mana Drain
+// is the better twin of Counterspell and of Force of Negation.
+func betterTwin(c, h *protocol.CardView, refund bool) bool {
 	if c == nil || h == nil || c.Purpose == nil || h.Purpose == nil ||
 		isLand(c) || isLand(h) || isPermanentSpell(c) || isPermanentSpell(h) ||
 		strings.Contains(c.ManaCost, "{X}") || strings.Contains(h.ManaCost, "{X}") {
@@ -80,16 +100,26 @@ func cheaperTwin(c, h *protocol.CardView) bool {
 		return false
 	}
 	cmv, hmv := manaValue(c.ManaCost, 0), manaValue(h.ManaCost, 0)
-	if cmv > hmv || cmv == hmv && cInstant == hInstant {
+	if cmv > hmv {
 		return false
 	}
+	better := cmv < hmv || cInstant && !hInstant
 	hp := colorPips(h.ManaCost)
 	for k, n := range colorPips(c.ManaCost) {
 		if n > hp[k] {
 			return false
 		}
 	}
-	return reflect.DeepEqual(*c.Purpose, *h.Purpose)
+	if !refund {
+		return better && reflect.DeepEqual(*c.Purpose, *h.Purpose)
+	}
+	cp, hpv := *c.Purpose, *h.Purpose
+	if hpv.CounterRefundsMana && !cp.CounterRefundsMana {
+		return false
+	}
+	better = better || cp.CounterRefundsMana && !hpv.CounterRefundsMana
+	cp.CounterRefundsMana, hpv.CounterRefundsMana = false, false
+	return better && reflect.DeepEqual(cp, hpv)
 }
 
 // isInstantCard reports whether c's type line says it is an instant.

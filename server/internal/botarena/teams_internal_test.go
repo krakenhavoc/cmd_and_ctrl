@@ -2,6 +2,8 @@ package botarena
 
 import (
 	"context"
+	"math"
+	"strings"
 	"testing"
 	"time"
 
@@ -155,6 +157,61 @@ func TestPlayTotalsCountATeamWin(t *testing.T) {
 	if got := fs.PerPolicy[h]; got.Decided != 0 || got.Draws != 12 || got.Null != 0.25 {
 		t.Errorf("free-for-all totals = decided %d draws %d null %v", got.Decided, got.Draws, got.Null)
 	}
+}
+
+// #9996: the Play tables of an Emperor run count a team's win as each of
+// its seats', a general who already left included (CR 104.2c), against a
+// null of one in the team count; and the report's footnote says Emperor.
+func TestPlayTotalsCountAnEmperorTeamWin(t *testing.T) {
+	seats := func(n int) []SeatResult {
+		out := make([]SeatResult, n)
+		for p := range out {
+			out[p] = SeatResult{Position: p, Spec: SeatSpec{Tier: tiers.Heuristic}}
+		}
+		return out
+	}
+	t.Run("two teams of three", func(t *testing.T) {
+		games := []GameResult{
+			// Team 2 won; its general in chair 5 had left before the end.
+			{Seats: seats(6), TeamSize: 3, Winner: -1, Winners: []int{3, 4}},
+			{Seats: seats(6), TeamSize: 3, Winner: -1, Winners: []int{0, 1, 2}},
+			{Seats: seats(6), TeamSize: 3, Winner: -1},
+		}
+		acc := newRunAcc(6)
+		acc.emperor(2)
+		for _, g := range games {
+			acc.add(g)
+		}
+		var s Summary
+		acc.fill(&s, 6)
+		h := string(tiers.Heuristic)
+		if got := s.PerPolicy[h]; got.Games != 18 || got.Wins != 6 || got.Losses != 6 || got.Draws != 6 || got.Decided != 12 || got.Null != 0.5 {
+			t.Errorf("Emperor totals = games %d wins %d losses %d draws %d decided %d null %v",
+				got.Games, got.Wins, got.Losses, got.Draws, got.Decided, got.Null)
+		}
+		for _, c := range s.PerContestant {
+			if c.Decided != 12 || c.Null != 0.5 {
+				t.Errorf("contestant %s/%s: decided %d null %v", c.Policy, c.Deck, c.Decided, c.Null)
+			}
+		}
+		s.Config = ConfigSummary{Emperor: true}
+		s.Teams = s.Teams.add(games[0])
+		md := s.Markdown()
+		if !strings.Contains(md, emperorPlayFootnote) || strings.Contains(md, teamPlayFootnote) {
+			t.Errorf("an Emperor report's Play footnote is not the Emperor one:\n%s", md)
+		}
+	})
+	t.Run("three teams of three", func(t *testing.T) {
+		acc := newRunAcc(9)
+		acc.emperor(3)
+		acc.add(GameResult{Seats: seats(9), TeamSize: 3, Winner: -1, Winners: []int{6, 7, 8}})
+		var s Summary
+		acc.fill(&s, 9)
+		got := s.PerPolicy[string(tiers.Heuristic)]
+		if got.Wins != 3 || got.Losses != 6 || got.Draws != 0 || math.Abs(got.Null-1.0/3) > 1e-9 {
+			t.Errorf("3-team Emperor totals = wins %d losses %d draws %d null %v", got.Wins, got.Losses, got.Draws, got.Null)
+		}
+	})
 }
 
 // #8523: the pressure record says which removals of a player's

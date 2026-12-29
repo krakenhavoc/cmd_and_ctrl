@@ -34,7 +34,8 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"daybound"},
 		Triggered: []game.TriggeredAbility{{
-			Watches: []game.EventKind{game.EventETB, game.EventTransform},
+			Watches:  []game.EventKind{game.EventETB, game.EventTransform},
+			OwnEntry: true, // its entry half is its own alone (#9970)
 			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				if ev.CardID != source.InstanceID {
 					return false

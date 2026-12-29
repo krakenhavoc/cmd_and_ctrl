@@ -150,6 +150,7 @@ func hauntTheTarget(g *game.Game, item *game.StackItem) error {
 func WhenThisEntersOrTheCreatureItHauntsDies(label string, effect Effect) game.TriggeredAbility {
 	t := OnAny([]game.EventKind{game.EventETB, game.EventLTB}, enteredOrTheCreatureItHauntsDied, label, effect)
 	t.Zones = []game.ZoneKind{game.ZoneBattlefield, game.ZoneExile}
+	t.OwnEntry = true // its entry half is its own alone (#9970)
 	return t
 }
 

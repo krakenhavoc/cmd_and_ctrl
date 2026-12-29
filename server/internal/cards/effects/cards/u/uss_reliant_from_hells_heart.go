@@ -29,12 +29,12 @@ import (
 //
 // No simplification.
 func init() {
-	t := effects.OnAny([]game.EventKind{game.EventETB, game.EventDealDamage},
+	t := effects.WithOwnEntry(effects.OnAny([]game.EventKind{game.EventETB, game.EventDealDamage},
 		func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 			return effects.B26SelfEnteredOrDealtCombatDamageToPlayer(ev, source, g)
 		},
 		"U.S.S. Reliant — return target creature card with mana value 4 or less with a finality counter",
-		effects.GrimReapersScytheReturn)
+		effects.GrimReapersScytheReturn))
 	t.Targets = effects.TargetCardInGraveyard("target creature card with mana value 4 or less from your graveyard",
 		effects.YouOwn(), effects.Creature(), effects.ManaValueLE(4))
 	effects.Register(effects.Spec{

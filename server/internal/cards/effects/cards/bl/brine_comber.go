@@ -43,10 +43,10 @@ func init() {
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Disturb("{W}{U}")},
 		Triggered: []game.TriggeredAbility{
-			effects.OnAny([]game.EventKind{game.EventETB, game.EventBecomesTarget}, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WithOwnEntry(effects.OnAny([]game.EventKind{game.EventETB, game.EventBecomesTarget}, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return (ev.Kind == game.EventETB && ev.CardID == source.InstanceID) ||
 					effects.TargetedByAnAuraSpell(ev, g, source.InstanceID)
-			}, "Brine Comber — "+label, effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 white Spirit with flying"), N: 1})),
+			}, "Brine Comber — "+label, effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 white Spirit with flying"), N: 1}))),
 		},
 	})
 	effects.Register(effects.Spec{
@@ -55,10 +55,10 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantCreature(),
 		Triggered: []game.TriggeredAbility{
-			effects.OnAny([]game.EventKind{game.EventETB, game.EventBecomesTarget}, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WithOwnEntry(effects.OnAny([]game.EventKind{game.EventETB, game.EventBecomesTarget}, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return (ev.Kind == game.EventETB && ev.CardID == source.InstanceID) ||
 					(source.AttachedTo.Kind == game.TargetCard && effects.TargetedByAnAuraSpell(ev, g, source.AttachedTo.ID))
-			}, "Brinebound Gift — "+label, effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 white Spirit with flying"), N: 1})),
+			}, "Brinebound Gift — "+label, effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 white Spirit with flying"), N: 1}))),
 		},
 		Replacements: []game.ReplacementEffect{effects.DisturbedExile("Brinebound Gift")},
 	})

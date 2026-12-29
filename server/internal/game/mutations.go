@@ -3559,6 +3559,9 @@ func (g *Game) applyAutoTapLocked(p *Player, card Card, params CastSpellParams) 
 	// free picks and the pool's generic spend keep them (autotap_held_keep_colours.go).
 	spendCtx = g.withHeldKeepLocked(spendCtx, p.ID)
 	planCtx := spendCtx.WithLifeOwed(phyrexianLife + params.lifeOwed).WithEnergyOwed(params.energyOwed)
+	// tap105 (#9973): and the sources the caller locked, which a held card
+	// could still pay with (autotap_held_locked.go).
+	planCtx.locked = params.LockedSources
 	plan, short, ok := g.autoTapFundedLocked(p, cost, params.XValue, planCtx, excluded, WantedManaSourcesFor(card))
 	if !ok {
 		return &InsufficientManaError{Missing: p.ManaPool.MissingFor(cost, params.XValue, spendCtx)}

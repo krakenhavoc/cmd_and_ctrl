@@ -578,10 +578,11 @@ const (
 	// so does a legendary source.
 	FootprintCreateTokenCopyOfSource FootprintKind = "create_token_copy_of_source"
 	// FootprintCreateTokenCopyOfTarget: the controller creates one token
-	// that is a copy of the item's first card target, tapped and attacking
-	// what its controller chooses as it resolves (CR 508.4; Satya,
-	// Aetherflux Genius, #8489, #9067; TokenAttacking is required). The
-	// choice is read as attackPick. The copy is read exactly
+	// that is a copy of the item's first card target. With TokenAttacking
+	// it is tapped and attacking what its controller chooses as it
+	// resolves (CR 508.4; Satya, Aetherflux Genius, #8489, #9067), a
+	// choice read as attackPick. Without, it enters attacking nothing
+	// (Octomancer's end step, #8498). The copy is read exactly
 	// as FootprintCreateTokenCopyOfSource reads its own, off the target's
 	// copiable values, and refused for the same definitions; a target whose
 	// printed toughness is 0 or less is refused too, since the copy would
@@ -1467,6 +1468,10 @@ type triggerAccess struct {
 	// step goads every suspected creature as it resolves, and suspects when
 	// the item makes a creature suspected (#8686).
 	suspectedSetReads, suspects bool
+	// nonlandUntapOf are the other players whose nonland permanents the
+	// item untaps the same way: a Curse of Bounty's attacking opponent
+	// (FootprintAttackingOpponentUntapsNonland, #8498).
+	nonlandUntapOf []uuid.UUID
 	// damageTargets are the cards a FootprintDamageTargetPlayer step
 	// damages (#8838).
 	damageTargets map[uuid.UUID]bool
@@ -2695,6 +2700,11 @@ func (g *Game) accessesConflictLocked(a, b *triggerAccess, eliminable map[uuid.U
 	if b.counteredUntapReads && g.counteredSetMayGrowLocked(a, b.controller) || b.nonlandUntapReads && entersTappedUnder(a, b.controller) {
 		return triggerOrderWhy{reason: TriggerOrderReasonReactor, card: g.whyCardNameLocked(b.source), event: EventCounterPlaced}
 	}
+	for _, p := range b.nonlandUntapOf {
+		if entersTappedUnder(a, p) {
+			return triggerOrderWhy{reason: TriggerOrderReasonReactor, card: g.whyCardNameLocked(b.source), event: EventCounterPlaced}
+		}
+	}
 	// b counts the creatures that died this turn (#8741), and a takes a
 	// permanent off the battlefield, or puts a card onto it that a static
 	// could give 0 toughness (CR 704.5f). Every step that can kill a
@@ -3883,7 +3893,8 @@ func untapsOnly(a *triggerAccess) bool {
 		return false
 	}
 	for _, s := range a.steps {
-		if s.Kind != FootprintUntapLandsYouControl && s.Kind != FootprintUntapCounteredYouControl && s.Kind != FootprintUntapNonlandYouControl {
+		if s.Kind != FootprintUntapLandsYouControl && s.Kind != FootprintUntapCounteredYouControl && s.Kind != FootprintUntapNonlandYouControl &&
+			s.Kind != FootprintAttackingOpponentUntapsNonland {
 			return false
 		}
 	}
@@ -5285,9 +5296,6 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 			return false
 		}
 	case FootprintCreateTokenCopyOfTarget:
-		if !s.TokenAttacking {
-			return false
-		}
 		if len(targets) == 0 {
 			break
 		}
@@ -5298,8 +5306,13 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		if src, ok := g.TokenCopySourceForEffect(targets[0]); !ok || src.Toughness <= 0 {
 			return false
 		}
-		if !g.addTokenCopyOfLocked(a, t, targets[0], true) {
+		if !g.addTokenCopyOfLocked(a, t, targets[0], s.TokenAttacking) {
 			return false
+		}
+		if !s.TokenAttacking {
+			// Octomancer's copy enters under the controller, untapped and
+			// attacking nothing (#8498).
+			break
 		}
 		// What it attacks is chosen as it resolves (#9067), and with one
 		// thing to attack another item could still add a second.
@@ -5467,6 +5480,8 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		return g.addDamageRewardStepLocked(a, t, s, targets)
 	case FootprintIncreaseSpeed:
 		return g.addIncreaseSpeedLocked(a, you)
+	case FootprintAttackingOpponentDraws, FootprintAttackingOpponentGainsLife, FootprintAttackingOpponentUntapsNonland:
+		return g.addAttackingOpponentStepLocked(a, t, s)
 	case FootprintSwitchTargetsPT, FootprintBasePTTargets:
 		return g.addTargetPTLocked(a, s, targets)
 	case FootprintExileDeadCard:

@@ -80,10 +80,18 @@ func (g *Game) AskRedistributeLifeForEffect(chooser, source uuid.UUID, reason st
 }
 
 // redistributeLifeSuggestionLocked is the answer the engine recommends to
-// the chooser: they take the highest life total at the table, and the
-// player who had it takes theirs; everyone else keeps their own. When the
-// chooser already has the highest total, or that swap is not allowed
-// (CR 119.7, 119.8), it is the identity.
+// the chooser: they take the highest life total an opponent holds, and
+// the opponent who had it takes theirs; everyone else keeps their own.
+// When no opponent's total is higher than the chooser's, or that swap is
+// not allowed (CR 119.7, 119.8), it is the identity.
+//
+// A teammate is never the one swapped (#9982). At an Emperor table teams
+// don't share life (CR 809.7: a team's resources are not shared), so a
+// general whose own emperor held the highest total would otherwise be
+// offered their emperor's life, and the team loses with its emperor
+// (CR 809.5b). At a Two-Headed Giant table teammates' totals are equal
+// (CR 810.9a), so leaving them out changes nothing there; at a
+// free-for-all table every other player is an opponent (CR 102.3).
 func (g *Game) redistributeLifeSuggestionLocked(chooser uuid.UUID, players []uuid.UUID) []uuid.UUID {
 	from := append([]uuid.UUID(nil), players...)
 	me, best := -1, -1
@@ -94,6 +102,10 @@ func (g *Game) redistributeLifeSuggestionLocked(chooser uuid.UUID, players []uui
 		}
 		if id == chooser {
 			me = i
+			continue
+		}
+		if !g.IsOpponent(chooser, id) {
+			continue
 		}
 		if best < 0 || p.Life > g.playerByIDLocked(players[best]).Life {
 			best = i

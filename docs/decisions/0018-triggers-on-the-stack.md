@@ -5802,6 +5802,18 @@ Unshakable Tail, Grenzo, Crack in Time, Võx). Stitcher's Supplier, Hazel's Brew
 conditions are closures, set `OwnEntry` in their card files (#9970). The other closure rows #9970 lists still need
 reading one by one. Tests: `effects/tests/to/trigger_independence_enters_or_closures_9970_test.go`.
 
+### Note 2026-12-29 (#9970): the closure "enters or …" rows declare `OwnEntry` through `effects.WithOwnEntry`
+
+The rest of #9970's rows were read one by one, and 68 declare `OwnEntry` in their card files: `effects.WithOwnEntry`
+wraps 55 `OnAny` rows (as `effects.NotHostTrigger` and `WithEntryCreature` wrap theirs), and six literals set the
+field. `effects.WhenThisEntersOrTheCreatureItHauntsDies` sets it for the seven haunt rows (Absolver Thrull, Orzhov
+Pontiff). Among the rest: Inferno Titan, Orcish Bowmasters, Patron of the Arts, Sidisi, the "enters or transforms
+into" faces, and Redemption Choir and Omnivorous Flytrap, whose intervening condition is narrower than their own entry.
+Projektor Inspector's "this creature or another Detective you control enters" is not its own entry alone and is left
+out. `TestEntersOrClosureRowsDeclareOwnEntry` repeats the census #9970 was found with and fails on a new closure row
+that matches only its own plain entry without the flag, apart from a listed exception. Tests:
+`effects/tests/to/trigger_independence_enters_or_closures_trig150_test.go`.
+
 ## Amendment 2026-12-24 (eighth) — "Whenever you gain life" reacts only to its controller's gain (#7820) · Accepted · S83
 
 ### What was wrong
@@ -10803,3 +10815,58 @@ No snapshot, wire or closure-field change.
 - `effects/tests/ex/footprint_conformance_test.go`: `CounterThenKeywordsOnChosenTarget:that-many`.
 
 **Back-out.** Restoring the `lifelinkTo` refusal and the three closures brings the prompts back.
+
+## Amendment 2026-12-28 (hundred and thirty-fourth) — the attacking opponent's half of a Curse, Octomancer's copy of its target, and Vengeful Ancestor's own entry (#8498) · Accepted · S75
+
+Three rows kept a batch asking where the order can't change the result (data108, seeds 10810300 and 10810602).
+
+**The Curse family's "Each opponent attacking that player does the same."** `CurseYouAndEachAttackingOpponent`'s live
+row was `Do(curseStep, curseStep)` over a closure, so Curse of Opulence beside Vengeful Ancestor's ping asked "can't yet
+compare" every combat. `CurseYouAndEachAttackingOpponentDo` now builds the live row from two declared steps, the
+controller's own and the attacking opponent's. The retired rows (#7466) still run the closure. The attacking
+opponent's steps are new (`effects/footprint_curse_8498.go`) and do nothing when there is no attacking opponent: the
+Curse's controller attacked, or the attacker has left the game (`TheAttackingOpponent`).
+
+- `TheAttackingOpponentDraws` declares `FootprintAttackingOpponentDraws`, and `TheAttackingOpponentGainsLife` declares
+  `FootprintAttackingOpponentGainsLife` (`game/attacking_opponent_footprint.go`). Each is the draw or gain of the
+  attack's Actor, one player fixed by the triggering event before the batch exists, as `FootprintCasterDraws`'s
+  drawer is. Each is refused with no attack event or with the attacker out of the game, and declares nothing when the
+  attacker is the item's controller.
+- `TheAttackingOpponentCreates` declares the existing `FootprintCreateToken` with `TokenForAttacker` (#8537). When the
+  controller attacked, that step still declares the token it doesn't make. One extra declared entry only adds a
+  conflict.
+
+- `TheAttackingOpponentUntapsNonland` declares `FootprintAttackingOpponentUntapsNonland`, Paradox Engine's
+  `FootprintUntapNonlandYouControl` for that player. Each of their nonland permanents is read and a tapped one written.
+  Their player goes on `triggerAccess.nonlandUntapOf`, so an item that could put a permanent onto the battlefield
+  tapped under them ties, as `nonlandUntapReads` does for the controller. The step counts as an untap for
+  `untapsOnly`.
+
+All five Curses use it: Opulence, Verbosity, Vitality, Disturbance and Bounty.
+
+**Octomancer.** "Create a token that's a copy of target creature token that entered the battlefield this turn" is
+now `CopyTheChosenToken`. It declares `FootprintCreateTokenCopyOfTarget` without `TokenAttacking`. That step needed
+`TokenAttacking` before. Now, without it, the copy enters attacking nothing and no attack choice is read. Otherwise it is
+read as Satya's copy is: the target and its copiable values, and the copy's own definition through
+`addTokenCopyOfLocked`. The target is chosen as the trigger goes on the stack (CR 603.3d), so a Storm Crow that
+Murmuration makes later in the batch can't become it. The copy's entry is still an entry, so a watcher such as Soul
+Warden keeps the batch asking.
+
+**Vengeful Ancestor's "Whenever this creature enters or attacks"** was hand-built with `Self` over `EventETB` and
+`EventAttack`, and didn't set `OwnEntry` the way `WhenThisEntersOrAttacks` does. Its row now sets it, so a Gold token
+entering beside it isn't read as one it reacts to. `TestEntersRowsMatchOnlyTheirOwnEntry` probes it.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_curses_8498_test.go`: Vengeful Ancestor beside Curse of Opulence, Verbosity
+  and Vitality doesn't ask, and each player gets their half. On develop each asked "can't yet compare". At 1 life the
+  ping beside Vitality still asks, for elimination. Curse of Disturbance beside Soul Warden still asks. With the
+  controller attacking, the steps do nothing. Curse of Bounty beside Curse of Opulence doesn't ask (on develop it
+  asked "can't yet compare"), and both untaps happen.
+- `effects/tests/to/trigger_independence_octomancer_8498_test.go`: Octomancer beside Murmuration and the monarch's
+  draw doesn't ask (on develop it asked "can't yet compare"), and makes its copy. Beside Soul Warden it still asks.
+- `effects/tests/ex/footprint_conformance_test.go` has a case for each new step, with an attack by an opponent
+  (`attackedByOpp`).
+
+**Back-out.** Putting the closures back on the five Curses and Octomancer, and dropping `OwnEntry` from Vengeful
+Ancestor, brings the prompts back.

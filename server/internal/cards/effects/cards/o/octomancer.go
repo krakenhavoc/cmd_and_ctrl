@@ -34,7 +34,8 @@ func init() {
 			effects.Targeting(
 				effects.AtEachStep(game.StepEnd,
 					"Octomancer — create a token that's a copy of target creature token that entered this turn",
-					effects.GapB92CopyTheChosenToken),
+					// #8498: a Do step with a footprint.
+					effects.Do(effects.CopyTheChosenToken{})),
 				effects.TargetCreature("target creature token that entered the battlefield this turn",
 					effects.IsTokenPredicate(), effects.RfCreatureCEnteredThisTurn())),
 		},

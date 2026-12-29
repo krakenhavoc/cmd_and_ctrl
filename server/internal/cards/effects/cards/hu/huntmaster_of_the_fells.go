@@ -41,10 +41,10 @@ func init() {
 		Name:         "Huntmaster of the Fells",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.OnAny([]game.EventKind{game.EventETB, game.EventTransform}, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
+			effects.WithOwnEntry(effects.OnAny([]game.EventKind{game.EventETB, game.EventTransform}, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
 				return (ev.Kind == game.EventETB && ev.CardID == source.InstanceID) || effects.ThisTransformedInto(0)(ev, source, lki, g)
 			}, "Huntmaster of the Fells — create a 2/2 green Wolf creature token and you gain 2 life",
-				effects.Do(effects.CreateToken{Template: effects.TokenCard("2/2 green Wolf"), N: 1}, effects.GainLife{Amount: 2})),
+				effects.Do(effects.CreateToken{Template: effects.TokenCard("2/2 green Wolf"), N: 1}, effects.GainLife{Amount: 2}))),
 			effects.TransformAtUpkeepIfNoSpellsLastTurn("Huntmaster of the Fells"),
 		},
 	})

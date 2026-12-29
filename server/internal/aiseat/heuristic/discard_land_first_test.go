@@ -70,15 +70,36 @@ func TestSpareLandIsDiscardedBeforeTheDrop(t *testing.T) {
 func TestALandTheBotWantsIsPlayedNotDiscarded(t *testing.T) {
 	big := creature(cardID(31), 0, "Nine-Drop", 9, 9, withCost("{8}{R}"))
 	for name, in := range map[string]aiseat.Input{
-		"short of mana":                lootOrLand(t, 4, landLootLabel, nil, nil),
-		"the hand needs one more":      lootOrLand(t, 8, landLootLabel, []protocol.CardView{big}, nil),
-		"no extra card for a land":     lootOrLand(t, 8, lootLabel, nil, nil),
-		"a landfall payoff is waiting": lootOrLand(t, 8, landLootLabel, nil, []protocol.CardView{courser(cardID(2), 0)}),
+		"short of mana":            lootOrLand(t, 4, landLootLabel, nil, nil),
+		"the hand needs one more":  lootOrLand(t, 8, landLootLabel, []protocol.CardView{big}, nil),
+		"no extra card for a land": lootOrLand(t, 8, lootLabel, nil, nil),
+		// #9991: a payoff worth more than the extra card at the two
+		// draws' chance of finding no land.
+		"a big landfall payoff is waiting": lootOrLand(t, 8, landLootLabel, nil, []protocol.CardView{fiveCardLandfall(cardID(2))}),
 	} {
 		if !playsLand(t, heuristic.DefaultConfig(), in) {
 			t.Errorf("%s: the land drop waited", name)
 		}
 	}
+	// Courser of Kruphix's 1 life is not: with Config.LandLootRisksLandfall
+	// the loot goes first, and without it the land still does.
+	in := lootOrLand(t, 8, landLootLabel, nil, []protocol.CardView{courser(cardID(2), 0)})
+	if playsLand(t, heuristic.DefaultConfig(), in) {
+		t.Error("Courser of Kruphix out: played the land; want the +2 first, whose draws likely find the drop")
+	}
+	off := heuristic.DefaultConfig()
+	off.LandLootRisksLandfall = false
+	if !playsLand(t, off, in) {
+		t.Error("Courser of Kruphix out, LandLootRisksLandfall off: the land drop waited")
+	}
+}
+
+// fiveCardLandfall is a creature whose landfall draws five cards.
+func fiveCardLandfall(id string) protocol.CardView {
+	c := creature(id, 0, "Archive Keeper", 2, 2)
+	c.AbilityRows = []protocol.AbilityRowView{{Kind: "triggered", Label: "Draw five cards (landfall)",
+		Purpose: &protocol.PurposeView{LandfallPayoff: &protocol.LandfallPayoffView{Draws: 5}}}}
+	return c
 }
 
 // With a permanent that plays lands from the graveyard the land drop is

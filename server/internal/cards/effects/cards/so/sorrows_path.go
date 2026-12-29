@@ -18,7 +18,7 @@ import (
 //
 // The targets are two distinct blocking creatures of one opponent (Incriminate's
 // "another target creature controlled by the same player", with the first
-// pick not the activator's). The swap is the engine's (#6193,
+// pick an opponent's: at a team table not a teammate's, CR 102.3, #9990). The swap is the engine's (#6193,
 // Game.SwapBlockersForEffect, CR 509.1h, 509.3): it checks, as the ability
 // resolves, that each could block everything the other blocks, and changes
 // nothing when either could not; the attackers stay blocked throughout, so none
@@ -36,7 +36,7 @@ func init() {
 			Label: "{T}: Choose two target blocking creatures controlled by the same opponent. If each of those creatures could block all creatures that the other is blocking, remove both of them from combat. Each one then blocks all creatures the other was blocking.",
 			Cost:  effects.TapCost(),
 			Targets: effects.Clauses(
-				effects.TargetCreature("target blocking creature controlled by an opponent", effects.BlockingCreature(), effects.Not(effects.YouControl())),
+				effects.TargetCreature("target blocking creature controlled by an opponent", effects.BlockingCreature(), effects.OpponentControls()),
 				effects.Distinct(effects.ControlledByTargetsController(effects.TargetCreature("another target blocking creature controlled by the same opponent", effects.BlockingCreature()), 0)),
 			),
 			Effect: func(g *game.Game, item *game.StackItem) error {
