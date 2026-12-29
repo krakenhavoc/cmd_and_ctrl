@@ -224,14 +224,25 @@ func (g *Game) ownDeathSetAsideLocked(t TriggeredAbility, c *Card, emits map[Eve
 //
 // Caller must hold g.mu.
 func (g *Game) finalityCountersUntouchedLocked(entries batchEntries) bool {
+	return g.Battlefield != nil && g.finalityCounterAtRiskLocked(entries) == nil
+}
+
+// finalityCounterAtRiskLocked is the first permanent, in battlefield
+// order, with a finality counter that the batch whose entries are given
+// may put into a graveyard: one staysOnBattlefieldLocked can't vouch
+// for. Nil when there is none. The trigger-order sentence names it
+// (#10120).
+//
+// Caller must hold g.mu.
+func (g *Game) finalityCounterAtRiskLocked(entries batchEntries) *Card {
 	if g.Battlefield == nil {
-		return false
+		return nil
 	}
 	for i := range g.Battlefield.Cards {
 		c := &g.Battlefield.Cards[i]
 		if c.Counters[CounterFinality] > 0 && !g.staysOnBattlefieldLocked(c, entries) {
-			return false
+			return c
 		}
 	}
-	return true
+	return nil
 }
