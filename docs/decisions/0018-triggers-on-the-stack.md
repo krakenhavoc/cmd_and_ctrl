@@ -10945,3 +10945,39 @@ beside an opponent's On the Trail and Sand Scout don't ask, and beside an oppone
 asked on develop. Beside my own On the Trail or my own Niv-Mizzet the batch still asks.
 
 **Back-out.** Dropping the two reads brings the prompts back. The declarations then do nothing.
+
+## Amendment 2026-12-29 (hundred and thirty-seventh) — a token replacement that sees only its controller's tokens (#10130) · Accepted · S75
+
+trig162's team-table audit found an opponent's Chatterfang, Squirrel General asking 11 times across three seats of one
+Emperor game (seed 162651): "Chatterfang watches tokens being created" beside two Treasure makers, or a Treasure maker
+and Zulaport Cutthroat. Chatterfang's replacement reads "If one or more tokens would be created **under your
+control**", so another player's tokens are none of its business, but its row declared only `Watches:
+EventTokenCreated`, and `reactorLocked` counted it for any batch that created a token, whoever made it. A table with
+more opponents (Emperor's five, a team's two) pays for that more often.
+
+**`ReplacementEffect.TokensUnderControllerOnly`** declares that the replacement watches only token creations (its
+`Watches` is exactly `EventTokenCreated`) and that its `AppliesTo` is false for a creation under any player but the
+source's controller. `reactorLocked` reads past such a battlefield replacement (`tokenReplacementSetAside`,
+`game/trigger_scaling_replacement.go`) when the batch's entries are all known and none of them is a token entering under
+that controller. Every token step and token copy records its entry with its creator as controller (CR 111.2), and so does
+a token adder that `scalingReplacementSetAside` reads past (`tokenAdderEntriesLocked`), so any creation the replacement
+could apply to is one of them. A batch that creates one there still asks. A change of the source's controller partway
+through the batch is the rules flag's, as for `ScalesOnly`. Unlike `ScalesOnly`, the declaration says nothing about what
+the replacement does, so it is sound for a "may" (Esix) and for one gated by game state (a solved Case): a replacement
+that applies to no event in the batch changes nothing, whatever it would do.
+
+Ten rows declare it, each checked against its oracle text: Chatterfang, Queen Allenal of Ruadach, Ojer Taq, Donatello,
+Case of the Pilfered Proof, Draconic Visitor, Hosting Season, Tippy-Toe, Worldwalker Helm and Esix, Fractal Bloom.
+Fisher's Talent's level-gated rows aren't declared: the conformance probe can't reach them.
+
+### Tests
+
+- `effects/tests/to/tokens_under_controller_only_test.go`: every declaration watches exactly `EventTokenCreated`,
+  applies to some creation under its controller and to none under another player, before and after the board is
+  reshaped, and to no other kind of event. A filter on any creator, a second watch and a row that never applies are each
+  caught. A granted row may not declare it.
+- `effects/tests/to/trigger_independence_chatterfang_trig162_test.go`: an opponent's Chatterfang beside my Pitiless
+  Plunderer and Zulaport Cutthroat doesn't ask (on develop it asked "Chatterfang watches tokens being created"), I get
+  one Treasure and no Squirrel, and the opponent loses 1. Under my own control it still asks and adds a Squirrel.
+
+**Back-out.** Dropping the field from the rows brings the prompts back.

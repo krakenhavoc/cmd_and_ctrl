@@ -37,7 +37,7 @@ func init() {
 			Targets: effects.TargetCardInGraveyard("target card from a graveyard"),
 			// #4559: what the exile takes away and the counter it grows.
 			// The life it gains is left unpriced.
-			Purpose: effects.ForTargets(effects.ExilesFromGraveyard(0, game.ExileGrowsCreature)),
+			Purpose: effects.WithAnswers(effects.ForTargets(effects.ExilesFromGraveyard(0, game.ExileGrowsCreature)), game.AnswerGraveyard|game.AnswerPump),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
 				for _, t := range ctx.LegalTargets() {

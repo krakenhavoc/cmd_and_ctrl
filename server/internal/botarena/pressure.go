@@ -382,7 +382,11 @@ func (pw *pressureWatch) report(g *game.Game) *PressureReport {
 				if !ok2 || ev.DamageLifeLoss() == 0 {
 					continue
 				}
-				src, ok1 = seatOf(ev.Source)
+				// #10113: a source whose control changed (Alexios, Deimos
+				// of Kosmos changing hands each upkeep; an Emperor
+				// deploy) deals its damage for the player controlling
+				// it then, not for its owner.
+				src, ok1 = controllerOf(ev.Source)
 				if !ok1 {
 					src, ok1 = seatOf(ev.EffectController)
 				}
@@ -394,7 +398,7 @@ func (pw *pressureWatch) report(g *game.Game) *PressureReport {
 				if !ok2 || ev.Amount >= 0 || ev.LifePayment {
 					continue
 				}
-				src, ok1 = seatOf(ev.Source)
+				src, ok1 = controllerOf(ev.Source)
 				if !ok1 {
 					src, ok1 = seatOf(ev.Actor)
 				}
@@ -436,7 +440,15 @@ func (pw *pressureWatch) report(g *game.Game) *PressureReport {
 					}
 				}
 			case game.EventBecomesTarget:
+				// #10113: a change of targets another player chose
+				// (Deflecting Swat turning an opponent's Terminate on
+				// the caster's teammate) is the chooser's aim, not the
+				// controller's: TeamFire counts only the bot's own
+				// choices.
 				src, ok1 = seatOf(ev.Actor)
+				if ev.TargetChooser != uuid.Nil {
+					src, ok1 = seatOf(ev.TargetChooser)
+				}
 				dst, ok2 = controllerOf(ev.Target)
 				if ok1 && ok2 && src != dst {
 					pw.turn(seq).Targeted[src][dst]++

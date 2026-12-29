@@ -35,7 +35,7 @@ func init() {
 			Label:   "{1}{R}, Sacrifice a Goblin: This creature deals 2 damage to any target.",
 			Cost:    effects.Plus(effects.ManaCost("{1}{R}"), game.AbilityCost{SacrificeOther: effects.B12SacrificeAGoblin()}),
 			Targets: effects.TargetAny(),
-			Purpose: effects.ForTargets(effects.DamageToTarget(0, 2)),
+			Purpose: effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 2)), game.AnswerSacOutlet|game.AnswerRemove),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
 				return ctx.Game.DamageInstanceForEffect(func() error {

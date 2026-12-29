@@ -2,6 +2,7 @@ package cardsbu
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Capashen Unicorn — Creature — Unicorn {1}{W}, 1/2 (Invasion, #5616):
@@ -20,6 +21,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}{W}, {T}, Sacrifice this creature: Destroy target artifact or enchantment.",
+			Purpose: game.Purpose{Answers: game.AnswerRemove, DestroysTarget: true},
 			Cost:    effects.Plus(effects.ManaCost("{1}{W}"), effects.TapCost(), effects.SacrificeThis()),
 			Targets: effects.TargetPermanent("target artifact or enchantment", effects.Or(effects.Artifact(), effects.Enchantment())),
 			Effect:  effects.DestroyChosenPermanent,

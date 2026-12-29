@@ -72,7 +72,7 @@ func init() {
 			Targets: effects.Another(effects.TargetCreature("another target creature")),
 			// #4302: lifelink helps whoever controls the creature, so the
 			// bot gives it to its own and only when it matters this turn.
-			Purpose: effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "lifelink")),
+			Purpose: effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "lifelink")), game.AnswerCombatGrant),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
 				id, ok := effects.B16FirstLegalTargetCard(ctx)

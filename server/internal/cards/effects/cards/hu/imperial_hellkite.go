@@ -14,7 +14,9 @@ import (
 //	 for a Dragon card, reveal it, put it into your hand, then shuffle."
 //
 // Brightglass Gearhulk's tutor with a Dragon filter and a count of one.
-// Declining skips the search and the shuffle.
+// Declining skips the search and the shuffle. The search is
+// effects.MaySearchForSubtypeToHand, so the row declares its footprint
+// (#10131).
 //
 // No simplification.
 func init() {
@@ -26,18 +28,7 @@ func init() {
 		PrintedKeywords:  []string{"flying"},
 		AlternativeCosts: []game.AlternativeCost{effects.Morph("{6}{R}{R}")},
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisIsTurnedFaceUp(label, func(g *game.Game, item *game.StackItem) error {
-				return effects.SearchLibrary{
-					Player:    item.Controller,
-					Predicate: func(c game.Card) bool { return c.HasSubtypeWord("Dragon") },
-					Dest:      game.ZoneHand,
-					Limit:     1,
-					Reveal:    true,
-					Shuffle:   true,
-					Optional:  true,
-					Reason:    label,
-				}.Apply(effects.NewContext(g, item))
-			}),
+			effects.WhenThisIsTurnedFaceUp(label, effects.Do(effects.MaySearchForSubtypeToHand{Subtype: "Dragon", Reason: label})),
 		},
 	})
 }

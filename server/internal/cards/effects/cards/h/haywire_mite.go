@@ -31,8 +31,9 @@ func init() {
 			effects.WhenThisDies("Haywire Mite — you gain 2 life", effects.Do(effects.GainLife{Amount: 2})),
 		},
 		Activated: []effects.ActivatedAbility{{
-			Label: "{G}, Sacrifice this creature: Exile target noncreature artifact or noncreature enchantment.",
-			Cost:  effects.Plus(effects.ManaCost("{G}"), effects.SacrificeThis()),
+			Label:   "{G}, Sacrifice this creature: Exile target noncreature artifact or noncreature enchantment.",
+			Purpose: game.Purpose{Answers: game.AnswerRemove, RemovesByExile: true},
+			Cost:    effects.Plus(effects.ManaCost("{G}"), effects.SacrificeThis()),
 			Targets: effects.TargetPermanent("target noncreature artifact or noncreature enchantment",
 				effects.Or(effects.Artifact(), effects.Enchantment()), effects.Noncreature()),
 			Effect: effects.ExileFirstTarget,

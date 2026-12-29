@@ -32,7 +32,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{
 			{
 				Label:   "{R}, {T}: Target creature gains haste until end of turn.",
-				Purpose: effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "haste")),
+				Purpose: effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "haste")), game.AnswerCombatGrant),
 				Cost:    effects.Plus(effects.ManaCost("{R}"), effects.TapCost()),
 				Targets: effects.TargetCreature("target creature"),
 				Effect:  effects.EbTargetCreatureGainsUntilEOT("haste", "Hanweir Battlements — haste until end of turn"),

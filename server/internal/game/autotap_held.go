@@ -708,14 +708,29 @@ func (a heldScore) better(b heldScore) bool {
 }
 
 // heldThrift is what a plan spends besides its taps, for rule 2 above.
+//
+// tap114 (#10124): gone counts the dear sources a payment uses up (a
+// Treasure, a card out of hand, a once-a-turn use, a rider on the
+// table: dearSource less life and energy), apart from dear, which counts
+// a painful Talisman as one too. With dear alone a swap could crack a
+// Treasure in place of a point of life (both plans dear 2, the swap pain
+// 1 less), where the planner ranks life above a sacrifice
+// (sortTapSources) and rule 2 says no more Treasures.
 type heldThrift struct {
-	dear, pain, energy, frozen, wanted, reads, rider, taps int
+	dear, gone, pain, energy, frozen, wanted, reads, rider, taps int
+}
+
+// goneSource reports whether paying with the candidate uses it up or
+// spends what no later untap step gives back: dearSource without the
+// life and energy tiers, which heldThrift counts on their own.
+func goneSource(s tapSource) bool {
+	return s.lastResort() || s.LeavesHand || s.FreeOncePerTurn || s.Table
 }
 
 // noDearerThan reports whether a plan spending `a` spends nothing `b`
 // does not.
 func (a heldThrift) noDearerThan(b heldThrift) bool {
-	return a.dear <= b.dear && a.pain <= b.pain && a.energy <= b.energy &&
+	return a.dear <= b.dear && a.gone <= b.gone && a.pain <= b.pain && a.energy <= b.energy &&
 		a.frozen <= b.frozen && a.wanted >= b.wanted && a.reads >= b.reads &&
 		a.rider <= b.rider && a.taps <= b.taps
 }
@@ -758,6 +773,9 @@ func (j *heldJudge) judge(plan tapPlan, sources []tapSource) (heldScore, heldThr
 			if len(s.Slots) > 1 {
 				bigDear++
 			}
+		}
+		if goneSource(s) {
+			t.gone++
 		}
 		t.pain += s.Pain
 		t.energy += s.Energy

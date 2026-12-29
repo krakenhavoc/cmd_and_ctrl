@@ -28,6 +28,10 @@ import (
 //
 // CR 603.3d does the rest: when nothing in the graveyard is cheaper,
 // the ability is not put on the stack at all and nobody is prompted.
+//
+// The return is effects.ReturnChosenGraveyardCardsToHand, which rechecks
+// the clause as the ability resolves (CR 608.2b) and declares its
+// footprint (#10126, #10131).
 func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "164f3f85-21fc-40b7-9871-4f303ba98428",
@@ -40,7 +44,7 @@ func init() {
 			// what just died. See trigger_event.go.
 			TargetsFrom: scrapTrawlerCheaperArtifactClause,
 			Key:         "Scrap Trawler — return a cheaper artifact card to your hand",
-			Effect:      effects.B15ReturnListedCardsFromGraveyardToHand,
+			Effect:      effects.Do(effects.ReturnChosenGraveyardCardsToHand{}),
 		}},
 	})
 }

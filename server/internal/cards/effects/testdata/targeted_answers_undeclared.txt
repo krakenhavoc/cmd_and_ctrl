@@ -1,0 +1,1787 @@
+# Activated rows that must name a target and declare no answer kind (#10093).
+# Only shrinks: declare Purpose.Answers on a row, then delete its line.
+# See internal/cards/effects/tests/a/answers_targeted_declared_test.go.
+Aboshan, Cephalid Emperor | d4d44264-b276-4bd7-8fbe-6af292b08773 | 0
+Abstruse Archaic | 0727dc95-03df-4a2c-aed5-73fb840f3db7 | 0
+Abuelo, Ancestral Echo | eaa9baac-72f2-4bde-9146-860878d9860b | 0
+Abyssal Hunter | b96ccc2f-88e5-4522-924e-76fc76dc3b39 | 0
+Academy Ruins | a3da7d5b-2c2b-45fe-b9c5-413b8c8fc0a2 | 0
+Access Tunnel | ed9cc560-f30b-4b60-a094-ccf93ed656a7 | 0
+Acidic Dagger | bf034a20-e362-4f38-9bf9-857777c62598 | 0
+Acidic Sliver | grant:acidic-sliver/sacrifice-deal-2 | 0
+Acorn Catapult | 56d13879-2dc5-4d84-918b-4bd1a5fc2a33 | 0
+Acornelia, Fashionable Filcher | c4edcdc0-91de-410c-95dd-219efcef692a | 0
+Acornelia, Fashionable Filcher | c4edcdc0-91de-410c-95dd-219efcef692a | 1
+Adarkar Valkyrie | 2932baae-bdf1-455a-9ac4-23ba1f83e7e1 | 0
+Adric, Mathematical Genius | af566158-23b2-4f91-8d59-a58342a9f576 | 0
+Adric, Mathematical Genius | af566158-23b2-4f91-8d59-a58342a9f576 | 1
+Adun Oakenshield | aefd49a4-ecec-42cb-b882-e5db7f81eff8 | 0
+Aegis of the Meek | 0cf78877-bf08-413c-8ecb-8c3265ac1c4a | 0
+Aeolipile | 0897adea-2759-40e8-a05a-c722473e1cf3 | 0
+Aerie Ouphes | 70cdd24a-8dc5-47b5-8729-9ebf486f4821 | 0
+Aether Spellbomb | 4b033a0a-c1ae-44d7-9662-72cbbfda024b | 0
+Aetherflux Reservoir | 5f15125e-ae89-471e-b055-226a783bc7c1 | 0
+Aethertorch Renegade | 7db864fe-e0b7-4b32-8706-2ad01f93f7ca | 0
+Aethertorch Renegade | 7db864fe-e0b7-4b32-8706-2ad01f93f7ca | 1
+Agadeem Occultist | 9c462cd8-36f9-4e39-adf3-310ad4d76051 | 0
+Agent of Shauku | d2e0d739-b441-4173-a8f1-b831a19ea98e | 0
+Airdrop Condor | 25fc274f-d5af-4174-b8e8-c2e65bb4c13f | 0
+Akki Drillmaster | aa228a01-7de3-4539-9ebb-b3c546f72b41 | 0
+Alabaster Mage | ea7a8acb-f01f-4a69-9b3c-954d8f0d3155 | 0
+Aladdin's Ring | 7810915f-df4d-445a-8ba8-fe6ed3abf1ae | 0
+Alexi, Zephyr Mage | 3f60de36-ed63-4d08-a012-fc16e91da46d | 0
+Alluring Siren | 5f358544-7319-4f8e-9d60-a410c4feb774 | 0
+Ally Encampment | 9d293b69-12b7-4b50-a0a7-c4f493dee30b | 0
+Alpha Guard | 5337b747-dc69-4fe4-9899-c1374e22aa79 | 0
+Alpha Guard | 5337b747-dc69-4fe4-9899-c1374e22aa79 | 1
+Alpha Guard | 5337b747-dc69-4fe4-9899-c1374e22aa79 | 10
+Alpha Guard | 5337b747-dc69-4fe4-9899-c1374e22aa79 | 11
+Alpha Guard | 5337b747-dc69-4fe4-9899-c1374e22aa79 | 12
+Alpha Guard | 5337b747-dc69-4fe4-9899-c1374e22aa79 | 13
+Alpha Guard | 5337b747-dc69-4fe4-9899-c1374e22aa79 | 14
+Alpha Guard | 5337b747-dc69-4fe4-9899-c1374e22aa79 | 15
+Alpha Guard | 5337b747-dc69-4fe4-9899-c1374e22aa79 | 16
+Alpha Guard | 5337b747-dc69-4fe4-9899-c1374e22aa79 | 17
+Alpha Guard | 5337b747-dc69-4fe4-9899-c1374e22aa79 | 18
+Alpha Guard | 5337b747-dc69-4fe4-9899-c1374e22aa79 | 19
+Alpha Guard | 5337b747-dc69-4fe4-9899-c1374e22aa79 | 2
+Alpha Guard | 5337b747-dc69-4fe4-9899-c1374e22aa79 | 20
+Alpha Guard | 5337b747-dc69-4fe4-9899-c1374e22aa79 | 21
+Alpha Guard | 5337b747-dc69-4fe4-9899-c1374e22aa79 | 22
+Alpha Guard | 5337b747-dc69-4fe4-9899-c1374e22aa79 | 23
+Alpha Guard | 5337b747-dc69-4fe4-9899-c1374e22aa79 | 24
+Alpha Guard | 5337b747-dc69-4fe4-9899-c1374e22aa79 | 25
+Alpha Guard | 5337b747-dc69-4fe4-9899-c1374e22aa79 | 3
+Alpha Guard | 5337b747-dc69-4fe4-9899-c1374e22aa79 | 4
+Alpha Guard | 5337b747-dc69-4fe4-9899-c1374e22aa79 | 5
+Alpha Guard | 5337b747-dc69-4fe4-9899-c1374e22aa79 | 6
+Alpha Guard | 5337b747-dc69-4fe4-9899-c1374e22aa79 | 7
+Alpha Guard | 5337b747-dc69-4fe4-9899-c1374e22aa79 | 8
+Alpha Guard | 5337b747-dc69-4fe4-9899-c1374e22aa79 | 9
+Alpha Kavu | f1a76cca-829a-4576-a560-f1af34b80b87 | 0
+Altanak, the Thrice-Called | 6591f243-f94c-4a83-bb16-1fb838d9eb14 | 0
+Altar of Dementia | d64e9152-ef24-4394-aeb0-9c3befc56549 | 0
+Altar of Shadows | 4b34a324-d939-453a-97e3-a21c584a0c74 | 0
+Ambassador Laquatus | 2df8f253-1d3c-4b1f-8549-93fb90623474 | 0
+Amber Prison | 1c69fdcf-ba87-480a-88df-70aa4ec9fff0 | 0
+Amoeboid Changeling | 68865793-daeb-4c55-80cb-12853f9f96c4 | 0
+Amoeboid Changeling | 68865793-daeb-4c55-80cb-12853f9f96c4 | 1
+Amonkhet Raceway | fe174586-d36b-40f6-babd-1f98e76eec22 | 0
+Amphin Pathmage | 53e4273c-3292-47a0-90d1-8a0eb0eaf381 | 0
+Ana Disciple | f543dfcd-015e-48bc-851d-08002d0241fa | 1
+Anaba Ancestor | 9d2e7422-397a-47d4-9a1e-1957c7db9a18 | 0
+Anaba Shaman | bc416c17-e1f0-4344-8c21-6184cac10205 | 0
+Ancient Hellkite | de672a4b-07eb-4be8-a03f-23dfbb7ac0fa | 0
+Ancient Hydra | 8e1d3722-9bd1-4ab7-b4a5-9265fca3aba9 | 0
+Angel of Condemnation | 2317a33f-665e-4cbc-bb5c-16b912ac2eef | 0
+Angel of Condemnation | 2317a33f-665e-4cbc-bb5c-16b912ac2eef | 1
+Angelic Shield | 05b020fd-21be-495d-ae45-7de3b1224e6d | 0
+Animation Module | af42079b-a3c0-448c-9bb2-b915252e87a9 | 0
+Anointer of Champions | f74ef5b0-9222-43d0-a919-aaf28dc21b59 | 0
+Antler Skulkin | 30572dd1-c982-4872-9f35-a91ed8b238f7 | 0
+Aphetto Alchemist | 867aa0b7-b814-4d33-a677-f6368c8e93c0 | 0
+Aphetto Grifter | d9d7b7a9-5107-4720-9f92-b49e372372b8 | 0
+Apocalypse Hydra | 1a840210-204d-41cd-afc0-46abf7ea5f87 | 0
+Apocalypse Runner | 0ca1f76d-ae77-490a-8b32-d30ad33afc2d | 0
+Apprentice Necromancer | d1a6aa5f-2ad6-4bc7-82f0-4262f66af730 | 0
+Apprentice Sorcerer | e26bf39f-2d1a-4bc1-aed2-d6d4505f1018 | 0
+Aquatic Incursion | e4212b05-d397-49fb-af8b-9e52a60e6d1e | 0
+Aquus Steed | 3517abe3-eb18-49af-9f1c-b372d2039d99 | 0
+Arachnus Spinner | 8fea91ee-5849-4c46-8198-fd383d9a55e8 | 0
+Arashi, the Sky Asunder | 9277b680-a146-4d4f-9649-39cddafdb585 | 0
+Araumi of the Dead Tide | 1a62ba93-153c-4bed-9f6a-ff914df360c1 | 0
+Arbalest Elite | 1d79b7a8-2b4c-4893-afdb-879c74957288 | 0
+Arbor Elf | 4567a528-75f0-4ea6-b927-3a500caf76ac | 0
+Arc Spitter | grant:arc-spitter/ping-a-blocker | 0
+Arc-Slogger | a28fc506-a98c-4b4d-a0f4-7d971489ccbb | 0
+Arcade Cabinet | a8e55287-f0df-46f2-a41d-27bea90216cc | 0
+Arcane Teachings | grant:arcane-teachings/ping | 0
+Arcbound Javelineer | 48e3f6dd-68ab-420a-ad4d-fe7ee39486d3 | 0
+Arcbound Reclaimer | c6424a3e-dbc7-403f-867f-a81cccd17ab8 | 0
+Arcee, Sharpshooter | 9fba3097-d53f-4ea4-b5d2-8adddaa09524 | 0
+Arcum Dagsson | 0fdfe986-0216-468b-aac8-bbcf588fd894 | 0
+Arcum's Weathervane | b4e57fba-5fa3-4fd5-8f0a-7b61593ade72 | 0
+Arcum's Weathervane | b4e57fba-5fa3-4fd5-8f0a-7b61593ade72 | 1
+Arcum's Whistle | de691eed-d90b-48f9-bae4-f982767f2bfd | 0
+Arena | 12326d23-1fb5-4084-a23a-d6e2c90ea36c | 0
+Arenson's Aura | 465843dc-57d0-46fd-ac47-238723034563 | 0
+Arenson's Aura | 465843dc-57d0-46fd-ac47-238723034563 | 1
+Argivian Archaeologist | 4b889ec0-6130-4e31-bb02-03fdabd28bee | 0
+Argothian Elder | b57f06e4-da97-4473-9fbf-f66e9129502a | 0
+Arlinn, Embraced by the Moon | grant:arlinn-embraced-by-the-moon/tap-for-damage | 0
+Armistice | da103316-2a85-4de9-8531-ac2cd2859d6f | 0
+Armor Thrull | 35453c9e-e1ae-4fe9-926d-75724deb0555 | 0
+Armorer Guildmage | 7b75b74c-6003-4b34-bae3-2c9e2f880042 | 0
+Armorer Guildmage | 7b75b74c-6003-4b34-bae3-2c9e2f880042 | 1
+Arms Dealer | 8ebc4198-7317-4ffb-b8b8-14733c2077ff | 0
+Armus, Skin of Evil | 42c77c4d-90bb-45d6-a9e0-36704b5a2b11 | 0
+Aryel, Knight of Windgrace | 9956f9b7-0140-484c-b606-3685690b84cc | 1
+Ashnod's Transmogrant | 1a8072c9-e2b8-4173-af88-ed0dd64d10fe | 0
+Asmoranomardicadaistinaculdacar | 1f74e26f-5cf3-4b0e-bcc6-f858599474fc | 0
+Attended Healer | 9442a18b-9093-4a10-ab61-6962f5af3bb6 | 0
+Atzal, Cave of Eternity | 7d6ccd0b-df16-40b2-930b-bcde0b6ef73f#1 | 0
+Atzocan Seer | affced7f-797d-4e50-8a24-2da14de44e43 | 0
+Augur of Skulls | 723398f2-eaf2-4615-9078-418b9f540a33 | 1
+Auntie Blyte, Bad Influence | a5e9142e-76bf-40d4-aeaa-ffe197d38f25 | 0
+Auriok Salvagers | db2f3a06-f75e-4689-b147-9820aebb30e2 | 0
+Auriok Siege Sled | 6a1a9e8a-a323-489a-b4db-b04da76662f4 | 0
+Auriok Siege Sled | 6a1a9e8a-a323-489a-b4db-b04da76662f4 | 1
+Auriok Transfixer | 0ad5f4c5-f6d2-4e96-af65-5488d9711113 | 0
+Auriok Windwalker | f8a06210-de30-4e87-835e-80a6df5716ca | 0
+Autumn Willow | c8c868f8-19a5-4cc5-b769-aa382f7b97ad | 0
+Autumn-Tail, Kitsune Sage | b269770d-2b48-4314-a1b8-0d79beb879a3#1 | 0
+Avarice Totem | c4698dcc-baa0-44c5-a283-22f9dfe150f5 | 0
+Aven Archer | 914ce8f6-5e92-436d-8541-1c72da8577dc | 0
+Aven Soulgazer | e7ac8c1d-d298-4d57-8e0e-c60c7e61b247 | 0
+Aven Windreader | 8406b724-a824-4905-83e0-a6c02d7f72e3 | 0
+Axgard Cavalry | 6a92b011-fd01-4b6a-a17c-73ac1967ff98 | 0
+Ayara, Widow of the Realm | f9ef90b9-a2b4-4a5b-92fb-2268ea7d709f | 0
+Ayesha Tanaka | 35e4ed0e-8ce2-4729-a009-0d6be8f47663 | 0
+Ayli, Eternal Pilgrim | e6a35729-edee-4a8c-9aa1-041114d66c69 | 1
+Azamuki, Treachery Incarnate | 3d416f83-32b8-4dad-8e4d-3acd182bbe44#1 | 0
+Azorius Guildmage | 16f61f69-cdde-4b6c-b855-c74db9038ceb | 1
+B05 Probe | test-cmdr2-b05-probe | 0
+Baboon Spirit | eb036e02-f43e-46a2-90f1-931579467c9b | 0
+Balduvian Shaman | 3354c3d3-5713-4139-beb2-4fa17f6b47d9 | 0
+Balduvian Trading Post | 7647940e-c99c-401c-ad1d-9ec730f66b6f | 0
+Ballista Squad | 5973725c-6e1f-4d7e-bcef-3d867ea4c244 | 0
+Ballista Watcher | b6811c31-fcd3-4d00-89d5-cf974575a87c | 0
+Ballista Wielder | b6811c31-fcd3-4d00-89d5-cf974575a87c#1 | 0
+Balthor the Stout | 23669721-fe9e-49d7-9504-ae6164de723a | 0
+Banishing Knack | grant:banishing-knack/bounce | 0
+Barbarian Lunatic | 12b5fbe5-a426-4b7e-bef0-abea71170e49 | 0
+Barbarian Riftcutter | e9612e4c-1527-4255-9f2f-b8d8cee65cc6 | 0
+Barbarian Ring | eeb9377b-72c1-4214-9a66-0f55577c17d1 | 0
+Barbed Field | grant:barbed-field/ping | 0
+Barbed-Back Wurm | d60cbdf0-f20f-4306-be6b-eed90d2a2f77 | 0
+Barkform Harvester | 0339bd11-ad71-4998-9b5d-a32790f0e5e3 | 0
+Barrage Ogre | d556c71e-ce16-4229-880b-744790f93797 | 0
+Barrage of Expendables | da7600f6-5d4c-46bf-936a-9e0f0d508e19 | 0
+Barrels of Blasting Jelly | c6cd520c-106b-4ee5-bc02-6c5fbdbc78dd | 0
+Basandra, Battle Seraph | 4a480736-4cdc-4e3a-a8cb-d1c726982f9f | 0
+Baton of Morale | 879011c6-550e-4e33-a664-fffb655321d9 | 0
+Battle Rampart | ec187304-4c05-44da-8ad5-7c56f6b05212 | 0
+Bazaar Trader | 21ad7067-3210-42d6-9009-0784b2834227 | 0
+Bear Trap | f7afb2c3-50ee-40f5-8b14-32f80c2bacd0 | 0
+Beguiler of Wills | 20c20c86-4435-49e0-bbf3-b51c49c2eadd | 0
+Belbe's Armor | 1650d85f-4c65-429d-8952-f68b62935a55 | 0
+Ben-Ben, Akki Hermit | e5b7d0c5-f478-43ef-98fd-7792122ab8f5 | 0
+Bill the Pony | e461ef8d-59ca-440a-8773-da1de3b6b195 | 0
+Bitter Work | e9a24ed8-e844-4c50-b386-bc28da9989b1 | 0
+Bjorna, Nightfall Alchemist | c880fbdc-bdd9-4f80-81d4-e3e1124f76ca | 0
+Black Panther, Wakandan King | 48deff27-b421-430b-a484-55b4a593010a | 0
+Bladeback Sliver | grant:bladeback-sliver/ping | 0
+Blasting Station | 3a38d2d1-c4ff-4088-b1df-5feb9602ee2e | 0
+Blazing Hellhound | 598a7410-35e8-4d62-9bf1-d44ee7717040 | 0
+Blighted Gorge | c2cb0afd-781f-4cfa-b680-ed1edfa81868 | 0
+Blighted Shaman | 2f14e92d-307f-4854-b7ec-a2f6ce03dced | 0
+Blighted Shaman | 2f14e92d-307f-4854-b7ec-a2f6ce03dced | 1
+Blind Seer | f905b72d-734a-44e8-b118-c8de889994a9 | 0
+Blinkmoth Well | dd3fd7cd-d8a1-48e2-861d-c7c40086dc75 | 0
+Blitzball Stadium | a4b66fb3-16ea-4bf1-bce3-6df872e8883b | 0
+Blood Cultist | 031ddf1e-afcf-4b09-8859-4df0f0ab5dcf | 0
+Blood Hustler | bb02e64c-0c4a-41ae-972e-ce83e6fc4cb9 | 0
+Blood-Chin Fanatic | b704f231-f64c-49fc-84f6-0fc53081bcd0 | 0
+Bloodboil Sorcerer | acdcffa0-87e5-48a2-93d2-572febfc9d52 | 0
+Bloodlust Inciter | 826b83ba-0fe5-4f1d-91c8-799a1100d1e6 | 0
+Bloodrite Invoker | 2dd3a6f7-65a9-4157-9ad9-13a885ebe927 | 0
+Bloodshot Trainee | 87ab1c79-79f5-48a9-af1a-7c876684c8d9 | 0
+Bloodtallow Candle | da9b3edc-bc2d-4ff5-b614-3626f504c4e9 | 0
+Bloodthirsty Ogre | 9778dd66-6770-4230-9ee1-9b9419e322e6 | 1
+Bloodthorn Taunter | b59da333-e658-447e-a8bd-8c0124d8b905 | 0
+Bloombrute | b7040175-7411-43a8-9b46-dba1d7c2135d | 0
+Blossom Dryad | 53929852-6359-4e7a-8f2c-a5954c76ffcc | 0
+Bog Naughty | 74303ddb-d3b6-433d-a299-e0c4a7267461 | 0
+Boggart Arsonists | 54831951-2cd3-41bb-8326-6cfce48feb34 | 0
+Boiling Rock Rioter | 5193172c-9024-409e-bd9e-0387971d65fe | 0
+Bola Warrior | 13f41253-364f-40a5-a7cd-84d8785b2460 | 0
+Bolrac-Clan Crusher | dbfa5409-5706-4de8-8152-e74b8d93910a | 0
+Bomb Squad | f2ecb354-8f79-4c39-989e-7aa37ec75154 | 0
+Bonebind Orator | c79cf0e5-52dd-4af3-ab06-6cdaab526c23 | 0
+Boommobile | cb3edb86-ddd5-461c-98b5-ffb4df437a39 | 0
+Borborygmos Enraged | b7505737-1fc8-4ee8-8b1d-5dde73b6a76d | 0
+Boseiju, Who Endures | bf1341dd-41a3-49f6-87ec-63170dde4324 | 0
+Bosh, Iron Golem Avatar | 311ed4d8-1713-4a77-a9a7-b9dad7c10b1f | 0
+Bosh, Iron Golem | 2fb6f65f-a0fb-4d45-be1b-d6405e61d47a | 0
+Bounty Hunter | 2fd1cfc5-fbcd-4d31-ba8b-759d8c41b435 | 0
+Bow of the Hunter | grant:bow-of-the-hunter/ping | 0
+Braided Net | 86ef06b3-2049-494d-9ecb-ca14766d3b68 | 0
+Brass Squire | 5a10c3a5-6724-4e5a-ae4f-b27dde12735a | 0
+Brawl | grant:brawl/power-damage | 0
+Breya, Etherium Shaper | d460a9e2-5a7d-4562-880e-45174be19a9d | 0
+Breya, Etherium Shaper | d460a9e2-5a7d-4562-880e-45174be19a9d | 1
+Briber's Purse | bb2cc0f4-6abd-48d6-b442-76eafbfd2309 | 0
+Brimstone Mage | grant:brimstone-mage/one-damage | 0
+Brimstone Mage | grant:brimstone-mage/three-damage | 0
+Brine Shaman | 3e3e2f71-2159-4f83-a9c1-a67ecac8a711 | 0
+Brine Shaman | 3e3e2f71-2159-4f83-a9c1-a67ecac8a711 | 1
+Broadside Bombardiers | e0c00a74-bdf8-4fee-8042-42c5878e9e3c | 0
+Bronzebeak Foragers | 0f5f6f3e-1b3c-43e2-b11d-bd454366845c | 0
+Brood Butcher | a20edb8d-219d-4d0f-8346-0c31064eb49f | 0
+Brothers of Fire | ee9208e7-2075-45b9-9ed7-b18e1a280d79 | 0
+Brown Ouphe | 5b42e91a-e3bd-4f69-9abf-ed6273715fff | 0
+Brushstroke Paintermage | b5a2a995-ccbc-4c5d-a055-cbe2497f7740 | 0
+Bullseye, Death Dealer | 10db57b4-f895-4514-b610-2252ba676353 | 0
+Bullwhip | d4e7a9f5-5228-4e41-8f58-6e7453fe68dc | 0
+Buried Ruin | 3644f316-f9a3-46c9-9b1e-747f86cf4ead | 0
+Burning Anger | grant:burning-anger/ping | 0
+Burning Palm Efreet | 55cbc0e8-eeec-433a-b70c-3501238b658b | 0
+Burning-Tree Bloodscale | a9be4be0-71fe-41d9-8f30-351385753fc9 | 0
+Burning-Tree Bloodscale | a9be4be0-71fe-41d9-8f30-351385753fc9 | 1
+Burr Grafter | eb527a7d-8957-4667-b50d-ed4398418664 | 0
+Butch DeLoria, Tunnel Snake | 20f92504-d03c-437e-9814-b25ee384b3ba | 0
+Cabal Archon | 7d80f016-5a4a-4843-9aec-0fe64f7f7ae8 | 0
+Cabal Patriarch | 70d1caee-1c35-4fa3-bbc3-a7dcc226be90 | 0
+Cabal Patriarch | 70d1caee-1c35-4fa3-bbc3-a7dcc226be90 | 1
+Cabal Pit | 92392467-a22f-4dd7-a0eb-393bef956dc0 | 0
+Cabal Surgeon | 5528d0f1-4774-419f-ba1e-b2abdbce8735 | 0
+Cabal Torturer | fbd295ee-545a-4eab-b000-c0b228dd412d | 0
+Cabal Torturer | fbd295ee-545a-4eab-b000-c0b228dd412d | 1
+Callous Oppressor | de14f6a9-1c62-42e9-b174-3e8b1080e0dc | 0
+Calming Licid | 93d20859-249f-47ae-8f6d-095228e7b6e9 | 0
+Canal Dredger | bb6bda0d-ddb8-47fa-be07-bbcd73a52830 | 0
+Candelabra of Tawnos | c7c7bffa-442d-4ba5-b778-ad394c192f27 | 0
+Canopy Crawler | 7fc60ae2-75fc-49e1-9d56-aa5a43844210 | 0
+Capricious Sorcerer | 09fe624f-c66a-46e4-a9af-7e3c3ca1a4e3 | 0
+Captain (Rank) | e51f49d9-eb81-41dc-bef0-40a733e4061d | 0
+Captain America, First Avenger | 7d038055-035d-4698-b6b6-e2859bf2f1d1 | 0
+Captain of the Mists | a7b6cd8b-1bed-4742-8c97-8be4edbfc8ee | 0
+Case of the Filched Falcon | 33b31fb0-71ce-408a-a256-2a5a3b085cb6 | 0
+Catapult Master | 02da2145-0edb-44be-8622-360182a8c25a | 0
+Catapult Squad | f1ff7a67-1add-4de1-bc25-62f63626c43a | 0
+Catti-brie of Mithral Hall | f44ffa35-bd88-4996-8b20-46329565df9b | 0
+Caustic Caterpillar | 45d35128-76e6-43f9-8d23-41f7506c3a71 | 0
+Cautery Sliver | grant:cautery-sliver/sacrifice-deal-1 | 0
+Celestial Sword | 8f64c3d4-8ed6-43be-9583-33de4b7761fa | 0
+Centaur Archer | d48eb6ee-d4ca-4bc7-8d7b-0e6261b88ae5 | 0
+Cephalid Pathmage | c5c5f3f4-42e3-4d60-b6b1-8411ac51ce4e | 0
+Cephalid Snitch | 15093579-8258-41d2-9738-aaa7e3824c40 | 0
+Ceta Disciple | 1f085c2d-bd1b-4889-882f-367e0e970f44 | 0
+Chainbreaker | 02765930-e15e-4cc1-ac0d-040334a9c5bc | 0
+Chainer, Dementia Master | cb905eb0-bb20-41c0-9695-0f5c71972561 | 0
+Chainflinger | cfaf4871-2157-495d-bca8-d169bd1f7ae3 | 0
+Chainflinger | cfaf4871-2157-495d-bca8-d169bd1f7ae3 | 1
+Chainwhip Cyclops | a0324f33-3f25-4374-affa-c7b5b54bc8d7 | 0
+Chakram Slinger | 5a2568fd-4c22-413e-87e2-a384002ded38 | 0
+Chamber Sentry | 65f8e726-be50-49ee-96fc-d3a2080d7b8c | 0
+Champion of Stray Souls | 4edbaac4-dcb3-40b4-abd7-ff2683bd366d | 0
+Chandler | 520abf49-7631-4e7f-889e-547ccc8c3b95 | 0
+Chandra's Magmutt | a2c4537e-70a6-416d-9e8b-f549ad535147 | 0
+Chandra, Fire of Kaladesh | 6f6b8e14-c247-4dfd-8b39-38c7a5f2f354 | 0
+Child of Thorns | f94002a1-582f-4b9d-a4f7-dae816f21c1d | 0
+Chilling Chronicle | b32253d6-5f00-40a8-a7e5-dc4655cd288c#1 | 0
+Chrome Companion | 1ac6fabb-71db-442f-8c14-ba9e659f906c | 0
+Chrome Dome | 3dc71e16-b935-4ad7-b3f7-945ac2c179a7 | 0
+Chulane, Teller of Tales | ebf7ce9b-9e5e-4557-9e28-76556997f0ee | 0
+Cid, Freeflier Pilot | d3bdfb25-dfb2-4df4-b502-ef0909a39f86 | 0
+Cinder Pyromancer | 47bfee3e-34b4-4b89-aaf8-f74e0c3d3c62 | 0
+Cinder Seer | 64b63797-9db0-41fa-b2eb-fbf51de0e337 | 0
+Cinder Shade | 9e120284-0fcc-432c-9471-9106eab71025 | 1
+Citizen's Crowbar | grant:citizens-crowbar/destroy | 0
+Civic Guildmage | 6e93cb9a-44c8-49fb-b6a7-bfdf7bd725fe | 0
+Civic Guildmage | 6e93cb9a-44c8-49fb-b6a7-bfdf7bd725fe | 1
+Clan Guildmage | 838eeca8-02f9-44fa-8170-1426622adf30 | 0
+Clock of Omens | 5d0f4665-aa10-4251-b590-129b59274fb3 | 0
+Coalborn Entity | 49f1dd11-aa10-442d-aaca-dd94d1ca108a | 0
+Coastal Wizard | d2a29bbf-bfcd-4e4e-8c0b-95a15b58a612 | 0
+Codex Shredder | ef7b11ab-24e7-4e7c-91a7-920bade6e60b | 1
+Coffin Queen | c19ec6aa-aadd-4767-b695-384fd07b4ded | 0
+Cogmentor | 5e2ad0e1-d422-4603-9d43-627ed8a34a0f | 0
+Cogwork Archivist | 60674ef7-f8e2-41e8-bab3-0100cfc9fbe9 | 0
+Cogwork Assembler | 01cebebb-050c-4b69-8a13-c569183a3cc3 | 0
+Companion of the Trials | 3aa654cb-c0a0-48e7-901a-c690120b1510 | 0
+Confession Dial | 6316158c-2f66-4dc4-b78c-c6ff7c39bb77 | 0
+Conqueror's Foothold | 88b18901-50cd-461c-b1bc-be900210be8e#1 | 2
+Consulate Turret | 14d71432-c2e6-4c81-92ef-cf98e1fcf5f8 | 1
+Contested Cliffs | b891a683-2ebc-4e9c-b402-5dd9c1b42b69 | 0
+Contortionist Otter Storm | grant:contortionist-otter-storm/tap-haste | 0
+Conversion Chamber | 46af64c9-2ab5-4e63-98db-cfb885a96109 | 0
+Convulsing Licid | 893c88cb-72ba-4f54-809c-bfac4d6efb74 | 0
+Coral Reef | 37a40a53-2668-4521-a786-c5747eedeeb2 | 1
+Coralhelm Guide | 979e670e-bbd8-4595-8d9d-ad1c0bc422e3 | 0
+Coretapper | 66e37011-f3d2-41ed-8e09-7bba9464e8c3 | 0
+Coretapper | 66e37011-f3d2-41ed-8e09-7bba9464e8c3 | 1
+Corpse Hauler | c2ba1c3b-08c7-4835-81f4-2f98843fb7b8 | 0
+Corrupting Licid | 503ddd47-4b0c-4a2a-b77a-fb321044b438 | 0
+Corsairs of Umbar | edc74fb9-a368-4f73-8147-f318a32a3d06 | 0
+Courtly Provocateur | 3752277a-5b3c-4902-90a1-63acdac66dc9 | 0
+Courtly Provocateur | 3752277a-5b3c-4902-90a1-63acdac66dc9 | 1
+Crackling Club | 876affb5-155d-4268-9e46-4437a9fbccc7 | 0
+Crackling Triton | 8a327626-ce42-4ef8-8869-3468960c671e | 0
+Crafty Pathmage | c4020178-71d9-4363-a0bd-b9a7eecd5d02 | 0
+Cranial Archive | 260f95c5-4058-4627-981f-98b9eafc2265 | 0
+Cranial Plating | 75564721-e4e9-463a-b49e-f0c7cd6f53a7 | 0
+Crater Elemental | 8ea607cd-c14b-4bb1-aba1-c5cdc397a825 | 0
+Crenellated Wall | ca9e41e8-7830-4721-b131-07d0b60297ad | 0
+Crimson Hellkite | 37a1f340-10d5-407e-bf2b-cbbbb6cab985 | 0
+Crimson Mage | d7bf23c4-172a-42fd-b826-3b074a588610 | 0
+Crimson Manticore | 35d4e500-28c8-44c9-990f-3aa25ed5dd14 | 0
+Crossroads Consecrator | a4f41c7b-b4ae-46cd-9fdc-8b8e6c29a62d | 0
+Crown of Doom | fed77e0a-a4a6-4409-9cab-bf0fc2cd9f9b | 0
+Crown of Empires | b1298ce8-b318-4d5b-83f2-e274726dfca5 | 0
+Crown of the Ages | 0b772ef2-b760-400b-8e5b-f4b98e6c935d | 0
+Cruel Sadist | 9fceca3c-fc10-4e46-a727-122aafcef349 | 1
+Crystal Shard | cd8ccb10-a2c8-4a84-aa41-6ce6018f9bb7 | 0
+Crystal Shard | cd8ccb10-a2c8-4a84-aa41-6ce6018f9bb7 | 1
+Cult Guildmage | c65f8949-5e37-4929-994a-ec037814bf63 | 1
+Cunning Sparkmage | ab4a25d8-e1d0-454e-9d06-f7960a0352bc | 0
+Cuombajj Witches | 638eeb16-9e0e-4cc6-b97e-8ff0df81ca58 | 0
+Cursecatcher | a59a23f2-158f-4dea-8593-75fe7b31b726 | 0
+Cursecloth Wrappings | d9c4996a-35eb-4d38-9680-57d9d039ed82 | 0
+Cursed Firebreathing Yogurt | grant:cursed-firebreathing-yogurt/tap-damage | 0
+Cursed Scroll | 514752ea-d453-41d4-97cf-b1dcdb4b4a08 | 0
+Cybernetic Specialist | 9fc49a69-f80c-478f-b237-66f155c0c09a | 0
+Cycle of Life | 5941374b-eeb8-4d0e-9367-f7f0f8b79739 | 0
+Cyclopean Snare | 6f5a86bf-caa7-48c9-a59f-b13fb483a9d4 | 0
+Cyclopean Titan | 31f59a3e-a040-451c-999e-1f60cb957c57 | 0
+D'Avenant Archer | 81bc4a5e-812f-4809-b6df-271c3c22f4fc | 0
+D'Avenant Healer | 91770dc7-3de3-458f-a240-6540455fe05f | 0
+D'Vana Tendi, Optimistic Ensign | 6bb42689-b169-43cb-b787-f0e348063cd6 | 0
+Daraja Griffin | daa0d720-cac1-487a-93e2-33e18f91f19b | 0
+Daring Apprentice | 863ad4b8-094b-46b3-b6cd-0640e1f01d6d | 0
+Dark Impostor | 96e25887-e556-423a-8a69-0cd148216f6a | 0
+Daru Stinger | 696bff10-4e46-48a7-b2af-13387b9d9da0 | 0
+Daughter of the Deep | 63e0f03f-16da-4c09-ad03-8945f660942d | 0
+Dauthi Cutthroat | 5fdde593-54cb-4186-974b-df4383f7efe2 | 0
+Dawn-Blessed Pennant | 311eef28-21e9-44fa-96df-d281f0a9ba34 | 0
+Dawnglare Invoker | 0d603aef-2b92-43fb-81ba-f89953a198df | 0
+Dawnhand Dissident | 2cabf7a4-17af-45c7-b314-a84f5dc0d070 | 1
+Dawnray Archer | 19055292-1a79-413e-8056-7d4aec9839ed | 0
+Daybreak Ranger | 280624aa-5f9a-48fd-85ea-815c96c747b3 | 0
+Deadapult | 5e0fea29-0fd5-4535-b1df-cd66e50662cc | 0
+Deadlock Trap | 726c911d-6543-4400-a8fa-b8a5c9f0c15d | 0
+Death Cultist | edbde032-4432-4610-83a2-a52f6ce199e1 | 0
+Death-Mask Duplicant | 8bdaa661-861b-4f91-83ea-467e34e11cc3 | 0
+Deathbringer Thoctar | 2500a811-2435-4915-ac83-9bfe2887621a | 0
+Deathgrip | 20ae75a7-14ca-4366-af0a-3f3f02159f3f | 0
+Deathrite Shaman | 22f1a4a4-c423-4d1c-8775-0ed604a9fa51 | 0
+Deathrite Shaman | 22f1a4a4-c423-4d1c-8775-0ed604a9fa51 | 1
+Deathrite Shaman | 22f1a4a4-c423-4d1c-8775-0ed604a9fa51 | 2
+Decoction Module | 1daba4f6-2a7d-426a-97d1-0298a7100c45 | 0
+Deconstruction Hammer | grant:deconstruction-hammer/destroy | 0
+Deepwood Elder | ffb62e4a-802d-4f1e-b92e-ec0919baafd5 | 0
+Dega Disciple | c6c53277-daad-4aa3-b29a-11378d550651 | 0
+Dega Disciple | c6c53277-daad-4aa3-b29a-11378d550651 | 1
+Delif's Cone | 8af33199-d3ad-44fe-8ee0-abbe36a2278b | 0
+Delif's Cube | 3106ba15-08d7-474c-a384-6848b713ba8d | 0
+Deluge of the Dead | a3c1af66-63c8-41ec-a401-a3da1131dc67#1 | 0
+Dementia Bat | 95c76175-e3a6-4bf4-a8da-d1179851efe5 | 0
+Demolition Field | 93953926-a644-49bb-9b5a-4c8f19114c7e | 0
+Demon of Dark Schemes | 2b2f2abd-6c0f-49a5-a44b-f366614c944d | 0
+Departed Deckhand | a620a765-97ba-4687-acfd-4dec7da75d9f | 0
+Deranged Outcast | 115f1397-fa24-4412-80b7-e2a6ddedcd4c | 0
+Desert | 195107ad-879d-4b02-a44a-a3ba70fedf88 | 0
+Deserted Temple | 9f12bf9a-6e1a-4377-b4af-e8cabd3ee58a | 0
+Deserter's Disciple | 73ca3132-d849-4cf9-beba-75ba09789332 | 0
+Deserter's Quarters | aa8e0e77-4bbe-42d3-a3db-034fd114f9d7 | 0
+Desiccated Naga | ab172e3e-e71e-4627-9b9a-a9295b891533 | 0
+Despotic Scepter | 34a85d7f-d4ea-4a0f-aa4c-bf0b0f4987bf | 0
+Detainment Spell | b46526af-6b88-42c4-b317-4b499f151ff0 | 0
+Devout Witness | 83647f5b-2b0f-4f9d-83c5-75c52460f35b | 0
+Diaochan, Artful Beauty | bf20bc37-3205-45af-a3be-05d6835c0d87 | 0
+Dimensional Infiltrator | b93732e4-7aeb-4c37-a415-2b0ff46e2056 | 0
+Dimir Doppelganger | 1916f120-4418-404a-aed5-b95ebf60d3a3 | 0
+Dimir Doppelganger | grant:dimir-doppelganger/this-ability | 0
+Diplomatic Escort | 55cc14d0-11ed-444d-884a-cfb692ba632b | 0
+Discerning Financier | 734a5186-caa6-4811-b6d7-91b7b32fc403 | 0
+Disciple of Tevesh Szat | 3a09c951-9861-4e95-acf1-5ce1a3778493 | 0
+Disciple of Tevesh Szat | 3a09c951-9861-4e95-acf1-5ce1a3778493 | 1
+Discordant Dirge | edd4741b-3ee6-421a-8bac-d60736755356 | 0
+Dismissive Pyromancer | f040310d-d6ac-4d77-9f76-ca325eddf306 | 1
+Disruptive Pitmage | c7a60f81-f7cb-4fd7-b422-963290964069 | 0
+Disruptive Student | 74315869-46e3-43a2-abc0-d86d0a70d343 | 0
+Disruptor Pistol | bb8c2c0f-fc63-40c6-98c6-691e42b3b8c9 | 0
+Distinguished Conjurer | 6df57d67-2fd9-4e7a-b67b-f361fc30e496 | 0
+Distorting Lens | 9c9579c5-7edf-41ca-8595-713ca9245576 | 0
+District Mascot | 5fa7cf3a-2a4d-4dd7-890b-49c497570b16 | 0
+Dive Bomber | 9c121cc4-1ef4-4b8c-bcb1-d3f56f576d84 | 0
+Divebomber Griffin | 11e84e48-0f18-41b6-9f2a-30c64aecf9a7 | 0
+Diversion Unit | 4d739edc-4e02-4b35-a2a0-e9685c6e2889 | 0
+Dizzying Gaze | e04f46d9-43e7-45ef-b59c-1810f30bec72 | 0
+Djinn of Infinite Deceits | f9de4cea-27c4-4343-8a7a-09b8f346c3b5 | 0
+Do Walk Probe | test-4012-do-walk-probe | 0
+Do Walk Probe | test-4012-do-walk-probe | 3
+Dogged Hunter | cf5b3249-619f-48f5-8885-00fd41d24825 | 0
+Dominating Licid | ae2804c6-fb38-4845-ae21-7f41a766cbba | 0
+Doomed Necromancer | 155422a0-a0cd-4399-8ed9-fa68ac2c80a6 | 0
+Doorman | 01ea2130-e212-4532-b68b-2f940d53ef6e | 0
+Dour Port-Mage | cf58e309-00e8-438e-813e-2e1c1002db23 | 0
+Douse | 3bdc96d9-7272-4e38-b81a-ec928dd49eaa | 0
+Downdraft | c2508190-5aca-4511-adc8-2072cd228119 | 0
+Dowsing Shaman | c9cb34df-75b1-4dda-8f22-daadf59c5332 | 0
+Dr. Madison Li | 9c4ff8fe-7d69-42b9-bad1-9e2c8a3e29f1 | 2
+Drafna, Founder of Lat-Nam | ed2e8718-4b20-4310-96ce-05a29a24ef32 | 0
+Drafna, Founder of Lat-Nam | ed2e8718-4b20-4310-96ce-05a29a24ef32 | 1
+Dragon Mask | fce29dd8-23b1-465c-a977-526f716dc8f6 | 0
+Dragon-Cursed Halls | 5be7a4d5-33b7-464b-8851-d4ad35302e62 | 0
+Dragonspark Reactor | a8acb0b0-7265-42f6-8143-62d0c02d5a28 | 0
+Drakestown Forgotten | b3c8d9ef-4ffb-482b-8859-486e7dc4621e | 0
+Dralnu, Lich Lord | 35ab189a-adc8-48d6-82d2-53eb56a4d5e4 | 0
+Drana, Kalastria Bloodchief | 67391f99-739a-490a-ba16-7fa1d758ec34 | 0
+Draugr Recruiter | f854ea0d-aae3-4b6a-9767-6ac1788f2190 | 0
+Dread Defiler | ebdd0027-3340-459e-a598-dd416e76744f | 0
+Dream Thrush | 111f3f1c-4387-4e61-8bff-6ebe3b7b9d9f | 0
+Dreams of the Dead | 3b6cf935-3b99-4371-a797-6f40b89adeeb | 0
+Dreamwinder | eb70d548-9769-4569-ae79-cddc0e623aef | 0
+Dropkick Bomber | c394d4b6-cfb8-4639-90cb-a322a25c0a2f | 0
+Drowner of Secrets | a5ce3fb6-9c70-4433-a079-467c911bfd4d | 0
+Drunau Corpse Trawler | 870ca989-0e72-4e74-9570-57e129298f2e | 0
+Dual Casting | grant:dual-casting/copy | 0
+Duct Crawler | d47a7aa5-3b64-4ff8-bb10-e46a34d1993c | 0
+Duskborne Skymarcher | f7ff0046-8365-4ea4-9872-583d140f7b3f | 0
+Duskmantle Guildmage | ec44ca05-6b10-4be2-b4df-967535967fce | 1
+Duskwielder | b9227f38-7db7-4ea1-9482-94e5de3984fe | 0
+Dust Bowl | d3df7128-31dd-4d71-90be-87e2e9ff51b4 | 0
+Dutiful Knowledge Seeker | b58a70e2-3609-441a-993a-dccb9a2cf242 | 0
+Dwarven Armorer | 5bbd27b1-0afd-4d98-a73c-c348c8f08625 | 0
+Dwarven Blastminer | b373e978-c58b-465a-b68a-9d4acec9dce0 | 0
+Dwarven Miner | 0935377b-384f-4e4c-9fbb-8d2a7d5dc280 | 0
+Dwarven Nomad | db130ff4-7525-421f-b7e7-200921ecbdec | 0
+Dwarven Scorcher | a896cedb-f10a-48ac-82e7-6ae1e8b5a439 | 0
+Dwarven Thaumaturgist | 019d0013-52fd-4261-9cc8-7efcee5a4616 | 0
+Dwarven Warriors | cfc553cd-3b4c-47a9-bffb-e5790befb32c | 0
+Dwarven Weaponsmith | a3541870-3dc9-4571-be98-c0a2b6c468fb | 0
+Dynavolt Tower | 59f56dd9-cc82-4f0d-a522-0d8ed274fa40 | 0
+Eardrum Rattler | 25151d18-8e73-4b0d-a8d2-e5fa291e5729 | 0
+Earthcraft | 50aa7aff-1f01-4224-9a83-01f74d703ec2 | 0
+Earthen Ally | 913bca28-faf9-42e6-a8c0-469cd9bc0208 | 0
+Eastern Paladin | b445482a-9422-41c7-bedb-3b9f500d2f27 | 0
+Eater of Hope | 3055381a-fb6b-47a3-8e77-a44768808e27 | 1
+Eater of the Dead | 3c414ace-fd04-4fac-9379-24f5910f20e4 | 0
+Echo Mage | grant:echo-mage/copy-once | 0
+Echo Mage | grant:echo-mage/copy-twice | 0
+Echo, Perceptive Prodigy | 1091c83a-a4b9-457f-a69a-9a44a7e10759 | 0
+Edgewall Inn | 4dfd33e8-7e30-493b-8564-f7df5f0257aa | 0
+Edifice of Authority | 7c16707e-24da-4a7e-9d24-d3731987f675 | 0
+Edifice of Authority | 7c16707e-24da-4a7e-9d24-d3731987f675 | 1
+Eerie Soultender | a3e4d14b-818a-4a4b-8462-1de9ad844941 | 0
+Eiganjo, Seat of the Empire | 7edb3d15-4f70-4ebe-8c5e-caf6a225076d | 0
+Elaborate Firecannon | 6e61ae7b-f2e8-421c-870b-a48c08d07503 | 0
+Elder Druid | a440a4f7-843f-4186-8ca9-df99f6aa321e | 0
+Elder of Laurels | 0431b67e-ce09-4009-ba5b-9fd41e6f1df4 | 0
+Electric Seaweed | a4374baa-a846-4b34-afbf-6bb7feb4648c | 0
+Elemental Augury | 42cffe5d-6e6b-4ac4-b539-36a7b3bc9a65 | 0
+Elemental Time Flamingo | grant:elemental-time-flamingo/exile-cast-from-graveyard | 0
+Elf Replica | 2dda5011-aaa1-48d0-afa8-76998278ab75 | 0
+Elite Archers | 2230ec18-4dcf-435e-b495-1905cb94e8b8 | 0
+Elite Headhunter | fad0118b-d046-4ee7-87d9-e6799f70a7a8 | 0
+Elven Fortress | 29f34e18-2102-4ded-912f-4ac3e9e6744c | 0
+Elven Palisade | 0fb94fa4-2aff-4636-ac1b-ed39dc9451a6 | 0
+Elvenking's Harper | 7d070a95-49ea-4aea-b512-dbb0006a00ee | 0
+Elvish Hexhunter | f8f450c1-f405-4ccc-aef3-f0186d1f5056 | 0
+Elvish Vatkeeper | b881d61c-d7cf-49af-bed7-3bc657ea1208 | 0
+Embalmer's Tools | 5bb4ee32-11c6-4ed4-a071-c3cf48070fff | 0
+Ember Hauler | 7d313958-49ca-4592-97c7-20f12c8468a8 | 0
+Embereth Veteran | 2c232056-9dd6-4a78-be08-3bff19daa88d | 0
+Embermage Goblin | f6e75db5-b119-4401-942c-bbaeeb694761 | 0
+Emberwilde Augur | 39bf60b2-eeee-48f3-b7b0-6cc2e038afb1 | 0
+Embrose, Dean of Shadow | b0907441-30fe-436a-b29c-585b57eabfc3#1 | 0
+Emiel the Blessed | b11c250c-f191-4c52-ba02-a9176f163447 | 0
+Emissary of Grudges | b415684e-40f0-43c1-b8d5-1a90b75c5a47 | 0
+Empress Galina | ea2614bc-00ad-4859-98f5-689f33357fe6 | 0
+Emrakul, the Exigent Doom | 4421ab7d-6d9b-4edd-b5a0-53a8ed84da6f | 0
+Emry, Lurker of the Loch | da3e7d3d-2ca0-40c3-9602-fca37c92f507 | 0
+Encroaching Wastes | 43144f06-079b-4515-a03a-01ea3e90d586 | 0
+Endbringer | db1ea6e0-4076-49dd-92f7-7e6d7eb65a27 | 0
+Endless Sands | c4033d97-769f-4811-8b11-f85b8817b7a2 | 0
+Enigma Eidolon | 4489a526-0e07-4d37-9e83-628f7eb256c6 | 0
+Enraging Licid | 5ec9f317-887a-4e08-a165-e7cf15eb071d | 0
+Enslaved Dwarf | ff052137-2ffd-4399-8fdd-906f8e2041f8 | 0
+Entrancing Lyre | 9f70b907-586f-4c5d-bb7f-8aadf640ada9 | 0
+Entropic Eidolon | be5f788a-8a2e-447c-9e65-f9fc197ddfc9 | 0
+Epitaph Golem | e3483dd4-0118-4143-9b55-51078a6f274a | 0
+Erebos, Bleak-Hearted | a5690dc9-f12e-4ecc-b528-f2f83c79c3c8 | 0
+Errant, Street Artist | 23e6df25-90db-42a4-8658-e592e67be15e | 0
+Erratic Portal | 4a85cd7e-625b-4043-b7f1-999def26eb36 | 0
+Ersatz Gnomes | ea016b84-7f77-42e7-bd14-2e62a1e35f3b | 0
+Ersatz Gnomes | ea016b84-7f77-42e7-bd14-2e62a1e35f3b | 1
+Ertai, Wizard Adept | f2902dfd-888f-4b02-b8ad-1056f0059fc3 | 0
+Escape Tunnel | 0056fc91-4398-471c-b561-7ff99750ac8a | 1
+Essence Depleter | 19ea37cc-e715-4a3c-87f3-5ed9d44f42d9 | 0
+Etched Monstrosity | d0dd582a-ac35-4a46-beca-6304fdd2d358 | 0
+Etched Oracle | 7ecfa47e-1165-46a6-884c-290b1c14d020 | 0
+Eternal Acrobat Toast | grant:eternal-acrobat-toast/tap-untap | 0
+Ethereal Usher | 3ad6e495-d0e6-4b07-8f91-fe057e173975 | 0
+Everything Pizza | aa481983-8f1a-4519-9371-5e7edcd3274f | 0
+Excavator | 2d5ebcd7-07c2-412e-b0d9-54e3a88895fd | 0
+Exorcist | 2a1ca3e2-e1d1-4525-a07e-13d5ba1ac431 | 0
+Expendable Troops | 70ebd18a-c878-4a93-b7c4-3f7a2aa65f5e | 0
+Explosive Apparatus | ab8301da-f9f7-4d90-afae-bd7e60834c22 | 0
+Extremis Elite | b058ee2e-ddb9-4f49-bbe0-16b72d54d4da | 0
+Falkenrath Exterminator | fd5fc69e-1bba-4f39-88c1-5966fa941f32 | 0
+Fall of Cair Andros | 33c0a8c0-d1d9-4b03-869d-65dab8ace3df | 0
+Fallen Ferromancer | 22446354-e5c3-4f19-9731-79a4562639d1 | 0
+Fanatical Firebrand | d36e11f1-6ab3-4273-8114-a8fbbe21c1c3 | 0
+Fang Skulkin | 54bed864-fe2e-4359-b0ac-c27a2c225487 | 0
+Farid, Enterprising Salvager | 83cb9ab7-6a8f-40b5-b076-6fa669ff15f2 | 1
+Fatestitcher | 55765934-07be-4f03-a2e8-8292c0b601ae | 0
+Fearsome Temper | grant:fearsome-temper/cant-block-this | 0
+Feather token | token:feather | 0
+Feldon of the Third Path | be094704-5232-4b10-beeb-aa9bbfae063d | 0
+Felidar Umbra | 278574f6-e083-461b-8bac-52ed51f0cf63 | 0
+Fell Shepherd | 5fd78088-53db-453b-90a3-b8426b0a8269 | 0
+Femeref Archers | b5867796-5898-4a75-a75a-c802407ab338 | 0
+Feral Appetite | adf731a1-fc4d-4260-bb85-535edb1d82e9 | 0
+Fertilid | 21f1c6d7-8289-44b2-b88f-c09e202be200 | 0
+Fervent Paincaster | 1d569df1-23cf-4e01-8ef9-a1a8b815f11e | 0
+Fervent Paincaster | 1d569df1-23cf-4e01-8ef9-a1a8b815f11e | 1
+Field of Ruin | f825c98f-a327-440b-8c0d-ebe02e23bfb7 | 0
+Fiery Bombardment | 85842fa9-e7e8-4380-9034-c93a5497d3d8 | 0
+Fifty Feet of Rope | 66aa6905-86f9-4800-988d-ffebafd4a9dc | 0
+Fifty Feet of Rope | 66aa6905-86f9-4800-988d-ffebafd4a9dc | 1
+Figure of Destiny Avatar | 4920fd37-35d5-4e31-a6b8-3fb7492aaa38 | 0
+Filigree Sages | d6e78c6a-7555-4818-8054-1cdc0fca92e6 | 0
+Fire Bowman | 3f23d7d3-28c6-4388-afb5-8f101b973083 | 0
+Fire Nation Palace | f2000fb8-39c6-4ad6-a020-5245faaa1eba | 0
+Fire Nation Turret | 2ce2a091-95b6-45e5-9097-77fea411162e | 1
+Fire Whip | 9d4372f0-eedf-4897-9f03-f96fb14ac4a6 | 0
+Fire Whip | grant:fire-whip/ping | 0
+Fireforger's Puzzleknot | 0de18ba2-84a7-4e07-84b2-771761d77aaf | 0
+Firefright Mage | 9a0bb238-f832-4b37-97ae-520899798e7a | 0
+Firemind's Research | edac6c23-cff5-4ee2-9227-756b1dc6ab0c | 1
+Fireslinger | 0e5a5cee-d068-42cf-bf58-8e1360720be0 | 0
+Firewake Sliver | grant:firewake-sliver/pump | 0
+Five-Alarm Fire | b1e5c507-d110-4f9e-a58a-939f9961e464 | 0
+Flame Elemental | 975226a4-2d03-4993-9337-cfd6595011bd | 0
+Flame Fusillade | grant:flame-fusillade/ping | 0
+Flamecast Wheel | 58f70225-17b5-4aa6-a62a-89c57e31ecc1 | 0
+Flamekin Spitfire | b6f2bec3-cbff-40a5-a2ed-ec078f9fabf5 | 0
+Flamekin Village | 34a1eb04-08f6-49d8-a1d1-b987a76bd8b1 | 0
+Flamewright | 0c73f566-3b8a-4d57-b7a9-7437b6f1f66d | 1
+Flanking Licid | 36596e3b-786c-40b7-94e7-333513e393ac | 0
+Fledgling Mawcor | 195f4bda-a5b9-4ac7-aa32-9ae5e5b0d374 | 0
+Fleet Captain Christopher Pike | e0a9a7a2-c996-4e3e-817d-9283be690c39 | 0
+Fleet Captain Christopher Pike | e0a9a7a2-c996-4e3e-817d-9283be690c39 | 1
+Flight Spellbomb | 9f679093-86a0-4211-8491-de1f6d81c483 | 0
+Floating Shield | 332716fb-cc1c-4a6f-b7d4-bd7f13cfa438 | 0
+Floodbringer | 6c8bba8b-44de-4bbf-bf6a-3045e7313995 | 0
+Floodchaser | 1bf97485-191b-466c-9590-3449466b348c | 0
+Floral Evoker | 4da17e9e-df3e-4c46-a0cf-baafbe67186f | 0
+Flowstone Armor | 81f44bac-d28c-4dc1-922c-f4ebda817276 | 0
+Flowstone Channeler | 91818ad0-b22a-423c-bed6-a285f2f8c9d4 | 0
+Flowstone Overseer | 89a3a6a3-e5f9-4e28-8372-99219db3f976 | 0
+Flowstone Salamander | a0e40eb1-a909-405b-8fb4-3759df8edf7f | 0
+Fodder Tosser | feb34b5a-d51e-42d7-90c6-c5c84ff00c4e | 0
+Font of Ire | 88d4c611-3211-41b2-8453-6210f8394a0c | 0
+Food Fight | grant:food-fight/sacrifice-for-damage | 0
+Footfall Crater | grant:footfall-crater/trample-and-haste | 0
+Forcemage Advocate | c8c5cd28-4f27-424d-92bc-e7d6f15a5f9f | 0
+Forensic Researcher | 75e7f7c7-fa98-497b-bf5e-8f74571e190c | 0
+Forerunner of Slaughter | 1c3b5d50-6b5c-49a3-b64b-5bee51d22725 | 0
+Forge of Heroes | 77807103-bcd5-479f-bedd-f5d97aa6d3d2 | 0
+Forgestoker Dragon | 53de1e6f-9471-4cdc-ac67-66d47da4d7eb | 0
+Formidable Speaker | 5bd06f9e-9a42-455d-ad26-24bc04e51c7c | 0
+Foul Presence | grant:foul-presence/tap-shrink | 0
+Freewind Equenaut | grant:freewind-equenaut/ping-a-combatant | 0
+Frenzied Trapbreaker | 9545f126-062f-4410-a362-e16255a128d6#1 | 0
+Frontline Medic | 36a3c910-95b8-45a2-9f84-5681336d868c | 0
+Frostling | 6f6ac768-4c97-44db-933a-f2d442e7f665 | 0
+Frostwielder | f895ec2e-7481-4280-a5c0-38b58c440faf | 0
+Fruitcake Elemental | 2fa739c6-c1c4-4e08-bbe3-43bfee94d0c3 | 0
+Fugitive Droid | c04d4fd4-e5aa-431d-824b-8bc94245f103 | 0
+Fulminator Mage | bd4c46a3-b723-4b35-9061-9a1dee7cc9d8 | 0
+Fungal Bloom | fa76ee16-ff48-418b-819a-69f1139b36f3 | 0
+Furnace Brood | cc87a268-253b-4377-bdc5-474940de8878 | 0
+Furnace Strider | 85488433-3c23-4a29-b063-53dba71f26c4 | 0
+Furystoke Giant | grant:furystoke-giant/tap-two-damage | 0
+Fylamarid | c5829bff-9687-42b2-8bba-1f036e592cdd | 0
+Fyndhorn Brownie | 6d1f8073-4da2-4abc-abb4-2053c4a40bbf | 0
+Gaea's Liege | 8d134a60-e1e5-4163-8bdc-36af91567185 | 0
+Galvanic Key | d8a552ca-2c7b-410e-bd7e-1bb81465277a | 0
+Geistblast | 10891656-070f-49f4-80e0-78061b773f17 | 0
+Geistflame Reservoir | 143714b8-30ae-42c2-84d9-e58aed7dff5b | 0
+Gelatinous Cube | 3c2e2e69-cd44-458f-a5b0-8591baa24e65 | 0
+Gelectrode | 8039df5c-b26b-4277-8226-4c08a5a69fbb | 0
+General Jarkeld | 64df77f6-4f7e-442a-971c-8ad3f7d1c979 | 0
+General's Enforcer | 8e953251-aa5c-4aa3-8e69-1ff1f609f3ff | 0
+Geth, Lord of the Vault | d2310103-ec84-49df-bb12-0f0f175ee801 | 0
+Ghirapur Aether Grid | 05d75b10-4f20-4083-af27-f85c6e207fd0 | 0
+Ghired, Mirror of the Wilds | grant:ghired-mirror-of-the-wilds/copy-a-new-token | 0
+Ghitu Fire-Eater | 3e792338-4a21-4a06-ad94-39931118e06c | 0
+Ghitu War Cry | 0439df39-0324-4110-b3f4-4a32393021de | 0
+Ghor-Clan Rampager | ec7a9e7f-742b-4344-983e-73372c6a1760 | 0
+Ghost Quarter | 2ec4288e-34c6-4831-a2c0-ba1ca1d9d1dc | 0
+Ghost Warden | 66bd5999-742a-43e0-827c-ecb8ec7db242 | 0
+Ghost-Lit Nourisher | acaed013-2e74-47e3-a687-084388b37a7b | 0
+Ghost-Lit Nourisher | acaed013-2e74-47e3-a687-084388b37a7b | 1
+Ghosts of the Damned | 1b3bbd3c-f5ef-4940-82a2-d36f4d148b9a | 0
+Giant Oyster | 062b4d84-5ba3-417b-b8e1-65afce7b05e3 | 0
+Giant's Boulder | 80433c2c-5196-42e0-b9fa-d7b12783f5fd | 0
+Gideon's Company | 083dcc19-3357-48e4-94e8-8da5bbfba210 | 0
+Gideon's Memorial | c8f08704-7330-4fa9-b456-2e96aa252a2c | 0
+Gilder Bairn | a4441c7d-e22a-4e19-8365-34d52da9fe86 | 0
+Gix | 2bf0d278-4678-4c6b-b447-d4b025f9b27a | 0
+Gix, Yawgmoth Praetor | 928d977e-cff0-4e0e-83bb-16d73a754f35 | 0
+Glamorous Outlaw | cd4f7912-81c0-44dd-87c2-a98e955fe5a8 | 0
+Gleaming Splendor | c01aeaa5-1d3b-4493-9575-30175dcd780d | 0
+Glen Elendra Archmage | 5f3f68b5-8c6a-4181-bb8a-9c73967d198a | 0
+Gliding Licid | a07b8619-224d-46d0-a17a-38d04aba574e | 0
+Glissa Sunseeker | bf4b9330-72df-426f-820c-77e37f7e9130 | 0
+Glóin, Dwarf Emissary | 29375a7a-af4e-46aa-8d1c-e8d22d3c0ea7 | 0
+Gnarled Effigy | 5fa3cc1a-09ee-4152-8c50-ea719510fc20 | 0
+Go-Shintai of Life's Origin | 6dbcd542-ddb0-434e-b8ee-3e31e1a8b051 | 0
+Goblin Artillery | 06db7444-0225-48c8-ab04-d69ff06e97b6 | 0
+Goblin Artisans | ec85a375-fe38-4b11-af0e-f2b466181dd7 | 0
+Goblin Bangchuckers | f2561cc9-3840-4bd7-ad8b-a85d35e47f71 | 0
+Goblin Bomb | 061e2ef6-ce8d-4319-b525-96b9c2824001 | 0
+Goblin Bombardment | edad60c6-80de-4033-af1b-a703ac332983 | 0
+Goblin Burrows | ad65bb8e-57de-49f3-ba7c-be62cf3fe3df | 0
+Goblin Charbelcher | c9b1557b-70b1-44f2-9fc2-7aa0b035b187 | 0
+Goblin Cratermaker | 1962d9b3-f057-4d2c-9c5b-386d9a66148a | 0
+Goblin Cratermaker | 1962d9b3-f057-4d2c-9c5b-386d9a66148a | 1
+Goblin Digging Team | 8408f2a1-e321-43f5-a7d1-1911eba9d706 | 0
+Goblin Engineer | c1d6cce8-085f-42cb-8b0c-b6fbbf88b16a | 0
+Goblin Festival | de21b90f-a268-46d6-b977-d5b0856176f3 | 0
+Goblin Firebomb | 2625fa9c-638c-46d3-966b-1166f440186f | 0
+Goblin Fireslinger | 396564be-3747-49dd-98dc-afb81a375f18 | 0
+Goblin Firestarter | 18279733-5568-427c-b0a2-044bca28f688 | 0
+Goblin Flectomancer | 7c3171da-7a95-4f8e-ba30-c31af21c1828 | 0
+Goblin Legionnaire | 582fdfbe-c5fe-45d0-b3ff-e66db5183725 | 0
+Goblin Lyre | 0709e9c8-dbe7-4806-ae75-d2e2d745d6a4 | 0
+Goblin Motivator | df67597f-42a8-4fa7-b426-d7db8b384445 | 0
+Goblin Polka Band | ca1bc31a-2cb1-4630-8513-a68816938c8a | 0
+Goblin Replica | 0c5a7772-8358-4549-a583-f54246869e20 | 0
+Goblin Rimerunner | 8505f9a6-a510-43f9-a96d-b840b353e144 | 0
+Goblin Sappers | 9e095761-cdae-4ab2-b2d3-099b0b39600a | 0
+Goblin Sappers | 9e095761-cdae-4ab2-b2d3-099b0b39600a | 1
+Goblin Sharpshooter | d81285b7-a718-411a-8be3-ecc0cfe0bcb0 | 0
+Goblin Skycutter | 34ee9883-ed7f-4c63-987f-96a5474c195d | 0
+Goblin Sledder | ae93292a-458a-441b-a7de-4b10f0d20cc0 | 0
+Goblin Smuggler | eae15f7d-1f6e-4dfc-afea-7698b93cd145 | 0
+Goblin Snowman | 38e9ad30-4bbf-4b58-8bb2-47520ce351a3 | 0
+Goblin Taskmaster | 64fddd5e-06e4-4d54-9ea6-0c9b82f3b153 | 0
+Goblin Test Pilot | 4760bb87-56e9-47eb-b5ec-6fa4dd19156e | 0
+Goblin Trashmaster | 0283bf5e-ddf2-4a4a-a7cf-d3e27eed7e7d | 0
+Goblin Tunneler | 1005bc16-8a6a-476a-a647-4ed40d2e96de | 0
+Goblin Welder | 9fc28e1f-f4ea-4bf8-9442-a36dba3b3b29 | 0
+Gogo, Master of Mimicry | 61586052-7d69-489c-84c4-0359228d131b | 0
+Goka the Unjust | 5b18d2fd-bc65-49a2-b812-c217f125571d#1 | 0
+Goldberry, River-Daughter | fca3545a-2956-49f9-8465-1c8937deb294 | 0
+Goldberry, River-Daughter | fca3545a-2956-49f9-8465-1c8937deb294 | 1
+Golden Guardian | 58afb897-4d57-4b53-a5c3-b532cb3d5180 | 0
+Golgari Guildmage | 46dad873-11f5-4269-8ec2-f126419fbd7d | 0
+Grand Architect | 7af1d7f9-058a-4ccb-96b7-fc391b615c09 | 0
+Grandmother Sengir | 4f92804f-a231-4406-9a16-f4e102517b06 | 0
+Granger Guildmage | 0230fdda-d916-457e-9dfd-61783fcf4652 | 0
+Granite Shard | db81c783-a622-41e1-9dd6-47fab1d76967 | 0
+Granite Shard | db81c783-a622-41e1-9dd6-47fab1d76967 | 1
+Grapeshot Catapult | 23f73983-0337-4464-8817-5f7596d65b38 | 0
+Grassland Crusader | b4cff81a-0c60-417d-acf9-2170ebdbea14 | 0
+Gravel Slinger | 0aab31b7-7196-4843-b4f1-c15e9e05dd86 | 0
+Gravespawn Sovereign | 4235c99b-50de-4190-8938-3ce5ec5c5248 | 0
+Gravewaker | 7ceec1c7-c1f9-4d47-a203-6ee98c5d30d2 | 0
+Grazing Kelpie | a2db1035-008e-4de3-b5e5-2a0de83082b2 | 0
+Greater Stone Spirit | b36c66d3-24ae-4291-8f8b-8716e354975e | 0
+Greenhilt Trainee | 1d7d340d-fe6f-4314-97ba-e0bf36a4ef6c | 0
+Greenside Watcher | a6297680-5d32-41e6-aaaf-b194e6be6b96 | 0
+Gremlin Mine | 33510024-b1ff-428a-8ccd-2ca2a332d53c | 0
+Gremlin Mine | 33510024-b1ff-428a-8ccd-2ca2a332d53c | 1
+Griffin Canyon | ba642c8b-9ade-4501-8393-672fd53d4955 | 0
+Grim Lavamancer | 37445e06-88a1-4e2e-a432-383736c9b977 | 0
+Grim Poppet | 43e0dbaf-3c81-47e2-b0c2-364f7ac7295f | 0
+Grixis Battlemage | 89838d28-6026-417d-9ec3-0081911291fb | 1
+Grixis Illusionist | c231698b-c584-4047-9668-5322e4b0065b | 0
+Groundskeeper | f2c19fba-9b06-461f-bb5e-e827ba41204d | 0
+Gruesome Slaughter | grant:gruesome-slaughter/tap-damage | 0
+Grusilda, Monster Masher | 33b61f1f-190f-4d34-acfb-6301f8baf636 | 0
+Gruul Guildmage | 75645b1f-0e12-4a05-b47f-0d2e2616c3ca | 0
+Guidelight Matrix | 98005890-d566-4a27-906f-625513171e85 | 1
+Guul Draz Assassin | grant:guul-draz-assassin/minus-four | 0
+Guul Draz Assassin | grant:guul-draz-assassin/minus-two | 0
+Gwafa Hazid, Profiteer | 7ba31f45-c178-4bac-ab7b-5ba4d050133c | 0
+Gwyndala, the Progeny | 852c38fe-8bfa-420b-b961-7b91af9b38d1 | 0
+Haakon, Stromgald Scourge Avatar | 3f8db031-27c8-4051-a221-3c7d20695ce6 | 0
+Haazda Exonerator | 6df2e8c9-d87e-4f0d-a3d3-b8eee5cdafd0 | 0
+Hagi Mob | c19aaf86-b098-4e7d-af50-9e02ae3cda55 | 0
+Hagra Sharpshooter | d2f59fa6-8e61-4a70-8044-196d7b26ec9e | 0
+Hair-Strung Koto | f7944c30-d226-4cb9-931d-6e9f2fe5cb42 | 0
+Hakim, Loreweaver | 43e99cba-a6e3-4abc-a92b-aaf5839c72d2 | 0
+Hall Monitor | 937a04c2-41be-4ff3-8992-6628a9ee9792 | 0
+Hall of Echoes | dc0a51d4-5b7e-4987-b1fe-349fd118a625 | 0
+Hall of Heliod's Generosity | 2fc070dc-f2f7-4648-8069-31d74790a39c | 0
+Hallowed Ground | ee8fd844-4551-4e44-9740-00d2e76eb337 | 0
+Halsin, Emerald Archdruid | 01ab3603-6c2f-4d65-9bb2-da95efdbe622 | 0
+Hana Kami | 7ac433a7-c107-46de-b36b-d7419c9ec565 | 0
+Hangman | 8e8479e2-c073-46bd-ad58-f19f7cfa1f49 | 0
+Hanna, Ship's Navigator | 3b008c71-e2a0-4f56-83d3-655c5dd58e0e | 0
+Hansk, Slayer Zealot | d818f863-17ee-4387-94bf-d7e6e8ab590c | 0
+Hapatra, the Desert Frost | ac0f161a-e5ec-4a95-9f37-305bdf1ac900 | 0
+Harpoon Sniper | 2856844d-f727-48aa-8387-cb6079afb40c | 0
+Harvester of Misery | a0d3bb63-2977-41b2-bcc3-2488e6696cb8 | 0
+Hatchet Bully | 860affd6-8f48-4630-b613-d147299b0355 | 0
+Hate Weaver | 2a41f61b-a419-4b79-a25f-2506eaf05f55 | 0
+Haunted Crossroads | e9aac98a-6fad-463e-89fa-3ad3a7c7f53a | 0
+Hauntwoods Shrieker | 09c275bd-8323-485e-81f6-aff1f99d0d03 | 0
+Haven of the Spirit Dragon | acc9c16a-5e72-43bd-87e1-56a16aa892f5 | 0
+Havengul Lich | 1fb02bad-0d1f-437f-a269-f51cc19b280f | 0
+Hawkeye, Avenging Archer | e90d6903-5415-4ddf-88c0-15ddd8614bde | 0
+Haystack | d64d69bd-1815-4647-90bc-767fad5c7da7 | 0
+Hazduhr the Abbot | 35844d8b-8f68-4248-b921-e766757a9e26 | 0
+Hazoret, Godseeker | 6c5d8599-75ca-4479-a02b-1b257b7aea57 | 0
+Healer's Headdress | bf689834-dcb7-4370-a986-bf542f88aba5 | 0
+Heart Wolf | 2f50c45f-058d-41fb-9965-08c2e0edc8ac | 0
+Heartfire Immolator | 1e414a4f-6e76-4cbe-9c69-d52852cd5bc0 | 0
+Hearth Kami | 2496424b-2312-40d9-acbf-e22272d90bad | 0
+Hearthcage Giant | 7e523d42-c7d8-47d1-8874-230920f03345 | 0
+Heartwood Giant | b7d7418d-222b-4ae0-b0d9-9ea71d6ad800 | 0
+Heavy Arbalest | grant:heavy-arbalest/ping | 0
+Heavy Ballista | b4219836-c802-49e2-9a66-f03ca8f13895 | 0
+Hecatomb | 0ec153ee-2a91-4196-9105-212dd1864aea | 0
+Heckling Fiends | 4b8fb8dc-f1c5-4994-8a58-4849e7e85539 | 0
+Heliophial | 6c3be36d-2461-4e38-9ab4-4394cd4996e7 | 0
+Hell's Caretaker Avatar | 1b035589-31eb-49a8-9677-692547091ba7 | 0
+Hell's Caretaker | 2f0d797e-d897-453d-92b6-a90e1a548dc5 | 0
+Helldozer | d0b17b41-bf8e-4ffd-9301-8db745b01112 | 0
+Hellhole Flailer | e13c1703-1184-4a8c-9310-f11e4e673597 | 0
+Helm of Chatzuk | 948e3bb7-8265-4e95-acd1-a0c4f22441df | 0
+Helm of Possession | 78f22413-4e61-4191-9d30-7b5d6538446e | 0
+Herald of Anguish | 97b559fe-b09d-4883-9509-c45ace2d8487 | 0
+Hermetic Study | grant:hermetic-study/tap-ping | 0
+Hexavus | ba48a1a6-a53f-4e7e-881a-472637a3a007 | 0
+Hexhaven Dueling Arena | 2cc075da-f79b-4050-84eb-2c1b9a30260c | 1
+Hidden Hideout | b639e1fe-d099-4cab-a0d0-a1b33c7f31dd | 0
+High Noon | 3c8cbf0f-0288-4b5e-bd4f-0f208670b6b5 | 0
+Hisoka, Minamo Sensei | b69701d6-8e46-4184-991b-9f5e95a5e16d | 0
+Hivis of the Scale | 797adc7e-03a9-4221-bdaf-4c46dcb95701 | 0
+Hobgoblin Bandit Lord | 43fea418-db6f-4953-89d1-6873b2ca41a8 | 0
+Hojo Grave Probe | test-professor-hojo-grave-probe | 0
+Hojo Pair Probe | test-professor-hojo-pair-probe | 0
+Hojo Probe | test-professor-hojo-probe | 0
+Holistic Wisdom | 7e108285-52da-473c-accd-d48e646a49c0 | 0
+Holy Justiciar | 9edcf49b-2767-48bd-8fbe-968527cbddf4 | 0
+Honored Heirloom | 4bf0427e-5e87-4d32-ad34-1d8946ab96fd | 0
+Hoof Skulkin | 7f60549f-7a0a-4009-a51a-d3f51214be11 | 0
+Hope Tender | 6f377da9-7d7b-4407-8846-75a12b4dd72d | 0
+Hope Tender | 6f377da9-7d7b-4407-8846-75a12b4dd72d | 1
+Hopeful Initiate | 317169b8-9014-48e6-862b-ca21b706846e | 0
+Horde of Notions | a7656948-4d7d-47f7-b8a1-fc9716155e37 | 0
+Horned Helm | 127b438d-e5c2-47ba-9554-d9d5af018d09 | 0
+Hostile Realm | grant:hostile-realm/cant-block | 0
+Hotfoot Gnome | 3efb64a4-04f6-4b78-be1c-5b6320c02a71 | 0
+Hoverstone Pilgrim | 64399663-2c1e-447e-a3ed-c49ebd9f2231 | 0
+Hua Tuo, Honored Physician | 00284955-0a1b-4939-9567-a7d34cbcee51 | 0
+Hunter of Eyeblights | 34d5f249-df46-49d1-a692-da2348fbc51e | 0
+Hurler Cyclops | fac57730-8fd8-4702-8b35-4ef0ed5fa41a | 0
+Hurr Jackal | d17f5afa-a884-4b99-aa9e-89ddb3d43b22 | 0
+Hydromorph Guardian | c426c2b0-82fa-4ea0-bbdb-3a40e60c495e | 0
+Hydromorph Gull | 124fea1b-c0e9-4e56-b026-82dddee0d36e | 0
+Hypervolt Grasp | grant:hypervolt-grasp/tap-ping-any-target | 0
+Icatian Javelineers | 26112ba7-2859-4af3-93c3-e62c31177216 | 0
+Ice Floe | cfaaead2-09e8-47cb-9e39-8570b8d8de86 | 0
+Icebind Pillar | 18050051-63f6-4091-bf67-7a0701a0791d | 0
+Icy Manipulator | 3608f1f7-8dc5-4dd1-ae91-c830e1de9529 | 0
+Ignis Scientia | 23320d55-80cb-4da3-a53c-8c75abdc8c8f | 0
+Ill-Gotten Inheritance | 84e8ca5e-730e-468b-943c-7c6358ade95c | 0
+Imagecrafter | 9a0c6b4d-b16a-4849-9106-047b009a99b3 | 0
+Immovable Rod | ec664e13-b7c4-4ca3-80d6-55a564d97937 | 0
+Implement of Combustion | f4bd26d5-4448-451f-9909-b6dea1551af7 | 0
+Impossible Man | 9be1d4b1-064d-4051-aafc-ca48def28e3b | 0
+Imskir Iron-Eater | 2494101a-2c6b-45d8-95fe-e62bf9a25130 | 0
+Inalla, Archmage Ritualist | 21bdba6e-3f9d-4ead-8212-0cbb0ce7f8cc | 0
+Inferno Fist | 0ccc75a0-1bc2-461f-ab6f-0f182328a863 | 0
+Infused Arrows | 942216f7-6803-4ab3-9239-463002590f6f | 0
+Ingenuity Engine | d1da2c33-2be4-4065-8e5c-613a069d2013 | 0
+Inherited Fiend | b33390dd-f2f8-4059-83a9-45c0edccd5e4#1 | 0
+Initiate of Blood | 5b18d2fd-bc65-49a2-b812-c217f125571d | 0
+Inquisitor Greyfax | 9439d6eb-4c10-451d-85c4-3752611c671c | 0
+Insidious Fungus | 0a8d0217-ff24-4177-b6be-707eb2b6b9e9 | 0
+Insidious Fungus | 0a8d0217-ff24-4177-b6be-707eb2b6b9e9 | 1
+Inspired Insurgent | 5863c67b-a47c-4466-8bd1-210ab26e0d3f | 0
+Ion Storm | 448e0cf2-c97c-4dc0-96ef-91f1eb75d97c | 0
+Ioreth of the Healing House | af6e4c3e-0276-4f72-9a70-25868fe8bba5 | 0
+Ioreth of the Healing House | af6e4c3e-0276-4f72-9a70-25868fe8bba5 | 1
+Iron Fist, Living Weapon | grant:iron-fist-living-weapon/tap-damage | 0
+Ishkanah, Grafwidow | 6f4861f4-1b3b-4dbc-b55b-196075d0a693 | 0
+Island of Wak-Wak | d427e61d-5b30-4d2a-bad2-2e7f016036ca | 0
+Ivy Seer | f61591d5-0f2a-48cd-a091-863d2e93e019 | 0
+Ixalli's Keeper | 183e2796-2fc1-4f0e-b1be-95285d2ea046 | 0
+Ixidor, Reality Sculptor | 90b98aa7-c8d0-4853-887c-164f8160c3f3 | 0
+Izzet Chemister | e4a3d6f3-36ba-4e6d-a254-351bc8886f20 | 0
+Izzet Guildmage | 34778e85-cd02-40c8-855c-4f4529aa458b | 0
+Izzet Guildmage | 34778e85-cd02-40c8-855c-4f4529aa458b | 1
+Izzet Staticaster | d63adbed-07d3-44e4-83f8-1cbdfc186df4 | 0
+Jabari's Banner | 79560d80-1745-4773-a5c4-4c8e98475135 | 0
+Jace's Projection | ff8db8aa-1d5a-42f8-8056-8da0da9846bc | 0
+Jade-Cast Sentinel | 985192cd-ceb6-48ad-80b9-e10fc544260e | 0
+Jamuraan Lion | b558541f-ae57-41f7-a5bd-e23fa35e68b4 | 0
+Jandor's Saddlebags | 3aa0e73f-ac88-47a5-9cc5-0c941a939eae | 0
+Janjeet Sentry | fb818d43-8e5d-41aa-98f8-5826dfd5dfdb | 0
+Jaraku the Interloper | 7ceaddba-6301-45f8-86a1-ad4c6e6d3297#1 | 0
+Jason Bright, Glowing Prophet | 5c4f1f94-9916-49aa-956a-c1c6b299b24f | 0
+Jawbone Skulkin | 1cbcc073-1645-4d7f-98f4-7309d7b35692 | 0
+Jaya Ballard Avatar | cda2022b-900e-4273-8aed-0951ec2155fb | 0
+Jaya Ballard, Task Mage | cbbad3da-695e-4527-9678-0942f3751287 | 0
+Jaya Ballard, Task Mage | cbbad3da-695e-4527-9678-0942f3751287 | 1
+Jefferies Tube | 2ca270f1-a8a2-438f-9321-2c653165f3e4 | 0
+Jefferies Tube | 2ca270f1-a8a2-438f-9321-2c653165f3e4 | 1
+Jerren, Corrupted Bishop | 20d0df30-013c-47c0-b70b-d628d427d30b | 0
+Jeska and Kamahl | 852d2a7f-5082-4668-978d-51776cad2cfd | 0
+Jeska, Warrior Adept | 3186fddd-23fd-440c-ad61-b4130e00f765 | 0
+Jetfire, Ingenious Scientist | 38de7183-81ef-4a79-b231-7195ba89a281 | 0
+Jhessian Balmgiver | 2be283da-6d5a-442b-bd07-d06c16cb1214 | 1
+Jhoira's Timebug | afe11d79-1edd-4175-9cdd-11e475240e7a | 0
+Jinxed Idol | 89b1eab9-4d24-4367-99f7-263349f69c3a | 0
+Jinxed Ring | 29cb8f47-7bb5-4881-98ef-59fc858cf9d7 | 0
+Jiwari, the Earth Aflame | 03199a9e-3a52-42af-8027-50b455a054d4 | 0
+Jolene, Plundering Pugilist | fb8efd6e-b8f8-4da8-ac65-5b745c02d2bb | 0
+Jorubai Murk Lurker | 12e091d0-3fd0-4058-84a9-529023b74c74 | 0
+Joven and Chandler | 11db8545-eca6-43f5-b9e8-f302acef53a5 | 0
+Joven | 9e767d44-feff-449a-bed9-0866c7bce846 | 0
+Joven's Tools | b1935140-b038-4a81-98f7-28d2c137124a | 0
+Judge's Familiar | 22b7975c-37a5-4895-b209-bdeeec0c6aea | 0
+Juniper Order Druid | 943ab696-470b-488f-9567-c8cd89ec06e3 | 0
+Junktroller | 6ef46fd7-82db-45d3-b02e-7312384577f3 | 0
+K-9, Mark I | 413bc18b-1579-41b5-a778-3a29def52bb0 | 0
+Kaldring, the Rimestaff | bd43b485-e42e-4c20-adcb-799b0ce18a59#1 | 0
+Kalitas, Bloodchief of Ghet | 003bf21f-6815-4098-a186-aa15f5947541 | 0
+Kamahl, Pit Fighter | 153bb46f-ee8a-4da3-aab4-ae884f6ff403 | 0
+Kami of Ancient Law | e937e0f5-ca35-4dce-9f05-8f2075731628 | 0
+Kami of Twisted Reflection | f23bc7a3-325b-4b37-a4d8-19f3b260ca3d | 0
+Karakas | 59119143-c0fa-49dd-adf0-e2fd3029c48b | 0
+Karlov of the Ghost Council | 647d7988-9a5d-4700-9238-938d0d5fae12 | 0
+Karn, Living Legacy emblem | emblem:09ab1278-811f-4b97-bd34-7493d6e081e9 | 0
+Kaseto, Orochi Archmage | 198b6c6f-a480-4672-9d87-b0cb5d8ed1c0 | 0
+Kaust, Eyes of the Glade | af78c13f-67f8-42bf-b012-482a48af4f31 | 0
+Kavu Recluse | d44ff432-7485-448f-a08d-8417e18b8820 | 0
+Kazarov, Sengir Pureblood | 3067c653-ac29-4f1d-822f-7e2e5bb38a62 | 0
+Keening Apparition | b9212596-3f65-41c9-9ee8-1f4cec7f0ecf | 0
+Keeper of the Cadence | 3b3c5fc6-6c4a-4e23-9625-5954d1986160 | 0
+Keldon Megaliths | ec0ea7f7-52ce-40d1-b34c-e36dd4b26120 | 0
+Keldon Necropolis | ea4d6fcd-21e0-4e9f-b406-a89042998d98 | 0
+Kelpie Guide | 8fc1e8b1-3afc-4e9d-a3ae-7bd9bcdcb465 | 0
+Kelpie Guide | 8fc1e8b1-3afc-4e9d-a3ae-7bd9bcdcb465 | 1
+Kenrith, the Returned King | d209b948-9afb-4fd1-a961-72c87282878c | 2
+Kenrith, the Returned King | d209b948-9afb-4fd1-a961-72c87282878c | 3
+Kenrith, the Returned King | d209b948-9afb-4fd1-a961-72c87282878c | 4
+Kerblam! Warehouse | grant:kerblam-warehouse/flip-for-3 | 0
+Key to the Side-Door | 76c036df-44f5-4021-b7fc-656147351341 | 0
+Kiki-Jiki, Mirror Breaker | a34b7416-cfe3-4a1e-a8c1-a3056b747519 | 0
+Kiku, Night's Flower | 98d68954-bffe-460e-ab83-6a4bbb59cc13 | 0
+Kill-Suit Cultist | 52ddf96d-3d6a-439c-b486-d806cbc32d77 | 0
+Kilnmouth Dragon | 5cb73cd3-2cd2-45e2-a593-a498a73b2cf5 | 0
+King Suleiman | 97f548b1-6398-4dc7-b5eb-da5a3f24ddb7 | 0
+King's Assassin | 4e3f89e2-2be6-4b96-b81c-007b6840af82 | 0
+Kiora's Follower | 22c044ad-77d7-4c93-953d-e2daa9686ff7 | 0
+Kird Chieftain | 3a7cca31-ccca-459b-9ac6-c8f384136ba5 | 0
+Kirk, Commanding Officer | e85ad29a-ebd6-4f81-af99-556deaedbfe0 | 0
+Kirol, Attentive First-Year | 3a272fa9-5f28-43a4-95de-10cb511f1b43 | 0
+Kithkin Daggerdare | b4fd5a3f-3aec-4336-9dcd-6971c117515a | 0
+Kithkin Spellduster | de8beb92-234b-4684-9185-c7077c8a5133 | 0
+Kitsa, Otterball Elite | 16414460-11ce-481d-ab54-6f0e0ea7d83d | 1
+Kjeldoran Elite Guard | a1f6df2a-fc97-44d4-a0d1-902d8df94002 | 0
+Kjeldoran Guard | bd699cf8-56c7-4375-920e-8dd22c83a82c | 0
+Kjeldoran Pride | 515fb257-ec07-4978-af16-47a10a22ba3c | 0
+Knacksaw Clique | 06af8e20-6f60-400d-9120-c99311232dde | 0
+Knollspine Invocation | a45fd5cc-0085-4d4f-872b-b9251e8706cf | 0
+Kongming's Contraptions | c3327ffe-f47f-4f5b-b929-a7706ef4932d | 0
+Korozda Gorgon | e9e18a5a-d265-456f-a049-fa4b7e223263 | 0
+Koth of the Hammer | grant:koth-of-the-hammer/ping | 0
+Kozilek's Pathfinder | de5a8edb-c41a-4f3a-9231-c54486ba7739 | 0
+Kozilek, the Great Distortion | 4c1c1537-e519-4e2f-9bc2-d34b289d4487 | 0
+Krark-Clan Engineers | 0964288c-0397-428a-9a84-784aaea4e040 | 0
+Krark-Clan Ogre | 5de63529-7dea-4018-bf46-afb4bc8b69fd | 0
+Krav, the Unredeemed | 316d49a0-620b-4942-a5e8-04cff15e6c01 | 0
+Kris Mage | d53623b0-f7d8-401f-a8f1-80034f6f20df | 0
+Krosan Constrictor | c9747b5d-0f6d-4a9a-8921-1d5c0be3bd60 | 0
+Krosan Restorer | ea845951-0158-4646-acd9-3b0b28da40b1 | 0
+Krovikan Elementalist | 43e6fc44-8b23-4bff-91da-936019efe84b | 0
+Krovikan Horror | a4c15223-784f-43a7-8626-30f96ccfdcaf | 0
+Krovikan Plague | 609c3b1c-d9ad-4616-b685-52b85528fde8 | 0
+Kukemssa Serpent | 49e3ac82-7c22-4dec-b61a-b581148c0419 | 0
+Kumano, Master Yamabushi | 6d776c7b-4ca1-48cd-88c7-dfbbe5a56a0b | 0
+Kuro, Pitlord | c80a7d22-076a-4fd7-bcf4-4769143647f0 | 0
+Kyren Negotiations | 50090188-651d-4402-968f-3f6bf9276029 | 0
+Labyrinth of Skophos | 9ec5a487-d8ed-459a-8f58-56f6e9a2dfe8 | 0
+Lady Caleria | 74284bbc-b011-4e16-b8d5-7ddacc77f9d7 | 0
+Lady Sun | dcc363a7-652d-4d2b-9081-3e5735120f21 | 0
+Lambholt Harrier | 84c7d60a-7a7a-4344-8db5-d658792e3ac4 | 0
+Land's Edge | 82d58f2d-66a4-4154-9826-01ca8e8d32d0 | 0
+Laser Screwdriver | 9602b5f7-65f9-4447-815e-f60d3e4f7290 | 0
+Laser Screwdriver | 9602b5f7-65f9-4447-815e-f60d3e4f7290 | 2
+Lawbringer | 15cc92c0-76ce-4b97-b1a2-a7d58bbfe857 | 0
+Lazav, the Multifarious | c14bcef2-6d49-4430-86d0-e5a87ba442d9 | 0
+Lazav, the Multifarious | grant:lazav-the-multifarious/this-ability | 0
+Leaf-Leap Guide | 06a2b72c-573c-46db-bc35-2429f696d026 | 0
+Leafkin Avenger | adff8c13-8909-47d0-acad-ba63597f2e96 | 0
+League Guildmage | 08bb1f33-b232-4382-a268-4804d4e72d29 | 1
+Leech Bonder | 3f03d0e6-c7c0-484c-bb65-b8cbf0bd802b | 0
+Leeching Licid | bcb5af89-a304-4de0-86af-b3f4cfabafc4 | 0
+Legacy Weapon | aa1a248d-2f76-4f15-b065-08f299af07b9 | 0
+Lesser Masticore | a6a257bd-ee19-4246-b997-5288e6fa41e1 | 0
+Lesser Werewolf | 5542afeb-285f-4889-9d09-46ce20d0d189 | 0
+Ley Druid | a4ae41c7-9631-407d-8fd3-04f403d940a8 | 0
+Ley Weaver | 24f1f0e9-8c9b-4f32-95ec-7af883bbeef4 | 0
+Lich Lord of Unx | 6643fc8e-548e-48db-9f67-ffbca9e57016 | 1
+Lieutenant Hikaru Sulu | 565cfa73-8c6b-4296-bcb8-388de8c960ff | 0
+Life Matrix | 0fd1ddc3-65cc-489f-81b9-6c144843fc67 | 0
+Lifeforce | 07ae1fe5-5c3e-4d94-b809-8defd2ef44e3 | 0
+Lightbringer | 8656d9c1-d890-4473-9da8-7ec339d7d546 | 0
+Lightning Crafter | d0f81e9c-b890-4fa1-9f7e-868dff33b6a7 | 0
+Lightning Prowess | grant:lightning-prowess/ping | 0
+Lightning Spear | 2202faf1-5638-46bf-8bf4-91870b669717 | 0
+Lightning Volley | grant:lightning-volley/ping | 0
+Lightning-Core Excavator | cdaf3711-5bec-41bf-b333-c5f34ccb12ef | 0
+Lilting Refrain | f91a71b7-9bc0-4609-a312-ffede52dc0ad | 0
+Limestone Golem | 0dddf5a9-fdf3-49e5-8103-a8cfd62f55c6 | 0
+Lin Sivvi, Defiant Hero | 6c3847b6-9bfb-49b5-8f1a-bdb40e6900f1 | 1
+Lineprancers | 71433aef-5a06-449e-93b1-9565cb0afd93 | 0
+Linessa, Zephyr Mage | 64337db7-a66b-42c5-89fd-c9dfc203c0dd | 0
+Linessa, Zephyr Mage | 64337db7-a66b-42c5-89fd-c9dfc203c0dd | 1
+Liquimetal Coating | f4bdc551-c2eb-4a34-a3e3-b4a017c925af | 0
+Liquimetal Torque | b7d4b7dd-fbb1-4ca3-875f-ef13a95e66ad | 0
+Lithoform Engine | 0bf299da-1854-4153-baea-3cee2eb01ee8 | 0
+Lithoform Engine | 0bf299da-1854-4153-baea-3cee2eb01ee8 | 1
+Lithoform Engine | 0bf299da-1854-4153-baea-3cee2eb01ee8 | 2
+Living Library | 81f022a7-fd19-4340-b8a0-6b11ab3e9d91 | 0
+Living Twister | 206f7eaf-1e0b-48ea-9c40-38902e109e4f | 0
+Llanowar Augur | b3052531-f7cf-44a7-9492-eb155d75268c | 0
+Lo and Li, Royal Advisors | b5018037-cf4e-46d2-86c3-fb8eec6e44d1 | 0
+Lobe Lobber | grant:lobe-lobber/ping | 0
+Loch Mare | 631eb3e9-a3e0-4341-ad2d-e79142ce537d | 1
+Locutus, the One Who Speaks | 46ba09a7-42e4-42cd-911c-71d0ade01180 | 0
+Loot, the Pathfinder | 68c7e459-0932-4644-a3c0-9a1eae1db7a3 | 1
+Lord of the Forsaken | 3a25d1e2-63d8-4a93-b0ce-f9307736b3f9 | 0
+Lord of the Undead | 7714af0e-41d9-4609-967f-27233b46055f | 0
+Lore Weaver | 040f6f11-7fbe-4635-b935-442e41f1e704 | 0
+Lowland Oaf | c14f973e-b2b0-4d22-87f6-c37f7eb92864 | 0
+Loyal Retainers | 55b88d43-ec45-4435-a316-1c8aee249ff0 | 0
+Lullmage Mentor | 752566b4-d3f5-4f10-b6f5-7185809f7a9d | 0
+Lurking Arynx | 57303267-7e69-4bd3-8e1f-a528d41121a1 | 0
+Lux Cannon | ebdf26a4-77ee-4635-8d52-926bdca623f7 | 1
+Lwaxana Troi, Charming Guest | e56472ec-6ae8-48b2-a4ce-0ed154161c06 | 0
+M'Odo, the Gnarled Oracle | 8579ff4f-6e23-47dd-bae6-06e827644b20 | 0
+Maeve, Insidious Singer | 2494daad-c81d-4a80-ba5d-e7011af8de46 | 0
+Magar of the Magic Strings | f6fee76b-5c34-4e95-962d-d2b38fcef540 | 0
+Mage il-Vec | adea7db6-634c-4c5d-be40-264b4acffc53 | 0
+Magewright's Stone | 9e500094-c430-4c10-89cc-97f4f18b08bc | 0
+Magma Mine | 8a2726a4-29b7-4836-bd0a-9c0d914ed915 | 1
+Magma Sliver | grant:magma-sliver/pump | 0
+Magmaw | bc891258-2f22-4248-9972-4f41905744c6 | 0
+Magnetic Web | c62c8006-5650-43cb-8247-da097aa42376 | 0
+Magus of the Arena | 44865261-16f8-42d2-a388-a57173142eb0 | 0
+Magus of the Candelabra | 30e58e88-ac99-4d32-b2fe-6d6cb6288af3 | 0
+Magus of the Scroll | 992df446-75a1-4174-9fde-9a912d332172 | 0
+Makeshift Munitions | 2421bec6-7647-4684-be61-d1aa951c6b4f | 0
+Malevolent Awakening | 522fc178-d11a-4919-83b0-e58453e3a160 | 0
+Malevolent Hermit | 51233ade-70cd-4539-9f41-5ffab761da54 | 0
+Malicious Intent | grant:malicious-intent/cant-block | 0
+Mana Leech | cad05528-917b-4296-9d23-ba9433612709 | 0
+Manhole Cover | 38f7ff90-4cdf-4403-ad10-1400e05c32e9 | 0
+Manifold Key | 370c37f7-2484-40e8-8fd9-c10cf6f5d5f2 | 0
+Manifold Key | 370c37f7-2484-40e8-8fd9-c10cf6f5d5f2 | 1
+Maraleaf Rider | 66412a7a-4ec0-41f0-80ad-eb483213ff81 | 0
+Marchesa's Smuggler | c3e11b61-896e-4a6b-9b33-286313d4a5e2 | 0
+Marjhan | 3fdee2ab-7ec6-4fc6-ad99-f04571f94583 | 1
+Martyr of Bones | a099d8fa-d51e-4dbc-a03f-6f912097d41e | 0
+Martyr of Frost | 196cacb0-a26a-4540-9143-57867a638085 | 0
+Marwyn, the Preserver | eb03f6c1-c94f-4f09-b2e9-a55ce5533653 | 0
+Masked Bandits | 84ac3096-098a-477a-8907-fc30ac15f00f | 0
+Master of the Wild Hunt | dd25cab9-15cc-40f5-9b68-8f345dd7e952 | 0
+Masticore | 621476a4-44bf-4f55-adb1-880cdd213f38 | 0
+Matoc, Lavamancer | bbe79ca2-8f05-4f1b-b5d3-84724d3eff3a | 0
+Matsu-Tribe Decoy | 90d8020c-a3e4-4dee-9abf-25d80406b8ab | 0
+Matsu-Tribe Sniper | c20728ac-c01c-470f-a43b-de6104836645 | 0
+Mavinda, Students' Advocate | 1c248187-0be3-4a03-a817-14f68f638ae7 | 0
+Mawcor | 4c0384d6-21cb-4645-b7a4-3af133e8a9a8 | 0
+Meletis Charlatan | 11dfe74c-bc8e-4d58-b526-41ea5b409135 | 0
+Memnarch | 52d8e70b-7e94-4e17-811f-70afe39ff9bd | 0
+Memnarchitect | 87d325ef-9274-466d-aa87-3bd4e7f6cc1f | 0
+Memorial to Folly | 2bc38f14-0314-4351-8138-e2b8bf041404 | 0
+Memorial to War | f98db69c-b330-4560-ac53-10857674466b | 0
+Mercenary Informer | 245e26ec-39eb-4af8-99af-8cc22edbc261 | 0
+Merciless Javelineer | dd2b59b4-281e-4b51-8998-9b20a846ddbf | 0
+Mercurial Chemister | 4243baf6-9ac2-4f87-988d-3ebf5e177f3b | 1
+Merfolk Assassin | 7edd536c-c043-4189-aa57-83d22eed3103 | 0
+Merfolk Thaumaturgist | 1220e11f-aab0-459b-ae3f-b095aad37294 | 0
+Merieke Ri Berit | 288fdfbb-1236-4732-afd7-e7eaba860007 | 0
+Metathran Transport | 6ab1bd6f-866b-4665-bd8b-627aafafb94d | 0
+Meteor Storm | 03f96c23-de0b-4b85-81f8-febc850aa621 | 0
+Meticulous Excavation | 6dff1d15-604f-4eea-9b7a-0c0ba6afbbac | 0
+Microscope | 8dde3f91-ebc8-4de6-9261-88010e1a7c73 | 1
+Midnight Snack | 3ddcaee9-a11e-477a-bd19-f5ee10512549 | 0
+Mimeoplasm, Revered One | 2b8c2882-dbca-466a-a0af-dd1d65edfe7c | 0
+Mimeoplasm, Revered One | grant:mimeoplasm-revered-one/this-ability | 0
+Mina and Denn, Wildborn | e091718c-0c26-46d9-b694-f95effbac3e5 | 0
+Minamo Sightbender | c4f1d8c8-29e5-43fe-8281-7d42d0173dc5 | 0
+Minamo, School at Water's Edge | 17784f90-89a1-47a5-83ef-ae60dfc30bd1 | 0
+Minas Morgul, Dark Fortress | 867dbd5a-c3cf-41ce-980b-c9babc6f30f2 | 0
+Mine Layer | 7cf29c48-ba07-4af3-b846-7f81046f4059 | 0
+Minion of Tevesh Szat | 93fbf4a7-4283-4eec-afde-6780149b56df | 0
+Minotaur Illusionist | ee5fc6e9-0c10-4015-8853-dd1f33dcc27e | 1
+Mirage Mirror | 6a84eda1-7e72-4b5a-849f-b6e177565aeb | 0
+Mirror Sheen | d6494704-54b2-4c80-acb4-184c9815c5f3 | 0
+Mirror of the Forebears | 9eaeb54b-73a8-43cc-b4d8-ed8b5eb19646 | 0
+Mirrorpool | 57b86d5c-3269-44bc-a838-3c5439d820d9 | 0
+Mirrorpool | 57b86d5c-3269-44bc-a838-3c5439d820d9 | 1
+Mirrorshell Crab | cd727e02-5064-4b89-9398-e3cc4463ba56 | 0
+Mister Fantastic | a8011dce-17fb-46e1-8297-81a4acccbd05 | 0
+Mistfolk | d57409dc-22fa-40c1-a043-cab94d5f3b5f | 0
+Mistform Mutant | 0f4350e2-48c7-4d2b-9384-4864232756ad | 0
+Mistmeadow Witch | 38e274e2-bd04-48de-a1df-44f0ee987ba8 | 0
+Mistveil Plains | bb5c1817-ac22-4779-9005-251bc354f181 | 0
+Mizzium Transreliquat | a1f73421-cda5-4029-9bcf-f2baee179e5c | 0
+Mizzium Transreliquat | a1f73421-cda5-4029-9bcf-f2baee179e5c | 1
+Mizzium Transreliquat | grant:mizzium-transreliquat/this-ability | 0
+Mogg Cannon | 710a51e1-a305-49b5-a429-0ff1a10244fa | 0
+Mogg Fanatic | 7efd5d62-6da2-428a-98e3-5b842f668656 | 0
+Mogg Mob | fb7171f8-60a0-4309-93ff-113e1f62113c | 0
+Mogg Raider | 240746f5-caab-46b9-914f-c2c7ecce6ca9 | 0
+Mole Worms | b86ccfc1-a26b-4942-9d77-fef7676c77be | 0
+Molten Hydra | cd5bc95d-4915-4c5a-9b57-2730adf69797 | 1
+Molten Vortex | da5ee877-143e-4f53-ad20-1bc527a8fff8 | 0
+Molten-Tail Masticore | 15fb3a7a-a6c3-4bef-9f72-1d04b623063e | 0
+Monoskelion | c16d79d9-c159-421f-90a2-13313a1de5f6 | 0
+Moonbow Illusionist | 411137a5-7054-42bc-a731-88a15e5e6b9d | 0
+Moonglove Extract | ac2711b7-318d-478a-b69c-d44baff46f2d | 0
+Mortiphobia | 4fb8312c-058a-415c-93ab-59d37ebad270 | 0
+Mortiphobia | 4fb8312c-058a-415c-93ab-59d37ebad270 | 1
+Mouser Foundry | 404e958b-ead9-4ec7-b786-7b3d65e29967 | 0
+Mouth of Ronom | 7c05d239-39fc-4d34-a853-e3d591f4a235 | 0
+Mtenda Griffin | 273f0353-4936-491b-82da-6d4d7f3259a6 | 0
+Mudflat Village | aeeab1df-0b8b-4bc4-a5f9-aac413449bec | 0
+Mundungu | 3fb4161d-a5b9-411d-942c-2fdb039e7bde | 0
+Murasa Rootgrazer | ca7964a1-b4ce-412b-bcae-e0dfbb95389a | 1
+Murderous Betrayal | a2fe1e2b-b621-4406-b5e0-f2eebd12c2ba | 0
+Musician | 0d6e9468-adb2-4feb-87cf-9113db8717b1 | 0
+Myojin of Cryptic Dreams | 34da0b06-565f-4964-b8bc-dd106278e086 | 0
+Myr Landshaper | 7432fbe1-dce6-4b3c-a6b4-764f4612a6b6 | 0
+Myr Reservoir | 82b327c6-5cd9-4bee-bef4-860522bded9c | 0
+Myr Scrapling | 1a4ffc1e-2f5e-446a-b1e8-32385b3c083b | 0
+Myr Welder | ea2cbf5a-2def-450b-9db8-40a5b6a604d0 | 0
+Myra the Magnificent | 4f0c3154-1917-4bb5-9ba2-446943a88808 | 0
+Mystic Compass | 87bafa97-38fd-41a2-8b1d-315e88d9d0bf | 0
+Mystic Might | grant:mystic-might/pump | 0
+Nacatl Hunt-Pride | 094bc780-3c37-4863-b6ed-e2d16ed94544 | 0
+Nacatl Hunt-Pride | 094bc780-3c37-4863-b6ed-e2d16ed94544 | 1
+Nahiri's Machinations | b119e0de-6af4-4b5b-9920-187f0a414231 | 0
+Nantuko Calmer | d4409b15-b9f8-4bdb-9857-5cd70a0d3193 | 0
+Nantuko Disciple | 230be0f8-03a4-4452-84c1-ea14cfe49737 | 0
+Nantuko Mentor | b79378e7-99db-403f-8f63-4d71ebdb3f6c | 0
+Narcissism | 59cd56d2-42f3-44de-b1b8-a5f9105dcaa8 | 0
+Narcissism | 59cd56d2-42f3-44de-b1b8-a5f9105dcaa8 | 1
+Nature's Chosen | 7f425406-2746-45a1-86bf-f9645015ffc2 | 1
+Navigator (Rank) | 0bb7c0fe-985f-4734-ae39-aa33e1a036e0 | 0
+Navigator's Compass | c994e148-1bb5-4113-a9f2-73e6dab8f72d | 0
+Naya Battlemage | db4d2580-50f4-4986-8091-769b4d2f6d72 | 0
+Necrogen Rotpriest | 7d9a424e-cab1-410f-9c04-ee0025d04169 | 0
+Necrogen Spellbomb | 34993bd9-53bf-46b2-bc20-b6daf82382d9 | 0
+Necropolis Fiend | bb714bc6-9f32-42f6-9064-f28a383675b5 | 0
+Necrotic Sliver | grant:necrotic-sliver/destroy | 0
+Nectar Faerie | 6d0a2e5f-af10-4754-81d7-b7afa6282d7d | 0
+Need for Speed | 8894ab96-17e1-41d8-a4fb-28b510807394 | 0
+Negative Zone Portal | 8430ae03-2d4c-4031-aa29-4d53815ded78 | 0
+Nephalia Smuggler | f96a2aa6-3259-4bb6-92cd-4d17215d04d0 | 0
+Nettle Guard | 9ac2dcb6-dacc-4fcb-b820-9fc6744ec503 | 0
+Nettling Imp | c58dfcbf-49e6-4ef0-bd31-ebd81b0cfa41 | 0
+Neurok Replica | de8cdbd4-d8f7-4ce8-a69b-6d2020beff63 | 0
+Neurok Stealthsuit | cee06ea6-8bad-4858-b78e-04879a825bbe | 0
+Neurok Transmuter | 08a64b22-49da-415e-98ce-e1a61d3dfff3 | 0
+Neurok Transmuter | 08a64b22-49da-415e-98ce-e1a61d3dfff3 | 1
+New Prahv Guildmage | 5912d4b7-d18d-4619-a96b-d2615200971f | 1
+Nezumi Graverobber | 1373fa8d-0a39-4451-a482-ce2071438dc8 | 0
+Niblis of the Breath | 10391bcb-0932-49a0-8d47-e06e3c10dd68 | 0
+Nighteyes the Desecrator | 1373fa8d-0a39-4451-a482-ce2071438dc8#1 | 0
+Nightfall Predator | 280624aa-5f9a-48fd-85ea-815c96c747b3#1 | 0
+Nightfire Giant | 2f351af6-0c94-4881-b91a-0211645c43c8 | 0
+Nightscape Master | e5f9bd6b-0aa6-4f61-b101-ec194af6d632 | 1
+Nightshade Seer | 9bcf66d0-8a4d-4c57-b4de-4cc35399465e | 0
+Nihilistic Glee | a7243fd7-e30f-4b7a-a1e8-ca16366b6c49 | 0
+Niko, Light of Hope | f153e369-1d5b-4d8b-a2f6-d93b849cabb5 | 0
+Niko, Spark of Victory | 82f97388-b3cb-40c5-a3a3-d0d8221fe25b | 0
+Nim Replica | 68c3aa66-85f2-494c-8fb2-ad0348814506 | 0
+Nine-Ringed Bo | f5dc3dbd-7eab-40f3-afe2-1e88a0c00538 | 0
+Ninja | 2a857df5-c3d8-4d95-bb2f-087d8aa6f478 | 0
+Niv-Mizzet, Dracogenius | 899d58dc-60b2-4013-9f91-c1888c585d66 | 0
+Nivix Guildmage | d04356f1-0e1a-4689-8e54-f88c4c6dd936 | 1
+Nomad Mythmaker | 591ce7dc-8407-43ed-acfc-e3d8fd547125 | 0
+Norritt | 4318c704-888f-4d85-b5f7-6d9abb14e60c | 0
+Norritt | 4318c704-888f-4d85-b5f7-6d9abb14e60c | 1
+North Pole Patrol | a1230e78-0bfa-489e-a1b9-3c227bceb6fb | 0
+Northampton Farm | e05f1a43-16ce-4e88-b0ad-2202efb25516 | 0
+Null Brooch | 6f885041-3e57-4a69-84f2-fd207ff9f31b | 0
+Nurturing Licid | 537a7af1-2b7e-4828-b645-7e34e86058d5 | 0
+Nyx Weaver | 6f8bf968-0571-4582-8c04-9791e44d5df0 | 0
+Obelisk of Alara | 75fcb9ce-ac01-4048-82b7-9100143e3b07 | 2
+Obelisk of Alara | 75fcb9ce-ac01-4048-82b7-9100143e3b07 | 3
+Obelisk of Alara | 75fcb9ce-ac01-4048-82b7-9100143e3b07 | 4
+Obelisk of Undoing | 299ea6dd-79eb-4c25-a05d-ff6fcad663cf | 0
+Oboro Breezecaller | 257ee9a0-5ee0-49c4-8619-e75e1134d7ac | 0
+Obsessive Stitcher | e8210145-a6ac-4f84-a74c-a5799c5e9434 | 1
+Obsidian Fireheart | c3b3e070-28f6-4852-816e-caffe358b6fe | 0
+Odunos River Trawler | 0282b5c0-e792-4099-a3fa-329eda11fb44 | 0
+Ogre Shaman | 04c7bb20-6e40-4e79-a0ec-ced920d3491e | 0
+Oilskelion | 61654a2b-bd08-424b-bc67-7220524470f8 | 0
+Old Man of the Sea | cce84cf1-5574-43b0-9d75-72e6451403a7 | 0
+Olivia Voldaren | dd27d0f2-fe1e-4b63-9ba0-6264ca3c70f8 | 0
+Olivia Voldaren | dd27d0f2-fe1e-4b63-9ba0-6264ca3c70f8 | 1
+Olivia's Attendants | 6b384c3c-0d6b-4bba-b4c7-5af8b32bdf1c | 0
+Olivia's Bloodsworn | e2cfbaf5-903c-49fa-b7bf-2c55087f1ffa | 0
+Ominous Parcel | be3c138b-045b-4b08-a12f-a5679d972051 | 1
+Omnibian | 590a4c09-2d19-40db-8d0d-7765f3b63e38 | 0
+Onakke Javelineer | e834b281-279f-4df3-9c0e-764502b809c5 | 0
+Onakke Oathkeeper | 080df9eb-c26b-494a-96b4-d7e47e501866 | 0
+One-Clown Band | eeaa03c9-533f-4067-a2c8-86f3b9e58583 | 0
+Onyx Mage | 8a398777-2fa5-4cac-adee-4582e59d410d | 0
+Oona, Queen of the Fae | 6052822d-47a2-4d69-a32d-40cdd600d7a9 | 0
+Opportunist | 5b5524f7-3c68-4c7b-be1b-745ffcad8006 | 0
+Opposition | bf0b252d-1295-44e4-bac3-113b5732a2a9 | 0
+Optimus Prime, Inspiring Leader | 9cf22aee-0f97-4bf6-8941-22c7e0dcafd7 | 0
+Oracle | cfb8a8cc-293a-4b78-8ae8-5bdbfb61f5a6 | 0
+Orcish Bloodpainter | 259bba2f-8c68-4267-8f51-0b2144778653 | 0
+Orcish Cannoneers | 9ebf3eeb-1a1b-4b88-a760-887c2188d287 | 0
+Orcish Farmer | c3039d19-8c98-4953-8943-9922b6ab45ef | 0
+Orcish Healer | 9b7a0c9d-1045-4fc0-b5e3-18616106da08 | 0
+Orcish Mechanics | 0ec58835-de2d-4064-89a9-f92db80bc276 | 0
+Orcish Vandal | 933a1811-7e1a-4173-b1c9-34b2c858ba68 | 0
+Order of the Sacred Torch | 313d7b2f-05fb-49f3-8d8a-361be4412d3c | 0
+Oriss, Samite Guardian | 8d6e0dab-400a-4761-8343-92c7eb7e8735 | 1
+Orzhov Guildmage | 877bfa3f-6e30-4cb3-831e-d56849b01334 | 0
+Osgir, the Reconstructor | add020f8-a6ae-4ce1-8d4e-f48f3fd14767 | 0
+Othelm, Sigardian Outcast | 4ee401bf-dc86-41a9-84f9-57aa0a314d08 | 0
+Outland Liberator | 9545f126-062f-4410-a362-e16255a128d6 | 0
+Overloaded Mage-Ring | 73c7fdb3-4742-4d08-8658-daa4435c49b1#1 | 0
+Pacification Array | b2c14195-2747-490e-99ef-5b71048ff51a | 0
+Painbringer | 6ca49880-4e12-494b-b14e-e49385d0f7f5 | 0
+Paladin of Prahv | cd30de8a-87ad-4870-a89f-5745d57ada0a | 0
+Panic Spellbomb | 4429a30e-17f1-4bcc-92f0-55ab1315adff | 0
+Paradox Shaper | 511951ed-fbff-4e44-9429-27f237496672 | 0
+Paragon of Fierce Defiance | 0f94d1a7-351f-4d37-8dab-1ebf2e8ee213 | 0
+Paragon of Open Graves | 39375b5d-f509-4482-8d34-797dae17d38b | 0
+Pardic Miner | e1788b54-4cd9-459f-b2c9-06773e68e9e3 | 0
+Passwall Adept | 9a2bc266-4076-4923-b201-5898b18cbad9 | 0
+Patchwork Crawler | 74cbe86b-cc8c-4a5f-93c3-f4eaced50393 | 0
+Path to the World Tree | a933f443-dd53-4805-8446-72693a27cb56 | 0
+Pathmaker Initiate | c0247a19-9c8f-422c-88cf-9f298c3a8c96 | 0
+Pathway Arrows | grant:pathway-arrows/ping | 0
+Pearl Collector | a5ce937f-425f-4c24-a9d3-1bf8a244632b | 0
+Peema Aether-Seer | 4a00f56e-e558-4239-bc75-fb0af7639042 | 0
+Pendelhaven | f70e72e1-9abe-485b-9fea-e8b35352f5b3 | 0
+Persistent Petitioners | 0e488c6c-aae2-450f-b969-7bb5a1b37a66 | 1
+Pestilent Cauldron | 78780f37-f215-4ae1-adce-6255b0146873 | 2
+Peter Parker's Camera | 10777360-c046-43e3-ab44-9d0b926fbbf8 | 0
+Petrified Field | c4bc5bc4-e589-42c5-91fa-2ebc96448e85 | 0
+Phage the Untouchable Avatar | 6569e4d8-067b-4639-8388-cd9dc11be857 | 1
+Phantasmal Mount | 8c7723a5-04c7-4241-b0ba-6a821449ca43 | 0
+Phoenix Down | 8cc7e418-cc5e-4aef-9757-874223fccd74 | 0
+Phyrexian Archivist | cdef800d-033e-4095-964d-9b6066f9fd36 | 0
+Phyrexian Debaser | 554de904-086c-428c-9f32-b0b2498a6fd5 | 0
+Phyrexian Defiler | bed87e57-d410-478f-ae9d-2d7d00831e5e | 0
+Phyrexian Denouncer | b331c5fa-cd97-4fd8-b1df-d2c9e6a5a854 | 0
+Phyrexian Gremlins | 407a0761-7ccc-4607-8df6-e744d30a81a0 | 0
+Phyrexian Infiltrator | f444a0f8-32d8-4748-af58-51a1a8ed72b4 | 0
+Phyrexian Plaguelord | aff9e844-9e03-490b-b44f-10d385738cc6 | 0
+Phyrexian Plaguelord | aff9e844-9e03-490b-b44f-10d385738cc6 | 1
+Phyrexian Portal | 1a3ce329-ee48-4abc-b820-b43e9e68eae9 | 0
+Phyrexian Reclamation | 647ca69e-cc01-4b2b-b376-bee2a98331e8 | 0
+Phyrexian Splicer | 4433a5fd-2daa-440a-b9cc-4ad028358cbc | 0
+Phyrexian Splicer | 4433a5fd-2daa-440a-b9cc-4ad028358cbc | 1
+Phyrexian Splicer | 4433a5fd-2daa-440a-b9cc-4ad028358cbc | 2
+Phyrexian Splicer | 4433a5fd-2daa-440a-b9cc-4ad028358cbc | 3
+Pia Nalaar | 715336f5-a708-488b-9f30-5702a9013af0 | 0
+Pia and Kiran Nalaar | 86084ed9-b8bb-4289-9579-6056194787bc | 0
+Pirate Ship | c6b3f924-806d-47d3-b044-72b48470196c | 0
+Pixie Illusionist | 3bd066d3-5b07-4986-9e6c-39d1ae6212ff | 0
+Plague Reaver | eef50ef8-958b-4f5c-b261-16926d9fe672 | 0
+Plague Witch | 532ab335-4873-405b-84b3-c447207172b5 | 0
+Plagued Rusalka | d6912f52-e478-4cc6-a34c-67e372abc4fa | 0
+Planeswalker's Mirth | cebc1e6d-ab14-4e54-9906-e8a7cf4c2043 | 0
+Plasma Caster | 1c50c637-750c-4e31-a69c-915430fc3194 | 0
+Plumes of Peace | 5526dcae-90e8-4102-808d-56c89027898c | 0
+Polukranos, Unchained | 649e7237-b38b-43e9-83f4-763751fb1bea | 0
+Portent Tracker | ca49d6ad-97b1-4fd4-b1cf-fecd9cafee6d | 0
+Power of Fire | grant:power-of-fire/tap-ping | 0
+Pradesh Gypsies | 37c49483-bef6-47c6-9354-ead8560d48da | 0
+Preacher | d5ea9176-30c1-4152-9086-322f39245f46 | 0
+Prehistoric Pet | 2519ccc0-c206-41fb-aa15-2ef88025ff96 | 0
+Proclamation of Rebirth | e1e5592c-3605-4069-89d0-b462dec83516 | 0
+Prodigal Pyromancer | 29b3cb3e-aeb1-43eb-8095-9f7881aa34bd | 0
+Prodigal Sorcerer | 5e961d15-5972-4e4b-9385-1cd7cd7c6bbe | 0
+Professor Zei, Anthropologist | 59a10335-72df-44a5-a514-5bac392cd282 | 1
+Proft, Sinister Mastermind | a350856c-87f2-4605-999f-4e26aa362a55 | 0
+Progenitor Exarch | 4052f710-6ba7-406f-8fb7-653a684a80e0 | 0
+Propagator Primordium | ba399fe7-3597-49e2-a291-6051e52d27aa | 0
+Protomatter Powder | 22d57bc8-e473-47c5-8e48-c0fb98e66948 | 0
+Psionic Entity | 37aae6d1-1de0-47d1-85dd-d4a6d9635c05 | 0
+Psionic Gift | grant:psionic-gift/ping | 0
+Psionic Sliver | grant:psionic-sliver/ping | 0
+Psychic Trance | grant:psychic-trance/tap-counter | 0
+Pulsemage Advocate | 06e4355b-02d4-4238-a6e6-b03a5773346c | 0
+Pyre Zombie | accb82be-4f90-4d9a-bafd-f8de3622b3a3 | 0
+Pyre of the World Tree | 66914a34-59b3-48a0-9305-ebd956d34f02#1 | 0
+Pyrite Spellbomb | 2c10cae2-951a-4f4f-94e4-8713b58d07dd | 0
+Pyroclastic Elemental | 1f37e3a6-ce3a-472f-ac45-0d9b23a31a11 | 0
+Pyromancy | 71a176ce-cbe7-4cec-a2ca-58abf59ad964 | 0
+Pyromania | 2c89cf19-8dc6-422e-bbf8-4dd5a399c630 | 0
+Pyromania | 2c89cf19-8dc6-422e-bbf8-4dd5a399c630 | 1
+Qasali Pridemage | 10821e37-8a83-4d8e-a12f-249a10933a22 | 0
+Quest for Ancient Secrets | d7f7b882-90cb-4031-8a57-8e721bc905ac | 0
+Quickening Licid | 2bdd9ca3-542a-43c0-9831-c6add23890d6 | 0
+Quicksand | ef2bb4fa-f292-4d19-aaa4-cfbe445caf45 | 0
+Quicksilver Dagger | grant:quicksilver-dagger/tap-ping-and-draw | 0
+Quicksilver Elemental | c88e3aff-c539-4e8b-8ee1-a43b3d0962b4 | 0
+Quicksmith Rebel | grant:quicksmith-rebel/ping | 0
+Quilled Sliver | grant:quilled-sliver/ping | 0
+Quillmane Baku | 736168bb-0a5c-4b29-9f82-1319cd112873 | 0
+Quintorius, Loremaster | c3d38129-b955-4fb5-8486-095f918935b9 | 0
+Quirion Ranger | 3ecaefc8-ead2-47a3-a7ea-b030faab65a7 | 0
+Rabid Rats | 0f2504b0-bd5a-4b61-b8bb-c8b20aa1e26e | 0
+Racecourse Fury | grant:racecourse-fury/grant-haste | 0
+Rage Nimbus | ab5b49d4-e648-43f1-bcc0-7dd4763316ee | 0
+Rage Weaver | 9777a54b-1c60-4d6b-bb83-c57cb3a1d7e6 | 0
+Ragged Playmate | d0732ebf-91ad-4e3c-a09a-f410d20587fc | 0
+Rakdos Guildmage | 650949ca-609b-46c5-bc6b-6f782cdcb6d2 | 0
+Rakdos Ickspitter | 329f6e2e-6c37-4e98-bd45-bd252f1a2bd9 | 0
+Rakish Revelers | 7db1402e-a434-45d2-9d21-9e0faeeaff10 | 0
+Ramosian Revivalist | f62b38d5-0bf9-4805-814a-d15689114817 | 0
+Rampant Elephant | aaaaf370-6486-4e17-9a93-92e05ebcf29f | 0
+Ramses Overdark | 6c9a9071-8159-4607-9465-de796f1dc2cc | 0
+Rat King, Verminister | a5656dab-5ce6-48fd-9eae-2c06969bb8df | 0
+Rath's Edge | e10e84a7-d564-487a-ac64-5a001a45ee90 | 0
+Razorfin Hunter | 45baa5d1-79aa-4583-b938-0d5feaa5aa0c | 0
+Razortip Whip | 44cf7fd5-721f-41f4-ae78-cf93afeff5f1 | 0
+Realm-Scorcher Hellkite | 50ace222-57f1-477f-9e06-155d7b403512 | 0
+Rebel Informer | 85ef10fd-4a48-4a37-baad-f663fb5439e0 | 0
+Rebellious Captives | 70401db7-edbc-402f-98ef-be74bd316273 | 0
+Reckless Assault | 320820e4-3c7e-4e4d-b23c-63bf13a68e73 | 0
+Reckless Embermage | 5771296a-16f8-423e-9b83-8e6f687cbb34 | 0
+Reckless Reveler | 17d3ceeb-c972-49bc-a530-cf67c49a7e19 | 0
+Reconnaissance | 32599d7c-243b-447b-9d5d-e8e29830ac61 | 0
+Red Death, Shipwrecker | 0d40b2c3-9f39-45c6-8b25-12353f300613 | 0
+Reef Shaman | 4ad870b2-133c-4229-84a8-f91e4c62fcd0 | 0
+Reezug, the Bonecobbler | d13b0316-5bc9-454b-b84f-42eae605da2e | 0
+Reflection of Kiki-Jiki | c0957e5e-c71b-439c-931c-9f55d2f76ace#1 | 0
+Reito Sentinel | e574bfdb-505b-4d61-a376-6d26f03cd9b1 | 0
+Relic Amulet | b3998d9c-56b1-486c-818c-a6882e999d54 | 0
+Relic Barrier | 90cd8274-3f21-4b78-8910-dcaa5f8fe25d | 0
+Remorseful Cleric | c40bc9f6-2b72-4ae1-b912-50075af59628 | 0
+Replicator | a91b8eb4-d4f7-4e24-ae49-1f51e610c7ca | 0
+Rescue Girl, First Responder | df6fc0b4-333b-4f6c-804c-ba6c8e29c88e | 0
+Resolute Watchdog | ca2aee09-398d-4eaa-acbb-98663216185b | 0
+Resonance Technician | ec8a4b26-633a-4e88-aa8a-82e9704b3439 | 0
+Resourceful Defense | 83e78565-e61f-4bbc-b834-f47941f7e3ec | 0
+Retraction Helix | grant:retraction-helix/bounce | 0
+Retribution of the Ancients | 550b8bee-1773-427b-b300-aaceff243e11 | 0
+Retributive Wand | b550a94d-3a92-416e-b651-510cdbdd05f1 | 0
+Reveka, Wizard Savant | 7085d5c6-da96-465e-90cf-8469fcacb474 | 0
+Ridged Kusite | a0c3c26e-e9e8-424d-922e-a692bb479ebd | 0
+Riku and Riku | d5f626b2-162f-4388-8f0c-93aa33ce390c | 0
+Riku and Riku | d5f626b2-162f-4388-8f0c-93aa33ce390c | 1
+Rime Tender | 1141a12a-2ebd-4e7b-8c8c-c7a1f160244c | 0
+Rimefeather Owl | 3c0f7c4d-ac93-4a58-a87f-bf694c709624 | 0
+Rimehorn Aurochs | b760b1db-764b-4b40-8a84-691b5c9c1dbc | 0
+Rimescale Dragon | 3f8182e5-4df5-4beb-a3b7-387ed1e86c99 | 0
+Ring of Gix | e01fe9e9-a76c-4909-924c-a0cba403f975 | 0
+Ring of Immortals | 468a8c2e-0cc2-4108-809d-42ca1eb25ff2 | 0
+Ring of the Lucii | d37e595f-afe7-4ad9-87db-b9ceb3f435e8 | 0
+Riptide Laboratory | 444d50dd-a44a-42db-bbf6-d0978e3bd6a3 | 0
+Rishadan Dockhand | 3d199876-09f3-4e14-8598-79f0ec2afafa | 0
+Rishadan Port | f3e8dc56-2810-474e-a6a7-9c3555f94ae9 | 0
+Rix Maadi Guildmage | cb88ada9-d3bf-4f0a-817a-c41f0ea9cc78 | 0
+Rix Maadi Guildmage | cb88ada9-d3bf-4f0a-817a-c41f0ea9cc78 | 1
+Rocket Launcher | 11720db4-5b6b-49ba-bf31-4d944921d6f1 | 0
+Rod of Ruin | c29a04ab-4e14-45d8-a993-3fffd0e2f6eb | 0
+Romana II | 3346a585-d35a-4f8b-b9ab-7e453ebd15f4 | 0
+Ronom Unicorn | 3c6913cc-c543-45f8-ad3b-ccd282efa6f7 | 0
+Roon of the Hidden Realm | fd336830-4a11-42b8-9fc7-d7526f569124 | 0
+Rootcoil Creeper | 101f06f8-7980-41d1-98fa-3cb959380737 | 0
+Rootha, Mercurial Artist | 3735559f-efe5-43ad-9b3e-3ef127c0ceda | 0
+Rootwater Diver | 4145c153-1ee3-4583-8a60-8471959656eb | 0
+Rootwater Hunter | 8e42ed82-8b56-46ad-a1ca-e29689a9d030 | 0
+Rootwater Mystic | 32d8f7c8-8680-4901-b31b-e0cb66e37548 | 0
+Royal Assassin | 9ed6f28f-a3db-48c5-9ab0-b90a7fba5f57 | 0
+Rubblebelt Maaka | 185db9c7-3936-473c-9220-ae255527aaf9 | 0
+Rubblehulk | 063960e0-3f9c-4697-ba5e-81c56ac1b5d2 | 0
+Rubinia Soulsinger | bd3eeaba-964b-49ea-bb11-5875a78b8a4c | 0
+Ruin Ghost | 169705c3-32c1-4628-b108-c37ca5f27e24 | 0
+Ruinous Gremlin | b88d67c0-ef12-453c-8e58-6642650dffcc | 0
+Rune-Brand Juggler | 8c105948-4b8f-4615-b66a-2bbdb3f3d6dd | 0
+Runed Arch | 32717625-46c6-45c5-ad0a-fb6a91f9878c | 0
+Runesword | 964c2003-cef0-4ac7-9f66-4e20893c8e50 | 0
+Rust Tick | c7f20899-2625-4b3a-8bd8-0bcee07ed86e | 0
+Rustvine Cultivator | 7a49731b-bd95-4f0a-ac47-1aa318c12fec | 1
+Ruthless Technomancer | 4e58ad76-37c7-4531-b207-6890b39a2679 | 0
+Sacellum Archers | 3b9117a1-cd2d-4478-beda-1049e0b0f8eb | 0
+Sacred Armory | 37d74df9-cf87-4b82-842a-3941064078fb | 0
+Saheeli, the Sun's Brilliance | 5aa76c5d-8046-42ce-b61d-cc9b4806c11a | 0
+Sakashima the Impostor Avatar | 513a27a0-1fcf-4c39-b2a9-587afd2e6cba | 0
+Saltfield Recluse | c87e056a-6067-49e6-b3f7-bba8234777de | 0
+Salvage Scout | 502e991c-f4de-4095-adac-cb0c25e44a7c | 0
+Salvager of Ruin | c6dc70de-4fa5-466b-af28-0ced885d4e12 | 0
+Salvaging Station | 3501ed98-473c-4a17-8b5f-1e0c00ee75da | 0
+Samite Archer | 5322a218-6a0c-4d86-835a-c87eb52aaf6a | 1
+Samut, Voice of Dissent | b1eee275-5106-4c8d-a497-d7945ad81d74 | 0
+Samwise Gamgee | 7ce37c26-91ea-493f-bfc3-a890d4538bc1 | 0
+Sanctuary Wall | 83856c3a-652e-4afc-9dc0-0072324ac36f | 0
+Sanctum of Eternity | c7d9ff27-f1fc-42e4-a47b-d2e6d68e4035 | 0
+Sanctum of Shattered Heights | 5e39d311-efb5-4f51-82cd-e8079e32907a | 0
+Sand Squid | 40578245-2cb8-4a6a-aeff-2252719c2d1c | 0
+Sandman, Shifting Scoundrel | 8b205480-b1fb-490c-b1c9-cf5cc3c5acdb | 0
+Sandstorm Eidolon | 84fe1c59-3f7b-4c1c-9bc4-78a185cfcc0c | 0
+Sapphire Collector | 7de34763-6d81-4bec-92cf-61a0d15ad45f | 0
+Sarpadian Simulacrum | b563a578-86ce-41a5-a83e-c70c6a4960e2 | 0
+Saryth, the Viper's Fang | 4e07a0b3-f340-4ed1-a8a9-c25fe6f37fb3 | 0
+Satyr Piper | d15eed8e-6c2c-4427-9f72-a46e90c562b9 | 0
+Savage Gorilla | 6c876a57-c567-4d26-8ab6-a9c051e83ace | 0
+Sawback Manticore | 9360d30c-4556-4b41-bd50-08b4367e5efb | 1
+Scab-Clan Charger | 2f947056-fa10-4491-95e5-532ea3b76d10 | 0
+Scalding Cauldron | dceb96a4-d3c5-43a2-93f6-50316e1e7a1b | 0
+Scalding Devil | 3bb1536f-06cc-433f-aeeb-afd528f9af03 | 0
+Scaldkin | 3fb2dbb3-e064-44bf-a8b6-10d58b1174d5 | 0
+Scarab of the Unseen | 5f085af7-ce66-4019-9516-d1650ee7b6e0 | 0
+Scarblade Elite | e5fbd5c8-7b0c-4740-9430-456e86267966 | 0
+Scarecrone | f45716dc-c613-4b14-865d-419395fb02f6 | 1
+Scavenger Folk | 74f361f8-a0d8-4824-9380-61469d6a19cf | 0
+Scepter of Dominance | 60bf80f9-78b1-4869-afd9-e769b1b0f5ea | 0
+Scepter of Empires | 377d9245-9a70-4e35-9ed1-308565fc1acc | 0
+Scientist Supreme of A.I.M. | c09c424b-6aba-4190-9f55-f0307d746386 | 0
+Scorchwalker | 566d6fcd-dd50-4135-a912-ec923fc433df | 0
+Scotty, Chief Engineer | 3bd553db-2c7d-42cd-8ded-ab2c955b8f4e | 0
+Scrap Compactor | 7f113875-a411-463b-8b4d-91d1dee95c2a | 0
+Scrap Compactor | 7f113875-a411-463b-8b4d-91d1dee95c2a | 1
+Scrap Welder | 4ebce651-ef95-4a96-b720-a23757d641c8 | 0
+Screeching Griffin | beae83d2-20b8-47ef-83d9-25a7f90d1da2 | 0
+Scribe of the Mindful | 019a3229-dd1c-4f70-a8fb-e33dbc54df39 | 0
+Scroll of Griselbrand | c961373a-be0e-467c-92e0-33a0c953736a | 0
+Scryb Ranger | d1961110-575b-4a1b-9cee-db0e1f0fdbc1 | 0
+Sculptor of Winter | 73109353-51fa-43a1-93e0-b74536f372a5 | 0
+Sea Snidd | c5fdcbc9-e7da-4a88-95cf-c526f10ad96e | 0
+Seal of Fire | 348a345e-4639-41ca-b015-a5d43459eb64 | 0
+Seal of Primordium | f14dbb39-c9f9-4f64-b22a-38dba28f5b1e | 0
+Seal of Removal | f0801029-bcf7-4bdb-84bf-e88dcaa9dc03 | 0
+Seasinger | 13745b92-1e30-4075-9733-5d00da11408c | 0
+Secret Tunnel | 632e2979-d88a-482e-9bb8-57b683c5310f | 0
+Seeker of Skybreak | 704723f3-0490-4d96-930a-aacc6d19ba8d | 0
+Seismic Assault | 8ad4f2fe-6d98-4279-a331-3817d40ae46d | 0
+Seismic Mage | a1f7e43a-f126-47d8-bd59-339ae052e81b | 0
+Selesnya Eulogist | a0335224-9523-47d5-8944-486f2d4a6b8f | 0
+Serendib Sorcerer | 73a59b03-168e-472e-bbb1-cabd782ea014 | 0
+Serrated Biskelion | c8552706-83f2-41d7-8068-75891abb8bde | 0
+Shadow Guildmage | cdda63d7-e3ea-455c-b7d4-c6cfdda2703c | 0
+Shadow Guildmage | cdda63d7-e3ea-455c-b7d4-c6cfdda2703c | 1
+Shameless Charlatan | grant:shameless-charlatan/copy | 0
+Shaper Guildmage | dfbce321-d3c1-4b76-a3fa-27f875015085 | 1
+Shapesharer | 400c9fd8-c307-4b27-af6a-73e100717881 | 0
+Shattered Acolyte | 57f58d52-0014-4cac-94fc-668063cc147a | 0
+Shattered Seraph | 92eae6af-b915-4eb8-93c4-527f732bb712 | 0
+Shauku's Minion | 5cf1d7c3-6ebe-440b-88c8-33b7f6aa0d7c | 0
+Shelob, Dread Weaver | 7eade76f-92e4-4d26-9eb8-d3d954845c04 | 1
+Shi'ar Soldier | f20ec8e2-d6e4-4707-9b86-107dbc09ac63 | 0
+Shield Dancer | 0ca9c400-c62a-49d8-8dce-5caca7f92ed9 | 0
+Shieldmage Advocate | 57188b3d-567c-4dff-8b93-7cc7a47894be | 0
+Shifting Woodland | 7c2a4fe5-43e8-4e20-bef2-0278d18afc4b | 0
+Shigeki, Jukai Visionary | cbad3570-5417-42e6-b3ef-f42194098314 | 1
+Shimian Night Stalker | 09b9e6fd-7a61-4ed4-a121-61b64fbf03f4 | 0
+Shinen of Fear's Chill | 72e61b73-980c-4ee4-b529-a367897620ec | 0
+Shinen of Fury's Fire | 5b3b512e-6849-4d2e-9352-a36bc1646a92 | 0
+Shinen of Life's Roar | 7b9b3347-a374-40fd-a12a-73187225194e | 0
+Shinewend | 8b3c4a6c-44ac-4718-ac1e-9d503523e89d | 0
+Shipwreck Singer | 8aae6f84-02ac-4f8f-9721-b12138588b6b | 0
+Shivan Harvest | 27c3d7cd-f92e-4203-9fb5-f6b4776f6ffd | 0
+Shivan Hellkite | 069be6a0-9545-4fdc-ad40-957fe307db7a | 0
+Shore Leave Planet | b5f50ad0-a9b3-4bfc-aaf4-55199e489265 | 0
+Shrewd Hatchling | 011371f0-a7f1-47a5-9883-22a14cfe4de9 | 0
+Shrine of Burning Rage | e2535383-79f5-4900-8dce-227b0b3650c4 | 0
+Sidar Kondo | 3aac9724-241f-4a54-806c-a6d3e8cf24ea | 0
+Siegebreaker Giant | fcd281e3-f336-449f-a887-4b98dc14dfe7 | 0
+Sigardian Paladin | 472756f7-7fb8-4630-be14-d78bb9c99157 | 0
+Sigil Tracer | 532ff38d-bf52-4e99-bf1c-254074e4d625 | 0
+Sigurd, Jarl of Ravensthorpe | eedd74c4-42d1-41ba-9051-dc518e45ebbb | 0
+Silent Dart | 912bc348-9ba3-4001-90a8-104d2bb17527 | 0
+Silvanus's Invoker | 4a25fab1-cabb-44b9-8a69-01fc1fc46bd4 | 0
+Silver Bolt | b29a0686-2246-47a9-974d-4425e8a5546c | 0
+Silvergill Douser | b24f2917-b96c-4348-b033-4926df3bd4b0 | 0
+Simic Basilisk | 5e0f0fd8-fdeb-44d9-b5e7-e3948f2dd10b | 0
+Simic Fluxmage | 68af451d-82f9-4c78-8bb1-36503e3f2e34 | 0
+Simic Guildmage | 8b70d296-2756-4bda-b51e-f93be395fce7 | 1
+Simic Manipulator | 8f06fcc9-9018-4c55-af63-c44350a6cfeb | 0
+Singing Tree | 23f9bee4-ac7e-4828-82c0-576fee0d29b7 | 0
+Sinister Concoction | ffc3beec-6485-428d-a251-fa0bc21263a5 | 0
+Sinstriker's Will | grant:sinstrikers-will/tap-damage-equal-to-power | 0
+Sisters of Stone Death | 38e64b15-47c0-4453-a51e-a53c1aebc8d0 | 0
+Skarrg Goliath | 72350461-8231-4737-a57f-f20fb5d179a3 | 0
+Skarrg, the Rage Pits | 92bac34e-2045-4331-842f-185711c1ac56 | 0
+Skarrgan Hellkite | bfbe28a2-b656-4575-8b7e-9dbc22f8d4bc | 0
+Skarrgan Skybreaker | 0a45d8d4-2a5e-4b5b-b430-fc2fd5fd82c0 | 0
+Skeleton Shard | 076fa82d-2a62-4590-bff7-69f0d3bee647 | 0
+Skeleton Shard | 076fa82d-2a62-4590-bff7-69f0d3bee647 | 1
+Skeleton Ship | 8c85887d-5935-46ec-a075-dc9f5133bb96 | 0
+Skinbrand Goblin | 2e1d5873-50e6-432a-b7a9-9f8d2632a0b9 | 0
+Skirk Alarmist | a7d20fb0-005b-4bcc-9592-cdbd3fbdd43a | 0
+Skirsdag Cultist | a7fe5473-fae5-490e-8600-b7e497b9989e | 0
+Skoa, Embermage | 0e49ee63-a293-4b33-98cc-ebdcc2c64e82 | 0
+Skull Catapult | eef931d8-4048-4c33-bd8c-0f67d1083ee6 | 0
+Skull of Orm | 67601399-089b-44fe-82db-c319729c75bf | 0
+Skullmane Baku | 74466fa6-34d9-42f9-8590-c7f1fa672bf5 | 0
+Sky Crier | d88c2375-65ec-4909-aef3-ee1a658a07cc | 0
+Skycoach Waypoint | 2ac2b815-2d72-48e6-b43a-18884a74bf95 | 0
+Skyshooter | 9c5a3407-e3e6-4f5f-9c24-6f24c19e1a2e | 0
+Skyshroud Archer | 42641a05-a6b6-4856-a72c-54181b97c190 | 0
+Skyway Sniper | 8d907825-25f9-4b25-9fac-e0a207ed1797 | 0
+Slag Strider | 2b154d55-37dd-4e5f-aa99-d4bc547cdec0 | 0
+Slaughterhorn | f1fca987-3484-4a76-86b6-d61ef0a2cf0f | 0
+Slick Imitator | 5482ddb1-7f7d-492a-aa3d-67c037062cc3 | 0
+Slimy Kavu | 95625072-c457-4224-b509-5feaa35e9ca6 | 0
+Slingshot Goblin | b377595f-c6c2-4c54-b462-73ef4eba519b | 0
+Sliver Overlord | 762d864b-69bc-43ac-af2f-e18186010169 | 1
+Sly Instigator | 8c2dd8dc-8623-4518-b3fd-dcb9f647fa98 | 0
+Smoke Teller | 387a5937-cdbd-4e8e-8efb-4d444aa9cbc9 | 0
+Smokespew Invoker | a6df9679-1e4c-4791-855b-28bc2fa35b49 | 0
+Snazzy Aether Homunculus | grant:snazzy-aether-homunculus/all-creature-types | 0
+Sneaking Guide | 3eabd27c-bd65-479a-9743-e90e4273c016 | 0
+Snow Fortress | 7709ed84-ed71-4dd2-b002-b257418dd79e | 2
+Snow Hound | 2fe8512f-826c-400d-ba6d-1de4f315b617 | 0
+Soldier Replica | 702693f0-09f6-4f19-8dc9-6b31641e3347 | 0
+Sonic Screwdriver | cd68cc31-12fd-48ff-b37b-bccfe4172974 | 0
+Sonic Screwdriver | cd68cc31-12fd-48ff-b37b-bccfe4172974 | 2
+Sootstoke Kindler | 16a96727-c53a-4563-8151-f8b7abb7e534 | 0
+Soovril, Patient Antiquarian | 569ca952-f0a6-4cd9-9a00-9c00cb403000 | 0
+Soratami Mindsweeper | 2ef6f4d6-f755-4402-8339-2a9b6c86f96c | 0
+Soratami Mirror-Guard | a3caf864-a9d4-4854-9fc3-408354ed1fe6 | 0
+Soraya the Falconer | 0f1c14c5-7a28-47b0-a603-33cc592b00ad | 0
+Sorcerer of the Fang | c1d5a631-a963-43a4-a5c0-1ba23bd88d0f | 0
+Sorceress Queen | 3e4cb1b2-e2cc-4925-a226-6c6f1501d9c1 | 0
+Sorin, Vampire Lord | grant:sorin-vampire-lord/gain-control | 0
+Sorrow's Path | 5419eae0-3c12-4748-9cf8-d927752e527e | 0
+Soul Separator | f1da52a4-08a0-4427-a461-a1dc6627b98e | 0
+Soul of Shandalar | ac96d27c-dbae-4094-9209-3ef143f64713 | 0
+Soul of Shandalar | ac96d27c-dbae-4094-9209-3ef143f64713 | 1
+Soulbright Flamekin | 7ea8426a-3b66-4fd0-9863-2b68d379671f | 0
+Soulbright Seeker | 762679dd-4345-43c3-929b-15959443aeb0 | 0
+Soulsworn Jury | 06424141-2c26-4ee8-83c2-dac62e3d3540 | 0
+Southern Paladin | cab96aa8-13e3-4dd4-9d44-9e298f807388 | 0
+Sower of Chaos | 2ec1860b-89cc-4529-8b8c-fb47f79f2b4b | 0
+Spara's Adjudicators | 02718076-4c71-4bf5-988f-e6f94fbf0aef | 0
+Sparring Collar | 81bfbc5a-c448-4124-ac25-79bd0944136d | 0
+Spatial Anomaly | a4f31512-a91c-42e0-9929-5069386c3c71 | 0
+Spatial Binding | 52fc8217-5a14-40b5-a8fc-b6fc45af5f33 | 0
+Spawn-Gang Commander | 3641ceef-4f26-4647-ac12-c958524d68ca | 0
+Specter of the Fens | 048925e1-3bd6-4caa-90b9-e75e890032a5 | 0
+Spectral Shepherd | d28b7c07-ef65-4187-a15e-2180bdc593d1 | 0
+Spectral Steel | 95f74c0d-3f89-4944-997e-1bdc408bae71 | 0
+Spellkeeper Weird | 91e09399-3f09-4323-8533-51536ecb7869 | 0
+Spiketail Drake | 6568859d-b96d-4015-84da-1a8960752737 | 0
+Spiketail Drakeling | 989e390d-f86c-4468-a9ad-5970a571dcc7 | 0
+Spiketail Hatchling | 8109aeff-1ba7-46c2-89ab-450d6ff99c28 | 0
+Spin Engine | 88e98269-fe0e-42f8-830d-776aa06a58dc | 0
+Spinal Parasite | 159427f7-27fe-490d-ac78-fed092952f51 | 0
+Spinal Villain | 990c0359-c2d6-4a3c-aa0b-1904da805e15 | 0
+Spirit Mirror | 42e041c0-ffbc-4bf8-a5aa-f0d14aad7112 | 0
+Spirit Weaver | 4e6e28f1-111b-4bac-b814-487f6c206485 | 0
+Spitfire Bastion | 5e7eca9c-a7b8-4b7b-a0a0-e8937530145a#1 | 0
+Spitting Hydra | 67a7bfa4-5004-4838-874d-03fa11f051d0 | 0
+Splinter, Radical Rat | fb2cd508-f5cd-4d5b-b8e7-3cae1f39fd58 | 0
+Spontaneous Artist | c0602911-7d44-4a7a-a04c-837036ed3b82 | 0
+Spot, Felis catus | 25fe4df1-abf7-4f17-9e0d-57e414697400 | 0
+Springjaw Trap | 3a635b73-692f-4345-9628-cb4f9f0cddad | 0
+Spymaster's Vault | 69ddca4b-5cc0-45f3-b2e6-a047c8d601be | 0
+Stadium Headliner | d8cfa20a-343e-4661-9f5a-a8265f6917a8 | 0
+Staff of Domination | d7888719-647d-4022-a211-822fa09f0791 | 2
+Staff of Nin | 48d9f488-4ebb-4fdb-a568-6930fc2f5416 | 0
+Staff of Zegon | 52c53132-146a-4912-8e0f-1d4d9937fff3 | 0
+Stalactite Stalker | c8c28807-8abf-4f91-81f3-1d7d9e856c25 | 0
+Stalking Assassin | 12117089-67f7-4d0e-88db-82b27a4c7cdc | 1
+Stasis Cell | 8b2ba6f8-1060-4167-9941-3ab7bd4e0ca8 | 0
+Steam Catapult | b6ea0c70-022a-43e4-aa40-3dc6a8b3b21e | 0
+Steel Wrecking Ball | 3a07e22c-71cd-4723-b07e-0ff02009a878 | 0
+Steeling Stance | c454d5af-5617-4ddf-a9be-dd7d154b55ad | 0
+Stella Lee, Wild Card | 8d0da2f9-0e05-4a94-8d42-fd57d06b09ba | 0
+Stensia Bloodhall | 8220c5fa-28dc-40d0-a38a-d8eefc2795d6 | 0
+Stensia | grant:stensia/ping | 0
+Stet, Draconic Proofreader | aff9237a-b6fb-4f78-84bf-b6fa10e8a1ac | 0
+Stiltzkin, Moogle Merchant | 958c2a27-9fb1-42b4-a0ef-296584763a98 | 0
+Stinging Barrier | b56f375f-35b3-4d96-9749-c059c2d29c8b | 0
+Stinging Licid | c6e48eaf-02f8-43b3-90bf-970d4e412fa6 | 0
+Stingmoggie | e868028f-4c6f-43d1-9cc6-6f3ce2df2ec3 | 0
+Stirring Bard | 2583836d-7fd3-47b3-9b69-6814efe54a90 | 0
+Stone Catapult | c3ead850-3f22-4edb-ac96-40abbdf27905 | 0
+Stone-Giant of High Pass | cfaa8b7b-7bfc-4660-bbc7-a717e05df6ef | 0
+Stone-Seeder Hierophant | ccaea194-4b21-4485-ba08-d8d030c9418d | 0
+Stonybrook Angler | d29d28c8-4ba9-4fcc-b0d7-5d7b3de89b82 | 0
+Storm Spirit | 6a413d09-dd67-4c3e-b81b-7bfe8b864dc9 | 0
+Stormbind | 78f50668-36fc-4911-84f7-93667436b0c7 | 0
+Stormscale Anarch | 819a7235-b61a-49d7-a0ad-3d8bbf83091e | 0
+Strands of Night | 0e8ae1f7-8926-414a-8434-db0b0f877505 | 0
+Streambed Aquitects | 61251125-1379-43e9-8fb1-ce03ca399083 | 1
+Street Urchin | grant:street-urchin/ping | 0
+Strionic Resonator | cf751552-156f-4f81-ac94-9814dce099f9 | 0
+Stromgald Cabal | c8312964-5cf0-435a-8757-ea1bb67258a4 | 0
+Stronghold Biologist | 1e2c4508-54ad-45c2-b35f-678f8c376b27 | 0
+Stronghold Machinist | 50bbbb39-4709-478f-bb51-716c7e4f8323 | 0
+Stun Sniper | f5bdf226-7a83-469b-bc49-87af388d9020 | 0
+Subira, Tulzidi Caravanner | 9e2e3272-d4e1-4329-b1d2-f393b3511b82 | 0
+Suncrusher | 4e81ead0-df8b-4d9d-b1cb-d1d9dc503d4c | 0
+Sundering Archaic | b095526e-94a4-416b-83de-d6271804ccf3 | 0
+Sunflare Shaman | 0391691f-6708-481a-93a5-6677e6fa2ff3 | 0
+Sunscape Apprentice | 4ab1411e-b255-4a6e-b81a-5de7b2d4ea12 | 0
+Sunscape Master | e3be8e19-cec1-43ae-9e22-d7cb374570bb | 1
+Sunset Strikemaster | d81ade13-e7c7-4fe3-bb0c-5007ed9f1198 | 0
+Sunstar Chaplain | de6b26e4-8700-490f-9df2-dac430463274 | 0
+Super-Skrull | 4644013f-c96a-450e-a7bc-ddfa7a563050 | 2
+Super-Skrull | 4644013f-c96a-450e-a7bc-ddfa7a563050 | 3
+Supreme Inquisitor | 4460962e-c9cd-4cfd-b227-4278ee636206 | 0
+Suq'Ata Firewalker | c9c0bb7e-8dfc-481c-80f7-b6652b63df39 | 0
+Sureshot Sower | 5bbc9d7d-91bd-4a58-8d19-f7be650720b7 | 0
+Surge Node | 3b30f043-aa79-4262-b13f-6cd794b1920b | 0
+Suspicious Bookcase | ca611c90-7753-43dd-af91-81694d004eeb | 0
+Sustenance | d32a32d2-203d-4be1-8a33-e037747053c7 | 0
+Swashbuckler's Whip | grant:swashbucklers-whip/tap-and-discover | 0
+Sweettooth Witch | 635b854d-de71-4c85-9755-8c97bf3cba36 | 0
+Sword Dancer | 9ae49b45-a38f-4bd6-aa08-b5a5da6e75a1 | 0
+Sword of the Ages | 201f2434-96b3-408c-a5ce-74d0675920ed | 0
+Sydri, Galvanic Genius | 4e92d36b-1a35-4fa9-87ea-10eace5a3cc7 | 0
+Sylvok Replica | 97818ed4-3590-4a3b-92ce-716f9cfdc78e | 0
+Syndicate Guildmage | ec484fd1-aa9a-4056-becf-1d8c710272fd | 1
+Synod Artificer | b93383ea-0206-43c4-908e-f424ef4523c3 | 1
+Synod Sanctum | 643ddf81-bbd3-4398-b5a7-1169c6e2b081 | 0
+Synth Eradicator | c68f09d8-a1eb-449b-8bf5-4251d7a14337 | 0
+Syr Carah, the Bold | c3da0550-b816-4aed-8174-ddde199b6589 | 0
+Taigam, Sidisi's Hand | 677aa518-072b-46d2-b0da-da57c7bc2bba | 0
+Takara | 426832e8-c95a-4666-91e8-9df8dc2ef1b9 | 0
+Takeno's Cavalry | c5577514-d2af-4904-9f94-b472228c6e3d | 0
+Talon of Pain | 0e4d2fbc-1b34-4501-9022-8ea800cb2d24 | 0
+Tamiyo's Immobilizer | c2c7a9c2-28f8-4cf0-a042-420f6a4ba8bd | 0
+Tangle Angler | 887a9f2f-17b4-4a20-a464-9665cde6f293 | 0
+Tar Pitcher | e6991ab8-36f7-40c4-ad37-06e847d92664 | 0
+Tato Farmer | 71b5a3b4-31bb-44d8-a80c-36efff2a621e | 0
+Tawnos's Wand | 2138533a-d33c-477a-9765-7369d1ec30b0 | 0
+Tawnos, Urza's Apprentice | e835da40-f484-4d8b-98de-595cd23b51bc | 0
+Taxi Driver | a17a92f7-e95c-4d0e-a43e-7e6b41a59139 | 0
+Teacher's Pet | e2794c12-c375-4e95-94ad-51901499c35f | 0
+Team Avatar | f95f7b0c-2dd6-46e1-ae02-f51d275e7120 | 0
+Tectonic Edge | 4927150d-7ff6-4232-b20e-d2ea245ac710 | 0
+Teferi's Care | 6c5c7b26-9cd6-4f29-bbb2-a0745153ee5d | 0
+Teferi's Care | 6c5c7b26-9cd6-4f29-bbb2-a0745153ee5d | 1
+Telekinetic Sliver | grant:telekinetic-sliver/tap | 0
+Telim'Tor's Darts | 0c978da4-9caa-4b4b-be52-889677962ec9 | 0
+Tempered Veteran | c19f3f00-2c7b-4e85-a034-e65760d9cc13 | 0
+Tempered Veteran | c19f3f00-2c7b-4e85-a034-e65760d9cc13 | 1
+Tempestra, Dame of Games | 12401ad1-b5c9-43dc-9389-04aaf5db8b26 | 0
+Tempting Licid | 3b2206ed-55e9-4735-b969-59d9e089bb10 | 0
+Tetsuo Umezawa | ff132d04-c3a9-4949-83ba-d80bcbcd7b9b | 0
+Tetzimoc, Primal Death | 7565c101-a479-4812-9d18-63918084bfca | 0
+Thassa's Ire | fb3b365b-eb8c-4695-bfd6-88060ad20741 | 0
+Thaumaton Torpedo | 9f9ae015-dc59-4ecb-a2bb-668496b48a48 | 0
+The Beamtown Bullies | 62d394e1-6e7d-4703-8fd8-494f0f043876 | 0
+The Black Gate | 40eb9904-dea3-47cf-963a-04821f98ba64 | 0
+The Cinematic Phoenix | 35358853-7443-4f3f-8922-fbcfc88bbd81 | 0
+The Darkness Crystal | 660f370a-b25b-4ea5-b765-7abf96899c1c | 0
+The Destined Black Mage | ef2aa67a-9531-495c-85c7-7f745bc19ce1 | 0
+The Destined Thief | 7857c7b6-9676-47ac-bb28-d0b4cbda5fa7 | 0
+The Destined White Mage | c8110200-209e-423a-96b7-81a3ac32447c | 0
+The Eleventh Doctor | 721e8249-ff1b-4c15-964b-4ba2a96beb75 | 0
+The Filigree Sylex | 38347ab3-ae43-4d10-b665-8520ace0eb76 | 2
+The Fire Crystal | 57276db8-9d8d-4587-ae88-dfdc44343f17 | 0
+The Grand Evolution | grant:the-grand-evolution/fight | 0
+The Master, Transcendent | 40262ae5-1472-4777-b759-d1752c0b0148 | 0
+The Mechanist, Aerial Artisan | bad27b43-7716-4ce1-82ba-2a6d437363e7 | 0
+The Moment | 8a5259cc-224d-4748-b764-63ad0e4e02f1 | 0
+The Multifaceted Phyrexian | 2e2b4009-30f5-48d9-8fa3-534c10f7ab7a | 0
+The Mycosynth Gardens | 03f5c566-825c-4c46-9c01-a2f9b1e70a13 | 0
+The Ooze | 82a6fa6f-13c2-4ea3-bec2-c51b56b2783b | 0
+The Peregrine Dynamo | da21f1a7-65d0-46d0-8ad1-f84a387ba753 | 0
+The Sayer of Don't | 8580fa33-5bbc-4dff-9c54-226d547afd3f | 0
+The Scarab God | c75e55f2-fd6c-4816-9d96-21eeb8369aff | 0
+The Scorpion God | aff223d4-6338-460d-a4d5-d45f522864dc | 0
+The Skullspore Nexus | ba26ff0a-e714-44f2-95cf-1a5a6088edf9 | 0
+The Underworld Cookbook | 37d5c720-d090-44bc-91df-0a7bab79a03e | 1
+The Wandering Emperor | 0c7f18d5-36cb-4bc6-a358-443b97666215 | 2
+Theater of Horrors | b391a4ce-52ce-4a8c-bbe5-6053951ee1d4 | 0
+Thelonite Monk | 26b0b742-48f7-4ab5-93de-6bd39a7f61ea | 0
+Theoretical Necromancer | 6c5ed756-b999-49f7-9a52-fb8196202f0f | 0
+Thespian's Stage | b01e698b-608a-4fc7-8073-b01d044743ec | 0
+Thespian's Stage | grant:thespians-stage/this-ability | 0
+Thorn Thallid | 1239d3bf-06e8-4732-b1e2-f6eb145e5894 | 0
+Thornbite Staff | grant:thornbite-staff/ping | 0
+Thornscape Master | ea802eda-fc8d-45c7-b5a3-238a2cdc4dcb | 0
+Thornwind Faeries | 941a0e8d-c407-476b-9d0e-cffc1f8c6003 | 0
+Thousand-Year Elixir | 4dc5726e-2f7e-4c2b-9616-c3301d212f78 | 0
+Thran Forge | cb4414a6-27d0-4922-938b-391283535f24 | 0
+Thrull Wizard | 3cae0e4b-1827-4ed2-832f-98f8e79941a5 | 0
+Ticking Gnomes | 963de959-848d-48df-90fa-88a6d988b9fe | 0
+Tidal Control | 855e200e-5375-4aac-b1f7-5113162e7e14 | 0
+Tidal Control | 855e200e-5375-4aac-b1f7-5113162e7e14 | 1
+Tidal Visionary | 8fc72080-8d4d-427d-ae30-065bc8ee9a28 | 0
+Tidal Warrior | 9a1bc869-08a1-4a70-9c9f-2e02e47cd95b | 0
+Tideforce Elemental | bda87ca2-91d0-48fa-bb82-a3396f0438ac | 0
+Tideshaper Mystic | 3eec0ca6-e461-4583-9989-e4f6b15a53f8 | 0
+Tidewater Minion | 80b4a9f7-008d-4979-a3df-7637fae68167 | 1
+Time Elemental | d89075a3-4413-4796-a055-eef51fddb7f3 | 0
+Tinder Wall | dd2f698c-b3b4-4dc8-9950-9be03ca7dc9e | 0
+Titania, Gaea Incarnate | 43230d70-4d60-4ceb-bb45-fbc043280652 | 0
+Together Forever | 36b19ec0-d581-4213-bfae-1d7808a2f60d | 0
+Tolaria | 9879a4f3-3b9c-45cf-af03-7f2ae4c689b4 | 0
+Tolarian Sentinel | bef15918-c0e7-4f6d-a589-f91f3fa11ef1 | 0
+Tomb Trawler | d22d3934-8437-4a18-81c1-4e9c501846ca | 0
+Tor Wauki | 9439dfa0-daf8-4dac-af32-755fc2984126 | 0
+Toralf's Hammer | grant:toralfs-hammer/throw | 0
+Torch Courier | 34e2d6eb-aad4-4776-872e-cebab3938aa0 | 0
+Torture Chamber | 12436f2f-eaed-4b46-8570-81316ce15962 | 0
+Tortured Existence | fa9dfcf7-069c-4441-9ea0-133de47ecada | 0
+Totentanz, Swarm Piper | cfa46f8f-b3ec-4ee0-acdd-622f3177e02a | 0
+Touch the Spirit Realm | 52f0dcbd-ccf3-4525-8e55-2d38b4991834 | 0
+Touchstone | 92382bdb-84cf-4456-8ca1-8a19badae7ad | 0
+Tovolar's Packleader | 18563bc9-6090-4629-b304-89a67d93f635#1 | 0
+Tower of Calamities | 27618701-e8c9-4117-94f3-3836cf34990d | 0
+Tower of Coireall | f9afad36-933f-4d18-acb7-32e5cb5c8161 | 0
+Tower of the Magistrate | ac08fae8-208c-4602-8d39-9bfd29b53a5e | 0
+Trade Caravan | 8faccd56-dfc2-4cfc-880c-db40b935336a | 0
+Trade Routes | 120fa67e-e5e0-4c23-9a78-d6171d357aee | 0
+Tradewind Rider | d0314da0-da24-4f6e-b1f6-0d50617bcaaa | 0
+Tragic Poet | 97bdfbe0-7048-4157-8a58-5b17410750ab | 0
+Trailblazing Historian | 399770b9-eab7-4512-aa1d-65c5bd81094f | 0
+Transmogrifying Licid | 4f484927-0e8e-493d-93bc-ed190965dad9 | 0
+Transplant Theorist | 4a60db66-0347-4efc-8507-ab7ed8d984fe | 0
+Transwarp Hub | 4325d4d2-5892-4c20-a994-7396b715e94f | 1
+Trap Digger | 91857f68-4b0e-4fdf-8782-74324b496648 | 0
+Trap Digger | 91857f68-4b0e-4fdf-8782-74324b496648 | 1
+Trench Wurm | 9cf65178-6408-46da-a940-f5cb0960b61f | 0
+Triad of Fates | fd09875f-71a1-41c2-b404-ff58f4d4cb6c | 0
+Triangle of War | 6d4daf9c-e2f4-4d0e-b2e4-ded04d644b11 | 0
+Trickster Mage | d5a9fd97-535c-4aa4-9777-6cf8a413b6ec | 0
+Triskelavite token | token:triskelavite-sacrifice-ping | 0
+Triskelion | 74f67dcf-5afb-45aa-8d4b-3cdb23f6f2a1 | 0
+Trophy Hunter | d2c68c15-761e-4aea-89d8-f7fe8f44905c | 0
+Trumpeting Armodon | 7fc3c2a5-2754-4237-8a37-cb3166c20c3c | 0
+Trumpeting Carnosaur | f2ef8bda-373d-4387-900d-0f1b6ccf72e9 | 0
+Trusty Boomerang | grant:trusty-boomerang/tap-and-return | 0
+Tsabo's Assassin | 4d00c44b-8953-4b18-af73-2944321b6cd1 | 0
+Tumble Magnet | 0481adcd-b66d-432e-80ba-3a4718bb3a7d | 0
+Tundra Kavu | b0b7d88b-694b-4bbe-888d-05245e7d1c3e | 0
+Turtle Lair | eb002bbc-08df-4bf0-bea3-46494ad261b6 | 0
+Twinning Staff | 3ca8113b-f5b8-41a7-aae6-ebb32554dfe3 | 0
+Tymaret, the Murder King | 0a029c61-b1de-427b-a8e8-36f3a23f001b | 0
+Tyrite Sanctum | 38c83332-2d21-450c-ae97-34109b565f59 | 0
+Ulvenwald Tracker | 63a37c08-7e38-4fe2-9a71-cc4604c4f831 | 0
+Unbender Tine | cdc0a1a5-d9e4-4923-b472-2fa78212167f | 0
+Undercity Informer | ccf5a0d4-69e8-4607-a76c-cfca336899e4 | 0
+Underfoot Underdogs | 3740b86d-b0e6-4837-b408-e7f62b95c787 | 0
+Undergrowth Leopard | 511fa8a3-0a65-47fc-9f3b-57eaef2698cd | 0
+Underhanded Designs | 870185fc-7b05-47d3-95ff-97fbf12796d4 | 0
+Undertaker | a8ffbf6d-44e9-44e4-846c-4f894078130e | 0
+Unerring Sling | 10a52a73-157f-475e-975a-eb00c80573d4 | 0
+Unholy Grotto | c28211c6-a5ee-40c3-bb6a-da3e7e73fd95 | 0
+Unliving Psychopath | 038463c8-d2e1-4e7b-829d-67a744ae2660 | 1
+Unnatural Selection | 0be10525-09dc-4970-b495-2db7d4d3c3e7 | 0
+Unraveling Mummy | ea30f395-86fc-444f-8c9e-b9876287084e | 0
+Unraveling Mummy | ea30f395-86fc-444f-8c9e-b9876287084e | 1
+Unstable Frontier | 495214b5-2eab-4fe4-8879-a30a57a67163 | 0
+Unstable Obelisk | 060ae1bb-956a-4264-b405-a33151f31493 | 0
+Unyaro Bees | 7baff5c8-5919-4cbf-961e-962e740ebd8f | 1
+Unyaro Griffin | 27d80a75-688e-4f68-9622-54484dd3bd91 | 0
+Urn of Godfire | 420290d9-7bb9-4e5a-82ec-c777152ccc72 | 0
+Urza | ed580415-6957-4f29-87d3-7adcabefecb6 | 0
+Urza, Prince of Kroog | 6a448862-e8d8-4a08-8e3d-5460afa29b4d | 0
+Uyo, Silent Prophet | 93da1e63-54d6-4b05-af91-f13e7e111176 | 0
+Valakut Invoker | 17ed18cf-33e5-4861-8a36-8f7bb91971f9 | 0
+Valleymaker | 57098671-016e-4adb-ba7d-ab2dd2bc34e3 | 0
+Vampiric Dragon | e8941499-2b31-417b-b2d2-10a144826703 | 0
+Varragoth, Bloodsky Sire | 68b41a04-8cb0-4edf-b488-a219494453ae | 0
+Vedalken Certarch | 337533fb-2783-493c-856f-c41a83cca443 | 0
+Vedalken Shackles | fddac567-c42c-453b-9c82-c3140b374a06 | 0
+Vein Drinker | 705d89f6-13a8-4f40-a01a-3d5d0ce4f34e | 0
+Vengeful Archon | c3ef4311-c7f1-45ae-8bd5-9c05bdf2ae88 | 0
+Vengeful Devil | ba771caa-2cfb-4373-bbd9-6160b0543010 | 0
+Venomspout Brackus | e12f00f4-89f2-4d1d-94cf-460945d80a4e | 0
+Verdant Field | grant:verdant-field/pump | 0
+Vessel of Paramnesia | f6894486-0bac-4b72-92b7-5ce99fa426e6 | 0
+Vexing Shusher | a20a7cf8-2075-47ad-9229-36264b112e61 | 0
+Vhati il-Dal | 1759547a-52b3-4bae-817a-658a6fd047e3 | 0
+Vial of Dragonfire | 17be934e-1e33-4b95-a984-242fa018e280 | 0
+Vial of Poison | 3d51077f-4ce5-475a-9e65-e9076d779825 | 0
+Viashino Fangtail | 5140cd2f-af30-4405-b5e4-996ef6349f59 | 0
+Viashino Shanktail | 1e49f33b-84c0-4b68-abd4-e8c00b3ce98f | 0
+Vigean Graftmage | 4c209165-a159-4cd7-8e99-1e533d3a22a6 | 0
+Vigilant Martyr | 122dfe9f-e0e2-4f69-9637-289c956fd54a | 0
+Vigilant Martyr | 122dfe9f-e0e2-4f69-9637-289c956fd54a | 1
+Vilis, Broker of Blood | 7c209753-121b-4859-944b-4e33f885e777 | 0
+Viper, Cruel Conspirator | 6824a6ed-37d0-4db5-b2d4-9c737d0c49f9 | 1
+Viridian Longbow | grant:viridian-longbow/ping | 0
+Viridian Lorebearers | 080c0557-59ee-4c46-afd9-5baabf0dc3d3 | 0
+Viridian Scout | c5b4bc25-0f32-4e1d-b6fe-f122140f2207 | 0
+Viridian Zealot | 9410ae41-b6db-47c6-ae0a-4e33aad1d3ce | 0
+Vithian Stinger | 1c329131-bef2-41c6-823a-136c110ff0ad | 0
+Vizier of Tumbling Sands | 699fc7cf-1ad3-4c32-b3e4-49f9a2da4b26 | 0
+Vizkopa Guildmage | f19e7c5c-67fa-4ae4-89b8-afa0e08a6c48 | 0
+Vodalian Hexcatcher | 4246b503-0da8-4de7-9343-9dfb3c3672df | 0
+Vodalian Illusionist | ac935639-ba30-4b04-86f6-363527e85a8b | 0
+Vodalian Mystic | c7feecf0-5229-4c12-806a-16c9ab38e147 | 0
+Void Stalker | 2313eef6-5414-462c-bf2f-f3283786735f | 0
+Volatile Fault | 95c44f28-f7fa-4785-83b9-0d81be0db0c8 | 0
+Volcanic Rambler | 97f929ce-3eb3-4040-972f-0b21d5f2f61f | 0
+Voldaren Thrillseeker | b3cc2ed9-1da3-4ad2-a9a7-de7665d800ff | 0
+Voldaren Thrillseeker | grant:voldaren-thrillseeker/sacrifice-damage | 0
+Volo, Itinerant Scholar | 9b61f5b1-7688-4336-8fe9-66da37a34df9 | 0
+Volrath's Stronghold | 73b8cf90-3c71-4f8b-a29f-61894b7f27c9 | 0
+Volrath, the Shapestealer | a70d8e3d-a62d-4c4c-890b-e502e48c4475 | 0
+Volrath, the Shapestealer | grant:volrath-the-shapestealer/this-ability | 0
+Voltaic Construct | f5677831-6ca9-4c7b-b02d-f44079c3f663 | 0
+Voltaic Key | 09aeea91-b1dc-443f-a509-4758f052c0a7 | 0
+Voodoo Doll | 4d330c40-3d72-4528-a254-d036683958d3 | 0
+Voracious Varmint | bd785a7e-df65-48e6-843b-7831f3c1e5d3 | 0
+Vortex Elemental | 4acb586c-dd87-452c-b3d8-728a4396aae6 | 1
+Voyaging Satyr | bce18f34-848e-4dd2-9a38-6084c0695f78 | 0
+Vulshok Replica | da8e2236-88ae-4f30-884b-b961231fba8f | 0
+Vulshok Sorcerer | 6f858405-dfe4-4ca2-b2e3-80ce8cda5522 | 0
+Waffle Hovel | 5ed0c26d-3801-497e-92aa-49627e0625a1 | 0
+Walking Ballista | 4b515bb0-f275-4400-8032-3173b799ab40 | 1
+Wall of Corpses | 16a7895a-ca23-4112-a91f-4b1528e75cea | 0
+Wall of Forgotten Pharaohs | 7ab15fcd-8371-4b3c-b534-e9ef44249213 | 0
+Wall of Limbs | 1aabb6bd-8061-42a5-9a71-f9eac718bd22 | 0
+Wall of Vipers | 4fcfe370-ba33-438f-bd96-2ae560f59df9 | 0
+War-Torch Goblin | 58d39991-420b-4eca-967d-49ad3f9a4702 | 0
+Waste Land | b19fdaa8-5063-4b87-8ad3-5581cc54e226 | 0
+Wasteland Viper | e30b4eb8-6393-486a-9f8e-970ad2351d8a | 0
+Wasteland | 09a70ae8-3859-4a09-901d-dce063fa3b5f | 0
+Waterbender Ascension | aeddfdc2-149b-4703-ba57-8d844b25ef08 | 0
+Waterfront Bouncer | b53a8cde-494c-43d0-8d08-7bdfe2e84064 | 0
+Weaponize the Monsters | fa2154fb-6756-4cf8-85a6-68264fb7a0b2 | 0
+Weather Maker | 4097fea2-ae34-4b99-ab7e-a276d608b489 | 0
+Weaver of Harmony | 494b31b2-27ef-4ca1-ac72-c2fcfc8a23a1 | 0
+Wedding Invitation | d9e752f2-d552-4d72-babd-29eca3508820 | 0
+Whip Sergeant | 1e25c9bd-2a6a-4856-80e6-775847a2c89f | 0
+Whip Vine | 4e90ddce-1765-44e4-9b3c-e576f3a1bcd4 | 0
+Whippoorwill | 84050a10-e1f1-413e-aa21-5c1f47bb2a64 | 0
+Whirler Rogue | 7060f2c8-fca0-4b7a-bddf-37682f434596 | 0
+Whisper, Blood Liturgist | 496ab82e-24a9-4a74-ba4b-992c7309b44a | 0
+Wicked Akuba | 1cc00abb-b130-48a2-95f9-f1f986cd75d4 | 0
+Wilderness Hypnotist | 4c6870f3-4b70-4050-bf22-b1f348f89360 | 0
+Willow Satyr | c7c660bd-5f58-464c-bc75-dd244b7ca535 | 0
+Winged Temple of Orazca | 93b91d18-6acf-42e5-9a31-bc6e01f90c1f#1 | 0
+Wintermoon Mesa | a4a6f95e-856c-4eb5-82ba-b2406be22b23 | 0
+Wirewood Lodge | 1275653f-de4e-4fe9-aad8-88555fa11680 | 0
+Wirewood Symbiote | 67a52a74-9474-4f4e-8785-6ff54078a8ca | 0
+Wisedrafter's Will | 7e09daa4-a0e6-447b-b0c5-6b1bf728525f | 1
+Witch Hunter | 5fc1f04a-2c39-4b3a-b62e-6e30c3d8a583 | 0
+Witch Hunter | 5fc1f04a-2c39-4b3a-b62e-6e30c3d8a583 | 1
+Witch's Clinic | 05899372-9784-4bdb-9c28-504c71fed906 | 0
+Witch's Mist | 4327225e-140f-45a4-a56f-dcf472f6c062 | 0
+Wizard Mentor | a1fb1b77-a49f-4447-bbe0-156407f192e2 | 0
+Wizard Replica | 0ba3b1e0-1790-4247-93ab-72a43e8fb580 | 0
+Wizard token | token:wizard-sacrifice-counter | 0
+Woeleecher | 52e73390-75e4-45a1-8dbe-96e7cceb0a14 | 0
+Wojek Embermage | ac8630ac-defb-4774-ac71-d35fe02a7324 | 0
+Wolfhunter's Quiver | grant:wolfhunters-quiver/ping | 0
+Wolfhunter's Quiver | grant:wolfhunters-quiver/werewolf-snipe | 0
+Woodripper | d0653734-9eb7-48c6-9042-65ffdd50fd2a | 0
+Worldwalker Helm | 9573c85a-e574-4b4e-aae0-2165c45fd27e | 0
+Wormhole Serpent | 6eb21aca-116e-427b-9e75-8adaee0cc62a | 0
+Wose Pathfinder | eb2ff7f2-b7fd-4984-a4e8-cf57b619c1a5 | 0
+Wrecking Ogre | 85d03947-a39a-4f4f-97c3-6d1094c9248e | 0
+Wrinkly Monkey Shenanigans | grant:wrinkly-monkey-shenanigans/cant-block-this | 0
+Writ of Passage | 1ea7f839-e3b8-4aff-b850-c0a98b06ae14 | 0
+Wu Longbowman | 68fc55b9-55cc-4caf-a052-b44ddc0b346f | 0
+Xenic Poltergeist | fb8f80cc-6214-4ab9-a9a9-1873ab9feb0c | 0
+Xiahou Dun, the One-Eyed | 9602f262-62cb-4c1e-91b6-d94780e571cf | 0
+Yavimaya Steelcrusher | ad181ee7-756f-4002-9009-023ea6172991 | 0
+Zacama, Primal Calamity | 23270e4a-a222-4ffb-a946-d0e20d665187 | 0
+Zada's Commando | d57d1988-5962-4df9-8342-cf04233fd6c7 | 0
+Zask, Skittering Swarmlord | 3c4966b9-26f9-46ff-8d41-7fd01c70986d | 0
+Zealot of the God-Pharaoh | 2911d52f-7faf-455a-acdf-77269c9ee8ce | 0
+Zedruu the Greathearted | 514179c0-a50b-4565-8e71-9dad256edd85 | 0
+Zhuge Jin, Wu Strategist | ce995d3f-be7c-4d2a-8ec4-c7f7f831f0bf | 0
+Zhur-Taa Swine | dcc31cbf-f75d-4584-a97b-aa9d19d7b142 | 0
+Zirda, the Dawnwaker | 7b515c56-7b1e-42a8-82b0-1b30201fb162 | 0
+Zombie Trailblazer | 5cd96cf2-c1c6-4982-8cf8-70c16704e387 | 0
+Zombified | 54250eb8-6e77-437e-b8af-94690352c8d9 | 0
+Zul Ashur, Lich Lord | a7c6c9b3-91f2-4ecf-b2b0-b0edd96974d9 | 0
+Zuran Spellcaster | bc7b90b1-3517-4e5d-9bd8-68b4d8a259fd | 0

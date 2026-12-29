@@ -45,7 +45,7 @@ func (p *Policy) gangAbsorbedLoss(st *state, theirs, home []*protocol.CardView, 
 		if hasKeyword(a, "infect") {
 			return 0
 		}
-		return float64(max(combatPower(a), 0))
+		return float64(max(combatPower(a), 0) * st.crackHitTimes(a)) // #10114
 	})
 	return min(lost, int(math.Ceil(through-1e-6)))
 }

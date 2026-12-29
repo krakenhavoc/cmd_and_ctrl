@@ -208,6 +208,9 @@ func (p *Policy) wideValue(st *state, def *SeatEval, fixed, members []*protocol.
 	bv += p.wideGangs(st, def, swing, unpumped, blockers, used, blocked, false)
 	if p.cfg.WideGangBeforeBlocks {
 		bv, blocked = p.wideGangFirst(st, def, swing, unpumped, blockers, bv, blocked, oneToOne)
+		// bot326 (attack_wide_commander_gang.go): and a gang that kills
+		// the bot's commander for cheap blockers.
+		bv, blocked = p.wideCommanderGangFirst(st, def, swing, unpumped, blockers, bv, blocked, oneToOne)
 	}
 	v += bv
 	through := 0
