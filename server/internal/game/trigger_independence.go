@@ -113,6 +113,14 @@ const (
 	// game. Life loss named to no damage source, like
 	// FootprintLoseLifeEachOpponent.
 	FootprintUpkeepPlayerLosesLife FootprintKind = "upkeep_player_loses_life"
+	// FootprintBlockedDefenderLosesLife: the player who is the actor of
+	// the item's triggering EventBecomesBlocked, the attacker's defending
+	// player, loses N life (afflict's "defending player loses N life",
+	// CR 702.130a, and Vedalken Ghoul's, #8693). One player fixed by the
+	// triggering event, as for FootprintUpkeepPlayerLosesLife, read only
+	// while that player is in the game. Life loss named to no damage
+	// source, like FootprintLoseLifeEachOpponent.
+	FootprintBlockedDefenderLosesLife FootprintKind = "blocked_defender_loses_life"
 	// FootprintCasterDraws: the player who cast the spell that triggered
 	// the item, its Trigger.Event.Actor on an EventCast, draws N cards
 	// (Coal Hill School's "that player draws a card", #8089). One player
@@ -1326,6 +1334,10 @@ type triggerAccess struct {
 	// granting them (trigger_keyword_grant.go).
 	keyworded                 map[uuid.UUID]bool
 	keywordSet, keywordStatic bool
+	// keywordOne is set for a grant of combat-only keywords to the one
+	// attacker its triggering event names (Rafiq of the Many's double
+	// strike, #8693).
+	keywordOne bool
 	// countersOn are the objects the item puts counters on (#8208).
 	countersOn map[uuid.UUID]bool
 	// gains lists, by player, the amount of each life gain the item's
@@ -4976,10 +4988,15 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		a.cards[drawer.ID] = true
 		a.draws[drawer.ID] += s.N
 		a.emit(EventDrawCard)
-	case FootprintUpkeepPlayerLosesLife:
-		// The player whose upkeep it is, from the triggering event. No
-		// upkeep event, or a player who has left the game: refused.
-		if s.N <= 0 || t.Trigger == nil || t.Trigger.Event.Kind != EventBeginUpkeep {
+	case FootprintUpkeepPlayerLosesLife, FootprintBlockedDefenderLosesLife:
+		// The player whose upkeep it is, or the defending player of the
+		// attacker that became blocked (#8693), from the triggering event.
+		// Another event, or a player who has left the game: refused.
+		want := EventBeginUpkeep
+		if s.Kind == FootprintBlockedDefenderLosesLife {
+			want = EventBecomesBlocked
+		}
+		if s.N <= 0 || t.Trigger == nil || t.Trigger.Event.Kind != want {
 			return false
 		}
 		loser := g.playerByIDLocked(t.Trigger.Event.Actor)
@@ -5300,7 +5317,18 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 			a.reads[id] = true
 			a.ownReads = true
 			if z := g.findCardZoneLocked(id); z != nil && z.Kind == ZoneBattlefield {
-				a.writes[id] = true
+				// Combat-only keywords alone (#8693): a keyword grant of
+				// the one attacker, read as #8089's team grants are, so a
+				// pump or a +1/+1 counter of it commutes with it.
+				if combatOnlyKeywords(s.Keywords) {
+					if a.keyworded == nil {
+						a.keyworded = map[uuid.UUID]bool{}
+					}
+					a.keyworded[id] = true
+					a.keywordOne = true
+				} else {
+					a.writes[id] = true
+				}
 			}
 			break
 		}

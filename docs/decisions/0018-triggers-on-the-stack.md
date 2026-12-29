@@ -8361,6 +8361,56 @@ steps were closures, and its row builds its clause from the upkeep's player (`Ta
 
 **Back-out.** Restoring the two closures in Persistent Constrictor's file brings the prompts back.
 
+## Amendment 2026-12-28 (hundred and thirtieth) — afflict's "defending player loses N life", and Rafiq's double strike for a lone attacker (#8693) · Accepted · S75
+
+#8693 lists the combat rows the trig97 audit found still undescribed after #8683. One of them is afflict (CR 702.130a,
+"Whenever this creature becomes blocked, defending player loses N life": Frontline Devastator, and Vedalken Ghoul's
+printed twin) and the bodies that reuse it (Neheb, the Eternal, Cyberman Patrol). The row was a closure, so a block
+that set it off beside another described block trigger asked "can't yet compare".
+
+### Decision
+
+`FootprintBlockedDefenderLosesLife` is the loss of one player fixed by the triggering event: the Actor of the item's
+`EventBecomesBlocked`, the attacker's defending player. It is read the way `FootprintUpkeepPlayerLosesLife` (#8536) is,
+and shares its case: another event, a missing Actor or a player who has left the game is refused. It is life loss
+named to no damage source. `effects.AfflictDefenderLoses` is now `Do(TheBlockedDefenderLosesLife{N})`; what it does is
+unchanged.
+
+Rafiq of the Many's "Whenever a creature you control attacks alone, it gains double strike until end of turn"
+(`effects.AlaB1LoneAttackerGains`, also Battlegrace Angel's lifelink) was a closure. It is now
+`Do(TheAttackerGainsUntilEOT{…, Lone: true})`, Frontier Warmonger's step (#8579) on the attacker its event names.
+With `Lone` the step names its keywords, and when every one is a combat-only keyword (`combatOnlyGrantKeywords`) the
+attacker is read as #8089's team grants read their creatures: `keyworded`, not written, and `keywordOne` sets
+`givesKeywords`, so `keywordGrantConflictLocked` still refuses a board that could read a keyword and an item whose steps
+aren't keyword-blind. `keywordTieSteps` accepts the step for such a grant, so it commutes with exalted's pump of the
+same attacker (CR 613.1f and 613.4c: a layer-6 and a layer-7c record, neither read between them). Warmonger's own
+rows don't set `Lone` and are read as before.
+
+No snapshot, wire or closure-field change.
+
+### What still asks, on purpose
+
+- An item whose "if" reads that player's life the loss can turn (`condition`), and everything the loss already ties
+  with (a gain for the same player, a player it can take out of the game beside items that touch them).
+- Battlegrace Angel's lifelink beside its exalted: lifelink is read by damage a step deals, so it is not combat-only
+  and the grant still writes the attacker.
+- The other rows of #8693 (myriad, tokens entering attacking, rampage, flanking, the other becomes-blocked closures)
+  are not described here.
+
+### Tests
+
+- `effects/tests/to/trigger_order_afflict_8693_test.go`: two afflicts on one block, and afflict beside Kitsune
+  Blademaster's or Numai Outcast's pump, don't ask (each asked on develop) and the defending player loses the sum; the
+  step is refused off a becomes-blocked event or without a defender; beside a described "if an opponent has 3 or more
+  life" with the defender at 3 it still asks, for that reason.
+- `effects/tests/to/trigger_order_lone_attacker_8693_test.go`: a lone attacker under Rafiq, alone and beside Sigiled
+  Behemoth's exalted, doesn't ask and ends the same in both orders with double strike and each +1/+1 (it asked on
+  develop); Battlegrace Angel still asks ("both change").
+- `effects/tests/ex/footprint_conformance_test.go`: conformance cases for `TheBlockedDefenderLosesLife` and a `Lone`
+  `TheAttackerGainsUntilEOT`.
+
+**Back-out.** Restoring the closures in `AfflictDefenderLoses` and `AlaB1LoneAttackerGains` brings the prompts back.
+
 ## Amendment 2026-12-26 (seventy-eighth) — an entry-counter replacement is not a reactor (#8535) · Accepted · S75
 
 The trig80 audit (#8535) found 12 prompts in 4 games that asked "Grumgully watches cards changing zones" beside

@@ -72,6 +72,9 @@ type conformanceCase struct {
 	// upkeep gives the item a triggering upkeep: an opponent's
 	// (TheUpkeepPlayerLosesLife, #8536; TheUpkeepPlayerDraws, #8581).
 	upkeep bool
+	// blocked gives the item a triggering becomes-blocked event: its
+	// source, blocked by an opponent (TheBlockedDefenderLosesLife, #8693).
+	blocked bool
 	// left gives the item a triggering exit: an opponent's creature left
 	// the battlefield under that opponent's control
 	// (TheLeaverControllerDraws, #8089).
@@ -446,6 +449,8 @@ var footprintConformanceCases = map[string]conformanceCase{
 	"TheLeaverControllerLosesLife": {step: effects.TheLeaverControllerLosesLife{N: 2}, left: true},
 	// #8536: Persistent Constrictor's "they lose 1 life".
 	"TheUpkeepPlayerLosesLife": {step: effects.TheUpkeepPlayerLosesLife{N: 2}, upkeep: true},
+	// #8693: afflict's "defending player loses 2 life".
+	"TheBlockedDefenderLosesLife": {step: effects.TheBlockedDefenderLosesLife{N: 2}, blocked: true},
 	// #8089: Coal Hill School's "that player draws a card".
 	"TheCasterDraws": {step: effects.TheCasterDraws{N: 2}, cast: true},
 	// #9070: Horn of Greed's "that player draws a card", Salt Road Ambushers'
@@ -460,6 +465,8 @@ var footprintConformanceCases = map[string]conformanceCase{
 	// #8579: Frontier Warmonger's menace, on the attacker its event names
 	// (with attacked, grants checks the attacking source).
 	"TheAttackerGainsUntilEOT": {step: effects.TheAttackerGainsUntilEOT{Keywords: []string{"haste"}, Label: "probe haste"}, attacked: true, grants: true},
+	// #8693: an "attacks alone" row names its keywords.
+	"TheAttackerGainsUntilEOT:lone": {step: effects.TheAttackerGainsUntilEOT{Keywords: []string{"haste"}, Label: "probe lone haste", Lone: true}, attacked: true, grants: true},
 	// #8581: Meren of Clan Nel Toth's end step, both ways, and
 	// Mycosynthwave's chaos.
 	"ReturnChosenCardByExperience:hand":        {step: effects.ReturnChosenCardByExperience{}, graveyardTarget: "{2}{G}"},
@@ -1337,6 +1344,11 @@ func TestFootprintStepsDoOnlyWhatTheyDeclare(t *testing.T) {
 			if c.upkeep {
 				item.Trigger = &game.TriggerContext{
 					Event: game.Event{Kind: game.EventBeginUpkeep, Actor: opp.ID},
+				}
+			}
+			if c.blocked {
+				item.Trigger = &game.TriggerContext{
+					Event: game.Event{Kind: game.EventBecomesBlocked, Actor: opp.ID, Source: item.SourceCardID, CardID: item.SourceCardID, Target: item.SourceCardID},
 				}
 			}
 			if c.left {
