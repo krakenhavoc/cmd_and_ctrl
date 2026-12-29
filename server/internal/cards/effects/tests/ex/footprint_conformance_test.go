@@ -746,9 +746,9 @@ var footprintConformanceCases = map[string]conformanceCase{
 		attacked: true,
 	},
 	// #8498: a Curse's "the attacking opponent does the same".
-	"TheAttackingOpponentDraws":     {step: effects.TheAttackingOpponentDraws{N: 1}, attackedByOpp: true},
-	"TheAttackingOpponentGainsLife": {step: effects.TheAttackingOpponentGainsLife{N: 2}, attackedByOpp: true},
-	"TheAttackingOpponentCreates":   {step: effects.TheAttackingOpponentCreates{Template: effects.GoldToken(), N: 1}, attackedByOpp: true},
+	"TheAttackingOpponentDraws":         {step: effects.TheAttackingOpponentDraws{N: 1}, attackedByOpp: true},
+	"TheAttackingOpponentGainsLife":     {step: effects.TheAttackingOpponentGainsLife{N: 2}, attackedByOpp: true},
+	"TheAttackingOpponentCreates":       {step: effects.TheAttackingOpponentCreates{Template: effects.GoldToken(), N: 1}, attackedByOpp: true},
 	"TheAttackingOpponentUntapsNonland": {step: effects.TheAttackingOpponentUntapsNonland{}, attackedByOpp: true, setup: conformanceTappedOppArtifact},
 	// #8498: Octomancer's copy of its target, attacking nothing.
 	"CopyTheChosenToken": {step: effects.CopyTheChosenToken{}, target: true},
