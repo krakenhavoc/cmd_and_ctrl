@@ -557,6 +557,9 @@ type state struct {
 	// itemRemovalKnown is Config.ThreatReadsItemRemoval for threatsTo
 	// (item_beyond_destroy.go, #8196).
 	itemRemovalKnown bool
+	// itemTextKnown is Config.IndestructibleReadsItemText for threatsTo
+	// (item_text_destroy.go, #9886).
+	itemTextKnown bool
 	// stackExileKnown is Config.StackExileIgnoresIndestructible for
 	// stackHarmToBesides (stack_doom.go, data70).
 	stackExileKnown bool
@@ -776,6 +779,7 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		exileRemovalKnown:  p.cfg.SurviveSavesByThreat,
 		bounceRemovalKnown: p.cfg.BounceIgnoresIndestructible,
 		itemRemovalKnown:   p.cfg.ThreatReadsItemRemoval,
+		itemTextKnown:      p.cfg.IndestructibleReadsItemText,
 		// data70 (stack_doom.go): an exile on the stack ignores indestructible.
 		stackExileKnown: p.cfg.StackExileIgnoresIndestructible,
 		// #8380 (combat_removal_pending.go).
