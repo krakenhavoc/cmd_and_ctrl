@@ -1789,6 +1789,18 @@ export const LABEL_SPECS = {
     owners: [`${BOARD}PlayerManaAbilities.svelte`],
     doc: "a mana ability the viewer has as a player, bound to no card (#4885, Channel): beside the mana pool on your own panel until end of turn; each press pays the life and adds the mana, greyed when the life can't be paid (CR 119.4)",
   }),
+  manaPoolPip: dynamicLabel({
+    stem: " mana",
+    match: "contains",
+    shape: "<N> <colour> mana[, restricted][, kept when the step ends]",
+    make: (count: number, colour: string, restricted: boolean, keeps: boolean) =>
+      `${count} ${colour} mana${restricted ? ", restricted" : ""}${keeps ? ", kept when the step ends" : ""}`,
+    example: [2, "red", true, true],
+    kind: "aria",
+    role: "img",
+    owners: [`${BOARD}ManaPoolPips.svelte`],
+    doc: "one pip of a seat's floating mana (#9866): restricted mana (Powerstone, Food Chain) and mana the step's end doesn't take (Birgi, Upwelling) are their own pips, and say so",
+  }),
   playerManaPool: dynamicLabel({
     stem: " left this turn",
     match: "suffix",

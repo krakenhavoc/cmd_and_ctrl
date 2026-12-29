@@ -3384,6 +3384,11 @@ export interface ManaPoolRun {
   color: string;
   count: number;
   restrictions?: string[];
+  // #9866: the run's mana is not lost as the current step ends (a
+  // Birgi or firebending mark, a colour Upwelling or Leyline Tyrant
+  // keeps, or Kruphix's conversion). The server's forecast; absent for
+  // mana that empties. A run never mixes the two.
+  keeps?: boolean;
 }
 
 // IgnorableEffectView is one CR 116.2d special action a seat may take

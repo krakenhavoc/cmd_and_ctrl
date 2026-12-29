@@ -14377,7 +14377,7 @@ func viewOfPlayer(g *game.Game, p *game.Player, ids *idStrings) PlayerView {
 			Seq:      c.Seq,
 		}
 	}
-	manaPool := manaPoolRunsOf(p.ManaPool)
+	manaPool := manaPoolRunsOf(p.ManaPool, g.ManaKeptAtStepEndLocked(p.ID))
 	// #623 / CR 114. The label and text come from the catalog, so a
 	// game restored on a binary whose card file reworded the emblem
 	// shows the new wording.

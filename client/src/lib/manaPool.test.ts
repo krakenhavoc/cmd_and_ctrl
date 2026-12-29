@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { manaPoolOf, manaPoolRuns, manaPoolTotal } from "./manaPool";
+import {
+  manaLostAtStepEnd,
+  manaPoolGroups,
+  manaPoolOf,
+  manaPoolRuns,
+  manaPoolTotal,
+} from "./manaPool";
 import type { ManaPoolRun } from "./protocol";
 
 describe("mana_pool runs (#3041)", () => {
@@ -28,5 +34,31 @@ describe("mana_pool runs (#3041)", () => {
       { color: "U", count: 1 },
     ]);
     expect(manaPoolTotal(legacy)).toBe(3);
+  });
+});
+
+describe("what the pool pips tell apart (#9866)", () => {
+  const pool: ManaPoolRun[] = [
+    { color: "G", count: 1 },
+    { color: "R", count: 2, keeps: true },
+    { color: "G", count: 2, restrictions: ["type:creature"] },
+    { color: "R", count: 1 },
+    { color: "G", count: 3 },
+  ];
+
+  it("sums by colour, then ordinary, restricted and kept", () => {
+    expect(manaPoolGroups(pool)).toEqual([
+      { color: "R", count: 1, restricted: false, keeps: false },
+      { color: "R", count: 2, restricted: false, keeps: true },
+      { color: "G", count: 4, restricted: false, keeps: false },
+      { color: "G", count: 2, restricted: true, keeps: false },
+    ]);
+    expect(manaPoolGroups(undefined)).toEqual([]);
+  });
+
+  it("counts only the mana the step's end takes", () => {
+    expect(manaLostAtStepEnd(pool)).toBe(7);
+    expect(manaLostAtStepEnd([{ color: "B", count: 3, keeps: true }])).toBe(0);
+    expect(manaLostAtStepEnd(undefined)).toBe(0);
   });
 });
