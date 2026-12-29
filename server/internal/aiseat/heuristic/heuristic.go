@@ -2014,6 +2014,11 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 		// better {T} row waits for a later window.
 		take = -1
 	}
+	if p.takeTakesHeldGraveyardTarget(st, moves, take, takeVal, []int{waited, heldAct, heldRem, sink}, []float64{waitedVal, heldActVal, heldRemVal, sinkVal}) {
+		// #10145 (held_graveyard_target.go): nor takes the graveyard card
+		// such a move, or the sink taken last, worth more targets.
+		take = -1
+	}
 	if p.takeSpendsSinkForX(st, moves, take, takeVal, sink, sinkVal) {
 		// data114 (sink_before_x.go): an X spell leaves nothing for a
 		// sink worth more; the sink goes first.
@@ -2053,6 +2058,10 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 	}
 	if take < 0 && sink >= 0 && p.takeTapsWaitingRow(st, moves, sink, sinkVal, []int{waited, heldAct}, []float64{waitedVal, heldActVal}) {
 		// #8428 (tap_row_wait.go): nor a sink.
+		sink = -1
+	}
+	if take < 0 && sink >= 0 && p.takeTakesHeldGraveyardTarget(st, moves, sink, sinkVal, []int{waited, heldAct, heldRem}, []float64{waitedVal, heldActVal, heldRemVal}) {
+		// #10145 (held_graveyard_target.go): nor a sink.
 		sink = -1
 	}
 	if take < 0 && sink >= 0 {
