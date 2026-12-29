@@ -215,6 +215,9 @@ func TestOldB557EntanglingTrapTapsOnAnyClashAndFreezesOnAWin(t *testing.T) {
 			if tc.frozen {
 				// Won: Whirlpool Whelm offers the tuck; decline it.
 				effectstest.AnswerMayChoice(t, g, me.ID, false)
+				// The Trap's trigger is put on the stack, and its target
+				// chosen, once Whirlpool Whelm has resolved (CR 603.3).
+				effectstest.AssistCardSettle(t, g, me.ID, &pick, true)
 			}
 			effectstest.PassPriorityAroundTable(t, g)
 			c, ok := effectstest.BattlefieldCard(g, bear)
