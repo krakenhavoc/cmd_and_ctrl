@@ -33,12 +33,13 @@ func init() {
 		Name:         "High Perfect Morcant",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, morcantOrAnotherElfEntered,
+			// #9829: the filter as data, for the trigger-order check.
+			effects.WithEntrySubtypes(effects.On(game.EventETB, morcantOrAnotherElfEntered,
 				"High Perfect Morcant — each opponent blights 1",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
 					return effects.Blight{N: 1, Players: ctx.Opponents()}.Apply(ctx)
-				}),
+				}), true, "Elf"),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label: "Tap three untapped Elves you control: Proliferate.",

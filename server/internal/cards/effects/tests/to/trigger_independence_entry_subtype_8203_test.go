@@ -140,18 +140,45 @@ func TestEntryWatchSubtypeRowsMatchOnlyTheirFilter(t *testing.T) {
 				}
 			}
 			matched := false
+			w := r.EntryWatch
 			for _, s := range subs {
 				typeLine := "Artifact — " + s
-				if game.IsCreatureType(s) {
+				switch {
+				case game.IsCreatureType(s):
 					typeLine = "Creature — " + s
+				case game.IsLandType(s):
+					// #9829: Koth's "a Plains you control" reads a land.
+					typeLine = "Land — " + s
 				}
-				mine := effectstest.B21Push(g, me.ID, s, typeLine, "", 1, 1)
-				theirs := effectstest.B21Push(g, opp.ID, s, typeLine, "", 1, 1)
-				if applies(mine) {
+				push := func(owner uuid.UUID, typeLine string, kw bool) uuid.UUID {
+					id := effectstest.B21Push(g, owner, s, typeLine, "", 1, 1)
+					if kw && w.Keyword != "" {
+						for j := range g.Battlefield.Cards {
+							if g.Battlefield.Cards[j].InstanceID == id {
+								g.Battlefield.Cards[j].Keywords = []string{w.Keyword}
+							}
+						}
+					}
+					return id
+				}
+				mine := push(me.ID, typeLine, true)
+				theirs := push(opp.ID, typeLine, true)
+				// Thranduil's "a legendary Elf" (#9829) reads a legendary one.
+				if applies(mine) || applies(push(me.ID, "Legendary "+typeLine, true)) {
 					matched = true
 				}
-				if r.EntryWatch.YourControl && applies(theirs) {
+				if w.YourControl && applies(theirs) {
 					t.Errorf("%s row %d declares \"you control\" but matches an opponent's %s entering", key, i, s)
+				}
+				// #9829: the filters declared beside the subtypes.
+				if w.Keyword != "" && applies(push(me.ID, typeLine, false)) {
+					t.Errorf("%s row %d declares keyword %q but matches a %s without it entering", key, i, w.Keyword, s)
+				}
+				if w.Nontoken && applies(push(me.ID, "Token "+typeLine, true)) {
+					t.Errorf("%s row %d declares \"nontoken\" but matches a %s token entering", key, i, s)
+				}
+				if w.Creature && game.IsCreatureType(s) && applies(push(me.ID, "Artifact — "+s, true)) {
+					t.Errorf("%s row %d declares a creature watch but matches a noncreature %s entering", key, i, s)
 				}
 			}
 			if !matched {

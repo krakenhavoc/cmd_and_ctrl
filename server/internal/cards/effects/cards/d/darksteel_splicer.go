@@ -38,7 +38,8 @@ func init() {
 			},
 		}},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			// #9829: the filter as data, for the trigger-order check.
+			effects.WithEntrySubtypes(effects.WithEntryNontoken(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
 				if !ok {
 					return false
@@ -51,7 +52,7 @@ func init() {
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
 					return effects.CreateToken{Template: effects.TokenCard("3/3 colorless Phyrexian Golem artifact"), N: len(ctx.Opponents())}.Apply(ctx)
-				}),
+				})), true, "Phyrexian"),
 		},
 	})
 }

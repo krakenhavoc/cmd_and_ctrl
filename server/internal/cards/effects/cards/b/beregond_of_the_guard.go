@@ -24,13 +24,14 @@ func init() {
 		Name:         "Beregond of the Guard",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			// #9829: the filter as data, for the trigger-order check.
+			effects.WithEntrySubtypes(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
 				return ok && c.HasSubtype(source.TextSubtype("Human"))
 			}, "Beregond of the Guard — creatures you control get +1/+1 and gain vigilance until end of turn", effects.Do(
 				effects.PumpEachCreatureYouControl{Power: 1, Toughness: 1, Label: "Beregond of the Guard — +1/+1"},
 				effects.GrantKeywordUntilEOT{Match: effects.And(effects.Creature(), effects.YouControl()), Keywords: []string{"vigilance"}, Label: "Beregond of the Guard — vigilance"},
-			)),
+			)), true, "Human"),
 		},
 	})
 }

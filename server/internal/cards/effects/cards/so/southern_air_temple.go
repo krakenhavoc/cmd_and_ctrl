@@ -38,9 +38,10 @@ func init() {
 					}
 					return effects.B11PutCountersOnEachCreatureYouControl(g, item, shrines)
 				}),
-			effects.On(game.EventETB, southernAirTempleAnotherShrineEntered,
+			// #9829: the filter as data, for the trigger-order check.
+			effects.WithEntrySubtypes(effects.On(game.EventETB, southernAirTempleAnotherShrineEntered,
 				"Southern Air Temple — put a +1/+1 counter on each creature you control",
-				effects.B11PutCounterOnEachCreatureYouControl),
+				effects.B11PutCounterOnEachCreatureYouControl), true, "Shrine"),
 		},
 	})
 }

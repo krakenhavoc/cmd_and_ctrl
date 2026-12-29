@@ -22,7 +22,8 @@ func init() {
 		Name:         "Sage of the Falls",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			// #9829: the filter as data, for the trigger-order check.
+			effects.WithEntryCreature(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
 				return ok && c.IsCreature() && !c.HasSubtype(source.TextSubtype("Human"))
 			}, "Sage of the Falls — you may draw a card; if you do, discard a card",
@@ -34,7 +35,7 @@ func init() {
 						NoLabel:  "Decline",
 						Then:     effects.CelestusAnswer,
 					}.Apply(effects.NewContext(g, item))
-				}),
+				}), true),
 		},
 	})
 }

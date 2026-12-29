@@ -32,11 +32,12 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Corroding Dragonstorm — each opponent loses 2 life and you gain 2 life; surveil 2",
 				effects.Do(effects.EachOpponentLosesLife{N: 2}, effects.GainLife{Amount: 2}, effects.Surveil{N: 2})),
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			// #9829: the filter as data, for the trigger-order check.
+			effects.WithEntrySubtypes(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
 				return ok && c.HasSubtype(source.TextSubtype("Dragon"))
 			}, "Corroding Dragonstorm — return this enchantment to its owner's hand",
-				effects.Do(effects.Instruction(effects.StdB9ReturnThisToHand))),
+				effects.Do(effects.Instruction(effects.StdB9ReturnThisToHand))), true, "Dragon"),
 		},
 	})
 }

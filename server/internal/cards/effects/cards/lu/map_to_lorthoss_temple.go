@@ -57,12 +57,13 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventETB, effects.ArtifactEnteredUnderYourControl,
 				name+" — Diving Gear: an artifact entered under your control; check it off", checkOff(mapLorthosDivingGear)),
-			effects.On(game.EventETB,
+			// #9829: the filter as data, for the trigger-order check.
+			effects.WithEntrySubtypes(effects.On(game.EventETB,
 				func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
 					return ok && c.HasSubtype(source.TextSubtype("Merfolk"))
 				},
-				name+" — Merfolk: a Merfolk entered under your control; check it off", checkOff(mapLorthosMerfolk)),
+				name+" — Merfolk: a Merfolk entered under your control; check it off", checkOff(mapLorthosMerfolk)), true, "Merfolk"),
 			effects.On(game.EventCast,
 				func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					return effects.InstantOrSorceryCastByYou(ev, source, g)

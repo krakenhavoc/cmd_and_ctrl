@@ -32,7 +32,8 @@ func init() {
 		Completeness:     effects.CompletenessFull,
 		AlternativeCosts: []game.AlternativeCost{effects.Warp("{1}{R}")},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			// #9829: the filter as data, for the trigger-order check.
+			effects.WithEntrySubtypes(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
 				// "Kavu" is a word of the source's text (CR 612.2, #3984).
 				return ok && (ev.CardID == source.InstanceID || c.HasSubtype(source.TextSubtype("Kavu")))
@@ -45,7 +46,7 @@ func init() {
 					WhileExiled: true,
 					Condition:   &game.PermissionCondition{Key: game.CondControlSubtype, Subtype: ctx.TextSubtype("Kavu")},
 				}.Apply(ctx)
-			}),
+			}), true, "Kavu"),
 		},
 	})
 }

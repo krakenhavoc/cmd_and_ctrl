@@ -27,9 +27,10 @@ func init() {
 		Name:         "Vial Smasher, Gleeful Grenadier",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.On(game.EventETB, vialSmasherAnotherOutlawEntered,
+			// #9829: the filter as data, for the trigger-order check.
+			effects.WithEntrySubtypes(effects.Targeting(effects.On(game.EventETB, vialSmasherAnotherOutlawEntered,
 				"Vial Smasher, Gleeful Grenadier — 1 damage to target opponent", effects.DealDamageToTheTarget(1)),
-				effects.TargetPlayer("target opponent", effects.Opponent())),
+				effects.TargetPlayer("target opponent", effects.Opponent())), true, "Assassin", "Mercenary", "Pirate", "Rogue", "Warlock"),
 		},
 	})
 }

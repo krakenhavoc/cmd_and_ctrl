@@ -30,9 +30,10 @@ func init() {
 		Name:         "April O'Neil, Live on the Scene",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, aprilONeilMutantNinjaOrTurtleEntered,
+			// #9829: the filter as data, for the trigger-order check.
+			effects.WithEntrySubtypes(effects.On(game.EventETB, aprilONeilMutantNinjaOrTurtleEntered,
 				"April O'Neil, Live on the Scene — investigate",
-				effects.Do(effects.Investigate{N: 1})),
+				effects.Do(effects.Investigate{N: 1})), true, "Mutant", "Ninja", "Turtle"),
 		},
 	})
 }

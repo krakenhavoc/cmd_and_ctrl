@@ -28,7 +28,8 @@ func init() {
 		Purpose:         game.Purpose{Answers: game.AnswerSurvive | game.AnswerMakesBlocker},
 		PrintedKeywords: []string{"flash", "flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			// #9829: the filter as data, for the trigger-order check.
+			effects.WithEntrySubtypes(effects.Targeting(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
 				return ok && c.HasSubtype(source.TextSubtype("Bird"))
 			}, "Salvation Swan — exile up to one target creature you control without flying; return it with a flying counter at the beginning of the next end step",
@@ -37,7 +38,7 @@ func init() {
 						"Salvation Swan — return the exiled creature with a flying counter",
 						effects.ReturnExiledWithFlyingCounterBody)
 				}),
-				effects.TargetCreature("up to one target creature you control without flying", effects.YouControl(), effects.WithoutKeyword("flying")).WithCount(0, 1)),
+				effects.TargetCreature("up to one target creature you control without flying", effects.YouControl(), effects.WithoutKeyword("flying")).WithCount(0, 1)), true, "Bird"),
 		},
 	})
 }

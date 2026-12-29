@@ -26,13 +26,14 @@ func init() {
 		Name:         "Indelicate Healer",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, indelicateHealerEntry,
+			// #9829: the filter as data, for the trigger-order check.
+			effects.WithEntrySubtypes(effects.On(game.EventETB, indelicateHealerEntry,
 				"Indelicate Healer — creatures you control gain lifelink until end of turn",
 				effects.Do(effects.GrantKeywordUntilEOT{
 					Match:    effects.And(effects.Creature(), effects.YouControl()),
 					Keywords: []string{"lifelink"},
 					Label:    "Indelicate Healer — lifelink",
-				})),
+				})), true, "Klingon", "Warrior"),
 		},
 	})
 }

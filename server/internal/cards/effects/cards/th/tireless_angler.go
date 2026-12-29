@@ -22,11 +22,12 @@ func init() {
 		Name:         "Tireless Angler",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			// #9829: the filter as data, for the trigger-order check.
+			effects.WithEntrySubtypes(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
 				return ok && (c.HasSubtype(source.TextSubtype("Island")) || c.HasSubtype(source.TextSubtype("Swamp")))
 			}, "Tireless Angler — draft a card from Tireless Angler's spellbook",
-				effects.Do(effects.DraftFromSpellbook{Book: effects.CheckSpellbook("Tireless Angler")})),
+				effects.Do(effects.DraftFromSpellbook{Book: effects.CheckSpellbook("Tireless Angler")})), true, "Island", "Swamp"),
 		},
 	})
 }

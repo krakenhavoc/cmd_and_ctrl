@@ -30,7 +30,9 @@ func init() {
 	enters := func(subtype, label string, effect effects.Effect) game.TriggeredAbility {
 		return game.TriggeredAbility{
 			Watches: []game.EventKind{game.EventETB},
-			Key:     label,
+			// #9829: the filter as data, for the trigger-order check.
+			EntryWatch: game.EntryWatch{YourControl: true, Subtypes: []string{subtype}},
+			Key:        label,
 			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				c, ok := effects.EnteredUnderYourControl(ev, source, g, true)
 				return ok && c.HasSubtype(source.TextSubtype(subtype))
