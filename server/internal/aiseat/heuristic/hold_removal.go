@@ -97,6 +97,11 @@ func (p *Policy) holdsRemovalUnless(st *state, m legal.Move, fights func(id stri
 		// #6767 (stack_graveyard_kill.go): it kills the bot otherwise.
 		return false
 	}
+	if p.releasesLethalAmp(st, m) {
+		// #10135 (amp_lethal_release.go): its pick doubles the combat
+		// damage that kills the bot.
+		return false
+	}
 	if p.answersFiringPunisher(st, m) {
 		// #8506 (cast_punisher_hold.go): its controller's casts this turn
 		// hurt the bot before the window the hold waits for.
