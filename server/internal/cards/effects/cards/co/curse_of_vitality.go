@@ -24,10 +24,11 @@ func init() {
 		Name:         "Curse of Vitality",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantPlayer(),
-		Triggered: effects.C17CurseWhenAttacked("Curse of Vitality — you gain 2 life; the attacking opponent does the same",
+		Triggered: effects.CurseYouAndEachAttackingOpponentDo("Curse of Vitality — you gain 2 life; the attacking opponent does the same",
 			"Curse of Vitality — you gain 2 life",
 			"Curse of Vitality — the attacking opponent gains 2 life", func(ctx *effects.Context, player uuid.UUID) error {
 				return effects.GainLife{Amount: 2, Player: player}.Apply(ctx)
-			}),
+			},
+			effects.GainLife{Amount: 2}, effects.TheAttackingOpponentGainsLife{N: 2}),
 	})
 }
