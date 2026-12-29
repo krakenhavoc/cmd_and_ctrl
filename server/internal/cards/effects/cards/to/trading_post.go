@@ -37,9 +37,13 @@ func init() {
 				},
 			},
 			{
-				Label:   "{1}, {T}, Pay 1 life: Create a 0/1 white Goat",
-				Purpose: game.Purpose{Answers: game.AnswerMakesBlocker},
-				Cost:    effects.Plus(postCost, effects.PayLife(1)),
+				Label: "{1}, {T}, Pay 1 life: Create a 0/1 white Goat",
+				// #10177: the Goat is declared with its printed body.
+				Purpose: game.Purpose{
+					Answers: game.AnswerMakesBlocker,
+					Tokens:  1, CreatureTokens: 1, CreatureTokenPower: 0, CreatureTokenToughness: 1,
+				},
+				Cost: effects.Plus(postCost, effects.PayLife(1)),
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					return effects.CreateToken{Controller: item.Controller, Template: effects.TokenCard("0/1 white Goat"), N: 1}.Apply(effects.NewContext(g, item))
 				},
