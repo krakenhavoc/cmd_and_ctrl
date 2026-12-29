@@ -23,7 +23,7 @@ func init() {
 		OracleID:     "636b44dc-f7e4-42d2-abf6-ae49432b6052",
 		Name:         "Pym Particles",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.CantBeBlockedUntilEOT(0, 0, 0, "vigilance")),
+		Purpose:      game.Purpose{Draws: 1, Targets: game.ForTargets(effects.CantBeBlockedUntilEOT(0, 0, 0, "vigilance"))},
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if len(item.Targets) == 0 || item.Targets[0].Kind != game.TargetCard {

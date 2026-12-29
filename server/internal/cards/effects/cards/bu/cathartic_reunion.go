@@ -20,6 +20,7 @@ func init() {
 		OracleID:       "0f3c3e5f-6af3-4af2-8703-4ccc8ed8f675",
 		Name:           "Cathartic Reunion",
 		Completeness:   effects.CompletenessFull,
+		Purpose:        game.Purpose{Draws: 3, Answers: game.AnswerValue}, // #7983: the printed "Draw three cards."
 		AdditionalCost: effects.DiscardCost(2),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.DrawCards{Player: item.Controller, N: 3}.Apply(ctx)

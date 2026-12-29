@@ -23,7 +23,7 @@ func init() {
 		Name:         "Aang's Defense",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target blocking creature you control", effects.BlockingCreature(), effects.YouControl()),
-		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 2, 2)), game.AnswerPump),
+		Purpose:      effects.WithAnswers(game.Purpose{Draws: 1, Targets: game.ForTargets(effects.BenefitUntilEOT(0, 2, 2))}, game.AnswerPump),
 		OnResolve:    effects.PumpBlockerTwoThenDraw("Aang's Defense — +2/+2"),
 	})
 }
