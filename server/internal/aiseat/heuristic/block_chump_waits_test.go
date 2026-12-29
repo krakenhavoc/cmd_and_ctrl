@@ -8,7 +8,7 @@ import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 )
 
-// block_chump_waits_test.go pins #10052 (Config.BlockChumpBeforeUntap's
+// block_chump_waits_test.go pins #10052 (Config.BlockChumpWaitsForSwing,
 // other direction, block_chump_waits.go): the bot (seat 0) is attacked by
 // seat 1's 3/3, its only creature is a 1/1 Spirit token, and seat 2, whose
 // turn comes before the bot untaps, has an untapped 9/9. Chumping the 3/3 at
@@ -85,7 +85,7 @@ func TestAChumpWaitsForTheSwingBeforeUntap(t *testing.T) {
 		}
 	}
 	b := waitBoard{life: 6, token: true}
-	if got := b.decide(t, func(c *heuristic.Config) { c.BlockChumpBeforeUntap = false }); got != "Block" {
+	if got := b.decide(t, func(c *heuristic.Config) { c.BlockChumpWaitsForSwing = false }); got != "Block" {
 		t.Fatalf("switch off: chose %q; want the old chump", got)
 	}
 }

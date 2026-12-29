@@ -91,6 +91,12 @@ type BlockConfig struct {
 	// (block_chump_before_untap.go, #8175). On in DefaultConfig; off in
 	// BaselineConfig.
 	BlockChumpBeforeUntap bool
+	// BlockChumpWaitsForSwing keeps a desperate chump home when spending
+	// the blocker leaves the bot dead to a seat that swings before it
+	// untaps and keeping it home doesn't (block_chump_waits.go, #10052).
+	// On in DefaultConfig; off in BaselineConfig and
+	// `heuristic-without:BlockChumpWaitsForSwing`.
+	BlockChumpWaitsForSwing bool
 	// BlockEvasiveSwing reads the next swing's evasion before a creature card
 	// is kept home from a chump: a body that can't block a flier does not stop
 	// one (block_evasive_swing.go, #6791). On in DefaultConfig; off in
@@ -943,6 +949,7 @@ func blockDefaults(c *BlockConfig) {
 	c.BlockChumpNow = true
 	// #8175: and with two or more opponents, the seats before my untap.
 	c.BlockChumpBeforeUntap = true
+	c.BlockChumpWaitsForSwing = true // #10052
 	// #6791: ground bodies do not stop the next swing's fliers.
 	c.BlockEvasiveSwing = true
 	// #6791: a spare token chumps a hit that kills in three.
@@ -1230,6 +1237,7 @@ func blockBaseline(c *BlockConfig) {
 	c.BlockDeathTriggers = false
 	c.BlockChumpNow = false
 	c.BlockChumpBeforeUntap = false
+	c.BlockChumpWaitsForSwing = false
 	c.BlockEvasiveSwing = false
 	c.BlockSpareToken = false
 	c.BlockCalmTrade = false
