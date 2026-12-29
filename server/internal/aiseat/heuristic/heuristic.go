@@ -580,6 +580,9 @@ type state struct {
 	// goadEndsNoThreat is Config.GoadEndsNoThreat for opposingThreat
 	// (goad_ends.go, #7535).
 	goadEndsNoThreat bool
+	// goadItemsNoThreat is Config.GoadItemsNoThreat for opposingThreat
+	// (goad_ends.go, #9789).
+	goadItemsNoThreat bool
 	// doomSkipsCountered is Config.DoomSkipsCounteredSpells
 	// (doom_countered.go, #7855).
 	doomSkipsCountered bool
@@ -784,6 +787,8 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		benefitsNoThreat: p.cfg.BenefitsNoThreat,
 		triggerSweeps:    p.cfg.StackTriggerSweeps,
 		goadEndsNoThreat: p.cfg.GoadEndsNoThreat,
+		// #9789 (goad_ends.go).
+		goadItemsNoThreat: p.cfg.GoadItemsNoThreat,
 		// #7855 (doom_countered.go).
 		doomSkipsCountered: p.cfg.DoomSkipsCounteredSpells,
 		// #9589 (counter_wary_uncounterable.go).

@@ -1607,6 +1607,9 @@ type TargetPurposeView struct {
 	// Threatens: the row's controller gains control of the picked
 	// permanent until end of turn, untaps it and gives it haste (#7025).
 	Threatens bool `json:"threatens,omitempty"`
+	// Goads: the clause only goads or suspects the picked creature, or
+	// both (CR 701.15, 701.60; #9789). It takes nothing away.
+	Goads bool `json:"goads,omitempty"`
 	// ToHand: the clause puts the picked graveyard card, or a duplicate
 	// of it, into the row's controller's hand (#7071).
 	ToHand bool `json:"to_hand,omitempty"`
@@ -2539,6 +2542,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 				Sacrifices:              t.Sacrifices,                                                                      // #7629
 				FlickersLater:           t.FlickersLater,                                                                   // #7877
 				Threatens:               t.Threatens,                                                                       // #7025
+				Goads:                   t.Goads,                                                                           // #9789
 				ToHand:                  t.ToHand,                                                                          // #7071
 				ReturnsWithinExperience: t.ReturnsWithinExperience, CastsFree: t.CastsFree, CastsThisTurn: t.CastsThisTurn, // #6699
 				Copies:    t.Copies,    // #6758
