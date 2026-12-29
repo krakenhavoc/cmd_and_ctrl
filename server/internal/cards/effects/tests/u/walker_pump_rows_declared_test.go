@@ -1,4 +1,4 @@
-package testst
+package testsu
 
 import (
 	"slices"
