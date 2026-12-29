@@ -1466,12 +1466,14 @@ func (e *enumerator) abilityMovesForSource(source *game.Card, zone game.ZoneKind
 																	e.answerWindow().redirectVerdict(g, targets, ab.Purpose.Targets,
 																		e.answerWindow().playerTapVerdict(ab, targets, selfSacrificed(source, zone, ab.Cost.SacrificeSelf),
 																			e.emptyBlockerVerdict(source, ab.Purpose, e.counterActivationVerdict(source, zone, ab, targets, taps, cc,
-																				e.answerWindow().activationVerdict(ab.Purpose, targetsStack, source, e.rowPrinter(source),
+																				e.answerWindow().removeTargetVerdict(targets, ab.Purpose.Answers, targetsStack, e.answerWindow().activationVerdict(ab.Purpose, targetsStack, source, e.rowPrinter(source),
 																					selfSacrificed(source, zone, ab.Cost.SacrificeSelf),
 																					// #7925: a payment that gives up none of
 																					// the targeted permanents answers no
 																					// target-only sac_outlet.
-																					sacs, rets, perms, selfPayment(source, ab.Cost.SacrificeSelf && zone == game.ZoneBattlefield)),
+																					// #10095: removeTargetVerdict, a removal
+																					// aimed at a contested permanent.
+																					sacs, rets, perms, selfPayment(source, ab.Cost.SacrificeSelf && zone == game.ZoneBattlefield))),
 																				sacs, rets, perms)))))))))))))))),
 									Params: mustJSON(activateParams{
 										SourceCardID:      source.InstanceID.String(),
