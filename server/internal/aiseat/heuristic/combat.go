@@ -1773,6 +1773,7 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 			// #6791 (Config.BlockDeathTriggers): what the deaths this
 			// block adds cost, off the life it saves.
 			deathCost := deaths.added(atk, gang, deathLoss)
+			rawSaved := hv.saved(atk, have, gang, p.lifeThrough(atk, have)-p.lifeThrough(atk, gang)+bandSaved)
 			if wv, ok := p.walkerSaved(st, atk, have, gang); ok {
 				// #6899 (Config.BlockSavesWalkers): loyalty, not life.
 				if wv > 0 {
@@ -1780,7 +1781,7 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 					walker = true
 					reason = "block for my planeswalker"
 				}
-			} else if saved := netOfDeaths(hv.saved(atk, have, gang, p.lifeThrough(atk, have)-p.lifeThrough(atk, gang)+bandSaved), deathCost, life-through <= 0); saved > 0 && !shielded {
+			} else if saved := netOfDeaths(rawSaved, deathCost, life-through <= 0); saved > 0 && !shielded {
 				deathCost = 0
 				if fogCovers {
 					// The Fog comes only while the damage left is
@@ -1838,6 +1839,12 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 					reason = "block for commander damage"
 				}
 				v += sv
+			} else if rawSaved > 0 && !shielded && !fogCovers {
+				// #10046: the damage the block stops pays for that much of
+				// the deaths it adds. Only the rest is charged below:
+				// charging all of deathCost dropped the saved damage and
+				// counted the part it covered twice.
+				deathCost = max(deathCost-rawSaved, 0)
 			}
 			if deathCost > 0 {
 				// No life saved, or less than the deaths take.
