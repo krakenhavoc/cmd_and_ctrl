@@ -329,6 +329,10 @@ func (p *Policy) counterWary(st *state, moves []legal.Move, d aiseat.Decision) (
 			alt, altVal, altCost = j, vals[j], jcost.total()
 		}
 	}
+	if p.lethalStandsDown(st, moves, alt) {
+		// #10016 (counter_wary_lethal.go): no turn later to wait for.
+		return d, false
+	}
 	why := fmt.Sprintf("%s may hold a counter (%.0f%% at the table)", top.ID, 100*risk)
 	if name := st.seatName(top.ID); name != "" {
 		why = fmt.Sprintf("%s may hold a counter (%.0f%% at the table)", name, 100*risk)
