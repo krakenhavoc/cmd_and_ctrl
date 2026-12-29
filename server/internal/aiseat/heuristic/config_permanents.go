@@ -167,6 +167,17 @@ type PermanentConfig struct {
 	// up a 2-power creature, not a 0-power one. Off (the zero value)
 	// prices the pick as the sacrifice alone, as before.
 	SacrificePickReadsPayoff bool
+	// PriceEachSacrificePayoff prices an "any number" sacrifice whose row
+	// pays once for each permanent given up (SacrificePayoff.Each) as the
+	// sum, over the permanents named, of the payoff less each one's
+	// sacrifice cost, and a declared token body (TokenPower,
+	// TokenToughness, TokenKeywords) at tokenBodyValue in place of
+	// TokenWeight (#9900, sacrifice_each_payoff.go: Angelic Aberration
+	// trades an Eldrazi Spawn for a 4/4 flying Angel). Needs
+	// PriceSacrificePayoffs. Off (BaselineConfig and the arena's
+	// `heuristic-without:PriceEachSacrificePayoff`) every answer to such a
+	// pick of two or more scores 0 and "choose nothing" wins.
+	PriceEachSacrificePayoff bool
 	// PriceClassLevels prices a Class's "{cost}: Level N" row by what
 	// the level adds (the row's level_adds, read as an engine's yield)
 	// in place of the flat ActivateBase, never below it
@@ -636,6 +647,8 @@ func permanentDefaults(c *PermanentConfig) {
 	c.PriceNamedSacrificePayoffs = true
 	// #7804: Altar of the Wretched's pick reads its draw.
 	c.SacrificePickReadsPayoff = true
+	// #9900: Angelic Aberration's Spawns for Angels.
+	c.PriceEachSacrificePayoff = true
 	// #7080: a Class's level is priced by what it adds.
 	c.PriceClassLevels = true
 	c.PriceClassLevelEffects = true
@@ -782,6 +795,7 @@ func permanentBaseline(c *PermanentConfig) {
 	c.PriceSacrificePayoffs = false
 	c.PriceNamedSacrificePayoffs = false
 	c.SacrificePickReadsPayoff = false
+	c.PriceEachSacrificePayoff = false
 	c.PriceClassLevels = false
 	c.PriceClassLevelEffects = false
 	c.PriceClassLevelCasts = false

@@ -331,10 +331,14 @@ func TestEvokedMulldrifterFlickeredInResponseIsNotSacrificed(t *testing.T) {
 	caster := g.Seats[g.Turn.ActiveSeat]
 	id := effectstest.CastWithAltCost(t, g, "Mulldrifter", "Creature — Elemental", effectstest.MulldrifterOracle, "evoke")
 	effectstest.PassUntilOnBattlefield(t, g, id)
-	effectstest.AnswerAnyTriggerOrderPrompt(t, g, caster.ID)
+	// Since #9881 "when it matters" asks no order for the draw and the
+	// evoke sacrifice: both are on the stack as the Mulldrifter lands.
+	if n := effectstest.TriggersOnStackFrom(g, id); n != 2 {
+		t.Fatalf("%d triggers on the stack from the Mulldrifter, want 2", n)
+	}
 	effectstest.FlickerInResponse(t, g, id)
 	hand := len(caster.Hand.Cards)
-	effectstest.PassPriorityAroundTable(t, g)
+	effectstest.SettleWithoutPrompts(t, g)
 	if !onTheBattlefield(g, id) {
 		t.Error("the new Mulldrifter was sacrificed by the evoke trigger of the one that left (CR 400.7)")
 	}

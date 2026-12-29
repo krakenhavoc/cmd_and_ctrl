@@ -46,7 +46,9 @@ func TestHeavenWithNoFlierIsKept(t *testing.T) {
 	if got := chose(t, in, decide(t, heuristic.New(), in)); got != "Pass priority" {
 		t.Errorf("no flier: chose %q, want a pass", got)
 	}
-	off := withConfig(func(c *heuristic.Config) { c.SweepOnlyKeyword = false })
+	// #9933: and with LeftoverKeepsWipes off, which keeps the misread
+	// wipe off the leftover bar on its own.
+	off := withConfig(func(c *heuristic.Config) { c.SweepOnlyKeyword, c.LeftoverKeepsWipes = false, false })
 	if got := chose(t, in, decide(t, off, in)); got != "Cast Heaven for X=1" {
 		t.Errorf("SweepOnlyKeyword off: chose %q, want the cast the game made (the test shows nothing)", got)
 	}

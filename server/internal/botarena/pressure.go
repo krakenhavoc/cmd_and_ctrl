@@ -269,6 +269,10 @@ func (pw *pressureWatch) report(g *game.Game) *PressureReport {
 		// Who each card belongs to: every card still in a zone, and
 		// every card an event names with its actor as it entered, was
 		// created or attacked (a token gone by the end was named then).
+		// protector[battle] is a battle's protector at the end, the
+		// player an attack at it is aimed at (CR 310.8, 506.3). The
+		// log names no protector, so a battle gone by then has none.
+		protector := map[uuid.UUID]int{}
 		for _, z := range []*game.Zone{g.Battlefield, g.Exile} {
 			if z == nil {
 				continue
@@ -281,6 +285,9 @@ func (pw *pressureWatch) report(g *game.Game) *PressureReport {
 				}
 				if p, ok := pw.pos[id.String()]; ok {
 					owner[c.InstanceID] = p
+				}
+				if p, ok := pw.pos[c.ProtectorPlayerID.String()]; ok && z == g.Battlefield {
+					protector[c.InstanceID] = p
 				}
 			}
 		}
@@ -339,8 +346,22 @@ func (pw *pressureWatch) report(g *game.Game) *PressureReport {
 			var ok1, ok2 bool
 			switch ev.Kind {
 			case game.EventAttack:
+				// The attacker's controller declared it (ev.Actor). A
+				// planeswalker or battle attacked counts for the player
+				// who controlled it then, not its owner (#9913: a Nissa
+				// Gonti's player cast from its owner's library was
+				// read as the owner's own team attacking it).
 				src, ok1 = seatOf(ev.Actor)
-				dst, ok2 = seatOf(ev.Target)
+				dst, ok2 = controllerOf(ev.Target)
+				if p, ok := protector[ev.Target]; ok {
+					dst, ok2 = p, true
+				}
+				// Only a battle the attacker controls is attacked at
+				// its controller, and its protector is someone else:
+				// one gone by the end is not named.
+				if ok2 && dst == src {
+					ok2 = false
+				}
 				if ok1 && ok2 {
 					pw.turn(seq).Attacks[src][dst]++
 				}

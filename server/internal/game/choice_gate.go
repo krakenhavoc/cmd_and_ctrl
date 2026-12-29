@@ -461,3 +461,35 @@ func choicePendingErrorLocked(c *PendingChoice) error {
 		Reason:   c.Reason,
 	}
 }
+
+// refuseWhileTriggersWaitLocked is the gate's answer for a cast, a land
+// play and a non-mana activation (#9885): refused, nothing paid, while
+// a triggered ability is still waiting to be put on the stack behind a
+// prompt that blocks the table — a trigger_order prompt above all.
+//
+// CR 117.5: each time a player would receive priority, the triggered
+// abilities that have triggered are put on the stack first, and CR
+// 603.3b's ordering is part of putting them there. Until that is done
+// nobody has priority, so nobody may cast or activate (CR 117.1a,
+// CR 602.2). Before #9885 a fetch land cracked while the order prompt
+// was showing was paid and put on the stack at once, and the landfall
+// triggers it was answering then went ABOVE it: it resolved last.
+//
+// Both halves are needed. A blocking prompt with nothing pending is a
+// resolution-time question, which has its own gates (search_activate,
+// scry_cast, the resolution cast routes) and the deliberate looseness
+// of the parks (#1397, assist); pending triggers with no prompt open
+// are put on the stack before anyone acts anyway. Mana abilities are
+// not asked: they use no stack and may be activated while paying
+// (CR 605.3a).
+//
+// Caller must hold g.mu.
+func (g *Game) refuseWhileTriggersWaitLocked() error {
+	if len(g.PendingTriggers) == 0 {
+		return nil
+	}
+	if c := g.blockingChoiceLocked(); c != nil {
+		return choicePendingErrorLocked(c)
+	}
+	return nil
+}

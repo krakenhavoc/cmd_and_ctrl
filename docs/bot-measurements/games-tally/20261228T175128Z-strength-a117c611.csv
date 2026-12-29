@@ -1,0 +1,2 @@
+date,tool,rev,table,seats,games,estimate,note
+2026-12-28T17:51:28Z,strength,feat/bot-r11-data148-1@0a6b20e9991f,"otc-grand-larceny,dsc-death-toll,mkc-blame-game,m3c-graveyard-overdrive;dsc-miracle-worker,m3c-eldrazi-incursion,otc-desert-bloom,blc-animated-army;dsc-endless-punishment,mkc-deadly-disguise,lcc-explorers-of-the-deep,otc-grand-larceny;m3c-tricky-terrain,dsc-death-toll,blc-family-matters,mkc-deep-clue-sea",4,96,0,heuristic vs heuristic-without:LeftoverKeepsWipes

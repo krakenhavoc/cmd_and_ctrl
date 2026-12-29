@@ -1850,6 +1850,15 @@ type SacrificePayoffView struct {
 	DestroysCreatureOrPlaneswalker bool `json:"destroys_creature_or_planeswalker,omitempty"`
 	// Tokens is the tokens it creates for its controller.
 	Tokens int `json:"tokens,omitempty"`
+	// TokenPower, TokenToughness and TokenKeywords are each token's body
+	// when every token is a creature with one declared body (#9900);
+	// absent otherwise.
+	TokenPower     int    `json:"token_power,omitempty"`
+	TokenToughness int    `json:"token_toughness,omitempty"`
+	TokenKeywords  string `json:"token_keywords,omitempty"`
+	// Each: the prompt names any number of permanents, and the payoff is
+	// paid once for each one sacrificed (#9900).
+	Each bool `json:"each,omitempty"`
 	// Populate is how many times it populates.
 	Populate int `json:"populate,omitempty"`
 	// Draws is the cards its controller draws.
@@ -2597,6 +2606,10 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 			DestroysNonland:                sp.DestroysNonland,
 			DestroysCreatureOrPlaneswalker: sp.DestroysCreatureOrPlaneswalker,
 			Tokens:                         sp.Tokens,
+			TokenPower:                     sp.TokenPower,
+			TokenToughness:                 sp.TokenToughness,
+			TokenKeywords:                  sp.TokenKeywords,
+			Each:                           sp.Each,
 			Populate:                       sp.Populate,
 			Draws:                          sp.Draws,
 			SubtypeAnthemCounters:          sp.SubtypeAnthemCounters,
