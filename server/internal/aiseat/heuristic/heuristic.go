@@ -522,6 +522,9 @@ type state struct {
 	// blockReads is decideBlock's read of its window (#7962,
 	// block_reads.go). Nil outside it.
 	blockReads *blockReads
+	// handKeeps is handKeepValue's memories of this state's hand
+	// (hand_keep_memo.go, #9948).
+	handKeeps *handKeepMemos
 	// protectionEvades is Config.ProtectionEvasion (#6723): couldBlock
 	// reads an attacker's protection as the blockers it shuts out.
 	protectionEvades bool
