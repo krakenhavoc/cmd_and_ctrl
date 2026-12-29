@@ -3927,6 +3927,10 @@ const (
 	// of pressure counters on it" (#8082). The kind isn't named; a reader
 	// that can't see the source takes it as unknown.
 	SweepCountCountersOnSource SweepCount = "counters_on_source"
+	// SweepCountCreaturesOnBattlefield counts every creature on the
+	// battlefield, each player's, as it resolves: Chain Reaction's
+	// "where X is the number of creatures on the battlefield" (#9934).
+	SweepCountCreaturesOnBattlefield SweepCount = "creatures_on_battlefield"
 )
 
 // SweepCounts lists every SweepCount. The registration guard reads it.
@@ -3934,7 +3938,7 @@ var SweepCounts = []SweepCount{
 	SweepCountSubtypeYouControl, SweepCountTargetPower,
 	SweepCountArtifactCreaturesYouControl, SweepCountDomain,
 	SweepCountCardTypesInYourGraveyard, SweepCountPermanentCardsInYourGraveyard,
-	SweepCountCountersOnSource,
+	SweepCountCountersOnSource, SweepCountCreaturesOnBattlefield,
 }
 
 // SweepMatches lists every SweepMatch, in declaration order. The

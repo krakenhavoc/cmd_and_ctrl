@@ -5255,7 +5255,9 @@ into another card from its owner's hand.
   (the card types among the cards in its controller's graveyard, Deluge
   of Doom), `permanent_cards_in_your_graveyard` (Terror Tide) or
   `counters_on_source` (the counters on the ability's source, Mount
-  Keralia's pressure counters, #8082). No X is announced for it.
+  Keralia's pressure counters, #8082) or `creatures_on_battlefield`
+  (every creature on the battlefield, each player's, Chain Reaction,
+  #9934). No X is announced for it.
 - `count_subtype`: the subtype a `subtype_you_control` count counts, or
   several joined by commas, a permanent with any of them counted once
   (Swarmyard Massacre, `Insect,Rat,Spider,Squirrel`, #7974).
