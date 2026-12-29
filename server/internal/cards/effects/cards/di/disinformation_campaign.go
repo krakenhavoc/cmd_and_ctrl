@@ -30,7 +30,7 @@ func init() {
 					effects.Instruction(func(ctx *effects.Context) error { return effects.EachOpponentDiscardsOne(ctx.Game, ctx.Item) }),
 				)),
 			effects.Cmdr2B27WheneverYouSurveil("Disinformation Campaign — return it to its owner's hand",
-				effects.ReturnThisPermanentToOwnersHand),
+				effects.Do(effects.ReturnThisToHand{})),
 		},
 	})
 }

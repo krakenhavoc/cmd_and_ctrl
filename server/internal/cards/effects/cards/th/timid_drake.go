@@ -25,10 +25,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, effects.AnotherCreatureEvent, "Timid Drake — return it to its owner's hand",
-				func(g *game.Game, item *game.StackItem) error {
-					return effects.BounceToHand{Target: item.SourceCardID}.Apply(effects.NewContext(g, item))
-				}),
+			effects.On(game.EventETB, effects.AnotherCreatureEvent, "Timid Drake — return it to its owner's hand", effects.Do(effects.ReturnThisToHand{})),
 		},
 	})
 }

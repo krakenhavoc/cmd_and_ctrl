@@ -61,10 +61,10 @@ func init() {
 			},
 		}},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventCounterPlaced, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.CountersOnSelfOnly(effects.On(game.EventCounterPlaced, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return ev.Label == game.CounterPlusOne && effects.B11CountersWerePlaced(ev, source.InstanceID, ev.Label, g) &&
 					effects.B11CounterPlacerOf(ev, g) == source.Controller
-			}, "Blaster, Combat DJ — convert it", effects.Do(effects.ConvertThis{})),
+			}, "Blaster, Combat DJ — convert it", effects.Do(effects.ConvertThis{}))),
 		},
 	})
 	effects.Register(effects.Spec{

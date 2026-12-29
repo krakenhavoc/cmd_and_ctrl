@@ -541,6 +541,14 @@ type GraveyardConfig struct {
 	// Off (the baseline and `heuristic-without:PriceFaceUpBody`) the flip
 	// keeps its flat price.
 	PriceFaceUpBody bool
+	// PriceFaceUpSelfDamage prices a turned-face-up trigger's damage to
+	// each player, the bot among them, as a rider on the flip
+	// (face_up_self_damage.go, #10078, judged135: seed 13510102's Ashcloud
+	// Phoenix was flipped at 3 life under Panoptic Projektor and its own
+	// two triggers killed the bot). Needs PriceRiders. Off (the baseline
+	// and `heuristic-without:PriceFaceUpSelfDamage`) the damage is
+	// unpriced.
+	PriceFaceUpSelfDamage bool
 	// FaceUpDeathIsLoss prices a turn_face_up that leaves the creature
 	// with toughness 0 or less as the loss of the creature, not the
 	// flat +1.00 (face_up_dies.go, #8989, data131: seed 13110401's
@@ -715,6 +723,8 @@ func graveyardDefaults(c *GraveyardConfig) {
 	c.PriceFaceUpReturns = true
 	// #8172: and by the creature it turns into.
 	c.PriceFaceUpBody = true
+	// #10078: and a turn-up's damage to each player, the bot's own too.
+	c.PriceFaceUpSelfDamage = true
 	// #8989: and a flip that kills it is a loss.
 	c.FaceUpDeathIsLoss = true
 	// #8408: Winter is offered the smallest set holding each best card.
@@ -799,6 +809,7 @@ func graveyardBaseline(c *GraveyardConfig) {
 	c.KeepBoardReanimationTarget = false
 	c.PriceFaceUpReturns = false
 	c.PriceFaceUpBody = false
+	c.PriceFaceUpSelfDamage = false
 	c.FaceUpDeathIsLoss = false
 	c.SmallestSetPerCard = false
 	c.PriceLibraryTopReturns = false

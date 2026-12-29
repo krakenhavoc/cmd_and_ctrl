@@ -5885,6 +5885,9 @@ func (g *Game) objectInertLocked(id uuid.UUID) bool {
 		rest.Replacements = nil
 		d = &rest
 	}
+	if z := g.findCardZoneLocked(id); z != nil && z.Kind == ZoneGraveyard {
+		d = graveyardFunctioningDef(d)
+	}
 	if len(d.Static) > 0 && allReachOnlyTheirSource(d.Static) {
 		rest := *d
 		rest.Static = nil
@@ -5892,6 +5895,36 @@ func (g *Game) objectInertLocked(id uuid.UUID) bool {
 	}
 	global, own := defBearsRules(d)
 	return !global && !own
+}
+
+// graveyardFunctioningDef is d as it stands for a card in a graveyard: a
+// static, triggered or replacement ability functions only from the
+// battlefield unless it says otherwise (CR 113.6), so only the ones that
+// declare the graveyard are kept (StaticZones, TriggerZones,
+// ReplacementEffect.FromGraveyard). Moving such a card out of the graveyard
+// (Eye of Nidhogg's "return it to its owner's hand", #10063) changes no
+// rule the others resolve under. Every other field is kept as it is.
+func graveyardFunctioningDef(d *CardDef) *CardDef {
+	rest := *d
+	rest.Static = nil
+	for _, st := range d.Static {
+		if StaticFunctionsFromZone(st, ZoneGraveyard) {
+			rest.Static = append(rest.Static, st)
+		}
+	}
+	rest.Triggered = nil
+	for _, t := range d.Triggered {
+		if TriggerWatchesFromZone(t, ZoneGraveyard) {
+			rest.Triggered = append(rest.Triggered, t)
+		}
+	}
+	rest.Replacements = nil
+	for _, r := range d.Replacements {
+		if r.FromGraveyard {
+			rest.Replacements = append(rest.Replacements, r)
+		}
+	}
+	return &rest
 }
 
 // pumpInertLocked reports an object a pump can't reach past: one
@@ -6973,6 +7006,12 @@ func (g *Game) reactorLocked(emits map[EventKind]bool, entries batchEntries, liv
 				if z == g.Battlefield && scalingReplacementSetAside(&r) {
 					continue
 				}
+				// A replacement whose designation gate is off doesn't
+				// exist (ADR 0071), and nothing the batch does can switch
+				// it on (#10026).
+				if z == g.Battlefield && inactiveReplacementSetAside(&r, c, entries, counters) {
+					continue
+				}
 				k, ok := watches(r.Watches)
 				if len(r.Watches) == 0 || ok {
 					return whyCardName(*c), k, true
@@ -7681,6 +7720,33 @@ func (b *batchCounters) add(a *triggerAccess) {
 		}
 		b.on[id] = true
 	}
+}
+
+// inactiveReplacementSetAside reports whether the replacement r of the
+// permanent c can be set aside because its designation gate
+// (ReplacementEffect.ActiveWhen, ADR 0071) is off and no item in the batch
+// can switch it on (#10026): an unsolved Case's "Solved —" replacement.
+// Every gate this reads is a fact about c itself, so an item that leaves
+// c unwritten leaves the gate as it is: no described step solves a Case,
+// unlocks a door, levels a Class or makes a permanent monstrous, renowned,
+// saddled or harnessed, and an item that does one of those (a Case's own
+// to-solve trigger) is undescribed, which the check answers before this.
+// A charge-counter gate also needs every counter the batch puts on c
+// known, and a Ring-tempted gate is never set aside: the Ring tempts a
+// player, not c. entries.written is nil for a batch that names no
+// written objects (a trigger tax), which sets nothing aside.
+func inactiveReplacementSetAside(r *ReplacementEffect, c *Card, entries batchEntries, counters batchCounters) bool {
+	gate := r.ActiveWhen
+	if gate.Kind == DesignationAlways || gate.Kind == DesignationRingTempted || gate.Active(*c) {
+		return false
+	}
+	if entries.written == nil || entries.written[c.InstanceID] {
+		return false
+	}
+	if gate.Kind == DesignationChargeCounters && (counters.unknown || counters.on[c.InstanceID]) {
+		return false
+	}
+	return true
 }
 
 // countersOnSelfSetAside reports whether the trigger row t of the

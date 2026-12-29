@@ -210,6 +210,12 @@ func (p *Policy) heldPumpFor(st *state, b, atk *protocol.CardView) *protocol.Pum
 // can make now, paid with a tap and mana it has open, that targets b with
 // a change until end of turn. Nil otherwise.
 func (p *Policy) grantUsable(st *state, src *protocol.CardView, ab *protocol.ActivatedAbilityView, b *protocol.CardView) *protocol.PumpView {
+	return grantUsableBy(st, st.me, src, ab, b)
+}
+
+// grantUsableBy is grantUsable for seat's activation: paid from the mana
+// seat has open (#10066 reads a defender's grant with it).
+func grantUsableBy(st *state, seat string, src *protocol.CardView, ab *protocol.ActivatedAbilityView, b *protocol.CardView) *protocol.PumpView {
 	if ab.Purpose == nil || ab.Purpose.Targets == nil || len(*ab.Purpose.Targets) == 0 {
 		return nil
 	}
@@ -224,7 +230,7 @@ func (p *Policy) grantUsable(st *state, src *protocol.CardView, ab *protocol.Act
 	if ab.TapCost && (src.Tapped || (isCreature(src) && src.SummoningSick && !hasKeyword(src, "haste"))) {
 		return nil
 	}
-	if ab.ManaCost != "" && manaValue(ab.ManaCost, 0) > st.openManaOf(st.me)-boolInt(ab.TapCost && repeatableMana(src) > 0) {
+	if ab.ManaCost != "" && manaValue(ab.ManaCost, 0) > st.openManaOf(seat)-boolInt(ab.TapCost && repeatableMana(src) > 0) {
 		return nil
 	}
 	if lt := ab.LegalTargets; lt != nil && !slices.Contains(lt.Cards, b.InstanceID) {

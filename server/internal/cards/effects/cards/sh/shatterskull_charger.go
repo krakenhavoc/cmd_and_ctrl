@@ -42,14 +42,7 @@ func shatterskullChargerTrigger() game.TriggeredAbility {
 			c, ok := ctx.Game.LookupCardForEffect(ctx.Source())
 			return ok && c.Counters[game.CounterPlusOne] == 0
 		},
-	}, effects.AtYourEndStep("Shatterskull Charger — return it to its owner's hand",
-		func(g *game.Game, item *game.StackItem) error {
-			ctx := effects.NewContext(g, item)
-			if !effects.OnBattlefield(g, item.SourceCardID) || ctx.IsNewSourceObject(item.SourceCardID) {
-				return nil
-			}
-			return effects.BounceToHand{Target: item.SourceCardID}.Apply(ctx)
-		}))
+	}, effects.AtYourEndStep("Shatterskull Charger — return it to its owner's hand", effects.Do(effects.ReturnThisToHand{})))
 	when := t.AppliesTo
 	t.AppliesTo = func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
 		return source != nil && source.Counters[game.CounterPlusOne] == 0 && (when == nil || when(ev, source, lki, g))

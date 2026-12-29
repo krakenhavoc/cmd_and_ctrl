@@ -984,7 +984,10 @@ per-decision half of the prompt is always present.
 
 One game's file is capped at 256 MiB; past the cap records are dropped
 and counted, with a single WARN. A long four-seat game can reach that
-cap, so this is a real limit, not a theoretical one. Nothing rotates
+cap, so this is a real limit, not a theoretical one: a big board's last
+turns, often its slowest, are what it drops. `boteval arena
+--decision-log-max-mib N` sets it for a run (a negative N lifts it; data159).
+Nothing rotates
 these files — the operator who turns them on cleans them up. The
 directory is created `0700` and each file `0600`.
 
@@ -1012,6 +1015,20 @@ policy was told its decklist** (#9968, ADR 0247 §1): the list the
 runner gave it, written once, just before that seat's first window, and
 joined to its windows by `game` and `seat`. `suite harvest` reads it
 into each position it takes from that seat (`own_deck`).
+
+**Re-deciding a logged window (#10096).** The heuristic remembers things
+between windows: the library clock's marks (#6790), the turn's holds, the
+plan's tail. So a logged window re-decided with a fresh `heuristic.New()`
+can pick a different move from the game's. On data163's seed 16303013, a
+fresh policy casts the Shamanic Revelation that the game passed on.
+`boteval redecide --log <game>.decisions.jsonl --seq S [--seat N]` first
+feeds the seat's earlier logged windows through one policy. Layer A windows
+never reach the heuristic, and an `escalated` or `all` log keeps the Input
+of every window that does. It then prints window S's ranking and decision,
+and lists each fed window that decided differently from the log. Build it
+at the commit the games were played on, or every heuristic change since
+then shows up as a divergence. Use it to explain or check a logged
+decision. Use a fresh policy only to time a window.
 
 ---
 
@@ -1233,7 +1250,12 @@ while a seat holds":
 - **Stalls are exact, not timed.** A full round in which no seat
   committed anything is a table nothing will move again, so the game is
   marked stalled then and there; `--stall` is ignored. The dump says
-  `no move in a full lockstep round`.
+  `no move in a full lockstep round`. A table whose moves all apply but
+  whose game never moves (every pass commits while the stack never
+  resolves) is a stall too, after 200 such rounds: the game's
+  fingerprint (turn, step, zone sizes, stack, prompts, life) read after
+  each round has not changed. That dump says `moves applied but the game
+  did not move` and lists the stack (#10043).
 - **Nothing the policy computes may depend on an ID's value.** Seat and
   card IDs are fresh UUIDs in every game, so a sort, a tie-break or a
   float sum keyed by ID is a different order in every run. `ScoreEval`

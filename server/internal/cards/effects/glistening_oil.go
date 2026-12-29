@@ -40,7 +40,7 @@ func init() {
 			AtYourUpkeep("Glistening Oil — put a -1/-1 counter on enchanted creature", GlisteningOilCounter),
 			On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return CardDied(ev, source)
-			}, "Glistening Oil — return it to its owner's hand", ReturnSelfFromGraveyardToHand),
+			}, "Glistening Oil — return it to its owner's hand", Do(ReturnDiedThisToHand{})),
 		},
 	})
 }

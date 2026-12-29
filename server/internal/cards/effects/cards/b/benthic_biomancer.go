@@ -31,12 +31,12 @@ func init() {
 			Effect:  func(g *game.Game, item *game.StackItem) error { return effects.AdaptN(g, item, 1) },
 		}},
 		Triggered: []game.TriggeredAbility{
-			effects.OncePerBatch(effects.On(game.EventCounterPlaced, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.OncePerBatch(effects.CountersOnSelfOnly(effects.On(game.EventCounterPlaced, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				if source == nil || ev.Target != source.InstanceID || ev.Label != game.CounterPlusOne {
 					return false
 				}
 				return effects.B39CountersPlacedOnThisObject(ev, g) > 0
-			}, "Benthic Biomancer — draw a card, then discard a card", effects.B35LootOne)),
+			}, "Benthic Biomancer — draw a card, then discard a card", effects.B35LootOne))),
 		},
 	})
 }

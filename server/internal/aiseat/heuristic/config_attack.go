@@ -270,6 +270,13 @@ type AttackConfig struct {
 	// such a blocker keeps the ratio. On in DefaultConfig; off in
 	// BaselineConfig.
 	BestPickIdleBlocker bool
+	// BestPickTakesChipHold moves a removal cast to the same card's pick
+	// that HoldThroughChip set aside when that pick is priced more than
+	// HeldPickMargin higher: the card is spent in the window either way
+	// (chip_held_pick.go, bot321's removal-target audit: Infernal Grasp at
+	// Walking Ballista over an attacking Chief of the Foundry). On in
+	// DefaultConfig; off in BaselineConfig.
+	BestPickTakesChipHold bool
 	// BestPickAtWalkers extends BestPickInCombat to a pick released because
 	// it attacks the bot's planeswalker: the attacker is priced with what
 	// the planeswalker loses to it (held_pick.go, #6767). Off, such an
@@ -1315,6 +1322,14 @@ type AttackConfig struct {
 	AttackTrickSeenShare float64
 	// AttackTrickSeenMax caps the tricks counted.
 	AttackTrickSeenMax int
+	// AttackReadsDefenderGrants prices a block as saved when the
+	// defender can give its blocker protection or indestructible from an
+	// untapped source after blocks (attack_defender_grant.go, #10066):
+	// Mother of Runes behind Aurelia, the Law Above. The block side has
+	// read the bot's own grant since #6637 (GrantCombatSaves). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:AttackReadsDefenderGrants`.
+	AttackReadsDefenderGrants bool
 }
 
 // attackDefaults sets the shipped values.
@@ -1361,6 +1376,7 @@ func attackDefaults(c *AttackConfig) {
 	c.BestPickBlockers = true
 	// #8935: and a blocker whose removal saves nothing needs no ratio.
 	c.BestPickIdleBlocker = true
+	c.BestPickTakesChipHold = true
 	// #6767: and an attacker's at the bot's planeswalker.
 	c.BestPickAtWalkers = true
 	// #7213: the leader's boost grows with its lead.
@@ -1646,6 +1662,8 @@ func attackDefaults(c *AttackConfig) {
 	c.AttackTrickCardShare = 0.01
 	c.AttackTrickSeenShare = 0.08
 	c.AttackTrickSeenMax = 3
+	// #10066: a defender's Mother of Runes saves its blocker.
+	c.AttackReadsDefenderGrants = true
 }
 
 // attackBaseline turns off what BaselineConfig leaves out.
@@ -1732,6 +1750,7 @@ func attackBaseline(c *AttackConfig) {
 	c.ChipBarHeldGap = false
 	c.BestPickBlockers = false
 	c.BestPickIdleBlocker = false
+	c.BestPickTakesChipHold = false
 	c.BestPickAtWalkers = false
 	c.GradeLeaderBoost = false
 	c.PlayerPickRanksOpponents = false
@@ -1822,4 +1841,5 @@ func attackBaseline(c *AttackConfig) {
 	c.AttackChargesCommanderRecast = false
 	c.AttackTrickRisk = false
 	c.AttackTrickSeen = false
+	c.AttackReadsDefenderGrants = false
 }

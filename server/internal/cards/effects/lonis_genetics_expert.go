@@ -40,6 +40,8 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			{
 				Watches: []game.EventKind{game.EventCounterPlaced},
+				// Only counters put on Lonis itself (trig157, #8477).
+				CounterWatch: game.CounterWatch{OnSelf: true},
 				AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					return ev.Target == source.InstanceID && B33CountersPlacedDelta(ev, game.CounterPlusOne, g) > 0
 				},

@@ -39,7 +39,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.CardDied(ev, source) && effects.LeftAsType(ev, *source, "creature")
-			}, "Weatherseed Totem — return this card to its owner's hand", effects.ReturnSelfFromGraveyardToHand),
+			}, "Weatherseed Totem — return this card to its owner's hand", effects.Do(effects.ReturnDiedThisToHand{})),
 		},
 	})
 }

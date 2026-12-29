@@ -122,11 +122,21 @@ func (p *Policy) lowLifePickValue(st *state, m legal.Move) (float64, string) {
 // creatures block beside the bot's (CR 805.10d, #8653). Both need team,
 // Config.LowLifeSkipsTeammate.
 func (st *state) stopsNextKill(life int, gone map[string]bool, team bool) bool {
+	stops, _ := st.nextKillWalk(life, gone, team, false)
+	return stops
+}
+
+// nextKillWalk is stopsNextKill's walk. With keptBlockers
+// (Config.SweepStopsKillKeepsBlockers, sweep_kill_blockers.go, #10079)
+// each seat it passes is also read with what it keeps against the
+// blockers gone leaves: a seat that kills the bot only that way ends the
+// walk, and opens reports it.
+func (st *state) nextKillWalk(life int, gone map[string]bool, team, keptBlockers bool) (stops, opens bool) {
 	seats := st.view.Seats
 	at := -1
 	active := st.view.Turn.ActiveSeat
 	if active < 0 || active >= len(seats) {
-		return false
+		return false, false
 	}
 	for i := range seats {
 		if seats[i].ID == st.me {
@@ -134,7 +144,7 @@ func (st *state) stopsNextKill(life int, gone map[string]bool, team bool) bool {
 		}
 	}
 	if at < 0 {
-		return false
+		return false, false
 	}
 	var blockers, kept []*protocol.CardView
 	for _, c := range st.bf {
@@ -156,7 +166,7 @@ func (st *state) stopsNextKill(life int, gone map[string]bool, team bool) bool {
 			// The bot's team's own turn comes first when it is under
 			// way; after an opponent, the bot's seat ends the walk.
 			if i == at && !leading {
-				return false
+				return false, false
 			}
 			continue
 		}
@@ -181,11 +191,15 @@ func (st *state) stopsNextKill(life int, gone map[string]bool, team bool) bool {
 				left = append(left, c)
 			}
 		}
-		if crackBackPower(st, st.grownTeam(s.ID, all), blockers) >= life {
-			return len(left) < len(all) && crackBackPower(st, st.grownTeam(s.ID, left, gone), kept) < life
+		kills := crackBackPower(st, st.grownTeam(s.ID, all), blockers) >= life
+		if keptBlockers && keptBlockersKill(st, s.ID, left, gone, kept, life) {
+			return false, !kills
+		}
+		if kills {
+			return len(left) < len(all) && crackBackPower(st, st.grownTeam(s.ID, left, gone), kept) < life, false
 		}
 	}
-	return false
+	return false, false
 }
 
 // beforeAttackers reports a step before the active player's attackers are

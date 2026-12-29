@@ -31,13 +31,13 @@ func init() {
 			Effect:  func(g *game.Game, item *game.StackItem) error { return effects.AdaptN(g, item, 1) },
 		}},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventCounterPlaced, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.CountersOnSelfOnly(effects.On(game.EventCounterPlaced, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B11CountersWerePlaced(ev, source.InstanceID, "+1/+1", g)
 			}, "Knighted Myr — it gains double strike until end of turn",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.GrantKeywordUntilEOT{Target: item.SourceCardID, Keywords: []string{"double strike"},
 						Label: "Knighted Myr — double strike"}.Apply(effects.NewContext(g, item))
-				}),
+				})),
 		},
 	})
 }

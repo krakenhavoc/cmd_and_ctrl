@@ -42,7 +42,7 @@ func init() {
 					return effects.DestroyTarget{Target: id}.Apply(effects.NewContext(g, item))
 				},
 			},
-			effects.WhenThisDies("Spreading Algae — return it to its owner's hand", effects.ReturnSelfFromGraveyardToHand),
+			effects.WhenThisDies("Spreading Algae — return it to its owner's hand", effects.Do(effects.ReturnDiedThisToHand{})),
 		},
 	})
 }

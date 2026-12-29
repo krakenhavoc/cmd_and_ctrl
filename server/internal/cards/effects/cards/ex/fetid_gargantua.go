@@ -24,14 +24,14 @@ func init() {
 			Effect:  func(g *game.Game, item *game.StackItem) error { return effects.AdaptN(g, item, 2) },
 		}},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventCounterPlaced, effects.GapB49CountersPlacedOnThis, label,
+			effects.CountersOnSelfOnly(effects.On(game.EventCounterPlaced, effects.GapB49CountersPlacedOnThis, label,
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.MayChoice{
 						Question: label + "?",
 						Draws:    2,
 						Then:     fetidGargantuaAnswer,
 					}.Apply(effects.NewContext(g, item))
-				}),
+				})),
 		},
 	})
 }

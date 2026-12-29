@@ -179,6 +179,12 @@ type LethalConfig struct {
 	// (lethal_search.go, #7059, #7062). On in DefaultConfig; off in
 	// BaselineConfig.
 	KillCountsRemovalLife bool
+	// KillPicksBestTarget casts a kill line's first piece at its card's
+	// best-priced target among those that make the same kill, not the
+	// first one the move list offered (lethal_free_pick.go, bot321's
+	// removal-target audit: Mortify at a Plant token over Avenger of
+	// Zendikar). On in DefaultConfig; off in BaselineConfig.
+	KillPicksBestTarget bool
 	// KillEquipsHaste lets the kill search give haste from an Equipment
 	// (Swiftfoot Boots, Lightning Greaves): cast from hand and equipped,
 	// or equipped from the battlefield, onto a creature that cannot
@@ -235,6 +241,13 @@ type LethalConfig struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-killwipefirst`.
 	KillWipeLast bool
+	// KillYieldsToWipe lets a kill line that leaves the game going give
+	// way to a castable wipe worth more than the kill, which the same
+	// mana can't also pay for (kill_yields_wipe.go, #10083: seed 3222002,
+	// a Y'shtola line killed a seat at 3 life over Farewell against 33
+	// power, and the bot died the next round). On in DefaultConfig; off
+	// in BaselineConfig and as `heuristic-without:KillYieldsToWipe`.
+	KillYieldsToWipe bool
 	// ForcedDrawKills counts, in a kill line, the life the draw punishers
 	// on the battlefield take from an opponent a cast makes draw
 	// (forced_draw_kill.go, #6610: Blood Pact at 4 life under Spiteful
@@ -503,6 +516,14 @@ type LethalConfig struct {
 	// `heuristic-without:SweepKeepsDeclaredKill`) such a sweep is priced
 	// by the boards it takes alone.
 	SweepKeepsDeclaredKill bool
+	// SweepKeepsTeamKill charges a sweep at a team table that takes the
+	// creatures the team's next swing needs to kill the last opposing
+	// team (an emperor, or a player of a team that shares its life): its
+	// sweepValue, when positive, plus LethalBonus (sweep_team_kill.go,
+	// #10054). Off (the baseline and `heuristic-without:SweepKeepsTeamKill`)
+	// such a sweep is priced by the boards it takes, at EmperorWeight for
+	// an emperor's.
+	SweepKeepsTeamKill bool
 	// SweepStopsKillAnyLife lifts SweepStopsNextKill's DangerLife gate
 	// (sweep_stops_kill.go, #9910, bot287): the bonus goes to a sweep
 	// that stops the next lethal attack at any life that attack is
@@ -511,6 +532,15 @@ type LethalConfig struct {
 	// 16 flying power, Cataclysmic Prospecting for 8 (−0.77) was held for
 	// a commander cast and the bot died that round.
 	SweepStopsKillAnyLife bool
+	// SweepStopsKillKeepsBlockers reads each seat stopsNextKill passes
+	// before the first killing one against the blockers a sweep leaves
+	// (sweep_kill_blockers.go, #10079, judged134): a sweep that takes the
+	// bot's own blockers and opens an earlier seat's kill stops nothing.
+	// Off (the baseline and
+	// `heuristic-without:SweepStopsKillKeepsBlockers`), at 8 life
+	// Starstorm for 8 took the bot's two chump blockers to stop a later
+	// seat's swing, and the next seat's 9/9 eliminated it.
+	SweepStopsKillKeepsBlockers bool
 	// DrainBeforeSwing starts a drain kill from the fodder's deaths
 	// alone (creatures with no drain row, not the commander) when it
 	// kills at least one seat and as many as the all-in swing alone,
@@ -730,6 +760,7 @@ func lethalDefaults(c *LethalConfig) {
 	// #6699: removing a blocker opens a kill.
 	c.KillRemovesBlockers = true
 	c.KillCountsRemovalLife = true
+	c.KillPicksBestTarget = true
 	// #7736: Swiftfoot Boots hastes the Kami that makes the kill.
 	c.KillEquipsHaste = true
 	// #6724: Reality Shift's manifest blocks in its place.
@@ -746,6 +777,8 @@ func lethalDefaults(c *LethalConfig) {
 	c.OpensCommanderTrack = true
 	// #6610: a kill line's own wipe goes last.
 	c.KillWipeLast = true
+	// #10083: a kill that leaves the game going yields to a bigger wipe.
+	c.KillYieldsToWipe = true
 	// #6610: a forced draw's punishers, a blocked team's reflected
 	// damage, and the seat an attack-count trigger kills.
 	c.ForcedDrawKills = true
@@ -818,8 +851,11 @@ func lethalDefaults(c *LethalConfig) {
 	c.ActivatedSweepStopsNextKill = true
 	// #9876: and no sweep in its own combat that undoes its declared kill.
 	c.SweepKeepsDeclaredKill = true
+	c.SweepKeepsTeamKill = true
 	// #9910: at any life the attack it stops is lethal to.
 	c.SweepStopsKillAnyLife = true
+	// #10079: and not one that opens an earlier seat's kill.
+	c.SweepStopsKillKeepsBlockers = true
 	// #6724: a fodder drain kill comes before the swing.
 	c.DrainBeforeSwing = true
 	// #6610: a drain that wins the game starts at any window.
@@ -918,6 +954,7 @@ func lethalBaseline(c *LethalConfig) {
 	c.CantBlockSpells = false
 	c.KillRemovesBlockers = false
 	c.KillCountsRemovalLife = false
+	c.KillPicksBestTarget = false
 	c.KillEquipsHaste = false
 	c.KillCountsFaceDown = false
 	c.SweepAfterKill = false
@@ -926,6 +963,7 @@ func lethalBaseline(c *LethalConfig) {
 	c.SweepAfterKillActivated = false
 	c.OpensCommanderTrack = false
 	c.KillWipeLast = false
+	c.KillYieldsToWipe = false
 	c.ForcedDrawKills = false
 	c.SpellKillFirst = false
 	c.ReflectedDamageKills = false
@@ -964,7 +1002,9 @@ func lethalBaseline(c *LethalConfig) {
 	c.SweepStopsNextKill = false
 	c.ActivatedSweepStopsNextKill = false
 	c.SweepKeepsDeclaredKill = false
+	c.SweepKeepsTeamKill = false
 	c.SweepStopsKillAnyLife = false
+	c.SweepStopsKillKeepsBlockers = false
 	c.DrainBeforeSwing = false
 	c.DrainWinsNow = false
 	c.DamageByKills = false

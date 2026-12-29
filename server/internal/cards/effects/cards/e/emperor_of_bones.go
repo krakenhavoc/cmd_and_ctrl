@@ -35,9 +35,9 @@ func init() {
 		}},
 		Triggered: []game.TriggeredAbility{
 			exile,
-			effects.On(game.EventCounterPlaced, effects.GapB49CountersPlacedOnThis,
+			effects.CountersOnSelfOnly(effects.On(game.EventCounterPlaced, effects.GapB49CountersPlacedOnThis,
 				"Emperor of Bones — put a creature card exiled with it onto the battlefield with a finality counter; it gains haste; sacrifice it at the beginning of the next end step",
-				gapB49EmperorReanimate),
+				gapB49EmperorReanimate)),
 		},
 	})
 }

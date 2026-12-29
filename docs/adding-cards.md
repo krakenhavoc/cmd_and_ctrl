@@ -3693,7 +3693,11 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   a batch that puts counters only on other permanents
   ([#8208](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8208)), so its
   `AppliesTo` must match no counter put on another permanent
-  (`TestCountersOnSelfRowsMatchOnlyTheirFilter`).
+  (`TestCountersOnSelfRowsMatchOnlyTheirFilter`). A closure that sees
+  only counters put on or removed from its own object (Benthic Biomancer,
+  vanishing's last-counter row) is wrapped in `effects.CountersOnSelfOnly`;
+  `WheneverACounterIsPutOnThis` and its removal twin declare it already
+  (`TestUndeclaredCounterRowsAreNotSelfOnly` fails on one left out).
   "At the beginning of your first main phase" fires
   `game.FiresYourFirstMain`, and such a row may say what it costs with
   `ControllerLosesLife`: Black Market Connections declares all three of its
@@ -9648,6 +9652,9 @@ value is N or greater",
 spell; Pyrostatic Pillar, Soot Imp, #8833),
 `SacrificeThisPermanent`, `ReturnThisToHand` and `TapThis` (the row's own
 source: Illusory Demon, Jackalope Herd, Ogre Recluse, #8833),
+`ReturnDiedThisToHand` ("when this dies, return it to its owner's hand";
+Eye of Nidhogg, Endless Cockroaches, #10063: the order check reads a card
+in a graveyard with only the abilities that function there, CR 113.6),
 `Loot` ("draw N cards, then discard a card"; Gale, Temporal Conduit),
 `MayPutALandFromHandOrDraw` (Hakbal, #8838),
 `CounterOnChosenTarget` and `CountersOnEachChosenTarget` ("put a +1/+1
@@ -18285,12 +18292,17 @@ suspected creature has menace and can't block, and the engine applies both
 amendment 2026-10-08). A card file only says who gets suspected:
 
 ```go
-Suspect{Target: item.SourceCardID}.Apply(ctx)            // "suspect it" (Barbed Servitor, Person of Interest)
+Do(SuspectThis{})                                         // "suspect it" (Barbed Servitor, Person of Interest), footprinted
+Suspect{Target: item.SourceCardID}.Apply(ctx)            // the same, inside a hand-written effect
 Targeting(WhenThisEnters("…", SuspectEachLegalTarget),
     UpToOneTargetCreature("up to one target creature you control", YouControl()))  // "suspect up to one target creature"
 Unsuspect{Target: id}.Apply(ctx)                          // "it's no longer suspected"
 UnsuspectAll{Match: And(Creature(), OpponentControls())}  // "all suspected creatures are no longer suspected"
 ```
+
+A trigger that only suspects its own source, alone or with other footprinted
+steps, writes `Do(SuspectThis{}, …)`: it declares the source write
+`ThisKeywordsUntilEOT` does, so the trigger-order check can compare it (#10049).
 
 `Suspected()` and `NotSuspected()` are target predicates ("target suspected
 creature you control" is `Suspected(), YouControl()`), `SacrificeASuspectedCreature()`

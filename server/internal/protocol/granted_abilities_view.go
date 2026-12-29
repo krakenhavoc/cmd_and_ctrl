@@ -75,8 +75,8 @@ func grantedByView(g *game.Game, o game.AbilityOrigin) *GrantedByView {
 // the CardView's granted_abilities list. Runs under the read lock
 // ViewOfGame already holds. The card is the live one, by pointer, and is
 // only read (#3823: by value it escaped, a kilobyte per permanent per
-// frame).
-func stampGrantedAbilities(g *game.Game, card *game.Card, c *CardView) {
+// frame). turnFx is the frame's resolved effects, read once (#10072).
+func stampGrantedAbilities(g *game.Game, card *game.Card, c *CardView, turnFx *game.TurnEffects) {
 	for i := range c.ManaAbilities {
 		gb := c.ManaAbilities[i].GrantedBy
 		if gb == nil || gb.Name != "" || gb.ID == "" {
@@ -101,11 +101,11 @@ func stampGrantedAbilities(g *game.Game, card *game.Card, c *CardView) {
 	}
 	c.GrantedAbilities = viewOfGrantedAbilities(g, card)
 	// #7243: the keywords that end with this turn.
-	c.TemporaryKeywords = g.TemporaryKeywordsForEffect(card)
+	c.TemporaryKeywords = turnFx.TemporaryKeywords(card)
 	// #9463: and the power and toughness that do.
-	c.TemporaryPower, c.TemporaryToughness = g.TemporaryPTForEffect(card)
+	c.TemporaryPower, c.TemporaryToughness = turnFx.TemporaryPT(card)
 	// #7833: a creature only until this turn ends.
-	c.CreatureThisTurnOnly = g.CreatureOnlyThisTurnForEffect(card)
+	c.CreatureThisTurnOnly = turnFx.CreatureOnlyThisTurn(card)
 	c.UnautomatedLenders = viewOfUnautomatedLenders(g, card)
 }
 

@@ -39,10 +39,10 @@ func init() {
 		XMatters:        true,
 		Triggered: []game.TriggeredAbility{
 			effects.Increment(),
-			effects.On(game.EventCounterPlaced, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.CountersOnSelfOnly(effects.On(game.EventCounterPlaced, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return ev.Target == source.InstanceID && effects.B33CountersPlacedDelta(ev, game.CounterPlusOne, g) > 0
 			}, "Berta, Wise Extrapolator — add one mana of any color",
-				effects.Do(effects.AddMana{Produced: "{W|U|B|R|G}"})),
+				effects.Do(effects.AddMana{Produced: "{W|U|B|R|G}"}))),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{X}, {T}: Create a 0/0 green and blue Fractal creature token and put X +1/+1 counters on it.",

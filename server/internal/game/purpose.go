@@ -1497,6 +1497,19 @@ type Purpose struct {
 	// 608.2c), so a reader counts each seat's from its own total.
 	// Refused off the card and below 2.
 	EachPlayerLosesLifeShare int
+	// DamageEachPlayer is the damage the source deals each player, its
+	// controller among them, on a turned-face-up trigger (#10078):
+	// Ashcloud Phoenix's "When this creature is turned face up, it deals
+	// 2 damage to each player". The heuristic charges the bot's own share
+	// against the flip and credits each opponent's. Declared inside
+	// FaceUp only; refused on every other slot and below 0.
+	DamageEachPlayer int
+	// DoublesTurnedFaceUpTriggers is set on a permanent whose static
+	// makes each triggered ability of its controller's permanents that a
+	// turn face up triggers trigger an additional time (#10078): Panoptic
+	// Projektor. A reader counts a turned-face-up trigger once more for
+	// each. Refused off the card.
+	DoublesTurnedFaceUpTriggers bool
 	// WinsGame is set on a card that wins its controller the game when
 	// a condition holds (CR 104.2b, #8277): Felidar Sovereign's 40 life,
 	// Simic Ascendancy's 20 growth counters, Thassa's Oracle's devotion

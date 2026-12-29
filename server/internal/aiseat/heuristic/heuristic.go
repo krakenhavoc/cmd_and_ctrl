@@ -392,6 +392,9 @@ type state struct {
 	// flickerTaps is set while the picks of a row that returns what it
 	// exiles tapped are being priced (tapped_flicker.go).
 	flickerTaps bool
+	// tapsMates is Config.TapsSpareTeammate (tap_stops.go, #10044): a
+	// tap-only row's pick of the teammate's permanent is the bot's own.
+	tapsMates bool
 	// altPaid is the bot's permanents that the cast whose picks are being
 	// priced sacrifices for its alternative cost (alt_cost_sacrifice.go,
 	// #7976). Nil outside that pricing.
@@ -522,6 +525,12 @@ type state struct {
 	// cleanupPrices is the cleanup discard's price of each card in hand
 	// (#9914, cleanup_price_memo.go).
 	cleanupPrices *cleanupPriceMemo
+	// oneDrawSwings is oneDrawLethalFloor's swing with nothing gone, by
+	// seat (data159, one_draw_swing_memo.go).
+	oneDrawSwings *oneDrawSwingMemo
+	// freeSaves is freeSaveCost's free save rows, by controller (data159,
+	// block_save_rows.go).
+	freeSaves *freeSaveRowsMemo
 	// pushes is lethalPushNow's answers per seat while one price asks
 	// it for host after host (sharePushes, #7962); nil otherwise.
 	pushes *pushShare
@@ -615,6 +624,9 @@ type state struct {
 	// doomReadsCounters is Config.DoomReadsTargetedCounters
 	// (doom_targeted_counter.go).
 	doomReadsCounters bool
+	// doomReadsOwnPasser is Config.DoomReadsOwnPasser
+	// (salvage_pending.go, #10085).
+	doomReadsOwnPasser bool
 	// passingControl is Config.PricePassingControl (passing_control.go,
 	// #6924).
 	passingControl bool
@@ -831,6 +843,8 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		// #9176 (doom_ward.go).
 		doomWaitsForWard:  p.cfg.DoomWaitsForWard,
 		doomReadsCounters: p.cfg.DoomReadsTargetedCounters,
+		// #10085 (salvage_pending.go).
+		doomReadsOwnPasser: p.cfg.DoomReadsOwnPasser,
 		// #6724 (own_attack_pumps.go).
 		ownAttackPumps: p.cfg.OwnAttackPumps,
 		// look25 (own_attack_doubling.go).
@@ -953,6 +967,7 @@ func (p *Policy) newState(in aiseat.Input) *state {
 	if p.cfg.TeamAware {
 		teams, shared := tableTeams(v, p.cfg.ArchenemyTeam)
 		st.mates = matesIn(teams, st.me)
+		st.tapsMates = p.cfg.TapsSpareTeammate
 		if st.mates != nil {
 			st.teams = teams
 			st.sharedTeams = shared
@@ -1326,6 +1341,8 @@ func (p *Policy) decideAll(ctx context.Context, in aiseat.Input) (aiseat.Decisio
 		}
 	}
 	d, plan = p.atBestPick(st, in.Moves, d, plan)
+	// chip_held_pick.go: nor below the pick the chip hold kept.
+	d, plan = p.atChipHeldBest(st, in.Moves, d, plan)
 	// #7828 (punisher_pick.go): nor at a draw punisher in the upkeep.
 	d, plan = p.atPunisherBest(st, in.Moves, d, plan)
 	if d2, ok := p.lethalSwingKeeps(st, in.Moves, d); ok {

@@ -24,9 +24,11 @@ import (
 // No simplification.
 func init() {
 	effects.Register(effects.Spec{
-		OracleID:        "1e1a787a-2294-472d-908d-d4d72821a7cc",
-		Name:            "Panoptic Projektor",
-		Completeness:    effects.CompletenessFull,
+		OracleID:     "1e1a787a-2294-472d-908d-d4d72821a7cc",
+		Name:         "Panoptic Projektor",
+		Completeness: effects.CompletenessFull,
+		// #10078: the doubler, for a reader of a turn-up's own damage.
+		Purpose:         game.Purpose{DoublesTurnedFaceUpTriggers: true},
 		TriggerDoublers: []game.TriggerDoubler{effects.Cmdr2S37PanopticDoubler()},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{T}: The next face-down creature spell you cast this turn costs {3} less to cast.",

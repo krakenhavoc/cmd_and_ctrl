@@ -20,13 +20,8 @@ func init() {
 		Name:         "Person of Interest",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisEnters("Person of Interest — suspect it, then create a Detective", func(g *game.Game, item *game.StackItem) error {
-				ctx := effects.NewContext(g, item)
-				if err := (effects.Suspect{Target: item.SourceCardID}).Apply(ctx); err != nil {
-					return err
-				}
-				return effects.CreateToken{Template: effects.TokenCard("2/2 white and blue Detective"), N: 1}.Apply(ctx)
-			}),
+			effects.WhenThisEnters("Person of Interest — suspect it, then create a Detective",
+				effects.Do(effects.SuspectThis{}, effects.CreateToken{Template: effects.TokenCard("2/2 white and blue Detective"), N: 1})),
 		},
 	})
 }
