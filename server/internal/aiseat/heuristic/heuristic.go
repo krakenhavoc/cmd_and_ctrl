@@ -578,6 +578,9 @@ type state struct {
 	// lifeAmps is Config.OwnTurnLifeDoublers for the same (life_amps.go,
 	// #7841).
 	lifeAmps bool
+	// crackLifeX is Config.CrackBackLifeDoublers for the crack-back's
+	// free functions (crack_life_doublers.go, #10114).
+	crackLifeX bool
 	// exileRemovalKnown is Config.SurviveSavesByThreat for threatsTo: a
 	// targeted spell that declares RemovesByExile is no destroy (#6789).
 	exileRemovalKnown bool
@@ -812,6 +815,8 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		counterAmps: p.cfg.CounterDamageDoublers,
 		// #7841 (life_amps.go).
 		lifeAmps: p.cfg.OwnTurnLifeDoublers,
+		// #10114 (crack_life_doublers.go).
+		crackLifeX: p.cfg.CrackBackLifeDoublers,
 		// #6770 (shield_save.go).
 		// #6789 (answers.go): a declared exile is no destroy.
 		exileRemovalKnown:  p.cfg.SurviveSavesByThreat,

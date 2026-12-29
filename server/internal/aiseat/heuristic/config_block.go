@@ -504,6 +504,15 @@ type BlockConfig struct {
 	// BaselineConfig and the arena's
 	// `heuristic-without:CrackBackCommanderTrack`.
 	CrackBackCommanderTrack bool
+	// CrackBackLifeDoublers reads an opponent's crack-back swing at the
+	// life it costs the bot on that opponent's turn: its own-turn life
+	// doublers (Bloodletter of Aclazotz) and, for its lifelink attackers,
+	// its "whenever you gain life, target opponent loses that much life"
+	// rows (Vito, Sanguine Bond), in crackSwingOf, the crack-back's
+	// weights and the race's raceCrack (crack_life_doublers.go, #10114).
+	// On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:CrackBackLifeDoublers`.
+	CrackBackLifeDoublers bool
 	// CrackBackDoubleStrike reads an opposing double striker's unblocked
 	// hit as twice its power (CR 702.4b): in the crack-back's life and
 	// poison tally and its weights, in cmdrKills (the commander-damage
@@ -1039,6 +1048,8 @@ func blockDefaults(c *BlockConfig) {
 	c.CrackBackCommanderDamage = true
 	// #10015: and a commander's hit on the way to 21.
 	c.CrackBackCommanderTrack = true
+	// #10114: and an opponent's own-turn life doublers and lifelink drains.
+	c.CrackBackLifeDoublers = true
 	// crack_double_strike.go: a double striker hits twice.
 	c.CrackBackDoubleStrike = true
 	// cmdr_damage_amps.go: a doubled commander hit.
@@ -1195,6 +1206,7 @@ func blockBaseline(c *BlockConfig) {
 	c.CommanderChumpWaits = false
 	c.CrackBackCommanderDamage = false
 	c.CrackBackCommanderTrack = false
+	c.CrackBackLifeDoublers = false
 	c.CrackBackDoubleStrike = false
 	c.CommanderDamageAmps = false
 	c.CrackBackAnswered = false
