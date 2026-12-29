@@ -308,6 +308,13 @@ type HandConfig struct {
 	// (cleanup_keeps_answer.go, #7608). Off, the removal is cast. On in
 	// DefaultConfig; off in BaselineConfig.
 	CleanupKeepsAnswer bool
+	// CleanupKeepsDangerAnswer keeps, at the bot's own end-of-turn
+	// discard, an instant-speed counterspell it can cast on the coming
+	// opponent turns over every sorcery-speed card in hand while the opponents'
+	// next attack is lethal (cleanup_danger_answer.go, #10021). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:CleanupKeepsDangerAnswer`.
+	CleanupKeepsDangerAnswer bool
 	// LeftoverDiscardCasts lets a cast whose only cost besides mana is a
 	// discard take LeftoverThreshold in a leftover window (ADR 0126 §5)
 	// when DiscardCostByCard already charges the discarded card in its
@@ -643,6 +650,8 @@ func handDefaults(c *HandConfig) {
 	c.LastMainKeepsDoomedHeld = true
 	// #7608: a spare card is discarded before held removal.
 	c.CleanupKeepsAnswer = true
+	// #10021: and an answer it needs before its next turn.
+	c.CleanupKeepsDangerAnswer = true
 	// #6756.
 	c.LeftoverDiscardCasts = true
 	c.LeftoverSpareRockCasts = true
@@ -754,6 +763,7 @@ func handBaseline(c *HandConfig) {
 	c.ReleaseBeforeCleanup = false
 	c.LastMainKeepsDoomedHeld = false
 	c.CleanupKeepsAnswer = false
+	c.CleanupKeepsDangerAnswer = false
 	c.LeftoverDiscardCasts = false
 	c.LeftoverSpareRockCasts = false
 	c.OrderDiscards = false
