@@ -29,10 +29,13 @@ import (
 // No simplification.
 func init() {
 	effects.Register(effects.Spec{
-		OracleID:         "fb2d7c3d-b68f-410e-9a73-cfcbfe702ade",
-		Name:             "Ashcloud Phoenix",
-		Completeness:     effects.CompletenessFull,
-		PrintedKeywords:  []string{"flying"},
+		OracleID:        "fb2d7c3d-b68f-410e-9a73-cfcbfe702ade",
+		Name:            "Ashcloud Phoenix",
+		Completeness:    effects.CompletenessFull,
+		PrintedKeywords: []string{"flying"},
+		// #10078: the turn-up's damage reaches its controller too, so it
+		// rides Purpose.FaceUp for the flip's price.
+		Purpose:          game.Purpose{FaceUp: &game.Purpose{DamageEachPlayer: 2}},
 		AlternativeCosts: []game.AlternativeCost{effects.Morph("{4}{R}{R}")},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisDies("Ashcloud Phoenix — return it to the battlefield face down under your control",

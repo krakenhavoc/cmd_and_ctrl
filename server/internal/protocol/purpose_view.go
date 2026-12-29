@@ -971,6 +971,14 @@ type PurposeView struct {
 	// among them, loses 1/N of their life, rounded up, N this number
 	// (#8333): Dire Fleet Ravager's 3.
 	EachPlayerLosesLifeShare int `json:"each_player_loses_life_share,omitempty"`
+	// DamageEachPlayer: as it is turned face up, the source deals this
+	// much damage to each player, its controller among them (#10078):
+	// Ashcloud Phoenix's 2. Sent inside turned_face_up only.
+	DamageEachPlayer int `json:"damage_each_player,omitempty"`
+	// DoublesTurnedFaceUpTriggers: each ability of its controller's
+	// permanents that a turn face up triggers triggers an additional time
+	// (#10078): Panoptic Projektor.
+	DoublesTurnedFaceUpTriggers bool `json:"doubles_turned_face_up_triggers,omitempty"`
 	// WinsGame: the card wins its controller the game when this
 	// condition holds (CR 104.2b, #8277): Felidar Sovereign's 40 life.
 	WinsGame *WinConditionView `json:"wins_game,omitempty"`
@@ -1363,6 +1371,10 @@ func (p *PurposeView) Priced() bool {
 	// And a share of each player's life, by its own price (#8333,
 	// life_share_loss.go): the card's cast is priced as before.
 	q.EachPlayerLosesLifeShare = 0
+	// And a turned-face-up trigger's damage to each player, a rider the
+	// flip's price adds (#10078, face_up_self_damage.go), and the static
+	// that doubles such triggers, which that rider reads.
+	q.DamageEachPlayer, q.DoublesTurnedFaceUpTriggers = 0, false
 	// And an alternate win, by its own reader (#8277, alt_win.go): it
 	// is a threat to answer, not something the card's cast does.
 	q.WinsGame = nil
@@ -2330,6 +2342,8 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		DevotionDrain:               p.DevotionDrain,
 		SubtypeDrain:                p.SubtypeDrain,
 		EachPlayerLosesLifeShare:    p.EachPlayerLosesLifeShare,
+		DamageEachPlayer:            p.DamageEachPlayer,
+		DoublesTurnedFaceUpTriggers: p.DoublesTurnedFaceUpTriggers,
 		OpponentsCreaturesShrink:    p.OpponentsCreaturesShrink,
 		OpponentsCantBlock:          p.OpponentsCantBlock,
 		ForcesOpponentsAttack:       p.ForcesOpponentsAttack,
