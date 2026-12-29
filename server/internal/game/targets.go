@@ -1531,6 +1531,16 @@ type TargetSpec struct {
 	// picker lets the player stop early.
 	UpToX bool
 
+	// XBeyondTargets, with UpToX, says the announced X does more than
+	// count this clause's targets, so a cast with fewer targets than X,
+	// none included, still gets something for the X it pays: Pest
+	// Infestation makes twice X Pests whatever it destroys. The
+	// enumerator then offers the largest X it can pay with no targets
+	// (#9974); without it, an "up to X" cast announces exactly the X
+	// its targets need, because Crackle with Power at X with no targets
+	// does nothing. It changes nothing the announce path accepts.
+	XBeyondTargets bool
+
 	// ExcludeSource is the printed word "another" / "other": the object
 	// this clause belongs to is not an eligible pick (CR 109.1 — "another"
 	// means a different OBJECT, not a different name, so a second card

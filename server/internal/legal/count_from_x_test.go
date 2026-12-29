@@ -287,6 +287,12 @@ func TestEveryXDefinedTargetCountIsSound(t *testing.T) {
 					if f := game.XFactorOf(&st.Clause); f > 1 {
 						want = (n + f - 1) / f
 					}
+					if n == 0 && st.Clause.UpToX && st.Clause.XBeyondTargets {
+						// #9974: an "up to X" whose X does more than
+						// count its targets (Pest Infestation's Pests)
+						// is also offered with none, at the largest X.
+						continue
+					}
 					if x != want {
 						t.Errorf("%s: %q announced X=%d for %d targets on its X-defined step",
 							spec.Name, m.Label, x, n)

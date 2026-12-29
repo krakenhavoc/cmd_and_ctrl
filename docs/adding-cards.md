@@ -417,7 +417,10 @@ rewrite any old name it brought.
    you control", YouControl()))`), use `SacrificeAnotherN` for a
    "sacrifice another" cost, and `RemoveCountersAmongOthers` for "from
    among other permanents". `game.TargetSpec.ExcludeSource` is what they
-   set (#1738). "Up to X targets" is `CountFromX` plus `UpToX`.
+   set (#1738). "Up to X targets" is `CountFromX` plus `UpToX`. When the
+   X also does something the targets don't count (Pest Infestation's
+   twice X Pests), set `XBeyondTargets` on the card's own clause too, so
+   the bot is offered the largest X with no targets (#9974).
    "With lesser power" / "with power less than this creature's power"
    compares the target with the SOURCE, which a predicate never sees:
    wrap the clause in `RelativeToSource(spec, LesserPower())` (siblings
