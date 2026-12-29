@@ -175,6 +175,11 @@ func (p *Policy) ownRemovalReturnValue(st *state, t targetRef, e *protocol.Targe
 	if c == nil || c.Controller != st.me || st.passesAway(c) {
 		return 0, false
 	}
+	if p.cfg.SalvageReadsOwnSalvage && st.ownSalvagePending(c) {
+		// #10085 (salvage_pending.go): the bot's own salvage on the
+		// stack already takes it.
+		return 0, true
+	}
 	if p.salvagesDoomed(st, c) {
 		// #7206: the stack takes it anyway.
 		v := st.returnValue(c, e.Returns) + p.ownFaceDownReturn(st, c, e.Returns)
