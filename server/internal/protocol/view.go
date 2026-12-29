@@ -11458,6 +11458,9 @@ func stampActivatedAbilities(g *game.Game, bf *ZoneView) {
 	// #7065 (perf4): and "does any activation cost increase tax a mana
 	// ability", asked once for the frame instead of priced per row.
 	var manaTax game.ImposedSacrificeGate
+	// #10072: the resolved effects the "ends this turn" stamps read,
+	// prepared once for the frame instead of per permanent.
+	turnFx := g.TurnEffectsLocked()
 	for i := range bf.Cards {
 		c := &bf.Cards[i]
 		// #521: this guard used to be `c.oracleID == ""`, which
@@ -11491,7 +11494,7 @@ func stampActivatedAbilities(g *game.Game, bf *ZoneView) {
 		c.ActivatedAbilities = viewOfActivatedAbilities(g, *card, controller, game.ZoneBattlefield, restricted)
 		// ADR 0093 Decision 8: the grantor's name on each granted mana
 		// row, and the granted-ability text list.
-		stampGrantedAbilities(g, card, c)
+		stampGrantedAbilities(g, card, c, turnFx)
 		// ADR 0082 decision 9: a FACE-DOWN permanent carries its
 		// CR 116.2g "turn face up" row, from the same projection the
 		// hand's foretell and suspend rows come from and with the
@@ -12603,6 +12606,10 @@ func stampCombatCosts(g *game.Game, view *ZoneView) {
 	if g == nil || g.Battlefield == nil || view == nil {
 		return
 	}
+	// #10072: a controller's attack targets do not depend on the
+	// creature, and each list walks the battlefield, so it is read once
+	// per controller for the frame instead of once per creature.
+	targetsOf := map[uuid.UUID][]game.AttackTargetRef{}
 	for i := range view.Cards {
 		if i >= len(g.Battlefield.Cards) {
 			break
@@ -12614,7 +12621,11 @@ func stampCombatCosts(g *game.Game, view *ZoneView) {
 		if demands := g.BlockCostDemandsForEffect(card); len(demands) > 0 {
 			view.Cards[i].BlockCost = combatCostDemandViews(demands)
 		}
-		targets := g.AttackTargetsForEffect(card.Controller)
+		targets, ok := targetsOf[card.Controller]
+		if !ok {
+			targets = g.AttackTargetsForEffect(card.Controller)
+			targetsOf[card.Controller] = targets
+		}
 		if len(targets) == 0 {
 			continue
 		}
