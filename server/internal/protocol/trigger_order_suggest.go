@@ -1004,7 +1004,7 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 	t.ExilesItself = has("exile this card") || has("exile this creature")
 	t.ReturnsDyingSelf = returnsDyingSelf(item)
 	t.ReturnsDyingCard = !t.ReturnsDyingSelf &&
-		dyingCardReturn.MatchString(strings.ToLower(withoutQuotedAbilities(item.AbilityText)))
+		returnsDyingCard(strings.ToLower(withoutQuotedAbilities(item.AbilityText)))
 	t.MakesEnergy, t.SpendsEnergy, t.CountsEnergy = energyUse(text)
 	t.SpendsHitCounter = has("remove a hit counter")
 	// Ravenloft Adventurer's "for each card they own in exile with a hit
@@ -2389,11 +2389,21 @@ var powerComparison = regexp.MustCompile(`\bless than (?:or equal to )?[a-z][a-z
 // exile found the card (CR 608.2c).
 var dyingCardExile = regexp.MustCompile(`\bdies, exile it(?: and\b|\.|$|, then\b)`)
 
-// dyingCardReturn matches a trigger that returns the card that died to
-// the battlefield (trig170): "dies or is put into exile, return that card
-// to the battlefield" (Athreos, Shroud-Veiled), "dies, return that card to
-// the battlefield" (Valkyrie's Call).
-var dyingCardReturn = regexp.MustCompile(`\bdies(?: or is put into exile)?, return (?:that card|it) to the battlefield\b`)
+// returnsDyingCard reports whether a printed clause returns the card that
+// died to the battlefield (#10173, trig170): "dies or is put into exile,
+// return that card to the battlefield" (Athreos, Shroud-Veiled), "dies,
+// return that card to the battlefield" (Valkyrie's Call). Plain substrings,
+// as TestCardTextRegexesOnlyFall allows no new expression here.
+func returnsDyingCard(printed string) bool {
+	for _, cond := range []string{"dies, ", "dies or is put into exile, "} {
+		for _, what := range []string{"return that card to the battlefield", "return it to the battlefield"} {
+			if strings.Contains(printed, cond+what) {
+				return true
+			}
+		}
+	}
+	return false
+}
 
 // dyingCardTake matches an optional take of the dying card whose rest
 // needs it, "dies, you may exile it. If you do, …" and "dies, you may
