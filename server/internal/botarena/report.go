@@ -422,8 +422,14 @@ func newRunAcc(seats int) *runAcc {
 
 // twoHeadedGiant makes the run's Play tables count a team's win as each
 // of its seats' (accumulator.teams, #8598).
-func (a *runAcc) twoHeadedGiant() {
-	a.policy.teams, a.contestant.teams = true, true
+func (a *runAcc) twoHeadedGiant() { a.teamTable(TwoHeadedGiantSeats / 2) }
+
+// emperor is twoHeadedGiant for an Emperor run of `teams` teams (#9996):
+// a team's win is each of its seats', whoever of them is still in.
+func (a *runAcc) emperor(teams int) { a.teamTable(teams) }
+
+func (a *runAcc) teamTable(teams int) {
+	a.policy.teams, a.contestant.teams = teams, teams
 }
 
 // star marks a Star run (star.go): a shared Star win is each winner's.
@@ -463,10 +469,12 @@ type accumulator struct {
 	// byDeck keys the tally by policy AND deck: the per-contestant
 	// table rather than the per-policy one.
 	byDeck bool
-	// teams is a Two-Headed Giant run (Config.TwoHeadedGiant): a game is
-	// decided when a team wins, both its seats win, and the null rate is
-	// one in two, not one in four.
-	teams bool
+	// teams is a team run's team count, 0 at a free-for-all: a Two-Headed
+	// Giant run (Config.TwoHeadedGiant) has 2 and an Emperor run
+	// (Config.Emperor, #9996) its EffectiveEmperorTeams. A game is decided
+	// when a team wins, every seat of that team wins, and the null rate is
+	// one in the team count, not one in the seats.
+	teams int
 	// star is a Star run (Config.Star, ADR 0252): two players whose last
 	// enemies leave together both win (GameResult.Winners), so a shared
 	// win is decided, a win for each of them and a loss for the rest,
@@ -504,13 +512,14 @@ func (a *accumulator) add(r GameResult) {
 		t := &p.totals
 		t.Games++
 		switch {
-		case a.teams:
-			// Two-Headed Giant (#8598): a team wins together, so each of
-			// its two seats has won and each of the other team's has lost.
+		case a.teams > 0:
+			// Two-Headed Giant (#8598) and Emperor (#9996): a team wins
+			// together, so each of its seats has won and each of the other
+			// teams' has lost.
 			switch w := TeamWinner(r); {
 			case w == 0:
 				t.Draws++
-			case TeamOfPosition(s.Position) == w:
+			case teamOfResult(r, s.Position) == w:
 				t.Wins++
 			default:
 				t.Losses++
@@ -555,8 +564,8 @@ func (a *accumulator) totals(seats int) map[string]*PolicyTotals {
 	if seats > 0 {
 		null = 1 / float64(seats)
 	}
-	if a.teams {
-		null = 1 / float64(TwoHeadedGiantSeats/2)
+	if a.teams > 0 {
+		null = 1 / float64(a.teams)
 	}
 	for k, p := range a.per {
 		t := p.totals
@@ -741,7 +750,10 @@ func (s Summary) Markdown() string {
 			t.Draws, t.Stalled, t.Turns.P50, yesNo(t.Beats()))
 	}
 	b.WriteString(playFootnote)
-	if s.Teams != nil {
+	switch {
+	case s.Teams != nil && c.Emperor:
+		b.WriteString(emperorPlayFootnote)
+	case s.Teams != nil:
 		b.WriteString(teamPlayFootnote)
 	}
 
@@ -841,6 +853,9 @@ func (s Summary) Markdown() string {
 // new with #2196 and reads wrong without the out-of-range count beside
 // it.
 const funnelFootnote = "\n*`picks` says how the model replies that were USED became a move: `index` (the number, label agreeing), `index-unlabelled` (a number and no label), `label-rescued` (the number was not on the list and the label named exactly one listed move), `label-corrected` (the label named a different listed move than the number, and won), `label-mismatch` (the label named no single listed move, so the number was taken). Replies that named no move at all are `out-of-range` and `malformed` under `fallbacks`.*\n"
+
+// emperorPlayFootnote is teamPlayFootnote at an Emperor run (#9996).
+const emperorPlayFootnote = "\n*Emperor: a game is decided when a team wins, and every seat of that team wins it, a general who left before the end included, so the null rate is 1 in the number of teams. A policy seated in several chairs of a team plays the same game more than once over; read the Emperor teams table above for one count per game.*\n"
 
 // teamPlayFootnote follows playFootnote at a Two-Headed Giant run
 // (#8598), where the Play tables count a team's win for both its seats.
