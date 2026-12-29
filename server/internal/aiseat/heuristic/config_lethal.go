@@ -385,6 +385,12 @@ type LethalConfig struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-nolethaltrim`.
 	TrimLethalPush bool
+	// PushStarvesLifelink asks a push that does not kill again without the
+	// undeclared attackers one of the seat's lifelink blockers could
+	// block (Wurmcoil Engine), and sends those attackers elsewhere when
+	// the rest kill (lifelink_starve.go, look25). Needs SearchLethal. On
+	// in DefaultConfig; off in BaselineConfig.
+	PushStarvesLifelink bool
 	// PushLeastPower credits an attacker in the push only with the
 	// damage the seat still needs, less PushOverkill per point past it,
 	// and gives it no focus bonus, so the smallest attacker that makes
@@ -770,6 +776,8 @@ func lethalDefaults(c *LethalConfig) {
 	c.PushSparesHome = true
 	// #3615: one all-in kill at a time, and no overkill.
 	c.TrimLethalPush = true
+	// look25: and a kill that leaves a lifelink blocker nothing to block.
+	c.PushStarvesLifelink = true
 	// #8011: an assembled Sanguine Bond loop is the game.
 	c.DrainLoopLethal = true
 	// #8587: and one piece from it, from public information.
@@ -913,6 +921,7 @@ func lethalBaseline(c *LethalConfig) {
 	c.OneDrawLethalShare = 0
 	c.OneDrawFromTrackLethal = false
 	c.TrimLethalPush = false
+	c.PushStarvesLifelink = false
 	c.PushLeastPower = false
 	c.PushOverkill = 0
 	c.PushOverkillCapped = false
