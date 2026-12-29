@@ -796,6 +796,13 @@ type BodyConfig struct {
 	// pumps from combat to the first main phase, so it ships off and the
 	// arena's `heuristic-xpumps` turns it on (docs/bot-testing.md).
 	PriceXPumps bool
+	// PriceMinusXPumps reads a +X/-X pick's -X (TargetPurpose
+	// PumpToughnessIsMinusX, minus_x_pick.go, #10157: Chatterfang,
+	// Squirrel General): the toughness it takes, and a pick it kills as a
+	// harm, removal on an opposing creature and a loss on the bot's own.
+	// Off (the baseline and `heuristic-without:PriceMinusXPumps`) every
+	// pick is the declared benefit.
+	PriceMinusXPumps bool
 	// PricePopulateProliferate prices a declared populate and proliferate
 	// rider (#7041, populate_proliferate.go): the best creature token the
 	// bot controls, and the counters the engine's suggested proliferate
@@ -1326,6 +1333,8 @@ func bodyDefaults(c *BodyConfig) {
 	// #6764: each player's leg of a copy pick names its best.
 	c.PriceCopyPicks = true
 	c.PriceCombatCounterCasts = true
+	// #10157: a +X/-X pick the -X kills is a harm.
+	c.PriceMinusXPumps = true
 }
 
 // bodyBaseline turns off what BaselineConfig leaves out.
@@ -1453,6 +1462,7 @@ func bodyBaseline(c *BodyConfig) {
 	c.PriceLandAnimation = false
 	// #4976: a pump of the announced X was a benefit with no amount.
 	c.PriceXPumps = false
+	c.PriceMinusXPumps = false
 	c.PricePopulateProliferate = false
 	c.PopulateMakesNewToken = false
 	c.CounterPickReadsSummary = false

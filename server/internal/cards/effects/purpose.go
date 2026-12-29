@@ -2348,8 +2348,12 @@ func checkBites(e game.TargetPurpose, clause *game.TargetClause, clauses int, fa
 // (#4976): only on a benefit, and with no printed amount on the side the
 // X fills, as DamageIsX is refused beside Damage.
 func checkPumpX(e game.TargetPurpose, fail func(string)) {
-	if !e.PumpPowerIsX && !e.PumpToughnessIsX {
+	if !e.PumpPowerIsX && !e.PumpToughnessIsX && !e.PumpToughnessIsMinusX {
 		return
+	}
+	// #10157: a toughness of minus X, beside no other X on that side.
+	if e.PumpToughnessIsMinusX && (e.PumpToughnessIsX || e.Pump != nil && e.Pump.Toughness != 0) {
+		fail(fmt.Sprintf("declares a toughness of minus X on slot %d beside another toughness (#10157)", e.Slot))
 	}
 	if e.UntilEndOfTurn != game.TargetBenefit {
 		fail(fmt.Sprintf("declares a pump of X on slot %d that is not a benefit until end of turn (#4976)", e.Slot))
@@ -2376,6 +2380,16 @@ func PumpXUntilEOT(slot int, keywords ...string) game.TargetPurpose {
 func PowerXUntilEOT(slot int, keywords ...string) game.TargetPurpose {
 	e := BenefitUntilEOT(slot, 0, 0, keywords...)
 	e.PumpPowerIsX = true
+	return e
+}
+
+// PowerXMinusXUntilEOT is PowerXUntilEOT for "+X/-X" (#10157):
+// Chatterfang, Squirrel General's "target creature gets +X/-X until end
+// of turn" is PowerXMinusXUntilEOT(0). It stays a benefit, as its +X side
+// is; the bot reads a pick the -X kills as a harm.
+func PowerXMinusXUntilEOT(slot int) game.TargetPurpose {
+	e := PowerXUntilEOT(slot)
+	e.PumpToughnessIsMinusX = true
 	return e
 }
 

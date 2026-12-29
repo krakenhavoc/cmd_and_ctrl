@@ -2769,6 +2769,14 @@ type TargetPurpose struct {
 	// TargetBenefit.
 	PumpPowerIsX     bool
 	PumpToughnessIsX bool
+	// PumpToughnessIsMinusX is set when the toughness a benefit until end
+	// of turn changes by is minus the announced X (#10157): Chatterfang,
+	// Squirrel General's "target creature gets +X/-X" sets it beside
+	// PumpPowerIsX. Pump then prints no toughness. The entry stays a
+	// benefit, as its +X side is; a reader that sees the -X kill an
+	// opposing pick reads that pick as a harm. Declared only beside a
+	// TargetBenefit, and never beside PumpToughnessIsX.
+	PumpToughnessIsMinusX bool
 	// Lasting is which way a change to the picked permanent that does
 	// not end with the turn cuts for its controller (#6757): a counter
 	// that helps (Omo, Queen of Vesuva's everything counter, a +1/+1
@@ -3093,7 +3101,7 @@ func (r TargetReturn) IsZero() bool { return r == TargetReturn{} }
 func (t TargetPurpose) IsZero() bool {
 	return !t.HasPlayerAmount() && t.Damage == 0 && !t.DamageIsX && t.DamagePerTapped == 0 && !t.DamageIsCastMV && !t.DamageIsEnteredPower && !t.DamageIsEventAmount && t.Returns.IsZero() && !t.Reanimates &&
 		!t.Exiles && t.ExileGrows == "" && t.ExileCounterAt == 0 && t.ExileLends == nil && t.UntilEndOfTurn == "" && t.Pump == nil &&
-		!t.PumpPowerIsX && !t.PumpToughnessIsX && t.Lasting == "" && t.CountersPerControlled == "" && !t.Bites && t.BiterCounters == 0 && !t.PhasesOut && !t.Flickers && !t.FlickersLater && !t.MakesTokenCopy && t.Taps == "" && t.Sacrifices == "" && !t.Copies && !t.Animates && !t.Redirects && !t.Counters && !t.Threatens && !t.Goads && !t.MovesGraveyardCard()
+		!t.PumpPowerIsX && !t.PumpToughnessIsX && !t.PumpToughnessIsMinusX && t.Lasting == "" && t.CountersPerControlled == "" && !t.Bites && t.BiterCounters == 0 && !t.PhasesOut && !t.Flickers && !t.FlickersLater && !t.MakesTokenCopy && t.Taps == "" && t.Sacrifices == "" && !t.Copies && !t.Animates && !t.Redirects && !t.Counters && !t.Threatens && !t.Goads && !t.MovesGraveyardCard()
 }
 
 // HasPlayerAmount reports whether the entry names an amount only a

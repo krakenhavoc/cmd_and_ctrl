@@ -6230,6 +6230,9 @@ export interface TargetPurposeView {
   // is the announced X (Tyvar's Stand's +X/+X sends both).
   pump_power_is_x?: boolean;
   pump_toughness_is_x?: boolean;
+  // #10157: beside a "benefit", the toughness the change adds is minus
+  // the announced X (Chatterfang's +X/-X, beside pump_power_is_x).
+  pump_toughness_is_minus_x?: boolean;
   // #4977: `pump.cant_block` is a harm's "can't block this turn".
   // #6757: which way a change that does not end with the turn (a
   // counter, a type) cuts for the picked permanent's controller.
