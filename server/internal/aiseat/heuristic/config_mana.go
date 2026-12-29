@@ -333,6 +333,13 @@ type ManaConfig struct {
 	// (#9907, seed 14711702). On in DefaultConfig; off in BaselineConfig
 	// and `heuristic-without:KeepReserveNoSpill`.
 	KeepReserveNoSpill bool
+	// KeepCountsFilters has a mana keep (keep_mana.go) count a filter, a
+	// Signet, among its sources, fed by another source its reserve takes
+	// beside it (keep_mana_filter.go, #9941): Mirrormade's {1}{U}{U} was
+	// one {U} short without Dimir Signet, so Aminatou's payment stranded
+	// it (seed 14711201). On in DefaultConfig; off in BaselineConfig and
+	// `heuristic-without:KeepCountsFilters`.
+	KeepCountsFilters bool
 	// DropOpaqueRiderMana reads a mana row of the bot's own that the
 	// auto-tapper never plans (`auto_tap_skips`) as one that adds no mana
 	// (opaque_rider_mana.go, #8121). Off, the arena's
@@ -720,6 +727,8 @@ func manaDefaults(c *ManaConfig) {
 	c.ReserveTakesCreature = true
 	// #9907: a reserve takes no mana its cost does not need.
 	c.KeepReserveNoSpill = true
+	// #9941: a reserve counts a Signet beside the source that feeds it.
+	c.KeepCountsFilters = true
 	// #8121: a row auto-pay never plans is no mana.
 	c.DropOpaqueRiderMana = true
 	// #8513: the worthier held instant of one cost is kept first.
@@ -851,6 +860,7 @@ func manaBaseline(c *ManaConfig) {
 	c.PlanCastKeepsNext = false
 	c.ReserveTakesCreature = false
 	c.KeepReserveNoSpill = false
+	c.KeepCountsFilters = false
 	c.DropOpaqueRiderMana = false
 	c.KeepHeldByWorth = false
 	c.RockTieColours = false

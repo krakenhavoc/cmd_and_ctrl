@@ -45,7 +45,9 @@ import (
 //
 // A Treasure and every other source a cost eats are already the
 // auto-tapper's last resort, and a filter (a Signet) needs mana of its
-// own to make any, so neither is priced.
+// own to make any, so neither is priced. With Config.KeepCountsFilters a
+// reserve may take a Signet beside the source that feeds it
+// (keep_mana_filter.go, #9941).
 
 // ManaKeeper is implemented by Policy. See aiseat.ManaKeeper.
 var _ aiseat.ManaKeeper = (*Policy)(nil)
@@ -81,6 +83,9 @@ func (p *Policy) ManaKeep(in aiseat.Input) legal.ManaKeepOrder {
 		return nil
 	}
 	k.noSpill = p.cfg.KeepReserveNoSpill
+	if p.cfg.KeepCountsFilters {
+		k.countFilters() // #9941: a Signet fed beside it
+	}
 	// #8513 (keep_mana_worth.go): of two held of one cost, the worthier first.
 	p.orderHeldByWorth(st, k)
 	k.creatureFirst = p.cfg.ReserveTakesCreature
@@ -111,6 +116,9 @@ type keepSource struct {
 	// with Config.ReserveTakesCreature a reserve takes it first
 	// (keep_mana_creature.go, #9602).
 	creature bool
+	// feed is a filter's input, the mana another source pays it
+	// (Config.KeepCountsFilters, keep_mana_filter.go); 0 for the rest.
+	feed int
 }
 
 // keepHeld is one card in hand whose mana is worth keeping.
@@ -144,6 +152,9 @@ type manaKeep struct {
 	// noSpill is Config.KeepReserveNoSpill: payWith gives back a generic
 	// pick the reserve does not need (#9907).
 	noSpill bool
+	// filters are the filters newManaKeep set aside, which
+	// Config.KeepCountsFilters adds to the sources (keep_mana_filter.go).
+	filters []keepSource
 }
 
 // newManaKeep reads the bot's untapped sources and the cards in hand
@@ -156,7 +167,14 @@ func (st *state) newManaKeep(mm manaModel) *manaKeep {
 			continue
 		}
 		src, ok := manaSourceOf(c, mm)
-		if !ok || src.input > 0 || len(src.units) == 0 {
+		if !ok || len(src.units) == 0 {
+			continue
+		}
+		if src.input > 0 {
+			// #9941: a filter waits for Config.KeepCountsFilters.
+			if f, ok := filterSource(c.InstanceID, src); ok {
+				k.filters = append(k.filters, f)
+			}
 			continue
 		}
 		var any manaUnit
@@ -363,7 +381,7 @@ func (k *manaKeep) payWithOrder(cost manaCost, taken map[int]bool, spare manaUni
 		}
 		best := -1
 		for i := range k.sources {
-			if !free(i) || !k.sources[i].makes(sym) {
+			if !free(i) || !k.sources[i].makes(sym) || (k.sources[i].feed > 0 && !k.canFeed(i, leftover, free)) {
 				continue
 			}
 			if best < 0 || better(i, best) {
@@ -375,6 +393,15 @@ func (k *manaKeep) payWithOrder(cost manaCost, taken map[int]bool, spare manaUni
 		}
 		used[best] = true
 		picks = append(picks, keepPick{idx: best})
+		if k.sources[best].feed > 0 {
+			// #9941 (keep_mana_filter.go): its feeder beside it.
+			var fed []keepPick
+			fed, leftover = k.feed(best, leftover, free, better)
+			for _, f := range fed {
+				used[f.idx] = true
+			}
+			picks = append(picks, fed...)
+		}
 		units := slices.Clone(k.sources[best].units)
 		j := unitPaying(units, sym)
 		leftover = append(leftover, slices.Delete(units, j, j+1)...)
@@ -385,7 +412,7 @@ func (k *manaKeep) payWithOrder(cost manaCost, taken map[int]bool, spare manaUni
 		generic++
 		best := -1
 		for i := range k.sources {
-			if !free(i) {
+			if !free(i) || k.sources[i].feed > 0 {
 				continue
 			}
 			if best < 0 || better(i, best) {
