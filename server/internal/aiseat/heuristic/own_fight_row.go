@@ -81,7 +81,7 @@ func (p *Policy) ownFightRowValue(st *state, cp activateParams) (float64, string
 		// #7892: the fight pays back at an opponent (fight_reflect.go).
 		return 0, "", false
 	}
-	payoff := st.ownDamagePayoff(p.cfg.FightRowsReadEnrage)
+	payoff := p.fightDamagePayoff(st, fighter, victim)
 	if payoff && !p.cfg.FightRowsReadEnrage {
 		return 0, "", false
 	}
@@ -102,6 +102,52 @@ func (p *Policy) ownFightRowValue(st *state, cp activateParams) (float64, string
 	return idleEquipMove + min(v, 0), "fight between its own creatures, with no payoff for the damage", true
 }
 
+// fightDamagePayoff is ownDamagePayoff for one fight between fighter and
+// victim (#9898). Under Config.FightRowsReadEnrage a row that declares it
+// pays only when its own object is dealt damage (AbilityRowView's
+// damaged_payoff, game.TriggeredAbility.DamagedPayoff, #7099: Ranging
+// Raptors' and Boros Reckoner's enrage) counts only when that creature is
+// one of the two fighters. A row that declares nothing and reads as a
+// damage payoff ("whenever a creature you control is dealt damage") still
+// pays for every fight, the direction that keeps the fight's price. The
+// declaration only narrows a row the label already reads as a payoff: it
+// never makes one of a row that ownDamagePayoff does not count.
+//
+// Seed 14610400 T8 (data146): Ranging Raptors' "search for a basic land"
+// left Wayta's fight between Wayta and the bot's own Pantlaza at the flat
+// +0.70, though that fight damages neither the Raptors nor anything that
+// pays. With the switch off, every such row on the board pays, as before.
+func (p *Policy) fightDamagePayoff(st *state, fighter, victim *protocol.CardView) bool {
+	keyword := p.cfg.FightRowsReadEnrage
+	if !keyword {
+		return st.ownDamagePayoff(false)
+	}
+	for _, c := range st.bf {
+		if c.Controller != st.me {
+			continue
+		}
+		fights := c.InstanceID == fighter.InstanceID || c.InstanceID == victim.InstanceID
+		for i := range c.AbilityRows {
+			r := &c.AbilityRows[i]
+			if r.Kind != "triggered" || !damagePayoffRow(r.Label, keyword) {
+				continue
+			}
+			if fights || !r.DamagedPayoff {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// damagePayoffRow is ownDamagePayoff's test of one triggered row's label.
+func damagePayoffRow(label string, keyword bool) bool {
+	if enrageRow.MatchString(label) && !strings.Contains(strings.ToLower(label), "combat damage to a player") {
+		return true
+	}
+	return keyword && enrageKeyword.MatchString(label)
+}
+
 // ownDamagePayoff reports whether a permanent of the bot's has a
 // triggered row that fires when a creature is dealt damage (enrage).
 // keyword also reads a row labelled by the ability word alone
@@ -113,13 +159,7 @@ func (st *state) ownDamagePayoff(keyword bool) bool {
 		}
 		for i := range c.AbilityRows {
 			r := &c.AbilityRows[i]
-			if r.Kind != "triggered" {
-				continue
-			}
-			if enrageRow.MatchString(r.Label) && !strings.Contains(strings.ToLower(r.Label), "combat damage to a player") {
-				return true
-			}
-			if keyword && enrageKeyword.MatchString(r.Label) {
+			if r.Kind == "triggered" && damagePayoffRow(r.Label, keyword) {
 				return true
 			}
 		}
@@ -196,7 +236,7 @@ func (p *Policy) opposingFightPicks(st *state, cp activateParams, rowTargets []t
 		fighter.Controller != st.me || victim.Controller == st.me {
 		return rowTargets, 0, false
 	}
-	payoff := st.ownDamagePayoff(p.cfg.FightRowsReadEnrage)
+	payoff := p.fightDamagePayoff(st, fighter, victim)
 	if payoff && !p.cfg.FightPayoffReadsOutcome {
 		return rowTargets, 0, false
 	}
