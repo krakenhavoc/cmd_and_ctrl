@@ -4,6 +4,8 @@ import (
 	"errors"
 	"reflect"
 
+	"github.com/google/uuid"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
@@ -83,6 +85,13 @@ func DoStepsOf(e Effect) ([]Applier, bool) {
 //     about; the keyed tail that replaced it is read the same way).
 //   - loyaltyOnEachGarruk: a loyalty counter on each Garruk the
 //     controller controls (#8616).
+//   - Populate with no Match and no ThenTail: a copy of a creature token
+//     the controller controls, which the controller picks as it
+//     resolves (#9986). The source is passed on only as the prompt's
+//     and the token creation's attribution, as CreateToken passes it.
+//     Two copies are one populate queued twice by one player, so either
+//     order makes the same two picks from the same boards. A Match is a
+//     closure the registry cannot read, and a tail is a registered body.
 func sourceBlindStep(a Applier) bool {
 	switch s := a.(type) {
 	case GainLife, DrawCards, MillCards, GetEnergy, CreateToken, BecomeTheMonarch, loyaltyOnEachGarruk:
@@ -91,6 +100,8 @@ func sourceBlindStep(a Applier) bool {
 		return s.ThenTail.IsZero()
 	case Surveil:
 		return s.ThenTail.IsZero()
+	case Populate:
+		return s.Player == uuid.Nil && s.Match == nil && s.ThenTail.IsZero()
 	}
 	return false
 }

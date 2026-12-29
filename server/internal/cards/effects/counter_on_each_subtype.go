@@ -75,6 +75,14 @@ type CreateTokensForItemAmount struct {
 	// Tapped makes the tokens enter tapped (Nested Shambler's Squirrels,
 	// Goldvein Hydra's Treasures, #8743).
 	Tapped bool
+	// OrItemPlayers counts the players the item lists (Params.Objects),
+	// or its triggering event's one player when it lists none, when the
+	// item carries no count: Malcolm, Keen-Eyed Navigator's row froze its
+	// "for each opponent dealt damage" only from #9986, so an item saved
+	// on a stack before then still makes its Treasures. The list was
+	// recorded as the trigger was put on the stack, so it, too, is a
+	// constant of the item.
+	OrItemPlayers bool
 }
 
 func (s CreateTokensForItemAmount) Apply(ctx *Context) error {
@@ -90,6 +98,9 @@ func (s CreateTokensForItemAmount) Apply(ctx *Context) error {
 			n = info.Power
 		}
 	}
+	if n == 0 && s.OrItemPlayers {
+		n = itemPlayerCount(ctx.Item)
+	}
 	if n == 0 && s.OrSourcePlusOneCounters {
 		if info, ok := ctx.SourcePermanent(); ok {
 			n = info.Counters[game.CounterPlusOne]
@@ -102,6 +113,22 @@ func (s CreateTokensForItemAmount) Apply(ctx *Context) error {
 		return CreateTokenAdvanced{Spec: Token(s.Template).EntersTapped(), N: n}.Apply(ctx)
 	}
 	return CreateToken{Template: s.Template, N: n}.Apply(ctx)
+}
+
+// itemPlayerCount is the players an item lists in Params.Objects, or 1
+// for an item with a triggering event and no list (a game saved before
+// OneOrMoreDamagedYourOpponents recorded one).
+func itemPlayerCount(item *game.StackItem) int {
+	n := 0
+	for _, ref := range item.Params.Objects {
+		if ref.ID != uuid.Nil {
+			n++
+		}
+	}
+	if n == 0 && item.Trigger != nil && item.Trigger.Event.Target != uuid.Nil {
+		n = 1
+	}
+	return n
 }
 
 func (s CreateTokensForItemAmount) Footprint() (game.FootprintStep, bool) {
