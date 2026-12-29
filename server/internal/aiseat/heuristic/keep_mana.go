@@ -79,6 +79,7 @@ func (p *Policy) ManaKeep(in aiseat.Input) legal.ManaKeepOrder {
 	if k == nil {
 		return nil
 	}
+	k.noSpill = p.cfg.KeepReserveNoSpill
 	// #8513 (keep_mana_worth.go): of two held of one cost, the worthier first.
 	p.orderHeldByWorth(st, k)
 	k.creatureFirst = p.cfg.ReserveTakesCreature
@@ -139,6 +140,9 @@ type manaKeep struct {
 	// creatureFirst is Config.ReserveTakesCreature (keep_mana_creature.go,
 	// #9602): a reserve takes a mana creature before a land.
 	creatureFirst bool
+	// noSpill is Config.KeepReserveNoSpill: payWith gives back a generic
+	// pick the reserve does not need (#9907).
+	noSpill bool
 }
 
 // newManaKeep reads the bot's untapped sources and the cards in hand
@@ -379,7 +383,9 @@ func (k *manaKeep) payWithOrder(cost manaCost, taken map[int]bool, spare manaUni
 		extra += len(k.sources[best].units) - 1
 	}
 	need := cost.generic - extra
+	generic := 0
 	for need > 0 {
+		generic++
 		best := -1
 		for i := range k.sources {
 			if !free(i) {
@@ -396,7 +402,26 @@ func (k *manaKeep) payWithOrder(cost manaCost, taken map[int]bool, spare manaUni
 		picks = append(picks, keepPick{idx: best})
 		need -= len(k.sources[best].units)
 	}
+	if k.noSpill && need < 0 {
+		picks = k.giveBackSpill(picks, len(picks)-generic, -need)
+	}
 	return picks, true
+}
+
+// giveBackSpill is #9907's Config.KeepReserveNoSpill. The generic picks
+// (picks[from:]) take the least flexible source first, whatever it makes,
+// so a source that makes two mana taken last can pay one more than the
+// cost needs: two Plains and Sol Ring for {3}. A pick whose mana that
+// spill covers is given back, the latest first among those that fit, so
+// the sources left after the reserve pay for as much as they can.
+func (k *manaKeep) giveBackSpill(picks []keepPick, from, spill int) []keepPick {
+	for i := len(picks) - 1; i >= from && spill > 0; i-- {
+		if n := len(k.sources[picks[i].idx].units); n <= spill {
+			spill -= n
+			picks = append(picks[:i:i], picks[i+1:]...)
+		}
+	}
+	return picks
 }
 
 // makes reports whether any of the source's mana pays sym.
