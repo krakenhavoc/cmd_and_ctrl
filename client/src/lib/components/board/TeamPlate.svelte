@@ -11,7 +11,7 @@
   import { onDestroy, untrack } from "svelte";
   import { L } from "../../labels";
   import { formatLife } from "../../elimination";
-  import { teamColor, type TeamPlate } from "../../teams";
+  import type { TeamPlate } from "../../teams";
 
   const {
     plate,
@@ -65,7 +65,7 @@
   data-testid="team-plate"
   data-dice-avoid
   {title}
-  style:--team-color={teamColor(plate.team)}
+  style:--team-color={plate.color}
 >
   <span class="name">{name}</span>
   {#if plate.lost}

@@ -254,13 +254,26 @@ export function inRangeNames(seats: readonly PlayerView[], seat: PlayerView): st
 // than once per player.
 
 /**
- * teamColor is a team's marker colour: the seat colour of the team's
- * first seat at a Two-Headed Giant table (blue for team 1, orange for
- * team 2), and the same two at an Emperor table, so a team reads the same
- * whatever table it is at. Never a hand-picked hue (DESIGN.md, Seat colours).
+ * teamColor is a team's marker colour: the seat colour of the seat that
+ * leads the team, so a team's colour is always one of its own players'
+ * and never the other team's (#10191). At a Two-Headed Giant table that is
+ * the team's first seat (blue for team 1, orange for team 2); at an
+ * Emperor table it is the team's emperor (seats 2 and 5, purple and
+ * yellow), since seat 3, orange, is a team 1 general there. Never a
+ * hand-picked hue (DESIGN.md, Seat colours).
  */
-export function teamColor(team: number): string {
+export function teamColor(team: number, emperorTable = false): string {
+  if (emperorTable) return seatColor(team === 1 ? 1 : 4);
   return seatColor(team === 1 ? 0 : 2);
+}
+
+/**
+ * seatTeamColor is the colour of `seat`'s team, read from the seat: an
+ * Emperor table is the only one whose teams have ranges of influence
+ * (ADR 0250). Undefined for a seat without a team.
+ */
+export function seatTeamColor(seat: PlayerView): string | undefined {
+  return seat.team ? teamColor(seat.team, !!seat.range_of_influence) : undefined;
 }
 
 /** One team's plate on the board. */
@@ -269,6 +282,8 @@ export interface TeamPlate {
   // The viewer's own team: the plate reads "Your team" and sits in the
   // bottom row, beside the viewer.
   mine: boolean;
+  // The team's marker colour (teamColor, #10191).
+  color: string;
   // The members' names in seat order, the primary player first (CR 805.2).
   names: string[];
   // The shared totals, only where the team shares them (CR 810.4, 810.10):
@@ -303,6 +318,10 @@ export function teamPlates(
       return {
         team,
         mine: team === me.team,
+        color: teamColor(
+          team,
+          members.some((s) => !!s.range_of_influence),
+        ),
         names: members.map((s) => s.display_name ?? s.name),
         ...(t ? { life: t.life, poison: t.poison ?? 0 } : {}),
         lost: t ? t.lost === true : members.every((s) => s.eliminated),

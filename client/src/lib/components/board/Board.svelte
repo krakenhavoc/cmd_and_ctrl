@@ -48,7 +48,7 @@
     seatPlacements,
     type SeatPosition,
   } from "../../cardTypes";
-  import { teamColor, teamPlates } from "../../teams";
+  import { seatTeamColor, teamPlates } from "../../teams";
   import TeamPlate from "./TeamPlate.svelte";
   import { gameFinished } from "../../match";
   import { consideringDelayMs, isResponseWindowFor, responseWindowKey } from "../../considering";
@@ -5450,7 +5450,7 @@
           style:grid-area={pos}
           data-team={teamTable ? seat.team : undefined}
           data-team-edge={teamTable ? (flippedAt(pos) ? "bottom" : "top") : undefined}
-          style:--team-color={teamTable && seat.team ? teamColor(seat.team) : undefined}
+          style:--team-color={teamTable ? seatTeamColor(seat) : undefined}
         >
           {#if avatarCard || decision.rendering === "summary"}
             <SeatSummary
