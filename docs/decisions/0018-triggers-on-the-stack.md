@@ -11855,3 +11855,47 @@ batch that moves a card. This is the creature-entry twin of the hundred and fort
   entries).
 
 **Back-out.** Taking `CreatureEntriesOnly` off the helpers brings the prompts back.
+
+## Amendment 2026-12-30 (hundred and sixtieth) — Rendmaw's Bird for each player (#8680) · Accepted · S75
+
+data124 (#8680) found Rendmaw, Creaking Nest's "each player creates a tapped 2/2 black Bird creature token with flying.
+The tokens are goaded for the rest of the game" asking "The game can't yet compare Rendmaw's trigger with
+the others" beside Guardian Project's draw on Rendmaw's own entry (12240301 r9, r11). The row was a closure.
+
+- `FootprintStep.TokenForEachPlayer` marks a `FootprintCreateToken` step in which each player still in the game creates
+  the tokens, each under their own control (CR 111.2). The check reads one entry per player, and reads each player
+  (`playerReads`), so an item that could take a player out of the game first, and so leave one Bird fewer, keeps the
+  batch asking. A step that also says its tokens attack, or sizes or counts them off the game, is refused
+  (`tokenCreatorsLocked`), and a dies-return entry doesn't fold one.
+- `effects.EachPlayerCreatesGoadedBird` declares it and does what the closure did (`Cmdr2S34EachPlayerCreatesGoadedBird`'s
+  chain of keyed tails, unchanged). The goad is a record on each new Bird and emits no event. A Bird that didn't exist
+  before the item resolved is no object another item could have read or written (CR 400.7), so its entry is all the
+  batch can see.
+- Rendmaw's row also watches lands played ("whenever you play a card with two or more card types"), so it now declares
+  `ZoneMoveWatch.LandPlaysOnly`. A token's creation emits both an entry and a zone move, and the own-entry and land-play
+  set-asides each read a row one kind at a time, so `ownEntryAndLandPlaysSetAside` reads both together for a row that
+  declares both. `TestLandPlaysOnlyRowsMatchOnlyLandPlays` now also plays a land with two card types.
+
+### What still asks
+
+- Rendmaw beside a row that reads the creatures its controller controls (Cathars' Crusade): its counters reach the Bird
+  only if the Bird is made first.
+
+### Charnel Serenade
+
+#8680 also listed Charnel Serenade's upkeep tick. The card is exiled with three time counters and has suspend, so it is
+suspended (CR 702.62b), and its tick is suspend's (`FootprintRemoveTimeCounterFromSource`, #8488). On develop it already
+doesn't ask with two or more counters left. The tick that takes the last counter casts the card, which the check can't
+compare, so it still asks; that is right.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_rendmaw_8680_test.go`: Rendmaw beside Guardian Project doesn't ask (on develop
+  it asked "can't yet compare Rendmaw's trigger"), makes one tapped, goaded Bird for each player, and none
+  for a player who has left. Beside Cathars' Crusade it still asks. Charnel Serenade beside Phyrexian Arena doesn't ask
+  with three or two counters and asks with one.
+- `effects/tests/to/trigger_independence_enters_or_closures_9970_test.go`: Beskir Shieldmate's Warrior entering beside a
+  Rendmaw already in play no longer asks (it read the token's zone move as a land play).
+- `effects/tests/ex/footprint_conformance_test.go`: `EachPlayerCreatesGoadedBird`.
+
+**Back-out.** Putting the closure back on Rendmaw, Creaking Nest brings the prompt back.
