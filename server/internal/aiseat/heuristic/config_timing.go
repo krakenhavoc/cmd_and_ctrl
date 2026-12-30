@@ -106,6 +106,14 @@ type TimingConfig struct {
 	// On in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-holdsonceoffered`.
 	OnceOfferedCastsSkipHolds bool
+	// WheelFreesHandCard prices a cast from the bot's hand while a spell
+	// that takes every hand will resolve (wheel_on_stack.go, #10303):
+	// the card is not charged Weights.Hand, since it leaves the hand at
+	// that resolution anyway, and the cast clears PassThreshold rather
+	// than InstantThreshold, because waiting keeps no option open. Deadly
+	// Dispute held through an opponent's Windfall and discarded. On in
+	// DefaultConfig; off in BaselineConfig.
+	WheelFreesHandCard bool
 	// TurnGrantsSkipHolds keeps held removal, the held end-step draw and
 	// the held flash card off a cast the bot may make only this turn
 	// (its grant's `exile_play.until` is end of turn), on the bot's own
@@ -672,6 +680,9 @@ func timingDefaults(c *TimingConfig) {
 	c.PriceEndStepDiscover = true
 	// #7269: a cast offered once is never held.
 	c.OnceOfferedCastsSkipHolds = true
+	// #10303: and a card a wheel takes anyway costs no card and clears
+	// the pass bar.
+	c.WheelFreesHandCard = true
 	// #8253: nor one whose grant ends this turn, on the bot's own turn.
 	c.TurnGrantsSkipHolds = true
 	// #10007: nor one whose pick's hexproof returns at its untap.
@@ -833,6 +844,7 @@ func timingBaseline(c *TimingConfig) {
 	c.PriceEndStepTokens = false
 	c.PriceEndStepDiscover = false
 	c.OnceOfferedCastsSkipHolds = false
+	c.WheelFreesHandCard = false
 	c.TurnGrantsSkipHolds = false
 	c.UntapHexproofReleasesHold = false
 	c.LethalPickOverHexproof = false

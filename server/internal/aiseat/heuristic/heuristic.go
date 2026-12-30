@@ -1926,6 +1926,11 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 			// look can no longer choose that card once it is drawn.
 			bar = p.cfg.PassThreshold
 			reason += ", a look before the draw"
+		} else if p.cfg.PassThreshold < threshold && v <= threshold && p.wheelCastNow(st, moves[i]) {
+			// #10303 (wheel_on_stack.go): a spell on the stack takes the
+			// card from the hand anyway.
+			bar = p.cfg.PassThreshold
+			reason += ", the wheel takes it anyway"
 		} else if p.cfg.PassThreshold < threshold && v <= threshold && p.counterAtMe(st, moves[i]) {
 			// #6657 (counter_bar.go): a counter at a spell aimed at the
 			// bot has no later window for that spell.
