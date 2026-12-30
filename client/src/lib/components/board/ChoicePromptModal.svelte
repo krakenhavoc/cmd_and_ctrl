@@ -202,6 +202,7 @@
   import { promptTimer, promptTimerText, timerLeftNow } from "../../wallTimers";
   import Icon from "../Icon.svelte";
   import { loneMode } from "../../loneMode";
+  import { loneCardSet, loneCardSetNotice, loneCardSetText } from "../../loneCardSet";
 
   interface Props {
     snap: GameView;
@@ -1745,6 +1746,21 @@
     if (idx === null || !active || autoModeAnswered.has(active.id)) return;
     autoModeAnswered.add(active.id);
     answer({ modes: [idx] });
+  });
+  // #9902: a discard, sacrifice or "choose a permanent" with one legal
+  // set (the only card in hand, an edict with one creature) is answered
+  // with it, as the click would answer it (loneCardSet), and the dock
+  // names what went. Once per prompt, and only while answers reach the
+  // table: if the server refuses it, the re-opened prompt waits for the
+  // player.
+  const autoSetAnswered = new Set<string>();
+  $effect(() => {
+    if (!live || !active || autoSetAnswered.has(active.id)) return;
+    const ids = loneCardSet(active, snap, viewerID);
+    if (!ids) return;
+    autoSetAnswered.add(active.id);
+    loneCardSetNotice.set({ id: active.id, text: loneCardSetText(active, ids) });
+    answer({ card_ids: ids });
   });
 
   // #804 loop_shortcut — CR 732. The loop breaker has fired and this
