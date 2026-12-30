@@ -4143,7 +4143,12 @@
     <!-- #8521 (ADR 0248 §6): a Two-Headed Giant table's shared life, once
          per team, with the team whose shared turn it is marked. -->
     {#if view?.teams?.length}
-      <TeamLife teams={view.teams} seats={view.seats} activeTeam={view.turn.active_team} />
+      <TeamLife
+        teams={view.teams}
+        seats={view.seats}
+        activeTeam={view.turn.active_team}
+        viewerID={actingID}
+      />
     {/if}
     <span class="bar-spacer"></span>
     {#if isSpectator}

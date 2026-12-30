@@ -1,0 +1,131 @@
+package heuristic
+
+import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
+)
+
+// sweep_hold.go is #9818's Config.SweepWaitsForMyUntap: an instant-speed
+// sweep waits for the end step before the bot's turn.
+//
+// look18 (seed 1018106, turn 5) saw esper-control overload Cyclonic Rift
+// in its own first main phase, tapping all five lands: it bounced 13
+// cheap permanents, most of them cast again the next turn, and
+// Counterspell, Murder and Mortify went uncast that round. bot285 saw the
+// same of Evacuation on 3 of its 3 casts. HoldInstantRemoval
+// (hold_removal.go, #6596) holds only removal with a pick, and a sweep
+// names none.
+//
+// A player holds such a sweep for the end step of the seat before them.
+// Mana left untapped is still there then (CR 502.3), so the sweep costs
+// nothing it would not cost now. It takes what the opponents cast in
+// their turns as well, no opponent has a main phase to cast again what it
+// bounced before the bot untaps, and the mana stays open meanwhile for
+// the counterspell or removal in hand (holdup.go keeps it as a hold card).
+//
+// So an instant whose declared sweep removes an opposing permanent, cast
+// with no target, is held unless:
+//
+//   - the window is the end step before the bot's turn (ADR 0126 §5),
+//     the bot's upkeep or draw step (WaitForMain), or a step of the bot's
+//     own combat after its attackers are declared;
+//   - an opponent's spell or ability on the stack targets a permanent it
+//     removes (stack_hold.go, as HoldRemovalThroughStack has it for held
+//     removal; with that switch off, any opponent's item on the stack):
+//     a group-hug seat's Horn of Greed trigger is no reason to fire;
+//   - a creature it removes is in combat with the bot: attacking it or
+//     one of its permanents, or blocking one of its attackers. That is
+//     the attack it stops, cast at its declaration;
+//   - it is the bot's own turn before its attack, and with what the sweep
+//     takes gone the bot's attackers deal an opponent its life
+//     (unblockedPower): the sweep opens a kill now.
+//
+// Every release of HoldInstantRemoval that comes before its own switch
+// (a cleanup discard, a locked turn, a signature spell's window, …)
+// lets this hold go too, since it is checked in the same place.
+
+// holdsInstantSweep reports whether m is an instant sweep held for the
+// end step before the bot's turn (Config.SweepWaitsForMyUntap). fights
+// says which permanents are in combat with the bot.
+func (p *Policy) holdsInstantSweep(st *state, m legal.Move, fights func(id string) bool) bool {
+	if !p.cfg.SweepWaitsForMyUntap || m.Kind != legal.KindCast || st.beforeMyUntap || st.beforeMyMain || (st.myTurn && ownCombatStep(st.step)) {
+		return false
+	}
+	cp := decode[castParams](m.Params)
+	card := st.castCard(cp)
+	if card == nil || !isType(card, "instant") || isPermanentSpell(card) || len(spellTargets(card, cp)) > 0 {
+		return false
+	}
+	sweeps := castPurpose(card, cp).sweeps
+	if len(sweeps) == 0 || (!p.cfg.HoldRemovalThroughStack && st.opponentOnStack()) {
+		return false
+	}
+	swept := map[string]bool{}
+	takes := false
+	cards := st.view.Battlefield.Cards
+	for i := range cards {
+		c := &cards[i]
+		for k := range sweeps {
+			if st.sweepRemoves(c, &sweeps[k], st.me, cp.XValue) <= 0 {
+				continue
+			}
+			swept[c.InstanceID] = true
+			if c.Controller != st.me {
+				if fights(c.InstanceID) || (p.cfg.HoldRemovalThroughStack && st.stackReleasesRemoval(p.cfg, card, c.InstanceID)) {
+					return false
+				}
+				takes = true
+			}
+			break
+		}
+	}
+	if !takes {
+		return false
+	}
+	return !(st.myTurn && attackAhead(st.step) && st.sweepOpensKill(swept))
+}
+
+// ownCombatStep reports whether step, in the bot's own turn, comes after
+// its attackers are declared and before combat ends: a sweep there clears
+// blockers or saves attackers in the combat under way, and the
+// declared-kill and stack prices (SweepKeepsDeclaredKill, …) weigh it.
+func ownCombatStep(step string) bool {
+	switch step {
+	case "declare_attackers", "declare_blockers", "first_strike_damage", "combat_damage":
+		return true
+	}
+	return false
+}
+
+// sweepOpensKill reports whether the bot's attackers, with the
+// permanents in swept gone, deal some opponent its life through the
+// blockers it has left.
+func (st *state) sweepOpensKill(swept map[string]bool) bool {
+	cards := st.view.Battlefield.Cards
+	var attackers []*protocol.CardView
+	for i := range cards {
+		c := &cards[i]
+		if c.Controller == st.me && !swept[c.InstanceID] && couldAttack(c) {
+			attackers = append(attackers, c)
+		}
+	}
+	if len(attackers) == 0 {
+		return false
+	}
+	for _, o := range st.opps {
+		if o == nil || o.Eliminated || o.CantLoseLife {
+			continue
+		}
+		var blockers []*protocol.CardView
+		for i := range cards {
+			c := &cards[i]
+			if c.Controller == o.ID && !swept[c.InstanceID] && isCreature(c) && !c.Tapped {
+				blockers = append(blockers, c)
+			}
+		}
+		if unblockedPower(st, o.ID, attackers, blockers) >= o.Life {
+			return true
+		}
+	}
+	return false
+}

@@ -10,6 +10,13 @@ const SEAT_PALETTE: readonly string[] = [
   "#c98bff", // seat 1 — purple
   "#ffb45f", // seat 2 — orange
   "#5fd4a4", // seat 3 — green
+  // Star seats five and Emperor six (#10191): without these the fifth
+  // and sixth players wore the spectator grey. Picked by simulating
+  // protanopia, deuteranopia and tritanopia against the four above and
+  // the spectator grey: each stays further from every one of them than
+  // the four above are from each other.
+  "#f0f040", // seat 4 — yellow
+  "#ff80c0", // seat 5 — pink
 ];
 
 const SPECTATOR_COLOR = "#888888";

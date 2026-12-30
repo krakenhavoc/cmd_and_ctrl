@@ -1309,6 +1309,15 @@ type enumerator struct {
 	// two.
 	cheapMana   int8
 	noCheapMana bool
+	// dearSources are the seat's mana sources that aren't plain (#9915,
+	// game.UnplainManaSourcesForEffect), read once per pass on first use by
+	// paymentDear (dearAsked). noDearAside turns off paymentDear's probe
+	// with all of them set aside, for the test that compares the two;
+	// dearAsideTaken counts the plans it answered.
+	dearSources    []uuid.UUID
+	dearAsked      bool
+	noDearAside    bool
+	dearAsideTaken int
 	// costBars is the pass's answer to the "players can't pay life or
 	// sacrifice …" world rules (#6753), asked once on first use: the
 	// enumeration asks it per activated ability, and each ask walked the

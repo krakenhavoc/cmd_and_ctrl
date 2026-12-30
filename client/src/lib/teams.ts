@@ -123,6 +123,9 @@ export function playerNames(seats: readonly PlayerView[]): string {
 /** One team's entry in the command bar's shared-life readout. */
 export interface TeamReadout {
   team: number;
+  // The viewer's own team (#10194): it reads "Your team" and comes first,
+  // as on the board's team plates. Always false for a spectator.
+  mine: boolean;
   // The members' names in seat order, the primary player first (CR 805.2).
   names: string[];
   life: number;
@@ -134,25 +137,31 @@ export interface TeamReadout {
 
 /**
  * The shared life readout, once per team (CR 810.4, 810.10), from
- * GameView.teams. Empty at a table without teams.
+ * GameView.teams, the viewer's team first and the rest in team order
+ * (#10194, as teamPlates orders the board's plates). A spectator, or a
+ * caller that names no viewer, keeps team order. Names are the ones the
+ * board shows. Empty at a table without teams.
  */
 export function teamReadouts(
   teams: readonly TeamView[] | undefined,
   seats: readonly PlayerView[],
   activeTeam: number | undefined,
+  viewerID: string | null = null,
 ): TeamReadout[] {
   if (!teams?.length) return [];
-  const nameOf = new Map(seats.map((s) => [s.id, s.name]));
+  const nameOf = new Map(seats.map((s) => [s.id, s.display_name ?? s.name]));
+  const myTeam = viewerID ? seats.find((s) => s.id === viewerID)?.team : undefined;
   return [...teams]
-    .sort((a, b) => a.team - b.team)
     .map((t) => ({
       team: t.team,
+      mine: myTeam !== undefined && t.team === myTeam,
       names: t.players.map((id) => nameOf.get(id) ?? id.slice(0, 8)),
       life: t.life,
       poison: t.poison ?? 0,
       lost: t.lost === true,
       active: activeTeam !== undefined && t.team === activeTeam,
-    }));
+    }))
+    .sort((a, b) => Number(b.mine) - Number(a.mine) || a.team - b.team);
 }
 
 /**
@@ -213,24 +222,47 @@ export type StarMark = "enemy" | "ally";
 
 /**
  * starMark is `seat`'s relation to the viewer at a Star table: one of
- * the viewer's two enemies, or an ally. Null for the viewer's own seat,
- * a spectator, a player who has left, and any other table.
+ * the viewer's two enemies, or an ally. An enemy who is out keeps the
+ * mark, since crossing one off is progress (#10193). Null for the
+ * viewer's own seat, a spectator, an ally who has left, and any other
+ * table.
  */
 export function starMark(
   seats: readonly PlayerView[],
   viewerID: string | null,
   seat: PlayerView,
 ): StarMark | null {
-  if (!viewerID || seat.id === viewerID || seat.eliminated) return null;
+  if (!viewerID || seat.id === viewerID) return null;
   const me = seats.find((s) => s.id === viewerID);
   if (!me?.star_enemies?.length) return null;
-  return me.star_enemies.includes(seat.id) ? "enemy" : "ally";
+  if (me.star_enemies.includes(seat.id)) return "enemy";
+  return seat.eliminated ? null : "ally";
 }
 
 /** The names of `seat`'s two enemies at a Star table, in seat order. */
 export function starEnemyNames(seats: readonly PlayerView[], seat: PlayerView): string[] {
   const ids = new Set(seat.star_enemies ?? []);
   return seats.filter((s) => ids.has(s.id)).map((s) => s.name);
+}
+
+/** One of a seat's two enemies at a Star table, and whether they are out. */
+export interface StarEnemy {
+  name: string;
+  out: boolean;
+}
+
+/**
+ * starEnemies is `seat`'s two enemies at a Star table, in seat order, by
+ * the names the board shows, each marked once they are out: the line on
+ * the viewer's own seat that says whom they must knock out (#10193, ADR
+ * 0252 §2). Empty at any other table.
+ */
+export function starEnemies(seats: readonly PlayerView[], seat: PlayerView): StarEnemy[] {
+  const ids = new Set(seat.star_enemies ?? []);
+  return seats
+    .filter((s) => ids.has(s.id))
+    .sort((a, b) => a.seat - b.seat)
+    .map((s) => ({ name: s.display_name ?? s.name, out: !!s.eliminated }));
 }
 
 /** The names of the players within `seat`'s range, in seat order. */
@@ -245,13 +277,26 @@ export function inRangeNames(seats: readonly PlayerView[], seat: PlayerView): st
 // than once per player.
 
 /**
- * teamColor is a team's marker colour: the seat colour of the team's
- * first seat at a Two-Headed Giant table (blue for team 1, orange for
- * team 2), and the same two at an Emperor table, so a team reads the same
- * whatever table it is at. Never a hand-picked hue (DESIGN.md, Seat colours).
+ * teamColor is a team's marker colour: the seat colour of the seat that
+ * leads the team, so a team's colour is always one of its own players'
+ * and never the other team's (#10191). At a Two-Headed Giant table that is
+ * the team's first seat (blue for team 1, orange for team 2); at an
+ * Emperor table it is the team's emperor (seats 2 and 5, purple and
+ * yellow), since seat 3, orange, is a team 1 general there. Never a
+ * hand-picked hue (DESIGN.md, Seat colours).
  */
-export function teamColor(team: number): string {
+export function teamColor(team: number, emperorTable = false): string {
+  if (emperorTable) return seatColor(team === 1 ? 1 : 4);
   return seatColor(team === 1 ? 0 : 2);
+}
+
+/**
+ * seatTeamColor is the colour of `seat`'s team, read from the seat: an
+ * Emperor table is the only one whose teams have ranges of influence
+ * (ADR 0250). Undefined for a seat without a team.
+ */
+export function seatTeamColor(seat: PlayerView): string | undefined {
+  return seat.team ? teamColor(seat.team, !!seat.range_of_influence) : undefined;
 }
 
 /** One team's plate on the board. */
@@ -260,12 +305,21 @@ export interface TeamPlate {
   // The viewer's own team: the plate reads "Your team" and sits in the
   // bottom row, beside the viewer.
   mine: boolean;
+  // The team's marker colour (teamColor, #10191).
+  color: string;
   // The members' names in seat order, the primary player first (CR 805.2).
   names: string[];
   // The shared totals, only where the team shares them (CR 810.4, 810.10):
   // undefined at an Emperor table, whose players keep their own (CR 809.4).
   life?: number;
   poison?: number;
+  // At an Emperor table, the team's emperor and their own life: the team
+  // loses when its emperor does (CR 809.5b), so that is the number that
+  // decides the game (#10198).
+  emperor?: { name: string; life: number };
+  // At an Emperor table, the generals who are out, in seat order, faded on
+  // the plate while their emperor plays on.
+  generalsOut?: string[];
   lost: boolean;
   // The team whose shared turn it is (CR 805.4a).
   active: boolean;
@@ -275,7 +329,8 @@ export interface TeamPlate {
  * teamPlates is the board's team plates, the viewer's team first; empty
  * for a spectator and at a table without teams. A Two-Headed Giant
  * table's totals come from GameView.teams; an Emperor table, which sends
- * none, gets a plate per team from PlayerView.team, without totals.
+ * none, gets a plate per team from PlayerView.team, without shared totals
+ * but with its emperor's life and the generals who are out (#10198).
  */
 export function teamPlates(
   seats: readonly PlayerView[],
@@ -291,12 +346,25 @@ export function teamPlates(
     .map((team): TeamPlate => {
       const members = seats.filter((s) => s.team === team).sort((a, b) => a.seat - b.seat);
       const t = shared.get(team);
+      const emperor = members.find((s) => s.emperor);
+      const nameOf = (s: PlayerView) => s.display_name ?? s.name;
       return {
         team,
         mine: team === me.team,
-        names: members.map((s) => s.display_name ?? s.name),
+        color: teamColor(
+          team,
+          members.some((s) => !!s.range_of_influence),
+        ),
+        names: members.map(nameOf),
         ...(t ? { life: t.life, poison: t.poison ?? 0 } : {}),
-        lost: t ? t.lost === true : members.every((s) => s.eliminated),
+        ...(emperor
+          ? {
+              emperor: { name: nameOf(emperor), life: emperor.life },
+              generalsOut: members.filter((s) => !s.emperor && s.eliminated).map(nameOf),
+            }
+          : {}),
+        // An Emperor team loses when its emperor does (CR 809.5b).
+        lost: t ? t.lost === true : !!emperor?.eliminated || members.every((s) => s.eliminated),
         active: activeTeam !== undefined && team === activeTeam,
       };
     })

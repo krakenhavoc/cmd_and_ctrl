@@ -50,6 +50,7 @@
 
   import type { CardView, GameView } from "../../protocol";
   import Card from "./Card.svelte";
+  import { signatureOathbreakerName } from "../../signaturePairing";
   import ManaSymbol from "./ManaSymbol.svelte";
   import { pipRun } from "../../manaSymbol";
   import { dealIn, dealOut } from "../../animations";
@@ -655,6 +656,13 @@
           onActivateAbility={activateFor(e)}
           {sorcerySpeedBlocked}
           {legalGate}
+          signatureFor={e.zone === "command"
+            ? signatureOathbreakerName(
+                e.card,
+                view.seats.find((s) => s.id === viewerID)?.command?.cards,
+                view.battlefield?.cards,
+              )
+            : undefined}
         />
         {#if badge}
           <span class="cost-tag" title={badge.title} aria-label={badge.label}>

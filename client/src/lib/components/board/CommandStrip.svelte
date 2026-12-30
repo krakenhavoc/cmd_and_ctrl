@@ -17,6 +17,7 @@
   import { commandTaxBadge } from "../../castStrip";
   import { openZoneBrowser } from "../../zoneBrowser";
   import { L } from "../../labels";
+  import { pairCommandCards, signatureOathbreakerName } from "../../signaturePairing";
   import Card from "./Card.svelte";
 
   interface Props {
@@ -31,7 +32,9 @@
 
   const { seat, compact = false, row = false }: Props = $props();
 
-  const cards = $derived(seat.command?.cards ?? []);
+  // #10199: a partner deck's signature spell sits beside its own
+  // Oathbreaker, and says whose it is.
+  const cards = $derived(pairCommandCards(seat.command?.cards ?? []));
 
   function browse(): void {
     openZoneBrowser({ zoneKind: "command", ownerID: seat.id, ownerName: seat.name });
@@ -54,6 +57,7 @@
     {/if}
     {#each cards as card (card.instance_id)}
       {@const tax = commandTaxBadge(card, seat.commander_casts?.[card.instance_id])}
+      {@const sigFor = signatureOathbreakerName(card, cards)}
       <!-- S10-03: a commander kept secret until its first cast (Command
            From the Shadows) reaches other seats as a nameless back. -->
       <div
@@ -61,10 +65,11 @@
         title={card.known_by_you === false
           ? "Secret commander · command zone"
           : card.is_signature_spell
-            ? `${card.name} · ${L.signatureSpellBadge} · command zone`
+            ? `${card.name} · ${sigFor ? L.signatureSpellFor(sigFor) : L.signatureSpellBadge} · command zone`
             : `${card.name} · command zone`}
+        data-signature-for={sigFor}
       >
-        <Card {card} onClick={browse} />
+        <Card {card} signatureFor={sigFor} onClick={browse} />
         {#if tax}
           <span class="tax-badge" title={tax.title}>{tax.text}</span>
         {/if}

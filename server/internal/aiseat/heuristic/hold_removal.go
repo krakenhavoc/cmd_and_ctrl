@@ -120,6 +120,11 @@ func (p *Policy) holdsRemovalUnless(st *state, m legal.Move, fights func(id stri
 		// #6657 (counter_threat.go): a counter kept for a spell worth it.
 		return true
 	}
+	if p.holdsInstantSweep(st, m, fights) {
+		// #9818 (sweep_hold.go): an instant sweep waits for the end step
+		// before the bot's turn.
+		return true
+	}
 	if !p.cfg.HoldInstantRemoval || m.Kind != legal.KindCast || st.beforeMyUntap || st.beforeMyMain {
 		return false
 	}

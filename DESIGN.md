@@ -34,7 +34,7 @@ labels), [ADR 0119](docs/decisions/0119-a-stack-you-can-follow.md) (the stack),
 
 C2 is a game table first and a website second. It should feel like a calm,
 well-lit table at night: dark steel surfaces, crisp type, and colour reserved
-for things that mean something. Card art and the four seat colours are the
+for things that mean something. Card art and the seat colours are the
 loudest things on screen; the chrome (bars, panels, buttons) is flat, quiet and
 always in the same place, so a player's eyes stay on the cards. One accent marks
 the action you can take; one gold marks whose turn it is; a small fixed set of
@@ -129,9 +129,15 @@ ring is outset so it never hides the keyboard focus ring.
 Fixed per absolute seat, the same for every viewer
 ([`lib/colors.ts`](client/src/lib/colors.ts)); skins do not change them.
 
-| Seat   | 0              | 1                | 2                | 3               | spectator / out of range |
-| ------ | -------------- | ---------------- | ---------------- | --------------- | ------------------------ |
-| Colour | `#5fb0ff` blue | `#c98bff` purple | `#ffb45f` orange | `#5fd4a4` green | `#888888`                |
+| Seat   | 0              | 1                | 2                | 3               | 4                | 5              | spectator / out of range |
+| ------ | -------------- | ---------------- | ---------------- | --------------- | ---------------- | -------------- | ------------------------ |
+| Colour | `#5fb0ff` blue | `#c98bff` purple | `#ffb45f` orange | `#5fd4a4` green | `#f0f040` yellow | `#ff80c0` pink | `#888888`                |
+
+Seats 4 and 5 are for Star (five seats) and Emperor (six) tables (#10191).
+A team's colour (`teamColor`, `lib/teams.ts`) is the seat colour of the seat
+that leads it, so it is always one of its own players' and never the other
+team's: the first seat of each Two-Headed Giant team (blue, orange), and each
+Emperor team's emperor (purple, yellow).
 
 The table is one open surface, not a box per seat. A seat's board
 (`board/PlayerPanel.svelte`) sets `--seat-color` and draws a 13% wash of it from

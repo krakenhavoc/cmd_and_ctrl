@@ -13,23 +13,29 @@ const kozileksReturn = "Cast Kozilek's Return"
 // commander and both of its 3/3 Displacers.
 func TestSweepReadsDamageDoublers(t *testing.T) {
 	in := loadWindow(t, "9175-return-under-nemesis")
-	if got := decideLabel(t, DefaultConfig(), in); got == kozileksReturn {
+	// The window is an opponent's precombat main, where #9818's
+	// SweepWaitsForMyUntap holds the Return for that opponent's attack or
+	// the end step before the bot's turn. This test is about the price,
+	// so the hold is off throughout.
+	on := DefaultConfig()
+	on.SweepWaitsForMyUntap = false
+	if got := decideLabel(t, on, in); got == kozileksReturn {
 		t.Error("cast a sweep that is doubled at the bot's own creatures")
 	}
-	off := DefaultConfig()
+	off := on
 	off.SweepReadsDamageDoublers = false
 	if got := decideLabel(t, off, in); got != kozileksReturn {
 		t.Errorf("switch off: chose %q, want %q as before", got, kozileksReturn)
 	}
 	// With no Nemesis choosing the bot, its board lives and the sweep is
 	// cast.
-	st := NewWithConfig(DefaultConfig()).newState(in)
+	st := NewWithConfig(on).newState(in)
 	for i := range in.View.Battlefield.Cards {
 		if c := &in.View.Battlefield.Cards[i]; c.ChosenPlayerID == st.me {
 			c.ChosenPlayerID = ""
 		}
 	}
-	if got := decideLabel(t, DefaultConfig(), in); got != kozileksReturn {
+	if got := decideLabel(t, on, in); got != kozileksReturn {
 		t.Errorf("the bot not chosen: chose %q, want %q", got, kozileksReturn)
 	}
 }

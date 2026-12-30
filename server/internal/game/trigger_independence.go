@@ -1990,7 +1990,8 @@ func (b batchEntries) mayLetALandEnter(controller uuid.UUID, underOnly, typesCha
 // nontoken one when w.Nontoken is, one with power w.MinPower or more
 // when it is set (#8494), an artifact when w.Artifact is, one with
 // mana value w.MinManaValue or more when it is set (#8531), and an
-// enchantment when w.Enchantment is (#9961). powerChanges
+// enchantment when w.Enchantment is (#9961), and one that may enter face
+// down when w.FaceDown is: a token never does. powerChanges
 // is whether a static or an entry replacement on the board could change
 // an entering token's power: then its printed power is not read.
 // manaValueChanges is the same for its mana value.
@@ -2000,6 +2001,9 @@ func (b batchEntries) mayMatch(controller uuid.UUID, w EntryWatch, tc boardTypeC
 	}
 	for _, e := range b.entries {
 		if w.Nontoken && e.token {
+			continue
+		}
+		if w.FaceDown && e.token {
 			continue
 		}
 		if w.MinPower > 0 && e.powerKnown && !powerChanges && e.power < w.MinPower {
@@ -7447,7 +7451,7 @@ func suspendLastCounterSetAside(t TriggeredAbility, c Card, counters batchCounte
 func (g *Game) entryWatchSetAsideLocked(t TriggeredAbility, c *Card, emits map[EventKind]bool, entries batchEntries, typesChange **boardTypeChange) bool {
 	if !t.EntryWatch.Land && len(t.EntryWatch.Subtypes) == 0 && !t.EntryWatch.Creature && !t.EntryWatch.Nontoken && t.EntryWatch.MinPower == 0 &&
 		!t.EntryWatch.Tapped && t.EntryWatch.Keyword == "" && !t.EntryWatch.Artifact && t.EntryWatch.MinManaValue == 0 && !t.EntryWatch.Enchantment &&
-		!t.EntryWatch.Untapped && !t.EntryWatch.Opponent {
+		!t.EntryWatch.Untapped && !t.EntryWatch.Opponent && !t.EntryWatch.FaceDown {
 		return false
 	}
 	// A subtype filter reads the row's words, which a text change can
