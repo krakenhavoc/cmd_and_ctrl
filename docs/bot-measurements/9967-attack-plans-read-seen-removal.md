@@ -22,12 +22,15 @@ the removal takes. The whole swing is still sent.
 
 | test | on | off |
 |---|---|---|
-| `TestAttackPlansReadSeenRemoval`, Giant declared, the bot and seat 1 both at 9 | pass: the Bear stays home | the Bear joins "8 now + 8 next", with crack-back 8 against the bot's 9 |
-| first declaration, the bot at 8, seat 1 at 7 | pass | the Giant goes on "6 now + 8 next" |
+| `TestAttackPlansReadSeenRemoval`, Giant declared, the bot at 15, seat 1 at 9 | pass: the Bear stays home | the Bear joins "8 now + 8 next", with crack-back 7 against the bot's 15 |
+| first declaration, the bot and seat 1 at 9 | pass | the Giant goes on "6 now + 8 next" |
 | the Swords unseen | the Bear joins the race | the Bear joins the race |
 
 The suite position `look23-seen-swords-race-s0` (the first row) is pinned by
-`suite/issue9457_test.go` and missed with the switch off.
+`suite/issue9457_test.go` and missed with the switch off. These are the
+roll-up 183 tables (look39): seat 2's Troll is a 3/3 and the bot's life is
+raised, so the race survives #10112's second crack-back and #9813's check
+without the read; see the 9457 page's last section.
 
 ## Head to head
 
@@ -65,5 +68,73 @@ this branch and develop `f957d3f65` played the same 24 games (16 of 24, 66.7%,
 On. It's neutral in games, and it removes a race on damage from an attacker the
 bot has seen will be exiled.
 
-Still open on #9967: an ordinary undefended attack at a seat with a seen fog is
-priced as connecting.
+The second window, an ordinary attack into a seen fog, is below.
+
+## Window 2: an ordinary attack into a seen fog (look39)
+
+`Config.AttackPriceReadsSeenFog` (`heuristic/seen_fog_attack.go`, read in
+`combat.go`'s attack loop and in `attack_wide.go`'s `planWide`). `AttackReadsSeenFog`
+already stopped the all-in kill reading a seat with a seen castable fog, and
+`RaceReadsSeenFog` the race banking this turn's damage there. The attack price
+still paid for the damage. On `seenRaceTable` (the bot on 9 with the Giant and
+the Bear, seat 1 on 10 with no creatures and Holy Day seen with a Plains open,
+seat 2 with a 4/4 and a 3/3), the Bear went in at "undefended (threat ×0.32)
+(toward next turn's kill: life 10, reach 8) (needed at home −1.23) (+1.96)". On
+`seenAttackTable` with seat 1 on 7, the wide swing sent both for "a swing of 2
+at a seat with fewer blockers, 8 through".
+
+With the switch on, an attack declared now at such a seat:
+
+- keeps no gain from its damage: its price is the lower of 0 and what the
+  blocks cost it,
+- adds nothing that rides on the damage connecting: the threat scale, the
+  focus, the monarch or initiative, hit triggers, next turn's kill and the
+  commander track,
+- still pays what it costs at home, so a creature needed as a blocker stays,
+- and the wide swing skips the seat.
+
+Attack triggers and a face-up turn need no damage and are still priced. Boards
+the attrition search reads on later turns (`laterTurn`) don't read the fog.
+
+| test (`TestAttackPriceReadsASeenFog`) | on | off |
+|---|---|---|
+| Holy Day seen, seat 1 on 10 | pass: the Bear stays home | the Bear attacks "undefended" |
+| Holy Day seen, seat 1 on 7 (wide swing) | pass | the Giant leads "a swing of 2 … 8 through" |
+| Holy Day seen, the Plains tapped | the Giant races "6 now + 8 next" | the same |
+| Holy Day unseen | the Giant races "6 now + 8 next" | the same |
+
+The fair-play test, `TestSeenFogAttackReadsNoHiddenCard`, gets no read from an
+unseen hand fog that carries its name and purpose, from a library of seen fogs,
+from another seat's hand, or with the switch off. The suite position
+`look39-seen-fog-attack-s0` (the first row) is pinned in
+`suite/issue9457_test.go` and missed with the switch off.
+
+### Head to head
+
+`boteval strength --tables curated --seeds 12 --seed 3939500 --current heuristic
+--baseline heuristic-without:AttackPriceReadsSeenFog` at `feat/bot-r11-look39-2`
+`deaea43ce` (develop `615cb5c9d`, roll-up 183, with look39-1 under it): 3
+tables × 12 deals × 2 seatings, lockstep, rotated, 0 stalls.
+
+| table | games | on | off | share | 95% CI | Elo |
+|---|---:|---:|---:|---:|---|---:|
+| mono-red-aggro, simic-ramp, esper-control, mono-black-aristocrats | 24 | 12 | 12 | 50.0% | 31.4–68.6 | +0 |
+| mono-green-stompy, mono-white-weenie, boros-voltron, wubrg-dragons | 24 | 12 | 12 | 50.0% | 31.4–68.6 | +0 |
+| mono-blue-artifacts, izzet-spellslinger, orzhov-aristocrats, gruul-counters | 24 | 12 | 12 | 50.0% | 31.4–68.6 | +0 |
+| all | 72 | 36 | 36 | 50.0% | 38.7–61.3 | +0 (−80 to +80) |
+
+Deals the same policy won in both seatings: 0, with all 36 split. Mean winning
+turn 10.9 both ways. The curated decks rarely show the bot a fog in an
+opponent's hand, so the window is pinned by the suite position.
+
+Suite: 2875 / 3060, 0 new misses (judged 2448 / 2633, 185 known).
+
+Against the pin, `boteval strength --tables curated --seeds 4` (`7f9090ce8b6f`):
+this branch and develop `615cb5c9d` played the same 24 games, game for game (15
+of 24, 62.5%, Elo +89, on both).
+
+### Verdict
+
+On: neutral in games, and it stops a creature leaving home to deal damage the
+bot has seen will be prevented. Still open, and not in this switch: a
+one-attacker "lethal, unblockable" price at a seat with seen removal.

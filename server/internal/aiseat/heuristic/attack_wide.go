@@ -83,6 +83,11 @@ func (p *Policy) planWide(st *state, moves []legal.Move, continuing bool) *wideP
 		if def == nil || def.Eliminated || def.Life <= 0 || def.CantLoseLife {
 			continue
 		}
+		// #9967: none of the swing's damage lands into a seen fog
+		// (seen_fog_attack.go).
+		if p.foggedAttack(st, def.ID) {
+			continue
+		}
 		var fixed []*protocol.CardView
 		for i := range st.view.Battlefield.Cards {
 			c := &st.view.Battlefield.Cards[i]
