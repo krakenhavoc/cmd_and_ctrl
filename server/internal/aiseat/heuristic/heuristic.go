@@ -2039,6 +2039,15 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 		// mana of a held card the cleanup discards.
 		take = -1
 	}
+	if j, ok := p.cheaperCastKeepsFlash(st, moves, vals, take, takeVal, heldFlash, heldFlashVal); ok {
+		// #10298 (flash_hold_take.go): on an opponent's turn, a cheaper
+		// payment of the same cast keeps the held flash creature's mana,
+		// or the take waits.
+		take = j
+		if j >= 0 {
+			takeVal, takeReason = vals[j], "cast it for less, keeping mana for the held flash creature"
+		}
+	}
 	if p.takeSpendsFlashHold(st, moves, take, takeVal, heldFlash, heldFlashVal) {
 		// #8268 (flash_hold_take.go): or the held flash creature's.
 		take = -1

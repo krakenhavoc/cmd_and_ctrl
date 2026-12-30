@@ -31,3 +31,77 @@ func (p *Policy) takeSpendsFlashHold(st *state, moves []legal.Move, take int, ta
 	}
 	return p.takeSpendsHeld(st, moves, take, takeVal, []int{held}, []float64{heldVal})
 }
+
+// cheaperCastKeepsFlash is Config.TakeCheaperKeepsFlash (#10298): on an
+// opponent's turn, where takeSpendsFlashHold lets a take stand, a take
+// that would leave the held flash creature uncastable gives way to a
+// cheaper cast of the same card at the same targets and modes (a pitch or
+// another alternative cost) that keeps it castable. Seed 15350803, round
+// 8, seq 1453: with Hullbreaker Horror held (+9.11), azorius-counters
+// hard-cast Force of Negation for {1}{U}{U} (+3.70) at a Ghirapur Orrery
+// while its pitch casts were on offer for {0}, and four lands were left,
+// so the Horror waited all round. The cheaper cast is taken when it
+// clears PassThreshold; otherwise the take waits and the hold stands.
+// An end-step wipe with no such cast (counted-sweep-1d55e848-1303-s3)
+// still goes, as #8268 left it.
+func (p *Policy) cheaperCastKeepsFlash(st *state, moves []legal.Move, vals []float64, take int, takeVal float64, held int, heldVal float64) (int, bool) {
+	if !p.cfg.TakeCheaperKeepsFlash || !p.cfg.TakeKeepsFlashMana || st.myTurn || take < 0 || held < 0 || moves[take].Kind != legal.KindCast {
+		return -1, false
+	}
+	if !p.takeSpendsHeld(st, moves, take, takeVal, []int{held}, []float64{heldVal}) {
+		return -1, false
+	}
+	hc, ok := p.heldCastOf(st, moves, held, heldVal)
+	if !ok {
+		return -1, false
+	}
+	tc, ok := p.moveCost(st, moves[take])
+	if !ok {
+		return -1, false
+	}
+	tp := decode[castParams](moves[take].Params)
+	base := st.manaAvailable(p.manaModel(st))
+	best := -1
+	for j := range moves {
+		if j == take || j == held || castID(moves[j]) != tp.InstanceID {
+			continue
+		}
+		jp := decode[castParams](moves[j].Params)
+		if !sameCastChoice(tp, jp) {
+			continue
+		}
+		jc, ok := p.moveCost(st, moves[j])
+		if !ok || jc.total() >= tc.total() || costLeavesHeld(base, jc, hc.cost) {
+			continue
+		}
+		if best < 0 || vals[j] > vals[best] {
+			best = j
+		}
+	}
+	if best < 0 {
+		return -1, false
+	}
+	if vals[best] > p.cfg.PassThreshold {
+		return best, true
+	}
+	return -1, true
+}
+
+// sameCastChoice reports whether two casts of one card choose the same
+// face, targets, modes and X: they differ only in how they are paid.
+func sameCastChoice(a, b castParams) bool {
+	if a.Face != b.Face || a.XValue != b.XValue || len(a.Targets) != len(b.Targets) || len(a.Modes) != len(b.Modes) {
+		return false
+	}
+	for i := range a.Targets {
+		if a.Targets[i].Kind != b.Targets[i].Kind || a.Targets[i].ID != b.Targets[i].ID || a.Targets[i].Slot != b.Targets[i].Slot {
+			return false
+		}
+	}
+	for i := range a.Modes {
+		if a.Modes[i] != b.Modes[i] {
+			return false
+		}
+	}
+	return true
+}
