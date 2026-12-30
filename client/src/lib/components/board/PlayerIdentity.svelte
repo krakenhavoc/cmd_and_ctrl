@@ -53,7 +53,7 @@
   import { voiceSeatBadge, voiceSeats } from "../../voiceRoom";
   import { L } from "../../labels";
   import { formatLife } from "../../elimination";
-  import { teamColor, type InfluenceMark, type StarMark } from "../../teams";
+  import { seatTeamColor, type InfluenceMark, type StarMark } from "../../teams";
   import { freeStickerCount, sheetsTitle, ticketCostText } from "../../stickers";
 
   type ActionSender = (type: ActionType, params?: ActionPayload["params"], player?: string) => void;
@@ -440,7 +440,7 @@
           ? `reaches ${seat.range_of_influence} seats each way; the team loses if this player loses`
           : `reaches ${seat.range_of_influence} seat each way; guards the team's emperor`) +
           (rangeNames.length > 0 ? `. In range: ${rangeNames.join(", ")}` : "")}
-        style:--team-color={teamColor(seat.team)}
+        style:--team-color={seatTeamColor(seat)}
         data-team={seat.team}
         >{myTeam ? L.yourTeam : L.teamName(seat.team)} · {seat.emperor
           ? L.emperorRole
@@ -472,7 +472,7 @@
         class="tag team"
         data-dice-avoid
         data-team={seat.team}
-        style:--team-color={teamColor(seat.team)}
+        style:--team-color={seatTeamColor(seat)}
         title={`${L.teamName(seat.team)}: shares its life total and poison counters with its teammate`}
         >{myTeam ? L.yourTeam : L.teamName(seat.team)}</span
       >

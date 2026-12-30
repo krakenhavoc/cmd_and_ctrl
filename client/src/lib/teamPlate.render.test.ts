@@ -41,6 +41,7 @@ describe("teamPlates", () => {
       {
         team: 2,
         mine: true,
+        color: teamColor(2),
         names: ["Cy", "Dee"],
         life: 30,
         poison: 3,
@@ -50,6 +51,7 @@ describe("teamPlates", () => {
       {
         team: 1,
         mine: false,
+        color: teamColor(1),
         names: ["Alice", "Bob"],
         life: 24,
         poison: 0,
