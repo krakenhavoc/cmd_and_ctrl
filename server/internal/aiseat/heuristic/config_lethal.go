@@ -165,6 +165,16 @@ type LethalConfig struct {
 	// BaselineConfig and the arena's `heuristic-noamplifiers`, where the
 	// bonus is unseen as before.
 	DamageAmplifiers bool
+	// TrampleAssignsBeforeAmps reads a blocked trampler's overflow under
+	// its controller's amplifiers as the engine deals it: lethal damage
+	// is assigned to the blockers out of the trampler's own power, and
+	// only what is left over is doubled on its way to the player
+	// (trample_amps.go, #10229). Off, the amplified power less the
+	// blockers' toughness goes over, so a 5/5 trampler under Angrath's
+	// Marauders reads 2 past an 8/8. Needs DamageAmplifiers. On in
+	// DefaultConfig; off in BaselineConfig and
+	// `heuristic-without:TrampleAssignsBeforeAmps`.
+	TrampleAssignsBeforeAmps bool
 	// CantBlockSpells makes a spell that leaves the opponents no blockers
 	// this turn (Purpose.OpponentsCantBlock: Taunt from the Rampart) a
 	// piece of the kill search, its line's attack meeting no blocks
@@ -764,6 +774,8 @@ func lethalDefaults(c *LethalConfig) {
 	c.RepeatedActivationKills = true
 	// #6638: Torbran's bonus counts in the swing and the kill.
 	c.DamageAmplifiers = true
+	// #10229: a trampler's overflow is doubled, not its power.
+	c.TrampleAssignsBeforeAmps = true
 	// #6610: Taunt from the Rampart opens a kill.
 	c.CantBlockSpells = true
 	// #6699: removing a blocker opens a kill.
@@ -961,6 +973,7 @@ func lethalBaseline(c *LethalConfig) {
 	c.ActivationKills = false
 	c.RepeatedActivationKills = false
 	c.DamageAmplifiers = false
+	c.TrampleAssignsBeforeAmps = false
 	c.CantBlockSpells = false
 	c.KillRemovesBlockers = false
 	c.KillCountsRemovalLife = false
