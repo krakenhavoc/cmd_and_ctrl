@@ -2734,6 +2734,7 @@ delayedTriggers[].copiesSpell.item.trigger.Event.colors[]	string
 delayedTriggers[].copiesSpell.item.trigger.Event.combat	bool
 delayedTriggers[].copiesSpell.item.trigger.Event.combat_step	string
 delayedTriggers[].copiesSpell.item.trigger.Event.converted	bool
+delayedTriggers[].copiesSpell.item.trigger.Event.countered_to	string
 delayedTriggers[].copiesSpell.item.trigger.Event.crime_committed	bool
 delayedTriggers[].copiesSpell.item.trigger.Event.damage_cause	string
 delayedTriggers[].copiesSpell.item.trigger.Event.damage_not_life_loss	number:int
@@ -4152,6 +4153,7 @@ events[].colors[]	string
 events[].combat	bool
 events[].combat_step	string
 events[].converted	bool
+events[].countered_to	string
 events[].crime_committed	bool
 events[].damage_cause	string
 events[].damage_not_life_loss	number:int
@@ -5841,6 +5843,7 @@ followUpParks[].then.asked.trigger.Event.colors[]	string
 followUpParks[].then.asked.trigger.Event.combat	bool
 followUpParks[].then.asked.trigger.Event.combat_step	string
 followUpParks[].then.asked.trigger.Event.converted	bool
+followUpParks[].then.asked.trigger.Event.countered_to	string
 followUpParks[].then.asked.trigger.Event.crime_committed	bool
 followUpParks[].then.asked.trigger.Event.damage_cause	string
 followUpParks[].then.asked.trigger.Event.damage_not_life_loss	number:int
@@ -6738,6 +6741,7 @@ frozenEntries[].event.counterTail.then.asked.trigger.Event.colors[]	string
 frozenEntries[].event.counterTail.then.asked.trigger.Event.combat	bool
 frozenEntries[].event.counterTail.then.asked.trigger.Event.combat_step	string
 frozenEntries[].event.counterTail.then.asked.trigger.Event.converted	bool
+frozenEntries[].event.counterTail.then.asked.trigger.Event.countered_to	string
 frozenEntries[].event.counterTail.then.asked.trigger.Event.crime_committed	bool
 frozenEntries[].event.counterTail.then.asked.trigger.Event.damage_cause	string
 frozenEntries[].event.counterTail.then.asked.trigger.Event.damage_not_life_loss	number:int
@@ -7606,6 +7610,7 @@ frozenEntries[].event.damageTail.each.each.asked.trigger.Event.colors[]	string
 frozenEntries[].event.damageTail.each.each.asked.trigger.Event.combat	bool
 frozenEntries[].event.damageTail.each.each.asked.trigger.Event.combat_step	string
 frozenEntries[].event.damageTail.each.each.asked.trigger.Event.converted	bool
+frozenEntries[].event.damageTail.each.each.asked.trigger.Event.countered_to	string
 frozenEntries[].event.damageTail.each.each.asked.trigger.Event.crime_committed	bool
 frozenEntries[].event.damageTail.each.each.asked.trigger.Event.damage_cause	string
 frozenEntries[].event.damageTail.each.each.asked.trigger.Event.damage_not_life_loss	number:int
@@ -8465,6 +8470,7 @@ frozenEntries[].event.damageTail.each.then.asked.trigger.Event.colors[]	string
 frozenEntries[].event.damageTail.each.then.asked.trigger.Event.combat	bool
 frozenEntries[].event.damageTail.each.then.asked.trigger.Event.combat_step	string
 frozenEntries[].event.damageTail.each.then.asked.trigger.Event.converted	bool
+frozenEntries[].event.damageTail.each.then.asked.trigger.Event.countered_to	string
 frozenEntries[].event.damageTail.each.then.asked.trigger.Event.crime_committed	bool
 frozenEntries[].event.damageTail.each.then.asked.trigger.Event.damage_cause	string
 frozenEntries[].event.damageTail.each.then.asked.trigger.Event.damage_not_life_loss	number:int
@@ -9738,6 +9744,7 @@ frozenEntries[].event.damageTail.then.asked.trigger.Event.colors[]	string
 frozenEntries[].event.damageTail.then.asked.trigger.Event.combat	bool
 frozenEntries[].event.damageTail.then.asked.trigger.Event.combat_step	string
 frozenEntries[].event.damageTail.then.asked.trigger.Event.converted	bool
+frozenEntries[].event.damageTail.then.asked.trigger.Event.countered_to	string
 frozenEntries[].event.damageTail.then.asked.trigger.Event.crime_committed	bool
 frozenEntries[].event.damageTail.then.asked.trigger.Event.damage_cause	string
 frozenEntries[].event.damageTail.then.asked.trigger.Event.damage_not_life_loss	number:int
@@ -10781,6 +10788,7 @@ frozenEntries[].event.entryTail.batch.discard.legs.then.asked.trigger.Event.colo
 frozenEntries[].event.entryTail.batch.discard.legs.then.asked.trigger.Event.combat	bool
 frozenEntries[].event.entryTail.batch.discard.legs.then.asked.trigger.Event.combat_step	string
 frozenEntries[].event.entryTail.batch.discard.legs.then.asked.trigger.Event.converted	bool
+frozenEntries[].event.entryTail.batch.discard.legs.then.asked.trigger.Event.countered_to	string
 frozenEntries[].event.entryTail.batch.discard.legs.then.asked.trigger.Event.crime_committed	bool
 frozenEntries[].event.entryTail.batch.discard.legs.then.asked.trigger.Event.damage_cause	string
 frozenEntries[].event.entryTail.batch.discard.legs.then.asked.trigger.Event.damage_not_life_loss	number:int
@@ -11735,6 +11743,7 @@ frozenEntries[].event.entryTail.batch.then.asked.trigger.Event.colors[]	string
 frozenEntries[].event.entryTail.batch.then.asked.trigger.Event.combat	bool
 frozenEntries[].event.entryTail.batch.then.asked.trigger.Event.combat_step	string
 frozenEntries[].event.entryTail.batch.then.asked.trigger.Event.converted	bool
+frozenEntries[].event.entryTail.batch.then.asked.trigger.Event.countered_to	string
 frozenEntries[].event.entryTail.batch.then.asked.trigger.Event.crime_committed	bool
 frozenEntries[].event.entryTail.batch.then.asked.trigger.Event.damage_cause	string
 frozenEntries[].event.entryTail.batch.then.asked.trigger.Event.damage_not_life_loss	number:int
@@ -12594,6 +12603,7 @@ frozenEntries[].event.entryTail.keyed.asked.trigger.Event.colors[]	string
 frozenEntries[].event.entryTail.keyed.asked.trigger.Event.combat	bool
 frozenEntries[].event.entryTail.keyed.asked.trigger.Event.combat_step	string
 frozenEntries[].event.entryTail.keyed.asked.trigger.Event.converted	bool
+frozenEntries[].event.entryTail.keyed.asked.trigger.Event.countered_to	string
 frozenEntries[].event.entryTail.keyed.asked.trigger.Event.crime_committed	bool
 frozenEntries[].event.entryTail.keyed.asked.trigger.Event.damage_cause	string
 frozenEntries[].event.entryTail.keyed.asked.trigger.Event.damage_not_life_loss	number:int
@@ -13491,6 +13501,7 @@ frozenEntries[].event.entryTail.search.spec.thenTail.asked.trigger.Event.colors[
 frozenEntries[].event.entryTail.search.spec.thenTail.asked.trigger.Event.combat	bool
 frozenEntries[].event.entryTail.search.spec.thenTail.asked.trigger.Event.combat_step	string
 frozenEntries[].event.entryTail.search.spec.thenTail.asked.trigger.Event.converted	bool
+frozenEntries[].event.entryTail.search.spec.thenTail.asked.trigger.Event.countered_to	string
 frozenEntries[].event.entryTail.search.spec.thenTail.asked.trigger.Event.crime_committed	bool
 frozenEntries[].event.entryTail.search.spec.thenTail.asked.trigger.Event.damage_cause	string
 frozenEntries[].event.entryTail.search.spec.thenTail.asked.trigger.Event.damage_not_life_loss	number:int
@@ -14372,6 +14383,7 @@ frozenEntries[].event.entryTail.tokens.then.asked.trigger.Event.colors[]	string
 frozenEntries[].event.entryTail.tokens.then.asked.trigger.Event.combat	bool
 frozenEntries[].event.entryTail.tokens.then.asked.trigger.Event.combat_step	string
 frozenEntries[].event.entryTail.tokens.then.asked.trigger.Event.converted	bool
+frozenEntries[].event.entryTail.tokens.then.asked.trigger.Event.countered_to	string
 frozenEntries[].event.entryTail.tokens.then.asked.trigger.Event.crime_committed	bool
 frozenEntries[].event.entryTail.tokens.then.asked.trigger.Event.damage_cause	string
 frozenEntries[].event.entryTail.tokens.then.asked.trigger.Event.damage_not_life_loss	number:int
@@ -16420,6 +16432,7 @@ frozenEntries[].event.keywordActionTail.then.asked.trigger.Event.colors[]	string
 frozenEntries[].event.keywordActionTail.then.asked.trigger.Event.combat	bool
 frozenEntries[].event.keywordActionTail.then.asked.trigger.Event.combat_step	string
 frozenEntries[].event.keywordActionTail.then.asked.trigger.Event.converted	bool
+frozenEntries[].event.keywordActionTail.then.asked.trigger.Event.countered_to	string
 frozenEntries[].event.keywordActionTail.then.asked.trigger.Event.crime_committed	bool
 frozenEntries[].event.keywordActionTail.then.asked.trigger.Event.damage_cause	string
 frozenEntries[].event.keywordActionTail.then.asked.trigger.Event.damage_not_life_loss	number:int
@@ -17308,6 +17321,7 @@ frozenEntries[].event.lifeTail.each.then.asked.trigger.Event.colors[]	string
 frozenEntries[].event.lifeTail.each.then.asked.trigger.Event.combat	bool
 frozenEntries[].event.lifeTail.each.then.asked.trigger.Event.combat_step	string
 frozenEntries[].event.lifeTail.each.then.asked.trigger.Event.converted	bool
+frozenEntries[].event.lifeTail.each.then.asked.trigger.Event.countered_to	string
 frozenEntries[].event.lifeTail.each.then.asked.trigger.Event.crime_committed	bool
 frozenEntries[].event.lifeTail.each.then.asked.trigger.Event.damage_cause	string
 frozenEntries[].event.lifeTail.each.then.asked.trigger.Event.damage_not_life_loss	number:int
@@ -18170,6 +18184,7 @@ frozenEntries[].event.lifeTail.then.asked.trigger.Event.colors[]	string
 frozenEntries[].event.lifeTail.then.asked.trigger.Event.combat	bool
 frozenEntries[].event.lifeTail.then.asked.trigger.Event.combat_step	string
 frozenEntries[].event.lifeTail.then.asked.trigger.Event.converted	bool
+frozenEntries[].event.lifeTail.then.asked.trigger.Event.countered_to	string
 frozenEntries[].event.lifeTail.then.asked.trigger.Event.crime_committed	bool
 frozenEntries[].event.lifeTail.then.asked.trigger.Event.damage_cause	string
 frozenEntries[].event.lifeTail.then.asked.trigger.Event.damage_not_life_loss	number:int
@@ -21330,6 +21345,7 @@ frozenEntries[].event.millTail.run.then.asked.trigger.Event.colors[]	string
 frozenEntries[].event.millTail.run.then.asked.trigger.Event.combat	bool
 frozenEntries[].event.millTail.run.then.asked.trigger.Event.combat_step	string
 frozenEntries[].event.millTail.run.then.asked.trigger.Event.converted	bool
+frozenEntries[].event.millTail.run.then.asked.trigger.Event.countered_to	string
 frozenEntries[].event.millTail.run.then.asked.trigger.Event.crime_committed	bool
 frozenEntries[].event.millTail.run.then.asked.trigger.Event.damage_cause	string
 frozenEntries[].event.millTail.run.then.asked.trigger.Event.damage_not_life_loss	number:int
@@ -22187,6 +22203,7 @@ frozenEntries[].event.millTail.then.asked.trigger.Event.colors[]	string
 frozenEntries[].event.millTail.then.asked.trigger.Event.combat	bool
 frozenEntries[].event.millTail.then.asked.trigger.Event.combat_step	string
 frozenEntries[].event.millTail.then.asked.trigger.Event.converted	bool
+frozenEntries[].event.millTail.then.asked.trigger.Event.countered_to	string
 frozenEntries[].event.millTail.then.asked.trigger.Event.crime_committed	bool
 frozenEntries[].event.millTail.then.asked.trigger.Event.damage_cause	string
 frozenEntries[].event.millTail.then.asked.trigger.Event.damage_not_life_loss	number:int
@@ -23716,6 +23733,7 @@ frozenEntries[].event.stackItem.trigger.Event.colors[]	string
 frozenEntries[].event.stackItem.trigger.Event.combat	bool
 frozenEntries[].event.stackItem.trigger.Event.combat_step	string
 frozenEntries[].event.stackItem.trigger.Event.converted	bool
+frozenEntries[].event.stackItem.trigger.Event.countered_to	string
 frozenEntries[].event.stackItem.trigger.Event.crime_committed	bool
 frozenEntries[].event.stackItem.trigger.Event.damage_cause	string
 frozenEntries[].event.stackItem.trigger.Event.damage_not_life_loss	number:int
@@ -25112,6 +25130,7 @@ frozenEntries[].event.tokenTail.then.asked.trigger.Event.colors[]	string
 frozenEntries[].event.tokenTail.then.asked.trigger.Event.combat	bool
 frozenEntries[].event.tokenTail.then.asked.trigger.Event.combat_step	string
 frozenEntries[].event.tokenTail.then.asked.trigger.Event.converted	bool
+frozenEntries[].event.tokenTail.then.asked.trigger.Event.countered_to	string
 frozenEntries[].event.tokenTail.then.asked.trigger.Event.crime_committed	bool
 frozenEntries[].event.tokenTail.then.asked.trigger.Event.damage_cause	string
 frozenEntries[].event.tokenTail.then.asked.trigger.Event.damage_not_life_loss	number:int
@@ -29448,6 +29467,7 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.colors[]
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.combat	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.combat_step	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.converted	bool
+frozenEntries[].event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.countered_to	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.crime_committed	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.damage_cause	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.damage_not_life_loss	number:int
@@ -30345,6 +30365,7 @@ frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.co
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.combat	bool
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.combat_step	string
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.converted	bool
+frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.countered_to	string
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.crime_committed	bool
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.damage_cause	string
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.damage_not_life_loss	number:int
@@ -31202,6 +31223,7 @@ frozenEntries[].event.zoneRoute.batchLegs.then.asked.trigger.Event.colors[]	stri
 frozenEntries[].event.zoneRoute.batchLegs.then.asked.trigger.Event.combat	bool
 frozenEntries[].event.zoneRoute.batchLegs.then.asked.trigger.Event.combat_step	string
 frozenEntries[].event.zoneRoute.batchLegs.then.asked.trigger.Event.converted	bool
+frozenEntries[].event.zoneRoute.batchLegs.then.asked.trigger.Event.countered_to	string
 frozenEntries[].event.zoneRoute.batchLegs.then.asked.trigger.Event.crime_committed	bool
 frozenEntries[].event.zoneRoute.batchLegs.then.asked.trigger.Event.damage_cause	string
 frozenEntries[].event.zoneRoute.batchLegs.then.asked.trigger.Event.damage_not_life_loss	number:int
@@ -32079,6 +32101,7 @@ frozenEntries[].event.zoneRoute.discardLegs.then.asked.trigger.Event.colors[]	st
 frozenEntries[].event.zoneRoute.discardLegs.then.asked.trigger.Event.combat	bool
 frozenEntries[].event.zoneRoute.discardLegs.then.asked.trigger.Event.combat_step	string
 frozenEntries[].event.zoneRoute.discardLegs.then.asked.trigger.Event.converted	bool
+frozenEntries[].event.zoneRoute.discardLegs.then.asked.trigger.Event.countered_to	string
 frozenEntries[].event.zoneRoute.discardLegs.then.asked.trigger.Event.crime_committed	bool
 frozenEntries[].event.zoneRoute.discardLegs.then.asked.trigger.Event.damage_cause	string
 frozenEntries[].event.zoneRoute.discardLegs.then.asked.trigger.Event.damage_not_life_loss	number:int
@@ -33060,6 +33083,7 @@ frozenEntries[].event.zoneRoute.faceDownLegs.then.asked.trigger.Event.colors[]	s
 frozenEntries[].event.zoneRoute.faceDownLegs.then.asked.trigger.Event.combat	bool
 frozenEntries[].event.zoneRoute.faceDownLegs.then.asked.trigger.Event.combat_step	string
 frozenEntries[].event.zoneRoute.faceDownLegs.then.asked.trigger.Event.converted	bool
+frozenEntries[].event.zoneRoute.faceDownLegs.then.asked.trigger.Event.countered_to	string
 frozenEntries[].event.zoneRoute.faceDownLegs.then.asked.trigger.Event.crime_committed	bool
 frozenEntries[].event.zoneRoute.faceDownLegs.then.asked.trigger.Event.damage_cause	string
 frozenEntries[].event.zoneRoute.faceDownLegs.then.asked.trigger.Event.damage_not_life_loss	number:int
@@ -35753,6 +35777,7 @@ lastKnownAbilities[].item.trigger.Event.colors[]	string
 lastKnownAbilities[].item.trigger.Event.combat	bool
 lastKnownAbilities[].item.trigger.Event.combat_step	string
 lastKnownAbilities[].item.trigger.Event.converted	bool
+lastKnownAbilities[].item.trigger.Event.countered_to	string
 lastKnownAbilities[].item.trigger.Event.crime_committed	bool
 lastKnownAbilities[].item.trigger.Event.damage_cause	string
 lastKnownAbilities[].item.trigger.Event.damage_not_life_loss	number:int
@@ -38323,6 +38348,7 @@ lastKnownStack[].item.trigger.Event.colors[]	string
 lastKnownStack[].item.trigger.Event.combat	bool
 lastKnownStack[].item.trigger.Event.combat_step	string
 lastKnownStack[].item.trigger.Event.converted	bool
+lastKnownStack[].item.trigger.Event.countered_to	string
 lastKnownStack[].item.trigger.Event.crime_committed	bool
 lastKnownStack[].item.trigger.Event.damage_cause	string
 lastKnownStack[].item.trigger.Event.damage_not_life_loss	number:int
@@ -42194,6 +42220,7 @@ movesAwaitingTokens[].counterTail.then.asked.trigger.Event.colors[]	string
 movesAwaitingTokens[].counterTail.then.asked.trigger.Event.combat	bool
 movesAwaitingTokens[].counterTail.then.asked.trigger.Event.combat_step	string
 movesAwaitingTokens[].counterTail.then.asked.trigger.Event.converted	bool
+movesAwaitingTokens[].counterTail.then.asked.trigger.Event.countered_to	string
 movesAwaitingTokens[].counterTail.then.asked.trigger.Event.crime_committed	bool
 movesAwaitingTokens[].counterTail.then.asked.trigger.Event.damage_cause	string
 movesAwaitingTokens[].counterTail.then.asked.trigger.Event.damage_not_life_loss	number:int
@@ -43062,6 +43089,7 @@ movesAwaitingTokens[].damageTail.each.each.asked.trigger.Event.colors[]	string
 movesAwaitingTokens[].damageTail.each.each.asked.trigger.Event.combat	bool
 movesAwaitingTokens[].damageTail.each.each.asked.trigger.Event.combat_step	string
 movesAwaitingTokens[].damageTail.each.each.asked.trigger.Event.converted	bool
+movesAwaitingTokens[].damageTail.each.each.asked.trigger.Event.countered_to	string
 movesAwaitingTokens[].damageTail.each.each.asked.trigger.Event.crime_committed	bool
 movesAwaitingTokens[].damageTail.each.each.asked.trigger.Event.damage_cause	string
 movesAwaitingTokens[].damageTail.each.each.asked.trigger.Event.damage_not_life_loss	number:int
@@ -43921,6 +43949,7 @@ movesAwaitingTokens[].damageTail.each.then.asked.trigger.Event.colors[]	string
 movesAwaitingTokens[].damageTail.each.then.asked.trigger.Event.combat	bool
 movesAwaitingTokens[].damageTail.each.then.asked.trigger.Event.combat_step	string
 movesAwaitingTokens[].damageTail.each.then.asked.trigger.Event.converted	bool
+movesAwaitingTokens[].damageTail.each.then.asked.trigger.Event.countered_to	string
 movesAwaitingTokens[].damageTail.each.then.asked.trigger.Event.crime_committed	bool
 movesAwaitingTokens[].damageTail.each.then.asked.trigger.Event.damage_cause	string
 movesAwaitingTokens[].damageTail.each.then.asked.trigger.Event.damage_not_life_loss	number:int
@@ -45194,6 +45223,7 @@ movesAwaitingTokens[].damageTail.then.asked.trigger.Event.colors[]	string
 movesAwaitingTokens[].damageTail.then.asked.trigger.Event.combat	bool
 movesAwaitingTokens[].damageTail.then.asked.trigger.Event.combat_step	string
 movesAwaitingTokens[].damageTail.then.asked.trigger.Event.converted	bool
+movesAwaitingTokens[].damageTail.then.asked.trigger.Event.countered_to	string
 movesAwaitingTokens[].damageTail.then.asked.trigger.Event.crime_committed	bool
 movesAwaitingTokens[].damageTail.then.asked.trigger.Event.damage_cause	string
 movesAwaitingTokens[].damageTail.then.asked.trigger.Event.damage_not_life_loss	number:int
@@ -46237,6 +46267,7 @@ movesAwaitingTokens[].entryTail.batch.discard.legs.then.asked.trigger.Event.colo
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.asked.trigger.Event.combat	bool
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.asked.trigger.Event.combat_step	string
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.asked.trigger.Event.converted	bool
+movesAwaitingTokens[].entryTail.batch.discard.legs.then.asked.trigger.Event.countered_to	string
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.asked.trigger.Event.crime_committed	bool
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.asked.trigger.Event.damage_cause	string
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.asked.trigger.Event.damage_not_life_loss	number:int
@@ -47191,6 +47222,7 @@ movesAwaitingTokens[].entryTail.batch.then.asked.trigger.Event.colors[]	string
 movesAwaitingTokens[].entryTail.batch.then.asked.trigger.Event.combat	bool
 movesAwaitingTokens[].entryTail.batch.then.asked.trigger.Event.combat_step	string
 movesAwaitingTokens[].entryTail.batch.then.asked.trigger.Event.converted	bool
+movesAwaitingTokens[].entryTail.batch.then.asked.trigger.Event.countered_to	string
 movesAwaitingTokens[].entryTail.batch.then.asked.trigger.Event.crime_committed	bool
 movesAwaitingTokens[].entryTail.batch.then.asked.trigger.Event.damage_cause	string
 movesAwaitingTokens[].entryTail.batch.then.asked.trigger.Event.damage_not_life_loss	number:int
@@ -48050,6 +48082,7 @@ movesAwaitingTokens[].entryTail.keyed.asked.trigger.Event.colors[]	string
 movesAwaitingTokens[].entryTail.keyed.asked.trigger.Event.combat	bool
 movesAwaitingTokens[].entryTail.keyed.asked.trigger.Event.combat_step	string
 movesAwaitingTokens[].entryTail.keyed.asked.trigger.Event.converted	bool
+movesAwaitingTokens[].entryTail.keyed.asked.trigger.Event.countered_to	string
 movesAwaitingTokens[].entryTail.keyed.asked.trigger.Event.crime_committed	bool
 movesAwaitingTokens[].entryTail.keyed.asked.trigger.Event.damage_cause	string
 movesAwaitingTokens[].entryTail.keyed.asked.trigger.Event.damage_not_life_loss	number:int
@@ -48947,6 +48980,7 @@ movesAwaitingTokens[].entryTail.search.spec.thenTail.asked.trigger.Event.colors[
 movesAwaitingTokens[].entryTail.search.spec.thenTail.asked.trigger.Event.combat	bool
 movesAwaitingTokens[].entryTail.search.spec.thenTail.asked.trigger.Event.combat_step	string
 movesAwaitingTokens[].entryTail.search.spec.thenTail.asked.trigger.Event.converted	bool
+movesAwaitingTokens[].entryTail.search.spec.thenTail.asked.trigger.Event.countered_to	string
 movesAwaitingTokens[].entryTail.search.spec.thenTail.asked.trigger.Event.crime_committed	bool
 movesAwaitingTokens[].entryTail.search.spec.thenTail.asked.trigger.Event.damage_cause	string
 movesAwaitingTokens[].entryTail.search.spec.thenTail.asked.trigger.Event.damage_not_life_loss	number:int
@@ -49828,6 +49862,7 @@ movesAwaitingTokens[].entryTail.tokens.then.asked.trigger.Event.colors[]	string
 movesAwaitingTokens[].entryTail.tokens.then.asked.trigger.Event.combat	bool
 movesAwaitingTokens[].entryTail.tokens.then.asked.trigger.Event.combat_step	string
 movesAwaitingTokens[].entryTail.tokens.then.asked.trigger.Event.converted	bool
+movesAwaitingTokens[].entryTail.tokens.then.asked.trigger.Event.countered_to	string
 movesAwaitingTokens[].entryTail.tokens.then.asked.trigger.Event.crime_committed	bool
 movesAwaitingTokens[].entryTail.tokens.then.asked.trigger.Event.damage_cause	string
 movesAwaitingTokens[].entryTail.tokens.then.asked.trigger.Event.damage_not_life_loss	number:int
@@ -51876,6 +51911,7 @@ movesAwaitingTokens[].keywordActionTail.then.asked.trigger.Event.colors[]	string
 movesAwaitingTokens[].keywordActionTail.then.asked.trigger.Event.combat	bool
 movesAwaitingTokens[].keywordActionTail.then.asked.trigger.Event.combat_step	string
 movesAwaitingTokens[].keywordActionTail.then.asked.trigger.Event.converted	bool
+movesAwaitingTokens[].keywordActionTail.then.asked.trigger.Event.countered_to	string
 movesAwaitingTokens[].keywordActionTail.then.asked.trigger.Event.crime_committed	bool
 movesAwaitingTokens[].keywordActionTail.then.asked.trigger.Event.damage_cause	string
 movesAwaitingTokens[].keywordActionTail.then.asked.trigger.Event.damage_not_life_loss	number:int
@@ -52764,6 +52800,7 @@ movesAwaitingTokens[].lifeTail.each.then.asked.trigger.Event.colors[]	string
 movesAwaitingTokens[].lifeTail.each.then.asked.trigger.Event.combat	bool
 movesAwaitingTokens[].lifeTail.each.then.asked.trigger.Event.combat_step	string
 movesAwaitingTokens[].lifeTail.each.then.asked.trigger.Event.converted	bool
+movesAwaitingTokens[].lifeTail.each.then.asked.trigger.Event.countered_to	string
 movesAwaitingTokens[].lifeTail.each.then.asked.trigger.Event.crime_committed	bool
 movesAwaitingTokens[].lifeTail.each.then.asked.trigger.Event.damage_cause	string
 movesAwaitingTokens[].lifeTail.each.then.asked.trigger.Event.damage_not_life_loss	number:int
@@ -53626,6 +53663,7 @@ movesAwaitingTokens[].lifeTail.then.asked.trigger.Event.colors[]	string
 movesAwaitingTokens[].lifeTail.then.asked.trigger.Event.combat	bool
 movesAwaitingTokens[].lifeTail.then.asked.trigger.Event.combat_step	string
 movesAwaitingTokens[].lifeTail.then.asked.trigger.Event.converted	bool
+movesAwaitingTokens[].lifeTail.then.asked.trigger.Event.countered_to	string
 movesAwaitingTokens[].lifeTail.then.asked.trigger.Event.crime_committed	bool
 movesAwaitingTokens[].lifeTail.then.asked.trigger.Event.damage_cause	string
 movesAwaitingTokens[].lifeTail.then.asked.trigger.Event.damage_not_life_loss	number:int
@@ -56786,6 +56824,7 @@ movesAwaitingTokens[].millTail.run.then.asked.trigger.Event.colors[]	string
 movesAwaitingTokens[].millTail.run.then.asked.trigger.Event.combat	bool
 movesAwaitingTokens[].millTail.run.then.asked.trigger.Event.combat_step	string
 movesAwaitingTokens[].millTail.run.then.asked.trigger.Event.converted	bool
+movesAwaitingTokens[].millTail.run.then.asked.trigger.Event.countered_to	string
 movesAwaitingTokens[].millTail.run.then.asked.trigger.Event.crime_committed	bool
 movesAwaitingTokens[].millTail.run.then.asked.trigger.Event.damage_cause	string
 movesAwaitingTokens[].millTail.run.then.asked.trigger.Event.damage_not_life_loss	number:int
@@ -57643,6 +57682,7 @@ movesAwaitingTokens[].millTail.then.asked.trigger.Event.colors[]	string
 movesAwaitingTokens[].millTail.then.asked.trigger.Event.combat	bool
 movesAwaitingTokens[].millTail.then.asked.trigger.Event.combat_step	string
 movesAwaitingTokens[].millTail.then.asked.trigger.Event.converted	bool
+movesAwaitingTokens[].millTail.then.asked.trigger.Event.countered_to	string
 movesAwaitingTokens[].millTail.then.asked.trigger.Event.crime_committed	bool
 movesAwaitingTokens[].millTail.then.asked.trigger.Event.damage_cause	string
 movesAwaitingTokens[].millTail.then.asked.trigger.Event.damage_not_life_loss	number:int
@@ -59172,6 +59212,7 @@ movesAwaitingTokens[].stackItem.trigger.Event.colors[]	string
 movesAwaitingTokens[].stackItem.trigger.Event.combat	bool
 movesAwaitingTokens[].stackItem.trigger.Event.combat_step	string
 movesAwaitingTokens[].stackItem.trigger.Event.converted	bool
+movesAwaitingTokens[].stackItem.trigger.Event.countered_to	string
 movesAwaitingTokens[].stackItem.trigger.Event.crime_committed	bool
 movesAwaitingTokens[].stackItem.trigger.Event.damage_cause	string
 movesAwaitingTokens[].stackItem.trigger.Event.damage_not_life_loss	number:int
@@ -60568,6 +60609,7 @@ movesAwaitingTokens[].tokenTail.then.asked.trigger.Event.colors[]	string
 movesAwaitingTokens[].tokenTail.then.asked.trigger.Event.combat	bool
 movesAwaitingTokens[].tokenTail.then.asked.trigger.Event.combat_step	string
 movesAwaitingTokens[].tokenTail.then.asked.trigger.Event.converted	bool
+movesAwaitingTokens[].tokenTail.then.asked.trigger.Event.countered_to	string
 movesAwaitingTokens[].tokenTail.then.asked.trigger.Event.crime_committed	bool
 movesAwaitingTokens[].tokenTail.then.asked.trigger.Event.damage_cause	string
 movesAwaitingTokens[].tokenTail.then.asked.trigger.Event.damage_not_life_loss	number:int
@@ -64904,6 +64946,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.asked.trigger.Event.colors[]
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.asked.trigger.Event.combat	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.asked.trigger.Event.combat_step	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.asked.trigger.Event.converted	bool
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.asked.trigger.Event.countered_to	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.asked.trigger.Event.crime_committed	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.asked.trigger.Event.damage_cause	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.asked.trigger.Event.damage_not_life_loss	number:int
@@ -65801,6 +65844,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.co
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.combat	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.combat_step	string
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.converted	bool
+movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.countered_to	string
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.crime_committed	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.damage_cause	string
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.damage_not_life_loss	number:int
@@ -66658,6 +66702,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.then.asked.trigger.Event.colors[]	stri
 movesAwaitingTokens[].zoneRoute.batchLegs.then.asked.trigger.Event.combat	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.then.asked.trigger.Event.combat_step	string
 movesAwaitingTokens[].zoneRoute.batchLegs.then.asked.trigger.Event.converted	bool
+movesAwaitingTokens[].zoneRoute.batchLegs.then.asked.trigger.Event.countered_to	string
 movesAwaitingTokens[].zoneRoute.batchLegs.then.asked.trigger.Event.crime_committed	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.then.asked.trigger.Event.damage_cause	string
 movesAwaitingTokens[].zoneRoute.batchLegs.then.asked.trigger.Event.damage_not_life_loss	number:int
@@ -67535,6 +67580,7 @@ movesAwaitingTokens[].zoneRoute.discardLegs.then.asked.trigger.Event.colors[]	st
 movesAwaitingTokens[].zoneRoute.discardLegs.then.asked.trigger.Event.combat	bool
 movesAwaitingTokens[].zoneRoute.discardLegs.then.asked.trigger.Event.combat_step	string
 movesAwaitingTokens[].zoneRoute.discardLegs.then.asked.trigger.Event.converted	bool
+movesAwaitingTokens[].zoneRoute.discardLegs.then.asked.trigger.Event.countered_to	string
 movesAwaitingTokens[].zoneRoute.discardLegs.then.asked.trigger.Event.crime_committed	bool
 movesAwaitingTokens[].zoneRoute.discardLegs.then.asked.trigger.Event.damage_cause	string
 movesAwaitingTokens[].zoneRoute.discardLegs.then.asked.trigger.Event.damage_not_life_loss	number:int
@@ -68516,6 +68562,7 @@ movesAwaitingTokens[].zoneRoute.faceDownLegs.then.asked.trigger.Event.colors[]	s
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.asked.trigger.Event.combat	bool
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.asked.trigger.Event.combat_step	string
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.asked.trigger.Event.converted	bool
+movesAwaitingTokens[].zoneRoute.faceDownLegs.then.asked.trigger.Event.countered_to	string
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.asked.trigger.Event.crime_committed	bool
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.asked.trigger.Event.damage_cause	string
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.asked.trigger.Event.damage_not_life_loss	number:int
@@ -70837,6 +70884,7 @@ pausedModeWalk.item.trigger.Event.colors[]	string
 pausedModeWalk.item.trigger.Event.combat	bool
 pausedModeWalk.item.trigger.Event.combat_step	string
 pausedModeWalk.item.trigger.Event.converted	bool
+pausedModeWalk.item.trigger.Event.countered_to	string
 pausedModeWalk.item.trigger.Event.crime_committed	bool
 pausedModeWalk.item.trigger.Event.damage_cause	string
 pausedModeWalk.item.trigger.Event.damage_not_life_loss	number:int
@@ -71300,6 +71348,7 @@ pausedResolutionTail.item.trigger.Event.colors[]	string
 pausedResolutionTail.item.trigger.Event.combat	bool
 pausedResolutionTail.item.trigger.Event.combat_step	string
 pausedResolutionTail.item.trigger.Event.converted	bool
+pausedResolutionTail.item.trigger.Event.countered_to	string
 pausedResolutionTail.item.trigger.Event.crime_committed	bool
 pausedResolutionTail.item.trigger.Event.damage_cause	string
 pausedResolutionTail.item.trigger.Event.damage_not_life_loss	number:int
@@ -71756,6 +71805,7 @@ pausedStepWalk.item.trigger.Event.colors[]	string
 pausedStepWalk.item.trigger.Event.combat	bool
 pausedStepWalk.item.trigger.Event.combat_step	string
 pausedStepWalk.item.trigger.Event.converted	bool
+pausedStepWalk.item.trigger.Event.countered_to	string
 pausedStepWalk.item.trigger.Event.crime_committed	bool
 pausedStepWalk.item.trigger.Event.damage_cause	string
 pausedStepWalk.item.trigger.Event.damage_not_life_loss	number:int
@@ -72016,6 +72066,7 @@ pendingChoices[].asked.trigger.Event.colors[]	string
 pendingChoices[].asked.trigger.Event.combat	bool
 pendingChoices[].asked.trigger.Event.combat_step	string
 pendingChoices[].asked.trigger.Event.converted	bool
+pendingChoices[].asked.trigger.Event.countered_to	string
 pendingChoices[].asked.trigger.Event.crime_committed	bool
 pendingChoices[].asked.trigger.Event.damage_cause	string
 pendingChoices[].asked.trigger.Event.damage_not_life_loss	number:int
@@ -74781,6 +74832,7 @@ pendingChoices[].attackSplit.tail.asked.trigger.Event.colors[]	string
 pendingChoices[].attackSplit.tail.asked.trigger.Event.combat	bool
 pendingChoices[].attackSplit.tail.asked.trigger.Event.combat_step	string
 pendingChoices[].attackSplit.tail.asked.trigger.Event.converted	bool
+pendingChoices[].attackSplit.tail.asked.trigger.Event.countered_to	string
 pendingChoices[].attackSplit.tail.asked.trigger.Event.crime_committed	bool
 pendingChoices[].attackSplit.tail.asked.trigger.Event.damage_cause	string
 pendingChoices[].attackSplit.tail.asked.trigger.Event.damage_not_life_loss	number:int
@@ -77056,6 +77108,7 @@ pendingChoices[].copyWalk.item.trigger.Event.colors[]	string
 pendingChoices[].copyWalk.item.trigger.Event.combat	bool
 pendingChoices[].copyWalk.item.trigger.Event.combat_step	string
 pendingChoices[].copyWalk.item.trigger.Event.converted	bool
+pendingChoices[].copyWalk.item.trigger.Event.countered_to	string
 pendingChoices[].copyWalk.item.trigger.Event.crime_committed	bool
 pendingChoices[].copyWalk.item.trigger.Event.damage_cause	string
 pendingChoices[].copyWalk.item.trigger.Event.damage_not_life_loss	number:int
@@ -78962,6 +79015,7 @@ pendingChoices[].diceRoll.coin.asked.trigger.Event.colors[]	string
 pendingChoices[].diceRoll.coin.asked.trigger.Event.combat	bool
 pendingChoices[].diceRoll.coin.asked.trigger.Event.combat_step	string
 pendingChoices[].diceRoll.coin.asked.trigger.Event.converted	bool
+pendingChoices[].diceRoll.coin.asked.trigger.Event.countered_to	string
 pendingChoices[].diceRoll.coin.asked.trigger.Event.crime_committed	bool
 pendingChoices[].diceRoll.coin.asked.trigger.Event.damage_cause	string
 pendingChoices[].diceRoll.coin.asked.trigger.Event.damage_not_life_loss	number:int
@@ -79205,6 +79259,7 @@ pendingChoices[].diceRoll.coin.then.asked.trigger.Event.colors[]	string
 pendingChoices[].diceRoll.coin.then.asked.trigger.Event.combat	bool
 pendingChoices[].diceRoll.coin.then.asked.trigger.Event.combat_step	string
 pendingChoices[].diceRoll.coin.then.asked.trigger.Event.converted	bool
+pendingChoices[].diceRoll.coin.then.asked.trigger.Event.countered_to	string
 pendingChoices[].diceRoll.coin.then.asked.trigger.Event.crime_committed	bool
 pendingChoices[].diceRoll.coin.then.asked.trigger.Event.damage_cause	string
 pendingChoices[].diceRoll.coin.then.asked.trigger.Event.damage_not_life_loss	number:int
@@ -80090,6 +80145,7 @@ pendingChoices[].diceRoll.resumeCoin.asked.trigger.Event.colors[]	string
 pendingChoices[].diceRoll.resumeCoin.asked.trigger.Event.combat	bool
 pendingChoices[].diceRoll.resumeCoin.asked.trigger.Event.combat_step	string
 pendingChoices[].diceRoll.resumeCoin.asked.trigger.Event.converted	bool
+pendingChoices[].diceRoll.resumeCoin.asked.trigger.Event.countered_to	string
 pendingChoices[].diceRoll.resumeCoin.asked.trigger.Event.crime_committed	bool
 pendingChoices[].diceRoll.resumeCoin.asked.trigger.Event.damage_cause	string
 pendingChoices[].diceRoll.resumeCoin.asked.trigger.Event.damage_not_life_loss	number:int
@@ -80333,6 +80389,7 @@ pendingChoices[].diceRoll.resumeCoin.then.asked.trigger.Event.colors[]	string
 pendingChoices[].diceRoll.resumeCoin.then.asked.trigger.Event.combat	bool
 pendingChoices[].diceRoll.resumeCoin.then.asked.trigger.Event.combat_step	string
 pendingChoices[].diceRoll.resumeCoin.then.asked.trigger.Event.converted	bool
+pendingChoices[].diceRoll.resumeCoin.then.asked.trigger.Event.countered_to	string
 pendingChoices[].diceRoll.resumeCoin.then.asked.trigger.Event.crime_committed	bool
 pendingChoices[].diceRoll.resumeCoin.then.asked.trigger.Event.damage_cause	string
 pendingChoices[].diceRoll.resumeCoin.then.asked.trigger.Event.damage_not_life_loss	number:int
@@ -81204,6 +81261,7 @@ pendingChoices[].diceRoll.then.asked.trigger.Event.colors[]	string
 pendingChoices[].diceRoll.then.asked.trigger.Event.combat	bool
 pendingChoices[].diceRoll.then.asked.trigger.Event.combat_step	string
 pendingChoices[].diceRoll.then.asked.trigger.Event.converted	bool
+pendingChoices[].diceRoll.then.asked.trigger.Event.countered_to	string
 pendingChoices[].diceRoll.then.asked.trigger.Event.crime_committed	bool
 pendingChoices[].diceRoll.then.asked.trigger.Event.damage_cause	string
 pendingChoices[].diceRoll.then.asked.trigger.Event.damage_not_life_loss	number:int
@@ -82928,6 +82986,7 @@ pendingChoices[].divideShield.walk.each.asked.trigger.Event.colors[]	string
 pendingChoices[].divideShield.walk.each.asked.trigger.Event.combat	bool
 pendingChoices[].divideShield.walk.each.asked.trigger.Event.combat_step	string
 pendingChoices[].divideShield.walk.each.asked.trigger.Event.converted	bool
+pendingChoices[].divideShield.walk.each.asked.trigger.Event.countered_to	string
 pendingChoices[].divideShield.walk.each.asked.trigger.Event.crime_committed	bool
 pendingChoices[].divideShield.walk.each.asked.trigger.Event.damage_cause	string
 pendingChoices[].divideShield.walk.each.asked.trigger.Event.damage_not_life_loss	number:int
@@ -83787,6 +83846,7 @@ pendingChoices[].divideShield.walk.then.asked.trigger.Event.colors[]	string
 pendingChoices[].divideShield.walk.then.asked.trigger.Event.combat	bool
 pendingChoices[].divideShield.walk.then.asked.trigger.Event.combat_step	string
 pendingChoices[].divideShield.walk.then.asked.trigger.Event.converted	bool
+pendingChoices[].divideShield.walk.then.asked.trigger.Event.countered_to	string
 pendingChoices[].divideShield.walk.then.asked.trigger.Event.crime_committed	bool
 pendingChoices[].divideShield.walk.then.asked.trigger.Event.damage_cause	string
 pendingChoices[].divideShield.walk.then.asked.trigger.Event.damage_not_life_loss	number:int
@@ -84653,6 +84713,7 @@ pendingChoices[].libraryOrder.then.asked.trigger.Event.colors[]	string
 pendingChoices[].libraryOrder.then.asked.trigger.Event.combat	bool
 pendingChoices[].libraryOrder.then.asked.trigger.Event.combat_step	string
 pendingChoices[].libraryOrder.then.asked.trigger.Event.converted	bool
+pendingChoices[].libraryOrder.then.asked.trigger.Event.countered_to	string
 pendingChoices[].libraryOrder.then.asked.trigger.Event.crime_committed	bool
 pendingChoices[].libraryOrder.then.asked.trigger.Event.damage_cause	string
 pendingChoices[].libraryOrder.then.asked.trigger.Event.damage_not_life_loss	number:int
@@ -85582,6 +85643,7 @@ pendingChoices[].nameThen.asked.trigger.Event.colors[]	string
 pendingChoices[].nameThen.asked.trigger.Event.combat	bool
 pendingChoices[].nameThen.asked.trigger.Event.combat_step	string
 pendingChoices[].nameThen.asked.trigger.Event.converted	bool
+pendingChoices[].nameThen.asked.trigger.Event.countered_to	string
 pendingChoices[].nameThen.asked.trigger.Event.crime_committed	bool
 pendingChoices[].nameThen.asked.trigger.Event.damage_cause	string
 pendingChoices[].nameThen.asked.trigger.Event.damage_not_life_loss	number:int
@@ -86453,6 +86515,7 @@ pendingChoices[].ordered.asked.trigger.Event.colors[]	string
 pendingChoices[].ordered.asked.trigger.Event.combat	bool
 pendingChoices[].ordered.asked.trigger.Event.combat_step	string
 pendingChoices[].ordered.asked.trigger.Event.converted	bool
+pendingChoices[].ordered.asked.trigger.Event.countered_to	string
 pendingChoices[].ordered.asked.trigger.Event.crime_committed	bool
 pendingChoices[].ordered.asked.trigger.Event.damage_cause	string
 pendingChoices[].ordered.asked.trigger.Event.damage_not_life_loss	number:int
@@ -87067,6 +87130,7 @@ pendingChoices[].pickTail.asked.trigger.Event.colors[]	string
 pendingChoices[].pickTail.asked.trigger.Event.combat	bool
 pendingChoices[].pickTail.asked.trigger.Event.combat_step	string
 pendingChoices[].pickTail.asked.trigger.Event.converted	bool
+pendingChoices[].pickTail.asked.trigger.Event.countered_to	string
 pendingChoices[].pickTail.asked.trigger.Event.crime_committed	bool
 pendingChoices[].pickTail.asked.trigger.Event.damage_cause	string
 pendingChoices[].pickTail.asked.trigger.Event.damage_not_life_loss	number:int
@@ -87980,6 +88044,7 @@ pendingChoices[].replacementResume.event.counterTail.then.asked.trigger.Event.co
 pendingChoices[].replacementResume.event.counterTail.then.asked.trigger.Event.combat	bool
 pendingChoices[].replacementResume.event.counterTail.then.asked.trigger.Event.combat_step	string
 pendingChoices[].replacementResume.event.counterTail.then.asked.trigger.Event.converted	bool
+pendingChoices[].replacementResume.event.counterTail.then.asked.trigger.Event.countered_to	string
 pendingChoices[].replacementResume.event.counterTail.then.asked.trigger.Event.crime_committed	bool
 pendingChoices[].replacementResume.event.counterTail.then.asked.trigger.Event.damage_cause	string
 pendingChoices[].replacementResume.event.counterTail.then.asked.trigger.Event.damage_not_life_loss	number:int
@@ -88848,6 +88913,7 @@ pendingChoices[].replacementResume.event.damageTail.each.each.asked.trigger.Even
 pendingChoices[].replacementResume.event.damageTail.each.each.asked.trigger.Event.combat	bool
 pendingChoices[].replacementResume.event.damageTail.each.each.asked.trigger.Event.combat_step	string
 pendingChoices[].replacementResume.event.damageTail.each.each.asked.trigger.Event.converted	bool
+pendingChoices[].replacementResume.event.damageTail.each.each.asked.trigger.Event.countered_to	string
 pendingChoices[].replacementResume.event.damageTail.each.each.asked.trigger.Event.crime_committed	bool
 pendingChoices[].replacementResume.event.damageTail.each.each.asked.trigger.Event.damage_cause	string
 pendingChoices[].replacementResume.event.damageTail.each.each.asked.trigger.Event.damage_not_life_loss	number:int
@@ -89707,6 +89773,7 @@ pendingChoices[].replacementResume.event.damageTail.each.then.asked.trigger.Even
 pendingChoices[].replacementResume.event.damageTail.each.then.asked.trigger.Event.combat	bool
 pendingChoices[].replacementResume.event.damageTail.each.then.asked.trigger.Event.combat_step	string
 pendingChoices[].replacementResume.event.damageTail.each.then.asked.trigger.Event.converted	bool
+pendingChoices[].replacementResume.event.damageTail.each.then.asked.trigger.Event.countered_to	string
 pendingChoices[].replacementResume.event.damageTail.each.then.asked.trigger.Event.crime_committed	bool
 pendingChoices[].replacementResume.event.damageTail.each.then.asked.trigger.Event.damage_cause	string
 pendingChoices[].replacementResume.event.damageTail.each.then.asked.trigger.Event.damage_not_life_loss	number:int
@@ -90980,6 +91047,7 @@ pendingChoices[].replacementResume.event.damageTail.then.asked.trigger.Event.col
 pendingChoices[].replacementResume.event.damageTail.then.asked.trigger.Event.combat	bool
 pendingChoices[].replacementResume.event.damageTail.then.asked.trigger.Event.combat_step	string
 pendingChoices[].replacementResume.event.damageTail.then.asked.trigger.Event.converted	bool
+pendingChoices[].replacementResume.event.damageTail.then.asked.trigger.Event.countered_to	string
 pendingChoices[].replacementResume.event.damageTail.then.asked.trigger.Event.crime_committed	bool
 pendingChoices[].replacementResume.event.damageTail.then.asked.trigger.Event.damage_cause	string
 pendingChoices[].replacementResume.event.damageTail.then.asked.trigger.Event.damage_not_life_loss	number:int
@@ -92023,6 +92091,7 @@ pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.asked
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.asked.trigger.Event.combat	bool
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.asked.trigger.Event.combat_step	string
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.asked.trigger.Event.converted	bool
+pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.asked.trigger.Event.countered_to	string
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.asked.trigger.Event.crime_committed	bool
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.asked.trigger.Event.damage_cause	string
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.asked.trigger.Event.damage_not_life_loss	number:int
@@ -92977,6 +93046,7 @@ pendingChoices[].replacementResume.event.entryTail.batch.then.asked.trigger.Even
 pendingChoices[].replacementResume.event.entryTail.batch.then.asked.trigger.Event.combat	bool
 pendingChoices[].replacementResume.event.entryTail.batch.then.asked.trigger.Event.combat_step	string
 pendingChoices[].replacementResume.event.entryTail.batch.then.asked.trigger.Event.converted	bool
+pendingChoices[].replacementResume.event.entryTail.batch.then.asked.trigger.Event.countered_to	string
 pendingChoices[].replacementResume.event.entryTail.batch.then.asked.trigger.Event.crime_committed	bool
 pendingChoices[].replacementResume.event.entryTail.batch.then.asked.trigger.Event.damage_cause	string
 pendingChoices[].replacementResume.event.entryTail.batch.then.asked.trigger.Event.damage_not_life_loss	number:int
@@ -93836,6 +93906,7 @@ pendingChoices[].replacementResume.event.entryTail.keyed.asked.trigger.Event.col
 pendingChoices[].replacementResume.event.entryTail.keyed.asked.trigger.Event.combat	bool
 pendingChoices[].replacementResume.event.entryTail.keyed.asked.trigger.Event.combat_step	string
 pendingChoices[].replacementResume.event.entryTail.keyed.asked.trigger.Event.converted	bool
+pendingChoices[].replacementResume.event.entryTail.keyed.asked.trigger.Event.countered_to	string
 pendingChoices[].replacementResume.event.entryTail.keyed.asked.trigger.Event.crime_committed	bool
 pendingChoices[].replacementResume.event.entryTail.keyed.asked.trigger.Event.damage_cause	string
 pendingChoices[].replacementResume.event.entryTail.keyed.asked.trigger.Event.damage_not_life_loss	number:int
@@ -94733,6 +94804,7 @@ pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.asked.tr
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.asked.trigger.Event.combat	bool
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.asked.trigger.Event.combat_step	string
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.asked.trigger.Event.converted	bool
+pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.asked.trigger.Event.countered_to	string
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.asked.trigger.Event.crime_committed	bool
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.asked.trigger.Event.damage_cause	string
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.asked.trigger.Event.damage_not_life_loss	number:int
@@ -95614,6 +95686,7 @@ pendingChoices[].replacementResume.event.entryTail.tokens.then.asked.trigger.Eve
 pendingChoices[].replacementResume.event.entryTail.tokens.then.asked.trigger.Event.combat	bool
 pendingChoices[].replacementResume.event.entryTail.tokens.then.asked.trigger.Event.combat_step	string
 pendingChoices[].replacementResume.event.entryTail.tokens.then.asked.trigger.Event.converted	bool
+pendingChoices[].replacementResume.event.entryTail.tokens.then.asked.trigger.Event.countered_to	string
 pendingChoices[].replacementResume.event.entryTail.tokens.then.asked.trigger.Event.crime_committed	bool
 pendingChoices[].replacementResume.event.entryTail.tokens.then.asked.trigger.Event.damage_cause	string
 pendingChoices[].replacementResume.event.entryTail.tokens.then.asked.trigger.Event.damage_not_life_loss	number:int
@@ -97662,6 +97735,7 @@ pendingChoices[].replacementResume.event.keywordActionTail.then.asked.trigger.Ev
 pendingChoices[].replacementResume.event.keywordActionTail.then.asked.trigger.Event.combat	bool
 pendingChoices[].replacementResume.event.keywordActionTail.then.asked.trigger.Event.combat_step	string
 pendingChoices[].replacementResume.event.keywordActionTail.then.asked.trigger.Event.converted	bool
+pendingChoices[].replacementResume.event.keywordActionTail.then.asked.trigger.Event.countered_to	string
 pendingChoices[].replacementResume.event.keywordActionTail.then.asked.trigger.Event.crime_committed	bool
 pendingChoices[].replacementResume.event.keywordActionTail.then.asked.trigger.Event.damage_cause	string
 pendingChoices[].replacementResume.event.keywordActionTail.then.asked.trigger.Event.damage_not_life_loss	number:int
@@ -98550,6 +98624,7 @@ pendingChoices[].replacementResume.event.lifeTail.each.then.asked.trigger.Event.
 pendingChoices[].replacementResume.event.lifeTail.each.then.asked.trigger.Event.combat	bool
 pendingChoices[].replacementResume.event.lifeTail.each.then.asked.trigger.Event.combat_step	string
 pendingChoices[].replacementResume.event.lifeTail.each.then.asked.trigger.Event.converted	bool
+pendingChoices[].replacementResume.event.lifeTail.each.then.asked.trigger.Event.countered_to	string
 pendingChoices[].replacementResume.event.lifeTail.each.then.asked.trigger.Event.crime_committed	bool
 pendingChoices[].replacementResume.event.lifeTail.each.then.asked.trigger.Event.damage_cause	string
 pendingChoices[].replacementResume.event.lifeTail.each.then.asked.trigger.Event.damage_not_life_loss	number:int
@@ -99412,6 +99487,7 @@ pendingChoices[].replacementResume.event.lifeTail.then.asked.trigger.Event.color
 pendingChoices[].replacementResume.event.lifeTail.then.asked.trigger.Event.combat	bool
 pendingChoices[].replacementResume.event.lifeTail.then.asked.trigger.Event.combat_step	string
 pendingChoices[].replacementResume.event.lifeTail.then.asked.trigger.Event.converted	bool
+pendingChoices[].replacementResume.event.lifeTail.then.asked.trigger.Event.countered_to	string
 pendingChoices[].replacementResume.event.lifeTail.then.asked.trigger.Event.crime_committed	bool
 pendingChoices[].replacementResume.event.lifeTail.then.asked.trigger.Event.damage_cause	string
 pendingChoices[].replacementResume.event.lifeTail.then.asked.trigger.Event.damage_not_life_loss	number:int
@@ -102572,6 +102648,7 @@ pendingChoices[].replacementResume.event.millTail.run.then.asked.trigger.Event.c
 pendingChoices[].replacementResume.event.millTail.run.then.asked.trigger.Event.combat	bool
 pendingChoices[].replacementResume.event.millTail.run.then.asked.trigger.Event.combat_step	string
 pendingChoices[].replacementResume.event.millTail.run.then.asked.trigger.Event.converted	bool
+pendingChoices[].replacementResume.event.millTail.run.then.asked.trigger.Event.countered_to	string
 pendingChoices[].replacementResume.event.millTail.run.then.asked.trigger.Event.crime_committed	bool
 pendingChoices[].replacementResume.event.millTail.run.then.asked.trigger.Event.damage_cause	string
 pendingChoices[].replacementResume.event.millTail.run.then.asked.trigger.Event.damage_not_life_loss	number:int
@@ -103429,6 +103506,7 @@ pendingChoices[].replacementResume.event.millTail.then.asked.trigger.Event.color
 pendingChoices[].replacementResume.event.millTail.then.asked.trigger.Event.combat	bool
 pendingChoices[].replacementResume.event.millTail.then.asked.trigger.Event.combat_step	string
 pendingChoices[].replacementResume.event.millTail.then.asked.trigger.Event.converted	bool
+pendingChoices[].replacementResume.event.millTail.then.asked.trigger.Event.countered_to	string
 pendingChoices[].replacementResume.event.millTail.then.asked.trigger.Event.crime_committed	bool
 pendingChoices[].replacementResume.event.millTail.then.asked.trigger.Event.damage_cause	string
 pendingChoices[].replacementResume.event.millTail.then.asked.trigger.Event.damage_not_life_loss	number:int
@@ -104958,6 +105036,7 @@ pendingChoices[].replacementResume.event.stackItem.trigger.Event.colors[]	string
 pendingChoices[].replacementResume.event.stackItem.trigger.Event.combat	bool
 pendingChoices[].replacementResume.event.stackItem.trigger.Event.combat_step	string
 pendingChoices[].replacementResume.event.stackItem.trigger.Event.converted	bool
+pendingChoices[].replacementResume.event.stackItem.trigger.Event.countered_to	string
 pendingChoices[].replacementResume.event.stackItem.trigger.Event.crime_committed	bool
 pendingChoices[].replacementResume.event.stackItem.trigger.Event.damage_cause	string
 pendingChoices[].replacementResume.event.stackItem.trigger.Event.damage_not_life_loss	number:int
@@ -106354,6 +106433,7 @@ pendingChoices[].replacementResume.event.tokenTail.then.asked.trigger.Event.colo
 pendingChoices[].replacementResume.event.tokenTail.then.asked.trigger.Event.combat	bool
 pendingChoices[].replacementResume.event.tokenTail.then.asked.trigger.Event.combat_step	string
 pendingChoices[].replacementResume.event.tokenTail.then.asked.trigger.Event.converted	bool
+pendingChoices[].replacementResume.event.tokenTail.then.asked.trigger.Event.countered_to	string
 pendingChoices[].replacementResume.event.tokenTail.then.asked.trigger.Event.crime_committed	bool
 pendingChoices[].replacementResume.event.tokenTail.then.asked.trigger.Event.damage_cause	string
 pendingChoices[].replacementResume.event.tokenTail.then.asked.trigger.Event.damage_not_life_loss	number:int
@@ -110690,6 +110770,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.asked.tri
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.combat	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.combat_step	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.converted	bool
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.countered_to	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.crime_committed	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.damage_cause	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.damage_not_life_loss	number:int
@@ -111587,6 +111668,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.ask
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.combat	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.combat_step	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.converted	bool
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.countered_to	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.crime_committed	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.damage_cause	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.damage_not_life_loss	number:int
@@ -112444,6 +112526,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.asked.trigger.
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.asked.trigger.Event.combat	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.asked.trigger.Event.combat_step	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.asked.trigger.Event.converted	bool
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.asked.trigger.Event.countered_to	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.asked.trigger.Event.crime_committed	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.asked.trigger.Event.damage_cause	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.asked.trigger.Event.damage_not_life_loss	number:int
@@ -113321,6 +113404,7 @@ pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.asked.trigge
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.asked.trigger.Event.combat	bool
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.asked.trigger.Event.combat_step	string
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.asked.trigger.Event.converted	bool
+pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.asked.trigger.Event.countered_to	string
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.asked.trigger.Event.crime_committed	bool
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.asked.trigger.Event.damage_cause	string
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.asked.trigger.Event.damage_not_life_loss	number:int
@@ -114302,6 +114386,7 @@ pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.asked.trigg
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.asked.trigger.Event.combat	bool
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.asked.trigger.Event.combat_step	string
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.asked.trigger.Event.converted	bool
+pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.asked.trigger.Event.countered_to	string
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.asked.trigger.Event.crime_committed	bool
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.asked.trigger.Event.damage_cause	string
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.asked.trigger.Event.damage_not_life_loss	number:int
@@ -116341,6 +116426,7 @@ pendingChoices[].scryThen.asked.trigger.Event.colors[]	string
 pendingChoices[].scryThen.asked.trigger.Event.combat	bool
 pendingChoices[].scryThen.asked.trigger.Event.combat_step	string
 pendingChoices[].scryThen.asked.trigger.Event.converted	bool
+pendingChoices[].scryThen.asked.trigger.Event.countered_to	string
 pendingChoices[].scryThen.asked.trigger.Event.crime_committed	bool
 pendingChoices[].scryThen.asked.trigger.Event.damage_cause	string
 pendingChoices[].scryThen.asked.trigger.Event.damage_not_life_loss	number:int
@@ -117257,6 +117343,7 @@ pendingChoices[].searchPrompt.spec.thenTail.asked.trigger.Event.colors[]	string
 pendingChoices[].searchPrompt.spec.thenTail.asked.trigger.Event.combat	bool
 pendingChoices[].searchPrompt.spec.thenTail.asked.trigger.Event.combat_step	string
 pendingChoices[].searchPrompt.spec.thenTail.asked.trigger.Event.converted	bool
+pendingChoices[].searchPrompt.spec.thenTail.asked.trigger.Event.countered_to	string
 pendingChoices[].searchPrompt.spec.thenTail.asked.trigger.Event.crime_committed	bool
 pendingChoices[].searchPrompt.spec.thenTail.asked.trigger.Event.damage_cause	string
 pendingChoices[].searchPrompt.spec.thenTail.asked.trigger.Event.damage_not_life_loss	number:int
@@ -120069,6 +120156,7 @@ pendingChoices[].targetWalk.frame.trigger.Event.colors[]	string
 pendingChoices[].targetWalk.frame.trigger.Event.combat	bool
 pendingChoices[].targetWalk.frame.trigger.Event.combat_step	string
 pendingChoices[].targetWalk.frame.trigger.Event.converted	bool
+pendingChoices[].targetWalk.frame.trigger.Event.countered_to	string
 pendingChoices[].targetWalk.frame.trigger.Event.crime_committed	bool
 pendingChoices[].targetWalk.frame.trigger.Event.damage_cause	string
 pendingChoices[].targetWalk.frame.trigger.Event.damage_not_life_loss	number:int
@@ -121853,6 +121941,7 @@ pendingChoices[].triggerExtra.trigger.Event.colors[]	string
 pendingChoices[].triggerExtra.trigger.Event.combat	bool
 pendingChoices[].triggerExtra.trigger.Event.combat_step	string
 pendingChoices[].triggerExtra.trigger.Event.converted	bool
+pendingChoices[].triggerExtra.trigger.Event.countered_to	string
 pendingChoices[].triggerExtra.trigger.Event.crime_committed	bool
 pendingChoices[].triggerExtra.trigger.Event.damage_cause	string
 pendingChoices[].triggerExtra.trigger.Event.damage_not_life_loss	number:int
@@ -123624,6 +123713,7 @@ pendingChoices[].triggerFrame.trigger.Event.colors[]	string
 pendingChoices[].triggerFrame.trigger.Event.combat	bool
 pendingChoices[].triggerFrame.trigger.Event.combat_step	string
 pendingChoices[].triggerFrame.trigger.Event.converted	bool
+pendingChoices[].triggerFrame.trigger.Event.countered_to	string
 pendingChoices[].triggerFrame.trigger.Event.crime_committed	bool
 pendingChoices[].triggerFrame.trigger.Event.damage_cause	string
 pendingChoices[].triggerFrame.trigger.Event.damage_not_life_loss	number:int
@@ -124095,6 +124185,7 @@ pendingTriggers[].trigger.Event.colors[]	string
 pendingTriggers[].trigger.Event.combat	bool
 pendingTriggers[].trigger.Event.combat_step	string
 pendingTriggers[].trigger.Event.converted	bool
+pendingTriggers[].trigger.Event.countered_to	string
 pendingTriggers[].trigger.Event.crime_committed	bool
 pendingTriggers[].trigger.Event.damage_cause	string
 pendingTriggers[].trigger.Event.damage_not_life_loss	number:int
@@ -128168,6 +128259,7 @@ promptRuns[].asked.trigger.Event.colors[]	string
 promptRuns[].asked.trigger.Event.combat	bool
 promptRuns[].asked.trigger.Event.combat_step	string
 promptRuns[].asked.trigger.Event.converted	bool
+promptRuns[].asked.trigger.Event.countered_to	string
 promptRuns[].asked.trigger.Event.crime_committed	bool
 promptRuns[].asked.trigger.Event.damage_cause	string
 promptRuns[].asked.trigger.Event.damage_not_life_loss	number:int
@@ -129796,6 +129888,7 @@ resolving.item.trigger.Event.colors[]	string
 resolving.item.trigger.Event.combat	bool
 resolving.item.trigger.Event.combat_step	string
 resolving.item.trigger.Event.converted	bool
+resolving.item.trigger.Event.countered_to	string
 resolving.item.trigger.Event.crime_committed	bool
 resolving.item.trigger.Event.damage_cause	string
 resolving.item.trigger.Event.damage_not_life_loss	number:int
@@ -147701,6 +147794,7 @@ stackMeta[].trigger.Event.colors[]	string
 stackMeta[].trigger.Event.combat	bool
 stackMeta[].trigger.Event.combat_step	string
 stackMeta[].trigger.Event.converted	bool
+stackMeta[].trigger.Event.countered_to	string
 stackMeta[].trigger.Event.crime_committed	bool
 stackMeta[].trigger.Event.damage_cause	string
 stackMeta[].trigger.Event.damage_not_life_loss	number:int
@@ -147886,6 +147980,7 @@ stagedBatchTriggers[].event.colors[]	string
 stagedBatchTriggers[].event.combat	bool
 stagedBatchTriggers[].event.combat_step	string
 stagedBatchTriggers[].event.converted	bool
+stagedBatchTriggers[].event.countered_to	string
 stagedBatchTriggers[].event.crime_committed	bool
 stagedBatchTriggers[].event.damage_cause	string
 stagedBatchTriggers[].event.damage_not_life_loss	number:int

@@ -997,10 +997,16 @@ func (g *Game) executeZoneRouteLocked(ev *ReplacementEvent) (err error) {
 	// move that emitted its own kind AND a zone move.
 	switch {
 	case r.Countered:
+		// #10207: where the countered card really went, so the log can
+		// say so when it was not the graveyard (a signature spell or an
+		// Oathbreaker sent home by rule 906.10, a flashback spell
+		// exiled, Hinder's library). Watchers keep reading the card's
+		// zone, as they did before the event carried one.
 		out := Event{
-			Kind:   EventCounterSpell,
-			Target: ev.CardID,
-			CardID: ev.CardID,
+			Kind:        EventCounterSpell,
+			Target:      ev.CardID,
+			CardID:      ev.CardID,
+			CounteredTo: dstZone.Kind,
 		}
 		r.Cause.stampCause(&out)
 		g.stampCounterSourceLocked(&out, r.Cause.Item)
