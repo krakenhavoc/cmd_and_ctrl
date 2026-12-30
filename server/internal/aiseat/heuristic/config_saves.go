@@ -22,6 +22,13 @@ type SaveConfig struct {
 	// #9987). On in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-without:ShieldReadsStackDamage`.
 	ShieldReadsStackDamage bool
+	// ShieldPricesStackLife extends ShieldReadsStackDamage to a shield
+	// whose every prevention is of damage to the bot and not combat-only
+	// (Riot Control, not Holy Day), and prices it short of lethal by the
+	// life the stack's damage takes (stack_pain.go, #10231). On in
+	// DefaultConfig; off in BaselineConfig and as
+	// `heuristic-without:ShieldPricesStackLife`.
+	ShieldPricesStackLife bool
 	// ShieldSavesCombatDeaths prices a shield spell that declares
 	// `survive`, once blockers are declared, by the bot's creatures the
 	// combat damage would kill (shield_combat_deaths.go, #8204). On in
@@ -498,6 +505,8 @@ func saveDefaults(c *SaveConfig) {
 	c.ShieldOptionValue = true // #9908
 	// #9987: and before blockers, by the stack's damage and the attack.
 	c.ShieldReadsStackDamage = true
+	// #10231: and a shield of damage to the bot, by the life it saves.
+	c.ShieldPricesStackLife = true
 	// #8204: and by the creatures combat would kill.
 	c.ShieldSavesCombatDeaths = true
 	c.SaveRowsSaveCombatDeaths = true
@@ -587,6 +596,7 @@ func saveBaseline(c *SaveConfig) {
 	c.PriceShieldSaves = false
 	c.ShieldOptionValue = false
 	c.ShieldReadsStackDamage = false
+	c.ShieldPricesStackLife = false
 	c.ShieldSavesCombatDeaths = false
 	c.SaveRowsSaveCombatDeaths = false
 	c.ShieldsTakeTeamTricks = false
