@@ -927,6 +927,17 @@ export const LABEL_SPECS = {
     owners: ["lib/teams.ts", `${BOARD}PlayerIdentity.svelte`],
     doc: "the tag on an emperor's seat at an Emperor table (CR 809.2, ADR 0250): the middle seat of a team, whose loss is the team's",
   }),
+  emperorOnPlate: dynamicLabel({
+    stem: "Emperor ",
+    match: "prefix",
+    shape: "Emperor <name>",
+    make: (name: string) => `Emperor ${name}`,
+    example: ["Di"],
+    kind: "text",
+    role: "generic",
+    owners: [`${BOARD}TeamPlate.svelte`],
+    doc: "#10198: the team's emperor on its plate at an Emperor table, beside the emperor's life: the team loses when its emperor does (CR 809.5b)",
+  }),
   generalRole: label({
     name: "General",
     kind: "text",
