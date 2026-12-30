@@ -3,6 +3,7 @@ package game
 import (
 	"fmt"
 	"slices"
+	"strings"
 
 	"github.com/google/uuid"
 )
@@ -121,24 +122,33 @@ func PhyrexianLifePlan(cost ParsedCost, pool ManaPool, ctx ManaSpendContext, n i
 	if n <= 0 {
 		return cost, 0
 	}
-	// A folded run is never Phyrexian and is marked for life only when
-	// a grant reaches a folded cost (LifeGrantedCostForEffect). Then it
-	// is struck one requirement at a time, so it is written out first;
-	// otherwise nothing below touches it and it is kept as it is.
+	cost, order := phyrexianStrikeOrder(cost, pool, ctx)
+	if len(order) == 0 {
+		return cost, 0
+	}
+	return struckCost(cost, order[:min(n, len(order))])
+}
+
+// phyrexianStrikeOrder is PhyrexianLifePlan's ranking of `cost`'s
+// life-payable symbols, by index into the returned cost's Required: pass 0
+// is the ones no token in the pool could pay, pass 1 is the rest. Inside a
+// pass the narrowest symbol goes first (lifeStrikeWidth), then printed
+// order. The first n are the ones a claim of n strikes.
+//
+// A folded run is never Phyrexian and is marked for life only when a grant
+// reaches a folded cost (LifeGrantedCostForEffect). Then it is struck one
+// requirement at a time, so it is written out first; otherwise nothing
+// touches it and it is kept as it is.
+func phyrexianStrikeOrder(cost ParsedCost, pool ManaPool, ctx ManaSpendContext) (ParsedCost, []int) {
 	if cost.folded.req.PaysWithLife() {
 		cost = cost.unfolded()
 	}
 	spendable := spendOrder(pool, ctx.narrowedBy(cost))
-	// Rank the Phyrexian symbols: pass 0 is the ones no token in the
-	// pool could pay, pass 1 is the rest. Inside a pass the narrowest
-	// symbol goes first (lifeStrikeWidth), then printed order. The marks
-	// are sized by the cost, never by n.
-	struck := make([]bool, len(cost.Required))
-	nStruck := 0
-	for pass := 0; pass < 2 && nStruck < n; pass++ {
+	var order []int
+	for pass := 0; pass < 2; pass++ {
 		var cands []int
 		for i, req := range cost.Required {
-			if !req.PaysWithLife() || struck[i] {
+			if !req.PaysWithLife() {
 				continue
 			}
 			payable := false
@@ -156,26 +166,110 @@ func PhyrexianLifePlan(cost ParsedCost, pool ManaPool, ctx ManaSpendContext, n i
 		slices.SortStableFunc(cands, func(a, b int) int {
 			return lifeStrikeWidth(cost.Required[a]) - lifeStrikeWidth(cost.Required[b])
 		})
-		for _, i := range cands {
-			if nStruck == n {
-				break
-			}
-			struck[i] = true
-			nStruck++
-		}
+		order = append(order, cands...)
 	}
-	if nStruck == 0 {
+	return cost, order
+}
+
+// struckCost is `cost` with the symbols at `struck` left out, and the life
+// they cost.
+func struckCost(cost ParsedCost, struck []int) (ParsedCost, int) {
+	if len(struck) == 0 {
 		return cost, 0
 	}
 	out := cost
 	out.Required = make([]ColorRequirement, 0, len(cost.Required))
 	for i, req := range cost.Required {
-		if struck[i] {
+		if slices.Contains(struck, i) {
 			continue
 		}
 		out.Required = append(out.Required, req)
 	}
-	return out, nStruck * PhyrexianLifePerSymbol
+	return out, len(struck) * PhyrexianLifePerSymbol
+}
+
+// maxLifeStrikes bounds how many strikes PhyrexianLifeStrikes offers.
+const maxLifeStrikes = 8
+
+// PhyrexianLifeStrikes is every cost a claim of `n` may leave (tap86,
+// #9283), PhyrexianLifePlan's first. The others differ from it only where
+// its cut falls between symbols ranked alike that are not the same symbol
+// ({B/R} and {W/B} under K'rrik: the same width, neither's colours a
+// subset of the other's), so neither strike is narrower and which is
+// payable is the board's question, not the pool's. Each is a different
+// set of symbols left, at the same life. Empty for n below 1; exactly one
+// for every printed cost, which has one kind of Phyrexian symbol.
+//
+// Pure, like PhyrexianLifePlan.
+func PhyrexianLifeStrikes(cost ParsedCost, pool ManaPool, ctx ManaSpendContext, n int) []ParsedCost {
+	if n <= 0 {
+		return nil
+	}
+	cost, order := phyrexianStrikeOrder(cost, pool, ctx)
+	if len(order) == 0 {
+		return nil
+	}
+	n = min(n, len(order))
+	first, _ := struckCost(cost, order[:n])
+	out := []ParsedCost{first}
+	if n == len(order) {
+		return out
+	}
+	// The tie at the cut: the symbols in the last struck one's pass and
+	// width, struck or not.
+	spendable := spendOrder(pool, ctx.narrowedBy(cost))
+	pass := func(i int) bool {
+		for _, tok := range spendable {
+			if cost.Required[i].Admits(pool[tok].Color) {
+				return true
+			}
+		}
+		return false
+	}
+	last := order[n-1]
+	var fixed, tie []int
+	for k, i := range order {
+		same := pass(i) == pass(last) && lifeStrikeWidth(cost.Required[i]) == lifeStrikeWidth(cost.Required[last])
+		switch {
+		case same:
+			tie = append(tie, i)
+		case k < n:
+			fixed = append(fixed, i)
+		}
+	}
+	take := n - len(fixed)
+	seen := map[string]bool{lifeStrikeKey(cost, order[:n]): true}
+	var pick func(from int, chosen []int)
+	pick = func(from int, chosen []int) {
+		if len(out) >= maxLifeStrikes {
+			return
+		}
+		if len(chosen) == take {
+			struck := append(append([]int(nil), fixed...), chosen...)
+			if k := lifeStrikeKey(cost, struck); !seen[k] {
+				seen[k] = true
+				c, _ := struckCost(cost, struck)
+				out = append(out, c)
+			}
+			return
+		}
+		for j := from; j < len(tie); j++ {
+			pick(j+1, append(chosen, tie[j]))
+		}
+	}
+	pick(0, nil)
+	return out
+}
+
+// lifeStrikeKey names the symbols a strike takes, as a sorted multiset of
+// their printed shapes, so two strikes of identical symbols count once.
+func lifeStrikeKey(cost ParsedCost, struck []int) string {
+	keys := make([]string, 0, len(struck))
+	for _, i := range struck {
+		keys = append(keys, requirementKey(cost.Required[i]))
+	}
+	slices.Sort(keys)
+	return strings.Join(keys, ",")
 }
 
 // lifeStrikeWidth is how many kinds of mana pay a life-payable symbol:
@@ -224,6 +318,15 @@ func lifeStrikeWidth(r ColorRequirement) int {
 //
 // Caller must hold g.mu.
 func (g *Game) strikePhyrexianLifeLocked(p *Player, sourceName string, cost ParsedCost, spendCtx ManaSpendContext, claimed int, paid *PaidCost) (ParsedCost, int, error) {
+	return g.strikePhyrexianLifeWithLocked(p, sourceName, cost, spendCtx, claimed, paid, nil)
+}
+
+// strikePhyrexianLifeWithLocked is strikePhyrexianLifeLocked choosing the
+// struck symbols with `plan` (tap86, #9283: the board's strike for an
+// auto-paid cast, phyrexian_strike_board.go); nil is PhyrexianLifePlan.
+//
+// Caller must hold g.mu.
+func (g *Game) strikePhyrexianLifeWithLocked(p *Player, sourceName string, cost ParsedCost, spendCtx ManaSpendContext, claimed int, paid *PaidCost, plan func(ParsedCost, int) (ParsedCost, int)) (ParsedCost, int, error) {
 	if claimed == 0 {
 		return cost, 0, nil
 	}
@@ -233,7 +336,13 @@ func (g *Game) strikePhyrexianLifeLocked(p *Player, sourceName string, cost Pars
 	if have := cost.PhyrexianSymbols(); claimed > have {
 		return cost, 0, fmt.Errorf("%w: phyrexian_life %d, but %s has %d symbol(s) payable with life (Phyrexian mana, or {B} under a life-for-mana grant)", ErrInvalidParam, claimed, sourceName, have)
 	}
-	reduced, life := PhyrexianLifePlan(cost, p.ManaPool, spendCtx, claimed)
+	var reduced ParsedCost
+	var life int
+	if plan != nil {
+		reduced, life = plan(cost, claimed)
+	} else {
+		reduced, life = PhyrexianLifePlan(cost, p.ManaPool, spendCtx, claimed)
+	}
 	// CR 119.4: a player may pay life only down to 0. Checked before
 	// anything is paid, so an over-claim rejects the announcement
 	// without costing the announcer a single point. CR 119.8 rides

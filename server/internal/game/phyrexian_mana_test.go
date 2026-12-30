@@ -465,3 +465,44 @@ func TestPhyrexianLifePlanStrikesTheNarrowestFirst(t *testing.T) {
 		}
 	}
 }
+
+// tap86 (#9283): PhyrexianLifeStrikes offers, besides PhyrexianLifePlan's
+// strike, the ones a tie at the cut allows between symbols neither of which
+// is narrower, and nothing more: none where one symbol is narrower, or where
+// the tied symbols are the same.
+func TestPhyrexianLifeStrikesAtAnIncomparableCut(t *testing.T) {
+	granted := func(c ParsedCost) ParsedCost {
+		for i := range c.Required {
+			for _, o := range c.Required[i].Options {
+				if o == "B" && !c.Required[i].Phyrexian {
+					c.Required[i].LifeGranted = true
+				}
+			}
+		}
+		return c
+	}
+	for _, tc := range []struct {
+		cost  string
+		n     int
+		wants []string
+	}{
+		{"{B/R}{W/B}", 1, []string{"{W/B}", "{B/R}"}},
+		{"{B/R}{W/B}", 2, []string{""}},
+		{"{B/G}{B}", 1, []string{"{B/G}"}},
+		{"{B/R}{B/R}", 1, []string{"{B/R}"}},
+		{"{2}{U/B}{B}{B/R}", 2, []string{"{2}{B/R}", "{2}{U/B}"}},
+		{"{1}{B/P}{B/P}", 1, []string{"{1}{B/P}"}},
+	} {
+		c, err := ParseCost(tc.cost)
+		if err != nil {
+			t.Fatalf("%s: %v", tc.cost, err)
+		}
+		var got []string
+		for _, s := range PhyrexianLifeStrikes(granted(c), ManaPool{}, ManaSpendContext{}, tc.n) {
+			got = append(got, s.String())
+		}
+		if strings.Join(got, " ") != strings.Join(tc.wants, " ") {
+			t.Errorf("%s claiming %d: strikes %q, want %q", tc.cost, tc.n, got, tc.wants)
+		}
+	}
+}
