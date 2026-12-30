@@ -613,6 +613,13 @@ Charismatic Conqueror's "they may tap that permanent. If they don't, you create
 a 1/1". A bot weighs the tap against the token. Both are omitted when the
 prompt declares none.
 
+**Counters-or-tokens hint (#10185):** fabricate's `confirm` carries
+`accept_counters: N`, the +1/+1 counters its "yes" puts on the prompt's
+`source`, and `decline_tokens: N`, the 1/1 Servos its "no" creates for the
+chooser (who is the player who asks). A bot keeps the Servos when its own
+trigger on the stack would sacrifice them for more (Angelic Aberration). Both are
+omitted when the prompt declares none.
+
 **Sacrifice hint (#9827):** a `confirm` pending choice may carry
 `accept_sacrifices: ["<instance id>", …]`, the chooser's own permanents that
 could pay its "yes", and `accept_sacrifice_count: N`, how many of them the

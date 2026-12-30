@@ -1262,6 +1262,10 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 		if v, why, ok := p.tapOfferAnswer(st, ch, cp.Apply != nil && *cp.Apply); ok {
 			return v, why
 		}
+		// #10185: fabricate's Servos for a pending payoff (fabricate_payoff.go).
+		if v, why, ok := p.fabricatePayoffAnswer(st, ch, cp.Apply != nil && *cp.Apply); ok {
+			return v, why
+		}
 		// #7175: Cemetery Tampering's "mill three cards?" (self_mill.go).
 		if v, why, ok := p.mayMillAnswer(st, ch, cp.Apply != nil && *cp.Apply); ok {
 			return v, why
