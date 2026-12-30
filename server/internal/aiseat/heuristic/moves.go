@@ -3069,6 +3069,8 @@ func (st *state) cardTargetValue(cfg Config, id string) float64 {
 		base += st.anthemLoss(cfg, c)
 		// #8402 (commander_grant.go): what a Background gives.
 		base += st.commanderGrantLoss(cfg, c)
+		// #9899 (granted_mana_removal.go): the mana rows it grants.
+		base += st.grantedManaRemoval(cfg, c)
 		// #8103 (rock_removal_turns.go): a rock's mana over the rounds left.
 		base = max(base, st.rockRemovalFloor(cfg, c))
 		// #6699 (mana_denial.go): mana its controller has nothing to
