@@ -3382,6 +3382,12 @@ type StackItemView struct {
 	// the event happened in front of the table. Absent on every other
 	// item.
 	EventDamage int `json:"event_damage,omitempty"`
+	// SacrificedPower is, on an activated item, the power the creature
+	// its cost sacrificed had as it last existed on the battlefield
+	// (CR 608.2h, #10300): the cards a pending Greater Good draws. Public:
+	// the sacrifice happened in front of the table. Absent on every other
+	// item, and when the creature's power was 0 or less.
+	SacrificedPower int `json:"sacrificed_power,omitempty"`
 
 	// ManaSpent / ColorsSpent are what paid for this spell (#761):
 	// how many mana, and the distinct COLOURS among them in WUBRG
@@ -14201,7 +14207,8 @@ func viewOfStackItemsInStackOrder(g *game.Game) []StackItemView {
 	for _, item := range abilities {
 		v := viewOfStackItem(item)
 		v.AbilityText = abilityTextOf(g, item)
-		v.CantBeCountered = cantBeCountered(item.ID) // #2014
+		v.CantBeCountered = cantBeCountered(item.ID)       // #2014
+		v.SacrificedPower = g.SacrificedPowerForView(item) // #10300
 		if id, ok := g.CounteredSpellForEffect(item); ok {
 			v.CountersSpell = id.String() // #7855
 		} else if id, ok := g.CounteredItemForEffect(item); ok {
@@ -14212,6 +14219,7 @@ func viewOfStackItemsInStackOrder(g *game.Game) []StackItemView {
 	if held != nil && !seen[held.ID] && g.StackMeta[held.ID] == nil {
 		v := viewOfStackItem(held)
 		v.AbilityText = abilityTextOf(g, held)
+		v.SacrificedPower = g.SacrificedPowerForView(held) // #10300
 		entries = append(entries, entry{held.Seq, v})
 	}
 	sort.SliceStable(entries, func(i, j int) bool { return entries[i].seq < entries[j].seq })
