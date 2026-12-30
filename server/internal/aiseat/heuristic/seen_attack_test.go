@@ -66,6 +66,23 @@ func seenAttackTable(t *testing.T, life, plains, tapped int, giantIn bool, hand 
 		attackMove(t, 0, cardID(10), 2), attackMove(t, 0, cardID(11), 2))
 }
 
+// seenRaceTable is seenAttackTable for a two-turn race: the bot at my
+// life and seat 2's Troll a 3/3. Seat 2's 7 power then can't finish a
+// seat on 8 or more before the bot's next turn (Config.NextKillFirst,
+// #9813), and its crack-back twice, 3 + 3 past the Bear, leaves the bot
+// alive (Config.RaceSurvivesSecondCrack, #10112).
+func seenRaceTable(t *testing.T, my, life int, giantIn bool, hand ...protocol.CardView) aiseat.Input {
+	t.Helper()
+	in := seenAttackTable(t, life, 1, 0, giantIn, hand...)
+	in.View.Seats[0].Life = my
+	for i := range in.View.Battlefield.Cards {
+		if c := &in.View.Battlefield.Cards[i]; c.InstanceID == cardID(21) {
+			c.Power, c.Toughness = 3, 3
+		}
+	}
+	return in
+}
+
 func seenAttackPolicy(set func(*heuristic.Config)) *heuristic.Policy {
 	c := heuristic.DefaultConfig()
 	if set != nil {
@@ -134,38 +151,41 @@ func TestSeenBoltTakesOnlyWhatItKills(t *testing.T) {
 
 // The race counts no damage this turn into a seen Holy Day: at 9 life the
 // Giant's "6 now + 8 next" race is gone, since 8 next turn alone is short.
-// At 7 it races on "0 now + 8 next".
+// At 8 it races on "0 now + 8 next", where without the read it is the
+// "8 now" swing the fog prevents.
 func TestRaceReadsASeenFog(t *testing.T) {
 	for _, tc := range []struct {
-		name   string
-		life   int
-		known  bool
-		onRace string // the race Reason wanted with the switch on; "" none
+		name    string
+		life    int
+		known   bool
+		onRace  string // the race Reason wanted with the switch on; "" none
+		offRace string
 	}{
-		{"seen Holy Day, 9 life", 9, true, ""},
-		{"seen Holy Day, 7 life", 7, true, "0 now + 8 next"},
-		{"Holy Day not seen, 9 life", 9, false, "6 now + 8 next"},
+		{"seen Holy Day, 9 life", 9, true, "", "6 now + 8 next"},
+		{"seen Holy Day, 8 life", 8, true, "0 now + 8 next", "8 now + 0 next"},
+		{"Holy Day not seen, 9 life", 9, false, "6 now + 8 next", "6 now + 8 next"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			in := seenAttackTable(t, tc.life, 1, 0, false, holyDay(cardID(40), 1, tc.known))
+			in := seenRaceTable(t, 9, tc.life, false, holyDay(cardID(40), 1, tc.known))
 			on := decide(t, seenAttackPolicy(nil), in)
 			race := strings.Contains(on.Reason, "two-turn race")
 			if tc.onRace == "" && race || tc.onRace != "" && !strings.Contains(on.Reason, tc.onRace) {
 				t.Errorf("on: chose %q (%s), want race %q", chose(t, in, on), on.Reason, tc.onRace)
 			}
 			off := decide(t, seenAttackPolicy(func(c *heuristic.Config) { c.RaceReadsSeenFog = false }), in)
-			if !strings.Contains(off.Reason, "6 now + 8 next") {
-				t.Errorf("off: chose %q (%s), want the 6 now + 8 next race", chose(t, in, off), off.Reason)
+			if !strings.Contains(off.Reason, tc.offRace) {
+				t.Errorf("off: chose %q (%s), want race %q", chose(t, in, off), off.Reason, tc.offRace)
 			}
 		})
 	}
 }
 
 // #9967: the race, attrition and the wide swing read the seen Swords too.
-// With the Giant declared at seat 1 (9 life) and the bot at 9, the Bear
+// With the Giant declared at seat 1 (9 life) and the bot at 15, the Bear
 // stays home rather than join an "8 now + 8 next" race the Swords takes
-// the Giant out of. Before the Giant is declared, at 7 life, there is no
-// "6 now + 8 next" race on it. With the Swords unseen both settings race.
+// the Giant out of. Before the Giant is declared, with the bot at 9,
+// there is no "6 now + 8 next" race on it. With the Swords unseen both
+// settings race.
 func TestAttackPlansReadSeenRemoval(t *testing.T) {
 	const giant = "Attack Seat1 with " + "10000000-0000-0000-0000-000000000010"
 	for _, tc := range []struct {
@@ -175,13 +195,12 @@ func TestAttackPlansReadSeenRemoval(t *testing.T) {
 		known    bool
 		on, off  string // "" is the pass
 	}{
-		{"seen Swords, Giant declared", 9, 9, true, true, "", bearAtSeat1},
-		{"seen Swords, first declaration", 8, 7, false, true, "", giant},
-		{"Swords not seen, Giant declared", 9, 9, true, false, bearAtSeat1, bearAtSeat1},
+		{"seen Swords, Giant declared", 15, 9, true, true, "", bearAtSeat1},
+		{"seen Swords, first declaration", 9, 9, false, true, "", giant},
+		{"Swords not seen, Giant declared", 15, 9, true, false, bearAtSeat1, bearAtSeat1},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			in := seenAttackTable(t, tc.life, 1, 0, tc.giantIn, swords(cardID(40), 1, tc.known))
-			in.View.Seats[0].Life = tc.my
+			in := seenRaceTable(t, tc.my, tc.life, tc.giantIn, swords(cardID(40), 1, tc.known))
 			on := decide(t, seenAttackPolicy(nil), in)
 			if got := chose(t, in, on); !matches(got, tc.on) {
 				t.Errorf("on: chose %q (%s), want %q", got, on.Reason, orPass(tc.on))
