@@ -309,6 +309,15 @@ type Position struct {
 	// aiseat.OwnDeckReader policy for this position alone. Empty, the
 	// policy is told no deck, as every position before it was.
 	OwnDeck []aiseat.DeckCard `json:"own_deck,omitempty"`
+	// LeadIn is the windows the same seat decided just before this one,
+	// oldest first, for a position whose answer depends on what the
+	// policy remembers from them (#10269: the heuristic's turn plan is
+	// chosen in the main-phase window and read again when its own first
+	// spell is on the stack). Run asks the policy each of them first,
+	// alone and in order, and grades only Input; what it answers to a
+	// lead-in is not graded. Empty, the position starts a fresh memory,
+	// as every position before it did.
+	LeadIn []aiseat.Input `json:"lead_in,omitempty"`
 
 	// accept and reject are the derived indices — computed at Load
 	// by matching, never stored. Path is where the file came from.
@@ -433,6 +442,14 @@ func (p *Position) prepare() error {
 	}
 	if len(p.Input.Moves) == 0 {
 		return fmt.Errorf("suite: position %q (%s): the frozen input has no legal moves", where, p.path)
+	}
+	for i, in := range p.LeadIn {
+		if len(in.Moves) == 0 {
+			return fmt.Errorf("suite: position %q (%s): lead-in %d has no legal moves", where, p.path, i)
+		}
+		if in.Seat != p.Input.Seat {
+			return fmt.Errorf("suite: position %q (%s): lead-in %d is seat %s's window, not the position's seat %s", where, p.path, i, in.Seat, p.Input.Seat)
+		}
 	}
 	accept, err := p.resolve(p.Expected.Accept, "accept")
 	if err != nil {
@@ -610,6 +627,7 @@ type envelope struct {
 	Expected  Expected          `json:"expected"`
 	AtCapture AtCapture         `json:"at_capture"`
 	OwnDeck   []aiseat.DeckCard `json:"own_deck,omitempty"`
+	LeadIn    json.RawMessage   `json:"lead_in,omitempty"`
 }
 
 // inputSentinel stands in for the compact input while the envelope is
@@ -617,11 +635,22 @@ type envelope struct {
 // any move label or card name can be.
 const inputSentinel = `"@@suite-input@@"`
 
+// leadInSentinel does the same for the lead-in windows, which are board
+// views too: they are written on one compact line after input's.
+const leadInSentinel = `"@@suite-lead-in@@"`
+
 // Marshal renders the position as its on-disk bytes.
 func (p Position) Marshal() ([]byte, error) {
 	in, err := json.Marshal(p.Input)
 	if err != nil {
 		return nil, fmt.Errorf("suite: marshal input of %s: %w", p.ID, err)
+	}
+	var leadIn, leadInBlob json.RawMessage
+	if len(p.LeadIn) > 0 {
+		if leadInBlob, err = json.Marshal(p.LeadIn); err != nil {
+			return nil, fmt.Errorf("suite: marshal lead-in of %s: %w", p.ID, err)
+		}
+		leadIn = json.RawMessage(leadInSentinel)
 	}
 	blob, err := json.MarshalIndent(envelope{
 		ID:        p.ID,
@@ -634,6 +663,7 @@ func (p Position) Marshal() ([]byte, error) {
 		Expected:  p.Expected,
 		AtCapture: p.AtCapture,
 		OwnDeck:   p.OwnDeck,
+		LeadIn:    leadIn,
 	}, "", "  ")
 	if err != nil {
 		return nil, fmt.Errorf("suite: marshal %s: %w", p.ID, err)
@@ -641,7 +671,14 @@ func (p Position) Marshal() ([]byte, error) {
 	if n := strings.Count(string(blob), inputSentinel); n != 1 {
 		return nil, fmt.Errorf("suite: marshal %s: the input placeholder appeared %d times, want 1", p.ID, n)
 	}
-	return append([]byte(strings.Replace(string(blob), inputSentinel, string(in), 1)), '\n'), nil
+	out := strings.Replace(string(blob), inputSentinel, string(in), 1)
+	if leadIn != nil {
+		if n := strings.Count(out, leadInSentinel); n != 1 {
+			return nil, fmt.Errorf("suite: marshal %s: the lead-in placeholder appeared %d times, want 1", p.ID, n)
+		}
+		out = strings.Replace(out, leadInSentinel, string(leadInBlob), 1)
+	}
+	return append([]byte(out), '\n'), nil
 }
 
 // Write marshals a position to <dir>/<id>.json, 0600. Harvest uses
