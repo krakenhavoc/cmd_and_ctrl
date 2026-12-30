@@ -87,6 +87,14 @@ type AnswerConfig struct {
 	// `heuristic-without:LeftoverKeepsWipes`) Toxic Deluge went at X=5 on
 	// turn 4 for a 1/1, a morph and a commander at +0.10.
 	LeftoverKeepsWipes bool
+	// SweepWaitsForMyUntap holds an instant-speed sweep that takes an
+	// opposing permanent (an overloaded Cyclonic Rift, Evacuation) for
+	// the end step before the bot's turn, its mana kept open, unless a
+	// creature it takes is in combat with the bot or, before the bot's
+	// attack, it opens a lethal swing (sweep_hold.go, #9818). Off
+	// (BaselineConfig and `heuristic-without:SweepWaitsForMyUntap`) the
+	// Rift went in the bot's own first main phase, tapping out.
+	SweepWaitsForMyUntap bool
 	// KeepAnswers keeps the only instant answers in hand for a real
 	// threat (keep_answers.go, #6626): an instant that removes an opposing
 	// permanent priced below KeepAnswerThreat, shared among the instant
@@ -1760,6 +1768,8 @@ func answerDefaults(c *AnswerConfig) {
 	c.LeftoverReadsBareModes = true
 	// #9933: nor a wipe.
 	c.LeftoverKeepsWipes = true
+	// #9818: an instant sweep waits for the end step before the bot's turn.
+	c.SweepWaitsForMyUntap = true
 	c.KeepAnswers = true
 	c.KeepAnswerThreat = keepAnswerThreat
 	// #8227: and a sorcery answer too.
@@ -2074,6 +2084,7 @@ func answerBaseline(c *AnswerConfig) {
 	c.LeftoverKeepsAnswers = false
 	c.LeftoverReadsBareModes = false
 	c.LeftoverKeepsWipes = false
+	c.SweepWaitsForMyUntap = false
 	c.KeepAnswers = false
 	c.KeepSorceryAnswers = false
 	c.KeepOverloadAnswers = false
