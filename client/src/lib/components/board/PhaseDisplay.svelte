@@ -140,7 +140,7 @@
       ? "Your"
       : activeTeam.length
         ? `${L.teamName(turn.active_team ?? 0)}'s`
-        : `${activePlayer?.name ?? `Seat ${activeSeat}`}'s`;
+        : `${activePlayerName ?? `Seat ${activeSeat}`}'s`;
     return `${whose} ${turn.extra ? "extra turn" : "turn"}, round ${turn.number}`;
   }
 
@@ -156,6 +156,10 @@
   const priorityHeld = $derived((turn.priority_holder ?? -1) >= 0);
   const activePlayer = $derived(seats[activeSeat]);
   const activeTeam = $derived(activeTeamSeats(turn.active_team, seats));
+  // #10221: the names the seats and team plates show, display name first.
+  const activePlayerName = $derived(
+    activePlayer ? (activePlayer.display_name ?? activePlayer.name) : undefined,
+  );
   // ADR 0188 Decision 12: while the turn change waits on the which-skip
   // question the old turn is over and the next has not begun, so the
   // cleanup step's name would be wrong.
@@ -276,9 +280,11 @@
         <!-- #8521 (CR 805.4a): under shared team turns both teammates
              are active players, so the turn names the team. -->
         <span class="active-team">{L.teamName(turn.active_team ?? 0)}</span>
-        <span class="active-name">{activeTeam.map((p) => p.name).join(" & ")}</span>
+        <span class="active-name"
+          >{activeTeam.map((p) => p.display_name ?? p.name).join(" & ")}</span
+        >
       {:else}
-        <span class="active-name">{activePlayer?.name ?? `seat ${activeSeat}`}</span>
+        <span class="active-name">{activePlayerName ?? `seat ${activeSeat}`}</span>
       {/if}
     </span>
     {#if dayNightBadge}

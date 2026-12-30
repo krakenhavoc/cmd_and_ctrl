@@ -99,7 +99,9 @@ func (p *Policy) libraryDraws(st *state, n float64) (kept float64, decks bool) {
 	if !p.cfg.PriceLibraryClock || st.seat == nil || st.seat.Library.Kind != "library" {
 		return n, false
 	}
-	lib := float64(st.seat.Library.Count)
+	// #10226 (own_cast_draws.go): less what the bot's own stack items
+	// still draw it.
+	lib := st.ownLibraryLeft(p.cfg)
 	if n > lib {
 		return 0, true
 	}

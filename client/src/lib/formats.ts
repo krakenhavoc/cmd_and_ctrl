@@ -30,6 +30,11 @@ export interface FormatInfo {
   startingLife: number;
   /** Whether a deck of the format has a commander. */
   hasCommander: boolean;
+  /**
+   * Whether the format counts commander damage (CR 903.10a). Oathbreaker
+   * has commanders and none (#10219, the server's NoCommanderDamage).
+   */
+  commanderDamage: boolean;
   /** The deck picker's note on what a pasted list is checked against. */
   deckRules: string;
   /** The paste box's placeholder: a link, then the shape of a list. */
@@ -43,6 +48,7 @@ const COMMANDER: FormatInfo = {
   seats: 4,
   startingLife: 40,
   hasCommander: true,
+  commanderDamage: true,
   deckRules:
     "Every deck is validated against Commander rules — 100-card singleton, color identity, format legality — whichever way it arrives.",
   pastePlaceholder:
@@ -56,6 +62,7 @@ const STANDARD: FormatInfo = {
   seats: 2,
   startingLife: 20,
   hasCommander: false,
+  commanderDamage: false,
   deckRules:
     "Every deck is validated against Standard rules — at least 60 cards, at most 4 of a card other than basic lands, every card legal in Standard, a sideboard of up to 15 — whichever way it arrives. In a best of three you can swap sideboard cards in between games.",
   pastePlaceholder:
@@ -71,6 +78,7 @@ const OATHBREAKER: FormatInfo = {
   seats: 4,
   startingLife: 20,
   hasCommander: true,
+  commanderDamage: false,
   deckRules:
     "Every deck is validated against Oathbreaker rules — exactly 60 cards counting the Oathbreaker and its signature spell, singleton, the Oathbreaker's color identity, the Oathbreaker banned list — whichever way it arrives. List the planeswalker and the instant or sorcery under Commander or Signature Spell.",
   pastePlaceholder:
@@ -88,6 +96,7 @@ const LIMITED: FormatInfo = {
   seats: 2,
   startingLife: 20,
   hasCommander: false,
+  commanderDamage: false,
   deckRules:
     "A limited deck is built inside its draft: at least 40 cards from the cards you drafted, plus any number of basic lands.",
   pastePlaceholder: "",
@@ -139,4 +148,9 @@ export function fitsFormat(
 /** The seats a table has: its own cap when the server names one, else its format's. */
 export function tableSeats(g: { format?: string; max_seats?: number }): number {
   return g.max_seats && g.max_seats > 0 ? g.max_seats : formatOf(g.format).seats;
+}
+
+/** Whether a table of `format` counts commander damage (#10219). */
+export function countsCommanderDamage(format: string | undefined | null): boolean {
+  return formatOf(format).commanderDamage;
 }

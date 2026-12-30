@@ -139,6 +139,14 @@ type TimingConfig struct {
 	// (holdup.go, #6596). On in DefaultConfig; off in BaselineConfig and
 	// the arena's `heuristic-noholdup`.
 	HoldUpMana bool
+	// HoldKeepsHeldColours has holdUp's search pay the casts beside a
+	// reserve as the engine's auto-tapper does when a held card is in
+	// hand: among the sources its order ties on, the ones the held card
+	// needs go last (hold_keep_colours.go, #10205: Boros Reckoner's
+	// {R/W} paid with the Plains held for Swords to Plowshares). On in
+	// DefaultConfig; off in BaselineConfig and
+	// `heuristic-without:HoldKeepsHeldColours`.
+	HoldKeepsHeldColours bool
 	// HoldDrawsForEndStep casts an instant that draws in the end step
 	// before the bot's turn: its main phase holds one that is the
 	// turn's only cast and taps it out, and the other instant-speed
@@ -673,6 +681,8 @@ func timingDefaults(c *TimingConfig) {
 	// #6719: nor does an Equip that does not shield it.
 	c.HoldThroughEquip = true
 	c.HoldUpMana = true
+	// #10205: the auto-tapper keeps a held card's colours.
+	c.HoldKeepsHeldColours = true
 	// #6593: a draw instant is cast in the end step before the bot's
 	// turn.
 	c.HoldDrawsForEndStep = true
@@ -828,6 +838,7 @@ func timingBaseline(c *TimingConfig) {
 	c.LethalPickOverHexproof = false
 	c.HoldThroughEquip = false
 	c.HoldUpMana = false
+	c.HoldKeepsHeldColours = false
 	c.HoldDrawsForEndStep = false
 	c.HoldCastFuel = false
 	c.SignatureSpellWaits = false

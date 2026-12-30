@@ -81,9 +81,10 @@ func TestSearchesLibraryMatchesThePrintedCard(t *testing.T) {
 // does nothing but draw, or create creature tokens of a printed size,
 // with no condition beyond the kind of spell. A capitalised kind is a
 // creature subtype, Purpose.FiresSubtype (#8385: Deeproot Waters'
-// "Merfolk spell").
+// "Merfolk spell"). Magecraft's "Whenever you cast or copy" is the same
+// trigger on a copy too (#10226: Archmage Emeritus).
 var (
-	castKindWords  = `^Whenever you cast an? (?:(artifact|enchantment|colorless creature|creature|noncreature|legendary|historic|instant or sorcery|[A-Z][a-z]+) )?spell, (?:you may )?`
+	castKindWords  = `^(?:Magecraft — )?Whenever you cast (?:or copy )?an? (?:(artifact|enchantment|colorless creature|creature|noncreature|legendary|historic|instant or sorcery|[A-Z][a-z]+) )?spell, (?:you may )?`
 	castDrawWords  = regexp.MustCompile(castKindWords + `draw (a|two) cards?\.$`)
 	castTokenWords = regexp.MustCompile(castKindWords + `create an? (\d+)/(\d+) [^."]*creature token(?: with ([^."]*))?\.$`)
 	// castManifestWords is Ugin's Mastery's (#7331).

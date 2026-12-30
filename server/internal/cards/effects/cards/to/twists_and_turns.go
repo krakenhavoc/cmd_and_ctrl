@@ -45,12 +45,12 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(effects.WhenThisEnters("Twists and Turns — target creature you control explores", effects.TargetCreatureYouControlExplores),
 				effects.TargetCreatureYouControl()),
-			effects.InterveningIf(twistsAndTurnsSevenLands, effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WithEntryLand(effects.InterveningIf(twistsAndTurnsSevenLands, effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
 				return ok && c.IsLand() && effects.B02CountLandsControlledBy(g, source.Controller) >= 7
 			}, "Twists and Turns — transform it if you control seven or more lands", effects.Do(effects.Instruction(func(ctx *effects.Context) error {
 				return effects.TransformThis{}.Apply(ctx)
-			})))),
+			}))))),
 		},
 	})
 	effects.Register(effects.Spec{

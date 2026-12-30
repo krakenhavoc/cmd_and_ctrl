@@ -19,6 +19,11 @@ import (
 // replacement, the upkeep removal and the last-counter sacrifice are
 // two triggers (CR 702.63a). The Hermit is itself not a Squirrel.
 //
+// The anthem reads only which creatures are Squirrels you control, never
+// the Hermit's time counters, so it declares ReadsCreaturesOnly: the
+// trigger-order check then reads vanishing's upkeep removal beside
+// another trigger (#10216).
+//
 // No simplification.
 func init() {
 	effects.Register(effects.Spec{
@@ -30,8 +35,12 @@ func init() {
 		Triggered: append(effects.Cmdr2B17VanishingTriggers(),
 			effects.WhenThisEnters("Deep Forest Hermit — create four 1/1 green Squirrel creature tokens",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 green Squirrel"), N: 4}))),
-		Static: []game.StaticAbility{
-			effects.TribalAnthem(effects.TribeFilter{Tribes: []string{"Squirrel"}, YoursOnly: true}, 1, 1),
-		},
+		Static: []game.StaticAbility{squirrelAnthem()},
 	})
+}
+
+func squirrelAnthem() game.StaticAbility {
+	st := effects.TribalAnthem(effects.TribeFilter{Tribes: []string{"Squirrel"}, YoursOnly: true}, 1, 1)
+	st.ReadsCreaturesOnly = true
+	return st
 }

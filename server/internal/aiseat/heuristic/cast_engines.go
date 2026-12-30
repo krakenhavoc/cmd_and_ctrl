@@ -67,6 +67,11 @@ func castEngineRow(r *protocol.AbilityRowView) bool {
 
 // castPayoffs is what casting c sets off on the bot's own battlefield.
 func (st *state) castPayoffs(cfg Config, c *protocol.CardView) float64 {
+	// #10226 (own_cast_draws.go): a cast whose own draw triggers deck the
+	// bot loses the game, whatever else it sets off.
+	if st.castDecksOwnLibrary(cfg, c) {
+		return suicideValue
+	}
 	if !cfg.PriceCastEngines || c == nil || isLand(c) || isType(c, "instant") || hasKeyword(c, "flash") {
 		return 0
 	}

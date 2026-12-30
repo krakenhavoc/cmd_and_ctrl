@@ -608,7 +608,9 @@ const (
 	// removal emits EventCounterPlaced. Refused unless the card is
 	// suspended with two or more time counters: taking the last one
 	// triggers its free cast (SuspendLastCounterTrigger), which the batch
-	// would have to answer for.
+	// would have to answer for. On a source on the battlefield it is
+	// vanishing's upkeep removal (CR 702.63a, #10216), read by
+	// addVanishingTickLocked.
 	FootprintRemoveTimeCounterFromSource FootprintKind = "remove_time_counter_from_source"
 	// FootprintRemoveCounterFromSource: N counters of kind Counter are
 	// removed from the item's source, if it is still on the battlefield
@@ -1076,7 +1078,10 @@ type FootprintStep struct {
 	// it, or a change a power-setting static could see, still asks
 	// (footprintSourcePowerLocked). It marks a FootprintDraw step the
 	// same way (Gregor, Shrewd Magistrate: "draw cards equal to its
-	// power").
+	// power"). On a FootprintReturnFromGraveyard step it is the most
+	// mana value a returned card may have (Carmen, Cruel Skymarcher's
+	// "with mana value less than or equal to Carmen's power", #10216;
+	// targetsUpToSourcePowerLocked).
 	AmountFromSourcePower bool
 	// AmountFromDepartedSourcePower marks such a step whose amount is the
 	// power its source had as it left the battlefield, the triggering
@@ -1091,6 +1096,13 @@ type FootprintStep struct {
 	// footprintDepartedSourcePowerLocked and footprintSubjectPowerLocked.
 	AmountFromDepartedSourcePower bool
 	SubjectDealsByPower           bool
+	// AmountFromDepartedSubjectPower marks a FootprintCreateToken step
+	// whose count is the power, as it last existed (CR 608.2h), of the
+	// permanent the triggering exit names: Infested Thrinax's "a number of
+	// 1/1 green Saproling creature tokens equal to that creature's power"
+	// (#10216). Nothing in the batch can change it. With none above zero
+	// the step does nothing (footprintDepartedSubjectPowerLocked).
+	AmountFromDepartedSubjectPower bool
 	// Cond is the state a FootprintCondition step reads, with N its
 	// threshold where it has one.
 	Cond FootprintCond
@@ -1173,6 +1185,17 @@ type FootprintStep struct {
 	// FootprintCreateTokenCopyOfTarget's is, and the tokens join the
 	// attacking creatures.
 	TokenAttackPick bool
+	// TokenAttackingEachOpponent marks a FootprintCreateToken step that
+	// creates N tokens for each opponent of the item's controller still in
+	// the game, tapped and attacking that opponent (Ainok Strike Leader's
+	// "for each opponent, create a 1/1 red Goblin creature token that's
+	// tapped and attacking that player", #9992). The item's controller
+	// creates them. How many there are reads who the opponents are
+	// (playerReads of each, as FootprintCondOpponents does), so an item
+	// that could take one out of the game keeps the batch asking, and the
+	// tokens join the attacking creatures. They were not declared as
+	// attackers, so no attack trigger sees them (CR 508.4).
+	TokenAttackingEachOpponent bool
 	// Paid is what a FootprintPayEnergy step does once the energy is paid:
 	// its "if you do".
 	Paid []FootprintStep
@@ -1422,6 +1445,10 @@ type triggerAccess struct {
 	// FootprintCounterOnSource steps put on its source, for a later
 	// FootprintReflexiveIfSourceCounters step (#8576).
 	sourceCounters map[string]int
+	// timeTick is the permanent a vanishing upkeep removal takes a time
+	// counter from (addVanishingTickLocked, #10216): its own source, whose
+	// statics that step has read as blind to the count.
+	timeTick uuid.UUID
 	// takenCounters counts, by kind, the counters the item's
 	// FootprintRemoveCounterFromSource steps take off its source (#8616).
 	takenCounters map[string]int
@@ -3892,8 +3919,9 @@ func footprintReveals(steps []FootprintStep) bool {
 			continue
 		}
 		switch s.Kind {
-		case FootprintDamageDrawer, FootprintDrawerLosesLife:
-			// A fixed loss to the player who drew (#8616).
+		case FootprintDamageDrawer, FootprintDrawerLosesLife, FootprintDamageSubjectController:
+			// A fixed loss to the player who drew (#8616), or to the
+			// entering creature's controller (#9992).
 		case FootprintReturnSourceFromGraveyard:
 			// A card from a graveyard, which everyone sees (#8297). What
 			// its entry triggers do is in the steps as folded.
@@ -3965,8 +3993,9 @@ func footprintDecides(steps []FootprintStep) bool {
 			continue
 		}
 		switch s.Kind {
-		case FootprintDamageDrawer, FootprintDrawerLosesLife:
-			// A fixed loss to the player who drew (#8616).
+		case FootprintDamageDrawer, FootprintDrawerLosesLife, FootprintDamageSubjectController:
+			// A fixed loss to the player who drew (#8616), or to the
+			// entering creature's controller (#9992).
 		case FootprintReturnSourceFromGraveyard:
 			// Nothing is picked (#8297): an entry trigger's target is
 			// triggerAccess.entryPick's.
@@ -4357,7 +4386,7 @@ func stepsNameObject(steps []FootprintStep) bool {
 // (#10099: Strong, the Brutish Thespian's own enrage counters).
 func (g *Game) markRulesLocked(a *triggerAccess) {
 	for id := range a.writes {
-		if id != a.returned && !a.diesMoves.returned[id] && !g.objectInertLocked(id) && !(a.plusCountersOnly && g.counterBlindLocked(id)) {
+		if id != a.returned && !a.diesMoves.returned[id] && !a.onlyTimeTickOn(id) && !g.objectInertLocked(id) && !(a.plusCountersOnly && g.counterBlindLocked(id)) {
 			a.rules = true
 		}
 	}
@@ -4438,6 +4467,16 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 			return false
 		}
 		s.N = t.Trigger.Event.Amount
+	}
+	if s.AmountFromDepartedSubjectPower {
+		n, ok := g.footprintDepartedSubjectPowerLocked(t)
+		if !ok || s.Kind != FootprintCreateToken {
+			return false
+		}
+		if n <= 0 {
+			return true
+		}
+		s.N = n
 	}
 	if upkeepRowKind(s.Kind) {
 		return g.addUpkeepRowStepLocked(a, t, s)
@@ -5184,6 +5223,12 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 	case FootprintReturnSourceFromGraveyard:
 		return g.addReturnSourceFromGraveyardStepLocked(a, t, s)
 	case FootprintReturnFromGraveyard:
+		if s.AmountFromSourcePower {
+			var ok bool
+			if targets, ok = g.targetsUpToSourcePowerLocked(a, t, targets); !ok {
+				return false
+			}
+		}
 		return g.addReturnFromGraveyardWithCounterLocked(a, targets, s.Counter)
 	case FootprintScheduleForEventCard:
 		// The card the triggering exit moved. No exit, or one that names
@@ -5276,6 +5321,10 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		a.emit(EventChangeLife)
 	case FootprintLeaverOpponentsDraw, FootprintLeaverOpponentsGainLife:
 		if !g.addLeaverOpponentsStepLocked(a, t, s) {
+			return false
+		}
+	case FootprintDamageSubjectController:
+		if !g.addSubjectControllerDamageLocked(a, t, s) {
 			return false
 		}
 	case FootprintDamagedPlayerMills:
@@ -5445,6 +5494,23 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 				creator = p.ID
 			}
 		}
+		if s.TokenAttackingEachOpponent {
+			// Each opponent still in the game, read now: none, or a step
+			// that also says another way to attack, is refused.
+			if s.TokenAttacking || s.TokenForAttacker || s.TokenAttackPick {
+				return false
+			}
+			opponents := 0
+			for _, p := range g.Seats {
+				if p != nil && !p.Eliminated && g.IsOpponent(you, p.ID) {
+					a.playerReads[p.ID] = true
+					opponents++
+				}
+			}
+			if opponents == 0 {
+				return false
+			}
+		}
 		if s.TokenAttackPick {
 			// What they attack is chosen as the item resolves (#10099), as
 			// for FootprintCreateTokenCopyOfTarget (#9067): another item
@@ -5461,7 +5527,7 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 			}
 		}
 		a.entries = append(a.entries, footprintEntry{controller: creator, nonland: s.TokenNonland, typeLine: s.TokenTypeLine, changeling: s.TokenChangeling, name: s.TokenName,
-			token: true, power: s.TokenPower, powerKnown: s.TokenPowerKnown, untapped: s.TokenUntapped, tapped: s.TokenTapped, attacking: s.TokenAttacking || s.TokenAttackPick, noManaCost: s.TokenNoManaCost,
+			token: true, power: s.TokenPower, powerKnown: s.TokenPowerKnown, untapped: s.TokenUntapped, tapped: s.TokenTapped, attacking: s.TokenAttacking || s.TokenAttackPick || s.TokenAttackingEachOpponent, noManaCost: s.TokenNoManaCost,
 			keywordsKnown: !s.TokenManual, keywords: s.TokenKeywords, manaValue: s.TokenManaValue, manaValueKnown: s.TokenManaValueKnown})
 		a.tokenStep = true
 		a.emit(EventTokenCreated, EventETB, EventZoneMove)
@@ -5478,6 +5544,12 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		}
 	case FootprintRemoveTimeCounterFromSource:
 		c, ok := g.LookupCardForEffect(t.SourceCardID)
+		if z := g.findCardZoneLocked(t.SourceCardID); ok && z != nil && z.Kind == ZoneBattlefield {
+			if !g.addVanishingTickLocked(a, t, c) {
+				return false
+			}
+			break
+		}
 		if z := g.findCardZoneLocked(t.SourceCardID); !ok || z == nil || z.Kind != ZoneExile || !CardIsSuspended(c) || c.Counters[CounterTime] < 2 {
 			return false
 		}
@@ -7223,6 +7295,9 @@ func (g *Game) reactorLocked(emits map[EventKind]bool, entries batchEntries, liv
 					if z == g.Battlefield && countersOnSelfSetAside(t, c.InstanceID, emits, counters) {
 						continue
 					}
+					if z == g.Battlefield && lastCounterRemovedSetAside(t, c, emits, counters) {
+						continue
+					}
 					if sacrificeWatchSetAside(t, emits, entries) {
 						continue
 					}
@@ -7760,7 +7835,7 @@ func graveyardMovesSetAside(t TriggeredAbility, emits map[EventKind]bool, entrie
 var playerDamageSteps = map[FootprintKind]bool{
 	FootprintDamageEachOpponent: true, FootprintDamageController: true, FootprintDamageAttackedPlayer: true,
 	FootprintDamageDrawer: true, FootprintDamageCaster: true, FootprintDamageTargetPlayer: true,
-	FootprintEventAttackerDamagesController: true,
+	FootprintEventAttackerDamagesController: true, FootprintDamageSubjectController: true,
 }
 
 // damageWatchSetAside reports whether the trigger row t, which watches
@@ -7976,6 +8051,12 @@ type batchCounters struct {
 	// what it puts counters on.
 	unknown bool
 	on      map[uuid.UUID]bool
+	// ticks counts, by object, the items whose whole footprint is one
+	// FootprintRemoveTimeCounterFromSource on that object, their own
+	// source (vanishing's upkeep, #10216); others are the objects whose
+	// counters any other item touches.
+	ticks  map[uuid.UUID]int
+	others map[uuid.UUID]bool
 }
 
 // add records what one item puts counters on.
@@ -7983,11 +8064,19 @@ func (b *batchCounters) add(a *triggerAccess) {
 	if a.emits[EventCounterPlaced] && len(a.countersOn) == 0 {
 		b.unknown = true
 	}
+	tick := len(a.steps) == 1 && a.steps[0].Kind == FootprintRemoveTimeCounterFromSource
 	for id := range a.countersOn {
 		if b.on == nil {
 			b.on = map[uuid.UUID]bool{}
+			b.ticks = map[uuid.UUID]int{}
+			b.others = map[uuid.UUID]bool{}
 		}
 		b.on[id] = true
+		if tick && id == a.source {
+			b.ticks[id]++
+		} else {
+			b.others[id] = true
+		}
 	}
 }
 
@@ -8030,6 +8119,29 @@ func inactiveReplacementSetAside(r *ReplacementEffect, c *Card, entries batchEnt
 // TestCounterWatchRowsMatchOnlyTheirOwnObject hold every such row to it.
 func countersOnSelfSetAside(t TriggeredAbility, self uuid.UUID, emits map[EventKind]bool, counters batchCounters) bool {
 	if (t.Purpose.Fires != FiresCountersOnSelf && !t.CounterWatch.OnSelf) || counters.unknown || counters.on[self] {
+		return false
+	}
+	for _, k := range t.Watches {
+		if emits[k] && k != EventCounterPlaced {
+			return false
+		}
+	}
+	return true
+}
+
+// lastCounterRemovedSetAside reports whether the trigger row t of the
+// permanent c, which watches an event kind the batch causes, can be set
+// aside because it sees only the last time counter removed from c
+// (CounterWatch.LastRemoved, vanishing's sacrifice, #10216): a counter
+// event is the only kind it watches that the batch causes, every item
+// that touches counters says on what, the only items touching c's are
+// vanishing's upkeep removals, and c holds more time counters than they
+// take between them.
+func lastCounterRemovedSetAside(t TriggeredAbility, c *Card, emits map[EventKind]bool, counters batchCounters) bool {
+	if !t.CounterWatch.OnSelf || t.CounterWatch.LastRemoved != CounterTime || counters.unknown || counters.others[c.InstanceID] {
+		return false
+	}
+	if c.Counters[CounterTime] <= counters.ticks[c.InstanceID] {
 		return false
 	}
 	for _, k := range t.Watches {
@@ -8706,7 +8818,7 @@ func staticsBesidesUnattachedPumps(src Card, statics []StaticAbility) []StaticAb
 // same thing resolved against the maker's item: one about its controller
 // alone.
 func foldableTokenEntryStep(s FootprintStep) bool {
-	if s.AmountFromItem || s.AmountFromEvent || s.AmountFromSubject || s.AmountFromDefendersYouControl || s.AmountFromBoard || s.AmountFromSourcePower || s.AmountFromDepartedSourcePower || s.AmountFromCast != "" || s.TokenSizeFromCast != "" || len(s.Options) > 0 {
+	if s.AmountFromItem || s.AmountFromEvent || s.AmountFromSubject || s.AmountFromDefendersYouControl || s.AmountFromBoard || s.AmountFromSourcePower || s.AmountFromDepartedSourcePower || s.AmountFromDepartedSubjectPower || s.AmountFromCast != "" || s.TokenSizeFromCast != "" || len(s.Options) > 0 {
 		return false
 	}
 	switch s.Kind {

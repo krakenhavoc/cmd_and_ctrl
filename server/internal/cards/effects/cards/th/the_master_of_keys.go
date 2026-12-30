@@ -47,6 +47,9 @@ func init() {
 			Watches:   []game.EventKind{game.EventETB},
 			AppliesTo: effects.Self,
 			Key:       "The Master of Keys — put X +1/+1 counters on it and mill twice X cards",
+			// #10208: the mill is twice the cast's X, which a cast
+			// at a short library can't spare.
+			Purpose: game.Purpose{SelfMillsCounted: game.MillCountTwiceCastX},
 			Build: func(_ game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) *game.StackItem {
 				item := game.NewTriggeredItem(source, "The Master of Keys — put X +1/+1 counters on it and mill twice X cards")
 				item.Params.Amount = source.CastX()

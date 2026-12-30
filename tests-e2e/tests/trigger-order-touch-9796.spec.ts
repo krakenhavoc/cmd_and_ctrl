@@ -92,7 +92,7 @@ test.describe("trigger order on a short touch screen", () => {
       );
       const dock = dockOf(page);
       const sheet = page.locator(SHEET);
-      await expect(sheet.getByText(/triggered at once/)).toBeVisible({
+      await expect(sheet.getByText(/triggered at the same time/)).toBeVisible({
         timeout: 20_000,
       });
       const rows = sheet.locator("button.prompt-opt");

@@ -100,8 +100,9 @@ func TestAnUndeclaredLeaveClosureBesideANoncreatureLeavingStillAsks(t *testing.T
 }
 
 // leaveWatchFloorTrig156 is how many catalog rows declared
-// LeaveWatch.Creature after #10050. It may only rise.
-const leaveWatchFloorTrig156 = 412
+// LeaveWatch.Creature after #10050 (414 with trig179's Timothar and
+// Lifeline). It may only rise.
+const leaveWatchFloorTrig156 = 414
 
 const tribalTrig156 = "Zombie Mutant Elf Goblin Human Vampire Rat Soldier Berserker God Angel Spirit Orc Army Dwarf Merfolk Wizard Knight Dragon Demon Saproling Sliver Horror Ninja Villain Hero Cleric Warrior Rogue Phyrexian"
 

@@ -164,9 +164,13 @@ type planCandidate struct {
 	// index is the move's place in this window's list, -1 for a cast
 	// the two-turn comparison prices for next turn (rocknow.go).
 	index int
-	move  legal.Move
-	card  *protocol.CardView
-	value float64
+	// keepsColours is a held member whose card stays in hand, so the
+	// engine's auto-tapper keeps its colours when it pays the members
+	// before it (Config.HoldKeepsHeldColours, hold_keep_colours.go).
+	keepsColours bool
+	move         legal.Move
+	card         *protocol.CardView
+	value        float64
 	// premium is the ramp premium valueOf included, and amount the mana
 	// a turn the card adds, which §3 shares across the set.
 	premium float64
@@ -744,11 +748,14 @@ func planWalk(base []manaUnit, cands []*planCandidate, order []int, mask, held u
 		c := cands[i]
 		// The coloured symbols of the members still to come: generic
 		// mana is paid around them.
-		var later []manaUnit
+		var later, keep []manaUnit
 		for _, j := range seq[k+1:] {
 			later = append(later, cands[j].cost.colored...)
+			if cands[j].keepsColours && held&(1<<j) != 0 {
+				keep = append(keep, cands[j].cost.colored...)
+			}
 		}
-		if units, ok = refunds.pay(units, c, later); !ok {
+		if units, ok = refunds.payKeeping(units, c, later, keep); !ok {
 			return left, false
 		}
 		adds := c.adds
@@ -1357,6 +1364,15 @@ func castAddsMana(c *protocol.CardView, ps purposeSet, mm manaModel) []manaSourc
 // (restricted mana with no plain row, for a cast its restriction
 // refuses) is set aside and kept for the members after it.
 func payMana(units []manaUnit, cost manaCost, later []manaUnit) ([]manaUnit, bool) {
+	return payManaKeeping(units, cost, later, nil)
+}
+
+// payManaKeeping is payMana with keep, the coloured symbols of the held
+// cards the auto-tapper keeps payable (hold_keep_colours.go): for a
+// coloured symbol, among the units its order otherwise ties on, it spends
+// the ones keep needs least first. Generic mana keeps the worst case.
+// Nil keep is payMana.
+func payManaKeeping(units []manaUnit, cost manaCost, later, keep []manaUnit) ([]manaUnit, bool) {
 	var aside []manaUnit
 	if unusable(units, cost) {
 		usable := make([]manaUnit, 0, len(units))
@@ -1383,7 +1399,7 @@ func payMana(units []manaUnit, cost manaCost, later []manaUnit) ([]manaUnit, boo
 			if u.payable(cost)&sym == 0 {
 				continue
 			}
-			if pick < 0 || spendBefore(u, units[pick], later, cost) {
+			if pick < 0 || spendBeforeKeeping(u, units[pick], later, keep, cost) {
 				pick = k
 			}
 		}
@@ -1422,12 +1438,25 @@ func engineOrder(units, later []manaUnit, cost manaCost) {
 // mana any cast could spend), then the fewest colours (colourless is
 // none), and within a tie the one the later symbols need more.
 func spendBefore(a, b manaUnit, later []manaUnit, cost manaCost) bool {
+	return spendBeforeKeeping(a, b, later, nil, cost)
+}
+
+// spendBeforeKeeping is spendBefore with keep (payManaKeeping): after
+// pain and restriction, the unit fewer of keep's symbols need goes
+// first, as the engine's held-card check (game.keepHeldCardsLocked)
+// leaves a held card payable with a plan of the same sources.
+func spendBeforeKeeping(a, b manaUnit, later, keep []manaUnit, cost manaCost) bool {
 	pa, pb := a.payable(cost), b.payable(cost)
 	if ap, bp := pa&manaPain != 0, pb&manaPain != 0; ap != bp {
 		return !ap
 	}
 	if ra, rb := cost.admitsUnit(a), cost.admitsUnit(b); ra != rb {
 		return ra
+	}
+	if len(keep) > 0 {
+		if ka, kb := demand(a, keep), demand(b, keep); ka != kb {
+			return ka < kb
+		}
 	}
 	if ca, cb := bits.OnesCount32(uint32(pa&manaAnyColor)), bits.OnesCount32(uint32(pb&manaAnyColor)); ca != cb {
 		return ca < cb

@@ -239,7 +239,10 @@ type Purpose struct {
 	// controller are a count taken as it resolves, and names what is
 	// counted (#8706): "source_power" on The Sabertooth Wizard's "whenever
 	// this creature attacks, mill cards equal to its power". SelfMills is
-	// then zero. Allowed only on a self_attacks row.
+	// then zero. Allowed only on a self_attacks row, or as
+	// "twice_cast_x" on an enters row (#10208): The Master of Keys' "when
+	// The Master of Keys enters, ... mill twice X cards", X being the
+	// value the spell was cast with.
 	SelfMillsCounted MillCount
 	// ShieldsController is set on a flash permanent that keeps combat
 	// damage from killing its controller the turn it enters (#7116):
@@ -1668,6 +1671,13 @@ type Purpose struct {
 	// card whose Spec has a TriggerDoubler, as LandfallExtraTriggers;
 	// the heuristic multiplies the bot's cast payoffs by it.
 	InstantSorceryExtraTriggers int
+	// WizardExtraTriggers is how many additional times a triggered
+	// ability of a Shaman or of another Wizard its controller controls
+	// triggers (#10226): Harmonic Prodigy 1. Declared on the card slot
+	// only, of a card whose Spec has a TriggerDoubler, as
+	// InstantSorceryExtraTriggers; the heuristic counts the draws of its
+	// controller's Wizards' cast triggers by it.
+	WizardExtraTriggers int
 
 	// DeathExtraTriggers is how many additional times a triggered
 	// ability of a permanent its controller controls triggers when a
@@ -2519,6 +2529,11 @@ const (
 	// "where X is the number of Vampires you control", itself among them
 	// once it has entered).
 	DrawCountSubtypeYouControl DrawCount = "subtype_you_control"
+	// DrawCountOneAndOtherInstantsSorceries is one card plus one for each
+	// other instant and sorcery spell its controller has cast this turn
+	// (#10226: Lock and Load). A reader counts the casts as the spell
+	// resolves, so one still on the stack grows with every later cast.
+	DrawCountOneAndOtherInstantsSorceries DrawCount = "one_and_other_instants_sorceries"
 )
 
 // MillCount is Purpose.EachOpponentMillsCounted: what a counted mill of
@@ -2535,6 +2550,10 @@ const (
 	// MillCountSourcePower counts its source's power: The Sabertooth
 	// Wizard's self-mill on attacking (Purpose.SelfMillsCounted, #8706).
 	MillCountSourcePower MillCount = "source_power"
+	// MillCountTwiceCastX counts twice the X its source was cast with:
+	// The Master of Keys' self-mill on entering (Purpose.SelfMillsCounted,
+	// #10208). A copy or a put onto the battlefield has X = 0.
+	MillCountTwiceCastX MillCount = "twice_cast_x"
 )
 
 // ManaCount is Purpose.ManaCounted: what a counted ritual counts (#7242).
@@ -4377,6 +4396,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		ExtraLandDrops:              p.ExtraLandDrops + o.ExtraLandDrops,
 		LandfallExtraTriggers:       p.LandfallExtraTriggers + o.LandfallExtraTriggers,
 		InstantSorceryExtraTriggers: p.InstantSorceryExtraTriggers + o.InstantSorceryExtraTriggers,
+		WizardExtraTriggers:         p.WizardExtraTriggers + o.WizardExtraTriggers,
 		DeathExtraTriggers:          p.DeathExtraTriggers + o.DeathExtraTriggers,
 		ControlPassesEachUpkeep:     p.ControlPassesEachUpkeep || o.ControlPassesEachUpkeep,
 		LoseLifeEachOpponent:        p.LoseLifeEachOpponent + o.LoseLifeEachOpponent,

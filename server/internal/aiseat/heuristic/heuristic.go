@@ -534,6 +534,9 @@ type state struct {
 	// cleanupPrices is the cleanup discard's price of each card in hand
 	// (#9914, cleanup_price_memo.go).
 	cleanupPrices *cleanupPriceMemo
+	// attachRests is firstEquipShortfall's host tables (perf8,
+	// attach_rest_memo.go).
+	attachRests *attachRestMemo
 	// oneDrawSwings is oneDrawLethalFloor's swing with nothing gone, by
 	// seat (data159, one_draw_swing_memo.go).
 	oneDrawSwings *oneDrawSwingMemo
@@ -581,6 +584,9 @@ type state struct {
 	// damageAmps is Config.DamageAmplifiers for the free functions
 	// (damage_bonus.go, #6638).
 	damageAmps bool
+	// trampleAmpAbsorb is Config.TrampleAssignsBeforeAmps for the same
+	// (trample_amps.go).
+	trampleAmpAbsorb bool
 	// counterAmps is Config.CounterDamageDoublers for the same
 	// (ampDamageOf, #7729).
 	counterAmps bool
@@ -824,8 +830,10 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		// #8233 (sacrifice_gain_blocks.go).
 		sacGainBlocks: p.cfg.SacrificeGainBlocks,
 		// #6638 (damage_bonus.go).
-		damageAmps:  p.cfg.DamageAmplifiers,
-		counterAmps: p.cfg.CounterDamageDoublers,
+		damageAmps: p.cfg.DamageAmplifiers,
+		// #10229 (trample_amps.go).
+		trampleAmpAbsorb: p.cfg.TrampleAssignsBeforeAmps,
+		counterAmps:      p.cfg.CounterDamageDoublers,
 		// #7841 (life_amps.go).
 		lifeAmps: p.cfg.OwnTurnLifeDoublers,
 		// #10114 (crack_life_doublers.go).

@@ -158,4 +158,17 @@ describe("the turn under shared team turns", () => {
     expect(c.querySelector(".active-team")).toBeNull();
     expect(c.querySelector(".active-name")?.textContent).toBe("Cy");
   });
+
+  // #10221: the turn line uses the names the seats and team plates show.
+  it("names the active players by their display names", () => {
+    const named = seats.map((p) => (p.name === "Cy" ? { ...p, display_name: "Cyrus" } : p));
+    const at = (t: TurnView) =>
+      render(PhaseDisplay as never, { turn: t, seats: named, mulligansOpen: false } as never)
+        .container;
+    expect(at(turn).querySelector(".active-name")?.textContent).toBe("Cyrus & Dee");
+    cleanup();
+    expect(at({ ...turn, active_team: undefined }).querySelector(".active-name")?.textContent).toBe(
+      "Cyrus",
+    );
+  });
 });

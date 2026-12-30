@@ -1797,7 +1797,9 @@ export interface LogEvent {
   // Instance ID of the CARD the entry acts on (a counterspell's
   // victim, a blocker's attacker). Player targets use target_seat.
   target?: string;
-  // Signed / counting payload: life delta, damage dealt, cards drawn.
+  // Signed / counting payload: life delta, damage dealt, cards drawn. On
+  // a "poison" `eliminated` entry, the poison count that lost the game
+  // when it was not ten (15 for a Two-Headed Giant team, #9351).
   amount?: number;
   // #10167: on an `eliminated` entry, the life the player ended on,
   // negative included (CR 119.3), the team's shared total at a Two-Headed
@@ -5985,6 +5987,9 @@ export interface PurposeView {
   // Duality), how many additional times each trigger of its controller's
   // permanents fires when an instant or sorcery cast causes it to.
   instant_sorcery_extra_triggers?: number;
+  // #10226: on the card of Harmonic Prodigy, how many additional times a
+  // trigger of a Shaman or another Wizard its controller controls fires.
+  wizard_extra_triggers?: number;
   // #6610: on the card of a death-trigger doubler (Teysa Karlov), how
   // many additional times each trigger of its controller's permanents
   // fires when a creature dying causes it to.
