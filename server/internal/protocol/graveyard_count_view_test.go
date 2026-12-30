@@ -17,7 +17,13 @@ func TestGraveyardCountCrossesOnTheWire(t *testing.T) {
 	}{
 		{"Grim Flayer", "Creature — Human Warrior", "21254bdb-7b1f-4ac6-8fdd-f0ac2c35f47d", &GraveyardCountView{CardTypes: 4, Power: 2, Toughness: 2}},
 		// Threshold's +1/+1 and first strike: one count, the P/T summed.
-		{"Battlewise Aven", "Creature — Bird Soldier", "f165e482-5b87-4062-87ac-bbe8303f74c9", &GraveyardCountView{Cards: 7, Power: 1, Toughness: 1}},
+		{"Battlewise Aven", "Creature — Bird Soldier", "f165e482-5b87-4062-87ac-bbe8303f74c9", &GraveyardCountView{Cards: 7, Power: 1, Toughness: 1, Keywords: "first strike"}},
+		// #9163 bot374: a closure's own declaration, a delirium keyword
+		// grant (its keyword, no P/T), and OnePrintedEffect's labelled colour row.
+		{"Dragon's Rage Channeler", "Creature — Human Shaman", "0c016ccc-a341-4b76-87ba-69c639d2746d", &GraveyardCountView{CardTypes: 4, Power: 2, Toughness: 2, Keywords: "flying"}},
+		{"Kessig Dire Swine", "Creature — Boar Horror", "61c10a4c-b1d5-4777-a813-d231980be2a7", &GraveyardCountView{CardTypes: 4, Keywords: "trample"}},
+		{"Possessed Aven", "Creature — Bird Soldier Horror", "1a5f1670-3e71-4379-90ee-a883c8dc6070", &GraveyardCountView{Cards: 7, Power: 1, Toughness: 1}},
+		{"Wayward Angel", "Creature — Angel Horror", "bf169a7a-e3cf-44b2-83eb-c2597bcf22d9", &GraveyardCountView{Cards: 7, Power: 3, Toughness: 3, Keywords: "trample"}},
 		{"Mystic Forge", "Artifact", "994bc16d-fdc6-475c-96df-beeb4d5aa03e", nil},
 	}
 	ids := make([]uuid.UUID, len(cases))

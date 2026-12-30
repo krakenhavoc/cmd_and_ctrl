@@ -2638,7 +2638,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 			Types: tp.Types, CreatureTypes: tp.CreatureTypes, Narrow: tp.Narrow}
 	}
 	if gc := p.GraveyardCount; gc != nil {
-		v.GraveyardCount = &GraveyardCountView{CardTypes: gc.CardTypes, Cards: gc.Cards, Power: gc.Power, Toughness: gc.Toughness}
+		v.GraveyardCount = &GraveyardCountView{CardTypes: gc.CardTypes, Cards: gc.Cards, Power: gc.Power, Toughness: gc.Toughness, Keywords: gc.Keywords}
 	}
 	v.EquipCost = p.EquipCost
 	if rm := p.ResolutionMana; rm != nil {
@@ -2795,12 +2795,14 @@ func derefPurpose(p *game.Purpose) game.Purpose {
 // is the number of card types among the cards in the controller's own
 // graveyard the static waits for (delirium, 4), cards the number of cards
 // there (threshold, 7); power and toughness are what it adds to its own
-// source once met, absent for a static that grants something else.
+// source once met, absent for a static that grants something else;
+// keywords the keywords it grants its own source once met, comma-separated.
 type GraveyardCountView struct {
-	CardTypes int `json:"card_types,omitempty"`
-	Cards     int `json:"cards,omitempty"`
-	Power     int `json:"power,omitempty"`
-	Toughness int `json:"toughness,omitempty"`
+	CardTypes int    `json:"card_types,omitempty"`
+	Cards     int    `json:"cards,omitempty"`
+	Power     int    `json:"power,omitempty"`
+	Toughness int    `json:"toughness,omitempty"`
+	Keywords  string `json:"keywords,omitempty"`
 }
 
 // TopOfLibraryPlayView is PurposeView.TopOfLibraryPlay (#8393): a land

@@ -3,6 +3,7 @@ package effects
 import (
 	"fmt"
 	"sort"
+	"strings"
 
 	"github.com/google/uuid"
 
@@ -325,7 +326,7 @@ func FraThresholdSelfKeywords(keywords ...string) game.StaticAbility {
 		return target.InstanceID == source.InstanceID && FraThresholdMet(g, source.Controller)
 	}, keywords...)
 	s.Label = "Has " + joinWords(keywords) + " while there are seven or more cards in your graveyard."
-	s.GraveyardCount = game.GraveyardCount{Cards: 7} // #9163
+	s.GraveyardCount = game.GraveyardCount{Cards: 7, Keywords: strings.Join(keywords, ",")} // #9163
 	return s
 }
 

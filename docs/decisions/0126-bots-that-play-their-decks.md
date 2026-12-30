@@ -3404,3 +3404,8 @@ Seed 24920005, turn 3, an empty graveyard: Grim Flayer's surveil 3 showed Eterna
 - A keyword grant, and an activated or triggered ability that waits for the count (Winter, Cynical Opportunist's end step): their statics or rows declare no P/T, or nothing.
 - A bin that only brings the count closer without closing it.
 - A mill choice, and a cost that mills: only the surveil and the discard prompts read it.
+
+### Addendum 2026-12-30 (#9163, bot374): keywords, and 18 more statics
+
+- **The count says the keywords it grants.** `GraveyardCount.Keywords` (`keywords` on the wire, comma-separated) is set by `FraThresholdSelfKeywords` and by a new constructor, `effects.DeliriumSelfKeyword` (Kessig Dire Swine's trample, Deathcap Cultivator's deathtouch and nine more), and joined across statics declaring the same count. Under the same `PriceGraveyardCount`, a bin or discard that closes the count is also credited each keyword its source doesn't have yet, at `keywordTable`'s price times the Keyword weight. So the first item under "Not priced" now covers only abilities that wait for the count.
+- **More statics declare it.** Dragon's Rage Channeler's two closures (+2/+2, flying), and the colour row `OnePrintedEffect` labels on the Possessed cycle and Wayward Angel. The undeclared pin falls from 47 to 29. What is left are downsides (Childhood Horror's "can't block", Treacherous Vampire's life loss), anthems and Auras that pump something else, and granted triggered or activated abilities; a downside must not read as a gain, so those stay undeclared.

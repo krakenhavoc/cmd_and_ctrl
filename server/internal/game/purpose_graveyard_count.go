@@ -23,14 +23,18 @@ type GraveyardCount struct {
 	// while the count is met (Grim Flayer's +2/+2); zero for a static
 	// that grants something else (a keyword).
 	Power, Toughness int
+	// Keywords are the keywords the static grants its own source while the
+	// count is met, comma-separated (Kessig Dire Swine's "trample",
+	// Battlewise Aven's "first strike"); empty for one that grants none.
+	Keywords string
 }
 
 // IsZero reports whether no count is declared.
 func (c GraveyardCount) IsZero() bool { return c.CardTypes == 0 && c.Cards == 0 }
 
 // graveyardCountOf is the first declared count among d's statics, with
-// the P/T of every static that declares the same count summed, nil when
-// none declares one.
+// the P/T of every static that declares the same count summed and their
+// keywords joined, nil when none declares one.
 func graveyardCountOf(d *CardDef) *GraveyardCount {
 	var out *GraveyardCount
 	for i := range d.Static {
@@ -46,6 +50,12 @@ func graveyardCountOf(d *CardDef) *GraveyardCount {
 		if gc.CardTypes == out.CardTypes && gc.Cards == out.Cards {
 			out.Power += gc.Power
 			out.Toughness += gc.Toughness
+			if gc.Keywords != "" {
+				if out.Keywords != "" {
+					out.Keywords += ","
+				}
+				out.Keywords += gc.Keywords
+			}
 		}
 	}
 	return out
