@@ -51,7 +51,8 @@ type trickMemo struct {
 // noteTricks reads every graveyard's tricks into the policy's per-game
 // memo. Called with p.mu held, on every decision.
 func (p *Policy) noteTricks(st *state) {
-	if !p.cfg.AttackTrickRisk || !p.cfg.AttackTrickSeen || st.view == nil {
+	// #9626: the block side reads the same memo (block_trick_seen.go).
+	if !(p.cfg.AttackTrickRisk && p.cfg.AttackTrickSeen) && !(p.cfg.BlockTradeCosts && p.cfg.BlockTrickSeen) || st.view == nil {
 		return
 	}
 	game := st.view.ID + "/" + st.me
@@ -146,10 +147,17 @@ func (p *Policy) attackTrickShare(def *SeatEval) float64 {
 	if !p.cfg.AttackTrickSeen || def == nil {
 		return p.cfg.AttackTrickShare
 	}
-	seen := min(p.tricksSeenBy(def.ID), p.cfg.AttackTrickSeenMax)
+	return p.seenTrickChance(def.ID, def.Hand)
+}
+
+// seenTrickChance is 1 − (1 − q)^hand, where q is one card's chance of
+// being a trick for seat: AttackTrickCardShare plus AttackTrickSeenShare
+// per trick it has shown (to AttackTrickSeenMax).
+func (p *Policy) seenTrickChance(seat string, hand int) float64 {
+	seen := min(p.tricksSeenBy(seat), p.cfg.AttackTrickSeenMax)
 	q := p.cfg.AttackTrickCardShare + p.cfg.AttackTrickSeenShare*float64(seen)
-	if q <= 0 || def.Hand <= 0 {
+	if q <= 0 || hand <= 0 {
 		return 0
 	}
-	return 1 - math.Pow(1-min(q, 1), float64(def.Hand))
+	return 1 - math.Pow(1-min(q, 1), float64(hand))
 }

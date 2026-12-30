@@ -48,7 +48,7 @@ func (st *state) selfSacrificed(it *protocol.StackItemView, c *protocol.CardView
 	if c.Purpose == nil || !c.Purpose.UpkeepSacrificesSelfWithoutCreature {
 		return false
 	}
-	for _, o := range st.bf {
+	for _, o := range st.bfCards() {
 		if o.Controller == c.Controller && o.InstanceID != c.InstanceID && isCreature(o) {
 			return false
 		}

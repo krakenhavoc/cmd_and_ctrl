@@ -149,7 +149,7 @@ func (st *state) sizeCount(c *protocol.CardView, kind string) int {
 	if kind == "land_and_graveyard_land" {
 		// #8292: my lands and the land cards in my graveyard (Multani,
 		// Yavimaya's Avatar).
-		for _, b := range st.bf {
+		for _, b := range st.bfCards() {
 			if b.Controller == st.me && isLand(b) {
 				n++
 			}
@@ -170,7 +170,7 @@ func (st *state) sizeCount(c *protocol.CardView, kind string) int {
 		}
 		return n
 	}
-	for _, b := range st.bf {
+	for _, b := range st.bfCards() {
 		if b.Controller == st.me && isType(b, kind) {
 			n++
 		}

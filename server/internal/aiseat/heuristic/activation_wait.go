@@ -188,7 +188,8 @@ func (p *Policy) fetchNeededNow(st *state, moves []legal.Move, src *protocol.Car
 	for k := range fetched {
 		have[k] = true
 	}
-	for id, c := range st.bf {
+	for _, c := range st.bfCards() {
+		id := c.InstanceID
 		if c.Controller == st.me && id != src.InstanceID && producesMana(c) {
 			for k := range producedColors(c) {
 				have[k] = true
@@ -267,7 +268,7 @@ func (st *state) costReduction(c *protocol.CardView) int {
 			total += k
 		}
 	}
-	for _, r := range st.bf {
+	for _, r := range st.bfCards() {
 		if r.Controller == st.me {
 			read(r)
 		}

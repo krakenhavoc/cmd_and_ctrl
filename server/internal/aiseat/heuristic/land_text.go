@@ -75,7 +75,7 @@ func (p *Policy) landDropColours(st *state, c *protocol.CardView) map[string]boo
 		if !ab.TapCost || ab.AddsNoMana || !opponentLandColoursRow(ab) {
 			continue
 		}
-		for _, o := range st.bf {
+		for _, o := range st.bfCards() {
 			if o.Controller == st.me || o.Controller == "" || !isLand(o) || !st.liveOpponent(o.Controller) {
 				continue
 			}

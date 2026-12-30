@@ -475,6 +475,15 @@ type BlockConfig struct {
 	// when the blocker lives by one point of toughness or less against
 	// an attacking player with mana open and a card in hand.
 	BlockTrickShare float64
+	// BlockTrickSeen reads BlockTrickShare's chance from the attacker's
+	// hand and the combat tricks its controller has shown this game, as
+	// AttackTrickSeen does for the attacking side (block_trick_seen.go,
+	// #9626): 1 − (1 − q)^hand with q = AttackTrickCardShare +
+	// AttackTrickSeenShare·min(seen, AttackTrickSeenMax), and none
+	// unless the attacker's controller has an open source of a pump
+	// colour its deck can hold. A prowess attacker keeps the flat
+	// share: any spell grows it.
+	BlockTrickSeen bool
 	// BlockDeathCredits takes off a blocker's loss what the bot's own
 	// death payoffs pay for its death, and doubles its own dies row by
 	// Teysa (block_credits.go, #6796). On in DefaultConfig; off in
@@ -1085,6 +1094,9 @@ func blockDefaults(c *BlockConfig) {
 	c.BlockCardTradeLife = 20
 	c.BlockCardTradeCost = 1.20
 	c.BlockTrickShare = 0.25
+	// #9626: the block's trick chance from the tricks a seat has shown.
+	// Off until measured; heuristic-with:BlockTrickSeen seats it.
+	c.BlockTrickSeen = false
 	// #6796: commander damage and the blocker's own death value.
 	c.BlockDeathCredits = true
 	c.BlockCommanderDamage = true
@@ -1254,6 +1266,7 @@ func blockBaseline(c *BlockConfig) {
 	c.BlockLifeGainDrains = false
 	c.BlockTargetDrains = false
 	c.BlockTradeCosts = false
+	c.BlockTrickSeen = false
 	c.BlockDeathCredits = false
 	c.BlockCommanderDamage = false
 	c.CommanderChumpWaits = false

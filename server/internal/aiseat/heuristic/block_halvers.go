@@ -50,7 +50,7 @@ func (p *Policy) killDrawsCharge(st *state, atk *protocol.CardView) float64 {
 		return 0
 	}
 	n := 0
-	for _, e := range st.bf {
+	for _, e := range st.bfCards() {
 		// #9921: what it is attached to first, and its type line last.
 		// The kill search asks this for every attacker of every block it
 		// tries, and reading each permanent's type line first was a fifth

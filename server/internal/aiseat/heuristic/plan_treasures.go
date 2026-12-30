@@ -50,7 +50,7 @@ func (p *Policy) enterTreasures(st *state, card *protocol.CardView, cp castParam
 // artifactsEnterTapped reports whether a permanent makes the artifacts the
 // bot controls enter tapped.
 func (st *state) artifactsEnterTapped() bool {
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		for i := range c.AbilityRows {
 			switch c.AbilityRows[i].TapsArtifacts {
 			case "all":

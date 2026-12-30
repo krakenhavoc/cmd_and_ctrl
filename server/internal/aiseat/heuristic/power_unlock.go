@@ -38,7 +38,7 @@ func (p *Policy) powerUnlockPickValue(st *state, ch *protocol.PendingChoiceView,
 	if n <= 0 {
 		return 0, false
 	}
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller == st.me && isCreature(c) && c.Power >= n {
 			return 0, false
 		}

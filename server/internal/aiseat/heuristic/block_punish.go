@@ -37,7 +37,7 @@ func (p *Policy) attackerDeathCost(st *state, atk *protocol.CardView, drains boo
 		return 0
 	}
 	mult, edicts, drain := 1, 0, 0
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller != atk.Controller || c.Unimplemented {
 			continue
 		}
@@ -69,7 +69,7 @@ func (p *Policy) attackerDeathCost(st *state, atk *protocol.CardView, drains boo
 	}
 	if n := edicts * mult; n > 0 {
 		var vals []float64
-		for _, c := range st.bf {
+		for _, c := range st.bfCards() {
 			if c.Controller == st.me && isCreature(c) {
 				vals = append(vals, p.blockerLoss(st, c))
 			}

@@ -115,6 +115,10 @@ func (p *Policy) copyRetargetValue(st *state, ch *protocol.PendingChoiceView, ta
 			pending = h.damage
 		}
 		switch {
+		case cfg.CopySkipsStackKills && pending > 0 && st.stackAloneKills(src, c, pending):
+			// #10234: the damage already on the stack kills it, so the
+			// copy adds nothing there (and its original may lose its
+			// only target, CR 608.2b).
 		case isCreature(c):
 			if n := copiesToKill(dmg, copies, func(n int) bool { return damageKills(src, c, pending+st.pickDamageTo(c, n)) }); n > 0 {
 				v += st.cardTargetValue(cfg, t.ID) - float64((n-1)*dmg)*cfg.DamageToOpponent
@@ -148,6 +152,18 @@ func (st *state) copiedBiterValue(cfg Config, ch *protocol.PendingChoiceView, sr
 		v += cfg.DamageToOpponent * float64(max(c.Power, 0))
 	}
 	return v, true
+}
+
+// stackAloneKills reports whether pending damage, the stack's alone,
+// kills creature or planeswalker c.
+func (st *state) stackAloneKills(src, c *protocol.CardView, pending int) bool {
+	switch {
+	case isCreature(c):
+		return damageKills(src, c, pending)
+	case isType(c, "planeswalker"):
+		return pending >= c.Counters["loyalty"]
+	}
+	return false
 }
 
 // copiesToKill is how many of the copies left to aim, each dealing dmg,

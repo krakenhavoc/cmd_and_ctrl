@@ -54,7 +54,7 @@ func (st *state) ownAurasLost(cfg Config, c *protocol.CardView) float64 {
 		return 0
 	}
 	var v float64
-	for _, b := range st.bf {
+	for _, b := range st.bfCards() {
 		if b.Controller != st.me || !isType(b, "aura") || b.AttachedTo == nil || b.AttachedTo.Kind != "card" || b.AttachedTo.ID != c.InstanceID {
 			continue
 		}

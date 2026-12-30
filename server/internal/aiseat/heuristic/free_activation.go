@@ -65,7 +65,8 @@ func (p *Policy) freeTeamCountersValue(st *state, src *protocol.CardView, row *p
 		return 0, false
 	}
 	n := 0
-	for id, b := range st.bf {
+	for _, b := range st.bfCards() {
+		id := b.InstanceID
 		if b.Controller == st.me && counts(id, b) && !b.CantHaveCounters {
 			n++
 		}
@@ -92,7 +93,7 @@ func (st *state) recurredSacrifice(c *protocol.CardView) bool {
 		return false
 	}
 	recurs := false
-	for _, b := range st.bf {
+	for _, b := range st.bfCards() {
 		if b.Controller != st.me || b.InstanceID == c.InstanceID || b.Unimplemented {
 			continue
 		}

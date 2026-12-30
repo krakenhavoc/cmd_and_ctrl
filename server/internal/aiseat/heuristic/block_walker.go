@@ -65,7 +65,7 @@ func (p *Policy) walkerKept(st *state, atk *protocol.CardView, before, after int
 		return 0, false
 	}
 	var w *protocol.CardView
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.InstanceID == atk.AttackingTarget {
 			w = c
 			break
@@ -79,7 +79,7 @@ func (p *Policy) walkerKept(st *state, atk *protocol.CardView, before, after int
 		return 0, true
 	}
 	others := 0
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.AttackingTarget == w.InstanceID && c.InstanceID != atk.InstanceID {
 			others += connects(c, blockersOn(st, c.InstanceID))
 		}

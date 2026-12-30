@@ -70,7 +70,8 @@ func (p *Policy) counterMoveValue(st *state, src *protocol.CardView, row *protoc
 // reach only other creatures.
 func (st *state) extraCountersOn(c *protocol.CardView) int {
 	n := 0
-	for id, b := range st.bf {
+	for _, b := range st.bfCards() {
+		id := b.InstanceID
 		if b.Controller != st.me || id == c.InstanceID || b.Unimplemented {
 			continue
 		}

@@ -55,6 +55,8 @@ var handKeepMemoSkip = map[string]bool{
 	"blockReads":     true,
 	"handKeeps":      true,
 	"cleanupPrices":  true,
+	// bf_order.go (#10238): bfCards' order of the bf map.
+	"bfOrder": true,
 }
 
 // handKeepLayout is where in a state the skipped fields and the maps lie.

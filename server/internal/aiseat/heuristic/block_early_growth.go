@@ -155,7 +155,8 @@ func (p *Policy) earlyGrowthState(st *state) *state {
 	next := *st
 	next.view = &view
 	next.bf = make(map[string]*protocol.CardView, len(st.bf))
-	for id, c := range st.bf {
+	for _, c := range st.bfCards() {
+		id := c.InstanceID
 		next.bf[id] = c
 	}
 	next.blockBase = make(map[string]*protocol.CardView, len(st.blockBase)+len(grown))

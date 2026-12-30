@@ -38,7 +38,7 @@ import (
 // prompt does not say which. ok is false when there is none.
 func (st *state) enteredPower() (int, bool) {
 	n, ok := 0, false
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller != st.me || !isCreature(c) || !c.SummoningSick {
 			continue
 		}
@@ -135,7 +135,7 @@ func (st *state) unrestrictedAttacks() map[string]map[string]bool {
 	for _, o := range st.opps {
 		out[o.ID] = map[string]bool{}
 	}
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller != st.me || !isCreature(c) || hasRestriction(c, "cant_attack") {
 			continue
 		}

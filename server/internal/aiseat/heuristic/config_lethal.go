@@ -491,6 +491,17 @@ type LethalConfig struct {
 	// `heuristic-without:OneDrawFromLoop`) a lone Sanguine Bond is an
 	// enchantment of no special worth, whatever the bot has seen.
 	OneDrawFromLoop bool
+	// OneDrawReadsKnownTop has the one-draw estimates (oneDrawLethalChance,
+	// oneDrawPumpChance, oneDrawLoopChance) read an opponent's next draw
+	// when its view shows it: the one library card marked LibraryTop, the
+	// top that CR 401.5's standing visibility shows this seat
+	// (known_top_draw.go, #9263, ADR 0247 amendment 6). A top that finishes
+	// the swing or the loop counts as a card seen in hand; one that does
+	// not leaves the unseen hand alone to find it. Off (DefaultConfig, the
+	// baseline and `heuristic-with:OneDrawReadsKnownTop` to try it), that
+	// draw is a base-rate card like any other, as before. Off by default
+	// until the owner rules on #9263's question (1).
+	OneDrawReadsKnownTop bool
 	// OneDrawWinShare is the chance of completing a win by the next turn
 	// that OneDrawFromLoop prices at the full lethal-threat level.
 	OneDrawWinShare float64

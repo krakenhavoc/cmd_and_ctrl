@@ -55,7 +55,7 @@ func (p *Policy) castEdictXCounters(st *state, c *protocol.CardView, x int) int 
 		return 0
 	}
 	held := map[string]int{}
-	for _, b := range st.bf {
+	for _, b := range st.bfCards() {
 		if isCreature(b) {
 			held[b.Controller]++
 		}
@@ -80,7 +80,8 @@ func (p *Policy) castEdictXValue(st *state, c *protocol.CardView, x int) float64
 	}
 	var mine []own
 	mates := map[string][]float64{}
-	for id, b := range st.bf {
+	for _, b := range st.bfCards() {
+		id := b.InstanceID
 		switch {
 		case !isCreature(b):
 		case b.Controller == st.me:
@@ -134,7 +135,7 @@ func (p *Policy) castEdictXs(st *state, c *protocol.CardView, lo, hi int) []int 
 	}
 	most := 0
 	held := map[string]int{}
-	for _, b := range st.bf {
+	for _, b := range st.bfCards() {
 		if isCreature(b) {
 			held[b.Controller]++
 			most = max(most, held[b.Controller])

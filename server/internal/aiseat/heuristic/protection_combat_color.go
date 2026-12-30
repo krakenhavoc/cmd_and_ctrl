@@ -160,7 +160,7 @@ func (st *state) protectionCombatColor(cfg Config, ch *protocol.PendingChoiceVie
 		}
 		v += risk
 	}
-	for _, b := range st.bf {
+	for _, b := range st.bfCards() {
 		if b.Controller == foe && hasColor(b, color) {
 			v += protectionShown
 		}
@@ -172,7 +172,7 @@ func (st *state) protectionCombatColor(cfg Config, ch *protocol.PendingChoiceVie
 // of color now.
 func (st *state) openSourcesOf(seat, color string) int {
 	n := 0
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller == seat && producesMana(c) && producedColors(c)[color] {
 			n++
 		}

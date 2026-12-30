@@ -21,14 +21,12 @@ func init() {
 		PrintedKeywords: []string{"trample"},
 		Triggered: []game.TriggeredAbility{
 			effects.Landfall("Oran-Rief Hydra — +1/+1 counter, two if that land is a Forest",
-				func(g *game.Game, item *game.StackItem) error {
-					n := 1
-					if effects.S82OldB309EnteredLandIs(g, item, "Forest") {
-						n = 2
-					}
-					ctx := effects.NewContext(g, item)
-					return effects.AddCounter{Target: ctx.Source(), Kind: game.CounterPlusOne, N: n}.Apply(ctx)
-				}),
+				// #8724: declared, so the order prompt can compare it.
+				effects.Do(effects.IfElse{
+					Cond: effects.EnteredHasSubtype{Subtype: "Forest"},
+					Then: []effects.Applier{effects.CounterOnThis{Kind: game.CounterPlusOne, N: 2}},
+					Else: []effects.Applier{effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1}},
+				})),
 		},
 	})
 }

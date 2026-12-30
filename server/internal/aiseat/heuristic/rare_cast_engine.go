@@ -116,7 +116,7 @@ func (st *state) seenOfKind(kind, sub string, but []*protocol.CardView) (held, s
 			count(&zone[i], false)
 		}
 	}
-	for _, b := range st.bf {
+	for _, b := range st.bfCards() {
 		faceDown = faceDown || (b.FaceDown && b.Controller == st.me)
 		count(b, false)
 	}

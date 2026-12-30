@@ -54,7 +54,7 @@ func (st *state) wipeBoardShare(cfg Config, sweeps []protocol.SweepView, x int, 
 	}
 	saved := st.freelySaved(cfg, sweeps)
 	var v float64
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if !st.isOpponent(c.Controller) || !isCreature(c) || spares[c.InstanceID] || saved[c.InstanceID] {
 			continue
 		}

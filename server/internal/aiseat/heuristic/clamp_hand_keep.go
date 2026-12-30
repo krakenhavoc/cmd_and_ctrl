@@ -36,7 +36,7 @@ func (st *state) clampHandKeep(cfg Config, c *protocol.CardView, v float64) floa
 	if !ok || st.manaShort(cfg, c, st.manaSources(), "") > 0 {
 		return v
 	}
-	for _, o := range st.bf {
+	for _, o := range st.bfCards() {
 		if o.Controller == st.me && isCreature(o) && !o.IsCommander && o.Toughness > 0 && o.Toughness <= drop {
 			return v + st.clampWorth(c, nil)
 		}

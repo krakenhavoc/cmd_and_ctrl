@@ -43,7 +43,7 @@ func (p *Policy) fightPromptAnswer(st *state, ch *protocol.PendingChoiceView) (d
 	}
 	name := strings.TrimSpace(m[1])
 	var foe *protocol.CardView
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.InstanceID == src.InstanceID || !isCreature(c) || !strings.EqualFold(c.Name, name) {
 			continue
 		}

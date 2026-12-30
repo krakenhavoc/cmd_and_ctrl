@@ -536,6 +536,13 @@ const (
 	// from the library, and a milled card is public, so footprintReveals
 	// counts the step.
 	FootprintDamagedPlayerMills FootprintKind = "damaged_player_mills"
+	// FootprintTargetPlayerMills: the item's first player target mills N
+	// cards (Selhoff Occultist's "target player mills a card", #8726). It
+	// is FootprintDamagedPlayerMills for a chosen player: the target is
+	// fixed as the item is put on the stack, so no
+	// other item in the batch can change who mills. An item with no
+	// player target is refused.
+	FootprintTargetPlayerMills FootprintKind = "target_player_mills"
 	// FootprintDraw: the controller draws N cards.
 	FootprintDraw FootprintKind = "draw"
 	// FootprintMill: the controller mills N cards.
@@ -819,6 +826,12 @@ const (
 	// own, such as "if that spell's mana value is 5 or greater" (#8833),
 	// which no described step changes (CastAmount).
 	FootprintCondTriggeringSpell FootprintCond = "triggering_spell"
+	// FootprintCondEnteredSubtype: a subtype of the object the item's
+	// triggering event names, such as Oran-Rief Hydra's "If that land is
+	// a Forest" (#8724). A read of that object, as it is (a step that
+	// changes or moves it writes it), and a board read while a static on
+	// the board can change subtypes.
+	FootprintCondEnteredSubtype FootprintCond = "entered_subtype"
 	// FootprintCondNoSpellsCast: the item's controller cast no spells
 	// this turn (Edgar). No step in the vocabulary casts a spell.
 	FootprintCondNoSpellsCast FootprintCond = "no_spells_cast"
@@ -1437,6 +1450,12 @@ type triggerAccess struct {
 	// the only change it makes to any object is +1/+1 counters
 	// (markRulesLocked, #10099).
 	plusCountersOnly bool
+	// countersOnly is set on an item whose every step puts counters of
+	// any kind on permanents (plusCounterSteps, N > 0): it moves nothing
+	// and attaches nothing, so a noncreature attachment it puts them on
+	// stays where it is, and a threshold anthem stays on or off unless
+	// the batch crosses its count (counterWriteInertLocked, #10049).
+	countersOnly bool
 	// gains lists, by player, the amount of each life gain the item's
 	// FootprintGainLife steps make, one per gain event, -1 for an amount
 	// read off another object (#8553).
@@ -3290,6 +3309,9 @@ func (g *Game) enteringToughnessStaticLocked() (card string, ok bool) {
 //     (monarchRead).
 //   - The source: a read of the item's source object, as a counter on
 //     it is.
+//   - A subtype of the object the triggering event names (#8724): a
+//     read of that object, so a step that changes or moves it conflicts,
+//     and a board read while a static on the board can change subtypes.
 //   - The source's size (increment): a read of the source object and of
 //     its power, toughness and creature type through the layers
 //     (charReads), so a counter or pump on the source conflicts, and so
@@ -3388,6 +3410,20 @@ func (g *Game) addConditionReadLocked(a *triggerAccess, t *StackItem, s Footprin
 		a.monarchRead = true
 	case FootprintCondTriggeringSpell:
 		// Nothing a footprinted step does changes a spell that was cast.
+	case FootprintCondEnteredSubtype:
+		id := uuid.Nil
+		if t.Trigger != nil {
+			id = t.Trigger.Event.CardID
+			if t.Trigger.Object != nil {
+				id = t.Trigger.Object.ID
+			}
+		}
+		if id == uuid.Nil {
+			return false
+		}
+		a.reads[id] = true
+		a.ownReads = true
+		a.boardReads = a.boardReads || g.boardChangesTypesLocked()
 	case FootprintCondInitiative:
 		// Nothing a footprinted step does moves the initiative.
 	case FootprintCondNotStartingPlayer:
@@ -3806,6 +3842,7 @@ func (g *Game) triggerAccessLocked(t *StackItem) (triggerAccess, bool) {
 		}
 	}
 	a.plusCountersOnly = plusCountersOnlyFootprint(footprint)
+	a.countersOnly = countersOnlyFootprint(footprint)
 	g.markRulesLocked(&a)
 	a.steps = append(g.settledCastStepsLocked(t, footprint), a.folded...)
 	if a.readAs != nil && len(footprint) == 1 {
@@ -4025,7 +4062,7 @@ func footprintDecides(steps []FootprintStep) bool {
 			FootprintPumpSource, FootprintPumpObject, FootprintScheduleForEventCard, FootprintScheduleForObject, FootprintKeywordOnSubject,
 			FootprintManifest, FootprintImpulseExile, FootprintUntapSource, FootprintRestrictSource, FootprintKeywordOnSource, FootprintTapTargets, FootprintCondition,
 			FootprintUntapLandsYouControl, FootprintUntapCounteredYouControl, FootprintUntapNonlandYouControl, FootprintDamageTargetPlayer, FootprintDamageCaster, FootprintCasterLosesLife,
-			FootprintPumpTargets, FootprintUntapTargets, FootprintTapOrUntapTargets, FootprintAlterTargets, FootprintGainControlTargets, FootprintReturnSourceToHand, FootprintTapSource, FootprintExileDeadCardWithSource, FootprintExileDiscardedCard, FootprintDamagedPlayerMills,
+			FootprintPumpTargets, FootprintUntapTargets, FootprintTapOrUntapTargets, FootprintAlterTargets, FootprintGainControlTargets, FootprintReturnSourceToHand, FootprintTapSource, FootprintExileDeadCardWithSource, FootprintExileDiscardedCard, FootprintDamagedPlayerMills, FootprintTargetPlayerMills,
 			FootprintExileEventAttacker, FootprintEventAttackerDamagesController, FootprintExileBottomEachOpponent,
 			FootprintPumpOtherAttackers, FootprintPumpEachCreature, FootprintSubjectDamagesTarget,
 			FootprintSwitchTargetsPT, FootprintBasePTTargets, FootprintExileDeadCard,
@@ -4390,7 +4427,8 @@ func stepsNameObject(steps []FootprintStep) bool {
 // (#10099: Strong, the Brutish Thespian's own enrage counters).
 func (g *Game) markRulesLocked(a *triggerAccess) {
 	for id := range a.writes {
-		if id != a.returned && !a.diesMoves.returned[id] && !a.onlyTimeTickOn(id) && !g.objectInertLocked(id) && !(a.plusCountersOnly && g.counterBlindLocked(id)) {
+		if id != a.returned && !a.diesMoves.returned[id] && !a.onlyTimeTickOn(id) && !g.objectInertLocked(id) && !(a.plusCountersOnly && g.counterBlindLocked(id)) &&
+			!(a.countersOnly && g.counterWriteInertLocked(id)) {
 			a.rules = true
 		}
 	}
@@ -5345,6 +5383,27 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		a.beyondDraw[victim.ID] = true
 		a.graveyardFeed = true
 		a.emit(EventMill, EventZoneMove)
+	case FootprintTargetPlayerMills:
+		// FootprintDamagedPlayerMills for the first player target, as
+		// FootprintTargetPlayerLosesLife finds it. None, or one who has
+		// left the game: refused.
+		if s.N <= 0 {
+			return false
+		}
+		var target uuid.UUID
+		for _, ref := range t.Targets {
+			if ref.Kind == TargetPlayer {
+				target = ref.ID
+				break
+			}
+		}
+		if p := g.playerByIDLocked(target); p == nil || p.Eliminated {
+			return false
+		}
+		a.cards[target] = true
+		a.beyondDraw[target] = true
+		a.graveyardFeed = true
+		a.emit(EventMill, EventZoneMove)
 	case FootprintNextSpellPromise:
 		// Nothing to record: see the kind.
 	case FootprintSacrificeAnyDrawAndLose:
@@ -6159,8 +6218,56 @@ func (g *Game) CounterBlindForTest(id uuid.UUID) bool {
 //
 // Caller must hold g.mu.
 func (g *Game) objectInertSkippingLocked(id uuid.UUID, skip func(*ReplacementEffect) bool) bool {
+	return g.objectInertCoreLocked(id, skip, false)
+}
+
+// countersOnlyFootprint reports a footprint whose every step puts N > 0
+// counters, of any kind, on permanents (plusCounterSteps).
+func countersOnlyFootprint(steps []FootprintStep) bool {
+	for _, s := range steps {
+		if !plusCounterSteps[s.Kind] || s.N <= 0 {
+			return false
+		}
+	}
+	return len(steps) > 0
+}
+
+// counterWriteInertLocked reports a permanent that objectInertLocked would
+// call inert for an item that only puts counters on it (countersOnly) but
+// for two things such an item can't change (#10049):
+//   - It is a noncreature attached to another (an Equipment or Aura).
+//     objectInertLocked refuses an attached object because a zone change
+//     would unattach it, which changes its host. A counter changes neither
+//     its zone nor what it is attached to, and a noncreature's counters
+//     change no power or toughness (Lost Jitte's charge counter beside
+//     Sword of Fire and Ice).
+//   - Its statics that switch only at a count of its own counters
+//     (StaticAbility.AnthemWhileOwnCounter): adding counters leaves such a
+//     static as it was unless the batch carries the count across, which
+//     ownCounterThresholdCrossedLocked keeps asking for (Beastmaster
+//     Ascension's quest counters far from seven).
+//
+// Whatever reads the counters (proliferate) still conflicts through the
+// write.
+//
+// Caller must hold g.mu.
+func (g *Game) counterWriteInertLocked(id uuid.UUID) bool {
 	c, ok := g.LookupCardForEffect(id)
-	if !ok || Unimplemented(c) || c.AttachedTo.ID != uuid.Nil {
+	if !ok || (c.AttachedTo.ID != uuid.Nil && c.IsCreature()) {
+		return false
+	}
+	return g.objectInertCoreLocked(id, nil, true)
+}
+
+// objectInertCoreLocked is objectInertSkippingLocked, and with
+// counterWrite it is read for an item that only puts counters on the
+// object (counterWriteInertLocked): it doesn't refuse an object for being
+// attached, and it sets aside the object's AnthemWhileOwnCounter statics.
+//
+// Caller must hold g.mu.
+func (g *Game) objectInertCoreLocked(id uuid.UUID, skip func(*ReplacementEffect) bool, counterWrite bool) bool {
+	c, ok := g.LookupCardForEffect(id)
+	if !ok || Unimplemented(c) || (c.AttachedTo.ID != uuid.Nil && !counterWrite) {
 		return false
 	}
 	if g.rulesAttachedToLocked(id) {
@@ -6178,6 +6285,9 @@ func (g *Game) objectInertSkippingLocked(id uuid.UUID, skip func(*ReplacementEff
 	if z := g.findCardZoneLocked(id); z != nil && z.Kind == ZoneGraveyard {
 		d = graveyardFunctioningDef(d)
 	}
+	if counterWrite && len(d.Static) > 0 {
+		d = withoutThresholdAnthems(d)
+	}
 	if len(d.Static) > 0 && allReachOnlyTheirSource(d.Static) {
 		rest := *d
 		rest.Static = nil
@@ -6185,6 +6295,18 @@ func (g *Game) objectInertSkippingLocked(id uuid.UUID, skip func(*ReplacementEff
 	}
 	global, own := defBearsRules(d)
 	return !global && !own
+}
+
+// withoutThresholdAnthems is d without its AnthemWhileOwnCounter statics.
+func withoutThresholdAnthems(d *CardDef) *CardDef {
+	rest := *d
+	rest.Static = nil
+	for _, st := range d.Static {
+		if st.AnthemWhileOwnCounter == "" || st.AnthemWhileOwnCounterAtLeast < 1 {
+			rest.Static = append(rest.Static, st)
+		}
+	}
+	return &rest
 }
 
 // graveyardFunctioningDef is d as it stands for a card in a graveyard: a

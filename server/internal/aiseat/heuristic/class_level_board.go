@@ -141,7 +141,7 @@ func (p *Policy) classLevelBoardRowValue(st *state, self *protocol.CardView, row
 // canCounterACreature reports whether the bot controls a creature that
 // can have a counter put on it.
 func (st *state) canCounterACreature() bool {
-	for _, b := range st.bf {
+	for _, b := range st.bfCards() {
 		if b.Controller == st.me && isCreature(b) && !b.CantHaveCounters {
 			return true
 		}
@@ -158,7 +158,7 @@ func (st *state) treasuresAfter(row *protocol.ActivatedAbilityView) (n, each int
 	open := 0
 	untapped := 0
 	each = 1
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller != st.me {
 			continue
 		}
@@ -275,7 +275,7 @@ func returnKindMatches(c *protocol.CardView, kind string) bool {
 // the two (CR 704.5j).
 func (st *state) bestOwnTokenValue() float64 {
 	best := 0.0
-	for _, b := range st.bf {
+	for _, b := range st.bfCards() {
 		if b.Controller == st.me && b.IsToken && !isLegendaryLine(b.TypeLine) {
 			best = max(best, st.permanentValue(b))
 		}
@@ -287,7 +287,7 @@ func (st *state) bestOwnTokenValue() float64 {
 // opponents control that sacrifice themselves for an ability.
 func (st *state) opponentsCrackableTokens() int {
 	n := 0
-	for _, b := range st.bf {
+	for _, b := range st.bfCards() {
 		if b.Controller == st.me || !b.IsToken || !isType(b, "artifact") || isCreature(b) {
 			continue
 		}

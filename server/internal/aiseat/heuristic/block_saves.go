@@ -136,7 +136,7 @@ func (p *Policy) cheapestFodder(st *state, atk *protocol.CardView, r *protocol.A
 		return 0, false
 	}
 	best, found := 0.0, false
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.InstanceID == atk.InstanceID || c.Controller != atk.Controller {
 			continue
 		}

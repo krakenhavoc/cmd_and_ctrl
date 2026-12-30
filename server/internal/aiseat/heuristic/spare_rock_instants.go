@@ -37,9 +37,31 @@ func (p *Policy) rockHoldsInstants(st *state, c *protocol.CardView, paid []strin
 	if len(st.manaAvailable(mm)) < need {
 		return false
 	}
+	with := st.manaAvailable(mm)
 	mm.skip = map[string]bool{c.InstanceID: true}
 	for _, id := range paid {
 		mm.skip[id] = true
 	}
-	return len(st.manaAvailable(mm)) < need
+	without := st.manaAvailable(mm)
+	return len(without) < need || st.rockHoldsAColour(with, without)
+}
+
+// rockHoldsAColour reports whether an instant or flash card in hand that
+// the mana with the rock pays for can't be paid without it (#10250). The
+// count above misses a rock that is the only source of a colour: with
+// Commander's Sphere and Thought Vessel open, the Vessel's {C} still
+// "covered" Pongify's one mana, so the Sphere was sacrificed for a card
+// and Pongify's {U} was gone (judged-09525113-2925-s1).
+func (st *state) rockHoldsAColour(with, without []manaUnit) bool {
+	for i := range st.seat.Hand.Cards {
+		h := &st.seat.Hand.Cards[i]
+		if isLand(h) || h.ManaCost == "" || !(isType(h, "instant") || hasKeyword(h, "flash")) {
+			continue
+		}
+		cost := parseManaCost(h.ManaCost, 0)
+		if canPay(with, cost) && !canPay(without, cost) {
+			return true
+		}
+	}
+	return false
 }

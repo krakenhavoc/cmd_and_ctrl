@@ -36,10 +36,12 @@ func init() {
 	prince.Modes = effects.ChooseOne(
 		effects.ModeWithPurpose(effects.ModeSteps("Scry 2.", nil, effects.Scry{N: 2}), game.Purpose{Scry: 2}),
 		effects.ModeSteps("You gain 3 life.", nil, effects.GainLife{Amount: 3}),
-		effects.ModeDoing("Exile another target creature you own. Return it to the battlefield "+
+		// #8029: the third bullet's pick is back at the next end step,
+		// so the bot prices it by the enters trigger it repeats.
+		effects.ModeWithPurpose(effects.ModeDoing("Exile another target creature you own. Return it to the battlefield "+
 			"under your control at the beginning of the next end step.",
 			effects.Another(effects.TargetCreature("another target creature you own", effects.YouOwn())),
-			charmingPrinceExileAndReturn),
+			charmingPrinceExileAndReturn), effects.ForTargets(effects.FlickersLaterTarget(0))),
 	)
 	effects.Register(effects.Spec{
 		OracleID:     "c48d844c-3976-4fa5-8e0d-3f0e535e7619",

@@ -100,7 +100,7 @@ func (st *state) myPermanentsOfSubtype(sub string) int {
 		return 0
 	}
 	n, low := 0, strings.ToLower(sub)
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller == st.me && hasSubtypeWord(c, low) {
 			n++
 		}

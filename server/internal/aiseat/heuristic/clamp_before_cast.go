@@ -97,7 +97,7 @@ func (st *state) deathTreasuresFor(host *protocol.CardView) int {
 		return 0
 	}
 	n := 0
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller != st.me || c.Unimplemented {
 			continue
 		}

@@ -32,7 +32,7 @@ func (p *Policy) clampDeathValue(st *state, dying []*protocol.CardView, killed *
 		if d.Controller != st.me {
 			continue
 		}
-		for _, e := range st.bf {
+		for _, e := range st.bfCards() {
 			if e.Controller != st.me || e.Unimplemented || !isEquipment(e) {
 				continue
 			}

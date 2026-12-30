@@ -60,7 +60,7 @@ func (st *state) millFinishes(id string, n int) bool {
 		}
 	}
 	perTurn := 1
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller == st.me {
 			perTurn += repeatableMills(c)
 		}
@@ -95,7 +95,7 @@ func (st *state) showsMillPlan() bool {
 		}
 		return sources >= millPlanSources
 	}
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller == st.me && wants(c) {
 			return true
 		}

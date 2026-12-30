@@ -19,10 +19,11 @@ import (
 // one run to the next. TestScoreEvalDoesNotDependOnSeatIDs
 // (aiseat/heuristic) pins the cause cheaply; this plays the two seeds
 // as the report did, in the chairs `--seed 1 --rotate` gives them
-// (games 12 and 51), twice each, and compares the move logs.
+// (games 12 and 51), twice each, and compares the move logs. Seed
+// 2920113 (#10238) is the same check for a sum over the battlefield map.
 //
 // Gated on CMDCTRL_SCRYFALL_DUMP like the other curated-deck tests: the
-// four decks are built from the real catalog, and four games of ~2,000
+// four decks are built from the real catalog, and six games of ~2,000
 // to ~4,000 moves each are far too slow for the PR gate (about ten
 // seconds a game without -race). The nightly runs it in the
 // curated-decks job of e2e-nightly.yml, which sets the dump.
@@ -35,15 +36,32 @@ func TestLockstepRotatedSeedsReplay(t *testing.T) {
 	if _, err := idx.Load(dump); err != nil {
 		t.Fatalf("load %s: %v", dump, err)
 	}
-	var seats []botarena.SeatSpec
-	for _, d := range []string{"mono-red-aggro", "mono-black-aristocrats", "simic-ramp", "esper-control"} {
-		seats = append(seats, botarena.SeatSpec{Tier: tiers.Heuristic, Deck: d})
+	seatsOf := func(decks ...string) []botarena.SeatSpec {
+		var seats []botarena.SeatSpec
+		for _, d := range decks {
+			seats = append(seats, botarena.SeatSpec{Tier: tiers.Heuristic, Deck: d})
+		}
+		return seats
 	}
-	cfg := botarena.Config{
-		Seats: seats, Games: 64, Seed: 1, Rotate: true, TurnBudget: 60,
+	first := botarena.Config{
+		Seats: seatsOf("mono-red-aggro", "mono-black-aristocrats", "simic-ramp", "esper-control"),
+		Games: 64, Seed: 1, Rotate: true, TurnBudget: 60,
 		Wall: 10 * time.Minute, Lockstep: true, Index: idx,
 	}
-	for _, g := range []struct{ seed uint64 }{{13}, {52}} {
+	// #10238: game 14 of `--seed 2920100 --games 14 --rotate --turn-budget
+	// 40` on curated 1. On turn 10 esper-control cast Farewell with or
+	// without "Exile all graveyards" from one run to the next:
+	// wipeBoardShare summed the battlefield in map order (bf_order.go).
+	farewell := botarena.Config{
+		Seats: seatsOf("mono-red-aggro", "simic-ramp", "esper-control", "mono-black-aristocrats"),
+		Games: 14, Seed: 2920100, Rotate: true, TurnBudget: 40,
+		Wall: 10 * time.Minute, Lockstep: true, Index: idx,
+	}
+	for _, g := range []struct {
+		cfg  botarena.Config
+		seed uint64
+	}{{first, 13}, {first, 52}, {farewell, 2920113}} {
+		cfg, seats := g.cfg, g.cfg.Seats
 		game := int(g.seed - cfg.Seed)
 		play := func() (botarena.GameResult, []string) {
 			log := &moveLog{}

@@ -100,7 +100,7 @@ func bigCreatureCard(s *protocol.PlayerView) bool {
 // a row that returns a creature card from a graveyard to the battlefield
 // (rowsReanimate, or Meren of Clan Nel Toth's experience return).
 func (st *state) reanimatorSeat(s *protocol.PlayerView) bool {
-	for _, b := range st.bf {
+	for _, b := range st.bfCards() {
 		if b.Controller == s.ID && reanimatorRows(b) {
 			return true
 		}

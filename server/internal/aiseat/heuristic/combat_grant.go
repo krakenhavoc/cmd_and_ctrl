@@ -124,7 +124,7 @@ func (st *state) combatGrantThreat(cfg Config, color string) float64 {
 		return 0
 	}
 	best := 0.0
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller != st.me || !isCreature(c) {
 			continue
 		}
@@ -151,7 +151,7 @@ func (p *Policy) heldGrantSaves(st *state, atk, b *protocol.CardView) bool {
 	}
 	// A grant already counted on: each of the bot's blockers that dies
 	// where it blocks now takes one.
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller != st.me || c.BlockingTarget == "" || c.InstanceID == b.InstanceID {
 			continue
 		}
@@ -168,7 +168,7 @@ func (p *Policy) heldGrantSaves(st *state, atk, b *protocol.CardView) bool {
 // heldGrants counts the bot's grant activations that can target b now.
 func (p *Policy) heldGrants(st *state, b *protocol.CardView) int {
 	n := 0
-	for _, src := range st.bf {
+	for _, src := range st.bfCards() {
 		if src.Controller != st.me {
 			continue
 		}
@@ -185,7 +185,7 @@ func (p *Policy) heldGrants(st *state, b *protocol.CardView) int {
 // that outlasts its damage if any does.
 func (p *Policy) heldPumpFor(st *state, b, atk *protocol.CardView) *protocol.PumpView {
 	var any *protocol.PumpView
-	for _, src := range st.bf {
+	for _, src := range st.bfCards() {
 		if src.Controller != st.me {
 			continue
 		}

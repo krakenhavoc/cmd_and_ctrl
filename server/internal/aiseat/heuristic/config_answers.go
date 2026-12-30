@@ -748,6 +748,16 @@ type AnswerConfig struct {
 	// `heuristic-without:CastReadsSeenWipe`) only the bot's own wipes
 	// (KeepWipeReserve) are read.
 	CastReadsSeenWipe bool
+	// SeenReadsExilePlay has the seen-wipe and seen-fog readers
+	// (ShieldHoldReadsSeenWipe, CastReadsSeenWipe, AttackReadsSeenFog)
+	// read an opponent's face-up exiled card that its grant lets that
+	// opponent cast (exile_play naming it: an impulse draw, a plotted or
+	// foretold card) as they read a card seen in its hand (seen_exile.go,
+	// #9263 question (2), ADR 0247 amendment 8). Off (DefaultConfig, the
+	// baseline and `heuristic-with:SeenReadsExilePlay` to try it), only
+	// hand cards are read, as before. Off by default until the owner
+	// rules on #9263.
+	SeenReadsExilePlay bool
 	// CastReadsReadySweep charges a permanent spell's cast what an
 	// opponent's sweep row on the battlefield, ready before the bot's next
 	// turn and suiting its controller, would take of it: seenWipeShare of

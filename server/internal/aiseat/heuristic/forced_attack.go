@@ -52,7 +52,7 @@ func (p *Policy) forcedAttackValue(st *state, row *protocol.ActivatedAbilityView
 	var v float64
 	power := 0
 	var attackers []*protocol.CardView
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c == nil || c.Controller != active || !isCreature(c) || c.Tapped || hasKeyword(c, "defender") ||
 			(c.SummoningSick && !hasKeyword(c, "haste")) {
 			continue

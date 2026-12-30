@@ -49,7 +49,8 @@ func (p *Policy) idleBecomeCopyPayment(st *state, ch *protocol.PendingChoiceView
 		return false
 	}
 	now := st.w.permanentValue(src)
-	for id, c := range st.bf {
+	for _, c := range st.bfCards() {
+		id := c.InstanceID
 		if id == ch.Source || c == nil || c.Controller != st.me || !isCreature(c) {
 			continue
 		}

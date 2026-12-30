@@ -98,7 +98,7 @@ func (st *state) graveyardPlanFor(cfg Config, ch *protocol.PendingChoiceView) gr
 	for _, h := range st.seatHand() {
 		ready = ready || returnsCreatures(&h)
 	}
-	for _, b := range st.bf {
+	for _, b := range st.bfCards() {
 		if b.Controller != st.me {
 			continue
 		}

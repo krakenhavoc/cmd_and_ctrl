@@ -155,6 +155,13 @@ type BodyConfig struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-fullaurahost`.
 	ShareAuraBenefit bool
+	// AuraRemovalRisk charges a buff Aura cast from hand at the bot's own
+	// creature, in its own main phase, its worth times the chance an
+	// opponent answers the host in response (aura_removal_risk.go,
+	// #9626): per seat with a card in hand and mana open, each card one
+	// with a small base share, more for each instant removal the seat has
+	// shown. A warded host and an Aura that saves itself are exempt.
+	AuraRemovalRisk bool
 	// PriceTemporaryBodies prices a creature cast for evoke, warp, dash
 	// or blitz as the body that leaves this turn (#3802,
 	// temporary_body.go): no lasting board value, its enters effect and
@@ -536,6 +543,12 @@ type BodyConfig struct {
 	// the pick is priced as a plain target, as before. On in
 	// DefaultConfig; off in BaselineConfig.
 	PriceCopyRetargets bool
+	// CopySkipsStackKills prices a copy's pick at nothing when the damage
+	// the stack already holds for it kills it on its own (#10234): a
+	// storm copy of Grapeshot re-picked the 1-loyalty Elspeth its
+	// original already kills, and the original was countered for want of
+	// a target. Off, such a pick kept its full removal price.
+	CopySkipsStackKills bool
 	// CopyPaymentReadsTargets declines a may-pay of the bot's own that
 	// makes its source a copy of another creature it controls (Aurora
 	// Shifter's {E}{E}) when no candidate is worth more than the source
@@ -1019,6 +1032,13 @@ type BodyConfig struct {
 	// #7619). Off
 	// (the baseline) every such host is the flat price.
 	ClampHostByGain bool
+	// ClampDeathReadsLibrary counts the cards a clamped creature's death
+	// draws (its clamps, and the bot's enter-draw engines its dies tokens
+	// fire) against the library: an equip that would let that death draw
+	// the bot out is declined, and such a creature isn't declared into a
+	// block that can kill it (clamp_death_library.go, #10232). Off, the
+	// equip and the attack read no library.
+	ClampDeathReadsLibrary bool
 	// ClampDropsSpentRows charges a clamp nothing for a trigger the creature
 	// it kills has used (AbilityRowView.Spent: cast, enters, turned face up),
 	// and caps the body of such a creature as a token's (clamp_loss.go,
@@ -1199,6 +1219,8 @@ func bodyDefaults(c *BodyConfig) {
 	c.BeneficialSkipsHeldCounters = true
 	// #7099: a copy's new target by what the copy does.
 	c.PriceCopyRetargets = true
+	// #10234: a copy's pick the stack already kills is worth nothing.
+	c.CopySkipsStackKills = true
 	// #8195: a grown commander's counters don't come back.
 	c.CommanderCapCounters = true
 	// #7532: no copy payment with nothing worth copying.
@@ -1301,6 +1323,9 @@ func bodyDefaults(c *BodyConfig) {
 	c.CounterWarGuardsLethal = true
 	// #6612: a buff Aura is worth a share of its host.
 	c.ShareAuraBenefit = true
+	// #9626: a buff Aura into open removal. Off until measured;
+	// heuristic-with:AuraRemovalRisk seats it.
+	c.AuraRemovalRisk = false
 	c.AnimateNeedsUntapped = true
 	// #8351, #8352: a creature land animates to attack or to block lethal.
 	c.PriceLandAnimation = true
@@ -1348,6 +1373,8 @@ func bodyDefaults(c *BodyConfig) {
 	c.ClampBodyBySize = true
 	// #7619: which creature a clamp goes on, kills, or is given up for.
 	c.ClampHostByGain = true
+	// #10232: a clamped host's death draws against the library.
+	c.ClampDeathReadsLibrary = true
 	c.ClampDropsSpentRows = true
 	c.ClampFodderReturns = true
 	c.ClampKeepsUseful = true
@@ -1384,6 +1411,7 @@ func bodyBaseline(c *BodyConfig) {
 	c.RestrictionAuraSkipsRestricted = false
 	c.AuraSkipsDoomedHosts = false
 	c.ShareAuraBenefit = false
+	c.AuraRemovalRisk = false
 	c.PriceTemporaryBodies = false
 	c.PriceFaceUpPump = false
 	// #4302: a change until end of turn priced as an ordinary target.
@@ -1449,6 +1477,7 @@ func bodyBaseline(c *BodyConfig) {
 	c.PriceUndeclaredCounterPicks = false
 	c.BeneficialSkipsHeldCounters = false
 	c.PriceCopyRetargets = false
+	c.CopySkipsStackKills = false
 	c.CommanderCapCounters = false
 	c.CopyPaymentReadsTargets = false
 	c.EnergyBuysUsableJumpStart = false
@@ -1529,6 +1558,7 @@ func bodyBaseline(c *BodyConfig) {
 	c.ClampCapsTokens = false
 	c.ClampBodyBySize = false
 	c.ClampHostByGain = false
+	c.ClampDeathReadsLibrary = false
 	c.ClampDropsSpentRows = false
 	c.ClampFodderReturns = false
 	c.ClampKeepsUseful = false

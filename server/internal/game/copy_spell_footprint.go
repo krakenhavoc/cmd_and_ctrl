@@ -61,8 +61,10 @@ func (g *Game) lastCounterTakenLocked(accs []triggerAccess) (uuid.UUID, bool) {
 // that turns on at a count of its own counters
 // (StaticAbility.WhileOwnCounterAtLeast, #8709) whose count the batch
 // could carry across that count: Voice of the Blessed at three +1/+1
-// counters gains flying from its fourth. The static changes only that
-// permanent (objectInertLocked sets it aside), but it does so partway
+// counters gains flying from its fourth, and Beastmaster Ascension's
+// anthem (StaticAbility.AnthemWhileOwnCounter, #10049) at six beside two
+// of its quest counters. objectInertLocked (or, for the anthem,
+// counterWriteInertLocked) sets the static aside, but it switches partway
 // through the batch, which the other items' footprints don't account
 // for. The count is known only for an item of the permanent's own whose
 // every step is a counter on or off its source, or a step that touches
@@ -81,10 +83,16 @@ func (g *Game) ownCounterThresholdCrossedLocked(accs []triggerAccess) (uuid.UUID
 			continue
 		}
 		for _, st := range d.Static {
-			if st.WhileOwnCounter == "" || st.WhileOwnCounterAtLeast <= 1 {
+			kind, n := st.WhileOwnCounter, st.WhileOwnCounterAtLeast
+			if st.AnthemWhileOwnCounter != "" {
+				// A threshold anthem (#10049): the same count, read the
+				// same way, whatever the static reaches.
+				kind, n = st.AnthemWhileOwnCounter, st.AnthemWhileOwnCounterAtLeast
+			}
+			if kind == "" || n <= 1 {
 				continue
 			}
-			kind, n, have := st.WhileOwnCounter, st.WhileOwnCounterAtLeast, c.Counters[st.WhileOwnCounter]
+			have := c.Counters[kind]
 			low, high := have, have
 			// A replacement that adds counters as they are placed
 			// (Hardened Scales, Doubling Season) adds more than the

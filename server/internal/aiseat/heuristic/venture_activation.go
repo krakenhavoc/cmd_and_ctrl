@@ -65,7 +65,7 @@ func (st *state) ownCluesSacrificed(src *protocol.CardView, row *protocol.Activa
 // declare at the frequency fires.
 func (st *state) ownVentureRows(fires string) int {
 	n := 0
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller == st.me {
 			n += ventureRowsOn(c, fires)
 		}

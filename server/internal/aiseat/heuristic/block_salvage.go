@@ -119,7 +119,7 @@ func (p *Policy) handGrantSaves(st *state, atk, b *protocol.CardView) bool {
 	if !p.cfg.GrantCombatSaves || st.seat == nil {
 		return false
 	}
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller == st.me && c.BlockingTarget != "" {
 			if _, _, dies := combatDeath(st, c); dies {
 				return false

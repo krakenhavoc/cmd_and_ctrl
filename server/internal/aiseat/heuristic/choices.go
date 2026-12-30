@@ -477,6 +477,11 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 			}
 			return st.opponentsChoiceValue(p.cfg, st.me, targets), "pick the permanent to lose"
 		}
+		// #8029: a modal trigger's flicker bullet, by what the flicker
+		// does to its pick (mode_flicker.go).
+		if v, ok := p.modeFlickerTargetValue(st, ch, targets); ok {
+			return v, "pick target: the creature worth flickering"
+		}
 		// #8113: a clause that doubles the counters on its picks, by the
 		// counters there (double_counter_pick.go).
 		if v, ok := p.doubleCounterPickValue(st, ch, targets); ok {
@@ -1641,6 +1646,15 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 			// #7617: a tax on the bot's own turn that spends its instant
 			// removal's mana (tax_held_removal.go).
 			if decline, why, ok := p.taxAgainstRemoval(st, ch); ok {
+				yes := cp.Apply != nil && *cp.Apply
+				if yes == decline {
+					return 0.25, why
+				}
+				return 1, why
+			}
+			// #10246: the bot's own payment on its own turn, the same
+			// way (own_payment_held.go).
+			if decline, why, ok := p.ownPaymentAgainstRemoval(st, ch); ok {
 				yes := cp.Apply != nil && *cp.Apply
 				if yes == decline {
 					return 0.25, why

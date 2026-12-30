@@ -1291,6 +1291,15 @@ type PendingChoiceView struct {
 	// does not say what happens to the pick. Absent for an ability with
 	// no modes and for a pick that is not a trigger's target.
 	TargetModeLabel string `json:"target_mode_label,omitempty"`
+	// TargetModePurpose is, beside TargetModeLabel, the purpose the
+	// catalog declares for that bullet (#8029), and TargetModeSlot the
+	// prompt's clause within it, which its target entries name. The
+	// trigger's row purpose doesn't carry a bullet's: Charming Prince's
+	// "exile another target creature you own. Return it ... at the
+	// beginning of the next end step" declares its delayed flicker here.
+	// Absent when the bullet declares nothing.
+	TargetModePurpose *PurposeView `json:"target_mode_purpose,omitempty"`
+	TargetModeSlot    int          `json:"target_mode_slot,omitempty"`
 	// DoubledBy / DoubledByName identify the public permanent that
 	// caused this additional trigger (CR 603.2d). They are
 	// present only on trigger_prompt and pick_target choices.
@@ -3366,6 +3375,13 @@ type StackItemView struct {
 	// triggered once for each player of the active team (CR 805.4d,
 	// #9448): the instances have one label. Absent otherwise.
 	AboutPlayer string `json:"about_player,omitempty"`
+	// EventDamage is the damage a triggered item deals to each target
+	// whose clause declares it is the triggering event's amount
+	// (DamageIsEventAmount, #10231): the 8 Brash Taunter's "that much
+	// damage to target opponent" deals after it fought an 8/8. Public:
+	// the event happened in front of the table. Absent on every other
+	// item.
+	EventDamage int `json:"event_damage,omitempty"`
 
 	// ManaSpent / ColorsSpent are what paid for this spell (#761):
 	// how many mana, and the distinct COLOURS among them in WUBRG
@@ -4555,6 +4571,17 @@ type CardView struct {
 	// controller, tapped state, and battlefield position remain
 	// visible so the engine state stays observable. Added in S13.5.
 	KnownByYou bool `json:"known_by_you,omitempty"`
+
+	// LibraryTop marks the one card an opponent's library zone may carry
+	// (keepKnownTopInLibraryZone): the top of that library, which this
+	// viewer sees where it sits under CR 401.5's standing visibility
+	// ("play with the top card of your library revealed", or a look its
+	// cast permission carries). It is that seat's next draw. Set on no
+	// other card: not on the viewer's own library, and not on a card a
+	// one-shot reveal made known (#9263, ADR 0247 amendment 6). The card
+	// is already on the wire; the mark says why, so a reader can tell
+	// it from a card a test or a replay put there.
+	LibraryTop bool `json:"library_top,omitempty"`
 
 	// KnownBySeats lists the OTHER seats (by player ID, table order)
 	// that currently know this hand card (#671, ADR 0028's 2026-10-13
@@ -14020,6 +14047,9 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 			v.PickTarget = pt
 			v.TriggerDamage = game.PickTargetDamageForEffect(c)
 			v.TargetModeLabel = game.PickTargetModeLabelForEffect(c)
+			if mp, slot := game.PickTargetModePurposeForEffect(c); mp != nil {
+				v.TargetModePurpose, v.TargetModeSlot = viewOfPurpose(*mp), slot
+			}
 		}
 		if c.Kind == game.PendingChoiceRetarget && c.RetargetItem != uuid.Nil {
 			v.RetargetItem = c.RetargetItem.String()
@@ -14332,6 +14362,7 @@ func viewOfStackItem(it *game.StackItem) StackItemView {
 	}
 	if it.Kind == game.StackItemTriggered {
 		view.ModePurposes = modePurposesOf(it)
+		view.EventDamage = it.EventDamageForEffect() // #10231
 	}
 	if it.BaseController != uuid.Nil && it.BaseController != it.Controller {
 		view.DefaultController = it.BaseController.String()
@@ -16192,6 +16223,9 @@ func redactCardForViewer(c CardView, known bool) CardView {
 	// #671: stamped afterwards, on the owner's own hand only, never
 	// trusted from the input.
 	out.KnownBySeats = nil
+	// #9263: stamped afterwards by keepKnownTopInLibraryZone, on an
+	// opponent's visible library top only, never trusted from the input.
+	out.LibraryTop = false
 	// `castOffers` deliberately SURVIVES this function, unlike
 	// `knowers`: applyCastStampsFor runs immediately after the zone
 	// projection and needs the map to hand this viewer their own cast
@@ -16626,7 +16660,9 @@ func keepKnownTopInLibraryZone(z ZoneView) ZoneView {
 		Cards: []CardView{},
 	}
 	if n := len(z.Cards); n > 0 && z.Cards[n-1].libraryTop && z.Cards[n-1].KnownByYou {
-		out.Cards = append(out.Cards, z.Cards[n-1])
+		top := z.Cards[n-1]
+		top.LibraryTop = true
+		out.Cards = append(out.Cards, top)
 	}
 	return out
 }

@@ -60,7 +60,7 @@ func (st *state) foodLifeGain(cfg Config) (events, life float64) {
 		return 0, 0
 	}
 	var gains []int
-	for _, b := range st.bf {
+	for _, b := range st.bfCards() {
 		if b.Controller != st.me {
 			continue
 		}

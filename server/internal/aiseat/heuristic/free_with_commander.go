@@ -44,7 +44,7 @@ func (p *Policy) withoutCommanderFreed(st *state, moves []legal.Move, line []int
 // controlsCommander reports whether the bot controls a commander, its own
 // or another player's.
 func (st *state) controlsCommander() bool {
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller == st.me && c.IsCommander {
 			return true
 		}

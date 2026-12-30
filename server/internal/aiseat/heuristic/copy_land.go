@@ -120,7 +120,7 @@ func (st *state) tronExtra(c *protocol.CardView) (int, bool) {
 		return 0, false
 	}
 	have := map[string]bool{}
-	for _, b := range st.bf {
+	for _, b := range st.bfCards() {
 		if b.Controller != st.me {
 			continue
 		}
@@ -136,7 +136,7 @@ func (st *state) tronExtra(c *protocol.CardView) (int, bool) {
 	if after[needs[0]] && after[needs[1]] {
 		extra = full - 1
 	}
-	for _, b := range st.bf {
+	for _, b := range st.bfCards() {
 		if b.Controller != st.me {
 			continue
 		}

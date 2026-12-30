@@ -2935,6 +2935,9 @@ export interface PendingChoiceView {
   // #7256: on a modal trigger's pick_target, the bullet of the chosen
   // mode the target is for. `reason` is only the target clause.
   target_mode_label?: string;
+  /** #8029: the purpose the catalog declares for that bullet, and the prompt's clause within it. */
+  target_mode_purpose?: PurposeView;
+  target_mode_slot?: number;
 }
 
 // ModeNotChosen is a "that hasn't been chosen" restriction (ADR 0097):
@@ -7204,6 +7207,12 @@ export interface CardView extends CastSurfaceView {
   // public and reaches every viewer, because an opponent has to see
   // the 2/2 to block it.
   known_by_you?: boolean;
+  // #9263: set on the one card an opponent's `library.cards` may carry,
+  // its top, which this viewer sees under CR 401.5 ("play with the top
+  // card of your library revealed"). It is that seat's next draw. Never
+  // set on the viewer's own library. The bot seat reads it; the board
+  // need not.
+  library_top?: boolean;
   // #671: the OTHER seats (player IDs, table order) that know this
   // hand card. Sent on the viewer's own hand cards only.
   known_by_seats?: string[];

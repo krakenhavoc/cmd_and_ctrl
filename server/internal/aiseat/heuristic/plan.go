@@ -849,7 +849,7 @@ func (st *state) rampWants() []rampWant {
 // sources make, tapped or not.
 func (st *state) manaSourcesTotal() int {
 	n := 0
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller == st.me {
 			n += repeatableMana(c)
 		}

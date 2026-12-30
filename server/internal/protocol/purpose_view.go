@@ -364,6 +364,18 @@ type PurposeView struct {
 	// permanents out, which an exile, bounce or −N/−N sweep misses too
 	// (#8453, Teferi's Protection).
 	SurvivePhasesOut bool `json:"survive_phases_out,omitempty"`
+	// PreventsOnlyDamageToYou: every prevention its `prevent` answer
+	// declares is of damage that would be dealt to its controller
+	// (#7313; on the wire for #10231): Riot Control, Samite Ministration,
+	// a Circle of Protection. It saves no permanent. Without
+	// PreventsCombatDamageOnly beside it, it also stops a burn spell or a
+	// damage trigger aimed at its controller.
+	PreventsOnlyDamageToYou bool `json:"prevents_only_damage_to_you,omitempty"`
+	// PreventsCombatDamageOnly: every prevention its `prevent` answer
+	// declares is of combat damage alone (#7251; on the wire for #10231):
+	// Holy Day, Fog, Inkshield. It answers no burn or damage trigger on
+	// the stack.
+	PreventsCombatDamageOnly bool `json:"prevents_combat_damage_only,omitempty"`
 	// RemovesByBounce: its removal of its target permanent returns it to
 	// its owner's hand (#7088, Into the Roil), which indestructible does
 	// not answer. On a card, a mode, or an activated or triggered row.
@@ -1357,6 +1369,8 @@ func (p *PurposeView) Priced() bool {
 	// And when an exile ends (#9449, undone_exiles.go).
 	q.ExilesUntilLeaves = false
 	q.SurviveBlinksSelf, q.SurvivePhasesOut = false, false
+	// Nor a `prevent` answer's scope (#10231).
+	q.PreventsOnlyDamageToYou, q.PreventsCombatDamageOnly = false, false
 	// Nor does a loyalty ability's destroy, read by the walker's cast
 	// (#6715, landing_ability.go).
 	q.DestroysTarget = false
@@ -2335,6 +2349,8 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		SurviveNeedsGift:            p.SurviveNeedsGift,
 		SurviveBlinksSelf:           p.SurviveBlinksSelf,
 		SurvivePhasesOut:            p.SurvivePhasesOut,
+		PreventsOnlyDamageToYou:     p.PreventsOnlyDamageToYou,  // #10231
+		PreventsCombatDamageOnly:    p.PreventsCombatDamageOnly, // #10231
 		RemovesByBounce:             p.RemovesByBounce,
 		ExilesUntilLeaves:           p.ExilesUntilLeaves,
 		Discards:                    p.Discards,

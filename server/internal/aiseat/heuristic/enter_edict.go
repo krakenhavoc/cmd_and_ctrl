@@ -105,7 +105,7 @@ func (p *Policy) enterEdictValue(st *state, c *protocol.CardView, body float64) 
 				continue
 			}
 			least := math.Inf(1)
-			for _, b := range st.bf {
+			for _, b := range st.bfCards() {
 				if b.Controller != o.ID || !e.takes(b) {
 					continue
 				}
@@ -121,7 +121,8 @@ func (p *Policy) enterEdictValue(st *state, c *protocol.CardView, body float64) 
 		}
 		if e.everyone {
 			own := body
-			for id, b := range st.bf {
+			for _, b := range st.bfCards() {
+				id := b.InstanceID
 				if b.Controller == st.me && e.takes(b) {
 					own = min(own, p.sacrificeCost(st, []string{id}))
 				}

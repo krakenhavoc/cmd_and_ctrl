@@ -65,7 +65,7 @@ func drainLoopHalves(c *protocol.CardView) (drain, gain bool) {
 // controls.
 func (st *state) drainLoopCounts() (drains, gains map[string]int) {
 	drains, gains = map[string]int{}, map[string]int{}
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller == st.me {
 			continue
 		}

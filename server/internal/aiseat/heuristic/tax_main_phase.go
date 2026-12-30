@@ -259,7 +259,7 @@ func castMoveOf(c *protocol.CardView, cp castParams) (legal.Move, bool) {
 // trigger's, so it is not counted.
 func (st *state) mainPhaseTriggerMana() int {
 	total := 0
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c == nil || c.Controller != st.me {
 			continue
 		}

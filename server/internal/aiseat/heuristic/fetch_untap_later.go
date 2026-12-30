@@ -43,7 +43,7 @@ func (p *Policy) fetchUntapLaterCost(st *state, m legal.Move, c *protocol.CardVi
 		return 0
 	}
 	mine := 0
-	for _, b := range st.bf {
+	for _, b := range st.bfCards() {
 		if b.Controller == st.me && isLand(b) {
 			mine++
 		}

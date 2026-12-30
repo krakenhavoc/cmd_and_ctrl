@@ -8,6 +8,7 @@ import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects/effectstest"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 )
 
 // Two sources damaging one creature in ONE damage instruction are one
@@ -245,5 +246,43 @@ func TestWidespreadBrutalityDamageIsOneSimultaneousInstance(t *testing.T) {
 	}
 	if spec, _ := effects.Lookup(effectstest.WidespreadBrutalityOracl); spec.Completeness != effects.CompletenessFull {
 		t.Error("Widespread Brutality has no gap left")
+	}
+}
+
+// #10231: the Taunter's trigger on the stack says how much it deals, the
+// batch's total, so a seat aimed at can price a shield by it.
+func TestBrashTaunterTriggerShowsItsEventDamage(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me, opp := g.Seats[0], g.Seats[1]
+	effectstest.AdvanceToMainOf(t, g, 0)
+	taunter := effectstest.B12Push(g, me.ID, "Brash Taunter", "Creature — Goblin", effectstest.S58BrashTaunter, 1, 1)
+	bearA := effectstest.B12Creature(g, opp.ID, "Bear A", "Creature — Bear", 2, 2)
+	bearB := effectstest.B12Creature(g, opp.ID, "Bear B", "Creature — Bear", 3, 3)
+	g.WithWriteLock(func() { g.RecomputeLayersIfStaleLocked() })
+
+	effectstest.DeclareAttack(t, g, opp.ID, taunter)
+	effectstest.AdvanceTo(t, g, game.StepDeclareBlockers)
+	if err := g.DeclareBlocker(bearA, taunter); err != nil {
+		t.Fatalf("DeclareBlocker A: %v", err)
+	}
+	if err := g.DeclareBlocker(bearB, taunter); err != nil {
+		t.Fatalf("DeclareBlocker B: %v", err)
+	}
+	effectstest.AdvanceTo(t, g, game.StepCombatDamage)
+	effectstest.B26AnswerDamageAssignments(t, g)
+	effectstest.B04WaitForPick(t, g, me.ID)
+	effectstest.PickPlayer(t, g, me.ID, opp.ID)
+	found := false
+	for _, it := range protocol.ViewOfGameFor(g, opp.ID.String()).StackItems {
+		if it.Kind != "triggered" || it.SourceCardID != taunter.String() {
+			continue
+		}
+		found = true
+		if it.EventDamage != 5 {
+			t.Errorf("the Taunter's trigger shows event_damage %d, want 5 (2+3)", it.EventDamage)
+		}
+	}
+	if !found {
+		t.Fatal("no Taunter trigger on the stack")
 	}
 }

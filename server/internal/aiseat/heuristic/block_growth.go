@@ -53,7 +53,7 @@ func (p *Policy) deathGrowthCost(st *state, dying []*protocol.CardView) float64 
 		gone[d.InstanceID] = true
 	}
 	gifts := map[string]*giftAmounts{}
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller == st.me || c.Unimplemented {
 			continue
 		}
@@ -80,7 +80,7 @@ func (p *Policy) deathGrowthCost(st *state, dying []*protocol.CardView) float64 
 			}
 			grown := 0
 			if pp.TeamCounters > 0 {
-				for _, b := range st.bf {
+				for _, b := range st.bfCards() {
 					if b.Controller == c.Controller && !gone[b.InstanceID] && isCreature(b) && !b.CantHaveCounters &&
 						(pp.TeamSubtype == "" || hasSubtypeWord(b, strings.ToLower(pp.TeamSubtype))) {
 						grown++
@@ -113,7 +113,7 @@ func (p *Policy) deathGrowthCost(st *state, dying []*protocol.CardView) float64 
 // add (Teysa Karlov's 1).
 func (st *state) seatDeathExtraTriggers(seat string) int {
 	n := 0
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller == seat && !c.Unimplemented {
 			n += deathExtraTriggers(c)
 		}

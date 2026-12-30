@@ -11492,3 +11492,109 @@ may draw that many cards" was a closure.
 
 **Back-out.** Putting the closure back on the two cards brings the prompt back; reverting `sameOptionalDraw`'s count
 check lets unequal "draw that many" pairs through.
+
+## Amendment 2026-12-30 (hundred and fiftieth) — Norn's Wellspring's scry and Selhoff Occultist's mill (#8726) · Accepted · S75
+
+#8726's library, hand and graveyard group: two death payoffs whose bodies were closures, so beside Blood Artist the
+batch asked "The game can't yet compare X's trigger with the others".
+
+- **Norn's Wellspring** ("scry 1 and put an oil counter on this artifact") wrapped `Scry{Player: controller}` in an
+  `Instruction`. It is `Do(Scry{N: 1}, CounterOnThis{oil, 1})` now: the same two steps, both already declared.
+- **Selhoff Occultist** ("target player mills a card"). A new kind, `FootprintTargetPlayerMills`, is
+  `FootprintDamagedPlayerMills` for the item's first player target, found as `FootprintTargetPlayerLosesLife` finds it:
+  that player's library and graveyard are touched beyond a draw, the cards reach a graveyard from the library (so it is
+  in `graveyardOnlyGrows` and a graveyard watch still asks), and a milled card is public, so `footprintReveals` counts
+  it. It decides nothing. An item with no player target, or one whose target has left the game, is refused.
+  `effects.TargetPlayerMillsStep` declares it; the other 26 rows built on the `TargetPlayerMills` closure are unchanged.
+
+### What still asks
+
+- Either card beside a "you may" its controller decides (Fecundity's draw): the scry or the milled card is seen first.
+- The rest of the group: Spinner of Souls (reveal until a creature card), Death's Oasis (mill, then return a land card
+  milled this way) and Grinning Demon Avatar (target opponent discards, a choice no step declares for a target).
+
+### Tests
+
+- `effects/tests/to/trigger_independence_library_payoffs_8726_test.go`: each beside Blood Artist doesn't ask (on develop
+  each asked "can't yet compare"), the Wellspring gets its oil counter and one card is milled; beside Fecundity each
+  still asks, not as undescribed.
+- `effects/tests/ex/footprint_conformance_test.go`: `TargetPlayerMillsStep`.
+
+**Back-out.** Putting the closures back on the two cards brings the prompts back.
+
+## Amendment 2026-12-30 (hundred and fifty-first) — counters on an attached Equipment, and a threshold anthem (#10049) · Accepted · S75
+
+trig154's audit asked two needless prompts this amendment removes. Lost Jitte's "put a charge counter on Lost Jitte"
+beside Sword of Fire and Ice's damage and draw, both on one creature hitting a player (seed 154105 T8), and Beastmaster
+Ascension's "you may put a quest counter on it" beside another attack trigger (154304 T9). Both rows were closures.
+Declared as `Do(CounterOnThis{...})`, each then asked "changes the rules": `objectInertLocked` refuses any object
+attached to another (a zone change would unattach it), and any object with a static that reaches other objects
+(Beastmaster's +5/+5 to every creature you control at seven quest counters).
+
+- An item whose every step puts counters, of any kind, on permanents (`countersOnlyFootprint`: the `plusCounterSteps`
+  kinds with N above zero) moves nothing and attaches nothing. `markRulesLocked` doesn't count its write of a
+  permanent as a rules change when `counterWriteInertLocked` holds: the permanent is inert but for two things such an
+  item can't change.
+  - It is a **noncreature** attached to another. A noncreature's counters change no power or toughness. An Equipment
+    with a static of its own (Banshee's Blade's pump per charge counter), or one that is a creature, is refused as before.
+  - Its statics declared `StaticAbility.AnthemWhileOwnCounter` (a counter kind) and `AnthemWhileOwnCounterAtLeast` (a
+    count, two or more): on or off by nothing but whether the source has that many of its own counters, whatever they
+    reach. Adding counters leaves such a static as it was unless the batch carries the count across, and
+    `ownCounterThresholdCrossedLocked` reads these statics as it reads `WhileOwnCounterAtLeast` (#8709), so that batch
+    keeps asking. Unlike `WhileOwnCounter`, the declaration says nothing about what the static reaches:
+    `reachesOnlyItsSource` and `staticReachesRuleSource` don't read it, and a zone change of the source is still a rules
+    change.
+- Lost Jitte and Umezawa's Jitte declare their counter rows as `Do(CounterOnThis{charge, N})`, which keeps the closure's
+  "only if it is still on the battlefield" guard. Beastmaster Ascension's row is `Do(CounterOnThis{quest, 1})` under its
+  `Optional` prompt, and its anthem declares `AnthemWhileOwnCounter: "quest"`, `AnthemWhileOwnCounterAtLeast: 7`.
+
+### What still asks
+
+- The Jitte beside anything that reads its counters: Thrummingbird's proliferate on the same creature.
+- Beastmaster Ascension at six beside two of its own triggers (they reach seven), and the audit's fifteen copies beside
+  Myr Battlesphere, whose attack trigger is still a closure.
+- Sword of the Squeak's attach (#10063) changes two hosts; it needs an attach step.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_lost_jitte_trig180_test.go`: Lost Jitte and Umezawa's Jitte beside Sword of
+  Fire and Ice don't ask (both asked on develop), the counters land and the Sword deals 2 and draws; Lost Jitte on
+  Thrummingbird still asks.
+- `effects/tests/to/trigger_independence_beastmaster_trig180_test.go`: Beastmaster Ascension at no counters beside
+  Hellrider, two attackers, doesn't ask (it asked on develop), gets two quest counters, and Hellrider pings twice; at six
+  it still asks. `TestAnthemWhileOwnCounterStaticsSwitchOnlyAtTheirCount` holds every declaration to its count.
+
+**Back-out.** Dropping `countersOnly` from `markRulesLocked` brings both prompts back.
+
+## Amendment 2026-12-30 (hundred and fifty-second) — Oran-Rief Hydra's "if that land is a Forest" (#8724) · Accepted · S75
+
+Oran-Rief Hydra's landfall puts one +1/+1 counter on it, or two when the land that entered is a Forest. The count
+depends on the triggering land's subtypes, and no `FootprintCond` read the object a triggering event names, so the row
+was a closure and asked "can't yet compare Oran-Rief Hydra's trigger" beside every other landfall trigger (trig101's
+audit; trig174 named the missing condition).
+
+`FootprintCondEnteredSubtype` (`entered_subtype`) is a subtype of the object the item's triggering event names. The
+check reads that object (`reads`, from `Trigger.Object` or the event's card), so a step that changes or moves it
+conflicts; it sets `ownReads`, since it reads its own event; and it reads the board while a static on the board can
+change subtypes (`boardChangesTypesLocked`), as `FootprintCondSourceSize` does for types. An item with no triggering
+event is refused. `effects.EnteredHasSubtype{Subtype}` is its `Condition`, read as the item resolves (the subtype a word
+of the source's text, CR 612.2). Oran-Rief Hydra is now
+`Do(IfElse{Cond: EnteredHasSubtype{"Forest"}, Then: CounterOnThis{+1/+1, 2}, Else: CounterOnThis{+1/+1, 1}})`.
+
+### What still asks
+
+- Oran-Rief Hydra beside an item that changes or moves the land that entered (Amulet of Vigor's untap of a tapped
+  land), or beside one that writes the Hydra, as any counter on its source does.
+- Undergrowth Champion (its prevention shield) and the rest of #8724's rows.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_oran_rief_hydra_8724_test.go`: the Hydra beside Courser of Kruphix's gain or
+  Rampaging Baloths' Beast, with a Forest and with an Island entering, doesn't ask (on develop all four asked "can't yet
+  compare Oran-Rief Hydra's trigger"), and gets two counters for the Forest, one for the Island.
+- `game/trigger_condition_entered_subtype_8724_test.go`: the condition reads the entered land and its own event, not the
+  board; a gain or a token beside it doesn't conflict, a counter on the land does; with no triggering event it is
+  refused.
+- `effects/tests/ex/footprint_conformance_entered_subtype_8724_test.go`: `If:the entered object's subtype`.
+
+**Back-out.** Putting the closure back on Oran-Rief Hydra brings the prompts back.

@@ -35,7 +35,7 @@ func (p *Policy) leftoverSpendsWipe(st *state, m legal.Move) bool {
 		return false
 	}
 	sweeps := castPurpose(card, cp).sweeps
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller == st.me {
 			continue
 		}

@@ -49,7 +49,7 @@ func (p *Policy) populateProliferateValue(st *state, r riderSet) float64 {
 // counter helps, an opponent's creature where a -1/-1 counter hurts.
 func (st *state) proliferateGain() float64 {
 	var v float64
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c == nil || len(c.Counters) == 0 {
 			continue
 		}

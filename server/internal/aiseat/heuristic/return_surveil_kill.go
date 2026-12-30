@@ -74,7 +74,7 @@ func (st *state) canSurveilSoon(except string) bool {
 		}
 	}
 	sources := st.manaSources()
-	for _, b := range st.bf {
+	for _, b := range st.bfCards() {
 		if b.Controller != st.me || b.InstanceID == except || b.Unimplemented {
 			continue
 		}
