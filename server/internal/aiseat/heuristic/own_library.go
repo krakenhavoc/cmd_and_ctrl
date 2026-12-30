@@ -87,11 +87,18 @@ type ownDeckNames struct {
 	// deck's own granters give it, by granter (DeckCard.MiracleBy).
 	miracles  map[string]string
 	miracleBy map[string]map[string]string
+	// selfMills is each card's enters and recurring self-mills by name
+	// (aiseat.DeckCard.EntersSelfMills, RecurringSelfMills, #10201), for
+	// a card the view shows without its rows.
+	selfMills map[string][2]int
 }
 
 func namesOfDeck(deck []aiseat.DeckCard) *ownDeckNames {
-	n := &ownDeckNames{wipes: map[string]bool{}, anyTutors: map[string]bool{}, miracles: map[string]string{}, miracleBy: map[string]map[string]string{}}
+	n := &ownDeckNames{wipes: map[string]bool{}, anyTutors: map[string]bool{}, miracles: map[string]string{}, miracleBy: map[string]map[string]string{}, selfMills: map[string][2]int{}}
 	for _, d := range deck {
+		if d.EntersSelfMills > 0 || d.RecurringSelfMills > 0 {
+			n.selfMills[d.Name] = [2]int{d.EntersSelfMills, d.RecurringSelfMills}
+		}
 		if d.Miracle != "" {
 			n.miracles[d.Name] = d.Miracle
 		}

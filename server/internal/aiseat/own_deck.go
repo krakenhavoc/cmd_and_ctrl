@@ -61,6 +61,14 @@ type DeckCard struct {
 	// "{U}{U}" for Archetype of Imagination. Read off the granting card's
 	// catalog row (game.GrantedMiraclePriceForEffect); nil when none does.
 	MiracleBy map[string]string `json:"miracle_by,omitempty"`
+	// EntersSelfMills is the cards the card's own enters triggers declare
+	// they mill from its controller's library (the rows' Purpose.SelfMills,
+	// #8375), and RecurringSelfMills those its upkeep and end-step rows
+	// mill each time (#10127). Read off the card's own catalog row, as
+	// Wipe is (#10201): a card cast from exile shows the seat no rows, and
+	// a hideaway card is face down there, but its owner knows what it does.
+	EntersSelfMills    int `json:"enters_self_mills,omitempty"`
+	RecurringSelfMills int `json:"recurring_self_mills,omitempty"`
 	// Creature is set for a creature card one of the deck's own spells
 	// could return from its owner's graveyard (#8549), with its printed
 	// body: what a player who built a reanimator deck knows its targets
@@ -108,6 +116,7 @@ func OwnDeckOf(g *game.Game, seat uuid.UUID) []DeckCard {
 			d := byName[c.Name]
 			if d == nil {
 				d = &DeckCard{Name: c.Name, Land: c.IsLand(), ManaValue: c.ManaValue(), Wipe: deckCardWipes(c), TutorsAnyCard: game.CardPurposeOfPtr(c).TutorsAnyCard > 0, Miracle: printedMiracle(c)}
+				d.EntersSelfMills, d.RecurringSelfMills = deckCardSelfMills(c)
 				byName[c.Name] = d
 			}
 			d.Count++
@@ -149,6 +158,26 @@ func OwnDeckOf(g *game.Game, seat uuid.UUID) []DeckCard {
 // deckCardWipes reports whether c declares a board sweep (#8470): its
 // purpose's Sweep, or any mode's, of anything but attacking creatures
 // (Aetherize is a combat answer, as wipe_reserve.go reads it).
+// deckCardSelfMills is the cards c's own triggered rows declare they mill
+// from its controller's library: as it enters (a row that fires on its own
+// entry beside another event too), and at each of its controller's upkeeps
+// and end steps. It reads the rows heuristic's entersSelfMills and
+// recurringSelfMills read off the view (#10201).
+func deckCardSelfMills(c *game.Card) (enters, recurring int) {
+	for _, r := range game.AbilityRowsOfPtr(c) {
+		if r.Kind != game.AbilityRowTriggered || r.Purpose.SelfMills <= 0 {
+			continue
+		}
+		switch {
+		case r.Enters || r.OwnEntry:
+			enters += r.Purpose.SelfMills
+		case r.Purpose.Fires == game.FiresYourUpkeep || r.Purpose.Fires == game.FiresYourEndStep:
+			recurring += r.Purpose.SelfMills
+		}
+	}
+	return enters, recurring
+}
+
 func deckCardWipes(c *game.Card) bool {
 	wipe := func(s game.Sweep) bool {
 		return !s.IsZero() && s.Matches != game.SweepAttackingCreatures
