@@ -90,3 +90,48 @@ func TestSweepEmperorBoardOnceIsOffInTheBaseline(t *testing.T) {
 		t.Error("SweepEmperorBoardOnce must be on in DefaultConfig and off in BaselineConfig")
 	}
 }
+
+// emperorTradeInput is bot317's Bane of Progress window (seed 15831101,
+// round 10, seq 3632) cut down: the bot is the emperor on seat 1, its
+// wipe takes two of its general's (seat 0) permanents and two of the
+// other emperor's (seat 4), everyone on 40 life. The window's wipe took
+// artifacts and enchantments; 2/2s stand in for them, since the price
+// reads the board and not the card type.
+func emperorTradeInput(t *testing.T) aiseat.Input {
+	t.Helper()
+	seats := emperorSeats()
+	for i := range seats {
+		seats[i].Life = 40
+		if i != 1 {
+			seats[1].InRange = append(seats[1].InRange, seats[i].ID)
+		}
+	}
+	sweep := protocol.SweepView{Matches: "creatures", How: "destroy"}
+	stone := protocol.CardView{
+		InstanceID: cardID(90), Name: "Wiping Stone",
+		Owner: seatID(1).String(), Controller: seatID(1).String(),
+		TypeLine: "Artifact", ManaCost: "{3}", KnownByYou: true,
+		ActivatedAbilities: []protocol.ActivatedAbilityView{
+			{Index: 0, Ref: "own:0", Label: stoneWipe, SorcerySpeed: true,
+				Purpose: &protocol.PurposeView{Sweep: &sweep}},
+		},
+	}
+	bf := append(manaLands(4, 1, 100), stone,
+		creature(cardID(1), 0, "Bear", 2, 2), creature(cardID(2), 0, "Bear", 2, 2),
+		creature(cardID(3), 4, "Bear", 2, 2), creature(cardID(4), 4, "Bear", 2, 2))
+	v := newView(seats, withBattlefield(bf...), withTurn(10, 1, "precombat_main"))
+	return input(1, v, passMove(1), activate(t, 1, stone.InstanceID, "Wiping Stone: "+stoneWipe, nil))
+}
+
+// Two of its general's for two of the other emperor's is an even trade
+// (+0.31 at 1× in the window), not the +8.23 the doubled board made it,
+// so the emperor holds the wipe.
+func TestAnEmperorDoesNotWipeItsGeneralsBoardOneForOne(t *testing.T) {
+	in := emperorTradeInput(t)
+	if got := emperorWipePick(t, true, in); got != "Pass priority" {
+		t.Errorf("its general's 2 for the other emperor's 2: chose %q, want to pass", got)
+	}
+	if got := emperorWipePick(t, false, in); got == "Pass priority" {
+		t.Errorf("switch off: passed too; the test no longer shows the difference")
+	}
+}
