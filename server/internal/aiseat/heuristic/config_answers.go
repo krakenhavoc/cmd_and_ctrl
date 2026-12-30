@@ -879,6 +879,14 @@ type AnswerConfig struct {
 	// `heuristic-without:KeepAnswersForCommanders`) every answer held
 	// lowers the bar.
 	KeepAnswersForCommanders bool
+	// KeepAnswersForLethalCommander sets one instant answer aside while
+	// a live opponent's commander in the command zone would deal the bot
+	// lethal commander damage with its next hit, and with only that one
+	// in hand casts it only at a target priced LethalClockFloor or more
+	// (keep_answers_commanders.go, #10322). Off (the baseline and
+	// `heuristic-without:KeepAnswersForLethalCommander`) a commander
+	// already cast holds no answer back.
+	KeepAnswersForLethalCommander bool
 	// KeepAnswersReadBareModes reads a chosen mode that declares no
 	// purpose of its own with the card's purpose when keepsAnswer asks
 	// whether a pick is removal (keep_answers_modes.go), as
@@ -1642,6 +1650,8 @@ func answerDefaults(c *AnswerConfig) {
 	c.KeepAnswersThroughStack = true
 	// #8399: nor does one the uncast commanders will want.
 	c.KeepAnswersForCommanders = true
+	// #10322: and so does a cast one whose next hit kills.
+	c.KeepAnswersForLethalCommander = true
 	// A kept answer's bare mode reads the card's "remove".
 	c.KeepAnswersReadBareModes = true
 	// #6793: a Descent that kills the bot first is worth answering.
@@ -2030,6 +2040,7 @@ func answerBaseline(c *AnswerConfig) {
 	c.KeepAnswersSkipsCounters = false
 	c.KeepAnswersThroughStack = false
 	c.KeepAnswersForCommanders = false
+	c.KeepAnswersForLethalCommander = false
 	c.KeepAnswersReadBareModes = false
 	c.AnswerSymmetricDamage = false
 	c.PricePowerSweeps = false
