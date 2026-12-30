@@ -80,13 +80,7 @@ func StdB27FlickerObject(ctx *Context, ref game.ObjectRef) error {
 }
 
 // targetPlayerMillsTwo is "target player mills two cards": the still-legal
-// player target mills two (Scavenger's Talent, Extractor Demon).
-func TargetPlayerMillsTwo(g *game.Game, item *game.StackItem) error {
-	ctx := NewContext(g, item)
-	for _, t := range ctx.LegalTargets() {
-		if t.Kind == game.TargetPlayer {
-			return MillCards{Player: t.ID, N: 2}.Apply(ctx)
-		}
-	}
-	return nil
-}
+// player target mills two (Scavenger's Talent, Extractor Demon). It is
+// TargetPlayerMills(2), a Do of TargetPlayerMillsStep, so a triggered row
+// built on it declares game.FootprintTargetPlayerMills (#8726).
+var TargetPlayerMillsTwo = TargetPlayerMills(2)

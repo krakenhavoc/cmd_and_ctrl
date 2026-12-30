@@ -141,3 +141,15 @@ func DeliriumSelfPump(label string, power, toughness int) game.StaticAbility {
 		GraveyardCount: game.GraveyardCount{CardTypes: 4, Power: power, Toughness: toughness},
 	}
 }
+
+// DeliriumSelfKeyword is "Delirium — This creature has <keyword> as long
+// as there are four or more card types among cards in your graveyard"
+// (CR 207.2c): Kessig Dire Swine's trample, a layer 6 grant on its own
+// source that declares the count it reads and the keyword (#9163). It adds
+// no P/T, so the declared count carries none.
+func DeliriumSelfKeyword(label, keyword string) game.StaticAbility {
+	s := KeywordGrant(WhileYouHave(DrcDeliriumMet, SelfCreature), keyword)
+	s.Label = label
+	s.GraveyardCount = game.GraveyardCount{CardTypes: 4, Keywords: keyword}
+	return s
+}

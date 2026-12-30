@@ -47,6 +47,7 @@ func init() {
 					c.Power += 2
 					c.Toughness += 2
 				},
+				GraveyardCount: game.GraveyardCount{CardTypes: 4, Power: 2, Toughness: 2}, // #9163
 			},
 			{
 				Label: "Has flying while there are four or more card types among cards in your graveyard.",
@@ -62,6 +63,7 @@ func init() {
 					}
 					c.Abilities = append(c.Abilities, "flying")
 				},
+				GraveyardCount: game.GraveyardCount{CardTypes: 4, Keywords: "flying"}, // #9163
 			},
 			AttacksEachCombatWhere(func(target *game.Card, g *game.Game, source *game.Card) bool {
 				return target.InstanceID == source.InstanceID && DrcDeliriumMet(g, source.Controller)

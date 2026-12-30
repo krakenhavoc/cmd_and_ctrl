@@ -159,7 +159,7 @@ func (p *Policy) landUnlockedCards(st *state, land *protocol.CardView, first boo
 	}
 	mm := p.manaModel(st)
 	before := st.manaAvailable(mm)
-	after := st.withUntappedLand(land).manaAvailable(mm)
+	after := st.manaAfterLands(mm, false, land)
 	var out []*protocol.CardView
 	for i := range st.seat.Hand.Cards {
 		card := &st.seat.Hand.Cards[i]
@@ -211,19 +211,6 @@ func handCardHasNoTarget(card *protocol.CardView) bool {
 		}
 	}
 	return false
-}
-
-// withUntappedLand is st with land on the battlefield, the bot's and
-// untapped: the mana it would have after the drop.
-func (st *state) withUntappedLand(land *protocol.CardView) *state {
-	view := *st.view
-	view.Battlefield.Cards = append(append([]protocol.CardView(nil), st.view.Battlefield.Cards...), *land)
-	added := &view.Battlefield.Cards[len(view.Battlefield.Cards)-1]
-	added.Controller, added.Tapped = st.me, false
-	added.SummoningSick = isCreature(added) && !hasKeyword(added, "haste")
-	future := *st
-	future.view = &view
-	return &future
 }
 
 // #6654: between land drops the price was the same for every untapped

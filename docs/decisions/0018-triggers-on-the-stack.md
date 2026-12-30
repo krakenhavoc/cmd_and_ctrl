@@ -11934,3 +11934,68 @@ Spy Network still asks for its own "if". The audit's prompted pairs fall from 48
 - `effects/tests/ex/footprint_conformance_controls_subtype_9311_test.go`: the condition with no Snake and with one.
 
 **Back-out.** Putting the `CondBoard` back on Ophiomancer brings the prompt back.
+
+## Amendment 2026-12-30 (hundred and sixty-second) — a lord's bonus reads only its creature (#10216) · Accepted · S75
+
+trig177 left Carmen, Cruel Skymarcher's audit batch (176100 T6) asking "What one of these triggers does can change
+Merfolk Sovereign's bonus". Carmen's return is sized by her power. Clavileño, First of the Blessed made another
+attacking Vampire a Demon. Merfolk Sovereign's "other Merfolk you control get +1/+1" was an open power/toughness static,
+so the check read any write, and any card leaving a graveyard, as something that could change Carmen's power.
+
+- `StaticAbility.PerObject` declares a layer-7c static that adds the same fixed amount to each object it applies to, and
+  applies to an object by that object's own characteristics and controller and its source's alone. `effects.TribalAnthem`
+  declares it, and `classifyPerObject` drops it from any card file whose static no longer applies by the `TribeFilter`
+  alone or is gated on a designation. 243 lords declare it.
+- `layerStatics` records whether every open P/T static is a `PerObject` one (`ptOpenOther`, `perObjectSources`).
+  `characteristicReadConflict` then reads one as changeable only when the other item writes an object the reader reads or
+  a lord, moves a permanent onto or off the battlefield, attaches or unattaches anything, changes control or the rules.
+  `ptOpen` itself is unchanged, so every other reader of it (`boardProps`, removal and warp shrinks) is unchanged too.
+- `graveyardLeaveMayShrinkLocked` sets a `PerObject` static aside: it reads no graveyard.
+
+### What still asks
+
+- Clavileño aimed at Carmen herself: the type change is on the creature whose power is read.
+- A static that counts creatures (Coat of Arms) beside the same grant.
+- 176100 T8 asks "Something else in play is keeping track of Clavileño", a reactor reason this doesn't touch.
+
+### Tests
+
+- `effects/tests/ex/fixed_pt_per_object_static_test.go`: every `PerObject` static gives a changeling probe creature the same
+  amount when every other permanent is tapped, given counters, made an Ox, removed, or joined by more creatures, and when
+  cards are drawn, life changes and a turn passes. 224 of the 243 reach the probe. The others are chosen-tribe lords with no
+  tribe chosen. A narrowed lord loses the flag, and a "+1/+1 for each other creature" declared `PerObject` is caught.
+- `effects/tests/to/trigger_independence_carmen_lord_10216_test.go`: Carmen beside Clavileño on another Vampire, with
+  Merfolk Sovereign out, doesn't ask (on develop it asked), and both orders give the same game. With Clavileño on Carmen,
+  or beside Coat of Arms, it still asks.
+- `effects/tests/to/trigger_independence_3013_test.go` and `trigger_order_why_3015_test.go`: Elvish Archdruid beside
+  Marwyn's counter and Wolverine Riders' gain was the stand-in for "a P/T static the check can't read", and asked though
+  its output couldn't change. It no longer asks (a new subtest), and Coat of Arms is the stand-in now, with its sentence.
+
+**Back-out.** Dropping `PerObject` from `TribalAnthem` brings the prompt back.
+
+## Amendment 2026-12-30 (hundred and sixty-third) — umbra armor beside a batch that destroys nothing it protects (#9896) · Accepted · S75
+
+trig132's audit (#9896) found Snake Umbra asking "Snake Umbra watches cards changing zones" beside Thopter Engineer's
+offspring copy and its Thopter (13502 t8). Umbra armor is a replacement that watches zone moves, so the reactor rule
+counted it for every batch that moved a card, though it applies only to a destruction of its Aura's host (CR 702.89a).
+
+- `footprintDestroyableLocked`, which every described step that destroys asks (`FootprintDestroyTargets`,
+  `FootprintDamageSubject`'s lethal damage, the damage steps that may kill), now also refuses a permanent with an Aura on
+  it that has umbra armor, its own or granted (`UmbraArmorAurasForEffect`). That is the regeneration shield's precedent
+  (#8487): the step can't say what a replaced destruction does, so the item asks.
+- The reactor rule then reads past a battlefield replacement marked `UmbraArmor`, and Umbra Mystic's `GrantsUmbraArmor`
+  row, when the batch's entries are known: no described step of the batch can destroy a permanent umbra armor protects.
+
+### What still asks
+
+- A described destroy of, or lethal damage to, a permanent with umbra armor: the step is refused.
+- #9896's Nissa, Who Shakes the World row.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_snake_umbra_9896_test.go`: Noxious Gearhulk's destroy of an opponent's Bear beside
+  Agate Instigator, with Snake Umbra on another creature, doesn't ask (on develop it asked "Snake Umbra watches cards
+  changing zones"). With Snake Umbra on the Bear it still asks, and the Umbra is destroyed instead of the Bear.
+
+**Back-out.** Taking the umbra armor check out of `footprintDestroyableLocked` and the reactor rule brings the prompt
+back.

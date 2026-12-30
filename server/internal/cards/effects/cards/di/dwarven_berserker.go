@@ -10,7 +10,9 @@ import (
 //	"Whenever this creature becomes blocked, it gets +3/+0 and gains trample until end of turn."
 //
 // Fires once as the creature becomes blocked (CR 509.3d), however many creatures block it. The pump and
-// the keyword are granted to the creature as it is now, if it is still the same object (CR 400.7).
+// the keyword are granted to the creature as it is now, if it is still the same object (CR 400.7): each
+// step refuses a source that left and came back. As a Do of two described steps it declares its
+// footprint, so it doesn't ask for an order beside another described block trigger (#8693).
 //
 // No simplification.
 func init() {
@@ -21,17 +23,10 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventBecomesBlocked, effects.ThisBecomesBlocked,
 				"Dwarven Berserker — it gets +3/+0 and gains trample until end of turn",
-				func(g *game.Game, item *game.StackItem) error {
-					ctx := effects.NewContext(g, item)
-					id := item.SourceCardID
-					if !effects.SourceIsStillThisPermanent(g, item) {
-						return nil
-					}
-					if err := (effects.BoostUntilEOT{Target: id, Power: 3, Label: "Dwarven Berserker — +3/+0"}).Apply(ctx); err != nil {
-						return err
-					}
-					return effects.GrantKeywordUntilEOT{Target: id, Keywords: []string{"trample"}, Label: "Dwarven Berserker — trample"}.Apply(ctx)
-				}),
+				effects.Do(
+					effects.ThisGetsUntilEOT{Power: 3, Label: "Dwarven Berserker — +3/+0"},
+					effects.ThisKeywordsUntilEOT{Keywords: []string{"trample"}, Label: "Dwarven Berserker — trample"},
+				)),
 		},
 	})
 }

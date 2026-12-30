@@ -1,0 +1,2 @@
+date,tool,rev,table,seats,games,estimate,note
+2026-12-30T13:29:11Z,strength,3c248f5fd47e,"dsc-endless-punishment,dsc-miracle-worker,dsc-death-toll,dsc-jump-scare",4,24,0,heuristic vs heuristic-pinned

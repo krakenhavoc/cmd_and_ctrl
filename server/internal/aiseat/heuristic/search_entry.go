@@ -117,17 +117,17 @@ func (p *Policy) nextTurnUnlockDrop(st *state, land *protocol.CardView, landIsTh
 		return false
 	}
 	mm := p.manaModel(st)
-	before := [][]manaUnit{st.nextTurnWith().manaAvailable(mm)}
-	after := [][]manaUnit{st.nextTurnWith(land).manaAvailable(mm)}
+	before := [][]manaUnit{st.manaAfterLands(mm, true)}
+	after := [][]manaUnit{st.manaAfterLands(mm, true, land)}
 	if p.cfg.NextTurnHandLand {
 		for i := range st.seat.Hand.Cards {
 			h := &st.seat.Hand.Cards[i]
 			if !isLand(h) || h.InstanceID == land.InstanceID || !p.handLandUntappedNextTurn(st, h) {
 				continue
 			}
-			before = append(before, st.nextTurnWith(h).manaAvailable(mm))
+			before = append(before, st.manaAfterLands(mm, true, h))
 			if !landIsTheDrop {
-				after = append(after, st.nextTurnWith(land, h).manaAvailable(mm))
+				after = append(after, st.manaAfterLands(mm, true, land, h))
 			}
 		}
 	}

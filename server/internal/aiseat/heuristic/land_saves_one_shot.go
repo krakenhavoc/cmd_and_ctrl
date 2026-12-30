@@ -69,7 +69,7 @@ func (p *Policy) landBeforeOneShotMana(st *state, moves []legal.Move, d aiseat.D
 		id := decode[castParams](moves[i].Params).InstanceID
 		c := st.castSource(id)
 		if c == nil || spent[id] || !p.landEntersUntapped(st, c) ||
-			len(st.withUntappedLand(c).manaAvailable(mm)) <= len(now) {
+			len(st.manaAfterLands(mm, false, c)) <= len(now) {
 			continue
 		}
 		best, bestVal = i, st.generalVals[i]

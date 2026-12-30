@@ -2248,6 +2248,13 @@ type layerStatics struct {
 	ptOpen       bool
 	ptOpenCard   string
 	fixedSources []uuid.UUID
+	// ptOpenOther is set when one of the statics behind ptOpen does not
+	// declare PerObject either, and ptOpenOtherCard names the first card
+	// behind it. Without it, every open static is a PerObject one, and
+	// perObjectSources are their sources (#10216).
+	ptOpenOther      bool
+	ptOpenOtherCard  string
+	perObjectSources []uuid.UUID
 	// ptTaxOpen is set when a static that can change power or toughness
 	// declares neither FixedPT nor ReadsCreaturesOnly: one a tax's
 	// payment, draw or countered spell could change (#8540).
@@ -2314,6 +2321,13 @@ func (g *Game) layerStaticsSkippingLocked(skip func(st *StaticAbility, c *Card) 
 						out.fixedSources = append(out.fixedSources, z.Cards[i].InstanceID)
 					case !out.ptOpen:
 						out.ptOpen, out.ptOpenCard = true, whyCardName(z.Cards[i])
+					}
+					switch {
+					case fixed:
+					case st.PerObject && st.Layer == Layer7PT && !st.RemovesAbilities:
+						out.perObjectSources = append(out.perObjectSources, z.Cards[i].InstanceID)
+					case !out.ptOpenOther:
+						out.ptOpenOther, out.ptOpenOtherCard = true, whyCardName(z.Cards[i])
 					}
 					if !fixed && !(st.ReadsCreaturesOnly && st.Layer == Layer7PT && !st.RemovesAbilities) {
 						out.ptTaxOpen = true
@@ -3612,7 +3626,10 @@ func characteristicReadConflict(a, b *triggerAccess, statics func() layerStatics
 	// A gain, a loss or a draw changes nothing a P/T static reads unless
 	// it declares a life total (above) or a hand or library (#8127).
 	if st.pt && !a.writesOnlyLife() && (st.cards || !a.writesOnlyLifeAndDraws()) {
-		if st.ptOpen {
+		if st.ptOpenOther {
+			return st.ptOpenOtherCard, true
+		}
+		if st.ptOpen && perObjectMayChange(a, b, st.perObjectSources) {
 			return st.ptOpenCard, true
 		}
 		// Every such static adds a fixed amount to its source's host
@@ -3628,6 +3645,34 @@ func characteristicReadConflict(a, b *triggerAccess, statics func() layerStatics
 		}
 	}
 	return "", false
+}
+
+// perObjectMayChange reports whether a could change what a PerObject
+// static (#10216) gives an object b reads: by writing that object or a
+// static's source, by moving any permanent onto or off the battlefield or
+// between attachments, by a change of control, or by changing the rules.
+// A write to some other creature (Clavileño making another Vampire a
+// Demon) changes nothing such a static gives b's objects.
+func perObjectMayChange(a, b *triggerAccess, sources []uuid.UUID) bool {
+	if a.rules || a.nonTokenZoneMove || len(a.entries) > 0 {
+		return true
+	}
+	for _, k := range []EventKind{EventETB, EventLTB, EventZoneMove, EventAttach, EventUnattach, EventControlChanged} {
+		if a.emits[k] {
+			return true
+		}
+	}
+	for _, id := range sources {
+		if a.writes[id] {
+			return true
+		}
+	}
+	for id := range a.writes {
+		if b.reads[id] {
+			return true
+		}
+	}
+	return false
 }
 
 // identicalBatchOrderShowsLocked is #3021: the sub-PR 8 skip (every
@@ -6056,16 +6101,18 @@ func (g *Game) footprintDamageMayKillLocked(id uuid.UUID, n int, deathtouch bool
 }
 
 // footprintDestroyableLocked reports a permanent whose destruction is
-// only a move to its owner's graveyard, as far as its own state says: no
-// regeneration shield, which would tap it and remove it from combat
-// instead (CR 701.19a). A replacement printed on another permanent
-// (umbra armor) is the reactor rule's, which sees every catalog
-// replacement watching the zone move (#8487).
+// only a move to its owner's graveyard: no regeneration shield, which
+// would tap it and remove it from combat instead (CR 701.19a), and no
+// Aura on it with umbra armor, own or granted, which would destroy the
+// Aura instead (CR 702.89a, UmbraArmorAurasForEffect). Every described
+// step that destroys asks it, so the reactor rule reads past umbra armor
+// for a batch that is read step by step (#9896: Snake Umbra beside a
+// token copy and its Thopter).
 //
 // Caller must hold g.mu.
 func (g *Game) footprintDestroyableLocked(id uuid.UUID) bool {
 	c := findBattlefieldCard(g, id)
-	return c == nil || c.RegenerationShields == 0
+	return c == nil || (c.RegenerationShields == 0 && g.UmbraArmorAurasForEffect(id) == 0)
 }
 
 // effectManaReplacedLocked reports a replacement on the board that would
@@ -7555,6 +7602,14 @@ func (g *Game) reactorLocked(emits map[EventKind]bool, entries batchEntries, liv
 				// made each token or zone-moving batch ask until
 				// 2026-10-14.
 				if r.EntryOnly && z == g.Battlefield {
+					continue
+				}
+				// Umbra armor replaces only a destruction of its Aura's
+				// host (CR 702.89a), and Umbra Mystic's grant only hands
+				// it out. Every described step that destroys refuses a
+				// permanent with umbra armor (footprintDestroyableLocked),
+				// so a batch read step by step destroys none (#9896).
+				if (r.UmbraArmor || r.GrantsUmbraArmor) && z == g.Battlefield && !entries.unknown {
 					continue
 				}
 				// A replacement that only scales the amount of each

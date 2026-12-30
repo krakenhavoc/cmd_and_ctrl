@@ -24,7 +24,10 @@ import (
 // of mana spent on spells, with the "up to one target permanent card in
 // your graveyard" clause declared on the ability: no prompt when the
 // graveyard holds none (CR 603.3d), the target re-checked as the trigger
-// resolves (CR 608.2b).
+// resolves (CR 608.2b). Its body is the Do step
+// ReturnChosenGraveyardCardsToHand, which declares the return
+// (FootprintReturnToHandTargets), so the trigger-order check can read it
+// (#8680).
 //
 // No simplification.
 func init() {
@@ -41,7 +44,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.TriggerWithPurpose(effects.Targeting(
 				effects.WheneverYouExpend(8, "Trailtracker Scout — return up to one target permanent card from your graveyard to your hand",
-					effects.ReturnFirstLegalGraveyardTargetToHand),
+					effects.Do(effects.ReturnChosenGraveyardCardsToHand{})),
 				effects.TargetCardInGraveyard("up to one target permanent card from your graveyard", effects.YouOwn(), effects.Permanent()).WithCount(0, 1)),
 				effects.ForTargets(effects.ToHandTarget(0))), // #6699
 		},

@@ -39,6 +39,8 @@ func init() {
 				Apply: func(c *game.Characteristic, _ *game.Card, _ *game.Game, source *game.Card) {
 					c.Colors = []string{source.TextColor("B")}
 				},
+				// #9163: the colour row is the one OnePrintedEffect labels.
+				GraveyardCount: game.GraveyardCount{Cards: 7},
 			},
 		),
 		Triggered: []game.TriggeredAbility{

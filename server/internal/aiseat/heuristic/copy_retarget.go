@@ -114,17 +114,20 @@ func (p *Policy) copyRetargetValue(st *state, ch *protocol.PendingChoiceView, ta
 			}
 			pending = h.damage
 		}
+		per := st.pickDamageFrom(st.me, src, c, dmg)
 		switch {
 		case cfg.CopySkipsStackKills && pending > 0 && st.stackAloneKills(src, c, pending):
 			// #10234: the damage already on the stack kills it, so the
 			// copy adds nothing there (and its original may lose its
 			// only target, CR 608.2b).
 		case isCreature(c):
-			if n := copiesToKill(dmg, copies, func(n int) bool { return damageKills(src, c, pending+st.pickDamageTo(c, n)) }); n > 0 {
+			// #10289: each copy is one damage event, so the bot's own
+			// amplifiers apply to each (pickDamageFrom).
+			if n := copiesToKill(per, copies, func(d int) bool { return damageKills(src, c, pending+d) }); n > 0 {
 				v += st.cardTargetValue(cfg, t.ID) - float64((n-1)*dmg)*cfg.DamageToOpponent
 			}
 		case isType(c, "planeswalker"):
-			if n := copiesToKill(dmg, copies, func(n int) bool { return pending+st.pickDamageTo(c, n) >= c.Counters["loyalty"] }); n > 0 && !protectedFrom(c, src) {
+			if n := copiesToKill(per, copies, func(d int) bool { return pending+d >= c.Counters["loyalty"] }); n > 0 && !protectedFrom(c, src) {
 				v += st.cardTargetValue(cfg, t.ID) - float64((n-1)*dmg)*cfg.DamageToOpponent
 			}
 		default:

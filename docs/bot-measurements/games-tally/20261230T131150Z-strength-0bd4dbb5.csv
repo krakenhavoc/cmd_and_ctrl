@@ -1,0 +1,2 @@
+date,tool,rev,table,seats,games,estimate,note
+2026-12-30T13:11:50Z,strength,3c248f5fd47e,"mkc-blame-game,mkc-deep-clue-sea,mkc-revenant-recon,mkc-deadly-disguise",4,24,0,heuristic vs heuristic-pinned

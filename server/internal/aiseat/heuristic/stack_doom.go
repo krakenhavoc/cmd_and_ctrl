@@ -192,7 +192,9 @@ func (st *state) stackHarmToBesides(c *protocol.CardView, removals, abilities bo
 				// so the other readers' answers stay as they were.
 				h.shrink -= lastingShrink(e).Toughness
 			case e.Damage > 0 && !e.DamageIsX:
-				h.damage += st.pickDamageTo(c, e.Damage) // #9175 (doubled_pick.go)
+				// #9175, #10289 (doubled_pick.go): with the item's controller's
+				// own amplifiers on its one damage event.
+				h.damage += st.pickDamageFrom(it.Controller, card, c, e.Damage)
 				if h.source == nil {
 					h.source = card
 				}
