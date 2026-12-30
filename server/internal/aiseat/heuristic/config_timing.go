@@ -338,6 +338,14 @@ type TimingConfig struct {
 	// activation in the bot's own combat left a held Ancient Stone Idol
 	// uncastable for five rounds.
 	TakeKeepsFlashMana bool
+	// TakeCheaperKeepsFlash extends TakeKeepsFlashMana to an opponent's
+	// turn when the take is a cast with a cheaper payment on offer: the
+	// same card at the same targets for less mana (a pitch), which keeps
+	// the held flash creature castable. That cast is taken instead, or
+	// the take waits (flash_hold_take.go, #10298: Force of Negation
+	// hard-cast while its pitch was free, stranding Hullbreaker Horror).
+	// On in DefaultConfig; off in BaselineConfig.
+	TakeCheaperKeepsFlash bool
 	// FlashHoldKeepsOtherCasts makes a cast of the flash card the window
 	// holds, at another price worth less than the held cast (an emerge
 	// cost that sacrifices a creature), wait with it
@@ -737,6 +745,8 @@ func timingDefaults(c *TimingConfig) {
 	c.HeldRemovalBeforeSacrifice = true
 	// #8268: and the mana of a held flash creature.
 	c.TakeKeepsFlashMana = true
+	// #10298: on an opponent's turn, a cheaper payment that keeps it.
+	c.TakeCheaperKeepsFlash = true
 	// #9887: and a cheaper cast of the held flash card waits with it.
 	c.FlashHoldKeepsOtherCasts = true
 	// #10111: and a cheaper cast of a held removal card waits with it.
@@ -865,6 +875,7 @@ func timingBaseline(c *TimingConfig) {
 	c.InstantKeepsHeldMana = false
 	c.HeldRemovalBeforeSacrifice = false
 	c.TakeKeepsFlashMana = false
+	c.TakeCheaperKeepsFlash = false
 	c.FlashHoldKeepsOtherCasts = false
 	c.HeldRemovalKeepsOtherCasts = false
 	c.InstantKeepsHeldX = false
