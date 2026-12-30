@@ -65,10 +65,12 @@ func countedManaRow(card *protocol.CardView) bool {
 	return false
 }
 
-// castMana is repeatableMana for the permanent this cast makes.
+// castMana is repeatableMana for the permanent this cast makes. A card
+// whose only mana row is one its own grant gives it (Ring of Unity) makes
+// that row's mana (granted_mana_cast.go, #9899).
 func (p *Policy) castMana(card *protocol.CardView, cp castParams) int {
 	if n, ok := p.castRockMana(card, cp); ok {
 		return n
 	}
-	return repeatableMana(card)
+	return max(repeatableMana(card), p.grantedManaOnItself(card))
 }
