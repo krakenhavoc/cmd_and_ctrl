@@ -379,6 +379,13 @@ type ChoiceConfig struct {
 	// baseline and `heuristic-without:BounceTriggerSparesOwn`) every own
 	// pick is the flat OwnPermanentTarget and the first listed goes.
 	BounceTriggerSparesOwn bool
+	// DeclineOwnSpellCounter declines a "you may ... If you do, counter
+	// target spell" trigger whose every target is the bot's own spell or
+	// its teammate's (own_spell_counter_confirm.go, #10307): Ulamog's
+	// Nullifier's copy under Ulalek can only target the original. Off (the
+	// baseline and `heuristic-without:DeclineOwnSpellCounter`) the confirm
+	// takes the offer.
+	DeclineOwnSpellCounter bool
 	// VoteSparesTeammate, with TeamAware, reads a player ballot at a team
 	// table (Mob Verdict) by teams (vote_team.go, #9966): a seat on the
 	// ballot controller's team reads the controller's hints, and a seat on
@@ -494,6 +501,8 @@ func choiceDefaults(c *ChoiceConfig) {
 	// #8313: Ripples of Potential phases out what is threatened.
 	c.PricePhaseOutPicks = true
 	c.BounceTriggerSparesOwn = true
+	// #10307: no counter at our own spell.
+	c.DeclineOwnSpellCounter = true
 	// #9966: a team table's ballot is read by teams.
 	c.VoteSparesTeammate = true
 }
@@ -554,4 +563,5 @@ func choiceBaseline(c *ChoiceConfig) {
 	c.RiotPricesHaste = false
 	c.PricePhaseOutPicks = false
 	c.BounceTriggerSparesOwn = false
+	c.DeclineOwnSpellCounter = false
 }
