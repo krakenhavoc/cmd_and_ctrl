@@ -114,3 +114,60 @@ func TestARefusedDrawIsNotLiftedToTheSpellFloor(t *testing.T) {
 		t.Errorf("at 40 cards: priced %.2f, the old price %.2f; a draw the library covers is priced as before", got, old)
 	}
 }
+
+// folio is a Folio of Fancies controlled by seat `controller`: its
+// second activation mills each opponent by the cards in their hand.
+func folio(controller int) protocol.CardView {
+	return protocol.CardView{
+		InstanceID: cardID(70), Name: "Folio", TypeLine: "Artifact — Book",
+		Owner: seatID(controller).String(), Controller: seatID(controller).String(), KnownByYou: true,
+		AbilityRows: []protocol.AbilityRowView{{Kind: "activated", Label: "{2}{U}, {T}: Each opponent mills cards equal to the number of cards in their hand.",
+			Purpose: &protocol.PurposeView{EachOpponentMillsCounted: "cards_in_their_hand"}}},
+	}
+}
+
+// decideDrifterUnderMill is decideDrifter's main phase with `hand` cards
+// in hand (the Drifter among them), a maximum hand size of maxHand (-1
+// for none) and a Folio on `folioSeat`'s side (-1 for none).
+func decideDrifterUnderMill(t *testing.T, library, hand, maxHand, folioSeat int) string {
+	t.Helper()
+	d := creature(cardID(1), 0, "Drifter", 2, 2)
+	d.ManaCost = "{4}{U}"
+	d.Purpose = &protocol.PurposeView{Draws: 2}
+	me := newSeat(0, withLibraryCount(library))
+	me.Hand = protocol.ZoneView{Kind: "hand", Owner: me.ID, Count: hand, Cards: []protocol.CardView{d}}
+	me.MaxHandSize = maxHand
+	bf := lands(5)
+	if folioSeat >= 0 {
+		bf = append(bf, folio(folioSeat))
+	}
+	v := newView([]protocol.PlayerView{me, newSeat(1)}, withTurn(9, 0, "precombat_main"), withBattlefield(bf...))
+	in := input(0, v, passMove(0), castMove(t, 0, cardID(1), castDrifter))
+	return chose(t, in, decide(t, heuristic.New(), in))
+}
+
+// Seed 18210008 turn 41 (#10285): simic-ramp drew 20 at a library of 32
+// under an opponent's Folio of Fancies, which also lifts the hand cap,
+// and the Folio milled the 12 left. Under an opponent's hand-counted mill
+// a draw keeps the hand it leaves in the library as well as the next
+// draw: with six cards in hand and no cap, a draw of two at 9 or 10
+// cards is refused and one at 20 is made. The bot's own Folio, or none,
+// changes nothing, and a hand cap of 7 caps what the mill takes.
+func TestADrawKeepsTheHandAnOpponentsHandMillTakes(t *testing.T) {
+	for _, tc := range []struct {
+		name                    string
+		library, maxHand, folio int
+		want                    bool
+	}{
+		{"opponent's folio, library 9", 9, -1, 1, false},
+		{"opponent's folio, library 10", 10, -1, 1, false},
+		{"opponent's folio, library 20", 20, -1, 1, true},
+		{"opponent's folio, hand cap 7, library 10", 10, 7, 1, true},
+		{"own folio, library 9", 9, -1, 0, true},
+		{"no folio, library 9", 9, -1, -1, true},
+	} {
+		if got := decideDrifterUnderMill(t, tc.library, 6, tc.maxHand, tc.folio); (got == castDrifter) != tc.want {
+			t.Errorf("%s: chose %q, want cast=%v", tc.name, got, tc.want)
+		}
+	}
+}
