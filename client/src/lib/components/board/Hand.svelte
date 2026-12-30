@@ -246,7 +246,11 @@
   // the pointer could not reach them. fitFan tightens and flattens the
   // fan until it fits, or asks for a scroll (handFan.ts). Measured from
   // the strip and one card; until then, and for opponents' face-down
-  // fans, the resting overlap stands.
+  // fans, the resting overlap stands. #9962: a Two-Headed Giant
+  // teammate's face-up hand is fitted too. Since #9950 seats the
+  // teammate beside you, its expanded board is narrower, and at 820px
+  // the resting fan ran five of seven cards out of the strip.
+  const fitsRow = $derived(isSelf || isTeammate);
   let handEl = $state<HTMLElement | null>(null);
   let room = $state({ w: 0, cardW: 0, cardH: 0 });
   function measureRoom(): void {
@@ -262,7 +266,7 @@
   }
   $effect(() => {
     const el = handEl;
-    if (!el || !isSelf || typeof ResizeObserver === "undefined") return;
+    if (!el || !fitsRow || typeof ResizeObserver === "undefined") return;
     // The strip's own box changes with the row's width and, through its
     // peek height, with the card size; a card coming or going does not
     // resize it, so the count is read below as well.
@@ -273,10 +277,10 @@
   $effect(() => {
     void cards.length;
     void layout;
-    if (isSelf) measureRoom();
+    if (fitsRow) measureRoom();
   });
   const fit = $derived(
-    isSelf
+    fitsRow
       ? fitFan(cards.length, overlapBase, room.w, room.cardW, room.cardH, layout !== "stacked")
       : { overlap: handOverlap(cards.length, overlapBase), tilt: 1, scroll: false },
   );
@@ -1093,6 +1097,12 @@
   .hand.opponent {
     max-height: calc(var(--card-h, 168px) * var(--hand-peek, 0.55));
     overflow: clip;
+  }
+  /* #9962: a teammate's hand is fitted as yours is, and one too long
+     for its row even flat scrolls sideways rather than clip its end. */
+  .hand.opponent.scroll {
+    overflow-x: auto;
+    overflow-y: hidden;
   }
   /* #956 — the overlap is handOverlap()'s answer, published by the
      markup as --hand-overlap, rather than three hard-coded per-layout
