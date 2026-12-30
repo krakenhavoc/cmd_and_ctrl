@@ -2417,6 +2417,11 @@ const (
 	// FiresYouSacrificeClue: once for each Clue its controller sacrifices
 	// (#8338; Thorough Investigation).
 	FiresYouSacrificeClue TriggerFrequency = "you_sacrifice_clue"
+	// FiresYouSacrifice: once for each permanent its controller
+	// sacrifices, whatever it is and however it goes: a cost, a casualty,
+	// an optional "sacrifice another?" answer, a Treasure cracked for mana
+	// (#10253; Korvold, Fae-Cursed King's counter and draw).
+	FiresYouSacrifice TriggerFrequency = "you_sacrifice"
 	// FiresYourCardBinned: once for each card of FiresSubtype, no token,
 	// put into its controller's graveyard from anywhere (#8698; Yuma,
 	// Proud Protector's "whenever a Desert card is put into your graveyard
@@ -2449,7 +2454,7 @@ func (c TriggerCondition) Known() bool {
 func (f TriggerFrequency) Known() bool {
 	switch f {
 	case FiresYourUpkeep, FiresOpponentUpkeep, FiresEachUpkeep, FiresYourFirstMain, FiresOpponentDraw, FiresCombatDamageToPlayer, FiresCreatureEnters, FiresLifeGain, FiresSelfAttacks, FiresYouSurveil, FiresYouAttack, FiresYouAttackPlayer, FiresSelfDies, FiresSelfLeaves, FiresCreatureAttacks, FiresPlayerAttacks, FiresSaddledAttacks, FiresYourCombat, FiresYourEndStep, FiresOpponentSacrifice, FiresOpponentCast, FiresBecomesLevel, FiresYouCast, FiresYouDraw, FiresOpponentArtifactDies, FiresOpponentCreatureDies, FiresOpponentSearch, FiresCountersOnSelf, FiresOpponentLosesLife, FiresOpponentSecondDraw, FiresYourNontokenCreatureDies, FiresOpponentNontokenCreatureDies, FiresNontokenCreatureDies,
-		FiresOpponentCreatureEnters, FiresHostAttacks, FiresSelfDamaged, FiresSelfUntaps, FiresYourCreatureCardBinned, FiresYouSacrificeClue, FiresYourCardBinned, FiresCreatureEmerges:
+		FiresOpponentCreatureEnters, FiresHostAttacks, FiresSelfDamaged, FiresSelfUntaps, FiresYourCreatureCardBinned, FiresYouSacrificeClue, FiresYourCardBinned, FiresCreatureEmerges, FiresYouSacrifice:
 		return true
 	}
 	return false

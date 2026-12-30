@@ -83,6 +83,11 @@ func (p *Policy) planWide(st *state, moves []legal.Move, continuing bool) *wideP
 		if def == nil || def.Eliminated || def.Life <= 0 || def.CantLoseLife {
 			continue
 		}
+		// #9967: none of the swing's damage lands into a seen fog
+		// (seen_fog_attack.go).
+		if p.foggedAttack(st, def.ID) {
+			continue
+		}
 		var fixed []*protocol.CardView
 		for i := range st.view.Battlefield.Cards {
 			c := &st.view.Battlefield.Cards[i]
@@ -130,10 +135,26 @@ func (p *Policy) bestWideSwing(st *state, def *SeatEval, fixed, free []*protocol
 	return &widePlan{target: def.ID, members: append(slices.Clone(fixed), members...), value: value, through: through}
 }
 
-// wideValue prices sending fixed+members at def: damage that connects,
+// wideValue is wideValueNow, read under Config.AttackPlansReadSeenRemoval
+// (#9967, seen_attack.go) without the attackers def's seen removal takes:
+// they connect for nothing and are not home either.
+func (p *Policy) wideValue(st *state, def *SeatEval, fixed, members []*protocol.CardView) (float64, int) {
+	if p.cfg.AttackPlansReadSeenRemoval && !st.laterTurn {
+		rs, rf, rest, left := st.raceWithoutSeenRemoval(def.ID, fixed, slices.Concat(fixed, members))
+		if !left {
+			return 0, 0
+		}
+		if rs != st {
+			return p.wideValueNow(rs, def, rf, rest[len(rf):])
+		}
+	}
+	return p.wideValueNow(st, def, fixed, members)
+}
+
+// wideValueNow prices sending fixed+members at def: damage that connects,
 // less the blocks' kills, plus the blockers that die, less the defence
 // the undeclared members take away.
-func (p *Policy) wideValue(st *state, def *SeatEval, fixed, members []*protocol.CardView) (float64, int) {
+func (p *Policy) wideValueNow(st *state, def *SeatEval, fixed, members []*protocol.CardView) (float64, int) {
 	unpumped := append(slices.Clone(fixed), members...)
 	if len(unpumped) == 0 {
 		return 0, 0

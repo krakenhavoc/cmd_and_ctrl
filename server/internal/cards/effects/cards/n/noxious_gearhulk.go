@@ -40,28 +40,8 @@ func init() {
 			OptionalPrompt: &game.TriggerOptionalPrompt{Question: "Noxious Gearhulk — destroy another target creature?"},
 			Targets:        effects.Another(effects.TargetCreature("another target creature")),
 			Key:            "Noxious Gearhulk — destroy another target creature, gain life equal to its toughness",
-			Effect: func(g *game.Game, item *game.StackItem) error {
-				if len(item.Targets) == 0 || item.Targets[0].Kind != game.TargetCard {
-					return nil
-				}
-				target := item.Targets[0].ID
-				if target == item.SourceCardID {
-					return nil
-				}
-				victim, ok := g.LookupCardForEffect(target)
-				if !ok {
-					return nil
-				}
-				toughness := victim.CurrentToughness()
-				ctx := effects.NewContext(g, item)
-				if err := (effects.DestroyTarget{Target: target}).Apply(ctx); err != nil {
-					return err
-				}
-				if z := g.FindCardZoneForEffect(target); z != nil && z.Kind == game.ZoneBattlefield {
-					return nil // indestructible: not destroyed this way
-				}
-				return effects.GainLife{Player: item.Controller, Amount: toughness}.Apply(ctx)
-			},
+			// #9881: a Do step that declares its footprint.
+			Effect: effects.Do(effects.DestroyTargetGainItsToughness{}),
 		}},
 	})
 }

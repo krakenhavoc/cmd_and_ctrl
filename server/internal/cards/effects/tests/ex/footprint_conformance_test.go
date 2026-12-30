@@ -529,6 +529,8 @@ var footprintConformanceCases = map[string]conformanceCase{
 	"DamageTheEnteredPermanent:lethal": {step: effects.DamageTheEnteredPermanent{N: 3}, subject: true},
 	// #8487: Bladegriff Prototype's destroy, on the opponent's creature.
 	"DestroyChosenTarget": {step: effects.DestroyChosenTarget{}, target: true},
+	// #9881: Noxious Gearhulk's destroy, then life equal to the toughness.
+	"DestroyTargetGainItsToughness": {step: effects.DestroyTargetGainItsToughness{}, target: true},
 	// #8538: Amulet of Vigor's "untap it".
 	"UntapTheEntered": {step: effects.UntapTheEntered{}, subject: true, tappedSubject: true},
 
@@ -817,6 +819,10 @@ var footprintConformanceCases = map[string]conformanceCase{
 	"TheAttackingOpponentUntapsNonland": {step: effects.TheAttackingOpponentUntapsNonland{}, attackedByOpp: true, setup: conformanceTappedOppArtifact},
 	// #8498: Octomancer's copy of its target, attacking nothing.
 	"CopyTheChosenToken": {step: effects.CopyTheChosenToken{}, target: true},
+	// #9883: Hazel of the Rootbloom's copy, two when the target has the
+	// subtype (the probe's target is a "Creature — Test").
+	"CopyTheChosenTokenTwiceIf":         {step: effects.CopyTheChosenTokenTwiceIf{Subtype: "Squirrel"}, target: true},
+	"CopyTheChosenTokenTwiceIf:doubled": {step: effects.CopyTheChosenTokenTwiceIf{Subtype: "Test"}, target: true},
 	"CreateTokenAdvanced:tapped": {
 		step: effects.CreateTokenAdvanced{Spec: effects.Token(effects.TreasureToken()).EntersTapped(), N: 2},
 	},

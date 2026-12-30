@@ -72,3 +72,22 @@ func (st *state) seenFogCastable(seat string, c *protocol.CardView) bool {
 	}
 	return true
 }
+
+// fogRace is the two-turn race's estimate for swing at def under
+// Config.RaceReadsSeenFog (#9457): def casts the fog the bot has seen, so
+// NOW is zero and nothing dies on either side. The defender needs no
+// blocks to meet it, my attackers are tapped and not home for the
+// crack-back, and NEXT is my survivors, which is all of them, into every
+// creature def has. Before it, seenFogTable's Giant raced on "6 now + 8
+// next" into the Holy Day that prevents the 6.
+func (st *state) fogRace(def *SeatEval, swing []*protocol.CardView) raceEval {
+	ans := answer{blocked: map[string]bool{}, mineDead: map[string]bool{}, dead: map[string]bool{}}
+	e := raceEval{
+		d:        defence{deadDef: ans.dead, blockedMine: ans.blocked},
+		mineDead: ans.mineDead,
+		ans:      ans,
+		fogged:   true,
+	}
+	e.next = st.raceNext(def, swing, ans)
+	return e
+}

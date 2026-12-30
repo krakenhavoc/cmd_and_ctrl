@@ -181,7 +181,7 @@ func keywordBlindSteps(steps []FootprintStep) bool {
 				return false
 			}
 		case FootprintGainLife:
-			if s.AmountFromSubject {
+			if s.AmountFromSubject || s.AmountFromTarget {
 				return false
 			}
 		case FootprintLoseLife, FootprintLoseLifeEachOpponent, FootprintDraw, FootprintDrawEachPlayer, FootprintScry,

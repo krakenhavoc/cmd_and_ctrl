@@ -593,10 +593,14 @@ const (
 	// choice read as attackPick. Without, it enters attacking nothing
 	// (Octomancer's end step, #8498). The copy is read exactly
 	// as FootprintCreateTokenCopyOfSource reads its own, off the target's
-	// copiable values, and refused for the same definitions; a target whose
-	// printed toughness is 0 or less is refused too, since the copy would
-	// die as it enters (CR 704.5f). With no target, or one that has left
-	// the battlefield, no token is made (CR 608.2b).
+	// copiable values, and refused for the same definitions; a creature
+	// target whose printed toughness is 0 or less is refused too, since the
+	// copy would die as it enters (CR 704.5f). With no target, or one that has left
+	// the battlefield, no token is made (CR 608.2b). With Subtype set it
+	// makes two copies, entering together, when the target has that
+	// subtype as the item resolves (Hazel of the Rootbloom's "If that token
+	// is a Squirrel, instead create two tokens that are copies of it",
+	// #9883): the target's characteristics are read through the layers.
 	FootprintCreateTokenCopyOfTarget FootprintKind = "create_token_copy_of_target"
 	// FootprintPayEnergy: "you may pay N {E}. If you do, <Paid>" (#8489),
 	// asked and paid as the item resolves (CR 118.12). The controller's
@@ -1067,7 +1071,9 @@ type FootprintStep struct {
 	// Subtype is the printed creature type a FootprintCounterOnEachSubtype
 	// step or an AmountFromBoard step counts, before a text change (#8298),
 	// or that narrows a FootprintPumpEachCreature step ("Human creatures
-	// you control get +1/+0", #8852).
+	// you control get +1/+0", #8852),
+	// or the one that doubles a FootprintCreateTokenCopyOfTarget step's
+	// copies (#9883).
 	Subtype string
 	// TokenKey is the catalog key of a FootprintCreateToken step's
 	// template ("" for one with no entry), and TokenManual whether the
@@ -1090,6 +1096,13 @@ type FootprintStep struct {
 	// once it has left, the amount is its frozen last-known value and
 	// nothing another item does can change it (#3013).
 	AmountFromSubject bool
+	// AmountFromTarget marks a FootprintGainLife step whose amount is the
+	// toughness, through the layers as the item resolves, of the card the
+	// item targets, read before an earlier step of the item destroys it
+	// (Noxious Gearhulk's "If a creature is destroyed this way, you gain
+	// life equal to its toughness", #9881). The check reads the target and
+	// its characteristics, so a pump or counter on it ties. N is unused.
+	AmountFromTarget bool
 	// AmountFromSourcePower marks a FootprintDamageEachOpponent step
 	// whose amount is the item's source's power through the layers as
 	// the item resolves (Giggling Skitterspike: "it deals damage equal
@@ -4575,6 +4588,17 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 			}
 			s.N = n
 		}
+		if s.AmountFromTarget {
+			// The toughness is read off the chosen card target (#9881):
+			// with none, there is nothing to read and the row is refused.
+			if len(targets) == 0 {
+				return false
+			}
+			for _, id := range targets {
+				a.reads[id] = true
+			}
+			a.charReads = true
+		}
 		if s.AmountFromSubject {
 			a.ownReads = true
 			if t.Trigger == nil || t.Trigger.Object == nil {
@@ -4590,7 +4614,7 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		if a.gains == nil {
 			a.gains = map[uuid.UUID][]int{}
 		}
-		if s.AmountFromSubject || s.N <= 0 {
+		if s.AmountFromSubject || s.AmountFromTarget || s.N <= 0 {
 			a.gains[you] = append(a.gains[you], -1)
 		} else {
 			a.gains[you] = append(a.gains[you], s.N)
@@ -5696,11 +5720,30 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		if z := g.findCardZoneLocked(targets[0]); z == nil || z.Kind != ZoneBattlefield {
 			break
 		}
-		if src, ok := g.TokenCopySourceForEffect(targets[0]); !ok || src.Toughness <= 0 {
+		// A creature copy with toughness 0 or less dies as it enters (CR
+		// 704.5f); a noncreature one has no toughness to read (a Blood
+		// token Hazel of the Rootbloom copies, #9883).
+		if src, ok := g.TokenCopySourceForEffect(targets[0]); !ok || src.IsCreature() && src.Toughness <= 0 {
 			return false
 		}
-		if !g.addTokenCopyOfLocked(a, t, targets[0], s.TokenAttacking) {
-			return false
+		copies := 1
+		if s.Subtype != "" {
+			// "Two if it's a Squirrel" reads the target's subtypes as the
+			// item resolves, as printed or as the source's text names it
+			// (CR 612.2, #9883). An attacking copy has no such row.
+			if s.TokenAttacking {
+				return false
+			}
+			a.charReads = true
+			word := g.TextReaderForEffect(t).TextSubtype(s.Subtype)
+			if c := findBattlefieldCard(g, targets[0]); c != nil && (c.HasSubtype(s.Subtype) || c.HasSubtype(word)) {
+				copies = 2
+			}
+		}
+		for i := 0; i < copies; i++ {
+			if !g.addTokenCopyOfLocked(a, t, targets[0], s.TokenAttacking) {
+				return false
+			}
 		}
 		if !s.TokenAttacking {
 			// Octomancer's copy enters under the controller, untapped and
@@ -9043,7 +9086,7 @@ func staticsBesidesUnattachedPumps(src Card, statics []StaticAbility) []StaticAb
 // same thing resolved against the maker's item: one about its controller
 // alone.
 func foldableTokenEntryStep(s FootprintStep) bool {
-	if s.AmountFromItem || s.AmountFromEvent || s.AmountFromSubject || s.AmountFromDefendersYouControl || s.AmountFromBoard || s.AmountFromSourcePower || s.AmountFromDepartedSourcePower || s.AmountFromDepartedSubjectPower || s.AmountFromCast != "" || s.TokenSizeFromCast != "" || len(s.Options) > 0 {
+	if s.AmountFromItem || s.AmountFromEvent || s.AmountFromSubject || s.AmountFromTarget || s.AmountFromDefendersYouControl || s.AmountFromBoard || s.AmountFromSourcePower || s.AmountFromDepartedSourcePower || s.AmountFromDepartedSubjectPower || s.AmountFromCast != "" || s.TokenSizeFromCast != "" || len(s.Options) > 0 {
 		return false
 	}
 	switch s.Kind {

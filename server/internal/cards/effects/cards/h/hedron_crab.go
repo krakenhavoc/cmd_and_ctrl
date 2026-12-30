@@ -36,12 +36,10 @@ func init() {
 			// #7614: declared, so a bot plays the Crab before its land.
 			Purpose: game.Purpose{LandfallPayoff: &game.LandfallPayoff{MillsOthers: 3}},
 			Key:     "Hedron Crab — target player mills three cards",
-			Effect: func(g *game.Game, item *game.StackItem) error {
-				if len(item.Targets) == 0 || item.Targets[0].Kind != game.TargetPlayer {
-					return nil
-				}
-				return effects.MillCards{Player: item.Targets[0].ID, N: 3}.Apply(effects.NewContext(g, item))
-			},
+			// trig184: a declared step (target_player_mills), so the
+			// trigger-order check reads the mill. It still mills the first
+			// player target that is still legal (CR 608.2b).
+			Effect: effects.Do(effects.TargetPlayerMillsStep{N: 3}),
 		}},
 	})
 }
