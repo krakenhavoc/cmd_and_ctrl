@@ -24,8 +24,8 @@ The fair-play tests (`seen_wipe_internal_test.go`) never read a hand card
 without `KnownByYou` (even one that carries its name and purpose), a library of
 named wipes and fogs, another seat's hand, or the bot's own hand.
 
-What's left of #9262's attack windows is #9457: seen instant removal aimed at
-an attacker the kill counts on, a seen flash blocker, and the race still
+#9457 ([9457-seen-removal-flash-and-fog-race.md](9457-seen-removal-flash-and-fog-race.md)) adds seen instant removal aimed at
+an attacker the kill counts on, a seen flash blocker, and the race no longer
 counting this turn's damage into a seen fog.
 
 Measurement: [`../bot-measurements/9262-a-seen-fog-or-wipe.md`](../bot-measurements/9262-a-seen-fog-or-wipe.md).

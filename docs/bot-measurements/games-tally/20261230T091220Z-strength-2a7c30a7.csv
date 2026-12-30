@@ -1,0 +1,2 @@
+date,tool,rev,table,seats,games,estimate,note
+2026-12-30T09:12:20Z,strength,feat/bot-r11-look39-1@9065adbc389b,curated,4,144,0,heuristic vs heuristic-without:RaceReadsSeenFog+AttackReadsSeenRemoval+AttackReadsSeenFlash+AttackPlansReadSeenRemoval

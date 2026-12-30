@@ -628,6 +628,34 @@ type LethalConfig struct {
 	// #9262). Off (the baseline and `heuristic-without:AttackReadsSeenFog`)
 	// a seen fog is one more unseen card.
 	AttackReadsSeenFog bool
+	// RaceReadsSeenFog has the two-turn race count no damage this turn at
+	// a seat whose hand the bot has seen a castable fog in (seen_fog.go's
+	// seenFog, #9457): NOW is zero, nobody dies blocking, and the race has
+	// to kill on NEXT alone past the defender's whole board. Off (the
+	// baseline and `heuristic-without:RaceReadsSeenFog`) the race banks
+	// this turn's damage into the fog.
+	RaceReadsSeenFog bool
+	// AttackReadsSeenRemoval prices an all-in swing at a seat without the
+	// attackers that seat's seen instant removal takes out of it
+	// (seen_attack.go, #9457): a Swords to Plowshares or a Lightning Bolt
+	// the bot has seen in that hand, with its mana open, takes the biggest
+	// attacker it can hit out of the kill. Off (the baseline and
+	// `heuristic-without:AttackReadsSeenRemoval`) every attacker counts.
+	AttackReadsSeenRemoval bool
+	// AttackPlansReadSeenRemoval has the two-turn race, the attrition
+	// search's first exchange and the wide swing read a seat's seen
+	// instant removal too (seen_attack.go, #9967): the attackers it takes
+	// connect for nothing and are not home for the crack-back. Off (the
+	// baseline and `heuristic-without:AttackPlansReadSeenRemoval`) every
+	// attacker counts.
+	AttackPlansReadSeenRemoval bool
+	// AttackReadsSeenFlash counts a flash creature the bot has seen in a
+	// seat's hand, with that seat's open mana paying for it, as one more
+	// blocker for the all-in kill and the two-turn race at that seat
+	// (seen_attack.go, #9457). Off (the baseline and
+	// `heuristic-without:AttackReadsSeenFlash`) the defender blocks with
+	// the battlefield only.
+	AttackReadsSeenFlash bool
 	// OwedJoinsKill sends an attacker a requirement forces into combat
 	// (Goblin Rabblemaster's Goblins) at a seat the bot has already
 	// declared a killing swing at, before the seat its ordinary price
@@ -905,6 +933,13 @@ func lethalDefaults(c *LethalConfig) {
 	c.MarginAtAnswerableKill = true
 	// #9262: no kill swings into a fog the bot has seen.
 	c.AttackReadsSeenFog = true
+	// #9457: nor does the race bank damage into one, and the kill reads
+	// seen removal and a seen flash blocker.
+	c.RaceReadsSeenFog = true
+	c.AttackReadsSeenRemoval = true
+	// #9967: and so do the race, attrition and the wide swing.
+	c.AttackPlansReadSeenRemoval = true
+	c.AttackReadsSeenFlash = true
 	// #7186: a duel's face burn waits for reach.
 	c.DuelFaceBurnReach = true
 	// #8055: and its opening removal takes the mana creature.
@@ -1048,6 +1083,10 @@ func lethalBaseline(c *LethalConfig) {
 	c.KillPricesManaCreatures = false
 	c.MarginAtAnswerableKill = false
 	c.AttackReadsSeenFog = false
+	c.RaceReadsSeenFog = false
+	c.AttackReadsSeenRemoval = false
+	c.AttackPlansReadSeenRemoval = false
+	c.AttackReadsSeenFlash = false
 	c.DuelFaceBurnReach = false
 	c.DuelOpeningDorkKill = false
 	c.EquipSplitsKill = false
