@@ -49,7 +49,9 @@ func (p *Policy) shieldOption(st *state, card *protocol.CardView, saved float64)
 	}
 	hand := 0
 	for _, o := range st.opps {
-		hand += o.Hand
+		if o != nil && !o.Eliminated {
+			hand += o.Hand
+		}
 	}
 	if hand == 0 {
 		return 0
