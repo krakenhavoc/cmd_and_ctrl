@@ -69,6 +69,9 @@ func (p *Policy) holdsRemovalOpening(st *state, m legal.Move, fights func(id str
 	// #10061 (combat_over_release.go): a combat whose damage is dealt
 	// lets nothing go.
 	fights = p.liveCombat(st, fights)
+	// #10335 (held_attacker_hold.go): nor does an attacker the bot's own
+	// creature holds.
+	fights = p.heldAttackerFights(st, fights)
 	// #9467 (own_pick_hold.go): a pick of the bot's own lets nothing go.
 	m = p.withoutOwnLosses(st, m)
 	if p.turnGrantEnds(st, m) {
