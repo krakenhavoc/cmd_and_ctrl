@@ -192,7 +192,8 @@ func (g *Game) entriesWithAddersLocked(a *triggerAccess) []footprintEntry {
 // the board changes: one in layer 4 or a copy effect, whatever it reads
 // ("each creature with a counter on it is a Zombie", "as long as you
 // control three artifacts, this is a creature"). Two are read past. One
-// that changes only subtypes (SubtypesOnly) gives basic land types, which
+// that changes only subtypes (SubtypesOnly) gives land types (CR 205.3i:
+// Dryad of the Ilysian Grove's basic ones, Dune Chanter's Deserts), which
 // no set here names (TestSubtypesOnlyStaticsGiveOnlyLandTypes). A God's
 // devotion only takes its own creature type away, so it matters only on a
 // God that has one of the types.

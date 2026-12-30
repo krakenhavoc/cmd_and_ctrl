@@ -68,6 +68,23 @@ describe("your Star enemies", () => {
     expect(el.querySelector("[data-out]")).toBeNull();
   });
 
+  // #10241: the tag is a flex box (app.css .tag, gap 0.35rem), so each of
+  // its children is spaced apart. The names are one child, the colon's
+  // run of text the other, and no gap can fall before a comma.
+  it("keeps the names and their commas in one run", () => {
+    const seats = table(["p3"]);
+    const { container } = render(PlayerIdentity as never, props(seats, seats[0]!, true) as never);
+    const el = line(container)!;
+    const runs = [...el.childNodes].filter(
+      (n) => n.nodeType === Node.ELEMENT_NODE || n.textContent?.trim(),
+    );
+    expect(runs.map((n) => n.textContent?.trim())).toEqual([`${L.starEnemiesLead}:`, "Cy, Di"]);
+    expect([...el.querySelectorAll(".foes > .foe")].map((e) => e.textContent)).toEqual([
+      "Cy",
+      "Di",
+    ]);
+  });
+
   it("strikes through an enemy who is out", () => {
     const seats = table(["p2"]);
     const { container } = render(PlayerIdentity as never, props(seats, seats[0]!, true) as never);

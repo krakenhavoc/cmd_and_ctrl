@@ -21,6 +21,11 @@ import (
 // The mana grant is Chromatic Lantern's layer-6 grant. The life is counted
 // from the milled cards, by their card types.
 //
+// Both Desert statics give only a land type (CR 205.3i), so they declare
+// SubtypesOnly (#10123): the trigger-order check then knows they make no
+// card a creature and change no toughness, so a finality permanent beside
+// Dune Chanter is vouched for as it is without one.
+//
 // No simplification.
 const duneChanterGrant = "dune-chanter/any-color"
 
@@ -42,8 +47,9 @@ func init() {
 		Grants:          []effects.AbilityGrant{effects.AnyColorManaGrant(duneChanterGrant)},
 		Static: []game.StaticAbility{
 			{
-				Layer: game.Layer4Type,
-				Label: "Lands you control are Deserts in addition to their other types.",
+				Layer:        game.Layer4Type,
+				SubtypesOnly: true,
+				Label:        "Lands you control are Deserts in addition to their other types.",
 				AppliesTo: func(target *game.Card, _ *game.Game, source *game.Card) bool {
 					return target.IsLand() && target.Controller == source.Controller
 				},
@@ -51,6 +57,7 @@ func init() {
 			},
 			{
 				Layer:        game.Layer4Type,
+				SubtypesOnly: true,
 				Label:        "Land cards you own that aren't on the battlefield are Deserts in addition to their other types.",
 				AffectsZones: effects.CardsOffTheBattlefield(),
 				AppliesTo: func(target *game.Card, _ *game.Game, source *game.Card) bool {
