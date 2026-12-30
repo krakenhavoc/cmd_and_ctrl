@@ -42,7 +42,7 @@ func ptAddOnlyAccess(a *triggerAccess) bool {
 	adds := false
 	for _, s := range a.steps {
 		switch {
-		case pumpOnlySteps[s.Kind]:
+		case pumpOnlyStep(s):
 			adds = true
 		case ptAddSteps[s.Kind]:
 			if s.Counter != CounterPlusOne || s.N <= 0 {

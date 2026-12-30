@@ -11223,3 +11223,50 @@ A negative value still declares nothing, as for every pump step: it can kill. `e
   `AttackingCreaturesGetUntilEOT`.
 
 **Back-out.** Putting the `BoostUntilEOT` back on the six rows brings the prompts back.
+
+## Amendment 2026-12-30 (hundred and forty-third) — Ukkima's leave trigger and Jyoti's land-creature pump (#9903) · Accepted · S75
+
+The bot291 lane's precon games (#9903) asked "The game can't yet compare X's trigger with the others" for two closures
+whose batch couldn't change with the order: Ukkima, Stalking Shadow's leave trigger beside Skullclamp's draw and Mari's
+exiles (seeds 91000 t13, 92303 t11), and Jyoti, Moag Ancient's beginning-of-combat pump beside Desert Warfare's Sand
+Warriors (91204 t10).
+
+- **Ukkima** ("When Ukkima leaves the battlefield, it deals X damage to target player and you gain X life, where X is its
+  power"). `AmountFromDepartedSourcePower` (#8684's reading of Heartfire Hero) now sizes a
+  `FootprintDamageTargetPlayer` and a `FootprintGainLife` step too: X is the power the source left with (CR 608.2h), read
+  by `footprintDepartedSourcePowerLocked`, so nothing in the batch can change it, and the step is refused as before when
+  the triggering object isn't the source, the record is missing, damage is replaced on the board or X isn't above zero.
+  `effects.ItLeftDealsItsPowerToTargetPlayerAndYouGainThatMuch` declares both. A step with the flag is never folded
+  into a token's maker (`foldableTokenEntryStep`).
+- **Jyoti** ("land creatures you control get +X/+X until end of turn, where X is Jyoti's power"). A new
+  `FootprintStep.LandCreatures` narrows `FootprintPumpEachCreature` (the hundred and forty-second amendment) to the land
+  creatures: every land and creature the controller controls is read (an item that animates a land, or makes a creature
+  a land, writes it), every creature of theirs is declared pumped, which can only ask more, and the set that can grow is
+  a land entering (`landSetReads`). `AmountFromSourcePower` on the step reads the source's power through the layers
+  (`footprintSourcePowerLocked`) and refuses a power that isn't above zero, which could lower a toughness. Such a pump
+  reads the power another pump of the source changes, so it is no `pumpOnlyStep`: `pumpsCommuteOn`, `ptAddOnlyAccess`
+  and `pumpsAndConditionsOnly` don't read it as a constant pump. `effects.LandCreaturesYouControlGetSourcePowerUntilEOT`
+  declares it.
+
+### What still asks
+
+- Jyoti beside a counter or pump on itself (Zimone's counter), beside a land entering, and beside Aurora Shifter's copy,
+  which can make the Shifter a land creature and is itself undescribed.
+- **Dragon Tempest** and **Floriferous Vinewall** stay closures. Dragon Tempest's damage is dealt by the entering Dragon,
+  not the item's source, and its X counts Dragons you control; beside its own haste grant to that Dragon, the grant's
+  write of the dealer ties with the damage read, so it needs a subject-dealer damage step with a subtype count and
+  `damageSourceSpared` widened to a subject dealer. Vinewall's take is a keyed `TakeFromLibraryToHand` (a land only, "you
+  may", the rest to the bottom in a random order) that reveals what it takes, which `FootprintDigToHand` doesn't emit.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_ukkima_9903_test.go`: Ukkima, grown by three counters, dies beside Pitiless
+  Plunderer's Treasure and doesn't ask (on develop it asked "can't yet compare Ukkima's trigger"); the opponent takes X
+  and I gain X.
+- `effects/tests/to/trigger_independence_jyoti_9903_test.go`: Jyoti beside Goblin Rabblemaster's Goblin doesn't ask (on
+  develop it asked), and the Forest Dryad gets +4/+4; beside Zimone's counter on Jyoti it still asks, not as undescribed.
+- `game/pump_only_step_9903_test.go`: a pump sized by its source's power is no pump-only step.
+- `effects/tests/ex/footprint_conformance_test.go`: `ItLeftDealsItsPowerToTargetPlayerAndYouGainThatMuch` and
+  `LandCreaturesYouControlGetSourcePowerUntilEOT`.
+
+**Back-out.** Putting the closures back on Ukkima and Jyoti brings the prompts back.

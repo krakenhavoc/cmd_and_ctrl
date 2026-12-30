@@ -1081,7 +1081,10 @@ type FootprintStep struct {
 	// AmountFromDepartedSourcePower marks such a step whose amount is the
 	// power its source had as it left the battlefield, the triggering
 	// object's last-known power (Heartfire Hero's "When this creature
-	// dies, it deals damage equal to its power to each opponent", #8684),
+	// dies, it deals damage equal to its power to each opponent", #8684;
+	// on a FootprintDamageTargetPlayer and a FootprintGainLife step,
+	// Ukkima, Stalking Shadow's "X damage to target player and you gain X
+	// life", #9903),
 	// and SubjectDealsByPower one whose damage is dealt by the trigger's
 	// subject, equal to that creature's power (Champion of the Path's
 	// "it deals damage equal to its power to each opponent", #8684).
@@ -1211,6 +1214,13 @@ type FootprintStep struct {
 	// creatures get +1/+1", Iroh, Firebending Instructor, #8852): there a
 	// token created attacking joins it (addAttackerSetReadLocked).
 	Attacking bool
+	// LandCreatures narrows a FootprintPumpEachCreature step to the land
+	// creatures the item's controller controls ("land creatures you
+	// control get +X/+X", Jyoti, Moag Ancient, #9903): the set that can
+	// grow is a land entering (landSetReads), and every land and creature
+	// of theirs is read, since an item that animates a land or makes a
+	// creature a land writes it.
+	LandCreatures bool
 	// AmountFromCastCount marks a FootprintCreateToken step whose count
 	// is the number of spells the item's controller has cast this turn,
 	// read as it resolves (Murmuration, #8461). No described step casts a
@@ -2992,13 +3002,20 @@ var pumpOnlySteps = map[FootprintKind]bool{
 	FootprintPumpSource: true, FootprintPumpObject: true, FootprintPumpOtherAttackers: true, FootprintPumpTargets: true, FootprintPumpEachCreature: true,
 }
 
-// pumpOnlyAccess reports an item whose every step is a pumpOnlySteps step.
+// pumpOnlyStep reports a pumpOnlySteps step whose amount is a constant. A
+// pump sized by its source's power (Jyoti, Moag Ancient, #9903) reads the
+// power another pump of the source changes, so it isn't one.
+func pumpOnlyStep(s FootprintStep) bool {
+	return pumpOnlySteps[s.Kind] && !s.AmountFromSourcePower
+}
+
+// pumpOnlyAccess reports an item whose every step is a pumpOnlyStep.
 func pumpOnlyAccess(a *triggerAccess) bool {
 	if len(a.steps) == 0 || a.rules || len(a.countersOn) > 0 {
 		return false
 	}
 	for _, s := range a.steps {
-		if !pumpOnlySteps[s.Kind] {
+		if !pumpOnlyStep(s) {
 			return false
 		}
 	}
@@ -4426,6 +4443,15 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 	}
 	switch s.Kind {
 	case FootprintGainLife:
+		if s.AmountFromDepartedSourcePower {
+			// "and you gain X life", X the departed source's power
+			// (Ukkima, Stalking Shadow, #9903): frozen as it left.
+			n, ok := g.footprintDepartedSourcePowerLocked(t)
+			if !ok {
+				return false
+			}
+			s.N = n
+		}
 		if s.AmountFromSubject {
 			a.ownReads = true
 			if t.Trigger == nil || t.Trigger.Object == nil {
@@ -4807,6 +4833,16 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		a.graveyardFeed = true
 		a.emit(EventDiscardCard, EventZoneMove)
 	case FootprintDamageTargetPlayer:
+		if s.AmountFromDepartedSourcePower {
+			// Ukkima, Stalking Shadow's "it deals X damage to target
+			// player, where X is its power" (#9903): the power it left
+			// with, which nothing in the batch can change.
+			n, ok := g.footprintDepartedSourcePowerLocked(t)
+			if !ok {
+				return false
+			}
+			s.N = n
+		}
 		return g.addTargetDamageLocked(a, t, s.N, targets)
 	case FootprintPumpTargets, FootprintUntapTargets, FootprintTapOrUntapTargets, FootprintAlterTargets:
 		return g.addTargetsLocked(a, s, targets)
@@ -8657,7 +8693,7 @@ func staticsBesidesUnattachedPumps(src Card, statics []StaticAbility) []StaticAb
 // same thing resolved against the maker's item: one about its controller
 // alone.
 func foldableTokenEntryStep(s FootprintStep) bool {
-	if s.AmountFromItem || s.AmountFromEvent || s.AmountFromSubject || s.AmountFromDefendersYouControl || s.AmountFromBoard || s.AmountFromSourcePower || s.AmountFromCast != "" || s.TokenSizeFromCast != "" || len(s.Options) > 0 {
+	if s.AmountFromItem || s.AmountFromEvent || s.AmountFromSubject || s.AmountFromDefendersYouControl || s.AmountFromBoard || s.AmountFromSourcePower || s.AmountFromDepartedSourcePower || s.AmountFromCast != "" || s.TokenSizeFromCast != "" || len(s.Options) > 0 {
 		return false
 	}
 	switch s.Kind {

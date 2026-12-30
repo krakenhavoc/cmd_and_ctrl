@@ -72,3 +72,43 @@ func (TheSubjectDealsDamageEqualToItsPowerToEachOpponent) Apply(ctx *Context) er
 func (TheSubjectDealsDamageEqualToItsPowerToEachOpponent) Footprint() (game.FootprintStep, bool) {
 	return game.FootprintStep{Kind: game.FootprintDamageEachOpponent, SubjectDealsByPower: true}, true
 }
+
+// ItLeftDealsItsPowerToTargetPlayerAndYouGainThatMuch is "When this
+// creature leaves the battlefield, it deals X damage to target player and
+// you gain X life, where X is its power" (Ukkima, Stalking Shadow, #9903):
+// X is the power the source had as it last existed on the battlefield (CR
+// 608.2h), the damage is dealt by that object, and with no legal player
+// target, or X of zero or less, nothing happens.
+//
+// Its footprint is game.FootprintDamageTargetPlayer then
+// game.FootprintGainLife, both with AmountFromDepartedSourcePower: the
+// power is frozen, so nothing another item does can change it. The row
+// needs a player target clause.
+type ItLeftDealsItsPowerToTargetPlayerAndYouGainThatMuch struct{}
+
+func (ItLeftDealsItsPowerToTargetPlayerAndYouGainThatMuch) Apply(ctx *Context) error {
+	player, ok := FirstLegalPlayerTarget(ctx)
+	if !ok {
+		return nil
+	}
+	info, ok := ctx.SourcePermanent()
+	if !ok || info.Power <= 0 {
+		return nil
+	}
+	x := info.Power
+	d := DealDamage{Source: ctx.Source(), Target: player, Amount: x}
+	if ref, hasRef := ctx.SourceRef(); hasRef {
+		d = DealDamage{SourceObject: &ref, Target: player, Amount: x}
+	}
+	if err := d.Apply(ctx); err != nil {
+		return err
+	}
+	return GainLife{Amount: x}.Apply(ctx)
+}
+
+func (ItLeftDealsItsPowerToTargetPlayerAndYouGainThatMuch) footprints() ([]game.FootprintStep, bool) {
+	return []game.FootprintStep{
+		{Kind: game.FootprintDamageTargetPlayer, AmountFromDepartedSourcePower: true},
+		{Kind: game.FootprintGainLife, AmountFromDepartedSourcePower: true},
+	}, true
+}
