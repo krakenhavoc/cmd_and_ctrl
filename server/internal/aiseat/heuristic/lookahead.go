@@ -63,6 +63,7 @@ func LookaheadConfig() Config {
 	c.LookaheadChannels = true
 	c.LookaheadKeepPrices = true
 	c.LookaheadChannelsOffset = true
+	c.LookaheadKeepsCommander = true
 	return c
 }
 
@@ -412,16 +413,18 @@ func (p *Policy) lookaheadPrices(ctx context.Context, st *state, moves []legal.M
 			out = map[int]float64{}
 		}
 	}
-	for i, d := range p.lookaheadSurvival(st, cands) {
+	survival := p.lookaheadSurvival(st, cands)
+	for i, d := range survival {
 		out[i] += d
 	}
 	if p.cfg.LookaheadKeepPrices {
 		// A flash cast held for an opponent's turn keeps its own price
 		// and lends it to no other cast: the pass it becomes is
-		// compared against that price (flashToEndStep).
+		// compared against that price (flashToEndStep). So does the
+		// bot's own commander (lookahead_commander.go, #10180).
 		var free []lookCand
 		for _, c := range cands {
-			if p.planHoldsFlash(st, c.move) {
+			if p.planHoldsFlash(st, c.move) || p.lookaheadKeepsCommander(st, c.move, survival, c.index) {
 				delete(out, c.index)
 				continue
 			}

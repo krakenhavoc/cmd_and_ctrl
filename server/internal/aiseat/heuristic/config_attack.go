@@ -250,6 +250,15 @@ type AttackConfig struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-attackerpick`.
 	BestPickInCombat bool
+	// BestPickKeepsResponse extends BestPickInCombat to a pick released
+	// because an opponent's stack item targets it (stack_hold.go): the card
+	// leaves it for its best held pick, which no such item targets, only
+	// past InCombatPickRatio of its price, since what the response stops
+	// is not priced (response_pick.go, #9038). Off, Path to Exile let go at Body of
+	// Knowledge in answer to the fight that kills the bot's Angelic
+	// Aberration went at another seat's 2/4. On in DefaultConfig; off in
+	// BaselineConfig.
+	BestPickKeepsResponse bool
 	// HoldThroughChip keeps held instant removal through an attack at the
 	// bot that costs it no more than PassThreshold on the life curve
 	// (hold_chip_attack.go, #7608). Off, any attacker at the bot lets the
@@ -261,6 +270,13 @@ type AttackConfig struct {
 	// Off, the bar is PassThreshold. On in DefaultConfig; off in
 	// BaselineConfig.
 	ChipBarHeldGap bool
+	// ChipSkipsNonHitRows leaves out of HoldThroughChip's "may fire on a
+	// hit" the triggered rows that cannot: an enters row, an enrage
+	// (damaged_payoff) row, and an Equipment row whose host_trigger is
+	// another event (hold_chip_attack.go, #9030). Off, a lone 1/3 Aftermath
+	// Analyst, whose only trigger is its enters mill, is no chip attack. On
+	// in DefaultConfig; off in BaselineConfig.
+	ChipSkipsNonHitRows bool
 	// BestPickBlockers extends BestPickInCombat to a pick released
 	// because it blocks one of the bot's attackers: the blocker is priced
 	// with what removing it saves this combat (the attacker it would
@@ -1393,10 +1409,14 @@ func attackDefaults(c *AttackConfig) {
 	c.KeepBestPick = true
 	// #6767: an attacker's release is weighed against the best pick.
 	c.BestPickInCombat = true
+	// #9038: and a response's, at the ratio.
+	c.BestPickKeepsResponse = true
 	// #7608: a 1/1's attack at 40 life lets no held removal go.
 	c.HoldThroughChip = true
 	// #9955: and a hit worth less than the card's better held pick is too.
 	c.ChipBarHeldGap = true
+	// #9030: an enters trigger is no hit trigger.
+	c.ChipSkipsNonHitRows = true
 	// #6767: so is a blocker's.
 	c.BestPickBlockers = true
 	// #8935: and a blocker whose removal saves nothing needs no ratio.
@@ -1778,8 +1798,10 @@ func attackBaseline(c *AttackConfig) {
 	c.PriceAttackPings = false
 	c.KeepBestPick = false
 	c.BestPickInCombat = false
+	c.BestPickKeepsResponse = false
 	c.HoldThroughChip = false
 	c.ChipBarHeldGap = false
+	c.ChipSkipsNonHitRows = false
 	c.BestPickBlockers = false
 	c.BestPickIdleBlocker = false
 	c.BestPickTakesChipHold = false

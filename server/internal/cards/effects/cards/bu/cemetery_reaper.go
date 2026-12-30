@@ -31,8 +31,14 @@ func init() {
 			effects.TribalAnthem(effects.TribeFilter{Tribes: []string{"Zombie"}, Others: true, YoursOnly: true}, 1, 1),
 		},
 		Activated: []effects.ActivatedAbility{{
-			Label:   "{2}{B}, {T}: Exile target creature card from a graveyard. Create a 2/2 black Zombie",
-			Purpose: game.Purpose{Answers: game.AnswerGraveyard | game.AnswerMakesBlocker},
+			Label: "{2}{B}, {T}: Exile target creature card from a graveyard. Create a 2/2 black Zombie",
+			// #10177: the Zombie is declared with its printed body, as
+			// Necrogenesis declares its Saproling. Undeclared, the row was
+			// priced at the flat activation price and never made one.
+			Purpose: game.Purpose{
+				Answers: game.AnswerGraveyard | game.AnswerMakesBlocker,
+				Tokens:  1, CreatureTokens: 1, CreatureTokenPower: 2, CreatureTokenToughness: 2,
+			},
 			Cost:    effects.Plus(effects.ManaCost("{2}{B}"), effects.TapCost()),
 			Targets: effects.TargetCreatureInAnyGraveyard(),
 			Effect: func(g *game.Game, item *game.StackItem) error {

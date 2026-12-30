@@ -1,0 +1,2 @@
+date,tool,rev,table,seats,games,estimate,note
+2026-12-29T21:30:47Z,strength,feat/bot-r11-bot340-2@a76bde7918ef,"mono-black-aristocrats,orzhov-aristocrats,lcc-blood-rites,dsc-death-toll;dsc-death-toll,orzhov-aristocrats,mono-black-aristocrats,blc-peace-offering",4,64,0,heuristic vs heuristic-without:DiesTokensCredit

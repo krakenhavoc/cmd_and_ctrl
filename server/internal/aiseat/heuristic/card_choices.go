@@ -250,18 +250,20 @@ func (st *state) nonlandKeepValue(cfg Config, c *protocol.CardView) float64 {
 // `without` (if any) taken out of the hand.
 func (st *state) spellKeepValue(cfg Config, c *protocol.CardView, sources int, without string) float64 {
 	var v float64
+	// #8822 (split_keep_price.go): a split card is priced as its soonest half.
+	pc := st.splitKeepCard(cfg, c, sources, without)
 	switch {
 	case isCreature(c) || isPermanentSpell(c):
 		v = st.keptPermanentValue(cfg, c) // #7615 (discard_board.go)
 	default:
-		v = cfg.DiscardSpellPerMana * float64(manaValue(c.ManaCost, 0))
+		v = cfg.DiscardSpellPerMana * float64(manaValue(pc.ManaCost, 0))
 		// #8456 (discard_tutor.go): a tutor keeps the card it would find.
 		v = max(v, st.tutorKeep(cfg, c))
 	}
 	// #6924 (passing_damage.go): an answer to the Alexios the bot holds
 	// is worth the damage Alexios will deal it.
 	v = max(v, st.passingAnswerKeep(cfg, c))
-	if short := st.manaShort(cfg, c, sources, without); short > 0 {
+	if short := st.manaShort(cfg, pc, sources, without); short > 0 {
 		v *= math.Pow(cfg.DistanceDiscount, float64(short))
 	}
 	return v * st.deadWipeShare(cfg, c)

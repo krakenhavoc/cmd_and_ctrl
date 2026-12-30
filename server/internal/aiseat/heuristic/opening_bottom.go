@@ -261,7 +261,9 @@ func (p *Policy) openingKeepValue(st *state, lands, spells []*protocol.CardView)
 		kv := st.handKeepValue(cfg, c)
 		// handKeepValue counts every land in hand as a future drop;
 		// the bottomed ones are not.
-		if extra := keptShort(st, c, lands, sources) - st.manaShort(cfg, c, sources, ""); extra > 0 && cfg.DiscardByDistance && !enough {
+		// #8822 (split_keep_price.go): both sides read the soonest half.
+		pc := st.splitKeepCard(cfg, c, sources, "")
+		if extra := keptShortHalves(cfg, st, c, lands, sources) - st.manaShort(cfg, pc, sources, ""); extra > 0 && cfg.DiscardByDistance && !enough {
 			kv *= math.Pow(cfg.DistanceDiscount, float64(extra))
 		} else if enough && cfg.DiscardByDistance && cfg.OpeningBottomKeepsColours {
 			// #9506: the lands are enough, but not of every colour.

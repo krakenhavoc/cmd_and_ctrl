@@ -350,6 +350,13 @@ type HandConfig struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-without:CleanupKeepsDangerAnswer`.
 	CleanupKeepsDangerAnswer bool
+	// DiscardKeepsLiveRemoval keeps, at a discard, a lasting removal
+	// spell the bot can cast now at a live target above every nonland
+	// card in hand three or more mana short (discard_far_removal.go,
+	// #9965). On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:DiscardKeepsLiveRemoval`, which price it by its
+	// mana value alone, as before.
+	DiscardKeepsLiveRemoval bool
 	// LeftoverDiscardCasts lets a cast whose only cost besides mana is a
 	// discard take LeftoverThreshold in a leftover window (ADR 0126 §5)
 	// when DiscardCostByCard already charges the discarded card in its
@@ -563,6 +570,13 @@ type HandConfig struct {
 	// the bottom pick's no-play cost. Off reads the joined cost, as
 	// before; the arena's `heuristic-without:KeepReadsSplitHalves`.
 	KeepReadsSplitHalves bool
+	// KeepPricesSplitHalves prices a split card in hand as the half the
+	// hand casts soonest (split_keep_price.go, #8822): handKeepValue's
+	// per-mana price and its distance discount, and the opening bottom
+	// pick's keptShort, read that half's cost and not the joined one
+	// (CR 709.4b). Off prices the joined cost, as before; the arena's
+	// `heuristic-without:KeepPricesSplitHalves`.
+	KeepPricesSplitHalves bool
 	// KeepReadsFetchTypes reads a fetch land in an opening hand whose
 	// land-search row names basic land types as those types' colours
 	// only (mulligan_fetch_types.go, #9935): Polluted Delta is blue or
@@ -729,6 +743,7 @@ func handDefaults(c *HandConfig) {
 	c.CleanupPriceOnce = true
 	// #10021: and an answer it needs before its next turn.
 	c.CleanupKeepsDangerAnswer = true
+	c.DiscardKeepsLiveRemoval = true
 	// #6756.
 	c.LeftoverDiscardCasts = true
 	c.LeftoverSpareRockCasts = true
@@ -777,6 +792,7 @@ func handDefaults(c *HandConfig) {
 	c.KeepCountsFilterLands = true
 	// #8811: a split card is castable by a half.
 	c.KeepReadsSplitHalves = true
+	c.KeepPricesSplitHalves = true
 	// #9935: Polluted Delta is an Island or a Swamp, not any colour.
 	c.KeepReadsFetchTypes = true
 	c.MulliganNoLandTo = 5
@@ -852,6 +868,7 @@ func handBaseline(c *HandConfig) {
 	c.CleanupKeepsAnswer = false
 	c.CleanupPriceOnce = false
 	c.CleanupKeepsDangerAnswer = false
+	c.DiscardKeepsLiveRemoval = false
 	c.LeftoverDiscardCasts = false
 	c.LeftoverSpareRockCasts = false
 	c.OrderDiscards = false

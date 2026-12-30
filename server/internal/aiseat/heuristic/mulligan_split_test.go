@@ -98,7 +98,8 @@ func TestOpeningBottomKeepsTheRoomItsLandsCast(t *testing.T) {
 	}
 	cfg := heuristic.DefaultConfig()
 	cfg.KeepReadsSplitHalves = false
+	cfg.KeepPricesSplitHalves = false // #8822 prices the door too
 	if got := chose(t, in, decide(t, heuristic.NewWithConfig(cfg), in)); got != "bottom Polluted Cistern // Dim Oubliette" {
-		t.Fatalf("with KeepReadsSplitHalves off chose %q; the Room read as a seven-drop and went to the bottom, as before", got)
+		t.Fatalf("with KeepReadsSplitHalves and KeepPricesSplitHalves off chose %q; the Room read as a seven-drop and went to the bottom, as before", got)
 	}
 }
