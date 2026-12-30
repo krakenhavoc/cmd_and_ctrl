@@ -167,8 +167,14 @@ func newRefundWalk(cands []*planCandidate, seq []int) *refundWalk {
 // untaps lands is paid from the pool and the lands alone when they can
 // (landRefund.landsPay).
 func (w *refundWalk) pay(units []manaUnit, c *planCandidate, later []manaUnit) ([]manaUnit, bool) {
+	return w.payKeeping(units, c, later, nil)
+}
+
+// payKeeping is pay with keep, the held cards' symbols the auto-tapper
+// keeps payable (payManaKeeping).
+func (w *refundWalk) payKeeping(units []manaUnit, c *planCandidate, later, keep []manaUnit) ([]manaUnit, bool) {
 	if w == nil {
-		return payMana(units, c.cost, later)
+		return payManaKeeping(units, c.cost, later, keep)
 	}
 	if c.refund != nil && c.refund.landsPay {
 		var from, kept []manaUnit
@@ -179,14 +185,14 @@ func (w *refundWalk) pay(units []manaUnit, c *planCandidate, later []manaUnit) (
 				kept = append(kept, u)
 			}
 		}
-		if left, ok := w.payNoting(from, c.cost, later); ok {
+		if left, ok := w.payNoting(from, c.cost, later, keep); ok {
 			return append(left, kept...), true
 		}
 	}
-	return w.payNoting(units, c.cost, later)
+	return w.payNoting(units, c.cost, later, keep)
 }
 
-func (w *refundWalk) payNoting(units []manaUnit, cost manaCost, later []manaUnit) ([]manaUnit, bool) {
+func (w *refundWalk) payNoting(units []manaUnit, cost manaCost, later, keep []manaUnit) ([]manaUnit, bool) {
 	var lands []manaUnit
 	for _, u := range units {
 		if u&manaOfLand != 0 {
@@ -194,7 +200,7 @@ func (w *refundWalk) payNoting(units []manaUnit, cost manaCost, later []manaUnit
 		}
 	}
 	others := len(units) - len(lands)
-	left, ok := payMana(units, cost, later)
+	left, ok := payManaKeeping(units, cost, later, keep)
 	if !ok {
 		return left, false
 	}

@@ -200,6 +200,8 @@ func (p *Policy) holdUp(ctx context.Context, st *state, moves []legal.Move, d ai
 			continue
 		}
 		hc := &planCandidate{index: -1, card: anchor.card, value: h, cost: anchor.cost, instant: true, annotated: true, class: 3, baseClass: 3}
+		// #10205 (hold_keep_colours.go): the auto-tapper keeps its colours.
+		hc.keepsColours = p.cfg.HoldKeepsHeldColours
 		if p.holdLineLeaves(lineBase, lineCands, hc) {
 			// The decision keeps this hold's mana open already. judged146
 			// (removal_over_line.go): unless it strands held removal
