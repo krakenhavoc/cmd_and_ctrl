@@ -116,3 +116,17 @@ paper, but in games it costs nothing that the measurement can see.
 48, 64.6% (CI 50.4–76.6), Elo +104 (+3 to +206)**. The same policy won both
 seatings in 9 deals (current 8, pin 1), and 15 split. Both switches are off,
 so this is develop's own figure.
+
+## 4. Re-measured on develop `5f8c1580b` (roll-up 180, bot363)
+
+After the rebase, each switch against today's heuristic, `boteval strength
+--tables curated --seeds 4` (24 games each, lockstep, rotated, the same deals
+for both):
+
+| current | baseline | wins | share (95% CI) | pairs: same policy won both / split |
+|---|---|---:|---|---|
+| `heuristic-with:BlockTrickSeen` | `heuristic` | 12 / 24 | 50.0% (31.4–68.6%) | 0 / 12 |
+| `heuristic-with:AuraRemovalRisk` | `heuristic` | 12 / 24 | 50.0% (31.4–68.6%) | 0 / 12 |
+
+Still neutral, so both stay off. With them off the branch plays move for move
+as develop, so its suite and pin figures are develop's.
