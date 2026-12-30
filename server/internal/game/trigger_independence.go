@@ -1560,6 +1560,9 @@ type triggerAccess struct {
 	// grantsTypes is set when the item gives a permanent a subtype
 	// (FootprintGrantTargets), which a count of a creature type can see.
 	grantsTypes bool
+	// islandBounce is set by a FootprintBounceOpponentsCreaturesByIslands
+	// step (island_bounce_footprint_8616.go).
+	islandBounce bool
 	// counterSetReads is set when a FootprintProliferate step chooses
 	// among every permanent and player with counters as it resolves
 	// (#8464): another item that puts a counter anywhere, puts a
@@ -2843,6 +2846,9 @@ func (g *Game) accessesConflictLocked(a, b *triggerAccess, eliminable map[uuid.U
 	if w := g.speedConflictLocked(a, b); w.reason != "" {
 		return w
 	}
+	if w := g.islandBounceConflictLocked(a, b, eliminable); w.reason != "" {
+		return w
+	}
 	if a.pumpRules && (b.charReads || b.traitReads || b.boardReads) {
 		return triggerOrderWhy{reason: TriggerOrderReasonRules, card: g.whyCardNameLocked(a.source)}
 	}
@@ -3853,8 +3859,8 @@ func (a *triggerAccess) reveals() bool {
 // optional item's batch asking until it is classified here.
 func footprintReveals(steps []FootprintStep) bool {
 	for _, s := range steps {
-		if upkeepRowKind(s.Kind) || keywordUpkeepKind(s.Kind) || diesMoveKind(s.Kind) || suspectGoadKind(s.Kind) || s.Kind == FootprintWarpExile {
-			// #9494, #9493, #8743; and a face-up permanent's exile, which shows
+		if upkeepRowKind(s.Kind) || keywordUpkeepKind(s.Kind) || diesMoveKind(s.Kind) || suspectGoadKind(s.Kind) || islandBounceKind(s.Kind) || s.Kind == FootprintWarpExile {
+			// #9494, #9493, #8743, #8616; and a face-up permanent's exile, which shows
 			// nothing hidden and leaves nothing to a player (#9122).
 			continue
 		}
@@ -3926,8 +3932,8 @@ func footprintPaysEnergy(steps []FootprintStep) bool {
 // counts.
 func footprintDecides(steps []FootprintStep) bool {
 	for _, s := range steps {
-		if upkeepRowKind(s.Kind) || keywordUpkeepKind(s.Kind) || diesMoveKind(s.Kind) || suspectGoadKind(s.Kind) || s.Kind == FootprintWarpExile {
-			// #9494, #9493, #8743; and a face-up permanent's exile, which shows
+		if upkeepRowKind(s.Kind) || keywordUpkeepKind(s.Kind) || diesMoveKind(s.Kind) || suspectGoadKind(s.Kind) || islandBounceKind(s.Kind) || s.Kind == FootprintWarpExile {
+			// #9494, #9493, #8743, #8616; and a face-up permanent's exile, which shows
 			// nothing hidden and leaves nothing to a player (#9122).
 			continue
 		}
@@ -4408,6 +4414,9 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 	}
 	if upkeepRowKind(s.Kind) {
 		return g.addUpkeepRowStepLocked(a, t, s)
+	}
+	if islandBounceKind(s.Kind) {
+		return g.addIslandBounceLocked(a, t)
 	}
 	if keywordUpkeepKind(s.Kind) {
 		return g.addKeywordUpkeepStepLocked(a, t, s)
@@ -8656,7 +8665,8 @@ func foldableTokenEntryStep(s FootprintStep) bool {
 	}
 	switch s.Kind {
 	case FootprintCreateToken, FootprintInvestigate, FootprintDraw, FootprintGainLife,
-		FootprintScry, FootprintSurveil, FootprintMill, FootprintEnergy, FootprintPlayerCounter:
+		FootprintScry, FootprintSurveil, FootprintMill, FootprintEnergy, FootprintPlayerCounter,
+		FootprintBounceOpponentsCreaturesByIslands:
 		return true
 	}
 	return false
