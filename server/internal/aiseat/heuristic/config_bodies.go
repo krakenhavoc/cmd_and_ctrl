@@ -178,6 +178,13 @@ type BodyConfig struct {
 	// equip and the move rule could pick different hosts, and the bot paid
 	// the equip twice in one main phase.
 	FirstEquipAtRest bool
+	// AttachRestOnce prices a first equip's hosts once a state for each
+	// Equipment row, not once for each equip move that asks
+	// (attach_rest_memo.go, perf8). It changes no decision, only how long
+	// one takes: n hosts cost n² host prices. Off (BaselineConfig and
+	// `heuristic-without:AttachRestOnce`) every equip move prices every
+	// host again.
+	AttachRestOnce bool
 	// FirstEquipCountsTheMove credits a first equip onto a host the move
 	// rule would take the Equipment off again with no more than what it adds
 	// on the host it moves to, less the second equip (attach_host.go,
@@ -1110,6 +1117,8 @@ func bodyDefaults(c *BodyConfig) {
 	c.PriceReconfigure = true
 	// #7864: a first equip onto a host the move rule leaves it on.
 	c.FirstEquipAtRest = true
+	// perf8: and its hosts once a state.
+	c.AttachRestOnce = true
 	c.FirstEquipCountsTheMove = true
 	// #7205: an attachment's host by what its grant adds there.
 	c.PriceAttachHosts = true
@@ -1381,6 +1390,7 @@ func bodyBaseline(c *BodyConfig) {
 	c.PriceTemporaryEffects = false
 	c.PriceReconfigure = false
 	c.FirstEquipAtRest = false
+	c.AttachRestOnce = false
 	c.FirstEquipCountsTheMove = false
 	// #7205: the first equip was flat on every host.
 	c.PriceAttachHosts = false

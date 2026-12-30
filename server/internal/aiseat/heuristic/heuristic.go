@@ -534,6 +534,9 @@ type state struct {
 	// cleanupPrices is the cleanup discard's price of each card in hand
 	// (#9914, cleanup_price_memo.go).
 	cleanupPrices *cleanupPriceMemo
+	// attachRests is firstEquipShortfall's host tables (perf8,
+	// attach_rest_memo.go).
+	attachRests *attachRestMemo
 	// oneDrawSwings is oneDrawLethalFloor's swing with nothing gone, by
 	// seat (data159, one_draw_swing_memo.go).
 	oneDrawSwings *oneDrawSwingMemo
