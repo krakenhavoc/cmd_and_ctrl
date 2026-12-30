@@ -663,7 +663,9 @@ func (p *Policy) decideAttackAny(st *state, moves []legal.Move) (aiseat.Decision
 		}
 		// #8699: an attack trigger whose copy deals damage as it enters is
 		// priced against its keepValue instead (attack_copy_entry.go).
-		if keepHome > 0 && bodies <= keepHome && !hasKeyword(atk, "vigilance") && !push[ap.Target] && p.copyEntryValue(st, atk) <= 0 {
+		// #8300: or an attacker a free attack trigger untaps
+		// (attack_untap_trigger.go).
+		if keepHome > 0 && bodies <= keepHome && !hasKeyword(atk, "vigilance") && !push[ap.Target] && p.copyEntryValue(st, atk) <= 0 && !p.untapsAsItAttacks(st, atk) {
 			continue
 		}
 		declared, declaredPower := declaredAgainst(st, ap.Target, p.cfg.FocusNeedsValue)

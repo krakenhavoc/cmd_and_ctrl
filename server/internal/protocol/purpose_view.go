@@ -754,7 +754,9 @@ type PurposeView struct {
 	// it: #8300, Aggravated Assault) or "each_combat" (the creatures that
 	// attacked this turn, untapped at each combat this turn: #8300, Full
 	// Throttle) or "one_target" (the one creature it untaps and the
-	// untapped ones: #8300, Seize the Day).
+	// untapped ones: #8300, Seize the Day) or "attacking" (the creatures
+	// attacking as a free attack trigger resolves, untapped by it: #8300,
+	// Karlach, Fury of Avernus).
 	ExtraCombatAttackers string `json:"extra_combat_attackers,omitempty"`
 	// ExtraTurns is the extra turns its controller takes after this one
 	// (CR 500.7, ADR 0188 Decision 10).
