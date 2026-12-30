@@ -26,7 +26,10 @@ func init() {
 		Name:         "Archmage Emeritus",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Magecraft("Archmage Emeritus — draw a card (magecraft)", effects.Do(effects.DrawCards{N: 1})),
+			// #10226: the row declares its draw, so the bot counts it against
+			// its library before each instant or sorcery it casts.
+			effects.TriggerWithPurpose(effects.Magecraft("Archmage Emeritus — draw a card (magecraft)", effects.Do(effects.DrawCards{N: 1})),
+				game.Purpose{Fires: game.FiresYouCast, CastSpells: game.CastPayoffInstantOrSorcery, Draws: 1}),
 		},
 	})
 }

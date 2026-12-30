@@ -840,6 +840,11 @@ type PurposeView struct {
 	// card of a permanent that doubles them (#6610): Veyran, Voice of
 	// Duality 1.
 	InstantSorceryExtraTriggers int `json:"instant_sorcery_extra_triggers,omitempty"`
+	// WizardExtraTriggers is how many additional times a triggered
+	// ability of a Shaman or of another Wizard its controller controls
+	// triggers, on the card of a permanent that doubles them (#10226):
+	// Harmonic Prodigy 1.
+	WizardExtraTriggers int `json:"wizard_extra_triggers,omitempty"`
 	// DeathExtraTriggers is how many additional times a triggered
 	// ability of a permanent its controller controls triggers when a
 	// creature dying causes it to, on the card of a permanent that
@@ -2402,6 +2407,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		LandfallExtraTriggers:       p.LandfallExtraTriggers,
 		UntapsTappedEntries:         string(p.UntapsTappedEntries),
 		InstantSorceryExtraTriggers: p.InstantSorceryExtraTriggers,
+		WizardExtraTriggers:         p.WizardExtraTriggers,
 		DeathExtraTriggers:          p.DeathExtraTriggers,
 		ControlPassesEachUpkeep:     p.ControlPassesEachUpkeep,
 		LoseLifeEachOpponent:        p.LoseLifeEachOpponent,

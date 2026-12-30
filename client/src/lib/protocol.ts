@@ -5985,6 +5985,9 @@ export interface PurposeView {
   // Duality), how many additional times each trigger of its controller's
   // permanents fires when an instant or sorcery cast causes it to.
   instant_sorcery_extra_triggers?: number;
+  // #10226: on the card of Harmonic Prodigy, how many additional times a
+  // trigger of a Shaman or another Wizard its controller controls fires.
+  wizard_extra_triggers?: number;
   // #6610: on the card of a death-trigger doubler (Teysa Karlov), how
   // many additional times each trigger of its controller's permanents
   // fires when a creature dying causes it to.

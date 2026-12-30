@@ -46,6 +46,9 @@ func init() {
 		Name:            "Harmonic Prodigy",
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{game.KeywordProwess},
+		// #10226: the heuristic reads the doubler, so it counts the draws
+		// of a Wizard's cast trigger (Archmage Emeritus) against its library.
+		Purpose:         game.Purpose{WizardExtraTriggers: 1},
 		TriggerDoublers: []game.TriggerDoubler{d},
 	})
 }
