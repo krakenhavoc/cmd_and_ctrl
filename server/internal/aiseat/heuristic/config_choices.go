@@ -291,6 +291,14 @@ type ChoiceConfig struct {
 	// where Overseer of the Damned's removal went at the teammate's
 	// creature and was declined (data122, seed 12220505).
 	LowLifeSkipsTeammate bool
+	// KillWalkReadsRange, with LowLifePicks or a low-life wipe
+	// (sweep_stops_kill.go), passes over a seat whose range of influence
+	// doesn't reach the bot when it looks for the next attack that kills
+	// it (kill_walk_range.go, #10235): at Emperor a general two seats away
+	// can't attack it (CR 801.2, 809.3a). At a table without limited
+	// ranges it changes nothing. On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-without:KillWalkReadsRange`.
+	KillWalkReadsRange bool
 	// PriceClashKeep prices the bot's own clash question, "where do you
 	// put it?", as a scry of the revealed card (clash_value.go, data51):
 	// the bottom is ScryKeep less the card's drawValue. Off, the arena's
@@ -471,6 +479,8 @@ func choiceDefaults(c *ChoiceConfig) {
 	c.LowLifePicks = true
 	// #8653: at a team table the teammate's creatures don't attack us.
 	c.LowLifeSkipsTeammate = true
+	// #10235: at Emperor the walk skips a seat that can't attack the bot.
+	c.KillWalkReadsRange = true
 	// data51: a clash's "where do you put it?" is priced as a scry.
 	c.PriceClashKeep = true
 	// #8569: mutate goes over or under by the body it leaves.
@@ -542,6 +552,7 @@ func choiceBaseline(c *ChoiceConfig) {
 	c.UndeclaredModePicks = false
 	c.LowLifePicks = false
 	c.LowLifeSkipsTeammate = false
+	c.KillWalkReadsRange = false
 	c.PriceClashKeep = false
 	c.PriceMutateOverUnder = false
 	c.PriceDefensePicks = false

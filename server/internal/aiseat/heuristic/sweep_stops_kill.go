@@ -61,7 +61,7 @@ func (p *Policy) sweepStopsKillValue(st *state, card *protocol.CardView, sweeps 
 	}
 	// #10079 (sweep_kill_blockers.go): under SweepStopsKillKeepsBlockers
 	// a seat whose kill the sweep opens ends the walk with nothing stopped.
-	if stops, _ := st.nextKillWalk(life, gone, p.cfg.LowLifeSkipsTeammate, p.cfg.SweepStopsKillKeepsBlockers); !stops {
+	if stops, _ := st.nextKillWalk(life, gone, p.cfg.LowLifeSkipsTeammate, p.cfg.SweepStopsKillKeepsBlockers, p.cfg.KillWalkReadsRange); !stops {
 		return 0, ""
 	}
 	return p.cfg.LethalBonus, " (it stops the attack that kills me next)"

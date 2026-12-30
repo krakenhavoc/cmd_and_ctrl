@@ -107,7 +107,7 @@ func (p *Policy) lowLifePickValue(st *state, m legal.Move) (float64, string) {
 	if drain > 0 {
 		v, why = -st.w.LifeCostValue(life, drain), "pick target: paying its ward drains me"
 	}
-	if len(picked) > 0 && (st.pickStunsOnly(p.cfg, ch) || st.pickDestroysOnly(p.cfg, ch)) && st.stopsNextKill(life, picked, p.cfg.LowLifeSkipsTeammate) {
+	if len(picked) > 0 && (st.pickStunsOnly(p.cfg, ch) || st.pickDestroysOnly(p.cfg, ch)) && st.stopsNextKill(life, picked, p.cfg.LowLifeSkipsTeammate, p.cfg.KillWalkReadsRange) {
 		v += p.cfg.LethalBonus
 		why = "pick target: stop the attack that kills me next"
 	}
@@ -120,9 +120,10 @@ func (p *Policy) lowLifePickValue(st *state, m legal.Move) (float64, string) {
 // they are gone (a sweep takes it too, #8077). At a team table the
 // teammate's seat attacks no one on the bot's team, and its untapped
 // creatures block beside the bot's (CR 805.10d, #8653). Both need team,
-// Config.LowLifeSkipsTeammate.
-func (st *state) stopsNextKill(life int, gone map[string]bool, team bool) bool {
-	stops, _ := st.nextKillWalk(life, gone, team, false)
+// Config.LowLifeSkipsTeammate. With ranged (Config.KillWalkReadsRange,
+// kill_walk_range.go) a seat that can't attack the bot is passed over.
+func (st *state) stopsNextKill(life int, gone map[string]bool, team, ranged bool) bool {
+	stops, _ := st.nextKillWalk(life, gone, team, false, ranged)
 	return stops
 }
 
@@ -131,7 +132,7 @@ func (st *state) stopsNextKill(life int, gone map[string]bool, team bool) bool {
 // each seat it passes is also read with what it keeps against the
 // blockers gone leaves: a seat that kills the bot only that way ends the
 // walk, and opens reports it.
-func (st *state) nextKillWalk(life int, gone map[string]bool, team, keptBlockers bool) (stops, opens bool) {
+func (st *state) nextKillWalk(life int, gone map[string]bool, team, keptBlockers, ranged bool) (stops, opens bool) {
 	seats := st.view.Seats
 	at := -1
 	active := st.view.Turn.ActiveSeat
@@ -173,6 +174,9 @@ func (st *state) nextKillWalk(life int, gone map[string]bool, team, keptBlockers
 		leading = false
 		now := i == active
 		if s.Eliminated || (now && !beforeAttackers(st.step)) {
+			continue
+		}
+		if ranged && st.cantAttackMe(s.ID) {
 			continue
 		}
 		var all, left []*protocol.CardView

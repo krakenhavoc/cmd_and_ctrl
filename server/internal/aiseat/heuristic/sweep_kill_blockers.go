@@ -50,7 +50,7 @@ func (p *Policy) sweepOpensKillCost(st *state, sweeps []protocol.SweepView, x in
 		return 0, ""
 	}
 	gone, _ := p.sweepGone(st, sweeps, x, spares)
-	if _, opens := st.nextKillWalk(life, gone, p.cfg.LowLifeSkipsTeammate, true); !opens {
+	if _, opens := st.nextKillWalk(life, gone, p.cfg.LowLifeSkipsTeammate, true, p.cfg.KillWalkReadsRange); !opens {
 		return 0, ""
 	}
 	return p.cfg.LethalBonus, " (it takes the blockers that hold off the attack that kills me next)"

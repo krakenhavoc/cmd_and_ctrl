@@ -144,11 +144,11 @@ func TestGrowthReachesEveryCrackBack(t *testing.T) {
 	if !st.commanderMakesSwingLethal(st.bf["o"]) {
 		t.Errorf("at 6 life the grown commander's swing is lethal")
 	}
-	if !st.stopsNextKill(6, map[string]bool{"o": true}, true) {
+	if !st.stopsNextKill(6, map[string]bool{"o": true}, true, true) {
 		t.Errorf("at 6 life stopping the grown Ogre stops the kill")
 	}
 	st.crackGrowth = false
-	if st.commanderMakesSwingLethal(st.bf["o"]) || st.stopsNextKill(6, map[string]bool{"o": true}, true) {
+	if st.commanderMakesSwingLethal(st.bf["o"]) || st.stopsNextKill(6, map[string]bool{"o": true}, true, true) {
 		t.Errorf("switch off: 4 power is not lethal at 6 life")
 	}
 }
