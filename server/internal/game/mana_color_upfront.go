@@ -106,6 +106,33 @@ func ManaAbilityIdentity(g *Game, playerID, cardID uuid.UUID, ab ManaAbilityShap
 	return addsNoMana, colorOptions, differentColors
 }
 
+// ManaAbilityIdentityProduces is ManaAbilityIdentity plus, when fixed is
+// "" and the ability adds mana, ManaAbilityProducesLocked's answer, all
+// from the ONE reading of the ability's output (#10299, perf12). The
+// view asked the two separately, so a computed row's slots were read
+// twice, and a derived row (Exotic Orchard, Reflecting Pool) walked the
+// battlefield twice. ManaAbilityProducesLocked reads exactly what the
+// shared reader reads (manaAbilitySlotsLocked at the largest payment),
+// and none of the readers writes the slots, so every answer is the one
+// its own function gives. Read-only. Caller must hold g.mu.
+func ManaAbilityIdentityProduces(g *Game, playerID, cardID uuid.UUID, ab ManaAbilityShape, fixed string) (addsNoMana bool, colorOptions [][]string, differentColors bool, producesNow string) {
+	if g == nil {
+		return false, nil, false, ""
+	}
+	read := newManaSlotsReader(g, playerID, cardID, ab)
+	addsNoMana = manaAbilityAddsNoManaFrom(g, playerID, ab, read)
+	colorOptions = manaAbilityColorOptionsFrom(g, playerID, cardID, ab, read)
+	if len(colorOptions) > 0 {
+		differentColors = manaAbilityAddsDifferentColorsFrom(read)
+	}
+	if fixed == "" && !addsNoMana && ab.ComputesOutput() {
+		if slots, err := read(); err == nil {
+			producesNow = producedString(slots)
+		}
+	}
+	return addsNoMana, colorOptions, differentColors, producesNow
+}
+
 // manaAbilityColorOptionsFrom is ManaAbilityColorOptions' body with the
 // slots read through `read`.
 func manaAbilityColorOptionsFrom(g *Game, playerID, cardID uuid.UUID, ab ManaAbilityShape, read manaSlotsReader) [][]string {
