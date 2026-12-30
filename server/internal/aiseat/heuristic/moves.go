@@ -2057,6 +2057,9 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		ps.targetsPriced = targetsPriced
 		// #8300 (extra_combat_one_target.go): Seize the Day's one untap.
 		ps.untapTarget = oneUntapTarget(ps, targets)
+		// #10117: Call the Coppercoats' Soldiers, counted from its
+		// target opponents (target_opponent_tokens.go).
+		ps = st.withTargetOpponentTokens(p.cfg, ps, targets)
 		// #7461: a creature the bot's own entering damage kills as it
 		// enters keeps no body (doomed_cast_body.go).
 		// #7617: nor one that its own state trigger sacrifices as it
