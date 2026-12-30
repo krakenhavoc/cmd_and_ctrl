@@ -147,3 +147,13 @@ At the same sample size, the lean bot302 measured toward the baseline (pairs
 3 / 14) is gone (6 / 3). The run doesn't beat noise. It's kept because it
 removes a clearly wrong decision, Garruk's −1 into a castable Bolt that the +1
 escapes, with no regression in games.
+
+### Strength against the pin
+
+`boteval strength --seeds 4` (curated Commander tables, pin `7f9090ce8b6f`).
+No Commander card is a signature spell, so no window there can change.
+
+| | games | result | suite |
+|---|---:|---|---|
+| develop `bdc73eec2` | 24 | 16 / 24, 66.7% (46.7–82.0%), Elo +120 | 2858 of 3043, judged 2431 of 2616, 0 new misses |
+| this branch | 24 | 16 / 24, the same 24 winners on the same turns | the same, 0 new misses |
