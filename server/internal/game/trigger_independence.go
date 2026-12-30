@@ -1096,6 +1096,13 @@ type FootprintStep struct {
 	// footprintDepartedSourcePowerLocked and footprintSubjectPowerLocked.
 	AmountFromDepartedSourcePower bool
 	SubjectDealsByPower           bool
+	// AmountFromDepartedSubjectPower marks a FootprintCreateToken step
+	// whose count is the power, as it last existed (CR 608.2h), of the
+	// permanent the triggering exit names: Infested Thrinax's "a number of
+	// 1/1 green Saproling creature tokens equal to that creature's power"
+	// (#10216). Nothing in the batch can change it. With none above zero
+	// the step does nothing (footprintDepartedSubjectPowerLocked).
+	AmountFromDepartedSubjectPower bool
 	// Cond is the state a FootprintCondition step reads, with N its
 	// threshold where it has one.
 	Cond FootprintCond
@@ -4447,6 +4454,16 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 			return false
 		}
 		s.N = t.Trigger.Event.Amount
+	}
+	if s.AmountFromDepartedSubjectPower {
+		n, ok := g.footprintDepartedSubjectPowerLocked(t)
+		if !ok || s.Kind != FootprintCreateToken {
+			return false
+		}
+		if n <= 0 {
+			return true
+		}
+		s.N = n
 	}
 	if upkeepRowKind(s.Kind) {
 		return g.addUpkeepRowStepLocked(a, t, s)
@@ -8767,7 +8784,7 @@ func staticsBesidesUnattachedPumps(src Card, statics []StaticAbility) []StaticAb
 // same thing resolved against the maker's item: one about its controller
 // alone.
 func foldableTokenEntryStep(s FootprintStep) bool {
-	if s.AmountFromItem || s.AmountFromEvent || s.AmountFromSubject || s.AmountFromDefendersYouControl || s.AmountFromBoard || s.AmountFromSourcePower || s.AmountFromDepartedSourcePower || s.AmountFromCast != "" || s.TokenSizeFromCast != "" || len(s.Options) > 0 {
+	if s.AmountFromItem || s.AmountFromEvent || s.AmountFromSubject || s.AmountFromDefendersYouControl || s.AmountFromBoard || s.AmountFromSourcePower || s.AmountFromDepartedSourcePower || s.AmountFromDepartedSubjectPower || s.AmountFromCast != "" || s.TokenSizeFromCast != "" || len(s.Options) > 0 {
 		return false
 	}
 	switch s.Kind {

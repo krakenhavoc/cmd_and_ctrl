@@ -69,3 +69,26 @@ func (g *Game) footprintSubjectPowerLocked(a *triggerAccess, t *StackItem) (uuid
 	}
 	return id, n, true
 }
+
+// footprintDepartedSubjectPowerLocked is the amount of an
+// AmountFromDepartedSubjectPower step: the power the permanent the
+// triggering event names had as it left the battlefield (CR 608.2h,
+// Infested Thrinax, #10216), read as effects.DepartedCreaturePower reads it.
+// It refuses an item with no triggering exit, and a card that is on the
+// battlefield again, which the body would read live.
+//
+// Caller must hold g.mu.
+func (g *Game) footprintDepartedSubjectPowerLocked(t *StackItem) (int, bool) {
+	if t.Trigger == nil || t.Trigger.Event.Kind != EventLTB || t.Trigger.Event.CardID == uuid.Nil {
+		return 0, false
+	}
+	id := t.Trigger.Event.CardID
+	if findBattlefieldCard(g, id) != nil {
+		return 0, false
+	}
+	recs := g.lastKnownPermanents[id]
+	if len(recs) == 0 {
+		return 0, true
+	}
+	return recs[len(recs)-1].Power, true
+}
