@@ -317,6 +317,17 @@ type ManaConfig struct {
 	// the plan's Wayta, Trainer Prodigy was never cast. On in
 	// DefaultConfig; off in BaselineConfig.
 	PlanCastKeepsNext bool
+	// PlanCastFloatsNext names, under PlanCastKeepsNext, the turn plan's
+	// next member to the engine's auto-tapper when the plan's first cast
+	// is made and no lock keeps that member payable
+	// (aiseat.Decision.FloatFor, legal.Options.FloatSpareFor;
+	// plan_float.go, own-pool #10161). The auto-tapper may then float a
+	// source's spare mana for it: Sol Ring pays Runic Armasaur's {1} and
+	// its second {C} pays Vorel of the Hull Clade's (seed 14710203). Off,
+	// the arena's `heuristic-without:PlanCastFloatsNext`, a lock could
+	// only keep Sol Ring whole and the plan's Vorel was stranded. On in
+	// DefaultConfig; off in BaselineConfig.
+	PlanCastFloatsNext bool
 	// ReserveTakesCreature has a KeepManaSources reserve take the bot's
 	// untapped mana creatures before its lands, so the cast pays from
 	// the lands and the creature taps only if the reserved card is cast
@@ -340,6 +351,14 @@ type ManaConfig struct {
 	// it (seed 14711201). On in DefaultConfig; off in BaselineConfig and
 	// `heuristic-without:KeepCountsFilters`.
 	KeepCountsFilters bool
+	// KeepHeldAltCost has a mana keep (keep_mana.go) reserve a held card
+	// at an alternative mana cost when the cast being paid cannot spare
+	// its printed one (keep_mana_alt.go, #10278): beside Olivia's six,
+	// Baleful Mastery's {3}{B} reserved nothing, so a Plains and a
+	// Mountain were locked and its {1}{B} was stranded (seed 15250802).
+	// On in DefaultConfig; off in BaselineConfig and
+	// `heuristic-without:KeepHeldAltCost`.
+	KeepHeldAltCost bool
 	// DropOpaqueRiderMana reads a mana row of the bot's own that the
 	// auto-tapper never plans (`auto_tap_skips`) as one that adds no mana
 	// (opaque_rider_mana.go, #8121). Off, the arena's
@@ -740,12 +759,16 @@ func manaDefaults(c *ManaConfig) {
 	// #8120: and a rock's payment keeps the card it ramps into.
 	c.RockKeepsRampTarget = true
 	c.PlanCastKeepsNext = true
+	// own-pool (#10161): and the next member may take a source's spare.
+	c.PlanCastFloatsNext = true
 	// #9602: a reserve takes the mana creature, the lands pay.
 	c.ReserveTakesCreature = true
 	// #9907: a reserve takes no mana its cost does not need.
 	c.KeepReserveNoSpill = true
 	// #9941: a reserve counts a Signet beside the source that feeds it.
 	c.KeepCountsFilters = true
+	// #10278: a held card's alternative mana cost is kept when the printed one can't be.
+	c.KeepHeldAltCost = true
 	// #8121: a row auto-pay never plans is no mana.
 	c.DropOpaqueRiderMana = true
 	// #8513: the worthier held instant of one cost is kept first.
@@ -879,9 +902,11 @@ func manaBaseline(c *ManaConfig) {
 	c.KeepManaSources = false
 	c.RockKeepsRampTarget = false
 	c.PlanCastKeepsNext = false
+	c.PlanCastFloatsNext = false
 	c.ReserveTakesCreature = false
 	c.KeepReserveNoSpill = false
 	c.KeepCountsFilters = false
+	c.KeepHeldAltCost = false
 	c.DropOpaqueRiderMana = false
 	c.KeepHeldByWorth = false
 	c.RockTieColours = false

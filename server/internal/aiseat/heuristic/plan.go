@@ -906,11 +906,14 @@ type manaModel struct {
 	// that enters tapped adds no mana this turn (castAddsMana,
 	// plan_tapped_rock.go, #8510).
 	tappedRocks bool
+	// filterLike is Config.PlanFilterFedLikeForLike: a filter is fed a
+	// unit of a colour it makes first (filter_fed_like.go).
+	filterLike bool
 }
 
 // manaModel is the mana model p plans with in st.
 func (p *Policy) manaModel(st *state) manaModel {
-	mm := manaModel{filterLands: p.cfg.PlanFilterLands, triggerMana: p.cfg.PlanTriggerMana}
+	mm := manaModel{filterLands: p.cfg.PlanFilterLands, triggerMana: p.cfg.PlanTriggerMana, filterLike: p.cfg.PlanFilterFedLikeForLike}
 	if p.cfg.PlanRestrictedMana {
 		mm.classes = st.restrictionClasses()
 	}
@@ -1036,7 +1039,7 @@ func (st *state) manaAvailable(mm manaModel) []manaUnit {
 		units, filters = st.addManaOf(mm, &st.view.Battlefield.Cards[i], units, filters)
 	}
 	for _, f := range filters {
-		units = addSource(units, f, nil)
+		units = addSource(units, f, mm.filterFeedLater(f))
 	}
 	return units
 }

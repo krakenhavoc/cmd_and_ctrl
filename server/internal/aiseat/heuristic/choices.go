@@ -1295,6 +1295,11 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 		if v, why, ok := p.orderedTopAnswer(st, ch, cp.Apply != nil && *cp.Apply); ok {
 			return v, why
 		}
+		// #10307: a counter whose only target is our own spell
+		// (own_spell_counter_confirm.go).
+		if v, why, ok := p.ownSpellCounterAnswer(st, ch, cp.Apply != nil && *cp.Apply); ok {
+			return v, why
+		}
 		if cp.Apply != nil && *cp.Apply {
 			if ch != nil && ch.DeclineEndsLoop {
 				// #2040: accepting would continue a loop the table is

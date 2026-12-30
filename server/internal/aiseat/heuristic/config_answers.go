@@ -693,6 +693,13 @@ type AnswerConfig struct {
 	// longer taps out around it. On in DefaultConfig; off in BaselineConfig
 	// and the arena's `heuristic-without:HoldRemovalEveryPick`.
 	HoldRemovalEveryPick bool
+	// HoldRemovalSideCost makes held instant removal whose only cost
+	// besides mana is life or a discard (Bitter Triumph) a hold card too
+	// (held_removal_side_cost.go, #10312): its mana is what holdUp keeps
+	// open. On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:HoldRemovalSideCost`, which leaves such a cast
+	// out, so The Eldest Reborn spent Bitter Triumph's mana.
+	HoldRemovalSideCost bool
 	// ReleasePunisherKill does not hold instant removal (hold_removal.go)
 	// whose pick is an opposing attack-count punisher (Aurelia, the Law
 	// Above) whose trigger, with the others an opponent's next attack sets
@@ -1596,6 +1603,8 @@ func answerDefaults(c *AnswerConfig) {
 	c.HoldRemovalMana = true
 	// #8045: and so does held removal with several picks.
 	c.HoldRemovalEveryPick = true
+	// #10312: and so does held removal that also costs life or a card.
+	c.HoldRemovalSideCost = true
 	// #10146: nor removal at an attack trigger that kills the bot.
 	c.ReleasePunisherKill = true
 	c.HoldTakesCheapestCast = true
@@ -2006,6 +2015,7 @@ func answerBaseline(c *AnswerConfig) {
 	c.ReleaseMarkedKills = false
 	c.HoldRemovalMana = false
 	c.HoldRemovalEveryPick = false
+	c.HoldRemovalSideCost = false
 	c.ReleasePunisherKill = false
 	c.HoldTakesCheapestCast = false
 	c.KeepWipeReserve = 0

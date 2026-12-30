@@ -170,23 +170,59 @@ func TestKeepFeedsASignetFromSpareMana(t *testing.T) {
 // Seed 14710203 (four-seat T2), round 3, seat 1: Sol Ring, Arcane Signet,
 // Simic Growth Chamber and Command Tower, and the plan Runic Armasaur
 // {1}{G}{G} → Vorel of the Hull Clade {1}{G}{U}. Only Sol Ring paying
-// Armasaur's {1} and floating its second {C} for Vorel keeps both, and a
-// reserve locks a source whole, so the keep finds no split and reserves
-// nothing with the switch on or off (keep_mana_filter.go: floating for a
-// later cast is the auto-tapper's choice, not the keep's).
-func TestPlanKeepCannotSplitSolRingAcrossTwoCasts(t *testing.T) {
+// Armasaur's {1} and floating its second {C} for Vorel keeps both. A
+// reserve locks a source whole, so the keep still reserves nothing, with
+// the filter switch on or off; since own-pool (#10161, plan_float.go) the
+// cast names Vorel instead (Decision.FloatFor), so the engine's
+// auto-tapper may float Sol Ring's spare for it. With PlanCastFloatsNext
+// off it names nothing, as before.
+func TestPlanFloatsSolRingsSpareForTheNextCast(t *testing.T) {
 	for _, on := range []bool{true, false} {
-		bf := []protocol.CardView{
-			filterTestRock("Sol Ring", "{C}{C}", ""),
-			filterTestRock("Arcane Signet", "{G|U}", ""),
-			namedLand("Simic Growth Chamber", "{G}{U}"),
-			namedLand("Command Tower", "{G|U}"),
+		for _, floats := range []bool{true, false} {
+			bf := []protocol.CardView{
+				filterTestRock("Sol Ring", "{C}{C}", ""),
+				filterTestRock("Arcane Signet", "{G|U}", ""),
+				namedLand("Simic Growth Chamber", "{G}{U}"),
+				namedLand("Command Tower", "{G|U}"),
+			}
+			in, plan, _ := filterPlanInput(t, bf, [][2]string{{"Runic Armasaur", "{1}{G}{G}"}, {"Vorel of the Hull Clade", "{1}{G}{U}"}}, nil)
+			p := New()
+			p.cfg.KeepCountsFilters = on
+			p.cfg.PlanCastFloatsNext = floats
+			d := aiseat.Decision{Index: 0}
+			if d.KeepPrices = p.planKeepPrices(in, d, plan); d.KeepPrices != nil {
+				t.Errorf("filters %v: prices %v, want none: no whole-source split pays both", on, d.KeepPrices)
+			}
+			want := ""
+			if floats {
+				want = decode[castParams](in.Moves[1].Params).InstanceID
+			}
+			if got := p.planFloatFor(in, d, plan); got != want {
+				t.Errorf("filters %v, floats %v: FloatFor %q, want %q (Vorel)", on, floats, got, want)
+			}
 		}
-		in, plan, _ := filterPlanInput(t, bf, [][2]string{{"Runic Armasaur", "{1}{G}{G}"}, {"Vorel of the Hull Clade", "{1}{G}{U}"}}, nil)
-		p := New()
-		p.cfg.KeepCountsFilters = on
-		if got := p.planKeepPrices(in, aiseat.Decision{Index: 0}, plan); got != nil {
-			t.Errorf("switch %v: prices %v, want none: no whole-source split pays both", on, got)
-		}
+	}
+}
+
+// A plan's next member held for the end step, a decision that is not the
+// plan's first cast, and a cast the keep already locks for name nothing.
+func TestPlanFloatForGuards(t *testing.T) {
+	bf := []protocol.CardView{
+		filterTestRock("Sol Ring", "{C}{C}", ""),
+		namedLand("Simic Growth Chamber", "{G}{U}"),
+		namedLand("Command Tower", "{G|U}"),
+	}
+	in, plan, _ := filterPlanInput(t, bf, [][2]string{{"Runic Armasaur", "{1}{G}{G}"}, {"Vorel of the Hull Clade", "{1}{G}{U}"}}, nil)
+	p := New()
+	if got := p.planFloatFor(in, aiseat.Decision{Index: 1}, plan); got != "" {
+		t.Errorf("not the first member: %q", got)
+	}
+	if got := p.planFloatFor(in, aiseat.Decision{Index: 0, KeepPrices: map[string]float64{"x": 1}}, plan); got != "" {
+		t.Errorf("locks already made: %q", got)
+	}
+	held := append([]aiseat.PlanMember(nil), plan...)
+	held[1].Held = true
+	if got := p.planFloatFor(in, aiseat.Decision{Index: 0}, held); got != "" {
+		t.Errorf("next member held for the end step: %q", got)
 	}
 }

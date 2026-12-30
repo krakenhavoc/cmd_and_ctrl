@@ -112,3 +112,19 @@ func TestStackDamageShieldGuards(t *testing.T) {
 		t.Errorf("chose %q against a lethal trigger, want Teferi's Protection", got)
 	}
 }
+
+// #10231's own switch: with ShieldPricesStackLife off, Riot Control is a
+// shield the stack's damage does not price, and it is held, as before.
+func TestShieldPricesStackLifeSwitch(t *testing.T) {
+	in := taunterWindow(t, 9, 8, tauntRiotControl())
+	off := func(c *heuristic.Config) { c.ShieldPricesStackLife = false }
+	if got := chose(t, in, decide(t, withConfig(off), in)); got == "Riot Control" {
+		t.Errorf("with ShieldPricesStackLife off still cast Riot Control")
+	}
+	if !heuristic.DefaultConfig().ShieldPricesStackLife {
+		t.Error("ShieldPricesStackLife is off in DefaultConfig")
+	}
+	if heuristic.BaselineConfig().ShieldPricesStackLife {
+		t.Error("ShieldPricesStackLife is on in BaselineConfig")
+	}
+}

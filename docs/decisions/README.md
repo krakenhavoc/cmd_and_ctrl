@@ -257,6 +257,7 @@ have no file on any branch; numbers are never reused, so they stay empty.
 | 0251 | [What a Background gives a commander creature](0251-what-a-background-gives-a-commander-creature.md) | Accepted |
 | 0252 | [Star as a table option](0252-star-as-a-table-option.md) | Accepted |
 | 0253 | [The server notices a loop: a mandatory one is a draw or runs, an optional one opens the shortcut (CR 104.4b, 732)](0253-the-server-notices-a-loop.md) | Accepted |
+| 0254 | [A cast names the next cast its spare mana floats for](0254-a-cast-names-the-next-cast-its-spare-mana-floats-for.md) | Accepted |
 
 ## Picking a number
 

@@ -78,6 +78,16 @@ type LethalConfig struct {
 	// Needs AttackPunishers. Off (the zero value) declares the kill's
 	// attackers in the push's own order.
 	PunisherKill bool
+	// PunisherSureCrack keeps home the attacker that sets off an
+	// opponent's attack-count trigger whose damage, short of the bot's
+	// last life, takes it into the reach of one opponent's crack-back
+	// that nothing it keeps home can block (#10316,
+	// punisher_sure_crack.go): Aurelia, the Law Above's 3 from 13 to 10,
+	// beside her own 10/8 first-strike flier that a green board can't
+	// block. A kill that ends the game is still made. Needs
+	// AttackPunishers. Off (the zero value) the push sends the attacker
+	// whenever its kill still needs it.
+	PunisherSureCrack bool
 	// PushReadsPunisherGain has the all-in kill count the life the
 	// defender's own attack-count trigger gains it (#3615 bot315,
 	// push_punisher_gain.go): five attackers at Aurelia's controller on 6
@@ -802,6 +812,7 @@ func lethalDefaults(c *LethalConfig) {
 	c.DamageByLethality = true
 	c.SweepFinishesDamage = true
 	c.PunisherKill = true
+	c.PunisherSureCrack = true
 	c.PushReadsPunisherGain = true
 	// #6594: Overrun and Craterhoof are priced by the kill they make.
 	c.PriceFinishers = true

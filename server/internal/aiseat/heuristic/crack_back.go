@@ -139,19 +139,7 @@ func (p *Policy) crackBackSwings(st *state, home []*protocol.CardView, skip map[
 	}
 	var teamSwing []*protocol.CardView
 	for _, o := range st.opps {
-		var theirs []*protocol.CardView
-		for i := range st.view.Battlefield.Cards {
-			c := &st.view.Battlefield.Cards[i]
-			if c.Controller != o.ID || !isCreature(c) || hasKeyword(c, "defender") || combatPower(c) <= 0 || st.goadedAway(c) || skip[c.InstanceID] {
-				continue
-			}
-			theirs = append(theirs, c)
-		}
-		// #7692, #7546: grown before they attack (crack_back_combat.go,
-		// crack_back_growth.go).
-		theirs = p.grownAttackers(st, o.ID, theirs)
-		// #8716 (crack_back_tappers.go): what its tap rows tap can't block.
-		theirs, blockers := p.tappedHome(st, o.ID, theirs, home)
+		theirs, blockers := p.crackTheirs(st, o.ID, home, skip)
 		pool = append(pool, theirs...)
 		if team {
 			teamSwing = append(teamSwing, theirs...)
@@ -173,6 +161,24 @@ func (p *Policy) crackBackSwings(st *state, home []*protocol.CardView, skip map[
 	}
 	r.killers, r.life, r.budget = killers, life, budget
 	return r, pool, weight
+}
+
+// crackTheirs is one opponent's attackers in the crack-back, and the
+// bot's blockers left to meet them once its tap rows have tapped what
+// they can.
+func (p *Policy) crackTheirs(st *state, opp string, home []*protocol.CardView, skip map[string]bool) (theirs, blockers []*protocol.CardView) {
+	for i := range st.view.Battlefield.Cards {
+		c := &st.view.Battlefield.Cards[i]
+		if c.Controller != opp || !isCreature(c) || hasKeyword(c, "defender") || combatPower(c) <= 0 || st.goadedAway(c) || skip[c.InstanceID] {
+			continue
+		}
+		theirs = append(theirs, c)
+	}
+	// #7692, #7546: grown before they attack (crack_back_combat.go,
+	// crack_back_growth.go).
+	theirs = p.grownAttackers(st, opp, theirs)
+	// #8716 (crack_back_tappers.go): what its tap rows tap can't block.
+	return p.tappedHome(st, opp, theirs, home)
 }
 
 // crackSwingOf is one swing of theirs at the bot's home: what gets
@@ -341,6 +347,13 @@ func crackUnblocked(st *state, attackers, blockers []*protocol.CardView, weight 
 // defender's `blockers` cannot stop (#8672's phasing shield reads the
 // bot's own attack with it).
 func unblockedAt(st *state, defender string, attackers, blockers []*protocol.CardView, weight func(*protocol.CardView) float64) []*protocol.CardView {
+	out, _ := unblockedBlocks(st, defender, attackers, blockers, weight)
+	return out
+}
+
+// unblockedBlocks is unblockedAt with its blocks: blockerOf[bi] is the
+// index in attackers of the attacker blockers[bi] blocks, or -1.
+func unblockedBlocks(st *state, defender string, attackers, blockers []*protocol.CardView, weight func(*protocol.CardView) float64) (out []*protocol.CardView, blockerOf []int) {
 	edges := make([][]int, len(attackers))
 	for ai, a := range attackers {
 		for bi, b := range blockers {
@@ -353,7 +366,7 @@ func unblockedAt(st *state, defender string, attackers, blockers []*protocol.Car
 			edges[ai] = append(edges[ai], bi)
 		}
 	}
-	blockerOf := make([]int, len(blockers))
+	blockerOf = make([]int, len(blockers))
 	for i := range blockerOf {
 		blockerOf[i] = -1
 	}
@@ -376,13 +389,12 @@ func unblockedAt(st *state, defender string, attackers, blockers []*protocol.Car
 		order[i] = i
 	}
 	sort.SliceStable(order, func(i, j int) bool { return weight(attackers[order[i]]) > weight(attackers[order[j]]) })
-	var out []*protocol.CardView
 	for _, ai := range order {
 		if !augment(ai, make([]bool, len(blockers))) {
 			out = append(out, attackers[ai])
 		}
 	}
-	return out
+	return out, blockerOf
 }
 
 // crackCost prices a crack-back threat: its expected damage on the life
@@ -476,7 +488,12 @@ func (p *Policy) keepValue(st *state, home []*protocol.CardView, atk *protocol.C
 	if p.cfg.CrackBackFocus {
 		// #8135 (crack_focus.go): each opponent by its chance of swinging
 		// at the bot.
-		return max(p.crackFocusDelta(out, without, st, home), p.homeJobs(st, home, without, []*protocol.CardView{atk}))
+		d := p.crackFocusDelta(out, without, st, home)
+		// #10306 (crack_seat_spread.go): or seat by seat, if dearer.
+		if ds, ok := p.crackSpreadDelta(out, without, st, home, atk); ok {
+			d = max(d, ds)
+		}
+		return max(d, p.homeJobs(st, home, without, []*protocol.CardView{atk}))
 	}
 	eqIn, killIn := p.crackBackThreat(st, home)
 	eqOut, killOut := p.crackBackThreat(out, without)

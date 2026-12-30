@@ -1,0 +1,2 @@
+date,tool,rev,table,seats,games,estimate,note
+2026-12-30T19:03:10Z,strength,feat/bot-r11-bot383-1@7b4fd724cb4f,curated,4,72,0,heuristic vs heuristic-without:CrackBackSeatSpread

@@ -685,7 +685,7 @@ func (r *Runner) step(ctx context.Context) bool {
 		if out.fallback == "" && out.forced == "" && idx == out.decision.Index {
 			// #8821 (plan_keep.go): the same cast, paid from sources that
 			// leave the plan's next one payable.
-			mv = r.repaid(mv, opts, out.decision.KeepPrices)
+			mv = r.repaid(mv, opts, out.decision.KeepPrices, out.decision.FloatFor)
 		}
 		// #628, CR 732: the engine has flagged a trigger loop, so
 		// automatic passing is suspended for the whole table. A bot's
