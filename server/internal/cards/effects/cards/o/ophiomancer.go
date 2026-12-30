@@ -39,9 +39,8 @@ func init() {
 				return !effects.B05ControlsSubtype(g, source.Controller, source.TextSubtype("Snake"))
 			}, "Ophiomancer — create a 1/1 Snake with deathtouch", effects.Do(effects.If{
 				// CR 603.4: the condition is re-checked on resolution.
-				Cond: effects.CondBoard{Name: "you control no Snakes", Test: func(ctx *effects.Context) bool {
-					return !effects.B05ControlsSubtype(ctx.Game, ctx.Controller(), ctx.Game.TextReaderForEffect(ctx.Item).TextSubtype("Snake"))
-				}},
+				// #9311: a read of the Snakes you control, not the board.
+				Cond: effects.CondControlsSubtype{Subtype: "Snake", None: true},
 				Then: []effects.Applier{effects.CreateToken{Template: effects.TokenCard("1/1 black Snake with deathtouch"), N: 1}},
 			})),
 		},
