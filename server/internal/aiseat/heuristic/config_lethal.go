@@ -150,6 +150,13 @@ type LethalConfig struct {
 	// in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-without:ActivationKills`.
 	ActivationKills bool
+	// RepeatedActivationKills lets ActivationKills count the same row as
+	// many times as the open mana pays it, plus its copies already on the
+	// stack at that seat, when it costs only mana (Ishkanah's {6}{B}
+	// twice: activation_kill.go, #6610). On in DefaultConfig; off in
+	// BaselineConfig and the arena's
+	// `heuristic-without:RepeatedActivationKills`.
+	RepeatedActivationKills bool
 	// DamageAmplifiers counts a damage amplifier's declared bonus
 	// (Purpose.DamageBonus: Torbran's +2 for a red source, Fiery
 	// Emancipation's triple) in every check that asks what a swing or a
@@ -753,6 +760,8 @@ func lethalDefaults(c *LethalConfig) {
 	c.PingsKeepTheBody = true
 	// #6610: an activation whose declared loss kills is taken first.
 	c.ActivationKills = true
+	// #6610: and when the same row, paid again, kills.
+	c.RepeatedActivationKills = true
 	// #6638: Torbran's bonus counts in the swing and the kill.
 	c.DamageAmplifiers = true
 	// #6610: Taunt from the Rampart opens a kill.
@@ -950,6 +959,7 @@ func lethalBaseline(c *LethalConfig) {
 	c.PingKills = false
 	c.PingsKeepTheBody = false
 	c.ActivationKills = false
+	c.RepeatedActivationKills = false
 	c.DamageAmplifiers = false
 	c.CantBlockSpells = false
 	c.KillRemovesBlockers = false
