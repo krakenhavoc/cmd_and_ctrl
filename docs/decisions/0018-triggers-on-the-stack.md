@@ -12113,7 +12113,7 @@ battlefield under any player asks, with the reactor sentence. The item is option
 
 **Back-out.** Removing `UntapUpToLands.Footprint` brings the prompt back.
 
-## Amendment 2026-12-30 (hundred and fifty-ninth) — Fandaniel's end step (#10126) · Accepted · S75
+## Amendment 2026-12-30 (hundred and sixty-seventh) — Fandaniel's end step (#10126) · Accepted · S75
 
 trig161's audit (FFA 161172 T7, T8) found Fandaniel, Telophoroi Ascian's end step ("each opponent may sacrifice a
 nontoken creature of their choice. Each opponent who doesn't loses 2 life for each instant and sorcery card in your
