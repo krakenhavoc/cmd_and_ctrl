@@ -11710,3 +11710,38 @@ the Rootbloom's trigger with the others" beside Brightcap Badger's Saproling and
 - `effects/tests/ex/footprint_conformance_test.go`: `CopyTheChosenTokenTwiceIf`, with one copy and with two.
 
 **Back-out.** Putting the closure back on Hazel of the Rootbloom brings the prompt back.
+
+## Amendment 2026-12-30 (hundred and fifty-eighth) — a cumulative upkeep that pays life (#9493) · Accepted · S75
+
+trig168's amendment for #9493 declared the cumulative upkeeps that pay mana. The five that pay life (Morinfen,
+Gallowbraid, Inner Sanctum, Glacial Chasm and Dystopia, "Cumulative upkeep—Pay N life", CR 702.24a) were still closures,
+and asked "The game can't yet compare X's trigger with the others" beside a drain, a token, a Treasure or a team counter.
+
+- `FootprintMayPayLife` (`game/may_pay_life_footprint_9493.go`): the controller may pay N life as the item resolves, or N
+  for each counter of a kind on the source (`Counter`, the age counters, read as they are now plus those the item's own
+  steps put). It is an optional item, as `FootprintMayPayMana`'s is, so a card shown first still asks. It reads the
+  payer's life total in both directions (CR 119.4: a player can pay only with that much), and writes it down by the
+  most it can cost (CR 704.5a's elimination rule) with an `EventChangeLife`. It refuses a payer whose life total can't
+  change, who can't lose life or whose life loss is locked (CR 119.8).
+- `effects.CumulativeUpkeepStep` takes `Life` in place of `Mana`: its footprint is the age counter, the life payment,
+  the sacrifice for a decline and the announcement. `CumulativeUpkeepPaying` uses it for a payment of life alone
+  (`LifePayment`); a payment of mana and life together (Infernal Darkness) stays a closure.
+
+### What still asks
+
+- Beside a life gain or a drain of the payer, another life payment, a draw, another "you may" of the same player, a
+  removal aimed at the source, and a closure.
+- Inner Sanctum and Glacial Chasm: the prevention or the statics leave with them on a decline, as Fyndhorn Pollen's do.
+- Dystopia: its edict is still a closure.
+- The other non-mana payments (Thought Lash's library exile, sacrifice, discard, coin flips, a granted cumulative
+  upkeep) keep their prompt.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_life_upkeeps_9493_test.go`: Morinfen beside a drain of the opponents, a team
+  counter, Cinder Giant, a creature token and a Treasure, and with three age counters already, doesn't ask (each asked
+  on develop) and ends the same in both orders. It still asks in the cases above.
+- `effects/tests/ex/footprint_conformance_life_upkeeps_9493_test.go`: `CumulativeUpkeepStep`'s life payment, paid and
+  declined.
+
+**Back-out.** Dropping the `Life` branch from `CumulativeUpkeepPaying` brings the prompt back.

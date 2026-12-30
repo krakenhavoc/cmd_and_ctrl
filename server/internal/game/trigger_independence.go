@@ -4571,6 +4571,9 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 	if keywordUpkeepKind(s.Kind) {
 		return g.addKeywordUpkeepStepLocked(a, t, s)
 	}
+	if s.Kind == FootprintMayPayLife {
+		return g.addMayPayLifeLocked(a, t, s) // #9493
+	}
 	if diesMoveKind(s.Kind) {
 		return g.addDiesMoveStepLocked(a, t, s)
 	}
