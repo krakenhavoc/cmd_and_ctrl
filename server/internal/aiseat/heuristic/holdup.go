@@ -109,6 +109,10 @@ type holdCard struct {
 	// edgeless is a held draw's value without Config.EndStepDrawEdge:
 	// what it keeps when the line casts the draw itself.
 	edgeless float64
+	// wipe marks a held untargeted removal (heldWipeCard, #10228): with
+	// Config.HoldUpWeighsEveryAnchor its reserve is weighed even when the
+	// line keeps another hold's mana (holdup_kept_anchor.go, #10328).
+	wipe bool
 }
 
 // holdUp is HoldUpMana for the decision d the window would make in the
@@ -191,6 +195,10 @@ func (p *Policy) holdUp(ctx context.Context, st *state, moves []legal.Move, d ai
 		lineBase = p.manaWithout(st, skip)
 	}
 	best := holdChoice{}
+	// lineKeeps is the dearest hold whose mana the line keeps open, or
+	// -1 when it keeps none (Config.HoldUpWeighsEveryAnchor).
+	lineKeeps := -1.0
+	wipeBest := holdChoice{}
 	for _, anchor := range holdAnchors(holds) {
 		if !canPay(base, anchor.cost) || p.holdLosesMana(st, anchor.cost) {
 			continue
@@ -206,21 +214,43 @@ func (p *Policy) holdUp(ctx context.Context, st *state, moves []legal.Move, d ai
 			// The decision keeps this hold's mana open already. judged146
 			// (removal_over_line.go): unless it strands held removal
 			// worth more than it, and the removal keeps that mana too.
-			return p.removalOverLine(st, moves, d, lineCands, lineVal, base, lineBase, p.keptHolds(st, holds, base, lineBase, lineCands))
+			if !p.cfg.HoldUpWeighsEveryAnchor {
+				return p.removalOverLine(st, moves, d, lineCands, lineVal, base, lineBase, p.keptHolds(st, holds, base, lineBase, lineCands))
+			}
+			// #10328 (holdup_kept_anchor.go): a held wipe the line
+			// strands is still weighed.
+			lineKeeps = max(lineKeeps, h)
+			continue
 		}
 		c, ok := p.holdSet(ctx, st, devs, hc, anchor.also, base, anchor.picks())
 		if ok && (best.cands == nil || c.value > best.value) {
 			best, best.name = c, anchor.name()
 		}
+		if ok && anchor.wipe && (wipeBest.cands == nil || c.value > wipeBest.value) {
+			wipeBest, wipeBest.name = c, anchor.name()
+		}
 	}
-	if best.cands == nil {
+	if lineKeeps >= 0 {
+		// #10328: with a hold the line keeps, only a held wipe it strands
+		// is weighed against it.
+		best = wipeBest
+	}
+	if best.cands == nil || lineKeeps >= 0 && !p.keptAnchorLoses(best.value, lineVal+lineKeeps, p.holdUpMargin(st, best.hold)) {
 		// judged146 (removal_over_line.go): no hold wins, so held
 		// removal worth more than the line it would lose its mana to is
-		// cast now.
-		return p.removalOverLine(st, moves, d, lineCands, lineVal, base, lineBase, nil)
+		// cast now. #10328: with a hold the line keeps, as before.
+		var kept []keptHold
+		if lineKeeps >= 0 {
+			kept = p.keptHolds(st, holds, base, lineBase, lineCands)
+		}
+		return p.removalOverLine(st, moves, d, lineCands, lineVal, base, lineBase, kept)
 	}
 	_, lineOff := p.withTutorsWaiting(st, lineCands, waitFor)
 	full := max(lineVal-lineOff, p.fullSetValue(ctx, st, devs, base))
+	if lineKeeps >= 0 {
+		// #10328: the line keeps a hold of its own.
+		full = max(full, lineVal-lineOff+lineKeeps)
+	}
 	// #6770 (holdup_turn.go): the margin is charged once a turn.
 	if best.value <= full+p.holdUpMargin(st, best.hold) {
 		return p.removalOverLine(st, moves, d, lineCands, lineVal, base, lineBase, nil)

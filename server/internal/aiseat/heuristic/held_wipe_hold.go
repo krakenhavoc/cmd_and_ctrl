@@ -34,5 +34,5 @@ func untargetedRemovalHold(card *protocol.CardView, cp castParams) bool {
 // and costing cost.
 func heldWipeCard(card *protocol.CardView, cost manaCost, v float64) holdCard {
 	share := holdRemovalShare * v
-	return holdCard{card: card, cost: cost, kind: holdSure, value: share, edgeless: share, chance: 1}
+	return holdCard{card: card, cost: cost, kind: holdSure, value: share, edgeless: share, chance: 1, wipe: true}
 }
