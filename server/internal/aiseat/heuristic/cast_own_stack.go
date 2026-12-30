@@ -90,8 +90,9 @@ func (p *Policy) castWaitsForOwnStack(st *state, m legal.Move) bool {
 		}
 	}
 	// #10162 (own_spell_tax.go): and beside the bot's own spell while an
-	// opponent could still tax it.
-	return adds || p.ownSpellTaxWaits(st, m)
+	// opponent could still tax it. #10269 (own_plan_stack.go): and while
+	// it would strand the turn plan's next member.
+	return adds || p.ownSpellTaxWaits(st, m) || p.castStrandsOwnPlan(st, m)
 }
 
 // addsManaOrDraws matches an ability's text that adds mana or draws
