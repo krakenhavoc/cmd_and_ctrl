@@ -29,6 +29,13 @@ import (
 // nothing bounds it to once: Ishkanah's {6}{B} twice from fourteen lands
 // drains 2 x 4 at a seat on 8. The first activation is the move; the
 // next window counts the one on the stack and asks again.
+//
+// With Config.PingKills too, in the bot's own declare blockers step the
+// damage its unblocked attackers will deal each seat is counted with the
+// activation (eng15), as pingFinish does for free pings: a mana-cost
+// ping that is short alone is the kill beside the attack. A row that
+// removes counters from its own source leaves that source out of the
+// attack, since it shrinks as it pings.
 
 // activationKill is the activation on offer, aimed at one opponent, whose
 // declared damage or life loss is at least that opponent's life: the
@@ -37,8 +44,9 @@ func (p *Policy) activationKill(st *state, moves []legal.Move) (aiseat.Decision,
 	if !p.cfg.ActivationKills || st.view == nil {
 		return aiseat.Decision{}, false
 	}
-	best, bestLife, bestAmt := -1, 0, 0
+	best, bestLife, bestAmt, bestCombat := -1, 0, 0, 0
 	var bestID, bestSrc string
+	blocked := p.cfg.PingKills && st.myTurn && st.step == "declare_blockers"
 	for i := range moves {
 		m := moves[i]
 		if m.Kind != legal.KindActivate {
@@ -71,29 +79,45 @@ func (p *Policy) activationKill(st *state, moves []legal.Move) (aiseat.Decision,
 			if o.ID != cp.Targets[0].ID || o.Eliminated || o.Life <= 0 || o.CantLoseLife || o.Teammate {
 				continue
 			}
+			// eng15: after blocks, what the unblocked attackers will deal
+			// o comes off the life the activation must take.
+			need, combat := o.Life, 0
+			if blocked {
+				var spent map[string]bool
+				if row.CounterCostN > 0 && row.CounterCostSelf {
+					spent = map[string]bool{src.InstanceID: true}
+				}
+				combat = unblockedAttackDamage(st, o, spent)
+				if combat >= need {
+					// The attack kills by itself; the activation adds nothing.
+					continue
+				}
+				need -= combat
+			}
 			// data180: the copies already on the stack resolve first. When
 			// they take the seat's last life, one more is wasted: seed
 			// 18010209 drained a seat on 7 twice with seven Spiders.
 			onStack := st.ownCopiesOnStack(src, row, o.ID)
-			if one*onStack >= o.Life {
+			if one*onStack >= need {
 				continue
 			}
 			amt := one
-			if amt < o.Life && p.cfg.RepeatedActivationKills && cp.XValue == 0 {
+			if amt < need && p.cfg.RepeatedActivationKills && cp.XValue == 0 {
 				amt = one * (p.repeatTimes(st, m, row) + onStack)
 			}
-			if amt >= o.Life && (best < 0 || o.Life < bestLife) {
-				best, bestLife, bestAmt, bestID, bestSrc = i, o.Life, amt, o.ID, src.Name
+			if amt >= need && (best < 0 || o.Life < bestLife) {
+				best, bestLife, bestAmt, bestCombat, bestID, bestSrc = i, o.Life, amt, combat, o.ID, src.Name
 			}
 		}
 	}
 	if best < 0 {
 		return aiseat.Decision{}, false
 	}
-	return aiseat.Decision{
-		Index:  best,
-		Reason: fmt.Sprintf("activation kill: %s's %d for %s's last %d", bestSrc, bestAmt, st.seatName(bestID), bestLife),
-	}, true
+	reason := fmt.Sprintf("activation kill: %s's %d for %s's last %d", bestSrc, bestAmt, st.seatName(bestID), bestLife)
+	if bestCombat > 0 {
+		reason += fmt.Sprintf(", with %d from the unblocked attack", bestCombat)
+	}
+	return aiseat.Decision{Index: best, Reason: reason}, true
 }
 
 // repeatTimes is how many times activation m of row can be paid
