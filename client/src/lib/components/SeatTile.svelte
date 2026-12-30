@@ -35,6 +35,11 @@
   // and a band down the tile's left edge, "Your team" on the viewer's
   // team, and the emperor's role filled in that colour with a crown.
   //
+  // At a Star table (#10195, ADR 0252 §2) the seats fix each player's two
+  // enemies, so the badge tags each other seat Enemy or Ally to you, and
+  // your own tile names your two enemies; the host swaps seats as at a
+  // team table.
+  //
   // While the table's ready-check moment plays (ADR 0212 §2, `moment`),
   // a ready tile's check pops in seat order and the tile whose deck just
   // landed gets one brief ring. The page sets `moment` only under full
@@ -44,6 +49,7 @@
   import type { DeckArt } from "../deckGrid";
   import { L } from "../labels";
   import { readyDelayMs } from "../readyMoment";
+  import type { LobbyStarSeat } from "../lobbyTeams";
   import { seatName, type SeatTileText } from "../tablesPage";
   import { teamColor } from "../teams";
   import AgentChip from "./AgentChip.svelte";
@@ -98,6 +104,8 @@
     teamStart?: boolean;
     /** An Emperor table: the seat's role, "Emperor" or "General" (ADR 0250). */
     role?: string;
+    /** A Star table: how the seat stands to you, and whose enemies it names (#10195). */
+    star?: LobbyStarSeat;
     /** The host's seat picker at a Two-Headed Giant table: swap with a taken seat. */
     swap?: {
       options: { id: string; label: string }[];
@@ -126,6 +134,7 @@
     teamMine = false,
     teamStart = false,
     role,
+    star,
     swap,
   }: Props = $props();
 
@@ -232,6 +241,8 @@
           >{teamMine ? L.yourTeam : L.teamName(team)}</span
         >{/if}{#if role}<span class="role" class:emperor
           >{#if emperor}<Icon name="crown" size={10} />{/if}{role}</span
+        >{/if}{#if star?.mark}<span class="star-mark" class:enemy={star.mark === "enemy"}
+          >{star.mark === "enemy" ? L.starEnemy : L.starAlly}</span
         >{/if}</span
     >
     {#if preview}<span class="preview-mark">Preview</span>{/if}
@@ -264,6 +275,7 @@
       {/if}
       <span class="what" class:muted={!ready && !preview}>{text?.what ?? ""}</span>
       {#if text?.second}<span class="second">{text.second}</span>{/if}
+      {#if star?.enemies}<span class="second star-enemies">{star.enemies}</span>{/if}
       {#if befriend}
         <span class="befriend">
           {#if befriend.state === "none"}
@@ -304,6 +316,7 @@
       </span>
     {:else}
       <span class="who"><span class="name dim">{held || "Open seat"}</span></span>
+      {#if star?.enemies}<span class="second star-enemies">{star.enemies}</span>{/if}
       {#if oninvite || addBot}
         <span class="openacts">
           {#if oninvite}
@@ -629,6 +642,20 @@
     border-radius: 999px;
     background: var(--team);
     color: color-mix(in srgb, var(--team) 15%, black);
+  }
+  /* A Star table's Enemy or Ally tag (#10195). An enemy is the seat you
+     must put out, so it reads in --danger; an ally stays quiet. */
+  .star-mark {
+    margin-left: 2px;
+    padding-left: 6px;
+    border-left: 1px solid color-mix(in srgb, var(--fg) 30%, transparent);
+    color: var(--fg-muted);
+  }
+  .star-mark.enemy {
+    color: var(--danger);
+  }
+  .star-enemies {
+    color: var(--fg);
   }
   /* A band down the left edge in the team's colour, so a team's tiles
      read as one before any tag is read. */

@@ -138,7 +138,12 @@
   import MoreMenu, { type MoreItem } from "../lib/components/MoreMenu.svelte";
   import ContextMenu from "../lib/components/ContextMenu.svelte";
   import SeatTile from "../lib/components/SeatTile.svelte";
-  import { lobbyTeamLayout, onMyLobbyTeam, startsLobbyTeam } from "../lib/lobbyTeams";
+  import {
+    lobbyStarSeat,
+    lobbyTeamLayout,
+    onMyLobbyTeam,
+    startsLobbyTeam,
+  } from "../lib/lobbyTeams";
   import { contextMenuTrigger, type MenuPoint } from "../lib/menuTrigger";
   import RemovedNotice from "../lib/components/RemovedNotice.svelte";
   import {
@@ -2215,6 +2220,7 @@
                         teamMine={onMyLobbyTeam(g, p.seat, myNo)}
                         teamStart={startsLobbyTeam(g, p.seat)}
                         role={roleOfTableSeat(g, p.seat)}
+                        star={lobbyStarSeat(g, lobbySlots(g), p.seat, myNo)}
                         swap={canArrangeTeams(g, { isAdmin, mySeat: mySeat(g) })
                           ? {
                               options: swapOptions(g, p),
@@ -2257,6 +2263,7 @@
                         teamMine={onMyLobbyTeam(g, i, myNo)}
                         teamStart={startsLobbyTeam(g, i)}
                         role={roleOfTableSeat(g, i)}
+                        star={lobbyStarSeat(g, lobbySlots(g), i, myNo)}
                         held={isHeld ? heldText(g) : ""}
                         oninvite={invitesPlayers(g) && !isHeld
                           ? (el) => toggleInviteMenu(g, el, i)

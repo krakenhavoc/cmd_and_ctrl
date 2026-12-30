@@ -50,6 +50,22 @@ describe("teams (#8521, ADR 0248)", () => {
     ).toBe(false);
   });
 
+  it("lets them arrange an unstarted Star table too, whose seats fix the enemies (#10195)", () => {
+    const g = table({ two_headed_giant: false, star: true });
+    expect(canArrangeTeams(g, { isAdmin: false, mySeat: g.players[1] })).toBe(true);
+    expect(canArrangeTeams(g, { isAdmin: false, mySeat: g.players[2] })).toBe(false);
+    expect(canArrangeTeams({ ...g, state: "active" }, { isAdmin: true, mySeat: null })).toBe(false);
+    expect(canArrangeTeams({ ...g, star: false }, { isAdmin: true, mySeat: null })).toBe(false);
+  });
+
+  it("names a Star table's swap options by seat and name, with no team (#10195)", () => {
+    const g = table({ two_headed_giant: false, star: true });
+    expect(swapOptions(g, g.players[1]).map((o) => o.label)).toEqual([
+      "Seat 2 · Bob",
+      "Seat 3 · Carol",
+    ]);
+  });
+
   it("offers every other seat, in seat order, named by seat and team", () => {
     const g = table();
     expect(swapOptions(g, g.players[1]).map((o) => o.label)).toEqual([
