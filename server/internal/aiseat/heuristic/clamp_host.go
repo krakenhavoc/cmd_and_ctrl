@@ -1,6 +1,7 @@
 package heuristic
 
 import (
+	"fmt"
 	"slices"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
@@ -182,6 +183,13 @@ func (p *Policy) clampHostValue(st *state, src *protocol.CardView, cp activatePa
 	target := equipTarget(st, cp)
 	if !ok || target == nil || target.Controller != st.me || !isCreature(target) || target.Toughness-target.DamageMarked <= drop {
 		return 0, "", false
+	}
+	if n, out := p.deathDrawsDeck(st, target, src); out {
+		// #10232 (clamp_death_library.go): its death would draw the bot out.
+		return min(clampStrandsAnswer, p.cfg.PassThreshold-0.1), fmt.Sprintf("equip declined: %s's death would draw %d from a library of %d (CR 704.5b)", target.Name, n, st.seat.Library.Count), true
+	}
+	if n, under := p.equipDigsUnderFloor(st, target, src); under {
+		return min(clampStrandsAnswer, p.cfg.PassThreshold-0.1), fmt.Sprintf("equip declined: %s's death would draw %d of a library of %d, under its floor", target.Name, n, st.seat.Library.Count), true
 	}
 	grant, _ := readEquipGrant(src)
 	pump := &protocol.PumpView{Power: grant.power, Toughness: grant.toughness}
