@@ -184,7 +184,7 @@ func (st *state) restrictionTakeShare(c *protocol.CardView, rs []string) float64
 // blocksMatter reports whether the bot has a creature that could attack
 // host's controller and that host could block.
 func (st *state) blocksMatter(host *protocol.CardView) bool {
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller != st.me || !isCreature(c) || c.Power <= 0 || hasKeyword(c, "defender") || hasRestriction(c, "cant_attack") {
 			continue
 		}

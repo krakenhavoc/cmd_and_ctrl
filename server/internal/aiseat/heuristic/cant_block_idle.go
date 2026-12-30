@@ -57,7 +57,7 @@ func (st *state) attackerItBlocks(c *protocol.CardView) bool {
 	if !st.myTurn {
 		return false
 	}
-	for _, b := range st.bf {
+	for _, b := range st.bfCards() {
 		if b.Controller != st.me || !isCreature(b) || hasRestriction(b, "cant_attack") {
 			continue
 		}
