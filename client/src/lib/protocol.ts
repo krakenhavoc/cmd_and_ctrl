@@ -5908,6 +5908,9 @@ export interface PurposeView {
   // #7634: its controller always discards their whole hand as the spell
   // resolves (Windfall), so `discards` is absent.
   discards_hand?: boolean;
+  // #10247: its resolution always takes every player's whole hand away
+  // (Timetwister, Memory, Windfall), so a card held through it is gone.
+  each_player_loses_hand?: boolean;
   // #8026: `draws` happen only if its controller discards `discards`,
   // which it may decline (Thrilling Discovery).
   draws_if_discards?: boolean;

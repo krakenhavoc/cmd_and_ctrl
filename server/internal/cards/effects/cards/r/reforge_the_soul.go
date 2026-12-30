@@ -20,7 +20,7 @@ func init() {
 		OracleID:         "ece854f8-8c60-4f30-894f-2286d3dd61b9",
 		Name:             "Reforge the Soul",
 		Completeness:     effects.CompletenessFull,
-		Purpose:          game.Purpose{DiscardsHand: true},
+		Purpose:          game.Purpose{DiscardsHand: true, EachPlayerLosesHand: true},
 		AlternativeCosts: []game.AlternativeCost{effects.Miracle("{1}{R}")},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.B10EachPlayerWheels(ctx.Game, item)

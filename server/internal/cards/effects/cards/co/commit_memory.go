@@ -62,6 +62,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     oracle + "#1",
 		Name:         "Memory",
+		Purpose:      game.Purpose{EachPlayerLosesHand: true}, // #10247
 		Completeness: effects.CompletenessFull,
 		OnResolve:    effects.EchoOfEonsResolve,
 	})

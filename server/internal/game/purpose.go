@@ -802,6 +802,16 @@ type Purpose struct {
 	// (Fateful Showdown, Awaken the Erstwhile): a reader casts the rest
 	// of the hand first. Declared on the card or a spell's mode only.
 	DiscardsHand bool
+	// EachPlayerLosesHand is set on a spell whose resolution always takes
+	// every player's whole hand away, its controller's among them, by a
+	// shuffle into the library or a discard, before anyone draws again
+	// (#10247): Timetwister, Memory, Windfall, Wheel of Fortune. A card
+	// held in any hand with it on the stack is not in that hand once it
+	// resolves, so a reader does not hold an instant through it. A "may",
+	// a vote, a hand only one player loses, or a count of what was
+	// discarded that the controller pays for is not declared. Declared on
+	// the card or a spell's mode only.
+	EachPlayerLosesHand bool
 	// Lands is how many land cards it puts onto the battlefield under
 	// its controller's control: Rampant Growth 1, Harrow 2. A land put
 	// into the hand (Cultivate's second) is a Tutor, not a Land.
@@ -4350,6 +4360,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		Discards:                    p.Discards + o.Discards,
 		DiscardsUnlessNonbasic:      p.DiscardsUnlessNonbasic + o.DiscardsUnlessNonbasic,
 		DiscardsHand:                p.DiscardsHand || o.DiscardsHand,
+		EachPlayerLosesHand:         p.EachPlayerLosesHand || o.EachPlayerLosesHand,
 		DrawsIfDiscards:             p.DrawsIfDiscards || o.DrawsIfDiscards,
 		Lands:                       p.Lands + o.Lands,
 		Tutors:                      p.Tutors + o.Tutors,

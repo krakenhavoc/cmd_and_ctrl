@@ -39,6 +39,7 @@ func init() {
 	Register(Spec{
 		OracleID:         "23d3e5fe-3f82-44cf-91a1-6646a12a0255",
 		Name:             "Echo of Eons",
+		Purpose:          game.Purpose{EachPlayerLosesHand: true}, // #10247
 		Completeness:     CompletenessFull,
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{Flashback("{2}{U}")},

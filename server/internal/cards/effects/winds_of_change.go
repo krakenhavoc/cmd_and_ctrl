@@ -28,6 +28,7 @@ func init() {
 	Register(Spec{
 		OracleID:     "f525cf10-e24c-4c46-9a13-6f8579d09d50",
 		Name:         "Winds of Change",
+		Purpose:      game.Purpose{EachPlayerLosesHand: true}, // #10247
 		Completeness: CompletenessFull,
 		OnResolve: func(_ *game.StackItem, ctx *Context) error {
 			return WindsOfChangeShuffleFrom(ctx.Game, TablePlayers(ctx), nil)
