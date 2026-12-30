@@ -691,10 +691,548 @@
     "requests": 387,
     "subagent_requests": 387
    }
+  },
+  "2026-10-28": {
+   "claude-opus-5-5": {
+    "cache_read": 3183700,
+    "cache_write_1h": 242917,
+    "cache_write_5m": 0,
+    "input": 34,
+    "output": 8327,
+    "requests": 14
+   }
+  },
+  "2026-11-03": {
+   "claude-opus-5-5": {
+    "cache_read": 1791872,
+    "cache_write_1h": 19348,
+    "cache_write_5m": 0,
+    "input": 34,
+    "output": 8538,
+    "requests": 16
+   },
+   "claude-sonnet-5-5": {
+    "cache_read": 10495312,
+    "cache_write_1h": 0,
+    "cache_write_5m": 320520,
+    "input": 164,
+    "output": 118216,
+    "requests": 82,
+    "subagent_requests": 82
+   }
+  },
+  "2026-11-10": {
+   "claude-fable-5-2": {
+    "cache_read": 40589615,
+    "cache_write_1h": 318196,
+    "cache_write_5m": 247991,
+    "input": 426,
+    "output": 215583,
+    "requests": 191,
+    "subagent_requests": 37
+   }
+  },
+  "2026-11-11": {
+   "claude-fable-5-2": {
+    "cache_read": 109030107,
+    "cache_write_1h": 3110136,
+    "cache_write_5m": 823764,
+    "input": 902,
+    "output": 320913,
+    "requests": 402,
+    "subagent_requests": 139
+   },
+   "claude-haiku-5-5": {
+    "cache_read": 75384,
+    "cache_write_1h": 0,
+    "cache_write_5m": 44417,
+    "input": 6,
+    "output": 1117,
+    "requests": 3,
+    "subagent_requests": 3
+   },
+   "claude-sonnet-5-5": {
+    "cache_read": 90711024,
+    "cache_write_1h": 0,
+    "cache_write_5m": 1493832,
+    "input": 1082,
+    "output": 437787,
+    "requests": 538,
+    "subagent_requests": 538
+   }
+  },
+  "2026-11-12": {
+   "claude-fable-5-2": {
+    "cache_read": 18906607,
+    "cache_write_1h": 1350092,
+    "cache_write_5m": 0,
+    "input": 246,
+    "output": 71587,
+    "requests": 105
+   },
+   "claude-sonnet-5-5": {
+    "cache_read": 14561644,
+    "cache_write_1h": 0,
+    "cache_write_5m": 189979,
+    "input": 228,
+    "output": 56687,
+    "requests": 112,
+    "subagent_requests": 112
+   }
+  },
+  "2026-11-13": {
+   "claude-fable-5-2": {
+    "cache_read": 2018657,
+    "cache_write_1h": 172629,
+    "cache_write_5m": 0,
+    "input": 30,
+    "output": 3504,
+    "requests": 11
+   }
+  },
+  "2026-11-16": {
+   "claude-opus-5-5": {
+    "cache_read": 12902013,
+    "cache_write_1h": 455156,
+    "cache_write_5m": 0,
+    "input": 244,
+    "output": 113383,
+    "requests": 104
+   },
+   "claude-sonnet-5-5": {
+    "cache_read": 18835942,
+    "cache_write_1h": 0,
+    "cache_write_5m": 619330,
+    "input": 307,
+    "output": 161078,
+    "requests": 154,
+    "subagent_requests": 154
+   }
+  },
+  "2026-11-17": {
+   "claude-opus-5-5": {
+    "cache_read": 140112369,
+    "cache_write_1h": 1376568,
+    "cache_write_5m": 0,
+    "input": 834,
+    "output": 221173,
+    "requests": 382
+   }
+  },
+  "2026-11-18": {
+   "claude-opus-5-5": {
+    "cache_read": 348512254,
+    "cache_write_1h": 1293144,
+    "cache_write_5m": 0,
+    "input": 1540,
+    "output": 374695,
+    "requests": 682
+   }
+  },
+  "2026-11-19": {
+   "claude-opus-5-5": {
+    "cache_read": 158707495,
+    "cache_write_1h": 2252196,
+    "cache_write_5m": 0,
+    "input": 1090,
+    "output": 253515,
+    "requests": 476
+   }
+  },
+  "2026-11-20": {
+   "claude-opus-5-5": {
+    "cache_read": 2695331,
+    "cache_write_1h": 212013,
+    "cache_write_5m": 0,
+    "input": 64,
+    "output": 14901,
+    "requests": 29
+   }
+  },
+  "2026-11-21": {
+   "claude-opus-5-5": {
+    "cache_read": 143302491,
+    "cache_write_1h": 817288,
+    "cache_write_5m": 0,
+    "input": 756,
+    "output": 174173,
+    "requests": 325
+   }
+  },
+  "2026-11-23": {
+   "claude-opus-5-5": {
+    "cache_read": 7058981,
+    "cache_write_1h": 181809,
+    "cache_write_5m": 0,
+    "input": 154,
+    "output": 37833,
+    "requests": 70
+   }
+  },
+  "2026-11-24": {
+   "claude-opus-5-5": {
+    "cache_read": 20181240,
+    "cache_write_1h": 705050,
+    "cache_write_5m": 0,
+    "input": 296,
+    "output": 96649,
+    "requests": 132
+   }
+  },
+  "2026-11-25": {
+   "claude-opus-5-5": {
+    "cache_read": 63436670,
+    "cache_write_1h": 2427557,
+    "cache_write_5m": 0,
+    "input": 484,
+    "output": 202370,
+    "requests": 217
+   }
+  },
+  "2026-11-26": {
+   "claude-opus-5-5": {
+    "cache_read": 21115599,
+    "cache_write_1h": 842902,
+    "cache_write_5m": 0,
+    "input": 356,
+    "output": 117473,
+    "requests": 161
+   }
+  },
+  "2026-11-27": {
+   "claude-opus-5-5": {
+    "cache_read": 19433415,
+    "cache_write_1h": 1249603,
+    "cache_write_5m": 0,
+    "input": 342,
+    "output": 106075,
+    "requests": 149
+   }
+  },
+  "2026-11-28": {
+   "claude-opus-5-5": {
+    "cache_read": 16353332,
+    "cache_write_1h": 1966433,
+    "cache_write_5m": 0,
+    "input": 148,
+    "output": 40048,
+    "requests": 63
+   }
+  },
+  "2026-11-30": {
+   "claude-opus-5-5": {
+    "cache_read": 32514189,
+    "cache_write_1h": 1823321,
+    "cache_write_5m": 0,
+    "input": 246,
+    "output": 85044,
+    "requests": 108
+   }
+  },
+  "2026-12-01": {
+   "claude-opus-5-5": {
+    "cache_read": 14944809,
+    "cache_write_1h": 581974,
+    "cache_write_5m": 0,
+    "input": 222,
+    "output": 60080,
+    "requests": 103
+   }
+  },
+  "2026-12-02": {
+   "claude-opus-5-5": {
+    "cache_read": 61117280,
+    "cache_write_1h": 1544975,
+    "cache_write_5m": 0,
+    "input": 678,
+    "output": 185048,
+    "requests": 296
+   }
+  },
+  "2026-12-03": {
+   "claude-opus-5-5": {
+    "cache_read": 31882964,
+    "cache_write_1h": 2445398,
+    "cache_write_5m": 0,
+    "input": 334,
+    "output": 147192,
+    "requests": 154
+   }
+  },
+  "2026-12-04": {
+   "claude-opus-5-5": {
+    "cache_read": 4163179,
+    "cache_write_1h": 401964,
+    "cache_write_5m": 0,
+    "input": 28,
+    "output": 11029,
+    "requests": 11
+   }
+  },
+  "2026-12-06": {
+   "claude-opus-5-5": {
+    "cache_read": 8873607,
+    "cache_write_1h": 1060777,
+    "cache_write_5m": 0,
+    "input": 40,
+    "output": 29592,
+    "requests": 19
+   }
+  },
+  "2026-12-07": {
+   "claude-opus-5-5": {
+    "cache_read": 104880955,
+    "cache_write_1h": 3019816,
+    "cache_write_5m": 165441,
+    "input": 700,
+    "output": 274652,
+    "requests": 322,
+    "subagent_requests": 65
+   }
+  },
+  "2026-12-08": {
+   "claude-opus-5-5": {
+    "cache_read": 81821505,
+    "cache_write_1h": 3039766,
+    "cache_write_5m": 0,
+    "input": 372,
+    "output": 114608,
+    "requests": 163
+   }
+  },
+  "2026-12-09": {
+   "claude-opus-5-5": {
+    "cache_read": 27691345,
+    "cache_write_1h": 1589040,
+    "cache_write_5m": 0,
+    "input": 188,
+    "output": 58221,
+    "requests": 85
+   }
+  },
+  "2026-12-10": {
+   "claude-opus-5-5": {
+    "cache_read": 18566362,
+    "cache_write_1h": 440030,
+    "cache_write_5m": 0,
+    "input": 280,
+    "output": 73756,
+    "requests": 116
+   }
+  },
+  "2026-12-11": {
+   "claude-opus-5-5": {
+    "cache_read": 42421107,
+    "cache_write_1h": 541781,
+    "cache_write_5m": 0,
+    "input": 244,
+    "output": 47350,
+    "requests": 96
+   }
+  },
+  "2026-12-12": {
+   "claude-opus-5-5": {
+    "cache_read": 4334368,
+    "cache_write_1h": 527938,
+    "cache_write_5m": 0,
+    "input": 24,
+    "output": 5303,
+    "requests": 9
+   }
+  },
+  "2026-12-13": {
+   "claude-opus-5-5": {
+    "cache_read": 85491285,
+    "cache_write_1h": 1398083,
+    "cache_write_5m": 0,
+    "input": 340,
+    "output": 67536,
+    "requests": 124
+   }
+  },
+  "2026-12-14": {
+   "claude-opus-5-5": {
+    "cache_read": 47505188,
+    "cache_write_1h": 1243897,
+    "cache_write_5m": 0,
+    "input": 192,
+    "output": 41056,
+    "requests": 67
+   }
+  },
+  "2026-12-15": {
+   "claude-opus-5-5": {
+    "cache_read": 2742000,
+    "cache_write_1h": 297424,
+    "cache_write_5m": 0,
+    "input": 60,
+    "output": 31100,
+    "requests": 27
+   }
+  },
+  "2026-12-16": {
+   "claude-opus-5-5": {
+    "cache_read": 4997419,
+    "cache_write_1h": 529231,
+    "cache_write_5m": 0,
+    "input": 78,
+    "output": 41215,
+    "requests": 37
+   }
+  },
+  "2026-12-17": {
+   "claude-opus-5-5": {
+    "cache_read": 7069563,
+    "cache_write_1h": 616386,
+    "cache_write_5m": 0,
+    "input": 126,
+    "output": 63283,
+    "requests": 60
+   }
+  },
+  "2026-12-18": {
+   "claude-opus-5-5": {
+    "cache_read": 39040408,
+    "cache_write_1h": 781045,
+    "cache_write_5m": 0,
+    "input": 444,
+    "output": 151731,
+    "requests": 201
+   }
+  },
+  "2026-12-19": {
+   "claude-opus-5-5": {
+    "cache_read": 23546272,
+    "cache_write_1h": 481749,
+    "cache_write_5m": 74657,
+    "input": 124,
+    "output": 37765,
+    "requests": 50,
+    "subagent_requests": 11
+   }
+  },
+  "2026-12-21": {
+   "claude-opus-5-5": {
+    "cache_read": 66620401,
+    "cache_write_1h": 1492259,
+    "cache_write_5m": 692935,
+    "input": 414,
+    "output": 189876,
+    "requests": 174,
+    "subagent_requests": 108
+   }
+  },
+  "2026-12-22": {
+   "claude-opus-5-5": {
+    "cache_read": 67951898,
+    "cache_write_1h": 454924,
+    "cache_write_5m": 1488829,
+    "input": 1136,
+    "output": 362704,
+    "requests": 496,
+    "subagent_requests": 243
+   }
+  },
+  "2026-12-23": {
+   "claude-opus-5-5": {
+    "cache_read": 59452969,
+    "cache_write_1h": 259394,
+    "cache_write_5m": 1339898,
+    "input": 874,
+    "output": 310675,
+    "requests": 376,
+    "subagent_requests": 229
+   }
+  },
+  "2026-12-24": {
+   "claude-opus-5-5": {
+    "cache_read": 120244405,
+    "cache_write_1h": 571272,
+    "cache_write_5m": 1595733,
+    "input": 1176,
+    "output": 400532,
+    "requests": 515,
+    "subagent_requests": 241
+   }
+  },
+  "2026-12-25": {
+   "claude-opus-5-5": {
+    "cache_read": 60356337,
+    "cache_write_1h": 525239,
+    "cache_write_5m": 1683199,
+    "input": 792,
+    "output": 345355,
+    "requests": 348,
+    "subagent_requests": 247
+   }
+  },
+  "2026-12-26": {
+   "claude-haiku-5-5": {
+    "cache_read": 14569,
+    "cache_write_1h": 0,
+    "cache_write_5m": 29861,
+    "input": 10,
+    "output": 6487,
+    "requests": 5,
+    "subagent_requests": 5
+   },
+   "claude-opus-5-5": {
+    "cache_read": 66908985,
+    "cache_write_1h": 296437,
+    "cache_write_5m": 1488614,
+    "input": 1072,
+    "output": 333006,
+    "requests": 458,
+    "subagent_requests": 336
+   }
+  },
+  "2026-12-27": {
+   "claude-opus-5-5": {
+    "cache_read": 65305392,
+    "cache_write_1h": 273910,
+    "cache_write_5m": 1248880,
+    "input": 1012,
+    "output": 289436,
+    "requests": 433,
+    "subagent_requests": 318
+   }
+  },
+  "2026-12-28": {
+   "claude-opus-5-5": {
+    "cache_read": 91527401,
+    "cache_write_1h": 228268,
+    "cache_write_5m": 1418555,
+    "input": 1360,
+    "output": 364616,
+    "requests": 593,
+    "subagent_requests": 440
+   }
+  },
+  "2026-12-29": {
+   "claude-opus-5-5": {
+    "cache_read": 100236649,
+    "cache_write_1h": 410226,
+    "cache_write_5m": 1697278,
+    "input": 1612,
+    "output": 416763,
+    "requests": 705,
+    "subagent_requests": 547
+   }
+  },
+  "2026-12-30": {
+   "claude-opus-5-5": {
+    "cache_read": 129493717,
+    "cache_write_1h": 185857,
+    "cache_write_5m": 1953076,
+    "input": 2094,
+    "output": 444508,
+    "requests": 893,
+    "subagent_requests": 718
+   }
   }
  },
  "person": "irobinson010",
  "schema": 1,
- "transcripts_cover_from": "2026-09-14",
- "updated": "2026-10-20T18:56:31+00:00"
+ "transcripts_cover_from": "2026-10-28",
+ "updated": "2026-12-30T21:29:43+00:00"
 }
