@@ -11464,3 +11464,31 @@ Warp Speed do.
   Demon, mill and sacrifice doesn't ask (on develop it asked); beside Uro's land from hand it still asks.
 
 **Back-out.** Taking `LandEntriesOnly` off the helper brings the prompts back.
+
+## Amendment 2026-12-30 (hundred and forty-ninth) — Cold-Eyed Selkie's "draw that many", and "the same number" settled (#8680) · Accepted · S75
+
+data124's seed 12240101 (#8680) asked "The game can't yet compare Cold-Eyed Selkie's trigger with the others": its "you
+may draw that many cards" was a closure.
+
+- `effects.DrawThatMany` is the item's controller drawing its triggering event's Amount, declared as `FootprintDraw`
+  with `AmountFromEvent`: the amount was fixed as the trigger was made, so nothing in the batch can change it. Cold-Eyed
+  Selkie and Starwinder use it; the "you may" stays the row's `OptionalPrompt`, which `optionalOrderShows` reads.
+- `sameOptionalDraw` (#7821's one exception: two optional draws one player decides, "the same number") compared the
+  declared steps. Two `AmountFromEvent` draws are equal as declared but draw what each event dealt, so it now also
+  compares the settled counts (`draws`). A blind 1 then a 3 after one card aren't the decisions a blind 3 then a 1
+  after three cards are, so that pair asks; two of the same size still don't.
+
+### What still asks
+
+- The Selkie beside any other trigger that draws, scries or looks at a hidden card (Jeskai Shrinekeeper, Gonti, Canny
+  Acquisitor, Bident of Thassa): that card is seen before its "you may" (#7821). This is the Gonti pair from the seed.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_draw_that_many_8680_test.go`: the Selkie beside Old Gnawbone, and beside
+  Starwinder with equal hits, doesn't ask (on develop both asked "can't yet compare"); beside Jeskai Shrinekeeper, and
+  beside Starwinder hitting for 3 to its 1, it asks for the "you may" reason.
+- `effects/tests/ex/footprint_conformance_test.go`: `DrawThatMany`.
+
+**Back-out.** Putting the closure back on the two cards brings the prompt back; reverting `sameOptionalDraw`'s count
+check lets unequal "draw that many" pairs through.
