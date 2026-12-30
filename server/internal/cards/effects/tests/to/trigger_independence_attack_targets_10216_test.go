@@ -22,11 +22,10 @@ import (
 // a10216Board is one attack: my permanents (name, type line, power), the
 // ones that attack, and the target each prompt takes, by name.
 type a10216Board struct {
-	perms   [][3]any
-	attack  []string
-	aims    []string
-	grave   bool
-	reverse bool
+	perms  [][3]any
+	attack []string
+	aims   []string
+	grave  bool
 }
 
 // a10216Play attacks, answers each target prompt with the first permanent
