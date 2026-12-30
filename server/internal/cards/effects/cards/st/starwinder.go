@@ -17,7 +17,8 @@ import (
 // control, one trigger per creature) with Cold-Eyed Selkie's optional
 // "draw that many": the count is the damage that creature dealt, and the
 // question is asked as the trigger resolves (CR 603.5). Warp is the
-// shared alternative cost (CR 702.185).
+// shared alternative cost (CR 702.185). The draw is effects.DrawThatMany,
+// a declared step, so the trigger-order check can read it (#8680).
 //
 // No simplification.
 func init() {
@@ -29,9 +30,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.OptionalDrawThatMany(effects.OnCombatDamage(func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.CombatDamageToPlayerBy(ev, source.Controller, g)
-			}, "Starwinder — draw that many cards", func(g *game.Game, item *game.StackItem) error {
-				return effects.DrawCards{Player: item.Controller, N: effects.ColdEyedSelkieDraws(g, item)}.Apply(effects.NewContext(g, item))
-			}), "Starwinder — draw that many cards?", effects.ColdEyedSelkieDraws),
+			}, "Starwinder — draw that many cards", effects.Do(effects.DrawThatMany{})), "Starwinder — draw that many cards?", effects.ColdEyedSelkieDraws),
 		},
 	})
 }

@@ -17,12 +17,16 @@ import (
 // names the player who was asked; with a library too short to pay, the
 // player has not paid and loses it all.
 func init() {
+	// #9312: a decline sets off the row below, which exiles the library
+	// above the rest of the upkeep batch: a draw goes before it.
+	upkeep := effects.CumulativeUpkeepPaying("Thought Lash — cumulative upkeep: exile the top card of your library", effects.ExileLibraryTopPayment(1), "", "")
+	upkeep.Purpose.DeclineEmptiesLibrary = true
 	effects.Register(effects.Spec{
 		OracleID:     "81fe7c5e-503e-488c-b06c-1615ed38e5a3",
 		Name:         "Thought Lash",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.CumulativeUpkeepPaying("Thought Lash — cumulative upkeep: exile the top card of your library", effects.ExileLibraryTopPayment(1), "", ""),
+			upkeep,
 			effects.WhenCumulativeUpkeepIsNotPaid("Thought Lash — that player exiles all cards from their library", effects.OldB818ThatPlayerExilesTheirLibrary),
 		},
 		Activated: []effects.ActivatedAbility{{

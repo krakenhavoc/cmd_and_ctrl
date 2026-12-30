@@ -205,3 +205,18 @@ func tokenReplacementSetAside(r *ReplacementEffect, controller uuid.UUID, entrie
 	}
 	return true
 }
+
+// landEntryReplacementSetAside reports a battlefield replacement the
+// reactor rule reads past for a batch (#9896): it declares
+// LandEntriesOnly, watches only zone moves, and the batch's entries are
+// all known and put no land onto the battlefield, under any player.
+// Horizon Explorer's "lands you control enter untapped" then applies to
+// nothing the batch does. typesChange reports whether a static on the
+// board could give an entering token a card type it was not printed with:
+// then any entry might be a land, and the replacement still counts.
+func landEntryReplacementSetAside(r *ReplacementEffect, entries batchEntries, typesChange func() bool) bool {
+	if !r.LandEntriesOnly || len(r.Watches) != 1 || r.Watches[0] != EventZoneMove || entries.unknown {
+		return false
+	}
+	return !entries.mayLetALandEnter(uuid.Nil, false, typesChange())
+}

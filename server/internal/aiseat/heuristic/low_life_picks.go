@@ -120,7 +120,8 @@ func (p *Policy) lowLifePickValue(st *state, m legal.Move) (float64, string) {
 // they are gone (a sweep takes it too, #8077). At a team table the
 // teammate's seat attacks no one on the bot's team, and its untapped
 // creatures block beside the bot's (CR 805.10d, #8653). Both need team,
-// Config.LowLifeSkipsTeammate.
+// Config.LowLifeSkipsTeammate. A seat whose range of influence keeps
+// the bot out of its attacks is passed over (kill_walk_range.go, #10235).
 func (st *state) stopsNextKill(life int, gone map[string]bool, team bool) bool {
 	stops, _ := st.nextKillWalk(life, gone, team, false)
 	return stops
@@ -172,7 +173,7 @@ func (st *state) nextKillWalk(life int, gone map[string]bool, team, keptBlockers
 		}
 		leading = false
 		now := i == active
-		if s.Eliminated || (now && !beforeAttackers(st.step)) {
+		if s.Eliminated || (now && !beforeAttackers(st.step)) || st.cantAttackMe(s.ID) {
 			continue
 		}
 		var all, left []*protocol.CardView

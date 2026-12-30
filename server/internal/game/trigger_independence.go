@@ -3898,7 +3898,11 @@ func sameOptionalDraw(a, b *triggerAccess) bool {
 			return false
 		}
 	}
-	return true
+	// The same number, counted as each step settled: two "draw that many"
+	// steps (AmountFromEvent, #8680) are equal as declared but draw what
+	// each one's event dealt, and a blind 1 then a 3 after one card aren't
+	// the decisions a blind 3 then a 1 after three are.
+	return a.draws[a.chooser] == b.draws[b.chooser]
 }
 
 // reveals reports an item that could show a player something hidden: a
@@ -7335,6 +7339,19 @@ func (g *Game) reactorLocked(emits map[EventKind]bool, entries batchEntries, liv
 				// there (#10130: an opponent's Chatterfang beside a
 				// Treasure maker and a drain).
 				if z == g.Battlefield && tokenReplacementSetAside(&r, c.Controller, entries) {
+					continue
+				}
+				// A replacement that sees only lands entering does
+				// nothing to a batch that puts no land onto the
+				// battlefield (#9896: Horizon Explorer beside three
+				// Lamentation destroys).
+				if z == g.Battlefield && landEntryReplacementSetAside(&r, entries, func() bool {
+					if typesChange == nil {
+						tc := g.boardTypeChangesLocked()
+						typesChange = &tc
+					}
+					return typesChange.cardTypes
+				}) {
 					continue
 				}
 				k, ok := watches(r.Watches)
