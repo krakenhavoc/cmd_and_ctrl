@@ -241,6 +241,14 @@ type Purpose struct {
 	// this creature attacks, mill cards equal to its power". SelfMills is
 	// then zero. Allowed only on a self_attacks row.
 	SelfMillsCounted MillCount
+	// DeclineEmptiesLibrary is set on a cumulative upkeep row whose
+	// source also prints "When a player doesn't pay this permanent's
+	// cumulative upkeep, that player exiles all cards from their library"
+	// (#9312): Thought Lash. A decline puts that trigger on the stack above
+	// the rest of its controller's upkeep batch, so a draw that resolves
+	// after it finds an empty library (CR 704.5b). Allowed only on a
+	// triggered row of the cumulative upkeep keyword.
+	DeclineEmptiesLibrary bool
 	// ShieldsController is set on a flash permanent that keeps combat
 	// damage from killing its controller the turn it enters (#7116):
 	// Selfless Squire's "prevent all damage that would be dealt to you

@@ -5,6 +5,7 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+	"unicode"
 	"unicode/utf8"
 
 	"github.com/google/uuid"
@@ -164,6 +165,10 @@ import (
 // Shadow Master's copy of Shredder; and Sovereign Okinec Ahau's "power
 // greater than that creature's base power" is a power read, so team
 // pumps go before it (trig133, #9868).
+//
+// A draw goes before a cumulative upkeep whose decline exiles its
+// controller's library (#9312: Phyrexian Arena before Thought Lash), so
+// the draw doesn't find the library already gone (CR 704.5b).
 //
 // None of it changes what a trigger does, only which resolves first, and
 // a suggestion is display: the answer is validated as any other order.
@@ -652,6 +657,12 @@ type TriggerTraits struct {
 	// the count goes after the check (#7707).
 	ChecksOpponentMore string
 	PutsOwnLand        bool
+	// DeclineEmptiesLibrary is a cumulative upkeep whose decline sets off
+	// its source's "that player exiles all cards from their library"
+	// (#9312, Thought Lash), declared on the row
+	// (PurposeView.DeclineEmptiesLibrary). That trigger goes on the stack
+	// above the rest of the batch.
+	DeclineEmptiesLibrary bool
 }
 
 // TriggerTraitsOf reads a pending trigger from its declared row purpose
@@ -671,6 +682,7 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 		t.GainsLife = pu.LifeGain
 		t.LosesLife = pu.ControllerLosesLife
 		t.CausesDeaths = pu.Sweep != nil
+		t.DeclineEmptiesLibrary = pu.DeclineEmptiesLibrary
 	}
 	text := strings.ToLower(item.Label + " " + withoutQuotedAbilities(triggerEffectText(item.AbilityText)))
 	// #10174: a pending fabricate trigger's view carries only its label,
@@ -3535,6 +3547,19 @@ var triggerOrderRules = []triggerOrderRule{
 		}
 		return b2f(!(a.MakerLosesLife && b.PaysLife))
 	}},
+	{"a draw before a cumulative upkeep whose decline empties the library", func(a, b TriggerTraits, _ int) float64 {
+		// #9312: Phyrexian Arena's draw before Thought Lash's cumulative
+		// upkeep. Declined, Lash's "that player exiles all cards from
+		// their library" triggers and goes on the stack above the draw,
+		// so the draw then finds an empty library and its controller
+		// loses (CR 704.5b). Paid, either order exiles one card and
+		// draws one, and neither is better. So the draw first is never
+		// worse, and by far when the player declines.
+		if !a.Draws || a.DeclineEmptiesLibrary || !b.DeclineEmptiesLibrary {
+			return 0
+		}
+		return 10.5
+	}},
 	{"a draw before a payment", func(a, b TriggerTraits, _ int) float64 {
 		// #7793: Phyrexian Arena's draw before Mystic Remora's cumulative
 		// upkeep {1}, Dark Confidant's card before Lifecrafter's
@@ -4488,6 +4513,27 @@ func pendingTriggerView(v *GameView, id string) *StackItemView {
 	return nil
 }
 
+// rowLabelOfTrigger is a pending trigger's label as its source's ability
+// row shows it: the card's name and the separator after it dropped from
+// the front, and the first letter capitalised (game.abilityRowLabel).
+// The label as it was when it doesn't start with the name.
+func rowLabelOfTrigger(label, name string) string {
+	if name == "" {
+		return label
+	}
+	for _, sep := range []string{" — ", ": ", " - "} {
+		if rest, ok := strings.CutPrefix(label, name+sep); ok {
+			rest = strings.TrimSpace(rest)
+			r, size := utf8.DecodeRuneInString(rest)
+			if r == utf8.RuneError {
+				return label
+			}
+			return string(unicode.ToUpper(r)) + rest[size:]
+		}
+	}
+	return label
+}
+
 // triggerRowPurpose is the declared purpose of the triggered row on the
 // item's source whose label is the item's, read from the public zones,
 // or nil.
@@ -4505,9 +4551,13 @@ func triggerRowPurpose(v *GameView, item *StackItemView) *PurposeView {
 			if c.InstanceID != item.SourceCardID {
 				continue
 			}
+			// A row's label drops its card's name from the front
+			// ("Phyrexian Arena — draw a card…" reads "Draw a card…"),
+			// and a pending trigger's keeps it (#9312).
+			rowLabel := rowLabelOfTrigger(item.Label, c.Name)
 			for ri := range c.AbilityRows {
 				r := &c.AbilityRows[ri]
-				if r.Kind == "triggered" && r.Label == item.Label {
+				if r.Kind == "triggered" && (r.Label == item.Label || r.Label == rowLabel) {
 					return r.Purpose
 				}
 			}

@@ -82,6 +82,8 @@ import (
 //     a sweep that deals no damage or a printed amount (#7655);
 //   - SelfMillsCounted anywhere but a self_attacks row, of a count other
 //     than source_power, or beside SelfMills (#8706);
+//   - DeclineEmptiesLibrary off a triggered row, or (checked with the
+//     row) on one that isn't a cumulative upkeep (#9312);
 //   - ManaOnly anywhere but the card, or without exactly AnswerValue
 //     (#7417);
 //   - CountsFightCreatures anywhere but a spell or its modes, or without
@@ -750,6 +752,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	}
 	if c := p.SelfMillsCounted; c != "" && (c != game.MillCountSourcePower || slot != PurposeOnTriggered || p.Fires != game.FiresSelfAttacks || p.SelfMills != 0) {
 		fail("sets SelfMillsCounted off a self_attacks row, to a count other than source_power, or beside SelfMills: a counted mill has no printed number (#8706)")
+	}
+	if p.DeclineEmptiesLibrary && slot != PurposeOnTriggered {
+		fail("sets DeclineEmptiesLibrary off a triggered row — it says what declining a cumulative upkeep does (#9312)")
 	}
 	if p.EachOpponentMills < 0 || (p.EachOpponentMills != 0 && p.EachOpponentMillsCounted != "") {
 		fail("sets EachOpponentMills below zero, or beside EachOpponentMillsCounted: a counted mill has no printed number (#7655)")
@@ -1944,6 +1949,9 @@ func checkTriggeredPurpose(name, where string, t game.TriggeredAbility) {
 	CheckPurpose(name, where, PurposeOnTriggered, t.Purpose)
 	if t.Purpose.CountersManaValue != "" && !t.CountersEventSpell {
 		panic(fmt.Sprintf("effects.Register: %q %s declares CountersManaValue on a row that doesn't counter the spell it triggers on (#9047)", name, where))
+	}
+	if t.Purpose.DeclineEmptiesLibrary && t.Keyword != game.KeywordCumulativeUpkeep {
+		panic(fmt.Sprintf("effects.Register: %q %s declares DeclineEmptiesLibrary on a row that isn't a cumulative upkeep (#9312)", name, where))
 	}
 	if t.Purpose.TargetPunish != nil && !slices.Contains(t.Watches, game.EventBecomesTarget) {
 		panic(fmt.Sprintf("effects.Register: %q %s declares TargetPunish on a row that doesn't watch EventBecomesTarget (#9045)", name, where))

@@ -806,6 +806,11 @@ type PurposeView struct {
 	// source hits loses half their life, rounded up (#6791): Shredder,
 	// Shadow Master's.
 	HalvesLife bool `json:"halves_life,omitempty"`
+	// DeclineEmptiesLibrary: on a cumulative upkeep row, declining sets
+	// off its source's "that player exiles all cards from their library"
+	// (#9312, Thought Lash). Read by the trigger-order suggestion, which
+	// puts a draw before it. Priced ignores it.
+	DeclineEmptiesLibrary bool `json:"decline_empties_library,omitempty"`
 	// AttackerCounters: on a combat_damage_to_player row, the +1/+1
 	// counters one firing puts on each attacking creature its controller
 	// controls (#6724): Drana, Liberator of Malakir's 1.
@@ -1395,6 +1400,9 @@ func (p *PurposeView) Priced() bool {
 	// And a hit's halving, by the block it prices (#6791,
 	// block_halving.go): the card's cast is priced as before.
 	q.HalvesLife = false
+	// Nor what declining a cumulative upkeep does (#9312): it orders the
+	// upkeep batch, and prices nothing.
+	q.DeclineEmptiesLibrary = false
 	// And a share of each player's life, by its own price (#8333,
 	// life_share_loss.go): the card's cast is priced as before.
 	q.EachPlayerLosesLifeShare = 0
@@ -2378,6 +2386,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		DamageDefenderPerType:       p.DamageDefenderPerType,
 		DamageAnyTargetPerType:      p.DamageAnyTargetPerType,
 		HalvesLife:                  p.HalvesLife,
+		DeclineEmptiesLibrary:       p.DeclineEmptiesLibrary,
 		LoseLifeEachOpponentCounted: string(p.LoseLifeEachOpponentCounted),
 		AttackerCounters:            p.AttackerCounters,
 		LoseLifeEachOpponentX:       p.LoseLifeEachOpponentX,
