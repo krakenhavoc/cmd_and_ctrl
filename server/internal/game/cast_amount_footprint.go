@@ -300,7 +300,7 @@ func damageSourceSpared(a, b *triggerAccess, id uuid.UUID) bool {
 		return false
 	}
 	for _, s := range b.steps {
-		if !fixedDamageSteps[s.Kind] || s.AmountFromItem || s.AmountFromSubject {
+		if !fixedDamageSteps[s.Kind] || s.AmountFromItem || s.AmountFromSubject || s.AmountFromTarget {
 			return false
 		}
 	}

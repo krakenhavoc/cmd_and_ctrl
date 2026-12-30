@@ -671,6 +671,12 @@ func (p *Policy) decideAttackAny(st *state, moves []legal.Move) (aiseat.Decision
 		// #7351: the attacker's own hit triggers, where it connects
 		// (attack_hit_triggers.go).
 		hit := p.hitTriggerValue(st, atk, reason)
+		// #9967: no damage connects into a seen fog (seen_fog_attack.go).
+		fogged := !push[ap.Target] && p.foggedAttack(st, ap.Target)
+		if fogged {
+			v, hit = min(v, 0), 0
+			reason += foggedAttackNote
+		}
 		// #7644: a creature at home turns it face up (face_up_tapper.go).
 		faceUp := p.faceUpAttackGain(st, atk, reason)
 		if pressed {
@@ -709,7 +715,7 @@ func (p *Policy) decideAttackAny(st *state, moves []legal.Move) (aiseat.Decision
 		} else if push[ap.Target] {
 			v += p.cfg.LethalBonus
 			reason = "all-in for the kill"
-		} else if (p.cfg.ThreatWeightedAttacks || p.cfg.SpreadAttacks) && !strings.HasPrefix(reason, "lethal") && !p.blockedOutright(reason) {
+		} else if !fogged && (p.cfg.ThreatWeightedAttacks || p.cfg.SpreadAttacks) && !strings.HasPrefix(reason, "lethal") && !p.blockedOutright(reason) {
 			// #3615: the damage is worth what it does to the table.
 			f := 1.0
 			if p.cfg.ThreatWeightedAttacks {
@@ -729,7 +735,7 @@ func (p *Policy) decideAttackAny(st *state, moves []legal.Move) (aiseat.Decision
 		}
 		// #7225: a hit on the monarch or the initiative takes it
 		// (crown_attack.go).
-		if !push[ap.Target] {
+		if !push[ap.Target] && !fogged {
 			if c, why := p.crownStealValue(st, atk, def, reason); c > 0 {
 				v += c
 				reason += why
@@ -738,6 +744,8 @@ func (p *Policy) decideAttackAny(st *state, moves []legal.Move) (aiseat.Decision
 				v += hit
 				reason += fmt.Sprintf(" (hit triggers %+.2f)", hit)
 			}
+		}
+		if !push[ap.Target] {
 			if faceUp > 0 {
 				v += faceUp
 				reason += fmt.Sprintf(" (turned face up %+.2f)", faceUp)
@@ -749,7 +757,7 @@ func (p *Policy) decideAttackAny(st *state, moves []legal.Move) (aiseat.Decision
 		if s := p.commanderTrackSeat(st, atk, focus); s != "" {
 			seatFocus = s
 		}
-		if ap.Target == seatFocus && p.focusApplies(v) && !(push[ap.Target] && p.cfg.PushByKill && p.cfg.PushLeastPower) &&
+		if ap.Target == seatFocus && !fogged && p.focusApplies(v) && !(push[ap.Target] && p.cfg.PushByKill && p.cfg.PushLeastPower) &&
 			!(untaxed[ap.Attacker] && attackTaxValue(moves[i]) > 0) {
 			fb := p.focusBonus(atk)
 			// #7943: the focus is spread as its damage is, short of a
@@ -761,7 +769,7 @@ func (p *Policy) decideAttackAny(st *state, moves []legal.Move) (aiseat.Decision
 			reason += " (focus)"
 		}
 		// #6609: damage that brings the seat within next turn's kill.
-		if !push[ap.Target] {
+		if !push[ap.Target] && !fogged {
 			if k, why := p.nextKillValue(st, atk, def, available); k > 0 {
 				v += k
 				reason += why
@@ -990,6 +998,10 @@ func (p *Policy) lethalPushFrom(st *state, def *SeatEval, as *protocol.CardView,
 		return false
 	}
 	blockers := defenderBlockers(st, def.ID)
+	// #9457 (seen_attack.go): and a flash creature seen in def's hand.
+	if p.cfg.AttackReadsSeenFlash {
+		blockers = append(blockers, st.seenFlashBlockers(def.ID)...)
+	}
 	// The swing is what is already committed to this seat plus
 	// everything still able to join it. elsewhere is the team's attackers
 	// at def's teammate (#8521): they take the same life but no commander
@@ -1053,6 +1065,10 @@ func (p *Policy) lethalPushFrom(st *state, def *SeatEval, as *protocol.CardView,
 			}
 		}
 		attackers = append(attackers, st.mateSwing()...)
+	}
+	// #9457 (seen_attack.go): less what def's seen instant removal takes.
+	if p.cfg.AttackReadsSeenRemoval {
+		attackers = st.withoutSeenRemovalTargets(def.ID, attackers)
 	}
 	// #9101: and with each attacker's own pump the mana pays for
 	// (self_pumps.go): the swing kills when any one of them does.
@@ -1295,10 +1311,14 @@ func (p *Policy) attackValueOf(st *state, atk *protocol.CardView, def *SeatEval,
 		}
 		free = len(blockers) - len(blockable)
 	}
+	// #10003 (attack_exchange_amps.go): who a block kills, with the
+	// damage amplifiers on both creatures.
+	amps := p.attackExchangeAmps(st, def.ID)
 	exposed := false
 	if free <= 0 && p.cfg.PriceOutnumberLoss {
 		for _, b := range blockers {
-			if bk, ak := st.soloExchange(atk, b, p.cfg.AttackStrikeOrder); bk && !ak {
+			ax, bx := amps.pair(st, atk, b)
+			if bk, ak := st.soloExchange(ax, bx, p.cfg.AttackStrikeOrder); bk && !ak {
 				exposed = true
 				break
 			} else if bk && p.tradeExposes(st, atk, b) {
@@ -1348,7 +1368,8 @@ func (p *Policy) attackValueOf(st *state, atk *protocol.CardView, def *SeatEval,
 	worst := 0.0
 	blockGain := func(b *protocol.CardView) float64 {
 		gain := 0.0
-		blockerKills, attackerKills := st.soloExchange(atk, b, p.cfg.AttackStrikeOrder)
+		ax, bx := amps.pair(st, atk, b)
+		blockerKills, attackerKills := st.soloExchange(ax, bx, p.cfg.AttackStrikeOrder)
 		// #10066 (attack_defender_grant.go): a grant the defender can
 		// give b after blocks saves it.
 		if attackerKills && p.defenderGrantSaves(st, def, atk, b) {

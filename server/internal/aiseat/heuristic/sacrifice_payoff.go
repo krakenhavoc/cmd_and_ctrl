@@ -65,6 +65,11 @@ func (p *Policy) sacrificePayoffValue(st *state, ch *protocol.PendingChoiceView,
 	if sp == nil {
 		return 0, false
 	}
+	// #10253 (sacrifice_draws.go): an answer whose sacrifices draw the bot
+	// past its library through its own Korvold loses the game.
+	if len(named) > 0 && p.sacrificePromptDecks(st, named) {
+		return suicideValue, true
+	}
 	if sp.Each {
 		// #9900: any number, each paid for (sacrifice_each_payoff.go).
 		if !p.cfg.PriceEachSacrificePayoff {

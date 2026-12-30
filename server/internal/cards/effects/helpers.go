@@ -1601,19 +1601,13 @@ func MillHalfOfTargetPlayer(_ *game.StackItem, ctx *Context) error {
 	return nil
 }
 
-// targetPlayerMills is "target player mills N cards" as a trigger's Effect:
-// the player the item targets, if still legal as it resolves (CR 608.2b),
-// mills N through the mill primitive. Scrabbling Skullcrab and Desperate
-// Bloodseeker share it.
+// TargetPlayerMillsEffect is "target player mills N cards" as a trigger's
+// Effect: the player the item targets, if still legal as it resolves (CR
+// 608.2b), mills N through the mill primitive. Scrabbling Skullcrab and
+// Desperate Bloodseeker share it. A Do of TargetPlayerMillsStep, so the row
+// declares its footprint (trig184).
 func TargetPlayerMillsEffect(n int) Effect {
-	return func(g *game.Game, item *game.StackItem) error {
-		ctx := NewContext(g, item)
-		p := TargetedPlayerOf(ctx)
-		if p == uuid.Nil {
-			return nil
-		}
-		return MillCards{Player: p, N: n}.Apply(ctx)
-	}
+	return Do(TargetPlayerMillsStep{N: n})
 }
 
 // PlusOneCounterOnChosenTargets is "put a +1/+1 counter on target

@@ -187,9 +187,18 @@ func (p *Policy) attritionLine(st *state, def *SeatEval, committed, joinable []*
 			return best
 		}
 		s.budget--
-		swing := make([]*protocol.CardView, 0, len(committed))
-		swing = append(swing, committed...)
-		swing = append(swing, joinable[:k]...)
+		full := make([]*protocol.CardView, 0, len(committed))
+		full = append(full, committed...)
+		full = append(full, joinable[:k]...)
+		// #9967 (seen_attack.go): this turn's exchange is read without the
+		// attackers def's seen removal takes, as the race's is.
+		st, swing := st, full
+		if p.cfg.AttackPlansReadSeenRemoval && !st.laterTurn {
+			var left bool
+			if st, _, swing, left = st.raceWithoutSeenRemoval(def.ID, nil, full); !left {
+				continue
+			}
+		}
 		e := p.raceNumbers(st, def, swing, blockers)
 		o := p.outcomeOf(st, def, e, s.recast)
 		x := st.exchangeOf(def, e, o)
@@ -208,7 +217,7 @@ func (p *Policy) attritionLine(st *state, def *SeatEval, committed, joinable []*
 		if !ok {
 			continue
 		}
-		step := &attritionStep{swing: swing, e: e, x: x, turns: turns + 1}
+		step := &attritionStep{swing: full, e: e, x: x, turns: turns + 1}
 		if !soonest {
 			return step
 		}

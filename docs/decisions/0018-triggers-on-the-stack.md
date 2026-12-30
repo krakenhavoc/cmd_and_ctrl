@@ -11642,3 +11642,71 @@ tie, so the read can't go stale inside the batch. `TestLeaveWatchRowsMatchOnlyTh
 - `effects/tests/ex/footprint_conformance_delayed_test.go`: the body's case.
 
 **Back-out.** Dropping the body's footprint, or the two filters, brings the prompts back.
+
+## Amendment 2026-12-30 (hundred and fifty-fourth) — Noxious Gearhulk's destroy and life (#9881) · Accepted · S75
+
+judged125 (#9881) found Noxious Gearhulk's enters trigger ("you may destroy another target creature. If a creature is
+destroyed this way, you gain life equal to its toughness") asking "The game can't yet compare Noxious Gearhulk's trigger
+with the others" beside Garruk's Uprising's draw (12500301 T9) and Agate Instigator's 1 damage to each opponent
+(12500304 T8). The row was a closure.
+
+- `FootprintStep.AmountFromTarget` marks a `FootprintGainLife` step whose amount is the toughness of the item's chosen
+  card target, read through the layers as the item resolves and before an earlier step destroys it. The check reads the
+  target and its characteristics (`charReads`), so a counter or pump on the target ties, and the gain counts as one of an
+  unknown amount. With no card target the row is refused. Every reader that refuses `AmountFromSubject` as an amount it
+  can't fold or compare refuses `AmountFromTarget` too (the cast-amount damage sparing, the counter threshold, the dies
+  return and land entry folds, the token-copy entry fold, the player-only step test and the keyword-blind test).
+- `effects.DestroyTargetGainItsToughness` declares `FootprintDestroyTargets` and then that gain, as if the destroy
+  happens. It does what the closure did: the target other than the source, its toughness read first, the life only if the
+  creature left the battlefield. The Gearhulk's "you may" is the plain CR 603.5 one, read as its "yes" (#7821).
+
+### What still asks
+
+- The Gearhulk beside a draw (Garruk's Uprising): the draw first shows its controller a card before the "you may" is
+  decided, so it asks with that sentence instead of "can't yet compare", as Rhystic Study beside Niv-Mizzet does.
+- The Gearhulk aimed at a creature another item in the batch counts, pumps or puts a counter on (Cathars' Crusade with
+  my own creature as the target): the life gained shows the order.
+- #9881's other rows: Hammer of Nazahn's attach and Valakut Exploration's end-step sweep need step kinds of their own.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_gearhulk_9881_test.go`: the Gearhulk beside Agate Instigator doesn't ask (on
+  develop it asked "can't yet compare Noxious Gearhulk's trigger"), destroys an opponent's 2/3 and gains 3. Beside
+  Garruk's Uprising, and beside Cathars' Crusade aimed at my own creature, it still asks, for a reason read off the
+  footprint.
+- `effects/tests/ex/footprint_conformance_test.go`: `DestroyTargetGainItsToughness`.
+
+**Back-out.** Putting the closure back on Noxious Gearhulk brings the prompt back.
+
+## Amendment 2026-12-30 (hundred and fifty-fifth) — Hazel of the Rootbloom's token copies (#9883) · Accepted · S75
+
+data144 (#9883) found Hazel of the Rootbloom's end step ("create a token that's a copy of target token you control. If
+that token is a Squirrel, instead create two tokens that are copies of it") asking "The game can't yet compare Hazel of
+the Rootbloom's trigger with the others" beside Brightcap Badger's Saproling and Jadar's Zombie (14410500 r8–r11,
+14410502 r8, 14411602 r10). The row was a closure.
+
+- `FootprintCreateTokenCopyOfTarget` (#8498's Octomancer step) takes a `Subtype`: with it set, the step makes two copies,
+  entering together, when its target has that subtype as the item resolves, as printed or as the source's text names it
+  (CR 612.2). The check reads the target's characteristics (`charReads`), so an item that could change its types ties,
+  and reads each copy's entry as it reads the one copy's. An attacking copy with a `Subtype` is refused: no row has one.
+- The step's refusal of a target whose printed toughness is 0 or less (the copy would die as it enters, CR 704.5f) now
+  applies only to a creature. A noncreature token has no toughness to read: Hazel copying a Blood token beside Jadar's
+  Zombie (14410500 turn 8) asked "can't yet compare" for that refusal alone.
+- `effects.CopyTheChosenTokenTwiceIf` declares it. It does what the closure did: the first card target still legal
+  (CR 608.2b), one creation of one or two copies. The target was chosen as the trigger was put on the stack (CR 603.3d),
+  so a token another item of the batch makes can't become it.
+
+### What still asks
+
+- Hazel beside a row that watches tokens or creatures entering (Soul Warden): it reacts to the copies.
+- #9883's other rows: Deadbridge Chant's random return, Ondu Spiritdancer's copy of the event's enchantment, Dragon
+  Tempest's pair, Tangletrove Kelp's animated Clues and Chimil's discover each need a step kind of their own.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_hazel_9883_test.go`: Hazel beside Brightcap Badger and the monarch's draw
+  doesn't ask (on develop it asked "can't yet compare Hazel of the Rootbloom's trigger"), and makes two copies of a
+  Squirrel and one of an Elf Warrior or a Blood token. Beside Soul Warden it still asks, for a reason read off the footprint.
+- `effects/tests/ex/footprint_conformance_test.go`: `CopyTheChosenTokenTwiceIf`, with one copy and with two.
+
+**Back-out.** Putting the closure back on Hazel of the Rootbloom brings the prompt back.

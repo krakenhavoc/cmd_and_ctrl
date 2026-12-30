@@ -30,7 +30,7 @@ func countersAddedTo(a *triggerAccess, id uuid.UUID, kind string) (int, bool) {
 				add += s.N
 			}
 		case FootprintGainLife:
-			if s.AmountFromSubject {
+			if s.AmountFromSubject || s.AmountFromTarget {
 				return 0, false
 			}
 		case FootprintLoseLife, FootprintLoseLifeEachOpponent, FootprintTargetPlayerLosesLife, FootprintDraw:

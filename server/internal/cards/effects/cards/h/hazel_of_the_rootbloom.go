@@ -27,7 +27,9 @@ import (
 // The end step trigger targets as it goes on the stack and does nothing
 // if the token is gone or no longer yours (CR 608.2b). Whether the token
 // is a Squirrel is read as the ability resolves, and both copies are made
-// by one creation, so they enter together.
+// by one creation, so they enter together. It is a Do step
+// (effects.CopyTheChosenTokenTwiceIf), so the row declares its footprint
+// (#9883).
 //
 // No simplification.
 func init() {
@@ -52,24 +54,8 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(
 				effects.AtYourEndStep("Hazel of the Rootbloom — create a token that's a copy of target token you control, or two if it's a Squirrel",
-					hazelCopyTargetToken),
+					effects.Do(effects.CopyTheChosenTokenTwiceIf{Subtype: "Squirrel"})),
 				effects.TargetPermanent("target token you control", effects.IsTokenPredicate(), effects.YouControl())),
 		},
 	})
-}
-
-// hazelCopyTargetToken is Hazel's end step trigger resolving.
-func hazelCopyTargetToken(g *game.Game, item *game.StackItem) error {
-	ctx := effects.NewContext(g, item)
-	for _, t := range ctx.LegalTargets() {
-		if t.Kind != game.TargetCard {
-			continue
-		}
-		n := 1
-		if c, ok := g.LookupCardForEffect(t.ID); ok && c.HasSubtype(ctx.TextSubtype("Squirrel")) {
-			n = 2
-		}
-		return effects.CreateTokenCopiesTogether{Controller: ctx.Controller(), Copies: []uuid.UUID{t.ID}, N: n}.Apply(ctx)
-	}
-	return nil
 }

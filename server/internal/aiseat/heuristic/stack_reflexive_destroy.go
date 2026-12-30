@@ -83,6 +83,27 @@ func sacrificePayoffPurposes(src *protocol.CardView) []*protocol.PurposeView {
 	return out
 }
 
+// reflexivePickDestroys reports whether a pick_target whose prompt reads
+// reason is the reflexive destroy of a sacrifice payoff that src's rows
+// declare (#10272). Grist, the Hunger Tide's −2 is an ACTIVATED row, so
+// pickDestroysOnly, which read only a source's triggered row, never saw
+// its destroy: at an Emperor table (data181, seed 18120800, round 9)
+// every pick in reach was the general's own or its emperor's, all were
+// the flat +0.40, and the index took the emperor's commander.
+func reflexivePickDestroys(src *protocol.CardView, reason string) bool {
+	r := strings.ToLower(reason)
+	for _, pv := range sacrificePayoffPurposes(src) {
+		sp := pv.SacrificePayoff
+		switch {
+		case sp.DestroysCreatureOrPlaneswalker && strings.Contains(r, "target creature or planeswalker"),
+			sp.DestroysNonland && strings.Contains(r, "target nonland permanent"),
+			sp.DestroysCreature && strings.Contains(r, "target creature") && !strings.Contains(r, " or "):
+			return true
+		}
+	}
+	return false
+}
+
 // reflexiveDestroyTakes reports whether payoff sp destroys permanent c.
 func reflexiveDestroyTakes(sp *protocol.SacrificePayoffView, c *protocol.CardView) bool {
 	switch {

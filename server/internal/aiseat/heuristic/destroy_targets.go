@@ -95,7 +95,9 @@ func (st *state) pickDestroysOnly(cfg Config, ch *protocol.PendingChoiceView) bo
 			n++
 		}
 	}
-	return n == 1 && destroyOnlyLabel(cfg, label)
+	// #10272: or the reflexive destroy of a sacrifice payoff its rows
+	// declare (stack_reflexive_destroy.go), Grist's −2.
+	return (n == 1 && destroyOnlyLabel(cfg, label)) || reflexivePickDestroys(src, ch.Reason)
 }
 
 // indestructibleOpposing reports whether t names an opposing
