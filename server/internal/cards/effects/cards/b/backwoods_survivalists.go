@@ -25,12 +25,6 @@ func init() {
 		OracleID:     "d2aecca6-fe03-4686-9daa-68f1f6c73ab4",
 		Name:         "Backwoods Survivalists",
 		Completeness: effects.CompletenessFull,
-		Static: []game.StaticAbility{{
-			Label:     "Delirium — Gets +1/+1" + delirium,
-			Layer:     game.Layer7PT,
-			SubLayer:  game.SubLayer7C_Modify,
-			AppliesTo: effects.WhileYouHave(effects.DrcDeliriumMet, effects.SelfCreature),
-			Apply:     effects.PumpBy(1, 1),
-		}, trample},
+		Static:       []game.StaticAbility{effects.DeliriumSelfPump("Delirium — Gets +1/+1"+delirium, 1, 1), trample},
 	})
 }

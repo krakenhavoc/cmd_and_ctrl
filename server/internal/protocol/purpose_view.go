@@ -107,6 +107,11 @@ type PurposeView struct {
 	// top of their library (CR 401.5, #8393), projected from its own
 	// permission and sent on the card wherever it is.
 	TopOfLibraryPlay *TopOfLibraryPlayView `json:"top_of_library_play,omitempty"`
+	// GraveyardCount: the count of its controller's own graveyard one of
+	// the card's statics waits for (delirium's card types, threshold's
+	// cards) and the P/T it adds its source once met (#9163), projected
+	// from the static and sent on the card wherever it is.
+	GraveyardCount *GraveyardCountView `json:"graveyard_count,omitempty"`
 	// EquipCost: the mana cost of the card's own equip ability
 	// (CR 702.6a, #7736), sent on the card wherever it is.
 	EquipCost string `json:"equip_cost,omitempty"`
@@ -1423,6 +1428,9 @@ func (p *PurposeView) Priced() bool {
 	// Nor what a permanent lets its controller play from the top of their
 	// library, by its own price (#8393, top_of_library_play.go).
 	q.TopOfLibraryPlay = nil
+	// Nor the graveyard count a static reads, by the surveil, mill or
+	// discard that closes it (#9163, graveyard_count.go).
+	q.GraveyardCount = nil
 	// Nor a target that is only copied to a token: the cast keeps its
 	// proxy unless the legend rule takes the copy (#7575,
 	// copy_held_legend.go).
@@ -2590,6 +2598,9 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		v.TopOfLibraryPlay = &TopOfLibraryPlayView{Lands: tp.Lands, Spells: tp.Spells,
 			Types: tp.Types, CreatureTypes: tp.CreatureTypes, Narrow: tp.Narrow}
 	}
+	if gc := p.GraveyardCount; gc != nil {
+		v.GraveyardCount = &GraveyardCountView{CardTypes: gc.CardTypes, Cards: gc.Cards, Power: gc.Power, Toughness: gc.Toughness}
+	}
 	v.EquipCost = p.EquipCost
 	if rm := p.ResolutionMana; rm != nil {
 		v.ResolutionMana = &ResolutionManaView{Resolution: rm.Resolution, Mana: rm.Mana}
@@ -2739,6 +2750,18 @@ func derefPurpose(p *game.Purpose) game.Purpose {
 		return game.Purpose{}
 	}
 	return *p
+}
+
+// GraveyardCountView is PurposeView.GraveyardCount (#9163): card_types
+// is the number of card types among the cards in the controller's own
+// graveyard the static waits for (delirium, 4), cards the number of cards
+// there (threshold, 7); power and toughness are what it adds to its own
+// source once met, absent for a static that grants something else.
+type GraveyardCountView struct {
+	CardTypes int `json:"card_types,omitempty"`
+	Cards     int `json:"cards,omitempty"`
+	Power     int `json:"power,omitempty"`
+	Toughness int `json:"toughness,omitempty"`
 }
 
 // TopOfLibraryPlayView is PurposeView.TopOfLibraryPlay (#8393): a land

@@ -23,12 +23,6 @@ func init() {
 		Name:            "Gnarlwood Dryad",
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"deathtouch"},
-		Static: []game.StaticAbility{{
-			Label:     "Delirium — Gets +2/+2 as long as there are four or more card types among cards in your graveyard.",
-			Layer:     game.Layer7PT,
-			SubLayer:  game.SubLayer7C_Modify,
-			AppliesTo: effects.WhileYouHave(effects.DrcDeliriumMet, effects.SelfCreature),
-			Apply:     effects.PumpBy(2, 2),
-		}},
+		Static:          []game.StaticAbility{effects.DeliriumSelfPump("Delirium — Gets +2/+2 as long as there are four or more card types among cards in your graveyard.", 2, 2)},
 	})
 }
