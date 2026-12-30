@@ -54,7 +54,7 @@ func checkGrantorOnlyIsGranted(name string, i int, ab ActivatedAbility) {
 //     (CR 112.2), and Lightning Storm is any-player.
 //
 // What the row's Purpose may say is checkActivatedPurpose's (purpose.go):
-// ControllerLosesLife only here, on an any-player row.
+// ControllerLosesLife here is the controller's life, not the activator's.
 func CheckAnyPlayerAbility(name, where string, ab ActivatedAbility) {
 	named := 0
 	for _, b := range []bool{ab.AnyPlayer, ab.OpponentsOnly, ab.OwnerOnly, ab.GrantorOnly, ab.DefendingPlayerOnly, ab.EnchantedControllerOnly} {

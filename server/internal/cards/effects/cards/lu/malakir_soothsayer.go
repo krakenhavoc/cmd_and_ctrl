@@ -25,7 +25,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Cohort — {T}, Tap an untapped Ally you control: You draw a card and you lose 1 life.",
-			Purpose: game.Purpose{Answers: game.AnswerValue, Draws: 1},
+			Purpose: game.Purpose{Answers: game.AnswerValue, Draws: 1, ControllerLosesLife: 1},
 			Cost:    effects.OgwCohortCost(),
 			Effect:  effects.Do(effects.DrawCards{N: 1}, effects.YouLoseLife(1)),
 		}},

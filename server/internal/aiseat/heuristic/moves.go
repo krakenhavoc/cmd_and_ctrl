@@ -107,6 +107,11 @@ func (p *Policy) valueBeforePunish(st *state, m legal.Move) (float64, string) {
 		return emptyActivation, "paying its mana sacrifices its only target"
 	}
 	v, reason := p.payoffOf(st, m)
+	// #10344 (own_row_life.go): the life the bot's own row loses it.
+	var fatal bool
+	if v, reason, fatal = p.chargeOwnRowLife(st, m, v, reason); fatal {
+		return v, reason
+	}
 	// judged26: a creature the payment sacrifices (an Eldrazi Spawn).
 	if bc := p.paymentBodyCost(st, m); bc > 0 {
 		v -= bc

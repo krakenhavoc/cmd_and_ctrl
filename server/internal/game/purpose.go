@@ -202,7 +202,9 @@ type Purpose struct {
 	// ControllerLosesLife is how much life the SOURCE'S CONTROLLER
 	// loses ("Xantcha's controller loses 2 life"). Only on an
 	// any-player activated row, where the activator and the
-	// controller differ (ADR 0106 §1 decision 8), or on a
+	// controller differ (ADR 0106 §1 decision 8), on an activated row
+	// of the controller's own, the life one activation loses it
+	// (#10344: Professor Onyx's "+1: You lose 1 life"), or on a
 	// your_first_main or your_upkeep trigger, what one firing costs
 	// (#7654, #8168).
 	ControllerLosesLife int

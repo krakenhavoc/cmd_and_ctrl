@@ -40,8 +40,9 @@ func init() {
 				Label: "+1: You lose 1 life. Look at the top three cards of your library. Put one of them into your hand and the rest into your graveyard.",
 				// The two cards that go to the graveyard leave the library
 				// as a mill would, so the bot's library floor reads them
-				// (#10152).
-				Purpose: game.Purpose{SelfMills: 2},
+				// (#10152). The 1 life is its controller's, which the bot
+				// pays out of the activation's price (#10344).
+				Purpose: game.Purpose{SelfMills: 2, ControllerLosesLife: 1},
 				Cost:    effects.LoyaltyCost(1),
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)

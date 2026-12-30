@@ -53,7 +53,7 @@ func init() {
 			{
 				Label:   "0: You draw a card and you lose 1 life.",
 				Cost:    effects.LoyaltyCost(0),
-				Purpose: game.Purpose{Draws: 1},
+				Purpose: game.Purpose{Draws: 1, ControllerLosesLife: 1},
 				Effect:  effects.Do(effects.DrawCards{N: 1}, effects.GainLife{Amount: -1}),
 			},
 			{
