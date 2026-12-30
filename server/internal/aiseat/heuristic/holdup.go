@@ -538,6 +538,9 @@ func (p *Policy) holdCards(st *state, moves []legal.Move, vals []float64) []hold
 					// #8045 (hold_removal_picks.go): every pick of a
 					// cast with several.
 					add(holdCard{card: card, cost: cost, kind: holdSure, value: holdRemovalShare * vals[i], chance: 1, pick: picks[0], morePicks: picks[1:]})
+				} else if untargetedRemovalHold(card, cp) {
+					// #10228 (held_wipe_hold.go): a wipe, at no pick.
+					add(heldWipeCard(card, cost, vals[i]))
 				}
 			}
 		case vals[i] > p.cfg.PassThreshold && p.holdsFuel(st, moves, m, vals[i]):
