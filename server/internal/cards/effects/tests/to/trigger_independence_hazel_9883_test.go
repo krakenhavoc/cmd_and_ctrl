@@ -18,7 +18,7 @@ import (
 // target is chosen as the trigger is put on the stack (CR 603.3d), so a
 // token made later in the batch can't become it. It is now a Do step that
 // declares a token copy of its target, two for a Squirrel (ADR 0018's
-// hundred and fifty-third amendment). Beside Soul Warden, which watches the
+// hundred and fifty-fifth amendment). Beside Soul Warden, which watches the
 // copies enter, it still asks.
 
 // t9883HazelTable is t72EndStepTableWith with Hazel, the named permanents,

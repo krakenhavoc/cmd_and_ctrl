@@ -1242,6 +1242,11 @@ type FootprintStep struct {
 	// Options are the templates of a FootprintCreateOneOfTokens step,
 	// one FootprintCreateToken step each.
 	Options []FootprintStep
+	// CounterAtManaValue, on a one-option FootprintExileGraveyardCardByType
+	// step, puts one more +1/+1 counter on the creature reward's token when
+	// the exiled card's mana value is at least this (Summoner's Sending,
+	// #8461). Zero puts none.
+	CounterAtManaValue int
 	// WithCounters marks a FootprintReturnExiled step whose cards enter
 	// with an additional counter each.
 	WithCounters bool
