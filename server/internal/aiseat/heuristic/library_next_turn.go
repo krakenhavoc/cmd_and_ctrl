@@ -79,13 +79,8 @@ func (st *state) handMillAfterDraw(n float64) float64 {
 func (st *state) opponentHandMill() bool {
 	for i := range st.view.Battlefield.Cards {
 		c := &st.view.Battlefield.Cards[i]
-		if !st.isOpponent(c.Controller) {
-			continue
-		}
-		for _, r := range c.AbilityRows {
-			if r.Kind == "activated" && r.Purpose != nil && r.Purpose.EachOpponentMillsCounted == "cards_in_their_hand" {
-				return true
-			}
+		if st.isOpponent(c.Controller) && handMillRow(c) {
+			return true
 		}
 	}
 	return false

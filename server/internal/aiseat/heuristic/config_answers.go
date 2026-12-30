@@ -911,6 +911,13 @@ type AnswerConfig struct {
 	// baseline and the arena's `heuristic-keepdescent`) it is priced as
 	// any enchantment, as before.
 	AnswerSymmetricDamage bool
+	// AnswerHandMill prices removing an opponent's hand-counted mill
+	// (Folio of Fancies, hand_mill_answer.go, #10318) by how soon it
+	// decks the bot: within two of its activations it is worth what
+	// saving the game is. Off (the baseline and
+	// `heuristic-without:AnswerHandMill`) it is priced as any artifact,
+	// as before.
+	AnswerHandMill bool
 	// PricePowerSweeps reads a "power 4 or greater" sweep (Elspeth,
 	// Sun's Champion's −3) as the creatures with power 4 or more now
 	// (#6788). Off, the arena's `heuristic-nopowersweeps`, it is
@@ -1664,6 +1671,8 @@ func answerDefaults(c *AnswerConfig) {
 	c.KeepAnswersReadBareModes = true
 	// #6793: a Descent that kills the bot first is worth answering.
 	c.AnswerSymmetricDamage = true
+	// #10318: and so is a Folio of Fancies that decks it soon.
+	c.AnswerHandMill = true
 	c.PricePowerSweeps = true
 	c.PriceColoredSweeps = true
 	c.SweepXFloor = true
@@ -2053,6 +2062,7 @@ func answerBaseline(c *AnswerConfig) {
 	c.KeepAnswersForCommanders = false
 	c.KeepAnswersReadBareModes = false
 	c.AnswerSymmetricDamage = false
+	c.AnswerHandMill = false
 	c.PricePowerSweeps = false
 	c.PriceColoredSweeps = false
 	c.SweepXFloor = false
