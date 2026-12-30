@@ -802,7 +802,8 @@ var footprintConformanceCases = map[string]conformanceCase{
 	},
 	// #8537: Soaring Lightbringer's Glimmer and Combat Calligrapher's
 	// Inkling, tapped and attacking the attacked player.
-	"CreateTokensAttackingThatPlayer": {step: effects.CreateTokensAttackingThatPlayer{Template: effects.TokenCard("1/1 white Glimmer enchantment"), N: 1}, attacked: true},
+	"CreateTokenAttackingEachOpponent": {step: effects.CreateTokenAttackingEachOpponent{Template: effects.RedGoblinToken()}},
+	"CreateTokensAttackingThatPlayer":  {step: effects.CreateTokensAttackingThatPlayer{Template: effects.TokenCard("1/1 white Glimmer enchantment"), N: 1}, attacked: true},
 	"CreateTokensAttackingThatPlayer:attacker": {
 		step:     effects.CreateTokensAttackingThatPlayer{Template: effects.TokenCard("2/1 white and black Inkling with flying"), N: 2, ForAttacker: true},
 		attacked: true,

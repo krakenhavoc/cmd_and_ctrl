@@ -11374,3 +11374,33 @@ Generator's energy (148502 T8, 148503 T8).
 
 **Back-out.** Putting the closures back on Ferocidon and the Electromancer, or dropping `WithEntryLand` from Nissa and
 Twists and Turns, brings the prompts back.
+
+## Amendment 2026-12-30 (hundred and forty-sixth) — Ainok Strike Leader's Goblins attacking each opponent (#9992) · Accepted · S75
+
+trig148's audit (#9992 section 2) found Ainok Strike Leader's "for each opponent, create a 1/1 red Goblin creature token
+that's tapped and attacking that player" asking "The game can't yet compare Ainok Strike Leader's trigger with the
+others" beside Nelly Borca's suspect-and-goad, Skysovereign's 3 damage and Frontier Warmonger's menace (148203 T6, 248704
+T7, 248707 T12). It was a closure.
+
+- A new `FootprintStep.TokenAttackingEachOpponent` marks a `FootprintCreateToken` step that makes N tokens for each
+  opponent of the item's controller still in the game, tapped and attacking that opponent, created by the controller.
+  How many there are reads who the opponents are, as `FootprintCondOpponents` does (`playerReads` of each), so an item
+  that could take an opponent out of the game keeps the elimination rule asking. A step with no opponent left, or that
+  also sets `TokenAttacking`, `TokenForAttacker` or `TokenAttackPick`, is refused. The entry is attacking, so a read of
+  the attacking set sees it. The tokens weren't declared as attackers (CR 508.4), so no attack trigger sees them.
+  `foldableDiesReturnEntryStep` refuses the flag, since the number is read off the game.
+- `effects.CreateTokenAttackingEachOpponent` declares it, and Ainok Strike Leader uses it in place of its closure.
+
+### What still asks
+
+- Ainok beside an item that can take an opponent out of the game, such as a drain on an opponent at 1 life.
+- Miirym, Sentinel Wyrm and Rose Room Treasurer stay as #9992 lists them.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_ainok_9992_test.go`: Ainok attacking beside an each-opponent drain doesn't ask
+  (on develop it asked "can't yet compare Ainok Strike Leader's trigger"), and makes one tapped, attacking Goblin for each
+  opponent. With the opponents at 1 life it still asks, for a reason read off the footprint.
+- `effects/tests/ex/footprint_conformance_test.go`: `CreateTokenAttackingEachOpponent`.
+
+**Back-out.** Putting the closure back on Ainok Strike Leader brings the prompt back.

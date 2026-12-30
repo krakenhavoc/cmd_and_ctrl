@@ -1173,6 +1173,17 @@ type FootprintStep struct {
 	// FootprintCreateTokenCopyOfTarget's is, and the tokens join the
 	// attacking creatures.
 	TokenAttackPick bool
+	// TokenAttackingEachOpponent marks a FootprintCreateToken step that
+	// creates N tokens for each opponent of the item's controller still in
+	// the game, tapped and attacking that opponent (Ainok Strike Leader's
+	// "for each opponent, create a 1/1 red Goblin creature token that's
+	// tapped and attacking that player", #9992). The item's controller
+	// creates them. How many there are reads who the opponents are
+	// (playerReads of each, as FootprintCondOpponents does), so an item
+	// that could take one out of the game keeps the batch asking, and the
+	// tokens join the attacking creatures. They were not declared as
+	// attackers, so no attack trigger sees them (CR 508.4).
+	TokenAttackingEachOpponent bool
 	// Paid is what a FootprintPayEnergy step does once the energy is paid:
 	// its "if you do".
 	Paid []FootprintStep
@@ -5451,6 +5462,23 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 				creator = p.ID
 			}
 		}
+		if s.TokenAttackingEachOpponent {
+			// Each opponent still in the game, read now: none, or a step
+			// that also says another way to attack, is refused.
+			if s.TokenAttacking || s.TokenForAttacker || s.TokenAttackPick {
+				return false
+			}
+			opponents := 0
+			for _, p := range g.Seats {
+				if p != nil && !p.Eliminated && g.IsOpponent(you, p.ID) {
+					a.playerReads[p.ID] = true
+					opponents++
+				}
+			}
+			if opponents == 0 {
+				return false
+			}
+		}
 		if s.TokenAttackPick {
 			// What they attack is chosen as the item resolves (#10099), as
 			// for FootprintCreateTokenCopyOfTarget (#9067): another item
@@ -5467,7 +5495,7 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 			}
 		}
 		a.entries = append(a.entries, footprintEntry{controller: creator, nonland: s.TokenNonland, typeLine: s.TokenTypeLine, changeling: s.TokenChangeling, name: s.TokenName,
-			token: true, power: s.TokenPower, powerKnown: s.TokenPowerKnown, untapped: s.TokenUntapped, tapped: s.TokenTapped, attacking: s.TokenAttacking || s.TokenAttackPick, noManaCost: s.TokenNoManaCost,
+			token: true, power: s.TokenPower, powerKnown: s.TokenPowerKnown, untapped: s.TokenUntapped, tapped: s.TokenTapped, attacking: s.TokenAttacking || s.TokenAttackPick || s.TokenAttackingEachOpponent, noManaCost: s.TokenNoManaCost,
 			keywordsKnown: !s.TokenManual, keywords: s.TokenKeywords, manaValue: s.TokenManaValue, manaValueKnown: s.TokenManaValueKnown})
 		a.tokenStep = true
 		a.emit(EventTokenCreated, EventETB, EventZoneMove)
