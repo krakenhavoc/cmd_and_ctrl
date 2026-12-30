@@ -24,6 +24,11 @@ package heuristic
 // per-activation exile or pump reaches. The sink's own price and bar are
 // unchanged, and so are the stack waits before it (sinkWaitsForStack,
 // the upkeep wait): a sink that waits for the stack still waits.
+//
+// The switch also covers judged145's sink below a kill (#10204,
+// sink_over_line.go): in the bot's own main phase, a sink priced above
+// the whole line the decision starts goes first when that line would
+// strand its mana.
 
 // killSink reports whether a sink priced at v is worth a kill
 // (Config.KillSinkFirst).
