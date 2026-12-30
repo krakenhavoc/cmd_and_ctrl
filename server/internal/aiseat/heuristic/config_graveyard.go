@@ -32,6 +32,13 @@ type GraveyardConfig struct {
 	// Chant at a library of 7). On in DefaultConfig; off in BaselineConfig
 	// and the arena's `heuristic-without:CastMillsKeepLibrary`.
 	CastMillsKeepLibrary bool
+	// CastMillsCountX, with CastMillsKeepLibrary, also counts an enters
+	// mill counted in the cast's X (an enters row's Purpose.SelfMillsCounted
+	// "twice_cast_x") at the move's X (enters_self_mill.go, #10208: a
+	// miracle The Master of Keys at X=20 from a library of 33). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:CastMillsCountX`.
+	CastMillsCountX bool
 	// CastRecurringMillsKeepLibrary, with CastMillsKeepLibrary, also holds
 	// a cast to the mills of the permanent's triggers that fire in each of
 	// the bot's turns (an upkeep or end-step row's Purpose.SelfMills), once
@@ -694,6 +701,8 @@ func graveyardDefaults(c *GraveyardConfig) {
 	c.MillsKeepLibrary = true
 	// #8375: and so does a cast whose enters trigger mills it.
 	c.CastMillsKeepLibrary = true
+	// #10208: counting a mill of twice the cast's X.
+	c.CastMillsCountX = true
 	// #10127: with the mills it repeats each turn.
 	c.CastRecurringMillsKeepLibrary = true
 	// #8646: and so does a put of one onto the battlefield.
@@ -836,6 +845,7 @@ func graveyardBaseline(c *GraveyardConfig) {
 	c.GraveyardDrainFirst = false
 	c.MillsKeepLibrary = false
 	c.CastMillsKeepLibrary = false
+	c.CastMillsCountX = false
 	c.CastRecurringMillsKeepLibrary = false
 	c.PutMillsKeepLibrary = false
 	c.ChargeIdleReturns = false

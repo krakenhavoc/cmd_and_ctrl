@@ -28,7 +28,7 @@ import (
 // #8706 added two the row's fixed SelfMills couldn't say. Blight Titan's
 // "whenever this creature enters or attacks, mill two cards" is one row:
 // it declares the attack's mill, and its OwnEntry (own_entry) lets
-// entersSelfMills read the same mill for a cast. The Sabertooth Wizard's
+// p.entersSelfMills read the same mill for a cast. The Sabertooth Wizard's
 // "mill cards equal to its power" declares SelfMillsCounted source_power,
 // read here as the attacker's power now.
 

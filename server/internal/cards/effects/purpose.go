@@ -81,7 +81,8 @@ import (
 //     or an activated row, or both at once, or Sweep.DamagesOpponents on
 //     a sweep that deals no damage or a printed amount (#7655);
 //   - SelfMillsCounted anywhere but a self_attacks row, of a count other
-//     than source_power, or beside SelfMills (#8706);
+//     than source_power, or beside SelfMills (#8706); twice_cast_x is
+//     allowed on an enters row instead (#10208);
 //   - ManaOnly anywhere but the card, or without exactly AnswerValue
 //     (#7417);
 //   - CountsFightCreatures anywhere but a spell or its modes, or without
@@ -748,8 +749,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	if (p.EachOpponentMills != 0 || p.EachOpponentMillsCounted != "") && slot != PurposeOnCard && slot != PurposeOnActivated {
 		fail("sets EachOpponentMills off the card or an activated row — nothing reads it there (#7655)")
 	}
-	if c := p.SelfMillsCounted; c != "" && (c != game.MillCountSourcePower || slot != PurposeOnTriggered || p.Fires != game.FiresSelfAttacks || p.SelfMills != 0) {
-		fail("sets SelfMillsCounted off a self_attacks row, to a count other than source_power, or beside SelfMills: a counted mill has no printed number (#8706)")
+	if c := p.SelfMillsCounted; c != "" && (slot != PurposeOnTriggered || p.SelfMills != 0 ||
+		(c != game.MillCountSourcePower || p.Fires != game.FiresSelfAttacks) && (c != game.MillCountTwiceCastX || p.Fires != "")) {
+		fail("sets SelfMillsCounted off a triggered row, beside SelfMills, or to a count its row can't have: source_power on a self_attacks row (#8706), twice_cast_x on an enters row (#10208); a counted mill has no printed number")
 	}
 	if p.EachOpponentMills < 0 || (p.EachOpponentMills != 0 && p.EachOpponentMillsCounted != "") {
 		fail("sets EachOpponentMills below zero, or beside EachOpponentMillsCounted: a counted mill has no printed number (#7655)")
@@ -1760,6 +1762,12 @@ func CheckSpecPurposes(spec Spec) {
 	}
 	if spec.Purpose.EntersTriggerXCounters && !hasEntersTrigger(spec) {
 		panic(fmt.Sprintf("effects.Register: %q declares EntersTriggerXCounters but has no enters trigger: the purpose says what that trigger does (#8455)", name))
+	}
+	for i := range spec.Triggered {
+		// #10208: twice the cast's X is what an enters row mills.
+		if t := &spec.Triggered[i]; t.Purpose.SelfMillsCounted == game.MillCountTwiceCastX && !slices.Contains(t.Watches, game.EventETB) {
+			panic(fmt.Sprintf("effects.Register: %q declares SelfMillsCounted twice_cast_x on a row that doesn't watch its entry (#10208)", name))
+		}
 	}
 	if spec.Purpose.CreatureEntryCounters != 0 && len(spec.Static) == 0 && len(spec.Replacements) == 0 {
 		panic(fmt.Sprintf("effects.Register: %q declares CreatureEntryCounters but has no Static or Replacement: the purpose says what the static does (#6595, #6655)", name))
