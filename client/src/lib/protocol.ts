@@ -6069,6 +6069,16 @@ export interface PurposeView {
     keywords?: string[];
     cant_be_blocked?: boolean;
   };
+  // #10293: on a host_attacks trigger, what it gives the equipped creature
+  // that attacked until end of turn (Razorfield Ripper's +X/+X), and
+  // whether X also counts its controller's energy.
+  attacker_pump?: {
+    power?: number;
+    toughness?: number;
+    keywords?: string[];
+    cant_be_blocked?: boolean;
+  };
+  attacker_pump_per_energy?: boolean;
   // #6594: team_pump's power and toughness are per creature its
   // controller controls as it resolves (Craterhoof Behemoth's +X/+X).
   team_pump_per_creature?: boolean;

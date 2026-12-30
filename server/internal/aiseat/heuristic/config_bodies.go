@@ -464,6 +464,19 @@ type BodyConfig struct {
 	// Opulent Outlaw's Treasure counters. On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-noteamgrowth`.
 	CommanderReadsTeamGrowth bool
+	// CommanderReadsHostPump adds, to an opposing commander's power in
+	// the same read, the pump its attached Equipment's attack triggers
+	// declare (Purpose.AttackerPump, host_attack_pump.go, #10293):
+	// Razorfield Ripper's +X/+X with X its controller's energy. On in
+	// DefaultConfig; off in BaselineConfig.
+	CommanderReadsHostPump bool
+	// HeldLethalAnswerKeepsMana keeps a held removal's mana from a take
+	// at its whole price, not holdRemovalShare of it, when it targets an
+	// opposing commander whose next hit kills the bot (held_spend.go,
+	// host_attack_pump.go, #10293): Higure's ninjutsu spent the mana of a
+	// Withering Torment held for Satya. On in DefaultConfig; off in
+	// BaselineConfig.
+	HeldLethalAnswerKeepsMana bool
 	// CounterPaysBack takes off a counter's price what it hands the
 	// countered spell's controller (counter_pays_back.go, #7977): Swan
 	// Song's 2/2 Bird, Arcane Denial's two cards, An Offer You Can't
@@ -1217,6 +1230,9 @@ func bodyDefaults(c *BodyConfig) {
 	c.FirstStrikeTeam = true
 	// #7546: and counts the team growth its seat can pay for.
 	c.CommanderReadsTeamGrowth = true
+	// #10293: and an attached Equipment's attack pump.
+	c.CommanderReadsHostPump = true
+	c.HeldLethalAnswerKeepsMana = true
 	// #7977: a counter's payment to the countered player.
 	c.CounterPaysBack = true
 	c.PriceCountedBodies = true
@@ -1485,6 +1501,8 @@ func bodyBaseline(c *BodyConfig) {
 	c.FirstStrikeHitCounters = false
 	c.FirstStrikeTeam = false
 	c.CommanderReadsTeamGrowth = false
+	c.CommanderReadsHostPump = false
+	c.HeldLethalAnswerKeepsMana = false
 	c.CounterPaysBack = false
 	c.PriceCountedBodies = false
 	c.PriceCountedPower = false

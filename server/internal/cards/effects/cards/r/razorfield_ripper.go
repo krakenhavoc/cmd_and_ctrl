@@ -29,8 +29,11 @@ func init() {
 		Name:         "Razorfield Ripper",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventAttack, effects.ThisOrEquippedCreatureAttacks,
+			// #10293: the bot reads the pump an attack by the equipped
+			// creature gets, X its controller's energy after this {E}.
+			effects.TriggerWithPurpose(effects.On(game.EventAttack, effects.ThisOrEquippedCreatureAttacks,
 				"Razorfield Ripper — you get {E}, then it gets +X/+X", razorfieldRipperEnergyPump),
+				game.Purpose{Fires: game.FiresHostAttacks, Energy: 1, AttackerPump: &game.Pump{}, AttackerPumpPerEnergy: true}),
 		},
 		Activated: effects.ReconfigureOneOf("Reconfigure—Pay {2} or {E}{E}{E}",
 			effects.ReconfigureOption{Pay: "{2}", Cost: effects.ManaCost("{2}")},

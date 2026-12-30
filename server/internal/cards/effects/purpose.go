@@ -194,6 +194,9 @@ import (
 //     fires as its source attacks (Goreclaw, #6608),
 //     one that gives nothing, or one that takes power or toughness away
 //     (#4320); TeamPumpPerCreature or TeamPumpMinPower without a TeamPump;
+//   - AttackerPump anywhere but a triggered row whose Fires is
+//     host_attacks, or one that takes power or toughness away, and
+//     AttackerPumpPerEnergy without it (#10293);
 //   - Ventures below zero or anywhere but the card, its activated
 //     rows and a triggered row that fires on its source attacking,
 //     dealing combat damage to a player or dying (#8338);
@@ -679,6 +682,15 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	onSource := slot == PurposeOnTriggered || slot == PurposeOnFaceUp || slot == PurposeOnActivated || slot == PurposeOnAnyPlayerActivated
 	if p.Pump != nil && !onSource {
 		fail("sets Pump off a triggered or activated row — a pump is what an ability gives its own source")
+	}
+	if p.AttackerPump != nil && (slot != PurposeOnTriggered || p.Fires != game.FiresHostAttacks) {
+		fail("sets AttackerPump off a triggered row whose Fires is host_attacks — it is what an Equipment's attack trigger gives the creature that attacked (#10293)")
+	}
+	if p.AttackerPump != nil && (p.AttackerPump.CantBlock || p.AttackerPump.Power < 0 || p.AttackerPump.Toughness < 0) {
+		fail("sets an AttackerPump that takes power or toughness away or says can't block — it is a benefit to the attacker (#10293)")
+	}
+	if p.AttackerPumpPerEnergy && p.AttackerPump == nil {
+		fail("sets AttackerPumpPerEnergy without an AttackerPump — it says that pump also counts its controller's energy (#10293)")
 	}
 	if p.Pump != nil && p.Pump.CantBlock {
 		fail("sets CantBlock on a row's pump of its own source — \"can't block\" is a harm, declared on a target's entry (#4977)")
