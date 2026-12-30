@@ -705,6 +705,8 @@ type state struct {
 	sharedNext bool
 	// crackGrowth is Config.CrackBackTeamGrowth (crack_back_growth.go, #7546).
 	crackGrowth bool
+	// crackOwnTurn is Config.CrackBackOwnTurn (crack_own_turn.go, #10156).
+	crackOwnTurn bool
 	// selfPumps is Config.ActivatedSelfPumps (self_pumps.go, #9101).
 	selfPumps bool
 	// crackCombat is Config.CrackBackCombatCounters (crack_back_combat.go, #7692).
@@ -908,6 +910,7 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		teamEachLossAtUs:     p.cfg.TeamEachLossAtUs,
 		sharedNext:           p.cfg.SharedTurnNext,
 		crackGrowth:          p.cfg.CrackBackTeamGrowth,
+		crackOwnTurn:         p.cfg.CrackBackOwnTurn,
 		crackCombat:          p.cfg.CrackBackCombatCounters,
 		crackEquips:          p.cfg.CrackBackEquips,
 		// #9101 (self_pumps.go).
