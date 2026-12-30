@@ -1,0 +1,2 @@
+date,tool,rev,table,seats,games,estimate,note
+2026-12-30T17:45:23Z,strength,feat/bot-r11-strength52-1@95d5010420a7,"otc-most-wanted,otc-desert-bloom,otc-grand-larceny,otc-quick-draw",4,8,0,heuristic vs heuristic-pinned
