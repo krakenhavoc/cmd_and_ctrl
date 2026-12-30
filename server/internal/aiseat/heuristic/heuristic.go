@@ -1442,6 +1442,10 @@ func (p *Policy) decideAll(ctx context.Context, in aiseat.Input) (aiseat.Decisio
 		// #7210 (taxed_kill_hold.go): and before a spend that leaves the
 		// killing swing's attack tax unpaid.
 		d, plan = d2, nil
+	} else if d2, ok := p.holdPingKillMana(st, in.Moves, d); ok {
+		// #6610 (push_pings.go): and before a spend that leaves the
+		// pings beside the killing swing unpaid.
+		d, plan = d2, nil
 	} else if d2, ok := p.holdTaxedSwingMana(ctx, st, in.Moves, d, plan); ok {
 		// #7210 (taxed_swing_hold.go): or, heads-up, one worth less than
 		// the taxed attack it prevents.
