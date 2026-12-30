@@ -242,6 +242,13 @@ type ChoiceConfig struct {
 	// and `heuristic-without:CurseSparesTeammate`), the teammate is priced
 	// as an opponent.
 	CurseSparesTeammate bool
+	// DestroyForTokenSparesTeammate, with TeamAware, prices a
+	// destroy-for-a-token pick of the teammate's permanent (Terastodon's
+	// Elephants) as the bot's own: the token less the permanent, since both
+	// stay on one team (target_outcomes.go, #10313). Off (the baseline and
+	// `heuristic-without:DestroyForTokenSparesTeammate`) it is priced as an
+	// opponent's, as removal.
+	DestroyForTokenSparesTeammate bool
 	// OrderDamageReplacements answers a CR 616.1 replacement-order prompt
 	// whose options all modify damage (double, triple, prevent half,
 	// prevent N, prevent all) with the order that leaves the least damage
@@ -458,6 +465,8 @@ func choiceDefaults(c *ChoiceConfig) {
 	c.DeclaredCursePicksLastingSeat = true
 	// #10040: and not on the teammate.
 	c.CurseSparesTeammate = true
+	// #10313: and no Terastodon at the teammate's permanent for an Elephant.
+	c.DestroyForTokenSparesTeammate = true
 	// #7460: damage replacements in the order that leaves the least.
 	c.OrderDamageReplacements = true
 	// judged37: a keep-one-of-each sweep takes all but the kept set.
@@ -536,6 +545,7 @@ func choiceBaseline(c *ChoiceConfig) {
 	c.GiftsPickWhoGains = false
 	c.DeclaredCursePicksLastingSeat = false
 	c.CurseSparesTeammate = false
+	c.DestroyForTokenSparesTeammate = false
 	c.OrderDamageReplacements = false
 	c.PriceKeepOneOfEach = false
 	c.PickCountsTargetsPermanents = false
