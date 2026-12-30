@@ -83,3 +83,21 @@ func TestLastingShrinkSkipsAPickItsStackAlreadyKills(t *testing.T) {
 		t.Fatalf("a counter on the stack at the 1/1: chose %q again; it is already dead", got)
 	}
 }
+
+// Seed 18010209: three Shapeshifter tokens (changeling) beside Ishkanah
+// and three Spiders. The drain counted 4, the engine took 7, and the bot
+// drained the seat on 7 twice.
+func TestIshkanahCountsChangelingsAsSpiders(t *testing.T) {
+	in := ishkanahTwice(t, 7, 3, 7, 0)
+	for i := range 3 {
+		sh := creature(cardID(60+i), 0, "Shapeshifter", 2, 2)
+		sh.TypeLine = "Token Creature — Shapeshifter"
+		sh.Abilities = []string{"changeling"}
+		in.View.Battlefield.Cards = append(in.View.Battlefield.Cards, sh)
+	}
+	in.View.Battlefield.Count = len(in.View.Battlefield.Cards)
+	d := decide(t, heuristic.New(), in)
+	if !strings.Contains(d.Reason, "activation kill") || !strings.Contains(d.Reason, "'s 7 for") {
+		t.Fatalf("Ishkanah, three Spiders and three changelings at a seat on 7: chose %q (%s); want a 7-point drain", chose(t, in, d), d.Reason)
+	}
+}
