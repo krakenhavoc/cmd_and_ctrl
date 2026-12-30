@@ -12148,3 +12148,45 @@ and `then/fandaniel-telophoroi-ascian-next-opponent`, are on-disk identities and
 - `effects/tests/ex/footprint_conformance_test.go`: `FandanielEndStep`.
 
 **Back-out.** Putting the closure back on Fandaniel's end-step row brings the prompt back.
+
+## Amendment 2026-12-30 (hundred and sixty-eighth) — fabricate as a declared choice (#10049) · Accepted · S75
+
+trig154's audit (154101 T5) found Angel of Invention's "fabricate 2" asking "The game can't yet compare Angel of
+Invention's trigger" beside Soul Warden's gain. Fabricate was a closure on every card that has it: the keyword's
+`effects.Fabricate` and Angel of Invention's own copy of it. Its two answers are a choice made as the item resolves,
+which no declared step described.
+
+- `game.FootprintFabricate` (`game/fabricate_footprint_10049.go`): fabricate N. The check reads both answers, the union
+  of what either can do, as `FootprintCreateOneOfTokens` reads its options (#3556). That is N +1/+1 counters on the
+  source, as `FootprintCounterOnSource`, and the N Servos, as the `FootprintCreateToken` step in `Options`. While the
+  source is on the battlefield, the item is an optional one its controller decides (`optionalOrderShows`, #7821). A
+  source that has already left decides nothing, and only the Servos are read. The step reveals nothing
+  (`footprintReveals`) but decides (`footprintDecides`), and it moves no card out of a graveyard.
+- `effects.FabricateStep{N}` is the keyword's resolution as a Do step, and declares it. `effects.Fabricate` is
+  `WhenThisEnters(label, Do(FabricateStep))`. Angel of Invention uses the step with its own words for the answers. It
+  now also makes the Servos without asking once it has left the battlefield, and its prompt carries #10185's
+  `Counters`/`DeclineTokens`, as every other fabricate card's already did.
+- A fabricate's only change to a permanent already in play is +1/+1 counters on its source. So it counts as
+  `countersOnly` and `plusCountersOnly`. For +1/+1 counters alone, `counterWriteInertLocked` also sets aside the
+  source's `PerObject` statics: a lord's fixed bonus never reads a counter on the lord. Without that, Angel of
+  Invention's "other creatures you control get +1/+1" made its own counters "change the rules". A -1/-1 counter, which
+  could kill the lord, still counts.
+
+### What still asks
+
+- The audit's own batch, beside Soul Warden: a Servo entering triggers Soul Warden again ("Soul Warden watches
+  permanents entering the battlefield", #9791's class).
+- Beside a draw, such as Guardian Project's, with the decision sentence: the card drawn first can change the answer.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_fabricate_10049_test.go`: Angel of Invention beside Lonis, Cryptozoologist's
+  Clue doesn't ask, with either answer. On develop it asked "can't yet compare Angel of Invention's trigger". Beside
+  Guardian Project it asks with the decision sentence, and beside Soul Warden for the Servos. Four fabricate cards
+  declare the step.
+- `effects/tests/ex/footprint_conformance_test.go`: `FabricateStep` answered with the counters, and with its source
+  gone (the Servos).
+- `effects/tests/ex/fixed_pt_per_object_static_test.go`: every `PerObject` static gives the probe creature the same
+  amount with +1/+1 counters on the lord.
+
+**Back-out.** Putting the closure back on `effects.Fabricate` and Angel of Invention brings the prompt back.

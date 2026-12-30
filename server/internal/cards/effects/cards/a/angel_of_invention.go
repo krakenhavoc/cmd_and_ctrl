@@ -39,10 +39,11 @@ import (
 // "Yes / No" for a question that has no yes.
 //
 // An Angel that has left the battlefield before the trigger resolves
-// can still make Servos — the tokens do not need it — but the
-// counters branch has nothing to put counters on. That is the printed
-// behaviour and needs no guard beyond AddCounter's own zone
-// tolerance.
+// still makes Servos (the tokens do not need it), and the counters
+// branch has nothing to put counters on, so the Servos are made without
+// asking: the keyword's own step, effects.FabricateStep, with this card's
+// words for the two answers. As a Do step it declares its footprint, so
+// the trigger-order check can compare it with the rest of a batch (#10049).
 //
 // No simplification.
 func init() {
@@ -55,15 +56,12 @@ func init() {
 			effects.TribalAnthem(effects.TribeFilter{Others: true, YoursOnly: true}, 1, 1),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisEnters("Angel of Invention — fabricate 2", func(g *game.Game, item *game.StackItem) error {
-				return effects.MayChoice{
-					Question: "Angel of Invention — fabricate 2",
-					YesLabel: "Put two +1/+1 counters on it",
-					NoLabel:  "Create two 1/1 colorless Servo artifact creature tokens",
-					Then:     effects.MayFabricate,
-					Word:     "2",
-				}.Apply(effects.NewContext(g, item))
-			}),
+			effects.WhenThisEnters("Angel of Invention — fabricate 2", effects.Do(effects.FabricateStep{
+				N:        2,
+				Question: "Angel of Invention — fabricate 2",
+				YesLabel: "Put two +1/+1 counters on it",
+				NoLabel:  "Create two 1/1 colorless Servo artifact creature tokens",
+			})),
 		},
 	})
 }

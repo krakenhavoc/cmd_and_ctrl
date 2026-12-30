@@ -32,8 +32,9 @@ func perObjectRecompute(g *game.Game) {
 	g.RecomputeLayersIfStaleLocked()
 }
 
-// perObjectChanges change everything but the probe creature and the lord.
-// The last two change the probe creature in ways a fixed amount can't see.
+// perObjectChanges change everything but the probe creature and the lord,
+// then the lord's counters alone, then the probe creature in ways a fixed
+// amount can't see.
 var perObjectChanges = map[string]func(g *game.Game, me, opp *game.Player, probe, lord uuid.UUID){
 	"every other permanent tapped, with counters": func(g *game.Game, _, _ *game.Player, probe, lord uuid.UUID) {
 		for i := range g.Battlefield.Cards {
@@ -74,6 +75,17 @@ var perObjectChanges = map[string]func(g *game.Game, me, opp *game.Player, probe
 		ptProbeChanges["cards drawn and put into graveyards"](g, me, opp)
 		ptProbeChanges["life totals changed"](g, me, opp)
 		ptProbeChanges["the next turn"](g, me, opp)
+	},
+	// #10049: the trigger-order check reads +1/+1 counters put on a lord
+	// as changing no rule its PerObject static makes
+	// (withoutCounterBlindStatics), so they must not change its bonus.
+	"+1/+1 counters on the lord": func(g *game.Game, _, _ *game.Player, _, lord uuid.UUID) {
+		for i := range g.Battlefield.Cards {
+			if c := &g.Battlefield.Cards[i]; c.InstanceID == lord {
+				c.Counters = map[string]int{game.CounterPlusOne: 3}
+			}
+		}
+		perObjectRecompute(g)
 	},
 	"the probe tapped, with counters": func(g *game.Game, _, _ *game.Player, probe, _ uuid.UUID) {
 		for i := range g.Battlefield.Cards {

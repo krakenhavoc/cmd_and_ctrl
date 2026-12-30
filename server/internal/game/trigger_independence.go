@@ -4152,6 +4152,9 @@ func footprintReveals(steps []FootprintStep) bool {
 			}
 		case FootprintNextSpellPromise:
 			// A promise about the next spell, public and fixed (#8746).
+		case FootprintFabricate:
+			// Counters on its source or Servo tokens, which everyone
+			// sees (#10049). The choice between them is footprintDecides'.
 		default:
 			return true
 		}
@@ -4575,7 +4578,7 @@ func stepsNameObject(steps []FootprintStep) bool {
 func (g *Game) markRulesLocked(a *triggerAccess) {
 	for id := range a.writes {
 		if id != a.returned && !a.diesMoves.returned[id] && !a.onlyTimeTickOn(id) && !g.objectInertLocked(id) && !(a.plusCountersOnly && g.counterBlindLocked(id)) &&
-			!(a.countersOnly && g.counterWriteInertLocked(id)) {
+			!(a.countersOnly && g.counterWriteInertLocked(id, a.plusCountersOnly)) {
 			a.rules = true
 		}
 	}
@@ -4678,6 +4681,9 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 	}
 	if s.Kind == FootprintMayPayLife {
 		return g.addMayPayLifeLocked(a, t, s) // #9493
+	}
+	if s.Kind == FootprintFabricate {
+		return g.addFabricateLocked(a, t, s, targets) // #10049
 	}
 	if diesMoveKind(s.Kind) {
 		return g.addDiesMoveStepLocked(a, t, s)
@@ -6412,6 +6418,8 @@ func plusCountersOnlyFootprint(steps []FootprintStep) bool {
 		switch {
 		case plusCounterSteps[s.Kind] && s.Counter == CounterPlusOne && s.N > 0:
 		case s.Kind == FootprintPlayerCounter && s.Counter != CounterPoison:
+		case s.Kind == FootprintFabricate && s.N > 0:
+			// +1/+1 counters on its source, or new Servos (#10049).
 		default:
 			return false
 		}
@@ -6443,14 +6451,16 @@ func (g *Game) CounterBlindForTest(id uuid.UUID) bool {
 //
 // Caller must hold g.mu.
 func (g *Game) objectInertSkippingLocked(id uuid.UUID, skip func(*ReplacementEffect) bool) bool {
-	return g.objectInertCoreLocked(id, skip, false)
+	return g.objectInertCoreLocked(id, skip, false, false)
 }
 
 // countersOnlyFootprint reports a footprint whose every step puts N > 0
-// counters, of any kind, on permanents (plusCounterSteps).
+// counters, of any kind, on permanents (plusCounterSteps), or is a
+// fabricate, whose only change to a permanent already in play is N +1/+1
+// counters on its source: its Servos are new objects (#10049).
 func countersOnlyFootprint(steps []FootprintStep) bool {
 	for _, s := range steps {
-		if !plusCounterSteps[s.Kind] || s.N <= 0 {
+		if (!plusCounterSteps[s.Kind] && s.Kind != FootprintFabricate) || s.N <= 0 {
 			return false
 		}
 	}
@@ -6471,17 +6481,21 @@ func countersOnlyFootprint(steps []FootprintStep) bool {
 //     static as it was unless the batch carries the count across, which
 //     ownCounterThresholdCrossedLocked keeps asking for (Beastmaster
 //     Ascension's quest counters far from seven).
+//   - For +1/+1 counters alone (plusOnly), its PerObject statics, a lord's
+//     fixed bonus, which no counter on the lord changes; a -1/-1 counter
+//     could kill the lord and end it (Angel of Invention's fabricate,
+//     #10049).
 //
 // Whatever reads the counters (proliferate) still conflicts through the
 // write.
 //
 // Caller must hold g.mu.
-func (g *Game) counterWriteInertLocked(id uuid.UUID) bool {
+func (g *Game) counterWriteInertLocked(id uuid.UUID, plusOnly bool) bool {
 	c, ok := g.LookupCardForEffect(id)
 	if !ok || (c.AttachedTo.ID != uuid.Nil && c.IsCreature()) {
 		return false
 	}
-	return g.objectInertCoreLocked(id, nil, true)
+	return g.objectInertCoreLocked(id, nil, true, plusOnly)
 }
 
 // objectInertCoreLocked is objectInertSkippingLocked, and with
@@ -6490,7 +6504,7 @@ func (g *Game) counterWriteInertLocked(id uuid.UUID) bool {
 // attached, and it sets aside the object's AnthemWhileOwnCounter statics.
 //
 // Caller must hold g.mu.
-func (g *Game) objectInertCoreLocked(id uuid.UUID, skip func(*ReplacementEffect) bool, counterWrite bool) bool {
+func (g *Game) objectInertCoreLocked(id uuid.UUID, skip func(*ReplacementEffect) bool, counterWrite, plusOnly bool) bool {
 	c, ok := g.LookupCardForEffect(id)
 	if !ok || Unimplemented(c) || (c.AttachedTo.ID != uuid.Nil && !counterWrite) {
 		return false
@@ -6511,7 +6525,7 @@ func (g *Game) objectInertCoreLocked(id uuid.UUID, skip func(*ReplacementEffect)
 		d = graveyardFunctioningDef(d)
 	}
 	if counterWrite && len(d.Static) > 0 {
-		d = withoutThresholdAnthems(d)
+		d = withoutCounterBlindStatics(d, plusOnly)
 	}
 	if len(d.Static) > 0 && allReachOnlyTheirSource(d.Static) {
 		rest := *d
@@ -6522,11 +6536,20 @@ func (g *Game) objectInertCoreLocked(id uuid.UUID, skip func(*ReplacementEffect)
 	return !global && !own
 }
 
-// withoutThresholdAnthems is d without its AnthemWhileOwnCounter statics.
-func withoutThresholdAnthems(d *CardDef) *CardDef {
+// withoutCounterBlindStatics is d without its AnthemWhileOwnCounter
+// statics, and for +1/+1 counters alone (plusOnly) without its PerObject
+// ones: a lord's fixed bonus applies by
+// the creature it pumps and the lord's own identity, controller and text,
+// never by a counter on the lord (Angel of Invention's "other creatures
+// you control get +1/+1" beside its own fabricate counters, #10049;
+// TestPerObjectStaticsReadOnlyTheirObject puts counters on the lord).
+func withoutCounterBlindStatics(d *CardDef, plusOnly bool) *CardDef {
 	rest := *d
 	rest.Static = nil
 	for _, st := range d.Static {
+		if st.PerObject && plusOnly {
+			continue
+		}
 		if st.AnthemWhileOwnCounter == "" || st.AnthemWhileOwnCounterAtLeast < 1 {
 			rest.Static = append(rest.Static, st)
 		}
