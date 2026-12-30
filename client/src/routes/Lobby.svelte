@@ -44,6 +44,8 @@
     swapOptions,
     teamOfTableSeat,
     formatSeatsTeams,
+    teamOptionBlocked,
+    type TeamOption,
   } from "../lib/teams";
   import NewTableRow from "../lib/components/NewTableRow.svelte";
   import ScheduledSection from "../lib/components/ScheduledSection.svelte";
@@ -118,7 +120,7 @@
   } from "../lib/tablesPage";
   import type { TableSettingsView } from "../lib/protocol";
   import { settingsSummary, settingsTopics, type TableSettingsPatch } from "../lib/tableSettings";
-  import { FORMATS, formatOf, type FormatID } from "../lib/formats";
+  import { FORMATS, formatBlurb, formatOf, type FormatID } from "../lib/formats";
   import { MATCH_LENGTHS, matchLengthChip, playsMatches } from "../lib/matchLength";
   import DeckPicker from "../lib/components/DeckPicker.svelte";
   import BotPicker from "../lib/components/BotPicker.svelte";
@@ -387,6 +389,31 @@
   // was captured at, so the two can never disagree.
   let newFormat = $state<FormatID>("commander");
   const teamFormat = $derived(formatSeatsTeams(newFormat));
+  // #10196: why a seating box can't be ticked, said under it, as the
+  // table settings panel says it (teamOptionBlocked); null when it can.
+  const seatingBlocked = $derived((key: TeamOption) =>
+    teamOptionBlocked(
+      {
+        format: newFormat,
+        two_headed_giant: wantTwoHeadedGiant,
+        emperor: wantEmperor,
+        star: wantStar,
+      },
+      key,
+    ),
+  );
+  function seatingWanted(key: TeamOption): boolean {
+    if (key === "two_headed_giant") return wantTwoHeadedGiant;
+    return key === "emperor" ? wantEmperor : wantStar;
+  }
+  function setSeating(key: TeamOption, on: boolean): void {
+    if (key === "two_headed_giant") wantTwoHeadedGiant = on;
+    else if (key === "emperor") wantEmperor = on;
+    else wantStar = on;
+  }
+  const seatingOffered = $derived(
+    teamFormat && ($twoHeadedGiantOffered || $emperorOffered || $starOffered),
+  );
   // ADR 0222 §3: the new table's match length, where its format plays
   // matches. One game unless the host asks for three.
   let newBestOf = $state<1 | 3>(1);
@@ -1826,6 +1853,25 @@
   });
 </script>
 
+<!-- One seating box of the new-table form (#10196): a box that can't be
+     ticked says why in its own line, not only greyed. -->
+{#snippet seatingBox(key: TeamOption, name: string, summary: string)}
+  {@const blocked = seatingBlocked(key)}
+  <label class="use-setup" class:blocked={blocked !== null}>
+    <input
+      type="checkbox"
+      checked={seatingWanted(key)}
+      disabled={blocked !== null}
+      onchange={(e) => setSeating(key, e.currentTarget.checked)}
+    />
+    <span>
+      {name}
+      <span class="setup-sum">{summary}</span>
+      {#if blocked}<span class="setup-sum why">{blocked}</span>{/if}
+    </span>
+  </label>
+{/snippet}
+
 {#snippet headActions()}
   {#if joinBox !== "none"}
     <form class="join" onsubmit={onJoin}>
@@ -1897,7 +1943,9 @@
               <input type="radio" name="nt-format" value={f.id} bind:group={newFormat} />
               <span>
                 {f.name}
-                <span class="format-sum">{f.blurb}</span>
+                <span class="format-sum"
+                  >{formatBlurb(f, { star: $starOffered, emperor: $emperorOffered })}</span
+                >
               </span>
             </label>
           {/each}
@@ -1914,6 +1962,36 @@
               </label>
             {/each}
           </div>
+        {/if}
+        {#if seatingOffered}
+          <!-- #10196: how the table is seated, its own choice under the
+               format; one variant at a time (ADR 0252), and a box that
+               can't be ticked says why. -->
+          <fieldset class="nt-seating">
+            <legend>{L.tableSeating}</legend>
+            <span class="setup-sum">{L.tableSeatingSummary}</span>
+            {#if $twoHeadedGiantOffered}
+              {@render seatingBox(
+                "two_headed_giant",
+                L.twoHeadedGiantSetting,
+                "four seats: two teams of two, each with a shared life total",
+              )}
+            {/if}
+            {#if $emperorOffered}
+              {@render seatingBox(
+                "emperor",
+                L.emperorSetting,
+                "six seats: two teams of three, each guarding its emperor",
+              )}
+            {/if}
+            {#if $starOffered}
+              {@render seatingBox(
+                "star",
+                L.starSetting,
+                "five seats: your enemies are the two players not beside you, and you win once both are out",
+              )}
+            {/if}
+          </fieldset>
         {/if}
         {#if lastSetup && setupFits}
           <label class="use-setup">
@@ -1955,49 +2033,6 @@
               Post the result to the CMD & CTRL Discord
               <span class="setup-sum"
                 >when the game ends: the table's name, seat names, commanders and who won</span
-              >
-            </span>
-          </label>
-        {/if}
-        {#if $twoHeadedGiantOffered && teamFormat}
-          <label class="use-setup">
-            <input
-              type="checkbox"
-              bind:checked={wantTwoHeadedGiant}
-              disabled={wantEmperor || wantStar}
-            />
-            <span>
-              {L.twoHeadedGiantSetting}
-              <span class="setup-sum">two teams of two, each with a shared life total</span>
-            </span>
-          </label>
-        {/if}
-        {#if $emperorOffered && teamFormat}
-          <label class="use-setup">
-            <input
-              type="checkbox"
-              bind:checked={wantEmperor}
-              disabled={wantTwoHeadedGiant || wantStar}
-            />
-            <span>
-              {L.emperorSetting}
-              <span class="setup-sum">six seats, two teams of three, each guarding its emperor</span
-              >
-            </span>
-          </label>
-        {/if}
-        {#if $starOffered && teamFormat}
-          <label class="use-setup">
-            <input
-              type="checkbox"
-              bind:checked={wantStar}
-              disabled={wantTwoHeadedGiant || wantEmperor}
-            />
-            <span>
-              {L.starSetting}
-              <span class="setup-sum"
-                >five seats; your enemies are the two players not beside you, and you win once both
-                are out</span
               >
             </span>
           </label>
@@ -2958,6 +2993,30 @@
   }
   .setup-note {
     margin: 0;
+  }
+  /* #10196: the seating boxes, one choice of their own under the format. */
+  .nt-seating {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
+    padding: 8px 10px 10px;
+    min-width: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+  .nt-seating legend {
+    padding: 0 4px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--fg);
+  }
+  .use-setup.blocked {
+    color: var(--fg-muted);
+  }
+  /* The reason a box can't be ticked: visible text, not only a title. */
+  .setup-sum.why {
+    color: var(--fg);
   }
   .mode-notice {
     display: flex;

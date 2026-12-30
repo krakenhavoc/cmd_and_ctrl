@@ -911,6 +911,7 @@ export const LABEL_SPECS = {
     kind: "text",
     role: "checkbox",
     owners: [
+      "lib/formats.ts",
       "lib/components/TableSettingsPanel.svelte",
       "routes/Lobby.svelte",
       "lib/tableSetup.ts",
@@ -960,6 +961,7 @@ export const LABEL_SPECS = {
     kind: "text",
     role: "checkbox",
     owners: [
+      "lib/formats.ts",
       "lib/components/TableSettingsPanel.svelte",
       "routes/Lobby.svelte",
       "lib/tablesPage.ts",
@@ -1101,6 +1103,20 @@ export const LABEL_SPECS = {
     role: "paragraph",
     owners: ["lib/components/DeckPicker.svelte"],
     doc: "the deck picker's line under a pre-built preview deck (GET /decks `preview`, #8363): a deck built around a set's spoiled cards, which Scryfall marks not legal until release",
+  }),
+  tableSeating: label({
+    name: "Seating",
+    kind: "text",
+    role: "group",
+    owners: ["routes/Lobby.svelte"],
+    doc: "#10196: the new-table form's group of seating variants (Two-Headed Giant, Emperor variant, Star variant), under the format: one at a time, and a box that can't be ticked says why",
+  }),
+  tableSeatingSummary: label({
+    name: "Free-for-all unless you tick one. One at a time.",
+    kind: "text",
+    role: "paragraph",
+    owners: ["routes/Lobby.svelte"],
+    doc: "#10196: the line under the new-table form's Seating group: a table with none ticked is free-for-all, and the variants don't combine (ADR 0252)",
   }),
   tableFormat: label({
     name: "Format",
