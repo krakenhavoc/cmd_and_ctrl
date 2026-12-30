@@ -173,6 +173,13 @@ type CardFlowConfig struct {
 	// DefaultConfig; off in BaselineConfig and
 	// `heuristic-without:PriceTutorCasts`.
 	PriceTutorCasts bool
+	// HoldTutorWaits, with PriceTutorCasts, counts a hand tutor at its
+	// flat price plus holdRemovalShare of its own-library find when
+	// holdUp weighs it against held instants: waiting a turn finds the
+	// same card (tutor_hold.go, #10202: Diabolic Tutor tapped out with
+	// Murder held). On in DefaultConfig; off in BaselineConfig and
+	// `heuristic-without:HoldTutorWaits`.
+	HoldTutorWaits bool
 	// PriceImpulse prices a declared `impulse` (#2480, impulse.go): a
 	// card exiled that the bot may play this turn is worth Weights.Hand
 	// in its own main phase with an empty stack, when it has a land drop
@@ -659,6 +666,8 @@ func cardFlowDefaults(c *CardFlowConfig) {
 	c.TutorWeight = 1.50
 	// #8457: and a hand tutor's cast priced by what is left to find.
 	c.PriceTutorCasts = true
+	// #10202: and beside a hold, a tutor waits a turn.
+	c.HoldTutorWaits = true
 	// #2480: Professional Face-Breaker's impulse for a Treasure.
 	c.PriceImpulse = true
 	// #3966: a library exile cost priced like a mill, without the fuel.
@@ -841,6 +850,7 @@ func cardFlowDefaults(c *CardFlowConfig) {
 func cardFlowBaseline(c *CardFlowConfig) {
 	c.TutorWeight = 0
 	c.PriceTutorCasts = false
+	c.HoldTutorWaits = false
 	// #2480: an impulse priced, and a Treasure given up priced as a token.
 	c.PriceImpulse = false
 	// #3966: a library exile cost, read as free before it.

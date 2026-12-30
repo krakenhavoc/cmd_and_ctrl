@@ -1453,8 +1453,10 @@ line for the window's seat (#9968); a log written before that line
 existed gives none. `testdata/owndeck` holds the seam's fixture. Three
 judged strength positions from tutor windows carry their list
 (`judged_tutor_9968_test.go`): `PriceTutorCasts` passes the one where a
-tutor finds the answer to Sheoldred, and misses two where it taps out at
-sorcery speed while instants should stay up (#10202).
+tutor finds the answer to Sheoldred. In the other two it tapped out at
+sorcery speed while instants should stay up; `HoldTutorWaits` (#10202,
+`tutor_hold.go`) passes them, since in the hold-up comparison a tutor is
+worth only the half of its find that waiting a turn loses.
 A model tier's deck block is the list too (#9999): `suite render` shows
 the position's `own_deck` (names, copy counts, and oracle text from the
 dump) in place of the `--deck` profile, and `suite run` asks such a

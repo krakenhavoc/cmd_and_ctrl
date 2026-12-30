@@ -1,1 +1,0 @@
-judged (cast): With Krenko, Purphoros and Goldspan Dragon across the table and Counterspell, Withering Torment and Mystic Confluence in hand, the bot taps 4 of its 7 mana for Diabolic Tutor at sorcery speed instead of casting Y'shtola with 3 up or holding everything. [#10202: PriceTutorCasts does not weigh the instants it leaves uncastable]; chose "Cast Diabolic Tutor"
