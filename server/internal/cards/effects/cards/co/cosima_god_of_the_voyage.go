@@ -46,10 +46,12 @@ func init() {
 			}
 			return effects.ExileTarget{Target: item.SourceCardID, Linked: true}.Apply(ctx)
 		}), "Cosima, God of the Voyage — exile Cosima? (she gains the voyage ability)")
-	gained := effects.InExile(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+	// trig184, #9992: a land you control, declared for the trigger-order
+	// check, which reads this row from exile with its owner as "you".
+	gained := effects.WithEntryLand(effects.InExile(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 		c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
 		return ok && c.IsLand() && effects.OldB071CosimaIsGainedExile(*source, g)
-	}, "Cosima, God of the Voyage — a land entered: put a voyage counter on Cosima, or return her and draw", effects.OldB071CosimaLandEntered))
+	}, "Cosima, God of the Voyage — a land entered: put a voyage counter on Cosima, or return her and draw", effects.OldB071CosimaLandEntered)))
 	effects.Register(effects.Spec{
 		OracleID:     oracle,
 		Name:         "Cosima, God of the Voyage",
