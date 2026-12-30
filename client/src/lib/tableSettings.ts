@@ -200,7 +200,7 @@ export function settingsSummary(s: TableSettingsView): string {
       ? "no undos"
       : `${s.undo_limit} undo${s.undo_limit === 1 ? "" : "s"}`;
   const rest: string[] = [];
-  if (format.hasCommander && s.commander_damage !== d.commander_damage) {
+  if (format.commanderDamage && s.commander_damage !== d.commander_damage) {
     rest.push(`${s.commander_damage} commander damage`);
   }
   if (s.undo_scope === "host_any") rest.push("host can undo anyone");
@@ -234,7 +234,8 @@ export function settingsSummary(s: TableSettingsView): string {
 /**
  * What the table settings cover, for a control's tooltip: "undos,
  * starting life, commander damage, table pace, spawning". Commander
- * damage is left out where no seat has a commander (ADR 0222 slice 1).
+ * damage is left out where no seat has a commander (ADR 0222 slice 1),
+ * and in a format that doesn't count it, Oathbreaker (#10219).
  */
 export function settingsTopics(commanders: boolean, life = "starting life"): string {
   return [

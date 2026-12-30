@@ -31,6 +31,7 @@
     type PrintedFace,
   } from "../../faces";
   import { L } from "../../labels";
+  import { countsCommanderDamage } from "../../formats";
   import { cardArt } from "../../cardArt";
   import { isToken } from "../../tokenGroups";
   import { stickerText } from "../../stickers";
@@ -175,6 +176,11 @@
   // An Oathbreaker deck's signature spell is flagged a commander too, and
   // is not one: no chip that says so, no damage section (#8972).
   const isCommander = $derived(card?.is_commander === true && !card.is_signature_spell);
+  // #10219: an Oathbreaker table counts no commander damage, so its
+  // Oathbreaker's preview has no meter and no line saying so.
+  const countsCmdrDamage = $derived(countsCommanderDamage(view.settings?.format));
+  // The table's own threshold (commanderDamageMark.ts reads the same).
+  const cmdrLethal = $derived(view.settings?.commander_damage ?? 21);
   const playerColors = $state<Record<string, string>>({});
   $effect(() => {
     if (!isCommander) return;
@@ -187,7 +193,7 @@
   });
   const colorFor = (seat: PlayerView): string => playerColors[seat.id] ?? seatColor(seat.seat);
   const cmdrRows = $derived.by(() => {
-    if (!card || !isCommander) return [];
+    if (!card || !isCommander || !countsCmdrDamage) return [];
     const instanceID = card.instance_id;
     const controllerID = card.controller;
     return view.seats
@@ -305,7 +311,7 @@
       cmdrHasDamage &&
         `Commander damage dealt: ${cmdrRows
           .filter((r) => r.amount > 0)
-          .map((r) => `${r.amount} to ${r.seat.name}`)
+          .map((r) => `${r.amount} to ${r.seat.display_name ?? r.seat.name}`)
           .join(", ")}`,
       card.text_box_from && `Has the text box of ${card.text_box_from}`,
       card.text_changes?.length && `Text changed: ${card.text_changes.join(", ")}`,
@@ -657,7 +663,7 @@
           {/if}
         </footer>
       {/if}
-      {#if isCommander}
+      {#if isCommander && countsCmdrDamage}
         <section class="cmdr-dmg" aria-label="commander damage dealt">
           <span class="cmdr-label">commander damage dealt</span>
           {#if cmdrHasDamage}
@@ -667,22 +673,26 @@
                   <span
                     class="cmdr-name"
                     style:--seat-color={colorFor(row.seat)}
-                    title={row.seat.name}
+                    title={row.seat.display_name ?? row.seat.name}
                   >
                     <span class="cmdr-name-dot" aria-hidden="true"></span>
-                    <span class="cmdr-name-text">{row.seat.name}</span>
+                    <span class="cmdr-name-text">{row.seat.display_name ?? row.seat.name}</span>
                   </span>
                   <span class="bar-track">
                     <i
-                      style:width={`${Math.min(100, (row.amount / 21) * 100)}%`}
-                      style:background={row.amount >= 21 ? "var(--danger)" : controllerColor}
+                      style:width={`${Math.min(100, (row.amount / cmdrLethal) * 100)}%`}
+                      style:background={row.amount >= cmdrLethal
+                        ? "var(--danger)"
+                        : controllerColor}
                     ></i>
                   </span>
-                  <span class="cmdr-amount" class:lethal={row.amount >= 21}>{row.amount}</span>
+                  <span class="cmdr-amount" class:lethal={row.amount >= cmdrLethal}
+                    >{row.amount}</span
+                  >
                 </li>
               {/each}
             </ul>
-            <div class="cmdr-empty">lethal at 21</div>
+            <div class="cmdr-empty">lethal at {cmdrLethal}</div>
           {:else}
             <div class="cmdr-empty">no commander damage dealt yet</div>
           {/if}

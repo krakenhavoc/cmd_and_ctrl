@@ -1245,7 +1245,7 @@
     if (canReadSettings(g)) {
       items.push({
         label: settingsFor === g.id ? "Hide table settings" : "Table settings",
-        title: settingsTopics(formatOf(g.format).hasCommander),
+        title: settingsTopics(formatOf(g.format).commanderDamage),
         onclick: () => toggleTableSettings(g.id),
       });
     }
@@ -2161,7 +2161,7 @@
                       aria-label={L.tableSettingsLine(rulesText ?? "loading")}
                       aria-expanded={settingsFor === g.id}
                       title={canManageTableFor(g)
-                        ? `table settings: ${settingsTopics(formatOf(g.format).hasCommander)}`
+                        ? `table settings: ${settingsTopics(formatOf(g.format).commanderDamage)}`
                         : "the table's settings; only the host can change them"}
                       onclick={() => toggleTableSettings(g.id)}
                     >
@@ -2325,7 +2325,7 @@
                       aria-label={L.tableSettingsLine(rulesText ?? "loading")}
                       aria-expanded={settingsFor === g.id}
                       title={canManageTableFor(g)
-                        ? `table settings: ${settingsTopics(formatOf(g.format).hasCommander)}`
+                        ? `table settings: ${settingsTopics(formatOf(g.format).commanderDamage)}`
                         : "the table's settings; only the host can change them"}
                       onclick={() => toggleTableSettings(g.id)}
                     >

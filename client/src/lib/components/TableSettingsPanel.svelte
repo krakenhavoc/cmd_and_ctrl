@@ -249,7 +249,8 @@
     </p>
   </section>
 
-  {#if commanders}
+  <!-- #10219: Oathbreaker has commanders and no commander damage. -->
+  {#if commanders && format.commanderDamage}
     <section class="tsp-field" data-field="commander_damage">
       <div class="tsp-row">
         <label class="tsp-label" for="tsp-cmd">Commander damage</label>
