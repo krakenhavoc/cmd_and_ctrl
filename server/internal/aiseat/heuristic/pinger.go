@@ -170,6 +170,16 @@ func (p *Policy) pingFinish(st *state, moves []legal.Move) (aiseat.Decision, boo
 		if blocked {
 			n -= unblockedAttackDamage(st, o, spent)
 		}
+		// data180: the pings already on the stack at o resolve first.
+		// When they take its last life, a ping more is wasted: seed
+		// 18010202 put all eleven of a Ballista's counters on the stack
+		// at a seat on 4, and seven were countered on resolution.
+		if pending := pendingPings(st, srcs, o.ID); pending > 0 {
+			if pending >= n {
+				continue
+			}
+			n -= pending
+		}
 		if n <= total && (target == nil || n < need) {
 			target, need = o, n
 		}
@@ -214,6 +224,18 @@ func (p *Policy) pingFinish(st *state, moves []legal.Move) (aiseat.Decision, boo
 		Index:  best,
 		Reason: fmt.Sprintf("ping kill: %d from pings for %s's last %d", total, name, need),
 	}, true
+}
+
+// pendingPings is the damage the bot's ping activations already on the
+// stack deal seat: each copy of a ping row of srcs aimed at it.
+func pendingPings(st *state, srcs []pingSource, seat string) int {
+	n := 0
+	for _, s := range srcs {
+		if row := activatedRow(s.src, s.index); row != nil {
+			n += s.damage * st.ownCopiesOnStack(s.src, row, seat)
+		}
+	}
+	return n
 }
 
 // unblockedAttackDamage is what the bot's attackers at def that no

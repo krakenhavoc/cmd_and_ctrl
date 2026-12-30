@@ -1,6 +1,10 @@
 package heuristic
 
-import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
+import (
+	"slices"
+
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
+)
 
 // trigger_damage.go is Config.PriceTriggerDamage (#9418): the target of the
 // bot's own "it deals that much damage" trigger is priced by how much that
@@ -40,7 +44,51 @@ func (p *Policy) triggerDamageValue(st *state, ch *protocol.PendingChoiceView, t
 		// colours say nothing.
 		src = nil
 	}
+	if len(targets) == 1 && targets[0].Kind == "player" && targets[0].ID != st.me {
+		// data180: the bot's own "that much damage" items already aimed at
+		// the seat resolve first, each dealing at least 1. Seed 18011009 aimed
+		// twenty Wrathful Raptors triggers at a seat on 1, and nineteen were
+		// countered with the last opponent untouched.
+		if e := st.evals[targets[0].ID]; e != nil && !e.Eliminated && e.Life > 0 &&
+			st.pendingReflectsAt(p.cfg, ch.Source, targets[0].ID) >= e.Life {
+			return 0, true
+		}
+	}
 	entry := &protocol.TargetPurposeView{Damage: ch.TriggerDamage}
 	v, _ := p.pricedTargetsValue(st, targets, func(targetRef) *protocol.TargetPurposeView { return entry }, nil, src)
 	return v, true
+}
+
+// pendingReflectsAt is how many of the bot's own triggered items, on the
+// stack or announced in the pending batch, aim "that much damage" at seat:
+// from source, or from any permanent whose trigger reflects damage
+// (Wrathful Raptors and its copies). Each deals at least 1.
+func (st *state) pendingReflectsAt(cfg Config, source, seat string) int {
+	n := 0
+	items := st.view.StackItems
+	pending := st.view.PendingTriggers
+	for i := range len(items) + len(pending) {
+		it := (*protocol.StackItemView)(nil)
+		if i < len(items) {
+			it = &items[i]
+		} else {
+			it = &pending[i-len(items)]
+		}
+		if it.Controller != st.me || it.Kind != "triggered" ||
+			!slices.ContainsFunc(it.Targets, func(r protocol.TargetRefView) bool { return r.Kind == "player" && r.ID == seat }) {
+			continue
+		}
+		if it.SourceCardID == source {
+			n++
+			continue
+		}
+		c := st.bf[it.SourceCardID]
+		if c == nil {
+			c = st.departedSource(cfg, it.SourceCardID)
+		}
+		if c != nil && reflectsDamageOf(c) != "" {
+			n++
+		}
+	}
+	return n
 }

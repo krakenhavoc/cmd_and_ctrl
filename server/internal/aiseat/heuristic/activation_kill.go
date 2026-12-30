@@ -71,9 +71,16 @@ func (p *Policy) activationKill(st *state, moves []legal.Move) (aiseat.Decision,
 			if o.ID != cp.Targets[0].ID || o.Eliminated || o.Life <= 0 || o.CantLoseLife || o.Teammate {
 				continue
 			}
+			// data180: the copies already on the stack resolve first. When
+			// they take the seat's last life, one more is wasted: seed
+			// 18010209 drained a seat on 7 twice with seven Spiders.
+			onStack := st.ownCopiesOnStack(src, row, o.ID)
+			if one*onStack >= o.Life {
+				continue
+			}
 			amt := one
 			if amt < o.Life && p.cfg.RepeatedActivationKills && cp.XValue == 0 {
-				amt = one * (p.repeatTimes(st, m, row) + st.ownCopiesOnStack(src, row, o.ID))
+				amt = one * (p.repeatTimes(st, m, row) + onStack)
 			}
 			if amt >= o.Life && (best < 0 || o.Life < bestLife) {
 				best, bestLife, bestAmt, bestID, bestSrc = i, o.Life, amt, o.ID, src.Name

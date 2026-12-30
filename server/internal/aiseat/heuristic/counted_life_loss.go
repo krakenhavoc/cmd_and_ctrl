@@ -24,7 +24,25 @@ func (p *Policy) countedLossEntry(st *state, e *protocol.TargetPurposeView) *pro
 		return nil
 	}
 	out := *e
-	out.LifeLoss = st.subtypeCountOf(st.me, e.LifeLossPerControlled)
+	out.LifeLoss = st.creatureTypeCountOf(st.me, e.LifeLossPerControlled)
 	out.LifeLossPerControlled = ""
 	return &out
+}
+
+// creatureTypeCountOf counts the permanents player controls of creature
+// type sub, a changeling creature among them (CR 702.73a: it is every
+// creature type). Every LifeLossPerControlled the catalog declares is a
+// creature type (Ishkanah's Spiders, Bishop of the Bloodstained's
+// Vampires). data180, seed 18010209: Ishkanah counted 4 Spiders beside
+// three Shapeshifter tokens and drained 7 a time, not 4, so its second
+// drain was spent on a seat the first had killed.
+func (st *state) creatureTypeCountOf(player, sub string) int {
+	n := 0
+	for _, c := range st.bfCards() {
+		if c != nil && c.Controller == player &&
+			(hasSubtypeWord(c, sub) || isCreature(c) && hasKeyword(c, "changeling")) {
+			n++
+		}
+	}
+	return n
 }
