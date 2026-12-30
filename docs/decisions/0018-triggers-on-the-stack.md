@@ -11598,3 +11598,39 @@ of the source's text, CR 612.2). Oran-Rief Hydra is now
 - `effects/tests/ex/footprint_conformance_entered_subtype_8724_test.go`: `If:the entered object's subtype`.
 
 **Back-out.** Putting the closure back on Oran-Rief Hydra brings the prompts back.
+
+## Amendment 2026-12-30 (hundred and fifty-third) — Summoner's Sending, and Murmuration's anthem (#8461) · Accepted · S75
+
+Replaying data108's table T3 (`lcc-explorers-of-the-deep, m3c-tricky-terrain, otc-grand-larceny, blc-peace-offering`,
+seeds 10810300–303) on develop `b2301f066` showed Murmuration's end-step Crows still asking at 10810301 r11–r13, now
+beside Summoner's Sending ("exile target creature card from a graveyard. If you do, create a 1/1 white Spirit creature
+token with flying. Put a +1/+1 counter on it if the exiled card's mana value is 4 or greater"), a closure with no
+footprint.
+
+`FootprintExileGraveyardCardByType` (Misfortune Teller's) gets a one-option form: with one option the target must be a
+creature card and `Options[0]` is its reward. `FootprintStep.CounterAtManaValue` adds one +1/+1 counter to that
+reward's token (`TokenPlusOneCounters`) when the card's mana value is at least it. The mana value is read now, as the
+types already are: a card in a graveyard keeps it, and an item that moves the card first ties on it.
+`effects.ExileGraveyardCreatureForToken{Template, CounterAtManaValue, Exile}` declares it. `Exile` is the card's own
+resolution, whose keyed tails (`summoners-sending/after-exile`, `summoners-sending/counter-if-big`) are on-disk
+identities and stay as they were.
+
+Murmuration's "Birds you control get +1/+1" now declares `ReadsCreaturesOnly` (#8540): what it applies to depends only
+on creatures' controllers and types. Without it, any graveyard card leaving counted as able to shrink a creature, so
+Murmuration's own anthem kept the Sending's batch asking.
+
+### What still asks
+
+- The Sending's "you may" beside a draw, such as the monarch's (#7821): draw first, and its controller has seen a card
+  before choosing whether to exile. The prompt now says so (`decision`).
+- The Sending beside an item that moves or reads the same graveyard card.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_summoners_sending_8461_test.go`: Murmuration beside Summoner's Sending, with
+  a mana value 2 and a mana value 5 creature card, doesn't ask (on develop it asked "can't yet compare Summoner's
+  Sending's trigger"); two Storm Crows, one Spirit, with a counter only for the 5. Beside the monarch's draw it still
+  asks, with the `decision` sentence.
+- `effects/tests/ex/footprint_conformance_test.go`: `ExileGraveyardCreatureForToken` and `:big`.
+
+**Back-out.** Putting the closure back on Summoner's Sending brings the prompt back.
