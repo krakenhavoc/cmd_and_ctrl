@@ -1652,6 +1652,15 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 				}
 				return 1, why
 			}
+			// #10246: the bot's own payment on its own turn, the same
+			// way (own_payment_held.go).
+			if decline, why, ok := p.ownPaymentAgainstRemoval(st, ch); ok {
+				yes := cp.Apply != nil && *cp.Apply
+				if yes == decline {
+					return 0.25, why
+				}
+				return 1, why
+			}
 			// #6713: Mystic Remora's {4} for one card of an opponent's.
 			if decline, why, ok := p.cardTax(st, ch); ok {
 				yes := cp.Apply != nil && *cp.Apply
