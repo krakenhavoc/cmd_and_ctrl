@@ -512,7 +512,9 @@ func (p *Policy) holdCards(st *state, moves []legal.Move, vals []float64) []hold
 		// #8522 (signature_spell_hold.go): an Oathbreaker's instant
 		// signature spell in the command zone is a hold card too.
 		sig := p.signatureHoldCast(st, cp)
-		if cp.FromZone != "" && cp.FromZone != "hand" && !sig {
+		// #10351 (exile_hold.go): and an instant cast from exile under a
+		// grant that lasts while it is exiled.
+		if cp.FromZone != "" && cp.FromZone != "hand" && !sig && !p.lastingExileHold(st, cp) {
 			continue
 		}
 		card := st.castCard(cp)
@@ -524,6 +526,8 @@ func (p *Policy) holdCards(st *state, moves []legal.Move, vals []float64) []hold
 		if !ok {
 			continue
 		}
+		// #10351: any mana pays a grant that lets it.
+		cost = p.exileHoldCost(st, cp, card, cost)
 		if shield {
 			// #7116 (commander_shield.go): Selfless Squire, against a
 			// lethal attack alone.
