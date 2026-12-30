@@ -32,13 +32,7 @@ func init() {
 		}},
 		Triggered: []game.TriggeredAbility{
 			effects.TriggerWithPurpose(effects.Targeting(effects.WhenThisEnters("Loki's Scepter — gain control of target creature until end of turn",
-				func(g *game.Game, item *game.StackItem) error {
-					ctx := effects.NewContext(g, item)
-					for _, t := range ctx.LegalTargets() {
-						return effects.Msc13ThreatenAndPaint(ctx, t.ID, "Loki's Scepter", ctx.TextSubtype("Villain"))
-					}
-					return nil
-				}), effects.TargetCreature("target creature")), effects.ForTargets(effects.ThreatensTarget(0))),
+				effects.Do(effects.ThreatenAndPaintEachTarget{Name: "Loki's Scepter", Subtype: "Villain"})), effects.TargetCreature("target creature")), effects.ForTargets(effects.ThreatensTarget(0))),
 		},
 	})
 }

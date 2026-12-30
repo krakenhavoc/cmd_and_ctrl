@@ -21,7 +21,7 @@ import (
 // at resolution (CR 608.2b), here narrowed to mana value 3 or less
 // (ManaValueLE, read off the permanent's mana cost, CR 202.3). Each
 // still-legal pick is Coercive Recruiter's four primitives
-// (msc13ThreatenAndPaint): gain control until end of turn, untap, haste
+// (ThreatenAndPaintEachTarget): gain control until end of turn, untap, haste
 // until end of turn, and a layer-4 Warrior subtype add pinned to that
 // creature's own entry (CR 400.7, CR 611.2c). "Warrior" is read off the
 // card's own text (ctx.TextSubtype).
@@ -29,7 +29,7 @@ import (
 // No simplification.
 func init() {
 	enters := effects.WhenThisEnters("Worf, Intelligence Contractor — gain control of up to one creature with mana value 3 or less each opponent controls",
-		worfIntelligenceContractorSteal)
+		effects.Do(effects.ThreatenAndPaintEachTarget{Name: "Worf, Intelligence Contractor", Subtype: "Warrior"}))
 	// ADR 0041 P9: the clause list reads only the controller as Worf
 	// entered (tc.Object) and the seat list, neither of which a restore
 	// can change, so the row is not TargetsFromReadsBoard.
@@ -64,20 +64,4 @@ func worfIntelligenceContractorClauses(tc game.TriggerContext, source *game.Card
 		return nil
 	}
 	return effects.Clauses(clauses[0], clauses[1:]...)
-}
-
-// worfIntelligenceContractorSteal takes each still-legal pick until end
-// of turn, untaps it, and makes it a Warrior with haste until end of
-// turn.
-func worfIntelligenceContractorSteal(g *game.Game, item *game.StackItem) error {
-	ctx := effects.NewContext(g, item)
-	for _, t := range ctx.LegalTargets() {
-		if t.Kind != game.TargetCard {
-			continue
-		}
-		if err := effects.Msc13ThreatenAndPaint(ctx, t.ID, "Worf, Intelligence Contractor", ctx.TextSubtype("Warrior")); err != nil {
-			return err
-		}
-	}
-	return nil
 }

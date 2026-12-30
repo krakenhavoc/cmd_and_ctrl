@@ -10,25 +10,38 @@ import (
 // (Strixhaven Rivalry's and Ten Wizards Mountain's "put a +1/+1 counter
 // on up to one target creature", #8089). Its footprint is
 // game.FootprintCounterOnTargets.
+//
+// ThatMany is "put a <kind> counter on target creature for each 1 life you
+// gained" (Cradle of Vitality, #8726): the triggering event's Amount, and N
+// is unused. Its footprint then has AmountFromEvent, as
+// CounterThenKeywordsOnChosenTarget's does.
 type CounterOnChosenTarget struct {
-	Kind string
-	N    int
+	Kind     string
+	N        int
+	ThatMany bool
 }
 
 func (s CounterOnChosenTarget) Apply(ctx *Context) error {
-	if s.N <= 0 || s.Kind == "" {
+	n := s.N
+	if s.ThatMany {
+		n = ctx.Trigger().Event.Amount
+	}
+	if n <= 0 || s.Kind == "" {
 		return nil
 	}
 	for _, t := range ctx.LegalTargets() {
 		if t.Kind != game.TargetCard {
 			continue
 		}
-		return AddCounter{Target: t.ID, Kind: s.Kind, N: s.N}.Apply(ctx)
+		return AddCounter{Target: t.ID, Kind: s.Kind, N: n}.Apply(ctx)
 	}
 	return nil
 }
 
 func (s CounterOnChosenTarget) Footprint() (game.FootprintStep, bool) {
+	if s.ThatMany {
+		return game.FootprintStep{Kind: game.FootprintCounterOnTargets, AmountFromEvent: true, Counter: s.Kind}, s.Kind != ""
+	}
 	return game.FootprintStep{Kind: game.FootprintCounterOnTargets, N: s.N, Counter: s.Kind}, s.N > 0 && s.Kind != ""
 }
 

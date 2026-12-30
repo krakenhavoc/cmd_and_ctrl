@@ -22,13 +22,13 @@ func init() {
 		Name:         "Kruin Striker",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverAnotherCreatureEntersUnderYourControl(label, func(g *game.Game, item *game.StackItem) error {
-				ctx := effects.NewContext(g, item)
-				if err := (effects.BoostUntilEOT{Target: ctx.Source(), Power: 1, Label: label}).Apply(ctx); err != nil {
-					return err
-				}
-				return effects.GrantKeywordUntilEOT{Target: ctx.Source(), Keywords: []string{"trample"}, Label: label}.Apply(ctx)
-			}),
+			// Two declared steps on the source (FootprintPumpSource and
+			// FootprintKeywordOnSource), as Baloth Woodcrasher's, so the
+			// trigger-order check can compare it (#8724).
+			effects.WheneverAnotherCreatureEntersUnderYourControl(label, effects.Do(
+				effects.ThisGetsUntilEOT{Power: 1, Label: label},
+				effects.ThisKeywordsUntilEOT{Keywords: []string{"trample"}, Label: label},
+			)),
 		},
 	})
 }
