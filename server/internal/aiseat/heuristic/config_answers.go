@@ -1616,6 +1616,15 @@ type AnswerConfig struct {
 	// permanent that can't join that attack. Off (the baseline and
 	// `heuristic-without:LethalSwingKeepsRemoval`) it is cast as before.
 	LethalSwingKeepsRemoval bool
+	// RemovalRowsUpToN (#10345, own_removal_row.go) reads "destroy up to
+	// N target" and "exile up to N target" as RemovalRowsHarmOwn's
+	// removal text, as it reads "destroy target" and "destroy up to one
+	// target": a pick of the team's own permanent costs what losing it
+	// does. Off (the baseline and `heuristic-without:RemovalRowsUpToN`)
+	// such a row's own and teammate picks keep the flat
+	// OwnPermanentTarget, so Lord Windgrace's -11 destroyed the emperor's
+	// Yuriko and Cloud of Faeries for +0.40 each (data189).
+	RemovalRowsUpToN bool
 }
 
 // answerDefaults sets the shipped values.
@@ -2023,6 +2032,7 @@ func answerDefaults(c *AnswerConfig) {
 	c.PriceKickedEach = true
 	c.AnswersByThreat = true
 	c.LethalSwingKeepsRemoval = true
+	c.RemovalRowsUpToN = true
 }
 
 // answerBaseline turns off what BaselineConfig leaves out.
@@ -2252,4 +2262,5 @@ func answerBaseline(c *AnswerConfig) {
 	c.PriceKickedEach = false
 	c.AnswersByThreat = false
 	c.LethalSwingKeepsRemoval = false
+	c.RemovalRowsUpToN = false
 }
