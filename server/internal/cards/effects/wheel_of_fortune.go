@@ -18,7 +18,7 @@ func init() {
 		OracleID:     "a8abd966-de7b-46a3-8ac7-8747ab35653a",
 		Name:         "Wheel of Fortune",
 		Completeness: CompletenessFull,
-		Purpose:      game.Purpose{DiscardsHand: true},
+		Purpose:      game.Purpose{DiscardsHand: true, EachPlayerLosesHand: true},
 		OnResolve:    WheelOfFortuneResolve,
 	})
 }

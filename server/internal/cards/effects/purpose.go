@@ -484,6 +484,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	if p.LandsBecomeCopies && slot != PurposeOnCard {
 		fail("sets LandsBecomeCopies off the card — it is what the whole spell does to its controller's lands (#9174)")
 	}
+	if p.EachPlayerLosesHand && !drawSlot {
+		fail("sets EachPlayerLosesHand off the card or a spell's mode — it is what a spell's resolution does to every hand (#10247)")
+	}
 	if p.DiscardsHand && (!drawSlot || p.Discards != 0) {
 		fail("sets DiscardsHand off the card or a spell's mode, or beside Discards — the whole hand has no printed number (#7634)")
 	}

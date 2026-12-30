@@ -26,7 +26,7 @@ func init() {
 		OracleID:     "08becc07-28bc-4a2f-a6b0-28a2998d2f50",
 		Name:         "Windfall",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{DiscardsHand: true},
+		Purpose:      game.Purpose{DiscardsHand: true, EachPlayerLosesHand: true},
 		// The draws wait for a prompt a discard asks (a madness offer;
 		// CR 608.2c), and read the count from the step record (#4163).
 		OnResolve: effects.ResolveSteps(

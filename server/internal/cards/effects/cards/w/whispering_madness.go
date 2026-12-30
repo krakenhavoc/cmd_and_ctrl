@@ -25,7 +25,7 @@ func init() {
 		OracleID:        "7bbc5f3a-f8fb-47e8-837e-ce319bc489de",
 		Name:            "Whispering Madness",
 		Completeness:    effects.CompletenessFull,
-		Purpose:         game.Purpose{DiscardsHand: true},
+		Purpose:         game.Purpose{DiscardsHand: true, EachPlayerLosesHand: true},
 		PrintedKeywords: []string{game.KeywordCipher},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.B17WheelToGreatestDiscard(ctx.Game, item)
