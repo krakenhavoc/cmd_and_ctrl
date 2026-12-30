@@ -414,7 +414,8 @@ func (p *Policy) decideAttackAny(st *state, moves []legal.Move) (aiseat.Decision
 	if len(st.opps) == 0 {
 		return aiseat.Decision{}, false
 	}
-	focus := p.agg.pick(st.turn, st.opps)
+	// #9938 (retaliation.go): a recent attacker's threat is raised.
+	focus := p.agg.pick(st.turn, p.focusCandidates(st))
 
 	// Creatures still available to declare, in enumeration order.
 	seen := map[string]bool{}

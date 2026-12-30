@@ -178,6 +178,9 @@ type Policy struct {
 	// removalSeen is the instant removal each seat has shown this game
 	// (Config.AuraRemovalRisk, aura_removal_risk.go, #9626).
 	removalSeen *trickMemo
+	// hits is the turn each opponent last attacked the bot
+	// (Weights.Retaliation, retaliation.go, #9938).
+	hits *hitMemo
 	// secondCasts is the casts of second-cast win cards each seat has
 	// made this game (Config.PriceAltWins, alt_win.go, #8277).
 	secondCasts *secondCastMemo
@@ -227,6 +230,7 @@ func (p *Policy) Reset() {
 	p.doomWitness = nil
 	p.counterSeen = nil
 	p.trickSeen = nil
+	p.hits = nil
 	p.secondCasts = nil
 }
 
@@ -1225,6 +1229,7 @@ func (p *Policy) decideAll(ctx context.Context, in aiseat.Input) (aiseat.Decisio
 	p.noteCounters(st)
 	p.noteTricks(st)
 	p.noteRemovals(st)
+	p.noteHits(st)
 
 	// Windows where the enumerator offers one family of moves and
 	// nothing else. Each is answered on its own terms.

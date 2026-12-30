@@ -769,6 +769,13 @@ type AttackConfig struct {
 	// needs to block it. Off (the zero value) adds the bonus to every
 	// attack on the focus seat, and a 0/1 token attacks at +1.00.
 	FocusNeedsValue bool
+	// Retaliate raises the threat of an opponent that attacked the bot
+	// within the last round by Weights.Retaliation when the aggression
+	// rotation picks its focus, fading over the round after
+	// (retaliation.go, #9938, owner decision 2026-12-30). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:Retaliate`.
+	Retaliate bool
 	// RaceNeedsPower keeps an attacker with no combat power out of the
 	// two-turn race and attrition plans (raceSwing, race_power.go,
 	// #7064), as FocusNeedsValue does for the focus bonus: Birds of
@@ -1602,6 +1609,7 @@ func attackDefaults(c *AttackConfig) {
 	c.FocusBonus = 1.00
 	// #6608: sized by the damage the attack does.
 	c.FocusByDamage = true
+	c.Retaliate = true
 	c.FocusFullPower = 4
 	c.FocusNeedsValue = true
 	c.RaceNeedsPower = true
@@ -1782,6 +1790,7 @@ func attackBaseline(c *AttackConfig) {
 	c.ExertCostWeight = 0
 	// #2675, #2690, #2676, #4316: combat priced by what combat does.
 	c.FocusNeedsValue = false
+	c.Retaliate = false
 	c.RaceNeedsPower = false
 	c.GangAwareAttacks = false
 	c.PriceOutnumberLoss = false

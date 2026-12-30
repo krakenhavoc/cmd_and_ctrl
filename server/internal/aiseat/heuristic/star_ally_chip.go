@@ -41,7 +41,7 @@ func (p *Policy) starChipSpared(st *state) map[string]bool {
 	}
 	// The rotation's pick is the one decideAttackAny reads next; within
 	// a turn a second pick returns the same seat and changes nothing.
-	delete(out, p.agg.pick(st.turn, st.opps))
+	delete(out, p.agg.pick(st.turn, p.focusCandidates(st)))
 	if len(out) == 0 {
 		return nil
 	}
