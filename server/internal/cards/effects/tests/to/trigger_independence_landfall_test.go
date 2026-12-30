@@ -102,6 +102,15 @@ func TestEntryWatchRowsMatchOnlyTheirFilter(t *testing.T) {
 	theirEnchantment := effectstest.PushCatalogPermanent(g, opp.ID, "Pacifism", "Enchantment — Aura", "", false)
 	myEnchantmentToken := effectstest.PushCatalogPermanent(g, me.ID, "Shard", "Token Enchantment — Shard", "", false)
 	enchantmentRows, matchedEnchantment := 0, 0
+	// trig176: face-down creatures, mine and an opponent's.
+	faceDown := func(owner uuid.UUID) uuid.UUID {
+		return effectstest.PushBattlefieldCardWithTimestamp(g, game.Card{
+			InstanceID: uuid.New(), Name: "Face-down", TypeLine: "Creature", FaceDown: true,
+			Owner: owner, Controller: owner,
+		})
+	}
+	myFaceDown, theirFaceDown := faceDown(me.ID), faceDown(opp.ID)
+	faceDownRows, matchedFaceDown := 0, 0
 	seen, matchedOwn, creatureRows, matchedCreature, matchedPower := 0, 0, 0, 0, 0
 	for _, key := range effectstest.ProductionDefKeys {
 		d := effects.Defs[key]
@@ -152,6 +161,27 @@ func TestEntryWatchRowsMatchOnlyTheirFilter(t *testing.T) {
 				}
 				if applies(theirCreature) || applies(theirArtifact) {
 					matchedUntapped++
+				}
+				continue
+			}
+			if r.EntryWatch.FaceDown {
+				// trig176: "a face-down creature you control enters" sees
+				// no face-up creature, token or land entering, and "you
+				// control" no opponent's face-down creature.
+				faceDownRows++
+				if !r.EntryWatch.Creature || r.EntryWatch.Land {
+					t.Errorf("%s row %d declares FaceDown without Creature, or with Land, which the probes do not read", key, i)
+				}
+				for name, id := range map[string]uuid.UUID{"a face-up creature": creature, "a token": myToken, "a land": myLand, "an artifact": artifact} {
+					if applies(id) {
+						t.Errorf("%s row %d declares a face-down watch but matches %s entering", key, i, name)
+					}
+				}
+				if r.EntryWatch.YourControl && applies(theirFaceDown) {
+					t.Errorf("%s row %d declares \"you control\" but matches an opponent's face-down creature entering", key, i)
+				}
+				if applies(myFaceDown) {
+					matchedFaceDown++
 				}
 				continue
 			}
@@ -300,6 +330,9 @@ func TestEntryWatchRowsMatchOnlyTheirFilter(t *testing.T) {
 	}
 	if enchantmentRows < 20 || matchedEnchantment == 0 {
 		t.Fatalf("%d enchantment entry watches, %d matched an enchantment entering: the registry no longer classifies them (#9961)", enchantmentRows, matchedEnchantment)
+	}
+	if faceDownRows < 2 || matchedFaceDown != faceDownRows {
+		t.Fatalf("%d face-down entry watches, %d matched a face-down creature of mine entering: Trail of Mystery and Kadena are no longer classified (trig176)", faceDownRows, matchedFaceDown)
 	}
 	if creatureRows < 100 || matchedCreature == 0 {
 		t.Fatalf("%d creature entry watches, %d matched a creature entering: the registry no longer classifies them (#8340)", creatureRows, matchedCreature)

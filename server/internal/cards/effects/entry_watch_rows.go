@@ -38,12 +38,16 @@ var (
 	// Nessian Wanderer, Eutropia, Sage of Mysteries).
 	enchantmentEnteredUnderYourControlPC        = reflect.ValueOf(EnchantmentEnteredUnderYourControl).Pointer()
 	gapB103EnchantmentEnteredUnderYourControlPC = reflect.ValueOf(GapB103EnchantmentEnteredUnderYourControl).Pointer()
+	// trig176: "whenever a face-down creature you control enters" (Trail
+	// of Mystery, Kadena, Slinking Sorcerer).
+	faceDownCreatureEnteredPC = reflect.ValueOf(Cmdr2S37FaceDownCreatureEntered).Pointer()
 )
 
 // CreatureEntryWatchOf reports the entry filter a row's condition
 // declares when the condition is one of the "a creature enters"
 // predicates, or one of the "an artifact you control enters" ones
-// (#8531), or "an enchantment you control enters" (#9961), and the row
+// (#8531), or "an enchantment you control enters" (#9961), or "a
+// face-down creature you control enters" (trig176), and the row
 // watches permanents entering: a creature, under the row's controller for
 // the "you control" ones, and a nontoken one for the "nontoken" ones; or
 // an artifact or an enchantment under the row's controller. ok is
@@ -65,6 +69,8 @@ func CreatureEntryWatchOf(t game.TriggeredAbility) (w game.EntryWatch, ok bool) 
 		return game.EntryWatch{Artifact: true, YourControl: true}, true
 	case enchantmentEnteredUnderYourControlPC, gapB103EnchantmentEnteredUnderYourControlPC:
 		return game.EntryWatch{Enchantment: true, YourControl: true}, true
+	case faceDownCreatureEnteredPC:
+		return game.EntryWatch{FaceDown: true, Creature: true, YourControl: true}, true
 	}
 	return game.EntryWatch{}, false
 }
