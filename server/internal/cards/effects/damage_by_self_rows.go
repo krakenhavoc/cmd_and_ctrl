@@ -50,3 +50,15 @@ func classifyDamageBySelf(d *game.CardDef) {
 		}
 	}
 }
+
+// WithDamageBySelf declares on row t that its condition matches only
+// damage its own object deals (game.DamageWatch.BySelf), for a row whose
+// condition is a closure the registry can't read: The Foretold Soldier's
+// "whenever this creature deals damage" (trig184).
+// TestDamageBySelfRowsMatchOnlyTheirOwnDamage holds every declared row
+// to it. A row that also sees other objects' damage (Syr Carah's
+// instants and sorceries) must not declare it.
+func WithDamageBySelf(t game.TriggeredAbility) game.TriggeredAbility {
+	t.DamageWatch.BySelf = true
+	return t
+}

@@ -46,8 +46,9 @@ func init() {
 		BatchKey: func(ev game.Event, _ *game.Card, _ *game.Game) string {
 			return "instance-" + strconv.FormatUint(uint64(ev.DamageInstance), 10)
 		},
-		Key:     "Captain Rex Nebula — Crash Land: roll a six-sided die",
-		Targets: effects.TargetAny(),
+		Key:         "Captain Rex Nebula — Crash Land: roll a six-sided die",
+		DamageWatch: game.DamageWatch{BySelf: true},
+		Targets:     effects.TargetAny(),
 		Effect: func(g *game.Game, item *game.StackItem) error {
 			ctx := effects.NewContext(g, item)
 			if len(ctx.LegalTargets()) == 0 {

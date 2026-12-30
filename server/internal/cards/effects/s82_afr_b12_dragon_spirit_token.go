@@ -20,9 +20,9 @@ func printedAfrDragonSpiritToken() TokenTemplate {
 			Colors:    []string{"R", "G"},
 		},
 		Triggered: []game.TriggeredAbility{
-			On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
+			WithDamageBySelf(On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return ev.Kind == game.EventDealDamage && ev.Source == source.InstanceID && ev.Amount > 0
-			}, "Dragon Spirit — sacrifice it", SacrificeThisIfStillOnBattlefield),
+			}, "Dragon Spirit — sacrifice it", SacrificeThisIfStillOnBattlefield)),
 		},
 		Text: "When this token deals damage, sacrifice it.",
 	}
