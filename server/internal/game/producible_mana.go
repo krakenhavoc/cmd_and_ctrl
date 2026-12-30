@@ -205,8 +205,17 @@ func (g *Game) producibleManaVisitingLocked(c Card, visiting map[uuid.UUID]bool)
 // derivedReachStart is a permanent derivedReachLocked starts from, and
 // whether {C} still counts on the way to it (false once a
 // DerivedColorsOnly step, Exotic Orchard's "any color", has been taken).
+//
+// #10299 (perf12): card points into the battlefield slice rather than
+// holding a copy. A Card is over a kilobyte, and the walk's queue and
+// starts copied one per permanent reached, which was most of the walk's
+// time on a big board. Nothing in the walk writes the battlefield: a
+// read only reads, and under the write lock the one layer refresh
+// (freshForEffectLocked) runs before the first card is taken, and it is
+// a no-op after that because a read leaves the layers current. So the
+// card behind the pointer is the card a copy would have held.
 type derivedReachStart struct {
-	card      Card
+	card      *Card
 	colorless bool
 }
 
@@ -257,7 +266,7 @@ func (g *Game) derivedReachLocked(starts []derivedReachStart, blocked map[uuid.U
 		id := st.card.InstanceID
 		syms, done := own[id]
 		if !done {
-			syms, derived[id] = g.producibleOwnManaLocked(st.card, blocked)
+			syms, derived[id] = g.producibleOwnManaLocked(*st.card, blocked)
 			own[id] = syms
 		}
 		for _, m := range syms {
@@ -284,14 +293,14 @@ func (g *Game) derivedReachLocked(starts []derivedReachStart, blocked map[uuid.U
 			}
 			colorless := st.colorless && !ab.DerivedColorsOnly
 			for j := range cards {
-				cand := cards[j]
+				cand := &cards[j]
 				if cand.InstanceID == id || blocked[cand.InstanceID] {
 					continue
 				}
 				if prev, ok := reached[cand.InstanceID]; ok && (prev || !colorless) {
 					continue
 				}
-				if !ab.DerivedMatch(g, cand, st.card.Controller) {
+				if !ab.DerivedMatch(g, *cand, st.card.Controller) {
 					continue
 				}
 				push(derivedReachStart{card: cand, colorless: colorless})
@@ -400,8 +409,8 @@ func (g *Game) derivedManaLocked(c Card, ab *ManaAbilityShape, visiting map[uuid
 	blocked[c.InstanceID] = true
 	var starts []derivedReachStart
 	for i := range cards {
-		cand := cards[i]
-		if blocked[cand.InstanceID] || !ab.DerivedMatch(g, cand, c.Controller) {
+		cand := &cards[i]
+		if blocked[cand.InstanceID] || !ab.DerivedMatch(g, *cand, c.Controller) {
 			continue
 		}
 		starts = append(starts, derivedReachStart{card: cand, colorless: !ab.DerivedColorsOnly})

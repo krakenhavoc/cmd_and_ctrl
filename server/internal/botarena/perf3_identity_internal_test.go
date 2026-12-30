@@ -22,7 +22,8 @@ import (
 //     a fresh enumeration's moves and cuts;
 //   - game.ManaAbilityIdentity: for every mana ability of every
 //     permanent, the three answers the view stamps are the three
-//     separate functions' answers.
+//     separate functions' answers, and (#10299, perf12)
+//     game.ManaAbilityIdentityProduces adds ManaAbilityProducesLocked's.
 //
 // The synthetic table runs on every PR. With CMDCTRL_SCRYFALL_DUMP the
 // token and wide tables (boards of 40 to 250 permanents, Exotic Orchard
@@ -87,6 +88,17 @@ func TestPerf3AnswersAsBefore(t *testing.T) {
 							if noMana != wantNoMana || !reflect.DeepEqual(opts, wantOpts) || diff != wantDiff {
 								t.Fatalf("commit %d, %s ability %d: identity (%v, %v, %v), separately (%v, %v, %v)",
 									commits, c.Name, i, noMana, opts, diff, wantNoMana, wantOpts, wantDiff)
+							}
+							// #10299 (perf12): and the view's one reading
+							// for the identity and what the row adds now.
+							wantNow := ""
+							if !wantNoMana {
+								wantNow = game.ManaAbilityProducesLocked(g, c.Controller, c.InstanceID, ab)
+							}
+							noMana, opts, diff, now := game.ManaAbilityIdentityProduces(g, c.Controller, c.InstanceID, ab, "")
+							if noMana != wantNoMana || !reflect.DeepEqual(opts, wantOpts) || diff != wantDiff || now != wantNow {
+								t.Fatalf("commit %d, %s ability %d: shared (%v, %v, %v, %q), separately (%v, %v, %v, %q)",
+									commits, c.Name, i, noMana, opts, diff, now, wantNoMana, wantOpts, wantDiff, wantNow)
 							}
 						}
 					}
