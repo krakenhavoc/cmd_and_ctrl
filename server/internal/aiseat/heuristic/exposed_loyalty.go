@@ -1,6 +1,8 @@
 package heuristic
 
 import (
+	"math"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 )
@@ -30,10 +32,9 @@ import (
 // ability does not change that risk. Blockers are not counted; a flyer
 // or a second attacker gets past one, and exposedChance stands for them.
 
-// #8691 (Oathbreaker tables, lane oath8) adds two readings, each its own
-// switch, both off in DefaultConfig: head to head neither beat noise
-// (docs/bot-measurements/8691-a-minus-into-a-signature-bolt.md). They are
-// kept so the next lane measures from them:
+// #8691 (Oathbreaker tables, lanes oath8 and bot352) adds three readings,
+// each its own switch, all on in DefaultConfig and off in BaselineConfig
+// (docs/bot-measurements/8691-a-minus-into-a-signature-bolt.md):
 //
 //   - ExposedLoyaltyBestLine: against a seat whose reach includes a
 //     castable signature burn spell, "as it stands now" is the best loyalty
@@ -53,6 +54,14 @@ import (
 //     after every cast (rule 906.12); Lightning Bolt from the command zone
 //     killed more Oathbreakers than any other card in lane oath7's 48
 //     games.
+//   - GradedBurnReach: that damage is a second reach beside the seat's
+//     biggest attacker, not one added to it (burnReachChance). Summed, a
+//     walker that only the Bolt after a connected attack can finish read
+//     as surely lost on its best line too, so the minus that leaves it to
+//     either one alone was charged nothing: in bot352's re-decide of 36
+//     table-B games the two switches above turned 4 Garruk +1s into the
+//     −1, against 3 the other way. Summed, the pair measured 46.2% over
+//     288 games (pairs 3 / 14); graded, 51.0% (pairs 6 / 3).
 
 // exposedChance is the chance an opponent with an attacker able to finish
 // the walker sends it and gets through.
@@ -91,8 +100,13 @@ func (p *Policy) exposedLoyaltyCost(st *state, m legal.Move) float64 {
 		base := have
 		if p.cfg.SignatureBurnReach {
 			if burn := st.signatureBurn(o.ID); burn > 0 {
-				hit += burn
 				base = best
+				if p.cfg.GradedBurnReach {
+					safeAfter *= 1 - burnReachChance(hit, burn, after)
+					safeNow *= 1 - burnReachChance(hit, burn, base)
+					continue
+				}
+				hit += burn
 			}
 		}
 		if hit >= after {
@@ -111,6 +125,31 @@ func (p *Policy) exposedLoyaltyCost(st *state, m legal.Move) float64 {
 		return 0
 	}
 	return risk * worth
+}
+
+// burnReachChance is the chance a seat with an attacker of power hit and a
+// signature spell dealing burn finishes a walker on loyalty
+// (GradedBurnReach, #8691). Each reach that finishes it alone is taken
+// with exposedChance, and the walker is lost if either is. A walker that
+// needs both, the burn after an attack that connects, is lost only if
+// both are: exposedChance squared. Summing the two read that walker as
+// surely in reach, as if a Bolt and a Goblin Rabblemaster were one 5-power
+// attacker.
+func burnReachChance(hit, burn, loyalty int) float64 {
+	alone := 0
+	if hit >= loyalty {
+		alone++
+	}
+	if burn >= loyalty {
+		alone++
+	}
+	switch {
+	case alone > 0:
+		return 1 - math.Pow(1-exposedChance, float64(alone))
+	case hit+burn >= loyalty:
+		return exposedChance * exposedChance
+	}
+	return 0
 }
 
 // loyaltyPermanent reports whether c is a planeswalker, or a permanent
