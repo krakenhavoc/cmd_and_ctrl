@@ -1,0 +1,2 @@
+date,tool,rev,table,seats,games,estimate,note
+2026-12-30T15:10:03Z,arena,feat/bot-r11-bot379-1@e017c40f1fba,commander,4,12,0,heuristic heuristic-without:SpareRockSkipsDeadReanimation heuristic heuristic-without:SpareRockSkipsDeadReanimation
