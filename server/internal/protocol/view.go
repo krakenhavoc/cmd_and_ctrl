@@ -16203,6 +16203,9 @@ func redactCardForViewer(c CardView, known bool) CardView {
 	// #671: stamped afterwards, on the owner's own hand only, never
 	// trusted from the input.
 	out.KnownBySeats = nil
+	// #9263: stamped afterwards by keepKnownTopInLibraryZone, on an
+	// opponent's visible library top only, never trusted from the input.
+	out.LibraryTop = false
 	// `castOffers` deliberately SURVIVES this function, unlike
 	// `knowers`: applyCastStampsFor runs immediately after the zone
 	// projection and needs the map to hand this viewer their own cast
