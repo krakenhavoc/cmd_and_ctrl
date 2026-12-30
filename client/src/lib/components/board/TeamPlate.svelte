@@ -176,7 +176,7 @@
     color: var(--danger);
   }
   .general-out {
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     text-decoration: line-through;
   }
   .change {
