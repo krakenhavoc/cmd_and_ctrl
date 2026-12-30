@@ -164,6 +164,54 @@ func (st *state) castCopiesOf(cfg Config, c *protocol.CardView) int {
 	if c.Purpose != nil && c.Purpose.Storm > 0 {
 		n += st.spellsCastThisTurn() * c.Purpose.Storm
 	}
+	if cfg.PriceGraveyardCopyCasts && st.seat != nil && (isType(c, "instant") || isType(c, "sorcery")) {
+		n += st.graveyardCopyCasts(c) * (1 + st.instantSorceryExtra(st.me))
+	}
+	return n
+}
+
+// graveyardCopyCasts is how many copies the bot's own GraveyardCopy cast
+// payoffs (Arcane Bombardment) cast if c is cast now: one for each card
+// already exiled with the source, and one for the card it exiles from the
+// graveyard if the graveyard holds an instant or sorcery. Each copy is
+// cast, so it sets off the bot's you_cast rows (#10339: Niv-Mizzet,
+// Parun drew four from a library of one for Swan Song and Bombardment's
+// three copies, seed 19301002). A ceiling: "any number of the copies".
+func (st *state) graveyardCopyCasts(c *protocol.CardView) int {
+	n, fresh := 0, -1
+	for _, b := range st.bfCards() {
+		if b.Controller != st.me || b.Unimplemented {
+			continue
+		}
+		for i := range b.AbilityRows {
+			r := &b.AbilityRows[i]
+			if r.Kind != "triggered" || r.Purpose == nil {
+				continue
+			}
+			pay := r.Purpose.CastPayoff
+			if pay == nil || !pay.GraveyardCopy || !castIsOfKind(c, pay.Spells) {
+				continue
+			}
+			if pay.FirstEachTurn && st.castPayoffSpentThisTurn(b, c) {
+				continue
+			}
+			if fresh < 0 {
+				fresh = 0
+				for j := range st.seat.Graveyard.Cards {
+					if g := &st.seat.Graveyard.Cards[j]; g.InstanceID != c.InstanceID && (isType(g, "instant") || isType(g, "sorcery")) {
+						fresh = 1
+						break
+					}
+				}
+			}
+			n += fresh
+			for j := range st.view.Exile.Cards {
+				if st.view.Exile.Cards[j].ExiledWith == b.InstanceID {
+					n++
+				}
+			}
+		}
+	}
 	return n
 }
 
