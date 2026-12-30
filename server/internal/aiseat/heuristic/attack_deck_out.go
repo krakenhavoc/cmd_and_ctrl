@@ -47,6 +47,20 @@ func (p *Policy) attackDrawsDeckOut(st *state, atk *protocol.CardView, target st
 	return n, n > st.seat.Library.Count
 }
 
+// attackDeathDecks reports the cards atk's death draws the bot when that
+// draws it out and the creatures of the seat it attacks could kill it
+// together (#10232, clamp_death_library.go).
+func (p *Policy) attackDeathDecks(st *state, atk *protocol.CardView, target string) (int, bool) {
+	if atk == nil || atk.Controller != st.me {
+		return 0, false
+	}
+	n, out := p.deathDrawsDeck(st, atk, nil)
+	if !out || !couldGangKill(st, attackSeat(st, target), atk) {
+		return 0, false
+	}
+	return n, true
+}
+
 // attackDeckOutGate checks decideAttack's pick d. When its attacker's
 // attack trigger draws the bot out, it picks again without that
 // creature's attacks, or passes. ok is false when d stands.
@@ -59,14 +73,20 @@ func (p *Policy) attackDeckOutGate(st *state, moves []legal.Move, d aiseat.Decis
 			return 0, false
 		}
 		ap := decode[attackParams](m.Params)
-		return p.attackDrawsDeckOut(st, st.bf[ap.Attacker], ap.Target)
+		if n, out := p.attackDrawsDeckOut(st, st.bf[ap.Attacker], ap.Target); out {
+			return n, out
+		}
+		return p.attackDeathDecks(st, st.bf[ap.Attacker], ap.Target)
 	}
 	n, out := doomed(moves[d.Index])
 	if !out {
 		return d, false
 	}
-	name := st.bf[decode[attackParams](moves[d.Index].Params).Attacker].Name
-	why := fmt.Sprintf("attack: %s's attack trigger draws %d from a library of %d (CR 704.5b)", name, n, st.seat.Library.Count)
+	atk := st.bf[decode[attackParams](moves[d.Index].Params).Attacker]
+	why := fmt.Sprintf("attack: %s's attack trigger draws %d from a library of %d (CR 704.5b)", atk.Name, n, st.seat.Library.Count)
+	if k, own := p.attackDrawsDeckOut(st, atk, decode[attackParams](moves[d.Index].Params).Target); !own || k != n {
+		why = fmt.Sprintf("attack: %s's death in a block draws %d from a library of %d (CR 704.5b)", atk.Name, n, st.seat.Library.Count)
+	}
 	var kept []legal.Move
 	var index []int
 	for i, m := range moves {

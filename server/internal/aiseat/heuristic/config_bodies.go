@@ -543,6 +543,12 @@ type BodyConfig struct {
 	// the pick is priced as a plain target, as before. On in
 	// DefaultConfig; off in BaselineConfig.
 	PriceCopyRetargets bool
+	// CopySkipsStackKills prices a copy's pick at nothing when the damage
+	// the stack already holds for it kills it on its own (#10234): a
+	// storm copy of Grapeshot re-picked the 1-loyalty Elspeth its
+	// original already kills, and the original was countered for want of
+	// a target. Off, such a pick kept its full removal price.
+	CopySkipsStackKills bool
 	// CopyPaymentReadsTargets declines a may-pay of the bot's own that
 	// makes its source a copy of another creature it controls (Aurora
 	// Shifter's {E}{E}) when no candidate is worth more than the source
@@ -1026,6 +1032,13 @@ type BodyConfig struct {
 	// #7619). Off
 	// (the baseline) every such host is the flat price.
 	ClampHostByGain bool
+	// ClampDeathReadsLibrary counts the cards a clamped creature's death
+	// draws (its clamps, and the bot's enter-draw engines its dies tokens
+	// fire) against the library: an equip that would let that death draw
+	// the bot out is declined, and such a creature isn't declared into a
+	// block that can kill it (clamp_death_library.go, #10232). Off, the
+	// equip and the attack read no library.
+	ClampDeathReadsLibrary bool
 	// ClampDropsSpentRows charges a clamp nothing for a trigger the creature
 	// it kills has used (AbilityRowView.Spent: cast, enters, turned face up),
 	// and caps the body of such a creature as a token's (clamp_loss.go,
@@ -1206,6 +1219,8 @@ func bodyDefaults(c *BodyConfig) {
 	c.BeneficialSkipsHeldCounters = true
 	// #7099: a copy's new target by what the copy does.
 	c.PriceCopyRetargets = true
+	// #10234: a copy's pick the stack already kills is worth nothing.
+	c.CopySkipsStackKills = true
 	// #8195: a grown commander's counters don't come back.
 	c.CommanderCapCounters = true
 	// #7532: no copy payment with nothing worth copying.
@@ -1358,6 +1373,8 @@ func bodyDefaults(c *BodyConfig) {
 	c.ClampBodyBySize = true
 	// #7619: which creature a clamp goes on, kills, or is given up for.
 	c.ClampHostByGain = true
+	// #10232: a clamped host's death draws against the library.
+	c.ClampDeathReadsLibrary = true
 	c.ClampDropsSpentRows = true
 	c.ClampFodderReturns = true
 	c.ClampKeepsUseful = true
@@ -1460,6 +1477,7 @@ func bodyBaseline(c *BodyConfig) {
 	c.PriceUndeclaredCounterPicks = false
 	c.BeneficialSkipsHeldCounters = false
 	c.PriceCopyRetargets = false
+	c.CopySkipsStackKills = false
 	c.CommanderCapCounters = false
 	c.CopyPaymentReadsTargets = false
 	c.EnergyBuysUsableJumpStart = false
@@ -1540,6 +1558,7 @@ func bodyBaseline(c *BodyConfig) {
 	c.ClampCapsTokens = false
 	c.ClampBodyBySize = false
 	c.ClampHostByGain = false
+	c.ClampDeathReadsLibrary = false
 	c.ClampDropsSpentRows = false
 	c.ClampFodderReturns = false
 	c.ClampKeepsUseful = false

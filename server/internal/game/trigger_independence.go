@@ -826,6 +826,12 @@ const (
 	// own, such as "if that spell's mana value is 5 or greater" (#8833),
 	// which no described step changes (CastAmount).
 	FootprintCondTriggeringSpell FootprintCond = "triggering_spell"
+	// FootprintCondEnteredSubtype: a subtype of the object the item's
+	// triggering event names, such as Oran-Rief Hydra's "If that land is
+	// a Forest" (#8724). A read of that object, as it is (a step that
+	// changes or moves it writes it), and a board read while a static on
+	// the board can change subtypes.
+	FootprintCondEnteredSubtype FootprintCond = "entered_subtype"
 	// FootprintCondNoSpellsCast: the item's controller cast no spells
 	// this turn (Edgar). No step in the vocabulary casts a spell.
 	FootprintCondNoSpellsCast FootprintCond = "no_spells_cast"
@@ -3303,6 +3309,9 @@ func (g *Game) enteringToughnessStaticLocked() (card string, ok bool) {
 //     (monarchRead).
 //   - The source: a read of the item's source object, as a counter on
 //     it is.
+//   - A subtype of the object the triggering event names (#8724): a
+//     read of that object, so a step that changes or moves it conflicts,
+//     and a board read while a static on the board can change subtypes.
 //   - The source's size (increment): a read of the source object and of
 //     its power, toughness and creature type through the layers
 //     (charReads), so a counter or pump on the source conflicts, and so
@@ -3401,6 +3410,20 @@ func (g *Game) addConditionReadLocked(a *triggerAccess, t *StackItem, s Footprin
 		a.monarchRead = true
 	case FootprintCondTriggeringSpell:
 		// Nothing a footprinted step does changes a spell that was cast.
+	case FootprintCondEnteredSubtype:
+		id := uuid.Nil
+		if t.Trigger != nil {
+			id = t.Trigger.Event.CardID
+			if t.Trigger.Object != nil {
+				id = t.Trigger.Object.ID
+			}
+		}
+		if id == uuid.Nil {
+			return false
+		}
+		a.reads[id] = true
+		a.ownReads = true
+		a.boardReads = a.boardReads || g.boardChangesTypesLocked()
 	case FootprintCondInitiative:
 		// Nothing a footprinted step does moves the initiative.
 	case FootprintCondNotStartingPlayer:

@@ -69,7 +69,10 @@ func init() {
 			entersDraw,
 			// #8494: the filter as data, so a token too weak to trigger it
 			// doesn't make a batch ask for an order.
-			effects.WithEntryMinPower(effects.WithEntryCreature(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			// #10232: and its draw declared (ADR 0241's draws_at_power, as
+			// Elemental Bond's), so the bot counts the cards a 4-power
+			// creature's entry draws against its library.
+			effects.TriggerWithPurpose(effects.WithEntryMinPower(effects.WithEntryCreature(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				if ev.CardID == source.InstanceID {
 					return false
 				}
@@ -78,6 +81,7 @@ func init() {
 					c.Controller == source.Controller &&
 					c.CurrentPower() >= 4
 			}, "Garruk's Uprising — draw a card", effects.Do(effects.DrawCards{N: 1})), true), 4),
+				game.Purpose{Fires: game.FiresCreatureEnters, Draws: 1, DrawsAtPower: 4}),
 		},
 	})
 }

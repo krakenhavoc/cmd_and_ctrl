@@ -309,9 +309,12 @@ func everyFieldCardView(owner string, knowers map[string]bool) CardView {
 		FaceVisible:  true,
 		// #8172: stamped by the filter from the unexported faceUp, never
 		// trusted from the input, so every viewer's copy drops it.
-		FaceUp:              &FaceUpView{Name: "Underneath", TypeLine: "Creature", Power: 6, Toughness: 5, Abilities: []string{"flying"}},
-		KnownByYou:          true,
-		KnownBySeats:        []string{"stamped-by-the-filter"},
+		FaceUp:       &FaceUpView{Name: "Underneath", TypeLine: "Creature", Power: 6, Toughness: 5, Abilities: []string{"flying"}},
+		KnownByYou:   true,
+		KnownBySeats: []string{"stamped-by-the-filter"},
+		// #9263: stamped by the filter on an opponent's visible library
+		// top, never trusted from the input.
+		LibraryTop:          true,
 		knowers:             knowers,
 		oracleID:            "oracle",
 		BattleX:             &x,
@@ -770,6 +773,8 @@ func TestRedactionZoneByViewer(t *testing.T) {
 					want.KnownBySeats = nil
 					// #8172: face_up is the filter's stamp, never the input's.
 					want.FaceUp = nil
+					// #9263: and so is library_top.
+					want.LibraryTop = false
 					if zone == "hand" && vw.viewer == ownerID && vw.knowers[oppID] {
 						want.KnownBySeats = []string{oppID}
 					}

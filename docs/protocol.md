@@ -3255,7 +3255,10 @@ Four additive changes, none of them breaking (`v` unchanged):
   (Xanathar, Guild Kingpin). Every other library card stays hidden,
   `count` stays public as before, and a one-shot "reveal the top two
   cards" does NOT open the zone: it makes those cards known without
-  making them visible where they sit.
+  making them visible where they sit. Since #9263 that one card carries
+  `library_top: true`, which says why it is there: it is the top, and so
+  that seat's next draw. No other card carries the mark, the viewer's
+  own library included.
 
 - **An exiled card a permission opens now carries the same announce
   surface a hand card does** (#978): `legal_targets`, `clauses`,
