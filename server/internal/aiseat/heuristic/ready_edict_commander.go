@@ -72,7 +72,7 @@ func (st *state) readyEdictTaking(p *Policy, card *protocol.CardView, cp castPar
 	// tokens, and a cheaper hand creature the mana left casts too. Powers,
 	// for a greatest-power row.
 	var feed []int
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller == st.me && isCreature(c) && c.InstanceID != card.InstanceID {
 			feed = append(feed, c.Power)
 		}
@@ -92,7 +92,7 @@ func (st *state) readyEdictTaking(p *Policy, card *protocol.CardView, cp castPar
 	// An upkeep edict eats one of them first.
 	spare := len(feed) - st.upkeepEdicts()
 	name := ""
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller == st.me || c.Unimplemented {
 			continue
 		}
@@ -128,7 +128,7 @@ func (st *state) edictRowReady(c *protocol.CardView, a *protocol.ActivatedAbilit
 		return !a.LoyaltyCostX && c.Counters["loyalty"]+*a.LoyaltyCost >= 0
 	}
 	sources := 0
-	for _, o := range st.bf {
+	for _, o := range st.bfCards() {
 		if o.Controller == c.Controller && len(o.ManaAbilities) > 0 && o.InstanceID != c.InstanceID {
 			sources++
 		}

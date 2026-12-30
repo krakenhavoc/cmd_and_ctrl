@@ -139,7 +139,7 @@ const (
 // bot discards: "always", "may", or "" for none.
 func (st *state) exilesDiscards() string {
 	out := ""
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller != st.me {
 			continue
 		}
@@ -275,7 +275,8 @@ func (p *Policy) keepsDiscardToReturn(st *state, ch *protocol.PendingChoiceView)
 			return true
 		}
 	}
-	for id, b := range st.bf {
+	for _, b := range st.bfCards() {
+		id := b.InstanceID
 		if b.Controller == st.me && returns(id) {
 			return true
 		}

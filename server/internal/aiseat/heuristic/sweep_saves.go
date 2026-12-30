@@ -35,7 +35,7 @@ func (st *state) freeSaveShare(cfg Config, c *protocol.CardView, s *protocol.Swe
 		return 1
 	}
 	share := 1.0
-	for _, d := range st.bf {
+	for _, d := range st.bfCards() {
 		if d.Controller != c.Controller || d.Unimplemented {
 			continue
 		}

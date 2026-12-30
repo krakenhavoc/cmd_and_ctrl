@@ -43,7 +43,7 @@ const impulseLandShare = 0.4
 // the impulse's cost sacrifices.
 func (st *state) oneShotMana() int {
 	n := 0
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller == st.me && !c.Tapped && oneShotManaToken(c) {
 			n++
 		}

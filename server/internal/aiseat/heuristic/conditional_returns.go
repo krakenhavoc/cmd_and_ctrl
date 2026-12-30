@@ -90,7 +90,8 @@ func (p *Policy) returnTermsWorth(st *state, rt *protocol.ReturnTermsView, c *pr
 // (the edict pick in choices.go). False with no creature to give up.
 func (p *Policy) cheapestSacrifice(st *state) (float64, bool) {
 	best, found := 0.0, false
-	for id, c := range st.bf {
+	for _, c := range st.bfCards() {
+		id := c.InstanceID
 		if c.Controller != st.me || !isCreature(c) {
 			continue
 		}
@@ -395,7 +396,7 @@ func (st *state) offMainBlightCost(n int, seat string, returned []*protocol.Card
 			best, found = v, true
 		}
 	}
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller == seat {
 			see(c)
 		}
@@ -437,7 +438,7 @@ func (st *state) threatUnderTerms(rt *protocol.ReturnTermsView, caster string, r
 	}
 	if rt.SacrificesCreature {
 		cost, found := 0.0, false
-		for _, c := range st.bf {
+		for _, c := range st.bfCards() {
 			if c.Controller != caster || !isCreature(c) {
 				continue
 			}

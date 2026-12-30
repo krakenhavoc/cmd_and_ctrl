@@ -41,7 +41,7 @@ func (st *state) sweepOpposingDeathTokens(dead map[string]bool) map[string]float
 		return nil
 	}
 	var out map[string]float64
-	for _, src := range st.bf {
+	for _, src := range st.bfCards() {
 		if src.Unimplemented {
 			continue
 		}
@@ -60,7 +60,7 @@ func (st *state) sweepOpposingDeathTokens(dead map[string]bool) map[string]float
 				continue
 			}
 			n := 0
-			for _, c := range st.bf {
+			for _, c := range st.bfCards() {
 				if dead[c.InstanceID] && c.Controller != src.Controller && !(nontoken && c.IsToken) {
 					n++
 				}
@@ -96,7 +96,7 @@ func (p *Policy) sweepTokensKill(st *state, card *protocol.CardView, sweeps []pr
 		return false
 	}
 	power := map[string]int{}
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if !isCreature(c) || dead[c.InstanceID] {
 			continue
 		}
@@ -108,7 +108,7 @@ func (p *Policy) sweepTokensKill(st *state, card *protocol.CardView, sweeps []pr
 		}
 	}
 	tokens := map[string]int{}
-	for _, src := range st.bf {
+	for _, src := range st.bfCards() {
 		if src.Unimplemented || src.Controller == st.me {
 			continue
 		}
@@ -123,7 +123,7 @@ func (p *Policy) sweepTokensKill(st *state, card *protocol.CardView, sweeps []pr
 				continue
 			}
 			n := 0
-			for _, c := range st.bf {
+			for _, c := range st.bfCards() {
 				if dead[c.InstanceID] && c.Controller != src.Controller && !(nontoken && c.IsToken) {
 					n++
 				}

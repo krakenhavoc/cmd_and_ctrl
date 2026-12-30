@@ -48,7 +48,7 @@ func (p *Policy) giftEntry(st *state, e *protocol.TargetPurposeView, x int) *pro
 	out := *e
 	out.LifeGain = e.LifeGainPerX * max(x, 0)
 	if e.LifeGainPerCreature > 0 {
-		for _, c := range st.bf {
+		for _, c := range st.bfCards() {
 			if isCreature(c) {
 				out.LifeGain += e.LifeGainPerCreature
 			}
@@ -97,7 +97,7 @@ func (p *Policy) untapBasicsPick(st *state, t targetRef, e *protocol.TargetPurpo
 		return 0, true
 	}
 	tapped, untapped := 0, 0
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller != st.me || !isLand(c) || !isType(c, "basic") {
 			continue
 		}
@@ -146,7 +146,7 @@ func (p *Policy) playerAuraValue(st *state, card *protocol.CardView, targets []t
 // yield from one more upkeep a turn over the window.
 func (st *state) upkeepRowsYield(cfg Config) float64 {
 	var v float64
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller != st.me {
 			continue
 		}

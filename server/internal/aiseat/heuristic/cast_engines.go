@@ -71,7 +71,7 @@ func (st *state) castPayoffs(cfg Config, c *protocol.CardView) float64 {
 		return 0
 	}
 	var v float64
-	for _, b := range st.bf {
+	for _, b := range st.bfCards() {
 		if b.Controller != st.me || b.Unimplemented {
 			continue
 		}

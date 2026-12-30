@@ -54,7 +54,7 @@ func (p *Policy) leftoverCracksTreasure(st *state, m legal.Move) bool {
 	}
 	// #7150 (idle_mana.go): mana already floating pays first.
 	repeatable := p.floatingMana(st)
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller != st.me || c.Tapped || c.InstanceID == tapped {
 			continue
 		}
@@ -80,7 +80,7 @@ func (p *Policy) leftoverCracksTreasure(st *state, m legal.Move) bool {
 // and the pin won both deals that roll-up 44 had won.
 func (st *state) oneShotNoncreatureMana() int {
 	n := 0
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller != st.me || isCreature(c) {
 			continue
 		}

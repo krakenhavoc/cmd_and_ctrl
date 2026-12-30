@@ -91,7 +91,7 @@ func (st *state) replaysLand(c *protocol.CardView) bool {
 	if st.exilesDiscards() != "" {
 		return false
 	}
-	for _, b := range st.bf {
+	for _, b := range st.bfCards() {
 		if b.Controller != st.me {
 			continue
 		}

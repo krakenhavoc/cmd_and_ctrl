@@ -61,7 +61,7 @@ func (p *Policy) mateEdictLoss(st *state, e enterEdict) float64 {
 	var v float64
 	for id := range st.mates {
 		least, found := 0.0, false
-		for _, b := range st.bf {
+		for _, b := range st.bfCards() {
 			if b.Controller != id || !e.takes(b) {
 				continue
 			}

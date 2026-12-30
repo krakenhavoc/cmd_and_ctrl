@@ -155,7 +155,7 @@ func (st *state) ninjutsuLosesKill(ninja, ret *protocol.CardView, doubles bool) 
 		return false
 	}
 	blocked := map[string]bool{}
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.BlockingTarget != "" {
 			blocked[c.BlockingTarget] = true
 		}
@@ -164,7 +164,7 @@ func (st *state) ninjutsuLosesKill(ninja, ret *protocol.CardView, doubles bool) 
 		}
 	}
 	total := 0
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller == st.me && c.AttackingTarget == target && !blocked[c.InstanceID] {
 			total += hit(c)
 		}
@@ -217,7 +217,7 @@ func entersAsCopy(c *protocol.CardView) bool {
 // with none.
 func (st *state) bestCopyBody(except *protocol.CardView) (float64, int, bool) {
 	best, power, ok := 0.0, 0, false
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if !isCreature(c) || c == except || st.legendaryIControl(c) {
 			continue
 		}

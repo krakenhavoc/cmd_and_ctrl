@@ -63,7 +63,7 @@ func (st *state) greatestPowerEdictValue() float64 {
 		}
 		top, found := 0, false
 		var least float64
-		for _, c := range st.bf {
+		for _, c := range st.bfCards() {
 			if c.Controller != o.ID || !isCreature(c) {
 				continue
 			}

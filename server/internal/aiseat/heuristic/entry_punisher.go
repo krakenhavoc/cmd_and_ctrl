@@ -237,7 +237,7 @@ func (st *state) addCastTriggers(e *entry, card *protocol.CardView, cp castParam
 		instSorc: isType(card, "instant") || isType(card, "sorcery"),
 		mv:       manaValue(card.ManaCost, cp.XValue),
 	}
-	for _, b := range st.bf {
+	for _, b := range st.bfCards() {
 		if b.Controller != st.me || b.Unimplemented {
 			continue
 		}

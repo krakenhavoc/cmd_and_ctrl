@@ -46,7 +46,7 @@ func (st *state) searchColorFit(cfg Config, c *protocol.CardView) float64 {
 // commanders on the battlefield.
 func (st *state) searchColorNeed() map[string]int {
 	need := st.handColorNeed()
-	for _, b := range st.bf {
+	for _, b := range st.bfCards() {
 		if b.Controller != st.me || !b.IsCommander {
 			continue
 		}

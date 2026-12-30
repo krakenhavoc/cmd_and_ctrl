@@ -73,7 +73,7 @@ func enteringToughness(st *state, card *protocol.CardView, x int) int {
 			}
 		}
 	}
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		for _, a := range c.Anthems {
 			if a.Toughness > 0 {
 				t += a.Toughness

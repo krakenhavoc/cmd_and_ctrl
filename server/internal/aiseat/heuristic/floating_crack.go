@@ -111,7 +111,8 @@ func (st *state) poolHasOtherUse(skip string, pool map[string]int, n int) bool {
 			return true
 		}
 	}
-	for id, c := range st.bf {
+	for _, c := range st.bfCards() {
+		id := c.InstanceID
 		if c.Controller != st.me || id == skip {
 			continue
 		}

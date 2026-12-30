@@ -32,7 +32,7 @@ func (p *Policy) crewlessVehicle(st *state, c *protocol.CardView) bool {
 	if !p.cfg.RampFirstMinor || isCreature(c) || !isType(c, "vehicle") {
 		return false
 	}
-	for _, m := range st.bf {
+	for _, m := range st.bfCards() {
 		if m.Controller == st.me && isCreature(m) && m.Power > 0 {
 			return false
 		}

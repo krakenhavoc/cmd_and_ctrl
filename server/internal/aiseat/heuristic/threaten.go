@@ -138,7 +138,8 @@ func (st *state) freeSacOutlet(cfg Config) bool {
 	from := st.mine
 	if cfg.ThreatenBoardOutlets {
 		from = map[string]*protocol.CardView{}
-		for id, c := range st.bf {
+		for _, c := range st.bfCards() {
+			id := c.InstanceID
 			if c.Controller == st.me {
 				from[id] = c
 			}

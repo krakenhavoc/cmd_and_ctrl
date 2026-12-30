@@ -32,7 +32,7 @@ func (p *Policy) outletFeedsValue(st *state, c *protocol.CardView) float64 {
 	var own, every, edicts int
 	var fodder []float64
 	victims := map[string][]float64{}
-	for _, b := range st.bf {
+	for _, b := range st.bfCards() {
 		if b.Controller != st.me {
 			if isCreature(b) {
 				victims[b.Controller] = append(victims[b.Controller], st.permanentValue(b))

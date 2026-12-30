@@ -227,7 +227,7 @@ func (p *Policy) clampHostValue(st *state, src *protocol.CardView, cp activatePa
 func (st *state) grantSweepRisk(c *protocol.CardView, pump *protocol.PumpView) float64 {
 	up := pumped(c, []*protocol.PurposeView{{Pump: pump}})
 	most := 0.0
-	for _, w := range st.bf {
+	for _, w := range st.bfCards() {
 		if w.Controller == st.me || !isType(w, "planeswalker") {
 			continue
 		}
@@ -269,7 +269,7 @@ func (p *Policy) clampDeathDraws(st *state, c *protocol.CardView, drop, draws in
 // ownsSacrificeOutlet reports whether the bot controls a permanent that
 // sacrifices a creature for no mana.
 func (st *state) ownsSacrificeOutlet() bool {
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller == st.me && hasSacrificeOutlet(c) {
 			return true
 		}
@@ -330,7 +330,7 @@ func (st *state) clampWorth(c *protocol.CardView, paid []string) float64 {
 	if !ok {
 		return 0
 	}
-	for _, o := range st.bf {
+	for _, o := range st.bfCards() {
 		if o.Controller == st.me && isCreature(o) && !o.IsCommander && o.InstanceID != c.InstanceID && !slices.Contains(paid, o.InstanceID) {
 			return st.w.Hand * float64(draws)
 		}

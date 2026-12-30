@@ -54,7 +54,7 @@ func (p *Policy) faceUpSelfDamageValue(st *state, n int) float64 {
 // Projektor, CR 603.2d).
 func (st *state) turnedFaceUpTriggers() int {
 	n := 1
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller == st.me && doublesTurnedFaceUp(c) {
 			n++
 		}

@@ -93,7 +93,7 @@ func (p *Policy) ownDeathDrainValue(st *state, dead map[string]bool) (v float64,
 // creatures in dead die together.
 func (st *state) deathGains(dead map[string]bool, othersOnly bool) int {
 	own, mult := 0, 1
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller == st.me {
 			mult += deathExtraTriggers(c)
 			if dead[c.InstanceID] {
@@ -102,7 +102,7 @@ func (st *state) deathGains(dead map[string]bool, othersOnly bool) int {
 		}
 	}
 	gain := 0
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller != st.me {
 			continue
 		}

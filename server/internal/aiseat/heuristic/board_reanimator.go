@@ -23,7 +23,7 @@ func (p *Policy) boardReanimationTargetLoss(st *state, c *protocol.CardView) flo
 		return 0
 	}
 	worst := 0.0
-	for _, b := range st.bf {
+	for _, b := range st.bfCards() {
 		if b.Controller != st.me || b.Unimplemented {
 			continue
 		}

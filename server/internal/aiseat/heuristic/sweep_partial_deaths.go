@@ -51,7 +51,7 @@ func (st *state) sweepMayKill(sweeps []protocol.SweepView, x int, spares, sure m
 		return nil
 	}
 	var out map[string]bool
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if !isCreature(c) || spares[c.InstanceID] || sure[c.InstanceID] || !st.sweepsMayKill(c, sweeps, x) {
 			continue
 		}

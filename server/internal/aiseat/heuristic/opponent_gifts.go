@@ -134,7 +134,7 @@ func (p *Policy) opponentGiftValue(st *state, ch *protocol.PendingChoiceView, ta
 // "Whenever an opponent draws a card, if it isn't that player's turn,
 // create a tapped Treasure token" (its row's label names the ability).
 func (st *state) ownsScionsSecretary() bool {
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller == st.me && hasTriggeredRow(c, "scions' secretary") {
 			return true
 		}

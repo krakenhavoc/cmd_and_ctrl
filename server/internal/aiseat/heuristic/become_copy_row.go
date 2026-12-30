@@ -122,7 +122,8 @@ func (st *state) copyMeetsHeldLegend(src, pick *protocol.CardView) bool {
 	if pick.Controller == st.me {
 		return true
 	}
-	for id, c := range st.bf {
+	for _, c := range st.bfCards() {
+		id := c.InstanceID
 		if id != src.InstanceID && c != nil && c.Controller == st.me && c.Name == pick.Name && isLegendaryLine(c.TypeLine) {
 			return true
 		}

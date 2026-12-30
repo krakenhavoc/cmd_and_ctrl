@@ -104,7 +104,7 @@ func (st *state) idleNoCombatRow(src *protocol.CardView, row *protocol.Activated
 	if src == nil || row == nil || src.Controller != st.me || row.Purpose == nil || !row.Purpose.NeedsAttackers {
 		return false
 	}
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c != nil && inCombat(c) {
 			return false
 		}

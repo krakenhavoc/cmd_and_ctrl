@@ -214,7 +214,7 @@ func (st *state) firingValue(cfg Config, pp *protocol.PurposeView) float64 {
 // hasAttackers reports whether the bot has, or card c will make, a
 // creature to deal combat damage with.
 func (st *state) hasAttackers(c *protocol.CardView) bool {
-	for _, b := range st.bf {
+	for _, b := range st.bfCards() {
 		if b.Controller == st.me && isCreature(b) {
 			return true
 		}
@@ -247,7 +247,7 @@ func (st *state) expectedCreatureCasts(self *protocol.CardView) []*protocol.Card
 // creatures becomes with the doublers it controls: 2 for each.
 func (st *state) counterMultiplier() int {
 	m := 1
-	for _, b := range st.bf {
+	for _, b := range st.bfCards() {
 		if b.Controller == st.me && b.Purpose != nil && b.Purpose.DoublesPlusOneCounters && m < 8 {
 			m *= 2
 		}
@@ -262,7 +262,7 @@ func (st *state) counterMultiplier() int {
 func (st *state) expectedPlusOneCounters(casts []*protocol.CardView) float64 {
 	entry := 0
 	var rows []*protocol.PurposeView
-	for _, b := range st.bf {
+	for _, b := range st.bfCards() {
 		if b.Controller != st.me {
 			continue
 		}
@@ -335,7 +335,7 @@ func (st *state) expectedLifeGain(c *protocol.CardView) (events, life float64) {
 			}
 		}
 	}
-	for _, b := range st.bf {
+	for _, b := range st.bfCards() {
 		if b.Controller != st.me {
 			continue
 		}

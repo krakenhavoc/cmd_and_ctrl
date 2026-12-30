@@ -30,7 +30,7 @@ func (st *state) loyaltyGrantValue(cfg Config, src *protocol.CardView, index int
 		return idleEquipMove, true
 	}
 	walkers := 0
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller == st.me && isType(c, "planeswalker") && hasLoyaltyRow(c) {
 			walkers++
 		}

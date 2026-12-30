@@ -111,7 +111,7 @@ func (st *state) teamCountersFiring(pp *protocol.PurposeView) float64 {
 		return 0
 	}
 	n := 0
-	for _, b := range st.bf {
+	for _, b := range st.bfCards() {
 		if b.Controller == st.me && isCreature(b) && !b.CantHaveCounters {
 			n++
 		}

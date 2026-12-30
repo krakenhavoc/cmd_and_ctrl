@@ -59,7 +59,7 @@ func (p *Policy) massGoadValue(st *state, c *protocol.CardView) (v float64, why 
 	team := p.cfg.TeamMassGoad && len(st.mates) > 0
 	var atMates map[string]int
 	n, atMe := 0, 0
-	for _, o := range st.bf {
+	for _, o := range st.bfCards() {
 		if o == nil || o.Controller == st.me || !isCreature(o) || hasKeyword(o, "defender") || st.goadedAwayFromMe(o) {
 			continue
 		}

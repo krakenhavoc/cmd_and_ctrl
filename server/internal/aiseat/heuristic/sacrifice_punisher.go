@@ -122,7 +122,7 @@ func (p *Policy) paymentSacrificePoison(st *state, m legal.Move, skip map[string
 	}
 	repeatable := 0
 	var punished []int
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller != st.me || c.Tapped || skip[c.InstanceID] {
 			continue
 		}

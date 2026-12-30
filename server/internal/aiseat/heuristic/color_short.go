@@ -92,7 +92,7 @@ func (st *state) colorGap(c *protocol.CardView, without string) int {
 		return 0
 	}
 	var sources []colorSource
-	for _, b := range st.bf {
+	for _, b := range st.bfCards() {
 		if b.Controller == st.me {
 			if s, ok := colorSourceOf(b); ok {
 				sources = append(sources, s)

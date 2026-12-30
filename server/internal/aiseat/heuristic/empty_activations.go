@@ -54,7 +54,7 @@ func zeroXGivesUpSource(src *protocol.CardView, row *protocol.ActivatedAbilityVi
 // row's declared entering_damage, Marauding Raptor 2; two Raptors 4).
 func (st *state) enteringDamage() int {
 	total := 0
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller != st.me {
 			continue
 		}

@@ -73,7 +73,7 @@ func (p *Policy) chosenTypeSweeps(st *state, sweeps []protocol.SweepView, spares
 	for id := range spares {
 		merged[id] = true
 	}
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if isCreature(c) && hasSubtypeWord(c, t) {
 			merged[c.InstanceID] = true
 		}
@@ -88,7 +88,7 @@ func (p *Policy) chosenTypeSweeps(st *state, sweeps []protocol.SweepView, spares
 // creature with a type.
 func (st *state) chosenSweepType(cfg Config, sweeps []protocol.SweepView) string {
 	types := map[string]bool{}
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller != st.me || !isCreature(c) {
 			continue
 		}
@@ -103,7 +103,7 @@ func (st *state) chosenSweepType(cfg Config, sweeps []protocol.SweepView) string
 	best, bestV := "", 0.0
 	for t := range types {
 		var v float64
-		for _, c := range st.bf {
+		for _, c := range st.bfCards() {
 			if !isCreature(c) || !hasSubtypeWord(c, t) {
 				continue
 			}

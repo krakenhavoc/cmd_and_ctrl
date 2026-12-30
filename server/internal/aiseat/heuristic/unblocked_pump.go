@@ -56,7 +56,7 @@ func (p *Policy) unblockedSelfPump(st *state, m legal.Move) (ok, lethal bool) {
 		return true, false
 	}
 	swing := 0
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller == st.me && c.AttackingTarget == def.ID && !blockedNow(st, c) {
 			swing += max(c.Power, 0)
 		}
@@ -66,7 +66,7 @@ func (p *Policy) unblockedSelfPump(st *state, m legal.Move) (ok, lethal bool) {
 
 // blockedNow reports whether a creature blocks c.
 func blockedNow(st *state, c *protocol.CardView) bool {
-	for _, b := range st.bf {
+	for _, b := range st.bfCards() {
 		if b.BlockingTarget == c.InstanceID {
 			return true
 		}

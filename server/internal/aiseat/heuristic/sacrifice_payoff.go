@@ -149,7 +149,7 @@ func (p *Policy) sacrificePayoffGain(st *state, sp *protocol.SacrificePayoffView
 		// Each counter is +1/+1 to every creature of the subtype the bot
 		// keeps, at least the one the source makes next.
 		n := 0
-		for _, c := range st.bf {
+		for _, c := range st.bfCards() {
 			if c.Controller == st.me && c.InstanceID != gone.InstanceID && isCreature(c) && hasSubtypeWord(c, sp.AnthemSubtype) {
 				n++
 			}
@@ -176,7 +176,7 @@ func (p *Policy) bestDamageAt(st *state, dmg int, src *protocol.CardView) float6
 			best = v
 		}
 	}
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller == st.me || p.payoffCantTarget(c, src) {
 			continue
 		}
@@ -192,7 +192,7 @@ func (p *Policy) bestDamageAt(st *state, dmg int, src *protocol.CardView) float6
 // sacrificed for it, never the pick.
 func (p *Policy) bestDestroyNonland(st *state, src, gone *protocol.CardView) float64 {
 	best := 0.0
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller == st.me || c.InstanceID == gone.InstanceID || isLand(c) || hasKeyword(c, "indestructible") || p.payoffCantTarget(c, src) {
 			continue
 		}

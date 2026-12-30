@@ -124,7 +124,7 @@ func (p *Policy) idleBounceLand(st *state, m legal.Move, c *protocol.CardView) b
 		return false
 	}
 	tapped := false
-	for _, b := range st.bf {
+	for _, b := range st.bfCards() {
 		tapped = tapped || b.Controller == st.me && isLand(b) && b.Tapped
 	}
 	if !tapped {

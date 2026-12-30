@@ -52,7 +52,7 @@ func (p *Policy) teamCountersPutValue(st *state, src *protocol.CardView, row *pr
 		return 0, false
 	}
 	n := 0
-	for _, b := range st.bf {
+	for _, b := range st.bfCards() {
 		if b.Controller == st.me && isCreature(b) && !b.CantHaveCounters {
 			n++
 		}
@@ -67,7 +67,7 @@ func (p *Policy) teamCountersPutValue(st *state, src *protocol.CardView, row *pr
 // controls.
 func (st *state) teamPlusOneCounters() int {
 	n := 0
-	for _, b := range st.bf {
+	for _, b := range st.bfCards() {
 		if b.Controller == st.me && isCreature(b) && !b.CantHaveCounters {
 			n += b.Counters["+1/+1"]
 		}

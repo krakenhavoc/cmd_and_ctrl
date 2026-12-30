@@ -132,7 +132,7 @@ func (p *Policy) landUnlocksCommander(st *state, land *protocol.CardView) bool {
 // offer to spend it on.
 func bounceCostsACast(st *state) bool {
 	lands := 0
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller != st.me || !isLand(c) {
 			continue
 		}

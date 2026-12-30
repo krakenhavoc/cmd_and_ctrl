@@ -100,7 +100,7 @@ func (st *state) withoutEquipmentGrants(c *protocol.CardView) *protocol.CardView
 	}
 	var total equipGrant
 	found := false
-	for _, e := range st.bf {
+	for _, e := range st.bfCards() {
 		if !isEquipment(e) || e.AttachedTo == nil || e.AttachedTo.Kind == "player" || e.AttachedTo.ID != c.InstanceID {
 			continue
 		}

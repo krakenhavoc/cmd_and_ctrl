@@ -49,13 +49,13 @@ func wardSacrificesCreature(c *protocol.CardView) bool {
 // taken to be aimed at the bot.
 func (st *state) creatureDeathDrain() int {
 	extra := map[string]int{}
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller != st.me {
 			extra[c.Controller] += deathExtraTriggers(c)
 		}
 	}
 	n := 0
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller == st.me {
 			continue
 		}
@@ -147,7 +147,7 @@ func (st *state) nextKillWalk(life int, gone map[string]bool, team, keptBlockers
 		return false, false
 	}
 	var blockers, kept []*protocol.CardView
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if (c.Controller == st.me || (team && st.sharedTeams && st.mate(c.Controller))) && isCreature(c) && !c.Tapped {
 			blockers = append(blockers, c)
 			if !gone[c.InstanceID] {
@@ -176,7 +176,7 @@ func (st *state) nextKillWalk(life int, gone map[string]bool, team, keptBlockers
 			continue
 		}
 		var all, left []*protocol.CardView
-		for _, c := range st.bf {
+		for _, c := range st.bfCards() {
 			if c.Controller != s.ID || !isCreature(c) || combatPower(c) <= 0 || hasKeyword(c, "defender") {
 				continue
 			}

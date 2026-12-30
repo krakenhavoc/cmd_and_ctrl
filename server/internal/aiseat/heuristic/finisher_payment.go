@@ -117,7 +117,8 @@ func (st *state) withTapped(ids map[string]bool) *state {
 	next := *st
 	next.view = &view
 	next.bf = make(map[string]*protocol.CardView, len(st.bf))
-	for id, c := range st.bf {
+	for _, c := range st.bfCards() {
+		id := c.InstanceID
 		next.bf[id] = c
 	}
 	for i := range cards {

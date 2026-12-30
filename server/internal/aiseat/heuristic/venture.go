@@ -137,7 +137,7 @@ func (st *state) oublietteValue() float64 {
 		v -= 0.75
 	}
 	var creature, artifact, land bool
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c == nil || c.Controller != st.me {
 			continue
 		}
@@ -160,7 +160,7 @@ func (st *state) oublietteValue() float64 {
 // creatureCounts counts the creatures on the battlefield this seat
 // controls and those its opponents control.
 func (st *state) creatureCounts() (mine, theirs int) {
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c == nil || !isCreature(c) {
 			continue
 		}

@@ -417,7 +417,10 @@ type state struct {
 	// bf, mine, stack, graveyard, exile index the view by instance ID.
 	// `mine` is the bot's own hand and command zone — the only
 	// hidden zone it is entitled to read.
-	bf        map[string]*protocol.CardView
+	bf map[string]*protocol.CardView
+	// bfOrder caches bfCards: bf's cards in the view's order, for the
+	// bf map it was built from (bf_order.go, #10238).
+	bfOrder   *bfOrderCache
 	mine      map[string]*protocol.CardView
 	stack     map[string]*protocol.CardView
 	graveyard map[string]*protocol.CardView

@@ -55,7 +55,7 @@ func (p *Policy) attackerDeathValue(st *state, atk *protocol.CardView) float64 {
 func (p *Policy) myDeathValue(st *state, atk *protocol.CardView) float64 {
 	mult, edicts := 1, 0
 	var v float64
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller != st.me || c.Unimplemented {
 			continue
 		}
@@ -129,7 +129,7 @@ func (st *state) edictValue(n int) float64 {
 			continue
 		}
 		var vals []float64
-		for _, c := range st.bf {
+		for _, c := range st.bfCards() {
 			if c.Controller == o.ID && isCreature(c) {
 				vals = append(vals, st.w.CombatValue(c))
 			}

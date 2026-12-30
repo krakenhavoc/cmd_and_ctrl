@@ -137,7 +137,7 @@ func (st *state) deathStopped(c *protocol.CardView) bool {
 	if len(st.view.ExileIfCreaturesDie) > 0 || len(c.ExiledIfItDies) > 0 {
 		return true
 	}
-	for _, src := range st.bf {
+	for _, src := range st.bfCards() {
 		for i := range src.AbilityRows {
 			s := src.AbilityRows[i].StopsDeaths
 			if s == nil || (s.NontokenOnly && c.IsToken) {
@@ -170,7 +170,7 @@ func (st *state) seatShielded(id string) bool {
 // gainsOnAnyDeath reports whether seat id gains life when a creature of
 // the bot's dies (Blood Artist).
 func (st *state) gainsOnAnyDeath(id string) bool {
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller != id {
 			continue
 		}
@@ -244,10 +244,10 @@ func (st *state) survivesDeaths(moves []legal.Move, n int) bool {
 			}
 		}
 	}
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		extra[c.Controller] += deathExtraTriggers(c)
 	}
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller != st.me {
 			if st.sameLife(c.Controller, st.me) {
 				continue // #9573: the teammate's drains
