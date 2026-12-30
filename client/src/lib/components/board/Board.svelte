@@ -7179,6 +7179,22 @@
       :global(.panel.opponent > .rail) {
       padding-left: 2px;
     }
+    /* #10262: a teammate's commander card (CommandStrip, 42% of a card
+       tall, at the foot of their narrow battlefield column) hangs over
+       their rail's foot: on a six-seat table always, at Two-Headed Giant
+       from 360px. The piles end above it rather than under it. */
+    .board[data-team-table] .slot[data-team-edge="top"] :global(.panel.opponent > .rail) {
+      padding-bottom: calc(var(--card-h) * 0.42 + 8px);
+    }
+    /* #10262: and two pile tiles across that rail are too narrow for
+       their labels, which ran together ("LibraryGrave"). The labels go,
+       as they do on a flipped rail and beside the avatar from 600px up;
+       each tile's title and aria-label still name it. */
+    .board[data-team-table][data-opp-count="5"]
+      .slot[data-team-edge="top"]
+      :global(.panel.opponent > .rail .pile .label) {
+      display: none;
+    }
     /* #10261: the top row's rails are short on a phone (about 255px at
        390×844) and the other team's plate is drawn over their foot, where
        the piles are: an opponent's graveyard was under the plate and the
