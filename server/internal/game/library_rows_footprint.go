@@ -24,6 +24,13 @@ const (
 	// of their library, puts one of them into their hand and the rest on
 	// the bottom in any order (Dragonlord Ojutai).
 	FootprintDigToHand FootprintKind = "dig_to_hand"
+	// FootprintDigRevealToHand: the item's controller looks at the top N
+	// cards of their library, may reveal one that fits the clause's filter
+	// and put it into their hand, and puts the rest on the bottom in a
+	// random order (Floriferous Vinewall, #9903). It is FootprintDigToHand
+	// with a "may" and a reveal; the random order reorders only that
+	// player's library, which beyondDraw already holds.
+	FootprintDigRevealToHand FootprintKind = "dig_reveal_to_hand"
 	// FootprintMaySearchToHand: the item's controller may search their
 	// library for a card, reveal it, put it into their hand, then shuffle
 	// (Higure, the Still Wind). Refused while something changes how a
@@ -66,6 +73,13 @@ func (g *Game) addLibraryRowStepLocked(a *triggerAccess, t *StackItem, s Footpri
 		a.takesFromLibrary(you)
 		a.picks = true
 		a.emit(EventCardsChosen, EventZoneMove)
+	case FootprintDigRevealToHand:
+		if s.N <= 0 {
+			return false
+		}
+		a.takesFromLibrary(you)
+		a.picks = true
+		a.emit(EventCardsChosen, EventRevealCards, EventZoneMove)
 	case FootprintMaySearchToHand:
 		if !g.plainSearchLocked(p) {
 			return false

@@ -5556,7 +5556,7 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		a.beyondDraw[you] = true
 		a.graveyardFeed = true
 		a.emit(EventMill, EventZoneMove)
-	case FootprintDigToHand, FootprintMaySearchToHand, FootprintExileTopEachPlayer, FootprintMayDrawDiscardUnlessEntered:
+	case FootprintDigToHand, FootprintDigRevealToHand, FootprintMaySearchToHand, FootprintExileTopEachPlayer, FootprintMayDrawDiscardUnlessEntered:
 		return g.addLibraryRowStepLocked(a, t, s)
 	case FootprintMaySearchBasicLandTapped:
 		return g.addSearchBasicLandTappedLocked(a, t)

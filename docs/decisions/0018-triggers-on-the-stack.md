@@ -11999,3 +11999,30 @@ counted it for every batch that moved a card, though it applies only to a destru
 
 **Back-out.** Taking the umbra armor check out of `footprintDestroyableLocked` and the reactor rule brings the prompt
 back.
+
+## Amendment 2026-12-30 (hundred and sixty-fourth) — Floriferous Vinewall's look for a land (#9903) · Accepted · S75
+
+bot291's seed 91201 t5 asked "can't yet compare Floriferous Vinewall's trigger" beside Aggressive Biomancy's fight.
+Vinewall's "look at the top six cards of your library. You may reveal a land card from among them and put it into your
+hand. Put the rest on the bottom of your library in a random order" was a closure with no footprint, so it asked beside
+anything.
+
+`FootprintDigRevealToHand` (`game/library_rows_footprint.go`) is `FootprintDigToHand` with a "may" and a reveal: the
+controller's library is touched beyond a draw, a card may go to their hand (an optional pick, so an item that shows a
+hidden card first still asks), and it emits a reveal. The random order reorders only that player's library, which the
+library touch already holds against any other item that reads or moves it. `effects.LookAtTopMayRevealToHand{N, Match,
+Label, Key}` declares it; `Key` is the registered take (`DmuB04VinewallTake`, an on-disk key, unchanged), which reveals
+the card taken and puts the rest on the bottom in a random order. A step with no key or no cards declares nothing.
+
+### What still asks
+
+- Vinewall beside a draw from the same library (Guardian Project's): drawn first, the top six are other cards.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_vinewall_9903_test.go`: Vinewall entering beside Soul Warden doesn't ask (on
+  develop `e017c40f1` it asked "can't yet compare Floriferous Vinewall's trigger"), takes the land and gains the 1 life.
+  Beside Guardian Project's draw it still asks, and not because Vinewall is undescribed.
+- `effects/tests/ex/footprint_conformance_test.go`: `LookAtTopMayRevealToHand`.
+
+**Back-out.** Putting the closure back on Floriferous Vinewall brings the prompt back.
