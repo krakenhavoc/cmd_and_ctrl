@@ -3646,6 +3646,10 @@ func (g *Game) materializePlanInLocked(p *Player, plan tapPlan, cost ParsedCost,
 	// tap78 (#8987): mana that pays no colour the cost still needs is
 	// made in a colour the held cards need, when the source offers one.
 	keep := spend.keepColors()
+	// tap123 (#10097): but only mana the plan doesn't need, asked of the
+	// whole plan and not of the greedy ledger (planColourNeeded).
+	ledger := append([]ColorRequirement(nil), pending...)
+	var recoloured map[planSlotRef]bool
 	identity := commanderIdentityFor(g, p)
 	plan = g.sacrificesLastLocked(p.ID, plan, spend)
 	// #9681: the entry a first-activation discount pays for counts as the
@@ -3999,11 +4003,18 @@ func (g *Game) materializePlanInLocked(p *Player, plan tapPlan, cost ParsedCost,
 				// Costed entry books none of the cost being paid.
 				color = ps.Color
 				book = !ps.Funds
-				if book && !bookColorRequirement(color, &scratch) {
+				if book && !bookColorRequirement(color, &scratch) && keep != ([5]int{}) &&
+					!planColourNeeded(plan, ledger, planSlotRef{planIdx, si}, recoloured) {
 					// tap78 (#8987): mana that pays no pip still owed
 					// (a filter land's second mana) is made in a colour
 					// a held card needs, when the slot offers one.
-					color = keepRecolor(color, slot.Options, &keep)
+					if c := keepRecolor(color, slot.Options, &keep); c != color {
+						if recoloured == nil {
+							recoloured = map[planSlotRef]bool{}
+						}
+						recoloured[planSlotRef{planIdx, si}] = true
+						color = c
+					}
 				}
 			} else {
 				color = pickColorForPlanned(planned, slot.Options, &scratch, &keep)
