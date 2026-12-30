@@ -3488,6 +3488,8 @@ func (g *Game) addConditionReadLocked(a *triggerAccess, t *StackItem, s Footprin
 		g.addArtifactReadLocked(a)
 	case FootprintCondDevotion:
 		a.devotionReads = true
+	case FootprintCondControlsSubtype:
+		return g.addControlsSubtypeConditionLocked(a, t, s) // #9311
 	case FootprintCondGraveyard:
 		a.graveyardReads = true
 	case FootprintCondOpponents:

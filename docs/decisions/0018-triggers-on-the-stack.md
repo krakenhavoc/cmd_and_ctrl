@@ -11710,3 +11710,38 @@ the Rootbloom's trigger with the others" beside Brightcap Badger's Saproling and
 - `effects/tests/ex/footprint_conformance_test.go`: `CopyTheChosenTokenTwiceIf`, with one copy and with two.
 
 **Back-out.** Putting the closure back on Hazel of the Rootbloom brings the prompt back.
+
+## Amendment 2026-12-30 (hundred and fifty-ninth) — "if you control no Snakes" reads the Snakes (#9311) · Accepted · S75
+
+trig120 declared Ophiomancer ("At the beginning of each upkeep, if you control no Snakes, create a 1/1 black Snake")
+with its intervening "if" as a `CondBoard`, a read of the whole battlefield. trig190's re-run of #9311's upkeep audit
+on develop `3c248f5fd` (45 upkeep rows of the curated, wide and precon lists, every pair on #9494's table) found it
+asking "Ophiomancer's trigger checks its \"if\" again as it resolves" in 9 pairs with the same board in both orders,
+beside rows that make no Snake: Bitterblossom, Awakening Zone, Thopter Spy Network, Beledros Witherbloom, Illustrious
+Wanderglyph, Morska, Theater of Horrors, Aminatou and Case of the Shifting Visage. Only a Snake can change that "if".
+With this amendment that reason gives none of the audit's same-board prompts: 8 of the 9 pairs open none, and Thopter
+Spy Network still asks for its own "if". The audit's prompted pairs fall from 481 to 473, its same-board prompts from
+466 to 458, and no pair that skips the prompt ends differently in the two orders.
+
+- `FootprintCondControlsSubtype` (`game/subtype_condition_footprint_9311.go`): whether the item's controller controls a
+  permanent with one of the step's `Subtypes`, as the source's text names them (CR 612.2). It reads each such permanent
+  as an object, and the set through `permanentSubtypeReads`, which #8817's `countedTypesConflictLocked` already weighs:
+  a permanent that could have the type entering under that player, a type given, a control change, or a change while
+  a static could give or take a type. It refuses a subtype a token can be treated as (Bin Chicken's Food and Junk).
+- `effects.CondControlsSubtype{Subtype, None}` declares it, and reads as `B05ControlsSubtype` did. Ophiomancer uses it
+  in place of its `CondBoard`; it does what it did, rechecked on resolution (CR 603.4).
+
+### What still asks
+
+- Ophiomancer beside a Snake token maker, beside another Ophiomancer, and beside a closure.
+- Other "if you control no X" rows written as a `CondBoard`. They can move to this condition one at a time.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_ophiomancer_9311_test.go`: Ophiomancer beside Bitterblossom, Awakening Zone, a
+  creature token and a Treasure doesn't ask (each asked on develop) and ends the same in both orders. Beside a Snake
+  token it asks, and the two orders end differently. trig120's "beside a token maker still asks" test is replaced by
+  these.
+- `effects/tests/ex/footprint_conformance_controls_subtype_9311_test.go`: the condition with no Snake and with one.
+
+**Back-out.** Putting the `CondBoard` back on Ophiomancer brings the prompt back.
