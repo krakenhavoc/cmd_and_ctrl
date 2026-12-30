@@ -9617,6 +9617,10 @@ triggering exit's controller; Massacre Wurm, Archfiend of the Dross,
 `EachOpponentOfTheLeaverDrawsAndGains` (a death row's "each of its
 controller's opponents draws N cards and gains N life", read off the
 triggering exit's controller; Bounty Board, #9897),
+`CreateTokenCopyOfTheEntered` (an entry row's "create a token that's a
+copy of it", the permanent the triggering entry put onto the
+battlefield, with `NotLegendary` for "except the token isn't
+legendary"; Miirym, Sentinel Wyrm, #9992),
 `LookAtTopMayRevealToHand` ("look at the top N cards of your library.
 You may reveal a <kind> card from among them and put it into your
 hand. Put the rest on the bottom of your library in a random order",

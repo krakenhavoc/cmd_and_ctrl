@@ -12175,3 +12175,46 @@ the card taken and puts the rest on the bottom in a random order. A step with no
 - `effects/tests/ex/footprint_conformance_test.go`: `LookAtTopMayRevealToHand`.
 
 **Back-out.** Putting the closure back on Floriferous Vinewall brings the prompt back.
+
+## Amendment 2026-12-30 (hundred and sixty-ninth) — Miirym, Sentinel Wyrm's copy of the entering Dragon, and The Lost and the Damned's land watch (#9992) · Accepted · S75
+
+trig148's seed 248108 T9 and T10 asked "can't yet compare Miirym, Sentinel Wyrm's trigger" beside Ganax's Treasure and
+Rapacious Dragon's two Treasures. Miirym's "Whenever another nontoken Dragon you control enters, create a token that's a
+copy of it, except the token isn't legendary" was a closure with no footprint, and its filter was a closure too, so it
+also asked "Miirym watches permanents entering the battlefield" beside the Treasures.
+
+`FootprintCreateTokenCopyOfEntered` (`game/token_copy_entered_footprint.go`) is the token copy of the permanent the
+triggering entry put onto the battlefield, read off its copiable values as the item resolves, or its last-known ones if
+it has left (CR 707.2, CR 608.2h). It is read exactly as `FootprintCreateTokenCopyOfTarget` reads its copy
+(`addTokenCopyOfLocked`) and refused for the same originals. `FootprintStep.TokenNotLegendary` is "except the token
+isn't legendary": a legendary original is then described, and its copy enters without the supertype, so no legend rule
+choice follows. Without it a legendary original is still refused. An item with no triggering entry, or whose entry is
+its own source's, is refused. `effects.CreateTokenCopyOfTheEntered{NotLegendary}` declares it. Miirym's row now also
+declares its entry filter: a nontoken Dragon you control (`WithEntrySubtypes`, `WithEntryNontoken`).
+
+The Lost and the Damned (section 1) watches lands of yours entering from anywhere but your hand, and casts from anywhere
+but your hand, in one closure, so beside any token maker it asked "The Lost and the Damned watches permanents entering
+the battlefield". Its row now declares a land you control (`WithEntryLand`), wider than the closure. The cast half is
+untouched: `entryWatchSetAsideLocked` sets a row aside only when every kind it watches that the batch causes is an
+entry, so a batch that casts a spell still reaches it.
+
+### What still asks
+
+- Miirym beside Cathars' Crusade: with the copy made first, the original's Crusade trigger puts a counter on the copy
+  too.
+- Miirym beside Ganax, Astral Hunter: Ganax sees the copy, a Dragon, enter, so the reactor rule still asks (#9791's
+  class). It no longer asks because Miirym is undescribed.
+- The Lost and the Damned beside Life and Limb, which can make an entering token a land.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_miirym_9992_test.go`: Rapacious Dragon entering beside Miirym doesn't ask (on
+  develop `e017c40f1` it asked "can't yet compare Miirym's trigger"), and ends with the Dragon, one token copy and four
+  Treasures. A legendary Dragon's copy (Ganax) isn't legendary. Beside Cathars' Crusade it still asks, and beside Ganax
+  it asks only for Ganax.
+- `effects/tests/to/trigger_independence_lost_damned_9992_test.go`: mine or an opponent's beside Rapacious Dragon's
+  Treasures and Soul Warden doesn't ask (on develop it asked "The Lost and the Damned watches permanents entering");
+  beside Life and Limb it still asks, naming its watch.
+- `effects/tests/ex/footprint_conformance_test.go`: `CreateTokenCopyOfTheEntered`.
+
+**Back-out.** Putting the closure back on Miirym, Sentinel Wyrm brings the prompt back.
