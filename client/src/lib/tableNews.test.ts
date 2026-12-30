@@ -3,6 +3,7 @@
 
 import { describe, expect, it } from "vitest";
 
+import { L } from "./labels";
 import type { CardView, GameView, LogEvent } from "./protocol";
 import { emptyNewsTracker, trackNews } from "./tableNews";
 
@@ -161,6 +162,23 @@ describe("what is said", () => {
     expect(out("concede")).toBe("Dev conceded and is out of the game.");
     expect(out("life")).toBe("Dev is out of the game: 0 or less life.");
     expect(out("poison", 0)).toBe("You are out of the game: 10 poison counters.");
+  });
+
+  it("#10220: a Two-Headed Giant team's poison loss says fifteen", () => {
+    const at = (amount?: number) =>
+      said(view([entry("eliminated", { seat: 3, cause: "poison", amount })], FIELD, [3]));
+    expect(at(15)).toBe("Dev is out of the game: 15 poison counters.");
+    expect(at(undefined)).toBe("Dev is out of the game: 10 poison counters.");
+  });
+
+  it("#10220: a player out with their team says so", () => {
+    const at = (seat: number) =>
+      said(
+        view([entry("eliminated", { seat, cause: "team", target_seat: seat ^ 1 })], FIELD, [seat]),
+      );
+    expect(at(3)).toBe(`${L.newsOutWithTeam("Dev", false)}.`);
+    expect(at(3)).toBe("Dev is out of the game with their team.");
+    expect(at(0)).toBe("You are out of the game with your team.");
   });
 
   it("#10167: says the life they ended on, negative included", () => {

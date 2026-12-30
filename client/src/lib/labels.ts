@@ -170,6 +170,18 @@ export const LABEL_SPECS = {
     owners: [`${BOARD}Tombstone.svelte`],
     doc: "#9351: the epitaph on the stone of a player who went out only because their teammate lost or conceded (CR 810.8a), in place of the R. I. P.",
   }),
+  newsOutWithTeam: dynamicLabel({
+    stem: " out of the game with ",
+    match: "contains",
+    shape: "<name> is out of the game with their team",
+    make: (who: string, you: boolean) =>
+      you ? "You are out of the game with your team" : `${who} is out of the game with their team`,
+    example: ["Bob", false],
+    kind: "text",
+    role: "generic",
+    owners: ["lib/tableNews.ts"],
+    doc: "#10220: the table news announcer's line for a player who went out only because their teammate lost or conceded (CR 810.8a), as their tombstone says L.tombstoneTeam",
+  }),
   tombstoneOf: dynamicLabel({
     stem: " is out of the game",
     match: "suffix",
