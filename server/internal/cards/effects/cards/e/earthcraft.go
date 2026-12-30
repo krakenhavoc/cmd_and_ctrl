@@ -21,7 +21,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Tap an untapped creature you control: Untap target basic land.",
 			Cost:    effects.TapAnUntapped("an untapped creature you control", effects.Creature()),
-			Targets: effects.TargetPermanent("target basic land", effects.OldB096BasicLandMatch),
+			Targets: effects.Beneficial(effects.TargetPermanent("target basic land", effects.OldB096BasicLandMatch)),
 			Effect:  effects.UntapTheTarget,
 		}},
 	})

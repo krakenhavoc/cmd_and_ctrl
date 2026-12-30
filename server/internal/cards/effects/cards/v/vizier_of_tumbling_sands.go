@@ -27,7 +27,7 @@ func init() {
 			{
 				Label:   "{T}: Untap another target permanent.",
 				Cost:    effects.TapCost(),
-				Targets: effects.Another(effects.TargetPermanent("another target permanent")),
+				Targets: effects.Beneficial(effects.Another(effects.TargetPermanent("another target permanent"))),
 				Effect:  effects.B22UntapEachLegalTarget,
 			},
 			effects.Cycling("{1}{U}"),

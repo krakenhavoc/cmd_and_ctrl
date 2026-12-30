@@ -31,7 +31,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Remove two currency counters from this creature: Untap target basic land. Activate only during an opponent's upkeep.",
 			Cost:    effects.RemoveCountersFromThis(currency, 2),
-			Targets: effects.TargetPermanent("target basic land", effects.OldB096BasicLandMatch),
+			Targets: effects.Beneficial(effects.TargetPermanent("target basic land", effects.OldB096BasicLandMatch)),
 			Condition: func(g *game.Game, controller, _ uuid.UUID) bool {
 				return g.Turn.Step == game.StepUpkeep && effects.GapB127IsOpponentsTurn(g, controller)
 			},
