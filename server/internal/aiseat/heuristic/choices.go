@@ -477,6 +477,11 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 			}
 			return st.opponentsChoiceValue(p.cfg, st.me, targets), "pick the permanent to lose"
 		}
+		// #8029: a modal trigger's flicker bullet, by what the flicker
+		// does to its pick (mode_flicker.go).
+		if v, ok := p.modeFlickerTargetValue(st, ch, targets); ok {
+			return v, "pick target: the creature worth flickering"
+		}
 		// #8113: a clause that doubles the counters on its picks, by the
 		// counters there (double_counter_pick.go).
 		if v, ok := p.doubleCounterPickValue(st, ch, targets); ok {
