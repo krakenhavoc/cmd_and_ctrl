@@ -596,6 +596,15 @@ type GraveyardConfig struct {
 	// (BaselineConfig, the arena's `heuristic-without:ReturnPricesSaver`)
 	// the saver is priced as its body.
 	ReturnPricesSaver bool
+	// PriceOneCardGraveyardExile prices an activation of the bot's own that
+	// makes its target player exile a card from their graveyard (Relic of
+	// Progenitus's {T}) by that graveyard: below passing when it is empty
+	// or the bot's own, else the least card its owner can give up
+	// (graveyard_exile_one_card.go, #9678, bot276: the row was priced as a
+	// player target, +2.30 every upkeep, at empty graveyards). Off (the
+	// baseline and `heuristic-without:PriceOneCardGraveyardExile`) it keeps
+	// the player-target price.
+	PriceOneCardGraveyardExile bool
 }
 
 // graveyardDefaults sets the shipped values.
@@ -753,10 +762,13 @@ func graveyardDefaults(c *GraveyardConfig) {
 	c.PriceLibraryTopReturns = true
 	// #6699: Mother of Runes comes back for the creature she protects.
 	c.ReturnPricesSaver = true
+	// #9678: Relic's one-card exile is priced by the graveyard it picks.
+	c.PriceOneCardGraveyardExile = true
 }
 
 // graveyardBaseline turns off what BaselineConfig leaves out.
 func graveyardBaseline(c *GraveyardConfig) {
+	c.PriceOneCardGraveyardExile = false
 	c.PriceHandFlashback = false
 	c.ExileReadsDredge = false
 	c.ModeGraveyardExileReadsYard = false
