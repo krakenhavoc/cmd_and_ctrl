@@ -2012,6 +2012,31 @@
     overflow-y: auto;
     overflow-x: hidden;
   }
+  /* #10280: on a phone a top-row opponent's rail is taller than its short
+     panel and scrolls, and its piles are at the end: the exile pile was
+     below the fold at every table, and with a vanguard tile in the rail
+     the library and graveyard too. On a short panel the three piles are
+     one row of small thumbs, as beside the avatar from 600px up (the
+     labels are gone on a flipped rail; each tile's title and aria-label
+     still name it), the rail's gaps are 4px, and a seat with a vanguard
+     has a smaller portrait. A container query, so it reads this panel's
+     height: the bottom row's tall panels keep their piles as they are. */
+  @media (max-width: 599px) {
+    @container (max-height: 359px) {
+      .panel.opponent.flipped > .rail {
+        gap: 4px;
+      }
+      .panel.opponent.flipped > .rail:has(> .vanguard-room) {
+        --avatar-size-base: 56px;
+      }
+      .panel.opponent.flipped > .rail > :global(.pile-bar) {
+        --thumb-w: 26px;
+        --thumb-h: 36px;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 2px;
+      }
+    }
+  }
   /* #2336: your board is sized by relevance, as in Arena, in every
      layout. Creatures get the largest cards. Lands and other permanents
      behind them are about half that size. The hand shows its top 40%
