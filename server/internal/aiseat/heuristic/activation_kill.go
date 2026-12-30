@@ -2,9 +2,11 @@ package heuristic
 
 import (
 	"fmt"
+	"strings"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 )
 
 // activation_kill.go is Config.ActivationKills (#6610): an activation on
@@ -20,6 +22,13 @@ import (
 // ordinary price, which a plan or another rule can outrank. A row whose
 // cost is mana is offered only when the bot can pay it, so the move on
 // offer is the kill.
+//
+// With Config.RepeatedActivationKills the same row counts as many times
+// as the bot's open mana pays it again (repeatTimes), plus the copies of
+// it already on the stack at that seat, when the row costs only mana and
+// nothing bounds it to once: Ishkanah's {6}{B} twice from fourteen lands
+// drains 2 x 4 at a seat on 8. The first activation is the move; the
+// next window counts the one on the stack and asks again.
 
 // activationKill is the activation on offer, aimed at one opponent, whose
 // declared damage or life loss is at least that opponent's life: the
@@ -51,16 +60,20 @@ func (p *Policy) activationKill(st *state, moves []legal.Move) (aiseat.Decision,
 		if e == nil {
 			continue
 		}
-		amt := e.LifeLoss
+		one := e.LifeLoss
 		if !hasKeyword(src, "infect") {
-			amt += e.Damage
+			one += e.Damage
 		}
-		if amt <= 0 {
+		if one <= 0 {
 			continue
 		}
 		for _, o := range st.opps {
 			if o.ID != cp.Targets[0].ID || o.Eliminated || o.Life <= 0 || o.CantLoseLife || o.Teammate {
 				continue
+			}
+			amt := one
+			if amt < o.Life && p.cfg.RepeatedActivationKills && cp.XValue == 0 {
+				amt = one * (p.repeatTimes(st, m, row) + st.ownCopiesOnStack(src, row, o.ID))
 			}
 			if amt >= o.Life && (best < 0 || o.Life < bestLife) {
 				best, bestLife, bestAmt, bestID, bestSrc = i, o.Life, amt, o.ID, src.Name
@@ -74,4 +87,55 @@ func (p *Policy) activationKill(st *state, moves []legal.Move) (aiseat.Decision,
 		Index:  best,
 		Reason: fmt.Sprintf("activation kill: %s's %d for %s's last %d", bestSrc, bestAmt, st.seatName(bestID), bestLife),
 	}, true
+}
+
+// repeatTimes is how many times activation m of row can be paid
+// from the bot's open mana in a row, this activation included: zero for
+// a row that costs anything but mana, taps its source, has an X, says
+// "only once", or cannot be paid now. Each activation is paid from what
+// the last one left.
+func (p *Policy) repeatTimes(st *state, m legal.Move, row *protocol.ActivatedAbilityView) int {
+	if row.ManaCost == "" || row.TapCost || row.LifeCost != 0 || row.EnergyCost != 0 || row.EnergyCostX ||
+		row.LoyaltyCost != nil || row.SacrificeLabel != "" || row.MillCost != 0 || row.Exhausted || row.OnceUsed ||
+		row.CounterCostN > 0 || row.CounterCostAmong || row.CounterCostVariable || row.CounterCostAdd != 0 ||
+		strings.Contains(strings.ToLower(row.Label), "only once") || !p.costsOnlyManaAndTaps(st, m) {
+		return 0
+	}
+	cost := row.ManaCost
+	if row.ChargedManaCost != nil {
+		cost = *row.ChargedManaCost
+	}
+	if strings.ContainsAny(cost, "XYZ") {
+		return 0
+	}
+	mc := parseManaCost(cost, 0)
+	units := st.manaAvailable(p.manaModel(st))
+	n := 0
+	for ; n < 20; n++ {
+		left, ok := payMana(units, mc, nil)
+		if !ok {
+			break
+		}
+		units = left
+	}
+	return n
+}
+
+// ownCopiesOnStack is how many activations of src's row the bot already
+// has on the stack aimed at seat: they resolve before anything it adds.
+func (st *state) ownCopiesOnStack(src *protocol.CardView, row *protocol.ActivatedAbilityView, seat string) int {
+	n := 0
+	for i := range st.view.StackItems {
+		s := &st.view.StackItems[i]
+		if s.Kind != "activated" || s.Controller != st.me || s.SourceCardID != src.InstanceID || s.Label != row.Label {
+			continue
+		}
+		for _, t := range s.Targets {
+			if t.ID == seat {
+				n++
+				break
+			}
+		}
+	}
+	return n
 }

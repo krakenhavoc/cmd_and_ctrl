@@ -30,7 +30,15 @@
   // At a Two-Headed Giant table (#8521, ADR 0248) the badge carries the
   // seat's team, and the host may move a seated player with `swap`: a
   // small picker of the other taken seats, since a team is two adjacent
-  // seats and a swap is the move that always works.
+  // seats and a swap is the move that always works. At a team table the
+  // team reads in its colour, as the board's plates do (#10197): the tag
+  // and a band down the tile's left edge, "Your team" on the viewer's
+  // team, and the emperor's role filled in that colour with a crown.
+  //
+  // At a Star table (#10195, ADR 0252 §2) the seats fix each player's two
+  // enemies, so the badge tags each other seat Enemy or Ally to you, and
+  // your own tile names your two enemies; the host swaps seats as at a
+  // team table.
   //
   // While the table's ready-check moment plays (ADR 0212 §2, `moment`),
   // a ready tile's check pops in seat order and the tile whose deck just
@@ -41,7 +49,9 @@
   import type { DeckArt } from "../deckGrid";
   import { L } from "../labels";
   import { readyDelayMs } from "../readyMoment";
+  import type { LobbyStarSeat } from "../lobbyTeams";
   import { seatName, type SeatTileText } from "../tablesPage";
+  import { teamColor } from "../teams";
   import AgentChip from "./AgentChip.svelte";
   import CommanderArt from "./decks/CommanderArt.svelte";
   import DeckPowerBadge from "./DeckPowerBadge.svelte";
@@ -88,8 +98,14 @@
     };
     /** A Two-Headed Giant table: the seat's team, 1 or 2. */
     team?: number;
+    /** The seat is on the viewer's team: the tag reads "Your team" (#10197). */
+    teamMine?: boolean;
+    /** The first seat of the second team, where the page's grid leaves a gap (#10197). */
+    teamStart?: boolean;
     /** An Emperor table: the seat's role, "Emperor" or "General" (ADR 0250). */
     role?: string;
+    /** A Star table: how the seat stands to you, and whose enemies it names (#10195). */
+    star?: LobbyStarSeat;
     /** The host's seat picker at a Two-Headed Giant table: swap with a taken seat. */
     swap?: {
       options: { id: string; label: string }[];
@@ -115,9 +131,14 @@
     addBot,
     befriend,
     team,
+    teamMine = false,
+    teamStart = false,
     role,
+    star,
     swap,
   }: Props = $props();
+
+  const emperor = $derived(role === L.emperorRole);
 
   const ready = $derived(text?.ready === true);
   const avatar = $derived(p ? avatarURL(p.discord_id, p.discord_avatar_hash) : null);
@@ -138,7 +159,10 @@
   class:has-x={remove !== undefined}
   class:moment={moment !== undefined}
   class:landed={moment?.landed === true}
+  class:teamed={team !== undefined}
+  class:team-start={teamStart}
   style:--seat={seatColor(seat)}
+  style:--team={team !== undefined ? teamColor(team) : undefined}
   style:--wave="{readyDelayMs(seat)}ms"
   aria-label={L.seatTile(seat + 1, p ? seatName(p) : held ? "held" : "open")}
 >
@@ -213,9 +237,13 @@
       <span class="bigplus" aria-hidden="true"><Icon name="plus" size={20} /></span>
     {/if}
     <span class="seatno"
-      ><i aria-hidden="true"></i>Seat {seat + 1}{#if team}<span class="team"
-          >{L.teamName(team)}</span
-        >{/if}{#if role}<span class="team">{role}</span>{/if}</span
+      ><i aria-hidden="true"></i>Seat {seat + 1}{#if team}<span class="team" class:mine={teamMine}
+          >{teamMine ? L.yourTeam : L.teamName(team)}</span
+        >{/if}{#if role}<span class="role" class:emperor
+          >{#if emperor}<Icon name="crown" size={10} />{/if}{role}</span
+        >{/if}{#if star?.mark}<span class="star-mark" class:enemy={star.mark === "enemy"}
+          >{star.mark === "enemy" ? L.starEnemy : L.starAlly}</span
+        >{/if}</span
     >
     {#if preview}<span class="preview-mark">Preview</span>{/if}
   </span>
@@ -247,6 +275,7 @@
       {/if}
       <span class="what" class:muted={!ready && !preview}>{text?.what ?? ""}</span>
       {#if text?.second}<span class="second">{text.second}</span>{/if}
+      {#if star?.enemies}<span class="second star-enemies">{star.enemies}</span>{/if}
       {#if befriend}
         <span class="befriend">
           {#if befriend.state === "none"}
@@ -287,6 +316,7 @@
       </span>
     {:else}
       <span class="who"><span class="name dim">{held || "Open seat"}</span></span>
+      {#if star?.enemies}<span class="second star-enemies">{star.enemies}</span>{/if}
       {#if oninvite || addBot}
         <span class="openacts">
           {#if oninvite}
@@ -587,10 +617,58 @@
     font-size: 12px;
     color: var(--fg-muted);
   }
-  .team {
+  .team,
+  .role {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
     margin-left: 2px;
     padding-left: 6px;
     border-left: 1px solid color-mix(in srgb, var(--fg) 30%, transparent);
+  }
+  /* The team in its colour (#10197), as the board's plates draw it. */
+  .team {
+    color: color-mix(in srgb, var(--team) 70%, var(--fg));
+  }
+  .team.mine {
+    color: var(--team);
+  }
+  /* The emperor's seat, whose loss is the team's (CR 809.5b): the role
+     filled in the team's colour, with dark ink as the avatar disc has. */
+  .role.emperor {
+    margin-left: 4px;
+    padding: 2px 5px;
+    border-left: 0;
+    border-radius: 999px;
+    background: var(--team);
+    color: color-mix(in srgb, var(--team) 15%, black);
+  }
+  /* A Star table's Enemy or Ally tag (#10195). An enemy is the seat you
+     must put out, so it reads in --danger; an ally stays quiet. */
+  .star-mark {
+    margin-left: 2px;
+    padding-left: 6px;
+    border-left: 1px solid color-mix(in srgb, var(--fg) 30%, transparent);
+    color: var(--fg-muted);
+  }
+  .star-mark.enemy {
+    color: var(--danger);
+  }
+  .star-enemies {
+    color: var(--fg);
+  }
+  /* A band down the left edge in the team's colour, so a team's tiles
+     read as one before any tag is read. */
+  .tile.teamed::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 2;
+    width: 4px;
+    background: var(--team);
+    pointer-events: none;
   }
   /* The host's seat picker sits under the face, inside the tile. */
   .swap {

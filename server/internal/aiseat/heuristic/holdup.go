@@ -127,6 +127,11 @@ func (p *Policy) holdUp(ctx context.Context, st *state, moves []legal.Move, d ai
 	if len(vals) != len(moves) {
 		return d, false
 	}
+	if d2, ok := p.burnPairFirst(st, moves, d, plan); ok {
+		// #10217 (burn_pair_kill.go): two damage spells that kill a
+		// creature together, which neither kills alone.
+		return d2, true
+	}
 	if k := moves[d.Index].Kind; k != legal.KindCast && k != legal.KindActivate {
 		// #7115 (hold_specials.go): a special action that costs mana.
 		if _, ok := p.chargedSpecial(st, moves[d.Index]); !ok {

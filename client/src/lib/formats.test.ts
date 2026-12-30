@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import type { GameMeta } from "./api";
-import { FORMATS, fitsFormat, formatOf, tableSeats } from "./formats";
+import { FORMATS, fitsFormat, formatBlurb, formatOf, tableSeats } from "./formats";
+import { L } from "./labels";
 import { lfgBlocked } from "./lfgPost";
 import { openSeats, tableChoiceLabel } from "./playedWith";
 import { DEFAULT_TABLE_SETTINGS, settingsSummary, settingsTopics } from "./tableSettings";
@@ -151,5 +152,25 @@ describe("a saved setup's line", () => {
         tablemates: [],
       }),
     ).toBe("Standard · no bots · starting life 25");
+  });
+});
+
+// #10196: a four-seat format's picker line names the larger variants the
+// server offers, and a two-seat format's says two players.
+describe("formatBlurb", () => {
+  it("says up to four, then each larger variant offered", () => {
+    const oath = formatOf("oathbreaker");
+    expect(formatBlurb(oath)).toBe(`up to 4 players, ${oath.blurb}`);
+    expect(formatBlurb(oath, { star: true })).toBe(
+      `up to 4 players (5 with the ${L.starSetting}), ${oath.blurb}`,
+    );
+    expect(formatBlurb(oath, { star: true, emperor: true })).toBe(
+      `up to 4 players (5 with the ${L.starSetting}, 6 with the ${L.emperorSetting}), ${oath.blurb}`,
+    );
+  });
+
+  it("says two players for a two-seat format, whatever is offered", () => {
+    const std = formatOf("standard");
+    expect(formatBlurb(std, { star: true, emperor: true })).toBe(`2 players, ${std.blurb}`);
   });
 });

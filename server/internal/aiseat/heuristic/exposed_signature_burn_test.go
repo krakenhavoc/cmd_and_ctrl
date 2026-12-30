@@ -55,22 +55,28 @@ func oathWalkerWindow(t *testing.T, name string, loyalty int, plus, minus string
 	return input(0, v, passMove(0), walkerRow(t, w, 0, plusN, plus), walkerRow(t, w, 1, minusN, minus))
 }
 
-// burnOn is today's heuristic with both #8691 switches on, the arena's
-// `heuristic-with:ExposedLoyaltyBestLine+SignatureBurnReach`; burnOff is
-// today's heuristic, where both are off.
+// burnOn is oath8's pair of #8691 switches with the summed reach,
+// `heuristic-without:GradedBurnReach`; burnOff is the heuristic with all
+// three off, as before #8691.
 func burnOn() *heuristic.Policy {
 	cfg := heuristic.DefaultConfig()
-	cfg.ExposedLoyaltyBestLine, cfg.SignatureBurnReach = true, true
+	cfg.ExposedLoyaltyBestLine, cfg.SignatureBurnReach, cfg.GradedBurnReach = true, true, false
 	return heuristic.NewWithConfig(cfg)
 }
 
-func burnOff() *heuristic.Policy { return heuristic.New() }
-
-// Both switches are off in DefaultConfig: measured, they did not beat noise.
-func TestSignatureBurnSwitchesAreOffByDefault(t *testing.T) {
+func burnOff() *heuristic.Policy {
 	cfg := heuristic.DefaultConfig()
-	if cfg.ExposedLoyaltyBestLine || cfg.SignatureBurnReach {
-		t.Fatal("an #8691 switch is on in DefaultConfig; the measurement page says why they are off")
+	cfg.ExposedLoyaltyBestLine, cfg.SignatureBurnReach, cfg.GradedBurnReach = false, false, false
+	return heuristic.NewWithConfig(cfg)
+}
+
+// The three switches are on in DefaultConfig and off in BaselineConfig.
+func TestSignatureBurnSwitchesShip(t *testing.T) {
+	if cfg := heuristic.DefaultConfig(); !cfg.ExposedLoyaltyBestLine || !cfg.SignatureBurnReach || !cfg.GradedBurnReach {
+		t.Fatal("an #8691 switch is off in DefaultConfig")
+	}
+	if cfg := heuristic.BaselineConfig(); cfg.ExposedLoyaltyBestLine || cfg.SignatureBurnReach || cfg.GradedBurnReach {
+		t.Fatal("an #8691 switch is on in BaselineConfig")
 	}
 }
 
@@ -106,7 +112,7 @@ func TestGarrukNeedsBothReadings(t *testing.T) {
 	off := rankValue(t, burnOff(), in, oathGarrukMinus)
 	for _, sw := range []string{"ExposedLoyaltyBestLine", "SignatureBurnReach"} {
 		cfg := heuristic.DefaultConfig()
-		cfg.ExposedLoyaltyBestLine, cfg.SignatureBurnReach = true, true
+		cfg.ExposedLoyaltyBestLine, cfg.SignatureBurnReach, cfg.GradedBurnReach = true, true, false
 		if sw == "ExposedLoyaltyBestLine" {
 			cfg.ExposedLoyaltyBestLine = false
 		} else {
@@ -149,5 +155,51 @@ func TestBestLineWithoutAPlusIsTheLoyaltyNow(t *testing.T) {
 	in := exposedWindow(t, 7, cardID(30), creature(cardID(20), 1, "Bear", 2, 2))
 	if on, off := rankValue(t, burnOn(), in, exposedMinus), rankValue(t, burnOff(), in, exposedMinus); !nearly(on, off) {
 		t.Errorf("the −3 from 7 with no plus on offer is %.2f, want %.2f as with the switches off", on, off)
+	}
+}
+
+// burnGraded is today's heuristic, all three #8691 switches on.
+func burnGraded() *heuristic.Policy { return heuristic.New() }
+
+// rabblemaster is seat 1's Goblin Rabblemaster, a 2/2 able to attack.
+func rabblemaster() protocol.CardView {
+	return creature(cardID(21), 1, "Goblin Rabblemaster", 2, 2)
+}
+
+// bot352's re-decide of table-B games (seed 352000's batch, game 6feaffac,
+// seq 1233): Garruk Wildspeaker on 3 beside Chandra's castable Bolt and a
+// Goblin Rabblemaster. The −1 to 2 puts him in either one's reach alone;
+// the +1 to 4 leaves him only to the Bolt after a connected attack. Summed
+// into one 5-power reach, both lines read as lost and the −1 was charged
+// nothing, less than with both switches off. Graded, it is charged as with
+// them off, and the +1 wins.
+func TestGarrukOnThreeBesideABoltAndAnAttackerIsCharged(t *testing.T) {
+	bolt := signatureBolt(1, "")
+	beast := &protocol.PurposeView{Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 3, CreatureTokenToughness: 3}
+	in := oathWalkerWindow(t, "Garruk Wildspeaker", 3, oathGarrukPlus, oathGarrukMinus, 1, -1, beast, &bolt, rabblemaster())
+	summed, off, graded := rankValue(t, burnOn(), in, oathGarrukMinus), rankValue(t, burnOff(), in, oathGarrukMinus), rankValue(t, burnGraded(), in, oathGarrukMinus)
+	if summed <= off {
+		t.Fatalf("summed reach charged the −1 %.2f against %.2f with the switches off: the case this test is for is gone", summed, off)
+	}
+	if graded > summed-0.5 || graded > off+1e-9 {
+		t.Errorf("graded, the −1 is %.2f, summed %.2f, with the switches off %.2f: want the charge back", graded, summed, off)
+	}
+	if got := chose(t, in, decide(t, burnGraded(), in)); got != oathGarrukPlus {
+		t.Errorf("graded chose %q, want the +1 out of the Bolt's reach alone", got)
+	}
+}
+
+// Graded, the seed 85656 and seed 85612 positions read as they do summed:
+// with no attacker beside the Bolt the two readings agree.
+func TestGradedBurnReachKeepsTheBoltAloneCases(t *testing.T) {
+	bolt := signatureBolt(1, "")
+	in := garrukWindow(t, &bolt)
+	if got := chose(t, in, decide(t, burnGraded(), in)); got != oathGarrukPlus {
+		t.Errorf("Garruk on 3 beside a Bolt: graded chose %q, want the +1", got)
+	}
+	reanimate := &protocol.PurposeView{Answers: &[]string{"value"}}
+	in = oathWalkerWindow(t, "Liliana, Death's Majesty", 6, oathLilianaPlus, oathLilianaMinus, 1, -3, reanimate, &bolt)
+	if g, s := rankValue(t, burnGraded(), in, oathLilianaMinus), rankValue(t, burnOn(), in, oathLilianaMinus); !nearly(g, s) {
+		t.Errorf("Liliana's −3: graded %.2f, summed %.2f, want the same", g, s)
 	}
 }
