@@ -11598,3 +11598,47 @@ of the source's text, CR 612.2). Oran-Rief Hydra is now
 - `effects/tests/ex/footprint_conformance_entered_subtype_8724_test.go`: `If:the entered object's subtype`.
 
 **Back-out.** Putting the closure back on Oran-Rief Hydra brings the prompts back.
+
+## Amendment 2026-12-30 (hundred and fifty-third) — a sacrifice names its leavers; Necromancy's sacrifice is described (#10216, #10049) · Accepted · S75
+
+**Necromancy's "that creature's controller sacrifices it."** The delayed body Animate Dead's family shares
+(`attach/sacrifice-the-returned-creature`) declares Sneak Attack's step, `FootprintOfObject(FootprintSacrificeTargets)`,
+with the new `FootprintStep.ByItsController`: the creature is sacrificed by whoever controls it then (CR 701.21a), so the
+step is described only while it is the item controller's, and refused otherwise. `BodyRef.IgnoresItsEvent` says the
+body reads neither its item's `Trigger` nor its `Payload` (the Aura's exit), so an event-fired instance is read as one
+fired at a step is.
+
+**A sacrifice names its leavers.** `FootprintSacrificeTargets`, `FootprintSacrificeSource` and
+`FootprintSacrificeSourceUnlessEscaped` emit `EventLTB` naming the permanents they can take off the battlefield
+(`triggerAccess.creatureLeavers`). Any other `EventLTB` of a possible creature leaves the batch's leavers unknown. Two new
+`LeaveWatch` filters read them, in `leaversSetAsideLocked`, beside `LeaveWatch.Creature`:
+
+- `OpponentsOnly`: the row sees only a creature an opponent of its controller controlled (Overseer of the Damned, Fire
+  Nation Sentinels). It is set aside when every named leaver is controlled by a player who isn't an opponent.
+- `Subtype`: the row sees only a creature with that creature type (Plague Belcher's "another Zombie"). It is set aside
+  when no named leaver has it (`Card.HasSubtype`, so a changeling has it), no static on the board changes types, and
+  the row's word has no text change.
+
+A leaver is read before the batch resolves. An item that changes it or its controller writes it, which is an object
+tie, so the read can't go stale inside the batch. `TestLeaveWatchRowsMatchOnlyTheirFilter` holds both filters to their
+`AppliesTo`.
+
+### What still asks
+
+- Necromancy's sacrifice of a creature another player controls, and beside a row that sees it die (Pitiless Plunderer;
+  Plague Belcher when it is a Zombie).
+- The trig176 audit's batch itself (176206 T12): the creature Necromancy returned is the Overseer of the Damned, with a
+  finality counter, so the sacrifice can exile it and the batch asks for that reason, not "can't yet compare".
+- Hellkite Tyrant at 176300 T8: the damaged player controls Skullclamp, an Equipment with a triggered ability and a
+  static, which `addGainControlOfArtifactsLocked` refuses on purpose.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_necromancy_10216_test.go`: beside Overseer of the Damned's Zombie for an
+  opponent's creature it doesn't ask (on develop it asked "can't yet compare Necromancy's trigger") and both orders end
+  the same game; a stolen creature, Pitiless Plunderer and Plague Belcher still ask.
+- `effects/tests/to/trigger_independence_uro_belcher_10049_test.go`: Uro's pair beside Plague Belcher doesn't ask and
+  gives the same game in both orders.
+- `effects/tests/ex/footprint_conformance_delayed_test.go`: the body's case.
+
+**Back-out.** Dropping the body's footprint, or the two filters, brings the prompts back.

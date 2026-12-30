@@ -69,6 +69,33 @@ func (r BodyRef) FootprintOfObject(steps ...FootprintStep) BodyRef {
 	return r
 }
 
+// delayedBodyIgnoresEvent holds the bodies that read nothing of the event
+// that fired their trigger (#10216): Animate Dead's and Necromancy's "when
+// this Aura leaves the battlefield, that creature's controller sacrifices
+// it", whose item carries the Aura's exit as its trigger and payload. Filled
+// at init beside delayedBodyFootprints and never reached from a Game.
+var delayedBodyIgnoresEvent = map[string]bool{}
+
+// IgnoresItsEvent marks a body with a declared footprint that reads neither
+// its item's Trigger nor its Payload, so an event-fired instance is read by
+// the declaration as an instance fired at a step is.
+func (r BodyRef) IgnoresItsEvent() BodyRef {
+	if _, ok := delayedBodyFootprintOf(r.key); !ok {
+		panic("game: IgnoresItsEvent on a body with no footprint: " + r.key)
+	}
+	effectRegistryMu.Lock()
+	defer effectRegistryMu.Unlock()
+	delayedBodyIgnoresEvent[r.key] = true
+	return r
+}
+
+// delayedBodyIgnoresItsEvent reports IgnoresItsEvent, through its alias.
+func delayedBodyIgnoresItsEvent(key string) bool {
+	effectRegistryMu.RLock()
+	defer effectRegistryMu.RUnlock()
+	return delayedBodyIgnoresEvent[resolveEffectAlias(key)]
+}
+
 // delayedBodyIsObjectKeyed reports whether a body's declaration is read
 // off Params.Object, through its alias.
 func delayedBodyIsObjectKeyed(key string) bool {
@@ -230,6 +257,9 @@ func (g *Game) delayedTriggerAccessLocked(t *StackItem, steps []FootprintStep) (
 		name := ty.Field(i).Name
 		if name == "Params" && (object != uuid.Nil || paramsChecked) {
 			continue // checked above
+		}
+		if (name == "Trigger" || name == "Payload") && delayedBodyIgnoresItsEvent(t.Body) {
+			continue // #10216: the body reads neither.
 		}
 		if (name == "Trigger" || name == "Payload") && delayedStepsReadTheirExit(steps) && delayedPayloadIsTheExit(t) {
 			// An event-fired body that counts off the creature its exit

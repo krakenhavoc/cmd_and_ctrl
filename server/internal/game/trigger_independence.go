@@ -1057,6 +1057,13 @@ type FootprintStep struct {
 	// 702.175a): a token copy carries the row and it never fires, because
 	// a token was not cast.
 	OnlyIfCast bool
+	// ByItsController marks a FootprintSacrificeTargets step whose
+	// permanent is sacrificed by whoever controls it then, not by the
+	// item's controller (Necromancy's and Animate Dead's "that creature's
+	// controller sacrifices it", CR 701.21a; #10216). It is described only
+	// while each listed permanent on the battlefield is the item's
+	// controller's, where it is the plain step; otherwise it is refused.
+	ByItsController bool
 	// Subtype is the printed creature type a FootprintCounterOnEachSubtype
 	// step or an AmountFromBoard step counts, before a text change (#8298),
 	// or that narrows a FootprintPumpEachCreature step ("Human creatures
@@ -1732,6 +1739,15 @@ type triggerAccess struct {
 	// but one that says the permanent leaving isn't a creature, which
 	// sets leaverNotCreature while it emits (#8617).
 	creatureMayLeave, leaverNotCreature bool
+	// leaversNamed is set while a step emits EventLTB that names every
+	// permanent it can take off the battlefield in stepLeavers (a
+	// sacrifice, CR 701.21a). Each such emit adds them to creatureLeavers;
+	// an emit without it sets creatureLeaverUnknown (LeaveWatch's
+	// OpponentsOnly and Subtype, #10216).
+	leaversNamed          bool
+	stepLeavers           []uuid.UUID
+	creatureLeavers       []uuid.UUID
+	creatureLeaverUnknown bool
 	// tokenSacrificeMay is set when the item emits EventSacrifice from any
 	// step but one that says each permanent it sacrifices is a creature or
 	// a nontoken, which sets sacrificedNotNoncreatureToken while it emits
@@ -2008,6 +2024,12 @@ type batchEntries struct {
 	// battlefield (triggerAccess.creatureMayLeave, #8617), or when the
 	// batch is not read step by step.
 	creatureLeaves bool
+	// creatureLeaverUnknown is set when an item can make a creature leave
+	// that no step names, or when the batch is not read step by step;
+	// creatureLeavers are the permanents the steps name
+	// (triggerAccess.leaversNamed, #10216).
+	creatureLeaverUnknown bool
+	creatureLeavers       []uuid.UUID
 	// noncreatureTokenSacrificed is set when an item can sacrifice a
 	// noncreature token (triggerAccess.tokenSacrificeMay, #9896), or when
 	// the batch is not read step by step.
@@ -2339,6 +2361,11 @@ func (a *triggerAccess) emit(kinds ...EventKind) {
 		}
 		if k == EventLTB && !a.leaverNotCreature {
 			a.creatureMayLeave = true
+			if a.leaversNamed {
+				a.creatureLeavers = append(a.creatureLeavers, a.stepLeavers...)
+			} else {
+				a.creatureLeaverUnknown = true
+			}
 		}
 	}
 }
@@ -2641,6 +2668,8 @@ func (g *Game) triggerOrderConflictLocked(items []*StackItem) triggerOrderWhy {
 		entries.graveyard = entries.graveyard || a.graveyardFeed
 		entries.cardMoves = entries.cardMoves || a.graveyardSideMove
 		entries.creatureLeaves = entries.creatureLeaves || a.creatureMayLeave
+		entries.creatureLeaverUnknown = entries.creatureLeaverUnknown || a.creatureLeaverUnknown
+		entries.creatureLeavers = append(entries.creatureLeavers, a.creatureLeavers...)
 		entries.noncreatureTokenSacrificed = entries.noncreatureTokenSacrificed || a.tokenSacrificeMay
 	}
 	// Who might leave the game while the batch resolves (CR 104.3b and
@@ -5035,7 +5064,9 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		if !c.IsToken() {
 			a.buries[c.Owner] = true
 		}
+		a.leaversNamed, a.stepLeavers = true, []uuid.UUID{t.SourceCardID}
 		a.emit(EventSacrifice, EventZoneMove, EventLTB, EventUnattach)
+		a.leaversNamed, a.stepLeavers = false, nil
 	case FootprintPutLandFromHand:
 		// "If you don't, draw N cards" (Hakbal, #8838): one of the two
 		// happens, and both are declared.
@@ -5198,15 +5229,24 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		// could make a noncreature says so, for a row that sees only
 		// noncreature tokens sacrificed (#9896).
 		notNoncreatureToken := true
+		var leavers []uuid.UUID
 		for _, id := range targets {
 			c, ok := g.LookupCardForEffect(id)
-			if !ok || c.Controller != you {
+			if !ok {
 				continue
 			}
 			if z := g.findCardZoneLocked(id); z == nil || z.Kind != ZoneBattlefield {
 				continue
 			}
+			if c.Controller != you {
+				if s.ByItsController {
+					// Another player would sacrifice it (#10216).
+					return false
+				}
+				continue
+			}
 			a.writes[id] = true
+			leavers = append(leavers, id)
 			if !c.IsToken() {
 				a.cards[c.Owner] = true
 			} else if !c.IsCreature() {
@@ -5214,8 +5254,10 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 			}
 		}
 		a.sacrificedNotNoncreatureToken = notNoncreatureToken && !g.boardTypeChangesLocked().cardTypes
+		// Only these are sacrificed (#10216).
+		a.leaversNamed, a.stepLeavers = true, leavers
 		a.emit(EventSacrifice, EventZoneMove, EventLTB, EventUnattach)
-		a.sacrificedNotNoncreatureToken = false
+		a.sacrificedNotNoncreatureToken, a.leaversNamed, a.stepLeavers = false, false, nil
 	case FootprintSacrificeSource:
 		// CR 701.21a: only a permanent its controller controls. Its
 		// events are FootprintSacrificeTargets'. A source that is no
@@ -5235,8 +5277,9 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 			a.cards[c.Owner] = true
 		}
 		a.leaverNotCreature = !c.IsCreature() && !g.boardTypeChangesLocked().cardTypes
+		a.leaversNamed, a.stepLeavers = true, []uuid.UUID{t.SourceCardID}
 		a.emit(EventSacrifice, EventZoneMove, EventLTB, EventUnattach)
-		a.leaverNotCreature = false
+		a.leaverNotCreature, a.leaversNamed, a.stepLeavers = false, false, nil
 	case FootprintReturnToHandTargets:
 		// The bodies skip a card in any other zone, and Zara's skips one
 		// that is no longer the same object, so the step may describe
@@ -7395,7 +7438,7 @@ func (g *Game) reactorLocked(emits map[EventKind]bool, entries batchEntries, liv
 					if graveyardMovesSetAside(t, emits, entries) {
 						continue
 					}
-					if leaveWatchSetAside(t, emits, entries) {
+					if leaveWatchSetAside(t, emits, entries) || g.leaversSetAsideLocked(t, c, emits, entries) {
 						continue
 					}
 					if landPlayWatchSetAside(t, emits) {
@@ -7920,6 +7963,49 @@ func leaveWatchSetAside(t TriggeredAbility, emits map[EventKind]bool, entries ba
 	}
 	for _, k := range t.Watches {
 		if emits[k] && k != EventLTB {
+			return false
+		}
+	}
+	return true
+}
+
+// leaversSetAsideLocked reports whether the trigger row t of the permanent
+// c, which watches an event kind the batch causes, can be set aside because
+// its leave filter excludes every creature the batch's items can take off
+// the battlefield (#10216). Leaving the battlefield is the only kind it
+// watches that the batch causes, every such creature is one a step names
+// (batchEntries.creatureLeavers), and each is excluded:
+//   - LeaveWatch.OpponentsOnly: it is controlled by a player who is not an
+//     opponent of c's controller (Overseer of the Damned);
+//   - LeaveWatch.Subtype: it doesn't have that creature type, with no
+//     static on the board that could change types, and the row's word not
+//     changed by a text change (Plague Belcher's "another Zombie").
+//
+// A leaver is read as it is now, before the batch resolves. An item that
+// changes it, or its controller, writes it, which is an object tie.
+//
+// Caller must hold g.mu.
+func (g *Game) leaversSetAsideLocked(t TriggeredAbility, c *Card, emits map[EventKind]bool, entries batchEntries) bool {
+	w := t.LeaveWatch
+	if !w.Creature || !w.OpponentsOnly && w.Subtype == "" || entries.creatureLeaverUnknown {
+		return false
+	}
+	for _, k := range t.Watches {
+		if emits[k] && k != EventLTB {
+			return false
+		}
+	}
+	if w.Subtype != "" && (c.TextSubtype(w.Subtype) != w.Subtype || g.boardTypeChangesLocked().any()) {
+		return false
+	}
+	for _, id := range entries.creatureLeavers {
+		l, ok := g.LookupCardForEffect(id)
+		if !ok {
+			return false
+		}
+		excluded := w.OpponentsOnly && !g.IsOpponent(c.Controller, l.Controller) ||
+			w.Subtype != "" && !l.HasSubtype(w.Subtype)
+		if !excluded {
 			return false
 		}
 	}

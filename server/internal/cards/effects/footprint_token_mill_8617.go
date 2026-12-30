@@ -46,3 +46,21 @@ func WatchingCreaturesLeave(t game.TriggeredAbility) game.TriggeredAbility {
 	t.LeaveWatch.Creature = true
 	return t
 }
+
+// WatchingOpponentsCreaturesLeave is WatchingCreaturesLeave for a row that
+// sees only creatures an opponent controlled as they last existed
+// (game.LeaveWatch.OpponentsOnly, #10216): Overseer of the Damned.
+// TestLeaveWatchRowsMatchOnlyTheirFilter holds it to that too.
+func WatchingOpponentsCreaturesLeave(t game.TriggeredAbility) game.TriggeredAbility {
+	t.LeaveWatch.Creature, t.LeaveWatch.OpponentsOnly = true, true
+	return t
+}
+
+// WatchingCreaturesOfSubtypeLeave is WatchingCreaturesLeave for a row that
+// sees only creatures with the creature type subtype as they last existed
+// (game.LeaveWatch.Subtype, #10216): Plague Belcher's "another Zombie".
+// TestLeaveWatchRowsMatchOnlyTheirFilter holds it to that too.
+func WatchingCreaturesOfSubtypeLeave(subtype string, t game.TriggeredAbility) game.TriggeredAbility {
+	t.LeaveWatch.Creature, t.LeaveWatch.Subtype = true, subtype
+	return t
+}

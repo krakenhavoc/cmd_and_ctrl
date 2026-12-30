@@ -129,7 +129,7 @@ func animateAttachAndSchedule(g *game.Game, aura game.ObjectRef, name string, co
 		Condition:    ThisAuraLeftCondition,
 		CondParams:   game.EffectParams{Object: aura},
 		Duration:     &d,
-		Body:         sacrificeTheReturnedCreatureBody,
+		Body:         SacrificeTheReturnedCreatureBody,
 		Params:       game.EffectParams{Object: returned},
 	})
 	if !auraHere && returned.ID != uuid.Nil {
@@ -154,7 +154,11 @@ var (
 	// the permanent Params.Object names, while it is still that object
 	// on the battlefield (CR 603.7c), sacrificed by its CURRENT
 	// controller (CR 701.21a).
-	sacrificeTheReturnedCreatureBody = game.DelayedBody("attach/sacrifice-the-returned-creature", sacrificeTheReturnedCreature)
+	// Its footprint is Sneak Attack's sacrifice of the one object
+	// (#10216), described while that creature is the item controller's.
+	SacrificeTheReturnedCreatureBody = game.DelayedBody("attach/sacrifice-the-returned-creature", sacrificeTheReturnedCreature).
+						FootprintOfObject(game.FootprintStep{Kind: game.FootprintSacrificeTargets, ByItsController: true}).
+						IgnoresItsEvent()
 )
 
 func thisAuraLeft(ev game.Event, _ *game.DelayedTrigger, _ *game.Game, p game.EffectParams) bool {

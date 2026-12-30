@@ -44,7 +44,7 @@ func init() {
 				Key:       "Plague Belcher — put two -1/-1 counters on target creature you control",
 				Effect:    effects.B35PutMinusCountersOnChosen(2),
 			},
-			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesOfSubtypeLeave("Zombie", effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.AnotherZombieYouControlDied(ev, source, g)
 			}, "Plague Belcher — each opponent loses 1 life", effects.Do(effects.EachOpponentLosesLife{N: 1}))),
 		},
