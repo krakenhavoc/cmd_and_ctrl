@@ -3543,7 +3543,9 @@ func (g *Game) applyAutoTapLocked(p *Player, card Card, params CastSpellParams) 
 	// takes the same shortcut; this one keeps the exclusion list from
 	// being built for a cast that needs no plan.
 	spendCtx := g.withPoolKeepsLocked(g.WithSpellNumberForEffect(ManaSpendForCastParams(card, params).PaidBy(p.ID)), p.ID)
-	if p.ManaPool.CanPayFor(cost, params.XValue, spendCtx) {
+	// own-pool (#9932): not when the pool holds mana a static keeps past
+	// this step, which untapped sources pay before (autotap_kept_pool.go).
+	if p.ManaPool.CanPayFor(cost, params.XValue, spendCtx) && !g.poolHoldsKeptLocked(p) {
 		return nil
 	}
 	// The lock-tap reservations, and everything this announcement has
