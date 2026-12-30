@@ -514,17 +514,22 @@ func (g *Game) loopDeltaBoundsLocked(owner uuid.UUID, what string, d int) bool {
 // a loop may change (#10214).
 const loopUntappedTokens = "untapped tokens"
 
+// loopTokensNamed starts the name of a player's count of tokens with
+// one name among the numbers a loop may change (#10304).
+const loopTokensNamed = "tokens named "
+
 // loopDeltaSpends reports whether one iteration's change of `d` to
 // `what` draws down a stock a repeated choice pays from: tokens,
-// untapped tokens, mana, energy, cards in exile, or counters. A loop's
-// draws, damage and life changes are its effects, not its costs.
+// untapped tokens, tokens of one name, mana, energy, cards in exile, or
+// counters. A loop's draws, damage and life changes are its effects,
+// not its costs.
 func loopDeltaSpends(what string, d int) bool {
 	if d >= 0 {
 		return false
 	}
 	switch {
 	case what == "tokens", what == loopUntappedTokens, what == "energy", what == "exile",
-		strings.HasPrefix(what, "mana:"), strings.HasPrefix(what, "counter:"), strings.HasPrefix(what, "permanent:"):
+		strings.HasPrefix(what, loopTokensNamed), strings.HasPrefix(what, "mana:"), strings.HasPrefix(what, "counter:"), strings.HasPrefix(what, "permanent:"):
 		return true
 	}
 	return false
@@ -653,6 +658,7 @@ func (g *Game) loopShapeLocked() string {
 // must hold g.mu.
 func (g *Game) loopVecLocked() (names []string, owners []uuid.UUID, vals []int) {
 	damage, untapped := map[uuid.UUID]int{}, map[uuid.UUID]int{}
+	named := map[uuid.UUID]map[string]int{}
 	if g.Battlefield != nil {
 		for i := range g.Battlefield.Cards {
 			c := &g.Battlefield.Cards[i]
@@ -662,6 +668,18 @@ func (g *Game) loopVecLocked() (names []string, owners []uuid.UUID, vals []int) 
 			// each time round uses up a stock (loopDeltaSpends).
 			if !c.Tapped && IsTokenPtr(c) {
 				untapped[c.Controller]++
+			}
+			// #10304: nor one token traded for another. Counted by name,
+			// a cost that sacrifices a different creature token each time
+			// round to make a Treasure (Warren Soultrader) uses up a
+			// stock, though the token total stays the same.
+			if IsTokenPtr(c) {
+				m := named[c.Controller]
+				if m == nil {
+					m = map[string]int{}
+					named[c.Controller] = m
+				}
+				m[loopTokensNamed+c.Name]++
 			}
 		}
 	}
@@ -681,6 +699,9 @@ func (g *Game) loopVecLocked() (names []string, owners []uuid.UUID, vals []int) 
 		add("exile", p.Exile)
 		add("tokens", p.Tokens)
 		add(loopUntappedTokens, untapped[p.ID])
+		for _, k := range sortedKeys(named[p.ID]) {
+			add(k, named[p.ID][k])
+		}
 		add("damage", damage[p.ID])
 		for _, k := range sortedKeys(p.Mana) {
 			add("mana:"+k, p.Mana[k])
