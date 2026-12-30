@@ -290,7 +290,9 @@ type StaticAbility struct {
 	// SubtypesOnly declares that Apply changes no object's card types,
 	// supertypes or all-creature-types bit, only its subtypes: Dryad of
 	// the Ilysian Grove's "lands you control are every basic land type in
-	// addition to their other types" (#8530). The trigger-order check then
+	// addition to their other types" (#8530), Dune Chanter's "lands you
+	// control … are Deserts" (#10123). What it gives is a land type
+	// (CR 205.3i), never a creature type. The trigger-order check then
 	// knows the static can't make an entering token a land or a creature
 	// (boardTypeChangesLocked), though it may still give one a subtype.
 	// Leaving it unset is always safe and costs a prompt.
