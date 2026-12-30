@@ -14,7 +14,9 @@ func TestBronzebeakForagersPaysValgavothsWard(t *testing.T) {
 	if got := windowPick(t, ward, nil); !strings.HasSuffix(got, paid) {
 		t.Errorf("chose %q, want the ward paid: the exile answers a 6/6 flier at 15 commander damage", got)
 	}
-	if got := windowPick(t, ward, func(c *Config) { c.WardPaysForEntersExile = false }); strings.HasSuffix(got, paid) {
+	// #10224 (ward_trigger_pick.go): the trigger's own exile row is read as
+	// the bot's removal too, under WardPaysForRemoval, so both are off here.
+	if got := windowPick(t, ward, func(c *Config) { c.WardPaysForEntersExile, c.WardPaysForRemoval = false, false }); strings.HasSuffix(got, paid) {
 		t.Errorf("with the switch off chose %q; the test shows no difference", got)
 	}
 }

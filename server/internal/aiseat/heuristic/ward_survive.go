@@ -92,6 +92,12 @@ func (st *state) myRemovalTargets(id string) bool {
 		if card != nil && card.Purpose.Declares("remove") {
 			return true
 		}
+		// #10224 (ward_trigger_pick.go): a trigger or an activation is
+		// also read by its own row, which a card that declares nothing
+		// carries: Summon: Ixion's chapter I exiles until it leaves.
+		if it.Kind != "spell" && rowRemoves(st.stackAbilityPurpose(it)) {
+			return true
+		}
 	}
 	return false
 }
