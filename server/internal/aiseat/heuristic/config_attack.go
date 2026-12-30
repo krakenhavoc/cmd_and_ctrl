@@ -669,6 +669,13 @@ type AttackConfig struct {
 	// is not scaled. On in DefaultConfig; off in BaselineConfig and the
 	// arena's `heuristic-nothreatdamage`.
 	ThreatWeightedAttacks bool
+	// RunawayLeaderFocus prices an ordinary attack's damage at half of
+	// ThreatWeightedAttacks' price at any opponent but a runaway leader,
+	// one whose Score leads every other seat's by 15 or more
+	// (runaway_leader.go, #9057), so the seats behind it stop trading
+	// damage among themselves. Off in DefaultConfig and BaselineConfig:
+	// an owner decision. `heuristic-with:RunawayLeaderFocus` measures it.
+	RunawayLeaderFocus bool
 	// SpreadAttacks prices an ordinary attack's damage lower at a seat
 	// the other seats have already hit hard this round (attack_spread.go,
 	// #7943, owner decision 2026-12-25): each point of life the seat has
