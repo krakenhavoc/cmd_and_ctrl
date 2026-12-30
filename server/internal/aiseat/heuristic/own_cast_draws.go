@@ -216,6 +216,18 @@ func (st *state) pendingOwnDraws() (draws, growers int) {
 				continue
 			}
 			draws += ownDeclaredDraws(c.Purpose, it.XValue, 0)
+		case "activated":
+			// #10300: an activation's declared draws, and a
+			// "sacrificed_power" row's (Greater Good) by the power of what
+			// its cost sacrificed, which the item carries.
+			_, row := st.stackItemRow(it)
+			if row == nil || row.Purpose == nil {
+				continue
+			}
+			draws += ownDeclaredDraws(row.Purpose, it.XValue, 0)
+			if row.Purpose.DrawsCounted == "sacrificed_power" {
+				draws += max(it.SacrificedPower, 0)
+			}
 		case "triggered":
 			pp := st.stackAbilityPurpose(it)
 			if pp == nil {

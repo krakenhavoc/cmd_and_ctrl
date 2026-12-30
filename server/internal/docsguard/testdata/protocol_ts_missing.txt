@@ -203,6 +203,7 @@ SacrificePayoffView
 SavesView
 SnapshotPayload.annotation
 StackItemView.event_damage
+StackItemView.sacrificed_power
 StandingGrantView
 SweepView.by_vote
 SweepView.keeps_one_of_each_type
