@@ -3892,8 +3892,9 @@ func footprintReveals(steps []FootprintStep) bool {
 			continue
 		}
 		switch s.Kind {
-		case FootprintDamageDrawer, FootprintDrawerLosesLife:
-			// A fixed loss to the player who drew (#8616).
+		case FootprintDamageDrawer, FootprintDrawerLosesLife, FootprintDamageSubjectController:
+			// A fixed loss to the player who drew (#8616), or to the
+			// entering creature's controller (#9992).
 		case FootprintReturnSourceFromGraveyard:
 			// A card from a graveyard, which everyone sees (#8297). What
 			// its entry triggers do is in the steps as folded.
@@ -3965,8 +3966,9 @@ func footprintDecides(steps []FootprintStep) bool {
 			continue
 		}
 		switch s.Kind {
-		case FootprintDamageDrawer, FootprintDrawerLosesLife:
-			// A fixed loss to the player who drew (#8616).
+		case FootprintDamageDrawer, FootprintDrawerLosesLife, FootprintDamageSubjectController:
+			// A fixed loss to the player who drew (#8616), or to the
+			// entering creature's controller (#9992).
 		case FootprintReturnSourceFromGraveyard:
 			// Nothing is picked (#8297): an entry trigger's target is
 			// triggerAccess.entryPick's.
@@ -5276,6 +5278,10 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		a.emit(EventChangeLife)
 	case FootprintLeaverOpponentsDraw, FootprintLeaverOpponentsGainLife:
 		if !g.addLeaverOpponentsStepLocked(a, t, s) {
+			return false
+		}
+	case FootprintDamageSubjectController:
+		if !g.addSubjectControllerDamageLocked(a, t, s) {
 			return false
 		}
 	case FootprintDamagedPlayerMills:
@@ -7760,7 +7766,7 @@ func graveyardMovesSetAside(t TriggeredAbility, emits map[EventKind]bool, entrie
 var playerDamageSteps = map[FootprintKind]bool{
 	FootprintDamageEachOpponent: true, FootprintDamageController: true, FootprintDamageAttackedPlayer: true,
 	FootprintDamageDrawer: true, FootprintDamageCaster: true, FootprintDamageTargetPlayer: true,
-	FootprintEventAttackerDamagesController: true,
+	FootprintEventAttackerDamagesController: true, FootprintDamageSubjectController: true,
 }
 
 // damageWatchSetAside reports whether the trigger row t, which watches

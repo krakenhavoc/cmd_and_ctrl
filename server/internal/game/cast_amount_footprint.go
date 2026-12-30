@@ -286,7 +286,7 @@ func PlainDamageKeywords(keywords []string) bool {
 // (footprintDamageSourceLocked).
 var fixedDamageSteps = map[FootprintKind]bool{
 	FootprintDamageTargetPlayer: true, FootprintDamageEachOpponent: true, FootprintDamageController: true,
-	FootprintDamageDrawer: true, FootprintDamageCaster: true,
+	FootprintDamageDrawer: true, FootprintDamageCaster: true, FootprintDamageSubjectController: true,
 }
 
 // damageSourceSpared reports that a changes id in a way b can't see:
