@@ -176,6 +176,13 @@ type PlanConfig struct {
 	// names, instead of the plain {C} row that nets as much. Off (the
 	// zero value) models the land as its {C} row, as PR 4 shipped.
 	PlanFilterLands bool
+	// PlanFilterFedLikeForLike feeds a filter's generic input (a
+	// Signet's {1}) in the plan's mana model with a unit of a colour the
+	// filter makes, when one ties for the auto-tapper's order, so running
+	// the filter loses no colour (filter_fed_like.go, #10309). Off (the
+	// zero value) the first tied unit feeds it: Izzet Signet ate the only
+	// Plains, and Stroke of Midnight read as uncastable on four mana.
+	PlanFilterFedLikeForLike bool
 	// PlanRestrictedMana counts a mana ability whose mana may be spent
 	// only on some spells (Cavern of Souls' chosen type, Delighted
 	// Halfling's legendary spells) toward the casts its restriction
@@ -387,6 +394,7 @@ func planDefaults(c *PlanConfig) {
 	c.PlanMaxCards = 10
 	c.PlanLandDropsAsRamp = true
 	c.PlanFilterLands = true
+	c.PlanFilterFedLikeForLike = true
 	c.PlanRestrictedMana = true
 	// #6767: Frantic Search's three lands pay for the next spell.
 	c.PlanLandRefunds = true
@@ -479,6 +487,7 @@ func planBaseline(c *PlanConfig) {
 	c.PlanMaxCards = 0
 	c.PlanLandDropsAsRamp = false
 	c.PlanFilterLands = false
+	c.PlanFilterFedLikeForLike = false
 	c.PlanRestrictedMana = false
 	// #4770: trigger mana uncounted.
 	c.PlanTriggerMana = false
