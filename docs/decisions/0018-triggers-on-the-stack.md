@@ -12041,3 +12041,43 @@ their labels kept. A pump that lowers a value still declares nothing.
 - `effects/tests/ex/footprint_conformance_test.go`: `AttackingCreaturesGetUntilEOT:flying`.
 
 **Back-out.** Putting `BoostUntilEOT` back on the two rows brings the prompt back.
+
+## Amendment 2026-12-30 (hundred and sixty-fifth) — Isle of Vesuva's copy and The Golden City of Orazca's combat row (#8089) · Accepted · S75
+
+Two planar rows trig51 saw asking (P2 5151200 T7–T8, P3 5151306 T6) were closures, so any batch that held one asked
+"can't yet compare".
+
+**Isle of Vesuva.** "Whenever a nontoken creature enters, its controller creates a token that's a copy of that
+creature" is `effects.CopyTheEnteredForItsController`, declared as the new `FootprintCreateTokenCopyOfSubject`: one token
+copy of the trigger's subject (the `EventETB` object), read through `addTokenCopyOfLocked` exactly as offspring's copy
+of its source is, so the copy's own enters rows are folded in and the same definitions are refused. It is described
+only while the subject is that object on the battlefield under the item's controller. The token is made for the
+creature's controller, so a creature another player controls, or one already gone (its copy then comes from last-known
+values, CR 608.2h), is refused. A creature copy whose toughness is 0 or less is refused too (CR 704.5f). The subject is
+read, so an item that changes it ties.
+
+**The Golden City of Orazca.** "Create a Treasure token. Then draw a card if you have the city's blessing" ends in a
+declared `If{CondCitysBlessing}` now, not a closure. The condition was already a `FootprintCondition`
+(`FootprintCondCitysBlessing`, Deadeye Brawler's). The check accepts it only once the blessing is held, since the
+blessing is never lost (CR 702.131c). Before then the Treasure, or another item's permanent, can give it (CR
+702.131b), so the batch still asks.
+
+### What still asks
+
+- Isle of Vesuva beside an item that reads the set of creatures its controller controls (Cathars' Crusade's counter on
+  each, which the copy can receive), and any copy made for a player other than the planar controller.
+- The Golden City of Orazca before its controller has the city's blessing.
+- Isle of Vesuva's, Takenuma's, The Golden City of Orazca's, Lorwyn Arena's, Agyrem's and Undercity Reaches's chaos rows,
+  and Lorwyn Arena's clash rows: still closures.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_isle_of_vesuva_8089_test.go`: Elvish Visionary entering under Isle of Vesuva
+  doesn't ask (on develop it asked "can't yet compare Isle of Vesuva's trigger"), with two Visionaries and two draws.
+  Beside Cathars' Crusade it asks for a reason other than "can't yet compare". An opponent's creature entering beside
+  the planar controller's Soul Warden still asks.
+- `effects/tests/to/trigger_independence_golden_city_8089_test.go`: with the blessing held, Golden City's Treasure
+  and draw beside Ongoing Investigation's Clue don't ask (on develop it asked); without the blessing it still asks.
+- `effects/tests/ex/footprint_conformance_test.go`: `CopyTheEnteredForItsController`.
+
+**Back-out.** Putting the closures back on either row brings its prompt back.

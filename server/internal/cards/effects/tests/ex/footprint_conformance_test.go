@@ -841,6 +841,9 @@ var footprintConformanceCases = map[string]conformanceCase{
 	"TheAttackingOpponentGainsLife":     {step: effects.TheAttackingOpponentGainsLife{N: 2}, attackedByOpp: true},
 	"TheAttackingOpponentCreates":       {step: effects.TheAttackingOpponentCreates{Template: effects.GoldToken(), N: 1}, attackedByOpp: true},
 	"TheAttackingOpponentUntapsNonland": {step: effects.TheAttackingOpponentUntapsNonland{}, attackedByOpp: true, setup: conformanceTappedOppArtifact},
+	// #8089: Isle of Vesuva's copy of the entered creature, for its
+	// controller.
+	"CopyTheEnteredForItsController": {step: effects.CopyTheEnteredForItsController{}, subject: true, subjectControlled: true},
 	// #8498: Octomancer's copy of its target, attacking nothing.
 	"CopyTheChosenToken": {step: effects.CopyTheChosenToken{}, target: true},
 	// #9883: Hazel of the Rootbloom's copy, two when the target has the
