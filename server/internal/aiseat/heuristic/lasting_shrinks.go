@@ -57,11 +57,11 @@ func (p *Policy) lastingShrinkValue(st *state, t targetRef, e *protocol.TargetPu
 		// 18010009 put three of Yawgmoth's counters on a creature the
 		// first one killed, sacrificing a creature and paying a life for
 		// each of the two that fizzled.
-		if h, ok := st.stackHarmTo(c, p.cfg.PriceStackRemoval, p.cfg.AbilitiesOnStack); ok && h.shrink > 0 {
+		if h, _ := st.stackHarmTo(c, p.cfg.PriceStackRemoval, p.cfg.AbilitiesOnStack); h.shrink > 0 {
 			after := *c
 			after.Toughness -= h.shrink
 			after.DamageMarked += h.damage
-			if h.exiled || h.removed || shrinkKills(c, &protocol.PumpView{Toughness: -h.shrink}) ||
+			if h.exiled || h.removed || after.Toughness <= 0 ||
 				(after.Toughness <= after.DamageMarked && !hasKeyword(c, "indestructible")) {
 				return 0, true
 			}

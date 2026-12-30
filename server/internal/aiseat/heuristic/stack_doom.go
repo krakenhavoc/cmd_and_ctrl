@@ -188,8 +188,9 @@ func (st *state) stackHarmToBesides(c *protocol.CardView, removals, abilities bo
 			case e.Exiles:
 				h.exiled, found = true, true
 			case lastingShrink(e) != nil:
+				// Summed but not found: only lastingShrinkValue reads it,
+				// so the other readers' answers stay as they were.
 				h.shrink -= lastingShrink(e).Toughness
-				found = true
 			case e.Damage > 0 && !e.DamageIsX:
 				h.damage += st.pickDamageTo(c, e.Damage) // #9175 (doubled_pick.go)
 				if h.source == nil {
