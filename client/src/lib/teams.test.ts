@@ -155,6 +155,10 @@ describe("influenceMark (#8605)", () => {
   it("names who is in a player's range, in seat order", () => {
     expect(inRangeNames(seats, seats[1])).toEqual(["P0", "P2", "P3", "P5"]);
   });
+  it("names them as the board does, by display name (#10242)", () => {
+    const shown = seats.map((s) => (s.seat === 3 ? { ...s, display_name: "Dee" } : s));
+    expect(inRangeNames(shown, shown[1])).toEqual(["P0", "P2", "Dee", "P5"]);
+  });
 });
 
 describe("starMark (#8524, ADR 0252)", () => {
@@ -191,5 +195,10 @@ describe("starMark (#8524, ADR 0252)", () => {
 
   it("names a seat's enemies", () => {
     expect(starEnemyNames(seats, seats[1])).toEqual(["P3", "P4"]);
+  });
+
+  it("names them as the board does, by display name (#10242)", () => {
+    const shown = seats.map((s) => (s.id === "p4" ? { ...s, display_name: "Ed" } : s));
+    expect(starEnemyNames(shown, shown[1])).toEqual(["P3", "Ed"]);
   });
 });
