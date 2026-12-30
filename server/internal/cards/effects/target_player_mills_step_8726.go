@@ -12,7 +12,12 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 type TargetPlayerMillsStep struct{ N int }
 
 func (s TargetPlayerMillsStep) Apply(ctx *Context) error {
-	return TargetPlayerMills(s.N)(ctx.Game, ctx.Item)
+	for _, t := range ctx.LegalTargets() {
+		if t.Kind == game.TargetPlayer {
+			return MillCards{Player: t.ID, N: s.N}.Apply(ctx)
+		}
+	}
+	return nil
 }
 
 // Its footprint is game.FootprintTargetPlayerMills: the chosen player's
