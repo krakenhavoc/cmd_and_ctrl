@@ -204,6 +204,12 @@ type crackMemoState struct {
 	// walkerGuards is the planeswalker guards homeJobs compares
 	// (walker_guard_memo.go).
 	walkerGuards map[tapKeepKey][]float64
+	// unblocked is unblockedPower's answers (unblocked_memo.go).
+	unblocked *unblockedMemo
+	// work, when not nil, counts the estimates made afresh under this
+	// memory: a dry run's meter (equip_dry_run_cap.go, #10267). A memory
+	// made in place of this one keeps counting on it.
+	work *int
 }
 
 // crackMemoInputs is what an answer reads besides its cards.
@@ -243,10 +249,14 @@ func (st *state) crackMemo() *crackMemoState {
 	if want.cards > 0 {
 		want.board = &st.view.Battlefield.Cards[0]
 	}
-	if m := st.crackMemory; m != nil && m.in == want {
+	m := st.crackMemory
+	if m != nil && m.in == want {
 		return m
 	}
 	st.crackMemory = &crackMemoState{in: want, seen: map[string][]crackMemoEntry{}}
+	if m != nil {
+		st.crackMemory.work = m.work
+	}
 	return st.crackMemory
 }
 

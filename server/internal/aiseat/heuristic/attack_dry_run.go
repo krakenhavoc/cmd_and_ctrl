@@ -45,9 +45,19 @@ func (p *Policy) plannedAttack(st *state, view protocol.GameView) map[string]str
 // each, when it is not nil, is called with every pick before it is
 // declared: the scratch policy, its state and the moves it chose from.
 func (p *Policy) dryRunAttack(st *state, view protocol.GameView, spare int, each func(q *Policy, qs *state, moves []legal.Move, ap attackParams)) map[string]string {
+	sent, _, _ := p.dryRunAttackMetered(st, view, spare, each, 0)
+	return sent
+}
+
+// dryRunAttackMetered is dryRunAttack on a meter (#10267,
+// equip_dry_run_cap.go): with budget above nothing, work is the estimates
+// the run's planner made afresh, and a run whose declarations have made
+// more than budget of them stops, cut, with what it had sent so far. The
+// meter only counts: a run that is not cut is dryRunAttack's.
+func (p *Policy) dryRunAttackMetered(st *state, view protocol.GameView, spare int, each func(q *Policy, qs *state, moves []legal.Move, ap attackParams), budget int) (sent map[string]string, work int, cut bool) {
 	me, err := uuid.Parse(st.me)
 	if err != nil || len(st.opps) == 0 {
-		return nil
+		return nil, 0, false
 	}
 	q := &Policy{cfg: p.cfg, agg: p.agg}
 	if p.agg.avoid != nil {
@@ -60,7 +70,7 @@ func (p *Policy) dryRunAttack(st *state, view protocol.GameView, spare int, each
 	v.Battlefield.Cards = append([]protocol.CardView(nil), view.Battlefield.Cards...)
 	v.Turn.Step = "declare_attackers"
 	v.Turn.AttackTargets = nil
-	sent := map[string]string{}
+	sent = map[string]string{}
 	for range dryRunMaxAttackers {
 		moves := []legal.Move{{Type: legal.TypePassPriority, Player: me, Kind: legal.KindPass, Label: "Pass"}}
 		for i := range v.Battlefield.Cards {
@@ -94,10 +104,18 @@ func (p *Policy) dryRunAttack(st *state, view protocol.GameView, spare int, each
 			break
 		}
 		qs := q.newState(aiseat.Input{View: v, Seat: me, Moves: moves})
+		if budget > 0 {
+			if m := qs.crackMemo(); m != nil {
+				m.work = &work
+			}
+		}
 		// #7538: the savers stay home here too (attack_keeps_savers.go).
 		km, back := q.keepSaversHome(qs, moves)
 		d, ok := q.decideAttack(qs, km)
 		d = back(d)
+		if budget > 0 && work > budget {
+			return sent, work, true
+		}
 		if !ok || d.Index <= 0 || d.Index >= len(moves) || moves[d.Index].Kind != legal.KindAttack {
 			break
 		}
@@ -118,7 +136,7 @@ func (p *Policy) dryRunAttack(st *state, view protocol.GameView, spare int, each
 		}
 		sent[ap.Attacker] = ap.Target
 	}
-	return sent
+	return sent, work, false
 }
 
 // barredFrom reports whether c may not attack seat (its
