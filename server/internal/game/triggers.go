@@ -147,12 +147,19 @@ type EntryWatch struct {
 	// Opponent: only a permanent entering under an opponent of the row's
 	// controller (CR 102.3; the Conqueror's "an opponent controls").
 	Opponent bool
+	// FaceDown: only a permanent that enters face down ("whenever a
+	// face-down creature you control enters", Trail of Mystery and Kadena,
+	// Slinking Sorcerer). A token a batch creates enters face up: no token
+	// step creates one face down, and only a manifest, a cloak or a
+	// "return it face down" step puts a face-down permanent, the 2/2 of CR
+	// 708.2a, onto the battlefield.
+	FaceDown bool
 }
 
 // Declared reports whether the row declares any entry filter.
 func (w EntryWatch) Declared() bool {
 	return w.Land || w.YourControl || len(w.Subtypes) > 0 || w.Creature || w.Nontoken || w.MinPower > 0 || w.Tapped || w.Keyword != "" || w.Artifact || w.MinManaValue > 0 || w.Enchantment ||
-		w.Untapped || w.Opponent
+		w.Untapped || w.Opponent || w.FaceDown
 }
 
 // LifeWatch declares what a row that watches life totals changing sees,

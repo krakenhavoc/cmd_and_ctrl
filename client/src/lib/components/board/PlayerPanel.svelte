@@ -40,6 +40,7 @@
     isTeammate,
     lifeOnTeamPlate,
     onViewersTeam,
+    starEnemies,
     starEnemyNames,
     starMark,
   } from "../../teams";
@@ -1322,6 +1323,7 @@
       damageMark={commanderDamageBadges(seat, view)}
       star={starMark(view.seats, viewerID, seat)}
       starEnemies={starEnemyNames(view.seats, seat)}
+      ownStarEnemies={seat.id === viewerID ? starEnemies(view.seats, seat) : []}
       myTeam={onViewersTeam(view.seats, viewerID, seat)}
       sharedLife={lifeOnTeamPlate(view.seats, view.teams, viewerID, seat)}
       seated={!header}
