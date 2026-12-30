@@ -819,6 +819,10 @@ var footprintConformanceCases = map[string]conformanceCase{
 	"TheAttackingOpponentUntapsNonland": {step: effects.TheAttackingOpponentUntapsNonland{}, attackedByOpp: true, setup: conformanceTappedOppArtifact},
 	// #8498: Octomancer's copy of its target, attacking nothing.
 	"CopyTheChosenToken": {step: effects.CopyTheChosenToken{}, target: true},
+	// #9883: Hazel of the Rootbloom's copy, two when the target has the
+	// subtype (the probe's target is a "Creature — Test").
+	"CopyTheChosenTokenTwiceIf":         {step: effects.CopyTheChosenTokenTwiceIf{Subtype: "Squirrel"}, target: true},
+	"CopyTheChosenTokenTwiceIf:doubled": {step: effects.CopyTheChosenTokenTwiceIf{Subtype: "Test"}, target: true},
 	"CreateTokenAdvanced:tapped": {
 		step: effects.CreateTokenAdvanced{Spec: effects.Token(effects.TreasureToken()).EntersTapped(), N: 2},
 	},
