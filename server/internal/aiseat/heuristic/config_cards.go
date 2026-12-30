@@ -286,6 +286,16 @@ type CardFlowConfig struct {
 	// the arena's `heuristic-drawspastnextturn`) such a draw is priced at
 	// nothing for the cards under the floor, as before.
 	DrawsKeepNextTurn bool
+	// SacrificeDrawsReadLibrary counts the draws the bot's own
+	// "whenever you sacrifice a permanent, draw" rows (Fires
+	// `you_sacrifice`: Korvold, Fae-Cursed King) take for each permanent a
+	// move sacrifices: a cost, a casualty, a "sacrifice another?" answer and
+	// the Treasures its payment cracks (sacrifice_draws.go, #10253). A move
+	// whose sacrifices draw past the library is refused, as a declared draw
+	// past it is. Needs PriceLibraryClock. Off (the baseline and the arena's
+	// `heuristic-without:SacrificeDrawsReadLibrary`) a sacrifice is priced
+	// as if the library were deep, as before.
+	SacrificeDrawsReadLibrary bool
 	// LibraryFloorGatesLands refuses a land drop whose own declared
 	// landfall rows (Zimone's manifest dread) and a land search whose lands
 	// and landfall take the bot's library under the library clock's floor
@@ -702,6 +712,8 @@ func cardFlowDefaults(c *CardFlowConfig) {
 	c.PriceDrawEngines = true
 	// #6790: the library is a clock.
 	c.PriceLibraryClock = true
+	// #10253: Korvold's draws for the bot's own sacrifices.
+	c.SacrificeDrawsReadLibrary = true
 	c.DrawsKeepNextTurn = true
 	// #8237: and a land drop or search under its floor.
 	c.LibraryFloorGatesLands = true
@@ -875,6 +887,7 @@ func cardFlowBaseline(c *CardFlowConfig) {
 	c.PriceSharedDrawCasts = false
 	c.PriceDrawEngines = false
 	c.PriceLibraryClock = false
+	c.SacrificeDrawsReadLibrary = false
 	c.DrawsKeepNextTurn = false
 	c.LibraryFloorGatesLands = false
 	c.PriceTargetDrawsX = false
