@@ -351,6 +351,14 @@ type ManaConfig struct {
 	// it (seed 14711201). On in DefaultConfig; off in BaselineConfig and
 	// `heuristic-without:KeepCountsFilters`.
 	KeepCountsFilters bool
+	// KeepHeldAltCost has a mana keep (keep_mana.go) reserve a held card
+	// at an alternative mana cost when the cast being paid cannot spare
+	// its printed one (keep_mana_alt.go, #10278): beside Olivia's six,
+	// Baleful Mastery's {3}{B} reserved nothing, so a Plains and a
+	// Mountain were locked and its {1}{B} was stranded (seed 15250802).
+	// On in DefaultConfig; off in BaselineConfig and
+	// `heuristic-without:KeepHeldAltCost`.
+	KeepHeldAltCost bool
 	// DropOpaqueRiderMana reads a mana row of the bot's own that the
 	// auto-tapper never plans (`auto_tap_skips`) as one that adds no mana
 	// (opaque_rider_mana.go, #8121). Off, the arena's
@@ -759,6 +767,8 @@ func manaDefaults(c *ManaConfig) {
 	c.KeepReserveNoSpill = true
 	// #9941: a reserve counts a Signet beside the source that feeds it.
 	c.KeepCountsFilters = true
+	// #10278: a held card's alternative mana cost is kept when the printed one can't be.
+	c.KeepHeldAltCost = true
 	// #8121: a row auto-pay never plans is no mana.
 	c.DropOpaqueRiderMana = true
 	// #8513: the worthier held instant of one cost is kept first.
@@ -896,6 +906,7 @@ func manaBaseline(c *ManaConfig) {
 	c.ReserveTakesCreature = false
 	c.KeepReserveNoSpill = false
 	c.KeepCountsFilters = false
+	c.KeepHeldAltCost = false
 	c.DropOpaqueRiderMana = false
 	c.KeepHeldByWorth = false
 	c.RockTieColours = false
