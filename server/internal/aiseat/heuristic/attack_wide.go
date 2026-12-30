@@ -175,6 +175,9 @@ func (p *Policy) wideValueNow(st *state, def *SeatEval, fixed, members []*protoc
 		gain                            float64
 	}
 	blocks := make([]wideBlock, 0, len(blockers)*len(swing))
+	// #10297 (equip_dry_run_cap.go): one swing priced counts on a dry run's
+	// meter, at its blockers times its attackers.
+	st.crackMemory.tick(swing, blockers)
 	for _, b := range blockers {
 		for j, a := range swing {
 			var w wideBlock
