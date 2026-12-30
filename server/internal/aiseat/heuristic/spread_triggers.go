@@ -40,6 +40,12 @@ import (
 //
 // Damage, a pump and a change until end of turn still stack, and a pick of
 // a player is never dropped.
+//
+// #10230: a card in a graveyard that an item of the bot's own already
+// targets is dropped too, whether the pick helps or harms it: the first
+// resolution takes the card out of the graveyard, so a repeat is
+// countered (CR 608.2b). The next trigger takes another card, or none
+// when it may ("up to one"), and keeps the rest of its effect.
 
 // repeatedPickPrice is what each dropped repeat costs the answer: below
 // any fresh pick, so an answer that repeats is taken only when nothing
@@ -48,19 +54,20 @@ const repeatedPickPrice = -0.5
 
 // dropOwnRepeatedPicks is targets without the card picks an item of the
 // bot's own already takes, and how many it dropped. Zero when the Config
-// is off, the prompt is not the bot's own pick, or its clause helps what
-// it picks.
+// is off or the prompt is not the bot's own pick. A pick whose clause
+// helps what it picks drops only a graveyard card (#10230).
 func (p *Policy) dropOwnRepeatedPicks(st *state, ch *protocol.PendingChoiceView, targets []targetRef) ([]targetRef, int) {
-	if !p.cfg.SpreadTriggerPicks || ch == nil || ch.PickTarget == nil || ch.PickTarget.Beneficial || len(targets) == 0 {
+	if !p.cfg.SpreadTriggerPicks || ch == nil || ch.PickTarget == nil || len(targets) == 0 {
 		return targets, 0
 	}
 	if ch.PickTarget.ChosenFor != "" && ch.PickTarget.ChosenFor != st.me {
 		return targets, 0
 	}
+	beneficial := ch.PickTarget.Beneficial
 	var rest []targetRef
 	n := 0
 	for _, t := range targets {
-		if t.Kind == "card" && st.ownItemTakes(t.ID) {
+		if t.Kind == "card" && ((!beneficial && st.ownItemTakes(t.ID)) || st.ownItemTakesFromGraveyard(t.ID)) {
 			n++
 			continue
 		}
@@ -88,6 +95,34 @@ func (st *state) ownItemTakes(id string) bool {
 			}
 			for _, ref := range it.Targets {
 				if ref.ID == id && restackPick(st.ownItemEntry(it, ref)) {
+					return true
+				}
+			}
+		}
+	}
+	return false
+}
+
+// ownItemTakesFromGraveyard reports whether an item the bot controls, on
+// the stack or announced in the pending batch, already targets the card
+// id in a graveyard (#10230). Whatever that item does to the card, a
+// return, a reanimation or an exile, moves it out of the graveyard when
+// it resolves, so a second pick of it has no legal target left and its
+// item is countered by game rules (CR 608.2b), everything else it does
+// with it: three Spawnbed Protector triggers at one Hideous Taskmaster
+// returned it once and lost four Eldrazi Scions (seed 17710003, T11).
+func (st *state) ownItemTakesFromGraveyard(id string) bool {
+	if st.graveyard[id] == nil {
+		return false
+	}
+	for _, items := range [][]protocol.StackItemView{st.view.StackItems, st.view.PendingTriggers} {
+		for i := range items {
+			it := &items[i]
+			if it.Controller != st.me {
+				continue
+			}
+			for _, ref := range it.Targets {
+				if ref.ID == id {
 					return true
 				}
 			}
