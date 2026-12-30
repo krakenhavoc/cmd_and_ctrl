@@ -97,7 +97,8 @@ var chandraTorchTwoToEachOpponent = game.RegisterCastFollowUp("chandra-torch-of-
 	func(g *game.Game, f game.CastFollowUp) error {
 		var opponents []uuid.UUID
 		for _, p := range g.Seats {
-			if p == nil || p.Eliminated || p.ID == f.Player {
+			// #10276: CR 102.3's opponent, so a teammate is spared.
+			if p == nil || p.Eliminated || !g.IsOpponent(f.Player, p.ID) {
 				continue
 			}
 			opponents = append(opponents, p.ID)
