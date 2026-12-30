@@ -135,12 +135,17 @@ func planKeepCasts(t *testing.T, cfg heuristic.Config) []aiseat.DecisionEvent {
 // first cast, Kinjalli's Sunwing, is re-paid with the decision's
 // KeepPrices (#8821), so its locks are chosen again after the decision;
 // the log read them off the move list, from before the re-pay.
+// Config.ReserveKeepsHeldCard (#9978, #10000) is off: with it the mana
+// keep already locks sources that pay Wayta, so nothing is re-paid and
+// the board would not exercise the log.
 func TestTheDecisionLogKeepsTheLocksOfARepaidCast(t *testing.T) {
 	type params struct {
 		Locked []string `json:"locked_sources"`
 	}
 	repaid := false
-	for _, e := range planKeepCasts(t, heuristic.DefaultConfig()) {
+	cfg := heuristic.DefaultConfig()
+	cfg.ReserveKeepsHeldCard = false
+	for _, e := range planKeepCasts(t, cfg) {
 		listed := e.Input.Moves[e.Index].Params
 		rec := decisionlog.FromEvent(e, decisionlog.ModeAll)
 		if bytes.Equal(listed, e.Params) {
