@@ -380,6 +380,15 @@ var footprintConformanceCases = map[string]conformanceCase{
 			effectstest.B21Push(g, me.ID, "Conformance Bear A", "Creature — Bear", "", 2, 2)
 			effectstest.B21Push(g, g.Seats[1].ID, "Conformance Bear B", "Creature — Bear", "", 2, 2)
 		}},
+	// #8852: Riot Ringleader's "Human creatures you control get +1/+0",
+	// here the source's own type: the source and the controller's other
+	// Test grow, and neither the controller's Bear nor an opponent's Test.
+	"PumpEachCreatureYouControl:subtype": {step: effects.PumpEachCreatureYouControl{Subtype: "Test", Power: 1, Label: "probe pump"}, pumpsOwn: true,
+		board: func(g *game.Game, me *game.Player) {
+			effectstest.B21Push(g, me.ID, "Conformance Test A", "Creature — Test", "", 2, 2)
+			effectstest.B21Push(g, me.ID, "Conformance Bear", "Creature — Bear", "", 2, 2)
+			effectstest.B21Push(g, g.Seats[1].ID, "Conformance Test B", "Creature — Test", "", 2, 2)
+		}},
 	// #8746: Asmoranomardicadaistinaculdacar's Kitchen's chaos sacrifice,
 	// the first permanent offered taken: one card drawn, one life lost.
 	"SacrificeAnyArtifactsOrCreaturesDrawAndLose": {step: effects.SacrificeAnyArtifactsOrCreaturesDrawAndLose{Question: "probe sacrifice"},
@@ -391,6 +400,20 @@ var footprintConformanceCases = map[string]conformanceCase{
 		}},
 	// #8508: Demolisher Spawn's "other attacking creatures get +4/+4".
 	"OtherAttackersGetUntilEOT": {step: effects.OtherAttackersGetUntilEOT{Power: 4, Toughness: 4, Label: "probe pump"}, pumpsOther: true,
+		board: func(g *game.Game, _ *game.Player) {
+			id := effectstest.B21Push(g, g.Seats[1].ID, "Conformance Attacker", "Creature — Bear", "", 2, 2)
+			g.WithWriteLock(func() {
+				for i := range g.Battlefield.Cards {
+					if c := &g.Battlefield.Cards[i]; c.InstanceID == id {
+						c.AttackingTarget = g.Seats[0].ID
+					}
+				}
+			})
+		}},
+	// #8852: Iroh, Firebending Instructor's "attacking creatures get
+	// +1/+1": the one attacker grows, whoever controls it, and the source,
+	// which isn't attacking here, doesn't.
+	"AttackingCreaturesGetUntilEOT": {step: effects.AttackingCreaturesGetUntilEOT{Power: 1, Toughness: 1, Label: "probe pump"}, pumpsOther: true,
 		board: func(g *game.Game, _ *game.Player) {
 			id := effectstest.B21Push(g, g.Seats[1].ID, "Conformance Attacker", "Creature — Bear", "", 2, 2)
 			g.WithWriteLock(func() {

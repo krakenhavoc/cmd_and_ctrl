@@ -143,7 +143,7 @@ func (g *Game) hiddenCardReactsFromGraveyardLocked(you uuid.UUID) bool {
 //
 // Caller must hold g.mu.
 func (g *Game) addPumpOtherAttackersLocked(a *triggerAccess, t *StackItem) bool {
-	return g.addAttackerSetReadLocked(a, t, true)
+	return g.addAttackerSetPumpLocked(a, t, true)
 }
 
 // addAttackerSetReadLocked adds the read of the whole set of attacking
@@ -159,12 +159,33 @@ func (g *Game) addPumpOtherAttackersLocked(a *triggerAccess, t *StackItem) bool 
 //
 // Caller must hold g.mu.
 func (g *Game) addAttackerSetReadLocked(a *triggerAccess, t *StackItem, pump bool) bool {
+	if pump {
+		return g.addAttackerSetPumpLocked(a, t, true)
+	}
+	return g.attackerSetLocked(a, t, false, false)
+}
+
+// addAttackerSetPumpLocked is addAttackerSetReadLocked with each attacking
+// creature pumped: all but the item's source with others
+// (FootprintPumpOtherAttackers), the source too without
+// (FootprintPumpEachCreature with Attacking, #8852).
+//
+// Caller must hold g.mu.
+func (g *Game) addAttackerSetPumpLocked(a *triggerAccess, t *StackItem, others bool) bool {
+	return g.attackerSetLocked(a, t, true, others)
+}
+
+// attackerSetLocked is the shared read of addAttackerSetReadLocked and
+// addAttackerSetPumpLocked.
+//
+// Caller must hold g.mu.
+func (g *Game) attackerSetLocked(a *triggerAccess, t *StackItem, pump, others bool) bool {
 	if g.Battlefield == nil {
 		return false
 	}
 	for i := range g.Battlefield.Cards {
 		c := &g.Battlefield.Cards[i]
-		if c.AttackingTarget == uuid.Nil || (pump && c.InstanceID == t.SourceCardID) {
+		if c.AttackingTarget == uuid.Nil || (others && c.InstanceID == t.SourceCardID) {
 			continue
 		}
 		a.reads[c.InstanceID] = true

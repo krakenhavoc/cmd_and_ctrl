@@ -11175,3 +11175,51 @@ An entry that may be an artifact under the reader's controller (a Treasure, a Cl
   on the board.
 
 **Back-out.** Putting the closure back on Pyreswipe Hawk brings the prompts back.
+
+## Amendment 2026-12-30 (hundred and forty-second) — a team pump narrowed to a subtype or to the attackers (#8852) · Accepted · S75
+
+#8852's group 2 were triggered team pumps written as `Do(BoostUntilEOT{Match: …})` over a narrower set than "creatures you
+control": Riot Ringleader's and Goblin General's subtype, Flowerfoot Swordmaster's Mice, and the attackers of Iroh,
+Firebending Instructor, Pianna, Nomad Captain and General Thunderbolt Ross. They declared nothing, so each asked "The game
+can't yet compare X's trigger with the others" beside every trigger in its batch: Riot Ringleader beside Goblin General,
+Iroh beside Pianna.
+
+`FootprintPumpEachCreature` (the hundred and tenth amendment) now reads two existing `FootprintStep` fields:
+
+- **`Subtype`** ("Human creatures you control get +1/+0"). Every creature the controller controls is still declared read
+  and pumped, which can only ask more. What changes is the set that can grow: an item that puts a creature onto the
+  battlefield under that player joins it only if the creature may have the subtype (`subtypeReads`, as for
+  `FootprintCounterOnEachSubtype`, #8298), read through the source's text as it is now. An entry the footprint doesn't
+  type, or one while a static could change types, may have it.
+- **`Attacking`** ("attacking creatures get +1/+1"). The set is every attacking creature, whoever controls it (a
+  teammate's attackers too in Two-Headed Giant's combined attack, CR 805.10b), the source included: `addAttackerSetReadLocked`'s read
+  (`allAttackersRead`, every player still in the game, whether each is a creature through the layers), each attacker
+  pumped. **Why the set can't grow, except by a token created attacking:** a permanent put onto the battlefield isn't
+  attacking unless the effect that puts it there says so (CR 506.3), so only an item that creates a token attacking
+  (Satya's copy, Soaring Lightbringer's Glimmer) adds one, and `allAttackersRead` already conflicts with it. An attacker
+  that leaves, or stops being a creature, is an object tie on a creature already read. The two narrowings aren't
+  combined: a step with both declares nothing.
+
+A negative value still declares nothing, as for every pump step: it can kill. `effects.PumpEachCreatureYouControl` takes
+`Subtype`; `effects.AttackingCreaturesGetUntilEOT` is the attackers' pump with the source (`OtherAttackersGetUntilEOT`,
+#8508, leaves it out).
+
+### What still asks, on purpose
+
+- **Kangee, Sky Warden** ("attacking creatures with flying", "blocking creatures with flying") and **Telim'Tor**
+  ("attacking creatures with flanking"). Their set is narrowed by a keyword, and the keyword-grant class
+  (`keywordTieSteps`, `keywordBlindSteps`) reads `FootprintPumpEachCreature` as a step that reads no keyword. Beside a
+  grant of flying the order can show, so these stay closures until the step declares a keyword read.
+- Negative pumps (Havoc Demon, Elvish Dreadlord and the rest), as before.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_narrow_team_pump_8852_test.go`: the six rows declare the step, and Hero of the
+  Pride's heroic beside Monastery Swiftspear's prowess (group 1) doesn't ask. Riot Ringleader
+  beside Goblin General and Iroh beside Pianna don't ask (on develop both asked "can't yet compare"), and each creature
+  ends at the right power. Riot Ringleader beside Soaring Lightbringer's attacking Glimmer doesn't ask; Iroh beside it
+  still asks, and both still ask beside Satya's attacking copy of a Human.
+- `effects/tests/ex/footprint_conformance_test.go`: `PumpEachCreatureYouControl:subtype` and
+  `AttackingCreaturesGetUntilEOT`.
+
+**Back-out.** Putting the `BoostUntilEOT` back on the six rows brings the prompts back.

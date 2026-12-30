@@ -22,10 +22,29 @@ const FootprintPumpEachCreature FootprintKind = "pump_each_creature"
 
 // addPumpEachCreatureLocked adds a FootprintPumpEachCreature step.
 //
+// Two narrowings (#8852). With Subtype ("Human creatures you control get
+// +1/+0", Riot Ringleader), every creature the controller controls is
+// still declared read and pumped, which can only ask more, but the set
+// that can grow is the creatures of that subtype: another item that puts
+// a creature onto the battlefield joins it only if it may have the
+// subtype (subtypeReads, as for FootprintCounterOnEachSubtype). With
+// Attacking ("attacking creatures get +1/+1", Iroh, Firebending
+// Instructor), the set is every attacking creature, whoever controls it
+// (a teammate's too in Two-Headed Giant), the item's source included: the
+// read is addAttackerSetReadLocked's, and a permanent put onto the
+// battlefield isn't attacking (CR 506.3), so only a token created
+// attacking joins it.
+//
 // Caller must hold g.mu.
-func (g *Game) addPumpEachCreatureLocked(a *triggerAccess, t *StackItem) bool {
+func (g *Game) addPumpEachCreatureLocked(a *triggerAccess, t *StackItem, s FootprintStep) bool {
 	if g.Battlefield == nil {
 		return false
+	}
+	if s.Attacking {
+		if s.Subtype != "" {
+			return false
+		}
+		return g.addAttackerSetPumpLocked(a, t, false)
 	}
 	you := t.Controller
 	for i := range g.Battlefield.Cards {
@@ -40,6 +59,10 @@ func (g *Game) addPumpEachCreatureLocked(a *triggerAccess, t *StackItem) bool {
 	// the layers; so is the set.
 	a.traitReads = true
 	a.boardReads = a.boardReads || g.boardChangesCreatureOrControlLocked()
+	if s.Subtype != "" {
+		a.subtypeReads = append(a.subtypeReads, g.TextReaderForEffect(t).TextSubtype(s.Subtype))
+		return true
+	}
 	a.creatureSetReads = true
 	return true
 }
