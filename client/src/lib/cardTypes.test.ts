@@ -129,10 +129,37 @@ describe("seatPlacements at a team table", () => {
     // Seat 2 sits beside seat 1, not seat 0.
     const p2 = ids(seatPlacements(seats, "p2"));
     expect([p2.next, p2.across]).toEqual(["p1", "p0"]);
-    expect([p2.across_next, p2.far, p2.far_next]).toEqual(["p3", "p4", "p5"]);
+    // #10192: seat 3, beside you, is drawn above you, and seat 5 above
+    // seat 0, whom it sits beside.
+    expect([p2.across_next, p2.far, p2.far_next]).toEqual(["p5", "p4", "p3"]);
     const p4 = ids(seatPlacements(seats, "p4"));
     expect([p4.next, p4.across]).toEqual(["p5", "p3"]);
-    expect([p4.across_next, p4.far, p4.far_next]).toEqual(["p0", "p1", "p2"]);
+    expect([p4.across_next, p4.far, p4.far_next]).toEqual(["p2", "p0", "p1"]);
+  });
+  // #10192 (CR 809.3c): at an Emperor table a general may attack only the
+  // opponent beside them, so that opponent is drawn in the column above
+  // them, whichever seat you watch from.
+  it("draws each Emperor general's attack neighbour above them, from every seat", () => {
+    const emperor = teamed(6, 3).map((s, i) => ({
+      ...s,
+      emperor: i % 3 === 1,
+      range_of_influence: i % 3 === 1 ? 2 : 1,
+      // The cross-team neighbours: seats 2 and 3, and seats 5 and 0.
+      attack_neighbours: (
+        { 0: ["p5"], 2: ["p3"], 3: ["p2"], 5: ["p0"] } as Record<number, string[]>
+      )[i],
+    }));
+    const above = { across: "across_next", next: "far", self: "far_next" } as const;
+    for (const viewer of emperor) {
+      const p = seatPlacements(emperor, viewer.id);
+      const shown = Object.values(p).filter((s) => s !== null);
+      expect(shown).toHaveLength(6);
+      for (const bottom of ["across", "next", "self"] as const) {
+        const seat = p[bottom]!;
+        expect(seat.team).toBe(viewer.team);
+        for (const id of seat.attack_neighbours ?? []) expect(p[above[bottom]]?.id).toBe(id);
+      }
+    }
   });
   it("tells a team table apart", () => {
     expect(isTeamTable(teamed(4, 2), "p0")).toBe(true);

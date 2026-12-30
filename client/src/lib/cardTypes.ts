@@ -151,8 +151,10 @@ export function seatPlacements(seats: PlayerView[], viewerID: string | null): Se
     // #9950: a team sits together (CR 810.3, 809.1). At a team table the
     // viewer's teammates take the bottom-row slots beside them (next,
     // then across at six seats), the nearest first, and the opposing
-    // team the top row in turn order. Board.svelte seats a team table on
-    // the quadrant templates whatever the layout setting says.
+    // team the top row in turn order, except that at six seats each of
+    // the viewer's team faces the opponent beside them (faceNeighbours).
+    // Board.svelte seats a team table on the quadrant templates whatever
+    // the layout setting says.
     const others = me.team
       ? [
           ...rotation
@@ -170,6 +172,7 @@ export function seatPlacements(seats: PlayerView[], viewerID: string | null): Se
     others.slice(0, spots.length).forEach((s, i) => {
       out[spots[i]] = s;
     });
+    if (me.team && others.length === 5) faceNeighbours(seats, out);
     return out;
   }
   const fallback: SeatPosition[] = ["self", ...OPPONENT_POSITIONS];
@@ -177,6 +180,42 @@ export function seatPlacements(seats: PlayerView[], viewerID: string | null): Se
     out[fallback[i]] = s;
   });
   return out;
+}
+
+// The six-seat grid's columns: each bottom-row slot and the top-row slot
+// drawn above it (Board.svelte, data-opp-count="5").
+const SIX_SEAT_COLUMNS: readonly (readonly [SeatPosition, SeatPosition])[] = [
+  ["across", "across_next"],
+  ["next", "far"],
+  ["self", "far_next"],
+];
+
+// faceNeighbours reorders the opposing team in the top row of a six-seat
+// team table (Emperor, #10192) so each player of the viewer's team has
+// the opponent who sits next to them round the table, the one a general
+// may attack (CR 809.3c), drawn in the column above them. The rest of the
+// opposing team fills the columns left over in turn order. Seen from a
+// general the screen then runs round the table in seat order.
+function faceNeighbours(seats: PlayerView[], out: SeatPlacements): void {
+  const n = seats.length;
+  const opponents = SIX_SEAT_COLUMNS.map(([, top]) => out[top]).filter(
+    (s): s is PlayerView => s !== null,
+  );
+  const left = [...opponents];
+  const tops: (PlayerView | null)[] = SIX_SEAT_COLUMNS.map(([bottom]) => {
+    const b = out[bottom];
+    if (!b) return null;
+    const i = seats.indexOf(b);
+    const beside = left.find((o) => {
+      const j = seats.indexOf(o);
+      return (j - i + n) % n === 1 || (i - j + n) % n === 1;
+    });
+    if (beside) left.splice(left.indexOf(beside), 1);
+    return beside ?? null;
+  });
+  SIX_SEAT_COLUMNS.forEach(([, top], c) => {
+    out[top] = tops[c] ?? left.shift() ?? null;
+  });
 }
 
 // seatDistance is how many seats apart two players sit round the table,
