@@ -1037,6 +1037,11 @@ type PendingChoiceView struct {
 	// when none is declared.
 	AcceptTaps    string `json:"accept_taps,omitempty"`
 	DeclineTokens int    `json:"decline_tokens,omitempty"`
+	// AcceptCounters is how many +1/+1 counters a "yes" puts on the
+	// prompt's source, on a "counters, or else tokens" confirm (#10185:
+	// fabricate, whose DeclineTokens is the Servos). A hint: a bot weighs
+	// one against the other. Absent when none is declared.
+	AcceptCounters int `json:"accept_counters,omitempty"`
 	// AcceptSacrifices are the chooser's own permanents that could pay a
 	// "yes" that sacrifices AcceptSacrificeCount of them, on a sacrifice
 	// ward's "sacrifice …, or it is countered" (#9827: Ulamog's
@@ -13506,6 +13511,8 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 				v.AcceptTaps = c.AcceptTaps.String()
 			}
 			v.DeclineTokens = c.DeclineTokens
+			// #10185: and a fabricate the counters its "yes" puts.
+			v.AcceptCounters = c.AcceptCounters
 			// #9827: and a sacrifice ward what could pay it.
 			for _, id := range c.AcceptSacrifices {
 				v.AcceptSacrifices = append(v.AcceptSacrifices, id.String())

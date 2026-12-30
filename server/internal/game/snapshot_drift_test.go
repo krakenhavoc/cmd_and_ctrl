@@ -1607,6 +1607,7 @@ var pendingChoiceFields = plan(
 	"AcceptMills", carried, "",
 	"AcceptTaps", carried, "",
 	"DeclineTokens", carried, "",
+	"AcceptCounters", carried, "",
 	"AcceptSacrifices", carried, "",
 	"AcceptSacrificeCount", carried, "",
 	"AcceptExilesHand", carried, "",
