@@ -281,6 +281,13 @@ export interface TeamPlate {
   // undefined at an Emperor table, whose players keep their own (CR 809.4).
   life?: number;
   poison?: number;
+  // At an Emperor table, the team's emperor and their own life: the team
+  // loses when its emperor does (CR 809.5b), so that is the number that
+  // decides the game (#10198).
+  emperor?: { name: string; life: number };
+  // At an Emperor table, the generals who are out, in seat order, faded on
+  // the plate while their emperor plays on.
+  generalsOut?: string[];
   lost: boolean;
   // The team whose shared turn it is (CR 805.4a).
   active: boolean;
@@ -290,7 +297,8 @@ export interface TeamPlate {
  * teamPlates is the board's team plates, the viewer's team first; empty
  * for a spectator and at a table without teams. A Two-Headed Giant
  * table's totals come from GameView.teams; an Emperor table, which sends
- * none, gets a plate per team from PlayerView.team, without totals.
+ * none, gets a plate per team from PlayerView.team, without shared totals
+ * but with its emperor's life and the generals who are out (#10198).
  */
 export function teamPlates(
   seats: readonly PlayerView[],
@@ -306,6 +314,8 @@ export function teamPlates(
     .map((team): TeamPlate => {
       const members = seats.filter((s) => s.team === team).sort((a, b) => a.seat - b.seat);
       const t = shared.get(team);
+      const emperor = members.find((s) => s.emperor);
+      const nameOf = (s: PlayerView) => s.display_name ?? s.name;
       return {
         team,
         mine: team === me.team,
@@ -313,9 +323,16 @@ export function teamPlates(
           team,
           members.some((s) => !!s.range_of_influence),
         ),
-        names: members.map((s) => s.display_name ?? s.name),
+        names: members.map(nameOf),
         ...(t ? { life: t.life, poison: t.poison ?? 0 } : {}),
-        lost: t ? t.lost === true : members.every((s) => s.eliminated),
+        ...(emperor
+          ? {
+              emperor: { name: nameOf(emperor), life: emperor.life },
+              generalsOut: members.filter((s) => !s.emperor && s.eliminated).map(nameOf),
+            }
+          : {}),
+        // An Emperor team loses when its emperor does (CR 809.5b).
+        lost: t ? t.lost === true : !!emperor?.eliminated || members.every((s) => s.eliminated),
         active: activeTeam !== undefined && team === activeTeam,
       };
     })

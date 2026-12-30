@@ -140,3 +140,63 @@ describe("TeamPlate", () => {
     expect(r.container.querySelector("[data-life-change]")?.textContent).toBe("−5");
   });
 });
+
+// #10198: an Emperor team loses when its emperor does (CR 809.5b), so its
+// plate names the emperor and says their life, and fades a general who is
+// out.
+describe("an Emperor team's plate", () => {
+  const emperorTable = (over: Partial<Record<number, Partial<PlayerView>>> = {}) =>
+    [0, 1, 2, 3, 4, 5].map(
+      (i) =>
+        ({
+          id: `p${i}`,
+          name: ["Al", "Bo", "Cy", "Di", "Ed", "Fa"][i],
+          seat: i,
+          team: i < 3 ? 1 : 2,
+          emperor: i % 3 === 1,
+          range_of_influence: i % 3 === 1 ? 2 : 1,
+          life: 40 - i,
+          ...over[i],
+        }) as PlayerView,
+    );
+
+  it("names each team's emperor and their life", () => {
+    const plates = teamPlates(emperorTable(), undefined, "p0", undefined);
+    expect(plates.map((p) => [p.team, p.emperor, p.generalsOut, p.lost])).toEqual([
+      [1, { name: "Bo", life: 39 }, [], false],
+      [2, { name: "Ed", life: 36 }, [], false],
+    ]);
+    const { container } = render(TeamPlateView, { plate: plates[1]! });
+    const plate = container.querySelector(`[aria-label="${L.teamPlate(2)}"]`)!;
+    expect(plate.querySelector("[data-emperor]")?.textContent).toBe(L.emperorOnPlate("Ed"));
+    expect(plate.querySelector(".life")?.textContent).toBe("36");
+    expect(plate.querySelector("button")).toBeNull();
+    expect(plate.getAttribute("title")).toContain("the team loses if they lose");
+  });
+
+  it("fades a general who is out while the emperor plays on", () => {
+    const seats = emperorTable({ 3: { eliminated: true } });
+    const other = teamPlates(seats, undefined, "p0", undefined)[1]!;
+    expect(other.generalsOut).toEqual(["Di"]);
+    expect(other.lost).toBe(false);
+    const { container } = render(TeamPlateView, { plate: other });
+    const out = container.querySelectorAll("[data-general-out]");
+    expect([...out].map((e) => e.textContent)).toEqual(["Di"]);
+  });
+
+  it("is lost once the emperor is, whatever the generals", () => {
+    const seats = emperorTable({ 4: { eliminated: true, life: -2 } });
+    const other = teamPlates(seats, undefined, "p0", undefined)[1]!;
+    expect(other.lost).toBe(true);
+    const { container } = render(TeamPlateView, { plate: other });
+    expect(container.textContent).toContain(L.teamLost);
+    expect(container.querySelector("[data-emperor]")).toBeNull();
+  });
+
+  it("adds nothing at a Two-Headed Giant table", () => {
+    for (const p of teamPlates(seats, teams, "a", 1)) {
+      expect(p.emperor).toBeUndefined();
+      expect(p.generalsOut).toBeUndefined();
+    }
+  });
+});

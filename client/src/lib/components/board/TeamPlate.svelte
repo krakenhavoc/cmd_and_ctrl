@@ -6,8 +6,9 @@
   // and poison once (CR 810.4, 810.9, 810.10), which the seats no longer
   // repeat; on your own team's plate the life steppers are the sandbox's
   // manual life change, as on your seat at any other table. An Emperor
-  // table's players keep their own totals (CR 809.4): its plate is the
-  // team's name only.
+  // table's players keep their own totals (CR 809.4): its plate names the
+  // team's emperor and their life, since the team loses when its emperor
+  // does (CR 809.5b), and fades each general who is out (#10198).
   import { onDestroy, untrack } from "svelte";
   import { L } from "../../labels";
   import { formatLife } from "../../elimination";
@@ -48,6 +49,10 @@
   const title = $derived(
     `${plate.mine ? `${L.teamName(plate.team)}, your team` : L.teamName(plate.team)}: ${plate.names.join(" & ")}` +
       (plate.life !== undefined ? " · one shared life total and poison count" : "") +
+      (plate.emperor
+        ? ` · emperor ${plate.emperor.name} on ${plate.emperor.life} life; the team loses if they lose`
+        : "") +
+      (plate.generalsOut?.length ? ` · out: ${plate.generalsOut.join(", ")}` : "") +
       (plate.active ? " · their turn" : ""),
   );
 </script>
@@ -68,6 +73,17 @@
   style:--team-color={plate.color}
 >
   <span class="name">{name}</span>
+  {#if plate.emperor && !plate.lost}
+    <span class="emperor" data-emperor>{L.emperorOnPlate(plate.emperor.name)}</span>
+    <span
+      class="value life"
+      class:below={plate.emperor.life <= 0}
+      aria-label={`emperor's life ${plate.emperor.life}`}>{formatLife(plate.emperor.life)}</span
+    >
+    {#each plate.generalsOut ?? [] as general (general)}
+      <span class="general-out" data-general-out title={`${general} is out`}>{general}</span>
+    {/each}
+  {/if}
   {#if plate.lost}
     <span class="value">{L.teamLost}</span>
     {#if plate.life !== undefined}
@@ -152,6 +168,16 @@
   }
   .poison {
     color: var(--fg-muted);
+  }
+  .emperor {
+    color: var(--fg-muted);
+  }
+  .value.life.below {
+    color: var(--danger);
+  }
+  .general-out {
+    color: var(--fg-dim);
+    text-decoration: line-through;
   }
   .change {
     color: var(--danger);
