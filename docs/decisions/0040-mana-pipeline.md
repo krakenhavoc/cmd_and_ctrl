@@ -1866,8 +1866,14 @@ Section 4 has the pool spend restricted mana first. Two orders were missing.
   {G} pays {1} with the {G}, and in combat a firebending {R} marked "until end of combat" goes after an unmarked colour.
   In the end step (or at the end of combat) such a mark ends with the step and the old order holds. Where a held colour
   (#9303) and the remake count (tap86, #9323) both apply, mana that empties is spent before mana that lasts, and only then
-  is the remake count read. Restricted mana is still spent before unrestricted mana, whatever lasts: whether "lasts" should
-  beat "restricted" (Leyline Tyrant's kept {R} that pays only for artifacts, beside a {G}) is not decided.
+  is the remake count read.
+- **Mana that empties beats restricted mana that lasts (#9931 case 2; owner decision A, 2026-12-30).** The generic pass
+  (`spendGenericLasting`) spends all the mana this step's end takes before any that stays, across restriction tiers as
+  well as within them, and only inside each of those two groups does restricted mana go first (§4). With Leyline Tyrant
+  out, a restricted {R} (artifact spells only) and an unrestricted {G} floating, an artifact's {1} spends the {G}, which
+  would be lost, and the {R} stays for a later artifact. Where nothing splits the pool (no forecast, or all of it empties
+  or lasts alike) restricted mana still goes first, as §4 says. An order only: which costs can be paid doesn't change,
+  and manual payment still spends the mana the player picks.
 
 What a spell reads from its payment (#3853) still goes first. Which costs can be paid doesn't change. The auto-tapper's own
 guess at the mana a plan leaves floating (`floatAfter`) isn't changed: it orders plans and never decides whether a cost can
