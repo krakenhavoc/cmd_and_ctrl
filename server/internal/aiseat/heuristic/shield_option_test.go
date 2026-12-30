@@ -108,3 +108,21 @@ func TestTeamShieldIsCastUnderTheSweep(t *testing.T) {
 		t.Errorf("under Wrath of God chose %q (%s), want the shield cast", chose(t, in, d), d.Reason)
 	}
 }
+
+// A save that isn't minor is never kept, however wide the board: two
+// 4/4s blocking and dying beside ten more at home, against a 15-card
+// hand (seed 1002 on the curated tables kept Flawless Maneuver at an
+// 11.15 save).
+func TestTeamShieldIsCastForASaveThatIsNotMinor(t *testing.T) {
+	var beasts, home []protocol.CardView
+	for i := range 2 {
+		beasts = append(beasts, creature(cardID(10+i), 0, "Beast", 4, 4))
+	}
+	for i := range 10 {
+		home = append(home, creature(cardID(60+i), 0, "Beast", 4, 4))
+	}
+	in := shieldOptionTable(t, 15, beasts, home...)
+	if d := decide(t, heuristic.New(), in); chose(t, in, d) != "Cast Heroic Intervention" {
+		t.Errorf("chose %q (%s), want the shield cast", chose(t, in, d), d.Reason)
+	}
+}
