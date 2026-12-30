@@ -626,7 +626,49 @@ func (st *state) drainTargetValue(cfg Config, ch *protocol.PendingChoiceView, ta
 	if e == nil || e.Eliminated || e.CantLoseLife {
 		return -50, true
 	}
-	return 100 - float64(e.Life), true
+	// data180: the drains of the bot's own already aimed at t, on the
+	// stack or announced in this batch, resolve first. Seed 18011006 aimed
+	// all fifteen of a Falkenrath Noble batch at a seat on 5, and ten were
+	// countered on resolution with another opponent on 46.
+	life := e.Life - st.pendingDrainsAt(cfg, t.ID)
+	if life <= 0 {
+		return -50, true
+	}
+	return 100 - float64(life), true
+}
+
+// pendingDrainsAt is the life the bot's own drain items already aimed at
+// seat take from it: each item on the stack or in the pending trigger
+// batch whose source declares a targeted drain, at that row's amount.
+func (st *state) pendingDrainsAt(cfg Config, seat string) int {
+	n := 0
+	items := st.view.StackItems
+	pending := st.view.PendingTriggers
+	for i := range len(items) + len(pending) {
+		it := (*protocol.StackItemView)(nil)
+		if i < len(items) {
+			it = &items[i]
+		} else {
+			it = &pending[i-len(items)]
+		}
+		if it.Controller != st.me || it.Kind != "triggered" ||
+			!slices.ContainsFunc(it.Targets, func(r protocol.TargetRefView) bool { return r.Kind == "player" && r.ID == seat }) {
+			continue
+		}
+		src := st.bf[it.SourceCardID]
+		if src == nil {
+			src = st.departedSource(cfg, it.SourceCardID)
+		}
+		if src == nil {
+			continue
+		}
+		amt := 0
+		for _, r := range deathDrainRows(src) {
+			amt = max(amt, r.target)
+		}
+		n += amt
+	}
+	return n
 }
 
 // expectedDeaths is how many creatures of the bot's it expects to die
