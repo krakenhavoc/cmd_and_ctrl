@@ -20,7 +20,7 @@ The workstation has no local Go. `scripts/go-docker.sh` is THE way to run it: `s
 - `make dev` — prints how to run both dev loops (`server-dev` and `client-dev` in two terminals)
 - `make server-dev` — run the Go server on :8080
 - `make client-dev` — run the Vite dev server on :5173
-- `make test` — server tests, client typecheck and client unit tests (Vitest); one at a time: `make server-test`, `make client-check`, `make client-test`
+- `make test` — server tests, client typecheck, client unit tests (Vitest) and the scripts' Python tests; one at a time: `make server-test`, `make client-check`, `make client-test`, `make scripts-test`
 - `make server-dev-skip-validation` — like `server-dev`, but skips deck validation so a small test deck imports; never in prod
 - `make lint` — `go vet` + client ESLint + Prettier check
 - `make cost-report` — what the project has cost: human-team estimate, Claude API list price, subscriptions. `make cost-usage` measures your Claude Code usage on this repo into a local ledger and `make cost-push` publishes it for the weekly report; see [scripts/cost/README.md](../scripts/cost/README.md)
