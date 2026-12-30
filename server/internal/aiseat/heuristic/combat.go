@@ -1507,6 +1507,10 @@ func couldBlock(st *state, defender string, atk, blk *protocol.CardView) bool {
 
 // couldBlockNow is couldBlock, asked afresh.
 func couldBlockNow(st *state, defender string, atk, blk *protocol.CardView) bool {
+	if st != nil {
+		// #10287 (equip_dry_run_cap.go): a dry run's block tests count on its meter.
+		st.crackMemory.tick(nil, nil)
+	}
 	if hasKeyword(atk, "flying") && !hasKeyword(blk, "flying") && !hasKeyword(blk, "reach") {
 		return false
 	}
