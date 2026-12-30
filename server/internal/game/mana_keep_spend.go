@@ -24,9 +24,15 @@ import "github.com/google/uuid"
 // sweep's own rule, not by colour, so a mark across colours counts too: a
 // Karn {C} marked "until end of turn" beside an unmarked {G} pays {1} with
 // the {G}, and in combat a firebending {R} marked "until end of combat"
-// goes after an unmarked colour. Restricted mana still goes before
-// unrestricted mana whatever it keeps (ADR 0040 §4); whether "lasts"
-// should beat "restricted" is an open decision (#9931 case 2).
+// goes after an unmarked colour.
+//
+// own-mana (#9931 case 2, owner decision A, 2026-12-30): "empties" beats
+// "restricted". All the mana this step's end takes is spent before any
+// that stays, restricted or not, and only inside each of those two
+// groups does restricted mana go first (ADR 0040 §4). With Leyline
+// Tyrant out, a kept {R} that pays only for artifacts and an unrestricted
+// {G} floating, an artifact's {1} spends the {G}, which would be lost,
+// and the {R} stays for a later artifact. Manual payment still chooses.
 
 // stepEndKeep is the forecast of the sweep that runs when the current
 // step ends, for one payer (tap118, #9931): which mana stays and which
@@ -97,30 +103,27 @@ func (g *Game) withPoolKeepsLocked(ctx ManaSpendContext, payer uuid.UUID) ManaSp
 	return ctx
 }
 
-// spendGenericLasting is spendGeneric with, inside each restriction tier,
-// the mana `kept` forecasts to stay past this step's end spent after the
-// rest (#9877; per token since #9931). When the forecast does not split
-// `order`, it is spendGeneric.
+// spendGenericLasting is spendGeneric with the mana `kept` forecasts to
+// stay past this step's end spent after the mana it forecasts to empty
+// (#9877; per token since #9931), across restriction tiers as well as
+// within them (#9931 case 2): restricted mana that lasts goes after
+// unrestricted mana that empties. Inside each group spendGeneric keeps
+// restricted mana first. When the forecast does not split `order`, it
+// is spendGeneric.
 func spendGenericLasting(pool ManaPool, used []int, order []int, need int, kept *stepEndKeep) int {
 	if need <= 0 || !kept.splits(pool, order) {
 		return spendGeneric(pool, used, order, need)
 	}
-	for _, restricted := range [...]bool{true, false} {
-		var empties, lasts []int
-		for _, i := range order {
-			if (len(pool[i].Restrictions) > 0) != restricted {
-				continue
-			}
-			if kept.lasts(pool[i]) {
-				lasts = append(lasts, i)
-			} else {
-				empties = append(empties, i)
-			}
+	var empties, lasts []int
+	for _, i := range order {
+		if kept.lasts(pool[i]) {
+			lasts = append(lasts, i)
+		} else {
+			empties = append(empties, i)
 		}
-		need = spendGeneric(pool, used, empties, need)
-		need = spendGeneric(pool, used, lasts, need)
 	}
-	return need
+	need = spendGeneric(pool, used, empties, need)
+	return spendGeneric(pool, used, lasts, need)
 }
 
 // hybridLasting is allocateRest's choice for a hybrid pip whose colours
