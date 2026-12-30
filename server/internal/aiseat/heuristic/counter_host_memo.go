@@ -1,6 +1,10 @@
 package heuristic
 
-import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
+import (
+	"sync/atomic"
+
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
+)
 
 // counter_host_memo.go — #9703: what a counter is worth on each creature a
 // prompt offers, read once a prompt.
@@ -13,7 +17,9 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 // decideChoice prices every answer on one state that no answer changes, so
 // the reads are kept while it does and dropped after. A copy of the state
 // shares the pointer and may have another board, so the memory answers only
-// the state it was made for. Outside decideChoice nothing is kept.
+// the state it was made for. Rank keeps them the same way for a window of
+// answers (seed 17171004: a 595-creature pick took 19 s traced). Outside
+// those two nothing is kept.
 
 // counterHostMemo is the gains read for one state, by prompt.
 type counterHostMemo struct {
@@ -34,6 +40,10 @@ func (st *state) keepCounterHosts() func() {
 	return func() { st.counterHosts = nil }
 }
 
+// counterHostReads counts the prompts counterHostGains has read afresh,
+// for the tests that hold a decision to one read a prompt.
+var counterHostReads atomic.Int64
+
 // counterHostGains is what one +1/+1 counter adds to each of the bot's
 // creatures prompt ch offers, from st's memory when it holds them.
 func (p *Policy) counterHostGains(st *state, ch *protocol.PendingChoiceView) *counterHostGains {
@@ -46,6 +56,7 @@ func (p *Policy) counterHostGains(st *state, ch *protocol.PendingChoiceView) *co
 			return g
 		}
 	}
+	counterHostReads.Add(1)
 	g := &counterHostGains{gain: make(map[string]float64, len(ch.PickTarget.Cards))}
 	for _, id := range ch.PickTarget.Cards {
 		if c := st.bf[id]; c != nil && c.Controller == st.me {
