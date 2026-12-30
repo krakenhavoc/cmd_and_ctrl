@@ -23,6 +23,7 @@ func init() {
 		OracleID:        "d646e42b-5635-4798-b633-29c093b66a55",
 		Name:            "Inspiring Overseer",
 		Completeness:    effects.CompletenessFull,
+		Purpose:         game.Purpose{Draws: 1, LifeGain: 1}, // #8029: its enters trigger, as Cloudblazer declares it
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Inspiring Overseer — gain 1 life and draw a card", effects.Do(

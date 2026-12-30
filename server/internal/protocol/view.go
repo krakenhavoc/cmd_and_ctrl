@@ -1291,6 +1291,15 @@ type PendingChoiceView struct {
 	// does not say what happens to the pick. Absent for an ability with
 	// no modes and for a pick that is not a trigger's target.
 	TargetModeLabel string `json:"target_mode_label,omitempty"`
+	// TargetModePurpose is, beside TargetModeLabel, the purpose the
+	// catalog declares for that bullet (#8029), and TargetModeSlot the
+	// prompt's clause within it, which its target entries name. The
+	// trigger's row purpose doesn't carry a bullet's: Charming Prince's
+	// "exile another target creature you own. Return it ... at the
+	// beginning of the next end step" declares its delayed flicker here.
+	// Absent when the bullet declares nothing.
+	TargetModePurpose *PurposeView `json:"target_mode_purpose,omitempty"`
+	TargetModeSlot    int          `json:"target_mode_slot,omitempty"`
 	// DoubledBy / DoubledByName identify the public permanent that
 	// caused this additional trigger (CR 603.2d). They are
 	// present only on trigger_prompt and pick_target choices.
@@ -14027,6 +14036,9 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 			v.PickTarget = pt
 			v.TriggerDamage = game.PickTargetDamageForEffect(c)
 			v.TargetModeLabel = game.PickTargetModeLabelForEffect(c)
+			if mp, slot := game.PickTargetModePurposeForEffect(c); mp != nil {
+				v.TargetModePurpose, v.TargetModeSlot = viewOfPurpose(*mp), slot
+			}
 		}
 		if c.Kind == game.PendingChoiceRetarget && c.RetargetItem != uuid.Nil {
 			v.RetargetItem = c.RetargetItem.String()

@@ -124,6 +124,11 @@ func (p *Policy) modeBulletValue(st *state, b *protocol.ModeOptionView) float64 
 			v += tv
 			continue
 		}
+		// #8029 (mode_flicker.go): a declared flicker, by its best pick.
+		if e := p.modeFlickerEntry(b.Purpose, i); e != nil {
+			v += p.modeFlickerClause(st, &clauses[i], e)
+			continue
+		}
 		// #9477 (bounce_price.go): or only returns to hand.
 		undo := st.markBounces(p.cfg, cardRefs(clauses[i].Cards, i), func(targetRef) *protocol.PurposeView { return b.Purpose })
 		v += st.bestClausePicks(p.cfg, &clauses[i])

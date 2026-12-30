@@ -2935,6 +2935,9 @@ export interface PendingChoiceView {
   // #7256: on a modal trigger's pick_target, the bullet of the chosen
   // mode the target is for. `reason` is only the target clause.
   target_mode_label?: string;
+  /** #8029: the purpose the catalog declares for that bullet, and the prompt's clause within it. */
+  target_mode_purpose?: PurposeView;
+  target_mode_slot?: number;
 }
 
 // ModeNotChosen is a "that hasn't been chosen" restriction (ADR 0097):
