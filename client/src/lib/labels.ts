@@ -986,6 +986,13 @@ export const LABEL_SPECS = {
     owners: [`${BOARD}PlayerIdentity.svelte`],
     doc: "the tag on an opponent's seat at a Star table who is one of your two enemies, the players not beside you: you win once both are out (ADR 0252 §2)",
   }),
+  starEnemiesLead: label({
+    name: "Enemies",
+    kind: "text",
+    role: "generic",
+    owners: [`${BOARD}PlayerIdentity.svelte`],
+    doc: "#10193: the lead of the line on your own seat at a Star table that names your two enemies, each struck through once they are out: you win once both are (ADR 0252 §2)",
+  }),
   starAlly: label({
     name: "Ally",
     kind: "text",

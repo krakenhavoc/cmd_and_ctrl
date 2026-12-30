@@ -164,9 +164,11 @@ describe("starMark (#8524, ADR 0252)", () => {
     ]);
   });
 
-  it("marks nobody for a spectator, a departed player or a table without Star", () => {
+  it("marks nobody for a spectator, a departed ally or a table without Star", () => {
     expect(starMark(seats, null, seats[2])).toBeNull();
-    expect(starMark(seats, "p0", { ...seats[2], eliminated: true })).toBeNull();
+    expect(starMark(seats, "p0", { ...seats[1], eliminated: true })).toBeNull();
+    // #10193: an enemy who is out stays marked.
+    expect(starMark(seats, "p0", { ...seats[2], eliminated: true })).toBe("enemy");
     const plain = seats.map((s) => ({ ...s, star_enemies: undefined }));
     expect(starMark(plain, "p0", plain[2])).toBeNull();
   });
