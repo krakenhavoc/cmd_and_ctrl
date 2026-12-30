@@ -196,8 +196,10 @@ func (p *Policy) holdUp(ctx context.Context, st *state, moves []legal.Move, d ai
 		}
 		hc := &planCandidate{index: -1, card: anchor.card, value: h, cost: anchor.cost, instant: true, annotated: true, class: 3, baseClass: 3}
 		if p.holdLineLeaves(lineBase, lineCands, hc) {
-			// The decision keeps this hold's mana open already.
-			return d, false
+			// The decision keeps this hold's mana open already. judged146
+			// (removal_over_line.go): unless it strands held removal
+			// worth more than it, and the removal keeps that mana too.
+			return p.removalOverLine(st, moves, d, lineCands, lineVal, base, lineBase, p.keptHolds(st, holds, base, lineBase, lineCands))
 		}
 		c, ok := p.holdSet(ctx, st, devs, hc, anchor.also, base, anchor.picks())
 		if ok && (best.cands == nil || c.value > best.value) {
@@ -205,12 +207,15 @@ func (p *Policy) holdUp(ctx context.Context, st *state, moves []legal.Move, d ai
 		}
 	}
 	if best.cands == nil {
-		return d, false
+		// judged146 (removal_over_line.go): no hold wins, so held
+		// removal worth more than the line it would lose its mana to is
+		// cast now.
+		return p.removalOverLine(st, moves, d, lineCands, lineVal, base, lineBase, nil)
 	}
 	full := max(lineVal, p.fullSetValue(ctx, st, devs, base))
 	// #6770 (holdup_turn.go): the margin is charged once a turn.
 	if best.value <= full+p.holdUpMargin(st, best.hold) {
-		return d, false
+		return p.removalOverLine(st, moves, d, lineCands, lineVal, base, lineBase, nil)
 	}
 	hold := best.hold
 	p.noteHoldUp(st, hold)
