@@ -11355,3 +11355,32 @@ may draw that many cards" was a closure.
 
 **Back-out.** Putting the closure back on the two cards brings the prompt back; reverting `sameOptionalDraw`'s count
 check lets unequal "draw that many" pairs through.
+
+## Amendment 2026-12-30 (hundred and forty-ninth) — Norn's Wellspring's scry and Selhoff Occultist's mill (#8726) · Accepted · S75
+
+#8726's library, hand and graveyard group: two death payoffs whose bodies were closures, so beside Blood Artist the
+batch asked "The game can't yet compare X's trigger with the others".
+
+- **Norn's Wellspring** ("scry 1 and put an oil counter on this artifact") wrapped `Scry{Player: controller}` in an
+  `Instruction`. It is `Do(Scry{N: 1}, CounterOnThis{oil, 1})` now: the same two steps, both already declared.
+- **Selhoff Occultist** ("target player mills a card"). A new kind, `FootprintTargetPlayerMills`, is
+  `FootprintDamagedPlayerMills` for the item's first player target, found as `FootprintTargetPlayerLosesLife` finds it:
+  that player's library and graveyard are touched beyond a draw, the cards reach a graveyard from the library (so it is
+  in `graveyardOnlyGrows` and a graveyard watch still asks), and a milled card is public, so `footprintReveals` counts
+  it. It decides nothing. An item with no player target, or one whose target has left the game, is refused.
+  `effects.TargetPlayerMillsStep` declares it; the other 26 rows built on the `TargetPlayerMills` closure are unchanged.
+
+### What still asks
+
+- Either card beside a "you may" its controller decides (Fecundity's draw): the scry or the milled card is seen first.
+- The rest of the group: Spinner of Souls (reveal until a creature card), Death's Oasis (mill, then return a land card
+  milled this way) and Grinning Demon Avatar (target opponent discards, a choice no step declares for a target).
+
+### Tests
+
+- `effects/tests/to/trigger_independence_library_payoffs_8726_test.go`: each beside Blood Artist doesn't ask (on develop
+  each asked "can't yet compare"), the Wellspring gets its oil counter and one card is milled; beside Fecundity each
+  still asks, not as undescribed.
+- `effects/tests/ex/footprint_conformance_test.go`: `TargetPlayerMillsStep`.
+
+**Back-out.** Putting the closures back on the two cards brings the prompts back.

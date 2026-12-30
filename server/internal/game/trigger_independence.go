@@ -536,6 +536,13 @@ const (
 	// from the library, and a milled card is public, so footprintReveals
 	// counts the step.
 	FootprintDamagedPlayerMills FootprintKind = "damaged_player_mills"
+	// FootprintTargetPlayerMills: the item's first player target mills N
+	// cards (Selhoff Occultist's "target player mills a card", #8726). It
+	// is FootprintDamagedPlayerMills for a chosen player: the target is
+	// fixed as the item is put on the stack, so no
+	// other item in the batch can change who mills. An item with no
+	// player target is refused.
+	FootprintTargetPlayerMills FootprintKind = "target_player_mills"
 	// FootprintDraw: the controller draws N cards.
 	FootprintDraw FootprintKind = "draw"
 	// FootprintMill: the controller mills N cards.
@@ -3996,7 +4003,7 @@ func footprintDecides(steps []FootprintStep) bool {
 			FootprintPumpSource, FootprintPumpObject, FootprintScheduleForEventCard, FootprintScheduleForObject, FootprintKeywordOnSubject,
 			FootprintManifest, FootprintImpulseExile, FootprintUntapSource, FootprintRestrictSource, FootprintKeywordOnSource, FootprintTapTargets, FootprintCondition,
 			FootprintUntapLandsYouControl, FootprintUntapCounteredYouControl, FootprintUntapNonlandYouControl, FootprintDamageTargetPlayer, FootprintDamageCaster, FootprintCasterLosesLife,
-			FootprintPumpTargets, FootprintUntapTargets, FootprintTapOrUntapTargets, FootprintAlterTargets, FootprintGainControlTargets, FootprintReturnSourceToHand, FootprintTapSource, FootprintExileDeadCardWithSource, FootprintExileDiscardedCard, FootprintDamagedPlayerMills,
+			FootprintPumpTargets, FootprintUntapTargets, FootprintTapOrUntapTargets, FootprintAlterTargets, FootprintGainControlTargets, FootprintReturnSourceToHand, FootprintTapSource, FootprintExileDeadCardWithSource, FootprintExileDiscardedCard, FootprintDamagedPlayerMills, FootprintTargetPlayerMills,
 			FootprintExileEventAttacker, FootprintEventAttackerDamagesController, FootprintExileBottomEachOpponent,
 			FootprintPumpOtherAttackers, FootprintPumpEachCreature, FootprintSubjectDamagesTarget,
 			FootprintSwitchTargetsPT, FootprintBasePTTargets, FootprintExileDeadCard,
@@ -5294,6 +5301,27 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		}
 		a.cards[victim.ID] = true
 		a.beyondDraw[victim.ID] = true
+		a.graveyardFeed = true
+		a.emit(EventMill, EventZoneMove)
+	case FootprintTargetPlayerMills:
+		// FootprintDamagedPlayerMills for the first player target, as
+		// FootprintTargetPlayerLosesLife finds it. None, or one who has
+		// left the game: refused.
+		if s.N <= 0 {
+			return false
+		}
+		var target uuid.UUID
+		for _, ref := range t.Targets {
+			if ref.Kind == TargetPlayer {
+				target = ref.ID
+				break
+			}
+		}
+		if p := g.playerByIDLocked(target); p == nil || p.Eliminated {
+			return false
+		}
+		a.cards[target] = true
+		a.beyondDraw[target] = true
 		a.graveyardFeed = true
 		a.emit(EventMill, EventZoneMove)
 	case FootprintNextSpellPromise:
