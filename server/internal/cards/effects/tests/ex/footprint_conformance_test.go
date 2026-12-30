@@ -674,6 +674,22 @@ var footprintConformanceCases = map[string]conformanceCase{
 				}
 			}
 		}},
+	// #10049: Peregrine Drake's "untap up to five lands", an opponent's
+	// land among the tapped ones offered.
+	"UntapUpToLands": {step: effects.UntapUpToLands{N: 5, Question: "probe untap"},
+		board: func(g *game.Game, me *game.Player) {
+			effectstest.PushLand(g, me.ID, "Conformance Island A")
+			effectstest.PushLand(g, g.Seats[1].ID, "Conformance Island B")
+		},
+		setup: func(t *testing.T, g *game.Game, _ *game.Player, _ uuid.UUID) {
+			for _, c := range g.Battlefield.Cards {
+				if c.IsLand() {
+					if err := g.TapTargetForEffect(c.InstanceID); err != nil {
+						t.Fatalf("tapping %s: %v", c.Name, err)
+					}
+				}
+			}
+		}},
 	"DamageChosenTargets": {step: effects.DamageChosenTargets{N: 2}, targetPlayer: true},
 	// #8838, #8833: the same on a creature, which dies of it or doesn't,
 	// and on a planeswalker.

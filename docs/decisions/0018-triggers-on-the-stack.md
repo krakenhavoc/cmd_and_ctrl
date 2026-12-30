@@ -11746,3 +11746,34 @@ Murmuration's own anthem kept the Sending's batch asking.
 - `effects/tests/ex/footprint_conformance_test.go`: `ExileGraveyardCreatureForToken` and `:big`.
 
 **Back-out.** Putting the closure back on Summoner's Sending brings the prompt back.
+
+## Amendment 2026-12-30 (hundred and fifty-eighth) — "untap up to N lands" is a pick (#10049) · Accepted · S75
+
+trig154's audit (seed 154001 T7) found Peregrine Drake's "When this creature enters, untap up to five lands" asking
+"The game can't yet compare Peregrine Drake's trigger": `effects.UntapUpToLands` declared no footprint, so every batch
+with Peregrine Drake, Palinchron or Great Whale asked.
+
+`FootprintUntapUpToLands` (`untap_up_to_lands_footprint.go`) is that step. The controller picks, as it resolves, up
+to N lands on the battlefield, any player's (the clause says neither "target" nor "you control", CR 608.2d). Every
+land is read through the layers, and every tapped one is written; an untapped one isn't, since untapping it does
+nothing (CR 701.26b). The set is read too (`triggerAccess.anyLandSetReads`): an item that may put a land onto the
+battlefield under any player asks, with the reactor sentence. The item is optional and picks, as
+`FootprintSacrificeAnyDrawAndLose`'s is, so `optionalOrderShows` reads it. It shows nothing hidden.
+
+### What still asks
+
+- The Drake beside a draw of its controller's, such as the audit's Solemn Simulacrum: draw first and the player has
+  seen a card before picking the lands (#8572's rule for a pick made as it resolves). The prompt now gives the
+  `decision` sentence.
+- Beside an item that taps, untaps, destroys or moves a land, or puts one onto the battlefield.
+
+### Tests
+
+- `game/untap_up_to_lands_footprint_10049_test.go`: the reads and writes, the pair conflicts (a land token and a tap or
+  destroy of a land ask; a gain, a Treasure and a tap of a creature don't), and the decision beside a draw.
+- `effects/tests/to/trigger_independence_untap_up_to_lands_10049_test.go`: Peregrine Drake beside Soul Warden doesn't
+  ask (on develop it asked "can't yet compare Peregrine Drake's trigger"), and the lands picked untap, an opponent's
+  among them. Beside Garruk's Uprising's draw it still asks.
+- `effects/tests/ex/footprint_conformance_test.go`: `UntapUpToLands`.
+
+**Back-out.** Removing `UntapUpToLands.Footprint` brings the prompt back.
