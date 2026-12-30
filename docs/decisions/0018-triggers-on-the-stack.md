@@ -11777,3 +11777,39 @@ battlefield under any player asks, with the reactor sentence. The item is option
 - `effects/tests/ex/footprint_conformance_test.go`: `UntapUpToLands`.
 
 **Back-out.** Removing `UntapUpToLands.Footprint` brings the prompt back.
+
+## Amendment 2026-12-30 (hundred and fifty-ninth) — Fandaniel's end step (#10126) · Accepted · S75
+
+trig161's audit (FFA 161172 T7, T8) found Fandaniel, Telophoroi Ascian's end step ("each opponent may sacrifice a
+nontoken creature of their choice. Each opponent who doesn't loses 2 life for each instant and sorcery card in your
+graveyard") asking "can't yet compare Fandaniel's trigger": the row was a closure.
+
+`effects.FandanielEndStep` runs the same chain (its keyed tails, `option-pick/fandaniel-telophoroi-ascian-sacrifice-or-lose-life`
+and `then/fandaniel-telophoroi-ascian-next-opponent`, are on-disk identities and stay as they were) and declares
+`FootprintOpponentsSacrificeNontokenOrLose` with N = 2 (`opponents_sacrifice_or_lose_footprint_10126.go`):
+
+- Each opponent decides as it resolves (CR 701.21a), so the item is optional (`optionalOrderShows`).
+- Every nontoken creature an opponent controls is written and named as a leaver (`stepLeavers`, #10216); every
+  nontoken permanent of theirs is read, since one made a creature joins the choice. A control change, an entry the
+  footprint doesn't describe, or a nontoken entering under an opponent asks (`opponentNontokenSetGrowsLocked`,
+  `triggerAccess.opponentNontokenSetReads`). A token can't be chosen, so a token entering under anyone is set aside.
+  A static that could change card types refuses the step.
+- The instant and sorcery count in the controller's graveyard is read now (`triggerAccess.spellCountReads`): an item
+  that can change a graveyard (`graveyardMayChange`, which sets a token's own entry aside) asks. Each opponent is
+  declared to lose N for each card, the worst case, for the elimination rules.
+
+### What still asks
+
+- Beside a draw, such as the monarch's: it shows a hidden card before the opponents decide (#7821).
+- Beside an item that moves a card into or out of a graveyard, or that touches an opponent's nontoken permanent.
+
+### Tests
+
+- `game/opponents_sacrifice_or_lose_footprint_10126_test.go`: the reads, writes and losses, the pair conflicts, and the
+  set growth.
+- `effects/tests/to/trigger_independence_fandaniel_10126_test.go`: Fandaniel beside Murmuration's end-step Storm Crows
+  doesn't ask (on develop it asked "can't yet compare Fandaniel, Telophoroi Ascian's trigger"); the next seat
+  sacrifices its Bear and the others lose 4. Beside the monarch's draw it still asks, with the `decision` sentence.
+- `effects/tests/ex/footprint_conformance_test.go`: `FandanielEndStep`.
+
+**Back-out.** Putting the closure back on Fandaniel's end-step row brings the prompt back.
