@@ -24,21 +24,18 @@ func init() {
 		Name:         "Trudge Garden",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverYouGainLife("Trudge Garden — pay {2} to create a 4/4 green Fungus Beast token with trample", func(g *game.Game, item *game.StackItem) error {
-				return effects.MayPay{
-					Chooser:  item.Controller,
-					Cost:     "{2}",
-					Question: "Trudge Garden — pay {2} to create a 4/4 green Fungus Beast creature token with trample?",
-					Then:     socB14TrudgeGardenPaid,
-				}.Apply(effects.NewContext(g, item))
-			}),
+			effects.WheneverYouGainLife("Trudge Garden — pay {2} to create a 4/4 green Fungus Beast token with trample", effects.Do(effects.MayPay{
+				Cost:     "{2}",
+				Question: "Trudge Garden — pay {2} to create a 4/4 green Fungus Beast creature token with trample?",
+				Then:     socB14TrudgeGardenPaid,
+			})),
 		},
 	})
 }
 
 // socB14TrudgeGardenPaid is the paid half, keyed: the token comes to the
-// controller of the asking item.
-var socB14TrudgeGardenPaid = effects.PayUnlessBranches("pay-unless/trudge-garden-fungus-beast",
-	func(ctx *effects.Context, _ game.PayUnlessAnswer) error {
-		return effects.CreateToken{Controller: ctx.Controller(), Template: effects.TokenCard("4/4 green Fungus Beast with trample"), N: 1}.Apply(ctx)
-	}, nil)
+// controller of the asking item. One declared step (MayPayStep), so the
+// trigger-order check reads the row as "you may pay {2}; create the
+// token" (#8726). An on-disk key: never renamed, never reused.
+var socB14TrudgeGardenPaid = effects.MayPayStep("pay-unless/trudge-garden-fungus-beast",
+	effects.CreateToken{Template: effects.TokenCard("4/4 green Fungus Beast with trample"), N: 1})

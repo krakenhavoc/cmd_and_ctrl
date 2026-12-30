@@ -25,26 +25,17 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(effects.WheneverYouGainLife("Searing Meditation — you may pay {2}; if you do, it deals 2 damage to any target",
-				func(g *game.Game, item *game.StackItem) error {
-					return effects.MayPay{
-						Chooser:  item.Controller,
-						Cost:     "{2}",
-						Question: "Searing Meditation — pay {2} to deal 2 damage to the target?",
-						Then:     searingMeditationPaid,
-					}.Apply(effects.NewContext(g, item))
-				}),
+				effects.Do(effects.MayPay{
+					Cost:     "{2}",
+					Question: "Searing Meditation — pay {2} to deal 2 damage to the target?",
+					Then:     searingMeditationPaid,
+				})),
 				effects.TargetAny()),
 		},
 	})
 }
 
 // searingMeditationPaid is the paid half, keyed: the asking trigger and its
-// target ride the prompt.
-var searingMeditationPaid = effects.PayUnlessBranches("pay-unless/searing-meditation-damage",
-	func(ctx *effects.Context, _ game.PayUnlessAnswer) error {
-		t, ok := effects.FirstLegalTarget(ctx)
-		if !ok {
-			return nil
-		}
-		return effects.DealDamage{Source: ctx.Source(), Target: t.ID, Amount: 2}.Apply(ctx)
-	}, nil)
+// target ride the prompt. One declared step (MayPayStep, #8726): the
+// Meditation deals 2 damage to its one target if it is still legal.
+var searingMeditationPaid = effects.MayPayStep("pay-unless/searing-meditation-damage", effects.DamageChosenTargets{N: 2})

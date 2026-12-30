@@ -1,8 +1,6 @@
 package cardsco
 
 import (
-	"fmt"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -27,33 +25,18 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(effects.WheneverYouGainLife("Cradle of Vitality — pay {1}{W} to put a +1/+1 counter on target creature for each 1 life you gained",
-				func(g *game.Game, item *game.StackItem) error {
-					ctx := effects.NewContext(g, item)
-					n := ctx.Trigger().Event.Amount
-					return effects.MayPay{
-						Chooser:  item.Controller,
-						Cost:     "{1}{W}",
-						Question: fmt.Sprintf("Cradle of Vitality — pay {1}{W} to put %d +1/+1 counter(s) on the target creature?", n),
-						Then:     cradleOfVitalityPaid,
-					}.Apply(ctx)
-				}),
+				effects.Do(effects.MayPay{
+					Cost:     "{1}{W}",
+					Question: "Cradle of Vitality — pay {1}{W} to put a +1/+1 counter on the target creature for each 1 life you gained?",
+					Then:     cradleOfVitalityPaid,
+				})),
 				effects.TargetCreature("target creature")),
 		},
 	})
 }
 
 // cradleOfVitalityPaid is the paid half, keyed: the asking trigger, its
-// target and its event ride the prompt.
-var cradleOfVitalityPaid = effects.PayUnlessBranches("pay-unless/cradle-of-vitality-counters",
-	func(ctx *effects.Context, _ game.PayUnlessAnswer) error {
-		n := ctx.Trigger().Event.Amount
-		if n <= 0 {
-			return nil
-		}
-		for _, t := range ctx.LegalTargets() {
-			if t.Kind == game.TargetCard {
-				return effects.AddCounter{Target: t.ID, Kind: game.CounterPlusOne, N: n}.Apply(ctx)
-			}
-		}
-		return nil
-	}, nil)
+// target and its event ride the prompt. One declared step (MayPayStep,
+// #8726): as many counters as the life gained, read off the event.
+var cradleOfVitalityPaid = effects.MayPayStep("pay-unless/cradle-of-vitality-counters",
+	effects.CounterOnChosenTarget{Kind: game.CounterPlusOne, ThatMany: true})
