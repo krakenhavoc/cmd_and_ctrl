@@ -152,11 +152,13 @@ func (g *Game) addGraveyardLeaveLocked(a *triggerAccess, c Card) {
 
 // graveyardLeaveMayShrinkLocked marks an item that takes cards out of a
 // graveyard while a static could size a creature by them. One that reads
-// only permanents sees no graveyard.
+// only permanents sees no graveyard, and nor does a lord's fixed bonus,
+// which reads only the creature it gives it to and the lord (PerObject,
+// #10216).
 //
 // Caller must hold g.mu.
 func (g *Game) graveyardLeaveMayShrinkLocked(a *triggerAccess) {
-	if st := g.layerStaticsSkippingLocked(func(s *StaticAbility, _ *Card) bool { return s.GrowsWithPermanents }); st.ptTaxOpen {
+	if st := g.layerStaticsSkippingLocked(func(s *StaticAbility, _ *Card) bool { return s.GrowsWithPermanents || s.PerObject }); st.ptTaxOpen {
 		a.shrinks, a.shrinkCard = true, st.ptOpenCard
 		a.emit(EventLTB)
 	}

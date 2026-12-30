@@ -87,13 +87,15 @@ func TestTheOrderPromptSaysWhyOnARealBoard(t *testing.T) {
 		enterTogether(g, me.ID, marwyn, elf)
 		wantWhy(t, effectstest.SettleUntilOrderPrompt(t, g), "One of these triggers changes Marwyn, which another looks at.")
 	})
-	t.Run("characteristic: a lord's static could read what the counter changes", func(t *testing.T) {
+	t.Run("characteristic: a static that counts creatures could read what the counter changes", func(t *testing.T) {
+		// A lord's fixed bonus no longer asks here (PerObject, #10216);
+		// Coat of Arms's count of creatures sharing a type still does.
 		g := effectstest.NewCatalogGame(t)
 		me := g.Seats[0]
 		marwynAndRiders(g, me.ID)
-		effectstest.PushCatalogPermanent(g, me.ID, "Elvish Archdruid", "Creature — Elf Druid", effectstest.ElvishArchdruidOracle, false)
+		effectstest.PushCatalogPermanent(g, me.ID, "Coat of Arms", "Artifact", effectstest.CoatOfArmsOracle, false)
 		effectstest.B20CastCreature(t, g, me, "Llanowar Elves", "Creature — Elf Druid", "", 1, 1)
-		wantWhy(t, effectstest.SettleUntilOrderPrompt(t, g), "What one of these triggers does can change Elvish Archdruid's bonus, which another trigger counts.")
+		wantWhy(t, effectstest.SettleUntilOrderPrompt(t, g), "What one of these triggers does can change Coat of Arms' bonus, which another trigger counts.")
 	})
 	t.Run("characteristic: two gains beside a life-keyed anthem", func(t *testing.T) {
 		g := effectstest.NewCatalogGame(t)
