@@ -8,7 +8,11 @@ import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 )
 
-const killOverWipeLine = "Cast Pull from Tomorrow for X=4"
+// killOverWipeLine is the kill line's first cast. Ambition's Cost and Pull
+// from Tomorrow for X=4 each pay Y'shtola's drain for the same kill, and
+// since #9291 the tie goes to the one the scorer prices higher, not the
+// last one tried.
+const killOverWipeLine = "Cast Ambition's Cost"
 
 // isWipeCast reports a cast of the window's Farewell or Day of Judgment.
 func isWipeCast(label string) bool {

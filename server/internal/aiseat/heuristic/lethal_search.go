@@ -914,6 +914,11 @@ func (p *Policy) searchKill(st *state, b lethalBoard, cards [][]*killPiece) (let
 				ordered := orderLine(set)
 				plan, kills := price(ordered)
 				if kills {
+					// #9291: betterLine's last tests read the cards each
+					// line takes, so this one is judged with its own.
+					if p.cfg.KillPicksBestTarget {
+						plan.pieces = ordered
+					}
 					if !found || betterLine(plan, best) {
 						best = plan
 						best.pieces = slices.Clone(ordered)
@@ -938,7 +943,7 @@ func (p *Policy) searchKill(st *state, b lethalBoard, cards [][]*killPiece) (let
 
 // betterLine orders two kill lines: more seats killed, then one whose
 // cards do it without the attack (lethalPlan.cards), then more damage to
-// spare, then fewer cards.
+// spare, then fewer cards, then the higher-priced moves.
 func betterLine(a, b lethalPlan) bool {
 	if a.kills != b.kills {
 		return a.kills > b.kills
@@ -949,7 +954,21 @@ func betterLine(a, b lethalPlan) bool {
 	if a.margin != b.margin {
 		return a.margin > b.margin
 	}
-	return len(a.pieces) < len(b.pieces)
+	if len(a.pieces) != len(b.pieces) {
+		return len(a.pieces) < len(b.pieces)
+	}
+	// #9291: then the line whose moves the scorer prices higher, so equal
+	// kills don't go by the order the cards were found in.
+	return linePrice(a) > linePrice(b)
+}
+
+// linePrice is the scorer's price of a line's moves, summed.
+func linePrice(l lethalPlan) float64 {
+	v := 0.0
+	for _, k := range l.pieces {
+		v += k.value
+	}
+	return v
 }
 
 // orderLine is a set in the order it is cast: lethalRank, then as found.
