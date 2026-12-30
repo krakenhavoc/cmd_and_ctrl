@@ -21,7 +21,8 @@ func init() {
 		Name:         "Midnight Guard",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, effects.AnotherCreatureEntered, "Midnight Guard — untap this creature", effects.B31UntapSelf),
+			// #8724: declared, so the order prompt can compare it.
+			effects.On(game.EventETB, effects.AnotherCreatureEntered, "Midnight Guard — untap this creature", effects.Do(effects.UntapThis{})),
 		},
 	})
 }
