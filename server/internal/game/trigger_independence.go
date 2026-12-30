@@ -1972,6 +1972,10 @@ type footprintEntry struct {
 	// (#8531). False for a card or a token copy.
 	manaValue      int
 	manaValueKnown bool
+	// count is how many objects the entry stands for, before any
+	// replacement scales it (#9791): 0 is one, -1 a number the footprint
+	// doesn't fix (a token step whose N is counted as it resolves).
+	count int
 }
 
 // withoutUntapped is b without the entries known to enter untapped, for
@@ -2654,6 +2658,15 @@ func (g *Game) triggerOrderConflictLocked(items []*StackItem) triggerOrderWhy {
 		items = append(items[:len(items):len(items)], deathItems...)
 		accs = append(accs, deathAccs...)
 	}
+	// A described "whenever a creature enters" row on the board adds one
+	// item per permanent the batch puts onto the battlefield that its
+	// filter may see, above the items still waiting (#9791). Read the
+	// same way as a draw watcher's.
+	entryItems, entryAccs, entryRows := g.inducedEntryItemsLocked(accs)
+	if len(entryItems) > 0 {
+		items = append(items[:len(items):len(items)], entryItems...)
+		accs = append(accs, entryAccs...)
+	}
 	var pre batchDraws
 	for i := range accs {
 		pre.add(&accs[i])
@@ -2669,6 +2682,7 @@ func (g *Game) triggerOrderConflictLocked(items []*StackItem) triggerOrderWhy {
 		items = append(items[:len(items):len(items)], inducedItems...)
 		accs = append(accs, inducedAccs...)
 	}
+
 	// A described "whenever you gain life" row adds one item per gain the
 	// batch makes its controller (#8553). Read the same way.
 	gainItems, gainAccs, gainRows := g.inducedGainItemsLocked(accs)
@@ -2691,6 +2705,12 @@ func (g *Game) triggerOrderConflictLocked(items []*StackItem) triggerOrderWhy {
 		accs = append(accs, lossAccs...)
 	}
 	for r := range lossRows {
+		if induced == nil {
+			induced = map[inducedRow]bool{}
+		}
+		induced[r] = true
+	}
+	for r := range entryRows {
 		if induced == nil {
 			induced = map[inducedRow]bool{}
 		}
@@ -5780,7 +5800,7 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		for _, creator := range creators {
 			a.entries = append(a.entries, footprintEntry{controller: creator, nonland: s.TokenNonland, typeLine: s.TokenTypeLine, changeling: s.TokenChangeling, name: s.TokenName,
 				token: true, power: s.TokenPower, powerKnown: s.TokenPowerKnown, untapped: s.TokenUntapped, tapped: s.TokenTapped, attacking: s.TokenAttacking || s.TokenAttackPick || s.TokenAttackingEachOpponent, noManaCost: s.TokenNoManaCost,
-				keywordsKnown: !s.TokenManual, keywords: s.TokenKeywords, manaValue: s.TokenManaValue, manaValueKnown: s.TokenManaValueKnown})
+				keywordsKnown: !s.TokenManual, keywords: s.TokenKeywords, manaValue: s.TokenManaValue, manaValueKnown: s.TokenManaValueKnown, count: tokenStepCount(s)})
 		}
 		a.tokenStep = true
 		a.emit(EventTokenCreated, EventETB, EventZoneMove)

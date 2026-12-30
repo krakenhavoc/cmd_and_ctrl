@@ -3,6 +3,8 @@ package teststo
 import (
 	"testing"
 
+	"github.com/google/uuid"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects/effectstest"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
@@ -47,18 +49,21 @@ func TestOctomancerBesideMurmurationAndTheMonarchDoesNotAsk(t *testing.T) {
 	}
 }
 
-// The copy's entry is still read: Soul Warden watches it enter.
-func TestOctomancerBesideSoulWardenStillAsks(t *testing.T) {
+// The copy's entry is still read: Soul's Attendant watches it enter.
+func TestOctomancerBesideSoulsAttendantStillAsks(t *testing.T) {
 	g, _ := t72EndStepTableWith(t, 2, func(g *game.Game, me *game.Player) {
 		if err := g.CreateTokenForEffect(me.ID, effects.TokenCard("1/1 green Saproling"), 1); err != nil {
 			t.Fatalf("the Saproling: %v", err)
 		}
-	}, [3]string{"Octomancer", "Creature — Frog Druid", t147OctomancerOracle},
-		[3]string{"Soul Warden", "Creature — Human Cleric", effectstest.B04SoulWardenOracle})
+		// Soul's Attendant comes in after the Saproling, so its "you may"
+		// for the Saproling isn't waiting at the end step.
+		g.Battlefield.PushTop(game.Card{InstanceID: uuid.New(), Name: "Soul's Attendant", TypeLine: "Creature — Human Cleric",
+			OracleID: effectstest.OracleByName("Soul's Attendant"), Power: 1, Toughness: 1, Owner: me.ID, Controller: me.ID})
+	}, [3]string{"Octomancer", "Creature — Frog Druid", t147OctomancerOracle})
 	if effectstest.OpenPickTarget(g) {
 		effectstest.AnswerFirstPickTarget(t, g)
 	}
 	if ch := effectstest.SettleUntilOrderPrompt(t, g); ch == nil {
-		t.Fatal("no prompt: Soul Warden watches the copy enter")
+		t.Fatal("no prompt: Soul's Attendant watches the copy enter")
 	}
 }

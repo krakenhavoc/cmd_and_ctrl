@@ -96,18 +96,19 @@ func TestAWipeOverMitoticSlimeAndBloodArtistDoesNotAsk(t *testing.T) {
 	}
 }
 
-// The order still shows beside an entry watcher: Soul Warden's gain for
-// the Pest is put on the stack only if the Witch's row resolves first.
+// The order still shows beside an entry watcher: Soul's Attendant's "you
+// may" for the Pest is put on the stack only if the Witch's row resolves
+// first. (Soul Warden's fixed gain for it commutes with the batch, #9791.)
 func TestSedgemoorWitchBesideAnEntryWatcherStillAsks(t *testing.T) {
 	g := effectstest.NewCatalogGame(t)
 	me, opp := g.Seats[0], g.Seats[1]
 	effectstest.ToMain(t, g)
 	pushByName(t, g, me, "Sedgemoor Witch", "Creature — Human Warlock")
 	pushByName(t, g, me, "Guttersnipe", "Creature — Goblin Shaman")
-	pushByName(t, g, me, "Soul Warden", "Creature — Human Cleric")
+	pushByName(t, g, me, "Soul's Attendant", "Creature — Human Cleric")
 	boltAnOpponent(t, g, opp)
 	if orders, _ := settleSayingYes(t, g); orders == 0 {
-		t.Error("Sedgemoor Witch beside Guttersnipe and Soul Warden did not ask")
+		t.Error("Sedgemoor Witch beside Guttersnipe and Soul's Attendant did not ask")
 	}
 }
 

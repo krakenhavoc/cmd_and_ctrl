@@ -45,12 +45,12 @@ func TestATokenEnteringBesideSkysovereignDoesNotAsk(t *testing.T) {
 }
 
 // The token still matters to a "whenever a creature enters" watcher
-// beside Skysovereign: Soul Warden sees the Warrior, so the order still
+// beside Skysovereign: Soul's Attendant's "you may" sees the Warrior, so the order still
 // shows.
-func TestATokenEnteringBesideSkysovereignAndSoulWardenStillAsks(t *testing.T) {
-	g := t75ShieldmateDies(t, d151Skysovereign, [3]string{"Soul Warden", "Creature — Human Cleric", effectstest.B04SoulWardenOracle})
+func TestATokenEnteringBesideSkysovereignAndSoulsAttendantStillAsks(t *testing.T) {
+	g := t75ShieldmateDies(t, d151Skysovereign, [3]string{"Soul's Attendant", "Creature — Human Cleric", effectstest.OracleByName("Soul's Attendant")})
 	if ch := t61Settle(t, g); ch == nil {
-		t.Fatal("Beskir Shieldmate's Warrior beside Soul Warden and Skysovereign did not ask")
+		t.Fatal("Beskir Shieldmate's Warrior beside Soul's Attendant and Skysovereign did not ask")
 	}
 }
 

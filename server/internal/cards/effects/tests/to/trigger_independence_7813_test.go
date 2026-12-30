@@ -79,7 +79,9 @@ func TestSolemnInPlayStillAsksBesideARealReactor(t *testing.T) {
 		name, typeLine, oracle string
 		theirs                 bool
 	}{
-		{"Reckless Fireweaver", "Creature — Human Artificer", recklessFireweaver, false},
+		// Reckless Fireweaver's fixed ping commutes with the batch (#9791);
+		// Quicksmith Genius's "you may" loot doesn't.
+		{"Quicksmith Genius", "Creature — Human Artificer", quicksmithGenius, false},
 		{"Academy Manufactor", "Artifact Creature — Assembly-Worker", effectstest.AcademyManufactorOracle, false},
 	} {
 		g := effectstest.NewCatalogGame(t)
