@@ -11746,3 +11746,36 @@ Murmuration's own anthem kept the Sending's batch asking.
 - `effects/tests/ex/footprint_conformance_test.go`: `ExileGraveyardCreatureForToken` and `:big`.
 
 **Back-out.** Putting the closure back on Summoner's Sending brings the prompt back.
+
+## Amendment 2026-12-30 (hundred and fifty-seventh) — a finality permanent carrying a fixed bonus (#10123) · Accepted · S75
+
+trig166's replay of #10123 found Demolisher Spawn's finality counter refused for a second reason: it carried an
+attachment's fixed bonus (`boardProps.hosts`). `staysOnBattlefieldLocked` refused every permanent something with a
+`FixedPT` static was attached to, because the attachment may leave or fall off partway through the batch, and the
+permanent then loses the bonus.
+
+- The bonus can end, but it can't change size: a `FixedPT` static adds the same amount to its host whatever else
+  changes (#8540, `TestFixedPTStaticsAddAFixedAmountToTheirHost`). `boardProps.hosts` now holds, per host, the toughness
+  its attachments' `FixedPT` statics add, counting only those that raise it, read off each static's `Apply` on an empty
+  characteristic. A host is vouched for when it would still be alive without all of it and without every declared
+  anthem (the hundred and thirty-ninth amendment's floor): its toughness minus both is more than its damage.
+- A bonus that lowers toughness (Skullclamp's +1/-1) only raises it by ending, so it isn't counted. A `FixedPT` static
+  with no `Apply`, or one attached to something not on the battlefield, still refuses.
+- Nothing else changes: the batch must still write nothing but what it names (`sparesUntouched`), and an open static, an
+  indestructible permanent at lethal damage, or the permanent's own attachment still refuse.
+
+### What still asks
+
+- A host only its bonus keeps alive (a 1/1 with a +2/+2 Equipment and 1 damage).
+- Marshal's Anthem's undeclared `Anthem` (trig166): declaring it changes what the bot casts first, a heuristic question.
+
+### Tests
+
+- `game/trigger_independence_own_death_8572_test.go`: an Equipment on the permanent is now vouched for; with damage
+  only its +2 survives, or with two such Equipment and damage only one survives, it is not; Skullclamp's +1/-1 with 5
+  damage on a 6/6 is.
+- `effects/tests/to/trigger_independence_finality_equipped_10123_test.go`: Uro's pair beside a finality 1/1 wearing
+  Vulshok Morningstar doesn't ask (on develop it asked) and both orders give the same game; with 1 damage marked it
+  still asks.
+
+**Back-out.** Making `boardProps.hosts` refuse every host again brings the prompt back.

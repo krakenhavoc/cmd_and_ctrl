@@ -22,11 +22,13 @@ import (
 //     count, or by leaving with a permanent that dies the same way. So no
 //     static on the board may set power, toughness or card types, but for one
 //     that reaches only its own source, some other permanent, and one that
-//     adds a fixed amount to a host, some other permanent (boardProps). A
+//     adds a fixed amount to a host, some other permanent, or the host if it
+//     would still be alive without that amount (boardProps, #10123). A
 //     permanent that only an indestructible keeps alive is refused.
 //   - An Aura attached to nothing it may enchant (CR 704.5m): anything
 //     attached is refused, and so is a permanent whose toughness something
-//     attached to it changes.
+//     attached to it changes, unless that is a fixed amount it would survive
+//     losing: the attachment may leave, never change what it adds.
 //   - The legend and world rules (CR 704.5j, CR 704.5k): a legendary
 //     permanent is refused beside another of its name, whoever controls it,
 //     and while anything enters; a world permanent always.
@@ -42,8 +44,12 @@ type boardProps struct {
 	// open is set when something could do it to any permanent.
 	open bool
 	// hosts are the permanents something attached to them gives a fixed
-	// power and toughness.
-	hosts map[uuid.UUID]bool
+	// power and toughness, each with the toughness those bonuses add, counting
+	// only the ones that raise it (#10123). A host is vouched for, as for the
+	// anthems below, when it would still be alive without every such bonus:
+	// the attachment may leave or fall off partway through the batch, but the
+	// amount it adds can't change (StaticAbility.FixedPT).
+	hosts map[uuid.UUID]int
 	// names counts the permanents on the battlefield by name.
 	names map[string]int
 	// anthems is set when a static open would have counted is a declared
@@ -60,7 +66,7 @@ type boardProps struct {
 //
 // Caller must hold g.mu.
 func (g *Game) boardPropsLocked() *boardProps {
-	b := &boardProps{hosts: map[uuid.UUID]bool{}, names: map[string]int{}}
+	b := &boardProps{hosts: map[uuid.UUID]int{}, names: map[string]int{}}
 	if g.boardTypeChangesLocked().cardTypes {
 		b.open = true
 		return b
@@ -113,12 +119,53 @@ func (g *Game) boardPropsLocked() *boardProps {
 	for i := range g.Battlefield.Cards {
 		c := &g.Battlefield.Cards[i]
 		if fixed[c.InstanceID] && c.AttachedTo.ID != uuid.Nil {
-			b.hosts[c.AttachedTo.ID] = true
+			b.hosts[c.AttachedTo.ID] += g.fixedToughnessRaiseLocked(c)
 		}
 		b.names[legendNameOf(c)]++
 	}
 	return b
 }
+
+// fixedToughnessRaise is the toughness the FixedPT statics of source add to
+// its host, counting only the ones that raise it: the most the host loses
+// when every one of them stops applying. A FixedPT static adds the same
+// amount whatever it applies to and reads nothing else (#8540), so its
+// Apply on an empty characteristic is that amount, as
+// TestFixedPTStaticsAddAFixedAmountToTheirHost (cards/effects) reads it. One
+// with no Apply, which no catalog row has, counts as unbounded.
+//
+// Caller must hold g.mu.
+func (g *Game) fixedToughnessRaiseLocked(source *Card) int {
+	d := catalogDef(catalogAbilityKeyOf(source))
+	if d == nil {
+		return 0
+	}
+	host, ok := g.battlefieldCardLocked(source.AttachedTo.ID)
+	if !ok {
+		return unboundedFixedRaise
+	}
+	raise := 0
+	for i := range d.Static {
+		s := &d.Static[i]
+		if !s.FixedPT || s.Layer != Layer7PT || s.RemovesAbilities {
+			continue
+		}
+		if s.Apply == nil {
+			return unboundedFixedRaise
+		}
+		var ch Characteristic
+		s.Apply(&ch, host, g, source)
+		if ch.Toughness > 0 {
+			raise += ch.Toughness
+		}
+	}
+	return raise
+}
+
+// unboundedFixedRaise stands for a fixed bonus whose amount isn't known, or
+// one attached to something not on the battlefield:
+// no toughness survives it.
+const unboundedFixedRaise = 1 << 30
 
 // raisesToughnessOnly reports a declared layer-7 anthem that gives each
 // creature it applies to a fixed +P/+T with a toughness of 0 or more
@@ -206,11 +253,13 @@ func (g *Game) staysOnBattlefieldLocked(c *Card, entries batchEntries) bool {
 	} else if b.names == nil {
 		*b = *g.boardPropsLocked()
 	}
-	if b.open || b.hosts[c.InstanceID] {
+	if b.open {
 		return false
 	}
-	if b.anthems && !(c.ToughnessIsKnown() && c.CurrentToughness()-b.anthemToughness > c.DamageMarked) {
-		// It would not survive every declared anthem ceasing to apply.
+	if raise, hosted := b.hosts[c.InstanceID]; (b.anthems || hosted) &&
+		!(c.ToughnessIsKnown() && raise < unboundedFixedRaise && c.CurrentToughness()-b.anthemToughness-raise > c.DamageMarked) {
+		// It would not survive every declared anthem, and every fixed bonus
+		// attached to it, ceasing to apply.
 		return false
 	}
 	return !c.IsLegendary() || !entries.unknown && len(entries.entries) == 0 && b.names[legendNameOf(c)] == 1 &&
