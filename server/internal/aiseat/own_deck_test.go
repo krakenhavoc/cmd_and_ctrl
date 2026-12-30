@@ -478,3 +478,35 @@ func TestRunnerRecordsTheToldDeckOnce9968(t *testing.T) {
 		watch.mu.Unlock()
 	}
 }
+
+// TestOwnDeckOfCarriesTheSeatsEntersSelfMills (#10201): a card whose own
+// enters row declares a self-mill carries it, read off the catalog row as
+// a wipe is, so a cast from exile, where the view shows no rows, still
+// reads it. A card with no such row carries none.
+func TestOwnDeckOfCarriesTheSeatsEntersSelfMills(t *testing.T) {
+	const (
+		oracleDeadbridgeChant = "506667b1-7922-4959-a5b3-0f8abe8c3615"
+		oracleDemonicTutor    = "82004860-e589-4e38-8d61-8c0210e4ea39"
+	)
+	room := newSecretRoom(t)
+	g := room.Game
+	me := g.Seats[0]
+	g.WithWriteLock(func() {
+		dc := game.NewCard("Deadbridge Chant", me.ID)
+		dc.OracleID, dc.TypeLine, dc.ManaCost = oracleDeadbridgeChant, "Enchantment", "{4}{B}{G}"
+		dt := game.NewCard("Demonic Tutor", me.ID)
+		dt.OracleID, dt.TypeLine, dt.ManaCost = oracleDemonicTutor, "Sorcery", "{1}{B}"
+		g.Exile.Cards = append(g.Exile.Cards, dc)
+		me.Library.Cards = append(me.Library.Cards, dt)
+	})
+	got := map[string]aiseat.DeckCard{}
+	for _, d := range aiseat.OwnDeckOf(g, me.ID) {
+		got[d.Name] = d
+	}
+	if d := got["Deadbridge Chant"]; d.EntersSelfMills != 10 || d.RecurringSelfMills != 0 {
+		t.Errorf("Deadbridge Chant = %+v, want EntersSelfMills 10 and no recurring mill", d)
+	}
+	if d := got["Demonic Tutor"]; d.EntersSelfMills != 0 || d.RecurringSelfMills != 0 {
+		t.Errorf("Demonic Tutor = %+v, want no self-mill", d)
+	}
+}

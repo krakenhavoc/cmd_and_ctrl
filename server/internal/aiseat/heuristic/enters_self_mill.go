@@ -61,8 +61,44 @@ func entersSelfMills(c *protocol.CardView) int {
 // the floor through c's own enters triggers, and with
 // CastRecurringMillsKeepLibrary its recurring ones (#10127).
 func (p *Policy) castMillsShort(st *state, c *protocol.CardView) bool {
+	if !p.cfg.CastMillsKeepLibrary {
+		return false
+	}
 	// #10127 (recurring_self_mill.go): with its upkeep and end-step mills.
-	return p.cfg.CastMillsKeepLibrary && p.selfMillShort(st, p.castSelfMills(c))
+	n := p.castSelfMills(c)
+	if n == 0 {
+		n = p.ownCastSelfMills(st, c)
+	}
+	return p.selfMillShort(st, n)
+}
+
+// #10201: in data173's seed 17301012 (round 15) dsc-death-toll cast
+// Deadbridge Chant from Cemetery Tampering's hideaway exile at a library
+// of 9, at +103.00, and lost to its next draw. A card in exile shows the
+// seat no ability rows (the view stamps them on the hand, the command
+// zone, the stack, the graveyard and the battlefield), and a hideaway card
+// is face down there too, so entersSelfMills read 0. The seat's own
+// decklist (ADR 0247 §1) says what each of its cards mills as it enters,
+// read off the catalog row as its wipes are, and a card of its own that
+// shows no rows is read from there.
+
+// ownCastSelfMills is castSelfMills read off the seat's own decklist, for
+// a card of the bot's own that the view shows without its rows. 0 when the
+// card shows rows (castSelfMills read them), is another seat's, or the
+// policy was not told this seat's deck.
+func (p *Policy) ownCastSelfMills(st *state, c *protocol.CardView) int {
+	if c == nil || len(c.AbilityRows) > 0 || c.Owner != st.me || p.ownNames == nil || p.ownDeckSeat != st.me {
+		return 0
+	}
+	m, ok := p.ownNames.selfMills[c.Name]
+	if !ok {
+		return 0
+	}
+	n := m[0]
+	if p.cfg.CastRecurringMillsKeepLibrary {
+		n += libraryClockTurns * m[1]
+	}
+	return n
 }
 
 // putMillsShort reports whether putting c onto the battlefield mills the
