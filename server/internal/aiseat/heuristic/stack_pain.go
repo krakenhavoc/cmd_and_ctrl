@@ -131,7 +131,7 @@ func (p *Policy) chargeCastPainOnStack(st *state, m legal.Move, v float64, reaso
 // takes, on the life curve counter_life_loss.go prices a counter by
 // (lifeLossCost). Zero when nothing on the stack damages the bot.
 func (p *Policy) shieldStackLethal(st *state, pv *protocol.PurposeView, saved float64) (float64, string) {
-	if !p.cfg.ShieldReadsStackDamage || !stopsStackDamage(pv) ||
+	if !p.cfg.ShieldReadsStackDamage || !stopsStackDamage(pv, p.shieldPricesStackLife()) ||
 		saved >= shieldLethalSave || st.myEval == nil || st.myEval.CantLoseLife {
 		return 0, ""
 	}
@@ -150,7 +150,7 @@ func (p *Policy) shieldStackLethal(st *state, pv *protocol.PurposeView, saved fl
 		}
 	}
 	if loss+dmg < st.myEval.Life {
-		if !pv.PreventsOnlyDamageToYou {
+		if !pv.PreventsOnlyDamageToYou || !p.shieldPricesStackLife() {
 			// Teferi's Protection keeps its lethal reading: spent on a
 			// few life, it is not there for the wipe.
 			return 0, ""
@@ -160,14 +160,20 @@ func (p *Policy) shieldStackLethal(st *state, pv *protocol.PurposeView, saved fl
 	return shieldLethalSave - saved, ", shield: the damage on the stack and the attack kill me"
 }
 
+// shieldPricesStackLife is #10231's reading: a shield of damage to the
+// bot alone stops the stack's damage, and short of lethal is worth the
+// life it saves. It reads Config.ShieldReadsStackDamage for now; the
+// dedicated switch is posted on #10231 for the lane that holds config_*.
+func (p *Policy) shieldPricesStackLife() bool { return p.cfg.ShieldReadsStackDamage }
+
 // stopsStackDamage reports whether a shield's `prevent` stops damage on
 // the stack aimed at its controller: Teferi's Protection
 // (SurvivePhasesOut: its controller's life can't change), or, with
-// Config.ShieldReadsStackDamage's #10231 reading, a prevention of damage
-// to its controller alone that is not of combat damage alone (Riot
-// Control; not Holy Day). The scope is the one smart auto-pass matches
-// `prevent` by (internal/legal, you_prevent.go).
-func stopsStackDamage(pv *protocol.PurposeView) bool {
+// #10231's reading (youOnly), a prevention of damage to its controller
+// alone that is not of combat damage alone (Riot Control; not Holy Day).
+// The scope is the one smart auto-pass matches `prevent` by
+// (internal/legal, you_prevent.go).
+func stopsStackDamage(pv *protocol.PurposeView, youOnly bool) bool {
 	if pv == nil || !pv.Declares("prevent") {
 		return false
 	}
@@ -176,5 +182,5 @@ func stopsStackDamage(pv *protocol.PurposeView) bool {
 	}
 	// Ultimate Magic: Holy prevents only when cast from exile; its
 	// `survive` is the part that always holds, so it isn't read here.
-	return pv.PreventsOnlyDamageToYou && !pv.PreventsCombatDamageOnly && !pv.Declares("survive")
+	return youOnly && pv.PreventsOnlyDamageToYou && !pv.PreventsCombatDamageOnly && !pv.Declares("survive")
 }
