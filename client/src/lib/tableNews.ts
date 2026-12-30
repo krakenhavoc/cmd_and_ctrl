@@ -31,7 +31,9 @@
 
 import { emptyBeatTracker, track, type BeatTracker } from "./combatBeats";
 import { countedName } from "./combatDock";
+import { POISON_LETHAL } from "./counterTypes";
 import { formatLife } from "./elimination";
+import { L } from "./labels";
 import { visibleCardName } from "./lifeCause";
 import type { CardView, GameView, LogEvent, PlayerView } from "./protocol";
 import { joinPhrases } from "./stackLane";
@@ -248,6 +250,8 @@ function outLines(
       const who = yours ? "You" : seatName(view, e.seat);
       const are = yours ? "are" : "is";
       if (e.cause === "concede") return `${who} conceded and ${are} out of the game`;
+      // #10220: CR 810.8a, out because a teammate lost or conceded.
+      if (e.cause === "team") return L.newsOutWithTeam(who, yours);
       const why = whyOut(e, view);
       return `${who} ${are} out of the game${why && `: ${why}`}`;
     });
@@ -264,7 +268,10 @@ function whyOut(e: LogEvent, view: GameView): string {
     case "empty_draw":
       return "drew from an empty library";
     case "poison":
-      return "10 poison counters";
+      // #10220: the count that applied, when the entry says it was not
+      // ten: a Two-Headed Giant team's fifteen (CR 704.6b), or a poison
+      // tolerance. The server sends it as the entry's amount.
+      return `${typeof e.amount === "number" && e.amount > 0 ? e.amount : POISON_LETHAL} poison counters`;
     case "commander_damage":
       return "commander damage";
     case "effect":
