@@ -48,6 +48,18 @@ import (
 // moved runs are counted at the base run's cost, and no more of them are
 // made than fit in what it leaves. On the boards the curated tables play a
 // run makes few estimates and the count binds nowhere.
+//
+// #10287: on seed 20702002's 105-permanent token board (perf9, round 26)
+// the meter read nothing: a run there makes no race estimate and asks
+// unblockedPower nothing afresh, yet each took 0.15-0.25 s, and with every
+// split's moved run a decision took 0.5-1.3 s. Its time was in the block
+// tests (couldBlockNow, 50,000-85,000 a run) and the lethal matchings
+// (lethalCombatWith, about 1,400) of the keep-home and push pricing. Both
+// now count on the meter too, a block test asked afresh as one and a
+// matching as one more than its attackers times its blockers, so that
+// board's base run reads 96,000-134,000 and leaves the moves no run (the
+// other equip rules judge them, as past the cap). Every decision of
+// --seed 20702000 --games 3 --rotate stayed the same.
 
 const (
 	// equipDryRunSteps is the declarations one decision's moved runs may
