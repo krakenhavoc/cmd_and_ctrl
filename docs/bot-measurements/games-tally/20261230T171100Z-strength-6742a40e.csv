@@ -1,0 +1,2 @@
+date,tool,rev,table,seats,games,estimate,note
+2026-12-30T17:11:00Z,strength,feat/bot-r11-own-hit-1@075f85666f5e,curated,4,144,0,heuristic vs heuristic-without:Retaliate
