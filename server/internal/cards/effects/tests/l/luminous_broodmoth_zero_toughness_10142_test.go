@@ -3,6 +3,8 @@ package testsl
 import (
 	"testing"
 
+	"github.com/google/uuid"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects/effectstest"
@@ -78,4 +80,53 @@ func TestLuminousBroodmothLoopUnderAnOpponentsArchetypeIsADraw10142(t *testing.T
 	if g.Outcome == nil || g.Outcome.Kind != game.OutcomeDraw || g.Outcome.Cause != game.OutcomeCauseMandatoryLoop {
 		t.Fatalf("outcome = %+v, want a mandatory-loop draw", g.Outcome)
 	}
+}
+
+// The arena game's shape: an X = 0 Hangarback Walker, so each time round
+// the Broodmoth's return and the Walker's own Thopter trigger go on the
+// stack together and its controller is asked to order them. Ordering two
+// mandatory triggers is no way to stop the loop, and the Walker triggers
+// that pile up under it each time round don't make it a different loop:
+// it is still CR 104.4b's draw.
+func TestLuminousBroodmothWalkerLoopUnderArchetypeIsADraw10142(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me, opp := g.Seats[0], g.Seats[1]
+	effectstest.B12Push(g, me.ID, "Luminous Broodmoth", "Creature — Insect", lbBroodmothOracle, 3, 4)
+	effectstest.B12Push(g, opp.ID, "Archetype of Imagination", "Enchantment Creature — Human Wizard", lbArchetypeOracle, 3, 2)
+	walker := effectstest.B12Push(g, me.ID, "Hangarback Walker", "Artifact Creature — Construct", lbHangarbackOracle, 0, 0)
+	effectstest.KillCreature(t, g, me.ID, walker)
+	orders := 0
+	for i := 0; i < 600 && g.State == game.StateActive && !effectstest.StackFullyEmpty(g); i++ {
+		if lbAnswerTriggerOrder(t, g, me.ID) {
+			orders++
+			continue
+		}
+		if err := g.PassPriority(); err != nil {
+			t.Fatalf("pass %d: %v", i, err)
+		}
+	}
+	if g.State == game.StateActive {
+		t.Fatalf("the Walker loop was still running after 600 steps (loop notice %+v, cycle %+v)", g.LoopNotice, g.LoopCycle)
+	}
+	if orders < 2 {
+		t.Fatalf("answered %d trigger-order prompts, want one each time round", orders)
+	}
+	if g.Outcome == nil || g.Outcome.Kind != game.OutcomeDraw || g.Outcome.Cause != game.OutcomeCauseMandatoryLoop {
+		t.Fatalf("outcome = %+v, want a mandatory-loop draw", g.Outcome)
+	}
+}
+
+// lbAnswerTriggerOrder answers chooser's open trigger-order prompt in
+// the order offered, and reports whether there was one.
+func lbAnswerTriggerOrder(t *testing.T, g *game.Game, chooser uuid.UUID) bool {
+	t.Helper()
+	for _, c := range g.PendingChoices {
+		if c != nil && c.Kind == game.PendingChoiceTriggerOrder && c.Chooser == chooser {
+			if err := g.ResolveTriggerOrder(c.ID, chooser, append([]uuid.UUID(nil), c.TriggerOrderIDs...)); err != nil {
+				t.Fatalf("ResolveTriggerOrder: %v", err)
+			}
+			return true
+		}
+	}
+	return false
 }

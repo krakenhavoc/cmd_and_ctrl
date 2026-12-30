@@ -28,22 +28,40 @@ export function findCardView(view: Partial<Zones>, id: string | undefined): Card
 }
 
 /**
- * commanderReturnWaiting is "Alice is deciding about their commander",
- * or "" when no commander_return prompt is open. Public state only: the
- * chooser of each open prompt is on every seat's view. The deciding
- * seat reads the prompt itself in the dock, which hides this line.
+ * commanderReturnWaiting is the line the table reads while an owner
+ * decides whether a card goes to the command zone (CR 903.9a): "Alice is
+ * deciding about Will Kenrith", or "" when no commander_return prompt is
+ * open. It names the card, which is public where it waits (a graveyard or
+ * exile), so the line fits a Commander, an Oathbreaker and a signature
+ * spell alike (#10243); a card the viewer can't find reads "a card going
+ * to the command zone". Owners are named as the board names them. Public
+ * state only: the chooser of each open prompt is on every seat's view.
+ * The deciding seat reads the prompt itself in the dock, which hides this
+ * line.
  */
 export function commanderReturnWaiting(
-  view: Pick<GameView, "pending_choices" | "seats"> | null | undefined,
+  view: (Pick<GameView, "pending_choices" | "seats"> & Partial<Zones>) | null | undefined,
 ): string {
   const names: string[] = [];
+  const cards: string[] = [];
+  let asked = 0;
+  let unseen = false;
   for (const c of view?.pending_choices ?? []) {
     if (c.kind !== "commander_return") continue;
-    const name = view?.seats?.find((s) => s.id === c.chooser)?.name;
-    if (name && !names.includes(name)) names.push(name);
+    const seat = view?.seats?.find((s) => s.id === c.chooser);
+    const name = seat ? (seat.display_name ?? seat.name) : undefined;
+    if (!name) continue;
+    if (!names.includes(name)) names.push(name);
+    asked++;
+    const card = findCardView(view ?? {}, c.source)?.name;
+    if (!card) unseen = true;
+    else if (!cards.includes(card)) cards.push(card);
   }
   if (names.length === 0) return "";
-  return names.length === 1
-    ? `${names[0]} is deciding about their commander`
-    : `${nameList(names)} are deciding about their commanders`;
+  const about = !unseen
+    ? nameList(cards)
+    : asked > 1
+      ? "cards going to the command zone"
+      : "a card going to the command zone";
+  return `${nameList(names)} ${names.length === 1 ? "is" : "are"} deciding about ${about}`;
 }

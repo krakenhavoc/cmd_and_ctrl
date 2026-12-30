@@ -529,10 +529,14 @@ describe("commander_return and a commander's replacement, ADR 0115 PR 5", () => 
 
   it("tells the other seats who is deciding while the question is open", async () => {
     const t = withChoice({ kind: "commander_return", chooser: OPP, source: "cmdr" });
+    const owners = t.seats.find((s) => s.id === OPP)!;
+    owners.graveyard = zone("graveyard", OPP, [commander("graveyard", OPP)]) as never;
     const c = await mountGame(t);
     expect(dockOf(c).querySelector('[role="dialog"]')).toBeNull();
+    // #10243: it names the card, so it reads right for an Oathbreaker or a
+    // signature spell too.
     expect(dockOf(c).querySelector(".pass-hint")?.textContent).toBe(
-      "Opp is deciding about their commander",
+      "Opp is deciding about Kenrith, the Returned King",
     );
     // It closes with the question.
     snapshot(table());

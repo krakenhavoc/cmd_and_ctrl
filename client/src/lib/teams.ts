@@ -253,10 +253,13 @@ export function starMark(
   return seat.eliminated ? null : "ally";
 }
 
-/** The names of `seat`'s two enemies at a Star table, in seat order. */
+/**
+ * The names of `seat`'s two enemies at a Star table, in seat order, by
+ * the names the board shows (#10242).
+ */
 export function starEnemyNames(seats: readonly PlayerView[], seat: PlayerView): string[] {
   const ids = new Set(seat.star_enemies ?? []);
-  return seats.filter((s) => ids.has(s.id)).map((s) => s.name);
+  return seats.filter((s) => ids.has(s.id)).map((s) => s.display_name ?? s.name);
 }
 
 /** One of a seat's two enemies at a Star table, and whether they are out. */
@@ -279,10 +282,13 @@ export function starEnemies(seats: readonly PlayerView[], seat: PlayerView): Sta
     .map((s) => ({ name: s.display_name ?? s.name, out: !!s.eliminated }));
 }
 
-/** The names of the players within `seat`'s range, in seat order. */
+/**
+ * The names of the players within `seat`'s range, in seat order, by the
+ * names the board shows (#10242).
+ */
 export function inRangeNames(seats: readonly PlayerView[], seat: PlayerView): string[] {
   const ids = new Set(seat.in_range ?? []);
-  return seats.filter((s) => ids.has(s.id)).map((s) => s.name);
+  return seats.filter((s) => ids.has(s.id)).map((s) => s.display_name ?? s.name);
 }
 
 // The board's team plates (#9950): each team shown together, once, with a

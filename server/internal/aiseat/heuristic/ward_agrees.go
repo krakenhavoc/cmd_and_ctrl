@@ -36,8 +36,9 @@ func answersHost(card *protocol.CardView) bool {
 	return card != nil && hasSubtypeWord(card, "aura") && auraPurposeOf(card) != auraBenefit
 }
 
-// myHarmTargets reports whether an Aura spell or an enters trigger of the
-// bot's on the stack answers permanent src, as the file comment says.
+// myHarmTargets reports whether an Aura spell, an enters trigger or a
+// trigger whose row takes its pick (#10224) of the bot's on the stack
+// answers permanent src, as the file comment says.
 func (st *state) myHarmTargets(src *protocol.CardView) bool {
 	for i := range st.view.StackItems {
 		it := &st.view.StackItems[i]
@@ -59,6 +60,11 @@ func (st *state) myHarmTargets(src *protocol.CardView) bool {
 		case "triggered":
 			if by := st.bf[it.SourceCardID]; by != nil && by.Purpose != nil && st.entersItem(it, by) &&
 				(entersAnswer(by.Purpose, src) || st.cfgWardEntersExile && entersExilesAnswer(by.Purpose, src)) {
+				return true
+			}
+			// #10224 (ward_trigger_answer.go): a row that declares its own
+			// removal or exile (Summon: Ixion's chapter I).
+			if triggerItemAnswers(st.bf[it.SourceCardID], it) {
 				return true
 			}
 		}

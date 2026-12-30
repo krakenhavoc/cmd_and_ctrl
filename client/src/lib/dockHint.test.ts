@@ -241,22 +241,66 @@ describe("passHint", () => {
 });
 
 describe("passHint while a commander is being decided (ADR 0115 PR 5)", () => {
-  const prompt = (chooser: string) =>
-    ({ id: "c1", kind: "commander_return", chooser, count: 1, options: [] }) as never;
+  const prompt = (chooser: string, source?: string) =>
+    ({
+      id: `c-${chooser}`,
+      kind: "commander_return",
+      chooser,
+      source,
+      count: 1,
+      options: [],
+    }) as never;
+  const zone = (kind: string, cards: { instance_id: string; name: string }[] = []) => ({
+    kind,
+    count: cards.length,
+    cards,
+  });
   const two = [
-    { id: "a", name: "Alice", seat: 0 },
-    { id: "b", name: "Bob", seat: 1 },
+    { id: "a", name: "Alice", seat: 0, graveyard: zone("graveyard") },
+    {
+      id: "b",
+      name: "bob42",
+      display_name: "Bob",
+      seat: 1,
+      graveyard: zone("graveyard", [{ instance_id: "will", name: "Will Kenrith" }]),
+    },
   ] as never;
+  const exile = zone("exile", [{ instance_id: "bolt", name: "Lightning Bolt" }]) as never;
 
-  it("names the seat deciding, with or without priority", () => {
+  it("names the seat deciding and the card, with or without priority", () => {
+    const v = view("precombat_main", { seats: two, pending_choices: [prompt("b", "will")] });
+    expect(passHint(v, false)).toBe("Bob is deciding about Will Kenrith");
+    expect(passHint(v, true)).toBe("Bob is deciding about Will Kenrith");
+  });
+
+  // #10243: an Oathbreaker's signature spell is not "their commander".
+  it("names a signature spell in exile the same way", () => {
+    const v = view("precombat_main", {
+      seats: two,
+      exile,
+      pending_choices: [prompt("b", "will"), prompt("b", "bolt")],
+    });
+    expect(passHint(v, false)).toBe("Bob is deciding about Will Kenrith and Lightning Bolt");
+  });
+
+  it("says a card going to the command zone when it can't see the card", () => {
     const v = view("precombat_main", { seats: two, pending_choices: [prompt("b")] });
-    expect(passHint(v, false)).toBe("Bob is deciding about their commander");
-    expect(passHint(v, true)).toBe("Bob is deciding about their commander");
+    expect(passHint(v, false)).toBe("Bob is deciding about a card going to the command zone");
   });
 
   it("names every owner when several are deciding", () => {
     const v = view("precombat_main", { seats: two, pending_choices: [prompt("a"), prompt("b")] });
-    expect(passHint(v, false)).toBe("Alice and Bob are deciding about their commanders");
+    expect(passHint(v, false)).toBe(
+      "Alice and Bob are deciding about cards going to the command zone",
+    );
+    const seen = view("precombat_main", {
+      seats: two,
+      exile,
+      pending_choices: [prompt("a", "bolt"), prompt("b", "will")],
+    });
+    expect(passHint(seen, false)).toBe(
+      "Alice and Bob are deciding about Lightning Bolt and Will Kenrith",
+    );
   });
 
   it("goes away with the question", () => {
