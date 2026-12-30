@@ -73,13 +73,27 @@ const (
 	// answered prompt. It makes the loop optional (CR 104.4b).
 	loopBeatDecision = "d"
 	// loopBeatTarget: a target picked for an ability as it goes on the
-	// stack. The ability is still mandatory: every target keeps the loop
-	// going, so the pick is no way to stop it.
+	// stack, for a clause that needs at least one. The ability is still
+	// mandatory: every target keeps the loop going, so the pick is no way
+	// to stop it. An "up to" clause's pick is a loopBeatDecision.
 	loopBeatTarget = "t"
 	// loopBeatAuto: a prompt answered from a standing answer (ADR 0127).
 	// Somebody chose that answer, so it makes the loop optional.
 	loopBeatAuto = "a"
 )
+
+// loopBeatOfChoice is the beat an answered prompt takes. A target
+// picked for a clause that needs one (Sanguine Bond's "target
+// opponent") is loopBeatTarget: every answer keeps the loop going. An
+// "up to" clause (Apex Altisaur's "up to one target creature", #10213)
+// may be answered with no target at all, which stops the loop, so its
+// pick is an optional action like any other decision (CR 104.4b).
+func loopBeatOfChoice(c *PendingChoice) string {
+	if c != nil && c.Kind == PendingChoicePickTarget && c.PickTargetMin > 0 {
+		return loopBeatTarget
+	}
+	return loopBeatDecision
+}
 
 // LoopCycleKind says whether a detected cycle holds a choice.
 type LoopCycleKind string
