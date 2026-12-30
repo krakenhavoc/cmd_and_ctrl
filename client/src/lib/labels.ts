@@ -1144,6 +1144,17 @@ export const LABEL_SPECS = {
     ],
     doc: "an Oathbreaker deck's signature spell (#8522): the SIG badge on the card in every zone, the command-zone slot's title beside the Oathbreaker, and the card preview's chip where a commander's says commander",
   }),
+  signatureSpellFor: dynamicLabel({
+    stem: "signature spell for ",
+    match: "prefix",
+    shape: "signature spell for <Oathbreaker>",
+    make: (oathbreaker: string) => `signature spell for ${oathbreaker}`,
+    example: ["Jaya Ballard"],
+    kind: "aria",
+    role: "generic",
+    owners: [`${BOARD}Card.svelte`, `${BOARD}CommandStrip.svelte`],
+    doc: "#10199 (ADR 0249 §8): a partner Oathbreaker deck's signature spell's SIG badge and command-zone slot, naming the Oathbreaker that must be on the battlefield for it to be cast",
+  }),
   signatureSpellTax: label({
     name: "signature spell tax",
     kind: "aria",

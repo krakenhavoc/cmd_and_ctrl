@@ -307,6 +307,10 @@
     // unlock buttons only to the Room's controller (CR 709.5e). Set by
     // BattlefieldRow; undefined everywhere else, which offers none.
     viewerID?: string | null;
+    // #10199: a partner Oathbreaker deck's signature spell's own
+    // Oathbreaker, by name, for the SIG badge's hover. Set by the
+    // command-zone strips; undefined everywhere else.
+    signatureFor?: string;
     // #4556: wear the keyword flourishes (flying hover, reach lean,
     // deathtouch edge, strike blades, lifelink glow). BattlefieldRow
     // sets it; the hand, stack, exile and every other Card leave it off,
@@ -409,6 +413,7 @@
     priority = false,
     memberIDs,
     viewerID,
+    signatureFor,
     flourishes = false,
     onClick,
   }: Props = $props();
@@ -1248,7 +1253,10 @@
     {#if card.is_signature_spell}
       <!-- #8522: an Oathbreaker deck's signature spell, where CMD sits on
            its Oathbreaker. -->
-      <span class="badge cmd sig" title={L.signatureSpellBadge} aria-label={L.signatureSpellBadge}
+      <span
+        class="badge cmd sig"
+        title={signatureFor ? L.signatureSpellFor(signatureFor) : L.signatureSpellBadge}
+        aria-label={signatureFor ? L.signatureSpellFor(signatureFor) : L.signatureSpellBadge}
         >SIG</span
       >
     {/if}

@@ -33,6 +33,7 @@ import {
   type ExileStripEntry,
 } from "./exileStrip";
 import { L } from "./labels";
+import { pairCommandCards, signatureWaitReason } from "./signaturePairing";
 import { canCastFromHand, castAnywayBlocked, castAnywayOffered, type Legality } from "./timing";
 
 /** The `from_zone` a strip card is cast from. */
@@ -87,7 +88,8 @@ export function commanderStripEntries(
   if (!view || !viewerID) return [];
   const seat = view.seats?.find((s) => s.id === viewerID);
   if (!seat) return [];
-  return (seat.command?.cards ?? []).map((card) => ({
+  // #10199: a partner deck's signature spell beside its own Oathbreaker.
+  return pairCommandCards(seat.command?.cards ?? []).map((card) => ({
     card,
     zone: "command" as const,
     state: "now" as const,
@@ -129,7 +131,14 @@ export function castStripLegality(
   view: GameView,
   viewerID: string | null,
 ): Legality {
-  if (entry.zone === "command") return canCastFromHand(entry.card, view, viewerID);
+  if (entry.zone === "command") {
+    const verdict = canCastFromHand(entry.card, view, viewerID);
+    if (verdict.legal) return verdict;
+    // #10199: a partner deck's signature spell names the Oathbreaker it
+    // waits for, where the server's reason says only "its own".
+    const wait = signatureWaitReason(entry.card, view, viewerID);
+    return wait ? { legal: false, reason: wait } : verdict;
+  }
   return exileEntryLegality(entry, view, viewerID);
 }
 
