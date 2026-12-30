@@ -7,7 +7,7 @@
 # -part=I/N runs the I-th of N equal parts, for a package split over machines.
 #
 # A package whose tests are serial uses one core however many the machine
-# has: internal/game and internal/lobby are like that. This builds the test binary once, lists its top-level
+# has: internal/game, internal/lobby and internal/aiseat/heuristic are like that. This builds the test binary once, lists its top-level
 # tests, and lets one process per core take the next batch until none are
 # left. Tests stay serial inside a process and share nothing between
 # processes but the package's directory, so a test that reads package state
