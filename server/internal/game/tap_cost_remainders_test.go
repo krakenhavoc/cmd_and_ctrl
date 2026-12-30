@@ -1,6 +1,7 @@
 package game
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/google/uuid"
@@ -254,5 +255,40 @@ func TestTapsKeepABlackOnlyXBlack(t *testing.T) {
 	}
 	if tbPool("B", "G", "G", "G").CanPay(left, 0) {
 		t.Errorf("three green paid the X of %v", left)
+	}
+}
+
+// tap124 (#9534): two black creatures convoking {2}{B}{B} may also pay
+// fewer coloured symbols: {1}{B} (one on a {B}, one on a {1}) and
+// {B}{B} (both on the {2}), most coloured first. The matching's own
+// remainder, {2}, is not among them.
+func TestFewerColouredRemaindersOfConvoke(t *testing.T) {
+	cost := parseCostForTapTest(t, "{2}{B}{B}")
+	payers := []Card{{Colors: []string{"B"}}, {Colors: []string{"B"}}}
+	var got []string
+	for _, c := range fewerColouredRemainders(cost, payers, tapRemainderCap) {
+		got = append(got, c.String())
+	}
+	if want := []string{"{1}{B}", "{B}{B}"}; strings.Join(got, " ") != strings.Join(want, " ") {
+		t.Errorf("remainders = %v, want %v", got, want)
+	}
+	// The matching's count alone is unchanged.
+	if n := len(tapPermanentsRemainders(cost, convokeForTest(), payers, 0)); n != 1 {
+		t.Errorf("%d remainders at the matching's count, want 1", n)
+	}
+}
+
+// A creature left off a coloured symbol must have a generic one to
+// pay: {1}{B}{B} with two black creatures leaves {B} (one on the {1}),
+// and both on generic is one too many.
+func TestFewerColouredRemaindersNeedAGenericToPay(t *testing.T) {
+	cost := parseCostForTapTest(t, "{1}{B}{B}")
+	payers := []Card{{Colors: []string{"B"}}, {Colors: []string{"B"}}}
+	var got []string
+	for _, c := range fewerColouredRemainders(cost, payers, tapRemainderCap) {
+		got = append(got, c.String())
+	}
+	if want := []string{"{B}"}; strings.Join(got, " ") != strings.Join(want, " ") {
+		t.Errorf("remainders = %v, want %v", got, want)
 	}
 }
