@@ -375,6 +375,26 @@ export const LABEL_SPECS = {
     owners: [`${BOARD}ExileStrip.svelte`, `${BOARD}CommandStrip.svelte`],
     doc: "a seat's command zone beside its hand (#2349): yours in the castable strip, others' in their command strip; the tutorial's commander step and the table.commander hint anchor to yours, within your board",
   }),
+  castStripCount: dynamicLabel({
+    stem: " you may cast",
+    match: "contains",
+    shape: "<N> commander(s), <N> signature spell(s) and <N> exiled card(s) you may cast",
+    make: (commanders: number, signatureSpells: number, exiled: number, oathbreaker = false) =>
+      `${andList(
+        [
+          commanders > 0 ? plural(commanders, oathbreaker ? "Oathbreaker" : "commander") : "",
+          signatureSpells > 0 ? plural(signatureSpells, "signature spell") : "",
+          exiled > 0 || (commanders === 0 && signatureSpells === 0)
+            ? `${exiled} exiled ${exiled === 1 ? "card" : "cards"}`
+            : "",
+        ].filter((part) => part !== ""),
+      )} you may cast`,
+    example: [1, 1, 0, true],
+    kind: "aria",
+    role: "button",
+    owners: [`${BOARD}ExileStrip.svelte`],
+    doc: '#10222: the castable strip\'s narrow-panel chip, counting commanders (Oathbreakers at an Oathbreaker table), signature spells and exiled cards apart; a ", <N> ready" count follows while the move list is known',
+  }),
   companion: dynamicLabel({
     stem: " companion, ",
     match: "contains",

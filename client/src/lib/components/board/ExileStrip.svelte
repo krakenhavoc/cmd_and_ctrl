@@ -144,8 +144,13 @@
   const entries = $derived(castStripEntries(view, viewerID));
   const commandEntries = $derived(entries.filter((e) => e.zone === "command"));
   const exileEntries = $derived(entries.filter((e) => e.zone !== "command"));
-  const commanderCount = $derived(commandEntries.length);
-  const exileCount = $derived(entries.length - commanderCount);
+  // #10222: an Oathbreaker deck's signature spell waits in the command zone
+  // beside its Oathbreaker, but it is not a commander (#8972), so the chip
+  // and the tag count it apart.
+  const signatureCount = $derived(commandEntries.filter((e) => e.card.is_signature_spell).length);
+  const commandCount = $derived(commandEntries.length);
+  const oathbreakerTable = $derived(view.settings?.format === "oathbreaker");
+  const exileCount = $derived(entries.length - commandCount);
   // #2349: the commanders are this seat's command zone on the board now,
   // so their group carries the tile's name, `<name> command zone, N
   // card(s)` (labels.ts commandZone).
@@ -190,24 +195,23 @@
       ).length,
   );
   const chipLabel = $derived(
-    stripCountPhrase(commanderCount, exileCount) +
-      " you may cast" +
+    L.castStripCount(commandCount - signatureCount, signatureCount, exileCount, oathbreakerTable) +
       (legal.known ? `, ${readyCount} ready` : ""),
   );
-  function stripCountPhrase(commanders: number, exiled: number): string {
-    const ex = `${exiled} exiled ${exiled === 1 ? "card" : "cards"}`;
-    if (commanders === 0) return ex;
-    const cmd = `${commanders} ${commanders === 1 ? "commander" : "commanders"}`;
-    return exiled === 0 ? cmd : `${cmd} and ${ex}`;
-  }
   // The strip's own name and the chip's word: unchanged while it holds
   // only exile cards.
   const stripLabel = $derived(
-    commanderCount === 0 ? "castable from exile" : "castable from other zones",
+    commandCount === 0 ? "castable from exile" : "castable from other zones",
   );
-  const chipWord = $derived(commanderCount === 0 ? "exile" : exileCount === 0 ? "cmd" : "cast");
+  const chipWord = $derived(commandCount === 0 ? "exile" : exileCount === 0 ? "cmd" : "cast");
   const tagText = $derived(
-    commanderCount === 0 ? "from exile" : exileCount === 0 ? "commander" : "other zones",
+    commandCount === 0
+      ? "from exile"
+      : exileCount > 0
+        ? "other zones"
+        : signatureCount > 0
+          ? "command zone"
+          : "commander",
   );
   // Two cards sit side by side; from three on they overlap like the
   // hand, tightening with handOverlap so a long strip cannot outgrow
