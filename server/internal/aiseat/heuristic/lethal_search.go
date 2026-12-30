@@ -1289,6 +1289,9 @@ func lethalCombatWith(st *state, defender string, attackers, blockers []*protoco
 	// before the regular damage step (first_strike_counters.go).
 	attackers = firstStrikeHitCountered(st, defender, attackers, blockers)
 	lifeTimes := lifeLossTimes(st, defender, attackers, extra)
+	// #10229: a trampler's blockers absorb its own power, before the
+	// amplifiers (trample_amps.go).
+	scale := trampleAmpScale(st, attackers, extra)
 	attackers = ampAttackers(st, attackers, extra)
 	weighted := make([]*protocol.CardView, len(attackers))
 	for i, a := range attackers {
@@ -1315,7 +1318,7 @@ func lethalCombatWith(st *state, defender string, attackers, blockers []*protoco
 	}
 	for _, a := range weighted {
 		if hasKeyword(a, "trample") && combatPower(a) > 0 {
-			through = max(through, trampleBound(st, defender, weighted, blockers))
+			through = max(through, trampleBoundScaled(st, defender, weighted, blockers, scale))
 			break
 		}
 	}
