@@ -29,7 +29,11 @@ func init() {
 		Name:         "The Lost and the Damned",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.OnAny([]game.EventKind{game.EventETB, game.EventCast},
+			// #9992: its entry half sees only lands of yours entering, as data
+			// (wider than the closure, which also reads where the land came
+			// from). The cast half is untouched: a batch that casts a spell
+			// still reaches the row.
+			effects.WithEntryLand(effects.OnAny([]game.EventKind{game.EventETB, game.EventCast},
 				func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					switch ev.Kind {
 					case game.EventCast:
@@ -44,7 +48,7 @@ func init() {
 					return false
 				},
 				"The Lost and the Damned — create a 3/3 red Spawn creature token",
-				effects.Do(effects.CreateToken{Template: effects.TokenCard("3/3 red Spawn"), N: 1})),
+				effects.Do(effects.CreateToken{Template: effects.TokenCard("3/3 red Spawn"), N: 1}))),
 		},
 	})
 }
