@@ -88,11 +88,21 @@ func (p *Policy) keepsAnswer(st *state, m legal.Move, fights func(id string) boo
 		// commanders', so it is not spare.
 		n--
 	}
+	floor := 0.0
+	if p.cfg.KeepAnswersForLethalCommander && st.lethalCommanderWaiting() {
+		// #10322 (keep_answers_commanders.go): one answer is the
+		// commander whose next hit kills the bot, and the last one waits
+		// for it unless the target is worth the game too.
+		n--
+		if n <= 0 {
+			floor = p.cfg.LethalBonus
+		}
+	}
 	if p.cfg.KeepOverloadAnswers && forgoesSweep(card, cp) {
 		// #8438 (keep_overload.go): no answer beside it is its sweep.
 		n = 1
 	}
-	return threat < p.cfg.KeepAnswerThreat/float64(max(n, 1))
+	return threat < max(p.cfg.KeepAnswerThreat/float64(max(n, 1)), floor)
 }
 
 // instantAnswers counts the instants in the bot's hand that remove a
