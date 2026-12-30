@@ -239,7 +239,10 @@ type Purpose struct {
 	// controller are a count taken as it resolves, and names what is
 	// counted (#8706): "source_power" on The Sabertooth Wizard's "whenever
 	// this creature attacks, mill cards equal to its power". SelfMills is
-	// then zero. Allowed only on a self_attacks row.
+	// then zero. Allowed only on a self_attacks row, or as
+	// "twice_cast_x" on an enters row (#10208): The Master of Keys' "when
+	// The Master of Keys enters, ... mill twice X cards", X being the
+	// value the spell was cast with.
 	SelfMillsCounted MillCount
 	// ShieldsController is set on a flash permanent that keeps combat
 	// damage from killing its controller the turn it enters (#7116):
@@ -2535,6 +2538,10 @@ const (
 	// MillCountSourcePower counts its source's power: The Sabertooth
 	// Wizard's self-mill on attacking (Purpose.SelfMillsCounted, #8706).
 	MillCountSourcePower MillCount = "source_power"
+	// MillCountTwiceCastX counts twice the X its source was cast with:
+	// The Master of Keys' self-mill on entering (Purpose.SelfMillsCounted,
+	// #10208). A copy or a put onto the battlefield has X = 0.
+	MillCountTwiceCastX MillCount = "twice_cast_x"
 )
 
 // ManaCount is Purpose.ManaCounted: what a counted ritual counts (#7242).

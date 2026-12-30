@@ -22,6 +22,15 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 // (BaselineConfig and `heuristic-without:CastMillsKeepLibrary`) the cast is
 // priced as before.
 
+// #10208's Config.CastMillsCountX reads an enters mill counted in the
+// cast's X. In data173's seed 17305027 (round 22) dsc-miracle-worker's
+// granted miracle offered The Master of Keys at X=20 only, with 33 cards
+// in library. "When The Master of Keys enters, put X +1/+1 counters on it
+// and mill twice X cards" milled 40, and the seat lost to its next draw at
+// 23 life. Its row declared no mill, so the cast was priced as if it milled
+// nothing. It now declares SelfMillsCounted twice_cast_x, read at the
+// move's X against the same floor.
+
 // #8646's Config.PutMillsKeepLibrary reads the same floor for a put. In
 // data123's seed 12270302 (round 13) dsc-death-toll's Winter, Cynical
 // Opportunist exiled Obscura Storefront, Deadbridge Chant and Walking
@@ -42,8 +51,10 @@ const putMillsShortValue = -1.0
 // entersSelfMills is the cards c's enters triggers declare they mill from
 // its controller's library. A row that triggers on its own entry beside
 // another event (own_entry: Blight Titan's "enters or attacks", #8706)
-// mills as it enters too.
-func entersSelfMills(c *protocol.CardView) int {
+// mills as it enters too. x is the X c is cast with: with
+// CastMillsCountX a row's counted "twice_cast_x" mills twice it (#10208,
+// The Master of Keys); a put onto the battlefield passes 0.
+func (p *Policy) entersSelfMills(c *protocol.CardView, x int) int {
 	if c == nil {
 		return 0
 	}
@@ -52,20 +63,23 @@ func entersSelfMills(c *protocol.CardView) int {
 		r := &c.AbilityRows[i]
 		if r.Kind == "triggered" && (r.Enters || r.OwnEntry) && r.Purpose != nil {
 			n += max(r.Purpose.SelfMills, 0)
+			if p.cfg.CastMillsCountX && r.Purpose.SelfMillsCounted == "twice_cast_x" {
+				n += 2 * max(x, 0)
+			}
 		}
 	}
 	return n
 }
 
-// castMillsShort reports whether casting c mills the bot's library under
-// the floor through c's own enters triggers, and with
+// castMillsShort reports whether casting c at X x mills the bot's library
+// under the floor through c's own enters triggers, and with
 // CastRecurringMillsKeepLibrary its recurring ones (#10127).
-func (p *Policy) castMillsShort(st *state, c *protocol.CardView) bool {
+func (p *Policy) castMillsShort(st *state, c *protocol.CardView, x int) bool {
 	if !p.cfg.CastMillsKeepLibrary {
 		return false
 	}
 	// #10127 (recurring_self_mill.go): with its upkeep and end-step mills.
-	n := p.castSelfMills(c)
+	n := p.castSelfMills(c, x)
 	if n == 0 {
 		n = p.ownCastSelfMills(st, c)
 	}
@@ -105,5 +119,5 @@ func (p *Policy) ownCastSelfMills(st *state, c *protocol.CardView) int {
 // bot's library under the floor through c's own enters triggers (#8646).
 // c is the graveyard's copy, which shows its rows; nil is never short.
 func (p *Policy) putMillsShort(st *state, c *protocol.CardView) bool {
-	return p.cfg.PutMillsKeepLibrary && p.selfMillShort(st, entersSelfMills(c))
+	return p.cfg.PutMillsKeepLibrary && p.selfMillShort(st, p.entersSelfMills(c, 0))
 }

@@ -47,9 +47,9 @@ func recurringSelfMills(c *protocol.CardView) int {
 
 // castSelfMills is the cards a cast of c is held to mill from the bot's
 // library against the floor: its enters mills, and with the switch on its
-// recurring mills over the turns the floor keeps.
-func (p *Policy) castSelfMills(c *protocol.CardView) int {
-	n := entersSelfMills(c)
+// recurring mills over the turns the floor keeps. x is the cast's X.
+func (p *Policy) castSelfMills(c *protocol.CardView, x int) int {
+	n := p.entersSelfMills(c, x)
 	if p.cfg.CastRecurringMillsKeepLibrary {
 		n += libraryClockTurns * recurringSelfMills(c)
 	}
