@@ -52,7 +52,8 @@ func ishkanahKill(t *testing.T, spiders, life int) aiseat.Input {
 }
 
 func TestIshkanahsCountedDrainTakesTheLastLife(t *testing.T) {
-	off := withConfig(func(c *heuristic.Config) { c.ActivationKills = false })
+	// #10204 (sink_over_line.go, under KillSinkFirst) takes the same sink first: off too.
+	off := withConfig(func(c *heuristic.Config) { c.ActivationKills, c.KillSinkFirst = false, false })
 	in := ishkanahKill(t, 3, 4)
 	d := decide(t, heuristic.New(), in)
 	if got := chose(t, in, d); got != spiderDrain || !strings.Contains(d.Reason, "activation kill") ||

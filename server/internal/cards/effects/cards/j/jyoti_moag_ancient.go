@@ -44,16 +44,7 @@ func init() {
 				}),
 			effects.On(game.EventStepBegan, effects.StepBegan(game.StepBeginCombat, false),
 				"Jyoti, Moag Ancient — land creatures you control get +X/+X",
-				func(g *game.Game, item *game.StackItem) error {
-					ctx := effects.NewContext(g, item)
-					x := effects.SourcePowerNow(ctx)
-					return effects.BoostUntilEOT{
-						Match:     effects.And(effects.Land(), effects.Creature(), effects.YouControl()),
-						Power:     x,
-						Toughness: x,
-						Label:     "Jyoti, Moag Ancient — +X/+X",
-					}.Apply(ctx)
-				}),
+				effects.Do(effects.LandCreaturesYouControlGetSourcePowerUntilEOT{Label: "Jyoti, Moag Ancient — +X/+X"})),
 		},
 	})
 }

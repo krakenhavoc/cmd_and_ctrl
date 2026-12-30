@@ -28,13 +28,14 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{Tokens: 1, CreatureTokens: 1},
 		Triggered: []game.TriggeredAbility{
-			effects.TriggersOnlyOnceEachTurn(effects.OncePerBatch(effects.On(game.EventETB,
+			// #9829: the filter as data, for the trigger-order check.
+			effects.WithEntrySubtypes(effects.TriggersOnlyOnceEachTurn(effects.OncePerBatch(effects.On(game.EventETB,
 				func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					c, ok := effects.EnteredUnderYourControl(ev, source, g, true)
 					return ok && c.HasSubtype(source.TextSubtype("Elf"))
 				},
 				"Elvish Warmaster — create a 1/1 green Elf Warrior creature token",
-				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 green Elf Warrior"), N: 1})))),
+				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 green Elf Warrior"), N: 1})))), true, "Elf"),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{5}{G}{G}: Elves you control get +2/+2 and gain deathtouch until end of turn.",

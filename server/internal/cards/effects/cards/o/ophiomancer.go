@@ -24,6 +24,10 @@ import (
 // trigger time; this one can afford the re-check because the condition
 // is a board read with no target.
 //
+// The resolution is declared to the trigger-order check (#9311): a read of
+// the board, then the token. Beside another Snake maker the batch still
+// asks.
+//
 // No simplification.
 func init() {
 	effects.Register(effects.Spec{
@@ -33,16 +37,13 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventBeginUpkeep, func(_ game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return !effects.B05ControlsSubtype(g, source.Controller, source.TextSubtype("Snake"))
-			}, "Ophiomancer — create a 1/1 Snake with deathtouch", func(g *game.Game, item *game.StackItem) error {
-				if effects.B05ControlsSubtype(g, item.Controller, g.TextReaderForEffect(item).TextSubtype("Snake")) {
-					return nil // CR 603.4: the condition is re-checked on resolution
-				}
-				return effects.CreateToken{
-					Controller: item.Controller,
-					Template:   effects.TokenCard("1/1 black Snake with deathtouch"),
-					N:          1,
-				}.Apply(effects.NewContext(g, item))
-			}),
+			}, "Ophiomancer — create a 1/1 Snake with deathtouch", effects.Do(effects.If{
+				// CR 603.4: the condition is re-checked on resolution.
+				Cond: effects.CondBoard{Name: "you control no Snakes", Test: func(ctx *effects.Context) bool {
+					return !effects.B05ControlsSubtype(ctx.Game, ctx.Controller(), ctx.Game.TextReaderForEffect(ctx.Item).TextSubtype("Snake"))
+				}},
+				Then: []effects.Applier{effects.CreateToken{Template: effects.TokenCard("1/1 black Snake with deathtouch"), N: 1}},
+			})),
 		},
 	})
 }

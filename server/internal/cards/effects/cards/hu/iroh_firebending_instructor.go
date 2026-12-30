@@ -23,7 +23,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.WheneverThisAttacks("Iroh, Firebending Instructor — attacking creatures get +1/+1 until end of turn",
-				effects.Do(effects.BoostUntilEOT{Match: effects.AttackingCreature(), Power: 1, Toughness: 1, Label: "Iroh, Firebending Instructor"})),
+				effects.Do(effects.AttackingCreaturesGetUntilEOT{Power: 1, Toughness: 1, Label: "Iroh, Firebending Instructor"})),
 		},
 	})
 }

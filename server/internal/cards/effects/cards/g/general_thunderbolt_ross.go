@@ -29,7 +29,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventAttack, effects.BattalionAttack,
 				"General Thunderbolt Ross — attacking creatures get +1/+0 until end of turn (battalion)",
-				effects.Do(effects.BoostUntilEOT{Match: effects.AttackingCreature(), Power: 1, Label: "General Thunderbolt Ross — battalion"})),
+				effects.Do(effects.AttackingCreaturesGetUntilEOT{Power: 1, Label: "General Thunderbolt Ross — battalion"})),
 		},
 	})
 }

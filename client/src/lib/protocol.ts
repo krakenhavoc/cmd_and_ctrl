@@ -2774,6 +2774,9 @@ export interface PendingChoiceView {
   // tokens a "no" gives the player who asks (Charismatic Conqueror).
   accept_taps?: string;
   decline_tokens?: number;
+  // #10185: the +1/+1 counters a fabricate "yes" puts on its source (its
+  // "no" is decline_tokens Servos).
+  accept_counters?: number;
   // #9827: the chooser's own permanents that could pay a sacrifice ward's
   // "yes", and how many of them it sacrifices (Ulamog's Dreadsire).
   accept_sacrifices?: string[];

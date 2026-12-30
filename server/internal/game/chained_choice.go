@@ -223,6 +223,9 @@ type ConfirmPrompt struct {
 	// player who asks.
 	AcceptTaps    uuid.UUID
 	DeclineTokens int
+	// AcceptCounters is PendingChoice.AcceptCounters (#10185): the +1/+1
+	// counters accepting puts on the source.
+	AcceptCounters int
 	// AcceptSacrifices and AcceptSacrificeCount are PendingChoice's
 	// (#9827): the chooser's permanents that could pay a "sacrifice …, or
 	// it is countered" ward, and how many a "yes" sacrifices.

@@ -70,6 +70,8 @@ func TestMonstrosityXIsNotASink(t *testing.T) {
 	in := input(0, v, passMove(0), castMove(t, 0, cardID(2), "Cast Grizzly Bears"), monster)
 	sink := heuristic.DefaultConfig()
 	sink.OneShotCountersNotSinks = false
+	// #10204 (sink_over_line.go, under KillSinkFirst) takes the same sink first: off too.
+	sink.KillSinkFirst = false
 	if got := chose(t, in, decide(t, heuristic.NewWithConfig(sink), in)); got == monster.Label {
 		t.Fatalf("with monstrosity a sink the heuristic still chose it: the test shows nothing")
 	}

@@ -32,10 +32,10 @@ func init() {
 		OptionalCosts: []game.AdditionalCost{effects.Offspring("{2}")},
 		Triggered: []game.TriggeredAbility{
 			effects.OffspringToken("Flowerfoot Swordmaster"),
-			effects.Valiant(label, effects.Do(effects.BoostUntilEOT{
-				Match: effects.And(effects.Creature(), effects.AnySubtype("Mouse"), effects.YouControl()),
-				Power: 1,
-				Label: label,
+			effects.Valiant(label, effects.Do(effects.PumpEachCreatureYouControl{
+				Subtype: "Mouse",
+				Power:   1,
+				Label:   label,
 			})),
 		},
 	})

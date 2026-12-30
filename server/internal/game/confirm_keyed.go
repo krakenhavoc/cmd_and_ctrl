@@ -166,6 +166,7 @@ func (g *Game) QueueConfirmKeyedForEffect(p ConfirmPrompt, then ConfirmThen, car
 		AcceptMills:     p.AcceptMills,
 		AcceptTaps:      p.AcceptTaps,
 		DeclineTokens:   p.DeclineTokens,
+		AcceptCounters:  p.AcceptCounters,
 
 		AcceptSacrifices:     copyUUIDs(p.AcceptSacrifices),
 		AcceptSacrificeCount: p.AcceptSacrificeCount,

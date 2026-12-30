@@ -2683,6 +2683,8 @@ type pendingChoiceSnapshot struct {
 	// AcceptTaps and DeclineTokens are PendingChoice's (#7617).
 	AcceptTaps    uuid.UUID `json:"acceptTaps,omitempty"`
 	DeclineTokens int       `json:"declineTokens,omitempty"`
+	// AcceptCounters is PendingChoice.AcceptCounters (#10185).
+	AcceptCounters int `json:"acceptCounters,omitempty"`
 	// AcceptSacrifices and AcceptSacrificeCount are PendingChoice's (#9827).
 	AcceptSacrifices     []uuid.UUID `json:"acceptSacrifices,omitempty"`
 	AcceptSacrificeCount int         `json:"acceptSacrificeCount,omitempty"`
@@ -4508,6 +4510,7 @@ func snapshotPendingChoiceFrame(c *PendingChoice, cen *ContinuationCensus, keyed
 		AcceptMills:           c.AcceptMills,
 		AcceptTaps:            c.AcceptTaps,
 		DeclineTokens:         c.DeclineTokens,
+		AcceptCounters:        c.AcceptCounters,
 		AcceptSacrifices:      copyUUIDs(c.AcceptSacrifices),
 		AcceptSacrificeCount:  c.AcceptSacrificeCount,
 		AcceptExilesHand:      c.AcceptExilesHand,
@@ -5856,6 +5859,7 @@ func restorePendingChoice(c *pendingChoiceSnapshot) *PendingChoice {
 		AcceptMills:           c.AcceptMills,
 		AcceptTaps:            c.AcceptTaps,
 		DeclineTokens:         c.DeclineTokens,
+		AcceptCounters:        c.AcceptCounters,
 		AcceptSacrifices:      copyUUIDs(c.AcceptSacrifices),
 		AcceptSacrificeCount:  c.AcceptSacrificeCount,
 		AcceptExilesHand:      c.AcceptExilesHand,

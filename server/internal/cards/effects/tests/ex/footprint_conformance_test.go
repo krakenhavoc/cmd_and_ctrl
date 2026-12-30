@@ -243,8 +243,11 @@ var footprintConformanceCases = map[string]conformanceCase{
 	// #8684: "it deals damage equal to its power to each opponent" from a
 	// source that died, at its last-known power, and from the entering
 	// subject.
-	"ItDiedDealsDamageEqualToItsPowerToEachOpponent":     {step: effects.ItDiedDealsDamageEqualToItsPowerToEachOpponent{}, diedSource: true},
-	"TheSubjectDealsDamageEqualToItsPowerToEachOpponent": {step: effects.TheSubjectDealsDamageEqualToItsPowerToEachOpponent{}, subject: true},
+	"ItDiedDealsDamageEqualToItsPowerToEachOpponent": {step: effects.ItDiedDealsDamageEqualToItsPowerToEachOpponent{}, diedSource: true},
+	// #9903: Ukkima, Stalking Shadow's "it deals X damage to target player
+	// and you gain X life", X the power it left with.
+	"ItLeftDealsItsPowerToTargetPlayerAndYouGainThatMuch": {step: effects.ItLeftDealsItsPowerToTargetPlayerAndYouGainThatMuch{}, diedSource: true, targetPlayer: true},
+	"TheSubjectDealsDamageEqualToItsPowerToEachOpponent":  {step: effects.TheSubjectDealsDamageEqualToItsPowerToEachOpponent{}, subject: true},
 	"DrawCards": {step: effects.DrawCards{N: 2}},
 	"MillCards": {step: effects.MillCards{N: 2}},
 	// #8129: Stella Lee's impulse draw, both windows.
@@ -380,6 +383,26 @@ var footprintConformanceCases = map[string]conformanceCase{
 			effectstest.B21Push(g, me.ID, "Conformance Bear A", "Creature — Bear", "", 2, 2)
 			effectstest.B21Push(g, g.Seats[1].ID, "Conformance Bear B", "Creature — Bear", "", 2, 2)
 		}},
+	// #8852: Riot Ringleader's "Human creatures you control get +1/+0",
+	// here the source's own type: the source and the controller's other
+	// Test grow, and neither the controller's Bear nor an opponent's Test.
+	"PumpEachCreatureYouControl:subtype": {step: effects.PumpEachCreatureYouControl{Subtype: "Test", Power: 1, Label: "probe pump"}, pumpsOwn: true,
+		board: func(g *game.Game, me *game.Player) {
+			effectstest.B21Push(g, me.ID, "Conformance Test A", "Creature — Test", "", 2, 2)
+			effectstest.B21Push(g, me.ID, "Conformance Bear", "Creature — Bear", "", 2, 2)
+			effectstest.B21Push(g, g.Seats[1].ID, "Conformance Test B", "Creature — Test", "", 2, 2)
+		}},
+	// #9903: Jyoti, Moag Ancient's "land creatures you control get +X/+X,
+	// where X is its power": the controller's two land creatures grow by
+	// the source's 2, and neither the source, the controller's Bear nor an
+	// opponent's land creature does.
+	"LandCreaturesYouControlGetSourcePowerUntilEOT": {step: effects.LandCreaturesYouControlGetSourcePowerUntilEOT{Label: "probe pump"}, pumpsOwn: true, stamped: true,
+		board: func(g *game.Game, me *game.Player) {
+			effectstest.B21Push(g, me.ID, "Conformance Dryad A", "Land Creature — Forest Dryad", "", 1, 1)
+			effectstest.B21Push(g, me.ID, "Conformance Dryad B", "Land Creature — Forest Dryad", "", 1, 1)
+			effectstest.B21Push(g, me.ID, "Conformance Bear", "Creature — Bear", "", 2, 2)
+			effectstest.B21Push(g, g.Seats[1].ID, "Conformance Dryad C", "Land Creature — Forest Dryad", "", 1, 1)
+		}},
 	// #8746: Asmoranomardicadaistinaculdacar's Kitchen's chaos sacrifice,
 	// the first permanent offered taken: one card drawn, one life lost.
 	"SacrificeAnyArtifactsOrCreaturesDrawAndLose": {step: effects.SacrificeAnyArtifactsOrCreaturesDrawAndLose{Question: "probe sacrifice"},
@@ -391,6 +414,20 @@ var footprintConformanceCases = map[string]conformanceCase{
 		}},
 	// #8508: Demolisher Spawn's "other attacking creatures get +4/+4".
 	"OtherAttackersGetUntilEOT": {step: effects.OtherAttackersGetUntilEOT{Power: 4, Toughness: 4, Label: "probe pump"}, pumpsOther: true,
+		board: func(g *game.Game, _ *game.Player) {
+			id := effectstest.B21Push(g, g.Seats[1].ID, "Conformance Attacker", "Creature — Bear", "", 2, 2)
+			g.WithWriteLock(func() {
+				for i := range g.Battlefield.Cards {
+					if c := &g.Battlefield.Cards[i]; c.InstanceID == id {
+						c.AttackingTarget = g.Seats[0].ID
+					}
+				}
+			})
+		}},
+	// #8852: Iroh, Firebending Instructor's "attacking creatures get
+	// +1/+1": the one attacker grows, whoever controls it, and the source,
+	// which isn't attacking here, doesn't.
+	"AttackingCreaturesGetUntilEOT": {step: effects.AttackingCreaturesGetUntilEOT{Power: 1, Toughness: 1, Label: "probe pump"}, pumpsOther: true,
 		board: func(g *game.Game, _ *game.Player) {
 			id := effectstest.B21Push(g, g.Seats[1].ID, "Conformance Attacker", "Creature — Bear", "", 2, 2)
 			g.WithWriteLock(func() {

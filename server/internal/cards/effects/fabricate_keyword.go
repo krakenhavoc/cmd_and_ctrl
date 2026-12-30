@@ -40,6 +40,10 @@ func fabricateChoice(g *game.Game, item *game.StackItem, label string, n int) er
 		NoLabel:  fmt.Sprintf("Create %d 1/1 colorless Servo artifact creature token(s)", n),
 		Then:     MayFabricate,
 		Word:     strconv.Itoa(n),
+		// #10185: the prompt says what each answer makes, so a policy
+		// can keep the Servos for a pending payoff that eats them.
+		Counters:      n,
+		DeclineTokens: n,
 	}.Apply(ctx)
 }
 

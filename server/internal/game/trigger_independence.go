@@ -1043,7 +1043,9 @@ type FootprintStep struct {
 	// a token was not cast.
 	OnlyIfCast bool
 	// Subtype is the printed creature type a FootprintCounterOnEachSubtype
-	// step or an AmountFromBoard step counts, before a text change (#8298).
+	// step or an AmountFromBoard step counts, before a text change (#8298),
+	// or that narrows a FootprintPumpEachCreature step ("Human creatures
+	// you control get +1/+0", #8852).
 	Subtype string
 	// TokenKey is the catalog key of a FootprintCreateToken step's
 	// template ("" for one with no entry), and TokenManual whether the
@@ -1079,7 +1081,10 @@ type FootprintStep struct {
 	// AmountFromDepartedSourcePower marks such a step whose amount is the
 	// power its source had as it left the battlefield, the triggering
 	// object's last-known power (Heartfire Hero's "When this creature
-	// dies, it deals damage equal to its power to each opponent", #8684),
+	// dies, it deals damage equal to its power to each opponent", #8684;
+	// on a FootprintDamageTargetPlayer and a FootprintGainLife step,
+	// Ukkima, Stalking Shadow's "X damage to target player and you gain X
+	// life", #9903),
 	// and SubjectDealsByPower one whose damage is dealt by the trigger's
 	// subject, equal to that creature's power (Champion of the Path's
 	// "it deals damage equal to its power to each opponent", #8684).
@@ -1203,8 +1208,19 @@ type FootprintStep struct {
 	// attacking creatures the item's controller controls (Drana,
 	// Liberator of Malakir, #8461). A permanent put onto the battlefield
 	// isn't attacking (CR 506.3), so the set can't grow while the batch
-	// resolves; a creature that leaves is an object tie.
+	// resolves; a creature that leaves is an object tie. On a
+	// FootprintPumpEachCreature step it makes the set every attacking
+	// creature, whoever controls it, the source included ("attacking
+	// creatures get +1/+1", Iroh, Firebending Instructor, #8852): there a
+	// token created attacking joins it (addAttackerSetReadLocked).
 	Attacking bool
+	// LandCreatures narrows a FootprintPumpEachCreature step to the land
+	// creatures the item's controller controls ("land creatures you
+	// control get +X/+X", Jyoti, Moag Ancient, #9903): the set that can
+	// grow is a land entering (landSetReads), and every land and creature
+	// of theirs is read, since an item that animates a land or makes a
+	// creature a land writes it.
+	LandCreatures bool
 	// AmountFromCastCount marks a FootprintCreateToken step whose count
 	// is the number of spells the item's controller has cast this turn,
 	// read as it resolves (Murmuration, #8461). No described step casts a
@@ -1560,6 +1576,9 @@ type triggerAccess struct {
 	// grantsTypes is set when the item gives a permanent a subtype
 	// (FootprintGrantTargets), which a count of a creature type can see.
 	grantsTypes bool
+	// islandBounce is set by a FootprintBounceOpponentsCreaturesByIslands
+	// step (island_bounce_footprint_8616.go).
+	islandBounce bool
 	// counterSetReads is set when a FootprintProliferate step chooses
 	// among every permanent and player with counters as it resolves
 	// (#8464): another item that puts a counter anywhere, puts a
@@ -2843,6 +2862,9 @@ func (g *Game) accessesConflictLocked(a, b *triggerAccess, eliminable map[uuid.U
 	if w := g.speedConflictLocked(a, b); w.reason != "" {
 		return w
 	}
+	if w := g.islandBounceConflictLocked(a, b, eliminable); w.reason != "" {
+		return w
+	}
 	if a.pumpRules && (b.charReads || b.traitReads || b.boardReads) {
 		return triggerOrderWhy{reason: TriggerOrderReasonRules, card: g.whyCardNameLocked(a.source)}
 	}
@@ -2986,13 +3008,20 @@ var pumpOnlySteps = map[FootprintKind]bool{
 	FootprintPumpSource: true, FootprintPumpObject: true, FootprintPumpOtherAttackers: true, FootprintPumpTargets: true, FootprintPumpEachCreature: true,
 }
 
-// pumpOnlyAccess reports an item whose every step is a pumpOnlySteps step.
+// pumpOnlyStep reports a pumpOnlySteps step whose amount is a constant. A
+// pump sized by its source's power (Jyoti, Moag Ancient, #9903) reads the
+// power another pump of the source changes, so it isn't one.
+func pumpOnlyStep(s FootprintStep) bool {
+	return pumpOnlySteps[s.Kind] && !s.AmountFromSourcePower
+}
+
+// pumpOnlyAccess reports an item whose every step is a pumpOnlyStep.
 func pumpOnlyAccess(a *triggerAccess) bool {
 	if len(a.steps) == 0 || a.rules || len(a.countersOn) > 0 {
 		return false
 	}
 	for _, s := range a.steps {
-		if !pumpOnlySteps[s.Kind] {
+		if !pumpOnlyStep(s) {
 			return false
 		}
 	}
@@ -3853,8 +3882,8 @@ func (a *triggerAccess) reveals() bool {
 // optional item's batch asking until it is classified here.
 func footprintReveals(steps []FootprintStep) bool {
 	for _, s := range steps {
-		if upkeepRowKind(s.Kind) || keywordUpkeepKind(s.Kind) || diesMoveKind(s.Kind) || suspectGoadKind(s.Kind) || s.Kind == FootprintWarpExile {
-			// #9494, #9493, #8743; and a face-up permanent's exile, which shows
+		if upkeepRowKind(s.Kind) || keywordUpkeepKind(s.Kind) || diesMoveKind(s.Kind) || suspectGoadKind(s.Kind) || islandBounceKind(s.Kind) || s.Kind == FootprintWarpExile {
+			// #9494, #9493, #8743, #8616; and a face-up permanent's exile, which shows
 			// nothing hidden and leaves nothing to a player (#9122).
 			continue
 		}
@@ -3926,8 +3955,8 @@ func footprintPaysEnergy(steps []FootprintStep) bool {
 // counts.
 func footprintDecides(steps []FootprintStep) bool {
 	for _, s := range steps {
-		if upkeepRowKind(s.Kind) || keywordUpkeepKind(s.Kind) || diesMoveKind(s.Kind) || suspectGoadKind(s.Kind) || s.Kind == FootprintWarpExile {
-			// #9494, #9493, #8743; and a face-up permanent's exile, which shows
+		if upkeepRowKind(s.Kind) || keywordUpkeepKind(s.Kind) || diesMoveKind(s.Kind) || suspectGoadKind(s.Kind) || islandBounceKind(s.Kind) || s.Kind == FootprintWarpExile {
+			// #9494, #9493, #8743, #8616; and a face-up permanent's exile, which shows
 			// nothing hidden and leaves nothing to a player (#9122).
 			continue
 		}
@@ -4409,6 +4438,9 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 	if upkeepRowKind(s.Kind) {
 		return g.addUpkeepRowStepLocked(a, t, s)
 	}
+	if islandBounceKind(s.Kind) {
+		return g.addIslandBounceLocked(a, t)
+	}
 	if keywordUpkeepKind(s.Kind) {
 		return g.addKeywordUpkeepStepLocked(a, t, s)
 	}
@@ -4420,6 +4452,15 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 	}
 	switch s.Kind {
 	case FootprintGainLife:
+		if s.AmountFromDepartedSourcePower {
+			// "and you gain X life", X the departed source's power
+			// (Ukkima, Stalking Shadow, #9903): frozen as it left.
+			n, ok := g.footprintDepartedSourcePowerLocked(t)
+			if !ok {
+				return false
+			}
+			s.N = n
+		}
 		if s.AmountFromSubject {
 			a.ownReads = true
 			if t.Trigger == nil || t.Trigger.Object == nil {
@@ -4801,6 +4842,16 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		a.graveyardFeed = true
 		a.emit(EventDiscardCard, EventZoneMove)
 	case FootprintDamageTargetPlayer:
+		if s.AmountFromDepartedSourcePower {
+			// Ukkima, Stalking Shadow's "it deals X damage to target
+			// player, where X is its power" (#9903): the power it left
+			// with, which nothing in the batch can change.
+			n, ok := g.footprintDepartedSourcePowerLocked(t)
+			if !ok {
+				return false
+			}
+			s.N = n
+		}
 		return g.addTargetDamageLocked(a, t, s.N, targets)
 	case FootprintPumpTargets, FootprintUntapTargets, FootprintTapOrUntapTargets, FootprintAlterTargets:
 		return g.addTargetsLocked(a, s, targets)
@@ -5626,7 +5677,7 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 	case FootprintPumpOtherAttackers:
 		return g.addPumpOtherAttackersLocked(a, t)
 	case FootprintPumpEachCreature:
-		return g.addPumpEachCreatureLocked(a, t)
+		return g.addPumpEachCreatureLocked(a, t, s)
 	case FootprintSubjectDamagesTarget:
 		return g.addSubjectDamagesTargetLocked(a, t)
 	case FootprintCounterOnDamager, FootprintDamageOtherOpponents, FootprintDamagedPlayerLosesHalfLife,
@@ -8651,12 +8702,13 @@ func staticsBesidesUnattachedPumps(src Card, statics []StaticAbility) []StaticAb
 // same thing resolved against the maker's item: one about its controller
 // alone.
 func foldableTokenEntryStep(s FootprintStep) bool {
-	if s.AmountFromItem || s.AmountFromEvent || s.AmountFromSubject || s.AmountFromDefendersYouControl || s.AmountFromBoard || s.AmountFromSourcePower || s.AmountFromCast != "" || s.TokenSizeFromCast != "" || len(s.Options) > 0 {
+	if s.AmountFromItem || s.AmountFromEvent || s.AmountFromSubject || s.AmountFromDefendersYouControl || s.AmountFromBoard || s.AmountFromSourcePower || s.AmountFromDepartedSourcePower || s.AmountFromCast != "" || s.TokenSizeFromCast != "" || len(s.Options) > 0 {
 		return false
 	}
 	switch s.Kind {
 	case FootprintCreateToken, FootprintInvestigate, FootprintDraw, FootprintGainLife,
-		FootprintScry, FootprintSurveil, FootprintMill, FootprintEnergy, FootprintPlayerCounter:
+		FootprintScry, FootprintSurveil, FootprintMill, FootprintEnergy, FootprintPlayerCounter,
+		FootprintBounceOpponentsCreaturesByIslands:
 		return true
 	}
 	return false

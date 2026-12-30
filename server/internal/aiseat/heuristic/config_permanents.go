@@ -178,6 +178,15 @@ type PermanentConfig struct {
 	// `heuristic-without:PriceEachSacrificePayoff`) every answer to such a
 	// pick of two or more scores 0 and "choose nothing" wins.
 	PriceEachSacrificePayoff bool
+	// FabricateFeedsPayoff answers fabricate's counters-or-Servos confirm
+	// (AcceptCounters, DeclineTokens) by what each side is worth while one
+	// of the bot's own triggers on the stack pays for each creature it
+	// sacrifices (#10185, fabricate_payoff.go: Angelic Aberration waits
+	// for the Servo, a 4/4 flying Angel). Needs PriceEachSacrificePayoff.
+	// Off (BaselineConfig and the arena's
+	// `heuristic-without:FabricateFeedsPayoff`) the confirm takes the
+	// counters, as before.
+	FabricateFeedsPayoff bool
 	// PriceClassLevels prices a Class's "{cost}: Level N" row by what
 	// the level adds (the row's level_adds, read as an engine's yield)
 	// in place of the flat ActivateBase, never below it
@@ -684,6 +693,8 @@ func permanentDefaults(c *PermanentConfig) {
 	c.SacrificePickReadsPayoff = true
 	// #9900: Angelic Aberration's Spawns for Angels.
 	c.PriceEachSacrificePayoff = true
+	// #10185: and fabricate keeps the Servos it would eat.
+	c.FabricateFeedsPayoff = true
 	// #7080: a Class's level is priced by what it adds.
 	c.PriceClassLevels = true
 	c.PriceClassLevelEffects = true
@@ -838,6 +849,7 @@ func permanentBaseline(c *PermanentConfig) {
 	c.PriceNamedSacrificePayoffs = false
 	c.SacrificePickReadsPayoff = false
 	c.PriceEachSacrificePayoff = false
+	c.FabricateFeedsPayoff = false
 	c.PriceClassLevels = false
 	c.PriceClassLevelEffects = false
 	c.PriceClassLevelCasts = false

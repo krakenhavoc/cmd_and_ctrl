@@ -1910,6 +1910,12 @@ func projectEvent(ev game.Event, seatOf func(uuid.UUID) int, turn *int, step *st
 			base.Target = ""
 			base.Label = ev.Label
 		}
+		// #10207: a countered spell that did not go to a graveyard says
+		// where it went; a graveyard counter reads as it always has.
+		if ev.Label == "" && ev.CounteredTo != "" && ev.CounteredTo != game.ZoneGraveyard {
+			base.OldZone = string(game.ZoneStack)
+			base.NewZone = string(ev.CounteredTo)
+		}
 		return base, true
 
 	case game.EventZoneMove:
@@ -3653,6 +3659,9 @@ func renderLogTextOf(e *LogEvent, cardName, targetName string) string {
 			// no card of its own for targetName to resolve.
 			return fmt.Sprintf("%s countered %s", card, e.Label)
 		}
+		if where := counteredDestinationText(e.NewZone); where != "" {
+			return fmt.Sprintf("%s countered %s; it %s", card, target, where)
+		}
 		return fmt.Sprintf("%s countered %s", card, target)
 	case LogZone:
 		return renderZoneText(*e, card)
@@ -4564,6 +4573,27 @@ func combatStepSuffix(step string) string {
 		// S8-17: the step after regular damage.
 		return " (last strike)"
 	}
+	return ""
+}
+
+// counteredDestinationText words where a countered spell went when that
+// was not its owner's graveyard (#10207): the command zone (a signature
+// spell or an Oathbreaker, rule 906.10), exile (flashback, CR 702.34a), a
+// library or a hand. A graveyard, or no destination, gives "" and the
+// line stays "X countered Y".
+func counteredDestinationText(zone string) string {
+	switch game.ZoneKind(zone) {
+	case game.ZoneCommand:
+		return "was put into the command zone"
+	case game.ZoneExile:
+		return "was exiled"
+	case game.ZoneLibrary:
+		return "was put into a library"
+	case game.ZoneHand:
+		return "was returned to hand"
+	}
+	// A counter onto the battlefield (Desertion, #5931) gets its own
+	// entry line from the entry pipeline.
 	return ""
 }
 
