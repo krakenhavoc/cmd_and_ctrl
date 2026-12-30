@@ -418,6 +418,14 @@ type TimingConfig struct {
 	// off in BaselineConfig and the arena's
 	// `heuristic-without:CastWaitsBesideOwnSpell`.
 	CastWaitsBesideOwnSpell bool
+	// CastWaitsForOwnPlan widens it to a cast that would leave the turn
+	// plan's next member unpayable while the plan's own spell is on the
+	// stack, unless the cast is priced above that member (#10269,
+	// own_plan_stack.go): Suffer the Past X=2 (+1.50) on the bot's own
+	// Night's Whisper took the only black source Disa the Restless (+9.01)
+	// needed. On in DefaultConfig; off in BaselineConfig and
+	// `heuristic-without:CastWaitsForOwnPlan`.
+	CastWaitsForOwnPlan bool
 	// CastWaitsForOwnPayoffSpell widens it to the bot's own permanent
 	// spell that pays on the cast (Electrostatic Field under Lightning
 	// Bolt) or a creature spell the cast's team pump reaches (Craterhoof
@@ -777,6 +785,8 @@ func timingDefaults(c *TimingConfig) {
 	c.CastWaitsForOwnRamp = true
 	// #10162: and beside its own spell while an opponent could tax it.
 	c.CastWaitsBesideOwnSpell = true
+	// #10269: and while it would strand the plan's next member.
+	c.CastWaitsForOwnPlan = true
 	// #9284: and for its own payoff permanent spell.
 	c.CastWaitsForOwnPayoffSpell = true
 	// #6700: an activation that costs mana waits for the main phase.
@@ -898,6 +908,7 @@ func timingBaseline(c *TimingConfig) {
 	c.CastWaitsForOwnManaSpell = false
 	c.CastWaitsForOwnRamp = false
 	c.CastWaitsBesideOwnSpell = false
+	c.CastWaitsForOwnPlan = false
 	c.CastWaitsForOwnPayoffSpell = false
 	c.ActivationsWaitForMain = false
 	c.FaceUpWaitsForMain = false

@@ -110,6 +110,15 @@ type AnswerConfig struct {
 	// owner's #9818 decision (a)). Off, it waits for the end step before
 	// the bot's turn whoever has blue open then.
 	SweepReleasesWhileCountersTapped bool
+	// SweepOwnCombatNeedsBlocker narrows SweepWaitsForMyUntap's release
+	// in the bot's own combat (#10320, sweep_hold.go): before blocks the
+	// sweep goes only when it takes an untapped creature that could block
+	// one of the bot's attackers. After that the combat clause (a
+	// creature it takes is blocking) and the kill it opens still let it
+	// go. Off, every step of the bot's own combat after its attackers are
+	// declared let it go: an overloaded Rift at a seat with no untapped
+	// creature (seed 44440302).
+	SweepOwnCombatNeedsBlocker bool
 	// KeepAnswers keeps the only instant answers in hand for a real
 	// threat (keep_answers.go, #6626): an instant that removes an opposing
 	// permanent priced below KeepAnswerThreat, shared among the instant
@@ -902,6 +911,13 @@ type AnswerConfig struct {
 	// baseline and the arena's `heuristic-keepdescent`) it is priced as
 	// any enchantment, as before.
 	AnswerSymmetricDamage bool
+	// AnswerHandMill prices removing an opponent's hand-counted mill
+	// (Folio of Fancies, hand_mill_answer.go, #10318) by how soon it
+	// decks the bot: within two of its activations it is worth what
+	// saving the game is. Off (the baseline and
+	// `heuristic-without:AnswerHandMill`) it is priced as any artifact,
+	// as before.
+	AnswerHandMill bool
 	// PricePowerSweeps reads a "power 4 or greater" sweep (Elspeth,
 	// Sun's Champion's −3) as the creatures with power 4 or more now
 	// (#6788). Off, the arena's `heuristic-nopowersweeps`, it is
@@ -1655,6 +1671,8 @@ func answerDefaults(c *AnswerConfig) {
 	c.KeepAnswersReadBareModes = true
 	// #6793: a Descent that kills the bot first is worth answering.
 	c.AnswerSymmetricDamage = true
+	// #10318: and so is a Folio of Fancies that decks it soon.
+	c.AnswerHandMill = true
 	c.PricePowerSweeps = true
 	c.PriceColoredSweeps = true
 	c.SweepXFloor = true
@@ -1811,6 +1829,8 @@ func answerDefaults(c *AnswerConfig) {
 	c.SweepHoldsMinorAttacks = true
 	c.SweepAttackLifeShare = sweepAttackLifeShare
 	c.SweepReleasesWhileCountersTapped = true
+	// #10320: in its own combat, only for a blocker it clears.
+	c.SweepOwnCombatNeedsBlocker = true
 	c.KeepAnswers = true
 	c.KeepAnswerThreat = keepAnswerThreat
 	// #8227: and a sorcery answer too.
@@ -2042,6 +2062,7 @@ func answerBaseline(c *AnswerConfig) {
 	c.KeepAnswersForCommanders = false
 	c.KeepAnswersReadBareModes = false
 	c.AnswerSymmetricDamage = false
+	c.AnswerHandMill = false
 	c.PricePowerSweeps = false
 	c.PriceColoredSweeps = false
 	c.SweepXFloor = false
@@ -2130,6 +2151,7 @@ func answerBaseline(c *AnswerConfig) {
 	c.SweepHoldsMinorAttacks = false
 	c.SweepAttackLifeShare = sweepAttackLifeShare
 	c.SweepReleasesWhileCountersTapped = false
+	c.SweepOwnCombatNeedsBlocker = false
 	c.KeepAnswers = false
 	c.KeepSorceryAnswers = false
 	c.KeepOverloadAnswers = false

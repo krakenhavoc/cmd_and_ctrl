@@ -53,6 +53,10 @@ func declaredKillPick(t *testing.T, on bool, in aiseat.Input) string {
 	t.Helper()
 	cfg := heuristic.DefaultConfig()
 	cfg.SweepKeepsDeclaredKill = on
+	// The defending seat has no creature, so the sweep clears no
+	// blocker: #10320's SweepOwnCombatNeedsBlocker would hold it either
+	// way. Off, the sweep is weighed in the combat as #9876 measured it.
+	cfg.SweepOwnCombatNeedsBlocker = false
 	d := decide(t, heuristic.NewWithConfig(cfg), in)
 	t.Logf("on=%v: %s", on, d.Reason)
 	return chose(t, in, d)
