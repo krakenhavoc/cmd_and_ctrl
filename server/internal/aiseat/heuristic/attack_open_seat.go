@@ -79,10 +79,24 @@ func blockedWhileOpen(st *state, open map[string]bool, atk *protocol.CardView, s
 // the ordinary attack price, so a Goblin Rabblemaster forces into
 // combat goes at a seat that cannot block it (#6609). -1 when the
 // knob is off or no always-legal move is an attack.
+//
+// At a Star table an owed attack goes at an ally of convenience only
+// when the requirement leaves it no other seat (owedSparesStarAllies,
+// star_owed_attack.go, #10294).
 func (p *Policy) owedAttack(st *state, moves []legal.Move) int {
 	if !p.cfg.AttackOpenSeats {
 		return -1
 	}
+	if spared := p.owedSparesStarAllies(st); len(spared) > 0 {
+		if i := p.owedAttackAt(st, moves, spared); i >= 0 {
+			return i
+		}
+	}
+	return p.owedAttackAt(st, moves, nil)
+}
+
+// owedAttackAt is owedAttack over the owed attacks at seats not in skip.
+func (p *Policy) owedAttackAt(st *state, moves []legal.Move, skip map[string]bool) int {
 	best, bestVal, bestKill := -1, 0.0, false
 	kills := map[string]bool{}
 	for i := range moves {
@@ -91,7 +105,7 @@ func (p *Policy) owedAttack(st *state, moves []legal.Move) int {
 		}
 		ap := decode[attackParams](moves[i].Params)
 		atk, def := st.bf[ap.Attacker], st.evals[ap.Target]
-		if atk == nil || def == nil {
+		if atk == nil || def == nil || skip[ap.Target] {
 			continue
 		}
 		declared, declaredPower := declaredAgainst(st, ap.Target, p.cfg.FocusNeedsValue)
