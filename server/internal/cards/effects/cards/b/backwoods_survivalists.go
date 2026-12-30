@@ -19,8 +19,7 @@ import (
 // No simplification.
 func init() {
 	const delirium = " as long as there are four or more card types among cards in your graveyard."
-	trample := effects.KeywordGrant(effects.WhileYouHave(effects.DrcDeliriumMet, effects.SelfCreature), "trample")
-	trample.Label = "Delirium — Has trample" + delirium
+	trample := effects.DeliriumSelfKeyword("Delirium — Has trample"+delirium, "trample")
 	effects.Register(effects.Spec{
 		OracleID:     "d2aecca6-fe03-4686-9daa-68f1f6c73ab4",
 		Name:         "Backwoods Survivalists",

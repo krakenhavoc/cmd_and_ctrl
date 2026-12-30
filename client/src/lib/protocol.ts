@@ -7861,12 +7861,14 @@ export interface AbilityRowView {
 // its controller casts that has every part set here.
 // #9163: card_types (delirium, 4) or cards (threshold, 7) the card's
 // static waits for in its controller's graveyard, and the P/T it adds its
-// source once met. Bot data; the client does not read it.
+// source once met; keywords (comma-separated) what it grants its source
+// once met. Bot data; the client does not read it.
 export interface GraveyardCountView {
   card_types?: number;
   cards?: number;
   power?: number;
   toughness?: number;
+  keywords?: string;
 }
 
 // #8393: what a card lets its controller play from the top of their

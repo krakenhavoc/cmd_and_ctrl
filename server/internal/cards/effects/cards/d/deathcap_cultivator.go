@@ -19,8 +19,7 @@ import (
 //
 // No simplification.
 func init() {
-	deathtouch := effects.KeywordGrant(effects.WhileYouHave(effects.DrcDeliriumMet, effects.SelfCreature), "deathtouch")
-	deathtouch.Label = "Delirium — Has deathtouch as long as there are four or more card types among cards in your graveyard."
+	deathtouch := effects.DeliriumSelfKeyword("Delirium — Has deathtouch as long as there are four or more card types among cards in your graveyard.", "deathtouch")
 	effects.Register(effects.Spec{
 		OracleID:     "26e555f1-e0ed-4b84-8783-1c0c968f462d",
 		Name:         "Deathcap Cultivator",

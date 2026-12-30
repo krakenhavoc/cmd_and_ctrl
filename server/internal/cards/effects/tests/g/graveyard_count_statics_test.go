@@ -12,8 +12,9 @@ import (
 // reads delirium or threshold and that do not declare their
 // GraveyardCount (#9163). It may only fall: build such a static with a
 // constructor that declares it (effects.DeliriumSelfPump,
-// FraThresholdSelfPT, FraThresholdSelfKeywords), then lower this.
-const graveyardCountUndeclared = 47
+// DeliriumSelfKeyword, FraThresholdSelfPT, FraThresholdSelfKeywords),
+// or set it on the static, then lower this.
+const graveyardCountUndeclared = 29
 
 // TestGraveyardCountStatics holds every declared GraveyardCount to the
 // ability word its label names, and pins the statics still undeclared.
