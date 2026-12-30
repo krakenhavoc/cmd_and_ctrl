@@ -2124,11 +2124,22 @@
       /* ADR 0204 §5: and no wider than the room left of the avatar, less
          the hand count on the portrait's rim. */
       --strip-room: calc(var(--seat-side) - var(--seat-badge, 24px) - 4px);
-      --strip-h: min(max(168px, var(--card-h)), var(--strip-room) * 7 / 5);
-      /* #8854: that is one card's room. With more, each card shows at
-         least its left edge (--strip-edge) short of the avatar, where
-         its tax badge is: the cards overlap like a fan when they do not
-         fit side by side. --strip-left is where the strip starts, past a
+      --fan-room: calc(var(--seat-side) - 4px);
+      /* #10245: and with more than one card, small enough that the fan
+         ends short of the avatar too: each card but the last shows at
+         least half its width, the last all of it. One card is the room's
+         width, as before. An Oathbreaker's signature spell, always the
+         second card, is no longer under its owner's avatar and life. */
+      --strip-h: min(
+        max(168px, var(--card-h)),
+        var(--strip-room) * 7 / 5,
+        var(--fan-room) * 7 / 5 / (1 + (var(--strip-cards, 1) - 1) / 2)
+      );
+      /* #8854: that is one card's room. With more, the cards overlap like
+         a fan when they do not fit side by side, each later card starting
+         where the fan still ends at the avatar (#10245), and each earlier
+         card showing at least its left edge (--strip-edge), where its tax
+         badge is. --strip-left is where the strip starts, past a
          companion, which it overlaps in the same way. */
       --strip-edge: 30px;
       --strip-left: 0px;
@@ -2148,7 +2159,10 @@
       margin-left: calc(
         min(
             var(--card-w) + 4px,
-            (var(--strip-room) - var(--strip-edge) - var(--strip-left)) / (var(--strip-cards) - 1)
+            max(
+              var(--strip-edge),
+              (var(--fan-room) - var(--card-w) - var(--strip-left)) / (var(--strip-cards) - 1)
+            )
           ) -
           var(--card-w) - 4px
       );
