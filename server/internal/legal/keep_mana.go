@@ -424,6 +424,7 @@ func (e *enumerator) keepLocksUncached(spell uuid.UUID, cost game.ParsedCost, x 
 // spends nothing.
 func (e *enumerator) paymentDear(cost game.ParsedCost, x int, spend game.ManaSpendContext, excluded map[uuid.UUID]bool) (int, bool) {
 	spend = spend.WithX(x)
+	printed := cost
 	cost = e.g.CostAsPaidByExcludingForEffect(e.seat, spend, cost, x, excluded)
 	if e.p.ManaPool.CanPayFor(cost, x, spend) {
 		return 0, true
@@ -439,6 +440,24 @@ func (e *enumerator) paymentDear(cost game.ParsedCost, x int, spend game.ManaSpe
 	if e.cheapManaOnly() {
 		return 0, e.g.AutoTapTopUpForEffectExcludingMemo(memo, e.seat, cost, x, spend, excluded)
 	}
+	// #9915: the auto-tapper reaches for a dear source only when no plain
+	// source pays (this file's header). It builds a Signet's chain after a
+	// Treasure, so a Signet counts as not plain here. When the payment has
+	// a plan from plain sources alone, with every other source set aside,
+	// the plan it makes spends nothing dear (the held-card climb after it
+	// may not make it dearer, noDearerThan), and the probe says so without
+	// the climb. A lone Treasure had sent every lock group of every cast to
+	// the full plan: 1–5 s of enumeration a window on simic-ramp's,
+	// dimir-ninjas' and Eldrazi Incursion's boards. When the probe says no,
+	// the full plan below answers. TestKeepLocksDearAsideChangesNoMove
+	// compares the two, and so did 100 lockstep games, window for window.
+	if aside, ok := e.dearAside(excluded); ok {
+		c := e.g.CostAsPaidByExcludingForEffect(e.seat, spend, printed, x, aside)
+		if e.p.ManaPool.CanPayFor(c, x, spend) || e.g.AutoTapTopUpForEffectExcludingMemo(memo, e.seat, c, x, spend, aside) {
+			e.dearAsideTaken++
+			return 0, true
+		}
+	}
 	plan, ok := e.g.AutoTapPlanToppingUpForEffectMemo(memo, e.seat, cost, x, spend, excluded)
 	if !ok {
 		return 0, false
@@ -450,6 +469,37 @@ func (e *enumerator) paymentDear(cost game.ParsedCost, x int, spend game.ManaSpe
 		}
 	}
 	return n, true
+}
+
+// dearAside is `excluded` with every source the seat could pay from that
+// isn't plain set aside as well (game.UnplainManaSourcesForEffect, read
+// once per pass: the board is read-locked for the whole pass). False when
+// the seat has none, when the shortcut is off, or when the payment
+// already names one of them for something other than setting it aside (a
+// sacrifice, ADR 0135 §4), whose meaning a blanket exclusion would
+// change.
+func (e *enumerator) dearAside(excluded map[uuid.UUID]bool) (map[uuid.UUID]bool, bool) {
+	if e.noDearAside {
+		return nil, false
+	}
+	if !e.dearAsked {
+		e.dearAsked = true
+		e.dearSources = e.g.UnplainManaSourcesForEffect(e.seat)
+	}
+	if len(e.dearSources) == 0 {
+		return nil, false
+	}
+	aside := make(map[uuid.UUID]bool, len(excluded)+len(e.dearSources))
+	for id, v := range excluded {
+		aside[id] = v
+	}
+	for _, id := range e.dearSources {
+		if v, named := excluded[id]; named && !v {
+			return nil, false
+		}
+		aside[id] = true
+	}
+	return aside, true
 }
 
 // cheapManaOnly reports, once per pass, that no plan for the seat can
