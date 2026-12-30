@@ -34,6 +34,13 @@ import (
 // attacks; the second would strand it, so Yuma's swing of 3 into 43 life
 // has to beat 3.78 to go.
 
+// With Config.KeepAnswersForLethalCommander (#10322) an instant answer
+// kept for a commander in the command zone whose next hit kills the bot
+// is priced at LethalBonus, with or without a creature to aim it at now.
+// In data187's seed 18710409 selesnya-tokens kept Generous Gift for
+// Aurelia, then paid Propaganda's {2} for each of seven attackers and had
+// no mana left for the Gift on boros-voltron's turn.
+
 // attackTaxHeldCost is what attack move m's tax costs the bot's held
 // instant removal, and the card it strands.
 func (p *Policy) attackTaxHeldCost(st *state, m legal.Move) (float64, string) {
@@ -72,9 +79,19 @@ func (p *Policy) taxHeldCost(st *state, tax manaCost) (float64, string) {
 	}
 	base := st.manaAvailable(p.manaModel(st))
 	best, name := 0.0, ""
+	// #10322 (keep_answers_commanders.go): an instant answer kept for a
+	// commander in the command zone whose next hit kills the bot has no
+	// creature on the battlefield to price it by. It is the bot's game.
+	reserve := p.cfg.KeepAnswersForLethalCommander && st.lethalCommanderWaiting()
 	for i := range st.seat.Hand.Cards {
 		c := &st.seat.Hand.Cards[i]
 		v, mana, ok := p.heldRemovalPrice(st, c)
+		if reserve && instantAnswer(c) && c.ManaCost != "" {
+			if !ok {
+				mana, ok = parseManaCost(c.ManaCost, 0), true
+			}
+			v = max(v, p.cfg.LethalBonus)
+		}
 		if !ok || v <= 0 || !costLeavesHeld(base, tax, mana) {
 			continue
 		}
