@@ -11521,3 +11521,47 @@ batch asked "The game can't yet compare X's trigger with the others".
 - `effects/tests/ex/footprint_conformance_test.go`: `TargetPlayerMillsStep`.
 
 **Back-out.** Putting the closures back on the two cards brings the prompts back.
+
+## Amendment 2026-12-30 (hundred and fifty-first) — counters on an attached Equipment, and a threshold anthem (#10049) · Accepted · S75
+
+trig154's audit asked two needless prompts this amendment removes. Lost Jitte's "put a charge counter on Lost Jitte"
+beside Sword of Fire and Ice's damage and draw, both on one creature hitting a player (seed 154105 T8), and Beastmaster
+Ascension's "you may put a quest counter on it" beside another attack trigger (154304 T9). Both rows were closures.
+Declared as `Do(CounterOnThis{...})`, each then asked "changes the rules": `objectInertLocked` refuses any object
+attached to another (a zone change would unattach it), and any object with a static that reaches other objects
+(Beastmaster's +5/+5 to every creature you control at seven quest counters).
+
+- An item whose every step puts counters, of any kind, on permanents (`countersOnlyFootprint`: the `plusCounterSteps`
+  kinds with N above zero) moves nothing and attaches nothing. `markRulesLocked` doesn't count its write of a
+  permanent as a rules change when `counterWriteInertLocked` holds: the permanent is inert but for two things such an
+  item can't change.
+  - It is a **noncreature** attached to another. A noncreature's counters change no power or toughness. An Equipment
+    with a static of its own (Banshee's Blade's pump per charge counter), or one that is a creature, is refused as before.
+  - Its statics declared `StaticAbility.AnthemWhileOwnCounter` (a counter kind) and `AnthemWhileOwnCounterAtLeast` (a
+    count, two or more): on or off by nothing but whether the source has that many of its own counters, whatever they
+    reach. Adding counters leaves such a static as it was unless the batch carries the count across, and
+    `ownCounterThresholdCrossedLocked` reads these statics as it reads `WhileOwnCounterAtLeast` (#8709), so that batch
+    keeps asking. Unlike `WhileOwnCounter`, the declaration says nothing about what the static reaches:
+    `reachesOnlyItsSource` and `staticReachesRuleSource` don't read it, and a zone change of the source is still a rules
+    change.
+- Lost Jitte and Umezawa's Jitte declare their counter rows as `Do(CounterOnThis{charge, N})`, which keeps the closure's
+  "only if it is still on the battlefield" guard. Beastmaster Ascension's row is `Do(CounterOnThis{quest, 1})` under its
+  `Optional` prompt, and its anthem declares `AnthemWhileOwnCounter: "quest"`, `AnthemWhileOwnCounterAtLeast: 7`.
+
+### What still asks
+
+- The Jitte beside anything that reads its counters: Thrummingbird's proliferate on the same creature.
+- Beastmaster Ascension at six beside two of its own triggers (they reach seven), and the audit's fifteen copies beside
+  Myr Battlesphere, whose attack trigger is still a closure.
+- Sword of the Squeak's attach (#10063) changes two hosts; it needs an attach step.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_lost_jitte_trig180_test.go`: Lost Jitte and Umezawa's Jitte beside Sword of
+  Fire and Ice don't ask (both asked on develop), the counters land and the Sword deals 2 and draws; Lost Jitte on
+  Thrummingbird still asks.
+- `effects/tests/to/trigger_independence_beastmaster_trig180_test.go`: Beastmaster Ascension at no counters beside
+  Hellrider, two attackers, doesn't ask (it asked on develop), gets two quest counters, and Hellrider pings twice; at six
+  it still asks. `TestAnthemWhileOwnCounterStaticsSwitchOnlyAtTheirCount` holds every declaration to its count.
+
+**Back-out.** Dropping `countersOnly` from `markRulesLocked` brings both prompts back.

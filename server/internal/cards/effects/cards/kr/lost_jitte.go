@@ -56,7 +56,9 @@ func init() {
 		Name:         "Lost Jitte",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverEquippedCreatureDealsCombatDamage("Lost Jitte — put a charge counter on it", effects.B33PutChargeCounterOnSelf),
+			// #10049: a described step (CounterOnThis keeps B33's zone guard),
+			// so the trigger-order check can read it beside the Swords.
+			effects.WheneverEquippedCreatureDealsCombatDamage("Lost Jitte — put a charge counter on it", effects.Do(effects.CounterOnThis{Kind: "charge", N: 1})),
 		},
 		Activated: []effects.ActivatedAbility{
 			{
