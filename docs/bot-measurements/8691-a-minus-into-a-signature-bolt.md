@@ -1,10 +1,12 @@
 # A minus into a signature Bolt (#8691, #8522, S75)
 
-`Config.ExposedLoyaltyBestLine` and `Config.SignatureBurnReach`
-(`exposed_loyalty.go`). Both are **off** in `DefaultConfig()` and
-`BaselineConfig()`. `heuristic-with:ExposedLoyaltyBestLine+SignatureBurnReach`
-plays them. Lane oath8 built them for #8691. Measured head to head, they didn't
-beat noise, so they stay off. This page records why.
+`Config.ExposedLoyaltyBestLine`, `Config.SignatureBurnReach` and
+`Config.GradedBurnReach` (`exposed_loyalty.go`). All three are **on** in
+`DefaultConfig()` and off in `BaselineConfig()` since bot352 (round 11).
+Lane oath8 built the first two. Measured head to head, they didn't beat noise
+and leaned below even, so they stayed off until bot352 found why and added the
+third (see [Graded reach](#graded-reach-bot352)). `heuristic-without:GradedBurnReach`
+plays oath8's summed reading.
 
 ## The problem
 
@@ -78,7 +80,7 @@ switches are off in `DefaultConfig`, so nothing can change there.
 | develop `03835e445` | 24 | 14 / 24, 58.3% (38.8–75.5%), Elo +58 | 4 / 2 / 6 split | 2760 of 2956 |
 | this branch | 24 | 14 / 24, 58.3% (38.8–75.5%), Elo +58 | 4 / 2 / 6 split | 2760 of 2956 |
 
-## What's left (#8691 stays open)
+## What oath8 left
 
 - A reading of the changed decisions themselves: run both policies' decision
   logs on the same seeds and judge each changed minus. 96-game head to heads at
@@ -89,3 +91,59 @@ switches are off in `DefaultConfig`, so nothing can change there.
   may be what the charge is missing.
 - Switching the pair on in `DefaultConfig` needs a head to head that shows no
   regression.
+
+## Graded reach (bot352)
+
+### Why the pair leaned below even
+
+bot352 played 36 four-seat table-B games of develop `bdc73eec2` (seeds
+352000–352011, 352100–352105, 352200–352205, 352300–352305 and 352400–352405,
+oath8's flags, `--decision-log-mode all`). Then it re-decided every seat's
+history with the pair on, using `boteval redecide`, which feeds a seat's
+earlier windows through the policy and lists each one that decides
+differently. Seven Garruk Wildspeaker loyalty windows changed:
+
+| direction | windows | what the pair did |
+|---|---:|---|
+| −1 → +1 | 3 | Garruk on 3 with a castable Bolt across the table. The +1 to 4 leaves the Bolt short. This is the case #8691 is about (game ff935934, seq 401) |
+| +1 → −1 | 4 | Garruk on 3 beside a Bolt **and** an attacker of power 2 or more, where develop took the +1 (game 07281ecf, seq 886; game 6db3f064, seqs 739 and 899; game 5b0be22c, seq 1263) |
+
+The second row is the flaw. `SignatureBurnReach` added the Bolt to the seat's
+biggest attacker, so a Bolt and a 2-power Goblin Rabblemaster were one reach of
+5. The best line, the +1 to 4, was then "already in reach" too, so the −1 to 2
+was charged nothing (+2.11 or +1.48 on the pair, against the +1's 0.98). That
+is the riskier line the issue's first trial saw in most changed decisions.
+
+### The change
+
+`GradedBurnReach` reads the burn and the attacker as two reaches
+(`burnReachChance`). A walker either one finishes alone is taken with
+`exposedChance` (0.5) for each that does. A walker only both together can
+finish, the Bolt after an attack that connects, is taken with
+`exposedChance`². Garruk on 3 beside the Rabblemaster and the Bolt: the −1 to
+2 is 0.75, the +1 to 4 is 0.25, so the −1 costs 0.5 of his worth, as with the
+switches off. Garruk on 3 beside a Bolt alone, and Liliana on 6, read as they
+did summed. Unit tests: `exposed_signature_burn_test.go`.
+
+### Head to head
+
+Two seats with all three switches on, against two of develop `bdc73eec2`'s
+heuristic (where all three were off). Table B, oath8's flags (`--format
+oathbreaker --starting-life 20 --rotate --lockstep --block-grace 0
+--turn-budget 40 --pressure`), seeds 352500–352571 and 352600–352671 (144
+deals), both seatings, `work/s82-cards` dump. Every game ended, with 0 stalls.
+
+| run | games | with the switches | Wilson 95% | pairs (switches both / baseline both / split) |
+|---|---:|---|---|---|
+| seeds 352500–352571 | 144 | 71, 49.3% | 41.3–57.4% | 1 / 2 / 69 |
+| seeds 352600–352671 | 144 | 76, 52.8% | 44.7–60.8% | 5 / 1 / 66 |
+| **both** | **288** | **147, 51.0%** | **45.3–56.8%** | **6 / 3 / 135** |
+| bot302: the summed pair, seeds 302800–302943 | 288 | 133, 46.2% | 40.5–52.0% | 3 / 14 / 127 |
+
+By seating: 63 of 144 with the switches on the Chandra and Garruk decks, 84 of
+144 on the Elspeth and Kenrith decks.
+
+At the same sample size, the lean bot302 measured toward the baseline (pairs
+3 / 14) is gone (6 / 3). The run doesn't beat noise. It's kept because it
+removes a clearly wrong decision, Garruk's −1 into a castable Bolt that the +1
+escapes, with no regression in games.

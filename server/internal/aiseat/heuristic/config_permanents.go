@@ -646,19 +646,31 @@ type PermanentConfig struct {
 	// (exposed_loyalty.go, #8691). Off, a walker already in reach was
 	// charged nothing for staying there, so Garruk Wildspeaker on 3 beside
 	// a castable Bolt took his −1 over the +1 that moves him out of it.
-	// Needs PriceExposedLoyalty and SignatureBurnReach. Off in DefaultConfig
-	// and BaselineConfig: measured head to head it did not beat noise
-	// (docs/bot-measurements/8691-a-minus-into-a-signature-bolt.md).
-	// `heuristic-with:ExposedLoyaltyBestLine+SignatureBurnReach` plays it.
+	// Needs PriceExposedLoyalty and SignatureBurnReach. On in DefaultConfig
+	// with GradedBurnReach (bot352): without it, the pair measured level to
+	// below even (docs/bot-measurements/8691-a-minus-into-a-signature-bolt.md).
+	// Off in BaselineConfig.
 	ExposedLoyaltyBestLine bool
 	// SignatureBurnReach counts an opponent's castable damage signature
 	// spell (Lightning Bolt in the command zone at an Oathbreaker table,
 	// rule 906.12 brings it back after every cast) in that seat's reach on
 	// the bot's walker (exposed_loyalty.go, #8691). Needs
 	// PriceExposedLoyalty. Outside an Oathbreaker table no card is a
-	// signature spell, so nothing changes there. Off in DefaultConfig and
-	// BaselineConfig, with ExposedLoyaltyBestLine and for the same reason.
+	// signature spell, so nothing changes there. On in DefaultConfig with
+	// ExposedLoyaltyBestLine and GradedBurnReach, off in BaselineConfig.
 	SignatureBurnReach bool
+	// GradedBurnReach reads a seat's signature burn and its biggest
+	// attacker as two reaches, not their sum (exposed_loyalty.go,
+	// burnReachChance, #8691). A walker the burn alone finishes, or the
+	// attacker alone, is taken with exposedChance; one that needs both, the
+	// Bolt after a connected attack, with exposedChance squared. With the
+	// sum, most walkers were "already in reach" from their best line too,
+	// so the two switches above took the charge off minuses the plain
+	// charge made: Garruk Wildspeaker on 3 beside a Goblin Rabblemaster and
+	// a castable Bolt (bot352's re-decide of table-B games). Needs
+	// SignatureBurnReach. On in DefaultConfig, off in BaselineConfig;
+	// `heuristic-without:GradedBurnReach` plays the summed reach.
+	GradedBurnReach bool
 }
 
 // permanentDefaults sets the shipped values.
@@ -807,8 +819,12 @@ func permanentDefaults(c *PermanentConfig) {
 	// #8354: the fourth Blood is paid before the last rock.
 	c.PriceSpareUtilityTokens = true
 	c.SpareUtilityTokenKeep = 3
-	// #8691: ExposedLoyaltyBestLine and SignatureBurnReach stay off; see
-	// their fields.
+	// #8691: a castable signature Bolt is reach on the bot's walker, read
+	// apart from the attacker (GradedBurnReach), from the walker's best
+	// line.
+	c.ExposedLoyaltyBestLine = true
+	c.SignatureBurnReach = true
+	c.GradedBurnReach = true
 	// #8338: and a venture as a spell is cast or a creature enters.
 	c.PriceVentureCastTriggers = true
 }
@@ -904,5 +920,6 @@ func permanentBaseline(c *PermanentConfig) {
 	c.SpareUtilityTokenKeep = 0
 	c.ExposedLoyaltyBestLine = false
 	c.SignatureBurnReach = false
+	c.GradedBurnReach = false
 	c.PriceVentureCastTriggers = false
 }
