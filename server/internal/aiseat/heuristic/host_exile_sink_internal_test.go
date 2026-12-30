@@ -20,6 +20,8 @@ func TestRedemptionArcExilesBeforeTheSurveil(t *testing.T) {
 	}
 	off := DefaultConfig()
 	off.HostExileNotSink = false
+	// #10204 (sink_over_line.go, under KillSinkFirst) takes the same sink first: off too.
+	off.KillSinkFirst = false
 	if got := decideLabel(t, off, in); got != "Tocasia's Dig Site: {3}, {T}: Surveil 1." {
 		t.Errorf("switch off: chose %q, want the logged surveil", got)
 	}

@@ -115,6 +115,11 @@ type holdCard struct {
 // bot's own main phase (and the plan it starts). It returns the decision
 // that keeps the mana open and true, or false to keep d.
 func (p *Policy) holdUp(ctx context.Context, st *state, moves []legal.Move, d aiseat.Decision, plan []aiseat.PlanMember) (aiseat.Decision, bool) {
+	if d2, ok := p.sinkOverLine(st, moves, d, plan); ok {
+		// judged145 (sink_over_line.go): a sink worth more than the line,
+		// which the line would strand, spends the mana first.
+		return d2, true
+	}
 	if !p.cfg.HoldUpMana || !st.sorcerySpeed || d.Index < 0 || d.Index >= len(moves) || ctx.Err() != nil {
 		return d, false
 	}

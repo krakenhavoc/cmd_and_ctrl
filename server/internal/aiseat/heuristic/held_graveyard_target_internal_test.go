@@ -19,6 +19,8 @@ func TestReaperLeavesLazavsCopyTarget(t *testing.T) {
 	}
 	off := DefaultConfig()
 	off.TakeKeepsHeldGraveyardTarget = false
+	// #10204 (sink_over_line.go, under KillSinkFirst) takes the same sink first: off too.
+	off.KillSinkFirst = false
 	if got := decideLabel(t, off, in); got != reaperAtInvestigator {
 		t.Errorf("switch off: chose %q, want the logged Reaper exile", got)
 	}

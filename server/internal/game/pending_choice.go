@@ -1300,6 +1300,13 @@ type PendingChoice struct {
 	// wire, like AcceptMills (#7617): a policy weighs one against the other.
 	AcceptTaps    uuid.UUID
 	DeclineTokens int
+	// AcceptCounters is how many +1/+1 counters a "yes" puts on the
+	// prompt's Source, on a "counters, or else tokens" confirm (fabricate,
+	// CR 702.123a), where DeclineTokens is the tokens the "no" makes for
+	// the chooser. Zero when the prompt declares none. A hint on the wire,
+	// like AcceptTaps (#10185): a policy weighs the counters against the
+	// tokens, and against a pending payoff that would eat the tokens.
+	AcceptCounters int
 	// AcceptSacrifices are the chooser's own permanents that could pay a
 	// "yes" that sacrifices AcceptSacrificeCount of them (a sacrifice ward,
 	// "sacrifice a permanent, or it is countered"). The pick of which comes

@@ -1,8 +1,6 @@
 package cardss
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -16,7 +14,9 @@ import (
 // X is counted as the ability resolves (an Island is a land with the Island
 // subtype, so a nonbasic Island counts, read through the layers). Every
 // creature an opponent controls with toughness X or less returns in one
-// simultaneous event (BounceAllMatching); tokens cease to exist.
+// simultaneous event (BounceAllMatching); tokens cease to exist. The step
+// declares its footprint (BounceOpponentsCreaturesByIslands, #8616), so a
+// token copy's entry is read by the trigger-order check.
 //
 // No simplification.
 func init() {
@@ -27,21 +27,7 @@ func init() {
 		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepBounce, OpponentsOnly: true, Partial: true}},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Scourge of Fleets — return each creature your opponents control with toughness X or less to its owner's hand",
-				effects.Do(effects.Instruction(func(ctx *effects.Context) error {
-					ctx.Game.RecomputeLayersIfStaleLocked()
-					island := ctx.TextSubtype("Island")
-					x := 0
-					for _, c := range ctx.Game.BattlefieldCardsForEffect() {
-						if c.Controller == ctx.Controller() && c.IsLand() && c.HasSubtype(island) {
-							x++
-						}
-					}
-					return effects.BounceAllMatching{
-						Match: func(g *game.Game, caster uuid.UUID, c game.Card) bool {
-							return g.IsOpponent(caster, c.Controller) && c.IsCreature() && c.CurrentToughness() <= x
-						},
-					}.Apply(ctx)
-				}))),
+				effects.Do(effects.BounceOpponentsCreaturesByIslands{})),
 		},
 	})
 }

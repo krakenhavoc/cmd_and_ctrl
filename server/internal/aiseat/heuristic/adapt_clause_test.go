@@ -42,6 +42,8 @@ func pteramanderBoard(t *testing.T, counters int) aiseat.Input {
 func TestPteramanderAdaptIsReadAsAdapt(t *testing.T) {
 	off := heuristic.DefaultConfig()
 	off.AdaptReadsCostClause = false
+	// #10204 (sink_over_line.go, under KillSinkFirst) takes the same sink first: off too.
+	off.KillSinkFirst = false
 
 	// With its four counters on, the adapt puts none (CR 701.46a).
 	in := pteramanderBoard(t, 4)

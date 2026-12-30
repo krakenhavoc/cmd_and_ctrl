@@ -39,7 +39,7 @@ func init() {
 			allOutAssaultLabel(effects.B16GrantKeywords(effects.B16CreaturesYouControl, "deathtouch"), "Creatures you control have deathtouch."),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.InterveningIf(effects.CondBoard{Name: "it's your main phase", Test: func(ctx *effects.Context) bool {
+			effects.TriggerWithPurpose(effects.InterveningIf(effects.CondBoard{Name: "it's your main phase", Test: func(ctx *effects.Context) bool {
 				return AllOutAssaultYourMainPhase(ctx.Game, ctx.Controller())
 			}}, effects.WhenThisEntersIf(func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
 				return AllOutAssaultYourMainPhase(g, source.Controller)
@@ -52,10 +52,17 @@ func init() {
 						Body:         allOutAssaultUntapBody,
 						OncePerBatch: true,
 					}.Apply(ctx)
-				})))),
+				})))), allOutAssaultPurpose),
 		},
 	})
 }
+
+// allOutAssaultPurpose declares the enters row's added combat for the bot
+// (#8300). Cast before combat, the creatures that attack in the added
+// combat untap as they attack and can attack again in the turn's own;
+// cast after it, the ones that stayed home attack once more. That is
+// Resurgence's vigilant shape.
+var allOutAssaultPurpose = game.Purpose{ExtraCombat: 1, ExtraCombatAttackers: game.ExtraCombatVigilant}
 
 // allOutAssaultUntapBody is the delayed trigger's body. An on-disk key.
 var allOutAssaultUntapBody = game.SimpleDelayedBody("all-out-assault/untap-each-creature-you-control",

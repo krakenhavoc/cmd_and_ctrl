@@ -299,6 +299,8 @@ func (p *Policy) resolvedValueFor(st *state, c *protocol.CardView, x int, ps pur
 		v += p.crownCastValue(st, c)
 		// #8051 (enter_damage.go): or its damage kill.
 		v += p.enterDamageValue(st, c)
+		// #8300 (enters_extra_combat.go): or the combat its enters row adds.
+		v += p.entersExtraCombatValue(st, c, spent)
 		// #7900 (enter_reanimate.go): or its reanimation.
 		v += p.enterReanimateValue(st, c)
 	default:

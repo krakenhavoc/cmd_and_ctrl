@@ -16,6 +16,8 @@ import (
 func noSinkBeforeX() *heuristic.Policy {
 	cfg := heuristic.DefaultConfig()
 	cfg.SinkBeforeXSpell = false
+	// #10204 (sink_over_line.go, under KillSinkFirst) takes the same sink first: off too.
+	cfg.KillSinkFirst = false
 	return heuristic.NewWithConfig(cfg)
 }
 
@@ -84,8 +86,11 @@ func TestSinkStaysLastWhenTheXSpellLeavesItsMana(t *testing.T) {
 }
 
 func TestSinkStaysLastBeforeACastWithNoX(t *testing.T) {
-	// A fixed-cost cast leaves its change for the sink: SinkManaLast's
-	// order is unchanged, whatever the sink is worth.
+	// A fixed-cost cast leaves its change for the sink: SinkBeforeXSpell
+	// leaves SinkManaLast's order alone, whatever the sink is worth. The
+	// Wurm spends all seven Forests, so #10204 (sink_over_line.go, under
+	// KillSinkFirst) takes the doubling first (sink_over_line_test.go);
+	// both sides here have it off.
 	hydra := creature(cardID(2), 0, "Hydra", 4, 4)
 	hydra.Counters = map[string]int{"+1/+1": 4}
 	wurm := creature(cardID(5), 0, "Wurm", 6, 6)
@@ -94,7 +99,9 @@ func TestSinkStaysLastBeforeACastWithNoX(t *testing.T) {
 	v := newView([]protocol.PlayerView{newSeat(0, withHand(wurm)), newSeat(1, withLife(40)), newSeat(2, withLife(40))},
 		withBattlefield(board...), withTurn(9, 0, "precombat_main"))
 	moves := []legal.Move{passMove(0), castMove(t, 0, cardID(5), "Cast Wurm"), activateMove(t, 0, cardID(1), billDouble, nil)}
-	if got, want := chosen(t, heuristic.New(), v, moves...), chosen(t, noSinkBeforeX(), v, moves...); got != want {
+	on := heuristic.DefaultConfig()
+	on.KillSinkFirst = false
+	if got, want := chosen(t, heuristic.NewWithConfig(on), v, moves...), chosen(t, noSinkBeforeX(), v, moves...); got != want {
 		t.Errorf("before a cast with no X the switch chose %q, without it %q: want the same", got, want)
 	}
 }

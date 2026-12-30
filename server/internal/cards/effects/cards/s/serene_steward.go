@@ -24,27 +24,18 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(effects.WheneverYouGainLife("Serene Steward — pay {W} to put a +1/+1 counter on target creature",
-				func(g *game.Game, item *game.StackItem) error {
-					return effects.MayPay{
-						Chooser:  item.Controller,
-						Cost:     "{W}",
-						Question: "Serene Steward — pay {W} to put a +1/+1 counter on the target creature?",
-						Then:     sereneStewardPaid,
-					}.Apply(effects.NewContext(g, item))
-				}),
+				effects.Do(effects.MayPay{
+					Cost:     "{W}",
+					Question: "Serene Steward — pay {W} to put a +1/+1 counter on the target creature?",
+					Then:     sereneStewardPaid,
+				})),
 				effects.TargetCreature("target creature")),
 		},
 	})
 }
 
 // sereneStewardPaid is the paid half, keyed: the asking trigger and its
-// target ride the prompt. An on-disk key: never renamed, never reused.
-var sereneStewardPaid = effects.PayUnlessBranches("pay-unless/serene-steward-counter",
-	func(ctx *effects.Context, _ game.PayUnlessAnswer) error {
-		for _, t := range ctx.LegalTargets() {
-			if t.Kind == game.TargetCard {
-				return effects.AddCounter{Target: t.ID, Kind: game.CounterPlusOne, N: 1}.Apply(ctx)
-			}
-		}
-		return nil
-	}, nil)
+// target ride the prompt. One declared step (MayPayStep, #8726). An on-disk
+// key: never renamed, never reused.
+var sereneStewardPaid = effects.MayPayStep("pay-unless/serene-steward-counter",
+	effects.CounterOnChosenTarget{Kind: game.CounterPlusOne, N: 1})

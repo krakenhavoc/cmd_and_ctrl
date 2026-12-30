@@ -335,6 +335,11 @@ type PlanConfig struct {
 	// crack-back: the forecast reads a body's power, not the engine a
 	// commander is (lookahead_commander.go, #10180).
 	LookaheadKeepsCommander bool
+	// LookaheadReadsBestPick forecasts a cast that atBestPick will move
+	// to its card's best held pick at that pick, not at the weaker target
+	// the plan weighs it at (lookahead_best_pick.go, #10203). Off in
+	// DefaultConfig and BaselineConfig; on in LookaheadConfig.
+	LookaheadReadsBestPick bool
 	// PlanRockFundsSet prices a mana rock below zero (a late rock, no
 	// open deficit) at fundingRockPrice inside a turn-plan set whose
 	// other members spend its mana this turn (plan_rock_funds.go,

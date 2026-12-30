@@ -21,9 +21,9 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.WheneverThisAttacks("Goblin General — Goblin creatures you control get +1/+1 until end of turn",
-				effects.Do(effects.BoostUntilEOT{
-					Match: effects.And(effects.Creature(), effects.YouControl(), effects.HasSubtype("Goblin")),
-					Power: 1, Toughness: 1, Label: "Goblin General — +1/+1",
+				effects.Do(effects.PumpEachCreatureYouControl{
+					Subtype: "Goblin",
+					Power:   1, Toughness: 1, Label: "Goblin General — +1/+1",
 				})),
 		},
 	})

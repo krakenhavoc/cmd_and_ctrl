@@ -11175,3 +11175,155 @@ An entry that may be an artifact under the reader's controller (a Treasure, a Cl
   on the board.
 
 **Back-out.** Putting the closure back on Pyreswipe Hawk brings the prompts back.
+
+## Amendment 2026-12-30 (hundred and forty-second) — Scourge of Fleets' bounce, and its token copy beside Arixmethes (#8616) · Accepted · S75
+
+#8616's probe (each creature and artifact of `preview-nauctis-sea-monsters` cast beside Salinae, the Ocean Mother and
+an Arixmethes, Slumbering Isle with four slumber counters) still asked for Salinae's copy of Scourge of Fleets: "A token
+these triggers create watches permanents entering the battlefield". The copy's "When this creature enters, return each
+creature your opponents control with toughness X or less to its owner's hand, where X is the number of Islands you
+control" was a closure, so `addTokenCopyLocked` couldn't fold it. Arixmethes' trigger only takes a counter off
+Arixmethes. While a counter stays on it, Arixmethes is a land with no subtype in either order, so it never counts as an
+Island, and it is its controller's own permanent, which the bounce never returns. The order can't show.
+
+**`FootprintBounceOpponentsCreaturesByIslands`** (`game/island_bounce_footprint_8616.go`) is the bounce as a step. It reads
+neither its source nor its targets, so `foldableTokenEntryStep` lets a token copy's row fold into the item that makes the
+token, as a draw or a token does.
+
+- **Reads.** It reads each Island its controller controls, and each creature an opponent of theirs controls (toughness,
+  through the layers: `charReads`). It also reads any permanent whose own type static applies while a counter is on it
+  (`StaticAbility.WhileOwnCounter`) and could put it in either set. A slumbering Arixmethes is read past: it is no Island
+  now, its static sets its subtypes to none, and its printed type line has no Island, so it is no Island with the
+  counter or without it.
+- **Writes.** It writes each creature the count reaches. A nontoken card moves to its owner's hand, which is a hand
+  move for that player. A token ceases to exist (CR 111.7). It emits the zone move, the leave and the unattach, and a
+  removal that can shrink a creature is `removalMayShrinkLocked`'s.
+- **Refusals.** It refuses while a static on the board could give or take a card type or a subtype
+  (`boardTypeChangesLocked`: Stormtide Leviathan's "all lands are Islands"), or could change text (layer 3). It also
+  refuses while the source's own text names another land type (CR 612.2), and while a permanent has a type static of its
+  own that isn't gated by its own counter, which may read the board. It refuses while a creature's toughness isn't
+  known, and while an opponent's commander would return: its owner may put it into the command zone instead (CR
+  903.9b), a choice the step doesn't describe.
+
+**`islandBounceConflictLocked`** covers what the object ties miss. Another item conflicts with the step when it does
+any of these:
+
+- grants a type, changes control, or bears rules;
+- puts a permanent onto the battlefield that could be an Island under the step's controller, or a creature under one of
+  their opponents (an entry the footprint doesn't place counts as anyone's);
+- writes a land of the step's controller that is no Island now, by more than counters on or off its source;
+- can take a player out of the game, whose permanents then leave and come back (CR 800.4a).
+
+The reason shown is "… trigger counts your Islands and your opponents' creatures as it resolves, and another of these
+triggers can change it."
+
+**`effects.BounceOpponentsCreaturesByIslands`** is the closure as a `Do` step, unchanged in what it does. Scourge of
+Fleets uses it.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_scourge_copy_8616_test.go`: Salinae's copy of Scourge beside Arixmethes (four
+  counters, two Islands, an opponent's 1/1 and 5/5) doesn't ask. On develop it asked. The 1/1 returns, the 5/5 stays, and
+  Arixmethes has three counters left. With the last slumber counter, or with Stormtide Leviathan out, it still asks.
+- `game/island_bounce_footprint_8616_test.go`: beside a life gain, a Bird token under its controller, or a counter
+  taken off a Forest, it doesn't conflict. Beside a tapped Forest, an Island token, a Bird token under an opponent, or
+  a counter on a creature the count reads, it does.
+- `effects/tests/ex/footprint_conformance_island_bounce_8616_test.go`: the step's conformance case, plus refusals for
+  an opponent's commander and Stormtide Leviathan. A slumbering Arixmethes isn't refused.
+
+**Back-out.** Putting the closure back on Scourge of Fleets brings the prompt back.
+
+## Amendment 2026-12-30 (hundred and forty-third) — a team pump narrowed to a subtype or to the attackers (#8852) · Accepted · S75
+
+#8852's group 2 were triggered team pumps written as `Do(BoostUntilEOT{Match: …})` over a narrower set than "creatures you
+control": Riot Ringleader's and Goblin General's subtype, Flowerfoot Swordmaster's Mice, and the attackers of Iroh,
+Firebending Instructor, Pianna, Nomad Captain and General Thunderbolt Ross. They declared nothing, so each asked "The game
+can't yet compare X's trigger with the others" beside every trigger in its batch: Riot Ringleader beside Goblin General,
+Iroh beside Pianna.
+
+`FootprintPumpEachCreature` (the hundred and tenth amendment) now reads two existing `FootprintStep` fields:
+
+- **`Subtype`** ("Human creatures you control get +1/+0"). Every creature the controller controls is still declared read
+  and pumped, which can only ask more. What changes is the set that can grow: an item that puts a creature onto the
+  battlefield under that player joins it only if the creature may have the subtype (`subtypeReads`, as for
+  `FootprintCounterOnEachSubtype`, #8298), read through the source's text as it is now. An entry the footprint doesn't
+  type, or one while a static could change types, may have it.
+- **`Attacking`** ("attacking creatures get +1/+1"). The set is every attacking creature, whoever controls it (a
+  teammate's attackers too in Two-Headed Giant's combined attack, CR 805.10b), the source included: `addAttackerSetReadLocked`'s read
+  (`allAttackersRead`, every player still in the game, whether each is a creature through the layers), each attacker
+  pumped. **Why the set can't grow, except by a token created attacking:** a permanent put onto the battlefield isn't
+  attacking unless the effect that puts it there says so (CR 506.3), so only an item that creates a token attacking
+  (Satya's copy, Soaring Lightbringer's Glimmer) adds one, and `allAttackersRead` already conflicts with it. An attacker
+  that leaves, or stops being a creature, is an object tie on a creature already read. The two narrowings aren't
+  combined: a step with both declares nothing.
+
+A negative value still declares nothing, as for every pump step: it can kill. `effects.PumpEachCreatureYouControl` takes
+`Subtype`; `effects.AttackingCreaturesGetUntilEOT` is the attackers' pump with the source (`OtherAttackersGetUntilEOT`,
+#8508, leaves it out).
+
+### What still asks, on purpose
+
+- **Kangee, Sky Warden** ("attacking creatures with flying", "blocking creatures with flying") and **Telim'Tor**
+  ("attacking creatures with flanking"). Their set is narrowed by a keyword, and the keyword-grant class
+  (`keywordTieSteps`, `keywordBlindSteps`) reads `FootprintPumpEachCreature` as a step that reads no keyword. Beside a
+  grant of flying the order can show, so these stay closures until the step declares a keyword read.
+- Negative pumps (Havoc Demon, Elvish Dreadlord and the rest), as before.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_narrow_team_pump_8852_test.go`: the six rows declare the step, and Hero of the
+  Pride's heroic beside Monastery Swiftspear's prowess (group 1) doesn't ask. Riot Ringleader
+  beside Goblin General and Iroh beside Pianna don't ask (on develop both asked "can't yet compare"), and each creature
+  ends at the right power. Riot Ringleader beside Soaring Lightbringer's attacking Glimmer doesn't ask; Iroh beside it
+  still asks, and both still ask beside Satya's attacking copy of a Human.
+- `effects/tests/ex/footprint_conformance_test.go`: `PumpEachCreatureYouControl:subtype` and
+  `AttackingCreaturesGetUntilEOT`.
+
+**Back-out.** Putting the `BoostUntilEOT` back on the six rows brings the prompts back.
+
+## Amendment 2026-12-30 (hundred and forty-fourth) — Ukkima's leave trigger and Jyoti's land-creature pump (#9903) · Accepted · S75
+
+The bot291 lane's precon games (#9903) asked "The game can't yet compare X's trigger with the others" for two closures
+whose batch couldn't change with the order: Ukkima, Stalking Shadow's leave trigger beside Skullclamp's draw and Mari's
+exiles (seeds 91000 t13, 92303 t11), and Jyoti, Moag Ancient's beginning-of-combat pump beside Desert Warfare's Sand
+Warriors (91204 t10).
+
+- **Ukkima** ("When Ukkima leaves the battlefield, it deals X damage to target player and you gain X life, where X is its
+  power"). `AmountFromDepartedSourcePower` (#8684's reading of Heartfire Hero) now sizes a
+  `FootprintDamageTargetPlayer` and a `FootprintGainLife` step too: X is the power the source left with (CR 608.2h), read
+  by `footprintDepartedSourcePowerLocked`, so nothing in the batch can change it, and the step is refused as before when
+  the triggering object isn't the source, the record is missing, damage is replaced on the board or X isn't above zero.
+  `effects.ItLeftDealsItsPowerToTargetPlayerAndYouGainThatMuch` declares both. A step with the flag is never folded
+  into a token's maker (`foldableTokenEntryStep`).
+- **Jyoti** ("land creatures you control get +X/+X until end of turn, where X is Jyoti's power"). A new
+  `FootprintStep.LandCreatures` narrows `FootprintPumpEachCreature` (the hundred and forty-third amendment) to the land
+  creatures: every land and creature the controller controls is read (an item that animates a land, or makes a creature
+  a land, writes it), every creature of theirs is declared pumped, which can only ask more, and the set that can grow is
+  a land entering (`landSetReads`). `AmountFromSourcePower` on the step reads the source's power through the layers
+  (`footprintSourcePowerLocked`) and refuses a power that isn't above zero, which could lower a toughness. Such a pump
+  reads the power another pump of the source changes, so it is no `pumpOnlyStep`: `pumpsCommuteOn`, `ptAddOnlyAccess`
+  and `pumpsAndConditionsOnly` don't read it as a constant pump. `effects.LandCreaturesYouControlGetSourcePowerUntilEOT`
+  declares it.
+
+### What still asks
+
+- Jyoti beside a counter or pump on itself (Zimone's counter), beside a land entering, and beside Aurora Shifter's copy,
+  which can make the Shifter a land creature and is itself undescribed.
+- **Dragon Tempest** and **Floriferous Vinewall** stay closures. Dragon Tempest's damage is dealt by the entering Dragon,
+  not the item's source, and its X counts Dragons you control; beside its own haste grant to that Dragon, the grant's
+  write of the dealer ties with the damage read, so it needs a subject-dealer damage step with a subtype count and
+  `damageSourceSpared` widened to a subject dealer. Vinewall's take is a keyed `TakeFromLibraryToHand` (a land only, "you
+  may", the rest to the bottom in a random order) that reveals what it takes, which `FootprintDigToHand` doesn't emit.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_ukkima_9903_test.go`: Ukkima, grown by three counters, dies beside Pitiless
+  Plunderer's Treasure and doesn't ask (on develop it asked "can't yet compare Ukkima's trigger"); the opponent takes X
+  and I gain X.
+- `effects/tests/to/trigger_independence_jyoti_9903_test.go`: Jyoti beside Goblin Rabblemaster's Goblin doesn't ask (on
+  develop it asked), and the Forest Dryad gets +4/+4; beside Zimone's counter on Jyoti it still asks, not as undescribed.
+- `game/pump_only_step_9903_test.go`: a pump sized by its source's power is no pump-only step.
+- `effects/tests/ex/footprint_conformance_test.go`: `ItLeftDealsItsPowerToTargetPlayerAndYouGainThatMuch` and
+  `LandCreaturesYouControlGetSourcePowerUntilEOT`.
+
+**Back-out.** Putting the closures back on Ukkima and Jyoti brings the prompts back.

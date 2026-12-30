@@ -139,6 +139,7 @@
   import ResolutionCastSheet from "../lib/components/board/ResolutionCastSheet.svelte";
   import DamageAutoAssign from "../lib/components/board/DamageAutoAssign.svelte";
   import AutoAnswerNotice from "../lib/components/board/AutoAnswerNotice.svelte";
+  import LoneAnswerNotice from "../lib/components/board/LoneAnswerNotice.svelte";
   import AutoPassNotice from "../lib/components/board/AutoPassNotice.svelte";
   import {
     ATTACK_PASS_REASON,
@@ -4965,6 +4966,7 @@
         live={!actionsDisabled($status)}
         docked={dockShown}
       />
+      <LoneAnswerNotice />
       <AutoAnswerNotice
         view={$snapshot}
         {viewerID}

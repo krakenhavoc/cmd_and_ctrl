@@ -138,6 +138,12 @@ type MayChoice struct {
 	// DeclineTokens, #7617) so a policy can weigh one against the other.
 	Taps          uuid.UUID
 	DeclineTokens int
+	// Counters is how many +1/+1 counters the YES branch puts on the
+	// source, where the NO branch makes DeclineTokens tokens for the
+	// chooser instead (fabricate, CR 702.123a). Like Taps it changes
+	// nothing the answer does: the prompt carries it
+	// (PendingChoice.AcceptCounters, #10185).
+	Counters int
 	// ExilesHand says the YES branch exiles the chooser's whole hand and
 	// then draws HandDraws cards (Wheel of Potential, Herigast, Erupting
 	// Nullkite). Like Mills it changes nothing the answer does, and
@@ -277,6 +283,7 @@ func (m MayChoice) Apply(ctx *Context) error {
 		AcceptMills:     acceptMills,
 		AcceptTaps:      m.Taps,
 		DeclineTokens:   m.DeclineTokens,
+		AcceptCounters:  m.Counters,
 		Chooser:         chooser,
 		Source:          ctx.Source(),
 		Question:        m.Question,

@@ -30,6 +30,8 @@ func init() {
 		return ok && c.HasSubtype(source.TextSubtype("Human"))
 	}, "General Kudro of Drannith — exile target card from an opponent's graveyard", effects.ExileTheFirstLegalTarget)
 	trigger.Targets = effects.TargetCardInGraveyard("target card from an opponent's graveyard", effects.Not(effects.YouOwn()))
+	// #9829: the filter as data, for the trigger-order check.
+	trigger = effects.WithEntrySubtypes(trigger, true, "Human")
 	effects.Register(effects.Spec{
 		OracleID:     "a5a024a5-16a8-4083-9157-5905c5e96d76",
 		Name:         "General Kudro of Drannith",

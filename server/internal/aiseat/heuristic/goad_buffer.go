@@ -120,12 +120,19 @@ func (p *Policy) bufferSafeMoves(st *state, moves []legal.Move) (kept []legal.Mo
 	// star_kingmaker.go: no attack at all at a Star kingmaker, whose damage
 	// only brings the bot's loss nearer.
 	kings := p.starKingmakers(st)
-	if len(buffers) == 0 && len(kings) == 0 {
+	// star_ally_chip.go: nor a chip attack at an ally of convenience.
+	chips := p.starChipSpared(st)
+	if len(buffers) == 0 && len(kings) == 0 && len(chips) == 0 {
 		return moves, nil
 	}
 	for i := range moves {
 		if moves[i].Kind == legal.KindAttack && kings[decode[attackParams](moves[i].Params).Target] {
 			continue
+		}
+		if moves[i].Kind == legal.KindAttack {
+			if ap := decode[attackParams](moves[i].Params); chips[ap.Target] && p.attackTriggerValue(st, st.bf[ap.Attacker], ap.Target) <= 0 {
+				continue
+			}
 		}
 		if plainAttack(moves[i]) {
 			ap := decode[attackParams](moves[i].Params)
