@@ -178,7 +178,21 @@ It fires only when the bot's attacker is blocked by a creature an
 opponent's reflecting row covers. In this round's 40 games that was 1 of
 62 damage-assignment windows, the judged one.
 
-__H2H2__
+**Head to head for #10335** (`heuristic-without:HeldAttackerKeepsRemoval`),
+the same way, on tables with group-hug (Kynaios and Tiro) and
+azorius-counters (Path to Exile, Swords to Plowshares) against
+mardu-vampires. The run is on `judged157-2` at `7a7388f5c`, whose code is
+its head's.
+
+| table | seeds | games | with the change | share (Wilson 95%) | pairs with / without / split |
+|---|---|---|---|---|---|
+| E: group-hug, mardu-vampires, azorius-counters, blc-family-matters | 15703500–511 | 24 | 12 | 50.0% (31.4–68.6%) | 0 / 0 / 12 |
+| F: azorius-counters / mardu-vampires | 15703600–611 | 24 | 12 | 50.0% (31.4–68.6%) | 0 / 0 / 12 |
+| **all** | | **48** | **24** | **50.0% (36.4–63.6%)** | **0 / 0 / 24** |
+
+This change was inert in those deals too, with 0 stalls in either head to
+head. Neither run can show a gain at this size, and neither shows a
+regression.
 
 **Tests:** the full `go test ./...` passed on develop `66850eb96`, 101
 packages ok, exit 0 (`go test -p 2 -timeout 170m ./...`, local Go 1.27.5,
