@@ -450,6 +450,11 @@ func (p *Policy) keepValue(st *state, home []*protocol.CardView, atk *protocol.C
 	if p.untapsBeforeNextBlock(st, atk) {
 		return 0
 	}
+	// #8300 (attack_untap_trigger.go): or as it attacks, under a free
+	// attack trigger that untaps every attacker.
+	if p.untapsAsItAttacks(st, atk) {
+		return 0
+	}
 	if p.doomedAtHome(st) {
 		// #7640 (home_worth.go): nothing at home stops it.
 		return 0
