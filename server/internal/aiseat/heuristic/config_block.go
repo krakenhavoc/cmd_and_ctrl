@@ -283,6 +283,14 @@ type BlockConfig struct {
 	// combat, in place of 1/len(opps) (crack_focus.go, #8135). On in
 	// DefaultConfig; off in BaselineConfig.
 	CrackBackFocus bool
+	// CrackBackSeatSpread reads that crack-back seat by seat as well:
+	// each set of at most two opponents swinging at the bot, priced on
+	// the life curve at the chance that set swings, a blocker meeting the
+	// next seat only if it survives its block. keepValue charges the
+	// larger of this and the pooled read (crack_seat_spread.go, #10306).
+	// Needs CrackBackFocus. On in DefaultConfig; off in BaselineConfig
+	// and as `heuristic-without:CrackBackSeatSpread`.
+	CrackBackSeatSpread bool
 	// CrackSkipsSureKillers leaves out of that crack-back's expected
 	// damage the attackers of an opponent whose swing alone kills the bot
 	// whatever stays home: the death chance already prices them
@@ -1048,6 +1056,8 @@ func blockDefaults(c *BlockConfig) {
 	// #8716: and a blocker an opponent can tap first doesn't block.
 	c.CrackBackTapRows = true
 	c.CrackBackFocus = true
+	// #10306 (crack_seat_spread.go).
+	c.CrackBackSeatSpread = true
 	// #9937 (crack_sure_killer.go).
 	c.CrackSkipsSureKillers = true
 	// #7170 (goad_crack.go).
@@ -1238,6 +1248,7 @@ func blockBaseline(c *BlockConfig) {
 	c.CrackKillsMenacePairs = false
 	c.CrackBackTapRows = false
 	c.CrackBackFocus = false
+	c.CrackBackSeatSpread = false
 	c.CrackSkipsSureKillers = false
 	c.CrackBackReadsGoad = false
 	c.HomeSkipsLeaving = false
