@@ -1229,6 +1229,12 @@ type FootprintStep struct {
 	// tokens join the attacking creatures. They were not declared as
 	// attackers, so no attack trigger sees them (CR 508.4).
 	TokenAttackingEachOpponent bool
+	// TokenForEachPlayer marks a FootprintCreateToken step in which each
+	// player still in the game creates the N tokens, each under their own
+	// control (Rendmaw, Creaking Nest's "each player creates a tapped 2/2
+	// Bird", #8680). Read by tokenCreatorsLocked
+	// (each_player_token_footprint_8680.go).
+	TokenForEachPlayer bool
 	// Paid is what a FootprintPayEnergy step does once the energy is paid:
 	// its "if you do".
 	Paid []FootprintStep
@@ -5656,9 +5662,15 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 				}
 			}
 		}
-		a.entries = append(a.entries, footprintEntry{controller: creator, nonland: s.TokenNonland, typeLine: s.TokenTypeLine, changeling: s.TokenChangeling, name: s.TokenName,
-			token: true, power: s.TokenPower, powerKnown: s.TokenPowerKnown, untapped: s.TokenUntapped, tapped: s.TokenTapped, attacking: s.TokenAttacking || s.TokenAttackPick || s.TokenAttackingEachOpponent, noManaCost: s.TokenNoManaCost,
-			keywordsKnown: !s.TokenManual, keywords: s.TokenKeywords, manaValue: s.TokenManaValue, manaValueKnown: s.TokenManaValueKnown})
+		creators, ok := g.tokenCreatorsLocked(a, s, creator)
+		if !ok {
+			return false
+		}
+		for _, creator := range creators {
+			a.entries = append(a.entries, footprintEntry{controller: creator, nonland: s.TokenNonland, typeLine: s.TokenTypeLine, changeling: s.TokenChangeling, name: s.TokenName,
+				token: true, power: s.TokenPower, powerKnown: s.TokenPowerKnown, untapped: s.TokenUntapped, tapped: s.TokenTapped, attacking: s.TokenAttacking || s.TokenAttackPick || s.TokenAttackingEachOpponent, noManaCost: s.TokenNoManaCost,
+				keywordsKnown: !s.TokenManual, keywords: s.TokenKeywords, manaValue: s.TokenManaValue, manaValueKnown: s.TokenManaValueKnown})
+		}
 		a.tokenStep = true
 		a.emit(EventTokenCreated, EventETB, EventZoneMove)
 		a.tokenStep = false
@@ -7400,7 +7412,9 @@ var knownBuiltinReplacementLabels = map[string]bool{
 //   - a land-play filter (TriggeredAbility.ZoneMoveWatch, trig154): a row
 //     that sees only lands being played does not react to a batch's zone
 //     moves, which no described step makes a land play
-//     (landPlayWatchSetAside).
+//     (landPlayWatchSetAside). A row that sees only its own entry and
+//     lands played is read with both filters at once (#8680,
+//     ownEntryAndLandPlaysSetAside).
 //   - a damage filter (TriggeredAbility.DamageWatch, #8177): a row that
 //     sees only combat damage does not react to the damage a batch's
 //     items deal, which is never combat damage (damageWatchSetAside).
@@ -7485,6 +7499,9 @@ func (g *Game) reactorLocked(emits map[EventKind]bool, entries batchEntries, liv
 						continue
 					}
 					if landPlayWatchSetAside(t, emits) {
+						continue
+					}
+					if z == g.Battlefield && ownEntryAndLandPlaysSetAside(t, emits, entries) {
 						continue
 					}
 					if damageWatchSetAside(t, emits, entries) {

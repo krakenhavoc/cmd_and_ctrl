@@ -71,7 +71,7 @@ const (
 // deathtouch), and a token whose number or counters are read off the game.
 func foldableDiesReturnEntryStep(s FootprintStep) bool {
 	if s.AmountFromItem || s.AmountFromEvent || s.AmountFromSubject || s.AmountFromTarget || s.AmountFromNontokenDeaths || s.AmountFromCastCount || len(s.Options) > 0 ||
-		s.TokenAttacking || s.TokenForAttacker || s.TokenAttackingEachOpponent || s.TokenPlusOneCounters != 0 || s.TokenCountersFromSpellMV {
+		s.TokenAttacking || s.TokenForAttacker || s.TokenAttackingEachOpponent || s.TokenForEachPlayer || s.TokenPlusOneCounters != 0 || s.TokenCountersFromSpellMV {
 		return false
 	}
 	switch s.Kind {

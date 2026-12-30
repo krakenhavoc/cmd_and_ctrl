@@ -812,6 +812,8 @@ var footprintConformanceCases = map[string]conformanceCase{
 		step:     effects.CreateTokensAttackingThatPlayer{Template: effects.TokenCard("2/1 white and black Inkling with flying"), N: 2, ForAttacker: true},
 		attacked: true,
 	},
+	// #8680: Rendmaw, Creaking Nest's tapped, goaded Bird for each player.
+	"EachPlayerCreatesGoadedBird": {step: effects.EachPlayerCreatesGoadedBird{}},
 	// #8498: a Curse's "the attacking opponent does the same".
 	"TheAttackingOpponentDraws":         {step: effects.TheAttackingOpponentDraws{N: 1}, attackedByOpp: true},
 	"TheAttackingOpponentGainsLife":     {step: effects.TheAttackingOpponentGainsLife{N: 2}, attackedByOpp: true},
