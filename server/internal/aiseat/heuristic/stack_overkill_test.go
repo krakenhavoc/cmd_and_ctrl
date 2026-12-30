@@ -64,3 +64,22 @@ func TestIshkanahDoesNotDrainASeatItsStackAlreadyKills(t *testing.T) {
 		t.Fatalf("no drain on the stack: chose %q (%s); want the drain", chose(t, in, d), d.Reason)
 	}
 }
+
+// Seed 18010009: Yawgmoth's "-1/-1 counter on up to one target creature"
+// three times at a Carrion Grub the first one killed. With a counter
+// already on the stack at the 1/1 Pest, the next goes elsewhere.
+func TestLastingShrinkSkipsAPickItsStackAlreadyKills(t *testing.T) {
+	in := scarTable(t, true)
+	if got := chose(t, in, decide(t, heuristic.New(), in)); got != shrinkSmall {
+		t.Fatalf("nothing on the stack: chose %q, want %q", got, shrinkSmall)
+	}
+	engine := in.View.Battlefield.Cards[0]
+	in.View.StackItems = []protocol.StackItemView{{
+		ID: cardID(90), Kind: "activated", Controller: seatID(0).String(),
+		SourceCardID: engine.InstanceID, Label: engine.ActivatedAbilities[0].Label,
+		Targets: []protocol.TargetRefView{{Kind: "card", ID: cardID(21)}},
+	}}
+	if got := chose(t, in, decide(t, heuristic.New(), in)); got == shrinkSmall {
+		t.Fatalf("a counter on the stack at the 1/1: chose %q again; it is already dead", got)
+	}
+}

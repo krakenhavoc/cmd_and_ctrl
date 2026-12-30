@@ -42,6 +42,9 @@ type stackHarm struct {
 	// source is the first damaging item's source, for the kill test's
 	// protection and deathtouch reads.
 	source *protocol.CardView
+	// shrink is the toughness the pending items' lasting -1/-1 counters
+	// take from c (lasting_shrinks.go, data180).
+	shrink int
 }
 
 // stackHarmTo sums the pending items that target c from a seat other
@@ -184,6 +187,9 @@ func (st *state) stackHarmToBesides(c *protocol.CardView, removals, abilities bo
 			switch {
 			case e.Exiles:
 				h.exiled, found = true, true
+			case lastingShrink(e) != nil:
+				h.shrink -= lastingShrink(e).Toughness
+				found = true
 			case e.Damage > 0 && !e.DamageIsX:
 				h.damage += st.pickDamageTo(c, e.Damage) // #9175 (doubled_pick.go)
 				if h.source == nil {
