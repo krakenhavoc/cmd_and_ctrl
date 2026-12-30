@@ -58,13 +58,16 @@ func init() {
 					return nil
 				},
 			},
-			effects.On(game.EventSacrifice, effects.ByYou, "Korvold — +1/+1 counter and draw a card", effects.Do(
+			// #10253: the row declares that each of its controller's
+			// sacrifices fires it, and the card it draws, so the bot counts
+			// the draws its own sacrifices set off against its library.
+			effects.TriggerWithPurpose(effects.On(game.EventSacrifice, effects.ByYou, "Korvold — +1/+1 counter and draw a card", effects.Do(
 				// The draw waits for a prompt the counter asks (CR 608.2c,
 				// #4155). CounterOnThis and DrawCards declare their steps, so
 				// the trigger-order check can read this row (#9881).
 				effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1},
 				effects.DrawCards{N: 1},
-			)),
+			)), game.Purpose{Fires: game.FiresYouSacrifice, Draws: 1}),
 		},
 	})
 }

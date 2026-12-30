@@ -68,7 +68,10 @@ func (p *Policy) valueOf(st *state, m legal.Move) (float64, string) {
 	}
 	// #9415 (entry_punisher.go): and a creature whose entering is the bot's
 	// last life under an opponent's Blood Seeker.
-	return p.refuseFatalEntry(st, m, v, reason)
+	v, reason = p.refuseFatalEntry(st, m, v, reason)
+	// #10253 (sacrifice_draws.go): and sacrifices whose Korvold draws run
+	// past the library.
+	return p.refuseSacrificeDecking(st, m, v, reason)
 }
 
 // valueBeforePunish is valueOf before the life the move's targets charge.
