@@ -278,6 +278,12 @@ type state struct {
 	enterSeen map[string]int
 	// menaceBlocks is Config.MenaceBlocks, for matchBlocks (#6610).
 	menaceBlocks bool
+	// knownTopDraw is Config.OneDrawReadsKnownTop, for the one-draw
+	// estimates (known_top_draw.go, #9263).
+	knownTopDraw bool
+	// exilePlayReads is Config.SeenReadsExilePlay, for seenWipe and
+	// seenFog (seen_exile.go, #9263).
+	exilePlayReads bool
 	// runawayFocus is Config.RunawayLeaderFocus, for threatDamageScale
 	// (#9057).
 	runawayFocus bool
@@ -807,6 +813,8 @@ func (p *Policy) newState(in aiseat.Input) *state {
 	st := &state{
 		landChoices:        in.Moves,
 		menaceBlocks:       p.cfg.MenaceBlocks,
+		knownTopDraw:       p.cfg.OneDrawReadsKnownTop,
+		exilePlayReads:     p.cfg.SeenReadsExilePlay,
 		runawayFocus:       p.cfg.RunawayLeaderFocus,
 		sweepOnlyKeyword:   p.cfg.SweepOnlyKeyword,
 		sweepSparesKeyword: p.cfg.SweepSparesKeyword,

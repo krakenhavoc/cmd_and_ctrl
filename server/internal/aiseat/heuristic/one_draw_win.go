@@ -82,6 +82,11 @@ func (st *state) oneDrawLoopChance(seat string, drain bool) float64 {
 		}
 		knownInHand++
 	}
+	top := st.oneDrawKnownTop(pv)
+	if top != nil && isLoopHalf(top, drain) {
+		// #9263: its next draw is public, and it is the missing half.
+		return counterKnownShare
+	}
 	if !st.mayCastColor(seat, "B") {
 		return 0
 	}
@@ -98,10 +103,17 @@ func (st *state) oneDrawLoopChance(seat string, drain bool) float64 {
 	lost(st.view.Exile.Cards, true)
 	unseen := max(o.Hand-knownInHand, 0)
 	pool := unseen + max(o.Library, 0)
+	draws := unseen + 1
+	if top != nil {
+		// #9263: the next draw is known and is not the half, so only
+		// the unseen hand can hold it, out of the cards not yet seen.
+		pool--
+		draws = unseen
+	}
 	if pool <= 0 {
 		return 0
 	}
-	return share * min(1, float64(unseen+1)/float64(pool))
+	return share * min(1, float64(draws)/float64(pool))
 }
 
 // oneDrawLoopFloor is the least removal of opposing permanent c, or a

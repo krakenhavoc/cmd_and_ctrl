@@ -4556,6 +4556,17 @@ type CardView struct {
 	// visible so the engine state stays observable. Added in S13.5.
 	KnownByYou bool `json:"known_by_you,omitempty"`
 
+	// LibraryTop marks the one card an opponent's library zone may carry
+	// (keepKnownTopInLibraryZone): the top of that library, which this
+	// viewer sees where it sits under CR 401.5's standing visibility
+	// ("play with the top card of your library revealed", or a look its
+	// cast permission carries). It is that seat's next draw. Set on no
+	// other card: not on the viewer's own library, and not on a card a
+	// one-shot reveal made known (#9263, ADR 0247 amendment 6). The card
+	// is already on the wire; the mark says why, so a reader can tell
+	// it from a card a test or a replay put there.
+	LibraryTop bool `json:"library_top,omitempty"`
+
 	// KnownBySeats lists the OTHER seats (by player ID, table order)
 	// that currently know this hand card (#671, ADR 0028's 2026-10-13
 	// amendment). Stamped by FilterViewFor on the viewer's OWN hand
@@ -16626,7 +16637,9 @@ func keepKnownTopInLibraryZone(z ZoneView) ZoneView {
 		Cards: []CardView{},
 	}
 	if n := len(z.Cards); n > 0 && z.Cards[n-1].libraryTop && z.Cards[n-1].KnownByYou {
-		out.Cards = append(out.Cards, z.Cards[n-1])
+		top := z.Cards[n-1]
+		top.LibraryTop = true
+		out.Cards = append(out.Cards, top)
 	}
 	return out
 }

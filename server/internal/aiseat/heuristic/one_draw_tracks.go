@@ -93,6 +93,11 @@ func (st *state) oneDrawPumpChance(seat string, gap int) (chance float64, reach 
 		known++
 		seen = max(seen, cardPumpReach(c, 1))
 	}
+	top := st.oneDrawKnownTop(pv)
+	if top != nil {
+		// #9263: its next draw is public; it counts as a seen card.
+		seen = max(seen, cardPumpReach(top, 1))
+	}
 	if seen >= gap {
 		return counterKnownShare, seen
 	}
@@ -104,7 +109,7 @@ func (st *state) oneDrawPumpChance(seat string, gap int) (chance float64, reach 
 		d = oneDrawPumpG
 	}
 	n := max(o.Hand-known, 0)
-	if o.Library > 0 {
+	if o.Library > 0 && top == nil {
 		n++
 	}
 	if n == 0 {

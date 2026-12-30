@@ -42,6 +42,13 @@ func (st *state) seenFog(seat string) bool {
 			}
 		}
 	}
+	// #9263: and one its grant lets it cast from exile (seen_exile.go).
+	plays := st.seenExilePlays(seat, exileNow)
+	for j := range plays {
+		if st.seenFogCastable(seat, &plays[j]) {
+			return true
+		}
+	}
 	return false
 }
 
